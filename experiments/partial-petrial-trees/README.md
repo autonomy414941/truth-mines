@@ -1,5 +1,8 @@
 # A subcubic partial Petrial counterexample at every order from 33
 
+[The minimum-order calculation](MINIMUM.md) gives the unique smallest
+witness at order 31 and a single-path family starting there.
+
 Delete leaves 26, 27, and 33 from the [AFTD tree on 36 vertices][aftd] to obtain
 the tree $T$. Attach paths of any lengths at leaves 19, 30, and 32 of
 $T$, choosing the three lengths independently. Every resulting tree has
@@ -10,8 +13,8 @@ The degree-three case of [Feng and Yan's Problem 16][feng-yan] already has
 counterexamples. AFTD formalized its 36-vertex example. An earlier filing in
 [TrureTuring issue #27651][trureturing] gives a family starting at 47 vertices
 using the same path recurrence at one leaf. Here the starting order is 33,
-and three leaves admit extensions at once. The minimum order and
-Problem 15 on unimodality remain open in this investigation.
+and three leaves admit extensions at once. Problem 15 on unimodality
+remains open in this investigation.
 
 ## Proof
 
@@ -136,8 +139,9 @@ the AFTD theorem found the paper, the AFTD code, and the TrureTuring
 filing. The project checker also queried the Formal Conjectures issue
 and pull request index, Palomar, and Left to Solve. The [Problem 15
 search report][unimodality] concerns unimodality and does not settle the
-minimum order for a failure of log-concavity. No example with fewer
-than 33 vertices appeared in the sources checked.
+minimum order for a failure of log-concavity. The initial search missed
+[AFTD's earlier 31-vertex example][aftd-small], which the minimum-order
+calculation later reproduced.
 
 ```sh
 python3 tools/check_prior_art.py --query 2611.07503 \
@@ -147,5 +151,6 @@ python3 tools/check_prior_art.py --query 2611.07503 \
 
 [feng-yan]: https://arxiv.org/html/2611.07503v1
 [aftd]: https://rainwangphy.github.io/aftd-platform/blog/2026-11-17-op-1239/
+[aftd-small]: https://github.com/rainwangphy/aftd-platform/blob/cbd5dd269d091796112d499b01ed55040eee6fae/lean/AFTD/Kb/Tcs/Op1239SubcubicTreeCounterexample31.lean
 [trureturing]: https://github.com/the-omega-institute/trureturing/issues/27651
 [unimodality]: https://github.com/the-omega-institute/trureturing/issues/34406#issuecomment-7184850652

@@ -178,4 +178,50 @@ theorem witness_extension_not_log_concave (n : ℕ) :
   rw [← witness, h6, h7, h8, h6', h7', h8']
   simpa using weighted_coefficients_fail _ _ ha hb
 
+private def symmetricBranch : BinaryTree := fork edge (fork leaf (fork edge edge))
+
+private def symmetricWitnessWithoutLeaf : BinaryTree :=
+  unary (fork edge (fork leaf (fork edge (fork symmetricBranch symmetricBranch))))
+
+/-- Three identical ten-vertex branches joined at a center, rooted at a terminal leaf. -/
+def symmetricWitness : BinaryTree := unary symmetricWitnessWithoutLeaf
+
+theorem symmetric_witness_extension_order (n : ℕ) :
+    (extend n symmetricWitness).order = 31 + n := by
+  rw [BinaryTree.order_extend]
+  rfl
+
+private theorem symmetric_witness_coefficients :
+    corankCoeff symmetricWitness 5 = 1274976 ∧ corankCoeff symmetricWitness 6 = 8416 ∧
+      corankCoeff symmetricWitness 7 = 64 := by decide
+
+private theorem symmetric_witness_without_leaf_coefficients :
+    corankCoeff symmetricWitnessWithoutLeaf 5 = 742144 ∧
+      corankCoeff symmetricWitnessWithoutLeaf 6 = 7136 ∧
+      corankCoeff symmetricWitnessWithoutLeaf 7 = 64 := by decide
+
+private theorem symmetric_weighted_coefficients_fail (a b : ℕ) (ha : 0 < a)
+    (hb : b ≤ 2 * a) :
+    (a * 8416 + b * 7136)^2 <
+      (a * 1274976 + b * 742144) * (a * 64 + b * 64) := by
+  have hbb : b * b ≤ 2 * (a * b) := calc
+    _ ≤ (2 * a) * b := Nat.mul_le_mul_right b hb
+    _ = _ := by ring
+  have haa : 0 < a * a := Nat.mul_pos ha ha
+  nlinarith only [hbb, haa, Nat.zero_le (a * b)]
+
+theorem symmetric_witness_extension_not_log_concave (n : ℕ) :
+    corankCoeff (extend n symmetricWitness) 6 ^ 2 <
+      corankCoeff (extend n symmetricWitness) 5 * corankCoeff (extend n symmetricWitness) 7 := by
+  obtain ⟨ha, hb⟩ := pathWeights_bounds n
+  have h (k : ℕ) := corankCoeff_extend n symmetricWitnessWithoutLeaf k
+  change corankCoeff (extend n (.unary symmetricWitnessWithoutLeaf)) 6 ^ 2 <
+    corankCoeff (extend n (.unary symmetricWitnessWithoutLeaf)) 5 *
+      corankCoeff (extend n (.unary symmetricWitnessWithoutLeaf)) 7
+  rw [h 6, h 5, h 7]
+  obtain ⟨h5, h6, h7⟩ := symmetric_witness_coefficients
+  obtain ⟨h5', h6', h7'⟩ := symmetric_witness_without_leaf_coefficients
+  rw [← symmetricWitness, h5, h6, h7, h5', h6', h7']
+  exact symmetric_weighted_coefficients_fail _ _ ha hb
+
 end TruthMines.PartialPetrial

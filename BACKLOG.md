@@ -5,5 +5,5 @@
 - [doing] Independently check shortlisted research claims before proof or computation starts
 - [doing] Keep the outside frontier map current and widen it beyond one problem collection
 - [doing] Fight for open problems of the public collection that nobody has claimed, starting from frontier-map/data/targets.csv
-- [todo] Search for a subcubic tree below 33 vertices with a non-log-concave partial Petrial polynomial
+- [todo] Seek a structural proof of log-concavity below order 31 for subcubic partial Petrial polynomials
 - [doing] Check the announcement of the proof of Zlatanov's Conjecture 1 that ag's manager prepares for the Palomar registry
