@@ -43,11 +43,11 @@ def _split_lean_name(name: str) -> list[str]:
     return re.findall(r"«[^»]+»|[^.]+", name)
 
 AXIOM_LIST_RE = re.compile(
-    r"^'([^']+)'\s+depends\s+on\s+axioms:\s*\[([^\]]*)\]",
-    re.MULTILINE | re.DOTALL,
+    r"^'([^\n]+)'\s+depends\s+on\s+axioms:\s*\[([^\]]*)\]",
+    re.MULTILINE,
 )
 AXIOM_NONE_RE = re.compile(
-    r"^'([^']+)'\s+does\s+not\s+depend\s+on\s+any\s+axioms\b",
+    r"^'([^\n]+)'\s+does\s+not\s+depend\s+on\s+any\s+axioms\b",
     re.MULTILINE,
 )
 TYPE_START_PREFIX = "===TM_TYPE_START "

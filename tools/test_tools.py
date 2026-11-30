@@ -144,18 +144,21 @@ class VerifyLeanTests(unittest.TestCase):
             "TruthMines.MultiplicativeComplexity.OutputProjections."
             "qmcLe_six_modulo_direction"
         )
+        primed_name = "TruthMines.AdjacentDivisors.kthPrimorial_twelve_div_primeCounting'_eight"
         wrapped = (
             f"'{long_name}' depends on axioms: [propext,\n"
             " Classical.choice,\n"
             " Quot.sound]\n"
-            "'short_fact' does not depend on any axioms\n"
+            f"'{primed_name}' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+            "'short_fact'' does not depend on any axioms\n"
         )
         parsed = verifier.parse_axiom_output(wrapped)
         self.assertEqual(
             parsed,
             {
                 long_name: ["propext", "Classical.choice", "Quot.sound"],
-                "short_fact": [],
+                primed_name: ["propext", "Classical.choice", "Quot.sound"],
+                "short_fact'": [],
             },
         )
 
