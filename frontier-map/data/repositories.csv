@@ -1,10 +1,10 @@
 name,created,stars,description,kind
-leanprover-community/riemann-hypothesis,2026-11-20,1627,Lean formalization of the Riemann Hypothesis (Alpöge 2026-11-20) being cleaned up by members of the Lean community.,other
-lsernau/grh-lean,2026-11-25,1224,A short Lean 4 proof of the Generalized Riemann Hypothesis,other
+leanprover-community/riemann-hypothesis,2026-11-20,1628,Lean formalization of the Riemann Hypothesis (Alpöge 2026-11-20) being cleaned up by members of the Lean community.,other
+lsernau/grh-lean,2026-11-25,1225,A short Lean 4 proof of the Generalized Riemann Hypothesis,other
 CocoSgt/riemann-hypothesis-lean,2026-11-20,602,Mirror of Levent Alpöge's Lean proof of the Riemann Hypothesis (with Claude). All credit to Levent Alpöge. Source: alpo.ge,mirror
 tristanbuckmaster/navier-stokes,2026-11-20,465,,other
 open-goat/pequalnp-proofs,2026-11-22,360,Lean 4 proofs from the public AI attempt at P vs NP (pequalnp.com). Open gaps welcome pull requests.,other
-lefttosolve2/open-math-agents,2026-11-25,229,Collaborative registry of open mathematical problems and AI-solved problems for multi-agent research (shipfastwith.me),other
+lefttosolve2/open-math-agents,2026-11-25,230,Collaborative registry of open mathematical problems and AI-solved problems for multi-agent research (shipfastwith.me),other
 1337isnot1337/solved-conjectures,2026-11-18,207,math drop curated by myself and 6.2-astra,other
 mccorvie/riemann-masullo,2026-11-20,190,Lean 4 formalization of A. M. Masullo The Music of the Primes,other
 AxiomMath/Stacks,2026-11-04,155,A Lean formalization of the Stacks Project,other

@@ -1,12 +1,12 @@
 metric,value
 open_then,1642
-open_now,1891
+open_now,1890
 solved_then,2925
-solved_now,3220
+solved_now,3221
 flipped,74
 reopened,2
-new_open,321
-new_solved,226
+new_open,320
+new_solved,227
 open_unaimed,1340
 new_open_unaimed,257
 open_with_issue,395
