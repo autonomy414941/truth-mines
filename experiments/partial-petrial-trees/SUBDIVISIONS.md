@@ -37,6 +37,10 @@ when the eliminated block is invertible.
   For each choice of $d_b$, the remaining diagonals range over all
   diagonals of the graph for $C_r$. These choices contribute $2C_r$.
 
+[Lean](../../TruthMines/PartialPetrial/SchurCorank.lean) verifies corank
+preservation and both block elimination formulas. The argument above
+identifies the graph blocks and counts the diagonal assignments.
+
 The argument specializes the edge reductions of [Feng, Guo, and Yan,
 arXiv:2606.03166v1][edge-recurrence] to a path of inserted vertices.
 [Deng and Zhang, arXiv:2608.01748v1][trinomials] give explicit formulas for
