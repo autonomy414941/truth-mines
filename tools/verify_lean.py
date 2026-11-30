@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Verify Lean 4 proof files with kernel axiom and import checks.
+"""Verify Lean 4 proof files using Lean's kernel environment and axiom collector.
 
-This script checks that a Lean 4 file compiles cleanly, proves at least one
-non-private theorem or lemma, depends only on standard Lean axioms, and avoids
-broad Mathlib imports unless explicitly allowed.
+Runs `tools/audit_env.lean` inside Lean (`lean --run` or `lake env lean --run`)
+so imports, local declarations (theorems, defs, instances, abbrevs, axioms,
+private helpers, and macros), sorry warnings, kernel types, and axioms come
+directly from Lean's elaborator rather than regex scraping or stdout parsing.
 """
 
 from __future__ import annotations
@@ -13,53 +14,14 @@ import dataclasses
 import json
 import os
 import pathlib
-import re
 import subprocess
-import sys
 import tempfile
 import time
 from typing import Iterable
 
 ALLOWED_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
 BROAD_IMPORTS = frozenset({"Mathlib", "FormalConjecturesUtil"})
-
-IDENT_HEAD = r"(?:«[^»]+»|(?:[^\W\d]|_)[\w']*)"
-IDENT_SEG = r"(?:«[^»]+»|[\w']+)"
-QUAL_NAME = rf"{IDENT_HEAD}(?:\.{IDENT_SEG})*"
-ATTR_BLOCK = r"@\[[^\]]*\]"
-DECL_PREFIX = rf"(?:{ATTR_BLOCK}\s+|(?:private|protected|public|noncomputable|unsafe|partial|meta)\s+)"
-
-IMPORT_RE = re.compile(rf"^\s*(?:(?:public|private|meta)\s+)*import\s+({QUAL_NAME})")
-NAMESPACE_RE = re.compile(rf"^\s*namespace\s+({QUAL_NAME})")
-SECTION_RE = re.compile(rf"^\s*(?:{ATTR_BLOCK}\s*)*(?:public\s+)?section(?:\s+({QUAL_NAME}))?\b")
-END_RE = re.compile(rf"^\s*end(?:\s+({QUAL_NAME}))?\s*$")
-DECL_RE = re.compile(
-    rf"^\s*(?P<mods>(?:{DECL_PREFIX})*)(?P<kind>theorem|lemma)\s+(?P<name>{QUAL_NAME})"
-)
-ATTR_STRIP_RE = re.compile(ATTR_BLOCK)
-
-
-def _split_lean_name(name: str) -> list[str]:
-    return re.findall(r"«[^»]+»|[^.]+", name)
-
-AXIOM_LIST_RE = re.compile(
-    r"^'([^\n]+)'\s+depends\s+on\s+axioms:\s*\[([^\]]*)\]",
-    re.MULTILINE,
-)
-AXIOM_NONE_RE = re.compile(
-    r"^'([^\n]+)'\s+does\s+not\s+depend\s+on\s+any\s+axioms\b",
-    re.MULTILINE,
-)
-TYPE_START_PREFIX = "===TM_TYPE_START "
-TYPE_END_PREFIX = "===TM_TYPE_END "
-MARKER_SUFFIX = "==="
-
-
-@dataclasses.dataclass(frozen=True)
-class SourceInspection:
-    imports: tuple[str, ...]
-    broad_imports: tuple[str, ...]
-    theorems: tuple[str, ...]
+AUDIT_SCRIPT = pathlib.Path(__file__).resolve().with_name("audit_env.lean")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -81,193 +43,12 @@ class VerificationResult:
     stderr: str
 
 
-def strip_lean_comments_and_strings(source: str) -> str:
-    """Replace Lean comments and string literals with spaces, preserving newlines."""
-    out: list[str] = []
-    i = 0
-    n = len(source)
-    block_depth = 0
-    in_line_comment = False
-    in_string = False
-
-    while i < n:
-        ch = source[i]
-        nxt = source[i + 1] if i + 1 < n else ""
-
-        if in_line_comment:
-            if ch == "\n":
-                in_line_comment = False
-                out.append("\n")
-            else:
-                out.append(" ")
-            i += 1
-            continue
-
-        if block_depth > 0:
-            if ch == "/" and nxt == "-":
-                block_depth += 1
-                out.append("  ")
-                i += 2
-            elif ch == "-" and nxt == "/":
-                block_depth -= 1
-                out.append("  ")
-                i += 2
-            elif ch == "\n":
-                out.append("\n")
-                i += 1
-            else:
-                out.append(" ")
-                i += 1
-            continue
-
-        if in_string:
-            if ch == "\\" and i + 1 < n:
-                out.append(" " if nxt != "\n" else " \n")
-                i += 2
-            elif ch == '"':
-                in_string = False
-                out.append(" ")
-                i += 1
-            elif ch == "\n":
-                out.append("\n")
-                i += 1
-            else:
-                out.append(" ")
-                i += 1
-            continue
-
-        if ch == "-" and nxt == "-":
-            in_line_comment = True
-            out.append("  ")
-            i += 2
-        elif ch == "/" and nxt == "-":
-            block_depth = 1
-            out.append("  ")
-            i += 2
-        elif ch == '"':
-            in_string = True
-            out.append(" ")
-            i += 1
-        else:
-            out.append(ch)
-            i += 1
-
-    return "".join(out)
-
-
-def _qualify_name(namespace_stack: list[tuple[str, list[str]]], raw_name: str) -> str:
-    if raw_name.startswith("_root_."):
-        return raw_name[len("_root_.") :]
-    prefix: list[str] = []
-    for kind, parts in namespace_stack:
-        if kind == "namespace":
-            prefix.extend(parts)
-    if not prefix:
-        return raw_name
-    return ".".join(prefix) + "." + raw_name
-
-
-def inspect_lean_source(source: str) -> SourceInspection:
-    """Extract imports, broad Mathlib imports, and non-private theorem names."""
-    cleaned = strip_lean_comments_and_strings(source)
-    imports: list[str] = []
-    broad_imports: list[str] = []
-    theorems: list[str] = []
-    scopes: list[tuple[str, list[str]]] = []
-
-    for line in cleaned.splitlines():
-        m_imp = IMPORT_RE.match(line)
-        if m_imp:
-            mod = m_imp.group(1)
-            imports.append(mod)
-            if mod in BROAD_IMPORTS:
-                broad_imports.append(mod)
-            continue
-
-        m_ns = NAMESPACE_RE.match(line)
-        if m_ns:
-            scopes.append(("namespace", _split_lean_name(m_ns.group(1))))
-            continue
-
-        m_sec = SECTION_RE.match(line)
-        if m_sec:
-            sec_name = m_sec.group(1)
-            scopes.append(("section", _split_lean_name(sec_name) if sec_name else []))
-            continue
-
-        m_end = END_RE.match(line)
-        if m_end:
-            end_name = m_end.group(1)
-            if not scopes:
-                continue
-            if not end_name:
-                scopes.pop()
-            else:
-                target_parts = _split_lean_name(end_name)
-                for idx in range(len(scopes) - 1, -1, -1):
-                    _, parts = scopes[idx]
-                    if parts == target_parts:
-                        del scopes[idx:]
-                        break
-            continue
-
-        m_decl = DECL_RE.match(line)
-        if m_decl:
-            mods_without_attrs = ATTR_STRIP_RE.sub(" ", m_decl.group("mods"))
-            if re.search(r"\bprivate\b", mods_without_attrs):
-                continue
-            full_name = _qualify_name(scopes, m_decl.group("name"))
-            if full_name not in theorems:
-                theorems.append(full_name)
-
-    return SourceInspection(
-        imports=tuple(imports),
-        broad_imports=tuple(broad_imports),
-        theorems=tuple(theorems),
-    )
-
-
 def find_lake_root(file_path: pathlib.Path) -> pathlib.Path | None:
     """Walk parent directories to find a Lake project root."""
     for parent in file_path.resolve().parents:
         if (parent / "lakefile.toml").is_file() or (parent / "lakefile.lean").is_file():
             return parent
     return None
-
-
-def parse_axiom_output(output: str) -> dict[str, list[str]]:
-    """Parse Lean `#print axioms` blocks (including wrapped multi-line lists)."""
-    parsed: dict[str, list[str]] = {}
-    for m_list in AXIOM_LIST_RE.finditer(output):
-        name = m_list.group(1)
-        raw_axioms = [item.strip() for item in re.split(r"[\s,]+", m_list.group(2)) if item.strip()]
-        parsed[name] = raw_axioms
-    for m_none in AXIOM_NONE_RE.finditer(output):
-        parsed[m_none.group(1)] = []
-    return parsed
-
-
-def parse_type_output(output: str) -> dict[str, str]:
-    """Parse marker-delimited Lean `#check` output into a mapping of theorem name to type."""
-    parsed: dict[str, str] = {}
-    current: str | None = None
-    buf: list[str] = []
-    for line in output.splitlines():
-        stripped = line.strip()
-        if stripped.startswith(TYPE_START_PREFIX) and stripped.endswith(MARKER_SUFFIX):
-            current = stripped[len(TYPE_START_PREFIX) : -len(MARKER_SUFFIX)]
-            buf = []
-            continue
-        if current is not None and stripped == f"{TYPE_END_PREFIX}{current}{MARKER_SUFFIX}":
-            raw = "\n".join(buf).strip()
-            if raw:
-                parsed[current] = raw
-            current = None
-            buf = []
-            continue
-        if current is not None:
-            buf.append(line)
-    return parsed
 
 
 def _get_lean_version(cmd_prefix: list[str], cwd: pathlib.Path | None) -> str | None:
@@ -280,7 +61,7 @@ def _get_lean_version(cmd_prefix: list[str], cwd: pathlib.Path | None) -> str | 
             timeout=30,
             check=False,
         )
-    except OSError:
+    except (OSError, subprocess.TimeoutExpired):
         return None
     if proc.returncode != 0:
         return None
@@ -299,24 +80,11 @@ def verify_file(
     lean_bin: str = "lean",
     lake_bin: str = "lake",
     timeout_seconds: int = 300,
+    audit_script: pathlib.Path = AUDIT_SCRIPT,
 ) -> VerificationResult:
-    """Compile and audit a single Lean 4 file."""
+    """Compile and audit a single Lean 4 file via Lean's kernel environment."""
     resolved = file_path.resolve()
-    source = resolved.read_text(encoding="utf-8")
-    inspection = inspect_lean_source(source)
-
-    target_theorems = tuple(theorems) if theorems else inspection.theorems
-    errors: list[str] = []
-
-    if inspection.broad_imports and not allow_broad_mathlib:
-        joined = ", ".join(inspection.broad_imports)
-        errors.append(
-            f"broad import not allowed ({joined}); use targeted Mathlib.* imports "
-            "or pass --allow-broad-mathlib"
-        )
-
-    if not target_theorems and not allow_no_theorems:
-        errors.append("no non-private theorem or lemma declarations found")
+    requested = tuple(theorems) if theorems else ()
 
     lake_root = None if standalone else find_lake_root(resolved)
     if lake_root is not None:
@@ -328,6 +96,12 @@ def verify_file(
         mode = "standalone"
         cwd = resolved.parent
 
+    errors: list[str] = []
+    if not resolved.is_file():
+        errors.append(f"Lean file not found: {file_path}")
+    if not audit_script.is_file():
+        errors.append(f"Lean auditor script not found: {audit_script}")
+
     if errors:
         return VerificationResult(
             file=str(file_path),
@@ -336,12 +110,12 @@ def verify_file(
             lean_version=None,
             wall_seconds=0.0,
             exit_code=-1,
-            theorems=target_theorems,
+            theorems=requested,
             types={},
             axioms={},
             disallowed_axioms={},
-            missing_axiom_reports=target_theorems,
-            broad_imports=inspection.broad_imports,
+            missing_axiom_reports=requested,
+            broad_imports=(),
             errors=tuple(errors),
             stdout="",
             stderr="",
@@ -349,32 +123,30 @@ def verify_file(
 
     lean_version = _get_lean_version(cmd_prefix, cwd)
 
-    probe_lines: list[str] = []
-    for name in target_theorems:
-        probe_lines.append(f'#eval IO.println "{TYPE_START_PREFIX}{name}{MARKER_SUFFIX}"')
-        probe_lines.append(f"#check @_root_.{name}")
-        probe_lines.append(f'#eval IO.println "{TYPE_END_PREFIX}{name}{MARKER_SUFFIX}"')
-        probe_lines.append(f"#print axioms _root_.{name}")
-    wrapped_source = source.rstrip() + "\n\n" + "\n".join(probe_lines) + "\n"
+    with tempfile.NamedTemporaryFile(
+        mode="w",
+        encoding="utf-8",
+        suffix=".json",
+        prefix="truth_mines_audit_",
+        delete=False,
+    ) as tmp:
+        out_path = pathlib.Path(tmp.name)
+
+    cmd = [*cmd_prefix, "--run", str(audit_script), str(resolved), str(out_path)]
+    if allow_broad_mathlib:
+        cmd.append("--allow-broad-mathlib")
+    for name in requested:
+        cmd.extend(["--theorem", name])
 
     start = time.monotonic()
     exit_code = -1
     stdout = ""
     stderr = ""
-
-    with tempfile.NamedTemporaryFile(
-        mode="w",
-        encoding="utf-8",
-        suffix=".lean",
-        prefix="truth_mines_verify_",
-        delete=False,
-    ) as tmp:
-        tmp.write(wrapped_source)
-        tmp_path = pathlib.Path(tmp.name)
+    raw_report: dict[str, object] | None = None
 
     try:
         proc = subprocess.run(
-            [*cmd_prefix, str(tmp_path)],
+            cmd,
             cwd=cwd,
             capture_output=True,
             text=True,
@@ -384,45 +156,114 @@ def verify_file(
         exit_code = proc.returncode
         stdout = proc.stdout
         stderr = proc.stderr
+        if out_path.is_file():
+            content = out_path.read_text(encoding="utf-8").strip()
+            if content:
+                raw_report = json.loads(content)
     except OSError as exc:
         errors.append(f"failed to run Lean verifier: {exc}")
     except subprocess.TimeoutExpired as exc:
         errors.append(f"Lean verification timed out after {timeout_seconds}s")
         stdout = exc.stdout.decode("utf-8", errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
         stderr = exc.stderr.decode("utf-8", errors="replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+    except json.JSONDecodeError as exc:
+        errors.append(f"malformed JSON from Lean auditor: {exc}")
     finally:
         try:
-            tmp_path.unlink()
+            out_path.unlink()
         except OSError:
             pass
 
     wall_seconds = round(time.monotonic() - start, 3)
 
-    if exit_code != 0 and not errors:
-        errors.append(f"Lean exited with status {exit_code}")
+    if raw_report is None:
+        if not errors:
+            errors.append(f"Lean auditor produced no report (exit status {exit_code})")
+        return VerificationResult(
+            file=str(file_path),
+            passed=False,
+            mode=mode,
+            lean_version=lean_version,
+            wall_seconds=wall_seconds,
+            exit_code=exit_code,
+            theorems=requested,
+            types={},
+            axioms={},
+            disallowed_axioms={},
+            missing_axiom_reports=requested,
+            broad_imports=(),
+            errors=tuple(errors),
+            stdout=stdout,
+            stderr=stderr,
+        )
 
-    combined = stdout + "\n" + stderr
-    all_axioms = parse_axiom_output(combined)
-    parsed_types = parse_type_output(combined)
-    checked_types: dict[str, str] = {name: parsed_types[name] for name in target_theorems if name in parsed_types}
+    imports = tuple(str(x) for x in raw_report.get("imports", []))  # type: ignore[arg-type]
+    broad_imports = tuple(imp for imp in imports if imp in BROAD_IMPORTS)
+    if not broad_imports:
+        broad_imports = tuple(str(x) for x in raw_report.get("broad_imports", []))  # type: ignore[arg-type]
+
+    compile_ok = bool(raw_report.get("compile_ok", False))
+    has_sorry_warning = bool(raw_report.get("has_sorry_warning", False))
+    reported_theorems = tuple(str(x) for x in raw_report.get("theorems", []))  # type: ignore[arg-type]
+    target_theorems = requested if requested else reported_theorems
+    checked_types = {
+        str(k): str(v) for k, v in dict(raw_report.get("types", {})).items()  # type: ignore[arg-type]
+    }
+    raw_axioms = {
+        str(k): [str(a) for a in v]
+        for k, v in dict(raw_report.get("axioms", {})).items()  # type: ignore[arg-type]
+    }
+    local_disallowed_raw = {
+        str(k): [str(a) for a in v]
+        for k, v in dict(raw_report.get("local_disallowed_axioms", {})).items()  # type: ignore[arg-type]
+    }
+    missing_list = [str(x) for x in raw_report.get("missing_requested", [])]  # type: ignore[arg-type]
+    messages = [str(x) for x in raw_report.get("messages", [])]  # type: ignore[arg-type]
+    if messages and not stderr.strip():
+        stderr = "\n".join(messages) + "\n"
+
+    if broad_imports and not allow_broad_mathlib:
+        joined = ", ".join(broad_imports)
+        errors.append(
+            f"broad import not allowed ({joined}); use targeted Mathlib.* imports "
+            "or pass --allow-broad-mathlib"
+        )
+    else:
+        if not compile_ok or exit_code != 0:
+            errors.append(f"Lean exited with status {exit_code}")
+
+        if has_sorry_warning:
+            errors.append("Lean reported a declaration using sorry")
+
+        if not target_theorems and not allow_no_theorems:
+            errors.append("no non-private theorem or lemma declarations found")
+
     checked_axioms: dict[str, list[str]] = {}
     disallowed: dict[str, list[str]] = {}
-    missing: list[str] = []
 
     for name in target_theorems:
-        if name not in all_axioms:
-            missing.append(name)
+        if name not in raw_axioms:
+            if name not in missing_list:
+                missing_list.append(name)
             continue
-        used = all_axioms[name]
+        used = raw_axioms[name]
         checked_axioms[name] = used
         bad = [ax for ax in used if ax not in allowed_axioms]
         if bad:
             disallowed[name] = bad
 
-    if missing:
-        errors.append("missing axiom report for: " + ", ".join(missing))
-    for name, bad in disallowed.items():
-        errors.append(f"{name} uses disallowed axioms: {', '.join(bad)}")
+    for decl_name, bad_axes in local_disallowed_raw.items():
+        filtered = [ax for ax in bad_axes if ax not in allowed_axioms]
+        if filtered:
+            existing = disallowed.get(decl_name, [])
+            merged = list(dict.fromkeys([*existing, *filtered]))
+            disallowed[decl_name] = merged
+
+    if not (broad_imports and not allow_broad_mathlib):
+        if missing_list:
+            errors.append("missing axiom report for: " + ", ".join(missing_list))
+        for name, bad in disallowed.items():
+            errors.append(f"{name} uses disallowed axioms: {', '.join(bad)}")
 
     return VerificationResult(
         file=str(file_path),
@@ -435,8 +276,8 @@ def verify_file(
         types=checked_types,
         axioms=checked_axioms,
         disallowed_axioms=disallowed,
-        missing_axiom_reports=tuple(missing),
-        broad_imports=inspection.broad_imports,
+        missing_axiom_reports=tuple(missing_list),
+        broad_imports=broad_imports,
         errors=tuple(errors),
         stdout=stdout,
         stderr=stderr,

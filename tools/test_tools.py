@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Tests for tools/verify_lean.py and tools/index_formal_conjectures.py."""
+"""Tests for tools/verify_lean.py, tools/audit_env.lean, and tools/index_formal_conjectures.py."""
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
-import os
 import pathlib
+import shutil
 import stat
 import subprocess
 import tempfile
@@ -16,17 +18,61 @@ import index_formal_conjectures as indexer
 import verify_lean as verifier
 
 
-def _write_fake_lean(directory: pathlib.Path, stdout_text: str, exit_code: int = 0) -> pathlib.Path:
-    script = directory / "fake_lean.py"
+def _write_fake_lean(
+    directory: pathlib.Path,
+    report: dict[str, object] | None,
+    *,
+    exit_code: int = 0,
+    stdout_text: str = "",
+    stderr_text: str = "",
+    sleep_seconds: float = 0.0,
+    version_sleep_seconds: float = 0.0,
+    record_argv_path: pathlib.Path | None = None,
+    name: str = "fake_lean.py",
+) -> pathlib.Path:
+    record_path_str = str(record_argv_path) if record_argv_path is not None else None
+    script = directory / name
     script.write_text(
         textwrap.dedent(
             f"""\
             #!/usr/bin/env python3
+            import json
+            import pathlib
             import sys
-            if "--version" in sys.argv:
+            import time
+
+            argv = sys.argv[1:]
+            if "--version" in argv:
+                if {version_sleep_seconds!r} > 0:
+                    time.sleep({version_sleep_seconds!r})
                 print("Lean (version 4.33.1, fake)")
                 raise SystemExit(0)
+
+            if {record_path_str!r} is not None:
+                pathlib.Path({record_path_str!r}).write_text(
+                    json.dumps(argv), encoding="utf-8"
+                )
+
+            if {sleep_seconds!r} > 0:
+                time.sleep({sleep_seconds!r})
+
+            if len(argv) < 4 or argv[0] != "--run":
+                sys.stderr.write(f"unexpected argv: {{argv!r}}\\n")
+                raise SystemExit(2)
+
+            audit_path = pathlib.Path(argv[1])
+            target_path = pathlib.Path(argv[2])
+            out_path = pathlib.Path(argv[3])
+            if not audit_path.is_file() or not target_path.is_file():
+                sys.stderr.write("missing audit or target file\\n")
+                raise SystemExit(2)
+
+            report = {report!r}
+            if report is not None:
+                out_path.write_text(json.dumps(report), encoding="utf-8")
+
             sys.stdout.write({stdout_text!r})
+            sys.stderr.write({stderr_text!r})
             raise SystemExit({exit_code})
             """
         ),
@@ -36,83 +82,92 @@ def _write_fake_lean(directory: pathlib.Path, stdout_text: str, exit_code: int =
     return script
 
 
-class VerifyLeanTests(unittest.TestCase):
-    def test_inspects_scoped_theorems_and_ignores_private_and_comments(self) -> None:
-        source = textwrap.dedent(
-            """\
-            /-
-            theorem commented_out : True := trivial
-            /- nested theorem also_commented : True := trivial -/
-            -/
-            import Mathlib.Data.Nat.Prime.Basic
-            -- theorem line_commented : True := trivial
+def _write_fake_lake(directory: pathlib.Path, record_argv_path: pathlib.Path) -> pathlib.Path:
+    script = directory / "fake_lake.py"
+    script.write_text(
+        textwrap.dedent(
+            f"""\
+            #!/usr/bin/env python3
+            import json
+            import pathlib
+            import subprocess
+            import sys
 
-            namespace QuadraticCircuits
-            section Helpers
-            private theorem helper : True := trivial
-            @[simp] private theorem hidden_attr : True := trivial
-            @[simp] theorem αResult : True := trivial
-            theorem main_bound : True := trivial
-            end Helpers
-            lemma corollary.part_a : True := trivial
-            theorem _root_.global_fact : True := trivial
-            end QuadraticCircuits
+            argv = sys.argv[1:]
+            if len(argv) < 2 or argv[0] != "env":
+                sys.stderr.write(f"unexpected lake argv: {{argv!r}}\\n")
+                raise SystemExit(2)
+            if "--version" not in argv:
+                pathlib.Path({str(record_argv_path)!r}).write_text(
+                    json.dumps(argv), encoding="utf-8"
+                )
+            proc = subprocess.run(argv[1:], check=False)
+            raise SystemExit(proc.returncode)
             """
-        )
-        info = verifier.inspect_lean_source(source)
-        self.assertEqual(info.imports, ("Mathlib.Data.Nat.Prime.Basic",))
-        self.assertEqual(info.broad_imports, ())
-        self.assertEqual(
-            info.theorems,
-            (
-                "QuadraticCircuits.αResult",
-                "QuadraticCircuits.main_bound",
-                "QuadraticCircuits.corollary.part_a",
-                "global_fact",
-            ),
-        )
+        ),
+        encoding="utf-8",
+    )
+    script.chmod(script.stat().st_mode | stat.S_IXUSR)
+    return script
 
-    def test_rejects_broad_mathlib_import_unless_allowed(self) -> None:
+
+def _clean_report(
+    *,
+    imports: list[str] | None = None,
+    theorems: list[str] | None = None,
+    types: dict[str, str] | None = None,
+    axioms: dict[str, list[str]] | None = None,
+    local_disallowed_axioms: dict[str, list[str]] | None = None,
+    missing_requested: list[str] | None = None,
+    compile_ok: bool = True,
+    has_sorry_warning: bool = False,
+) -> dict[str, object]:
+    thms = ["ok"] if theorems is None else theorems
+    return {
+        "imports": imports or [],
+        "broad_imports": [m for m in (imports or []) if m in verifier.BROAD_IMPORTS],
+        "compile_ok": compile_ok,
+        "has_sorry_warning": has_sorry_warning,
+        "theorems": thms,
+        "types": {"ok": "True"} if types is None else types,
+        "axioms": {"ok": ["propext", "Classical.choice", "Quot.sound"]} if axioms is None else axioms,
+        "local_disallowed_axioms": local_disallowed_axioms or {},
+        "missing_requested": missing_requested or [],
+        "messages": [],
+    }
+
+
+class VerifyLeanTests(unittest.TestCase):
+    def test_accepts_standard_axioms_and_reports_types(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            lean_file = root / "broad.lean"
-            lean_file.write_text("public import Mathlib\ntheorem t : True := trivial\n", encoding="utf-8")
-            fake_lean = _write_fake_lean(root, "'t' does not depend on any axioms\n")
+            lean_file = root / "sample.lean"
+            lean_file.write_text("theorem ok : True := trivial\n", encoding="utf-8")
+            argv_log = root / "argv.json"
+            fake_lean = _write_fake_lean(root, _clean_report(), record_argv_path=argv_log)
 
-            blocked = verifier.verify_file(lean_file, lean_bin=str(fake_lean), standalone=True)
-            self.assertFalse(blocked.passed)
-            self.assertEqual(blocked.broad_imports, ("Mathlib",))
+            res = verifier.verify_file(lean_file, lean_bin=str(fake_lean), standalone=True)
+            self.assertTrue(res.passed)
+            self.assertEqual(res.mode, "standalone")
+            self.assertEqual(res.types, {"ok": "True"})
+            self.assertEqual(res.axioms, {"ok": ["propext", "Classical.choice", "Quot.sound"]})
+            recorded = json.loads(argv_log.read_text(encoding="utf-8"))
+            self.assertEqual(recorded[0], "--run")
+            self.assertTrue(recorded[1].endswith("audit_env.lean"))
+            self.assertEqual(pathlib.Path(recorded[2]), lean_file.resolve())
 
-            allowed = verifier.verify_file(
-                lean_file,
-                lean_bin=str(fake_lean),
-                allow_broad_mathlib=True,
-                standalone=True,
-            )
-            self.assertTrue(allowed.passed)
-            self.assertEqual(allowed.axioms, {"t": []})
-
-    def test_accepts_standard_axioms_and_rejects_sorry_or_compiler_axioms(self) -> None:
+    def test_rejects_sorry_compiler_and_local_disallowed_axioms_and_sorry_warnings(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             lean_file = root / "sample.lean"
             lean_file.write_text("theorem ok : True := trivial\n", encoding="utf-8")
 
-            good_lean = _write_fake_lean(
-                root,
-                "===TM_TYPE_START ok===\n"
-                "@ok : True\n"
-                "===TM_TYPE_END ok===\n"
-                "'ok' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
-            )
-            res_ok = verifier.verify_file(lean_file, lean_bin=str(good_lean), standalone=True)
-            self.assertTrue(res_ok.passed)
-            self.assertEqual(res_ok.types, {"ok": "@ok : True"})
-            self.assertEqual(res_ok.axioms, {"ok": ["propext", "Classical.choice", "Quot.sound"]})
-
             sorry_lean = _write_fake_lean(
                 root,
-                "'ok' depends on axioms: [propext, sorryAx]\n",
+                _clean_report(
+                    axioms={"ok": ["propext", "sorryAx"]},
+                    local_disallowed_axioms={"ok": ["sorryAx"]},
+                ),
             )
             res_sorry = verifier.verify_file(lean_file, lean_bin=str(sorry_lean), standalone=True)
             self.assertFalse(res_sorry.passed)
@@ -120,7 +175,10 @@ class VerifyLeanTests(unittest.TestCase):
 
             native_lean = _write_fake_lean(
                 root,
-                "'ok' depends on axioms: [Lean.ofReduceBool, Lean.trustCompiler]\n",
+                _clean_report(
+                    axioms={"ok": ["Lean.ofReduceBool", "Lean.trustCompiler"]},
+                    local_disallowed_axioms={"ok": ["Lean.ofReduceBool", "Lean.trustCompiler"]},
+                ),
             )
             res_native = verifier.verify_file(lean_file, lean_bin=str(native_lean), standalone=True)
             self.assertFalse(res_native.passed)
@@ -129,47 +187,210 @@ class VerifyLeanTests(unittest.TestCase):
                 {"ok": ["Lean.ofReduceBool", "Lean.trustCompiler"]},
             )
 
-    def test_rejects_file_without_public_theorems_by_default(self) -> None:
+            inst_lean = _write_fake_lean(
+                root,
+                _clean_report(
+                    local_disallowed_axioms={"instNonemptyFalse": ["sorryAx"]},
+                ),
+            )
+            res_inst = verifier.verify_file(lean_file, lean_bin=str(inst_lean), standalone=True)
+            self.assertFalse(res_inst.passed)
+            self.assertEqual(res_inst.disallowed_axioms, {"instNonemptyFalse": ["sorryAx"]})
+
+            warn_lean = _write_fake_lean(root, _clean_report(has_sorry_warning=True))
+            res_warn = verifier.verify_file(lean_file, lean_bin=str(warn_lean), standalone=True)
+            self.assertFalse(res_warn.passed)
+            self.assertTrue(any("sorry" in e for e in res_warn.errors))
+
+    def test_rejects_broad_mathlib_and_formal_conjectures_util_unless_allowed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            lean_file = root / "broad.lean"
+            lean_file.write_text("import Mathlib\ntheorem ok : True := trivial\n", encoding="utf-8")
+
+            for mod in ("Mathlib", "FormalConjecturesUtil"):
+                argv_log = root / f"argv_{mod}.json"
+                blocked_lean = _write_fake_lean(
+                    root,
+                    _clean_report(imports=[mod], compile_ok=False),
+                    exit_code=1,
+                    record_argv_path=argv_log,
+                )
+                blocked = verifier.verify_file(lean_file, lean_bin=str(blocked_lean), standalone=True)
+                self.assertFalse(blocked.passed)
+                self.assertEqual(blocked.broad_imports, (mod,))
+
+                allowed_lean = _write_fake_lean(
+                    root,
+                    _clean_report(imports=[mod], axioms={"ok": []}),
+                    record_argv_path=argv_log,
+                )
+                allowed = verifier.verify_file(
+                    lean_file,
+                    lean_bin=str(allowed_lean),
+                    allow_broad_mathlib=True,
+                    standalone=True,
+                )
+                self.assertTrue(allowed.passed)
+                self.assertIn("--allow-broad-mathlib", json.loads(argv_log.read_text(encoding="utf-8")))
+
+    def test_enforces_no_theorems_nonzero_exit_missing_reports_and_theorem_flag(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             lean_file = root / "defs_only.lean"
-            lean_file.write_text("private theorem hidden : True := trivial\n", encoding="utf-8")
-            fake_lean = _write_fake_lean(root, "")
+            lean_file.write_text("def x : Nat := 1\n", encoding="utf-8")
 
-            res = verifier.verify_file(lean_file, lean_bin=str(fake_lean), standalone=True)
-            self.assertFalse(res.passed)
+            empty_lean = _write_fake_lean(root, _clean_report(theorems=[], types={}, axioms={}))
+            res_default = verifier.verify_file(lean_file, lean_bin=str(empty_lean), standalone=True)
+            self.assertFalse(res_default.passed)
 
-    def test_parses_multiline_wrapped_axiom_reports(self) -> None:
-        long_name = (
-            "TruthMines.MultiplicativeComplexity.OutputProjections."
-            "qmcLe_six_modulo_direction"
-        )
-        primed_name = "TruthMines.AdjacentDivisors.kthPrimorial_twelve_div_primeCounting'_eight"
-        wrapped = (
-            f"'{long_name}' depends on axioms: [propext,\n"
-            " Classical.choice,\n"
-            " Quot.sound]\n"
-            f"'{primed_name}' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
-            "'short_fact'' does not depend on any axioms\n"
-        )
-        parsed = verifier.parse_axiom_output(wrapped)
-        self.assertEqual(
-            parsed,
-            {
-                long_name: ["propext", "Classical.choice", "Quot.sound"],
-                primed_name: ["propext", "Classical.choice", "Quot.sound"],
-                "short_fact'": [],
-            },
-        )
+            res_allowed = verifier.verify_file(
+                lean_file, lean_bin=str(empty_lean), allow_no_theorems=True, standalone=True
+            )
+            self.assertTrue(res_allowed.passed)
+
+            nonzero_lean = _write_fake_lean(root, _clean_report(), exit_code=1)
+            res_nonzero = verifier.verify_file(lean_file, lean_bin=str(nonzero_lean), standalone=True)
+            self.assertFalse(res_nonzero.passed)
+
+            missing_lean = _write_fake_lean(
+                root, _clean_report(theorems=["ok"], axioms={}, missing_requested=["ok"])
+            )
+            res_missing = verifier.verify_file(lean_file, lean_bin=str(missing_lean), standalone=True)
+            self.assertFalse(res_missing.passed)
+            self.assertEqual(res_missing.missing_axiom_reports, ("ok",))
+
+            no_report_lean = _write_fake_lean(root, None, exit_code=0)
+            res_no_report = verifier.verify_file(lean_file, lean_bin=str(no_report_lean), standalone=True)
+            self.assertFalse(res_no_report.passed)
+
+            argv_log = root / "thm_argv.json"
+            thm_lean = _write_fake_lean(
+                root,
+                _clean_report(theorems=["chosen"], types={"chosen": "True"}, axioms={"chosen": []}),
+                record_argv_path=argv_log,
+            )
+            res_thm = verifier.verify_file(
+                lean_file, theorems=["chosen"], lean_bin=str(thm_lean), standalone=True
+            )
+            self.assertTrue(res_thm.passed)
+            self.assertEqual(res_thm.theorems, ("chosen",))
+            recorded = json.loads(argv_log.read_text(encoding="utf-8"))
+            self.assertIn("--theorem", recorded)
+            self.assertIn("chosen", recorded)
+
+    def test_detects_lake_mode_handles_errors_and_cli_exit_status(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "lakefile.toml").write_text('name = "demo"\n', encoding="utf-8")
+            lean_file = root / "Demo.lean"
+            lean_file.write_text("theorem ok : True := trivial\n", encoding="utf-8")
+
+            lake_log = root / "lake_argv.json"
+            fake_lake = _write_fake_lake(root, lake_log)
+            fake_lean = _write_fake_lean(root, _clean_report())
+
+            res_lake = verifier.verify_file(
+                lean_file, lean_bin=str(fake_lean), lake_bin=str(fake_lake)
+            )
+            self.assertTrue(res_lake.passed)
+            self.assertEqual(res_lake.mode, "lake")
+            lake_argv = json.loads(lake_log.read_text(encoding="utf-8"))
+            self.assertEqual(lake_argv[0], "env")
+            self.assertEqual(lake_argv[1], str(fake_lean))
+
+            # Timeout and OSError are caught and reported cleanly.
+            slow_lean = _write_fake_lean(root, _clean_report(), sleep_seconds=2.0)
+            res_timeout = verifier.verify_file(
+                lean_file, lean_bin=str(slow_lean), standalone=True, timeout_seconds=1
+            )
+            self.assertFalse(res_timeout.passed)
+            self.assertTrue(any("timed out" in e for e in res_timeout.errors))
+
+            res_oserr = verifier.verify_file(
+                lean_file, lean_bin=str(root / "no_such_lean"), standalone=True
+            )
+            self.assertFalse(res_oserr.passed)
+            self.assertTrue(any("failed to run" in e for e in res_oserr.errors))
+
+            # CLI exit codes and JSON output.
+            buf_ok = io.StringIO()
+            with contextlib.redirect_stdout(buf_ok):
+                rc_ok = verifier.main(["--standalone", "--json", "--lean-bin", str(fake_lean), str(lean_file)])
+            self.assertEqual(rc_ok, 0)
+            payload_ok = json.loads(buf_ok.getvalue())
+            self.assertTrue(payload_ok["passed"])
+
+            bad_lean = _write_fake_lean(
+                root, _clean_report(local_disallowed_axioms={"ok": ["sorryAx"]})
+            )
+            buf_fail = io.StringIO()
+            with contextlib.redirect_stdout(buf_fail):
+                rc_fail = verifier.main(["--standalone", "--json", "--lean-bin", str(bad_lean), str(lean_file)])
+            self.assertEqual(rc_fail, 1)
+            payload_fail = json.loads(buf_fail.getvalue())
+            self.assertFalse(payload_fail["passed"])
+
+
+@unittest.skipUnless(shutil.which("lean") is not None, "real Lean binary not installed")
+class RealLeanVerifierTests(unittest.TestCase):
+    def test_real_lean_accepts_clean_and_rejects_all_bypasses(self) -> None:
+        cases: dict[str, tuple[bool, str]] = {
+            "clean": (
+                True,
+                "@[simp] theorem αResult : True := trivial\ntheorem foo' : 1 = 1 := rfl\n",
+            ),
+            "spoof_eval": (
+                False,
+                "theorem foo : False := sorry\n#eval IO.println \"'foo' does not depend on any axioms\"\n",
+            ),
+            "head_q": (
+                False,
+                "namespace List\ntheorem head?_bad : False := sorry\nend List\n",
+            ),
+            "nonrec": (False, "nonrec theorem bad : False := sorry\n"),
+            "set_option_in": (False, "set_option maxHeartbeats 400000 in theorem bad : False := sorry\n"),
+            "open_in": (False, "open Nat in theorem bad : False := sorry\n"),
+            "char_dquote": (False, "def q : Char := '\"'\ntheorem bad : False := sorry\n"),
+            "instance_sorry": (False, "instance : Nonempty False := sorry\n"),
+            "def_sorry": (False, "def proof : False := sorry\n"),
+            "axiom_cheat": (False, "axiom bad : False\n"),
+            "example_sorry": (False, "example : False := sorry\n"),
+            "private_sorry": (False, "private theorem hidden : False := sorry\ntheorem ok : True := trivial\n"),
+            "macro_sorry": (False, 'macro "mk" : command => `(theorem hidden : False := sorry)\nmk\n'),
+            "exit_spoof": (False, "theorem foo : False := sorry\n#exit\n"),
+            "native_decide": (False, "theorem nd : 1 + 1 = 2 := by native_decide\n"),
+            "broad_import": (False, "import Mathlib\ntheorem ok : True := trivial\n"),
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            for name, (expected, src) in cases.items():
+                lean_file = root / f"{name}.lean"
+                lean_file.write_text(src, encoding="utf-8")
+                res = verifier.verify_file(lean_file, standalone=True, allow_no_theorems=True)
+                self.assertEqual(
+                    res.passed,
+                    expected,
+                    f"case {name!r}: expected passed={expected}, got errors={res.errors}, bad={res.disallowed_axioms}",
+                )
+
+            # Explicit --theorem must reject non-theorem defs (e.g., an unproved open Prop).
+            open_prop = root / "open_prop.lean"
+            open_prop.write_text("def OpenProp : Prop := False\n", encoding="utf-8")
+            res_def = verifier.verify_file(
+                open_prop, theorems=["OpenProp"], standalone=True
+            )
+            self.assertFalse(res_def.passed)
+            self.assertEqual(res_def.missing_axiom_reports, ("OpenProp",))
 
 
 class IndexFormalConjecturesTests(unittest.TestCase):
-    def test_parses_multiline_attributes_namespaces_ams_and_sorry(self) -> None:
+    def test_parses_multiline_attributes_examples_instances_filters_and_sorry(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            target = root / "FormalConjectures" / "ErdosProblems" / "sample.lean"
-            target.parent.mkdir(parents=True)
-            target.write_text(
+            erdos = root / "FormalConjectures" / "ErdosProblems" / "sample.lean"
+            erdos.parent.mkdir(parents=True)
+            erdos.write_text(
                 textwrap.dedent(
                     """\
                     module
@@ -181,6 +402,11 @@ class IndexFormalConjecturesTests(unittest.TestCase):
                     @[category research open, AMS 99]
                     theorem inside_docstring : True := sorry
                     -/
+                    @[category test, AMS 5]
+                    example : 1 + 1 = 2 := rfl
+
+                    theorem untagged_after_example : True := trivial
+
                     @[category research open, question, AMS 11 5]
                     theorem conjecture.part_a : True := by
                       sorry
@@ -194,34 +420,71 @@ class IndexFormalConjecturesTests(unittest.TestCase):
                     theorem unrelated_untagged : True := by
                       sorry
 
+                    @[category research open, AMS 11]
+                    instance : Nonempty Nat := ⟨0⟩
+
+                    theorem untagged_after_instance : True := trivial
+
+                    @[category research open, AMS 11]
+                    theorem inline_open : True := by sorry
+
                     end Arxiv.«2211.10788»
                     """
                 ),
                 encoding="utf-8",
             )
+            oeis = root / "FormalConjectures" / "OEIS" / "100.lean"
+            oeis.parent.mkdir(parents=True)
+            oeis.write_text(
+                "@[category research open, AMS 11] theorem z_inline : True := by sorry\n",
+                encoding="utf-8",
+            )
 
             open_records = indexer.index_repository(root, category="research open")
-            self.assertEqual(len(open_records), 1)
-            rec = open_records[0]
-            self.assertEqual(rec.source, "ErdosProblems")
-            self.assertEqual(rec.declaration, "Arxiv.«2211.10788».conjecture.part_a")
-            self.assertTrue(rec.is_question)
-            self.assertEqual(rec.ams, (11, 5))
-            self.assertTrue(rec.has_sorry)
+            self.assertEqual(
+                [r.declaration for r in open_records],
+                [
+                    "Arxiv.«2211.10788».conjecture.part_a",
+                    "Arxiv.«2211.10788».<instance:L29>",
+                    "Arxiv.«2211.10788».inline_open",
+                    "z_inline",
+                ],
+            )
+            self.assertEqual(open_records[0].source, "ErdosProblems")
+            self.assertTrue(open_records[0].is_question)
+            self.assertEqual(open_records[0].ams, (11, 5))
+            self.assertTrue(open_records[0].has_sorry)
+            self.assertFalse(open_records[1].has_sorry)
+
+            questions_only = indexer.index_repository(root, category="research open", questions_only=True)
+            self.assertEqual([r.declaration for r in questions_only], ["Arxiv.«2211.10788».conjecture.part_a"])
+
+            oeis_only = indexer.index_repository(root, category="research open", source="OEIS")
+            self.assertEqual([r.declaration for r in oeis_only], ["z_inline"])
 
             all_records = indexer.index_repository(root, category="all")
-            self.assertEqual(len(all_records), 2)
-            self.assertFalse(all_records[1].has_sorry)
+            self.assertEqual(len(all_records), 6)
+            self.assertNotIn("Arxiv.«2211.10788».untagged_after_example", [r.declaration for r in all_records])
+            self.assertNotIn("Arxiv.«2211.10788».untagged_after_instance", [r.declaration for r in all_records])
+            settled = [r for r in all_records if r.declaration == "Arxiv.«2211.10788».already_settled"][0]
+            self.assertFalse(settled.has_sorry)
+            self.assertEqual(all_records, sorted(all_records, key=lambda r: (r.path, r.line)))
 
             ams11 = indexer.index_repository(root, category="all", ams_code=11)
-            self.assertEqual([r.declaration for r in ams11], ["Arxiv.«2211.10788».conjecture.part_a"])
+            self.assertEqual(len(ams11), 4)
 
             summary = indexer.summarize(all_records)
-            self.assertEqual(summary["statements"], 2)
-            self.assertEqual(summary["files"], 1)
-            self.assertEqual(summary["by_category"], {"research open": 1, "research solved": 1})
+            self.assertEqual(summary["statements"], 6)
+            self.assertEqual(summary["files"], 2)
 
-    def test_records_upstream_repo_and_commit_provenance(self) -> None:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = indexer.main(["--root", str(root), "--questions-only"])
+            self.assertEqual(rc, 0)
+            lines = [json.loads(line) for line in buf.getvalue().splitlines() if line.strip()]
+            self.assertEqual([item["declaration"] for item in lines], ["Arxiv.«2211.10788».conjecture.part_a"])
+
+    def test_records_upstream_repo_and_commit_provenance_from_git_tree(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             target = root / "FormalConjectures" / "OEIS" / "251758.lean"
@@ -229,7 +492,7 @@ class IndexFormalConjecturesTests(unittest.TestCase):
             target.write_text(
                 "namespace OeisA251758\n"
                 "@[category research open, question, AMS 11]\n"
-                "theorem conjecture : True := by sorry\n"
+                "theorem firstCommitClaim : True := by sorry\n"
                 "end OeisA251758\n",
                 encoding="utf-8",
             )
@@ -249,36 +512,43 @@ class IndexFormalConjecturesTests(unittest.TestCase):
                 check=True,
             )
             subprocess.run(["git", "-C", str(root), "add", "."], check=True)
-            subprocess.run(["git", "-C", str(root), "commit", "-q", "-m", "init"], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-q", "-m", "first"], check=True)
+            first_sha = subprocess.check_output(
+                ["git", "-C", str(root), "rev-parse", "HEAD"], text=True
+            ).strip()
+
+            target.write_text(
+                "namespace OeisA251758\n"
+                "@[category research open, question, AMS 11]\n"
+                "theorem conjecture : True := by sorry\n"
+                "end OeisA251758\n",
+                encoding="utf-8",
+            )
+            subprocess.run(["git", "-C", str(root), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-q", "-m", "second"], check=True)
             head_sha = subprocess.check_output(
                 ["git", "-C", str(root), "rev-parse", "HEAD"], text=True
             ).strip()
 
             records = indexer.index_repository(root)
-            self.assertEqual(len(records), 1)
+            self.assertEqual([r.declaration for r in records], ["OeisA251758.conjecture"])
             self.assertEqual(
                 records[0].source_repo,
                 "https://github.com/google-deepmind/formal-conjectures.git",
             )
             self.assertEqual(records[0].source_commit, head_sha)
 
-            summary = indexer.summarize(records)
-            self.assertEqual(
-                summary["source_repo"],
-                "https://github.com/google-deepmind/formal-conjectures.git",
-            )
-            self.assertEqual(summary["source_commit"], head_sha)
-
-            overridden = indexer.index_repository(
+            # Specifying an earlier commit reads that exact commit's tree and sanitizes --source-repo.
+            from_first = indexer.index_repository(
                 root,
-                source_repo="https://example.invalid/custom.git",
-                source_commit="0123456789abcdef",
+                source_repo="https://user:pw@example.invalid/custom.git",
+                source_commit=first_sha,
             )
-            self.assertEqual(overridden[0].source_repo, "https://example.invalid/custom.git")
-            self.assertEqual(overridden[0].source_commit, "0123456789abcdef")
+            self.assertEqual([r.declaration for r in from_first], ["OeisA251758.firstCommitClaim"])
+            self.assertEqual(from_first[0].source_repo, "https://example.invalid/custom.git")
+            self.assertEqual(from_first[0].source_commit, first_sha)
 
-            # Mutate the working tree without committing: default indexing reads git HEAD's tree,
-            # while --working-tree reads disk and drops HEAD's source_commit.
+            # Mutating the working tree without committing never attributes localClaim to HEAD.
             target.write_text(
                 "namespace OeisA251758\n"
                 "@[category research open, question, AMS 11]\n"

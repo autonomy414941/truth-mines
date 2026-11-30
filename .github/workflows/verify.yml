@@ -84,16 +84,25 @@ jobs:
             lake build
           fi
 
+      - name: Run real-Lean verifier negative and positive tests
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover -s tools -p 'test_*.py' -v
+
       - name: Audit tracked Lean files for standard axioms and narrow imports
         run: |
           set -euo pipefail
-          mapfile -t lean_files < <(git ls-files '*.lean' | grep -v '^lakefile\.lean$' || true)
+          mapfile -t lean_files < <(git ls-files '*.lean' | grep -Ev '^(lakefile\.lean|tools/)' || true)
           if [ "${#lean_files[@]}" -eq 0 ]; then
             echo "No tracked Lean files found."
             exit 1
           fi
-          python3 tools/verify_lean.py --allow-no-theorems --timeout 900 --json "${lean_files[@]}" > verify_report.json
+          rc=0
+          python3 tools/verify_lean.py --allow-no-theorems --timeout 900 --json "${lean_files[@]}" > verify_report.json || rc=$?
           cat verify_report.json
+          if [ "$rc" -ne 0 ]; then
+            exit "$rc"
+          fi
           python3 - <<'PY'
           import json, sys
           report = json.load(open("verify_report.json", encoding="utf-8"))

@@ -23,17 +23,22 @@ CATEGORY_RE = re.compile(r"\bcategory\s+([^,\]]+)")
 AMS_RE = re.compile(r"\bAMS\s+([0-9][0-9\s]*)")
 QUESTION_RE = re.compile(r"(?:^|[,\s])question(?=$|[,\s\]])")
 
-IDENT_HEAD = r"(?:«[^»]+»|(?:[^\W\d]|_)[\w']*)"
-IDENT_SEG = r"(?:«[^»]+»|[\w']+)"
+IDENT_HEAD = r"(?:«[^»]+»|(?:[^\W\d]|_)[\w'?!]*)"
+IDENT_SEG = r"(?:«[^»]+»|[\w'?!]+)"
 QUAL_NAME = rf"{IDENT_HEAD}(?:\.{IDENT_SEG})*"
 ATTR_BLOCK = r"@\[[^\]]*\]"
-DECL_PREFIX = rf"(?:{ATTR_BLOCK}\s+|(?:private|protected|public|noncomputable|unsafe|partial|meta)\s+)"
+DECL_PREFIX = rf"(?:{ATTR_BLOCK}\s*|(?:private|protected|public|noncomputable|nonrec|unsafe|partial|meta)\s+)"
 
 NAMESPACE_RE = re.compile(rf"^\s*namespace\s+({QUAL_NAME})")
-SECTION_RE = re.compile(rf"^\s*(?:{ATTR_BLOCK}\s*)*(?:public\s+)?section(?:\s+({QUAL_NAME}))?\b")
+SECTION_RE = re.compile(rf"^\s*(?:{ATTR_BLOCK}\s*)*(?:public\s+|noncomputable\s+)*section(?:\s+({QUAL_NAME}))?\b")
 END_RE = re.compile(rf"^\s*end(?:\s+({QUAL_NAME}))?\s*$")
 DECL_RE = re.compile(
-    rf"^\s*(?P<mods>(?:{DECL_PREFIX})*)(?P<kind>theorem|lemma|def|abbrev|example)\s+(?P<name>{QUAL_NAME})"
+    rf"^\s*(?P<mods>(?:{DECL_PREFIX})*)"
+    rf"(?:"
+    rf"(?P<kind>theorem|lemma|def|abbrev|structure|inductive|class|axiom|opaque)\s+(?P<name>{QUAL_NAME})"
+    rf"|(?P<ex_kind>example)(?=\s|:|\(|\[|\{{|$)"
+    rf"|(?P<inst_kind>instance)(?:\s+(?P<inst_name>{QUAL_NAME}))?(?=\s|:|\(|\[|\{{|$)"
+    rf")"
 )
 TOP_BOUNDARY_RE = re.compile(
     rf"^(?:{DECL_PREFIX})*"
@@ -259,6 +264,18 @@ def _parse_category_block(body: str) -> tuple[str, bool, tuple[int, ...]] | None
     return category, is_question, tuple(ams)
 
 
+def _extract_decl_match(
+    m_decl: re.Match[str],
+    scopes: list[tuple[str, list[str]]],
+    line_no: int,
+) -> tuple[str, str]:
+    kind = m_decl.group("kind") or m_decl.group("ex_kind") or m_decl.group("inst_kind")
+    raw_name = m_decl.group("name") or m_decl.group("inst_name")
+    if raw_name:
+        return kind, _qualify(scopes, raw_name)
+    return kind, _qualify(scopes, f"<{kind}:L{line_no}>")
+
+
 def parse_conjecture_source(
     raw: str,
     *,
@@ -288,34 +305,40 @@ def parse_conjecture_source(
             if m_sec:
                 sec_name = m_sec.group(1)
                 scopes.append(("section", _split_lean_name(sec_name) if sec_name else []))
+                pending_meta = None
             else:
                 m_decl_inline = DECL_RE.match(lines[end_idx])
-                if m_decl_inline and pending_meta is not None:
-                    category, is_question, ams = pending_meta
+                if m_decl_inline:
+                    if pending_meta is not None:
+                        category, is_question, ams = pending_meta
+                        pending_meta = None
+                        kind, qualified = _extract_decl_match(m_decl_inline, scopes, end_idx + 1)
+                        rec = ConjectureRecord(
+                            source=source_name,
+                            path=rel_path,
+                            line=end_idx + 1,
+                            declaration=qualified,
+                            kind=kind,
+                            category=category,
+                            is_question=is_question,
+                            ams=ams,
+                            has_sorry=False,
+                        )
+                        records.append((end_idx, rec))
+                elif TOP_BOUNDARY_RE.match(lines[end_idx]):
                     pending_meta = None
-                    qualified = _qualify(scopes, m_decl_inline.group("name"))
-                    rec = ConjectureRecord(
-                        source=source_name,
-                        path=rel_path,
-                        line=end_idx + 1,
-                        declaration=qualified,
-                        kind=m_decl_inline.group("kind"),
-                        category=category,
-                        is_question=is_question,
-                        ams=ams,
-                        has_sorry=False,
-                    )
-                    records.append((end_idx, rec))
             i = end_idx + 1
             continue
 
         line = lines[i]
-        if TOP_BOUNDARY_RE.match(line):
+        is_top_boundary = bool(TOP_BOUNDARY_RE.match(line))
+        if is_top_boundary:
             boundary_lines.append(i)
 
         m_ns = NAMESPACE_RE.match(line)
         if m_ns:
             scopes.append(("namespace", _split_lean_name(m_ns.group(1))))
+            pending_meta = None
             i += 1
             continue
 
@@ -323,6 +346,7 @@ def parse_conjecture_source(
         if m_sec:
             sec_name = m_sec.group(1)
             scopes.append(("section", _split_lean_name(sec_name) if sec_name else []))
+            pending_meta = None
             i += 1
             continue
 
@@ -338,6 +362,7 @@ def parse_conjecture_source(
                         if scopes[idx][1] == target:
                             del scopes[idx:]
                             break
+            pending_meta = None
             i += 1
             continue
 
@@ -346,19 +371,21 @@ def parse_conjecture_source(
             if pending_meta is not None:
                 category, is_question, ams = pending_meta
                 pending_meta = None
-                qualified = _qualify(scopes, m_decl.group("name"))
+                kind, qualified = _extract_decl_match(m_decl, scopes, i + 1)
                 rec = ConjectureRecord(
                     source=source_name,
                     path=rel_path,
                     line=i + 1,
                     declaration=qualified,
-                    kind=m_decl.group("kind"),
+                    kind=kind,
                     category=category,
                     is_question=is_question,
                     ams=ams,
                     has_sorry=False,
                 )
                 records.append((i, rec))
+        elif is_top_boundary:
+            pending_meta = None
 
         i += 1
 
@@ -463,13 +490,16 @@ def index_repository(
     explicitly overridden.
     """
     detected_repo, detected_commit = detect_git_provenance(repo_root)
-    resolved_repo = source_repo if source_repo is not None else detected_repo
+    if source_repo is not None:
+        resolved_repo = _sanitize_remote_url(source_repo)
+    else:
+        resolved_repo = detected_repo
 
     use_git_tree = (not working_tree) and (detected_commit is not None)
     if use_git_tree:
         assert detected_commit is not None
         resolved_commit = source_commit if source_commit is not None else detected_commit
-        entries = _read_git_tree_lean_files(repo_root, detected_commit)
+        entries = _read_git_tree_lean_files(repo_root, resolved_commit)
     else:
         conjectures_dir = repo_root / "FormalConjectures"
         if not conjectures_dir.is_dir():

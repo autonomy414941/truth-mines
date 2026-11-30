@@ -4,12 +4,12 @@ These standalone Python scripts require only Python 3.10 or later.
 
 ## Verify a Lean 4 file
 
-`verify_lean.py` runs Lean on one or more `.lean` files and enforces three checks:
+`verify_lean.py` invokes `tools/audit_env.lean` inside Lean (`lean --run` or `lake env lean --run`) so imports, declarations, sorry warnings, kernel types, and axioms are read directly from Lean's elaborator environment (`env.constants.map₂` and `Lean.collectAxioms`) rather than scraped by regex or parsed from stdout. It enforces four checks:
 
-- The file compiles with exit status 0.
-- Every non-private `theorem` or `lemma` depends only on the standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`). This blocks `sorryAx`, custom axioms, and `native_decide` compiler axioms.
-- The JSON output includes the kernel-elaborated type (`#check @_root_.<name>`) for each verified theorem, exposing all implicit and explicit binders for audit logs and review. Because definitionally equal Lean types can pretty-print differently, bind evidence acceptance in Lean itself via a named `Prop` declaration and a theorem whose type names it, then audit that theorem with `verify_lean.py --json --theorem`.
-- The file does not use broad `import Mathlib` or `import FormalConjecturesUtil` imports, unless you pass `--allow-broad-mathlib`. Narrow `Mathlib.*` imports reduce per-process memory use during parallel verification.
+- The file compiles with zero errors and zero `sorry` warnings (including unnamed `example` blocks).
+- Every local declaration in the file (`theorem`, `lemma`, `def`, `instance`, `abbrev`, `axiom`, `private` helpers, and macro-generated declarations) depends only on the standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`). This blocks `sorryAx`, local axioms, and `native_decide` compiler axioms.
+- The JSON output includes the kernel-elaborated type (`Lean.Meta.ppExpr`) for each verified theorem, exposing all implicit and explicit binders for audit logs and review. Because definitionally equal Lean types can pretty-print differently, bind evidence acceptance in Lean itself via a named `Prop` declaration and a theorem whose type names it, then audit that theorem with `verify_lean.py --json --theorem`.
+- The file header does not import `Mathlib` or `FormalConjecturesUtil`, unless you pass `--allow-broad-mathlib`. Narrow `Mathlib.*` imports reduce per-process memory use during verification.
 
 When a `lakefile.toml` or `lakefile.lean` exists in a parent directory, `verify_lean.py` runs `lake env lean`. Otherwise it runs `lean` directly.
 
