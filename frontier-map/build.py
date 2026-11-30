@@ -1,0 +1,138 @@
+"""Build the outside frontier map: two snapshots of the upstream problem collection and their difference.
+
+Usage, from the repository root:
+
+    python3 frontier-map/build.py --days 30
+
+The script keeps a clone of the upstream repository in --cache, indexes every tagged statement
+at the newest commit and at the last commit before the window, and writes four files to --out:
+totals.csv, areas.csv, flips.csv, and snapshot.json. With --pull-requests it also counts, for
+each area, the pull requests opened in the window whose title names the area (needs `gh`).
+"""
+import argparse
+import collections
+import csv
+import datetime
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+UPSTREAM = "https://github.com/google-deepmind/formal-conjectures"
+OPEN, SOLVED = "research open", "research solved"
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True).stdout.strip()
+
+
+def index(tool, root, out):
+    subprocess.run([sys.executable, str(tool), "--root", str(root), "--category", "all", "--output", str(out)],
+                   check=True, capture_output=True, text=True)
+    return {r["declaration"]: r for r in map(json.loads, out.read_text(encoding="utf-8").splitlines())}
+
+
+def proof_link(repo, commit, record):
+    lines = git(repo, "show", f"{commit}:{record['path']}").splitlines()
+    block = " ".join(lines[max(0, record["line"] - 8):record["line"] + 1])
+    match = re.search(r'formal_proof[^"]*"([^"]+)"', block)
+    return match.group(1) if match else ""
+
+
+def proof_host(link):
+    if not link:
+        return "No link in the file"
+    if "palomar-registry.org" in link:
+        return "Palomar registry"
+    match = re.match(r"https://github.com/([^/]+/[^/]+)", link)
+    return match.group(1) if match else link.split("/")[2]
+
+
+def pull_requests(area, since):
+    query = f"repo:google-deepmind/formal-conjectures is:pr created:>={since} in:title {area}"
+    out = subprocess.run(["gh", "api", "-X", "GET", "search/issues", "-f", f"q={query}", "-f", "per_page=1",
+                          "--jq", ".total_count"], check=True, capture_output=True, text=True).stdout
+    return int(out)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--days", type=int, default=30, help="Length of the window in days.")
+    parser.add_argument("--cache", type=Path, default=Path.home() / ".cache" / "truth-mines" / "formal-conjectures")
+    parser.add_argument("--out", type=Path, default=Path(__file__).parent / "data")
+    parser.add_argument("--pull-requests", action="store_true", help="Count recent pull requests by area with gh.")
+    args = parser.parse_args()
+    tool = Path(__file__).resolve().parents[1] / "tools" / "index_formal_conjectures.py"
+
+    if not args.cache.exists():
+        args.cache.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["git", "clone", "-q", UPSTREAM, str(args.cache)], check=True)
+    git(args.cache, "fetch", "-q", "origin")
+    git(args.cache, "checkout", "-q", "origin/HEAD")
+    new = git(args.cache, "rev-parse", "HEAD")
+    new_date = datetime.datetime.fromisoformat(git(args.cache, "log", "-1", "--format=%cI", new))
+    since = (new_date - datetime.timedelta(days=args.days)).astimezone(datetime.timezone.utc)
+    old = git(args.cache, "rev-list", "-1", f"--before={since.isoformat()}", new)
+    old_date = git(args.cache, "log", "-1", "--format=%cI", old)
+
+    tree = args.cache.parent / "formal-conjectures-then"
+    if tree.exists():
+        git(args.cache, "worktree", "remove", "--force", str(tree))
+    git(args.cache, "worktree", "add", "-f", "-q", str(tree), old)
+    args.out.mkdir(parents=True, exist_ok=True)
+    scratch = args.cache.parent
+    now = index(tool, args.cache, scratch / "now.jsonl")
+    then = index(tool, tree, scratch / "then.jsonl")
+
+    def tally(records):
+        counts = collections.Counter()
+        for r in records.values():
+            if r["category"] in (OPEN, SOLVED):
+                counts[(r["source"], r["category"])] += 1
+        return counts
+
+    count_now, count_then = tally(now), tally(then)
+    flips = sorted((r for n, r in now.items() if n in then and then[n]["category"] == OPEN and r["category"] == SOLVED),
+                   key=lambda r: (r["source"], r["declaration"]))
+    reopened = sum(1 for n, r in now.items() if n in then and then[n]["category"] == SOLVED and r["category"] == OPEN)
+    totals = {
+        "open_then": sum(v for (_, c), v in count_then.items() if c == OPEN),
+        "open_now": sum(v for (_, c), v in count_now.items() if c == OPEN),
+        "solved_then": sum(v for (_, c), v in count_then.items() if c == SOLVED),
+        "solved_now": sum(v for (_, c), v in count_now.items() if c == SOLVED),
+        "flipped": len(flips),
+        "reopened": reopened,
+        "new_open": sum(1 for n, r in now.items() if n not in then and r["category"] == OPEN),
+        "new_solved": sum(1 for n, r in now.items() if n not in then and r["category"] == SOLVED),
+    }
+    with open(args.out / "totals.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["metric", "value"])
+        w.writerows(totals.items())
+
+    areas = sorted({a for a, _ in count_now} | {a for a, _ in count_then})
+    flipped_by_area = collections.Counter(r["source"] for r in flips)
+    with open(args.out / "areas.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["area", "open_then", "open_now", "solved_then", "solved_now", "flipped", "pull_requests"])
+        for a in areas:
+            prs = pull_requests(a, since.date().isoformat()) if args.pull_requests else ""
+            w.writerow([a, count_then[(a, OPEN)], count_now[(a, OPEN)], count_then[(a, SOLVED)], count_now[(a, SOLVED)],
+                        flipped_by_area[a], prs])
+
+    with open(args.out / "flips.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["declaration", "area", "proof", "link"])
+        for r in flips:
+            link = proof_link(args.cache, new, r)
+            w.writerow([r["declaration"], r["source"], proof_host(link), link])
+
+    snapshot = {"upstream": UPSTREAM, "now": {"commit": new, "date": new_date.isoformat()},
+                "then": {"commit": old, "date": old_date}, "days": args.days}
+    (args.out / "snapshot.json").write_text(json.dumps(snapshot, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({**snapshot, "totals": totals}))
+
+
+if __name__ == "__main__":
+    main()

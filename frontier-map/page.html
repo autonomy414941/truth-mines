@@ -1,0 +1,184 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.fm { display: grid; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.fm h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-sm); text-wrap: balance; }
+.fm h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); text-wrap: balance; }
+.fm p { margin: 0 0 var(--cds-gap-sm); max-width: 68ch; line-height: 1.5; }
+.fm-lede { font-size: var(--cds-font-size-heading); }
+.fm-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.fm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+.fm-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-xs); min-width: 0; align-content: start; }
+.fm-num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+.fm-chart { position: relative; min-height: 400px; }
+.fm-chart svg { display: block; width: 100%; }
+.fm-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.fm-chart text.fm-val { fill: var(--color-fg); font-variant-numeric: tabular-nums; }
+.fm-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); max-width: 240px; }
+.fm-scroll { overflow-x: auto; }
+.fm-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-body); }
+.fm-table th, .fm-table td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.fm-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); }
+.fm-table td.fm-n, .fm-table th.fm-n { text-align: right; font-variant-numeric: tabular-nums; }
+.fm-table td.fm-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--cds-font-size-caption); overflow-wrap: anywhere; }
+.fm-controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; margin-bottom: var(--cds-gap-sm); }
+.fm-err { color: var(--color-bad); }
+</style>
+<div class="fm">
+  <header>
+    <h1 id="title">Outside frontier map</h1>
+    <p class="fm-lede" id="takeaway"><b class="dash-skeleton" data-draw="flipped" data-source="totals" data-field="value" data-where="metric=flipped">—</b> problems in the public collection of formalized open problems moved from open to solved between 30 October and 30 November 2026. <span class="fm-rh" hidden>The Riemann hypothesis is one of them.</span></p>
+    <p class="fm-muted">The map compares two snapshots of google-deepmind/formal-conjectures. A problem counts as solved when the collection itself marks it so. It shows where to look, and it is not proof that a question is still open.</p>
+  </header>
+
+  <section id="totals">
+    <div class="fm-tiles">
+      <div class="fm-tile"><span class="fm-muted">Moved from open to solved in 30 days</span><span class="fm-num dash-skeleton" data-draw="flipped" data-source="totals" data-field="value" data-where="metric=flipped">—</span></div>
+      <div class="fm-tile"><span class="fm-muted">Open problems now</span><span class="fm-num dash-skeleton" data-draw="open_now" data-source="totals" data-field="value" data-where="metric=open_now">—</span><span class="fm-muted">30 days earlier: <span class="dash-skeleton" data-draw="open_then" data-source="totals" data-field="value" data-where="metric=open_then">—</span></span></div>
+      <div class="fm-tile"><span class="fm-muted">Open problems added in 30 days</span><span class="fm-num dash-skeleton" data-draw="new_open" data-source="totals" data-field="value" data-where="metric=new_open">—</span></div>
+      <div class="fm-tile"><span class="fm-muted">Solved statements now</span><span class="fm-num dash-skeleton" data-draw="solved_now" data-source="totals" data-field="value" data-where="metric=solved_now">—</span><span class="fm-muted">30 days earlier: <span class="dash-skeleton" data-draw="solved_then" data-source="totals" data-field="value" data-where="metric=solved_then">—</span></span></div>
+    </div>
+  </section>
+
+  <section id="crowd">
+    <h2>Where the crowd is working</h2>
+    <p>Pull requests opened in the last 30 days whose title names each area of the collection. A long bar means many people and agents are working there now.</p>
+    <div class="fm-chart" id="pr-chart" data-draw="prchart" data-source="areas"></div>
+    <div class="fm-scroll">
+      <table class="fm-table" id="areas-table" data-source="areas" data-row-key="area">
+        <thead><tr><th data-field="area">Area</th><th class="fm-n" data-field="open_now">Open now</th><th class="fm-n" data-field="flipped">Newly solved</th><th class="fm-n" data-field="pull_requests">Pull requests</th><th class="fm-n" data-field="solved_now">Solved now</th></tr></thead>
+        <tbody data-draw="areas-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="moved">
+    <h2>Problems that moved from open to solved</h2>
+    <p>Each row was marked open 30 days ago and is marked solved today. The last column says where the collection points for the proof.</p>
+    <div class="fm-controls"><label class="fm-muted" for="area-pick">Area</label><select class="dash-select" id="area-pick" data-draw="area-pick" aria-label="Area" data-source="flips"></select></div>
+    <div class="fm-scroll">
+      <table class="fm-table" id="flips-table" data-source="flips" data-row-key="declaration">
+        <thead><tr><th data-field="declaration">Problem</th><th data-field="area">Area</th><th data-field="proof">Proof recorded at</th></tr></thead>
+        <tbody data-draw="flips-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ours">
+    <h2>Our own questions against the outside</h2>
+    <p>Questions in the Truth Mines library, with what was found outside it on the day it was checked.</p>
+    <div class="fm-scroll">
+      <table class="fm-table" id="ours-table" data-source="ours" data-row-key="question">
+        <thead><tr><th data-field="question">Question</th><th data-field="in_library">In the library</th><th data-field="outside">Outside the library</th><th data-field="checked">Checked</th></tr></thead>
+        <tbody data-draw="ours-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id="method">
+    <summary>How the map is made and what it leaves out</summary>
+    <p>A script reads every tagged statement of the collection at two commits, b6939a3 of 30 October 2026 and 77fb06a of 30 November 2026, and compares the status of each statement by name.</p>
+    <p>The map shows only what the collection has merged. A proof that waits in an open pull request does not appear here. A statement that was renamed counts as removed and added. The pull request counts come from a title search and can include a pull request that only mentions an area.</p>
+    <p>Before work starts on a question, and again before a result is announced, the question still needs its own search for prior work.</p>
+  </details>
+</div>
+<script>
+(function () {
+  var num = d3.format(",");
+  function one(rows, metric) { var r = rows.find(function (x) { return x.metric === metric; }); return r ? +r.value : null; }
+  ["flipped", "open_now", "open_then", "new_open", "solved_now", "solved_then"].forEach(function (m) {
+    dash.draw(m, function (el) {
+      var t = dash.data("totals");
+      el.classList.toggle("dash-skeleton", t.status === "loading");
+      var v = t.status === "ok" ? one(t.data, m) : null;
+      el.textContent = v == null ? "—" : num(v);
+    });
+  });
+  dash.onData(function () {
+    var f = dash.data("flips");
+    var has = f.status === "ok" && f.data.some(function (r) { return r.declaration === "RiemannHypothesis.riemannHypothesis"; });
+    document.querySelectorAll(".fm-rh").forEach(function (e) { e.hidden = !has; });
+  });
+  function cell(tr, text, cls) { var td = document.createElement("td"); td.textContent = text; if (cls) td.className = cls; tr.appendChild(td); return td; }
+  function failed(el, cols, status) {
+    if (status !== "error") return;
+    var tr = document.createElement("tr"); var td = cell(tr, "This table could not load its data.", "fm-err"); td.colSpan = cols; el.appendChild(tr);
+  }
+  dash.draw("prchart", function (el) {
+    var a = dash.data("areas");
+    el.replaceChildren();
+    if (a.status !== "ok") { el.textContent = a.status === "error" ? "This chart could not load its data." : "—"; el.classList.toggle("fm-err", a.status === "error"); return; }
+    el.classList.remove("fm-err");
+    var rows = a.data.map(function (r) { return { area: r.area, prs: +r.pull_requests, open: +r.open_now, flipped: +r.flipped }; })
+      .sort(function (x, y) { return y.prs - x.prs; });
+    var w = Math.max(280, el.clientWidth), rowH = 24, h = rows.length * rowH + 8;
+    var svg = d3.select(el).append("svg").attr("role", "img")
+      .attr("aria-label", "Pull requests in the last 30 days for each area of the collection")
+      .attr("viewBox", "0 0 " + w + " " + h).attr("height", h);
+    var probe = svg.append("g"), lw = 0;
+    probe.selectAll("text").data(rows).join("text").text(function (d) { return d.area; })
+      .each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+    probe.remove();
+    var left = Math.ceil(lw) + 12, right = 52;
+    var x = d3.scaleLinear().domain([0, d3.max(rows, function (d) { return d.prs; }) || 1]).range([0, Math.max(40, w - left - right)]);
+    var g = svg.selectAll("g.fm-row").data(rows).join("g").attr("class", "fm-row")
+      .attr("transform", function (d, i) { return "translate(0," + (i * rowH + 4) + ")"; });
+    g.append("text").attr("x", left - 8).attr("y", rowH / 2).attr("dy", "0.35em").attr("text-anchor", "end").text(function (d) { return d.area; });
+    g.append("rect").attr("x", left).attr("y", 4).attr("height", rowH - 8).attr("rx", 2)
+      .attr("width", function (d) { return x(d.prs); }).style("fill", dash.colors[0]);
+    g.append("text").attr("class", "fm-val").attr("x", function (d) { return left + x(d.prs) + 6; }).attr("y", rowH / 2).attr("dy", "0.35em")
+      .text(function (d) { return num(d.prs); });
+    var tip = d3.select(el).append("div").attr("class", "fm-tip").property("hidden", true);
+    g.append("rect").attr("x", 0).attr("y", 0).attr("width", w).attr("height", rowH).style("fill", "transparent")
+      .on("pointermove", function (ev, d) {
+        var b = el.getBoundingClientRect();
+        tip.property("hidden", false).text(d.area + ": " + num(d.prs) + " pull requests, " + num(d.open) + " open problems, " + num(d.flipped) + " newly solved")
+          .style("left", Math.max(0, Math.min(ev.clientX - b.left + 12, w - 250)) + "px").style("top", (ev.clientY - b.top + 14) + "px");
+      })
+      .on("pointerleave", function () { tip.property("hidden", true); });
+  });
+  dash.draw("areas-body", function (el) {
+    var a = dash.data("areas");
+    el.replaceChildren();
+    failed(el, 5, a.status);
+    if (a.status !== "ok") return;
+    a.data.slice().sort(function (x, y) { return (+y.pull_requests) - (+x.pull_requests); }).forEach(function (r) {
+      var tr = document.createElement("tr");
+      cell(tr, r.area); cell(tr, num(+r.open_now), "fm-n"); cell(tr, num(+r.flipped), "fm-n"); cell(tr, num(+r.pull_requests), "fm-n"); cell(tr, num(+r.solved_now), "fm-n");
+      el.appendChild(tr);
+    });
+  });
+  var area = "";
+  dash.draw("area-pick", function (sel) {
+    var f = dash.data("flips");
+    var areas = f.status === "ok" ? Array.from(new Set(f.data.map(function (r) { return r.area; }))).sort() : [];
+    sel.replaceChildren.apply(sel, [new Option("All areas", "")].concat(areas.map(function (a) { return new Option(a); })));
+    sel.value = area;
+    sel.onchange = function () { area = sel.value; dash.draw("flips-body"); };
+  });
+  dash.draw("flips-body", function (el) {
+    var f = dash.data("flips");
+    el.replaceChildren();
+    failed(el, 3, f.status);
+    if (f.status !== "ok") return;
+    f.data.filter(function (r) { return !area || r.area === area; }).forEach(function (r) {
+      var tr = document.createElement("tr");
+      cell(tr, r.declaration, "fm-code"); cell(tr, r.area);
+      var td = document.createElement("td"), link = r.link || "";
+      if (/^https:\/\//.test(link)) { var an = document.createElement("a"); an.href = link; an.rel = "noopener"; an.textContent = r.proof; td.appendChild(an); } else { td.textContent = r.proof; }
+      tr.appendChild(td); el.appendChild(tr);
+    });
+  });
+  dash.draw("ours-body", function (el) {
+    var o = dash.data("ours");
+    el.replaceChildren();
+    failed(el, 4, o.status);
+    if (o.status !== "ok") return;
+    o.data.forEach(function (r) {
+      var tr = document.createElement("tr");
+      cell(tr, r.question); cell(tr, r.in_library); cell(tr, r.outside); cell(tr, r.checked, "fm-n");
+      el.appendChild(tr);
+    });
+  });
+})();
+</script>

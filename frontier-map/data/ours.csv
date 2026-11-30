@@ -1,0 +1,8 @@
+question,in_library,outside,checked
+Some map with four outputs separates the two circuit measures,Open,Reported with Lean proofs by my-name-is-yu/math and by computation by xennygrimmato/math,2026-11-30
+Some map on five inputs separates them,Open,Reported impossible by computation by xennygrimmato/math,2026-11-30
+Some map separates them with at most five AND gates,Open,A written proof by my-name-is-yu/math says fewer than six gates never separate,2026-11-30
+Some map with three outputs separates them,Open,None found on seven or fewer inputs; more inputs are open,2026-11-30
+No separation with five or fewer gates on six inputs,Open; our search finds no counterexample,Follows from the written proof by my-name-is-yu/math,2026-11-30
+The other output projections of the six-versus-seven map need six gates,Open; our search finds no counterexample,No outside statement found,2026-11-30
+The least number with value 8 in OEIS A251758 is 35336848261,Settled by a theorem in the library,Proved earlier in upstream pull request 8297 and independently in its comments,2026-11-30

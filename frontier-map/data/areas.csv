@@ -1,0 +1,17 @@
+area,open_then,open_now,solved_then,solved_now,flipped,pull_requests
+Arxiv,36,46,86,95,1,51
+Books,11,11,29,29,0,1
+ErdosProblems,827,834,1944,2048,20,240
+GreensOpenProblems,98,125,146,186,4,40
+HilbertProblems,2,2,5,5,0,1
+Kourovka,6,5,4,6,2,17
+LittProblems,2,2,1,1,0,0
+Mathoverflow,9,9,17,17,0,3
+Millennium,13,12,4,6,2,2
+OEIS,190,380,155,208,8,100
+OpenQuantumProblems,28,28,22,22,0,8
+OptimizationConstants,11,11,21,21,0,5
+Other,17,16,21,22,1,7
+Paper,97,89,139,151,10,44
+Wikipedia,286,333,277,325,5,116
+WrittenOnTheWallII,9,6,54,60,3,26
