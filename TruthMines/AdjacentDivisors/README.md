@@ -58,3 +58,36 @@ python3 tools/verify_lean.py --json TruthMines/AdjacentDivisors/LeastPreimages.l
 python3 tools/verify_lean.py --json --theorem TruthMines.AdjacentDivisors.leastPreimageEightPrimorialQuotient_proved TruthMines/AdjacentDivisors/Questions.lean
 printf "import TruthMines\n#frontier\n" > /tmp/frontier_check.lean && lake env lean /tmp/frontier_check.lean
 ```
+
+### Upstream `formal-conjectures` kernel bridge check
+
+To verify that `leastPreimageEightPrimorialQuotient_proved` settles the unmodified upstream declaration `OeisA251758.conjecture` in `google-deepmind/formal-conjectures` (rev `d0fda0934a9d758a213534fe0c14936c4386f777`) without relying on textual comparison:
+
+1. Check out `google-deepmind/formal-conjectures` at `d0fda0934a9d758a213534fe0c14936c4386f777`, run `lake exe cache get`, and build `FormalConjectures.OEIS.«251758»`.
+2. Add a local `[[require]]` for `TruthMines` in the temporary `formal-conjectures` checkout, run `lake update TruthMines`, and build `TruthMines.AdjacentDivisors.Questions` (leaving `FormalConjectures/OEIS/251758.lean` and `FormalConjecturesForMathlib/Data/Nat/Prime/Nth.lean` unmodified).
+3. Check a bridge file importing both unmodified modules:
+
+```lean
+import FormalConjectures.OEIS.«251758»
+import TruthMines.AdjacentDivisors.Questions
+
+set_option autoImplicit false
+
+private theorem a_eq_adjacentDivisorRatio (n : ℕ) :
+    OeisA251758.a n = TruthMines.AdjacentDivisors.adjacentDivisorRatio n := by
+  unfold OeisA251758.a TruthMines.AdjacentDivisors.adjacentDivisorRatio
+  congr!
+
+private theorem kthPrimorial_eq (k : ℕ) :
+    Nat.kthPrimorial k = TruthMines.AdjacentDivisors.kthPrimorial k :=
+  rfl
+
+theorem upstream_conjecture_proved :
+    IsLeast {x : ℕ | 2 ≤ x ∧ OeisA251758.a x = 8}
+      (Nat.kthPrimorial 12 / Nat.kthPrimorial (Nat.primeCounting' 8)) := by
+  have h := TruthMines.AdjacentDivisors.leastPreimageEightPrimorialQuotient_proved
+  unfold TruthMines.AdjacentDivisors.LeastPreimageEightPrimorialQuotient at h
+  simpa only [a_eq_adjacentDivisorRatio, kthPrimorial_eq] using h
+```
+
+4. Audit `upstream_conjecture_proved` with `python3 <truth-mines>/tools/verify_lean.py --json --theorem upstream_conjecture_proved BridgeProof.lean` (verifies only standard axioms `[propext, Classical.choice, Quot.sound]`), and compare `(← getConstInfo ``OeisA251758.conjecture).type` against `(← getConstInfo ``upstream_conjecture_proved).type` in `Lean.Meta` (both kernel `Expr` equality `==` and `Meta.isDefEq` evaluate to `true`).
