@@ -78,12 +78,14 @@ Its minimum on the cube therefore occurs at a corner, so every
 difference keeps its strict sign for every choice of path lengths.
 The unique mode in rank order is $|V|-1$.
 
-## Independent coefficient calculation in Lean
+## Lean verification for one path
 
-The Lean module represents the rooted tree with zero, one, or two children
-per vertex. It computes the coefficients through the following two-state
-recurrence and proves the strict inequality for every path length at
-leaf 19. The three-path result uses the corner calculation above.
+The [Lean module](../../TruthMines/PartialPetrial/PathExtension.lean)
+computes the coefficients at coranks 6, 7, and 8 for $T$ and
+$T-\{19\}$ through the two-state recurrence below. It proves the strict
+log-concavity violation for every path length at leaf 19. The full
+three-path and strict unimodality proofs use the Python certificate
+and the corner argument above.
 
 For each rooted subtree, let $N$ count the perturbations whose kernel
 vanishes at the root, and let $tH$ count the rest. Both counts are by
@@ -122,9 +124,10 @@ python3 tools/verify_lean.py --json TruthMines/PartialPetrial/PathExtension.lean
 
 The Python script also reproduces the AFTD coefficients at coranks 7, 8,
 and 9. The optional pruning step checks every tree obtained by deleting
-up to three leaves in succession. It finds four sets of three deleted
-vertices that preserve a failure. The script also prints the deficit and mode
-at each of the eight corners.
+up to three leaves in succession. Four deletion sets preserve a failure,
+giving two 33-vertex trees up to isomorphism. The search establishes 33
+as an upper bound on the smallest order of a counterexample. The script
+also prints the deficit and mode at each of the eight corners.
 
 ## Prior-work search
 
