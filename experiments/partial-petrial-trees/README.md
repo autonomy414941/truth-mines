@@ -1,20 +1,17 @@
-# A subcubic partial Petrial counterexample at every order from 33
-
-[The minimum-order calculation](MINIMUM.md) gives the unique smallest
-witness at order 31 and a single-path family starting there.
+# A three-path family of subcubic partial Petrial counterexamples
 
 Delete leaves 26, 27, and 33 from the [AFTD tree on 36 vertices][aftd] to obtain
 the tree $T$. Attach paths of any lengths at leaves 19, 30, and 32 of
 $T$, choosing the three lengths independently. Every resulting tree has
 maximum degree three. Its partial Petrial polynomial is strictly unimodal
-and fails log-concavity. This gives a counterexample at every order from 33.
+and fails log-concavity.
 
-The degree-three case of [Feng and Yan's Problem 16][feng-yan] already has
-counterexamples. AFTD formalized its 36-vertex example. An earlier filing in
-[TrureTuring issue #27651][trureturing] gives a family starting at 47 vertices
-using the same path recurrence at one leaf. Here the starting order is 33,
-and three leaves admit extensions at once. Problem 15 on unimodality
-remains open in this investigation.
+AFTD [formalized a 31-vertex counterexample][aftd-small] to the
+degree-three case of [Feng and Yan's Problem 16][feng-yan] on 2026-11-22.
+[TrureTuring issue #27651][trureturing] gives a single-leaf path extension
+method for its own 47-vertex example. [Applying that method to AFTD's
+31-vertex tree](MINIMUM.md#arbitrarily-long-single-path-extensions)
+gives counterexamples of every order from 31.
 
 ## Proof
 
@@ -128,9 +125,8 @@ python3 tools/verify_lean.py --json TruthMines/PartialPetrial/PathExtension.lean
 The Python script also reproduces the AFTD coefficients at coranks 7, 8,
 and 9. The optional pruning step checks every tree obtained by deleting
 up to three leaves in succession. Four deletion sets preserve a failure,
-giving two 33-vertex trees up to isomorphism. The search establishes 33
-as an upper bound on the smallest order of a counterexample. The script
-also prints the deficit and mode at each of the eight corners.
+giving two 33-vertex trees up to isomorphism among these prunings.
+The script also prints the deficit and mode at each of the eight corners.
 
 ## Prior-work search
 
@@ -140,14 +136,20 @@ filing. The project checker also queried the Formal Conjectures issue
 and pull request index, Palomar, and Left to Solve. The [Problem 15
 search report][unimodality] concerns unimodality and does not settle the
 minimum order for a failure of log-concavity. The initial search missed
-[AFTD's earlier 31-vertex example][aftd-small], which the minimum-order
-calculation later reproduced.
+[AFTD's earlier 31-vertex example][aftd-small]. A follow-up search added
+its exact declaration name and used the default result limit. GitHub code
+search returned both the theorem and its candidate graph. Left to Solve
+rate-limited the follow-up search.
 
 ```sh
 python3 tools/check_prior_art.py --query 2611.07503 \
   --query 'partial Petrial polynomial' \
-  --decl op_1239_subcubic_tree_counterexample --limit 3 --markdown
+  --decl op_1239_subcubic_tree_counterexample \
+  --decl op_1239_subcubic_tree_counterexample31 --markdown
 ```
+
+The Lean frontier tracks `TruthMines.PartialPetrial.SubcubicLogConcavityBelowThirtyOne`
+as a proof target. Its statement uses the matrix-rank coefficients.
 
 [feng-yan]: https://arxiv.org/html/2611.07503v1
 [aftd]: https://rainwangphy.github.io/aftd-platform/blog/2026-11-17-op-1239/

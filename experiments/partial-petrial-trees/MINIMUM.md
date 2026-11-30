@@ -113,9 +113,10 @@ for the 31-vertex example][aftd-theorem] on 2026-11-22. The thirty
 edges of its [candidate graph][aftd-tree] agree exactly with the
 edges from the order-31 enumeration. Its theorem establishes existence
 at order 31. The exhaustive classification here gives the lower
-bound and uniqueness at orders 31 and 32, and the extension gives a
-family at all higher orders. The [earlier three-path family](README.md)
-starts at order 33 and cites a related [TrureTuring filing][trureturing].
+bound and uniqueness at orders 31 and 32. Applying the single-leaf method
+from [TrureTuring issue #27651][trureturing] to AFTD's 31-vertex tree
+gives a counterexample at each higher order. The
+[three-path family](README.md) starts at order 33.
 
 [tree-counts]: https://oeis.org/A000672
 [feng-yan]: https://arxiv.org/html/2611.07503v1

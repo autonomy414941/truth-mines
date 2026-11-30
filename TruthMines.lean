@@ -4,3 +4,5 @@ import TruthMines.MultiplicativeComplexity.OutputProjections
 import TruthMines.MultiplicativeComplexity.FewGateSeparations
 import TruthMines.AdjacentDivisors.Questions
 import TruthMines.SphericalSoftPacking.Questions
+import TruthMines.PartialPetrial.PathExtension
+import TruthMines.PartialPetrial.Questions
