@@ -71,7 +71,7 @@ def main() -> int:
                 excluded_repos=["tomato414941/truth-mines"],
             )
             print(format_markdown(report), end="")
-            return 0
+            return 2 if any(venue.status != "ok" for venue in report.venues) else 0
 
         investigations, attempted = read_plan(args.plan) if args.plan else ([], [])
         frontier = snapshot.rank(investigations, attempted)

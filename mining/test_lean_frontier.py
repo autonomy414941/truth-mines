@@ -1,9 +1,14 @@
 import shutil
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 
+from mining.__main__ import main
 from mining.frontier import Evidence, Investigation, Literal
 from mining.lean_frontier import LeanFrontier, load_frontier
+from tools.check_prior_art import PriorArtHit, PriorArtReport, VenueResult
 
 
 LEAN_BUILD = Path(__file__).resolve().parents[1] / ".lake/build/lib/lean"
@@ -81,6 +86,37 @@ end Fixture
         proof = "TruthMines.AdjacentDivisors.leastPreimageEightPrimorialQuotient_proved"
         self.assertIn(claim.statement, registry.claims)
         self.assertIn(Evidence(claim, proof), registry.evidence)
+
+
+class PriorArtCliTest(unittest.TestCase):
+    def test_reports_hits_and_signals_incomplete_searches(self):
+        claim = "Fixture.Claim"
+        hit = PriorArtHit("github_code", claim, "Earlier proof", "https://example.com/proof")
+        for status, exit_code in (("ok", 0), ("error", 2), ("skipped", 2)):
+            with self.subTest(venue_status=status):
+                report = PriorArtReport(
+                    checked_at="2026-11-30T00:00:00Z",
+                    upstream_repo="owner/repo",
+                    queries=(),
+                    declarations=(claim,),
+                    constants=(),
+                    excluded_repos=(),
+                    status="hits_found",
+                    venues=(
+                        VenueResult("github_code", "ok", (claim,), (hit,)),
+                        VenueResult("palomar", status, (claim,), ()),
+                    ),
+                )
+                output = StringIO()
+                with (
+                    patch("sys.argv", ["mining", "--prior-art", claim]),
+                    patch("mining.__main__.load_frontier", return_value=LeanFrontier((claim,), ())),
+                    patch("mining.__main__.run_prior_art_check", return_value=report),
+                    redirect_stdout(output),
+                ):
+                    self.assertEqual(main(), exit_code)
+                self.assertIn("[Earlier proof](https://example.com/proof)", output.getvalue())
+                self.assertIn(f"| `palomar` | `{status}` |", output.getvalue())
 
 
 if __name__ == "__main__":

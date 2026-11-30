@@ -42,7 +42,8 @@ python3 -B -m mining \
 ```
 
 The checker searches for the selected question's `@[search_keys "..."]`
-terms and any additional `--query` terms.
+terms and any additional `--query` terms. `--prior-art` prints the report and
+exits with code `2` if any venue reports an error or is skipped.
 
 For a question still being considered for registration, use
 `python3 tools/check_prior_art.py --markdown` with the original problem name,
