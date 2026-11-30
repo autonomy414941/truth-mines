@@ -14,12 +14,14 @@ counterexample. The case of Ramanujan graphs is open; lefttosolve2/open-math-age
 as `arxiv-2609.15591`.
 
 This search finds no counterexample among the connected cubic graphs on at
-most 20 vertices. For each graph $G$ it computes
+most 20 vertices. For each graph $G$ it finds a signing with
+$\|A_s\|\le2\sqrt2$ and checks it with exact integer arithmetic. For each
+order it also finds the exact largest value of
 
-$$s(G)=\min_s\|A_s\|$$
+$$s(G)=\min_s\|A_s\|.$$
 
-and checks with exact integer arithmetic that the best signing has
-$\|A_s\|\le2\sqrt2$.
+Graphs that cannot reach that largest value get only an upper bound on
+$s(G)$; see Method.
 
 | Order | Cubic graphs | Ramanujan graphs | Largest $s(G)$ |
 | ---: | ---: | ---: | ---: |
