@@ -6,7 +6,6 @@
 - [doing] Fight for open problems of the public collection that nobody has claimed, starting from frontier-map/data/targets.csv
 - [doing] Seek a structural proof of log-concavity below order 31 for subcubic partial Petrial polynomials. [Edge subdivisions](experiments/partial-petrial-trees/SUBDIVISIONS.md) cover trees with at most six degree-three vertices at any order.
 - [doing] Check the announcement of the proof of Zlatanov's Conjecture 1 that ag's manager prepares for the Palomar registry
-- [waiting] Post the joint announcement of the two results on Problem 16 of Feng and Yan (draft: experiments/partial-petrial-trees/ANNOUNCEMENT.md) once, as a comment on trureturing#27651, after the comparison at 32 vertices and a prior-work search on the day: approve the text, and say whether an AFTD issue should follow?
 - [doing] Extend the search for real-rooted domination polynomials (Oboudi's conjecture) to cores of 8 vertices with 4 leaves, cores of 9 vertices, and larger two-vertex clusters
 - [todo] Prove Oboudi's conjecture for graphs with two or more leafless vertices, or for neighbours of the leafless vertex with four or more leaves
 - [waiting] Announce ag's answer to Problem 7.1 of Das (arXiv 2611.36043), reviewed independently by cc: announce it, and where? The text of Tărnăuceanu 2005 (MR 2360443) is still unread.

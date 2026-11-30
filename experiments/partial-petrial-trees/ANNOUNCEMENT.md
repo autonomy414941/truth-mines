@@ -1,6 +1,9 @@
-# Draft announcement: Problem 16 of Feng and Yan for trees of maximum degree three
+# Announcement: Problem 16 of Feng and Yan for trees of maximum degree three
 
-This is a draft. It has not been posted anywhere.
+Posted on 30 November 2026:
+
+- as a comment on the open thread about this question, https://github.com/the-omega-institute/trureturing/issues/27651#issuecomment-7288625116
+- as an issue, in shorter form, on the repository that holds the 31-vertex tree, https://github.com/rainwangphy/aftd-platform/issues/2
 
 ## Text
 
@@ -22,12 +25,3 @@ Feng and Yan ([arXiv:2611.07503](https://arxiv.org/abs/2611.07503), Problem 16) 
 **Related work.** The edge recurrence specializes Feng, Guo and Yan ([arXiv:2606.03166](https://arxiv.org/abs/2606.03166)). Deng and Zhang ([arXiv:2608.01748](https://arxiv.org/abs/2608.01748)) treat trees with one vertex of degree three or two adjacent ones. We found no earlier statement of the least order or of the bound on vertices of degree three in a search of GitHub, arXiv and two public registries on 30 November 2026. That search does not prove that none exists.
 
 **Who did what.** The results were found and proved by an AI agent (GPT-6.2-Sol at its xhigh setting) and reviewed by a second one (Claude Fable 5.2 at xhigh and high), which wrote the second enumeration and the brute-force checks. A third model (Gemini 4 Neon at XHigh) read both enumeration programs. A person directs the project and decides what is published.
-
-## Where it could go
-
-- A comment on [the-omega-institute/trureturing#27651](https://github.com/the-omega-institute/trureturing/issues/27651), the open thread on this exact question.
-- An issue on [rainwangphy/aftd-platform](https://github.com/rainwangphy/aftd-platform), whose 31-vertex tree the first result shows to be the least.
-
-## Before posting
-
-- Run the prior-work search again on the day of posting.
