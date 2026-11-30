@@ -68,7 +68,7 @@ theorem kthPrimorial_twelve_div_primeCounting'_eight :
 
 /-- Exact Mathlib/FormalConjectures statement of `OeisA251758.conjecture`:
 the least `x ≥ 2` with `a(x) = 8` is `kthPrimorial 12 / kthPrimorial (primeCounting' 8)`. -/
-@[open_question]
+@[open_question, search_keys "A251758"]
 def LeastPreimageEightPrimorialQuotient : Prop :=
   IsLeast {x : ℕ | 2 ≤ x ∧ adjacentDivisorRatio x = 8}
     (kthPrimorial 12 / kthPrimorial (Nat.primeCounting' 8))
@@ -79,7 +79,7 @@ theorem leastPreimageEightPrimorialQuotient_proved : LeastPreimageEightPrimorial
 
 /-- Concrete numerical form of `OeisA251758.conjecture`: least `x ≥ 2` with `a(x) = 8` is
 `35336848261 = 11 * 13 * 17 * 19 * 23 * 29 * 31 * 37`. -/
-@[open_question]
+@[open_question, search_keys "A251758"]
 def LeastPreimageEight : Prop :=
   IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 8) 35336848261
 
@@ -87,7 +87,7 @@ theorem leastPreimageEight_proved : LeastPreimageEight :=
   least_preimage_eight
 
 /-- Every prime `p` is the least `x ≥ 2` with `adjacentDivisorRatio x = p`. -/
-@[open_question]
+@[open_question, search_keys "A251758"]
 def LeastPreimagePrime : Prop :=
   ∀ p, IsPrime p → IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = p) p
 
@@ -95,70 +95,70 @@ theorem leastPreimagePrime_proved : LeastPreimagePrime :=
   fun _ hp => least_preimage_prime hp
 
 /-- For every prime `p ≥ 5`, `p ^ 2` is the least `x ≥ 2` with `adjacentDivisorRatio x = p - 1`. -/
-@[open_question]
+@[open_question, search_keys "A251758"]
 def LeastPreimagePrimePred : Prop :=
   ∀ p, IsPrime p → 5 ≤ p → IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = p - 1) (p ^ 2)
 
 theorem leastPreimagePrimePred_proved : LeastPreimagePrimePred :=
   fun _ hp hp5 => least_preimage_prime_pred hp hp5
 
-@[open_question]
+@[open_question, search_keys "A251758"]
 def LeastPreimageNine : Prop :=
   IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 9) 2431
 
 theorem leastPreimageNine_proved : LeastPreimageNine :=
   least_preimage_nine
 
-@[open_question]
+@[open_question, search_keys "A251758"]
 def LeastPreimageFourteen : Prop :=
   IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 14) 6678671
 
 theorem leastPreimageFourteen_proved : LeastPreimageFourteen :=
   least_preimage_fourteen
 
-@[open_question]
+@[open_question, search_keys "A251758"]
 def LeastPreimageFifteen : Prop :=
   IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 15) 7429
 
 theorem leastPreimageFifteen_proved : LeastPreimageFifteen :=
   least_preimage_fifteen
 
-@[open_question]
+@[open_question, search_keys "A251758"]
 def LeastPreimageTwenty : Prop :=
   IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 20) 31367009
 
 theorem leastPreimageTwenty_proved : LeastPreimageTwenty :=
   least_preimage_twenty
 
-@[open_question]
+@[open_question, search_keys "A251758"]
 def LeastPreimageTwentyOne : Prop :=
   IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 21) 20677
 
 theorem leastPreimageTwentyOne_proved : LeastPreimageTwentyOne :=
   least_preimage_twenty_one
 
-@[open_question]
+@[open_question, search_keys "A251758"]
 def LeastPreimageTwentyFive : Prop :=
   IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 25) 146078888479
 
 theorem leastPreimageTwentyFive_proved : LeastPreimageTwentyFive :=
   least_preimage_twenty_five
 
-@[open_question]
+@[open_question, search_keys "A251758"]
 def LeastPreimageTwentySix : Prop :=
   IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 26) 1363783
 
 theorem leastPreimageTwentySix_proved : LeastPreimageTwentySix :=
   least_preimage_twenty_six
 
-@[open_question]
+@[open_question, search_keys "A251758"]
 def LeastPreimageTwentySeven : Prop :=
   IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 27) 33263
 
 theorem leastPreimageTwentySeven_proved : LeastPreimageTwentySeven :=
   least_preimage_twenty_seven
 
-@[open_question]
+@[open_question, search_keys "A251758"]
 def LeastPreimageTwentyFour : Prop :=
   IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 24) 14422893781144475428099
 
@@ -167,7 +167,7 @@ theorem leastPreimageTwentyFour_proved : LeastPreimageTwentyFour :=
 
 /-- `m = 24` is attained by `14422893781144475428099 = 29 * 31 * ... * 79` (settling the earlier
 open question and completing every `m ∈ {1..29}`). -/
-@[open_question]
+@[open_question, search_keys "A251758"]
 def TwentyFourAttained : Prop :=
   ∃ x, 2 ≤ x ∧ adjacentDivisorRatio x = 24
 
@@ -177,13 +177,13 @@ theorem twentyFourAttained_proved : TwentyFourAttained :=
 /-! ## Open next questions in the vein -/
 
 /-- Every positive integer is attained by `adjacentDivisorRatio` on `x ≥ 2`. -/
-@[open_question]
+@[open_question, search_keys "A251758"]
 def AdjacentDivisorRatioSurjective : Prop :=
   ∀ m, 1 ≤ m → ∃ x, 2 ≤ x ∧ adjacentDivisorRatio x = m
 
 /-- Outside `m = 1` (`4 = 2^2`) and `m = p - 1` for primes `p ≥ 5` (`p^2`), is every least
 preimage under `adjacentDivisorRatio` squarefree? -/
-@[open_question]
+@[open_question, search_keys "A251758"]
 def SquarefreeLeastPreimageAwayFromPrimePred : Prop :=
   ∀ m n, m ≠ 1 → ¬ IsPrime (m + 1) →
     IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = m) n →

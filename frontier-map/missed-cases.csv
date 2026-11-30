@@ -3,5 +3,5 @@ The Riemann hypothesis is marked solved in the collection,2026-11-20,flips,Riema
 A Lean proof of the Riemann hypothesis is published,2026-11-20,repositories,leanprover-community/riemann-hypothesis
 A Lean repository on the Navier-Stokes equations is published,2026-11-20,repositories,tristanbuckmaster/navier-stokes
 A Lean proof of the extended Riemann hypothesis for totally real fields is published,2026-11-29,repositories,AxiomMath/erh-totally-real
-A proof of the OEIS A251758 question waits in an upstream pull request,2026-11-25,pull_requests,OeisA251758.conjecture
-A repository answers our questions about circuits,2026-11-28,citations,my-name-is-yu/math
+A proof of the OEIS A251758 question waits in an upstream pull request,2026-11-25,mentions,google-deepmind/formal-conjectures/pull/8297
+A repository answers our questions about circuits,2026-11-28,mentions,my-name-is-yu/math

@@ -87,9 +87,20 @@
     </div>
   </section>
 
+  <section id="mentions">
+    <h2>Who mentions the sources of our questions</h2>
+    <p>Each open question in the library carries search terms, such as the name of its source. This table lists what a search of public venues finds for each term. Read these before work starts on a question with that term.</p>
+    <div class="fm-scroll">
+      <table class="fm-table" id="mentions-table" data-source="mentions" data-row-key="link">
+        <thead><tr><th data-field="key">Search term</th><th data-field="where">Where</th><th data-field="title">Title</th><th data-field="date">Date</th></tr></thead>
+        <tbody data-draw="mentions-body"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section id="recall">
     <h2>Events we once missed</h2>
-    <p>The map now shows <b class="dash-skeleton" data-draw="cases_shown" data-source="totals" data-field="value" data-where="metric=cases_shown">—</b> of <b class="dash-skeleton" data-draw="cases_total" data-source="totals" data-field="value" data-where="metric=cases_total">—</b> events that this project failed to notice before the map existed. The others need parts of the map that are not built yet.</p>
+    <p>The map now shows <b class="dash-skeleton" data-draw="cases_shown" data-source="totals" data-field="value" data-where="metric=cases_shown">—</b> of <b class="dash-skeleton" data-draw="cases_total" data-source="totals" data-field="value" data-where="metric=cases_total">—</b> events that this project failed to notice before the map existed. A row that reads No marks a part of the map that still needs work.</p>
     <div class="fm-scroll">
       <table class="fm-table" id="recall-table" data-source="recall" data-row-key="event">
         <thead><tr><th data-field="event">Event</th><th data-field="date">Date</th><th data-field="shown">Shown</th><th data-field="where">Where</th></tr></thead>
@@ -104,6 +115,7 @@
     <p>The earlier commit, of <span data-draw="date_then" data-source="snapshot" data-field="date" data-where="snapshot=then">—</span>, is <span class="fm-code" data-draw="commit_then" data-source="snapshot" data-field="commit" data-where="snapshot=then">—</span>. The later commit, of <span data-draw="date_now" data-source="snapshot" data-field="date" data-where="snapshot=now">—</span>, is <span class="fm-code" data-draw="commit_now" data-source="snapshot" data-field="commit" data-where="snapshot=now">—</span>.</p>
     <p>The map shows only what the collection has merged. A proof that waits in an open pull request does not appear here. A statement that was renamed counts as removed and added. The pull request counts come from a title search and can include a pull request that only mentions an area.</p>
     <p>The repository table comes from a search for Lean repositories created in the window, ordered by stars. The list of missed events is kept by hand, and the builder checks each one against the data.</p>
+    <p>The table of mentions comes from a search of GitHub, the upstream pull requests, two public registries of solved problems, and arXiv. It shows at most five results for each term and venue.</p>
     <p>Before work starts on a question, and again before a result is announced, the question still needs its own search for prior work.</p>
   </details>
 </div>
@@ -212,6 +224,20 @@
       var tr = document.createElement("tr"), td = document.createElement("td"), an = document.createElement("a");
       an.href = "https://github.com/" + r.name; an.rel = "noopener"; an.textContent = r.name; td.appendChild(an); tr.appendChild(td);
       cell(tr, r.created); cell(tr, num(+r.stars), "fm-n"); cell(tr, r.description || "");
+      el.appendChild(tr);
+    });
+  });
+  dash.draw("mentions-body", function (el) {
+    var m = dash.data("mentions");
+    el.replaceChildren();
+    failed(el, 4, m.status);
+    if (m.status !== "ok") return;
+    m.data.forEach(function (r) {
+      var tr = document.createElement("tr");
+      cell(tr, r.key); cell(tr, r.where);
+      var td = document.createElement("td"), link = r.link || "";
+      if (/^https:\/\//.test(link)) { var an = document.createElement("a"); an.href = link; an.rel = "noopener"; an.textContent = r.title; td.appendChild(an); } else { td.textContent = r.title; }
+      tr.appendChild(td); cell(tr, (r.date || "").slice(0, 10));
       el.appendChild(tr);
     });
   });

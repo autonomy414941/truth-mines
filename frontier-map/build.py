@@ -9,7 +9,9 @@ at the newest commit and at the last commit before the window, and writes four f
 totals.csv, areas.csv, flips.csv, and snapshot.csv. With --pull-requests it also counts, for
 each area, the pull requests opened in the window whose title names the area. With
 --repositories N it lists the N Lean repositories created in the window that have the most
-stars, which is where large results outside the collection first appear. Both need `gh`.
+stars, which is where large results outside the collection first appear. Both need `gh`. With
+--mentions it searches public venues for the `search_keys` of this library's open questions and
+lists who mentions them. A venue that fails stops the build, so that the list is never partial.
 
 missed-cases.csv lists events that this project once failed to notice. The builder checks which
 of them the map now shows and writes the answer to recall.csv.
@@ -26,6 +28,8 @@ from pathlib import Path
 
 UPSTREAM = "https://github.com/google-deepmind/formal-conjectures"
 OPEN, SOLVED = "research open", "research solved"
+ROOT = Path(__file__).resolve().parents[1]
+SEARCH_KEYS = re.compile(r'@\[[^\]]*\bsearch_keys((?:\s+"[^"]*")+)\s*\]\s*(?:def|abbrev)\s')
 
 
 def git(repo, *args):
@@ -36,13 +40,6 @@ def index(tool, root, out):
     subprocess.run([sys.executable, str(tool), "--root", str(root), "--category", "all", "--output", str(out)],
                    check=True, capture_output=True, text=True)
     return {r["declaration"]: r for r in map(json.loads, out.read_text(encoding="utf-8").splitlines())}
-
-
-def proof_link(repo, commit, record):
-    lines = git(repo, "show", f"{commit}:{record['path']}").splitlines()
-    block = " ".join(lines[max(0, record["line"] - 8):record["line"] + 1])
-    match = re.search(r'formal_proof[^"]*"([^"]+)"', block)
-    return match.group(1) if match else ""
 
 
 def proof_host(link):
@@ -72,6 +69,36 @@ def new_repositories(since, limit):
     return rows
 
 
+def search_keys():
+    keys = []
+    for path in sorted((ROOT / "TruthMines").rglob("*.lean")):
+        for group in SEARCH_KEYS.findall(path.read_text(encoding="utf-8")):
+            keys.extend(re.findall(r'"([^"]*)"', group))
+    return list(dict.fromkeys(keys))
+
+
+def mentions(keys):
+    sys.path.insert(0, str(ROOT))
+    from tools.check_prior_art import run_prior_art_check
+
+    origin = re.sub(r"^.*github\.com[:/]|\.git$", "", git(ROOT, "remote", "get-url", "origin"))
+    rows, failed = [], []
+    for key in keys:
+        report = run_prior_art_check(queries=[key], excluded_repos=[origin])
+        for venue in report.venues:
+            if venue.status != "ok":
+                failed.append(f"{venue.venue} for {key!r}")
+            for hit in venue.hits:
+                match = re.match(r"https://github\.com/([^/]+/[^/]+)", hit.url)
+                where = match.group(1) if match else venue.venue
+                if where.split("/")[-1] == key:
+                    continue
+                rows.append([key, where, re.sub(r"\s+", " ", hit.title).strip(), hit.date or "", hit.url])
+    if failed:
+        sys.exit("The search did not finish: " + "; ".join(failed) + ". Run again, or build without --mentions.")
+    return sorted(set(map(tuple, rows)))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--days", type=int, default=30, help="Length of the window in days.")
@@ -80,7 +107,10 @@ def main():
     parser.add_argument("--pull-requests", action="store_true", help="Count recent pull requests by area with gh.")
     parser.add_argument("--repositories", type=int, default=0, metavar="N",
                         help="List the N most starred Lean repositories created in the window with gh.")
+    parser.add_argument("--mentions", action="store_true",
+                        help="Search public venues for the search keys of this library's open questions.")
     args = parser.parse_args()
+    found = mentions(search_keys()) if args.mentions else None
     tool = Path(__file__).resolve().parents[1] / "tools" / "index_formal_conjectures.py"
 
     if not args.cache.exists():
@@ -138,7 +168,7 @@ def main():
         w = csv.writer(f)
         w.writerow(["declaration", "area", "proof", "link"])
         for r in flips:
-            link = proof_link(args.cache, new, r)
+            link = r.get("formal_proof") or ""
             w.writerow([r["declaration"], r["source"], proof_host(link), link])
 
     repositories = new_repositories(since.date().isoformat(), args.repositories) if args.repositories else []
@@ -148,6 +178,16 @@ def main():
             w.writerow(["name", "created", "stars", "description"])
             w.writerows(repositories)
 
+    if found is not None:
+        with open(args.out / "mentions.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(["key", "where", "title", "date", "link"])
+            w.writerows(found)
+    links = []
+    if (args.out / "mentions.csv").exists():
+        with open(args.out / "mentions.csv", newline="", encoding="utf-8") as f:
+            links = [row["link"] for row in csv.DictReader(f)]
+
     shown = {"flips": {r["declaration"] for r in flips}, "repositories": {r[0] for r in repositories}}
     with open(Path(__file__).parent / "missed-cases.csv", encoding="utf-8") as f:
         cases = list(csv.DictReader(f))
@@ -156,8 +196,10 @@ def main():
         w = csv.writer(f)
         w.writerow(["event", "date", "shown", "where"])
         for case in cases:
-            if case["layer"] not in shown:
-                w.writerow([case["event"], case["date"], "No", "This part of the map is not built yet"])
+            if case["layer"] == "mentions":
+                hit = next((link for link in links if case["key"] in link), None)
+                caught += hit is not None
+                w.writerow([case["event"], case["date"], "Yes" if hit else "No", hit or "Not in the data"])
             elif case["key"] in shown[case["layer"]]:
                 caught += 1
                 w.writerow([case["event"], case["date"], "Yes", case["key"]])

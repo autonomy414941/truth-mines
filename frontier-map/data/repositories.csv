@@ -1,6 +1,6 @@
 name,created,stars,description
 leanprover-community/riemann-hypothesis,2026-11-20,1624,Lean formalization of the Riemann Hypothesis (Alpöge 2026-11-20) being cleaned up by members of the Lean community.
-lsernau/grh-lean,2026-11-25,1221,A short Lean 4 proof of the Generalized Riemann Hypothesis
+lsernau/grh-lean,2026-11-25,1222,A short Lean 4 proof of the Generalized Riemann Hypothesis
 CocoSgt/riemann-hypothesis-lean,2026-11-20,602,Mirror of Levent Alpöge's Lean proof of the Riemann Hypothesis (with Claude). All credit to Levent Alpöge. Source: alpo.ge
 tristanbuckmaster/navier-stokes,2026-11-20,462,
 open-goat/pequalnp-proofs,2026-11-22,357,Lean 4 proofs from the public AI attempt at P vs NP (pequalnp.com). Open gaps welcome pull requests.
