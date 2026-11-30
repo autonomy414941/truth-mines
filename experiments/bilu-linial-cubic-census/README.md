@@ -70,10 +70,13 @@ binary tree of height $h$ has $x=(h+1)/(h+2)$, below 1.
 `xu_seed_response.py` computes $x(H_h)$ for Xu's seed exactly. It is $23/31$
 at $h=0$, first exceeds 1 at $h=30$, equals $140300416/138131009$ at $h=62$
 as in the paper, and tends to $32/31$ as $h$ grows. Each join lowers $N$ by
-one, so the seed needs about $N-3$ joins. For every height $h$, the height
-plus the number of joins is at least 123, with the minimum at $h=60$ to 65.
-Xu's choice, $h=62$ with 61 joins, gives $3\cdot2^{126}+3\cdot2^{62}-2$
-vertices by our count, and no other height gives fewer with this seed.
+one, so the seed needs the fewest $j$ joins with $j>N-3$. For every height
+$h$, $h+j$ is at least 123, with equality at $h=60$ to 65. The graph has
+$3\cdot2^{h+j+3}+6\cdot2^j-2$ vertices by our count. Xu's choice, $h=62$ with
+61 joins, gives $3\cdot2^{126}+3\cdot2^{62}-2$. The fewest come from $h=65$
+with 58 joins, $21\cdot2^{59}$ fewer, and both are about $2^{127.6}$. These
+bounds hold for this seed within Xu's argument, that is, the three-branch
+inequality at the centre and the join bound.
 
 The small excess $1/31$ of the triangle is what costs the most.
 `padded_cores.py` looks for a seed with more: a core on a few vertices with a

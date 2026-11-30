@@ -98,9 +98,9 @@ def seed_x(p):
 
 
 def joins_needed(x):
-    """Joins after which three equal branches sum to more than 4."""
+    """Fewest joins j with 3 (1 + 1/(N - j)) > 4, where x = 1 + 1/N; that is, j > N - 3."""
     n = 1 / (x - 1)
-    return max(0, math.ceil(n - 3))
+    return max(0, math.floor(n - 3) + 1)
 
 
 def order(h, joins):
@@ -123,9 +123,11 @@ def main():
         if best is None or size < best[0]:
             best = (size, h, j)
     size, h, j = best
-    print(f"smallest order from this seed: h={h}, joins={j}, order 2^{math.log2(size):.2f}")
     j62 = joins_needed(seed_x(tree_response(62)))
-    print(f"Xu's choice: h=62, joins={j62}, order {order(62, j62)} = 2^{math.log2(order(62, j62)):.2f}")
+    size62 = order(62, j62)
+    print(f"Xu's choice: h=62, joins={j62}, order {size62} = 2^{math.log2(size62):.2f}")
+    print(f"smallest order from this seed: h={h}, joins={j}, order {size} = 2^{math.log2(size):.2f}")
+    print(f"difference: {size62 - size} = {(size62 - size) // 2 ** 59} * 2^59")
 
 
 if __name__ == "__main__":
