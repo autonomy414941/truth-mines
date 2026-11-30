@@ -76,31 +76,35 @@ def check_path_extensions(adjacency, witness, coefficients):
         if not present or (adjacency[leaf] & witness).bit_count() != 1:
             raise ValueError("each attachment vertex must be a leaf")
 
-    triples = {}
+    polynomials = {}
     for count in range(len(ATTACHMENT_LEAVES) + 1):
         for removed in combinations(ATTACHMENT_LEAVES, count):
             remaining = witness ^ sum(1 << v for v in removed)
-            triple = corank_triple(coefficients(remaining), 7)
-            if removed and triple[2] != 0:
-                raise ValueError("corank 8 must be independent of the path weights")
-            triples[removed] = triple
+            polynomial = coefficients(remaining)
+            triple = corank_triple(polynomial, 7)
+            if len(polynomial) > 9 or (removed and triple[2] != 0):
+                raise ValueError("corank 8 must be the fixed highest nonzero coefficient")
+            polynomials[removed] = polynomial
             print(f"deleted={removed} coranks 6, 7, 8: {triple}")
 
-    if triples[()] != (1844736, 15104, 128):
+    if corank_triple(polynomials[()], 7) != (1844736, 15104, 128):
         raise ValueError("the witness coefficients differ from the Lean certificate")
 
     # The deficit is concave in each normalized path weight separately.
     # Its minimum on the cube occurs at one of these corners.
     for corner in product((0, 2), repeat=len(ATTACHMENT_LEAVES)):
         weights = dict(zip(ATTACHMENT_LEAVES, corner))
-        total = (0, 0, 0)
-        for removed, triple in triples.items():
-            total = polynomial_sum(total, triple, prod(weights[v] for v in removed))
-        left, middle, right = total
+        total = ()
+        for removed, polynomial in polynomials.items():
+            total = polynomial_sum(total, polynomial, prod(weights[v] for v in removed))
+        left, middle, right = corank_triple(total, 7)
         deficit = left * right - middle * middle
         if deficit <= 0:
             raise ValueError(f"no failure of log-concavity at corner {corner}")
-        print(f"weights={corner} deficit={deficit}")
+        # Each adjacent difference is affine in each path weight separately.
+        if total[0] >= total[1] or any(a <= b for a, b in zip(total[1:], total[2:])):
+            raise ValueError(f"no strict mode at corank 1 at corner {corner}")
+        print(f"weights={corner} deficit={deficit} strict_mode_corank=1")
 
 
 def pruning_search(adjacency, vertices, coefficients, depth):

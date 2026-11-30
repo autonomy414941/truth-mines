@@ -3,8 +3,8 @@
 Delete leaves 26, 27, and 33 from the [AFTD tree on 36 vertices][aftd] to obtain
 the tree $T$. Attach paths of any lengths at leaves 19, 30, and 32 of
 $T$, choosing the three lengths independently. Every resulting tree has
-maximum degree three and a non-log-concave partial Petrial polynomial.
-This gives a counterexample at every order from 33.
+maximum degree three. Its partial Petrial polynomial is strictly unimodal
+and fails log-concavity. This gives a counterexample at every order from 33.
 
 The degree-three case of [Feng and Yan's Problem 16][feng-yan] already has
 counterexamples. AFTD formalized its 36-vertex example. An earlier filing in
@@ -68,6 +68,16 @@ all weights are zero. Both neighboring coefficients are positive, so the
 inequality fails inside the support for all choices of the three lengths.
 In rank order the failure is at $26+\sum_{v\in L}r_v$.
 
+## The coefficient sequence is strictly unimodal
+
+Each polynomial in the normalized sum has degree at most eight.
+The script checks that at every corner the coefficients strictly
+increase from corank 0 to 1 and strictly decrease from corank 1 to 8.
+Each signed adjacent difference is affine in each variable separately.
+Its minimum on the cube therefore occurs at a corner, so every
+difference keeps its strict sign for every choice of path lengths.
+The unique mode in rank order is $|V|-1$.
+
 ## Independent coefficient calculation in Lean
 
 The Lean module represents the rooted tree with zero, one, or two children
@@ -113,8 +123,8 @@ python3 tools/verify_lean.py --json TruthMines/PartialPetrial/PathExtension.lean
 The Python script also reproduces the AFTD coefficients at coranks 7, 8,
 and 9. The optional pruning step checks every tree obtained by deleting
 up to three leaves in succession. It finds four sets of three deleted
-vertices that preserve a failure. The script also prints all eight corner
-deficits.
+vertices that preserve a failure. The script also prints the deficit and mode
+at each of the eight corners.
 
 ## Prior-work search
 
