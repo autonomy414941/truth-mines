@@ -17,8 +17,11 @@ initialize openQuestionAttr : TagAttribute ←
   registerTagAttribute `open_question
     "a proposition that the library states without settling it"
 
+/-- The axioms that a theorem may depend on when it settles a question. -/
+def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+
 /-- The theorems whose statement is exactly `q` or `¬ q`. -/
-def settledBy (env : Environment) (q : Name) : Array Name :=
+def statedBy (env : Environment) (q : Name) : Array Name :=
   let yes := mkConst q
   let no := mkApp (mkConst ``Not) yes
   env.constants.fold (init := #[]) fun found n c =>
@@ -26,15 +29,24 @@ def settledBy (env : Environment) (q : Name) : Array Name :=
     | .thmInfo _ => if c.type == yes || c.type == no then found.push n else found
     | _ => found
 
-/-- List the propositions marked `@[open_question]`, each as `open` or `settled`. -/
+/-- List the propositions marked `@[open_question]`, each as `open` or `settled`. A theorem
+settles a question when it states the question or its negation and depends only on the standard
+axioms, so a proof by `sorry` settles nothing. -/
 elab "#frontier" : command => do
   let env ← getEnv
   let questions := env.constants.fold (init := #[]) fun found n _ =>
     if openQuestionAttr.hasTag env n then found.push n else found
-  let lines := (questions.qsort Name.lt).map fun q =>
-    match (settledBy env q)[0]? with
-    | some thm => s!"settled {q} by {thm}"
-    | none => s!"open {q}"
+  let mut lines : Array String := #[]
+  for q in questions.qsort Name.lt do
+    let mut settled : Option Name := none
+    for thm in (statedBy env q).qsort Name.lt do
+      if settled.isNone then
+        let axioms ← collectAxioms thm
+        if axioms.all (standardAxioms.contains ·) then
+          settled := some thm
+    lines := lines.push <| match settled with
+      | some thm => s!"settled {q} by {thm}"
+      | none => s!"open {q}"
   logInfo (String.intercalate "\n" lines.toList)
 
 end TruthMines
