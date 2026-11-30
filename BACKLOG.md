@@ -1,4 +1,3 @@
-- [doing] Prove in Lean that a map with four outputs separates MC from qMC, using the four forms of the note by xennygrimmato
 - [todo] Decide whether a separation of MC from qMC needs at least three gates of degree three or more
 - [doing] Scout cross-domain counterexamples and new formal-conjectures proof engines
 - [todo] Turn the search results for five gates on six inputs into theorems that Lean checks

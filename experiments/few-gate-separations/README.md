@@ -6,14 +6,18 @@ This search looks for a separation with five or fewer AND gates on six inputs. I
 
 ## Prior work
 
-A note published two days before this search goes further. It was found only after the search was done. [Does degree > 2 help when computing several quadratic forms over F₂?](https://github.com/xennygrimmato/math/blob/fd384d85275b5ba53c59f8884db6c746e06c2011/research/mm/quadratic-question.md) (xennygrimmato, 2026-11-28, computed and not peer-reviewed) reports these results.
+Two repositories published before this search go further. Both were found only after the search was done.
 
-- A map with four outputs on six inputs has MC = 6 and qMC = 7.
-- No map on five or fewer inputs separates the two measures.
-- No map with three outputs on six inputs separates them.
-- For four outputs on six inputs, MC = qMC for 10,871 spaces of forms. For 217 more spaces the note leaves MC undecided between 6 and 7.
+[my-name-is-yu/math](https://github.com/my-name-is-yu/math/blob/4165e72ce83ddefaa1d7dc7d22939825cd6c6b7a/README.md) (2026-11-28, with Lean proofs for part of it) reports these results.
 
-These results imply the result below. This search uses a different method: it enumerates circuits gate by gate, where the note decides each space of forms. So it is an independent check of the part of the note's scan with at most five gates. The note lists no independent check for its four-output scan.
+- A map with four outputs on six inputs needs six AND gates in general and seven when every gate has degree at most two.
+- No separation occurs with fewer than six AND gates, for any number of inputs (a written proof).
+- No map with three outputs separates the two measures on six or seven inputs.
+- Disjoint copies of a five-output example give a difference of at least `k` for `k` copies (Lean).
+
+[Does degree > 2 help when computing several quadratic forms over F₂?](https://github.com/xennygrimmato/math/blob/fd384d85275b5ba53c59f8884db6c746e06c2011/research/mm/quadratic-question.md) (xennygrimmato, 2026-11-28, computed and not peer-reviewed) reports a different map with four outputs, no separation on five or fewer inputs, and no separation with three outputs on six inputs.
+
+The result below follows from the written proof in the first repository, which holds for every number of inputs. This search adds only an independent check by a different method on six inputs: it enumerates circuits gate by gate.
 
 ## Result
 
@@ -98,5 +102,4 @@ The same argument covers the projections onto fewer outputs, because a projectio
 
 ## Next questions
 
-- Three outputs on seven or more inputs. The note above leaves this open as well.
-- A proof that Lean checks, for these results and for the note's map with four outputs.
+Both repositories leave open whether a map with three outputs can separate the two measures on eight or more inputs.
