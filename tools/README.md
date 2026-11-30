@@ -34,7 +34,7 @@ python3 tools/index_formal_conjectures.py --root /path/to/formal-conjectures --c
 
 ## Check external prior art before investing effort
 
-`check_prior_art.py` queries five external surfaces in one command — upstream PRs and issues (default `google-deepmind/formal-conjectures`), GitHub-wide issues/PRs and code search (declaration names, terms, and distinctive constants), the Palomar Registry API, `lefttosolve2/open-math-agents` (`proofs/<decl>.lean` and `data/status_overrides.json`), and arXiv — and emits either JSON (`--json`) or a ready-to-record `## Prior-art check` Markdown report (`--markdown`). Set `GH_TOKEN` or `GITHUB_TOKEN` so GitHub code search runs; otherwise `github_code` is marked `skipped` and the overall status is `incomplete` rather than `none_found`.
+`check_prior_art.py` searches upstream PRs and issues (default `google-deepmind/formal-conjectures`), GitHub-wide repositories, issues and code, the Palomar Registry API, `lefttosolve2/open-math-agents` (`proofs/<decl>.lean` and `data/status_overrides.json`), and arXiv. It outputs JSON (`--json`) or Markdown (`--markdown`). Repository search matches names, descriptions, and README files of public repositories, including repositories with no issues. GitHub code search needs a token from `GH_TOKEN`, `GITHUB_TOKEN`, or `gh auth token`. Without a token it is marked `skipped`, and the check exits with code 2 by default.
 
 ```sh
 python3 tools/check_prior_art.py \

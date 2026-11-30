@@ -3,7 +3,7 @@
 
 Queries five public external surfaces before committing serious effort to a conjecture:
 1. Upstream repository PRs and issues (default: google-deepmind/formal-conjectures).
-2. GitHub-wide code and issue/PR search across declaration names, terms, and constants.
+2. GitHub-wide repository, code, and issue/PR search across declarations, terms, and constants.
 3. Palomar Registry API (data.palomar-registry.org).
 4. lefttosolve2/open-math-agents (exact proofs/<decl>.lean check and status_overrides.json).
 5. arXiv API (export.arxiv.org).
@@ -217,6 +217,61 @@ def _check_github_issues_venue(
             error="; ".join(errors),
         )
     return VenueResult(venue=venue, status="ok", queries_run=tuple(queries_run), hits=hits)
+
+
+def _check_github_repositories(
+    terms: list[str],
+    *,
+    excluded_repos: set[str],
+    token: str | None,
+    limit: int,
+    timeout: int,
+    transport: Transport,
+) -> VenueResult:
+    venue = "github_repositories"
+    if not terms:
+        return VenueResult(venue=venue, status="skipped", queries_run=(), hits=())
+    headers = _github_headers(token)
+    queries_run: list[str] = []
+    hits_by_url: dict[str, PriorArtHit] = {}
+    errors: list[str] = []
+
+    for term in terms:
+        q = f'"{term}" in:name,description,readme is:public'
+        queries_run.append(q)
+        url = f"{GITHUB_API_BASE}/search/repositories?q={quote_plus(q)}&per_page={limit}"
+        try:
+            resp = transport("GET", url, headers, timeout)
+        except RuntimeError as exc:
+            errors.append(str(exc))
+            continue
+        if resp.status != 200:
+            errors.append(_format_http_error(resp.status, q))
+            continue
+        data = json.loads(resp.body)
+        if data.get("incomplete_results"):
+            errors.append(f"GitHub returned incomplete search results for {q}")
+        for item in data.get("items", []):
+            name = str(item.get("full_name") or "")
+            html_url = str(item.get("html_url") or "")
+            if not name or not html_url or name.lower() in excluded_repos or html_url in hits_by_url:
+                continue
+            hits_by_url[html_url] = PriorArtHit(
+                venue=venue,
+                query=q,
+                title=name,
+                url=html_url,
+                date=str(item.get("created_at") or "")[:10] or None,
+                summary=str(item.get("description") or ""),
+            )
+
+    return VenueResult(
+        venue=venue,
+        status="error" if errors else "ok",
+        queries_run=tuple(queries_run),
+        hits=tuple(hits_by_url.values()),
+        error="; ".join(errors) if errors else None,
+    )
 
 
 def _check_github_code(
@@ -546,6 +601,14 @@ def run_prior_art_check(
             all_terms,
             repo_scope=None,
             excluded_repos=excluded_set | {upstream_repo.lower()},
+            token=resolved_token,
+            limit=limit,
+            timeout=timeout,
+            transport=transport,
+        ),
+        _check_github_repositories(
+            all_terms,
+            excluded_repos=excluded_set,
             token=resolved_token,
             limit=limit,
             timeout=timeout,

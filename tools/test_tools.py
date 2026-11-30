@@ -15,6 +15,7 @@ import tempfile
 import textwrap
 import unittest
 from unittest import mock
+from urllib.parse import parse_qs, urlsplit
 
 import check_prior_art as prior_art
 import index_formal_conjectures as indexer
@@ -714,6 +715,72 @@ class IndexFormalConjecturesTests(unittest.TestCase):
 
 
 class CheckPriorArtTests(unittest.TestCase):
+    def test_finds_repositories_from_the_frontier_map_missed_cases(self) -> None:
+        # Cases from frontier-map/missed-cases.csv. The terms matched GitHub's public
+        # repository search, including README matches in the generically named math repo.
+        matches = {
+            "Extended Riemann Hypothesis": ("AxiomMath/erh-totally-real", "2026-11-29"),
+            "riemann-hypothesis": ("leanprover-community/riemann-hypothesis", "2026-11-20"),
+            "quadratic Boolean maps": ("my-name-is-yu/math", "2026-11-28"),
+        }
+
+        def fixture_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            request = urlsplit(url)
+            if request.path != "/search/repositories":
+                return prior_art.HttpResponse(200, '{"items": [], "entries": []}')
+
+            query = parse_qs(request.query)["q"][0]
+            _, term, qualifiers = query.split('"')
+            self.assertIn("in:name,description,readme", qualifiers.split())
+            self.assertIn("is:public", qualifiers.split())
+            name, date = matches[term]
+            items = [
+                {
+                    "full_name": name,
+                    "html_url": f"https://github.com/{name}",
+                    "created_at": f"{date}T00:00:00Z",
+                },
+                {
+                    "full_name": "Own-Org/Own-Repo",
+                    "html_url": "https://github.com/Own-Org/Own-Repo",
+                },
+            ]
+            return prior_art.HttpResponse(200, json.dumps({"items": items}))
+
+        report = prior_art.run_prior_art_check(
+            queries=list(matches),
+            excluded_repos=["own-org/own-repo"],
+            token="",
+            include_arxiv=False,
+            transport=fixture_transport,
+        )
+        by_venue = {venue.venue: venue for venue in report.venues}
+        self.assertEqual(report.status, "hits_found")
+        self.assertEqual(by_venue["github_issues"].hits, ())
+        repositories = by_venue["github_repositories"]
+        self.assertEqual(repositories.status, "ok")
+        self.assertEqual(
+            [(hit.title, hit.url, hit.date) for hit in repositories.hits],
+            [(name, f"https://github.com/{name}", date) for name, date in matches.values()],
+        )
+        self.assertIn("https://github.com/AxiomMath/erh-totally-real", prior_art.format_markdown(report))
+
+    def test_reports_partial_repository_results_and_keeps_matches(self) -> None:
+        def fixture_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if urlsplit(url).path != "/search/repositories":
+                return prior_art.HttpResponse(200, '{"items": [], "entries": []}')
+            return prior_art.HttpResponse(200, json.dumps({
+                "incomplete_results": True,
+                "items": [{"full_name": "example/proof", "html_url": "https://github.com/example/proof"}],
+            }))
+
+        report = prior_art.run_prior_art_check(
+            queries=["proof"], token="fake-token", include_arxiv=False, transport=fixture_transport,
+        )
+        repositories = next(venue for venue in report.venues if venue.venue == "github_repositories")
+        self.assertEqual(repositories.status, "error")
+        self.assertEqual([hit.url for hit in repositories.hits], ["https://github.com/example/proof"])
+
     def test_read_timeout_leaves_a_report_with_other_venues(self) -> None:
         def open_request(request, *, timeout):
             response = mock.MagicMock()
@@ -737,6 +804,9 @@ class CheckPriorArtTests(unittest.TestCase):
     def test_aggregates_hits_filters_excluded_repos_and_formats_markdown(self) -> None:
         def fake_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
             if "/search/issues?" in url and "repo%3Agoogle-deepmind%2Fformal-conjectures" in url:
+                query = parse_qs(urlsplit(url).query)["q"][0]
+                if query != 'repo:google-deepmind/formal-conjectures "OeisA251758.conjecture"':
+                    return prior_art.HttpResponse(200, '{"items": []}')
                 return prior_art.HttpResponse(
                     200,
                     json.dumps(
@@ -802,6 +872,8 @@ class CheckPriorArtTests(unittest.TestCase):
                         }
                     ),
                 )
+            if "/search/repositories?" in url:
+                return prior_art.HttpResponse(200, '{"items": []}')
             if "palomar-registry.org" in url:
                 return prior_art.HttpResponse(
                     200,
@@ -866,6 +938,10 @@ class CheckPriorArtTests(unittest.TestCase):
         by_venue = {v.venue: v for v in report.venues}
         self.assertEqual(by_venue["upstream_prs_issues"].status, "ok")
         self.assertEqual(len(by_venue["upstream_prs_issues"].hits), 1)
+        self.assertEqual(
+            by_venue["upstream_prs_issues"].hits[0].url,
+            "https://github.com/google-deepmind/formal-conjectures/pull/8297",
+        )
         self.assertEqual(len(by_venue["github_issues"].hits), 1)
         self.assertEqual(len(by_venue["github_code"].hits), 1)
         self.assertNotIn("self-org/self-repo", by_venue["github_code"].hits[0].title)
@@ -946,6 +1022,9 @@ class CheckPriorArtTests(unittest.TestCase):
         self.assertNotIn("203.0.113.42", md)
         self.assertNotIn("203.0.113.42", raw_json)
         self.assertIn("HTTP 403", md)
+        self.assertEqual(
+            next(v.status for v in report.venues if v.venue == "github_repositories"), "error",
+        )
 
         # CLI defaults to non-zero exit (2) on incomplete checks unless --allow-incomplete is set.
         buf = io.StringIO()
