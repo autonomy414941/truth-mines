@@ -2,7 +2,7 @@
 
 Usage, from the repository root:
 
-    python3 frontier-map/build.py --days 30 --pull-requests --repositories 40 --targets --mentions --sources
+    python3 frontier-map/build.py --days 30 --pull-requests --repositories 40 --targets --external-targets --mentions --sources
 
 The map watches four places, and every figure it writes belongs to one of them.
 
@@ -11,7 +11,10 @@ The map watches four places, and every figure it writes belongs to one of them.
    and writes what changed: snapshot.csv, totals.csv, areas.csv, flips.csv. With --pull-requests it
    counts, for each area, the pull requests opened in the window whose title names the area. With
    --targets it reads every open pull request with the files it touches and writes targets.csv:
-   each open statement with the number of open pull requests aimed at its file.
+   each open statement with the number of open pull requests aimed at its file. With
+   --external-targets it also tracks non-Formal-Conjectures open-problem collections from
+   lefttosolve2/open-math-agents (extra.json, curated conjectures, and top unaccepted MathOverflow
+   questions) and writes collections.csv and external-targets.csv.
 2. New Lean repositories on GitHub. With --repositories N it lists the N repositories created in
    the window that have the most stars, and marks copies of other repositories and software.
 3. Two registries of solved problems. With --sources it asks GitHub and the Palomar registry how
@@ -44,6 +47,13 @@ ROOT = Path(__file__).resolve().parents[1]
 QUESTION = re.compile(r'(?:/--(?P<doc>(?:(?!-/).)*)-/\s*)?@\[(?P<attributes>[^\]]*\bopen_question\b[^\]]*)\]\s*'
                       r'(?:def|abbrev)\s+(?P<name>[^\s:]+)\s*:\s*Prop\b', re.S)
 REGISTRY = "lefttosolve2/open-math-agents"
+OMA_UPSTREAM = f"https://github.com/{REGISTRY}.git"
+OMA_SPARSE_PATHS = (
+    "/data/extra.json",
+    "/data/status_overrides.json",
+    "/data/sources/curated.json",
+    "/data/sources/stackexchange.json",
+)
 PALOMAR = "https://data.palomar-registry.org/api/v1/results?q=frontier-map-count-only"
 MIRROR = re.compile(r"\bmirror of\b|\bcopy of\b|\bextracted from\b|\bpreserved exactly\b|\bas released on\b"
                     r"|[’']s claimed proof\b", re.I)
@@ -51,6 +61,16 @@ SOFTWARE = re.compile(r"\bcompiler\b|\bCPython\b|\bgenerate .* code\b|\btranslat
                       r"|\b(?:programming|small) language\b", re.I)
 MENTION_FIELDS = ("key", "where", "title", "date", "link", "venue", "checked_at")
 COVERAGE_FIELDS = ("key", "venue", "status", "checked_at")
+EXTERNAL_TARGET_FIELDS = ("id", "collection", "title", "area", "url", "oma_override", "source_registry")
+COLLECTION_FIELDS = ("collection", "registry", "formalized", "open_count", "claimed_or_solved", "unflagged_open", "link")
+DEFAULT_STACKEXCHANGE_LIMIT = 100
+COLLECTION_LINKS = {
+    "google-deepmind/formal-conjectures": UPSTREAM,
+    "Erdős Problems (not formalized)": "https://www.erdosproblems.com",
+    "Open Problem Garden": "https://www.openproblemgarden.org",
+    "Wikipedia list (not formalized)": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics",
+    "MathOverflow (top open)": "https://mathoverflow.net/questions/tagged/open-problems",
+}
 
 
 def read_csv(path):
@@ -221,32 +241,58 @@ def aimed_issues(open_records):
     return {rec.declaration: len(rec.upstream_issues or ()) for rec in attached}
 
 
-def oma_status_overrides(open_records, entries=None):
+def sync_oma_cache(cache_dir):
+    """Clone or update a shallow sparse checkout of lefttosolve2/open-math-agents data files."""
+    cache_dir = Path(cache_dir)
+    if not (cache_dir / ".git").exists():
+        cache_dir.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            ["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse", OMA_UPSTREAM, str(cache_dir)],
+            check=True,
+        )
+    git(cache_dir, "sparse-checkout", "set", "--no-cone", *OMA_SPARSE_PATHS)
+    git(cache_dir, "fetch", "-q", "--depth", "1", "origin", "HEAD")
+    git(cache_dir, "checkout", "-q", "FETCH_HEAD")
+    return cache_dir
+
+
+def load_oma_status_overrides(oma_cache=None):
+    """Load status_overrides.json entries from a local OMA cache, falling back to raw HTTP and gh."""
+    if oma_cache is not None:
+        cached = Path(oma_cache) / "data" / "status_overrides.json"
+        if cached.is_file():
+            return json.loads(cached.read_text(encoding="utf-8")).get("entries", [])
+    request = urllib.request.Request(
+        OMA_OVERRIDES_URL,
+        headers={"Accept": "application/json", "User-Agent": "frontier-map-builder"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return json.load(response).get("entries", [])
+    except Exception:
+        try:
+            raw = subprocess.run(
+                [
+                    "gh", "api",
+                    f"repos/{REGISTRY}/contents/data/status_overrides.json",
+                    "-H", "Accept: application/vnd.github.raw+json",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=20,
+            ).stdout
+            return json.loads(raw).get("entries", [])
+        except Exception:
+            return []
+
+
+def oma_status_overrides(open_records, entries=None, oma_cache=None):
     """Match open declarations against lefttosolve2/open-math-agents data/status_overrides.json."""
     if entries is None:
-        request = urllib.request.Request(
-            OMA_OVERRIDES_URL,
-            headers={"Accept": "application/json", "User-Agent": "frontier-map-builder"},
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=20) as response:
-                entries = json.load(response).get("entries", [])
-        except Exception:
-            try:
-                raw = subprocess.run(
-                    [
-                        "gh", "api",
-                        f"repos/{REGISTRY}/contents/data/status_overrides.json",
-                        "-H", "Accept: application/vnd.github.raw+json",
-                    ],
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                    timeout=20,
-                ).stdout
-                entries = json.loads(raw).get("entries", [])
-            except Exception:
-                return {}
+        entries = load_oma_status_overrides(oma_cache=oma_cache)
+        if not entries:
+            return {}
 
     haystacks = [
         (
@@ -285,6 +331,184 @@ def oma_status_overrides(open_records, entries=None):
                 matched[decl] = status
                 break
     return matched
+
+
+def _clean_text(value):
+    return re.sub(r"\s+", " ", str(value or "")).strip()
+
+
+def _primary_area(item):
+    fields = item.get("fields")
+    if isinstance(fields, list) and fields:
+        first = _clean_text(fields[0])
+        if first:
+            return first
+    return _clean_text(item.get("area") or "")
+
+
+def _primary_tag(tags):
+    if not isinstance(tags, list):
+        return ""
+    generic = {"open-problems", "open-problem", "conjectures", "conjecture", "reference-request"}
+    cleaned = [_clean_text(tag) for tag in tags if _clean_text(tag)]
+    for tag in cleaned:
+        if tag.lower() not in generic:
+            return tag
+    return cleaned[0] if cleaned else ""
+
+
+def extract_external_targets(
+    extra_data,
+    curated_data,
+    stackexchange_data,
+    override_entries=(),
+    stackexchange_limit=DEFAULT_STACKEXCHANGE_LIMIT,
+):
+    """Normalize non-Formal-Conjectures open problems from lefttosolve2/open-math-agents."""
+    override_by_id = {
+        str(entry["id"]).strip().lower(): str(entry["status"]).strip()
+        for entry in override_entries
+        if isinstance(entry, dict) and entry.get("id") and entry.get("status")
+    }
+    rows_by_id = {}
+
+    def record(pid, collection, title, area, url):
+        pid = _clean_text(pid)
+        if not pid or pid in rows_by_id:
+            return
+        rows_by_id[pid] = {
+            "id": pid,
+            "collection": _clean_text(collection) or "Other",
+            "title": _clean_text(title) or pid,
+            "area": _clean_text(area),
+            "url": _clean_text(url),
+            "oma_override": override_by_id.get(pid.lower(), ""),
+            "source_registry": REGISTRY,
+        }
+
+    extra_problems = extra_data.get("problems", []) if isinstance(extra_data, dict) else (extra_data or [])
+    for item in extra_problems:
+        if isinstance(item, dict):
+            record(
+                item.get("id"),
+                item.get("source") or "Other",
+                item.get("title") or item.get("id"),
+                _primary_area(item),
+                item.get("ref") or "",
+            )
+
+    for item in curated_data or []:
+        if isinstance(item, dict):
+            record(
+                item.get("id"),
+                "Curated conjectures",
+                item.get("title") or item.get("id"),
+                _primary_area(item),
+                item.get("ref") or "",
+            )
+
+    if stackexchange_limit and stackexchange_limit > 0:
+        mo_open = [
+            item
+            for item in (stackexchange_data or [])
+            if isinstance(item, dict) and item.get("site") == "mathoverflow" and not item.get("accepted")
+        ]
+        mo_open.sort(key=lambda item: (-int(item.get("score") or 0), int(item.get("id") or 0)))
+        for item in mo_open[:stackexchange_limit]:
+            record(
+                f"mo-{item.get('id')}",
+                "MathOverflow (top open)",
+                item.get("title") or f"MathOverflow {item.get('id')}",
+                _primary_tag(item.get("tags")),
+                item.get("link") or "",
+            )
+
+    return sorted(rows_by_id.values(), key=lambda row: (row["collection"], row["id"]))
+
+
+def summarize_collections(fc_open_now, fc_flagged, external_rows):
+    """Build per-collection summary rows combining Formal Conjectures and external collections."""
+    rows = [
+        {
+            "collection": "google-deepmind/formal-conjectures",
+            "registry": "google-deepmind/formal-conjectures",
+            "formalized": "Yes",
+            "open_count": fc_open_now,
+            "claimed_or_solved": fc_flagged if isinstance(fc_flagged, int) else "",
+            "unflagged_open": (fc_open_now - fc_flagged) if isinstance(fc_flagged, int) else "",
+            "link": COLLECTION_LINKS["google-deepmind/formal-conjectures"],
+        }
+    ]
+    by_collection = collections.defaultdict(list)
+    for row in external_rows:
+        by_collection[row["collection"]].append(row)
+
+    ext_summaries = []
+    for name, items in by_collection.items():
+        flagged = sum(1 for item in items if item.get("oma_override") in ("claimed", "solved"))
+        ext_summaries.append(
+            {
+                "collection": name,
+                "registry": REGISTRY,
+                "formalized": "No",
+                "open_count": len(items),
+                "claimed_or_solved": flagged,
+                "unflagged_open": len(items) - flagged,
+                "link": COLLECTION_LINKS.get(name, f"https://github.com/{REGISTRY}"),
+            }
+        )
+    ext_summaries.sort(key=lambda row: (-row["open_count"], row["collection"]))
+    return rows + ext_summaries
+
+
+def build_external_collections(
+    out,
+    oma_cache,
+    fc_open_now,
+    fc_flagged,
+    stackexchange_limit=DEFAULT_STACKEXCHANGE_LIMIT,
+    sync=True,
+):
+    """Sync OMA data files, write external-targets.csv and collections.csv, and return figures and totals."""
+    if sync:
+        sync_oma_cache(oma_cache)
+    data_dir = Path(oma_cache) / "data"
+    extra_data = json.loads((data_dir / "extra.json").read_text(encoding="utf-8"))
+    curated_data = json.loads((data_dir / "sources" / "curated.json").read_text(encoding="utf-8"))
+    stackexchange_data = json.loads((data_dir / "sources" / "stackexchange.json").read_text(encoding="utf-8"))
+    override_entries = load_oma_status_overrides(oma_cache=oma_cache)
+
+    external_rows = extract_external_targets(
+        extra_data,
+        curated_data,
+        stackexchange_data,
+        override_entries=override_entries,
+        stackexchange_limit=stackexchange_limit,
+    )
+    collection_rows = summarize_collections(fc_open_now, fc_flagged, external_rows)
+
+    with (out / "external-targets.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, EXTERNAL_TARGET_FIELDS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(external_rows)
+
+    with (out / "collections.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, COLLECTION_FIELDS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(collection_rows)
+
+    ext_collections = [row for row in collection_rows if row["formalized"] == "No"]
+    ext_unflagged = sum(int(row["unflagged_open"]) for row in ext_collections)
+    figures = [
+        ["external_collections", REGISTRY, len(ext_collections), ""],
+        ["external_targets", REGISTRY, len(external_rows), ""],
+        ["external_unflagged", REGISTRY, ext_unflagged, ""],
+    ]
+    totals = {
+        "external_targets": len(external_rows),
+        "external_unflagged": ext_unflagged,
+    }
+    return figures, totals
 
 
 SEARCH_PAUSE = 7  # seconds between keys: GitHub allows ten code searches a minute
@@ -338,12 +562,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--days", type=int, default=30, help="Length of the window in days.")
     parser.add_argument("--cache", type=Path, default=Path.home() / ".cache" / "truth-mines" / "formal-conjectures")
+    parser.add_argument("--oma-cache", type=Path, default=None,
+                        help="Cache directory for the sparse checkout of lefttosolve2/open-math-agents.")
     parser.add_argument("--out", type=Path, default=Path(__file__).parent / "data")
     parser.add_argument("--pull-requests", action="store_true", help="Count recent pull requests by area with gh.")
     parser.add_argument("--repositories", type=int, default=0, metavar="N",
                         help="List the N most starred Lean repositories created in the window with gh.")
     parser.add_argument("--targets", action="store_true",
                         help="List every open statement with the open pull requests aimed at its file.")
+    parser.add_argument("--external-targets", action="store_true",
+                        help="Track non-Formal-Conjectures open-problem collections from lefttosolve2/open-math-agents.")
+    parser.add_argument("--stackexchange-limit", type=int, default=DEFAULT_STACKEXCHANGE_LIMIT, metavar="N",
+                        help="Maximum number of top unaccepted MathOverflow questions to include in external-targets.csv.")
     search = parser.add_mutually_exclusive_group()
     search.add_argument("--mentions", action="store_true",
                         help="Search public venues for the search keys of this library's questions.")
@@ -354,7 +584,7 @@ def main():
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     if args.mentions_only:
-        if args.pull_requests or args.repositories or args.targets or args.sources:
+        if args.pull_requests or args.repositories or args.targets or args.external_targets or args.sources:
             parser.error("--mentions-only cannot refresh the other layers")
         figures = [[row["measure"], row["source"], row["value"], row["since"]]
                    for row in read_csv(args.out / "sources.csv") if not row["measure"].startswith("own_")]
@@ -365,12 +595,12 @@ def main():
 
     links, question_figures = build_questions(args.out, refresh=args.mentions or args.mentions_only)
     with (args.out / "sources.csv").open("w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["measure", "source", "value", "since"])
         w.writerows(figures + question_figures)
     totals.update(check_missed_cases(args.out, links))
     with (args.out / "totals.csv").open("w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["metric", "value"])
         w.writerows(totals.items())
     print(json.dumps({**summary, "totals": totals}))
@@ -419,13 +649,19 @@ def build_collection(args):
         "new_open": sum(1 for n, r in now.items() if n not in then and r["category"] == OPEN),
         "new_solved": sum(1 for n, r in now.items() if n not in then and r["category"] == SOLVED),
     }
+    oma_cache = args.oma_cache or (args.cache.parent / "open-math-agents")
+    if args.external_targets:
+        sync_oma_cache(oma_cache)
+
     unaimed_by_area = {}
     issues_by_area = {}
+    fc_flagged = None
     if args.targets:
         aimed = aimed_pull_requests()
         open_now = sorted((r for r in now.values() if r["category"] == OPEN), key=lambda r: (r["source"], r["declaration"]))
         issues_map = aimed_issues(open_now)
-        oma_map = oma_status_overrides(open_now)
+        oma_map = oma_status_overrides(open_now, oma_cache=oma_cache if oma_cache.exists() else None)
+        fc_flagged = sum(1 for status in oma_map.values() if status in ("claimed", "solved"))
         with open(args.out / "targets.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             w.writerow(["declaration", "area", "path", "new", "open_pull_requests", "open_issues", "oma_override"])
@@ -441,6 +677,10 @@ def build_collection(args):
         totals["open_without_pr_or_issue"] = sum(
             1 for r in open_now if not aimed[r["path"]] and not issues_map.get(r["declaration"], 0)
         )
+    elif (args.out / "targets.csv").is_file():
+        existing_targets = read_csv(args.out / "targets.csv")
+        if existing_targets:
+            fc_flagged = sum(1 for r in existing_targets if r.get("oma_override") in ("claimed", "solved"))
 
     areas = sorted({a for a, _ in count_now} | {a for a, _ in count_then})
     flipped_by_area = collections.Counter(r["source"] for r in flips)
@@ -478,6 +718,17 @@ def build_collection(args):
         figures += [[f"repositories_{k}", "GitHub", kinds[k], window] for k in ("other", "mirror", "software")]
     if args.sources:
         figures += registry_figures()
+    if args.external_targets:
+        ext_figures, ext_totals = build_external_collections(
+            args.out,
+            oma_cache,
+            totals["open_now"],
+            fc_flagged,
+            stackexchange_limit=args.stackexchange_limit,
+            sync=False,
+        )
+        figures += ext_figures
+        totals.update(ext_totals)
 
     with (args.out / "snapshot.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)

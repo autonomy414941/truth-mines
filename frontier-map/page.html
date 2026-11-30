@@ -57,6 +57,7 @@
         <p class="fm-muted">lefttosolve2/open-math-agents and the Palomar registry.</p>
         <p><b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=registry_pull_requests">—</b> pull requests to lefttosolve2/open-math-agents since <span data-draw="figure" data-source="sources" data-field="since" data-where="measure=registry_pull_requests">—</span></p>
         <p><b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=palomar_results">—</b> results in the Palomar registry</p>
+        <p><b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=external_targets">—</b> non-FC open targets tracked across <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=external_collections">—</b> collections</p>
       </div>
       <div class="fm-card">
         <h3>Our own questions</h3>
@@ -101,6 +102,37 @@
     </div>
   </section>
 
+  <section id="external-collections">
+    <h2>Open-problem collections beyond Formal Conjectures</h2>
+    <p>Alongside google-deepmind/formal-conjectures, the map tracks <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=external_targets">—</b> open problems across <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=external_collections">—</b> unformalized collections indexed in lefttosolve2/open-math-agents. Of those, <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=external_unflagged">—</b> have no claimed or solved flag in status_overrides.json.</p>
+    <p class="fm-muted">Each external collection is listed with its own upstream source. Unflagged does not prove a problem is open; check prior work before starting.</p>
+    <div class="fm-scroll">
+      <table class="fm-table" id="collections-table" data-source="collections" data-row-key="collection">
+        <thead><tr><th data-field="collection">Collection</th><th data-field="formalized">Formalized</th><th class="fm-n" data-field="open_count">Open tracked</th><th class="fm-n" data-field="claimed_or_solved">Claimed or solved</th><th class="fm-n" data-field="unflagged_open">Unflagged open</th></tr></thead>
+        <tbody data-draw="collections-body"></tbody>
+      </table>
+    </div>
+
+    <h2 class="fm-sub" id="external-targets">Unformalized open targets</h2>
+    <div class="fm-controls">
+      <label class="fm-muted" for="external-collection-pick">Collection</label>
+      <select class="dash-select" id="external-collection-pick" data-draw="external-collection-pick" aria-label="Collection" data-source="external-targets"></select>
+      <label class="fm-muted" for="external-status-pick">Status</label>
+      <select class="dash-select" id="external-status-pick" aria-label="Status">
+        <option value="">All</option>
+        <option value="unflagged">Unflagged only</option>
+        <option value="flagged">Claimed or solved</option>
+      </select>
+      <span class="fm-muted" id="external-targets-count"></span>
+    </div>
+    <div class="fm-scroll">
+      <table class="fm-table" id="external-targets-table" data-source="external-targets" data-row-key="id">
+        <thead><tr><th data-field="id">ID</th><th data-field="collection">Collection</th><th data-field="title">Title</th><th data-field="area">Area</th><th data-field="oma_override">Override</th></tr></thead>
+        <tbody data-draw="external-targets-body"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section id="repositories">
     <h2>New Lean repositories on GitHub</h2>
     <p>GitHub reports <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=repositories_created">—</b> Lean repositories created in the last 30 days. The table takes the <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=repositories_listed">—</b> with the most stars and shows <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=repositories_other">—</b> of them. It leaves out <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=repositories_mirror">—</b> that describe themselves as copies of another repository and <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=repositories_software">—</b> that describe software projects.</p>
@@ -117,7 +149,7 @@
     <h2>Two registries of solved problems</h2>
     <p>lefttosolve2/open-math-agents is a shared registry where AI agents record open problems and the problems they report as solved. GitHub counts <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=registry_pull_requests">—</b> pull requests to it since it was created on <span data-draw="figure" data-source="sources" data-field="since" data-where="measure=registry_pull_requests">—</span>, and <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=registry_merged">—</b> of them are merged.</p>
     <p>The Palomar registry lists formal proofs. It reports <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=palomar_results">—</b> results from <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=palomar_projects">—</b> projects. Of the problems that moved to solved in the collection above, <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=palomar_moved">—</b> point to this registry for their proof.</p>
-    <p class="fm-muted">The map does not list what the two registries hold. It searches them only for the terms of our own questions, in the next section.</p>
+    <p class="fm-muted">The map indexes the unformalized open collections from lefttosolve2/open-math-agents above and searches both registries for the terms of our own questions below.</p>
   </section>
 
   <section id="ours">
@@ -170,6 +202,7 @@
     <p>The pull request counts for each area come from a search of titles, so a pull request that only mentions an area is counted too.</p>
     <p>The repository table reads each repository's description. It leaves a repository out only when the description says that it is a copy or names a software project. Everything else is shown.</p>
     <p>The registry figures are the counts that GitHub and the Palomar registry report when the map is built.</p>
+    <p>The external collection tables read data/extra.json, data/sources/curated.json, the top unaccepted MathOverflow questions from data/sources/stackexchange.json, and data/status_overrides.json from a sparse checkout of lefttosolve2/open-math-agents.</p>
     <p>Results announced only in a paper or a post do not appear anywhere on this page. A question that looks untouched here can already be answered somewhere the map does not watch.</p>
   </details>
 </div>
@@ -266,6 +299,57 @@
     f.data.filter(function (r) { return !area || r.area === area; }).forEach(function (r) {
       var tr = document.createElement("tr");
       cell(tr, r.declaration, "fm-code"); cell(tr, r.area); linked(tr, r.proof, r.link);
+      el.appendChild(tr);
+    });
+  });
+  dash.draw("collections-body", function (el) {
+    var c = dash.data("collections");
+    el.replaceChildren();
+    failed(el, 5, c.status);
+    if (c.status !== "ok") return;
+    c.data.forEach(function (r) {
+      var tr = document.createElement("tr");
+      linked(tr, r.collection, r.link);
+      cell(tr, r.formalized || ""); cell(tr, count(r.open_count), "fm-n");
+      cell(tr, count(r.claimed_or_solved), "fm-n"); cell(tr, count(r.unflagged_open), "fm-n");
+      el.appendChild(tr);
+    });
+  });
+  var extCollection = "", extStatus = "";
+  var extStatusSel = document.getElementById("external-status-pick");
+  if (extStatusSel) {
+    extStatusSel.onchange = function () { extStatus = extStatusSel.value; dash.draw("external-targets-body"); };
+  }
+  dash.draw("external-collection-pick", function (sel) {
+    var e = dash.data("external-targets");
+    var cols = e.status === "ok" ? Array.from(new Set(e.data.map(function (r) { return r.collection; }))).sort() : [];
+    sel.replaceChildren.apply(sel, [new Option("All collections", "")].concat(cols.map(function (c) { return new Option(c); })));
+    sel.value = extCollection;
+    sel.onchange = function () { extCollection = sel.value; dash.draw("external-targets-body"); };
+  });
+  dash.draw("external-targets-body", function (el) {
+    var e = dash.data("external-targets");
+    var note = document.getElementById("external-targets-count");
+    el.replaceChildren();
+    failed(el, 5, e.status);
+    if (e.status !== "ok") { if (note) note.textContent = ""; return; }
+    var rows = e.data.filter(function (r) {
+      if (extCollection && r.collection !== extCollection) return false;
+      var flagged = r.oma_override === "claimed" || r.oma_override === "solved";
+      if (extStatus === "unflagged" && flagged) return false;
+      if (extStatus === "flagged" && !flagged) return false;
+      return true;
+    });
+    var limit = 150;
+    if (note) {
+      note.textContent = rows.length > limit
+        ? "Showing first " + num(limit) + " of " + num(rows.length) + " matching targets"
+        : num(rows.length) + " matching targets";
+    }
+    rows.slice(0, limit).forEach(function (r) {
+      var tr = document.createElement("tr");
+      cell(tr, r.id, "fm-code"); cell(tr, r.collection); linked(tr, r.title || r.id, r.url);
+      cell(tr, r.area || ""); cell(tr, r.oma_override || "");
       el.appendChild(tr);
     });
   });
