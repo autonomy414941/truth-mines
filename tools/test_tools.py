@@ -99,10 +99,14 @@ class VerifyLeanTests(unittest.TestCase):
 
             good_lean = _write_fake_lean(
                 root,
+                "===TM_TYPE_START ok===\n"
+                "@ok : True\n"
+                "===TM_TYPE_END ok===\n"
                 "'ok' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
             )
             res_ok = verifier.verify_file(lean_file, lean_bin=str(good_lean), standalone=True)
             self.assertTrue(res_ok.passed)
+            self.assertEqual(res_ok.types, {"ok": "@ok : True"})
             self.assertEqual(res_ok.axioms, {"ok": ["propext", "Classical.choice", "Quot.sound"]})
 
             sorry_lean = _write_fake_lean(

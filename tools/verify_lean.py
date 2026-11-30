@@ -44,6 +44,9 @@ def _split_lean_name(name: str) -> list[str]:
 
 AXIOM_LIST_RE = re.compile(r"^'([^']+)' depends on axioms: \[([^\]]*)\]\s*$")
 AXIOM_NONE_RE = re.compile(r"^'([^']+)' does not depend on any axioms\s*$")
+TYPE_START_PREFIX = "===TM_TYPE_START "
+TYPE_END_PREFIX = "===TM_TYPE_END "
+MARKER_SUFFIX = "==="
 
 
 @dataclasses.dataclass(frozen=True)
@@ -62,6 +65,7 @@ class VerificationResult:
     wall_seconds: float
     exit_code: int
     theorems: tuple[str, ...]
+    types: dict[str, str]
     axioms: dict[str, list[str]]
     disallowed_axioms: dict[str, list[str]]
     missing_axiom_reports: tuple[str, ...]
@@ -241,6 +245,29 @@ def parse_axiom_output(output: str) -> dict[str, list[str]]:
     return parsed
 
 
+def parse_type_output(output: str) -> dict[str, str]:
+    """Parse marker-delimited Lean `#check` output into a mapping of theorem name to type."""
+    parsed: dict[str, str] = {}
+    current: str | None = None
+    buf: list[str] = []
+    for line in output.splitlines():
+        stripped = line.strip()
+        if stripped.startswith(TYPE_START_PREFIX) and stripped.endswith(MARKER_SUFFIX):
+            current = stripped[len(TYPE_START_PREFIX) : -len(MARKER_SUFFIX)]
+            buf = []
+            continue
+        if current is not None and stripped == f"{TYPE_END_PREFIX}{current}{MARKER_SUFFIX}":
+            raw = "\n".join(buf).strip()
+            if raw:
+                parsed[current] = raw
+            current = None
+            buf = []
+            continue
+        if current is not None:
+            buf.append(line)
+    return parsed
+
+
 def _get_lean_version(cmd_prefix: list[str], cwd: pathlib.Path | None) -> str | None:
     try:
         proc = subprocess.run(
@@ -308,6 +335,7 @@ def verify_file(
             wall_seconds=0.0,
             exit_code=-1,
             theorems=target_theorems,
+            types={},
             axioms={},
             disallowed_axioms={},
             missing_axiom_reports=target_theorems,
@@ -319,8 +347,13 @@ def verify_file(
 
     lean_version = _get_lean_version(cmd_prefix, cwd)
 
-    axiom_probes = "\n".join(f"#print axioms {name}" for name in target_theorems)
-    wrapped_source = source.rstrip() + "\n\n" + axiom_probes + "\n"
+    probe_lines: list[str] = []
+    for name in target_theorems:
+        probe_lines.append(f'#eval IO.println "{TYPE_START_PREFIX}{name}{MARKER_SUFFIX}"')
+        probe_lines.append(f"#check @_root_.{name}")
+        probe_lines.append(f'#eval IO.println "{TYPE_END_PREFIX}{name}{MARKER_SUFFIX}"')
+        probe_lines.append(f"#print axioms _root_.{name}")
+    wrapped_source = source.rstrip() + "\n\n" + "\n".join(probe_lines) + "\n"
 
     start = time.monotonic()
     exit_code = -1
@@ -368,6 +401,8 @@ def verify_file(
 
     combined = stdout + "\n" + stderr
     all_axioms = parse_axiom_output(combined)
+    parsed_types = parse_type_output(combined)
+    checked_types: dict[str, str] = {name: parsed_types[name] for name in target_theorems if name in parsed_types}
     checked_axioms: dict[str, list[str]] = {}
     disallowed: dict[str, list[str]] = {}
     missing: list[str] = []
@@ -395,6 +430,7 @@ def verify_file(
         wall_seconds=wall_seconds,
         exit_code=exit_code,
         theorems=target_theorems,
+        types=checked_types,
         axioms=checked_axioms,
         disallowed_axioms=disallowed,
         missing_axiom_reports=tuple(missing),
@@ -470,6 +506,9 @@ def main(argv: list[str] | None = None) -> int:
                 if name in r.axioms:
                     ax_text = ", ".join(r.axioms[name]) if r.axioms[name] else "none"
                     print(f"  theorem {name}: axioms=[{ax_text}]")
+                if name in r.types:
+                    one_line = " ".join(r.types[name].split())
+                    print(f"    type: {one_line}")
             for err in r.errors:
                 print(f"  error: {err}")
             if not r.passed and r.stderr.strip():

@@ -8,6 +8,7 @@ These standalone Python scripts require only Python 3.10 or later.
 
 - The file compiles with exit status 0.
 - Every non-private `theorem` or `lemma` depends only on the standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`). This blocks `sorryAx`, custom axioms, and `native_decide` compiler axioms.
+- The JSON output includes the kernel-elaborated type (`#check @_root_.<name>`) for each verified theorem, exposing all implicit and explicit binders so downstream consumers can check statement correspondence.
 - The file does not use broad `import Mathlib` or `import FormalConjecturesUtil` imports, unless you pass `--allow-broad-mathlib`. Narrow `Mathlib.*` imports reduce per-process memory use during parallel verification.
 
 When a `lakefile.toml` or `lakefile.lean` exists in a parent directory, `verify_lean.py` runs `lake env lean`. Otherwise it runs `lean` directly.
