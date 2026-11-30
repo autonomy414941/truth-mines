@@ -1,8 +1,12 @@
 // Exhaustive search on 6 variables for XOR-AND circuits with T AND gates whose
-// quadratic outputs span T-1 dimensions and need more than T gates in a quadratic circuit.
+// quadratic outputs span T-D dimensions and need more than T gates in a quadratic circuit.
+// D is the dimension of the span of the nonquadratic parts of the gates.
 //
-//   ./search T [log2 of hash table size]   search all circuits with T gates
-//   ./search control < gates.txt           extend one given circuit by a last gate
+//   ./search T [log2 of hash table size] [D]   search all circuits with T gates (D is 1 or 2)
+//   ./search control < gates.txt               extend one given circuit by a last gate
+//   ./search cost FORM...                      least number of quadratic gates for the span of
+//                                              h independent forms, as h+1 or less, h+2, or more
+//                                              (a form is a hex mask over x1x2, x1x3, x2x3, x1x4, ...)
 //
 // A space is the span, modulo affine functions, of the gates chosen so far. Gate 1 is x1*x2
 // without loss of generality. Spaces at levels 2 and 3 are reduced under the affine
@@ -20,6 +24,7 @@ static uint8_t isdec[1 << 15];
 static int declist[652], ndec;
 static u64 AFF[128];
 static int NG; static uint8_t PERM[40][64];
+static int D = 1;
 
 static inline u64 mobius(u64 f) {
   f ^= (f & 0x5555555555555555ULL) << 1;
@@ -50,13 +55,23 @@ static inline u64 reduce(const u64 *v, int k, u64 x) {
   for (int i = 0; i < k; i++) { int p = 63 - __builtin_clzll(v[i]); if ((x >> p) & 1) x ^= v[i]; }
   return x;
 }
-// The common nonquadratic part of the gates: 0 if all are quadratic, ~0 if the nonquadratic
-// parts span more than one dimension. The search keeps only spaces with at most one dimension,
-// because T gates then leave T-1 dimensions of quadratic outputs.
-static u64 highpart(const Space *s) {
-  u64 n = 0;
-  for (int i = 0; i < s->k; i++) { u64 h = s->v[i] & HIGHM; if (h) { if (n && n != h) return ~0ULL; n = h; } }
-  return n;
+// Reduce the pair (nonquadratic part, full vector) by a basis of such pairs.
+static inline void hreduce(const u64 *hh, const u64 *hv, int r, u64 *h, u64 *v) {
+  for (int t = 0; t < r; t++) if ((*h ^ hh[t]) < *h) { *h ^= hh[t]; *v ^= hv[t]; }
+}
+// Split a space by nonquadratic parts. hh/hv receive a basis of the nonquadratic parts with the
+// vectors that carry them; Pb receives the quadratic parts of the vectors without one.
+// Returns the dimension of the span of the nonquadratic parts. T gates with dimension D leave
+// T-D dimensions of quadratic outputs, and the search keeps only spaces with dimension <= D.
+static int split(const Space *s, u64 *hh, u64 *hv, int *Pb, int *ph) {
+  int r = 0, n = 0;
+  for (int i = 0; i < s->k; i++) {
+    u64 h = s->v[i] & HIGHM, v = s->v[i];
+    hreduce(hh, hv, r, &h, &v);
+    if (h) { hh[r] = h; hv[r] = v; r++; } else if (Pb) Pb[n++] = compactq(v);
+  }
+  if (ph) *ph = n;
+  return r;
 }
 typedef struct { Space *a; size_t n, cap; u64 *tab; size_t tcap; } Set;
 static u64 hkey(const Space *s) { u64 h = 1469598103934665603ULL; for (int i = 0; i < s->k; i++) { h ^= s->v[i]; h *= 1099511628211ULL; h ^= h >> 29; } return h; }
@@ -95,14 +110,15 @@ static void extend(const Set *in, Set *out) {
     u64 *E = malloc(sizeof(u64) * (128 << MAXK));
     #pragma omp for schedule(dynamic, 1)
     for (size_t si = 0; si < in->n; si++) {
-      const Space *s = &in->a[si]; int ne = elements(s, E); u64 N = highpart(s);
+      const Space *s = &in->a[si]; int ne = elements(s, E);
+      u64 hh[MAXK], hv[MAXK]; int r = split(s, hh, hv, NULL, NULL);
       for (int i = 0; i < ne; i++) for (int j = i + 1; j < ne; j++) {
-        u64 a = mobius(E[i] & E[j]); u64 h = a & HIGHM;
-        if (N && h && h != N) continue;
+        u64 a = mobius(E[i] & E[j]); u64 h = a & HIGHM, v = a;
+        hreduce(hh, hv, r, &h, &v);
+        if (h && r == D) continue;
         u64 x = reduce(s->v, s->k, a & ~LOWM);
         if (!x) continue;
         Space t = *s; t.k = rref_insert(t.v, t.k, x); t.gp[s->k] = E[i]; t.gq[s->k] = E[j];
-        if (highpart(&t) == ~0ULL) continue;
         set_add(&loc, &t);
       }
       if (loc.n > 2000000) {
@@ -142,6 +158,29 @@ static inline int rank15(const int *v, int n) {
   for (int i = 0; i < n; i++) { int x = v[i]; for (int t = 0; t < r; t++) if ((x ^ piv[t]) < x) x ^= piv[t]; if (x) piv[r++] = x; }
   return r;
 }
+// Is H (dim h) inside a space spanned by h+2 decomposable forms?
+static int cheap2(const int *Hb, int h) {
+  int nH = 1 << h, el[32];
+  for (int c = 0; c < nH; c++) { int x = 0; for (int i = 0; i < h; i++) if ((c >> i) & 1) x ^= Hb[i]; el[c] = x; }
+  for (int d1 = 0; d1 < ndec; d1++) {
+    int X1[64], n1 = 0, dec1[64], nd1 = 0, inH = 0;
+    for (int c = 0; c < nH; c++) if (el[c] == declist[d1]) inH = 1;
+    if (inH) continue;
+    for (int c = 0; c < nH; c++) { X1[n1++] = el[c]; X1[n1++] = el[c] ^ declist[d1]; }
+    for (int c = 0; c < n1; c++) if (X1[c] && isdec[X1[c]]) dec1[nd1++] = X1[c];
+    for (int d2 = d1 + 1; d2 < ndec; d2++) {
+      // The decomposable forms in X1 + d2 are d2 + x; together with d2 they span x.
+      int list[128], n = nd1;
+      memcpy(list, dec1, nd1 * sizeof(int));
+      for (int c = 0; c < n1; c++) if (isdec[X1[c] ^ declist[d2]]) list[n++] = X1[c];
+      if (rank15(list, n) == h + 1) {
+        int inX1 = 0; for (int c = 0; c < n1; c++) if (X1[c] == declist[d2]) inX1 = 1;
+        if (!inX1) return 1;
+      }
+    }
+  }
+  return 0;
+}
 // Is H (dim h) inside a space spanned by h+1 decomposable forms?
 static int cheap(const int *Hb, int h) {
   int nH = 1 << h, el[32], base[64], nb = 0;
@@ -171,6 +210,9 @@ int main(int argc, char **argv) {
   int control = argc > 1 && !strcmp(argv[1], "control");
   int T = argc > 1 ? atoi(argv[1]) : 4;
   int htbits = argc > 2 ? atoi(argv[2]) : 26;
+  int cost = argc > 1 && !strcmp(argv[1], "cost");
+  if (argc > 3 && !cost) D = atoi(argv[3]);
+  if (D < 1 || D > 2) { fprintf(stderr, "D must be 1 or 2\n"); return 1; }
   int qi = 0;
   for (int m = 0; m < 64; m++) { int pc = __builtin_popcount(m); if (pc <= 1) LOWM |= 1ULL << m; else if (pc == 2) { QUADM |= 1ULL << m; qidx[m] = qi++; } else HIGHM |= 1ULL << m; }
   u64 X[6] = {0xAAAAAAAAAAAAAAAAULL, 0xCCCCCCCCCCCCCCCCULL, 0xF0F0F0F0F0F0F0F0ULL, 0xFF00FF00FF00FF00ULL, 0xFFFF0000FFFF0000ULL, 0xFFFFFFFF00000000ULL};
@@ -187,6 +229,12 @@ int main(int argc, char **argv) {
   fprintf(stderr, "decomposable forms: %d, generators: %d\n", ndec, NG);
   Set cur; set_init(&cur, 1 << 10);
   Space s1; memset(&s1, 0, sizeof s1); s1.k = rref_insert(s1.v, 0, mobius(X[0] & X[1]) & ~LOWM); s1.gp[0] = X[0]; s1.gq[0] = X[1];
+  if (cost) { // quadratic cost class of the span of the given forms
+    int Hb[MAXK], h = 0;
+    for (int i = 2; i < argc && h < MAXK; i++) Hb[h++] = (int)strtol(argv[i], NULL, 16);
+    printf("%s\n", cheap(Hb, h) ? "at most h+1" : cheap2(Hb, h) ? "h+2" : "more than h+2");
+    return 0;
+  }
   if (control) { // parent space read from stdin: one "p q" pair of hex truth tables per gate
     Space s; memset(&s, 0, sizeof s); unsigned long long p, q; int k = 0;
     while (scanf("%llx %llx", &p, &q) == 2) {
@@ -194,6 +242,7 @@ int main(int argc, char **argv) {
       if (!x) { fprintf(stderr, "gate %d adds nothing\n", k + 1); return 1; }
       s.k = rref_insert(s.v, s.k, x); s.gp[k] = p; s.gq[k] = q; k++;
     }
+    u64 hh[MAXK], hv[MAXK]; D = split(&s, hh, hv, NULL, NULL);
     set_add(&cur, &s); T = k + 1;
   } else set_add(&cur, &s1);
   for (int k = 2; k < T && !control; k++) {
@@ -215,25 +264,23 @@ int main(int argc, char **argv) {
     u64 *E = malloc(sizeof(u64) * (128 << MAXK));
     #pragma omp for schedule(dynamic, 16)
     for (size_t si = 0; si < cur.n; si++) {
-      const Space *s = &cur.a[si]; u64 N = highpart(s);
-      // If all earlier gates are quadratic, a nonquadratic last gate adds no quadratic output,
-      // and T-1 quadratic gates need at most T-1 quadratic gates (PROOF.md, section 6).
-      if (!N) continue;
+      const Space *s = &cur.a[si];
+      u64 hh[MAXK], hv[MAXK]; int Pb[MAXK], ph = 0;
+      // A last gate with a new nonquadratic part adds no quadratic output. The parent then
+      // already gives the same outputs with T-1 gates: a case of the search with one gate
+      // fewer, or of T-1 quadratic gates (PROOF.md, section 6) when all gates are quadratic.
+      if (split(s, hh, hv, Pb, &ph) != D) continue;
       int ne = elements(s, E);
-      int Pb[MAXK], ph = 0; u64 first = 0; int have = 0;
-      for (int i = 0; i < s->k; i++) {
-        if (!(s->v[i] & HIGHM)) Pb[ph++] = compactq(s->v[i]);
-        else if (!have) { first = s->v[i]; have = 1; }
-        else Pb[ph++] = compactq(s->v[i] ^ first);
-      }
       for (int i = 0; i < ne; i++) for (int j = i + 1; j < ne; j++) {
-        u64 a = mobius(E[i] & E[j]); u64 h = a & HIGHM;
-        if (h && h != N) continue;
+        u64 a = mobius(E[i] & E[j]);
         u64 x = reduce(s->v, s->k, a & ~LOWM);
         if (!x) continue;
+        u64 h = x & HIGHM, v = x;
+        hreduce(hh, hv, D, &h, &v);
+        if (h) continue;
         int Hb[MAXK]; memcpy(Hb, Pb, ph * sizeof(int));
-        Hb[ph] = compactq((x & HIGHM) ? x ^ first : x);
-        if (rank15(Hb, ph + 1) != T - 1) continue;
+        Hb[ph] = compactq(v);
+        if (rank15(Hb, ph + 1) != T - D) continue;
         nfinal++;
         int rr[MAXK], r = 0; // canonical key of H
         for (int t = 0; t <= ph; t++) { int y = Hb[t]; for (int q = 0; q < r; q++) if ((y ^ rr[q]) < y) y ^= rr[q]; if (!y) continue; for (int q = 0; q < r; q++) if ((rr[q] ^ y) < rr[q]) rr[q] ^= y; rr[r++] = y; }
@@ -241,9 +288,10 @@ int main(int argc, char **argv) {
         u64 key = 1;
         if (r <= 4) for (int q = 0; q < r; q++) key = (key << 15) | (u64)rr[q];
         else for (int q = 0; q < r; q++) key = (key ^ (u64)rr[q]) * 0x100000001B3ULL + 0x9E3779B97F4A7C15ULL; // a hash: five rows do not fit in 64 bits
+        if (!key) key = 1; // 0 marks an empty slot
         if (!ht_add(key)) continue;
         nH++;
-        if (!cheap(Hb, ph + 1)) {
+        if (!cheap(Hb, ph + 1) && (D == 1 || !cheap2(Hb, ph + 1))) {
           nsep++;
           #pragma omp critical
           {
@@ -257,6 +305,6 @@ int main(int argc, char **argv) {
     }
     free(E);
   }
-  printf("T=%d parents=%zu final=%zu distinct H=%zu separations=%zu (%.1fs)\n", T, cur.n, nfinal, nH, nsep, omp_get_wtime() - t0);
+  printf("T=%d D=%d parents=%zu final=%zu distinct H=%zu separations=%zu (%.1fs)\n", T, D, cur.n, nfinal, nH, nsep, omp_get_wtime() - t0);
   return 0;
 }

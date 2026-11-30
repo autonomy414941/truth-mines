@@ -49,6 +49,7 @@ def independent_products(products):
 
 
 def find_circuit(target, products):
+    dimension = len(target).bit_length() - 1
     cosets = defaultdict(list)
     for product in products:
         representative = min(product ^ element for element in target)
@@ -56,19 +57,19 @@ def find_circuit(target, products):
 
     inside = cosets.pop(0, [])
     witness = independent_products(inside)
-    if len(witness) == 4:
+    if len(witness) == dimension:
         return witness
 
     for outside in cosets.values():
         witness = independent_products(inside + outside)
-        if len(witness) == 5:
+        if len(witness) == dimension + 1:
             return witness
 
     # Two quotient dimensions give three nonzero cosets.
     for first, second in combinations(cosets, 2):
         candidates = inside + cosets[first] + cosets[second] + cosets.get(first ^ second, [])
         witness = independent_products(candidates)
-        if len(witness) == 6:
+        if len(witness) == dimension + 2:
             return witness
 
     return None
@@ -140,6 +141,32 @@ def check(rows):
                     raise RuntimeError(f"Circuit for normal {normal} is wrong at input {x}.")
 
 
+def span(basis):
+    values = {0}
+    for value in basis:
+        values |= {value ^ previous for previous in values}
+    return frozenset(values)
+
+
+def gate_counts(dimension):
+    """Count the output subspaces of one dimension by the size of the smallest circuit found."""
+    factors = {}
+    for left, right in combinations_with_replacement(range(1, 64), 2):
+        product = quadratic_part(left, right)
+        if product:
+            factors.setdefault(product, (left, right))
+    products = sorted(factors)
+    forms = output_combinations()
+    spaces = {space for basis in combinations(range(1, 32), dimension) if len(space := span(basis)) == 1 << dimension}
+    counts = defaultdict(int)
+    for masks in spaces:
+        witness = find_circuit([forms[mask] for mask in sorted(masks)], products)
+        if witness is None:
+            raise RuntimeError(f"No circuit with at most {dimension + 2} gates for {sorted(masks)}.")
+        counts[len(witness)] += 1
+    return dict(sorted(counts.items()))
+
+
 def lean_table(name, doc, row, width):
     body = ",\n".join("    ![" + ", ".join(str(value) for value in row(normal)) + "]" for normal in range(32))
     return f"/-- {doc} -/\ndef {name} : Fin 32 → Fin {width} → ℕ :=\n  ![\n{body}]\n"
@@ -148,7 +175,18 @@ def lean_table(name, doc, row, width):
 def main():
     parser = argparse.ArgumentParser(description="Find quadratic circuits for the 31 output directions.")
     parser.add_argument("--lean", action="store_true", help="Print the tables of the Lean module.")
+    parser.add_argument(
+        "--subspaces",
+        action="store_true",
+        help="Count the output subspaces of every dimension by quadratic gates.",
+    )
     args = parser.parse_args()
+
+    if args.subspaces:
+        for dimension in range(1, 5):
+            counts = gate_counts(dimension)
+            print(f"{dimension} outputs: " + ", ".join(f"{n} with {gates} AND" for gates, n in counts.items()))
+        return
 
     rows = circuits()
     check(rows)

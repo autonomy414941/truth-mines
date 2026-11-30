@@ -8,34 +8,22 @@ Obuchi's map separates multiplicative complexity from quadratic multiplicative c
 six inputs, five outputs, and six AND gates. The propositions here ask how small a separation
 can be. None of them is proved in this library.
 
-`experiments/few-gate-separations` holds an exhaustive search on six inputs. It supports the two
-propositions about four and five gates and the proposition about output projections. The search
-is a C program, and Lean has not checked its result.
+`experiments/few-gate-separations` holds an exhaustive search on six inputs. It supports the
+proposition about five gates on six inputs and the proposition about output projections. The
+search is a C program, and Lean has not checked its result.
 -/
 
 namespace TruthMines.MultiplicativeComplexity
 
 open SixVsSeven
 
-/-- No nonzero `𝔽₂`-combination of the outputs of `f` is an affine function of the inputs. -/
-def IndependentOutputs {I O : Type} [Fintype I] [Fintype O] (f : (I → F) → O → F) : Prop :=
-  ∀ c : O → F, (∃ (c₀ : F) (l : I → F), ∀ x, ∑ o, c o * f x o = c₀ + ∑ i, l i * x i) → c = 0
-
-/-- On six inputs, three independent quadratic outputs that four AND gates compute also have a
-quadratic circuit with four AND gates.
+/-- On six inputs, a map that has a quadratic circuit and a circuit with at most five AND gates
+has a quadratic circuit with the same number of AND gates.
 
 The exhaustive search finds no counterexample. -/
 @[open_question]
-def NoSeparationWithFourGatesOnSixInputs : Prop :=
-  ∀ f : (Fin 6 → F) → Fin 3 → F, IndependentOutputs f → (∃ t, QMCLe f t) → MCLe f 4 → QMCLe f 4
-
-/-- On six inputs, four independent quadratic outputs that five AND gates compute also have a
-quadratic circuit with five AND gates.
-
-The exhaustive search finds no counterexample. -/
-@[open_question]
-def NoSeparationWithFiveGatesOnSixInputs : Prop :=
-  ∀ f : (Fin 6 → F) → Fin 4 → F, IndependentOutputs f → (∃ t, QMCLe f t) → MCLe f 5 → QMCLe f 5
+def NoSeparationUpToFiveGatesOnSixInputs : Prop :=
+  ∀ (k : ℕ) (f : (Fin 6 → F) → Fin k → F), (∃ t, QMCLe f t) → ∀ t ≤ 5, MCLe f t → QMCLe f t
 
 /-- Up to a multiple of a nonzero direction other than the three with bit masks 8, 16, and 24,
 no circuit with five AND gates computes `Qmap`.
