@@ -1,13 +1,13 @@
 # Log-concavity under edge subdivision
 
-Every tree of maximum degree at most three with at most six vertices of
+Every tree of maximum degree at most three with at most seven vertices of
 degree three has a log-concave partial Petrial polynomial. The number of
 vertices of degree two is unrestricted. The proof reduces all subdivision
 lengths to finitely many integer inequalities. `subdivision_certificate.py`
 checks those inequalities with exact arithmetic.
 
 The least number of degree-three vertices in a counterexample is between
-seven and ten. The upper bound comes from the [AFTD tree on 31 vertices][aftd],
+eight and ten. The upper bound comes from the [AFTD tree on 31 vertices][aftd],
 which has ten degree-three vertices.
 
 ## Subdividing one edge
@@ -127,20 +127,58 @@ formula. Its $2b+1$ edges give $2^{2b+1}$ polynomials for each $S$.
 | 4 | 2 | 1,024 |
 | 5 | 2 | 4,096 |
 | 6 | 4 | 32,768 |
+| 7 | 6 | 196,608 |
 
-Compute the coefficient vectors using the leaf-deletion recurrence from
-[Feng and Yan, arXiv:2611.07503v1][problem] and the implementation in
-`certificate.py`. Run the check from the repository root.
+## Reproduce the integer checks
+
+From the repository root, compile the checker with a C++20 compiler and
+64-bit GMP development libraries, then run the certificate through seven
+degree-three vertices.
 
 ```sh
-python3 -B experiments/partial-petrial-trees/subdivision_certificate.py
+g++ -std=c++20 -O3 experiments/partial-petrial-trees/packed_subdivision_margins.cpp \
+  -lgmpxx -lgmp -o /tmp/petrial-packed-margins
+python3 -B experiments/partial-petrial-trees/subdivision_certificate.py \
+  --max-branches 7 --packed-margins /tmp/petrial-packed-margins
+```
+
+The checker writes a temporary table with $3^{2b+1}$ signed 64-bit
+integers per tested corank for each skeleton. It deletes the table after
+checking that skeleton. The coefficient vectors use the [rooted-tree
+recurrence](MINIMUM.md#exhaustive-classification-through-order-32) and
+reuse the results for each subtree and choice of subdivided edges.
+
+For a Python-only check, omit the executable and pass the same branch
+limit. This version computes the coefficient vectors by the leaf-deletion
+recurrence in [Feng and Yan, arXiv:2611.07503v1][problem] and sums the
+products for each monomial directly.
+
+```sh
+python3 -B experiments/partial-petrial-trees/subdivision_certificate.py --max-branches 7
 ```
 
 The check prints the number of trees $S$ for each number of degree-three
-vertices and exits with an error if an inequality fails. The argument is
-a graph proof with a finite Python certificate. The [minimum-order
+vertices and exits with an error if an inequality fails. The argument
+uses a graph proof and a finite integer certificate. The [minimum-order
 result](MINIMUM.md) covers the remaining branch counts below order 31 by
 exhaustive enumeration of trees.
+
+### Why the packed products are exact
+
+Number the $m$ edges from zero. For each corank $k$, put the coefficient
+$c_{A,k}$ in base-$2^{64}$ digit $e(A)=\sum_{i\in A}3^i$ of an integer.
+In a product, the ternary digits of $e(A)+e(B)$ are zero outside $A\cup B$,
+one on $A\mathbin{\triangle} B$, and two on $A\cap B$. Thus each digit
+accumulates the products for one monomial.
+
+A digit with $s$ edges of exponent two and $d$ of exponent one collects
+$2^d$ ordered pairs. The two trees in each pair have
+$2(m+1)+2s+d$ vertices in total. Each product is at most
+$2^{2(m+1)+2s+d}$ by counting diagonal assignments. The whole digit is
+therefore at most $2^{2(m+1)+2s+2d}\le 2^{4m+2}$. The checker verifies
+the diagonal counts before packing. For $m\le15$ each coefficient of a
+packed product fits in its digit without carries. The checker reads the
+two digits separately and subtracts them as signed integers.
 
 [edge-recurrence]: https://arxiv.org/html/2606.03166v1#S3
 [trinomials]: https://arxiv.org/html/2608.01748v1#S3.SS2

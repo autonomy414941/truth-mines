@@ -2,9 +2,14 @@
 """Check subdivision certificates for subcubic trees with few branch vertices."""
 
 import argparse
+import mmap
+import subprocess
+import tempfile
 from functools import cache
+from itertools import product
+from pathlib import Path
 
-from certificate import forest_coefficients, vertex_indices
+from certificate import forest_coefficients, polynomial_sum, vertex_indices
 from verify_enumeration import extend_by_one_leaf, unrooted_shape
 
 
@@ -34,6 +39,58 @@ def corner_polynomial(edges, mask):
             a = new_vertex
         join(a, b)
     return forest_coefficients(adjacency)((1 << len(adjacency)) - 1)
+
+
+def multiply_polynomials(left, right):
+    coefficients = [0] * (len(left) + len(right) - 1)
+    for i, a in enumerate(left):
+        for j, b in enumerate(right):
+            coefficients[i + j] += a * b
+    return tuple(coefficients)
+
+
+def attach_root(children):
+    # The states count all diagonals and those with root coordinate zero
+    # throughout the kernel. This is the recurrence in enumerate.cpp.
+    all_children, zero_children = (1,), (1,)
+    for total, zero_at_root in children:
+        all_children = multiply_polynomials(all_children, total)
+        zero_children = multiply_polynomials(zero_children, zero_at_root)
+    nonzero_children = polynomial_sum(all_children, zero_children, -1)[1:]
+    zero_at_root = polynomial_sum(zero_children, nonzero_children, 2)
+    return polynomial_sum(zero_at_root, (0, *zero_children)), zero_at_root
+
+
+def rooted_corner_polynomials(edges):
+    neighbors = [[] for _ in range(len(edges) + 1)]
+    for index, (a, b) in enumerate(edges):
+        bit = 1 << index
+        neighbors[a].append((b, bit))
+        neighbors[b].append((a, bit))
+
+    def height(vertex, parent):
+        return max((1 + height(child, vertex) for child, _ in neighbors[vertex]
+                    if child != parent), default=0)
+
+    def table(vertex, parent):
+        child_tables = []
+        for child, bit in neighbors[vertex]:
+            if child != parent:
+                options = []
+                for mask, state in table(child, vertex):
+                    options.append((mask, state))
+                    options.append((mask | bit, attach_root((state,))))
+                child_tables.append(options)
+        for children in product(*child_tables):
+            yield sum(mask for mask, _ in children), attach_root(state for _, state in children)
+
+    root = min(range(len(neighbors)), key=lambda vertex: height(vertex, -1))
+    coefficients = [None] * (1 << len(edges))
+    for mask, (row, _) in table(root, -1):
+        while len(row) > 1 and row[-1] == 0:
+            row = row[:-1]
+        coefficients[mask] = row
+    return coefficients
 
 
 def submasks(mask):
@@ -115,32 +172,69 @@ def certify(margins, free_edges, negative):
     return True
 
 
-def check_skeleton(edges):
-    size = 1 << len(edges)
-    full_mask = size - 1
-    coefficients = [corner_polynomial(edges, mask) for mask in range(size)]
-    width = max(map(len, coefficients))
-    coefficients = [row + (0,) * (width - len(row)) for row in coefficients]
+def check_direct_margins(coefficients):
+    full_mask = len(coefficients) - 1
 
     def margins(common, different):
         return monomial_margins(coefficients, common, different)
 
     negative = set()
-    for common in range(size):
+    for common in range(len(coefficients)):
         for different in submasks(full_mask ^ common):
             if min(margins(common, different)) < 0:
                 negative.add((common, different))
     return certify(cache(margins), full_mask, negative)
 
 
+def check_packed_margins(executable, edges, coefficients):
+    width = len(coefficients[0])
+    places = [3 ** index for index in range(edges)]
+    exponents = [sum(places[index] for index in vertex_indices(mask))
+                 for mask in range(len(coefficients))]
+    stride = 3 ** edges
+    rows = [f"{edges} {width}", *(" ".join(map(str, row)) for row in coefficients)]
+    with tempfile.TemporaryDirectory(prefix="petrial-margins-") as directory:
+        table_path = Path(directory) / "margins.bin"
+        scan = subprocess.run(
+            [executable, table_path], input="\n".join(rows), stdout=subprocess.PIPE,
+            text=True, check=True,
+        )
+        negative = {(int(common), int(different))
+                    for common, different in (line.split() for line in scan.stdout.splitlines())}
+        if table_path.stat().st_size != 8 * stride * (width - 2):
+            raise ValueError("packed margin table has the wrong size")
+        with table_path.open("rb") as stream, mmap.mmap(
+            stream.fileno(), 0, access=mmap.ACCESS_READ
+        ) as table, memoryview(table).cast("q") as values:
+            def margins(common, different):
+                offset = 2 * exponents[common] + exponents[different]
+                return tuple(values[offset + k * stride] for k in range(width - 2))
+
+            return certify(margins, len(coefficients) - 1, negative)
+
+
+def check_skeleton(edges, packed_margins=None):
+    if packed_margins is None:
+        coefficients = [corner_polynomial(edges, mask) for mask in range(1 << len(edges))]
+    else:
+        coefficients = rooted_corner_polynomials(edges)
+    width = max(map(len, coefficients))
+    coefficients = [row + (0,) * (width - len(row)) for row in coefficients]
+    if packed_margins is None:
+        return check_direct_margins(coefficients)
+    return check_packed_margins(packed_margins, len(edges), coefficients)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--max-branches", type=int, choices=range(1, 7), default=6)
+    parser.add_argument("--max-branches", type=int, choices=range(1, 8), default=6)
+    parser.add_argument("--packed-margins", type=Path, help="path to the optional GMP checker")
     args = parser.parse_args()
+    packed_margins = args.packed_margins.resolve() if args.packed_margins else None
     trees = [(0,)]
     for count in range(1, args.max_branches + 1):
         for tree in trees:
-            if not check_skeleton(skeleton_edges(tree)):
+            if not check_skeleton(skeleton_edges(tree), packed_margins):
                 parser.exit(1, f"Subdivision certificate failed for {unrooted_shape(tree)}\n")
         print(f"{count} degree-three vertices: certified {len(trees)} trees", flush=True)
         if count < args.max_branches:

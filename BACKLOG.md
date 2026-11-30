@@ -4,7 +4,7 @@
 - [doing] Independently check shortlisted research claims before proof or computation starts
 - [doing] Keep the outside frontier map current and widen it beyond one problem collection
 - [doing] Fight for open problems of the public collection that nobody has claimed, starting from frontier-map/data/targets.csv
-- [doing] Seek a structural proof of log-concavity below order 31 for subcubic partial Petrial polynomials. [Edge subdivisions](experiments/partial-petrial-trees/SUBDIVISIONS.md) cover trees with at most six degree-three vertices at any order.
+- [doing] Seek a structural proof of log-concavity for subcubic trees with eight or nine degree-three vertices. [Edge subdivisions](experiments/partial-petrial-trees/SUBDIVISIONS.md) cover trees with at most seven degree-three vertices at any order.
 - [doing] Check the announcement of the proof of Zlatanov's Conjecture 1 that ag's manager prepares for the Palomar registry
 - [doing] Extend the search for real-rooted domination polynomials (Oboudi's conjecture) to cores of 8 vertices with 4 leaves, cores of 9 vertices, and larger two-vertex clusters
 - [todo] Prove Oboudi's conjecture for graphs with two or more leafless vertices, or for neighbours of the leafless vertex with four or more leaves
