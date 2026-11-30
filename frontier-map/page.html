@@ -2,6 +2,7 @@
 <meta name="dash-form" content="dashboard">
 <style>
 .fm { display: grid; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.fm > * { min-width: 0; }
 .fm h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-sm); text-wrap: balance; }
 .fm h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); text-wrap: balance; }
 .fm p { margin: 0 0 var(--cds-gap-sm); max-width: 68ch; line-height: 1.5; }
@@ -20,14 +21,14 @@
 .fm-table th, .fm-table td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
 .fm-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); }
 .fm-table td.fm-n, .fm-table th.fm-n { text-align: right; font-variant-numeric: tabular-nums; }
-.fm-table td.fm-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--cds-font-size-caption); overflow-wrap: anywhere; }
+.fm-code, .fm-table td.fm-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--cds-font-size-caption); overflow-wrap: anywhere; }
 .fm-controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; margin-bottom: var(--cds-gap-sm); }
 .fm-err { color: var(--color-bad); }
 </style>
 <div class="fm">
   <header>
     <h1 id="title">Outside frontier map</h1>
-    <p class="fm-lede" id="takeaway"><b class="dash-skeleton" data-draw="flipped" data-source="totals" data-field="value" data-where="metric=flipped">—</b> problems in the public collection of formalized open problems moved from open to solved between 30 October and 30 November 2026. <span class="fm-rh" hidden>The Riemann hypothesis is one of them.</span></p>
+    <p class="fm-lede" id="takeaway"><b class="dash-skeleton" data-draw="flipped" data-source="totals" data-field="value" data-where="metric=flipped">—</b> problems in the public collection of formalized open problems moved from open to solved between <span data-draw="date_then" data-source="snapshot" data-field="date" data-where="snapshot=then">—</span> and <span data-draw="date_now" data-source="snapshot" data-field="date" data-where="snapshot=now">—</span>. <span class="fm-rh" hidden>The Riemann hypothesis is one of them.</span></p>
     <p class="fm-muted">The map compares two snapshots of google-deepmind/formal-conjectures. A problem counts as solved when the collection itself marks it so. It shows where to look, and it is not proof that a question is still open.</p>
   </header>
 
@@ -64,6 +65,17 @@
     </div>
   </section>
 
+  <section id="repositories">
+    <h2>New Lean repositories that drew attention</h2>
+    <p>Lean repositories created in the same 30 days, by stars. Large results outside the collection appear here first. Each description is its author's claim, and nothing in this table has been checked.</p>
+    <div class="fm-scroll">
+      <table class="fm-table" id="repositories-table" data-source="repositories" data-row-key="name">
+        <thead><tr><th data-field="name">Repository</th><th data-field="created">Created</th><th class="fm-n" data-field="stars">Stars</th><th data-field="description">Description by its author</th></tr></thead>
+        <tbody data-draw="repositories-body"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section id="ours">
     <h2>Our own questions against the outside</h2>
     <p>Questions in the Truth Mines library, with what was found outside it on the day it was checked.</p>
@@ -75,10 +87,23 @@
     </div>
   </section>
 
+  <section id="recall">
+    <h2>Events we once missed</h2>
+    <p>The map now shows <b class="dash-skeleton" data-draw="cases_shown" data-source="totals" data-field="value" data-where="metric=cases_shown">—</b> of <b class="dash-skeleton" data-draw="cases_total" data-source="totals" data-field="value" data-where="metric=cases_total">—</b> events that this project failed to notice before the map existed. The others need parts of the map that are not built yet.</p>
+    <div class="fm-scroll">
+      <table class="fm-table" id="recall-table" data-source="recall" data-row-key="event">
+        <thead><tr><th data-field="event">Event</th><th data-field="date">Date</th><th data-field="shown">Shown</th><th data-field="where">Where</th></tr></thead>
+        <tbody data-draw="recall-body"></tbody>
+      </table>
+    </div>
+  </section>
+
   <details id="method">
     <summary>How the map is made and what it leaves out</summary>
-    <p>A script reads every tagged statement of the collection at two commits, b6939a3 of 30 October 2026 and 77fb06a of 30 November 2026, and compares the status of each statement by name.</p>
+    <p>A script reads every tagged statement of the collection at two commits and compares the status of each statement by name.</p>
+    <p>The earlier commit, of <span data-draw="date_then" data-source="snapshot" data-field="date" data-where="snapshot=then">—</span>, is <span class="fm-code" data-draw="commit_then" data-source="snapshot" data-field="commit" data-where="snapshot=then">—</span>. The later commit, of <span data-draw="date_now" data-source="snapshot" data-field="date" data-where="snapshot=now">—</span>, is <span class="fm-code" data-draw="commit_now" data-source="snapshot" data-field="commit" data-where="snapshot=now">—</span>.</p>
     <p>The map shows only what the collection has merged. A proof that waits in an open pull request does not appear here. A statement that was renamed counts as removed and added. The pull request counts come from a title search and can include a pull request that only mentions an area.</p>
+    <p>The repository table comes from a search for Lean repositories created in the window, ordered by stars. The list of missed events is kept by hand, and the builder checks each one against the data.</p>
     <p>Before work starts on a question, and again before a result is announced, the question still needs its own search for prior work.</p>
   </details>
 </div>
@@ -86,7 +111,7 @@
 (function () {
   var num = d3.format(",");
   function one(rows, metric) { var r = rows.find(function (x) { return x.metric === metric; }); return r ? +r.value : null; }
-  ["flipped", "open_now", "open_then", "new_open", "solved_now", "solved_then"].forEach(function (m) {
+  ["flipped", "open_now", "open_then", "new_open", "solved_now", "solved_then", "cases_shown", "cases_total"].forEach(function (m) {
     dash.draw(m, function (el) {
       var t = dash.data("totals");
       el.classList.toggle("dash-skeleton", t.status === "loading");
@@ -98,6 +123,15 @@
     var f = dash.data("flips");
     var has = f.status === "ok" && f.data.some(function (r) { return r.declaration === "RiemannHypothesis.riemannHypothesis"; });
     document.querySelectorAll(".fm-rh").forEach(function (e) { e.hidden = !has; });
+  });
+  var day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  ["then", "now"].forEach(function (which) {
+    function row() { var t = dash.data("snapshot"); return t.status === "ok" ? t.data.find(function (r) { return r.snapshot === which; }) : null; }
+    dash.draw("date_" + which, function (el) {
+      var r = row(), d = r ? new Date(r.date + "T00:00:00Z") : null;
+      el.textContent = d && !isNaN(d) ? day.format(d) : "—";
+    });
+    dash.draw("commit_" + which, function (el) { var r = row(); el.textContent = r ? r.commit : "—"; });
   });
   function cell(tr, text, cls) { var td = document.createElement("td"); td.textContent = text; if (cls) td.className = cls; tr.appendChild(td); return td; }
   function failed(el, cols, status) {
@@ -167,6 +201,29 @@
       var td = document.createElement("td"), link = r.link || "";
       if (/^https:\/\//.test(link)) { var an = document.createElement("a"); an.href = link; an.rel = "noopener"; an.textContent = r.proof; td.appendChild(an); } else { td.textContent = r.proof; }
       tr.appendChild(td); el.appendChild(tr);
+    });
+  });
+  dash.draw("repositories-body", function (el) {
+    var p = dash.data("repositories");
+    el.replaceChildren();
+    failed(el, 4, p.status);
+    if (p.status !== "ok") return;
+    p.data.forEach(function (r) {
+      var tr = document.createElement("tr"), td = document.createElement("td"), an = document.createElement("a");
+      an.href = "https://github.com/" + r.name; an.rel = "noopener"; an.textContent = r.name; td.appendChild(an); tr.appendChild(td);
+      cell(tr, r.created); cell(tr, num(+r.stars), "fm-n"); cell(tr, r.description || "");
+      el.appendChild(tr);
+    });
+  });
+  dash.draw("recall-body", function (el) {
+    var c = dash.data("recall");
+    el.replaceChildren();
+    failed(el, 4, c.status);
+    if (c.status !== "ok") return;
+    c.data.forEach(function (r) {
+      var tr = document.createElement("tr");
+      cell(tr, r.event); cell(tr, r.date); cell(tr, r.shown); cell(tr, r.where, "fm-code");
+      el.appendChild(tr);
     });
   });
   dash.draw("ours-body", function (el) {

@@ -6,8 +6,13 @@ Usage, from the repository root:
 
 The script keeps a clone of the upstream repository in --cache, indexes every tagged statement
 at the newest commit and at the last commit before the window, and writes four files to --out:
-totals.csv, areas.csv, flips.csv, and snapshot.json. With --pull-requests it also counts, for
-each area, the pull requests opened in the window whose title names the area (needs `gh`).
+totals.csv, areas.csv, flips.csv, and snapshot.csv. With --pull-requests it also counts, for
+each area, the pull requests opened in the window whose title names the area. With
+--repositories N it lists the N Lean repositories created in the window that have the most
+stars, which is where large results outside the collection first appear. Both need `gh`.
+
+missed-cases.csv lists events that this project once failed to notice. The builder checks which
+of them the map now shows and writes the answer to recall.csv.
 """
 import argparse
 import collections
@@ -56,12 +61,25 @@ def pull_requests(area, since):
     return int(out)
 
 
+def new_repositories(since, limit):
+    out = subprocess.run(["gh", "api", "-X", "GET", "search/repositories", "-f", f"q=language:Lean created:>={since}",
+                          "-f", "sort=stars", "-f", "order=desc", "-f", f"per_page={limit}"],
+                         check=True, capture_output=True, text=True).stdout
+    rows = []
+    for item in json.loads(out)["items"]:
+        text = re.sub(r"[,\s]+", " ", item.get("description") or "").strip()
+        rows.append([item["full_name"], item["created_at"][:10], item["stargazers_count"], text[:140]])
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--days", type=int, default=30, help="Length of the window in days.")
     parser.add_argument("--cache", type=Path, default=Path.home() / ".cache" / "truth-mines" / "formal-conjectures")
     parser.add_argument("--out", type=Path, default=Path(__file__).parent / "data")
     parser.add_argument("--pull-requests", action="store_true", help="Count recent pull requests by area with gh.")
+    parser.add_argument("--repositories", type=int, default=0, metavar="N",
+                        help="List the N most starred Lean repositories created in the window with gh.")
     args = parser.parse_args()
     tool = Path(__file__).resolve().parents[1] / "tools" / "index_formal_conjectures.py"
 
@@ -106,11 +124,6 @@ def main():
         "new_open": sum(1 for n, r in now.items() if n not in then and r["category"] == OPEN),
         "new_solved": sum(1 for n, r in now.items() if n not in then and r["category"] == SOLVED),
     }
-    with open(args.out / "totals.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["metric", "value"])
-        w.writerows(totals.items())
-
     areas = sorted({a for a, _ in count_now} | {a for a, _ in count_then})
     flipped_by_area = collections.Counter(r["source"] for r in flips)
     with open(args.out / "areas.csv", "w", newline="", encoding="utf-8") as f:
@@ -128,10 +141,40 @@ def main():
             link = proof_link(args.cache, new, r)
             w.writerow([r["declaration"], r["source"], proof_host(link), link])
 
-    snapshot = {"upstream": UPSTREAM, "now": {"commit": new, "date": new_date.isoformat()},
-                "then": {"commit": old, "date": old_date}, "days": args.days}
-    (args.out / "snapshot.json").write_text(json.dumps(snapshot, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({**snapshot, "totals": totals}))
+    repositories = new_repositories(since.date().isoformat(), args.repositories) if args.repositories else []
+    if args.repositories:
+        with open(args.out / "repositories.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(["name", "created", "stars", "description"])
+            w.writerows(repositories)
+
+    shown = {"flips": {r["declaration"] for r in flips}, "repositories": {r[0] for r in repositories}}
+    with open(Path(__file__).parent / "missed-cases.csv", encoding="utf-8") as f:
+        cases = list(csv.DictReader(f))
+    caught = 0
+    with open(args.out / "recall.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["event", "date", "shown", "where"])
+        for case in cases:
+            if case["layer"] not in shown:
+                w.writerow([case["event"], case["date"], "No", "This part of the map is not built yet"])
+            elif case["key"] in shown[case["layer"]]:
+                caught += 1
+                w.writerow([case["event"], case["date"], "Yes", case["key"]])
+            else:
+                w.writerow([case["event"], case["date"], "No", "Not in the data"])
+    totals.update({"cases_shown": caught, "cases_total": len(cases)})
+    with open(args.out / "totals.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["metric", "value"])
+        w.writerows(totals.items())
+
+    with open(args.out / "snapshot.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["snapshot", "date", "commit"])
+        w.writerow(["then", old_date[:10], old])
+        w.writerow(["now", new_date.isoformat()[:10], new])
+    print(json.dumps({"then": old, "now": new, "days": args.days, "totals": totals}))
 
 
 if __name__ == "__main__":
