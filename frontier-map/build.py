@@ -1,22 +1,28 @@
-"""Build the outside frontier map: two snapshots of the upstream problem collection and their difference.
+"""Build the outside frontier map from the public places it watches.
 
 Usage, from the repository root:
 
-    python3 frontier-map/build.py --days 30
+    python3 frontier-map/build.py --days 30 --pull-requests --repositories 40 --targets --mentions --sources
 
-The script keeps a clone of the upstream repository in --cache, indexes every tagged statement
-at the newest commit and at the last commit before the window, and writes four files to --out:
-totals.csv, areas.csv, flips.csv, and snapshot.csv. With --pull-requests it also counts, for
-each area, the pull requests opened in the window whose title names the area. With
---repositories N it lists the N Lean repositories created in the window that have the most
-stars, which is where large results outside the collection first appear. Both need `gh`. With
---mentions it searches public venues for the `search_keys` of this library's open questions and
-lists who mentions them. A venue that fails stops the build, so that the list is never partial.
-With --targets it reads every open pull request of the collection with the files it touches, and
-writes targets.csv: each open statement with the number of open pull requests aimed at its file.
+The map watches four places, and every figure it writes belongs to one of them.
 
-missed-cases.csv lists events that this project once failed to notice. The builder checks which
-of them the map now shows and writes the answer to recall.csv.
+1. The problem collection google-deepmind/formal-conjectures. The builder keeps a clone in --cache,
+   indexes every tagged statement at the newest commit and at the last commit before the window,
+   and writes what changed: snapshot.csv, totals.csv, areas.csv, flips.csv. With --pull-requests it
+   counts, for each area, the pull requests opened in the window whose title names the area. With
+   --targets it reads every open pull request with the files it touches and writes targets.csv:
+   each open statement with the number of open pull requests aimed at its file.
+2. New Lean repositories on GitHub. With --repositories N it lists the N repositories created in
+   the window that have the most stars, and marks copies of other repositories and software.
+3. Two registries of solved problems. With --sources it asks GitHub and the Palomar registry how
+   much they hold.
+4. This library's own questions. The builder reads them from the Lean sources and writes
+   ours.csv. With --mentions it searches public venues for their `search_keys` and writes
+   mentions.csv. A venue that fails stops the build, so that the list is never partial.
+
+sources.csv gives the headline figures of the four places. missed-cases.csv lists events that
+this project once failed to notice; the builder checks which of them the map now shows and
+writes the answer to recall.csv. The steps that search GitHub need a signed-in `gh`.
 """
 import argparse
 import collections
@@ -26,12 +32,20 @@ import json
 import re
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 UPSTREAM = "https://github.com/google-deepmind/formal-conjectures"
 OPEN, SOLVED = "research open", "research solved"
 ROOT = Path(__file__).resolve().parents[1]
-SEARCH_KEYS = re.compile(r'@\[[^\]]*\bsearch_keys((?:\s+"[^"]*")+)\s*\]\s*(?:def|abbrev)\s')
+QUESTION = re.compile(r'(?:/--(?P<doc>(?:(?!-/).)*)-/\s*)?@\[(?P<attributes>[^\]]*\bopen_question\b[^\]]*)\]\s*'
+                      r'(?:def|abbrev)\s+(?P<name>[^\s:]+)\s*:\s*Prop\b', re.S)
+REGISTRY = "lefttosolve2/open-math-agents"
+PALOMAR = "https://data.palomar-registry.org/api/v1/results?q=frontier-map-count-only"
+MIRROR = re.compile(r"\bmirror of\b|\bcopy of\b|\bextracted from\b|\bpreserved exactly\b|\bas released on\b"
+                    r"|[’']s claimed proof\b", re.I)
+SOFTWARE = re.compile(r"\bcompiler\b|\bCPython\b|\bgenerate .* code\b|\btranslate \w+ functions\b"
+                      r"|\b(?:programming|small) language\b", re.I)
 
 
 def git(repo, *args):
@@ -67,8 +81,55 @@ def new_repositories(since, limit):
     rows = []
     for item in json.loads(out)["items"]:
         text = re.sub(r"[,\s]+", " ", item.get("description") or "").strip()
-        rows.append([item["full_name"], item["created_at"][:10], item["stargazers_count"], text[:140]])
-    return rows
+        rows.append([item["full_name"], item["created_at"][:10], item["stargazers_count"], text[:140], kind(text)])
+    return rows, json.loads(out)["total_count"]
+
+
+def kind(description):
+    """Mark a repository as a copy or as software only when its own description says so."""
+    if MIRROR.search(description):
+        return "mirror"
+    if SOFTWARE.search(description):
+        return "software"
+    return "other"
+
+
+def search_count(query):
+    out = subprocess.run(["gh", "api", "-X", "GET", "search/issues", "-f", f"q={query}", "-f", "per_page=1",
+                          "--jq", ".total_count"], check=True, capture_output=True, text=True).stdout
+    return int(out)
+
+
+def registry_figures():
+    """Ask the two registries how much they hold: [measure, source, value, since]."""
+    created = subprocess.run(["gh", "api", f"repos/{REGISTRY}", "--jq", ".created_at"],
+                             check=True, capture_output=True, text=True).stdout.strip()[:10]
+    request = urllib.request.Request(PALOMAR, headers={"Accept": "application/json", "User-Agent": "frontier-map-builder"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        palomar = json.load(response)["totals"]
+    return [
+        ["registry_pull_requests", REGISTRY, search_count(f"repo:{REGISTRY} is:pr"), created],
+        ["registry_merged", REGISTRY, search_count(f"repo:{REGISTRY} is:pr is:merged"), created],
+        ["palomar_results", "Palomar registry", palomar["results"], ""],
+        ["palomar_projects", "Palomar registry", palomar["projects"], ""],
+    ]
+
+
+def questions():
+    """Read the library's named questions from the Lean sources, with whether a theorem settles each."""
+    sources = {path: path.read_text(encoding="utf-8") for path in sorted((ROOT / "TruthMines").rglob("*.lean"))}
+    everything = "\n".join(sources.values())
+    found = []
+    for text in sources.values():
+        for match in QUESTION.finditer(text):
+            name = match["name"]
+            spaces = re.findall(r"^namespace\s+(\S+)", text[:match.start()], re.M)
+            statement = re.sub(r"\s+", " ", (match["doc"] or "").strip().split("\n\n")[0]).replace("`", "")
+            settled = re.search(rf"^\s*theorem\s+\S+\s*:\s*(¬\s*)?{re.escape(name)}\s*:=", everything, re.M)
+            status = "Open" if not settled else "Refuted" if settled[1] else "Proved"
+            keys = re.findall(r'"([^"]*)"', match["attributes"].split("search_keys", 1)[1]) if "search_keys" in match["attributes"] else []
+            found.append({"question": ".".join(spaces[-1:] + [name]), "statement": statement, "in_library": status, "keys": keys})
+    return sorted(found, key=lambda q: q["question"])
 
 
 PULL_REQUESTS = """query($cursor: String) { repository(owner: "google-deepmind", name: "formal-conjectures") {
@@ -95,11 +156,7 @@ def aimed_pull_requests():
 
 
 def search_keys():
-    keys = []
-    for path in sorted((ROOT / "TruthMines").rglob("*.lean")):
-        for group in SEARCH_KEYS.findall(path.read_text(encoding="utf-8")):
-            keys.extend(re.findall(r'"([^"]*)"', group))
-    return list(dict.fromkeys(keys))
+    return list(dict.fromkeys(key for question in questions() for key in question["keys"]))
 
 
 def mentions(keys):
@@ -136,6 +193,8 @@ def main():
                         help="List every open statement with the open pull requests aimed at its file.")
     parser.add_argument("--mentions", action="store_true",
                         help="Search public venues for the search keys of this library's open questions.")
+    parser.add_argument("--sources", action="store_true",
+                        help="Ask GitHub and the Palomar registry how much the two registries hold.")
     args = parser.parse_args()
     found = mentions(search_keys()) if args.mentions else None
     tool = Path(__file__).resolve().parents[1] / "tools" / "index_formal_conjectures.py"
@@ -181,7 +240,7 @@ def main():
         "new_open": sum(1 for n, r in now.items() if n not in then and r["category"] == OPEN),
         "new_solved": sum(1 for n, r in now.items() if n not in then and r["category"] == SOLVED),
     }
-    free_by_area = {}
+    unaimed_by_area = {}
     if args.targets:
         aimed = aimed_pull_requests()
         open_now = sorted((r for r in now.values() if r["category"] == OPEN), key=lambda r: (r["source"], r["declaration"]))
@@ -191,45 +250,75 @@ def main():
             for r in open_now:
                 w.writerow([r["declaration"], r["source"], r["path"], "No" if r["declaration"] in then else "Yes",
                             aimed[r["path"]]])
-        free_by_area = collections.Counter(r["source"] for r in open_now if not aimed[r["path"]])
-        totals["open_free"] = sum(free_by_area.values())
-        totals["new_open_free"] = sum(1 for r in open_now if not aimed[r["path"]] and r["declaration"] not in then)
+        unaimed_by_area = collections.Counter(r["source"] for r in open_now if not aimed[r["path"]])
+        totals["open_unaimed"] = sum(unaimed_by_area.values())
+        totals["new_open_unaimed"] = sum(1 for r in open_now if not aimed[r["path"]] and r["declaration"] not in then)
 
     areas = sorted({a for a, _ in count_now} | {a for a, _ in count_then})
     flipped_by_area = collections.Counter(r["source"] for r in flips)
     with open(args.out / "areas.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["area", "open_then", "open_now", "solved_then", "solved_now", "flipped", "pull_requests", "free"])
+        w.writerow(["area", "open_then", "open_now", "solved_then", "solved_now", "flipped", "pull_requests", "unaimed"])
         for a in areas:
             prs = pull_requests(a, since.date().isoformat()) if args.pull_requests else ""
             w.writerow([a, count_then[(a, OPEN)], count_now[(a, OPEN)], count_then[(a, SOLVED)], count_now[(a, SOLVED)],
-                        flipped_by_area[a], prs, free_by_area.get(a, 0) if args.targets else ""])
+                        flipped_by_area[a], prs, unaimed_by_area.get(a, 0) if args.targets else ""])
 
     with open(args.out / "flips.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["declaration", "area", "proof", "link"])
+        hosts = collections.Counter()
         for r in flips:
             link = r.get("formal_proof") or ""
+            hosts[proof_host(link)] += 1
             w.writerow([r["declaration"], r["source"], proof_host(link), link])
 
-    repositories = new_repositories(since.date().isoformat(), args.repositories) if args.repositories else []
+    window = since.date().isoformat()
+    figures = [["collection_open", "google-deepmind/formal-conjectures", totals["open_now"], ""],
+               ["collection_moved", "google-deepmind/formal-conjectures", totals["flipped"], window],
+               ["palomar_moved", "Palomar registry", hosts["Palomar registry"], window]]
+    repositories = []
     if args.repositories:
+        repositories, created = new_repositories(window, args.repositories)
         with open(args.out / "repositories.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
-            w.writerow(["name", "created", "stars", "description"])
+            w.writerow(["name", "created", "stars", "description", "kind"])
             w.writerows(repositories)
+        kinds = collections.Counter(r[4] for r in repositories)
+        figures += [["repositories_created", "GitHub", created, window], ["repositories_listed", "GitHub", len(repositories), window]]
+        figures += [[f"repositories_{k}", "GitHub", kinds[k], window] for k in ("other", "mirror", "software")]
+    if args.sources:
+        figures += registry_figures()
 
     if found is not None:
         with open(args.out / "mentions.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             w.writerow(["key", "where", "title", "date", "link"])
             w.writerows(found)
-    links = []
+    outside = []
     if (args.out / "mentions.csv").exists():
         with open(args.out / "mentions.csv", newline="", encoding="utf-8") as f:
-            links = [row["link"] for row in csv.DictReader(f)]
+            outside = list(csv.DictReader(f))
+    links = [row["link"] for row in outside]
 
-    shown = {"flips": {r["declaration"] for r in flips}, "repositories": {r[0] for r in repositories}}
+    library = questions()
+    with open(args.out / "ours.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["question", "statement", "in_library", "search_terms", "mentions", "places"])
+        for q in library:
+            hits = [row for row in outside if row["key"] in q["keys"]]
+            w.writerow([q["question"], q["statement"], q["in_library"], "; ".join(q["keys"]), len({row["link"] for row in hits}),
+                        "; ".join(sorted({row["where"] for row in hits}))])
+    figures += [["own_questions", "Truth Mines", len(library), ""],
+                ["own_open", "Truth Mines", sum(q["in_library"] == "Open" for q in library), ""],
+                ["own_mentions", "Truth Mines", len(set(links)), ""]]
+    with open(args.out / "sources.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["measure", "source", "value", "since"])
+        w.writerows(figures)
+
+    shown = {"flips": {r["declaration"] for r in flips},
+             "repositories": {r[0] for r in repositories if r[4] == "other"}}
     with open(Path(__file__).parent / "missed-cases.csv", encoding="utf-8") as f:
         cases = list(csv.DictReader(f))
     caught = 0

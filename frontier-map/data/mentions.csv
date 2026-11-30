@@ -1,12 +1,16 @@
 key,where,title,date,link
-A251758,DomTheDeveloper/math,DomTheDeveloper/math: problems/a251758-eight/index.html,,https://github.com/DomTheDeveloper/math/blob/5f9d2ce777b0e9a916260b150f0c8d7b5533d6cc/problems/a251758-eight/index.html
+A251758,DomTheDeveloper/math,DomTheDeveloper/math,2026-07-22,https://github.com/DomTheDeveloper/math
+A251758,DomTheDeveloper/math,DomTheDeveloper/math: problems/a251758-eight/index.html,,https://github.com/DomTheDeveloper/math/blob/0f505e2f5172f3d2e9b87cd093122210283087e5/problems/a251758-eight/index.html
 A251758,archmageirvine/joeis,archmageirvine/joeis: src/irvine/oeis/a251/A251758.java,,https://github.com/archmageirvine/joeis/blob/b6a064d14f3a04f1567df51030a16c99cec26fed/src/irvine/oeis/a251/A251758.java
 A251758,epoch-research/LeanOpenProblems,epoch-research/LeanOpenProblems: apn/data/oeis/Isolated/a251758_conjecture_first_occurrences.lean,,https://github.com/epoch-research/LeanOpenProblems/blob/6d71225ff2a3793a48d85b46c8c329d6046c473d/apn/data/oeis/Isolated/a251758_conjecture_first_occurrences.lean
+A251758,ethanrimes/frontier-math-lean,ethanrimes/frontier-math-lean,2026-11-29,https://github.com/ethanrimes/frontier-math-lean
 A251758,google-deepmind/formal-conjectures,google-deepmind/formal-conjectures#6426 [PR/closed] Add 98 more OEIS files,2026-09-19,https://github.com/google-deepmind/formal-conjectures/pull/6426
 A251758,google-deepmind/formal-conjectures,google-deepmind/formal-conjectures#8297 [PR/open] feat(OEIS/251758): link Lean 4 formal proof of OeisA251758.conjecture,2026-11-25,https://github.com/google-deepmind/formal-conjectures/pull/8297
 A251758,lefttosolve2/open-math-agents,lefttosolve2/open-math-agents#893 [PR/closed] OeisA251758.conjecture,2026-11-27,https://github.com/lefttosolve2/open-math-agents/pull/893
-A251758,lefttosolve2/open-math-agents,lefttosolve2/open-math-agents: proofs/OeisA251758.conjecture.lean,,https://github.com/lefttosolve2/open-math-agents/blob/8a22172c507accdeb944e7bd725ac0a617d39dc5/proofs/OeisA251758.conjecture.lean
+A251758,lefttosolve2/open-math-agents,lefttosolve2/open-math-agents: proofs/OeisA251758.conjecture.lean,,https://github.com/lefttosolve2/open-math-agents/blob/b205b036fdfe9eb204cba1e2cab53034c73fd261/proofs/OeisA251758.conjecture.lean
+A251758,levzzz5154/open-problems-lean,levzzz5154/open-problems-lean,2026-11-27,https://github.com/levzzz5154/open-problems-lean
 A251758,loda-lang/loda-programs,loda-lang/loda-programs: oeis/251/A251758.asm,,https://github.com/loda-lang/loda-programs/blob/f1b383b2344ab03ae8f79f41289360a6bd4394bd/oeis/251/A251758.asm
+A251758,pablodrake/oeis-a251758,pablodrake/oeis-a251758,2026-11-25,https://github.com/pablodrake/oeis-a251758
 A251758,the-omega-institute/trureturing,the-omega-institute/trureturing#12805 [issue/closed] A251758: determine the first occurrence of 8,2026-10-04,https://github.com/the-omega-institute/trureturing/issues/12805
 multiplicative complexity quadratic circuits,GregoryMorse/unrestricted-boolean-mul,Unrestricted Boolean multiplicative complexity of four-term polynomial multiplication,2026-10-20,https://github.com/GregoryMorse/unrestricted-boolean-mul
 quadratic-mc-gap,my-name-is-yu/math,my-name-is-yu/math#15 [PR/closed] Cite an earlier independent five-output example of the quadratic gap,2026-11-29,https://github.com/my-name-is-yu/math/pull/15

@@ -1,6 +1,13 @@
 # Outside frontier map
 
-The map shows what changed outside this library, so that work starts where the frontier is. It compares two snapshots of [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) and lists every statement that moved from open to solved between them. `data/snapshot.csv` names the two commits.
+The map shows what changed outside this library, so that work starts where the frontier is. It watches four public places, and every figure it writes belongs to one of them. No figure is a total for mathematics as a whole.
+
+| Place | What the map reads |
+| --- | --- |
+| The collection [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) | Two snapshots, and every statement that moved from open to solved between them |
+| New Lean repositories on GitHub | The repositories created in the window that have the most stars |
+| The registries lefttosolve2/open-math-agents and Palomar | How much each holds |
+| This library's own questions | Where public venues use their search keys |
 
 The map shows where to look. It is not proof that a question is still open: check each question for prior work before work starts on it and again before a result is announced.
 
@@ -9,31 +16,43 @@ The map shows where to look. It is not proof that a question is still open: chec
 Run the builder from the repository root. It needs Python 3.10 or later and git, and a signed-in `gh` for everything that searches GitHub. It takes about three minutes.
 
 ```sh
-python3 frontier-map/build.py --days 30 --pull-requests --repositories 40 --mentions --targets
+python3 frontier-map/build.py --days 30 --pull-requests --repositories 40 --targets --mentions --sources
 ```
 
 The builder writes these files to `data/`. Commit the result. The history of `data/` then shows what changed between two builds.
 
 | File | Content |
 | --- | --- |
-| `snapshot.csv` | The date and commit of the two snapshots |
-| `totals.csv` | Open and solved statements at both snapshots |
+| `sources.csv` | The headline figures of the four places, one measure in each row |
+| `snapshot.csv` | The date and commit of the two snapshots of the collection |
+| `totals.csv` | Open and solved statements of the collection at both snapshots |
 | `areas.csv` | The same counts for each area of the collection, with recent pull requests |
-| `flips.csv` | Every statement that moved from open to solved |
-| `repositories.csv` | The Lean repositories created in the window that have the most stars |
-| `targets.csv` | Every open statement, whether it was added in the window, and the open pull requests aimed at its file |
+| `flips.csv` | Every statement of the collection that moved from open to solved |
+| `targets.csv` | Every open statement of the collection, whether it was added in the window, and the open pull requests aimed at its file |
+| `repositories.csv` | The Lean repositories created in the window that have the most stars, each marked `mirror`, `software`, or `other` |
+| `ours.csv` | The named questions of this library, whether a theorem settles each, and how many outside places use its search keys |
 | `mentions.csv` | What public venues hold for the search keys of this library's open questions |
 | `recall.csv` | Which events of `missed-cases.csv` the map shows |
 
+Without `--sources` the registry rows are missing from `sources.csv`. Without `--mentions` the builder keeps the last `mentions.csv`.
+
 ## Choosing a target
 
-`targets.csv` answers which open problems nobody has claimed in the collection. A pull request aims at a file when it touches at most three problem files, so a bulk edit claims nothing. Rows with `open_pull_requests` 0 are free, and rows with `new` `Yes` were added in the window.
+`targets.csv` gives, for each open statement of the collection, the number of open pull requests aimed at its file. A pull request aims at a file when it touches at most three problem files, so a bulk edit does not count.
 
-Free means unclaimed in the collection and nothing more. The problem can be solved elsewhere, or be hard enough that nobody tries. Run the prior-work search for a problem before work starts on it.
+A row with `open_pull_requests` 0 is not a free problem. The count leaves out the issues of the collection and the registry lefttosolve2/open-math-agents, and both can hold work on a problem that no pull request aims at. On 30 November 2026 a search for four such rows (problems 133, 189, 199, and 40 of the area WrittenOnTheWallII) found work on every one of them in those two places. Use the column to drop problems that already have a pull request, and run the prior-work search for a problem before work starts on it.
 
-## Mentions of our own questions
+Rows with `new` `Yes` were added in the window.
 
-An open question carries the terms to search for outside the library: `@[open_question, search_keys "A251758"]`. With `--mentions`, the builder reads the keys from the Lean sources and runs `tools/check_prior_art.py` for each one. A question without keys is not searched, so give every new question the name of its source.
+## New repositories
+
+`repositories.csv` keeps every repository that the search returns. The builder marks a row `mirror` when its description says that it is a copy of another repository, and `software` when the description names a software project. It marks every other row `other`. The page shows only the rows marked `other`, and the check against `missed-cases.csv` uses only those rows too.
+
+## Our own questions
+
+The builder reads the questions from the Lean sources: each `@[open_question]` declaration with its docstring and its `search_keys`. A question is `Proved` or `Refuted` when a theorem in the sources states it or its negation, and `Open` otherwise. CI compiles those theorems and audits their axioms, so `ours.csv` reports the sources and does not replace that check.
+
+An open question carries the terms to search for outside the library: `@[open_question, search_keys "A251758"]`. With `--mentions`, the builder runs `tools/check_prior_art.py` for each key. A question without keys is not searched, so give every new question the name of its source.
 
 If a venue fails, the builder stops and writes nothing. Run it again, or leave out `--mentions` to keep the last list.
 
@@ -41,7 +60,7 @@ If a venue fails, the builder stops and writes nothing. Run it again, or leave o
 
 `missed-cases.csv` lists events that this project failed to notice in time. Each row names the part of the map that should show the event and the key to look for. The builder checks every row against the data it has just written. Add a row when the project misses an event again, and widen the map until the row reads `Yes`.
 
-`data/ours.csv` lists the questions of this library with what was found outside it. A person or an agent writes that file after a search for prior work.
+## The page
 
 `page.html` is the source of the page that displays the data files. This command writes a preview of the page that opens in any browser. The preview shows the content and not the final styles.
 
@@ -51,9 +70,12 @@ python3 frontier-map/preview.py > map-preview.html
 
 ## What the map leaves out
 
-- A proof that waits in an unmerged pull request for a statement that none of our questions names. `tools/index_formal_conjectures.py --check-github` covers those.
+- Work on a problem of the collection that shows only in an issue or in a registry.
+- A proof that waits in an unmerged pull request and uses none of our search keys. `tools/index_formal_conjectures.py --check-github` covers those.
+- The contents of the two registries. The map reads their size and searches them for our keys.
+- A new repository with few stars.
 - A statement that was renamed. It counts as removed and added.
 - More than five results for one search key and venue.
 - Results announced only in a paper or a post.
 
-The pull request counts come from a search of titles, and a pull request that only mentions an area is counted too.
+The pull request counts for each area come from a search of titles, and a pull request that only mentions an area is counted too.
