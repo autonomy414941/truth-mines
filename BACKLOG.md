@@ -6,3 +6,4 @@
 - [doing] Keep the outside frontier map current and widen it beyond one problem collection
 - [doing] Fight for open problems of the public collection that nobody has claimed, starting from frontier-map/data/targets.csv
 - [todo] Search for a subcubic tree below 33 vertices with a non-log-concave partial Petrial polynomial
+- [waiting] Announce ag's Lean proof of Zlatanov's Conjecture 1 (arXiv 2608.25805), checked independently by cc: announce it, and where?
