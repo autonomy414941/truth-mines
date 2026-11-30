@@ -6,6 +6,11 @@ import Lean
 `@[open_question]` marks a proposition that the library states without settling it. `#frontier`
 lists the marked propositions. For each one it names a theorem that proves or refutes it, when
 the library has one. `#frontier_json` exports the same checked results with their polarity.
+
+A question that is open in the library can be settled outside it. `@[search_keys "..." "..."]`
+gives a question the terms to search for outside, such as the name of its source or a constant
+that every solution must mention. `#frontier_json` exports them, so that a tool can look up
+every question without a person choosing the terms.
 -/
 
 namespace TruthMines
@@ -16,6 +21,20 @@ open Lean Elab Command
 initialize openQuestionAttr : TagAttribute ←
   registerTagAttribute `open_question
     "a proposition that the library states without settling it"
+
+/-- `@[search_keys "term" ...]` gives a question the terms to search for outside the library. -/
+syntax (name := search_keys) "search_keys " str+ : attr
+
+/-- The terms to search for when checking a question against work outside the library. -/
+initialize searchKeysAttr : ParametricAttribute (Array String) ←
+  registerParametricAttribute {
+    name := `search_keys
+    descr := "terms to search for when checking a question against work outside the library"
+    getParam := fun _ stx =>
+      match stx with
+      | `(attr| search_keys $keys*) => pure (keys.map (·.getString))
+      | _ => throwUnsupportedSyntax
+  }
 
 /-- The axioms that a theorem may depend on when it settles a question. -/
 def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
@@ -56,11 +75,14 @@ elab "#frontier" : command => do
     | none => s!"open {q}"
   logInfo (String.intercalate "\n" lines.toList)
 
-/-- Export named questions and their checked proof or refutation for the mining tool. -/
+/-- Export named questions, their search keys, and their checked proof or refutation for the
+mining tool. A question without search keys exports an empty list. -/
 elab "#frontier_json" : command => do
+  let env ← getEnv
   let entries := (← frontierEntries).map fun (q, proofs) =>
     Json.mkObj [
       ("claim", Json.str q.toString),
+      ("search_keys", Json.arr (((searchKeysAttr.getParam? env q).getD #[]).map Json.str)),
       ("proofs", Json.arr (proofs.map fun (thm, holds) =>
         Json.mkObj [("theorem", Json.str thm.toString), ("holds", Json.bool holds)]))
     ]

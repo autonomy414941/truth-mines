@@ -23,7 +23,7 @@ has a quadratic circuit with the same number of AND gates.
 
 The exhaustive search finds no counterexample. Outside this library, checked on 2026-11-30:
 my-name-is-yu/math gives a written proof for every number of inputs. -/
-@[open_question]
+@[open_question, search_keys "quadratic-mc-gap" "multiplicative complexity quadratic circuits"]
 def NoSeparationUpToFiveGatesOnSixInputs : Prop :=
   ∀ (k : ℕ) (f : (Fin 6 → F) → Fin k → F), (∃ t, QMCLe f t) → ∀ t ≤ 5, MCLe f t → QMCLe f t
 
@@ -32,7 +32,7 @@ no circuit with five AND gates computes `Qmap`.
 
 The exhaustive search supports this, together with a search over quadratic circuits in
 `experiments/output-projections`. -/
-@[open_question]
+@[open_question, search_keys "quadratic-mc-gap" "multiplicative complexity quadratic circuits"]
 def OtherOutputProjectionsNeedSixGates : Prop :=
   ∀ m : Fin 32, m ≠ 0 → m ≠ 8 → m ≠ 16 → m ≠ 24 → ∀ e : (Fin 6 → F) → F,
     ¬ MCLe (fun x a => Qmap x a + OutputProjections.direction m a * e x) 5
@@ -41,7 +41,7 @@ def OtherOutputProjectionsNeedSixGates : Prop :=
 
 Outside this library, checked on 2026-11-30: my-name-is-yu/math and xennygrimmato/math find none
 on seven or fewer inputs and leave more inputs open. -/
-@[open_question]
+@[open_question, search_keys "quadratic-mc-gap" "multiplicative complexity quadratic circuits"]
 def SeparationWithThreeOutputs : Prop :=
   ∃ (n : ℕ) (f : (Fin n → F) → Fin 3 → F), Separates f
 
@@ -49,7 +49,7 @@ def SeparationWithThreeOutputs : Prop :=
 
 Outside this library, checked on 2026-11-30: my-name-is-yu/math and xennygrimmato/math each
 report such a map on six inputs, the first with Lean proofs. -/
-@[open_question]
+@[open_question, search_keys "quadratic-mc-gap" "multiplicative complexity quadratic circuits"]
 def SeparationWithFourOutputs : Prop :=
   ∃ (n : ℕ) (f : (Fin n → F) → Fin 4 → F), Separates f
 
@@ -57,7 +57,7 @@ def SeparationWithFourOutputs : Prop :=
 
 Outside this library, checked on 2026-11-30: xennygrimmato/math reports by computation that no
 such map exists. -/
-@[open_question]
+@[open_question, search_keys "quadratic-mc-gap" "multiplicative complexity quadratic circuits"]
 def SeparationOnFiveInputs : Prop :=
   ∃ (k : ℕ) (f : (Fin 5 → F) → Fin k → F), Separates f
 
@@ -65,7 +65,7 @@ def SeparationOnFiveInputs : Prop :=
 
 Outside this library, checked on 2026-11-30: my-name-is-yu/math gives a written proof that no
 such map exists. -/
-@[open_question]
+@[open_question, search_keys "quadratic-mc-gap" "multiplicative complexity quadratic circuits"]
 def SeparationWithFiveGates : Prop :=
   ∃ (n k : ℕ) (f : (Fin n → F) → Fin k → F), (∃ t, QMCLe f t) ∧ MCLe f 5 ∧ ¬ QMCLe f 5
 
