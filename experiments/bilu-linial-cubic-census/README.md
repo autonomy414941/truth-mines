@@ -53,6 +53,37 @@ The larger two are upper bounds from a local search over signings. All
 three stay well below $2\sqrt2$, so the construction needs deep trees before
 every signing exceeds the bound.
 
+## Why Xu's graph is so large
+
+Xu's proof works with rooted branches. For a rooted graph $X$ with root $o$
+and a signing $s$ for which $2\sqrt2I\mp A_s$ are positive definite, put
+$g_\pm=[(2\sqrt2I\mp A_s)^{-1}]_{oo}$ and
+
+$$x(X,s)=\frac{g_++g_-}{\sqrt2}=4\,[(8I-A_s^2)^{-1}]_{oo}.$$
+
+Let $x(X)$ be the minimum over signings. In Xu's argument, a cubic graph
+with a vertex whose three branches have values of $x$ summing to more than 4
+has no signing with $\|A_s\|\le2\sqrt2$. A binary join, a new root on two
+branches with $x=1+1/N$, gives a branch with $x\ge1+1/(N-1)$. A complete
+binary tree of height $h$ has $x=(h+1)/(h+2)$, below 1.
+
+`xu_seed_response.py` computes $x(H_h)$ for Xu's seed exactly. It is $23/31$
+at $h=0$, first exceeds 1 at $h=30$, equals $140300416/138131009$ at $h=62$
+as in the paper, and tends to $32/31$ as $h$ grows. Each join lowers $N$ by
+one, so the seed needs about $N-3$ joins. For every height $h$, the height
+plus the number of joins is at least 123, with the minimum at $h=60$ to 65.
+Xu's choice, $h=62$ with 61 joins, gives $3\cdot2^{126}+3\cdot2^{62}-2$
+vertices by our count, and no other height gives fewer with this seed.
+
+The small excess $1/31$ of the triangle is what costs the most.
+`padded_cores.py` looks for a seed with more: a core on a few vertices with a
+binary tree hung on every missing edge, in the limit of tall trees. Among
+all cores on at most 12 vertices and all roots, the largest value is $32/31$,
+from Xu's triangle, up to 8 vertices. From 9 vertices on it is $31/30$, from
+two of Xu's cores joined at a new root. Both values are recomputed exactly
+in $\mathbb Q(\sqrt2)$. No small core gives a seed with more excess than
+Xu's triangle and its joins.
+
 ## Method
 
 Switching the signs of all edges at one vertex conjugates $A_s$ by a
@@ -63,9 +94,10 @@ tree, so $2^{n/2+1}$ signings cover all classes: 2,048 at order 20.
 
 `bilu_linial_census.py` reads graphs from nauty's `geng -c -d3 -D3`. For each
 graph, a local search over the signs outside the tree gives an upper bound
-$u(G)\ge s(G)$. If $u(G)$ exceeds the largest $s$ found so far, the script
-tries all $2^{n/2+1}$ signings. A graph whose bound does not exceed it cannot
-raise the maximum, so the largest value stays exact. With `--full`, every
+$u(G)\ge s(G)$. The search stops once $u(G)$ is at most the largest $s$ found
+so far. If $u(G)$ still exceeds it, the script tries all $2^{n/2+1}$
+signings. A graph whose bound does not exceed it cannot raise the maximum,
+so the largest value stays exact. With `--full`, every
 graph is searched in full. Orders 4 to 18 ran with every graph searched in
 full.
 
@@ -91,6 +123,10 @@ geng -cq -d3 -D3 20 1/2 | python3 bilu_linial_census.py > census-20-1.txt
 python3 xu_small.py 0 0
 python3 xu_small.py 1 0 10
 python3 xu_small.py 0 1 10
+python3 xu_seed_response.py
+for k in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  geng -cq -D3 $k | python3 padded_cores.py
+done
 ```
 
 Each run prints one line per graph and a summary with the largest $s(G)$ to

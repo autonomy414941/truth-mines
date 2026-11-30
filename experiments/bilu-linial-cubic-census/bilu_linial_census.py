@@ -11,14 +11,16 @@ edges.  The script computes
 and checks the best signing exactly: ||A_s|| <= 2 sqrt 2 holds exactly when
 8I - A_s^2 is positive semidefinite, and the check runs on integers.
 
-A local search over signings first gives an upper bound u(G) >= s(G).  Only
-a graph whose bound exceeds the largest s(G) found so far is searched in
-full, so the largest value is exact while most graphs need a few hundred
-eigenvalue computations.  With --full every graph is searched in full.
+A local search over signings first gives an upper bound u(G) >= s(G).  It
+stops as soon as the bound is at most the largest s(G) found so far, since
+such a graph cannot raise the maximum.  Only a graph whose bound stays above
+it is searched in full, so the largest value is exact while most graphs need
+a few dozen eigenvalue computations.  With --full every graph is searched in
+full.
 
 Reads graph6 lines (connected cubic graphs, e.g. `nauty-geng -cq -d3 -D3 n`)
-on stdin and prints, per graph, the best value found (s(G) itself when the
-full search ran), whether the full search ran, whether the best signing passes the
+on stdin and prints, per graph, the value found (s(G) itself when the full
+search ran, otherwise an upper bound), whether the full search ran, whether the best signing passes the
 exact check, and whether G is Ramanujan (every eigenvalue lies [-2 sqrt 2, 2 sqrt 2], apart from 3 and, for a bipartite graph, -3).
 A summary goes to stderr.
 
@@ -105,7 +107,8 @@ def matrix_norm(A):
     return max(-ev[0], ev[-1])
 
 
-def local_search(base, rest, rng, restarts=3):
+def local_search(base, rest, rng, stop_at, restarts=3):
+    """Greedy sign flips from random signings; returns early once the norm is at most stop_at."""
     best, best_signs = float("inf"), None
     for _ in range(restarts):
         signs = [rng.choice((1.0, -1.0)) for _ in rest]
@@ -118,6 +121,8 @@ def local_search(base, rest, rng, restarts=3):
                 val = matrix_norm(signed(base, rest, signs))
                 if val < cur - 1e-12:
                     cur, improved = val, True
+                    if cur <= stop_at:
+                        return cur, signed(base, rest, signs)
                 else:
                     signs[i] = -signs[i]
         if cur < best:
@@ -160,7 +165,7 @@ def main():
         base = np.zeros((n, n))
         for u, v in tree:
             base[u, v] = base[v, u] = 1
-        value, A = local_search(base, rest, rng)
+        value, A = local_search(base, rest, rng, -1.0 if full_always else worst)
         exact = False
         if full_always or value > worst:
             value, A = full_search(base, rest)
