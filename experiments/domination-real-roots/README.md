@@ -14,10 +14,12 @@ Conjecture 5.2 of [arXiv:2611.37797v1][galois]).
 
 This search finds no counterexample in these classes:
 
-- every connected graph on at most 11 vertices;
+- every connected graph on at most 12 vertices;
 - every tree on at most 24 vertices;
 - every graph made from a connected core on at most 7 vertices by attaching
-  at most 4 pendant vertices at each core vertex (orders up to 35).
+  at most 4 pendant vertices at each core vertex (orders up to 35), and from
+  a core on 8 vertices with at most 3 pendant vertices at each (orders up to
+  32).
 
 In each class, the graphs whose polynomial has only real roots are exactly
 the sunlike graphs. At each order of the first two classes, their number
@@ -35,7 +37,7 @@ equals a separate count of sunlike graphs made with nauty's `vcolg`.
 | 9 | 13 | 5 |
 | 10 | 37 | 9 |
 | 11 | 69 | 13 |
-| 12 | | 23 |
+| 12 | 216 | 23 |
 | 13 | | 35 |
 | 14 | | 63 |
 | 15 | | 102 |
@@ -50,8 +52,9 @@ equals a separate count of sunlike graphs made with nauty's `vcolg`.
 | 24 | | 19487 |
 
 The search covers 11,989,763 connected graphs of orders 2 to 10,
-117,165,710 pairs $(H,u)$ for order 11, 63,242,255 trees, and 68,460,279
-graphs made from cores.
+117,165,710 pairs $(H,u)$ for order 11, 11,073,706,215 pairs $(H,u)$ for
+order 12 (from all 1,006,700,565 connected graphs $H$ of order 11),
+63,242,255 trees, and 797,023,991 graphs made from cores.
 
 ## No odd Galois group below these orders
 
@@ -62,7 +65,7 @@ Galois group has odd order has only real roots (their Lemma 5.1). The
 polynomial of a graph is the product of the polynomials of its components,
 and a product has only real roots exactly when every factor does. The Galois
 group of a sunlike graph is trivial or $\mathbb Z/2$ (their Proposition 5.3).
-So no graph whose components have at most 11 vertices, and no forest whose
+So no graph whose components have at most 12 vertices, and no forest whose
 trees have at most 24 vertices, has a domination polynomial whose Galois
 group has odd order greater than one.
 
@@ -178,11 +181,14 @@ python3 real_roots_tagged.py core-r7-M4.txt
 python3 isolated_leafless_vertex.py
 ```
 
-Count the sunlike connected graphs of order 11 with `vcolg`. A base graph on
+Order 12 runs in two shares, `geng -cq 11 0/2` and `geng -cq 11 1/2`, each
+piped into `./leafed -d`.
+
+Count the sunlike connected graphs of order 12 with `vcolg`. A base graph on
 $r$ vertices with $e$ vertices of colour 1 gives order $2r+e$:
 
 ```sh
-for r in 4 5; do geng -cq $r | vcolg -m2 -e$((11-2*r)) -u; done
+for r in 4 5 6; do geng -cq $r | vcolg -m2 -e$((12-2*r)) -u; done
 ```
 
 ## Prior work
@@ -208,7 +214,8 @@ report its own checks by computer.
 ## Limits
 
 The result is a computation, and Lean does not check it. The exact count of
-real roots relies on PARI. The search of order 11 covers only graphs with a
-leaf, and the lemma above shows that no other graph can have only real roots.
+real roots relies on PARI. The searches of orders 11 and 12 cover only
+graphs with a leaf, and the lemma above shows that no other graph can have
+only real roots.
 
 [galois]: https://arxiv.org/abs/2611.37797v1

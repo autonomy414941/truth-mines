@@ -164,14 +164,38 @@ $K_{1,m_v}$ for each vertex of $B$ outside every $N[w]$. The polynomial of a gra
 over its components, and $D(K_{1,m},x)=x\,f_m(x)$.
 The search in [the README](README.md) covers every graph made from a
 connected core on at most 7 vertices with at most 4 leaves at each core
-vertex, and $G_C$ is such a graph when $|N[C]|\le7$ and the vertices of
-$N(C)$ carry at most 4 leaves. The search finds a non-real root in each of
-them. So in a counterexample to the conjecture, every cluster has a closed
-neighbourhood of at least 8 vertices or a neighbour that carries at least 5
+vertex, and on 8 vertices with at most 3 leaves at each. $G_C$ is such a graph
+when $|N[C]|$ and the leaf counts of $N(C)$ fall in those ranges, and the
+search finds a non-real root in each of them. So in a counterexample to the
+conjecture, every cluster has a closed neighbourhood of at least 8 vertices
+or a neighbour that carries at least 5 leaves, and a cluster whose closed
+neighbourhood has exactly 8 vertices has a neighbour that carries at least 4
 leaves. By the theorem, a cluster of one vertex also has a neighbour that
-carries at least 4 leaves. A counterexample has at least one cluster,
-because a graph without leafless vertices has only real roots exactly when it
-is sunlike.
+carries at least 4 leaves. A counterexample has at least one cluster, because
+a graph without leafless vertices has only real roots exactly when it is
+sunlike.
+
+### Clusters of two vertices
+
+For a cluster $\{w_1,w_2\}$ the factor is $P=ABI-A-B+1$, where $A$, $B$, and
+$I$ are the products of $1+t_u$ over $N[w_1]\setminus N[w_2]$,
+$N[w_2]\setminus N[w_1]$, and $N[w_1]\cap N[w_2]$. It depends only on
+whether $w_1$ and $w_2$ are adjacent and on how many neighbours of each leaf
+count lie in each of the three regions, not on the order of the graph.
+`leafless_pairs.py` tests every such cluster with at most 5 neighbours with
+one leaf, at most 5 with two leaves, and at most 1 with three leaves in each
+region: 740,740 clusters, the largest of order 89. Each factor has a non-real
+root. The script checks the factor against a direct count of dominating sets
+on 1,364 small graphs first.
+
+The closest cases found in a scan of adjacent pairs have no neighbour
+private to $w_1$. Then $A=1$ and $P=B(I-1)$. $B$ has only real roots, and
+$I-1$ is the factor that $w_1$ would have alone, with $w_2$ counted as a
+neighbour that carries no leaf. With two common neighbours that carry one
+leaf each, $I-1=(x^2+3x+1)(x^2+3x+3)$, so $P$ keeps exactly two non-real
+roots however many neighbours $w_2$ has. With 15 private neighbours of
+$w_2$ carrying one leaf and 15 carrying two, $P$ has degree 49 and 47 real
+roots.
 
 The theorem settles clusters of one vertex whose neighbours carry at most
 three leaves. Two cases remain open: clusters of two or more leafless
