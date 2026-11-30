@@ -1690,7 +1690,7 @@ private theorem orderOf_two_mod_11 : orderOf (2 : ZMod 11) = 10 := by
   · omega
   · rfl
 
-/-- **Disproof of Das's Section 7 Solvable Coverage Extrapolation (`arXiv:2611.36043v1`)**:
+/-- **Solvable property-`D` group not covered by Das's four structural criteria (`arXiv:2611.36043v1`)**:
 There exists a finite solvable group `G` (of exact order `2^23 * 5 * 17 * 11 = 7,843,348,480`)
 with property `D` that simultaneously fails:
 1. Proposition 4.1 (not all Sylow subgroups are cyclic);

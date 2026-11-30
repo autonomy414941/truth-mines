@@ -15,7 +15,7 @@ We prove (`TruthMines.PropertyD.problem7_1_tfae`) that for every integer $n \ge 
 2. There exists a finite non-nilpotent group of order $n$.
 3. (**Pazderski's criterion**) There exist distinct primes $p, q \mid n$ and an integer $1 \le k \le v_p(n)$ such that $q \mid p^k - 1$.
 
-In particular, the answer to Problem 7.1 is **yes** for every positive integer $n$.
+In particular, the necessary condition from Lemma 2.1(4) (existence of a non-nilpotent group of order $n$) is also sufficient for every positive integer $n$.
 
 *Note on classical context:*
 - Marius Tărnăuceanu, *On finite groups without normal subgroups of the same order*, Memoriile Secțiilor Științifice ale Academiei Române XXVIII (2005), 17–20 (MR 2360443), defined the same class $\mathcal{G}$ earlier and proved quotient closure (Remark), cyclicity of finite $p$-groups (the following Lemma), and cyclicity of finite nilpotent groups (Proposition 2).
@@ -24,7 +24,7 @@ In particular, the answer to Problem 7.1 is **yes** for every positive integer $
 ### 2. Concrete Classes for Problem 7.3 (`SimpleProducts.lean`)
 Das asked (Problem 7.3) to describe the non-solvable groups with property $\mathcal{D}$, and in particular to determine when a direct product of non-abelian simple groups, and when a perfect group, has property $\mathcal{D}$.
 
-We prove exact characterizations in Lean 4 for three concrete classes:
+We prove exact characterizations in Lean 4 for three partial classes (the direct-product and quasisimple cases follow from classical normal-subgroup structure) together with an infinite non-semisimple perfect family; Problem 7.3 in general remains open:
 - **Direct products of finite non-abelian simple groups (`hasPropertyD_pi_nonabelian_simple_iff`)**: $\prod_{i \in \iota} S_i$ has property $\mathcal{D}$ if and only if the subset-product map $I \mapsto \prod_{i \in I} |S_i|$ is injective on $\mathrm{Finset}\ \iota$ (using the classical normal-subgroup classification in direct products of non-abelian simple groups, cf. Miller 1975).
 - **Pairwise distinct factor orders do not suffice (`alternating_triple_not_hasPropertyD`)**: For every $m \ge 5$, setting $N = m!/2$, the alternating groups $A_m, A_{N-1}, A_N$ are finite non-abelian simple groups with strictly increasing orders $|A_m| < |A_{N-1}| < |A_N|$ (since $m!/2 \ge 12m > m + 1$), yet $|A_m| \cdot |A_{N-1}| = |A_N|$, so $A_m \times A_{N-1} \times A_N$ fails property $\mathcal{D}$ (smallest member of this formalized family: $A_5 \times A_{59} \times A_{60}$).
 - **Central extensions of direct products of non-abelian simple groups (`hasPropertyD_central_ext_pi_simple_iff`)**: For any finite group $G$ with $G/Z(G) \cong \prod_{i \in \iota} S_i$ ($S_i$ finite non-abelian simple, with no perfection assumption required on $G$), letting $G_I$ be the preimage of the $I$-coordinate subproduct and $E_I = [G_I, G_I]$, every normal subgroup has the unique form $E_I C$ (subgroup join $E_I \vee C$, with $E_I \cap Z(G) \le C \le Z(G)$) of order $|C| \cdot \prod_{i \in I} |S_i|$. Hence $G$ has property $\mathcal{D}$ if and only if $(I, C) \mapsto |C| \cdot \prod_{i \in I} |S_i|$ is injective on admissible pairs.
