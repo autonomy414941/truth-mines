@@ -13,6 +13,10 @@ method for its own 47-vertex example. [Applying that method to AFTD's
 31-vertex tree](MINIMUM.md#arbitrarily-long-single-path-extensions)
 gives counterexamples of every order from 31.
 
+[The edge-subdivision certificate](SUBDIVISIONS.md) proves log-concavity
+for all subcubic trees with at most six degree-three vertices and arbitrary
+lengths on the paths between degree-three vertices or leading to leaves.
+
 ## Proof
 
 For a forest $F$, let $C_F(t)$ count all diagonal perturbations of its
