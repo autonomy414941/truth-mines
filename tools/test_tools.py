@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import io
 import json
 import pathlib
@@ -470,6 +471,8 @@ class IndexFormalConjecturesTests(unittest.TestCase):
             self.assertNotIn("Arxiv.«2211.10788».untagged_after_instance", [r.declaration for r in all_records])
             settled = [r for r in all_records if r.declaration == "Arxiv.«2211.10788».already_settled"][0]
             self.assertFalse(settled.has_sorry)
+            self.assertEqual(settled.formal_proof, "https://example.invalid/proof")
+            self.assertIsNone(open_records[0].formal_proof)
             self.assertEqual(all_records, sorted(all_records, key=lambda r: (r.path, r.line)))
 
             ams11 = indexer.index_repository(root, category="all", ams_code=11)
@@ -918,6 +921,48 @@ class CheckPriorArtTests(unittest.TestCase):
             checked_at="2026-11-30T14:00:00Z",
         )
         self.assertEqual(err_report.status, "incomplete")
+
+    def test_sanitizes_http_error_bodies_resolves_gh_token_and_fails_closed_by_default(self) -> None:
+        secret_ip_body = '{"message":"API rate limit exceeded for 203.0.113.42."}'
+
+        def rate_limited(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "api.github.com" in url:
+                return prior_art.HttpResponse(403, secret_ip_body)
+            if method == "HEAD":
+                return prior_art.HttpResponse(404, "")
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            return prior_art.HttpResponse(200, json.dumps({"entries": []}))
+
+        report = prior_art.run_prior_art_check(
+            queries=["quadratic-mc-gap"],
+            token="",
+            transport=rate_limited,
+            checked_at="2026-11-30T14:00:00Z",
+        )
+        md = prior_art.format_markdown(report)
+        raw_json = json.dumps(dataclasses.asdict(report))
+        self.assertEqual(report.status, "incomplete")
+        self.assertNotIn("203.0.113.42", md)
+        self.assertNotIn("203.0.113.42", raw_json)
+        self.assertIn("HTTP 403", md)
+
+        # CLI defaults to non-zero exit (2) on incomplete checks unless --allow-incomplete is set.
+        buf = io.StringIO()
+        with mock.patch.object(prior_art, "run_prior_art_check", return_value=report):
+            with contextlib.redirect_stdout(buf):
+                rc_default = prior_art.main(["--query", "quadratic-mc-gap", "--markdown"])
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc_allowed = prior_art.main(["--query", "quadratic-mc-gap", "--markdown", "--allow-incomplete"])
+        self.assertEqual(rc_default, 2)
+        self.assertEqual(rc_allowed, 0)
+
+        # Token resolution falls back to `gh auth token` when env vars are absent.
+        fake_proc = subprocess.CompletedProcess(["gh", "auth", "token"], 0, stdout="gh-cli-tok\n", stderr="")
+        with mock.patch.dict("os.environ", {}, clear=True):
+            with mock.patch.object(prior_art.subprocess, "run", return_value=fake_proc):
+                self.assertEqual(prior_art._resolve_github_token(None), "gh-cli-tok")
+            self.assertIsNone(prior_art._resolve_github_token(""))
 
 
 if __name__ == "__main__":

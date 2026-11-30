@@ -20,6 +20,7 @@ import datetime as dt
 import json
 import os
 import re
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from typing import Callable
@@ -85,10 +86,45 @@ def default_transport(method: str, url: str, headers: dict[str, str], timeout: i
         except HTTPError as exc:
             response = exc
         with response as resp:
-            body = "" if method == "HEAD" else resp.read().decode("utf-8", errors="replace")
-            return HttpResponse(status=int(resp.status), body=body[:500] if isinstance(resp, HTTPError) else body)
+            if isinstance(resp, HTTPError) or method == "HEAD":
+                body = ""
+            else:
+                body = resp.read().decode("utf-8", errors="replace")
+            return HttpResponse(status=int(resp.status), body=body)
     except (URLError, TimeoutError) as exc:
-        raise RuntimeError(f"network error for {url}: {exc}") from exc
+        raise RuntimeError(f"network error ({type(exc).__name__})") from exc
+
+
+def _format_http_error(status: int, query: str) -> str:
+    if status == 401:
+        return f"HTTP 401 (unauthorized) for {query}"
+    if status == 403:
+        return f"HTTP 403 (forbidden or rate-limited) for {query}"
+    if status == 429:
+        return f"HTTP 429 (rate-limited) for {query}"
+    return f"HTTP {status} for {query}"
+
+
+def _resolve_github_token(explicit_token: str | None) -> str | None:
+    if explicit_token is not None:
+        return explicit_token or None
+    env_token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if env_token:
+        return env_token
+    try:
+        proc = subprocess.run(
+            ["gh", "auth", "token"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if proc.returncode != 0:
+        return None
+    token = proc.stdout.strip()
+    return token or None
 
 
 def _dedupe_preserve(values: list[str]) -> list[str]:
@@ -145,7 +181,7 @@ def _check_github_issues_venue(
             errors.append(str(exc))
             continue
         if resp.status != 200:
-            errors.append(f"HTTP {resp.status} for {q}: {resp.body[:160]}")
+            errors.append(_format_http_error(resp.status, q))
             continue
         data = json.loads(resp.body)
         for item in data.get("items", []):
@@ -200,7 +236,7 @@ def _check_github_code(
             status="skipped",
             queries_run=(),
             hits=(),
-            error="GitHub code search requires GH_TOKEN or GITHUB_TOKEN",
+            error="GitHub code search requires GH_TOKEN, GITHUB_TOKEN, or gh auth login",
         )
     headers = _github_headers(token)
     queries_run: list[str] = []
@@ -217,7 +253,7 @@ def _check_github_code(
             errors.append(str(exc))
             continue
         if resp.status != 200:
-            errors.append(f"HTTP {resp.status} for {q}: {resp.body[:160]}")
+            errors.append(_format_http_error(resp.status, q))
             continue
         data = json.loads(resp.body)
         total = int(data.get("total_count") or 0)
@@ -272,7 +308,7 @@ def _check_palomar(
             errors.append(str(exc))
             continue
         if resp.status != 200:
-            errors.append(f"HTTP {resp.status} for {term}: {resp.body[:160]}")
+            errors.append(_format_http_error(resp.status, term))
             continue
         data = json.loads(resp.body)
         for entry in data.get("entries", [])[:limit]:
@@ -348,7 +384,7 @@ def _check_lefttosolve(
                 summary="exact proof file present",
             )
         elif resp.status != 404:
-            errors.append(f"HTTP {resp.status} for proofs/{decl}.lean")
+            errors.append(_format_http_error(resp.status, f"proofs/{decl}.lean"))
 
     if all_terms:
         overrides_url = f"{LEFTTOSOLVE_RAW_BASE}/data/status_overrides.json"
@@ -359,7 +395,7 @@ def _check_lefttosolve(
             errors.append(str(exc))
         else:
             if resp.status != 200:
-                errors.append(f"HTTP {resp.status} for status_overrides.json")
+                errors.append(_format_http_error(resp.status, "status_overrides.json"))
             else:
                 data = json.loads(resp.body)
                 for entry in data.get("entries", []):
@@ -429,7 +465,7 @@ def _check_arxiv(
             errors.append(str(exc))
             continue
         if resp.status != 200:
-            errors.append(f"HTTP {resp.status} for {search_q}")
+            errors.append(_format_http_error(resp.status, search_q))
             continue
         try:
             root = ET.fromstring(resp.body)
@@ -488,7 +524,7 @@ def run_prior_art_check(
     norm_excluded = sorted({r.strip().lower() for r in (excluded_repos or []) if r.strip()})
     excluded_set = set(norm_excluded)
 
-    resolved_token = token if token is not None else (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"))
+    resolved_token = _resolve_github_token(token)
     all_terms = _dedupe_preserve(norm_decls + norm_queries + norm_consts)
     code_terms = _dedupe_preserve(norm_decls + norm_consts + norm_queries)
     palomar_terms = _dedupe_preserve(norm_decls + norm_queries + norm_consts)
@@ -608,7 +644,16 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--json", action="store_true", help="Print JSON output.")
     parser.add_argument("--markdown", action="store_true", help="Print a Markdown Prior-art check section.")
     parser.add_argument("--fail-on-hits", action="store_true", help="Exit with code 1 when any external hit is found.")
-    parser.add_argument("--strict", action="store_true", help="Exit with code 2 if any venue errored or was skipped.")
+    parser.add_argument(
+        "--allow-incomplete",
+        action="store_true",
+        help="Return exit code 0 even when a venue errored or was skipped (default exits 2 on incomplete checks).",
+    )
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Exit with code 2 if any venue errored or was skipped (default behavior; kept for compatibility).",
+    )
     return parser
 
 
@@ -645,7 +690,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.fail_on_hits and report.status == "hits_found":
         return 1
-    if args.strict and any(v.status != "ok" for v in report.venues):
+    if (args.strict or not args.allow_incomplete) and any(v.status != "ok" for v in report.venues):
         return 2
     return 0
 

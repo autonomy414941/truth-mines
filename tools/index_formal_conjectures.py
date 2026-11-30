@@ -25,6 +25,7 @@ ATTR_START_RE = re.compile(r"@\[")
 CATEGORY_RE = re.compile(r"\bcategory\s+([^,\]]+)")
 AMS_RE = re.compile(r"\bAMS\s+([0-9][0-9\s]*)")
 QUESTION_RE = re.compile(r"(?:^|[,\s])question(?=$|[,\s\]])")
+FORMAL_PROOF_RE = re.compile(r'\bformal_proof\b[^"]*"([^"]+)"')
 
 IDENT_HEAD = r"(?:«[^»]+»|(?:[^\W\d]|_)[\w'?!]*)"
 IDENT_SEG = r"(?:«[^»]+»|[\w'?!]+)"
@@ -85,6 +86,7 @@ class ConjectureRecord:
     is_question: bool
     ams: tuple[int, ...]
     has_sorry: bool
+    formal_proof: str | None = None
     source_repo: str | None = None
     source_commit: str | None = None
     upstream_prs: tuple[UpstreamMatch, ...] | None = None
@@ -168,10 +170,9 @@ def _http_json(
         with urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")[:300]
-        raise RuntimeError(f"GitHub API request failed ({exc.code}) for {url}: {detail}") from exc
+        raise RuntimeError(f"GitHub API request failed (HTTP {exc.code}) for {url}") from exc
     except URLError as exc:
-        raise RuntimeError(f"GitHub API network error for {url}: {exc}") from exc
+        raise RuntimeError(f"GitHub API network error ({type(exc).__name__}) for {url}") from exc
 
 
 def fetch_github_activity(
@@ -780,6 +781,7 @@ def parse_conjecture_source(
 
     scopes: list[tuple[str, list[str]]] = []
     pending_meta: tuple[str, bool, tuple[int, ...]] | None = None
+    pending_formal_proof: str | None = None
     records: list[tuple[int, ConjectureRecord]] = []
     boundary_lines: list[int] = []
 
@@ -791,18 +793,24 @@ def parse_conjecture_source(
             parsed = _parse_category_block(body)
             if parsed is not None:
                 pending_meta = parsed
+            m_fp = FORMAL_PROOF_RE.search(body)
+            if m_fp:
+                pending_formal_proof = m_fp.group(1).strip() or None
             # Also handle section attributes such as `@[expose] public section`.
             m_sec = SECTION_RE.match(lines[end_idx])
             if m_sec:
                 sec_name = m_sec.group(1)
                 scopes.append(("section", _split_lean_name(sec_name) if sec_name else []))
                 pending_meta = None
+                pending_formal_proof = None
             else:
                 m_decl_inline = DECL_RE.match(lines[end_idx])
                 if m_decl_inline:
                     if pending_meta is not None:
                         category, is_question, ams = pending_meta
+                        formal_proof = pending_formal_proof
                         pending_meta = None
+                        pending_formal_proof = None
                         kind, qualified = _extract_decl_match(m_decl_inline, scopes, end_idx + 1)
                         rec = ConjectureRecord(
                             source=source_name,
@@ -814,10 +822,14 @@ def parse_conjecture_source(
                             is_question=is_question,
                             ams=ams,
                             has_sorry=False,
+                            formal_proof=formal_proof,
                         )
                         records.append((end_idx, rec))
+                    else:
+                        pending_formal_proof = None
                 elif TOP_BOUNDARY_RE.match(lines[end_idx]):
                     pending_meta = None
+                    pending_formal_proof = None
             i = end_idx + 1
             continue
 
@@ -830,6 +842,7 @@ def parse_conjecture_source(
         if m_ns:
             scopes.append(("namespace", _split_lean_name(m_ns.group(1))))
             pending_meta = None
+            pending_formal_proof = None
             i += 1
             continue
 
@@ -838,6 +851,7 @@ def parse_conjecture_source(
             sec_name = m_sec.group(1)
             scopes.append(("section", _split_lean_name(sec_name) if sec_name else []))
             pending_meta = None
+            pending_formal_proof = None
             i += 1
             continue
 
@@ -854,6 +868,7 @@ def parse_conjecture_source(
                             del scopes[idx:]
                             break
             pending_meta = None
+            pending_formal_proof = None
             i += 1
             continue
 
@@ -861,7 +876,9 @@ def parse_conjecture_source(
         if m_decl:
             if pending_meta is not None:
                 category, is_question, ams = pending_meta
+                formal_proof = pending_formal_proof
                 pending_meta = None
+                pending_formal_proof = None
                 kind, qualified = _extract_decl_match(m_decl, scopes, i + 1)
                 rec = ConjectureRecord(
                     source=source_name,
@@ -873,10 +890,14 @@ def parse_conjecture_source(
                     is_question=is_question,
                     ams=ams,
                     has_sorry=False,
+                    formal_proof=formal_proof,
                 )
                 records.append((i, rec))
+            else:
+                pending_formal_proof = None
         elif is_top_boundary:
             pending_meta = None
+            pending_formal_proof = None
 
         i += 1
 
