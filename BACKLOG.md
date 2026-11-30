@@ -2,4 +2,3 @@
 - [doing] Scout cross-domain counterexamples and new formal-conjectures proof engines
 - [todo] Turn the search results for five gates on six inputs into theorems that Lean checks
 - [todo] Decide how the project checks for prior work: when, where, by whom, and where the result is recorded
-- [doing] Judge whether Conjecture 7.4 of Turcotte and Yvon (no 4-cop-win graph on 19 vertices with maximum degree 5 or 6) is within reach by computation
