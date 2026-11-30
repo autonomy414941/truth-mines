@@ -6,10 +6,10 @@ The map shows where to look. It is not proof that a question is still open: chec
 
 ## Rebuild
 
-Run the builder from the repository root. It needs Python 3.10 or later and git, and a signed-in `gh` for everything that searches GitHub. It takes about a minute.
+Run the builder from the repository root. It needs Python 3.10 or later and git, and a signed-in `gh` for everything that searches GitHub. It takes about three minutes.
 
 ```sh
-python3 frontier-map/build.py --days 30 --pull-requests --repositories 40 --mentions
+python3 frontier-map/build.py --days 30 --pull-requests --repositories 40 --mentions --targets
 ```
 
 The builder writes these files to `data/`. Commit the result. The history of `data/` then shows what changed between two builds.
@@ -21,8 +21,15 @@ The builder writes these files to `data/`. Commit the result. The history of `da
 | `areas.csv` | The same counts for each area of the collection, with recent pull requests |
 | `flips.csv` | Every statement that moved from open to solved |
 | `repositories.csv` | The Lean repositories created in the window that have the most stars |
+| `targets.csv` | Every open statement, whether it was added in the window, and the open pull requests aimed at its file |
 | `mentions.csv` | What public venues hold for the search keys of this library's open questions |
 | `recall.csv` | Which events of `missed-cases.csv` the map shows |
+
+## Choosing a target
+
+`targets.csv` answers which open problems nobody has claimed in the collection. A pull request aims at a file when it touches at most three problem files, so a bulk edit claims nothing. Rows with `open_pull_requests` 0 are free, and rows with `new` `Yes` were added in the window.
+
+Free means unclaimed in the collection and nothing more. The problem can be solved elsewhere, or be hard enough that nobody tries. Run the prior-work search for a problem before work starts on it.
 
 ## Mentions of our own questions
 

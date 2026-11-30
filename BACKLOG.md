@@ -4,4 +4,4 @@
 - [todo] Decide how the project checks for prior work: when, where, by whom, and where the result is recorded
 - [doing] Independently check shortlisted research claims before proof or computation starts
 - [doing] Keep the outside frontier map current and widen it beyond one problem collection
-- [waiting] Choose the directions of cc after the frontier findings: may cc stop taking targets from public problem lists?
+- [doing] Fight for open problems of the public collection that nobody has claimed, starting from frontier-map/data/targets.csv

@@ -36,7 +36,8 @@
     <div class="fm-tiles">
       <div class="fm-tile"><span class="fm-muted">Moved from open to solved in 30 days</span><span class="fm-num dash-skeleton" data-draw="flipped" data-source="totals" data-field="value" data-where="metric=flipped">—</span></div>
       <div class="fm-tile"><span class="fm-muted">Open problems now</span><span class="fm-num dash-skeleton" data-draw="open_now" data-source="totals" data-field="value" data-where="metric=open_now">—</span><span class="fm-muted">30 days earlier: <span class="dash-skeleton" data-draw="open_then" data-source="totals" data-field="value" data-where="metric=open_then">—</span></span></div>
-      <div class="fm-tile"><span class="fm-muted">Open problems added in 30 days</span><span class="fm-num dash-skeleton" data-draw="new_open" data-source="totals" data-field="value" data-where="metric=new_open">—</span></div>
+      <div class="fm-tile"><span class="fm-muted">Open problems that no pull request aims at</span><span class="fm-num dash-skeleton" data-draw="open_free" data-source="totals" data-field="value" data-where="metric=open_free">—</span></div>
+      <div class="fm-tile"><span class="fm-muted">Open problems added in 30 days</span><span class="fm-num dash-skeleton" data-draw="new_open" data-source="totals" data-field="value" data-where="metric=new_open">—</span><span class="fm-muted">No pull request aims at <span class="dash-skeleton" data-draw="new_open_free" data-source="totals" data-field="value" data-where="metric=new_open_free">—</span> of them</span></div>
       <div class="fm-tile"><span class="fm-muted">Solved statements now</span><span class="fm-num dash-skeleton" data-draw="solved_now" data-source="totals" data-field="value" data-where="metric=solved_now">—</span><span class="fm-muted">30 days earlier: <span class="dash-skeleton" data-draw="solved_then" data-source="totals" data-field="value" data-where="metric=solved_then">—</span></span></div>
     </div>
   </section>
@@ -44,10 +45,11 @@
   <section id="crowd">
     <h2>Where the crowd is working</h2>
     <p>Pull requests opened in the last 30 days whose title names each area of the collection. A long bar means many people and agents are working there now.</p>
+    <p>The crowd is uneven inside each area. The column Free counts the open problems whose file no open pull request aims at. A pull request aims at a file when it touches at most three problem files.</p>
     <div class="fm-chart" id="pr-chart" data-draw="prchart" data-source="areas"></div>
     <div class="fm-scroll">
       <table class="fm-table" id="areas-table" data-source="areas" data-row-key="area">
-        <thead><tr><th data-field="area">Area</th><th class="fm-n" data-field="open_now">Open now</th><th class="fm-n" data-field="flipped">Newly solved</th><th class="fm-n" data-field="pull_requests">Pull requests</th><th class="fm-n" data-field="solved_now">Solved now</th></tr></thead>
+        <thead><tr><th data-field="area">Area</th><th class="fm-n" data-field="open_now">Open now</th><th class="fm-n" data-field="free">Free</th><th class="fm-n" data-field="flipped">Newly solved</th><th class="fm-n" data-field="pull_requests">Pull requests</th><th class="fm-n" data-field="solved_now">Solved now</th></tr></thead>
         <tbody data-draw="areas-body"></tbody>
       </table>
     </div>
@@ -114,6 +116,7 @@
     <p>A script reads every tagged statement of the collection at two commits and compares the status of each statement by name.</p>
     <p>The earlier commit, of <span data-draw="date_then" data-source="snapshot" data-field="date" data-where="snapshot=then">—</span>, is <span class="fm-code" data-draw="commit_then" data-source="snapshot" data-field="commit" data-where="snapshot=then">—</span>. The later commit, of <span data-draw="date_now" data-source="snapshot" data-field="date" data-where="snapshot=now">—</span>, is <span class="fm-code" data-draw="commit_now" data-source="snapshot" data-field="commit" data-where="snapshot=now">—</span>.</p>
     <p>The map shows only what the collection has merged. A proof that waits in an open pull request does not appear here. A statement that was renamed counts as removed and added. The pull request counts come from a title search and can include a pull request that only mentions an area.</p>
+    <p>A problem that no pull request aims at can still be solved somewhere else, or be too hard for anyone to try. Free means unclaimed in the collection, and nothing more.</p>
     <p>The repository table comes from a search for Lean repositories created in the window, ordered by stars. The list of missed events is kept by hand, and the builder checks each one against the data.</p>
     <p>The table of mentions comes from a search of GitHub, the upstream pull requests, two public registries of solved problems, and arXiv. It shows at most five results for each term and venue.</p>
     <p>Before work starts on a question, and again before a result is announced, the question still needs its own search for prior work.</p>
@@ -123,7 +126,7 @@
 (function () {
   var num = d3.format(",");
   function one(rows, metric) { var r = rows.find(function (x) { return x.metric === metric; }); return r ? +r.value : null; }
-  ["flipped", "open_now", "open_then", "new_open", "solved_now", "solved_then", "cases_shown", "cases_total"].forEach(function (m) {
+  ["flipped", "open_now", "open_then", "new_open", "solved_now", "solved_then", "cases_shown", "cases_total", "open_free", "new_open_free"].forEach(function (m) {
     dash.draw(m, function (el) {
       var t = dash.data("totals");
       el.classList.toggle("dash-skeleton", t.status === "loading");
@@ -186,11 +189,11 @@
   dash.draw("areas-body", function (el) {
     var a = dash.data("areas");
     el.replaceChildren();
-    failed(el, 5, a.status);
+    failed(el, 6, a.status);
     if (a.status !== "ok") return;
     a.data.slice().sort(function (x, y) { return (+y.pull_requests) - (+x.pull_requests); }).forEach(function (r) {
       var tr = document.createElement("tr");
-      cell(tr, r.area); cell(tr, num(+r.open_now), "fm-n"); cell(tr, num(+r.flipped), "fm-n"); cell(tr, num(+r.pull_requests), "fm-n"); cell(tr, num(+r.solved_now), "fm-n");
+      cell(tr, r.area); cell(tr, num(+r.open_now), "fm-n"); cell(tr, r.free == null ? "—" : num(+r.free), "fm-n"); cell(tr, num(+r.flipped), "fm-n"); cell(tr, num(+r.pull_requests), "fm-n"); cell(tr, num(+r.solved_now), "fm-n");
       el.appendChild(tr);
     });
   });

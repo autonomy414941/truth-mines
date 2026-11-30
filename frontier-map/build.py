@@ -12,6 +12,8 @@ each area, the pull requests opened in the window whose title names the area. Wi
 stars, which is where large results outside the collection first appear. Both need `gh`. With
 --mentions it searches public venues for the `search_keys` of this library's open questions and
 lists who mentions them. A venue that fails stops the build, so that the list is never partial.
+With --targets it reads every open pull request of the collection with the files it touches, and
+writes targets.csv: each open statement with the number of open pull requests aimed at its file.
 
 missed-cases.csv lists events that this project once failed to notice. The builder checks which
 of them the map now shows and writes the answer to recall.csv.
@@ -69,6 +71,29 @@ def new_repositories(since, limit):
     return rows
 
 
+PULL_REQUESTS = """query($cursor: String) { repository(owner: "google-deepmind", name: "formal-conjectures") {
+  pullRequests(states: OPEN, first: 50, after: $cursor) { pageInfo { hasNextPage endCursor }
+    nodes { number files(first: 100) { nodes { path } } } } } }"""
+
+
+def aimed_pull_requests():
+    """Count, for each problem file, the open pull requests that touch at most three problem files."""
+    aimed, cursor = collections.Counter(), None
+    while True:
+        command = ["gh", "api", "graphql", "-f", f"query={PULL_REQUESTS}"]
+        if cursor:
+            command += ["-f", f"cursor={cursor}"]
+        page = json.loads(subprocess.run(command, check=True, capture_output=True, text=True).stdout)
+        page = page["data"]["repository"]["pullRequests"]
+        for node in page["nodes"]:
+            paths = [f["path"] for f in node["files"]["nodes"] if f["path"].startswith("FormalConjectures/")]
+            if 1 <= len(paths) <= 3:
+                aimed.update(paths)
+        if not page["pageInfo"]["hasNextPage"]:
+            return aimed
+        cursor = page["pageInfo"]["endCursor"]
+
+
 def search_keys():
     keys = []
     for path in sorted((ROOT / "TruthMines").rglob("*.lean")):
@@ -107,6 +132,8 @@ def main():
     parser.add_argument("--pull-requests", action="store_true", help="Count recent pull requests by area with gh.")
     parser.add_argument("--repositories", type=int, default=0, metavar="N",
                         help="List the N most starred Lean repositories created in the window with gh.")
+    parser.add_argument("--targets", action="store_true",
+                        help="List every open statement with the open pull requests aimed at its file.")
     parser.add_argument("--mentions", action="store_true",
                         help="Search public venues for the search keys of this library's open questions.")
     args = parser.parse_args()
@@ -154,15 +181,29 @@ def main():
         "new_open": sum(1 for n, r in now.items() if n not in then and r["category"] == OPEN),
         "new_solved": sum(1 for n, r in now.items() if n not in then and r["category"] == SOLVED),
     }
+    free_by_area = {}
+    if args.targets:
+        aimed = aimed_pull_requests()
+        open_now = sorted((r for r in now.values() if r["category"] == OPEN), key=lambda r: (r["source"], r["declaration"]))
+        with open(args.out / "targets.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(["declaration", "area", "path", "new", "open_pull_requests"])
+            for r in open_now:
+                w.writerow([r["declaration"], r["source"], r["path"], "No" if r["declaration"] in then else "Yes",
+                            aimed[r["path"]]])
+        free_by_area = collections.Counter(r["source"] for r in open_now if not aimed[r["path"]])
+        totals["open_free"] = sum(free_by_area.values())
+        totals["new_open_free"] = sum(1 for r in open_now if not aimed[r["path"]] and r["declaration"] not in then)
+
     areas = sorted({a for a, _ in count_now} | {a for a, _ in count_then})
     flipped_by_area = collections.Counter(r["source"] for r in flips)
     with open(args.out / "areas.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["area", "open_then", "open_now", "solved_then", "solved_now", "flipped", "pull_requests"])
+        w.writerow(["area", "open_then", "open_now", "solved_then", "solved_now", "flipped", "pull_requests", "free"])
         for a in areas:
             prs = pull_requests(a, since.date().isoformat()) if args.pull_requests else ""
             w.writerow([a, count_then[(a, OPEN)], count_now[(a, OPEN)], count_then[(a, SOLVED)], count_now[(a, SOLVED)],
-                        flipped_by_area[a], prs])
+                        flipped_by_area[a], prs, free_by_area.get(a, 0) if args.targets else ""])
 
     with open(args.out / "flips.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)

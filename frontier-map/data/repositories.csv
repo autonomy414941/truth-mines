@@ -19,7 +19,7 @@ AxiomMath/erh-totally-real,2026-11-29,74,A Lean 4 proof of the extended Riemann 
 physical-superintelligence/aaronson-ambainis,2026-11-06,68,A proof of the Aaronson-Ambainis conjecture
 Broyojo/python-formalization,2026-11-02,66,Formalizing CPython 3.15.2 in Lean 4; bugs found along the way
 lisresearchgroup/math-rsi,2026-11-02,66,MathRSI - A self-improving agent harness for mathematical discovery and proof: shared 5-stage research loop domain plugins workspace memory 
-aeyakovenko/lean-svm,2026-11-25,62,Native Lean 4 to Solana sBPF optimizing compiler toolchain
+aeyakovenko/lean-svm,2026-11-25,63,Native Lean 4 to Solana sBPF optimizing compiler toolchain
 ttbr0/heresy,2026-11-20,57,Fil-C -> Haskell compiler with a Lean 4 checker that validates generated modules against the typed C syntax tree
 Tomodovodoo/Riemann,2026-11-20,56,Levent Alpöge’s claimed proof of the Riemann Hypothesis in 17.4 million lines of Lean.
 conao3/lean-leanfran,2026-11-08,53,Write functions and proofs in Lean 4 and generate Rust Python TypeScript Clojure PHP Go and C code from them
