@@ -1,5 +1,5 @@
 - [todo] Decide whether a separation of MC from qMC needs at least three gates of degree three or more
-- [todo] Formalize Das arXiv:2611.36043v1 Problem 7.1 (property-D finite group orders via Galois-ring semidirect product engine) and Problem 7.3
+- [todo] Investigate Das arXiv:2611.36043v1 Problem 7.2 (solvable property-D classification) and general non-semisimple perfect groups for Problem 7.3
 - [todo] Turn the search results for five gates on six inputs into theorems that Lean checks
 - [doing] Independently check shortlisted research claims before proof or computation starts
 - [doing] Keep the outside frontier map current and widen it beyond one problem collection

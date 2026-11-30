@@ -6,3 +6,4 @@ import TruthMines.AdjacentDivisors.Questions
 import TruthMines.SphericalSoftPacking.Questions
 import TruthMines.PartialPetrial.PathExtension
 import TruthMines.PartialPetrial.Questions
+import TruthMines.PropertyD.Questions

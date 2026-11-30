@@ -1,0 +1,138 @@
+import TruthMines.Frontier
+import TruthMines.PropertyD.Defs
+import TruthMines.PropertyD.GaloisRing
+import TruthMines.PropertyD.Construction
+import TruthMines.PropertyD.Necessity
+import TruthMines.PropertyD.SimpleProducts
+
+/-!
+# Named Questions and Frontier for Property D in Finite Groups
+
+This module registers the settled theorems arising from Angsuman Das,
+*Finite groups with no two normal subgroups of the same order*, `arXiv:2611.36043v1` (2026)
+(building on Marius Tărnăuceanu's class `𝒢`, 2005, MR 2360443):
+
+## Settled
+1. `DasProblem7_1` — Complete positive resolution of Problem 7.1: for every positive integer `n`,
+   a non-cyclic finite group of order `n` with property `D` exists iff a non-nilpotent finite group
+   of order `n` exists.
+2. `PropertyDOrderCharacterization` — Explicit arithmetic characterization of those orders `n ≥ 1`
+   via Pazderski's condition (`∃ distinct primes p, q ∣ n, 1 ≤ k ≤ v_p(n), q ∣ p^k - 1`).
+3. `SimpleProductPropertyDCharacterization` — Complete characterization for direct products of
+   finite non-abelian simple groups (Problem 7.3, first concrete class): subset-product injectivity.
+4. `AlternatingTripleNotPropertyD` — Infinite family `A_m × A_{m!/2 - 1} × A_{m!/2}` (`m ≥ 5`)
+   showing pairwise distinct non-abelian simple factor orders do not suffice for property `D`.
+5. `QuasisimplePropertyDCharacterization` — Complete characterization for finite quasisimple
+   perfect groups (Problem 7.3): `HasPropertyD G ↔ IsCyclic (Subgroup.center G)`.
+6. `CentralExtSimpleProductPropertyDCharacterization` — Complete characterization for finite
+   central extensions `G` with `G / Z(G) ≃* ∏ i, S i` (`S i` finite non-abelian simple).
+
+## Open directions left outside this formalization
+- Problem 7.2: classification of finite solvable groups with property `D` (beyond cyclic Fitting
+  subgroup).
+- Problem 7.3 (general case): non-solvable groups and non-semisimple perfect groups outside central
+  extensions of direct products of finite non-abelian simple groups.
+-/
+
+set_option autoImplicit false
+
+namespace TruthMines.PropertyD
+
+/-! ## Settled questions -/
+
+/-- **Das Problem 7.1 (`arXiv:2611.36043v1`, Section 7)**:
+For every positive integer `n`, there exists a finite non-cyclic group of order `n` with property
+`D` if and only if there exists a finite non-nilpotent group of order `n`. -/
+@[open_question, search_keys "2611.36043" "Angsuman Das" "property D" "Problem 7.1"]
+def DasProblem7_1 : Prop :=
+  ∀ n : ℕ, n ≠ 0 →
+    ((∃ (G : Type) (_ : Group G) (_ : Finite G),
+        Nat.card G = n ∧ HasPropertyD G ∧ ¬ IsCyclic G) ↔
+     (∃ (G : Type) (_ : Group G) (_ : Finite G),
+        Nat.card G = n ∧ ¬ Group.IsNilpotent G))
+
+theorem dasProblem7_1_proved : DasProblem7_1 :=
+  fun _ hn => das_problem_7_1 hn
+
+/-- **Arithmetic Characterization of Non-Cyclic Property-`D` Orders (`arXiv:2611.36043v1`, Problem 7.1)**:
+For every positive integer `n`, there exists a finite non-cyclic group of order `n` with property
+`D` if and only if `PazderskiCondition n` holds. -/
+@[open_question, search_keys "2611.36043" "Pazderski" "property D"]
+def PropertyDOrderCharacterization : Prop :=
+  ∀ n : ℕ, n ≠ 0 →
+    ((∃ (G : Type) (_ : Group G) (_ : Finite G),
+        Nat.card G = n ∧ HasPropertyD G ∧ ¬ IsCyclic G) ↔
+     PazderskiCondition n)
+
+theorem propertyDOrderCharacterization_proved : PropertyDOrderCharacterization :=
+  fun _ hn => hasPropertyD_noncyclic_order_iff hn
+
+/-- **Problem 7.3 (Direct Products of Non-Abelian Simple Groups)**:
+A finite direct product `∏ i, S i` of finite non-abelian simple groups has property `D` if and only
+if the subset-product map `I ↦ ∏ i ∈ I, Nat.card (S i)` is injective on `Finset ι`. -/
+@[open_question, search_keys "2611.36043" "Problem 7.3" "direct product" "simple"]
+def SimpleProductPropertyDCharacterization : Prop :=
+  ∀ (ι : Type) [Fintype ι] [DecidableEq ι]
+    (S : ι → Type) [∀ i, Group (S i)] [∀ i, Finite (S i)],
+    (∀ i, IsSimpleGroup (S i)) →
+    (∀ i, ¬ IsMulCommutative (S i)) →
+    (HasPropertyD (∀ i, S i) ↔
+      Function.Injective (fun I : Finset ι => ∏ i ∈ I, Nat.card (S i)))
+
+theorem simpleProductPropertyDCharacterization_proved :
+    SimpleProductPropertyDCharacterization :=
+  fun _ _ _ _ _ _ hsimple hnonab =>
+    hasPropertyD_pi_nonabelian_simple_iff hsimple hnonab
+
+/-- **Pairwise Distinct Factor Orders Do Not Suffice (Problem 7.3)**:
+For every `m ≥ 5`, `A_m × A_{m!/2 - 1} × A_{m!/2}` is a direct product of three finite non-abelian
+simple groups with pairwise distinct orders that fails property `D`. -/
+@[open_question, search_keys "2611.36043" "Problem 7.3" "alternating"]
+def AlternatingTripleNotPropertyD : Prop :=
+  ∀ m : ℕ, 5 ≤ m →
+    (∀ i : Fin 3, IsSimpleGroup (altTriple m i) ∧ ¬ IsMulCommutative (altTriple m i)) ∧
+    Function.Injective (fun i : Fin 3 => Nat.card (altTriple m i)) ∧
+    ¬ HasPropertyD (∀ i : Fin 3, altTriple m i)
+
+theorem alternatingTripleNotPropertyD_proved : AlternatingTripleNotPropertyD :=
+  fun _ hm => alternating_triple_not_hasPropertyD hm
+
+/-- **Problem 7.3 (Quasisimple Perfect Groups)**:
+A finite perfect group `G` (`commutator G = ⊤`) whose central quotient `G ⧸ Z(G)` is simple has
+property `D` if and only if its center `Z(G)` is cyclic. -/
+@[open_question, search_keys "2611.36043" "Problem 7.3" "quasisimple" "perfect"]
+def QuasisimplePropertyDCharacterization : Prop :=
+  ∀ (G : Type) [Group G] [Finite G],
+    commutator G = ⊤ → IsSimpleGroup (G ⧸ Subgroup.center G) →
+    (HasPropertyD G ↔ IsCyclic (Subgroup.center G))
+
+theorem quasisimplePropertyDCharacterization_proved : QuasisimplePropertyDCharacterization :=
+  fun _ _ _ hperf hsimple => hasPropertyD_quasisimple_iff hperf hsimple
+
+/-- **Problem 7.3 (Central Extensions of Direct Products of Non-Abelian Simple Groups)**:
+Exact arithmetic characterization of property `D` for every finite group `G` whose central quotient
+`G ⧸ Z(G)` is isomorphic to a finite direct product of finite non-abelian simple groups. -/
+@[open_question, search_keys "2611.36043" "Problem 7.3" "central extension"]
+def CentralExtSimpleProductPropertyDCharacterization : Prop :=
+  ∀ (G : Type) [Group G] [Finite G]
+    (ι : Type) [Fintype ι] [DecidableEq ι]
+    (S : ι → Type) [∀ i, Group (S i)] [∀ i, Finite (S i)],
+    (∀ i, IsSimpleGroup (S i)) →
+    (∀ i, ¬ IsMulCommutative (S i)) →
+    ∀ e : G ⧸ Subgroup.center G ≃* ∀ i, S i,
+      let π : G →* ∀ i, S i := e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center G))
+      let G_of : Finset ι → Subgroup G := fun I => (coordSubgroup I).comap π
+      let E_of : Finset ι → Subgroup G := fun I => ⁅G_of I, G_of I⁆
+      HasPropertyD G ↔
+        ∀ (I₁ I₂ : Finset ι) (C₁ C₂ : Subgroup G),
+          E_of I₁ ⊓ Subgroup.center G ≤ C₁ → C₁ ≤ Subgroup.center G →
+          E_of I₂ ⊓ Subgroup.center G ≤ C₂ → C₂ ≤ Subgroup.center G →
+          Nat.card C₁ * ∏ i ∈ I₁, Nat.card (S i) = Nat.card C₂ * ∏ i ∈ I₂, Nat.card (S i) →
+          I₁ = I₂ ∧ C₁ = C₂
+
+theorem centralExtSimpleProductPropertyDCharacterization_proved :
+    CentralExtSimpleProductPropertyDCharacterization :=
+  fun _ _ _ _ _ _ _ _ _ hsimple hnonab e =>
+    hasPropertyD_central_ext_pi_simple_iff hsimple hnonab e
+
+end TruthMines.PropertyD
