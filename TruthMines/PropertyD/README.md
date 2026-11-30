@@ -29,10 +29,11 @@ We prove exact characterizations in Lean 4 for three concrete classes:
 - **Pairwise distinct factor orders do not suffice (`alternating_triple_not_hasPropertyD`)**: For every $m \ge 5$, setting $N = m!/2$, the alternating groups $A_m, A_{N-1}, A_N$ are finite non-abelian simple groups with strictly increasing orders $|A_m| < |A_{N-1}| < |A_N|$ (since $m!/2 \ge 12m > m + 1$), yet $|A_m| \cdot |A_{N-1}| = |A_N|$, so $A_m \times A_{N-1} \times A_N$ fails property $\mathcal{D}$ (smallest member of this formalized family: $A_5 \times A_{59} \times A_{60}$).
 - **Central extensions of direct products of non-abelian simple groups (`hasPropertyD_central_ext_pi_simple_iff`)**: For any finite group $G$ with $G/Z(G) \cong \prod_{i \in \iota} S_i$ ($S_i$ finite non-abelian simple, with no perfection assumption required on $G$), letting $G_I$ be the preimage of the $I$-coordinate subproduct and $E_I = [G_I, G_I]$, every normal subgroup has the unique form $E_I C$ (subgroup join $E_I \vee C$, with $E_I \cap Z(G) \le C \le Z(G)$) of order $|C| \cdot \prod_{i \in I} |S_i|$. Hence $G$ has property $\mathcal{D}$ if and only if $(I, C) \mapsto |C| \cdot \prod_{i \in I} |S_i|$ is injective on admissible pairs.
 - **Quasisimple perfect groups (`hasPropertyD_quasisimple_iff`)**: A finite perfect group $G$ ($[G, G] = G$) with simple central quotient $G/Z(G)$ has property $\mathcal{D}$ if and only if $Z(G)$ is cyclic.
+- **Infinite family of centerless non-semisimple perfect groups (`PerfectSemidirect.lean`, `exists_centerless_nonsemisimple_perfect_propertyD`)**: For every odd integer $n \ge 5$, let $V_n = \{ v : \mathrm{Fin}\ n \to \mathbb{F}_2 \mid \sum_i v_i = 0 \}$ be the $(n-1)$-dimensional deleted permutation module over $\mathbb{F}_2$. We prove in Lean 4 that $G_n = V_n \rtimes A_n$ (order $2^{n-1} \cdot n!/2$, starting at order $960$ for $n = 5$) has only three normal subgroups ($\{1\}, V_n, G_n$), satisfies property $\mathcal{D}$, is perfect ($[G_n, G_n] = G_n$) and centerless ($Z(G_n) = \{1\}$), and has the nontrivial abelian minimal normal subgroup $V_n$ (putting it strictly outside all central extensions of direct products of finite non-abelian simple groups).
 
 *External remarks (outside the Lean-verified theorems) and verification scope for Problem 7.3:*
 - Among all triples of finite non-abelian simple groups with pairwise distinct orders, an external check in GAP 4.12.1 over all non-abelian simple group orders $\le 181{,}440$ identifies $A_6 \times \mathrm{PSL}(2,8) \times A_9$ (where $360 \cdot 504 = 181{,}440$, total order $32{,}920{,}473{,}600$) as the minimum-order counterexample; this minimality statement is not formalized in Lean.
-- The Lean theorems settle direct products of finite non-abelian simple groups, quasisimple perfect groups, and all central extensions with $G/Z(G) \cong \prod S_i$. Individual non-semisimple perfect groups can still be handled by Remark 5.2 (for example, the centerless order-960 group $\mathbb{F}_4^2 \rtimes \mathrm{SL}_2(\mathbb{F}_4)$, which has unique minimal normal subgroup $\mathbb{F}_4^2$ and simple quotient $\mathrm{SL}_2(\mathbb{F}_4) \cong A_5$; external remark, not formalized in Lean). The general classification of non-solvable groups and non-semisimple perfect groups with property $\mathcal{D}$ remains open.
+- The Lean theorems settle direct products of finite non-abelian simple groups, quasisimple perfect groups, all central extensions with $G/Z(G) \cong \prod S_i$, and the infinite centerless non-semisimple perfect family $V_n \rtimes A_n$ (odd $n \ge 5$, starting at order $960$). The general classification of all non-solvable groups and non-semisimple perfect groups with property $\mathcal{D}$ remains open.
 
 ### 3. Solvable Property-$\mathcal{D}$ Family Escaping All Four Criteria (`SolvableEscape.lean`)
 In Section 7 of `arXiv:2611.36043v1` (motivating Problem 7.2), Das verified via GAP/SageMath that all 88 non-supersolvable property-$\mathcal{D}$ groups of order $< 200$ satisfy at least one of his four structural criteria: Proposition 4.1 (all Sylow subgroups cyclic), Theorem 5.1 (Case 1) / Remark 5.2 (nontrivial proper normal Hall subgroup), Theorem 5.1 (Case 2) / Theorem 6.1 (unique minimal normal subgroup, which holds for every Frobenius group with minimal normal Frobenius kernel), or Theorem 5.4 (a minimal normal subgroup $N$ whose order divides no normal subgroup meeting $N$ trivially).
@@ -53,7 +54,8 @@ We prove (`TruthMines.PropertyD.exists_solvable_propertyD_escaping_das_criteria`
 4. **`Necessity.lean`** — Self-contained elementary proof of Pazderski's necessity direction `(2) → (3)` using no transfer or character theory: (i) a fixed-point orbit lemma (`IsPGroup.card_modEq_card_fixedPoints`) proves any prime-order $q \neq p$ automorphism of a $p$-group of order $p^a$ satisfies $q \mid p^k - 1$ for some $1 \le k \le a$; (ii) under `¬ PazderskiCondition (Nat.card G)`, every normal $p$-subgroup $P \trianglelefteq G$ has $p$-group centralizer quotient $G / C_G(P)$; (iii) strong induction eliminates nontrivial proper normal subgroups; (iv) the Schmidt–Iwasawa maximal-subgroup intersection counting argument eliminates finite simple minimal counterexamples.
 5. **`SimpleProducts.lean`** — Proves the Problem 7.3 characterizations (`hasPropertyD_pi_nonabelian_simple_iff`, `alternating_triple_not_hasPropertyD`, `hasPropertyD_central_ext_pi_simple_iff`, `hasPropertyD_quasisimple_iff`).
 6. **`SolvableEscape.lean`** — Reuses `exists_irred_factor_cyclotomicPrime` from `GaloisRing.lean` to construct the uniform Frobenius–Galois semidirect product family, classifies all normal subgroups as $G$ or $V_T \rtimes A_S$ ($S \subseteq T$) via coordinate-averaging and odd-power projection, and instantiates $(5, 17, 11)$ to show that the `< 200` coverage by Das's four criteria does not extend to all finite solvable groups (`exists_solvable_propertyD_escaping_das_criteria`, `exists_solvable_propertyD_escaping_all_das_criteria`).
-7. **`Questions.lean`** — Registers the 7 settled theorems (`DasProblem7_1`, `PropertyDOrderCharacterization`, `SimpleProductPropertyDCharacterization`, `AlternatingTripleNotPropertyD`, `QuasisimplePropertyDCharacterization`, `CentralExtSimpleProductPropertyDCharacterization`, `SolvablePropertyDEscapesDasCriteria`) with `search_keys` for `#frontier` and `#frontier_json`.
+7. **`PerfectSemidirect.lean`** — Proves irreducibility and faithfulness of the deleted permutation module $V_n = \{ v : \mathrm{Fin}\ n \to \mathbb{F}_2 \mid \sum v_i = 0 \}$ under $A_n$ for every odd $n \ge 5$, classifies all normal subgroups of $G_n = V_n \rtimes A_n$ as $\{1\}, V_n, G_n$, and establishes an infinite family of finite centerless non-semisimple perfect groups with property $\mathcal{D}$ of order $2^{n-1} \cdot n!/2$ (`exists_centerless_nonsemisimple_perfect_propertyD`).
+8. **`Questions.lean`** — Registers the 8 settled theorems (`DasProblem7_1`, `PropertyDOrderCharacterization`, `SimpleProductPropertyDCharacterization`, `AlternatingTripleNotPropertyD`, `QuasisimplePropertyDCharacterization`, `CentralExtSimpleProductPropertyDCharacterization`, `SolvablePropertyDEscapesDasCriteria`, `CenterlessNonSemisimplePerfectPropertyDFamily`) with `search_keys` for `#frontier` and `#frontier_json`.
 
 ## Prior-art Check
 
@@ -77,7 +79,8 @@ python3 tools/verify_lean.py --json \
   TruthMines/PropertyD/Construction.lean \
   TruthMines/PropertyD/Necessity.lean \
   TruthMines/PropertyD/SimpleProducts.lean \
-  TruthMines/PropertyD/SolvableEscape.lean
+  TruthMines/PropertyD/SolvableEscape.lean \
+  TruthMines/PropertyD/PerfectSemidirect.lean
 python3 tools/verify_lean.py --json \
   TruthMines/PropertyD/Questions.lean \
   --theorem TruthMines.PropertyD.dasProblem7_1_proved \
@@ -86,7 +89,8 @@ python3 tools/verify_lean.py --json \
   --theorem TruthMines.PropertyD.alternatingTripleNotPropertyD_proved \
   --theorem TruthMines.PropertyD.quasisimplePropertyDCharacterization_proved \
   --theorem TruthMines.PropertyD.centralExtSimpleProductPropertyDCharacterization_proved \
-  --theorem TruthMines.PropertyD.solvablePropertyDEscapesDasCriteria_proved
+  --theorem TruthMines.PropertyD.solvablePropertyDEscapesDasCriteria_proved \
+  --theorem TruthMines.PropertyD.centerlessNonSemisimplePerfectPropertyDFamily_proved
 lake env lean --stdin <<'EOF'
 import TruthMines
 #frontier

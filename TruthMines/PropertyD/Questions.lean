@@ -5,6 +5,7 @@ import TruthMines.PropertyD.Construction
 import TruthMines.PropertyD.Necessity
 import TruthMines.PropertyD.SimpleProducts
 import TruthMines.PropertyD.SolvableEscape
+import TruthMines.PropertyD.PerfectSemidirect
 
 /-!
 # Named Questions and Frontier for Property D in Finite Groups
@@ -162,5 +163,24 @@ theorem solvablePropertyDEscapesDasCriteria_proved : SolvablePropertyDEscapesDas
   obtain ⟨G, hGrp, hFin, _, hsolv, hD, h1, h2, h3, h4⟩ :=
     exists_solvable_propertyD_escaping_all_das_criteria
   exact ⟨G, hGrp, hFin, hsolv, hD, h1, h2, h3, h4⟩
+
+/-- **Problem 7.3 (Infinite Family of Centerless Non-Semisimple Perfect Property-`D` Groups)**:
+For every odd integer `n ≥ 5`, there exists a finite centerless perfect group `G` of order
+`2^(n - 1) * (n! / 2)` (realized by `V_n ⋊ A_n`, starting at order `960` for `n = 5`) with
+property `D` and a nontrivial abelian normal subgroup (hence outside all central extensions of
+direct products of finite non-abelian simple groups). -/
+@[open_question, search_keys "2611.36043" "Problem 7.3" "perfect" "non-semisimple"]
+def CenterlessNonSemisimplePerfectPropertyDFamily : Prop :=
+  ∀ n : ℕ, 5 ≤ n → Odd n →
+    ∃ (G : Type) (_ : Group G) (_ : Finite G),
+      Nat.card G = 2 ^ (n - 1) * (n.factorial / 2) ∧
+      HasPropertyD G ∧
+      commutator G = ⊤ ∧
+      Subgroup.center G = ⊥ ∧
+      ∃ V : Subgroup G, V.Normal ∧ V ≠ ⊥ ∧ IsMulCommutative V
+
+theorem centerlessNonSemisimplePerfectPropertyDFamily_proved :
+    CenterlessNonSemisimplePerfectPropertyDFamily :=
+  fun n hn hodd => exists_centerless_nonsemisimple_perfect_propertyD n hn hodd
 
 end TruthMines.PropertyD
