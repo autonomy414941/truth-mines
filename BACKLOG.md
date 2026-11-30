@@ -1,3 +1,4 @@
-- [waiting] Publish the proof that 35336848261 is the least number with value 8 in OEIS A251758: send it to Formal Conjectures and to OEIS after the check against the upstream declaration passes?
+- [waiting] Publish the verified OEIS A251758 proofs (m=8 = 35336848261, upstream kernel bridge passed in a467b72, plus m=1..29 including m=24 = 14422893781144475428099 in 0ff1b32): open a Formal Conjectures PR and/or submit to OEIS?
 - [doing] Prove that a separation of MC from qMC needs at least three nonquadratic gates
+- [doing] Scout cross-domain counterexamples and new formal-conjectures proof engines
 - [todo] Turn the search results for five gates on six inputs into theorems that Lean checks
