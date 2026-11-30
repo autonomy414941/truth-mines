@@ -8,3 +8,4 @@ import TruthMines.PartialPetrial.PathExtension
 import TruthMines.PartialPetrial.Questions
 import TruthMines.PartialPetrial.SchurCorank
 import TruthMines.PropertyD.Questions
+import TruthMines.PolytopeInvariants.Questions
