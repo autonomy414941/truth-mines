@@ -564,6 +564,149 @@ class IndexFormalConjecturesTests(unittest.TestCase):
             self.assertEqual([r.declaration for r in from_worktree], ["OeisA251758.localClaim"])
             self.assertIsNone(from_worktree[0].source_commit)
 
+    def test_matches_upstream_github_prs_and_issues_without_prefix_collisions(self) -> None:
+        self.assertEqual(
+            indexer._parse_github_owner_repo("https://github.com/google-deepmind/formal-conjectures.git"),
+            ("google-deepmind", "formal-conjectures"),
+        )
+        self.assertEqual(
+            indexer._parse_github_owner_repo("git@github.com:google-deepmind/formal-conjectures.git"),
+            ("google-deepmind", "formal-conjectures"),
+        )
+        self.assertEqual(
+            indexer._parse_github_owner_repo("google-deepmind/formal-conjectures"),
+            ("google-deepmind", "formal-conjectures"),
+        )
+        self.assertIsNone(indexer._parse_github_owner_repo("https://example.invalid/a/b.git"))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            files = {
+                "FormalConjectures/OEIS/251758.lean": (
+                    "namespace OeisA251758\n"
+                    "@[category research open, question, AMS 11]\n"
+                    "theorem conjecture : True := by sorry\n"
+                    "end OeisA251758\n"
+                ),
+                "FormalConjectures/OEIS/25.lean": (
+                    "namespace OeisA25\n"
+                    "@[category research open, question, AMS 11]\n"
+                    "theorem conjecture : True := by sorry\n"
+                    "end OeisA25\n"
+                ),
+                "FormalConjectures/OEIS/224.lean": (
+                    "namespace OeisA224\n"
+                    "@[category research open, AMS 11]\n"
+                    "theorem conjecture : True := by sorry\n"
+                    "end OeisA224\n"
+                ),
+                "FormalConjectures/ErdosProblems/602.lean": (
+                    "namespace Erdos602\n"
+                    "@[category research open, AMS 5]\n"
+                    "theorem conjecture : True := by sorry\n"
+                    "end Erdos602\n"
+                ),
+                "FormalConjectures/ErdosProblems/60.lean": (
+                    "namespace Erdos60\n"
+                    "@[category research open, AMS 5]\n"
+                    "theorem conjecture : True := by sorry\n"
+                    "end Erdos60\n"
+                ),
+            }
+            for rel, content in files.items():
+                p = root / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(content, encoding="utf-8")
+
+            activity_path = root / "activity.json"
+            activity_items = [
+                indexer.UpstreamActivityItem(
+                    number=8297,
+                    kind="pr",
+                    state="open",
+                    title="feat(OEIS/251758): link Lean 4 formal proof of OeisA251758.conjecture",
+                    url="https://github.com/google-deepmind/formal-conjectures/pull/8297",
+                    files=("FormalConjectures/OEIS/251758.lean",),
+                    head_ref="feat/oeis-251758",
+                ),
+                indexer.UpstreamActivityItem(
+                    number=8766,
+                    kind="issue",
+                    state="open",
+                    title="OEIS A000224 (Ordowski): partial search",
+                    url="https://github.com/google-deepmind/formal-conjectures/issues/8766",
+                ),
+                indexer.UpstreamActivityItem(
+                    number=9001,
+                    kind="issue",
+                    state="open",
+                    title="Discussion of Erdős Problem #602",
+                    url="https://github.com/google-deepmind/formal-conjectures/issues/9001",
+                ),
+            ]
+            indexer.save_github_activity(activity_path, activity_items, repo="google-deepmind/formal-conjectures")
+
+            # Without activity flags, upstream fields remain None (unchecked).
+            unchecked = indexer.index_repository(root)
+            self.assertTrue(all(r.upstream_prs is None and r.upstream_issues is None for r in unchecked))
+
+            # CLI with --github-activity-json attaches exact matches without prefix collisions.
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = indexer.main(["--root", str(root), "--github-activity-json", str(activity_path)])
+            self.assertEqual(rc, 0)
+            by_path = {
+                row["path"]: row
+                for row in (json.loads(line) for line in buf.getvalue().splitlines() if line.strip())
+            }
+            self.assertEqual([m["number"] for m in by_path["FormalConjectures/OEIS/251758.lean"]["upstream_prs"]], [8297])
+            self.assertIn("file_path", by_path["FormalConjectures/OEIS/251758.lean"]["upstream_prs"][0]["matched_by"])
+            self.assertEqual(by_path["FormalConjectures/OEIS/25.lean"]["upstream_prs"], [])
+            self.assertEqual(by_path["FormalConjectures/OEIS/25.lean"]["upstream_issues"], [])
+            self.assertEqual([m["number"] for m in by_path["FormalConjectures/OEIS/224.lean"]["upstream_issues"]], [8766])
+            self.assertEqual([m["number"] for m in by_path["FormalConjectures/ErdosProblems/602.lean"]["upstream_issues"]], [9001])
+            self.assertEqual(by_path["FormalConjectures/ErdosProblems/60.lean"]["upstream_issues"], [])
+
+            # --only-untouched keeps only records with zero matched PRs and issues.
+            buf_untouched = io.StringIO()
+            with contextlib.redirect_stdout(buf_untouched):
+                rc_u = indexer.main([
+                    "--root", str(root),
+                    "--github-activity-json", str(activity_path),
+                    "--only-untouched",
+                ])
+            self.assertEqual(rc_u, 0)
+            untouched_paths = [
+                json.loads(line)["path"]
+                for line in buf_untouched.getvalue().splitlines()
+                if line.strip()
+            ]
+            self.assertEqual(
+                untouched_paths,
+                ["FormalConjectures/ErdosProblems/60.lean", "FormalConjectures/OEIS/25.lean"],
+            )
+
+            # --summary includes upstream activity counts when checked.
+            buf_sum = io.StringIO()
+            with contextlib.redirect_stdout(buf_sum):
+                rc_s = indexer.main([
+                    "--root", str(root),
+                    "--github-activity-json", str(activity_path),
+                    "--summary",
+                ])
+            self.assertEqual(rc_s, 0)
+            summary = json.loads(buf_sum.getvalue())
+            self.assertEqual(summary["with_upstream_pr"], 1)
+            self.assertEqual(summary["with_upstream_issue"], 2)
+            self.assertEqual(summary["with_upstream_activity"], 3)
+            self.assertEqual(summary["untouched_upstream"], 2)
+
+            # --only-untouched without activity input returns exit code 2.
+            err_buf = io.StringIO()
+            with contextlib.redirect_stderr(err_buf):
+                rc_bad = indexer.main(["--root", str(root), "--only-untouched"])
+            self.assertEqual(rc_bad, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

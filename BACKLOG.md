@@ -1,5 +1,4 @@
 - [doing] Prove that a separation of MC from qMC needs at least three nonquadratic gates
-- [doing] Add upstream GitHub PR and issue screening to tools/index_formal_conjectures.py
 - [doing] Scout cross-domain counterexamples and new formal-conjectures proof engines
 - [todo] Turn the search results for five gates on six inputs into theorems that Lean checks
 - [todo] Decide how the project checks for prior work: when, where, by whom, and where the result is recorded
