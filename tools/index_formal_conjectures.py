@@ -14,7 +14,9 @@ import dataclasses
 import json
 import pathlib
 import re
+import subprocess
 import sys
+from urllib.parse import urlsplit, urlunsplit
 
 ATTR_START_RE = re.compile(r"@\[")
 CATEGORY_RE = re.compile(r"\bcategory\s+([^,\]]+)")
@@ -54,6 +56,48 @@ class ConjectureRecord:
     is_question: bool
     ams: tuple[int, ...]
     has_sorry: bool
+    source_repo: str | None = None
+    source_commit: str | None = None
+
+
+def _sanitize_remote_url(raw_url: str) -> str | None:
+    url = raw_url.strip()
+    if not url:
+        return None
+    if url.startswith(("http://", "https://", "ssh://")):
+        parts = urlsplit(url)
+        host = parts.hostname or ""
+        if not host:
+            return None
+        netloc = f"{host}:{parts.port}" if parts.port else host
+        return urlunsplit((parts.scheme, netloc, parts.path, "", ""))
+    if url.startswith("git@"):
+        return url
+    return None
+
+
+def detect_git_provenance(repo_root: pathlib.Path) -> tuple[str | None, str | None]:
+    """Detect sanitized upstream remote URL and HEAD commit SHA from a git checkout."""
+    def _run_git(*git_args: str) -> str | None:
+        try:
+            proc = subprocess.run(
+                ["git", "-C", str(repo_root), *git_args],
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
+            )
+        except OSError:
+            return None
+        if proc.returncode != 0:
+            return None
+        out = proc.stdout.strip()
+        return out or None
+
+    commit = _run_git("rev-parse", "HEAD")
+    raw_remote = _run_git("remote", "get-url", "origin")
+    repo = _sanitize_remote_url(raw_remote) if raw_remote else None
+    return repo, commit
 
 
 def _mask_comments_preserve_lines(text: str) -> str:
@@ -338,11 +382,17 @@ def index_repository(
     source: str | None = None,
     ams_code: int | None = None,
     questions_only: bool = False,
+    source_repo: str | None = None,
+    source_commit: str | None = None,
 ) -> list[ConjectureRecord]:
     """Scan `<repo_root>/FormalConjectures` and return matching records."""
     conjectures_dir = repo_root / "FormalConjectures"
     if not conjectures_dir.is_dir():
         raise FileNotFoundError(f"FormalConjectures directory not found under {repo_root}")
+
+    detected_repo, detected_commit = detect_git_provenance(repo_root)
+    resolved_repo = source_repo if source_repo is not None else detected_repo
+    resolved_commit = source_commit if source_commit is not None else detected_commit
 
     all_records: list[ConjectureRecord] = []
     for path in sorted(conjectures_dir.rglob("*.lean")):
@@ -358,7 +408,13 @@ def index_repository(
                 continue
             if questions_only and not rec.is_question:
                 continue
-            all_records.append(rec)
+            all_records.append(
+                dataclasses.replace(
+                    rec,
+                    source_repo=resolved_repo,
+                    source_commit=resolved_commit,
+                )
+            )
 
     all_records.sort(key=lambda r: (r.path, r.line))
     return all_records
@@ -369,7 +425,9 @@ def summarize(records: list[ConjectureRecord]) -> dict[str, object]:
     by_source = Counter(r.source for r in records)
     by_ams = Counter(code for r in records for code in r.ams)
     unique_files = len({r.path for r in records})
-    return {
+    repos = sorted({r.source_repo for r in records if r.source_repo})
+    commits = sorted({r.source_commit for r in records if r.source_commit})
+    summary: dict[str, object] = {
         "statements": len(records),
         "files": unique_files,
         "questions": sum(1 for r in records if r.is_question),
@@ -378,6 +436,11 @@ def summarize(records: list[ConjectureRecord]) -> dict[str, object]:
         "by_source": dict(by_source.most_common()),
         "top_ams": {str(k): v for k, v in by_ams.most_common(20)},
     }
+    if len(repos) == 1:
+        summary["source_repo"] = repos[0]
+    if len(commits) == 1:
+        summary["source_commit"] = commits[0]
+    return summary
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -398,6 +461,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--source", help="Filter by top-level source directory (for example ErdosProblems).")
     parser.add_argument("--ams", type=int, help="Filter by AMS 2020 two-digit subject code.")
     parser.add_argument("--questions-only", action="store_true", help="Keep only statements tagged `question`.")
+    parser.add_argument("--source-repo", help="Override upstream repository URL stored in records.")
+    parser.add_argument("--source-commit", help="Override upstream commit SHA stored in records.")
     parser.add_argument("--summary", action="store_true", help="Print JSON summary counts instead of JSONL.")
     parser.add_argument("--output", type=pathlib.Path, help="Write output to this file instead of stdout.")
     return parser
@@ -411,6 +476,8 @@ def main(argv: list[str] | None = None) -> int:
         source=args.source,
         ams_code=args.ams,
         questions_only=args.questions_only,
+        source_repo=args.source_repo,
+        source_commit=args.source_commit,
     )
 
     if args.summary:

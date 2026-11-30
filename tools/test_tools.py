@@ -7,6 +7,7 @@ import json
 import os
 import pathlib
 import stat
+import subprocess
 import tempfile
 import textwrap
 import unittest
@@ -216,6 +217,62 @@ class IndexFormalConjecturesTests(unittest.TestCase):
             self.assertEqual(summary["statements"], 2)
             self.assertEqual(summary["files"], 1)
             self.assertEqual(summary["by_category"], {"research open": 1, "research solved": 1})
+
+    def test_records_upstream_repo_and_commit_provenance(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            target = root / "FormalConjectures" / "OEIS" / "251758.lean"
+            target.parent.mkdir(parents=True)
+            target.write_text(
+                "namespace OeisA251758\n"
+                "@[category research open, question, AMS 11]\n"
+                "theorem conjecture : True := by sorry\n"
+                "end OeisA251758\n",
+                encoding="utf-8",
+            )
+            subprocess.run(["git", "-C", str(root), "init", "-q"], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.email", "test@example.invalid"], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.name", "Test"], check=True)
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(root),
+                    "remote",
+                    "add",
+                    "origin",
+                    "https://token-user:secret-pass@github.com/google-deepmind/formal-conjectures.git",
+                ],
+                check=True,
+            )
+            subprocess.run(["git", "-C", str(root), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-q", "-m", "init"], check=True)
+            head_sha = subprocess.check_output(
+                ["git", "-C", str(root), "rev-parse", "HEAD"], text=True
+            ).strip()
+
+            records = indexer.index_repository(root)
+            self.assertEqual(len(records), 1)
+            self.assertEqual(
+                records[0].source_repo,
+                "https://github.com/google-deepmind/formal-conjectures.git",
+            )
+            self.assertEqual(records[0].source_commit, head_sha)
+
+            summary = indexer.summarize(records)
+            self.assertEqual(
+                summary["source_repo"],
+                "https://github.com/google-deepmind/formal-conjectures.git",
+            )
+            self.assertEqual(summary["source_commit"], head_sha)
+
+            overridden = indexer.index_repository(
+                root,
+                source_repo="https://example.invalid/custom.git",
+                source_commit="0123456789abcdef",
+            )
+            self.assertEqual(overridden[0].source_repo, "https://example.invalid/custom.git")
+            self.assertEqual(overridden[0].source_commit, "0123456789abcdef")
 
 
 if __name__ == "__main__":
