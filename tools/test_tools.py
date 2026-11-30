@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Tests for tools/verify_lean.py and tools/index_formal_conjectures.py."""
+
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import stat
+import tempfile
+import textwrap
+import unittest
+
+import index_formal_conjectures as indexer
+import verify_lean as verifier
+
+
+def _write_fake_lean(directory: pathlib.Path, stdout_text: str, exit_code: int = 0) -> pathlib.Path:
+    script = directory / "fake_lean.py"
+    script.write_text(
+        textwrap.dedent(
+            f"""\
+            #!/usr/bin/env python3
+            import sys
+            if "--version" in sys.argv:
+                print("Lean (version 4.33.1, fake)")
+                raise SystemExit(0)
+            sys.stdout.write({stdout_text!r})
+            raise SystemExit({exit_code})
+            """
+        ),
+        encoding="utf-8",
+    )
+    script.chmod(script.stat().st_mode | stat.S_IXUSR)
+    return script
+
+
+class VerifyLeanTests(unittest.TestCase):
+    def test_inspects_scoped_theorems_and_ignores_private_and_comments(self) -> None:
+        source = textwrap.dedent(
+            """\
+            /-
+            theorem commented_out : True := trivial
+            /- nested theorem also_commented : True := trivial -/
+            -/
+            import Mathlib.Data.Nat.Prime.Basic
+            -- theorem line_commented : True := trivial
+
+            namespace QuadraticCircuits
+            section Helpers
+            private theorem helper : True := trivial
+            theorem main_bound : True := trivial
+            end Helpers
+            lemma corollary.part_a : True := trivial
+            theorem _root_.global_fact : True := trivial
+            end QuadraticCircuits
+            """
+        )
+        info = verifier.inspect_lean_source(source)
+        self.assertEqual(info.imports, ("Mathlib.Data.Nat.Prime.Basic",))
+        self.assertEqual(info.broad_imports, ())
+        self.assertEqual(
+            info.theorems,
+            (
+                "QuadraticCircuits.main_bound",
+                "QuadraticCircuits.corollary.part_a",
+                "global_fact",
+            ),
+        )
+
+    def test_rejects_broad_mathlib_import_unless_allowed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            lean_file = root / "broad.lean"
+            lean_file.write_text("public import Mathlib\ntheorem t : True := trivial\n", encoding="utf-8")
+            fake_lean = _write_fake_lean(root, "'t' does not depend on any axioms\n")
+
+            blocked = verifier.verify_file(lean_file, lean_bin=str(fake_lean), standalone=True)
+            self.assertFalse(blocked.passed)
+            self.assertEqual(blocked.broad_imports, ("Mathlib",))
+
+            allowed = verifier.verify_file(
+                lean_file,
+                lean_bin=str(fake_lean),
+                allow_broad_mathlib=True,
+                standalone=True,
+            )
+            self.assertTrue(allowed.passed)
+            self.assertEqual(allowed.axioms, {"t": []})
+
+    def test_accepts_standard_axioms_and_rejects_sorry_or_compiler_axioms(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            lean_file = root / "sample.lean"
+            lean_file.write_text("theorem ok : True := trivial\n", encoding="utf-8")
+
+            good_lean = _write_fake_lean(
+                root,
+                "'ok' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+            )
+            res_ok = verifier.verify_file(lean_file, lean_bin=str(good_lean), standalone=True)
+            self.assertTrue(res_ok.passed)
+            self.assertEqual(res_ok.axioms, {"ok": ["propext", "Classical.choice", "Quot.sound"]})
+
+            sorry_lean = _write_fake_lean(
+                root,
+                "'ok' depends on axioms: [propext, sorryAx]\n",
+            )
+            res_sorry = verifier.verify_file(lean_file, lean_bin=str(sorry_lean), standalone=True)
+            self.assertFalse(res_sorry.passed)
+            self.assertEqual(res_sorry.disallowed_axioms, {"ok": ["sorryAx"]})
+
+            native_lean = _write_fake_lean(
+                root,
+                "'ok' depends on axioms: [Lean.ofReduceBool, Lean.trustCompiler]\n",
+            )
+            res_native = verifier.verify_file(lean_file, lean_bin=str(native_lean), standalone=True)
+            self.assertFalse(res_native.passed)
+            self.assertEqual(
+                res_native.disallowed_axioms,
+                {"ok": ["Lean.ofReduceBool", "Lean.trustCompiler"]},
+            )
+
+    def test_rejects_file_without_public_theorems_by_default(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            lean_file = root / "defs_only.lean"
+            lean_file.write_text("private theorem hidden : True := trivial\n", encoding="utf-8")
+            fake_lean = _write_fake_lean(root, "")
+
+            res = verifier.verify_file(lean_file, lean_bin=str(fake_lean), standalone=True)
+            self.assertFalse(res.passed)
+
+
+class IndexFormalConjecturesTests(unittest.TestCase):
+    def test_parses_multiline_attributes_namespaces_ams_and_sorry(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            target = root / "FormalConjectures" / "ErdosProblems" / "sample.lean"
+            target.parent.mkdir(parents=True)
+            target.write_text(
+                textwrap.dedent(
+                    """\
+                    module
+                    public import FormalConjecturesUtil
+                    @[expose] public section
+                    namespace Arxiv.«2211.10788»
+
+                    /--
+                    @[category research open, AMS 99]
+                    theorem inside_docstring : True := sorry
+                    -/
+                    @[category research open, question, AMS 11 5]
+                    theorem conjecture.part_a : True := by
+                      sorry
+
+                    @[category research solved,
+                      AMS 5,
+                      formal_proof using lean4 at "https://example.invalid/proof"]
+                    theorem already_settled : True := by
+                      trivial
+
+                    end Arxiv.«2211.10788»
+                    """
+                ),
+                encoding="utf-8",
+            )
+
+            open_records = indexer.index_repository(root, category="research open")
+            self.assertEqual(len(open_records), 1)
+            rec = open_records[0]
+            self.assertEqual(rec.source, "ErdosProblems")
+            self.assertEqual(rec.declaration, "Arxiv.«2211.10788».conjecture.part_a")
+            self.assertTrue(rec.is_question)
+            self.assertEqual(rec.ams, (11, 5))
+            self.assertTrue(rec.has_sorry)
+
+            all_records = indexer.index_repository(root, category="all")
+            self.assertEqual(len(all_records), 2)
+            self.assertFalse(all_records[1].has_sorry)
+
+            ams11 = indexer.index_repository(root, category="all", ams_code=11)
+            self.assertEqual([r.declaration for r in ams11], ["Arxiv.«2211.10788».conjecture.part_a"])
+
+            summary = indexer.summarize(all_records)
+            self.assertEqual(summary["statements"], 2)
+            self.assertEqual(summary["files"], 1)
+            self.assertEqual(summary["by_category"], {"research open": 1, "research solved": 1})
+
+
+if __name__ == "__main__":
+    unittest.main()

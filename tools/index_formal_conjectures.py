@@ -1,0 +1,404 @@
+#!/usr/bin/env python3
+"""Index problem statements from a local Formal Conjectures checkout.
+
+Parses `@[category ...]` attributes and links each attribute block to its
+following Lean declaration so mining and prioritization pipelines can query
+open conjectures deterministically.
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import dataclasses
+import json
+import pathlib
+import re
+import sys
+
+ATTR_START_RE = re.compile(r"@\[")
+CATEGORY_RE = re.compile(r"\bcategory\s+([^,\]]+)")
+AMS_RE = re.compile(r"\bAMS\s+([0-9][0-9\s]*)")
+QUESTION_RE = re.compile(r"(?:^|[,\s])question(?=$|[,\s\]])")
+
+IDENT_SEG = r"(?:«[^»]+»|[A-Za-z0-9_'₀-₉]+)"
+QUAL_NAME = rf"(?:«[^»]+»|[A-Za-z_][A-Za-z0-9_'₀-₉]*)(?:\.{IDENT_SEG})*"
+
+NAMESPACE_RE = re.compile(rf"^\s*namespace\s+({QUAL_NAME})")
+SECTION_RE = re.compile(rf"^\s*(?:@\[[^\]]*\]\s*)*(?:public\s+)?section(?:\s+({QUAL_NAME}))?\b")
+END_RE = re.compile(rf"^\s*end(?:\s+({QUAL_NAME}))?\s*$")
+DECL_RE = re.compile(
+    r"^\s*(?:(?:private|protected|public|noncomputable|unsafe|partial|meta)\s+)*"
+    rf"(?P<kind>theorem|lemma|def|abbrev|example)\s+(?P<name>{QUAL_NAME})"
+)
+
+
+def _split_lean_name(name: str) -> list[str]:
+    return re.findall(r"«[^»]+»|[^.]+", name)
+
+
+@dataclasses.dataclass(frozen=True)
+class ConjectureRecord:
+    source: str
+    path: str
+    line: int
+    declaration: str
+    kind: str
+    category: str
+    is_question: bool
+    ams: tuple[int, ...]
+    has_sorry: bool
+
+
+def _mask_comments_preserve_lines(text: str) -> str:
+    """Replace Lean comments with spaces while keeping newlines and string contents."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    block_depth = 0
+    in_line_comment = False
+    in_string = False
+
+    while i < n:
+        ch = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+
+        if in_line_comment:
+            if ch == "\n":
+                in_line_comment = False
+                out.append("\n")
+            else:
+                out.append(" ")
+            i += 1
+            continue
+
+        if block_depth > 0:
+            if ch == "/" and nxt == "-":
+                block_depth += 1
+                out.append("  ")
+                i += 2
+            elif ch == "-" and nxt == "/":
+                block_depth -= 1
+                out.append("  ")
+                i += 2
+            elif ch == "\n":
+                out.append("\n")
+                i += 1
+            else:
+                out.append(" ")
+                i += 1
+            continue
+
+        if in_string:
+            if ch == "\\" and i + 1 < n:
+                out.append(ch)
+                out.append(nxt)
+                i += 2
+            elif ch == '"':
+                in_string = False
+                out.append(ch)
+                i += 1
+            else:
+                out.append(ch)
+                i += 1
+            continue
+
+        if ch == "-" and nxt == "-":
+            in_line_comment = True
+            out.append("  ")
+            i += 2
+        elif ch == "/" and nxt == "-":
+            block_depth = 1
+            out.append("  ")
+            i += 2
+        elif ch == '"':
+            in_string = True
+            out.append(ch)
+            i += 1
+        else:
+            out.append(ch)
+            i += 1
+
+    return "".join(out)
+
+
+def _qualify(scopes: list[tuple[str, list[str]]], name: str) -> str:
+    if name.startswith("_root_."):
+        return name[len("_root_.") :]
+    prefix: list[str] = []
+    for kind, parts in scopes:
+        if kind == "namespace":
+            prefix.extend(parts)
+    return ".".join(prefix) + "." + name if prefix else name
+
+
+def _extract_attr_blocks(lines: list[str]) -> dict[int, tuple[int, str]]:
+    """Map start line index (0-based) of each `@[...]` block to `(end_line_idx, body)`."""
+    blocks: dict[int, tuple[int, str]] = {}
+    i = 0
+    total = len(lines)
+    while i < total:
+        line = lines[i]
+        pos = line.find("@[")
+        if pos == -1:
+            i += 1
+            continue
+        start_line = i
+        buf: list[str] = []
+        depth = 0
+        in_str = False
+        j = pos
+        cur_line = i
+        found_end = False
+
+        while cur_line < total and not found_end:
+            s = lines[cur_line]
+            while j < len(s):
+                ch = s[j]
+                if in_str:
+                    buf.append(ch)
+                    if ch == "\\" and j + 1 < len(s):
+                        buf.append(s[j + 1])
+                        j += 2
+                        continue
+                    if ch == '"':
+                        in_str = False
+                    j += 1
+                    continue
+                if ch == '"':
+                    in_str = True
+                    buf.append(ch)
+                elif ch == "[":
+                    depth += 1
+                    if depth > 1:
+                        buf.append(ch)
+                elif ch == "]":
+                    depth -= 1
+                    if depth == 0:
+                        found_end = True
+                        break
+                    buf.append(ch)
+                elif depth >= 1:
+                    buf.append(ch)
+                j += 1
+            if not found_end:
+                buf.append(" ")
+                cur_line += 1
+                j = 0
+
+        if found_end:
+            blocks[start_line] = (cur_line, "".join(buf))
+            i = cur_line + 1
+        else:
+            i += 1
+    return blocks
+
+
+def _parse_category_block(body: str) -> tuple[str, bool, tuple[int, ...]] | None:
+    m_cat = CATEGORY_RE.search(body)
+    if not m_cat:
+        return None
+    category = " ".join(m_cat.group(1).split())
+    is_question = bool(QUESTION_RE.search(body))
+    ams: list[int] = []
+    for m_ams in AMS_RE.finditer(body):
+        for tok in m_ams.group(1).split():
+            val = int(tok)
+            if val not in ams:
+                ams.append(val)
+    return category, is_question, tuple(ams)
+
+
+def parse_conjecture_file(
+    file_path: pathlib.Path,
+    *,
+    rel_path: str,
+    source_name: str,
+) -> list[ConjectureRecord]:
+    """Parse all `@[category ...]` declarations in a single Lean file."""
+    raw = file_path.read_text(encoding="utf-8", errors="replace")
+    masked = _mask_comments_preserve_lines(raw)
+    lines = masked.splitlines()
+    attr_blocks = _extract_attr_blocks(lines)
+
+    scopes: list[tuple[str, list[str]]] = []
+    pending_meta: tuple[str, bool, tuple[int, ...]] | None = None
+    records: list[tuple[int, ConjectureRecord]] = []
+
+    i = 0
+    while i < len(lines):
+        if i in attr_blocks:
+            end_idx, body = attr_blocks[i]
+            parsed = _parse_category_block(body)
+            if parsed is not None:
+                pending_meta = parsed
+            # Also handle section attributes such as `@[expose] public section`.
+            m_sec = SECTION_RE.match(lines[end_idx])
+            if m_sec:
+                sec_name = m_sec.group(1)
+                scopes.append(("section", _split_lean_name(sec_name) if sec_name else []))
+            i = end_idx + 1
+            continue
+
+        line = lines[i]
+        m_ns = NAMESPACE_RE.match(line)
+        if m_ns:
+            scopes.append(("namespace", _split_lean_name(m_ns.group(1))))
+            i += 1
+            continue
+
+        m_sec = SECTION_RE.match(line)
+        if m_sec:
+            sec_name = m_sec.group(1)
+            scopes.append(("section", _split_lean_name(sec_name) if sec_name else []))
+            i += 1
+            continue
+
+        m_end = END_RE.match(line)
+        if m_end:
+            end_name = m_end.group(1)
+            if scopes:
+                if not end_name:
+                    scopes.pop()
+                else:
+                    target = _split_lean_name(end_name)
+                    for idx in range(len(scopes) - 1, -1, -1):
+                        if scopes[idx][1] == target:
+                            del scopes[idx:]
+                            break
+            i += 1
+            continue
+
+        m_decl = DECL_RE.match(line)
+        if m_decl and pending_meta is not None:
+            category, is_question, ams = pending_meta
+            pending_meta = None
+            qualified = _qualify(scopes, m_decl.group("name"))
+            rec = ConjectureRecord(
+                source=source_name,
+                path=rel_path,
+                line=i + 1,
+                declaration=qualified,
+                kind=m_decl.group("kind"),
+                category=category,
+                is_question=is_question,
+                ams=ams,
+                has_sorry=False,
+            )
+            records.append((i, rec))
+
+        i += 1
+
+    # Determine whether each declaration body contains `sorry` before the next declaration or block end.
+    finalized: list[ConjectureRecord] = []
+    sorry_re = re.compile(r"\bsorry\b")
+    for idx, (start_line, rec) in enumerate(records):
+        end_line = records[idx + 1][0] if idx + 1 < len(records) else len(lines)
+        body_text = "\n".join(lines[start_line:end_line])
+        has_sorry = bool(sorry_re.search(body_text))
+        finalized.append(dataclasses.replace(rec, has_sorry=has_sorry))
+
+    return finalized
+
+
+def index_repository(
+    repo_root: pathlib.Path,
+    *,
+    category: str | None = "research open",
+    source: str | None = None,
+    ams_code: int | None = None,
+    questions_only: bool = False,
+) -> list[ConjectureRecord]:
+    """Scan `<repo_root>/FormalConjectures` and return matching records."""
+    conjectures_dir = repo_root / "FormalConjectures"
+    if not conjectures_dir.is_dir():
+        raise FileNotFoundError(f"FormalConjectures directory not found under {repo_root}")
+
+    all_records: list[ConjectureRecord] = []
+    for path in sorted(conjectures_dir.rglob("*.lean")):
+        rel = path.relative_to(repo_root).as_posix()
+        parts = path.relative_to(conjectures_dir).parts
+        src = parts[0] if len(parts) > 1 else "Root"
+        if source and src != source:
+            continue
+        for rec in parse_conjecture_file(path, rel_path=rel, source_name=src):
+            if category and category != "all" and rec.category != category:
+                continue
+            if ams_code is not None and ams_code not in rec.ams:
+                continue
+            if questions_only and not rec.is_question:
+                continue
+            all_records.append(rec)
+
+    all_records.sort(key=lambda r: (r.path, r.line))
+    return all_records
+
+
+def summarize(records: list[ConjectureRecord]) -> dict[str, object]:
+    by_category = Counter(r.category for r in records)
+    by_source = Counter(r.source for r in records)
+    by_ams = Counter(code for r in records for code in r.ams)
+    unique_files = len({r.path for r in records})
+    return {
+        "statements": len(records),
+        "files": unique_files,
+        "questions": sum(1 for r in records if r.is_question),
+        "with_sorry": sum(1 for r in records if r.has_sorry),
+        "by_category": dict(by_category.most_common()),
+        "by_source": dict(by_source.most_common()),
+        "top_ams": {str(k): v for k, v in by_ams.most_common(20)},
+    }
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Extract structured problem records from a Formal Conjectures checkout."
+    )
+    parser.add_argument(
+        "--root",
+        required=True,
+        type=pathlib.Path,
+        help="Path to the local formal-conjectures checkout.",
+    )
+    parser.add_argument(
+        "--category",
+        default="research open",
+        help="Filter by category value, or 'all' for every tagged statement (default: 'research open').",
+    )
+    parser.add_argument("--source", help="Filter by top-level source directory (for example ErdosProblems).")
+    parser.add_argument("--ams", type=int, help="Filter by AMS 2020 two-digit subject code.")
+    parser.add_argument("--questions-only", action="store_true", help="Keep only statements tagged `question`.")
+    parser.add_argument("--summary", action="store_true", help="Print JSON summary counts instead of JSONL.")
+    parser.add_argument("--output", type=pathlib.Path, help="Write output to this file instead of stdout.")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _build_parser().parse_args(argv)
+    records = index_repository(
+        args.root,
+        category=args.category,
+        source=args.source,
+        ams_code=args.ams,
+        questions_only=args.questions_only,
+    )
+
+    if args.summary:
+        text = json.dumps(summarize(records), indent=2) + "\n"
+    else:
+        text = "".join(json.dumps(dataclasses.asdict(r), ensure_ascii=False) + "\n" for r in records)
+
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(text, encoding="utf-8")
+    else:
+        try:
+            sys.stdout.write(text)
+            sys.stdout.flush()
+        except BrokenPipeError:
+            return 0
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
