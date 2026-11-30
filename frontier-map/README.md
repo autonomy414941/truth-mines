@@ -28,7 +28,7 @@ The builder writes these files to `data/`. Commit the result. The history of `da
 | `totals.csv` | Open and solved statements of the collection at both snapshots |
 | `areas.csv` | The same counts for each area of the collection, with recent pull requests |
 | `flips.csv` | Every statement of the collection that moved from open to solved |
-| `targets.csv` | Every open statement of the collection, whether it was added in the window, and the open pull requests aimed at its file |
+| `targets.csv` | Every open statement of the collection, whether it was added in the window, open pull requests aimed at its file, matching open issues, and any `lefttosolve2/open-math-agents` status override |
 | `repositories.csv` | The Lean repositories created in the window that have the most stars, each marked `mirror`, `software`, or `other` |
 | `ours.csv` | The library's questions, their Lean status, the number of outside links, and search coverage |
 | `mentions.csv` | Outside links for the library's search keys, with the source and the time the search found each link |
@@ -45,9 +45,9 @@ python3 frontier-map/build.py --mentions-only
 
 ## Choosing a target
 
-`targets.csv` gives, for each open statement of the collection, the number of open pull requests aimed at its file. A pull request aims at a file when it touches at most three problem files, so a bulk edit does not count.
+`targets.csv` gives, for each open statement of the collection, the number of open pull requests aimed at its file (`open_pull_requests`), the number of open upstream issues that reference its file or problem ID (`open_issues`), and any matching status in `lefttosolve2/open-math-agents` `data/status_overrides.json` (`oma_override`). A pull request aims at a file when it touches at most three problem files, so a bulk edit does not count.
 
-A row with `open_pull_requests` 0 is not a free problem. The count leaves out the issues of the collection and the registry lefttosolve2/open-math-agents, and both can hold work on a problem that no pull request aims at. On 30 November 2026 a search for four such rows (problems 133, 189, 199, and 40 of the area WrittenOnTheWallII) found work on every one of them in those two places. Use the column to drop problems that already have a pull request, and run the prior-work search for a problem before work starts on it.
+A row with `open_pull_requests` 0, `open_issues` 0, and an empty `oma_override` is still not guaranteed to be a free problem: active work can appear in closed pull request comments, in unindexed registry entries, or in external repositories and papers. Use these columns to filter out obvious collisions first, and always run `tools/check_prior_art.py` (which also inspects comments on matched upstream PRs/issues and queries OpenAlex alongside arXiv) before work starts.
 
 Rows with `new` `Yes` were added in the window.
 

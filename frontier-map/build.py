@@ -148,6 +148,12 @@ PULL_REQUESTS = """query($cursor: String) { repository(owner: "google-deepmind",
   pullRequests(states: OPEN, first: 50, after: $cursor) { pageInfo { hasNextPage endCursor }
     nodes { number files(first: 100) { nodes { path } } } } } }"""
 
+OPEN_ISSUES = """query($cursor: String) { repository(owner: "google-deepmind", name: "formal-conjectures") {
+  issues(states: OPEN, first: 100, after: $cursor) { pageInfo { hasNextPage endCursor }
+    nodes { number title url state body } } } }"""
+
+OMA_OVERRIDES_URL = f"https://raw.githubusercontent.com/{REGISTRY}/main/data/status_overrides.json"
+
 
 def aimed_pull_requests():
     """Count, for each problem file, the open pull requests that touch at most three problem files."""
@@ -165,6 +171,120 @@ def aimed_pull_requests():
         if not page["pageInfo"]["hasNextPage"]:
             return aimed
         cursor = page["pageInfo"]["endCursor"]
+
+
+def aimed_issues(open_records):
+    """Count, for each open declaration, the open upstream issues that reference its file or ID."""
+    sys.path.insert(0, str(ROOT))
+    from tools.index_formal_conjectures import ConjectureRecord, UpstreamActivityItem, attach_upstream_activity
+
+    items, cursor = [], None
+    while True:
+        command = ["gh", "api", "graphql", "-f", f"query={OPEN_ISSUES}"]
+        if cursor:
+            command += ["-f", f"cursor={cursor}"]
+        page = json.loads(subprocess.run(command, check=True, capture_output=True, text=True).stdout)
+        page = page["data"]["repository"]["issues"]
+        for node in page["nodes"]:
+            if not node:
+                continue
+            items.append(
+                UpstreamActivityItem(
+                    number=int(node["number"]),
+                    kind="issue",
+                    state=str(node.get("state") or "open").lower(),
+                    title=str(node.get("title") or ""),
+                    url=str(node.get("url") or ""),
+                    body_excerpt=str(node.get("body") or "")[:2000],
+                )
+            )
+        if not page["pageInfo"]["hasNextPage"]:
+            break
+        cursor = page["pageInfo"]["endCursor"]
+
+    records = [
+        ConjectureRecord(
+            declaration=r["declaration"],
+            kind=str(r.get("kind") or "theorem"),
+            path=r["path"],
+            line=int(r.get("line") or 0),
+            source=r["source"],
+            category=r["category"],
+            is_question=bool(r.get("is_question")),
+            ams=tuple(r.get("ams") or ()),
+            has_sorry=bool(r.get("has_sorry")),
+            formal_proof=r.get("formal_proof"),
+        )
+        for r in open_records
+    ]
+    attached = attach_upstream_activity(records, items)
+    return {rec.declaration: len(rec.upstream_issues or ()) for rec in attached}
+
+
+def oma_status_overrides(open_records, entries=None):
+    """Match open declarations against lefttosolve2/open-math-agents data/status_overrides.json."""
+    if entries is None:
+        request = urllib.request.Request(
+            OMA_OVERRIDES_URL,
+            headers={"Accept": "application/json", "User-Agent": "frontier-map-builder"},
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                entries = json.load(response).get("entries", [])
+        except Exception:
+            try:
+                raw = subprocess.run(
+                    [
+                        "gh", "api",
+                        f"repos/{REGISTRY}/contents/data/status_overrides.json",
+                        "-H", "Accept: application/vnd.github.raw+json",
+                    ],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                    timeout=20,
+                ).stdout
+                entries = json.loads(raw).get("entries", [])
+            except Exception:
+                return {}
+
+    haystacks = [
+        (
+            str(entry.get("status") or ""),
+            "\n".join(
+                [
+                    str(entry.get("id") or ""),
+                    str(entry.get("title") or ""),
+                    str(entry.get("summary") or ""),
+                    " ".join(str(s) for s in (entry.get("sources") or [])),
+                ]
+            ).lower(),
+        )
+        for entry in entries
+        if isinstance(entry, dict) and entry.get("status")
+    ]
+
+    matched = {}
+    for r in open_records:
+        decl = r["declaration"]
+        stem = Path(r["path"]).stem
+        source = r["source"]
+        patterns = [re.compile(rf"(?<![a-z0-9_]){re.escape(decl.lower())}(?![a-z0-9_])")]
+        if source == "OEIS" and stem.isdigit():
+            num_int = int(stem)
+            patterns.append(re.compile(rf"(?<![a-z0-9])a0*{num_int}(?!\d)"))
+        elif source == "ErdosProblems" and stem.isdigit():
+            num_int = int(stem)
+            patterns.append(re.compile(rf"(?<![a-z0-9])erd[oőö]s[\s_-]*(?:problem[\s_#-]*)?{num_int}(?!\d)"))
+        elif source == "Arxiv":
+            m_arxiv = re.search(r"(\d{4}\.\d{4,5})", r["path"])
+            if m_arxiv:
+                patterns.append(re.compile(rf"(?<!\d){re.escape(m_arxiv.group(1))}(?!\d)"))
+        for status, text in haystacks:
+            if any(p.search(text) for p in patterns):
+                matched[decl] = status
+                break
+    return matched
 
 
 SEARCH_PAUSE = 7  # seconds between keys: GitHub allows ten code searches a minute
@@ -300,28 +420,38 @@ def build_collection(args):
         "new_solved": sum(1 for n, r in now.items() if n not in then and r["category"] == SOLVED),
     }
     unaimed_by_area = {}
+    issues_by_area = {}
     if args.targets:
         aimed = aimed_pull_requests()
         open_now = sorted((r for r in now.values() if r["category"] == OPEN), key=lambda r: (r["source"], r["declaration"]))
+        issues_map = aimed_issues(open_now)
+        oma_map = oma_status_overrides(open_now)
         with open(args.out / "targets.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
-            w.writerow(["declaration", "area", "path", "new", "open_pull_requests"])
+            w.writerow(["declaration", "area", "path", "new", "open_pull_requests", "open_issues", "oma_override"])
             for r in open_now:
-                w.writerow([r["declaration"], r["source"], r["path"], "No" if r["declaration"] in then else "Yes",
-                            aimed[r["path"]]])
+                decl = r["declaration"]
+                w.writerow([decl, r["source"], r["path"], "No" if decl in then else "Yes",
+                            aimed[r["path"]], issues_map.get(decl, 0), oma_map.get(decl, "")])
         unaimed_by_area = collections.Counter(r["source"] for r in open_now if not aimed[r["path"]])
+        issues_by_area = collections.Counter(r["source"] for r in open_now if issues_map.get(r["declaration"], 0) > 0)
         totals["open_unaimed"] = sum(unaimed_by_area.values())
         totals["new_open_unaimed"] = sum(1 for r in open_now if not aimed[r["path"]] and r["declaration"] not in then)
+        totals["open_with_issue"] = sum(issues_by_area.values())
+        totals["open_without_pr_or_issue"] = sum(
+            1 for r in open_now if not aimed[r["path"]] and not issues_map.get(r["declaration"], 0)
+        )
 
     areas = sorted({a for a, _ in count_now} | {a for a, _ in count_then})
     flipped_by_area = collections.Counter(r["source"] for r in flips)
     with open(args.out / "areas.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["area", "open_then", "open_now", "solved_then", "solved_now", "flipped", "pull_requests", "unaimed"])
+        w.writerow(["area", "open_then", "open_now", "solved_then", "solved_now", "flipped", "pull_requests", "unaimed", "open_issues"])
         for a in areas:
             prs = pull_requests(a, since.date().isoformat()) if args.pull_requests else ""
             w.writerow([a, count_then[(a, OPEN)], count_now[(a, OPEN)], count_then[(a, SOLVED)], count_now[(a, SOLVED)],
-                        flipped_by_area[a], prs, unaimed_by_area.get(a, 0) if args.targets else ""])
+                        flipped_by_area[a], prs, unaimed_by_area.get(a, 0) if args.targets else "",
+                        issues_by_area.get(a, 0) if args.targets else ""])
 
     with open(args.out / "flips.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)

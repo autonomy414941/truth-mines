@@ -81,11 +81,11 @@
     <h2 class="fm-sub" id="crowd">Where pull requests to the collection go</h2>
     <p>The bars count pull requests opened in the last 30 days whose title names each area of the collection. A long bar means many people and agents are active in that area.</p>
     <div class="fm-chart" id="pr-chart" data-draw="prchart" data-source="areas"></div>
-    <p><span class="fm-fig dash-skeleton" data-draw="figure" data-source="totals" data-field="value" data-where="metric=open_unaimed">—</span> of the open problems sit in a file that no open pull request to the collection aims at, and so do <span class="fm-fig dash-skeleton" data-draw="figure" data-source="totals" data-field="value" data-where="metric=new_open_unaimed">—</span> of the problems added in 30 days. The column "No aimed pull request" gives this count for each area. A pull request aims at a file when it changes at most three problem files.</p>
-    <p class="fm-note">This count does not mean that nobody works on those problems. It leaves out the issues of the collection and the registry lefttosolve2/open-math-agents. Four graph theory problems that it counts (133, 189, 199 and 40 of the area WrittenOnTheWallII) were checked by hand on 30 November 2026. All four had people working on them in at least one of those two places.</p>
+    <p><span class="fm-fig dash-skeleton" data-draw="figure" data-source="totals" data-field="value" data-where="metric=open_unaimed">—</span> of the open problems sit in a file that no open pull request to the collection aims at, and <span class="fm-fig dash-skeleton" data-draw="figure" data-source="totals" data-field="value" data-where="metric=open_without_pr_or_issue">—</span> have neither an aimed pull request nor a matching open issue (<span class="fm-fig dash-skeleton" data-draw="figure" data-source="totals" data-field="value" data-where="metric=new_open_unaimed">—</span> of the problems added in 30 days have no aimed pull request). A pull request aims at a file when it changes at most three problem files.</p>
+    <p class="fm-note">Zero open pull requests and zero open issues still does not mean that nobody works on a problem. Active work can also sit in closed pull request comments, in external registries, or in repositories and papers that the collection does not link.</p>
     <div class="fm-scroll">
       <table class="fm-table" id="areas-table" data-source="areas" data-row-key="area">
-        <thead><tr><th data-field="area">Area</th><th class="fm-n" data-field="open_now">Open now</th><th class="fm-n" data-field="unaimed">No aimed pull request</th><th class="fm-n" data-field="flipped">Moved to solved</th><th class="fm-n" data-field="pull_requests">Pull requests in 30 days</th><th class="fm-n" data-field="solved_now">Solved now</th></tr></thead>
+        <thead><tr><th data-field="area">Area</th><th class="fm-n" data-field="open_now">Open now</th><th class="fm-n" data-field="unaimed">No aimed pull request</th><th class="fm-n" data-field="open_issues">Open issues</th><th class="fm-n" data-field="flipped">Moved to solved</th><th class="fm-n" data-field="pull_requests">Pull requests in 30 days</th><th class="fm-n" data-field="solved_now">Solved now</th></tr></thead>
         <tbody data-draw="areas-body"></tbody>
       </table>
     </div>
@@ -131,7 +131,7 @@
     </div>
 
     <h2 class="fm-sub" id="mentions">What the search finds outside for each term</h2>
-    <p>Each question carries search terms, such as the name of its source. The search covers GitHub, the pull requests and issues of the collection, the two registries and arXiv. It keeps at most five results for each term and place.</p>
+    <p>Each question carries search terms, such as the name of its source. The search covers GitHub, the pull requests, issues, and comments of the collection, the two registries, arXiv, and OpenAlex. It keeps at most five results for each term and place.</p>
     <p class="fm-muted">A row is a place that uses the term. It can be earlier work on the same question, or something unrelated that shares the term.</p>
     <details id="search-coverage" data-draw="coverage" data-source="mention-coverage">
       <summary>Search coverage</summary>
@@ -242,11 +242,11 @@
   dash.draw("areas-body", function (el) {
     var a = dash.data("areas");
     el.replaceChildren();
-    failed(el, 6, a.status);
+    failed(el, 7, a.status);
     if (a.status !== "ok") return;
     a.data.slice().sort(function (x, y) { return (+y.pull_requests) - (+x.pull_requests); }).forEach(function (r) {
       var tr = document.createElement("tr");
-      cell(tr, r.area); cell(tr, count(r.open_now), "fm-n"); cell(tr, count(r.unaimed), "fm-n"); cell(tr, count(r.flipped), "fm-n"); cell(tr, count(r.pull_requests), "fm-n"); cell(tr, count(r.solved_now), "fm-n");
+      cell(tr, r.area); cell(tr, count(r.open_now), "fm-n"); cell(tr, count(r.unaimed), "fm-n"); cell(tr, count(r.open_issues), "fm-n"); cell(tr, count(r.flipped), "fm-n"); cell(tr, count(r.pull_requests), "fm-n"); cell(tr, count(r.solved_now), "fm-n");
       el.appendChild(tr);
     });
   });
@@ -297,7 +297,7 @@
   var venueNames = {
     upstream_prs_issues: "Formal Conjectures PRs and issues",
     github_issues: "GitHub issues", github_repositories: "GitHub repositories", github_code: "GitHub code",
-    palomar: "Palomar", lefttosolve: "Left to Solve", arxiv: "arXiv"
+    palomar: "Palomar", lefttosolve: "Left to Solve", arxiv: "arXiv", openalex: "OpenAlex"
   };
   dash.draw("coverage", function (el) {
     var source = dash.data("mention-coverage");

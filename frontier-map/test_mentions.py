@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from build import main, mentions, read_csv
+from build import aimed_issues, main, mentions, oma_status_overrides, read_csv
 from tools.check_prior_art import PriorArtHit, PriorArtReport, VenueResult
 
 
@@ -82,3 +82,59 @@ class MentionSearchTests(unittest.TestCase):
             self.assertEqual(read_csv(out / "ours.csv")[0]["search_coverage"], "Incomplete")
             self.assertTrue(any(row["shown"] == "Yes" and row["where"] == WITNESS
                                 for row in read_csv(out / "recall.csv")))
+
+
+class TargetEnrichmentTests(unittest.TestCase):
+    def test_aimed_issues_matches_exact_problem_ids_without_prefix_collisions(self):
+        fake_page = {
+            "data": {
+                "repository": {
+                    "issues": {
+                        "pageInfo": {"hasNextPage": False, "endCursor": None},
+                        "nodes": [
+                            {
+                                "number": 8766,
+                                "title": "OEIS A000224 partial search",
+                                "url": "https://github.com/google-deepmind/formal-conjectures/issues/8766",
+                                "state": "OPEN",
+                                "body": "",
+                            },
+                            {
+                                "number": 9001,
+                                "title": "FormalConjectures/WrittenOnTheWallII/199.lean discussion",
+                                "url": "https://github.com/google-deepmind/formal-conjectures/issues/9001",
+                                "state": "OPEN",
+                                "body": "",
+                            },
+                        ],
+                    }
+                }
+            }
+        }
+        open_records = [
+            {"declaration": "OeisA224.conjecture", "path": "FormalConjectures/OEIS/224.lean", "source": "OEIS", "category": "research open"},
+            {"declaration": "OeisA22.conjecture", "path": "FormalConjectures/OEIS/22.lean", "source": "OEIS", "category": "research open"},
+            {"declaration": "Wow199.conjecture", "path": "FormalConjectures/WrittenOnTheWallII/199.lean", "source": "WrittenOnTheWallII", "category": "research open"},
+        ]
+        fake_proc = type("P", (), {"stdout": __import__("json").dumps(fake_page)})()
+        with patch("build.subprocess.run", return_value=fake_proc):
+            counts = aimed_issues(open_records)
+
+        self.assertEqual(counts["OeisA224.conjecture"], 1)
+        self.assertEqual(counts["OeisA22.conjecture"], 0)
+        self.assertEqual(counts["Wow199.conjecture"], 1)
+
+    def test_oma_status_overrides_matches_oeis_and_arxiv_entries(self):
+        entries = [
+            {"id": "oeis-251758", "status": "solved", "title": "OEIS A251758", "summary": "Settled.", "sources": []},
+            {"id": "arxiv-1405-4535", "status": "claimed", "title": "Golomb", "summary": "See 1405.4535.", "sources": []},
+        ]
+        open_records = [
+            {"declaration": "OeisA251758.conjecture", "path": "FormalConjectures/OEIS/251758.lean", "source": "OEIS"},
+            {"declaration": "OeisA25.conjecture", "path": "FormalConjectures/OEIS/25.lean", "source": "OEIS"},
+            {"declaration": "Arxiv.golomb", "path": "FormalConjectures/Arxiv/1405.4535/DisjointGolombRulers.lean", "source": "Arxiv"},
+        ]
+        matched = oma_status_overrides(open_records, entries=entries)
+        self.assertEqual(matched.get("OeisA251758.conjecture"), "solved")
+        self.assertNotIn("OeisA25.conjecture", matched)
+        self.assertEqual(matched.get("Arxiv.golomb"), "claimed")

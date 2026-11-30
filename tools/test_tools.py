@@ -803,6 +803,8 @@ class CheckPriorArtTests(unittest.TestCase):
 
     def test_aggregates_hits_filters_excluded_repos_and_formats_markdown(self) -> None:
         def fake_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "/repos/google-deepmind/formal-conjectures/issues/8297/comments" in url:
+                return prior_art.HttpResponse(200, "[]")
             if "/search/issues?" in url and "repo%3Agoogle-deepmind%2Fformal-conjectures" in url:
                 query = parse_qs(urlsplit(url).query)["q"][0]
                 if query != 'repo:google-deepmind/formal-conjectures "OeisA251758.conjecture"':
@@ -923,6 +925,24 @@ class CheckPriorArtTests(unittest.TestCase):
                     "<author><name>A. Author</name></author>"
                     "</entry></feed>",
                 )
+            if "api.openalex.org" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "results": [
+                                {
+                                    "id": "https://openalex.org/W12345",
+                                    "doi": "https://doi.org/10.1234/example",
+                                    "display_name": "Published Journal Paper",
+                                    "publication_date": "2005-06-01",
+                                    "authorships": [{"author": {"display_name": "M. Author"}}],
+                                    "primary_location": {"source": {"display_name": "Journal of Algebra"}},
+                                }
+                            ]
+                        }
+                    ),
+                )
             return prior_art.HttpResponse(404, "")
 
         report = prior_art.run_prior_art_check(
@@ -948,6 +968,8 @@ class CheckPriorArtTests(unittest.TestCase):
         self.assertEqual(len(by_venue["palomar"].hits), 1)
         self.assertEqual(len(by_venue["lefttosolve"].hits), 2)
         self.assertEqual(len(by_venue["arxiv"].hits), 1)
+        self.assertEqual(len(by_venue["openalex"].hits), 1)
+        self.assertEqual(by_venue["openalex"].hits[0].url, "https://doi.org/10.1234/example")
 
         md = prior_art.format_markdown(report)
         self.assertIn("## Prior-art check", md)
@@ -1042,6 +1064,130 @@ class CheckPriorArtTests(unittest.TestCase):
             with mock.patch.object(prior_art.subprocess, "run", return_value=fake_proc):
                 self.assertEqual(prior_art._resolve_github_token(None), "gh-cli-tok")
             self.assertIsNone(prior_art._resolve_github_token(""))
+
+    def test_inspects_comments_on_matched_upstream_prs_and_issues(self) -> None:
+        comment_url = "https://github.com/google-deepmind/formal-conjectures/pull/8136#issuecomment-7247061516"
+        fork_lean = (
+            "https://github.com/derekste/formal-conjectures/blob/70b605d/"
+            "proofs/four-mark-golomb-rulers/lean/sources/EndpointPacking.lean#L114-L126"
+        )
+
+        def fixture_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "/search/issues?" in url and "repo%3Agoogle-deepmind%2Fformal-conjectures" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "items": [
+                                {
+                                    "number": 8136,
+                                    "state": "closed",
+                                    "title": "feat(Arxiv): Disjoint Golomb rulers",
+                                    "html_url": "https://github.com/google-deepmind/formal-conjectures/pull/8136",
+                                    "pull_request": {},
+                                    "comments": 2,
+                                    "created_at": "2026-11-21T00:00:00Z",
+                                }
+                            ]
+                        }
+                    ),
+                )
+            if "/repos/google-deepmind/formal-conjectures/issues/8136/comments" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        [
+                            {
+                                "html_url": comment_url,
+                                "user": {"login": "derekste"},
+                                "created_at": "2026-11-28T22:54:00Z",
+                                "body": f"Sharing a Lean proof of J=4: {fork_lean} (also see https://github.com/google-deepmind/formal-conjectures/issues/8135).",
+                            },
+                            {
+                                "html_url": "https://github.com/google-deepmind/formal-conjectures/pull/8136#issuecomment-999",
+                                "user": {"login": "bot"},
+                                "created_at": "2026-11-28T23:00:00Z",
+                                "body": "Only an internal link https://github.com/google-deepmind/formal-conjectures/pull/8136.",
+                            },
+                        ]
+                    ),
+                )
+            if method == "HEAD":
+                return prior_art.HttpResponse(404, "")
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": []}))
+
+        report = prior_art.run_prior_art_check(
+            queries=["1405.4535"],
+            token="fake-token",
+            transport=fixture_transport,
+            checked_at="2026-11-30T17:50:00Z",
+        )
+        upstream = next(v for v in report.venues if v.venue == "upstream_prs_issues")
+        self.assertEqual(upstream.status, "ok")
+        urls = [h.url for h in upstream.hits]
+        self.assertIn("https://github.com/google-deepmind/formal-conjectures/pull/8136", urls)
+        self.assertIn(comment_url, urls)
+        self.assertNotIn("https://github.com/google-deepmind/formal-conjectures/pull/8136#issuecomment-999", urls)
+        comment_hit = next(h for h in upstream.hits if h.url == comment_url)
+        self.assertIn("derekste", comment_hit.title)
+        self.assertIn(fork_lean, comment_hit.summary)
+
+    def test_queries_openalex_for_published_literature_and_fails_closed(self) -> None:
+        def ok_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "api.openalex.org" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "results": [
+                                {
+                                    "id": "https://openalex.org/W1",
+                                    "doi": None,
+                                    "display_name": "On finite groups without normal subgroups of the same order",
+                                    "publication_date": "2005-01-01",
+                                    "authorships": [{"author": {"display_name": "Marius Tarnauceanu"}}],
+                                    "primary_location": {
+                                        "landing_page_url": "https://example.invalid/tarnauceanu-2005",
+                                        "source": {"display_name": "Mem. Sect. Stiint. Acad. Rom."},
+                                    },
+                                }
+                            ]
+                        }
+                    ),
+                )
+            if method == "HEAD":
+                return prior_art.HttpResponse(404, "")
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": []}))
+
+        report = prior_art.run_prior_art_check(
+            queries=["normal subgroups of the same order"],
+            token="fake-token",
+            transport=ok_transport,
+            checked_at="2026-11-30T17:50:00Z",
+        )
+        oa = next(v for v in report.venues if v.venue == "openalex")
+        self.assertEqual(oa.status, "ok")
+        self.assertEqual(len(oa.hits), 1)
+        self.assertEqual(oa.hits[0].url, "https://example.invalid/tarnauceanu-2005")
+        self.assertIn("Marius Tarnauceanu", oa.hits[0].summary)
+
+        def err_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "api.openalex.org" in url:
+                return prior_art.HttpResponse(503, "down")
+            return ok_transport(method, url, headers, timeout)
+
+        err_report = prior_art.run_prior_art_check(
+            queries=["normal subgroups of the same order"],
+            token="fake-token",
+            transport=err_transport,
+            checked_at="2026-11-30T17:50:00Z",
+        )
+        self.assertEqual(err_report.status, "incomplete")
+        self.assertEqual(next(v for v in err_report.venues if v.venue == "openalex").status, "error")
 
 
 if __name__ == "__main__":

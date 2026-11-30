@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Check external registries and code search for prior work on a mathematical problem.
+"""Check external registries, code search, and literature APIs for prior work on a mathematical problem.
 
-Queries five public external surfaces before committing serious effort to a conjecture:
-1. Upstream repository PRs and issues (default: google-deepmind/formal-conjectures).
+Queries six public external surfaces before committing serious effort to a conjecture:
+1. Upstream repository PRs, issues, and external proof/paper links in their comments
+   (default: google-deepmind/formal-conjectures).
 2. GitHub-wide repository, code, and issue/PR search across declarations, terms, and constants.
 3. Palomar Registry API (data.palomar-registry.org).
 4. lefttosolve2/open-math-agents (exact proofs/<decl>.lean check and status_overrides.json).
 5. arXiv API (export.arxiv.org).
+6. OpenAlex Works API (api.openalex.org) for published non-arXiv mathematics literature.
 
 Zero hits means nothing matched the queried surfaces on the recorded date; it does not
 prove a result is new.
@@ -33,9 +35,11 @@ PALOMAR_API_URL = "https://data.palomar-registry.org/api/v1/results"
 LEFTTOSOLVE_RAW_BASE = "https://raw.githubusercontent.com/lefttosolve2/open-math-agents/main"
 LEFTTOSOLVE_WEB_BASE = "https://github.com/lefttosolve2/open-math-agents/blob/main"
 ARXIV_API_URL = "https://export.arxiv.org/api/query"
+OPENALEX_API_URL = "https://api.openalex.org/works"
 GITHUB_API_BASE = "https://api.github.com"
 
 ATOM_NS = {"atom": "http://www.w3.org/2005/Atom"}
+URL_RE = re.compile(r"https?://[^\s<>\"'\)\]]+")
 
 
 DEFAULT_LIMIT = 5
@@ -157,6 +161,24 @@ def _extract_repo_from_github_url(url: str) -> str | None:
     return m.group(1).lower() if m else None
 
 
+def _extract_external_comment_links(body: str, repo_label: str) -> list[str]:
+    """Return external URLs mentioned in a PR/issue comment (including forks of repo_label)."""
+    own_repo = repo_label.lower().strip()
+    links: list[str] = []
+    seen: set[str] = set()
+    for raw in URL_RE.findall(body or ""):
+        cleaned = raw.rstrip(".,;:)`]>*_")
+        if not cleaned or cleaned in seen:
+            continue
+        m = re.match(r"https?://github\.com/([^/]+/[^/]+)(?:/|$)", cleaned, re.IGNORECASE)
+        if m:
+            if m.group(1).lower() == own_repo:
+                continue
+        seen.add(cleaned)
+        links.append(cleaned)
+    return links
+
+
 def _check_github_issues_venue(
     venue: str,
     terms: list[str],
@@ -167,12 +189,14 @@ def _check_github_issues_venue(
     limit: int,
     timeout: int,
     transport: Transport,
+    inspect_comments: bool = False,
 ) -> VenueResult:
     if not terms:
         return VenueResult(venue=venue, status="skipped", queries_run=(), hits=())
     headers = _github_headers(token)
     queries_run: list[str] = []
     hits_by_url: dict[str, PriorArtHit] = {}
+    inspected_threads: set[tuple[str, int]] = set()
     errors: list[str] = []
 
     for term in terms:
@@ -193,8 +217,6 @@ def _check_github_issues_venue(
             item_repo = _extract_repo_from_github_url(html_url)
             if item_repo and item_repo in excluded_repos:
                 continue
-            if html_url in hits_by_url:
-                continue
             kind = "PR" if "pull_request" in item else "issue"
             state = str(item.get("state") or "")
             comments = int(item.get("comments") or 0)
@@ -202,14 +224,55 @@ def _check_github_issues_venue(
             title = str(item.get("title") or "")
             created = str(item.get("created_at") or "")[:10] or None
             repo_label = item_repo or (repo_scope or "")
-            hits_by_url[html_url] = PriorArtHit(
-                venue=venue,
-                query=q,
-                title=f"{repo_label}#{number} [{kind}/{state}] {title}",
-                url=html_url,
-                date=created,
-                summary=f"comments={comments}",
-            )
+            if html_url not in hits_by_url:
+                hits_by_url[html_url] = PriorArtHit(
+                    venue=venue,
+                    query=q,
+                    title=f"{repo_label}#{number} [{kind}/{state}] {title}",
+                    url=html_url,
+                    date=created,
+                    summary=f"comments={comments}",
+                )
+            if inspect_comments and comments > 0 and repo_label and isinstance(number, int):
+                thread_key = (repo_label.lower(), number)
+                if thread_key in inspected_threads:
+                    continue
+                inspected_threads.add(thread_key)
+                comment_per_page = min(30, max(limit, 10))
+                comment_url = (
+                    f"{GITHUB_API_BASE}/repos/{repo_label}/issues/{number}/comments"
+                    f"?per_page={comment_per_page}"
+                )
+                try:
+                    c_resp = transport("GET", comment_url, headers, timeout)
+                except RuntimeError as exc:
+                    errors.append(str(exc))
+                    continue
+                if c_resp.status != 200:
+                    errors.append(_format_http_error(c_resp.status, f"{repo_label}#{number} comments"))
+                    continue
+                comment_items = json.loads(c_resp.body)
+                if not isinstance(comment_items, list):
+                    continue
+                for comment in comment_items:
+                    if not isinstance(comment, dict):
+                        continue
+                    ext_links = _extract_external_comment_links(str(comment.get("body") or ""), repo_label)
+                    if not ext_links:
+                        continue
+                    c_url = str(comment.get("html_url") or "")
+                    if not c_url or c_url in hits_by_url:
+                        continue
+                    author = str((comment.get("user") or {}).get("login") or "unknown")
+                    c_date = str(comment.get("created_at") or "")[:10] or None
+                    hits_by_url[c_url] = PriorArtHit(
+                        venue=venue,
+                        query=q,
+                        title=f"{repo_label}#{number} comment by @{author}",
+                        url=c_url,
+                        date=c_date,
+                        summary=f"links={', '.join(ext_links[:3])}",
+                    )
 
     hits = tuple(hits_by_url.values())
     if errors:
@@ -563,6 +626,76 @@ def _check_arxiv(
     return VenueResult(venue="arxiv", status="ok", queries_run=tuple(queries_run), hits=hits)
 
 
+def _check_openalex(
+    terms: list[str],
+    *,
+    limit: int,
+    timeout: int,
+    transport: Transport,
+) -> VenueResult:
+    if not terms:
+        return VenueResult(venue="openalex", status="skipped", queries_run=(), hits=())
+    headers = {"Accept": "application/json", "User-Agent": "truth-mines-prior-art-checker"}
+    queries_run: list[str] = []
+    hits_by_url: dict[str, PriorArtHit] = {}
+    errors: list[str] = []
+
+    for term in terms:
+        search_q = f'"{term}"' if " " in term else term
+        queries_run.append(search_q)
+        url = (
+            f"{OPENALEX_API_URL}?search={quote_plus(search_q)}&per-page={limit}"
+            "&select=id,doi,display_name,publication_date,authorships,primary_location"
+        )
+        try:
+            resp = transport("GET", url, headers, timeout)
+        except RuntimeError as exc:
+            errors.append(str(exc))
+            continue
+        if resp.status != 200:
+            errors.append(_format_http_error(resp.status, search_q))
+            continue
+        data = json.loads(resp.body)
+        for work in data.get("results", [])[:limit]:
+            if not isinstance(work, dict):
+                continue
+            primary = work.get("primary_location") or {}
+            work_url = str(work.get("doi") or primary.get("landing_page_url") or work.get("id") or "").strip()
+            if not work_url or work_url in hits_by_url:
+                continue
+            title = " ".join(str(work.get("display_name") or work.get("id") or "").split())
+            published = str(work.get("publication_date") or "")[:10] or None
+            authors = [
+                str((a.get("author") or {}).get("display_name") or "").strip()
+                for a in (work.get("authorships") or [])[:3]
+                if isinstance(a, dict)
+            ]
+            venue_name = str(((primary.get("source") or {}).get("display_name")) or "").strip()
+            parts = [", ".join(a for a in authors if a)]
+            if venue_name:
+                parts.append(venue_name)
+            summary = " · ".join(p for p in parts if p)
+            hits_by_url[work_url] = PriorArtHit(
+                venue="openalex",
+                query=search_q,
+                title=title,
+                url=work_url,
+                date=published,
+                summary=summary,
+            )
+
+    hits = tuple(hits_by_url.values())
+    if errors:
+        return VenueResult(
+            venue="openalex",
+            status="error",
+            queries_run=tuple(queries_run),
+            hits=hits,
+            error="; ".join(errors),
+        )
+    return VenueResult(venue="openalex", status="ok", queries_run=tuple(queries_run), hits=hits)
+
+
 def run_prior_art_check(
     *,
     queries: list[str] | None = None,
@@ -574,6 +707,7 @@ def run_prior_art_check(
     limit: int = DEFAULT_LIMIT,
     timeout: int = 20,
     include_arxiv: bool = True,
+    include_openalex: bool = True,
     transport: Transport = default_transport,
     checked_at: str | None = None,
 ) -> PriorArtReport:
@@ -599,6 +733,7 @@ def run_prior_art_check(
             limit=limit,
             timeout=timeout,
             transport=transport,
+            inspect_comments=True,
         ),
         _check_github_issues_venue(
             "github_issues",
@@ -642,6 +777,15 @@ def run_prior_art_check(
     if include_arxiv:
         venues.append(
             _check_arxiv(
+                arxiv_terms,
+                limit=limit,
+                timeout=timeout,
+                transport=transport,
+            )
+        )
+    if include_openalex:
+        venues.append(
+            _check_openalex(
                 arxiv_terms,
                 limit=limit,
                 timeout=timeout,
@@ -711,6 +855,7 @@ def _build_parser() -> argparse.ArgumentParser:
                         help=f"Max results to keep per query per venue (default: {DEFAULT_LIMIT}).")
     parser.add_argument("--timeout", type=int, default=20, help="Per-request HTTP timeout in seconds (default: 20).")
     parser.add_argument("--skip-arxiv", action="store_true", help="Skip arXiv API query.")
+    parser.add_argument("--skip-openalex", action="store_true", help="Skip OpenAlex Works API query.")
     parser.add_argument("--json", action="store_true", help="Print JSON output.")
     parser.add_argument("--markdown", action="store_true", help="Print a Markdown Prior-art check section.")
     parser.add_argument("--fail-on-hits", action="store_true", help="Exit with code 1 when any external hit is found.")
@@ -742,6 +887,7 @@ def main(argv: list[str] | None = None) -> int:
         limit=args.limit,
         timeout=args.timeout,
         include_arxiv=not args.skip_arxiv,
+        include_openalex=not args.skip_openalex,
     )
 
     if args.json:
