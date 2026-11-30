@@ -1,0 +1,10 @@
+order,cubic_graphs,ramanujan_graphs,largest_smallest_norm,extremal_graph6,extremal_is_ramanujan
+4,1,1,2.236067977,C~,yes
+6,2,2,2.236067977,EUxo,yes
+8,5,5,2.472833909,GCY^B_,yes
+10,19,19,2.524337799,ICOedO[X?,yes
+12,85,80,2.618033989,K?`D@bAJAgBG,yes
+14,509,448,2.666594580,M?AA@_ghCoIGAgP_?,yes
+16,4060,3563,2.632022249,O?AA@?O`CWL?AoS_CK?`_,yes
+18,41301,36256,2.663559802,Q??CA?__aAB?`_POB?`__HG?Gg?,yes
+20,510489,449503,2.675269252,S???C@?G?_@_B@B_WGD?_Gg@O_?EO?_o?,no
