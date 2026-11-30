@@ -1,23 +1,31 @@
-"""Check the computations behind one-leafless-vertex.md.
+"""Check the computations behind isolated-leafless-vertex.md.
 
-A graph G has one leafless vertex w: every non-leaf vertex other than w
-carries m_v >= 1 leaves, and w carries none.  Then
+A vertex is leafless when its degree is at least two and it carries no
+leaf.  For a
+leafless vertex w whose neighbours carry m_v >= 1 leaves each, let
 
-    D(G,x) = prod_{v not in N[w]} x f_{m_v}(x) * x^d * h(x),
-    h(x)   = (1+x) prod_{v in N(w)} f_{m_v}(x) - x^{sum_{v in N(w)} (m_v - 1)},
+    h_w(x) = (1+x) prod_{v in N(w)} f_{m_v}(x) - x^{sum_{v in N(w)} (m_v - 1)},
     f_m(x) = (1+x)^m + x^(m-1).
 
+If no other leafless vertex lies within distance 2 of w, then h_w divides
+D(G,x).  If w is the only leafless vertex, then
+
+    D(G,x) = prod_{v not in N[w]} x f_{m_v}(x) * x^d * h_w(x).
+
 The script checks, with exact arithmetic in PARI:
-1. the formula against a direct count of dominating sets on random graphs;
-2. that f_m violates Newton's inequalities for 3 <= m <= 60;
-3. that h has no more real roots than the proof allows (9 without m = 3,
+1. the formula for one leafless vertex against a direct count of dominating
+   sets on random graphs;
+2. that h_w divides D(G,x) on random graphs with several leafless vertices,
+   for every leafless w at distance at least 3 from the others;
+3. that f_m violates Newton's inequalities for 3 <= m <= 60;
+4. that h has no more real roots than the proof allows (9 without m = 3,
    13 with it) for every multiset of 1s, 2s and 3s with at most 20 of each
    value and at most 6 threes;
-4. that h is not real-rooted for every multiset that the bound leaves open:
+5. that h is not real-rooted for every multiset that the bound leaves open:
    1 + a + 2b + 3c <= 13 with a + b + c >= 2 and c <= 4, where a, b and c
    count the neighbours of w with one, two and three leaves.
 
-    python3 one_leafless_vertex.py
+    python3 isolated_leafless_vertex.py
 """
 import functools
 import operator
@@ -92,6 +100,65 @@ def check_formula(trials, rng):
     print("formula agrees with direct counts on", checked, "random graphs")
 
 
+def distances(n, adj, source):
+    dist = {source: 0}
+    frontier = [source]
+    while frontier:
+        nxt = []
+        for u in frontier:
+            for v in adj[u]:
+                if v not in dist:
+                    dist[v] = dist[u] + 1
+                    nxt.append(v)
+        frontier = nxt
+    return dist
+
+
+def check_divisibility(trials, rng):
+    """Random graphs with several leafless vertices: h_w divides D for isolated w."""
+    checked = 0
+    for _ in range(trials):
+        r = rng.randint(5, 9)          # vertices that are not leaves
+        leafless = set(rng.sample(range(r), rng.randint(2, 3)))
+        mult = [0 if v in leafless else rng.choice((1, 1, 2, 3)) for v in range(r)]
+        n = r + sum(mult)
+        if n > 16:
+            continue
+        adj = [set() for _ in range(n)]
+        order = list(range(r))
+        rng.shuffle(order)
+        for i in range(1, r):
+            u, v = order[i], order[rng.randrange(i)]
+            adj[u].add(v)
+            adj[v].add(u)
+        for u in range(r):
+            for v in range(u + 1, r):
+                if rng.random() < 0.1:
+                    adj[u].add(v)
+                    adj[v].add(u)
+        for w in leafless:
+            while len(adj[w]) < 2:
+                v = rng.choice([u for u in range(r) if u != w and u not in adj[w]])
+                adj[w].add(v)
+                adj[v].add(w)
+        nxt = r
+        for v in range(r):
+            for _ in range(mult[v]):
+                adj[v].add(nxt)
+                adj[nxt].add(v)
+                nxt += 1
+        D = domination_polynomial(n, adj)
+        for w in leafless:
+            dist = distances(n, adj, w)
+            if any(dist[u] <= 2 for u in leafless if u != w):
+                continue
+            hw = h([mult[v] for v in adj[w]])
+            assert pari.polcoef(hw, 0) != 0
+            assert D % hw == 0, (mult, sorted(leafless), w)
+            checked += 1
+    print("h_w divides D for", checked, "isolated leafless vertices in random graphs")
+
+
 def newton_fails(p):
     e = int(p.poldegree())
     c = [int(pari.polcoef(p, k)) for k in range(e + 1)]
@@ -101,6 +168,7 @@ def newton_fails(p):
 
 def main():
     check_formula(300, random.Random(1))
+    check_divisibility(3000, random.Random(2))
     assert all(newton_fails(f(m)) for m in range(3, 61))
     print("f_m violates Newton's inequalities for 3 <= m <= 60")
     worst = {False: 0, True: 0}

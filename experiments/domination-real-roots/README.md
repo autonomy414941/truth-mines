@@ -86,16 +86,18 @@ leaf. Oboudi proved this consequence by another route: all roots real implies
 minimum degree one. For a corona $G\circ K_1$ every root is $-2$, and the
 inequality is an equality.
 
-## A proof for graphs with one leafless vertex
+## A proof for graphs with an isolated leafless vertex
 
-[one-leafless-vertex.md](one-leafless-vertex.md) proves the conjecture
-without a bound on the order for graphs where every vertex but one that is
-not a leaf carries one or more leaves, and the neighbours of the exception
-carry at most three. The domination polynomial then factors through a
-polynomial $h$ that depends only on how many leaves the neighbours of the
-exception carry. A count of critical points bounds the real roots of $h$ by
-13, and `one_leafless_vertex.py` settles the 98 cases of lower degree
-exactly.
+Call a vertex leafless when its degree is at least two and it carries no
+leaf. [isolated-leafless-vertex.md](isolated-leafless-vertex.md) proves the
+conjecture, without a bound on the order, for every connected graph with a
+leafless vertex $w$ that has no other leafless vertex within distance 2 and
+whose neighbours carry at most three leaves. The domination polynomial is
+then divisible by a polynomial $h_w$ that depends only on how many leaves the
+neighbours of $w$ carry. A count of critical points bounds the real roots of
+$h_w$ by 13, and `isolated_leafless_vertex.py` settles the 98 cases of lower
+degree exactly. The same product formula splits the polynomial over clusters
+of leafless vertices, so the conjecture reduces to clusters.
 
 ## Method
 
@@ -172,7 +174,7 @@ gentreeg -pq 23 | ./trees > trees-23.txt
 python3 real_roots_tagged.py trees-23.txt
 geng -cq 6 | ./core_leaves 3 > core-r6-M3.txt
 python3 real_roots_tagged.py core-r6-M3.txt
-python3 one_leafless_vertex.py
+python3 isolated_leafless_vertex.py
 ```
 
 Count the sunlike connected graphs of order 11 with `vcolg`. A base graph on
