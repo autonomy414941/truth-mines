@@ -1,9 +1,12 @@
 """Recheck the exhaustive counts and the one-path family from order 31."""
 
+import argparse
+from ast import literal_eval
 import csv
 from pathlib import Path
+import re
 
-from certificate import check_subcubic_tree, forest_coefficients, polynomial_sum
+from certificate import check_subcubic_tree, forest_coefficients, polynomial_sum, vertex_indices
 from verify_enumeration import decode_tree, unrooted_shape
 
 
@@ -17,7 +20,26 @@ BRANCH = "((())(()((())(()))))"
 TERMINAL_LEAF = 8  # Depth-first vertex index in the order-31 witness encoding.
 
 
+def check_aftd_candidate(source, adjacency):
+    definition = re.search(r":=\s*simple_graph_of_edge_list\s*(\[.*?\])", source.read_text(), re.S)
+    if definition is None:
+        raise ValueError("could not find the AFTD edge list")
+    published_edges = literal_eval(definition[1])
+    witness_edges = {
+        (u, v)
+        for u, neighbors in enumerate(adjacency)
+        for v in vertex_indices(neighbors)
+        if u < v
+    }
+    if len(published_edges) != len(witness_edges) or set(published_edges) != witness_edges:
+        raise ValueError("the AFTD edge list differs from the order-31 witness")
+    print(f"AFTD candidate matches all {len(witness_edges)} edges")
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--aftd-candidate", type=Path, help="compare with the pinned AFTD Lean file")
+    args = parser.parse_args()
     with Path(__file__).with_name("enumeration.csv").open(newline="") as source:
         rows = list(csv.DictReader(source))
     if [int(row["order"]) for row in rows] != list(range(1, 33)):
@@ -33,6 +55,8 @@ def main():
     adjacency = decode_tree(shape)
     vertices = (1 << len(adjacency)) - 1
     check_subcubic_tree(adjacency, vertices)
+    if args.aftd_candidate is not None:
+        check_aftd_candidate(args.aftd_candidate, adjacency)
     if adjacency[TERMINAL_LEAF].bit_count() != 1:
         raise ValueError("the attachment vertex must be a leaf")
     coefficients = forest_coefficients(adjacency)

@@ -78,7 +78,8 @@ signs at both endpoints give the unique mode at corank one.
 
 [Lean](../../TruthMines/PartialPetrial/PathExtension.lean) checks the
 order and the deficit inequality for the rooted-tree recurrence at
-every extension length. The lower bound of 31 and both uniqueness
+every extension length. The axiom audit passed with Lean 4.33.1 and
+the standard axioms. The lower bound of 31 and both uniqueness
 claims come from the C++ enumeration. The connection from the corank
 recurrence to the matrix definition follows from the
 [linear algebra argument](README.md#lean-verification-for-one-path).
@@ -101,6 +102,8 @@ python3 tools/verify_lean.py --json TruthMines/PartialPetrial/PathExtension.lean
 The Python certificate rechecks the recorded tree counts, the witness
 coefficients by leaf deletion, the isomorphism at order 32, and the
 polynomial inequalities needed for the single-path family.
+To compare with the prior witness, download the [pinned AFTD candidate][aftd-tree]
+and pass its local path as `--aftd-candidate` to the certificate.
 
 ## Prior work
 
