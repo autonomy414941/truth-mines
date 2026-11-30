@@ -42,8 +42,14 @@ ATTR_STRIP_RE = re.compile(ATTR_BLOCK)
 def _split_lean_name(name: str) -> list[str]:
     return re.findall(r"«[^»]+»|[^.]+", name)
 
-AXIOM_LIST_RE = re.compile(r"^'([^']+)' depends on axioms: \[([^\]]*)\]\s*$")
-AXIOM_NONE_RE = re.compile(r"^'([^']+)' does not depend on any axioms\s*$")
+AXIOM_LIST_RE = re.compile(
+    r"^'([^']+)'\s+depends\s+on\s+axioms:\s*\[([^\]]*)\]",
+    re.MULTILINE | re.DOTALL,
+)
+AXIOM_NONE_RE = re.compile(
+    r"^'([^']+)'\s+does\s+not\s+depend\s+on\s+any\s+axioms\b",
+    re.MULTILINE,
+)
 TYPE_START_PREFIX = "===TM_TYPE_START "
 TYPE_END_PREFIX = "===TM_TYPE_END "
 MARKER_SUFFIX = "==="
@@ -230,18 +236,14 @@ def find_lake_root(file_path: pathlib.Path) -> pathlib.Path | None:
 
 
 def parse_axiom_output(output: str) -> dict[str, list[str]]:
-    """Parse Lean `#print axioms` lines into a mapping of theorem name to axioms."""
+    """Parse Lean `#print axioms` blocks (including wrapped multi-line lists)."""
     parsed: dict[str, list[str]] = {}
-    for line in output.splitlines():
-        m_list = AXIOM_LIST_RE.match(line.strip())
-        if m_list:
-            name = m_list.group(1)
-            raw_axioms = [item.strip() for item in m_list.group(2).split(",") if item.strip()]
-            parsed[name] = raw_axioms
-            continue
-        m_none = AXIOM_NONE_RE.match(line.strip())
-        if m_none:
-            parsed[m_none.group(1)] = []
+    for m_list in AXIOM_LIST_RE.finditer(output):
+        name = m_list.group(1)
+        raw_axioms = [item.strip() for item in re.split(r"[\s,]+", m_list.group(2)) if item.strip()]
+        parsed[name] = raw_axioms
+    for m_none in AXIOM_NONE_RE.finditer(output):
+        parsed[m_none.group(1)] = []
     return parsed
 
 

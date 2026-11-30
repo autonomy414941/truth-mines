@@ -138,6 +138,26 @@ class VerifyLeanTests(unittest.TestCase):
             res = verifier.verify_file(lean_file, lean_bin=str(fake_lean), standalone=True)
             self.assertFalse(res.passed)
 
+    def test_parses_multiline_wrapped_axiom_reports(self) -> None:
+        long_name = (
+            "TruthMines.MultiplicativeComplexity.OutputProjections."
+            "qmcLe_six_modulo_direction"
+        )
+        wrapped = (
+            f"'{long_name}' depends on axioms: [propext,\n"
+            " Classical.choice,\n"
+            " Quot.sound]\n"
+            "'short_fact' does not depend on any axioms\n"
+        )
+        parsed = verifier.parse_axiom_output(wrapped)
+        self.assertEqual(
+            parsed,
+            {
+                long_name: ["propext", "Classical.choice", "Quot.sound"],
+                "short_fact": [],
+            },
+        )
+
 
 class IndexFormalConjecturesTests(unittest.TestCase):
     def test_parses_multiline_attributes_namespaces_ams_and_sorry(self) -> None:

@@ -76,8 +76,8 @@ jobs:
               lake exe cache get
               rm -rf "$HOME/.cache/mathlib"
             fi
-            if [ "$(nproc)" -gt 2 ]; then
-              taskset -c 0,1 lake build
+            if [ "$(nproc)" -gt 1 ]; then
+              taskset -c 0 lake build
             else
               lake build
             fi
@@ -91,7 +91,7 @@ jobs:
             echo "No tracked Lean files found."
             exit 1
           fi
-          python3 tools/verify_lean.py --allow-no-theorems --json "${lean_files[@]}" > verify_report.json
+          python3 tools/verify_lean.py --allow-no-theorems --timeout 900 --json "${lean_files[@]}" > verify_report.json
           cat verify_report.json
           python3 - <<'PY'
           import json, sys
