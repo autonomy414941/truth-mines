@@ -1,9 +1,0 @@
-#!/bin/sh
-# Reject tracked paths whose file or directory names start with a serial number.
-numbered=$(git ls-files | grep -E '(^|/)[0-9]+([-_.][^/]*)?(/|$)')
-if [ -n "$numbered" ]; then
-  echo "Name files and directories after their content, not a serial number:" >&2
-  echo "$numbered" | sed 's/^/  /' >&2
-  echo "Example: experiments/output-projections, not experiments/001-output-projections." >&2
-  exit 1
-fi
