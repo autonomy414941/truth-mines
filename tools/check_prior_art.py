@@ -38,6 +38,9 @@ GITHUB_API_BASE = "https://api.github.com"
 ATOM_NS = {"atom": "http://www.w3.org/2005/Atom"}
 
 
+DEFAULT_LIMIT = 5
+
+
 @dataclasses.dataclass(frozen=True)
 class HttpResponse:
     status: int
@@ -76,6 +79,7 @@ class PriorArtReport:
     excluded_repos: tuple[str, ...]
     status: str  # "hits_found" | "none_found" | "incomplete"
     venues: tuple[VenueResult, ...]
+    limit: int = DEFAULT_LIMIT
 
 
 def default_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> HttpResponse:
@@ -567,7 +571,7 @@ def run_prior_art_check(
     upstream_repo: str = DEFAULT_UPSTREAM_REPO,
     excluded_repos: list[str] | None = None,
     token: str | None = None,
-    limit: int = 5,
+    limit: int = DEFAULT_LIMIT,
     timeout: int = 20,
     include_arxiv: bool = True,
     transport: Transport = default_transport,
@@ -664,6 +668,7 @@ def run_prior_art_check(
         excluded_repos=tuple(norm_excluded),
         status=overall,
         venues=tuple(venues),
+        limit=limit,
     )
 
 
@@ -674,6 +679,7 @@ def format_markdown(report: PriorArtReport) -> str:
         f"- Checked at (UTC): `{report.checked_at}`",
         f"- Overall status: `{report.status}` (zero hits does not prove novelty; also verify domain databases and re-check before publication)",
         f"- Terms: queries={list(report.queries)}, declarations={list(report.declarations)}, constants={list(report.constants)}",
+        f"- Results kept per query and venue: `{report.limit}` (a venue can hold more than it shows here)",
         "",
         "| Venue | Status | Queries | Hits | Notes |",
         "| :--- | :--- | ---: | ---: | :--- |",
@@ -701,7 +707,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--constant", action="append", default=[], help="Distinctive constant or witness, e.g. 35336848261 (repeatable).")
     parser.add_argument("--upstream-repo", default=DEFAULT_UPSTREAM_REPO, help=f"Upstream repo for PR/issue lookup (default: {DEFAULT_UPSTREAM_REPO}).")
     parser.add_argument("--exclude-repo", action="append", default=[], help="Repository owner/name to exclude from GitHub-wide hits (repeatable).")
-    parser.add_argument("--limit", type=int, default=5, help="Max results to keep per query per venue (default: 5).")
+    parser.add_argument("--limit", type=int, default=DEFAULT_LIMIT,
+                        help=f"Max results to keep per query per venue (default: {DEFAULT_LIMIT}).")
     parser.add_argument("--timeout", type=int, default=20, help="Per-request HTTP timeout in seconds (default: 20).")
     parser.add_argument("--skip-arxiv", action="store_true", help="Skip arXiv API query.")
     parser.add_argument("--json", action="store_true", help="Print JSON output.")

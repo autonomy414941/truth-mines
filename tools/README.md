@@ -49,3 +49,18 @@ python3 tools/check_prior_art.py \
 ```sh
 python3 -m unittest discover -s tools -p 'test_*.py'
 ```
+
+## Prior-work records
+
+`check_records.py` fails CI when the repository holds work without a record of the search for prior work.
+
+- Every directory under `experiments/` holds `prior-work.md`, the unedited Markdown report of `check_prior_art.py`. Run the search before the work starts, with the name of the source among the queries:
+
+  ```sh
+  python3 tools/check_prior_art.py --query '<name of the source>' --markdown > experiments/<name>/prior-work.md
+  ```
+
+  The check rejects a report in which a venue failed, and a report made with `--limit` below the default. A list cut at three results once hid a published example that the default list shows.
+- Every Lean proposition marked `@[open_question]` carries `search_keys`.
+
+The record shows that a search ran and what it returned. It does not show that someone read the results, and no hits never proves novelty. Search again before a result is announced.

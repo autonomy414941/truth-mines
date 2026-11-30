@@ -30,6 +30,9 @@ jobs:
             exit 1
           fi
 
+      - name: Check prior-work records and search keys
+        run: python3 -B tools/check_records.py
+
   lean-verify:
     runs-on: ubuntu-latest
     steps:

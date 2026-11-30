@@ -1,7 +1,6 @@
 - [todo] Decide whether a separation of MC from qMC needs at least three gates of degree three or more
 - [todo] Formalize Das arXiv:2611.36043v1 Problem 7.1 (property-D finite group orders via Galois-ring semidirect product engine) and Problem 7.3
 - [todo] Turn the search results for five gates on six inputs into theorems that Lean checks
-- [waiting] Decide how the project checks for prior work: may cc add a CI check that every experiment directory has a dated search record made before its first result, and that every open question carries search keys?
 - [doing] Independently check shortlisted research claims before proof or computation starts
 - [doing] Keep the outside frontier map current and widen it beyond one problem collection
 - [doing] Fight for open problems of the public collection that nobody has claimed, starting from frontier-map/data/targets.csv
