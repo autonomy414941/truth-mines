@@ -14,6 +14,7 @@ import tempfile
 import textwrap
 import unittest
 
+import check_prior_art as prior_art
 import index_formal_conjectures as indexer
 import verify_lean as verifier
 
@@ -706,6 +707,196 @@ class IndexFormalConjecturesTests(unittest.TestCase):
             with contextlib.redirect_stderr(err_buf):
                 rc_bad = indexer.main(["--root", str(root), "--only-untouched"])
             self.assertEqual(rc_bad, 2)
+
+
+class CheckPriorArtTests(unittest.TestCase):
+    def test_aggregates_hits_filters_excluded_repos_and_formats_markdown(self) -> None:
+        def fake_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "/search/issues?" in url and "repo%3Agoogle-deepmind%2Fformal-conjectures" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "items": [
+                                {
+                                    "number": 8297,
+                                    "state": "open",
+                                    "title": "feat(OEIS/251758): link Lean 4 formal proof",
+                                    "html_url": "https://github.com/google-deepmind/formal-conjectures/pull/8297",
+                                    "pull_request": {},
+                                    "comments": 2,
+                                    "created_at": "2026-11-25T17:33:10Z",
+                                }
+                            ]
+                        }
+                    ),
+                )
+            if "/search/issues?" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "items": [
+                                {
+                                    "number": 12805,
+                                    "state": "open",
+                                    "title": "A251758 discussion",
+                                    "html_url": "https://github.com/the-omega-institute/trureturing/issues/12805",
+                                    "comments": 4,
+                                    "created_at": "2026-10-04T00:00:00Z",
+                                },
+                                {
+                                    "number": 1,
+                                    "state": "open",
+                                    "title": "Self repo issue should be excluded",
+                                    "html_url": "https://github.com/self-org/self-repo/issues/1",
+                                    "comments": 0,
+                                    "created_at": "2026-11-30T00:00:00Z",
+                                },
+                            ]
+                        }
+                    ),
+                )
+            if "/search/code?" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "total_count": 2,
+                            "items": [
+                                {
+                                    "path": "Proof.lean",
+                                    "html_url": "https://github.com/pablodrake/oeis-a251758/blob/main/Proof.lean",
+                                    "repository": {"full_name": "pablodrake/oeis-a251758"},
+                                },
+                                {
+                                    "path": "Own.lean",
+                                    "html_url": "https://github.com/self-org/self-repo/blob/main/Own.lean",
+                                    "repository": {"full_name": "self-org/self-repo"},
+                                },
+                            ],
+                        }
+                    ),
+                )
+            if "palomar-registry.org" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "entries": [
+                                {
+                                    "id": "PALOMAR-2026-11-30-000001",
+                                    "title": "Sample Palomar hit",
+                                    "published_at": "2026-11-30T01:00:00Z",
+                                    "source": {"repository": "ext/repo"},
+                                    "formalization": {"theorem_names": ["Sample.thm"]},
+                                }
+                            ]
+                        }
+                    ),
+                )
+            if method == "HEAD" and "proofs/OeisA251758.conjecture.lean" in url:
+                return prior_art.HttpResponse(200, "")
+            if "status_overrides.json" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "entries": [
+                                {
+                                    "id": "oeis-251758",
+                                    "status": "solved",
+                                    "title": "OEIS A251758",
+                                    "summary": "Settled at 35336848261.",
+                                    "date": "2026-11-27",
+                                    "sources": ["https://example.invalid/a251758"],
+                                }
+                            ]
+                        }
+                    ),
+                )
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    '<?xml version="1.0" encoding="UTF-8"?>'
+                    '<feed xmlns="http://www.w3.org/2005/Atom">'
+                    "<entry>"
+                    "<id>http://arxiv.org/abs/2611.00001v1</id>"
+                    "<title>Adjacent Divisors Paper</title>"
+                    "<published>2026-11-01T00:00:00Z</published>"
+                    "<author><name>A. Author</name></author>"
+                    "</entry></feed>",
+                )
+            return prior_art.HttpResponse(404, "")
+
+        report = prior_art.run_prior_art_check(
+            queries=["A251758"],
+            declarations=["OeisA251758.conjecture"],
+            constants=["35336848261"],
+            excluded_repos=["self-org/self-repo"],
+            token="fake-token",
+            transport=fake_transport,
+            checked_at="2026-11-30T14:00:00Z",
+        )
+        self.assertEqual(report.status, "hits_found")
+        by_venue = {v.venue: v for v in report.venues}
+        self.assertEqual(by_venue["upstream_prs_issues"].status, "ok")
+        self.assertEqual(len(by_venue["upstream_prs_issues"].hits), 1)
+        self.assertEqual(len(by_venue["github_issues"].hits), 1)
+        self.assertEqual(len(by_venue["github_code"].hits), 1)
+        self.assertNotIn("self-org/self-repo", by_venue["github_code"].hits[0].title)
+        self.assertEqual(len(by_venue["palomar"].hits), 1)
+        self.assertEqual(len(by_venue["lefttosolve"].hits), 2)
+        self.assertEqual(len(by_venue["arxiv"].hits), 1)
+
+        md = prior_art.format_markdown(report)
+        self.assertIn("## Prior-art check", md)
+        self.assertIn("2026-11-30T14:00:00Z", md)
+        self.assertIn("zero hits does not prove novelty", md)
+        self.assertIn("formal-conjectures#8297", md)
+
+    def test_distinguishes_none_found_from_incomplete_when_venue_errors_or_skips(self) -> None:
+        def clean_empty(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if method == "HEAD":
+                return prior_art.HttpResponse(404, "")
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            if "status_overrides.json" in url or "palomar" in url:
+                return prior_art.HttpResponse(200, json.dumps({"entries": []}))
+            return prior_art.HttpResponse(200, json.dumps({"total_count": 0, "items": []}))
+
+        clean_report = prior_art.run_prior_art_check(
+            queries=["untouched-term"],
+            declarations=["Untouched.conjecture"],
+            token="fake-token",
+            transport=clean_empty,
+            checked_at="2026-11-30T14:00:00Z",
+        )
+        self.assertEqual(clean_report.status, "none_found")
+
+        # Without a token, github_code is skipped so status must be incomplete, never none_found.
+        no_token_report = prior_art.run_prior_art_check(
+            queries=["untouched-term"],
+            declarations=["Untouched.conjecture"],
+            token="",
+            transport=clean_empty,
+            checked_at="2026-11-30T14:00:00Z",
+        )
+        self.assertEqual(no_token_report.status, "incomplete")
+
+        # Network or HTTP error on one venue also marks report incomplete.
+        def palomar_down(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "palomar" in url:
+                return prior_art.HttpResponse(503, "unavailable")
+            return clean_empty(method, url, headers, timeout)
+
+        err_report = prior_art.run_prior_art_check(
+            queries=["untouched-term"],
+            token="fake-token",
+            transport=palomar_down,
+            checked_at="2026-11-30T14:00:00Z",
+        )
+        self.assertEqual(err_report.status, "incomplete")
 
 
 if __name__ == "__main__":

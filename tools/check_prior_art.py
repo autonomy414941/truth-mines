@@ -1,0 +1,653 @@
+#!/usr/bin/env python3
+"""Check external registries and code search for prior work on a mathematical problem.
+
+Queries five public external surfaces before committing serious effort to a conjecture:
+1. Upstream repository PRs and issues (default: google-deepmind/formal-conjectures).
+2. GitHub-wide code and issue/PR search across declaration names, terms, and constants.
+3. Palomar Registry API (data.palomar-registry.org).
+4. lefttosolve2/open-math-agents (exact proofs/<decl>.lean check and status_overrides.json).
+5. arXiv API (export.arxiv.org).
+
+Zero hits means nothing matched the queried surfaces on the recorded date; it does not
+prove a result is new.
+"""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import datetime as dt
+import json
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+from typing import Callable
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, quote_plus
+from urllib.request import Request, urlopen
+
+DEFAULT_UPSTREAM_REPO = "google-deepmind/formal-conjectures"
+PALOMAR_API_URL = "https://data.palomar-registry.org/api/v1/results"
+LEFTTOSOLVE_RAW_BASE = "https://raw.githubusercontent.com/lefttosolve2/open-math-agents/main"
+LEFTTOSOLVE_WEB_BASE = "https://github.com/lefttosolve2/open-math-agents/blob/main"
+ARXIV_API_URL = "https://export.arxiv.org/api/query"
+GITHUB_API_BASE = "https://api.github.com"
+
+ATOM_NS = {"atom": "http://www.w3.org/2005/Atom"}
+
+
+@dataclasses.dataclass(frozen=True)
+class HttpResponse:
+    status: int
+    body: str
+
+
+Transport = Callable[[str, str, dict[str, str], int], HttpResponse]
+
+
+@dataclasses.dataclass(frozen=True)
+class PriorArtHit:
+    venue: str
+    query: str
+    title: str
+    url: str
+    date: str | None = None
+    summary: str = ""
+
+
+@dataclasses.dataclass(frozen=True)
+class VenueResult:
+    venue: str
+    status: str  # "ok" | "error" | "skipped"
+    queries_run: tuple[str, ...]
+    hits: tuple[PriorArtHit, ...]
+    error: str | None = None
+
+
+@dataclasses.dataclass(frozen=True)
+class PriorArtReport:
+    checked_at: str
+    upstream_repo: str
+    queries: tuple[str, ...]
+    declarations: tuple[str, ...]
+    constants: tuple[str, ...]
+    excluded_repos: tuple[str, ...]
+    status: str  # "hits_found" | "none_found" | "incomplete"
+    venues: tuple[VenueResult, ...]
+
+
+def default_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> HttpResponse:
+    req = Request(url, headers=headers, method=method)
+    try:
+        with urlopen(req, timeout=timeout) as resp:
+            body = "" if method == "HEAD" else resp.read().decode("utf-8", errors="replace")
+            return HttpResponse(status=int(resp.status), body=body)
+    except HTTPError as exc:
+        body = "" if method == "HEAD" else exc.read().decode("utf-8", errors="replace")[:500]
+        return HttpResponse(status=int(exc.code), body=body)
+    except URLError as exc:
+        raise RuntimeError(f"network error for {url}: {exc}") from exc
+
+
+def _dedupe_preserve(values: list[str]) -> list[str]:
+    seen: set[str] = set()
+    out: list[str] = []
+    for raw in values:
+        item = raw.strip()
+        if item and item not in seen:
+            seen.add(item)
+            out.append(item)
+    return out
+
+
+def _github_headers(token: str | None) -> dict[str, str]:
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "truth-mines-prior-art-checker",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
+
+
+def _extract_repo_from_github_url(url: str) -> str | None:
+    m = re.match(r"https?://github\.com/([^/]+/[^/]+)/", url)
+    return m.group(1).lower() if m else None
+
+
+def _check_github_issues_venue(
+    venue: str,
+    terms: list[str],
+    *,
+    repo_scope: str | None,
+    excluded_repos: set[str],
+    token: str | None,
+    limit: int,
+    timeout: int,
+    transport: Transport,
+) -> VenueResult:
+    if not terms:
+        return VenueResult(venue=venue, status="skipped", queries_run=(), hits=())
+    headers = _github_headers(token)
+    queries_run: list[str] = []
+    hits_by_url: dict[str, PriorArtHit] = {}
+    errors: list[str] = []
+
+    for term in terms:
+        q = f'repo:{repo_scope} "{term}"' if repo_scope else f'"{term}"'
+        queries_run.append(q)
+        url = f"{GITHUB_API_BASE}/search/issues?q={quote_plus(q)}&per_page={limit}"
+        try:
+            resp = transport("GET", url, headers, timeout)
+        except RuntimeError as exc:
+            errors.append(str(exc))
+            continue
+        if resp.status != 200:
+            errors.append(f"HTTP {resp.status} for {q}: {resp.body[:160]}")
+            continue
+        data = json.loads(resp.body)
+        for item in data.get("items", []):
+            html_url = str(item.get("html_url") or "")
+            item_repo = _extract_repo_from_github_url(html_url)
+            if item_repo and item_repo in excluded_repos:
+                continue
+            if html_url in hits_by_url:
+                continue
+            kind = "PR" if "pull_request" in item else "issue"
+            state = str(item.get("state") or "")
+            comments = int(item.get("comments") or 0)
+            number = item.get("number")
+            title = str(item.get("title") or "")
+            created = str(item.get("created_at") or "")[:10] or None
+            repo_label = item_repo or (repo_scope or "")
+            hits_by_url[html_url] = PriorArtHit(
+                venue=venue,
+                query=q,
+                title=f"{repo_label}#{number} [{kind}/{state}] {title}",
+                url=html_url,
+                date=created,
+                summary=f"comments={comments}",
+            )
+
+    hits = tuple(hits_by_url.values())
+    if errors:
+        return VenueResult(
+            venue=venue,
+            status="error",
+            queries_run=tuple(queries_run),
+            hits=hits,
+            error="; ".join(errors),
+        )
+    return VenueResult(venue=venue, status="ok", queries_run=tuple(queries_run), hits=hits)
+
+
+def _check_github_code(
+    terms: list[str],
+    *,
+    excluded_repos: set[str],
+    token: str | None,
+    limit: int,
+    timeout: int,
+    transport: Transport,
+) -> VenueResult:
+    if not terms:
+        return VenueResult(venue="github_code", status="skipped", queries_run=(), hits=())
+    if not token:
+        return VenueResult(
+            venue="github_code",
+            status="skipped",
+            queries_run=(),
+            hits=(),
+            error="GitHub code search requires GH_TOKEN or GITHUB_TOKEN",
+        )
+    headers = _github_headers(token)
+    queries_run: list[str] = []
+    hits_by_url: dict[str, PriorArtHit] = {}
+    errors: list[str] = []
+
+    for term in terms:
+        q = f'"{term}"'
+        queries_run.append(q)
+        url = f"{GITHUB_API_BASE}/search/code?q={quote_plus(q)}&per_page={limit}"
+        try:
+            resp = transport("GET", url, headers, timeout)
+        except RuntimeError as exc:
+            errors.append(str(exc))
+            continue
+        if resp.status != 200:
+            errors.append(f"HTTP {resp.status} for {q}: {resp.body[:160]}")
+            continue
+        data = json.loads(resp.body)
+        total = int(data.get("total_count") or 0)
+        for item in data.get("items", []):
+            repo_full = str((item.get("repository") or {}).get("full_name") or "")
+            if repo_full.lower() in excluded_repos:
+                continue
+            html_url = str(item.get("html_url") or "")
+            if html_url in hits_by_url:
+                continue
+            path = str(item.get("path") or "")
+            hits_by_url[html_url] = PriorArtHit(
+                venue="github_code",
+                query=q,
+                title=f"{repo_full}: {path}",
+                url=html_url,
+                summary=f"total_matches={total}",
+            )
+
+    hits = tuple(hits_by_url.values())
+    if errors:
+        return VenueResult(
+            venue="github_code",
+            status="error",
+            queries_run=tuple(queries_run),
+            hits=hits,
+            error="; ".join(errors),
+        )
+    return VenueResult(venue="github_code", status="ok", queries_run=tuple(queries_run), hits=hits)
+
+
+def _check_palomar(
+    terms: list[str],
+    *,
+    limit: int,
+    timeout: int,
+    transport: Transport,
+) -> VenueResult:
+    if not terms:
+        return VenueResult(venue="palomar", status="skipped", queries_run=(), hits=())
+    headers = {"Accept": "application/json", "User-Agent": "truth-mines-prior-art-checker"}
+    queries_run: list[str] = []
+    hits_by_id: dict[str, PriorArtHit] = {}
+    errors: list[str] = []
+
+    for term in terms:
+        queries_run.append(term)
+        url = f"{PALOMAR_API_URL}?q={quote_plus(term)}"
+        try:
+            resp = transport("GET", url, headers, timeout)
+        except RuntimeError as exc:
+            errors.append(str(exc))
+            continue
+        if resp.status != 200:
+            errors.append(f"HTTP {resp.status} for {term}: {resp.body[:160]}")
+            continue
+        data = json.loads(resp.body)
+        for entry in data.get("entries", [])[:limit]:
+            entry_id = str(entry.get("id") or "")
+            if not entry_id or entry_id in hits_by_id:
+                continue
+            repo = str((entry.get("source") or {}).get("repository") or "")
+            entry_url = (
+                f"https://github.com/{repo}"
+                if repo
+                else f"https://data.palomar-registry.org/{entry.get('path', '')}"
+            )
+            title = str(entry.get("title") or entry_id)
+            published = str(entry.get("published_at") or "")[:10] or None
+            thms = (entry.get("formalization") or {}).get("theorem_names") or []
+            summary = f"id={entry_id}" + (f" theorems={','.join(thms[:3])}" if thms else "")
+            hits_by_id[entry_id] = PriorArtHit(
+                venue="palomar",
+                query=term,
+                title=title,
+                url=entry_url,
+                date=published,
+                summary=summary,
+            )
+
+    hits = tuple(hits_by_id.values())
+    if errors:
+        return VenueResult(
+            venue="palomar",
+            status="error",
+            queries_run=tuple(queries_run),
+            hits=hits,
+            error="; ".join(errors),
+        )
+    return VenueResult(venue="palomar", status="ok", queries_run=tuple(queries_run), hits=hits)
+
+
+def _matches_override_term(term: str, haystack: str) -> bool:
+    if re.fullmatch(r"\d+", term):
+        return bool(re.search(rf"(?<!\d){re.escape(term)}(?!\d)", haystack))
+    return term.lower() in haystack.lower()
+
+
+def _check_lefttosolve(
+    declarations: list[str],
+    all_terms: list[str],
+    *,
+    timeout: int,
+    transport: Transport,
+) -> VenueResult:
+    if not declarations and not all_terms:
+        return VenueResult(venue="lefttosolve", status="skipped", queries_run=(), hits=())
+    headers = {"User-Agent": "truth-mines-prior-art-checker"}
+    queries_run: list[str] = []
+    hits_by_url: dict[str, PriorArtHit] = {}
+    errors: list[str] = []
+
+    for decl in declarations:
+        raw_url = f"{LEFTTOSOLVE_RAW_BASE}/proofs/{quote(decl, safe='._-')}.lean"
+        queries_run.append(f"proofs/{decl}.lean")
+        try:
+            resp = transport("HEAD", raw_url, headers, timeout)
+        except RuntimeError as exc:
+            errors.append(str(exc))
+            continue
+        if resp.status == 200:
+            web_url = f"{LEFTTOSOLVE_WEB_BASE}/proofs/{quote(decl, safe='._-')}.lean"
+            hits_by_url[web_url] = PriorArtHit(
+                venue="lefttosolve",
+                query=f"proofs/{decl}.lean",
+                title=f"lefttosolve2/open-math-agents: proofs/{decl}.lean",
+                url=web_url,
+                summary="exact proof file present",
+            )
+        elif resp.status != 404:
+            errors.append(f"HTTP {resp.status} for proofs/{decl}.lean")
+
+    if all_terms:
+        overrides_url = f"{LEFTTOSOLVE_RAW_BASE}/data/status_overrides.json"
+        queries_run.append("data/status_overrides.json")
+        try:
+            resp = transport("GET", overrides_url, headers, timeout)
+        except RuntimeError as exc:
+            errors.append(str(exc))
+        else:
+            if resp.status != 200:
+                errors.append(f"HTTP {resp.status} for status_overrides.json")
+            else:
+                data = json.loads(resp.body)
+                for entry in data.get("entries", []):
+                    haystack = "\n".join(
+                        [
+                            str(entry.get("id") or ""),
+                            str(entry.get("title") or ""),
+                            str(entry.get("summary") or ""),
+                            " ".join(str(s) for s in (entry.get("sources") or [])),
+                        ]
+                    )
+                    matched_term = next(
+                        (t for t in all_terms if _matches_override_term(t, haystack)),
+                        None,
+                    )
+                    if not matched_term:
+                        continue
+                    sources = entry.get("sources") or []
+                    hit_url = str(sources[0]) if sources else f"{LEFTTOSOLVE_WEB_BASE}/data/status_overrides.json"
+                    if hit_url in hits_by_url:
+                        continue
+                    hits_by_url[hit_url] = PriorArtHit(
+                        venue="lefttosolve",
+                        query=matched_term,
+                        title=f"[{entry.get('status', '')}] {entry.get('title', entry.get('id', ''))}",
+                        url=hit_url,
+                        date=str(entry.get("date") or "") or None,
+                        summary=str(entry.get("summary") or "")[:180],
+                    )
+
+    hits = tuple(hits_by_url.values())
+    if errors:
+        return VenueResult(
+            venue="lefttosolve",
+            status="error",
+            queries_run=tuple(queries_run),
+            hits=hits,
+            error="; ".join(errors),
+        )
+    return VenueResult(venue="lefttosolve", status="ok", queries_run=tuple(queries_run), hits=hits)
+
+
+def _check_arxiv(
+    terms: list[str],
+    *,
+    limit: int,
+    timeout: int,
+    transport: Transport,
+) -> VenueResult:
+    if not terms:
+        return VenueResult(venue="arxiv", status="skipped", queries_run=(), hits=())
+    headers = {"User-Agent": "truth-mines-prior-art-checker"}
+    queries_run: list[str] = []
+    hits_by_url: dict[str, PriorArtHit] = {}
+    errors: list[str] = []
+
+    for term in terms:
+        search_q = f'all:"{term}"'
+        queries_run.append(search_q)
+        url = (
+            f"{ARXIV_API_URL}?search_query={quote_plus(search_q)}"
+            f"&max_results={limit}&sortBy=submittedDate&sortOrder=descending"
+        )
+        try:
+            resp = transport("GET", url, headers, timeout)
+        except RuntimeError as exc:
+            errors.append(str(exc))
+            continue
+        if resp.status != 200:
+            errors.append(f"HTTP {resp.status} for {search_q}")
+            continue
+        try:
+            root = ET.fromstring(resp.body)
+        except ET.ParseError as exc:
+            errors.append(f"XML parse error for {search_q}: {exc}")
+            continue
+        for entry in root.findall("atom:entry", ATOM_NS):
+            entry_url = (entry.findtext("atom:id", default="", namespaces=ATOM_NS) or "").strip()
+            if not entry_url or entry_url in hits_by_url:
+                continue
+            title = " ".join((entry.findtext("atom:title", default="", namespaces=ATOM_NS) or "").split())
+            published = (entry.findtext("atom:published", default="", namespaces=ATOM_NS) or "")[:10] or None
+            authors = [
+                (a.findtext("atom:name", default="", namespaces=ATOM_NS) or "").strip()
+                for a in entry.findall("atom:author", ATOM_NS)
+            ]
+            summary = ", ".join(a for a in authors[:3] if a)
+            hits_by_url[entry_url] = PriorArtHit(
+                venue="arxiv",
+                query=search_q,
+                title=title,
+                url=entry_url,
+                date=published,
+                summary=summary,
+            )
+
+    hits = tuple(hits_by_url.values())
+    if errors:
+        return VenueResult(
+            venue="arxiv",
+            status="error",
+            queries_run=tuple(queries_run),
+            hits=hits,
+            error="; ".join(errors),
+        )
+    return VenueResult(venue="arxiv", status="ok", queries_run=tuple(queries_run), hits=hits)
+
+
+def run_prior_art_check(
+    *,
+    queries: list[str] | None = None,
+    declarations: list[str] | None = None,
+    constants: list[str] | None = None,
+    upstream_repo: str = DEFAULT_UPSTREAM_REPO,
+    excluded_repos: list[str] | None = None,
+    token: str | None = None,
+    limit: int = 5,
+    timeout: int = 20,
+    include_arxiv: bool = True,
+    transport: Transport = default_transport,
+    checked_at: str | None = None,
+) -> PriorArtReport:
+    norm_queries = _dedupe_preserve(queries or [])
+    norm_decls = _dedupe_preserve(declarations or [])
+    norm_consts = _dedupe_preserve(constants or [])
+    norm_excluded = sorted({r.strip().lower() for r in (excluded_repos or []) if r.strip()})
+    excluded_set = set(norm_excluded)
+
+    resolved_token = token if token is not None else (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"))
+    all_terms = _dedupe_preserve(norm_decls + norm_queries + norm_consts)
+    code_terms = _dedupe_preserve(norm_decls + norm_consts + norm_queries)
+    palomar_terms = _dedupe_preserve(norm_decls + norm_queries + norm_consts)
+    arxiv_terms = _dedupe_preserve(norm_queries + norm_consts)
+
+    venues: list[VenueResult] = [
+        _check_github_issues_venue(
+            "upstream_prs_issues",
+            all_terms,
+            repo_scope=upstream_repo,
+            excluded_repos=set(),
+            token=resolved_token,
+            limit=limit,
+            timeout=timeout,
+            transport=transport,
+        ),
+        _check_github_issues_venue(
+            "github_issues",
+            all_terms,
+            repo_scope=None,
+            excluded_repos=excluded_set | {upstream_repo.lower()},
+            token=resolved_token,
+            limit=limit,
+            timeout=timeout,
+            transport=transport,
+        ),
+        _check_github_code(
+            code_terms,
+            excluded_repos=excluded_set,
+            token=resolved_token,
+            limit=limit,
+            timeout=timeout,
+            transport=transport,
+        ),
+        _check_palomar(
+            palomar_terms,
+            limit=limit,
+            timeout=timeout,
+            transport=transport,
+        ),
+        _check_lefttosolve(
+            norm_decls,
+            all_terms,
+            timeout=timeout,
+            transport=transport,
+        ),
+    ]
+    if include_arxiv:
+        venues.append(
+            _check_arxiv(
+                arxiv_terms,
+                limit=limit,
+                timeout=timeout,
+                transport=transport,
+            )
+        )
+
+    total_hits = sum(len(v.hits) for v in venues)
+    any_incomplete = any(v.status != "ok" for v in venues)
+    if total_hits > 0:
+        overall = "hits_found"
+    elif any_incomplete:
+        overall = "incomplete"
+    else:
+        overall = "none_found"
+
+    timestamp = checked_at or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return PriorArtReport(
+        checked_at=timestamp,
+        upstream_repo=upstream_repo,
+        queries=tuple(norm_queries),
+        declarations=tuple(norm_decls),
+        constants=tuple(norm_consts),
+        excluded_repos=tuple(norm_excluded),
+        status=overall,
+        venues=tuple(venues),
+    )
+
+
+def format_markdown(report: PriorArtReport) -> str:
+    lines = [
+        "## Prior-art check",
+        "",
+        f"- Checked at (UTC): `{report.checked_at}`",
+        f"- Overall status: `{report.status}` (zero hits does not prove novelty; also verify domain databases and re-check before publication)",
+        f"- Terms: queries={list(report.queries)}, declarations={list(report.declarations)}, constants={list(report.constants)}",
+        "",
+        "| Venue | Status | Queries | Hits | Notes |",
+        "| :--- | :--- | ---: | ---: | :--- |",
+    ]
+    for v in report.venues:
+        note = v.error or ""
+        lines.append(f"| `{v.venue}` | `{v.status}` | {len(v.queries_run)} | {len(v.hits)} | {note} |")
+
+    all_hits = [h for v in report.venues for h in v.hits]
+    if all_hits:
+        lines.extend(["", "### Matched external items", ""])
+        for h in all_hits:
+            date_part = f" ({h.date})" if h.date else ""
+            extra = f" — {h.summary}" if h.summary else ""
+            lines.append(f"- `{h.venue}`{date_part}: [{h.title}]({h.url}){extra}")
+    return "\n".join(lines) + "\n"
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Check external registries and GitHub search for prior work on a conjecture."
+    )
+    parser.add_argument("--query", action="append", default=[], help="Search term or problem identifier (repeatable).")
+    parser.add_argument("--decl", action="append", default=[], help="Formal declaration name, e.g. OeisA251758.conjecture (repeatable).")
+    parser.add_argument("--constant", action="append", default=[], help="Distinctive constant or witness, e.g. 35336848261 (repeatable).")
+    parser.add_argument("--upstream-repo", default=DEFAULT_UPSTREAM_REPO, help=f"Upstream repo for PR/issue lookup (default: {DEFAULT_UPSTREAM_REPO}).")
+    parser.add_argument("--exclude-repo", action="append", default=[], help="Repository owner/name to exclude from GitHub-wide hits (repeatable).")
+    parser.add_argument("--limit", type=int, default=5, help="Max results to keep per query per venue (default: 5).")
+    parser.add_argument("--timeout", type=int, default=20, help="Per-request HTTP timeout in seconds (default: 20).")
+    parser.add_argument("--skip-arxiv", action="store_true", help="Skip arXiv API query.")
+    parser.add_argument("--json", action="store_true", help="Print JSON output.")
+    parser.add_argument("--markdown", action="store_true", help="Print a Markdown Prior-art check section.")
+    parser.add_argument("--fail-on-hits", action="store_true", help="Exit with code 1 when any external hit is found.")
+    parser.add_argument("--strict", action="store_true", help="Exit with code 2 if any venue errored or was skipped.")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _build_parser().parse_args(argv)
+    if not (args.query or args.decl or args.constant):
+        sys.stderr.write("Pass at least one of --query, --decl, or --constant\n")
+        return 2
+
+    report = run_prior_art_check(
+        queries=args.query,
+        declarations=args.decl,
+        constants=args.constant,
+        upstream_repo=args.upstream_repo,
+        excluded_repos=args.exclude_repo,
+        limit=args.limit,
+        timeout=args.timeout,
+        include_arxiv=not args.skip_arxiv,
+    )
+
+    if args.json:
+        sys.stdout.write(json.dumps(dataclasses.asdict(report), ensure_ascii=False, indent=2) + "\n")
+    elif args.markdown:
+        sys.stdout.write(format_markdown(report))
+    else:
+        sys.stdout.write(
+            f"PRIOR-ART STATUS: {report.status} ({report.checked_at})\n"
+        )
+        for v in report.venues:
+            err = f" ({v.error})" if v.error else ""
+            sys.stdout.write(f"  {v.venue}: {v.status}, hits={len(v.hits)}{err}\n")
+            for h in v.hits:
+                sys.stdout.write(f"    - {h.title} -> {h.url}\n")
+
+    if args.fail_on_hits and report.status == "hits_found":
+        return 1
+    if args.strict and any(v.status != "ok" for v in report.venues):
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
