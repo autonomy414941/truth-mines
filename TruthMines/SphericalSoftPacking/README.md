@@ -23,9 +23,10 @@ This directory provides a complete, sorry-free, standard-axiom Lean 4 formalizat
 - `TruthMines/SphericalSoftPacking/UpperBound.lean`: Explicit constructive upper bound (`eventually_minSoftPackingEnergy_le`) for all `2 ≤ k ≤ n`: the fixed cross-polytope `crossPolytope n` at `k = n`, and Zlatanov's multiscale family `multiscaleCode` with `q(t) = (√t · √(√t))⁻¹ = t^(-3/4)` for `2 ≤ k < n`.
 - `TruthMines/SphericalSoftPacking/SubspacePeeling.lean`: Finite-dimensional orthonormal frames (`exists_orthonormal_frame`), elementary Gordan separation via minimum-norm projection on the simplex (`gordan_separation_on_finset`, avoiding Hahn–Banach imports), and the Case A vertex-peeling lemma (`caseA_vertex_peeling`).
 - `TruthMines/SphericalSoftPacking/LowerBound.lean`: Full asymptotic converse (`eventually_le_minSoftPackingEnergy`) for all `2 ≤ k ≤ n` via sequential compactness, the four-line `δ`-perturbed blockwise-log cross-cut inequality (`BoostState.sign_consistent_implies_star`), Case B dimension boosting via adjoint preimages (`BoostState.caseB_dimension_boost`), and peeling induction terminating on `D.s - d`.
+- `TruthMines/SphericalSoftPacking/SubspaceCrossCut.lean`: **Standalone unconditional subspace cross-cut log-energy theorem** (`subspace_crosscut_log_energy_lower_bound`, resolving `SubspaceCrossCutLogEnergyLowerBound` without spherical geometry, compactness, or Gordan separation): constructs a saturated vector `α ∈ U_I` (`α a ≤ 1`, at least `d` coordinates equal to `1`) via rank-nullity (`caseB_exists_saturated_vector`), proves the bilinear Case B peeling bound `d ≤ ∑_{a ∈ I.erase b*} W b* a` (`caseB_vertex_peeling_bilinear`) and the sharp Case B log-energy bound `d (d + 1) ≤ ∑_{a ≠ b ∈ I} exp (H a b)` (`subspace_crosscut_log_energy_lower_bound_caseB`), and combines with `caseA_vertex_peeling` to obtain `d (d - 1) ≤ ∑_{a ≠ b} exp (H a b)` unconditionally for all subspaces `U ≤ ℝ^s`.
 - `TruthMines/SphericalSoftPacking/Questions.lean`: Main theorem `tendsto_minSoftPackingEnergy_orthoplex`, plus `@[open_question, search_keys ...]` frontier declarations:
-  - Settled: `ZlatanovConjecture1`, `OrthoplexSoftPackingLimit`, `ConvexKernelGramEnergyLowerBound`.
-  - Open next questions: `FiniteScaleOrthoplexInfLowerBound`, `SubspaceCrossCutLogEnergyLowerBound`.
+  - Settled: `ZlatanovConjecture1`, `OrthoplexSoftPackingLimit`, `ConvexKernelGramEnergyLowerBound`, `SubspaceCrossCutLogEnergyLowerBound`.
+  - Open next questions: `FiniteScaleOrthoplexInfLowerBound`.
 
 ## Proof architecture
 
@@ -48,7 +49,10 @@ An independent prior-art audit was conducted on `2026-11-30` (UTC) across arXiv,
 ## Next open questions (`#frontier`)
 
 - `TruthMines.SphericalSoftPacking.FiniteScaleOrthoplexInfLowerBound`: Does `4 k (k - 1) ≤ minSoftPackingEnergy (n + k) n t` hold for every finite `t > 0` across `2 ≤ k ≤ n`, not only in the `t → +∞` limit? (For `k = n`, Zlatanov `arXiv:2608.25805v1` Theorem 4, Eq. 78 gives the exact finite-`t` value `4 n (n - 1) + 2 n exp(-t)` via Cohn–Kumar universal optimality of the cross-polytope.)
-- `TruthMines.SphericalSoftPacking.SubspaceCrossCutLogEnergyLowerBound`: Does the pure subspace log-energy inequality `d (d - 1) ≤ ∑_{a ≠ b} exp(H a b)` hold unconditionally for every `d`-dimensional subspace `U ≤ ℝ^s` and symmetric real matrix `H` satisfying the cross-cut condition (without invoking spherical-code dimension boosting to eliminate Case B)?
+
+## Recently settled
+
+- `TruthMines.SphericalSoftPacking.SubspaceCrossCutLogEnergyLowerBound`: Proved unconditionally in `TruthMines/SphericalSoftPacking/SubspaceCrossCut.lean` via the Case B saturated-vector lemma and bilinear vertex peeling (yielding the sharp bound `d (d + 1) ≤ ∑_{a ≠ b ∈ I} exp (H a b)` in Case B and `d (d - 1) ≤ ∑_{a ≠ b} exp (H a b)` in general, without spherical geometry).
 
 ## Reproduce
 
@@ -60,7 +64,9 @@ python3 tools/verify_lean.py --json TruthMines/SphericalSoftPacking/NegativeGram
 python3 tools/verify_lean.py --json TruthMines/SphericalSoftPacking/UpperBound.lean
 python3 tools/verify_lean.py --json TruthMines/SphericalSoftPacking/SubspacePeeling.lean
 python3 tools/verify_lean.py --json TruthMines/SphericalSoftPacking/LowerBound.lean
+python3 tools/verify_lean.py --json TruthMines/SphericalSoftPacking/SubspaceCrossCut.lean
 python3 tools/verify_lean.py --json --theorem TruthMines.SphericalSoftPacking.zlatanovConjecture1_proved TruthMines/SphericalSoftPacking/Questions.lean
 python3 tools/verify_lean.py --json --theorem TruthMines.SphericalSoftPacking.orthoplexSoftPackingLimit_proved TruthMines/SphericalSoftPacking/Questions.lean
+python3 tools/verify_lean.py --json --theorem TruthMines.SphericalSoftPacking.subspaceCrossCutLogEnergyLowerBound_proved TruthMines/SphericalSoftPacking/Questions.lean
 printf "import TruthMines\n#frontier\n" > /tmp/frontier_check.lean && lake env lean /tmp/frontier_check.lean
 ```

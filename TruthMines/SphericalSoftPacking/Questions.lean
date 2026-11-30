@@ -4,6 +4,7 @@ import TruthMines.SphericalSoftPacking.Defs
 import TruthMines.SphericalSoftPacking.GramEnergy
 import TruthMines.SphericalSoftPacking.UpperBound
 import TruthMines.SphericalSoftPacking.LowerBound
+import TruthMines.SphericalSoftPacking.SubspaceCrossCut
 
 /-!
 # Named Questions and Frontier for Spherical Soft-Packing Energy
@@ -84,6 +85,24 @@ theorem convexKernelGramEnergyLowerBound_proved : ConvexKernelGramEnergyLowerBou
   fun _ _ hs x _ hf_conv hf_mono hf_nn =>
     convex_kernel_gram_energy_lower_bound hs x hf_conv hf_mono hf_nn
 
+/-- **Pure Subspace Cross-Cut Log-Energy Lower Bound (without spherical geometry)**:
+For every subspace `U ≤ (Fin s → ℝ)` of dimension `d ≥ 2` and every symmetric real `s × s` matrix
+`H` such that every sign-changing vector `α ∈ U` satisfies
+`0 ≤ ∑ a, ∑ b, max 0 (α a) * max 0 (-α b) * H a b`, the unconditional bound
+`d * (d - 1) ≤ ∑_{a ≠ b} exp (H a b)` holds without spherical-code dimension boosting. -/
+@[open_question, search_keys "subspace cross-cut" "2608.25805"]
+def SubspaceCrossCutLogEnergyLowerBound : Prop :=
+  ∀ (s : ℕ) (U : Submodule ℝ (Fin s → ℝ)) (H : Fin s → Fin s → ℝ),
+    2 ≤ Module.finrank ℝ U →
+    (∀ a b, H a b = H b a) →
+    (∀ α ∈ U, (∃ a, 0 < α a) → (∃ b, α b < 0) →
+      0 ≤ ∑ a : Fin s, ∑ b : Fin s, max 0 (α a) * max 0 (-α b) * H a b) →
+    (Module.finrank ℝ U : ℝ) * ((Module.finrank ℝ U : ℝ) - 1) ≤
+      ∑ a : Fin s, ∑ b ∈ Finset.univ.erase a, Real.exp (H a b)
+
+theorem subspaceCrossCutLogEnergyLowerBound_proved : SubspaceCrossCutLogEnergyLowerBound :=
+  fun _ U H _ hH_symm hstar => subspace_crosscut_log_energy_lower_bound U H hH_symm hstar
+
 /-! ## Open next questions in the vein -/
 
 /-- **Non-asymptotic (finite-scale) orthoplex lower bound**:
@@ -94,21 +113,5 @@ for every finite `t > 0` throughout the orthoplex-bound range `2 ≤ k ≤ n`?
 def FiniteScaleOrthoplexInfLowerBound : Prop :=
   ∀ n k : ℕ, 2 ≤ k → k ≤ n → ∀ t : ℝ, 0 < t →
     4 * (k : ℝ) * ((k : ℝ) - 1) ≤ minSoftPackingEnergy (n + k) n t
-
-/-- **Pure Subspace Cross-Cut Log-Energy Lower Bound (without spherical geometry)**:
-Let `U ≤ (Fin s → ℝ)` have dimension `d ≥ 2` and let `H` be a symmetric real `s × s` matrix
-such that every sign-changing vector `α ∈ U` satisfies
-`0 ≤ ∑ a, ∑ b, max 0 (α a) * max 0 (-α b) * H a b`.
-Does `d * (d - 1) ≤ ∑_{a ≠ b} exp (H a b)` hold unconditionally, without using the spherical-code
-dimension boost that eliminates Case B in `LowerBound.lean`? -/
-@[open_question, search_keys "subspace cross-cut" "2608.25805"]
-def SubspaceCrossCutLogEnergyLowerBound : Prop :=
-  ∀ (s : ℕ) (U : Submodule ℝ (Fin s → ℝ)) (H : Fin s → Fin s → ℝ),
-    2 ≤ Module.finrank ℝ U →
-    (∀ a b, H a b = H b a) →
-    (∀ α ∈ U, (∃ a, 0 < α a) → (∃ b, α b < 0) →
-      0 ≤ ∑ a : Fin s, ∑ b : Fin s, max 0 (α a) * max 0 (-α b) * H a b) →
-    (Module.finrank ℝ U : ℝ) * ((Module.finrank ℝ U : ℝ) - 1) ≤
-      ∑ a : Fin s, ∑ b ∈ Finset.univ.erase a, Real.exp (H a b)
 
 end TruthMines.SphericalSoftPacking
