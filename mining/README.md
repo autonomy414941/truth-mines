@@ -31,6 +31,11 @@ available.
 
 ## Check for earlier work
 
+The frontier list shows recorded matches for open questions when
+`frontier-map/data/mentions.csv` contains one of their search keys. Each match
+points to an external search result. The count uses distinct links, and the
+summary lists the locations where they were found.
+
 Before spending substantial effort on a shortlisted question, ask someone who
 did not work on its proof to check its original statement and look for results
 with the same hypotheses and conclusion. For a registered question, run

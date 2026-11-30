@@ -1,10 +1,27 @@
 import argparse
+import csv
 import json
 from pathlib import Path
 
 from mining.frontier import Investigation, Literal
 from mining.lean_frontier import load_frontier
 from tools.check_prior_art import DEFAULT_UPSTREAM_REPO, format_markdown, run_prior_art_check
+
+
+MENTIONS_CSV = Path(__file__).resolve().parents[1] / "frontier-map/data/mentions.csv"
+
+
+def read_mentions(path: Path) -> dict[str, set[tuple[str, str]]]:
+    mentions: dict[str, set[tuple[str, str]]] = {}
+    try:
+        with path.open(encoding="utf-8", newline="") as source:
+            for row in csv.DictReader(source):
+                key, where, link = row.get("key"), row.get("where"), row.get("link")
+                if key and where and link:
+                    mentions.setdefault(key, set()).add((where, link))
+    except FileNotFoundError:
+        pass
+    return mentions
 
 
 def read_plan(path: Path) -> tuple[list[Investigation], list[str]]:
@@ -75,6 +92,7 @@ def main() -> int:
 
         investigations, attempted = read_plan(args.plan) if args.plan else ([], [])
         frontier = snapshot.rank(investigations, attempted)
+        mentions = read_mentions(MENTIONS_CSV)
     except (OSError, ValueError, RuntimeError) as error:
         parser.error(str(error))
 
@@ -83,6 +101,13 @@ def main() -> int:
         proof = proofs.get(claim)
         if proof is None:
             print(f"open {claim}")
+            matched_keys = [key for key in dict.fromkeys(snapshot.search_keys.get(claim, ())) if key in mentions]
+            if matched_keys:
+                sources = set().union(*(mentions[key] for key in matched_keys))
+                count = len({link for _, link in sources})
+                places = ", ".join(sorted({where for where, _ in sources}))
+                label = "mention" if count == 1 else "mentions"
+                print(f"  outside: {count} recorded {label} for {', '.join(matched_keys)} ({places})")
         else:
             verdict = "proved" if proof.literal.holds else "refuted"
             print(f"{verdict} {claim} by {proof.source}")

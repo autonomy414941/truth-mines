@@ -3,6 +3,7 @@ import unittest
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from mining.__main__ import main
@@ -88,7 +89,51 @@ end Fixture
         self.assertIn(Evidence(claim, proof), registry.evidence)
 
 
-class PriorArtCliTest(unittest.TestCase):
+class FrontierCliTest(unittest.TestCase):
+    def test_shows_recorded_mentions_for_open_questions(self):
+        open_claim = "Fixture.Open"
+        proved = Literal("Fixture.Proved")
+        snapshot = LeanFrontier(
+            (open_claim, proved.statement, "Fixture.Unmatched"),
+            (Evidence(proved, "Fixture.established"),),
+            {
+                open_claim: ("quadratic-mc-gap", "quadratic Boolean maps"),
+                proved.statement: ("quadratic-mc-gap",),
+                "Fixture.Unmatched": ("unknown",),
+            },
+        )
+        with TemporaryDirectory() as directory:
+            mentions = Path(directory) / "mentions.csv"
+            for available in (True, False):
+                with self.subTest(mentions_available=available):
+                    if available:
+                        mentions.write_text(
+                            "key,where,title,date,link\n"
+                            "quadratic-mc-gap,my-name-is-yu/math,circuit result,,https://example.com/a\n"
+                            "quadratic Boolean maps,my-name-is-yu/math,circuit result,,https://example.com/a\n"
+                            "quadratic-mc-gap,xennygrimmato/math,related result,,https://example.com/b\n"
+                            "unrelated,other/math,unrelated result,,https://example.com/c\n",
+                            encoding="utf-8",
+                        )
+                    else:
+                        mentions.unlink()
+                    output = StringIO()
+                    with (
+                        patch("sys.argv", ["mining"]),
+                        patch("mining.__main__.MENTIONS_CSV", mentions),
+                        patch("mining.__main__.load_frontier", return_value=snapshot),
+                        redirect_stdout(output),
+                    ):
+                        self.assertEqual(main(), 0)
+                    expected = ["open Fixture.Open"]
+                    if available:
+                        expected.append(
+                            "  outside: 2 recorded mentions for quadratic-mc-gap, quadratic Boolean maps "
+                            "(my-name-is-yu/math, xennygrimmato/math)"
+                        )
+                    expected.extend(["proved Fixture.Proved by Fixture.established", "open Fixture.Unmatched"])
+                    self.assertEqual(output.getvalue().splitlines(), expected)
+
     def test_reports_hits_and_signals_incomplete_searches(self):
         claim = "Fixture.Claim"
         hit = PriorArtHit("github_code", claim, "Earlier proof", "https://example.com/proof")
