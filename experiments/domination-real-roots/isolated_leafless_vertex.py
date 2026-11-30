@@ -1,8 +1,8 @@
 """Check the computations behind isolated-leafless-vertex.md.
 
 A vertex is leafless when its degree is at least two and it carries no
-leaf.  For a
-leafless vertex w whose neighbours carry m_v >= 1 leaves each, let
+leaf.  For a leafless vertex w whose neighbours carry m_v >= 1 leaves each,
+let
 
     h_w(x) = (1+x) prod_{v in N(w)} f_{m_v}(x) - x^{sum_{v in N(w)} (m_v - 1)},
     f_m(x) = (1+x)^m + x^(m-1).
