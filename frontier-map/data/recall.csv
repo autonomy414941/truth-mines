@@ -5,4 +5,4 @@ A Lean repository on the Navier-Stokes equations is published,2026-11-20,Yes,tri
 A Lean proof of the extended Riemann hypothesis for totally real fields is published,2026-11-29,Yes,AxiomMath/erh-totally-real
 A proof of the OEIS A251758 question waits in an upstream pull request,2026-11-25,Yes,https://github.com/google-deepmind/formal-conjectures/pull/8297
 A repository answers our questions about circuits,2026-11-28,Yes,https://github.com/my-name-is-yu/math/pull/15
-A 31-vertex example for the partial Petrial question was public eight days before our 33-vertex one,2026-11-22,No,Not in the data
+A 31-vertex example for the partial Petrial question was public eight days before our 33-vertex one,2026-11-22,Yes,https://github.com/rainwangphy/aftd-platform/blob/8b33ddf74314c69889a248e5318171bbabfef62a/lean/AFTD/Kb/Tcs/Op1239SubcubicTreeCounterexample31.lean

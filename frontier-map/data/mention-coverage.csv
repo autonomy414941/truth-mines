@@ -1,0 +1,183 @@
+key,venue,status,checked_at
+2608.25805,arxiv,ok,2026-11-30T16:59:13Z
+2608.25805,github_code,error,2026-11-30T16:59:13Z
+2608.25805,github_issues,error,2026-11-30T16:59:13Z
+2608.25805,github_repositories,error,2026-11-30T16:59:13Z
+2608.25805,lefttosolve,ok,2026-11-30T16:59:13Z
+2608.25805,palomar,ok,2026-11-30T16:59:13Z
+2608.25805,upstream_prs_issues,error,2026-11-30T16:59:13Z
+2611.07503,arxiv,ok,2026-11-30T16:58:36Z
+2611.07503,github_code,ok,2026-11-30T16:58:36Z
+2611.07503,github_issues,ok,2026-11-30T16:58:36Z
+2611.07503,github_repositories,ok,2026-11-30T16:58:36Z
+2611.07503,lefttosolve,ok,2026-11-30T16:58:36Z
+2611.07503,palomar,ok,2026-11-30T16:58:36Z
+2611.07503,upstream_prs_issues,ok,2026-11-30T16:58:36Z
+2611.36043,arxiv,ok,2026-11-30T16:58:44Z
+2611.36043,github_code,error,2026-11-30T16:58:44Z
+2611.36043,github_issues,error,2026-11-30T16:58:44Z
+2611.36043,github_repositories,error,2026-11-30T16:58:44Z
+2611.36043,lefttosolve,ok,2026-11-30T16:58:44Z
+2611.36043,palomar,ok,2026-11-30T16:58:44Z
+2611.36043,upstream_prs_issues,error,2026-11-30T16:58:44Z
+4k(k-1),arxiv,ok,2026-11-30T16:59:21Z
+4k(k-1),github_code,error,2026-11-30T16:59:21Z
+4k(k-1),github_issues,ok,2026-11-30T16:59:21Z
+4k(k-1),github_repositories,ok,2026-11-30T16:59:21Z
+4k(k-1),lefttosolve,ok,2026-11-30T16:59:21Z
+4k(k-1),palomar,ok,2026-11-30T16:59:21Z
+4k(k-1),upstream_prs_issues,ok,2026-11-30T16:59:21Z
+A251758,arxiv,ok,2026-11-30T16:58:28Z
+A251758,github_code,ok,2026-11-30T16:58:28Z
+A251758,github_issues,ok,2026-11-30T16:58:28Z
+A251758,github_repositories,ok,2026-11-30T16:58:28Z
+A251758,lefttosolve,ok,2026-11-30T16:58:28Z
+A251758,palomar,ok,2026-11-30T16:58:28Z
+A251758,upstream_prs_issues,ok,2026-11-30T16:58:28Z
+Angsuman Das,arxiv,ok,2026-11-30T16:58:53Z
+Angsuman Das,github_code,error,2026-11-30T16:58:53Z
+Angsuman Das,github_issues,error,2026-11-30T16:58:53Z
+Angsuman Das,github_repositories,error,2026-11-30T16:58:53Z
+Angsuman Das,lefttosolve,ok,2026-11-30T16:58:53Z
+Angsuman Das,palomar,ok,2026-11-30T16:58:53Z
+Angsuman Das,upstream_prs_issues,error,2026-11-30T16:58:53Z
+Pazderski,arxiv,ok,2026-11-30T16:58:59Z
+Pazderski,github_code,error,2026-11-30T16:58:59Z
+Pazderski,github_issues,error,2026-11-30T16:58:59Z
+Pazderski,github_repositories,error,2026-11-30T16:58:59Z
+Pazderski,lefttosolve,ok,2026-11-30T16:58:59Z
+Pazderski,palomar,ok,2026-11-30T16:58:59Z
+Pazderski,upstream_prs_issues,error,2026-11-30T16:58:59Z
+Problem 7.1,arxiv,ok,2026-11-30T16:58:57Z
+Problem 7.1,github_code,error,2026-11-30T16:58:57Z
+Problem 7.1,github_issues,error,2026-11-30T16:58:57Z
+Problem 7.1,github_repositories,error,2026-11-30T16:58:57Z
+Problem 7.1,lefttosolve,ok,2026-11-30T16:58:57Z
+Problem 7.1,palomar,ok,2026-11-30T16:58:57Z
+Problem 7.1,upstream_prs_issues,error,2026-11-30T16:58:57Z
+Problem 7.3,arxiv,ok,2026-11-30T16:58:46Z
+Problem 7.3,github_code,error,2026-11-30T16:58:46Z
+Problem 7.3,github_issues,error,2026-11-30T16:58:46Z
+Problem 7.3,github_repositories,error,2026-11-30T16:58:46Z
+Problem 7.3,lefttosolve,ok,2026-11-30T16:58:46Z
+Problem 7.3,palomar,ok,2026-11-30T16:58:46Z
+Problem 7.3,upstream_prs_issues,error,2026-11-30T16:58:46Z
+Zlatanov,arxiv,ok,2026-11-30T16:59:15Z
+Zlatanov,github_code,error,2026-11-30T16:59:15Z
+Zlatanov,github_issues,error,2026-11-30T16:59:15Z
+Zlatanov,github_repositories,error,2026-11-30T16:59:15Z
+Zlatanov,lefttosolve,ok,2026-11-30T16:59:15Z
+Zlatanov,palomar,ok,2026-11-30T16:59:15Z
+Zlatanov,upstream_prs_issues,error,2026-11-30T16:59:15Z
+aftd-platform,arxiv,ok,2026-11-30T16:58:42Z
+aftd-platform,github_code,error,2026-11-30T16:58:42Z
+aftd-platform,github_issues,error,2026-11-30T16:58:42Z
+aftd-platform,github_repositories,error,2026-11-30T16:58:42Z
+aftd-platform,lefttosolve,ok,2026-11-30T16:58:42Z
+aftd-platform,palomar,ok,2026-11-30T16:58:42Z
+aftd-platform,upstream_prs_issues,error,2026-11-30T16:58:42Z
+alternating,arxiv,ok,2026-11-30T16:58:49Z
+alternating,github_code,error,2026-11-30T16:58:49Z
+alternating,github_issues,error,2026-11-30T16:58:49Z
+alternating,github_repositories,error,2026-11-30T16:58:49Z
+alternating,lefttosolve,ok,2026-11-30T16:58:49Z
+alternating,palomar,ok,2026-11-30T16:58:49Z
+alternating,upstream_prs_issues,error,2026-11-30T16:58:49Z
+central extension,arxiv,ok,2026-11-30T16:58:52Z
+central extension,github_code,error,2026-11-30T16:58:52Z
+central extension,github_issues,error,2026-11-30T16:58:52Z
+central extension,github_repositories,error,2026-11-30T16:58:52Z
+central extension,lefttosolve,ok,2026-11-30T16:58:52Z
+central extension,palomar,ok,2026-11-30T16:58:52Z
+central extension,upstream_prs_issues,error,2026-11-30T16:58:52Z
+convex kernel Gram energy,arxiv,ok,2026-11-30T16:59:10Z
+convex kernel Gram energy,github_code,error,2026-11-30T16:59:10Z
+convex kernel Gram energy,github_issues,error,2026-11-30T16:59:10Z
+convex kernel Gram energy,github_repositories,error,2026-11-30T16:59:10Z
+convex kernel Gram energy,lefttosolve,ok,2026-11-30T16:59:10Z
+convex kernel Gram energy,palomar,ok,2026-11-30T16:59:10Z
+convex kernel Gram energy,upstream_prs_issues,error,2026-11-30T16:59:10Z
+direct product,arxiv,ok,2026-11-30T16:59:06Z
+direct product,github_code,error,2026-11-30T16:59:06Z
+direct product,github_issues,error,2026-11-30T16:59:06Z
+direct product,github_repositories,error,2026-11-30T16:59:06Z
+direct product,lefttosolve,ok,2026-11-30T16:59:06Z
+direct product,palomar,ok,2026-11-30T16:59:06Z
+direct product,upstream_prs_issues,error,2026-11-30T16:59:06Z
+finite SNR,arxiv,ok,2026-11-30T16:59:16Z
+finite SNR,github_code,error,2026-11-30T16:59:16Z
+finite SNR,github_issues,error,2026-11-30T16:59:16Z
+finite SNR,github_repositories,error,2026-11-30T16:59:16Z
+finite SNR,lefttosolve,ok,2026-11-30T16:59:16Z
+finite SNR,palomar,ok,2026-11-30T16:59:16Z
+finite SNR,upstream_prs_issues,error,2026-11-30T16:59:16Z
+multiplicative complexity quadratic circuits,arxiv,ok,2026-11-30T16:58:33Z
+multiplicative complexity quadratic circuits,github_code,ok,2026-11-30T16:58:33Z
+multiplicative complexity quadratic circuits,github_issues,ok,2026-11-30T16:58:33Z
+multiplicative complexity quadratic circuits,github_repositories,ok,2026-11-30T16:58:33Z
+multiplicative complexity quadratic circuits,lefttosolve,ok,2026-11-30T16:58:33Z
+multiplicative complexity quadratic circuits,palomar,ok,2026-11-30T16:58:33Z
+multiplicative complexity quadratic circuits,upstream_prs_issues,ok,2026-11-30T16:58:33Z
+op_1239_subcubic_tree_counterexample31,arxiv,ok,2026-11-30T16:58:41Z
+op_1239_subcubic_tree_counterexample31,github_code,ok,2026-11-30T16:58:41Z
+op_1239_subcubic_tree_counterexample31,github_issues,ok,2026-11-30T16:58:41Z
+op_1239_subcubic_tree_counterexample31,github_repositories,ok,2026-11-30T16:58:41Z
+op_1239_subcubic_tree_counterexample31,lefttosolve,ok,2026-11-30T16:58:41Z
+op_1239_subcubic_tree_counterexample31,palomar,ok,2026-11-30T16:58:41Z
+op_1239_subcubic_tree_counterexample31,upstream_prs_issues,ok,2026-11-30T16:58:41Z
+orthoplex,arxiv,ok,2026-11-30T16:59:11Z
+orthoplex,github_code,error,2026-11-30T16:59:11Z
+orthoplex,github_issues,error,2026-11-30T16:59:11Z
+orthoplex,github_repositories,error,2026-11-30T16:59:11Z
+orthoplex,lefttosolve,ok,2026-11-30T16:59:11Z
+orthoplex,palomar,ok,2026-11-30T16:59:11Z
+orthoplex,upstream_prs_issues,error,2026-11-30T16:59:11Z
+partial Petrial polynomial,arxiv,ok,2026-11-30T16:58:38Z
+partial Petrial polynomial,github_code,ok,2026-11-30T16:58:38Z
+partial Petrial polynomial,github_issues,ok,2026-11-30T16:58:38Z
+partial Petrial polynomial,github_repositories,ok,2026-11-30T16:58:38Z
+partial Petrial polynomial,lefttosolve,ok,2026-11-30T16:58:38Z
+partial Petrial polynomial,palomar,ok,2026-11-30T16:58:38Z
+partial Petrial polynomial,upstream_prs_issues,ok,2026-11-30T16:58:38Z
+perfect,arxiv,ok,2026-11-30T16:59:03Z
+perfect,github_code,error,2026-11-30T16:59:03Z
+perfect,github_issues,error,2026-11-30T16:59:03Z
+perfect,github_repositories,error,2026-11-30T16:59:03Z
+perfect,lefttosolve,ok,2026-11-30T16:59:03Z
+perfect,palomar,ok,2026-11-30T16:59:03Z
+perfect,upstream_prs_issues,error,2026-11-30T16:59:03Z
+property D,arxiv,ok,2026-11-30T16:58:56Z
+property D,github_code,error,2026-11-30T16:58:56Z
+property D,github_issues,error,2026-11-30T16:58:56Z
+property D,github_repositories,error,2026-11-30T16:58:56Z
+property D,lefttosolve,ok,2026-11-30T16:58:56Z
+property D,palomar,ok,2026-11-30T16:58:56Z
+property D,upstream_prs_issues,error,2026-11-30T16:58:56Z
+quadratic-mc-gap,arxiv,ok,2026-11-30T16:58:31Z
+quadratic-mc-gap,github_code,ok,2026-11-30T16:58:31Z
+quadratic-mc-gap,github_issues,ok,2026-11-30T16:58:31Z
+quadratic-mc-gap,github_repositories,ok,2026-11-30T16:58:31Z
+quadratic-mc-gap,lefttosolve,ok,2026-11-30T16:58:31Z
+quadratic-mc-gap,palomar,ok,2026-11-30T16:58:31Z
+quadratic-mc-gap,upstream_prs_issues,ok,2026-11-30T16:58:31Z
+quasisimple,arxiv,ok,2026-11-30T16:59:01Z
+quasisimple,github_code,error,2026-11-30T16:59:01Z
+quasisimple,github_issues,error,2026-11-30T16:59:01Z
+quasisimple,github_repositories,error,2026-11-30T16:59:01Z
+quasisimple,lefttosolve,ok,2026-11-30T16:59:01Z
+quasisimple,palomar,ok,2026-11-30T16:59:01Z
+quasisimple,upstream_prs_issues,error,2026-11-30T16:59:01Z
+simple,arxiv,ok,2026-11-30T16:59:08Z
+simple,github_code,error,2026-11-30T16:59:08Z
+simple,github_issues,error,2026-11-30T16:59:08Z
+simple,github_repositories,error,2026-11-30T16:59:08Z
+simple,lefttosolve,ok,2026-11-30T16:59:08Z
+simple,palomar,ok,2026-11-30T16:59:08Z
+simple,upstream_prs_issues,error,2026-11-30T16:59:08Z
+subspace cross-cut,arxiv,ok,2026-11-30T16:59:18Z
+subspace cross-cut,github_code,error,2026-11-30T16:59:18Z
+subspace cross-cut,github_issues,error,2026-11-30T16:59:18Z
+subspace cross-cut,github_repositories,error,2026-11-30T16:59:18Z
+subspace cross-cut,lefttosolve,ok,2026-11-30T16:59:18Z
+subspace cross-cut,palomar,ok,2026-11-30T16:59:18Z
+subspace cross-cut,upstream_prs_issues,error,2026-11-30T16:59:18Z
