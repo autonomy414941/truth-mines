@@ -1,0 +1,130 @@
+"""Check the computations behind one-leafless-vertex.md.
+
+A graph G has one leafless vertex w: every non-leaf vertex other than w
+carries m_v >= 1 leaves, and w carries none.  Then
+
+    D(G,x) = prod_{v not in N[w]} x f_{m_v}(x) * x^d * h(x),
+    h(x)   = (1+x) prod_{v in N(w)} f_{m_v}(x) - x^{sum_{v in N(w)} (m_v - 1)},
+    f_m(x) = (1+x)^m + x^(m-1).
+
+The script checks, with exact arithmetic in PARI:
+1. the formula against a direct count of dominating sets on random graphs;
+2. that f_m violates Newton's inequalities for 3 <= m <= 60;
+3. that h has no more real roots than the proof allows (9 without m = 3,
+   13 with it) for every multiset of 1s, 2s and 3s with at most 20 of each
+   value and at most 6 threes;
+4. that h is not real-rooted for every multiset that the bound leaves open:
+   1 + a + 2b + 3c <= 13 with a + b + c >= 2 and c <= 4, where a, b and c
+   count the neighbours of w with one, two and three leaves.
+
+    python3 one_leafless_vertex.py
+"""
+import functools
+import operator
+import random
+
+import cypari2
+
+pari = cypari2.Pari()
+x = pari("x")
+
+
+def f(m):
+    return (1 + x) ** m + x ** (m - 1)
+
+
+def h(ms):
+    product = functools.reduce(operator.mul, [f(m) for m in ms], pari(1))
+    return (1 + x) * product - x ** sum(m - 1 for m in ms)
+
+
+def real_roots_with_multiplicity(p):
+    factors = pari.factor(p)
+    return sum(int(pari.polsturm(factors[0][i])) * int(factors[1][i]) for i in range(len(factors[0])))
+
+
+def domination_polynomial(n, adj):
+    closed = [(1 << v) | sum(1 << w for w in adj[v]) for v in range(n)]
+    full = (1 << n) - 1
+    coeffs = [0] * (n + 1)
+    for s in range(1 << n):
+        covered = 0
+        for v in range(n):
+            if s >> v & 1:
+                covered |= closed[v]
+        if covered == full:
+            coeffs[bin(s).count("1")] += 1
+    return pari.Pol(list(reversed(coeffs)))
+
+
+def check_formula(trials, rng):
+    checked = 0
+    for _ in range(trials):
+        r = rng.randint(2, 5)          # base vertices other than w
+        mult = [rng.randint(1, 3) for _ in range(r)]
+        neighbours = [v for v in range(r) if rng.random() < 0.6]
+        if len(neighbours) < 2:
+            neighbours = [0, 1]
+        n = 1 + r + sum(mult)
+        if n > 16:
+            continue
+        adj = [set() for _ in range(n)]
+        w = r
+        for v in neighbours:
+            adj[w].add(v)
+            adj[v].add(w)
+        for u in range(r):
+            for v in range(u + 1, r):
+                if rng.random() < 0.4:
+                    adj[u].add(v)
+                    adj[v].add(u)
+        nxt = r + 1
+        for v in range(r):
+            for _ in range(mult[v]):
+                adj[v].add(nxt)
+                adj[nxt].add(v)
+                nxt += 1
+        outside = functools.reduce(
+            operator.mul, [x * f(mult[v]) for v in range(r) if v not in neighbours], pari(1))
+        formula = outside * x ** len(neighbours) * h([mult[v] for v in neighbours])
+        assert domination_polynomial(n, adj) == formula, (mult, neighbours)
+        checked += 1
+    print("formula agrees with direct counts on", checked, "random graphs")
+
+
+def newton_fails(p):
+    e = int(p.poldegree())
+    c = [int(pari.polcoef(p, k)) for k in range(e + 1)]
+    return any(c[k] * c[k] * k * (e - k) < c[k - 1] * c[k + 1] * (k + 1) * (e - k + 1)
+               for k in range(1, e))
+
+
+def main():
+    check_formula(300, random.Random(1))
+    assert all(newton_fails(f(m)) for m in range(3, 61))
+    print("f_m violates Newton's inequalities for 3 <= m <= 60")
+    worst = {False: 0, True: 0}
+    for a in range(21):
+        for b in range(21):
+            for c in range(7):
+                if a + b + c < 2:
+                    continue
+                roots = real_roots_with_multiplicity(h([1] * a + [2] * b + [3] * c))
+                bound = 13 if c else 9
+                assert roots <= bound, (a, b, c, roots)
+                worst[c > 0] = max(worst[c > 0], roots)
+    print("largest number of real roots of h: without threes", worst[False], "with threes", worst[True])
+    open_cases = 0
+    for c in range(5):
+        for b in range(7):
+            for a in range(13):
+                if a + b + c < 2 or 1 + a + 2 * b + 3 * c > 13:
+                    continue
+                p = h([1] * a + [2] * b + [3] * c)
+                assert real_roots_with_multiplicity(p) < int(p.poldegree()), (a, b, c)
+                open_cases += 1
+    print("h has a non-real root in all", open_cases, "cases that the bound leaves open")
+
+
+if __name__ == "__main__":
+    main()

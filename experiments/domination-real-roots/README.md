@@ -86,6 +86,17 @@ leaf. Oboudi proved this consequence by another route: all roots real implies
 minimum degree one. For a corona $G\circ K_1$ every root is $-2$, and the
 inequality is an equality.
 
+## A proof for graphs with one leafless vertex
+
+[one-leafless-vertex.md](one-leafless-vertex.md) proves the conjecture
+without a bound on the order for graphs where every vertex but one that is
+not a leaf carries one or more leaves, and the neighbours of the exception
+carry at most three. The domination polynomial then factors through a
+polynomial $h$ that depends only on how many leaves the neighbours of the
+exception carry. A count of critical points bounds the real roots of $h$ by
+13, and `one_leafless_vertex.py` settles the 98 cases of lower degree
+exactly.
+
 ## Method
 
 Every connected graph of order $n\ge3$ with a leaf is a connected graph $H$
@@ -161,6 +172,7 @@ gentreeg -pq 23 | ./trees > trees-23.txt
 python3 real_roots_tagged.py trees-23.txt
 geng -cq 6 | ./core_leaves 3 > core-r6-M3.txt
 python3 real_roots_tagged.py core-r6-M3.txt
+python3 one_leafless_vertex.py
 ```
 
 Count the sunlike connected graphs of order 11 with `vcolg`. A base graph on
