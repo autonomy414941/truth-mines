@@ -16,6 +16,8 @@ Erdos643.erdos_643.parts.ii,ErdosProblems,Palomar registry,https://palomar-regis
 Erdos670.erdos_670,ErdosProblems,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-11-000002
 Erdos701.erdos_701,ErdosProblems,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-09-17-000004
 Erdos742.erdos_742,ErdosProblems,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-01-000011
+Erdos878.erdos_878.parts.iv,ErdosProblems,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-19-000035&version=1
+Erdos878.erdos_878.parts.v,ErdosProblems,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-19-000034&version=1
 Erdos906.erdos_906,ErdosProblems,No link in the file,
 Erdos97.erdos_97,ErdosProblems,No link in the file,
 Erdos97.erdos_97.variants.k_equidistant,ErdosProblems,No link in the file,
@@ -24,12 +26,14 @@ Green35.green_35.upper,GreensOpenProblems,No link in the file,
 Green40.green_40.f_two_eq_one,GreensOpenProblems,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000029
 Green51.green_51.one_half,GreensOpenProblems,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000030
 Green64.green_64,GreensOpenProblems,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-13-000010&version=3
+Kourovka.«1.35c».kourovka_1_35c,Kourovka,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-29-000108
 Kourovka.«19.25».kourovka_19_25,Kourovka,No link in the file,
 Kourovka.«20.76».kourovka_20_76,Kourovka,No link in the file,
 GRH.generalized_riemann_hypothesis,Millennium,leanprover-community/riemann-hypothesis,https://github.com/leanprover-community/riemann-hypothesis/blob/d27f71347abceb76cd37dc8a5fccbe556ec2be90/src/Main.lean#L54
 RiemannHypothesis.riemannHypothesis,Millennium,leanprover-community/riemann-hypothesis,https://github.com/leanprover-community/riemann-hypothesis
 OeisA100475.conjecture,OEIS,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-11-000001
 OeisA105720.conjecture,OEIS,No link in the file,
+OeisA108569.conjecture,OEIS,No link in the file,
 OeisA108864.conjecture,OEIS,Lxsoftroxs/formal-conjectures,https://github.com/Lxsoftroxs/formal-conjectures/blob/b9b84c2b680c2bbaf0af35c69a0f9e4c59646645/FormalConjectures/OEIS/108864.proof.lean#L87-L94
 OeisA114216.conjecture,OEIS,No link in the file,
 OeisA260194.conjecture,OEIS,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000063&version=1
@@ -39,9 +43,22 @@ OeisA86766.conjecture2,OEIS,Palomar registry,https://palomar-registry.org/entry.
 VCDimConvex.hasAddVCNDimAtMost_two_two_of_convex_r3,Other,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000053
 LatinSquare.growthRateZn,Paper,No link in the file,
 LatinSquare.numTransversalsZn,Paper,No link in the file,
+MonochromaticQuantumGraph.eqSystem10_no_solution_d3,Paper,No link in the file,
+MonochromaticQuantumGraph.eqSystem10_no_solution_d3_real,Paper,No link in the file,
+MonochromaticQuantumGraph.eqSystem10_no_solution_d4,Paper,No link in the file,
+MonochromaticQuantumGraph.eqSystem10_no_solution_d5,Paper,No link in the file,
+MonochromaticQuantumGraph.eqSystem10_no_solution_d6,Paper,No link in the file,
+MonochromaticQuantumGraph.eqSystem10_no_solution_d7,Paper,No link in the file,
+MonochromaticQuantumGraph.eqSystem12_no_solution_d3,Paper,No link in the file,
+MonochromaticQuantumGraph.eqSystem14_no_solution_d3,Paper,No link in the file,
+MonochromaticQuantumGraph.eqSystem16_no_solution_d3,Paper,No link in the file,
 MonochromaticQuantumGraph.eqSystem6_no_solution_d3_real,Paper,No link in the file,
 MonochromaticQuantumGraph.eqSystem6_no_solution_ge3,Paper,No link in the file,
 MonochromaticQuantumGraph.eqSystem6_no_solution_ge3_real,Paper,No link in the file,
+MonochromaticQuantumGraph.eqSystem8_no_solution_d3,Paper,No link in the file,
+MonochromaticQuantumGraph.eqSystem8_no_solution_d3_real,Paper,No link in the file,
+MonochromaticQuantumGraph.eqSystem_no_solution_ge6_ge3,Paper,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000065
+MonochromaticQuantumGraph.eqSystem_no_solution_ge6_ge3_real,Paper,No link in the file,
 RiemannHypothesis.beurling_nyman_criterion_rhs,Paper,No link in the file,
 RiemannHypothesis.lagarias_criterion_rhs,Paper,No link in the file,
 RiemannHypothesis.li_criterion_rhs,Paper,No link in the file,
@@ -54,4 +71,5 @@ PierceBirkhoff.pierce_birkhoff_conjecture,Wikipedia,Palomar registry,https://pal
 PowerfulNumbersDensity.error_term_improvement,Wikipedia,No link in the file,
 WrittenOnTheWallII.GraphConjecture19.conjecture19,WrittenOnTheWallII,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-16-000014
 WrittenOnTheWallII.GraphConjecture61.conjecture61,WrittenOnTheWallII,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-26-000035
+WrittenOnTheWallII.GraphConjecture72.conjecture72,WrittenOnTheWallII,RhudeJJJJ/formal-conjectures,https://github.com/RhudeJJJJ/formal-conjectures/blob/83fe1c1cd889d6b0635d8ca56e87072db2644bda/Proofs/WOWII72/Full.lean#L55
 WrittenOnTheWallII.GraphConjecture96.conjecture96,WrittenOnTheWallII,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-10-30-000006&version=1

@@ -791,9 +791,7 @@ Erdos873.erdos_873,ErdosProblems,FormalConjectures/ErdosProblems/873.lean,No,0
 Erdos875.erdos_875,ErdosProblems,FormalConjectures/ErdosProblems/875.lean,No,1
 Erdos876.erdos_876.parts.i,ErdosProblems,FormalConjectures/ErdosProblems/876.lean,No,0
 Erdos876.erdos_876.parts.ii,ErdosProblems,FormalConjectures/ErdosProblems/876.lean,No,0
-Erdos878.erdos_878.parts.iv,ErdosProblems,FormalConjectures/ErdosProblems/878.lean,No,1
-Erdos878.erdos_878.parts.v,ErdosProblems,FormalConjectures/ErdosProblems/878.lean,No,1
-Erdos878.erdos_878.parts.vi,ErdosProblems,FormalConjectures/ErdosProblems/878.lean,No,1
+Erdos878.erdos_878.parts.vi,ErdosProblems,FormalConjectures/ErdosProblems/878.lean,No,0
 Erdos881.erdos_881,ErdosProblems,FormalConjectures/ErdosProblems/881.lean,No,2
 Erdos883.erdos_883.parts.i,ErdosProblems,FormalConjectures/ErdosProblems/883.lean,No,0
 Erdos885.erdos_885,ErdosProblems,FormalConjectures/ErdosProblems/885.lean,No,0
@@ -853,8 +851,8 @@ Erdos940.erdos_940.variants.three_cubes,ErdosProblems,FormalConjectures/ErdosPro
 Erdos942.erdos_942,ErdosProblems,FormalConjectures/ErdosProblems/942.lean,No,1
 Erdos943.erdos_943,ErdosProblems,FormalConjectures/ErdosProblems/943.lean,No,0
 Erdos944.erdos_944,ErdosProblems,FormalConjectures/ErdosProblems/944.lean,No,1
-Erdos945.erdos_945,ErdosProblems,FormalConjectures/ErdosProblems/945.lean,No,0
-Erdos945.erdos_945.variants.constant,ErdosProblems,FormalConjectures/ErdosProblems/945.lean,No,0
+Erdos945.erdos_945,ErdosProblems,FormalConjectures/ErdosProblems/945.lean,No,1
+Erdos945.erdos_945.variants.constant,ErdosProblems,FormalConjectures/ErdosProblems/945.lean,No,1
 Erdos949.erdos_949,ErdosProblems,FormalConjectures/ErdosProblems/949.lean,No,0
 Erdos950.erdos_950.parts.i,ErdosProblems,FormalConjectures/ErdosProblems/950.lean,No,0
 Erdos950.erdos_950.parts.ii,ErdosProblems,FormalConjectures/ErdosProblems/950.lean,No,0
@@ -1017,7 +1015,6 @@ Green97.green_97.variants.alpha,GreensOpenProblems,FormalConjectures/GreensOpenP
 Green97.green_97.variants.toroidal,GreensOpenProblems,FormalConjectures/GreensOpenProblems/97.lean,Yes,0
 Hilbert5.hilbert_smith_conjecture,HilbertProblems,FormalConjectures/HilbertProblems/5.lean,No,1
 Hilbert5.hilbert_smith_padic_formulation,HilbertProblems,FormalConjectures/HilbertProblems/5.lean,No,1
-Kourovka.«1.35c».kourovka_1_35c,Kourovka,FormalConjectures/Kourovka/1_35c.lean,No,1
 Kourovka.«1.40».kourovka_1_40,Kourovka,FormalConjectures/Kourovka/1_40.lean,No,0
 Kourovka.«1.74».kourovka_1_74,Kourovka,FormalConjectures/Kourovka/1_74.lean,No,0
 Kourovka.«20.51».kourovka_20_51,Kourovka,FormalConjectures/Kourovka/20_51.lean,Yes,0
@@ -1060,7 +1057,6 @@ OeisA105751.conjecture.variants.moll_p_mod_4_eq_1,OEIS,FormalConjectures/OEIS/10
 OeisA107247.conjecture,OEIS,FormalConjectures/OEIS/107247.lean,No,1
 OeisA108129.conjecture,OEIS,FormalConjectures/OEIS/108129.lean,No,0
 OeisA108301.conjecture,OEIS,FormalConjectures/OEIS/108301.lean,No,0
-OeisA108569.conjecture,OEIS,FormalConjectures/OEIS/108569.lean,No,2
 OeisA108866.conjecture,OEIS,FormalConjectures/OEIS/108866.lean,No,0
 OeisA109227.conjecture,OEIS,FormalConjectures/OEIS/109227.lean,No,0
 OeisA109671.conjecture,OEIS,FormalConjectures/OEIS/109671.lean,No,0
@@ -1528,19 +1524,6 @@ LatinSquare.oddOrderLatinSquareTransversal,Paper,FormalConjectures/Paper/LatinSq
 LatinTableau.SimpleGraph.LatinTableauConjecture,Paper,FormalConjectures/Paper/LatinTableau.lean,No,0
 LennonPittel.lennon_pittel_conjecture,Paper,FormalConjectures/Paper/LennonPittelStableMatchings.lean,No,0
 ManickamMiklosSinghiConjecture.manickam_miklos_singhi_conjecture,Paper,FormalConjectures/Paper/ManickamMiklosSinghiConjecture.lean,No,0
-MonochromaticQuantumGraph.eqSystem10_no_solution_d3,Paper,FormalConjectures/Paper/MonochromaticQuantumGraph.lean,No,1
-MonochromaticQuantumGraph.eqSystem10_no_solution_d3_real,Paper,FormalConjectures/Paper/MonochromaticQuantumGraph.lean,No,1
-MonochromaticQuantumGraph.eqSystem10_no_solution_d4,Paper,FormalConjectures/Paper/MonochromaticQuantumGraph.lean,No,1
-MonochromaticQuantumGraph.eqSystem10_no_solution_d5,Paper,FormalConjectures/Paper/MonochromaticQuantumGraph.lean,No,1
-MonochromaticQuantumGraph.eqSystem10_no_solution_d6,Paper,FormalConjectures/Paper/MonochromaticQuantumGraph.lean,No,1
-MonochromaticQuantumGraph.eqSystem10_no_solution_d7,Paper,FormalConjectures/Paper/MonochromaticQuantumGraph.lean,No,1
-MonochromaticQuantumGraph.eqSystem12_no_solution_d3,Paper,FormalConjectures/Paper/MonochromaticQuantumGraph.lean,No,1
-MonochromaticQuantumGraph.eqSystem14_no_solution_d3,Paper,FormalConjectures/Paper/MonochromaticQuantumGraph.lean,No,1
-MonochromaticQuantumGraph.eqSystem16_no_solution_d3,Paper,FormalConjectures/Paper/MonochromaticQuantumGraph.lean,No,1
-MonochromaticQuantumGraph.eqSystem8_no_solution_d3,Paper,FormalConjectures/Paper/MonochromaticQuantumGraph.lean,No,1
-MonochromaticQuantumGraph.eqSystem8_no_solution_d3_real,Paper,FormalConjectures/Paper/MonochromaticQuantumGraph.lean,No,1
-MonochromaticQuantumGraph.eqSystem_no_solution_ge6_ge3,Paper,FormalConjectures/Paper/MonochromaticQuantumGraph.lean,No,1
-MonochromaticQuantumGraph.eqSystem_no_solution_ge6_ge3_real,Paper,FormalConjectures/Paper/MonochromaticQuantumGraph.lean,No,1
 PartitionParity.ono.polynomial,Paper,FormalConjectures/Paper/PartitionParity.lean,No,1
 PartitionParity.parkin_shanks,Paper,FormalConjectures/Paper/PartitionParity.lean,No,1
 PfisterPythagorasNumber.pfister_problem,Paper,FormalConjectures/Paper/PfisterPythagorasNumber.lean,No,0
@@ -1635,7 +1618,7 @@ CramerConjecture.cramer_conjecture.variants.limsup_eq_one,Wikipedia,FormalConjec
 CramerConjecture.cramer_conjecture.variants.strict_bound,Wikipedia,FormalConjectures/Wikipedia/CramerConjecture.lean,Yes,1
 DedekindNumber.Dedekind_10,Wikipedia,FormalConjectures/Wikipedia/DedekindNumber.lean,No,2
 DedekindNumber.M_eq,Wikipedia,FormalConjectures/Wikipedia/DedekindNumber.lean,No,2
-DensityHypothesis.density_hypothesis_zeta_zeros,Wikipedia,FormalConjectures/Wikipedia/DensityHypothesis.lean,Yes,2
+DensityHypothesis.density_hypothesis_zeta_zeros,Wikipedia,FormalConjectures/Wikipedia/DensityHypothesis.lean,Yes,1
 DescartesNumber.descartes_number_unique,Wikipedia,FormalConjectures/Wikipedia/DescartesNumber.lean,Yes,0
 DeterminantalConjecture.determinantal_conjecture,Wikipedia,FormalConjectures/Wikipedia/DeterminantalConjecture.lean,No,1
 Dickson.dickson_conjecture,Wikipedia,FormalConjectures/Wikipedia/Dickson.lean,No,0
@@ -1906,5 +1889,4 @@ WrittenOnTheWallII.GraphConjecture133.conjecture133,WrittenOnTheWallII,FormalCon
 WrittenOnTheWallII.GraphConjecture189.conjecture189,WrittenOnTheWallII,FormalConjectures/WrittenOnTheWallII/GraphConjecture189.lean,No,0
 WrittenOnTheWallII.GraphConjecture199.conjecture199,WrittenOnTheWallII,FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean,No,0
 WrittenOnTheWallII.GraphConjecture40.conjecture40,WrittenOnTheWallII,FormalConjectures/WrittenOnTheWallII/GraphConjecture40.lean,No,0
-WrittenOnTheWallII.GraphConjecture72.conjecture72,WrittenOnTheWallII,FormalConjectures/WrittenOnTheWallII/GraphConjecture72.lean,No,2
 WrittenOnTheWallII.GraphConjecture84.conjecture84,WrittenOnTheWallII,FormalConjectures/WrittenOnTheWallII/GraphConjecture84.lean,No,1
