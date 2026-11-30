@@ -30,7 +30,7 @@ class FrontierTest(unittest.TestCase):
         synthesis = Investigation("symbolic-synthesis", witness, 2)
 
         after = rank_investigations(
-            (question,), (enumeration, synthesis), attempted=(enumeration.name,)
+            (question,), (enumeration, synthesis), attempted=enumeration.name
         )
         self.assertEqual(tuple(item.investigation for item in after.candidates), (synthesis,))
         self.assertFalse(after.questions[0].supported)
@@ -84,6 +84,80 @@ class FrontierTest(unittest.TestCase):
 
         after = rank_investigations((question,), (search,), (Evidence(lemma, "reduction proof"),))
         self.assertEqual(after.candidates[0].investigation, search)
+
+    def test_prioritizes_a_chain_of_prerequisites(self):
+        lemma = Literal("the search reduction is valid")
+        invariant = Literal("the reduction preserves the target space")
+        claim = Literal("the reduced search has a witness")
+        question = Question("find-a-witness", (frozenset({claim}),))
+        search = Investigation("search-reduced-space", claim, 1, frozenset({lemma}))
+        reduction = Investigation("prove-reduction", lemma, 2, frozenset({invariant}))
+        preservation = Investigation("prove-preservation", invariant, 3)
+        methods = (search, reduction, preservation)
+
+        first = rank_investigations((question,), methods)
+        self.assertEqual(first.candidates[0].investigation, preservation)
+        self.assertEqual(first.candidates[0].advances, (question.name,))
+        invariant_proof = Evidence(invariant, "preservation proof")
+
+        second = rank_investigations((question,), methods, (invariant_proof,))
+        self.assertEqual(second.candidates[0].investigation, reduction)
+        self.assertEqual(second.candidates[0].would_complete, ())
+
+        lemma_proof = Evidence(lemma, "reduction proof")
+        third = rank_investigations((question,), methods, (invariant_proof, lemma_proof))
+        self.assertEqual(third.candidates[0].investigation, search)
+        self.assertEqual(third.candidates[0].would_complete, (question.name,))
+
+    def test_a_bounded_attempt_keeps_a_ready_alternative_to_circular_methods(self):
+        left = Literal("the first reduction applies")
+        right = Literal("the second reduction applies")
+        question = Question("justify-a-reduction", (frozenset({left}),))
+        methods = (
+            Investigation("reduce-via-second", left, 1, frozenset({right})),
+            Investigation("reduce-via-first", right, 1, frozenset({left})),
+            Investigation("try-shortcut", left, 1),
+            Investigation("prove-directly", left, 3),
+        )
+        after = rank_investigations((question,), methods, attempted=("try-shortcut",))
+        self.assertEqual(tuple(candidate.investigation for candidate in after.candidates), methods[-1:])
+
+    def test_a_route_needs_a_fact_before_it_can_support_a_question(self):
+        claim = Literal("a witness exists")
+        question = Question("find-a-witness", (frozenset(), frozenset({claim})))
+        search = Investigation("search-for-witness", claim, 1)
+        frontier = rank_investigations((question,), (search,))
+        self.assertFalse(frontier.questions[0].supported)
+        self.assertEqual(frontier.candidates[0].investigation, search)
+
+    def test_uses_unambiguous_question_and_investigation_names(self):
+        claim = Literal("a witness exists")
+        question = Question("find-witness", (frozenset({claim}),))
+        attempt = Investigation("enumerate", claim, 1)
+        with self.assertRaisesRegex(ValueError, "Question names must be unique"):
+            rank_investigations((question, question), (attempt,))
+        with self.assertRaisesRegex(ValueError, "Investigation names must be unique"):
+            rank_investigations((question,), (attempt, attempt))
+
+    def test_requires_positive_integer_effort_before_ranking(self):
+        claim = Literal("a witness exists")
+        for effort in (0, -1, float("nan")):
+            with self.subTest(effort=effort):
+                with self.assertRaisesRegex(ValueError, "effort must be a positive integer"):
+                    Investigation("enumerate", claim, effort)
+
+    def test_retains_distinct_sources_when_a_verified_result_is_seen_again(self):
+        claim = Literal("a witness exists")
+        question = Question("find-witness", (frozenset({claim}),))
+        original = Evidence(claim, "original proof")
+        cross_check = Evidence(claim, "cross-check")
+        first = rank_investigations((question,), (), (original, cross_check, original))
+        second = rank_investigations((question,), (), (cross_check, original))
+        self.assertEqual(first, second)
+        self.assertEqual(
+            first.questions[0].viable_routes[0].evidence,
+            (cross_check, original),
+        )
 
     def test_ranks_obligations_of_routes_that_can_advance_the_question(self):
         construction = Literal("a circuit witness exists")

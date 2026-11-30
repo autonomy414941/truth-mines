@@ -13,11 +13,13 @@ The remaining steps use hypothetical outcomes. A bounded search ends without a w
 
 ## How the ranking works
 
-A question lists known routes. Each route needs all of its stated facts, and any supported route is enough to meet the question's current criteria. Give verified facts their exact scope and a source. A route is viable while its stated facts are consistent with each other and with the verified facts. A question with no remaining route can still receive new routes.
+A question has a unique name and lists known routes. A viable route states at least one required fact and is consistent with the verified facts. Any supported route is enough to meet the question's current criteria. Give verified facts their exact scope and a source. A question with no remaining route can still receive new routes.
 
-An investigation names the result it seeks, any facts needed to run it, and an estimated effort. Use a distinct name for a change of method or search bounds. A completed attempt removes that investigation from consideration. Add an evidence record when a result has been independently checked.
+An investigation names the result it seeks, any facts needed to run it, and an estimated effort as a positive integer. Use a distinct name for a change of method or search bounds. A completed attempt removes that investigation from consideration. Add an evidence record when a result has been independently checked.
 
 The ranker first counts how many questions the result could complete, then how many it could advance. It ignores a route for ranking when another route for that question needs a strict subset of its remaining facts. It breaks ties by estimated effort and name. The replay compares this rule with least estimated effort on the same available investigations. The estimates are illustrative.
+
+When a method needs unproved facts first, the questions it could help also give those prerequisites priority. The ranking includes only investigations whose prerequisites are verified.
 
 The caller supplies questions, investigations, verified evidence, and attempt records on each call. The ranker returns the evidence behind each viable route and the investigations it would prioritize.
 

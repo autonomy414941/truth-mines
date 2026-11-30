@@ -31,6 +31,10 @@ class Investigation:
     effort: int
     requires: frozenset[Literal] = frozenset()
 
+    def __post_init__(self) -> None:
+        if type(self.effort) is not int or self.effort <= 0:
+            raise ValueError("Investigation effort must be a positive integer")
+
 
 @dataclass(frozen=True)
 class RouteStatus:
@@ -61,6 +65,10 @@ class Frontier:
     candidates: tuple[Candidate, ...]
 
 
+def _is_consistent(facts: frozenset[Literal], refuted: frozenset[Literal]) -> bool:
+    return facts.isdisjoint(refuted) and all(fact.negated() not in facts for fact in facts)
+
+
 def rank_investigations(
     questions: Iterable[Question],
     investigations: Iterable[Investigation],
@@ -68,15 +76,30 @@ def rank_investigations(
     attempted: Iterable[str] = (),
 ) -> Frontier:
     """Rank investigations against the currently verified evidence."""
-    sources: dict[Literal, list[Evidence]] = defaultdict(list)
+    questions = tuple(questions)
+    investigations = tuple(investigations)
+    if len({question.name for question in questions}) != len(questions):
+        raise ValueError("Question names must be unique")
+    if len({investigation.name for investigation in investigations}) != len(investigations):
+        raise ValueError("Investigation names must be unique")
+
+    sources: dict[Literal, set[Evidence]] = defaultdict(set)
     for item in evidence:
         if item.literal.negated() in sources:
             raise ValueError(f"Conflicting evidence for {item.literal.statement}")
-        sources[item.literal].append(item)
+        sources[item.literal].add(item)
 
     known = frozenset(sources)
     refuted = frozenset(literal.negated() for literal in known)
-    tried = frozenset(attempted)
+    tried = frozenset((attempted,) if isinstance(attempted, str) else attempted)
+    unresolved = tuple(
+        investigation
+        for investigation in investigations
+        if investigation.name not in tried
+        and investigation.seeks not in known
+        and _is_consistent(investigation.requires | {investigation.seeks}, refuted)
+        and investigation.seeks not in investigation.requires
+    )
     statuses = []
     advances: dict[Literal, set[str]] = defaultdict(set)
     would_complete: dict[Literal, set[str]] = defaultdict(set)
@@ -88,11 +111,11 @@ def rank_investigations(
                 evidence=tuple(
                     item
                     for literal in sorted(route & known, key=lambda fact: fact.statement)
-                    for item in sources[literal]
+                    for item in sorted(sources[literal], key=lambda record: record.source)
                 ),
             )
             for route in question.routes
-            if route.isdisjoint(refuted) and all(fact.negated() not in route for fact in route)
+            if route and _is_consistent(route, refuted)
         )
         status = QuestionStatus(question, viable_routes)
         statuses.append(status)
@@ -109,9 +132,21 @@ def rank_investigations(
                 (last_requirement,) = missing
                 would_complete[last_requirement].add(question.name)
 
+    prerequisites: dict[Literal, set[Literal]] = defaultdict(set)
+    for investigation in unresolved:
+        prerequisites[investigation.seeks].update(investigation.requires - known)
+
+    pending = set(advances)
+    while pending:
+        literal = pending.pop()
+        for requirement in prerequisites.get(literal, ()):
+            if not advances[literal] <= advances[requirement]:
+                advances[requirement].update(advances[literal])
+                pending.add(requirement)
+
     candidates = []
-    for investigation in investigations:
-        if investigation.name in tried or not investigation.requires <= known:
+    for investigation in unresolved:
+        if not investigation.requires <= known:
             continue
         affected = advances.get(investigation.seeks)
         if affected:
