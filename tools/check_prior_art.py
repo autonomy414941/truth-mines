@@ -80,13 +80,14 @@ class PriorArtReport:
 def default_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> HttpResponse:
     req = Request(url, headers=headers, method=method)
     try:
-        with urlopen(req, timeout=timeout) as resp:
+        try:
+            response = urlopen(req, timeout=timeout)
+        except HTTPError as exc:
+            response = exc
+        with response as resp:
             body = "" if method == "HEAD" else resp.read().decode("utf-8", errors="replace")
-            return HttpResponse(status=int(resp.status), body=body)
-    except HTTPError as exc:
-        body = "" if method == "HEAD" else exc.read().decode("utf-8", errors="replace")[:500]
-        return HttpResponse(status=int(exc.code), body=body)
-    except URLError as exc:
+            return HttpResponse(status=int(resp.status), body=body[:500] if isinstance(resp, HTTPError) else body)
+    except (URLError, TimeoutError) as exc:
         raise RuntimeError(f"network error for {url}: {exc}") from exc
 
 

@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 import textwrap
 import unittest
+from unittest import mock
 
 import check_prior_art as prior_art
 import index_formal_conjectures as indexer
@@ -710,6 +711,26 @@ class IndexFormalConjecturesTests(unittest.TestCase):
 
 
 class CheckPriorArtTests(unittest.TestCase):
+    def test_read_timeout_leaves_a_report_with_other_venues(self) -> None:
+        def open_request(request, *, timeout):
+            response = mock.MagicMock()
+            response.__enter__.return_value = response
+            response.status = 200
+            response.read.return_value = b'{"items": []}'
+            if "data.palomar-registry.org" in request.full_url:
+                response.read.side_effect = TimeoutError("read timed out")
+            elif "export.arxiv.org" in request.full_url:
+                response.read.return_value = b'<feed xmlns="http://www.w3.org/2005/Atom"/>'
+            return response
+
+        with mock.patch.object(prior_art, "urlopen", side_effect=open_request):
+            report = prior_art.run_prior_art_check(queries=["test term"], token="fake-token")
+        venues = {venue.venue: venue for venue in report.venues}
+        self.assertEqual(report.status, "incomplete")
+        self.assertEqual(venues["palomar"].status, "error")
+        self.assertEqual(venues["github_code"].status, "ok")
+        self.assertEqual(venues["arxiv"].status, "ok")
+
     def test_aggregates_hits_filters_excluded_repos_and_formats_markdown(self) -> None:
         def fake_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
             if "/search/issues?" in url and "repo%3Agoogle-deepmind%2Fformal-conjectures" in url:
