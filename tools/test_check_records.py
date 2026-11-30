@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_prior_art import DEFAULT_LIMIT, PriorArtReport, VenueResult, format_markdown  # noqa: E402
+from check_prior_art import DEFAULT_LIMIT, PriorArtHit, PriorArtReport, VenueResult, format_markdown  # noqa: E402
 from check_records import problems, question_problems, record_problems  # noqa: E402
 
 
@@ -51,6 +51,24 @@ class RecordTest(unittest.TestCase):
         self.write(format_markdown(report(status="incomplete")))
         (found,) = record_problems(self.experiment)
         self.assertIn("incomplete", found)
+
+    def test_reports_an_unfinished_venue_even_when_other_venues_found_hits(self) -> None:
+        hit = PriorArtHit("github_code", "name of the source", "A proof", "https://example.org/proof")
+        complete = VenueResult("github_code", "ok", ("name of the source",), (hit,))
+        for status in ("error", "skipped"):
+            with self.subTest(status=status):
+                unfinished = VenueResult("lefttosolve", status, (), ())
+                self.write(format_markdown(report(status="hits_found", venues=(complete, unfinished))))
+                found = record_problems(self.experiment)
+                self.assertEqual(len(found), 1)
+                self.assertIn("lefttosolve", found[0])
+                self.assertIn(status, found[0])
+
+    def test_reports_a_record_without_venue_results(self) -> None:
+        self.write(format_markdown(report(venues=())))
+        found = record_problems(self.experiment)
+        self.assertEqual(len(found), 1)
+        self.assertIn("venue table", found[0])
 
     def test_reports_a_search_without_terms(self) -> None:
         self.write(format_markdown(report(queries=())))
