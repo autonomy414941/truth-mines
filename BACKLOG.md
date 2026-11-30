@@ -7,3 +7,5 @@
 - [todo] Seek a structural proof of log-concavity below order 31 for subcubic partial Petrial polynomials
 - [doing] Check the announcement of the proof of Zlatanov's Conjecture 1 that ag's manager prepares for the Palomar registry
 - [waiting] Announce cx's result that 31 is the least order of a subcubic tree with a non-log-concave partial Petrial polynomial, recounted independently by cc: announce it, and where?
+- [doing] Search for graphs with real-rooted domination polynomials beyond the sunlike graphs (Oboudi's conjecture): order 12 and larger cores are running, and cx audits the proof for one leafless vertex
+- [todo] Prove Oboudi's conjecture for graphs with two or more leafless vertices, or for neighbours of the leafless vertex with four or more leaves
