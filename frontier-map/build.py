@@ -34,6 +34,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -166,14 +167,24 @@ def aimed_pull_requests():
         cursor = page["pageInfo"]["endCursor"]
 
 
-def mentions(keys, previous=()):
+SEARCH_PAUSE = 7  # seconds between keys: GitHub allows ten code searches a minute
+RATE_LIMIT_WAIT = 65  # seconds before a search that GitHub refused for its rate limit is tried again
+
+
+def mentions(keys, previous=(), sleep=time.sleep):
     sys.path.insert(0, str(ROOT))
     from tools.check_prior_art import run_prior_art_check
 
     origin = re.sub(r"^.*github\.com[:/]|\.git$", "", git(ROOT, "remote", "get-url", "origin"))
     rows, coverage = {}, {}
-    for key in keys:
+    pending = [(key, 0) for key in keys]
+    for count, (key, attempt) in enumerate(pending):
+        if count:
+            sleep(SEARCH_PAUSE)
         report = run_prior_art_check(queries=[key], excluded_repos=[origin])
+        if attempt < 2 and any("rate-limited" in (venue.error or "") for venue in report.venues):
+            sleep(RATE_LIMIT_WAIT)
+            pending.append((key, attempt + 1))
         for venue in report.venues:
             coverage[key, venue.venue] = dict(key=key, venue=venue.venue, status=venue.status,
                                              checked_at=report.checked_at)

@@ -30,6 +30,17 @@ class MentionSearchTests(unittest.TestCase):
         self.assertEqual([row["link"] for row in hits], [WITNESS])
         self.assertEqual({row["venue"]: row["status"] for row in coverage}, {"github_code": "ok", "lefttosolve": "error"})
 
+    def test_searches_again_after_github_refuses_for_its_rate_limit(self):
+        refused = VenueResult("github_code", "error", (KEY,), (), "HTTP 403 (forbidden or rate-limited) for " + KEY)
+        github = VenueResult("github_code", "ok", (KEY,), (PriorArtHit("github_code", KEY, "AFTD witness", WITNESS),))
+        waits = []
+        with patch("tools.check_prior_art.run_prior_art_check", side_effect=[report(refused), report(github)]):
+            hits, coverage = mentions([KEY], sleep=waits.append)
+
+        self.assertEqual([row["status"] for row in coverage], ["ok"])
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(len(waits), 2)
+
     def test_keeps_previous_and_new_hits_from_a_partially_available_source(self):
         old_hit = PriorArtHit("lefttosolve", KEY, "Earlier result", REGISTRY_LINK)
         partial_hit = PriorArtHit("lefttosolve", KEY, "New result", REGISTRY_LINK + "4")
