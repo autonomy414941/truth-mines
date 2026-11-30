@@ -2,7 +2,18 @@
 
 Obuchi's map needs six AND gates in an XOR–AND circuit and seven in a quadratic circuit. It has six inputs and five outputs. The proof note leaves open whether a map with three or four outputs can separate the two measures. [Section 8 of the proof note](https://github.com/ObuchiYuki/quadratic-mc-gap/blob/ec22ac162020a7700d32292a7115a87e0177fcd1/PROOF.md#8-context-and-limitations)
 
-This search looks for a smaller separation on six inputs. It finds none.
+This search looks for a separation with five or fewer AND gates on six inputs. It finds none.
+
+## Prior work
+
+A note published two days before this search goes further. It was found only after the search was done. [Does degree > 2 help when computing several quadratic forms over F₂?](https://github.com/xennygrimmato/math/blob/fd384d85275b5ba53c59f8884db6c746e06c2011/research/mm/quadratic-question.md) (xennygrimmato, 2026-11-28, computed and not peer-reviewed) reports these results.
+
+- A map with four outputs on six inputs has MC = 6 and qMC = 7.
+- No map on five or fewer inputs separates the two measures.
+- No map with three outputs on six inputs separates them.
+- For four outputs on six inputs, MC = qMC for 10,871 spaces of forms. For 217 more spaces the note leaves MC undecided between 6 and 7.
+
+These results imply the result below. This search uses a different method: it enumerates circuits gate by gate, where the note decides each space of forms. So it is an independent check of the part of the note's scan with at most five gates. The note lists no independent check for its four-output scan.
 
 ## Result
 
@@ -87,6 +98,5 @@ The same argument covers the projections onto fewer outputs, because a projectio
 
 ## Next questions
 
-- Six gates with four outputs on six inputs.
-- Seven or more inputs.
-- A proof of these results that Lean checks.
+- Three outputs on seven or more inputs. The note above leaves this open as well.
+- A proof that Lean checks, for these results and for the note's map with four outputs.
