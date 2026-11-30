@@ -1,6 +1,6 @@
 # Property $\mathcal{D}$ in Finite Groups (`arXiv:2611.36043v1`)
 
-Machine-checked Lean 4 resolution of **Problem 7.1** and partial structural characterizations for **Problem 7.3** from Angsuman Das, *Finite groups with no two normal subgroups of the same order*, [`arXiv:2611.36043v1`](https://arxiv.org/abs/2611.36043v1) (26 Nov 2026, `math.GR`).
+Machine-checked Lean 4 resolution of **Problem 7.1**, a solvable family escaping all four of Das's structural criteria from Sections 4–6 (showing the Section 7 `< 200` coverage does not extend to all finite solvable groups, bearing on **Problem 7.2**), and partial structural characterizations for **Problem 7.3** from Angsuman Das, *Finite groups with no two normal subgroups of the same order*, [`arXiv:2611.36043v1`](https://arxiv.org/abs/2611.36043v1) (26 Nov 2026, `math.GR`).
 
 A finite group $G$ has **property $\mathcal{D}$** (Das, Definition 1.1; earlier introduced as class $\mathcal{G}$ by Marius Tărnăuceanu, 2005) if any two normal subgroups of $G$ of the same order are equal:
 $$\forall N_1, N_2 \trianglelefteq G,\quad |N_1| = |N_2| \implies N_1 = N_2.$$
@@ -18,7 +18,7 @@ We prove (`TruthMines.PropertyD.problem7_1_tfae`) that for every integer $n \ge 
 In particular, the answer to Problem 7.1 is **yes** for every positive integer $n$.
 
 *Note on classical context:*
-- Marius Tărnăuceanu, *On finite groups without normal subgroups of the same order*, Memoriile Secțiilor Științifice ale Academiei Române XXVIII (2005), 17–20 (MR 2360443), defined the same class $\mathcal{G}$ earlier and proved quotient closure and cyclicity of finite $p$-groups and nilpotent groups (Proposition 2).
+- Marius Tărnăuceanu, *On finite groups without normal subgroups of the same order*, Memoriile Secțiilor Științifice ale Academiei Române XXVIII (2005), 17–20 (MR 2360443), defined the same class $\mathcal{G}$ earlier and proved quotient closure (Remark), cyclicity of finite $p$-groups (the following Lemma), and cyclicity of finite nilpotent groups (Proposition 2).
 - The equivalence `(2) ↔ (3)` is due to Pazderski (1959) (reproved in Pakianathan–Shankar, *Nilpotent Numbers*, 2000, Theorem 1). Standard constructions of non-nilpotent groups of order $n$ do not enforce property $\mathcal{D}$ — for instance, $S_3 \times C_3$ at $n = 18$ has two distinct normal subgroups of order $3$. Our proof constructs a property-$\mathcal{D}$ witness uniformly for every $n$ satisfying `(3)` via a standalone **finite local chain ring (Galois ring) engine** `TruthMines/PropertyD/GaloisRing.lean`.
 
 ### 2. Concrete Classes for Problem 7.3 (`SimpleProducts.lean`)
@@ -27,12 +27,21 @@ Das asked (Problem 7.3) to describe the non-solvable groups with property $\math
 We prove exact characterizations in Lean 4 for three concrete classes:
 - **Direct products of finite non-abelian simple groups (`hasPropertyD_pi_nonabelian_simple_iff`)**: $\prod_{i \in \iota} S_i$ has property $\mathcal{D}$ if and only if the subset-product map $I \mapsto \prod_{i \in I} |S_i|$ is injective on $\mathrm{Finset}\ \iota$ (using the classical normal-subgroup classification in direct products of non-abelian simple groups, cf. Miller 1975).
 - **Pairwise distinct factor orders do not suffice (`alternating_triple_not_hasPropertyD`)**: For every $m \ge 5$, setting $N = m!/2$, the alternating groups $A_m, A_{N-1}, A_N$ are finite non-abelian simple groups with strictly increasing orders $|A_m| < |A_{N-1}| < |A_N|$ (since $m!/2 \ge 12m > m + 1$), yet $|A_m| \cdot |A_{N-1}| = |A_N|$, so $A_m \times A_{N-1} \times A_N$ fails property $\mathcal{D}$ (smallest member of this formalized family: $A_5 \times A_{59} \times A_{60}$).
-- **Central extensions of direct products of non-abelian simple groups (`hasPropertyD_central_ext_pi_simple_iff`)**: For any finite group $G$ with $G/Z(G) \cong \prod_{i \in \iota} S_i$ ($S_i$ finite non-abelian simple, with no perfection assumption required on $G$), letting $G_I$ be the preimage of the $I$-coordinate subproduct and $E_I = [G_I, G_I]$, every normal subgroup has the unique form $E_I \sqcup C$ ($E_I \cap Z(G) \le C \le Z(G)$) of order $|C| \cdot \prod_{i \in I} |S_i|$. Hence $G$ has property $\mathcal{D}$ if and only if $(I, C) \mapsto |C| \cdot \prod_{i \in I} |S_i|$ is injective on admissible pairs.
+- **Central extensions of direct products of non-abelian simple groups (`hasPropertyD_central_ext_pi_simple_iff`)**: For any finite group $G$ with $G/Z(G) \cong \prod_{i \in \iota} S_i$ ($S_i$ finite non-abelian simple, with no perfection assumption required on $G$), letting $G_I$ be the preimage of the $I$-coordinate subproduct and $E_I = [G_I, G_I]$, every normal subgroup has the unique form $E_I C$ (subgroup join $E_I \vee C$, with $E_I \cap Z(G) \le C \le Z(G)$) of order $|C| \cdot \prod_{i \in I} |S_i|$. Hence $G$ has property $\mathcal{D}$ if and only if $(I, C) \mapsto |C| \cdot \prod_{i \in I} |S_i|$ is injective on admissible pairs.
 - **Quasisimple perfect groups (`hasPropertyD_quasisimple_iff`)**: A finite perfect group $G$ ($[G, G] = G$) with simple central quotient $G/Z(G)$ has property $\mathcal{D}$ if and only if $Z(G)$ is cyclic.
 
 *External remarks (outside the Lean-verified theorems) and verification scope for Problem 7.3:*
 - Among all triples of finite non-abelian simple groups with pairwise distinct orders, an external check in GAP 4.12.1 over all non-abelian simple group orders $\le 181{,}440$ identifies $A_6 \times \mathrm{PSL}(2,8) \times A_9$ (where $360 \cdot 504 = 181{,}440$, total order $32{,}920{,}473{,}600$) as the minimum-order counterexample; this minimality statement is not formalized in Lean.
-- The Lean theorems settle direct products of finite non-abelian simple groups, quasisimple perfect groups, and all central extensions with $G/Z(G) \cong \prod S_i$. General non-solvable groups and non-semisimple perfect groups — for example, the centerless order-960 perfect group $\mathbb{F}_4^2 \rtimes \mathrm{SL}_2(\mathbb{F}_4)$ (external remark, not formalized in Lean) — remain open outside these classes.
+- The Lean theorems settle direct products of finite non-abelian simple groups, quasisimple perfect groups, and all central extensions with $G/Z(G) \cong \prod S_i$. Individual non-semisimple perfect groups can still be handled by Remark 5.2 (for example, the centerless order-960 group $\mathbb{F}_4^2 \rtimes \mathrm{SL}_2(\mathbb{F}_4)$, which has unique minimal normal subgroup $\mathbb{F}_4^2$ and simple quotient $\mathrm{SL}_2(\mathbb{F}_4) \cong A_5$; external remark, not formalized in Lean). The general classification of non-solvable groups and non-semisimple perfect groups with property $\mathcal{D}$ remains open.
+
+### 3. Solvable Property-$\mathcal{D}$ Family Escaping All Four Criteria (`SolvableEscape.lean`)
+In Section 7 of `arXiv:2611.36043v1` (motivating Problem 7.2), Das verified via GAP/SageMath that all 88 non-supersolvable property-$\mathcal{D}$ groups of order $< 200$ satisfy at least one of his four structural criteria: Proposition 4.1 (all Sylow subgroups cyclic), Theorem 5.1 (Case 1) / Remark 5.2 (nontrivial proper normal Hall subgroup), Theorem 5.1 (Case 2) / Theorem 6.1 (unique minimal normal subgroup, which holds for every Frobenius group with minimal normal Frobenius kernel), or Theorem 5.4 (a minimal normal subgroup $N$ whose order divides no normal subgroup meeting $N$ trivially).
+
+We prove (`TruthMines.PropertyD.exists_solvable_propertyD_escaping_das_criteria`, `SolvablePropertyDEscapesDasCriteria`) that this `< 200` coverage does not extend to all finite solvable groups:
+- **General parametric family**: Given pairwise distinct odd primes $q_i$ ($i \in \iota$, $|\iota| \ge 2$; note that (i)–(ii) force $|\iota| \ge 3$ for actual instances) with even multiplicative orders $d_i = \mathrm{ord}_{q_i}(2) = 2 h_i$ ($h_i \ge 1$) such that (i) the subset-sum map $T \mapsto \sum_{i \in T} d_i$ is injective on $\mathrm{Finset}\ \iota$, and (ii) for every $i$ there is $K_T$ with $i \notin K_T$ and $d_i \le \sum_{j \in K_T} d_j$, let $\zeta_i \in \mathbb{F}_{2^{d_i}}^\times$ be a primitive $q_i$-th root of unity (satisfying $\zeta_i^{2^{h_i}} = \zeta_i^{-1}$ because $q_i \mid 2^{h_i} + 1$), and form the semidirect product
+  $$G = \Bigl(\bigoplus_{i \in \iota} \mathbb{F}_{2^{d_i}}\Bigr) \rtimes \Bigl(\Bigl(\prod_{i \in \iota} C_{q_i}\Bigr) \rtimes C_2\Bigr),$$
+  where the generator of $C_{q_i}$ acts on the $i$-th summand $\mathbb{F}_{2^{d_i}}$ by multiplication by $\zeta_i$ and trivially on all other summands $\mathbb{F}_{2^{d_j}}$ ($j \ne i$), while the generator of $C_2$ acts by inversion on $\prod_{i \in \iota} C_{q_i}$ and by the $h_i$-th Frobenius $x \mapsto x^{2^{h_i}}$ on each $\mathbb{F}_{2^{d_i}}$. Then $G$ is a finite solvable group of order $2^{1 + \sum d_i} \prod q_i$ with property $\mathcal{D}$ that simultaneously fails all four criteria.
+- **Explicit verified instance**: Taking $\iota = \mathrm{Fin}\ 3$ with $(q_i, h_i) = ((5, 2), (17, 4), (11, 5))$ (dimensions $4, 8, 10$, subset sums $\{0, 4, 8, 10, 12, 14, 18, 22\}$) gives a concrete finite solvable property-$\mathcal{D}$ group of exact order $2^{23} \cdot 5 \cdot 17 \cdot 11 = 7{,}843{,}348{,}480$ escaping all four criteria. (An external remark: using an induced $6$-dimensional $\mathbb{F}_2[D_{14}]$-module for $q = 7$ in place of $q = 11$ yields a smaller group of order $2^{19} \cdot 5 \cdot 7 \cdot 17 = 311{,}951{,}360$; the uniform Frobenius-field construction at $(5, 17, 11)$ is what is formalized in Lean. Problem 7.2's full classification of finite solvable property-$\mathcal{D}$ groups remains open.)
 
 ## Proof Architecture
 
@@ -43,7 +52,8 @@ We prove exact characterizations in Lean 4 for three concrete classes:
    where $1 \in C_{q^b}$ acts as $(u, v) \mapsto (u, \alpha v)$. Averaging over the order-$q$ orbit yields the idempotent projection $(u, v) \mapsto (u, 0)$, splitting every $\varphi$-invariant subgroup into $U_A \oplus (p^s)$ of order $p^{(m-s)k + j}$ with $0 \le j \le r < k$. Uniqueness of Euclidean division by $k$ guarantees distinct orders, and Remark 5.2 + Corollary 5.3 yield `HasPropertyD G(n)`.
 4. **`Necessity.lean`** — Self-contained elementary proof of Pazderski's necessity direction `(2) → (3)` using no transfer or character theory: (i) a fixed-point orbit lemma (`IsPGroup.card_modEq_card_fixedPoints`) proves any prime-order $q \neq p$ automorphism of a $p$-group of order $p^a$ satisfies $q \mid p^k - 1$ for some $1 \le k \le a$; (ii) under `¬ PazderskiCondition (Nat.card G)`, every normal $p$-subgroup $P \trianglelefteq G$ has $p$-group centralizer quotient $G / C_G(P)$; (iii) strong induction eliminates nontrivial proper normal subgroups; (iv) the Schmidt–Iwasawa maximal-subgroup intersection counting argument eliminates finite simple minimal counterexamples.
 5. **`SimpleProducts.lean`** — Proves the Problem 7.3 characterizations (`hasPropertyD_pi_nonabelian_simple_iff`, `alternating_triple_not_hasPropertyD`, `hasPropertyD_central_ext_pi_simple_iff`, `hasPropertyD_quasisimple_iff`).
-6. **`Questions.lean`** — Registers the 6 settled theorems (`DasProblem7_1`, `PropertyDOrderCharacterization`, `SimpleProductPropertyDCharacterization`, `AlternatingTripleNotPropertyD`, `QuasisimplePropertyDCharacterization`, `CentralExtSimpleProductPropertyDCharacterization`) with `search_keys` for `#frontier` and `#frontier_json`.
+6. **`SolvableEscape.lean`** — Reuses `exists_irred_factor_cyclotomicPrime` from `GaloisRing.lean` to construct the uniform Frobenius–Galois semidirect product family, classifies all normal subgroups as $G$ or $V_T \rtimes A_S$ ($S \subseteq T$) via coordinate-averaging and odd-power projection, and instantiates $(5, 17, 11)$ to show that the `< 200` coverage by Das's four criteria does not extend to all finite solvable groups (`exists_solvable_propertyD_escaping_das_criteria`, `exists_solvable_propertyD_escaping_all_das_criteria`).
+7. **`Questions.lean`** — Registers the 7 settled theorems (`DasProblem7_1`, `PropertyDOrderCharacterization`, `SimpleProductPropertyDCharacterization`, `AlternatingTripleNotPropertyD`, `QuasisimplePropertyDCharacterization`, `CentralExtSimpleProductPropertyDCharacterization`, `SolvablePropertyDEscapesDasCriteria`) with `search_keys` for `#frontier` and `#frontier_json`.
 
 ## Prior-art Check
 
@@ -51,9 +61,9 @@ We prove exact characterizations in Lean 4 for three concrete classes:
 - **Queries:** `"2611.36043"`, `"no two normal subgroups of the same order"`, `"Angsuman Das"`, `"normal subgroups of different orders"`, `"Pazderski" "nilpotent"`.
 - **Findings:**
   - `arXiv:2611.36043v1` (26 Nov 2026) is the source paper posing Problems 7.1–7.3 as open.
-  - Marius Tărnăuceanu (2005, MR 2360443) earlier defined the same class $\mathcal{G}$ and proved quotient closure and cyclicity of nilpotent groups (Proposition 2).
+  - Marius Tărnăuceanu (2005, MR 2360443) earlier defined the same class $\mathcal{G}$ and proved quotient closure (Remark), cyclicity of finite $p$-groups (Lemma), and cyclicity of finite nilpotent groups (Proposition 2).
   - Classical literature contains `(2) ↔ (3)` (Pazderski 1959; Pakianathan–Shankar 2000) and the normal-subgroup structure of direct products of non-abelian simple groups (Miller 1975).
-  - No prior proof or Lean 4 formalization resolving Das's Problem 7.1 sufficiency (`(3) → (1)`) or formalizing the Problem 7.3 property-$\mathcal{D}$ characterizations was found in the searched venues.
+  - No prior proof or Lean 4 formalization resolving Das's Problem 7.1 sufficiency (`(3) → (1)`), constructing the solvable-escape family against all four Das criteria, or formalizing the Problem 7.3 property-$\mathcal{D}$ characterizations was found in the searched venues.
 - **Scope note:** A clean search across these venues does not establish global novelty beyond the indexed sources and query date.
 
 ## Reproduce
@@ -66,7 +76,8 @@ python3 tools/verify_lean.py --json \
   TruthMines/PropertyD/GaloisRing.lean \
   TruthMines/PropertyD/Construction.lean \
   TruthMines/PropertyD/Necessity.lean \
-  TruthMines/PropertyD/SimpleProducts.lean
+  TruthMines/PropertyD/SimpleProducts.lean \
+  TruthMines/PropertyD/SolvableEscape.lean
 python3 tools/verify_lean.py --json \
   TruthMines/PropertyD/Questions.lean \
   --theorem TruthMines.PropertyD.dasProblem7_1_proved \
@@ -74,7 +85,8 @@ python3 tools/verify_lean.py --json \
   --theorem TruthMines.PropertyD.simpleProductPropertyDCharacterization_proved \
   --theorem TruthMines.PropertyD.alternatingTripleNotPropertyD_proved \
   --theorem TruthMines.PropertyD.quasisimplePropertyDCharacterization_proved \
-  --theorem TruthMines.PropertyD.centralExtSimpleProductPropertyDCharacterization_proved
+  --theorem TruthMines.PropertyD.centralExtSimpleProductPropertyDCharacterization_proved \
+  --theorem TruthMines.PropertyD.solvablePropertyDEscapesDasCriteria_proved
 lake env lean --stdin <<'EOF'
 import TruthMines
 #frontier

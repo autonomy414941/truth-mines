@@ -4,6 +4,7 @@ import TruthMines.PropertyD.GaloisRing
 import TruthMines.PropertyD.Construction
 import TruthMines.PropertyD.Necessity
 import TruthMines.PropertyD.SimpleProducts
+import TruthMines.PropertyD.SolvableEscape
 
 /-!
 # Named Questions and Frontier for Property D in Finite Groups
@@ -26,6 +27,11 @@ This module registers the settled theorems arising from Angsuman Das,
    perfect groups (Problem 7.3): `HasPropertyD G ↔ IsCyclic (Subgroup.center G)`.
 6. `CentralExtSimpleProductPropertyDCharacterization` — Complete characterization for finite
    central extensions `G` with `G / Z(G) ≃* ∏ i, S i` (`S i` finite non-abelian simple).
+7. `SolvablePropertyDEscapesDasCriteria` — Shows that the `< 200` coverage of Das's four structural
+   criteria (Section 7, motivating Problem 7.2) does not extend to all finite solvable groups:
+   there exists a finite solvable property-`D` group (witnessed at order
+   `2^23 * 5 * 17 * 11 = 7,843,348,480`) simultaneously escaping Proposition 4.1, Theorem 5.1 /
+   Remark 5.2, Theorem 5.4, and Theorem 6.1.
 
 ## Open directions left outside this formalization
 - Problem 7.2: classification of finite solvable groups with property `D` (beyond cyclic Fitting
@@ -134,5 +140,27 @@ theorem centralExtSimpleProductPropertyDCharacterization_proved :
     CentralExtSimpleProductPropertyDCharacterization :=
   fun _ _ _ _ _ _ _ _ _ hsimple hnonab e =>
     hasPropertyD_central_ext_pi_simple_iff hsimple hnonab e
+
+/-- **Solvable Property-`D` Group Escaping All Four Das Criteria (`arXiv:2611.36043v1`, Section 7)**:
+There exists a finite solvable group `G` (realized at order `2^23 * 5 * 17 * 11 = 7,843,348,480`)
+with property `D` that simultaneously fails all four structural criteria from Sections 4–6 of Das v1
+(Proposition 4.1, Theorem 5.1 / Remark 5.2, Theorem 5.4, and Theorem 6.1), showing that the `< 200`
+coverage reported in Section 7 does not extend to all finite solvable groups. -/
+@[open_question, search_keys "2611.36043" "Problem 7.2" "solvable" "property D"]
+def SolvablePropertyDEscapesDasCriteria : Prop :=
+  ∃ (G : Type) (_ : Group G) (_ : Finite G),
+    Group.IsSolvable G ∧
+    HasPropertyD G ∧
+    ¬ (∀ (p : ℕ) [Fact p.Prime] (P : Sylow p G), IsCyclic (P : Subgroup G)) ∧
+    ¬ (∃ N : Subgroup G, N.Normal ∧ N ≠ ⊥ ∧ N ≠ ⊤ ∧
+        (Nat.card N).Coprime (Nat.card (G ⧸ N))) ∧
+    ¬ (∃ N : Subgroup G, IsMinimalNormal N ∧ ∀ M : Subgroup G, IsMinimalNormal M → M = N) ∧
+    ¬ (∃ N : Subgroup G, IsMinimalNormal N ∧
+        ∀ K : Subgroup G, K.Normal → K ⊓ N = ⊥ → ¬ (Nat.card N ∣ Nat.card K))
+
+theorem solvablePropertyDEscapesDasCriteria_proved : SolvablePropertyDEscapesDasCriteria := by
+  obtain ⟨G, hGrp, hFin, _, hsolv, hD, h1, h2, h3, h4⟩ :=
+    exists_solvable_propertyD_escaping_all_das_criteria
+  exact ⟨G, hGrp, hFin, hsolv, hD, h1, h2, h3, h4⟩
 
 end TruthMines.PropertyD
