@@ -1,7 +1,7 @@
 import json
 import subprocess
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -12,6 +12,7 @@ from mining.frontier import Evidence, Frontier, Investigation, Literal, Question
 class LeanFrontier:
     claims: tuple[str, ...]
     evidence: tuple[Evidence, ...]
+    search_keys: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
     def rank(
         self, investigations: Iterable[Investigation], attempted: Iterable[str] = ()
@@ -48,6 +49,7 @@ def _decode_snapshot(stdout: str) -> LeanFrontier:
         raise ValueError("Expected one Lean frontier snapshot")
 
     claims = {}
+    search_keys = {}
     for entry in snapshots[0]:
         if not isinstance(entry, dict):
             raise ValueError("Invalid Lean frontier entry")
@@ -56,6 +58,10 @@ def _decode_snapshot(stdout: str) -> LeanFrontier:
             raise ValueError("Invalid Lean frontier entry")
         if claim in claims:
             raise ValueError(f"Duplicate Lean claim: {claim}")
+        keys = entry.get("search_keys", [])
+        if not isinstance(keys, list) or any(not isinstance(key, str) for key in keys):
+            raise ValueError(f"Invalid Lean search keys for {claim}")
+        search_keys[claim] = tuple(keys)
 
         records = set()
         for proof in proofs:
@@ -67,7 +73,7 @@ def _decode_snapshot(stdout: str) -> LeanFrontier:
         claims[claim] = sorted(records, key=lambda record: record.source)
 
     evidence = tuple(record for records in claims.values() for record in records)
-    return LeanFrontier(tuple(claims), evidence)
+    return LeanFrontier(tuple(claims), evidence, search_keys)
 
 
 def load_frontier(source: str = "import TruthMines", *, timeout: float = 120) -> LeanFrontier:

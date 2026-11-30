@@ -65,7 +65,7 @@ def main() -> int:
                 raise ValueError(f"Unknown Lean question: {args.prior_art}")
             report = run_prior_art_check(
                 declarations=[args.prior_art, *args.decl],
-                queries=args.query,
+                queries=[*snapshot.search_keys.get(args.prior_art, ()), *args.query],
                 constants=args.constant,
                 upstream_repo=args.upstream_repo or DEFAULT_UPSTREAM_REPO,
                 excluded_repos=["tomato414941/truth-mines"],

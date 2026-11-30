@@ -30,7 +30,7 @@ namespace Fixture
 
 @[open_question] def Proved : Prop := True
 @[open_question] def Refuted : Prop := False
-@[open_question] def Open : Prop := True
+@[open_question, search_keys "published name" "別名"] def Open : Prop := True
 @[open_question] def HasSorry : Prop := True
 @[open_question] def HasAxiom : Prop := True
 
@@ -50,6 +50,8 @@ end Fixture
             Evidence(Literal("Fixture.Proved"), "Fixture.established"),
             Evidence(Literal("Fixture.Refuted", False), "Fixture.disproved"),
         })
+        self.assertEqual(registry.search_keys["Fixture.Open"], ("published name", "別名"))
+        self.assertEqual(registry.search_keys["Fixture.Proved"], ())
         methods = (
             Investigation("revisit-refuted", Literal("Fixture.Refuted"), 1),
             Investigation(

@@ -41,6 +41,9 @@ python3 -B -m mining \
   --query A251758 --decl OeisA251758.conjecture --constant 35336848261
 ```
 
+The checker searches for the selected question's `@[search_keys "..."]`
+terms and any additional `--query` terms.
+
 For a question still being considered for registration, use
 `python3 tools/check_prior_art.py --markdown` with the original problem name,
 distinctive terms, and any upstream repository. The checker reports its date,
