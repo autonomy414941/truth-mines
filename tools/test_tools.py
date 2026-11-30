@@ -274,6 +274,23 @@ class IndexFormalConjecturesTests(unittest.TestCase):
             self.assertEqual(overridden[0].source_repo, "https://example.invalid/custom.git")
             self.assertEqual(overridden[0].source_commit, "0123456789abcdef")
 
+            # Mutate the working tree without committing: default indexing reads git HEAD's tree,
+            # while --working-tree reads disk and drops HEAD's source_commit.
+            target.write_text(
+                "namespace OeisA251758\n"
+                "@[category research open, question, AMS 11]\n"
+                "theorem localClaim : True := by sorry\n"
+                "end OeisA251758\n",
+                encoding="utf-8",
+            )
+            from_head = indexer.index_repository(root)
+            self.assertEqual([r.declaration for r in from_head], ["OeisA251758.conjecture"])
+            self.assertEqual(from_head[0].source_commit, head_sha)
+
+            from_worktree = indexer.index_repository(root, working_tree=True)
+            self.assertEqual([r.declaration for r in from_worktree], ["OeisA251758.localClaim"])
+            self.assertIsNone(from_worktree[0].source_commit)
+
 
 if __name__ == "__main__":
     unittest.main()

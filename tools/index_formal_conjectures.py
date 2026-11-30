@@ -259,14 +259,13 @@ def _parse_category_block(body: str) -> tuple[str, bool, tuple[int, ...]] | None
     return category, is_question, tuple(ams)
 
 
-def parse_conjecture_file(
-    file_path: pathlib.Path,
+def parse_conjecture_source(
+    raw: str,
     *,
     rel_path: str,
     source_name: str,
 ) -> list[ConjectureRecord]:
-    """Parse all `@[category ...]` declarations in a single Lean file."""
-    raw = file_path.read_text(encoding="utf-8", errors="replace")
+    """Parse all `@[category ...]` declarations from Lean source text."""
     masked = _mask_comments_preserve_lines(raw)
     lines = masked.splitlines()
     attr_blocks = _extract_attr_blocks(lines)
@@ -375,6 +374,75 @@ def parse_conjecture_file(
     return finalized
 
 
+def parse_conjecture_file(
+    file_path: pathlib.Path,
+    *,
+    rel_path: str,
+    source_name: str,
+) -> list[ConjectureRecord]:
+    """Parse all `@[category ...]` declarations in a single Lean file."""
+    raw = file_path.read_text(encoding="utf-8", errors="replace")
+    return parse_conjecture_source(raw, rel_path=rel_path, source_name=source_name)
+
+
+def _is_git_tree_dirty(repo_root: pathlib.Path) -> bool:
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(repo_root), "status", "--porcelain", "--", "FormalConjectures"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except OSError:
+        return True
+    return proc.returncode != 0 or bool(proc.stdout.strip())
+
+
+def _read_git_tree_lean_files(repo_root: pathlib.Path, commit: str) -> list[tuple[str, str]]:
+    """Read `(rel_path, text)` for every `.lean` file under `FormalConjectures/` in `commit`."""
+    ls_proc = subprocess.run(
+        ["git", "-C", str(repo_root), "ls-tree", "-r", "-z", "--name-only", commit, "--", "FormalConjectures"],
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+    if ls_proc.returncode != 0:
+        raise FileNotFoundError(
+            f"FormalConjectures tree not found at commit {commit} in {repo_root}"
+        )
+    rel_paths = sorted(
+        p.decode("utf-8", errors="replace")
+        for p in ls_proc.stdout.split(b"\0")
+        if p and p.endswith(b".lean")
+    )
+    if not rel_paths:
+        return []
+
+    batch_input = "".join(f"{commit}:{rel}\n" for rel in rel_paths).encode("utf-8")
+    cat_proc = subprocess.run(
+        ["git", "-C", str(repo_root), "cat-file", "--batch"],
+        input=batch_input,
+        capture_output=True,
+        timeout=60,
+        check=True,
+    )
+    buf = cat_proc.stdout
+    pos = 0
+    files: list[tuple[str, str]] = []
+    for rel in rel_paths:
+        nl = buf.index(b"\n", pos)
+        header = buf[pos:nl].decode("utf-8", errors="replace")
+        pos = nl + 1
+        parts = header.split()
+        if len(parts) >= 3 and parts[1] == "blob":
+            size = int(parts[2])
+            content = buf[pos : pos + size].decode("utf-8", errors="replace")
+            pos += size + 1  # trailing newline emitted by git cat-file --batch
+            files.append((rel, content))
+    return files
+
+
 def index_repository(
     repo_root: pathlib.Path,
     *,
@@ -384,24 +452,49 @@ def index_repository(
     questions_only: bool = False,
     source_repo: str | None = None,
     source_commit: str | None = None,
+    working_tree: bool = False,
 ) -> list[ConjectureRecord]:
-    """Scan `<repo_root>/FormalConjectures` and return matching records."""
-    conjectures_dir = repo_root / "FormalConjectures"
-    if not conjectures_dir.is_dir():
-        raise FileNotFoundError(f"FormalConjectures directory not found under {repo_root}")
+    """Scan `<repo_root>/FormalConjectures` and return matching records.
 
+    When `repo_root` is a git checkout with a detected HEAD commit and `working_tree`
+    is False, reads files directly from that commit's git tree so `source_commit`
+    always matches the indexed text. When `working_tree` is True and uncommitted
+    changes exist under `FormalConjectures/`, `source_commit` is omitted unless
+    explicitly overridden.
+    """
     detected_repo, detected_commit = detect_git_provenance(repo_root)
     resolved_repo = source_repo if source_repo is not None else detected_repo
-    resolved_commit = source_commit if source_commit is not None else detected_commit
+
+    use_git_tree = (not working_tree) and (detected_commit is not None)
+    if use_git_tree:
+        assert detected_commit is not None
+        resolved_commit = source_commit if source_commit is not None else detected_commit
+        entries = _read_git_tree_lean_files(repo_root, detected_commit)
+    else:
+        conjectures_dir = repo_root / "FormalConjectures"
+        if not conjectures_dir.is_dir():
+            raise FileNotFoundError(f"FormalConjectures directory not found under {repo_root}")
+        if source_commit is not None:
+            resolved_commit = source_commit
+        elif detected_commit is not None and not _is_git_tree_dirty(repo_root):
+            resolved_commit = detected_commit
+        else:
+            resolved_commit = None
+        entries = [
+            (
+                path.relative_to(repo_root).as_posix(),
+                path.read_text(encoding="utf-8", errors="replace"),
+            )
+            for path in sorted(conjectures_dir.rglob("*.lean"))
+        ]
 
     all_records: list[ConjectureRecord] = []
-    for path in sorted(conjectures_dir.rglob("*.lean")):
-        rel = path.relative_to(repo_root).as_posix()
-        parts = path.relative_to(conjectures_dir).parts
-        src = parts[0] if len(parts) > 1 else "Root"
+    for rel, raw in entries:
+        sub_parts = pathlib.PurePosixPath(rel).parts[1:]
+        src = sub_parts[0] if len(sub_parts) > 1 else "Root"
         if source and src != source:
             continue
-        for rec in parse_conjecture_file(path, rel_path=rel, source_name=src):
+        for rec in parse_conjecture_source(raw, rel_path=rel, source_name=src):
             if category and category != "all" and rec.category != category:
                 continue
             if ams_code is not None and ams_code not in rec.ams:
@@ -463,6 +556,11 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--questions-only", action="store_true", help="Keep only statements tagged `question`.")
     parser.add_argument("--source-repo", help="Override upstream repository URL stored in records.")
     parser.add_argument("--source-commit", help="Override upstream commit SHA stored in records.")
+    parser.add_argument(
+        "--working-tree",
+        action="store_true",
+        help="Read files from the working tree instead of git HEAD (omits source_commit when dirty).",
+    )
     parser.add_argument("--summary", action="store_true", help="Print JSON summary counts instead of JSONL.")
     parser.add_argument("--output", type=pathlib.Path, help="Write output to this file instead of stdout.")
     return parser
@@ -478,6 +576,7 @@ def main(argv: list[str] | None = None) -> int:
         questions_only=args.questions_only,
         source_repo=args.source_repo,
         source_commit=args.source_commit,
+        working_tree=args.working_tree,
     )
 
     if args.summary:
