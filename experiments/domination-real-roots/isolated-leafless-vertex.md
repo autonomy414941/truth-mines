@@ -69,8 +69,9 @@ $k=m-2$, the left side minus the right side is
 $$\binom m2^2\cdot2(m-2)-\binom m3(m+1)\cdot3(m-1)
 =-\tfrac12\,m(m-1)^2(m-2)<0.$$
 
-So $f_m$ has a non-real root when $m\ge3$. A graph of order at least 3 with no
-leafless vertex therefore has only real roots exactly when it is sunlike.
+So $f_m$ has a non-real root when $m\ge3$. A connected graph of order at
+least 3 with no leafless vertex therefore has only real roots exactly when it
+is sunlike.
 
 ## At most 13 real roots for h_w
 
@@ -147,8 +148,20 @@ on the edges at the vertices of $C$ and on the leaf counts of their
 neighbours. Edges between vertices of $B$ do not matter.
 
 Let $G_C$ be the graph induced on $N[C]$, with the leaves of every vertex of
-$N(C)$ attached. Its leafless vertices are the vertices of $C$, and
-$D(G_C,x)=x^{M_C}P_C(x)$. So $P_C$ has a non-real root whenever $G_C$ does.
+$N(C)$ attached, and let $M_C$ be the number of those leaves. The leafless
+vertices of $G_C$ are the vertices of $C$, and $D(G_C,x)=x^{M_C}P_C(x)$, a
+polynomial with integer coefficients. For a cluster of one vertex $w$,
+$x^{M_C}P_C=x^{\deg w}h_w$. So $P_C$ has a non-real root whenever $G_C$
+does.
+
+The same factorization follows from irrelevant edges, an edge whose removal
+leaves $D$ unchanged ([arXiv:2611.37797v1, §4.2][galois]). An edge between
+two vertices of $B$ is irrelevant, because each end is dominated by its own
+leaves whenever it is not in the dominating set. Removing all such edges
+leaves one component for each cluster, which is $G_C$ without its edges
+between vertices of $B$ and so has the same polynomial, and a star
+$K_{1,m_v}$ for each vertex of $B$ outside every $N[w]$. The polynomial of a graph is the product
+over its components, and $D(K_{1,m},x)=x\,f_m(x)$.
 The search in [the README](README.md) covers every graph made from a
 connected core on at most 7 vertices with at most 4 leaves at each core
 vertex, and $G_C$ is such a graph when $|N[C]|\le7$ and the vertices of
@@ -166,3 +179,5 @@ vertices, and a lone leafless vertex with a neighbour that carries four or
 more leaves. For the second case, the same argument works for any fixed
 bound on the leaf counts, with a larger finite check, but each new value
 adds to the degree of $N$.
+
+[galois]: https://arxiv.org/abs/2611.37797v1
