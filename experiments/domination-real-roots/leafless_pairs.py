@@ -17,7 +17,12 @@ roots would give a counterexample to Oboudi's conjecture.  With --check it
 first compares P against a direct count of dominating sets on small cases.
 
     python3 leafless_pairs.py --check
-    python3 leafless_pairs.py BOUND [MAX_THREES]
+    python3 leafless_pairs.py BOUND [MAX_THREES [PART PARTS]]
+
+BOUND caps the number of neighbours with one leaf and with two leaves in
+each of the three regions (private to w1, private to w2, common), and
+MAX_THREES caps those with three leaves.  PART and PARTS split the cases
+into PARTS shares and test share PART.
 """
 import itertools
 import sys
@@ -123,9 +128,10 @@ def check():
     print("cluster factor agrees with direct counts on", checked, "graphs")
 
 
-def search(bound, max_threes):
+def search(bound, max_threes, part=0, parts=1):
     tested = 0
     found = 0
+    index = -1
     for adjacent in (True, False):
         for counts in itertools.product(range(bound + 1), repeat=6):
             a1, b1, a2, b2, ac, bc = counts
@@ -136,6 +142,9 @@ def search(bound, max_threes):
                 if not adjacent and not pc:
                     continue
                 if len(p1) + len(pc) + adjacent < 2 or len(p2) + len(pc) + adjacent < 2:
+                    continue
+                index += 1
+                if index % parts != part:
                     continue
                 P = cluster_factor(adjacent, p1, p2, pc)
                 tested += 1
@@ -149,4 +158,5 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["--check"]:
         check()
     else:
-        search(int(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 0)
+        args = [int(a) for a in sys.argv[1:]]
+        search(*args)
