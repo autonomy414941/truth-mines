@@ -163,13 +163,11 @@ between vertices of $B$ and so has the same polynomial, and a star
 $K_{1,m_v}$ for each vertex of $B$ outside every $N[w]$. The polynomial of a graph is the product
 over its components, and $D(K_{1,m},x)=x\,f_m(x)$.
 The search in [the README](README.md) covers every graph made from a
-connected core on at most 7 vertices with at most 4 leaves at each core
-vertex, and on 8 vertices with at most 3 leaves at each. $G_C$ is such a graph
-when $|N[C]|$ and the leaf counts of $N(C)$ fall in those ranges, and the
-search finds a non-real root in each of them. So in a counterexample to the
-conjecture, every cluster has a closed neighbourhood of at least 8 vertices
-or a neighbour that carries at least 5 leaves, and a cluster whose closed
-neighbourhood has exactly 8 vertices has a neighbour that carries at least 4
+connected core on at most 8 vertices with at most 4 leaves at each core
+vertex. $G_C$ is such a graph when $|N[C]|\le8$ and the vertices of $N(C)$
+carry at most 4 leaves, and the search finds a non-real root in each of
+them. So in a counterexample to the conjecture, every cluster has a closed
+neighbourhood of at least 9 vertices or a neighbour that carries at least 5
 leaves. By the theorem, a cluster of one vertex also has a neighbour that
 carries at least 4 leaves. A counterexample has at least one cluster, because
 a graph without leafless vertices has only real roots exactly when it is
@@ -182,9 +180,9 @@ $I$ are the products of $1+t_u$ over $N[w_1]\setminus N[w_2]$,
 $N[w_2]\setminus N[w_1]$, and $N[w_1]\cap N[w_2]$. It depends only on
 whether $w_1$ and $w_2$ are adjacent and on how many neighbours of each leaf
 count lie in each of the three regions, not on the order of the graph.
-`leafless_pairs.py` tests every such cluster with at most 5 neighbours with
-one leaf, at most 5 with two leaves, and at most 1 with three leaves in each
-region: 740,740 clusters, the largest of order 89. Each factor has a non-real
+`leafless_pairs.py` tests every such cluster with at most 7 neighbours with
+one leaf, at most 7 with two leaves, and at most 1 with three leaves in each
+region: 4,176,900 clusters, the largest of order 119. Each factor has a non-real
 root. The script checks the factor against a direct count of dominating sets
 on 1,364 small graphs first.
 
