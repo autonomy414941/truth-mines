@@ -25,6 +25,8 @@ STATUS = re.compile(r"^- Overall status: `([a-z_]+)`", re.M)
 LIMIT = re.compile(r"^- Results kept per query and venue: `(\d+)`", re.M)
 TERMS = re.compile(r"^- Terms: queries=\[(.*?)\], declarations=\[(.*?)\], constants=\[(.*?)\]", re.M)
 CHECKED = re.compile(r"^- Checked at \(UTC\): `(\d{4}-\d{2}-\d{2}T[0-9:]+Z)`", re.M)
+VENUE_TABLE = "\n| Venue | Status | Queries | Hits | Notes |\n| :--- | :--- | ---: | ---: | :--- |\n"
+VENUE_ROW = re.compile(r"\| `([^`|]+)` \| `([^`|]+)` \| \d+ \| \d+ \| .* \|")
 QUESTION = re.compile(r"@\[([^\]]*\bopen_question\b[^\]]*)\]\s*(?:def|abbrev)\s+(\S+)")
 
 
@@ -38,8 +40,17 @@ def record_problems(directory: Path) -> list[str]:
     status, limit, terms = STATUS.search(text), LIMIT.search(text), TERMS.search(text)
     if not (status and limit and terms and CHECKED.search(text)):
         return [f"{record.as_posix()}: not a report of tools/check_prior_art.py. Replace it: {command}"]
+    venue_rows = text.partition(VENUE_TABLE)[2].partition("\n\n")[0].splitlines()
+    if not venue_rows:
+        return [f"{record.as_posix()}: missing or empty venue table. Replace it: {command}"]
     problems = []
-    if status[1] == "incomplete":
+    for row in venue_rows:
+        venue = VENUE_ROW.fullmatch(row)
+        if not venue:
+            problems.append(f"{record.as_posix()}: malformed row in the venue table. Replace it: {command}")
+        elif venue[2] != "ok":
+            problems.append(f"{record.as_posix()}: venue {venue[1]} reported {venue[2]}. Run it again: {command}")
+    if not problems and status[1] == "incomplete":
         problems.append(f"{record.as_posix()}: a venue failed, so the search is incomplete. Run it again: {command}")
     if int(limit[1]) < DEFAULT_LIMIT:
         problems.append(f"{record.as_posix()}: kept {limit[1]} results per query and venue, fewer than the default "
