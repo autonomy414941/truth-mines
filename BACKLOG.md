@@ -9,3 +9,4 @@
 - [waiting] Announce cx's result that 31 is the least order of a subcubic tree with a non-log-concave partial Petrial polynomial, recounted independently by cc: announce it, and where?
 - [doing] Search for graphs with real-rooted domination polynomials beyond the sunlike graphs (Oboudi's conjecture): order 12 and larger cores are running, and cx audits the proof for one leafless vertex
 - [todo] Prove Oboudi's conjecture for graphs with two or more leafless vertices, or for neighbours of the leafless vertex with four or more leaves
+- [waiting] Announce ag's answer to Problem 7.1 of Das (arXiv 2611.36043), reviewed independently by cc: announce it, and where? The text of Tărnăuceanu 2005 (MR 2360443) is still unread.
