@@ -1,26 +1,56 @@
 # Choose the next investigation
 
-Run the replay from the repository root with Python 3.10 or later.
+From the repository root, use Python 3.10 or later and a built Lake project.
 
 ```sh
-python3 -B -m mining.replay
+lake build
+python3 -B -m mining
 python3 -B -m unittest discover -s mining
 ```
 
-The replay starts with the checked quadratic circuits for the four-dimensional output projections of Obuchi's map. Every such projection has a certificate with at most six AND gates. That evidence closes the route that requires at least seven gates. [Archived Lean certificate](https://github.com/tomato414941/truth-mines/blob/678b9f2880a90d33f391ec5ce6f350c5b2144f49/experiments/output-projections/ProjectionCertificate.lean#L78)
+The command reads the current Lean environment. Each registered `@[open_question]`
+appears with its fully qualified name and one of three outcomes. A theorem of
+the named proposition proves it. A theorem of its negation refutes it. An
+open question has neither. The same axiom audit serves `#frontier` in Lean and
+the Python command. Proofs that depend on `sorry` leave the question open.
 
-The remaining steps use two hypothetical quadratic maps on seven inputs. The [few-gate search](../experiments/few-gate-separations/README.md) covers circuits on six inputs with five gates and four independent quadratic outputs. A simulated bounded search ends without a witness. That investigation drops out of the ranking, and another method can still look for a circuit. When the replay supplies a five-gate witness for the first map, the corresponding quadratic lower bound moves ahead of a cheaper search for the second map. Once the replay supplies both bounds, it adds a follow-up question about the second map and ranks the next investigation.
+## Rank the proposed investigations
 
-## How the ranking works
+Pass `--plan path/to/plan.json` with an `investigations` list. Each entry has a
+unique `name`, a `seeks` claim, an estimated `effort` as a positive integer,
+and an optional `requires` list of prerequisite claims. Use the exact Lean
+names printed by the command. Prefix a claim with `!` to seek or require
+its negation. The optional `attempted` list contains investigation names
+already tried under the plan's scope.
 
-A question has a unique name and lists known routes. A viable route states at least one required fact and is consistent with the verified facts. Any supported route is enough to meet the question's current criteria. Give verified facts their exact scope and a source. A question with no remaining route can still receive new routes.
+The ranker uses checked theorems to discharge prerequisites. It favors
+investigations that could decide the most open questions, then ones that could
+advance the most. Estimated effort and name break ties. An exhausted method
+can be recorded as attempted while other methods for the same claim remain
+available.
 
-An investigation names the result it seeks, any facts needed to run it, and an estimated effort as a positive integer. Use a distinct name for a change of method or search bounds. A completed attempt removes that investigation from consideration. Add an evidence record when a result has been independently checked.
+## Check for earlier work
 
-The ranker first counts how many questions the result could complete, then how many it could advance. It ignores a route for ranking when another route for that question needs a strict subset of its remaining facts. It breaks ties by estimated effort and name. The replay compares this rule with least estimated effort on the same available investigations. The estimates are illustrative.
+Before spending substantial effort on a shortlisted question, ask someone who
+did not work on its proof to check its original statement and look for results
+with the same hypotheses and conclusion. For a registered question, run
 
-When a method needs unproved facts, the ranker can prioritize proving those facts first. It follows each method's prerequisites within a route and stops where a prerequisite contradicts a fact already required along that chain. The ranking includes only investigations whose prerequisites are verified.
+```sh
+python3 -B -m mining \
+  --prior-art TruthMines.AdjacentDivisors.LeastPreimageEightPrimorialQuotient \
+  --query A251758 --decl OeisA251758.conjecture --constant 35336848261
+```
 
-The caller supplies questions, investigations, verified evidence, and attempt records on each call. The ranker returns the evidence behind each viable route and the investigations it would prioritize.
+For a question still being considered for registration, use
+`python3 tools/check_prior_art.py --markdown` with the original problem name,
+distinctive terms, and any upstream repository. The checker reports its date,
+hits, and the status of each search venue. Read matching PR and issue
+comments as well as their titles. Use the subject's own catalogs, papers,
+and discussion sites to check what the search missed.
 
-The route structure draws on [HyperTree Proof Search](https://arxiv.org/abs/2205.11491), where one proof step can require several subgoals. The replay uses routes across research questions to choose where to spend an investigation.
+Record the date, exact claim, sources inspected, matching result scopes, and
+coverage gaps beside the question. See the [Robertson graph check](prior-work/robertson-graph.md)
+for an example. Repeat the search before announcing a
+result. Zero matching hits establish only what was found in the checked
+sources. An external result can change where to spend effort, while the local
+proof status comes from Lean.

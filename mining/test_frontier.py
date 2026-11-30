@@ -116,6 +116,7 @@ class FrontierTest(unittest.TestCase):
         rule_out_reduction = Question("rule-out-reduction", (frozenset({reduction.negated()}),))
         methods = (
             Investigation("search-without-reduction", claim, 1, frozenset({reduction.negated()})),
+            Investigation("search-with-reduction", claim, 1, frozenset({reduction})),
             Investigation("prove-reduction", reduction, 2),
             Investigation("refute-reduction", reduction.negated(), 1),
         )
@@ -166,10 +167,33 @@ class FrontierTest(unittest.TestCase):
 
         frontier = rank_investigations((question,), methods)
 
+        self.assertEqual(frontier.candidates, ())
+
+        compatible = Investigation("derive-from-constraint", lemma, 2, frozenset({condition}))
+        alternate = rank_investigations((question,), (*methods, compatible))
         self.assertEqual(
-            tuple(item.investigation.name for item in frontier.candidates),
-            (check_constraint.name,),
+            tuple(item.investigation for item in alternate.candidates), (check_constraint,)
         )
+
+    def test_prerequisites_across_sibling_methods_must_be_compatible(self):
+        first_clause = Literal("Example.FirstClause")
+        second_clause = Literal("Example.SecondClause")
+        shared = Literal("Example.Shared")
+        question = Question("prove-both-clauses", (frozenset({first_clause, second_clause}),))
+        prove_shared = Investigation("prove-shared", shared, 1)
+        methods = (
+            Investigation("derive-first", first_clause, 2, frozenset({shared})),
+            Investigation("derive-second", second_clause, 2, frozenset({shared.negated()})),
+            prove_shared,
+            Investigation("refute-shared", shared.negated(), 1),
+        )
+
+        frontier = rank_investigations((question,), methods)
+        self.assertEqual(frontier.candidates, ())
+
+        alternate = Investigation("derive-second-differently", second_clause, 4, frozenset({shared}))
+        frontier = rank_investigations((question,), (*methods, alternate))
+        self.assertEqual(tuple(item.investigation for item in frontier.candidates), (prove_shared,))
 
     def test_a_bounded_attempt_keeps_a_ready_alternative_to_circular_methods(self):
         left = Literal("the first reduction applies")
@@ -201,6 +225,20 @@ class FrontierTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Investigation names must be unique"):
             rank_investigations((question,), (attempt, attempt))
 
+    def test_circular_method_does_not_advance_its_own_prerequisites(self):
+        goal = Literal("Example.Goal")
+        prerequisite = Literal("Example.Prerequisite")
+        extra = Literal("Example.Extra")
+        question = Question("prove-goal", (frozenset({goal}),))
+        methods = (
+            Investigation("prove-goal", goal, 4, frozenset({prerequisite, extra})),
+            Investigation("prove-prerequisite", prerequisite, 2, frozenset({goal})),
+            Investigation("prove-extra", extra, 1),
+        )
+
+        frontier = rank_investigations((question,), methods)
+        self.assertEqual(frontier.candidates, ())
+
     def test_requires_positive_integer_effort_before_ranking(self):
         claim = Literal("a witness exists")
         for effort in (0, -1, float("nan")):
@@ -220,6 +258,17 @@ class FrontierTest(unittest.TestCase):
             first.questions[0].viable_routes[0].evidence,
             (cross_check, original),
         )
+
+    def test_reports_an_unknown_attempted_investigation(self):
+        claim = Literal("Example.Claim")
+        investigation = Investigation("look-for-witness", claim, 1)
+        with self.assertRaises(ValueError):
+            rank_investigations((), (investigation,), attempted=("look-for-witnesss",))
+
+    def test_evidence_must_name_its_source(self):
+        for source in ("", " \t"):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                Evidence(Literal("Example.Claim"), source)
 
     def test_ranks_obligations_of_routes_that_can_advance_the_question(self):
         construction = Literal("a circuit witness exists")
@@ -264,6 +313,30 @@ class FrontierTest(unittest.TestCase):
         evidence = (Evidence(claim, "proof of existence"), Evidence(claim.negated(), "refutation"))
         with self.assertRaises(ValueError):
             rank_investigations((), (), evidence)
+
+    def test_ranks_by_questions_advanced_then_effort_and_name(self):
+        shared = Literal("Example.Shared")
+        separate = Literal("Example.Separate")
+        left = Literal("Example.Left")
+        right = Literal("Example.Right")
+        questions = (
+            Question("left", (frozenset({shared, left}),)),
+            Question("right", (frozenset({shared, right}),)),
+            Question("separate", (frozenset({separate, right}),)),
+        )
+        methods = (
+            Investigation("small-search", separate, 1),
+            Investigation("z-search", shared, 2),
+            Investigation("a-search", shared, 2),
+        )
+
+        frontier = rank_investigations(questions, methods)
+        self.assertEqual(
+            tuple(item.investigation for item in frontier.candidates),
+            (methods[2], methods[1], methods[0]),
+        )
+        self.assertEqual(frontier.candidates[0].advances, ("left", "right"))
+        self.assertEqual(frontier.candidates[0].would_complete, ())
 
 
 if __name__ == "__main__":

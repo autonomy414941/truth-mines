@@ -1,6 +1,7 @@
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
+from functools import cache
 
 
 @dataclass(frozen=True)
@@ -17,11 +18,16 @@ class Evidence:
     literal: Literal
     source: str
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.source, str) or not self.source.strip():
+            raise ValueError("Evidence requires a source")
+
 
 @dataclass(frozen=True)
 class Question:
     name: str
     routes: tuple[frozenset[Literal], ...]
+    refutation: Literal | None = None
 
 
 @dataclass(frozen=True)
@@ -46,10 +52,15 @@ class RouteStatus:
 class QuestionStatus:
     question: Question
     viable_routes: tuple[RouteStatus, ...]
+    refutations: tuple[Evidence, ...] = ()
 
     @property
     def supported(self) -> bool:
-        return any(not route.missing for route in self.viable_routes)
+        return not self.refuted and any(not route.missing for route in self.viable_routes)
+
+    @property
+    def refuted(self) -> bool:
+        return bool(self.refutations)
 
 
 @dataclass(frozen=True)
@@ -74,25 +85,34 @@ def _route_requirements(
     prerequisites: dict[Literal, set[frozenset[Literal]]],
     refuted: frozenset[Literal],
 ) -> set[Literal]:
-    reachable = set(missing)
-    pending = [(literal, missing) for literal in missing]
-    seen = set(pending)
-    while pending:
-        target, required = pending.pop()
-        for requirements in prerequisites.get(target, ()):
-            extra = requirements - required
-            if not extra:
-                continue
-            combined = required | extra
-            if not _is_consistent(combined, refuted):
-                continue
-            for literal in extra:
-                state = (literal, combined)
-                if state not in seen:
-                    seen.add(state)
-                    pending.append(state)
-                    reachable.add(literal)
-    return reachable
+    def combine(
+        targets: frozenset[Literal], fixed: frozenset[Literal], path: frozenset[Literal]
+    ) -> set[frozenset[Literal]]:
+        plans = {fixed | targets}
+        for target in targets:
+            plans = {
+                plan | expansion
+                for plan in plans
+                for expansion in expand(target, path)
+                if _is_consistent(plan | expansion, refuted)
+            }
+            if not plans:
+                break
+        return plans
+
+    @cache
+    def expand(
+        target: Literal, path: frozenset[Literal]
+    ) -> frozenset[frozenset[Literal]]:
+        if target in path:
+            return frozenset()
+        return frozenset(
+            plan
+            for requires in prerequisites.get(target, (frozenset(),))
+            for plan in combine(requires, frozenset({target}), path | {target})
+        )
+
+    return set().union(*combine(missing, frozenset(), frozenset()))
 
 
 def rank_investigations(
@@ -106,7 +126,8 @@ def rank_investigations(
     investigations = tuple(investigations)
     if len({question.name for question in questions}) != len(questions):
         raise ValueError("Question names must be unique")
-    if len({investigation.name for investigation in investigations}) != len(investigations):
+    investigation_names = {investigation.name for investigation in investigations}
+    if len(investigation_names) != len(investigations):
         raise ValueError("Investigation names must be unique")
 
     sources: dict[Literal, set[Evidence]] = defaultdict(set)
@@ -117,7 +138,12 @@ def rank_investigations(
 
     known = frozenset(sources)
     refuted = frozenset(literal.negated() for literal in known)
-    tried = frozenset((attempted,) if isinstance(attempted, str) else attempted)
+    attempted_names = (attempted,) if isinstance(attempted, str) else tuple(attempted)
+    if any(not isinstance(name, str) for name in attempted_names):
+        raise ValueError("Attempted investigations must be named")
+    tried = frozenset(attempted_names)
+    if unknown := tried - investigation_names:
+        raise ValueError(f"Unknown attempted investigations: {', '.join(sorted(unknown))}")
     unresolved = tuple(
         investigation
         for investigation in investigations
@@ -147,18 +173,26 @@ def rank_investigations(
             for route in question.routes
             if route and _is_consistent(route, refuted)
         )
-        status = QuestionStatus(question, viable_routes)
+        refutations = ()
+        if question.refutation is not None:
+            refutations = tuple(
+                sorted(sources.get(question.refutation, ()), key=lambda item: item.source)
+            )
+        status = QuestionStatus(question, viable_routes, refutations)
         statuses.append(status)
-        if status.supported:
+        if status.supported or status.refuted:
             continue
 
         obligations = {route.missing for route in viable_routes}
+        if question.refutation is not None and question.refutation not in refuted:
+            obligations.add(frozenset({question.refutation}))
         for missing in obligations:
             if any(other < missing for other in obligations):
                 continue
-            for literal in _route_requirements(missing, prerequisites, refuted):
+            requirements = _route_requirements(missing, prerequisites, refuted)
+            for literal in requirements:
                 advances[literal].add(question.name)
-            if len(missing) == 1:
+            if requirements and len(missing) == 1:
                 (last_requirement,) = missing
                 would_complete[last_requirement].add(question.name)
 
