@@ -69,6 +69,32 @@ def _is_consistent(facts: frozenset[Literal], refuted: frozenset[Literal]) -> bo
     return facts.isdisjoint(refuted) and all(fact.negated() not in facts for fact in facts)
 
 
+def _route_requirements(
+    missing: frozenset[Literal],
+    prerequisites: dict[Literal, set[frozenset[Literal]]],
+    refuted: frozenset[Literal],
+) -> set[Literal]:
+    reachable = set(missing)
+    pending = [(literal, missing) for literal in missing]
+    seen = set(pending)
+    while pending:
+        target, required = pending.pop()
+        for requirements in prerequisites.get(target, ()):
+            extra = requirements - required
+            if not extra:
+                continue
+            combined = required | extra
+            if not _is_consistent(combined, refuted):
+                continue
+            for literal in extra:
+                state = (literal, combined)
+                if state not in seen:
+                    seen.add(state)
+                    pending.append(state)
+                    reachable.add(literal)
+    return reachable
+
+
 def rank_investigations(
     questions: Iterable[Question],
     investigations: Iterable[Investigation],
@@ -100,6 +126,10 @@ def rank_investigations(
         and _is_consistent(investigation.requires | {investigation.seeks}, refuted)
         and investigation.seeks not in investigation.requires
     )
+    prerequisites: dict[Literal, set[frozenset[Literal]]] = defaultdict(set)
+    for investigation in unresolved:
+        prerequisites[investigation.seeks].add(investigation.requires - known)
+
     statuses = []
     advances: dict[Literal, set[str]] = defaultdict(set)
     would_complete: dict[Literal, set[str]] = defaultdict(set)
@@ -126,23 +156,11 @@ def rank_investigations(
         for missing in obligations:
             if any(other < missing for other in obligations):
                 continue
-            for literal in missing:
+            for literal in _route_requirements(missing, prerequisites, refuted):
                 advances[literal].add(question.name)
             if len(missing) == 1:
                 (last_requirement,) = missing
                 would_complete[last_requirement].add(question.name)
-
-    prerequisites: dict[Literal, set[Literal]] = defaultdict(set)
-    for investigation in unresolved:
-        prerequisites[investigation.seeks].update(investigation.requires - known)
-
-    pending = set(advances)
-    while pending:
-        literal = pending.pop()
-        for requirement in prerequisites.get(literal, ()):
-            if not advances[literal] <= advances[requirement]:
-                advances[requirement].update(advances[literal])
-                pending.add(requirement)
 
     candidates = []
     for investigation in unresolved:

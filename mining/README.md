@@ -19,7 +19,7 @@ An investigation names the result it seeks, any facts needed to run it, and an e
 
 The ranker first counts how many questions the result could complete, then how many it could advance. It ignores a route for ranking when another route for that question needs a strict subset of its remaining facts. It breaks ties by estimated effort and name. The replay compares this rule with least estimated effort on the same available investigations. The estimates are illustrative.
 
-When a method needs unproved facts first, the questions it could help also give those prerequisites priority. The ranking includes only investigations whose prerequisites are verified.
+When a method needs unproved facts, the ranker can prioritize proving those facts first. It follows each method's prerequisites within a route and stops where a prerequisite contradicts a fact already required along that chain. The ranking includes only investigations whose prerequisites are verified.
 
 The caller supplies questions, investigations, verified evidence, and attempt records on each call. The ranker returns the evidence behind each viable route and the investigations it would prioritize.
 

@@ -109,6 +109,68 @@ class FrontierTest(unittest.TestCase):
         self.assertEqual(third.candidates[0].investigation, search)
         self.assertEqual(third.candidates[0].would_complete, (question.name,))
 
+    def test_prerequisite_respects_the_other_obligations_of_the_route(self):
+        claim = Literal("the reduced search has a witness")
+        reduction = Literal("the reduction is valid")
+        find_witness = Question("find-a-witness", (frozenset({claim, reduction}),))
+        rule_out_reduction = Question("rule-out-reduction", (frozenset({reduction.negated()}),))
+        methods = (
+            Investigation("search-without-reduction", claim, 1, frozenset({reduction.negated()})),
+            Investigation("prove-reduction", reduction, 2),
+            Investigation("refute-reduction", reduction.negated(), 1),
+        )
+
+        frontier = rank_investigations((find_witness, rule_out_reduction), methods)
+
+        self.assertEqual(
+            {item.investigation.name: item.advances for item in frontier.candidates},
+            {
+                "prove-reduction": (find_witness.name,),
+                "refute-reduction": (rule_out_reduction.name,),
+            },
+        )
+
+    def test_prerequisite_chain_respects_its_original_goal(self):
+        claim = Literal("the circuit has a smaller representation")
+        reduction = Literal("the inductive reduction applies")
+        construction = Literal("the direct construction works")
+        question = Question("find-smaller-representation", (frozenset({claim}),))
+        prove_construction = Investigation("certify-construction", construction, 3)
+        methods = (
+            Investigation("reduce-circuit", claim, 1, frozenset({reduction})),
+            Investigation("derive-reduction", reduction, 1, frozenset({claim.negated()})),
+            Investigation("rule-out-smaller-circuit", claim.negated(), 1),
+            Investigation("use-direct-construction", claim, 2, frozenset({construction})),
+            prove_construction,
+        )
+
+        frontier = rank_investigations((question,), methods)
+
+        self.assertEqual(
+            tuple(item.investigation.name for item in frontier.candidates),
+            (prove_construction.name,),
+        )
+
+    def test_prerequisites_of_one_method_remain_compatible(self):
+        witness = Literal("the search has a witness")
+        lemma = Literal("the search reduction is sound")
+        condition = Literal("the circuit satisfies the search constraint")
+        question = Question("find-a-witness", (frozenset({witness}),))
+        check_constraint = Investigation("check-constraint", condition, 2)
+        methods = (
+            Investigation("search-reduced-space", witness, 1, frozenset({lemma, condition})),
+            Investigation("prove-reduction", lemma, 1, frozenset({condition.negated()})),
+            Investigation("find-constraint-violation", condition.negated(), 1),
+            check_constraint,
+        )
+
+        frontier = rank_investigations((question,), methods)
+
+        self.assertEqual(
+            tuple(item.investigation.name for item in frontier.candidates),
+            (check_constraint.name,),
+        )
+
     def test_a_bounded_attempt_keeps_a_ready_alternative_to_circular_methods(self):
         left = Literal("the first reduction applies")
         right = Literal("the second reduction applies")
