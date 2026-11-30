@@ -23,18 +23,20 @@ from typing import Iterable
 ALLOWED_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
 BROAD_IMPORTS = frozenset({"Mathlib", "FormalConjecturesUtil"})
 
-IDENT_SEG = r"(?:«[^»]+»|[A-Za-z0-9_'₀-₉]+)"
-QUAL_NAME = rf"(?:«[^»]+»|[A-Za-z_][A-Za-z0-9_'₀-₉]*)(?:\.{IDENT_SEG})*"
+IDENT_HEAD = r"(?:«[^»]+»|(?:[^\W\d]|_)[\w']*)"
+IDENT_SEG = r"(?:«[^»]+»|[\w']+)"
+QUAL_NAME = rf"{IDENT_HEAD}(?:\.{IDENT_SEG})*"
+ATTR_BLOCK = r"@\[[^\]]*\]"
+DECL_PREFIX = rf"(?:{ATTR_BLOCK}\s+|(?:private|protected|public|noncomputable|unsafe|partial|meta)\s+)"
 
 IMPORT_RE = re.compile(rf"^\s*(?:(?:public|private|meta)\s+)*import\s+({QUAL_NAME})")
 NAMESPACE_RE = re.compile(rf"^\s*namespace\s+({QUAL_NAME})")
-SECTION_RE = re.compile(rf"^\s*(?:@\[[^\]]*\]\s*)*(?:public\s+)?section(?:\s+({QUAL_NAME}))?\b")
+SECTION_RE = re.compile(rf"^\s*(?:{ATTR_BLOCK}\s*)*(?:public\s+)?section(?:\s+({QUAL_NAME}))?\b")
 END_RE = re.compile(rf"^\s*end(?:\s+({QUAL_NAME}))?\s*$")
 DECL_RE = re.compile(
-    r"^\s*(?:(?P<vis>private|protected|public)\s+)?"
-    r"(?:(?:noncomputable|unsafe|partial|meta)\s+)*"
-    rf"(?P<kind>theorem|lemma)\s+(?P<name>{QUAL_NAME})"
+    rf"^\s*(?P<mods>(?:{DECL_PREFIX})*)(?P<kind>theorem|lemma)\s+(?P<name>{QUAL_NAME})"
 )
+ATTR_STRIP_RE = re.compile(ATTR_BLOCK)
 
 
 def _split_lean_name(name: str) -> list[str]:
@@ -201,7 +203,8 @@ def inspect_lean_source(source: str) -> SourceInspection:
 
         m_decl = DECL_RE.match(line)
         if m_decl:
-            if m_decl.group("vis") == "private":
+            mods_without_attrs = ATTR_STRIP_RE.sub(" ", m_decl.group("mods"))
+            if re.search(r"\bprivate\b", mods_without_attrs):
                 continue
             full_name = _qualify_name(scopes, m_decl.group("name"))
             if full_name not in theorems:

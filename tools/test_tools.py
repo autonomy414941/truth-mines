@@ -49,6 +49,8 @@ class VerifyLeanTests(unittest.TestCase):
             namespace QuadraticCircuits
             section Helpers
             private theorem helper : True := trivial
+            @[simp] private theorem hidden_attr : True := trivial
+            @[simp] theorem αResult : True := trivial
             theorem main_bound : True := trivial
             end Helpers
             lemma corollary.part_a : True := trivial
@@ -62,6 +64,7 @@ class VerifyLeanTests(unittest.TestCase):
         self.assertEqual(
             info.theorems,
             (
+                "QuadraticCircuits.αResult",
                 "QuadraticCircuits.main_bound",
                 "QuadraticCircuits.corollary.part_a",
                 "global_fact",
@@ -159,6 +162,9 @@ class IndexFormalConjecturesTests(unittest.TestCase):
                       formal_proof using lean4 at "https://example.invalid/proof"]
                     theorem already_settled : True := by
                       trivial
+
+                    theorem unrelated_untagged : True := by
+                      sorry
 
                     end Arxiv.«2211.10788»
                     """

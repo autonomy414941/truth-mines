@@ -21,15 +21,21 @@ CATEGORY_RE = re.compile(r"\bcategory\s+([^,\]]+)")
 AMS_RE = re.compile(r"\bAMS\s+([0-9][0-9\s]*)")
 QUESTION_RE = re.compile(r"(?:^|[,\s])question(?=$|[,\s\]])")
 
-IDENT_SEG = r"(?:«[^»]+»|[A-Za-z0-9_'₀-₉]+)"
-QUAL_NAME = rf"(?:«[^»]+»|[A-Za-z_][A-Za-z0-9_'₀-₉]*)(?:\.{IDENT_SEG})*"
+IDENT_HEAD = r"(?:«[^»]+»|(?:[^\W\d]|_)[\w']*)"
+IDENT_SEG = r"(?:«[^»]+»|[\w']+)"
+QUAL_NAME = rf"{IDENT_HEAD}(?:\.{IDENT_SEG})*"
+ATTR_BLOCK = r"@\[[^\]]*\]"
+DECL_PREFIX = rf"(?:{ATTR_BLOCK}\s+|(?:private|protected|public|noncomputable|unsafe|partial|meta)\s+)"
 
 NAMESPACE_RE = re.compile(rf"^\s*namespace\s+({QUAL_NAME})")
-SECTION_RE = re.compile(rf"^\s*(?:@\[[^\]]*\]\s*)*(?:public\s+)?section(?:\s+({QUAL_NAME}))?\b")
+SECTION_RE = re.compile(rf"^\s*(?:{ATTR_BLOCK}\s*)*(?:public\s+)?section(?:\s+({QUAL_NAME}))?\b")
 END_RE = re.compile(rf"^\s*end(?:\s+({QUAL_NAME}))?\s*$")
 DECL_RE = re.compile(
-    r"^\s*(?:(?:private|protected|public|noncomputable|unsafe|partial|meta)\s+)*"
-    rf"(?P<kind>theorem|lemma|def|abbrev|example)\s+(?P<name>{QUAL_NAME})"
+    rf"^\s*(?P<mods>(?:{DECL_PREFIX})*)(?P<kind>theorem|lemma|def|abbrev|example)\s+(?P<name>{QUAL_NAME})"
+)
+TOP_BOUNDARY_RE = re.compile(
+    rf"^(?:{DECL_PREFIX})*"
+    r"(?:theorem|lemma|def|abbrev|example|instance|structure|inductive|class|axiom|opaque|namespace|section|end)\b"
 )
 
 
@@ -224,10 +230,12 @@ def parse_conjecture_file(
     scopes: list[tuple[str, list[str]]] = []
     pending_meta: tuple[str, bool, tuple[int, ...]] | None = None
     records: list[tuple[int, ConjectureRecord]] = []
+    boundary_lines: list[int] = []
 
     i = 0
     while i < len(lines):
         if i in attr_blocks:
+            boundary_lines.append(i)
             end_idx, body = attr_blocks[i]
             parsed = _parse_category_block(body)
             if parsed is not None:
@@ -237,10 +245,31 @@ def parse_conjecture_file(
             if m_sec:
                 sec_name = m_sec.group(1)
                 scopes.append(("section", _split_lean_name(sec_name) if sec_name else []))
+            else:
+                m_decl_inline = DECL_RE.match(lines[end_idx])
+                if m_decl_inline and pending_meta is not None:
+                    category, is_question, ams = pending_meta
+                    pending_meta = None
+                    qualified = _qualify(scopes, m_decl_inline.group("name"))
+                    rec = ConjectureRecord(
+                        source=source_name,
+                        path=rel_path,
+                        line=end_idx + 1,
+                        declaration=qualified,
+                        kind=m_decl_inline.group("kind"),
+                        category=category,
+                        is_question=is_question,
+                        ams=ams,
+                        has_sorry=False,
+                    )
+                    records.append((end_idx, rec))
             i = end_idx + 1
             continue
 
         line = lines[i]
+        if TOP_BOUNDARY_RE.match(line):
+            boundary_lines.append(i)
+
         m_ns = NAMESPACE_RE.match(line)
         if m_ns:
             scopes.append(("namespace", _split_lean_name(m_ns.group(1))))
@@ -270,30 +299,31 @@ def parse_conjecture_file(
             continue
 
         m_decl = DECL_RE.match(line)
-        if m_decl and pending_meta is not None:
-            category, is_question, ams = pending_meta
-            pending_meta = None
-            qualified = _qualify(scopes, m_decl.group("name"))
-            rec = ConjectureRecord(
-                source=source_name,
-                path=rel_path,
-                line=i + 1,
-                declaration=qualified,
-                kind=m_decl.group("kind"),
-                category=category,
-                is_question=is_question,
-                ams=ams,
-                has_sorry=False,
-            )
-            records.append((i, rec))
+        if m_decl:
+            if pending_meta is not None:
+                category, is_question, ams = pending_meta
+                pending_meta = None
+                qualified = _qualify(scopes, m_decl.group("name"))
+                rec = ConjectureRecord(
+                    source=source_name,
+                    path=rel_path,
+                    line=i + 1,
+                    declaration=qualified,
+                    kind=m_decl.group("kind"),
+                    category=category,
+                    is_question=is_question,
+                    ams=ams,
+                    has_sorry=False,
+                )
+                records.append((i, rec))
 
         i += 1
 
-    # Determine whether each declaration body contains `sorry` before the next declaration or block end.
+    # Bound each declaration body by the next top-level declaration, attribute block, or scope end.
     finalized: list[ConjectureRecord] = []
     sorry_re = re.compile(r"\bsorry\b")
-    for idx, (start_line, rec) in enumerate(records):
-        end_line = records[idx + 1][0] if idx + 1 < len(records) else len(lines)
+    for start_line, rec in records:
+        end_line = next((b for b in boundary_lines if b > start_line), len(lines))
         body_text = "\n".join(lines[start_line:end_line])
         has_sorry = bool(sorry_re.search(body_text))
         finalized.append(dataclasses.replace(rec, has_sorry=has_sorry))
