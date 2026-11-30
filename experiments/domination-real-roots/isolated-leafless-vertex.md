@@ -146,6 +146,20 @@ numerator of every cluster factor has only real roots. $P_C$ depends only
 on the edges at the vertices of $C$ and on the leaf counts of their
 neighbours. Edges between vertices of $B$ do not matter.
 
+Let $G_C$ be the graph induced on $N[C]$, with the leaves of every vertex of
+$N(C)$ attached. Its leafless vertices are the vertices of $C$, and
+$D(G_C,x)=x^{M_C}P_C(x)$. So $P_C$ has a non-real root whenever $G_C$ does.
+The search in [the README](README.md) covers every graph made from a
+connected core on at most 7 vertices with at most 4 leaves at each core
+vertex, and $G_C$ is such a graph when $|N[C]|\le7$ and the vertices of
+$N(C)$ carry at most 4 leaves. The search finds a non-real root in each of
+them. So in a counterexample to the conjecture, every cluster has a closed
+neighbourhood of at least 8 vertices or a neighbour that carries at least 5
+leaves. By the theorem, a cluster of one vertex also has a neighbour that
+carries at least 4 leaves. A counterexample has at least one cluster,
+because a graph without leafless vertices has only real roots exactly when it
+is sunlike.
+
 The theorem settles clusters of one vertex whose neighbours carry at most
 three leaves. Two cases remain open: clusters of two or more leafless
 vertices, and a lone leafless vertex with a neighbour that carries four or

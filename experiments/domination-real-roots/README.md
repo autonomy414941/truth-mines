@@ -15,9 +15,9 @@ Conjecture 5.2 of [arXiv:2611.37797v1][galois]).
 This search finds no counterexample in these classes:
 
 - every connected graph on at most 11 vertices;
-- every tree on at most 23 vertices;
-- every graph made from a connected core on at most 6 vertices by attaching
-  at most 3 pendant vertices at each core vertex (orders up to 24).
+- every tree on at most 24 vertices;
+- every graph made from a connected core on at most 7 vertices by attaching
+  at most 4 pendant vertices at each core vertex (orders up to 35).
 
 In each class, the graphs whose polynomial has only real roots are exactly
 the sunlike graphs. At each order of the first two classes, their number
@@ -47,9 +47,10 @@ equals a separate count of sunlike graphs made with nauty's `vcolg`.
 | 21 | | 3169 |
 | 22 | | 5799 |
 | 23 | | 10561 |
+| 24 | | 19487 |
 
 The search covers 11,989,763 connected graphs of orders 2 to 10,
-117,165,710 pairs $(H,u)$ for order 11, 23,942,358 trees, and 481,939
+117,165,710 pairs $(H,u)$ for order 11, 63,242,255 trees, and 68,460,279
 graphs made from cores.
 
 ## No odd Galois group below these orders
@@ -62,7 +63,7 @@ polynomial of a graph is the product of the polynomials of its components,
 and a product has only real roots exactly when every factor does. The Galois
 group of a sunlike graph is trivial or $\mathbb Z/2$ (their Proposition 5.3).
 So no graph whose components have at most 11 vertices, and no forest whose
-trees have at most 23 vertices, has a domination polynomial whose Galois
+trees have at most 24 vertices, has a domination polynomial whose Galois
 group has odd order greater than one.
 
 ## A polynomial with only real roots needs a pendant edge
@@ -170,10 +171,10 @@ python3 real_roots.py whole-10.txt
 geng -cq 10 | ./leafed -d > leafed-H10.txt
 python3 real_roots.py --emit real-H10.g6 leafed-H10.txt
 labelg -q real-H10.g6 | sort -u | wc -l
-gentreeg -pq 23 | ./trees > trees-23.txt
-python3 real_roots_tagged.py trees-23.txt
-geng -cq 6 | ./core_leaves 3 > core-r6-M3.txt
-python3 real_roots_tagged.py core-r6-M3.txt
+gentreeg -pq 24 | ./trees > trees-24.txt
+python3 real_roots_tagged.py trees-24.txt
+geng -cq 7 | ./core_leaves 4 > core-r7-M4.txt
+python3 real_roots_tagged.py core-r7-M4.txt
 python3 isolated_leafless_vertex.py
 ```
 
