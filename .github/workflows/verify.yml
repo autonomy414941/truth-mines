@@ -1,0 +1,86 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Python unit tests
+        run: |
+          set -euo pipefail
+          ran=0
+          for dir in tools mining; do
+            if [ -d "$dir" ] && find "$dir" -maxdepth 2 -name 'test_*.py' | grep -q .; then
+              python3 -B -m unittest discover -s "$dir" -p 'test_*.py' -v
+              ran=1
+            fi
+          done
+          if [ "$ran" -eq 0 ]; then
+            echo "No Python test suites found."
+            exit 1
+          fi
+          if [ -f mining/replay.py ]; then
+            python3 -B -m mining.replay
+          fi
+
+  lean-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install elan and Lean toolchain
+        run: |
+          set -euo pipefail
+          if [ -f lean-toolchain ]; then
+            toolchain="$(tr -d '[:space:]' < lean-toolchain)"
+          else
+            toolchain="leanprover/lean4:v4.33.1"
+          fi
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain "$toolchain"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build Lake project if present
+        run: |
+          set -euo pipefail
+          if [ -f lakefile.toml ] || [ -f lakefile.lean ]; then
+            if grep -qi 'mathlib' lakefile.toml lakefile.lean 2>/dev/null; then
+              lake exe cache get
+            fi
+            lake build
+          fi
+
+      - name: Audit tracked Lean files for standard axioms and narrow imports
+        run: |
+          set -euo pipefail
+          mapfile -t lean_files < <(git ls-files '*.lean' | grep -v '^lakefile\.lean$' || true)
+          if [ "${#lean_files[@]}" -eq 0 ]; then
+            echo "No tracked Lean files found."
+            exit 1
+          fi
+          python3 tools/verify_lean.py --allow-no-theorems --json "${lean_files[@]}" > verify_report.json
+          cat verify_report.json
+          python3 - <<'PY'
+          import json, sys
+          report = json.load(open("verify_report.json", encoding="utf-8"))
+          if not report.get("passed"):
+              sys.exit(1)
+          total_theorems = sum(len(item["theorems"]) for item in report["results"])
+          print(f"Verified {total_theorems} theorem(s) across {len(report['results'])} file(s).")
+          if total_theorems == 0:
+              print("Expected at least one verified Lean theorem in the repository.")
+              sys.exit(1)
+          PY
