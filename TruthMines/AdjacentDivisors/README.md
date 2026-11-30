@@ -1,0 +1,60 @@
+# Least preimages of OEIS A251758 (`adjacentDivisorRatio`)
+
+For an integer `n ≥ 2` with sorted positive divisors `1 = d₀ < d₁ < ⋯ < dₖ = n`, OEIS A251758 defines
+
+```text
+a(n) = floor(n^2 / sum_{i=0}^{k-1} d_i * d_{i+1}).
+```
+
+This directory proves least-preimage theorems for `a` in Lean 4, settles the formal conjecture `OeisA251758.conjecture` (`m = 8`) from [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) (`FormalConjectures/OEIS/251758.lean`, rev `d0fda0934a9d758a213534fe0c14936c4386f777`), extends the same proof engine to cover every integer `m ∈ {1..23} ∪ {25..29}` and two infinite prime families, and registers the next open questions with `@[open_question]`.
+
+Note on prior art: `FormalConjectures/OEIS/251758.lean` still tags `OeisA251758.conjecture` (`m = 8`) as `research open`, and external automated math agents have also worked on the `m = 8` instance. Here we contribute a self-contained, zero-Mathlib Lean 4 proof engine (`LeastPreimages.lean`) that verifies the full family together with a thin Mathlib bridge (`Questions.lean`) matching the exact upstream primorial-quotient statement.
+
+## Modules
+
+- `TruthMines/AdjacentDivisors/LeastPreimages.lean`: Pure Lean 4 (`v4.33.1`, zero imports, `autoImplicit = false`, standard axioms only). Defines `adjacentDivisorRatio` (definitionally identical to `OeisA251758.a`), proves the general smooth-reciprocal Euler-product bound (`smooth_reciprocal_bound` and `least_preimage_of_certs`), and proves:
+  - `adjacentDivisorRatio_le_of_dvd`: `adjacentDivisorRatio n ≤ d` for every divisor `d ≥ 2` of `n`.
+  - `least_preimage_prime`: for every prime `p`, the least `x ≥ 2` with `a(x) = p` is `p`.
+  - `least_preimage_prime_pred`: for every prime `p ≥ 5`, the least `x ≥ 2` with `a(x) = p - 1` is `p^2` (sharp: `p = 3` gives `a(2) = 2 < 9`).
+  - `least_preimage_one`: least `x ≥ 2` with `a(x) = 1` is `4`.
+  - Composite primorial-ratio least preimages via `least_preimage_of_certs`:
+
+| Value `m` | Least preimage `n` | Prime factorization | Theorem |
+| ---: | ---: | :--- | :--- |
+| 8 | `35336848261` | `11 · 13 · 17 · 19 · 23 · 29 · 31 · 37` | `least_preimage_eight` |
+| 9 | `2431` | `11 · 13 · 17` | `least_preimage_nine` |
+| 14 | `6678671` | `17 · 19 · 23 · 29 · 31` | `least_preimage_fourteen` |
+| 15 | `7429` | `17 · 19 · 23` | `least_preimage_fifteen` |
+| 20 | `31367009` | `23 · 29 · 31 · 37 · 41` | `least_preimage_twenty` |
+| 21 | `20677` | `23 · 29 · 31` | `least_preimage_twenty_one` |
+| 25 | `146078888479` | `29 · 31 · 37 · 41 · 43 · 47 · 53` | `least_preimage_twenty_five` |
+| 26 | `1363783` | `29 · 31 · 37 · 41` | `least_preimage_twenty_six` |
+| 27 | `33263` | `29 · 31 · 37` | `least_preimage_twenty_seven` |
+
+- `TruthMines/AdjacentDivisors/Questions.lean`: Imports narrow Mathlib prime-counting lemmas (`Mathlib.Data.Nat.Prime.Nth`, `Mathlib.NumberTheory.PrimeCounting`, `Mathlib.Order.Bounds.Defs`), `TruthMines.Frontier`, and `TruthMines.AdjacentDivisors.LeastPreimages`. Proves `kthPrimorial_twelve_div_primeCounting'_eight` (`kthPrimorial 12 / kthPrimorial (Nat.primeCounting' 8) = 35336848261`) and `leastPreimageEightPrimorialQuotient_proved` (exact Mathlib `IsLeast` statement), and registers both settled and open `@[open_question]` declarations for `#frontier`.
+
+## Proof idea
+
+Divisor reversal `d ↦ x / d` turns `s(x) / x^2` into the adjacent reciprocal sum `∑ 1 / (d_i * d_{i+1})`.
+
+1. If `x` has any proper divisor `p ≤ m`, the last term `d_{k-1} * x ≥ (x / p) * x` forces `a(x) ≤ p ≤ m`, and strictness (`< m`) eliminates every prime factor `p ≤ m`.
+2. If every prime factor of `x` is at least `m + 1` and `x < ∏_{q ∈ Q_full} q` (where `Q_full` is a consecutive prime block starting at the first prime `≥ m + 1`), then `x` has strictly fewer distinct prime factors than `Q_full`.
+3. Shifting each prime factor of `x` downward to the corresponding prime in `Q = Q_full.init` is injective on divisors and lowers every order statistic, increasing `∑ 1 / (d_i * d_{i+1})`.
+4. Enlarging the shifted divisor set to include all `Q`-smooth numbers below a finite cutoff `nextSmooth`, then bounding the remaining `Q`-smooth tail additively in nonnegative rationals by the finite geometric-series Euler product `∏_{q ∈ Q} q^2 / (q^2 - 1)`, yields `s(x) / x^2 < 1 / (m + 1)` and hence `m < a(x)`.
+
+## Next open questions (`#frontier`)
+
+Together, the theorems above settle every `m ∈ {1..23} ∪ {25..29}`. The first undetermined value is `m = 24`.
+
+- `TruthMines.AdjacentDivisors.TwentyFourAttained`: does there exist `x ≥ 2` with `a(x) = 24`? (Numerical estimates place `inf_{29-rough} x^2 / s(x) ≈ 23.629 < 25`, suggesting `m = 24` is attained only by large `29`-rough numbers with many prime factors.)
+- `TruthMines.AdjacentDivisors.AdjacentDivisorRatioSurjective`: is every integer `m ≥ 1` attained by `a(x)` on `x ≥ 2`? (Connects the `p`-rough infimum gap `p - inf ~ c · p / log p` to explicit prime-gap bounds.)
+- `TruthMines.AdjacentDivisors.SquarefreeLeastPreimageAwayFromPrimePred`: outside `m = 1` (`4`) and `m = p - 1` (`p^2` for primes `p ≥ 5`), is every least preimage squarefree?
+
+## Reproduce
+
+```sh
+lake build TruthMines.AdjacentDivisors.LeastPreimages TruthMines.AdjacentDivisors.Questions
+python3 tools/verify_lean.py --json TruthMines/AdjacentDivisors/LeastPreimages.lean
+python3 tools/verify_lean.py --json --theorem TruthMines.AdjacentDivisors.leastPreimageEightPrimorialQuotient_proved TruthMines/AdjacentDivisors/Questions.lean
+printf "import TruthMines\n#frontier\n" > /tmp/frontier_check.lean && lake env lean /tmp/frontier_check.lean
+```

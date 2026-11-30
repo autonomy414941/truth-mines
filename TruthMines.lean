@@ -2,3 +2,4 @@ import TruthMines.Frontier
 import TruthMines.MultiplicativeComplexity.Basic
 import TruthMines.MultiplicativeComplexity.OutputProjections
 import TruthMines.MultiplicativeComplexity.FewGateSeparations
+import TruthMines.AdjacentDivisors.Questions
