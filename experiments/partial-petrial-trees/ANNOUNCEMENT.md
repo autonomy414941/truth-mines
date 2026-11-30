@@ -13,7 +13,7 @@ Feng and Yan ([arXiv:2611.07503](https://arxiv.org/abs/2611.07503), Problem 16) 
 
 **How each claim is checked.**
 
-- The least order rests on computation, not on Lean. Two enumerations with different decompositions agree: one classifies trees by their centroid ([`enumerate.cpp`](https://github.com/tomato414941/truth-mines/blob/00d945de9c/experiments/partial-petrial-trees/enumerate.cpp)), the other, written separately for the review, by their center. Both give the number of trees in OEIS A000672 at every order up to 32 and the same failing trees. Fingerprints of each tree together with its polynomial agree for every order up to 31.
+- The least order rests on computation, not on Lean. Two enumerations with different decompositions agree: one classifies trees by their centroid ([`enumerate.cpp`](https://github.com/tomato414941/truth-mines/blob/00d945de9c/experiments/partial-petrial-trees/enumerate.cpp)), the other, written separately for the review, by their center. Both give the number of trees in OEIS A000672 at every order up to 32 and the same failing trees. Fingerprints of each tree together with its polynomial agree for every order up to 32. A third enumeration, which grows trees one leaf at a time, agrees with both through 31 vertices.
 - The second result is a written proof with an exact integer certificate ([`SUBDIVISIONS.md`](https://github.com/tomato414941/truth-mines/blob/00d945de9c/experiments/partial-petrial-trees/SUBDIVISIONS.md), [`subdivision_certificate.py`](https://github.com/tomato414941/truth-mines/blob/00d945de9c/experiments/partial-petrial-trees/subdivision_certificate.py)). The recurrence, the polynomials and the final formula were compared with a brute-force computation over all diagonals on small cases.
 - Lean checks only the one-path extension of a counterexample in a recurrence model ([`PathExtension.lean`](https://github.com/tomato414941/truth-mines/blob/00d945de9c/TruthMines/PartialPetrial/PathExtension.lean)).
 
@@ -30,5 +30,4 @@ Feng and Yan ([arXiv:2611.07503](https://arxiv.org/abs/2611.07503), Problem 16) 
 
 ## Before posting
 
-- The tree-by-tree comparison at 32 vertices was still running when this draft was written. Counts, failures and the failing tree at 32 already agree.
 - Run the prior-work search again on the day of posting.
