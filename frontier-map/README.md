@@ -30,11 +30,18 @@ The builder writes these files to `data/`. Commit the result. The history of `da
 | `flips.csv` | Every statement of the collection that moved from open to solved |
 | `targets.csv` | Every open statement of the collection, whether it was added in the window, and the open pull requests aimed at its file |
 | `repositories.csv` | The Lean repositories created in the window that have the most stars, each marked `mirror`, `software`, or `other` |
-| `ours.csv` | The named questions of this library, whether a theorem settles each, and how many outside places use its search keys |
-| `mentions.csv` | What public venues hold for the search keys of this library's open questions |
+| `ours.csv` | The library's questions, their Lean status, the number of outside links, and search coverage |
+| `mentions.csv` | Outside links for the library's search keys, with the source and the time the search found each link |
+| `mention-coverage.csv` | The status and time of the latest attempt for each search key and source |
 | `recall.csv` | Which events of `missed-cases.csv` the map shows |
 
-Without `--sources` the registry rows are missing from `sources.csv`. Without `--mentions` the builder keeps the last `mentions.csv`.
+Without `--sources` the registry rows are missing from `sources.csv`. Without `--mentions` the builder keeps both the outside links and their search coverage from the last run.
+
+To refresh the outside links, search coverage, and missed-case report using the existing collection snapshot, run:
+
+```sh
+python3 frontier-map/build.py --mentions-only
+```
 
 ## Choosing a target
 
@@ -54,7 +61,7 @@ The builder reads the questions from the Lean sources: each `@[open_question]` d
 
 An open question carries the terms to search for outside the library: `@[open_question, search_keys "A251758"]`. With `--mentions`, the builder runs `tools/check_prior_art.py` for each key. A question without keys is not searched, so give every new question the name of its source.
 
-If a venue fails, the builder stops and writes nothing. Run it again, or leave out `--mentions` to keep the last list.
+The map labels a question `Incomplete` when some of its searches failed, were skipped, or have yet to run. The search coverage panel lists failed and skipped attempts. The builder keeps earlier links from an unavailable source and updates the links from sources that completed their searches. Run the builder again with `--mentions` to retry.
 
 ## Events the project once missed
 

@@ -18,7 +18,9 @@ The map watches four places, and every figure it writes belongs to one of them.
    much they hold.
 4. This library's own questions. The builder reads them from the Lean sources and writes
    ours.csv. With --mentions it searches public venues for their `search_keys` and writes
-   mentions.csv. A venue that fails stops the build, so that the list is never partial.
+    mentions.csv and mention-coverage.csv. A failed search keeps its previous links and records
+    the failure beside the results from other searches. Use --mentions-only to update this layer
+    and the missed-case report without refreshing the other layers.
 
 sources.csv gives the headline figures of the four places. missed-cases.csv lists events that
 this project once failed to notice; the builder checks which of them the map now shows and
@@ -46,6 +48,15 @@ MIRROR = re.compile(r"\bmirror of\b|\bcopy of\b|\bextracted from\b|\bpreserved e
                     r"|[’']s claimed proof\b", re.I)
 SOFTWARE = re.compile(r"\bcompiler\b|\bCPython\b|\bgenerate .* code\b|\btranslate \w+ functions\b"
                       r"|\b(?:programming|small) language\b", re.I)
+MENTION_FIELDS = ("key", "where", "title", "date", "link", "venue", "checked_at")
+COVERAGE_FIELDS = ("key", "venue", "status", "checked_at")
+
+
+def read_csv(path):
+    if not path.is_file():
+        return []
+    with path.open(newline="", encoding="utf-8") as source:
+        return list(csv.DictReader(source))
 
 
 def git(repo, *args):
@@ -155,30 +166,41 @@ def aimed_pull_requests():
         cursor = page["pageInfo"]["endCursor"]
 
 
-def search_keys():
-    return list(dict.fromkeys(key for question in questions() for key in question["keys"]))
-
-
-def mentions(keys):
+def mentions(keys, previous=()):
     sys.path.insert(0, str(ROOT))
     from tools.check_prior_art import run_prior_art_check
 
     origin = re.sub(r"^.*github\.com[:/]|\.git$", "", git(ROOT, "remote", "get-url", "origin"))
-    rows, failed = [], []
+    rows, coverage = {}, {}
     for key in keys:
         report = run_prior_art_check(queries=[key], excluded_repos=[origin])
         for venue in report.venues:
-            if venue.status != "ok":
-                failed.append(f"{venue.venue} for {key!r}")
+            coverage[key, venue.venue] = dict(key=key, venue=venue.venue, status=venue.status,
+                                             checked_at=report.checked_at)
             for hit in venue.hits:
                 match = re.match(r"https://github\.com/([^/]+/[^/]+)", hit.url)
                 where = match.group(1) if match else venue.venue
                 if where.split("/")[-1] == key:
                     continue
-                rows.append([key, where, re.sub(r"\s+", " ", hit.title).strip(), hit.date or "", hit.url])
-    if failed:
-        sys.exit("The search did not finish: " + "; ".join(failed) + ". Run again, or build without --mentions.")
-    return sorted(set(map(tuple, rows)))
+                rows[key, venue.venue, hit.url] = dict(
+                    key=key, where=where, title=re.sub(r"\s+", " ", hit.title).strip(), date=hit.date or "",
+                    link=hit.url, venue=venue.venue, checked_at=report.checked_at,
+                )
+
+    incomplete_keys = {key for (key, _), row in coverage.items() if row["status"] != "ok"}
+    fresh_links = {(key, link) for key, _, link in rows}
+    for row in previous:
+        key, venue, link = row["key"], row.get("venue", ""), row["link"]
+        if venue:
+            state = coverage.get((key, venue))
+            keep = state is not None and state["status"] != "ok"
+        else:
+            # Older CSVs lack venue provenance. Keep their links through an incomplete search.
+            keep = key in incomplete_keys and (key, link) not in fresh_links
+        if keep:
+            rows.setdefault((key, venue, link), row)
+
+    return [rows[key] for key in sorted(rows)], [coverage[key] for key in sorted(coverage)]
 
 
 def main():
@@ -191,12 +213,39 @@ def main():
                         help="List the N most starred Lean repositories created in the window with gh.")
     parser.add_argument("--targets", action="store_true",
                         help="List every open statement with the open pull requests aimed at its file.")
-    parser.add_argument("--mentions", action="store_true",
-                        help="Search public venues for the search keys of this library's open questions.")
+    search = parser.add_mutually_exclusive_group()
+    search.add_argument("--mentions", action="store_true",
+                        help="Search public venues for the search keys of this library's questions.")
+    search.add_argument("--mentions-only", action="store_true",
+                        help="Refresh outside links and search coverage without rebuilding the other layers.")
     parser.add_argument("--sources", action="store_true",
                         help="Ask GitHub and the Palomar registry how much the two registries hold.")
     args = parser.parse_args()
-    found = mentions(search_keys()) if args.mentions else None
+    args.out.mkdir(parents=True, exist_ok=True)
+    if args.mentions_only:
+        if args.pull_requests or args.repositories or args.targets or args.sources:
+            parser.error("--mentions-only cannot refresh the other layers")
+        figures = [[row["measure"], row["source"], row["value"], row["since"]]
+                   for row in read_csv(args.out / "sources.csv") if not row["measure"].startswith("own_")]
+        totals = {row["metric"]: int(row["value"]) for row in read_csv(args.out / "totals.csv")}
+        summary = {}
+    else:
+        figures, totals, summary = build_collection(args)
+
+    links, question_figures = build_questions(args.out, refresh=args.mentions or args.mentions_only)
+    with (args.out / "sources.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["measure", "source", "value", "since"])
+        w.writerows(figures + question_figures)
+    totals.update(check_missed_cases(args.out, links))
+    with (args.out / "totals.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["metric", "value"])
+        w.writerows(totals.items())
+    print(json.dumps({**summary, "totals": totals}))
+
+
+def build_collection(args):
     tool = Path(__file__).resolve().parents[1] / "tools" / "index_formal_conjectures.py"
 
     if not args.cache.exists():
@@ -214,7 +263,6 @@ def main():
     if tree.exists():
         git(args.cache, "worktree", "remove", "--force", str(tree))
     git(args.cache, "worktree", "add", "-f", "-q", str(tree), old)
-    args.out.mkdir(parents=True, exist_ok=True)
     scratch = args.cache.parent
     now = index(tool, args.cache, scratch / "now.jsonl")
     then = index(tool, tree, scratch / "then.jsonl")
@@ -290,39 +338,57 @@ def main():
     if args.sources:
         figures += registry_figures()
 
-    if found is not None:
-        with open(args.out / "mentions.csv", "w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f)
-            w.writerow(["key", "where", "title", "date", "link"])
-            w.writerows(found)
-    outside = []
-    if (args.out / "mentions.csv").exists():
-        with open(args.out / "mentions.csv", newline="", encoding="utf-8") as f:
-            outside = list(csv.DictReader(f))
+    with (args.out / "snapshot.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["snapshot", "date", "commit"])
+        w.writerow(["then", old_date[:10], old])
+        w.writerow(["now", new_date.isoformat()[:10], new])
+    return figures, totals, {"then": old, "now": new, "days": args.days}
+
+
+def build_questions(out, refresh):
+    library = questions()
+    mention_path = out / "mentions.csv"
+    coverage_path = out / "mention-coverage.csv"
+    outside, coverage = read_csv(mention_path), read_csv(coverage_path)
+    if refresh:
+        keys = list(dict.fromkeys(key for question in library for key in question["keys"]))
+        outside, coverage = mentions(keys, outside)
+        for path, fields, rows in ((mention_path, MENTION_FIELDS, outside), (coverage_path, COVERAGE_FIELDS, coverage)):
+            with path.open("w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fields)
+                w.writeheader()
+                w.writerows(rows)
     links = [row["link"] for row in outside]
 
-    library = questions()
-    with open(args.out / "ours.csv", "w", newline="", encoding="utf-8") as f:
+    statuses = collections.defaultdict(set)
+    for row in coverage:
+        statuses[row["key"]].add(row["status"])
+    with (out / "ours.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["question", "statement", "in_library", "search_terms", "mentions", "places"])
+        w.writerow(["question", "statement", "in_library", "search_terms", "mentions", "places", "search_coverage"])
         for q in library:
             hits = [row for row in outside if row["key"] in q["keys"]]
+            if not any(key in statuses for key in q["keys"]):
+                status = "Not checked"
+            elif any(statuses.get(key) != {"ok"} for key in q["keys"]):
+                status = "Incomplete"
+            else:
+                status = "Checked"
             w.writerow([q["question"], q["statement"], q["in_library"], "; ".join(q["keys"]), len({row["link"] for row in hits}),
-                        "; ".join(sorted({row["where"] for row in hits}))])
-    figures += [["own_questions", "Truth Mines", len(library), ""],
-                ["own_open", "Truth Mines", sum(q["in_library"] == "Open" for q in library), ""],
-                ["own_mentions", "Truth Mines", len(set(links)), ""]]
-    with open(args.out / "sources.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["measure", "source", "value", "since"])
-        w.writerows(figures)
+                        "; ".join(sorted({row["where"] for row in hits})), status])
+    figures = [["own_questions", "Truth Mines", len(library), ""],
+               ["own_open", "Truth Mines", sum(q["in_library"] == "Open" for q in library), ""],
+               ["own_mentions", "Truth Mines", len(set(links)), ""]]
+    return links, figures
 
-    shown = {"flips": {r["declaration"] for r in flips},
-             "repositories": {r[0] for r in repositories if r[4] == "other"}}
-    with open(Path(__file__).parent / "missed-cases.csv", encoding="utf-8") as f:
-        cases = list(csv.DictReader(f))
+
+def check_missed_cases(out, links):
+    shown = {"flips": {r["declaration"] for r in read_csv(out / "flips.csv")},
+             "repositories": {r["name"] for r in read_csv(out / "repositories.csv") if r["kind"] == "other"}}
+    cases = read_csv(Path(__file__).parent / "missed-cases.csv")
     caught = 0
-    with open(args.out / "recall.csv", "w", newline="", encoding="utf-8") as f:
+    with (out / "recall.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["event", "date", "shown", "where"])
         for case in cases:
@@ -335,18 +401,7 @@ def main():
                 w.writerow([case["event"], case["date"], "Yes", case["key"]])
             else:
                 w.writerow([case["event"], case["date"], "No", "Not in the data"])
-    totals.update({"cases_shown": caught, "cases_total": len(cases)})
-    with open(args.out / "totals.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["metric", "value"])
-        w.writerows(totals.items())
-
-    with open(args.out / "snapshot.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["snapshot", "date", "commit"])
-        w.writerow(["then", old_date[:10], old])
-        w.writerow(["now", new_date.isoformat()[:10], new])
-    print(json.dumps({"then": old, "now": new, "days": args.days, "totals": totals}))
+    return {"cases_shown": caught, "cases_total": len(cases)}
 
 
 if __name__ == "__main__":

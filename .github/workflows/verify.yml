@@ -19,7 +19,7 @@ jobs:
         run: |
           set -euo pipefail
           ran=0
-          for dir in tools mining; do
+          for dir in tools mining frontier-map; do
             if [ -d "$dir" ] && find "$dir" -maxdepth 2 -name 'test_*.py' | grep -q .; then
               python3 -B -m unittest discover -s "$dir" -p 'test_*.py' -v
               ran=1

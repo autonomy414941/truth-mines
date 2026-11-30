@@ -26,6 +26,9 @@
 .fm-err { color: var(--color-bad); }
 .fm h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; overflow-wrap: anywhere; }
 .fm h2.fm-sub { margin-top: var(--cds-gap-xl); }
+#search-coverage { margin: var(--cds-gap-sm) 0; }
+#search-coverage summary { cursor: pointer; }
+#search-coverage p { margin-top: var(--cds-gap-xs); }
 .fm-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--cds-gap-md); }
 .fm-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-sm); min-width: 0; align-content: start; }
 .fm-card p { margin: 0; }
@@ -59,7 +62,7 @@
         <h3>Our own questions</h3>
         <p class="fm-muted">The questions of the Truth Mines library, searched for outside it.</p>
         <p><b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=own_questions">—</b> questions, <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=own_open">—</b> still open in the library</p>
-        <p><b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=own_mentions">—</b> places outside use their search terms</p>
+        <p><b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=own_mentions">—</b> outside links recorded</p>
       </div>
     </div>
   </header>
@@ -122,7 +125,7 @@
     <p>The Truth Mines library names <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=own_questions">—</b> questions, and <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=own_open">—</b> of them are still open in it. The second column is read from the library's Lean sources, where Lean checks every proof each time the library changes.</p>
     <div class="fm-scroll">
       <table class="fm-table" id="ours-table" data-source="ours" data-row-key="question">
-        <thead><tr><th data-field="statement">Question</th><th data-field="in_library">In the library</th><th data-field="search_terms">Search terms</th><th class="fm-n" data-field="mentions">Places outside that use them</th></tr></thead>
+        <thead><tr><th data-field="statement">Question</th><th data-field="in_library">In the library</th><th data-field="search_terms">Search terms</th><th class="fm-n" data-field="mentions">Outside links</th><th data-field="search_coverage">Search coverage</th></tr></thead>
         <tbody data-draw="ours-body"></tbody>
       </table>
     </div>
@@ -130,6 +133,17 @@
     <h2 class="fm-sub" id="mentions">What the search finds outside for each term</h2>
     <p>Each question carries search terms, such as the name of its source. The search covers GitHub, the pull requests and issues of the collection, the two registries and arXiv. It keeps at most five results for each term and place.</p>
     <p class="fm-muted">A row is a place that uses the term. It can be earlier work on the same question, or something unrelated that shares the term.</p>
+    <details id="search-coverage" data-draw="coverage" data-source="mention-coverage">
+      <summary>Search coverage</summary>
+      <p class="fm-muted">Links from earlier searches stay visible when a source is unavailable.</p>
+      <p class="fm-muted" data-coverage-note></p>
+      <div class="fm-scroll" hidden>
+        <table class="fm-table">
+          <thead><tr><th>Search term</th><th>Source</th><th>Status</th><th>Last attempt (UTC)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
     <div class="fm-scroll">
       <table class="fm-table" id="mentions-table" data-source="mentions" data-row-key="link">
         <thead><tr><th data-field="key">Search term</th><th data-field="where">Where</th><th data-field="title">Title</th><th data-field="date">Date</th></tr></thead>
@@ -270,13 +284,38 @@
   dash.draw("ours-body", function (el) {
     var o = dash.data("ours");
     el.replaceChildren();
-    failed(el, 4, o.status);
+    failed(el, 5, o.status);
     if (o.status !== "ok") return;
     o.data.forEach(function (r) {
       var tr = document.createElement("tr");
       tr.setAttribute("data-key", r.question);
       cell(tr, r.statement || r.question); cell(tr, r.in_library); cell(tr, r.search_terms || ""); cell(tr, count(r.mentions), "fm-n");
+      cell(tr, r.search_coverage || "Not checked");
       el.appendChild(tr);
+    });
+  });
+  var venueNames = {
+    upstream_prs_issues: "Formal Conjectures PRs and issues",
+    github_issues: "GitHub issues", github_repositories: "GitHub repositories", github_code: "GitHub code",
+    palomar: "Palomar", lefttosolve: "Left to Solve", arxiv: "arXiv"
+  };
+  dash.draw("coverage", function (el) {
+    var source = dash.data("mention-coverage");
+    var gaps = source.status === "ok" ? source.data.filter(function (r) { return r.status !== "ok"; }) : [];
+    el.querySelector("summary").textContent = gaps.length ? "Searches to retry (" + num(gaps.length) + ")" : "Search coverage";
+    var note = el.querySelector("[data-coverage-note]");
+    note.hidden = gaps.length > 0;
+    note.textContent = source.status === "loading" ? "Loading search coverage…" :
+      source.status === "ok" && source.data.length ? "All recorded searches completed." : "Search coverage is unavailable.";
+    var table = el.querySelector(".fm-scroll"), body = table.querySelector("tbody");
+    table.hidden = gaps.length === 0;
+    body.replaceChildren();
+    gaps.forEach(function (r) {
+      var tr = document.createElement("tr");
+      cell(tr, r.key); cell(tr, venueNames[r.venue] || r.venue);
+      cell(tr, r.status === "skipped" ? "Skipped" : "Unavailable");
+      cell(tr, (r.checked_at || "").slice(0, 16).replace("T", " "));
+      body.appendChild(tr);
     });
   });
   dash.draw("mentions-body", function (el) {

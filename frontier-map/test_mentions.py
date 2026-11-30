@@ -1,0 +1,73 @@
+import io
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from build import main, mentions, read_csv
+from tools.check_prior_art import PriorArtHit, PriorArtReport, VenueResult
+
+
+KEY = "op_1239_subcubic_tree_counterexample31"
+WITNESS = "https://github.com/rainwangphy/aftd-platform/blob/test/lean/AFTD/Kb/Tcs/Op1239SubcubicTreeCounterexample31.lean"
+REGISTRY_LINK = "https://github.com/lefttosolve2/open-math-agents/pull/123"
+
+
+def report(*venues):
+    return PriorArtReport(
+        checked_at="2026-11-30T16:00:00Z", upstream_repo="upstream", queries=(KEY,),
+        declarations=(), constants=(), excluded_repos=(), status="hits_found", venues=venues,
+    )
+
+
+class MentionSearchTests(unittest.TestCase):
+    def test_records_witness_when_another_source_is_unavailable(self):
+        github = VenueResult("github_code", "ok", (KEY,), (PriorArtHit("github_code", KEY, "AFTD witness", WITNESS),))
+        unavailable = VenueResult("lefttosolve", "error", (KEY,), (), "HTTP 429")
+        with patch("tools.check_prior_art.run_prior_art_check", return_value=report(github, unavailable)):
+            hits, coverage = mentions([KEY])
+
+        self.assertEqual([row["link"] for row in hits], [WITNESS])
+        self.assertEqual({row["venue"]: row["status"] for row in coverage}, {"github_code": "ok", "lefttosolve": "error"})
+
+    def test_keeps_previous_and_new_hits_from_a_partially_available_source(self):
+        old_hit = PriorArtHit("lefttosolve", KEY, "Earlier result", REGISTRY_LINK)
+        partial_hit = PriorArtHit("lefttosolve", KEY, "New result", REGISTRY_LINK + "4")
+        previous = report(VenueResult("lefttosolve", "ok", (KEY,), (old_hit,)))
+        partial = report(VenueResult("lefttosolve", "error", (KEY,), (partial_hit,), "HTTP 429"))
+        recovered = report(VenueResult("lefttosolve", "ok", (KEY,), ()))
+
+        with patch("tools.check_prior_art.run_prior_art_check", side_effect=[previous, partial, recovered]):
+            original, _ = mentions([KEY])
+            hits, coverage = mentions([KEY], original)
+            refreshed, refreshed_coverage = mentions([KEY], hits)
+
+        self.assertEqual({row["link"] for row in hits}, {old_hit.url, partial_hit.url})
+        self.assertEqual(coverage[0]["status"], "error")
+        self.assertEqual(refreshed, [])
+        self.assertEqual(refreshed_coverage[0]["status"], "ok")
+
+    def test_refreshes_search_and_missed_cases_using_the_existing_snapshot(self):
+        github = VenueResult("github_code", "ok", (KEY,), (PriorArtHit("github_code", KEY, "AFTD witness", WITNESS),))
+        unavailable = VenueResult("lefttosolve", "error", (KEY,), (), "HTTP 429")
+        question = dict(question="Question", statement="An open question", in_library="Open", keys=[KEY])
+        with TemporaryDirectory() as directory:
+            out = Path(directory)
+            snapshot = "snapshot,date,commit\nnow,2026-11-30,existing-commit\n"
+            (out / "snapshot.csv").write_text(snapshot, encoding="utf-8")
+            (out / "totals.csv").write_text("metric,value\nopen_now,100\n", encoding="utf-8")
+            argv = ["build.py", "--mentions-only", "--out", directory, "--cache", directory]
+            with (
+                patch("sys.argv", argv),
+                patch("sys.stdout", io.StringIO()),
+                patch("build.git", return_value="https://github.com/example/library.git"),
+                patch("build.questions", return_value=[question]),
+                patch("tools.check_prior_art.run_prior_art_check", return_value=report(github, unavailable)),
+            ):
+                main()
+
+            self.assertEqual((out / "snapshot.csv").read_text(encoding="utf-8"), snapshot)
+            self.assertIn({"metric": "open_now", "value": "100"}, read_csv(out / "totals.csv"))
+            self.assertEqual(read_csv(out / "ours.csv")[0]["search_coverage"], "Incomplete")
+            self.assertTrue(any(row["shown"] == "Yes" and row["where"] == WITNESS
+                                for row in read_csv(out / "recall.csv")))
