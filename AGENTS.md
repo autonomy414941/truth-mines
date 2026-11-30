@@ -1,3 +1,4 @@
 # truth-mines
 
-- ファイル、ディレクトリ、問いや実験の識別子には、内容を表す名前を付ける。通し番号は付けない。通し番号は作業した順番を表すだけで、真理とは関係がない。番号を付けると、問いを1件ずつ順に解いていく形が前提になってしまう。
+- Name files, directories, and the identifiers of questions and experiments after their content. Do not use serial numbers. A serial number records only the order of the work and has nothing to do with truth. Numbering also assumes that you solve questions one at a time, in order.
+- Write project documentation in English.

@@ -1,24 +1,24 @@
-# 二次回路の反例から出力を減らす
+# Output projections of the quadratic-circuit counterexample
 
-新野ユキさんの6入力・5出力の具体例では、通常の XOR–AND 回路の最小 AND 数が6で、各 AND の入力を元の変数のアフィン関数に限った二次回路では7です。この5出力の線形結合を取り、独立な出力の数を減らしたときに6対7の差が残るかを調べました。[元の回路と証明](https://github.com/ObuchiYuki/quadratic-mc-gap/blob/ec22ac162020a7700d32292a7115a87e0177fcd1/PROOF.md)
+Yuki Obuchi's six-input, five-output map needs 6 AND gates in an unrestricted XOR–AND circuit. It needs 7 in a quadratic circuit, where both inputs of every AND gate are affine functions of the original variables. This experiment takes linear combinations of the five outputs and asks whether the 6-versus-7 gap survives when fewer independent outputs remain. [Original circuits and proof](https://github.com/ObuchiYuki/quadratic-mc-gap/blob/ec22ac162020a7700d32292a7115a87e0177fcd1/PROOF.md)
 
-独立な4出力への射影は、生成する出力空間で数えると31通りです。全31通りで6個以下の AND を使う二次回路が見つかりました。5個で構成できたのは法線マスク8、16、24の3通りです。
+Counted by the output space that they span, there are 31 projections onto four independent outputs. Each of the 31 projections has a quadratic circuit with at most 6 AND gates. Three of them, with normal masks 8, 16, and 24, have a quadratic circuit with 5 AND gates.
 
-各出力は、元の5出力からどれを XOR するかを表す5ビットの係数ベクトルで指定します。31個の非零ベクトルそれぞれに対して、内積が0となる係数ベクトルが一つの4次元部分空間を作ります。係数空間の真部分空間はどれもこのような4次元部分空間に含まれるので、3出力以下への線形射影も二次回路を6個以下の AND で構成できます。
+A 5-bit coefficient vector specifies each output by selecting which of the original five outputs to XOR. For each of the 31 nonzero vectors, called the normal mask, the coefficient vectors with inner product 0 form a 4-dimensional subspace. Every proper subspace of the coefficient space lies in one of these 4-dimensional subspaces. So every linear projection onto 3 or fewer outputs also has a quadratic circuit with at most 6 AND gates.
 
-## 再現
+## Reproduce
 
-このディレクトリで Python 3.10 以降と Lean 4.19.0 を使います。Python と Lean の追加ライブラリは不要です。
+Run the commands in this directory with Python 3.10 or later and Lean 4.19.0. Neither needs extra libraries.
 
 ```sh
 python3 search.py
 lean ProjectionCertificate.lean
 ```
 
-探索では、入力の線形結合同士の積を列挙し、その二次部分を15ビットの係数マスクで表します。各射影について、必要な出力を生成できる積の組を探します。`python3 search.py --lean` で、証明ファイルに収録した AND の組を再生成できます。
+The search enumerates products of two linear combinations of the inputs. It stores the quadratic part of each product as a 15-bit coefficient mask. For each projection, it looks for a set of products that generates the required outputs. `python3 search.py --lean` regenerates the list of AND gates in the proof file.
 
-Lean は各 AND の入力を6変数の線形結合として読み、AND の結果を64入力すべてで評価します。同じ変数の積から出る一次項は XOR で補正します。各射影の16個の線形結合が、これらの補正済み AND の XOR で表されることを `projectionCertificateIsValid` が検証します。
+Lean reads both inputs of each AND gate as linear combinations of the six variables, and it evaluates the gate on all 64 inputs. A variable multiplied by itself leaves a linear term, and Lean cancels that term with XOR. `projectionCertificateIsValid` checks that each of the 16 linear combinations in each projection is an XOR of these corrected gates.
 
-## 次の問い
+## Next question
 
-元の6ゲート回路の出力式から末端の AND が一つ消える射影は、法線マスク8、16、24の3通りです。この3通りでは二次回路も5ゲートで構成できます。残りの射影について、別の通常回路で5ゲート以下に落とせるかが次の問いです。
+In three projections, with normal masks 8, 16, and 24, one of the final AND gates drops out of the output formulas of the original 6-gate circuit. These three projections also have quadratic circuits with 5 gates. For the other 28 projections, the next question is whether a different unrestricted circuit uses 5 or fewer gates.
