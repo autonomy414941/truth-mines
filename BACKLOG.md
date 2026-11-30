@@ -1,0 +1,3 @@
+- [waiting] Publish the proof that 35336848261 is the least number with value 8 in OEIS A251758: send it to Formal Conjectures and to OEIS after the check against the upstream declaration passes?
+- [doing] Prove that a separation of MC from qMC needs at least three nonquadratic gates
+- [todo] Turn the search results for five gates on six inputs into theorems that Lean checks
