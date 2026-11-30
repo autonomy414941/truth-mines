@@ -17,7 +17,9 @@ This search finds no counterexample in these classes:
 - every connected graph on at most 12 vertices;
 - every tree on at most 24 vertices;
 - every graph made from a connected core on at most 8 vertices by attaching
-  at most 4 pendant vertices at each core vertex (orders up to 40).
+  at most 4 pendant vertices at each core vertex (orders up to 40), or from a
+  connected core on 9 vertices by attaching at most 2 pendant vertices at each
+  core vertex (orders up to 27).
 
 In each class, the graphs whose polynomial has only real roots are exactly
 the sunlike graphs. At each order of the first two classes, their number
@@ -52,7 +54,7 @@ equals a separate count of sunlike graphs made with nauty's `vcolg`.
 The search covers 11,989,763 connected graphs of orders 2 to 10,
 117,165,710 pairs $(H,u)$ for order 11, 11,073,706,215 pairs $(H,u)$ for
 order 12 (from all 1,006,700,565 connected graphs $H$ of order 11),
-63,242,255 trees, and 4,411,038,404 graphs made from cores.
+63,242,255 trees, and 9,549,876,044 graphs made from cores.
 
 ## No odd Galois group below these orders
 
@@ -176,11 +178,14 @@ gentreeg -pq 24 | ./trees > trees-24.txt
 python3 real_roots_tagged.py trees-24.txt
 geng -cq 8 | ./core_leaves 4 > core-r8-M4.txt
 python3 real_roots_tagged.py core-r8-M4.txt
+geng -cq 9 | ./core_leaves 2 > core-r9-M2.txt
+python3 real_roots_tagged.py core-r9-M2.txt
 python3 isolated_leafless_vertex.py
 ```
 
 Order 12 runs in two shares, `geng -cq 11 0/2` and `geng -cq 11 1/2`, each
-piped into `./leafed -d`.
+piped into `./leafed -d`. The cores of 9 vertices also run in two shares,
+`geng -cq 9 0/2` and `geng -cq 9 1/2`, one to two hours each.
 
 Count the sunlike connected graphs of order 12 with `vcolg`. A base graph on
 $r$ vertices with $e$ vertices of colour 1 gives order $2r+e$:

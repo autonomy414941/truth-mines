@@ -164,11 +164,13 @@ $K_{1,m_v}$ for each vertex of $B$ outside every $N[w]$. The polynomial of a gra
 over its components, and $D(K_{1,m},x)=x\,f_m(x)$.
 The search in [the README](README.md) covers every graph made from a
 connected core on at most 8 vertices with at most 4 leaves at each core
-vertex. $G_C$ is such a graph when $|N[C]|\le8$ and the vertices of $N(C)$
-carry at most 4 leaves, and the search finds a non-real root in each of
-them. So in a counterexample to the conjecture, every cluster has a closed
-neighbourhood of at least 9 vertices or a neighbour that carries at least 5
-leaves. By the theorem, a cluster of one vertex also has a neighbour that
+vertex, and from a connected core on 9 vertices with at most 2 leaves at each
+core vertex. $G_C$ is such a graph when $|N[C]|\le8$ and the vertices of
+$N(C)$ carry at most 4 leaves, or when $|N[C]|=9$ and they carry at most 2,
+and the search finds a non-real root in each of them. So in a counterexample
+to the conjecture, every cluster has a closed neighbourhood of at least 10
+vertices, or one of 9 vertices with a neighbour that carries at least 3
+leaves, or a neighbour that carries at least 5 leaves. By the theorem, a cluster of one vertex also has a neighbour that
 carries at least 4 leaves. A counterexample has at least one cluster, because
 a graph without leafless vertices has only real roots exactly when it is
 sunlike.
