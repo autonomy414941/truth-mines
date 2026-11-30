@@ -9,7 +9,7 @@ python3 -B -m unittest discover -s mining
 
 The replay starts with the checked quadratic circuits for the four-dimensional output projections of Obuchi's map. Every such projection has a certificate with at most six AND gates. That evidence closes the route that requires at least seven gates. [Archived Lean certificate](https://github.com/tomato414941/truth-mines/blob/678b9f2880a90d33f391ec5ce6f350c5b2144f49/experiments/output-projections/ProjectionCertificate.lean#L78)
 
-The remaining steps use hypothetical outcomes. A bounded search ends without a witness. The same investigation drops out of the ranking, and another method can still look for a circuit. When the replay supplies a five-gate witness, the corresponding quadratic lower bound moves ahead of a cheaper search for a different witness. Once the replay supplies both bounds, it adds a question about a related projection and ranks the next investigation.
+The remaining steps use two hypothetical quadratic maps on seven inputs. The [few-gate search](../experiments/few-gate-separations/README.md) covers circuits on six inputs with five gates and four independent quadratic outputs. A simulated bounded search ends without a witness. That investigation drops out of the ranking, and another method can still look for a circuit. When the replay supplies a five-gate witness for the first map, the corresponding quadratic lower bound moves ahead of a cheaper search for the second map. Once the replay supplies both bounds, it adds a follow-up question about the second map and ranks the next investigation.
 
 ## How the ranking works
 

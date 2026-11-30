@@ -4,25 +4,29 @@ from mining.frontier import Evidence, Investigation, Literal, Question, rank_inv
 UPPER_BOUND = Literal(
     "each four-dimensional output projection of Obuchi's map needs at most six quadratic AND gates"
 )
-FIRST_GENERAL = Literal("omitting Obuchi's first output needs at most five unrestricted AND gates")
-SECOND_GENERAL = Literal("omitting Obuchi's second output needs at most five unrestricted AND gates")
-FIRST_QUADRATIC = Literal("omitting Obuchi's first output needs at least six quadratic AND gates")
-SECOND_QUADRATIC = Literal("omitting Obuchi's second output needs at least six quadratic AND gates")
+FIRST_GENERAL = Literal(
+    "the first seven-input quadratic map has an unrestricted circuit with at most five AND gates"
+)
+SECOND_GENERAL = Literal(
+    "the second seven-input quadratic map has an unrestricted circuit with at most five AND gates"
+)
+FIRST_QUADRATIC = Literal("the first seven-input quadratic map needs at least six quadratic AND gates")
+SECOND_QUADRATIC = Literal("the second seven-input quadratic map needs at least six quadratic AND gates")
 
 ORIGINAL_GAP = Question(
     "find-a-projection-that-needs-at-least-seven-quadratic-gates",
     (frozenset({UPPER_BOUND.negated()}),),
 )
 SMALLER_GAP = Question(
-    "find-a-six-versus-five-gap",
+    "find-a-five-gate-gap-on-seven-inputs",
     (
-        frozenset({UPPER_BOUND, FIRST_GENERAL, FIRST_QUADRATIC}),
-        frozenset({UPPER_BOUND, SECOND_GENERAL, SECOND_QUADRATIC}),
+        frozenset({FIRST_GENERAL, FIRST_QUADRATIC}),
+        frozenset({SECOND_GENERAL, SECOND_QUADRATIC}),
     ),
 )
 SECOND_GAP = Question(
-    "check-whether-the-gap-also-occurs-when-omitting-the-second-output",
-    (frozenset({UPPER_BOUND, SECOND_GENERAL, SECOND_QUADRATIC}),),
+    "check-whether-the-second-seven-input-map-also-separates",
+    (frozenset({SECOND_GENERAL, SECOND_QUADRATIC}),),
 )
 
 INVESTIGATIONS = (
@@ -76,15 +80,15 @@ def main():
     show("After reading the archived result", questions, (ARCHIVED_BOUND,))
 
     tried = ("enumerate-first-circuit",)
-    show("Replay: a bounded search ends without a witness", questions, (ARCHIVED_BOUND,), tried)
+    show("Simulated bounded search ends without a witness", questions, (ARCHIVED_BOUND,), tried)
 
     evidence = (ARCHIVED_BOUND, SIMULATED_WITNESS)
-    show("Replay: another method finds a five-gate witness", questions, evidence, tried)
+    show("Simulated five-gate witness for the first seven-input map", questions, evidence, tried)
 
     evidence += (SIMULATED_LOWER_BOUND,)
-    frontier = show("Replay: the matching lower bound is proved", questions, evidence, tried)
+    frontier = show("Simulated proof of the matching quadratic lower bound", questions, evidence, tried)
     if any(status.question == SMALLER_GAP and status.supported for status in frontier.questions):
-        show("Replay: add a related question", (*questions, SECOND_GAP), evidence, tried)
+        show("Simulated follow-up on the second seven-input map", (*questions, SECOND_GAP), evidence, tried)
 
 
 if __name__ == "__main__":
