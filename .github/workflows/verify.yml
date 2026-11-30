@@ -76,11 +76,12 @@ jobs:
               lake exe cache get
               rm -rf "$HOME/.cache/mathlib"
             fi
-            if [ "$(nproc)" -gt 1 ]; then
-              taskset -c 0 lake build
-            else
-              lake build
+            if grep -qi 'six-vs-seven' lakefile.toml lakefile.lean 2>/dev/null; then
+              for b in 0 1 2 3; do
+                lake build "SixVsSeven.Check$b"
+              done
             fi
+            lake build
           fi
 
       - name: Audit tracked Lean files for standard axioms and narrow imports
