@@ -14,7 +14,8 @@ counterexample. The case of Ramanujan graphs is open; lefttosolve2/open-math-age
 as `arxiv-2609.15591`.
 
 This search finds no counterexample among the connected cubic graphs on at
-most 20 vertices. For each graph $G$ it finds a signing with
+most 22 vertices, so the smallest cubic counterexample has at least 24
+vertices. For each graph $G$ it finds a signing with
 $\|A_s\|\le2\sqrt2$ and checks it with exact integer arithmetic. For each
 order it also finds the exact largest value of
 
@@ -34,9 +35,10 @@ $s(G)$; see Method.
 | 16 | 4,060 | 3,563 | 2.632022249 |
 | 18 | 41,301 | 36,256 | 2.663559802 |
 | 20 | 510,489 | 449,503 | 2.675269252 |
+| 22 | 7,319,447 | 6,453,948 | 2.680876173 |
 
 The largest value grows slowly and does not grow at every order. At order
-20 it is still $0.153$ below $2\sqrt2$. [maxima.csv](maxima.csv) gives a
+22 it is still $0.148$ below $2\sqrt2$. [maxima.csv](maxima.csv) gives a
 graph that attains each value, in graph6.
 
 ## Small instances of Xu's construction
@@ -109,11 +111,11 @@ full.
 For the best signing found, $\|A_s\|\le2\sqrt2$ holds exactly when
 $8I-A_s^2$ is positive semidefinite. That matrix has integer entries, and the
 script checks it with an exact $LDL^\top$ factorization over the rationals.
-Every one of the 556,471 graphs passes.
+Every one of the 7,875,918 graphs passes.
 
 A graph is Ramanujan here when every eigenvalue of its unsigned adjacency
 matrix other than $\pm3$ lies in $[-2\sqrt2,2\sqrt2]$. These graphs pass too,
-so the open Ramanujan case has no counterexample on at most 20 vertices.
+so the open Ramanujan case has no counterexample on at most 22 vertices.
 
 ## Reproduce
 
@@ -125,6 +127,9 @@ for n in 4 6 8 10 12 14 16 18; do
 done
 geng -cq -d3 -D3 20 0/2 | python3 bilu_linial_census.py > census-20-0.txt
 geng -cq -d3 -D3 20 1/2 | python3 bilu_linial_census.py > census-20-1.txt
+for r in 0 1 2 3 4; do
+  geng -cq -d3 -D3 22 $r/5 | python3 bilu_linial_census.py > census-22-$r.txt
+done
 python3 xu_small.py 0 0
 python3 xu_small.py 1 0 10
 python3 xu_small.py 0 1 10
@@ -135,7 +140,9 @@ done
 ```
 
 Each run prints one line per graph and a summary with the largest $s(G)$ to
-standard error. Order 20 took about 25 minutes in two shares.
+standard error. Order 20 took about 25 minutes in two shares. Order 22 took
+one to two and a quarter hours per share in five shares. The shares run
+independently, so their summaries combine by sum and maximum.
 
 ## Prior work
 
@@ -156,8 +163,8 @@ No source found here reports $s(G)$ for all cubic graphs of a given order.
 The eigenvalues come from floating-point LAPACK, so the values in the table
 are numerical. The exact check covers only the claim that matters for the
 conjecture: every graph has a signing with $\|A_s\|\le2\sqrt2$. The
-maximum at order 20 relies on the local search only through the pruning
-rule, which never skips a graph that could raise it.
+maxima at orders 20 and 22 rely on the local search only through the
+pruning rule, which never skips a graph that could raise them.
 
 [xu]: https://arxiv.org/abs/2609.15591v4
 [every]: https://arxiv.org/abs/2611.37383v1
