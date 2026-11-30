@@ -27,7 +27,6 @@ Feng and Yan ([arXiv:2611.07503](https://arxiv.org/abs/2611.07503), Problem 16) 
 
 - A comment on [the-omega-institute/trureturing#27651](https://github.com/the-omega-institute/trureturing/issues/27651), the open thread on this exact question.
 - An issue on [rainwangphy/aftd-platform](https://github.com/rainwangphy/aftd-platform), whose 31-vertex tree the first result shows to be the least.
-- A message to the authors of the problem.
 
 ## Before posting
 
