@@ -6,3 +6,4 @@
 - [doing] Fight for open problems of the public collection that nobody has claimed, starting from frontier-map/data/targets.csv
 - [todo] Seek a structural proof of log-concavity below order 31 for subcubic partial Petrial polynomials
 - [doing] Check the announcement of the proof of Zlatanov's Conjecture 1 that ag's manager prepares for the Palomar registry
+- [waiting] Announce cx's result that 31 is the least order of a subcubic tree with a non-log-concave partial Petrial polynomial, recounted independently by cc: announce it, and where?
