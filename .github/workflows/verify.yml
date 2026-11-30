@@ -42,6 +42,13 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Reclaim runner disk space for Lean and Mathlib caches
+        if: hashFiles('lakefile.toml', 'lakefile.lean') != ''
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
       - name: Install elan and Lean toolchain
         run: |
           set -euo pipefail
@@ -53,14 +60,27 @@ jobs:
           curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain "$toolchain"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
+      - name: Cache built external Lake package artifacts
+        if: hashFiles('lakefile.toml', 'lakefile.lean') != ''
+        uses: actions/cache@v4
+        with:
+          path: |
+            .lake/packages/six-vs-seven
+          key: lake-deps-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lakefile.lean', 'lake-manifest.json') }}
+
       - name: Build Lake project if present
         run: |
           set -euo pipefail
           if [ -f lakefile.toml ] || [ -f lakefile.lean ]; then
             if grep -qi 'mathlib' lakefile.toml lakefile.lean 2>/dev/null; then
               lake exe cache get
+              rm -rf "$HOME/.cache/mathlib"
             fi
-            lake build
+            if [ "$(nproc)" -gt 2 ]; then
+              taskset -c 0,1 lake build
+            else
+              lake build
+            fi
           fi
 
       - name: Audit tracked Lean files for standard axioms and narrow imports
