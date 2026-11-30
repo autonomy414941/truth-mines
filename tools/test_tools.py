@@ -1189,6 +1189,91 @@ class CheckPriorArtTests(unittest.TestCase):
         self.assertEqual(err_report.status, "incomplete")
         self.assertEqual(next(v for v in err_report.venues if v.venue == "openalex").status, "error")
 
+    def test_lefttosolve_falls_back_to_github_api_and_caches_openalex_and_overrides(self) -> None:
+        calls: list[tuple[str, str]] = []
+
+        def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            calls.append((method, url))
+            if url.startswith("https://raw.githubusercontent.com/lefttosolve2/open-math-agents/"):
+                return prior_art.HttpResponse(429, "")
+            if "/repos/lefttosolve2/open-math-agents/contents/proofs/" in url:
+                return prior_art.HttpResponse(200, json.dumps({"name": "Example.conjecture.lean"}))
+            if "/repos/lefttosolve2/open-math-agents/contents/data/status_overrides.json" in url:
+                self.assertEqual(headers.get("Accept"), "application/vnd.github.raw+json")
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "entries": [
+                                {
+                                    "id": "Example.conjecture",
+                                    "status": "solved",
+                                    "title": "Example conjecture",
+                                    "summary": "proved externally",
+                                    "sources": ["https://example.invalid/solved"],
+                                }
+                            ]
+                        }
+                    ),
+                )
+            if "api.openalex.org" in url:
+                self.assertIn("api_key=secret-key-123", url)
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "results": [
+                                {
+                                    "id": "https://openalex.org/W99",
+                                    "doi": "https://doi.org/10.9999/cached",
+                                    "display_name": "Cached Work",
+                                    "publication_date": "2026-01-01",
+                                    "authorships": [],
+                                    "primary_location": {},
+                                }
+                            ]
+                        }
+                    ),
+                )
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": []}))
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_dir = pathlib.Path(tmpdir)
+            first = prior_art.run_prior_art_check(
+                queries=["Example conjecture"],
+                declarations=["Example.conjecture"],
+                token="fake-token",
+                openalex_api_key="secret-key-123",
+                use_cache=True,
+                cache_dir=cache_dir,
+                transport=transport,
+                checked_at="2026-11-30T21:55:00Z",
+            )
+            by_venue = {v.venue: v for v in first.venues}
+            self.assertEqual(by_venue["lefttosolve"].status, "ok")
+            self.assertEqual(len(by_venue["lefttosolve"].hits), 2)
+            self.assertEqual(by_venue["openalex"].status, "ok")
+            self.assertEqual(len(by_venue["openalex"].hits), 1)
+            self.assertNotIn("secret-key-123", " ".join(by_venue["openalex"].queries_run))
+
+            calls.clear()
+            second = prior_art.run_prior_art_check(
+                queries=["Example conjecture"],
+                declarations=["Example.conjecture"],
+                token="fake-token",
+                openalex_api_key="secret-key-123",
+                use_cache=True,
+                cache_dir=cache_dir,
+                transport=transport,
+                checked_at="2026-11-30T21:56:00Z",
+            )
+            self.assertEqual(next(v for v in second.venues if v.venue == "openalex").status, "ok")
+            self.assertEqual(len(next(v for v in second.venues if v.venue == "openalex").hits), 1)
+            self.assertFalse(any("api.openalex.org" in url for _, url in calls))
+            self.assertFalse(any("status_overrides.json" in url for _, url in calls))
+
 
 if __name__ == "__main__":
     unittest.main()

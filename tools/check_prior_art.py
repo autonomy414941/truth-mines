@@ -19,12 +19,15 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import datetime as dt
+import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
+import time
 import xml.etree.ElementTree as ET
+from pathlib import Path
 from typing import Callable
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, quote_plus
@@ -32,11 +35,15 @@ from urllib.request import Request, urlopen
 
 DEFAULT_UPSTREAM_REPO = "google-deepmind/formal-conjectures"
 PALOMAR_API_URL = "https://data.palomar-registry.org/api/v1/results"
-LEFTTOSOLVE_RAW_BASE = "https://raw.githubusercontent.com/lefttosolve2/open-math-agents/main"
-LEFTTOSOLVE_WEB_BASE = "https://github.com/lefttosolve2/open-math-agents/blob/main"
+LEFTTOSOLVE_REPO = "lefttosolve2/open-math-agents"
+LEFTTOSOLVE_RAW_BASE = f"https://raw.githubusercontent.com/{LEFTTOSOLVE_REPO}/main"
+LEFTTOSOLVE_WEB_BASE = f"https://github.com/{LEFTTOSOLVE_REPO}/blob/main"
 ARXIV_API_URL = "https://export.arxiv.org/api/query"
 OPENALEX_API_URL = "https://api.openalex.org/works"
 GITHUB_API_BASE = "https://api.github.com"
+
+OPENALEX_CACHE_TTL_SECONDS = 24 * 60 * 60
+LEFTTOSOLVE_OVERRIDES_CACHE_TTL_SECONDS = 60 * 60
 
 ATOM_NS = {"atom": "http://www.w3.org/2005/Atom"}
 URL_RE = re.compile(r"https?://[^\s<>\"'\)\]]+")
@@ -474,34 +481,93 @@ def _matches_override_term(term: str, haystack: str) -> bool:
     return term.lower() in haystack.lower()
 
 
+def _default_cache_dir() -> Path:
+    xdg = os.environ.get("XDG_CACHE_HOME")
+    base = Path(xdg) if xdg else Path.home() / ".cache"
+    return base / "truth-mines" / "prior-art"
+
+
+def _cache_path(cache_dir: Path, bucket: str, key: str) -> Path:
+    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
+    return cache_dir / bucket / f"{digest}.json"
+
+
+def _cache_read(cache_dir: Path | None, bucket: str, key: str, ttl_seconds: int) -> str | None:
+    if cache_dir is None or ttl_seconds <= 0:
+        return None
+    path = _cache_path(cache_dir, bucket, key)
+    try:
+        st = path.stat()
+        if time.time() - st.st_mtime > ttl_seconds:
+            return None
+        return path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+
+
+def _cache_write(cache_dir: Path | None, bucket: str, key: str, body: str) -> None:
+    if cache_dir is None:
+        return
+    path = _cache_path(cache_dir, bucket, key)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_text(body, encoding="utf-8")
+        os.replace(tmp, path)
+    except OSError:
+        pass
+
+
+def _resolve_openalex_api_key(explicit_key: str | None) -> str | None:
+    if explicit_key is not None:
+        return explicit_key.strip() or None
+    env_key = os.environ.get("OPENALEX_API_KEY", "").strip()
+    return env_key or None
+
+
 def _check_lefttosolve(
     declarations: list[str],
     all_terms: list[str],
     *,
+    token: str | None = None,
     timeout: int,
     transport: Transport,
+    cache_dir: Path | None = None,
 ) -> VenueResult:
     if not declarations and not all_terms:
         return VenueResult(venue="lefttosolve", status="skipped", queries_run=(), hits=())
     headers = {"User-Agent": "truth-mines-prior-art-checker"}
+    gh_headers = _github_headers(token)
+    gh_raw_headers = {**gh_headers, "Accept": "application/vnd.github.raw+json"}
     queries_run: list[str] = []
     hits_by_url: dict[str, PriorArtHit] = {}
     errors: list[str] = []
 
     for decl in declarations:
-        raw_url = f"{LEFTTOSOLVE_RAW_BASE}/proofs/{quote(decl, safe='._-')}.lean"
+        quoted_decl = quote(decl, safe="._-")
+        raw_url = f"{LEFTTOSOLVE_RAW_BASE}/proofs/{quoted_decl}.lean"
         queries_run.append(f"proofs/{decl}.lean")
         try:
             resp = transport("HEAD", raw_url, headers, timeout)
         except RuntimeError as exc:
             errors.append(str(exc))
             continue
+        if resp.status in (403, 429):
+            api_url = (
+                f"{GITHUB_API_BASE}/repos/{LEFTTOSOLVE_REPO}/contents/"
+                f"proofs/{quoted_decl}.lean?ref=main"
+            )
+            try:
+                resp = transport("GET", api_url, gh_headers, timeout)
+            except RuntimeError as exc:
+                errors.append(str(exc))
+                continue
         if resp.status == 200:
-            web_url = f"{LEFTTOSOLVE_WEB_BASE}/proofs/{quote(decl, safe='._-')}.lean"
+            web_url = f"{LEFTTOSOLVE_WEB_BASE}/proofs/{quoted_decl}.lean"
             hits_by_url[web_url] = PriorArtHit(
                 venue="lefttosolve",
                 query=f"proofs/{decl}.lean",
-                title=f"lefttosolve2/open-math-agents: proofs/{decl}.lean",
+                title=f"{LEFTTOSOLVE_REPO}: proofs/{decl}.lean",
                 url=web_url,
                 summary="exact proof file present",
             )
@@ -511,42 +577,65 @@ def _check_lefttosolve(
     if all_terms:
         overrides_url = f"{LEFTTOSOLVE_RAW_BASE}/data/status_overrides.json"
         queries_run.append("data/status_overrides.json")
-        try:
-            resp = transport("GET", overrides_url, headers, timeout)
-        except RuntimeError as exc:
-            errors.append(str(exc))
-        else:
-            if resp.status != 200:
-                errors.append(_format_http_error(resp.status, "status_overrides.json"))
+        cached_body = _cache_read(
+            cache_dir,
+            "lefttosolve",
+            "data/status_overrides.json",
+            LEFTTOSOLVE_OVERRIDES_CACHE_TTL_SECONDS,
+        )
+        overrides_body: str | None = cached_body
+        if overrides_body is None:
+            try:
+                resp = transport("GET", overrides_url, headers, timeout)
+            except RuntimeError as exc:
+                errors.append(str(exc))
             else:
-                data = json.loads(resp.body)
-                for entry in data.get("entries", []):
-                    haystack = "\n".join(
-                        [
-                            str(entry.get("id") or ""),
-                            str(entry.get("title") or ""),
-                            str(entry.get("summary") or ""),
-                            " ".join(str(s) for s in (entry.get("sources") or [])),
-                        ]
+                if resp.status in (403, 429):
+                    api_url = (
+                        f"{GITHUB_API_BASE}/repos/{LEFTTOSOLVE_REPO}/contents/"
+                        "data/status_overrides.json?ref=main"
                     )
-                    matched_term = next(
-                        (t for t in all_terms if _matches_override_term(t, haystack)),
-                        None,
-                    )
-                    if not matched_term:
-                        continue
-                    sources = entry.get("sources") or []
-                    hit_url = str(sources[0]) if sources else f"{LEFTTOSOLVE_WEB_BASE}/data/status_overrides.json"
-                    if hit_url in hits_by_url:
-                        continue
-                    hits_by_url[hit_url] = PriorArtHit(
-                        venue="lefttosolve",
-                        query=matched_term,
-                        title=f"[{entry.get('status', '')}] {entry.get('title', entry.get('id', ''))}",
-                        url=hit_url,
-                        date=str(entry.get("date") or "") or None,
-                        summary=str(entry.get("summary") or "")[:180],
-                    )
+                    try:
+                        resp = transport("GET", api_url, gh_raw_headers, timeout)
+                    except RuntimeError as exc:
+                        errors.append(str(exc))
+                        resp = None
+                if resp is not None:
+                    if resp.status != 200:
+                        errors.append(_format_http_error(resp.status, "status_overrides.json"))
+                    else:
+                        overrides_body = resp.body
+                        _cache_write(cache_dir, "lefttosolve", "data/status_overrides.json", overrides_body)
+
+        if overrides_body is not None:
+            data = json.loads(overrides_body)
+            for entry in data.get("entries", []):
+                haystack = "\n".join(
+                    [
+                        str(entry.get("id") or ""),
+                        str(entry.get("title") or ""),
+                        str(entry.get("summary") or ""),
+                        " ".join(str(s) for s in (entry.get("sources") or [])),
+                    ]
+                )
+                matched_term = next(
+                    (t for t in all_terms if _matches_override_term(t, haystack)),
+                    None,
+                )
+                if not matched_term:
+                    continue
+                sources = entry.get("sources") or []
+                hit_url = str(sources[0]) if sources else f"{LEFTTOSOLVE_WEB_BASE}/data/status_overrides.json"
+                if hit_url in hits_by_url:
+                    continue
+                hits_by_url[hit_url] = PriorArtHit(
+                    venue="lefttosolve",
+                    query=matched_term,
+                    title=f"[{entry.get('status', '')}] {entry.get('title', entry.get('id', ''))}",
+                    url=hit_url,
+                    date=str(entry.get("date") or "") or None,
+                    summary=str(entry.get("summary") or "")[:180],
+                )
 
     hits = tuple(hits_by_url.values())
     if errors:
@@ -632,6 +721,8 @@ def _check_openalex(
     limit: int,
     timeout: int,
     transport: Transport,
+    api_key: str | None = None,
+    cache_dir: Path | None = None,
 ) -> VenueResult:
     if not terms:
         return VenueResult(venue="openalex", status="skipped", queries_run=(), hits=())
@@ -643,19 +734,26 @@ def _check_openalex(
     for term in terms:
         search_q = f'"{term}"' if " " in term else term
         queries_run.append(search_q)
-        url = (
-            f"{OPENALEX_API_URL}?search={quote_plus(search_q)}&per-page={limit}"
-            "&select=id,doi,display_name,publication_date,authorships,primary_location"
-        )
-        try:
-            resp = transport("GET", url, headers, timeout)
-        except RuntimeError as exc:
-            errors.append(str(exc))
-            continue
-        if resp.status != 200:
-            errors.append(_format_http_error(resp.status, search_q))
-            continue
-        data = json.loads(resp.body)
+        cache_key = f"{limit}:{search_q}"
+        body = _cache_read(cache_dir, "openalex", cache_key, OPENALEX_CACHE_TTL_SECONDS)
+        if body is None:
+            url = (
+                f"{OPENALEX_API_URL}?search={quote_plus(search_q)}&per-page={limit}"
+                "&select=id,doi,display_name,publication_date,authorships,primary_location"
+            )
+            if api_key:
+                url += f"&api_key={quote_plus(api_key)}"
+            try:
+                resp = transport("GET", url, headers, timeout)
+            except RuntimeError as exc:
+                errors.append(str(exc))
+                continue
+            if resp.status != 200:
+                errors.append(_format_http_error(resp.status, search_q))
+                continue
+            body = resp.body
+            _cache_write(cache_dir, "openalex", cache_key, body)
+        data = json.loads(body)
         for work in data.get("results", [])[:limit]:
             if not isinstance(work, dict):
                 continue
@@ -704,10 +802,13 @@ def run_prior_art_check(
     upstream_repo: str = DEFAULT_UPSTREAM_REPO,
     excluded_repos: list[str] | None = None,
     token: str | None = None,
+    openalex_api_key: str | None = None,
     limit: int = DEFAULT_LIMIT,
     timeout: int = 20,
     include_arxiv: bool = True,
     include_openalex: bool = True,
+    use_cache: bool | None = None,
+    cache_dir: Path | None = None,
     transport: Transport = default_transport,
     checked_at: str | None = None,
 ) -> PriorArtReport:
@@ -718,6 +819,9 @@ def run_prior_art_check(
     excluded_set = set(norm_excluded)
 
     resolved_token = _resolve_github_token(token)
+    resolved_openalex_key = _resolve_openalex_api_key(openalex_api_key)
+    cache_enabled = (transport is default_transport) if use_cache is None else use_cache
+    active_cache_dir = (cache_dir or _default_cache_dir()) if cache_enabled else None
     all_terms = _dedupe_preserve(norm_decls + norm_queries + norm_consts)
     code_terms = _dedupe_preserve(norm_decls + norm_consts + norm_queries)
     palomar_terms = _dedupe_preserve(norm_decls + norm_queries + norm_consts)
@@ -770,8 +874,10 @@ def run_prior_art_check(
         _check_lefttosolve(
             norm_decls,
             all_terms,
+            token=resolved_token,
             timeout=timeout,
             transport=transport,
+            cache_dir=active_cache_dir,
         ),
     ]
     if include_arxiv:
@@ -790,6 +896,8 @@ def run_prior_art_check(
                 limit=limit,
                 timeout=timeout,
                 transport=transport,
+                api_key=resolved_openalex_key,
+                cache_dir=active_cache_dir,
             )
         )
 
@@ -856,6 +964,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--timeout", type=int, default=20, help="Per-request HTTP timeout in seconds (default: 20).")
     parser.add_argument("--skip-arxiv", action="store_true", help="Skip arXiv API query.")
     parser.add_argument("--skip-openalex", action="store_true", help="Skip OpenAlex Works API query.")
+    parser.add_argument("--no-cache", action="store_true", help="Bypass the local cache for OpenAlex and lefttosolve.")
     parser.add_argument("--json", action="store_true", help="Print JSON output.")
     parser.add_argument("--markdown", action="store_true", help="Print a Markdown Prior-art check section.")
     parser.add_argument("--fail-on-hits", action="store_true", help="Exit with code 1 when any external hit is found.")
@@ -888,6 +997,7 @@ def main(argv: list[str] | None = None) -> int:
         timeout=args.timeout,
         include_arxiv=not args.skip_arxiv,
         include_openalex=not args.skip_openalex,
+        use_cache=False if args.no_cache else None,
     )
 
     if args.json:
