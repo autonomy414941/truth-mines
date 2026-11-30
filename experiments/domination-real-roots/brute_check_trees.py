@@ -12,7 +12,7 @@ import sys
 def main():
     checked = 0
     for line in sys.stdin:
-        head, parents, flag = line.split("|")
+        head, parents, flag = line.split(" | ")
         coeffs = [int(c) for c in head.split()[1:]]
         parent = [int(p) for p in parents.split()]
         n = len(parent)

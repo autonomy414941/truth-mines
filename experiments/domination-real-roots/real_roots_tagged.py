@@ -29,7 +29,7 @@ def main():
         tested = 0
         with open(path) as fh:
             for line in fh:
-                head, graph = line.split("|")
+                head, graph = line.split(" | ")
                 tag, *coeffs = head.split()
                 coeffs = [int(c) for c in coeffs]
                 if tag == "NOT_SUNLIKE" or (tag == "OTHER" and real_rooted(coeffs)):

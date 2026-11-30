@@ -29,7 +29,7 @@ def parse_graph6(s):
 def main():
     checked = 0
     for line in sys.stdin:
-        head, graph, flag = line.split("|")
+        head, graph, flag = line.split(" | ")
         coeffs = [int(c) for c in head.split()[1:]]
         g6, *mult = graph.split()
         r, adj = parse_graph6(g6)
