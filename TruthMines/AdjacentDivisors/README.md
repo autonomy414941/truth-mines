@@ -6,9 +6,14 @@ For an integer `n ≥ 2` with sorted positive divisors `1 = d₀ < d₁ < ⋯ < 
 a(n) = floor(n^2 / sum_{i=0}^{k-1} d_i * d_{i+1}).
 ```
 
-This directory proves least-preimage theorems for `a` in Lean 4, settles the formal conjecture `OeisA251758.conjecture` (`m = 8`) from [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) (`FormalConjectures/OEIS/251758.lean`, rev `d0fda0934a9d758a213534fe0c14936c4386f777`), extends the same proof engine to cover every integer `m ∈ {1..29}` (including the 23-digit least preimage for `m = 24`) and two infinite prime families, and registers the next open questions with `@[open_question]`.
+This directory provides an independent, zero-Mathlib Lean 4 formalization of least-preimage theorems for `a`, proving the exact statement of `OeisA251758.conjecture` (`m = 8`) from [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) (`FormalConjectures/OEIS/251758.lean`, rev `d0fda0934a9d758a213534fe0c14936c4386f777`), covering every integer `m ∈ {1..29}` (including the 23-digit least preimage for `m = 24`) and two infinite prime families with a single proof engine, and registering remaining open questions with `@[open_question]`.
 
-Note on prior art: `FormalConjectures/OEIS/251758.lean` still tags `OeisA251758.conjecture` (`m = 8`) as `research open`, and external automated math agents have also worked on the `m = 8` instance. Here we contribute a self-contained, zero-Mathlib Lean 4 proof engine (`LeastPreimages.lean`) that verifies the full family together with a thin Mathlib bridge (`Questions.lean`) matching the exact upstream primorial-quotient statement.
+Note on prior art (this is not a new or first solution): although `FormalConjectures/OEIS/251758.lean` at rev `d0fda093` still carries `@[category research open]`, prior public solutions and extensions already exist:
+- Unmerged upstream PR [`google-deepmind/formal-conjectures#8297`](https://github.com/google-deepmind/formal-conjectures/pull/8297) (`pablodrake`, 2026-11-25) links a sorry-free, standard-axiom Lean 4 proof of `OeisA251758.conjecture` (`m = 8`).
+- A 2026-11-27 comment by `levzzz5154` on PR #8297 links an independent sorry-free Lean 4 proof (`DivisorAdj.first_eight`), least-preimage results for `1..150` (which already cover `m = 24` and all `m ∈ {1..29}`), and verification of Robert G. Wilson v's consecutive-primorial assertion up to `k ≤ 400,000`.
+- Earlier non-Lean computational discussion also appeared in `the-omega-institute/trureturing#12805` (2026-10-04).
+
+This module is therefore at least the third independent formalization of the `m = 8` result; its contribution inside Truth Mines is a self-contained, zero-Mathlib Lean 4 proof engine (`LeastPreimages.lean`) paired with a thin Mathlib/frontier wrapper (`Questions.lean`) and kernel-checked bridge verification against unmodified upstream files.
 
 ## Modules
 
