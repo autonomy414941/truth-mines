@@ -158,13 +158,23 @@ def LeastPreimageTwentySeven : Prop :=
 theorem leastPreimageTwentySeven_proved : LeastPreimageTwentySeven :=
   least_preimage_twenty_seven
 
-/-! ## Open next questions in the vein -/
+@[open_question]
+def LeastPreimageTwentyFour : Prop :=
+  IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 24) 14422893781144475428099
 
-/-- `m = 24` is the smallest positive integer whose least preimage under `adjacentDivisorRatio`
-remains undetermined after settling `m = 1..23` and `m = 25..29`. -/
+theorem leastPreimageTwentyFour_proved : LeastPreimageTwentyFour :=
+  least_preimage_twenty_four
+
+/-- `m = 24` is attained by `14422893781144475428099 = 29 * 31 * ... * 79` (settling the earlier
+open question and completing every `m ∈ {1..29}`). -/
 @[open_question]
 def TwentyFourAttained : Prop :=
   ∃ x, 2 ≤ x ∧ adjacentDivisorRatio x = 24
+
+theorem twentyFourAttained_proved : TwentyFourAttained :=
+  ⟨14422893781144475428099, least_preimage_twenty_four.1⟩
+
+/-! ## Open next questions in the vein -/
 
 /-- Every positive integer is attained by `adjacentDivisorRatio` on `x ≥ 2`. -/
 @[open_question]

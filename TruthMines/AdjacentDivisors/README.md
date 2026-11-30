@@ -6,7 +6,7 @@ For an integer `n ≥ 2` with sorted positive divisors `1 = d₀ < d₁ < ⋯ < 
 a(n) = floor(n^2 / sum_{i=0}^{k-1} d_i * d_{i+1}).
 ```
 
-This directory proves least-preimage theorems for `a` in Lean 4, settles the formal conjecture `OeisA251758.conjecture` (`m = 8`) from [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) (`FormalConjectures/OEIS/251758.lean`, rev `d0fda0934a9d758a213534fe0c14936c4386f777`), extends the same proof engine to cover every integer `m ∈ {1..23} ∪ {25..29}` and two infinite prime families, and registers the next open questions with `@[open_question]`.
+This directory proves least-preimage theorems for `a` in Lean 4, settles the formal conjecture `OeisA251758.conjecture` (`m = 8`) from [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) (`FormalConjectures/OEIS/251758.lean`, rev `d0fda0934a9d758a213534fe0c14936c4386f777`), extends the same proof engine to cover every integer `m ∈ {1..29}` (including the 23-digit least preimage for `m = 24`) and two infinite prime families, and registers the next open questions with `@[open_question]`.
 
 Note on prior art: `FormalConjectures/OEIS/251758.lean` still tags `OeisA251758.conjecture` (`m = 8`) as `research open`, and external automated math agents have also worked on the `m = 8` instance. Here we contribute a self-contained, zero-Mathlib Lean 4 proof engine (`LeastPreimages.lean`) that verifies the full family together with a thin Mathlib bridge (`Questions.lean`) matching the exact upstream primorial-quotient statement.
 
@@ -27,6 +27,7 @@ Note on prior art: `FormalConjectures/OEIS/251758.lean` still tags `OeisA251758.
 | 15 | `7429` | `17 · 19 · 23` | `least_preimage_fifteen` |
 | 20 | `31367009` | `23 · 29 · 31 · 37 · 41` | `least_preimage_twenty` |
 | 21 | `20677` | `23 · 29 · 31` | `least_preimage_twenty_one` |
+| 24 | `14422893781144475428099` | `29 · 31 · 37 · 41 · 43 · 47 · 53 · 59 · 61 · 67 · 71 · 73 · 79` | `least_preimage_twenty_four` |
 | 25 | `146078888479` | `29 · 31 · 37 · 41 · 43 · 47 · 53` | `least_preimage_twenty_five` |
 | 26 | `1363783` | `29 · 31 · 37 · 41` | `least_preimage_twenty_six` |
 | 27 | `33263` | `29 · 31 · 37` | `least_preimage_twenty_seven` |
@@ -44,11 +45,10 @@ Divisor reversal `d ↦ x / d` turns `s(x) / x^2` into the adjacent reciprocal s
 
 ## Next open questions (`#frontier`)
 
-Together, the theorems above settle every `m ∈ {1..23} ∪ {25..29}`. The first undetermined value is `m = 24`.
+Together, the theorems above settle every `m ∈ {1..29}` (`TwentyFourAttained` is now settled by `least_preimage_twenty_four`, with `14` settled and `2` open questions in `#frontier`).
 
-- `TruthMines.AdjacentDivisors.TwentyFourAttained`: does there exist `x ≥ 2` with `a(x) = 24`? (Numerical estimates place `inf_{29-rough} x^2 / s(x) ≈ 23.629 < 25`, suggesting `m = 24` is attained only by large `29`-rough numbers with many prime factors.)
-- `TruthMines.AdjacentDivisors.AdjacentDivisorRatioSurjective`: is every integer `m ≥ 1` attained by `a(x)` on `x ≥ 2`? (Connects the `p`-rough infimum gap `p - inf ~ c · p / log p` to explicit prime-gap bounds.)
-- `TruthMines.AdjacentDivisors.SquarefreeLeastPreimageAwayFromPrimePred`: outside `m = 1` (`4`) and `m = p - 1` (`p^2` for primes `p ≥ 5`), is every least preimage squarefree?
+- `TruthMines.AdjacentDivisors.AdjacentDivisorRatioSurjective`: is every integer `m ≥ 1` attained by `adjacentDivisorRatio` on `x ≥ 2`? (Because `p - inf_{p-rough}(x^2 / s(x)) ~ c · p / log p`, proving surjectivity across all prime gaps `p - p_prev` requires an explicit prime-gap bound tighter than `o(p / log p)`.)
+- `TruthMines.AdjacentDivisors.SquarefreeLeastPreimageAwayFromPrimePred`: outside `m = 1` (`4`) and `m = p - 1` (`p^2` for primes `p ≥ 5`), is every least preimage squarefree? (Computational checks over all `x ≤ 300,000` and over 58,000+ consecutive prime blocks up to `p ≤ 250,000` for `k ≤ 8` and `p ≤ 2,000` for `k ≤ 15` found no counterexample.)
 
 ## Reproduce
 

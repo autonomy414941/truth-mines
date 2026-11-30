@@ -10,8 +10,8 @@ For a positive integer `n` with sorted positive divisors `d_0 < d_1 < ... < d_k`
 4. A general smooth-reciprocal Euler-product bound showing that `m < adjacentDivisorRatio x`
    whenever `x` has few prime factors dominated by a prime prefix whose finite smooth reciprocal
    sum plus Euler tail stays below `1 / (m + 1)`.
-5. Exact least preimages for the composite values `9` (`2431`), `15` (`7429`), `14` (`6678671`),
-   and `8` (`35336848261`).
+5. Exact least preimages for all composite values in `{1..29}` (`4`, `8`, `9`, `14`, `15`,
+   `20`, `21`, `24`, `25`, `26`, `27`, completing every `m ∈ {1..29}`).
 -/
 
 set_option autoImplicit false
@@ -2573,7 +2573,7 @@ private def checkSmoothCert (m uLast nextSmooth : Nat) (qsFull qs U0 : List Nat)
   let maxQ := listMax qsFull
   decide (qsFull.length = qs.length + 1) &&
   decide (qsFull.take qs.length = qs) &&
-  allRangeFuel (fun p => !(decide (m + 1 ≤ p) && isPrimeBool p) || qsFull.contains p) 6 0 maxQ &&
+  allRangeFuel (fun p => !(decide (m + 1 ≤ p) && isPrimeBool p) || qsFull.contains p) 8 0 maxQ &&
   isStrictlyInc U0 &&
   decide (U0.getLast? = some uLast) &&
   U0.all (isSmoothBool 10 qs) &&
@@ -2625,7 +2625,7 @@ private theorem least_preimage_of_certs {m T uLast nextSmooth : Nat} {qsFull qs 
       ∀ p, IsPrime p → m + 1 ≤ p → (∃ q ∈ qsFull, p < q) → p ∈ qsFull := by
     rintro p hp hpm ⟨q, hq, hpq⟩
     have hplt : p < listMax qsFull := Nat.lt_of_lt_of_le hpq (le_listMax hq)
-    have hck := allRangeFuel_true _ 6 0 (listMax qsFull) hprime_comp_b p (Nat.zero_le _)
+    have hck := allRangeFuel_true _ 8 0 (listMax qsFull) hprime_comp_b p (Nat.zero_le _)
       (by simpa using hplt)
     simp only [Bool.or_eq_true, Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_false_iff_not,
       List.contains_iff_mem] at hck
@@ -2810,5 +2810,23 @@ theorem least_preimage_twenty_five :
     (U0 := [1, 29, 31, 37, 41, 43, 47])
     (uLast := 47) (nextSmooth := 841)
     target_cert_twenty_five (by decide)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 4000000 in
+private theorem target_cert_twenty_four :
+    checkTargetCert [29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79]
+      14422893781144475428099 24 = true := by
+  decide
+
+/-- `14422893781144475428099 = 29 * 31 * 37 * 41 * 43 * 47 * 53 * 59 * 61 * 67 * 71 * 73 * 79`
+is the least `x ≥ 2` with `adjacentDivisorRatio x = 24`. -/
+theorem least_preimage_twenty_four :
+    IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 24) 14422893781144475428099 :=
+  least_preimage_of_certs
+    (qsFull := [29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79])
+    (qs := [29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73])
+    (U0 := [1, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73])
+    (uLast := 73) (nextSmooth := 841)
+    target_cert_twenty_four (by decide)
 
 end TruthMines.AdjacentDivisors
