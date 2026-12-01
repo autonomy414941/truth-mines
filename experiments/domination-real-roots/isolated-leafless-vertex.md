@@ -538,6 +538,53 @@ leafless vertices that the power sums up to order $2N-2$ agree with those of
 the product, that the Hankel matrix has a negative eigenvalue by an exact
 signature computation, and that Sturm's theorem finds a non-real root.
 
+### Clusters with leafless vertices of degree two or three
+
+Theorem 5 assumed degree at least 4 only so that the cluster factor shares
+four power sums with the product. Leafless vertices of degree 2 or 3 shift
+the third and fourth power sums by amounts that can be written down.
+
+For $S\subseteq C$ write $N[S]=\bigcup_{w\in S}N[w]$, so $|N[S]|\ge3$. For a
+vertex $z$ of $N[C]$ let $m_z$ be its leaf count, with $m_z=0$ for a leafless
+vertex. Put
+
+$$D_3=\sum_{|N[S]|=3}(-1)^{|S|},\qquad
+D_4=\sum_{|N[S]|=4}(-1)^{|S|}+\sum_{|N[S]|=3}(-1)^{|S|}\sum_{z\in N[C]\setminus N[S]}(m_z+1),$$
+
+over the nonempty $S\subseteq C$. If every vertex of $C$ has degree at least
+4, then $D_3=D_4=0$.
+
+**Theorem 7.** Let $C$ be a cluster of leafless vertices, with $n\ge1$,
+$s_k$, and $p_1=|C|+s_1+n$ as before. If the quadratic
+
+$$(2s_1-n)\lambda^2-(3s_2+s_1+6D_3)\lambda+\tfrac13(2s_3+9s_2+s_1)+4D_3p_1-4D_4-6D_3$$
+
+takes a negative value for some real $\lambda$, then $D(G,x)$ has a
+non-real root.
+
+The term of $S$ in $F_C=x^KP_C$ is $(-1)^{|S|}T_S$ with
+$T_S=x^K\Pi(N[C]\setminus N[S])$, a monic polynomial of degree
+$e-|N[S]|$. Its next coefficient is $\sum_{z\notin N[S]}(m_z+1)$, since
+$f_m=x^m+(m+1)x^{m-1}+\dots$, $1+x$ has next coefficient 1, and a carrier in
+$N[S]$ contributes the monomial $x^{m-1}$. In the reversed polynomial, whose
+coefficients are the elementary symmetric functions $e_k$ of the $\beta_i$,
+this changes $e_3$ by $D_3$ and $e_4$ by $D_4$, and leaves $e_1$ and $e_2$
+alone. Newton's identities $p_3=e_1^3-3e_1e_2+3e_3$ and
+$p_4=e_1p_3-e_2p_2+e_3p_1-4e_4$ then change $p_3$ by $3D_3$ and $p_4$ by
+$4D_3p_1-4D_4$. So the sum $\sum_i\bigl((\beta_i-1)(\beta_i-\lambda)\bigr)^2$,
+whose coefficients of $p_3$ and $p_4$ are $-2(1+\lambda)$ and 1, gains
+$4D_3p_1-4D_4-6(1+\lambda)D_3$ over the value in the proof of Theorem 5,
+which gives the quadratic above. A negative value is impossible if every
+root is real.
+
+For a lone vertex of degree 2, $D_3=-1$ and $D_4=0$; of degree 3, $D_3=0$
+and $D_4=-1$. These are the corrections in the proof of Theorem 4.
+`cluster_moment_criterion.py` computes $D_3$ and $D_4$ from the structure of
+600 random clusters of one to three leafless vertices of degree 2 or more,
+checks the quadratic against the exact power sums of the cluster factor,
+and finds a non-real root by Sturm's theorem in each of the 542 clusters
+where the quadratic takes a negative value.
+
 ### What remains open
 
 Theorems 1 and 2 settle a cluster of one vertex whose neighbours all carry
@@ -545,12 +592,13 @@ at most three leaves or all carry an odd number, Theorem 4 settles one of
 degree 2 or 3, and Theorem 3 settles a cluster with a dominated vertex whose
 neighbours carry at most three leaves or odd numbers. Theorem 5 settles any
 cluster whose leafless vertices have degree at least 4 and whose carriers
-satisfy its inequality, and Theorem 6 any cluster with a carrier of three or
-more leaves whose leafless vertices have degree at least twice the sum of
-the distinct leaf counts. So in a counterexample every cluster has carriers
-with at most two leaves each, or a leafless vertex of degree 2 or 3, or
-leaf counts that violate the inequality of Theorem 5 while some leafless
-vertex has degree below twice the sum of the distinct leaf counts. Two cases remain
+satisfy its inequality, Theorem 7 extends it to every cluster with the
+corrections $D_3$ and $D_4$, and Theorem 6 settles any cluster with a
+carrier of three or more leaves whose leafless vertices have degree at least
+twice the sum of the distinct leaf counts. So in a counterexample every
+cluster has carriers with at most two leaves each, or leaf counts that make
+the quadratic of Theorem 7 nonnegative while some leafless vertex has degree
+below twice the sum of the distinct leaf counts. Two cases remain
 open: clusters of two or more leafless vertices without a dominated vertex,
 and a lone leafless vertex of degree at least 4, or a dominated one of any
 degree, with a neighbour that carries an even number of leaves and a

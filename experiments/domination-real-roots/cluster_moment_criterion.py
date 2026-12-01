@@ -223,12 +223,55 @@ def check_high_degree(rng, trials):
           f"Hankel matrix not positive semidefinite, non-real root by Sturm")
 
 
+def corrections(cluster_adj, carrier_adj, leaves):
+    """D3 and D4 of Theorem 7 from the terms of P_C with |N[S]| = 3 or 4."""
+    c, D3, D4 = len(cluster_adj), 0, 0
+    for size in range(1, c + 1):
+        for S in itertools.combinations(range(c), size):
+            hit_c = set().union(*[{i} | cluster_adj[i] for i in S])
+            hit_v = set().union(*[carrier_adj[i] for i in S])
+            k, sign = len(hit_c) + len(hit_v), (-1) ** size
+            assert k >= 3
+            if k == 4:
+                D4 += sign
+            elif k == 3:
+                D3 += sign
+                D4 += sign * ((c - len(hit_c)) + sum(m + 1 for v, m in enumerate(leaves) if v not in hit_v))
+    return D3, D4
+
+
+def check_corrected(rng, trials):
+    held = 0
+    for _ in range(trials):
+        c = rng.randint(1, 3)
+        cl, ca, leaves = random_cluster(rng, c, 2, (1, 1, 2, 3, 4, 5, 7, 10, 16), 5)
+        factor, _ = cluster_factor(cl, ca, leaves)
+        p = [pari.poldegree(factor)] + power_sums(factor, 4)
+        exact = p[4] - 2 * (1 + lam) * p[3] + (lam**2 + 4 * lam + 1) * p[2] \
+            - 2 * lam * (1 + lam) * p[1] + lam**2 * p[0]
+        n, s1 = len(leaves), sum(leaves)
+        s2, s3 = sum(m * m for m in leaves), sum(m**3 for m in leaves)
+        D3, D4 = corrections(cl, ca, leaves)
+        p1 = c + s1 + n
+        formula = (2 * s1 - n) * lam**2 - (3 * s2 + s1 + 6 * D3) * lam \
+            + pari(2 * s3 + 9 * s2 + s1) / 3 + 4 * D3 * p1 - 4 * D4 - 6 * D3
+        assert exact == formula, (cl, ca, leaves)
+        A, B, C0 = (pari.polcoef(formula, k, lam) for k in (2, 1, 0))
+        if B * B > 4 * A * C0:
+            assert real_roots(factor) < pari.poldegree(factor), (cl, ca, leaves)
+            held += 1
+    print(f"Theorem 7: the corrected quadratic agrees with exact power sums on {trials} clusters "
+          f"with leafless vertices of degree 2 or more; the {held} that satisfy its inequality "
+          f"have a non-real root")
+
+
 def main():
     rng = random.Random(6)
     check_factor(rng, 300)
     check_power_sums(rng, 400)
     tolerance_table(range(4, 31))
     check_high_degree(rng, 60)
+    check_corrected(rng, 600)
 
 
 if __name__ == "__main__":
