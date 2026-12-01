@@ -208,9 +208,11 @@ $r_m$ in $(0,1)$, and $r_m<r_{m'}$ when $m<m'$, because $q_{m'}<q_m$ on
 $(0,1)$. The zeros of $P$ cut $(0,1)$ into $T+1$ intervals. On the first,
 every $q_{m_v}$ is negative, so $\psi<0$ and $F$ has no zero. On each of the
 next $T-1$, $\psi\to0$ at both ends, so $F$ has an even number of zeros, at
-most two. On the last, $\psi\to0$ at the left end and $|\psi|\to\infty$ at
-the right end, so $F$ has at most one zero. In total $F$ has at most $2T-1$
-zeros in $(0,1)$.
+most two. On the last, every $q_{m_v}$ is positive, so $\psi$ has the sign
+$(-1)^{\delta+1}$. If $\delta$ is even, $\psi<0$ and $F$ has no zero. If
+$\delta$ is odd, $\psi$ tends to 0 at the left end and to $+\infty$ at the
+right end, so $\psi-1$ changes sign. Its zeros, counted with multiplicity,
+are odd in number and at most two: exactly one. In total $F$ has at most $2T-1$ zeros in $(0,1)$.
 
 So $h_w$ has at most $2T$ real roots, which proves Theorem 2. For any leaf
 counts, $h_w$ still has at most $2T-1$ real roots below $-1$. Only the
