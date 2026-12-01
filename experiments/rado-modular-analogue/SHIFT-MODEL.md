@@ -197,7 +197,7 @@ means that $b$, $c$ and $b/c$ all generate the field.
 | ---: | --- | --- | --- | --- |
 | $\mathbb F_9$ | 4 (3 classes) | | 4 (2 classes) | |
 | $\mathbb F_{27}$ | 5 (8 classes) | | 6 (21 classes), 7 (2), 6 or 7 (7) | 6 or 7 |
-| $\mathbb F_{81}$ | 5 or 6 (4 classes) | 6 (6 classes) | at least 5 (41 classes), at least 6 (2) | 7 (2 classes), 8 (9), 9 (1) |
+| $\mathbb F_{81}$ | 5 or 6 (4 classes) | 6 (6 classes) | at least 5 (40 classes), at least 6 (2) | 7 (2 classes), 8 (9), 9 (1) |
 | $\mathbb F_{243}$ | at least 4 | 6 (5 classes), 7 (1) | at least 5 (14 classes) | 11 (1 class), 13 (5) |
 | $\mathbb F_{25}$ | 4, 5, 6 (20 classes) | | 4, 5, 6 (28 classes) | |
 | $\mathbb F_{125}$ | between 4 and 9 (3 classes) | | at least 5 (27 classes) | 8 (2 classes), 10 (6) |
