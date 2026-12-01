@@ -118,7 +118,7 @@ namespace TruthMines.RadoBoundedness
     for a in range(1, B + 1):
         group = [t for t in want if t[0] == a]
         if not group: continue
-        name = f"certTriples{a}"; names.append(name)
+        name = f"certTriplesWithFirst{a}"; names.append(name)
         out.append(f"/-- The equations with first coefficient {a}. -/\n"
                    f"def {name} : List (ℕ × ℕ × ℕ) :=\n  [" +
                    ",\n    ".join(", ".join(f"({x}, {y}, {z})" for x, y, z in group[i:i + 8])

@@ -10,8 +10,9 @@ import TruthMines.RadoBoundedness.FourColours.Basic
 
 Fix a prime `p`, a period `m ≥ 1` and a precision `k ≥ 1`. The class of a positive integer `n` is
 `(v_p(n) mod m, (n / p ^ v_p(n)) mod p ^ k)`, and a table gives each class one of four colours.
-`padicCheck` is a `Bool`-valued test on the table, and `fourGood_of_padicCheck` proves that a table
-passing it colours `ℕ` without a monochromatic positive solution of `a x + b y = c z`.
+`padicCheck` is a `Bool`-valued test on the table. `padicColour_not_monochromatic` proves that
+under a table passing it no positive solution of `a x + b y = c z` is monochromatic, and
+`fourGood_of_padicCheck` restates this as `FourGood a b c`.
 
 Why finitely many cases suffice. Write `a = p ^ va * a'`, `x = p ^ vx * ux` and so on, with
 `a'`, `ux`, … prime to `p`. In a solution, the least of `va + vx`, `vb + vy`, `vc + vz` is attained
@@ -67,13 +68,13 @@ def padicCheck (a b c p m k va a' vb b' vc c' binv cinv : ℕ) (tbl : List ℕ) 
   decide (b' * binv % p ^ k = 1) && decide (c' * cinv % p ^ k = 1) &&
   padicCore p m k va a' vb b' vc c' binv cinv tbl
 
-lemma triOK_spec {p P : ℕ} {tbl : List ℕ} {vx ux vy uy vz uz : ℕ}
+private lemma triOK_spec {p P : ℕ} {tbl : List ℕ} {vx ux vy uy vz uz : ℕ}
     (h : triOK p P tbl vx ux vy uy vz uz = true) (hx : ux % p ≠ 0) (hy : uy % p ≠ 0)
     (hz : uz % p ≠ 0) (h1 : tblColour P tbl vx ux = tblColour P tbl vy uy)
     (h2 : tblColour P tbl vy uy = tblColour P tbl vz uz) : False := by
   simp [triOK, hx, hy, hz, h1, h2] at h
 
-lemma padicCore_spec {p m k va a' vb b' vc c' binv cinv : ℕ} {tbl : List ℕ}
+private lemma padicCore_spec {p m k va a' vb b' vc c' binv cinv : ℕ} {tbl : List ℕ}
     (h : padicCore p m k va a' vb b' vc c' binv cinv tbl = true) {r d u w : ℕ}
     (hr : r < m) (hd : d < k + m) (hu : u < p ^ k) (hw : w < p ^ k) :
     (triOK p (p ^ k) tbl ((r + (m - 1) * va) % m) u ((r + (m - 1) * vb) % m)
@@ -86,7 +87,7 @@ lemma padicCore_spec {p m k va a' vb b' vc c' binv cinv : ℕ} {tbl : List ℕ}
   simp only [padicCore, List.all_eq_true, List.mem_range, Bool.and_eq_true] at h
   exact h r hr d hd u hu w hw
 
-lemma padicCheck_spec {a b c p m k va a' vb b' vc c' binv cinv : ℕ} {tbl : List ℕ}
+private lemma padicCheck_spec {a b c p m k va a' vb b' vc c' binv cinv : ℕ} {tbl : List ℕ}
     (h : padicCheck a b c p m k va a' vb b' vc c' binv cinv tbl = true) :
     a = p ^ va * a' ∧ b = p ^ vb * b' ∧ c = p ^ vc * c' ∧ 0 < m ∧ a' % p ≠ 0 ∧ b' % p ≠ 0 ∧
       c' % p ≠ 0 ∧ b' * binv % p ^ k = 1 ∧ c' * cinv % p ^ k = 1 ∧
@@ -156,7 +157,7 @@ lemma padic_three_cases {p : ℕ} (hp : p.Prime) {tA tB tC UA UB UC : ℕ}
 
 /-- Every gap `d` has a representative below `k + m` with the same residue modulo `m` and the
 same power of `p` modulo `p ^ k`. -/
-lemma exists_gap_rep (p : ℕ) {m : ℕ} (k d : ℕ) (hm : 0 < m) :
+private lemma exists_gap_rep (p : ℕ) {m : ℕ} (k d : ℕ) (hm : 0 < m) :
     ∃ d', d' < k + m ∧ d' % m = d % m ∧ p ^ d' % p ^ k = p ^ d % p ^ k := by
   by_cases h : d < k + m
   · exact ⟨d, h, rfl, rfl⟩
@@ -170,7 +171,7 @@ lemma exists_gap_rep (p : ℕ) {m : ℕ} (k d : ℕ) (hm : 0 < m) :
         Nat.mod_eq_zero_of_dvd (pow_dvd_pow p (by omega))]
 
 /-- The valuation class of a variable, from the term valuation `t + d = vc + vz`. -/
-lemma shift_mod_gap {m vc vz t d d' : ℕ} (hm : 0 < m) (h : vc + vz = t + d)
+private lemma shift_mod_gap {m vc vz t d d' : ℕ} (hm : 0 < m) (h : vc + vz = t + d)
     (hd : d' % m = d % m) : (t % m + d' + (m - 1) * vc) % m = vz % m := by
   obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
   have e1 : (t % (n + 1) + d' + (n + 1 - 1) * vc) % (n + 1) = (t + d + n * vc) % (n + 1) := by
@@ -179,16 +180,16 @@ lemma shift_mod_gap {m vc vz t d d' : ℕ} (hm : 0 < m) (h : vc + vz = t + d)
   have e2 : t + d + n * vc = vz + (n + 1) * vc := by rw [← h]; ring
   rw [e1, e2, Nat.add_mul_mod_self_left]
 
-lemma shift_mod {m va vx t : ℕ} (hm : 0 < m) (h : va + vx = t) :
+private lemma shift_mod {m va vx t : ℕ} (hm : 0 < m) (h : va + vx = t) :
     (t % m + (m - 1) * va) % m = vx % m := by
   simpa using shift_mod_gap (d := 0) (d' := 0) hm (by simpa using h) rfl
 
-lemma unit_mod_ne_zero {p k u : ℕ} (hk : k ≠ 0) (hu : ¬ p ∣ u) : u % p ^ k % p ≠ 0 := by
+private lemma unit_mod_ne_zero {p k u : ℕ} (hk : k ≠ 0) (hu : ¬ p ∣ u) : u % p ^ k % p ≠ 0 := by
   rw [Nat.mod_mod_of_dvd u (dvd_pow_self p hk)]
   exact fun h => hu (Nat.dvd_of_mod_eq_zero h)
 
 /-- The unit part of `y` modulo `P`, when the terms `a x` and `b y` have the least valuation. -/
-lemma unit_of_low {P a' b' c' binv q q' ux uy uz : ℕ} (hP : 0 < P)
+private lemma unit_of_low {P a' b' c' binv q q' ux uy uz : ℕ} (hP : 0 < P)
     (hb : b' * binv % P = 1) (hq : q' % P = q % P) (h : a' * ux + b' * uy = q * c' * uz) :
     binv * (q' * c' * (uz % P) + (P - 1) * a' * (ux % P)) % P = uy % P := by
   rw [← ZMod.natCast_eq_natCast_iff']
@@ -206,7 +207,7 @@ lemma unit_of_low {P a' b' c' binv q q' ux uy uz : ℕ} (hP : 0 < P)
   linear_combination (binv * c' * uz : ZMod P) * hq' - (binv : ZMod P) * h' + (uy : ZMod P) * hb'
 
 /-- The unit part of `z` modulo `P`, when the terms `a x` and `c z` have the least valuation. -/
-lemma unit_of_high_right {P a' b' c' cinv q q' ux uy uz : ℕ}
+private lemma unit_of_high_right {P a' b' c' cinv q q' ux uy uz : ℕ}
     (hc : c' * cinv % P = 1) (hq : q' % P = q % P) (h : a' * ux + q * b' * uy = c' * uz) :
     cinv * (a' * (ux % P) + q' * b' * (uy % P)) % P = uz % P := by
   rw [← ZMod.natCast_eq_natCast_iff']
@@ -220,7 +221,7 @@ lemma unit_of_high_right {P a' b' c' cinv q q' ux uy uz : ℕ}
   linear_combination (cinv : ZMod P) * h' + (cinv * b' * uy : ZMod P) * hq' + (uz : ZMod P) * hc'
 
 /-- The unit part of `z` modulo `P`, when the terms `b y` and `c z` have the least valuation. -/
-lemma unit_of_high_left {P a' b' c' cinv q q' ux uy uz : ℕ}
+private lemma unit_of_high_left {P a' b' c' cinv q q' ux uy uz : ℕ}
     (hc : c' * cinv % P = 1) (hq : q' % P = q % P) (h : q * a' * ux + b' * uy = c' * uz) :
     cinv * (q' * a' * (ux % P) + b' * (uy % P)) % P = uz % P := by
   rw [← ZMod.natCast_eq_natCast_iff']
@@ -235,12 +236,16 @@ lemma unit_of_high_left {P a' b' c' cinv q q' ux uy uz : ℕ}
 
 /-! ## Soundness -/
 
-/-- **Soundness of `p`-adic class certificates.** If the table passes `padicCheck`, then
-`n ↦ padicColour p m k tbl n` is a 4-colouring of `ℕ` without a monochromatic positive solution
-of `a x + b y = c z`. -/
-theorem fourGood_of_padicCheck {a b c : ℕ} (p m k va a' vb b' vc c' binv cinv : ℕ)
-    (tbl : List ℕ) (hp : p.Prime)
-    (h : padicCheck a b c p m k va a' vb b' vc c' binv cinv tbl = true) : FourGood a b c := by
+/-- **Soundness of `p`-adic class certificates.** If the table passes `padicCheck`, then no
+positive solution of `a x + b y = c z` has its three values in one colour class of
+`padicColour p m k tbl`. -/
+theorem padicColour_not_monochromatic {a b c p m k va a' vb b' vc c' binv cinv : ℕ}
+    {tbl : List ℕ} (hp : p.Prime)
+    (h : padicCheck a b c p m k va a' vb b' vc c' binv cinv tbl = true) {x y z : ℕ}
+    (hx : 0 < x) (hy : 0 < y) (hz : 0 < z)
+    (hxy : padicColour p m k tbl x = padicColour p m k tbl y)
+    (hyz : padicColour p m k tbl y = padicColour p m k tbl z) : a * x + b * y ≠ c * z := by
+  intro heq
   obtain ⟨rfl, rfl, rfl, hm, ha, hb, hc, hbinv, hcinv, hcore⟩ := padicCheck_spec h
   have hk : k ≠ 0 := by
     rintro rfl
@@ -256,23 +261,17 @@ theorem fourGood_of_padicCheck {a b c : ℕ} (p m k va a' vb b' vc c' binv cinv 
     refine ⟨n.factorization p, n / p ^ n.factorization p,
       (Nat.ordProj_mul_ordCompl_eq_self n p).symm, Nat.not_dvd_ordCompl hp hn.ne', ?_⟩
     simp only [padicColour, vp_natCast]
-  refine ⟨fun n => ⟨padicColour p m k tbl n, padicColour_lt p m k tbl n⟩, ?_⟩
-  intro x y z hx hy hz hxy hyz heq
-  have hxy' : padicColour p m k tbl x = padicColour p m k tbl y := congrArg Fin.val hxy
-  have hyz' : padicColour p m k tbl y = padicColour p m k tbl z := congrArg Fin.val hyz
   obtain ⟨vx, ux, rfl, hux, hcx⟩ := key x hx
   obtain ⟨vy, uy, rfl, huy, hcy⟩ := key y hy
   obtain ⟨vz, uz, rfl, huz, hcz⟩ := key z hz
-  rw [hcx, hcy] at hxy'
-  rw [hcy, hcz] at hyz'
+  rw [hcx, hcy] at hxy
+  rw [hcy, hcz] at hyz
   have hnat : p ^ (va + vx) * (a' * ux) + p ^ (vb + vy) * (b' * uy)
       = p ^ (vc + vz) * (c' * uz) := by
-    have hint : ((p ^ (va + vx) * (a' * ux) + p ^ (vb + vy) * (b' * uy) : ℕ) : ℤ)
-        = ((p ^ (vc + vz) * (c' * uz) : ℕ) : ℤ) := by
-      push_cast
-      push_cast at heq
-      linear_combination heq
-    exact_mod_cast hint
+    calc p ^ (va + vx) * (a' * ux) + p ^ (vb + vy) * (b' * uy)
+        = p ^ va * a' * (p ^ vx * ux) + p ^ vb * b' * (p ^ vy * uy) := by ring
+      _ = p ^ vc * c' * (p ^ vz * uz) := heq
+      _ = p ^ (vc + vz) * (c' * uz) := by ring
   have hUA : ¬ p ∣ a' * ux := fun hd => (hp.dvd_mul.mp hd).elim ha' hux
   have hUB : ¬ p ∣ b' * uy := fun hd => (hp.dvd_mul.mp hd).elim hb' huy
   have hUC : ¬ p ∣ c' * uz := fun hd => (hp.dvd_mul.mp hd).elim hc' huz
@@ -286,18 +285,32 @@ theorem fourGood_of_padicCheck {a b c : ℕ} (p m k va a' vb b' vc c' binv cinv 
       (w := uz % p ^ k) (Nat.mod_lt _ hm) hd'lt (Nat.mod_lt _ hP) (Nat.mod_lt _ hP)).1.1
     rw [shift_mod hm (rfl : va + vx = va + vx), shift_mod hm hB, shift_mod_gap hm hC hd'm,
       unit_of_low hP hbinv hd'p (by rw [hU]; ring)] at h3
-    exact triOK_spec h3 mx my mz hxy' hyz'
+    exact triOK_spec h3 mx my mz hxy hyz
   · obtain ⟨d', hd'lt, hd'm, hd'p⟩ := exists_gap_rep p k d hm
     have h3 := (padicCore_spec hcore (r := (va + vx) % m) (d := d') (u := ux % p ^ k)
       (w := uy % p ^ k) (Nat.mod_lt _ hm) hd'lt (Nat.mod_lt _ hP) (Nat.mod_lt _ hP)).1.2
     rw [shift_mod hm (rfl : va + vx = va + vx), shift_mod hm hC, shift_mod_gap hm hB hd'm,
       unit_of_high_right hcinv hd'p (by rw [← hU]; ring)] at h3
-    exact triOK_spec h3 mx my mz hxy' hyz'
+    exact triOK_spec h3 mx my mz hxy hyz
   · obtain ⟨d', hd'lt, hd'm, hd'p⟩ := exists_gap_rep p k d hm
     have h3 := (padicCore_spec hcore (r := (vb + vy) % m) (d := d') (u := ux % p ^ k)
       (w := uy % p ^ k) (Nat.mod_lt _ hm) hd'lt (Nat.mod_lt _ hP) (Nat.mod_lt _ hP)).2
     rw [shift_mod hm (rfl : vb + vy = vb + vy), shift_mod hm hC, shift_mod_gap hm hA hd'm,
       unit_of_high_left hcinv hd'p (by rw [← hU]; ring)] at h3
-    exact triOK_spec h3 mx my mz hxy' hyz'
+    exact triOK_spec h3 mx my mz hxy hyz
+
+/-- A table that passes `padicCheck` gives a 4-colouring of `ℕ` without a monochromatic positive
+solution of `a x + b y = c z`. -/
+theorem fourGood_of_padicCheck {a b c : ℕ} (p m k va a' vb b' vc c' binv cinv : ℕ)
+    (tbl : List ℕ) (hp : p.Prime)
+    (h : padicCheck a b c p m k va a' vb b' vc c' binv cinv tbl = true) : FourGood a b c := by
+  refine ⟨fun n => ⟨padicColour p m k tbl n, padicColour_lt p m k tbl n⟩, ?_⟩
+  intro x y z hx hy hz hxy hyz heq
+  refine padicColour_not_monochromatic hp h hx hy hz (congrArg Fin.val hxy)
+    (congrArg Fin.val hyz) ?_
+  have hint : ((a * x + b * y : ℕ) : ℤ) = ((c * z : ℕ) : ℤ) := by
+    push_cast
+    linear_combination heq
+  exact_mod_cast hint
 
 end TruthMines.RadoBoundedness

@@ -31,8 +31,12 @@ $\gcd(a,b,c)=1$ that are not regular. There are 3,181.
   $4x+12y=7z$. They are the candidates for a 4-regular equation, and equally
   for a colouring of a kind not tried here.
 
-Nothing here is checked by Lean. The certificates are checked by the two
-programs below, which were written separately from the search.
+Lean checks the result for coefficients at most 8:
+`avoidsColoring_four_of_coeff_le_eight` in
+[TruthMines/RadoBoundedness/FourColours](../../TruthMines/RadoBoundedness/FourColours/Main.lean)
+(see [Lean proof](#lean-proof)). For larger coefficients the certificates are
+checked only by the two programs below, which were written separately from the
+search.
 
 ## Certificates
 
@@ -92,6 +96,29 @@ do not cover:
 - logarithmic colourings with a fitted base, for example $R=41/20$ and four
   cells for $x+8y=3z$;
 - tables on the classes $(v_2 \bmod 4,\ \text{unit} \bmod 4)$.
+
+## Lean proof
+
+For the 187 equations with coefficients at most 8, `gen_lean.py` writes
+`TruthMines/RadoBoundedness/FourColours/Certificates.lean` from
+`certificates.jsonl`:
+
+```sh
+python3 -B experiments/rado-three-variable-lower/gen_lean.py
+```
+
+Each of the 183 $p$-adic certificates becomes one theorem. Its proof applies
+the soundness theorem of `PadicClass.lean` to the colour table, and Lean's
+kernel evaluates the test on the table. The Lean test is not `verify_padic.py`:
+it lists two unit parts modulo $p^k$ and computes the third, which gives the
+same triples of classes. The generator runs the same test in Python before it
+writes the file.
+
+The four equations with logarithmic certificates, $3x+6y=z$, $7x+8y=z$,
+$x+8y=3z$ and $x+2y=6z$, are proved by hand in `LogClass.lean`. The Lean proofs
+use integer bases in place of the bases in `certificates.jsonl`: $R=3$ and
+$R=7$ with three cells for the first two, and $R=2$ with four cells for the
+other two.
 
 ## The open equations
 

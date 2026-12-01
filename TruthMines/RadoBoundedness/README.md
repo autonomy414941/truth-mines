@@ -67,8 +67,11 @@ upstream `FormalConjectures/GreensOpenProblems/21.lean`).
   `0 < a₁`, pure `ℕ` algebraic contradictions against the three `p`-adic product inequalities in all
   five remaining regimes, and the top-level theorems `avoidsColoring_sixteen`,
   `minColours_le_sixteen`, and `minColours_le_twentyFour`.
+- `TruthMines/RadoBoundedness/FourColours/`: four colours suffice when every coefficient has
+  absolute value at most 8 (see [Four colours for small coefficients](#four-colours-for-small-coefficients)).
 - `TruthMines/RadoBoundedness/Questions.lean`: Frontier declarations registered for `#frontier`:
-  - Settled: `RadoThreeVariableBoundSixteen` (`minColours a ≤ 16`).
+  - Settled: `RadoThreeVariableBoundSixteen` (`minColours a ≤ 16`),
+    `RadoThreeVariableFourColoursCoeffEight` (`minColours a ≤ 4` for coefficients up to 8).
   - Open: `RadoThreeVariableFourRegularExists` (`∃ a, ¬ RadoCondition a ∧ 5 ≤ minColours a`),
     `RadoThreeVariableBoundFifteen` (`∀ a, ¬ RadoCondition a → minColours a ≤ 15`).
 
@@ -96,6 +99,35 @@ The improvement from `24` to `16` comes from two structural tightenings over Fox
   inequality and AM–GM (`4 |a₂ + a₃| |a₁ + a₂ + a₃| ≤ a₁²` and
   `4 |a₁ + a₃| |a₁ + a₂ + a₃| ≤ a₂²`). Every remaining bounded-ratio band contradicts one of the
   other two prime-product inequalities by exact integer arithmetic.
+
+## Four Colours for Small Coefficients
+
+No non-regular equation with coefficients up to 8 is 4-regular:
+
+```lean
+theorem avoidsColoring_four_of_coeff_le_eight (a : Fin 3 → ℤ) (hb : ∀ i, a i ≠ 0 ∧ |a i| ≤ 8)
+    (ha : ¬ RadoCondition a) : AvoidsColoring a 4
+
+theorem minColours_le_four_of_coeff_le_eight (a : Fin 3 → ℤ) (hb : ∀ i, a i ≠ 0 ∧ |a i| ≤ 8)
+    (ha : ¬ RadoCondition a) : minColours a ≤ 4
+```
+
+The colourings come from the search in
+[experiments/rado-three-variable-lower](../../experiments/rado-three-variable-lower/README.md).
+The modules under `TruthMines/RadoBoundedness/FourColours/`:
+
+- `Basic.lean`: `FourGood a b c`, four colours for `a x + b y = c z`, and bookkeeping lemmas.
+- `PadicClass.lean`: colourings by the class `(v_p(n) mod m, (n / p ^ v_p(n)) mod p ^ k)` with a
+  colour table. `padicCheck` is a `Bool`-valued test on the table, and
+  `padicColour_not_monochromatic` proves that a table passing the test has no monochromatic
+  positive solution. The test is evaluated by Lean's kernel (`decide +kernel`).
+- `LogClass.lean`: the four equations `3x + 6y = z`, `7x + 8y = z`, `x + 2y = 6z` and
+  `x + 8y = 3z`, coloured by `Nat.log R n mod M` with `R ∈ {2, 3, 7}`.
+- `Certificates.lean`: one theorem `fourGood_a_b_c` for each of the 187 equations with
+  `1 ≤ a ≤ b ≤ 8`, `1 ≤ c ≤ 8`, `gcd(a, b, c) = 1` that are not regular. The file is written by
+  `experiments/rado-three-variable-lower/gen_lean.py`.
+- `Main.lean`: the reduction of an arbitrary coefficient triple to that list (sign, order, common
+  factor) and the two theorems above.
 
 ## Scope and Prior-Art Check
 
@@ -138,5 +170,9 @@ python3 tools/verify_lean.py --json \
 python3 tools/verify_lean.py --json \
   --theorem TruthMines.RadoBoundedness.radoThreeVariableBoundSixteen_proved \
   TruthMines/RadoBoundedness/Questions.lean
+python3 tools/verify_lean.py --json \
+  --theorem TruthMines.RadoBoundedness.avoidsColoring_four_of_coeff_le_eight \
+  --theorem TruthMines.RadoBoundedness.minColours_le_four_of_coeff_le_eight \
+  TruthMines/RadoBoundedness/FourColours/Main.lean
 printf "import TruthMines\n#frontier\n" | lake env lean --stdin
 ```

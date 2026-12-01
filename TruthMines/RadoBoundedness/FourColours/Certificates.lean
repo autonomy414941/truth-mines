@@ -752,7 +752,7 @@ theorem fourGood_8_8_7 : FourGood 8 8 7 :=
     [0, 0, 3, 2, 1] (by norm_num) (by decide +kernel)
 
 /-- The equations with first coefficient 1. -/
-def certTriples1 : List (ℕ × ℕ × ℕ) :=
+def certTriplesWithFirst1 : List (ℕ × ℕ × ℕ) :=
   [(1, 1, 3), (1, 1, 4), (1, 1, 5), (1, 1, 6), (1, 1, 7), (1, 1, 8), (1, 2, 4), (1, 2, 5),
     (1, 2, 6), (1, 2, 7), (1, 2, 8), (1, 3, 2), (1, 3, 5), (1, 3, 6), (1, 3, 7), (1, 3, 8),
     (1, 4, 2), (1, 4, 3), (1, 4, 6), (1, 4, 7), (1, 4, 8), (1, 5, 2), (1, 5, 3), (1, 5, 4),
@@ -760,7 +760,7 @@ def certTriples1 : List (ℕ × ℕ × ℕ) :=
     (1, 7, 3), (1, 7, 4), (1, 7, 5), (1, 7, 6), (1, 8, 2), (1, 8, 3), (1, 8, 4), (1, 8, 5),
     (1, 8, 6), (1, 8, 7)]
 
-theorem certTriples1_allFourGood : AllFourGood certTriples1 :=
+theorem certTriplesWithFirst1_allFourGood : AllFourGood certTriplesWithFirst1 :=
   allFourGood_cons fourGood_1_1_3 <|
   allFourGood_cons fourGood_1_1_4 <|
   allFourGood_cons fourGood_1_1_5 <|
@@ -806,13 +806,13 @@ theorem certTriples1_allFourGood : AllFourGood certTriples1 :=
   allFourGood_nil
 
 /-- The equations with first coefficient 2. -/
-def certTriples2 : List (ℕ × ℕ × ℕ) :=
+def certTriplesWithFirst2 : List (ℕ × ℕ × ℕ) :=
   [(2, 2, 1), (2, 2, 3), (2, 2, 5), (2, 2, 7), (2, 3, 1), (2, 3, 4), (2, 3, 6), (2, 3, 7),
     (2, 3, 8), (2, 4, 1), (2, 4, 3), (2, 4, 5), (2, 4, 7), (2, 5, 1), (2, 5, 3), (2, 5, 4),
     (2, 5, 6), (2, 5, 8), (2, 6, 1), (2, 6, 3), (2, 6, 5), (2, 6, 7), (2, 7, 1), (2, 7, 3),
     (2, 7, 4), (2, 7, 5), (2, 7, 6), (2, 7, 8), (2, 8, 1), (2, 8, 3), (2, 8, 5), (2, 8, 7)]
 
-theorem certTriples2_allFourGood : AllFourGood certTriples2 :=
+theorem certTriplesWithFirst2_allFourGood : AllFourGood certTriplesWithFirst2 :=
   allFourGood_cons fourGood_2_2_1 <|
   allFourGood_cons fourGood_2_2_3 <|
   allFourGood_cons fourGood_2_2_5 <|
@@ -848,14 +848,14 @@ theorem certTriples2_allFourGood : AllFourGood certTriples2 :=
   allFourGood_nil
 
 /-- The equations with first coefficient 3. -/
-def certTriples3 : List (ℕ × ℕ × ℕ) :=
+def certTriplesWithFirst3 : List (ℕ × ℕ × ℕ) :=
   [(3, 3, 1), (3, 3, 2), (3, 3, 4), (3, 3, 5), (3, 3, 7), (3, 3, 8), (3, 4, 1), (3, 4, 2),
     (3, 4, 5), (3, 4, 6), (3, 4, 8), (3, 5, 1), (3, 5, 2), (3, 5, 4), (3, 5, 6), (3, 5, 7),
     (3, 6, 1), (3, 6, 2), (3, 6, 4), (3, 6, 5), (3, 6, 7), (3, 6, 8), (3, 7, 1), (3, 7, 2),
     (3, 7, 4), (3, 7, 5), (3, 7, 6), (3, 7, 8), (3, 8, 1), (3, 8, 2), (3, 8, 4), (3, 8, 5),
     (3, 8, 6), (3, 8, 7)]
 
-theorem certTriples3_allFourGood : AllFourGood certTriples3 :=
+theorem certTriplesWithFirst3_allFourGood : AllFourGood certTriplesWithFirst3 :=
   allFourGood_cons fourGood_3_3_1 <|
   allFourGood_cons fourGood_3_3_2 <|
   allFourGood_cons fourGood_3_3_4 <|
@@ -893,12 +893,12 @@ theorem certTriples3_allFourGood : AllFourGood certTriples3 :=
   allFourGood_nil
 
 /-- The equations with first coefficient 4. -/
-def certTriples4 : List (ℕ × ℕ × ℕ) :=
+def certTriplesWithFirst4 : List (ℕ × ℕ × ℕ) :=
   [(4, 4, 1), (4, 4, 3), (4, 4, 5), (4, 4, 7), (4, 5, 1), (4, 5, 2), (4, 5, 3), (4, 5, 6),
     (4, 5, 7), (4, 5, 8), (4, 6, 1), (4, 6, 3), (4, 6, 5), (4, 6, 7), (4, 7, 1), (4, 7, 2),
     (4, 7, 3), (4, 7, 5), (4, 7, 6), (4, 7, 8), (4, 8, 1), (4, 8, 3), (4, 8, 5), (4, 8, 7)]
 
-theorem certTriples4_allFourGood : AllFourGood certTriples4 :=
+theorem certTriplesWithFirst4_allFourGood : AllFourGood certTriplesWithFirst4 :=
   allFourGood_cons fourGood_4_4_1 <|
   allFourGood_cons fourGood_4_4_3 <|
   allFourGood_cons fourGood_4_4_5 <|
@@ -926,13 +926,13 @@ theorem certTriples4_allFourGood : AllFourGood certTriples4 :=
   allFourGood_nil
 
 /-- The equations with first coefficient 5. -/
-def certTriples5 : List (ℕ × ℕ × ℕ) :=
+def certTriplesWithFirst5 : List (ℕ × ℕ × ℕ) :=
   [(5, 5, 1), (5, 5, 2), (5, 5, 3), (5, 5, 4), (5, 5, 6), (5, 5, 7), (5, 5, 8), (5, 6, 1),
     (5, 6, 2), (5, 6, 3), (5, 6, 4), (5, 6, 7), (5, 6, 8), (5, 7, 1), (5, 7, 2), (5, 7, 3),
     (5, 7, 4), (5, 7, 6), (5, 7, 8), (5, 8, 1), (5, 8, 2), (5, 8, 3), (5, 8, 4), (5, 8, 6),
     (5, 8, 7)]
 
-theorem certTriples5_allFourGood : AllFourGood certTriples5 :=
+theorem certTriplesWithFirst5_allFourGood : AllFourGood certTriplesWithFirst5 :=
   allFourGood_cons fourGood_5_5_1 <|
   allFourGood_cons fourGood_5_5_2 <|
   allFourGood_cons fourGood_5_5_3 <|
@@ -961,11 +961,11 @@ theorem certTriples5_allFourGood : AllFourGood certTriples5 :=
   allFourGood_nil
 
 /-- The equations with first coefficient 6. -/
-def certTriples6 : List (ℕ × ℕ × ℕ) :=
+def certTriplesWithFirst6 : List (ℕ × ℕ × ℕ) :=
   [(6, 6, 1), (6, 6, 5), (6, 6, 7), (6, 7, 1), (6, 7, 2), (6, 7, 3), (6, 7, 4), (6, 7, 5),
     (6, 7, 8), (6, 8, 1), (6, 8, 3), (6, 8, 5), (6, 8, 7)]
 
-theorem certTriples6_allFourGood : AllFourGood certTriples6 :=
+theorem certTriplesWithFirst6_allFourGood : AllFourGood certTriplesWithFirst6 :=
   allFourGood_cons fourGood_6_6_1 <|
   allFourGood_cons fourGood_6_6_5 <|
   allFourGood_cons fourGood_6_6_7 <|
@@ -982,11 +982,11 @@ theorem certTriples6_allFourGood : AllFourGood certTriples6 :=
   allFourGood_nil
 
 /-- The equations with first coefficient 7. -/
-def certTriples7 : List (ℕ × ℕ × ℕ) :=
+def certTriplesWithFirst7 : List (ℕ × ℕ × ℕ) :=
   [(7, 7, 1), (7, 7, 2), (7, 7, 3), (7, 7, 4), (7, 7, 5), (7, 7, 6), (7, 7, 8), (7, 8, 1),
     (7, 8, 2), (7, 8, 3), (7, 8, 4), (7, 8, 5), (7, 8, 6)]
 
-theorem certTriples7_allFourGood : AllFourGood certTriples7 :=
+theorem certTriplesWithFirst7_allFourGood : AllFourGood certTriplesWithFirst7 :=
   allFourGood_cons fourGood_7_7_1 <|
   allFourGood_cons fourGood_7_7_2 <|
   allFourGood_cons fourGood_7_7_3 <|
@@ -1003,10 +1003,10 @@ theorem certTriples7_allFourGood : AllFourGood certTriples7 :=
   allFourGood_nil
 
 /-- The equations with first coefficient 8. -/
-def certTriples8 : List (ℕ × ℕ × ℕ) :=
+def certTriplesWithFirst8 : List (ℕ × ℕ × ℕ) :=
   [(8, 8, 1), (8, 8, 3), (8, 8, 5), (8, 8, 7)]
 
-theorem certTriples8_allFourGood : AllFourGood certTriples8 :=
+theorem certTriplesWithFirst8_allFourGood : AllFourGood certTriplesWithFirst8 :=
   allFourGood_cons fourGood_8_8_1 <|
   allFourGood_cons fourGood_8_8_3 <|
   allFourGood_cons fourGood_8_8_5 <|
@@ -1015,14 +1015,14 @@ theorem certTriples8_allFourGood : AllFourGood certTriples8 :=
 
 /-- The 187 equations of this file. -/
 def certTriples : List (ℕ × ℕ × ℕ) :=
-  certTriples1 ++
-    certTriples2 ++
-    certTriples3 ++
-    certTriples4 ++
-    certTriples5 ++
-    certTriples6 ++
-    certTriples7 ++
-    certTriples8
+  certTriplesWithFirst1 ++
+    certTriplesWithFirst2 ++
+    certTriplesWithFirst3 ++
+    certTriplesWithFirst4 ++
+    certTriplesWithFirst5 ++
+    certTriplesWithFirst6 ++
+    certTriplesWithFirst7 ++
+    certTriplesWithFirst8
 
 theorem certTriples_allFourGood : AllFourGood certTriples :=
   allFourGood_append (
@@ -1032,13 +1032,13 @@ theorem certTriples_allFourGood : AllFourGood certTriples :=
   allFourGood_append (
   allFourGood_append (
   allFourGood_append (
-  certTriples1_allFourGood)
-  certTriples2_allFourGood)
-  certTriples3_allFourGood)
-  certTriples4_allFourGood)
-  certTriples5_allFourGood)
-  certTriples6_allFourGood)
-  certTriples7_allFourGood)
-  certTriples8_allFourGood
+  certTriplesWithFirst1_allFourGood)
+  certTriplesWithFirst2_allFourGood)
+  certTriplesWithFirst3_allFourGood)
+  certTriplesWithFirst4_allFourGood)
+  certTriplesWithFirst5_allFourGood)
+  certTriplesWithFirst6_allFourGood)
+  certTriplesWithFirst7_allFourGood)
+  certTriplesWithFirst8_allFourGood
 
 end TruthMines.RadoBoundedness
