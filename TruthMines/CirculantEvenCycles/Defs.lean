@@ -220,7 +220,7 @@ theorem ecdIndex_eq_of_iso {V W : Type*} [Fintype V] [Fintype W]
   · rintro ⟨n, rfl, hn⟩
     exact ⟨n, rfl, hasKEcd_of_iso e.symm hn⟩
 
-/-! ### Local `k`-ecd colouring characterization (Proposition 2) -/
+/-! ### Sufficiency of local `k`-ecd colourings (Proposition 2) -/
 
 /-- A `2k`-edge-colouring `f : Sym2 V → Fin (2 * k)` is a local `k`-ecd colouring of `G`
 if for every vertex `v` and colour class `i : Fin k`, either `v` is incident to no edge
@@ -307,6 +307,8 @@ private def walkLiftCompSubgraph {V : Type*} {H : SimpleGraph V}
     .cons ⟨hab, hu⟩
       (walkLiftCompSubgraph p' ((ConnectedComponent.sound hab.reachable).symm.trans hu))
 
+/-- Sufficiency direction of Proposition 2 (`arXiv:2611.41240v1`): any local `k`-ecd colouring
+of a finite simple graph `G` yields a `k`-ecd of `G`. -/
 theorem isKEcdColoring_imp_hasKEcd {V : Type*} [Fintype V] {G : SimpleGraph V} {k : ℕ}
     {f : Sym2 V → Fin (2 * k)} (hf : IsKEcdColoring G k f) : HasKEcd G k := by
   classical

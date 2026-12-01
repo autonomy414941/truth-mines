@@ -621,20 +621,34 @@ def verify_k5_has_no_ecd() -> tuple[bool, int]:
     return (not has_ecd), len(cycle_list)
 
 
+def _remap_merged_color(col: int, factor_idx: int) -> int:
+    """Map class 2 of factor_idx into merged class 0 and classes 0..1 into disjoint slots."""
+    cls = col // 2
+    par = col % 2
+    if cls == 2:
+        return par
+    return 2 * (1 + 2 * factor_idx + cls) + par
+
+
 def verify_rotation_merging_instance(n: int, gens: list[int]) -> tuple[bool, str]:
     """Construct and verify a (2r + 1)-ecd colouring of C_n(gens) by rotation merging.
 
     Assumes n is odd, len(gens) = 2r, every generator is in (0, n / 2) and coprime to n,
     and n > 64 * (r - 1). Checks Proposition 2 at every vertex across all 2r + 1 classes.
     """
-    assert n >= 7 and n % 2 == 1
-    assert len(gens) % 2 == 0 and len(gens) >= 2
+    if not (n >= 7 and n % 2 == 1):
+        return False, f"expected odd n >= 7, got {n}"
+    if not (len(gens) % 2 == 0 and len(gens) >= 2):
+        return False, f"expected an even nonzero number of generators, got {gens}"
     r = len(gens) // 2
-    assert n > 64 * (r - 1)
+    if not (n > 64 * (r - 1)):
+        return False, f"order {n} does not satisfy n > 64 * (r - 1) for r = {r}"
     ordered = sorted(gens)
-    assert len(set(ordered)) == 2 * r
+    if len(set(ordered)) != 2 * r:
+        return False, f"duplicate generators in {gens}"
     for g in ordered:
-        assert 0 < g and 2 * g < n and gcd(g, n) == 1
+        if not (0 < g and 2 * g < n and gcd(g, n) == 1):
+            return False, f"invalid invertible generator {g} for n = {n}"
 
     # Solve each consecutive pair and find greedy disjoint shifts for their third-class supports.
     used_support: set[int] = set()
@@ -647,12 +661,11 @@ def verify_rotation_merging_instance(n: int, gens: list[int]) -> tuple[bool, str
         ok, supp_size, msg = verify_circulant_four_coloring(n, a, b, f_a, f_b)
         if not ok or supp_size > 8:
             return False, f"factor ({a},{b}) failed: {msg}, supp={supp_size}"
-        supp = {
-            v
-            for v in range(n)
-            if 4 in (f_a((v - a) % n), f_a(v), f_b((v - b) % n), f_b(v))
-            or 5 in (f_a((v - a) % n), f_a(v), f_b((v - b) % n), f_b(v))
-        }
+        supp = set()
+        for v in range(n):
+            incident_cols = (f_a((v - a) % n), f_a(v), f_b((v - b) % n), f_b(v))
+            if 4 in incident_cols or 5 in incident_cols:
+                supp.add(v)
         shift = None
         for delta in range(n):
             shifted = {(v + delta) % n for v in supp}
@@ -663,19 +676,12 @@ def verify_rotation_merging_instance(n: int, gens: list[int]) -> tuple[bool, str
         if shift is None:
             return False, f"no disjoint shift found for factor {t} of C_{n}({ordered})"
 
-        def remap(col: int, factor_idx: int) -> int:
-            cls = col // 2
-            par = col % 2
-            if cls == 2:
-                return par  # merged class 0
-            return 2 * (1 + 2 * factor_idx + cls) + par
-
         for v in range(n):
             u = (v - shift) % n
             ea = (min(v, (v + a) % n), max(v, (v + a) % n))
             eb = (min(v, (v + b) % n), max(v, (v + b) % n))
-            merged_edge_colors[ea] = remap(f_a(u), t)
-            merged_edge_colors[eb] = remap(f_b(u), t)
+            merged_edge_colors[ea] = _remap_merged_color(f_a(u), t)
+            merged_edge_colors[eb] = _remap_merged_color(f_b(u), t)
 
     # Check Proposition 2 across all vertices and all K = 2r + 1 classes.
     incident: list[list[int]] = [[] for _ in range(n)]
@@ -694,19 +700,22 @@ def verify_rotation_merging_instance(n: int, gens: list[int]) -> tuple[bool, str
     return True, "ok"
 
 
-def verify_rotation_merging_samples() -> int:
+ROTATION_MERGING_SAMPLES: tuple[tuple[int, list[int]], ...] = (
+    (65, [1, 2, 3, 4]),
+    (67, [1, 5, 11, 23]),
+    (73, [2, 9, 17, 31]),
+    (131, [1, 5, 13, 21, 37, 51]),
+    (137, [2, 7, 19, 29, 43, 61]),
+)
+
+
+def verify_rotation_merging_samples() -> list[tuple[int, list[int], bool, str]]:
     """Verify rotation merging on sample 4r-regular invertible circulants (r = 2, 3)."""
-    samples = [
-        (65, [1, 2, 3, 4]),
-        (67, [1, 5, 11, 23]),
-        (73, [2, 9, 17, 31]),
-        (131, [1, 5, 13, 21, 37, 51]),
-        (137, [2, 7, 19, 29, 43, 61]),
-    ]
-    for n, gens in samples:
+    results: list[tuple[int, list[int], bool, str]] = []
+    for n, gens in ROTATION_MERGING_SAMPLES:
         ok, msg = verify_rotation_merging_instance(n, gens)
-        assert ok, msg
-    return len(samples)
+        results.append((n, gens, ok, msg))
+    return results
 
 
 def verify_all_odd_circulants(max_n: int = 85) -> tuple[int, int, int]:
@@ -722,10 +731,12 @@ def verify_all_odd_circulants(max_n: int = 85) -> tuple[int, int, int]:
                 total += 1
                 f_a, f_b = solve_circulant_four(n, a, b)
                 ok, supp3, msg = verify_circulant_four_coloring(n, a, b, f_a, f_b)
-                assert ok, msg
+                if not ok:
+                    raise ValueError(msg)
                 if gcd(a, n) == 1 and gcd(b, n) == 1:
                     invertible_count += 1
-                    assert supp3 <= 8, f"C_{n}({a},{b}) had support {supp3} > 8"
+                    if supp3 > 8:
+                        raise ValueError(f"C_{n}({a},{b}) had support {supp3} > 8")
                     if supp3 > max_invertible_supp:
                         max_invertible_supp = supp3
     return total, invertible_count, max_invertible_supp
@@ -734,13 +745,17 @@ def verify_all_odd_circulants(max_n: int = 85) -> tuple[int, int, int]:
 def main() -> None:
     total, inv_cnt, max_supp = verify_all_odd_circulants(85)
     no_ecd, num_k5_cycles = verify_k5_has_no_ecd()
-    assert no_ecd and num_k5_cycles == 15
-    rm_cnt = verify_rotation_merging_samples()
+    if not (no_ecd and num_k5_cycles == 15):
+        raise ValueError(f"unexpected K_5 check result: no_ecd={no_ecd}, cycles={num_k5_cycles}")
+    rm_results = verify_rotation_merging_samples()
+    for n, gens, ok, msg in rm_results:
+        if not ok:
+            raise ValueError(f"rotation-merging sample C_{n}({gens}) failed: {msg}")
     print(
         f"Verified all {total} connected simple 4-regular odd-order circulants "
         f"(7 <= n <= 85): 0 failures; {inv_cnt} invertible pairs all have third-class support <= {max_supp}; "
         f"K_5 non-existence confirmed across all {num_k5_cycles} simple even cycles; "
-        f"{rm_cnt} rotation-merging 4r-regular samples verified."
+        f"{len(rm_results)} rotation-merging 4r-regular samples verified."
     )
 
 

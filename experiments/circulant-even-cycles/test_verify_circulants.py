@@ -5,6 +5,7 @@ import sys
 import unittest
 from math import gcd
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import verify_circulants as vc
@@ -18,35 +19,73 @@ class TestVerifyCirculants(unittest.TestCase):
         self.assertLessEqual(max_supp, 8)
 
     def test_all_branches_of_invertible_and_torus(self) -> None:
-        # Cover every invertible and twisted-torus branch:
-        #   invertible: rect_coloring k=1 (7,1,2), rect_coloring k=2 with s=2 (9,1,2),
-        #               rect_coloring k=2 with 2t>n (17,1,4), rect_coloring k=2 swapped (13,1,4),
-        #               rect_coloring k=2 with s odd and 2t<n (11,1,3),
-        #               two_quads_coloring with 3u<n (43,1,5) and 3u>n (13,1,5).
-        #   twisted torus: unit-predecessor twist (9,1,3), width-five twist (15,2,3),
-        #                  coprime shift (21,2,3), coprime half-shift (27,3,4),
-        #                  coprime unit-shift (33,3,4), untwisted grid (15,3,5),
-        #                  composite twist (45,3,5) and (45,5,9).
-        samples = [
-            (7, 1, 2),
-            (9, 1, 2),
-            (17, 1, 4),
-            (13, 1, 4),
-            (11, 1, 3),
-            (43, 1, 5),
-            (13, 1, 5),
-            (9, 1, 3),
-            (15, 2, 3),
-            (21, 2, 3),
-            (27, 3, 4),
-            (33, 3, 4),
-            (15, 3, 5),
-            (45, 3, 5),
-            (45, 5, 9),
+        # Each tuple is (n, a, b, expected_constructor_name, check_args_fn).
+        # Wrapping every constructor confirms at runtime that all 16 sub-branches execute.
+        branch_samples = [
+            # Invertible branches:
+            (7, 1, 2, "rect_coloring", lambda args: args[3] == 1),
+            (9, 1, 2, "rect_coloring", lambda args: args[1] == 4 and args[3] == 2),
+            (17, 1, 4, "rect_coloring", lambda args: args[1] == 4 and 2 * args[2] > args[0] and args[3] == 2),
+            (11, 1, 4, "rect_coloring", lambda args: args[1] == 3 and args[2] == 4 and args[3] == 2),
+            (11, 1, 3, "rect_coloring", lambda args: args[1] == 3 and 2 * args[2] < args[0] and args[3] == 2),
+            (23, 1, 9, "two_quads_coloring", lambda args: 3 * (args[0] - args[2]) < args[0]),
+            (13, 1, 5, "two_quads_coloring", lambda args: 3 * (args[0] - args[2]) > args[0]),
+            # Twisted-torus branches:
+            (9, 1, 3, "torus_unit_pred_twist", lambda args: True),
+            (15, 2, 3, "torus_width_five_twist", lambda args: True),
+            (21, 2, 3, "torus_coprime_shift", lambda args: args[4] == 0),
+            (33, 3, 4, "torus_coprime_shift", lambda args: args[4] == 1),
+            (39, 3, 5, "torus_coprime_shift", lambda args: args[4] == args[0] // args[2] and args[4] >= 2),
+            (27, 3, 4, "torus_coprime_half_shift", lambda args: True),
+            (33, 3, 8, "torus_coprime_unit_shift", lambda args: True),
+            (15, 3, 5, "torus_untwisted", lambda args: True),
+            (45, 3, 5, "torus_composite_twist", lambda args: True),
         ]
-        for n, a, b in samples:
+        constructors = (
+            "rect_coloring",
+            "two_quads_coloring",
+            "torus_unit_pred_twist",
+            "torus_width_five_twist",
+            "torus_coprime_shift",
+            "torus_coprime_half_shift",
+            "torus_coprime_unit_shift",
+            "torus_untwisted",
+            "torus_composite_twist",
+        )
+        for n, a, b, expected_ctor, check_args in branch_samples:
             self.assertEqual(gcd(n, gcd(a, b)), 1)
-            f_a, f_b = vc.solve_circulant_four(n, a, b)
+            calls: list[tuple[str, tuple[int, ...]]] = []
+
+            def make_wrapper(name: str, orig):
+                def wrapped(*args):
+                    calls.append((name, args))
+                    return orig(*args)
+
+                return wrapped
+
+            patches = [
+                patch.object(vc, name, make_wrapper(name, getattr(vc, name)))
+                for name in constructors
+            ]
+            for p in patches:
+                p.start()
+            try:
+                f_a, f_b = vc.solve_circulant_four(n, a, b)
+            finally:
+                for p in patches:
+                    p.stop()
+
+            self.assertEqual(len(calls), 1, f"C_{n}({a},{b}) made unexpected calls: {calls}")
+            called_name, called_args = calls[0]
+            self.assertEqual(
+                called_name,
+                expected_ctor,
+                f"C_{n}({a},{b}) called {called_name} instead of {expected_ctor}",
+            )
+            self.assertTrue(
+                check_args(called_args),
+                f"C_{n}({a},{b}) called {called_name} with unexpected args {called_args}",
+            )
             ok, supp3, msg = vc.verify_circulant_four_coloring(n, a, b, f_a, f_b)
             self.assertTrue(ok, msg)
             if gcd(a, n) == 1 and gcd(b, n) == 1:
@@ -58,8 +97,10 @@ class TestVerifyCirculants(unittest.TestCase):
         self.assertEqual(num_cycles, 15)
 
     def test_rotation_merging_samples(self) -> None:
-        count = vc.verify_rotation_merging_samples()
-        self.assertGreaterEqual(count, 5)
+        results = vc.verify_rotation_merging_samples()
+        self.assertGreaterEqual(len(results), 5)
+        for n, gens, ok, msg in results:
+            self.assertTrue(ok, f"C_{n}({gens}) failed: {msg}")
 
 
 if __name__ == "__main__":
