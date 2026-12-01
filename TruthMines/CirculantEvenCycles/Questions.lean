@@ -33,10 +33,11 @@ theorem circulantFourOddClassification_proved : CirculantFourOddClassification :
     circulantFour_odd_complete_classification hodd ha hab hb hconn
 
 /-- **Universal third-class support bound for invertible 4-regular odd-order circulants**
-(strengthening Theorem 19 of `arXiv:2611.41240v1` to all invertible pairs of either parity):
-every connected simple 4-regular circulant `C_n(a, b)` of odd order `n ≥ 7` with `Coprime a n`
-and `Coprime b n` admits a 3-ecd colouring whose third colour class has vertex support of
-cardinality at most `8`. -/
+(extending the 3-ecd and index-3 conclusion of Theorem 19 of `arXiv:2611.41240v1` to all
+invertible pairs of either parity, with support bound `8` in general and `4` in the same-parity
+case via `rectOneColoring`): every connected simple 4-regular circulant `C_n(a, b)` of odd order
+`n ≥ 7` with `Coprime a n` and `Coprime b n` admits a 3-ecd colouring whose third colour class
+has vertex support of cardinality at most `8`. -/
 @[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulantFour_invertible_hasThreeEcd_support_le_eight"]
 def CirculantFourInvertibleSupportEight : Prop :=
   ∀ (n a b : ℕ) [NeZero n],
@@ -100,7 +101,12 @@ def CirculantFourROddConjecture : Prop :=
 /-- **Universal bounded third-class support for all connected 4-regular odd-order circulants**:
 does there exist a universal constant `B : ℕ` such that every connected simple 4-regular
 odd-order circulant `C_n(a, b)` with `7 ≤ n` (including non-invertible pairs) admits a 3-ecd
-colouring whose third colour class has vertex support of cardinality at most `B`? -/
+colouring whose third colour class has vertex support of cardinality at most `B`?
+A positive answer would extend rotation merging (`circulant_four_r_paired_small_support_ecdIndex`)
+to any odd-order `4r`-regular circulant whose generators can be paired into connected 4-regular
+factors when `n > B^2 * (r - 1)`; note that full `r ≥ 2` Conjecture 5 also covers connected
+`4r`-regular circulants whose individual generator pairs may be disconnected (for instance,
+`C_15(3, 6)` is a disjoint union of three copies of `K_5`). -/
 @[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "classSupport"]
 def CirculantFourUniversalBoundedSupport : Prop :=
   ∃ B : ℕ, ∀ (n a b : ℕ) [NeZero n],

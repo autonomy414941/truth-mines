@@ -169,7 +169,7 @@ theorem circulantFour_odd_hasThreeEcd {n a b : ℕ} [NeZero n]
     HasKEcd (circulantFour n a b) 3 := by
   by_cases hinv : Nat.Coprime a n ∧ Nat.Coprime b n
   · exact circulantFour_invertible_hasThreeEcd hodd hn ha hab hb hinv.1 hinv.2
-  · exact circulantFour_noninvertible_hasThreeEcd hodd hn ha hab hb hconn hinv
+  · exact circulantFour_noninvertible_hasThreeEcd hodd ha hab hb hconn hinv
 
 /-- Every connected simple 4-regular circulant graph `C_n(a, b)` of odd order `n ≥ 7`
 has ecd index `3`. -/

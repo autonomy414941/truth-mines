@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
 """Exact finite checks for circulant even cycle decompositions (arXiv:2611.41240v1).
 
-Verifies the O(1) closed-form 3-ecd colourings used in TruthMines/CirculantEvenCycles/:
+Verifies the closed-form 3-ecd colourings used in TruthMines/CirculantEvenCycles/:
   1. Invertible 4-regular circulants C_n(a, b) (odd n >= 7, gcd(a, n) = gcd(b, n) = 1),
-     with third colour class support cardinality at most 8 (rect_k1, rect_k2, two_quads).
+     with third colour class support cardinality at most 8 (rect_coloring for k in {1, 2},
+     and two_quads_coloring).
   2. Non-invertible connected 4-regular circulants C_n(a, b) (odd n >= 7, gcd(n, a, b) = 1),
-     via the twisted-torus isomorphism and Cases 2a, 2b, 2c (alpha/beta/gamma), 3, and 4.
-  3. Exact verification of K_5 = C_5(1, 2) having no ecd and of the rotation-merging
-     support bound n > 64 * (r - 1) on sample 4r-regular circulants.
+     via the twisted-torus isomorphism and the five twisted-torus regimes (unit-predecessor
+     twist, width-five twist, coprime shift/half-shift/unit-shift, untwisted grid, and
+     composite twist).
+  3. Exhaustive check that K_5 = C_5(1, 2) admits no even cycle decomposition, and explicit
+     rotation-merging verification on sample 4r-regular invertible circulants with
+     n > 64 * (r - 1).
 """
 from __future__ import annotations
 
+from itertools import combinations, permutations
 from math import gcd
 from typing import Callable
 
@@ -156,10 +161,9 @@ def solve_invertible(n: int, a: int, b: int) -> tuple[Callable[[int], int], Call
     s = s_raw
     t = pow(s, -1, n)
 
-    # Choose canonical normalized model C_n(1, S) and isomorphism phi(v) from C_n(a, b) to C_n(1, S).
     if s % 2 == t % 2:
         f1, fs = rect_coloring(n, s, t, 1)
-        # Map v -> (v * a_inv) % n sends +a -> +1, +sign_b*b -> +s
+
         def f_a(v: int) -> int:
             return f1((v * a_inv) % n)
 
@@ -171,16 +175,12 @@ def solve_invertible(n: int, a: int, b: int) -> tuple[Callable[[int], int], Call
 
     if s % 2 == 0 and t % 2 == 1:
         if s == 2:
-            # Normalize via b' = -b (if sign_b=-1) -> S = (n-1)/2, T = n-2; map v -> (v * (-b_eff)^{-1})?
-            # Easier: (sign_b * b) = 2 * a (mod n), so a = ((n+1)/2) * (sign_b * b) = -((n-1)/2) * (sign_b * b).
-            # Setting unit u_map = (sign_b * b)^{-1} mod n: step (sign_b*b) -> +1, step (-a) -> +((n-1)/2).
             S, T = (n - 1) // 2, n - 2
             f1, fs = rect_coloring(n, S, T, 2)
             b_eff = (sign_b * b) % n
             b_inv = pow(b_eff, -1, n)
 
             def f_a(v: int) -> int:
-                # edge (v, v + a) has u(v + a) = u(v) - S -> starts at u(v) - S
                 return fs(((v * b_inv) - S) % n)
 
             def f_b(v: int) -> int:
@@ -201,7 +201,6 @@ def solve_invertible(n: int, a: int, b: int) -> tuple[Callable[[int], int], Call
 
             return f_a, f_b
 
-        # 2 * t < n: swap generators so step (sign_b * b) -> +1, step a -> +t
         f1, fs = rect_coloring(n, t, s, 2)
         b_eff = (sign_b * b) % n
         b_inv = pow(b_eff, -1, n)
@@ -215,7 +214,6 @@ def solve_invertible(n: int, a: int, b: int) -> tuple[Callable[[int], int], Call
 
         return f_a, f_b
 
-    # s odd, t even
     if 2 * t < n:
         f1, fs = rect_coloring(n, s, t, 2)
     else:
@@ -231,8 +229,10 @@ def solve_invertible(n: int, a: int, b: int) -> tuple[Callable[[int], int], Call
     return f_a, f_b
 
 
-def torus_case2a(L: int, d: int) -> tuple[Callable[[int, int], int], Callable[[int, int], int]]:
-    """s = L - 1 (odd L >= 3, odd d >= 3)."""
+def torus_unit_pred_twist(
+    L: int, d: int
+) -> tuple[Callable[[int, int], int], Callable[[int, int], int]]:
+    """Unit-predecessor twist s = L - 1 (odd L >= 3, odd d >= 3)."""
     def fH(x: int, y: int) -> int:
         return 4 if x == 0 else 2 * (x % 2)
 
@@ -251,8 +251,10 @@ def torus_case2a(L: int, d: int) -> tuple[Callable[[int, int], int], Callable[[i
     return fH, fV
 
 
-def torus_case2b(d: int) -> tuple[Callable[[int, int], int], Callable[[int, int], int]]:
-    """L = 5, s = 2 (odd d >= 3)."""
+def torus_width_five_twist(
+    d: int,
+) -> tuple[Callable[[int, int], int], Callable[[int, int], int]]:
+    """Width-five twist L = 5, s = 2 (odd d >= 3)."""
     def fH(x: int, y: int) -> int:
         x0 = y if y < 3 else 3
         if x == x0:
@@ -283,10 +285,10 @@ def torus_case2b(d: int) -> tuple[Callable[[int, int], int], Callable[[int, int]
     return fH, fV
 
 
-def torus_case2c_alpha(
+def torus_coprime_shift(
     L: int, d: int, s: int, t: int, a: int
 ) -> tuple[Callable[[int, int], int], Callable[[int, int], int]]:
-    """L >= 7, 2 <= s <= (L - 1) // 2, gcd(s, L) = 1, xm = a * s mod L."""
+    """Coprime twist shift construction (L >= 7, 2 <= s <= (L - 1) // 2, gcd(s, L) = 1, xm = a * s mod L)."""
     xm = (a * s) % L
     r0 = ((a + 1) * s) % L
 
@@ -324,8 +326,10 @@ def torus_case2c_alpha(
     return fH, fV
 
 
-def torus_case2c_beta(L: int, d: int) -> tuple[Callable[[int, int], int], Callable[[int, int], int]]:
-    """L >= 9, L = 1 (mod 4), s = (L - 1) // 2, t = L - 2."""
+def torus_coprime_half_shift(
+    L: int, d: int
+) -> tuple[Callable[[int, int], int], Callable[[int, int], int]]:
+    """Half-shift boundary coprime twist (L >= 9, L = 1 mod 4, s = (L - 1) // 2, t = L - 2)."""
     s = (L - 1) // 2
     t = L - 2
     r0 = s - 1
@@ -360,10 +364,10 @@ def torus_case2c_beta(L: int, d: int) -> tuple[Callable[[int, int], int], Callab
     return fH, fV
 
 
-def torus_case2c_gamma(
+def torus_coprime_unit_shift(
     L: int, d: int, s: int, t: int
 ) -> tuple[Callable[[int, int], int], Callable[[int, int], int]]:
-    """L >= 7, s odd, t even, s * t = L + 1."""
+    """Unit-shift boundary coprime twist (L >= 7, s odd, t even, s * t = L + 1)."""
     r0 = s + 1
 
     def fH(x: int, y: int) -> int:
@@ -396,8 +400,10 @@ def torus_case2c_gamma(
     return fH, fV
 
 
-def torus_case3(L: int, d: int) -> tuple[Callable[[int, int], int], Callable[[int, int], int]]:
-    """s = 0, odd d > L >= 3."""
+def torus_untwisted(
+    L: int, d: int
+) -> tuple[Callable[[int, int], int], Callable[[int, int], int]]:
+    """Untwisted grid s = 0 (odd d > L >= 3)."""
     def fH(x: int, y: int) -> int:
         if y < L:
             if x == y:
@@ -421,10 +427,10 @@ def torus_case3(L: int, d: int) -> tuple[Callable[[int, int], int], Callable[[in
     return fH, fV
 
 
-def torus_case4(
+def torus_composite_twist(
     L: int, d: int, d2: int, s: int
 ) -> tuple[Callable[[int, int], int], Callable[[int, int], int]]:
-    """d > d2 >= 3 odd, d2 = gcd(s, L), s != 0, 1 <= s // d2 <= (L // d2 - 1) // 2."""
+    """Composite twist (d > d2 >= 3 odd, d2 = gcd(s, L), s != 0, 1 <= s // d2 <= (L // d2 - 1) // 2)."""
     q = L // d2
     sp = s // d2
     tp = pow(sp, -1, q)
@@ -498,31 +504,31 @@ def solve_twisted_torus(L: int, d: int, s: int) -> tuple[Callable[[int, int], in
     d2 = gcd(s, L)
     if s == 0:
         assert d > L
-        return torus_case3(L, d)
+        return torus_untwisted(L, d)
     if s == L - 1:
-        return torus_case2a(L, d)
+        return torus_unit_pred_twist(L, d)
     if d2 == 1:
         assert 1 <= s <= (L - 1) // 2
         if s == 1:
             raise ValueError("Flip b -> -b so s = L - 1 before calling solve_twisted_torus")
         if L == 5 and s == 2:
-            return torus_case2b(d)
+            return torus_width_five_twist(d)
         t = pow(s, -1, L)
         if s % 2 == t % 2:
-            return torus_case2c_alpha(L, d, s, t, 0)
+            return torus_coprime_shift(L, d, s, t, 0)
         if s % 2 == 0:
             if 2 * s < L - 1:
-                return torus_case2c_alpha(L, d, s, t, 1)
-            return torus_case2c_beta(L, d)
+                return torus_coprime_shift(L, d, s, t, 1)
+            return torus_coprime_half_shift(L, d)
         if s * t == L + 1:
-            return torus_case2c_gamma(L, d, s, t)
-        return torus_case2c_alpha(L, d, s, t, L // s)
+            return torus_coprime_unit_shift(L, d, s, t)
+        return torus_coprime_shift(L, d, s, t, L // s)
     assert d > d2 >= 3 and s <= L // 2
-    return torus_case4(L, d, d2, s)
+    return torus_composite_twist(L, d, d2, s)
 
 
 def solve_circulant_four(n: int, a: int, b: int) -> tuple[Callable[[int], int], Callable[[int], int]]:
-    """Construct an explicit 3-ecd colouring for ANY connected simple C_n(a, b) with odd n >= 7."""
+    """Construct an explicit 3-ecd colouring for any connected simple C_n(a, b) with odd n >= 7."""
     assert n >= 7 and n % 2 == 1
     assert 0 < a < b < n / 2
     assert gcd(n, gcd(a, b)) == 1
@@ -530,7 +536,6 @@ def solve_circulant_four(n: int, a: int, b: int) -> tuple[Callable[[int], int], 
     if d1 == 1 and d2 == 1:
         return solve_invertible(n, a, b)
 
-    # WLOG swap so d >= d_other
     swapped = False
     ga, gb = a, b
     if d1 < d2:
@@ -539,11 +544,8 @@ def solve_circulant_four(n: int, a: int, b: int) -> tuple[Callable[[int], int], 
         swapped = True
     d = d1
     L = n // d
-    # Compute s in [0, L) with d * gb = s * ga (mod n)
     a0 = ga // d
-    b_mod_L = ((gb % L) * pow(a0, -1, L)) % L
-    # Check: d * gb = d * (a0 * b_mod_L) = b_mod_L * (d * a0) = b_mod_L * ga (mod d * L = n)
-    s = b_mod_L
+    s = ((gb % L) * pow(a0, -1, L)) % L
     assert (d * gb - s * ga) % n == 0
 
     flip_b = False
@@ -560,7 +562,6 @@ def solve_circulant_four(n: int, a: int, b: int) -> tuple[Callable[[int], int], 
 
     fH, fV = solve_twisted_torus(L, d, s)
 
-    # Build coordinate inverse (x, y) for each v in Z_n via Phi(x, y) = (x * ga + y * gb_eff) % n
     inv_map: list[tuple[int, int]] = [(-1, -1)] * n
     for x in range(L):
         for y in range(d):
@@ -574,11 +575,138 @@ def solve_circulant_four(n: int, a: int, b: int) -> tuple[Callable[[int], int], 
         if not flip_b:
             x, y = inv_map[v]
             return fV(x, y)
-        # edge {v, v + gb} = {v + gb, v} goes by +gb_eff from v + gb to v
         x, y = inv_map[(v + gb) % n]
         return fV(x, y)
 
     return (f_gb, f_ga) if swapped else (f_ga, f_gb)
+
+
+def verify_k5_has_no_ecd() -> tuple[bool, int]:
+    """Exhaustively verify that K_5 = C_5(1, 2) admits no even cycle decomposition.
+
+    Enumerates all simple even cycles in C_5(1, 2) (all 15 4-cycles) and checks by
+    backtracking that no edge-disjoint collection covers all 10 edges.
+    Returns (no_ecd_confirmed, num_simple_even_cycles).
+    """
+    edges = {
+        (min(v, (v + step) % 5), max(v, (v + step) % 5))
+        for v in range(5)
+        for step in (1, 2)
+    }
+    assert len(edges) == 10
+    even_cycles: set[frozenset[tuple[int, int]]] = set()
+    for length in range(4, 6, 2):
+        for verts in combinations(range(5), length):
+            v0 = verts[0]
+            for perm in permutations(verts[1:]):
+                cyc = (v0,) + perm
+                cyc_edges = frozenset(
+                    (min(cyc[i], cyc[(i + 1) % length]), max(cyc[i], cyc[(i + 1) % length]))
+                    for i in range(length)
+                )
+                if cyc_edges.issubset(edges):
+                    even_cycles.add(cyc_edges)
+    cycle_list = list(even_cycles)
+
+    def can_cover(remaining: frozenset[tuple[int, int]], start_idx: int) -> bool:
+        if not remaining:
+            return True
+        for idx in range(start_idx, len(cycle_list)):
+            c = cycle_list[idx]
+            if c.issubset(remaining) and can_cover(remaining - c, idx + 1):
+                return True
+        return False
+
+    has_ecd = can_cover(frozenset(edges), 0)
+    return (not has_ecd), len(cycle_list)
+
+
+def verify_rotation_merging_instance(n: int, gens: list[int]) -> tuple[bool, str]:
+    """Construct and verify a (2r + 1)-ecd colouring of C_n(gens) by rotation merging.
+
+    Assumes n is odd, len(gens) = 2r, every generator is in (0, n / 2) and coprime to n,
+    and n > 64 * (r - 1). Checks Proposition 2 at every vertex across all 2r + 1 classes.
+    """
+    assert n >= 7 and n % 2 == 1
+    assert len(gens) % 2 == 0 and len(gens) >= 2
+    r = len(gens) // 2
+    assert n > 64 * (r - 1)
+    ordered = sorted(gens)
+    assert len(set(ordered)) == 2 * r
+    for g in ordered:
+        assert 0 < g and 2 * g < n and gcd(g, n) == 1
+
+    # Solve each consecutive pair and find greedy disjoint shifts for their third-class supports.
+    used_support: set[int] = set()
+    merged_edge_colors: dict[tuple[int, int], int] = {}
+    K = 2 * r + 1
+
+    for t in range(r):
+        a, b = ordered[2 * t], ordered[2 * t + 1]
+        f_a, f_b = solve_invertible(n, a, b)
+        ok, supp_size, msg = verify_circulant_four_coloring(n, a, b, f_a, f_b)
+        if not ok or supp_size > 8:
+            return False, f"factor ({a},{b}) failed: {msg}, supp={supp_size}"
+        supp = {
+            v
+            for v in range(n)
+            if 4 in (f_a((v - a) % n), f_a(v), f_b((v - b) % n), f_b(v))
+            or 5 in (f_a((v - a) % n), f_a(v), f_b((v - b) % n), f_b(v))
+        }
+        shift = None
+        for delta in range(n):
+            shifted = {(v + delta) % n for v in supp}
+            if shifted.isdisjoint(used_support):
+                shift = delta
+                used_support |= shifted
+                break
+        if shift is None:
+            return False, f"no disjoint shift found for factor {t} of C_{n}({ordered})"
+
+        def remap(col: int, factor_idx: int) -> int:
+            cls = col // 2
+            par = col % 2
+            if cls == 2:
+                return par  # merged class 0
+            return 2 * (1 + 2 * factor_idx + cls) + par
+
+        for v in range(n):
+            u = (v - shift) % n
+            ea = (min(v, (v + a) % n), max(v, (v + a) % n))
+            eb = (min(v, (v + b) % n), max(v, (v + b) % n))
+            merged_edge_colors[ea] = remap(f_a(u), t)
+            merged_edge_colors[eb] = remap(f_b(u), t)
+
+    # Check Proposition 2 across all vertices and all K = 2r + 1 classes.
+    incident: list[list[int]] = [[] for _ in range(n)]
+    for (u, v), col in merged_edge_colors.items():
+        incident[u].append(col)
+        incident[v].append(col)
+    for v in range(n):
+        cols = incident[v]
+        if len(cols) != 4 * r:
+            return False, f"vertex {v} has degree {len(cols)} != {4 * r}"
+        for cls in range(K):
+            c0 = cols.count(2 * cls)
+            c1 = cols.count(2 * cls + 1)
+            if not ((c0 == 0 and c1 == 0) or (c0 == 1 and c1 == 1)):
+                return False, f"vertex {v} class {cls} invalid counts ({c0}, {c1})"
+    return True, "ok"
+
+
+def verify_rotation_merging_samples() -> int:
+    """Verify rotation merging on sample 4r-regular invertible circulants (r = 2, 3)."""
+    samples = [
+        (65, [1, 2, 3, 4]),
+        (67, [1, 5, 11, 23]),
+        (73, [2, 9, 17, 31]),
+        (131, [1, 5, 13, 21, 37, 51]),
+        (137, [2, 7, 19, 29, 43, 61]),
+    ]
+    for n, gens in samples:
+        ok, msg = verify_rotation_merging_instance(n, gens)
+        assert ok, msg
+    return len(samples)
 
 
 def verify_all_odd_circulants(max_n: int = 85) -> tuple[int, int, int]:
@@ -605,9 +733,14 @@ def verify_all_odd_circulants(max_n: int = 85) -> tuple[int, int, int]:
 
 def main() -> None:
     total, inv_cnt, max_supp = verify_all_odd_circulants(85)
+    no_ecd, num_k5_cycles = verify_k5_has_no_ecd()
+    assert no_ecd and num_k5_cycles == 15
+    rm_cnt = verify_rotation_merging_samples()
     print(
         f"Verified all {total} connected simple 4-regular odd-order circulants "
-        f"(7 <= n <= 85): 0 failures; {inv_cnt} invertible pairs all have third-class support <= {max_supp}."
+        f"(7 <= n <= 85): 0 failures; {inv_cnt} invertible pairs all have third-class support <= {max_supp}; "
+        f"K_5 non-existence confirmed across all {num_k5_cycles} simple even cycles; "
+        f"{rm_cnt} rotation-merging 4r-regular samples verified."
     )
 
 

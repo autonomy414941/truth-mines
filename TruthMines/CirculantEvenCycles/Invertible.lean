@@ -6,8 +6,11 @@ import TruthMines.CirculantEvenCycles.PathColoring
 This module proves that every connected simple 4-regular circulant graph `C_n(a, b)` of odd
 order `n ≥ 7` with both generators invertible (`Nat.Coprime a n` and `Nat.Coprime b n`)
 admits a 3-ecd colouring whose third colour class has vertex support of cardinality at most `8`.
-This strictly strengthens Theorem 19 of Diko and Mazák (`arXiv:2611.41240v1`) and provides the
-bounded-support building block for odd-order `4r`-regular circulants.
+This extends the 3-ecd and ecd-index-3 conclusion of Theorem 19 of Diko and Mazák
+(`arXiv:2611.41240v1`) to all invertible pairs regardless of parity, with a third-class support
+bound of at most `8` (and at most `4` in the same-parity case via `rectOneColoring`, matching
+Theorem 19's support size). It also provides the bounded-support building block for odd-order
+`4r`-regular circulants.
 
 The proof normalizes `C_n(a, b)` by a unit rescaling and optional sign flip to `C_n(1, S)` with
 `2 ≤ S < n / 2` and modular inverse `T`, then dispatches across three closed-form `O(1)`
@@ -151,7 +154,7 @@ private lemma validFourTuple_four_five_odd_even {c₁ c₂ c₃ c₄ : Fin 6}
     have hc4 : c₄ = (⟨3, by decide⟩ : Fin 6) := Fin.ext h4
     rw [hc3, hc4]; unfold ValidFourTuple; decide
 
-private lemma validFourTuple_5014 {c₁ c₂ c₃ c₄ : Fin 6}
+private lemma validFourTuple_five_zero_one_four {c₁ c₂ c₃ c₄ : Fin 6}
     (h1 : c₁.val = 5) (h2 : c₂.val = 0)
     (h34 : (c₃.val = 1 ∧ c₄.val = 4) ∨ (c₃.val = 4 ∧ c₄.val = 1)) :
     ValidFourTuple c₁ c₂ c₃ c₄ := by
@@ -590,7 +593,7 @@ theorem rectTwoColoring {n S T : ℕ} [NeZero n]
         · subst hu2
           have hm_eq : m = M := hm_def.trans hm2
           rw [if_neg hu0, hm_eq, if_neg (by omega : M ≠ 0)]
-          refine validFourTuple_5014 ?_ ?_ (Or.inl ⟨?_, ?_⟩)
+          refine validFourTuple_five_zero_one_four ?_ ?_ (Or.inl ⟨?_, ?_⟩)
           · exact rectTwoF1_five hS (Or.inl rfl)
           · rw [rectTwoF1_lo (by omega) (by omega)]
           · rw [rectTwoFSOfM_other (by omega) (by omega) (by omega),
@@ -625,7 +628,7 @@ theorem rectTwoColoring {n S T : ℕ} [NeZero n]
               · subst huS2
                 have hm_eq : m = M + 1 := hm_def.trans hmS2
                 rw [if_neg hu0, hm_eq, if_neg (by omega : M + 1 ≠ 0)]
-                refine validFourTuple_5014 ?_ ?_ (Or.inr ⟨?_, ?_⟩)
+                refine validFourTuple_five_zero_one_four ?_ ?_ (Or.inr ⟨?_, ?_⟩)
                 · exact rectTwoF1_five hS (Or.inr (by omega))
                 · rw [rectTwoF1_hi (by omega)]; omega
                 · rw [show M + 1 - 1 = M by omega]

@@ -11,9 +11,9 @@ import Mathlib.Algebra.Ring.Parity
 # Foundations for Even Cycle Decompositions and the ECD Index
 
 This module defines even cycle subgraphs, even cycle decompositions (ecds), `k`-ecds,
-the ecd index `ecdIndex`, and the local `k`-ecd colouring characterization
-(Proposition 2 of Diko and Mazák, `arXiv:2611.41240v1`), together with general
-odd-order parity obstructions and the non-existence of an ecd of `K_5`.
+the ecd index `ecdIndex`, and the sufficiency direction of the local `k`-ecd colouring
+characterization (Proposition 2 of Diko and Mazák, `arXiv:2611.41240v1`), together with
+general odd-order parity obstructions and the non-existence of an ecd of `K_5`.
 -/
 
 set_option autoImplicit false

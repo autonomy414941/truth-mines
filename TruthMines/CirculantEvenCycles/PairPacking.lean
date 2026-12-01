@@ -8,11 +8,11 @@ This module proves:
 - A pigeonhole disjoint-translate lemma in `ZMod n` for a single set and inductively for a finite
   family of sets.
 - Translation automorphisms of `circulantGraph` and their action on `classSupport`.
-- The general rotation-merging theorem for edge-disjoint circulant factors (Lemma 21 of
-  Diko and Mazák, `arXiv:2611.41240v1`).
-- The general `4r`-regular circulant ecd-index theorem for paired factors with small third-class
-  support (generalizing Corollary 24 of `arXiv:2611.41240v1`), together with generator-list and
-  `Finset` corollaries.
+- The colouring form of the general rotation-merging theorem for edge-disjoint circulant
+  factors (Lemma 21 of Diko and Mazák, `arXiv:2611.41240v1`).
+- The colouring form of the `4r`-regular circulant ecd-index theorem for paired factors with
+  small third-class support (generalizing Corollary 24 of `arXiv:2611.41240v1`), together with
+  generator-list and `Finset` corollaries.
 -/
 
 set_option autoImplicit false
@@ -308,18 +308,16 @@ private lemma exists_prefixSum_interval {r : ℕ} (w : Fin r → ℕ) {x : ℕ}
 
 /-! ### General rotation-merging theorem (Lemma 21 of `arXiv:2611.41240v1`) -/
 
-/-- General rotation-merging theorem for circulants (Lemma 21 of Diko and Mazák,
-`arXiv:2611.41240v1`): if edge-disjoint circulant factors `circulantGraph n (T i)` admit
+/-- Colouring form of the general rotation-merging theorem for circulants (Lemma 21 of Diko and
+Mazák, `arXiv:2611.41240v1`): if edge-disjoint circulant factors `circulantGraph n (T i)` admit
 `k i`-ecd colourings whose designated colour classes `i₀ i` satisfy the pigeonhole bound
 `|supp_i| * ∑_{j < i} |supp_j| < n`, then the union circulant admits a
 `(1 + ∑ i, (k i - 1))`-ecd. -/
 theorem circulant_rotation_merging {n r : ℕ} [NeZero n]
-    (hr : 1 ≤ r)
     (T : Fin r → Finset (ZMod n))
     (hdisj_edge : ∀ i j : Fin r, i ≠ j → ∀ u v : ZMod n,
       ¬ ((circulantGraph n (T i)).Adj u v ∧ (circulantGraph n (T j)).Adj u v))
     (k : Fin r → ℕ)
-    (hk : ∀ i, 1 ≤ k i)
     (f : ∀ i : Fin r, Sym2 (ZMod n) → Fin (2 * k i))
     (hf : ∀ i, IsKEcdColoring (circulantGraph n (T i)) (k i) (f i))
     (i₀ : ∀ i : Fin r, Fin (k i))
@@ -329,8 +327,6 @@ theorem circulant_rotation_merging {n r : ℕ} [NeZero n]
           (classSupport (circulantGraph n (T j)) (f j) (i₀ j)).card) < n) :
     HasKEcd (circulantGraph n (Finset.univ.biUnion T)) (1 + ∑ i : Fin r, (k i - 1)) := by
   classical
-  let _ := hr
-  let _ := hk
   let Gi : Fin r → SimpleGraph (ZMod n) := fun i => circulantGraph n (T i)
   let G : SimpleGraph (ZMod n) := circulantGraph n (Finset.univ.biUnion T)
   have hadj_union : ∀ u v : ZMod n, G.Adj u v ↔ ∃ i : Fin r, (Gi i).Adj u v := by
@@ -644,8 +640,9 @@ private lemma natCast_eq_imp_eq_of_lt {n j k : ℕ} [NeZero n]
   rw [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt hj, Nat.mod_eq_of_lt hk] at hval
   exact hval
 
-/-- Paired small-support `4r`-regular circulant ecd-index theorem (generalizing Corollary 24 of
-`arXiv:2611.41240v1`): if `n` is odd, `r ≥ 1`, `B * B * (r - 1) < n`, and `r` disjoint pairs
+/-- Colouring form of the paired small-support `4r`-regular circulant ecd-index theorem
+(generalizing Corollary 24 of `arXiv:2611.41240v1` to `IsKEcdColoring` factors of arbitrary
+support bound `B`): if `n` is odd, `r ≥ 1`, `B * B * (r - 1) < n`, and `r` disjoint pairs
 `(a t, b t)` in `(0, n / 2)` each admit a 3-ecd colouring of `circulantFour n (a t) (b t)` whose
 third colour class has support at most `B`, then the union `4r`-regular circulant has ecd index
 `2 * r + 1`. -/
@@ -753,7 +750,7 @@ theorem circulant_four_r_paired_small_support_ecdIndex {n r B : ℕ} [NeZero n]
         ≤ B * (B * (r - 1)) := Nat.mul_le_mul (hsupp_le i) hsum_le
       _ = B * B * (r - 1) := by ring
       _ < n := hnB
-  have hmerge := circulant_rotation_merging hr T hdisj_edge (fun _ => 3) (fun _ => by omega)
+  have hmerge := circulant_rotation_merging T hdisj_edge (fun _ => 3)
     f hf (fun _ => ⟨2, by omega⟩) hbound
   have hcount : 1 + ∑ _i : Fin r, (3 - 1) = 2 * r + 1 := by
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]

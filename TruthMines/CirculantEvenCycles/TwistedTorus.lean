@@ -3300,11 +3300,10 @@ private theorem circulantFour_noninvertible_ordered_hasThreeEcd {n a b : ℕ} [N
 /-- Every connected simple non-invertible 4-regular circulant graph `C_n(a, b)` of odd order
 `n ≥ 7` admits a `3`-ecd. -/
 theorem circulantFour_noninvertible_hasThreeEcd {n a b : ℕ} [NeZero n]
-    (hodd : Odd n) (hn : 7 ≤ n) (ha : 0 < a) (hab : a < b) (hb : 2 * b < n)
+    (hodd : Odd n) (ha : 0 < a) (hab : a < b) (hb : 2 * b < n)
     (hconn : Nat.gcd n (Nat.gcd a b) = 1)
     (hnoninv : ¬ (Nat.Coprime a n ∧ Nat.Coprime b n)) :
     HasKEcd (circulantFour n a b) 3 := by
-  have _ := hn
   by_cases hle : Nat.gcd b n ≤ Nat.gcd a n
   · have hnotcop : ¬ Nat.Coprime a n := by
       intro hcop

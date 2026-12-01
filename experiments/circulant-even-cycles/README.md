@@ -5,7 +5,7 @@ This directory holds the prior-art record and exact finite verification scripts 
 ## Files
 
 - `prior-work.md`: Unedited output from `tools/check_prior_art.py` across all eight configured venues.
-- `verify_circulants.py`: Exact finite verifier implementing the exact O(1) closed-form 3-ecd colourings formalized in `TruthMines/CirculantEvenCycles/` (`rect_k1`, `rect_k2`, `two_quads`, and twisted-torus Cases 2a, 2b, 2c, 3, and 4) and checking Proposition 2 (`prop:ecd-colouring-characterization`) on all connected simple 4-regular odd-order circulants `C_n(a, b)` for odd `7 <= n <= 85`, together with the third-class support bound `<= 8` for all invertible pairs.
+- `verify_circulants.py`: Exact finite verifier implementing the closed-form 3-ecd colourings for invertible pairs (`rect_coloring` for `k in {1, 2}` and `two_quads_coloring`) and for the five twisted-torus regimes (unit-predecessor twist, width-five twist, coprime shift/half-shift/unit-shift, untwisted grid, and composite twist). It checks Proposition 2 (`prop:ecd-colouring-characterization`) on all connected simple 4-regular odd-order circulants `C_n(a, b)` for odd `7 <= n <= 85`, checks the third-class support bound `<= 8` for all invertible pairs, exhaustively confirms that `K_5 = C_5(1, 2)` admits no even cycle decomposition, and verifies rotation-merged `(2r + 1)`-ecd colourings on sample `4r`-regular invertible circulants with `n > 64(r - 1)`.
 - `test_verify_circulants.py`: Standard-library `unittest` suite for `verify_circulants.py`.
 
 ## Prior-work review
