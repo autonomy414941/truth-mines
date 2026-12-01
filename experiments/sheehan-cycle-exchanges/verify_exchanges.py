@@ -95,8 +95,12 @@ def brute_short_clauses(fixed, bound):
     return minimal
 
 
-def verify(prefix, order, preload, mode, brute):
+def verify(prefix, order, preload, mode, brute, required=()):
     fixed = FixedCycle(order)
+    if len(set(required)) != len(required) or any(
+        not 1 <= chord < len(fixed.chords) for chord in required
+    ):
+        raise ValueError("invalid or duplicate required chord ID")
     expected = fixed.regularity()
     layers = Counter()
     num_written = 0
@@ -142,6 +146,10 @@ def verify(prefix, order, preload, mode, brute):
             if expected[clause] == 0:
                 raise ValueError(f"unexpected regularity clause {clause}")
             expected[clause] -= 1
+
+        for chord in sorted(required):
+            if read_clause() != (chord,):
+                raise ValueError(f"missing required chord {chord}")
 
         # The generator writes the preloaded clauses in increasing length.
         # Read the dynamic suffix using its logged cycles and their images.
@@ -226,16 +234,20 @@ def main():
     parser.add_argument("mode", choices=("single", "orbit"))
     parser.add_argument("--brute", action="store_true", help="also enumerate all cycles, up to order ten")
     parser.add_argument("--profile", action="store_true", help="also count all cycles in the first SAT candidate")
+    parser.add_argument("--require", type=int, nargs="+", default=(), metavar="CHORD_ID")
     args = parser.parse_args()
     if args.brute and args.order > 10:
         parser.error("--brute is limited to order ten")
-    verify(args.prefix, args.order, args.preload, args.mode, args.brute)
+    verify(args.prefix, args.order, args.preload, args.mode, args.brute, args.require)
     if args.profile:
         with Path(f"{args.prefix}.log").open() as log:
             model = next((line for line in log if line.startswith("first_candidate ")), None)
         if model is None:
             parser.error("the run log has no first SAT candidate")
-        profile = profile_candidate(FixedCycle(args.order), list(map(int, model.split()[1:])))
+        chosen = list(map(int, model.split()[1:]))
+        if not set(args.require).issubset(chosen):
+            raise ValueError("first candidate omits a required chord")
+        profile = profile_candidate(FixedCycle(args.order), chosen)
         if profile[0] != 1 or any(0 < k <= args.preload for k in profile):
             raise ValueError(f"candidate violates preloaded exchanges {profile}")
         print(f"First candidate, chords used and cycle counts {profile}")

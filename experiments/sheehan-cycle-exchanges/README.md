@@ -61,7 +61,9 @@ triangle cases cover it. The dihedral group of the specified Hamiltonian
 cycle gives 40 triangle cases, all remaining, and 580 quadrilateral cases,
 of which 317 remain.
 `python3 -B anchor_cases.py 22` prints the required chord IDs for each case.
-These cases can overlap.
+These cases can overlap. A formula for a single case includes a positive unit
+clause for each of its required chords. Pass the same IDs from the case list to
+the checker with `--require` so it verifies the intended case.
 
 ## Encoding
 
@@ -81,9 +83,10 @@ After each satisfying assignment, the search looks for a second Hamiltonian
 cycle. It tries exchanges of size at most `PRELOAD + 1` first. In `single`
 mode it adds the corresponding clause. In `orbit` mode it adds the distinct
 clauses obtained by rotations and reflections of the original cycle. Every
-clause from either mode has an alternate Hamiltonian cycle as a witness. If
-the final clause set is unsatisfiable, a checked SAT proof and valid witnesses
-would settle the corresponding order.
+clause from either mode has an alternate Hamiltonian cycle as a witness. An
+unsatisfiability proof for the checked clause set rules out a counterexample
+with the specified chords. To settle order 22 by this split, all 357 cases
+need to be ruled out.
 
 The Python checker validates the degree clauses and the logged cycles and
 their images. For each preloaded clause it uses the chord degrees to solve
@@ -116,6 +119,24 @@ CaDiCaL and a separate DRAT checker. CaDiCaL returns exit status 20 for UNSAT.
 ```sh
 "$cadical_dir/build/cadical" --quiet --no-binary runs/small.cnf runs/small.drat
 drat-trim runs/small.cnf runs/small.drat
+```
+
+To replay the certificate for the first triangle case at order eight, use
+chord `20` from `python3 -B anchor_cases.py 8`:
+
+```sh
+./exchange_search 8 0 100 4 0 orbit runs/small-triangle 20
+python3 -B verify_exchanges.py runs/small-triangle 8 0 orbit --brute --require 20
+"$cadical_dir/build/cadical" --quiet --no-binary runs/small-triangle.cnf runs/small-triangle.drat
+drat-trim runs/small-triangle.cnf runs/small-triangle.drat
+```
+
+For example, the first order-22 triangle case requires chord `209`. To try
+that case with all exchanges of up to five chords preloaded, run:
+
+```sh
+./exchange_search 22 5 1000000 35 0 orbit runs/triangle-consecutive 209
+python3 -B verify_exchanges.py runs/triangle-consecutive 22 5 orbit --require 209
 ```
 
 For the order-22 compare-and-profile runs, use the following commands.

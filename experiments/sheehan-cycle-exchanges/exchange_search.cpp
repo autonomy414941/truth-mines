@@ -231,8 +231,8 @@ struct WitnessSearch {
 };
 
 int main(int argc, char** argv) {
-    if (argc != 8) {
-        std::cerr << "Usage: exchange_search ORDER PRELOAD ROUNDS SECONDS SEED single|orbit PREFIX\n";
+    if (argc < 8) {
+        std::cerr << "Usage: exchange_search ORDER PRELOAD ROUNDS SECONDS SEED single|orbit PREFIX [CHORD_ID ...]\n";
         return 2;
     }
     const int n = std::stoi(argv[1]);
@@ -247,6 +247,19 @@ int main(int argc, char** argv) {
         throw std::runtime_error("invalid search parameters");
 
     const Cycle cycle(n);
+    Edges required;
+    for (int i = 8; i < argc; ++i) {
+        std::size_t end;
+        const std::string input = argv[i];
+        const int id = std::stoi(input, &end);
+        if (end != input.size() || id < 1 || id > static_cast<int>(cycle.chords.size()))
+            throw std::runtime_error("invalid required chord ID");
+        required.push_back(id);
+    }
+    std::sort(required.begin(), required.end());
+    if (std::adjacent_find(required.begin(), required.end()) != required.end())
+        throw std::runtime_error("duplicate required chord ID");
+
     const auto generation_started = Clock::now();
     const auto preloaded = short_exchanges(cycle, preload);
     const std::chrono::duration<double> generation_time = Clock::now() - generation_started;
@@ -261,6 +274,8 @@ int main(int argc, char** argv) {
         solver.add(0);
     };
     cycle.regularity(emit);
+    for (int id : required)
+        emit({id});
     auto decode = [](ClauseKey key) {
         Edges clause;
         for (; key != 0; key >>= id_bits)
@@ -295,6 +310,8 @@ int main(int argc, char** argv) {
         }
         if (std::any_of(degrees.begin(), degrees.begin() + n, [](int d) { return d != 2; }))
             throw std::runtime_error("invalid regularity model");
+        if (!std::includes(chosen.begin(), chosen.end(), required.begin(), required.end()))
+            throw std::runtime_error("candidate omits a required chord");
         if (iteration == 0) {
             std::cout << "first_candidate";
             for (int id : chosen)
@@ -353,13 +370,15 @@ int main(int argc, char** argv) {
     std::size_t regularity_count = 0;
     cycle.regularity([&](const Edges&) { ++regularity_count; });
     dimacs << "p cnf " << cycle.chords.size() << ' '
-           << regularity_count + preloaded.size() + added.size() << '\n';
+           << regularity_count + required.size() + preloaded.size() + added.size() << '\n';
     auto write = [&](const Edges& clause) {
         for (int literal : clause)
             dimacs << literal << ' ';
         dimacs << "0\n";
     };
     cycle.regularity(write);
+    for (int id : required)
+        write({id});
     for (auto key : preloaded)
         write(decode(key));
     for (const auto& clause : added)
