@@ -1,14 +1,14 @@
 # Log-concavity under edge subdivision
 
-Every tree of maximum degree at most three with at most eight vertices of
+Every tree of maximum degree at most three with at most nine vertices of
 degree three has a log-concave partial Petrial polynomial. The number of
 vertices of degree two is unrestricted. The proof reduces all subdivision
 lengths to finitely many integer inequalities. `subdivision_certificate.py`
 checks those inequalities with exact arithmetic.
 
-The least number of degree-three vertices in a counterexample is between
-nine and ten. The upper bound comes from the [AFTD tree on 31 vertices][aftd],
-which has ten degree-three vertices.
+The minimum number of degree-three vertices in a counterexample is ten.
+The [AFTD tree on 31 vertices][aftd] attains this bound with ten
+degree-three vertices in its [edge list][aftd-edges].
 
 ## Subdividing one edge
 
@@ -133,23 +133,25 @@ formula. Its $2b+1$ edges give $2^{2b+1}$ polynomials for each $S$.
 | 6 | 4 | 32,768 |
 | 7 | 6 | 196,608 |
 | 8 | 11 | 1,441,792 |
+| 9 | 18 | 9,437,184 |
 
 ## Reproduce the integer checks
 
 From the repository root, compile the tensor checker with GCC or Clang.
-Use a 64-bit build with support for signed 128-bit integers.
+Use Python 3.10 or later and a 64-bit compiler with support for signed
+128-bit integers.
 
 ```sh
 g++ -std=c++20 -O3 experiments/partial-petrial-trees/tensor_subdivision_margins.cpp \
   -o /tmp/petrial-tensor-margins
 python3 -B experiments/partial-petrial-trees/subdivision_certificate.py \
-  --max-branches 8 --tensor-margins /tmp/petrial-tensor-margins
+  --max-branches 9 --tensor-margins /tmp/petrial-tensor-margins
 ```
 
-The final line reports `8 degree-three vertices: certified 11 trees`.
-For an eight-branch skeleton the four main arrays use about 4.8 GiB,
-with additional memory for the edge restrictions. The checker processes
-one corank at a time.
+The command reports `9 degree-three vertices: certified 18 trees` at
+the end of the full sweep. The checker processes one skeleton and one
+corank at a time. Allow 10 GiB of available memory for a nine-branch
+skeleton and its Python input generator.
 
 The packed product checker reproduces the result through seven
 degree-three vertices. It requires 64-bit GMP development libraries.
@@ -182,6 +184,18 @@ uses a graph proof and a finite integer certificate. The [minimum-order
 result](MINIMUM.md) covers the remaining branch counts below order 31 by
 exhaustive enumeration of trees.
 
+To compare the two-edge split with the dense tensor, use the same C++
+executable. The comparison checks every margin coefficient on the seven
+skeletons with at most five degree-three vertices. It also checks that
+both modes reject a corner with a negative log-concavity margin. Both
+modes use the same corner coefficients and interpolation routine, so
+this comparison tests how the split assembles the margin coefficients.
+
+```sh
+python3 -B experiments/partial-petrial-trees/check_split_subdivision_margins.py \
+  /tmp/petrial-tensor-margins
+```
+
 ### Three evaluations per edge
 
 For a fixed corank $k$, let $M_k=c_k^2-c_{k-1}c_{k+1}$. Each $c_k$ is
@@ -212,6 +226,46 @@ and the temporary sum of two entries has magnitude less than $2^{91}$.
 The program uses signed 128-bit integers and checks for overflow in
 the later restrictions, which can increase the entries.
 
+### Restrict two edges before building a full table
+
+A skeleton with nine degree-three vertices has 19 edges. The checker
+chooses one leaf edge at each end of a diameter of $H$. For each of the
+two edges it must check all five linear functionals from the subdivision
+cases above. Together these give 25 pairs of restrictions.
+
+To find the negative coefficients for each pair, partition the table
+along a third edge. Each of its three coefficient positions has a
+block of $3^{16}$ positions on the free edges. Within one block, build
+a $3^{16}$-entry table for each of the nine pairs of evaluation points
+on the two chosen edges. For the middle block,
+subtract the two endpoint evaluations from the middle evaluation on the
+third edge. Interpolate on the remaining 16 axes. For each entry,
+interpolate the nine values on the two chosen edges and apply the 25
+pairs of restrictions. A group whose nine coefficients are all
+nonnegative passes all 25 restrictions.
+
+If any restriction has negative entries, build its 17-edge table and
+apply the same recursive check. For weights $(a,b,c)$ on the coefficients,
+use weights $(a-b,b,c-b)$ on the evaluation values. Thus the checker can
+construct the restricted table directly and verify that it has the same
+negative entries as the block scan.
+
+For 19 edges the sum of corner counts is less than $2^{51}$. The sum of
+each product's coefficients is less than $2^{102}$. The coefficient
+weights sum to at most 22 on each edge, so applying both restrictions
+to the coefficients gives magnitudes below $22^2\cdot 2^{102}<2^{111}$.
+The absolute evaluation weights sum to at most 11 per edge. Applying
+both restrictions to the evaluations and interpolating gives magnitudes
+below $11^2\cdot 2^{102}<2^{109}$. These bounds fit in signed 128-bit
+integers. The recursive check tests each later multiplication and
+addition for overflow.
+
+To reproduce a single skeleton, pass its nested-tuple encoding with
+`--skeleton` in the command above. For example, the branch tree that is a
+path has encoding `((), (((((((),),),),),),))`. Check that the command
+prints `Certified skeleton` followed by the encoding and exits with
+status zero.
+
 ### Why the packed products are exact
 
 Number the $m$ edges from zero. For each corank $k$, put the coefficient
@@ -234,3 +288,4 @@ two digits separately and subtracts them as signed integers.
 [binomials]: https://arxiv.org/html/2608.01748v1#S3.SS1
 [problem]: https://arxiv.org/html/2611.07503v1
 [aftd]: https://github.com/rainwangphy/aftd-platform/blob/cbd5dd269d/lean/AFTD/Kb/Tcs/Op1239SubcubicTreeCounterexample31.lean
+[aftd-edges]: https://github.com/rainwangphy/aftd-platform/blob/82a31943662cb4f0379326c3aef0b9e4d0fd929d/lean/AFTD/Kb/Tcs/Op1239Candidate31.lean

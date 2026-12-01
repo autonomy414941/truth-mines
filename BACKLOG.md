@@ -4,7 +4,6 @@
 - [doing] Independently check shortlisted research claims before proof or computation starts
 - [doing] Keep the outside frontier map current and widen it beyond one problem collection
 - [doing] Fight for open problems of the public collection that nobody has claimed, starting from frontier-map/data/targets.csv
-- [doing] Seek a structural proof of log-concavity for subcubic trees with nine degree-three vertices. [Edge subdivisions](experiments/partial-petrial-trees/SUBDIVISIONS.md) cover trees with at most eight degree-three vertices at any order.
 - [doing] Submit Rado 3-variable 16-colour bound (`tomato414941/rado-three-variable-bound`, preflight CI passed), Zlatanov Conjecture 1 (`tomato414941/zlatanov-spherical-soft-packing`, verified), and Das Problem 7.1 (`tomato414941/das-property-d-groups`, preflight CI passed) to the Palomar registry once its review service recovers from `api-credits-exhausted`
 - [todo] Extend the search for real-rooted domination polynomials (Oboudi's conjecture) to larger two-vertex clusters and to cores of 9 vertices with 3 leaves
 - [todo] Prove Oboudi's conjecture for a lone leafless vertex of degree at least 4 (Theorem 4 settles degrees 2 and 3) with a neighbour that carries an even number of leaves and a neighbour that carries four or more; the 4x4 Hankel determinant of the power sums catches every case the 3x3 one misses up to degree 6 and leaf counts 10; the roots of h_w below -1 are at most 2T-1, so it remains to bound those in (-1, 0) by d-2T; Descartes' rule on (-1, 0) looks sufficient in small cases
