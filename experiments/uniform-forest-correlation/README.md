@@ -6,22 +6,25 @@ For a finite simple graph \(G\), choose an acyclic subset of \(E(G)\) uniformly.
 \gamma_G(e,f)=\Pr(e\in F)\Pr(f\in F)-\Pr(e,f\in F).
 \]
 
-**The census gives \(\gamma_G(e,f)\geq 0\) for every simple graph on at most nine vertices.** Among these graphs, equality holds exactly when no simple cycle of \(G\) contains both edges. The rows for nine vertices also cover smaller graphs by padding with isolated vertices.
+**The census gives \(\gamma_G(e,f)\geq 0\) for every simple graph on at most ten vertices.** Among these graphs, equality holds exactly when no simple cycle of \(G\) contains both edges. The nine-vertex census covers smaller graphs by padding with isolated vertices. At order ten, the block decomposition below reduces the new cases to biconnected graphs.
 
-| Nine-vertex graphs | Isomorphism classes | Edge pairs | Strictly negative covariance | Zero covariance |
+| Graphs checked | Isomorphism classes | Edge pairs | Strictly negative covariance | Zero covariance |
 | --- | ---: | ---: | ---: | ---: |
-| All | 274,668 | 43,481,290 | 41,998,833 | 1,482,457 |
-| At least 19 edges | 120,314 | 25,304,635 | 25,127,153 | 177,482 |
+| Nine vertices, all | 274,668 | 43,481,290 | 41,998,833 | 1,482,457 |
+| Nine vertices, at least 19 edges | 120,314 | 25,304,635 | 25,127,153 | 177,482 |
+| Ten vertices, biconnected | 9,743,542 | 2,570,347,998 | 2,570,347,998 | 0 |
 
-Each pair is unordered and is counted on one representative of each graph isomorphism class. Both rows have zero positive covariances. In [the CSV](nine-vertices.csv), `positive` and `negative` count the signs of \(\gamma_G(e,f)\), which is the negative of covariance.
+Each pair is unordered and is counted on one representative of each graph isomorphism class. None of the rows has a positive covariance. In the [nine-vertex CSV](nine-vertices.csv) and [ten-vertex CSV](ten-vertices.csv), `positive` and `negative` count the signs of \(\gamma_G(e,f)\), which is the negative of covariance.
 
-Edges from different blocks are independent at every order. Every simple cycle is contained in one block. A forest is therefore an independent choice of an acyclic subset in each block, with bridges as singleton blocks. Two distinct edges in a block lie on a common cycle: subdivide both, then use the fact that any two vertices in a 2-connected graph lie on a common cycle. The census verifies strict inequality for these pairs.
+Edges from different blocks are independent at every order. Every simple cycle is contained in one block. A forest is therefore an independent choice of an acyclic subset in each block, with bridges as singleton blocks. Two distinct edges in a block lie on a common cycle: subdivide both, then use the fact that any two vertices in a 2-connected graph lie on a common cycle. The census verifies strict inequality for these pairs. Every block of a ten-vertex graph that is not biconnected has at most nine vertices. Its marginal forest law is exactly the uniform law on the block, so the nine-vertex result applies there.
 
-The least strictly positive gap is \(3/11587216\), on graph6 `HCQrThn` at edges \(\{0,3\}\) and \(\{1,4\}\). Direct enumeration gives 16,398 forests containing neither edge, 9,468 containing only the first, 9,498 containing only the second, and 5,484 containing both. The exact numerator before normalization is \(9468\cdot9498-16398\cdot5484=432\), and the total number of forests is 40,848.
+Through order nine, the least strictly positive gap is \(3/11587216\), on graph6 `HCQrThn` at edges \(\{0,3\}\) and \(\{1,4\}\). Direct enumeration gives 16,398 forests containing neither edge, 9,468 containing only the first, 9,498 containing only the second, and 5,484 containing both. The exact numerator before normalization is \(9468\cdot9498-16398\cdot5484=432\), and the total number of forests is 40,848.
+
+Through order ten, the least strictly positive gap is \(1/33895684\), on graph6 `ICQrThiHw` at edges \(\{0,3\}\) and \(\{1,4\}\). The four counts in the same order are 84,240, 48,636, 48,636, and 28,080. The numerator is 1,296 and the total is 209,592. Each pair in a graph with smaller blocks has the same covariance as in its block or has zero covariance across blocks.
 
 ## Prior work
 
-[Grimmett and Winkler (2004)](https://doi.org/10.1002/rsa.20012) verified the two-edge inequality for all graphs on at most eight vertices and for nine vertices with at most 18 edges. The current census covers the remaining 19 through 36 edges and repeats the earlier nine-vertex range.
+[Grimmett and Winkler (2004)](https://doi.org/10.1002/rsa.20012) verified the two-edge inequality for all graphs on at most eight vertices and for nine vertices with at most 18 edges. The current census covers the remaining 19 through 36 edges, repeats the earlier nine-vertex range, and verifies all ten-vertex cases.
 
 The stronger weighted property is known for graphs on at most seven vertices and graphs with at most eleven edges. Erickson also shows that the all-graphs uniform conjecture implies the all-graphs weighted conjecture through graph replacements that can raise the order. See [Erickson (2008), Lemma 3.6.2 and Chapter 5](https://uwspace.uwaterloo.ca/items/fac5cdd5-a289-460d-969a-5f51d0c60793).
 
@@ -62,6 +65,14 @@ python3 verify.py /tmp/forest-census /tmp/nine-vertices.csv
 
 Use `--biconnected-only` to test edge pairs only on graphs with at least three vertices that stay connected after deleting any vertex. The input must still be the complete catalogue because an edge deletion can leave the biconnected class. Every pair in a larger graph either lies in a biconnected block or has zero covariance across blocks. If the preceding orders have been checked, only the biconnected graphs of the next order need new pair checks. `--workers N` shares the catalogue across workers and merges counts and witnesses in input order.
 
-For biconnected runs, pass `--biconnected-only` to `verify.py` to check every row against `geng -C`. At order ten the verifier counts each witness using contraction to force inclusion of a marked edge. It preserves the multiplicity of parallel edges created by contraction and computes tree counts by cuts. At smaller orders it checks the contractions against direct enumeration on graphs through five vertices and uses direct enumeration for the reported witnesses.
+To reproduce the ten-vertex result, use the same binary. The program counts forests in the catalogue of 12,005,168 nonisomorphic simple graphs before checking the edge pairs of the biconnected ones.
+
+```sh
+nauty-geng -q 10 | /tmp/forest-census 10 --workers 4 --biconnected-only > /tmp/ten-vertices.csv
+diff -u ten-vertices.csv /tmp/ten-vertices.csv
+python3 verify.py /tmp/forest-census /tmp/ten-vertices.csv --order 10 --biconnected-only
+```
+
+For biconnected runs, pass `--biconnected-only` to `verify.py` to check every row against `geng -C`. At order ten the verifier checks all 36 reported witnesses using contraction to force inclusion of a marked edge. It preserves the multiplicity of parallel edges created by contraction and computes tree counts by cuts. At smaller orders it checks the contractions against direct enumeration on graphs through five vertices and uses direct enumeration for the reported witnesses.
 
 The result is a computer-assisted finite census. It concerns pairs of distinct individual edges under the uniform measure. The general conjecture remains open.

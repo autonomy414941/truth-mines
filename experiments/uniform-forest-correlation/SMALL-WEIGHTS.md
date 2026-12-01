@@ -34,7 +34,7 @@ If the cycle sum is empty, the marks are in different blocks and covariance is z
 
 ## Application to uniform forests
 
-**Corollary.** In any subdivision of a simple graph with \(m\ge 3\) edges, replace each edge by an internally disjoint path of length at least \(2m-3\). Under the uniform forest measure on the subdivision, every pair of distinct edges has nonpositive covariance. The covariance is strictly negative exactly when a simple cycle contains both edges.
+**Corollary.** Let \(H\) be obtained from a simple graph \(G\) with \(m\ge 3\) edges by replacing each edge with an internally disjoint path of length at least \(2m-3\). Here \(m\) counts the edges of \(G\) before subdivision. Under the uniform forest measure on \(H\), every pair of distinct edges has nonpositive covariance. The covariance is strictly negative exactly when a simple cycle of \(H\) contains both edges.
 
 For a base edge \(g\), let \(\ell_g\) be its path length and \(Y_g\) indicate that the entire path is present. A set of subdivision edges is acyclic exactly when the base edges with \(Y_g=1\) are acyclic, since a cycle traverses each path it uses in full. There are \(2^{\ell_g}-1\) possible proper subsets of a path and just one full set. Thus \(Y\) follows the weighted forest law on the base graph with weights
 
@@ -42,7 +42,7 @@ For a base edge \(g\), let \(\ell_g\) be its path length and \(Y_g\) indicate th
 x_g=(2^{\ell_g}-1)^{-1}<4^{-(m-2)}.
 \]
 
-This weight formula is the path case of [Huang's series reduction](https://arxiv.org/abs/2311.00965v1), Section 6.
+This weight formula is the path case of [Huang's series reduction, Lemma 6.3](https://arxiv.org/abs/2311.00965v1). The reduction transfers the inequality at the resulting base weights. The small-weight bound above certifies those weights for any base graph.
 
 Conditionally on \(Y\), paths are independent, and an incomplete path is uniform over its proper subsets. For a marked subdivision edge in the path for \(g\), its conditional mean is \(q_g+(1-q_g)Y_g\) with \(q_g=(2^{\ell_g-1}-1)/(2^{\ell_g}-1)\). For two marks in distinct paths \(g,h\), their covariance is therefore \((1-q_g)(1-q_h)\operatorname{Cov}(Y_g,Y_h)\). The proposition gives its sign and strictness. In this case the marks share a cycle exactly when \(g,h\) do.
 
