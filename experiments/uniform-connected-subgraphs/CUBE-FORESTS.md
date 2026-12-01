@@ -2,7 +2,7 @@
 
 Give each edge \(g\) of the three-dimensional cube a positive activity \(x_g\), and give each forest \(F\) probability proportional to \(\prod_{g\in F} x_g\).
 
-**Theorem.** If all edge activities are at most three, then every pair of distinct edges has strictly negative covariance. The same holds when all activities have a common positive value. For incident edges and for parallel edges in a common face, strict negative covariance holds for arbitrary positive activities. For a fixed pair, either condition on the activities concerns only the background edges.
+**Theorem.** Fix two distinct edges of the cube and call the other ten edges the background. The pair has strictly negative covariance if all background activities are at most three or if they have a common positive value. For incident edges and for parallel edges in a common face, strict negative covariance holds for arbitrary positive activities.
 
 **Corollary.** Every subdivision of the cube has strictly negative covariance for every pair of distinct edges under the uniform forest measure. This also holds when the subdivided graph has positive edge activities at most three, or whenever each path replacing a cube edge has effective activity at most three in the formula below.
 
