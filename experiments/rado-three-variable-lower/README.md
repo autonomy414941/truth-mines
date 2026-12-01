@@ -110,9 +110,8 @@ python3 -B experiments/rado-three-variable-lower/gen_lean.py
 Each of the 183 $p$-adic certificates becomes one theorem. Its proof applies
 the soundness theorem of `PadicClass.lean` to the colour table, and Lean's
 kernel evaluates the test on the table. The Lean test is not `verify_padic.py`:
-it lists two unit parts modulo $p^k$ and computes the third, which gives the
-same triples of classes. The generator runs the same test in Python before it
-writes the file.
+it lists two unit parts modulo $p^k$ and computes the third. The generator
+runs the Lean test in Python on every table before it writes the file.
 
 The four equations with logarithmic certificates, $3x+6y=z$, $7x+8y=z$,
 $x+8y=3z$ and $x+2y=6z$, are proved by hand in `LogClass.lean`. The Lean proofs
