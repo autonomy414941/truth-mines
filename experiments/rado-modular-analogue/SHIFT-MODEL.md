@@ -210,10 +210,51 @@ coefficients large in $\mathbb F_{243}$. This is evidence, not a proof: no lower
 proved for two free coefficients in $\mathbb F_{81}$ or $\mathbb F_{243}$.
 
 In $\mathbb F_{81}$ the classes in which one of $b$, $c$, $b/c$ lies in $\mathbb F_9$ behave like the
-generic ones (local search: 7 to 9). For these the proof of Proposition 3 with $\mathbb F_9$ in place
-of the prime field gives $3\cdot9-2=25$ colours: for a subfield $L$ with $Q'$ elements, coefficients
-$b_i\in L$ and a generator $c$, use an $L$-linear map $\lambda$ and get $3Q'-2$ colours. This is on
-paper only; the Lean statement is for the prime field.
+generic ones (local search: 7 to 9).
+
+**Proposition 4 (every equation, logarithmically many colours).** Let $F=\mathbb F_{Q^n}$ and
+$b,c\in F$ with $s=1+b+c\ne0$. The non-zero elements of $F$ have a colouring with $nQ^2(Q-1)$
+colours and no monochromatic solution of $x+by+cz=0$.
+
+*Proof.* Let $g_1,\dots,g_n$ be a basis of $F$ over $\mathbb F_Q$ and $T_i=g_i/s$. For $w\ne0$ let
+$i$ be the least index with $\operatorname{tr}(g_iw)\ne0$, and colour $w$ by
+$(i,\operatorname{tr}(T_iw),\operatorname{tr}(T_ibw),\operatorname{tr}(T_icw))$. The three traces add
+up to $\operatorname{tr}(g_iw)\ne0$. For a solution,
+$\operatorname{tr}(T_ix)+\operatorname{tr}(T_iby)+\operatorname{tr}(T_icz)=0$, and for three elements
+of one colour this sum is the non-zero number above. $\blacksquare$
+
+[field_trace_colouring.py](field_trace_colouring.py) checks the colouring for random pairs in
+$\mathbb F_9$, $\mathbb F_{27}$, $\mathbb F_{81}$, $\mathbb F_{243}$, $\mathbb F_{25}$,
+$\mathbb F_{125}$ and $\mathbb F_{49}$.
+
+**Proposition 5 (one coefficient in a subfield; on paper only).** Let $L\subset F$ be a subfield with
+$Q^m$ elements, $b_1,b_2\in L$ with $b_1$, $b_2$, $b_1+b_2$ non-zero, and $c$ a generator of $F$ over
+$L$ with $c\ne b_1+b_2$. Then $b_1x+b_2y=cz$ has a colouring with $mQ^2+6$ colours. *Proof.* Repeat
+the proof of Proposition 3 with an $L$-linear map $\lambda:F\to L$, so that $e_j(x)\in L$ and
+$b_1e_j(x)+b_2e_j(y)=e_{j+1}(z)+(b_1+b_2)e_j(z)$. If $e_1(w)\ne0$, take a basis $\mu_1,\dots,\mu_m$
+of the $\mathbb F_Q$-linear maps $L\to\mathbb F_Q$, the least $i$ with $\mu_i(e_1(w))\ne0$, and the
+colour $(i,\mu_i(b_1e_0(w)),\mu_i(b_2e_0(w)))$: in a monochromatic solution
+$\mu_i(e_1(z))=\mu_i(b_1e_0(x))+\mu_i(b_2e_0(y))-\mu_i((b_1+b_2)e_0(z))=0$. If $e_1(w)=0$, colour by
+the parity of $v(w)$ and by one of three classes of $e_{v(w)}(w)$, chosen so that $t$ and
+$-(b_1/b_2)t$ never share a class; this is possible because $t\mapsto-(b_1/b_2)t$ is a permutation of
+$L\setminus\{0\}$ without fixed points. $\blacksquare$
+
+So in characteristic $Q$ the number of colours is at most a constant times $\log q$ for every
+equation over $\mathbb F_q$, it is bounded when one coefficient is free over the prime field, and
+it is at most $mQ^2+6$ when the two coefficients that are not free lie in a subfield of degree $m$.
+The local search values for two free coefficients, about $2n$ for $Q=3$ and $n=2,\dots,5$, fit a
+growth of order $n$. **Conjecture.** For two free coefficients in general position the least number
+of colours grows like a constant times $n$.
+
+**A lower bound for colourings that ignore depth (proved).** In the notation of Proposition 5 with
+$L=F$ replaced by any finite group $A$ of values, suppose the colour of $w$ depends only on
+$(e_0(w),e_1(w))$. For a class let $P$ be the set of values $e_0$ in it. If $a,a'\in P$ are
+distinct, the point with $e_0=a$ and $e_1=b_1(a'-a)$ cannot be in this class, since
+$x=(a',\cdot)$, $y=(a,\cdot)$, $z=(a,b_1(a'-a))$ satisfy the relation at $j=0$. Hence for every $a$
+the classes that contain a point with $e_0=a$ have sets $P$ whose intersection is $\{a\}$, the sets
+of classes belonging to different $a$ form an antichain, and $r$ classes give at most
+$\binom r{\lfloor r/2\rfloor}$ values: $r\ge\log_2|A|$. A colouring with boundedly many colours has
+to read deeper coordinates, as the colouring of Proposition 3 does through $v(w)$.
 
 **Why two free coefficients may differ (heuristic).** In the model of section 2 a loop is a sequence
 with $x_{j+1}=2x_j$, and the loops form a group with $Q$ elements. With two shifts the model consists
