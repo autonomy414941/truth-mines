@@ -11,3 +11,4 @@ import TruthMines.PropertyD.Questions
 import TruthMines.PolytopeInvariants.Questions
 import TruthMines.RadoBoundedness.Questions
 import TruthMines.PostnikovStanley.Questions
+import TruthMines.KaryLegendrePairs.Questions

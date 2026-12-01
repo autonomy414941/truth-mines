@@ -1,3 +1,5 @@
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Tactic.LinearCombination
 import TruthMines.KaryLegendrePairs.Defs
 
 /-!
