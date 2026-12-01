@@ -1,8 +1,8 @@
 name,created,stars,description,kind
 leanprover-community/riemann-hypothesis,2026-11-20,1645,Lean formalization of the Riemann Hypothesis (Alpöge 2026-11-20) being cleaned up by members of the Lean community.,other
-lsernau/grh-lean,2026-11-25,1240,A short Lean 4 proof of the Generalized Riemann Hypothesis,other
-CocoSgt/riemann-hypothesis-lean,2026-11-20,607,Mirror of Levent Alpöge's Lean proof of the Riemann Hypothesis (with Claude). All credit to Levent Alpöge. Source: alpo.ge,mirror
-tristanbuckmaster/navier-stokes,2026-11-20,465,,other
+lsernau/grh-lean,2026-11-25,1243,A short Lean 4 proof of the Generalized Riemann Hypothesis,other
+CocoSgt/riemann-hypothesis-lean,2026-11-20,608,Mirror of Levent Alpöge's Lean proof of the Riemann Hypothesis (with Claude). All credit to Levent Alpöge. Source: alpo.ge,mirror
+tristanbuckmaster/navier-stokes,2026-11-20,467,,other
 open-goat/pequalnp-proofs,2026-11-22,363,Lean 4 proofs from the public AI attempt at P vs NP (pequalnp.com). Open gaps welcome pull requests.,other
 lefttosolve2/open-math-agents,2026-11-25,238,Collaborative registry of open mathematical problems and AI-solved problems for multi-agent research (shipfastwith.me),other
 1337isnot1337/solved-conjectures,2026-11-18,213,math drop curated by myself and 6.2-astra,other
@@ -10,32 +10,32 @@ mccorvie/riemann-masullo,2026-11-20,192,Lean 4 formalization of A. M. Masullo Th
 AxiomMath/Stacks,2026-11-04,155,A Lean formalization of the Stacks Project,other
 google-deepmind/formal-quantum-computation,2026-11-14,122,A Lean 4 library for formally specifying and verifying quantum programs grounded in quantum Hoare logic with classical variables.,other
 rohanarun/alpoge-rh-replay,2026-11-20,110,Independent replay of Alpöge’s claimed RH proof. Claim Lean modules submit reproducible evidence and join Slack: https://join.slack.com/t/au,other
-mlc-ai/tx-verify,2026-11-24,95,,other
+mlc-ai/tx-verify,2026-11-24,97,,other
 yang-mills-group/YM,2026-11-10,87,,other
 yang-mills-group/OpenAI-YM-20261028,2026-11-05,86,OpenAI construction of pure Yang-Mills obtained 10/28/2026,other
 emad-ii/dot-product,2026-11-26,82,A Dot Product Is All You Need: the four-page paper its Lean companion and interactive proof guide.,other
 AxiomMath/erh-totally-real,2026-11-29,81,A Lean 4 proof of the extended Riemann hypothesis for Dedekind zeta functions of totally real fields conditional on three published theorems,other
 TomasOrtega/RH,2026-11-20,77,Lean files extracted from the archive accompanying Levent Alpöge’s Riemann Hypothesis note.,mirror
 physical-superintelligence/aaronson-ambainis,2026-11-06,68,A proof of the Aaronson-Ambainis conjecture,other
+lisresearchgroup/math-rsi,2026-11-02,67,MathRSI - A self-improving agent harness for mathematical discovery and proof: shared 5-stage research loop domain plugins workspace memory ,other
 Broyojo/python-formalization,2026-11-02,66,Formalizing CPython 3.15.2 in Lean 4; bugs found along the way,software
 aeyakovenko/lean-svm,2026-11-25,66,Native Lean 4 to Solana sBPF optimizing compiler toolchain,software
-lisresearchgroup/math-rsi,2026-11-02,66,MathRSI - A self-improving agent harness for mathematical discovery and proof: shared 5-stage research loop domain plugins workspace memory ,other
 nqddy/heresy,2026-11-20,57,Fil-C -> Haskell compiler with a Lean 4 checker that validates generated modules against the typed C syntax tree,software
 Tomodovodoo/Riemann,2026-11-20,56,Levent Alpöge’s claimed proof of the Riemann Hypothesis in 17.4 million lines of Lean.,mirror
 conao3/lean-leanfran,2026-11-08,53,Write functions and proofs in Lean 4 and generate Rust Python TypeScript Clojure PHP Go and C code from them,software
 okcontract/zean,2026-11-16,52,Translate Zig functions into executable Lean models and prove their behavior,software
 jsmorph/rh,2026-11-20,50,Copy of the Lean 4 project listed in https://alpo.ge/remark.pdf,mirror
 graydon/millipede,2026-11-16,45,a small language made by LLMs to help LLMs resist LLMs,software
+homeowmorphism/riemann-hypothesis-original,2026-11-22,39,Levent Alpöge's Lean 4 submission claiming proofs of the Riemann hypothesis and GRH for Dirichlet L-functions preserved exactly as published,mirror
 tamnd/riemann-lean,2026-11-20,38,The Lean 4 source of the claimed proof of the Riemann Hypothesis by Levent Alpöge as released on 2026-11-20 with citation and source hashes.,mirror
-homeowmorphism/riemann-hypothesis-original,2026-11-22,38,Levent Alpöge's Lean 4 submission claiming proofs of the Riemann hypothesis and GRH for Dirichlet L-functions preserved exactly as published,mirror
 1337isnot1337/riemann-hypothesis-minimal,2026-11-26,37,Riemann Hypothesis in Lean 4. Single-file edition,other
 FibonacciAi/pnp-lean,2026-11-26,29,Lean 4 / Mathlib formalization of P = NP via polynomial certificates for 3-SAT,other
+kiranandcode/StoryLangLib,2026-11-12,28,Lean 4 library: typed checkable encodings of text and modular story worlds where plot holes are decidable,other
 leochlon/tiny-bayes,2026-11-16,28,Theorems not tests: kernel-checked guarantees for Pythia-14M and a neural PDE solver in Lean 4,other
-kiranandcode/StoryLangLib,2026-11-12,27,Lean 4 library: typed checkable encodings of text and modular story worlds where plot holes are decidable,other
 AxiomMath/RamanujanPetersson,2026-11-11,24,A Lean 4 proof of the Ramanujan–Petersson conjecture for holomorphic cusp forms of weight k ≥ 2 arbitrary level and character,other
 AxiomMath/Weil,2026-11-06,22,A Lean 4 formalization of the proof of the Weil conjectures,other
+tacitresearch/lanes,2026-11-26,21,Lanes: an extended standard library and concurrent runtime for Lean 4,other
 dharmatech/lean-machine,2026-11-17,21,,other
-tacitresearch/lanes,2026-11-26,20,Lanes: an extended standard library and concurrent runtime for Lean 4,other
 alpha-squared-labs/Lean-Goldbach,2026-11-28,20,A Lean 4 proof of the 0.345 bound on the binary Goldbach exceptional set,other
 mcoiculescu/EulerBlowupPublic,2026-11-19,18,,other
 samueleverett01/NP_R-neq-PAR_R,2026-11-26,18,NP_R ≠ PAR_R Σ2^R ≠ PAR_R BIP_R ≠ PAR_R via the permanent (BSS model). Mostly AI-written; Lean formalized,other

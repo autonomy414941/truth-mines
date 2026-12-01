@@ -100,20 +100,60 @@ ARXIV_OPEN_PROBLEM_RE = re.compile(
     r"\b(conjectures?|open problems?|open questions?|we ask whether|it remains open)\b",
     re.I,
 )
+_ARXIV_CONJ_NP = (
+    r"(?:(?!\b(?:that|if|whether|when|where|assuming|under|motivated|inspired|related|toward|towards|conditional|modulo)\b)"
+    r"[^\s.!?;:,()]+[\s,]+){0,10}?"
+)
+_ARXIV_TARGET_NOUN = r"(?:conjectures?(?:~?\d+|~?[A-Z]\b)?|open\s+(?:problems?|questions?))"
+_ARXIV_SOLVE_BASE = r"(?:prove|reprove|disprove|resolve|settle|refute|confirm|establish|verify|solve|answer|falsify|validate|violate|deduce)"
+_ARXIV_SOLVE_3SG = r"(?:proves|reproves|disproves|resolves|settles|refutes|confirms|establishes|verifies|solves|answers|falsifies|validates|violates|deduces)"
+_ARXIV_SOLVE_ING = r"(?:proving|reproving|disproving|resolving|settling|refuting|confirming|establishing|verifying|solving|answering|falsifying|validating|violating|deducing)"
 ARXIV_SOLVED_OR_SURVEY_TITLE_RE = re.compile(
-    r"^\s*(?:a\s+|on\s+a\s+)?(?:(?:complete|short|new|elementary|simple|negative|positive|full|direct|explicit)\s+)?"
-    r"(?:proof|disproof|resolution|solution|counterexamples?|refutation)\s+(?:of|to)\b"
+    r"\b(?:disproof|refutation|counterexamples?)\s+(?:of|to)\b"
+    r"|^\s*(?:a\s+|an\s+|on\s+(?:a|the)\s+)?(?:[a-z0-9-]+\s+){0,3}(?:proof|resolution|solution)\s+(?:of|to)\b"
+    r"|\b(?:proof|resolution|solution)\s+(?:of|to)\b.*\b(?:conjectures?|problems?|questions?|hypothes(?:is|es))\b"
+    r"|\bfailure\s+of\b.*\b(?:conjectures?|hypothes(?:is|es))\b"
+    r"|\b(?:conjectures?|problems?|questions?|hypothes(?:is|es))\b.*\b(?:is|are)\s+(?:true|false)\s*[.?!]?\s*$"
     r"|\bsurvey\b",
     re.I,
 )
 ARXIV_SOLVED_OR_SURVEY_ABSTRACT_RE = re.compile(
-    r"\b(?:we\s+(?:prove|disprove|resolve|settle|refute|confirm|establish)\s+(?:the\s+|this\s+|a\s+)?conjecture"
-    r"|this\s+(?:proves|disproves|resolves|settles|refutes)\s+(?:the\s+|a\s+)?conjecture"
-    r"|in\s+this\s+survey|this\s+is\s+a\s+survey)\b",
+    rf"\b(?:"
+    rf"(?:we\s+(?:(?:also|further|here|first|then|explicitly|completely|fully|partially)\s+)?{_ARXIV_SOLVE_BASE}"
+    rf"|and\s+(?:also\s+|further\s+|completely\s+|fully\s+)?{_ARXIV_SOLVE_BASE}"
+    rf"|(?<!\bthat\s){_ARXIV_SOLVE_3SG}"
+    rf"|(?<!\btoward\s)(?<!\btowards\s){_ARXIV_SOLVE_ING}"
+    rf"|(?<!\bto\s)(?<!\bnot\s)(?<!\bwould\s)(?<!\bcould\s)(?<!\bmay\s)(?<!\bmight\s)(?<!\bcan\s)"
+    rf"(?:disprove|refute|settle|resolve|falsify|violate))\s+{_ARXIV_CONJ_NP}{_ARXIV_TARGET_NOUN}"
+    rf"|(?<!['’]s\s)(?<!\brecent\s)(?<!\bcelebrated\s)"
+    rf"(?:counterexamples?|proof|disproof|resolution|solution|refutation|verification|(?:affirmative|negative)\s+answers?)"
+    rf"\s+(?:of|to)\s+{_ARXIV_CONJ_NP}{_ARXIV_TARGET_NOUN}"
+    rf"|(?:we\s+(?:also\s+|first\s+|then\s+)?(?:show|prove|demonstrate)\s+that\s+|(?:so|hence|thus)\s+|in\s+other\s+words,\s+|main\s+result[^.!?;]{{0,40}}\bis\s+that\s+)"
+    rf"{_ARXIV_CONJ_NP}conjectures?\s+{_ARXIV_CONJ_NP}(?:is\s+(?:true|false)|are\s+(?:true|false)|holds?|fails?|does\s+not\s+hold)"
+    rf"|(?:was|remained|has\s+been)\s+(?:left\s+as\s+)?an?\s+open\s+(?:problem|question)"
+    rf"|in\s+this\s+survey|this\s+(?:is\s+a\s+|paper\s+is\s+a\s+)?survey"
+    rf"|the\s+survey\s+(?:features|presents|reviews|covers|discusses|gives|provides|summarizes)"
+    rf")\b",
     re.I,
 )
 ARXIV_STILL_OPEN_RE = re.compile(
-    r"\b(open problems?|open questions?|we ask whether|it remains open|remains? open|we conjecture|new conjecture)\b",
+    r"\b(?:"
+    r"we\s+(?:also\s+|further\s+)?ask\s+(?:whether|if)"
+    r"|we\s+(?:also\s+|further\s+)?conjecture\b"
+    r"|and\s+conjecture\s+(?:that|a\b|an\b|the\b)"
+    r"|lead(?:s|ing)?\s+us\s+to\s+conjecture\b"
+    r"|(?:leads?\s+to|motivate[sd]?)\s+(?:a\s+|an\s+|several\s+|some\s+)?(?:[a-z0-9-]+\s+){0,3}conjectures?"
+    r"|(?:formulate|pose|propose|raise|introduce|state|put\s+forward)\s+"
+    r"(?:as\s+a\s+conjecture|(?:and\s+[^.!?;]{1,40}\s+)?"
+    r"(?:a\s+|an\s+|several\s+|some\s+|two\s+|three\s+|various\s+|the\s+following\s+)?"
+    r"(?:(?:new|further|related|natural|open|strengthened|generalized|modified|revised)\s+)*"
+    r"(?:conjectures?|open\s+(?:problems?|questions?)))"
+    r"|(?:new|the\s+following)\s+(?:conjectures?|open\s+(?:problems?|questions?))"
+    r"|remains?\s+open"
+    r"|open\s+(?:problems?|questions?)\s+(?:are\s+(?:raised|presented|posed|discussed|formulated|suggested|stated|listed)|remain)"
+    r"|(?:present|raise|pose|list|discuss|include|end\s+with|conclude\s+with)\s+"
+    r"(?:a\s+|an\s+|some\s+|several\s+|numerous\s+|many\s+|further\s+)?open\s+(?:problems?|questions?)"
+    r")\b",
     re.I,
 )
 PALOMAR_ARXIV_ID_RE = re.compile(r"\barxiv\s*[:._/-]\s*(\d{4}\.\d{4,5})(?!\d)", re.I)

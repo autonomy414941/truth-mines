@@ -9,9 +9,9 @@ new_open,326
 new_solved,241
 open_unaimed,1287
 new_open_unaimed,257
-open_with_issue,403
-open_without_pr_or_issue,1122
-external_targets,1053
-external_unflagged,766
+open_with_issue,405
+open_without_pr_or_issue,1121
+external_targets,960
+external_unflagged,675
 cases_shown,7
 cases_total,7

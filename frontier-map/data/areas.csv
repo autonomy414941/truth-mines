@@ -1,7 +1,7 @@
 area,open_then,open_now,solved_then,solved_now,flipped,pull_requests,unaimed,open_issues
 Arxiv,36,46,86,95,1,58,35,9
 Books,11,11,29,29,0,1,10,1
-ErdosProblems,827,832,1944,2051,23,299,525,221
+ErdosProblems,827,832,1944,2051,23,301,525,223
 GreensOpenProblems,98,127,146,190,4,45,89,11
 HilbertProblems,2,2,5,5,0,1,0,2
 Kourovka,6,4,4,7,3,16,4,4
@@ -9,7 +9,7 @@ LittProblems,2,2,1,1,0,0,2,0
 Mathoverflow,9,11,17,19,0,3,10,0
 Millennium,13,12,4,6,2,3,4,9
 OEIS,190,379,155,214,9,115,325,28
-OpenQuantumProblems,28,28,22,22,0,8,0,6
+OpenQuantumProblems,28,28,22,22,0,9,0,6
 OptimizationConstants,11,11,21,21,0,6,5,0
 Other,17,16,21,22,1,7,14,1
 Paper,97,76,139,168,24,48,54,16

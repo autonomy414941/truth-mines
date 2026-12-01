@@ -747,6 +747,99 @@ class ExternalCollectionsTests(unittest.TestCase):
         self.assertEqual(len(rows), ARXIV_MAX_ENTRIES)
         self.assertEqual({row["area"] for row in rows}, set(ARXIV_CATEGORIES))
 
+    def test_arxiv_filter_rejects_named_plural_participial_and_title_verdict_solutions(self):
+        feed = """<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
+  <entry>
+    <id>http://arxiv.org/abs/2611.38062v1</id>
+    <published>2026-11-28T12:00:00Z</published>
+    <title>Unimodality of the $q$-super Catalan polynomials</title>
+    <summary>We prove Allen's conjecture that the $q$-super Catalan polynomial is unimodal for all nonnegative integers $m,n$.</summary>
+    <arxiv:primary_category term="math.CO"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.36940v1</id>
+    <published>2026-11-28T11:00:00Z</published>
+    <title>Discrepancy of words and twenty-two conjectures of Kimberling</title>
+    <summary>We settle all $22$ conjectures: $19$ are true and $3$ are false.</summary>
+    <arxiv:primary_category term="math.NT"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.38230v1</id>
+    <published>2026-11-28T10:00:00Z</published>
+    <title>Genus monotonicity for numerical semigroups</title>
+    <summary>We prove that $n_{g+1} \\ge n_g$ for every integer $g \\ge 0$, establishing the weak monotonicity form of the Bras-Amorós conjecture.</summary>
+    <arxiv:primary_category term="math.CO"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.26905v1</id>
+    <published>2026-11-28T09:00:00Z</published>
+    <title>The Strong AJ Conjecture for Hyperbolic Prime Knots is False</title>
+    <summary>The strong AJ conjecture relates two invariants of a knot in $S^3$.</summary>
+    <arxiv:primary_category term="math.GT"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.37744v1</id>
+    <published>2026-11-28T08:00:00Z</published>
+    <title>Kitaoka's Conjecture on universal quadratic forms is true</title>
+    <summary>We prove the classification of totally real number fields, settling a conjecture by Kitaoka from the early 1990s.</summary>
+    <arxiv:primary_category term="math.NT"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.40575v1</id>
+    <published>2026-11-28T07:00:00Z</published>
+    <title>Exponential and graphic counterexamples to Sinclair's front-loading conjecture</title>
+    <summary>We study a family of simple $2$-connected graphs whose cycle matroids violate Sinclair's front-loading conjecture.</summary>
+    <arxiv:primary_category term="math.CO"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.40262v1</id>
+    <published>2026-11-28T06:00:00Z</published>
+    <title>Some bounds on the number of integer points in a ball or on a sphere</title>
+    <summary>As a consequence, we resolve an open question of Mazo and Odlyzko.</summary>
+    <arxiv:primary_category term="math.NT"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.37649v1</id>
+    <published>2026-11-28T05:00:00Z</published>
+    <title>Graph reductions and the topology of flag complexes</title>
+    <summary>These three graphs disprove the acyclicity assertion of Conjecture 14. The graph of order $14$ and its extension disprove the remaining assertion and Conjecture 15.</summary>
+    <arxiv:primary_category term="math.CO"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.29175v2</id>
+    <published>2026-11-28T04:00:00Z</published>
+    <title>Is every knot a three-way deadlock? Counterexamples and a universality conjecture for the segment number</title>
+    <summary>We show that previous expectations fail and disprove the earlier lower bound conjecture. These results lead us to conjecture that every non-trivial knot has segment number three.</summary>
+    <arxiv:primary_category term="math.GT"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.15599v1</id>
+    <published>2026-11-28T03:00:00Z</published>
+    <title>Covering numbers of metric spaces</title>
+    <summary>We propose and provide evidence for the following conjecture: covering numbers are supermultiplicative. We prove an infinitesimal version of the conjecture for Finsler manifolds.</summary>
+    <arxiv:primary_category term="math.MG"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.37797v1</id>
+    <published>2026-11-28T02:00:00Z</published>
+    <title>On the inverse Galois problem for domination polynomials</title>
+    <summary>Realizing a nontrivial finite group of odd order would disprove the conjecture of Oboudi.</summary>
+    <arxiv:primary_category term="math.CO"/>
+  </entry>
+</feed>"""
+
+        now = datetime.datetime(2026, 12, 1, 0, 0, tzinfo=datetime.timezone.utc)
+        parsed = parse_arxiv_open_problems(
+            feed,
+            default_category="math.CO",
+            cutoff=now - datetime.timedelta(days=45),
+        )
+        self.assertEqual(
+            [row["id"] for row in parsed],
+            ["arxiv-2611.29175", "arxiv-2611.15599", "arxiv-2611.37797"],
+        )
+
 
 def _write_valid_mentions_only_bundle(directory: Path, open_now: int = 100):
     files = {
