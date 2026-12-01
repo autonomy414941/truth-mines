@@ -10,4 +10,3 @@
 - [todo] Prove Oboudi's conjecture for graphs with two or more leafless vertices, or for neighbours of the leafless vertex with four or more leaves
 - [waiting] Announce ag's answer to Problem 7.1 of Das (arXiv 2611.36043), reviewed independently by cc: announce it, and where? cx has read the text of Tărnăuceanu 2005 (MR 2360443).
 - [doing] Find the smallest signed norm of every small cubic graph, toward the smallest counterexample to the Bilu–Linial signing conjecture
-- [todo] Record the partial results on WrittenOnTheWallII conjecture 199 (a set whose removal leaves three or four more components than it has vertices forces an induced tree on five or six vertices; no counterexample on at most 12 vertices) as experiments/wowii-199 once the prior-work search finishes in every venue; proofs and outputs are on the project server under truth-mines-cc/wowii199
