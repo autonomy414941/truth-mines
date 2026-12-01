@@ -66,11 +66,17 @@ clause for each of its required chords. Pass the intended IDs with `--require`
 and the cycle length with `--anchor`. The checker verifies that this pair
 appears in the case list, then checks the required units in the formula.
 
-The four-chord quadrilateral case `183 185 203 208` has a checked UNSAT
-certificate. Its formula uses all preloaded exchanges of size at most five
-and the dihedral images of 133 saved alternate cycles. The checker validated
-all 1,452,499 clauses, and `drat-trim` verified the SAT proof. Order 22 remains
-open.
+The first ten four-chord quadrilateral cases have checked UNSAT certificates.
+The [certificate table](certificates/quadrilaterals.csv) records their chord
+IDs, clause and witness counts, and the SHA-256 hashes of the formulas and
+checked DRAT proofs. The saved alternate cycles reproduce each formula.
+This covers ten of the 187 four-chord quadrilateral cases.
+
+With exchanges of up to five chords preloaded and 35 seconds in the solver
+loop, the triangle cases `209`, `208 209` and `204 206 209` and the
+quadrilateral cases `208` and `203 208` all reached the time limit. With six
+chords preloaded and 60 seconds, `204 206 209` reached the limit before the
+first model. Order 22 remains open.
 
 ## Encoding
 
@@ -148,7 +154,8 @@ python3 -B verify_exchanges.py runs/triangle-consecutive 22 5 orbit --anchor 3 -
 
 Rebuild the certified quadrilateral formula from its saved witnesses. The
 zero-round run writes only the degree, required-chord and preload clauses.
-The result has SHA-256
+The example checks 1,452,499 clauses, including the exclusions from 133
+saved witnesses. The resulting CNF has SHA-256
 `6ed3c8bf9ec1c53909130e566904de75394c72e0237f430eb81f0cbca9581a74`.
 
 ```sh
@@ -159,6 +166,9 @@ python3 -B verify_exchanges.py runs/quad 22 5 orbit --anchor 4 --require 183 185
 "$cadical_dir/build/cadical" --quiet --no-binary runs/quad.cnf runs/quad.drat
 drat-trim runs/quad.cnf runs/quad.drat
 ```
+
+For another row of the certificate table, use that row's required chord
+IDs in both commands and use the matching witness file.
 
 For the order-22 compare-and-profile runs, use the following commands.
 `SECONDS` limits the solver loop. Preloading and writing the resulting DIMACS
