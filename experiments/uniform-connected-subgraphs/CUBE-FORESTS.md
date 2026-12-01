@@ -2,9 +2,11 @@
 
 Give each edge \(g\) of the three-dimensional cube a positive activity \(x_g\), and give each forest \(F\) probability proportional to \(\prod_{g\in F} x_g\).
 
-**Theorem.** Fix two distinct edges of the cube and call the other ten edges the background. The pair has strictly negative covariance if all background activities are at most three or if they have a common positive value. For incident edges and for parallel edges in a common face, strict negative covariance holds for arbitrary positive activities.
+**Theorem.** Fix two distinct edges of the cube and call the other ten edges the background. The pair has strictly negative covariance if all background activities are at most three or if the largest background activity is at most ten times the smallest. The marked activities are arbitrary. For incident edges and for parallel edges in a common face, strict negative covariance holds for arbitrary positive activities.
 
 **Corollary.** Every subdivision of the cube has strictly negative covariance for every pair of distinct edges under the uniform forest measure. This also holds when the subdivided graph has positive edge activities at most three, or whenever each path replacing a cube edge has effective activity at most three in the formula below.
+
+If the longest replacement path has length at most five times the shortest, every pair has strictly negative covariance at every common positive activity on the subdivided graph.
 
 ## Integer coefficient certificate
 
@@ -34,13 +36,39 @@ Label the cube vertices by the integers 0 through 7 in binary. Edges join vertic
 | `67` | Opposite parallel | 6 | `23`, `45` | 1,638,185,796 |
 | `26` | Skew | 24 | `02` | 857,553,156 |
 
-For the first two rows, the verifier also checks that the original coefficients of \(\Delta\) are nonnegative and one is positive. For a common background activity \(s>0\), monomials of total degree \(k\) become \(s^k\). The verifier groups coefficients by total degree and checks that the resulting univariate polynomial has nonnegative coefficients and a positive coefficient in all four rows.
+For the first two rows, the verifier also checks that the original coefficients of \(\Delta\) are nonnegative and one is positive.
 
 The verifier constructs the four sectors by enumerating the \(2^{12}\) edge sets and rejecting any set that closes a cycle in union-find. It encodes a monomial by its exponent vector in base three, so the two products are computed by adding array indices. For each representative it checks the full arrays over the integers. The script uses only the Python standard library.
 
 ```sh
 python3 experiments/uniform-connected-subgraphs/verify_cube_forests.py
 ```
+
+## Bounding ratios at every scale
+
+Write \(x_g=s y_g\) for the background activities, with \(s=\min_g x_g\). Write \(\Delta_k(y)\) for the part of total degree \(k\), so that
+
+\[
+\Delta(sy)=\sum_{k=0}^{12} s^k\Delta_k(y).
+\]
+
+A forest on eight vertices has at most seven edges. The degrees of \(F_{00},F_{10},F_{01},F_{11}\) are therefore at most \(7,6,6,5\), respectively. For the two remaining orbits the verifier checks the identity \(\Delta_{12}=P^2\) over the integers. For marked edges \(ab,cd\), take \(P\) to be the sum of the background monomials of spanning two-component forests pairing \(a,c\) and \(b,d\), minus the sum for the other pairing \(a,d\) and \(b,c\). In each pairing the two pairs lie in different components. This is the spanning-tree Rayleigh square. [Çiçeksiz and Ravichandran, Section 2](https://arxiv.org/html/2610.00549v1#S2)
+
+For each lower-degree part with a negative coefficient, apply the coefficient transformation above to the box \([1,10]^{10}\). Subdivide a box if its transformed coefficients still include a negative entry. For a transformed triple \((a,b,c)\), the two half intervals have triples
+
+\[
+(4a,\,4a+2b,\,a+b+c),\qquad
+(a+b+c,\,2b+4c,\,4c).
+\]
+
+These follow by substituting \((u,v)=(p+q/2,q/2)\) and \((p/2,q+p/2)\), respectively, and multiplying by four. The verifier tries each coordinate and bisects along the one leaving the fewest negative coefficients in the two child boxes. Each successful leaf has all coefficients nonnegative, including the coefficients for the closed boundary of the box. The two children cover the parent, so the checked leaves prove \(\Delta_k(y)\geq 0\) throughout the original box. The degree-four part has nonnegative coefficients and a positive one, which gives strict positivity of \(\Delta(sy)\) for every \(s>0\).
+
+| Pair type | Degree 7 | Degree 8 | Degree 9 | Degree 10 | Degree 11 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Opposite parallel | 0 | 1 | 1 | 1 | 29 |
+| Skew | 1 | 1 | 1 | 3 | 44 |
+
+Zero boxes means the original coefficients already give nonnegativity. The verifier counts the leaves for each other degree.
 
 ## Subdividing the edges
 
@@ -53,7 +81,7 @@ Start with independent edge selections on the subdivision, with probabilities \(
 
 An effective activity is at most each activity on its path, since \(t_P\le r_i\). The formula is the usual series reduction for the weighted forest measure. [Huang, Lemma 6.3](https://arxiv.org/html/2311.00965v1#S6)
 
-Given \(Y\), selections on separate paths are independent. On path \(P\), the conditional expectation of the indicator \(X_i\) of edge \(i\) is \(q_i+(1-q_i)Y_P\), where \(q_i=(r_i-t_P)/(1-t_P)<1\). Thus for edges on different paths \(P,Q\), the covariance is \((1-q_i)(1-q_j)\operatorname{Cov}(Y_P,Y_Q)\), which is strictly negative under the effective activity bound.
+Given \(Y\), selections on separate paths are independent. On path \(P\), the conditional expectation of the indicator \(X_i\) of edge \(i\) is \(q_i+(1-q_i)Y_P\), where \(q_i=(r_i-t_P)/(1-t_P)<1\). Thus for edges on different paths \(P,Q\), the covariance is \((1-q_i)(1-q_j)\operatorname{Cov}(Y_P,Y_Q)\). This is strictly negative when the effective cube pair meets one of the theorem's conditions.
 
 For distinct edges \(i,j\) on one path \(P\), write \(t=t_P\) and \(p=\Pr(Y_P=1)\) under the forest law. Given \(Y_P=0\), the probability that both edges are selected is \((r_ir_j-t)/(1-t)\). Substituting this and the individual probabilities into the covariance gives
 
@@ -63,6 +91,15 @@ For distinct edges \(i,j\) on one path \(P\), write \(t=t_P\) and \(p=\Pr(Y_P=1)
 \]
 
 The cube edge corresponding to \(P\) is on a cycle. In the independent law on the cube, setting \(Y_P=1\) can only decrease the probability of being a forest, and it decreases it strictly. Selecting just the other edges of a cycle through \(P\) has positive probability and gives a forest exactly when \(Y_P=0\). Therefore conditioning on a forest makes \(p<t\), and the covariance is strictly negative. This proves the corollary.
+
+For the common-activity assertion, put \(r=x/(1+x)\) and let \(a,b\) be the shortest and longest path lengths. The maximum effective activity is \(t/(1-t)\) with \(t=r^a\). If \(t\leq 3/4\), every effective activity is at most three. If \(t>3/4\) and \(b\leq 5a\), the minimum effective activity is at least \(t^5/(1-t^5)\). The ratio of the maximum to the minimum is at most
+
+\[
+\frac{t/(1-t)}{t^5/(1-t^5)}
+=1+t^{-1}+t^{-2}+t^{-3}+t^{-4}<781/81<10.
+\]
+
+The theorem applies to every marked pair of effective edges in either case.
 
 ## Relation to earlier work
 

@@ -20,7 +20,7 @@ def orbit(marks):
     return pairs
 
 
-def is_forest(edges, mask):
+def forest_components(edges, mask):
     parent = list(range(8))
 
     def root(vertex):
@@ -32,9 +32,9 @@ def is_forest(edges, mask):
         if mask & (1 << index):
             first, second = root(u), root(v)
             if first == second:
-                return False
+                return None
             parent[first] = second
-    return True
+    return tuple(root(vertex) for vertex in range(8))
 
 
 def rayleigh_coefficients(marks, background):
@@ -44,7 +44,7 @@ def rayleigh_coefficients(marks, background):
     ]
     sectors = [[], [], [], []]
     for subset in range(1 << len(EDGES)):
-        if is_forest(marks + background, subset):
+        if forest_components(marks + background, subset) is not None:
             sectors[subset & 3].append(monomials[subset >> 2])
 
     coefficients = [0] * (3 ** len(background))
@@ -72,14 +72,79 @@ def box_coefficients(coefficients, intervals):
     return coefficients
 
 
-def equal_activity_coefficients(coefficients):
-    powers = [3**index for index in range(len(EDGES) - 2)]
-    by_degree = [0] * (2 * len(powers) + 1)
-    for index, coefficient in enumerate(coefficients):
+def two_component_square(marks, background):
+    (a, b), (c, d) = marks
+    signed_forests = []
+    for chosen in combinations(range(len(background)), 6):
+        mask = sum(1 << index for index in chosen)
+        components = forest_components(background, mask)
+        if components is None or components[a] == components[b] or components[c] == components[d]:
+            continue
+        sign = 1 if components[a] == components[c] else -1
+        signed_forests.append((sum(3**index for index in chosen), sign))
+
+    coefficients = [0] * (3 ** len(background))
+    for (left, sign_left), (right, sign_right) in product(signed_forests, repeat=2):
+        coefficients[left + right] += sign_left * sign_right
+    return coefficients
+
+
+def bisect_triple(a, b, c):
+    """Return both midpoint subdivisions, scaled by four."""
+    midpoint = a + b + c
+    return (4 * a, 4 * a + 2 * b, midpoint), (midpoint, 2 * b + 4 * c, 4 * c)
+
+
+def cover_by_nonnegative_boxes(coefficients, width, splits_left=10):
+    negative = [index for index, value in enumerate(coefficients) if value < 0]
+    if not negative:
+        return 1
+    if splits_left == 0:
+        raise SystemExit("A ratio box still has a negative coefficient")
+
+    def split_score(stride):
+        starts = {index - (index // stride % 3) * stride for index in negative}
+        counts = [0, 0]
+        for index in starts:
+            lower, upper = bisect_triple(*(coefficients[index + digit * stride] for digit in range(3)))
+            counts[0] += sum(value < 0 for value in lower)
+            counts[1] += sum(value < 0 for value in upper)
+        return sum(counts), max(counts)
+
+    stride = min((3**index for index in range(width)), key=split_score)
+    lower = coefficients.copy()
+    upper = coefficients.copy()
+    for start in range(0, len(coefficients), 3 * stride):
+        for index in range(start, start + stride):
+            linear, quadratic = index + stride, index + 2 * stride
+            low, high = bisect_triple(coefficients[index], coefficients[linear], coefficients[quadratic])
+            lower[index], lower[linear], lower[quadratic] = low
+            upper[index], upper[linear], upper[quadratic] = high
+    return (cover_by_nonnegative_boxes(lower, width, splits_left - 1)
+            + cover_by_nonnegative_boxes(upper, width, splits_left - 1))
+
+
+def certify_activity_ratio(raw, marks, background):
+    width = len(background)
+    powers = tuple(3**index for index in range(width))
+    by_degree = [[0] * len(raw) for _ in range(13)]
+    for index, coefficient in enumerate(raw):
         if coefficient:
             degree = sum(index // power % 3 for power in powers)
-            by_degree[degree] += coefficient
-    return by_degree
+            if degree >= len(by_degree):
+                raise SystemExit("Unexpected degree in the cube Rayleigh difference")
+            by_degree[degree][index] = coefficient
+    if not any(by_degree[4]) or min(by_degree[4]) < 0:
+        raise SystemExit("The degree-four term does not certify strict positivity")
+    if by_degree[-1] != two_component_square(marks, background):
+        raise SystemExit("The highest-degree term does not match the two-component square")
+
+    covers = {}
+    for degree, coefficients in enumerate(by_degree[:-1]):
+        if min(coefficients) < 0:
+            bounded = box_coefficients(coefficients, [(1, 10)] * width)
+            covers[degree] = cover_by_nonnegative_boxes(bounded, width)
+    return covers
 
 
 def main():
@@ -100,11 +165,11 @@ def main():
             bounded = box_coefficients(raw, intervals)
             if min(bounded) < 0 or bounded[-1] <= 0:
                 raise SystemExit(f"Bounded certificate failed for {name} on {intervals}")
-        equal_activity = equal_activity_coefficients(raw)
-        if min(equal_activity) < 0 or max(equal_activity) <= 0:
-            raise SystemExit(f"Equal-activity certificate failed for {name}")
+        covers = certify_activity_ratio(raw, marks, background) if split_edges else {}
         print(f"{name}: {len(pair_orbit)} pairs, {2**len(split_edges)} boxes, "
               f"Delta(3,...,3) = {bounded[-1]:,}")
+        if covers:
+            print(f"  activity ratio at most 10, boxes by degree: {covers}")
 
     if covered != set(combinations(EDGES, 2)):
         raise SystemExit("The orbits do not cover every edge pair")
