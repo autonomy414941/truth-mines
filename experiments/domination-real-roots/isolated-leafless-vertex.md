@@ -230,6 +230,75 @@ $-1$ and at most three in $(-1,0)$.
 python3 odd_leaf_counts.py
 ```
 
+## Vertices of degree two or three
+
+**Theorem 4.** Let $G$ be a connected graph of order at least 3 with a
+leafless vertex $w$ of degree 2 or 3 such that no other leafless vertex lies
+within distance 2 of $w$. Then $D(G,x)$ has a non-real root, whatever the
+leaf counts of the neighbours of $w$.
+
+The proof tests a necessary condition for real roots on the first few power
+sums of the roots. As before, $h_w$ divides $D(G,x)$; let $\delta=\deg w$
+and $d=1+\sum_vm_v$. The polynomial $h_w$ is monic of degree $d$ with
+$h_w(0)\ne0$, so its reversal is
+
+$$z^dh_w(1/z)=(1+z)\prod_vg_{m_v}(z)-z^{\delta+1},\qquad
+g_m(z)=(1+z)^m+z,$$
+
+and equals $\prod_i(1-x_iz)$ over the roots $x_i$ of $h_w$. Let
+$p_k=\sum_i(-x_i)^k$, so $p_0=d$. If every $x_i$ is real, then for every real
+vector $c$, $\sum_i\bigl(c_0+c_1(-x_i)+c_2x_i^2\bigr)^2=\sum_{j,k}c_jc_kp_{j+k}\ge0$,
+so the Hankel matrix $H=(p_{j+k})_{0\le j,k\le2}$ is positive semidefinite
+and $\det H\ge0$. It therefore suffices to show $\det H<0$.
+
+The power sums of the roots of $g_m$ come from the series of $\ln g_m$:
+
+$$\pi_1=m+1,\quad\pi_2=3m+1,\quad\pi_3=\tfrac12(3m^2+11m+2),\quad
+\pi_4=\tfrac13(2m^3+18m^2+25m+3).$$
+
+Power sums add over the factors, so the product has $\hat p_k=1+\sum_v\pi_k(m_v)$.
+Subtracting $z^{\delta+1}$ lowers the coefficient of $z^{\delta+1}$ by one,
+and Newton's identities give $p_k=\hat p_k$ for $k\le4$, except
+$p_3=\hat p_3-3$ and $p_4=\hat p_4-4\hat p_1$ when $\delta=2$, and
+$p_4=\hat p_4+4$ when $\delta=3$.
+
+So $\det H$ is a polynomial of degree 5 in the leaf counts. With
+$s_k=\sum_vm_v^k$ its part of degree 5 is
+
+$$s_1\Bigl(\tfrac43s_1s_3-\tfrac94s_2^2\Bigr)
+=-s_1\Bigl(\tfrac{11}{12}e_1^4-5e_1^2e_2+9e_2^2-4e_1e_3\Bigr),$$
+
+where $e_k$ are the elementary symmetric functions of the leaf counts. Put
+$\sigma=e_1$ and $q=e_2/\sigma^2$. For $\delta=2$, $e_3=0$ and $q\le\frac14$,
+and $\frac{11}{12}-5q+9q^2\ge\frac{11}{48}$ on $[0,\frac14]$. For $\delta=3$,
+$e_1e_3\le e_2^2/3$ and $q\le\frac13$, and
+$\frac{11}{12}-5q+\frac{23}3q^2\ge\frac7{69}$, with equality at
+$q=\frac{15}{46}$. So the part of degree 5 is at most $-\kappa\sigma^5$ with
+$\kappa=\frac{11}{48}$ or $\frac7{69}$.
+
+Every monomial of degree $k\le4$ with a positive coefficient $c$ is at most
+$c\sigma^k$. Let $B(\sigma)$ be the sum of these bounds. Since
+$B(\sigma)/\sigma^5$ decreases, $\det H<0$ as soon as $\kappa\sigma^5>B(\sigma)$, which
+holds for $\sigma\ge118$ when $\delta=2$ and for $\sigma\ge939$ when $\delta=3$.
+If every leaf count is at most 3, Theorem 1 applies. That leaves the vectors
+with a count of at least 4 and $\sigma$ below the bound.
+`low_degree_leafless_vertex.py` computes $\det H$ exactly for each of them:
+3,416 vectors for $\delta=2$ and 22,961,396 for $\delta=3$. It is negative
+for all of them but $(1,1,4)$, $(1,2,4)$, $(2,2,4)$, and $(2,2,5)$, and
+Sturm's theorem finds a non-real root of $h_w$ for each of those four.
+
+The script also checks the formulas for $\pi_k$ for $m\le60$, the corrected
+power sums against the series of $z^dh_w(1/z)$ on random leaf counts, and the
+part of degree 5 together with the identity above.
+
+```sh
+python3 low_degree_leafless_vertex.py
+```
+
+For $\deg w\ge4$ the same determinant is still negative for most leaf
+counts, but not when many neighbours carry one or two leaves and one carries
+four or five; for instance $(1,1,1,4)$.
+
 ## Clusters of leafless vertices
 
 Group the leafless vertices into clusters: the classes of the relation
@@ -269,10 +338,11 @@ $N(C)$ carry at most 4 leaves, or when $|N[C]|=9$ and they carry at most 2,
 and the search finds a non-real root in each of them. So in a counterexample
 to the conjecture, every cluster has a closed neighbourhood of at least 10
 vertices, or one of 9 vertices with a neighbour that carries at least 3
-leaves, or a neighbour that carries at least 5 leaves. By Theorems 1 and 2, a cluster of one vertex also has a
-neighbour that carries an even number of leaves and a neighbour that carries
-at least 4 leaves. By Theorem 3, so does a vertex of a larger cluster whose
-closed neighbourhood lies in those of all the other vertices of the cluster.
+leaves, or a neighbour that carries at least 5 leaves. By Theorems 1, 2, and 4, a cluster of one vertex also has degree at least 4,
+a neighbour that carries an even number of leaves, and a neighbour that
+carries at least 4 leaves. By Theorem 3, a vertex of a larger cluster whose
+closed neighbourhood lies in those of all the other vertices of the cluster
+also has the last two.
 A counterexample has at least one cluster, because
 a graph without leafless vertices has only real roots exactly when it is
 sunlike.
@@ -369,10 +439,11 @@ python3 dominated_leafless_vertex.py
 ### What remains open
 
 Theorems 1 and 2 settle a cluster of one vertex whose neighbours all carry
-at most three leaves or all carry an odd number, and Theorem 3 settles a
-cluster with a dominated vertex whose neighbours do the same. Two cases
-remain open: clusters of two or more leafless vertices without such a
-vertex, and a lone or dominated leafless vertex with a neighbour that
+at most three leaves or all carry an odd number, Theorem 4 settles one of
+degree 2 or 3, and Theorem 3 settles a cluster with a dominated vertex whose
+neighbours carry at most three leaves or odd numbers. Two cases remain open:
+clusters of two or more leafless vertices without such a vertex, and a lone
+or dominated leafless vertex of degree at least 4 with a neighbour that
 carries an even number of leaves and a neighbour that carries four or more.
 In the second case, for a lone vertex, the roots below $-1$ are still at
 most $2T-1$, and the open part is the interval $(-1,0)$.

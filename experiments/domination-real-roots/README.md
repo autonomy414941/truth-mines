@@ -110,7 +110,12 @@ product formula splits the polynomial over clusters of leafless vertices, so
 the conjecture reduces to clusters. A third theorem settles a cluster with a
 vertex whose closed neighbourhood lies in those of all the others, under the
 same conditions on its neighbours: the cluster factor then contains the
-factor of that vertex alone. `dominated_leafless_vertex.py` checks it.
+factor of that vertex alone. `dominated_leafless_vertex.py` checks it. A
+fourth theorem settles a lone leafless vertex of degree 2 or 3 with any leaf
+counts: the Hankel matrix of the first power sums of the roots of $h_w$ has a
+negative determinant, which a real-rooted polynomial cannot have, apart from
+four small cases with non-real roots. `low_degree_leafless_vertex.py` checks
+it.
 
 ## Method
 
@@ -192,6 +197,7 @@ python3 real_roots_tagged.py core-r9-M2.txt
 python3 isolated_leafless_vertex.py
 python3 odd_leaf_counts.py
 python3 dominated_leafless_vertex.py
+python3 low_degree_leafless_vertex.py
 ```
 
 Order 12 runs in two shares, `geng -cq 11 0/2` and `geng -cq 11 1/2`, each
