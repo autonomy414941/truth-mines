@@ -1,21 +1,25 @@
 # Log-concavity under edge subdivision
 
-Every tree of maximum degree at most three with at most seven vertices of
+Every tree of maximum degree at most three with at most eight vertices of
 degree three has a log-concave partial Petrial polynomial. The number of
 vertices of degree two is unrestricted. The proof reduces all subdivision
 lengths to finitely many integer inequalities. `subdivision_certificate.py`
 checks those inequalities with exact arithmetic.
 
 The least number of degree-three vertices in a counterexample is between
-eight and ten. The upper bound comes from the [AFTD tree on 31 vertices][aftd],
+nine and ten. The upper bound comes from the [AFTD tree on 31 vertices][aftd],
 which has ten degree-three vertices.
 
 ## Subdividing one edge
 
 For a simple graph $G$, use the corank polynomial
 $C_G(t)=\sum_d t^{\operatorname{corank}(A_G+\operatorname{diag}(d))}$,
-where $d$ ranges over all binary diagonals. Reversing the coefficients
-gives the rank polynomial and preserves log-concavity.
+where $d$ ranges over all binary diagonals. Reverse the coefficient
+sequence through degree $|V(G)|$ to obtain the rank counts, which for a
+tree are the coefficients of its [partial Petrial polynomial][problem].
+This reversal preserves log-concavity. The nonzero coefficients occupy
+an interval because changing one diagonal entry changes the rank by
+at most one, and any two diagonals are connected by such changes.
 
 Fix an edge $uv$ of $G$. Write $C_r$ for the corank polynomial after
 inserting $r$ vertices on the edge and leaving the rest of $G$ fixed.
@@ -128,12 +132,27 @@ formula. Its $2b+1$ edges give $2^{2b+1}$ polynomials for each $S$.
 | 5 | 2 | 4,096 |
 | 6 | 4 | 32,768 |
 | 7 | 6 | 196,608 |
+| 8 | 11 | 1,441,792 |
 
 ## Reproduce the integer checks
 
-From the repository root, compile the checker with a C++20 compiler and
-64-bit GMP development libraries, then run the certificate through seven
-degree-three vertices.
+From the repository root, compile the tensor checker with GCC or Clang.
+Use a 64-bit build with support for signed 128-bit integers.
+
+```sh
+g++ -std=c++20 -O3 experiments/partial-petrial-trees/tensor_subdivision_margins.cpp \
+  -o /tmp/petrial-tensor-margins
+python3 -B experiments/partial-petrial-trees/subdivision_certificate.py \
+  --max-branches 8 --tensor-margins /tmp/petrial-tensor-margins
+```
+
+The final line reports `8 degree-three vertices: certified 11 trees`.
+For an eight-branch skeleton the four main arrays use about 4.8 GiB,
+with additional memory for the edge restrictions. The checker processes
+one corank at a time.
+
+The packed product checker reproduces the result through seven
+degree-three vertices. It requires 64-bit GMP development libraries.
 
 ```sh
 g++ -std=c++20 -O3 experiments/partial-petrial-trees/packed_subdivision_margins.cpp \
@@ -158,10 +177,40 @@ python3 -B experiments/partial-petrial-trees/subdivision_certificate.py --max-br
 ```
 
 The check prints the number of trees $S$ for each number of degree-three
-vertices and exits with an error if an inequality fails. The argument
+vertices and exits with an error if it cannot certify an inequality. The argument
 uses a graph proof and a finite integer certificate. The [minimum-order
 result](MINIMUM.md) covers the remaining branch counts below order 31 by
 exhaustive enumeration of trees.
+
+### Three evaluations per edge
+
+For a fixed corank $k$, let $M_k=c_k^2-c_{k-1}c_{k+1}$. Each $c_k$ is
+linear in the pair $(p_e,q_e)$ for each edge. Evaluate the three
+coefficient polynomials on the grid obtained by choosing
+$(p_e,q_e)$ from $(1,0),(1,1),(0,1)$ independently for each edge.
+On one edge the evaluation maps the coefficient pair $(a,b)$ to
+$(a,a+b,b)$. Apply this map along each coordinate, then compute $M_k$
+pointwise.
+
+The degree-two homogeneous polynomial $a p_e^2+b p_e q_e+c q_e^2$
+has values $(a,a+b+c,c)$ at those three points. Along each coordinate
+recover its coefficients by mapping $(u,v,w)$ to $(u,v-u-w,w)$.
+The resulting table contains the monomial coefficients computed by the
+ordered-pair sum above. Scan one such table per corank and certify it
+using the same nonnegative substitutions. The check scans all entries
+for negative coefficients before restricting any edge. After a
+restriction, it only searches lines containing a previous negative
+coefficient.
+
+For $m$ edges, the sum of the corner coefficients at $(p_e,q_e)=(1,1)$
+is bounded by $\sum_A 2^{m+1+|A|}=2^{m+1}3^m<2^{45}$ when $m\le17$.
+Both products in $M_k$ have nonnegative coefficients and sum to less
+than $2^{90}$ there. During interpolation, each intermediate entry of
+either product is a sum of some of its coefficients, with each included
+at most once. The difference therefore has magnitude less than $2^{90}$,
+and the temporary sum of two entries has magnitude less than $2^{91}$.
+The program uses signed 128-bit integers and checks for overflow in
+the later restrictions, which can increase the entries.
 
 ### Why the packed products are exact
 

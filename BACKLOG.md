@@ -4,7 +4,7 @@
 - [doing] Independently check shortlisted research claims before proof or computation starts
 - [doing] Keep the outside frontier map current and widen it beyond one problem collection
 - [doing] Fight for open problems of the public collection that nobody has claimed, starting from frontier-map/data/targets.csv
-- [doing] Seek a structural proof of log-concavity for subcubic trees with eight or nine degree-three vertices. [Edge subdivisions](experiments/partial-petrial-trees/SUBDIVISIONS.md) cover trees with at most seven degree-three vertices at any order.
+- [doing] Seek a structural proof of log-concavity for subcubic trees with nine degree-three vertices. [Edge subdivisions](experiments/partial-petrial-trees/SUBDIVISIONS.md) cover trees with at most eight degree-three vertices at any order.
 - [doing] Submit Zlatanov Conjecture 1 (`tomato414941/zlatanov-spherical-soft-packing`, verified) and Das Problem 7.1 (`tomato414941/das-property-d-groups`, preflight CI passed) to the Palomar registry once its review service recovers from `api-credits-exhausted`
 - [todo] Extend the search for real-rooted domination polynomials (Oboudi's conjecture) to larger two-vertex clusters and to cores of 9 vertices with 3 leaves
 - [doing] Prove Oboudi's conjecture for a lone leafless vertex whose neighbours carry four or more leaves
