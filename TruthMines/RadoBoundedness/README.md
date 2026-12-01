@@ -137,7 +137,8 @@ The modules under `TruthMines/RadoBoundedness/FourColours/`:
   `Green21.green_21.variants.fox_kleitman`, which is currently `sorry` upstream). Note that Fox
   and Kleitman's Theorem 2 proved 24-colourability of the positive integers (and even the nonzero
   rationals), whereas the logarithmic colourings in `ArchimedeanColoring.lean` colour `ℕ_{>0}`,
-  matching `Green21.minColours`.
+  matching `Green21.minColours`. For coefficients of absolute value at most 8, four colours
+  suffice (`RadoThreeVariableFourColoursCoeffEight`), so no such equation is 4-regular.
 - **What remains open**: Determining the exact sharp homogeneous bound in `[4, 16]` asked in
   `Green21.green_21.variants.fox_kleitman_sharp`, including whether any non-Rado homogeneous
   3-variable equation is 4-regular (`minColours a ≥ 5`) and whether `minColours a ≤ 15` holds
@@ -169,6 +170,7 @@ python3 tools/verify_lean.py --json \
   TruthMines/RadoBoundedness/MainBound.lean
 python3 tools/verify_lean.py --json \
   --theorem TruthMines.RadoBoundedness.radoThreeVariableBoundSixteen_proved \
+  --theorem TruthMines.RadoBoundedness.radoThreeVariableFourColoursCoeffEight_proved \
   TruthMines/RadoBoundedness/Questions.lean
 python3 tools/verify_lean.py --json \
   --theorem TruthMines.RadoBoundedness.avoidsColoring_four_of_coeff_le_eight \
