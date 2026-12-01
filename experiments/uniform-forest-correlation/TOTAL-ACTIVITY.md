@@ -1,6 +1,6 @@
 # Negative edge correlation at small total activity
 
-Let \(G\) be a finite simple graph with positive edge activities \(x_g\). Give each spanning forest weight equal to the product of its edge activities. Fix distinct edges \(e,f\) and put \(s=\sum_{g\ne e,f} x_g\).
+Let \(G\) be a finite simple graph with positive edge activities \(x_g\). Give each acyclic edge set weight equal to the product of its edge activities. Fix distinct edges \(e,f\) and put \(s=\sum_{g\ne e,f} x_g\).
 
 **Theorem.** If \(s<1/40\), the indicators for \(e,f\) have nonpositive covariance. The covariance is strictly negative exactly when \(e,f\) lie on a common simple cycle. The activities of the two marked edges can be arbitrary positive numbers.
 
