@@ -81,17 +81,6 @@ lemma circulant_star_rowSum {ℓ : ℕ} [NeZero ℓ] (A : ZMod ℓ → ℂ) (u :
     ∑ v : ZMod ℓ, star (circulant A u v) = star (seqSum A) := by
   rw [← star_sum, circulant_rowSum]
 
-lemma circulant_conjTranspose_rowSum {ℓ : ℕ} [NeZero ℓ] (A : ZMod ℓ → ℂ) (u : ZMod ℓ) :
-    ∑ v : ZMod ℓ, (circulant A)ᴴ u v = star (seqSum A) := by
-  simp only [Matrix.conjTranspose_apply, circulant, seqSum]
-  rw [← star_sum]
-  congr 1
-  exact Fintype.sum_equiv (Equiv.subLeft u) _ _ fun _ => rfl
-
-lemma circulant_conjTranspose_star_rowSum {ℓ : ℕ} [NeZero ℓ] (A : ZMod ℓ → ℂ) (u : ZMod ℓ) :
-    ∑ v : ZMod ℓ, star ((circulant A)ᴴ u v) = seqSum A := by
-  rw [← star_sum, circulant_conjTranspose_rowSum, star_star]
-
 /-! ## Unified bordered block matrix construction (Theorem 5) -/
 
 /-- Block index type for the `(2ℓ + 2) × (2ℓ + 2)` bordered circulant matrix:
@@ -381,15 +370,15 @@ theorem exists_butsonHadamard_of_border {k m ℓ : ℕ} [NeZero ℓ] (hk : 0 < k
     simp [Matrix.smul_apply, Matrix.one_apply, e.symm.injective.eq_iff]
 
 /-- **Theorem 5 (Part I)** of Kotsireas–Liu–Winterhof (`arXiv:2611.31067v1`):
-for odd `k > 0`, a `k`-ary Legendre pair `(A, B)` of length `ℓ` whose odd border coordinates are
-`(2k)`-th roots of unity yields a Butson Hadamard matrix `H(2k, 2ℓ + 2)`. -/
-theorem exists_butsonHadamard_odd_of_border {k ℓ : ℕ} [NeZero ℓ] (hk : 0 < k) (hodd : Odd k)
+for any `k > 0` (applied in particular to odd `k`), a `k`-ary Legendre pair `(A, B)` of length `ℓ`
+whose odd border coordinates are `(2k)`-th roots of unity yields a Butson Hadamard matrix
+`H(2k, 2ℓ + 2)`. -/
+theorem exists_butsonHadamard_odd_of_border {k ℓ : ℕ} [NeZero ℓ] (hk : 0 < k)
     {A B : ZMod ℓ → ℂ} (hLP : IsKaryLegendrePair k A B)
     (hz : borderOddZ (seqSum A) (seqSum B) ^ (2 * k) = 1)
     (hw : borderOddW (primRoot (2 * k)) (seqSum A) (seqSum B) ^ (2 * k) = 1) :
     ∃ H : Matrix (Fin (2 * ℓ + 2)) (Fin (2 * ℓ + 2)) ℂ,
       IsButsonHadamard (2 * k) (2 * ℓ + 2) H := by
-  have _ := hodd
   have h2kPos : 0 < 2 * k := by omega
   have hA2k : IsKary (2 * k) A := fun j => by
     rw [mul_comm, pow_mul, hLP.1 j, one_pow]
@@ -554,12 +543,10 @@ theorem exists_scale_borderEven_of_zero_one_add_I {k ℓ : ℕ} [NeZero ℓ] (hk
     simp only [Complex.add_im, Complex.one_im, Complex.I_im, zero_add, Complex.ofReal_one, mul_one]
     exact pow_eq_one_of_pow_four_eq_one h4 (by simp [pow_succ])
 
-/-- For odd `k > 0`, when `α = 0` and `|β|² = 2`, the odd border coordinates of Theorem 5 (I) can
+/-- For odd `k > 0` and any `β : ℂ`, when `α = 0`, the odd border coordinates of Theorem 5 (I) can
 never both be `(2k)`-th roots of unity. -/
-theorem not_borderOdd_of_zero_left {k : ℕ} (hk : 0 < k) (hodd : Odd k) (β : ℂ)
-    (hβ : β * star β = 2) :
+theorem not_borderOdd_of_zero_left {k : ℕ} (hk : 0 < k) (hodd : Odd k) (β : ℂ) :
     ¬ (borderOddZ 0 β ^ (2 * k) = 1 ∧ borderOddW (primRoot (2 * k)) 0 β ^ (2 * k) = 1) := by
-  have _ := hβ
   rintro ⟨_, hw⟩
   have h2kPos : 0 < 2 * k := by omega
   have hζpow : primRoot (2 * k) ^ (2 * k) = 1 := primRoot_pow h2kPos.ne'
@@ -610,12 +597,10 @@ private lemma dvd_four_of_pm_I_pow_eq_one {k : ℕ} {c : ℂ}
     have him := congrArg Complex.im hmod
     rcases hc with rfl | rfl <;> simp [pow_succ] at him
 
-/-- When `4 ∤ k`, `α = 0`, and `|β|² = 2`, the even border coordinates of Theorem 5 (II) can never
-both be `k`-th roots of unity. -/
-theorem not_borderEven_of_zero_left_of_not_dvd_four {k : ℕ} (hk : 0 < k) (h4 : ¬ 4 ∣ k) (β : ℂ)
-    (hβ : β * star β = 2) :
+/-- When `4 ∤ k`, for any `β : ℂ`, the even border coordinates of `(0, β)` in Theorem 5 (II) can
+never both be `k`-th roots of unity. -/
+theorem not_borderEven_of_zero_left_of_not_dvd_four {k : ℕ} (hk : 0 < k) (h4 : ¬ 4 ∣ k) (β : ℂ) :
     ¬ (borderEvenX 0 β ^ k = 1 ∧ borderEvenY 0 β ^ k = 1) := by
-  have _ := hβ
   rintro ⟨_, hy⟩
   rw [borderEvenY_zero_left] at hy
   have habs : |β.im| = 1 := by
@@ -627,14 +612,12 @@ theorem not_borderEven_of_zero_left_of_not_dvd_four {k : ℕ} (hk : 0 < k) (h4 :
     · right; simp [h]
   exact h4 (dvd_four_of_pm_I_pow_eq_one hpm hy)
 
-/-- Exact characterization of the `α = 0` case when `4 ∣ k`: there exists a `k`-th root of unity
-`v` making both even border coordinates of `(0, v * β)` into `k`-th roots of unity if and only if
-`β = (1 + I) * w` for some `k`-th root of unity `w`. -/
-theorem borderEven_of_zero_left_iff {k : ℕ} (hk : 0 < k) (h4 : 4 ∣ k) (β : ℂ)
-    (hβ : β * star β = 2) :
+/-- Exact characterization of the `α = 0` case when `4 ∣ k`: for any `β : ℂ`, there exists a `k`-th
+root of unity `v` making both even border coordinates of `(0, v * β)` into `k`-th roots of unity if
+and only if `β = (1 + I) * w` for some `k`-th root of unity `w`. -/
+theorem borderEven_of_zero_left_iff {k : ℕ} (hk : 0 < k) (h4 : 4 ∣ k) (β : ℂ) :
     (∃ v : ℂ, v ^ k = 1 ∧ borderEvenX 0 (v * β) ^ k = 1 ∧ borderEvenY 0 (v * β) ^ k = 1) ↔
       ∃ w : ℂ, w ^ k = 1 ∧ β = (1 + Complex.I) * w := by
-  have _ := hβ
   constructor
   · rintro ⟨v, hv, hx, hy⟩
     rw [borderEvenX_zero_left] at hx

@@ -8,27 +8,28 @@ import Mathlib.Tactic.FieldSimp
 import TruthMines.KaryLegendrePairs.CyclotomicBalance
 
 /-!
-# Elementary Frobenius Norm-2 Obstruction, Prime-Power Reductions, and Sharpness Witnesses
+# Elementary Frobenius Norm-2 Obstruction, Prime-Power Reductions, and Boundary Witnesses
 
 This module formalizes:
 
-1. **Part 1 (Odd and twice-odd norm-2 obstruction)**: For odd `m > 0` satisfying
-   `-1 ∈ ⟨2⟩ ⊆ (ℤ / mℤ)ˣ` (`NegOneInTwoSubgroup m`), any `β ∈ ℤ[ζ_m]` with `2 ∣ β * star β`
-   in `ℤ[ζ_m]` satisfies `2 ∣ β` in `ℤ[ζ_m]` (`two_dvd_of_two_dvd_normSq_odd`). Consequently,
-   no element of `ℤ[ζ_m]` or `ℤ[ζ_{2m}] = ℤ[ζ_m]` has squared modulus `2`
-   (`no_norm_two_of_odd_negOneInTwoSubgroup`, `cycloRing_two_mul_odd_eq`,
-   `no_norm_two_of_two_mul_odd_negOneInTwoSubgroup`).
-2. **Part 2 (Divisible-by-4 classification)**: For `k = 2^a * m` with `a ≥ 2`, `m > 0` odd, and
-   `NegOneInTwoSubgroup m`, every `β ∈ ℤ[ζ_k]` with `β * star β = 2` has the standard form
-   `β = (1 + I) * w` with `w ^ k = 1` (`norm_two_eq_one_add_I_mul_root_of_dvd_four`).
-3. **Part 3 (Prime-power reductions)**: For any `p^e`-ary Legendre pair `(A, B)` of length `ℓ ≥ 2`
-   with `p` an odd prime and `e ≥ 1`, `p ∣ ℓ + 1` (`odd_prime_pow_length_congr`) and both sequence
-   sums are negatives of `p^e`-th roots of unity (`odd_prime_pow_seqSum_neg_root`). For any
-   `2^a`-ary Legendre pair (`a ≥ 1`), odd `ℓ` forces both sequence sums to be `2^a`-th roots of
-   unity, while even `ℓ` forces `a ≥ 2` and `{α, β} = {0, (1 + I) * w}` (`two_pow_seqSum_cases`).
-4. **Part 4 (Sharpness witnesses)**: Whenever `7 ∣ k` or `15 ∣ k`, `ℤ[ζ_k]` contains a nonstandard
-   norm-`2` element not of the form `(1 + I) * w` with `w ^ k = 1`
-   (`exists_nonstandard_norm_two_of_seven_dvd`, `exists_nonstandard_norm_two_of_fifteen_dvd`).
+- **Odd and twice-odd norm-2 obstruction**: For odd `m > 0` satisfying
+  `-1 ∈ ⟨2⟩ ⊆ (ℤ / mℤ)ˣ` (`NegOneInTwoSubgroup m`), any `β ∈ ℤ[ζ_m]` with `2 ∣ β * star β`
+  in `ℤ[ζ_m]` satisfies `2 ∣ β` in `ℤ[ζ_m]` (`two_dvd_of_two_dvd_normSq_odd`). Consequently,
+  no element of `ℤ[ζ_m]` or `ℤ[ζ_{2m}] = ℤ[ζ_m]` has squared modulus `2`
+  (`no_norm_two_of_odd_negOneInTwoSubgroup`, `cycloRing_two_mul_odd_eq`,
+  `no_norm_two_of_two_mul_odd_negOneInTwoSubgroup`).
+- **Divisible-by-4 classification**: For `k = 2^a * m` with `a ≥ 2`, `m > 0` odd, and
+  `NegOneInTwoSubgroup m`, every `β ∈ ℤ[ζ_k]` with `β * star β = 2` has the standard form
+  `β = (1 + I) * w` with `w ^ k = 1` (`norm_two_eq_one_add_I_mul_root_of_dvd_four`).
+- **Prime-power reductions**: For any `p^e`-ary Legendre pair `(A, B)` of length `ℓ ≥ 2`
+  with `p` an odd prime and `e ≥ 1`, `p ∣ ℓ + 1` (`odd_prime_pow_length_congr`) and both sequence
+  sums are negatives of `p^e`-th roots of unity (`odd_prime_pow_seqSum_neg_root`). For any
+  `2^a`-ary Legendre pair (`a ≥ 1`), odd `ℓ` forces both sequence sums to be `2^a`-th roots of
+  unity, while even `ℓ` forces `a ≥ 2` and `{α, β} = {0, (1 + I) * w}` (`two_pow_seqSum_cases`).
+- **Nonstandard norm-2 witnesses**: Whenever `7 ∣ k` or `15 ∣ k`, `ℤ[ζ_k]` contains an element
+  of squared modulus `2` that is not of the form `(1 + I) * w` for any root of unity `w` of any
+  positive order (`exists_nonstandard_norm_two_of_seven_dvd`,
+  `exists_nonstandard_norm_two_of_fifteen_dvd`).
 -/
 
 set_option autoImplicit false
@@ -159,7 +160,7 @@ private lemma exists_nat_mul_eq_one_zmod {a b : ℕ} (hcop : Nat.Coprime a b) :
       from ZMod.natCast_zmod_val _]
     exact Units.mul_inv u
 
-/-! ## Part 1: Elementary Frobenius mod-`2` theorem for odd `m` and `2m` -/
+/-! ## Elementary Frobenius mod-`2` theorem for odd `m` and `2m` -/
 
 private lemma poly_sq_zmod2 (f : Polynomial (ZMod 2)) :
     f ^ 2 = f.comp (X ^ 2) := by
@@ -392,7 +393,7 @@ theorem no_norm_two_of_two_mul_odd_negOneInTwoSubgroup {m : ℕ} (hm : 0 < m) (h
   rw [cycloRing_two_mul_odd_eq hm hodd] at hβ
   exact no_norm_two_of_odd_negOneInTwoSubgroup hm hodd hneg hβ
 
-/-! ## Part 2: Elementary Frobenius mod-`(1 - ζ_{2^a})` theorem for `4 ∣ k` -/
+/-! ## Elementary Frobenius mod-`(1 - ζ_{2^a})` theorem for `4 ∣ k` -/
 
 private lemma geom_sum_one_sub (z : ℂ) (n : ℕ) :
     (1 - z) * (∑ t ∈ Finset.range n, z ^ t) = 1 - z ^ n := by
@@ -1256,7 +1257,7 @@ theorem norm_two_eq_one_add_I_mul_root_of_dvd_four {a m : ℕ} (ha : 2 ≤ a) (h
   have hw_pow : w ^ k = 1 := (kronecker_cycloRing hk_pos hw_mem hw_norm).1 hk_even
   exact ⟨w, hw_pow, hβw⟩
 
-/-! ## Part 3: Prime-power reduction theorems -/
+/-! ## Prime-power reduction theorems -/
 
 private lemma eval_one_cyclotomic_prime_pow_zmod {p e : ℕ} (hp : Nat.Prime p) (he : 1 ≤ e) :
     (((Polynomial.cyclotomic (p ^ e) ℤ).eval 1 : ℤ) : ZMod p) = 0 := by
@@ -1564,13 +1565,13 @@ theorem two_pow_seqSum_cases {a ℓ : ℕ} [NeZero ℓ] (ha : 1 ≤ a) {A B : ZM
         hA_mem hA2 with ⟨w, hw, hAw⟩
       exact ⟨hB0, w, by simpa using hw, hAw⟩
 
-/-! ## Part 4: Sharpness witnesses at `7 ∣ k` and `15 ∣ k` -/
+/-! ## Nonstandard norm-`2` witnesses at `7 ∣ k` and `15 ∣ k` -/
 
-private lemma not_eq_one_add_I_mul_root_of_fourth_pow_sum {k : ℕ} (hk : 0 < k) {β : ℂ}
+private lemma not_eq_one_add_I_mul_root_of_fourth_pow_sum {β : ℂ}
     {q : ℚ} (hq_not_int : ¬ ∃ n : ℤ, (n : ℚ) = q)
     (hfourth : β ^ 4 + star β ^ 4 = ((-4 : ℚ) * q : ℂ)) :
-    ∀ w : ℂ, w ^ k = 1 → β ≠ (1 + Complex.I) * w := by
-  intro w hw hβw
+    ∀ (n : ℕ) (w : ℂ), 0 < n → w ^ n = 1 → β ≠ (1 + Complex.I) * w := by
+  intro n w hn hw hβw
   have h1I4 : (1 + Complex.I) ^ 4 = (-4 : ℂ) := by
     have hI2 : Complex.I ^ 2 = -1 := Complex.I_sq
     calc
@@ -1594,19 +1595,21 @@ private lemma not_eq_one_add_I_mul_root_of_fourth_pow_sum {k : ℕ} (hk : 0 < k)
         _ = β ^ 4 + star β ^ 4 := by rw [← hβw]
         _ = (-4 : ℂ) * (q : ℂ) := by simpa using hfourth
     exact mul_left_cancel₀ (by norm_num : (-4 : ℂ) ≠ 0) h
-  have hw4_mem : w ^ 4 ∈ cycloRing k :=
-    pow_mem (pow_eq_one_mem_cycloRing hk hw) 4
-  have hsw4_mem : star w ^ 4 ∈ cycloRing k :=
-    pow_mem (star_mem_cycloRing hk (pow_eq_one_mem_cycloRing hk hw)) 4
+  have hw4_mem : w ^ 4 ∈ cycloRing n :=
+    pow_mem (pow_eq_one_mem_cycloRing hn hw) 4
+  have hsw4_mem : star w ^ 4 ∈ cycloRing n :=
+    pow_mem (star_mem_cycloRing hn (pow_eq_one_mem_cycloRing hn hw)) 4
   have hint : IsIntegral ℤ (q : ℂ) := by
     rw [← hsum4]
-    exact isIntegral_of_mem_cycloRing hk (add_mem hw4_mem hsw4_mem)
+    exact isIntegral_of_mem_cycloRing hn (add_mem hw4_mem hsw4_mem)
   exact not_isIntegral_int_rat q hq_not_int hint
 
-/-- Sharpness witness for `7 ∣ k`: `β = ζ_7 + ζ_7^2 + ζ_7^4 ∈ ℤ[ζ_k]` has `β * star β = 2`
-but is not of the form `(1 + I) * w` for any `k`-th root of unity `w`. -/
+/-- Nonstandard norm-`2` witness for `7 ∣ k`: `β = ζ_7 + ζ_7^2 + ζ_7^4 ∈ ℤ[ζ_k]` has
+`β * star β = 2` and is not of the form `(1 + I) * w` for any root of unity `w` of any positive
+order `n`. -/
 theorem exists_nonstandard_norm_two_of_seven_dvd {k : ℕ} (hk : 0 < k) (h7 : 7 ∣ k) :
-    ∃ β ∈ cycloRing k, β * star β = 2 ∧ ∀ w : ℂ, w ^ k = 1 → β ≠ (1 + Complex.I) * w := by
+    ∃ β ∈ cycloRing k, β * star β = 2 ∧
+      ∀ (n : ℕ) (w : ℂ), 0 < n → w ^ n = 1 → β ≠ (1 + Complex.I) * w := by
   let ζ := primRoot 7
   have hζ_mem : ζ ∈ cycloRing k :=
     cycloRing_le_of_dvd (by norm_num : 0 < 7) hk h7 (primRoot_mem_cycloRing 7)
@@ -1650,7 +1653,7 @@ theorem exists_nonstandard_norm_two_of_seven_dvd {k : ℕ} (hk : 0 < k) (h7 : 7 
       linear_combination (β ^ 2 + star β ^ 2 - 3) * hsq - 2 * (β * star β + 2) * hnorm
     rw [h4]
     norm_num
-  refine ⟨β, hβ_mem, hnorm, not_eq_one_add_I_mul_root_of_fourth_pow_sum hk ?_ hfourth⟩
+  refine ⟨β, hβ_mem, hnorm, not_eq_one_add_I_mul_root_of_fourth_pow_sum ?_ hfourth⟩
   rintro ⟨n, hn⟩
   have h4n : (4 * n : ℤ) = -1 := by
     have hq : ((4 * n : ℤ) : ℚ) = -1 := by
@@ -1659,10 +1662,12 @@ theorem exists_nonstandard_norm_two_of_seven_dvd {k : ℕ} (hk : 0 < k) (h7 : 7 
     exact_mod_cast hq
   omega
 
-/-- Sharpness witness for `15 ∣ k`: `β = 1 + ζ_3^2 + ζ_5^2 + ζ_5^3 ∈ ℤ[ζ_k]` has `β * star β = 2`
-but is not of the form `(1 + I) * w` for any `k`-th root of unity `w`. -/
+/-- Nonstandard norm-`2` witness for `15 ∣ k`: `β = 1 + ζ_3^2 + ζ_5^2 + ζ_5^3 ∈ ℤ[ζ_k]` has
+`β * star β = 2` and is not of the form `(1 + I) * w` for any root of unity `w` of any positive
+order `n`. -/
 theorem exists_nonstandard_norm_two_of_fifteen_dvd {k : ℕ} (hk : 0 < k) (h15 : 15 ∣ k) :
-    ∃ β ∈ cycloRing k, β * star β = 2 ∧ ∀ w : ℂ, w ^ k = 1 → β ≠ (1 + Complex.I) * w := by
+    ∃ β ∈ cycloRing k, β * star β = 2 ∧
+      ∀ (n : ℕ) (w : ℂ), 0 < n → w ^ n = 1 → β ≠ (1 + Complex.I) * w := by
   let ζ3 := primRoot 3
   let ζ5 := primRoot 5
   have h3k : 3 ∣ k := dvd_trans ⟨5, by norm_num⟩ h15
@@ -1736,7 +1741,7 @@ theorem exists_nonstandard_norm_two_of_fifteen_dvd {k : ℕ} (hk : 0 < k) (h15 :
       linear_combination (β ^ 2 + star β ^ 2 + 1) * hsq - 2 * (β * star β + 2) * hnorm
     rw [h4]
     norm_num
-  refine ⟨β, hβ_mem, hnorm, not_eq_one_add_I_mul_root_of_fourth_pow_sum hk ?_ hfourth⟩
+  refine ⟨β, hβ_mem, hnorm, not_eq_one_add_I_mul_root_of_fourth_pow_sum ?_ hfourth⟩
   rintro ⟨n, hn⟩
   have h4n : (4 * n : ℤ) = 7 := by
     have hq : ((4 * n : ℤ) : ℚ) = 7 := by

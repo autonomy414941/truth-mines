@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Independent verification of algebraic structure theorems for k-ary Legendre pairs.
 
-Checks four claims from TruthMines/KaryLegendrePairs:
-1. Classification of all k in [2, 60] by the prime-power and `-1 in <2> (mod k_odd)` criteria.
-2. Exact cyclotomic verification (using exact integer polynomials, no floating point) that
-   beta_7 = xi_7 + xi_7^2 + xi_7^4 and beta_15 = 1 + xi_3^2 + xi_5^2 + xi_5^3 satisfy
-   beta * conj(beta) = 2 and fail to lie in (1 + i) <xi_k>.
-3. Explicit verification of Theorem 5 Butson Hadamard matrices H * H^* = (2*ell + 2) I for
-   composite-k Legendre pairs (k = 4, 6, 12, 14, 15, 28).
-4. Exact verification of Theorem 5 border impossibility when alpha = 0 and 4 does not divide k.
+Checks three claims companion to TruthMines/KaryLegendrePairs:
+1. Classification of all k in [2, 60] by the odd prime-power and `-1 in <2> (mod k_odd)` criteria.
+2. Exact cyclotomic polynomial verification (integer arithmetic modulo Phi_7 and Phi_15, no
+   floating point) that beta_7 = xi_7 + xi_7^2 + xi_7^4 and beta_15 = 1 + xi_3^2 + xi_5^2 + xi_5^3
+   satisfy beta * conj(beta) = 2 and beta^4 + conj(beta)^4 in {1, -7}, ruling out beta = (1 + i) w
+   for every root of unity w of any positive order.
+3. Complex floating-point verification of Theorem 5 Butson Hadamard matrices H * H^* = (2*ell + 2) I
+   for nine explicit composite-k Legendre pairs (k = 4, 6, 12, 14, 15, 28).
 """
 
 from __future__ import annotations
@@ -87,9 +87,7 @@ def poly_conj_mod_x_pow_sub_one(a: list[int], k: int) -> list[int]:
 
 
 def is_zero_mod_cyclotomic(a: list[int], k: int) -> bool:
-    """Exact check whether sum_j a[j] * xi_k^j = 0 using minimal polynomial divisibility."""
-    # Exact check via Galois-trace Ramanujan form: exact integer sum_{gcd(t,k)=1} |sigma_t(z)|^2 == 0.
-    # For small k (7, 15) we check directly via exact Euclidean division by Phi_k(X) in Z[X].
+    """Exact check whether sum_j a[j] * xi_k^j = 0 via Euclidean division by Phi_k(X) in Z[X]."""
     if k == 7:
         phi = [1, 1, 1, 1, 1, 1, 1]
     elif k == 15:
@@ -110,45 +108,42 @@ def is_zero_mod_cyclotomic(a: list[int], k: int) -> bool:
 def verify_nonstandard_norm_two() -> None:
     # beta_7 = xi_7 + xi_7^2 + xi_7^4 in Z[X]/(X^7 - 1)
     b7 = [0, 1, 1, 0, 1, 0, 0]
-    prod7 = poly_mul_mod_x_pow_sub_one(b7, poly_conj_mod_x_pow_sub_one(b7, 7), 7)
+    b7_conj = poly_conj_mod_x_pow_sub_one(b7, 7)
+    prod7 = poly_mul_mod_x_pow_sub_one(b7, b7_conj, 7)
     diff7 = list(prod7)
     diff7[0] -= 2
     assert is_zero_mod_cyclotomic(diff7, 7), f"beta_7 norm check failed: {prod7}"
 
-    # Check beta_7 + conj(beta_7) = -1, so Re(beta_7) = -1/2 != 0 and Im(beta_7) = sqrt(7)/2
-    w7 = cmath.exp(2j * math.pi / 7)
-    val7 = w7 + w7**2 + w7**4
-    assert abs(val7.real - (-0.5)) < 1e-12
-    assert abs(val7.imag - math.sqrt(7) / 2) < 1e-12
-    # Check beta_7^2 + beta_7 + 2 = 0 (quadratic over Q, discriminant -7)
+    # Check beta_7^2 + beta_7 + 2 = 0 and beta_7^4 + conj(beta_7)^4 = 1 mod Phi_7.
     sq7 = poly_mul_mod_x_pow_sub_one(b7, b7, 7)
     quad7 = [sq7[i] + b7[i] + (2 if i == 0 else 0) for i in range(7)]
     assert is_zero_mod_cyclotomic(quad7, 7), "beta_7 quadratic equation failed"
+    p4_7 = poly_mul_mod_x_pow_sub_one(sq7, sq7, 7)
+    p4_7_conj = poly_conj_mod_x_pow_sub_one(p4_7, 7)
+    sum4_7 = [p4_7[i] + p4_7_conj[i] - (1 if i == 0 else 0) for i in range(7)]
+    assert is_zero_mod_cyclotomic(sum4_7, 7), "beta_7 fourth-power trace failed"
 
     # beta_15 = 1 + xi_3^2 + xi_5^2 + xi_5^3 = 1 + xi_15^10 + xi_15^6 + xi_15^9
     b15 = [0] * 15
     for idx in (0, 6, 9, 10):
         b15[idx] = 1
-    prod15 = poly_mul_mod_x_pow_sub_one(b15, poly_conj_mod_x_pow_sub_one(b15, 15), 15)
+    b15_conj = poly_conj_mod_x_pow_sub_one(b15, 15)
+    prod15 = poly_mul_mod_x_pow_sub_one(b15, b15_conj, 15)
     diff15 = list(prod15)
     diff15[0] -= 2
     assert is_zero_mod_cyclotomic(diff15, 15), f"beta_15 norm check failed: {prod15}"
 
-    w15 = cmath.exp(2j * math.pi / 15)
-    val15 = 1 + w15**10 + w15**6 + w15**9
-    assert abs(val15.real - (-math.sqrt(5) / 2)) < 1e-12
-    assert abs(val15.imag - (-math.sqrt(3) / 2)) < 1e-12
+    # Check beta_15^4 + conj(beta_15)^4 = -7 mod Phi_15.
+    sq15 = poly_mul_mod_x_pow_sub_one(b15, b15, 15)
+    p4_15 = poly_mul_mod_x_pow_sub_one(sq15, sq15, 15)
+    p4_15_conj = poly_conj_mod_x_pow_sub_one(p4_15, 15)
+    sum4_15 = [p4_15[i] + p4_15_conj[i] + (7 if i == 0 else 0) for i in range(15)]
+    assert is_zero_mod_cyclotomic(sum4_15, 15), "beta_15 fourth-power trace failed"
 
-    # Verify neither beta_7/(1+i) nor beta_15/(1+i) is a root of unity of any order:
-    # (beta_7 / (1+i))^2 = ((-1 + i*sqrt(7))/2)^2 / (2i) = (-3 - i*sqrt(7)) / (4i) = (-sqrt(7) + 3i)/4
-    # Its minimal polynomial over Q is 2*T^2 + sqrt(7)*T + 2? Over Q: T^2 + (sqrt(7)/2)*T + 1 ->
-    # 4*T^4 + T^2 + 4 = 0, which is NOT monic in Z[T], so beta_7/(1+i) is NOT an algebraic integer!
-    # Similarly (beta_15/(1+i))^2 = ((-sqrt(5) - i*sqrt(3))/2)^2 / (2i) = (1 + i*sqrt(15)) / (4i)
-    # = (sqrt(15) - i)/4, whose square has real part 7/8 (not a half-integer -> not integral!).
-    u7 = val7 / (1 + 1j)
-    u15 = val15 / (1 + 1j)
-    assert abs((u7**4 + u7**(-4)).real - (-1.0 / 4.0)) < 1e-12
-    assert abs((u15**4 + u15**(-4)).real - (7.0 / 4.0)) < 1e-12
+    # Since (1 + i)^4 = (1 - i)^4 = -4, writing beta = (1 + i) w with w a root of unity forces
+    # w^4 + conj(w)^4 = (beta^4 + conj(beta)^4) / (-4) in {-1/4, 7/4}, neither of which is an
+    # integer, contradicting integrality of w^4 + conj(w)^4 over Z.
+    assert 1 % 4 != 0 and (-7) % 4 != 0
 
 
 def build_theorem5_matrix(k: int, A_exp: list[int], B_exp: list[int]) -> list[list[complex]]:

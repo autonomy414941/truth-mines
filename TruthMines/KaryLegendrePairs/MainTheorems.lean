@@ -9,22 +9,27 @@ This module combines the bordered circulant Butson Hadamard construction (`Butso
 the cyclotomic balance and Kronecker theorems (`CyclotomicBalance`), and the elementary Frobenius
 norm-two obstruction and prime-power reductions (`NormTwoObstruction`) to answer the composite-`k`
 question raised on page 8 of Kotsireas, Liu, and Winterhof, *"$k$-ary Legendre pairs"*
-(`arXiv:2611.31067v1`, November 2026) for two large infinite families of composite `k`:
+(`arXiv:2611.31067v1`, November 2026) for two main infinite families of alphabets:
 
-1. **All odd prime powers `k = p ^ e` (`e ≥ 1`)**: `odd_prime_pow_theoremFive_and_butsonHadamard`
-   generalizes Theorem 1, Theorem 4 (sum determination), and Corollary 6 of `arXiv:2611.31067v1`
-   from odd primes `p` to every odd prime power `p ^ e`, proving `p ∣ ℓ + 1`, automatic
-   satisfaction of Theorem 5 (Part I) after `k`-ary scaling, and existence of `H(2 p^e, 2ℓ + 2)`.
-2. **All powers of two `k = 2 ^ a` (`a ≥ 1`)**: `two_pow_butsonHadamard` generalizes the binary
-   and quaternary balance theorems to all `2 ^ a`-ary Legendre pairs, yielding `H(2^a, 2ℓ + 2)`.
-3. **All `k = 2 ^ a * m` with `m` odd and `-1 ∈ ⟨2⟩ (mod m)`**:
-   `negOneInTwoSubgroup_odd_theoremFive_and_butsonHadamard` and
-   `negOneInTwoSubgroup_even_theoremFive_and_butsonHadamard` prove that Theorem 5 holds
-   automatically after `k`-ary scaling (and swapping components when `4 ∣ k`), yielding
-   `H(2k, 2ℓ + 2)` for odd `k` and `H(k, 2ℓ + 2)` for even `k`.
-4. **All `2 ≤ k < 14`**: `butsonHadamard_of_lt_fourteen` covers every `k ∈ {2, ..., 13}`,
-   including all composite values `4, 6, 8, 9, 10, 12`, while `norm_two_barrier_at_fourteen_fifteen`
-   records that non-standard norm-2 cyclotomic integers appear sharply at `k = 14` and `k = 15`.
+- **All prime powers (`k = p ^ e` and `k = 2 ^ a`)**:
+  - `odd_prime_pow_theoremFive_and_butsonHadamard` generalizes Theorem 1, Theorem 4 (sum
+    determination), and Corollary 6 from odd primes `p` to every odd prime power `p ^ e`
+    (`e ≥ 1`), proving `p ∣ ℓ + 1`, automatic satisfaction of Theorem 5 (Part I) after `k`-ary
+    scaling, and existence of `H(2 p^e, 2ℓ + 2)`.
+  - `two_pow_butsonHadamard` generalizes the binary and quaternary balance theorems to all
+    `2 ^ a`-ary Legendre pairs (`a ≥ 1`), yielding `H(2^a, 2ℓ + 2)` and forcing `a ≥ 2` when `ℓ`
+    is even.
+- **All `k = 2 ^ a * m` with `m` odd and `-1 ∈ ⟨2⟩ (mod m)`**:
+  `negOneInTwoSubgroup_odd_theoremFive_and_butsonHadamard` and
+  `negOneInTwoSubgroup_even_theoremFive_and_butsonHadamard` prove that Theorem 5 holds
+  automatically after `k`-ary scaling (and swapping components when `4 ∣ k`), yielding
+  `H(2k, 2ℓ + 2)` for odd `k` and `H(k, 2ℓ + 2)` for even `k`.
+- **Complete coverage for `2 ≤ k < 14` and algebraic barrier witnesses**:
+  `butsonHadamard_of_lt_fourteen` covers every `k ∈ {2, ..., 13}`, including all composite values
+  `4, 6, 8, 9, 10, 12`, while `norm_two_barrier_witnesses` exhibits norm-`2` elements in
+  `ℤ[ζ_14]` and `ℤ[ζ_15]` (where the odd / twice-odd Frobenius obstruction fails) and nonstandard
+  norm-`2` elements in `ℤ[ζ_28]` and `ℤ[ζ_60]` (where `4 ∣ k` and `I ∈ ℚ(ζ_k)` yet elements of
+  squared modulus `2` lie outside `(1 + I) * ⟨w⟩` for every root of unity `w`).
 -/
 
 set_option autoImplicit false
@@ -58,7 +63,7 @@ theorem odd_prime_pow_theoremFive_and_butsonHadamard {p e ℓ : ℕ} [NeZero ℓ
     rw [hBeq, (even_two_mul (p ^ e)).neg_pow, mul_comm, pow_mul, hv₀, one_pow]
   obtain ⟨u, v, hu, hv, hz, hw⟩ := exists_scale_borderOdd_of_roots hkPos hkOdd hα2k hβ2k
   have hLP' := hLP.scale hkPos hu hv
-  have hBH := exists_butsonHadamard_odd_of_border hkPos hkOdd hLP' hz hw
+  have hBH := exists_butsonHadamard_odd_of_border hkPos hLP' hz hw
   exact ⟨hlen, ⟨u, v, hu, hv, hz, hw⟩, hBH⟩
 
 /-- Every `(2 ^ a)`-ary Legendre pair (`a ≥ 1`) of length `ℓ` yields a Butson Hadamard matrix
@@ -119,7 +124,7 @@ theorem negOneInTwoSubgroup_odd_theoremFive_and_butsonHadamard {k ℓ : ℕ} [Ne
   have hβ2k : seqSum B ^ (2 * k) = 1 :=
     (kronecker_cycloRing hkPos (seqSum_mem_cycloRing hkPos hLP.2.1) h11.2).2 hkOdd
   obtain ⟨u, v, hu, hv, hz, hw⟩ := exists_scale_borderOdd_of_roots hkPos hkOdd hα2k hβ2k
-  have hBH := exists_butsonHadamard_odd_of_border hkPos hkOdd (hLP.scale hkPos hu hv) hz hw
+  have hBH := exists_butsonHadamard_odd_of_border hkPos (hLP.scale hkPos hu hv) hz hw
   exact ⟨h11, ⟨u, v, hu, hv, hz, hw⟩, hBH⟩
 
 /-- For any even `k = 2 ^ a * m` (`a ≥ 1`, `m > 0` odd) with `-1 ∈ ⟨2⟩ (mod m)`, every `k`-ary
@@ -254,12 +259,26 @@ theorem butsonHadamard_of_lt_fourteen {k ℓ : ℕ} [NeZero ℓ] (hk2 : 2 ≤ k)
       (negOneInTwoSubgroup_odd_theoremFive_and_butsonHadamard (by decide) (by decide)
         ⟨6, by decide⟩ hLP).2.2
 
-/-- Exact algebraic sharpness at `k = 14` and `k = 15`: both rings `ℤ[ζ_14]` and `ℤ[ζ_15]` contain
-elements of squared modulus `2` that cannot be normalized to `1 + I` by any root of unity. -/
-theorem norm_two_barrier_at_fourteen_fifteen :
-    (∃ β ∈ cycloRing 14, β * star β = 2 ∧ ∀ w : ℂ, w ^ 14 = 1 → β ≠ (1 + Complex.I) * w) ∧
-    (∃ β ∈ cycloRing 15, β * star β = 2 ∧ ∀ w : ℂ, w ^ 15 = 1 → β ≠ (1 + Complex.I) * w) :=
-  ⟨exists_nonstandard_norm_two_of_seven_dvd (by decide) (by decide),
-   exists_nonstandard_norm_two_of_fifteen_dvd (by decide) (by decide)⟩
+/-- Concrete algebraic boundary witnesses for the Frobenius mod-`2` obstruction and the
+`(1 - ζ_{2^a})`-descent classification:
+- `ℤ[ζ_14]` and `ℤ[ζ_15]` contain elements of squared modulus `2`, so the odd / twice-odd
+  Frobenius nonexistence theorem does not apply at `k = 14` or `k = 15` (note `ℤ[ζ_14] = ℤ[ζ_7]`
+  already contains `β_7`, while `k = 7` is settled by the odd prime-power reduction).
+- `ℤ[ζ_28]` and `ℤ[ζ_60]` satisfy `4 ∣ k` (so `I ∈ ℚ(ζ_k)`), yet contain elements of squared
+  modulus `2` not of the form `(1 + I) * w` for any root of unity `w` of any positive order. -/
+theorem norm_two_barrier_witnesses :
+    (∃ β ∈ cycloRing 14, β * star β = 2) ∧
+    (∃ β ∈ cycloRing 15, β * star β = 2) ∧
+    (∃ β ∈ cycloRing 28, β * star β = 2 ∧
+      ∀ (n : ℕ) (w : ℂ), 0 < n → w ^ n = 1 → β ≠ (1 + Complex.I) * w) ∧
+    (∃ β ∈ cycloRing 60, β * star β = 2 ∧
+      ∀ (n : ℕ) (w : ℂ), 0 < n → w ^ n = 1 → β ≠ (1 + Complex.I) * w) := by
+  obtain ⟨β14, h14m, h14n, _⟩ :=
+    exists_nonstandard_norm_two_of_seven_dvd (k := 14) (by decide) (by decide)
+  obtain ⟨β15, h15m, h15n, _⟩ :=
+    exists_nonstandard_norm_two_of_fifteen_dvd (k := 15) (by decide) (by decide)
+  exact ⟨⟨β14, h14m, h14n⟩, ⟨β15, h15m, h15n⟩,
+    exists_nonstandard_norm_two_of_seven_dvd (k := 28) (by decide) (by decide),
+    exists_nonstandard_norm_two_of_fifteen_dvd (k := 60) (by decide) (by decide)⟩
 
 end TruthMines.KaryLegendrePairs

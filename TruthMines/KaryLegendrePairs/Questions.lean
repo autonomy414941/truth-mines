@@ -18,11 +18,11 @@ open scoped Matrix
 
 /-! ## Settled questions -/
 
-/-- **Odd Prime-Power Generalization of Theorem 1, Theorem 4, and Corollary 6**
+/-- **Odd Prime-Power Generalization of Theorem 1 and Corollary 6**
 (`arXiv:2611.31067v1`, Sections 2–3):
 For every odd prime `p` and exponent `e ≥ 1`, any `(p ^ e)`-ary Legendre pair of length `ℓ ≥ 2`
-satisfies `p ∣ ℓ + 1`, admits a `(p ^ e)`-ary scaling satisfying the border conditions of
-Theorem 5 (Part I), and yields a Butson Hadamard matrix `H(2 p^e, 2ℓ + 2)`. -/
+satisfies `p ∣ ℓ + 1` and yields a Butson Hadamard matrix `H(2 p^e, 2ℓ + 2)` (proved in
+`MainTheorems.lean` via Theorem 5 (Part I) after `k`-ary scaling). -/
 @[open_question, search_keys "k-ary Legendre pairs" "2611.31067" "Butson Hadamard"]
 def OddPrimePowLegendreButson : Prop :=
   ∀ (p e ℓ : ℕ) [NeZero ℓ],
@@ -37,13 +37,14 @@ theorem oddPrimePowLegendreButson_proved : OddPrimePowLegendreButson := by
   have h := odd_prime_pow_theoremFive_and_butsonHadamard hp hpOdd he hLP hℓ
   exact ⟨h.1, h.2.2⟩
 
-/-- **Automatic Theorem 5 for Composite Alphabets with `-1 ∈ ⟨2⟩ (mod k_odd)`**
+/-- **Butson Hadamard Existence for Composite Alphabets with `-1 ∈ ⟨2⟩ (mod k_odd)`**
 (`arXiv:2611.31067v1`, Section 3, page 8):
 For every `k = 2 ^ a * m` with `m > 0` odd and `-1 ∈ ⟨2⟩ (mod m)`, every `k`-ary Legendre pair
-of length `ℓ` automatically satisfies the border conditions of Theorem 5 after `k`-ary scaling
-(and swapping components when `4 ∣ k`), yielding `H(2k, 2ℓ + 2)` when `a = 0` and
-`H(k, 2ℓ + 2)` when `a ≥ 1`. In particular, this resolves every `k < 14`, including the composite
-alphabets `k ∈ {4, 6, 8, 9, 10, 12}`. -/
+of length `ℓ` yields a Butson Hadamard matrix `H(2k, 2ℓ + 2)` when `a = 0` and `H(k, 2ℓ + 2)`
+when `a ≥ 1` (proved in `MainTheorems.lean` by showing Theorem 5 holds after `k`-ary scaling and,
+when `4 ∣ k`, swapping components). Together with `OddPrimePowLegendreButson` (which covers `k = 7`
+and all odd prime powers), this resolves every `2 ≤ k < 14`, including all composite alphabets
+`k ∈ {4, 6, 8, 9, 10, 12}`. -/
 @[open_question, search_keys "k-ary Legendre pairs" "composite Legendre pair Butson Hadamard" "2611.31067"]
 def NegOneInTwoSubgroupLegendreButson : Prop :=
   ∀ (a m ℓ : ℕ) [NeZero ℓ],
