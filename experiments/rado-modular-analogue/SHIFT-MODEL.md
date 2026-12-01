@@ -137,6 +137,14 @@ polynomial.
 So in a fixed characteristic the analogue of the modular statement holds for this family, with a
 number of colours that depends on $Q$ and not on $n$.
 
+**In Lean.** The same proof gives $3Q-2$ colours for $b_1x+b_2y=cz$ with any $b_1,b_2$ in the prime
+field such that $b_1$, $b_2$ and $b_1+b_2$ are non-zero, and for any number of prime-field
+coefficients whose non-empty subset sums are non-zero: put $\pi=c-\sum b_i$ and colour the second
+kind by the parity of $v$ and the value $e_v$. This is formalised in
+[TruthMines/RadoModular](../../TruthMines/RadoModular/README.md)
+(`exists_coloring_three_mul_sub_two`, `exists_coloring_three_mul_sub_two_sum`). The count $Q+4$ for
+$b_1=b_2=1$, which uses the two halves of $\mathbb F_Q\setminus\{0\}$, is not formalised.
+
 ## 3. Why this does not carry over to the circle
 
 The colouring uses two things that $\mathbb T^{\mathbb Z}$ does not have: the set $\{e_1=0\}$ has
