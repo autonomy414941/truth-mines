@@ -19,3 +19,4 @@ import TruthMines.ParitySeparatedPartitions.Questions
 import TruthMines.RadoDiskCovering.Questions
 import TruthMines.RadoBallCovering.Questions
 import TruthMines.CirculantEvenCycles.Questions
+import TruthMines.FlatCoEulerianGraphs.Questions
