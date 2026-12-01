@@ -20,7 +20,8 @@ from `[4, 24]` (previously `[4, 16]`) to **`[4, 12]`**, with no small-case enume
 brute-force search. (Fox–Kleitman's Problem 1 concerns the general threshold `k(1, 3) ∈ [4, 36]`
 including inhomogeneous equations, whose upper bound `36` from their Theorem 3(1) is unchanged.)
 
-Moreover, `M = 12` is the exact degree-balance cutoff for prime-product inequalities of the form
+Moreover (as an unformalized heuristic remark within the linear prime-by-prime large-valuation
+framework), `M = 12` is the exact degree-balance cutoff for prime-product inequalities of the form
 `∏ |aᵢ|^{αᵢ} ≤ |a₁ + a₂|^{β₁₂} |a₁ + a₃|^{β₁₃} |a₂ + a₃|^{β₂₃} |a₁ + a₂ + a₃|^{γ}` (with
 non-negative exponents, not all `αᵢ = 0`) deduced prime-by-prime from the failure of the 3-fold
 circular Lemmas 5 and 6: summing the six valuation-pattern constraints at palette size `M` forces
@@ -113,9 +114,10 @@ Lowering the uniform bound from `16` to `12` combines three structural tightenin
 - **Two-base product colourings and two-sided `k = 1` logarithmic 12-colourings (`ArchimedeanColoring.lean`)**:
   Factoring `12 = 3 × 4 = 4 × 3` gives independent logarithmic colourings
   `n ↦ (⌊log_{R₁} n⌋ mod M₁, ⌊log_{R₂} n⌋ mod M₂)` on two scales simultaneously, tightening the
-  Archimedean exclusion thresholds compared to single-base `logCol 12` alone. Where a single base
-  remains needed (`c / (a₁ + a₂) ∈ [5/4, 7/5]`), enforcing two-sided `k = 1` exclusion on `logCol 12`
-  eliminates the entire region in two explicit rational intervals with no infinite covering loop.
+  Archimedean exclusion thresholds compared to single-base `logCol 12` alone. On
+  `c / (a₁ + a₂) ∈ [5/4, 7/5]`, after first applying `avoidsThree_prod34_two_pos_one_neg`,
+  enforcing two-sided `k = 1` exclusion on single-base `logCol 12` eliminates the remaining region
+  in two explicit rational intervals with no infinite covering loop.
 - **Elementary contradictions across all five sign/size configurations (`MainBound.lean`)**:
   - *All positive (`0 < u₁ ≤ u₂ ≤ u₃`)*: Trivially 1-colourable (`avoidsThree_of_pos`).
   - *Two positive, subadditive negative (`u₁ ≤ u₂ < u₃ < u₁ + u₂`)*: Closed in one shot by squaring
