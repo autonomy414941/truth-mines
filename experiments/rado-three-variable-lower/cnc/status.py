@@ -21,3 +21,9 @@ if closed > 0: print("projected solver CPU hours for the whole tree %.0f" % (sec
 print("events", dict(ev), "solver CPU hours %.1f" % (sec / 3600), "conflicts %.3g" % conf)
 print("open cubes", len(openc), "by depth", dict(sorted(od.items())))
 print("closed by solver, by depth", dict(sorted(depth.items())))
+# per depth: cubes the solver was given, how many it closed, and the solver hours they took
+lv = collections.defaultdict(lambda: [0, 0, 0.0])
+for e in events:
+    if "sec" in e:
+        d = len(e["cube"]); lv[d][0] += 1; lv[d][1] += e["ev"] == "unsat"; lv[d][2] += e["sec"] / 3600
+print("depth: tried closed hours |", " | ".join("%d: %d %d %.1f" % (d, a, b, h) for d, (a, b, h) in sorted(lv.items())))

@@ -1,0 +1,69 @@
+# Working notes on the three-variable modular question
+
+Nothing in this file is checked by Lean or by a second reader. Each item says whether it is proved
+here, computed, or only a heuristic.
+
+Throughout, $p$ is a prime and $a=(a_1,a_2,a_3)$ is admissible: no non-empty subset of the
+coefficients sums to $0$ modulo $p$. A set $S$ of non-zero residues is *solution-free* when
+$0\notin a_1S+a_2S+a_3S$. Let $\chi(p,a)$ be the least number of solution-free sets that cover the
+non-zero residues.
+
+## What small primes do and do not show
+
+- Computed ([chi.py](chi.py)): the largest $\chi$ is 4, 6, 5, 6, 6, 6, 6, 7, 7 for
+  $p=5,7,11,13,17,19,23,29,31$, and ten triples at $p=37$ need 7.
+- Computed ([band.py](band.py), [slsmod.c](slsmod.c)): for random triples the fewest colours a SAT
+  solver or a local search reaches is 7 at $p=41$, 8 at $p=61$, 9 at $p=101$, 9 to 10 at $p=151$,
+  12 at $p=211$. These are upper bounds found by search, not values of $\chi$.
+- These numbers say little about large $p$. Solutions with two equal variables give pair constraints
+  $x\not\sim t x$ for the three multipliers $t=-(a_1+a_2)/a_3$, $-(a_1+a_3)/a_2$, $-(a_2+a_3)/a_1$,
+  a graph of degree 6 on $p-1$ vertices. For $p=7$ it is complete, which is the only reason for
+  $\chi=6$ there. For $p=13$ and $(1,2,4)$ a minimal uncolourable core has 11 of the 12 residues.
+- The bound below shows that $(p-1)/\alpha$, with $\alpha$ the largest solution-free set, stays below
+  27 or so, while at $p\le 100$ it is forced to be small only because $p$ is small. So data at these
+  sizes cannot separate a bounded $\chi$ from one that grows like $\log p$.
+
+## Bounds that hold for every admissible triple
+
+- Proved here (short). Write $\{t\}$ for the fractional part. If $I_1+I_2+I_3$ contains no integer
+  for three sets $I_j\subset(0,1)$, then for every unit $m$ the set
+  $\{x:\{ma_jx/p\}\in I_j\text{ for }j=1,2,3\}$ is solution-free, because
+  $m(a_1x+a_2y+a_3z)\equiv0$ would make $\{ma_1x/p\}+\{ma_2y/p\}+\{ma_3z/p\}$ an integer.
+- Heuristic, and stated in the merged outside reductions in another form: with thirds of the circle
+  these sets have density about $1/27$, so the fractional chromatic number is bounded. The
+  hypergraph is invariant under multiplication by units, so dilates of one large solution-free set
+  cover everything with $O(\log p)$ of them. Hence $\chi=O(\log p)$; the question is whether it is
+  $O(1)$.
+- Proved here. Scale $a$ so that $a_1+a_2+a_3\equiv1$. Cut the circle into $M$ arcs and colour $x$
+  by the arcs of $a_1x/p$, $a_2x/p$, $a_3x/p$. A class with arc indices $(i,j,k)$ is solution-free
+  unless $i+j+k\equiv -1$ or $-2 \pmod M$, and every $x$ whose least absolute residue is at least
+  $3p/M$ lies in a solution-free class. What one chart leaves is the interval $|x|<3p/M$. A second
+  chart (multiply by about $M/6$) leaves $|x|<18p/M^2$, and so on: $M^3$ colours per chart and
+  about $\log p/\log(M/6)$ charts. Reusing colours across charts fails as written, because a
+  solution can take its three members from three different scales, and dividing by a power of
+  $M/6$ modulo $p$ does not keep the arc of $a_jz/p$.
+
+## A view that may help
+
+- A unit multiple $\lambda a$ with small integer lifts $n$ contains the integer equation
+  $n\cdot v=0$ on the window $|v_i|<p/2$: every integer solution is a solution modulo $p$. The
+  lifts form the lattice $\mathbb Za+p\mathbb Z^3$ of covolume $p^2$, so a generic triple contains
+  about $B^3/p^2$ integer equations with coefficients up to $B$, each of which alone needs at most
+  12 colours on the positive integers. A valid colouring avoids all of them at once.
+- Heuristic. For the family $Nx+Ny\equiv(N+1)z$ with $p\equiv1\pmod{N-1}$, write
+  $x=j(q-1)+\xi$ with $q=(p-1)/(N-1)$. Solutions with small $\xi$ are exactly
+  $j_1+j_2\equiv2j_3\pmod{N-1}$ together with $N(\xi_1+\xi_2)-(N+1)\xi_3=N(j_3+Ni)$, where
+  $j_1+j_2=2j_3+i(N-1)$: three-term progressions in the first digit, coupled to the second digit by
+  a carry. A colouring by arcs handles everything away from the $N-1$ points near $jp/(N-1)$.
+- Heuristic. For measurable colourings of the positive reals by bands $[\rho^k,\rho^{k+1})$ with
+  $k$ taken modulo $m$, the equation $Nx+Ny=(N+1)z$ needs $m$ of order $N$: with $y$ much smaller
+  than $x$ the third member is $x(1-\tfrac1{N+1})(1+y/x)$, which creeps through a forbidden window
+  in steps smaller than the window. The integers escape this with valuations. Whether colourings of
+  the residues can imitate valuations across the wrap-around is the heart of the question.
+
+## Open steps
+
+1. Decide whether $Nx+Ny\equiv(N+1)z$ needs a number of colours that grows with $N$ when $p$ is
+   large. The outside reduction gives $O(N^2)$ colours.
+2. Either prove a lower bound that grows with $p$ for a family of triples, or find a way to reuse
+   colours across scales.
