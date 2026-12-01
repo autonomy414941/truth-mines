@@ -2,10 +2,12 @@
 #include <array>
 #include <bit>
 #include <cstdint>
+#include <exception>
 #include <iostream>
 #include <numeric>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <unordered_map>
 #include <vector>
 
@@ -95,6 +97,14 @@ bool connected(const Graph& g, Mask vertices) {
         todo |= g.adj[v] & vertices & ~seen;
     }
     return seen == vertices;
+}
+
+bool biconnected(const Graph& g, int n) {
+    const Mask vertices = (1u << n) - 1;
+    for (int v = 0; v < n; ++v)
+        if (!connected(g, vertices ^ (1u << v)))
+            return false;
+    return true;
 }
 
 Count tree_count(const Graph& g, Mask vertices) {
@@ -270,12 +280,12 @@ public:
         entries.reserve(graph_counts[n]);
     }
 
-    void add(const Graph& g) {
+    void add(const Graph& g, Count count) {
         auto bucket = buckets.try_emplace(fingerprint(g, n), end).first;
         for (std::size_t i = bucket->second; i != end; i = entries[i].next)
             if (isomorphic(g, Graph(entries[i].mask), n))
                 throw std::runtime_error("two input graphs are isomorphic");
-        entries.push_back({g.edge_mask, forest_count(g, n), bucket->second});
+        entries.push_back({g.edge_mask, count, bucket->second});
         bucket->second = entries.size() - 1;
     }
 
@@ -373,13 +383,50 @@ struct Summary {
     std::uint64_t zero_within_block = 0;
     std::uint64_t nonzero_between_blocks = 0;
     Witness minimum;
+
+    void absorb(const Summary& other) {
+        graphs += other.graphs;
+        pairs += other.pairs;
+        positive += other.positive;
+        negative += other.negative;
+        zero_within_block += other.zero_within_block;
+        nonzero_between_blocks += other.nonzero_between_blocks;
+        const auto& w = other.minimum;
+        if (w.total)
+            minimum.consider(w.margin, w.total, w.mask, w.e, w.f);
+    }
 };
 
-bool census(const Catalogue& catalogue, int n) {
-    std::array<Summary, max_edges + 1> summary{};
-    for (const auto& entry : catalogue.graphs()) {
+template <typename Function>
+void for_ranges(std::size_t size, int workers, Function function) {
+    std::vector<std::exception_ptr> errors(workers);
+    auto run = [&](int worker) {
+        try {
+            function(worker, size * worker / workers, size * (worker + 1) / workers);
+        } catch (...) {
+            errors[worker] = std::current_exception();
+        }
+    };
+    std::vector<std::jthread> threads;
+    for (int worker = 1; worker < workers; ++worker)
+        threads.emplace_back(run, worker);
+    run(0);
+    threads.clear();
+    for (const auto& error : errors)
+        if (error)
+            std::rethrow_exception(error);
+}
+
+using Report = std::array<Summary, max_edges + 1>;
+
+void census_range(const Catalogue& catalogue, int n, bool biconnected_only,
+                  std::size_t begin, std::size_t end, Report& summary) {
+    for (std::size_t index = begin; index < end; ++index) {
+        const auto& entry = catalogue.graphs()[index];
         const auto mask = entry.mask;
         Graph g(mask);
+        if (biconnected_only && !biconnected(g, n))
+            continue;
         const EdgeBlocks blocks(g, n);
         auto& row = summary[std::popcount(mask)];
         ++row.graphs;
@@ -411,6 +458,17 @@ bool census(const Catalogue& catalogue, int n) {
             g.toggle(i);
         }
     }
+}
+
+bool census(const Catalogue& catalogue, int n, int workers, bool biconnected_only) {
+    std::vector<Report> partial(workers);
+    for_ranges(catalogue.graphs().size(), workers, [&](int worker, auto begin, auto end) {
+        census_range(catalogue, n, biconnected_only, begin, end, partial[worker]);
+    });
+    Report summary{};
+    for (const auto& report : partial)
+        for (std::size_t i = 0; i < report.size(); ++i)
+            summary[i].absorb(report[i]);
 
     std::cout << "edges,graphs,pairs,positive,negative,zero_within_block,nonzero_between_blocks,"
                  "min_nonzero_margin,witness_forests,witness_graph6,edge_e,edge_f\n";
@@ -427,44 +485,85 @@ bool census(const Catalogue& catalogue, int n) {
     return passes;
 }
 
+void add_batch(Catalogue& catalogue, int n, int workers, std::vector<Graph>& batch) {
+    std::vector<Count> counts(batch.size());
+    for_ranges(batch.size(), workers, [&](int, auto begin, auto end) {
+        for (std::size_t i = begin; i < end; ++i)
+            counts[i] = forest_count(batch[i], n);
+    });
+    for (std::size_t i = 0; i < batch.size(); ++i)
+        catalogue.add(batch[i], counts[i]);
+    batch.clear();
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     try {
+        const char* usage = "usage: census ORDER [--counts | --check-trees | "
+                            "[--biconnected-only] [--workers N]] < graphs.g6";
+        if (argc < 2)
+            throw std::runtime_error(usage);
+
         const std::string mode = argc == 3 ? argv[2] : "";
-        if (argc < 2 || argc > 3 ||
-            (argc == 3 && mode != "--counts" && mode != "--check-trees"))
-            throw std::runtime_error("usage: census ORDER [--counts | --check-trees] < graphs.g6");
+        const bool counts_only = mode == "--counts";
+        const bool check_trees = mode == "--check-trees";
+        bool biconnected_only = false;
+        int workers = 1;
+        if (!counts_only && !check_trees) {
+            for (int i = 2; i < argc; ++i) {
+                const std::string option = argv[i];
+                if (option == "--biconnected-only")
+                    biconnected_only = true;
+                else if (option == "--workers" && i + 1 < argc) {
+                    std::string argument = argv[++i];
+                    std::size_t end = 0;
+                    workers = std::stoi(argument, &end);
+                    if (end != argument.size() || workers < 1 || workers > 64)
+                        throw std::runtime_error("worker count must be between 1 and 64");
+                } else
+                    throw std::runtime_error(usage);
+            }
+        }
 
         const int n = std::stoi(argv[1]);
         if (n < 1 || n > max_vertices)
             throw std::runtime_error("order must be between 1 and 10");
+        if (biconnected_only && n < 3)
+            throw std::runtime_error("biconnected census requires at least three vertices");
         Catalogue catalogue(n);
+        constexpr std::size_t batch_size = 8192;
+        std::vector<Graph> batch;
+        batch.reserve(batch_size);
         std::size_t checked = 0;
         std::string line;
         while (std::getline(std::cin, line)) {
             auto g = parse_graph6(line, n);
-            if (mode == "--counts")
+            if (counts_only)
                 std::cout << line << ',' << forest_count(g, n) << '\n';
-            else if (mode == "--check-trees") {
+            else if (check_trees) {
                 forest_count(g, n, true);
                 ++checked;
+            } else {
+                batch.push_back(g);
+                if (batch.size() == batch_size)
+                    add_batch(catalogue, n, workers, batch);
             }
-            else
-                catalogue.add(g);
         }
         if (std::cin.bad())
             throw std::runtime_error("failed to read graph catalogue");
-        if (mode == "--check-trees") {
+        if (check_trees) {
             if (checked != graph_counts[n])
                 throw std::runtime_error("graph count differs from A000088");
             std::cout << "Tree counts agree on all induced subgraphs of " << checked << " graphs\n";
             return 0;
         }
-        if (mode == "--counts")
+        if (counts_only)
             return 0;
+        if (!batch.empty())
+            add_batch(catalogue, n, workers, batch);
         catalogue.check_complete();
-        return census(catalogue, n) ? 0 : 2;
+        return census(catalogue, n, workers, biconnected_only) ? 0 : 2;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

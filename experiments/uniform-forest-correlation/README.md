@@ -45,7 +45,7 @@ Run from this directory with GCC or Clang, Python 3, and nauty's `geng` installe
 
 ```sh
 set -o pipefail
-g++ -std=c++20 -Wall -Wextra -O3 census.cpp -o /tmp/forest-census
+g++ -std=c++20 -pthread -Wall -Wextra -O3 census.cpp -o /tmp/forest-census
 nauty-geng -q 9 | /tmp/forest-census 9 > /tmp/nine-vertices.csv
 diff -u nine-vertices.csv /tmp/nine-vertices.csv
 nauty-geng -q 9 | /tmp/forest-census 9 --check-trees
@@ -55,5 +55,7 @@ python3 verify.py /tmp/forest-census /tmp/nine-vertices.csv
 `--check-trees` recomputes every induced spanning-tree count without determinants. For a set \(S\) with at least two vertices, fix the smallest two vertices \(r,u\). Cut the first edge on the tree path from \(r\) to \(u\). If \(A\) is the side containing \(u\), the two trees live on \(A\) and \(S\setminus A\). The cut edge joins \(r\) to a vertex in \(A\). Conversely, every such pair of trees and cut edge gives one tree on \(S\). Sum over all possible \(A\), multiplying the tree counts for both sides by the number of neighbors of \(r\) in \(A\). Induction in subset size makes the comparison independent of the determinant method.
 
 `verify.py` uses Burnside's lemma to compute the number of graph isomorphism classes at every edge count. It builds all acyclic edge subsets directly for every graph on up to five vertices and for the 34 graphs selected as gap witnesses in the nine-vertex census. In the small census it also checks common-cycle membership by listing simple cycles.
+
+Use `--biconnected-only` to test edge pairs only on graphs with at least three vertices that stay connected after deleting any vertex. The input must still be the complete catalogue because an edge deletion can leave the biconnected class. Every pair in a larger graph either lies in a biconnected block or has zero covariance across blocks. If the preceding orders have been checked, only the biconnected graphs of the next order need new pair checks. `--workers N` shares the catalogue across workers and merges counts and witnesses in input order.
 
 The result is a computer-assisted finite census. It concerns pairs of distinct individual edges under the uniform measure. The general conjecture remains open.
