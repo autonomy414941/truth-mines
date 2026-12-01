@@ -6,7 +6,8 @@ for small c and via the cycle-removal recurrence for larger c, and verifies:
   - exact agreement between direct permutation enumeration and the recurrence;
   - the Artin-Hasse p-adic valuation formula for r in {0, 1} and general remainders;
   - the sufficiency set {2, 3, 4, 5, 6, 7, 9, 10} for T_{c(c-1)}(c) = 0 up to c = 120;
-  - the {2, 3}-smooth classification table.
+  - the {2, 3}-smooth classification table;
+  - absence of accidental zeros beyond the unrepresentability criterion up to c = 25.
 """
 from __future__ import annotations
 
@@ -104,6 +105,44 @@ def padic_val_factorial(n: int, p: int) -> int:
     return v
 
 
+def divisors_of(n: int) -> list[int]:
+    """Return all positive divisors of n in sorted order."""
+    ds = [1]
+    m = n
+    p = 2
+    while p * p <= m:
+        exp = 0
+        while m % p == 0:
+            m //= p
+            exp += 1
+        if exp:
+            ds = [d * (p ** i) for d in ds for i in range(exp + 1)]
+        p += 1
+    if m > 1:
+        ds = [d * q for d in ds for q in (1, m)]
+    return sorted(ds)
+
+
+def lcm_upto(c: int) -> int:
+    """Return lcm(1, ..., c)."""
+    acc = 1
+    for i in range(1, c + 1):
+        acc = math.lcm(acc, i)
+    return acc
+
+
+def missing_divisor_representable(k: int, c: int) -> bool:
+    """Return True if c or c - 1 is a sum of integers in {1..c} not dividing k."""
+    missing = [d for d in range(1, c + 1) if k % d != 0]
+    dp = [False] * (c + 1)
+    dp[0] = True
+    for d in missing:
+        for s in range(d, c + 1):
+            if dp[s - d]:
+                dp[s] = True
+    return dp[c] or dp[c - 1]
+
+
 def verify_valuation_grid(
     ks: list[int],
     primes: list[int],
@@ -179,15 +218,37 @@ def sufficiency_zeros_up_to(max_c: int) -> list[int]:
     return zeros
 
 
+def check_unrepresentability_up_to(max_c: int) -> tuple[int, list[tuple[int, int]]]:
+    """Check all multiples of c(c-1) dividing lcm(1..c) for accidental zeros."""
+    checked = 0
+    accidental: list[tuple[int, int]] = []
+    for c in range(2, max_c + 1):
+        lcm_c = lcm_upto(c)
+        cc = c * (c - 1)
+        for d in divisors_of(lcm_c):
+            if d % cc != 0:
+                continue
+            checked += 1
+            val = signed_root_count_table(d, c)[c]
+            rep = missing_divisor_representable(d, c)
+            if (val == 0) and rep:
+                accidental.append((c, d))
+            elif (val != 0) and not rep:
+                raise AssertionError(f"Unrepresentability theorem violated at c={c}, d={d}")
+    return checked, accidental
+
+
 def main() -> None:
     ks = [1, 2, 3, 4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 24, 30, 36, 42, 56, 60, 72, 90, 120, 168]
     primes = [2, 3, 5, 7, 11, 13]
     summary = verify_valuation_grid(ks, primes, max_c=50)
     zeros = sufficiency_zeros_up_to(120)
+    checked_unrep, accidental = check_unrepresentability_up_to(25)
     print(f"Valuation grid verified: {summary}")
     print(f"c in [2, 120] with T_{{c(c-1)}}(c) = 0: {zeros}")
     print(f"T_56(8) = {signed_root_count_table(56, 8)[8]}")
     print(f"T_110(11) = {signed_root_count_table(110, 11)[11]}")
+    print(f"Unrepresentability check up to c = 25: checked={checked_unrep}, accidental={accidental}")
 
 
 if __name__ == "__main__":

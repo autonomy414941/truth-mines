@@ -47,8 +47,13 @@ class VerifyValuationsTest(unittest.TestCase):
         for k, expected in expected_c9.items():
             self.assertEqual(vv.signed_root_count_table(k, 9)[9], expected)
         self.assertEqual(vv.signed_root_count_table(56, 8)[8], 2688)
-        self.assertNotEqual(vv.signed_root_count_table(110, 11)[11], 0)
+        self.assertEqual(vv.signed_root_count_table(110, 11)[11], 613800)
         self.assertEqual(vv.sufficiency_zeros_up_to(80), [2, 3, 4, 5, 6, 7, 9, 10])
+
+    def test_unrepresentability_matches_all_zeros_up_to_20(self) -> None:
+        checked, accidental = vv.check_unrepresentability_up_to(20)
+        self.assertGreater(checked, 100)
+        self.assertEqual(accidental, [])
 
 
 if __name__ == "__main__":
