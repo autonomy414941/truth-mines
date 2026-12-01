@@ -7,7 +7,13 @@ have an $f(k)$-colouring without a monochromatic solution of $a_1x_1+\dots+a_kx_
 collection states it as `Green21.green_21.variants.fox_kleitman_modular` and says that it seems to be
 open even for $k=3$, and that Green suspects the answer is negative.
 
-This directory collects exact data for $k=3$. Nothing here is a proof.
+This directory has one proved bound and exact data for $k=3$.
+
+## An upper bound for every prime
+
+[A logarithmic number of colours always suffices](LOG-BOUND.md): at most
+$512\,(1+\lceil\log_2(p/4)\rceil)$ colours for three variables, with a short proof and a program that
+builds the colouring. Whether a number independent of $p$ suffices is the open question.
 
 ## Least number of colours for small primes
 
