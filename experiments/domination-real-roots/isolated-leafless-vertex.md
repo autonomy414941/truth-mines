@@ -461,10 +461,10 @@ coefficients are those of the product, and every nonzero root of $F_C$ is a
 root of $D(G,x)$.
 
 Let $\beta_i$ be the negatives of the $e$ roots of $F_C$, and $p_k=\sum_i\beta_i^k$.
-By Newton's identities, $p_k$ depends only on the $k+1$ leading
-coefficients, so for $k\le4$ it equals the power sum of the product:
-$p_k=|C|+\sum_v\pi_k(m_v)$, with $\pi_k$ as in Theorem 4 and $|C|$ from the
-factors $1+x$. For $c(\beta)=(\beta-1)(\beta-\lambda)$ the sum
+Then $p_0=e$. By Newton's identities, $p_k$ depends only on the $k+1$
+leading coefficients, so for $1\le k\le4$ it equals the power sum of the
+product: $p_k=|C|+\sum_v\pi_k(m_v)$, with $\pi_k$ as in Theorem 4 and $|C|$
+from the factors $1+x$. For $c(\beta)=(\beta-1)(\beta-\lambda)$ the sum
 $\sum_ic(\beta_i)^2$ is a combination of $p_0,\dots,p_4$, so it equals the
 same sum over the numbers $\beta$ of the product. There each factor $1+x$
 contributes $c(1)^2=0$, and the formulas for $\pi_k$ give, for each $g_m$,
@@ -475,16 +475,17 @@ Summing over the carriers,
 
 $$\sum_ic(\beta_i)^2=(2s_1-n)\lambda^2-(3s_2+s_1)\lambda+\tfrac13(2s_3+9s_2+s_1).$$
 
-The leading coefficient $2s_1-n$ is positive, so this quadratic in
+If $n=0$, the inequality reads $0>0$ and the theorem says nothing. If
+$n\ge1$, the leading coefficient $2s_1-n$ is positive, so this quadratic in
 $\lambda$ takes a negative value exactly when its discriminant is positive,
 which is the inequality of the theorem. A negative value is impossible if
 every $\beta_i$ is real. So $F_C$ has a non-real root, and so does $D(G,x)$.
 
-The inequality holds when one carrier has most of the leaves. Its terms of
-degree 4 compare $27s_2^2$ with $16s_1s_3$. Next to a carrier with $M$
-leaves, every choice of the other leaf counts with total at most $M-1$
-satisfies it, for each $6\le M\le30$. It fails when many carriers have one
-or two leaves, as for $(1,1,1,4)$.
+Its terms of degree 4 compare $27s_2^2$ with $16s_1s_3$, so it holds when
+the leaf counts are not too spread out. Next to a carrier with $M$ leaves,
+every choice of the other leaf counts with total at most $M-1$ satisfies
+it, for each $6\le M\le30$. A majority alone is not enough: it fails for
+$(4,1,1,1)$, and in general when many carriers have one or two leaves.
 
 `cluster_moment_criterion.py` checks the cluster factor against a direct
 count of dominating sets on 300 small clusters of two or three leafless
@@ -534,8 +535,8 @@ needs few neighbours with few leaves, and Theorem 6 needs many neighbours
 with few distinct leaf counts, so the two cover opposite ends.
 `cluster_moment_criterion.py` checks on 60 random clusters of one to three
 leafless vertices that the power sums up to order $2N-2$ agree with those of
-the product, that the Hankel matrix has a negative eigenvalue, and that
-Sturm's theorem finds a non-real root.
+the product, that the Hankel matrix has a negative eigenvalue by an exact
+signature computation, and that Sturm's theorem finds a non-real root.
 
 ### What remains open
 
@@ -551,9 +552,10 @@ with at most two leaves each, or a leafless vertex of degree 2 or 3, or
 leaf counts that violate the inequality of Theorem 5 while some leafless
 vertex has degree below twice the sum of the distinct leaf counts. Two cases remain
 open: clusters of two or more leafless vertices without a dominated vertex,
-and a lone or dominated leafless vertex of degree at least 4 with a
-neighbour that carries an even number of leaves and a neighbour that
-carries four or more, in both cases outside Theorem 5. For a lone vertex
+and a lone leafless vertex of degree at least 4, or a dominated one of any
+degree, with a neighbour that carries an even number of leaves and a
+neighbour that carries four or more, in both cases outside Theorems 5 and
+6. For a lone vertex
 the roots below $-1$ are still at most $2T-1$, and the open part is the
 interval $(-1,0)$.
 

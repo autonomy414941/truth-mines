@@ -216,7 +216,7 @@ def check_high_degree(rng, trials):
         q = [pari.poldegree(product)] + power_sums(product, 2 * N - 2)
         assert p == q, (c, leaves)
         H = pari.matrix(N, N, [p[i + j] for i in range(N) for j in range(N)])
-        assert min(pari.polroots(pari.charpoly(H)), key=lambda r: float(pari.real(r))).real() < 0
+        assert pari.qfsign(H)[1] > 0, (c, leaves)
         assert real_roots(factor) < pari.poldegree(factor), (c, leaves)
         checked += 1
     print(f"Theorem 6: {checked} clusters, power sums up to order 2N-2 shared with the product, "
