@@ -24,7 +24,7 @@ Postnikov–Stanley polynomials:
 5. **Single-Entry Insertion Corollaries**: `bruhatLe_and_not_hasSCNP_of_frozen_insert`,
    `bruhatLe_and_not_hasSupportSCNP_of_frozen_insert`, and automatic boundary inheritance for
    prepending (`q = 0`), appending (`q = last`), inserting the minimum (`v = 0`), and inserting the
-   maximum (`v = last`), settling the frozen-entry special case of Shah
+   maximum (`v = last`), giving a partial result toward Shah
    (`arXiv:2611.37903v1`, Open Problem 1).
 -/
 
@@ -1091,7 +1091,7 @@ def insertPermFrozenData {k : ℕ} (q v : Fin (k + 1)) {σ π : Equiv.Perm (Fin 
       exact hx ⟨predOfNe q x hne, by simp [succAbove_predOfNe]⟩
     subst hxq; exact hlg
 
-/-- **Frozen Single-Entry Insertion SCNP Inheritance** (frozen-entry special case of Shah,
+/-- **Frozen Single-Entry Insertion SCNP Inheritance** (a partial result toward Shah,
 `arXiv:2611.37903v1`, Open Problem 1):
 if `σ ≤ π` fails `HasSCNP` and inserting value `v` at position `q` preserves `leftGreaterCount` at
 `q`, then `insertPerm q v σ ≤ insertPerm q v π` in strong Bruhat order and also fails `HasSCNP`. -/

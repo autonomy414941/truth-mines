@@ -4,11 +4,11 @@ import TruthMines.PostnikovStanley.FrozenEmbedding
 /-!
 # All-`n` Non-SCNP Theorems for `4231`- and `1324`-Containing Permutations
 
-This file proves the "if" directions of Conjecture 6.2(a) and Conjecture 6.2(b) (numbered
-Conjecture 5.2 in `arXiv:2411.16654v1`) of An–Tung–Zhang (*Algebraic Combinatorics* 8(6),
-pp. 1459–1472, `doi:10.5802/alco.450`, `arXiv:2411.16654`), also highlighted in Shah
-(`arXiv:2611.37903v1`, Conjecture 1.1 & Open Problem 1, where it was verified computationally
-only for `n ≤ 10`):
+This file proves the "if" directions of the two halves of Conjecture 6.2 (labelled (a) and (b)
+in Shah's Conjecture 1.1; numbered Conjecture 5.2 in `arXiv:2411.16654v1`) of An–Tung–Zhang
+(*Algebraic Combinatorics* 8(6), pp. 1459–1472, `doi:10.5802/alco.450`, `arXiv:2411.16654`), also
+highlighted in Shah (`arXiv:2611.37903v1`, Conjecture 1.1 & Open Problem 1, where it was verified
+computationally only for `n ≤ 10`):
 
 - **`exists_not_hasSCNP_of_contains_4231`** (and `exists_not_hasSupportSCNP_of_contains_4231`):
   For every `n : ℕ` and every permutation `w : Equiv.Perm (Fin n)` containing the pattern `4231`,
@@ -33,7 +33,7 @@ only for `n ≤ 10`):
    saturated chain `C`.
 3. **Witness chains (`exists_witness_CL`, `exists_witness_CR`)**: Cyclic shifting on
    `V' = {0, ..., m - 2} \ w(S_A)` produces `z† ⋖ z* → w` with `RankLe K.bottom z†` (via
-   Ehrmann's criterion) and `windowCount 0 (m - 2) C_L = m - 3 + kA`. Reverse-complement
+   Ehresmann's criterion) and `windowCount 0 (m - 2) C_L = m - 3 + kA`. Reverse-complement
    conjugation `revConj` yields `C_R` with `windowCount 1 (m - 1) C_R = m - 3 + kB`.
 4. **Two-Window Obstruction**: `(m - 3 + kA) + (m - 3 + kB) < 2m - 5 + kA + kB`, so
    `not_hasSCNP_of_two_windows` proves `¬ HasSCNP K.bottom K.w`.
@@ -1578,8 +1578,8 @@ end WitnessChains
 
 section MainTheorems
 
-/-- **An–Tung–Zhang Conjecture 6.2(b) "if" direction** (Conjecture 5.2 in `arXiv:2411.16654v1`;
-Shah `arXiv:2611.37903v1`, Conjecture 1.1(b)):
+/-- **4231 half of An–Tung–Zhang Conjecture 6.2, "if" direction** (labelled (b) in Shah
+`arXiv:2611.37903v1`, Conjecture 1.1; Conjecture 5.2 in `arXiv:2411.16654v1`):
 For every `n : ℕ` and every permutation `w ∈ S_n` containing the pattern `4231`, there exists
 `u ≤ w` in strong Bruhat order such that `D_u^w` does not have a single-chain Newton polytope. -/
 theorem exists_not_hasSCNP_of_contains_4231 {n : ℕ} {w : Equiv.Perm (Fin n)}
@@ -1945,8 +1945,8 @@ theorem exists_not_hasSCNP_of_contains_4231 {n : ℕ} {w : Equiv.Perm (Fin n)}
             simp [hiff_val] }
   exact ⟨u, ⟨hD.chainFromReduced K.bruhatLe_bottom.some⟩, hD.not_hasSCNP K.not_hasSCNP⟩
 
-/-- **An–Tung–Zhang Conjecture 6.2(a) "if" direction** (Conjecture 5.2 in `arXiv:2411.16654v1`;
-Shah `arXiv:2611.37903v1`, Conjecture 1.1(a)):
+/-- **1324 half of An–Tung–Zhang Conjecture 6.2, "if" direction** (labelled (a) in Shah
+`arXiv:2611.37903v1`, Conjecture 1.1; Conjecture 5.2 in `arXiv:2411.16654v1`):
 For every `n : ℕ` and every permutation `u ∈ S_n` containing the pattern `1324`, there exists
 `w ≥ u` in strong Bruhat order such that `D_u^w` does not have a single-chain Newton polytope. -/
 theorem exists_not_hasSCNP_of_contains_1324 {n : ℕ} {u : Equiv.Perm (Fin n)}

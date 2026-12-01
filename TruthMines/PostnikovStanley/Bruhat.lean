@@ -13,7 +13,7 @@ including:
 - Bruhat cover steps `BruhatCoverStep` and uniqueness of the covering transposition,
 - exact length increment `invCount_of_bruhatCoverStep`,
 - saturated chains `SaturatedChain u w` with canonical `Fintype` instance,
-- Ehrmann's tableau/rank-matrix criterion `bruhatLe_iff_rankLe`,
+- Ehresmann's tableau/rank-matrix criterion `bruhatLe_iff_rankLe`,
 - left-reversal (`w₀ * ·`) and reverse-complement conjugation (`w₀ * · * w₀`) symmetries.
 -/
 
@@ -54,7 +54,7 @@ def BruhatLe {n : ℕ} (u w : Equiv.Perm (Fin n)) : Prop :=
 def rankCount {n : ℕ} (u : Equiv.Perm (Fin n)) (r c : Fin n) : ℕ :=
   (Finset.univ.filter fun i : Fin n => i ≤ r ∧ c ≤ u i).card
 
-/-- Ehrmann's rank-matrix partial order: `∀ r c, R_u(r, c) ≤ R_w(r, c)`. -/
+/-- Ehresmann's rank-matrix partial order: `∀ r c, R_u(r, c) ≤ R_w(r, c)`. -/
 def RankLe {n : ℕ} (u w : Equiv.Perm (Fin n)) : Prop :=
   ∀ r c : Fin n, rankCount u r c ≤ rankCount w r c
 
@@ -409,7 +409,7 @@ lemma bruhatLe_antisymm {n : ℕ} {u w : Equiv.Perm (Fin n)}
 
 end ChainBasics
 
-section EhrmannCriterion
+section EhresmannCriterion
 
 lemma rankCount_swap_of_lt {n : ℕ} (u : Equiv.Perm (Fin n)) {a b : Fin n}
     (hab : a < b) (huv : u a < u b) (r c : Fin n) :
@@ -501,7 +501,7 @@ lemma rankLe_trans {n : ℕ} {u v w : Equiv.Perm (Fin n)}
     (h₁ : RankLe u v) (h₂ : RankLe v w) : RankLe u w :=
   fun r c => le_trans (h₁ r c) (h₂ r c)
 
-/-- Constructive Ehrmann cover step: if `RankLe u w` and `u ≠ w`, picking the largest value `v`
+/-- Constructive Ehresmann cover step: if `RankLe u w` and `u ≠ w`, picking the largest value `v`
 with `u⁻¹ v ≠ w⁻¹ v` and `a ∈ [w⁻¹ v, u⁻¹ v)` maximizing `u a < v` produces a Bruhat cover
 `u ⋖ u * swap a (u⁻¹ v)` staying below `w` in `RankLe`. -/
 lemma exists_cover_of_rankLe_ne {n : ℕ} {u w : Equiv.Perm (Fin n)}
@@ -759,12 +759,12 @@ lemma bruhatLe_of_rankLe {n : ℕ} {u w : Equiv.Perm (Fin n)} (h : RankLe u w) :
       have hrest : BruhatLe (z * Equiv.swap a b) w := ih (z * Equiv.swap a b) hle' (by omega)
       exact ⟨.cons a b hcov hrest.some⟩
 
-/-- **Ehrmann's Criterion**: cover-generated strong Bruhat order equals the rank-matrix order. -/
+/-- **Ehresmann's Criterion**: cover-generated strong Bruhat order equals the rank-matrix order. -/
 theorem bruhatLe_iff_rankLe {n : ℕ} {u w : Equiv.Perm (Fin n)} :
     BruhatLe u w ↔ RankLe u w :=
   ⟨rankLe_of_bruhatLe, bruhatLe_of_rankLe⟩
 
-end EhrmannCriterion
+end EhresmannCriterion
 
 section ReversalSymmetries
 
