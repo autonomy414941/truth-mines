@@ -52,8 +52,9 @@ integers:
   terms $ax$, $by$, $cz$ the least $p$-adic valuation occurs at least twice. The
   program lists every triple of classes that such a solution can have: the
   least valuation runs over one period modulo $m$, and the third term lies $d$
-  above it for $d=1,\dots,k+m-1$; for $d>k$ every unit class occurs and the
-  valuation class repeats with period $m$. No listed triple may be
+  above it for $d=1,\dots,k+m-1$; from $d=k$ on every unit class occurs for
+  the same pairs of units and the valuation class repeats with period $m$, so
+  $d=k,\dots,k+m-1$ stands for every $d\ge k$. No listed triple may be
   monochromatic.
 - **Logarithmic classes** ([verify_log.py](verify_log.py)). If $x$ and $y$ lie
   in cells $i$ and $i+D$, then $z$ lies in cell $i+L$ or $i+L+1$ with
@@ -69,13 +70,20 @@ bound.
 python3 -B experiments/rado-three-variable-lower/check.py 400
 ```
 
-The command takes about half a minute. It prints the number of certificates of
+The command takes under a minute. A checker raises an error on a class system
+or colour table that is not well formed, and `test_checkers.py` exercises both
+checkers on a valid and on a spoiled colouring. It prints the number of certificates of
 each kind, the number of failures, and the open equations for each bound on the
 coefficients. A run with bound 1,500 passed for every certificate.
 
 The search that produced the certificates is in [search/](search). It first
 applies the published lemmas (`filter.py`, `filter2.py`), then lets a SAT
-solver colour the classes of a class system (`classcol.py`, `search.py`).
+solver colour the classes of a class system (`classcol.py`, `search.py`). The
+wider searches run on the open equations are `rfine.py` (logarithmic classes
+with up to 48 cells), `qsys.py` and `qsys2.py` (digit classes in a composite
+base), and `jointqr.py` and `jointpl.py` (pairs of systems). The search
+programs need the `python-sat` package; the checkers need nothing beyond
+Python.
 Colourings that settle equations the published lemmas of [arXiv:2210.03262][cdw]
 do not cover:
 

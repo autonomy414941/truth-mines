@@ -10,8 +10,9 @@ col[class] is the colour.
    Enumerate every class triple that a p-adic solution can have and require that none is
    monochromatic. With t_x = v(a) + v(x), t_y = v(b) + v(y), t_z = v(c) + v(z), the least of the three
    is attained at least twice. Classes depend on valuations mod m, so the least value t runs over
-   one period; the gap d of the third term above t runs over 1 .. k + m - 1 (beyond k every unit
-   class occurs and the valuation class is periodic in d).
+   one period; the gap d of the third term above t runs over 1 .. k + m - 1 (from d = k on every
+   unit class occurs for the same pairs of units, and the valuation class is periodic in d, so
+   d = k .. k + m - 1 stands for every d >= k).
 2. all systems: brute force over all solutions with x, y, z <= N.
 """
 import sys, json, itertools
@@ -24,8 +25,15 @@ def vp(n, p):
 
 def units(P, p): return [u for u in range(P) if u % p]
 
+def is_prime(n):
+    return n >= 2 and all(n % d for d in range(2, int(n ** 0.5) + 1))
+
 def padic_ok(abc, p, m, k, col):
     a, b, c = abc
+    if not (is_prime(p) and m >= 1 and k >= 1 and min(abc) >= 1):
+        raise ValueError(f"not a class system: p={p}, m={m}, k={k}, equation {abc}")
+    if len(col) != m * (p ** k - p ** (k - 1)) or not set(col) <= {0, 1, 2, 3}:
+        raise ValueError(f"colour table does not fit the class system ({len(col)} entries)")
     co = [a, b, -c]                                    # a x + b y - c z = 0
     val = [vp(t, p) for t in co]
     un = [t // p ** vp(t, p) for t in co]              # unit parts (with sign)

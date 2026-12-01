@@ -16,10 +16,14 @@ def flog(t, R):
     return e
 
 def log_ok(abc, num, den, q, M, col):
-    assert q == 1
-    a, b, c = abc; R = Fraction(num, den); assert R > 1
+    a, b, c = abc
+    if not (q == 1 and M >= 1 and den >= 1 and num > den and min(abc) >= 1):
+        raise ValueError(f"not a logarithmic class system: R={num}/{den}, q={q}, M={M}, equation {abc}")
+    if len(col) != M or not set(col) <= {0, 1, 2, 3}:
+        raise ValueError(f"colour table does not fit the class system ({len(col)} entries)")
+    R = Fraction(num, den)
     lam = flog(Fraction(b, c), R); mu = flog(Fraction(a, c), R)
-    # beyond Wp the cell of z is exactly D + lam; below -Wn it is exactly mu
+    # beyond Wp the value L is exactly D + lam; below -Wn it is exactly mu (z then lies in cell i + L or i + L + 1)
     # ((a + b R^D) / (c R^D) decreases to b / c as D grows; (a + b R^D) / c decreases to a / c as D falls)
     Wp = 0
     while not (a + b * R ** Wp) / c < R ** (Wp + lam + 1): Wp += 1
@@ -44,7 +48,9 @@ if __name__ == "__main__":
     n = bad = 0; small = []
     for line in open(sys.argv[1]):
         d = json.loads(line)
-        if not d.get("systems") or d["systems"][0][0] != "r": continue
+        if not d.get("systems"): continue
+        assert len(d["systems"]) == 1
+        if d["systems"][0][0] != "r": continue
         S = d["systems"][0]; abc = tuple(d["abc"])
         ok, w = log_ok(abc, S[1], S[2], S[3], S[4], d["col"]); n += 1
         if not ok: bad += 1; print("LOG FAIL", abc, S, w)
