@@ -146,7 +146,8 @@ above:
   colouring with $Q+4$ colours for every window length, and $x+y=uz$ in $\mathbb F_{Q^n}$ needs at
   most $Q+4$ colours. The first exact values ($3,4,5$ for $Q=3$) had looked like unbounded growth.
   A trend read from the first few sizes of a model was wrong here; the explicit colouring settled it.
-- Open: whether $\mathbb T^{\mathbb Z}$ has such a finite cover.
+- Open: whether $\mathbb T^{\mathbb Z}$ has such a finite cover. A cover of $\mathbb T^{\mathbb Z}$
+  lifts to every group of the reduction, so a disproof has to rule out every such group.
 
 **Structured against generic coefficients (computed, upper bounds only).**
 [structured_vs_generic.sh](structured_vs_generic.sh) records the fewest colours for which the local

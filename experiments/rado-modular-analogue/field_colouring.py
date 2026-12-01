@@ -22,6 +22,7 @@ els = [x for x in itertools.product(range(Q), repeat=N) if any(x)]
 fields = worst = 0
 for f in itertools.product(range(Q), repeat=N):
     if f[0] == 0 or not irreducible(f): continue
+    if N == 1 and f[0] == Q - 2: continue        # u = 2, where x = y = z is a solution
     col = {}
     for x in els:
         e, y = [], x
