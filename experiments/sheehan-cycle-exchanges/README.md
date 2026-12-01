@@ -14,9 +14,9 @@ Hamiltonian walks and a separate enumeration of the `2^22` chord subsets
 give the same counts by the number of chords.
 
 [Short cycles and Hamiltonian exchanges](SHORT-CYCLES.md) proves a limit
-of the bounded-exchange approach. A simple 4-regular graph with exactly one
-triangle can require changing at least an eighth of a specified Hamiltonian
-cycle's edges to reach any alternate, for infinitely many orders.
+of the bounded-exchange approach. For every $m\ge9$ it gives a simple
+4-regular graph on $2m$ vertices with exactly one triangle and minimum
+exchange size $\lceil(m-1)/4\rceil$ from a specified Hamiltonian cycle.
 
 | Chords | 0 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

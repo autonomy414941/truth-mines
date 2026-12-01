@@ -143,6 +143,27 @@ def linear_example(m):
     return second
 
 
+def linear_witness(m, count, second):
+    long_shifts = m - 1 - 3 * count
+    shifts = [4] * long_shifts + [3] * (count - long_shifts)
+    positions = [0]
+    for shift in shifts[:-1]:
+        positions.append(positions[-1] + shift)
+
+    for translation in range(m):
+        indices = [(position + translation) % m for position in positions]
+        added = {
+            edge(2 * i, 2 * ((i + shift) % m) + 1)
+            for i, shift in zip(indices, shifts)
+        }
+        if added <= second:
+            removed = {(2 * i, 2 * i + 1) for i in indices[1:]}
+            first = indices[0]
+            removed.add(edge(2 * first, 2 * ((first - 1) % m) + 1))
+            return removed, added
+    raise ValueError(f"Every translation hits a missing edge at m={m}")
+
+
 def verify_linear_example(m, check_lower_bound):
     n = 2 * m
     base = cycle_edges(list(range(n)))
@@ -157,14 +178,11 @@ def verify_linear_example(m, check_lower_bound):
                 if fixed.is_exchange(clause):
                     raise ValueError(f"An alternate uses just {size} chords at m={m}")
         print(f"n={n}: no alternate using fewer than {bound} chords")
-    if m % 8 == 4:
-        indices = range(2, m, 4)
-        removed = {(2 * i, 2 * i + 1) for i in indices}
-        added = {edge(2 * i, 2 * ((i + 4) % m) + 1) for i in indices}
-        if len(added) != bound or not removed <= base or not added <= second:
-            raise ValueError(f"Invalid equality witness at m={m}")
-        cycle_order(n, (base - removed) | added)
-        print(f"n={n}: verified an alternate using {bound} chords")
+    removed, added = linear_witness(m, bound, second)
+    if len(removed) != bound or len(added) != bound or not removed <= base:
+        raise ValueError(f"Invalid equality witness at m={m}")
+    cycle_order(n, (base - removed) | added)
+    print(f"n={n}: verified an alternate using {bound} chords")
 
 
 if __name__ == "__main__":
@@ -173,5 +191,5 @@ if __name__ == "__main__":
             order, switches = complete(n, girth, limit)
             verify(n, girth, limit, order)
             print(f"n={n}, girth={girth}, L={limit}: verified after {switches} switches")
-    for m in (9, 10, 11, 12, 20, 28, 100):
+    for m in (*range(9, 17), 28, 100, 101, 102, 103):
         verify_linear_example(m, check_lower_bound=m <= 12)
