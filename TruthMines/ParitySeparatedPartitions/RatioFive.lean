@@ -8,9 +8,9 @@ import Mathlib.Tactic.Ring
 import TruthMines.ParitySeparatedPartitions.BoundedPartitions
 
 /-!
-# Ratio-Five Separation for Parity-Separated Partitions (Conjecture 10.2(a))
+# Ratio-Five Separation for Parity-Separated Partitions (Conjecture 10.3, first part)
 
-Proves Conjecture 10.2(a) of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
+Proves Conjecture 10.3 (first part) of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
 under Andrews' Convention (A), for all `m ≥ 1` (all even `n = 2 * m ≥ 2`),
 
   `5 * q_od_eu .andrews (2 * m) < q_eu_od .andrews (2 * m)`.
@@ -643,7 +643,7 @@ private theorem staircasePartition_odd_even {m : ℕ} (p : Nat.Partition (2 * m)
       Multiset.filter_eq_self.mpr fun x hx => heven_all x hx
     rw [h1, h2, zero_add]
 
-/-- Staircase transfer inequality (Remark 10.2 / Lemma 2.1(S) of `arXiv:2611.38934v1`):
+/-- Staircase transfer inequality (Remark 10.4 / Lemma 2.1(S) of `arXiv:2611.38934v1`):
 for every `m ≥ 1`, `q_od_eu .andrews (2 * m) + partCount m ≤ q_eu_od .andrews (2 * m)`. -/
 theorem q_od_eu_andrews_add_partCount_le_q_eu_od {m : ℕ} (_hm : 1 ≤ m) :
     q_od_eu .andrews (2 * m) + partCount m ≤ q_eu_od .andrews (2 * m) := by
@@ -1657,7 +1657,7 @@ private theorem headSum_eq_explicit (m : ℕ) :
     hIcc11, hIcc12, hIcc13, hIcc14, shiftE, Nat.reduceMul, Nat.reduceAdd, Nat.reduceSub,
     ↓reduceIte, add_assoc]
 
-/-! #### Part 4a: Analytic Bound for `m ≥ 299` -/
+/-! #### Part 4a: Telescoping Polynomial Bound for `m ≥ 299` -/
 
 private theorem headSum_le_two_bucket {m : ℕ} (hm : 22 ≤ m) :
     headSum m ≤ 12 * boundedPartCount 7 m + 4 * boundedPartCount 8 (m - 22) := by
@@ -2076,7 +2076,7 @@ theorem four_mul_q_od_eu_andrews_lt_partCount {m : ℕ} (hm : 1 ≤ m) :
   rw [h12]
   omega
 
-/-- Conjecture 10.2(a) of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
+/-- Conjecture 10.3 (first part) of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
 under Andrews' Convention (A), for every `m ≥ 1` (every even integer `2 * m ≥ 2`),
 `5 * q_od_eu .andrews (2 * m) < q_eu_od .andrews (2 * m)`. -/
 theorem conjecture_ratio_five_even_andrews {m : ℕ} (hm : 1 ≤ m) :

@@ -7,13 +7,13 @@ import Mathlib.Tactic.Ring
 import TruthMines.ParitySeparatedPartitions.BoundedPartitions
 
 /-!
-# Unified Master Bound for `q_ed_ou .bw` and Proof of Conjecture 10.1(a)
+# Unified Master Bound for `q_ed_ou .bw` and Proof of Conjecture 10.1 (first part)
 
 Proves the unified master bound
 
 `q_ed_ou .bw n ≤ partCount (n / 2)` for all `n ≥ 1`
 
-(covering both even and odd `n` simultaneously), and deduces **Conjecture 10.1(a)** of
+(covering both even and odd `n` simultaneously), and deduces **Conjecture 10.1 (first part)** of
 Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
 
 `q_ed_ou .bw (2 * m) < q_od_eu .bw (2 * m)` for all `m ≥ 4` (even `n > 6`),
@@ -1461,7 +1461,7 @@ private theorem edOuHead_le_bounded11 {par : ℕ} (hpar : par < 2) (m : ℕ) :
   · exact edOuHead_le_bounded11_of_le_689 hpar hm
   · exact (edOuHead_le_29_mul_bounded9 hpar m).trans (mul29_bounded9_le_bounded11 (by omega))
 
-/-! ### Section 4: Master Bound and Conjecture 10.1(a) -/
+/-! ### Section 4: Master Bound and Conjecture 10.1 (first part) -/
 
 /-- Unified master bound: `q_ed_ou .bw n ≤ partCount (n / 2)` for every `n ≥ 1`. -/
 theorem q_ed_ou_bw_le_partCount_half {n : ℕ} (hn : 1 ≤ n) :
@@ -1492,7 +1492,7 @@ theorem q_ed_ou_bw_odd_le_partCount (m : ℕ) :
   have hdiv : (2 * m + 1) / 2 = m := by omega
   rwa [hdiv] at h
 
-/-- **Conjecture 10.1(a)** of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
+/-- **Conjecture 10.1 (first part)** of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
 under the Ballantine–Welch convention, `q_ed_ou .bw (2 * m) < q_od_eu .bw (2 * m)` for every
 `m ≥ 4` (i.e., every even integer `n > 6`). -/
 theorem conjecture_parity_even_bw {m : ℕ} (hm : 4 ≤ m) :
@@ -1501,7 +1501,8 @@ theorem conjecture_parity_even_bw {m : ℕ} (hm : 4 ≤ m) :
   have hge := q_od_eu_bw_ge_partCount_succ hm
   omega
 
-/-- Sharp boundary of Conjecture 10.1(a) at `n = 6`: `q_od_eu .bw 6 = q_ed_ou .bw 6` (`= 3`). -/
+/-- Sharp boundary of Conjecture 10.1 (first part) at `n = 6`:
+`q_od_eu .bw 6 = q_ed_ou .bw 6` (`= 3`). -/
 theorem conjecture_parity_even_bw_sharp_six :
     q_od_eu .bw 6 = q_ed_ou .bw 6 := by
   have h_andrews6 : q_od_eu .andrews 6 = 0 := by

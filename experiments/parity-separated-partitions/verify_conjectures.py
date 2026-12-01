@@ -2,8 +2,8 @@
 """Exact integer verification for TruthMines/ParitySeparatedPartitions/.
 
 Cross-checks literal partition enumeration against dynamic programming,
-conjugate identities, Gauss's triangular-number identity, and all four open
-conjectures in Section 10 of Alanazi-Kalita-Mahanta-Saikia (arXiv:2611.38934v1).
+conjugate identities, Gauss's triangular-number identity, and all four conjectured
+inequalities in Conjectures 10.1 and 10.3 of Alanazi-Kalita-Mahanta-Saikia (arXiv:2611.38934v1).
 """
 from __future__ import annotations
 
@@ -301,22 +301,29 @@ def main() -> None:
     verify_p_ou_ed_bijection(250, tables)
     verify_conjugate_identities(120, tables)
 
-    # 4. Assert all four conjectures, the master bound, and sharp boundaries up to n = 400.
+    # 4. Assert all four conjectured inequalities, exact boundary values, and open follow-ups up to n = 400.
     for n in range(1, 401):
         assert tables["q_ed_ou_bw"][n] <= tables["p"][n // 2]
-    assert tables["q_od_eu_bw"][6] == tables["q_ed_ou_bw"][6]
+    assert tables["q_od_eu_bw"][6] == 3 and tables["q_ed_ou_bw"][6] == 3
     for m in range(4, 201):
         assert tables["q_od_eu_bw"][2 * m] > tables["q_ed_ou_bw"][2 * m]
-    assert tables["q_ed_ou_a"][15] < tables["q_od_eu_a"][15]
+    assert tables["q_ed_ou_a"][15] == 7 and tables["q_od_eu_a"][15] == 8
     for n in range(17, 400, 2):
         assert tables["q_ed_ou_a"][n] > tables["q_od_eu_a"][n]
     for m in range(1, 201):
         assert tables["p"][m] > 4 * tables["q_od_eu_a"][2 * m]
         assert tables["q_eu_od"][2 * m] > 5 * tables["q_od_eu_a"][2 * m]
     assert tables["p_ou_ed_bw"][23] > 2 * tables["p_ed_ou_bw"][23]
-    assert tables["p_ou_ed_bw"][24] <= 2 * tables["p_ed_ou_bw"][24]
+    assert tables["p_ou_ed_bw"][24] == 320 and tables["p_ed_ou_bw"][24] == 161
     for n in range(25, 401):
         assert tables["p_ou_ed_bw"][n] > 2 * tables["p_ed_ou_bw"][n]
+    # Open follow-ups noted in Remarks 10.2 and 10.6.
+    for n in range(1, 60, 2):
+        assert tables["q_eu_od"][n] <= 5 * tables["q_od_eu_a"][n]
+    for n in range(61, 400, 2):
+        assert tables["q_eu_od"][n] > 5 * tables["q_od_eu_a"][n]
+    for n in range(2, 401, 2):
+        assert tables["q_ed_ou_a"][n] > tables["q_od_eu_a"][n]
 
     print("All parity-separated partition verifications passed up to n = 400.")
 

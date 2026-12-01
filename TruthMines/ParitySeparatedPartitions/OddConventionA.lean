@@ -9,9 +9,9 @@ import TruthMines.ParitySeparatedPartitions.Defs
 import TruthMines.ParitySeparatedPartitions.BoundedPartitions
 
 /-!
-# Odd Convention (A) Parity-Separated Partition Inequality (Conjecture 10.1(b))
+# Odd Convention (A) Parity-Separated Partition Inequality (Conjecture 10.1, second part)
 
-Proves Conjecture 10.1(b) of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
+Proves Conjecture 10.1 (second part) of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
 in Convention (A) (Andrews' convention),
 * `q_od_eu .andrews (2 * m + 1) < q_ed_ou .andrews (2 * m + 1)` for all `m ≥ 8`
   (i.e. all odd `n > 15`), and
@@ -3165,7 +3165,7 @@ private theorem check_small_odd_8_23 :
 private theorem check_sharp_seven : dpOddEd 7 < dpOddOd 7 := by
   decide +kernel
 
-/-- Conjecture 10.1(b) of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
+/-- Conjecture 10.1 (second part) of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
 in Convention (A), `q_od_eu .andrews (2 * m + 1) < q_ed_ou .andrews (2 * m + 1)`
 for all `m ≥ 8` (i.e. all odd integers `n > 15`). -/
 theorem conjecture_parity_odd_andrews {m : ℕ} (hm : 8 ≤ m) :
@@ -3183,7 +3183,7 @@ theorem conjecture_parity_odd_andrews {m : ℕ} (hm : 8 ≤ m) :
     rw [dpOddOd_eq, dpOddEd_eq] at hlt
     exact hlt
 
-/-- Sharp boundary failure of Conjecture 10.1(b) at `n = 15`:
+/-- Sharp boundary failure of Conjecture 10.1 (second part) at `n = 15`:
 `q_ed_ou .andrews 15 < q_od_eu .andrews 15` (`7 < 8`). -/
 theorem conjecture_parity_odd_andrews_sharp_fifteen :
     q_ed_ou .andrews 15 < q_od_eu .andrews 15 := by

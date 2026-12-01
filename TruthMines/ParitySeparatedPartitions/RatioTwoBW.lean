@@ -5,9 +5,9 @@ import TruthMines.ParitySeparatedPartitions.MasterBound
 import TruthMines.ParitySeparatedPartitions.GaussIdentity
 
 /-!
-# Proof of Conjecture 10.2(b) under Convention (BW)
+# Proof of Conjecture 10.3 (second part) under Convention (BW)
 
-Proves **Conjecture 10.2(b)** of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
+Proves **Conjecture 10.3 (second part)** of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
 under the Ballantine–Welch convention,
 
 `2 * p_ed_ou .bw n < p_ou_ed .bw n` for `n = 23` and all `n ≥ 25`,
@@ -1230,7 +1230,7 @@ private theorem sharp_of_check {N M n : ℕ} (hchk : checkSharpEven N M n = true
 
 /-! ### Section 5: Main Theorems -/
 
-/-- **Conjecture 10.2(b)** of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
+/-- **Conjecture 10.3 (second part)** of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
 under the Ballantine–Welch convention, `2 * p_ed_ou .bw n < p_ou_ed .bw n` for `n = 23`
 and every `n ≥ 25`. -/
 theorem conjecture_ratio_two_bw {n : ℕ} (hn : n = 23 ∨ 25 ≤ n) :
@@ -1243,7 +1243,7 @@ theorem conjecture_ratio_two_bw {n : ℕ} (hn : n = 23 ∨ 25 ≤ n) :
     · exact Or.inl rfl
     · exact Or.inr ⟨h25, by omega⟩
 
-/-- Sharp boundary failure of Conjecture 10.2(b) at `n = 24`:
+/-- Sharp boundary failure of Conjecture 10.3 (second part) at `n = 24`:
 `p_ou_ed .bw 24 ≤ 2 * p_ed_ou .bw 24` (`320 ≤ 322`). -/
 theorem conjecture_ratio_two_bw_sharp_twentyfour :
     p_ou_ed .bw 24 ≤ 2 * p_ed_ou .bw 24 :=

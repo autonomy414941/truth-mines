@@ -8,15 +8,15 @@ import Mathlib.Tactic.Ring
 import TruthMines.ParitySeparatedPartitions.Defs
 
 /-!
-# Bounded and Set-Restricted Partitions: Shared Analytic and Combinatorial Engine
+# Bounded and Set-Restricted Partitions: Shared Elementary and Combinatorial Engine
 
-Provides the reusable infrastructure supporting all four open conjectures of
-Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
+Provides the reusable infrastructure supporting all four conjectured inequalities
+in Conjectures 10.1 and 10.3 of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
 
 1. **Set-restricted and bounded partition counts**: `partsInFinset`, `partCountSet`,
    `boundedPartCount`, insertion recurrences, monotonicity, disjoint-union convolution,
    and exact largest-part decompositions.
-2. **Telescoping polynomial bounds**: sharp upper and lower polynomial bounds on
+2. **Telescoping polynomial bounds**: elementary upper and lower polynomial bounds on
    `partCountSet` and `boundedPartCount` via pure-`ℕ` telescoping inequalities.
 3. **Shifted-bucket domination lemmas**: `sum_bounded_le_shifted_two` and
    `sum_bounded_le_shifted_three` bounding weighted sums of `boundedPartCount L (m - E i)`

@@ -6,7 +6,7 @@ import TruthMines.ParitySeparatedPartitions.BoundedPartitions
 /-!
 # Gauss's Triangular-Number Identity, Length-Shifted Bijection, and Shift Dominance
 
-Proves the three structural engines supporting Conjecture 10.2(b) of
+Proves the three structural engines supporting Conjecture 10.3 (second part) of
 Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
 
 1. **Gauss's triangular-number identity** (`oddPartCount_eq_sum_triangular`):
