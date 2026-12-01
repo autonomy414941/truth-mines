@@ -1,0 +1,175 @@
+# Triangle-free neighbourly codes and based simplices in R^4
+
+Two $d$-simplices in $\mathbb R^d$ are neighbourly if they meet in a
+$(d-1)$-dimensional set. Let $S_d$ be the largest number of pairwise
+neighbourly $d$-simplices in $\mathbb R^d$. Grytczuk, Kisielewicz and
+Przesławski ([arXiv:2611.35194][gkp]) prove $18\le S_4\le24$. Two of their
+open problems are:
+
+- (1) Determine $S_4$. Is the extremal 5-code unique, which would give
+  $S_4\le23$?
+- (2) What is the largest size $b_d$ of a based, pierced, neighbourly
+  family? For $d=4$ they know $9\le b_4\le12$.
+
+This experiment proves:
+
+- Every based neighbourly family of 4-simplices in $\mathbb R^4$, pierced or
+  not, has at most 10 members. So $9\le b_4\le10$.
+- For every $k$, some neighbourly $k$-code without triangles has
+  $\lfloor2^{k+1}/3\rfloor$ words. So an upper bound on $S_d$ that uses only
+  the facts that the code of a family is a neighbourly code without triangles
+  cannot go below $\lfloor2^{d+2}/3\rfloor$. For $S_4$ it cannot go below 21.
+
+## From simplices to triangle-free codes
+
+The paper's definitions (Section 2): a neighbourly $k$-code is a set of words
+over $\{0,1,*\}$, each with exactly $k$ bits, with pairwise different
+supports, such that every two words conflict (0 against 1) at exactly one
+position. A triangle is a set of three words with equal bits on $k-2$ common
+positions. Let $T_k$ be the largest size of a neighbourly $k$-code without
+triangles.
+
+The code of a neighbourly family of $d$-simplices is a neighbourly
+$(d+1)$-code (Lemma 2.3), and it has no triangle (Lemma 5.6). So
+
+$$S_d\le T_{d+1}.$$
+
+In a based family every member lies on one side of a hyperplane $H$ and has a
+facet in $H$, so every word carries the same bit at the position of $H$.
+Deleting that position leaves a neighbourly $d$-code (Remark 4.6). It has no
+triangle either, because a triangle in it, together with the common bit,
+would be a triangle of the $(d+1)$-code. So a based family has at most $T_d$
+members.
+
+## Results
+
+| $k$ | $T_k$ | Upper bound |
+| ---: | :--- | :--- |
+| 2 | 2 | any three words form a triangle |
+| 3 | 5 | no code with 6 words: 1 cube solved |
+| 4 | 10 | no code with 11 words: 8 cubes solved |
+| 5 | between 21 and 24 | $T_5\le M_5=24$ (the paper's Corollary 6.9) |
+
+So $b_4\le T_4=10$. The table also gives $S_3\le10$ and $b_3\le5$, which are
+weaker than the known $S_3=8$ and the paper's $b_3\le4$.
+
+## Codes with ⌊2^(k+1)/3⌋ words
+
+[tree_code.py](tree_code.py) builds a code $C_k$. $C_1$ is one word of
+weight 1, and $C_2=\{00*,\ 1{*}0\}$. For $k\ge3$, $C_k$ consists of two
+parts:
+
+- **Leaves.** Take a complete binary tree of depth $k-1$ with a distinct
+  position at each internal node. Each of its $2^{k-1}$ leaves gives a word
+  that records the bits of its path. A left child also gets bit 0 at a new
+  position $\alpha$, and a right child gets bit 0 at a new position $\beta$.
+- **Attached words.** For each word $w$ of $C_{k-2}$, placed on fresh
+  positions, add the word with bit 1 at $\alpha$, bit 1 at $\beta$, and $w$.
+
+Every word has $k$ bits. Two leaves conflict only where their paths split.
+A leaf and an attached word conflict only at $\alpha$ or $\beta$, whichever
+the leaf has. Two attached words conflict once, inside $C_{k-2}$. Siblings
+differ in $\alpha$ against $\beta$, so all supports differ. No triangle
+appears, for these reasons:
+
+- Three distinct leaves share at most $k-3$ path bits. They reach $k-2$
+  common bits only if they lie in a subtree with four leaves and all have
+  $\alpha$, or all have $\beta$, but such a subtree has two leaves of each
+  kind.
+- A leaf and an attached word share no position where their bits agree.
+- Three attached words share $\alpha$, $\beta$ and at most $k-5$ bits of
+  $C_{k-2}$, which has no triangle. That is $k-3$ bits in all.
+
+So $|C_k|=2^{k-1}+|C_{k-2}|$, which gives $|C_k|=\lfloor2^{k+1}/3\rfloor$:
+1, 2, 5, 10, 21, 42, 85, 170 for $k=1,\dots,8$. For $k\le4$ this matches
+$T_k$. For $k\ge5$ it beats $5\cdot2^{k-3}$, the size that repeated doubling
+(Section 2.2) of the 5-word code reaches. A SAT search found a 21-word code
+first, and its structure suggested the construction.
+
+`python3 tree_code.py k | python3 check_code.py k -` checks that $C_k$ is
+a neighbourly $k$-code and counts its triangles. For $k\le8$ there are none.
+
+## Method for the upper bounds
+
+The search shows that no triangle-free neighbourly $k$-code has $R=2T_{k-1}+1$
+words, for $k=3$ and then $k=4$. The second step uses $T_3=5$ as a bound.
+Every reduction below maps each code with $R$ words to a solution of the SAT
+model, so an unsatisfiable model means that no such code exists.
+
+1. **Private columns.** A column where only one bit occurs causes no
+   conflict. Splitting it into one new column per word keeps conflicts and
+   different supports, and it cannot create a triangle. The model therefore
+   has $N$ shared columns, all mixed, and pads each word with private columns.
+   Each word has at most $k$ shared bits. Only words with exactly $k$ shared
+   bits need the constraint on different supports.
+2. **Sides.** Take a mixed column and delete it from the words with bit 0
+   there. These words keep their conflicts and their different supports, and
+   a triangle among them, together with the deleted bit, would be a triangle
+   of the $k$-code. So each side of a mixed column has at most $T_{k-1}$
+   words.
+3. **Cubes.** Fix a mixed column of the largest size $t=a+b$, with sides
+   $a\ge b$. The cube $(a,b)$ puts it first, then the rows with bit 0 there,
+   then the rows with bit 1, then the rest. Every other column has at most $t$
+   bits and sides of at most $\min(T_{k-1},t-1)$ bits. The cubes with
+   $1\le b\le a\le T_{k-1}$ cover every code.
+4. **Counting.** The mixed columns cover each pair of words exactly once, a
+   column with sides $a,b$ covers $ab$ pairs, and the column sizes add up to
+   at most $kR$. [cube_bounds.py](cube_bounds.py) finds the largest number
+   of mixed columns that can cover all pairs under the limits of a cube. The
+   cube is excluded if no number works, or if the largest number is below
+   $R-1$. By the Graham–Pollak theorem, $R-1$ is the least number of complete
+   bipartite graphs that partition the edges of $K_R$, and the mixed columns
+   form such a partition. The model also requires at least $R-1$ mixed
+   columns.
+5. **Symmetry.** In each column after the first, the first row with a bit
+   has bit 0. Rows are in decreasing lexicographic order of their supports
+   inside each of the three blocks, and columns after the first are in
+   decreasing lexicographic order of their supports. Some matrix in each
+   orbit satisfies both orders: the largest one, read row by row, under row
+   permutations inside the blocks and permutations of the later columns.
+6. **Triangles.** For each three rows, at most $k-3$ shared columns carry the
+   same bit in all three.
+
+[largest_column_cubes.py](largest_column_cubes.py) writes the model of one
+cube as DIMACS CNF, or solves it and prints the shared columns of a code.
+
+| Step | Cubes | Excluded by pairs | Excluded by Graham–Pollak | Solved, all unsatisfiable |
+| :--- | ---: | ---: | ---: | ---: |
+| $k=3$, $R=6$, sides $\le2$ | 3 | 2 | 0 | 1 |
+| $k=4$, $R=11$, sides $\le5$ | 15 | 6 | 1 | 8 |
+
+With $R=T_k$ instead, the same model finds codes in several cubes. For
+$k=4$, $R=10$ it finds 10-word codes whose largest mixed column has 6, 7, 8,
+9 or 10 bits, so the extremal codes are not unique.
+
+## Certificates
+
+CaDiCaL writes an LRAT proof for each unsatisfiable cube, and `lrat-check`
+from the drat-trim repository checks it while CaDiCaL writes it. No proof file
+is stored: CaDiCaL is deterministic, so [certify.sh](certify.sh) regenerates
+and rechecks every proof in a few seconds. The runs used CaDiCaL 3.1.0
+(commit `e4d9bd93`), drat-trim commit `2e3b2dc0` and python-sat 1.9.dev25.
+
+The LRAT check covers the solver step only. The claims also rest on the
+reductions above and on the encoding in `largest_column_cubes.py`.
+
+## Limits
+
+- $T_5$ is open between 21 and 24. If $T_5=21$, then $S_4\le21$.
+- Whether $T_k=\lfloor2^{k+1}/3\rfloor$ for every $k$ is open. If it holds,
+  $S_d\le\lfloor2^{d+2}/3\rfloor$, close to $\tfrac43\,2^d$, below the
+  paper's asymptotic bound $\tfrac{35}{23}\,2^d$.
+- These are bounds on codes. Whether a based family of 10 simplices exists
+  in $\mathbb R^4$ is open.
+
+## Reproduce
+
+```sh
+python3 tree_code.py 5 | python3 check_code.py 5 -
+python3 cube_bounds.py 4 11 5
+CADICAL=/path/to/cadical LRAT_CHECK=/path/to/lrat-check ./certify.sh
+```
+
+`certify.sh` needs python-sat, CaDiCaL with LRAT output and `lrat-check`.
+
+[gkp]: https://arxiv.org/abs/2611.35194

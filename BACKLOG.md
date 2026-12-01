@@ -1,3 +1,6 @@
+- [doing] Determine T5, the largest triangle-free neighbourly 5-code, now known to lie in [21, 24] ([experiments/neighbourly-simplices](experiments/neighbourly-simplices/README.md)); a search for 22 words by the same cubes is running, and T5 = 21 would give S4 <= 21 for arXiv:2611.35194 Problem (1)
+- [todo] Decide whether every neighbourly 5-code with 24 words is G5 (arXiv:2611.35194 Problem (1)): it suffices that every word lies in a triangle, since then Lemma 6.1 and Corollary 6.2 force the cores to form a depth-3 tree; the 4-letter analogue holds by the same cube model
+- [todo] Prove or refute T_k = floor(2^(k+1)/3) for triangle-free neighbourly k-codes; it holds for k <= 4 and tree_code.py attains it for every k
 - [todo] Decide whether a separation of MC from qMC needs at least three gates of degree three or more
 - [todo] Investigate Das arXiv:2611.36043v1 Problem 7.2 (solvable property-D classification) and general non-semisimple perfect groups for Problem 7.3
 - [todo] Turn the search results for five gates on six inputs into theorems that Lean checks
