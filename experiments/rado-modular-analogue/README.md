@@ -28,13 +28,20 @@ every smaller $K$ was refuted.
 | 29 | 126 | 7 | 5 |
 | 31 | 145 | 7 | 4 |
 
-For $p=5$ and $p=7$ the largest value is $p-1$: every two residues need different colours.
+For $p=5$ and $p=7$ the largest value is $p-1$: every two residues need different colours. At $p=37$
+ten triples need 7 colours; the sweep was stopped there.
 
 ```sh
 python3 experiments/rado-modular-analogue/chi.py 29
 ```
 
 It needs `python-sat`. The refutations are the solver's answers; no proof file is written.
+
+## Larger primes
+
+[band.py](band.py) brackets $\chi$ for random triples with a conflict limit, and [slsmod.c](slsmod.c)
+looks for colourings by local search. Neither settles a value beyond $p=37$, and the
+[working notes](NOTES.md) explain why sizes like these cannot show how $\chi$ behaves for large $p$.
 
 ## Prior work
 

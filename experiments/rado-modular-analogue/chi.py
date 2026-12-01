@@ -1,7 +1,7 @@
 """chi.py P [KMAX]: for the prime P and every admissible triple (1, b, c) mod P (no non-empty subset of the
 coefficients sums to 0 mod P), up to permuting the variables, the least number of colours of the non-zero
 residues with no monochromatic solution of x + b y + c z = 0. One line per class; then the maximum."""
-import sys
+import sys, time
 from pysat.solvers import Cadical153
 P = int(sys.argv[1]); KMAX = int(sys.argv[2]) if len(sys.argv) > 2 else 12
 KMIN = int(sys.argv[3]) if len(sys.argv) > 3 else 1   # KMIN > 1 reports "at most KMIN" as KMIN
@@ -36,6 +36,8 @@ for b in range(1, P):
         if (1 + b) % P == 0 or (1 + c) % P == 0 or (b + c) % P == 0 or (1 + b + c) % P == 0: continue
         t = canon((1, b, c))
         if t in seen: continue
-        seen[t] = chi(t[1], t[2]); hist[seen[t]] = hist.get(seen[t], 0) + 1
-m = max(seen.values())
+        t0 = time.time(); seen[t] = chi(t[1], t[2]); hist[seen[t]] = hist.get(seen[t], 0) + 1
+        if seen[t] is None or seen[t] > KMIN or time.time() - t0 > 60:
+            print("  p", P, "triple", t, "chi", seen[t], "sec %.0f" % (time.time() - t0), flush=True)
+m = max(v for v in seen.values() if v is not None) if any(seen.values()) else None
 print("p", P, "classes", len(seen), "max", m, "histogram", dict(sorted(hist.items())), "worst", [t for t, k in seen.items() if k == m][:6], flush=True)
