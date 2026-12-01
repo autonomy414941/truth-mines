@@ -5,7 +5,7 @@ propagation (ties: most clauses). Children = colours that unit propagation does 
 Each probe walks DEPTH levels choosing a child at random, multiplies the numbers of children
 (Knuth's estimate of the number of leaves), then runs CaDiCaL on the leaf with a conflict limit.
 One line per probe: depth reached, weight, result, conflicts, seconds, the numbers fixed."""
-import sys, random, subprocess, time, os, re
+import sys, random, subprocess, time, os, re, json
 from pysat.solvers import Glucose4
 cnf, K, D, P, L, seed, cad, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6]), sys.argv[7], sys.argv[8]
 random.seed(seed); os.makedirs(out, exist_ok=True)
@@ -18,9 +18,10 @@ for l in lines[1:]:
     c = [int(t) for t in l.split()[:-1]]; g.add_clause(c)
     for v in c: deg[(abs(v) - 1) // K + 1] += 1
 var = lambda n, k: (n - 1) * K + k + 1
+PREFIX = json.loads(os.environ.get("PREFIX", "[]"))   # start every probe below this cube
 for p in range(P):
-    cube, w, dead = [], 1, False
-    for d in range(D):
+    cube, w, dead = list(PREFIX), 1, False
+    for d in range(len(PREFIX), D):
         ok, imp = g.propagate(assumptions=cube)
         assert ok
         val = {abs(x): x > 0 for x in imp}

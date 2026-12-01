@@ -179,6 +179,15 @@ to 20 that the solver finished all ended without a colouring, and they put the
 cost between 200 and 15,000 CPU hours. $N=3993$ was not easier. The run stops
 at the first colouring, or at 1,500 CPU hours.
 
+The first version of the run gave each cube 500,000 conflicts and split it
+when the limit was reached. That turned out to be the wrong trade: the cubes
+of depth 8 that reached the limit are refuted directly in about 1.3 million
+conflicts (two were measured, 256 seconds each), while the trees below them
+cost hours. Since 14:21 UTC on 2026-12-01 the run keeps the closed cubes of
+depth 8, solves the others directly with a limit of 20 million conflicts, and
+splits only above that. At the change, half of the tree was closed, every
+closed cube without a colouring, after 89 CPU hours.
+
 ## Prior work
 
 The search report is in [prior-work.md](prior-work.md). We found no statement

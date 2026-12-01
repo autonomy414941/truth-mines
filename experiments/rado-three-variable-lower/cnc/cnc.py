@@ -89,12 +89,12 @@ def main():
     q, out = mp.Queue(), mp.Queue()
     ps = [mp.Process(target=worker, args=(q, out, i)) for i in range(W)]
     for p in ps: p.start()
-    # Cubes shallower than DEPTH0 are split first. The subtrees below the cubes of depth DEPTH0 are then
-    # taken in a fixed pseudo-random order, each one deepest first, so that at any time the closed part
-    # of the tree is a random sample of those subtrees and "CPU spent / share closed" projects the total.
+    # Cubes are taken level by level, shallowest first, in a fixed pseudo-random order within a level.
+    # After each level the log shows how many cubes survived it and what the level cost, which is what
+    # a forecast of the remaining work needs; a hard subtree cannot hold all workers while the rest waits.
     def key(c):
         if len(c) < D0: return (0, "", len(c))
-        return (1, hashlib.sha1(repr(c[:D0]).encode()).hexdigest(), -len(c))
+        return (len(c), hashlib.sha1(repr(c[:D0]).encode()).hexdigest(), 0)
     # CNC_PARTS="0,1,2,3/16": this run takes only the subtrees whose hash falls in the listed sixteenths,
     # so that several machines can share one tree without overlap.
     parts, mod = (set(map(int, PARTS.split("/")[0].split(","))), int(PARTS.split("/")[1])) if PARTS else (None, 1)
