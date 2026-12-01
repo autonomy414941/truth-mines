@@ -4,6 +4,8 @@ Usage, from the repository root:
 
     python3 frontier-map/refresh.py --mode full
     python3 frontier-map/refresh.py --mode fast
+    python3 frontier-map/refresh.py --mode ours-only
+    python3 frontier-map/refresh.py --mode drift-only
     python3 frontier-map/refresh.py --mode mentions-only --dry-run
 
 The script seeds a temporary staging directory from existing CSVs, runs frontier-map/build.py
@@ -23,6 +25,11 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+from frontiers import EXCLUDED_CLAIMS_FIELDS, FAMOUS_DATA_FIELDS
+
 BUILD_SCRIPT = HERE / "build.py"
 DEFAULT_OUT = HERE / "data"
 
@@ -34,13 +41,17 @@ EXPECTED_HEADERS = {
     "snapshot.csv": ["snapshot", "date", "commit"],
     "areas.csv": ["area", "open_then", "open_now", "solved_then", "solved_now", "flipped", "pull_requests", "unaimed", "open_issues"],
     "flips.csv": ["declaration", "area", "proof", "link"],
-    "targets.csv": ["declaration", "area", "path", "new", "open_pull_requests", "open_issues", "oma_override"],
+    "targets.csv": ["declaration", "area", "path", "new", "open_pull_requests", "open_issues", "oma_override", "local_status"],
     "collections.csv": ["collection", "registry", "formalized", "open_count", "claimed_or_solved", "unflagged_open", "link"],
-    "external-targets.csv": ["id", "collection", "title", "area", "url", "oma_override", "source_registry"],
+    "external-targets.csv": ["id", "collection", "title", "area", "url", "oma_override", "source_registry", "local_status"],
     "repositories.csv": ["name", "created", "stars", "description", "kind"],
+    "famous-frontiers.csv": list(FAMOUS_DATA_FIELDS),
+    "excluded-and-claims.csv": list(EXCLUDED_CLAIMS_FIELDS),
 }
 
 REQUIRED_BY_MODE = {
+    "ours-only": ("sources.csv", "totals.csv", "ours.csv", "recall.csv", "famous-frontiers.csv", "excluded-and-claims.csv"),
+    "drift-only": ("sources.csv", "totals.csv", "ours.csv", "recall.csv", "famous-frontiers.csv", "excluded-and-claims.csv"),
     "mentions-only": ("sources.csv", "totals.csv", "ours.csv", "recall.csv"),
     "fast": tuple(EXPECTED_HEADERS.keys()),
     "full": tuple(EXPECTED_HEADERS.keys()),
@@ -62,7 +73,11 @@ def build_command(
         cmd += ["--cache", str(cache)]
     if oma_cache is not None:
         cmd += ["--oma-cache", str(oma_cache)]
-    if mode == "mentions-only":
+    if mode == "ours-only":
+        cmd.append("--ours-only")
+    elif mode == "drift-only":
+        cmd += ["--ours-only", "--drift"]
+    elif mode == "mentions-only":
         cmd.append("--mentions-only")
     elif mode == "fast":
         cmd += [
@@ -83,6 +98,7 @@ def build_command(
             "--external-targets",
             "--stackexchange-limit", str(stackexchange_limit),
             "--mentions",
+            "--drift",
             "--sources",
         ]
     else:
@@ -93,7 +109,13 @@ def build_command(
 def validate_staging(staging_dir: Path, mode: str) -> list[str]:
     """Validate that required CSV files exist, have expected headers, and parse cleanly."""
     errors = []
-    for filename in REQUIRED_BY_MODE[mode]:
+    files_to_check = list(REQUIRED_BY_MODE[mode])
+    if mode in ("ours-only", "drift-only"):
+        for optional_name in ("targets.csv", "external-targets.csv"):
+            if (staging_dir / optional_name).is_file() and optional_name not in files_to_check:
+                files_to_check.append(optional_name)
+
+    for filename in files_to_check:
         path = staging_dir / filename
         if not path.is_file():
             errors.append(f"Missing expected output file: {filename}")
@@ -193,8 +215,8 @@ def refresh(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--mode", choices=("full", "fast", "mentions-only"), default="full",
-                        help="Refresh mode: full (all layers), fast (skip mentions), or mentions-only.")
+    parser.add_argument("--mode", choices=("full", "fast", "mentions-only", "ours-only", "drift-only"), default="full",
+                        help="Refresh mode: full (all layers + drift), fast (skip mentions/drift), mentions-only, ours-only (zero-network), or drift-only.")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="Destination directory for CSV outputs.")
     parser.add_argument("--days", type=int, default=30, help="Length of the collection comparison window in days.")
     parser.add_argument("--repositories", type=int, default=40, metavar="N",

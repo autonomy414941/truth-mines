@@ -13,6 +13,8 @@ on:
           - full
           - fast
           - mentions-only
+          - ours-only
+          - drift-only
       dry_run:
         description: "Build and validate without committing or pushing"
         type: boolean
@@ -30,6 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
       MODE: ${{ inputs.mode || 'full' }}
       DRY_RUN: ${{ inputs.dry_run || false }}
     steps:

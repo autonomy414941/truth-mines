@@ -2,30 +2,37 @@
 
 Usage, from the repository root:
 
-    python3 frontier-map/build.py --days 30 --pull-requests --repositories 40 --targets --external-targets --mentions --sources
+    python3 frontier-map/build.py --days 30 --pull-requests --repositories 40 --targets --external-targets --mentions --drift --sources
 
-The map watches four places, and every figure it writes belongs to one of them.
+The map watches five places, and every figure it writes belongs to one of them.
 
 1. The problem collection google-deepmind/formal-conjectures. The builder keeps a clone in --cache,
    indexes every tagged statement at the newest commit and at the last commit before the window,
    and writes what changed: snapshot.csv, totals.csv, areas.csv, flips.csv. With --pull-requests it
    counts, for each area, the pull requests opened in the window whose title names the area. With
    --targets it reads every open pull request with the files it touches and writes targets.csv:
-   each open statement with the number of open pull requests aimed at its file. With
-   --external-targets it also tracks non-Formal-Conjectures open-problem collections from
-   lefttosolve2/open-math-agents (extra.json, curated conjectures, and top unaccepted MathOverflow
-   questions) and recent arXiv math open problems, and writes collections.csv and external-targets.csv.
+   each open statement with the number of open pull requests aimed at its file, open issues,
+   external overrides, and local_status overlay. With --external-targets it also tracks
+   non-Formal-Conjectures open-problem collections from lefttosolve2/open-math-agents (extra.json,
+   curated conjectures, and top unaccepted MathOverflow questions) and recent arXiv math open
+   problems, and writes collections.csv and external-targets.csv.
 2. New Lean repositories on GitHub. With --repositories N it lists the N repositories created in
    the window that have the most stars, and marks copies of other repositories and software.
 3. Two registries of solved problems. With --sources it asks GitHub and the Palomar registry how
    much they hold.
-4. This library's own questions. The builder reads them from the Lean sources and writes
+4. Curated flagship inner frontiers and local exclusions/claims. The builder validates
+   famous-frontiers.csv and excluded-and-claims.csv, writes data/famous-frontiers.csv and
+   data/excluded-and-claims.csv, overlays local_status on targets.csv, external-targets.csv, and
+   data/famous-frontiers.csv, and checks local mentions/flips signals. With --drift it also checks
+   OpenAlex and arXiv for works strictly newer than each frontier's latest_date.
+5. This library's own questions. The builder reads them from the Lean sources and writes
    ours.csv. With --mentions it searches public venues for their `search_keys` and writes
-    mentions.csv and mention-coverage.csv. A failed search keeps its previous links and records
-    the failure beside the results from other searches. Use --mentions-only to update this layer
-    and the missed-case report without refreshing the other layers.
+   mentions.csv and mention-coverage.csv. A failed search keeps its previous links and records
+   the failure beside the results from other searches. Use --mentions-only to refresh outside links
+   and coverage, or --ours-only for a zero-network refresh of ours.csv, curated frontiers,
+   exclusions, local_status overlays, and recall.csv.
 
-sources.csv gives the headline figures of the four places. missed-cases.csv lists events that
+sources.csv gives the headline figures of the five places. missed-cases.csv lists events that
 this project once failed to notice; the builder checks which of them the map now shows and
 writes the answer to recall.csv. The steps that search GitHub need a signed-in `gh`.
 """
@@ -45,9 +52,28 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+from frontiers import (
+    EXCLUDED_CLAIMS_FIELDS,
+    FAMOUS_DATA_FIELDS,
+    build_local_status_index,
+    check_frontiers_drift,
+    load_excluded_and_claims,
+    load_famous_frontiers,
+    lookup_local_status,
+    overlay_local_status_on_csv,
+    write_excluded_and_claims_csv,
+    write_famous_frontiers_csv,
+)
+
 UPSTREAM = "https://github.com/google-deepmind/formal-conjectures"
 OPEN, SOLVED = "research open", "research solved"
 ROOT = Path(__file__).resolve().parents[1]
+FAMOUS_CURATED_PATH = HERE / "famous-frontiers.csv"
+EXCLUDED_CLAIMS_PATH = HERE / "excluded-and-claims.csv"
 QUESTION = re.compile(r'(?:/--(?P<doc>(?:(?!-/).)*)-/\s*)?@\[(?P<attributes>[^\]]*\bopen_question\b[^\]]*)\]\s*'
                       r'(?:def|abbrev)\s+(?P<name>[^\s:]+)\s*:\s*Prop\b', re.S)
 REGISTRY = "lefttosolve2/open-math-agents"
@@ -79,7 +105,10 @@ SOFTWARE = re.compile(r"\bcompiler\b|\bCPython\b|\bgenerate .* code\b|\btranslat
                       r"|\b(?:programming|small) language\b", re.I)
 MENTION_FIELDS = ("key", "where", "title", "date", "link", "venue", "checked_at")
 COVERAGE_FIELDS = ("key", "venue", "status", "checked_at")
-EXTERNAL_TARGET_FIELDS = ("id", "collection", "title", "area", "url", "oma_override", "source_registry")
+TARGET_BASE_FIELDS = ("declaration", "area", "path", "new", "open_pull_requests", "open_issues", "oma_override")
+TARGET_FIELDS = TARGET_BASE_FIELDS + ("local_status",)
+EXTERNAL_TARGET_BASE_FIELDS = ("id", "collection", "title", "area", "url", "oma_override", "source_registry")
+EXTERNAL_TARGET_FIELDS = EXTERNAL_TARGET_BASE_FIELDS + ("local_status",)
 COLLECTION_FIELDS = ("collection", "registry", "formalized", "open_count", "claimed_or_solved", "unflagged_open", "link")
 DEFAULT_STACKEXCHANGE_LIMIT = 100
 OMA_OPEN_PR_MAX_PAGES = 10
@@ -1222,6 +1251,7 @@ def extract_external_targets(
     stackexchange_limit=DEFAULT_STACKEXCHANGE_LIMIT,
     settled_names=(),
     erdos_statuses=None,
+    local_status_index=None,
 ):
     """Normalize non-Formal-Conjectures open problems from OMA and recent arXiv math papers."""
     override_by_id = {
@@ -1296,6 +1326,7 @@ def extract_external_targets(
             "url": _clean_text(url),
             "oma_override": status,
             "source_registry": _clean_text(source_registry) or REGISTRY,
+            "local_status": lookup_local_status(local_status_index, pid),
         }
 
     extra_problems = extra_data.get("problems", []) if isinstance(extra_data, dict) else (extra_data or [])
@@ -1407,6 +1438,7 @@ def build_external_collections(
     settled_names=None,
     erdos_statuses=None,
     erdos_cache=None,
+    local_status_index=None,
 ):
     """Sync OMA data files, load recent arXiv open problems, write external-targets.csv and collections.csv."""
     if sync:
@@ -1449,6 +1481,7 @@ def build_external_collections(
         stackexchange_limit=stackexchange_limit,
         settled_names=settled_names,
         erdos_statuses=erdos_statuses,
+        local_status_index=local_status_index,
     )
     collection_rows = summarize_collections(fc_open_now, fc_flagged, external_rows)
 
@@ -1523,6 +1556,70 @@ def mentions(keys, previous=(), sleep=time.sleep):
     return [rows[key] for key in sorted(rows)], [coverage[key] for key in sorted(coverage)]
 
 
+def build_frontiers_layer(
+    out,
+    *,
+    run_live=False,
+    famous_path=FAMOUS_CURATED_PATH,
+    excluded_path=EXCLUDED_CLAIMS_PATH,
+    overlay_targets=True,
+    openalex_fetcher=None,
+    arxiv_fetcher=None,
+    sleep=None,
+    now=None,
+):
+    """Build excluded-and-claims.csv and famous-frontiers.csv and overlay local_status on targets."""
+    out = Path(out)
+    excluded_entries = load_excluded_and_claims(excluded_path)
+    local_index = build_local_status_index(excluded_entries)
+    write_excluded_and_claims_csv(out / "excluded-and-claims.csv", excluded_entries)
+
+    famous_entries = load_famous_frontiers(famous_path)
+    previous_rows = read_csv(out / "famous-frontiers.csv")
+    mentions_rows = read_csv(out / "mentions.csv")
+    flips_rows = read_csv(out / "flips.csv")
+    snapshot_rows = read_csv(out / "snapshot.csv")
+    snapshot_date = next(
+        (row.get("date", "") for row in snapshot_rows if row.get("snapshot") == "now"),
+        "",
+    )
+    famous_rows = check_frontiers_drift(
+        famous_entries,
+        run_live=run_live,
+        previous_rows=previous_rows,
+        local_status_index=local_index,
+        mentions_rows=mentions_rows,
+        flips_rows=flips_rows,
+        snapshot_date=snapshot_date,
+        openalex_fetcher=openalex_fetcher,
+        arxiv_fetcher=arxiv_fetcher,
+        sleep=sleep,
+        now=now,
+    )
+    write_famous_frontiers_csv(out / "famous-frontiers.csv", famous_rows)
+
+    if overlay_targets:
+        overlay_local_status_on_csv(out / "targets.csv", "declaration", local_index, TARGET_BASE_FIELDS)
+        overlay_local_status_on_csv(out / "external-targets.csv", "id", local_index, EXTERNAL_TARGET_BASE_FIELDS)
+
+    drift_count = sum(1 for row in famous_rows if row["drift_status"] == "drift_detected")
+    claims_count = sum(1 for entry in excluded_entries if entry.category == "claimed")
+    traps_count = sum(1 for entry in excluded_entries if entry.category != "claimed")
+    figures = [
+        ["famous_frontiers_tracked", "Curated frontiers", len(famous_rows), ""],
+        ["famous_frontiers_drift", "Curated frontiers", drift_count, ""],
+        ["local_claims_active", "Truth Mines", claims_count, ""],
+        ["local_traps_excluded", "Truth Mines", traps_count, ""],
+    ]
+    totals = {
+        "famous_frontiers": len(famous_rows),
+        "famous_frontiers_drift": drift_count,
+        "local_claims": claims_count,
+        "local_traps": traps_count,
+    }
+    return figures, totals, local_index
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--days", type=int, default=30, help="Length of the window in days.")
@@ -1530,6 +1627,10 @@ def main():
     parser.add_argument("--oma-cache", type=Path, default=None,
                         help="Cache directory for the sparse checkout of lefttosolve2/open-math-agents.")
     parser.add_argument("--out", type=Path, default=Path(__file__).parent / "data")
+    parser.add_argument("--famous-frontiers", type=Path, default=FAMOUS_CURATED_PATH,
+                        help="Curated famous-frontiers.csv source file.")
+    parser.add_argument("--excluded-claims", type=Path, default=EXCLUDED_CLAIMS_PATH,
+                        help="Curated excluded-and-claims.csv source file.")
     parser.add_argument("--pull-requests", action="store_true", help="Count recent pull requests by area with gh.")
     parser.add_argument("--repositories", type=int, default=0, metavar="N",
                         help="List the N most starred Lean repositories created in the window with gh.")
@@ -1544,25 +1645,48 @@ def main():
                         help="Search public venues for the search keys of this library's questions.")
     search.add_argument("--mentions-only", action="store_true",
                         help="Refresh outside links and search coverage without rebuilding the other layers.")
+    search.add_argument("--ours-only", action="store_true",
+                        help="Refresh Truth Mines questions, curated frontiers, exclusions, and local_status overlays without network calls.")
+    parser.add_argument("--drift", action="store_true",
+                        help="Query OpenAlex and arXiv for strictly newer results on curated famous frontiers.")
     parser.add_argument("--sources", action="store_true",
                         help="Ask GitHub and the Palomar registry how much the two registries hold.")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    if args.mentions_only:
-        if args.pull_requests or args.repositories or args.targets or args.external_targets or args.sources:
-            parser.error("--mentions-only cannot refresh the other layers")
-        figures = [[row["measure"], row["source"], row["value"], row["since"]]
-                   for row in read_csv(args.out / "sources.csv") if not row["measure"].startswith("own_")]
+
+    other_layers = args.pull_requests or args.repositories or args.targets or args.external_targets or args.sources
+    if args.mentions_only and other_layers:
+        parser.error("--mentions-only cannot refresh the other layers")
+    if args.ours_only and other_layers:
+        parser.error("--ours-only cannot refresh the other layers")
+
+    excluded_entries = load_excluded_and_claims(args.excluded_claims)
+    local_index = build_local_status_index(excluded_entries)
+
+    if args.mentions_only or args.ours_only:
+        figures = [
+            [row["measure"], row["source"], row["value"], row["since"]]
+            for row in read_csv(args.out / "sources.csv")
+            if not row["measure"].startswith(("own_", "famous_", "local_"))
+        ]
         totals = {row["metric"]: int(row["value"]) for row in read_csv(args.out / "totals.csv")}
         summary = {}
     else:
-        figures, totals, summary = build_collection(args)
+        figures, totals, summary = build_collection(args, local_status_index=local_index)
 
     links, question_figures = build_questions(args.out, refresh=args.mentions or args.mentions_only)
+    frontier_figures, frontier_totals, _ = build_frontiers_layer(
+        args.out,
+        run_live=args.drift,
+        famous_path=args.famous_frontiers,
+        excluded_path=args.excluded_claims,
+        overlay_targets=True,
+    )
     with (args.out / "sources.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["measure", "source", "value", "since"])
-        w.writerows(figures + question_figures)
+        w.writerows(figures + frontier_figures + question_figures)
+    totals.update(frontier_totals)
     totals.update(check_missed_cases(args.out, links))
     with (args.out / "totals.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
@@ -1571,7 +1695,7 @@ def main():
     print(json.dumps({**summary, "totals": totals}))
 
 
-def build_collection(args):
+def build_collection(args, local_status_index=None):
     tool = Path(__file__).resolve().parents[1] / "tools" / "index_formal_conjectures.py"
 
     if not args.cache.exists():
@@ -1642,12 +1766,13 @@ def build_collection(args):
         )
         fc_flagged = sum(1 for status in oma_map.values() if status in ("claimed", "solved"))
         with open(args.out / "targets.csv", "w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f)
-            w.writerow(["declaration", "area", "path", "new", "open_pull_requests", "open_issues", "oma_override"])
+            w = csv.writer(f, lineterminator="\n")
+            w.writerow(list(TARGET_FIELDS))
             for r in open_now:
                 decl = r["declaration"]
                 w.writerow([decl, r["source"], r["path"], "No" if decl in then else "Yes",
-                            aimed[r["path"]], issues_map.get(decl, 0), oma_map.get(decl, "")])
+                            aimed[r["path"]], issues_map.get(decl, 0), oma_map.get(decl, ""),
+                            lookup_local_status(local_status_index, decl)])
         unaimed_by_area = collections.Counter(r["source"] for r in open_now if not aimed[r["path"]])
         issues_by_area = collections.Counter(r["source"] for r in open_now if issues_map.get(r["declaration"], 0) > 0)
         totals["open_unaimed"] = sum(unaimed_by_area.values())
@@ -1709,6 +1834,7 @@ def build_collection(args):
             palomar_entries=palomar_entries,
             include_arxiv=True,
             erdos_statuses=erdos_statuses,
+            local_status_index=local_status_index,
         )
         figures += ext_figures
         totals.update(ext_totals)
@@ -1759,8 +1885,11 @@ def build_questions(out, refresh):
 
 
 def check_missed_cases(out, links):
-    shown = {"flips": {r["declaration"] for r in read_csv(out / "flips.csv")},
-             "repositories": {r["name"] for r in read_csv(out / "repositories.csv") if r["kind"] == "other"}}
+    shown = {
+        "flips": {r["declaration"] for r in read_csv(out / "flips.csv")},
+        "repositories": {r["name"] for r in read_csv(out / "repositories.csv") if r["kind"] == "other"},
+        "famous_frontiers": {r["id"] for r in read_csv(out / "famous-frontiers.csv")},
+    }
     cases = read_csv(Path(__file__).parent / "missed-cases.csv")
     caught = 0
     with (out / "recall.csv").open("w", newline="", encoding="utf-8") as f:
@@ -1771,7 +1900,7 @@ def check_missed_cases(out, links):
                 hit = next((link for link in links if case["key"] in link), None)
                 caught += hit is not None
                 w.writerow([case["event"], case["date"], "Yes" if hit else "No", hit or "Not in the data"])
-            elif case["key"] in shown[case["layer"]]:
+            elif case["key"] in shown.get(case["layer"], set()):
                 caught += 1
                 w.writerow([case["event"], case["date"], "Yes", case["key"]])
             else:
