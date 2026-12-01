@@ -138,7 +138,8 @@ formula. Its $2b+1$ edges give $2^{2b+1}$ polynomials for each $S$.
 ## Reproduce the integer checks
 
 From the repository root, compile the tensor checker with GCC or Clang.
-Use a 64-bit build with support for signed 128-bit integers.
+Use Python 3.10 or later and a 64-bit compiler with support for signed
+128-bit integers.
 
 ```sh
 g++ -std=c++20 -O3 experiments/partial-petrial-trees/tensor_subdivision_margins.cpp \
@@ -147,10 +148,10 @@ python3 -B experiments/partial-petrial-trees/subdivision_certificate.py \
   --max-branches 9 --tensor-margins /tmp/petrial-tensor-margins
 ```
 
-The final line reports `9 degree-three vertices: certified 18 trees`.
-The checker processes one skeleton and one corank at a time. For a
-nine-branch skeleton, allow at least 8 GiB of available memory for the
-checker and its Python input generator.
+The command reports `9 degree-three vertices: certified 18 trees` at
+the end of the full sweep. The checker processes one skeleton and one
+corank at a time. Allow 10 GiB of available memory for a nine-branch
+skeleton and its Python input generator.
 
 The packed product checker reproduces the result through seven
 degree-three vertices. It requires 64-bit GMP development libraries.
@@ -186,7 +187,9 @@ exhaustive enumeration of trees.
 To compare the two-edge split with the dense tensor, use the same C++
 executable. The comparison checks every margin coefficient on the seven
 skeletons with at most five degree-three vertices. It also checks that
-both modes reject a corner with a negative log-concavity margin.
+both modes reject a corner with a negative log-concavity margin. Both
+modes use the same corner coefficients and interpolation routine, so
+this comparison tests how the split assembles the margin coefficients.
 
 ```sh
 python3 -B experiments/partial-petrial-trees/check_split_subdivision_margins.py \
@@ -231,10 +234,10 @@ two edges it must check all five linear functionals from the subdivision
 cases above. Together these give 25 pairs of restrictions.
 
 To find the negative coefficients for each pair, partition the table
-into three blocks of $3^{16}$ entries along a third edge. This edge
-keeps its three coefficient positions throughout the check. Within one
-block, build a $3^{16}$-entry table for each of the nine pairs of
-evaluation points on the two chosen edges. For the middle block,
+along a third edge. Each of its three coefficient positions has a
+block of $3^{16}$ positions on the free edges. Within one block, build
+a $3^{16}$-entry table for each of the nine pairs of evaluation points
+on the two chosen edges. For the middle block,
 subtract the two endpoint evaluations from the middle evaluation on the
 third edge. Interpolate on the remaining 16 axes. For each entry,
 interpolate the nine values on the two chosen edges and apply the 25
@@ -248,15 +251,20 @@ construct the restricted table directly and verify that it has the same
 negative entries as the block scan.
 
 For 19 edges the sum of corner counts is less than $2^{51}$. The sum of
-each product's coefficients is less than $2^{102}$. The absolute values
-of the three evaluation weights sum to at most 11 for each restriction.
-The linear combination over two edges and the subsequent interpolation
-therefore fit in signed 128-bit integers. The recursive check tests each
-later multiplication and addition for overflow.
+each product's coefficients is less than $2^{102}$. The coefficient
+weights sum to at most 22 on each edge, so applying both restrictions
+to the coefficients gives magnitudes below $22^2\cdot 2^{102}<2^{111}$.
+The absolute evaluation weights sum to at most 11 per edge. Applying
+both restrictions to the evaluations and interpolating gives magnitudes
+below $11^2\cdot 2^{102}<2^{109}$. These bounds fit in signed 128-bit
+integers. The recursive check tests each later multiplication and
+addition for overflow.
 
 To reproduce a single skeleton, pass its nested-tuple encoding with
 `--skeleton` in the command above. For example, the branch tree that is a
-path has encoding `((), (((((((),),),),),),))`.
+path has encoding `((), (((((((),),),),),),))`. Check that the command
+prints `Certified skeleton` followed by the encoding and exits with
+status zero.
 
 ### Why the packed products are exact
 
