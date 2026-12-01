@@ -15,7 +15,12 @@ with `python-sat`, CaDiCaL, and `lrat-check` from drat-trim.
 | `export.py` | Writes the split nodes (`tree.txt`) and the cubes the solver closed (`leaves.txt`). |
 | `treecheck.c` | Checks, with its own unit propagation, that the leaves cover every colouring: at each split node every colour that was not kept is refuted by unit propagation. |
 | `certify.py` | For every leaf, CaDiCaL writes an LRAT proof and `lrat-check` checks it. |
-| `stop.sh` | Stops a run on a machine. |
+| `stop.sh` | Stops a `cnc.py` run on a machine. |
+| `stop_cert.sh` | Stops a `certify.py` run on a machine. |
+
+Both stop scripts match only the processes that read this run's own files under `/dev/shm`. On a
+shared machine other jobs use the same solver, so never stop solvers by name there: on 2026-12-01 a
+hand-written `pkill -x cadical` ended another job's twelve solvers.
 
 A run proves "no colouring" when `cnc.py` closes every cube, `treecheck` prints `TREE COVERS`, and
 `certify.py` reports no failed leaf. A run that finds a colouring stops and writes it to `model.txt`.
