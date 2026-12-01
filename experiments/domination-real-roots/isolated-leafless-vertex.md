@@ -595,9 +595,9 @@ cluster whose leafless vertices have degree at least 4 and whose carriers
 satisfy its inequality, Theorem 7 extends it to every cluster with the
 corrections $D_3$ and $D_4$, and Theorem 6 settles any cluster with a
 carrier of three or more leaves whose leafless vertices have degree at least
-twice the sum of the distinct leaf counts. So in a counterexample every
-cluster has carriers with at most two leaves each, or leaf counts that make
-the quadratic of Theorem 7 nonnegative while some leafless vertex has degree
+twice the sum of the distinct leaf counts. So in a counterexample the
+quadratic of Theorem 7 is nonnegative for every cluster, and every cluster
+has only carriers with at most two leaves or a leafless vertex of degree
 below twice the sum of the distinct leaf counts. Two cases remain
 open: clusters of two or more leafless vertices without a dominated vertex,
 and a lone leafless vertex of degree at least 4, or a dominated one of any
