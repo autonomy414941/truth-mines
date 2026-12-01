@@ -861,15 +861,27 @@ class RefreshScriptTests(unittest.TestCase):
         self.assertIn("--targets", full_cmd)
         self.assertIn("--external-targets", full_cmd)
         self.assertIn("--mentions", full_cmd)
+        self.assertIn("--drift", full_cmd)
         self.assertIn("--sources", full_cmd)
 
         fast_cmd = build_command("fast", Path("/tmp/out"))
         self.assertIn("--external-targets", fast_cmd)
         self.assertNotIn("--mentions", fast_cmd)
+        self.assertNotIn("--drift", fast_cmd)
 
         mentions_cmd = build_command("mentions-only", Path("/tmp/out"))
         self.assertIn("--mentions-only", mentions_cmd)
         self.assertNotIn("--targets", mentions_cmd)
+
+        ours_cmd = build_command("ours-only", Path("/tmp/out"))
+        self.assertIn("--ours-only", ours_cmd)
+        self.assertNotIn("--drift", ours_cmd)
+        self.assertNotIn("--targets", ours_cmd)
+
+        drift_cmd = build_command("drift-only", Path("/tmp/out"))
+        self.assertIn("--ours-only", drift_cmd)
+        self.assertIn("--drift", drift_cmd)
+        self.assertNotIn("--targets", drift_cmd)
 
     def test_refresh_is_idempotent_and_respects_dry_run(self):
         with TemporaryDirectory() as tmp:
