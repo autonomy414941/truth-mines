@@ -6,7 +6,7 @@ For a finite simple graph \(G\), choose an acyclic subset of \(E(G)\) uniformly.
 \gamma_G(e,f)=\Pr(e\in F)\Pr(f\in F)-\Pr(e,f\in F).
 \]
 
-**The census gives \(\gamma_G(e,f)\geq 0\) for every simple graph on at most nine vertices.** Equality holds exactly when no simple cycle of \(G\) contains both edges. The rows for nine vertices also cover smaller graphs by padding with isolated vertices.
+**The census gives \(\gamma_G(e,f)\geq 0\) for every simple graph on at most nine vertices.** Among these graphs, equality holds exactly when no simple cycle of \(G\) contains both edges. The rows for nine vertices also cover smaller graphs by padding with isolated vertices.
 
 | Nine-vertex graphs | Isomorphism classes | Edge pairs | Strictly negative covariance | Zero covariance |
 | --- | ---: | ---: | ---: | ---: |
@@ -26,6 +26,8 @@ The least strictly positive gap is \(3/11587216\), on graph6 `HCQrThn` at edges 
 The stronger weighted property is known for graphs on at most seven vertices and graphs with at most eleven edges. Erickson also shows that the all-graphs uniform conjecture implies the all-graphs weighted conjecture through graph replacements that can raise the order. See [Erickson (2008), Lemma 3.6.2 and Chapter 5](https://uwspace.uwaterloo.ca/items/fac5cdd5-a289-460d-969a-5f51d0c60793).
 
 The [Open Problem Garden problem](https://www.openproblemgarden.org/op/negative_association_in_uniform_forests) asks for the inequality at arbitrary order. The related open-math-agents contributions cover the acyclic host case, bridge elimination, and its factorization identity. See [the acyclic proof](https://github.com/lefttosolve2/open-math-agents/pull/130239), [the bridge reduction](https://github.com/lefttosolve2/open-math-agents/pull/120007), and [the bridge proof](https://github.com/lefttosolve2/open-math-agents/pull/120287). The [complete bipartite result](https://arxiv.org/abs/2610.36749v1) proves strict negativity in that family. The [wheel result](https://doi.org/10.1016/j.spl.2026.110960) gives another strict family. The [search record](prior-work.md) gives dates, queries, and matches.
+
+On December 1, 2026, a supplementary web search found Schubr's November 26 preprint. It proves the weighted inequality and the common-cycle equality criterion for incident edges in arbitrary graphs and for pairs added across a three-terminal interface. Its bounded-component computations concern the three-terminal replacement problem. See [Theorem 1 and Lemma A.5](https://research.luminaryoddities.org/negative-edge-correlation-three-terminal-forest-interface/v/10). Huang's [Theorem 2.2](https://arxiv.org/abs/2311.00965v1) treats small common weights on sufficiently large complete graphs. The proof in [Small edge weights and subdivisions](SMALL-WEIGHTS.md) gives an explicit small-weight region for every fixed graph and an application to uniform forests.
 
 ## How the census works
 
