@@ -13,6 +13,11 @@ Hamiltonian cycle whose nearest alternate uses six chords. Enumeration of
 Hamiltonian walks and a separate enumeration of the `2^22` chord subsets
 give the same counts by the number of chords.
 
+[Short cycles and Hamiltonian exchanges](SHORT-CYCLES.md) proves a limit
+of the bounded-exchange approach. A simple 4-regular graph with exactly one
+triangle can require changing at least an eighth of a specified Hamiltonian
+cycle's edges to reach any alternate, for infinitely many orders.
+
 | Chords | 0 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Cycles | 1 | 54 | 233 | 679 | 1110 | 850 | 380 | 336 | 531 | 433 | 245 | 128 | 21 |
@@ -53,7 +58,8 @@ graph and record the chords required by each one. If a required chord set
 contains an alternate Hamiltonian cycle's chord set, the case is already
 settled. If a quadrilateral's required set also forces a triangle, the
 triangle cases cover it. The dihedral group of the specified Hamiltonian
-cycle gives 40 remaining triangle cases and 317 quadrilateral cases.
+cycle gives 40 triangle cases, all remaining, and 580 quadrilateral cases,
+of which 317 remain.
 `python3 -B anchor_cases.py 22` prints the required chord IDs for each case.
 These cases can overlap.
 
