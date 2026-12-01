@@ -10,6 +10,7 @@ import TruthMines.PartialPetrial.SchurCorank
 import TruthMines.PropertyD.Questions
 import TruthMines.PolytopeInvariants.Questions
 import TruthMines.RadoBoundedness.Questions
+import TruthMines.RadoBoundedness.FourColours.Main
 import TruthMines.PostnikovStanley.Questions
 import TruthMines.KaryLegendrePairs.Questions
 import TruthMines.VossCycles.Questions
