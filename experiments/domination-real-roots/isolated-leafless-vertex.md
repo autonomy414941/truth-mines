@@ -251,7 +251,9 @@ vector $c$, $\sum_i\bigl(c_0+c_1(-x_i)+c_2x_i^2\bigr)^2=\sum_{j,k}c_jc_kp_{j+k}\
 so the Hankel matrix $H=(p_{j+k})_{0\le j,k\le2}$ is positive semidefinite
 and $\det H\ge0$. It therefore suffices to show $\det H<0$.
 
-The power sums of the roots of $g_m$ come from the series of $\ln g_m$:
+Write $g_m(z)=\prod_i(1+\beta_iz)$, so the $\beta_i$ are the negative
+reciprocals of the roots of $g_m$. Their power sums $\pi_k$ come from the
+series of $\ln g_m$:
 
 $$\pi_1=m+1,\quad\pi_2=3m+1,\quad\pi_3=\tfrac12(3m^2+11m+2),\quad
 \pi_4=\tfrac13(2m^3+18m^2+25m+3).$$
