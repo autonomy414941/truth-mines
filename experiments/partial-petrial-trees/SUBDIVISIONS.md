@@ -149,9 +149,11 @@ python3 -B experiments/partial-petrial-trees/subdivision_certificate.py \
 ```
 
 The command reports `9 degree-three vertices: certified 18 trees` at
-the end of the full sweep. The checker processes one skeleton and one
-corank at a time. Allow 10 GiB of available memory for a nine-branch
-skeleton and its Python input generator.
+the end of the full sweep. The recorded nine-branch checks ran one
+skeleton at a time across two machines, using the same checker on all
+18 skeletons. The checker processes one corank at a time. Allow 10 GiB
+of available memory for a nine-branch skeleton and its Python input
+generator.
 
 The packed product checker reproduces the result through seven
 degree-three vertices. It requires 64-bit GMP development libraries.
@@ -186,10 +188,12 @@ exhaustive enumeration of trees.
 
 To compare the two-edge split with the dense tensor, use the same C++
 executable. The comparison checks every margin coefficient on the seven
-skeletons with at most five degree-three vertices. It also checks that
-both modes reject a corner with a negative log-concavity margin. Both
-modes use the same corner coefficients and interpolation routine, so
-this comparison tests how the split assembles the margin coefficients.
+skeletons with at most five degree-three vertices and on a six-branch
+skeleton with negative coefficients after the two-edge split. It also
+checks that both modes reject a corner with a negative log-concavity
+margin. Both modes use the same corner coefficients and interpolation
+routine, so this comparison tests how the split assembles the margin
+coefficients.
 
 ```sh
 python3 -B experiments/partial-petrial-trees/check_split_subdivision_margins.py \

@@ -361,7 +361,7 @@ int main(int argc, char** argv) try {
     std::cin.tie(nullptr);
     unsigned edges, width;
     const unsigned min_edges = split ? 3 : 1;
-    const unsigned max_edges = compare_dense ? 11 : (split ? 19 : 17);
+    const unsigned max_edges = compare_dense ? 13 : (split ? 19 : 17);
     if (!(std::cin >> edges >> width) || edges < min_edges || edges > max_edges ||
         width < 3 || width > 2 * edges + 2) {
         std::cerr << "Expected corner coefficients for " << min_edges
