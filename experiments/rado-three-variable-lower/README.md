@@ -110,6 +110,35 @@ sign. This colours $\{1,\dots,16806\}$ with no monochromatic solution
 fifth level appears and this pattern stops. Whether some 4-colouring exists
 beyond that point is not known.
 
+### A SAT campaign on four of them
+
+A second search looked at $7x+8y=9z$, $x+7y=11z$, $3x+6y=11z$ and $x+8y=11z$
+with a SAT solver. It did not decide whether any of them is 4-regular. Its
+numbers were computed once and have not been rechecked by a second program,
+except where a DRAT proof is mentioned.
+
+| Equation | $R_2$ | $R_3$ | Largest $N$ with a 4-colouring of $\{1,\dots,N\}$ found | Where colourings by $p$-adic classes stop |
+| :--- | ---: | ---: | ---: | :--- |
+| $7x+8y=9z$ | 36 | 196 | 1407 | 1408 $=2^7\cdot 11$ |
+| $x+7y=11z$ | 16 | 143 | 1209 | 1210 $=10\cdot 11^2$ |
+| $3x+6y=11z$ | 16 | 110 | 2661 | 2662 $=2\cdot 11^3$ |
+| $x+8y=11z$ | 26 | 180 | 1088 | 1089 $=9\cdot 11^2$ |
+
+- The four values of $R_3$ come with DRAT proofs checked by drat-trim; the same
+  pipeline reproduces the Schur number $S(4)=44$.
+- Each 4-colouring in the fourth column is constant on $p$-adic classes and was
+  checked on all solutions.
+- At the value in the last column no 4-colouring that is constant on those
+  classes exists, and the same holds for several weaker restrictions, with
+  DRAT proofs for eight of them. For $3x+6y=11z$ and $N=2662$, for example,
+  there is no 4-colouring in which only the multiples of 3 above 2000 are
+  required to be constant on the classes $(v_{11},\ \text{unit} \bmod 11)$.
+- Without any restriction the solver gave no answer at these values of $N$ nor
+  at values up to three times larger, after up to $10^7$ conflicts per run.
+
+So the question for these equations is whether a 4-colouring of another kind
+exists just beyond the point where the class colourings stop.
+
 ## Prior work
 
 The search report is in [prior-work.md](prior-work.md). We found no statement
