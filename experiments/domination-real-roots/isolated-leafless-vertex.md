@@ -610,4 +610,15 @@ neighbour that carries four or more, in both cases outside Theorems 6 and
 the roots below $-1$ are still at most $2T-1$, and the open part is the
 interval $(-1,0)$.
 
+When every carrier has one or two leaves, the product
+$(1+x)^{|C|}\prod_vf_{m_v}$ has only real roots, and the cluster factor
+shares its first $\delta_0$ power sums with it, where $\delta_0$ is the least
+degree of a leafless vertex of $C$. So no test built from power sums of
+order at most $\delta_0$ can find a non-real root there; such clusters need
+another kind of argument, or higher power sums. A test polynomial that
+vanishes at $1$, $2$, and the roots $\frac12(3\pm\sqrt5)$ of
+$\beta^2-3\beta+1$ cancels the whole product and leaves only the terms of
+$P_C$ with small $N[S]$, so for clusters of low degree its square sum is
+decided by those terms alone.
+
 [galois]: https://arxiv.org/abs/2611.37797v1
