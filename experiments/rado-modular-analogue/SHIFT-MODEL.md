@@ -179,7 +179,54 @@ support of the measure $1_A\mu$.
 - $S+S$ is the closure of $\{g>0\}$, so no interior point $z$ of $S$ has $\sigma z\in S+S$. In a finite
   cover the supports cover $K$, and the interiors of the supports are dense.
 
-## 4. The question that is left
+## 4. Two free coefficients in fixed characteristic (computed; open)
+
+Does the bound of Proposition 3 extend to every admissible equation $x+by+cz=0$ over
+$\mathbb F_{Q^n}$, with a number of colours that depends only on $Q$? The computations below suggest
+that it does not: with two coefficients outside the prime field the number of colours seems to grow
+with $n$.
+
+[field_pairs.py](field_pairs.py) takes one pair $(b,c)$ from each class under permuting the
+variables, scaling and the Frobenius map, and finds the least number of colours with a SAT solver.
+A call that reaches its conflict limit leaves a range. [field_sls.py](field_sls.py) gives upper
+bounds by the local search [slshyper.c](slshyper.c). "One free" means that two of the three
+coefficients have a ratio in the prime field, the case of Proposition 3 and its Lean form; "two free"
+means that $b$, $c$ and $b/c$ all generate the field.
+
+| Field | One free: exact | One free: local search | Two free: exact | Two free: local search |
+| ---: | --- | --- | --- | --- |
+| $\mathbb F_9$ | 4 (3 classes) | | 4 (2 classes) | |
+| $\mathbb F_{27}$ | 5 (8 classes) | | 6 (21 classes), 7 (2), 6 or 7 (7) | 6 or 7 |
+| $\mathbb F_{81}$ | 5 or 6 (4 classes) | 6 (6 classes) | at least 5 (41 classes), at least 6 (2) | 7 (2 classes), 8 (9), 9 (1) |
+| $\mathbb F_{243}$ | at least 4 | 6 (5 classes), 7 (1) | at least 5 (14 classes) | 11 (1 class), 13 (5) |
+| $\mathbb F_{25}$ | 4, 5, 6 (20 classes) | | 4, 5, 6 (28 classes) | |
+| $\mathbb F_{125}$ | between 4 and 9 (3 classes) | | at least 5 (27 classes) | 8 (2 classes), 10 (6) |
+
+The local search ran 20 seconds for each number of colours in $\mathbb F_{81}$, 40 in
+$\mathbb F_{125}$ and 120 in $\mathbb F_{243}$; three classes of $\mathbb F_{243}$ tried with 600
+seconds gave 13, 11 and 13 again. The proved bound for one free coefficient in characteristic 3 is 7,
+and the same search finds 6 or 7 there. So the search is not what makes the numbers for two free
+coefficients large in $\mathbb F_{243}$. This is evidence, not a proof: no lower bound above 6 is
+proved for two free coefficients in $\mathbb F_{81}$ or $\mathbb F_{243}$.
+
+In $\mathbb F_{81}$ the classes in which one of $b$, $c$, $b/c$ lies in $\mathbb F_9$ behave like the
+generic ones (local search: 7 to 9). For these the proof of Proposition 3 with $\mathbb F_9$ in place
+of the prime field gives $3\cdot9-2=25$ colours: for a subfield $L$ with $Q'$ elements, coefficients
+$b_i\in L$ and a generator $c$, use an $L$-linear map $\lambda$ and get $3Q'-2$ colours. This is on
+paper only; the Lean statement is for the prime field.
+
+**Why two free coefficients may differ (heuristic).** In the model of section 2 a loop is a sequence
+with $x_{j+1}=2x_j$, and the loops form a group with $Q$ elements. With two shifts the model consists
+of arrays $w$ on $\mathbb Z^2$ and a solution is $X(q)+Y(q+e_1)+Z(q+e_2)=0$ for all $q$. The loops,
+the arrays with $w(q)+w(q+e_1)+w(q+e_2)=0$, now form an infinite compact group, determined by one row.
+On this group the equation becomes translation invariant, $(X-Z)+\sigma_1(Y-Z)=0$, and a
+Roth-type density theorem applies: every set of positive measure in the loop group contains
+non-trivial solutions. The loops have measure zero among all arrays, so this does not yet say
+anything about colourings of almost all arrays. Turning it into a lower bound for colourings is the
+open step. If the number of colours is unbounded here, the analogue of the modular statement fails
+in fixed characteristic already for three variables.
+
+## 5. The question that is left
 
 Is $\mathbb T^{\mathbb Z}$ the union of finitely many almost solution-free sets and a null set?
 
