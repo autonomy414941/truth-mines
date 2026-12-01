@@ -6,6 +6,7 @@ import TruthMines.PropertyD.Necessity
 import TruthMines.PropertyD.SimpleProducts
 import TruthMines.PropertyD.SolvableEscape
 import TruthMines.PropertyD.PerfectSemidirect
+import TruthMines.PropertyD.QuotientCenterlessProd
 
 /-!
 # Named Questions and Frontier for Property D in Finite Groups
@@ -183,5 +184,47 @@ def CenterlessNonSemisimplePerfectPropertyDFamily : Prop :=
 theorem centerlessNonSemisimplePerfectPropertyDFamily_proved :
     CenterlessNonSemisimplePerfectPropertyDFamily :=
   fun n hn hodd => exists_centerless_nonsemisimple_perfect_propertyD n hn hodd
+
+/-- **Partial case of Problem 7.3 (Quotient-Centerless Direct Product Characterization)**:
+Whenever every quotient of a finite group `G` has trivial center (`EveryQuotientCenterless G`),
+for any finite group `H`, `G × H` has property `D` if and only if the normal-subgroup order
+product map `(N₁, N₂) ↦ Nat.card N₁ * Nat.card N₂` is injective (with no coprimality or
+simplicity hypothesis on `G` or `H`; Problem 7.3 in general remains open). -/
+@[open_question, search_keys "2611.36043" "Problem 7.3" "direct product" "quotient-centerless"]
+def QuotientCenterlessProdPropertyDCharacterization : Prop :=
+  ∀ (G H : Type) [Group G] [Group H] [Finite G] [Finite H],
+    EveryQuotientCenterless G →
+    (HasPropertyD (G × H) ↔
+      ∀ (N₁ N₁' : Subgroup G) (N₂ N₂' : Subgroup H),
+        N₁.Normal → N₁'.Normal → N₂.Normal → N₂'.Normal →
+        Nat.card N₁ * Nat.card N₂ = Nat.card N₁' * Nat.card N₂' →
+        N₁ = N₁' ∧ N₂ = N₂')
+
+theorem quotientCenterlessProdPropertyDCharacterization_proved :
+    QuotientCenterlessProdPropertyDCharacterization :=
+  fun _ _ _ _ _ _ hG => hasPropertyD_prod_iff_of_everyQuotientCenterless hG
+
+/-- **Partial case of Problem 7.3 (Two-Parameter Non-Monolithic Perfect Property-`D` Family)**:
+For every pair of odd integers `5 ≤ n < m`, there exists a finite centerless perfect group `G`
+of order `(2^(n - 1) * (n! / 2)) * (2^(m - 1) * (m! / 2))` (realized by
+`(V_n ⋊ A_n) × (V_m ⋊ A_m)`, starting at order `960 * 161280 = 154,828,800` for `(5, 7)`) with
+property `D` and two distinct minimal normal abelian subgroups (Problem 7.3 in general remains
+open). -/
+@[open_question, search_keys "2611.36043" "Problem 7.3" "perfect" "non-monolithic"]
+def NonMonolithicPerfectPropertyDFamily : Prop :=
+  ∀ n m : ℕ, 5 ≤ n → n < m → Odd n → Odd m →
+    ∃ (G : Type) (_ : Group G) (_ : Finite G),
+      Nat.card G = (2 ^ (n - 1) * (n.factorial / 2)) * (2 ^ (m - 1) * (m.factorial / 2)) ∧
+      HasPropertyD G ∧
+      commutator G = ⊤ ∧
+      Subgroup.center G = ⊥ ∧
+      ∃ V₁ V₂ : Subgroup G,
+        IsMinimalNormal V₁ ∧ IsMinimalNormal V₂ ∧ V₁ ≠ V₂ ∧
+        IsMulCommutative V₁ ∧ IsMulCommutative V₂
+
+theorem nonMonolithicPerfectPropertyDFamily_proved :
+    NonMonolithicPerfectPropertyDFamily :=
+  fun n m hn hnm hodd_n hodd_m =>
+    exists_nonmonolithic_perfect_propertyD_family n m hn hnm hodd_n hodd_m
 
 end TruthMines.PropertyD
