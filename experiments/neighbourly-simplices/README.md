@@ -98,8 +98,10 @@ model, so an unsatisfiable model means that no such code exists.
 
 1. **Private columns.** A column where only one bit occurs causes no
    conflict. Splitting it into one new column per word keeps conflicts and
-   different supports, and it cannot create a triangle. The model therefore
-   has $N$ shared columns, all mixed, and pads each word with private columns.
+   different supports, and it cannot create a triangle. After this step the
+   shared columns are exactly the mixed ones. The model has $N$ shared columns
+   and pads each word with private columns; it does not force a shared column
+   to be mixed, which only relaxes it.
    Each word has at most $k$ shared bits. Only words with exactly $k$ shared
    bits need the constraint on different supports.
 2. **Sides.** Take a mixed column and delete it from the words with bit 0

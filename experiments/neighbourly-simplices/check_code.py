@@ -6,6 +6,7 @@ import itertools, sys
 def check(words, k):
     n = len(words[0])
     assert all(len(w) == n for w in words)
+    assert all(set(w) <= set("01*") for w in words), "letters"
     assert all(sum(ch != '*' for ch in w) == k for w in words), "weight"
     sup = [frozenset(i for i, ch in enumerate(w) if ch != '*') for w in words]
     assert len(set(sup)) == len(words), "supports"
