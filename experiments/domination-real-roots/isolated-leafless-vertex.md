@@ -271,7 +271,9 @@ to the conjecture, every cluster has a closed neighbourhood of at least 10
 vertices, or one of 9 vertices with a neighbour that carries at least 3
 leaves, or a neighbour that carries at least 5 leaves. By Theorems 1 and 2, a cluster of one vertex also has a
 neighbour that carries an even number of leaves and a neighbour that carries
-at least 4 leaves. A counterexample has at least one cluster, because
+at least 4 leaves. By Theorem 3, so does a vertex of a larger cluster whose
+closed neighbourhood lies in those of all the other vertices of the cluster.
+A counterexample has at least one cluster, because
 a graph without leafless vertices has only real roots exactly when it is
 sunlike.
 
@@ -297,11 +299,81 @@ roots however many neighbours $w_2$ has. With 15 private neighbours of
 $w_2$ carrying one leaf and 15 carrying two, $P$ has degree 49 and 47 real
 roots.
 
+### A vertex dominated within its cluster
+
+In those closest cases $N[w_1]\subseteq N[w_2]$. The factor then reduces to
+the factor of $w_1$ alone, and the proofs of Theorems 1 and 2 still apply.
+
+**Theorem 3.** Let $C$ be a cluster of leafless vertices with a vertex $w$
+such that $N[w]\subseteq N[w']$ for every $w'\in C$. Suppose that the
+neighbours of $w$ that carry leaves all carry at most three leaves, or all
+carry an odd number of leaves. Then $D(G,x)$ has a non-real root.
+
+For $X\subseteq N[C]$ let $\Pi(X)$ be the product of $1+t_u$ over $u\in X$.
+Inclusion and exclusion over the set $S$ of vertices of $C$ that $R$ fails to
+dominate give
+
+$$P_C=\sum_{S\subseteq C}(-1)^{|S|}\,\Pi\bigl(N[C]\setminus N[S]\bigr).$$
+
+For a nonempty $S$ without $w$, $N[S\cup\{w\}]=N[S]$, because $N[w]$ lies in
+$N[w']$ for every $w'\in S$. These terms cancel in pairs, and
+
+$$P_C=\Pi\bigl(N[C]\setminus N[w]\bigr)\bigl(\Pi(N[w])-1\bigr).$$
+
+Every $w'\in C$ has $w\in N[w']$, so $w$ is adjacent to the other $c=|C|-1$
+vertices of $C$. Its other neighbours carry $m_v\ge1$ leaves each, so
+
+$$\Pi(N[w])-1=\frac{g(x)}{x^K},\qquad
+g(x)=(1+x)^{1+c}\prod_vf_{m_v}(x)-x^K,\qquad K=\sum_v(m_v-1).$$
+
+Every nonzero root of $g$ is a root of $D(G,x)$. If $w$ has no neighbour
+that carries leaves, then $g=(1+x)^{1+c}-1$ with $1+c=1+\deg w\ge3$, which
+has non-real roots. Otherwise let $\delta'\ge1$ be the number of such
+neighbours. Then $g(0)\ne0$, and $g$ has no root in $[0,\infty)$, as for
+$h_w$.
+
+*Leaf counts at most three.* In the proof of Theorem 1, $\varphi$ gains the
+factor $(1+x)^c$ and $L'$ gains $c/(1+x)$. This changes only the leading
+coefficient of $N$, to $1+c+a+b+c_3>0$, where $a$, $b$, and $c_3$ count the
+neighbours with one, two, and three leaves. So $g$ has at most 13 real roots, and
+`dominated_leafless_vertex.py` finds a non-real root in each of the 327
+cases of degree at most 13.
+
+*Odd leaf counts.* In the proof of Theorem 2 the substitution gives
+$F(u)=u^{1+c}\prod_vq_{m_v}(u)-(u-1)^{\delta+1}$ with $\delta=c+\delta'$.
+Each neighbour in $C$ contributes $q_0(u)=u$ and the constant $\omega_0=-1$,
+so $S$ still increases strictly. For $u<0$, $q_0<0$ like the other factors,
+and $F$ has exactly one zero there; as $u\to-\infty$, $\psi\to+\infty$ if
+some $m_v\ge3$, and $\psi\to2^{\delta'}$ otherwise. For $0<u<1$, $q_0>0$, so
+on the first interval $\psi$ has the sign $(-1)^{c+1}$. If $c$ is even,
+$F$ has no zero there. If $c$ is odd, $\psi\to0$ at both ends and $F$ has at
+most two zeros there, and none if 1 is a leaf count: the interval is then
+$(0,\tfrac12)$, where $|q_m|<1-u$ gives $|\psi|<\bigl(u/(1-u)\bigr)^{1+c}<1$.
+The other intervals are as before. So $g$ has at most $2T+2$ real roots, and
+at most $2T$ when $c$ is even or 1 is a leaf count. Its degree is
+$d=1+c+\sum_vm_v$. Without the leaf count 1, $\sum_vm_v\ge3+5+\dots+(2T+1)=T(T+2)$,
+so $d-2T-2\ge c-1+T^2>0$. With it, $\sum_vm_v\ge T^2$, so
+$d-2T\ge c+(T-1)^2+1>0$.
+
+`dominated_leafless_vertex.py` checks the factorization against a direct
+count of dominating sets on 400 random graphs with such a cluster. It counts
+the real roots of $g$ for odd leaf counts up to 21 with $c\le3$ and at most
+four neighbours that carry leaves, and for leaf counts 1 to 3 with $c\le6$,
+where no case has more than five real roots.
+
+```sh
+python3 dominated_leafless_vertex.py
+```
+
+### What remains open
+
 Theorems 1 and 2 settle a cluster of one vertex whose neighbours all carry
-at most three leaves or all carry an odd number. Two cases remain open:
-clusters of two or more leafless vertices, and a lone leafless vertex with
-a neighbour that carries an even number of leaves and a neighbour that
-carries four or more. In the second case the roots below $-1$ are still at
+at most three leaves or all carry an odd number, and Theorem 3 settles a
+cluster with a dominated vertex whose neighbours do the same. Two cases
+remain open: clusters of two or more leafless vertices without such a
+vertex, and a lone or dominated leafless vertex with a neighbour that
+carries an even number of leaves and a neighbour that carries four or more.
+In the second case, for a lone vertex, the roots below $-1$ are still at
 most $2T-1$, and the open part is the interval $(-1,0)$.
 
 [galois]: https://arxiv.org/abs/2611.37797v1

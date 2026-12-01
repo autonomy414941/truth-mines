@@ -107,7 +107,10 @@ increases in $u$, so Rolle's theorem bounds the real roots of $h_w$ by twice
 the number of distinct leaf counts, which is below the degree;
 `odd_leaf_counts.py` checks the identities and the root counts. The same
 product formula splits the polynomial over clusters of leafless vertices, so
-the conjecture reduces to clusters.
+the conjecture reduces to clusters. A third theorem settles a cluster with a
+vertex whose closed neighbourhood lies in those of all the others, under the
+same conditions on its neighbours: the cluster factor then contains the
+factor of that vertex alone. `dominated_leafless_vertex.py` checks it.
 
 ## Method
 
@@ -188,6 +191,7 @@ geng -cq 9 | ./core_leaves 2 > core-r9-M2.txt
 python3 real_roots_tagged.py core-r9-M2.txt
 python3 isolated_leafless_vertex.py
 python3 odd_leaf_counts.py
+python3 dominated_leafless_vertex.py
 ```
 
 Order 12 runs in two shares, `geng -cq 11 0/2` and `geng -cq 11 1/2`, each

@@ -8,4 +8,4 @@
 - [doing] Submit Zlatanov Conjecture 1 (`tomato414941/zlatanov-spherical-soft-packing`, verified) and Das Problem 7.1 (`tomato414941/das-property-d-groups`, preflight CI passed) to the Palomar registry once its review service recovers from `api-credits-exhausted`
 - [todo] Extend the search for real-rooted domination polynomials (Oboudi's conjecture) to larger two-vertex clusters and to cores of 9 vertices with 3 leaves
 - [todo] Prove Oboudi's conjecture for a lone leafless vertex with a neighbour that carries an even number of leaves and a neighbour that carries four or more: the roots of h_w below -1 are at most 2T-1, so it remains to bound those in (-1, 0) by d-2T; Descartes' rule on (-1, 0) looks sufficient in small cases
-- [todo] Prove Oboudi's conjecture for clusters of two or more leafless vertices
+- [todo] Prove Oboudi's conjecture for clusters of two or more leafless vertices that have no vertex whose closed neighbourhood lies in those of all the others (Theorem 3 settles the clusters that have one)
