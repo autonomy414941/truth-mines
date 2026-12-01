@@ -5,6 +5,8 @@ Posted on 30 November 2026:
 - as a comment on the open thread about this question, https://github.com/the-omega-institute/trureturing/issues/27651#issuecomment-7288625116
 - as an issue, in shorter form, on the repository that holds the 31-vertex tree, https://github.com/rainwangphy/aftd-platform/issues/2
 
+Follow-up on 1 December 2026, in the same thread, saying that the certificate now covers seven vertices of degree three: https://github.com/the-omega-institute/trureturing/issues/27651#issuecomment-7296497109
+
 ## Text
 
 **Feng–Yan Problem 16, trees of maximum degree three: the least counterexample has 31 vertices, and every counterexample has at least seven vertices of degree three**
