@@ -5,8 +5,9 @@ import TruthMines.RadoBoundedness.MainBound
 # Named Questions and Frontier for Three-Variable Rado Boundedness
 
 This module registers the settled bound `minColours a ≤ 16` (sharpening Fox–Kleitman's 2006
-bound of `24` by 8 colours) and the remaining open questions in Ben Green's Open Problem 21 /
-Fox–Kleitman (2006) Problem 1 for `#frontier` and `#frontier_json`.
+Theorem 2 bound of `24` by 8 colours for homogeneous 3-variable equations) and the remaining open
+questions in Ben Green's Open Problem 21 (`green_21.variants.fox_kleitman_sharp`) for `#frontier`
+and `#frontier_json`.
 -/
 
 set_option autoImplicit false
@@ -29,10 +30,11 @@ theorem radoThreeVariableBoundSixteen_proved : RadoThreeVariableBoundSixteen :=
 /-! ## Open next questions in the vein -/
 
 /-- **Existence of a 4-Regular Non-Rado Three-Variable Equation**
-(Fox–Kleitman 2006, Section 6.3 / Problem 1; Ben Green's Open Problem 21):
+(Fox–Kleitman 2006, Section 6.3; Chang–De Loera–Wesley 2022, Introduction; Ben Green's Open
+Problem 21):
 Does there exist a non-Rado triple `a : Fin 3 → ℤ` with `minColours a ≥ 5` (equivalently, a
 non-regular homogeneous 3-variable linear equation that is 4-regular over `ℕ_{>0}`)?
-Fox and Kleitman (2006, p. 2, citing Guy [16]) note that `x + 2y - 5z = 0` is 3-regular (not
+Fox and Kleitman (2006, p. 2, citing Guy 1994, E14) note that `x + 2y - 5z = 0` is 3-regular (not
 formalized here), while `radoThreeVariableBoundSixteen_proved` gives `minColours a ≤ 16` for all
 non-Rado triples. -/
 @[open_question, search_keys "fox_kleitman_sharp" "Green 21" "Rado boundedness"]

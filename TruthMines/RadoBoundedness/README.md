@@ -10,12 +10,14 @@ theorem minColours_le_sixteen (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
 ```
 
 This sharpens the 2006 bound `minColours a ≤ 24` of Jacob Fox and Daniel J. Kleitman
-(*On Rado's boundedness conjecture*, J. Combin. Theory Ser. A 113 (2006), 84–100) by **8 colours**.
-Combined with the literature lower bound `minColours ![1, 2, -5] ≥ 4` (Guy's bound for
-`x + 2y - 5z = 0`, cited in Fox–Kleitman 2006, p. 2, not formalized here), this narrows the known
-range for Rado's three-variable boundedness threshold `k(1, 3)` (Fox–Kleitman Problem 1 / Ben
-Green's Open Problem 21, `Green21.green_21.variants.fox_kleitman_sharp`) from `[4, 24]` to
-`[4, 16]`, with no small-case enumeration or brute-force search.
+(*On Rado's boundedness conjecture*, J. Combin. Theory Ser. A 113 (2006), 84–100, Theorem 2)
+by **8 colours**. Combined with the literature lower bound `minColours ![1, 2, -5] ≥ 4` (Guy,
+*Unsolved Problems in Number Theory*, 1994, E14, cited in Fox–Kleitman 2006, p. 2, not formalized
+here), this narrows the known range for the sharp homogeneous three-variable threshold
+(`max minColours a`, Ben Green's Open Problem 21 / `Green21.green_21.variants.fox_kleitman_sharp`)
+from `[4, 24]` to `[4, 16]`, with no small-case enumeration or brute-force search. (Fox–Kleitman's
+Problem 1 concerns the general threshold `k(1, 3) ∈ [4, 36]` including inhomogeneous equations,
+whose upper bound `36` from their Theorem 3(1) is unchanged.)
 
 ## Definitions and Upstream Alignment
 
@@ -98,18 +100,18 @@ The improvement from `24` to `16` comes from two structural tightenings over Fox
 ## Scope and Prior-Art Check
 
 - **What is settled**: The uniform upper bound `minColours a ≤ 16` over `ℕ_{>0}` for all non-Rado
-  3-variable equations (`RadoThreeVariableBoundSixteen`), together with the immediate corollary
-  `minColours_le_twentyFour` (`minColours a ≤ 24`, proving the statement of
-  `Green21.green_21.variants.fox_kleitman`, which is currently `sorry` upstream). Here `k(1, 3)`
-  denotes Rado's boundedness threshold for one homogeneous linear equation in three variables
-  (`max { minColours a | a : Fin 3 → ℤ, ¬ RadoCondition a }`). Note that Fox and Kleitman's
-  Theorem 2 proved 24-colourability over `ℚ \ {0}`, whereas the logarithmic colourings in
-  `ArchimedeanColoring.lean` colour `ℕ_{>0}`, matching `Green21.minColours` and `k(1, 3)`.
-- **What remains open**: Determining the exact sharp constant `k(1, 3) ∈ [4, 16]` in
-  `Green21.green_21.variants.fox_kleitman_sharp`, including whether any non-Rado 3-variable equation
-  is 4-regular (`minColours a ≥ 5`) and whether `minColours a ≤ 15` holds universally. The lower
-  bound `4 ≤ k(1, 3)` is cited from Fox–Kleitman (2006, p. 2, citing Guy [16]) and is not
-  formalized in Lean here.
+  3-variable homogeneous equations (`RadoThreeVariableBoundSixteen`), together with the immediate
+  corollary `minColours_le_twentyFour` (`minColours a ≤ 24`, proving the statement of
+  `Green21.green_21.variants.fox_kleitman`, which is currently `sorry` upstream). Note that Fox
+  and Kleitman's Theorem 2 proved 24-colourability of the positive integers (and even the nonzero
+  rationals), whereas the logarithmic colourings in `ArchimedeanColoring.lean` colour `ℕ_{>0}`,
+  matching `Green21.minColours`.
+- **What remains open**: Determining the exact sharp homogeneous bound in `[4, 16]` asked in
+  `Green21.green_21.variants.fox_kleitman_sharp`, including whether any non-Rado homogeneous
+  3-variable equation is 4-regular (`minColours a ≥ 5`) and whether `minColours a ≤ 15` holds
+  universally. The lower bound `4` is cited from Fox–Kleitman (2006, p. 2, citing Guy 1994, E14)
+  and is not formalized in Lean here. Fox–Kleitman's Problem 1 concerns the general threshold
+  `k(1, 3) ∈ [4, 36]` including inhomogeneous equations, whose upper bound `36` is unchanged.
 - **Prior-art check (`2026-12-01` UTC)**: Checked via `tools/check_prior_art.py` for
   `Green21.green_21.variants.fox_kleitman_sharp` and
   `"Rado boundedness conjecture three variables Fox Kleitman"` (`upstream_prs_issues`,
