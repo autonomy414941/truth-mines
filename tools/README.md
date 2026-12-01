@@ -44,6 +44,11 @@ python3 tools/check_prior_art.py \
   --markdown
 ```
 
+OpenAlex gives a client without a key about 100 searches a day, shared by everything that runs
+from the same address. When that budget is used up the `openalex` venue reports `error`, and the
+record does not pass CI. Set `OPENALEX_API_KEY` in the environment of the command to use a key;
+a free key allows about 1,000 searches a day. The key is never written to the report.
+
 ## Run unit tests
 
 ```sh
