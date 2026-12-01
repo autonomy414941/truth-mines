@@ -165,6 +165,20 @@ except where a DRAT proof is mentioned.
 So the question for these equations is whether a 4-colouring of another kind
 exists just beyond the point where the class colourings stop.
 
+### Cube-and-conquer on $3x+6y=11z$
+
+A run started on 2026-12-01 tries to decide whether $\{1,\dots,2662\}$ has a
+4-colouring without a monochromatic solution of $3x+6y=11z$. If it has none,
+the equation is 4-regular. The programs and the way to check a finished run
+are in [cnc/](cnc/README.md).
+
+Random probes into the splitting tree ([cnc/est.py](cnc/est.py)) chose the
+target. For $x+8y=11z$ and $N=1089$ the probes put the tree at about $10^{17}$
+leaves, out of reach. For $3x+6y=11z$ and $N=2662$ the 41 probes at depths 8
+to 20 that the solver finished all ended without a colouring, and they put the
+cost between 200 and 15,000 CPU hours. $N=3993$ was not easier. The run stops
+at the first colouring, or at 1,500 CPU hours.
+
 ## Prior work
 
 The search report is in [prior-work.md](prior-work.md). We found no statement
