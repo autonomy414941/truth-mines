@@ -321,7 +321,7 @@ $N[w']$ for every $w'\in S$. These terms cancel in pairs, and
 $$P_C=\Pi\bigl(N[C]\setminus N[w]\bigr)\bigl(\Pi(N[w])-1\bigr).$$
 
 Every $w'\in C$ has $w\in N[w']$, so $w$ is adjacent to the other $c=|C|-1$
-vertices of $C$. Its other neighbours carry $m_v\ge1$ leaves each, so
+vertices of $C$. For $c=0$ the theorem is Theorems 1 and 2, so let $c\ge1$. Its other neighbours carry $m_v\ge1$ leaves each, so
 
 $$\Pi(N[w])-1=\frac{g(x)}{x^K},\qquad
 g(x)=(1+x)^{1+c}\prod_vf_{m_v}(x)-x^K,\qquad K=\sum_v(m_v-1).$$
@@ -333,9 +333,10 @@ neighbours. Then $g(0)\ne0$, and $g$ has no root in $[0,\infty)$, as for
 $h_w$.
 
 *Leaf counts at most three.* In the proof of Theorem 1, $\varphi$ gains the
-factor $(1+x)^c$ and $L'$ gains $c/(1+x)$. This changes only the leading
-coefficient of $N$, to $1+c+a+b+c_3>0$, where $a$, $b$, and $c_3$ count the
-neighbours with one, two, and three leaves. So $g$ has at most 13 real roots, and
+factor $(1+x)^c$ and $L'$ gains $c/(1+x)$. This adds $c\,E/(1+x)$, a
+polynomial of degree 7 with leading coefficient $c$, to $N$. So $N$ keeps
+degree 7, with leading coefficient $1+c+a+b+c_3>0$, where $a$, $b$, and
+$c_3$ count the neighbours with one, two, and three leaves. So $g$ has at most 13 real roots, and
 `dominated_leafless_vertex.py` finds a non-real root in each of the 327
 cases of degree at most 13.
 
@@ -353,7 +354,7 @@ The other intervals are as before. So $g$ has at most $2T+2$ real roots, and
 at most $2T$ when $c$ is even or 1 is a leaf count. Its degree is
 $d=1+c+\sum_vm_v$. Without the leaf count 1, $\sum_vm_v\ge3+5+\dots+(2T+1)=T(T+2)$,
 so $d-2T-2\ge c-1+T^2>0$. With it, $\sum_vm_v\ge T^2$, so
-$d-2T\ge c+(T-1)^2+1>0$.
+$d-2T\ge c+(T-1)^2>0$.
 
 `dominated_leafless_vertex.py` checks the factorization against a direct
 count of dominating sets on 400 random graphs with such a cluster. It counts
