@@ -1,8 +1,8 @@
 """logbound.py P [SAMPLES] [SEED]: builds the colouring of the proposition "at most 512 (1 + ceil(log2(P/4)))
 colours" for random admissible triples mod P and checks by brute force that no solution is monochromatic.
 
-Colour of x: scale t = least t >= 0 with 2^t |x'| >= P/4, where x' is the least absolute residue of s*x and
-s = (a1 + a2 + a3)^(-1); then the three arc indices floor(8 * frac(a_j s 2^t x / P)); the colour is (t, arcs)."""
+Colour of x: scale t = least t >= 0 with 2^t |x| >= P/4, where |x| is the least absolute residue of x; then
+the three arc indices floor(8 * frac(b_j 2^t x / P)) with b_j = a_j / (a1 + a2 + a3); the colour is (t, arcs)."""
 import sys, random
 P = int(sys.argv[1]); NS = int(sys.argv[2]) if len(sys.argv) > 2 else 5; random.seed(int(sys.argv[3]) if len(sys.argv) > 3 else 1)
 M = 8
