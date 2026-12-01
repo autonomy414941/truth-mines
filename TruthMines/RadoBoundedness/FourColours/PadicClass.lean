@@ -244,7 +244,8 @@ theorem fourGood_of_padicCheck {a b c : ℕ} (p m k va a' vb b' vc c' binv cinv 
   obtain ⟨rfl, rfl, rfl, hm, ha, hb, hc, hbinv, hcinv, hcore⟩ := padicCheck_spec h
   have hk : k ≠ 0 := by
     rintro rfl
-    simp at hbinv
+    rw [pow_zero] at hbinv
+    omega
   have hP : 0 < p ^ k := pow_pos hp.pos k
   have ha' : ¬ p ∣ a' := fun hd => ha (Nat.mod_eq_zero_of_dvd hd)
   have hb' : ¬ p ∣ b' := fun hd => hb (Nat.mod_eq_zero_of_dvd hd)
