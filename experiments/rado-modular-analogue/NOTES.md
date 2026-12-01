@@ -77,6 +77,63 @@ non-zero residues.
   equation is homogeneous cannot give a lower bound, because the integers have bounded colourings.
   A lower bound has to use the wrap-around modulo $p$.
 
+## A framework for the generic case (2026-12-01, later)
+
+Write the equation as $x+by+cz\equiv0$ with $b=a_2/a_1$, $c=a_3/a_1$.
+
+**Consequence for number rings (proved).** Suppose every admissible triple modulo every prime has an
+$r$-colouring. Let $O$ be an order in a number field and $\beta,\gamma\in O$ with
+$\beta,\gamma,1+\beta,1+\gamma,\beta+\gamma,1+\beta+\gamma$ all non-zero. Then $O\setminus\{0\}$
+has an $r$-colouring without a monochromatic solution of $x+\beta y+\gamma z=0$. *Proof.* Infinitely
+many prime ideals $\mathfrak p$ have $O/\mathfrak p\cong\mathbb F_p$, and all but finitely many of
+them contain none of the six elements. For such $\mathfrak p$ colour $x\notin\mathfrak p$ by the
+colour of its residue. A solution with $x,y,z\notin\mathfrak p$ reduces to a solution modulo
+$\mathfrak p$, so it is not monochromatic. A finite set of non-zero elements avoids all but finitely
+many $\mathfrak p$, and compactness gives one colouring of $O\setminus\{0\}$. $\blacksquare$
+So the modular question for three variables implies a bound, uniform over all number rings, for the
+number of colours of three-variable equations. Two families were tried against this and both have
+boundedly many colours over the ring (heuristic, not written out): roots of unity as coefficients, by
+magnitude and argument under a suitable complex embedding; and
+$x+(\varepsilon^n-1)y+(\varepsilon^{-n}-1)z=0$ over $\mathbb Z[\varepsilon]$,
+$\varepsilon=(1+\sqrt5)/2$, by valuation and two digits at a prime that divides $\varepsilon^n-1$
+exactly once.
+
+**Two kinds of colouring (heuristic).** A colouring of $\mathbb F_p=O/\mathfrak p$ is a colouring of
+$O$ that is periodic under $\mathfrak p$. Valuations of $O$ are not periodic; functions of
+boundedly many characters of $O/\mathfrak p$ are. This is the split of Fox and Radoičić between
+colourings of $\mathbb R$ that use the axiom of choice and measurable ones. For bounded integer
+coefficients the periodic world still sees digits, through characters with frequency $q^{-k}$, which
+is what the outside reduction uses. For generic $b,c$ the three members of a solution are read
+through three unrelated coordinate systems.
+
+**Limit object (heuristic).** For generic $b,c$ the characters $t\,b^ic^j$ of $\mathbb F_p$ become
+independent, and a residue $x$ becomes a point $\omega\in\Omega=K^{\mathbb Z^2}$ with $K$ the circle
+or a solenoid. A solution becomes $\omega+\sigma_1\omega'+\sigma_2\omega''=0$ with the two shifts
+$\sigma_1,\sigma_2$. Whether the number of colours is bounded for generic triples should be the same
+question as whether $\Omega$ has a finite measurable partition with almost no monochromatic
+solution. With the axiom of choice nine classes suffice over the ring $\mathbb Z[u^{\pm1},v^{\pm1}]$
+(leading monomial modulo 3), which says nothing about measurable partitions.
+
+**No finite cover by boxes (proved).** Let $K$ be a compact metrizable abelian group with Haar measure
+$\mu$ and no atoms. There are no measurable $A_i,B_i,C_i\subset K$, $i\le r$, with
+$\iint 1_{A_i}(u)1_{B_i}(v)1_{C_i}(-u-v)\,du\,dv=0$ for every $i$ and
+$\bigcup_iA_i\times B_i\times C_i$ of full measure in $K^3$. *Proof.* $h_i=1_{A_i}*1_{B_i}$ is
+continuous and vanishes almost everywhere on $-C_i$, so $C_i$ is almost disjoint from the open set
+$-U_i$, $U_i=\{h_i>0\}$. If $u$ and $v$ are density points of $A_i$ and $B_i$, then $u+v\in U_i$.
+For almost every $(u,v)$ this holds for every $i$ with $u\in A_i$, $v\in B_i$; the intersection $W$
+of the finitely many sets $-U_i$ is an open neighbourhood of $-(u+v)$ that is almost disjoint from
+the union of those $C_i$. But for almost every $(u,v)$ that union has full measure.
+$\blacksquare$ This is the measurable form of the bound $\log_2(p-2)$ in
+[LOG-BOUND.md](LOG-BOUND.md). It does not settle the limit question, because a class in $\Omega$
+reads the three roles through overlapping coordinates and is not a box.
+
+**What a proof of unboundedness would need (plan, not done).** A lower bound, depending only on the
+number of classes, for the measure of monochromatic solutions of a measurable partition of
+$K^W$, $W\subset\mathbb Z^2$ finite, under the constraints
+$X_t+Y_{t+e_1}+Z_{t+e_2}=0$ at the corners of $W$; and an arithmetic regularity lemma to carry it to
+$\mathbb F_p$ for generic triples. The truncated scale colouring shows that such a bound can be at
+best exponentially small in the number of classes.
+
 ## Open steps
 
 1. Decide whether $Nx+Ny\equiv(N+1)z$ needs a number of colours that grows with $N$ when $p$ is
