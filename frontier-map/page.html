@@ -98,7 +98,7 @@
     </div>
     <div class="fm-scroll">
       <table class="fm-table" id="famous-frontiers-table" data-source="famous-frontiers" data-row-key="id">
-        <thead><tr><th data-field="problem">Problem</th><th data-field="area">Area</th><th data-field="smallest_open_case">Smallest open case</th><th data-field="latest_result">Latest result</th><th data-field="active_competitors">Active efforts</th><th data-field="gap_type">Gap &amp; check</th><th data-field="drift_status">Status &amp; drift</th><th data-field="checked_at">Checked</th></tr></thead>
+        <thead><tr><th data-field="problem">Problem</th><th data-field="smallest_open_case">Smallest open case</th><th data-field="latest_result">Latest result</th><th data-field="gap_type">Gap &amp; check</th><th data-field="drift_status">Status &amp; drift</th></tr></thead>
         <tbody data-draw="famous-frontiers-body"></tbody>
       </table>
     </div>
@@ -441,7 +441,7 @@
     var f = dash.data("famous-frontiers");
     var note = document.getElementById("famous-count");
     el.replaceChildren();
-    failed(el, 8, f.status);
+    failed(el, 5, f.status);
     if (f.status !== "ok") { if (note) note.textContent = ""; return; }
     var rows = f.data.filter(function (r) {
       if (famousArea && r.area !== famousArea) return false;
@@ -470,16 +470,19 @@
       } else {
         tdProb.textContent = r.problem || r.id;
       }
-      if (r.overall_status === "partially_settled") addSubtext(tdProb, "Partially settled");
+      var probMeta = [];
+      if (r.area) probMeta.push(r.area);
+      if (r.overall_status === "partially_settled") probMeta.push("Partially settled");
+      if (probMeta.length) addSubtext(tdProb, probMeta.join(" · "));
       tr.appendChild(tdProb);
 
-      cell(tr, r.area || "");
       cell(tr, r.smallest_open_case || "");
 
       var tdLatest = cell(tr, r.latest_result || "");
-      if (r.latest_date) addSubtext(tdLatest, r.latest_date);
-
-      cell(tr, r.active_competitors || "—");
+      var latestMeta = [];
+      if (r.latest_date) latestMeta.push(r.latest_date);
+      if (r.active_competitors && r.active_competitors !== "None indexed") latestMeta.push("Active: " + r.active_competitors);
+      if (latestMeta.length) addSubtext(tdLatest, latestMeta.join(" · "));
 
       var gapLabel = gapTypeLabels[r.gap_type] || r.gap_type || "";
       var surfLabel = surfaceLabels[r.verification_surface] || r.verification_surface || "";
@@ -515,9 +518,9 @@
         addBadge(locWrap, localStatusLabels[r.local_status] || r.local_status, r.local_status === "solved_trap" || r.local_status === "crowded_swarm");
         tdDrift.appendChild(locWrap);
       }
+      if (r.checked_at) addSubtext(tdDrift, "Checked " + r.checked_at);
       tr.appendChild(tdDrift);
 
-      cell(tr, r.checked_at || "");
       el.appendChild(tr);
     });
   });

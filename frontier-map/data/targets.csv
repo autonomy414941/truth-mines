@@ -21,8 +21,8 @@ Arxiv.«2501.03234».conjecture_4_3,Arxiv,FormalConjectures/Arxiv/2501.03234/Ari
 Arxiv.«2501.03234».conjecture_4_4,Arxiv,FormalConjectures/Arxiv/2501.03234/ArithmeticSumS.lean,No,0,1,solved,
 Arxiv.«2507.17780».tx_graffiti_conjecture_3,Arxiv,FormalConjectures/Arxiv/2507.17780/3.lean,No,2,1,solved,
 Arxiv.«2602.02349».minimum_surface_box_unique,Arxiv,FormalConjectures/Arxiv/2602.02349/IntegralBoxUniqueness.lean,Yes,1,0,,
-Arxiv.«2605.02731».dean_conjecture,Arxiv,FormalConjectures/Arxiv/2605.02731/DeanCycles.lean,No,0,0,,
-Arxiv.«2605.02731».dean_conjecture.variants.five,Arxiv,FormalConjectures/Arxiv/2605.02731/DeanCycles.lean,No,0,0,solved,
+Arxiv.«2605.02731».dean_conjecture,Arxiv,FormalConjectures/Arxiv/2605.02731/DeanCycles.lean,No,0,0,,solved_trap
+Arxiv.«2605.02731».dean_conjecture.variants.five,Arxiv,FormalConjectures/Arxiv/2605.02731/DeanCycles.lean,No,0,0,solved,solved_trap
 Arxiv.«2606.03696».bondy_conjecture,Arxiv,FormalConjectures/Arxiv/2606.03696/BondyLongestCycles.lean,No,0,0,,
 Arxiv.«2607.05739».tan_arctan_sum_not_integer,Arxiv,FormalConjectures/Arxiv/2607.05739/TanArctanSum.lean,No,2,0,,
 Arxiv.«2607.06396».alon_tarsi_short_cycle_cover,Arxiv,FormalConjectures/Arxiv/2607.06396/AlonTarsi.lean,No,0,0,,
@@ -73,7 +73,7 @@ Erdos102.erdos_102,ErdosProblems,FormalConjectures/ErdosProblems/102.lean,No,0,0
 Erdos102.erdos_102.variants.five,ErdosProblems,FormalConjectures/ErdosProblems/102.lean,No,0,0,,
 Erdos1020.erdos_1020,ErdosProblems,FormalConjectures/ErdosProblems/1020.lean,No,0,0,claimed,
 Erdos1029.erdos_1029,ErdosProblems,FormalConjectures/ErdosProblems/1029.lean,No,0,0,,
-Erdos103.erdos_103,ErdosProblems,FormalConjectures/ErdosProblems/103.lean,No,0,0,,
+Erdos103.erdos_103,ErdosProblems,FormalConjectures/ErdosProblems/103.lean,No,0,0,,crowded_swarm
 Erdos103.erdos_103.variants.two_le,ErdosProblems,FormalConjectures/ErdosProblems/103.lean,No,0,0,,
 Erdos1030.erdos_1030,ErdosProblems,FormalConjectures/ErdosProblems/1030.lean,No,1,1,,
 Erdos1032.erdos_1032,ErdosProblems,FormalConjectures/ErdosProblems/1032.lean,No,0,0,solved,
@@ -104,7 +104,7 @@ Erdos1063.erdos_1063.better_upper,ErdosProblems,FormalConjectures/ErdosProblems/
 Erdos1065.erdos_1065.parts.i,ErdosProblems,FormalConjectures/ErdosProblems/1065.lean,No,0,0,,
 Erdos1065.erdos_1065.parts.ii,ErdosProblems,FormalConjectures/ErdosProblems/1065.lean,No,0,0,,
 Erdos1066.erdos_1066,ErdosProblems,FormalConjectures/ErdosProblems/1066.lean,No,1,0,,
-Erdos1066.erdos_1066.variants.higher_dim,ErdosProblems,FormalConjectures/ErdosProblems/1066.lean,No,1,0,solved,
+Erdos1066.erdos_1066.variants.higher_dim,ErdosProblems,FormalConjectures/ErdosProblems/1066.lean,No,1,0,solved,crowded_swarm
 Erdos1068.erdos_1068,ErdosProblems,FormalConjectures/ErdosProblems/1068.lean,No,0,0,solved,
 Erdos107.erdos_107,ErdosProblems,FormalConjectures/ErdosProblems/107.lean,No,0,1,,
 Erdos1070.erdos_1070.parts.i,ErdosProblems,FormalConjectures/ErdosProblems/1070.lean,No,1,0,,
@@ -311,8 +311,8 @@ Erdos270.erdos_270.variants.monotone,ErdosProblems,FormalConjectures/ErdosProble
 Erdos272.erdos_272,ErdosProblems,FormalConjectures/ErdosProblems/272.lean,No,0,0,,
 Erdos272.erdos_272.variants.szabo_strong,ErdosProblems,FormalConjectures/ErdosProblems/272.lean,No,0,0,solved,
 Erdos273.erdos_273,ErdosProblems,FormalConjectures/ErdosProblems/273.lean,No,1,0,claimed,
-Erdos274.erdos_274,ErdosProblems,FormalConjectures/ErdosProblems/274.lean,No,0,0,claimed,
-Erdos274.herzog_schonheim,ErdosProblems,FormalConjectures/ErdosProblems/274.lean,No,0,0,,
+Erdos274.erdos_274,ErdosProblems,FormalConjectures/ErdosProblems/274.lean,No,0,0,claimed,crowded_swarm
+Erdos274.herzog_schonheim,ErdosProblems,FormalConjectures/ErdosProblems/274.lean,No,0,0,,crowded_swarm
 Erdos276.erdos_276,ErdosProblems,FormalConjectures/ErdosProblems/276.lean,No,0,0,,
 Erdos279.erdos_279,ErdosProblems,FormalConjectures/ErdosProblems/279.lean,No,1,0,solved,
 Erdos28.erdos_28,ErdosProblems,FormalConjectures/ErdosProblems/28.lean,No,0,1,,
@@ -603,7 +603,7 @@ Erdos626.erdos_626.variants.h_odd_conjecture,ErdosProblems,FormalConjectures/Erd
 Erdos627.erdos_627,ErdosProblems,FormalConjectures/ErdosProblems/627.lean,No,0,0,,
 Erdos628.erdos_628,ErdosProblems,FormalConjectures/ErdosProblems/628.lean,No,1,0,,
 Erdos629.erdos_629,ErdosProblems,FormalConjectures/ErdosProblems/629.lean,No,1,0,,
-Erdos64.erdos_64,ErdosProblems,FormalConjectures/ErdosProblems/64.lean,No,2,2,claimed,
+Erdos64.erdos_64,ErdosProblems,FormalConjectures/ErdosProblems/64.lean,No,2,2,claimed,crowded_swarm
 Erdos640.erdos_640,ErdosProblems,FormalConjectures/ErdosProblems/640.lean,No,0,1,,
 Erdos642.erdos_642,ErdosProblems,FormalConjectures/ErdosProblems/642.lean,No,1,0,,
 Erdos643.erdos_643.parts.i,ErdosProblems,FormalConjectures/ErdosProblems/643.lean,No,1,0,,
@@ -786,7 +786,7 @@ Erdos864.erdos_864,ErdosProblems,FormalConjectures/ErdosProblems/864.lean,No,1,0
 Erdos865.erdos_865.variants.sos,ErdosProblems,FormalConjectures/ErdosProblems/865.lean,No,0,0,,
 Erdos87.erdos_87.parts.i,ErdosProblems,FormalConjectures/ErdosProblems/87.lean,No,0,0,,
 Erdos87.erdos_87.parts.ii,ErdosProblems,FormalConjectures/ErdosProblems/87.lean,No,0,0,,
-Erdos872.erdos_872.parts.i,ErdosProblems,FormalConjectures/ErdosProblems/872.lean,No,1,0,,
+Erdos872.erdos_872.parts.i,ErdosProblems,FormalConjectures/ErdosProblems/872.lean,No,1,0,,crowded_swarm
 Erdos873.erdos_873,ErdosProblems,FormalConjectures/ErdosProblems/873.lean,No,0,0,,
 Erdos875.erdos_875,ErdosProblems,FormalConjectures/ErdosProblems/875.lean,No,1,0,,
 Erdos876.erdos_876.parts.i,ErdosProblems,FormalConjectures/ErdosProblems/876.lean,No,1,0,,
@@ -908,9 +908,9 @@ Green17.green_17.parts.ii,GreensOpenProblems,FormalConjectures/GreensOpenProblem
 Green17.green_17.variants.exponential,GreensOpenProblems,FormalConjectures/GreensOpenProblems/17.lean,Yes,0,0,,
 Green18.green_18,GreensOpenProblems,FormalConjectures/GreensOpenProblems/18.lean,No,0,0,,
 Green2.green_2,GreensOpenProblems,FormalConjectures/GreensOpenProblems/2.lean,No,0,0,,
-Green21.green_21,GreensOpenProblems,FormalConjectures/GreensOpenProblems/21.lean,No,0,1,,
-Green21.green_21.variants.fox_kleitman_modular,GreensOpenProblems,FormalConjectures/GreensOpenProblems/21.lean,No,0,1,,
-Green21.green_21.variants.fox_kleitman_sharp,GreensOpenProblems,FormalConjectures/GreensOpenProblems/21.lean,No,0,1,,
+Green21.green_21,GreensOpenProblems,FormalConjectures/GreensOpenProblems/21.lean,No,0,1,,claimed
+Green21.green_21.variants.fox_kleitman_modular,GreensOpenProblems,FormalConjectures/GreensOpenProblems/21.lean,No,0,1,,claimed
+Green21.green_21.variants.fox_kleitman_sharp,GreensOpenProblems,FormalConjectures/GreensOpenProblems/21.lean,No,0,1,,claimed
 Green21.green_21.variants.milicevic,GreensOpenProblems,FormalConjectures/GreensOpenProblems/21.lean,No,0,1,,
 Green22.green_22,GreensOpenProblems,FormalConjectures/GreensOpenProblems/22.lean,No,1,0,,
 Green24.green_24,GreensOpenProblems,FormalConjectures/GreensOpenProblems/24.lean,No,1,0,,
@@ -1005,7 +1005,7 @@ Green85.green_85,GreensOpenProblems,FormalConjectures/GreensOpenProblems/85.lean
 Green86.green_86,GreensOpenProblems,FormalConjectures/GreensOpenProblems/86.lean,Yes,0,0,,
 Green87.green_87.asymptotic,GreensOpenProblems,FormalConjectures/GreensOpenProblems/87.lean,Yes,1,0,,
 Green87.green_87.decreasing,GreensOpenProblems,FormalConjectures/GreensOpenProblems/87.lean,Yes,1,0,,
-Green88.green_88,GreensOpenProblems,FormalConjectures/GreensOpenProblems/88.lean,No,0,0,,
+Green88.green_88,GreensOpenProblems,FormalConjectures/GreensOpenProblems/88.lean,No,0,0,,solved_trap
 Green9.green_9_ii,GreensOpenProblems,FormalConjectures/GreensOpenProblems/9.lean,No,0,0,,
 Green9.green_9_iii,GreensOpenProblems,FormalConjectures/GreensOpenProblems/9.lean,No,0,0,,
 Green92.green_92,GreensOpenProblems,FormalConjectures/GreensOpenProblems/92.lean,Yes,0,0,,
@@ -1308,7 +1308,7 @@ OeisA248123.conjecture,OEIS,FormalConjectures/OEIS/248123.lean,Yes,1,2,solved,
 OeisA249609.conjecture,OEIS,FormalConjectures/OEIS/249609.lean,Yes,0,0,,
 OeisA250131.conjecture_1,OEIS,FormalConjectures/OEIS/250131.lean,Yes,0,0,,
 OeisA250131.conjecture_2,OEIS,FormalConjectures/OEIS/250131.lean,Yes,0,0,,
-OeisA251758.conjecture,OEIS,FormalConjectures/OEIS/251758.lean,Yes,1,0,solved,solved_trap
+OeisA251758.conjecture,OEIS,FormalConjectures/OEIS/251758.lean,Yes,1,0,solved,
 OeisA253187.conjecture_1,OEIS,FormalConjectures/OEIS/253187.lean,Yes,0,0,,
 OeisA253187.conjecture_2,OEIS,FormalConjectures/OEIS/253187.lean,Yes,0,0,,
 OeisA255916.conjecture_1,OEIS,FormalConjectures/OEIS/255916.lean,Yes,0,0,,
@@ -1598,7 +1598,7 @@ Brocard.brocard_conjecture,Wikipedia,FormalConjectures/Wikipedia/BrocardConjectu
 Buchi.buchi_problem,Wikipedia,FormalConjectures/Wikipedia/Buchi.lean,No,0,1,,
 Buchi.buchi_problem_M5,Wikipedia,FormalConjectures/Wikipedia/Buchi.lean,No,0,1,,
 Bunyakovsky.bunyakovsky_conjecture,Wikipedia,FormalConjectures/Wikipedia/Bunyakovsky.lean,No,0,0,,
-BusyBeaver.BB_6,Wikipedia,FormalConjectures/Wikipedia/BusyBeaver.lean,No,1,0,,
+BusyBeaver.BB_6,Wikipedia,FormalConjectures/Wikipedia/BusyBeaver.lean,No,1,0,,dead_end
 ButsonHadamardMatrix.butson_hadamard_fourth_roots_conjecture,Wikipedia,FormalConjectures/Wikipedia/ButsonHadamardMatrix.lean,Yes,2,0,,
 CarmichaelTotient.charmichaelTotient,Wikipedia,FormalConjectures/Wikipedia/CarmichaelTotient.lean,No,0,0,,
 Catalan.pillais_conjecture,Wikipedia,FormalConjectures/Wikipedia/Catalan.lean,No,0,3,,
@@ -1687,7 +1687,7 @@ GraphIsomorphism.isPolyTime_graphIsomorphic,Wikipedia,FormalConjectures/Wikipedi
 Grimm.grimm_conjecture,Wikipedia,FormalConjectures/Wikipedia/Grimm.lean,No,0,0,,
 Grimm.grimm_conjecture_weak,Wikipedia,FormalConjectures/Wikipedia/Grimm.lean,No,0,0,,
 GyarfasSumnerConjecture.gyarfas_sumner_conjecture,Wikipedia,FormalConjectures/Wikipedia/GyarfasSumnerConjecture.lean,No,2,0,,
-Hadamard.HadamardConjecture,Wikipedia,FormalConjectures/Wikipedia/Hadamard.lean,No,5,4,,crowded_swarm
+Hadamard.HadamardConjecture,Wikipedia,FormalConjectures/Wikipedia/Hadamard.lean,No,5,4,,
 Hadamard.HadamardConjecture.variants.«167»,Wikipedia,FormalConjectures/Wikipedia/Hadamard.lean,No,5,4,solved,
 HajosConjecture.hajos_conjecture.variants.five_six,Wikipedia,FormalConjectures/Wikipedia/HajosConjecture.lean,No,1,0,,
 Hall.hall_conjecture,Wikipedia,FormalConjectures/Wikipedia/Hall.lean,No,0,0,,
@@ -1764,8 +1764,8 @@ MeynielConjecture.meyniel_conjecture,Wikipedia,FormalConjectures/Wikipedia/Meyni
 MinimalPrime.base_seventeen_f19_family_minimal_prime_question,Wikipedia,FormalConjectures/Wikipedia/MinimalPrime.lean,Yes,1,0,,
 MontgomeryPairCorrelationConjecture.montgomery_pair_correlation_conjecture,Wikipedia,FormalConjectures/Wikipedia/MontgomeryPairCorrelationConjecture.lean,Yes,0,0,,
 MontgomeryPairCorrelationConjecture.montgomery_pair_correlation_conjecture.variants.general_interval,Wikipedia,FormalConjectures/Wikipedia/MontgomeryPairCorrelationConjecture.lean,Yes,0,0,,
-MoserWorm.convex_mosers_worm_problem,Wikipedia,FormalConjectures/Wikipedia/MoserWorm.lean,No,0,0,,
-MoserWorm.mosers_worm_problem,Wikipedia,FormalConjectures/Wikipedia/MoserWorm.lean,No,0,0,,
+MoserWorm.convex_mosers_worm_problem,Wikipedia,FormalConjectures/Wikipedia/MoserWorm.lean,No,0,0,,crowded_swarm
+MoserWorm.mosers_worm_problem,Wikipedia,FormalConjectures/Wikipedia/MoserWorm.lean,No,0,0,,crowded_swarm
 MultivariableMahlerMeasure.boyd_mahler_measure_set_closed_conjecture,Wikipedia,FormalConjectures/Wikipedia/MultivariableMahlerMeasure.lean,Yes,0,0,,
 MultivariableMahlerMeasure.boyd_mahler_measure_strict_hierarchy_conjecture,Wikipedia,FormalConjectures/Wikipedia/MultivariableMahlerMeasure.lean,Yes,0,0,,
 NormalNumber.pi_normal_base_ten,Wikipedia,FormalConjectures/Wikipedia/NormalityOfPi.lean,No,0,0,,
@@ -1833,7 +1833,7 @@ SmithNumber.infinite_smith_brothers,Wikipedia,FormalConjectures/Wikipedia/SmithN
 SnakeInBox.snake_dim_nine,Wikipedia,FormalConjectures/Wikipedia/SnakeInTheBox.lean,No,1,0,,
 SolitaryNumber.infinite_club_exists,Wikipedia,FormalConjectures/Wikipedia/SolitaryNumber.lean,No,0,0,,
 SolitaryNumber.is_ten_solitary,Wikipedia,FormalConjectures/Wikipedia/SolitaryNumber.lean,No,0,0,,
-SparseRuler.wichmann_conjecture,Wikipedia,FormalConjectures/Wikipedia/SparseRuler.lean,No,0,0,,
+SparseRuler.wichmann_conjecture,Wikipedia,FormalConjectures/Wikipedia/SparseRuler.lean,No,0,0,,solved_trap
 SquarePacking.least_eleven_square_packing_in_square,Wikipedia,FormalConjectures/Wikipedia/SquarePacking.lean,No,2,0,,
 SquarePacking.least_fifteen_circle_packing_in_circle,Wikipedia,FormalConjectures/Wikipedia/SquarePacking.lean,No,2,0,,
 SquarePacking.least_seventeen_square_packing_in_square,Wikipedia,FormalConjectures/Wikipedia/SquarePacking.lean,No,2,0,,
@@ -1867,13 +1867,13 @@ Transcendental.sin_exp_transcendental,Wikipedia,FormalConjectures/Wikipedia/Tran
 Transcendental.transcendental_catalanConstant,Wikipedia,FormalConjectures/Wikipedia/Transcendental.lean,No,0,0,,
 Transcendental.transcendental_gamma_one_div,Wikipedia,FormalConjectures/Wikipedia/Transcendental.lean,No,0,0,,
 Transcendental.transcendental_gompertzConstant,Wikipedia,FormalConjectures/Wikipedia/Transcendental.lean,No,0,0,,
-TuzaConjecture.tuza_conjecture,Wikipedia,FormalConjectures/Wikipedia/TuzaConjecture.lean,No,0,0,,
+TuzaConjecture.tuza_conjecture,Wikipedia,FormalConjectures/Wikipedia/TuzaConjecture.lean,No,0,0,,crowded_swarm
 TwinPrimes.twin_primes,Wikipedia,FormalConjectures/Wikipedia/TwinPrimes.lean,No,0,1,,
 UnionClosed.union_closed,Wikipedia,FormalConjectures/Wikipedia/UnionClosed.lean,No,0,1,,
 UnionClosed.union_closed.variants.cardinality_even_of_union_closed_tight,Wikipedia,FormalConjectures/Wikipedia/UnionClosed.lean,No,0,1,,
 UntouchableNumber.unique_odd_untouchable_conjecture,Wikipedia,FormalConjectures/Wikipedia/UntouchableNumber.lean,Yes,0,0,,
 VaughtConjecture.vaught_conjecture,Wikipedia,FormalConjectures/Wikipedia/VaughtConjecture.lean,No,0,0,,
-VizingConjecture.vizing_conjecture,Wikipedia,FormalConjectures/Wikipedia/VizingConjecture.lean,No,0,0,,
+VizingConjecture.vizing_conjecture,Wikipedia,FormalConjectures/Wikipedia/VizingConjecture.lean,No,0,0,,crowded_swarm
 WallSunSun.exists_isWallSunSunPrime,Wikipedia,FormalConjectures/Wikipedia/WallSunSun.lean,No,0,0,,
 WallSunSun.infinite_isWallSunSunPrime,Wikipedia,FormalConjectures/Wikipedia/WallSunSun.lean,No,0,0,,
 WallSunSun.infinite_isWallSunSunPrime_of_disc_eq,Wikipedia,FormalConjectures/Wikipedia/WallSunSun.lean,No,0,0,,
@@ -1888,8 +1888,8 @@ WilfNumericalSemigroupConjecture.wilf_numerical_semigroup_conjecture,Wikipedia,F
 WilsonPrime.infinitely_many_wilson_primes,Wikipedia,FormalConjectures/Wikipedia/WilsonPrime.lean,No,0,0,,
 WolstenholmePrime.wolstenholme_prime_infinite,Wikipedia,FormalConjectures/Wikipedia/WolstenholmePrime.lean,No,2,1,,
 WoodallPrimes.infinitely_many_woodall_primes,Wikipedia,FormalConjectures/Wikipedia/WoodalPrimes.lean,No,0,0,,
-WrittenOnTheWallII.GraphConjecture133.conjecture133,WrittenOnTheWallII,FormalConjectures/WrittenOnTheWallII/GraphConjecture133.lean,No,0,20,,
+WrittenOnTheWallII.GraphConjecture133.conjecture133,WrittenOnTheWallII,FormalConjectures/WrittenOnTheWallII/GraphConjecture133.lean,No,0,20,,crowded_swarm
 WrittenOnTheWallII.GraphConjecture189.conjecture189,WrittenOnTheWallII,FormalConjectures/WrittenOnTheWallII/GraphConjecture189.lean,No,0,20,,
-WrittenOnTheWallII.GraphConjecture199.conjecture199,WrittenOnTheWallII,FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean,No,0,20,,
+WrittenOnTheWallII.GraphConjecture199.conjecture199,WrittenOnTheWallII,FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean,No,0,20,,crowded_swarm
 WrittenOnTheWallII.GraphConjecture40.conjecture40,WrittenOnTheWallII,FormalConjectures/WrittenOnTheWallII/GraphConjecture40.lean,No,0,20,,
 WrittenOnTheWallII.GraphConjecture84.conjecture84,WrittenOnTheWallII,FormalConjectures/WrittenOnTheWallII/GraphConjecture84.lean,No,1,20,solved,
