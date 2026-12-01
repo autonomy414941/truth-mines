@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <charconv>
 #include <chrono>
 #include <cstdint>
 #include <fstream>
@@ -9,6 +10,7 @@
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -249,16 +251,22 @@ int main(int argc, char** argv) {
     const Cycle cycle(n);
     Edges required;
     for (int i = 8; i < argc; ++i) {
-        std::size_t end;
-        const std::string input = argv[i];
-        const int id = std::stoi(input, &end);
-        if (end != input.size() || id < 1 || id > static_cast<int>(cycle.chords.size()))
-            throw std::runtime_error("invalid required chord ID");
+        const std::string_view input(argv[i]);
+        const char* end = input.data() + input.size();
+        int id = 0;
+        const auto parsed = std::from_chars(input.data(), end, id);
+        if (parsed.ec != std::errc{} || parsed.ptr != end || id < 1 ||
+            id > static_cast<int>(cycle.chords.size())) {
+            std::cerr << "Invalid required chord ID: " << input << '\n';
+            return 2;
+        }
         required.push_back(id);
     }
     std::sort(required.begin(), required.end());
-    if (std::adjacent_find(required.begin(), required.end()) != required.end())
-        throw std::runtime_error("duplicate required chord ID");
+    if (std::adjacent_find(required.begin(), required.end()) != required.end()) {
+        std::cerr << "Duplicate required chord ID\n";
+        return 2;
+    }
 
     const auto generation_started = Clock::now();
     const auto preloaded = short_exchanges(cycle, preload);

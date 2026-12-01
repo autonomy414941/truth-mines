@@ -62,8 +62,15 @@ cycle gives 40 triangle cases, all remaining, and 580 quadrilateral cases,
 of which 317 remain.
 `python3 -B anchor_cases.py 22` prints the required chord IDs for each case.
 These cases can overlap. A formula for a single case includes a positive unit
-clause for each of its required chords. Pass the same IDs from the case list to
-the checker with `--require` so it verifies the intended case.
+clause for each of its required chords. Pass the intended IDs with `--require`
+and the cycle length with `--anchor`. The checker verifies that this pair
+appears in the case list, then checks the required units in the formula.
+
+The four-chord quadrilateral case `183 185 203 208` has a checked UNSAT
+certificate. Its formula uses all preloaded exchanges of size at most five
+and the dihedral images of 133 saved alternate cycles. The checker validated
+all 1,452,499 clauses, and `drat-trim` verified the SAT proof. Order 22 remains
+open.
 
 ## Encoding
 
@@ -126,7 +133,7 @@ chord `20` from `python3 -B anchor_cases.py 8`:
 
 ```sh
 ./exchange_search 8 0 100 4 0 orbit runs/small-triangle 20
-python3 -B verify_exchanges.py runs/small-triangle 8 0 orbit --brute --require 20
+python3 -B verify_exchanges.py runs/small-triangle 8 0 orbit --brute --anchor 3 --require 20
 "$cadical_dir/build/cadical" --quiet --no-binary runs/small-triangle.cnf runs/small-triangle.drat
 drat-trim runs/small-triangle.cnf runs/small-triangle.drat
 ```
@@ -136,7 +143,21 @@ that case with all exchanges of up to five chords preloaded, run:
 
 ```sh
 ./exchange_search 22 5 1000000 35 0 orbit runs/triangle-consecutive 209
-python3 -B verify_exchanges.py runs/triangle-consecutive 22 5 orbit --require 209
+python3 -B verify_exchanges.py runs/triangle-consecutive 22 5 orbit --anchor 3 --require 209
+```
+
+Rebuild the certified quadrilateral formula from its saved witnesses. The
+zero-round run writes only the degree, required-chord and preload clauses.
+The result has SHA-256
+`6ed3c8bf9ec1c53909130e566904de75394c72e0237f430eb81f0cbca9581a74`.
+
+```sh
+./exchange_search 22 5 0 1 0 orbit runs/quad-preload 183 185 203 208
+cp certificates/quadrilateral-183-185-203-208.witnesses runs/quad.witnesses
+python3 -B append_witnesses.py runs/quad-preload.cnf runs/quad.witnesses 22 orbit > runs/quad.cnf
+python3 -B verify_exchanges.py runs/quad 22 5 orbit --anchor 4 --require 183 185 203 208
+"$cadical_dir/build/cadical" --quiet --no-binary runs/quad.cnf runs/quad.drat
+drat-trim runs/quad.cnf runs/quad.drat
 ```
 
 For the order-22 compare-and-profile runs, use the following commands.

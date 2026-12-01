@@ -95,6 +95,18 @@ def brute_short_clauses(fixed, bound):
     return minimal
 
 
+def witness_clauses(fixed, walk, mode):
+    if sorted(walk) != list(fixed.vertices):
+        raise ValueError(f"bad witness {walk}")
+    if mode == "single":
+        return {fixed.support(walk)}
+    return {
+        fixed.support(tuple((step * v + shift) % fixed.order for v in walk))
+        for step in (-1, 1)
+        for shift in fixed.vertices
+    }
+
+
 def verify(prefix, order, preload, mode, brute, required=()):
     fixed = FixedCycle(order)
     if len(set(required)) != len(required) or any(
@@ -156,16 +168,9 @@ def verify(prefix, order, preload, mode, brute, required=()):
         started_dynamic = False
         for raw in witnesses:
             walk = tuple(map(int, raw.split()))
-            if sorted(walk) != list(fixed.vertices):
-                raise ValueError(f"bad witness {walk}")
-            image = fixed.support(walk)
-            if len(image) <= preload:
-                raise ValueError(f"unexpected witness support {image}")
-            images = {image}
-            if mode == "orbit":
-                for step in (-1, 1):
-                    for shift in fixed.vertices:
-                        images.add(fixed.support(tuple((step * v + shift) % order for v in walk)))
+            images = witness_clauses(fixed, walk, mode)
+            if len(next(iter(images))) <= preload:
+                raise ValueError(f"unexpected witness support for {walk}")
             if not started_dynamic:
                 started_dynamic = True
                 while num_written < clauses:
@@ -235,9 +240,16 @@ def main():
     parser.add_argument("--brute", action="store_true", help="also enumerate all cycles, up to order ten")
     parser.add_argument("--profile", action="store_true", help="also count all cycles in the first SAT candidate")
     parser.add_argument("--require", type=int, nargs="+", default=(), metavar="CHORD_ID")
+    parser.add_argument("--anchor", type=int, choices=(3, 4), help="check chord IDs against the listed cases for this cycle length")
     args = parser.parse_args()
     if args.brute and args.order > 10:
         parser.error("--brute is limited to order ten")
+    if args.anchor is not None:
+        from anchor_cases import anchor_cases
+
+        case = (args.anchor, tuple(sorted(args.require)))
+        if case not in anchor_cases(args.order):
+            parser.error("required chords do not match a listed case of the specified cycle length")
     verify(args.prefix, args.order, args.preload, args.mode, args.brute, args.require)
     if args.profile:
         with Path(f"{args.prefix}.log").open() as log:
