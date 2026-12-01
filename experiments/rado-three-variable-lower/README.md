@@ -1,0 +1,111 @@
+# Which three-variable equations need more than four colours?
+
+A homogeneous linear equation is *$k$-regular* if every $k$-colouring of the
+positive integers has a monochromatic solution, and *regular* if it is
+$k$-regular for every $k$. By Rado's theorem, $ax+by=cz$ with positive integers
+$a,b,c$ is regular exactly when $a=c$, $b=c$ or $a+b=c$.
+
+Fox and Kleitman proved that 24 colours always suffice for a non-regular
+equation in three variables. [TruthMines/RadoBoundedness](../../TruthMines/RadoBoundedness/README.md)
+lowers 24 to 16. From below, the equation $x+2y=5z$ is 3-regular, so some
+equation needs 4 colours. Whether any non-regular equation in three variables
+is 4-regular is open: Chang, De Loera and Wesley ([arXiv:2210.03262][cdw],
+2022) write that no example is known. They show that no non-regular equation
+with $1\le a,b,c\le 5$ is 4-regular.
+
+This folder extends that range and lists the equations that resist.
+
+## Result
+
+Take all equations $ax+by=cz$ with $1\le a\le b\le 20$, $1\le c\le 20$,
+$\gcd(a,b,c)=1$ that are not regular. There are 3,181.
+
+- For 3,153 of them, [certificates.jsonl](certificates.jsonl) gives a
+  4-colouring of the positive integers with no monochromatic solution. So none
+  of them is 4-regular.
+- **No non-regular equation with coefficients at most 8 is 4-regular** (187
+  equations). With coefficients at most 10, the only equation without a
+  certificate is $7x+8y=9z$.
+- 28 equations have no certificate. The six with coefficients at most 12 are
+  $7x+8y=9z$, $x+7y=11z$, $x+8y=11z$, $3x+6y=11z$, $7x+11y=8z$ and
+  $4x+12y=7z$. They are the candidates for a 4-regular equation, and equally
+  for a colouring of a kind not tried here.
+
+Nothing here is checked by Lean. The certificates are checked by the two
+programs below, which were written separately from the search.
+
+## Certificates
+
+Each line of `certificates.jsonl` holds an equation `abc`, one class system
+and a colour for each class, or `null` when the equation is open.
+
+- `["p", p, m, k]`: the class of $n$ is $(v_p(n) \bmod m,\ n/p^{v_p(n)} \bmod p^k)$.
+  Most certificates are of this kind (3,063).
+- `["r", num, den, 1, M]`: the class of $n$ is $\lfloor\log_R n\rfloor \bmod M$
+  with $R=\mathit{num}/\mathit{den}$ (90 certificates).
+
+Why a check of finitely many cases proves a colouring valid for all positive
+integers:
+
+- **$p$-adic classes** ([verify_padic.py](verify_padic.py)). A solution in
+  positive integers is a solution in non-zero $p$-adic integers. Among the three
+  terms $ax$, $by$, $cz$ the least $p$-adic valuation occurs at least twice. The
+  program lists every triple of classes that such a solution can have: the
+  least valuation runs over one period modulo $m$, and the third term lies $d$
+  above it for $d=1,\dots,k+m-1$; for $d>k$ every unit class occurs and the
+  valuation class repeats with period $m$. No listed triple may be
+  monochromatic.
+- **Logarithmic classes** ([verify_log.py](verify_log.py)). If $x$ and $y$ lie
+  in cells $i$ and $i+D$, then $z$ lies in cell $i+L$ or $i+L+1$ with
+  $L=\lfloor\log_R((a+bR^D)/c)\rfloor$, computed in exact rational arithmetic.
+  For large $|D|$ the value of $L$ is $D+\lfloor\log_R(b/c)\rfloor$ or
+  $\lfloor\log_R(a/c)\rfloor$, from a bound the program computes, so one
+  period of $D$ covers each tail.
+
+Both programs also test each colouring by brute force on all solutions up to a
+bound.
+
+```sh
+python3 -B experiments/rado-three-variable-lower/check.py 400
+```
+
+The command takes about half a minute. It prints the number of certificates of
+each kind, the number of failures, and the open equations for each bound on the
+coefficients. A run with bound 1,500 passed for every certificate.
+
+The search that produced the certificates is in [search/](search). It first
+applies the published lemmas (`filter.py`, `filter2.py`), then lets a SAT
+solver colour the classes of a class system (`classcol.py`, `search.py`).
+Colourings that settle equations the published lemmas of [arXiv:2210.03262][cdw]
+do not cover:
+
+- Rado's colouring by the last non-zero digit in base 5;
+- cosets of the fourth powers modulo 13, for example for $x+7y=2z$;
+- logarithmic colourings with a fitted base, for example $R=41/20$ and four
+  cells for $x+8y=3z$;
+- tables on the classes $(v_2 \bmod 4,\ \text{unit} \bmod 4)$.
+
+## The open equations
+
+For the 28 open equations the search found no colouring among: classes at one
+prime, units modulo every prime up to 241, logarithmic classes with up to 48
+cells, digit classes in composite bases, and pairs of such systems. A SAT
+solver still colours an initial segment with four colours for each of them
+([search/sweep.py](search/sweep.py): at least $\{1,\dots,400\}$ for every
+equation with coefficients at most 12, and $\{1,\dots,1600\}$ for 623 of the 655).
+
+The equation $2x+7y=14z$ shows how far a segment can go. Its solutions are
+$(x,y,z)=(7s,2t,s+t)$. Give a multiple of 7 the colour $v_7(n)\in\{1,2,3,4\}$
+and every other $n$ a colour in $\{2,3,4\}$ according to $n \bmod 7$ up to
+sign. This colours $\{1,\dots,16806\}$ with no monochromatic solution
+([check_2_7_14.py](check_2_7_14.py) tests all solutions). At $7^5=16807$ a
+fifth level appears and this pattern stops. Whether some 4-colouring exists
+beyond that point is not known.
+
+## Prior work
+
+The search report is in [prior-work.md](prior-work.md). We found no statement
+of these results. The repositories it lists compute Rado numbers of regular
+equations.
+
+[cdw]: https://arxiv.org/abs/2210.03262
