@@ -182,6 +182,16 @@ uses a graph proof and a finite integer certificate. The [minimum-order
 result](MINIMUM.md) covers the remaining branch counts below order 31 by
 exhaustive enumeration of trees.
 
+To compare the two-edge split with the dense tensor, use the same C++
+executable. The comparison checks every margin coefficient on the seven
+skeletons with at most five degree-three vertices. It also checks that
+both modes reject a corner with a negative log-concavity margin.
+
+```sh
+python3 -B experiments/partial-petrial-trees/check_split_subdivision_margins.py \
+  /tmp/petrial-tensor-margins
+```
+
 ### Three evaluations per edge
 
 For a fixed corank $k$, let $M_k=c_k^2-c_{k-1}c_{k+1}$. Each $c_k$ is
@@ -211,6 +221,42 @@ at most once. The difference therefore has magnitude less than $2^{90}$,
 and the temporary sum of two entries has magnitude less than $2^{91}$.
 The program uses signed 128-bit integers and checks for overflow in
 the later restrictions, which can increase the entries.
+
+### Restrict two edges before building a full table
+
+A skeleton with nine degree-three vertices has 19 edges. The checker
+chooses one leaf edge at each end of a diameter of $H$. For each of the
+two edges it must check all five linear functionals from the subdivision
+cases above. Together these give 25 pairs of restrictions.
+
+To find the negative coefficients for each pair, partition the table
+into three blocks of $3^{16}$ entries along a third edge. This edge
+keeps its three coefficient positions throughout the check. Within one
+block, build a $3^{16}$-entry table for each of the nine pairs of
+evaluation points on the two chosen edges. For the middle block,
+subtract the two endpoint evaluations from the middle evaluation on the
+third edge. Interpolate on the remaining 16 axes. For each entry,
+interpolate the nine values on the two chosen edges and apply the 25
+pairs of restrictions. A group whose nine coefficients are all
+nonnegative passes all 25 restrictions.
+
+If any restriction has negative entries, build its 17-edge table and
+apply the same recursive check. For weights $(a,b,c)$ on the coefficients,
+use weights $(a-b,b,c-b)$ on the evaluation values. Thus the checker can
+construct the restricted table directly and verify that it has the same
+negative entries as the block scan.
+
+For 19 edges the sum of corner counts is less than $2^{51}$. The sum of
+each product's coefficients is less than $2^{102}$. The absolute values
+of the three evaluation weights sum to at most 11 for each restriction.
+The linear combination over two edges and the subsequent interpolation
+therefore fit in signed 128-bit integers. The recursive check tests each
+later multiplication and addition for overflow.
+
+Run the 19-edge check with `--max-branches 9 --tensor-margins`. The
+checker processes the skeletons one at a time. To reproduce one result,
+pass its nested-tuple encoding with `--skeleton` in addition to those
+flags.
 
 ### Why the packed products are exact
 

@@ -13,7 +13,7 @@ from certificate import forest_coefficients, polynomial_sum, vertex_indices
 from verify_enumeration import extend_by_one_leaf, unrooted_shape
 
 
-def skeleton_edges(branch_tree):
+def skeleton_edges(branch_tree, split=False):
     edges = []
     leaf = len(branch_tree)
     for vertex, neighbors in enumerate(branch_tree):
@@ -21,7 +21,26 @@ def skeleton_edges(branch_tree):
         for _ in range(3 - neighbors.bit_count()):
             edges.append((vertex, leaf))
             leaf += 1
+    if split and len(branch_tree) > 1:
+        first, last = diameter_ends(branch_tree)
+        restricted = [next(edge for edge in edges if edge[0] == vertex
+                           and edge[1] >= len(branch_tree)) for vertex in (first, last)]
+        return [edge for edge in edges if edge not in restricted] + restricted
     return edges
+
+
+def diameter_ends(tree):
+    leaves = [vertex for vertex, mask in enumerate(tree) if mask.bit_count() == 1]
+    longest = -1
+    for start in leaves:
+        pending = [(start, -1, 0)]
+        for vertex, parent, distance in pending:
+            if vertex in leaves and distance > longest:
+                longest = distance
+                ends = start, vertex
+            pending.extend((child, vertex, distance + 1)
+                           for child in vertex_indices(tree[vertex]) if child != parent)
+    return ends
 
 
 def corner_polynomial(edges, mask):
@@ -213,17 +232,27 @@ def check_packed_margins(executable, edges, coefficients):
             return certify(margins, len(coefficients) - 1, negative)
 
 
-def check_tensor_margins(executable, edges, coefficients):
+def check_tensor_margins(executable, edges, coefficients, *, compare_dense=False):
+    command = [executable]
+    if compare_dense:
+        command.append("--compare-dense")
+    elif edges > 17:
+        command.append("--split")
     with tempfile.TemporaryFile(mode="w+t") as stream:
         print(edges, len(coefficients[0]), file=stream)
         for row in coefficients:
             print(*row, file=stream)
         stream.seek(0)
-        result = subprocess.run([executable], stdin=stream, check=False)
+        result = subprocess.run(command, stdin=stream, check=False)
         if result.returncode == 2:
             return False
         result.check_returncode()
     return True
+
+
+def pad_coefficients(coefficients):
+    width = max(map(len, coefficients))
+    return [row + (0,) * (width - len(row)) for row in coefficients]
 
 
 def check_skeleton(edges, packed_margins=None, tensor_margins=None):
@@ -231,8 +260,7 @@ def check_skeleton(edges, packed_margins=None, tensor_margins=None):
         coefficients = [corner_polynomial(edges, mask) for mask in range(1 << len(edges))]
     else:
         coefficients = rooted_corner_polynomials(edges)
-    width = max(map(len, coefficients))
-    coefficients = [row + (0,) * (width - len(row)) for row in coefficients]
+    coefficients = pad_coefficients(coefficients)
     if tensor_margins is not None:
         return check_tensor_margins(tensor_margins, len(edges), coefficients)
     if packed_margins is not None:
@@ -242,7 +270,8 @@ def check_skeleton(edges, packed_margins=None, tensor_margins=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--max-branches", type=int, choices=range(1, 9), default=6)
+    parser.add_argument("--max-branches", type=int, choices=range(1, 10), default=6)
+    parser.add_argument("--skeleton", help="check the one branch tree with this nested-tuple encoding")
     backend = parser.add_mutually_exclusive_group()
     backend.add_argument("--packed-margins", type=Path, help="path to the optional GMP checker")
     backend.add_argument("--tensor-margins", type=Path, help="path to the optional tensor checker")
@@ -251,16 +280,27 @@ def main():
     tensor_margins = args.tensor_margins.resolve() if args.tensor_margins else None
     if packed_margins is not None and args.max_branches > 7:
         parser.error("--packed-margins supports at most seven degree-three vertices")
+    if args.max_branches == 9 and tensor_margins is None:
+        parser.error("nine degree-three vertices require --tensor-margins")
     trees = [(0,)]
     for count in range(1, args.max_branches + 1):
         for tree in trees:
-            if not check_skeleton(skeleton_edges(tree), packed_margins, tensor_margins):
-                parser.exit(1, f"Subdivision certificate failed for {unrooted_shape(tree)}\n")
+            shape = str(unrooted_shape(tree))
+            if args.skeleton is not None and args.skeleton != shape:
+                continue
+            edges = skeleton_edges(tree, split=count == 9)
+            if not check_skeleton(edges, packed_margins, tensor_margins):
+                parser.exit(1, f"Subdivision certificate failed for {shape}\n")
             if tensor_margins is not None:
-                print(f"Certified skeleton {unrooted_shape(tree)}", flush=True)
-        print(f"{count} degree-three vertices: certified {len(trees)} trees", flush=True)
+                print(f"Certified skeleton {shape}", flush=True)
+            if args.skeleton is not None:
+                return
+        if args.skeleton is None:
+            print(f"{count} degree-three vertices: certified {len(trees)} trees", flush=True)
         if count < args.max_branches:
             trees = extend_by_one_leaf(trees)
+    if args.skeleton is not None:
+        parser.error("no skeleton matches the given encoding within the branch limit")
 
 
 if __name__ == "__main__":
