@@ -225,17 +225,7 @@
     <h2 class="fm-sub" id="mentions">What the search finds outside for each term</h2>
     <p>Each question carries search terms, such as the name of its source. The search covers GitHub, the pull requests, issues, and comments of the collection, the two registries, arXiv, and OpenAlex. It keeps at most five results for each term and place.</p>
     <p class="fm-muted">A row is a place that uses the term. It can be earlier work on the same question, or something unrelated that shares the term.</p>
-    <details id="search-coverage" data-draw="coverage" data-source="mention-coverage">
-      <summary>Search coverage</summary>
-      <p class="fm-muted">Links from earlier searches stay visible when a source is unavailable.</p>
-      <p class="fm-muted" data-coverage-note></p>
-      <div class="fm-scroll" hidden>
-        <table class="fm-table">
-          <thead><tr><th>Search term</th><th>Source</th><th>Status</th><th>Last attempt (UTC)</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </details>
+    <details id="search-coverage" data-draw="coverage" data-source="mention-coverage"></details>
     <div class="fm-scroll">
       <table class="fm-table" id="mentions-table" data-source="mentions" data-row-key="link">
         <thead><tr><th data-field="key">Search term</th><th data-field="where">Where</th><th data-field="title">Title</th><th data-field="date">Date</th></tr></thead>
@@ -626,21 +616,45 @@
   dash.draw("coverage", function (el) {
     var source = dash.data("mention-coverage");
     var gaps = source.status === "ok" ? source.data.filter(function (r) { return r.status !== "ok"; }) : [];
-    el.querySelector("summary").textContent = gaps.length ? "Searches to retry (" + num(gaps.length) + ")" : "Search coverage";
-    var note = el.querySelector("[data-coverage-note]");
-    note.hidden = gaps.length > 0;
-    note.textContent = source.status === "loading" ? "Loading search coverage…" :
-      source.status === "ok" && source.data.length ? "All recorded searches completed." : "Search coverage is unavailable.";
-    var table = el.querySelector(".fm-scroll"), body = table.querySelector("tbody");
-    table.hidden = gaps.length === 0;
-    body.replaceChildren();
-    gaps.forEach(function (r) {
-      var tr = document.createElement("tr");
-      cell(tr, r.key); cell(tr, venueNames[r.venue] || r.venue);
-      cell(tr, r.status === "skipped" ? "Skipped" : "Unavailable");
-      cell(tr, (r.checked_at || "").slice(0, 16).replace("T", " "));
-      body.appendChild(tr);
-    });
+    var summary = document.createElement("summary");
+    summary.textContent = gaps.length ? "Searches to retry (" + num(gaps.length) + ")" : "Search coverage";
+    var persist = document.createElement("p");
+    persist.className = "fm-muted";
+    persist.textContent = "Links from earlier searches stay visible when a source is unavailable.";
+    var children = [summary, persist];
+    if (gaps.length === 0) {
+      var note = document.createElement("p");
+      note.className = "fm-muted";
+      note.textContent = source.status === "loading" ? "Loading search coverage…" :
+        source.status === "ok" && source.data.length ? "All recorded searches completed." : "Search coverage is unavailable.";
+      children.push(note);
+    } else {
+      var wrap = document.createElement("div");
+      wrap.className = "fm-scroll";
+      var table = document.createElement("table");
+      table.className = "fm-table";
+      var thead = document.createElement("thead");
+      var htr = document.createElement("tr");
+      ["Search term", "Source", "Status", "Last attempt (UTC)"].forEach(function (label) {
+        var th = document.createElement("th");
+        th.textContent = label;
+        htr.appendChild(th);
+      });
+      thead.appendChild(htr);
+      var body = document.createElement("tbody");
+      gaps.forEach(function (r) {
+        var tr = document.createElement("tr");
+        cell(tr, r.key); cell(tr, venueNames[r.venue] || r.venue);
+        cell(tr, r.status === "skipped" ? "Skipped" : "Unavailable");
+        cell(tr, (r.checked_at || "").slice(0, 16).replace("T", " "));
+        body.appendChild(tr);
+      });
+      table.appendChild(thead);
+      table.appendChild(body);
+      wrap.appendChild(table);
+      children.push(wrap);
+    }
+    el.replaceChildren.apply(el, children);
   });
   dash.draw("mentions-body", function (el) {
     var m = dash.data("mentions");
