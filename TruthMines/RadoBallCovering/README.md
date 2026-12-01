@@ -1,0 +1,131 @@
+# Radó's Covering Problem for Congruent Unit Balls in `ℝ³` (and General `ℝ^d`)
+
+For a symmetric convex body `K ⊆ ℝ^d`, let `f(K)` denote the supremum of all `c ∈ ℝ` such that
+every finite collection of translates of `K` contains a pairwise-disjoint subcollection whose union
+occupies at least a fraction `c` of the volume of the total union.
+
+For congruent Euclidean unit balls `B³ ⊂ ℝ³`, the classical lower bound obtained from Blichfeldt's
+principle on the densest 3D lattice packing (the face-centered cubic lattice `D₃`, scaled to minimal
+vector length `4`, covolume `32 √2`) is
+
+$$\frac{\operatorname{vol}(B^3)}{32\sqrt{2}} = \frac{\pi}{24\sqrt{2}} \approx 0.09256006.$$
+
+(For comparison at `d = 3`, Vitali's greedy bound gives `3⁻³ = 1/27 ≈ 0.037037`, Xie–Ge's
+combinatorial bound (`arXiv:2608.09744v2`, Theorem 1.4) gives `2/(3³ + 2³) = 2/35 ≈ 0.057143`, and
+Dall'Ara–Dumitrescu's exponential high-dimensional bound (`arXiv:2609.25288v2`, Theorem 1.1) gives
+`(2³ + ρ₂³)⁻¹ ≈ 0.030652` with `ρ₂ = √(5 + 2√3)`.)
+
+## Main Results Formalized Here
+
+This directory provides a complete, sorry-free, standard-axiom Lean 4 formalization settling the
+open `#frontier` question `TruthMines.RadoDiskCovering.RadoUnitBalls3DBeatsFCC` and establishing:
+
+$$\frac{\pi}{24\sqrt{2}} < \frac{9661}{100000} = 0.09661 \le \frac{65267\,\pi}{1500625\sqrt{2}} \le f(B^3) \le \frac{1}{8} = 0.125.$$
+
+Specifically:
+
+- **Exact symbolic improvement** (`unitBallCoveringRatio_3_symbolic`, `fcc_bound_lt_symbolic`):
+  $$f(B^3) \ge \frac{1566408}{1500625}\cdot\frac{\pi}{24\sqrt{2}} = \frac{65267\,\pi}{1500625\sqrt{2}} \approx 0.09661762,$$
+  improving the classical Blichfeldt–FCC bound by a factor `1566408 / 1500625 > 1.04383` (more than
+  `+4.38%` relative gain, closing `12.5%` of the gap between `π / (24 √2)` and the classical ceiling
+  `1 / 8`).
+- **Explicit rational lower bound** (`unitBallCoveringRatio_3_9661_100000`, `fcc_bound_lt_9661_100000`,
+  `radoUnitBalls3DBeatsFCC_proved`): `9661 / 100000 = 0.09661` (`+4.375%` above Blichfeldt–FCC,
+  closing `12.48%` of the gap to `1 / 8`).
+- **General-dimension classical upper bound and corollaries** (`Defs.lean`):
+  `radoUnitBallConstant d ≤ 1 / 2^d` for every `d ≥ 1` (`[NeZero d]`), together with scaling
+  invariance to congruent closed balls of arbitrary positive radius `r > 0` and equivalence to
+  congruent open balls in every dimension `d ≥ 1`.
+
+## Proof Architecture (Zero Discretization Error)
+
+The proof reuses the general-dimension components from `TruthMines/RadoDiskCovering/`
+(`ConflictGraph.lean`, `VoronoiShell.lean`, and `LatticeCounting.lean`) and removes both rotational
+and radial discretization entirely:
+
+1. **Exact quaternion `B⁴` averaging on `SO(3)` (`QuaternionRotation.lean`)**:
+   Every nonzero quaternion `q ∈ B⁴ \ {0} ⊂ ℝ⁴` induces a 3D rotation `quatRotMap q : ℝ³ → ℝ³`.
+   Left and right multiplication by unit quaternions are linear isometries of `ℝ⁴` (Euler's
+   four-square identity), preserving `B⁴` and 4D Lebesgue measure. By transitivity on `S²`, for any
+   unit vectors `a, w ∈ S²` and any `c ∈ (-1, 1]`, the 4D volume of
+   `{q ∈ B⁴ \ {0} | c ≤ ⟨a, quatRotMap q w⟩}` reduces to the north-pole slice
+   `q₁² + q₂² ≤ ((1 - c) / (1 + c)) (q₀² + q₃²)` in `B⁴`. Splitting `ℝ⁴ ≃ᵐ ℝ² × ℝ²`, applying
+   Fubini, and evaluating one 1D layer-cake integral with a linear integrand yields the exact
+   spherical-cap fraction `(1 - c) / 2` with zero trigonometry and zero Haar-measure boilerplate.
+2. **Shrunken FCC lattice `D₃(s)` (`FCCLattice.lean`)**:
+   Scaled to minimal vector length `s ∈ (3, 4)` with `s² > 10` (note `s > 3` already implies
+   `s² > 8`, so the second shell `s √2 > 4` is automatic, while `s² > 10` keeps
+   `capPenaltyDeriv s r ≥ 0` on `(s - 3, 1]`), the FCC lattice has covolume `s³ / √2` and `12`
+   kissing vectors of norm `s`. Every conflicting nearest-center lattice pair differs by one of the
+   `12` kissing vectors and triggers a directed collision condition
+   `‖(p - cᵢ) + R(q) (fccEquiv s u)‖ ≤ 3` at both endpoints. Splitting the directed edge cover by a
+   lexicographic strict order on `ℤ³` gives two disjoint covers of all conflict edges, yielding
+   `2 |V| ≤ 2 α + |E_dir|`.
+3. **Exact 1D Tonelli + FTC Voronoi-shell bound (`FCCLattice.lean`)**:
+   Because the 3D spherical-cap penalty `capPenalty s r = (9 - (s - r)²) / (4 s r)` on `[s - 3, 1]`
+   is rational, expressing it as `∫_{s-3}^{1} capPenaltyDeriv s r · 1_{r < dist(p, cᵢ)} dr`,
+   swapping integrals by Tonelli, and applying `VoronoiShell.volume_outerShell_le` reduces the total
+   collision penalty to an exact rational function `6 * shellPenaltyIntegral s`. At `s = 35 / 9`,
+   `6 * shellPenaltyIntegral (35 / 9) = 2773 / 68040`, giving the closed-form factor
+   `(36 / 35)³ * (65267 / 68040) = 1566408 / 1500625`.
+
+## Module Map
+
+| File | Role |
+| :--- | :--- |
+| `Defs.lean` | General-`d` `UnitBallCoveringRatio`, `radoUnitBallConstant`, 3D/4D ball volumes, `f(B^d) ≤ 2⁻ᵈ`, scaling & open-ball corollaries |
+| `QuaternionRotation.lean` | Quaternion algebra on `ℝ⁴`, left/right unit-quaternion isometries, `quatRotMap`, `ℝ⁴ ≃ᵐ ℝ² × ℝ²`, and exact `volume_b4_cap_eq` |
+| `FCCLattice.lean` | Shrunken FCC lattice `fccEquiv`, determinant `s³ / √2`, 12 kissing vectors, and exact 1D Voronoi-shell bound `sum_lintegral_voronoi_capPenalty_le` |
+| `MainBound.lean` | Parametric 3D bound `unitBallCoveringRatio_3_of_spacing`, symbolic bound at `s = 35 / 9`, explicit `9661 / 100000`, and `rado_3d_beats_fcc` |
+| `Questions.lean` | Proves `TruthMines.RadoDiskCovering.RadoUnitBalls3DBeatsFCC`, registers 2 settled explicit-bound questions and 2 open follow-up questions in `#frontier` |
+
+## Open Follow-Up Questions
+
+- `RadoUnitBalls4DBeatsD4`: Does `f(B⁴)` strictly exceed the classical Blichfeldt–`D₄` Hurwitz
+  lattice bound `π² / 256 ≈ 0.038553`? (The quaternion norm-preservation and `B⁴` isometry lemmas
+  in `QuaternionRotation.lean` provide building blocks toward `SO(4)` averaging for `D₄`.)
+- `RadoUnitBalls3DStrictlyBelowEighth`: Does `f(B³) < 1 / 8` hold?
+
+## Prior-art check
+
+A prior-art search was conducted on `2026-12-01` (UTC) across all 8 venues of
+`tools/check_prior_art.py` (`upstream_prs_issues`, `github_issues`, `github_repositories`,
+`github_code`, `palomar`, `lefttosolve`, `arxiv`, `openalex`; unedited machine report in
+`experiments/rado-ball-covering/prior-work.md`), including queries for the primary survey authors
+and arXiv ID (`Dall'Ara Dumitrescu`, `2604.17509`), together with direct inspection of the primary
+literature (`Rado 1949 Theorem 10`, `Bereg–Dumitrescu–Jiang 2010`, `Dall'Ara–Dumitrescu
+arXiv:2604.17509v3` Section 6 & Section 7.2, `Xie–Ge arXiv:2608.09744v2` Theorem 1.4, and
+`Dall'Ara–Dumitrescu arXiv:2609.25288v2` Theorem 1.1):
+
+- **Machine check**: All 8 venues returned `ok`. The matched items in `prior-work.md` are the two
+  high-dimensional ball papers (`arXiv:2609.25288` by Dall'Ara–Dumitrescu and `arXiv:2608.09744` by
+  Xie–Ge) plus 5 `github_code` references to `2604.17509` (cube covering `F(Q^d) < 2⁻ᵈ` in
+  `1337isnot1337/solved-conjectures`, bibliography entries, and survey notes); none address
+  improving `f(B³) ≥ π / (24 √2)`.
+- **Literature comparison**: At `d = 3`, the classical Blichfeldt–FCC bound `π / (24 √2) ≈ 0.092560`
+  strictly exceeds Vitali's greedy bound (`1 / 27 ≈ 0.037037`), Xie–Ge's combinatorial bound
+  (`2 / 35 ≈ 0.057143`, `arXiv:2608.09744v2` Theorem 1.4), and Dall'Ara–Dumitrescu's exponential
+  high-dimensional bound (`(8 + (5 + 2√3)^(3/2))⁻¹ ≈ 0.030652`, `arXiv:2609.25288v2` Theorem 1.1).
+  No prior proof or Lean 4 formalization improving `f(B³) ≥ π / (24 √2)` was found in indexed
+  public venues as of `2026-12-01` (as with any registry search, this does not rule out unpublished
+  work).
+
+## Reproduce
+
+```sh
+lake build TruthMines
+python3 tools/verify_lean.py --json TruthMines/RadoBallCovering/Defs.lean
+python3 tools/verify_lean.py --json TruthMines/RadoBallCovering/QuaternionRotation.lean
+python3 tools/verify_lean.py --json TruthMines/RadoBallCovering/FCCLattice.lean
+python3 tools/verify_lean.py --json TruthMines/RadoBallCovering/MainBound.lean
+python3 tools/verify_lean.py --json TruthMines/RadoBallCovering/Questions.lean
+python3 tools/verify_lean.py --json --theorem TruthMines.RadoBallCovering.radoUnitBalls3DBeatsFCC_proved TruthMines/RadoBallCovering/Questions.lean
+python3 tools/verify_lean.py --json --theorem TruthMines.RadoBallCovering.radoUnitBalls3DSymbolicBound_proved TruthMines/RadoBallCovering/Questions.lean
+python3 tools/verify_lean.py --json --theorem TruthMines.RadoBallCovering.radoUnitBalls3D9661Div100000_proved TruthMines/RadoBallCovering/Questions.lean
+python3 tools/verify_lean.py --json --theorem TruthMines.RadoBallCovering.rado_3d_beats_fcc TruthMines/RadoBallCovering/MainBound.lean
+python3 tools/verify_lean.py --json --theorem TruthMines.RadoBallCovering.radoUnitBallConstant_3_le_eighth TruthMines/RadoBallCovering/MainBound.lean
+python3 tools/verify_lean.py --json --theorem TruthMines.RadoBallCovering.radoUnitBallConstant_le_inv_two_pow TruthMines/RadoBallCovering/Defs.lean
+python3 tools/check_records.py
+python3 -m mining
+printf "import TruthMines\n#frontier\n" > /tmp/frontier_check.lean && lake env lean /tmp/frontier_check.lean
+```

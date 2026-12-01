@@ -38,8 +38,8 @@ strictly improving Rado's 1949 bound by more than `+0.001675` (`+0.738%`, closin
 - `TruthMines/RadoDiskCovering/HexagonalLattice.lean`: Rotated hexagonal lattice `hexEquiv ℓ hℓ θ` with determinant `(√3 / 2) ℓ²`, exact quadratic-form norm `ℓ² (a² + a b + b²)`, second-shortest-vector separation (`16 < 3 ℓ²` forces every colliding pair to be one of the six shortest lattice steps `±w_k`), Borel collision sets with translation symmetry `volume (collisionSet c w) = volume (collisionSet c (-w))`, discrete-angle interval counting (`card_cos_ge_cos_le`), elementary cosine Taylor bound (`cos_alpha_le`), and telescoping `∑ √j` / summation-by-parts bounds.
 - `TruthMines/RadoDiskCovering/MainBound.lean`: Parametric `(M, K)` proof (`unitDiskCoveringRatio_of_param`) and instantiation at `ℓ₀ = 99 / 25`, `M = 100000`, `K = 1000000` proving `unitDiskCoveringRatio_571_2500`, `rado_1949_bound_lt_571_2500`, and `rado_unit_disks_beats_1949`.
 - `TruthMines/RadoDiskCovering/Questions.lean`: `@[open_question, search_keys ...]` frontier declarations:
-  - Settled: `DallAraDumitrescuOpenProblem2`, `RadoUnitDisksBeats1949`, `RadoUnitDisks571Div2500`, `VoronoiShellHomothety`.
-  - Open next questions: `RadoUnitDisksQuarterConjecture`, `RadoUnitBalls3DBeatsFCC`.
+  - Settled: `DallAraDumitrescuOpenProblem2`, `RadoUnitDisksBeats1949`, `RadoUnitDisks571Div2500`, `VoronoiShellHomothety`, and (in `TruthMines/RadoBallCovering/`) `RadoUnitBalls3DBeatsFCC`.
+  - Open next question: `RadoUnitDisksQuarterConjecture`.
 
 ## Proof architecture
 
@@ -62,7 +62,7 @@ A prior-art search was conducted on `2026-12-01` (UTC) across arXiv, OpenAlex, G
 ## Next open questions (`#frontier`)
 
 - `TruthMines.RadoDiskCovering.RadoUnitDisksQuarterConjecture`: Does `radoUnitDiskConstant = 1 / 4`? (Implied by the Bereg–Dumitrescu–Jiang conjecture `F(B²) = 1 / 4`; the current formally proved bracket is `[571 / 2500, 1 / 4] = [0.2284, 0.25]`.)
-- `TruthMines.RadoDiskCovering.RadoUnitBalls3DBeatsFCC`: Does `f(B³)` strictly exceed the classical Blichfeldt–FCC lattice lower bound `π / (24 √2) ≈ 0.092560`? (Heuristically, the same shrunken-FCC + Voronoi-homothety mechanism with rational spherical-cap areas yields `≈ 0.096619`.)
+- `TruthMines.RadoDiskCovering.RadoUnitBalls3DBeatsFCC`: **Now settled** in `TruthMines/RadoBallCovering/` (`radoUnitBalls3DBeatsFCC_proved`), establishing `π / (24 √2) < 9661 / 100000 ≤ 65267 π / (1500625 √2) ≤ f(B³) ≤ 1 / 8`.
 
 ## Reproduce
 

@@ -17,4 +17,5 @@ import TruthMines.VossCycles.Questions
 import TruthMines.PermRootParity.Questions
 import TruthMines.ParitySeparatedPartitions.Questions
 import TruthMines.RadoDiskCovering.Questions
+import TruthMines.RadoBallCovering.Questions
 import TruthMines.CirculantEvenCycles.Questions
