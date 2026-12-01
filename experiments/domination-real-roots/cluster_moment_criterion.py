@@ -194,11 +194,41 @@ def tolerance_table(Ms):
     print("largest total T0(M) of the other leaf counts, for every composition:", row)
 
 
+def check_high_degree(rng, trials):
+    """Theorem 6: minimum leafless degree >= 2 * (sum of the distinct leaf counts) and a count >= 3."""
+    checked = 0
+    while checked < trials:
+        c = rng.randint(1, 3)
+        distinct = rng.sample((1, 2, 3, 4, 5, 6), rng.randint(1, 3))
+        if max(distinct) < 3:
+            continue
+        need = 2 * sum(distinct)
+        n = rng.randint(need, need + 4)
+        leaves = [rng.choice(distinct) for _ in range(n)]
+        cluster_adj = [set(j for j in range(c) if j != i) for i in range(c)]
+        carrier_adj = [set(range(n)) for _ in range(c)]
+        if min(len(cluster_adj[i]) + len(carrier_adj[i]) for i in range(c)) < need:
+            continue
+        factor, _ = cluster_factor(cluster_adj, carrier_adj, leaves)
+        N = sum(set(leaves)) + 1
+        p = [pari.poldegree(factor)] + power_sums(factor, 2 * N - 2)
+        product = (1 + x) ** c * functools.reduce(operator.mul, [f(m) for m in leaves], pari(1))
+        q = [pari.poldegree(product)] + power_sums(product, 2 * N - 2)
+        assert p == q, (c, leaves)
+        H = pari.matrix(N, N, [p[i + j] for i in range(N) for j in range(N)])
+        assert min(pari.polroots(pari.charpoly(H)), key=lambda r: float(pari.real(r))).real() < 0
+        assert real_roots(factor) < pari.poldegree(factor), (c, leaves)
+        checked += 1
+    print(f"Theorem 6: {checked} clusters, power sums up to order 2N-2 shared with the product, "
+          f"Hankel matrix not positive semidefinite, non-real root by Sturm")
+
+
 def main():
     rng = random.Random(6)
     check_factor(rng, 300)
     check_power_sums(rng, 400)
     tolerance_table(range(4, 31))
+    check_high_degree(rng, 60)
 
 
 if __name__ == "__main__":

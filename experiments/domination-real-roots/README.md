@@ -118,7 +118,10 @@ four small cases with non-real roots. `low_degree_leafless_vertex.py` checks
 it. A fifth theorem applies the same test to clusters of any size whose
 leafless vertices have degree at least 4: the cluster factor shares its
 first power sums with a product, and an explicit inequality in the leaf
-counts forces a non-real root. `cluster_moment_criterion.py` checks it.
+counts forces a non-real root. A sixth theorem uses Hermite's theorem on a
+larger Hankel matrix: a cluster with a carrier of three or more leaves has a
+non-real root once its leafless vertices have degree at least twice the sum
+of the distinct leaf counts. `cluster_moment_criterion.py` checks both.
 
 ## Method
 
