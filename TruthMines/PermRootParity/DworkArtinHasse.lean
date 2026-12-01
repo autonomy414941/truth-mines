@@ -589,8 +589,6 @@ theorem isPIntegral_formalExp_p_smul_X_pow {p : ℕ} (hp : p.Prime) {α : ℚ}
         rw [hpk]
         field_simp [hp_ne, hfac_ne]
       rw [hrew]
-      have hfrac_ne : (p : ℚ) ^ (k - 1) / (Nat.factorial k : ℚ) ≠ 0 :=
-        div_ne_zero (pow_ne_zero (k - 1) hp_ne) hfac_ne
       have hfrac_int : IsPIntegral p ((p : ℚ) ^ (k - 1) / (Nat.factorial k : ℚ)) := by
         rw [isPIntegral_iff_padicValRat_nonneg,
           padicValRat.div (pow_ne_zero (k - 1) hp_ne) hfac_ne,
