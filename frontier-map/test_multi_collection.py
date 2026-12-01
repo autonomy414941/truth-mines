@@ -112,6 +112,19 @@ class ExternalCollectionsTests(unittest.TestCase):
         self.assertEqual(by_id["mo-201"]["area"], "nt.number-theory")
         self.assertEqual(rows, sorted(rows, key=lambda r: (r["collection"], r["id"])))
 
+        with_proofs = extract_external_targets(
+            extra_data,
+            curated_data,
+            stackexchange_data,
+            override_entries=overrides + [{"id": "erdos-671", "status": "claimed"}],
+            proof_names={"erdos-671", "mo-201"},
+            stackexchange_limit=1,
+        )
+        by_id_proofs = {row["id"]: row for row in with_proofs}
+        self.assertEqual(by_id_proofs["erdos-671"]["oma_override"], "solved")
+        self.assertEqual(by_id_proofs["mo-201"]["oma_override"], "solved")
+        self.assertEqual(by_id_proofs["wpc-log-rank"]["oma_override"], "open")
+
     def test_summarize_collections_counts_flagged_and_unflagged_open(self):
         external_rows = [
             {"id": "a", "collection": "Curated conjectures", "oma_override": "claimed"},

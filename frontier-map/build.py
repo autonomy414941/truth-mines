@@ -563,6 +563,7 @@ def extract_external_targets(
     curated_data,
     stackexchange_data,
     override_entries=(),
+    proof_names=(),
     stackexchange_limit=DEFAULT_STACKEXCHANGE_LIMIT,
 ):
     """Normalize non-Formal-Conjectures open problems from lefttosolve2/open-math-agents."""
@@ -571,19 +572,23 @@ def extract_external_targets(
         for entry in override_entries
         if isinstance(entry, dict) and entry.get("id") and entry.get("status")
     }
+    normalized_proofs = {_normalize_decl(name) for name in proof_names if name}
     rows_by_id = {}
 
     def record(pid, collection, title, area, url):
         pid = _clean_text(pid)
         if not pid or pid in rows_by_id:
             return
+        status = override_by_id.get(pid.lower(), "")
+        if _normalize_decl(pid) in normalized_proofs:
+            status = _prefer_status(status, "solved")
         rows_by_id[pid] = {
             "id": pid,
             "collection": _clean_text(collection) or "Other",
             "title": _clean_text(title) or pid,
             "area": _clean_text(area),
             "url": _clean_text(url),
-            "oma_override": override_by_id.get(pid.lower(), ""),
+            "oma_override": status,
             "source_registry": REGISTRY,
         }
 
@@ -678,12 +683,14 @@ def build_external_collections(
     curated_data = json.loads((data_dir / "sources" / "curated.json").read_text(encoding="utf-8"))
     stackexchange_data = json.loads((data_dir / "sources" / "stackexchange.json").read_text(encoding="utf-8"))
     override_entries = load_oma_status_overrides(oma_cache=oma_cache)
+    proof_names = load_oma_proof_names(oma_cache=oma_cache)
 
     external_rows = extract_external_targets(
         extra_data,
         curated_data,
         stackexchange_data,
         override_entries=override_entries,
+        proof_names=proof_names,
         stackexchange_limit=stackexchange_limit,
     )
     collection_rows = summarize_collections(fc_open_now, fc_flagged, external_rows)
