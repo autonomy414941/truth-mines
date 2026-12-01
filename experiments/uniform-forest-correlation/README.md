@@ -32,6 +32,8 @@ The [Open Problem Garden problem](https://www.openproblemgarden.org/op/negative_
 
 On December 1, 2026, a supplementary web search found Schubr's November 26 preprint. It proves the weighted inequality and the common-cycle equality criterion for incident edges in arbitrary graphs and for pairs added across a three-terminal interface. Its bounded-component computations concern the three-terminal replacement problem. See [Theorem 1 and Lemma A.5](https://research.luminaryoddities.org/negative-edge-correlation-three-terminal-forest-interface/v/10). Huang's [Theorem 2.2](https://arxiv.org/abs/2311.00965v1) treats small common weights on sufficiently large complete graphs. The proof in [Small edge weights and subdivisions](SMALL-WEIGHTS.md) gives an explicit small-weight region for every fixed graph and an application to uniform forests.
 
+The [total-activity bound](TOTAL-ACTIVITY.md) proves the same sign and common-cycle criterion at arbitrary order when the unmarked activities sum to less than \(1/40\). It gives a logarithmic sufficient subdivision length for a uniform forest on any subdivided base graph.
+
 ## How the census works
 
 Write \(Z(G)\) for the number of forests. Inclusion and exclusion of the two marked edges gives
