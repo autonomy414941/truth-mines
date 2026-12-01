@@ -1,0 +1,69 @@
+# Weighted forests of the cube
+
+Give each edge \(g\) of the three-dimensional cube a positive activity \(x_g\), and give each forest \(F\) probability proportional to \(\prod_{g\in F} x_g\).
+
+**Theorem.** If all edge activities are at most three, then every pair of distinct edges has strictly negative covariance. The same holds when all activities have a common positive value. For incident edges and for parallel edges in a common face, strict negative covariance holds for arbitrary positive activities. For a fixed pair, either condition on the activities concerns only the background edges.
+
+**Corollary.** Every subdivision of the cube has strictly negative covariance for every pair of distinct edges under the uniform forest measure. This also holds when the subdivided graph has positive edge activities at most three, or whenever each path replacing a cube edge has effective activity at most three in the formula below.
+
+## Integer coefficient certificate
+
+For marked edges \(e,f\), let \(F_{ab}\) be the forest generating polynomial in the ten background variables with the marked edges required to have indicators \(a,b\). Exclude the weights of the marks from these polynomials. Let \(Z=F_{00}+x_eF_{10}+x_fF_{01}+x_ex_fF_{11}\). Expanding the covariance gives
+
+\[
+\operatorname{Cov}(\mathbf 1_e,\mathbf 1_f)
+=-\frac{x_e x_f}{Z^2}\Delta,
+\qquad
+\Delta=F_{10}F_{01}-F_{00}F_{11}.
+\]
+
+Every variable has degree at most two in \(\Delta\). Over an interval \([l,h]\), substitute \(x=(lu+hv)/(u+v)\) and multiply by \((u+v)^2\). A coefficient triple \((a,b,c)\) for \(1,x,x^2\) becomes
+
+\[
+(a+lb+l^2c,\quad 2a+(l+h)b+2lhc,\quad a+hb+h^2c)
+\]
+
+for \(u^2,uv,v^2\). Applying this operation along all ten variables gives a polynomial in the ten pairs \((u_g,v_g)\). The verifier checks that every coefficient is nonnegative and that the coefficient of \(\prod_g v_g^2\), which equals \(\Delta(h_1,\ldots,h_{10})\), is positive. For \(l_g<x_g\le h_g\) take \(u_g=h_g-x_g\) and \(v_g=x_g-l_g>0\). The positive term survives because every \(v_g\) is positive. Dividing by the positive denominators gives \(\Delta>0\).
+
+Label the cube vertices by the integers 0 through 7 in binary. Edges join vertices differing in one bit. The verifier uses coordinate permutations and binary translations to partition the 66 unordered pairs, with the first edge fixed at `01` in the representatives. The table gives the background edges whose intervals are split into \((0,1]\) and \((1,3]\). Each of the other edges has interval \((0,3]\).
+
+| Second edge | Pair type | Orbit size | Split edges | \(\Delta(3,\ldots,3)\) |
+| --- | --- | ---: | --- | ---: |
+| `02` | Incident | 24 | None | 9,328,862,916 |
+| `23` | Parallel in a common face | 12 | None | 6,726,754,116 |
+| `67` | Opposite parallel | 6 | `23`, `45` | 1,638,185,796 |
+| `26` | Skew | 24 | `02` | 857,553,156 |
+
+For the first two rows, the verifier also checks that the original coefficients of \(\Delta\) are nonnegative and one is positive. For a common background activity \(s>0\), monomials of total degree \(k\) become \(s^k\). The verifier groups coefficients by total degree and checks that the resulting univariate polynomial has nonnegative coefficients and a positive coefficient in all four rows.
+
+The verifier constructs the four sectors by enumerating the \(2^{12}\) edge sets and rejecting any set that closes a cycle in union-find. It encodes a monomial by its exponent vector in base three, so the two products are computed by adding array indices. For each representative it checks the full arrays over the integers. The script uses only the Python standard library.
+
+```sh
+python3 experiments/uniform-connected-subgraphs/verify_cube_forests.py
+```
+
+## Subdividing the edges
+
+Start with independent edge selections on the subdivision, with probabilities \(r_i=x_i/(1+x_i)\), then condition on the selected set being a forest. For a path \(P\) replacing a cube edge, let \(Y_P\) indicate that every edge on it was selected, and put \(t_P=\prod_{i\in P}r_i\). A cycle in the subdivision uses entire replacement paths. Consequently the vector \(Y\) under the conditioned law is a weighted forest on the cube with effective activities
+
+\[
+\frac{t_P}{1-t_P}
+=\frac{\prod_{i\in P} x_i}{\prod_{i\in P}(1+x_i)-\prod_{i\in P} x_i}.
+\]
+
+An effective activity is at most each activity on its path, since \(t_P\le r_i\). The formula is the usual series reduction for the weighted forest measure. [Huang, Lemma 6.3](https://arxiv.org/html/2311.00965v1#S6)
+
+Given \(Y\), selections on separate paths are independent. On path \(P\), the conditional expectation of the indicator \(X_i\) of edge \(i\) is \(q_i+(1-q_i)Y_P\), where \(q_i=(r_i-t_P)/(1-t_P)<1\). Thus for edges on different paths \(P,Q\), the covariance is \((1-q_i)(1-q_j)\operatorname{Cov}(Y_P,Y_Q)\), which is strictly negative under the effective activity bound.
+
+For distinct edges \(i,j\) on one path \(P\), write \(t=t_P\) and \(p=\Pr(Y_P=1)\) under the forest law. Given \(Y_P=0\), the probability that both edges are selected is \((r_ir_j-t)/(1-t)\). Substituting this and the individual probabilities into the covariance gives
+
+\[
+\operatorname{Cov}(X_i,X_j)
+=\frac{(1-p)(p-t)(1-r_i)(1-r_j)}{(1-t)^2}.
+\]
+
+The cube edge corresponding to \(P\) is on a cycle. In the independent law on the cube, setting \(Y_P=1\) can only decrease the probability of being a forest, and it decreases it strictly. Selecting just the other edges of a cycle through \(P\) has positive probability and gives a forest exactly when \(Y_P=0\). Therefore conditioning on a forest makes \(p<t\), and the covariance is strictly negative. This proves the corollary.
+
+## Relation to earlier work
+
+Erickson reports a verification of a prescribed cycle-square identity on the cube. The skew pair has a coefficient obstruction to that identity, described in the [cube obstruction](FOREST-SQUARES.md#a-coefficient-obstruction-on-the-cube). The coefficient certificate above applies directly to the Rayleigh difference. The case of unrestricted activities for opposite parallel and skew pairs remains open in this calculation. [Erickson, Conjecture 1.3](https://ajc.maths.uq.edu.au/pdf/52/ajc_v52_p075.pdf#page=3), [Çiçeksiz and Ravichandran, Conjecture 1.3](https://arxiv.org/html/2610.00549v1)

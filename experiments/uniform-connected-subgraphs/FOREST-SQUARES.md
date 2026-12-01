@@ -71,3 +71,5 @@ python3 experiments/uniform-connected-subgraphs/verify_sign_obstruction.py
 ```
 
 This contradicts Erickson's report that the cube was verified for this identity. The contradiction uses the common sign within each cycle group and its unit square. It leaves the existence of an unrestricted monomial-weighted sum of squares and the sign of the covariance for this cube pair at arbitrary weights open here. [Erickson, p. 77](https://ajc.maths.uq.edu.au/pdf/52/ajc_v52_p075.pdf#page=3), [Çiçeksiz and Ravichandran, Conjecture 1.3](https://arxiv.org/html/2610.00549v1)
+
+An [integer coefficient certificate](CUBE-FORESTS.md) shows strict negative covariance for every cube pair when the background weights are at most three, including this skew pair.
