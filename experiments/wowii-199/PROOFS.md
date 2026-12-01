@@ -1,4 +1,4 @@
-# WOWII 199: statements proved in this session
+# WOWII 199: proved statements
 
 Notation. G finite simple graph, c(H) number of components, kappa vertex connectivity,
 t(G) order of a largest induced tree. A set S has surplus sigma if c(G-S) >= |S| + sigma.
