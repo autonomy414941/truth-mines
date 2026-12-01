@@ -61,6 +61,22 @@ non-zero residues.
   in steps smaller than the window. The integers escape this with valuations. Whether colourings of
   the residues can imitate valuations across the wrap-around is the heart of the question.
 
+## Reformulations found on 2026-12-01
+
+- Proved in [LOG-BOUND.md](LOG-BOUND.md): colourings whose classes avoid the condition against all
+  points of $\Omega$, not only against multiples of one triple, need $\log_2(p-2)$ colours. A bounded
+  colouring has to use the fact that the three members of a solution are multiples of the same triple.
+- Proved by a one-line substitution. For $Nx+Ny\equiv(N+1)z$ put $\varphi(t)=\chi((N+1)t)$ and
+  $\lambda=N/(N+1)$. A colouring $\chi$ is valid exactly when no Schur triple $x+y=w$ has
+  $\varphi(x)=\varphi(y)=\varphi(\lambda w)$. For $\lambda=1$ this is Schur's problem, which has no
+  bounded colouring; the question is how $\lambda\ne1$ helps.
+- A failed attempt, recorded so that it is not repeated. Take residues $g\delta$ for small integers
+  $g$ and colour $g$ by $\varphi(\lambda^{\lfloor\log_2 g\rfloor}g\delta)$. Two gaps in one dyadic block
+  and their sum would then give a forbidden triple, but the colouring by the parity of
+  $\lfloor\log_2 g\rfloor$ avoids all of these with two colours. Arguments that use only that the
+  equation is homogeneous cannot give a lower bound, because the integers have bounded colourings.
+  A lower bound has to use the wrap-around modulo $p$.
+
 ## Open steps
 
 1. Decide whether $Nx+Ny\equiv(N+1)z$ needs a number of colours that grows with $N$ when $p$ is
