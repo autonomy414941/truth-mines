@@ -23,6 +23,8 @@ The least strictly positive gap is \(3/11587216\), on graph6 `HCQrThn` at edges 
 
 [Grimmett and Winkler (2004)](https://doi.org/10.1002/rsa.20012) verified the two-edge inequality for all graphs on at most eight vertices and for nine vertices with at most 18 edges. The current census covers the remaining 19 through 36 edges and repeats the earlier nine-vertex range.
 
+The stronger weighted property is known for graphs on at most seven vertices and graphs with at most eleven edges. Erickson also shows that the all-graphs uniform conjecture implies the all-graphs weighted conjecture through graph replacements that can raise the order. See [Erickson (2008), Lemma 3.6.2 and Chapter 5](https://uwspace.uwaterloo.ca/items/fac5cdd5-a289-460d-969a-5f51d0c60793).
+
 The [Open Problem Garden problem](https://www.openproblemgarden.org/op/negative_association_in_uniform_forests) asks for the inequality at arbitrary order. The related open-math-agents contributions cover the acyclic host case, bridge elimination, and its factorization identity. See [the acyclic proof](https://github.com/lefttosolve2/open-math-agents/pull/130239), [the bridge reduction](https://github.com/lefttosolve2/open-math-agents/pull/120007), and [the bridge proof](https://github.com/lefttosolve2/open-math-agents/pull/120287). The [complete bipartite result](https://arxiv.org/abs/2610.36749v1) proves strict negativity in that family. The [wheel result](https://doi.org/10.1016/j.spl.2026.110960) gives another strict family. The [search record](prior-work.md) gives dates, queries, and matches.
 
 ## How the census works
@@ -57,5 +59,7 @@ python3 verify.py /tmp/forest-census /tmp/nine-vertices.csv
 `verify.py` uses Burnside's lemma to compute the number of graph isomorphism classes at every edge count. It builds all acyclic edge subsets directly for every graph on up to five vertices and for the 34 graphs selected as gap witnesses in the nine-vertex census. In the small census it also checks common-cycle membership by listing simple cycles.
 
 Use `--biconnected-only` to test edge pairs only on graphs with at least three vertices that stay connected after deleting any vertex. The input must still be the complete catalogue because an edge deletion can leave the biconnected class. Every pair in a larger graph either lies in a biconnected block or has zero covariance across blocks. If the preceding orders have been checked, only the biconnected graphs of the next order need new pair checks. `--workers N` shares the catalogue across workers and merges counts and witnesses in input order.
+
+For biconnected runs, pass `--biconnected-only` to `verify.py` to check every row against `geng -C`. At order ten the verifier counts each witness using contraction to force inclusion of a marked edge. It preserves the multiplicity of parallel edges created by contraction and computes tree counts by cuts. At smaller orders it checks the contractions against direct enumeration on graphs through five vertices and uses direct enumeration for the reported witnesses.
 
 The result is a computer-assisted finite census. It concerns pairs of distinct individual edges under the uniform measure. The general conjecture remains open.

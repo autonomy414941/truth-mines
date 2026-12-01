@@ -3,6 +3,7 @@
 
 import argparse
 import csv
+import re
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations
@@ -89,6 +90,7 @@ def verify_small(census, geng):
                 e_count = sum(bool(mask & (1 << e)) for mask in forests)
                 f_count = sum(bool(mask & (1 << f)) for mask in forests)
                 both = sum(bool(mask & (1 << e)) and bool(mask & (1 << f)) for mask in forests)
+                assert forests_after_contraction(n, edges, (e, f)) == both, (record, e, f)
                 gap = margin(len(forests), e_count, f_count, both)
                 row[1] += 1
                 row[2] += gap > 0
@@ -97,7 +99,7 @@ def verify_small(census, geng):
                 row[5] += gap != 0 and (e, f) not in common_cycle
 
         assert [[int(row[key]) for key in METRICS] for row in actual] == expected, n
-        print(f"order {n}: matched counts and pair classifications on {len(counts)} graphs")
+        print(f"order {n}: matched counts, two-edge contractions and pairs on {len(counts)} graphs")
 
 
 def partitions(n, minimum=1):
@@ -138,17 +140,94 @@ def unlabeled_graph_counts(n):
     return [count // factorial(n) for count in counts]
 
 
-def verify_witnesses(report, n):
+def biconnected_graph_counts(n, geng):
+    result = run([geng, "-C", "-u", "-v", str(n)], check=True, capture_output=True, text=True)
+    counts = [0] * (comb(n, 2) + 1)
+    for count, edges in re.findall(r"^>C (\d+) graphs with (\d+) edges$", result.stderr, re.M):
+        counts[int(edges)] = int(count)
+    generated = re.search(r"^>Z (\d+) graphs generated", result.stderr, re.M)
+    assert generated and 0 < sum(counts) == int(generated[1]), result.stderr
+    return counts
+
+
+def forests_after_contraction(n, edges, contracted=()):
+    """Count forests with the marked edges, keeping contracted parallel edges distinct."""
+    labels = list(range(n))
+    for i in contracted:
+        u, v = edges[i]
+        old, new = labels[u], labels[v]
+        labels = [new if label == old else label for label in labels]
+    compact = {label: index for index, label in enumerate(sorted(set(labels)))}
+    size = len(compact)
+    weights = [[0] * size for _ in range(size)]
+    for u, v in edges:
+        a, b = compact[labels[u]], compact[labels[v]]
+        if a != b:
+            weights[a][b] += 1
+            weights[b][a] += 1
+
+    limit = 1 << size
+    crossing = [[0] * limit for _ in range(size)]
+    for v, row in enumerate(crossing):
+        for subset in range(1, limit):
+            bit = subset & -subset
+            row[subset] = row[subset ^ bit] + weights[v][bit.bit_length() - 1]
+    trees = [0] * limit
+    forests = [1] + [0] * (limit - 1)
+    for subset in range(1, limit):
+        root_bit = subset & -subset
+        rest = subset ^ root_bit
+        if not rest:
+            trees[subset] = 1
+        else:
+            root = root_bit.bit_length() - 1
+            second_bit = rest & -rest
+            free = rest ^ second_bit
+            extra = free
+            while True:
+                side = extra | second_bit
+                trees[subset] += trees[side] * trees[subset ^ side] * crossing[root][side]
+                if not extra:
+                    break
+                extra = (extra - 1) & free
+
+        outside = rest
+        while True:
+            forests[subset] += trees[subset ^ outside] * forests[outside]
+            if not outside:
+                break
+            outside = (outside - 1) & rest
+    return forests[-1]
+
+
+def witness_counts(n, edges, e, f):
+    if n <= 9:
+        counts = [0, 0, 0, 0]
+        for mask in forest_masks(n, edges):
+            counts[bool(mask & (1 << e)) + 2 * bool(mask & (1 << f))] += 1
+        return counts
+    total = forests_after_contraction(n, edges)
+    with_e = forests_after_contraction(n, edges, (e,))
+    with_f = forests_after_contraction(n, edges, (f,))
+    with_both = forests_after_contraction(n, edges, (e, f))
+    return [total - with_e - with_f + with_both, with_e - with_both, with_f - with_both, with_both]
+
+
+def verify_witnesses(report, n, geng, biconnected_only):
     best = None
     checked = 0
     with report.open() as stream:
         rows = list(csv.DictReader(stream))
-        totals = unlabeled_graph_counts(n)
+        totals = biconnected_graph_counts(n, geng) if biconnected_only else unlabeled_graph_counts(n)
         assert [int(row["edges"]) for row in rows] == list(range(len(totals)))
         assert [int(row["graphs"]) for row in rows] == totals
-        print(f"order {n}: all edge-count totals match Burnside's lemma")
+        reference = "geng -C" if biconnected_only else "Burnside's lemma"
+        print(f"order {n}: all edge-count totals match {reference}")
         for row in rows:
             assert int(row["pairs"]) == int(row["graphs"]) * comb(int(row["edges"]), 2), row
+            assert all(int(row[key]) == 0 for key in METRICS[3:]), row
+            if biconnected_only:
+                assert row["positive"] == row["pairs"], row
             record = row["witness_graph6"]
             if not record:
                 assert int(row["positive"]) + int(row["negative"]) == 0, row
@@ -156,12 +235,10 @@ def verify_witnesses(report, n):
             order, edges = read_graph6(record)
             assert order == n, row
             assert len(edges) == int(row["edges"]), row
-            e, f = (1 << edges.index(tuple(map(int, row[key].split("-"))))
+            e, f = (edges.index(tuple(map(int, row[key].split("-"))))
                     for key in ("edge_e", "edge_f"))
             assert e != f, row
-            counts = [0, 0, 0, 0]
-            for mask in forest_masks(n, edges):
-                counts[bool(mask & e) + 2 * bool(mask & f)] += 1
+            counts = witness_counts(n, edges, e, f)
             total = sum(counts)
             gap = counts[1] * counts[2] - counts[0] * counts[3]
             assert total == int(row["witness_forests"]), row
@@ -170,7 +247,8 @@ def verify_witnesses(report, n):
             if best is None or value < best[0]:
                 best = (value, record, row["edge_e"], row["edge_f"], counts)
             checked += 1
-    print(f"{checked} reported witnesses match direct enumeration")
+    method = "direct enumeration" if n <= 9 else "contraction and tree cuts"
+    print(f"{checked} reported witnesses match {method}")
     print(f"least nonzero margin and its witness: {best}")
 
 
@@ -180,9 +258,10 @@ def main():
     parser.add_argument("report", type=Path)
     parser.add_argument("--order", type=int, default=9)
     parser.add_argument("--geng", default="nauty-geng")
+    parser.add_argument("--biconnected-only", action="store_true")
     args = parser.parse_args()
     verify_small(args.census, args.geng)
-    verify_witnesses(args.report, args.order)
+    verify_witnesses(args.report, args.order, args.geng, args.biconnected_only)
 
 
 if __name__ == "__main__":
