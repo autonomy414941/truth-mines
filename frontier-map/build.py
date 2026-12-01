@@ -33,11 +33,14 @@ import argparse
 import collections
 import csv
 import datetime
+import http.client
 import json
+import os
 import re
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -54,7 +57,10 @@ OMA_SPARSE_PATHS = (
     "/data/sources/curated.json",
     "/data/sources/stackexchange.json",
 )
-PALOMAR = "https://data.palomar-registry.org/api/v1/results?q=frontier-map-count-only"
+PALOMAR_HOST = "data.palomar-registry.org"
+PALOMAR_RESULTS_PATH = "/api/v1/results"
+PALOMAR = f"https://{PALOMAR_HOST}{PALOMAR_RESULTS_PATH}?q=frontier-map-count-only"
+STATUS_PRIORITY = {"solved": 3, "claimed": 2}
 MIRROR = re.compile(r"\bmirror of\b|\bcopy of\b|\bextracted from\b|\bpreserved exactly\b|\bas released on\b"
                     r"|[’']s claimed proof\b", re.I)
 SOFTWARE = re.compile(r"\bcompiler\b|\bCPython\b|\bgenerate .* code\b|\btranslate \w+ functions\b"
@@ -287,12 +293,198 @@ def load_oma_status_overrides(oma_cache=None):
             return []
 
 
-def oma_status_overrides(open_records, entries=None, oma_cache=None):
-    """Match open declarations against lefttosolve2/open-math-agents data/status_overrides.json."""
+def _normalize_decl(name):
+    """Strip Lean guillemets («...») so declarations match OMA proofs/ filenames and Palomar theorem_names."""
+    return str(name or "").replace("«", "").replace("»", "").strip()
+
+
+def _prefer_status(current, candidate):
+    """Choose the higher-precedence status ('solved' > 'claimed' > other non-empty)."""
+    if not candidate:
+        return current
+    if not current:
+        return candidate
+    if STATUS_PRIORITY.get(candidate, 1) > STATUS_PRIORITY.get(current, 1):
+        return candidate
+    return current
+
+
+def load_oma_proof_names(oma_cache=None):
+    """List accepted proof declaration stems from lefttosolve2/open-math-agents proofs/*.lean without fetching blobs."""
+    paths = []
+    if oma_cache is not None and (Path(oma_cache) / ".git").exists():
+        try:
+            paths = git(oma_cache, "ls-tree", "-r", "--name-only", "HEAD", "proofs").splitlines()
+        except Exception:
+            paths = []
+    elif oma_cache is not None and (Path(oma_cache) / "proofs").is_dir():
+        paths = [
+            f"proofs/{p.name}"
+            for p in (Path(oma_cache) / "proofs").iterdir()
+            if p.is_file()
+        ]
+    else:
+        try:
+            root_tree = json.loads(
+                subprocess.run(
+                    ["gh", "api", f"repos/{REGISTRY}/git/trees/main"],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                    timeout=20,
+                ).stdout
+            )
+            proofs_sha = next(
+                (
+                    item["sha"]
+                    for item in root_tree.get("tree", [])
+                    if item.get("path") == "proofs" and item.get("type") == "tree"
+                ),
+                None,
+            )
+            if proofs_sha:
+                sub_tree = json.loads(
+                    subprocess.run(
+                        ["gh", "api", f"repos/{REGISTRY}/git/trees/{proofs_sha}"],
+                        check=True,
+                        capture_output=True,
+                        text=True,
+                        timeout=30,
+                    ).stdout
+                )
+                paths = [
+                    f"proofs/{item['path']}"
+                    for item in sub_tree.get("tree", [])
+                    if item.get("type") == "blob"
+                ]
+        except Exception:
+            paths = []
+
+    stems = set()
+    for p in paths:
+        if p.startswith("proofs/") and p.endswith(".lean") and p.count("/") == 1:
+            stems.add(_normalize_decl(p[len("proofs/"):-len(".lean")]))
+    return stems
+
+
+def _compact_palomar_entry(entry):
+    return {
+        "id": str(entry.get("id") or ""),
+        "status": str(entry.get("status") or ""),
+        "title": str(entry.get("title") or ""),
+        "theorem_names": list((entry.get("formalization") or {}).get("theorem_names") or []),
+        "repository": str((entry.get("source") or {}).get("repository") or ""),
+    }
+
+
+def load_palomar_results(palomar_cache=None):
+    """Fetch Palomar Registry entries via cursor pagination, caching by (revision, release) when palomar_cache is given."""
+    cached_payload = None
+    if palomar_cache is not None and Path(palomar_cache).is_file():
+        try:
+            cached_payload = json.loads(Path(palomar_cache).read_text(encoding="utf-8"))
+        except Exception:
+            cached_payload = None
+
+    headers = {"Accept": "application/json", "User-Agent": "frontier-map-builder"}
+    conn = None
+    try:
+        conn = http.client.HTTPSConnection(PALOMAR_HOST, timeout=20)
+        conn.request("GET", PALOMAR_RESULTS_PATH, headers=headers)
+        resp = conn.getresponse()
+        if resp.status != 200:
+            raise RuntimeError(f"Palomar API returned HTTP {resp.status}")
+        page = json.loads(resp.read().decode("utf-8"))
+        revision = page.get("revision")
+        release = page.get("release")
+
+        if (
+            isinstance(cached_payload, dict)
+            and cached_payload.get("revision") == revision
+            and cached_payload.get("release") == release
+            and isinstance(cached_payload.get("entries"), list)
+        ):
+            return cached_payload["entries"]
+
+        entries = [_compact_palomar_entry(e) for e in (page.get("entries") or []) if isinstance(e, dict)]
+        cursor = page.get("next")
+        while cursor:
+            path = f"{PALOMAR_RESULTS_PATH}?cursor={urllib.parse.quote(str(cursor), safe='')}"
+            conn.request("GET", path, headers=headers)
+            resp = conn.getresponse()
+            if resp.status != 200:
+                raise RuntimeError(f"Palomar API pagination returned HTTP {resp.status}")
+            page = json.loads(resp.read().decode("utf-8"))
+            entries.extend(_compact_palomar_entry(e) for e in (page.get("entries") or []) if isinstance(e, dict))
+            cursor = page.get("next")
+
+        if palomar_cache is not None:
+            cache_path = Path(palomar_cache)
+            cache_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = cache_path.parent / f".{cache_path.name}.tmp.{os.getpid()}"
+            try:
+                tmp.write_text(
+                    json.dumps({"revision": revision, "release": release, "entries": entries}),
+                    encoding="utf-8",
+                )
+                os.replace(tmp, cache_path)
+            finally:
+                if tmp.exists():
+                    tmp.unlink()
+        return entries
+    except Exception:
+        if isinstance(cached_payload, dict) and isinstance(cached_payload.get("entries"), list):
+            return cached_payload["entries"]
+        return []
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def _palomar_theorem_set(palomar_entries):
+    """Extract normalized exact theorem names from registered Palomar Registry entries."""
+    theorems = set()
+    for entry in palomar_entries or ():
+        if not isinstance(entry, dict):
+            continue
+        status = str(entry.get("status") or "").strip().lower()
+        if status and status != "registered":
+            continue
+        names = entry.get("theorem_names")
+        if names is None:
+            names = (entry.get("formalization") or {}).get("theorem_names")
+        for tn in names or ():
+            norm = _normalize_decl(tn)
+            if norm:
+                theorems.add(norm)
+    return theorems
+
+
+def oma_status_overrides(
+    open_records,
+    entries=None,
+    oma_cache=None,
+    proof_names=None,
+    palomar_entries=None,
+    palomar_cache=None,
+):
+    """Match open declarations against OMA status_overrides.json, OMA merged proofs/*.lean, and Palomar Registry."""
+    live_mode = entries is None
     if entries is None:
         entries = load_oma_status_overrides(oma_cache=oma_cache)
-        if not entries:
-            return {}
+    if proof_names is None:
+        if live_mode or oma_cache is not None:
+            proof_names = load_oma_proof_names(oma_cache=oma_cache)
+        else:
+            proof_names = ()
+    if palomar_entries is None:
+        if live_mode:
+            palomar_entries = load_palomar_results(palomar_cache=palomar_cache)
+        else:
+            palomar_entries = ()
+
+    normalized_proofs = {_normalize_decl(p) for p in proof_names if _normalize_decl(p)}
+    palomar_theorems = _palomar_theorem_set(palomar_entries)
 
     haystacks = [
         (
@@ -306,30 +498,39 @@ def oma_status_overrides(open_records, entries=None, oma_cache=None):
                 ]
             ).lower(),
         )
-        for entry in entries
+        for entry in (entries or ())
         if isinstance(entry, dict) and entry.get("status")
     ]
 
     matched = {}
     for r in open_records:
         decl = r["declaration"]
-        stem = Path(r["path"]).stem
-        source = r["source"]
-        patterns = [re.compile(rf"(?<![a-z0-9_]){re.escape(decl.lower())}(?![a-z0-9_])")]
-        if source == "OEIS" and stem.isdigit():
-            num_int = int(stem)
-            patterns.append(re.compile(rf"(?<![a-z0-9])a0*{num_int}(?!\d)"))
-        elif source == "ErdosProblems" and stem.isdigit():
-            num_int = int(stem)
-            patterns.append(re.compile(rf"(?<![a-z0-9])erd[oőö]s[\s_-]*(?:problem[\s_#-]*)?{num_int}(?!\d)"))
-        elif source == "Arxiv":
-            m_arxiv = re.search(r"(\d{4}\.\d{4,5})", r["path"])
-            if m_arxiv:
-                patterns.append(re.compile(rf"(?<!\d){re.escape(m_arxiv.group(1))}(?!\d)"))
-        for status, text in haystacks:
-            if any(p.search(text) for p in patterns):
-                matched[decl] = status
-                break
+        norm_decl = _normalize_decl(decl)
+        status_out = ""
+
+        if norm_decl in normalized_proofs or norm_decl in palomar_theorems:
+            status_out = _prefer_status(status_out, "solved")
+
+        if status_out != "solved" and haystacks:
+            stem = Path(r["path"]).stem
+            source = r["source"]
+            patterns = [re.compile(rf"(?<![a-z0-9_]){re.escape(decl.lower())}(?![a-z0-9_])")]
+            if source == "OEIS" and stem.isdigit():
+                num_int = int(stem)
+                patterns.append(re.compile(rf"(?<![a-z0-9])a0*{num_int}(?!\d)"))
+            elif source == "ErdosProblems" and stem.isdigit():
+                num_int = int(stem)
+                patterns.append(re.compile(rf"(?<![a-z0-9])erd[oőö]s[\s_-]*(?:problem[\s_#-]*)?{num_int}(?!\d)"))
+            elif source == "Arxiv":
+                m_arxiv = re.search(r"(\d{4}\.\d{4,5})", r["path"])
+                if m_arxiv:
+                    patterns.append(re.compile(rf"(?<!\d){re.escape(m_arxiv.group(1))}(?!\d)"))
+            for status, text in haystacks:
+                if any(p.search(text) for p in patterns):
+                    status_out = _prefer_status(status_out, status)
+
+        if status_out:
+            matched[decl] = status_out
     return matched
 
 
@@ -650,7 +851,8 @@ def build_collection(args):
         "new_solved": sum(1 for n, r in now.items() if n not in then and r["category"] == SOLVED),
     }
     oma_cache = args.oma_cache or (args.cache.parent / "open-math-agents")
-    if args.external_targets:
+    palomar_cache = args.cache.parent / "palomar-results.json"
+    if args.external_targets or args.targets:
         sync_oma_cache(oma_cache)
 
     unaimed_by_area = {}
@@ -660,7 +862,11 @@ def build_collection(args):
         aimed = aimed_pull_requests()
         open_now = sorted((r for r in now.values() if r["category"] == OPEN), key=lambda r: (r["source"], r["declaration"]))
         issues_map = aimed_issues(open_now)
-        oma_map = oma_status_overrides(open_now, oma_cache=oma_cache if oma_cache.exists() else None)
+        oma_map = oma_status_overrides(
+            open_now,
+            oma_cache=oma_cache if oma_cache.exists() else None,
+            palomar_cache=palomar_cache,
+        )
         fc_flagged = sum(1 for status in oma_map.values() if status in ("claimed", "solved"))
         with open(args.out / "targets.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)

@@ -28,7 +28,7 @@ The builder writes these files to `data/`. Commit the result. The history of `da
 | `totals.csv` | Open and solved statements of the collection at both snapshots, plus external target counts |
 | `areas.csv` | The same counts for each area of the collection, with recent pull requests |
 | `flips.csv` | Every statement of the collection that moved from open to solved |
-| `targets.csv` | Every open statement of the collection, whether it was added in the window, open pull requests aimed at its file, matching open issues, and any `lefttosolve2/open-math-agents` status override |
+| `targets.csv` | Every open statement of the collection, whether it was added in the window, open pull requests aimed at its file, matching open issues, and any external status override from `lefttosolve2/open-math-agents` (`data/status_overrides.json` and merged `proofs/*.lean`) or the Palomar Registry (`theorem_names`) |
 | `collections.csv` | Side-by-side summary of `google-deepmind/formal-conjectures` and each unformalized open-problem collection tracked from `lefttosolve2/open-math-agents` |
 | `external-targets.csv` | Non-Formal-Conjectures open problems from `lefttosolve2/open-math-agents` (`data/extra.json`, `data/sources/curated.json`, and top unaccepted MathOverflow questions from `data/sources/stackexchange.json`), tagged by collection and matched against `data/status_overrides.json` |
 | `repositories.csv` | The Lean repositories created in the window that have the most stars, each marked `mirror`, `software`, or `other` |
@@ -59,7 +59,7 @@ python3 frontier-map/refresh.py --mode mentions-only --dry-run
 
 ## Choosing a target
 
-`targets.csv` gives, for each open statement of the collection, the number of open pull requests aimed at its file (`open_pull_requests`), the number of open upstream issues that reference its file or problem ID (`open_issues`), and any matching status in `lefttosolve2/open-math-agents` `data/status_overrides.json` (`oma_override`). A pull request aims at a file when it touches at most three problem files, so a bulk edit does not count.
+`targets.csv` gives, for each open statement of the collection, the number of open pull requests aimed at its file (`open_pull_requests`), the number of open upstream issues that reference its file or problem ID (`open_issues`), and any matching external status (`oma_override`) from `lefttosolve2/open-math-agents` (`data/status_overrides.json` and merged `proofs/*.lean`) or the Palomar Registry (`formalization.theorem_names`). A pull request aims at a file when it touches at most three problem files, so a bulk edit does not count.
 
 A row with `open_pull_requests` 0, `open_issues` 0, and an empty `oma_override` is still not guaranteed to be a free problem: active work can appear in closed pull request comments, in unindexed registry entries, or in external repositories and papers. Use these columns to filter out obvious collisions first, and always run `tools/check_prior_art.py` (which also inspects comments on matched upstream PRs/issues and queries OpenAlex alongside arXiv) before work starts.
 

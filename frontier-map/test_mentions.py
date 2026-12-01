@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from build import aimed_issues, main, mentions, oma_status_overrides, read_csv
+from build import aimed_issues, load_oma_proof_names, main, mentions, oma_status_overrides, read_csv
 from tools.check_prior_art import PriorArtHit, PriorArtReport, VenueResult
 
 
@@ -138,3 +138,126 @@ class TargetEnrichmentTests(unittest.TestCase):
         self.assertEqual(matched.get("OeisA251758.conjecture"), "solved")
         self.assertNotIn("OeisA25.conjecture", matched)
         self.assertEqual(matched.get("Arxiv.golomb"), "claimed")
+
+    def test_oma_status_overrides_matches_merged_proof_files_and_upgrades_claimed(self):
+        entries = [
+            {
+                "id": "mo-235893",
+                "status": "claimed",
+                "title": "Mathoverflow235893.mathoverflow_235893",
+                "summary": "Claimed externally.",
+                "sources": [],
+            },
+        ]
+        open_records = [
+            {
+                "declaration": "Mathoverflow235893.mathoverflow_235893",
+                "path": "FormalConjectures/Mathoverflow/235893.lean",
+                "source": "Mathoverflow",
+            },
+            {
+                "declaration": "Arxiv.«1701.08900».second_moment",
+                "path": "FormalConjectures/Arxiv/1701.08900/SecondMoment.lean",
+                "source": "Arxiv",
+            },
+            {
+                "declaration": "Arxiv.«2605.02731».dean_conjecture.variants.five",
+                "path": "FormalConjectures/Arxiv/2605.02731/DeanCycles.lean",
+                "source": "Arxiv",
+            },
+            {
+                "declaration": "LennonPittel.lennon_pittel_conjecture",
+                "path": "FormalConjectures/Paper/LennonPittelStableMatchings.lean",
+                "source": "Paper",
+            },
+        ]
+        with TemporaryDirectory() as tmp:
+            oma_cache = Path(tmp)
+            proofs_dir = oma_cache / "proofs"
+            proofs_dir.mkdir()
+            (proofs_dir / "Mathoverflow235893.mathoverflow_235893.lean").write_text("", encoding="utf-8")
+            (proofs_dir / "Arxiv.1701.08900.second_moment.lean").write_text("", encoding="utf-8")
+            (proofs_dir / "Arxiv.2605.02731.dean_conjecture.variants.five.lean").write_text("", encoding="utf-8")
+            # Subgoal decomposition file must not falsely mark the parent conjecture solved.
+            (proofs_dir / "LennonPittel.lennon_pittel_conjecture.R1.H1.lean").write_text("", encoding="utf-8")
+            (proofs_dir / "README.md").write_text("", encoding="utf-8")
+
+            proof_names = load_oma_proof_names(oma_cache=oma_cache)
+            self.assertIn("Arxiv.1701.08900.second_moment", proof_names)
+            self.assertNotIn("README", proof_names)
+
+            matched = oma_status_overrides(open_records, entries=entries, oma_cache=oma_cache)
+            self.assertEqual(matched.get("Mathoverflow235893.mathoverflow_235893"), "solved")
+            self.assertEqual(matched.get("Arxiv.«1701.08900».second_moment"), "solved")
+            self.assertEqual(matched.get("Arxiv.«2605.02731».dean_conjecture.variants.five"), "solved")
+            self.assertNotIn("LennonPittel.lennon_pittel_conjecture", matched)
+
+    def test_oma_status_overrides_matches_palomar_entries_without_false_positives(self):
+        entries = [
+            {
+                "id": "paper-lennon-pittel",
+                "status": "claimed",
+                "title": "LennonPittel.lennon_pittel_conjecture",
+                "summary": "",
+                "sources": [],
+            },
+        ]
+        palomar_entries = [
+            {
+                "id": "PALOMAR-2026-11-07-000001",
+                "status": "registered",
+                "title": "The Lennon-Pittel conjecture on random stable matchings",
+                "formalization": {"theorem_names": ["LennonPittel.lennon_pittel_conjecture"]},
+                "source": {"repository": "bocowgill/lennon-pittel"},
+            },
+            {
+                "id": "PALOMAR-2026-11-08-000002",
+                "status": "registered",
+                "title": "Compact entry shape with guillemets stripped",
+                "theorem_names": ["Arxiv.2501.03234.conjecture_4_4"],
+            },
+            {
+                "id": "PALOMAR-2026-11-08-000003",
+                "status": "registered",
+                "title": "Near-miss name should not match shorter declaration",
+                "formalization": {"theorem_names": ["Example.conjecture_extra"]},
+            },
+            {
+                "id": "PALOMAR-2026-11-08-000004",
+                "status": "withdrawn",
+                "title": "Withdrawn entry must be ignored",
+                "formalization": {"theorem_names": ["Example.withdrawn_conjecture"]},
+            },
+        ]
+        open_records = [
+            {
+                "declaration": "LennonPittel.lennon_pittel_conjecture",
+                "path": "FormalConjectures/Paper/LennonPittelStableMatchings.lean",
+                "source": "Paper",
+            },
+            {
+                "declaration": "Arxiv.«2501.03234».conjecture_4_4",
+                "path": "FormalConjectures/Arxiv/2501.03234/ArithmeticSumS.lean",
+                "source": "Arxiv",
+            },
+            {
+                "declaration": "Example.conjecture",
+                "path": "FormalConjectures/Other/Example.lean",
+                "source": "Other",
+            },
+            {
+                "declaration": "Example.withdrawn_conjecture",
+                "path": "FormalConjectures/Other/Withdrawn.lean",
+                "source": "Other",
+            },
+        ]
+        matched = oma_status_overrides(
+            open_records,
+            entries=entries,
+            proof_names=(),
+            palomar_entries=palomar_entries,
+        )
+        self.assertEqual(matched.get("LennonPittel.lennon_pittel_conjecture"), "solved")
+        self.assertEqual(matched.get("Arxiv.«2501.03234».conjecture_4_4"), "solved")
+        self.assertNotIn("Example.conjecture", matched)
+        self.assertNotIn("Example.withdrawn_conjecture", matched)
