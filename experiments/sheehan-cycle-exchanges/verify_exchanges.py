@@ -244,6 +244,8 @@ def main():
     args = parser.parse_args()
     if args.brute and args.order > 10:
         parser.error("--brute is limited to order ten")
+    if bool(args.require) != (args.anchor is not None):
+        parser.error("--anchor and --require must be used together")
     if args.anchor is not None:
         from anchor_cases import anchor_cases
 
