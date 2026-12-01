@@ -100,8 +100,14 @@ whose neighbours carry at most three leaves. The domination polynomial is
 then divisible by a polynomial $h_w$ that depends only on how many leaves the
 neighbours of $w$ carry. A count of critical points bounds the real roots of
 $h_w$ by 13, and `isolated_leafless_vertex.py` settles the 98 cases of lower
-degree exactly. The same product formula splits the polynomial over clusters
-of leafless vertices, so the conjecture reduces to clusters.
+degree exactly. A second theorem in the same note drops the bound on the
+leaf counts when every neighbour of $w$ carries an odd number of leaves. After
+the substitution $x=1/(u-1)$, each neighbour contributes a term that
+increases in $u$, so Rolle's theorem bounds the real roots of $h_w$ by twice
+the number of distinct leaf counts, which is below the degree;
+`odd_leaf_counts.py` checks the identities and the root counts. The same
+product formula splits the polynomial over clusters of leafless vertices, so
+the conjecture reduces to clusters.
 
 ## Method
 
@@ -181,6 +187,7 @@ python3 real_roots_tagged.py core-r8-M4.txt
 geng -cq 9 | ./core_leaves 2 > core-r9-M2.txt
 python3 real_roots_tagged.py core-r9-M2.txt
 python3 isolated_leafless_vertex.py
+python3 odd_leaf_counts.py
 ```
 
 Order 12 runs in two shares, `geng -cq 11 0/2` and `geng -cq 11 1/2`, each

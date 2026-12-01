@@ -6,8 +6,8 @@ graph of order at least three has no leafless vertex, and every vertex that
 is not a leaf carries one or two leaves. This note proves Oboudi's conjecture
 for graphs that have a leafless vertex far enough from the others.
 
-**Theorem.** Let $G$ be a connected graph of order at least 3 with a leafless
-vertex $w$ such that
+**Theorem 1.** Let $G$ be a connected graph of order at least 3 with a
+leafless vertex $w$ such that
 
 - no other leafless vertex lies within distance 2 of $w$;
 - every neighbour of $w$ carries at most three leaves.
@@ -17,6 +17,8 @@ Then $D(G,x)$ has a non-real root.
 So $G$ is not a counterexample to the conjecture. The theorem covers every
 graph with exactly one leafless vertex whose neighbours carry at most three
 leaves. The smallest such graph is the path $P_5$, with $w$ at its centre.
+[Theorem 2](#neighbours-with-an-odd-number-of-leaves) drops the bound on the
+leaf counts when every neighbour of $w$ carries an odd number of leaves.
 
 ## A product formula
 
@@ -131,6 +133,101 @@ $h_w$ for every $a,b\le20$ and $c\le6$. No $h_w$ in that range has more than
 python3 isolated_leafless_vertex.py
 ```
 
+## Neighbours with an odd number of leaves
+
+**Theorem 2.** Let $G$ be a connected graph of order at least 3 with a
+leafless vertex $w$ such that
+
+- no other leafless vertex lies within distance 2 of $w$;
+- every neighbour of $w$ carries an odd number of leaves.
+
+Then $D(G,x)$ has a non-real root.
+
+The leaf counts have no bound. Together, Theorems 1 and 2 leave open a lone
+leafless vertex only when one of its neighbours carries an even number of
+leaves and one carries at least four, possibly the same neighbour.
+
+As before, $h_w$ divides $D(G,x)$. Let $\delta=\deg w\ge2$, let $m_v$ be the
+number of leaves of $v\in N(w)$, and let $T$ be the number of distinct values
+among the $m_v$. The degree of $h_w$ is $d=1+\sum_vm_v$. The proof shows that
+$h_w$ has at most $2T$ real roots, counted with multiplicity. That is less
+than $d$. The $T$ distinct odd values sum to at least
+$1+3+\dots+(2T-1)=T^2$, and the other $\delta-T$ neighbours add at least
+$\delta-T$, so $d-2T\ge T^2-3T+1+\delta>0$.
+
+**A change of variable.** Put $x=1/(u-1)$ and $q_m(u)=u^m+u-1$. Then
+$1+x=u/(u-1)$ and $f_m(x)=q_m(u)/(u-1)^m$, so
+
+$$F(u)=(u-1)^d\,h_w\Bigl(\frac1{u-1}\Bigr)=P(u)-Q(u),\qquad
+P=u\prod_{v\in N(w)}q_{m_v},\qquad Q=(u-1)^{\delta+1}.$$
+
+Because $h_w(0)\ne0$, $F$ has degree $d$, and $x\mapsto1+1/x$ carries the
+roots of $h_w$ to the roots of $F$ with their multiplicities, real roots to
+real roots. The intervals $x<-1$ and $-1<x<0$ become $0<u<1$ and $u<0$. Also
+$F(0)=(-1)^\delta$ and $F(1)=1$. For $u>1$, $q_m(u)>u-1>0$ and $u>u-1$, so
+$P>Q$. Every real root of $F$ therefore lies in $(-\infty,0)$ or in $(0,1)$.
+
+**Increasing terms.** Let $\psi=P/Q$ and
+
+$$\omega_m(u)=\frac{u^m\bigl((m-1)u-m\bigr)}{q_m(u)}.$$
+
+Because $(u-1)q_m'-q_m=u^{m-1}\bigl((m-1)u-m\bigr)$,
+
+$$u(u-1)\,\frac{\psi'}{\psi}=\sum_{v\in N(w)}\omega_{m_v}(u)-1$$
+
+wherever $u(u-1)P(u)\ne0$. The derivative is
+$\omega_m'=u^{m-1}B_m/q_m^2$, where
+
+$$B_m(u)=(m-1)u^{m+1}+m(m-1)u^2-(2m+1)(m-1)u+m^2.$$
+
+$B_1=1$. For $m\ge2$, $B_m$ is positive on $(0,\infty)$. For $u\ge1$,
+$u^{m+1}\ge u^2$ gives $B_m\ge(m-1)\bigl((m+1)u^2-(2m+1)u\bigr)+m^2\ge m$,
+because the quadratic increases on $[1,\infty)$ from its value $-m$ at
+$u=1$. For $0<u<1$, $B_m$ exceeds $m(m-1)u^2-(2m+1)(m-1)u+m^2$, whose
+discriminant $-(m-1)(3m+1)$ is negative. For odd $m$ and $u<0$, every term
+of $B_m$ is positive, and $u^{m-1}>0$. So $\omega_m$ increases strictly on
+every interval of $(0,\infty)$ where $q_m\ne0$, and, when $m$ is odd, also on
+$(-\infty,0)$.
+
+**Counting.** Let $J$ be an open interval on which $u(u-1)P$ has no zero and
+$S=\sum_v\omega_{m_v}$ increases strictly. Then $S'>0$, so $S-1$ has at most
+one zero on $J$, and it is simple. The same holds for $\psi'$, because
+$\psi'=\psi\,(S-1)/\bigl(u(u-1)\bigr)$ and $\psi\ne0$ on $J$. By Rolle's
+theorem, $\psi-1$ has at most two zeros on $J$, counted with multiplicity, and
+so does $F=Q(\psi-1)$.
+
+*The interval $u<0$.* For odd $m$, $q_m<0$ on $(-\infty,0)$. So $P$ has no
+zero there, $P$ and $Q$ both have the sign $(-1)^{\delta+1}$, and $\psi>0$.
+As $u\to0^-$, $\psi\to0$. As $u\to-\infty$, $\psi\to+\infty$ if some
+$m_v\ge3$, and $\psi\to2^\delta$ if every $m_v=1$. So $\psi-1$ changes sign on
+$(-\infty,0)$ and has an odd number of zeros there, at most two: exactly one.
+
+*The interval $0<u<1$.* This part holds for any leaf counts. Each $q_m$
+increases on $(0,\infty)$ from $q_m(0)=-1$ to $q_m(1)=1$, so it has one zero
+$r_m$ in $(0,1)$, and $r_m<r_{m'}$ when $m<m'$, because $q_{m'}<q_m$ on
+$(0,1)$. The zeros of $P$ cut $(0,1)$ into $T+1$ intervals. On the first,
+every $q_{m_v}$ is negative, so $\psi<0$ and $F$ has no zero. On each of the
+next $T-1$, $\psi\to0$ at both ends, so $F$ has an even number of zeros, at
+most two. On the last, $\psi\to0$ at the left end and $|\psi|\to\infty$ at
+the right end, so $F$ has at most one zero. In total $F$ has at most $2T-1$
+zeros in $(0,1)$.
+
+So $h_w$ has at most $2T$ real roots, which proves Theorem 2. For any leaf
+counts, $h_w$ still has at most $2T-1$ real roots below $-1$. Only the
+interval $(-1,0)$ resists: for even $m$, $q_m$ has a zero below $-1$ and
+$\omega_m$ is not monotone on $(-\infty,0)$.
+
+`odd_leaf_counts.py` checks the identities above exactly for $m\le60$ and
+for random leaf counts. It counts the real roots of $h_w$ with multiplicity
+for every leaf-count vector with entries at most 15 and $\deg w\le4$, and for
+every vector of odd entries at most 31 and $\deg w\le5$. The odd vectors have
+exactly one root in $(-1,0)$. Every vector has at most $2T-1$ roots below
+$-1$ and at most three in $(-1,0)$.
+
+```sh
+python3 odd_leaf_counts.py
+```
+
 ## Clusters of leafless vertices
 
 Group the leafless vertices into clusters: the classes of the relation
@@ -170,8 +267,9 @@ $N(C)$ carry at most 4 leaves, or when $|N[C]|=9$ and they carry at most 2,
 and the search finds a non-real root in each of them. So in a counterexample
 to the conjecture, every cluster has a closed neighbourhood of at least 10
 vertices, or one of 9 vertices with a neighbour that carries at least 3
-leaves, or a neighbour that carries at least 5 leaves. By the theorem, a cluster of one vertex also has a neighbour that
-carries at least 4 leaves. A counterexample has at least one cluster, because
+leaves, or a neighbour that carries at least 5 leaves. By Theorems 1 and 2, a cluster of one vertex also has a
+neighbour that carries an even number of leaves and a neighbour that carries
+at least 4 leaves. A counterexample has at least one cluster, because
 a graph without leafless vertices has only real roots exactly when it is
 sunlike.
 
@@ -197,11 +295,11 @@ roots however many neighbours $w_2$ has. With 15 private neighbours of
 $w_2$ carrying one leaf and 15 carrying two, $P$ has degree 49 and 47 real
 roots.
 
-The theorem settles clusters of one vertex whose neighbours carry at most
-three leaves. Two cases remain open: clusters of two or more leafless
-vertices, and a lone leafless vertex with a neighbour that carries four or
-more leaves. For the second case, the same argument works for any fixed
-bound on the leaf counts, with a larger finite check, but each new value
-adds to the degree of $N$.
+Theorems 1 and 2 settle a cluster of one vertex whose neighbours all carry
+at most three leaves or all carry an odd number. Two cases remain open:
+clusters of two or more leafless vertices, and a lone leafless vertex with
+a neighbour that carries an even number of leaves and a neighbour that
+carries four or more. In the second case the roots below $-1$ are still at
+most $2T-1$, and the open part is the interval $(-1,0)$.
 
 [galois]: https://arxiv.org/abs/2611.37797v1
