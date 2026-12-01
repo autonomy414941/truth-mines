@@ -564,7 +564,8 @@ non-real root.
 
 The term of $S$ in $F_C=x^KP_C$ is $(-1)^{|S|}T_S$ with
 $T_S=x^K\Pi(N[C]\setminus N[S])$, a monic polynomial of degree
-$e-|N[S]|$. Its next coefficient is $\sum_{z\notin N[S]}(m_z+1)$, since
+$e-|N[S]|$. Its next coefficient is $\sum_{z\notin N[S]}(m_z+1)$, which is 0
+when $T_S$ is a constant, since
 $f_m=x^m+(m+1)x^{m-1}+\dots$, $1+x$ has next coefficient 1, and a carrier in
 $N[S]$ contributes the monomial $x^{m-1}$. In the reversed polynomial, whose
 coefficients are the elementary symmetric functions $e_k$ of the $\beta_i$,
@@ -595,15 +596,17 @@ cluster whose leafless vertices have degree at least 4 and whose carriers
 satisfy its inequality, Theorem 7 extends it to every cluster with the
 corrections $D_3$ and $D_4$, and Theorem 6 settles any cluster with a
 carrier of three or more leaves whose leafless vertices have degree at least
-twice the sum of the distinct leaf counts. So in a counterexample the
-quadratic of Theorem 7 is nonnegative for every cluster, and every cluster
+twice the sum of the distinct leaf counts. A connected counterexample has a
+leaf, by the section on pendant edges in the README, so by connectivity
+every cluster in it has a neighbour that carries leaves, and $n\ge1$. So in a
+counterexample the quadratic of Theorem 7 is nonnegative for every cluster, and every cluster
 has only carriers with at most two leaves or a leafless vertex of degree
 below twice the sum of the distinct leaf counts. Two cases remain
 open: clusters of two or more leafless vertices without a dominated vertex,
 and a lone leafless vertex of degree at least 4, or a dominated one of any
 degree, with a neighbour that carries an even number of leaves and a
-neighbour that carries four or more, in both cases outside Theorems 5 and
-6. For a lone vertex
+neighbour that carries four or more, in both cases outside Theorems 6 and
+7. For a lone vertex
 the roots below $-1$ are still at most $2T-1$, and the open part is the
 interval $(-1,0)$.
 
