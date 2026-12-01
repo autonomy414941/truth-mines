@@ -6,7 +6,7 @@ For a finite simple graph \(G\), choose an acyclic subset of \(E(G)\) uniformly.
 \gamma_G(e,f)=\Pr(e\in F)\Pr(f\in F)-\Pr(e,f\in F).
 \]
 
-**The census gives \(\gamma_G(e,f)\geq 0\) for every simple graph on at most ten vertices.** Among these graphs, equality holds exactly when no simple cycle of \(G\) contains both edges. The nine-vertex census covers smaller graphs by padding with isolated vertices. At order ten, the block decomposition below reduces the new cases to biconnected graphs.
+**The census and block decomposition give \(\gamma_G(e,f)\geq 0\) for every simple graph on at most ten vertices.** Among these graphs, equality holds exactly when no simple cycle of \(G\) contains both edges. The nine-vertex census covers smaller graphs by padding with isolated vertices. At order ten, the block decomposition below reduces the new cases to biconnected graphs.
 
 | Graphs checked | Isomorphism classes | Edge pairs | Strictly negative covariance | Zero covariance |
 | --- | ---: | ---: | ---: | ---: |
@@ -24,7 +24,7 @@ Through order ten, the least strictly positive gap is \(1/33895684\), on graph6 
 
 ## Prior work
 
-[Grimmett and Winkler (2004)](https://doi.org/10.1002/rsa.20012) verified the two-edge inequality for all graphs on at most eight vertices and for nine vertices with at most 18 edges. The current census covers the remaining 19 through 36 edges, repeats the earlier nine-vertex range, and verifies all ten-vertex cases.
+[Grimmett and Winkler (2004)](https://doi.org/10.1002/rsa.20012) verified the two-edge inequality for all graphs on at most eight vertices and for nine vertices with at most 18 edges. The current census covers the remaining 19 through 36 edges and repeats the earlier nine-vertex range. Together with the block reduction, it settles all ten-vertex cases.
 
 The stronger weighted property is known for graphs on at most seven vertices and graphs with at most eleven edges. Erickson also shows that the all-graphs uniform conjecture implies the all-graphs weighted conjecture through graph replacements that can raise the order. See [Erickson (2008), Lemma 3.6.2 and Chapter 5](https://uwspace.uwaterloo.ca/items/fac5cdd5-a289-460d-969a-5f51d0c60793).
 
