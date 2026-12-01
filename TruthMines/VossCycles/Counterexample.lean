@@ -8,17 +8,22 @@ import Mathlib.Data.Fintype.Sum
 import Mathlib.Tactic.Linarith
 
 /-!
-# Disproof of Voss's 1991 Conjecture for `k = 5` and All `k ≥ 5`
+# Disproof at `k = 5` (and All `k ≥ 5`) of Voss's 1991 Conjecture as Stated in `arXiv:2606.03696v1`, Section 7.2
 
-Voss (*Cycles and Bridges in Graphs*, 1991, p. 151) conjectured that if `G` is a `k`-connected
-graph with minimum degree `δ(G) ≥ r ≥ 2k`, then every longest cycle of `G` is either a
-`D_{k-1}`-cycle (every component of `G - V(C)` has fewer than `k - 1` vertices) or has length at
-least `k(r - k + 2)`. Ma–Ning–Zhao (`arXiv:2606.03696v1`, Section 7.2) cite Voss (1991, p. 151)
-for the cases `2 ≤ k ≤ 4` and disprove the conjecture for all `k ≥ 6`, leaving `k = 5` outside
-the scope of their theorem.
+Section 7.2 of Ma–Ning–Zhao (`arXiv:2606.03696v1`) attributes to Voss (*Cycles and Bridges in
+Graphs*, 1991, p. 151) the conjecture that if `G` is a `k`-connected graph with minimum degree
+`δ(G) ≥ r ≥ 2k`, then every longest cycle of `G` is either a `D_{k-1}`-cycle (every component of
+`G - V(C)` has fewer than `k - 1` vertices) or has length at least `k(r - k + 2)`. They report
+the conjecture as proved for `2 ≤ k ≤ 4` (citing Voss 1991, p. 151) and disprove it for all
+`k ≥ 6` via `K_{2k} ∨ (K_{1, 2k} ∪ 2k K₃)` (which ties `40 = 40` at `k = 5`), without mentioning
+`k = 5`. (By contrast, Jung's path-order conjecture in the Introduction of `arXiv:2606.03696v1`
+is reported as verified for `k ≤ 6`; at `k = 5`, stars `K_{1, m}` are the unique connected graphs
+separating component order `≥ 4` from path order `≥ 4`.)
 
-We introduce the uniform family `vossGraph a m := K_a ∨ (a + 1) K_{1, m}` on
-`a + (a + 1)(m + 1)` vertices. For `a ≥ 1` and `m ≥ 2` we prove:
+Modifying Ma–Ning–Zhao's construction by raising the central clique order from `2k` to `r - 1`
+and replacing triangles with stars gives the uniform family
+`vossGraph a m := K_a ∨ (a + 1) K_{1, m}` on `a + (a + 1)(m + 1)` vertices. For `a ≥ 1` and
+`m ≥ 2` we prove:
 1. `IsKConnected (vossGraph a m) k` for every `k ≤ a` (and `¬ IsKConnected (vossGraph a m) (a + 1)`).
 2. `(vossGraph a m).minDegree = a + 1`.
 3. `circumference (vossGraph a m) = 4 * a`, attained by an explicit cycle of length `4 * a`.

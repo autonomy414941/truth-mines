@@ -12,9 +12,12 @@ This module registers Voss's 1991 conjecture on `D_{k-1}`-cycles and longest cyc
   directly here), citing H.-J. Voss, *Cycles and Bridges in Graphs*, Kluwer Academic Publishers /
   VEB Deutscher Verlag der Wissenschaften, 1991, p. 151.
 
-In Section 7.2 of `arXiv:2606.03696v1`, Ma–Ning–Zhao state that the conjecture was proved for
-`2 ≤ k ≤ 4` (citing Voss 1991, p. 151) and prove a refutation for all `k ≥ 6`, leaving `k = 5`
-outside the scope of their theorem.
+In Section 7.2 of `arXiv:2606.03696v1`, Ma–Ning–Zhao report that the conjecture was proved for
+`2 ≤ k ≤ 4` (citing Voss 1991, p. 151) and prove a refutation for all `k ≥ 6` via
+`K_{2k} ∨ (K_{1, 2k} ∪ 2k K₃)`, without mentioning `k = 5`. Note that their Introduction states
+Jung's conjecture in terms of path order (`G - V(C)` contains a path on at least `k - 1` vertices)
+and reports it verified for `k ≤ 6`; the star-based counterexamples below specifically refute the
+component-order (`D_{k-1}`-cycle) wording stated in Section 7.2 of `arXiv:2606.03696v1`.
 
 ## Settled
 1. `VossConjectureAtFive` (`VossConjecture 5`, **refuted**, `holds = false`): The exact statement
