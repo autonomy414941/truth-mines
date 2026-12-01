@@ -1,0 +1,49 @@
+import TruthMines.Frontier
+import TruthMines.RadoBoundedness.MainBound
+
+/-!
+# Named Questions and Frontier for Three-Variable Rado Boundedness
+
+This module registers the settled bound `minColours a ≤ 16` (sharpening Fox–Kleitman's 2006
+bound of `24` by 8 colours) and the remaining open questions in Ben Green's Open Problem 21 /
+Fox–Kleitman (2006) Problem 1 for `#frontier` and `#frontier_json`.
+-/
+
+set_option autoImplicit false
+
+namespace TruthMines.RadoBoundedness
+
+/-! ## Settled question -/
+
+/-- **16-Colour Bound for Three-Variable Rado Boundedness**:
+Every homogeneous 3-variable linear equation `a₀ x₀ + a₁ x₁ + a₂ x₂ = 0` whose coefficients fail
+Rado's condition admits a 16-colouring of `ℕ` without monochromatic positive solutions
+(`minColours a ≤ 16`), improving the 2006 bound `24` of Fox and Kleitman. -/
+@[open_question, search_keys "Green 21" "Fox Kleitman" "Rado boundedness conjecture"]
+def RadoThreeVariableBoundSixteen : Prop :=
+  ∀ a : Fin 3 → ℤ, ¬ RadoCondition a → minColours a ≤ 16
+
+theorem radoThreeVariableBoundSixteen_proved : RadoThreeVariableBoundSixteen :=
+  minColours_le_sixteen
+
+/-! ## Open next questions in the vein -/
+
+/-- **Existence of a 4-Regular Non-Rado Three-Variable Equation**
+(Fox–Kleitman 2006, Section 6.3 / Problem 1; Ben Green's Open Problem 21):
+Does there exist a non-Rado triple `a : Fin 3 → ℤ` with `minColours a ≥ 5` (equivalently, a
+non-regular homogeneous 3-variable linear equation that is 4-regular over `ℕ_{>0}`)?
+Fox and Kleitman (2006, p. 2, citing Guy [16]) note that `x + 2y - 5z = 0` is 3-regular (not
+formalized here), while `radoThreeVariableBoundSixteen_proved` gives `minColours a ≤ 16` for all
+non-Rado triples. -/
+@[open_question, search_keys "fox_kleitman_sharp" "Green 21" "Rado boundedness"]
+def RadoThreeVariableFourRegularExists : Prop :=
+  ∃ a : Fin 3 → ℤ, ¬ RadoCondition a ∧ 5 ≤ minColours a
+
+/-- **Fifteen-Colour Upper Bound for Three-Variable Rado Boundedness**:
+Can the uniform upper bound on `minColours a` for non-Rado 3-variable equations be lowered from
+`16` to `15`? -/
+@[open_question, search_keys "Fox Kleitman" "Rado boundedness conjecture" "three variables"]
+def RadoThreeVariableBoundFifteen : Prop :=
+  ∀ a : Fin 3 → ℤ, ¬ RadoCondition a → minColours a ≤ 15
+
+end TruthMines.RadoBoundedness
