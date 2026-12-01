@@ -5,12 +5,17 @@ import unittest
 from unittest.mock import patch
 
 from build import (
+    OMA_SPARSE_PATHS,
     aimed_issues,
+    erdos_problem_status,
+    load_erdos_problem_statuses,
     load_oma_open_pr_names,
     load_oma_proof_names,
+    load_oma_settled_elsewhere,
     main,
     mentions,
     oma_status_overrides,
+    parse_erdos_problems_yaml,
     read_csv,
 )
 from tools.check_prior_art import PriorArtHit, PriorArtReport, VenueResult
@@ -458,3 +463,294 @@ class TargetEnrichmentTests(unittest.TestCase):
         self.assertEqual(matched.get("Example.solved_in_palomar"), "solved")
         self.assertEqual(matched.get("Example.solved_in_override"), "solved")
         self.assertNotIn("Erdos1052.erdos_1052", matched)
+
+    def test_load_oma_settled_elsewhere_reads_top_and_subfiles_and_handles_missing_cache(self):
+        import json as _json
+
+        self.assertIn("/data/settled_elsewhere.json", OMA_SPARSE_PATHS)
+        self.assertIn("/data/settled_elsewhere/", OMA_SPARSE_PATHS)
+        self.assertEqual(load_oma_settled_elsewhere(oma_cache=None), set())
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertEqual(load_oma_settled_elsewhere(oma_cache=root / "missing"), set())
+
+            oma_cache = root / "oma"
+            settled_dir = oma_cache / "data" / "settled_elsewhere"
+            settled_dir.mkdir(parents=True)
+            (oma_cache / "data" / "settled_elsewhere.json").write_text(
+                _json.dumps({"entries": {"Erdos173.erdos_173": {"reason": "Proved"}}}),
+                encoding="utf-8",
+            )
+            (settled_dir / "registries.json").write_text(
+                _json.dumps(
+                    {
+                        "entries": {
+                            "Green64.green_64": {"reason": "Proved"},
+                            "MovingSofa.ambidextrousSofaConstant_eq_romiksSofa_area": {"reason": "Proved"},
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (settled_dir / "not_open.json").write_text(
+                _json.dumps({"entries": {"oeis-a004767": {"reason": "Not an open problem"}}}),
+                encoding="utf-8",
+            )
+            (settled_dir / "libraries.json").write_text(
+                _json.dumps({"entries": {"Arxiv.«2601.12345».conj": {"reason": "Formalized"}}}),
+                encoding="utf-8",
+            )
+            (settled_dir / "malformed.json").write_text("{not valid json", encoding="utf-8")
+
+            loaded = load_oma_settled_elsewhere(oma_cache=oma_cache)
+            self.assertEqual(
+                loaded,
+                {
+                    "Erdos173.erdos_173",
+                    "Green64.green_64",
+                    "MovingSofa.ambidextrousSofaConstant_eq_romiksSofa_area",
+                    "oeis-a004767",
+                    "Arxiv.2601.12345.conj",
+                },
+            )
+
+    def test_oma_status_overrides_matches_settled_elsewhere_and_preserves_solved_precedence(self):
+        import json as _json
+
+        open_records = [
+            {
+                "declaration": "Erdos173.erdos_173",
+                "path": "FormalConjectures/ErdosProblems/173.lean",
+                "source": "ErdosProblems",
+            },
+            {
+                "declaration": "Green64.green_64",
+                "path": "FormalConjectures/GreenOpenProblems/64.lean",
+                "source": "GreenOpenProblems",
+            },
+            {
+                "declaration": "MovingSofa.ambidextrousSofaConstant_eq_romiksSofa_area",
+                "path": "FormalConjectures/Wikipedia/MovingSofa.lean",
+                "source": "Wikipedia",
+            },
+            {
+                "declaration": "Arxiv.«2601.12345».conj",
+                "path": "FormalConjectures/Arxiv/2601.12345/Main.lean",
+                "source": "Arxiv",
+            },
+            {
+                "declaration": "LennonPittel.lennon_pittel_conjecture",
+                "path": "FormalConjectures/Paper/LennonPittelStableMatchings.lean",
+                "source": "Paper",
+            },
+        ]
+        with TemporaryDirectory() as tmp:
+            oma_cache = Path(tmp)
+            settled_dir = oma_cache / "data" / "settled_elsewhere"
+            settled_dir.mkdir(parents=True)
+            (settled_dir / "registries.json").write_text(
+                _json.dumps(
+                    {
+                        "entries": {
+                            "Erdos173.erdos_173": {"reason": "Proved"},
+                            "green64.green_64": {"reason": "Proved (case normalization check)"},
+                            "MovingSofa.ambidextrousSofaConstant_eq_romiksSofa_area": {"reason": "Proved"},
+                            "Arxiv.2601.12345.conj": {"reason": "Proved"},
+                            "LennonPittel.lennon_pittel_conjecture.R1.H1": {"reason": "Subgoal only"},
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            matched = oma_status_overrides(
+                open_records,
+                entries=[{"id": "erdos-173", "status": "claimed", "title": "Erdos173.erdos_173", "summary": "", "sources": []}],
+                oma_cache=oma_cache,
+                open_pr_names={"Erdos173.erdos_173"},
+            )
+            self.assertEqual(matched.get("Erdos173.erdos_173"), "solved")
+            self.assertEqual(matched.get("Green64.green_64"), "solved")
+            self.assertEqual(matched.get("MovingSofa.ambidextrousSofaConstant_eq_romiksSofa_area"), "solved")
+            self.assertEqual(matched.get("Arxiv.«2601.12345».conj"), "solved")
+            self.assertNotIn("LennonPittel.lennon_pittel_conjecture", matched)
+
+    def test_parse_erdos_problems_yaml_and_status_mapping(self):
+        sample_yaml = """
+- number: "1"
+  prize: "$500"
+  status:
+    state: "disproved (Lean)"
+    last_update: "2026-09-03"
+  formalized:
+    state: "yes"
+  forum:
+    posts: 6
+    proof_claims: 4
+
+- number: "3"
+  informal_status:
+    state: "open"
+  formal_status:
+    state: "Lean"
+    note: "Linked as formal proof.
+      Not yet digested by a human reader."
+  status:
+    state: "open (Lean)"
+  formalized:
+    state: "yes"
+  forum:
+    posts: 2
+
+- number: "4"
+  status:
+    state: "open"
+  oeis: ["A002386",
+    "A002387"]
+  formalized:
+    state: "yes"
+
+  forum:
+    posts: 6
+    proof_claims: 3
+
+- number: "601"
+  status:
+    state: "not provable"
+  formalized:
+    state: "yes"
+
+- number: "623"
+  status:
+    state: "independent"
+  formalized:
+    state: "yes"
+
+- number: "1168"
+  status:
+    state: "not disprovable"
+  formalized:
+    state: "yes"
+
+- number: "857"
+  status:
+    state: "proved"
+  formalized:
+    state: "yes"
+
+- number: "321"
+  status:
+    state: "solved (Lean)"
+  formalized:
+    state: "yes"
+
+- number: "1020"
+  status:
+    state: "falsifiable"
+  formalized:
+    state: "yes"
+  forum:
+    proof_claims: 1
+
+- number: "5"
+  status:
+    state: "open"
+  formalized:
+    state: "no"
+"""
+        parsed = parse_erdos_problems_yaml(sample_yaml)
+        self.assertEqual(set(parsed), {"1", "3", "4", "601", "623", "1168", "857", "321", "1020", "5"})
+        self.assertEqual(parsed["1"]["status"], "disproved (Lean)")
+        self.assertEqual(parsed["1"]["formalized"], "yes")
+        self.assertEqual(parsed["1"]["proof_claims"], 4)
+        self.assertEqual(parsed["4"]["proof_claims"], 3)
+        self.assertEqual(parsed["5"]["formalized"], "no")
+
+        self.assertEqual(erdos_problem_status(parsed["1"]), "solved")
+        self.assertEqual(erdos_problem_status(parsed["3"]), "")
+        self.assertEqual(erdos_problem_status(parsed["4"]), "claimed")
+        self.assertEqual(erdos_problem_status(parsed["601"]), "solved")
+        self.assertEqual(erdos_problem_status(parsed["623"]), "solved")
+        self.assertEqual(erdos_problem_status(parsed["1168"]), "solved")
+        self.assertEqual(erdos_problem_status(parsed["857"]), "solved")
+        self.assertEqual(erdos_problem_status(parsed["321"]), "solved")
+        self.assertEqual(erdos_problem_status(parsed["1020"]), "claimed")
+        self.assertEqual(erdos_problem_status(parsed["5"]), "")
+
+    def test_load_erdos_problem_statuses_caches_and_falls_back_on_network_failure(self):
+        yaml_text = (
+            '- number: "321"\n'
+            '  status:\n'
+            '    state: "solved"\n'
+            '- number: "10"\n'
+            '  status:\n'
+            '    state: "open"\n'
+            '  forum:\n'
+            '    proof_claims: 2\n'
+            '- number: "5"\n'
+            '  status:\n'
+            '    state: "open"\n'
+        )
+        with TemporaryDirectory() as tmp:
+            cache_file = Path(tmp) / "erdos-problems.yaml"
+            statuses = load_erdos_problem_statuses(erdos_cache=cache_file, fetcher=lambda _u: yaml_text)
+            self.assertEqual(statuses, {"321": "solved", "10": "claimed"})
+            self.assertTrue(cache_file.is_file())
+
+            def failing_fetcher(_url):
+                raise OSError("network offline")
+
+            cached = load_erdos_problem_statuses(erdos_cache=cache_file, fetcher=failing_fetcher)
+            self.assertEqual(cached, {"321": "solved", "10": "claimed"})
+
+            # Malformed/empty upstream payload must not overwrite a valid cache.
+            fallback_empty = load_erdos_problem_statuses(erdos_cache=cache_file, fetcher=lambda _u: "<html>503</html>")
+            self.assertEqual(fallback_empty, {"321": "solved", "10": "claimed"})
+
+            no_cache = load_erdos_problem_statuses(erdos_cache=Path(tmp) / "missing.yaml", fetcher=failing_fetcher)
+            self.assertEqual(no_cache, {})
+
+    def test_oma_status_overrides_matches_erdos_main_decl_only_without_flagging_variants(self):
+        open_records = [
+            {
+                "declaration": "Erdos321.erdos_321",
+                "path": "FormalConjectures/ErdosProblems/321.lean",
+                "source": "ErdosProblems",
+            },
+            {
+                "declaration": "Erdos10.erdos_10",
+                "path": "FormalConjectures/ErdosProblems/10.lean",
+                "source": "ErdosProblems",
+            },
+            {
+                "declaration": "Erdos1044.erdos_1044.variants.fixed_degree",
+                "path": "FormalConjectures/ErdosProblems/1044.lean",
+                "source": "ErdosProblems",
+            },
+            {
+                "declaration": "Erdos1044.erdos_1044.parts.i",
+                "path": "FormalConjectures/ErdosProblems/1044.lean",
+                "source": "ErdosProblems",
+            },
+            {
+                "declaration": "Erdos1044.erdos_1044.variants.settled_variant",
+                "path": "FormalConjectures/ErdosProblems/1044.lean",
+                "source": "ErdosProblems",
+            },
+        ]
+        with patch("build._fetch_erdos_problems_yaml", side_effect=AssertionError("offline test must not hit network")):
+            # Offline call without erdos_statuses does not hit network.
+            self.assertEqual(oma_status_overrides(open_records, entries=[]), {})
+
+            matched = oma_status_overrides(
+                open_records,
+                entries=[],
+                open_pr_names={"Erdos321.erdos_321"},
+                settled_names={"Erdos1044.erdos_1044.variants.settled_variant"},
+                erdos_statuses={"321": "solved", "10": "claimed", "1044": "solved"},
+            )
+        self.assertEqual(matched.get("Erdos321.erdos_321"), "solved")
+        self.assertEqual(matched.get("Erdos10.erdos_10"), "claimed")
+        self.assertNotIn("Erdos1044.erdos_1044.variants.fixed_degree", matched)
+        self.assertNotIn("Erdos1044.erdos_1044.parts.i", matched)
+        self.assertEqual(matched.get("Erdos1044.erdos_1044.variants.settled_variant"), "solved")

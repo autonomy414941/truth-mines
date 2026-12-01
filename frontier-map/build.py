@@ -54,6 +54,8 @@ REGISTRY = "lefttosolve2/open-math-agents"
 OMA_UPSTREAM = f"https://github.com/{REGISTRY}.git"
 OMA_SPARSE_PATHS = (
     "/data/extra.json",
+    "/data/settled_elsewhere.json",
+    "/data/settled_elsewhere/",
     "/data/status_overrides.json",
     "/data/sources/curated.json",
     "/data/sources/stackexchange.json",
@@ -61,6 +63,15 @@ OMA_SPARSE_PATHS = (
 PALOMAR_HOST = "data.palomar-registry.org"
 PALOMAR_RESULTS_PATH = "/api/v1/results"
 PALOMAR = f"https://{PALOMAR_HOST}{PALOMAR_RESULTS_PATH}?q=frontier-map-count-only"
+ERDOS_PROBLEMS_URL = "https://raw.githubusercontent.com/teorth/erdosproblems/main/data/problems.yaml"
+ERDOS_SETTLED_PREFIXES = (
+    "proved",
+    "disproved",
+    "solved",
+    "not provable",
+    "not disprovable",
+    "independent",
+)
 STATUS_PRIORITY = {"solved": 3, "claimed": 2}
 MIRROR = re.compile(r"\bmirror of\b|\bcopy of\b|\bextracted from\b|\bpreserved exactly\b|\bas released on\b"
                     r"|[’']s claimed proof\b", re.I)
@@ -75,10 +86,10 @@ OMA_OPEN_PR_MAX_PAGES = 10
 ARXIV_API_URL = "https://export.arxiv.org/api/query"
 ARXIV_COLLECTION = "arXiv recent open problems"
 ARXIV_SOURCE_REGISTRY = "arxiv.org"
-ARXIV_CATEGORIES = ("math.CO", "math.GR", "math.NT", "math.MG")
+ARXIV_CATEGORIES = ("math.CO", "math.GR", "math.NT", "math.MG", "math.AC", "math.RA", "math.GT")
 ARXIV_WINDOW_DAYS = 45
 ARXIV_MAX_RESULTS_PER_CATEGORY = 150
-ARXIV_MAX_ENTRIES = 100
+ARXIV_MAX_ENTRIES = 160
 ARXIV_REQUEST_PAUSE = 3.1  # arXiv API ToU: at most one request every 3 seconds
 ARXIV_RETRY_WAIT = 5.0
 ARXIV_ATOM_NS = {
@@ -361,6 +372,40 @@ def load_oma_status_overrides(oma_cache=None):
             return []
 
 
+def load_oma_settled_elsewhere(oma_cache=None):
+    """Load already-settled problem IDs from local OMA data/settled_elsewhere.json and data/settled_elsewhere/*.json."""
+    if oma_cache is None:
+        return set()
+    data_dir = Path(oma_cache) / "data"
+    candidates = []
+    top_file = data_dir / "settled_elsewhere.json"
+    if top_file.is_file():
+        candidates.append(top_file)
+    sub_dir = data_dir / "settled_elsewhere"
+    if sub_dir.is_dir():
+        candidates.extend(sorted(p for p in sub_dir.glob("*.json") if p.is_file()))
+
+    settled = set()
+    for path in candidates:
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        entries = payload.get("entries") if isinstance(payload, dict) and "entries" in payload else payload
+        if isinstance(entries, dict):
+            for key in entries:
+                norm = _normalize_decl(key)
+                if norm:
+                    settled.add(norm)
+        elif isinstance(entries, list):
+            for item in entries:
+                raw = item.get("id") if isinstance(item, dict) else item
+                norm = _normalize_decl(raw)
+                if norm:
+                    settled.add(norm)
+    return settled
+
+
 def _normalize_decl(name):
     """Strip Lean guillemets («...») so declarations match OMA proofs/ filenames and Palomar theorem_names."""
     return str(name or "").replace("«", "").replace("»", "").strip()
@@ -641,6 +686,167 @@ def _palomar_arxiv_ids(palomar_entries):
     return arxiv_ids
 
 
+_YAML_ITEM_NUMBER_RE = re.compile(r"^-\s+number\s*:\s*(.+?)\s*$")
+_YAML_KV_RE = re.compile(r"^([A-Za-z0-9_]+)\s*:(?:\s+(.*?))?\s*$")
+
+
+def _unquote_yaml_scalar(raw):
+    text = str(raw or "").strip()
+    if not text:
+        return ""
+    if text[0] in ("'", '"'):
+        quote = text[0]
+        end = text.find(quote, 1)
+        if end != -1:
+            return text[1:end].strip()
+        return text[1:].strip()
+    return text.split("#", 1)[0].strip()
+
+
+def parse_erdos_problems_yaml(yaml_text):
+    """Parse teorth/erdosproblems data/problems.yaml with stdlib into {number: {number, status, formalized, proof_claims}}."""
+    entries = {}
+    current = None
+    field_indent = None
+    section = None
+    section_indent = -1
+    sub_indent = None
+
+    for raw_line in str(yaml_text or "").splitlines():
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+
+        m_num = _YAML_ITEM_NUMBER_RE.match(raw_line)
+        if m_num:
+            num = _unquote_yaml_scalar(m_num.group(1))
+            if num:
+                current = {"number": num, "status": "", "formalized": "", "proof_claims": 0}
+                entries[num] = current
+            else:
+                current = None
+            field_indent = None
+            section = None
+            section_indent = -1
+            sub_indent = None
+            continue
+
+        if current is None:
+            continue
+
+        indent = len(raw_line) - len(raw_line.lstrip(" "))
+        if field_indent is None and indent > 0:
+            field_indent = indent
+
+        if field_indent is not None and indent <= field_indent:
+            m_kv = _YAML_KV_RE.match(stripped)
+            if m_kv:
+                key = m_kv.group(1)
+                raw_val = (m_kv.group(2) or "").strip()
+                if not raw_val or raw_val.startswith("#"):
+                    section = key
+                    section_indent = indent
+                    sub_indent = None
+                else:
+                    val = _unquote_yaml_scalar(raw_val)
+                    section = None
+                    section_indent = -1
+                    sub_indent = None
+                    if key == "status":
+                        current["status"] = val
+                    elif key == "formalized":
+                        current["formalized"] = val
+            else:
+                section = None
+                section_indent = -1
+                sub_indent = None
+            continue
+
+        if section is not None and indent > section_indent:
+            if sub_indent is None:
+                sub_indent = indent
+            if indent != sub_indent:
+                continue
+            m_kv = _YAML_KV_RE.match(stripped)
+            if not m_kv:
+                continue
+            key = m_kv.group(1)
+            val = _unquote_yaml_scalar(m_kv.group(2) or "")
+            if section == "status" and key == "state":
+                current["status"] = val
+            elif section == "formalized" and key == "state":
+                current["formalized"] = val
+            elif section == "forum" and key == "proof_claims":
+                try:
+                    current["proof_claims"] = max(0, int(val))
+                except ValueError:
+                    pass
+
+    return entries
+
+
+def erdos_problem_status(entry):
+    """Map an erdosproblems problems.yaml entry to 'solved', 'claimed', or ''."""
+    if not isinstance(entry, dict):
+        return ""
+    state = str(entry.get("status") or "").strip().lower()
+    if any(state.startswith(prefix) for prefix in ERDOS_SETTLED_PREFIXES):
+        return "solved"
+    try:
+        proof_claims = int(entry.get("proof_claims") or 0)
+    except (TypeError, ValueError):
+        proof_claims = 0
+    if proof_claims > 0:
+        return "claimed"
+    return ""
+
+
+def _fetch_erdos_problems_yaml(url=ERDOS_PROBLEMS_URL, timeout=20):
+    request = urllib.request.Request(url, headers={"User-Agent": "frontier-map-builder"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read().decode("utf-8")
+
+
+def load_erdos_problem_statuses(erdos_cache=None, fetcher=None):
+    """Fetch teorth/erdosproblems data/problems.yaml, cache locally, and return {number: 'solved'|'claimed'}."""
+    cached_text = None
+    if erdos_cache is not None and Path(erdos_cache).is_file():
+        try:
+            cached_text = Path(erdos_cache).read_text(encoding="utf-8")
+        except Exception:
+            cached_text = None
+
+    fetch = fetcher or _fetch_erdos_problems_yaml
+    parsed = {}
+    try:
+        yaml_text = fetch(ERDOS_PROBLEMS_URL)
+        parsed = parse_erdos_problems_yaml(yaml_text)
+        if not parsed:
+            raise RuntimeError("Parsed zero entries from erdosproblems problems.yaml")
+        if erdos_cache is not None:
+            cache_path = Path(erdos_cache)
+            cache_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = cache_path.parent / f".{cache_path.name}.tmp.{os.getpid()}"
+            try:
+                tmp.write_text(yaml_text, encoding="utf-8")
+                os.replace(tmp, cache_path)
+            finally:
+                if tmp.exists():
+                    tmp.unlink()
+    except Exception:
+        if cached_text:
+            parsed = parse_erdos_problems_yaml(cached_text)
+        else:
+            return {}
+
+    statuses = {}
+    for number, entry in parsed.items():
+        mapped = erdos_problem_status(entry)
+        if mapped:
+            statuses[str(number)] = mapped
+    return statuses
+
+
 def oma_status_overrides(
     open_records,
     entries=None,
@@ -649,8 +855,11 @@ def oma_status_overrides(
     palomar_entries=None,
     palomar_cache=None,
     open_pr_names=None,
+    settled_names=None,
+    erdos_statuses=None,
+    erdos_cache=None,
 ):
-    """Match open declarations against OMA overrides, merged proofs, open PRs, and Palomar Registry."""
+    """Match open declarations against OMA overrides/proofs/settled_elsewhere/open PRs, Palomar, and erdosproblems."""
     live_mode = entries is None
     if entries is None:
         entries = load_oma_status_overrides(oma_cache=oma_cache)
@@ -659,6 +868,11 @@ def oma_status_overrides(
             proof_names = load_oma_proof_names(oma_cache=oma_cache)
         else:
             proof_names = ()
+    if settled_names is None:
+        if live_mode or oma_cache is not None:
+            settled_names = load_oma_settled_elsewhere(oma_cache=oma_cache)
+        else:
+            settled_names = ()
     if palomar_entries is None:
         if live_mode:
             palomar_entries = load_palomar_results(palomar_cache=palomar_cache)
@@ -669,11 +883,23 @@ def oma_status_overrides(
             open_pr_names = load_oma_open_pr_names()
         else:
             open_pr_names = ()
+    if erdos_statuses is None:
+        if live_mode:
+            erdos_statuses = load_erdos_problem_statuses(erdos_cache=erdos_cache)
+        else:
+            erdos_statuses = {}
 
     normalized_proofs = {_normalize_decl(p) for p in proof_names if _normalize_decl(p)}
+    normalized_settled = {_normalize_decl(p) for p in settled_names if _normalize_decl(p)}
+    normalized_settled_lower = {p.lower() for p in normalized_settled}
     normalized_open_prs = {_normalize_decl(p) for p in open_pr_names if _normalize_decl(p)}
     normalized_open_prs_lower = {p.lower() for p in normalized_open_prs}
     palomar_theorems = _palomar_theorem_set(palomar_entries)
+    normalized_erdos = {
+        str(k).strip(): str(v).strip()
+        for k, v in (erdos_statuses or {}).items()
+        if str(k).strip() and str(v).strip()
+    }
 
     haystacks = [
         (
@@ -697,15 +923,28 @@ def oma_status_overrides(
         norm_decl = _normalize_decl(decl)
         status_out = ""
 
-        if norm_decl in normalized_proofs or norm_decl in palomar_theorems:
+        if (
+            norm_decl in normalized_proofs
+            or norm_decl in palomar_theorems
+            or norm_decl in normalized_settled
+            or norm_decl.lower() in normalized_settled_lower
+        ):
             status_out = _prefer_status(status_out, "solved")
 
         if norm_decl in normalized_open_prs or norm_decl.lower() in normalized_open_prs_lower:
             status_out = _prefer_status(status_out, "claimed")
 
+        stem = Path(r["path"]).stem
+        source = r["source"]
+        if (
+            normalized_erdos
+            and source == "ErdosProblems"
+            and stem.isdigit()
+            and norm_decl.lower() == f"erdos{stem}.erdos_{stem}"
+        ):
+            status_out = _prefer_status(status_out, normalized_erdos.get(stem, ""))
+
         if status_out != "solved" and haystacks:
-            stem = Path(r["path"]).stem
-            source = r["source"]
             patterns = [re.compile(rf"(?<![a-z0-9_]){re.escape(decl.lower())}(?![a-z0-9_])")]
             if source == "OEIS" and stem.isdigit():
                 num_int = int(stem)
@@ -916,6 +1155,21 @@ def load_arxiv_open_problems(
     return deduped
 
 
+def _external_id_aliases(pid):
+    """Return normalized lowercase lookup keys for an external problem ID, including arXiv dot/hyphen variants."""
+    norm_lower = _normalize_decl(pid).lower()
+    if not norm_lower:
+        return ()
+    aliases = [norm_lower]
+    if norm_lower.startswith("arxiv-"):
+        arxiv_num = norm_lower[len("arxiv-"):].strip()
+        if arxiv_num:
+            for alt in (f"arxiv-{arxiv_num.replace('.', '-')}", f"arxiv-{arxiv_num.replace('-', '.')}"):
+                if alt not in aliases:
+                    aliases.append(alt)
+    return tuple(aliases)
+
+
 def extract_external_targets(
     extra_data,
     curated_data,
@@ -926,6 +1180,8 @@ def extract_external_targets(
     palomar_entries=(),
     arxiv_entries=(),
     stackexchange_limit=DEFAULT_STACKEXCHANGE_LIMIT,
+    settled_names=(),
+    erdos_statuses=None,
 ):
     """Normalize non-Formal-Conjectures open problems from OMA and recent arXiv math papers."""
     override_by_id = {
@@ -949,22 +1205,29 @@ def extract_external_targets(
         if isinstance(entry, dict) and entry.get("status")
     ]
     normalized_proofs_lower = {_normalize_decl(name).lower() for name in proof_names if _normalize_decl(name)}
+    normalized_settled_lower = {_normalize_decl(name).lower() for name in settled_names if _normalize_decl(name)}
     normalized_open_prs_lower = {_normalize_decl(name).lower() for name in open_pr_names if _normalize_decl(name)}
     palomar_theorems_lower = {name.lower() for name in _palomar_theorem_set(palomar_entries)}
     palomar_arxiv_ids = _palomar_arxiv_ids(palomar_entries)
+    normalized_erdos = {
+        str(k).strip(): str(v).strip()
+        for k, v in (erdos_statuses or {}).items()
+        if str(k).strip() and str(v).strip()
+    }
     rows_by_id = {}
 
     def record(pid, collection, title, area, url, source_registry=REGISTRY):
         pid = _clean_text(pid)
         if not pid or pid in rows_by_id:
             return
-        norm_lower = _normalize_decl(pid).lower()
-        status = override_by_id.get(pid.lower(), "")
-        if pid.lower().startswith("arxiv-"):
-            arxiv_num = pid[len("arxiv-"):].strip().lower()
+        aliases = _external_id_aliases(pid)
+        norm_lower = aliases[0] if aliases else ""
+        status = ""
+        for alias in aliases:
+            status = _prefer_status(status, override_by_id.get(alias, ""))
+        if norm_lower.startswith("arxiv-"):
+            arxiv_num = norm_lower[len("arxiv-"):].strip()
             if arxiv_num:
-                hyphen_id = f"arxiv-{arxiv_num.replace('.', '-')}"
-                status = _prefer_status(status, override_by_id.get(hyphen_id, ""))
                 if status != "solved" and override_haystacks:
                     pat = re.compile(rf"(?<!\d){re.escape(arxiv_num)}(?!\d)")
                     for ov_status, text in override_haystacks:
@@ -972,9 +1235,18 @@ def extract_external_targets(
                             status = _prefer_status(status, ov_status)
                 if arxiv_num in palomar_arxiv_ids:
                     status = _prefer_status(status, "solved")
-        if norm_lower in normalized_open_prs_lower:
+        elif norm_lower.startswith("erdos-") and normalized_erdos:
+            erdos_num = norm_lower[len("erdos-"):].strip()
+            if erdos_num.isdigit():
+                status = _prefer_status(status, normalized_erdos.get(erdos_num, ""))
+        if any(alias in normalized_open_prs_lower for alias in aliases):
             status = _prefer_status(status, "claimed")
-        if norm_lower in normalized_proofs_lower or norm_lower in palomar_theorems_lower:
+        if any(
+            alias in normalized_proofs_lower
+            or alias in normalized_settled_lower
+            or alias in palomar_theorems_lower
+            for alias in aliases
+        ):
             status = _prefer_status(status, "solved")
         rows_by_id[pid] = {
             "id": pid,
@@ -1092,6 +1364,9 @@ def build_external_collections(
     palomar_cache=None,
     include_arxiv=None,
     arxiv_entries=None,
+    settled_names=None,
+    erdos_statuses=None,
+    erdos_cache=None,
 ):
     """Sync OMA data files, load recent arXiv open problems, write external-targets.csv and collections.csv."""
     if sync:
@@ -1102,10 +1377,14 @@ def build_external_collections(
     stackexchange_data = json.loads((data_dir / "sources" / "stackexchange.json").read_text(encoding="utf-8"))
     override_entries = load_oma_status_overrides(oma_cache=oma_cache)
     proof_names = load_oma_proof_names(oma_cache=oma_cache)
+    if settled_names is None:
+        settled_names = load_oma_settled_elsewhere(oma_cache=oma_cache)
     if open_pr_names is None:
         open_pr_names = load_oma_open_pr_names() if sync else ()
     if palomar_entries is None:
         palomar_entries = load_palomar_results(palomar_cache=palomar_cache) if sync else ()
+    if erdos_statuses is None:
+        erdos_statuses = load_erdos_problem_statuses(erdos_cache=erdos_cache) if sync else {}
     if arxiv_entries is None:
         want_arxiv = bool(sync) if include_arxiv is None else bool(include_arxiv)
         if want_arxiv:
@@ -1128,6 +1407,8 @@ def build_external_collections(
         palomar_entries=palomar_entries,
         arxiv_entries=arxiv_entries,
         stackexchange_limit=stackexchange_limit,
+        settled_names=settled_names,
+        erdos_statuses=erdos_statuses,
     )
     collection_rows = summarize_collections(fc_open_now, fc_flagged, external_rows)
 
@@ -1295,12 +1576,15 @@ def build_collection(args):
     }
     oma_cache = args.oma_cache or (args.cache.parent / "open-math-agents")
     palomar_cache = args.cache.parent / "palomar-results.json"
+    erdos_cache = args.cache.parent / "erdos-problems.yaml"
     open_pr_names = set()
     palomar_entries = []
+    erdos_statuses = {}
     if args.external_targets or args.targets:
         sync_oma_cache(oma_cache)
         open_pr_names = load_oma_open_pr_names()
         palomar_entries = load_palomar_results(palomar_cache=palomar_cache)
+        erdos_statuses = load_erdos_problem_statuses(erdos_cache=erdos_cache)
 
     unaimed_by_area = {}
     issues_by_area = {}
@@ -1314,6 +1598,7 @@ def build_collection(args):
             oma_cache=oma_cache if oma_cache.exists() else None,
             palomar_entries=palomar_entries,
             open_pr_names=open_pr_names,
+            erdos_statuses=erdos_statuses,
         )
         fc_flagged = sum(1 for status in oma_map.values() if status in ("claimed", "solved"))
         with open(args.out / "targets.csv", "w", newline="", encoding="utf-8") as f:
@@ -1383,6 +1668,7 @@ def build_collection(args):
             open_pr_names=open_pr_names,
             palomar_entries=palomar_entries,
             include_arxiv=True,
+            erdos_statuses=erdos_statuses,
         )
         figures += ext_figures
         totals.update(ext_totals)

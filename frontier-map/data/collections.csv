@@ -1,9 +1,9 @@
 collection,registry,formalized,open_count,claimed_or_solved,unflagged_open,link
-google-deepmind/formal-conjectures,google-deepmind/formal-conjectures,Yes,1894,246,1648,https://github.com/google-deepmind/formal-conjectures
-Wikipedia list (not formalized),lefttosolve2/open-math-agents,No,327,70,257,https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics
-Open Problem Garden,lefttosolve2/open-math-agents,No,316,94,222,https://www.openproblemgarden.org
-Erdős Problems (not formalized),lefttosolve2/open-math-agents,No,116,54,62,https://www.erdosproblems.com
-MathOverflow (top open),lefttosolve2/open-math-agents,No,100,19,81,https://mathoverflow.net/questions/tagged/open-problems
-arXiv recent open problems,arxiv.org,No,96,2,94,https://arxiv.org/list/math/recent
+google-deepmind/formal-conjectures,google-deepmind/formal-conjectures,Yes,1894,311,1583,https://github.com/google-deepmind/formal-conjectures
+Wikipedia list (not formalized),lefttosolve2/open-math-agents,No,327,73,254,https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics
+Open Problem Garden,lefttosolve2/open-math-agents,No,316,105,211,https://www.openproblemgarden.org
+arXiv recent open problems,arxiv.org,No,149,4,145,https://arxiv.org/list/math/recent
+Erdős Problems (not formalized),lefttosolve2/open-math-agents,No,116,73,43,https://www.erdosproblems.com
+MathOverflow (top open),lefttosolve2/open-math-agents,No,100,21,79,https://mathoverflow.net/questions/tagged/open-problems
 Curated conjectures,lefttosolve2/open-math-agents,No,44,11,33,https://github.com/lefttosolve2/open-math-agents
 Graph labeling conjectures,lefttosolve2/open-math-agents,No,1,0,1,https://github.com/lefttosolve2/open-math-agents

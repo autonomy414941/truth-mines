@@ -7,7 +7,10 @@ import unittest
 from unittest.mock import patch
 
 from build import (
+    ARXIV_CATEGORIES,
     ARXIV_COLLECTION,
+    ARXIV_MAX_ENTRIES,
+    ARXIV_REQUEST_PAUSE,
     ARXIV_SOURCE_REGISTRY,
     COLLECTION_FIELDS,
     COLLECTION_LINKS,
@@ -538,6 +541,211 @@ class ExternalCollectionsTests(unittest.TestCase):
             self.assertEqual(len(ext_rows), 1)
             self.assertEqual(ext_rows[0]["id"], "arxiv-2611.38356")
             self.assertEqual(ext_rows[0]["oma_override"], "claimed")
+
+    def test_extract_external_targets_applies_settled_elsewhere_and_erdos_statuses(self):
+        extra_data = {
+            "problems": [
+                {
+                    "id": "wp-williamson-conjecture",
+                    "title": "Williamson conjecture",
+                    "source": "Wikipedia list (not formalized)",
+                    "fields": ["Combinatorics"],
+                    "ref": "https://en.wikipedia.org/wiki/Williamson_conjecture",
+                },
+                {
+                    "id": "opg-goldbergs-conjecture",
+                    "title": "Goldberg's conjecture",
+                    "source": "Open Problem Garden",
+                    "fields": ["Graph Theory"],
+                    "ref": "https://www.openproblemgarden.org/op/goldbergs_conjecture",
+                },
+                {
+                    "id": "erdos-1016",
+                    "title": "Erdős Problem 1016",
+                    "source": "Erdős Problems (not formalized)",
+                    "fields": ["Number Theory"],
+                    "ref": "https://www.erdosproblems.com/1016",
+                },
+                {
+                    "id": "erdos-321",
+                    "title": "Erdős Problem 321",
+                    "source": "Erdős Problems (not formalized)",
+                    "fields": ["Number Theory"],
+                    "ref": "https://www.erdosproblems.com/321",
+                },
+                {
+                    "id": "erdos-671",
+                    "title": "Erdős Problem 671",
+                    "source": "Erdős Problems (not formalized)",
+                    "fields": ["Real Functions"],
+                    "ref": "https://www.erdosproblems.com/671",
+                },
+                {
+                    "id": "oeis-a004767",
+                    "title": "OEIS A004767",
+                    "source": "Curated conjectures",
+                    "fields": ["Number Theory"],
+                    "ref": "https://oeis.org/A004767",
+                },
+            ]
+        }
+        stackexchange_data = [
+            {
+                "site": "mathoverflow",
+                "id": 1973,
+                "title": "MO 1973",
+                "score": 100,
+                "accepted": False,
+                "tags": ["open-problems", "algebra"],
+                "link": "https://mathoverflow.net/questions/1973",
+            }
+        ]
+        arxiv_entries = [
+            {
+                "id": "arxiv-2611.44444",
+                "collection": ARXIV_COLLECTION,
+                "title": "Dot ID matched by hyphenated settled_elsewhere key",
+                "area": "math.AC",
+                "url": "https://arxiv.org/abs/2611.44444",
+                "source_registry": ARXIV_SOURCE_REGISTRY,
+            },
+            {
+                "id": "arxiv-2611.55555",
+                "collection": ARXIV_COLLECTION,
+                "title": "Unflagged arXiv paper",
+                "area": "math.GT",
+                "url": "https://arxiv.org/abs/2611.55555",
+                "source_registry": ARXIV_SOURCE_REGISTRY,
+            },
+        ]
+        rows = extract_external_targets(
+            extra_data,
+            [],
+            stackexchange_data,
+            override_entries=[
+                {"id": "wp-williamson-conjecture", "status": "claimed"},
+                {"id": "erdos-321", "status": "claimed"},
+            ],
+            proof_names={"erdos-671"},
+            settled_names={
+                "wp-Williamson-Conjecture",
+                "opg-goldbergs-conjecture",
+                "mo-1973",
+                "oeis-a004767",
+                "arxiv-2611-44444",
+            },
+            erdos_statuses={
+                "1016": "claimed",
+                "321": "solved",
+                "671": "claimed",
+            },
+            arxiv_entries=arxiv_entries,
+            stackexchange_limit=5,
+        )
+        by_id = {row["id"]: row for row in rows}
+        self.assertEqual(by_id["wp-williamson-conjecture"]["oma_override"], "solved")
+        self.assertEqual(by_id["opg-goldbergs-conjecture"]["oma_override"], "solved")
+        self.assertEqual(by_id["mo-1973"]["oma_override"], "solved")
+        self.assertEqual(by_id["oeis-a004767"]["oma_override"], "solved")
+        self.assertEqual(by_id["arxiv-2611.44444"]["oma_override"], "solved")
+        self.assertEqual(by_id["arxiv-2611.55555"]["oma_override"], "")
+        self.assertEqual(by_id["erdos-1016"]["oma_override"], "claimed")
+        self.assertEqual(by_id["erdos-321"]["oma_override"], "solved")
+        # Already solved via proof_names must not downgrade to claimed.
+        self.assertEqual(by_id["erdos-671"]["oma_override"], "solved")
+
+    def test_build_external_collections_loads_local_settled_elsewhere_without_network(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            oma_cache = root / "oma"
+            (oma_cache / "data" / "sources").mkdir(parents=True)
+            (oma_cache / "data" / "settled_elsewhere").mkdir(parents=True)
+            (oma_cache / "data" / "extra.json").write_text(
+                json.dumps(
+                    {
+                        "problems": [
+                            {
+                                "id": "opg-1",
+                                "title": "Settled elsewhere problem",
+                                "source": "Open Problem Garden",
+                                "fields": ["Combinatorics"],
+                                "ref": "https://www.openproblemgarden.org/op/1",
+                            },
+                            {
+                                "id": "erdos-99",
+                                "title": "Erdős Problem 99",
+                                "source": "Erdős Problems (not formalized)",
+                                "fields": ["Number Theory"],
+                                "ref": "https://www.erdosproblems.com/99",
+                            },
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (oma_cache / "data" / "sources" / "curated.json").write_text("[]", encoding="utf-8")
+            (oma_cache / "data" / "sources" / "stackexchange.json").write_text("[]", encoding="utf-8")
+            (oma_cache / "data" / "status_overrides.json").write_text(json.dumps({"entries": []}), encoding="utf-8")
+            (oma_cache / "data" / "settled_elsewhere" / "qa_opg_arxiv.json").write_text(
+                json.dumps({"entries": {"opg-1": {"reason": "Proved in paper"}}}),
+                encoding="utf-8",
+            )
+
+            out = root / "out"
+            out.mkdir()
+            with patch("build._fetch_erdos_problems_yaml", side_effect=AssertionError("sync=False must stay offline")):
+                _, totals = build_external_collections(
+                    out=out,
+                    oma_cache=oma_cache,
+                    fc_open_now=100,
+                    fc_flagged=0,
+                    sync=False,
+                    erdos_statuses={"99": "claimed"},
+                )
+
+            ext_rows = {row["id"]: row for row in read_csv(out / "external-targets.csv")}
+            self.assertEqual(ext_rows["opg-1"]["oma_override"], "solved")
+            self.assertEqual(ext_rows["erdos-99"]["oma_override"], "claimed")
+            self.assertEqual(totals, {"external_targets": 2, "external_unflagged": 0})
+
+    def test_arxiv_categories_and_cap_cover_expanded_math_areas(self):
+        self.assertEqual(
+            ARXIV_CATEGORIES,
+            ("math.CO", "math.GR", "math.NT", "math.MG", "math.AC", "math.RA", "math.GT"),
+        )
+        self.assertEqual(ARXIV_MAX_ENTRIES, 160)
+        self.assertGreaterEqual(ARXIV_REQUEST_PAUSE, 3.0)
+
+        now = datetime.datetime(2026, 12, 1, 0, 0, tzinfo=datetime.timezone.utc)
+        seen_cats = []
+        pauses = []
+
+        def fake_fetcher(url):
+            cat = next(c for c in ARXIV_CATEGORIES if c in url)
+            seen_cats.append(cat)
+            idx = ARXIV_CATEGORIES.index(cat)
+            entries_xml = "\n".join(
+                f"""  <entry>
+    <id>http://arxiv.org/abs/2611.{idx + 1}{n:04d}v1</id>
+    <published>2026-11-28T12:00:00Z</published>
+    <title>Open problem {n} in {cat}</title>
+    <summary>We formulate an open problem in {cat}.</summary>
+    <arxiv:primary_category term="{cat}"/>
+  </entry>"""
+                for n in range(30)
+            )
+            return (
+                '<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">\n'
+                f"{entries_xml}\n</feed>"
+            )
+
+        rows = load_arxiv_open_problems(now=now, fetcher=fake_fetcher, sleep=pauses.append)
+        self.assertEqual(seen_cats, list(ARXIV_CATEGORIES))
+        self.assertEqual(len(pauses), len(ARXIV_CATEGORIES) - 1)
+        self.assertTrue(all(p == ARXIV_REQUEST_PAUSE for p in pauses))
+        self.assertEqual(len(rows), ARXIV_MAX_ENTRIES)
+        self.assertEqual({row["area"] for row in rows}, set(ARXIV_CATEGORIES))
 
 
 def _write_valid_mentions_only_bundle(directory: Path, open_now: int = 100):

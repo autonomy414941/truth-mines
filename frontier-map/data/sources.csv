@@ -1,19 +1,19 @@
 measure,source,value,since
 collection_open,google-deepmind/formal-conjectures,1894,
-collection_moved,google-deepmind/formal-conjectures,74,2026-11-01
-palomar_moved,Palomar registry,28,2026-11-01
-repositories_created,GitHub,5927,2026-11-01
+collection_moved,google-deepmind/formal-conjectures,76,2026-11-01
+palomar_moved,Palomar registry,29,2026-11-01
+repositories_created,GitHub,5990,2026-11-01
 repositories_listed,GitHub,40,2026-11-01
 repositories_other,GitHub,28,2026-11-01
 repositories_mirror,GitHub,6,2026-11-01
 repositories_software,GitHub,6,2026-11-01
-registry_pull_requests,lefttosolve2/open-math-agents,160626,2026-11-25
-registry_merged,lefttosolve2/open-math-agents,80342,2026-11-25
+registry_pull_requests,lefttosolve2/open-math-agents,160806,2026-11-25
+registry_merged,lefttosolve2/open-math-agents,80660,2026-11-25
 palomar_results,Palomar registry,1815,
 palomar_projects,Palomar registry,1373,
 external_collections,lefttosolve2/open-math-agents,7,
-external_targets,lefttosolve2/open-math-agents,1000,
-external_unflagged,lefttosolve2/open-math-agents,750,
-own_questions,Truth Mines,42,
-own_open,Truth Mines,12,
+external_targets,lefttosolve2/open-math-agents,1053,
+external_unflagged,lefttosolve2/open-math-agents,766,
+own_questions,Truth Mines,53,
+own_open,Truth Mines,16,
 own_mentions,Truth Mines,532,
