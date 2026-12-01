@@ -1,0 +1,4 @@
+id,problem,category,target_ids,owner_or_source,reason,source_url,recorded_at
+williamson-conjecture-trap,Williamson conjecture on Hadamard matrices,solved_trap,wp-williamson-conjecture,Holzmann-Kharaghani-Tayfeh-Rezaie (2008),Counterexamples exist (first order 35); frequently re-listed as open in stale catalogs,https://doi.org/10.1007/s10623-007-9162-7,2026-12-01
+oeis-a251758-settled,OEIS A251758 least preimage of 8,solved_trap,OeisA251758.conjecture,Truth Mines / upstream PR #8297,Concrete primorial preimage already proved and submitted upstream,https://github.com/google-deepmind/formal-conjectures/pull/8297,2026-12-01
+hadamard-668-crowded,Hadamard matrix order 668,crowded_swarm,Hadamard.HadamardConjecture; mo-85201,Multiple open PRs and issues,Heavily targeted by automated search and upstream PRs,https://github.com/google-deepmind/formal-conjectures,2026-12-01
