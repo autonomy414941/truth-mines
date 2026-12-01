@@ -6,7 +6,7 @@ import TruthMines.KaryLegendrePairs.MainTheorems
 
 This module registers the settled structure theorems on composite `k`-ary Legendre pairs and
 Theorem 5 of Kotsireas, Liu, and Winterhof, *"$k$-ary Legendre pairs"* (`arXiv:2611.31067v1`,
-November 2026), together with the sharp remaining open questions at `k = 14, 15, ...` and
+November 2026), together with the remaining open questions at `k = 14, 15, ...` and
 Conjecture 10 for `#frontier` and `#frontier_json`.
 -/
 

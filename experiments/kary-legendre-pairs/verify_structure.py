@@ -114,14 +114,16 @@ def verify_nonstandard_norm_two() -> None:
     diff7[0] -= 2
     assert is_zero_mod_cyclotomic(diff7, 7), f"beta_7 norm check failed: {prod7}"
 
-    # Check beta_7^2 + beta_7 + 2 = 0 and beta_7^4 + conj(beta_7)^4 = 1 mod Phi_7.
+    # Check beta_7^2 + beta_7 + 2 = 0 and beta_7^4 + conj(beta_7)^4 = trace4_7 mod Phi_7.
     sq7 = poly_mul_mod_x_pow_sub_one(b7, b7, 7)
     quad7 = [sq7[i] + b7[i] + (2 if i == 0 else 0) for i in range(7)]
     assert is_zero_mod_cyclotomic(quad7, 7), "beta_7 quadratic equation failed"
     p4_7 = poly_mul_mod_x_pow_sub_one(sq7, sq7, 7)
     p4_7_conj = poly_conj_mod_x_pow_sub_one(p4_7, 7)
-    sum4_7 = [p4_7[i] + p4_7_conj[i] - (1 if i == 0 else 0) for i in range(7)]
+    trace4_7 = 1
+    sum4_7 = [p4_7[i] + p4_7_conj[i] - (trace4_7 if i == 0 else 0) for i in range(7)]
     assert is_zero_mod_cyclotomic(sum4_7, 7), "beta_7 fourth-power trace failed"
+    assert trace4_7 % 4 != 0
 
     # beta_15 = 1 + xi_3^2 + xi_5^2 + xi_5^3 = 1 + xi_15^10 + xi_15^6 + xi_15^9
     b15 = [0] * 15
@@ -133,17 +135,17 @@ def verify_nonstandard_norm_two() -> None:
     diff15[0] -= 2
     assert is_zero_mod_cyclotomic(diff15, 15), f"beta_15 norm check failed: {prod15}"
 
-    # Check beta_15^4 + conj(beta_15)^4 = -7 mod Phi_15.
+    # Check beta_15^4 + conj(beta_15)^4 = trace4_15 mod Phi_15.
     sq15 = poly_mul_mod_x_pow_sub_one(b15, b15, 15)
     p4_15 = poly_mul_mod_x_pow_sub_one(sq15, sq15, 15)
     p4_15_conj = poly_conj_mod_x_pow_sub_one(p4_15, 15)
-    sum4_15 = [p4_15[i] + p4_15_conj[i] + (7 if i == 0 else 0) for i in range(15)]
+    trace4_15 = -7
+    sum4_15 = [p4_15[i] + p4_15_conj[i] - (trace4_15 if i == 0 else 0) for i in range(15)]
     assert is_zero_mod_cyclotomic(sum4_15, 15), "beta_15 fourth-power trace failed"
-
     # Since (1 + i)^4 = (1 - i)^4 = -4, writing beta = (1 + i) w with w a root of unity forces
-    # w^4 + conj(w)^4 = (beta^4 + conj(beta)^4) / (-4) in {-1/4, 7/4}, neither of which is an
-    # integer, contradicting integrality of w^4 + conj(w)^4 over Z.
-    assert 1 % 4 != 0 and (-7) % 4 != 0
+    # w^4 + conj(w)^4 = trace4 / (-4), which is a non-integer rational whenever 4 does not divide
+    # trace4, contradicting integrality of w^4 + conj(w)^4 over Z.
+    assert trace4_15 % 4 != 0
 
 
 def build_theorem5_matrix(k: int, A_exp: list[int], B_exp: list[int]) -> list[list[complex]]:
@@ -240,6 +242,9 @@ def main() -> int:
         else:
             uncovered.append(k)
 
+    assert len(covered) == 45 and len(uncovered) == 14, (
+        f"Expected 45 covered / 14 uncovered in [2, 60], got {len(covered)}/{len(uncovered)}"
+    )
     assert all(k in covered for k in range(2, 14)), "Every k < 14 must be covered"
     assert uncovered[0] == 14, f"Smallest uncovered k should be 14, got {uncovered[0]}"
     assert 49 in covered, "Odd prime power 49 = 7^2 must be covered"

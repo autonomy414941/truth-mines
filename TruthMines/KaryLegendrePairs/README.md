@@ -9,7 +9,7 @@ A machine-checked Lean 4 resolution of the composite-`k` bordering question rais
   - `negOneInTwoSubgroup_odd_theoremFive_and_butsonHadamard` and `negOneInTwoSubgroup_even_theoremFive_and_butsonHadamard` prove that Theorem 5 holds automatically after `k`-ary scaling (and swapping components when `4 ∣ k`), yielding `H(2k, 2ℓ + 2)` for odd `k` and `H(k, 2ℓ + 2)` for even `k`.
 - **Complete coverage below `14` and algebraic boundary witnesses**:
   - `butsonHadamard_of_lt_fourteen` covers every alphabet `2 ≤ k < 14`, including all composite alphabets `k ∈ {4, 6, 8, 9, 10, 12}` (over `[2, 60]`, the companion script `experiments/kary-legendre-pairs/verify_structure.py` checks that these criteria cover 45 of 59 values, leaving 14 boundary alphabets starting at `14` and `15`).
-  - `norm_two_barrier_witnesses` exhibits elements of squared modulus `2` in `ℤ[ζ_14]` and `ℤ[ζ_15]` (showing that the odd / twice-odd Frobenius nonexistence theorem fails there; `ℤ[ζ_14] = ℤ[ζ_7]` already contains `β_7`, while `k = 7` is settled by the odd prime-power reduction) and nonstandard norm-`2` elements in `ℤ[ζ_28]` and `ℤ[ζ_60]` (rings satisfying `4 ∣ k` and containing `i`) that do not lie in `(1 + i) ⟨w⟩` for any root of unity `w` of any positive order.
+  - `norm_two_barrier_witnesses` exhibits elements of squared modulus `2` in `ℤ[ζ_14]` and `ℤ[ζ_15]` (showing that the odd / twice-odd Frobenius nonexistence theorem does not apply there; `ℤ[ζ_14] = ℤ[ζ_7]` already contains `β_7`, while `k = 7` is settled by the odd prime-power reduction) and nonstandard norm-`2` elements in `ℤ[ζ_28]` and `ℤ[ζ_60]` (rings satisfying `4 ∣ k` and containing `i`) that do not lie in `(1 + i) ⟨w⟩` for any root of unity `w` of any positive order.
 
 ## Definitions and paper alignment
 
