@@ -134,9 +134,44 @@ $X_t+Y_{t+e_1}+Z_{t+e_2}=0$ at the corners of $W$; and an arithmetic regularity 
 $\mathbb F_p$ for generic triples. The truncated scale colouring shows that such a bound can be at
 best exponentially small in the number of classes.
 
+## One generic coefficient (2026-12-01, evening)
+
+[SHIFT-MODEL.md](SHIFT-MODEL.md) treats the family $x+y\equiv cz$. What it adds to the framework
+above:
+
+- Proved there: bounded colourings for every $p$ and $c$ would give a finite cover, by sets with
+  almost no solution of $x+y=\sigma z$, of a connected compact group with an automorphism $\sigma$.
+  This makes one direction of the "limit object" paragraph precise for this family.
+- Proved and checked by programs: when the circle is replaced by $\mathbb F_Q$, the model has a
+  colouring with $Q+4$ colours for every window length, and $x+y=uz$ in $\mathbb F_{Q^n}$ needs at
+  most $Q+4$ colours. The first exact values ($3,4,5$ for $Q=3$) had looked like unbounded growth.
+  A trend read from the first few sizes of a model was wrong here; the explicit colouring settled it.
+- Open: whether $\mathbb T^{\mathbb Z}$ has such a finite cover.
+
+**Structured against generic coefficients (computed, upper bounds only).**
+[structured_vs_generic.sh](structured_vs_generic.sh) records the fewest colours for which the local
+search of [slsmod.c](slsmod.c) finds a colouring of $x+by+cz\equiv0$ within 20 seconds. Here $\omega$
+and $i$ are roots of unity of order 3 and 4 modulo $p$.
+
+| $p$ | $(1,1,\omega)$ | $(1,i,1)$ | $(1,2,3)$ | $(1,\omega,i)$ | random | random |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 61 | 5 | 5 | 6 | 7 | 7 | 8 |
+| 109 | 6 | 5 | 6 | 6 | 10 | 9 |
+| 157 | 6 | 5 | 6 | 8 | 11 | 11 |
+| 313 | 6 | 5 | 6 | 10 | 16 | 14 |
+| 421 | 7 | 5 | 6 | 10 | 13 | 16 |
+| 601 | 7 | 5 | 6 | 12 | 18 | |
+
+The second random triple at $p=601$ was not admissible. These numbers bound $\chi$ from above and
+measure the search as much as the equation: the search is weak, and the true values for random
+triples may be far smaller. They are consistent with the picture that triples with coefficients in
+a small number ring need few colours and that the difficulty sits in generic triples.
+
 ## Open steps
 
 1. Decide whether $Nx+Ny\equiv(N+1)z$ needs a number of colours that grows with $N$ when $p$ is
    large. The outside reduction gives $O(N^2)$ colours.
 2. Either prove a lower bound that grows with $p$ for a family of triples, or find a way to reuse
    colours across scales.
+3. Decide whether $\mathbb T^{\mathbb Z}$ is a finite union of sets with almost no solution of
+   $x+y=\sigma z$ ([SHIFT-MODEL.md](SHIFT-MODEL.md), section 4).

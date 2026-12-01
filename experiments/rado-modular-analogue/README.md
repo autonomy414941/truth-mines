@@ -7,7 +7,8 @@ have an $f(k)$-colouring without a monochromatic solution of $a_1x_1+\dots+a_kx_
 collection states it as `Green21.green_21.variants.fox_kleitman_modular` and says that it seems to be
 open even for $k=3$, and that Green suspects the answer is negative.
 
-This directory has an explicit form of a known bound, two limits on that method, and exact data for $k=3$.
+This directory has an explicit form of a known bound, two limits on that method, exact data for $k=3$,
+and a reduction of the family $x+y\equiv cz$ to a question about a compact group.
 
 ## An upper bound for every prime
 
@@ -50,6 +51,24 @@ It needs `python-sat`. The refutations are the solver's answers; no proof file i
 [band.py](band.py) brackets $\chi$ for random triples with a conflict limit, and [slsmod.c](slsmod.c)
 looks for colourings by local search. Neither settles a value beyond $p=37$, and the
 [working notes](NOTES.md) explain why sizes like these cannot show how $\chi$ behaves for large $p$.
+
+## One generic coefficient
+
+[The family x + y = cz and the shift model](SHIFT-MODEL.md): if a bounded number of colours sufficed
+for $x+y\equiv cz$ for every prime and every $c$, a connected compact group with an automorphism
+$\sigma$ would be a finite union of sets with almost no solution of $x+y=\sigma z$. Whether the
+group of sequences on the circle has such a cover is open. With a finite field $\mathbb F_Q$ in
+place of the circle the answer is yes with $Q+4$ sets, and $x+y=uz$ in $\mathbb F_{Q^n}$ needs at
+most $Q+4$ colours for every $n$.
+
+```sh
+python3 experiments/rado-modular-analogue/window_colouring.py 3 6
+python3 experiments/rado-modular-analogue/field_colouring.py 3 4
+```
+
+Each prints the number of monochromatic edges or solutions it found, which is 0.
+[window_chi.py](window_chi.py) and [field_chi.py](field_chi.py) compute exact least numbers and need
+`python-sat`.
 
 ## Prior work
 
