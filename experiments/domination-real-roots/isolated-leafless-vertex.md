@@ -438,16 +438,81 @@ where no case has more than five real roots.
 python3 dominated_leafless_vertex.py
 ```
 
+### Clusters whose leafless vertices have degree at least four
+
+The Hankel test of Theorem 4 also works for clusters of any size, as long as
+the first power sums of the cluster factor are those of a product.
+
+**Theorem 5.** Let $C$ be a cluster of leafless vertices, each of degree at
+least 4. Let the $n$ vertices of $N(C)$ that carry leaves carry $m_v$ leaves
+each, and put $s_k=\sum_vm_v^k$. If
+
+$$3\,(3s_2+s_1)^2>4\,(2s_1-n)\,(2s_3+9s_2+s_1),$$
+
+then $D(G,x)$ has a non-real root.
+
+Let $K=\sum_v(m_v-1)$ and $e=|C|+s_1$. In the formula
+$P_C=\sum_{S\subseteq C}(-1)^{|S|}\Pi(N[C]\setminus N[S])$, the term of
+$S=\emptyset$ gives $x^K\Pi(N[C])=(1+x)^{|C|}\prod_vf_{m_v}(x)$, monic of
+degree $e$. A term with $S\ne\emptyset$ gives a polynomial of degree
+$e-|N[S]|\le e-5$, because $N[S]$ contains some $N[w]$ with at least five
+vertices. So $F_C=x^KP_C$ is monic of degree $e$, its five leading
+coefficients are those of the product, and every nonzero root of $F_C$ is a
+root of $D(G,x)$.
+
+Let $\beta_i$ be the negatives of the $e$ roots of $F_C$, and $p_k=\sum_i\beta_i^k$.
+By Newton's identities, $p_k$ depends only on the $k+1$ leading
+coefficients, so for $k\le4$ it equals the power sum of the product:
+$p_k=|C|+\sum_v\pi_k(m_v)$, with $\pi_k$ as in Theorem 4 and $|C|$ from the
+factors $1+x$. For $c(\beta)=(\beta-1)(\beta-\lambda)$ the sum
+$\sum_ic(\beta_i)^2$ is a combination of $p_0,\dots,p_4$, so it equals the
+same sum over the numbers $\beta$ of the product. There each factor $1+x$
+contributes $c(1)^2=0$, and the formulas for $\pi_k$ give, for each $g_m$,
+
+$$\sum_\beta(\beta-1)^2(\beta-\lambda)^2=(2m-1)\lambda^2-(3m^2+m)\lambda+\tfrac13m(2m^2+9m+1).$$
+
+Summing over the carriers,
+
+$$\sum_ic(\beta_i)^2=(2s_1-n)\lambda^2-(3s_2+s_1)\lambda+\tfrac13(2s_3+9s_2+s_1).$$
+
+The leading coefficient $2s_1-n$ is positive, so this quadratic in
+$\lambda$ takes a negative value exactly when its discriminant is positive,
+which is the inequality of the theorem. A negative value is impossible if
+every $\beta_i$ is real. So $F_C$ has a non-real root, and so does $D(G,x)$.
+
+The inequality holds when one carrier has most of the leaves. Its terms of
+degree 4 compare $27s_2^2$ with $16s_1s_3$. Next to a carrier with $M$
+leaves, every choice of the other leaf counts with total at most $M-1$
+satisfies it, for each $6\le M\le30$. It fails when many carriers have one
+or two leaves, as for $(1,1,1,4)$.
+
+`cluster_moment_criterion.py` checks the cluster factor against a direct
+count of dominating sets on 300 small clusters of two or three leafless
+vertices. On 400 random clusters with leafless vertices of degree at least 4
+and leaf counts up to 30, it checks that $p_1,\dots,p_4$ are those of the
+product, checks the quadratic in $\lambda$, and finds a non-real root by
+Sturm's theorem in each of the 380 clusters that satisfy the inequality. It
+also computes the table for one dominant carrier.
+
+```sh
+python3 cluster_moment_criterion.py
+```
+
 ### What remains open
 
 Theorems 1 and 2 settle a cluster of one vertex whose neighbours all carry
 at most three leaves or all carry an odd number, Theorem 4 settles one of
 degree 2 or 3, and Theorem 3 settles a cluster with a dominated vertex whose
-neighbours carry at most three leaves or odd numbers. Two cases remain open:
-clusters of two or more leafless vertices without such a vertex, and a lone
-or dominated leafless vertex of degree at least 4 with a neighbour that
-carries an even number of leaves and a neighbour that carries four or more.
-In the second case, for a lone vertex, the roots below $-1$ are still at
-most $2T-1$, and the open part is the interval $(-1,0)$.
+neighbours carry at most three leaves or odd numbers. Theorem 5 settles any
+cluster whose leafless vertices have degree at least 4 and whose carriers
+satisfy its inequality. So in a counterexample every cluster has a leafless
+vertex of degree 2 or 3, or carriers whose leaf counts violate that
+inequality, which needs many carriers with few leaves. Two cases remain
+open: clusters of two or more leafless vertices without a dominated vertex,
+and a lone or dominated leafless vertex of degree at least 4 with a
+neighbour that carries an even number of leaves and a neighbour that
+carries four or more, in both cases outside Theorem 5. For a lone vertex
+the roots below $-1$ are still at most $2T-1$, and the open part is the
+interval $(-1,0)$.
 
 [galois]: https://arxiv.org/abs/2611.37797v1

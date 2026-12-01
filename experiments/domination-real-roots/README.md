@@ -115,7 +115,10 @@ fourth theorem settles a lone leafless vertex of degree 2 or 3 with any leaf
 counts: the Hankel matrix of the first power sums of the roots of $h_w$ has a
 negative determinant, which a real-rooted polynomial cannot have, apart from
 four small cases with non-real roots. `low_degree_leafless_vertex.py` checks
-it.
+it. A fifth theorem applies the same test to clusters of any size whose
+leafless vertices have degree at least 4: the cluster factor shares its
+first power sums with a product, and an explicit inequality in the leaf
+counts forces a non-real root. `cluster_moment_criterion.py` checks it.
 
 ## Method
 
@@ -198,6 +201,7 @@ python3 isolated_leafless_vertex.py
 python3 odd_leaf_counts.py
 python3 dominated_leafless_vertex.py
 python3 low_degree_leafless_vertex.py
+python3 cluster_moment_criterion.py
 ```
 
 Order 12 runs in two shares, `geng -cq 11 0/2` and `geng -cq 11 1/2`, each
