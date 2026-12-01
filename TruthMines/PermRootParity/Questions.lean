@@ -19,8 +19,8 @@ namespace TruthMines.PermRootParity
 
 /-- **Conjecture 1.4 of L. M. Rivera** (`arXiv:2611.38356v1`, Section 1):
 For every positive even integer `k` and every `c ≥ 2`, vanishing of the signed root enumerator
-`signedRootCount k c = 0` forces `c * (c - 1) ∣ k` (proved unconditionally for every positive `k`
-in `MainTheorems.lean` as `signedRootCount_eq_zero_dvd`). -/
+`signedRootCount k c = 0` forces `c * (c - 1) ∣ k` (proved in `MainTheorems.lean` via
+`signedRootCount_eq_zero_dvd`). -/
 @[open_question, search_keys "2611.38356" "parity of kth roots of permutations" "signedRootCount_eq_zero_dvd"]
 def RiveraSignedRootDivisibility : Prop :=
   ∀ k c : ℕ, 0 < k → Even k → 2 ≤ c → signedRootCount k c = 0 → c * (c - 1) ∣ k
@@ -29,7 +29,8 @@ theorem riveraSignedRootDivisibility_proved : RiveraSignedRootDivisibility :=
   fun _ _ hk _ hc hT => signedRootCount_eq_zero_dvd hk hc hT
 
 /-- **Exact `p`-adic Valuation of `signedRootCount` at Prime-Power Multiples**
-(`arXiv:2611.38356v1`, Artin–Hasse factorization):
+(developed here via Artin–Hasse factorization of `signedRootEGF` to settle Conjecture 1.4 of
+`arXiv:2611.38356v1`):
 For every positive integer `k` and prime `p`, whenever `p ^ (padicValNat p k + 1)` divides
 either `c` (`c ≥ 1`) or `c - 1` (`c ≥ 2`), `signedRootCount k c` is nonzero and its exact
 `p`-adic valuation equals `ν_p(c!) + pValFloor p (ν_p(k)) (c / p ^ (ν_p(k) + 1))`. -/
@@ -53,7 +54,8 @@ theorem signedRootExactPadicValuation_proved : SignedRootExactPadicValuation := 
     fun hc hdvd => padicValInt_signedRootCount_eq_of_dvd_sub_one hk hc hdvd⟩
 
 /-- **Exact Zero Classification for `{2, 3}`-Smooth Exponents**
-(`arXiv:2611.38356v1`, Section 4):
+(stated in Section 1 and proved via Table 1 in Section 4 of `arXiv:2611.38356v1`; proved here
+without table enumeration via `signedRootCount_eq_zero_dvd` and `signedRootCount_eq_zero_of_dvd_small`):
 For every `a ≥ 1`, `b ≥ 0`, and `c ≥ 2`, `signedRootCount (2 ^ a * 3 ^ b) c = 0` holds if and
 only if `c = 2`, or `c = 3` with `b ≥ 1`, or `c = 4` with `a ≥ 2` and `b ≥ 1`, or `c = 9` with
 `a ≥ 3` and `b ≥ 2`. -/
@@ -67,7 +69,9 @@ theorem twoThreeSmoothSignedRootZeros_proved : TwoThreeSmoothSignedRootZeros :=
   fun _ _ _ ha hc => signedRootCount_two_three_smooth_eq_zero_iff ha hc
 
 /-- **Exact Divisibility Equivalence for Small `c`**
-(`arXiv:2611.38356v1`, complementary missing-divisor factorization):
+(recorded for `c ≤ 40` in the caption of Table 2, Section 4 of `arXiv:2611.38356v1`, and proved
+conceptually here via the complementary missing-divisor factorization in `Recurrence.lean` and
+`signedRootCount_eq_zero_dvd` in `MainTheorems.lean`):
 For every positive integer `k` and every `c ∈ {2, 3, 4, 5, 6, 7, 9, 10}`,
 `signedRootCount k c = 0` holds if and only if `c * (c - 1) ∣ k`. -/
 @[open_question, search_keys "2611.38356" "parity of kth roots of permutations" "signed root enumerator"]
@@ -85,7 +89,7 @@ Does divisibility `c * (c - 1) ∣ k` imply `signedRootCount k c = 0` for every 
 and only if `c ∈ {2, 3, 4, 5, 6, 7, 9, 10}`? Sufficiency for this set is settled by
 `SmallSufficiencySignedRootZeros`, and `MainTheorems.lean` proves the first two obstructions
 at `c = 8` (`k = 56`) and `c = 11` (`k = 110`). -/
-@[open_question, search_keys "2611.38356" "parity of kth roots of permutations" "c(c-1)"]
+@[open_question, search_keys "2611.38356" "parity of kth roots of permutations" "signed root enumerator"]
 def SignedRootSufficiencyExactSet : Prop :=
   ∀ c : ℕ, 2 ≤ c →
     ((∀ k : ℕ, 0 < k → c * (c - 1) ∣ k → signedRootCount k c = 0) ↔

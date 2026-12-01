@@ -250,7 +250,7 @@ theorem isPIntegral_inv_natCast {p : ℕ} (hp : p.Prime) {n : ℕ}
     (hn : ¬ p ∣ n) : IsPIntegral p ((n : ℚ)⁻¹) := by
   simpa [one_div] using isPIntegral_div_of_not_dvd hp (a := 1) hn
 
-theorem isPIntegral_iff_padicValRat_nonneg {p : ℕ} [Fact p.Prime] {x : ℚ} (hx : x ≠ 0) :
+theorem isPIntegral_iff_padicValRat_nonneg {p : ℕ} [Fact p.Prime] {x : ℚ} :
     IsPIntegral p x ↔ 0 ≤ padicValRat p x := by
   have hp : p.Prime := Fact.out
   rw [padicValRat_def]
@@ -271,15 +271,13 @@ theorem isPIntegral_iff_padicValRat_nonneg {p : ℕ} [Fact p.Prime] {x : ℚ} (h
     have hnum0 : padicValInt p x.num = 0 := by
       unfold padicValInt
       exact padicValNat.eq_zero_of_not_dvd hnum_not_dvd
-    have _ := hx
     omega
 
 theorem isPIntegral_div_p_iff {p : ℕ} [Fact p.Prime] {x : ℚ} (hx : x ≠ 0) :
     IsPIntegral p (x / (p : ℚ)) ↔ 1 ≤ padicValRat p x := by
   have hp : p.Prime := Fact.out
   have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
-  have hxp : x / (p : ℚ) ≠ 0 := div_ne_zero hx hp0
-  rw [isPIntegral_iff_padicValRat_nonneg hxp, padicValRat.div hx hp0, padicValRat.self hp.one_lt]
+  rw [isPIntegral_iff_padicValRat_nonneg, padicValRat.div hx hp0, padicValRat.self hp.one_lt]
   omega
 
 theorem isPIntegral_div_p_of_zero (p : ℕ) (hp : p.Prime) :

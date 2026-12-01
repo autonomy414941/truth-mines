@@ -592,7 +592,7 @@ theorem isPIntegral_formalExp_p_smul_X_pow {p : ℕ} (hp : p.Prime) {α : ℚ}
       have hfrac_ne : (p : ℚ) ^ (k - 1) / (Nat.factorial k : ℚ) ≠ 0 :=
         div_ne_zero (pow_ne_zero (k - 1) hp_ne) hfac_ne
       have hfrac_int : IsPIntegral p ((p : ℚ) ^ (k - 1) / (Nat.factorial k : ℚ)) := by
-        rw [isPIntegral_iff_padicValRat_nonneg hfrac_ne,
+        rw [isPIntegral_iff_padicValRat_nonneg,
           padicValRat.div (pow_ne_zero (k - 1) hp_ne) hfac_ne,
           padicValRat.pow (p : ℚ), padicValRat.self hp.one_lt, mul_one, padicValRat.of_nat]
         have hlt : padicValNat p (Nat.factorial k) < k := padicValNat_factorial_lt hk
@@ -752,7 +752,7 @@ private theorem isPIntegral_coeff_pow {p : ℕ} (hp : p.Prime) {Y : PowerSeries 
     intro ij _
     exact (ih ij.1).mul hp (hY ij.2)
 
-private theorem padicValRat_sum_gt_of_forall {ι : Type*} {p : ℕ} [Fact p.Prime]
+theorem padicValRat_sum_gt_of_forall {ι : Type*} {p : ℕ} [Fact p.Prime]
     (s : Finset ι) (f : ι → ℚ) (b : ℤ)
     (hf : ∀ i ∈ s, f i = 0 ∨ b < padicValRat p (f i)) :
     (∑ i ∈ s, f i) = 0 ∨ b < padicValRat p (∑ i ∈ s, f i) := by
@@ -913,7 +913,7 @@ theorem padicValRat_coeff_binomialSeries_artinHasse {p : ℕ} [Fact p.Prime] {v 
       have hy_ne : PowerSeries.coeff n (Y ^ m) ≠ 0 := right_ne_zero_of_mul hterm0
       have hbm := padicValRat_coeff_binomialSeries (p := p) (v := v) hε hu m
       have hy_nn : 0 ≤ padicValRat p (PowerSeries.coeff n (Y ^ m)) :=
-        (isPIntegral_iff_padicValRat_nonneg hy_ne).mp (isPIntegral_coeff_pow hp hYint m n)
+        (isPIntegral_iff_padicValRat_nonneg).mp (isPIntegral_coeff_pow hp hYint m n)
       rw [padicValRat.mul hb_ne hy_ne, hbm.2]
       have hstrict : pValFloor p v n < pValFloor p v m := pValFloor_strictAnti p v hmn
       omega

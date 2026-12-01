@@ -219,7 +219,13 @@ def sufficiency_zeros_up_to(max_c: int) -> list[int]:
 
 
 def check_unrepresentability_up_to(max_c: int) -> tuple[int, list[tuple[int, int]]]:
-    """Check all multiples of c(c-1) dividing lcm(1..c) for accidental zeros."""
+    """Exhaustively check all positive k for accidental zeros at 2 <= c <= max_c.
+
+    Both T_k(c) and missing-divisor representability depend only on {d <= c : d | k},
+    which equals {d <= c : d | gcd(k, lcm(1..c))}. By signedRootCount_eq_zero_dvd,
+    any zero of T_k(c) satisfies c(c - 1) | k and hence c(c - 1) | gcd(k, lcm(1..c)).
+    Checking all multiples of c(c - 1) dividing lcm(1..c) therefore covers every positive k.
+    """
     checked = 0
     accidental: list[tuple[int, int]] = []
     for c in range(2, max_c + 1):
@@ -239,15 +245,41 @@ def check_unrepresentability_up_to(max_c: int) -> tuple[int, list[tuple[int, int
 
 
 def main() -> None:
+    for k in (1, 2, 3, 4, 6, 12, 15, 20):
+        table = signed_root_count_table(k, 7)
+        for c in range(0, 8):
+            direct = signed_root_count_direct(k, c)
+            if table[c] != direct:
+                raise AssertionError(f"Direct mismatch at k={k}, c={c}: {table[c]} != {direct}")
+
+    expected_c9 = {
+        2: 28, 4: 6832, 8: -38528,
+        6: -1764, 12: 5040, 24: -40320,
+        18: 38556, 36: 45360, 72: 0,
+    }
+    for k, expected in expected_c9.items():
+        actual = signed_root_count_table(k, 9)[9]
+        if actual != expected:
+            raise AssertionError(f"Table 1 mismatch at k={k}, c=9: {actual} != {expected}")
+
     ks = [1, 2, 3, 4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 24, 30, 36, 42, 56, 60, 72, 90, 120, 168]
     primes = [2, 3, 5, 7, 11, 13]
     summary = verify_valuation_grid(ks, primes, max_c=50)
     zeros = sufficiency_zeros_up_to(120)
+    if zeros != [2, 3, 4, 5, 6, 7, 9, 10]:
+        raise AssertionError(f"Unexpected sufficiency zeros up to 120: {zeros}")
     checked_unrep, accidental = check_unrepresentability_up_to(25)
+    if accidental:
+        raise AssertionError(f"Unexpected accidental zeros up to c=25: {accidental}")
+    t56_8 = signed_root_count_table(56, 8)[8]
+    t110_11 = signed_root_count_table(110, 11)[11]
+    if t56_8 != 2688 or t110_11 != 613800:
+        raise AssertionError(f"Obstruction witness mismatch: T_56(8)={t56_8}, T_110(11)={t110_11}")
+    print("Direct S_c enumeration matched recurrence for c <= 7 across 8 exponents.")
+    print("Rivera Table 1 ({2, 3}-smooth, c = 9) verified.")
     print(f"Valuation grid verified: {summary}")
     print(f"c in [2, 120] with T_{{c(c-1)}}(c) = 0: {zeros}")
-    print(f"T_56(8) = {signed_root_count_table(56, 8)[8]}")
-    print(f"T_110(11) = {signed_root_count_table(110, 11)[11]}")
+    print(f"T_56(8) = {t56_8}, T_110(11) = {t110_11}")
     print(f"Unrepresentability check up to c = 25: checked={checked_unrep}, accidental={accidental}")
 
 

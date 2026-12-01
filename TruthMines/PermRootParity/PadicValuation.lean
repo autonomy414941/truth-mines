@@ -249,27 +249,6 @@ private theorem coeff_expand_pow_expand_artinHasseLog {p v u : ℕ} (hp : p.Prim
     · rfl
     · rfl
 
-private theorem padicValRat_sum_gt_of_forall {ι : Type*} {p : ℕ} [Fact p.Prime]
-    (s : Finset ι) (f : ι → ℚ) (b : ℤ)
-    (hf : ∀ i ∈ s, f i = 0 ∨ b < padicValRat p (f i)) :
-    (∑ i ∈ s, f i) = 0 ∨ b < padicValRat p (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact Or.inl (by simp)
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha]
-    have hfa := hf a (Finset.mem_insert_self a s)
-    have hfs := ih fun i hi => hf i (Finset.mem_insert_of_mem hi)
-    rcases hfa with hfa0 | hfa_lt
-    · simpa [hfa0] using hfs
-    · rcases hfs with hfs0 | hfs_lt
-      · simpa [hfs0] using Or.inr hfa_lt
-      · by_cases hsum0 : f a + ∑ i ∈ s, f i = 0
-        · exact Or.inl hsum0
-        · refine Or.inr ?_
-          exact lt_of_lt_of_le (lt_min hfa_lt hfs_lt)
-            (padicValRat.min_le_padicValRat_add hsum0)
-
 private theorem padicValRat_sum_ge_of_forall {ι : Type*} {p : ℕ} [Fact p.Prime]
     (s : Finset ι) (f : ι → ℚ) (b : ℤ)
     (hf : ∀ i ∈ s, f i = 0 ∨ b ≤ padicValRat p (f i)) :
@@ -1065,7 +1044,7 @@ theorem padicValNat_factorial_le_padicValInt_signedRootCount_of_lt {k : ℕ} (hk
     isPIntegral_coeff_signedRootEGF_of_lt hk hp hr
   have hval := padicValRat_coeff_signedRootEGF (k := k) (p := p) hT
   have hnn : 0 ≤ padicValRat p (PowerSeries.coeff r (signedRootEGF k)) :=
-    (isPIntegral_iff_padicValRat_nonneg hval.1).mp hI
+    (isPIntegral_iff_padicValRat_nonneg).mp hI
   rw [hval.2] at hnn
   omega
 
@@ -1122,7 +1101,7 @@ theorem padicValInt_signedRootCount_eq_of_rem {k : ℕ} (hk : 0 < k) {p : ℕ} [
       have hg_ne : PowerSeries.coeff ((R - t) * q + r) G ≠ 0 := left_ne_zero_of_mul h0
       have hh_ne : PowerSeries.coeff t H ≠ 0 := right_ne_zero_of_mul h0
       have hg_nn : 0 ≤ padicValRat p (PowerSeries.coeff ((R - t) * q + r) G) :=
-        (isPIntegral_iff_padicValRat_nonneg hg_ne).mp (isPIntegral_artinHasseBaseFactor hk _)
+        (isPIntegral_iff_padicValRat_nonneg).mp (isPIntegral_artinHasseBaseFactor hk _)
       have hh_val := (padicValRat_coeff_artinHasseTailFactor hk (p := p) t).2
       rw [padicValRat.mul hg_ne hh_ne, hh_val]
       have hle : pValFloor p v (R - 1) ≤ pValFloor p v t := pValFloor_anti p v (by omega)

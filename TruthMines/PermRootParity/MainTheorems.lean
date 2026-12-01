@@ -10,8 +10,9 @@ import TruthMines.PermRootParity.Recurrence
 
 This file proves:
 - Conjecture 1.4 of L. M. Rivera (*"On the parity of $k$th roots of permutations"*,
-  `arXiv:2611.38356v1`), strengthened to every positive integer `k`:
-  `signedRootCount k c = 0 → c * (c - 1) ∣ k` for all `0 < k` and `2 ≤ c`,
+  `arXiv:2611.38356v1`), stated for every positive integer `k` and `2 ≤ c`:
+  `signedRootCount k c = 0 → c * (c - 1) ∣ k` (for odd `k`, `signedRootCount k c > 0` already
+  holds by `signedRootCount_pos_of_odd`),
 - exact equivalence `signedRootCount k c = 0 ↔ c * (c - 1) ∣ k` for
   `c ∈ {2, 3, 4, 5, 6, 7, 9, 10}`,
 - exact classifications of all zeros for `k = 2 ^ a` and `k = 2 ^ a * 3 ^ b`,
@@ -25,8 +26,8 @@ namespace TruthMines.PermRootParity
 
 /-! ### Conjecture 1.4 of Rivera -/
 
-/-- Strengthened Conjecture 1.4 of L. M. Rivera (`arXiv:2611.38356v1`): for every positive
-integer `k` and every `c ≥ 2`, vanishing of `signedRootCount k c` forces `c * (c - 1) ∣ k`. -/
+/-- Conjecture 1.4 of L. M. Rivera (`arXiv:2611.38356v1`): for every positive integer `k` and
+every `c ≥ 2`, vanishing of `signedRootCount k c` forces `c * (c - 1) ∣ k`. -/
 theorem signedRootCount_eq_zero_dvd {k c : ℕ} (hk : 0 < k) (hc : 2 ≤ c)
     (hT : signedRootCount k c = 0) : c * (c - 1) ∣ k := by
   have hm_ne : c * (c - 1) ≠ 0 := mul_ne_zero (by omega) (by omega)
