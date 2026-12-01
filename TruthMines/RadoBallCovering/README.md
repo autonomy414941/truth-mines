@@ -81,9 +81,9 @@ and radial discretization entirely:
 
 ## Open Follow-Up Questions
 
-- `RadoUnitBalls4DBeatsD4`: Does `f(B⁴)` strictly exceed the classical Blichfeldt–`D₄` Hurwitz
-  lattice bound `π² / 256 ≈ 0.038553`? (The quaternion norm-preservation and `B⁴` isometry lemmas
-  in `QuaternionRotation.lean` provide building blocks toward `SO(4)` averaging for `D₄`.)
+- `RadoUnitBalls4DBeatsD4` (**now settled** in `TruthMines/RadoLatticeCovering/Questions.lean` by
+  `TruthMines.RadoLatticeCovering.radoUnitBalls4DBeatsD4_proved`, establishing
+  `π² / 256 < 413 / 10000 ≤ f(B⁴) ≤ 1 / 16` via the general-dimension shrunken-lattice engine).
 - `RadoUnitBalls3DStrictlyBelowEighth`: Does `f(B³) < 1 / 8` hold?
 
 ## Prior-art check

@@ -19,5 +19,6 @@ import TruthMines.PermRootParity.Questions
 import TruthMines.ParitySeparatedPartitions.Questions
 import TruthMines.RadoDiskCovering.Questions
 import TruthMines.RadoBallCovering.Questions
+import TruthMines.RadoLatticeCovering.Questions
 import TruthMines.CirculantEvenCycles.Questions
 import TruthMines.FlatCoEulerianGraphs.Questions
