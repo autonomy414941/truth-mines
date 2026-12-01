@@ -34,12 +34,21 @@
 .fm-card p { margin: 0; }
 .fm-fig { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
 .fm-note { border-left: 2px solid var(--color-border-line); padding-left: var(--cds-pad-sm); }
+.fm-subtext { display: block; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: 2px; }
+.fm-badge { display: inline-block; padding: 1px 6px; border: 1px solid var(--color-border-line); border-radius: 4px; font-size: var(--cds-font-size-caption); margin-top: 3px; white-space: nowrap; }
+.fm-badge-warn { border-color: var(--color-bad); color: var(--color-bad); }
 </style>
 <div class="fm">
   <header>
     <h1 id="title">Outside frontier map</h1>
-    <p class="fm-lede" id="takeaway">This map watches four public places where new results in mathematics appear. Every figure belongs to the place named with it. None is a total for mathematics as a whole.</p>
+    <p class="fm-lede" id="takeaway">This map watches five public places where new results in mathematics appear. Every figure belongs to the place named with it. None is a total for mathematics as a whole.</p>
     <div class="fm-cards" id="sources">
+      <div class="fm-card">
+        <h3>Famous open-problem frontiers</h3>
+        <p class="fm-muted">A curated partial watchlist of inner frontiers and local exclusions.</p>
+        <p><b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=famous_frontiers_tracked">—</b> frontiers tracked, <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=famous_frontiers_drift">—</b> with newer indexed work</p>
+        <p><b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=local_claims_active">—</b> active in Truth Mines, <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=local_traps_excluded">—</b> traps or exclusions recorded</p>
+      </div>
       <div class="fm-card">
         <h3>google-deepmind/formal-conjectures</h3>
         <p class="fm-muted">One collection of open problems written in Lean.</p>
@@ -67,6 +76,33 @@
       </div>
     </div>
   </header>
+
+  <section id="famous-frontiers">
+    <h2>Famous open-problem frontiers</h2>
+    <p>A curated watchlist of concrete inner frontiers on well-known open problems, recording each problem's smallest open case, latest primary result, verification surface, and automated drift status.</p>
+    <p class="fm-muted">This watchlist is a curated partial sample, not a census of mathematics. A "Current" drift status checks indexed venues (OpenAlex, arXiv, and local signals) for work strictly newer than the recorded date; it does not prove that no new result exists.</p>
+    <div class="fm-controls">
+      <label class="fm-muted" for="famous-area-pick">Area</label>
+      <select class="dash-select" id="famous-area-pick" data-draw="famous-area-pick" aria-label="Area" data-source="famous-frontiers"></select>
+      <label class="fm-muted" for="famous-gap-pick">Gap type</label>
+      <select class="dash-select" id="famous-gap-pick" data-draw="famous-gap-pick" aria-label="Gap type" data-source="famous-frontiers"></select>
+      <label class="fm-muted" for="famous-status-pick">Status</label>
+      <select class="dash-select" id="famous-status-pick" aria-label="Status">
+        <option value="">All</option>
+        <option value="unflagged">Unflagged open</option>
+        <option value="drift">Drift detected</option>
+        <option value="claimed">Active in Truth Mines</option>
+        <option value="excluded">Excluded trap or crowded</option>
+      </select>
+      <span class="fm-muted" id="famous-count"></span>
+    </div>
+    <div class="fm-scroll">
+      <table class="fm-table" id="famous-frontiers-table" data-source="famous-frontiers" data-row-key="id">
+        <thead><tr><th data-field="problem">Problem</th><th data-field="area">Area</th><th data-field="smallest_open_case">Smallest open case</th><th data-field="latest_result">Latest result</th><th data-field="active_competitors">Active efforts</th><th data-field="gap_type">Gap &amp; check</th><th data-field="drift_status">Status &amp; drift</th><th data-field="checked_at">Checked</th></tr></thead>
+        <tbody data-draw="famous-frontiers-body"></tbody>
+      </table>
+    </div>
+  </section>
 
   <section id="collection">
     <h2>The collection google-deepmind/formal-conjectures</h2>
@@ -120,15 +156,39 @@
       <label class="fm-muted" for="external-status-pick">Status</label>
       <select class="dash-select" id="external-status-pick" aria-label="Status">
         <option value="">All</option>
-        <option value="unflagged">Unflagged only</option>
-        <option value="flagged">Claimed or solved</option>
+        <option value="clean">Clean (unflagged + no local exclusion)</option>
+        <option value="unflagged">Unflagged upstream only</option>
+        <option value="flagged">Claimed or solved upstream</option>
+        <option value="local">Locally flagged</option>
       </select>
       <span class="fm-muted" id="external-targets-count"></span>
     </div>
     <div class="fm-scroll">
       <table class="fm-table" id="external-targets-table" data-source="external-targets" data-row-key="id">
-        <thead><tr><th data-field="id">ID</th><th data-field="collection">Collection</th><th data-field="title">Title</th><th data-field="area">Area</th><th data-field="oma_override">Override</th></tr></thead>
+        <thead><tr><th data-field="id">ID</th><th data-field="collection">Collection</th><th data-field="title">Title</th><th data-field="area">Area</th><th data-field="oma_override">Override</th><th data-field="local_status">Local status</th></tr></thead>
         <tbody data-draw="external-targets-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="excluded-and-claims">
+    <h2>Local claims, solved traps, and exclusions</h2>
+    <p>Problems actively claimed in Truth Mines or flagged locally as solved traps, crowded swarms, or tried dead ends. Matching IDs are overlaid as a local status column across the frontier and target tables.</p>
+    <div class="fm-controls">
+      <label class="fm-muted" for="excluded-category-pick">Category</label>
+      <select class="dash-select" id="excluded-category-pick" aria-label="Category">
+        <option value="">All</option>
+        <option value="claimed">Active in Truth Mines</option>
+        <option value="solved_trap">Solved trap</option>
+        <option value="crowded_swarm">Crowded swarm</option>
+        <option value="dead_end">Tried dead end</option>
+      </select>
+      <span class="fm-muted" id="excluded-count"></span>
+    </div>
+    <div class="fm-scroll">
+      <table class="fm-table" id="excluded-and-claims-table" data-source="excluded-and-claims" data-row-key="id">
+        <thead><tr><th data-field="problem">Problem</th><th data-field="category">Category</th><th data-field="target_ids">Matching target IDs</th><th data-field="owner_or_source">Owner / Source</th><th data-field="reason">Reason</th><th data-field="recorded_at">Recorded</th></tr></thead>
+        <tbody data-draw="excluded-and-claims-body"></tbody>
       </table>
     </div>
   </section>
@@ -203,7 +263,9 @@
     <p>The repository table reads each repository's description. It leaves a repository out only when the description says that it is a copy or names a software project. Everything else is shown.</p>
     <p>The registry figures are the counts that GitHub and the Palomar registry report when the map is built.</p>
     <p>The external collection tables read data/extra.json, data/sources/curated.json, the top unaccepted MathOverflow questions from data/sources/stackexchange.json, data/status_overrides.json, data/settled_elsewhere, merged proofs, and recent open pull requests from lefttosolve2/open-math-agents, plus recent open-problem preprints from arXiv (math.CO, math.GR, math.NT, math.MG, math.AC, math.RA, math.GT), problem status from teorth/erdosproblems, and registered results from the Palomar registry.</p>
-    <p>Results announced only in a paper or a post do not appear anywhere on this page. A question that looks untouched here can already be answered somewhere the map does not watch.</p>
+    <p>The curated famous-frontiers watchlist is a partial sample maintained by hand alongside primary-source citations. Automated drift checks query OpenAlex and arXiv for works strictly newer than each entry's latest recorded date, plus local mentions and Formal Conjectures flips. When any live venue fails and no drift hit is found, the entry is marked Incomplete rather than Current; even a Current check covers only the indexed venues queried.</p>
+    <p>Local claims, solved traps, crowded swarms, and tried dead ends are maintained in a separate registry and overlaid onto matching declarations and external target IDs using fixed precedence (solved trap, active claim, crowded swarm, tried dead end).</p>
+    <p>Results announced only in an unindexed paper or post do not appear on this page. A question that looks untouched here can already be answered somewhere the map does not watch.</p>
   </details>
 </div>
 <script>
@@ -315,6 +377,150 @@
       el.appendChild(tr);
     });
   });
+  var localStatusLabels = {
+    claimed: "Active in Truth Mines",
+    solved_trap: "Solved trap",
+    crowded_swarm: "Crowded swarm",
+    dead_end: "Tried dead end"
+  };
+  var gapTypeLabels = {
+    finite_window: "Finite window",
+    constant_tightening: "Constant tightening",
+    small_case: "Small case",
+    counterexample_search: "Counterexample search",
+    existence: "Existence",
+    structural: "Structural"
+  };
+  var surfaceLabels = {
+    lean: "Lean",
+    sat_lrat: "SAT/LRAT",
+    exact_check: "Exact check",
+    sdp_lp_cert: "SDP/LP cert",
+    paper_proof: "Paper proof"
+  };
+  var driftLabels = {
+    drift_detected: "Drift detected",
+    current: "Current",
+    incomplete: "Incomplete",
+    not_checked: "Not checked"
+  };
+  function addSubtext(td, text) {
+    if (!text) return;
+    var span = document.createElement("span");
+    span.className = "fm-subtext";
+    span.textContent = text;
+    td.appendChild(span);
+  }
+  function addBadge(td, text, warn) {
+    if (!text) return;
+    var span = document.createElement("span");
+    span.className = warn ? "fm-badge fm-badge-warn" : "fm-badge";
+    span.textContent = text;
+    td.appendChild(span);
+  }
+  var famousArea = "", famousGap = "", famousStatus = "";
+  var famousStatusSel = document.getElementById("famous-status-pick");
+  if (famousStatusSel) {
+    famousStatusSel.onchange = function () { famousStatus = famousStatusSel.value; dash.draw("famous-frontiers-body"); };
+  }
+  dash.draw("famous-area-pick", function (sel) {
+    var f = dash.data("famous-frontiers");
+    var areas = f.status === "ok" ? Array.from(new Set(f.data.map(function (r) { return r.area; }).filter(Boolean))).sort() : [];
+    sel.replaceChildren.apply(sel, [new Option("All areas", "")].concat(areas.map(function (a) { return new Option(a); })));
+    sel.value = famousArea;
+    sel.onchange = function () { famousArea = sel.value; dash.draw("famous-frontiers-body"); };
+  });
+  dash.draw("famous-gap-pick", function (sel) {
+    var f = dash.data("famous-frontiers");
+    var gaps = f.status === "ok" ? Array.from(new Set(f.data.map(function (r) { return r.gap_type; }).filter(Boolean))).sort() : [];
+    sel.replaceChildren.apply(sel, [new Option("All gap types", "")].concat(gaps.map(function (g) { return new Option(gapTypeLabels[g] || g, g); })));
+    sel.value = famousGap;
+    sel.onchange = function () { famousGap = sel.value; dash.draw("famous-frontiers-body"); };
+  });
+  dash.draw("famous-frontiers-body", function (el) {
+    var f = dash.data("famous-frontiers");
+    var note = document.getElementById("famous-count");
+    el.replaceChildren();
+    failed(el, 8, f.status);
+    if (f.status !== "ok") { if (note) note.textContent = ""; return; }
+    var rows = f.data.filter(function (r) {
+      if (famousArea && r.area !== famousArea) return false;
+      if (famousGap && r.gap_type !== famousGap) return false;
+      var loc = r.local_status || "";
+      var drift = r.drift_status || "not_checked";
+      if (famousStatus === "unflagged" && (loc || drift === "drift_detected")) return false;
+      if (famousStatus === "drift" && drift !== "drift_detected") return false;
+      if (famousStatus === "claimed" && loc !== "claimed") return false;
+      if (famousStatus === "excluded" && loc !== "solved_trap" && loc !== "crowded_swarm" && loc !== "dead_end") return false;
+      return true;
+    });
+    if (note) {
+      note.textContent = num(rows.length) + " of " + num(f.data.length) + " frontiers";
+    }
+    rows.forEach(function (r) {
+      var tr = document.createElement("tr");
+      tr.setAttribute("data-key", r.id);
+      var tdProb = document.createElement("td");
+      if (/^https:\/\//.test(r.primary_source_url || "")) {
+        var an = document.createElement("a");
+        an.href = r.primary_source_url;
+        an.rel = "noopener";
+        an.textContent = r.problem || r.id;
+        tdProb.appendChild(an);
+      } else {
+        tdProb.textContent = r.problem || r.id;
+      }
+      if (r.overall_status === "partially_settled") addSubtext(tdProb, "Partially settled");
+      tr.appendChild(tdProb);
+
+      cell(tr, r.area || "");
+      cell(tr, r.smallest_open_case || "");
+
+      var tdLatest = cell(tr, r.latest_result || "");
+      if (r.latest_date) addSubtext(tdLatest, r.latest_date);
+
+      cell(tr, r.active_competitors || "—");
+
+      var gapLabel = gapTypeLabels[r.gap_type] || r.gap_type || "";
+      var surfLabel = surfaceLabels[r.verification_surface] || r.verification_surface || "";
+      var tdGap = cell(tr, gapLabel);
+      if (surfLabel) addSubtext(tdGap, surfLabel);
+
+      var tdDrift = document.createElement("td");
+      var driftKey = r.drift_status || "not_checked";
+      var driftText = driftLabels[driftKey] || driftKey;
+      var hitCount = +(r.drift_hits || 0);
+      if (driftKey === "drift_detected" && hitCount > 1) {
+        driftText += " (" + num(hitCount) + ")";
+      }
+      if ((driftKey === "drift_detected" || (driftKey === "incomplete" && r.drift_latest_url)) && /^https:\/\//.test(r.drift_latest_url || "")) {
+        var driftLink = document.createElement("a");
+        driftLink.href = r.drift_latest_url;
+        driftLink.rel = "noopener";
+        driftLink.textContent = driftText;
+        if (driftKey === "drift_detected") driftLink.className = "fm-err";
+        tdDrift.appendChild(driftLink);
+      } else {
+        var driftSpan = document.createElement("span");
+        driftSpan.textContent = driftText;
+        if (driftKey === "drift_detected") driftSpan.className = "fm-err";
+        tdDrift.appendChild(driftSpan);
+      }
+      if (r.drift_latest_date || r.drift_latest_title) {
+        var detail = (r.drift_latest_date ? r.drift_latest_date + ": " : "") + (r.drift_latest_title || "");
+        addSubtext(tdDrift, detail);
+      }
+      if (r.local_status) {
+        var locWrap = document.createElement("div");
+        addBadge(locWrap, localStatusLabels[r.local_status] || r.local_status, r.local_status === "solved_trap" || r.local_status === "crowded_swarm");
+        tdDrift.appendChild(locWrap);
+      }
+      tr.appendChild(tdDrift);
+
+      cell(tr, r.checked_at || "");
+      el.appendChild(tr);
+    });
+  });
   var extCollection = "", extStatus = "";
   var extStatusSel = document.getElementById("external-status-pick");
   if (extStatusSel) {
@@ -331,13 +537,16 @@
     var e = dash.data("external-targets");
     var note = document.getElementById("external-targets-count");
     el.replaceChildren();
-    failed(el, 5, e.status);
+    failed(el, 6, e.status);
     if (e.status !== "ok") { if (note) note.textContent = ""; return; }
     var rows = e.data.filter(function (r) {
       if (extCollection && r.collection !== extCollection) return false;
       var flagged = r.oma_override === "claimed" || r.oma_override === "solved";
+      var hasLocal = !!(r.local_status);
+      if (extStatus === "clean" && (flagged || hasLocal)) return false;
       if (extStatus === "unflagged" && flagged) return false;
       if (extStatus === "flagged" && !flagged) return false;
+      if (extStatus === "local" && !hasLocal) return false;
       return true;
     });
     var limit = 150;
@@ -350,6 +559,34 @@
       var tr = document.createElement("tr");
       cell(tr, r.id, "fm-code"); cell(tr, r.collection); linked(tr, r.title || r.id, r.url);
       cell(tr, r.area || ""); cell(tr, r.oma_override || "");
+      cell(tr, r.local_status ? (localStatusLabels[r.local_status] || r.local_status) : "");
+      el.appendChild(tr);
+    });
+  });
+  var excludedCategory = "";
+  var excludedSel = document.getElementById("excluded-category-pick");
+  if (excludedSel) {
+    excludedSel.onchange = function () { excludedCategory = excludedSel.value; dash.draw("excluded-and-claims-body"); };
+  }
+  dash.draw("excluded-and-claims-body", function (el) {
+    var x = dash.data("excluded-and-claims");
+    var note = document.getElementById("excluded-count");
+    el.replaceChildren();
+    failed(el, 6, x.status);
+    if (x.status !== "ok") { if (note) note.textContent = ""; return; }
+    var rows = x.data.filter(function (r) { return !excludedCategory || r.category === excludedCategory; });
+    if (note) {
+      note.textContent = num(rows.length) + " of " + num(x.data.length) + " recorded entries";
+    }
+    rows.forEach(function (r) {
+      var tr = document.createElement("tr");
+      tr.setAttribute("data-key", r.id);
+      linked(tr, r.problem || r.id, r.source_url);
+      cell(tr, localStatusLabels[r.category] || r.category || "");
+      cell(tr, r.target_ids || "", "fm-code");
+      cell(tr, r.owner_or_source || "");
+      cell(tr, r.reason || "");
+      cell(tr, r.recorded_at || "");
       el.appendChild(tr);
     });
   });
