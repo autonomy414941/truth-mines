@@ -1,0 +1,142 @@
+# Short Hamiltonian exchanges at order 22
+
+Sheehan's conjecture says that a simple 4-regular graph with a Hamiltonian cycle
+has a second Hamiltonian cycle. Goedgebeur, Meersman, and Zamfirescu verified the
+conjecture through order 21 and through order 26 for girth at least five
+([Observation 3.9](https://arxiv.org/pdf/1812.05650#page=15)). The experiment
+tests a SAT approach to order 22.
+
+## Results
+
+There is a 22-vertex 4-regular graph with a triangle and a specified
+Hamiltonian cycle whose nearest alternate uses six chords. Enumeration of
+Hamiltonian walks and a separate enumeration of the `2^22` chord subsets
+give the same counts by the number of chords.
+
+| Chords | 0 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cycles | 1 | 54 | 233 | 679 | 1110 | 850 | 380 | 336 | 531 | 433 | 245 | 128 | 21 |
+
+The graph has the original 22-cycle and these chords. Vertices 2, 3, and 4
+form a triangle.
+
+```text
+(0,3)   (0,4)   (1,8)   (1,10)  (2,4)   (2,6)   (3,6)   (5,8)
+(5,10)  (7,12)  (7,14)  (9,12)  (9,16)  (11,14) (11,16) (13,17)
+(13,20) (15,18) (15,20) (17,19) (18,21) (19,21)
+```
+
+The table below records a capped search on the same 22-cycle. Each
+configuration runs at most 100 rounds per seed, with a 12-second solver-loop
+limit. The six-chord preload was tried separately at seed 0, with a 30-second
+solver-loop limit.
+
+| Largest preloaded exchange | Dynamic exclusions | Preloaded clauses | Rounds completed by seed | Observed witness sizes |
+| ---: | :--- | ---: | :--- | :--- |
+| 4 | One per witness | 85,877 | 100, 100, 100, 100, 100 | 5 and 8 |
+| 4 | Rotations and reflections | 85,877 | 100, 100, 100, 100, 100 | 5 and 8 |
+| 5 | Rotations and reflections | 1,424,951 | 7, 10, 27, 90, 100 | 6 |
+| 6 | Rotations and reflections | 19,214,250 | 0 | |
+
+At preload four, each run with rotations and reflections added 4,378 to
+4,400 clauses across 100 rounds. Both modes encountered 99 witnesses of size
+five and one of size eight in every run. At preload six, the solver loop
+reached its time limit before finding its first model. The checker validated
+all 19,235,986 clauses in that run. The order-22 case remains open in this
+experiment.
+
+### Triangle and quadrilateral cases
+
+Observation 3.9 reduces the remaining order-22 search to graphs containing
+a triangle or quadrilateral. Enumerate all such cycles in the complete
+graph and record the chords required by each one. If a required chord set
+contains an alternate Hamiltonian cycle's chord set, the case is already
+settled. If a quadrilateral's required set also forces a triangle, the
+triangle cases cover it. The dihedral group of the specified Hamiltonian
+cycle gives 40 remaining triangle cases and 317 quadrilateral cases.
+`python3 -B anchor_cases.py 22` prints the required chord IDs for each case.
+These cases can overlap.
+
+## Encoding
+
+Label the vertices so that the given Hamiltonian cycle is
+`0, 1, ..., n - 1, 0`. There is one Boolean variable for each edge outside the
+cycle, called a chord. Requiring two selected chords at each vertex gives all
+simple 4-regular graphs that contain the cycle.
+
+An alternate Hamiltonian cycle with chord set `S` gives a clause forbidding
+all chords of `S` from appearing together. An exchange of size `k` selects
+`k` chords and discards `k` of the original cycle edges. Cutting those edges
+leaves `k` paths, including singleton vertices. The preload tries all cut sets,
+then all cyclic arrangements and orientations of the paths. It retains
+inclusion-minimal chord sets and preloads their clauses.
+
+After each satisfying assignment, the search looks for a second Hamiltonian
+cycle. It tries exchanges of size at most `PRELOAD + 1` first. In `single`
+mode it adds the corresponding clause. In `orbit` mode it adds the distinct
+clauses obtained by rotations and reflections of the original cycle. Every
+clause from either mode has an alternate Hamiltonian cycle as a witness. If
+the final clause set is unsatisfiable, a checked SAT proof and valid witnesses
+would settle the corresponding order.
+
+The Python checker validates the degree clauses and the logged cycles and
+their images. For each preloaded clause it uses the chord degrees to solve
+`r[v-1] + r[v] = d[v]` around the cycle, where `r[v]` is 1 if edge
+`(v,v+1)` is removed. It then checks that the remaining cycle edges and the
+chords form a connected 2-regular graph. This checks the soundness of the
+preload without using path arrangements. For small orders, the checker also
+enumerates every Hamiltonian cycle directly and compares the full list of
+minimal exclusions.
+
+## Reproduce
+
+Build CaDiCaL 3.1.0 and set `cadical_dir` to its source directory. The search
+requires a C++20 compiler. The checker uses Python 3.10 or later.
+
+```sh
+g++ -std=c++20 -O3 -Wall -Wextra -Wpedantic \
+    -I "$cadical_dir/src" exchange_search.cpp \
+    "$cadical_dir/build/libcadical.a" -o exchange_search
+mkdir -p runs
+./exchange_search 8 0 100 4 0 orbit runs/small | tee runs/small.log
+python3 -B verify_exchanges.py runs/small 8 0 orbit --brute
+./exchange_search 10 6 0 4 0 single runs/preload
+python3 -B verify_exchanges.py runs/preload 10 6 single --brute
+```
+
+The order-eight run finds an unsatisfiable formula. Check that formula with
+CaDiCaL and a separate DRAT checker. CaDiCaL returns exit status 20 for UNSAT.
+
+```sh
+"$cadical_dir/build/cadical" --quiet --no-binary runs/small.cnf runs/small.drat
+drat-trim runs/small.cnf runs/small.drat
+```
+
+For the order-22 compare-and-profile runs, use the following commands.
+`SECONDS` limits the solver loop. Preloading and writing the resulting DIMACS
+file take additional time. A round is one candidate and one cycle witness.
+
+```sh
+for seed in 0 1 2 3 4; do
+    for recipe in 4:single 4:orbit 5:orbit; do
+        bound=${recipe%:*}
+        mode=${recipe#*:}
+        run="runs/$bound-$mode-$seed"
+        /usr/bin/time -f 'wall=%e cpu=%U rss=%M' -o "$run.time" \
+            ./exchange_search 22 "$bound" 100 12 "$seed" "$mode" "$run" > "$run.log"
+    done
+done
+./exchange_search 22 5 1 45 0 orbit runs/profile-five > runs/profile-five.log
+python3 -B verify_exchanges.py runs/profile-five 22 5 orbit --profile
+./exchange_search 22 6 12 30 0 orbit runs/preload-six > runs/preload-six.log
+python3 -B verify_exchanges.py runs/preload-six 22 6 orbit
+```
+
+## Prior work
+
+The overlapping search of [Blair, math-proofs #149](https://github.com/derekblair/math-proofs/pull/149)
+studies when short exchanges can suffice and gives specialized constructions
+and certificates. [Blair, math-proofs #120](https://github.com/derekblair/math-proofs/pull/120)
+computes exact exchange profiles for shift graphs. The
+[prior-work search](prior-work.md) records the external searches for this
+experiment.
