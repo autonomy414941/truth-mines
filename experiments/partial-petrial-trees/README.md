@@ -14,8 +14,10 @@ method for its own 47-vertex example. [Applying that method to AFTD's
 gives counterexamples of every order from 31.
 
 [The edge-subdivision certificate](SUBDIVISIONS.md) proves log-concavity
-for all subcubic trees with at most eight degree-three vertices and arbitrary
+for all subcubic trees with at most nine degree-three vertices and arbitrary
 lengths on the paths between degree-three vertices or leading to leaves.
+The minimum number of degree-three vertices in a counterexample is ten,
+attained by AFTD's 31-vertex tree.
 
 ## Proof
 
