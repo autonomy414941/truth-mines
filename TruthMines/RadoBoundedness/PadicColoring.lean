@@ -22,7 +22,7 @@ This module proves three p-adic colouring lemmas for homogeneous three-variable 
    if `0 = v_p(a) = v_p(b) ≤ v_p(a + b) < C = v_p(c)` and `(M - 3) * v_p(a + b) ≤ (M - 6) * C`,
    an `M`-colouring exists via `((3 * v_p(n)) / (C - v_p(a + b)) + C₁(u_p(n))) mod M`.
 
-For `M = 16`, these yield three exact prime-valuation and integer-product inequalities used to
+For `M = 12`, these yield three exact prime-valuation and integer-product inequalities used to
 eliminate all non-Archimedean regimes in `MainBound`.
 -/
 
@@ -638,21 +638,21 @@ theorem avoidsThree_of_one_pos_vp {p M : ℕ} (hp : p.Prime) (hM : 6 ≤ M)
     rw [add_comm, hv_ab_eq_cz, hvby] at hv
     exact circular_gap_ne hA hM hAC (by omega) (by omega) (C₁ _).isLt (C₁ _).isLt hcol_zy
 
-/-! ## Prime-by-prime valuation and product inequalities at `M = 16` -/
+/-! ## Prime-by-prime valuation and product inequalities at `M = 12` -/
 
 private lemma vp_sum_three_ge_of_one_pos {p : ℕ} (hp : p.Prime)
     {a b c : ℤ} (hab : a + b ≠ 0) (hc : c ≠ 0) (habc : a + b + c ≠ 0)
-    (h13 : 13 * vp p (a + b) ≥ 10 * vp p c) :
-    13 * vp p (a + b + c) ≥ 10 * vp p c := by
+    (h3 : 3 * vp p (a + b) ≥ 2 * vp p c) :
+    3 * vp p (a + b + c) ≥ 2 * vp p c := by
   have hmin := min_le_vp_add hp hab hc habc
   rcases le_total (vp p (a + b)) (vp p c) with hle | hge
   · rw [min_eq_left hle] at hmin; omega
   · rw [min_eq_right hge] at hmin; omega
 
-private lemma prime_valuation_bounds_sixteen {a₁ a₂ a₃ : ℤ}
+private lemma prime_valuation_bounds_twelve {a₁ a₂ a₃ : ℤ}
     (hNR : NonRadoThree a₁ a₂ a₃)
     (hgcd : Nat.gcd (Nat.gcd a₁.natAbs a₂.natAbs) a₃.natAbs = 1)
-    (hno : ¬ AvoidsThree a₁ a₂ a₃ 16)
+    (hno : ¬ AvoidsThree a₁ a₂ a₃ 12)
     {p : ℕ} (hp : p.Prime) :
     let e₁ := vp p a₁
     let e₂ := vp p a₂
@@ -661,9 +661,9 @@ private lemma prime_valuation_bounds_sixteen {a₁ a₂ a₃ : ℤ}
     let s₁₃ := vp p (a₁ + a₃)
     let s₂₃ := vp p (a₂ + a₃)
     let s₁₂₃ := vp p (a₁ + a₂ + a₃)
-    (10 * e₁ + 10 * e₂ + 20 * e₃ ≤ 20 * s₁₂ + 7 * s₁₃ + 7 * s₂₃ + 6 * s₁₂₃) ∧
-    (2 * e₁ + 2 * e₂ + e₃ ≤ s₁₂ + s₁₃ + s₂₃ + 2 * s₁₂₃) ∧
-    (13 * e₂ + 13 * e₃ ≤ 3 * s₁₂ + 3 * s₁₃ + 6 * s₂₃ + 14 * s₁₂₃) := by
+    (6 * e₁ + 6 * e₂ + 6 * e₃ ≤ 4 * s₁₂ + 4 * s₁₃ + 4 * s₂₃ + 5 * s₁₂₃) ∧
+    (14 * e₁ + 14 * e₂ + 16 * e₃ ≤ 13 * s₁₂ + 10 * s₁₃ + 10 * s₂₃ + 11 * s₁₂₃) ∧
+    (9 * e₁ + 12 * e₂ + 12 * e₃ ≤ 7 * s₁₂ + 7 * s₁₃ + 8 * s₂₃ + 11 * s₁₂₃) := by
   intro e₁ e₂ e₃ s₁₂ s₁₃ s₂₃ s₁₂₃
   have hmin0 : e₁ = 0 ∨ e₂ = 0 ∨ e₃ = 0 := by
     by_contra hall
@@ -688,21 +688,21 @@ private lemma prime_valuation_bounds_sixteen {a₁ a₂ a₃ : ℤ}
     rw [hgcd] at hdg
     exact hp.not_dvd_one hdg
   have hnot_dist : ∀ {x y z : ℤ},
-      (AvoidsThree x y z 4 → AvoidsThree a₁ a₂ a₃ 16) →
+      (AvoidsThree x y z 4 → AvoidsThree a₁ a₂ a₃ 12) →
       x ≠ 0 → y ≠ 0 → z ≠ 0 → vp p x = 0 → 0 < vp p y → vp p y < vp p z → False := by
     intro x y z htr hx hy hz hvx hvy hvyz
     exact hno (htr (avoidsThree_of_distinct_vp hp hx hy hz hvx hvy hvyz))
   have htwo : ∀ {x y z : ℤ},
-      (AvoidsThree x y z 16 → AvoidsThree a₁ a₂ a₃ 16) →
+      (AvoidsThree x y z 12 → AvoidsThree a₁ a₂ a₃ 12) →
       x ≠ 0 → y ≠ 0 → z ≠ 0 → x + y ≠ 0 →
-      vp p z = 0 → 0 < vp p x → vp p x = vp p y → 13 * vp p x < 3 * vp p (x + y) := by
+      vp p z = 0 → 0 < vp p x → vp p x = vp p y → 3 * vp p x < vp p (x + y) := by
     intro x y z htr hx hy hz hxy hvz hdx hxy_eq
     by_contra hle
     exact hno (htr (avoidsThree_of_two_equal_vp hp (by omega) hx hy hz hxy hvz hdx hxy_eq (by omega)))
   have hone : ∀ {x y z : ℤ},
-      (AvoidsThree x y z 16 → AvoidsThree a₁ a₂ a₃ 16) →
+      (AvoidsThree x y z 12 → AvoidsThree a₁ a₂ a₃ 12) →
       x ≠ 0 → y ≠ 0 → z ≠ 0 → x + y ≠ 0 →
-      vp p x = 0 → vp p y = 0 → 0 < vp p z → 10 * vp p z < 13 * vp p (x + y) := by
+      vp p x = 0 → vp p y = 0 → 0 < vp p z → 2 * vp p z < 3 * vp p (x + y) := by
     intro x y z htr hx hy hz hxy hvx hvy hvz
     by_contra hle
     exact hno (htr (avoidsThree_of_one_pos_vp hp (by omega) hx hy hz hxy hvx hvy hvz (by omega)))
@@ -771,11 +771,11 @@ private lemma prime_valuation_bounds_sixteen {a₁ a₂ a₃ : ℤ}
             hNR.h₃ hNR.h₂ hNR.h₁ h3 (Nat.pos_of_ne_zero h2) hgt
 
 /-- Three exact integer product inequalities forced when a coprime non-Rado triple
-`(a₁, a₂, a₃)` has no 16-colouring. -/
-theorem three_inequalities_of_not_avoids_sixteen {a₁ a₂ a₃ : ℤ}
+`(a₁, a₂, a₃)` has no 12-colouring. -/
+theorem three_inequalities_of_not_avoids_twelve {a₁ a₂ a₃ : ℤ}
     (hNR : NonRadoThree a₁ a₂ a₃)
     (hgcd : Nat.gcd (Nat.gcd a₁.natAbs a₂.natAbs) a₃.natAbs = 1)
-    (hno : ¬ AvoidsThree a₁ a₂ a₃ 16) :
+    (hno : ¬ AvoidsThree a₁ a₂ a₃ 12) :
     let A₁ := a₁.natAbs
     let A₂ := a₂.natAbs
     let A₃ := a₃.natAbs
@@ -783,9 +783,9 @@ theorem three_inequalities_of_not_avoids_sixteen {a₁ a₂ a₃ : ℤ}
     let S₁₃ := (a₁ + a₃).natAbs
     let S₂₃ := (a₂ + a₃).natAbs
     let S₁₂₃ := (a₁ + a₂ + a₃).natAbs
-    (A₁ ^ 10 * A₂ ^ 10 * A₃ ^ 20 ≤ S₁₂ ^ 20 * S₁₃ ^ 7 * S₂₃ ^ 7 * S₁₂₃ ^ 6) ∧
-    (A₁ ^ 2 * A₂ ^ 2 * A₃ ≤ S₁₂ * S₁₃ * S₂₃ * S₁₂₃ ^ 2) ∧
-    (A₂ ^ 13 * A₃ ^ 13 ≤ S₁₂ ^ 3 * S₁₃ ^ 3 * S₂₃ ^ 6 * S₁₂₃ ^ 14) := by
+    (A₁ ^ 6 * A₂ ^ 6 * A₃ ^ 6 ≤ S₁₂ ^ 4 * S₁₃ ^ 4 * S₂₃ ^ 4 * S₁₂₃ ^ 5) ∧
+    (A₁ ^ 14 * A₂ ^ 14 * A₃ ^ 16 ≤ S₁₂ ^ 13 * S₁₃ ^ 10 * S₂₃ ^ 10 * S₁₂₃ ^ 11) ∧
+    (A₁ ^ 9 * A₂ ^ 12 * A₃ ^ 12 ≤ S₁₂ ^ 7 * S₁₃ ^ 7 * S₂₃ ^ 8 * S₁₂₃ ^ 11) := by
   intro A₁ A₂ A₃ S₁₂ S₁₃ S₂₃ S₁₂₃
   have hA₁ : 0 < A₁ := Int.natAbs_pos.mpr hNR.h₁
   have hA₂ : 0 < A₂ := Int.natAbs_pos.mpr hNR.h₂
@@ -806,16 +806,16 @@ theorem three_inequalities_of_not_avoids_sixteen {a₁ a₂ a₃ : ℤ}
   refine ⟨?_, ?_, ?_⟩
   · apply hle_of_fac (by positivity) (by positivity)
     intro p hp
-    have hb := (prime_valuation_bounds_sixteen hNR hgcd hno hp).1
-    have hL : (A₁ ^ 10 * A₂ ^ 10 * A₃ ^ 20).factorization p =
-        10 * A₁.factorization p + 10 * A₂.factorization p + 20 * A₃.factorization p := by
+    have hb := (prime_valuation_bounds_twelve hNR hgcd hno hp).1
+    have hL : (A₁ ^ 6 * A₂ ^ 6 * A₃ ^ 6).factorization p =
+        6 * A₁.factorization p + 6 * A₂.factorization p + 6 * A₃.factorization p := by
       rw [Nat.factorization_mul (by positivity) (by positivity),
         Nat.factorization_mul (by positivity) (by positivity),
         Nat.factorization_pow, Nat.factorization_pow, Nat.factorization_pow]
       simp
-    have hR : (S₁₂ ^ 20 * S₁₃ ^ 7 * S₂₃ ^ 7 * S₁₂₃ ^ 6).factorization p =
-        20 * S₁₂.factorization p + 7 * S₁₃.factorization p +
-        7 * S₂₃.factorization p + 6 * S₁₂₃.factorization p := by
+    have hR : (S₁₂ ^ 4 * S₁₃ ^ 4 * S₂₃ ^ 4 * S₁₂₃ ^ 5).factorization p =
+        4 * S₁₂.factorization p + 4 * S₁₃.factorization p +
+        4 * S₂₃.factorization p + 5 * S₁₂₃.factorization p := by
       rw [Nat.factorization_mul (by positivity) (by positivity),
         Nat.factorization_mul (by positivity) (by positivity),
         Nat.factorization_mul (by positivity) (by positivity),
@@ -825,34 +825,35 @@ theorem three_inequalities_of_not_avoids_sixteen {a₁ a₂ a₃ : ℤ}
     simpa [vp, A₁, A₂, A₃, S₁₂, S₁₃, S₂₃, S₁₂₃] using hb
   · apply hle_of_fac (by positivity) (by positivity)
     intro p hp
-    have hb := (prime_valuation_bounds_sixteen hNR hgcd hno hp).2.1
-    have hL : (A₁ ^ 2 * A₂ ^ 2 * A₃).factorization p =
-        2 * A₁.factorization p + 2 * A₂.factorization p + A₃.factorization p := by
+    have hb := (prime_valuation_bounds_twelve hNR hgcd hno hp).2.1
+    have hL : (A₁ ^ 14 * A₂ ^ 14 * A₃ ^ 16).factorization p =
+        14 * A₁.factorization p + 14 * A₂.factorization p + 16 * A₃.factorization p := by
       rw [Nat.factorization_mul (by positivity) (by positivity),
         Nat.factorization_mul (by positivity) (by positivity),
-        Nat.factorization_pow, Nat.factorization_pow]
+        Nat.factorization_pow, Nat.factorization_pow, Nat.factorization_pow]
       simp
-    have hR : (S₁₂ * S₁₃ * S₂₃ * S₁₂₃ ^ 2).factorization p =
-        S₁₂.factorization p + S₁₃.factorization p +
-        S₂₃.factorization p + 2 * S₁₂₃.factorization p := by
+    have hR : (S₁₂ ^ 13 * S₁₃ ^ 10 * S₂₃ ^ 10 * S₁₂₃ ^ 11).factorization p =
+        13 * S₁₂.factorization p + 10 * S₁₃.factorization p +
+        10 * S₂₃.factorization p + 11 * S₁₂₃.factorization p := by
       rw [Nat.factorization_mul (by positivity) (by positivity),
         Nat.factorization_mul (by positivity) (by positivity),
         Nat.factorization_mul (by positivity) (by positivity),
-        Nat.factorization_pow]
+        Nat.factorization_pow, Nat.factorization_pow, Nat.factorization_pow, Nat.factorization_pow]
       simp
     rw [hL, hR]
     simpa [vp, A₁, A₂, A₃, S₁₂, S₁₃, S₂₃, S₁₂₃] using hb
   · apply hle_of_fac (by positivity) (by positivity)
     intro p hp
-    have hb := (prime_valuation_bounds_sixteen hNR hgcd hno hp).2.2
-    have hL : (A₂ ^ 13 * A₃ ^ 13).factorization p =
-        13 * A₂.factorization p + 13 * A₃.factorization p := by
+    have hb := (prime_valuation_bounds_twelve hNR hgcd hno hp).2.2
+    have hL : (A₁ ^ 9 * A₂ ^ 12 * A₃ ^ 12).factorization p =
+        9 * A₁.factorization p + 12 * A₂.factorization p + 12 * A₃.factorization p := by
       rw [Nat.factorization_mul (by positivity) (by positivity),
-        Nat.factorization_pow, Nat.factorization_pow]
+        Nat.factorization_mul (by positivity) (by positivity),
+        Nat.factorization_pow, Nat.factorization_pow, Nat.factorization_pow]
       simp
-    have hR : (S₁₂ ^ 3 * S₁₃ ^ 3 * S₂₃ ^ 6 * S₁₂₃ ^ 14).factorization p =
-        3 * S₁₂.factorization p + 3 * S₁₃.factorization p +
-        6 * S₂₃.factorization p + 14 * S₁₂₃.factorization p := by
+    have hR : (S₁₂ ^ 7 * S₁₃ ^ 7 * S₂₃ ^ 8 * S₁₂₃ ^ 11).factorization p =
+        7 * S₁₂.factorization p + 7 * S₁₃.factorization p +
+        8 * S₂₃.factorization p + 11 * S₁₂₃.factorization p := by
       rw [Nat.factorization_mul (by positivity) (by positivity),
         Nat.factorization_mul (by positivity) (by positivity),
         Nat.factorization_mul (by positivity) (by positivity),

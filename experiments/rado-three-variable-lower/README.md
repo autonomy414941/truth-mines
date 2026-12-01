@@ -7,7 +7,7 @@ $a,b,c$ is regular exactly when $a=c$, $b=c$ or $a+b=c$.
 
 Fox and Kleitman proved that 24 colours always suffice for a non-regular
 equation in three variables. [TruthMines/RadoBoundedness](../../TruthMines/RadoBoundedness/README.md)
-lowers 24 to 16. From below, the equation $x+2y=5z$ is 3-regular, so some
+lowers 24 to 12. From below, the equation $x+2y=5z$ is 3-regular, so some
 equation needs 4 colours. Whether any non-regular equation in three variables
 is 4-regular is open: Chang, De Loera and Wesley ([arXiv:2210.03262][cdw],
 2022) write that no example is known. They show that no non-regular equation

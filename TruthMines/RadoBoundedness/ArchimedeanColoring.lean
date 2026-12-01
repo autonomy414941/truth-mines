@@ -9,35 +9,82 @@ import Mathlib.Tactic.Ring
 import TruthMines.RadoBoundedness.Defs
 
 /-!
-# Multi-Scale Archimedean Colouring Lemmas for Three-Variable Equations
+# Two-Base Product and Logarithmic 12-Colouring Lemmas
 
-This module proves three multi-scale logarithmic 16-colouring lemmas for homogeneous three-variable
-linear equations over positive integers using `col(n) = ⌊log_R n⌋ mod 16`:
+This module proves the Archimedean 12-colouring lemmas for homogeneous three-variable linear
+equations `a₁ x₁ + a₂ x₂ + a₃ x₃ = 0` over positive integers, using two constructions:
 
-1. `avoidsThree_arch_one_pos_two_neg`: handles `a₁ x₁ = a₂ x₂ + a₃ x₃` whenever `a₂ / a₁ ≥ 11 / 10`.
-2. `avoidsThree_arch_two_pos_large_neg`: handles `a₁ x₁ + a₂ x₂ = c x₃` whenever `c / (a₁ + a₂) ≥ 7 / 5`.
-3. `avoidsThree_arch_alternating_signs`: handles `a₁ x₁ + a₃ x₃ = a₂ x₂` whenever `a₂ / a₁ ≥ 7 / 4` and
-   `a₃ / a₂ ≥ 7 / 5`.
-
-All endpoint inequalities are verified by exact low-degree rational power bounds and monotonicity.
+1. **Two-base product logarithmic colourings**
+   `n ↦ (⌊log_{R₁} n⌋ mod M₁, ⌊log_{R₂} n⌋ mod M₂) ∈ Fin (M₁ * M₂)` with `(M₁, M₂) ∈ {(3, 4), (4, 3)}`.
+   These eliminate all large-ratio mixed-sign regimes in closed algebraic form without any
+   multi-scale covering loop:
+   - `avoidsThree_prod34_one_pos_two_neg` and `avoidsThree_prod43_one_pos_two_neg`
+   - `avoidsThree_prod34_two_pos_one_neg`
+   - `avoidsThree_prod34_alternating`, `avoidsThree_prod43_alternating`, and
+     `avoidsThree_prod34_alternating_swap`
+2. **Single-base logarithmic 12-colourings** `n ↦ ⌊log_R n⌋ mod 12` (including a two-sided
+   bucket-difference argument at `k = 1`):
+   - `avoidsThree_arch12_alternating_box`: handles `a₁ x₁ + a₃ x₃ = a₂ x₂` whenever
+     `a₂ / a₁ ≥ 31 / 20` and `a₃ / a₂ ≥ 3 / 2` (using a single constant base `R = 34 / 25` on
+     the surviving compact box).
+   - `avoidsThree_arch12_two_pos_large_neg`: handles `a₁ x₁ + a₂ x₂ = c x₃` (`0 < a₁ ≤ a₂`)
+     whenever `c / (a₁ + a₂) ≥ 5 / 4`.
 -/
 
 set_option autoImplicit false
 
 namespace TruthMines.RadoBoundedness
 
-/-! ## Logarithmic 16-colouring engine -/
+/-! ## Parametric logarithmic colouring engine -/
 
 /-- The logarithmic bucket index `⌊log_R n⌋` for `n : ℕ`. -/
 noncomputable def logBucket (R : ℝ) (n : ℕ) : ℤ :=
   Int.floor (Real.logb R (n : ℝ))
 
-/-- The 16-colouring `n ↦ ⌊log_R n⌋ mod 16`. -/
-noncomputable def logCol16 (R : ℝ) (n : ℕ) : Fin 16 :=
-  ⟨(logBucket R n % 16).toNat, by
-    have hnn : 0 ≤ logBucket R n % 16 := Int.emod_nonneg _ (by norm_num)
-    have hlt : logBucket R n % 16 < 16 := Int.emod_lt_of_pos _ (by norm_num)
+/-- The `M`-colouring `n ↦ ⌊log_R n⌋ mod M` for any `M > 0`. -/
+noncomputable def logCol (M : ℕ) (hM : 0 < M) (R : ℝ) (n : ℕ) : Fin M :=
+  ⟨(logBucket R n % (M : ℤ)).toNat, by
+    have hM' : (0 : ℤ) < (M : ℤ) := Int.natCast_pos.mpr hM
+    have hnn : 0 ≤ logBucket R n % (M : ℤ) := Int.emod_nonneg _ (ne_of_gt hM')
+    have hlt : logBucket R n % (M : ℤ) < (M : ℤ) := Int.emod_lt_of_pos _ hM'
     omega⟩
+
+/-- The two-base product `(M₁ * M₂)`-colouring combining `logCol M₁ R₁` and `logCol M₂ R₂`. -/
+noncomputable def prodLogCol (M₁ M₂ : ℕ) (h₁ : 0 < M₁) (h₂ : 0 < M₂)
+    (R₁ R₂ : ℝ) (n : ℕ) : Fin (M₁ * M₂) :=
+  ⟨(logCol M₁ h₁ R₁ n).val * M₂ + (logCol M₂ h₂ R₂ n).val, by
+    have hlt₁ := (logCol M₁ h₁ R₁ n).isLt
+    have hlt₂ := (logCol M₂ h₂ R₂ n).isLt
+    calc (logCol M₁ h₁ R₁ n).val * M₂ + (logCol M₂ h₂ R₂ n).val
+        < (logCol M₁ h₁ R₁ n).val * M₂ + M₂ := by omega
+      _ = ((logCol M₁ h₁ R₁ n).val + 1) * M₂ := by ring
+      _ ≤ M₁ * M₂ := Nat.mul_le_mul_right M₂ hlt₁⟩
+
+private lemma prodLogCol_eq_left {M₁ M₂ : ℕ} {h₁ : 0 < M₁} {h₂ : 0 < M₂}
+    {R₁ R₂ : ℝ} {x y : ℕ}
+    (h : prodLogCol M₁ M₂ h₁ h₂ R₁ R₂ x = prodLogCol M₁ M₂ h₁ h₂ R₁ R₂ y) :
+    logCol M₁ h₁ R₁ x = logCol M₁ h₁ R₁ y := by
+  have hval : (logCol M₁ h₁ R₁ x).val * M₂ + (logCol M₂ h₂ R₂ x).val =
+      (logCol M₁ h₁ R₁ y).val * M₂ + (logCol M₂ h₂ R₂ y).val := congrArg Fin.val h
+  have hdiv : ((logCol M₁ h₁ R₁ x).val * M₂ + (logCol M₂ h₂ R₂ x).val) / M₂ =
+      ((logCol M₁ h₁ R₁ y).val * M₂ + (logCol M₂ h₂ R₂ y).val) / M₂ := congrArg (· / M₂) hval
+  rw [mul_comm _ M₂, mul_comm _ M₂, Nat.mul_add_div h₂, Nat.mul_add_div h₂,
+    Nat.div_eq_of_lt (logCol M₂ h₂ R₂ x).isLt,
+    Nat.div_eq_of_lt (logCol M₂ h₂ R₂ y).isLt, add_zero, add_zero] at hdiv
+  exact Fin.ext hdiv
+
+private lemma prodLogCol_eq_right {M₁ M₂ : ℕ} {h₁ : 0 < M₁} {h₂ : 0 < M₂}
+    {R₁ R₂ : ℝ} {x y : ℕ}
+    (h : prodLogCol M₁ M₂ h₁ h₂ R₁ R₂ x = prodLogCol M₁ M₂ h₁ h₂ R₁ R₂ y) :
+    logCol M₂ h₂ R₂ x = logCol M₂ h₂ R₂ y := by
+  have hval : (logCol M₁ h₁ R₁ x).val * M₂ + (logCol M₂ h₂ R₂ x).val =
+      (logCol M₁ h₁ R₁ y).val * M₂ + (logCol M₂ h₂ R₂ y).val := congrArg Fin.val h
+  have hmod : ((logCol M₁ h₁ R₁ x).val * M₂ + (logCol M₂ h₂ R₂ x).val) % M₂ =
+      ((logCol M₁ h₁ R₁ y).val * M₂ + (logCol M₂ h₂ R₂ y).val) % M₂ := congrArg (· % M₂) hval
+  rw [Nat.mul_add_mod_self_right, Nat.mul_add_mod_self_right,
+    Nat.mod_eq_of_lt (logCol M₂ h₂ R₂ x).isLt,
+    Nat.mod_eq_of_lt (logCol M₂ h₂ R₂ y).isLt] at hmod
+  exact Fin.ext hmod
 
 private lemma rpow_logBucket_le {R : ℝ} (hR : 1 < R) {n : ℕ} (hn : 0 < n) :
     R ^ (logBucket R n : ℝ) ≤ (n : ℝ) := by
@@ -53,13 +100,15 @@ private lemma lt_rpow_logBucket_add_one {R : ℝ} (hR : 1 < R) {n : ℕ} (hn : 0
     Real.rpow_lt_rpow_of_exponent_lt hR (Int.lt_floor_add_one _)
   rwa [Real.rpow_logb (by linarith) (ne_of_gt hR) hn'] at h1
 
-private lemma dvd_logBucket_sub {R : ℝ} {x y : ℕ} (hcol : logCol16 R x = logCol16 R y) :
-    (16 : ℤ) ∣ logBucket R x - logBucket R y := by
-  have hval : (logBucket R x % 16).toNat = (logBucket R y % 16).toNat :=
+private lemma dvd_logBucket_sub {M : ℕ} {hM : 0 < M} {R : ℝ} {x y : ℕ}
+    (hcol : logCol M hM R x = logCol M hM R y) :
+    (M : ℤ) ∣ logBucket R x - logBucket R y := by
+  have hM' : (0 : ℤ) < (M : ℤ) := Int.natCast_pos.mpr hM
+  have hval : (logBucket R x % (M : ℤ)).toNat = (logBucket R y % (M : ℤ)).toNat :=
     congrArg Fin.val hcol
-  have hx_nn : 0 ≤ logBucket R x % 16 := Int.emod_nonneg _ (by norm_num)
-  have hy_nn : 0 ≤ logBucket R y % 16 := Int.emod_nonneg _ (by norm_num)
-  have hmod : logBucket R x % 16 = logBucket R y % 16 := by omega
+  have hx_nn : 0 ≤ logBucket R x % (M : ℤ) := Int.emod_nonneg _ (ne_of_gt hM')
+  have hy_nn : 0 ≤ logBucket R y % (M : ℤ) := Int.emod_nonneg _ (ne_of_gt hM')
+  have hmod : logBucket R x % (M : ℤ) = logBucket R y % (M : ℤ) := by omega
   exact Int.dvd_iff_emod_eq_zero.mpr (by
     rw [Int.sub_emod, hmod, sub_self, Int.zero_emod])
 
@@ -93,108 +142,411 @@ private lemma ratio_gt_of_bucket_ge {R : ℝ} (hR : 1 < R) {x y : ℕ} (hx : 0 <
     _ ≤ R ^ (logBucket R x : ℝ) := Real.rpow_le_rpow_of_exponent_le hR.le hexp
     _ ≤ (x : ℝ) := hx_le
 
-private lemma bucket_sub_ge_of_gt {R : ℝ} (hR : 1 < R) {x y : ℕ} (hx : 0 < x) (hy : 0 < y)
-    (hcol : logCol16 R x = logCol16 R y) {k : ℤ}
-    (hgt : R ^ ((16 * k + 1 : ℤ) : ℝ) * (y : ℝ) < (x : ℝ)) :
-    16 * (k + 1) ≤ logBucket R x - logBucket R y := by
-  obtain ⟨q, hq⟩ := dvd_logBucket_sub hcol
-  have hnot : ¬ (logBucket R x - logBucket R y ≤ 16 * k) := by
-    intro hle
-    have hlt := ratio_lt_of_bucket_le hR hx hy hle
+private lemma step_ratio_lt {M : ℕ} {hM : 0 < M} {R : ℝ} (hR : 1 < R)
+    {x y : ℕ} (hx : 0 < x) (hy : 0 < y) (hcol : logCol M hM R x = logCol M hM R y)
+    (hlt : (x : ℝ) < R ^ (M - 1) * (y : ℝ)) : (x : ℝ) < R * (y : ℝ) := by
+  have hle : logBucket R x - logBucket R y ≤ 0 := by
+    by_contra hgt
+    obtain ⟨q, hq⟩ := dvd_logBucket_sub hcol
+    have hgeM : (M : ℤ) ≤ logBucket R x - logBucket R y := by
+      have : 1 ≤ q := by nlinarith
+      nlinarith
+    have hbig := ratio_gt_of_bucket_ge hR hx hy hgeM
+    have hpow : R ^ (((M : ℤ) - 1 : ℤ) : ℝ) = R ^ (M - 1) := by
+      rw [← Real.rpow_natCast]; congr 1
+      have : ((M - 1 : ℕ) : ℤ) = (M : ℤ) - 1 := by omega
+      exact_mod_cast this.symm
+    rw [hpow] at hbig
     linarith
-  omega
+  simpa using ratio_lt_of_bucket_le hR hx hy hle
 
-private lemma lt_mul_inv_rpow_of_bucket_ge {R : ℝ} (hR : 1 < R) {x y : ℕ} (hx : 0 < x) (hy : 0 < y)
-    {t : ℤ} (hge : t ≤ logBucket R x - logBucket R y) :
-    (y : ℝ) < R ^ ((1 - t : ℤ) : ℝ) * (x : ℝ) := by
-  have hR0 : 0 < R := by linarith
-  have hgt := ratio_gt_of_bucket_ge hR hx hy hge
-  have hpos : 0 < R ^ ((1 - t : ℤ) : ℝ) := Real.rpow_pos_of_pos hR0 _
-  have hmul : R ^ ((1 - t : ℤ) : ℝ) * (R ^ ((t - 1 : ℤ) : ℝ) * (y : ℝ)) <
-      R ^ ((1 - t : ℤ) : ℝ) * (x : ℝ) := by gcongr
-  have hcancel : R ^ ((1 - t : ℤ) : ℝ) * R ^ ((t - 1 : ℤ) : ℝ) = 1 := by
-    rw [← Real.rpow_add hR0]
-    have h0 : ((1 - t : ℤ) : ℝ) + ((t - 1 : ℤ) : ℝ) = 0 := by push_cast; ring
-    rw [h0, Real.rpow_zero]
-  rw [← mul_assoc, hcancel, one_mul] at hmul
-  exact hmul
-
-/-! ## Reusable overlapping-interval covering lemma and rational `rpow` bounds -/
-
-/-- If `1 < R₁ ≤ R₂`, `R₁ ^ (s₀ + 16) ≤ R₂ ^ s₀`, and `R₁ ^ s₀ < B`, then there exists `j : ℕ`
-such that `R₁ ^ (s₀ + 16 * j) ≤ B ≤ R₂ ^ (s₀ + 16 * j)`. -/
-private lemma exists_covering_step {R₁ R₂ B : ℝ} {s₀ : ℕ}
-    (hR₁ : 1 < R₁) (hR₁₂ : R₁ ≤ R₂)
-    (hoverlap : R₁ ^ (s₀ + 16) ≤ R₂ ^ s₀) (hB : R₁ ^ s₀ < B) :
-    ∃ j : ℕ, R₁ ^ (s₀ + 16 * j) ≤ B ∧ B ≤ R₂ ^ (s₀ + 16 * j) := by
-  classical
-  have hR₂ : 1 < R₂ := lt_of_lt_of_le hR₁ hR₁₂
-  have hex : ∃ j : ℕ, B ≤ R₂ ^ (s₀ + 16 * j) := by
-    obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (show (0 : ℝ) < B⁻¹ by
-      have : 0 < R₁ ^ s₀ := pow_pos (by linarith) s₀
-      exact inv_pos.mpr (lt_trans this hB)) (inv_lt_one_of_one_lt₀ hR₂)
-    refine ⟨n, ?_⟩
-    have hinv : B ≤ R₂ ^ n := by
-      have hpos_r : 0 < R₂ ^ n := pow_pos (by linarith) n
-      have hpos_b : 0 < B := lt_trans (pow_pos (by linarith) s₀) hB
-      rw [inv_pow] at hn
-      have h1 := (inv_lt_inv₀ hpos_r hpos_b).mp hn
+private lemma step_ratio_gt {M : ℕ} {hM : 0 < M} {R : ℝ} (hR : 1 < R)
+    {x y : ℕ} (hx : 0 < x) (hy : 0 < y) (hcol : logCol M hM R x = logCol M hM R y)
+    (hgt : R * (y : ℝ) < (x : ℝ)) : R ^ (M - 1) * (y : ℝ) < (x : ℝ) := by
+  have hgeM : (M : ℤ) ≤ logBucket R x - logBucket R y := by
+    obtain ⟨q, hq⟩ := dvd_logBucket_sub hcol
+    have hnot : ¬ (logBucket R x - logBucket R y ≤ 0) := by
+      intro hle
+      have hsm := ratio_lt_of_bucket_le hR hx hy hle
+      simp at hsm
       linarith
-    exact le_trans hinv (pow_le_pow_right₀ hR₂.le (by omega))
-  let j := Nat.find hex
-  have hj_hi : B ≤ R₂ ^ (s₀ + 16 * j) := Nat.find_spec hex
-  refine ⟨j, ?_, hj_hi⟩
-  cases hj : j with
-  | zero => simpa using hB.le
-  | succ j' =>
-    have hj'_lt : R₂ ^ (s₀ + 16 * j') < B :=
-      lt_of_not_ge (Nat.find_min hex (show j' < j by omega))
-    have hpow : (R₁ ^ 16) ^ j' ≤ (R₂ ^ 16) ^ j' :=
-      pow_le_pow_left₀ (pow_nonneg (by linarith) 16) (pow_le_pow_left₀ (by linarith) hR₁₂ 16) j'
-    have hstep : R₁ ^ (s₀ + 16 * (j' + 1)) ≤ R₂ ^ (s₀ + 16 * j') := by
-      calc R₁ ^ (s₀ + 16 * (j' + 1))
-          = R₁ ^ (s₀ + 16) * (R₁ ^ 16) ^ j' := by
-            rw [← pow_mul, ← pow_add]; congr 1; omega
-        _ ≤ R₂ ^ s₀ * (R₂ ^ 16) ^ j' :=
-            mul_le_mul hoverlap hpow (by positivity) (by positivity)
-        _ = R₂ ^ (s₀ + 16 * j') := by
-            rw [← pow_mul, ← pow_add]
-    exact le_trans hstep hj'_lt.le
+    have : 1 ≤ q := by nlinarith
+    nlinarith
+  have hbig := ratio_gt_of_bucket_ge hR hx hy hgeM
+  have hpow : R ^ (((M : ℤ) - 1 : ℤ) : ℝ) = R ^ (M - 1) := by
+    rw [← Real.rpow_natCast]; congr 1
+    have : ((M - 1 : ℕ) : ℤ) = (M : ℤ) - 1 := by omega
+    exact_mod_cast this.symm
+  rwa [hpow] at hbig
 
-private lemma inv_rpow_lt_of_one_lt (x u : ℝ) (p q : ℕ)
-    (hx : 0 < x) (hu : 0 < u) (hq : 0 < q) (h : 1 < u ^ q * x ^ p) :
-    x ^ (-(p : ℝ) / (q : ℝ)) < u := by
-  have hq' : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr hq
-  have hpow_pos : 0 < x ^ ((p : ℝ) / (q : ℝ)) := Real.rpow_pos_of_pos hx _
-  have hrpow_q : (x ^ ((p : ℝ) / (q : ℝ))) ^ q = x ^ p := by
-    rw [← Real.rpow_natCast, ← Real.rpow_mul hx.le, div_mul_cancel₀ _ (ne_of_gt hq'),
-      Real.rpow_natCast]
-  have hprod_q : (1 : ℝ) ^ q < (u * x ^ ((p : ℝ) / (q : ℝ))) ^ q := by
-    rw [one_pow, mul_pow, hrpow_q]; exact h
-  have hprod : 1 < u * x ^ ((p : ℝ) / (q : ℝ)) := by
+/-! ## Universal two-base product 12-colouring lemmas -/
+
+/-- General two-base product avoidance engine for `c₁ x₁ + c₂ x₂ = c₃ x₃` (`c₁, c₂, c₃ > 0`),
+expressed in normalized ratios `B = c₃ / c₁` and `A = c₃ / c₂`.
+If `logCol M₁ R₁` forces `x₂ / (A * x₃) < δ` and `logCol M₂ R₂` forbids
+`B * (1 - δ) * x₃ < x₁ < B * x₃`, then `prodLogCol M₁ M₂ R₁ R₂` avoids monochromatic solutions. -/
+private lemma avoidsThree_prod_engine {c₁ c₂ c₃ : ℤ} {M₁ M₂ : ℕ}
+    (h₁ : 0 < M₁) (h₂ : 0 < M₂) (h12 : M₁ * M₂ = 12)
+    (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hc₃ : 0 < c₃)
+    {R₁ R₂ δ : ℝ}
+    (hstep1 : ∀ x₂ x₃ : ℕ, 0 < x₂ → 0 < x₃ →
+      logCol M₁ h₁ R₁ x₂ = logCol M₁ h₁ R₁ x₃ →
+      (x₂ : ℝ) < ((c₃ : ℝ) / (c₂ : ℝ)) * (x₃ : ℝ) →
+      (x₂ : ℝ) / ((c₃ : ℝ) / (c₂ : ℝ)) < δ * (x₃ : ℝ))
+    (hstep2 : ∀ x₁ x₃ : ℕ, 0 < x₁ → 0 < x₃ →
+      logCol M₂ h₂ R₂ x₁ = logCol M₂ h₂ R₂ x₃ →
+      ((c₃ : ℝ) / (c₁ : ℝ)) * (1 - δ) * (x₃ : ℝ) < (x₁ : ℝ) →
+      (x₁ : ℝ) < ((c₃ : ℝ) / (c₁ : ℝ)) * (x₃ : ℝ) → False) :
+    AvoidsThree c₁ c₂ (-c₃) 12 := by
+  refine ⟨fun n => Fin.cast h12 (prodLogCol M₁ M₂ h₁ h₂ R₁ R₂ n),
+    fun x₁ x₂ x₃ hx₁ hx₂ hx₃ h12_eq h23_eq heq => ?_⟩
+  have h12' : prodLogCol M₁ M₂ h₁ h₂ R₁ R₂ x₁ = prodLogCol M₁ M₂ h₁ h₂ R₁ R₂ x₂ :=
+    Fin.ext (by simpa using congrArg Fin.val h12_eq)
+  have h23' : prodLogCol M₁ M₂ h₁ h₂ R₁ R₂ x₂ = prodLogCol M₁ M₂ h₁ h₂ R₁ R₂ x₃ :=
+    Fin.ext (by simpa using congrArg Fin.val h23_eq)
+  have h13' : prodLogCol M₁ M₂ h₁ h₂ R₁ R₂ x₁ = prodLogCol M₁ M₂ h₁ h₂ R₁ R₂ x₃ :=
+    h12'.trans h23'
+  have hc₁' : (0 : ℝ) < c₁ := Int.cast_pos.mpr hc₁
+  have hc₂' : (0 : ℝ) < c₂ := Int.cast_pos.mpr hc₂
+  have hc₃' : (0 : ℝ) < c₃ := Int.cast_pos.mpr hc₃
+  have hx₁' : (0 : ℝ) < x₁ := Nat.cast_pos.mpr hx₁
+  have hx₂' : (0 : ℝ) < x₂ := Nat.cast_pos.mpr hx₂
+  set B : ℝ := (c₃ : ℝ) / (c₁ : ℝ)
+  set A : ℝ := (c₃ : ℝ) / (c₂ : ℝ)
+  have hB0 : 0 < B := div_pos hc₃' hc₁'
+  have hA0 : 0 < A := div_pos hc₃' hc₂'
+  have hreal : (x₃ : ℝ) = (x₁ : ℝ) / B + (x₂ : ℝ) / A := by
+    have hlin : (c₁ : ℝ) * (x₁ : ℝ) + (c₂ : ℝ) * (x₂ : ℝ) = (c₃ : ℝ) * (x₃ : ℝ) := by
+      have : c₁ * (x₁ : ℤ) + c₂ * (x₂ : ℤ) = c₃ * (x₃ : ℤ) := by linarith
+      exact_mod_cast this
+    dsimp only [A, B]
+    field_simp [hc₁'.ne', hc₂'.ne', hc₃'.ne']
+    linarith
+  have hx₂_lt : (x₂ : ℝ) < A * (x₃ : ℝ) := by
+    have : 0 < (x₁ : ℝ) / B := div_pos hx₁' hB0
+    have hlt : (x₂ : ℝ) / A < (x₃ : ℝ) := by linarith
+    linarith [(div_lt_iff₀ hA0).mp hlt]
+  have hx₁_lt : (x₁ : ℝ) < B * (x₃ : ℝ) := by
+    have : 0 < (x₂ : ℝ) / A := div_pos hx₂' hA0
+    have hlt : (x₁ : ℝ) / B < (x₃ : ℝ) := by linarith
+    linarith [(div_lt_iff₀ hB0).mp hlt]
+  have hδ := hstep1 x₂ x₃ hx₂ hx₃ (prodLogCol_eq_left h23') hx₂_lt
+  have hx₁_gt : B * (1 - δ) * (x₃ : ℝ) < (x₁ : ℝ) := by
+    have h1 : (1 - δ) * (x₃ : ℝ) < (x₁ : ℝ) / B := by linarith
+    have h2 := (lt_div_iff₀ hB0).mp h1
+    linarith
+  exact hstep2 x₁ x₃ hx₁ hx₃ (prodLogCol_eq_right h13') hx₁_gt hx₁_lt
+
+private lemma step1_of_lt_one {M₁ : ℕ} (h₁ : 2 ≤ M₁) {A : ℝ} (hA0 : 0 < A) (hA1 : A < 1) :
+    ∀ x₂ x₃ : ℕ, 0 < x₂ → 0 < x₃ →
+      logCol M₁ (by omega) A⁻¹ x₂ = logCol M₁ (by omega) A⁻¹ x₃ →
+      (x₂ : ℝ) < A * (x₃ : ℝ) →
+      (x₂ : ℝ) / A < A ^ (M₁ - 2) * (x₃ : ℝ) := by
+  intro x₂ x₃ hx₂ hx₃ hcol hlt
+  have hR : 1 < A⁻¹ := one_lt_inv₀ hA0 |>.mpr hA1
+  have hgt : A⁻¹ * (x₂ : ℝ) < (x₃ : ℝ) := by
+    have h1 := mul_lt_mul_of_pos_left hlt (inv_pos.mpr hA0)
+    rwa [inv_mul_cancel_left₀ hA0.ne'] at h1
+  have hbig := step_ratio_gt hR hx₃ hx₂ hcol.symm hgt
+  rw [inv_pow] at hbig
+  have hpow_pos : 0 < A ^ (M₁ - 1) := pow_pos hA0 _
+  have h1 : (x₂ : ℝ) < A ^ (M₁ - 1) * (x₃ : ℝ) := by
+    have h2 := mul_lt_mul_of_pos_left hbig hpow_pos
+    rwa [← mul_assoc, mul_inv_cancel₀ hpow_pos.ne', one_mul] at h2
+  have hpow_split : A ^ (M₁ - 1) = A ^ (M₁ - 2) * A := by
+    rw [← pow_succ]; congr 1; omega
+  rw [hpow_split] at h1
+  exact (div_lt_iff₀ hA0).mpr (by linarith)
+
+private lemma step1_sqrt_of_gt_one {A : ℝ} (hA1 : 1 < A) :
+    ∀ x₂ x₃ : ℕ, 0 < x₂ → 0 < x₃ →
+      logCol 3 (by norm_num) (Real.sqrt A) x₂ = logCol 3 (by norm_num) (Real.sqrt A) x₃ →
+      (x₂ : ℝ) < A * (x₃ : ℝ) →
+      (x₂ : ℝ) / A < (Real.sqrt A)⁻¹ * (x₃ : ℝ) := by
+  intro x₂ x₃ hx₂ hx₃ hcol hlt
+  have hA0 : 0 < A := by linarith
+  have hR : 1 < Real.sqrt A := (Real.lt_sqrt (by norm_num)).mpr (by simpa using hA1)
+  have hsq : (Real.sqrt A) ^ (3 - 1) = A := by simpa using Real.sq_sqrt hA0.le
+  have hsm := step_ratio_lt hR hx₂ hx₃ hcol (by rwa [hsq])
+  have hdiv : Real.sqrt A / A = (Real.sqrt A)⁻¹ := by
+    have hs : 0 < Real.sqrt A := by linarith
+    rw [div_eq_mul_inv]
+    apply mul_left_cancel₀ hs.ne'
+    rw [← mul_assoc, Real.mul_self_sqrt hA0.le, mul_inv_cancel₀ hA0.ne', mul_inv_cancel₀ hs.ne']
+  rw [div_lt_iff₀ hA0]
+  calc (x₂ : ℝ) < Real.sqrt A * (x₃ : ℝ) := hsm
+    _ = (Real.sqrt A)⁻¹ * (x₃ : ℝ) * A := by
+        rw [← hdiv]; field_simp [hA0.ne']
+
+private lemma step2_of_gt_one {M₂ : ℕ} (h₂ : 2 ≤ M₂) {L U : ℝ}
+    (hL1 : 1 < L) (hU : U ≤ L ^ (M₂ - 1)) :
+    ∀ x₁ x₃ : ℕ, 0 < x₁ → 0 < x₃ →
+      logCol M₂ (by omega) L x₁ = logCol M₂ (by omega) L x₃ →
+      L * (x₃ : ℝ) < (x₁ : ℝ) → (x₁ : ℝ) < U * (x₃ : ℝ) → False := by
+  intro x₁ x₃ hx₁ hx₃ hcol hlo hhi
+  have hbig := step_ratio_gt hL1 hx₁ hx₃ hcol hlo
+  have hle : U * (x₃ : ℝ) ≤ L ^ (M₂ - 1) * (x₃ : ℝ) := by gcongr
+  linarith
+
+private lemma step2_of_lt_one {M₂ : ℕ} (h₂ : 2 ≤ M₂) {L U : ℝ}
+    (hU0 : 0 < U) (hU1 : U < 1) (hLU : U ^ (M₂ - 1) ≤ L) :
+    ∀ x₁ x₃ : ℕ, 0 < x₁ → 0 < x₃ →
+      logCol M₂ (by omega) U⁻¹ x₁ = logCol M₂ (by omega) U⁻¹ x₃ →
+      L * (x₃ : ℝ) < (x₁ : ℝ) → (x₁ : ℝ) < U * (x₃ : ℝ) → False := by
+  intro x₁ x₃ hx₁ hx₃ hcol hlo hhi
+  have hR : 1 < U⁻¹ := one_lt_inv₀ hU0 |>.mpr hU1
+  have hgt : U⁻¹ * (x₁ : ℝ) < (x₃ : ℝ) := by
+    have h1 := mul_lt_mul_of_pos_left hhi (inv_pos.mpr hU0)
+    rwa [inv_mul_cancel_left₀ hU0.ne'] at h1
+  have hbig := step_ratio_gt hR hx₃ hx₁ hcol.symm hgt
+  rw [inv_pow] at hbig
+  have hpow_pos : 0 < U ^ (M₂ - 1) := pow_pos hU0 _
+  have h1 : (x₁ : ℝ) < U ^ (M₂ - 1) * (x₃ : ℝ) := by
+    have h2 := mul_lt_mul_of_pos_left hbig hpow_pos
+    rwa [← mul_assoc, mul_inv_cancel₀ hpow_pos.ne', one_mul] at h2
+  have hle : U ^ (M₂ - 1) * (x₃ : ℝ) ≤ L * (x₃ : ℝ) := by gcongr
+  linarith
+
+/-! ## Six closed-form product 12-colouring corollaries -/
+
+/-- `(3 × 4)` product 12-colouring for `a₁ x₁ = a₂ x₂ + a₃ x₃` when `a₁² a₃ + a₁ a₂² ≤ a₂² a₃`. -/
+theorem avoidsThree_prod34_one_pos_two_neg {a₁ a₂ a₃ : ℤ}
+    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (ha₃ : 0 < a₃)
+    (h₁₂ : a₁ < a₂) (h₁₃ : a₁ < a₃)
+    (hineq : a₁ ^ 2 * a₃ + a₁ * a₂ ^ 2 ≤ a₂ ^ 2 * a₃) :
+    AvoidsThree a₁ (-a₂) (-a₃) 12 := by
+  apply avoidsThree_neg
+  rw [show -(-a₂) = a₂ by ring, show -(-a₃) = a₃ by ring]
+  apply avoidsThree_swap₁₃
+  apply avoidsThree_swap₁₂
+  -- Now goal is AvoidsThree a₂ a₃ (-a₁) 12 (i.e. a₂ x₁ + a₃ x₂ = a₁ x₃, B = a₁/a₂, A = a₁/a₃)
+  have ha₁' : (0 : ℝ) < a₁ := Int.cast_pos.mpr ha₁
+  have ha₂' : (0 : ℝ) < a₂ := Int.cast_pos.mpr ha₂
+  have ha₃' : (0 : ℝ) < a₃ := Int.cast_pos.mpr ha₃
+  set B : ℝ := (a₁ : ℝ) / (a₂ : ℝ)
+  set A : ℝ := (a₁ : ℝ) / (a₃ : ℝ)
+  have hA0 : 0 < A := div_pos ha₁' ha₃'
+  have hA1 : A < 1 := (div_lt_one ha₃').mpr (by exact_mod_cast h₁₃)
+  have hB0 : 0 < B := div_pos ha₁' ha₂'
+  have hB1 : B < 1 := (div_lt_one ha₂').mpr (by exact_mod_cast h₁₂)
+  have hBA : B ^ 2 + A ≤ 1 := by
+    have hc : (a₁ : ℝ) ^ 2 * (a₃ : ℝ) + (a₁ : ℝ) * (a₂ : ℝ) ^ 2 ≤ (a₂ : ℝ) ^ 2 * (a₃ : ℝ) := by
+      exact_mod_cast hineq
+    dsimp only [A, B]
+    have hden : (0 : ℝ) < (a₂ : ℝ) ^ 2 * (a₃ : ℝ) := by positivity
+    rw [div_pow, div_add_div _ _ (pow_ne_zero 2 ha₂'.ne') ha₃'.ne', div_le_one hden]
+    linarith
+  refine avoidsThree_prod_engine (M₁ := 3) (M₂ := 4) (by norm_num) (by norm_num) (by norm_num)
+    ha₂ ha₃ ha₁ (R₁ := A⁻¹) (R₂ := B⁻¹) (δ := A ^ (3 - 2))
+    (step1_of_lt_one (M₁ := 3) (by norm_num) hA0 hA1)
+    (step2_of_lt_one (M₂ := 4) (by norm_num) hB0 hB1 ?_)
+  have : B ^ 3 = B * B ^ 2 := by ring
+  nlinarith [pow_one A]
+
+/-- `(4 × 3)` product 12-colouring for `a₁ x₁ = a₂ x₂ + a₃ x₃` when `a₁ a₃² + a₁² a₂ ≤ a₂ a₃²`. -/
+theorem avoidsThree_prod43_one_pos_two_neg {a₁ a₂ a₃ : ℤ}
+    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (ha₃ : 0 < a₃)
+    (h₁₂ : a₁ < a₂) (h₁₃ : a₁ < a₃)
+    (hineq : a₁ * a₃ ^ 2 + a₁ ^ 2 * a₂ ≤ a₂ * a₃ ^ 2) :
+    AvoidsThree a₁ (-a₂) (-a₃) 12 := by
+  apply avoidsThree_neg
+  rw [show -(-a₂) = a₂ by ring, show -(-a₃) = a₃ by ring]
+  apply avoidsThree_swap₁₃
+  apply avoidsThree_swap₁₂
+  have ha₁' : (0 : ℝ) < a₁ := Int.cast_pos.mpr ha₁
+  have ha₂' : (0 : ℝ) < a₂ := Int.cast_pos.mpr ha₂
+  have ha₃' : (0 : ℝ) < a₃ := Int.cast_pos.mpr ha₃
+  set B : ℝ := (a₁ : ℝ) / (a₂ : ℝ)
+  set A : ℝ := (a₁ : ℝ) / (a₃ : ℝ)
+  have hA0 : 0 < A := div_pos ha₁' ha₃'
+  have hA1 : A < 1 := (div_lt_one ha₃').mpr (by exact_mod_cast h₁₃)
+  have hB0 : 0 < B := div_pos ha₁' ha₂'
+  have hB1 : B < 1 := (div_lt_one ha₂').mpr (by exact_mod_cast h₁₂)
+  have hBA : B + A ^ 2 ≤ 1 := by
+    have hc : (a₁ : ℝ) * (a₃ : ℝ) ^ 2 + (a₁ : ℝ) ^ 2 * (a₂ : ℝ) ≤ (a₂ : ℝ) * (a₃ : ℝ) ^ 2 := by
+      exact_mod_cast hineq
+    dsimp only [A, B]
+    have hden : (0 : ℝ) < (a₂ : ℝ) * (a₃ : ℝ) ^ 2 := by positivity
+    rw [div_pow, div_add_div _ _ ha₂'.ne' (pow_ne_zero 2 ha₃'.ne'), div_le_one hden]
+    linarith
+  refine avoidsThree_prod_engine (M₁ := 4) (M₂ := 3) (by norm_num) (by norm_num) (by norm_num)
+    ha₂ ha₃ ha₁ (R₁ := A⁻¹) (R₂ := B⁻¹) (δ := A ^ (4 - 2))
+    (step1_of_lt_one (M₁ := 4) (by norm_num) hA0 hA1)
+    (step2_of_lt_one (M₂ := 3) (by norm_num) hB0 hB1 ?_)
+  have : B ^ 2 = B * B := by ring
+  nlinarith
+
+/-- `(3 × 4)` product 12-colouring for `a₁ x₁ + a₂ x₂ = c x₃` (`a₁, a₂ < c`) when
+`1 ≤ (c / a₁)² * (1 - (√(c / a₂))⁻¹)³`. -/
+theorem avoidsThree_prod34_two_pos_one_neg {a₁ a₂ c : ℤ}
+    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hc : 0 < c)
+    (h₁c : a₁ < c) (h₂c : a₂ < c)
+    (hineq : 1 ≤ ((c : ℝ) / (a₁ : ℝ)) ^ 2 * (1 - (Real.sqrt ((c : ℝ) / (a₂ : ℝ)))⁻¹) ^ 3) :
+    AvoidsThree a₁ a₂ (-c) 12 := by
+  have ha₁' : (0 : ℝ) < a₁ := Int.cast_pos.mpr ha₁
+  have ha₂' : (0 : ℝ) < a₂ := Int.cast_pos.mpr ha₂
+  have hc' : (0 : ℝ) < c := Int.cast_pos.mpr hc
+  set B : ℝ := (c : ℝ) / (a₁ : ℝ)
+  set A : ℝ := (c : ℝ) / (a₂ : ℝ)
+  have hB1 : 1 < B := (one_lt_div ha₁').mpr (by exact_mod_cast h₁c)
+  have hA1 : 1 < A := (one_lt_div ha₂').mpr (by exact_mod_cast h₂c)
+  have hs1 : 1 < Real.sqrt A := (Real.lt_sqrt (by norm_num)).mpr (by simpa using hA1)
+  set δ : ℝ := (Real.sqrt A)⁻¹
+  have hδ0 : 0 < δ := inv_pos.mpr (by linarith)
+  have hδ1 : δ < 1 := inv_lt_one_of_one_lt₀ hs1
+  have hL_gt1 : 1 < B * (1 - δ) := by
+    have hpos : 0 < 1 - δ := by linarith
+    have h1 : (1 - δ) ^ 3 < (1 - δ) ^ 2 := by
+      have hsq : 0 < (1 - δ) ^ 2 := by positivity
+      calc (1 - δ) ^ 3 = (1 - δ) ^ 2 * (1 - δ) := by ring
+        _ < (1 - δ) ^ 2 * 1 := by gcongr; linarith
+        _ = (1 - δ) ^ 2 := mul_one _
+    have hsq : 1 < (B * (1 - δ)) ^ 2 := by
+      have : (B * (1 - δ)) ^ 2 = B ^ 2 * (1 - δ) ^ 2 := by ring
+      have hB2 : 0 < B ^ 2 := by positivity
+      nlinarith
     by_contra hle
     push Not at hle
-    have : (u * x ^ ((p : ℝ) / (q : ℝ))) ^ q ≤ 1 ^ q :=
-      pow_le_pow_left₀ (by positivity) hle q
-    linarith
-  rw [neg_div, Real.rpow_neg hx.le]
-  exact (inv_lt_iff_one_lt_mul₀ hpow_pos).mpr (by linarith)
+    have hnn : 0 ≤ B * (1 - δ) := by positivity
+    nlinarith
+  refine avoidsThree_prod_engine (M₁ := 3) (M₂ := 4) (by norm_num) (by norm_num) (by norm_num)
+    ha₁ ha₂ hc (R₁ := Real.sqrt A) (R₂ := B * (1 - δ)) (δ := δ)
+    (step1_sqrt_of_gt_one hA1)
+    (step2_of_gt_one (M₂ := 4) (by norm_num) hL_gt1 ?_)
+  have hB0 : 0 < B := by linarith
+  have hmul : B ≤ B * (B ^ 2 * (1 - δ) ^ 3) := by nlinarith
+  have hpow : (B * (1 - δ)) ^ (4 - 1) = B * (B ^ 2 * (1 - δ) ^ 3) := by ring
+  linarith
 
-private lemma rpow_neg_nat_eq_inv_pow {x : ℝ} (hx : 0 ≤ x) (n : ℕ) :
-    x ^ (-(n : ℝ)) = (x ^ n)⁻¹ := by
-  rw [Real.rpow_neg hx, Real.rpow_natCast]
-
-/-! ## One positive and two negative coefficients (`a₁ x₁ = a₂ x₂ + a₃ x₃`) -/
-
-private lemma avoidsThree_one_pos_two_neg_of_params {a₁ a₂ a₃ : ℤ}
+/-- `(3 × 4)` product 12-colouring for `a₁ x₁ + a₃ x₃ = a₂ x₂` (`0 < a₁ < a₂ < a₃`) when
+`a₁² a₃³ ≤ a₂² (a₃ - a₂)³`. -/
+theorem avoidsThree_prod34_alternating {a₁ a₂ a₃ : ℤ}
     (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (ha₃ : 0 < a₃)
-    {R : ℝ} {k : ℕ} (hR : 1 < R) (hk : 1 ≤ k)
-    (hRA : R ≤ (a₂ : ℝ) / (a₁ : ℝ))
-    (hRB : R ^ (16 * (k - 1) + 1) ≤ (a₃ : ℝ) / (a₁ : ℝ))
-    (hsum : ((a₂ : ℝ) / (a₁ : ℝ)) * R ^ (-15 : ℝ) +
-      ((a₃ : ℝ) / (a₁ : ℝ)) * R ^ ((1 - 16 * (k : ℤ) : ℤ) : ℝ) ≤ 1) :
-    AvoidsThree a₁ (-a₂) (-a₃) 16 := by
-  refine ⟨logCol16 R, fun x y z hx hy hz hxy hyz heq => ?_⟩
+    (h₁₂ : a₁ < a₂) (h₂₃ : a₂ < a₃)
+    (hineq : a₁ ^ 2 * a₃ ^ 3 ≤ a₂ ^ 2 * (a₃ - a₂) ^ 3) :
+    AvoidsThree a₁ (-a₂) a₃ 12 := by
+  apply avoidsThree_swap₂₃
+  -- Goal: AvoidsThree a₁ a₃ (-a₂) 12, B = a₂/a₁ > 1, A = a₂/a₃ < 1
+  have ha₁' : (0 : ℝ) < a₁ := Int.cast_pos.mpr ha₁
+  have ha₂' : (0 : ℝ) < a₂ := Int.cast_pos.mpr ha₂
+  have ha₃' : (0 : ℝ) < a₃ := Int.cast_pos.mpr ha₃
+  set B : ℝ := (a₂ : ℝ) / (a₁ : ℝ)
+  set A : ℝ := (a₂ : ℝ) / (a₃ : ℝ)
+  have hA0 : 0 < A := div_pos ha₂' ha₃'
+  have hA1 : A < 1 := (div_lt_one ha₃').mpr (by exact_mod_cast h₂₃)
+  have hB1 : 1 < B := (one_lt_div ha₁').mpr (by exact_mod_cast h₁₂)
+  have hcond : 1 ≤ B ^ 2 * (1 - A) ^ 3 := by
+    have hc : (a₁ : ℝ) ^ 2 * (a₃ : ℝ) ^ 3 ≤ (a₂ : ℝ) ^ 2 * ((a₃ : ℝ) - (a₂ : ℝ)) ^ 3 := by
+      exact_mod_cast hineq
+    have h1A : 1 - A = ((a₃ : ℝ) - (a₂ : ℝ)) / (a₃ : ℝ) := by
+      dsimp only [A]; field_simp [ha₃'.ne']
+    rw [h1A]
+    dsimp only [B]
+    have hden : (0 : ℝ) < (a₁ : ℝ) ^ 2 * (a₃ : ℝ) ^ 3 := by positivity
+    rw [div_pow, div_pow, div_mul_div_comm, one_le_div hden]
+    exact hc
+  have hL_gt1 : 1 < B * (1 - A) := by
+    have hpos : 0 < 1 - A := by linarith
+    have h1 : (1 - A) ^ 3 < (1 - A) ^ 2 := by
+      have hsq : 0 < (1 - A) ^ 2 := by positivity
+      calc (1 - A) ^ 3 = (1 - A) ^ 2 * (1 - A) := by ring
+        _ < (1 - A) ^ 2 * 1 := by gcongr; linarith
+        _ = (1 - A) ^ 2 := mul_one _
+    have hB2 : 0 < B ^ 2 := by positivity
+    have hsq : 1 < (B * (1 - A)) ^ 2 := by nlinarith
+    by_contra hle; push Not at hle
+    have hnn : 0 ≤ B * (1 - A) := by positivity
+    nlinarith
+  refine avoidsThree_prod_engine (M₁ := 3) (M₂ := 4) (by norm_num) (by norm_num) (by norm_num)
+    ha₁ ha₃ ha₂ (R₁ := A⁻¹) (R₂ := B * (1 - A)) (δ := A ^ (3 - 2))
+    (step1_of_lt_one (M₁ := 3) (by norm_num) hA0 hA1)
+    (by
+      have hsub : A ^ (3 - 2) = A := by norm_num
+      rw [hsub]
+      refine step2_of_gt_one (M₂ := 4) (by norm_num) hL_gt1 ?_
+      have hB0 : 0 < B := by linarith
+      have hpow : (B * (1 - A)) ^ (4 - 1) = B * (B ^ 2 * (1 - A) ^ 3) := by ring
+      nlinarith)
+
+/-- `(4 × 3)` product 12-colouring for `a₁ x₁ + a₃ x₃ = a₂ x₂` (`0 < a₁ < a₂ < a₃`) when
+`a₁ a₃⁴ ≤ a₂ (a₃² - a₂²)²`. -/
+theorem avoidsThree_prod43_alternating {a₁ a₂ a₃ : ℤ}
+    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (ha₃ : 0 < a₃)
+    (h₁₂ : a₁ < a₂) (h₂₃ : a₂ < a₃)
+    (hineq : a₁ * a₃ ^ 4 ≤ a₂ * (a₃ ^ 2 - a₂ ^ 2) ^ 2) :
+    AvoidsThree a₁ (-a₂) a₃ 12 := by
+  apply avoidsThree_swap₂₃
+  have ha₁' : (0 : ℝ) < a₁ := Int.cast_pos.mpr ha₁
+  have ha₂' : (0 : ℝ) < a₂ := Int.cast_pos.mpr ha₂
+  have ha₃' : (0 : ℝ) < a₃ := Int.cast_pos.mpr ha₃
+  set B : ℝ := (a₂ : ℝ) / (a₁ : ℝ)
+  set A : ℝ := (a₂ : ℝ) / (a₃ : ℝ)
+  have hA0 : 0 < A := div_pos ha₂' ha₃'
+  have hA1 : A < 1 := (div_lt_one ha₃').mpr (by exact_mod_cast h₂₃)
+  have hB1 : 1 < B := (one_lt_div ha₁').mpr (by exact_mod_cast h₁₂)
+  have hcond : 1 ≤ B * (1 - A ^ 2) ^ 2 := by
+    have hc : (a₁ : ℝ) * (a₃ : ℝ) ^ 4 ≤ (a₂ : ℝ) * ((a₃ : ℝ) ^ 2 - (a₂ : ℝ) ^ 2) ^ 2 := by
+      exact_mod_cast hineq
+    have h1A : 1 - A ^ 2 = ((a₃ : ℝ) ^ 2 - (a₂ : ℝ) ^ 2) / (a₃ : ℝ) ^ 2 := by
+      dsimp only [A]; field_simp [ha₃'.ne']
+    rw [h1A]
+    dsimp only [B]
+    have hden : (0 : ℝ) < (a₁ : ℝ) * (a₃ : ℝ) ^ 4 := by positivity
+    rw [div_pow, show ((a₃ : ℝ) ^ 2) ^ 2 = (a₃ : ℝ) ^ 4 by ring,
+      div_mul_div_comm, one_le_div hden]
+    exact hc
+  have hL_gt1 : 1 < B * (1 - A ^ 2) := by
+    have hpos : 0 < 1 - A ^ 2 := by nlinarith
+    have hlt1 : 1 - A ^ 2 < 1 := by nlinarith
+    have hB0 : 0 < B := by linarith
+    nlinarith
+  refine avoidsThree_prod_engine (M₁ := 4) (M₂ := 3) (by norm_num) (by norm_num) (by norm_num)
+    ha₁ ha₃ ha₂ (R₁ := A⁻¹) (R₂ := B * (1 - A ^ 2)) (δ := A ^ (4 - 2))
+    (step1_of_lt_one (M₁ := 4) (by norm_num) hA0 hA1)
+    (by
+      have hsub : A ^ (4 - 2) = A ^ 2 := by norm_num
+      rw [hsub]
+      refine step2_of_gt_one (M₂ := 3) (by norm_num) hL_gt1 ?_
+      have hB0 : 0 < B := by linarith
+      have hpow : (B * (1 - A ^ 2)) ^ (3 - 1) = B * (B * (1 - A ^ 2) ^ 2) := by ring
+      nlinarith)
+
+/-- Swapped `(3 × 4)` product 12-colouring for `a₁ x₁ + a₃ x₃ = a₂ x₂` (`0 < a₁ < a₂ < a₃`) when
+`(a₂ / a₃)² + (√(a₂ / a₁))⁻¹ ≤ 1`. -/
+theorem avoidsThree_prod34_alternating_swap {a₁ a₂ a₃ : ℤ}
+    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (ha₃ : 0 < a₃)
+    (h₁₂ : a₁ < a₂) (h₂₃ : a₂ < a₃)
+    (hineq : ((a₂ : ℝ) / (a₃ : ℝ)) ^ 2 + (Real.sqrt ((a₂ : ℝ) / (a₁ : ℝ)))⁻¹ ≤ 1) :
+    AvoidsThree a₁ (-a₂) a₃ 12 := by
+  apply avoidsThree_swap₂₃
+  apply avoidsThree_swap₁₂
+  -- Goal: AvoidsThree a₃ a₁ (-a₂) 12, B = a₂/a₃ < 1, A = a₂/a₁ > 1
+  have ha₁' : (0 : ℝ) < a₁ := Int.cast_pos.mpr ha₁
+  have ha₂' : (0 : ℝ) < a₂ := Int.cast_pos.mpr ha₂
+  have ha₃' : (0 : ℝ) < a₃ := Int.cast_pos.mpr ha₃
+  set B : ℝ := (a₂ : ℝ) / (a₃ : ℝ)
+  set A : ℝ := (a₂ : ℝ) / (a₁ : ℝ)
+  have hB0 : 0 < B := div_pos ha₂' ha₃'
+  have hB1 : B < 1 := (div_lt_one ha₃').mpr (by exact_mod_cast h₂₃)
+  have hA1 : 1 < A := (one_lt_div ha₁').mpr (by exact_mod_cast h₁₂)
+  refine avoidsThree_prod_engine (M₁ := 3) (M₂ := 4) (by norm_num) (by norm_num) (by norm_num)
+    ha₃ ha₁ ha₂ (R₁ := Real.sqrt A) (R₂ := B⁻¹) (δ := (Real.sqrt A)⁻¹)
+    (step1_sqrt_of_gt_one hA1)
+    (step2_of_lt_one (M₂ := 4) (by norm_num) hB0 hB1 ?_)
+  have : B ^ 3 = B * B ^ 2 := by ring
+  nlinarith
+
+/-! ## Single-base logarithmic 12-colouring lemmas (alternating box & large negative) -/
+
+/-- Single-base `logCol 12 R` avoidance for `a₁ x₁ + a₃ x₃ = a₂ x₂` (`0 < a₁, a₂, a₃`) at `k = 0`. -/
+private lemma avoidsThree_log12_alternating_k0 {a₁ a₂ a₃ : ℤ}
+    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (ha₃ : 0 < a₃)
+    {R : ℝ} (hR : 1 < R)
+    (hRB : R ≤ (a₃ : ℝ) / (a₂ : ℝ))
+    (hRA : (a₂ : ℝ) / (a₁ : ℝ) ≤ R ^ (11 : ℕ))
+    (hsum : R / ((a₂ : ℝ) / (a₁ : ℝ)) + ((a₃ : ℝ) / (a₂ : ℝ)) * (R ^ (11 : ℕ))⁻¹ ≤ 1) :
+    AvoidsThree a₁ (-a₂) a₃ 12 := by
+  refine ⟨logCol 12 (by norm_num) R, fun x y z hx hy hz hxy hyz heq => ?_⟩
   have ha₁' : (0 : ℝ) < a₁ := Int.cast_pos.mpr ha₁
   have ha₂' : (0 : ℝ) < a₂ := Int.cast_pos.mpr ha₂
   have ha₃' : (0 : ℝ) < a₃ := Int.cast_pos.mpr ha₃
@@ -202,257 +554,129 @@ private lemma avoidsThree_one_pos_two_neg_of_params {a₁ a₂ a₃ : ℤ}
   have hy' : (0 : ℝ) < y := Nat.cast_pos.mpr hy
   have hz' : (0 : ℝ) < z := Nat.cast_pos.mpr hz
   set A : ℝ := (a₂ : ℝ) / (a₁ : ℝ)
-  set B : ℝ := (a₃ : ℝ) / (a₁ : ℝ)
-  have hreal : (x : ℝ) = A * (y : ℝ) + B * (z : ℝ) := by
-    have h1 : (a₁ : ℝ) * (x : ℝ) = (a₂ : ℝ) * (y : ℝ) + (a₃ : ℝ) * (z : ℝ) := by
-      have : a₁ * (x : ℤ) = a₂ * (y : ℤ) + a₃ * (z : ℤ) := by linarith
+  set B : ℝ := (a₃ : ℝ) / (a₂ : ℝ)
+  have hA0 : 0 < A := div_pos ha₂' ha₁'
+  have hB0 : 0 < B := div_pos ha₃' ha₂'
+  have hreal : (y : ℝ) = (x : ℝ) / A + B * (z : ℝ) := by
+    have h1 : (a₁ : ℝ) * (x : ℝ) + (a₃ : ℝ) * (z : ℝ) = (a₂ : ℝ) * (y : ℝ) := by
+      have : a₁ * (x : ℤ) + a₃ * (z : ℤ) = a₂ * (y : ℤ) := by linarith
       exact_mod_cast this
     dsimp only [A, B]
-    field_simp [ne_of_gt ha₁']
+    field_simp [ha₁'.ne', ha₂'.ne']
     linarith
-  have hgt_y : R ^ ((16 * (0 : ℤ) + 1 : ℤ) : ℝ) * (y : ℝ) < (x : ℝ) := by
-    have h1 : R ^ ((16 * (0 : ℤ) + 1 : ℤ) : ℝ) = R := by norm_num
-    rw [h1]
-    have hAy : R * (y : ℝ) ≤ A * (y : ℝ) := by gcongr
-    have hBz : 0 < B * (z : ℝ) := mul_pos (div_pos ha₃' ha₁') hz'
+  have hy_gt_Rz : R * (z : ℝ) < (y : ℝ) := by
+    have h1 : R * (z : ℝ) ≤ B * (z : ℝ) := by gcongr
+    have h2 : 0 < (x : ℝ) / A := div_pos hx' hA0
     linarith
-  have hb_y : (16 : ℤ) ≤ logBucket R x - logBucket R y := by
-    simpa using bucket_sub_ge_of_gt hR hx hy hxy hgt_y
-  have hy_bd : (y : ℝ) < R ^ (-15 : ℝ) * (x : ℝ) := by
-    simpa using lt_mul_inv_rpow_of_bucket_ge hR hx hy hb_y
-  have hgt_z : R ^ ((16 * ((k - 1 : ℕ) : ℤ) + 1 : ℤ) : ℝ) * (z : ℝ) < (x : ℝ) := by
-    have h1 : R ^ ((16 * ((k - 1 : ℕ) : ℤ) + 1 : ℤ) : ℝ) = R ^ (16 * (k - 1) + 1) := by
-      rw [← Real.rpow_natCast]; push_cast; rfl
-    rw [h1]
-    have hBz : R ^ (16 * (k - 1) + 1) * (z : ℝ) ≤ B * (z : ℝ) := by gcongr
-    have hAy : 0 < A * (y : ℝ) := mul_pos (div_pos ha₂' ha₁') hy'
+  have hz_big : R ^ (11 : ℕ) * (z : ℝ) < (y : ℝ) :=
+    step_ratio_gt hR hy hz hyz hy_gt_Rz
+  have hz_lt : (z : ℝ) < (R ^ (11 : ℕ))⁻¹ * (y : ℝ) := by
+    have hp : 0 < R ^ (11 : ℕ) := by positivity
+    have h1 := mul_lt_mul_of_pos_left hz_big (inv_pos.mpr hp)
+    rwa [inv_mul_cancel_left₀ hp.ne'] at h1
+  have hx_lt_R11 : (x : ℝ) < R ^ (11 : ℕ) * (y : ℝ) := by
+    have h1 : (x : ℝ) / A < (y : ℝ) := by
+      have : 0 < B * (z : ℝ) := mul_pos hB0 hz'
+      linarith
+    have h2 : (x : ℝ) < A * (y : ℝ) := by linarith [(div_lt_iff₀ hA0).mp h1]
+    have h3 : A * (y : ℝ) ≤ R ^ (11 : ℕ) * (y : ℝ) := by gcongr
     linarith
-  have hb_z : 16 * (k : ℤ) ≤ logBucket R x - logBucket R z := by
-    have h := bucket_sub_ge_of_gt hR hx hz (hxy.trans hyz) hgt_z
-    have hk_eq : ((k - 1 : ℕ) : ℤ) + 1 = (k : ℤ) := by omega
-    rwa [hk_eq] at h
-  have hz_bd : (z : ℝ) < R ^ ((1 - 16 * (k : ℤ) : ℤ) : ℝ) * (x : ℝ) :=
-    lt_mul_inv_rpow_of_bucket_ge hR hx hz hb_z
-  have hApos : 0 < A := div_pos ha₂' ha₁'
-  have hBpos : 0 < B := div_pos ha₃' ha₁'
-  have hlt : (x : ℝ) < (A * R ^ (-15 : ℝ) + B * R ^ ((1 - 16 * (k : ℤ) : ℤ) : ℝ)) * (x : ℝ) := by
-    calc (x : ℝ) = A * (y : ℝ) + B * (z : ℝ) := hreal
-      _ < A * (R ^ (-15 : ℝ) * (x : ℝ)) +
-          B * (R ^ ((1 - 16 * (k : ℤ) : ℤ) : ℝ) * (x : ℝ)) := by gcongr
-      _ = (A * R ^ (-15 : ℝ) + B * R ^ ((1 - 16 * (k : ℤ) : ℤ) : ℝ)) * (x : ℝ) := by ring
-  have hle : (A * R ^ (-15 : ℝ) + B * R ^ ((1 - 16 * (k : ℤ) : ℤ) : ℝ)) * (x : ℝ) ≤ 1 * (x : ℝ) := by
-    gcongr
+  have hx_lt : (x : ℝ) < R * (y : ℝ) :=
+    step_ratio_lt hR hx hy hxy hx_lt_R11
+  have hlt : (y : ℝ) < (R / A + B * (R ^ (11 : ℕ))⁻¹) * (y : ℝ) := by
+    calc (y : ℝ) = (x : ℝ) / A + B * (z : ℝ) := hreal
+      _ < (R * (y : ℝ)) / A + B * ((R ^ (11 : ℕ))⁻¹ * (y : ℝ)) := by gcongr
+      _ = (R / A + B * (R ^ (11 : ℕ))⁻¹) * (y : ℝ) := by ring
+  have hle : (R / A + B * (R ^ (11 : ℕ))⁻¹) * (y : ℝ) ≤ 1 * (y : ℝ) := by gcongr
   linarith
 
-/-- Logarithmic 16-colouring for `a₁ x₁ = a₂ x₂ + a₃ x₃` with `0 < a₁`, `a₂ / a₁ ≥ 11 / 10`, and `a₂ ≤ a₃`. -/
-theorem avoidsThree_arch_one_pos_two_neg {a₁ a₂ a₃ : ℤ}
+/-- Alternating-sign box theorem: `a₁ x₁ + a₃ x₃ = a₂ x₂` admits a 12-colouring whenever
+`a₂ / a₁ ≥ 31 / 20` and `a₃ / a₂ ≥ 3 / 2`. Combines `(4 × 3)` and swapped `(3 × 4)` product
+colourings with the single constant-base logarithmic 12-colouring `R = 34 / 25`. -/
+theorem avoidsThree_arch12_alternating_box {a₁ a₂ a₃ : ℤ}
     (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (ha₃ : 0 < a₃)
-    (hA_int : 11 * a₁ ≤ 10 * a₂) (hAB_int : a₂ ≤ a₃) :
-    AvoidsThree a₁ (-a₂) (-a₃) 16 := by
-  have ha₁' : (0 : ℝ) < a₁ := Int.cast_pos.mpr ha₁
-  set A : ℝ := (a₂ : ℝ) / (a₁ : ℝ)
-  set B : ℝ := (a₃ : ℝ) / (a₁ : ℝ)
-  have hA_ge : (11 / 10 : ℝ) ≤ A := by
-    rw [le_div_iff₀ ha₁']
-    have hcast : (11 : ℝ) * (a₁ : ℝ) ≤ (10 : ℝ) * (a₂ : ℝ) := by exact_mod_cast hA_int
-    linarith
-  have hA1 : 1 < A := by linarith
-  have hA0 : 0 < A := by linarith
-  have hB_ge_A : A ≤ B := by
-    apply div_le_div_of_nonneg_right _ ha₁'.le
-    exact_mod_cast hAB_int
-  set c : ℝ := 1 - A ^ (-14 : ℝ)
-  have hc_ge : (73 / 100 : ℝ) ≤ c := by
-    have hpow : A ^ (-14 : ℝ) ≤ (11 / 10 : ℝ) ^ (-14 : ℝ) := by
-      rw [show (-14 : ℝ) = -((14 : ℕ) : ℝ) by norm_num, rpow_neg_nat_eq_inv_pow hA0.le,
-        rpow_neg_nat_eq_inv_pow (by norm_num)]
-      exact inv_anti₀ (by positivity) (pow_le_pow_left₀ (by norm_num) hA_ge 14)
-    have hnum : ((11 / 10 : ℝ) ^ (-14 : ℝ)) ≤ 27 / 100 := by
-      rw [show (-14 : ℝ) = -((14 : ℕ) : ℝ) by norm_num, rpow_neg_nat_eq_inv_pow (by norm_num),
-        inv_le_comm₀ (by positivity) (by norm_num)]
-      norm_num
-    linarith
-  have hc0 : 0 < c := by linarith
-  have hc1 : c < 1 := by
-    have : 0 < A ^ (-14 : ℝ) := Real.rpow_pos_of_pos hA0 _
-    linarith
-  by_cases hB1 : B ≤ c * A ^ (15 : ℕ)
-  · refine avoidsThree_one_pos_two_neg_of_params ha₁ ha₂ ha₃ hA1 le_rfl le_rfl (by simpa using hB_ge_A) ?_
-    have h1 : A * A ^ (-15 : ℝ) = A ^ (-14 : ℝ) := by
-      calc A * A ^ (-15 : ℝ) = A ^ (1 : ℝ) * A ^ (-15 : ℝ) := by rw [Real.rpow_one]
-        _ = A ^ (1 + (-15 : ℝ)) := (Real.rpow_add hA0 _ _).symm
-        _ = A ^ (-14 : ℝ) := by norm_num
-    have h2 : B * A ^ ((1 - 16 * (1 : ℤ) : ℤ) : ℝ) ≤ c := by
-      rw [show ((1 - 16 * (1 : ℤ) : ℤ) : ℝ) = -((15 : ℕ) : ℝ) by norm_num,
-        rpow_neg_nat_eq_inv_pow hA0.le]
-      calc B * (A ^ 15)⁻¹ ≤ (c * A ^ 15) * (A ^ 15)⁻¹ := by gcongr
-        _ = c := mul_inv_cancel_right₀ (pow_ne_zero 15 hA0.ne') c
-    have hgoal : (a₂ : ℝ) / (a₁ : ℝ) * A ^ (-15 : ℝ) +
-        (a₃ : ℝ) / (a₁ : ℝ) * A ^ ((1 - 16 * ((1 : ℕ) : ℤ) : ℤ) : ℝ) =
-        A * A ^ (-15 : ℝ) + B * A ^ ((1 - 16 * (1 : ℤ) : ℤ) : ℝ) := by
-      simp [A, B]
-    rw [hgoal]
-    dsimp only [c] at h2
-    linarith
-  · push Not at hB1
-    have hex : ∃ m : ℕ, B ≤ c * A ^ (16 * (m + 2) - 1) := by
-      have hA_inv : A⁻¹ < 1 := inv_lt_one_of_one_lt₀ hA1
-      have hB0 : 0 < B := lt_of_lt_of_le hA0 hB_ge_A
-      obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (div_pos hc0 hB0) hA_inv
-      refine ⟨n, ?_⟩
-      rw [inv_pow] at hn
-      have h1 : B ≤ c * A ^ n := by
-        have hmul := mul_lt_mul_of_pos_left hn (mul_pos hB0 (pow_pos hA0 n))
-        have hL : B * A ^ n * (A ^ n)⁻¹ = B := mul_inv_cancel_right₀ (pow_ne_zero n hA0.ne') B
-        have hR : B * A ^ n * (c / B) = c * A ^ n := by field_simp [hB0.ne']
-        rw [hL, hR] at hmul
-        linarith
-      exact le_trans h1 (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hA1.le (by omega)) hc0.le)
-    let m := Nat.find hex
-    let k := m + 2
-    have hk_ge : 2 ≤ k := by omega
-    have hB_hi : B ≤ c * A ^ (16 * k - 1) := Nat.find_spec hex
-    have hB_lo : c * A ^ (16 * (k - 1) - 1) < B := by
-      cases hm : m with
-      | zero => simpa [k, hm] using hB1
-      | succ m' =>
-        have hlt := lt_of_not_ge (Nat.find_min hex (show m' < m by omega))
-        simpa [k, hm] using hlt
-    set N : ℕ := 16 * (k - 1) + 1
-    have hN_ge : 17 ≤ N := by omega
-    have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
-    have hB_gt1 : 1 < B := by
-      have h1 : (1 : ℝ) < (73 / 100 : ℝ) * (11 / 10 : ℝ) ^ 15 := by norm_num
-      have h2 : (73 / 100 : ℝ) * (11 / 10 : ℝ) ^ 15 ≤ c * A ^ 15 :=
-        mul_le_mul hc_ge (pow_le_pow_left₀ (by norm_num) hA_ge 15) (by positivity) hc0.le
+    (hA_int : 31 * a₁ ≤ 20 * a₂) (hB_int : 3 * a₂ ≤ 2 * a₃) :
+    AvoidsThree a₁ (-a₂) a₃ 12 := by
+  have h₁₂ : a₁ < a₂ := by omega
+  have h₂₃ : a₂ < a₃ := by omega
+  by_cases hP2 : a₁ * a₃ ^ 4 ≤ a₂ * (a₃ ^ 2 - a₂ ^ 2) ^ 2
+  · exact avoidsThree_prod43_alternating ha₁ ha₂ ha₃ h₁₂ h₂₃ hP2
+  · push Not at hP2
+    have ha₁' : (0 : ℝ) < a₁ := Int.cast_pos.mpr ha₁
+    have ha₂' : (0 : ℝ) < a₂ := Int.cast_pos.mpr ha₂
+    have ha₃' : (0 : ℝ) < a₃ := Int.cast_pos.mpr ha₃
+    set A : ℝ := (a₂ : ℝ) / (a₁ : ℝ)
+    set B : ℝ := (a₃ : ℝ) / (a₂ : ℝ)
+    have hA_ge : (31 / 20 : ℝ) ≤ A := by
+      rw [le_div_iff₀ ha₁']
+      have : (31 : ℝ) * (a₁ : ℝ) ≤ (20 : ℝ) * (a₂ : ℝ) := by exact_mod_cast hA_int
       linarith
-    have hB0 : 0 < B := by linarith
-    by_cases hcase : A ^ N ≤ B
-    · refine avoidsThree_one_pos_two_neg_of_params ha₁ ha₂ ha₃ hA1 (by omega) le_rfl hcase ?_
-      have h1 : A * A ^ (-15 : ℝ) = A ^ (-14 : ℝ) := by
-        calc A * A ^ (-15 : ℝ) = A ^ (1 : ℝ) * A ^ (-15 : ℝ) := by rw [Real.rpow_one]
-          _ = A ^ (1 + (-15 : ℝ)) := (Real.rpow_add hA0 _ _).symm
-          _ = A ^ (-14 : ℝ) := by norm_num
-      have h2 : B * A ^ ((1 - 16 * (k : ℤ) : ℤ) : ℝ) ≤ c := by
-        rw [show ((1 - 16 * (k : ℤ) : ℤ) : ℝ) = -(((16 * k - 1 : ℕ) : ℝ)) by
-            have : (1 : ℤ) - 16 * (k : ℤ) = -((16 * k - 1 : ℕ) : ℤ) := by omega
-            exact_mod_cast this,
-          rpow_neg_nat_eq_inv_pow hA0.le]
-        calc B * (A ^ (16 * k - 1))⁻¹ ≤ (c * A ^ (16 * k - 1)) * (A ^ (16 * k - 1))⁻¹ := by gcongr
-          _ = c := mul_inv_cancel_right₀ (pow_ne_zero _ hA0.ne') c
+    have hB_ge : (3 / 2 : ℝ) ≤ B := by
+      rw [le_div_iff₀ ha₂']
+      have : (3 : ℝ) * (a₂ : ℝ) ≤ (2 : ℝ) * (a₃ : ℝ) := by exact_mod_cast hB_int
       linarith
-    · push Not at hcase
-      set R : ℝ := B ^ (1 / (N : ℝ))
-      have hR1 : 1 < R := Real.one_lt_rpow hB_gt1 (by positivity)
-      have hRB : R ^ N = B := by
-        rw [← Real.rpow_natCast, ← Real.rpow_mul hB0.le, one_div_mul_cancel hN_pos.ne',
-          Real.rpow_one]
-      have hR_le_A : R ≤ A := by
-        by_contra hgt
-        push Not at hgt
-        have : A ^ N < R ^ N := pow_lt_pow_left₀ hgt hA0.le (by omega)
+    by_cases hP3 : ((a₂ : ℝ) / (a₃ : ℝ)) ^ 2 + (Real.sqrt ((a₂ : ℝ) / (a₁ : ℝ)))⁻¹ ≤ 1
+    · exact avoidsThree_prod34_alternating_swap ha₁ ha₂ ha₃ h₁₂ h₂₃ hP3
+    · push Not at hP3
+      -- From ¬hP2 and B ≥ 3/2: A < 81/25
+      have hA_le : A ≤ 81 / 25 := by
+        have hP2' : (a₂ : ℝ) * ((a₃ : ℝ) ^ 2 - (a₂ : ℝ) ^ 2) ^ 2 < (a₁ : ℝ) * (a₃ : ℝ) ^ 4 := by
+          exact_mod_cast hP2
+        have h1 : (5 / 9 : ℝ) * (a₃ : ℝ) ^ 2 ≤ (a₃ : ℝ) ^ 2 - (a₂ : ℝ) ^ 2 := by
+          have h23' : (3 : ℝ) * (a₂ : ℝ) ≤ (2 : ℝ) * (a₃ : ℝ) := by exact_mod_cast hB_int
+          nlinarith
+        have h2 : (25 / 81 : ℝ) * (a₃ : ℝ) ^ 4 ≤ ((a₃ : ℝ) ^ 2 - (a₂ : ℝ) ^ 2) ^ 2 := by
+          nlinarith
+        have h3 : (25 / 81 : ℝ) * (a₂ : ℝ) * (a₃ : ℝ) ^ 4 < (a₁ : ℝ) * (a₃ : ℝ) ^ 4 := by
+          nlinarith
+        have h4 : (25 / 81 : ℝ) * (a₂ : ℝ) < (a₁ : ℝ) := by
+          have ha34 : (0 : ℝ) < (a₃ : ℝ) ^ 4 := by positivity
+          nlinarith
+        dsimp only [A]
+        rw [div_le_iff₀ ha₁']
         linarith
-      refine avoidsThree_one_pos_two_neg_of_params ha₁ ha₂ ha₃ hR1 (by omega) hR_le_A hRB.le ?_
-      have hB_lo' : c * A ^ (N - 2) ≤ B := by
-        have hsub : 16 * (k - 1) - 1 = N - 2 := by omega
-        rw [← hsub]; exact hB_lo.le
-      have hB0_pos : 0 < c * A ^ (N - 2) := mul_pos hc0 (pow_pos hA0 _)
-      have hN17 : (17 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN_ge
-      have hc_inv : c ^ (-1 : ℝ) ≤ (73 / 100 : ℝ)⁻¹ := by
-        rw [Real.rpow_neg_one]
-        exact inv_anti₀ (by norm_num) hc_ge
-      have hA_neg12 : A ^ (-(12 : ℕ) : ℝ) ≤ ((11 / 10 : ℝ) ^ 12)⁻¹ := by
-        rw [rpow_neg_nat_eq_inv_pow hA0.le]
-        exact inv_anti₀ (by positivity) (pow_le_pow_left₀ (by norm_num) hA_ge 12)
-      -- Bound on A * R ^ (-15)
-      have hA_term : A * R ^ (-15 : ℝ) ≤ (73 / 100 : ℝ)⁻¹ * ((11 / 10 : ℝ) ^ 12)⁻¹ := by
-        have h1 : R ^ (-15 : ℝ) = B ^ (-(15 : ℝ) / (N : ℝ)) := by
-          rw [← Real.rpow_mul hB0.le]; congr 1; ring
-        have h2 : B ^ (-(15 : ℝ) / (N : ℝ)) ≤ (c * A ^ (N - 2)) ^ (-(15 : ℝ) / (N : ℝ)) :=
-          Real.rpow_le_rpow_of_nonpos hB0_pos hB_lo' (div_nonpos_of_nonpos_of_nonneg (by norm_num) hN_pos.le)
-        have h3 : (c * A ^ (N - 2)) ^ (-(15 : ℝ) / (N : ℝ)) =
-            c ^ (-(15 : ℝ) / (N : ℝ)) * A ^ (-(15 : ℝ) * ((N - 2 : ℕ) : ℝ) / (N : ℝ)) := by
-          rw [Real.mul_rpow hc0.le (pow_nonneg hA0.le _), ← Real.rpow_natCast,
-            ← Real.rpow_mul hA0.le]
-          congr 2; ring
-        have h4 : A * A ^ (-(15 : ℝ) * ((N - 2 : ℕ) : ℝ) / (N : ℝ)) =
-            A ^ (-14 + 30 / (N : ℝ)) := by
-          calc A * A ^ (-(15 : ℝ) * ((N - 2 : ℕ) : ℝ) / (N : ℝ))
-              = A ^ (1 : ℝ) * A ^ (-(15 : ℝ) * ((N - 2 : ℕ) : ℝ) / (N : ℝ)) := by rw [Real.rpow_one]
-            _ = A ^ (1 + -(15 : ℝ) * ((N - 2 : ℕ) : ℝ) / (N : ℝ)) := (Real.rpow_add hA0 _ _).symm
-            _ = A ^ (-14 + 30 / (N : ℝ)) := by
-                congr 1
-                have hN2 : ((N - 2 : ℕ) : ℝ) = (N : ℝ) - 2 := by
-                  rw [Nat.cast_sub (by omega)]; norm_num
-                rw [hN2]; field_simp [hN_pos.ne']; ring
-        have hc_b : c ^ (-(15 : ℝ) / (N : ℝ)) ≤ (73 / 100 : ℝ)⁻¹ := by
-          refine le_trans (Real.rpow_le_rpow_of_exponent_ge hc0 hc1.le ?_) hc_inv
-          rw [neg_div, le_neg, neg_neg, div_le_one hN_pos]; linarith
-        have hA_b : A ^ (-14 + 30 / (N : ℝ)) ≤ ((11 / 10 : ℝ) ^ 12)⁻¹ := by
-          refine le_trans (Real.rpow_le_rpow_of_exponent_le hA1.le ?_) hA_neg12
-          have hdiv : 30 / (N : ℝ) ≤ 30 / 17 :=
-            div_le_div_of_nonneg_left (by norm_num) (by norm_num) hN17
-          norm_num; linarith
-        calc A * R ^ (-15 : ℝ) = A * B ^ (-(15 : ℝ) / (N : ℝ)) := by rw [h1]
-          _ ≤ A * (c * A ^ (N - 2)) ^ (-(15 : ℝ) / (N : ℝ)) := by gcongr
-          _ = c ^ (-(15 : ℝ) / (N : ℝ)) * (A * A ^ (-(15 : ℝ) * ((N - 2 : ℕ) : ℝ) / (N : ℝ))) := by
-              rw [h3]; ring
-          _ = c ^ (-(15 : ℝ) / (N : ℝ)) * A ^ (-14 + 30 / (N : ℝ)) := by rw [h4]
-          _ ≤ (73 / 100 : ℝ)⁻¹ * ((11 / 10 : ℝ) ^ 12)⁻¹ :=
-              mul_le_mul hc_b hA_b (Real.rpow_nonneg hA0.le _) (by positivity)
-      -- Bound on B * R ^ (1 - 16 * k)
-      have hB_term : B * R ^ ((1 - 16 * (k : ℤ) : ℤ) : ℝ) ≤
-          (73 / 100 : ℝ)⁻¹ * ((11 / 10 : ℝ) ^ 12)⁻¹ := by
-        have h1 : B * R ^ ((1 - 16 * (k : ℤ) : ℤ) : ℝ) = B ^ (-(14 : ℝ) / (N : ℝ)) := by
-          rw [← Real.rpow_mul hB0.le]
-          calc B * B ^ (1 / (N : ℝ) * ((1 - 16 * (k : ℤ) : ℤ) : ℝ))
-              = B ^ (1 : ℝ) * B ^ (1 / (N : ℝ) * ((1 - 16 * (k : ℤ) : ℤ) : ℝ)) := by rw [Real.rpow_one]
-            _ = B ^ (1 + 1 / (N : ℝ) * ((1 - 16 * (k : ℤ) : ℤ) : ℝ)) := (Real.rpow_add hB0 _ _).symm
-            _ = B ^ (-(14 : ℝ) / (N : ℝ)) := by
-                congr 1
-                have hNk : ((1 - 16 * (k : ℤ) : ℤ) : ℝ) = -((N : ℝ) + 14) := by
-                  have : (1 : ℤ) - 16 * (k : ℤ) = -((N : ℤ) + 14) := by omega
-                  exact_mod_cast this
-                rw [hNk]; field_simp [hN_pos.ne']; ring
-        have h2 : B ^ (-(14 : ℝ) / (N : ℝ)) ≤ (c * A ^ (N - 2)) ^ (-(14 : ℝ) / (N : ℝ)) :=
-          Real.rpow_le_rpow_of_nonpos hB0_pos hB_lo' (div_nonpos_of_nonpos_of_nonneg (by norm_num) hN_pos.le)
-        have h3 : (c * A ^ (N - 2)) ^ (-(14 : ℝ) / (N : ℝ)) =
-            c ^ (-(14 : ℝ) / (N : ℝ)) * A ^ (-14 + 28 / (N : ℝ)) := by
-          rw [Real.mul_rpow hc0.le (pow_nonneg hA0.le _), ← Real.rpow_natCast,
-            ← Real.rpow_mul hA0.le]
-          congr 2
-          have hN2 : ((N - 2 : ℕ) : ℝ) = (N : ℝ) - 2 := by
-            rw [Nat.cast_sub (by omega)]; norm_num
-          rw [hN2]; field_simp [hN_pos.ne']; ring
-        have hc_b : c ^ (-(14 : ℝ) / (N : ℝ)) ≤ (73 / 100 : ℝ)⁻¹ := by
-          refine le_trans (Real.rpow_le_rpow_of_exponent_ge hc0 hc1.le ?_) hc_inv
-          rw [neg_div, le_neg, neg_neg, div_le_one hN_pos]; linarith
-        have hA_b : A ^ (-14 + 28 / (N : ℝ)) ≤ ((11 / 10 : ℝ) ^ 12)⁻¹ := by
-          refine le_trans (Real.rpow_le_rpow_of_exponent_le hA1.le ?_) hA_neg12
-          have hdiv : 28 / (N : ℝ) ≤ 28 / 17 :=
-            div_le_div_of_nonneg_left (by norm_num) (by norm_num) hN17
-          norm_num; linarith
-        calc B * R ^ ((1 - 16 * (k : ℤ) : ℤ) : ℝ) = B ^ (-(14 : ℝ) / (N : ℝ)) := h1
-          _ ≤ (c * A ^ (N - 2)) ^ (-(14 : ℝ) / (N : ℝ)) := h2
-          _ = c ^ (-(14 : ℝ) / (N : ℝ)) * A ^ (-14 + 28 / (N : ℝ)) := h3
-          _ ≤ (73 / 100 : ℝ)⁻¹ * ((11 / 10 : ℝ) ^ 12)⁻¹ :=
-              mul_le_mul hc_b hA_b (Real.rpow_nonneg hA0.le _) (by positivity)
-      have hnum : (73 / 100 : ℝ)⁻¹ * ((11 / 10 : ℝ) ^ 12)⁻¹ +
-          (73 / 100 : ℝ)⁻¹ * ((11 / 10 : ℝ) ^ 12)⁻¹ ≤ 1 := by norm_num
+      -- From ¬hP3 and A ≥ 31/20: B < 23/10
+      have hB_le : B ≤ 23 / 10 := by
+        have hs_ge : (200 / 161 : ℝ) ≤ Real.sqrt A := by
+          rw [Real.le_sqrt (by norm_num) (by linarith)]
+          linarith [show ((200 / 161 : ℝ) ^ 2) ≤ 31 / 20 by norm_num]
+        have hinv_le : (Real.sqrt A)⁻¹ ≤ 161 / 200 := by
+          have h1 := inv_anti₀ (by norm_num : (0 : ℝ) < 200 / 161) hs_ge
+          linarith [show (200 / 161 : ℝ)⁻¹ = 161 / 200 by norm_num]
+        have hBinv_gt : (39 / 200 : ℝ) < B⁻¹ ^ 2 := by
+          have heq : (a₂ : ℝ) / (a₃ : ℝ) = B⁻¹ := by dsimp only [B]; rw [inv_div]
+          rw [heq] at hP3
+          linarith
+        have hB2_lt : B ^ 2 < 200 / 39 := by
+          have hB0 : 0 < B := by linarith
+          have hB2_pos : 0 < B ^ 2 := by positivity
+          rw [inv_pow] at hBinv_gt
+          have h1 := mul_lt_mul_of_pos_left hBinv_gt hB2_pos
+          rw [mul_inv_cancel₀ hB2_pos.ne'] at h1
+          linarith
+        by_contra hgt; push Not at hgt
+        nlinarith [show ((23 / 10 : ℝ) ^ 2) > 200 / 39 by norm_num]
+      -- Constant base R = 34 / 25 closes the entire box!
+      refine avoidsThree_log12_alternating_k0 ha₁ ha₂ ha₃ (R := 34 / 25) (by norm_num)
+        (by linarith) (le_trans hA_le (by norm_num)) ?_
+      have h1 : (34 / 25 : ℝ) / A ≤ (34 / 25 : ℝ) / (31 / 20 : ℝ) :=
+        div_le_div_of_nonneg_left (by norm_num) (by norm_num) hA_ge
+      have h2 : B * ((34 / 25 : ℝ) ^ (11 : ℕ))⁻¹ ≤ (23 / 10 : ℝ) * ((34 / 25 : ℝ) ^ (11 : ℕ))⁻¹ := by
+        gcongr
+      have hnum : (34 / 25 : ℝ) / (31 / 20 : ℝ) +
+          (23 / 10 : ℝ) * ((34 / 25 : ℝ) ^ (11 : ℕ))⁻¹ ≤ 1 := by norm_num
+      dsimp only [A, B] at h1 h2
       linarith
 
-/-! ## Two positive coefficients and one large negative coefficient (`a₁ x₁ + a₂ x₂ = c x₃`) -/
-
-private lemma avoidsThree_two_pos_large_neg_of_params {a₁ a₂ c : ℤ}
+/-- Single-base `logCol 12 R` avoidance for `a₁ x₁ + a₂ x₂ = c x₃` at `k = 0`. -/
+private lemma avoidsThree_log12_two_pos_k0 {a₁ a₂ c : ℤ}
     (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hc : 0 < c)
-    {R : ℝ} {k : ℕ} (hR : 1 < R)
+    {R : ℝ} (hR : 1 < R)
     (hRD : R ≤ (c : ℝ) / ((a₁ : ℝ) + (a₂ : ℝ)))
-    (hRA : (c : ℝ) / (a₂ : ℝ) ≤ R ^ (15 : ℕ))
-    (hRB : (c : ℝ) / (a₁ : ℝ) ≤ R ^ (16 * k + 15))
-    (hsum : 1 ≤ k → R ^ (16 * k + 1) / ((c : ℝ) / (a₁ : ℝ)) +
-      R / ((c : ℝ) / (a₂ : ℝ)) ≤ 1) :
-    AvoidsThree a₁ a₂ (-c) 16 := by
-  refine ⟨logCol16 R, fun x y z hx hy hz hxy hyz heq => ?_⟩
+    (hRA : (c : ℝ) / (a₂ : ℝ) ≤ R ^ (11 : ℕ))
+    (hRB : (c : ℝ) / (a₁ : ℝ) ≤ R ^ (11 : ℕ)) :
+    AvoidsThree a₁ a₂ (-c) 12 := by
+  refine ⟨logCol 12 (by norm_num) R, fun x y z hx hy hz hxy hyz heq => ?_⟩
   have ha₁' : (0 : ℝ) < a₁ := Int.cast_pos.mpr ha₁
   have ha₂' : (0 : ℝ) < a₂ := Int.cast_pos.mpr ha₂
   have hc' : (0 : ℝ) < c := Int.cast_pos.mpr hc
@@ -468,582 +692,456 @@ private lemma avoidsThree_two_pos_large_neg_of_params {a₁ a₂ c : ℤ}
       have : a₁ * (x : ℤ) + a₂ * (y : ℤ) = c * (z : ℤ) := by linarith
       exact_mod_cast this
     dsimp only [A, B]
-    field_simp [ne_of_gt ha₁', ne_of_gt ha₂', ne_of_gt hc']
-    linarith
-  have hby_le : logBucket R y ≤ logBucket R z := by
-    by_contra hgt
-    obtain ⟨q, hq⟩ := dvd_logBucket_sub hyz
-    have hge16 : (16 : ℤ) ≤ logBucket R y - logBucket R z := by omega
-    have hy_gt := ratio_gt_of_bucket_ge hR hy hz hge16
-    have hr15 : R ^ ((16 - 1 : ℤ) : ℝ) = R ^ (15 : ℕ) := by
-      rw [← Real.rpow_natCast]; norm_num
-    rw [hr15] at hy_gt
-    have hAy : A * (z : ℝ) < (y : ℝ) := lt_of_le_of_lt (by gcongr) hy_gt
-    have hlt_z : (y : ℝ) < (z : ℝ) * A := by
-      have hxB : 0 < (x : ℝ) / B := div_pos hx' hB0
-      exact (div_lt_iff₀ hA0).mp (by linarith)
+    field_simp [ha₁'.ne', ha₂'.ne', hc'.ne']
     linarith
   have hy_lt : (y : ℝ) < R * (z : ℝ) := by
-    simpa using ratio_lt_of_bucket_le hR hy hz (show logBucket R y - logBucket R z ≤ 0 by omega)
-  have hbx_gt : logBucket R z < logBucket R x := by
-    by_contra hle
-    have hx_lt : (x : ℝ) < R * (z : ℝ) := by
-      simpa using ratio_lt_of_bucket_le hR hx hz (show logBucket R x - logBucket R z ≤ 0 by omega)
-    have hlt : (z : ℝ) < (1 / B + 1 / A) * R * (z : ℝ) := by
-      calc (z : ℝ) = (x : ℝ) / B + (y : ℝ) / A := hreal
-        _ < (R * (z : ℝ)) / B + (R * (z : ℝ)) / A := by gcongr
-        _ = (1 / B + 1 / A) * R * (z : ℝ) := by ring
-    have h1BA : (1 / B + 1 / A) * R ≤ 1 := by
-      have heq_D : 1 / B + 1 / A = ((a₁ : ℝ) + (a₂ : ℝ)) / (c : ℝ) := by
-        dsimp only [A, B]
-        field_simp [ne_of_gt ha₁', ne_of_gt ha₂', ne_of_gt hc']
-      rw [heq_D]
-      have hmul : (((a₁ : ℝ) + (a₂ : ℝ)) / (c : ℝ)) * R ≤
-          (((a₁ : ℝ) + (a₂ : ℝ)) / (c : ℝ)) * ((c : ℝ) / ((a₁ : ℝ) + (a₂ : ℝ))) := by gcongr
-      have hcancel : (((a₁ : ℝ) + (a₂ : ℝ)) / (c : ℝ)) * ((c : ℝ) / ((a₁ : ℝ) + (a₂ : ℝ))) = 1 := by
-        field_simp [ne_of_gt hc', ne_of_gt (add_pos ha₁' ha₂')]
+    apply step_ratio_lt hR hy hz hyz
+    have hdiv : (y : ℝ) / A < (z : ℝ) := by
+      have : 0 < (x : ℝ) / B := div_pos hx' hB0
       linarith
-    have : (1 / B + 1 / A) * R * (z : ℝ) ≤ 1 * (z : ℝ) := by gcongr
+    have h1 : (y : ℝ) < A * (z : ℝ) := by linarith [(div_lt_iff₀ hA0).mp hdiv]
+    have h2 : A * (z : ℝ) ≤ R ^ (11 : ℕ) * (z : ℝ) := by gcongr
+    rw [show (12 - 1 : ℕ) = 11 by norm_num]
     linarith
-  obtain ⟨q, hq⟩ := dvd_logBucket_sub (hxy.trans hyz)
-  have hq_pos : 1 ≤ q := by omega
-  have hq_le : q ≤ (k : ℤ) := by
-    by_contra hgt
-    have hge : 16 * ((k : ℤ) + 1) ≤ logBucket R x - logBucket R z := by omega
-    have hx_gt := ratio_gt_of_bucket_ge hR hx hz hge
-    have hrk : R ^ ((16 * ((k : ℤ) + 1) - 1 : ℤ) : ℝ) = R ^ (16 * k + 15) := by
-      rw [← Real.rpow_natCast]; congr 1; push_cast; ring
-    rw [hrk] at hx_gt
-    have hBx : B * (z : ℝ) < (x : ℝ) := lt_of_le_of_lt (by gcongr) hx_gt
-    have hlt_z : (x : ℝ) < (z : ℝ) * B := by
-      have hyA : 0 < (y : ℝ) / A := div_pos hy' hA0
-      exact (div_lt_iff₀ hB0).mp (by linarith)
+  have hx_lt : (x : ℝ) < R * (z : ℝ) := by
+    apply step_ratio_lt hR hx hz (hxy.trans hyz)
+    have hdiv : (x : ℝ) / B < (z : ℝ) := by
+      have : 0 < (y : ℝ) / A := div_pos hy' hA0
+      linarith
+    have h1 : (x : ℝ) < B * (z : ℝ) := by linarith [(div_lt_iff₀ hB0).mp hdiv]
+    have h2 : B * (z : ℝ) ≤ R ^ (11 : ℕ) * (z : ℝ) := by gcongr
+    rw [show (12 - 1 : ℕ) = 11 by norm_num]
     linarith
-  have hk1 : 1 ≤ k := by omega
-  have hx_lt : (x : ℝ) < R ^ (16 * k + 1) * (z : ℝ) := by
-    have h := ratio_lt_of_bucket_le hR hx hz (show logBucket R x - logBucket R z ≤ 16 * (k : ℤ) by omega)
-    have hrk : R ^ ((16 * (k : ℤ) + 1 : ℤ) : ℝ) = R ^ (16 * k + 1) := by
-      rw [← Real.rpow_natCast]; push_cast; rfl
-    rwa [hrk] at h
-  have hlt : (z : ℝ) < (R ^ (16 * k + 1) / B + R / A) * (z : ℝ) := by
+  have hsum_le : (1 / B + 1 / A) * R ≤ 1 := by
+    have heq_D : 1 / B + 1 / A = ((a₁ : ℝ) + (a₂ : ℝ)) / (c : ℝ) := by
+      dsimp only [A, B]; field_simp [ha₁'.ne', ha₂'.ne', hc'.ne']
+    rw [heq_D]
+    have hsum_pos : (0 : ℝ) < (a₁ : ℝ) + (a₂ : ℝ) := by linarith
+    have hmul : (((a₁ : ℝ) + (a₂ : ℝ)) / (c : ℝ)) * R ≤
+        (((a₁ : ℝ) + (a₂ : ℝ)) / (c : ℝ)) * ((c : ℝ) / ((a₁ : ℝ) + (a₂ : ℝ))) := by gcongr
+    have hcancel : (((a₁ : ℝ) + (a₂ : ℝ)) / (c : ℝ)) * ((c : ℝ) / ((a₁ : ℝ) + (a₂ : ℝ))) = 1 := by
+      field_simp [hc'.ne', hsum_pos.ne']
+    linarith
+  have hlt : (z : ℝ) < (1 / B + 1 / A) * R * (z : ℝ) := by
     calc (z : ℝ) = (x : ℝ) / B + (y : ℝ) / A := hreal
-      _ < (R ^ (16 * k + 1) * (z : ℝ)) / B + (R * (z : ℝ)) / A := by gcongr
-      _ = (R ^ (16 * k + 1) / B + R / A) * (z : ℝ) := by ring
-  have hle : (R ^ (16 * k + 1) / B + R / A) * (z : ℝ) ≤ 1 * (z : ℝ) := by
-    have hs := hsum hk1
-    gcongr
+      _ < (R * (z : ℝ)) / B + (R * (z : ℝ)) / A := by gcongr
+      _ = (1 / B + 1 / A) * R * (z : ℝ) := by ring
+  have hle : (1 / B + 1 / A) * R * (z : ℝ) ≤ 1 * (z : ℝ) := by gcongr
   linarith
 
-/-- Logarithmic 16-colouring for `a₁ x₁ + a₂ x₂ = c x₃` with `0 < a₁ ≤ a₂` and `c / (a₁ + a₂) ≥ 7 / 5`. -/
-theorem avoidsThree_arch_two_pos_large_neg {a₁ a₂ c : ℤ}
-    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hc : 0 < c) (h₁₂ : a₁ ≤ a₂)
-    (hD_int : 7 * (a₁ + a₂) ≤ 5 * c) :
-    AvoidsThree a₁ a₂ (-c) 16 := by
+/-- Two-sided single-base `logCol 12 R` avoidance for `a₁ x₁ + a₂ x₂ = c x₃` at `k = 1`:
+writing `logBucket R x - logBucket R z = 12 * p` and `logBucket R y - logBucket R z = 12 * q`,
+eliminates `(p, q) = (1, 0)` from below (`R¹¹ / B + (R A)⁻¹ ≥ 1`) and `(p, q) = (1, ≤ -1)`
+from above (`R¹³ / B + (R¹¹ A)⁻¹ ≤ 1`). -/
+private lemma avoidsThree_log12_two_pos_twosided_k1 {a₁ a₂ c : ℤ}
+    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hc : 0 < c)
+    {R : ℝ} (hR : 1 < R)
+    (hRD : R ≤ (c : ℝ) / ((a₁ : ℝ) + (a₂ : ℝ)))
+    (hRA : (c : ℝ) / (a₂ : ℝ) ≤ R ^ (11 : ℕ))
+    (hRB : (c : ℝ) / (a₁ : ℝ) ≤ R ^ (23 : ℕ))
+    (hlo : 1 ≤ R ^ (11 : ℕ) / ((c : ℝ) / (a₁ : ℝ)) + (R * ((c : ℝ) / (a₂ : ℝ)))⁻¹)
+    (hhi : R ^ (13 : ℕ) / ((c : ℝ) / (a₁ : ℝ)) + (R ^ (11 : ℕ) * ((c : ℝ) / (a₂ : ℝ)))⁻¹ ≤ 1) :
+    AvoidsThree a₁ a₂ (-c) 12 := by
+  refine ⟨logCol 12 (by norm_num) R, fun x y z hx hy hz hxy hyz heq => ?_⟩
   have ha₁' : (0 : ℝ) < a₁ := Int.cast_pos.mpr ha₁
   have ha₂' : (0 : ℝ) < a₂ := Int.cast_pos.mpr ha₂
   have hc' : (0 : ℝ) < c := Int.cast_pos.mpr hc
-  have hsum_pos : (0 : ℝ) < (a₁ : ℝ) + (a₂ : ℝ) := by linarith
+  have hx' : (0 : ℝ) < x := Nat.cast_pos.mpr hx
+  have hy' : (0 : ℝ) < y := Nat.cast_pos.mpr hy
+  have hz' : (0 : ℝ) < z := Nat.cast_pos.mpr hz
+  have hR0 : 0 < R := by linarith
+  set A : ℝ := (c : ℝ) / (a₂ : ℝ)
+  set B : ℝ := (c : ℝ) / (a₁ : ℝ)
+  have hA0 : 0 < A := div_pos hc' ha₂'
+  have hB0 : 0 < B := div_pos hc' ha₁'
+  have hreal : (z : ℝ) = (x : ℝ) / B + (y : ℝ) / A := by
+    have h1 : (a₁ : ℝ) * (x : ℝ) + (a₂ : ℝ) * (y : ℝ) = (c : ℝ) * (z : ℝ) := by
+      have : a₁ * (x : ℤ) + a₂ * (y : ℤ) = c * (z : ℤ) := by linarith
+      exact_mod_cast this
+    dsimp only [A, B]
+    field_simp [ha₁'.ne', ha₂'.ne', hc'.ne']
+    linarith
+  obtain ⟨p, hp⟩ := dvd_logBucket_sub (hxy.trans hyz)
+  obtain ⟨q, hq⟩ := dvd_logBucket_sub hyz
+  -- q ≤ 0 since y < A z ≤ R^11 z
+  have hq_le0 : q ≤ 0 := by
+    by_contra hgt
+    have hge12 : (12 : ℤ) ≤ logBucket R y - logBucket R z := by omega
+    have hy_big := ratio_gt_of_bucket_ge hR hy hz hge12
+    have hr11 : R ^ ((12 - 1 : ℤ) : ℝ) = R ^ (11 : ℕ) := by
+      rw [← Real.rpow_natCast]; norm_num
+    rw [hr11] at hy_big
+    have hdiv : (y : ℝ) / A < (z : ℝ) := by
+      have : 0 < (x : ℝ) / B := div_pos hx' hB0
+      linarith
+    have h1 : (y : ℝ) < A * (z : ℝ) := by linarith [(div_lt_iff₀ hA0).mp hdiv]
+    have h2 : A * (z : ℝ) ≤ R ^ (11 : ℕ) * (z : ℝ) := by gcongr
+    linarith
+  -- p ≤ 1 since x < B z ≤ R^23 z
+  have hp_le1 : p ≤ 1 := by
+    by_contra hgt
+    have hge24 : (24 : ℤ) ≤ logBucket R x - logBucket R z := by omega
+    have hx_big := ratio_gt_of_bucket_ge hR hx hz hge24
+    have hr23 : R ^ ((24 - 1 : ℤ) : ℝ) = R ^ (23 : ℕ) := by
+      rw [← Real.rpow_natCast]; norm_num
+    rw [hr23] at hx_big
+    have hdiv : (x : ℝ) / B < (z : ℝ) := by
+      have : 0 < (y : ℝ) / A := div_pos hy' hA0
+      linarith
+    have h1 : (x : ℝ) < B * (z : ℝ) := by linarith [(div_lt_iff₀ hB0).mp hdiv]
+    have h2 : B * (z : ℝ) ≤ R ^ (23 : ℕ) * (z : ℝ) := by gcongr
+    linarith
+  -- p ≥ 1 since p ≤ 0 and q ≤ 0 violates R ≤ D
+  have hp_ge1 : 1 ≤ p := by
+    by_contra hlt
+    have hx_lt : (x : ℝ) < R * (z : ℝ) := by
+      simpa using ratio_lt_of_bucket_le hR hx hz (show logBucket R x - logBucket R z ≤ 0 by omega)
+    have hy_lt : (y : ℝ) < R * (z : ℝ) := by
+      simpa using ratio_lt_of_bucket_le hR hy hz (show logBucket R y - logBucket R z ≤ 0 by omega)
+    have hsum_le : (1 / B + 1 / A) * R ≤ 1 := by
+      have heq_D : 1 / B + 1 / A = ((a₁ : ℝ) + (a₂ : ℝ)) / (c : ℝ) := by
+        dsimp only [A, B]; field_simp [ha₁'.ne', ha₂'.ne', hc'.ne']
+      rw [heq_D]
+      have hsum_pos : (0 : ℝ) < (a₁ : ℝ) + (a₂ : ℝ) := by linarith
+      have hmul : (((a₁ : ℝ) + (a₂ : ℝ)) / (c : ℝ)) * R ≤
+          (((a₁ : ℝ) + (a₂ : ℝ)) / (c : ℝ)) * ((c : ℝ) / ((a₁ : ℝ) + (a₂ : ℝ))) := by gcongr
+      have hcancel : (((a₁ : ℝ) + (a₂ : ℝ)) / (c : ℝ)) * ((c : ℝ) / ((a₁ : ℝ) + (a₂ : ℝ))) = 1 := by
+        field_simp [hc'.ne', hsum_pos.ne']
+      linarith
+    have hlt' : (z : ℝ) < (1 / B + 1 / A) * R * (z : ℝ) := by
+      calc (z : ℝ) = (x : ℝ) / B + (y : ℝ) / A := hreal
+        _ < (R * (z : ℝ)) / B + (R * (z : ℝ)) / A := by gcongr
+        _ = (1 / B + 1 / A) * R * (z : ℝ) := by ring
+    have hle' : (1 / B + 1 / A) * R * (z : ℝ) ≤ 1 * (z : ℝ) := by gcongr
+    linarith
+  have hp1 : p = 1 := by omega
+  -- Split on q = 0 vs q ≤ -1
+  by_cases hq0 : q = 0
+  · -- (p, q) = (1, 0): x > R^11 z and y > R^(-1) z, contradicting hlo
+    have hx_gt : R ^ (11 : ℕ) * (z : ℝ) < (x : ℝ) := by
+      have h := ratio_gt_of_bucket_ge hR hx hz (show (12 : ℤ) ≤ logBucket R x - logBucket R z by omega)
+      have hr11 : R ^ ((12 - 1 : ℤ) : ℝ) = R ^ (11 : ℕ) := by rw [← Real.rpow_natCast]; norm_num
+      rwa [hr11] at h
+    have hy_gt : R⁻¹ * (z : ℝ) < (y : ℝ) := by
+      have h := ratio_gt_of_bucket_ge hR hy hz (show (0 : ℤ) ≤ logBucket R y - logBucket R z by omega)
+      have hr : R ^ ((0 - 1 : ℤ) : ℝ) = R⁻¹ := by rw [show ((0 - 1 : ℤ) : ℝ) = -1 by norm_num, Real.rpow_neg_one]
+      rwa [hr] at h
+    have hgt : (R ^ (11 : ℕ) / B + (R * A)⁻¹) * (z : ℝ) < (z : ℝ) := by
+      calc (R ^ (11 : ℕ) / B + (R * A)⁻¹) * (z : ℝ)
+          = (R ^ (11 : ℕ) * (z : ℝ)) / B + (R⁻¹ * (z : ℝ)) / A := by
+              rw [mul_inv, div_eq_mul_inv, div_eq_mul_inv]; ring
+        _ < (x : ℝ) / B + (y : ℝ) / A := by gcongr
+        _ = (z : ℝ) := hreal.symm
+    have hge : 1 * (z : ℝ) ≤ (R ^ (11 : ℕ) / B + (R * A)⁻¹) * (z : ℝ) := by gcongr
+    linarith
+  · -- (p, q) = (1, ≤ -1): x < R^13 z and y < R^(-11) z, contradicting hhi
+    have hx_lt : (x : ℝ) < R ^ (13 : ℕ) * (z : ℝ) := by
+      have h := ratio_lt_of_bucket_le hR hx hz (show logBucket R x - logBucket R z ≤ 12 by omega)
+      have hr13 : R ^ ((12 + 1 : ℤ) : ℝ) = R ^ (13 : ℕ) := by rw [← Real.rpow_natCast]; norm_num
+      rwa [hr13] at h
+    have hy_lt : (y : ℝ) < (R ^ (11 : ℕ))⁻¹ * (z : ℝ) := by
+      have h := ratio_lt_of_bucket_le hR hy hz (show logBucket R y - logBucket R z ≤ -12 by omega)
+      have hr : R ^ ((-12 + 1 : ℤ) : ℝ) = (R ^ (11 : ℕ))⁻¹ := by
+        rw [show ((-12 + 1 : ℤ) : ℝ) = -((11 : ℕ) : ℝ) by norm_num,
+          Real.rpow_neg hR0.le, Real.rpow_natCast]
+      rwa [hr] at h
+    have hlt : (z : ℝ) < (R ^ (13 : ℕ) / B + (R ^ (11 : ℕ) * A)⁻¹) * (z : ℝ) := by
+      calc (z : ℝ) = (x : ℝ) / B + (y : ℝ) / A := hreal
+        _ < (R ^ (13 : ℕ) * (z : ℝ)) / B + ((R ^ (11 : ℕ))⁻¹ * (z : ℝ)) / A := by gcongr
+        _ = (R ^ (13 : ℕ) / B + (R ^ (11 : ℕ) * A)⁻¹) * (z : ℝ) := by
+            rw [mul_inv, div_eq_mul_inv, div_eq_mul_inv]; ring
+    have hle : (R ^ (13 : ℕ) / B + (R ^ (11 : ℕ) * A)⁻¹) * (z : ℝ) ≤ 1 * (z : ℝ) := by gcongr
+    linarith
+
+/-- Pure real-arithmetic core for `avoidsThree_two_pos_interval`: given `(D, A, B)` in the box
+failing the `(3 × 4)` product condition, exhibits a two-sided `k = 1` base `R ∈ (1, D]` for
+`logCol 12`. Keeping `D, A, B` abstract prevents `isDefEq` from unfolding quotients under high powers. -/
+private lemma two_pos_interval_exists_R {D A B d_lo d_hi q_lo b_hi r_lo r_hi : ℝ}
+    (hd_lo1 : 1 < d_lo) (hD_lo : d_lo ≤ D) (hD_hi : D ≤ d_hi)
+    (hA_gt_D : D < A) (hA_le_2D : A ≤ 2 * D) (hB_gt : D ^ (11 : ℕ) < B)
+    (hinv_AB : 1 / A = 1 / D - 1 / B)
+    (hP : B ^ 2 * (1 - (Real.sqrt A)⁻¹) ^ 3 < 1)
+    (hq0 : 0 < q_lo) (hq1 : q_lo < 1)
+    (hq_bd : 1 ≤ (1 - q_lo) ^ 2 * d_lo)
+    (hb_pos : 0 < b_hi) (hb_bd : 1 ≤ b_hi ^ 2 * q_lo ^ 3)
+    (hr_lo1 : 1 < r_lo) (hr_lo_le : r_lo ≤ d_lo)
+    (hr_lo_pow : r_lo ^ (13 : ℕ) ≤ (4 / 5 : ℝ) * d_lo ^ (11 : ℕ))
+    (hr_hi_pow : (4 / 5 : ℝ) * b_hi ≤ r_hi ^ (13 : ℕ))
+    (hpoly : b_hi ≤ d_lo * (d_lo ^ 10 + d_lo ^ 8 + d_lo ^ 6 + d_lo ^ 4 + d_lo ^ 2 + 1))
+    (hhi1 : (4 / 5 : ℝ) + (d_lo ^ (12 : ℕ))⁻¹ ≤ 1)
+    (hlo2 : 1 ≤ (4 / 5 : ℝ) / r_hi ^ 2 + (r_hi * d_hi)⁻¹ - (r_lo * d_lo ^ (11 : ℕ))⁻¹)
+    (hhi2 : (4 / 5 : ℝ) + (r_lo ^ (11 : ℕ) * d_lo)⁻¹ ≤ 1)
+    (hA_rlo : 2 * d_hi ≤ r_lo ^ (11 : ℕ))
+    (hB_rlo : b_hi ≤ r_lo ^ (23 : ℕ)) :
+    ∃ R : ℝ, 1 < R ∧ R ≤ D ∧ A ≤ R ^ (11 : ℕ) ∧ B ≤ R ^ (23 : ℕ) ∧
+      1 ≤ R ^ (11 : ℕ) / B + (R * A)⁻¹ ∧ R ^ (13 : ℕ) / B + (R ^ (11 : ℕ) * A)⁻¹ ≤ 1 := by
+  have hd_lo0 : 0 < d_lo := lt_trans zero_lt_one hd_lo1
+  have hr_lo0 : 0 < r_lo := lt_trans zero_lt_one hr_lo1
+  have hD1 : 1 < D := lt_of_lt_of_le hd_lo1 hD_lo
+  have hD0 : 0 < D := lt_trans zero_lt_one hD1
+  have hA1 : 1 < A := lt_trans hD1 hA_gt_D
+  have hA0 : 0 < A := lt_trans zero_lt_one hA1
+  have hB1 : 1 < B := lt_trans (one_lt_pow₀ hD1 (by norm_num : 11 ≠ 0)) hB_gt
+  have hB0 : 0 < B := lt_trans zero_lt_one hB1
+  -- Derive B < b_hi from hP and A > D ≥ d_lo
+  have h1q_pos : 0 < 1 - q_lo := sub_pos.mpr hq1
+  have hs_ge : (1 - q_lo)⁻¹ ≤ Real.sqrt A := by
+    rw [Real.le_sqrt (inv_nonneg.mpr h1q_pos.le) hA0.le]
+    rw [inv_pow, inv_le_iff_one_le_mul₀ (pow_pos h1q_pos 2)]
+    have hmul : (1 - q_lo) ^ 2 * d_lo ≤ (1 - q_lo) ^ 2 * A :=
+      mul_le_mul_of_nonneg_left (le_trans hD_lo hA_gt_D.le) (sq_nonneg _)
+    linarith only [hq_bd, hmul]
+  have hinv_le : (Real.sqrt A)⁻¹ ≤ 1 - q_lo := by
+    have h1 := inv_anti₀ (inv_pos.mpr h1q_pos) hs_ge
+    rwa [inv_inv] at h1
+  have hq_le : q_lo ≤ 1 - (Real.sqrt A)⁻¹ := by linarith only [hinv_le]
+  have hB_lt : B < b_hi := by
+    by_contra hge; push Not at hge
+    have h1 : b_hi ^ 2 * q_lo ^ 3 ≤ B ^ 2 * (1 - (Real.sqrt A)⁻¹) ^ 3 := by gcongr
+    linarith only [hb_bd, h1, hP]
+  have hA_le_rlo : A ≤ r_lo ^ (11 : ℕ) := by
+    have h2 : 2 * D ≤ 2 * d_hi := by linarith only [hD_hi]
+    exact le_trans hA_le_2D (le_trans h2 hA_rlo)
+  have hB_le_rlo : B ≤ r_lo ^ (23 : ℕ) := le_trans hB_lt.le hB_rlo
+  -- Split on D^13 ≤ (4/5) * B vs (4/5) * B < D^13
+  by_cases hRD13 : D ^ (13 : ℕ) ≤ (4 / 5 : ℝ) * B
+  · -- R = D
+    have hr_lo_le_D : r_lo ≤ D := le_trans hr_lo_le hD_lo
+    refine ⟨D, hD1, le_rfl,
+      le_trans hA_le_rlo (pow_le_pow_left₀ hr_lo0.le hr_lo_le_D 11),
+      le_trans hB_le_rlo (pow_le_pow_left₀ hr_lo0.le hr_lo_le_D 23), ?_, ?_⟩
+    · -- Lower bound: 1 ≤ D^11 / B + (D * A)⁻¹ = (D^13 - D + B) / (B * D^2)
+      have hD_poly : b_hi ≤ D * (D ^ 10 + D ^ 8 + D ^ 6 + D ^ 4 + D ^ 2 + 1) := by
+        have hp2 : d_lo ^ 2 ≤ D ^ 2 := pow_le_pow_left₀ hd_lo0.le hD_lo 2
+        have hp4 : d_lo ^ 4 ≤ D ^ 4 := pow_le_pow_left₀ hd_lo0.le hD_lo 4
+        have hp6 : d_lo ^ 6 ≤ D ^ 6 := pow_le_pow_left₀ hd_lo0.le hD_lo 6
+        have hp8 : d_lo ^ 8 ≤ D ^ 8 := pow_le_pow_left₀ hd_lo0.le hD_lo 8
+        have hp10 : d_lo ^ 10 ≤ D ^ 10 := pow_le_pow_left₀ hd_lo0.le hD_lo 10
+        have hsum_le : d_lo ^ 10 + d_lo ^ 8 + d_lo ^ 6 + d_lo ^ 4 + d_lo ^ 2 + 1 ≤
+            D ^ 10 + D ^ 8 + D ^ 6 + D ^ 4 + D ^ 2 + 1 := by
+          linarith only [hp2, hp4, hp6, hp8, hp10]
+        have hnn : 0 ≤ d_lo ^ 10 + d_lo ^ 8 + d_lo ^ 6 + d_lo ^ 4 + d_lo ^ 2 + 1 := by positivity
+        exact le_trans hpoly (mul_le_mul hD_lo hsum_le hnn hD0.le)
+      have hD2_pos : 0 < D ^ 2 - 1 := by nlinarith only [hD1]
+      have hident : D ^ (13 : ℕ) - D =
+          (D ^ 2 - 1) * (D * (D ^ 10 + D ^ 8 + D ^ 6 + D ^ 4 + D ^ 2 + 1)) := by ring
+      have hBD : B * (D ^ 2 - 1) ≤ D ^ (13 : ℕ) - D := by
+        rw [hident, mul_comm (D ^ 2 - 1)]
+        exact mul_le_mul_of_nonneg_right (le_trans hB_lt.le hD_poly) hD2_pos.le
+      have hrw : D ^ (11 : ℕ) / B + (D * A)⁻¹ = (D ^ (13 : ℕ) - D + B) / (B * D ^ 2) := by
+        have h1 : (D * A)⁻¹ = D⁻¹ * (1 / A) := by rw [mul_inv, one_div]
+        rw [h1, hinv_AB]
+        field_simp [hD0.ne', hB0.ne']
+        ring
+      rw [hrw, one_le_div (mul_pos hB0 (sq_pos_of_pos hD0))]
+      linarith only [hBD]
+    · -- Upper bound: D^13 / B + (D^11 * A)⁻¹ ≤ 4/5 + d_lo^(-12) ≤ 1
+      have h1 : D ^ (13 : ℕ) / B ≤ 4 / 5 := (div_le_iff₀ hB0).mpr hRD13
+      have h2 : (D ^ (11 : ℕ) * A)⁻¹ ≤ (d_lo ^ (12 : ℕ))⁻¹ := by
+        apply inv_anti₀ (pow_pos hd_lo0 12)
+        have h11 : d_lo ^ (11 : ℕ) ≤ D ^ (11 : ℕ) := pow_le_pow_left₀ hd_lo0.le hD_lo 11
+        have hDA : d_lo ≤ A := le_trans hD_lo hA_gt_D.le
+        calc d_lo ^ (12 : ℕ) = d_lo ^ (11 : ℕ) * d_lo := by ring
+          _ ≤ D ^ (11 : ℕ) * A := mul_le_mul h11 hDA hd_lo0.le (pow_nonneg hD0.le 11)
+      linarith only [h1, h2, hhi1]
+  · -- R = ((4/5) * B)^(1/13) < D
+    push Not at hRD13
+    set R : ℝ := ((4 / 5 : ℝ) * B) ^ ((1 : ℝ) / 13)
+    have h45B_pos : 0 < (4 / 5 : ℝ) * B := by positivity
+    have hR13 : R ^ (13 : ℕ) = (4 / 5 : ℝ) * B := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul h45B_pos.le]
+      norm_num
+    have hRnn : 0 ≤ R := Real.rpow_nonneg h45B_pos.le _
+    have hR_ge : r_lo ≤ R := by
+      by_contra hlt; push Not at hlt
+      have h1 : R ^ (13 : ℕ) < r_lo ^ (13 : ℕ) := pow_lt_pow_left₀ hlt hRnn (by norm_num)
+      have h2 : d_lo ^ (11 : ℕ) ≤ D ^ (11 : ℕ) := pow_le_pow_left₀ hd_lo0.le hD_lo 11
+      linarith only [h1, hR13, hr_lo_pow, h2, hB_gt]
+    have hR_lt_D : R < D := by
+      by_contra hge; push Not at hge
+      have h1 : D ^ (13 : ℕ) ≤ R ^ (13 : ℕ) := pow_le_pow_left₀ hD0.le hge 13
+      linarith only [h1, hR13, hRD13]
+    have hr_hi_nn : 0 ≤ r_hi := by
+      by_contra hneg; push Not at hneg
+      have hpow : r_hi ^ (13 : ℕ) ≤ 0 := by
+        have : r_hi ^ (13 : ℕ) = (r_hi ^ 6) ^ 2 * r_hi := by ring
+        rw [this]
+        exact mul_nonpos_of_nonneg_of_nonpos (sq_nonneg _) hneg.le
+      linarith only [hr_hi_pow, hb_pos, hpow]
+    have hR_le_rhi : R ≤ r_hi := by
+      by_contra hgt; push Not at hgt
+      have h1 : r_hi ^ (13 : ℕ) < R ^ (13 : ℕ) := pow_lt_pow_left₀ hgt hr_hi_nn (by norm_num)
+      linarith only [h1, hR13, hr_hi_pow, hB_lt]
+    have hR1 : 1 < R := lt_of_lt_of_le hr_lo1 hR_ge
+    have hR0 : 0 < R := lt_trans zero_lt_one hR1
+    refine ⟨R, hR1, hR_lt_D.le,
+      le_trans hA_le_rlo (pow_le_pow_left₀ hr_lo0.le hR_ge 11),
+      le_trans hB_le_rlo (pow_le_pow_left₀ hr_lo0.le hR_ge 23), ?_, ?_⟩
+    · -- Lower bound: R^11 / B + (R * A)⁻¹ = (4/5)/R^2 + (R * D)⁻¹ - (R * B)⁻¹
+      have hrw : R ^ (11 : ℕ) / B + (R * A)⁻¹ =
+          (4 / 5 : ℝ) / R ^ 2 + (R * D)⁻¹ - (R * B)⁻¹ := by
+        have h1 : (R * A)⁻¹ = R⁻¹ * (1 / A) := by rw [mul_inv, one_div]
+        have h2 : R ^ (11 : ℕ) / B = (4 / 5 : ℝ) / R ^ 2 := by
+          have hR13' : R ^ (11 : ℕ) * R ^ 2 = (4 / 5 : ℝ) * B := by
+            calc R ^ (11 : ℕ) * R ^ 2 = R ^ (13 : ℕ) := by ring
+              _ = (4 / 5 : ℝ) * B := hR13
+          field_simp [hB0.ne', hR0.ne']
+          linarith only [hR13']
+        rw [h2, h1, hinv_AB]
+        field_simp [hR0.ne', hD0.ne', hB0.ne']
+        ring
+      rw [hrw]
+      have hr_hi_pos : 0 < r_hi := lt_of_lt_of_le hR0 hR_le_rhi
+      have ht1 : (4 / 5 : ℝ) / r_hi ^ 2 ≤ (4 / 5 : ℝ) / R ^ 2 :=
+        div_le_div_of_nonneg_left (by norm_num) (sq_pos_of_pos hR0)
+          (pow_le_pow_left₀ hR0.le hR_le_rhi 2)
+      have ht2 : (r_hi * d_hi)⁻¹ ≤ (R * D)⁻¹ :=
+        inv_anti₀ (mul_pos hR0 hD0) (mul_le_mul hR_le_rhi hD_hi hD0.le hr_hi_pos.le)
+      have ht3 : (R * B)⁻¹ ≤ (r_lo * d_lo ^ (11 : ℕ))⁻¹ := by
+        apply inv_anti₀ (mul_pos hr_lo0 (pow_pos hd_lo0 11))
+        have h1 : d_lo ^ (11 : ℕ) ≤ B :=
+          le_trans (pow_le_pow_left₀ hd_lo0.le hD_lo 11) hB_gt.le
+        exact mul_le_mul hR_ge h1 (pow_nonneg hd_lo0.le 11) hR0.le
+      linarith only [hlo2, ht1, ht2, ht3]
+    · -- Upper bound: R^13 / B + (R^11 * A)⁻¹ = 4/5 + (R^11 * A)⁻¹ ≤ 4/5 + (r_lo^11 * d_lo)⁻¹ ≤ 1
+      have h1 : R ^ (13 : ℕ) / B = 4 / 5 := by rw [hR13]; field_simp [hB0.ne']
+      have h2 : (R ^ (11 : ℕ) * A)⁻¹ ≤ (r_lo ^ (11 : ℕ) * d_lo)⁻¹ := by
+        apply inv_anti₀ (mul_pos (pow_pos hr_lo0 11) hd_lo0)
+        have h11 : r_lo ^ (11 : ℕ) ≤ R ^ (11 : ℕ) := pow_le_pow_left₀ hr_lo0.le hR_ge 11
+        exact mul_le_mul h11 (le_trans hD_lo hA_gt_D.le) hd_lo0.le (pow_nonneg hR0.le 11)
+      linarith only [h1, h2, hhi2]
+
+/-- Reusable interval helper for `avoidsThree_arch12_two_pos_large_neg` on `D ∈ [d_lo, d_hi]`. -/
+private lemma avoidsThree_two_pos_interval {a₁ a₂ c : ℤ}
+    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hc : 0 < c) (h₁₂ : a₁ ≤ a₂)
+    {d_lo d_hi q_lo b_hi r_lo r_hi : ℝ}
+    (hd_lo1 : 1 < d_lo) (hD_lo : d_lo ≤ (c : ℝ) / ((a₁ : ℝ) + (a₂ : ℝ)))
+    (hD_hi : (c : ℝ) / ((a₁ : ℝ) + (a₂ : ℝ)) ≤ d_hi)
+    (hB_gt : ((c : ℝ) / ((a₁ : ℝ) + (a₂ : ℝ))) ^ (11 : ℕ) < (c : ℝ) / (a₁ : ℝ))
+    (hq0 : 0 < q_lo) (hq1 : q_lo < 1)
+    (hq_bd : 1 ≤ (1 - q_lo) ^ 2 * d_lo)
+    (hb_pos : 0 < b_hi) (hb_bd : 1 ≤ b_hi ^ 2 * q_lo ^ 3)
+    (hr_lo1 : 1 < r_lo) (hr_lo_le : r_lo ≤ d_lo)
+    (hr_lo_pow : r_lo ^ (13 : ℕ) ≤ (4 / 5 : ℝ) * d_lo ^ (11 : ℕ))
+    (hr_hi_pow : (4 / 5 : ℝ) * b_hi ≤ r_hi ^ (13 : ℕ))
+    (hpoly : b_hi ≤ d_lo * (d_lo ^ 10 + d_lo ^ 8 + d_lo ^ 6 + d_lo ^ 4 + d_lo ^ 2 + 1))
+    (hhi1 : (4 / 5 : ℝ) + (d_lo ^ (12 : ℕ))⁻¹ ≤ 1)
+    (hlo2 : 1 ≤ (4 / 5 : ℝ) / r_hi ^ 2 + (r_hi * d_hi)⁻¹ - (r_lo * d_lo ^ (11 : ℕ))⁻¹)
+    (hhi2 : (4 / 5 : ℝ) + (r_lo ^ (11 : ℕ) * d_lo)⁻¹ ≤ 1)
+    (hA_rlo : 2 * d_hi ≤ r_lo ^ (11 : ℕ))
+    (hB_rlo : b_hi ≤ r_lo ^ (23 : ℕ)) :
+    AvoidsThree a₁ a₂ (-c) 12 := by
+  have ha₁' : (0 : ℝ) < a₁ := Int.cast_pos.mpr ha₁
+  have ha₂' : (0 : ℝ) < a₂ := Int.cast_pos.mpr ha₂
+  have hc' : (0 : ℝ) < c := Int.cast_pos.mpr hc
+  have hsum_pos : (0 : ℝ) < (a₁ : ℝ) + (a₂ : ℝ) := by linarith only [ha₁', ha₂']
+  have hD1 : 1 < (c : ℝ) / ((a₁ : ℝ) + (a₂ : ℝ)) := lt_of_lt_of_le hd_lo1 hD_lo
+  have hA_gt_D : (c : ℝ) / ((a₁ : ℝ) + (a₂ : ℝ)) < (c : ℝ) / (a₂ : ℝ) :=
+    div_lt_div_of_pos_left hc' ha₂' (by linarith only [ha₁'])
+  have h₁c : a₁ < c := by
+    have h1 : (a₁ : ℝ) + (a₂ : ℝ) < (c : ℝ) := (one_lt_div hsum_pos).mp hD1
+    have : (a₁ : ℝ) < (c : ℝ) := by linarith only [h1, ha₂']
+    exact_mod_cast this
+  have h₂c : a₂ < c := by
+    have h1 : (a₁ : ℝ) + (a₂ : ℝ) < (c : ℝ) := (one_lt_div hsum_pos).mp hD1
+    have : (a₂ : ℝ) < (c : ℝ) := by linarith only [h1, ha₁']
+    exact_mod_cast this
+  by_cases hP : 1 ≤ ((c : ℝ) / (a₁ : ℝ)) ^ 2 * (1 - (Real.sqrt ((c : ℝ) / (a₂ : ℝ)))⁻¹) ^ 3
+  · exact avoidsThree_prod34_two_pos_one_neg ha₁ ha₂ hc h₁c h₂c hP
+  · push Not at hP
+    have hA_le_2D : (c : ℝ) / (a₂ : ℝ) ≤ 2 * ((c : ℝ) / ((a₁ : ℝ) + (a₂ : ℝ))) := by
+      have h12' : (a₁ : ℝ) ≤ (a₂ : ℝ) := by exact_mod_cast h₁₂
+      have hmul : (c : ℝ) * ((a₁ : ℝ) + (a₂ : ℝ)) ≤ 2 * (c : ℝ) * (a₂ : ℝ) := by
+        nlinarith only [hc', h12']
+      rw [show 2 * ((c : ℝ) / ((a₁ : ℝ) + (a₂ : ℝ))) = (2 * (c : ℝ)) / ((a₁ : ℝ) + (a₂ : ℝ)) by ring,
+        div_le_div_iff₀ ha₂' hsum_pos]
+      linarith only [hmul]
+    have hinv_AB : 1 / ((c : ℝ) / (a₂ : ℝ)) =
+        1 / ((c : ℝ) / ((a₁ : ℝ) + (a₂ : ℝ))) - 1 / ((c : ℝ) / (a₁ : ℝ)) := by
+      field_simp [ha₁'.ne', ha₂'.ne', hc'.ne', hsum_pos.ne']
+      ring
+    obtain ⟨R, hR1, hRD, hAR, hBR, hlb, hub⟩ :=
+      two_pos_interval_exists_R hd_lo1 hD_lo hD_hi hA_gt_D hA_le_2D hB_gt hinv_AB hP
+        hq0 hq1 hq_bd hb_pos hb_bd hr_lo1 hr_lo_le hr_lo_pow hr_hi_pow hpoly
+        hhi1 hlo2 hhi2 hA_rlo hB_rlo
+    exact avoidsThree_log12_two_pos_twosided_k1 ha₁ ha₂ hc hR1 hRD hAR hBR hlb hub
+
+/-- Archimedean 12-colouring for `a₁ x₁ + a₂ x₂ = c x₃` (`0 < a₁ ≤ a₂`) whenever
+`c / (a₁ + a₂) ≥ 5 / 4`. Combines `(3 × 4)` product colourings with `k = 0` and two-sided `k = 1`
+logarithmic 12-colourings (no infinite covering loop). -/
+theorem avoidsThree_arch12_two_pos_large_neg {a₁ a₂ c : ℤ}
+    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hc : 0 < c) (h₁₂ : a₁ ≤ a₂)
+    (hD_int : 5 * (a₁ + a₂) ≤ 4 * c) :
+    AvoidsThree a₁ a₂ (-c) 12 := by
+  have ha₁' : (0 : ℝ) < a₁ := Int.cast_pos.mpr ha₁
+  have ha₂' : (0 : ℝ) < a₂ := Int.cast_pos.mpr ha₂
+  have hc' : (0 : ℝ) < c := Int.cast_pos.mpr hc
+  have hsum_pos : (0 : ℝ) < (a₁ : ℝ) + (a₂ : ℝ) := by linarith only [ha₁', ha₂']
   set D : ℝ := (c : ℝ) / ((a₁ : ℝ) + (a₂ : ℝ))
   set A : ℝ := (c : ℝ) / (a₂ : ℝ)
   set B : ℝ := (c : ℝ) / (a₁ : ℝ)
-  have hD_ge : (7 / 5 : ℝ) ≤ D := by
+  have hD_ge : (5 / 4 : ℝ) ≤ D := by
     rw [le_div_iff₀ hsum_pos]
-    have : (7 : ℝ) * ((a₁ : ℝ) + (a₂ : ℝ)) ≤ (5 : ℝ) * (c : ℝ) := by exact_mod_cast hD_int
-    linarith
-  have hD1 : 1 < D := by linarith
-  have hD0 : 0 < D := by linarith
+    have : (5 : ℝ) * ((a₁ : ℝ) + (a₂ : ℝ)) ≤ (4 : ℝ) * (c : ℝ) := by exact_mod_cast hD_int
+    linarith only [this]
+  have hD1 : 1 < D := by linarith only [hD_ge]
   have hA_le_2D : A ≤ 2 * D := by
     have h12' : (a₁ : ℝ) ≤ (a₂ : ℝ) := by exact_mod_cast h₁₂
-    have : (a₁ : ℝ) + (a₂ : ℝ) ≤ 2 * (a₂ : ℝ) := by linarith
-    have hmul : (c : ℝ) * ((a₁ : ℝ) + (a₂ : ℝ)) ≤ 2 * (c : ℝ) * (a₂ : ℝ) := by nlinarith
+    have hmul : (c : ℝ) * ((a₁ : ℝ) + (a₂ : ℝ)) ≤ 2 * (c : ℝ) * (a₂ : ℝ) := by
+      nlinarith only [hc', h12']
     rw [show 2 * D = (2 * (c : ℝ)) / ((a₁ : ℝ) + (a₂ : ℝ)) by ring,
       div_le_div_iff₀ ha₂' hsum_pos]
-    linarith
-  have hD_lt_A : D < A := div_lt_div_of_pos_left hc' ha₂' (by linarith)
-  by_cases hB0 : B ≤ D ^ (15 : ℕ)
-  · refine avoidsThree_two_pos_large_neg_of_params ha₁ ha₂ hc (k := 0) hD1 le_rfl ?_ (by simpa using hB0) (by omega)
-    have hD14 : (2 : ℝ) ≤ D ^ (14 : ℕ) :=
-      le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) hD_ge 14)
-    have : 2 * D ≤ D ^ (15 : ℕ) := by
-      calc 2 * D ≤ D ^ 14 * D := by gcongr
-        _ = D ^ 15 := by ring
-    linarith
+    linarith only [hmul]
+  by_cases hB0 : B ≤ D ^ (11 : ℕ)
+  · refine avoidsThree_log12_two_pos_k0 ha₁ ha₂ hc hD1 le_rfl ?_ hB0
+    have hD10 : (2 : ℝ) ≤ D ^ (10 : ℕ) :=
+      le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) hD_ge 10)
+    calc A ≤ 2 * D := hA_le_2D
+      _ ≤ D ^ (10 : ℕ) * D := by gcongr
+      _ = D ^ (11 : ℕ) := by ring
   · push Not at hB0
-    set R₁ : ℝ := D ^ ((15 : ℝ) / 31)
-    set R₂ : ℝ := D ^ ((3 : ℝ) / 4)
-    have hR₁_gt1 : 1 < R₁ := Real.one_lt_rpow hD1 (by norm_num)
-    have hR₁_le_R₂ : R₁ ≤ R₂ := Real.rpow_le_rpow_of_exponent_le hD1.le (by norm_num)
-    have hR₁_pow31 : R₁ ^ (31 : ℕ) = D ^ (15 : ℕ) := by
-      rw [← Real.rpow_natCast, ← Real.rpow_mul hD0.le, ← Real.rpow_natCast]
-      congr 1; norm_num
-    have hoverlap : R₁ ^ (31 + 16) ≤ R₂ ^ (31 : ℕ) := by
-      rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hD0.le, ← Real.rpow_mul hD0.le]
-      exact Real.rpow_le_rpow_of_exponent_le hD1.le (by norm_num)
-    obtain ⟨j, hj_lo, hj_hi⟩ := exists_covering_step hR₁_gt1 hR₁_le_R₂ hoverlap (by rwa [hR₁_pow31])
-    set k : ℕ := j + 1
-    set s : ℕ := 16 * k + 15
-    have hs_eq : s = 31 + 16 * j := by omega
-    have hs_pos : (0 : ℝ) < (s : ℝ) := Nat.cast_pos.mpr (by omega)
-    have hB_pos : 0 < B := div_pos hc' ha₁'
-    set R : ℝ := B ^ (1 / (s : ℝ))
-    have hRs : R ^ s = B := by
-      rw [← Real.rpow_natCast, ← Real.rpow_mul hB_pos.le, one_div_mul_cancel hs_pos.ne',
-        Real.rpow_one]
-    have hR_ge_R₁ : R₁ ≤ R := by
-      by_contra hlt; push Not at hlt
-      have : R ^ s < R₁ ^ s := pow_lt_pow_left₀ hlt (Real.rpow_nonneg hB_pos.le _) (by omega)
-      rw [hRs, hs_eq] at this; linarith
-    have hR_le_R₂ : R ≤ R₂ := by
-      by_contra hgt; push Not at hgt
-      have : R₂ ^ s < R ^ s := pow_lt_pow_left₀ hgt (by linarith) (by omega)
-      rw [hRs, hs_eq] at this; linarith
-    have hR1 : 1 < R := lt_of_lt_of_le hR₁_gt1 hR_ge_R₁
-    have hR0 : 0 < R := by linarith
-    have hR₂_le_D : R₂ ≤ D := by
-      calc R₂ = D ^ ((3 : ℝ) / 4) := rfl
-        _ ≤ D ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hD1.le (by norm_num)
-        _ = D := Real.rpow_one D
-    refine avoidsThree_two_pos_large_neg_of_params ha₁ ha₂ hc (k := k) hR1 (le_trans hR_le_R₂ hR₂_le_D) ?_
-      (by rw [hRs]) (fun _ => ?_)
-    · -- A ≤ 2 * D ≤ D * D ^ 6 ≤ D ^ (225 / 31) = R₁ ^ 15 ≤ R ^ 15
-      have h2D_le : 2 * D ≤ R₁ ^ (15 : ℕ) := by
-        have h1 : D ^ (7 : ℕ) ≤ R₁ ^ (15 : ℕ) := by
-          rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hD0.le]
-          exact Real.rpow_le_rpow_of_exponent_le hD1.le (by norm_num)
-        have hD6 : (2 : ℝ) ≤ D ^ (6 : ℕ) :=
-          le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) hD_ge 6)
-        have h2D7 : 2 * D ≤ D ^ (7 : ℕ) := by
-          calc 2 * D ≤ D ^ 6 * D := by gcongr
-            _ = D ^ 7 := by ring
-        exact le_trans h2D7 h1
-      exact le_trans (le_trans hA_le_2D h2D_le) (pow_le_pow_left₀ (by linarith) hR_ge_R₁ 15)
-    · have hterm1 : R ^ (16 * k + 1) / B = R ^ (-14 : ℝ) := by
-        have hRs' : B = R ^ (16 * k + 1) * R ^ (14 : ℕ) := by
-          rw [← hRs, show s = (16 * k + 1) + 14 by omega, pow_add]
-        rw [hRs', div_mul_eq_div_div, div_self (pow_ne_zero _ hR0.ne'), one_div,
-          show (-14 : ℝ) = -((14 : ℕ) : ℝ) by norm_num, rpow_neg_nat_eq_inv_pow hR0.le]
-      have hterm2 : R / A ≤ R / D := div_le_div_of_nonneg_left hR0.le hD0 hD_lt_A.le
-      rw [hterm1]
-      set Rm : ℝ := D ^ ((5 : ℝ) / 8)
-      rcases le_total R Rm with hle_m | hge_m
-      · have h1 : R ^ (-14 : ℝ) ≤ (7 / 5 : ℝ) ^ (-(20 : ℝ) / 3) := by
-          have ha : R ^ (-14 : ℝ) ≤ R₁ ^ (-14 : ℝ) :=
-            Real.rpow_le_rpow_of_nonpos (by linarith) hR_ge_R₁ (by norm_num)
-          have hb : R₁ ^ (-14 : ℝ) ≤ D ^ (-(20 : ℝ) / 3) := by
-            rw [← Real.rpow_mul hD0.le]
-            exact Real.rpow_le_rpow_of_exponent_le hD1.le (by norm_num)
-          exact le_trans (le_trans ha hb)
-            (Real.rpow_le_rpow_of_nonpos (by norm_num) hD_ge (by norm_num))
-        have h2 : R / D ≤ (7 / 5 : ℝ) ^ (-(3 : ℝ) / 8) := by
-          have ha : R / D ≤ Rm / D := div_le_div_of_nonneg_right hle_m hD0.le
-          have hb : Rm / D = D ^ (-(3 : ℝ) / 8) := by
-            rw [div_eq_mul_inv, ← Real.rpow_neg_one, ← Real.rpow_add hD0]; congr 1; norm_num
-          exact le_trans (by rwa [hb] at ha)
-            (Real.rpow_le_rpow_of_nonpos (by norm_num) hD_ge (by norm_num))
-        have hn1 : (7 / 5 : ℝ) ^ (-(20 : ℝ) / 3) < 1 / 9 :=
-          inv_rpow_lt_of_one_lt (7 / 5) (1 / 9) 20 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-        have hn2 : (7 / 5 : ℝ) ^ (-(3 : ℝ) / 8) < 8 / 9 :=
-          inv_rpow_lt_of_one_lt (7 / 5) (8 / 9) 3 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-        dsimp only [A] at hterm2
-        linarith
-      · have h1 : R ^ (-14 : ℝ) ≤ (7 / 5 : ℝ) ^ (-(17 : ℝ) / 2) := by
-          have ha : R ^ (-14 : ℝ) ≤ Rm ^ (-14 : ℝ) :=
-            Real.rpow_le_rpow_of_nonpos (Real.rpow_pos_of_pos hD0 _) hge_m (by norm_num)
-          have hb : Rm ^ (-14 : ℝ) ≤ D ^ (-(17 : ℝ) / 2) := by
-            rw [← Real.rpow_mul hD0.le]
-            exact Real.rpow_le_rpow_of_exponent_le hD1.le (by norm_num)
-          exact le_trans (le_trans ha hb)
-            (Real.rpow_le_rpow_of_nonpos (by norm_num) hD_ge (by norm_num))
-        have h2 : R / D ≤ (7 / 5 : ℝ) ^ (-(1 : ℝ) / 4) := by
-          have ha : R / D ≤ R₂ / D := div_le_div_of_nonneg_right hR_le_R₂ hD0.le
-          have hb : R₂ / D = D ^ (-(1 : ℝ) / 4) := by
-            rw [div_eq_mul_inv, ← Real.rpow_neg_one, ← Real.rpow_add hD0]; congr 1; norm_num
-          exact le_trans (by rwa [hb] at ha)
-            (Real.rpow_le_rpow_of_nonpos (by norm_num) hD_ge (by norm_num))
-        have hn1 : (7 / 5 : ℝ) ^ (-(17 : ℝ) / 2) < 1 / 16 :=
-          inv_rpow_lt_of_one_lt (7 / 5) (1 / 16) 17 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-        have hn2 : (7 / 5 : ℝ) ^ (-(1 : ℝ) / 4) < 15 / 16 := by
-          simpa using inv_rpow_lt_of_one_lt (7 / 5) (15 / 16) 1 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-        dsimp only [A] at hterm2
-        linarith
-
-/-! ## Alternating signs (`a₁ x₁ + a₃ x₃ = a₂ x₂` with `a₂ / a₁ ≥ 7 / 4` and `a₃ / a₂ ≥ 7 / 5`) -/
-
-private lemma avoidsThree_alternating_small_lower_ratio_of_params {a₁ a₂ a₃ : ℤ}
-    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (ha₃ : 0 < a₃)
-    {R : ℝ} {k : ℕ} (hR : 1 < R) (hk : 1 ≤ k)
-    (hRA : (a₂ : ℝ) / (a₁ : ℝ) ≤ R ^ (15 : ℕ))
-    (hRB : R ^ (16 * (k - 1) + 1) ≤ (a₃ : ℝ) / (a₂ : ℝ))
-    (hsum : R / ((a₂ : ℝ) / (a₁ : ℝ)) +
-      ((a₃ : ℝ) / (a₂ : ℝ)) * R ^ ((1 - 16 * (k : ℤ) : ℤ) : ℝ) ≤ 1) :
-    AvoidsThree a₁ (-a₂) a₃ 16 := by
-  refine ⟨logCol16 R, fun x y z hx hy hz hxy hyz heq => ?_⟩
-  have ha₁' : (0 : ℝ) < a₁ := Int.cast_pos.mpr ha₁
-  have ha₂' : (0 : ℝ) < a₂ := Int.cast_pos.mpr ha₂
-  have ha₃' : (0 : ℝ) < a₃ := Int.cast_pos.mpr ha₃
-  have hx' : (0 : ℝ) < x := Nat.cast_pos.mpr hx
-  have hy' : (0 : ℝ) < y := Nat.cast_pos.mpr hy
-  have hz' : (0 : ℝ) < z := Nat.cast_pos.mpr hz
-  set A : ℝ := (a₂ : ℝ) / (a₁ : ℝ)
-  set B : ℝ := (a₃ : ℝ) / (a₂ : ℝ)
-  have hA0 : 0 < A := div_pos ha₂' ha₁'
-  have hB0 : 0 < B := div_pos ha₃' ha₂'
-  have hreal : (y : ℝ) = (x : ℝ) / A + B * (z : ℝ) := by
-    have h1 : (a₁ : ℝ) * (x : ℝ) + (a₃ : ℝ) * (z : ℝ) = (a₂ : ℝ) * (y : ℝ) := by
-      have : a₁ * (x : ℤ) + a₃ * (z : ℤ) = a₂ * (y : ℤ) := by linarith
-      exact_mod_cast this
-    dsimp only [A, B]
-    field_simp [ne_of_gt ha₁', ne_of_gt ha₂']
-    linarith
-  have hgt_z : R ^ ((16 * ((k - 1 : ℕ) : ℤ) + 1 : ℤ) : ℝ) * (z : ℝ) < (y : ℝ) := by
-    have h1 : R ^ ((16 * ((k - 1 : ℕ) : ℤ) + 1 : ℤ) : ℝ) = R ^ (16 * (k - 1) + 1) := by
-      rw [← Real.rpow_natCast]; push_cast; rfl
-    rw [h1]
-    have hBz : R ^ (16 * (k - 1) + 1) * (z : ℝ) ≤ B * (z : ℝ) := by gcongr
-    have hxA : 0 < (x : ℝ) / A := div_pos hx' hA0
-    linarith
-  have hb_z : 16 * (k : ℤ) ≤ logBucket R y - logBucket R z := by
-    have h := bucket_sub_ge_of_gt hR hy hz hyz hgt_z
-    have hk_eq : ((k - 1 : ℕ) : ℤ) + 1 = (k : ℤ) := by omega
-    rwa [hk_eq] at h
-  have hz_bd : (z : ℝ) < R ^ ((1 - 16 * (k : ℤ) : ℤ) : ℝ) * (y : ℝ) :=
-    lt_mul_inv_rpow_of_bucket_ge hR hy hz hb_z
-  have hbx_le : logBucket R x ≤ logBucket R y := by
-    by_contra hgt
-    obtain ⟨q, hq⟩ := dvd_logBucket_sub hxy
-    have hge16 : (16 : ℤ) ≤ logBucket R x - logBucket R y := by omega
-    have hx_gt := ratio_gt_of_bucket_ge hR hx hy hge16
-    have hr15 : R ^ ((16 - 1 : ℤ) : ℝ) = R ^ (15 : ℕ) := by
-      rw [← Real.rpow_natCast]; norm_num
-    rw [hr15] at hx_gt
-    have hAx : A * (y : ℝ) < (x : ℝ) := lt_of_le_of_lt (by gcongr) hx_gt
-    have hlt_y : (x : ℝ) < (y : ℝ) * A := by
-      have hBz : 0 < B * (z : ℝ) := mul_pos hB0 hz'
-      exact (div_lt_iff₀ hA0).mp (by linarith)
-    linarith
-  have hx_lt : (x : ℝ) < R * (y : ℝ) := by
-    simpa using ratio_lt_of_bucket_le hR hx hy (show logBucket R x - logBucket R y ≤ 0 by omega)
-  have hlt : (y : ℝ) < (R / A + B * R ^ ((1 - 16 * (k : ℤ) : ℤ) : ℝ)) * (y : ℝ) := by
-    calc (y : ℝ) = (x : ℝ) / A + B * (z : ℝ) := hreal
-      _ < (R * (y : ℝ)) / A + B * (R ^ ((1 - 16 * (k : ℤ) : ℤ) : ℝ) * (y : ℝ)) := by gcongr
-      _ = (R / A + B * R ^ ((1 - 16 * (k : ℤ) : ℤ) : ℝ)) * (y : ℝ) := by ring
-  have hle : (R / A + B * R ^ ((1 - 16 * (k : ℤ) : ℤ) : ℝ)) * (y : ℝ) ≤ 1 * (y : ℝ) := by gcongr
-  linarith
-
-private lemma avoidsThree_alternating_small_upper_ratio_of_params {a₁ a₂ a₃ : ℤ}
-    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (ha₃ : 0 < a₃)
-    {R : ℝ} {k : ℕ} (hR : 1 < R)
-    (hRB : R ≤ (a₃ : ℝ) / (a₂ : ℝ))
-    (hRA : (a₂ : ℝ) / (a₁ : ℝ) ≤ R ^ (16 * k + 15))
-    (hsum : R ^ (16 * k + 1) / ((a₂ : ℝ) / (a₁ : ℝ)) +
-      ((a₃ : ℝ) / (a₂ : ℝ)) * R ^ (-15 : ℝ) ≤ 1) :
-    AvoidsThree a₁ (-a₂) a₃ 16 := by
-  refine ⟨logCol16 R, fun x y z hx hy hz hxy hyz heq => ?_⟩
-  have ha₁' : (0 : ℝ) < a₁ := Int.cast_pos.mpr ha₁
-  have ha₂' : (0 : ℝ) < a₂ := Int.cast_pos.mpr ha₂
-  have ha₃' : (0 : ℝ) < a₃ := Int.cast_pos.mpr ha₃
-  have hx' : (0 : ℝ) < x := Nat.cast_pos.mpr hx
-  have hy' : (0 : ℝ) < y := Nat.cast_pos.mpr hy
-  have hz' : (0 : ℝ) < z := Nat.cast_pos.mpr hz
-  set A : ℝ := (a₂ : ℝ) / (a₁ : ℝ)
-  set B : ℝ := (a₃ : ℝ) / (a₂ : ℝ)
-  have hA0 : 0 < A := div_pos ha₂' ha₁'
-  have hB0 : 0 < B := div_pos ha₃' ha₂'
-  have hreal : (y : ℝ) = (x : ℝ) / A + B * (z : ℝ) := by
-    have h1 : (a₁ : ℝ) * (x : ℝ) + (a₃ : ℝ) * (z : ℝ) = (a₂ : ℝ) * (y : ℝ) := by
-      have : a₁ * (x : ℤ) + a₃ * (z : ℤ) = a₂ * (y : ℤ) := by linarith
-      exact_mod_cast this
-    dsimp only [A, B]
-    field_simp [ne_of_gt ha₁', ne_of_gt ha₂']
-    linarith
-  have hgt_z : R ^ ((16 * (0 : ℤ) + 1 : ℤ) : ℝ) * (z : ℝ) < (y : ℝ) := by
-    have h1 : R ^ ((16 * (0 : ℤ) + 1 : ℤ) : ℝ) = R := by norm_num
-    rw [h1]
-    have hBz : R * (z : ℝ) ≤ B * (z : ℝ) := by gcongr
-    have hxA : 0 < (x : ℝ) / A := div_pos hx' hA0
-    linarith
-  have hb_z : (16 : ℤ) ≤ logBucket R y - logBucket R z := by
-    simpa using bucket_sub_ge_of_gt hR hy hz hyz hgt_z
-  have hz_bd : (z : ℝ) < R ^ (-15 : ℝ) * (y : ℝ) := by
-    simpa using lt_mul_inv_rpow_of_bucket_ge hR hy hz hb_z
-  have hbx_le : logBucket R x - logBucket R y ≤ 16 * (k : ℤ) := by
-    by_contra hgt
-    obtain ⟨q, hq⟩ := dvd_logBucket_sub hxy
-    have hge : 16 * ((k : ℤ) + 1) ≤ logBucket R x - logBucket R y := by omega
-    have hx_gt := ratio_gt_of_bucket_ge hR hx hy hge
-    have hrk : R ^ ((16 * ((k : ℤ) + 1) - 1 : ℤ) : ℝ) = R ^ (16 * k + 15) := by
-      rw [← Real.rpow_natCast]; congr 1; push_cast; ring
-    rw [hrk] at hx_gt
-    have hAx : A * (y : ℝ) < (x : ℝ) := lt_of_le_of_lt (by gcongr) hx_gt
-    have hlt_y : (x : ℝ) < (y : ℝ) * A := by
-      have hBz : 0 < B * (z : ℝ) := mul_pos hB0 hz'
-      exact (div_lt_iff₀ hA0).mp (by linarith)
-    linarith
-  have hx_lt : (x : ℝ) < R ^ (16 * k + 1) * (y : ℝ) := by
-    have h := ratio_lt_of_bucket_le hR hx hy hbx_le
-    have hrk : R ^ ((16 * (k : ℤ) + 1 : ℤ) : ℝ) = R ^ (16 * k + 1) := by
-      rw [← Real.rpow_natCast]; push_cast; rfl
-    rwa [hrk] at h
-  have hlt : (y : ℝ) < (R ^ (16 * k + 1) / A + B * R ^ (-15 : ℝ)) * (y : ℝ) := by
-    calc (y : ℝ) = (x : ℝ) / A + B * (z : ℝ) := hreal
-      _ < (R ^ (16 * k + 1) * (y : ℝ)) / A + B * (R ^ (-15 : ℝ) * (y : ℝ)) := by gcongr
-      _ = (R ^ (16 * k + 1) / A + B * R ^ (-15 : ℝ)) * (y : ℝ) := by ring
-  have hle : (R ^ (16 * k + 1) / A + B * R ^ (-15 : ℝ)) * (y : ℝ) ≤ 1 * (y : ℝ) := by gcongr
-  linarith
-
-/-- Logarithmic 16-colouring for `a₁ x₁ + a₃ x₃ = a₂ x₂` with `0 < a₁, a₂, a₃`, `a₂ / a₁ ≥ 7 / 4`,
-and `a₃ / a₂ ≥ 7 / 5`. -/
-theorem avoidsThree_arch_alternating_signs {a₁ a₂ a₃ : ℤ}
-    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (ha₃ : 0 < a₃)
-    (hA_int : 7 * a₁ ≤ 4 * a₂) (hB_int : 7 * a₂ ≤ 5 * a₃) :
-    AvoidsThree a₁ (-a₂) a₃ 16 := by
-  have ha₁' : (0 : ℝ) < a₁ := Int.cast_pos.mpr ha₁
-  have ha₂' : (0 : ℝ) < a₂ := Int.cast_pos.mpr ha₂
-  set A : ℝ := (a₂ : ℝ) / (a₁ : ℝ)
-  set B : ℝ := (a₃ : ℝ) / (a₂ : ℝ)
-  have hA_ge : (7 / 4 : ℝ) ≤ A := by
-    rw [le_div_iff₀ ha₁']
-    have : (7 : ℝ) * (a₁ : ℝ) ≤ (4 : ℝ) * (a₂ : ℝ) := by exact_mod_cast hA_int
-    linarith
-  have hB_ge : (7 / 5 : ℝ) ≤ B := by
-    rw [le_div_iff₀ ha₂']
-    have : (7 : ℝ) * (a₂ : ℝ) ≤ (5 : ℝ) * (a₃ : ℝ) := by exact_mod_cast hB_int
-    linarith
-  have hA1 : 1 < A := by linarith
-  have hA0 : 0 < A := by linarith
-  have hB1 : 1 < B := by linarith
-  have hB0 : 0 < B := by linarith
-  rcases le_total A B with hAB | hBA
-  · -- Lower ratio smaller than upper ratio: A ≤ B, with A ≥ 7 / 4
-    by_cases hB_small : B ≤ A ^ ((34 : ℝ) / 5)
-    · set R : ℝ := A ^ ((4 : ℝ) / 5)
-      have hR1 : 1 < R := Real.one_lt_rpow hA1 (by norm_num)
-      have hRA : A ≤ R ^ (15 : ℕ) := by
-        rw [← Real.rpow_natCast, ← Real.rpow_mul hA0.le]
-        calc A = A ^ (1 : ℝ) := (Real.rpow_one A).symm
-          _ ≤ A ^ ((4 : ℝ) / 5 * (15 : ℕ)) := Real.rpow_le_rpow_of_exponent_le hA1.le (by norm_num)
-      have hRB : R ^ (16 * (1 - 1) + 1) ≤ B := by
-        calc R ^ (16 * (1 - 1) + 1) = A ^ ((4 : ℝ) / 5) := by simp [R]
-          _ ≤ A ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hA1.le (by norm_num)
-          _ = A := Real.rpow_one A
-          _ ≤ B := hAB
-      refine avoidsThree_alternating_small_lower_ratio_of_params ha₁ ha₂ ha₃ (k := 1) hR1 le_rfl hRA hRB ?_
-      have h1 : R / A = A ^ (-(1 : ℝ) / 5) := by
-        rw [div_eq_mul_inv, ← Real.rpow_neg_one, ← Real.rpow_add hA0]; congr 1; norm_num
-      have h2 : B * R ^ ((1 - 16 * (1 : ℤ) : ℤ) : ℝ) ≤ ((7 / 4 : ℝ) ^ 5)⁻¹ := by
-        have hR15 : R ^ ((1 - 16 * (1 : ℤ) : ℤ) : ℝ) = A ^ (-12 : ℝ) := by
-          rw [← Real.rpow_mul hA0.le]; congr 1; norm_num
-        rw [hR15]
-        have hle5 : B * A ^ (-12 : ℝ) ≤ A ^ (-(5 : ℕ) : ℝ) := by
-          calc B * A ^ (-12 : ℝ) ≤ A ^ ((34 : ℝ) / 5) * A ^ (-12 : ℝ) := by gcongr
-            _ = A ^ ((34 : ℝ) / 5 + (-12 : ℝ)) := (Real.rpow_add hA0 _ _).symm
-            _ ≤ A ^ (-(5 : ℕ) : ℝ) := Real.rpow_le_rpow_of_exponent_le hA1.le (by norm_num)
-        rw [rpow_neg_nat_eq_inv_pow hA0.le] at hle5
-        exact le_trans hle5 (inv_anti₀ (by positivity) (pow_le_pow_left₀ (by norm_num) hA_ge 5))
-      have hm1 : A ^ (-(1 : ℝ) / 5) ≤ (7 / 4 : ℝ) ^ (-(1 : ℝ) / 5) :=
-        Real.rpow_le_rpow_of_nonpos (by norm_num) hA_ge (by norm_num)
-      have hn1 : (7 / 4 : ℝ) ^ (-(1 : ℝ) / 5) < 9 / 10 := by
-        simpa using inv_rpow_lt_of_one_lt (7 / 4) (9 / 10) 1 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      have hn2 : ((7 / 4 : ℝ) ^ 5)⁻¹ < 1 / 10 := by norm_num
-      dsimp only [A, B] at h1 h2
-      norm_num at h2 hn2 ⊢
-      linarith
-    · push Not at hB_small
-      set R₁ : ℝ := A ^ ((2 : ℝ) / 5)
-      set R₂ : ℝ := A ^ ((4 : ℝ) / 5)
-      have hR₁_gt1 : 1 < R₁ := Real.one_lt_rpow hA1 (by norm_num)
-      have hR₁₂ : R₁ ≤ R₂ := Real.rpow_le_rpow_of_exponent_le hA1.le (by norm_num)
-      have hR₁_17 : R₁ ^ (17 : ℕ) = A ^ ((34 : ℝ) / 5) := by
-        rw [← Real.rpow_natCast, ← Real.rpow_mul hA0.le]; congr 1; norm_num
-      have hoverlap : R₁ ^ (17 + 16) ≤ R₂ ^ (17 : ℕ) := by
-        rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hA0.le, ← Real.rpow_mul hA0.le]
-        exact Real.rpow_le_rpow_of_exponent_le hA1.le (by norm_num)
-      obtain ⟨j, hj_lo, hj_hi⟩ := exists_covering_step hR₁_gt1 hR₁₂ hoverlap (by rwa [hR₁_17])
-      set k : ℕ := j + 2
-      set s : ℕ := 16 * (k - 1) + 1
-      have hs_eq : s = 17 + 16 * j := by omega
-      have hs_pos : (0 : ℝ) < (s : ℝ) := Nat.cast_pos.mpr (by omega)
-      set R : ℝ := B ^ (1 / (s : ℝ))
-      have hRs : R ^ s = B := by
-        rw [← Real.rpow_natCast, ← Real.rpow_mul hB0.le, one_div_mul_cancel hs_pos.ne',
-          Real.rpow_one]
-      have hR_ge_R₁ : R₁ ≤ R := by
-        by_contra hlt; push Not at hlt
-        have : R ^ s < R₁ ^ s := pow_lt_pow_left₀ hlt (Real.rpow_nonneg hB0.le _) (by omega)
-        rw [hRs, hs_eq] at this; linarith
-      have hR_le_R₂ : R ≤ R₂ := by
-        by_contra hgt; push Not at hgt
-        have : R₂ ^ s < R ^ s := pow_lt_pow_left₀ hgt (by linarith) (by omega)
-        rw [hRs, hs_eq] at this; linarith
-      have hR1 : 1 < R := lt_of_lt_of_le hR₁_gt1 hR_ge_R₁
-      have hR0 : 0 < R := by linarith
-      have hRA : A ≤ R ^ (15 : ℕ) := by
-        have h1 : A ≤ R₁ ^ (15 : ℕ) := by
-          rw [← Real.rpow_natCast, ← Real.rpow_mul hA0.le]
-          calc A = A ^ (1 : ℝ) := (Real.rpow_one A).symm
-            _ ≤ A ^ ((2 : ℝ) / 5 * (15 : ℕ)) := Real.rpow_le_rpow_of_exponent_le hA1.le (by norm_num)
-        exact le_trans h1 (pow_le_pow_left₀ (by linarith) hR_ge_R₁ 15)
-      refine avoidsThree_alternating_small_lower_ratio_of_params ha₁ ha₂ ha₃ (k := k) hR1 (by omega) hRA
-        (by rw [hRs]) ?_
-      have hterm2 : B * R ^ ((1 - 16 * (k : ℤ) : ℤ) : ℝ) = R ^ (-14 : ℝ) := by
-        rw [← hRs, ← Real.rpow_natCast, ← Real.rpow_add hR0]
-        congr 1
-        have : (s : ℤ) + (1 - 16 * (k : ℤ)) = -14 := by omega
-        exact_mod_cast this
-      rw [hterm2]
-      have h1 : R / A ≤ (7 / 4 : ℝ) ^ (-(1 : ℝ) / 5) := by
-        have ha : R / A ≤ R₂ / A := div_le_div_of_nonneg_right hR_le_R₂ hA0.le
-        have hb : R₂ / A = A ^ (-(1 : ℝ) / 5) := by
-          rw [div_eq_mul_inv, ← Real.rpow_neg_one, ← Real.rpow_add hA0]; congr 1; norm_num
-        exact le_trans (by rwa [hb] at ha)
-          (Real.rpow_le_rpow_of_nonpos (by norm_num) hA_ge (by norm_num))
-      have h2 : R ^ (-14 : ℝ) ≤ ((7 / 4 : ℝ) ^ 5)⁻¹ := by
-        have ha : R ^ (-14 : ℝ) ≤ R₁ ^ (-14 : ℝ) :=
-          Real.rpow_le_rpow_of_nonpos (by linarith) hR_ge_R₁ (by norm_num)
-        have hb : R₁ ^ (-14 : ℝ) ≤ A ^ (-(5 : ℕ) : ℝ) := by
-          rw [← Real.rpow_mul hA0.le]
-          exact Real.rpow_le_rpow_of_exponent_le hA1.le (by norm_num)
-        rw [rpow_neg_nat_eq_inv_pow hA0.le] at hb
-        exact le_trans (le_trans ha hb) (inv_anti₀ (by positivity) (pow_le_pow_left₀ (by norm_num) hA_ge 5))
-      have hn1 : (7 / 4 : ℝ) ^ (-(1 : ℝ) / 5) < 9 / 10 := by
-        simpa using inv_rpow_lt_of_one_lt (7 / 4) (9 / 10) 1 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      have hn2 : ((7 / 4 : ℝ) ^ 5)⁻¹ < 1 / 10 := by norm_num
-      dsimp only [A] at h1
-      linarith
-  · -- Upper ratio smaller than lower ratio: B ≤ A, with B ≥ 7 / 5
-    by_cases hA_1 : A ≤ B ^ (2 : ℕ)
-    · set R : ℝ := B ^ ((1 : ℝ) / 2)
-      have hR1 : 1 < R := Real.one_lt_rpow hB1 (by norm_num)
-      have hRB : R ≤ B := by
-        calc R = B ^ ((1 : ℝ) / 2) := rfl
-          _ ≤ B ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hB1.le (by norm_num)
-          _ = B := Real.rpow_one B
-      have hRA : A ≤ R ^ (16 * 0 + 15) := by
-        have h1 : B ^ (2 : ℕ) ≤ R ^ (15 : ℕ) := by
-          rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hB0.le]
-          exact Real.rpow_le_rpow_of_exponent_le hB1.le (by norm_num)
-        exact le_trans hA_1 (by simpa using h1)
-      refine avoidsThree_alternating_small_upper_ratio_of_params ha₁ ha₂ ha₃ (k := 0) hR1 hRB hRA ?_
-      have h1 : R ^ (16 * 0 + 1) / A ≤ (7 / 5 : ℝ) ^ (-(1 : ℝ) / 2) := by
-        have ha : R ^ (16 * 0 + 1) / A ≤ B ^ (-(1 : ℝ) / 2) := by
-          calc R ^ (16 * 0 + 1) / A = R / A := by simp
-            _ ≤ R / B := div_le_div_of_nonneg_left (by linarith) hB0 hBA
-            _ = B ^ (-(1 : ℝ) / 2) := by
-                rw [div_eq_mul_inv, ← Real.rpow_neg_one, ← Real.rpow_add hB0]; congr 1; norm_num
-        exact le_trans ha (Real.rpow_le_rpow_of_nonpos (by norm_num) hB_ge (by norm_num))
-      have h2 : B * R ^ (-15 : ℝ) ≤ ((7 / 5 : ℝ) ^ 6)⁻¹ := by
-        have ha : B * R ^ (-15 : ℝ) ≤ B ^ (-(6 : ℕ) : ℝ) := by
-          rw [← Real.rpow_mul hB0.le]
-          calc B * B ^ ((1 : ℝ) / 2 * (-15 : ℝ))
-              = B ^ (1 : ℝ) * B ^ ((1 : ℝ) / 2 * (-15 : ℝ)) := by rw [Real.rpow_one]
-            _ = B ^ (1 + (1 : ℝ) / 2 * (-15 : ℝ)) := (Real.rpow_add hB0 _ _).symm
-            _ ≤ B ^ (-(6 : ℕ) : ℝ) := Real.rpow_le_rpow_of_exponent_le hB1.le (by norm_num)
-        rw [rpow_neg_nat_eq_inv_pow hB0.le] at ha
-        exact le_trans ha (inv_anti₀ (by positivity) (pow_le_pow_left₀ (by norm_num) hB_ge 6))
-      have hn1 : (7 / 5 : ℝ) ^ (-(1 : ℝ) / 2) < 6 / 7 := by
-        simpa using inv_rpow_lt_of_one_lt (7 / 5) (6 / 7) 1 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      have hn2 : ((7 / 5 : ℝ) ^ 6)⁻¹ < 1 / 7 := by norm_num
-      dsimp only [A, B] at h1 h2
-      linarith
-    · push Not at hA_1
-      by_cases hA_2 : A ≤ B ^ ((45 : ℝ) / 4)
-      · set R : ℝ := B ^ ((3 : ℝ) / 4)
-        have hR1 : 1 < R := Real.one_lt_rpow hB1 (by norm_num)
-        have hRB : R ≤ B := by
-          calc R = B ^ ((3 : ℝ) / 4) := rfl
-            _ ≤ B ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hB1.le (by norm_num)
-            _ = B := Real.rpow_one B
-        have hRA : A ≤ R ^ (16 * 0 + 15) := by
-          have h1 : R ^ (15 : ℕ) = B ^ ((45 : ℝ) / 4) := by
-            rw [← Real.rpow_natCast, ← Real.rpow_mul hB0.le]; congr 1; norm_num
-          simpa [h1] using hA_2
-        refine avoidsThree_alternating_small_upper_ratio_of_params ha₁ ha₂ ha₃ (k := 0) hR1 hRB hRA ?_
-        have h1 : R ^ (16 * 0 + 1) / A ≤ (7 / 5 : ℝ) ^ (-(5 : ℝ) / 4) := by
-          have ha : R ^ (16 * 0 + 1) / A ≤ B ^ (-(5 : ℝ) / 4) := by
-            calc R ^ (16 * 0 + 1) / A = R / A := by simp
-              _ ≤ R / B ^ (2 : ℕ) := div_le_div_of_nonneg_left (by linarith) (pow_pos hB0 2) hA_1.le
-              _ = B ^ (-(5 : ℝ) / 4) := by
-                  rw [div_eq_mul_inv, ← Real.rpow_natCast, ← Real.rpow_neg hB0.le,
-                    ← Real.rpow_add hB0]
-                  congr 1; norm_num
-          exact le_trans ha (Real.rpow_le_rpow_of_nonpos (by norm_num) hB_ge (by norm_num))
-        have h2 : B * R ^ (-15 : ℝ) ≤ ((7 / 5 : ℝ) ^ 5)⁻¹ := by
-          have ha : B * R ^ (-15 : ℝ) ≤ B ^ (-(5 : ℕ) : ℝ) := by
-            rw [← Real.rpow_mul hB0.le]
-            calc B * B ^ ((3 : ℝ) / 4 * (-15 : ℝ))
-                = B ^ (1 : ℝ) * B ^ ((3 : ℝ) / 4 * (-15 : ℝ)) := by rw [Real.rpow_one]
-              _ = B ^ (1 + (3 : ℝ) / 4 * (-15 : ℝ)) := (Real.rpow_add hB0 _ _).symm
-              _ ≤ B ^ (-(5 : ℕ) : ℝ) := Real.rpow_le_rpow_of_exponent_le hB1.le (by norm_num)
-          rw [rpow_neg_nat_eq_inv_pow hB0.le] at ha
-          exact le_trans ha (inv_anti₀ (by positivity) (pow_le_pow_left₀ (by norm_num) hB_ge 5))
-        have hn1 : (7 / 5 : ℝ) ^ (-(5 : ℝ) / 4) < 3 / 4 :=
-          inv_rpow_lt_of_one_lt (7 / 5) (3 / 4) 5 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-        have hn2 : ((7 / 5 : ℝ) ^ 5)⁻¹ < 1 / 4 := by norm_num
-        dsimp only [A, B] at h1 h2
-        linarith
-      · push Not at hA_2
-        set R₁ : ℝ := B ^ ((45 : ℝ) / 124)
-        set R₂ : ℝ := B ^ ((3 : ℝ) / 4)
-        have hR₁_gt1 : 1 < R₁ := Real.one_lt_rpow hB1 (by norm_num)
-        have hR₁₂ : R₁ ≤ R₂ := Real.rpow_le_rpow_of_exponent_le hB1.le (by norm_num)
-        have hR₁_31 : R₁ ^ (31 : ℕ) = B ^ ((45 : ℝ) / 4) := by
-          rw [← Real.rpow_natCast, ← Real.rpow_mul hB0.le]; congr 1; norm_num
-        have hoverlap : R₁ ^ (31 + 16) ≤ R₂ ^ (31 : ℕ) := by
-          rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hB0.le,
-            ← Real.rpow_mul hB0.le]
-          exact Real.rpow_le_rpow_of_exponent_le hB1.le (by norm_num)
-        obtain ⟨j, hj_lo, hj_hi⟩ := exists_covering_step hR₁_gt1 hR₁₂ hoverlap (by rwa [hR₁_31])
-        set k : ℕ := j + 1
-        set s : ℕ := 16 * k + 15
-        have hs_eq : s = 31 + 16 * j := by omega
-        have hs_pos : (0 : ℝ) < (s : ℝ) := Nat.cast_pos.mpr (by omega)
-        set R : ℝ := A ^ (1 / (s : ℝ))
-        have hRs : R ^ s = A := by
-          rw [← Real.rpow_natCast, ← Real.rpow_mul hA0.le, one_div_mul_cancel hs_pos.ne',
-            Real.rpow_one]
-        have hR_ge_R₁ : R₁ ≤ R := by
-          by_contra hlt; push Not at hlt
-          have : R ^ s < R₁ ^ s := pow_lt_pow_left₀ hlt (Real.rpow_nonneg hA0.le _) (by omega)
-          rw [hRs, hs_eq] at this; linarith
-        have hR_le_R₂ : R ≤ R₂ := by
-          by_contra hgt; push Not at hgt
-          have : R₂ ^ s < R ^ s := pow_lt_pow_left₀ hgt (by linarith) (by omega)
-          rw [hRs, hs_eq] at this; linarith
-        have hR1 : 1 < R := lt_of_lt_of_le hR₁_gt1 hR_ge_R₁
-        have hR0 : 0 < R := by linarith
-        have hR₂_le_B : R₂ ≤ B := by
-          calc R₂ = B ^ ((3 : ℝ) / 4) := rfl
-            _ ≤ B ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hB1.le (by norm_num)
-            _ = B := Real.rpow_one B
-        refine avoidsThree_alternating_small_upper_ratio_of_params ha₁ ha₂ ha₃ (k := k) hR1
-          (le_trans hR_le_R₂ hR₂_le_B) (by rw [hRs]) ?_
-        have hterm1 : R ^ (16 * k + 1) / A = R ^ (-14 : ℝ) := by
-          have hRs' : A = R ^ (16 * k + 1) * R ^ (14 : ℕ) := by
-            rw [← hRs, show s = (16 * k + 1) + 14 by omega, pow_add]
-          rw [hRs', div_mul_eq_div_div, div_self (pow_ne_zero _ hR0.ne'), one_div,
-            show (-14 : ℝ) = -((14 : ℕ) : ℝ) by norm_num, rpow_neg_nat_eq_inv_pow hR0.le]
-        rw [hterm1]
-        have h1 : R ^ (-14 : ℝ) ≤ ((7 / 5 : ℝ) ^ 5)⁻¹ := by
-          have ha : R ^ (-14 : ℝ) ≤ R₁ ^ (-14 : ℝ) :=
-            Real.rpow_le_rpow_of_nonpos (by linarith) hR_ge_R₁ (by norm_num)
-          have hb : R₁ ^ (-14 : ℝ) ≤ B ^ (-(5 : ℕ) : ℝ) := by
-            rw [← Real.rpow_mul hB0.le]
-            exact Real.rpow_le_rpow_of_exponent_le hB1.le (by norm_num)
-          rw [rpow_neg_nat_eq_inv_pow hB0.le] at hb
-          exact le_trans (le_trans ha hb) (inv_anti₀ (by positivity) (pow_le_pow_left₀ (by norm_num) hB_ge 5))
-        have h2 : B * R ^ (-15 : ℝ) ≤ ((7 / 5 : ℝ) ^ 4)⁻¹ := by
-          have ha : R ^ (-15 : ℝ) ≤ R₁ ^ (-15 : ℝ) :=
-            Real.rpow_le_rpow_of_nonpos (by linarith) hR_ge_R₁ (by norm_num)
-          have hb : B * R₁ ^ (-15 : ℝ) ≤ B ^ (-(4 : ℕ) : ℝ) := by
-            rw [← Real.rpow_mul hB0.le]
-            calc B * B ^ ((45 : ℝ) / 124 * (-15 : ℝ))
-                = B ^ (1 : ℝ) * B ^ ((45 : ℝ) / 124 * (-15 : ℝ)) := by rw [Real.rpow_one]
-              _ = B ^ (1 + (45 : ℝ) / 124 * (-15 : ℝ)) := (Real.rpow_add hB0 _ _).symm
-              _ ≤ B ^ (-(4 : ℕ) : ℝ) := Real.rpow_le_rpow_of_exponent_le hB1.le (by norm_num)
-          rw [rpow_neg_nat_eq_inv_pow hB0.le] at hb
-          have hc_le : B * R ^ (-15 : ℝ) ≤ B * R₁ ^ (-15 : ℝ) := by gcongr
-          exact le_trans (le_trans hc_le hb) (inv_anti₀ (by positivity) (pow_le_pow_left₀ (by norm_num) hB_ge 4))
-        have hnum : ((7 / 5 : ℝ) ^ 5)⁻¹ + ((7 / 5 : ℝ) ^ 4)⁻¹ ≤ 1 := by norm_num
+    by_cases hD13 : D ≤ 13 / 10
+    · exact avoidsThree_two_pos_interval ha₁ ha₂ hc h₁₂
+        (d_lo := 5 / 4) (d_hi := 13 / 10) (q_lo := 21 / 200) (b_hi := 30)
+        (r_lo := 59 / 50) (r_hi := 32 / 25)
+        (by norm_num) hD_ge hD13 hB0 (by norm_num) (by norm_num)
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    · push Not at hD13
+      by_cases hD75 : D ≤ 7 / 5
+      · exact avoidsThree_two_pos_interval ha₁ ha₂ hc h₁₂
+          (d_lo := 13 / 10) (d_hi := 7 / 5) (q_lo := 61 / 500) (b_hi := 24)
+          (r_lo := 61 / 50) (r_hi := 63 / 50)
+          (by norm_num) hD13.le hD75 hB0 (by norm_num) (by norm_num)
+          (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+          (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+          (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      · -- D > 7/5 and B > D^11: immediately killed by prod(3, 4)!
+        push Not at hD75
+        have h₁c : a₁ < c := by
+          have h1 : (a₁ : ℝ) + (a₂ : ℝ) < (c : ℝ) := (one_lt_div hsum_pos).mp hD1
+          have : (a₁ : ℝ) < (c : ℝ) := by linarith
+          exact_mod_cast this
+        have h₂c : a₂ < c := by
+          have h1 : (a₁ : ℝ) + (a₂ : ℝ) < (c : ℝ) := (one_lt_div hsum_pos).mp hD1
+          have : (a₂ : ℝ) < (c : ℝ) := by linarith
+          exact_mod_cast this
+        refine avoidsThree_prod34_two_pos_one_neg ha₁ ha₂ hc h₁c h₂c ?_
+        have hA_gt : (7 / 5 : ℝ) < A := lt_trans hD75 (div_lt_div_of_pos_left hc' ha₂' (by linarith))
+        have hs_ge : (1000 / 846 : ℝ) ≤ Real.sqrt A := by
+          rw [Real.le_sqrt (by norm_num) (by linarith)]
+          linarith [show ((1000 / 846 : ℝ) ^ 2) ≤ 7 / 5 by norm_num]
+        have hinv_le : (Real.sqrt A)⁻¹ ≤ 846 / 1000 := by
+          have h1 := inv_anti₀ (by norm_num : (0 : ℝ) < 1000 / 846) hs_ge
+          linarith [show (1000 / 846 : ℝ)⁻¹ = 846 / 1000 by norm_num]
+        have hB_ge : (7 / 5 : ℝ) ^ (11 : ℕ) ≤ B :=
+          le_trans (pow_le_pow_left₀ (by norm_num) hD75.le 11) hB0.le
+        have hq_le : (154 / 1000 : ℝ) ≤ 1 - (Real.sqrt A)⁻¹ := by linarith
+        have hprod_le : ((7 / 5 : ℝ) ^ (11 : ℕ)) ^ 2 * (154 / 1000 : ℝ) ^ 3 ≤
+            B ^ 2 * (1 - (Real.sqrt A)⁻¹) ^ 3 := by gcongr
+        have hnum : (1 : ℝ) ≤ ((7 / 5 : ℝ) ^ (11 : ℕ)) ^ 2 * (154 / 1000 : ℝ) ^ 3 := by norm_num
+        dsimp only [A, B] at hprod_le
         linarith
 
 end TruthMines.RadoBoundedness
