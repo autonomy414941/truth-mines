@@ -13,3 +13,4 @@ import TruthMines.RadoBoundedness.Questions
 import TruthMines.PostnikovStanley.Questions
 import TruthMines.KaryLegendrePairs.Questions
 import TruthMines.VossCycles.Questions
+import TruthMines.PermRootParity.Questions
