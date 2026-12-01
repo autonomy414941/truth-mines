@@ -737,7 +737,7 @@ wp-hartmanis-stearns-conjecture,Wikipedia list (not formalized),Hartmanis–Stea
 wp-hermite-s-problem,Wikipedia list (not formalized),Hermite's problem,Number Theory,https://en.wikipedia.org/wiki/Hermite's_problem,solved,lefttosolve2/open-math-agents
 wp-hilbert-arnold-problem,Wikipedia list (not formalized),Hilbert–Arnold problem,Dynamical Systems,https://en.wikipedia.org/wiki/Hilbert–Arnold_problem,,lefttosolve2/open-math-agents
 wp-hilbert-polya-conjecture,Wikipedia list (not formalized),Hilbert–Pólya conjecture,Number Theory,https://en.wikipedia.org/wiki/Hilbert–Pólya_conjecture,solved,lefttosolve2/open-math-agents
-wp-hilbert-s-12th-problem,Wikipedia list (not formalized),Hilbert's 12th problem,Number Theory,https://en.wikipedia.org/wiki/Hilbert's_twelfth_problem,,lefttosolve2/open-math-agents
+wp-hilbert-s-12th-problem,Wikipedia list (not formalized),Hilbert's 12th problem,Number Theory,https://en.wikipedia.org/wiki/Hilbert's_twelfth_problem,claimed,lefttosolve2/open-math-agents
 wp-hilbert-s-9th-problem,Wikipedia list (not formalized),Hilbert's 9th problem,Number Theory,https://en.wikipedia.org/wiki/Hilbert's_ninth_problem,,lefttosolve2/open-math-agents
 wp-hilbert-s-fifteenth-problem,Wikipedia list (not formalized),Hilbert's fifteenth problem,General Algebra,https://en.wikipedia.org/wiki/Hilbert's_fifteenth_problem,,lefttosolve2/open-math-agents
 wp-hilbert-s-sixteenth-problem,Wikipedia list (not formalized),Hilbert's sixteenth problem,General Algebra,https://en.wikipedia.org/wiki/Hilbert's_sixteenth_problem,,lefttosolve2/open-math-agents
@@ -844,7 +844,7 @@ wp-solving-the-happy-ending-problem-for-arbitrary-n,Wikipedia list (not formaliz
 wp-spectral-gap-conjecture,Wikipedia list (not formalized),Spectral gap conjecture,Ergodic Theory,https://en.wikipedia.org/wiki/Spectral_gap_conjecture,,lefttosolve2/open-math-agents
 wp-sphere-packing,Wikipedia list (not formalized),"Densest sphere packings in dimensions other than 1, 2, 3, 8 and 24",Convex & Discrete Geometry,https://en.wikipedia.org/wiki/Sphere_packing,,lefttosolve2/open-math-agents
 wp-spherical-bernstein-s-problem-a-generalization-of-bernstein-s-problem,Wikipedia list (not formalized),"Spherical Bernstein's problem, a generalization of Bernstein's problem",Differential Geometry,https://en.wikipedia.org/wiki/spherical_Bernstein's_problem,,lefttosolve2/open-math-agents
-wp-square-packing-in-a-square,Wikipedia list (not formalized),Square packing in a square,Convex & Discrete Geometry,https://en.wikipedia.org/wiki/Square_packing_in_a_square,,lefttosolve2/open-math-agents
+wp-square-packing-in-a-square,Wikipedia list (not formalized),Square packing in a square,Convex & Discrete Geometry,https://en.wikipedia.org/wiki/Square_packing_in_a_square,claimed,lefttosolve2/open-math-agents
 wp-stable-field-conjecture,Wikipedia list (not formalized),Stable field conjecture,Logic & Foundations,https://en.wikipedia.org/wiki/Stable_theory,,lefttosolve2/open-math-agents
 wp-strong-papadimitriou-ratajczak-conjecture,Wikipedia list (not formalized),Strong Papadimitriou–Ratajczak conjecture,Combinatorics,https://en.wikipedia.org/wiki/Greedy_embedding#Planar_graphs,,lefttosolve2/open-math-agents
 wp-strongly-regular,Wikipedia list (not formalized),Strongly regular geodetic graphs,Combinatorics,https://en.wikipedia.org/wiki/strongly_regular_graph,,lefttosolve2/open-math-agents
@@ -903,3 +903,99 @@ wp-zariski-lipman-conjecture,Wikipedia list (not formalized),Zariski–Lipman co
 wp-zauner-s-conjecture,Wikipedia list (not formalized),Zauner's conjecture,Operator Theory,https://en.wikipedia.org/wiki/SIC-POVM#Zauner's_conjecture,,lefttosolve2/open-math-agents
 wp-zeeman-conjecture,Wikipedia list (not formalized),Zeeman conjecture,General Topology,https://en.wikipedia.org/wiki/Zeeman_conjecture,,lefttosolve2/open-math-agents
 wp-zilber-pink-conjecture,Wikipedia list (not formalized),Zilber–Pink conjecture,Number Theory,https://en.wikipedia.org/wiki/Zilber–Pink_conjecture,,lefttosolve2/open-math-agents
+arxiv-2611.13664,arXiv recent open problems,Convex monohedral tilings: a sharp neighbor bound and rigidity in the equality case,math.MG,https://arxiv.org/abs/2611.13664,,arxiv.org
+arxiv-2611.14137,arXiv recent open problems,Integrability of the horizontal mean curvature near characteristic points in the Heisenberg group,math.DG,https://arxiv.org/abs/2611.14137,,arxiv.org
+arxiv-2611.14313,arXiv recent open problems,Rectifiable measures in Ahlfors regular spaces: endpoint constructions,math.MG,https://arxiv.org/abs/2611.14313,,arxiv.org
+arxiv-2611.15599,arXiv recent open problems,Covering numbers of metric spaces,math.MG,https://arxiv.org/abs/2611.15599,,arxiv.org
+arxiv-2611.15708,arXiv recent open problems,Ideal polyhedral surfaces with prescribed cusped hyperbolic metric and their degeneration,math.GT,https://arxiv.org/abs/2611.15708,,arxiv.org
+arxiv-2611.15783,arXiv recent open problems,A Linear-Time Construction on $\mathbb{S}^2$ Achieving a Sublinear Energy Gap on Smale's Seventh Problem,cs.CG,https://arxiv.org/abs/2611.15783,,arxiv.org
+arxiv-2611.15996,arXiv recent open problems,"The Levitt--Yoccoz gasket: dynamics, Hausdorff dimension and norm exponent",math.DS,https://arxiv.org/abs/2611.15996,,arxiv.org
+arxiv-2611.19666,arXiv recent open problems,Lau's Fixed Point Problem for Elementary Amenable Groups and Finite Left Amenable Semigroups,math.FA,https://arxiv.org/abs/2611.19666,,arxiv.org
+arxiv-2611.19678,arXiv recent open problems,$\ell^p$-Busemann space and the coarse Novikov conjecture,math.KT,https://arxiv.org/abs/2611.19678,,arxiv.org
+arxiv-2611.20477,arXiv recent open problems,Tangent lengths and invariants of Poncelet polygons between two circles,math.MG,https://arxiv.org/abs/2611.20477,,arxiv.org
+arxiv-2611.21894,arXiv recent open problems,"Permutation groups, derangements and connections",math.GR,https://arxiv.org/abs/2611.21894,,arxiv.org
+arxiv-2611.22182,arXiv recent open problems,On Contractibility of Geometric Joins,math.MG,https://arxiv.org/abs/2611.22182,,arxiv.org
+arxiv-2611.24923,arXiv recent open problems,Unique determination of ellipsoids by their intrinsic volumes,math.MG,https://arxiv.org/abs/2611.24923,,arxiv.org
+arxiv-2611.25164,arXiv recent open problems,Convexity is overrated: Shortest paths on 4-polytopes are hard to compute,cs.CG,https://arxiv.org/abs/2611.25164,,arxiv.org
+arxiv-2611.25516,arXiv recent open problems,Rational Designs and Prouhet--Tarry--Escott Problems,math.CO,https://arxiv.org/abs/2611.25516,,arxiv.org
+arxiv-2611.25886,arXiv recent open problems,Finite groups with a fixed-point-free automorphism satisfying an irreducible identity,math.GR,https://arxiv.org/abs/2611.25886,,arxiv.org
+arxiv-2611.27275,arXiv recent open problems,On the Delandtsheer Conjecture,math.CO,https://arxiv.org/abs/2611.27275,,arxiv.org
+arxiv-2611.29073,arXiv recent open problems,"Moore spaces, polyhedral products, and positive scalar curvature",math.GT,https://arxiv.org/abs/2611.29073,,arxiv.org
+arxiv-2611.29323,arXiv recent open problems,Sharp Volume Contraction of a Centrally Cut John Ellipsoid,math.MG,https://arxiv.org/abs/2611.29323,,arxiv.org
+arxiv-2611.29469,arXiv recent open problems,Almost-Isometric Embeddings of Graphs into Riemannian Manifolds,cs.IT,https://arxiv.org/abs/2611.29469,,arxiv.org
+arxiv-2611.29482,arXiv recent open problems,Berkovich's conjecture on noninner automorphisms of order $p$,math.GR,https://arxiv.org/abs/2611.29482,,arxiv.org
+arxiv-2611.29601,arXiv recent open problems,An example of a non-commutative division ring with abelian maximal subgroups,math.RA,https://arxiv.org/abs/2611.29601,,arxiv.org
+arxiv-2611.30144,arXiv recent open problems,Maximal sections of the cube,math.MG,https://arxiv.org/abs/2611.30144,solved,arxiv.org
+arxiv-2611.32160,arXiv recent open problems,Poisson Statistics for Values of Binary Quadratic Forms in Short Intervals,math.NT,https://arxiv.org/abs/2611.32160,,arxiv.org
+arxiv-2611.32334,arXiv recent open problems,Hadwiger's Covering Conjecture in Three Dimensions,math.MG,https://arxiv.org/abs/2611.32334,,arxiv.org
+arxiv-2611.32607,arXiv recent open problems,Sparse Additive Spanners and the Cost Spectra of Group Actions,math.GR,https://arxiv.org/abs/2611.32607,,arxiv.org
+arxiv-2611.32713,arXiv recent open problems,Dobrowolski-type lower bounds for canonical heights of polynomials of Frobenius type,math.NT,https://arxiv.org/abs/2611.32713,,arxiv.org
+arxiv-2611.32862,arXiv recent open problems,On the Fujii conjectures,math.NT,https://arxiv.org/abs/2611.32862,,arxiv.org
+arxiv-2611.32977,arXiv recent open problems,On Presburger Arithmetic Expanded with Prime Numbers,cs.LO,https://arxiv.org/abs/2611.32977,,arxiv.org
+arxiv-2611.33116,arXiv recent open problems,Brauer classes of representations of division algebras and their Langlands parameters,math.RT,https://arxiv.org/abs/2611.33116,solved,arxiv.org
+arxiv-2611.33349,arXiv recent open problems,Stark units and cyclotomic Iwasawa theory over complex cubic fields,math.NT,https://arxiv.org/abs/2611.33349,,arxiv.org
+arxiv-2611.33667,arXiv recent open problems,Symmetric identities and determinants for matrices composed of Legendre symbols,math.NT,https://arxiv.org/abs/2611.33667,,arxiv.org
+arxiv-2611.33780,arXiv recent open problems,Sections and Constant Fields of Postcritically Finite Rational Maps,math.DS,https://arxiv.org/abs/2611.33780,,arxiv.org
+arxiv-2611.33908,arXiv recent open problems,The Brauer--Manin obstruction to weak approximation on a constant K3 surface,math.AG,https://arxiv.org/abs/2611.33908,,arxiv.org
+arxiv-2611.33932,arXiv recent open problems,$99.99\%$ of cubic surfaces have a rational point,math.NT,https://arxiv.org/abs/2611.33932,,arxiv.org
+arxiv-2611.33966,arXiv recent open problems,PatternMiner: Automated Mathematical Discovery Through LLM-Guided Training and Interpretation of Small Models,cs.AI,https://arxiv.org/abs/2611.33966,,arxiv.org
+arxiv-2611.34038,arXiv recent open problems,"On pseudo-null Iwasawa modules, restricted ramification, and Non-freeness Conjecture over a quartic CM-field",math.NT,https://arxiv.org/abs/2611.34038,,arxiv.org
+arxiv-2611.34167,arXiv recent open problems,A general upper bound on broadcast function ${B(n)}$ using Kn{ö}del graph,math.CO,https://arxiv.org/abs/2611.34167,,arxiv.org
+arxiv-2611.34180,arXiv recent open problems,A note on characterization of S4 x C2^n,math.GR,https://arxiv.org/abs/2611.34180,,arxiv.org
+arxiv-2611.34371,arXiv recent open problems,On some problems regarding a group-theoretical generalization of the Gauss formula,math.GR,https://arxiv.org/abs/2611.34371,,arxiv.org
+arxiv-2611.34497,arXiv recent open problems,The inductive Galois-McKay conjecture for groups of Lie type C,math.RT,https://arxiv.org/abs/2611.34497,,arxiv.org
+arxiv-2611.34528,arXiv recent open problems,On infinite torsion of abelian varieties over large algebraic fields of positive characteristic,math.NT,https://arxiv.org/abs/2611.34528,,arxiv.org
+arxiv-2611.34633,arXiv recent open problems,Spectral reciprocity for reductive groups,math.RT,https://arxiv.org/abs/2611.34633,,arxiv.org
+arxiv-2611.34704,arXiv recent open problems,On the equivariant Heegner point main conjecture and refined conjectures of Birch-Swinnerton-Dyer type,math.NT,https://arxiv.org/abs/2611.34704,,arxiv.org
+arxiv-2611.34710,arXiv recent open problems,Toward a human-friendly proof of a polynomial bound for the Directed Grid Theorem,math.CO,https://arxiv.org/abs/2611.34710,,arxiv.org
+arxiv-2611.34727,arXiv recent open problems,Tensor products of finite groups without compatibility conditions are finite,math.GR,https://arxiv.org/abs/2611.34727,,arxiv.org
+arxiv-2611.34793,arXiv recent open problems,The type I conjecture for locally compact groups acting on trees,math.GR,https://arxiv.org/abs/2611.34793,,arxiv.org
+arxiv-2611.34837,arXiv recent open problems,The Vinogradov system in finite fields and two-source extractors with arbitrarily small min-entropy rate,math.CO,https://arxiv.org/abs/2611.34837,,arxiv.org
+arxiv-2611.35194,arXiv recent open problems,More than $2^d$ neighbourly simplices in $\mathbb R^d$,math.CO,https://arxiv.org/abs/2611.35194,,arxiv.org
+arxiv-2611.35291,arXiv recent open problems,Special Smith forms of the meander and chromatic-join matrices,math.CO,https://arxiv.org/abs/2611.35291,,arxiv.org
+arxiv-2611.35340,arXiv recent open problems,Fontaine operators and Vinberg semigroups,math.NT,https://arxiv.org/abs/2611.35340,,arxiv.org
+arxiv-2611.35364,arXiv recent open problems,Arithmetic of Jacobi polynomials,math.NT,https://arxiv.org/abs/2611.35364,,arxiv.org
+arxiv-2611.35378,arXiv recent open problems,"On the number of triangles in $K_{1,2,2}$-free graphs",math.CO,https://arxiv.org/abs/2611.35378,,arxiv.org
+arxiv-2611.35480,arXiv recent open problems,On $Q$-Polynomial Graphs and Entrywise Closure of Their Adjacency Algebras,math.CO,https://arxiv.org/abs/2611.35480,,arxiv.org
+arxiv-2611.35499,arXiv recent open problems,On Support Enumerators of Polymatroids,math.CO,https://arxiv.org/abs/2611.35499,,arxiv.org
+arxiv-2611.35699,arXiv recent open problems,The $\mathbb{Q}$-gonality of $X_1(p)$ is not always attained by a modular unit,math.NT,https://arxiv.org/abs/2611.35699,,arxiv.org
+arxiv-2611.35742,arXiv recent open problems,Ternary expansions of $2^n$,math.NT,https://arxiv.org/abs/2611.35742,,arxiv.org
+arxiv-2611.35746,arXiv recent open problems,The generalized Turán number for K3 in graphs without suspensions of a path,math.CO,https://arxiv.org/abs/2611.35746,,arxiv.org
+arxiv-2611.35827,arXiv recent open problems,Existence of strong starters in finite abelian groups,math.CO,https://arxiv.org/abs/2611.35827,,arxiv.org
+arxiv-2611.36149,arXiv recent open problems,A construction of optimal single-track Gray codes of length 2p,cs.IT,https://arxiv.org/abs/2611.36149,,arxiv.org
+arxiv-2611.36157,arXiv recent open problems,On a conjecture about cyclic polygons,math.MG,https://arxiv.org/abs/2611.36157,,arxiv.org
+arxiv-2611.36244,arXiv recent open problems,Controlled analytic properties and the Baum-Connes conjecture,math.GR,https://arxiv.org/abs/2611.36244,,arxiv.org
+arxiv-2611.36417,arXiv recent open problems,Cramér's Conjecture and Beurling's Conjecture Are Incompatible,math.NT,https://arxiv.org/abs/2611.36417,,arxiv.org
+arxiv-2611.36472,arXiv recent open problems,Edge and vertex cover ideals of planar graphs St_r,math.AC,https://arxiv.org/abs/2611.36472,,arxiv.org
+arxiv-2611.36743,arXiv recent open problems,Generalizing Cobham's Theorem to $F$-Automata,cs.FL,https://arxiv.org/abs/2611.36743,,arxiv.org
+arxiv-2611.36760,arXiv recent open problems,Accumulation points and small values of the group-theoretical Gauss function,math.GR,https://arxiv.org/abs/2611.36760,,arxiv.org
+arxiv-2611.36768,arXiv recent open problems,Clique-cutsets and spanning trees without small-degree stems,math.CO,https://arxiv.org/abs/2611.36768,,arxiv.org
+arxiv-2611.36796,arXiv recent open problems,The Entire Integer-antimagic Spectra of Connected Graphs,math.CO,https://arxiv.org/abs/2611.36796,,arxiv.org
+arxiv-2611.36931,arXiv recent open problems,Kimberling's linear complementary equations: automatic structure and exact bounds,math.NT,https://arxiv.org/abs/2611.36931,,arxiv.org
+arxiv-2611.36940,arXiv recent open problems,Discrepancy of the words $\lfloor(2n+k)r\rfloor-\lfloor(n+k)r\rfloor-\lfloor nr\rfloor$ and twenty-two conjectures of Kimberling,math.NT,https://arxiv.org/abs/2611.36940,,arxiv.org
+arxiv-2611.36997,arXiv recent open problems,On the Maximum Length of MDS and NMDS Algebraic Geometry Codes,math.CO,https://arxiv.org/abs/2611.36997,,arxiv.org
+arxiv-2611.37138,arXiv recent open problems,Higher Kloosterman sums in finite semi-simple algebras,math.NT,https://arxiv.org/abs/2611.37138,,arxiv.org
+arxiv-2611.37319,arXiv recent open problems,Kashiwara-Vergne relation for multiple zeta values,math.NT,https://arxiv.org/abs/2611.37319,,arxiv.org
+arxiv-2611.37339,arXiv recent open problems,Non-PORC ideal counting in two-generator free nilpotent Lie rings,math.GR,https://arxiv.org/abs/2611.37339,,arxiv.org
+arxiv-2611.37382,arXiv recent open problems,Gowers uniformity of primes with sum-of-digits restrictions,math.NT,https://arxiv.org/abs/2611.37382,,arxiv.org
+arxiv-2611.37519,arXiv recent open problems,Bartnik's splitting conjecture and the coarse geometry of the space of Cauchy hypersurfaces,math.DG,https://arxiv.org/abs/2611.37519,,arxiv.org
+arxiv-2611.37533,arXiv recent open problems,The saturation number is at most the harmonic index in subquartic graphs,math.CO,https://arxiv.org/abs/2611.37533,,arxiv.org
+arxiv-2611.37621,arXiv recent open problems,Sharp bounds and interlacing for linear combinations of Eulerian-type polynomials,math.CO,https://arxiv.org/abs/2611.37621,,arxiv.org
+arxiv-2611.37649,arXiv recent open problems,Graph reductions and the topology of flag complexes,math.CO,https://arxiv.org/abs/2611.37649,,arxiv.org
+arxiv-2611.37744,arXiv recent open problems,Kitaoka's Conjecture on universal quadratic forms is true,math.NT,https://arxiv.org/abs/2611.37744,,arxiv.org
+arxiv-2611.37753,arXiv recent open problems,Rudin's Conjecture on Squares in Arithmetic Progressions from the abc Conjecture,math.NT,https://arxiv.org/abs/2611.37753,,arxiv.org
+arxiv-2611.37793,arXiv recent open problems,Arithmetic normality and pseudorandomness of $p$-adic scaling maps,math.NT,https://arxiv.org/abs/2611.37793,,arxiv.org
+arxiv-2611.37797,arXiv recent open problems,On the inverse Galois problem for domination polynomials,math.NT,https://arxiv.org/abs/2611.37797,,arxiv.org
+arxiv-2611.37813,arXiv recent open problems,Asymptotics for the rectangle and box partition functions,math.CO,https://arxiv.org/abs/2611.37813,,arxiv.org
+arxiv-2611.37821,arXiv recent open problems,On the Novikov cohomology of HNN extensions,math.GR,https://arxiv.org/abs/2611.37821,,arxiv.org
+arxiv-2611.37890,arXiv recent open problems,An evaluation of spectral zeta functions of metric graphs at any integer argument,math.SP,https://arxiv.org/abs/2611.37890,,arxiv.org
+arxiv-2611.37919,arXiv recent open problems,The maximum number of intersections of two pseudolinear polygons,math.CO,https://arxiv.org/abs/2611.37919,,arxiv.org
+arxiv-2611.37931,arXiv recent open problems,"Hecke Saturations, Component Groups, and Level Lowering",math.NT,https://arxiv.org/abs/2611.37931,,arxiv.org
+arxiv-2611.38062,arXiv recent open problems,Unimodality of the $q$-super Catalan polynomials,math.CO,https://arxiv.org/abs/2611.38062,,arxiv.org
+arxiv-2611.38114,arXiv recent open problems,Two conjectures of Liu on self-orthogonal MDS codes,math.CO,https://arxiv.org/abs/2611.38114,,arxiv.org
+arxiv-2611.38230,arXiv recent open problems,Genus monotonicity for numerical semigroups,math.CO,https://arxiv.org/abs/2611.38230,,arxiv.org
+arxiv-2611.38348,arXiv recent open problems,Non-realizability of 4091 topological prismatoids,math.CO,https://arxiv.org/abs/2611.38348,,arxiv.org
+arxiv-2611.38352,arXiv recent open problems,Sublinear Bounds for Hat Guessing Numbers on Bipartite Graphs and Directed Blow-ups,math.CO,https://arxiv.org/abs/2611.38352,,arxiv.org
+arxiv-2611.38356,arXiv recent open problems,On the parity of kth roots of permutations,math.CO,https://arxiv.org/abs/2611.38356,,arxiv.org
+arxiv-2611.38422,arXiv recent open problems,The $p$-primary Tate-Shafarevich groups of the rank-two CM elliptic curve $y^2=x^3+39x$ for primes $p<30000$,math.NT,https://arxiv.org/abs/2611.38422,,arxiv.org
+arxiv-2611.38530,arXiv recent open problems,The Variance of Isobaric Automorphic Coefficients in Arithmetic Progressions,math.NT,https://arxiv.org/abs/2611.38530,,arxiv.org

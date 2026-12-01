@@ -6,7 +6,7 @@ The map shows what changed outside this library, so that work starts where the f
 | --- | --- |
 | The collection [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) | Two snapshots, and every statement that moved from open to solved between them |
 | New Lean repositories on GitHub | The repositories created in the window that have the most stars |
-| The registries lefttosolve2/open-math-agents and Palomar | How much each holds, plus non-Formal-Conjectures open-problem collections indexed in lefttosolve2/open-math-agents |
+| The registries lefttosolve2/open-math-agents and Palomar, plus arXiv | How much each registry holds, non-Formal-Conjectures open-problem collections indexed in lefttosolve2/open-math-agents (including active open pull requests), and recent arXiv open-problem papers (`math.CO`, `math.GR`, `math.NT`, `math.MG`) |
 | This library's own questions | Where public venues use their search keys |
 
 The map shows where to look. It is not proof that a question is still open: check each question for prior work before work starts on it and again before a result is announced.
@@ -28,9 +28,9 @@ The builder writes these files to `data/`. Commit the result. The history of `da
 | `totals.csv` | Open and solved statements of the collection at both snapshots, plus external target counts |
 | `areas.csv` | The same counts for each area of the collection, with recent pull requests |
 | `flips.csv` | Every statement of the collection that moved from open to solved |
-| `targets.csv` | Every open statement of the collection, whether it was added in the window, open pull requests aimed at its file, matching open issues, and any external status override from `lefttosolve2/open-math-agents` (`data/status_overrides.json` and merged `proofs/*.lean`) or the Palomar Registry (`theorem_names`) |
-| `collections.csv` | Side-by-side summary of `google-deepmind/formal-conjectures` and each unformalized open-problem collection tracked from `lefttosolve2/open-math-agents` |
-| `external-targets.csv` | Non-Formal-Conjectures open problems from `lefttosolve2/open-math-agents` (`data/extra.json`, `data/sources/curated.json`, and top unaccepted MathOverflow questions from `data/sources/stackexchange.json`), tagged by collection and matched against `data/status_overrides.json` |
+| `targets.csv` | Every open statement of the collection, whether it was added in the window, open pull requests aimed at its file, matching open issues, and any external status override from `lefttosolve2/open-math-agents` (`data/status_overrides.json`, merged `proofs/*.lean`, and recent open pull requests) or the Palomar Registry (`theorem_names`) |
+| `collections.csv` | Side-by-side summary of `google-deepmind/formal-conjectures` and each unformalized open-problem collection tracked from `lefttosolve2/open-math-agents` and arXiv |
+| `external-targets.csv` | Non-Formal-Conjectures open problems from `lefttosolve2/open-math-agents` (`data/extra.json`, `data/sources/curated.json`, and top unaccepted MathOverflow questions from `data/sources/stackexchange.json`) plus `arXiv recent open problems` (`math.CO`, `math.GR`, `math.NT`, `math.MG`), tagged by collection and matched against `data/status_overrides.json`, merged `proofs/*.lean`, recent open PRs, and the Palomar Registry |
 | `repositories.csv` | The Lean repositories created in the window that have the most stars, each marked `mirror`, `software`, or `other` |
 | `ours.csv` | The library's questions, their Lean status, the number of outside links, and search coverage |
 | `mentions.csv` | Outside links for the library's search keys, with the source and the time the search found each link |
@@ -59,7 +59,7 @@ python3 frontier-map/refresh.py --mode mentions-only --dry-run
 
 ## Choosing a target
 
-`targets.csv` gives, for each open statement of the collection, the number of open pull requests aimed at its file (`open_pull_requests`), the number of open upstream issues that reference its file or problem ID (`open_issues`), and any matching external status (`oma_override`) from `lefttosolve2/open-math-agents` (`data/status_overrides.json` and merged `proofs/*.lean`) or the Palomar Registry (`formalization.theorem_names`). A pull request aims at a file when it touches at most three problem files, so a bulk edit does not count.
+`targets.csv` gives, for each open statement of the collection, the number of open pull requests aimed at its file (`open_pull_requests`), the number of open upstream issues that reference its file or problem ID (`open_issues`), and any matching external status (`oma_override`) from `lefttosolve2/open-math-agents` (`data/status_overrides.json`, merged `proofs/*.lean`, and up to 1,000 most-recently-updated open pull requests marked `claimed`) or the Palomar Registry (`formalization.theorem_names`). A pull request aims at a file when it touches at most three problem files, so a bulk edit does not count. `solved` always takes precedence over `claimed`.
 
 A row with `open_pull_requests` 0, `open_issues` 0, and an empty `oma_override` is still not guaranteed to be a free problem: active work can appear in closed pull request comments, in unindexed registry entries, or in external repositories and papers. Use these columns to filter out obvious collisions first, and always run `tools/check_prior_art.py` (which also inspects comments on matched upstream PRs/issues and queries OpenAlex alongside arXiv) before work starts.
 
@@ -93,7 +93,7 @@ python3 frontier-map/preview.py > map-preview.html
 
 - Work on a problem of the collection that shows only in an issue or in a registry.
 - A proof that waits in an unmerged pull request and uses none of our search keys. `tools/index_formal_conjectures.py --check-github` covers those.
-- The full long tail of the two registries (tens of thousands of StackExchange/OEIS entries). The map indexes `extra.json`, `curated.json`, and top unaccepted MathOverflow questions from `lefttosolve2/open-math-agents`, and searches both registries for our keys.
+- The full long tail of the two registries (tens of thousands of StackExchange/OEIS entries and older open PRs beyond the 1,000 most-recently-updated PR window on `lefttosolve2/open-math-agents`). The map indexes `extra.json`, `curated.json`, top unaccepted MathOverflow questions, and recent arXiv open-problem preprints across `math.CO`, `math.GR`, `math.NT`, and `math.MG` (capped at 100 entries over 45 days), and searches both registries for our keys.
 - A new repository with few stars.
 - A statement that was renamed. It counts as removed and added.
 - More than five results for one search key and venue.

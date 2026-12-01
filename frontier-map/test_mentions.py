@@ -4,7 +4,15 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from build import aimed_issues, load_oma_proof_names, main, mentions, oma_status_overrides, read_csv
+from build import (
+    aimed_issues,
+    load_oma_open_pr_names,
+    load_oma_proof_names,
+    main,
+    mentions,
+    oma_status_overrides,
+    read_csv,
+)
 from tools.check_prior_art import PriorArtHit, PriorArtReport, VenueResult
 
 
@@ -261,3 +269,192 @@ class TargetEnrichmentTests(unittest.TestCase):
         self.assertEqual(matched.get("Arxiv.«2501.03234».conjecture_4_4"), "solved")
         self.assertNotIn("Example.conjecture", matched)
         self.assertNotIn("Example.withdrawn_conjecture", matched)
+
+    def test_load_oma_open_pr_names_extracts_proof_ids_and_skips_non_proofs(self):
+        import json as _json
+
+        page1 = {
+            "data": {
+                "repository": {
+                    "pullRequests": {
+                        "pageInfo": {"hasNextPage": True, "endCursor": "cursor-1"},
+                        "nodes": [
+                            {
+                                "title": "EllipticCurveRank.RatEllipticCurve.exists_rank_ge_thirtytwo",
+                                "headRefName": "oma/EllipticCurveRank.RatEllipticCurve.exists_rank_ge_thirtytwo",
+                                "labels": {"nodes": []},
+                            },
+                            {
+                                "title": "proof: mo-268478",
+                                "headRefName": "vault/proof-mo-268478",
+                                "labels": {"nodes": []},
+                            },
+                            {
+                                "title": "Add proofs/Arxiv.«2605.02731».dean_conjecture.lean",
+                                "headRefName": "oma/dean",
+                                "labels": {"nodes": []},
+                            },
+                            {
+                                "title": "Formal proof for Hilbert 12",
+                                "headRefName": "oma/wp-hilbert-s-12th-problem",
+                                "labels": {"nodes": []},
+                            },
+                            {
+                                "title": "Erdos1052.erdos_1052.R3.H2",
+                                "headRefName": "oma/Erdos1052.erdos_1052.R3.H2",
+                                "labels": {"nodes": []},
+                            },
+                            # Non-proof PRs that must be skipped:
+                            {
+                                "title": "mo-378802",
+                                "headRefName": "stmt-mo-378802",
+                                "labels": {"nodes": []},
+                            },
+                            {
+                                "title": "arxiv-2506.09015",
+                                "headRefName": "oma/stmt-arxiv-2506.09015",
+                                "labels": {"nodes": []},
+                            },
+                            {
+                                "title": "statement: graham-haggkvist-conjecture",
+                                "headRefName": "statement/graham-haggkvist-conjecture",
+                                "labels": {"nodes": []},
+                            },
+                            {
+                                "title": "Problem proposal: wp-riemann-hypothesis",
+                                "headRefName": "oma/wp-riemann-hypothesis",
+                                "labels": {"nodes": [{"name": "problem-proposal"}]},
+                            },
+                            {
+                                "title": "[infra] oma.sh submit: duplicate check",
+                                "headRefName": "infra/submit-dup-check",
+                                "labels": {"nodes": []},
+                            },
+                            {
+                                "title": "Review verdicts: oeis-a135611 flagged",
+                                "headRefName": "oma/review-verdicts",
+                                "labels": {"nodes": []},
+                            },
+                        ],
+                    }
+                }
+            }
+        }
+        page2 = {
+            "data": {
+                "repository": {
+                    "pullRequests": {
+                        "pageInfo": {"hasNextPage": False, "endCursor": None},
+                        "nodes": [
+                            {
+                                "title": "Prove oeis-a278342",
+                                "headRefName": "gemini/proof-oeis-a278342",
+                                "labels": {"nodes": []},
+                            },
+                            {
+                                "title": "disproof: arxiv-2611.32454",
+                                "headRefName": "nolease/arxiv-2611.32454",
+                                "labels": {"nodes": []},
+                            },
+                        ],
+                    }
+                }
+            }
+        }
+        calls = []
+
+        def fake_runner(cmd, **kwargs):
+            calls.append(cmd)
+            payload = page1 if len(calls) == 1 else page2
+            return type("P", (), {"stdout": _json.dumps(payload)})()
+
+        names = load_oma_open_pr_names(max_pages=5, per_page=50, runner=fake_runner)
+        self.assertEqual(len(calls), 2)
+        self.assertIn("EllipticCurveRank.RatEllipticCurve.exists_rank_ge_thirtytwo", names)
+        self.assertIn("mo-268478", names)
+        self.assertIn("Arxiv.2605.02731.dean_conjecture", names)
+        self.assertIn("wp-hilbert-s-12th-problem", names)
+        self.assertIn("oeis-a278342", names)
+        self.assertIn("arxiv-2611.32454", names)
+        self.assertIn("Erdos1052.erdos_1052.R3.H2", names)
+        # Parent conjecture and non-proof PR targets must not appear.
+        self.assertNotIn("Erdos1052.erdos_1052", names)
+        self.assertNotIn("mo-378802", names)
+        self.assertNotIn("arxiv-2506.09015", names)
+        self.assertNotIn("graham-haggkvist-conjecture", names)
+        self.assertNotIn("wp-riemann-hypothesis", names)
+        self.assertNotIn("oeis-a135611", names)
+
+    def test_load_oma_open_pr_names_returns_empty_set_on_api_failure(self):
+        def failing_runner(cmd, **kwargs):
+            raise RuntimeError("API unavailable")
+
+        self.assertEqual(load_oma_open_pr_names(max_pages=3, runner=failing_runner), set())
+
+    def test_oma_status_overrides_marks_open_prs_claimed_and_preserves_solved_precedence(self):
+        entries = [
+            {
+                "id": "override-solved",
+                "status": "solved",
+                "title": "Example.solved_in_override",
+                "summary": "",
+                "sources": [],
+            },
+        ]
+        open_records = [
+            {
+                "declaration": "EllipticCurveRank.RatEllipticCurve.exists_rank_ge_thirtytwo",
+                "path": "FormalConjectures/Other/EllipticCurveRank.lean",
+                "source": "Other",
+            },
+            {
+                "declaration": "Arxiv.«2501.03234».conjecture_4_4",
+                "path": "FormalConjectures/Arxiv/2501.03234/ArithmeticSumS.lean",
+                "source": "Arxiv",
+            },
+            {
+                "declaration": "Example.solved_in_proofs",
+                "path": "FormalConjectures/Other/SolvedInProofs.lean",
+                "source": "Other",
+            },
+            {
+                "declaration": "Example.solved_in_palomar",
+                "path": "FormalConjectures/Other/SolvedInPalomar.lean",
+                "source": "Other",
+            },
+            {
+                "declaration": "Example.solved_in_override",
+                "path": "FormalConjectures/Other/SolvedInOverride.lean",
+                "source": "Other",
+            },
+            {
+                "declaration": "Erdos1052.erdos_1052",
+                "path": "FormalConjectures/ErdosProblems/1052.lean",
+                "source": "ErdosProblems",
+            },
+        ]
+        matched = oma_status_overrides(
+            open_records,
+            entries=entries,
+            proof_names={"Example.solved_in_proofs"},
+            palomar_entries=[
+                {
+                    "status": "registered",
+                    "theorem_names": ["Example.solved_in_palomar"],
+                }
+            ],
+            open_pr_names={
+                "EllipticCurveRank.RatEllipticCurve.exists_rank_ge_thirtytwo",
+                "Arxiv.2501.03234.conjecture_4_4",
+                "Example.solved_in_proofs",
+                "Example.solved_in_palomar",
+                "Example.solved_in_override",
+                "Erdos1052.erdos_1052.R3.H2",
+            },
+        )
+        self.assertEqual(matched.get("EllipticCurveRank.RatEllipticCurve.exists_rank_ge_thirtytwo"), "claimed")
+        self.assertEqual(matched.get("Arxiv.«2501.03234».conjecture_4_4"), "claimed")
+        self.assertEqual(matched.get("Example.solved_in_proofs"), "solved")
+        self.assertEqual(matched.get("Example.solved_in_palomar"), "solved")
+        self.assertEqual(matched.get("Example.solved_in_override"), "solved")
+        self.assertNotIn("Erdos1052.erdos_1052", matched)

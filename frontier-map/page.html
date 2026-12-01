@@ -104,7 +104,7 @@
 
   <section id="external-collections">
     <h2>Open-problem collections beyond Formal Conjectures</h2>
-    <p>Alongside google-deepmind/formal-conjectures, the map tracks <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=external_targets">—</b> open problems across <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=external_collections">—</b> unformalized collections indexed in lefttosolve2/open-math-agents. Of those, <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=external_unflagged">—</b> have no claimed or solved flag in status_overrides.json.</p>
+    <p>Alongside google-deepmind/formal-conjectures, the map tracks <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=external_targets">—</b> open problems across <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=external_collections">—</b> unformalized collections from lefttosolve2/open-math-agents and recent arXiv mathematics papers. Of those, <b class="fm-fig dash-skeleton" data-draw="figure" data-source="sources" data-field="value" data-where="measure=external_unflagged">—</b> have no claimed or solved flag across status overrides, merged proofs, open pull requests, or the Palomar registry.</p>
     <p class="fm-muted">Each external collection is listed with its own upstream source. Unflagged does not prove a problem is open; check prior work before starting.</p>
     <div class="fm-scroll">
       <table class="fm-table" id="collections-table" data-source="collections" data-row-key="collection">
@@ -202,7 +202,7 @@
     <p>The pull request counts for each area come from a search of titles, so a pull request that only mentions an area is counted too.</p>
     <p>The repository table reads each repository's description. It leaves a repository out only when the description says that it is a copy or names a software project. Everything else is shown.</p>
     <p>The registry figures are the counts that GitHub and the Palomar registry report when the map is built.</p>
-    <p>The external collection tables read data/extra.json, data/sources/curated.json, the top unaccepted MathOverflow questions from data/sources/stackexchange.json, and data/status_overrides.json from a sparse checkout of lefttosolve2/open-math-agents.</p>
+    <p>The external collection tables read data/extra.json, data/sources/curated.json, the top unaccepted MathOverflow questions from data/sources/stackexchange.json, data/status_overrides.json, merged proofs, and recent open pull requests from lefttosolve2/open-math-agents, plus recent open-problem preprints from arXiv (math.CO, math.GR, math.NT, math.MG) and registered results from the Palomar registry.</p>
     <p>Results announced only in a paper or a post do not appear anywhere on this page. A question that looks untouched here can already be answered somewhere the map does not watch.</p>
   </details>
 </div>

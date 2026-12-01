@@ -14,7 +14,7 @@ The map watches four places, and every figure it writes belongs to one of them.
    each open statement with the number of open pull requests aimed at its file. With
    --external-targets it also tracks non-Formal-Conjectures open-problem collections from
    lefttosolve2/open-math-agents (extra.json, curated conjectures, and top unaccepted MathOverflow
-   questions) and writes collections.csv and external-targets.csv.
+   questions) and recent arXiv math open problems, and writes collections.csv and external-targets.csv.
 2. New Lean repositories on GitHub. With --repositories N it lists the N repositories created in
    the window that have the most stars, and marks copies of other repositories and software.
 3. Two registries of solved problems. With --sources it asks GitHub and the Palomar registry how
@@ -42,6 +42,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 UPSTREAM = "https://github.com/google-deepmind/formal-conjectures"
@@ -70,12 +71,48 @@ COVERAGE_FIELDS = ("key", "venue", "status", "checked_at")
 EXTERNAL_TARGET_FIELDS = ("id", "collection", "title", "area", "url", "oma_override", "source_registry")
 COLLECTION_FIELDS = ("collection", "registry", "formalized", "open_count", "claimed_or_solved", "unflagged_open", "link")
 DEFAULT_STACKEXCHANGE_LIMIT = 100
+OMA_OPEN_PR_MAX_PAGES = 10
+ARXIV_API_URL = "https://export.arxiv.org/api/query"
+ARXIV_COLLECTION = "arXiv recent open problems"
+ARXIV_SOURCE_REGISTRY = "arxiv.org"
+ARXIV_CATEGORIES = ("math.CO", "math.GR", "math.NT", "math.MG")
+ARXIV_WINDOW_DAYS = 45
+ARXIV_MAX_RESULTS_PER_CATEGORY = 150
+ARXIV_MAX_ENTRIES = 100
+ARXIV_REQUEST_PAUSE = 3.1  # arXiv API ToU: at most one request every 3 seconds
+ARXIV_RETRY_WAIT = 5.0
+ARXIV_ATOM_NS = {
+    "atom": "http://www.w3.org/2005/Atom",
+    "arxiv": "http://arxiv.org/schemas/atom",
+}
+ARXIV_OPEN_PROBLEM_RE = re.compile(
+    r"\b(conjectures?|open problems?|open questions?|we ask whether|it remains open)\b",
+    re.I,
+)
+ARXIV_SOLVED_OR_SURVEY_TITLE_RE = re.compile(
+    r"^\s*(?:a\s+|on\s+a\s+)?(?:(?:complete|short|new|elementary|simple|negative|positive|full|direct|explicit)\s+)?"
+    r"(?:proof|disproof|resolution|solution|counterexamples?|refutation)\s+(?:of|to)\b"
+    r"|\bsurvey\b",
+    re.I,
+)
+ARXIV_SOLVED_OR_SURVEY_ABSTRACT_RE = re.compile(
+    r"\b(?:we\s+(?:prove|disprove|resolve|settle|refute|confirm|establish)\s+(?:the\s+|this\s+|a\s+)?conjecture"
+    r"|this\s+(?:proves|disproves|resolves|settles|refutes)\s+(?:the\s+|a\s+)?conjecture"
+    r"|in\s+this\s+survey|this\s+is\s+a\s+survey)\b",
+    re.I,
+)
+ARXIV_STILL_OPEN_RE = re.compile(
+    r"\b(open problems?|open questions?|we ask whether|it remains open|remains? open|we conjecture|new conjecture)\b",
+    re.I,
+)
+PALOMAR_ARXIV_ID_RE = re.compile(r"\barxiv\s*[:._/-]\s*(\d{4}\.\d{4,5})(?!\d)", re.I)
 COLLECTION_LINKS = {
     "google-deepmind/formal-conjectures": UPSTREAM,
     "Erdős Problems (not formalized)": "https://www.erdosproblems.com",
     "Open Problem Garden": "https://www.openproblemgarden.org",
     "Wikipedia list (not formalized)": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics",
     "MathOverflow (top open)": "https://mathoverflow.net/questions/tagged/open-problems",
+    ARXIV_COLLECTION: "https://arxiv.org/list/math/recent",
 }
 
 
@@ -179,6 +216,37 @@ OPEN_ISSUES = """query($cursor: String) { repository(owner: "google-deepmind", n
     nodes { number title url state body } } } }"""
 
 OMA_OVERRIDES_URL = f"https://raw.githubusercontent.com/{REGISTRY}/main/data/status_overrides.json"
+OMA_OPEN_PULL_REQUESTS = """query($perPage: Int!, $cursor: String) {
+  repository(owner: "lefttosolve2", name: "open-math-agents") {
+    pullRequests(states: OPEN, first: $perPage, orderBy: {field: UPDATED_AT, direction: DESC}, after: $cursor) {
+      pageInfo { hasNextPage endCursor }
+      nodes { title headRefName labels(first: 10) { nodes { name } } }
+    }
+  }
+}"""
+_OMA_NON_PROOF_LABELS = ("proposal", "infra", "statement")
+_OMA_NON_PROOF_TITLE_RE = re.compile(
+    r"^\s*(?:problem\s+proposal|physics\s+proposal|statement|\[?infra\]?|catalog|check\.sh"
+    r"|review(?:\s+verdicts)?|fix|chore|docs|ci|refactor)\s*[:\s]",
+    re.I,
+)
+_OMA_NON_PROOF_BRANCH_RE = re.compile(
+    r"(?:^|/)(?:stmt|statement|infra|proposal)[-_]",
+    re.I,
+)
+_OMA_NON_PROOF_BRANCH_PREFIX_RE = re.compile(
+    r"^(?:stmt|statement|infra|proposal|fix|chore|docs|ci|refactor)/",
+    re.I,
+)
+_OMA_PROOF_PATH_RE = re.compile(r"(?:^|[\s`\"'(\[])proofs/([^\s/\"'`)>\]]+)\.lean\b")
+_OMA_PROOF_TITLE_PREFIX_RE = re.compile(
+    r"^(?:(?:proof|disproof|refutation)\s+(?:of|for)\s+"
+    r"|(?:proof|disproof|prove|disprove|solve|solved|refute|refutation|claim|submit|wip)\s*[:/]\s*"
+    r"|(?:prove|disprove|solve|refute)\s+)",
+    re.I,
+)
+_OMA_TARGET_TOKEN_RE = re.compile(r"^([A-Za-z0-9_.«»-]+)(?:$|\s*[:(—]|\s+)")
+_OMA_BRANCH_PROOF_PREFIX_RE = re.compile(r"^(?:proof|disproof|solve|claim)[-_]", re.I)
 
 
 def aimed_pull_requests():
@@ -323,6 +391,8 @@ def load_oma_proof_names(oma_cache=None):
             for p in (Path(oma_cache) / "proofs").iterdir()
             if p.is_file()
         ]
+    elif oma_cache is not None:
+        paths = []
     else:
         try:
             root_tree = json.loads(
@@ -365,6 +435,95 @@ def load_oma_proof_names(oma_cache=None):
         if p.startswith("proofs/") and p.endswith(".lean") and p.count("/") == 1:
             stems.add(_normalize_decl(p[len("proofs/"):-len(".lean")]))
     return stems
+
+
+def _looks_like_problem_id(token):
+    """Return True when token has the shape of a declaration or external problem ID."""
+    return len(token) >= 3 and any(ch in token for ch in ".-_")
+
+
+def _extract_pr_labels(pr):
+    labels = pr.get("labels")
+    if isinstance(labels, dict):
+        labels = labels.get("nodes") or []
+    result = []
+    for item in labels or ():
+        if isinstance(item, dict) and item.get("name"):
+            result.append(str(item["name"]).strip().lower())
+        elif isinstance(item, str) and item.strip():
+            result.append(item.strip().lower())
+    return result
+
+
+def _extract_oma_pr_names(pr_nodes):
+    """Extract normalized problem/declaration IDs from open OMA pull request metadata."""
+    names = set()
+    for pr in pr_nodes or ():
+        if not isinstance(pr, dict):
+            continue
+        title = str(pr.get("title") or "").strip()
+        head = pr.get("headRefName")
+        if head is None and isinstance(pr.get("head"), dict):
+            head = pr["head"].get("ref")
+        head = str(head or "").strip()
+        labels = _extract_pr_labels(pr)
+
+        if any(any(skip in label for skip in _OMA_NON_PROOF_LABELS) for label in labels):
+            continue
+        if title and _OMA_NON_PROOF_TITLE_RE.search(title):
+            continue
+        if head and (_OMA_NON_PROOF_BRANCH_PREFIX_RE.search(head) or _OMA_NON_PROOF_BRANCH_RE.search(head)):
+            continue
+
+        for match in _OMA_PROOF_PATH_RE.finditer(title):
+            norm = _normalize_decl(match.group(1))
+            if norm:
+                names.add(norm)
+
+        cleaned_title = _OMA_PROOF_TITLE_PREFIX_RE.sub("", title).strip()
+        m_tok = _OMA_TARGET_TOKEN_RE.match(cleaned_title)
+        if m_tok:
+            raw_tok = m_tok.group(1).rstrip(".")
+            if raw_tok.endswith(".lean"):
+                raw_tok = raw_tok[:-len(".lean")]
+            norm = _normalize_decl(raw_tok)
+            if _looks_like_problem_id(norm):
+                names.add(norm)
+
+        if head:
+            tail = head.rsplit("/", 1)[-1].strip()
+            tail = _OMA_BRANCH_PROOF_PREFIX_RE.sub("", tail)
+            norm_branch = _normalize_decl(tail)
+            if _looks_like_problem_id(norm_branch):
+                names.add(norm_branch)
+    return names
+
+
+def load_oma_open_pr_names(max_pages=OMA_OPEN_PR_MAX_PAGES, per_page=100, runner=subprocess.run):
+    """Fetch recent open pull requests on lefttosolve2/open-math-agents and extract claimed IDs."""
+    per_page = max(1, min(int(per_page), 100))
+    names = set()
+    cursor = None
+    for _ in range(max(0, int(max_pages))):
+        command = [
+            "gh", "api", "graphql",
+            "-f", f"query={OMA_OPEN_PULL_REQUESTS}",
+            "-F", f"perPage={per_page}",
+        ]
+        if cursor:
+            command += ["-f", f"cursor={cursor}"]
+        try:
+            proc = runner(command, check=True, capture_output=True, text=True, timeout=30)
+            payload = json.loads(proc.stdout)
+            pr_conn = payload["data"]["repository"]["pullRequests"]
+        except Exception:
+            break
+        names.update(_extract_oma_pr_names(pr_conn.get("nodes") or ()))
+        page_info = pr_conn.get("pageInfo") or {}
+        if not page_info.get("hasNextPage") or not page_info.get("endCursor"):
+            break
+        cursor = page_info["endCursor"]
+    return names
 
 
 def _compact_palomar_entry(entry):
@@ -460,6 +619,28 @@ def _palomar_theorem_set(palomar_entries):
     return theorems
 
 
+def _palomar_arxiv_ids(palomar_entries):
+    """Extract arXiv IDs explicitly referenced by registered Palomar Registry entries."""
+    arxiv_ids = set()
+    for entry in palomar_entries or ():
+        if not isinstance(entry, dict):
+            continue
+        status = str(entry.get("status") or "").strip().lower()
+        if status and status != "registered":
+            continue
+        names = entry.get("theorem_names")
+        if names is None:
+            names = (entry.get("formalization") or {}).get("theorem_names")
+        repo = entry.get("repository")
+        if repo is None:
+            repo = (entry.get("source") or {}).get("repository")
+        parts = [str(entry.get("title") or ""), str(repo or "")]
+        parts.extend(str(tn or "") for tn in (names or ()))
+        for match in PALOMAR_ARXIV_ID_RE.finditer("\n".join(parts)):
+            arxiv_ids.add(match.group(1).lower())
+    return arxiv_ids
+
+
 def oma_status_overrides(
     open_records,
     entries=None,
@@ -467,8 +648,9 @@ def oma_status_overrides(
     proof_names=None,
     palomar_entries=None,
     palomar_cache=None,
+    open_pr_names=None,
 ):
-    """Match open declarations against OMA status_overrides.json, OMA merged proofs/*.lean, and Palomar Registry."""
+    """Match open declarations against OMA overrides, merged proofs, open PRs, and Palomar Registry."""
     live_mode = entries is None
     if entries is None:
         entries = load_oma_status_overrides(oma_cache=oma_cache)
@@ -482,8 +664,15 @@ def oma_status_overrides(
             palomar_entries = load_palomar_results(palomar_cache=palomar_cache)
         else:
             palomar_entries = ()
+    if open_pr_names is None:
+        if live_mode:
+            open_pr_names = load_oma_open_pr_names()
+        else:
+            open_pr_names = ()
 
     normalized_proofs = {_normalize_decl(p) for p in proof_names if _normalize_decl(p)}
+    normalized_open_prs = {_normalize_decl(p) for p in open_pr_names if _normalize_decl(p)}
+    normalized_open_prs_lower = {p.lower() for p in normalized_open_prs}
     palomar_theorems = _palomar_theorem_set(palomar_entries)
 
     haystacks = [
@@ -510,6 +699,9 @@ def oma_status_overrides(
 
         if norm_decl in normalized_proofs or norm_decl in palomar_theorems:
             status_out = _prefer_status(status_out, "solved")
+
+        if norm_decl in normalized_open_prs or norm_decl.lower() in normalized_open_prs_lower:
+            status_out = _prefer_status(status_out, "claimed")
 
         if status_out != "solved" and haystacks:
             stem = Path(r["path"]).stem
@@ -558,29 +750,231 @@ def _primary_tag(tags):
     return cleaned[0] if cleaned else ""
 
 
+def _normalize_arxiv_id(raw_id):
+    """Strip arXiv URL/prefix and version suffix (vN), returning the canonical ID."""
+    text = _clean_text(raw_id)
+    text = re.sub(r"^https?://arxiv\.org/abs/", "", text, flags=re.I)
+    text = re.sub(r"^arxiv:", "", text, flags=re.I).strip()
+    text = re.sub(r"v\d+$", "", text, flags=re.I).strip()
+    return text
+
+
+def _arxiv_poses_open_problem(title, summary):
+    """Return True when an arXiv abstract poses an open problem or conjecture without being a solution/survey."""
+    if not ARXIV_OPEN_PROBLEM_RE.search(summary):
+        return False
+    if ARXIV_SOLVED_OR_SURVEY_TITLE_RE.search(title):
+        return False
+    if ARXIV_SOLVED_OR_SURVEY_ABSTRACT_RE.search(summary) and not ARXIV_STILL_OPEN_RE.search(summary):
+        return False
+    return True
+
+
+def parse_arxiv_open_problems(xml_text, default_category="", cutoff=None):
+    """Parse arXiv Atom XML into normalized open-problem entries filtered by date and abstract."""
+    root = ET.fromstring(xml_text)
+    rows = []
+    for entry in root.findall("atom:entry", ARXIV_ATOM_NS):
+        published_raw = (
+            entry.findtext("atom:published", "", ARXIV_ATOM_NS)
+            or entry.findtext("atom:updated", "", ARXIV_ATOM_NS)
+            or ""
+        ).strip()
+        if cutoff is not None and published_raw:
+            try:
+                published_dt = datetime.datetime.fromisoformat(published_raw.replace("Z", "+00:00"))
+                if published_dt.tzinfo is None:
+                    published_dt = published_dt.replace(tzinfo=datetime.timezone.utc)
+                if published_dt < cutoff:
+                    continue
+            except ValueError:
+                pass
+
+        clean_id = _normalize_arxiv_id(entry.findtext("atom:id", "", ARXIV_ATOM_NS))
+        title = _clean_text(entry.findtext("atom:title", "", ARXIV_ATOM_NS))
+        summary = _clean_text(entry.findtext("atom:summary", "", ARXIV_ATOM_NS))
+        if not clean_id or not title or not _arxiv_poses_open_problem(title, summary):
+            continue
+
+        primary_el = entry.find("arxiv:primary_category", ARXIV_ATOM_NS)
+        primary_cat = _clean_text(primary_el.attrib.get("term")) if primary_el is not None else ""
+        if not primary_cat:
+            cat_el = entry.find("atom:category", ARXIV_ATOM_NS)
+            primary_cat = _clean_text(cat_el.attrib.get("term")) if cat_el is not None else ""
+        if not primary_cat:
+            primary_cat = _clean_text(default_category)
+
+        rows.append(
+            {
+                "id": f"arxiv-{clean_id.lower()}",
+                "collection": ARXIV_COLLECTION,
+                "title": title,
+                "area": primary_cat,
+                "url": f"https://arxiv.org/abs/{clean_id}",
+                "source_registry": ARXIV_SOURCE_REGISTRY,
+            }
+        )
+    return rows
+
+
+def _fetch_arxiv_feed(url, timeout=30):
+    request = urllib.request.Request(url, headers={"User-Agent": "frontier-map-builder"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read().decode("utf-8")
+
+
+def _normalize_fallback_arxiv_rows(fallback_rows):
+    normalized = []
+    seen = set()
+    for row in fallback_rows or ():
+        if not isinstance(row, dict):
+            continue
+        pid = _clean_text(row.get("id"))
+        if not pid or pid.lower() in seen:
+            continue
+        seen.add(pid.lower())
+        normalized.append(
+            {
+                "id": pid,
+                "collection": ARXIV_COLLECTION,
+                "title": _clean_text(row.get("title")) or pid,
+                "area": _clean_text(row.get("area")),
+                "url": _clean_text(row.get("url")),
+                "source_registry": ARXIV_SOURCE_REGISTRY,
+            }
+        )
+    return normalized
+
+
+def load_arxiv_open_problems(
+    categories=ARXIV_CATEGORIES,
+    days=ARXIV_WINDOW_DAYS,
+    max_results_per_category=ARXIV_MAX_RESULTS_PER_CATEGORY,
+    max_entries=ARXIV_MAX_ENTRIES,
+    now=None,
+    fetcher=None,
+    fallback_rows=(),
+    sleep=None,
+):
+    """Fetch recent arXiv math papers posing open problems/conjectures across core categories."""
+    if not categories:
+        return []
+    now_dt = now or datetime.datetime.now(datetime.timezone.utc)
+    if now_dt.tzinfo is None:
+        now_dt = now_dt.replace(tzinfo=datetime.timezone.utc)
+    cutoff = now_dt - datetime.timedelta(days=days) if days and days > 0 else None
+    fetch = fetcher or _fetch_arxiv_feed
+    wait = sleep if sleep is not None else ((lambda _s: None) if fetcher is not None else time.sleep)
+
+    per_category = []
+    succeeded = 0
+    for idx, cat in enumerate(categories):
+        if idx:
+            wait(ARXIV_REQUEST_PAUSE)
+        query = urllib.parse.urlencode(
+            {
+                "search_query": f"cat:{cat}",
+                "sortBy": "submittedDate",
+                "sortOrder": "descending",
+                "max_results": int(max_results_per_category),
+            }
+        )
+        url = f"{ARXIV_API_URL}?{query}"
+        parsed = None
+        for attempt in range(2):
+            try:
+                xml_text = fetch(url)
+                parsed = parse_arxiv_open_problems(xml_text, default_category=cat, cutoff=cutoff)
+                break
+            except Exception:
+                if attempt == 0:
+                    wait(ARXIV_RETRY_WAIT)
+        if parsed is not None:
+            per_category.append(parsed)
+            succeeded += 1
+
+    if succeeded == 0:
+        return _normalize_fallback_arxiv_rows(fallback_rows)
+
+    deduped = []
+    seen_ids = set()
+    iters = [iter(bucket) for bucket in per_category]
+    while iters:
+        next_iters = []
+        for it in iters:
+            for item in it:
+                key = item["id"].lower()
+                if key in seen_ids:
+                    continue
+                seen_ids.add(key)
+                deduped.append(item)
+                if max_entries and len(deduped) >= max_entries:
+                    return deduped
+                next_iters.append(it)
+                break
+        iters = next_iters
+    return deduped
+
+
 def extract_external_targets(
     extra_data,
     curated_data,
     stackexchange_data,
     override_entries=(),
     proof_names=(),
+    open_pr_names=(),
+    palomar_entries=(),
+    arxiv_entries=(),
     stackexchange_limit=DEFAULT_STACKEXCHANGE_LIMIT,
 ):
-    """Normalize non-Formal-Conjectures open problems from lefttosolve2/open-math-agents."""
+    """Normalize non-Formal-Conjectures open problems from OMA and recent arXiv math papers."""
     override_by_id = {
         str(entry["id"]).strip().lower(): str(entry["status"]).strip()
         for entry in override_entries
         if isinstance(entry, dict) and entry.get("id") and entry.get("status")
     }
-    normalized_proofs = {_normalize_decl(name) for name in proof_names if name}
+    override_haystacks = [
+        (
+            str(entry.get("status") or "").strip(),
+            "\n".join(
+                [
+                    str(entry.get("id") or ""),
+                    str(entry.get("title") or ""),
+                    str(entry.get("summary") or ""),
+                    " ".join(str(s) for s in (entry.get("sources") or [])),
+                ]
+            ).lower(),
+        )
+        for entry in (override_entries or ())
+        if isinstance(entry, dict) and entry.get("status")
+    ]
+    normalized_proofs_lower = {_normalize_decl(name).lower() for name in proof_names if _normalize_decl(name)}
+    normalized_open_prs_lower = {_normalize_decl(name).lower() for name in open_pr_names if _normalize_decl(name)}
+    palomar_theorems_lower = {name.lower() for name in _palomar_theorem_set(palomar_entries)}
+    palomar_arxiv_ids = _palomar_arxiv_ids(palomar_entries)
     rows_by_id = {}
 
-    def record(pid, collection, title, area, url):
+    def record(pid, collection, title, area, url, source_registry=REGISTRY):
         pid = _clean_text(pid)
         if not pid or pid in rows_by_id:
             return
+        norm_lower = _normalize_decl(pid).lower()
         status = override_by_id.get(pid.lower(), "")
-        if _normalize_decl(pid) in normalized_proofs:
+        if pid.lower().startswith("arxiv-"):
+            arxiv_num = pid[len("arxiv-"):].strip().lower()
+            if arxiv_num:
+                hyphen_id = f"arxiv-{arxiv_num.replace('.', '-')}"
+                status = _prefer_status(status, override_by_id.get(hyphen_id, ""))
+                if status != "solved" and override_haystacks:
+                    pat = re.compile(rf"(?<!\d){re.escape(arxiv_num)}(?!\d)")
+                    for ov_status, text in override_haystacks:
+                        if pat.search(text):
+                            status = _prefer_status(status, ov_status)
+                if arxiv_num in palomar_arxiv_ids:
+                    status = _prefer_status(status, "solved")
+        if norm_lower in normalized_open_prs_lower:
+            status = _prefer_status(status, "claimed")
+        if norm_lower in normalized_proofs_lower or norm_lower in palomar_theorems_lower:
             status = _prefer_status(status, "solved")
         rows_by_id[pid] = {
             "id": pid,
@@ -589,7 +983,7 @@ def extract_external_targets(
             "area": _clean_text(area),
             "url": _clean_text(url),
             "oma_override": status,
-            "source_registry": REGISTRY,
+            "source_registry": _clean_text(source_registry) or REGISTRY,
         }
 
     extra_problems = extra_data.get("problems", []) if isinstance(extra_data, dict) else (extra_data or [])
@@ -629,6 +1023,24 @@ def extract_external_targets(
                 item.get("link") or "",
             )
 
+    for item in arxiv_entries or ():
+        if isinstance(item, dict):
+            raw_pid = _clean_text(item.get("id"))
+            if raw_pid and not raw_pid.lower().startswith("arxiv-"):
+                clean_num = _normalize_arxiv_id(raw_pid)
+                raw_pid = f"arxiv-{clean_num.lower()}" if clean_num else ""
+            url = item.get("url") or (
+                f"https://arxiv.org/abs/{raw_pid[len('arxiv-'):]}" if raw_pid.startswith("arxiv-") else ""
+            )
+            record(
+                raw_pid,
+                item.get("collection") or ARXIV_COLLECTION,
+                item.get("title") or raw_pid,
+                item.get("area") or "",
+                url,
+                source_registry=item.get("source_registry") or ARXIV_SOURCE_REGISTRY,
+            )
+
     return sorted(rows_by_id.values(), key=lambda row: (row["collection"], row["id"]))
 
 
@@ -652,10 +1064,11 @@ def summarize_collections(fc_open_now, fc_flagged, external_rows):
     ext_summaries = []
     for name, items in by_collection.items():
         flagged = sum(1 for item in items if item.get("oma_override") in ("claimed", "solved"))
+        registry = next((item.get("source_registry") for item in items if item.get("source_registry")), REGISTRY)
         ext_summaries.append(
             {
                 "collection": name,
-                "registry": REGISTRY,
+                "registry": registry,
                 "formalized": "No",
                 "open_count": len(items),
                 "claimed_or_solved": flagged,
@@ -674,8 +1087,13 @@ def build_external_collections(
     fc_flagged,
     stackexchange_limit=DEFAULT_STACKEXCHANGE_LIMIT,
     sync=True,
+    open_pr_names=None,
+    palomar_entries=None,
+    palomar_cache=None,
+    include_arxiv=None,
+    arxiv_entries=None,
 ):
-    """Sync OMA data files, write external-targets.csv and collections.csv, and return figures and totals."""
+    """Sync OMA data files, load recent arXiv open problems, write external-targets.csv and collections.csv."""
     if sync:
         sync_oma_cache(oma_cache)
     data_dir = Path(oma_cache) / "data"
@@ -684,6 +1102,21 @@ def build_external_collections(
     stackexchange_data = json.loads((data_dir / "sources" / "stackexchange.json").read_text(encoding="utf-8"))
     override_entries = load_oma_status_overrides(oma_cache=oma_cache)
     proof_names = load_oma_proof_names(oma_cache=oma_cache)
+    if open_pr_names is None:
+        open_pr_names = load_oma_open_pr_names() if sync else ()
+    if palomar_entries is None:
+        palomar_entries = load_palomar_results(palomar_cache=palomar_cache) if sync else ()
+    if arxiv_entries is None:
+        want_arxiv = bool(sync) if include_arxiv is None else bool(include_arxiv)
+        if want_arxiv:
+            existing_arxiv = [
+                row
+                for row in read_csv(Path(out) / "external-targets.csv")
+                if row.get("collection") == ARXIV_COLLECTION
+            ]
+            arxiv_entries = load_arxiv_open_problems(fallback_rows=existing_arxiv)
+        else:
+            arxiv_entries = ()
 
     external_rows = extract_external_targets(
         extra_data,
@@ -691,6 +1124,9 @@ def build_external_collections(
         stackexchange_data,
         override_entries=override_entries,
         proof_names=proof_names,
+        open_pr_names=open_pr_names,
+        palomar_entries=palomar_entries,
+        arxiv_entries=arxiv_entries,
         stackexchange_limit=stackexchange_limit,
     )
     collection_rows = summarize_collections(fc_open_now, fc_flagged, external_rows)
@@ -859,8 +1295,12 @@ def build_collection(args):
     }
     oma_cache = args.oma_cache or (args.cache.parent / "open-math-agents")
     palomar_cache = args.cache.parent / "palomar-results.json"
+    open_pr_names = set()
+    palomar_entries = []
     if args.external_targets or args.targets:
         sync_oma_cache(oma_cache)
+        open_pr_names = load_oma_open_pr_names()
+        palomar_entries = load_palomar_results(palomar_cache=palomar_cache)
 
     unaimed_by_area = {}
     issues_by_area = {}
@@ -872,7 +1312,8 @@ def build_collection(args):
         oma_map = oma_status_overrides(
             open_now,
             oma_cache=oma_cache if oma_cache.exists() else None,
-            palomar_cache=palomar_cache,
+            palomar_entries=palomar_entries,
+            open_pr_names=open_pr_names,
         )
         fc_flagged = sum(1 for status in oma_map.values() if status in ("claimed", "solved"))
         with open(args.out / "targets.csv", "w", newline="", encoding="utf-8") as f:
@@ -939,6 +1380,9 @@ def build_collection(args):
             fc_flagged,
             stackexchange_limit=args.stackexchange_limit,
             sync=False,
+            open_pr_names=open_pr_names,
+            palomar_entries=palomar_entries,
+            include_arxiv=True,
         )
         figures += ext_figures
         totals.update(ext_totals)

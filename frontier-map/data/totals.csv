@@ -11,7 +11,7 @@ open_unaimed,1314
 new_open_unaimed,257
 open_with_issue,404
 open_without_pr_or_issue,1147
-external_targets,904
-external_unflagged,658
+external_targets,1000
+external_unflagged,750
 cases_shown,7
 cases_total,7

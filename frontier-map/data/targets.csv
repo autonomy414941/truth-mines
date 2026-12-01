@@ -1634,7 +1634,7 @@ DiophantineTuple.hasUniqueExtension_of_forall,Wikipedia,FormalConjectures/Wikipe
 DiophantineTuple.rational_7_tuple,Wikipedia,FormalConjectures/Wikipedia/DiophantineTuple.lean,No,0,0,
 DirichletDivisorProblem.dirichlet_divisor_problem,Wikipedia,FormalConjectures/Wikipedia/DirichletDivisorProblem.lean,No,1,0,
 ElliottHalberstamConjecture.elliott_halberstam,Wikipedia,FormalConjectures/Wikipedia/ElliottHalberstamConjecture.lean,No,0,0,
-EllipticCurveRank.RatEllipticCurve.exists_rank_ge_thirtytwo,Wikipedia,FormalConjectures/Wikipedia/EllipticCurveRank.lean,No,1,2,
+EllipticCurveRank.RatEllipticCurve.exists_rank_ge_thirtytwo,Wikipedia,FormalConjectures/Wikipedia/EllipticCurveRank.lean,No,1,2,claimed
 EllipticCurveRank.RatEllipticCurve.finite_twentyone_lt_finrank,Wikipedia,FormalConjectures/Wikipedia/EllipticCurveRank.lean,No,1,2,
 EllipticCurveRank.RatEllipticCurve.goldfeld_conjecture,Wikipedia,FormalConjectures/Wikipedia/EllipticCurveRank.lean,No,1,2,claimed
 EllipticCurveRank.RatEllipticCurve.goldfeld_conjecture.variants.squarefree,Wikipedia,FormalConjectures/Wikipedia/EllipticCurveRank.lean,No,1,2,

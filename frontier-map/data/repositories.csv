@@ -1,9 +1,9 @@
 name,created,stars,description,kind
-leanprover-community/riemann-hypothesis,2026-11-20,1639,Lean formalization of the Riemann Hypothesis (Alpöge 2026-11-20) being cleaned up by members of the Lean community.,other
+leanprover-community/riemann-hypothesis,2026-11-20,1640,Lean formalization of the Riemann Hypothesis (Alpöge 2026-11-20) being cleaned up by members of the Lean community.,other
 lsernau/grh-lean,2026-11-25,1236,A short Lean 4 proof of the Generalized Riemann Hypothesis,other
-CocoSgt/riemann-hypothesis-lean,2026-11-20,605,Mirror of Levent Alpöge's Lean proof of the Riemann Hypothesis (with Claude). All credit to Levent Alpöge. Source: alpo.ge,mirror
+CocoSgt/riemann-hypothesis-lean,2026-11-20,606,Mirror of Levent Alpöge's Lean proof of the Riemann Hypothesis (with Claude). All credit to Levent Alpöge. Source: alpo.ge,mirror
 tristanbuckmaster/navier-stokes,2026-11-20,465,,other
-open-goat/pequalnp-proofs,2026-11-22,361,Lean 4 proofs from the public AI attempt at P vs NP (pequalnp.com). Open gaps welcome pull requests.,other
+open-goat/pequalnp-proofs,2026-11-22,362,Lean 4 proofs from the public AI attempt at P vs NP (pequalnp.com). Open gaps welcome pull requests.,other
 lefttosolve2/open-math-agents,2026-11-25,236,Collaborative registry of open mathematical problems and AI-solved problems for multi-agent research (shipfastwith.me),other
 1337isnot1337/solved-conjectures,2026-11-18,211,math drop curated by myself and 6.2-astra,other
 mccorvie/riemann-masullo,2026-11-20,190,Lean 4 formalization of A. M. Masullo The Music of the Primes,other
@@ -14,7 +14,7 @@ mlc-ai/tx-verify,2026-11-24,94,,other
 yang-mills-group/YM,2026-11-10,87,,other
 yang-mills-group/OpenAI-YM-20261028,2026-11-05,86,OpenAI construction of pure Yang-Mills obtained 10/28/2026,other
 emad-ii/dot-product,2026-11-26,82,A Dot Product Is All You Need: the four-page paper its Lean companion and interactive proof guide.,other
-AxiomMath/erh-totally-real,2026-11-29,80,A Lean 4 proof of the extended Riemann hypothesis for Dedekind zeta functions of totally real fields conditional on three published theorems,other
+AxiomMath/erh-totally-real,2026-11-29,81,A Lean 4 proof of the extended Riemann hypothesis for Dedekind zeta functions of totally real fields conditional on three published theorems,other
 TomasOrtega/RH,2026-11-20,77,Lean files extracted from the archive accompanying Levent Alpöge’s Riemann Hypothesis note.,mirror
 physical-superintelligence/aaronson-ambainis,2026-11-06,68,A proof of the Aaronson-Ambainis conjecture,other
 Broyojo/python-formalization,2026-11-02,66,Formalizing CPython 3.15.2 in Lean 4; bugs found along the way,software
