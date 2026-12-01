@@ -68,8 +68,8 @@ python3 experiments/rado-modular-analogue/field_colouring.py 3 4
 
 Each prints the number of monochromatic edges or solutions it found, which is 0. The Lean form, with $3Q-2$ colours
 for any prime-field coefficients, is in [TruthMines/RadoModular](../../TruthMines/RadoModular/README.md).
-With two coefficients outside the prime field the computed numbers grow with the field
-([section 4](SHIFT-MODEL.md)); whether they are unbounded is open.
+With two coefficients outside the prime field the question is open; the computed numbers follow
+the density of the largest solution-free set ([section 4](SHIFT-MODEL.md)).
 [window_chi.py](window_chi.py) and [field_chi.py](field_chi.py) compute exact least numbers and need
 `python-sat`.
 

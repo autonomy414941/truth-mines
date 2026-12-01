@@ -182,9 +182,11 @@ support of the measure $1_A\mu$.
 ## 4. Two free coefficients in fixed characteristic (computed; open)
 
 Does the bound of Proposition 3 extend to every admissible equation $x+by+cz=0$ over
-$\mathbb F_{Q^n}$, with a number of colours that depends only on $Q$? The computations below suggest
-that it does not: with two coefficients outside the prime field the number of colours seems to grow
-with $n$.
+$\mathbb F_{Q^n}$, with a number of colours that depends only on $Q$? This is the analogue of the
+modular statement for function fields, and it is open. With two coefficients outside the prime
+field the computed numbers of colours grow with $n$ for $n\le6$, but the size of the largest
+solution-free set explains this growth (see "Reading the numbers" below), so the computations do not
+decide the question.
 
 [field_pairs.py](field_pairs.py) takes one pair $(b,c)$ from each class under permuting the
 variables, scaling and the Frobenius map, and finds the least number of colours with a SAT solver.
@@ -242,9 +244,19 @@ $L\setminus\{0\}$ without fixed points. $\blacksquare$
 So in characteristic $Q$ the number of colours is at most a constant times $\log q$ for every
 equation over $\mathbb F_q$, it is bounded when one coefficient is free over the prime field, and
 it is at most $mQ^2+6$ when the two coefficients that are not free lie in a subfield of degree $m$.
-The local search values for two free coefficients, about $2n$ for $Q=3$ and $n=2,\dots,5$, fit a
-growth of order $n$. **Conjecture.** For two free coefficients in general position the least number
-of colours grows like a constant times $n$.
+**Reading the numbers.** The solutions are invariant under multiplication by any non-zero element,
+so the number of colours is at least $(q-1)/\alpha$, where $\alpha$ is the size of the largest
+solution-free set. [field_alpha.py](field_alpha.py) computes $\alpha$ with a SAT solver. In
+$\mathbb F_{27}$ with two free coefficients $\alpha$ is $4$ or $5$, and the least number of colours
+is exactly $\lceil26/\alpha\rceil$, that is $7$ or $6$; with one free coefficient $\alpha=6$ and the
+number is $5$. In $\mathbb F_{81}$ the solver found solution-free sets of 11 and 12 elements for two
+classes, so at least $7$ colours are needed there, and the local search finds $7$ to $9$. For $Q=3$
+the sets $\{w:\operatorname{tr}(Tw)\in Q_1,\ \operatorname{tr}(Tbw)\in Q_2,\ \operatorname{tr}(Tcw)\in Q_3\}$
+with $0\notin Q_1+Q_2+Q_3$ have density at most $2/27$ and exist in every field, so if they are
+asymptotically the largest solution-free sets, the bound $(q-1)/\alpha$ tends to $13.5$. The values
+found in $\mathbb F_{243}$ and $\mathbb F_{729}$ (11 to 13) are at this level. The growth in the
+table is therefore the approach of $(q-1)/\alpha$ to its limit. It is no evidence that the number
+of colours is unbounded, and an earlier version of this file was wrong to read it that way.
 
 **A lower bound for colourings that ignore depth (proved).** In the notation of Proposition 5 with
 $L=F$ replaced by any finite group $A$ of values, suppose the colour of $w$ depends only on
@@ -264,8 +276,16 @@ On this group the equation becomes translation invariant, $(X-Z)+\sigma_1(Y-Z)=0
 Roth-type density theorem applies: every set of positive measure in the loop group contains
 non-trivial solutions. The loops have measure zero among all arrays, so this does not yet say
 anything about colourings of almost all arrays. Turning it into a lower bound for colourings is the
-open step. If the number of colours is unbounded here, the analogue of the modular statement fails
-in fixed characteristic already for three variables.
+open step. Whether the number of colours is bounded for two free coefficients is open in both
+directions: a bound would prove the analogue of the modular statement for function fields in three
+variables, and unboundedness would refute it.
+
+**Prior work.** A search on 2026-12-01 (web search and the papers themselves, not exhaustive) found
+no statement of Propositions 3 to 5 and no treatment of this question in fixed characteristic. The
+work on Rado's theorem for finite fields, commutative rings and modules (Bergelson, Deuber and
+Hindman; Bergelson, Deuber, Hindman and Lefmann;
+[Byszewski and Krawczyk](https://arxiv.org/abs/1804.05341)) characterises the partition regular
+systems and does not count colours for the others.
 
 ## 5. The question that is left
 
