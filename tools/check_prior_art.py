@@ -25,6 +25,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -38,6 +39,7 @@ PALOMAR_API_URL = "https://data.palomar-registry.org/api/v1/results"
 LEFTTOSOLVE_REPO = "lefttosolve2/open-math-agents"
 LEFTTOSOLVE_RAW_BASE = f"https://raw.githubusercontent.com/{LEFTTOSOLVE_REPO}/main"
 LEFTTOSOLVE_WEB_BASE = f"https://github.com/{LEFTTOSOLVE_REPO}/blob/main"
+LEFTTOSOLVE_GIT_URL = f"https://github.com/{LEFTTOSOLVE_REPO}.git"
 ARXIV_API_URL = "https://export.arxiv.org/api/query"
 OPENALEX_API_URL = "https://api.openalex.org/works"
 GITHUB_API_BASE = "https://api.github.com"
@@ -59,6 +61,8 @@ class HttpResponse:
 
 
 Transport = Callable[[str, str, dict[str, str], int], HttpResponse]
+# Reads one file of lefttosolve2/open-math-agents at a path: (path, want_body, timeout) -> response.
+GitReader = Callable[[str, bool, int], HttpResponse]
 
 
 @dataclasses.dataclass(frozen=True)
@@ -108,6 +112,38 @@ def default_transport(method: str, url: str, headers: dict[str, str], timeout: i
             return HttpResponse(status=int(resp.status), body=body)
     except (URLError, TimeoutError) as exc:
         raise RuntimeError(f"network error ({type(exc).__name__})") from exc
+
+
+def default_git_reader(path: str, want_body: bool, timeout: int) -> HttpResponse:
+    """Read a file of the lefttosolve registry through git, which GitHub serves when it refuses
+    the raw and API addresses of that repository. Status 200 or 404 as for HTTP; 599 on failure."""
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    with tempfile.TemporaryDirectory(prefix="prior-art-git-") as tmp:
+
+        def git(*args: str) -> subprocess.CompletedProcess[str]:
+            return subprocess.run(
+                ["git", "-C", tmp, *args], capture_output=True, text=True, timeout=timeout * 3, env=env
+            )
+
+        try:
+            steps = (
+                git("init", "-q"),
+                git("remote", "add", "origin", LEFTTOSOLVE_GIT_URL),
+                git("fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", "main"),
+            )
+            if any(step.returncode != 0 for step in steps):
+                return HttpResponse(599, "")
+            listed = git("ls-tree", "FETCH_HEAD", "--", path)
+            if listed.returncode != 0:
+                return HttpResponse(599, "")
+            if not listed.stdout.strip():
+                return HttpResponse(404, "")
+            if not want_body:
+                return HttpResponse(200, "")
+            blob = git("cat-file", "-p", f"FETCH_HEAD:{path}")
+            return HttpResponse(200, blob.stdout) if blob.returncode == 0 else HttpResponse(599, "")
+        except (OSError, subprocess.TimeoutExpired):
+            return HttpResponse(599, "")
 
 
 def _format_http_error(status: int, query: str) -> str:
@@ -533,6 +569,7 @@ def _check_lefttosolve(
     timeout: int,
     transport: Transport,
     cache_dir: Path | None = None,
+    git_reader: GitReader | None = None,
 ) -> VenueResult:
     if not declarations and not all_terms:
         return VenueResult(venue="lefttosolve", status="skipped", queries_run=(), hits=())
@@ -562,6 +599,8 @@ def _check_lefttosolve(
             except RuntimeError as exc:
                 errors.append(str(exc))
                 continue
+        if resp.status in (403, 429) and git_reader is not None:
+            resp = git_reader(f"proofs/{decl}.lean", False, timeout)
         if resp.status == 200:
             web_url = f"{LEFTTOSOLVE_WEB_BASE}/proofs/{quoted_decl}.lean"
             hits_by_url[web_url] = PriorArtHit(
@@ -600,6 +639,8 @@ def _check_lefttosolve(
                     except RuntimeError as exc:
                         errors.append(str(exc))
                         resp = None
+                if resp is not None and resp.status in (403, 429) and git_reader is not None:
+                    resp = git_reader("data/status_overrides.json", True, timeout)
                 if resp is not None:
                     if resp.status != 200:
                         errors.append(_format_http_error(resp.status, "status_overrides.json"))
@@ -810,6 +851,7 @@ def run_prior_art_check(
     use_cache: bool | None = None,
     cache_dir: Path | None = None,
     transport: Transport = default_transport,
+    git_reader: GitReader | None = None,
     checked_at: str | None = None,
 ) -> PriorArtReport:
     norm_queries = _dedupe_preserve(queries or [])
@@ -822,6 +864,8 @@ def run_prior_art_check(
     resolved_openalex_key = _resolve_openalex_api_key(openalex_api_key)
     cache_enabled = (transport is default_transport) if use_cache is None else use_cache
     active_cache_dir = (cache_dir or _default_cache_dir()) if cache_enabled else None
+    if git_reader is None and transport is default_transport:
+        git_reader = default_git_reader
     all_terms = _dedupe_preserve(norm_decls + norm_queries + norm_consts)
     code_terms = _dedupe_preserve(norm_decls + norm_consts + norm_queries)
     palomar_terms = _dedupe_preserve(norm_decls + norm_queries + norm_consts)
@@ -878,6 +922,7 @@ def run_prior_art_check(
             timeout=timeout,
             transport=transport,
             cache_dir=active_cache_dir,
+            git_reader=git_reader,
         ),
     ]
     if include_arxiv:

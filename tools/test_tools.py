@@ -1189,6 +1189,61 @@ class CheckPriorArtTests(unittest.TestCase):
         self.assertEqual(err_report.status, "incomplete")
         self.assertEqual(next(v for v in err_report.venues if v.venue == "openalex").status, "error")
 
+    def test_lefttosolve_reads_through_git_when_github_refuses_raw_and_api(self) -> None:
+        read_paths: list[tuple[str, bool]] = []
+
+        def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "lefttosolve2/open-math-agents" in url:
+                return prior_art.HttpResponse(429, "")
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": []}))
+
+        def git_reader(path: str, want_body: bool, timeout: int) -> prior_art.HttpResponse:
+            read_paths.append((path, want_body))
+            if path == "proofs/Example.conjecture.lean":
+                return prior_art.HttpResponse(404, "")
+            return prior_art.HttpResponse(
+                200,
+                json.dumps(
+                    {
+                        "entries": [
+                            {
+                                "id": "Example.conjecture",
+                                "status": "claimed",
+                                "title": "Example conjecture",
+                                "sources": ["https://example.invalid/claimed"],
+                            }
+                        ]
+                    }
+                ),
+            )
+
+        report = prior_art.run_prior_art_check(
+            queries=["Example conjecture"],
+            declarations=["Example.conjecture"],
+            token="fake-token",
+            transport=transport,
+            git_reader=git_reader,
+            checked_at="2026-12-01T00:40:00Z",
+        )
+        venue = next(v for v in report.venues if v.venue == "lefttosolve")
+        self.assertEqual(venue.status, "ok")
+        self.assertEqual([hit.url for hit in venue.hits], ["https://example.invalid/claimed"])
+        self.assertEqual(
+            read_paths, [("proofs/Example.conjecture.lean", False), ("data/status_overrides.json", True)]
+        )
+
+        refused = prior_art.run_prior_art_check(
+            queries=["Example conjecture"],
+            declarations=["Example.conjecture"],
+            token="fake-token",
+            transport=transport,
+            git_reader=lambda path, want_body, timeout: prior_art.HttpResponse(599, ""),
+            checked_at="2026-12-01T00:40:00Z",
+        )
+        self.assertEqual(next(v for v in refused.venues if v.venue == "lefttosolve").status, "error")
+
     def test_lefttosolve_falls_back_to_github_api_and_caches_openalex_and_overrides(self) -> None:
         calls: list[tuple[str, str]] = []
 
