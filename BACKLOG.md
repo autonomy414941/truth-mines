@@ -7,5 +7,5 @@
 - [doing] Seek a structural proof of log-concavity for subcubic trees with eight or nine degree-three vertices. [Edge subdivisions](experiments/partial-petrial-trees/SUBDIVISIONS.md) cover trees with at most seven degree-three vertices at any order.
 - [doing] Submit Zlatanov Conjecture 1 (`tomato414941/zlatanov-spherical-soft-packing`, verified) and Das Problem 7.1 (`tomato414941/das-property-d-groups`, preflight CI passed) to the Palomar registry once its review service recovers from `api-credits-exhausted`
 - [todo] Extend the search for real-rooted domination polynomials (Oboudi's conjecture) to larger two-vertex clusters and to cores of 9 vertices with 3 leaves
-- [todo] Prove Oboudi's conjecture for graphs with two or more leafless vertices, or for neighbours of the leafless vertex with four or more leaves
-- [doing] Find the smallest signed norm of every small cubic graph, toward the smallest counterexample to the Bilu–Linial signing conjecture
+- [doing] Prove Oboudi's conjecture for a lone leafless vertex whose neighbours carry four or more leaves
+- [todo] Prove Oboudi's conjecture for clusters of two or more leafless vertices
