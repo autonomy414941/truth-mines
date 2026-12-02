@@ -24,6 +24,7 @@ constexpr int max_preload = 6;
 constexpr int id_bits = 8;
 constexpr unsigned id_mask = (1u << id_bits) - 1;
 using Edges = std::vector<int>;
+using ChordMask = std::array<bool, 1u << id_bits>;
 
 struct Cycle {
     int order;
@@ -109,7 +110,8 @@ bool has_shorter_clause(const std::array<int, max_preload>& ids, int length,
     return false;
 }
 
-std::vector<ClauseKey> short_exchanges(const Cycle& cycle, int bound) {
+std::vector<ClauseKey> short_exchanges(const Cycle& cycle, int bound,
+                                      const ChordMask& forbidden_at_six) {
     std::unordered_set<ClauseKey> shorter;
     std::vector<ClauseKey> result;
     for (int k = 2; k <= bound; ++k) {
@@ -130,7 +132,7 @@ std::vector<ClauseKey> short_exchanges(const Cycle& cycle, int bound) {
                     const int a = points[pattern[2 * i]];
                     const int b = points[pattern[2 * i + 1]];
                     const int id = cycle.id[a][b];
-                    if (id == 0)
+                    if (id == 0 || (k == 6 && forbidden_at_six[id]))
                         break;
                     int position = i;
                     while (position > 0 && ids[position - 1] > id) {
@@ -234,7 +236,8 @@ struct WitnessSearch {
 
 int main(int argc, char** argv) {
     if (argc < 8) {
-        std::cerr << "Usage: exchange_search ORDER PRELOAD ROUNDS SECONDS SEED single|orbit PREFIX [CHORD_ID ...]\n";
+        std::cerr << "Usage: exchange_search ORDER PRELOAD ROUNDS SECONDS SEED single|orbit PREFIX"
+                  << " [--compatible-six] [CHORD_ID ...]\n";
         return 2;
     }
     const int n = std::stoi(argv[1]);
@@ -250,7 +253,8 @@ int main(int argc, char** argv) {
 
     const Cycle cycle(n);
     Edges required;
-    for (int i = 8; i < argc; ++i) {
+    const bool compatible_six = argc > 8 && std::string_view(argv[8]) == "--compatible-six";
+    for (int i = compatible_six ? 9 : 8; i < argc; ++i) {
         const std::string_view input(argv[i]);
         const char* end = input.data() + input.size();
         int id = 0;
@@ -268,8 +272,28 @@ int main(int argc, char** argv) {
         return 2;
     }
 
+    ChordMask forbidden_at_six{};
+    if (compatible_six) {
+        if (preload != 6 || required.empty()) {
+            std::cerr << "--compatible-six requires preload six and required chord IDs\n";
+            return 2;
+        }
+        std::array<int, max_order> degree{};
+        for (int id : required) {
+            const auto [a, b] = cycle.chords[id - 1];
+            ++degree[a];
+            ++degree[b];
+        }
+        // A vertex with two required chords cannot take any other chord.
+        for (int id = 1; id <= static_cast<int>(cycle.chords.size()); ++id) {
+            const auto [a, b] = cycle.chords[id - 1];
+            forbidden_at_six[id] = (degree[a] >= 2 || degree[b] >= 2) &&
+                                  !std::binary_search(required.begin(), required.end(), id);
+        }
+    }
+
     const auto generation_started = Clock::now();
-    const auto preloaded = short_exchanges(cycle, preload);
+    const auto preloaded = short_exchanges(cycle, preload, forbidden_at_six);
     const std::chrono::duration<double> generation_time = Clock::now() - generation_started;
     std::cout << "preload_seconds " << generation_time.count() << '\n';
     CaDiCaL::Solver solver;

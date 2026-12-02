@@ -66,11 +66,23 @@ clause for each of its required chords. Pass the intended IDs with `--require`
 and the cycle length with `--anchor`. The checker verifies that this pair
 appears in the case list, then checks the required units in the formula.
 
-The first ten four-chord quadrilateral cases have checked UNSAT certificates.
+All 187 quadrilateral cases whose required cycle consists of four chords
+have checked UNSAT certificates. In 183 cases the preload used exchanges
+of up to five chords. The other four used `--compatible-six`, which adds
+six-chord exchanges compatible with the required chords. A vertex incident
+to two required chords already has its full chord degree, so an exchange
+using another chord at that vertex cannot occur in the case.
 The [certificate table](certificates/quadrilaterals.csv) records their chord
-IDs, clause and witness counts, and the SHA-256 hashes of the formulas and
-checked DRAT proofs. The saved alternate cycles reproduce each formula.
-This covers ten of the 187 four-chord quadrilateral cases.
+IDs, preload bounds, clause and witness counts, and the SHA-256 hashes of the
+formulas and original checked DRAT proofs. The saved alternate cycles
+reproduce each formula. Replay generates the DRAT files from scratch. A fresh
+proof need not have the same hash as the original.
+
+It follows that a simple 4-regular graph on 22 vertices with a Hamiltonian
+cycle `C` has a second Hamiltonian cycle if it contains a quadrilateral `Q`
+with all four edges outside `C` and `C ∪ Q` is triangle-free. In the covering
+list, 40 triangle cases and 130 quadrilateral cases with fewer than four
+chords remain.
 
 With exchanges of up to five chords preloaded and 35 seconds in the solver
 loop, the triangle cases `209`, `208 209` and `204 206 209` and the
@@ -167,8 +179,19 @@ python3 -B verify_exchanges.py runs/quad 22 5 orbit --anchor 4 --require 183 185
 drat-trim runs/quad.cnf runs/quad.drat
 ```
 
-For another row of the certificate table, use that row's required chord
-IDs in both commands and use the matching witness file.
+The replay script checks the table against the enumerated anchors. It rebuilds
+each selected formula, compares its SHA-256 to the table, checks the clauses,
+and generates and verifies a fresh DRAT proof. The full replay requires one
+certificate for every four-chord case. To replay a single certificate, provide
+its four chord IDs. Replay uses a temporary directory for each formula and
+proof. Set `TMPDIR` to a filesystem with room for those files when the system
+temporary directory is memory-backed.
+
+```sh
+python3 -B replay_quadrilaterals.py ./exchange_search --cadical "$cadical_dir/build/cadical"
+python3 -B replay_quadrilaterals.py ./exchange_search --cadical "$cadical_dir/build/cadical" \
+    --require 33 35 203 208
+```
 
 For the order-22 compare-and-profile runs, use the following commands.
 `SECONDS` limits the solver loop. Preloading and writing the resulting DIMACS
