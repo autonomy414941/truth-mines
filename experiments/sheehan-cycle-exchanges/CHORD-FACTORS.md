@@ -41,14 +41,15 @@ graph forces the following conditions on $D$.
   even, they would give a perfect matching for $I=\varnothing$.
 - If $D$ has exactly two odd cycles, no edge of $C$ joins them.
   Otherwise remove the endpoints of such an edge as $I$. Each odd cycle
-  loses one vertex and becomes an even path. The remaining even cycles
-  also have perfect matchings.
+  loses one vertex and becomes a path with an even number of vertices.
+  Both paths and all remaining even cycles have perfect matchings.
 - $D$ has at least three components. With only two odd components and
   no others, the spanning cycle $C$ must cross between the components.
 
 At odd order at least five, a unique Hamiltonian cycle requires at least
 three odd cycles in $D$. If there were just one, remove a single vertex from
-it and match the remaining even path and even cycles.
+it. The remaining path has an even number of vertices, so it and all
+remaining even cycles have perfect matchings.
 
 ## Triangle-free order 22
 
