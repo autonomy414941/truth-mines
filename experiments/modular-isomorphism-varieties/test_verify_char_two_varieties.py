@@ -492,6 +492,17 @@ class AdversarialInputValidationTest(unittest.TestCase):
             vct.eval_quad_f(vct.CharTwoRing(), (0, 1))
         with self.assertRaises(ValueError):
             vct.rref_over_field(vct.CharTwoField(), ((0, 1),))
+
+        class EmptyRingSub(vct.CharTwoRing):
+            pass
+
+        class EmptyFieldSub(vct.CharTwoField):
+            pass
+
+        with self.assertRaises(ValueError):
+            vct.eval_quad_f(EmptyRingSub(), (0, 1))
+        with self.assertRaises(ValueError):
+            vct.rref_over_field(EmptyFieldSub(), ((0, 1),))
         with self.assertRaises(ValueError):
             vct.is_rref_defined_over_prime_subfield(vct.FIELD_FOUR, ((1, 2, None),))
         with self.assertRaises(ValueError):

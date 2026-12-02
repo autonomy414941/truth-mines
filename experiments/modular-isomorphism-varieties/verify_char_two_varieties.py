@@ -13,7 +13,7 @@ invalid inputs:
    confirming h_r == 0 identically on F_2^{2r} and the exact parity dichotomy
    |V_{F_2}(g_{r,k}, h_r)| = 2^{2r-1} + (-1)^k * 2^{r-1}.
 2. Exact Kao-Sun Theorem A point-count cross-checks over F_2, F_4, and F_8 via
-   exhaustive enumeration (for all q^{2r} <= 4096) and independent exact
+   exhaustive enumeration (each with q^{2r} <= 4096) and independent exact
    pair-sum fiber stratification (extending to F_4 at r = 4 and F_8 at r = 3).
 3. Exhaustive assumption-free RREF search of all r-dimensional F_4-subspaces
    inside V_{F_4}(g_r, h_r) and V_{F_4}(f_r, h_r) for r in {1, 2, 3}, confirming:
@@ -158,13 +158,13 @@ class CharTwoField(CharTwoRing):
 
 
 def _require_ring(ring: object, name: str = "ring") -> CharTwoRing:
-    if not isinstance(ring, CharTwoRing) or type(ring) in (CharTwoRing, CharTwoField):
+    if type(ring) not in (BinaryExtensionField, UnivariatePolyRing, RationalFuncField):
         raise ValueError(f"{name} must be a concrete CharTwoRing, got {type(ring).__name__}")
     return ring
 
 
 def _require_field(field: object, name: str = "field") -> CharTwoField:
-    if not isinstance(field, CharTwoField) or type(field) is CharTwoField:
+    if type(field) not in (BinaryExtensionField, RationalFuncField):
         raise ValueError(f"{name} must be a concrete CharTwoField, got {type(field).__name__}")
     return field
 
