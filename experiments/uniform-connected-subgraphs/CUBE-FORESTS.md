@@ -94,17 +94,17 @@ When \(a\ge b>0\), write \(a/b=1+z\) with \(z\ge0\). The coefficient of \(z^j\) 
 
 ## Three background activities
 
-Partition the ten background edges into three nonempty groups. There are 9,330 unordered partitions. The verifier chooses the group containing the first edge, then the group containing the first remaining edge, and uses the rest as the third group. For each partition it collects each homogeneous part of degree \\(d<12\\) in three activities. It checks the six assignments of the ordered values \\(a\le b\le c\\) to the groups. Equal values are allowed, so a weight assignment with fewer than three values is also covered.
+Partition the ten background edges into three nonempty groups. There are 9,330 unordered partitions. The verifier chooses the group containing the first edge, then the group containing the first remaining edge, and uses the rest as the third group. For each partition it collects each homogeneous part of degree \(d<12\) in three activities. It checks the six assignments of the ordered values \(a\le b\le c\) to the groups. Equal values are allowed, so a weight assignment with fewer than three values is also covered.
 
-Set \\(b=a+t\\) and \\(c=a+t+u\\) with \\(t,u\ge0\\). The coefficient at \\(t^i u^j\\) contributed by \\(a^{d-h-k} b^h c^k\\) is \\(\binom{k}{j}\binom{h+k-j}{i}\\), with the remaining power of \\(a\\) determined by \\(d\\). This follows by expanding \\(c^k\\) in \\(u\\) and then expanding \\((a+t)^{h+k-j}\\) in \\(t\\).
+Set \(b=a+t\) and \(c=a+t+u\) with \(t,u\ge0\). The coefficient at \(t^i u^j\) contributed by \(a^{d-h-k} b^h c^k\) is \(\binom{k}{j}\binom{h+k-j}{i}\), with the remaining power of \(a\) determined by \(d\). This follows by expanding \(c^k\) in \(u\) and then expanding \((a+t)^{h+k-j}\) in \(t\).
 
-For a negative term \\(M\\) in a shifted polynomial, the verifier looks for two positive monomials \\(P,Q\\) whose exponents average to that of \\(M\\), so \\(PQ=M^2\\). It allocates portions \\(\alpha,\beta\\) of their coefficients to cover a portion \\(\gamma\\) of the negative coefficient. The integer check \\(4\alpha\beta\ge\gamma^2\\) guarantees \\(\alpha P+\beta Q\ge\gamma M\\) by the arithmetic–geometric mean inequality. Budgets are in units of \\(1/1024\\) of a coefficient and can be used only once. A successful check covers the entire negative coefficient of every term.
+For a negative term \(M\) in a shifted polynomial, the verifier looks for two positive monomials \(P,Q\) whose exponents average to that of \(M\), so \(PQ=M^2\). It allocates portions \(\alpha,\beta\) of their coefficients to cover a portion \(\gamma\) of the negative coefficient. The integer check \(4\alpha\beta\ge\gamma^2\) guarantees \(\alpha P+\beta Q\ge\gamma M\) by the arithmetic–geometric mean inequality. Budgets are in units of \(1/1024\) of a coefficient and can be used only once. A successful check covers the entire negative coefficient of every term.
 
-Two ordered partitions in degree eleven use a bound with thirds. Write \\(M_{i,j}=a^{11-i-j}t^iu^j\\), \\(P=M_{6,4}\\), and \\(Q=M_{9,1}\\). Then \\(M_{7,3}=(P^2Q)^{1/3}\\) and \\(M_{8,2}=(PQ^2)^{1/3}\\). The verifier checks that subtracting
+Two ordered partitions in degree eleven use a bound with thirds. Write \(M_{i,j}=a^{11-i-j}t^iu^j\), \(P=M_{6,4}\), and \(Q=M_{9,1}\). Then \(M_{7,3}=(P^2Q)^{1/3}\) and \(M_{8,2}=(PQ^2)^{1/3}\). The verifier checks that subtracting
 
-\\[
+\[
   2(2P+Q-3M_{7,3})+(P+2Q-3M_{8,2})
-\\]
+\]
 
 from three times the shifted polynomial leaves nonnegative coefficients. Both bracketed polynomials are nonnegative by the same inequality with three terms.
 
