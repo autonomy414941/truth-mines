@@ -1,8 +1,8 @@
 """certify.py CNF LEAVES OUT.jsonl WORKERS CADICAL LRATCHECK
 For each cube of LEAVES (literals then 0 on a line): CaDiCaL solves CNF + cube and streams an LRAT
 proof to lrat-check through a pipe. A line {"cube": [...], "verified": true, ...} is appended to OUT
-when CaDiCaL answers UNSATISFIABLE and lrat-check prints "c VERIFIED". Cubes already verified in OUT
-are skipped, so the program can be stopped and restarted."""
+when CaDiCaL answers UNSATISFIABLE and lrat-check prints "c VERIFIED" and exits with status 0.
+Cubes already verified in OUT are skipped, so the program can be stopped and restarted."""
 import sys, os, json, time, subprocess, multiprocessing as mp
 cnf, leavesf, outf, W, CAD, LRAT = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5], sys.argv[6]
 TMP = os.environ.get("CNC_TMP", "/dev/shm")
@@ -20,7 +20,7 @@ def one(cube):
     sol = subprocess.Popen([CAD, "--lrat=true", "--binary=false", "-q", f, fifo], stdout=subprocess.DEVNULL)
     sol.wait(); out = chk.communicate()[0]
     os.remove(f); os.remove(fifo)
-    return {"cube": cube, "verified": sol.returncode == 20 and "c VERIFIED" in out, "solver": sol.returncode, "sec": round(time.time() - t0, 1)}
+    return {"cube": cube, "verified": sol.returncode == 20 and chk.returncode == 0 and "c VERIFIED" in out, "solver": sol.returncode, "sec": round(time.time() - t0, 1)}
 if __name__ == "__main__":
     done = set()
     if os.path.exists(outf):

@@ -143,11 +143,12 @@ use integer bases in place of the bases in `certificates.jsonl`: $R=3$ and
 $R=7$ with three cells for the first two, and $R=2$ with four cells for the
 other two.
 
-## The open equations
+## The equations without a certificate
 
-For the 28 open equations the search found no colouring among: classes at one
-prime, units modulo every prime up to 241, logarithmic classes with up to 48
-cells, digit classes in composite bases, and pairs of such systems. A SAT
+For the 28 equations without a certificate the search found no colouring among:
+classes at one prime, units modulo every prime up to 241, logarithmic classes
+with up to 48 cells, digit classes in composite bases, and pairs of such
+systems. For $3x+6y=11z$ no colouring exists; the other 27 are open. A SAT
 solver still colours an initial segment with four colours for each of them
 ([search/sweep.py](search/sweep.py): at least $\{1,\dots,400\}$ for every
 equation with coefficients at most 12, and $\{1,\dots,1600\}$ for 623 of the 655).

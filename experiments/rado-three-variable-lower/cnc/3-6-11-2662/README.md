@@ -27,3 +27,10 @@ python3 check_colouring.py 3 6 11 3-6-11-2662/colouring_2661.txt
 `cert_summary.py` only reads the recorded verdicts. To check the leaves again, run
 `certify.py f.cnf 3-6-11-2662/leaves.txt new.jsonl <workers> <cadical> <lrat-check>`; this takes
 about 221 hours summed over the workers (CaDiCaL 3.1.0 and `lrat-check` from drat-trim).
+
+Two audits by other models reran parts of this: Codex gpt-6.2-sol (reasoning effort xhigh) and
+Gemini 4 Neon (high) each wrote their own generator of the formula and got the same file, checked
+the tree with their own programs, and certified 23 and 25 leaves again, the hardest ones among them.
+The other leaves rest on the recorded verdicts. The records were written when `certify.py` required
+only the line `c VERIFIED` from `lrat-check`; it now also requires exit status 0, which `lrat-check`
+returns exactly when it prints that line.
