@@ -7,17 +7,20 @@ import contextlib
 import dataclasses
 import io
 import json
+import os
 import pathlib
 import shutil
 import stat
 import subprocess
 import tempfile
 import textwrap
+import time
 import unittest
 from unittest import mock
 from urllib.parse import parse_qs, urlsplit
 
 import check_prior_art as prior_art
+import check_records
 import index_formal_conjectures as indexer
 import verify_lean as verifier
 
@@ -1328,6 +1331,291 @@ class CheckPriorArtTests(unittest.TestCase):
             self.assertEqual(len(next(v for v in second.venues if v.venue == "openalex").hits), 1)
             self.assertFalse(any("api.openalex.org" in url for _, url in calls))
             self.assertFalse(any("status_overrides.json" in url for _, url in calls))
+
+    def test_arxiv_delays_between_uncached_requests_and_caches_for_24_hours(self) -> None:
+        arxiv_urls: list[str] = []
+        sleeps: list[float] = []
+
+        def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "export.arxiv.org" in url:
+                arxiv_urls.append(url)
+                search_q = parse_qs(urlsplit(url).query)["search_query"][0]
+                slug = search_q.strip('all:"').replace(" ", "-")
+                return prior_art.HttpResponse(
+                    200,
+                    '<?xml version="1.0" encoding="UTF-8"?>'
+                    '<feed xmlns="http://www.w3.org/2005/Atom">'
+                    "<entry>"
+                    f"<id>http://arxiv.org/abs/2611.{slug}</id>"
+                    f"<title>Paper for {slug}</title>"
+                    "<published>2026-11-28T00:00:00Z</published>"
+                    "<author><name>A. Author</name></author>"
+                    "</entry></feed>",
+                )
+            if method == "HEAD":
+                return prior_art.HttpResponse(404, "")
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": []}))
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_dir = pathlib.Path(tmpdir)
+            first = prior_art.run_prior_art_check(
+                queries=["term one", "term two", "term three"],
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                arxiv_delay=prior_art.ARXIV_REQUEST_DELAY_SECONDS,
+                sleep=sleeps.append,
+                transport=transport,
+                checked_at="2026-12-02T00:00:00Z",
+            )
+            arxiv_first = next(v for v in first.venues if v.venue == "arxiv")
+            self.assertEqual(arxiv_first.status, "ok")
+            self.assertEqual(len(arxiv_first.hits), 3)
+            self.assertEqual(len(arxiv_urls), 3)
+            self.assertEqual(
+                sleeps,
+                [prior_art.ARXIV_REQUEST_DELAY_SECONDS, prior_art.ARXIV_REQUEST_DELAY_SECONDS],
+            )
+
+            # Mix cached and uncached terms: no delay on cache hits or before first live call.
+            arxiv_urls.clear()
+            sleeps.clear()
+            second = prior_art.run_prior_art_check(
+                queries=["term one", "term four", "term two", "term five"],
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                arxiv_delay=prior_art.ARXIV_REQUEST_DELAY_SECONDS,
+                sleep=sleeps.append,
+                transport=transport,
+                checked_at="2026-12-02T00:01:00Z",
+            )
+            arxiv_second = next(v for v in second.venues if v.venue == "arxiv")
+            self.assertEqual(arxiv_second.status, "ok")
+            self.assertEqual(len(arxiv_second.hits), 4)
+            self.assertEqual(len(arxiv_urls), 2)
+            self.assertEqual(sleeps, [prior_art.ARXIV_REQUEST_DELAY_SECONDS])
+
+            # Bypassing the cache queries arXiv live again.
+            arxiv_urls.clear()
+            sleeps.clear()
+            prior_art.run_prior_art_check(
+                queries=["term one"],
+                token="fake-token",
+                use_cache=False,
+                cache_dir=cache_dir,
+                arxiv_delay=prior_art.ARXIV_REQUEST_DELAY_SECONDS,
+                sleep=sleeps.append,
+                transport=transport,
+                checked_at="2026-12-02T00:02:00Z",
+            )
+            self.assertEqual(len(arxiv_urls), 1)
+            self.assertEqual(sleeps, [])
+
+            # Expired cache entries (>24h) trigger a fresh live fetch.
+            expired_mtime = time.time() - prior_art.ARXIV_CACHE_TTL_SECONDS - 10
+            for path in (cache_dir / "arxiv").glob("*.json"):
+                os.utime(path, (expired_mtime, expired_mtime))
+            arxiv_urls.clear()
+            prior_art.run_prior_art_check(
+                queries=["term one"],
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                arxiv_delay=prior_art.ARXIV_REQUEST_DELAY_SECONDS,
+                sleep=sleeps.append,
+                transport=transport,
+                checked_at="2026-12-03T01:00:00Z",
+            )
+            self.assertEqual(len(arxiv_urls), 1)
+
+    def test_arxiv_falls_back_to_datacite_on_403_and_429_without_hammering(self) -> None:
+        for blocked_status in (403, 429):
+            with self.subTest(blocked_status=blocked_status):
+                arxiv_calls: list[str] = []
+                datacite_calls: list[str] = []
+                sleeps: list[float] = []
+
+                def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+                    if "export.arxiv.org" in url:
+                        arxiv_calls.append(url)
+                        return prior_art.HttpResponse(blocked_status, "")
+                    if "api.datacite.org/dois" in url:
+                        datacite_calls.append(url)
+                        qs = parse_qs(urlsplit(url).query)
+                        self.assertEqual(qs.get("prefix"), ["10.48550"])
+                        self.assertEqual(qs.get("page[size]"), [str(prior_art.DEFAULT_LIMIT)])
+                        self.assertEqual(qs.get("sort"), ["-created"])
+                        query_text = qs["query"][0]
+                        if "transfer Krull" in query_text:
+                            return prior_art.HttpResponse(
+                                200,
+                                json.dumps(
+                                    {
+                                        "data": [
+                                            {
+                                                "id": "10.48550/arxiv.2611.38692",
+                                                "attributes": {
+                                                    "doi": "10.48550/arxiv.2611.38692",
+                                                    "titles": [
+                                                        {"title": "On the bi-Krull property in positive semirings"}
+                                                    ],
+                                                    "creators": [
+                                                        {"givenName": "Aaditya", "familyName": "Bilakanti", "name": "Bilakanti, Aaditya"},
+                                                        {"givenName": "Felix", "familyName": "Gotti", "name": "Gotti, Felix"},
+                                                        {"givenName": "Amrit", "familyName": "Kandasamy", "name": "Kandasamy, Amrit"},
+                                                        {"givenName": "Harold", "familyName": "Polo", "name": "Polo, Harold"},
+                                                    ],
+                                                    "dates": [
+                                                        {"date": "2026-11-28T09:33:25Z", "dateType": "Submitted"}
+                                                    ],
+                                                    "registered": "2026-12-01T09:40:08Z",
+                                                    "created": "2026-12-01T09:40:08Z",
+                                                    "published": None,
+                                                    "publicationYear": 2026,
+                                                    "url": "https://arxiv.org/abs/2611.38692",
+                                                },
+                                            }
+                                        ]
+                                    }
+                                ),
+                            )
+                        return prior_art.HttpResponse(
+                            200,
+                            json.dumps(
+                                {
+                                    "data": [
+                                        {
+                                            "id": "10.48550/other.99",
+                                            "attributes": {
+                                                "titles": [{"title": "Non-standard DOI with URL"}],
+                                                "creators": [{"name": "Group Author"}],
+                                                "registered": "2025-03-14T00:00:00Z",
+                                                "url": "https://example.invalid/other",
+                                            },
+                                        },
+                                        {
+                                            "id": "10.48550/custom.2024",
+                                            "attributes": {
+                                                "titles": [{"title": "DOI fallback with year only"}],
+                                                "creators": [],
+                                                "publicationYear": 2024,
+                                            },
+                                        },
+                                    ]
+                                }
+                            ),
+                        )
+                    if method == "HEAD":
+                        return prior_art.HttpResponse(404, "")
+                    return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": []}))
+
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    cache_dir = pathlib.Path(tmpdir) / "cache"
+                    report = prior_art.run_prior_art_check(
+                        queries=["transfer Krull", "bi-Krull"],
+                        token="fake-token",
+                        use_cache=True,
+                        cache_dir=cache_dir,
+                        arxiv_delay=prior_art.ARXIV_REQUEST_DELAY_SECONDS,
+                        sleep=sleeps.append,
+                        transport=transport,
+                        checked_at="2026-12-02T03:00:00Z",
+                    )
+                    self.assertEqual(len(arxiv_calls), 1)
+                    self.assertEqual(len(datacite_calls), 2)
+                    self.assertEqual(sleeps, [])
+
+                    arxiv = next(v for v in report.venues if v.venue == "arxiv")
+                    self.assertEqual(arxiv.status, "ok")
+                    self.assertIsNone(arxiv.error)
+                    self.assertEqual(
+                        [(h.url, h.title, h.date, h.summary) for h in arxiv.hits],
+                        [
+                            (
+                                "https://arxiv.org/abs/2611.38692",
+                                "On the bi-Krull property in positive semirings",
+                                "2026-11-28",
+                                "Aaditya Bilakanti, Felix Gotti, Amrit Kandasamy",
+                            ),
+                            (
+                                "https://example.invalid/other",
+                                "Non-standard DOI with URL",
+                                "2025-03-14",
+                                "Group Author",
+                            ),
+                            (
+                                "https://doi.org/10.48550/custom.2024",
+                                "DOI fallback with year only",
+                                "2024",
+                                "",
+                            ),
+                        ],
+                    )
+
+                    # The Markdown report passes check_records.py untouched.
+                    exp_dir = pathlib.Path(tmpdir) / "exp"
+                    exp_dir.mkdir()
+                    (exp_dir / "prior-work.md").write_text(
+                        prior_art.format_markdown(report), encoding="utf-8"
+                    )
+                    self.assertEqual(check_records.record_problems(exp_dir), [])
+
+                    # Cached DataCite hits satisfy a repeat run without hitting arXiv or DataCite.
+                    arxiv_calls.clear()
+                    datacite_calls.clear()
+                    cached_report = prior_art.run_prior_art_check(
+                        queries=["transfer Krull", "bi-Krull"],
+                        token="fake-token",
+                        use_cache=True,
+                        cache_dir=cache_dir,
+                        arxiv_delay=prior_art.ARXIV_REQUEST_DELAY_SECONDS,
+                        sleep=sleeps.append,
+                        transport=transport,
+                        checked_at="2026-12-02T03:05:00Z",
+                    )
+                    self.assertEqual(arxiv_calls, [])
+                    self.assertEqual(datacite_calls, [])
+                    cached_arxiv = next(v for v in cached_report.venues if v.venue == "arxiv")
+                    self.assertEqual(cached_arxiv.status, "ok")
+                    self.assertEqual(len(cached_arxiv.hits), 3)
+
+    def test_arxiv_reports_error_when_both_arxiv_and_datacite_fail(self) -> None:
+        calls: list[str] = []
+
+        def both_fail(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            calls.append(url)
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(429, "rate limited 203.0.113.9")
+            if "api.datacite.org/dois" in url:
+                return prior_art.HttpResponse(503, "backend secret 198.51.100.7")
+            if method == "HEAD":
+                return prior_art.HttpResponse(404, "")
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": []}))
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_dir = pathlib.Path(tmpdir)
+            report = prior_art.run_prior_art_check(
+                queries=["term a", "term b"],
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                transport=both_fail,
+                checked_at="2026-12-02T03:10:00Z",
+            )
+            self.assertEqual(report.status, "incomplete")
+            arxiv = next(v for v in report.venues if v.venue == "arxiv")
+            self.assertEqual(arxiv.status, "error")
+            self.assertIsNotNone(arxiv.error)
+            assert arxiv.error is not None
+            self.assertIn("429", arxiv.error)
+            self.assertIn("503", arxiv.error)
+            self.assertNotIn("203.0.113.9", arxiv.error)
+            self.assertNotIn("198.51.100.7", arxiv.error)
+            self.assertEqual(sum(1 for u in calls if "export.arxiv.org" in u), 1)
+            self.assertEqual(sum(1 for u in calls if "api.datacite.org" in u), 2)
+            # Failures must not be cached.
+            self.assertFalse((cache_dir / "arxiv").exists() and list((cache_dir / "arxiv").glob("*.json")))
 
 
 if __name__ == "__main__":

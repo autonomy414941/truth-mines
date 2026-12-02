@@ -7,7 +7,7 @@ Queries six public external surfaces before committing serious effort to a conje
 2. GitHub-wide repository, code, and issue/PR search across declarations, terms, and constants.
 3. Palomar Registry API (data.palomar-registry.org).
 4. lefttosolve2/open-math-agents (exact proofs/<decl>.lean check and status_overrides.json).
-5. arXiv API (export.arxiv.org).
+5. arXiv API (export.arxiv.org, with DataCite 10.48550 DOI registry fallback on HTTP 403/429).
 6. OpenAlex Works API (api.openalex.org) for published non-arXiv mathematics literature.
 
 Zero hits means nothing matched the queried surfaces on the recorded date; it does not
@@ -41,9 +41,13 @@ LEFTTOSOLVE_RAW_BASE = f"https://raw.githubusercontent.com/{LEFTTOSOLVE_REPO}/ma
 LEFTTOSOLVE_WEB_BASE = f"https://github.com/{LEFTTOSOLVE_REPO}/blob/main"
 LEFTTOSOLVE_GIT_URL = f"https://github.com/{LEFTTOSOLVE_REPO}.git"
 ARXIV_API_URL = "https://export.arxiv.org/api/query"
+DATACITE_API_URL = "https://api.datacite.org/dois"
+ARXIV_DOI_PREFIX = "10.48550"
 OPENALEX_API_URL = "https://api.openalex.org/works"
 GITHUB_API_BASE = "https://api.github.com"
 
+ARXIV_CACHE_TTL_SECONDS = 24 * 60 * 60
+ARXIV_REQUEST_DELAY_SECONDS = 3.0
 OPENALEX_CACHE_TTL_SECONDS = 24 * 60 * 60
 LEFTTOSOLVE_OVERRIDES_CACHE_TTL_SECONDS = 60 * 60
 
@@ -690,52 +694,24 @@ def _check_lefttosolve(
     return VenueResult(venue="lefttosolve", status="ok", queries_run=tuple(queries_run), hits=hits)
 
 
-def _check_arxiv(
-    terms: list[str],
-    *,
-    limit: int,
-    timeout: int,
-    transport: Transport,
-) -> VenueResult:
-    if not terms:
-        return VenueResult(venue="arxiv", status="skipped", queries_run=(), hits=())
-    headers = {"User-Agent": "truth-mines-prior-art-checker"}
-    queries_run: list[str] = []
-    hits_by_url: dict[str, PriorArtHit] = {}
-    errors: list[str] = []
-
-    for term in terms:
-        search_q = f'all:"{term}"'
-        queries_run.append(search_q)
-        url = (
-            f"{ARXIV_API_URL}?search_query={quote_plus(search_q)}"
-            f"&max_results={limit}&sortBy=submittedDate&sortOrder=descending"
-        )
-        try:
-            resp = transport("GET", url, headers, timeout)
-        except RuntimeError as exc:
-            errors.append(str(exc))
+def _parse_arxiv_atom(body: str, search_q: str, limit: int) -> list[PriorArtHit]:
+    root = ET.fromstring(body)
+    hits: list[PriorArtHit] = []
+    seen_urls: set[str] = set()
+    for entry in root.findall("atom:entry", ATOM_NS)[:limit]:
+        entry_url = (entry.findtext("atom:id", default="", namespaces=ATOM_NS) or "").strip()
+        if not entry_url or entry_url in seen_urls:
             continue
-        if resp.status != 200:
-            errors.append(_format_http_error(resp.status, search_q))
-            continue
-        try:
-            root = ET.fromstring(resp.body)
-        except ET.ParseError as exc:
-            errors.append(f"XML parse error for {search_q}: {exc}")
-            continue
-        for entry in root.findall("atom:entry", ATOM_NS):
-            entry_url = (entry.findtext("atom:id", default="", namespaces=ATOM_NS) or "").strip()
-            if not entry_url or entry_url in hits_by_url:
-                continue
-            title = " ".join((entry.findtext("atom:title", default="", namespaces=ATOM_NS) or "").split())
-            published = (entry.findtext("atom:published", default="", namespaces=ATOM_NS) or "")[:10] or None
-            authors = [
-                (a.findtext("atom:name", default="", namespaces=ATOM_NS) or "").strip()
-                for a in entry.findall("atom:author", ATOM_NS)
-            ]
-            summary = ", ".join(a for a in authors[:3] if a)
-            hits_by_url[entry_url] = PriorArtHit(
+        seen_urls.add(entry_url)
+        title = " ".join((entry.findtext("atom:title", default="", namespaces=ATOM_NS) or "").split())
+        published = (entry.findtext("atom:published", default="", namespaces=ATOM_NS) or "")[:10] or None
+        authors = [
+            (a.findtext("atom:name", default="", namespaces=ATOM_NS) or "").strip()
+            for a in entry.findall("atom:author", ATOM_NS)
+        ]
+        summary = ", ".join(a for a in authors[:3] if a)
+        hits.append(
+            PriorArtHit(
                 venue="arxiv",
                 query=search_q,
                 title=title,
@@ -743,6 +719,226 @@ def _check_arxiv(
                 date=published,
                 summary=summary,
             )
+        )
+    return hits
+
+
+def _datacite_query(term: str) -> str:
+    escaped = term.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}" OR identifiers.identifier:"{escaped}"'
+
+
+def _datacite_hit_date(attrs: dict[str, object]) -> str | None:
+    dates = attrs.get("dates")
+    if isinstance(dates, list):
+        for entry in dates:
+            if isinstance(entry, dict) and entry.get("dateType") == "Submitted":
+                raw = str(entry.get("date") or "").strip()
+                if re.match(r"^\d{4}-\d{2}-\d{2}", raw):
+                    return raw[:10]
+    for key in ("registered", "created", "published"):
+        raw = str(attrs.get(key) or "").strip()
+        if raw:
+            return raw[:10]
+    pub_year = attrs.get("publicationYear")
+    if pub_year is not None and str(pub_year).strip():
+        return str(pub_year).strip()
+    return None
+
+
+def _format_datacite_creator(creator: object) -> str:
+    if not isinstance(creator, dict):
+        return ""
+    given = str(creator.get("givenName") or "").strip()
+    family = str(creator.get("familyName") or "").strip()
+    if given and family:
+        return f"{given} {family}"
+    return str(creator.get("name") or "").strip()
+
+
+def _parse_datacite_arxiv(body: str, search_q: str, limit: int) -> list[PriorArtHit]:
+    data = json.loads(body)
+    if not isinstance(data, dict):
+        raise ValueError("DataCite response must be a JSON object")
+    items = data.get("data")
+    if not isinstance(items, list):
+        return []
+    arxiv_doi_prefix = f"{ARXIV_DOI_PREFIX}/arxiv."
+    hits: list[PriorArtHit] = []
+    seen_urls: set[str] = set()
+    for item in items[:limit]:
+        if not isinstance(item, dict):
+            continue
+        attrs = item.get("attributes")
+        if not isinstance(attrs, dict):
+            attrs = {}
+        raw_id = str(item.get("id") or attrs.get("doi") or "").strip()
+        if raw_id.lower().startswith(arxiv_doi_prefix) and len(raw_id) > len(arxiv_doi_prefix):
+            entry_url = f"https://arxiv.org/abs/{raw_id[len(arxiv_doi_prefix):]}"
+        else:
+            attr_url = str(attrs.get("url") or "").strip()
+            entry_url = attr_url or (f"https://doi.org/{raw_id}" if raw_id else "")
+        if not entry_url or entry_url in seen_urls:
+            continue
+        seen_urls.add(entry_url)
+        title = ""
+        raw_titles = attrs.get("titles")
+        if isinstance(raw_titles, list):
+            for entry in raw_titles:
+                if isinstance(entry, dict):
+                    candidate = " ".join(str(entry.get("title") or "").split())
+                    if candidate:
+                        title = candidate
+                        break
+        if not title:
+            title = raw_id or entry_url
+        raw_creators = attrs.get("creators")
+        authors = (
+            [name for c in raw_creators if (name := _format_datacite_creator(c))][:3]
+            if isinstance(raw_creators, list)
+            else []
+        )
+        hits.append(
+            PriorArtHit(
+                venue="arxiv",
+                query=search_q,
+                title=title,
+                url=entry_url,
+                date=_datacite_hit_date(attrs),
+                summary=", ".join(authors),
+            )
+        )
+    return hits
+
+
+def _read_cached_arxiv_hits(
+    cache_dir: Path | None, cache_key: str, search_q: str
+) -> list[PriorArtHit] | None:
+    raw = _cache_read(cache_dir, "arxiv", cache_key, ARXIV_CACHE_TTL_SECONDS)
+    if raw is None:
+        return None
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(payload, dict) or not isinstance(payload.get("hits"), list):
+        return None
+    hits: list[PriorArtHit] = []
+    for item in payload["hits"]:
+        if not isinstance(item, dict):
+            return None
+        url = str(item.get("url") or "").strip()
+        if not url:
+            continue
+        date_val = item.get("date")
+        hits.append(
+            PriorArtHit(
+                venue="arxiv",
+                query=search_q,
+                title=str(item.get("title") or "").strip(),
+                url=url,
+                date=str(date_val) if date_val else None,
+                summary=str(item.get("summary") or ""),
+            )
+        )
+    return hits
+
+
+def _write_cached_arxiv_hits(
+    cache_dir: Path | None, cache_key: str, source: str, hits: list[PriorArtHit]
+) -> None:
+    if cache_dir is None:
+        return
+    payload = {
+        "source": source,
+        "hits": [
+            {"title": h.title, "url": h.url, "date": h.date, "summary": h.summary}
+            for h in hits
+        ],
+    }
+    _cache_write(cache_dir, "arxiv", cache_key, json.dumps(payload, ensure_ascii=False))
+
+
+def _check_arxiv(
+    terms: list[str],
+    *,
+    limit: int,
+    timeout: int,
+    transport: Transport,
+    cache_dir: Path | None = None,
+    delay_seconds: float = ARXIV_REQUEST_DELAY_SECONDS,
+    sleep: Callable[[float], None] = time.sleep,
+) -> VenueResult:
+    if not terms:
+        return VenueResult(venue="arxiv", status="skipped", queries_run=(), hits=())
+    arxiv_headers = {"User-Agent": "truth-mines-prior-art-checker"}
+    datacite_headers = {"Accept": "application/json", "User-Agent": "truth-mines-prior-art-checker"}
+    queries_run: list[str] = []
+    hits_by_url: dict[str, PriorArtHit] = {}
+    errors: list[str] = []
+    made_arxiv_request = False
+    arxiv_blocked = False
+
+    for term in terms:
+        search_q = f'all:"{term}"'
+        queries_run.append(search_q)
+        cache_key = f"{limit}:{search_q}"
+
+        term_hits = _read_cached_arxiv_hits(cache_dir, cache_key, search_q)
+        if term_hits is None:
+            arxiv_block_status: int | None = None
+            if not arxiv_blocked:
+                if made_arxiv_request and delay_seconds > 0:
+                    sleep(delay_seconds)
+                made_arxiv_request = True
+                url = (
+                    f"{ARXIV_API_URL}?search_query={quote_plus(search_q)}"
+                    f"&max_results={limit}&sortBy=submittedDate&sortOrder=descending"
+                )
+                try:
+                    resp = transport("GET", url, arxiv_headers, timeout)
+                except RuntimeError as exc:
+                    errors.append(str(exc))
+                    continue
+                if resp.status == 200:
+                    try:
+                        term_hits = _parse_arxiv_atom(resp.body, search_q, limit)
+                    except ET.ParseError as exc:
+                        errors.append(f"XML parse error for {search_q}: {exc}")
+                        continue
+                    _write_cached_arxiv_hits(cache_dir, cache_key, "arxiv", term_hits)
+                elif resp.status in (403, 429):
+                    arxiv_blocked = True
+                    arxiv_block_status = resp.status
+                else:
+                    errors.append(_format_http_error(resp.status, search_q))
+                    continue
+
+            if term_hits is None:
+                dc_query = _datacite_query(term)
+                dc_url = (
+                    f"{DATACITE_API_URL}?prefix={ARXIV_DOI_PREFIX}"
+                    f"&query={quote_plus(dc_query)}&page%5Bsize%5D={limit}&sort=-created"
+                )
+                error_prefix = f"arXiv HTTP {arxiv_block_status}; " if arxiv_block_status is not None else ""
+                try:
+                    dc_resp = transport("GET", dc_url, datacite_headers, timeout)
+                except RuntimeError as exc:
+                    errors.append(f"{error_prefix}DataCite fallback: {exc}")
+                    continue
+                if dc_resp.status != 200:
+                    errors.append(f"{error_prefix}DataCite fallback {_format_http_error(dc_resp.status, search_q)}")
+                    continue
+                try:
+                    term_hits = _parse_datacite_arxiv(dc_resp.body, search_q, limit)
+                except (json.JSONDecodeError, ValueError) as exc:
+                    errors.append(f"{error_prefix}DataCite JSON parse error for {search_q}: {exc}")
+                    continue
+                _write_cached_arxiv_hits(cache_dir, cache_key, "datacite", term_hits)
+
+        for hit in term_hits:
+            if hit.url not in hits_by_url:
+                hits_by_url[hit.url] = hit
 
     hits = tuple(hits_by_url.values())
     if errors:
@@ -850,6 +1046,8 @@ def run_prior_art_check(
     include_openalex: bool = True,
     use_cache: bool | None = None,
     cache_dir: Path | None = None,
+    arxiv_delay: float | None = None,
+    sleep: Callable[[float], None] = time.sleep,
     transport: Transport = default_transport,
     git_reader: GitReader | None = None,
     checked_at: str | None = None,
@@ -864,6 +1062,11 @@ def run_prior_art_check(
     resolved_openalex_key = _resolve_openalex_api_key(openalex_api_key)
     cache_enabled = (transport is default_transport) if use_cache is None else use_cache
     active_cache_dir = (cache_dir or _default_cache_dir()) if cache_enabled else None
+    effective_arxiv_delay = (
+        (ARXIV_REQUEST_DELAY_SECONDS if transport is default_transport else 0.0)
+        if arxiv_delay is None
+        else arxiv_delay
+    )
     if git_reader is None and transport is default_transport:
         git_reader = default_git_reader
     all_terms = _dedupe_preserve(norm_decls + norm_queries + norm_consts)
@@ -932,6 +1135,9 @@ def run_prior_art_check(
                 limit=limit,
                 timeout=timeout,
                 transport=transport,
+                cache_dir=active_cache_dir,
+                delay_seconds=effective_arxiv_delay,
+                sleep=sleep,
             )
         )
     if include_openalex:
@@ -1009,7 +1215,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--timeout", type=int, default=20, help="Per-request HTTP timeout in seconds (default: 20).")
     parser.add_argument("--skip-arxiv", action="store_true", help="Skip arXiv API query.")
     parser.add_argument("--skip-openalex", action="store_true", help="Skip OpenAlex Works API query.")
-    parser.add_argument("--no-cache", action="store_true", help="Bypass the local cache for OpenAlex and lefttosolve.")
+    parser.add_argument("--no-cache", action="store_true", help="Bypass the local cache for arXiv, OpenAlex, and lefttosolve.")
     parser.add_argument("--json", action="store_true", help="Print JSON output.")
     parser.add_argument("--markdown", action="store_true", help="Print a Markdown Prior-art check section.")
     parser.add_argument("--fail-on-hits", action="store_true", help="Exit with code 1 when any external hit is found.")
