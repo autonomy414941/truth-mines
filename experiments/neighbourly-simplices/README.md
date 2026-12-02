@@ -250,6 +250,36 @@ computed in exact arithmetic, violate none of the 41,845 initial clauses of
 their formula (the vertex and contact clauses and the unit clause that fixes
 the global sign) and none of its 12,113,640 three-term relations.
 
+## Rainbow transversals for k ≤ 4
+
+Problem (3) of the paper asks whether $\tau(V)\le\Delta(V)$ for every
+neighbourly code $V$. Here $\tau(V)$ is the least number of words that meet
+every rainbow triple, and $\Delta(V)=2^k-|V|$ is the uncovered volume. The
+inequality for one largest code in every weight would prove $M_k=3\cdot2^{k-2}$.
+
+**Proposition.** $\tau(V)\le\Delta(V)$ for every neighbourly $k$-code with
+$k\le4$.
+
+All words but two meet every triple, so $\tau(V)\le|V|-2$. This is at most
+$\Delta(V)$ when $|V|\le2^{k-1}+1$. That leaves $|V|=3$ for $k=2$, $|V|=6$ for
+$k=3$, and $|V|=10$, 11 and 12 for $k=4$. For each of these,
+`classify_largest.py --triangles` lists every neighbourly code with that many
+words up to equivalence, with the sides bounded by $M_{k-1}$. Then
+[rainbow_transversals.py](rainbow_transversals.py) computes $\tau$ exactly.
+
+| $k$ | $\lvert V\rvert$ | Classes | Largest $\tau-\Delta$ |
+| ---: | ---: | ---: | ---: |
+| 2 | 3 | 1 | 0 |
+| 3 | 6 | 1 | 0 |
+| 4 | 10 | 154 | $-1$ |
+| 4 | 11 | 11 | $-1$ |
+| 4 | 12 | 1 | 0 |
+
+Among the sizes checked, equality holds only for the largest codes $T=G_2$,
+$G_3$ and $G_4$.
+For $k=5$ the same check needs every code with 18 to 24 words, which this
+experiment does not list.
+
 ## Certificates
 
 CaDiCaL writes an LRAT proof for each unsatisfiable cube, and `lrat-check`
@@ -290,6 +320,8 @@ python3 paper_chirotope_check.py
 CADICAL=/path/to/cadical LRAT_CHECK=/path/to/lrat-check ./certify_based.sh
 python3 paper_family_chirotope_check.py
 CADICAL=/path/to/cadical LRAT_CHECK=/path/to/lrat-check ./certify_families.sh
+python3 classify_largest.py 4 11 6 --triangles > k4-11.out
+python3 rainbow_transversals.py 4 k4-11.out
 ```
 
 `certify.sh`, `certify_based.sh` and `certify_families.sh` need python-sat,

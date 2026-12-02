@@ -1,11 +1,14 @@
 """Classify the triangle-free neighbourly k-codes with R words up to equivalence.
 
+With --triangles it classifies all neighbourly k-codes with R words instead; side_max must
+then bound the sides by M_(k-1), the largest neighbourly (k-1)-code, not by T_(k-1).
+
 Equivalence: permuting words, permuting positions, and swapping 0 and 1 at a
 position.  Every cube (a, b) of largest_column_cubes.py is enumerated with
 blocking clauses, each solution is padded with private positions, and the
 classes are told apart by a nauty certificate of the word/position graph.
 
-    python classify_largest.py k R side_max [--cap C]
+    python classify_largest.py k R side_max [--cap C] [--triangles]
 """
 import argparse
 import collections
@@ -68,11 +71,11 @@ def profile(words, k):
                   reverse=True), sorted(private, reverse=True)
 
 
-def check(words, k):
+def check(words, k, triangles=False):
     assert all(sum(ch != "*" for ch in w) <= k for w in words)
     for u, v in itertools.combinations(words, 2):
         assert sum({a, b} == {"0", "1"} for a, b in zip(u, v)) == 1
-    for u, v, w in itertools.combinations(words, 3):
+    for u, v, w in ([] if triangles else itertools.combinations(words, 3)):
         assert sum(a == b == c != "*" for a, b, c in zip(u, v, w)) <= k - 3
 
 
@@ -81,6 +84,7 @@ def main():
     for name in ("k", "R", "side_max"):
         ap.add_argument(name, type=int)
     ap.add_argument("--cap", type=int, default=10 ** 6)
+    ap.add_argument("--triangles", action="store_true", help="allow triangles")
     args = ap.parse_args()
     k, R = args.k, args.R
     classes = {}
@@ -91,7 +95,7 @@ def main():
             print(f"cube {a} {b} excluded by {reason}", flush=True)
             continue
         t0 = time.time()
-        cnf, pool = build(k, R, N, a, b, True, args.side_max)
+        cnf, pool = build(k, R, N, a, b, not args.triangles, args.side_max)
         zo = [(pool.id(("z", r, c)), pool.id(("o", r, c))) for r in range(R) for c in range(N)]
         raw, new = 0, 0
         with Solver(name="cadical195", bootstrap_with=cnf.clauses) as s:
@@ -99,7 +103,7 @@ def main():
                 true = {lit for lit in s.get_model() if lit > 0}
                 words = ["".join("0" if pool.id(("z", r, c)) in true else "1" if pool.id(("o", r, c)) in true
                                  else "*" for c in range(N)) for r in range(R)]
-                check(words, k)
+                check(words, k, args.triangles)
                 raw += 1
                 cert = certificate(words, k)
                 if cert not in classes:
@@ -109,7 +113,8 @@ def main():
                              + [o for z, o in zo if z not in true and o not in true])
         print(f"cube {a} {b} N={N}: {raw} solutions, {new} new classes, {time.time() - t0:.1f}s"
               + (" CAPPED" if raw >= args.cap else ""), flush=True)
-    print(f"{len(classes)} classes of triangle-free neighbourly {k}-codes with {R} words")
+    kind = "neighbourly" if args.triangles else "triangle-free neighbourly"
+    print(f"{len(classes)} classes of {kind} {k}-codes with {R} words")
     for cert, (words, cube) in classes.items():
         cols, private = profile(words, k)
         print(f"class first seen in cube {cube}; tree code: {cert == tree_cert}")
