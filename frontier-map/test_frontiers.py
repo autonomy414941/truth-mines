@@ -118,7 +118,8 @@ class CuratedSchemaTests(unittest.TestCase):
         self.assertEqual(c6.status, "bounded")
         self.assertEqual(c6.verification, "lean")
         self.assertEqual(c6.attention, "active")
-        self.assertIn("3649/10000", c6.boundary)
+        self.assertIn("36037459/100663296", c6.boundary)
+        self.assertIn("179/500", c6.boundary)
         self.assertIn("nil-commits/hypercube-c6-turan-lean4", c6.source_url)
 
         # Key Truth Mines results are marked attention=ours
