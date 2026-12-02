@@ -908,9 +908,9 @@ Green17.green_17.parts.ii,GreensOpenProblems,FormalConjectures/GreensOpenProblem
 Green17.green_17.variants.exponential,GreensOpenProblems,FormalConjectures/GreensOpenProblems/17.lean,Yes,0,0,,
 Green18.green_18,GreensOpenProblems,FormalConjectures/GreensOpenProblems/18.lean,No,0,0,,
 Green2.green_2,GreensOpenProblems,FormalConjectures/GreensOpenProblems/2.lean,No,0,0,,
-Green21.green_21,GreensOpenProblems,FormalConjectures/GreensOpenProblems/21.lean,No,0,1,,claimed
+Green21.green_21,GreensOpenProblems,FormalConjectures/GreensOpenProblems/21.lean,No,0,1,,
 Green21.green_21.variants.fox_kleitman_modular,GreensOpenProblems,FormalConjectures/GreensOpenProblems/21.lean,No,0,1,,claimed
-Green21.green_21.variants.fox_kleitman_sharp,GreensOpenProblems,FormalConjectures/GreensOpenProblems/21.lean,No,0,1,,claimed
+Green21.green_21.variants.fox_kleitman_sharp,GreensOpenProblems,FormalConjectures/GreensOpenProblems/21.lean,No,0,1,,
 Green21.green_21.variants.milicevic,GreensOpenProblems,FormalConjectures/GreensOpenProblems/21.lean,No,0,1,,
 Green22.green_22,GreensOpenProblems,FormalConjectures/GreensOpenProblems/22.lean,No,1,0,,
 Green24.green_24,GreensOpenProblems,FormalConjectures/GreensOpenProblems/24.lean,No,1,0,,
