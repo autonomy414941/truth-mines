@@ -28,3 +28,4 @@ import TruthMines.KuperbergQuadrilateral.Questions
 import TruthMines.TransferKrullPositiveSemirings.Questions
 import TruthMines.ModularIsomorphismVarieties.Questions
 import TruthMines.OddNearMdsPglCodes.Questions
+import TruthMines.MetacyclicGroupDeterminants.Questions
