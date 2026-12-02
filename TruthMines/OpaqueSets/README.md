@@ -41,7 +41,7 @@ Fifty years later, Dumitrescu and Jiang (2014) proved the first improvements abo
 spatially restricted barriers of the unit square ($2 + 10^{-12}$ inside a concentric square of side
 length $2$, and $2 + 10^{-5}$ for interior barriers $B \subseteq K$). For unrestricted barriers,
 Izumi (2016) proved $3/2 + 5 \times 10^{-13}$ for the unit equilateral triangle, Kawamura,
-Moriyama, Otachi, and Pach (*Combinatorica* 39, 2019) proved $2.00002$ for the unit square, and
+Moriyama, Otachi, and Pach (*Computational Geometry* 80, 2019, pp. 13–22; `10.1016/j.comgeo.2019.01.002`) proved $2.00002$ for the unit square, and
 Kiderlen and Pausinger (*Acta Math. Hungar.* 178, 2026; `arXiv:2509.08842`) sharpened the
 unrestricted bounds to $2 + 6.3 \times 10^{-5}$ for the unit square and $\pi + 1.076 \times 10^{-6}$
 for the unit disk. Stability results by Steinerberger (*Discrete Comput. Geom.*, 2026) and Kiderlen
