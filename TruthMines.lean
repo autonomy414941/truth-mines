@@ -39,3 +39,4 @@ import TruthMines.QuadraticPermutationEquivalence.Questions
 import TruthMines.AlpernRendezvous.Questions
 import TruthMines.LefschetzMatrixDeterminantDegree.Questions
 import TruthMines.StochasticVotingAcyclicity.Questions
+import TruthMines.KrzyzUniformBound.Questions
