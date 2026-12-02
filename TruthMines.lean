@@ -24,3 +24,4 @@ import TruthMines.RadoLatticeCovering.Questions
 import TruthMines.CirculantEvenCycles.Questions
 import TruthMines.FlatCoEulerianGraphs.Questions
 import TruthMines.GaussGroupFunction.Questions
+import TruthMines.KuperbergQuadrilateral.Questions
