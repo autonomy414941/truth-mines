@@ -3,7 +3,7 @@
 Let \(\theta(p)\) denote the probability that the origin of the nearest-neighbour
 simple cubic lattice belongs to an infinite cluster under independent site
 percolation with parameter \(p\). The \(3\times3\times3\) block computation
-below proves \(\theta(0.44150)>0\), and hence \(p_c^{\rm site}\le 0.44150\).
+below proves \(p_c^{\rm site}<0.43650\).
 This strengthens [Ashton's upper bound of 0.4427][ashton] using the same
 growth coupling with two extra requirements on accepted components. The
 finite comparison uses integer arithmetic. A larger-block pilot at
@@ -20,8 +20,11 @@ A block can reach an unassigned neighbour if the chosen components have a
 pair of neighbouring sites across their facing sides. An optional restriction
 applies when the parent's entire exit trace is a singleton at a corner.
 In that case the receiving component must also reach a specified number of
-the three faces opposite that corner. This restriction depends on the
-entry footprint and the receiving configuration.
+the three faces opposite that corner. An additional option applies to
+footprints on a cube edge for which there are exactly two faces opposite
+every site in the footprint. The receiving component must then reach at
+least one of those two faces. These restrictions depend on the entry
+footprint and the receiving configuration.
 
 Here is the [growth-process argument][coupling] used by the verifier. Condition
 on the root block being all open. Starting there, select a reached block that
@@ -104,16 +107,36 @@ python3 -B verify.py ./block_coupling 0.44270 0.44280
 python3 -B verify.py ./block_coupling 0.44265 0.44271
 python3 -B verify.py ./block_coupling 0.44250 0.44265 --minimum-faces 4
 python3 -B verify.py ./block_coupling 0.44150 0.44251 --minimum-faces 4 --corner-far-faces 2
+python3 -B verify.py ./block_coupling 0.44050 0.44151 --minimum-faces 4 --corner-far-faces 2
+python3 -B verify.py ./block_coupling 0.44000 0.44051 --minimum-faces 4 --corner-far-faces 2
+python3 -B verify.py ./block_coupling 0.43850 0.44001 --minimum-sites 5 --minimum-faces 4 --corner-far-faces 2 --edge-footprints
+python3 -B verify.py ./block_coupling 0.43750 0.43851 --minimum-sites 5 --minimum-faces 4 --corner-far-faces 2 --edge-footprints
+python3 -B verify.py ./block_coupling 0.43650 0.43751 --minimum-sites 5 --minimum-faces 4 --corner-far-faces 2 --edge-footprints
 ```
 
 The first comparison reproduces Ashton's final link. The second starts from
 \(\theta(0.44271)>0\) by Ashton's result. The third requires four touched
 faces and starts from the result of the second. For the fourth, monotonicity
-gives \(\theta(0.44251)>0\) from the third. The fourth requires two far faces
-when entering through a singleton corner and has a certified margin greater
-than \(0.00294\). Each test compares all 3,066 entrance laws against all
-7,579 nontrivial increasing events on the five exits. The rounded root
-rates are above \(q\) at all four links.
+gives \(\theta(0.44251)>0\) from the third. The fourth link and those after it require two far faces when entering
+through a singleton corner. The final three links also restrict footprints on
+edges and permit five-site components. In each link, the comparison parameter
+is at least the source parameter certified in the preceding link.
+
+Each run compares all 3,066 entrance laws against all 7,579 nontrivial
+increasing events on the five exits. The root rates at every link exceed
+\(q\). The final link has a certified minimum margin greater than 0.0002089. Every probability
+in the finite comparison is continuous in \(p\), including the
+conditional probabilities because each entry probability is positive.
+Therefore the final comparison also holds at some \(p<0.43650\), proving
+the strict upper bound.
+
+The following negative control fails the finite comparison at a corner
+entrance, with the edge and corner restrictions disabled. The program exits
+with status 1.
+
+```sh
+python3 -B verify.py ./block_coupling 0.44050 0.44151 --minimum-faces 4
+```
 
 ## Larger blocks
 

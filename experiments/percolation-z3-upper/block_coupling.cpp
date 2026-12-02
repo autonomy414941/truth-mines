@@ -179,27 +179,47 @@ struct Qualification {
     int face_contacts;
     int faces;
     int corner_far_faces = 0;
+    bool edge_footprints = false;
 };
 
-// A corner on the receiving face has one far face in each of the three axes.
-std::vector<std::pair<int, int>> corner_footprints(const Block& block, int entry) {
-    std::vector<std::pair<int, int>> result;
-    for (Mask remaining = block.faces[entry]; remaining != 0; remaining &= remaining - 1) {
+struct EntryRestriction {
+    int footprint;
+    int far_faces;
+    int minimum;
+};
+
+std::vector<EntryRestriction> entry_restrictions(const Block& block, int entry, const Qualification& minimum) {
+    std::vector<EntryRestriction> result;
+    if (minimum.corner_far_faces == 0 && !minimum.edge_footprints) {
+        return result;
+    }
+    std::array<int, 16> opposite{};
+    int index = 0;
+    for (Mask remaining = block.faces[entry]; remaining != 0; remaining &= remaining - 1, ++index) {
         const Mask site = remaining & -remaining;
-        int far = 0;
         for (int face = 0; face < 6; ++face) {
             if ((block.faces[face ^ 1] & site) != 0) {
-                far |= 1 << face;
+                opposite[index] |= 1 << face;
             }
         }
-        if (std::popcount(static_cast<unsigned>(far)) == 3) {
-            result.emplace_back(block.trace(site, entry), far);
+    }
+
+    for (int footprint = 1; footprint <= block.full[entry]; ++footprint) {
+        int far = 63;
+        for (unsigned bits = footprint; bits != 0; bits &= bits - 1) {
+            far &= opposite[std::countr_zero(bits)];
+        }
+        const auto count = std::popcount(static_cast<unsigned>(far));
+        if (count == 3 && minimum.corner_far_faces > 0) {
+            result.push_back({footprint, far, minimum.corner_far_faces});
+        } else if (count == 2 && minimum.edge_footprints) {
+            result.push_back({footprint, far, 1});
         }
     }
     return result;
 }
 
-bool accepts_corner(const Traces& traces, int far, int minimum) {
+bool accepts_entry(const Traces& traces, int far, int minimum) {
     int reached = 0;
     for (int face = 0; face < 6; ++face) {
         reached += (far & (1 << face)) != 0 && traces[face] != 0;
@@ -247,13 +267,11 @@ std::vector<Candidate> candidates(const Block& block, Mask open, const Qualifica
 
 Histograms hit_probabilities(const Block& block, const std::vector<Mask>& states, const Qualification& minimum, bool adaptive) {
     Histograms histograms, penalties;
-    std::array<std::vector<std::pair<int, int>>, 6> corners;
+    std::array<std::vector<EntryRestriction>, 6> restrictions;
     for (int face = 0; face < 6; ++face) {
         histograms[face].resize(block.full[face] + 1);
         penalties[face].resize(block.full[face] + 1);
-        if (minimum.corner_far_faces > 0) {
-            corners[face] = corner_footprints(block, face);
-        }
+        restrictions[face] = entry_restrictions(block, face, minimum);
     }
     for (Mask open : states) {
         auto options = candidates(block, open, minimum, nullptr);
@@ -268,8 +286,8 @@ Histograms hit_probabilities(const Block& block, const std::vector<Mask>& states
         }
         for (int face = 0; face < 6; ++face) {
             ++histograms[face][united[face]];
-            for (const auto& [footprint, far] : corners[face]) {
-                if ((united[face] & footprint) != 0 && !accepts_corner(united, far, minimum.corner_far_faces)) {
+            for (const auto& [footprint, far, required] : restrictions[face]) {
+                if ((united[face] & footprint) != 0 && !accepts_entry(united, far, required)) {
                     ++penalties[face][footprint];
                 }
             }
@@ -301,8 +319,7 @@ Laws child_laws(const Block& block, const std::vector<Mask>& states, const Histo
         auto& law = laws[entry];
         law.resize(full + 1);
         std::vector<Outcomes> penalties(full + 1);
-        const auto corners = minimum.corner_far_faces > 0
-            ? corner_footprints(block, entry) : std::vector<std::pair<int, int>>{};
+        const auto restrictions = entry_restrictions(block, entry, minimum);
         for (Mask open : states) {
             if ((open & block.faces[entry]) == 0) {
                 continue;
@@ -330,9 +347,9 @@ Laws child_laws(const Block& block, const std::vector<Mask>& states, const Histo
                         law[full ^ covered][outcome] += product[outcome];
                         law[full ^ next][outcome] -= product[outcome];
                     }
-                    for (const auto& [footprint, far] : corners) {
+                    for (const auto& [footprint, far, required] : restrictions) {
                         if ((option.traces[entry] & footprint) != 0
-                            && !accepts_corner(option.traces, far, minimum.corner_far_faces)) {
+                            && !accepts_entry(option.traces, far, required)) {
                             for (int outcome = 0; outcome < 32; ++outcome) {
                                 penalties[footprint][outcome] += product[outcome];
                             }
@@ -354,7 +371,7 @@ Laws child_laws(const Block& block, const std::vector<Mask>& states, const Histo
                 }
             }
         }
-        for (const auto& [footprint, far] : corners) {
+        for (const auto& [footprint, far, required] : restrictions) {
             for (int outcome = 0; outcome < 32; ++outcome) {
                 law[footprint][outcome] -= penalties[footprint][outcome];
             }
@@ -438,14 +455,12 @@ int exact(const Block& block, const Qualification& minimum) {
     const std::uint64_t error = block_scale - rounded_total;
 
     std::array<std::vector<std::uint64_t>, 6> hit, rate, rejected;
-    std::array<std::vector<std::pair<int, int>>, 6> corners;
+    std::array<std::vector<EntryRestriction>, 6> restrictions;
     for (int face = 0; face < 6; ++face) {
         hit[face].resize(block.full[face] + 1);
         rate[face].resize(block.full[face] + 1);
         rejected[face].resize(block.full[face] + 1);
-        if (minimum.corner_far_faces > 0) {
-            corners[face] = corner_footprints(block, face);
-        }
+        restrictions[face] = entry_restrictions(block, face, minimum);
     }
     for (Mask component = 0; component < count; ++component) {
         if (mass[component] == 0) {
@@ -457,8 +472,8 @@ int exact(const Block& block, const Qualification& minimum) {
         }
         for (int face = 0; face < 6; ++face) {
             hit[face][traces[face]] += mass[component];
-            for (const auto& [footprint, far] : corners[face]) {
-                if ((traces[face] & footprint) != 0 && !accepts_corner(traces, far, minimum.corner_far_faces)) {
+            for (const auto& [footprint, far, required] : restrictions[face]) {
+                if ((traces[face] & footprint) != 0 && !accepts_entry(traces, far, required)) {
                     rejected[face][footprint] += mass[component];
                 }
             }
@@ -520,8 +535,8 @@ int exact(const Block& block, const Qualification& minimum) {
             for (int outcome = 0; outcome < 32; ++outcome) {
                 by_trace[incoming][outcome] += Wide(mass[component]) * product[outcome];
             }
-            for (const auto& [footprint, far] : corners[entry]) {
-                if ((incoming & footprint) != 0 && !accepts_corner(traces, far, minimum.corner_far_faces)) {
+            for (const auto& [footprint, far, required] : restrictions[entry]) {
+                if ((incoming & footprint) != 0 && !accepts_entry(traces, far, required)) {
                     for (int outcome = 0; outcome < 32; ++outcome) {
                         rejected_outcomes[footprint][outcome] += Wide(mass[component]) * product[outcome];
                     }
@@ -570,15 +585,15 @@ int exact(const Block& block, const Qualification& minimum) {
 }
 
 int main(int argc, char** argv) {
-    if (argc == 8 && std::string(argv[1]) == "exact") {
+    if (argc == 9 && std::string(argv[1]) == "exact") {
         const std::array<int, 3> shape{std::stoi(argv[2]), std::stoi(argv[3]), std::stoi(argv[4])};
         if (std::ranges::any_of(shape, [](int length) { return length < 2 || length > 3; })) {
             throw std::invalid_argument("exact block edge lengths must be 2 or 3");
         }
-        return exact(Block(shape), {std::stoi(argv[5]), 1, std::stoi(argv[6]), std::stoi(argv[7])});
+        return exact(Block(shape), {std::stoi(argv[5]), 1, std::stoi(argv[6]), std::stoi(argv[7]), std::stoi(argv[8]) != 0});
     }
-    if (argc != 12 && argc != 14 && argc != 15) {
-        std::cerr << "usage: block_coupling A B C P Q SAMPLES MIN_SIZE fixed|adaptive SIZE_WEIGHT MIN_CONTACTS MIN_FACES [union|all EDGE_SITES [CORNER_MIN_FAR_FACES]]\n";
+    if (argc != 12 && argc != 14 && argc != 15 && argc != 16) {
+        std::cerr << "usage: block_coupling A B C P Q SAMPLES MIN_SIZE fixed|adaptive SIZE_WEIGHT MIN_CONTACTS MIN_FACES [union|all EDGE_SITES [CORNER_MIN_FAR_FACES [EDGE_FOOTPRINTS]]]\n";
         return 2;
     }
     const std::array<int, 3> dims{std::stoi(argv[1]), std::stoi(argv[2]), std::stoi(argv[3])};
@@ -597,7 +612,7 @@ int main(int argc, char** argv) {
     const double q = std::stod(argv[5]);
     const int count = std::stoi(argv[6]);
     const Qualification minimum{std::stoi(argv[7]), std::stoi(argv[10]), std::stoi(argv[11]),
-        argc == 15 ? std::stoi(argv[14]) : 0};
+        argc >= 15 ? std::stoi(argv[14]) : 0, argc == 16 && std::stoi(argv[15]) != 0};
     const std::string rule = argv[8];
     const double size_weight = std::stod(argv[9]);
     if (!(0 < p && p < 1 && 0 < q && q < 1 && count > 0 && minimum.sites > 0
@@ -606,7 +621,7 @@ int main(int argc, char** argv) {
           && (rule == "fixed" || rule == "adaptive") && size_weight >= 0
           && (rule != "fixed" || size_weight == 1)
           && minimum.corner_far_faces >= 0 && minimum.corner_far_faces <= 3
-          && (rule == "fixed" || minimum.corner_far_faces == 0))) {
+          && (rule == "fixed" || (minimum.corner_far_faces == 0 && !minimum.edge_footprints)))) {
         throw std::invalid_argument("invalid model parameters");
     }
     const auto states = samples(block, count, p);

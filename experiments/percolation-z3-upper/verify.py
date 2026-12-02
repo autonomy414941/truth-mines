@@ -24,6 +24,7 @@ def main():
     parser.add_argument("--minimum-sites", type=int, default=6)
     parser.add_argument("--minimum-faces", type=int, default=0)
     parser.add_argument("--corner-far-faces", type=int, choices=range(4), default=0)
+    parser.add_argument("--edge-footprints", action="store_true")
     args = parser.parse_args()
     p, q = args.p, args.q
     a, b, c = args.shape
@@ -40,10 +41,11 @@ def main():
     inputs = [*state_weights, ceil(scale * q), *child_weights]
     print(
         f"p={p}, q={q}, shape={a}x{b}x{c}, size>={args.minimum_sites}, "
-        f"faces>={args.minimum_faces}, corner far faces>={args.corner_far_faces}",
+        f"faces>={args.minimum_faces}, corner far faces>={args.corner_far_faces}, "
+        f"restrict edge footprints={args.edge_footprints}",
         flush=True,
     )
-    qualification = args.minimum_sites, args.minimum_faces, args.corner_far_faces
+    qualification = args.minimum_sites, args.minimum_faces, args.corner_far_faces, int(args.edge_footprints)
     command = [args.binary, "exact", *map(str, args.shape), *map(str, qualification)]
     return subprocess.run(command, input=" ".join(map(str, inputs)), text=True).returncode
 
