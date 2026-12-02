@@ -324,6 +324,7 @@ TRUTH_MINES_MODULE_TO_MATH_FIELD: dict[str, str] = {
     "BoundedLatticeComplementGraphs": "math.CO",
     "CirculantEvenCycles": "math.CO",
     "DoubleBroomWeakSaturation": "math.CO",
+    "EarIntersectingTriangulations": "math.CO",
     "FlatCoEulerianGraphs": "math.CO",
     "GaussGroupFunction": "math.NT",
     "KaryLegendrePairs": "math.CO",

@@ -221,7 +221,7 @@
       "url": "https://github.com/lefttosolve2/open-math-agents"
     }
   ],
-  "generated_at": "2026-12-02T16:18:11Z",
+  "generated_at": "2026-12-02T17:03:20Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -5009,7 +5009,7 @@
       "active": 954,
       "crowded": 30,
       "dead_end": 2,
-      "ours": 165,
+      "ours": 167,
       "quiet": 3589
     },
     "coverage_tier": {
@@ -5017,24 +5017,24 @@
       "low": 1,
       "medium": 15
     },
-    "curated": 199,
+    "curated": 200,
     "curated_status": {
-      "bounded": 71,
+      "bounded": 72,
       "claimed": 13,
       "open": 91,
       "settled": 24
     },
     "drift": {
-      "current": 199,
+      "current": 200,
       "moved": 82,
-      "unchecked": 4459
+      "unchecked": 4460
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 700,
-      "curated": 199,
+      "curated": 200,
       "erdos": 116,
       "formal_conjectures": 1873,
       "github": 10,
@@ -5043,32 +5043,32 @@
       "mathse": 448,
       "oma": 2339,
       "opg": 315,
-      "truth_mines": 165,
+      "truth_mines": 167,
       "wikipedia": 381
     },
     "own_mentions": 1506,
-    "problems": 4740,
+    "problems": 4742,
     "status": {
-      "bounded": 71,
+      "bounded": 72,
       "claimed": 143,
       "open": 3583,
-      "settled": 943
+      "settled": 944
     },
     "tier": {
-      "catalog": 4541,
-      "frontier": 112,
+      "catalog": 4542,
+      "frontier": 113,
       "landmark": 46,
       "millennium": 6,
       "watch": 35
     },
     "truth_mines_open": 43,
-    "truth_mines_questions": 150,
-    "truth_mines_settled": 107,
+    "truth_mines_questions": 151,
+    "truth_mines_settled": 108,
     "verification": {
-      "certificate": 71,
-      "lean": 389,
+      "certificate": 72,
+      "lean": 391,
       "none": 3630,
-      "paper": 640,
+      "paper": 639,
       "unverified": 10
     }
   }

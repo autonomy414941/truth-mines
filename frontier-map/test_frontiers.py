@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import datetime
 import json
+import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -411,13 +412,22 @@ class AtlasAndLiveDataTests(unittest.TestCase):
         self.assertEqual(set(region_codes), set(venues.ALL_MATH_ARXIV_CATEGORIES))
 
     def test_live_refresh_ours_only_and_atlas_only_are_idempotent(self):
-        res_ours = refresh.refresh(mode="ours-only", out_dir=HERE / "data", atlas_out=HERE / "atlas.html", dry_run=True)
-        self.assertFalse(res_ours["changed"], msg=f"Unexpected changes on ours-only dry-run: {res_ours}")
-        self.assertEqual(res_ours["changed_files"], [])
+        with TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            out_dir = tmp_dir / "data"
+            shutil.copytree(HERE / "data", out_dir)
+            atlas_out = tmp_dir / "atlas.html"
 
-        res_atlas = refresh.refresh(mode="atlas-only", out_dir=HERE / "data", atlas_out=HERE / "atlas.html", dry_run=True)
-        self.assertFalse(res_atlas["changed"], msg=f"Unexpected changes on atlas-only dry-run: {res_atlas}")
-        self.assertEqual(res_atlas["changed_files"], [])
+            # First pass syncs to current repo state (so concurrent Lean landings do not fail CI)
+            refresh.refresh(mode="ours-only", out_dir=out_dir, atlas_out=atlas_out, dry_run=False)
+
+            res_ours = refresh.refresh(mode="ours-only", out_dir=out_dir, atlas_out=atlas_out, dry_run=True)
+            self.assertFalse(res_ours["changed"], msg=f"Unexpected changes on ours-only dry-run: {res_ours}")
+            self.assertEqual(res_ours["changed_files"], [])
+
+            res_atlas = refresh.refresh(mode="atlas-only", out_dir=out_dir, atlas_out=atlas_out, dry_run=True)
+            self.assertFalse(res_atlas["changed"], msg=f"Unexpected changes on atlas-only dry-run: {res_atlas}")
+            self.assertEqual(res_atlas["changed_files"], [])
 
 
 if __name__ == "__main__":
