@@ -36,8 +36,8 @@ import itertools
 
 
 def _require_exact_int(value: object, name: str) -> int:
-    """Validate that value is an exact int (and not a bool)."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    """Validate that value is an exact built-in int (not a bool or int subclass)."""
+    if type(value) is not int:
         raise ValueError(f"{name} must be an exact int, got {type(value).__name__}")
     return value
 
@@ -158,14 +158,14 @@ class CharTwoField(CharTwoRing):
 
 
 def _require_ring(ring: object, name: str = "ring") -> CharTwoRing:
-    if not isinstance(ring, CharTwoRing):
-        raise ValueError(f"{name} must be a CharTwoRing, got {type(ring).__name__}")
+    if not isinstance(ring, CharTwoRing) or type(ring) in (CharTwoRing, CharTwoField):
+        raise ValueError(f"{name} must be a concrete CharTwoRing, got {type(ring).__name__}")
     return ring
 
 
 def _require_field(field: object, name: str = "field") -> CharTwoField:
-    if not isinstance(field, CharTwoField):
-        raise ValueError(f"{name} must be a CharTwoField, got {type(field).__name__}")
+    if not isinstance(field, CharTwoField) or type(field) is CharTwoField:
+        raise ValueError(f"{name} must be a concrete CharTwoField, got {type(field).__name__}")
     return field
 
 
@@ -255,7 +255,7 @@ class BinaryExtensionField(CharTwoField):
         return tuple(range(self._order))
 
     def is_member(self, elem: object) -> bool:
-        return isinstance(elem, int) and not isinstance(elem, bool) and 0 <= elem < self._order
+        return type(elem) is int and 0 <= elem < self._order
 
     def add(self, left: object, right: object) -> int:
         checked_left = self.require_elem(left, "left")
@@ -1008,13 +1008,14 @@ def is_rref_defined_over_prime_subfield(field: CharTwoField, rref_rows: object) 
     """Return True iff every entry of rref_rows lies in the prime subfield F_2."""
     checked_field = _require_field(field, "field")
     rows_tuple = _require_sequence_tuple(rref_rows, "rref_rows")
+    validated_entries: list[object] = []
     for row_idx, row_obj in enumerate(rows_tuple):
         row_seq = _require_sequence_tuple(row_obj, f"rref_rows[{row_idx}]")
         for col_idx, entry in enumerate(row_seq):
-            checked_entry = checked_field.require_elem(entry, f"rref_rows[{row_idx}][{col_idx}]")
-            if not checked_field.is_prime_subfield_elem(checked_entry):
-                return False
-    return True
+            validated_entries.append(
+                checked_field.require_elem(entry, f"rref_rows[{row_idx}][{col_idx}]")
+            )
+    return all(checked_field.is_prime_subfield_elem(entry) for entry in validated_entries)
 
 
 def hyperbolic_subspace_basis(

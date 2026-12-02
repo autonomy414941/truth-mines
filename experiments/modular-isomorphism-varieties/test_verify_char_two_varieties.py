@@ -488,6 +488,29 @@ class AdversarialInputValidationTest(unittest.TestCase):
             vct.RAT_FIELD_FOUR.add(vct.RAT_FIELD_TWO.one, vct.RAT_FIELD_FOUR.one)
         with self.assertRaises(ValueError):
             vct.eval_quad_f("not_a_ring", (0, 1))  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            vct.eval_quad_f(vct.CharTwoRing(), (0, 1))
+        with self.assertRaises(ValueError):
+            vct.rref_over_field(vct.CharTwoField(), ((0, 1),))
+        with self.assertRaises(ValueError):
+            vct.is_rref_defined_over_prime_subfield(vct.FIELD_FOUR, ((1, 2, None),))
+        with self.assertRaises(ValueError):
+            vct.is_rref_defined_over_prime_subfield(
+                vct.FIELD_FOUR, ((1, 2), UniterableList([0, 1]))
+            )
+
+        class BrokenCmpInt(int):
+            def __lt__(self, other: object) -> bool:
+                raise TypeError("broken comparison")
+
+            def __le__(self, other: object) -> bool:
+                raise TypeError("broken comparison")
+
+        with self.assertRaises(ValueError):
+            vct.kao_sun_theorem_a_count(BrokenCmpInt(2), 1, 0)
+        self.assertFalse(vct.FIELD_FOUR.is_member(BrokenCmpInt(1)))
+        with self.assertRaises(ValueError):
+            vct.eval_quad_f(vct.FIELD_FOUR, (BrokenCmpInt(1), 0))
 
     def test_constructor_validation_rejects_bad_ring_and_field_definitions(self) -> None:
         with self.assertRaises(ValueError):
