@@ -1,0 +1,31 @@
+field_code,field_name,formal_conjectures_open,external_targets_open,external_targets_unflagged,arxiv_recent_open,aimpl_lists,hexagon_works,famous_frontiers_curated,famous_frontiers_drift,truth_mines_questions,truth_mines_settled,coverage_tier
+math.AC,Commutative Algebra,0,27,17,9,0,33,0,0,10,8,medium
+math.AG,Algebraic Geometry,3,118,111,42,23,143,0,0,0,0,medium
+math.AP,Analysis of PDEs,2,40,36,22,3,15,1,1,0,0,medium
+math.AT,Algebraic Topology,2,24,23,6,0,13,0,0,0,0,medium
+math.CA,Classical Analysis and ODEs,0,95,52,9,20,32,3,2,0,0,high
+math.CO,Combinatorics,166,538,372,60,16,408,70,32,57,42,high
+math.CT,Category Theory,0,18,17,2,0,17,0,0,0,0,medium
+math.CV,Complex Variables,3,29,23,5,1,58,1,0,0,0,medium
+math.DG,Differential Geometry,0,61,57,28,0,32,0,0,0,0,medium
+math.DS,Dynamical Systems,7,56,49,15,0,62,1,0,0,0,medium
+math.FA,Functional Analysis,2,38,32,6,3,36,1,1,0,0,medium
+math.GN,General Topology,0,70,38,2,0,9,0,0,0,0,medium
+math.GR,Group Theory,10,60,44,11,8,34,4,2,8,6,high
+math.GT,Geometric Topology,2,41,38,10,13,25,4,2,0,0,high
+math.IT,Information Theory,0,19,15,11,0,13,4,0,3,2,medium
+math.KT,K-Theory and Homology,0,3,3,1,0,7,0,0,0,0,low
+math.LO,Logic,6,82,67,4,3,45,2,1,0,0,high
+math.MG,Metric Geometry,12,161,122,14,17,74,22,8,31,21,high
+math.MP,Mathematical Physics,28,20,19,8,0,140,1,1,0,0,medium
+math.NA,Numerical Analysis,0,17,14,5,0,9,0,0,0,0,medium
+math.NT,Number Theory,1318,747,529,60,24,605,10,9,24,20,high
+math.OA,Operator Algebras,0,15,14,4,0,28,0,0,0,0,medium
+math.OC,Optimization and Control,11,34,27,10,0,29,1,0,6,4,medium
+math.PR,Probability,0,68,58,14,13,124,1,0,0,0,medium
+math.QA,Quantum Algebra,0,20,19,6,0,49,0,0,0,0,medium
+math.RA,Rings and Algebras,14,126,87,6,4,45,1,1,8,2,medium
+math.RT,Representation Theory,0,39,36,19,3,66,0,0,0,0,medium
+math.SG,Symplectic Geometry,0,14,12,1,1,2,0,0,0,0,medium
+math.SP,Spectral Theory,0,15,15,4,0,6,1,0,0,0,medium
+math.ST,Statistics Theory,0,17,13,6,0,14,0,0,0,0,medium

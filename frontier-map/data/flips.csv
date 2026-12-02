@@ -7,7 +7,6 @@ Erdos1139.erdos_1139,ErdosProblems,Palomar registry,https://palomar-registry.org
 Erdos14.erdos_14.parts.i,ErdosProblems,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000033
 Erdos14.erdos_14.parts.ii,ErdosProblems,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000033
 Erdos143.erdos_143.parts.i,ErdosProblems,No link in the file,
-Erdos263.erdos_263.parts.ii,ErdosProblems,No link in the file,
 Erdos307.erdos_307.variants.coprime_one_notMem,ErdosProblems,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-26-000045
 Erdos349.complete_for_alpha_in_Ioo_one_to_goldenRatio,ErdosProblems,No link in the file,
 Erdos354.erdos_354.parts.i,ErdosProblems,Andrewyzzz/erdos354,https://github.com/Andrewyzzz/erdos354/blob/c735d9389a79a2aa20fc04103d8890dd330b531e/formalization/Dyadic354/UpstreamBridge.lean#L34
@@ -28,8 +27,6 @@ Green40.green_40.f_two_eq_one,GreensOpenProblems,Palomar registry,https://paloma
 Green51.green_51.one_half,GreensOpenProblems,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000030
 Green64.green_64,GreensOpenProblems,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-13-000010&version=3
 Kourovka.«1.35c».kourovka_1_35c,Kourovka,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-29-000108
-Kourovka.«19.25».kourovka_19_25,Kourovka,No link in the file,
-Kourovka.«20.76».kourovka_20_76,Kourovka,No link in the file,
 GRH.generalized_riemann_hypothesis,Millennium,leanprover-community/riemann-hypothesis,https://github.com/leanprover-community/riemann-hypothesis/blob/d27f71347abceb76cd37dc8a5fccbe556ec2be90/src/Main.lean#L54
 RiemannHypothesis.riemannHypothesis,Millennium,leanprover-community/riemann-hypothesis,https://github.com/leanprover-community/riemann-hypothesis
 OeisA100475.conjecture,OEIS,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-11-000001
@@ -65,6 +62,7 @@ RiemannHypothesis.lagarias_criterion_rhs,Paper,No link in the file,
 RiemannHypothesis.li_criterion_rhs,Paper,No link in the file,
 RiemannHypothesis.robin_criterion_rhs,Paper,No link in the file,
 RiemannHypothesis.weil_positivity_criterion_rhs,Paper,No link in the file,
+riemannZeta.distinct_prop_lt,Paper,DomTheDeveloper/formal-conjectures,https://github.com/DomTheDeveloper/formal-conjectures/blob/f951bc57ee15d1a0c3f970a4bdd64a76e3c9d8f9/Proofs/DistinctZeros/Result.lean#L14-L21
 riemannZeta.simple_prop_lt,Paper,Palomar registry,https://palomar-registry.org/entry.html?id=PALOMAR-2026-08-25-000005
 FlintCooksonHills.flint_hills_series_converges,Wikipedia,No link in the file,
 Idoneal.idoneal_numbers_completeness,Wikipedia,No link in the file,

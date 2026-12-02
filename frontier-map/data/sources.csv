@@ -1,23 +1,48 @@
 measure,source,value,since
-collection_open,google-deepmind/formal-conjectures,1894,
-collection_moved,google-deepmind/formal-conjectures,76,2026-11-01
-palomar_moved,Palomar registry,29,2026-11-01
-repositories_created,GitHub,5999,2026-11-01
-repositories_listed,GitHub,40,2026-11-01
-repositories_other,GitHub,28,2026-11-01
-repositories_mirror,GitHub,6,2026-11-01
-repositories_software,GitHub,6,2026-11-01
-registry_pull_requests,lefttosolve2/open-math-agents,160858,2026-11-25
-registry_merged,lefttosolve2/open-math-agents,80848,2026-11-25
-palomar_results,Palomar registry,1815,
-palomar_projects,Palomar registry,1373,
-external_collections,lefttosolve2/open-math-agents,7,
-external_targets,lefttosolve2/open-math-agents,960,
-external_unflagged,lefttosolve2/open-math-agents,675,
-famous_frontiers_tracked,Curated frontiers,37,
-famous_frontiers_drift,Curated frontiers,30,
-local_claims_active,Truth Mines,4,
-local_traps_excluded,Truth Mines,36,
-own_questions,Truth Mines,137,
-own_open,Truth Mines,40,
-own_mentions,Truth Mines,532,
+collection_open,google-deepmind/formal-conjectures,1899,
+collection_moved,google-deepmind/formal-conjectures,74,2026-11-02
+palomar_moved,Palomar registry,29,2026-11-02
+repositories_created,GitHub,6539,2026-11-02
+repositories_listed,GitHub,40,2026-11-02
+repositories_other,GitHub,28,2026-11-02
+repositories_mirror,GitHub,6,2026-11-02
+repositories_software,GitHub,6,2026-11-02
+registry_pull_requests,lefttosolve2/open-math-agents,177667,2026-11-25
+registry_merged,lefttosolve2/open-math-agents,92575,2026-11-25
+palomar_results,Palomar registry,1816,
+palomar_projects,Palomar registry,1374,
+external_collections,lefttosolve2/open-math-agents,21,
+external_targets,lefttosolve2/open-math-agents,2704,
+external_unflagged,lefttosolve2/open-math-agents,2040,
+oma_oeis_conjectures,lefttosolve2/open-math-agents,18452,
+oma_extra2_arxiv_total,lefttosolve2/open-math-agents,3368,
+oma_formalized_statements,lefttosolve2/open-math-agents,10594,
+external_targets_oma_formalized,lefttosolve2/open-math-agents,964,
+oma_placeholders,lefttosolve2/open-math-agents,229,
+oma_elsewhere_cleared,lefttosolve2/open-math-agents,25,
+hexagon_works_total,hexagonmath.org,2244,
+hexagon_works_indexed,hexagonmath.org,2244,
+kourovka_edition_version,Kourovka Notebook (arXiv:1401.0300),51,2026-12-01
+venue_status_aimpl,aimpl_http,ok,2026-12-02
+venue_status_arxiv_recent,oai_pmh,ok,2026-12-02
+venue_status_erdosproblems,raw_github,ok,2026-12-02
+venue_status_hexagon_works,hexagon,ok,2026-12-02
+venue_status_kourovka,datacite,ok,2026-12-02
+venue_status_mathoverflow_live,stackexchange_api,ok,2026-12-02
+venue_health_ok,Venues,3,2026-12-02
+venue_health_fallback,Venues,1,2026-12-02
+venue_health_degraded,Venues,0,2026-12-02
+venue_status_drift_arxiv,datacite,ok,2026-12-02
+venue_status_drift_hexagon,hexagon,ok,2026-12-02
+venue_status_drift_openalex,crossref,fallback_ok,2026-12-02
+venue_status_drift_zenodo,zenodo,ok,2026-12-02
+famous_frontiers_tracked,Curated frontiers,128,
+famous_frontiers_drift,Curated frontiers,60,
+local_claims_active,Truth Mines,5,
+local_traps_excluded,Truth Mines,60,
+landscape_fields_covered,Landscape (30 math.* fields),30,
+landscape_fields_high,Landscape (30 math.* fields),7,
+landscape_blind_spots,Landscape (30 math.* fields),0,
+own_questions,Truth Mines,147,
+own_open,Truth Mines,42,
+own_mentions,Truth Mines,1507,

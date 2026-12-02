@@ -1,4 +1,36 @@
 key,venue,status,checked_at
+2306.06957,arxiv,ok,2026-12-02T13:59:41Z
+2306.06957,github_code,ok,2026-12-02T13:59:41Z
+2306.06957,github_issues,ok,2026-12-02T13:59:41Z
+2306.06957,github_repositories,ok,2026-12-02T13:59:41Z
+2306.06957,lefttosolve,ok,2026-12-02T13:59:41Z
+2306.06957,openalex,ok,2026-12-02T13:59:41Z
+2306.06957,palomar,ok,2026-12-02T13:59:41Z
+2306.06957,upstream_prs_issues,ok,2026-12-02T13:59:41Z
+2506.05185,arxiv,ok,2026-12-02T13:52:57Z
+2506.05185,github_code,ok,2026-12-02T13:52:57Z
+2506.05185,github_issues,ok,2026-12-02T13:52:57Z
+2506.05185,github_repositories,ok,2026-12-02T13:52:57Z
+2506.05185,lefttosolve,ok,2026-12-02T13:52:57Z
+2506.05185,openalex,ok,2026-12-02T13:52:57Z
+2506.05185,palomar,ok,2026-12-02T13:52:57Z
+2506.05185,upstream_prs_issues,ok,2026-12-02T13:52:57Z
+2511.05721,arxiv,ok,2026-12-02T13:45:27Z
+2511.05721,github_code,ok,2026-12-02T13:45:27Z
+2511.05721,github_issues,ok,2026-12-02T13:45:27Z
+2511.05721,github_repositories,ok,2026-12-02T13:45:27Z
+2511.05721,lefttosolve,ok,2026-12-02T13:45:27Z
+2511.05721,openalex,ok,2026-12-02T13:45:27Z
+2511.05721,palomar,ok,2026-12-02T13:45:27Z
+2511.05721,upstream_prs_issues,ok,2026-12-02T13:45:27Z
+2603.01679,arxiv,ok,2026-12-02T13:44:11Z
+2603.01679,github_code,ok,2026-12-02T13:44:11Z
+2603.01679,github_issues,ok,2026-12-02T13:44:11Z
+2603.01679,github_repositories,ok,2026-12-02T13:44:11Z
+2603.01679,lefttosolve,ok,2026-12-02T13:44:11Z
+2603.01679,openalex,ok,2026-12-02T13:44:11Z
+2603.01679,palomar,ok,2026-12-02T13:44:11Z
+2603.01679,upstream_prs_issues,ok,2026-12-02T13:44:11Z
 2608.25805,arxiv,ok,2026-11-30T18:25:02Z
 2608.25805,github_code,ok,2026-11-30T18:25:02Z
 2608.25805,github_issues,ok,2026-11-30T18:25:02Z
@@ -7,6 +39,30 @@ key,venue,status,checked_at
 2608.25805,openalex,ok,2026-11-30T18:25:02Z
 2608.25805,palomar,ok,2026-11-30T18:25:02Z
 2608.25805,upstream_prs_issues,ok,2026-11-30T18:25:02Z
+2609.01851,arxiv,ok,2026-12-02T13:48:57Z
+2609.01851,github_code,ok,2026-12-02T13:48:57Z
+2609.01851,github_issues,ok,2026-12-02T13:48:57Z
+2609.01851,github_repositories,ok,2026-12-02T13:48:57Z
+2609.01851,lefttosolve,ok,2026-12-02T13:48:57Z
+2609.01851,openalex,ok,2026-12-02T13:48:57Z
+2609.01851,palomar,ok,2026-12-02T13:48:57Z
+2609.01851,upstream_prs_issues,ok,2026-12-02T13:48:57Z
+2610.04466,arxiv,ok,2026-12-02T13:57:26Z
+2610.04466,github_code,ok,2026-12-02T13:57:26Z
+2610.04466,github_issues,ok,2026-12-02T13:57:26Z
+2610.04466,github_repositories,ok,2026-12-02T13:57:26Z
+2610.04466,lefttosolve,ok,2026-12-02T13:57:26Z
+2610.04466,openalex,ok,2026-12-02T13:57:26Z
+2610.04466,palomar,ok,2026-12-02T13:57:26Z
+2610.04466,upstream_prs_issues,ok,2026-12-02T13:57:26Z
+2610.08168,arxiv,ok,2026-12-02T13:53:19Z
+2610.08168,github_code,ok,2026-12-02T13:53:19Z
+2610.08168,github_issues,ok,2026-12-02T13:53:19Z
+2610.08168,github_repositories,ok,2026-12-02T13:53:19Z
+2610.08168,lefttosolve,ok,2026-12-02T13:53:19Z
+2610.08168,openalex,error,2026-12-02T13:53:19Z
+2610.08168,palomar,ok,2026-12-02T13:53:19Z
+2610.08168,upstream_prs_issues,ok,2026-12-02T13:53:19Z
 2611.07503,arxiv,ok,2026-11-30T18:18:57Z
 2611.07503,github_code,ok,2026-11-30T18:18:57Z
 2611.07503,github_issues,ok,2026-11-30T18:18:57Z
@@ -15,6 +71,14 @@ key,venue,status,checked_at
 2611.07503,openalex,ok,2026-11-30T18:18:57Z
 2611.07503,palomar,ok,2026-11-30T18:18:57Z
 2611.07503,upstream_prs_issues,ok,2026-11-30T18:18:57Z
+2611.31067,arxiv,ok,2026-12-02T13:51:45Z
+2611.31067,github_code,ok,2026-12-02T13:51:45Z
+2611.31067,github_issues,ok,2026-12-02T13:51:45Z
+2611.31067,github_repositories,ok,2026-12-02T13:51:45Z
+2611.31067,lefttosolve,ok,2026-12-02T13:51:45Z
+2611.31067,openalex,error,2026-12-02T13:51:45Z
+2611.31067,palomar,ok,2026-12-02T13:51:45Z
+2611.31067,upstream_prs_issues,ok,2026-12-02T13:51:45Z
 2611.36043,arxiv,ok,2026-11-30T18:19:39Z
 2611.36043,github_code,ok,2026-11-30T18:19:39Z
 2611.36043,github_issues,ok,2026-11-30T18:19:39Z
@@ -23,6 +87,78 @@ key,venue,status,checked_at
 2611.36043,openalex,ok,2026-11-30T18:19:39Z
 2611.36043,palomar,ok,2026-11-30T18:19:39Z
 2611.36043,upstream_prs_issues,ok,2026-11-30T18:19:39Z
+2611.36760,arxiv,ok,2026-12-02T13:50:46Z
+2611.36760,github_code,ok,2026-12-02T13:50:46Z
+2611.36760,github_issues,ok,2026-12-02T13:50:46Z
+2611.36760,github_repositories,ok,2026-12-02T13:50:46Z
+2611.36760,lefttosolve,ok,2026-12-02T13:50:46Z
+2611.36760,openalex,ok,2026-12-02T13:50:46Z
+2611.36760,palomar,ok,2026-12-02T13:50:46Z
+2611.36760,upstream_prs_issues,ok,2026-12-02T13:50:46Z
+2611.38589,arxiv,ok,2026-12-02T13:59:51Z
+2611.38589,github_code,ok,2026-12-02T13:59:51Z
+2611.38589,github_issues,ok,2026-12-02T13:59:51Z
+2611.38589,github_repositories,ok,2026-12-02T13:59:51Z
+2611.38589,lefttosolve,ok,2026-12-02T13:59:51Z
+2611.38589,openalex,ok,2026-12-02T13:59:51Z
+2611.38589,palomar,ok,2026-12-02T13:59:51Z
+2611.38589,upstream_prs_issues,ok,2026-12-02T13:59:51Z
+2611.38870,arxiv,ok,2026-12-02T13:58:56Z
+2611.38870,github_code,ok,2026-12-02T13:58:56Z
+2611.38870,github_issues,ok,2026-12-02T13:58:56Z
+2611.38870,github_repositories,ok,2026-12-02T13:58:56Z
+2611.38870,lefttosolve,ok,2026-12-02T13:58:56Z
+2611.38870,openalex,ok,2026-12-02T13:58:56Z
+2611.38870,palomar,ok,2026-12-02T13:58:56Z
+2611.38870,upstream_prs_issues,ok,2026-12-02T13:58:56Z
+2611.39596,arxiv,ok,2026-12-02T14:02:41Z
+2611.39596,github_code,ok,2026-12-02T14:02:41Z
+2611.39596,github_issues,ok,2026-12-02T14:02:41Z
+2611.39596,github_repositories,ok,2026-12-02T14:02:41Z
+2611.39596,lefttosolve,ok,2026-12-02T14:02:41Z
+2611.39596,openalex,ok,2026-12-02T14:02:41Z
+2611.39596,palomar,ok,2026-12-02T14:02:41Z
+2611.39596,upstream_prs_issues,ok,2026-12-02T14:02:41Z
+2611.39915,arxiv,ok,2026-12-02T13:50:10Z
+2611.39915,github_code,ok,2026-12-02T13:50:10Z
+2611.39915,github_issues,ok,2026-12-02T13:50:10Z
+2611.39915,github_repositories,ok,2026-12-02T13:50:10Z
+2611.39915,lefttosolve,ok,2026-12-02T13:50:10Z
+2611.39915,openalex,error,2026-12-02T13:50:10Z
+2611.39915,palomar,ok,2026-12-02T13:50:10Z
+2611.39915,upstream_prs_issues,ok,2026-12-02T13:50:10Z
+2611.41240,arxiv,ok,2026-12-02T13:46:44Z
+2611.41240,github_code,ok,2026-12-02T13:46:44Z
+2611.41240,github_issues,ok,2026-12-02T13:46:44Z
+2611.41240,github_repositories,ok,2026-12-02T13:46:44Z
+2611.41240,lefttosolve,ok,2026-12-02T13:46:44Z
+2611.41240,openalex,error,2026-12-02T13:46:44Z
+2611.41240,palomar,ok,2026-12-02T13:46:44Z
+2611.41240,upstream_prs_issues,ok,2026-12-02T13:46:44Z
+2612.00554,arxiv,ok,2026-12-02T13:54:55Z
+2612.00554,github_code,ok,2026-12-02T13:54:55Z
+2612.00554,github_issues,ok,2026-12-02T13:54:55Z
+2612.00554,github_repositories,ok,2026-12-02T13:54:55Z
+2612.00554,lefttosolve,ok,2026-12-02T13:54:55Z
+2612.00554,openalex,ok,2026-12-02T13:54:55Z
+2612.00554,palomar,ok,2026-12-02T13:54:55Z
+2612.00554,upstream_prs_issues,ok,2026-12-02T13:54:55Z
+3/sqrt(5),arxiv,ok,2026-12-02T13:54:44Z
+3/sqrt(5),github_code,ok,2026-12-02T13:54:44Z
+3/sqrt(5),github_issues,ok,2026-12-02T13:54:44Z
+3/sqrt(5),github_repositories,ok,2026-12-02T13:54:44Z
+3/sqrt(5),lefttosolve,ok,2026-12-02T13:54:44Z
+3/sqrt(5),openalex,error,2026-12-02T13:54:44Z
+3/sqrt(5),palomar,ok,2026-12-02T13:54:44Z
+3/sqrt(5),upstream_prs_issues,ok,2026-12-02T13:54:44Z
+4.25,arxiv,ok,2026-12-02T13:42:40Z
+4.25,github_code,ok,2026-12-02T13:42:40Z
+4.25,github_issues,ok,2026-12-02T13:42:40Z
+4.25,github_repositories,ok,2026-12-02T13:42:40Z
+4.25,lefttosolve,ok,2026-12-02T13:42:40Z
+4.25,openalex,error,2026-12-02T13:42:40Z
+4.25,palomar,ok,2026-12-02T13:42:40Z
+4.25,upstream_prs_issues,ok,2026-12-02T13:42:40Z
 4k(k-1),arxiv,ok,2026-11-30T18:37:29Z
 4k(k-1),github_code,ok,2026-11-30T18:37:29Z
 4k(k-1),github_issues,ok,2026-11-30T18:37:29Z
@@ -39,6 +175,30 @@ A251758,lefttosolve,ok,2026-11-30T18:18:24Z
 A251758,openalex,ok,2026-11-30T18:18:24Z
 A251758,palomar,ok,2026-11-30T18:18:24Z
 A251758,upstream_prs_issues,ok,2026-11-30T18:18:24Z
+Alpern rendezvous,arxiv,ok,2026-12-02T13:41:18Z
+Alpern rendezvous,github_code,ok,2026-12-02T13:41:18Z
+Alpern rendezvous,github_issues,ok,2026-12-02T13:41:18Z
+Alpern rendezvous,github_repositories,ok,2026-12-02T13:41:18Z
+Alpern rendezvous,lefttosolve,ok,2026-12-02T13:41:18Z
+Alpern rendezvous,openalex,error,2026-12-02T13:41:18Z
+Alpern rendezvous,palomar,ok,2026-12-02T13:41:18Z
+Alpern rendezvous,upstream_prs_issues,ok,2026-12-02T13:41:18Z
+Alpern symmetric rendezvous,arxiv,ok,2026-12-02T13:43:19Z
+Alpern symmetric rendezvous,github_code,ok,2026-12-02T13:43:19Z
+Alpern symmetric rendezvous,github_issues,ok,2026-12-02T13:43:19Z
+Alpern symmetric rendezvous,github_repositories,ok,2026-12-02T13:43:19Z
+Alpern symmetric rendezvous,lefttosolve,ok,2026-12-02T13:43:19Z
+Alpern symmetric rendezvous,openalex,ok,2026-12-02T13:43:19Z
+Alpern symmetric rendezvous,palomar,ok,2026-12-02T13:43:19Z
+Alpern symmetric rendezvous,upstream_prs_issues,ok,2026-12-02T13:43:19Z
+Alpern symmetric rendezvous conjecture,arxiv,ok,2026-12-02T13:42:51Z
+Alpern symmetric rendezvous conjecture,github_code,ok,2026-12-02T13:42:51Z
+Alpern symmetric rendezvous conjecture,github_issues,ok,2026-12-02T13:42:51Z
+Alpern symmetric rendezvous conjecture,github_repositories,ok,2026-12-02T13:42:51Z
+Alpern symmetric rendezvous conjecture,lefttosolve,ok,2026-12-02T13:42:51Z
+Alpern symmetric rendezvous conjecture,openalex,error,2026-12-02T13:42:51Z
+Alpern symmetric rendezvous conjecture,palomar,ok,2026-12-02T13:42:51Z
+Alpern symmetric rendezvous conjecture,upstream_prs_issues,ok,2026-12-02T13:42:51Z
 Angsuman Das,arxiv,ok,2026-11-30T18:20:42Z
 Angsuman Das,github_code,ok,2026-11-30T18:20:42Z
 Angsuman Das,github_issues,ok,2026-11-30T18:20:42Z
@@ -47,6 +207,126 @@ Angsuman Das,lefttosolve,ok,2026-11-30T18:20:42Z
 Angsuman Das,openalex,ok,2026-11-30T18:20:42Z
 Angsuman Das,palomar,ok,2026-11-30T18:20:42Z
 Angsuman Das,upstream_prs_issues,ok,2026-11-30T18:20:42Z
+Baek,arxiv,ok,2026-12-02T14:01:55Z
+Baek,github_code,ok,2026-12-02T14:01:55Z
+Baek,github_issues,ok,2026-12-02T14:01:55Z
+Baek,github_repositories,ok,2026-12-02T14:01:55Z
+Baek,lefttosolve,ok,2026-12-02T14:01:55Z
+Baek,openalex,ok,2026-12-02T14:01:55Z
+Baek,palomar,ok,2026-12-02T14:01:55Z
+Baek,upstream_prs_issues,ok,2026-12-02T14:01:55Z
+Booth,arxiv,ok,2026-12-02T13:55:25Z
+Booth,github_code,ok,2026-12-02T13:55:25Z
+Booth,github_issues,ok,2026-12-02T13:55:25Z
+Booth,github_repositories,ok,2026-12-02T13:55:25Z
+Booth,lefttosolve,ok,2026-12-02T13:55:25Z
+Booth,openalex,error,2026-12-02T13:55:25Z
+Booth,palomar,ok,2026-12-02T13:55:25Z
+Booth,upstream_prs_issues,ok,2026-12-02T13:55:25Z
+Butson Hadamard,arxiv,ok,2026-12-02T13:51:58Z
+Butson Hadamard,github_code,ok,2026-12-02T13:51:58Z
+Butson Hadamard,github_issues,ok,2026-12-02T13:51:58Z
+Butson Hadamard,github_repositories,ok,2026-12-02T13:51:58Z
+Butson Hadamard,lefttosolve,ok,2026-12-02T13:51:58Z
+Butson Hadamard,openalex,error,2026-12-02T13:51:58Z
+Butson Hadamard,palomar,ok,2026-12-02T13:51:58Z
+Butson Hadamard,upstream_prs_issues,ok,2026-12-02T13:51:58Z
+Conjecture 5,arxiv,ok,2026-12-02T13:47:51Z
+Conjecture 5,github_code,ok,2026-12-02T13:47:51Z
+Conjecture 5,github_issues,ok,2026-12-02T13:47:51Z
+Conjecture 5,github_repositories,ok,2026-12-02T13:47:51Z
+Conjecture 5,lefttosolve,ok,2026-12-02T13:47:51Z
+Conjecture 5,openalex,error,2026-12-02T13:47:51Z
+Conjecture 5,palomar,ok,2026-12-02T13:47:51Z
+Conjecture 5,upstream_prs_issues,ok,2026-12-02T13:47:51Z
+Fodor Grundbacher,arxiv,ok,2026-12-02T13:53:30Z
+Fodor Grundbacher,github_code,ok,2026-12-02T13:53:30Z
+Fodor Grundbacher,github_issues,ok,2026-12-02T13:53:30Z
+Fodor Grundbacher,github_repositories,ok,2026-12-02T13:53:30Z
+Fodor Grundbacher,lefttosolve,ok,2026-12-02T13:53:30Z
+Fodor Grundbacher,openalex,ok,2026-12-02T13:53:30Z
+Fodor Grundbacher,palomar,ok,2026-12-02T13:53:30Z
+Fodor Grundbacher,upstream_prs_issues,ok,2026-12-02T13:53:30Z
+Garcia-Lucas,arxiv,ok,2026-12-02T14:00:01Z
+Garcia-Lucas,github_code,ok,2026-12-02T14:00:01Z
+Garcia-Lucas,github_issues,ok,2026-12-02T14:00:01Z
+Garcia-Lucas,github_repositories,ok,2026-12-02T14:00:01Z
+Garcia-Lucas,lefttosolve,ok,2026-12-02T14:00:01Z
+Garcia-Lucas,openalex,ok,2026-12-02T14:00:01Z
+Garcia-Lucas,palomar,ok,2026-12-02T14:00:01Z
+Garcia-Lucas,upstream_prs_issues,ok,2026-12-02T14:00:01Z
+Han Du Vera Zuluaga,arxiv,ok,2026-12-02T13:41:38Z
+Han Du Vera Zuluaga,github_code,ok,2026-12-02T13:41:38Z
+Han Du Vera Zuluaga,github_issues,ok,2026-12-02T13:41:38Z
+Han Du Vera Zuluaga,github_repositories,ok,2026-12-02T13:41:38Z
+Han Du Vera Zuluaga,lefttosolve,ok,2026-12-02T13:41:38Z
+Han Du Vera Zuluaga,openalex,error,2026-12-02T13:41:38Z
+Han Du Vera Zuluaga,palomar,ok,2026-12-02T13:41:38Z
+Han Du Vera Zuluaga,upstream_prs_issues,ok,2026-12-02T13:41:38Z
+Kim,arxiv,ok,2026-12-02T14:02:08Z
+Kim,github_code,ok,2026-12-02T14:02:08Z
+Kim,github_issues,ok,2026-12-02T14:02:08Z
+Kim,github_repositories,ok,2026-12-02T14:02:08Z
+Kim,lefttosolve,ok,2026-12-02T14:02:08Z
+Kim,openalex,ok,2026-12-02T14:02:08Z
+Kim,palomar,ok,2026-12-02T14:02:08Z
+Kim,upstream_prs_issues,ok,2026-12-02T14:02:08Z
+Kuperberg,arxiv,ok,2026-12-02T13:53:54Z
+Kuperberg,github_code,ok,2026-12-02T13:53:54Z
+Kuperberg,github_issues,ok,2026-12-02T13:53:54Z
+Kuperberg,github_repositories,ok,2026-12-02T13:53:54Z
+Kuperberg,lefttosolve,ok,2026-12-02T13:53:54Z
+Kuperberg,openalex,error,2026-12-02T13:53:54Z
+Kuperberg,palomar,ok,2026-12-02T13:53:54Z
+Kuperberg,upstream_prs_issues,ok,2026-12-02T13:53:54Z
+Kuperberg 1983,arxiv,ok,2026-12-02T13:54:15Z
+Kuperberg 1983,github_code,ok,2026-12-02T13:54:15Z
+Kuperberg 1983,github_issues,ok,2026-12-02T13:54:15Z
+Kuperberg 1983,github_repositories,ok,2026-12-02T13:54:15Z
+Kuperberg 1983,lefttosolve,ok,2026-12-02T13:54:15Z
+Kuperberg 1983,openalex,error,2026-12-02T13:54:15Z
+Kuperberg 1983,palomar,ok,2026-12-02T13:54:15Z
+Kuperberg 1983,upstream_prs_issues,ok,2026-12-02T13:54:15Z
+Kuperberg quadrilateral,arxiv,ok,2026-12-02T13:52:24Z
+Kuperberg quadrilateral,github_code,ok,2026-12-02T13:52:24Z
+Kuperberg quadrilateral,github_issues,ok,2026-12-02T13:52:24Z
+Kuperberg quadrilateral,github_repositories,ok,2026-12-02T13:52:24Z
+Kuperberg quadrilateral,lefttosolve,ok,2026-12-02T13:52:24Z
+Kuperberg quadrilateral,openalex,ok,2026-12-02T13:52:24Z
+Kuperberg quadrilateral,palomar,ok,2026-12-02T13:52:24Z
+Kuperberg quadrilateral,upstream_prs_issues,ok,2026-12-02T13:52:24Z
+Kuperman,arxiv,ok,2026-12-02T13:45:40Z
+Kuperman,github_code,ok,2026-12-02T13:45:40Z
+Kuperman,github_issues,ok,2026-12-02T13:45:40Z
+Kuperman,github_repositories,ok,2026-12-02T13:45:40Z
+Kuperman,lefttosolve,ok,2026-12-02T13:45:40Z
+Kuperman,openalex,error,2026-12-02T13:45:40Z
+Kuperman,palomar,ok,2026-12-02T13:45:40Z
+Kuperman,upstream_prs_issues,ok,2026-12-02T13:45:40Z
+Margolis,arxiv,ok,2026-12-02T14:00:15Z
+Margolis,github_code,ok,2026-12-02T14:00:15Z
+Margolis,github_issues,ok,2026-12-02T14:00:15Z
+Margolis,github_repositories,ok,2026-12-02T14:00:15Z
+Margolis,lefttosolve,ok,2026-12-02T14:00:15Z
+Margolis,openalex,ok,2026-12-02T14:00:15Z
+Margolis,palomar,ok,2026-12-02T14:00:15Z
+Margolis,upstream_prs_issues,ok,2026-12-02T14:00:15Z
+"PGL(2,q)",arxiv,ok,2026-12-02T14:02:31Z
+"PGL(2,q)",github_code,ok,2026-12-02T14:02:31Z
+"PGL(2,q)",github_issues,ok,2026-12-02T14:02:31Z
+"PGL(2,q)",github_repositories,ok,2026-12-02T14:02:31Z
+"PGL(2,q)",lefttosolve,ok,2026-12-02T14:02:31Z
+"PGL(2,q)",openalex,ok,2026-12-02T14:02:31Z
+"PGL(2,q)",palomar,ok,2026-12-02T14:02:31Z
+"PGL(2,q)",upstream_prs_issues,ok,2026-12-02T14:02:31Z
+Panraksa,arxiv,ok,2026-12-02T13:59:07Z
+Panraksa,github_code,ok,2026-12-02T13:59:07Z
+Panraksa,github_issues,ok,2026-12-02T13:59:07Z
+Panraksa,github_repositories,ok,2026-12-02T13:59:07Z
+Panraksa,lefttosolve,ok,2026-12-02T13:59:07Z
+Panraksa,openalex,ok,2026-12-02T13:59:07Z
+Panraksa,palomar,ok,2026-12-02T13:59:07Z
+Panraksa,upstream_prs_issues,ok,2026-12-02T13:59:07Z
 Pazderski,arxiv,ok,2026-11-30T18:21:28Z
 Pazderski,github_code,ok,2026-11-30T18:21:28Z
 Pazderski,github_issues,ok,2026-11-30T18:21:28Z
@@ -79,6 +359,70 @@ Problem 7.3,lefttosolve,ok,2026-11-30T18:19:51Z
 Problem 7.3,openalex,ok,2026-11-30T18:19:51Z
 Problem 7.3,palomar,ok,2026-11-30T18:19:51Z
 Problem 7.3,upstream_prs_issues,ok,2026-11-30T18:19:51Z
+Quantum Riemannian geometries on graphs over,arxiv,ok,2026-12-02T13:50:24Z
+Quantum Riemannian geometries on graphs over,github_code,ok,2026-12-02T13:50:24Z
+Quantum Riemannian geometries on graphs over,github_issues,ok,2026-12-02T13:50:24Z
+Quantum Riemannian geometries on graphs over,github_repositories,ok,2026-12-02T13:50:24Z
+Quantum Riemannian geometries on graphs over,lefttosolve,ok,2026-12-02T13:50:24Z
+Quantum Riemannian geometries on graphs over,openalex,ok,2026-12-02T13:50:24Z
+Quantum Riemannian geometries on graphs over,palomar,ok,2026-12-02T13:50:24Z
+Quantum Riemannian geometries on graphs over,upstream_prs_issues,ok,2026-12-02T13:50:24Z
+Reidemeister,arxiv,ok,2026-12-02T13:45:17Z
+Reidemeister,github_code,ok,2026-12-02T13:45:17Z
+Reidemeister,github_issues,ok,2026-12-02T13:45:17Z
+Reidemeister,github_repositories,ok,2026-12-02T13:45:17Z
+Reidemeister,lefttosolve,ok,2026-12-02T13:45:17Z
+Reidemeister,openalex,error,2026-12-02T13:45:17Z
+Reidemeister,palomar,ok,2026-12-02T13:45:17Z
+Reidemeister,upstream_prs_issues,ok,2026-12-02T13:45:17Z
+Saini,arxiv,ok,2026-12-02T13:58:13Z
+Saini,github_code,ok,2026-12-02T13:58:13Z
+Saini,github_issues,ok,2026-12-02T13:58:13Z
+Saini,github_repositories,ok,2026-12-02T13:58:13Z
+Saini,lefttosolve,ok,2026-12-02T13:58:13Z
+Saini,openalex,error,2026-12-02T13:58:13Z
+Saini,palomar,ok,2026-12-02T13:58:13Z
+Saini,upstream_prs_issues,ok,2026-12-02T13:58:13Z
+Sanchez Terraf,arxiv,ok,2026-12-02T13:45:52Z
+Sanchez Terraf,github_code,ok,2026-12-02T13:45:52Z
+Sanchez Terraf,github_issues,ok,2026-12-02T13:45:52Z
+Sanchez Terraf,github_repositories,ok,2026-12-02T13:45:52Z
+Sanchez Terraf,lefttosolve,ok,2026-12-02T13:45:52Z
+Sanchez Terraf,openalex,error,2026-12-02T13:45:52Z
+Sanchez Terraf,palomar,ok,2026-12-02T13:45:52Z
+Sanchez Terraf,upstream_prs_issues,ok,2026-12-02T13:45:52Z
+Senden,arxiv,ok,2026-12-02T13:44:29Z
+Senden,github_code,ok,2026-12-02T13:44:29Z
+Senden,github_issues,ok,2026-12-02T13:44:29Z
+Senden,github_repositories,ok,2026-12-02T13:44:29Z
+Senden,lefttosolve,ok,2026-12-02T13:44:29Z
+Senden,openalex,error,2026-12-02T13:44:29Z
+Senden,palomar,ok,2026-12-02T13:44:29Z
+Senden,upstream_prs_issues,ok,2026-12-02T13:44:29Z
+Tertooy,arxiv,ok,2026-12-02T13:44:51Z
+Tertooy,github_code,ok,2026-12-02T13:44:51Z
+Tertooy,github_issues,ok,2026-12-02T13:44:51Z
+Tertooy,github_repositories,ok,2026-12-02T13:44:51Z
+Tertooy,lefttosolve,ok,2026-12-02T13:44:51Z
+Tertooy,openalex,error,2026-12-02T13:44:51Z
+Tertooy,palomar,ok,2026-12-02T13:44:51Z
+Tertooy,upstream_prs_issues,ok,2026-12-02T13:44:51Z
+Vasquez,arxiv,ok,2026-12-02T13:49:14Z
+Vasquez,github_code,ok,2026-12-02T13:49:14Z
+Vasquez,github_issues,ok,2026-12-02T13:49:14Z
+Vasquez,github_repositories,ok,2026-12-02T13:49:14Z
+Vasquez,lefttosolve,ok,2026-12-02T13:49:14Z
+Vasquez,openalex,error,2026-12-02T13:49:14Z
+Vasquez,palomar,ok,2026-12-02T13:49:14Z
+Vasquez,upstream_prs_issues,ok,2026-12-02T13:49:14Z
+Vraciu,arxiv,ok,2026-12-02T13:55:47Z
+Vraciu,github_code,ok,2026-12-02T13:55:47Z
+Vraciu,github_issues,ok,2026-12-02T13:55:47Z
+Vraciu,github_repositories,ok,2026-12-02T13:55:47Z
+Vraciu,lefttosolve,ok,2026-12-02T13:55:47Z
+Vraciu,openalex,error,2026-12-02T13:55:47Z
+Vraciu,palomar,ok,2026-12-02T13:55:47Z
+Vraciu,upstream_prs_issues,ok,2026-12-02T13:55:47Z
 Zlatanov,arxiv,ok,2026-11-30T18:37:00Z
 Zlatanov,github_code,ok,2026-11-30T18:37:00Z
 Zlatanov,github_issues,ok,2026-11-30T18:37:00Z
@@ -103,6 +447,30 @@ alternating,lefttosolve,ok,2026-11-30T18:20:12Z
 alternating,openalex,ok,2026-11-30T18:20:12Z
 alternating,palomar,ok,2026-11-30T18:20:12Z
 alternating,upstream_prs_issues,ok,2026-11-30T18:20:12Z
+bi-twisted conjugacy,arxiv,ok,2026-12-02T13:45:00Z
+bi-twisted conjugacy,github_code,ok,2026-12-02T13:45:00Z
+bi-twisted conjugacy,github_issues,ok,2026-12-02T13:45:00Z
+bi-twisted conjugacy,github_repositories,ok,2026-12-02T13:45:00Z
+bi-twisted conjugacy,lefttosolve,ok,2026-12-02T13:45:00Z
+bi-twisted conjugacy,openalex,ok,2026-12-02T13:45:00Z
+bi-twisted conjugacy,palomar,ok,2026-12-02T13:45:00Z
+bi-twisted conjugacy,upstream_prs_issues,ok,2026-12-02T13:45:00Z
+bootstrap percolation,arxiv,ok,2026-12-02T13:49:57Z
+bootstrap percolation,github_code,ok,2026-12-02T13:49:57Z
+bootstrap percolation,github_issues,ok,2026-12-02T13:49:57Z
+bootstrap percolation,github_repositories,ok,2026-12-02T13:49:57Z
+bootstrap percolation,lefttosolve,ok,2026-12-02T13:49:57Z
+bootstrap percolation,openalex,error,2026-12-02T13:49:57Z
+bootstrap percolation,palomar,ok,2026-12-02T13:49:57Z
+bootstrap percolation,upstream_prs_issues,ok,2026-12-02T13:49:57Z
+bounded lattice,arxiv,ok,2026-12-02T13:46:06Z
+bounded lattice,github_code,ok,2026-12-02T13:46:06Z
+bounded lattice,github_issues,ok,2026-12-02T13:46:06Z
+bounded lattice,github_repositories,ok,2026-12-02T13:46:06Z
+bounded lattice,lefttosolve,ok,2026-12-02T13:46:06Z
+bounded lattice,openalex,error,2026-12-02T13:46:06Z
+bounded lattice,palomar,ok,2026-12-02T13:46:06Z
+bounded lattice,upstream_prs_issues,ok,2026-12-02T13:46:06Z
 central extension,arxiv,ok,2026-11-30T18:20:29Z
 central extension,github_code,ok,2026-11-30T18:20:29Z
 central extension,github_issues,ok,2026-11-30T18:20:29Z
@@ -111,6 +479,78 @@ central extension,lefttosolve,ok,2026-11-30T18:20:29Z
 central extension,openalex,ok,2026-11-30T18:20:29Z
 central extension,palomar,ok,2026-11-30T18:20:29Z
 central extension,upstream_prs_issues,ok,2026-11-30T18:20:29Z
+central simple algebra,arxiv,ok,2026-12-02T13:58:47Z
+central simple algebra,github_code,ok,2026-12-02T13:58:47Z
+central simple algebra,github_issues,ok,2026-12-02T13:58:47Z
+central simple algebra,github_repositories,ok,2026-12-02T13:58:47Z
+central simple algebra,lefttosolve,ok,2026-12-02T13:58:47Z
+central simple algebra,openalex,error,2026-12-02T13:58:47Z
+central simple algebra,palomar,ok,2026-12-02T13:58:47Z
+central simple algebra,upstream_prs_issues,ok,2026-12-02T13:58:47Z
+circulantFour_invertible_hasThreeEcd_support_le_eight,arxiv,ok,2026-12-02T13:47:10Z
+circulantFour_invertible_hasThreeEcd_support_le_eight,github_code,ok,2026-12-02T13:47:10Z
+circulantFour_invertible_hasThreeEcd_support_le_eight,github_issues,ok,2026-12-02T13:47:10Z
+circulantFour_invertible_hasThreeEcd_support_le_eight,github_repositories,ok,2026-12-02T13:47:10Z
+circulantFour_invertible_hasThreeEcd_support_le_eight,lefttosolve,ok,2026-12-02T13:47:10Z
+circulantFour_invertible_hasThreeEcd_support_le_eight,openalex,error,2026-12-02T13:47:10Z
+circulantFour_invertible_hasThreeEcd_support_le_eight,palomar,ok,2026-12-02T13:47:10Z
+circulantFour_invertible_hasThreeEcd_support_le_eight,upstream_prs_issues,ok,2026-12-02T13:47:10Z
+circulantFour_odd_complete_classification,arxiv,ok,2026-12-02T13:47:25Z
+circulantFour_odd_complete_classification,github_code,ok,2026-12-02T13:47:25Z
+circulantFour_odd_complete_classification,github_issues,ok,2026-12-02T13:47:25Z
+circulantFour_odd_complete_classification,github_repositories,ok,2026-12-02T13:47:25Z
+circulantFour_odd_complete_classification,lefttosolve,ok,2026-12-02T13:47:25Z
+circulantFour_odd_complete_classification,openalex,error,2026-12-02T13:47:25Z
+circulantFour_odd_complete_classification,palomar,ok,2026-12-02T13:47:25Z
+circulantFour_odd_complete_classification,upstream_prs_issues,ok,2026-12-02T13:47:25Z
+circulant_four_r_invertible_large_ecdIndex,arxiv,ok,2026-12-02T13:47:36Z
+circulant_four_r_invertible_large_ecdIndex,github_code,ok,2026-12-02T13:47:36Z
+circulant_four_r_invertible_large_ecdIndex,github_issues,ok,2026-12-02T13:47:36Z
+circulant_four_r_invertible_large_ecdIndex,github_repositories,ok,2026-12-02T13:47:36Z
+circulant_four_r_invertible_large_ecdIndex,lefttosolve,ok,2026-12-02T13:47:36Z
+circulant_four_r_invertible_large_ecdIndex,openalex,error,2026-12-02T13:47:36Z
+circulant_four_r_invertible_large_ecdIndex,palomar,ok,2026-12-02T13:47:36Z
+circulant_four_r_invertible_large_ecdIndex,upstream_prs_issues,ok,2026-12-02T13:47:36Z
+circulant_four_r_prime_large_ecdIndex,arxiv,ok,2026-12-02T13:48:22Z
+circulant_four_r_prime_large_ecdIndex,github_code,ok,2026-12-02T13:48:22Z
+circulant_four_r_prime_large_ecdIndex,github_issues,ok,2026-12-02T13:48:22Z
+circulant_four_r_prime_large_ecdIndex,github_repositories,ok,2026-12-02T13:48:22Z
+circulant_four_r_prime_large_ecdIndex,lefttosolve,ok,2026-12-02T13:48:22Z
+circulant_four_r_prime_large_ecdIndex,openalex,error,2026-12-02T13:48:22Z
+circulant_four_r_prime_large_ecdIndex,palomar,ok,2026-12-02T13:48:22Z
+circulant_four_r_prime_large_ecdIndex,upstream_prs_issues,ok,2026-12-02T13:48:22Z
+circumscribed quadrangle,arxiv,ok,2026-12-02T13:52:41Z
+circumscribed quadrangle,github_code,ok,2026-12-02T13:52:41Z
+circumscribed quadrangle,github_issues,ok,2026-12-02T13:52:41Z
+circumscribed quadrangle,github_repositories,ok,2026-12-02T13:52:41Z
+circumscribed quadrangle,lefttosolve,ok,2026-12-02T13:52:41Z
+circumscribed quadrangle,openalex,ok,2026-12-02T13:52:41Z
+circumscribed quadrangle,palomar,ok,2026-12-02T13:52:41Z
+circumscribed quadrangle,upstream_prs_issues,ok,2026-12-02T13:52:41Z
+classSupport,arxiv,ok,2026-12-02T13:48:46Z
+classSupport,github_code,ok,2026-12-02T13:48:46Z
+classSupport,github_issues,ok,2026-12-02T13:48:46Z
+classSupport,github_repositories,ok,2026-12-02T13:48:46Z
+classSupport,lefttosolve,ok,2026-12-02T13:48:46Z
+classSupport,openalex,error,2026-12-02T13:48:46Z
+classSupport,palomar,ok,2026-12-02T13:48:46Z
+classSupport,upstream_prs_issues,ok,2026-12-02T13:48:46Z
+complement graph,arxiv,ok,2026-12-02T13:46:28Z
+complement graph,github_code,ok,2026-12-02T13:46:28Z
+complement graph,github_issues,ok,2026-12-02T13:46:28Z
+complement graph,github_repositories,ok,2026-12-02T13:46:28Z
+complement graph,lefttosolve,ok,2026-12-02T13:46:28Z
+complement graph,openalex,error,2026-12-02T13:46:28Z
+complement graph,palomar,ok,2026-12-02T13:46:28Z
+complement graph,upstream_prs_issues,ok,2026-12-02T13:46:28Z
+composite Legendre pair Butson Hadamard,arxiv,ok,2026-12-02T13:51:33Z
+composite Legendre pair Butson Hadamard,github_code,ok,2026-12-02T13:51:33Z
+composite Legendre pair Butson Hadamard,github_issues,ok,2026-12-02T13:51:33Z
+composite Legendre pair Butson Hadamard,github_repositories,ok,2026-12-02T13:51:33Z
+composite Legendre pair Butson Hadamard,lefttosolve,ok,2026-12-02T13:51:33Z
+composite Legendre pair Butson Hadamard,openalex,error,2026-12-02T13:51:33Z
+composite Legendre pair Butson Hadamard,palomar,ok,2026-12-02T13:51:33Z
+composite Legendre pair Butson Hadamard,upstream_prs_issues,ok,2026-12-02T13:51:33Z
 convex kernel Gram energy,arxiv,ok,2026-11-30T18:24:28Z
 convex kernel Gram energy,github_code,ok,2026-11-30T18:24:28Z
 convex kernel Gram energy,github_issues,ok,2026-11-30T18:24:28Z
@@ -119,6 +559,30 @@ convex kernel Gram energy,lefttosolve,ok,2026-11-30T18:24:28Z
 convex kernel Gram energy,openalex,ok,2026-11-30T18:24:28Z
 convex kernel Gram energy,palomar,ok,2026-11-30T18:24:28Z
 convex kernel Gram energy,upstream_prs_issues,ok,2026-11-30T18:24:28Z
+de Mello,arxiv,ok,2026-12-02T13:57:57Z
+de Mello,github_code,ok,2026-12-02T13:57:57Z
+de Mello,github_issues,ok,2026-12-02T13:57:57Z
+de Mello,github_repositories,ok,2026-12-02T13:57:57Z
+de Mello,lefttosolve,ok,2026-12-02T13:57:57Z
+de Mello,openalex,error,2026-12-02T13:57:57Z
+de Mello,palomar,ok,2026-12-02T13:57:57Z
+de Mello,upstream_prs_issues,ok,2026-12-02T13:57:57Z
+degree,arxiv,ok,2026-12-02T13:57:16Z
+degree,github_code,ok,2026-12-02T13:57:16Z
+degree,github_issues,ok,2026-12-02T13:57:16Z
+degree,github_repositories,ok,2026-12-02T13:57:16Z
+degree,lefttosolve,ok,2026-12-02T13:57:16Z
+degree,openalex,error,2026-12-02T13:57:16Z
+degree,palomar,ok,2026-12-02T13:57:16Z
+degree,upstream_prs_issues,ok,2026-12-02T13:57:16Z
+determinant,arxiv,error,2026-12-02T13:56:44Z
+determinant,github_code,ok,2026-12-02T13:56:44Z
+determinant,github_issues,ok,2026-12-02T13:56:44Z
+determinant,github_repositories,ok,2026-12-02T13:56:44Z
+determinant,lefttosolve,ok,2026-12-02T13:56:44Z
+determinant,openalex,error,2026-12-02T13:56:44Z
+determinant,palomar,ok,2026-12-02T13:56:44Z
+determinant,upstream_prs_issues,ok,2026-12-02T13:56:44Z
 direct product,arxiv,ok,2026-11-30T18:23:27Z
 direct product,github_code,ok,2026-11-30T18:23:27Z
 direct product,github_issues,ok,2026-11-30T18:23:27Z
@@ -127,6 +591,46 @@ direct product,lefttosolve,ok,2026-11-30T18:23:27Z
 direct product,openalex,ok,2026-11-30T18:23:27Z
 direct product,palomar,ok,2026-11-30T18:23:27Z
 direct product,upstream_prs_issues,ok,2026-11-30T18:23:27Z
+directed line rendezvous,arxiv,ok,2026-12-02T13:41:05Z
+directed line rendezvous,github_code,ok,2026-12-02T13:41:05Z
+directed line rendezvous,github_issues,ok,2026-12-02T13:41:05Z
+directed line rendezvous,github_repositories,ok,2026-12-02T13:41:05Z
+directed line rendezvous,lefttosolve,ok,2026-12-02T13:41:05Z
+directed line rendezvous,openalex,error,2026-12-02T13:41:05Z
+directed line rendezvous,palomar,ok,2026-12-02T13:41:05Z
+directed line rendezvous,upstream_prs_issues,ok,2026-12-02T13:41:05Z
+directed rendezvous value,arxiv,ok,2026-12-02T13:42:22Z
+directed rendezvous value,github_code,ok,2026-12-02T13:42:22Z
+directed rendezvous value,github_issues,ok,2026-12-02T13:42:22Z
+directed rendezvous value,github_repositories,ok,2026-12-02T13:42:22Z
+directed rendezvous value,lefttosolve,ok,2026-12-02T13:42:22Z
+directed rendezvous value,openalex,error,2026-12-02T13:42:22Z
+directed rendezvous value,palomar,ok,2026-12-02T13:42:22Z
+directed rendezvous value,upstream_prs_issues,ok,2026-12-02T13:42:22Z
+double broom,arxiv,ok,2026-12-02T13:49:26Z
+double broom,github_code,ok,2026-12-02T13:49:26Z
+double broom,github_issues,ok,2026-12-02T13:49:26Z
+double broom,github_repositories,ok,2026-12-02T13:49:26Z
+double broom,lefttosolve,ok,2026-12-02T13:49:26Z
+double broom,openalex,ok,2026-12-02T13:49:26Z
+double broom,palomar,ok,2026-12-02T13:49:26Z
+double broom,upstream_prs_issues,ok,2026-12-02T13:49:26Z
+ecdIndex,arxiv,ok,2026-12-02T13:48:11Z
+ecdIndex,github_code,ok,2026-12-02T13:48:11Z
+ecdIndex,github_issues,ok,2026-12-02T13:48:11Z
+ecdIndex,github_repositories,ok,2026-12-02T13:48:11Z
+ecdIndex,lefttosolve,ok,2026-12-02T13:48:11Z
+ecdIndex,openalex,error,2026-12-02T13:48:11Z
+ecdIndex,palomar,ok,2026-12-02T13:48:11Z
+ecdIndex,upstream_prs_issues,ok,2026-12-02T13:48:11Z
+even cycle decomposition circulant,arxiv,ok,2026-12-02T13:46:59Z
+even cycle decomposition circulant,github_code,ok,2026-12-02T13:46:59Z
+even cycle decomposition circulant,github_issues,ok,2026-12-02T13:46:59Z
+even cycle decomposition circulant,github_repositories,ok,2026-12-02T13:46:59Z
+even cycle decomposition circulant,lefttosolve,ok,2026-12-02T13:46:59Z
+even cycle decomposition circulant,openalex,error,2026-12-02T13:46:59Z
+even cycle decomposition circulant,palomar,ok,2026-12-02T13:46:59Z
+even cycle decomposition circulant,upstream_prs_issues,ok,2026-12-02T13:46:59Z
 finite SNR,arxiv,ok,2026-11-30T18:37:09Z
 finite SNR,github_code,ok,2026-11-30T18:37:09Z
 finite SNR,github_issues,ok,2026-11-30T18:37:09Z
@@ -135,6 +639,94 @@ finite SNR,lefttosolve,ok,2026-11-30T18:37:09Z
 finite SNR,openalex,error,2026-11-30T18:37:09Z
 finite SNR,palomar,ok,2026-11-30T18:37:09Z
 finite SNR,upstream_prs_issues,ok,2026-11-30T18:37:09Z
+flat co-Eulerian graph odd order,arxiv,ok,2026-12-02T13:50:34Z
+flat co-Eulerian graph odd order,github_code,ok,2026-12-02T13:50:34Z
+flat co-Eulerian graph odd order,github_issues,ok,2026-12-02T13:50:34Z
+flat co-Eulerian graph odd order,github_repositories,ok,2026-12-02T13:50:34Z
+flat co-Eulerian graph odd order,lefttosolve,ok,2026-12-02T13:50:34Z
+flat co-Eulerian graph odd order,openalex,ok,2026-12-02T13:50:34Z
+flat co-Eulerian graph odd order,palomar,ok,2026-12-02T13:50:34Z
+flat co-Eulerian graph odd order,upstream_prs_issues,ok,2026-12-02T13:50:34Z
+gauss-group-function-lean,arxiv,ok,2026-12-02T13:51:11Z
+gauss-group-function-lean,github_code,ok,2026-12-02T13:51:11Z
+gauss-group-function-lean,github_issues,ok,2026-12-02T13:51:11Z
+gauss-group-function-lean,github_repositories,ok,2026-12-02T13:51:11Z
+gauss-group-function-lean,lefttosolve,ok,2026-12-02T13:51:11Z
+gauss-group-function-lean,openalex,ok,2026-12-02T13:51:11Z
+gauss-group-function-lean,palomar,ok,2026-12-02T13:51:11Z
+gauss-group-function-lean,upstream_prs_issues,ok,2026-12-02T13:51:11Z
+generalized commutator,arxiv,ok,2026-12-02T13:58:24Z
+generalized commutator,github_code,ok,2026-12-02T13:58:24Z
+generalized commutator,github_issues,ok,2026-12-02T13:58:24Z
+generalized commutator,github_repositories,ok,2026-12-02T13:58:24Z
+generalized commutator,lefttosolve,ok,2026-12-02T13:58:24Z
+generalized commutator,openalex,ok,2026-12-02T13:58:24Z
+generalized commutator,palomar,ok,2026-12-02T13:58:24Z
+generalized commutator,upstream_prs_issues,ok,2026-12-02T13:58:24Z
+grid domination,arxiv,ok,2026-12-02T13:42:05Z
+grid domination,github_code,ok,2026-12-02T13:42:05Z
+grid domination,github_issues,ok,2026-12-02T13:42:05Z
+grid domination,github_repositories,ok,2026-12-02T13:42:05Z
+grid domination,lefttosolve,ok,2026-12-02T13:42:05Z
+grid domination,openalex,error,2026-12-02T13:42:05Z
+grid domination,palomar,ok,2026-12-02T13:42:05Z
+grid domination,upstream_prs_issues,ok,2026-12-02T13:42:05Z
+group determinant,arxiv,ok,2026-12-02T13:59:20Z
+group determinant,github_code,ok,2026-12-02T13:59:20Z
+group determinant,github_issues,ok,2026-12-02T13:59:20Z
+group determinant,github_repositories,ok,2026-12-02T13:59:20Z
+group determinant,lefttosolve,ok,2026-12-02T13:59:20Z
+group determinant,openalex,ok,2026-12-02T13:59:20Z
+group determinant,palomar,ok,2026-12-02T13:59:20Z
+group determinant,upstream_prs_issues,ok,2026-12-02T13:59:20Z
+group-theoretical Gauss function,arxiv,ok,2026-12-02T13:50:57Z
+group-theoretical Gauss function,github_code,ok,2026-12-02T13:50:57Z
+group-theoretical Gauss function,github_issues,ok,2026-12-02T13:50:57Z
+group-theoretical Gauss function,github_repositories,ok,2026-12-02T13:50:57Z
+group-theoretical Gauss function,lefttosolve,ok,2026-12-02T13:50:57Z
+group-theoretical Gauss function,openalex,ok,2026-12-02T13:50:57Z
+group-theoretical Gauss function,palomar,ok,2026-12-02T13:50:57Z
+group-theoretical Gauss function,upstream_prs_issues,ok,2026-12-02T13:50:57Z
+k-ary Legendre pairs,arxiv,ok,2026-12-02T13:51:22Z
+k-ary Legendre pairs,github_code,ok,2026-12-02T13:51:22Z
+k-ary Legendre pairs,github_issues,ok,2026-12-02T13:51:22Z
+k-ary Legendre pairs,github_repositories,ok,2026-12-02T13:51:22Z
+k-ary Legendre pairs,lefttosolve,ok,2026-12-02T13:51:22Z
+k-ary Legendre pairs,openalex,error,2026-12-02T13:51:22Z
+k-ary Legendre pairs,palomar,ok,2026-12-02T13:51:22Z
+k-ary Legendre pairs,upstream_prs_issues,ok,2026-12-02T13:51:22Z
+lower bound 4.1520,arxiv,ok,2026-12-02T13:43:50Z
+lower bound 4.1520,github_code,ok,2026-12-02T13:43:50Z
+lower bound 4.1520,github_issues,ok,2026-12-02T13:43:50Z
+lower bound 4.1520,github_repositories,ok,2026-12-02T13:43:50Z
+lower bound 4.1520,lefttosolve,ok,2026-12-02T13:43:50Z
+lower bound 4.1520,openalex,error,2026-12-02T13:43:50Z
+lower bound 4.1520,palomar,ok,2026-12-02T13:43:50Z
+lower bound 4.1520,upstream_prs_issues,ok,2026-12-02T13:43:50Z
+metacyclic,arxiv,ok,2026-12-02T13:59:31Z
+metacyclic,github_code,ok,2026-12-02T13:59:31Z
+metacyclic,github_issues,ok,2026-12-02T13:59:31Z
+metacyclic,github_repositories,ok,2026-12-02T13:59:31Z
+metacyclic,lefttosolve,ok,2026-12-02T13:59:31Z
+metacyclic,openalex,ok,2026-12-02T13:59:31Z
+metacyclic,palomar,ok,2026-12-02T13:59:31Z
+metacyclic,upstream_prs_issues,ok,2026-12-02T13:59:31Z
+minimum weakly saturated,arxiv,ok,2026-12-02T13:49:37Z
+minimum weakly saturated,github_code,ok,2026-12-02T13:49:37Z
+minimum weakly saturated,github_issues,ok,2026-12-02T13:49:37Z
+minimum weakly saturated,github_repositories,ok,2026-12-02T13:49:37Z
+minimum weakly saturated,lefttosolve,ok,2026-12-02T13:49:37Z
+minimum weakly saturated,openalex,error,2026-12-02T13:49:37Z
+minimum weakly saturated,palomar,ok,2026-12-02T13:49:37Z
+minimum weakly saturated,upstream_prs_issues,ok,2026-12-02T13:49:37Z
+modular isomorphism,arxiv,ok,2026-12-02T14:00:27Z
+modular isomorphism,github_code,ok,2026-12-02T14:00:27Z
+modular isomorphism,github_issues,ok,2026-12-02T14:00:27Z
+modular isomorphism,github_repositories,ok,2026-12-02T14:00:27Z
+modular isomorphism,lefttosolve,ok,2026-12-02T14:00:27Z
+modular isomorphism,openalex,ok,2026-12-02T14:00:27Z
+modular isomorphism,palomar,ok,2026-12-02T14:00:27Z
+modular isomorphism,upstream_prs_issues,ok,2026-12-02T14:00:27Z
 multiplicative complexity quadratic circuits,arxiv,ok,2026-11-30T18:18:46Z
 multiplicative complexity quadratic circuits,github_code,ok,2026-11-30T18:18:46Z
 multiplicative complexity quadratic circuits,github_issues,ok,2026-11-30T18:18:46Z
@@ -143,6 +735,14 @@ multiplicative complexity quadratic circuits,lefttosolve,ok,2026-11-30T18:18:46Z
 multiplicative complexity quadratic circuits,openalex,ok,2026-11-30T18:18:46Z
 multiplicative complexity quadratic circuits,palomar,ok,2026-11-30T18:18:46Z
 multiplicative complexity quadratic circuits,upstream_prs_issues,ok,2026-11-30T18:18:46Z
+near-MDS,arxiv,ok,2026-12-02T14:02:20Z
+near-MDS,github_code,ok,2026-12-02T14:02:20Z
+near-MDS,github_issues,ok,2026-12-02T14:02:20Z
+near-MDS,github_repositories,ok,2026-12-02T14:02:20Z
+near-MDS,lefttosolve,ok,2026-12-02T14:02:20Z
+near-MDS,openalex,ok,2026-12-02T14:02:20Z
+near-MDS,palomar,ok,2026-12-02T14:02:20Z
+near-MDS,upstream_prs_issues,ok,2026-12-02T14:02:20Z
 op_1239_subcubic_tree_counterexample31,arxiv,ok,2026-11-30T18:19:17Z
 op_1239_subcubic_tree_counterexample31,github_code,ok,2026-11-30T18:19:17Z
 op_1239_subcubic_tree_counterexample31,github_issues,ok,2026-11-30T18:19:17Z
@@ -199,6 +799,14 @@ quasisimple,lefttosolve,ok,2026-11-30T18:21:41Z
 quasisimple,openalex,ok,2026-11-30T18:21:41Z
 quasisimple,palomar,ok,2026-11-30T18:21:41Z
 quasisimple,upstream_prs_issues,ok,2026-11-30T18:21:41Z
+rendezvous value on the line,arxiv,ok,2026-12-02T13:43:39Z
+rendezvous value on the line,github_code,ok,2026-12-02T13:43:39Z
+rendezvous value on the line,github_issues,ok,2026-12-02T13:43:39Z
+rendezvous value on the line,github_repositories,ok,2026-12-02T13:43:39Z
+rendezvous value on the line,lefttosolve,ok,2026-12-02T13:43:39Z
+rendezvous value on the line,openalex,error,2026-12-02T13:43:39Z
+rendezvous value on the line,palomar,ok,2026-12-02T13:43:39Z
+rendezvous value on the line,upstream_prs_issues,ok,2026-12-02T13:43:39Z
 simple,arxiv,ok,2026-11-30T18:23:42Z
 simple,github_code,ok,2026-11-30T18:23:42Z
 simple,github_issues,ok,2026-11-30T18:23:42Z
@@ -223,3 +831,35 @@ subspace cross-cut,lefttosolve,ok,2026-11-30T18:37:19Z
 subspace cross-cut,openalex,error,2026-11-30T18:37:19Z
 subspace cross-cut,palomar,ok,2026-11-30T18:37:19Z
 subspace cross-cut,upstream_prs_issues,ok,2026-11-30T18:37:19Z
+symmetric rendezvous line,arxiv,ok,2026-12-02T13:43:10Z
+symmetric rendezvous line,github_code,ok,2026-12-02T13:43:10Z
+symmetric rendezvous line,github_issues,ok,2026-12-02T13:43:10Z
+symmetric rendezvous line,github_repositories,ok,2026-12-02T13:43:10Z
+symmetric rendezvous line,lefttosolve,ok,2026-12-02T13:43:10Z
+symmetric rendezvous line,openalex,error,2026-12-02T13:43:10Z
+symmetric rendezvous line,palomar,ok,2026-12-02T13:43:10Z
+symmetric rendezvous line,upstream_prs_issues,ok,2026-12-02T13:43:10Z
+ternary Legendre,arxiv,ok,2026-12-02T13:52:12Z
+ternary Legendre,github_code,ok,2026-12-02T13:52:12Z
+ternary Legendre,github_issues,ok,2026-12-02T13:52:12Z
+ternary Legendre,github_repositories,ok,2026-12-02T13:52:12Z
+ternary Legendre,lefttosolve,ok,2026-12-02T13:52:12Z
+ternary Legendre,openalex,error,2026-12-02T13:52:12Z
+ternary Legendre,palomar,ok,2026-12-02T13:52:12Z
+ternary Legendre,upstream_prs_issues,ok,2026-12-02T13:52:12Z
+upper bound 4.2574,arxiv,ok,2026-12-02T13:44:01Z
+upper bound 4.2574,github_code,ok,2026-12-02T13:44:01Z
+upper bound 4.2574,github_issues,ok,2026-12-02T13:44:01Z
+upper bound 4.2574,github_repositories,ok,2026-12-02T13:44:01Z
+upper bound 4.2574,lefttosolve,ok,2026-12-02T13:44:01Z
+upper bound 4.2574,openalex,error,2026-12-02T13:44:01Z
+upper bound 4.2574,palomar,ok,2026-12-02T13:44:01Z
+upper bound 4.2574,upstream_prs_issues,ok,2026-12-02T13:44:01Z
+weak Lefschetz,arxiv,ok,2026-12-02T13:56:02Z
+weak Lefschetz,github_code,ok,2026-12-02T13:56:02Z
+weak Lefschetz,github_issues,ok,2026-12-02T13:56:02Z
+weak Lefschetz,github_repositories,ok,2026-12-02T13:56:02Z
+weak Lefschetz,lefttosolve,ok,2026-12-02T13:56:02Z
+weak Lefschetz,openalex,error,2026-12-02T13:56:02Z
+weak Lefschetz,palomar,ok,2026-12-02T13:56:02Z
+weak Lefschetz,upstream_prs_issues,ok,2026-12-02T13:56:02Z
