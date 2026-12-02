@@ -694,7 +694,7 @@ class OmaExpansionAndLandscapeTests(unittest.TestCase):
                     "source_registry": build.LIVE_MO_SOURCE_REGISTRY,
                 }
             ]
-            figures, _totals = build.build_external_collections(
+            external_rows, collections_list, metrics, kourovka = build.build_external_collections(
                 out=out,
                 oma_cache=oma_cache,
                 fc_open_now=100,
@@ -714,8 +714,8 @@ class OmaExpansionAndLandscapeTests(unittest.TestCase):
                 ],
                 kourovka_status={"version": "51", "updated": "2026-12-01"},
             )
-            ext_by_id = {r["id"]: r for r in build.read_csv(out / "external-targets.csv")}
-            # OEIS row is NOT materialized into external-targets.csv.
+            ext_by_id = {r["id"]: r for r in external_rows}
+            # OEIS row is NOT materialized into external_rows.
             self.assertNotIn("oeis-a000001", ext_by_id)
             # All curated non-OEIS extra2 collections + AIMPL + Math.SE are present.
             self.assertIn("aist-latin-square-imbalance-1-mod-3", ext_by_id)
@@ -732,65 +732,74 @@ class OmaExpansionAndLandscapeTests(unittest.TestCase):
             # Live OAI-PMH and live MO win deduplication over static dumps.
             self.assertEqual(ext_by_id["arxiv-2611.99999"]["title"], "Live OAI-PMH title wins dedupe")
             self.assertEqual(ext_by_id["mo-21003"]["title"], "Live MO title wins dedupe")
-            # collections.csv includes the OEIS summary row.
-            cols = {r["collection"]: r for r in build.read_csv(out / "collections.csv")}
+            # collections list includes the OEIS summary row.
+            cols = {r["name"]: r for r in collections_list}
             self.assertIn(build.OMA_OEIS_COLLECTION, cols)
-            self.assertEqual(cols[build.OMA_OEIS_COLLECTION]["open_count"], "1")
-            # sources figures record statements, placeholders, cleared, OEIS, and Kourovka edition.
-            fig_map = {row[0]: row[2] for row in figures}
-            self.assertEqual(fig_map["oma_formalized_statements"], 2)
-            self.assertEqual(fig_map["external_targets_oma_formalized"], 2)
-            self.assertEqual(fig_map["oma_placeholders"], 1)
-            self.assertEqual(fig_map["oma_elsewhere_cleared"], 1)
-            self.assertEqual(fig_map["kourovka_edition_version"], "51")
+            self.assertEqual(cols[build.OMA_OEIS_COLLECTION]["open_count"], 1)
+            # metrics & kourovka record statements, placeholders, cleared, OEIS, and Kourovka edition.
+            self.assertEqual(metrics["oma_formalized_statements"], 2)
+            self.assertEqual(metrics["external_targets_oma_formalized"], 2)
+            self.assertEqual(metrics["oma_placeholders"], 1)
+            self.assertEqual(metrics["oma_elsewhere_cleared"], 1)
+            self.assertEqual(kourovka["version"], 51)
 
     def test_landscape_covers_all_30_fields_assigns_all_four_tiers_and_preserves_hexagon(self):
-        ext_rows = [
-            {"id": f"co-{i}", "collection": "Curated conjectures", "title": f"C {i}", "area": "Combinatorics", "oma_override": ""}
+        problems_rows = [
+            {
+                "id": f"co-{i}",
+                "title": f"C {i}",
+                "field": "math.CO",
+                "tier": "catalog",
+                "status": "open",
+                "verification": "none",
+                "attention": "quiet",
+                "origin": "oma",
+                "boundary": "Open",
+                "evidence": "",
+                "evidence_date": "",
+                "source_url": "",
+                "drift": "unchecked",
+                "drift_hits": "0",
+                "drift_checked_at": "",
+                "drift_note": "",
+                "truth_mines_path": "",
+            }
             for i in range(22)
         ] + [
-            {"id": "aimpl-1", "collection": venues.AIMPL_COLLECTION, "title": "Hilbert schemes", "area": "Algebraic geometry", "oma_override": ""},
-            {"id": "arx-lo-1", "collection": venues.ARXIV_COLLECTION, "title": "Logic conj", "area": "math.LO", "oma_override": ""},
-        ]
-        famous_rows = [
-            {"id": "f1", "problem": "Ramsey", "area": "Combinatorics", "drift_status": "drift_detected"},
-            {"id": "f2", "problem": "Hadamard", "area": "Graph Theory", "drift_status": "current"},
-            {"id": "f3", "problem": "P vs NP", "area": "Logic", "drift_status": "current"},
-        ]
-        ours_rows = [
-            {"question": "TruthMines.RadoBoundedness.Q1", "statement": "Rado", "in_library": "Proved"},
-            {"question": "TruthMines.AdjacentDivisors.Q2", "statement": "Divisors", "in_library": "Open"},
-            {"question": "TruthMines.QuadraticPermutationEquivalence.Q3", "statement": "Shears", "in_library": "Refuted"},
-        ]
-        targets_rows = [
-            {"declaration": "OpenQuantum.q1", "area": "OpenQuantumProblems", "path": "FormalConjectures/OpenQuantumProblems/1.lean"},
-            {"declaration": "Kourovka.k1", "area": "Kourovka", "path": "FormalConjectures/Kourovka/1.lean"},
+            {"id": "aimpl-1", "title": "Hilbert schemes", "field": "math.AG", "tier": "catalog", "status": "open", "verification": "none", "attention": "quiet", "origin": "aimpl", "boundary": "AIMPL", "evidence": "", "evidence_date": "", "source_url": "", "drift": "unchecked", "drift_hits": "0", "drift_checked_at": "", "drift_note": "", "truth_mines_path": ""},
+            {"id": "arx-lo-1", "title": "Logic conj", "field": "math.LO", "tier": "catalog", "status": "open", "verification": "none", "attention": "quiet", "origin": "arxiv", "boundary": "arXiv", "evidence": "", "evidence_date": "", "source_url": "", "drift": "unchecked", "drift_hits": "0", "drift_checked_at": "", "drift_note": "", "truth_mines_path": ""},
+            {"id": "f1", "title": "Ramsey", "field": "math.CO", "tier": "landmark", "status": "open", "verification": "certificate", "attention": "active", "origin": "curated", "boundary": "R(5,5)", "evidence": "LP bound", "evidence_date": "2025-09-01", "source_url": "https://arxiv.org/abs/2409.15709", "drift": "moved", "drift_hits": "2", "drift_checked_at": "2026-12-02T00:00:00Z", "drift_note": "", "truth_mines_path": ""},
+            {"id": "f2", "title": "Hadamard", "field": "math.CO", "tier": "landmark", "status": "bounded", "verification": "certificate", "attention": "active", "origin": "curated", "boundary": "2396", "evidence": "2026", "evidence_date": "2026-11-03", "source_url": "https://arxiv.org/abs/2610.27175", "drift": "current", "drift_hits": "0", "drift_checked_at": "2026-12-02T00:00:00Z", "drift_note": "", "truth_mines_path": ""},
+            {"id": "f3", "title": "P vs NP", "field": "math.LO", "tier": "millennium", "status": "open", "verification": "none", "attention": "quiet", "origin": "curated", "boundary": "Open", "evidence": "Clay", "evidence_date": "2000-05-24", "source_url": "https://www.claymath.org/millennium/", "drift": "current", "drift_hits": "0", "drift_checked_at": "2026-12-02T00:00:00Z", "drift_note": "", "truth_mines_path": ""},
+            {"id": "tm-co", "title": "Rado", "field": "math.CO", "tier": "catalog", "status": "settled", "verification": "lean", "attention": "ours", "origin": "truth_mines", "boundary": "Proved", "evidence": "", "evidence_date": "", "source_url": "", "drift": "current", "drift_hits": "0", "drift_checked_at": "", "drift_note": "", "truth_mines_path": "TruthMines/RadoBoundedness"},
+            {"id": "tm-ac", "title": "Shears", "field": "math.AC", "tier": "catalog", "status": "settled", "verification": "lean", "attention": "ours", "origin": "truth_mines", "boundary": "Refuted", "evidence": "", "evidence_date": "", "source_url": "", "drift": "current", "drift_hits": "0", "drift_checked_at": "", "drift_note": "", "truth_mines_path": "TruthMines/QuadraticPermutationEquivalence"},
+            {"id": "fc-mp", "title": "Quantum", "field": "math.MP", "tier": "catalog", "status": "open", "verification": "none", "attention": "quiet", "origin": "formal_conjectures", "boundary": "FC", "evidence": "", "evidence_date": "", "source_url": "", "drift": "unchecked", "drift_hits": "0", "drift_checked_at": "", "drift_note": "", "truth_mines_path": ""},
+            {"id": "fc-gr", "title": "Kourovka", "field": "math.GR", "tier": "catalog", "status": "open", "verification": "none", "attention": "quiet", "origin": "formal_conjectures", "boundary": "FC", "evidence": "", "evidence_date": "", "source_url": "", "drift": "unchecked", "drift_hits": "0", "drift_checked_at": "", "drift_note": "", "truth_mines_path": ""},
         ]
 
         rows = landscape.build_landscape_rows(
-            targets_rows=targets_rows,
-            external_rows=ext_rows,
-            famous_rows=famous_rows,
-            ours_rows=ours_rows,
+            problems_rows,
             hexagon_counts={"math.CO": 40, "math.AG": 12},
         )
         self.assertEqual(len(rows), 30)
         by_code = {r["field_code"]: r for r in rows}
         self.assertEqual(set(by_code), set(venues.ALL_MATH_ARXIV_CATEGORIES))
 
-        # High tier: >= 2 curated frontiers AND >= 20 external targets.
+        # High tier: >= 2 curated frontiers AND >= 20 external open problems.
         self.assertEqual(by_code["math.CO"]["coverage_tier"], "high")
-        self.assertEqual(by_code["math.CO"]["famous_frontiers_curated"], 2)
-        self.assertEqual(by_code["math.CO"]["famous_frontiers_drift"], 1)
+        self.assertEqual(by_code["math.CO"]["curated_count"], 2)
+        self.assertEqual(by_code["math.CO"]["curated_open"], 1)
+        self.assertEqual(by_code["math.CO"]["curated_bounded"], 1)
+        self.assertEqual(by_code["math.CO"]["drift_moved"], 1)
         self.assertEqual(by_code["math.CO"]["hexagon_works"], 40)
-        self.assertEqual(by_code["math.CO"]["truth_mines_questions"], 1)
+        self.assertEqual(by_code["math.CO"]["truth_mines_count"], 1)
         self.assertEqual(by_code["math.CO"]["truth_mines_settled"], 1)
 
-        # Medium tier: >= 1 curated frontier (math.LO has 1 frontier + 1 arXiv target).
+        # Medium tier: >= 1 curated frontier (math.LO has 1 curated + 1 arXiv target).
         self.assertEqual(by_code["math.LO"]["coverage_tier"], "medium")
-        self.assertEqual(by_code["math.LO"]["arxiv_recent_open"], 1)
+        self.assertEqual(by_code["math.LO"]["arxiv_recent"], 1)
 
-        # Low tier: signal > 0, zero frontiers, < 10 external targets (math.AG has 1 AIMPL list + 12 Hexagon works).
+        # Low tier: signal > 0, zero curated, < 10 external open (math.AG has 1 AIMPL + 12 Hexagon works).
         self.assertEqual(by_code["math.AG"]["coverage_tier"], "low")
         self.assertEqual(by_code["math.AG"]["aimpl_lists"], 1)
         self.assertEqual(by_code["math.AG"]["hexagon_works"], 12)
@@ -803,10 +812,7 @@ class OmaExpansionAndLandscapeTests(unittest.TestCase):
 
         # Zero-network rebuild preserves prior hexagon_works counts.
         preserved = landscape.build_landscape_rows(
-            targets_rows=targets_rows,
-            external_rows=ext_rows,
-            famous_rows=famous_rows,
-            ours_rows=ours_rows,
+            problems_rows,
             hexagon_counts=None,
             previous_landscape_rows=rows,
         )
@@ -815,41 +821,47 @@ class OmaExpansionAndLandscapeTests(unittest.TestCase):
         # Staging validation rejects invalid coverage_tier and wrong row count.
         with TemporaryDirectory() as tmp:
             staging = Path(tmp)
-            for name in refresh.REQUIRED_BY_MODE["ours-only"]:
-                if name == "landscape.csv":
-                    continue
-                with (staging / name).open("w", newline="", encoding="utf-8") as handle:
-                    handle.write(",".join(refresh.EXPECTED_HEADERS[name]) + "\n")
-                    if name == "sources.csv":
-                        handle.write("m,s,1,\n")
-                    elif name == "totals.csv":
-                        handle.write("open_now,1\n")
+            import frontiers
+            frontiers.write_problems_csv(staging / "problems.csv", problems_rows)
             landscape.write_landscape_csv(staging / "landscape.csv", rows)
-            self.assertEqual(refresh.validate_staging(staging, "ours-only"), [])
+            frontiers.write_json_atomic(
+                staging / "meta.json",
+                {
+                    "collections": [],
+                    "generated_at": "2026-12-02T00:00:00Z",
+                    "mode": "ours-only",
+                    "recall": {"caught": 1, "total": 1, "cases": []},
+                    "sources": {"venue_health": {}, "venue_health_summary": {"ok": 0, "fallback": 0, "degraded": 0}},
+                    "totals": {"problems": len(problems_rows)},
+                },
+            )
+            atlas_file = staging / "atlas.html"
+            atlas_file.write_text('<!DOCTYPE html><script id="atlas-data">{}</script>', encoding="utf-8")
+            self.assertEqual(refresh.validate_staging(staging, "ours-only", atlas_path=atlas_file), [])
 
             bad_rows = [dict(r) for r in rows]
             bad_rows[0]["coverage_tier"] = "unknown"
             landscape.write_landscape_csv(staging / "landscape.csv", bad_rows)
-            self.assertTrue(any("coverage_tier" in err for err in refresh.validate_staging(staging, "ours-only")))
+            self.assertTrue(any("coverage_tier" in err for err in refresh.validate_staging(staging, "ours-only", atlas_path=atlas_file)))
 
             landscape.write_landscape_csv(staging / "landscape.csv", rows[:29])
-            self.assertTrue(any("Expected 30" in err for err in refresh.validate_staging(staging, "ours-only")))
+            self.assertTrue(any("Expected 30" in err for err in refresh.validate_staging(staging, "ours-only", atlas_path=atlas_file)))
 
-    def test_venue_health_figures_reports_ok_fallback_and_degraded(self):
-        figs = build.venue_health_figures(
-            {
-                "arxiv_recent": {"status": "fallback_ok", "backend": "datacite", "error": "OAI 503"},
-                "aimpl": {"status": "ok", "backend": "aimpl_http", "error": ""},
-                "drift_zenodo": {"status": "rate_limited", "backend": "zenodo", "error": "HTTP 429"},
-            },
-            since="2026-12-02",
-        )
-        by_measure = {row[0]: (row[1], row[2], row[3]) for row in figs}
-        self.assertEqual(by_measure["venue_health_ok"], ("Venues", 1, "2026-12-02"))
-        self.assertEqual(by_measure["venue_health_fallback"], ("Venues", 1, "2026-12-02"))
-        self.assertEqual(by_measure["venue_health_degraded"], ("Venues", 1, "2026-12-02"))
-        self.assertEqual(by_measure["venue_status_arxiv_recent"], ("datacite", "fallback_ok", "2026-12-02"))
-        self.assertEqual(by_measure["venue_status_drift_zenodo"], ("zenodo", "rate_limited", "2026-12-02"))
+    def test_venue_health_normalization_reports_ok_fallback_and_degraded(self):
+        raw = {
+            "arxiv_recent": {"status": "fallback_ok", "backend": "datacite", "error": "OAI 503"},
+            "aimpl": {"status": "ok", "backend": "aimpl_http", "error": ""},
+            "drift_zenodo": {"status": "rate_limited", "backend": "zenodo", "error": "HTTP 429"},
+        }
+        normalized = {
+            name: build.normalize_venue_health_entry(info, checked_at="2026-12-02")
+            for name, info in raw.items()
+        }
+        summary = build.summarize_venue_health(normalized)
+        self.assertEqual(summary, {"ok": 1, "fallback": 1, "degraded": 1})
+        self.assertEqual(normalized["arxiv_recent"]["status"], "fallback")
+        self.assertEqual(normalized["aimpl"]["status"], "ok")
+        self.assertEqual(normalized["drift_zenodo"]["status"], "degraded")
 
 
 if __name__ == "__main__":

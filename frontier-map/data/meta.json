@@ -1,0 +1,5075 @@
+{
+  "collections": [
+    {
+      "claimed_or_solved": 313,
+      "description": "Lean 4 formalized open conjectures maintained by Google DeepMind",
+      "formalized": true,
+      "name": "google-deepmind/formal-conjectures",
+      "open_count": 1899,
+      "registry": "google-deepmind/formal-conjectures",
+      "unflagged_open": 1586,
+      "url": "https://github.com/google-deepmind/formal-conjectures"
+    },
+    {
+      "claimed_or_solved": 11481,
+      "description": "Unformalized integer-sequence conjectures indexed from the OEIS",
+      "formalized": false,
+      "name": "OEIS conjectures (not formalized)",
+      "open_count": 18452,
+      "registry": "lefttosolve2/open-math-agents",
+      "unflagged_open": 6971,
+      "url": "https://oeis.org"
+    },
+    {
+      "claimed_or_solved": 19,
+      "description": "Recent arXiv math preprints posing explicit open problems across all 30 fields",
+      "formalized": false,
+      "name": "arXiv recent open problems",
+      "open_count": 400,
+      "registry": "arxiv.org",
+      "unflagged_open": 381,
+      "url": "https://arxiv.org/list/math/recent"
+    },
+    {
+      "claimed_or_solved": 173,
+      "description": "Unformalized open-problem questions from Mathematics Stack Exchange",
+      "formalized": false,
+      "name": "Mathematics Stack Exchange (not formalized)",
+      "open_count": 395,
+      "registry": "lefttosolve2/open-math-agents",
+      "unflagged_open": 222,
+      "url": "https://math.stackexchange.com/questions/tagged/open-problems"
+    },
+    {
+      "claimed_or_solved": 80,
+      "description": "Unsolved problems from Wikipedia's list of unsolved problems in mathematics",
+      "formalized": false,
+      "name": "Wikipedia list (not formalized)",
+      "open_count": 327,
+      "registry": "lefttosolve2/open-math-agents",
+      "unflagged_open": 247,
+      "url": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+    },
+    {
+      "claimed_or_solved": 111,
+      "description": "Community-curated open problems across combinatorics, geometry, algebra, and analysis",
+      "formalized": false,
+      "name": "Open Problem Garden",
+      "open_count": 316,
+      "registry": "lefttosolve2/open-math-agents",
+      "unflagged_open": 205,
+      "url": "https://www.openproblemgarden.org"
+    },
+    {
+      "claimed_or_solved": 60,
+      "description": "Round-robined open-problem abstracts extracted from arXiv via open-math-agents",
+      "formalized": false,
+      "name": "arXiv abstracts (not formalized)",
+      "open_count": 300,
+      "registry": "lefttosolve2/open-math-agents",
+      "unflagged_open": 240,
+      "url": "https://arxiv.org/list/math/recent"
+    },
+    {
+      "claimed_or_solved": 83,
+      "description": "Research-level open problems from MathOverflow via open-math-agents",
+      "formalized": false,
+      "name": "MathOverflow (not formalized)",
+      "open_count": 238,
+      "registry": "lefttosolve2/open-math-agents",
+      "unflagged_open": 155,
+      "url": "https://mathoverflow.net/questions/tagged/open-problems"
+    },
+    {
+      "claimed_or_solved": 0,
+      "description": "Workshop open-problem lists published by the American Institute of Mathematics",
+      "formalized": false,
+      "name": "AIM Problem Lists",
+      "open_count": 166,
+      "registry": "aimpl.org",
+      "unflagged_open": 166,
+      "url": "http://aimpl.org/"
+    },
+    {
+      "claimed_or_solved": 32,
+      "description": "Live unaccepted open-problem questions queried from MathOverflow",
+      "formalized": false,
+      "name": "MathOverflow (live open)",
+      "open_count": 134,
+      "registry": "mathoverflow.net",
+      "unflagged_open": 102,
+      "url": "https://mathoverflow.net/questions/tagged/open-problems"
+    },
+    {
+      "claimed_or_solved": 75,
+      "description": "Open problems from Thomas Bloom's Erdos Problems catalog",
+      "formalized": false,
+      "name": "Erdős Problems (not formalized)",
+      "open_count": 116,
+      "registry": "lefttosolve2/open-math-agents",
+      "unflagged_open": 41,
+      "url": "https://www.erdosproblems.com"
+    },
+    {
+      "claimed_or_solved": 0,
+      "description": "Recent open problems indexed from HexagonMath preprints",
+      "formalized": false,
+      "name": "HexagonMath recent open problems",
+      "open_count": 100,
+      "registry": "hexagonmath.org",
+      "unflagged_open": 100,
+      "url": "https://hexagonmath.org"
+    },
+    {
+      "claimed_or_solved": 0,
+      "description": "Highest-voted unaccepted open problems on Mathematics Stack Exchange",
+      "formalized": false,
+      "name": "Math.SE (top open)",
+      "open_count": 53,
+      "registry": "lefttosolve2/open-math-agents",
+      "unflagged_open": 53,
+      "url": "https://math.stackexchange.com/questions/tagged/open-problems"
+    },
+    {
+      "claimed_or_solved": 11,
+      "description": "Curated conjectures registry maintained in open-math-agents",
+      "formalized": false,
+      "name": "Curated conjectures",
+      "open_count": 44,
+      "registry": "lefttosolve2/open-math-agents",
+      "unflagged_open": 33,
+      "url": "https://github.com/lefttosolve2/open-math-agents"
+    },
+    {
+      "claimed_or_solved": 0,
+      "description": "Highest-voted unaccepted open problems on MathOverflow",
+      "formalized": false,
+      "name": "MathOverflow (top open)",
+      "open_count": 39,
+      "registry": "lefttosolve2/open-math-agents",
+      "unflagged_open": 39,
+      "url": "https://mathoverflow.net/questions/tagged/open-problems"
+    },
+    {
+      "claimed_or_solved": 5,
+      "description": "Open problems tracked for AI-assisted mathematical discovery",
+      "formalized": false,
+      "name": "AI Science Tracker (Marcello Pichini)",
+      "open_count": 23,
+      "registry": "lefttosolve2/open-math-agents",
+      "unflagged_open": 18,
+      "url": "https://github.com/lefttosolve2/open-math-agents"
+    },
+    {
+      "claimed_or_solved": 4,
+      "description": "Additional unsolved Wikipedia mathematics conjectures",
+      "formalized": false,
+      "name": "Wikipedia (not formalized)",
+      "open_count": 16,
+      "registry": "lefttosolve2/open-math-agents",
+      "unflagged_open": 12,
+      "url": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+    },
+    {
+      "claimed_or_solved": 3,
+      "description": "Open problems extracted from mathematical literature surveys",
+      "formalized": false,
+      "name": "Literature (not formalized)",
+      "open_count": 15,
+      "registry": "lefttosolve2/open-math-agents",
+      "unflagged_open": 12,
+      "url": "https://github.com/lefttosolve2/open-math-agents"
+    },
+    {
+      "claimed_or_solved": 2,
+      "description": "Krzysztof Burdzy's curated list of open problems in probability and geometry",
+      "formalized": false,
+      "name": "Open problems of Krzysztof Burdzy",
+      "open_count": 11,
+      "registry": "lefttosolve2/open-math-agents",
+      "unflagged_open": 9,
+      "url": "https://sites.math.washington.edu/~burdzy/open_mathjax.php"
+    },
+    {
+      "claimed_or_solved": 4,
+      "description": "Open problems in information and coding theory",
+      "formalized": false,
+      "name": "Open problems in information theory (gokhanmergen)",
+      "open_count": 7,
+      "registry": "lefttosolve2/open-math-agents",
+      "unflagged_open": 3,
+      "url": "https://github.com/gokhanmergen/information-theory-problems"
+    },
+    {
+      "claimed_or_solved": 2,
+      "description": "Graph-theoretic conjectures maintained by Luc Gillibert",
+      "formalized": false,
+      "name": "Conjectures of Luc Gillibert",
+      "open_count": 3,
+      "registry": "lefttosolve2/open-math-agents",
+      "unflagged_open": 1,
+      "url": "https://github.com/Gillibert/ConjecturesGillibert"
+    },
+    {
+      "claimed_or_solved": 0,
+      "description": "Open conjectures in graph labeling",
+      "formalized": false,
+      "name": "Graph labeling conjectures",
+      "open_count": 1,
+      "registry": "lefttosolve2/open-math-agents",
+      "unflagged_open": 1,
+      "url": "https://github.com/lefttosolve2/open-math-agents"
+    }
+  ],
+  "generated_at": "2026-12-02T14:37:35Z",
+  "mode": "full",
+  "recall": {
+    "cases": [
+      {
+        "date": "2026-11-20",
+        "event": "The Riemann hypothesis is marked solved in the collection",
+        "key": "RiemannHypothesis.riemannHypothesis",
+        "layer": "flips",
+        "shown": true,
+        "where": "RiemannHypothesis.riemannHypothesis"
+      },
+      {
+        "date": "2026-11-20",
+        "event": "A Lean proof of the Riemann hypothesis is published",
+        "key": "leanprover-community/riemann-hypothesis",
+        "layer": "repositories",
+        "shown": true,
+        "where": "leanprover-community/riemann-hypothesis"
+      },
+      {
+        "date": "2026-11-20",
+        "event": "A Lean repository on the Navier-Stokes equations is published",
+        "key": "tristanbuckmaster/navier-stokes",
+        "layer": "repositories",
+        "shown": true,
+        "where": "tristanbuckmaster/navier-stokes"
+      },
+      {
+        "date": "2026-11-29",
+        "event": "A Lean proof of the extended Riemann hypothesis for totally real fields is published",
+        "key": "AxiomMath/erh-totally-real",
+        "layer": "repositories",
+        "shown": true,
+        "where": "AxiomMath/erh-totally-real"
+      },
+      {
+        "date": "2026-11-25",
+        "event": "A proof of the OEIS A251758 question waits in an upstream pull request",
+        "key": "google-deepmind/formal-conjectures/pull/8297",
+        "layer": "mentions",
+        "shown": true,
+        "where": "https://github.com/google-deepmind/formal-conjectures/pull/8297"
+      },
+      {
+        "date": "2026-11-28",
+        "event": "A repository answers our questions about circuits",
+        "key": "my-name-is-yu/math",
+        "layer": "mentions",
+        "shown": true,
+        "where": "https://github.com/my-name-is-yu/math/pull/15"
+      },
+      {
+        "date": "2026-11-22",
+        "event": "A 31-vertex example for the partial Petrial question was public eight days before our 33-vertex one",
+        "key": "/lean/AFTD/Kb/Tcs/Op1239SubcubicTreeCounterexample31.lean",
+        "layer": "mentions",
+        "shown": true,
+        "where": "https://github.com/rainwangphy/aftd-platform/blob/8b33ddf74314c69889a248e5318171bbabfef62a/lean/AFTD/Kb/Tcs/Op1239SubcubicTreeCounterexample31.lean"
+      }
+    ],
+    "caught": 7,
+    "total": 7
+  },
+  "recent_activity": {
+    "flips": [
+      {
+        "area": "Arxiv",
+        "declaration": "Arxiv.«2104.00502».barker_conjecture",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos108.erdos_108",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos111.erdos_111.variants.erdos_conjecture",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000058",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos1110.erdos_1110",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos1139.erdos_1139",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-24-000011",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos14.erdos_14.parts.i",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000033",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos14.erdos_14.parts.ii",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000033",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos143.erdos_143.parts.i",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos307.erdos_307.variants.coprime_one_notMem",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-26-000045",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos349.complete_for_alpha_in_Ioo_one_to_goldenRatio",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos354.erdos_354.parts.i",
+        "link": "https://github.com/Andrewyzzz/erdos354/blob/c735d9389a79a2aa20fc04103d8890dd330b531e/formalization/Dyadic354/UpstreamBridge.lean#L34",
+        "proof": "Andrewyzzz/erdos354"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos473.erdos_473.variants.finite",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000054&version=1",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos643.erdos_643.parts.ii",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-23-000012&version=1",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos670.erdos_670",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-11-000002",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos701.erdos_701",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-09-17-000004",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos742.erdos_742",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-01-000011",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos857.erdos_857",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos878.erdos_878.parts.iv",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-19-000035&version=1",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos878.erdos_878.parts.v",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-19-000034&version=1",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos906.erdos_906",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos97.erdos_97",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos97.erdos_97.variants.k_equidistant",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "ErdosProblems",
+        "declaration": "Erdos985.erdos_985",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "GreensOpenProblems",
+        "declaration": "Green35.green_35.upper",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "GreensOpenProblems",
+        "declaration": "Green40.green_40.f_two_eq_one",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000029",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "GreensOpenProblems",
+        "declaration": "Green51.green_51.one_half",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000030",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "GreensOpenProblems",
+        "declaration": "Green64.green_64",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-13-000010&version=3",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "Kourovka",
+        "declaration": "Kourovka.«1.35c».kourovka_1_35c",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-29-000108",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "Millennium",
+        "declaration": "GRH.generalized_riemann_hypothesis",
+        "link": "https://github.com/leanprover-community/riemann-hypothesis/blob/d27f71347abceb76cd37dc8a5fccbe556ec2be90/src/Main.lean#L54",
+        "proof": "leanprover-community/riemann-hypothesis"
+      },
+      {
+        "area": "Millennium",
+        "declaration": "RiemannHypothesis.riemannHypothesis",
+        "link": "https://github.com/leanprover-community/riemann-hypothesis",
+        "proof": "leanprover-community/riemann-hypothesis"
+      },
+      {
+        "area": "OEIS",
+        "declaration": "OeisA100475.conjecture",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-11-000001",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "OEIS",
+        "declaration": "OeisA105720.conjecture",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "OEIS",
+        "declaration": "OeisA108569.conjecture",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "OEIS",
+        "declaration": "OeisA108864.conjecture",
+        "link": "https://github.com/Lxsoftroxs/formal-conjectures/blob/b9b84c2b680c2bbaf0af35c69a0f9e4c59646645/FormalConjectures/OEIS/108864.proof.lean#L87-L94",
+        "proof": "Lxsoftroxs/formal-conjectures"
+      },
+      {
+        "area": "OEIS",
+        "declaration": "OeisA114216.conjecture",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "OEIS",
+        "declaration": "OeisA260194.conjecture",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000063&version=1",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "OEIS",
+        "declaration": "OeisA357513.general_supercongruence",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-21-000016",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "OEIS",
+        "declaration": "OeisA60841.conjecture1",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-10-000008",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "OEIS",
+        "declaration": "OeisA86766.conjecture2",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000028",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "Other",
+        "declaration": "VCDimConvex.hasAddVCNDimAtMost_two_two_of_convex_r3",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000053",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "Paper",
+        "declaration": "LatinSquare.growthRateZn",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "LatinSquare.numTransversalsZn",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "MonochromaticQuantumGraph.eqSystem10_no_solution_d3",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "MonochromaticQuantumGraph.eqSystem10_no_solution_d3_real",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "MonochromaticQuantumGraph.eqSystem10_no_solution_d4",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "MonochromaticQuantumGraph.eqSystem10_no_solution_d5",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "MonochromaticQuantumGraph.eqSystem10_no_solution_d6",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "MonochromaticQuantumGraph.eqSystem10_no_solution_d7",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "MonochromaticQuantumGraph.eqSystem12_no_solution_d3",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "MonochromaticQuantumGraph.eqSystem14_no_solution_d3",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "MonochromaticQuantumGraph.eqSystem16_no_solution_d3",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "MonochromaticQuantumGraph.eqSystem6_no_solution_d3_real",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "MonochromaticQuantumGraph.eqSystem6_no_solution_ge3",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "MonochromaticQuantumGraph.eqSystem6_no_solution_ge3_real",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "MonochromaticQuantumGraph.eqSystem8_no_solution_d3",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "MonochromaticQuantumGraph.eqSystem8_no_solution_d3_real",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "MonochromaticQuantumGraph.eqSystem_no_solution_ge6_ge3",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000065",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "Paper",
+        "declaration": "MonochromaticQuantumGraph.eqSystem_no_solution_ge6_ge3_real",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "RiemannHypothesis.beurling_nyman_criterion_rhs",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "RiemannHypothesis.lagarias_criterion_rhs",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "RiemannHypothesis.li_criterion_rhs",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "RiemannHypothesis.robin_criterion_rhs",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "RiemannHypothesis.weil_positivity_criterion_rhs",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Paper",
+        "declaration": "riemannZeta.distinct_prop_lt",
+        "link": "https://github.com/DomTheDeveloper/formal-conjectures/blob/f951bc57ee15d1a0c3f970a4bdd64a76e3c9d8f9/Proofs/DistinctZeros/Result.lean#L14-L21",
+        "proof": "DomTheDeveloper/formal-conjectures"
+      },
+      {
+        "area": "Paper",
+        "declaration": "riemannZeta.simple_prop_lt",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-08-25-000005",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "Wikipedia",
+        "declaration": "FlintCooksonHills.flint_hills_series_converges",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Wikipedia",
+        "declaration": "Idoneal.idoneal_numbers_completeness",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "Wikipedia",
+        "declaration": "MeynielConjecture.meyniel_conjecture.variants.soft",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-26-000031&version=1",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "Wikipedia",
+        "declaration": "PierceBirkhoff.pierce_birkhoff_conjecture",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000027",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "Wikipedia",
+        "declaration": "PowerfulNumbersDensity.error_term_improvement",
+        "link": "",
+        "proof": "No link in the file"
+      },
+      {
+        "area": "WrittenOnTheWallII",
+        "declaration": "WrittenOnTheWallII.GraphConjecture19.conjecture19",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-16-000014",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "WrittenOnTheWallII",
+        "declaration": "WrittenOnTheWallII.GraphConjecture61.conjecture61",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-26-000035",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "WrittenOnTheWallII",
+        "declaration": "WrittenOnTheWallII.GraphConjecture72.conjecture72",
+        "link": "https://github.com/RhudeJJJJ/formal-conjectures/blob/83fe1c1cd889d6b0635d8ca56e87072db2644bda/Proofs/WOWII72/Full.lean#L55",
+        "proof": "RhudeJJJJ/formal-conjectures"
+      },
+      {
+        "area": "WrittenOnTheWallII",
+        "declaration": "WrittenOnTheWallII.GraphConjecture96.conjecture96",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-10-30-000006&version=1",
+        "proof": "Palomar registry"
+      }
+    ],
+    "formal_conjectures_areas": [
+      {
+        "area": "Arxiv",
+        "flipped": 1,
+        "open_issues": 9,
+        "open_now": 47,
+        "open_then": 36,
+        "pull_requests": 65,
+        "solved_now": 95,
+        "solved_then": 86,
+        "unaimed": 32
+      },
+      {
+        "area": "Books",
+        "flipped": 0,
+        "open_issues": 3,
+        "open_now": 11,
+        "open_then": 11,
+        "pull_requests": 1,
+        "solved_now": 29,
+        "solved_then": 29,
+        "unaimed": 10
+      },
+      {
+        "area": "ErdosProblems",
+        "flipped": 22,
+        "open_issues": 227,
+        "open_now": 834,
+        "open_then": 831,
+        "pull_requests": 336,
+        "solved_now": 2055,
+        "solved_then": 1947,
+        "unaimed": 506
+      },
+      {
+        "area": "GreensOpenProblems",
+        "flipped": 4,
+        "open_issues": 11,
+        "open_now": 127,
+        "open_then": 98,
+        "pull_requests": 46,
+        "solved_now": 190,
+        "solved_then": 146,
+        "unaimed": 89
+      },
+      {
+        "area": "HilbertProblems",
+        "flipped": 0,
+        "open_issues": 2,
+        "open_now": 2,
+        "open_then": 2,
+        "pull_requests": 1,
+        "solved_now": 5,
+        "solved_then": 5,
+        "unaimed": 0
+      },
+      {
+        "area": "Kourovka",
+        "flipped": 1,
+        "open_issues": 4,
+        "open_now": 4,
+        "open_then": 4,
+        "pull_requests": 16,
+        "solved_now": 7,
+        "solved_then": 6,
+        "unaimed": 4
+      },
+      {
+        "area": "LittProblems",
+        "flipped": 0,
+        "open_issues": 0,
+        "open_now": 2,
+        "open_then": 2,
+        "pull_requests": 0,
+        "solved_now": 1,
+        "solved_then": 1,
+        "unaimed": 2
+      },
+      {
+        "area": "Mathoverflow",
+        "flipped": 0,
+        "open_issues": 0,
+        "open_now": 12,
+        "open_then": 9,
+        "pull_requests": 18,
+        "solved_now": 19,
+        "solved_then": 17,
+        "unaimed": 12
+      },
+      {
+        "area": "Millennium",
+        "flipped": 2,
+        "open_issues": 7,
+        "open_now": 10,
+        "open_then": 13,
+        "pull_requests": 4,
+        "solved_now": 6,
+        "solved_then": 4,
+        "unaimed": 4
+      },
+      {
+        "area": "OEIS",
+        "flipped": 9,
+        "open_issues": 28,
+        "open_now": 380,
+        "open_then": 190,
+        "pull_requests": 119,
+        "solved_now": 214,
+        "solved_then": 155,
+        "unaimed": 326
+      },
+      {
+        "area": "OpenQuantumProblems",
+        "flipped": 0,
+        "open_issues": 6,
+        "open_now": 28,
+        "open_then": 28,
+        "pull_requests": 9,
+        "solved_now": 26,
+        "solved_then": 22,
+        "unaimed": 0
+      },
+      {
+        "area": "OptimizationConstants",
+        "flipped": 0,
+        "open_issues": 0,
+        "open_now": 11,
+        "open_then": 11,
+        "pull_requests": 9,
+        "solved_now": 21,
+        "solved_then": 21,
+        "unaimed": 3
+      },
+      {
+        "area": "Other",
+        "flipped": 1,
+        "open_issues": 1,
+        "open_now": 16,
+        "open_then": 17,
+        "pull_requests": 10,
+        "solved_now": 22,
+        "solved_then": 21,
+        "unaimed": 13
+      },
+      {
+        "area": "Paper",
+        "flipped": 25,
+        "open_issues": 15,
+        "open_now": 75,
+        "open_then": 97,
+        "pull_requests": 53,
+        "solved_now": 169,
+        "solved_then": 139,
+        "unaimed": 57
+      },
+      {
+        "area": "Wikipedia",
+        "flipped": 5,
+        "open_issues": 95,
+        "open_now": 335,
+        "open_then": 286,
+        "pull_requests": 142,
+        "solved_now": 326,
+        "solved_then": 277,
+        "unaimed": 210
+      },
+      {
+        "area": "WrittenOnTheWallII",
+        "flipped": 4,
+        "open_issues": 5,
+        "open_now": 5,
+        "open_then": 9,
+        "pull_requests": 37,
+        "solved_now": 61,
+        "solved_then": 54,
+        "unaimed": 2
+      }
+    ],
+    "repositories": [
+      {
+        "created": "2026-11-20",
+        "description": "Lean formalization of the Riemann Hypothesis (Alpöge 2026-11-20) being cleaned up by members of the Lean community.",
+        "kind": "other",
+        "name": "leanprover-community/riemann-hypothesis",
+        "stars": 1672
+      },
+      {
+        "created": "2026-11-25",
+        "description": "A short Lean 4 proof of the Generalized Riemann Hypothesis",
+        "kind": "other",
+        "name": "lsernau/grh-lean",
+        "stars": 1269
+      },
+      {
+        "created": "2026-11-20",
+        "description": "Mirror of Levent Alpöge's Lean proof of the Riemann Hypothesis (with Claude). All credit to Levent Alpöge. Source: alpo.ge",
+        "kind": "mirror",
+        "name": "CocoSgt/riemann-hypothesis-lean",
+        "stars": 610
+      },
+      {
+        "created": "2026-11-20",
+        "description": "",
+        "kind": "other",
+        "name": "tristanbuckmaster/navier-stokes",
+        "stars": 470
+      },
+      {
+        "created": "2026-11-22",
+        "description": "Lean 4 proofs from the public AI attempt at P vs NP (pequalnp.com). Open gaps welcome pull requests.",
+        "kind": "other",
+        "name": "open-goat/pequalnp-proofs",
+        "stars": 371
+      },
+      {
+        "created": "2026-11-25",
+        "description": "Collaborative registry of open mathematical problems and AI-solved problems for multi-agent research (shipfastwith.me)",
+        "kind": "other",
+        "name": "lefttosolve2/open-math-agents",
+        "stars": 273
+      },
+      {
+        "created": "2026-11-18",
+        "description": "math drop curated by myself and 6.2-astra",
+        "kind": "other",
+        "name": "1337isnot1337/solved-conjectures",
+        "stars": 218
+      },
+      {
+        "created": "2026-11-20",
+        "description": "Lean 4 formalization of A. M. Masullo The Music of the Primes",
+        "kind": "other",
+        "name": "mccorvie/riemann-masullo",
+        "stars": 193
+      },
+      {
+        "created": "2026-11-04",
+        "description": "A Lean formalization of the Stacks Project",
+        "kind": "other",
+        "name": "AxiomMath/Stacks",
+        "stars": 159
+      },
+      {
+        "created": "2026-11-14",
+        "description": "A Lean 4 library for formally specifying and verifying quantum programs grounded in quantum Hoare logic with classical variables.",
+        "kind": "other",
+        "name": "google-deepmind/formal-quantum-computation",
+        "stars": 124
+      },
+      {
+        "created": "2026-11-20",
+        "description": "Independent replay of Alpöge’s claimed RH proof. Claim Lean modules submit reproducible evidence and join Slack: https://join.slack.com/t/au",
+        "kind": "other",
+        "name": "rohanarun/alpoge-rh-replay",
+        "stars": 110
+      },
+      {
+        "created": "2026-11-24",
+        "description": "",
+        "kind": "other",
+        "name": "mlc-ai/tx-verify",
+        "stars": 98
+      },
+      {
+        "created": "2026-11-29",
+        "description": "A Lean 4 proof of the extended Riemann hypothesis for Dedekind zeta functions of totally real fields conditional on three published theorems",
+        "kind": "other",
+        "name": "AxiomMath/erh-totally-real",
+        "stars": 89
+      },
+      {
+        "created": "2026-11-10",
+        "description": "",
+        "kind": "other",
+        "name": "yang-mills-group/YM",
+        "stars": 88
+      },
+      {
+        "created": "2026-11-05",
+        "description": "OpenAI construction of pure Yang-Mills obtained 10/28/2026",
+        "kind": "other",
+        "name": "yang-mills-group/OpenAI-YM-20261028",
+        "stars": 86
+      },
+      {
+        "created": "2026-11-26",
+        "description": "A Dot Product Is All You Need: the four-page paper its Lean companion and interactive proof guide.",
+        "kind": "other",
+        "name": "emad-ii/dot-product",
+        "stars": 85
+      },
+      {
+        "created": "2026-11-20",
+        "description": "Lean files extracted from the archive accompanying Levent Alpöge’s Riemann Hypothesis note.",
+        "kind": "mirror",
+        "name": "TomasOrtega/RH",
+        "stars": 77
+      },
+      {
+        "created": "2026-11-02",
+        "description": "MathRSI - A self-improving agent harness for mathematical discovery and proof: shared 5-stage research loop domain plugins workspace memory ",
+        "kind": "other",
+        "name": "lisresearchgroup/math-rsi",
+        "stars": 69
+      },
+      {
+        "created": "2026-11-06",
+        "description": "A proof of the Aaronson-Ambainis conjecture",
+        "kind": "other",
+        "name": "physical-superintelligence/aaronson-ambainis",
+        "stars": 68
+      },
+      {
+        "created": "2026-11-25",
+        "description": "Native Lean 4 to Solana sBPF optimizing compiler toolchain",
+        "kind": "software",
+        "name": "aeyakovenko/lean-svm",
+        "stars": 68
+      },
+      {
+        "created": "2026-11-02",
+        "description": "Formalizing CPython 3.15.2 in Lean 4; bugs found along the way",
+        "kind": "software",
+        "name": "Broyojo/python-formalization",
+        "stars": 67
+      },
+      {
+        "created": "2026-11-20",
+        "description": "Levent Alpöge’s claimed proof of the Riemann Hypothesis in 17.4 million lines of Lean.",
+        "kind": "mirror",
+        "name": "Tomodovodoo/Riemann",
+        "stars": 58
+      },
+      {
+        "created": "2026-11-20",
+        "description": "Fil-C -> Haskell compiler with a Lean 4 checker that validates generated modules against the typed C syntax tree",
+        "kind": "software",
+        "name": "nqddy/heresy",
+        "stars": 57
+      },
+      {
+        "created": "2026-11-08",
+        "description": "Write functions and proofs in Lean 4 and generate Rust Python TypeScript Clojure PHP Go and C code from them",
+        "kind": "software",
+        "name": "conao3/lean-leanfran",
+        "stars": 54
+      },
+      {
+        "created": "2026-11-16",
+        "description": "Translate Zig functions into executable Lean models and prove their behavior",
+        "kind": "software",
+        "name": "okcontract/zean",
+        "stars": 53
+      },
+      {
+        "created": "2026-11-16",
+        "description": "a small language made by LLMs to help LLMs resist LLMs",
+        "kind": "software",
+        "name": "graydon/millipede",
+        "stars": 51
+      },
+      {
+        "created": "2026-11-20",
+        "description": "Copy of the Lean 4 project listed in https://alpo.ge/remark.pdf",
+        "kind": "mirror",
+        "name": "jsmorph/rh",
+        "stars": 50
+      },
+      {
+        "created": "2026-11-22",
+        "description": "Levent Alpöge's Lean 4 submission claiming proofs of the Riemann hypothesis and GRH for Dirichlet L-functions preserved exactly as published",
+        "kind": "mirror",
+        "name": "homeowmorphism/riemann-hypothesis-original",
+        "stars": 40
+      },
+      {
+        "created": "2026-11-20",
+        "description": "The Lean 4 source of the claimed proof of the Riemann Hypothesis by Levent Alpöge as released on 2026-11-20 with citation and source hashes.",
+        "kind": "mirror",
+        "name": "tamnd/riemann-lean",
+        "stars": 39
+      },
+      {
+        "created": "2026-11-26",
+        "description": "Riemann Hypothesis in Lean 4. Single-file edition",
+        "kind": "other",
+        "name": "1337isnot1337/riemann-hypothesis-minimal",
+        "stars": 37
+      },
+      {
+        "created": "2026-11-26",
+        "description": "Lean 4 / Mathlib formalization of P = NP via polynomial certificates for 3-SAT",
+        "kind": "other",
+        "name": "FibonacciAi/pnp-lean",
+        "stars": 29
+      },
+      {
+        "created": "2026-11-11",
+        "description": "A Lean 4 proof of the Ramanujan–Petersson conjecture for holomorphic cusp forms of weight k ≥ 2 arbitrary level and character",
+        "kind": "other",
+        "name": "AxiomMath/RamanujanPetersson",
+        "stars": 29
+      },
+      {
+        "created": "2026-11-26",
+        "description": "Lanes: an extended standard library and concurrent runtime for Lean 4",
+        "kind": "other",
+        "name": "tacitresearch/lanes",
+        "stars": 28
+      },
+      {
+        "created": "2026-11-12",
+        "description": "Lean 4 library: typed checkable encodings of text and modular story worlds where plot holes are decidable",
+        "kind": "other",
+        "name": "kiranandcode/StoryLangLib",
+        "stars": 28
+      },
+      {
+        "created": "2026-11-16",
+        "description": "Theorems not tests: kernel-checked guarantees for Pythia-14M and a neural PDE solver in Lean 4",
+        "kind": "other",
+        "name": "leochlon/tiny-bayes",
+        "stars": 28
+      },
+      {
+        "created": "2026-11-06",
+        "description": "A Lean 4 formalization of the proof of the Weil conjectures",
+        "kind": "other",
+        "name": "AxiomMath/Weil",
+        "stars": 23
+      },
+      {
+        "created": "2026-11-17",
+        "description": "",
+        "kind": "other",
+        "name": "dharmatech/lean-machine",
+        "stars": 21
+      },
+      {
+        "created": "2026-11-28",
+        "description": "A Lean 4 proof of the 0.345 bound on the binary Goldbach exceptional set",
+        "kind": "other",
+        "name": "alpha-squared-labs/Lean-Goldbach",
+        "stars": 20
+      },
+      {
+        "created": "2026-11-26",
+        "description": "Machine-verified mathematics by LuminaBench with Lean proofs papers and independent checks.",
+        "kind": "other",
+        "name": "LuminaBench/solved-conjectures",
+        "stars": 20
+      },
+      {
+        "created": "2026-11-19",
+        "description": "",
+        "kind": "other",
+        "name": "mcoiculescu/EulerBlowupPublic",
+        "stars": 18
+      }
+    ],
+    "snapshot": {
+      "now_commit": "339eb89fa3ccad70e71e864ec31b33ec5810345e",
+      "now_date": "2026-12-02",
+      "then_commit": "d995ef5d306637c0a2e489c7e579647168d7df2f",
+      "then_date": "2026-11-01"
+    }
+  },
+  "sources": {
+    "hexagon_works_by_field": {
+      "math.AC": 33,
+      "math.AG": 143,
+      "math.AP": 15,
+      "math.AT": 13,
+      "math.CA": 32,
+      "math.CO": 408,
+      "math.CT": 17,
+      "math.CV": 58,
+      "math.DG": 32,
+      "math.DS": 62,
+      "math.FA": 36,
+      "math.GN": 9,
+      "math.GR": 34,
+      "math.GT": 25,
+      "math.IT": 13,
+      "math.KT": 7,
+      "math.LO": 45,
+      "math.MG": 74,
+      "math.MP": 140,
+      "math.NA": 9,
+      "math.NT": 605,
+      "math.OA": 28,
+      "math.OC": 29,
+      "math.PR": 124,
+      "math.QA": 49,
+      "math.RA": 45,
+      "math.RT": 66,
+      "math.SG": 2,
+      "math.SP": 6,
+      "math.ST": 14
+    },
+    "kourovka_edition": {
+      "date": "2026-12-01",
+      "doi": "10.48550/arxiv.1401.0300",
+      "version": 51
+    },
+    "mention_coverage": {
+      "2306.06957": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:59:41Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:59:41Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:59:41Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:59:41Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:59:41Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:59:41Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:59:41Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:59:41Z",
+          "status": "ok"
+        }
+      },
+      "2506.05185": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:52:57Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:52:57Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:52:57Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:52:57Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:52:57Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:52:57Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:52:57Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:52:57Z",
+          "status": "ok"
+        }
+      },
+      "2511.05721": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:45:27Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:45:27Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:45:27Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:45:27Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:45:27Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:45:27Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:45:27Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:45:27Z",
+          "status": "ok"
+        }
+      },
+      "2603.01679": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:44:11Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:44:11Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:44:11Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:44:11Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:44:11Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:44:11Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:44:11Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:44:11Z",
+          "status": "ok"
+        }
+      },
+      "2608.25805": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:25:02Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:25:02Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:25:02Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:25:02Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:25:02Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:25:02Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:25:02Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:25:02Z",
+          "status": "ok"
+        }
+      },
+      "2609.01851": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:48:57Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:48:57Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:48:57Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:48:57Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:48:57Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:48:57Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:48:57Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:48:57Z",
+          "status": "ok"
+        }
+      },
+      "2610.04466": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:57:26Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:57:26Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:57:26Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:57:26Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:57:26Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:57:26Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:57:26Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:57:26Z",
+          "status": "ok"
+        }
+      },
+      "2610.08168": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:53:19Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:53:19Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:53:19Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:53:19Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:53:19Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:53:19Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:53:19Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:53:19Z",
+          "status": "ok"
+        }
+      },
+      "2611.07503": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:18:57Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:18:57Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:18:57Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:18:57Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:18:57Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:18:57Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:18:57Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:18:57Z",
+          "status": "ok"
+        }
+      },
+      "2611.31067": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:51:45Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:51:45Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:51:45Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:51:45Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:51:45Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:51:45Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:51:45Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:51:45Z",
+          "status": "ok"
+        }
+      },
+      "2611.36043": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:19:39Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:19:39Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:19:39Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:19:39Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:19:39Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:19:39Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:19:39Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:19:39Z",
+          "status": "ok"
+        }
+      },
+      "2611.36760": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:50:46Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:50:46Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:50:46Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:50:46Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:50:46Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:50:46Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:50:46Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:50:46Z",
+          "status": "ok"
+        }
+      },
+      "2611.38589": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:59:51Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:59:51Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:59:51Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:59:51Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:59:51Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:59:51Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:59:51Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:59:51Z",
+          "status": "ok"
+        }
+      },
+      "2611.38870": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:58:56Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:58:56Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:58:56Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:58:56Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:58:56Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:58:56Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:58:56Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:58:56Z",
+          "status": "ok"
+        }
+      },
+      "2611.39596": {
+        "arxiv": {
+          "checked_at": "2026-12-02T14:02:41Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T14:02:41Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T14:02:41Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T14:02:41Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T14:02:41Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T14:02:41Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T14:02:41Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T14:02:41Z",
+          "status": "ok"
+        }
+      },
+      "2611.39915": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:50:10Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:50:10Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:50:10Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:50:10Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:50:10Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:50:10Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:50:10Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:50:10Z",
+          "status": "ok"
+        }
+      },
+      "2611.41240": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:46:44Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:46:44Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:46:44Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:46:44Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:46:44Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:46:44Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:46:44Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:46:44Z",
+          "status": "ok"
+        }
+      },
+      "2612.00554": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:54:55Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:54:55Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:54:55Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:54:55Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:54:55Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:54:55Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:54:55Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:54:55Z",
+          "status": "ok"
+        }
+      },
+      "3/sqrt(5)": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:54:44Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:54:44Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:54:44Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:54:44Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:54:44Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:54:44Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:54:44Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:54:44Z",
+          "status": "ok"
+        }
+      },
+      "4.25": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:42:40Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:42:40Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:42:40Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:42:40Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:42:40Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:42:40Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:42:40Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:42:40Z",
+          "status": "ok"
+        }
+      },
+      "4k(k-1)": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:37:29Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:37:29Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:37:29Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:37:29Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:37:29Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:37:29Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:37:29Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:37:29Z",
+          "status": "ok"
+        }
+      },
+      "A251758": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:18:24Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:18:24Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:18:24Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:18:24Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:18:24Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:18:24Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:18:24Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:18:24Z",
+          "status": "ok"
+        }
+      },
+      "Alpern rendezvous": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:41:18Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:41:18Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:41:18Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:41:18Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:41:18Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:41:18Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:41:18Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:41:18Z",
+          "status": "ok"
+        }
+      },
+      "Alpern symmetric rendezvous": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:43:19Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:43:19Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:43:19Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:43:19Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:43:19Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:43:19Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:43:19Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:43:19Z",
+          "status": "ok"
+        }
+      },
+      "Alpern symmetric rendezvous conjecture": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:42:51Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:42:51Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:42:51Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:42:51Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:42:51Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:42:51Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:42:51Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:42:51Z",
+          "status": "ok"
+        }
+      },
+      "Angsuman Das": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:20:42Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:20:42Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:20:42Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:20:42Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:20:42Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:20:42Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:20:42Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:20:42Z",
+          "status": "ok"
+        }
+      },
+      "Baek": {
+        "arxiv": {
+          "checked_at": "2026-12-02T14:01:55Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T14:01:55Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T14:01:55Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T14:01:55Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T14:01:55Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T14:01:55Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T14:01:55Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T14:01:55Z",
+          "status": "ok"
+        }
+      },
+      "Booth": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:55:25Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:55:25Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:55:25Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:55:25Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:55:25Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:55:25Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:55:25Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:55:25Z",
+          "status": "ok"
+        }
+      },
+      "Butson Hadamard": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:51:58Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:51:58Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:51:58Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:51:58Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:51:58Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:51:58Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:51:58Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:51:58Z",
+          "status": "ok"
+        }
+      },
+      "Conjecture 5": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:47:51Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:47:51Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:47:51Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:47:51Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:47:51Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:47:51Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:47:51Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:47:51Z",
+          "status": "ok"
+        }
+      },
+      "Fodor Grundbacher": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:53:30Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:53:30Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:53:30Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:53:30Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:53:30Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:53:30Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:53:30Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:53:30Z",
+          "status": "ok"
+        }
+      },
+      "Garcia-Lucas": {
+        "arxiv": {
+          "checked_at": "2026-12-02T14:00:01Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T14:00:01Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T14:00:01Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T14:00:01Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T14:00:01Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T14:00:01Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T14:00:01Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T14:00:01Z",
+          "status": "ok"
+        }
+      },
+      "Han Du Vera Zuluaga": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:41:38Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:41:38Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:41:38Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:41:38Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:41:38Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:41:38Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:41:38Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:41:38Z",
+          "status": "ok"
+        }
+      },
+      "Kim": {
+        "arxiv": {
+          "checked_at": "2026-12-02T14:02:08Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T14:02:08Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T14:02:08Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T14:02:08Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T14:02:08Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T14:02:08Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T14:02:08Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T14:02:08Z",
+          "status": "ok"
+        }
+      },
+      "Kuperberg": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:53:54Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:53:54Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:53:54Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:53:54Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:53:54Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:53:54Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:53:54Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:53:54Z",
+          "status": "ok"
+        }
+      },
+      "Kuperberg 1983": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:54:15Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:54:15Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:54:15Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:54:15Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:54:15Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:54:15Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:54:15Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:54:15Z",
+          "status": "ok"
+        }
+      },
+      "Kuperberg quadrilateral": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:52:24Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:52:24Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:52:24Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:52:24Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:52:24Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:52:24Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:52:24Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:52:24Z",
+          "status": "ok"
+        }
+      },
+      "Kuperman": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:45:40Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:45:40Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:45:40Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:45:40Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:45:40Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:45:40Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:45:40Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:45:40Z",
+          "status": "ok"
+        }
+      },
+      "Margolis": {
+        "arxiv": {
+          "checked_at": "2026-12-02T14:00:15Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T14:00:15Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T14:00:15Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T14:00:15Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T14:00:15Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T14:00:15Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T14:00:15Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T14:00:15Z",
+          "status": "ok"
+        }
+      },
+      "PGL(2,q)": {
+        "arxiv": {
+          "checked_at": "2026-12-02T14:02:31Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T14:02:31Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T14:02:31Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T14:02:31Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T14:02:31Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T14:02:31Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T14:02:31Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T14:02:31Z",
+          "status": "ok"
+        }
+      },
+      "Panraksa": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:59:07Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:59:07Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:59:07Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:59:07Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:59:07Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:59:07Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:59:07Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:59:07Z",
+          "status": "ok"
+        }
+      },
+      "Pazderski": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:21:28Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:21:28Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:21:28Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:21:28Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:21:28Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:21:28Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:21:28Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:21:28Z",
+          "status": "ok"
+        }
+      },
+      "Problem 7.1": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:21:17Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:21:17Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:21:17Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:21:17Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:21:17Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:21:17Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:21:17Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:21:17Z",
+          "status": "ok"
+        }
+      },
+      "Problem 7.2": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:23:55Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:23:55Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:23:55Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:23:55Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:23:55Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:23:55Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:23:55Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:23:55Z",
+          "status": "ok"
+        }
+      },
+      "Problem 7.3": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:19:51Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:19:51Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:19:51Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:19:51Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:19:51Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:19:51Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:19:51Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:19:51Z",
+          "status": "ok"
+        }
+      },
+      "Quantum Riemannian geometries on graphs over": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:50:24Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:50:24Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:50:24Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:50:24Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:50:24Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:50:24Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:50:24Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:50:24Z",
+          "status": "ok"
+        }
+      },
+      "Reidemeister": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:45:17Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:45:17Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:45:17Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:45:17Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:45:17Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:45:17Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:45:17Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:45:17Z",
+          "status": "ok"
+        }
+      },
+      "Saini": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:58:13Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:58:13Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:58:13Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:58:13Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:58:13Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:58:13Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:58:13Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:58:13Z",
+          "status": "ok"
+        }
+      },
+      "Sanchez Terraf": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:45:52Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:45:52Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:45:52Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:45:52Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:45:52Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:45:52Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:45:52Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:45:52Z",
+          "status": "ok"
+        }
+      },
+      "Senden": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:44:29Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:44:29Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:44:29Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:44:29Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:44:29Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:44:29Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:44:29Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:44:29Z",
+          "status": "ok"
+        }
+      },
+      "Tertooy": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:44:51Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:44:51Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:44:51Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:44:51Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:44:51Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:44:51Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:44:51Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:44:51Z",
+          "status": "ok"
+        }
+      },
+      "Vasquez": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:49:14Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:49:14Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:49:14Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:49:14Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:49:14Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:49:14Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:49:14Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:49:14Z",
+          "status": "ok"
+        }
+      },
+      "Vraciu": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:55:47Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:55:47Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:55:47Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:55:47Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:55:47Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:55:47Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:55:47Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:55:47Z",
+          "status": "ok"
+        }
+      },
+      "Zlatanov": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:37:00Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:37:00Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:37:00Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:37:00Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:37:00Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:37:00Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:37:00Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:37:00Z",
+          "status": "ok"
+        }
+      },
+      "aftd-platform": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:19:28Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:19:28Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:19:28Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:19:28Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:19:28Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:19:28Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:19:28Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:19:28Z",
+          "status": "ok"
+        }
+      },
+      "alternating": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:20:12Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:20:12Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:20:12Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:20:12Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:20:12Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:20:12Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:20:12Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:20:12Z",
+          "status": "ok"
+        }
+      },
+      "bi-twisted conjugacy": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:45:00Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:45:00Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:45:00Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:45:00Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:45:00Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:45:00Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:45:00Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:45:00Z",
+          "status": "ok"
+        }
+      },
+      "bootstrap percolation": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:49:57Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:49:57Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:49:57Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:49:57Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:49:57Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:49:57Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:49:57Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:49:57Z",
+          "status": "ok"
+        }
+      },
+      "bounded lattice": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:46:06Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:46:06Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:46:06Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:46:06Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:46:06Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:46:06Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:46:06Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:46:06Z",
+          "status": "ok"
+        }
+      },
+      "central extension": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:20:29Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:20:29Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:20:29Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:20:29Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:20:29Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:20:29Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:20:29Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:20:29Z",
+          "status": "ok"
+        }
+      },
+      "central simple algebra": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:58:47Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:58:47Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:58:47Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:58:47Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:58:47Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:58:47Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:58:47Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:58:47Z",
+          "status": "ok"
+        }
+      },
+      "circulantFour_invertible_hasThreeEcd_support_le_eight": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:47:10Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:47:10Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:47:10Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:47:10Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:47:10Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:47:10Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:47:10Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:47:10Z",
+          "status": "ok"
+        }
+      },
+      "circulantFour_odd_complete_classification": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:47:25Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:47:25Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:47:25Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:47:25Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:47:25Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:47:25Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:47:25Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:47:25Z",
+          "status": "ok"
+        }
+      },
+      "circulant_four_r_invertible_large_ecdIndex": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:47:36Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:47:36Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:47:36Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:47:36Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:47:36Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:47:36Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:47:36Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:47:36Z",
+          "status": "ok"
+        }
+      },
+      "circulant_four_r_prime_large_ecdIndex": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:48:22Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:48:22Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:48:22Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:48:22Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:48:22Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:48:22Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:48:22Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:48:22Z",
+          "status": "ok"
+        }
+      },
+      "circumscribed quadrangle": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:52:41Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:52:41Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:52:41Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:52:41Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:52:41Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:52:41Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:52:41Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:52:41Z",
+          "status": "ok"
+        }
+      },
+      "classSupport": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:48:46Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:48:46Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:48:46Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:48:46Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:48:46Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:48:46Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:48:46Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:48:46Z",
+          "status": "ok"
+        }
+      },
+      "complement graph": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:46:28Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:46:28Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:46:28Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:46:28Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:46:28Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:46:28Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:46:28Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:46:28Z",
+          "status": "ok"
+        }
+      },
+      "composite Legendre pair Butson Hadamard": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:51:33Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:51:33Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:51:33Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:51:33Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:51:33Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:51:33Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:51:33Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:51:33Z",
+          "status": "ok"
+        }
+      },
+      "convex kernel Gram energy": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:24:28Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:24:28Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:24:28Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:24:28Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:24:28Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:24:28Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:24:28Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:24:28Z",
+          "status": "ok"
+        }
+      },
+      "de Mello": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:57:57Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:57:57Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:57:57Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:57:57Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:57:57Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:57:57Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:57:57Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:57:57Z",
+          "status": "ok"
+        }
+      },
+      "degree": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:57:16Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:57:16Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:57:16Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:57:16Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:57:16Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:57:16Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:57:16Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:57:16Z",
+          "status": "ok"
+        }
+      },
+      "determinant": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:56:44Z",
+          "status": "error"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:56:44Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:56:44Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:56:44Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:56:44Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:56:44Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:56:44Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:56:44Z",
+          "status": "ok"
+        }
+      },
+      "direct product": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:23:27Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:23:27Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:23:27Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:23:27Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:23:27Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:23:27Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:23:27Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:23:27Z",
+          "status": "ok"
+        }
+      },
+      "directed line rendezvous": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:41:05Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:41:05Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:41:05Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:41:05Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:41:05Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:41:05Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:41:05Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:41:05Z",
+          "status": "ok"
+        }
+      },
+      "directed rendezvous value": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:42:22Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:42:22Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:42:22Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:42:22Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:42:22Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:42:22Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:42:22Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:42:22Z",
+          "status": "ok"
+        }
+      },
+      "double broom": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:49:26Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:49:26Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:49:26Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:49:26Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:49:26Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:49:26Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:49:26Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:49:26Z",
+          "status": "ok"
+        }
+      },
+      "ecdIndex": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:48:11Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:48:11Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:48:11Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:48:11Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:48:11Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:48:11Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:48:11Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:48:11Z",
+          "status": "ok"
+        }
+      },
+      "even cycle decomposition circulant": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:46:59Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:46:59Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:46:59Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:46:59Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:46:59Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:46:59Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:46:59Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:46:59Z",
+          "status": "ok"
+        }
+      },
+      "finite SNR": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:37:09Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:37:09Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:37:09Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:37:09Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:37:09Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:37:09Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:37:09Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:37:09Z",
+          "status": "ok"
+        }
+      },
+      "flat co-Eulerian graph odd order": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:50:34Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:50:34Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:50:34Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:50:34Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:50:34Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:50:34Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:50:34Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:50:34Z",
+          "status": "ok"
+        }
+      },
+      "gauss-group-function-lean": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:51:11Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:51:11Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:51:11Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:51:11Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:51:11Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:51:11Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:51:11Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:51:11Z",
+          "status": "ok"
+        }
+      },
+      "generalized commutator": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:58:24Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:58:24Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:58:24Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:58:24Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:58:24Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:58:24Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:58:24Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:58:24Z",
+          "status": "ok"
+        }
+      },
+      "grid domination": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:42:05Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:42:05Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:42:05Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:42:05Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:42:05Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:42:05Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:42:05Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:42:05Z",
+          "status": "ok"
+        }
+      },
+      "group determinant": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:59:20Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:59:20Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:59:20Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:59:20Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:59:20Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:59:20Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:59:20Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:59:20Z",
+          "status": "ok"
+        }
+      },
+      "group-theoretical Gauss function": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:50:57Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:50:57Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:50:57Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:50:57Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:50:57Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:50:57Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:50:57Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:50:57Z",
+          "status": "ok"
+        }
+      },
+      "k-ary Legendre pairs": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:51:22Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:51:22Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:51:22Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:51:22Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:51:22Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:51:22Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:51:22Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:51:22Z",
+          "status": "ok"
+        }
+      },
+      "lower bound 4.1520": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:43:50Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:43:50Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:43:50Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:43:50Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:43:50Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:43:50Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:43:50Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:43:50Z",
+          "status": "ok"
+        }
+      },
+      "metacyclic": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:59:31Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:59:31Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:59:31Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:59:31Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:59:31Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:59:31Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:59:31Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:59:31Z",
+          "status": "ok"
+        }
+      },
+      "minimum weakly saturated": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:49:37Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:49:37Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:49:37Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:49:37Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:49:37Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:49:37Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:49:37Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:49:37Z",
+          "status": "ok"
+        }
+      },
+      "modular isomorphism": {
+        "arxiv": {
+          "checked_at": "2026-12-02T14:00:27Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T14:00:27Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T14:00:27Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T14:00:27Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T14:00:27Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T14:00:27Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T14:00:27Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T14:00:27Z",
+          "status": "ok"
+        }
+      },
+      "multiplicative complexity quadratic circuits": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:18:46Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:18:46Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:18:46Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:18:46Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:18:46Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:18:46Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:18:46Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:18:46Z",
+          "status": "ok"
+        }
+      },
+      "near-MDS": {
+        "arxiv": {
+          "checked_at": "2026-12-02T14:02:20Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T14:02:20Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T14:02:20Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T14:02:20Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T14:02:20Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T14:02:20Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T14:02:20Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T14:02:20Z",
+          "status": "ok"
+        }
+      },
+      "op_1239_subcubic_tree_counterexample31": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:19:17Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:19:17Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:19:17Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:19:17Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:19:17Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:19:17Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:19:17Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:19:17Z",
+          "status": "ok"
+        }
+      },
+      "orthoplex": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:24:42Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:24:42Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:24:42Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:24:42Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:24:42Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:24:42Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:24:42Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:24:42Z",
+          "status": "ok"
+        }
+      },
+      "partial Petrial polynomial": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:19:07Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:19:07Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:19:07Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:19:07Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:19:07Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:19:07Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:19:07Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:19:07Z",
+          "status": "ok"
+        }
+      },
+      "perfect": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:36:49Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:36:49Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:36:49Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:36:49Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:36:49Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:36:49Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:36:49Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:36:49Z",
+          "status": "ok"
+        }
+      },
+      "property D": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:21:04Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:21:04Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:21:04Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:21:04Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:21:04Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:21:04Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:21:04Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:21:04Z",
+          "status": "ok"
+        }
+      },
+      "quadratic-mc-gap": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:18:35Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:18:35Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:18:35Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:18:35Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:18:35Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:18:35Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:18:35Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:18:35Z",
+          "status": "ok"
+        }
+      },
+      "quasisimple": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:21:41Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:21:41Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:21:41Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:21:41Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:21:41Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:21:41Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:21:41Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:21:41Z",
+          "status": "ok"
+        }
+      },
+      "rendezvous value on the line": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:43:39Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:43:39Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:43:39Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:43:39Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:43:39Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:43:39Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:43:39Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:43:39Z",
+          "status": "ok"
+        }
+      },
+      "simple": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:23:42Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:23:42Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:23:42Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:23:42Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:23:42Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:23:42Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:23:42Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:23:42Z",
+          "status": "ok"
+        }
+      },
+      "solvable": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:24:18Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:24:18Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:24:18Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:24:18Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:24:18Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:24:18Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:24:18Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:24:18Z",
+          "status": "ok"
+        }
+      },
+      "subspace cross-cut": {
+        "arxiv": {
+          "checked_at": "2026-11-30T18:37:19Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-11-30T18:37:19Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-11-30T18:37:19Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-11-30T18:37:19Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-11-30T18:37:19Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-11-30T18:37:19Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-11-30T18:37:19Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-11-30T18:37:19Z",
+          "status": "ok"
+        }
+      },
+      "symmetric rendezvous line": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:43:10Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:43:10Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:43:10Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:43:10Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:43:10Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:43:10Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:43:10Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:43:10Z",
+          "status": "ok"
+        }
+      },
+      "ternary Legendre": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:52:12Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:52:12Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:52:12Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:52:12Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:52:12Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:52:12Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:52:12Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:52:12Z",
+          "status": "ok"
+        }
+      },
+      "upper bound 4.2574": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:44:01Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:44:01Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:44:01Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:44:01Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:44:01Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:44:01Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:44:01Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:44:01Z",
+          "status": "ok"
+        }
+      },
+      "weak Lefschetz": {
+        "arxiv": {
+          "checked_at": "2026-12-02T13:56:02Z",
+          "status": "ok"
+        },
+        "github_code": {
+          "checked_at": "2026-12-02T13:56:02Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-02T13:56:02Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-02T13:56:02Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-02T13:56:02Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-02T13:56:02Z",
+          "status": "error"
+        },
+        "palomar": {
+          "checked_at": "2026-12-02T13:56:02Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-02T13:56:02Z",
+          "status": "ok"
+        }
+      }
+    },
+    "metrics": {
+      "collection_moved": 74,
+      "collection_open": 1899,
+      "external_collections": 21,
+      "external_targets": 2704,
+      "external_targets_oma_formalized": 964,
+      "external_unflagged": 2040,
+      "hexagon_works_indexed": 2244,
+      "hexagon_works_total": 2244,
+      "oma_elsewhere_cleared": 25,
+      "oma_extra2_arxiv_total": 3368,
+      "oma_formalized_statements": 10594,
+      "oma_oeis_conjectures": 18452,
+      "oma_placeholders": 229,
+      "palomar_moved": 29,
+      "palomar_projects": 1374,
+      "palomar_results": 1816,
+      "registry_merged": 92575,
+      "registry_pull_requests": 177667,
+      "repositories_created": 6539,
+      "repositories_listed": 40,
+      "repositories_mirror": 6,
+      "repositories_other": 28,
+      "repositories_software": 6
+    },
+    "venue_health": {
+      "aimpl": {
+        "backend": "aimpl_http",
+        "checked_at": "2026-12-02",
+        "detail": "",
+        "status": "ok"
+      },
+      "arxiv_recent": {
+        "backend": "oai_pmh",
+        "checked_at": "2026-12-02",
+        "detail": "",
+        "status": "ok"
+      },
+      "drift_arxiv": {
+        "backend": "datacite",
+        "checked_at": "2026-12-02",
+        "detail": "",
+        "status": "ok"
+      },
+      "drift_hexagon": {
+        "backend": "hexagon",
+        "checked_at": "2026-12-02",
+        "detail": "",
+        "status": "ok"
+      },
+      "drift_openalex": {
+        "backend": "crossref",
+        "checked_at": "2026-12-02",
+        "detail": "Fallback backend active (crossref)",
+        "status": "fallback"
+      },
+      "drift_zenodo": {
+        "backend": "zenodo",
+        "checked_at": "2026-12-02",
+        "detail": "",
+        "status": "ok"
+      },
+      "erdosproblems": {
+        "backend": "raw_github",
+        "checked_at": "2026-12-02",
+        "detail": "",
+        "status": "ok"
+      },
+      "hexagon_works": {
+        "backend": "hexagon",
+        "checked_at": "2026-12-02",
+        "detail": "",
+        "status": "ok"
+      },
+      "kourovka": {
+        "backend": "datacite",
+        "checked_at": "2026-12-02",
+        "detail": "",
+        "status": "ok"
+      },
+      "mathoverflow_live": {
+        "backend": "stackexchange_api",
+        "checked_at": "2026-12-02",
+        "detail": "",
+        "status": "ok"
+      }
+    },
+    "venue_health_summary": {
+      "degraded": 0,
+      "fallback": 1,
+      "ok": 9
+    }
+  },
+  "totals": {
+    "attention": {
+      "active": 953,
+      "crowded": 30,
+      "dead_end": 2,
+      "ours": 165,
+      "quiet": 3590
+    },
+    "coverage_tier": {
+      "high": 14,
+      "low": 1,
+      "medium": 15
+    },
+    "curated": 199,
+    "curated_status": {
+      "bounded": 72,
+      "claimed": 12,
+      "open": 91,
+      "settled": 24
+    },
+    "drift": {
+      "current": 199,
+      "moved": 82,
+      "unchecked": 4459
+    },
+    "fields_covered": 30,
+    "fields_total": 30,
+    "origin": {
+      "aimpl": 166,
+      "arxiv": 700,
+      "curated": 199,
+      "erdos": 116,
+      "formal_conjectures": 1873,
+      "github": 10,
+      "hexagon": 100,
+      "mathoverflow": 411,
+      "mathse": 448,
+      "oma": 2339,
+      "opg": 315,
+      "truth_mines": 165,
+      "wikipedia": 381
+    },
+    "own_mentions": 1507,
+    "problems": 4740,
+    "status": {
+      "bounded": 72,
+      "claimed": 142,
+      "open": 3583,
+      "settled": 943
+    },
+    "tier": {
+      "catalog": 4541,
+      "frontier": 112,
+      "landmark": 46,
+      "millennium": 6,
+      "watch": 35
+    },
+    "truth_mines_open": 43,
+    "truth_mines_questions": 150,
+    "truth_mines_settled": 107,
+    "verification": {
+      "certificate": 70,
+      "lean": 389,
+      "none": 3630,
+      "paper": 641,
+      "unverified": 10
+    }
+  }
+}

@@ -12,9 +12,7 @@ from build import (
     ARXIV_MAX_ENTRIES,
     ARXIV_REQUEST_PAUSE,
     ARXIV_SOURCE_REGISTRY,
-    COLLECTION_FIELDS,
     COLLECTION_LINKS,
-    EXTERNAL_TARGET_FIELDS,
     MATHSE_TOP_COLLECTION,
     build_external_collections,
     extract_external_targets,
@@ -24,7 +22,9 @@ from build import (
     read_csv,
     summarize_collections,
 )
-from refresh import EXPECTED_HEADERS, build_command, refresh
+from frontiers import write_json_atomic, write_problems_csv
+from landscape import build_landscape_rows, write_landscape_csv
+from refresh import build_command, refresh
 from venues import ALL_MATH_ARXIV_CATEGORIES, VenueFetchResult
 
 
@@ -216,22 +216,17 @@ class ExternalCollectionsTests(unittest.TestCase):
 
             out = root / "out"
             out.mkdir()
-            figures, totals = build_external_collections(
+            ext_rows, col_rows, metrics, _kourovka = build_external_collections(
                 out=out,
                 oma_cache=oma_cache,
                 fc_open_now=100,
                 fc_flagged=5,
                 sync=False,
             )
-            ext_rows = read_csv(out / "external-targets.csv")
-            col_rows = read_csv(out / "collections.csv")
 
             self.assertEqual(len(ext_rows), 2)
-            self.assertEqual(list(ext_rows[0].keys()), list(EXTERNAL_TARGET_FIELDS))
             self.assertEqual(len(col_rows), 3)
-            self.assertEqual(list(col_rows[0].keys()), list(COLLECTION_FIELDS))
-            self.assertEqual(totals, {"external_targets": 2, "external_unflagged": 1})
-            self.assertEqual({row[0]: row[2] for row in figures}, {
+            self.assertEqual(metrics, {
                 "external_collections": 2,
                 "external_targets": 2,
                 "external_unflagged": 1,
@@ -524,27 +519,37 @@ class ExternalCollectionsTests(unittest.TestCase):
 
             out = root / "out"
             out.mkdir()
-            with (out / "external-targets.csv").open("w", newline="", encoding="utf-8") as handle:
-                writer = csv.DictWriter(handle, EXTERNAL_TARGET_FIELDS, lineterminator="\n")
-                writer.writeheader()
-                writer.writerow(
+            write_problems_csv(
+                out / "problems.csv",
+                [
                     {
                         "id": "arxiv-2611.38356",
-                        "collection": ARXIV_COLLECTION,
                         "title": "Previously fetched paper",
-                        "area": "math.CO",
-                        "url": "https://arxiv.org/abs/2611.38356",
-                        "oma_override": "",
-                        "source_registry": ARXIV_SOURCE_REGISTRY,
+                        "field": "math.CO",
+                        "tier": "catalog",
+                        "status": "open",
+                        "verification": "none",
+                        "attention": "quiet",
+                        "origin": "arxiv",
+                        "boundary": "arXiv recent open problems (math.CO)",
+                        "evidence": "",
+                        "evidence_date": "",
+                        "source_url": "https://arxiv.org/abs/2611.38356",
+                        "drift": "unchecked",
+                        "drift_hits": "0",
+                        "drift_checked_at": "",
+                        "drift_note": "",
+                        "truth_mines_path": "",
                     }
-                )
+                ],
+            )
 
             health = {}
             with patch(
                 "build.fetch_arxiv_recent_open_problems",
                 return_value=VenueFetchResult("error", "datacite", [], "offline"),
             ):
-                build_external_collections(
+                ext_rows, _cols, _metrics, _kourovka = build_external_collections(
                     out=out,
                     oma_cache=oma_cache,
                     fc_open_now=100,
@@ -555,7 +560,6 @@ class ExternalCollectionsTests(unittest.TestCase):
                     venue_health_out=health,
                 )
 
-            ext_rows = read_csv(out / "external-targets.csv")
             self.assertEqual(len(ext_rows), 1)
             self.assertEqual(ext_rows[0]["id"], "arxiv-2611.38356")
             self.assertEqual(ext_rows[0]["oma_override"], "claimed")
@@ -715,7 +719,7 @@ class ExternalCollectionsTests(unittest.TestCase):
             out = root / "out"
             out.mkdir()
             with patch("build._fetch_erdos_problems_yaml", side_effect=AssertionError("sync=False must stay offline")):
-                _, totals = build_external_collections(
+                ext_list, _cols, metrics, _kourovka = build_external_collections(
                     out=out,
                     oma_cache=oma_cache,
                     fc_open_now=100,
@@ -724,10 +728,11 @@ class ExternalCollectionsTests(unittest.TestCase):
                     erdos_statuses={"99": "claimed"},
                 )
 
-            ext_rows = {row["id"]: row for row in read_csv(out / "external-targets.csv")}
+            ext_rows = {row["id"]: row for row in ext_list}
             self.assertEqual(ext_rows["opg-1"]["oma_override"], "solved")
             self.assertEqual(ext_rows["erdos-99"]["oma_override"], "claimed")
-            self.assertEqual(totals, {"external_targets": 2, "external_unflagged": 0})
+            self.assertEqual(metrics["external_targets"], 2)
+            self.assertEqual(metrics["external_unflagged"], 0)
 
     def test_arxiv_categories_and_cap_cover_expanded_math_areas(self):
         self.assertEqual(len(ARXIV_CATEGORIES), 30)
@@ -862,18 +867,42 @@ class ExternalCollectionsTests(unittest.TestCase):
         )
 
 
-def _write_valid_mentions_only_bundle(directory: Path, open_now: int = 100):
-    files = {
-        "sources.csv": [["own_questions", "Truth Mines", "1", ""]],
-        "totals.csv": [["open_now", str(open_now)]],
-        "ours.csv": [["Q", "Stmt", "Open", "K", "0", "", "Checked"]],
-        "recall.csv": [["Event", "2026-11-30", "Yes", "K"]],
-    }
-    for name, rows in files.items():
-        with (directory / name).open("w", newline="", encoding="utf-8") as handle:
-            writer = csv.writer(handle)
-            writer.writerow(EXPECTED_HEADERS[name])
-            writer.writerows(rows)
+def _write_valid_unified_bundle(directory: Path, atlas_path: Path, problem_id: str = "demo-problem"):
+    rows = [
+        {
+            "id": problem_id,
+            "title": "Demo Frontier",
+            "field": "math.CO",
+            "tier": "frontier",
+            "status": "open",
+            "verification": "paper",
+            "attention": "active",
+            "origin": "curated",
+            "boundary": "Open for n >= 10",
+            "evidence": "Proved for n < 10",
+            "evidence_date": "2026-11-30",
+            "source_url": "https://arxiv.org/abs/2611.00001",
+            "drift": "current",
+            "drift_hits": "0",
+            "drift_checked_at": "2026-12-01T00:00:00Z",
+            "drift_note": "",
+            "truth_mines_path": "",
+        }
+    ]
+    write_problems_csv(directory / "problems.csv", rows)
+    write_landscape_csv(directory / "landscape.csv", build_landscape_rows(rows))
+    write_json_atomic(
+        directory / "meta.json",
+        {
+            "collections": [],
+            "generated_at": "2026-12-01T00:00:00Z",
+            "mode": "ours-only",
+            "recall": {"caught": 1, "total": 1, "cases": []},
+            "sources": {"venue_health": {}, "venue_health_summary": {"ok": 0, "fallback": 0, "degraded": 0}},
+            "totals": {"problems": len(rows)},
+        },
+    )
+    atlas_path.write_text('<!DOCTYPE html><script id="atlas-data">{}</script>', encoding="utf-8")
 
 
 class RefreshScriptTests(unittest.TestCase):
@@ -904,25 +933,34 @@ class RefreshScriptTests(unittest.TestCase):
         self.assertIn("--drift", drift_cmd)
         self.assertNotIn("--targets", drift_cmd)
 
+        atlas_cmd = build_command("atlas-only", Path("/tmp/out"))
+        self.assertIn("--atlas-only", atlas_cmd)
+        self.assertNotIn("--targets", atlas_cmd)
+
     def test_refresh_is_idempotent_and_respects_dry_run(self):
         with TemporaryDirectory() as tmp:
-            out = Path(tmp) / "data"
+            root = Path(tmp)
+            out = root / "data"
             out.mkdir()
+            atlas_out = root / "atlas.html"
 
             def fake_runner(cmd, check=True):
                 staging = Path(cmd[cmd.index("--out") + 1])
-                _write_valid_mentions_only_bundle(staging, open_now=123)
+                staged_atlas = Path(cmd[cmd.index("--atlas-out") + 1])
+                _write_valid_unified_bundle(staging, staged_atlas, problem_id="p-123")
 
-            dry = refresh(mode="mentions-only", out_dir=out, dry_run=True, runner=fake_runner)
+            dry = refresh(mode="ours-only", out_dir=out, atlas_out=atlas_out, dry_run=True, runner=fake_runner)
             self.assertTrue(dry["changed"])
-            self.assertEqual(sorted(dry["changed_files"]), ["ours.csv", "recall.csv", "sources.csv", "totals.csv"])
-            self.assertFalse((out / "totals.csv").exists())
+            self.assertEqual(sorted(dry["changed_files"]), ["atlas.html", "landscape.csv", "meta.json", "problems.csv"])
+            self.assertFalse((out / "problems.csv").exists())
+            self.assertFalse(atlas_out.exists())
 
-            first = refresh(mode="mentions-only", out_dir=out, runner=fake_runner)
+            first = refresh(mode="ours-only", out_dir=out, atlas_out=atlas_out, runner=fake_runner)
             self.assertTrue(first["changed"])
-            self.assertEqual(read_csv(out / "totals.csv"), [{"metric": "open_now", "value": "123"}])
+            self.assertEqual(read_csv(out / "problems.csv")[0]["id"], "p-123")
+            self.assertTrue(atlas_out.is_file())
 
-            second = refresh(mode="mentions-only", out_dir=out, runner=fake_runner)
+            second = refresh(mode="ours-only", out_dir=out, atlas_out=atlas_out, runner=fake_runner)
             self.assertFalse(second["changed"])
             self.assertEqual(second["changed_files"], [])
 
@@ -931,14 +969,17 @@ class RefreshScriptTests(unittest.TestCase):
             root = Path(tmp)
             out = root / "data"
             out.mkdir()
-            _write_valid_mentions_only_bundle(out, open_now=55)
+            atlas_out = root / "atlas.html"
+            _write_valid_unified_bundle(out, atlas_out, problem_id="keep-55")
 
             def bad_runner(cmd, check=True):
                 staging = Path(cmd[cmd.index("--out") + 1])
-                (staging / "totals.csv").write_text("metric,value\nopen_now,not_an_int\n", encoding="utf-8")
+                staged_atlas = Path(cmd[cmd.index("--atlas-out") + 1])
+                _write_valid_unified_bundle(staging, staged_atlas, problem_id="bad")
+                (staging / "meta.json").write_text("{not valid json", encoding="utf-8")
 
             with self.assertRaises(RuntimeError):
-                refresh(mode="mentions-only", out_dir=out, runner=bad_runner)
+                refresh(mode="ours-only", out_dir=out, atlas_out=atlas_out, runner=bad_runner)
 
-            self.assertEqual(read_csv(out / "totals.csv"), [{"metric": "open_now", "value": "55"}])
+            self.assertEqual(read_csv(out / "problems.csv")[0]["id"], "keep-55")
             self.assertEqual(list(root.glob(".frontier-map-staging-*")), [])

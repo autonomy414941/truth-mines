@@ -9,29 +9,48 @@ from pathlib import Path
 from typing import Mapping, Sequence
 
 from venues import (
-    AIMPL_COLLECTION,
     ALL_MATH_ARXIV_CATEGORIES,
-    ARXIV_COLLECTION,
     normalize_arxiv_math_category,
 )
 
 LANDSCAPE_FIELDS = (
     "field_code",
     "field_name",
+    "total_problems",
+    "curated_count",
+    "curated_open",
+    "curated_bounded",
+    "curated_claimed",
+    "curated_settled",
+    "truth_mines_count",
+    "truth_mines_settled",
     "formal_conjectures_open",
-    "external_targets_open",
-    "external_targets_unflagged",
-    "arxiv_recent_open",
+    "external_open",
+    "arxiv_recent",
     "aimpl_lists",
     "hexagon_works",
-    "famous_frontiers_curated",
-    "famous_frontiers_drift",
-    "truth_mines_questions",
-    "truth_mines_settled",
+    "drift_moved",
     "coverage_tier",
 )
 
 COVERAGE_TIERS = ("high", "medium", "low", "blind_spot")
+CURATED_TIERS = frozenset({"millennium", "landmark", "frontier", "watch"})
+EXTERNAL_ORIGINS = frozenset(
+    {
+        "aimpl",
+        "arxiv",
+        "erdos",
+        "github",
+        "hexagon",
+        "kourovka",
+        "mathoverflow",
+        "mathse",
+        "oma",
+        "opg",
+        "wikipedia",
+        "zenodo",
+    }
+)
 
 # MathOverflow 2-letter subject tag prefix -> arXiv math.* category.
 MO_PREFIX_TO_MATH_FIELD: dict[str, str] = {
@@ -42,7 +61,7 @@ MO_PREFIX_TO_MATH_FIELD: dict[str, str] = {
 AREA_TO_MATH_FIELD: dict[str, str] = {
     # Canonical arXiv human names (all 30)
     **{name.lower(): code for code, name in ALL_MATH_ARXIV_CATEGORIES.items()},
-    # OMA extra.json / extra2.json / curated.json / AIMPL 17 subjects / famous-frontiers.csv areas
+    # OMA extra.json / extra2.json / curated.json / AIMPL 17 subjects / curated.csv areas
     "commutative algebra": "math.AC",
     "algebraic geometry": "math.AG",
     "tropical geometry": "math.AG",
@@ -415,29 +434,17 @@ def map_truth_mines_question_to_math_field(question: object, *, statement: str =
 
 def classify_coverage_tier(
     *,
-    formal_conjectures_open: int,
-    external_targets_open: int,
-    arxiv_recent_open: int,
-    aimpl_lists: int,
+    total_problems: int,
+    curated_count: int,
+    external_open: int,
     hexagon_works: int,
-    famous_frontiers_curated: int,
-    truth_mines_questions: int,
 ) -> str:
     """Assign a deterministic coverage tier: high, medium, low, or blind_spot."""
-    if famous_frontiers_curated >= 2 and external_targets_open >= 20:
+    if curated_count >= 2 and external_open >= 20:
         return "high"
-    if external_targets_open >= 10 or famous_frontiers_curated >= 1:
+    if external_open >= 10 or curated_count >= 1:
         return "medium"
-    total_signal = (
-        formal_conjectures_open
-        + external_targets_open
-        + arxiv_recent_open
-        + aimpl_lists
-        + hexagon_works
-        + famous_frontiers_curated
-        + truth_mines_questions
-    )
-    if total_signal > 0:
+    if total_problems + hexagon_works > 0:
         return "low"
     return "blind_spot"
 
@@ -459,62 +466,71 @@ def count_hexagon_works_by_field(hexagon_works: Sequence[Mapping[str, object]]) 
     return dict(counts)
 
 
+def _split_origins(raw: object) -> set[str]:
+    return {tok.strip().lower() for tok in str(raw or "").split(";") if tok.strip()}
+
+
 def build_landscape_rows(
+    problems_rows: Sequence[Mapping[str, object]] = (),
     *,
-    targets_rows: Sequence[Mapping[str, object]] = (),
-    external_rows: Sequence[Mapping[str, object]] = (),
-    famous_rows: Sequence[Mapping[str, object]] = (),
-    ours_rows: Sequence[Mapping[str, object]] = (),
     hexagon_counts: Mapping[str, int] | None = None,
     previous_landscape_rows: Sequence[Mapping[str, object]] = (),
 ) -> list[dict[str, object]]:
-    """Aggregate coverage metrics across all 30 canonical arXiv math.* fields."""
+    """Aggregate coverage metrics across all 30 canonical arXiv math.* fields from unified problems."""
+    total_problems = collections.Counter()
+    curated_count = collections.Counter()
+    curated_open = collections.Counter()
+    curated_bounded = collections.Counter()
+    curated_claimed = collections.Counter()
+    curated_settled = collections.Counter()
+    tm_count = collections.Counter()
+    tm_settled = collections.Counter()
     fc_open = collections.Counter()
     ext_open = collections.Counter()
-    ext_unflagged = collections.Counter()
-    arxiv_open = collections.Counter()
+    arxiv_recent = collections.Counter()
     aimpl_counts = collections.Counter()
-    famous_curated = collections.Counter()
-    famous_drift = collections.Counter()
-    tm_questions = collections.Counter()
-    tm_settled = collections.Counter()
+    drift_moved = collections.Counter()
 
-    for row in targets_rows or ():
-        field = map_fc_target_to_math_field(row)
-        if field in ALL_MATH_ARXIV_CATEGORIES:
+    for row in problems_rows or ():
+        field = _clean_text(row.get("field"))
+        if field not in ALL_MATH_ARXIV_CATEGORIES:
+            continue
+        tier = _clean_text(row.get("tier"))
+        status = _clean_text(row.get("status"))
+        attention = _clean_text(row.get("attention"))
+        origins = _split_origins(row.get("origin"))
+
+        total_problems[field] += 1
+
+        if tier in CURATED_TIERS:
+            curated_count[field] += 1
+            if status == "open":
+                curated_open[field] += 1
+            elif status == "bounded":
+                curated_bounded[field] += 1
+            elif status == "claimed":
+                curated_claimed[field] += 1
+            elif status == "settled":
+                curated_settled[field] += 1
+            if _clean_text(row.get("drift")) == "moved":
+                drift_moved[field] += 1
+
+        if "truth_mines" in origins or attention == "ours":
+            tm_count[field] += 1
+            if status == "settled":
+                tm_settled[field] += 1
+
+        if "formal_conjectures" in origins and status == "open":
             fc_open[field] += 1
 
-    for row in external_rows or ():
-        field = map_area_to_math_field(row.get("area"), title=str(row.get("title") or ""))
-        if field not in ALL_MATH_ARXIV_CATEGORIES:
-            continue
-        ext_open[field] += 1
-        if str(row.get("oma_override") or "").strip() not in ("claimed", "solved"):
-            ext_unflagged[field] += 1
-        collection = _clean_text(row.get("collection"))
-        if collection == ARXIV_COLLECTION:
-            arxiv_open[field] += 1
-        elif collection == AIMPL_COLLECTION:
+        if (origins & EXTERNAL_ORIGINS) and status == "open":
+            ext_open[field] += 1
+
+        if "arxiv" in origins:
+            arxiv_recent[field] += 1
+
+        if "aimpl" in origins:
             aimpl_counts[field] += 1
-
-    for row in famous_rows or ():
-        field = map_area_to_math_field(row.get("area"), title=str(row.get("problem") or ""))
-        if field not in ALL_MATH_ARXIV_CATEGORIES:
-            continue
-        famous_curated[field] += 1
-        if _clean_text(row.get("drift_status")) == "drift_detected":
-            famous_drift[field] += 1
-
-    for row in ours_rows or ():
-        field = map_truth_mines_question_to_math_field(
-            row.get("question"),
-            statement=str(row.get("statement") or ""),
-        )
-        if field not in ALL_MATH_ARXIV_CATEGORIES:
-            continue
-        tm_questions[field] += 1
-        if _clean_text(row.get("in_library")) in ("Proved", "Refuted"):
-            tm_settled[field] += 1
 
     if hexagon_counts is not None:
         resolved_hexagon = {
@@ -537,40 +553,35 @@ def build_landscape_rows(
 
     rows: list[dict[str, object]] = []
     for code in sorted(ALL_MATH_ARXIV_CATEGORIES):
-        fc_n = fc_open[code]
-        ext_n = ext_open[code]
-        ext_u = ext_unflagged[code]
-        arx_n = arxiv_open[code]
-        aim_n = aimpl_counts[code]
+        tot = total_problems[code]
+        cur = curated_count[code]
+        ext = ext_open[code]
         hex_n = resolved_hexagon.get(code, 0)
-        fam_n = famous_curated[code]
-        fam_d = famous_drift[code]
-        tm_q = tm_questions[code]
-        tm_s = tm_settled[code]
-        tier = classify_coverage_tier(
-            formal_conjectures_open=fc_n,
-            external_targets_open=ext_n,
-            arxiv_recent_open=arx_n,
-            aimpl_lists=aim_n,
+        tier_label = classify_coverage_tier(
+            total_problems=tot,
+            curated_count=cur,
+            external_open=ext,
             hexagon_works=hex_n,
-            famous_frontiers_curated=fam_n,
-            truth_mines_questions=tm_q,
         )
         rows.append(
             {
                 "field_code": code,
                 "field_name": ALL_MATH_ARXIV_CATEGORIES[code],
-                "formal_conjectures_open": fc_n,
-                "external_targets_open": ext_n,
-                "external_targets_unflagged": ext_u,
-                "arxiv_recent_open": arx_n,
-                "aimpl_lists": aim_n,
+                "total_problems": tot,
+                "curated_count": cur,
+                "curated_open": curated_open[code],
+                "curated_bounded": curated_bounded[code],
+                "curated_claimed": curated_claimed[code],
+                "curated_settled": curated_settled[code],
+                "truth_mines_count": tm_count[code],
+                "truth_mines_settled": tm_settled[code],
+                "formal_conjectures_open": fc_open[code],
+                "external_open": ext,
+                "arxiv_recent": arxiv_recent[code],
+                "aimpl_lists": aimpl_counts[code],
                 "hexagon_works": hex_n,
-                "famous_frontiers_curated": fam_n,
-                "famous_frontiers_drift": fam_d,
-                "truth_mines_questions": tm_q,
-                "truth_mines_settled": tm_s,
-                "coverage_tier": tier,
+                "drift_moved": drift_moved[code],
+                "coverage_tier": tier_label,
             }
         )
     return rows

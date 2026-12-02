@@ -1,4 +1,5 @@
 import io
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -8,7 +9,7 @@ from build import (
     OMA_SPARSE_PATHS,
     RATE_LIMIT_WAIT,
     aimed_issues,
-    build_questions,
+    build_mentions_layer,
     erdos_problem_status,
     load_erdos_problem_statuses,
     load_oma_elsewhere_cleared,
@@ -90,7 +91,7 @@ class MentionSearchTests(unittest.TestCase):
         self.assertEqual(select_mention_keys(all_keys, coverage_rows, limit=2), ["k_unchecked", "k_incomplete"])
         self.assertEqual(select_mention_keys(all_keys, coverage_rows, limit=3), ["k_unchecked", "k_incomplete", "k_checked_old"])
 
-    def test_mentions_limit_preserves_unrefreshed_keys_in_csvs(self):
+    def test_mentions_limit_preserves_unrefreshed_keys_in_mentions_and_coverage(self):
         with TemporaryDirectory() as directory:
             out = Path(directory)
             (out / "mentions.csv").write_text(
@@ -98,11 +99,9 @@ class MentionSearchTests(unittest.TestCase):
                 "k_keep,example/repo,Kept hit,2026-11-01,https://github.com/example/repo,github_code,2026-11-30T10:00:00Z\n",
                 encoding="utf-8",
             )
-            (out / "mention-coverage.csv").write_text(
-                "key,venue,status,checked_at\n"
-                "k_keep,github_code,ok,2026-11-30T10:00:00Z\n",
-                encoding="utf-8",
-            )
+            prev_coverage = {
+                "k_keep": {"github_code": {"status": "ok", "checked_at": "2026-11-30T10:00:00Z"}}
+            }
             questions_list = [
                 {"question": "Q.keep", "statement": "Keep", "in_library": "Open", "keys": ["k_keep"]},
                 {"question": "Q.new", "statement": "New", "in_library": "Open", "keys": [KEY]},
@@ -116,16 +115,21 @@ class MentionSearchTests(unittest.TestCase):
 
             with (
                 patch("build.git", return_value="https://github.com/example/library.git"),
-                patch("build.questions", return_value=questions_list),
                 patch("tools.check_prior_art.run_prior_art_check", side_effect=fake_check),
             ):
-                build_questions(out, refresh=True, mentions_limit=1)
+                outside, saved_cov = build_mentions_layer(
+                    out,
+                    questions_list,
+                    refresh=True,
+                    mentions_limit=1,
+                    previous_coverage_map=prev_coverage,
+                )
 
             self.assertEqual(called_keys, [KEY])
             saved_mentions = read_csv(out / "mentions.csv")
-            saved_cov = read_csv(out / "mention-coverage.csv")
+            self.assertEqual(len(outside), len(saved_mentions))
             self.assertEqual({row["key"] for row in saved_mentions}, {"k_keep", KEY})
-            self.assertEqual({row["key"] for row in saved_cov}, {"k_keep", KEY})
+            self.assertEqual(set(saved_cov.keys()), {"k_keep", KEY})
 
     def test_keeps_previous_and_new_hits_from_a_partially_available_source(self):
         old_hit = PriorArtHit("lefttosolve", KEY, "Earlier result", REGISTRY_LINK)
@@ -144,30 +148,46 @@ class MentionSearchTests(unittest.TestCase):
         self.assertEqual(refreshed, [])
         self.assertEqual(refreshed_coverage[0]["status"], "ok")
 
-    def test_refreshes_search_and_missed_cases_using_the_existing_snapshot(self):
+    def test_refreshes_search_and_missed_cases_using_existing_meta(self):
         github = VenueResult("github_code", "ok", (KEY,), (PriorArtHit("github_code", KEY, "AFTD witness", WITNESS),))
         unavailable = VenueResult("lefttosolve", "error", (KEY,), (), "HTTP 429")
-        question = dict(question="Question", statement="An open question", in_library="Open", keys=[KEY])
+        question = dict(question="TruthMines.Demo.Question", statement="An open question", in_library="Open", keys=[KEY], path="TruthMines/Demo.lean")
         with TemporaryDirectory() as directory:
-            out = Path(directory)
-            snapshot = "snapshot,date,commit\nnow,2026-11-30,existing-commit\n"
-            (out / "snapshot.csv").write_text(snapshot, encoding="utf-8")
-            (out / "totals.csv").write_text("metric,value\nopen_now,100\n", encoding="utf-8")
-            argv = ["build.py", "--mentions-only", "--out", directory, "--cache", directory]
+            root = Path(directory)
+            out = root / "data"
+            out.mkdir()
+            seed_meta = {
+                "collections": [],
+                "generated_at": "2026-11-30T10:00:00Z",
+                "mode": "full",
+                "recall": {"caught": 0, "total": 7, "cases": []},
+                "recent_activity": {
+                    "snapshot": {"then_date": "2026-11-01", "then_commit": "abc", "now_date": "2026-11-30", "now_commit": "existing-commit"},
+                    "flips": [],
+                    "formal_conjectures_areas": [],
+                    "repositories": [],
+                },
+                "sources": {"metrics": {"collection_open": 100}, "venue_health": {}, "hexagon_works_by_field": {}, "kourovka_edition": {}, "mention_coverage": {}},
+                "totals": {},
+            }
+            (out / "meta.json").write_text(json.dumps(seed_meta), encoding="utf-8")
+            argv = ["--mentions-only", "--out", str(out), "--atlas-out", str(root / "atlas.html"), "--cache", str(root)]
             with (
-                patch("sys.argv", argv),
                 patch("sys.stdout", io.StringIO()),
                 patch("build.git", return_value="https://github.com/example/library.git"),
                 patch("build.questions", return_value=[question]),
                 patch("tools.check_prior_art.run_prior_art_check", return_value=report(github, unavailable)),
             ):
-                main()
+                main(argv)
 
-            self.assertEqual((out / "snapshot.csv").read_text(encoding="utf-8"), snapshot)
-            self.assertIn({"metric": "open_now", "value": "100"}, read_csv(out / "totals.csv"))
-            self.assertEqual(read_csv(out / "ours.csv")[0]["search_coverage"], "Incomplete")
-            self.assertTrue(any(row["shown"] == "Yes" and row["where"] == WITNESS
-                                for row in read_csv(out / "recall.csv")))
+            updated_meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
+            self.assertEqual(updated_meta["recent_activity"]["snapshot"]["now_commit"], "existing-commit")
+            self.assertEqual(updated_meta["sources"]["metrics"]["collection_open"], 100)
+            self.assertEqual(updated_meta["sources"]["mention_coverage"][KEY]["lefttosolve"]["status"], "error")
+            self.assertTrue(
+                any(case["shown"] and case["where"] == WITNESS for case in updated_meta["recall"]["cases"])
+            )
+            self.assertTrue((root / "atlas.html").is_file())
 
 
 class TargetEnrichmentTests(unittest.TestCase):

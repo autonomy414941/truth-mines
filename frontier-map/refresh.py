@@ -1,4 +1,4 @@
-"""Idempotently refresh frontier-map/data/ via an atomic staged build.
+"""Idempotently refresh frontier-map/data/ and frontier-map/atlas.html via an atomic staged build.
 
 Usage, from the repository root:
 
@@ -7,10 +7,11 @@ Usage, from the repository root:
     python3 frontier-map/refresh.py --mode ours-only
     python3 frontier-map/refresh.py --mode drift-only
     python3 frontier-map/refresh.py --mode mentions-only --dry-run
+    python3 frontier-map/refresh.py --mode atlas-only
 
-The script seeds a temporary staging directory from existing CSVs, runs frontier-map/build.py
-into staging, validates the output headers and row structure, and atomically replaces only files
-whose contents changed. A failed or interrupted run never leaves frontier-map/data/ half-written.
+The script seeds a temporary staging directory from existing data files, runs frontier-map/build.py
+into staging, validates every CSV, JSON, and HTML output invariant, and atomically replaces only
+files whose contents changed. A failed or interrupted run never leaves frontier-map/ half-written.
 """
 from __future__ import annotations
 
@@ -28,42 +29,25 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from frontiers import EXCLUDED_CLAIMS_FIELDS, FAMOUS_DATA_FIELDS
+from frontiers import CURATED_TIERS, PROBLEM_FIELDS, validate_problem_row
 from landscape import COVERAGE_TIERS, LANDSCAPE_FIELDS
 from venues import ALL_MATH_ARXIV_CATEGORIES
 
 BUILD_SCRIPT = HERE / "build.py"
 DEFAULT_OUT = HERE / "data"
+DEFAULT_ATLAS = HERE / "atlas.html"
+MENTION_FIELDS = ("key", "where", "title", "date", "link", "venue", "checked_at")
 
-EXPECTED_HEADERS = {
-    "sources.csv": ["measure", "source", "value", "since"],
-    "totals.csv": ["metric", "value"],
-    "ours.csv": ["question", "statement", "in_library", "search_terms", "mentions", "places", "search_coverage"],
-    "recall.csv": ["event", "date", "shown", "where"],
-    "snapshot.csv": ["snapshot", "date", "commit"],
-    "areas.csv": ["area", "open_then", "open_now", "solved_then", "solved_now", "flipped", "pull_requests", "unaimed", "open_issues"],
-    "flips.csv": ["declaration", "area", "proof", "link"],
-    "targets.csv": ["declaration", "area", "path", "new", "open_pull_requests", "open_issues", "oma_override", "local_status"],
-    "collections.csv": ["collection", "registry", "formalized", "open_count", "claimed_or_solved", "unflagged_open", "link"],
-    "external-targets.csv": ["id", "collection", "title", "area", "url", "oma_override", "source_registry", "local_status"],
-    "repositories.csv": ["name", "created", "stars", "description", "kind"],
-    "famous-frontiers.csv": list(FAMOUS_DATA_FIELDS),
-    "excluded-and-claims.csv": list(EXCLUDED_CLAIMS_FIELDS),
-    "landscape.csv": list(LANDSCAPE_FIELDS),
-}
-
-REQUIRED_BY_MODE = {
-    "ours-only": ("sources.csv", "totals.csv", "ours.csv", "recall.csv", "famous-frontiers.csv", "excluded-and-claims.csv", "landscape.csv"),
-    "drift-only": ("sources.csv", "totals.csv", "ours.csv", "recall.csv", "famous-frontiers.csv", "excluded-and-claims.csv", "landscape.csv"),
-    "mentions-only": ("sources.csv", "totals.csv", "ours.csv", "recall.csv"),
-    "fast": tuple(EXPECTED_HEADERS.keys()),
-    "full": tuple(EXPECTED_HEADERS.keys()),
-}
+MODES = ("full", "fast", "mentions-only", "ours-only", "drift-only", "atlas-only")
+STAGED_DATA_NAMES = ("problems.csv", "landscape.csv", "mentions.csv", "meta.json")
 
 
 def build_command(
     mode: str,
     out_dir: Path,
+    *,
+    atlas_out: Path | None = None,
+    curated: Path | None = None,
     days: int = 30,
     repositories: int = 40,
     stackexchange_limit: int = 200,
@@ -74,11 +58,17 @@ def build_command(
 ) -> list[str]:
     """Construct the frontier-map/build.py command for the selected refresh mode."""
     cmd = [sys.executable, "-B", str(BUILD_SCRIPT), "--out", str(out_dir)]
+    if atlas_out is not None:
+        cmd += ["--atlas-out", str(atlas_out)]
+    if curated is not None:
+        cmd += ["--curated", str(curated)]
     if cache is not None:
         cmd += ["--cache", str(cache)]
     if oma_cache is not None:
         cmd += ["--oma-cache", str(oma_cache)]
-    if mode == "ours-only":
+    if mode == "atlas-only":
+        cmd.append("--atlas-only")
+    elif mode == "ours-only":
         cmd.append("--ours-only")
     elif mode == "drift-only":
         cmd += ["--ours-only", "--drift"]
@@ -117,87 +107,189 @@ def build_command(
     return cmd
 
 
-def validate_staging(staging_dir: Path, mode: str) -> list[str]:
-    """Validate that required CSV files exist, have expected headers, and parse cleanly."""
-    errors = []
-    files_to_check = list(REQUIRED_BY_MODE[mode])
-    if mode in ("ours-only", "drift-only"):
-        for optional_name in ("targets.csv", "external-targets.csv"):
-            if (staging_dir / optional_name).is_file() and optional_name not in files_to_check:
-                files_to_check.append(optional_name)
-
-    for filename in files_to_check:
-        path = staging_dir / filename
-        if not path.is_file():
-            errors.append(f"Missing expected output file: {filename}")
-            continue
-        with path.open(newline="", encoding="utf-8") as handle:
-            reader = csv.reader(handle)
-            header = next(reader, None)
-            if header != EXPECTED_HEADERS[filename]:
-                errors.append(
-                    f"Unexpected header in {filename}: got {header!r}, expected {EXPECTED_HEADERS[filename]!r}"
-                )
-                continue
-            row_count = 0
-            for row in reader:
-                row_count += 1
-                if filename == "totals.csv":
-                    if len(row) != 2:
-                        errors.append(f"Malformed row in totals.csv: {row!r}")
-                        break
-                    try:
-                        int(row[1])
-                    except ValueError:
-                        errors.append(f"Non-integer value in totals.csv for {row[0]!r}: {row[1]!r}")
-                        break
-                elif filename == "landscape.csv":
-                    if len(row) != len(LANDSCAPE_FIELDS):
-                        errors.append(f"Malformed row in landscape.csv: {row!r}")
-                        break
-                    if row[-1] not in COVERAGE_TIERS:
-                        errors.append(f"Invalid coverage_tier in landscape.csv for {row[0]!r}: {row[-1]!r}")
-                        break
-                    for raw_count in row[2:-1]:
-                        try:
-                            int(raw_count)
-                        except ValueError:
-                            errors.append(f"Non-integer count in landscape.csv for {row[0]!r}: {raw_count!r}")
-                            break
-            if filename in ("sources.csv", "totals.csv") and row_count == 0:
-                errors.append(f"Empty data file: {filename}")
-            if filename == "landscape.csv" and row_count != len(ALL_MATH_ARXIV_CATEGORIES):
-                errors.append(
-                    f"Expected {len(ALL_MATH_ARXIV_CATEGORIES)} field rows in landscape.csv, got {row_count}"
-                )
+def validate_atlas_html(atlas_path: Path) -> list[str]:
+    """Validate basic structural and privacy invariants on generated atlas.html."""
+    if not atlas_path.is_file():
+        return [f"Missing expected output file: {atlas_path.name}"]
+    text = atlas_path.read_text(encoding="utf-8")
+    errors: list[str] = []
+    if not text.lstrip().startswith("<!DOCTYPE html>"):
+        errors.append("atlas.html must begin with <!DOCTYPE html>")
+    if 'id="atlas-data"' not in text:
+        errors.append("atlas.html missing embedded atlas-data payload")
+    if "/home/" in text:
+        errors.append("atlas.html must not contain absolute /home/ paths")
     return errors
 
 
-def commit_staged_files(staging_dir: Path, out_dir: Path, dry_run: bool = False) -> list[str]:
-    """Atomically replace only changed CSV files from staging_dir into out_dir."""
+def validate_staging(staging_dir: Path, mode: str, *, atlas_path: Path | None = None) -> list[str]:
+    """Validate that required data files and atlas.html exist and satisfy schema invariants."""
+    errors: list[str] = []
+    if atlas_path is not None:
+        errors.extend(validate_atlas_html(atlas_path))
+    if mode == "atlas-only":
+        return errors
+
+    problems_path = staging_dir / "problems.csv"
+    problems_count = 0
+    curated_count = 0
+    if not problems_path.is_file():
+        errors.append("Missing expected output file: problems.csv")
+    else:
+        seen_ids: set[str] = set()
+        with problems_path.open(newline="", encoding="utf-8") as handle:
+            reader = csv.DictReader(handle)
+            if reader.fieldnames != list(PROBLEM_FIELDS):
+                errors.append(
+                    f"Unexpected header in problems.csv: got {reader.fieldnames!r}, expected {list(PROBLEM_FIELDS)!r}"
+                )
+            else:
+                for line_no, row in enumerate(reader, start=2):
+                    if None in row or any(v is None for v in row.values()):
+                        errors.append(f"Malformed column count in problems.csv at line {line_no}")
+                        break
+                    problems_count += 1
+                    rid = (row.get("id") or "").strip().lower()
+                    if rid in seen_ids:
+                        errors.append(f"Duplicate problem id in problems.csv: {row.get('id')!r}")
+                        break
+                    seen_ids.add(rid)
+                    row_errs = validate_problem_row(row, line_no)
+                    if row_errs:
+                        errors.extend(row_errs[:3])
+                        break
+                    if row.get("tier") in CURATED_TIERS:
+                        curated_count += 1
+                if curated_count == 0:
+                    errors.append("problems.csv contains zero curated rows")
+
+    landscape_path = staging_dir / "landscape.csv"
+    if not landscape_path.is_file():
+        errors.append("Missing expected output file: landscape.csv")
+    else:
+        with landscape_path.open(newline="", encoding="utf-8") as handle:
+            reader = csv.reader(handle)
+            header = next(reader, None)
+            if header != list(LANDSCAPE_FIELDS):
+                errors.append(
+                    f"Unexpected header in landscape.csv: got {header!r}, expected {list(LANDSCAPE_FIELDS)!r}"
+                )
+            else:
+                row_count = 0
+                seen_codes: set[str] = set()
+                for row in reader:
+                    row_count += 1
+                    if len(row) != len(LANDSCAPE_FIELDS):
+                        errors.append(f"Malformed row in landscape.csv: {row!r}")
+                        break
+                    code = row[0]
+                    if code not in ALL_MATH_ARXIV_CATEGORIES or code in seen_codes:
+                        errors.append(f"Invalid or duplicate field_code in landscape.csv: {code!r}")
+                        break
+                    seen_codes.add(code)
+                    if row[-1] not in COVERAGE_TIERS:
+                        errors.append(f"Invalid coverage_tier in landscape.csv for {code!r}: {row[-1]!r}")
+                        break
+                    for raw_count in row[2:-1]:
+                        try:
+                            if int(raw_count) < 0:
+                                raise ValueError
+                        except ValueError:
+                            errors.append(f"Non-integer count in landscape.csv for {code!r}: {raw_count!r}")
+                            break
+                if row_count != len(ALL_MATH_ARXIV_CATEGORIES):
+                    errors.append(
+                        f"Expected {len(ALL_MATH_ARXIV_CATEGORIES)} field rows in landscape.csv, got {row_count}"
+                    )
+
+    mentions_path = staging_dir / "mentions.csv"
+    if mentions_path.is_file():
+        with mentions_path.open(newline="", encoding="utf-8") as handle:
+            reader = csv.reader(handle)
+            header = next(reader, None)
+            if header != list(MENTION_FIELDS):
+                errors.append(
+                    f"Unexpected header in mentions.csv: got {header!r}, expected {list(MENTION_FIELDS)!r}"
+                )
+
+    meta_path = staging_dir / "meta.json"
+    if not meta_path.is_file():
+        errors.append("Missing expected output file: meta.json")
+    else:
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"Invalid JSON in meta.json: {exc}")
+        else:
+            if not isinstance(meta, dict):
+                errors.append("meta.json root must be a JSON object")
+            else:
+                required_keys = ("collections", "generated_at", "mode", "recall", "sources", "totals")
+                missing = [key for key in required_keys if key not in meta]
+                if missing:
+                    errors.append(f"meta.json missing required keys: {', '.join(missing)}")
+                totals = meta.get("totals")
+                if isinstance(totals, dict) and problems_count:
+                    if totals.get("problems") != problems_count:
+                        errors.append(
+                            f"meta.json totals.problems ({totals.get('problems')}) != problems.csv row count ({problems_count})"
+                        )
+                recall = meta.get("recall")
+                if isinstance(recall, dict):
+                    caught = recall.get("caught")
+                    total = recall.get("total")
+                    if not isinstance(caught, int) or not isinstance(total, int) or caught < 0 or caught > total:
+                        errors.append(f"Invalid recall counts in meta.json: {recall!r}")
+
+    return errors
+
+
+def _atomic_write_if_changed(src: Path, dest: Path, label: str, *, dry_run: bool) -> bool:
+    if not src.is_file():
+        return False
+    new_bytes = src.read_bytes()
+    old_bytes = dest.read_bytes() if dest.is_file() else None
+    if new_bytes == old_bytes:
+        return False
+    if not dry_run:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.parent / f".{dest.name}.tmp.{os.getpid()}"
+        try:
+            tmp.write_bytes(new_bytes)
+            os.replace(tmp, dest)
+        finally:
+            if tmp.exists():
+                tmp.unlink()
+    return True
+
+
+def commit_staged_files(
+    staging_dir: Path,
+    out_dir: Path,
+    *,
+    staging_atlas: Path | None = None,
+    atlas_out: Path | None = None,
+    dry_run: bool = False,
+) -> list[str]:
+    """Atomically replace only changed data files and atlas.html from staging into destinations."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    changed = []
-    for staged in sorted(staging_dir.glob("*.csv")):
-        dest = out_dir / staged.name
-        new_bytes = staged.read_bytes()
-        old_bytes = dest.read_bytes() if dest.is_file() else None
-        if new_bytes == old_bytes:
-            continue
-        changed.append(staged.name)
-        if not dry_run:
-            tmp = out_dir / f".{staged.name}.tmp.{os.getpid()}"
-            try:
-                tmp.write_bytes(new_bytes)
-                os.replace(tmp, dest)
-            finally:
-                if tmp.exists():
-                    tmp.unlink()
+    changed: list[str] = []
+    for name in STAGED_DATA_NAMES:
+        staged = staging_dir / name
+        if _atomic_write_if_changed(staged, out_dir / name, name, dry_run=dry_run):
+            changed.append(name)
+    if staging_atlas is not None and atlas_out is not None:
+        if _atomic_write_if_changed(staging_atlas, atlas_out, atlas_out.name, dry_run=dry_run):
+            changed.append(atlas_out.name)
     return changed
 
 
 def refresh(
     mode: str = "full",
     out_dir: Path = DEFAULT_OUT,
+    *,
+    atlas_out: Path | None = None,
+    curated: Path | None = None,
     days: int = 30,
     repositories: int = 40,
     stackexchange_limit: int = 200,
@@ -208,18 +300,26 @@ def refresh(
     dry_run: bool = False,
     runner=subprocess.run,
 ) -> dict:
-    """Run an idempotent, staged refresh of frontier-map data."""
+    """Run an idempotent, staged refresh of frontier-map data and atlas.html."""
     out_dir = Path(out_dir)
+    resolved_atlas = Path(atlas_out) if atlas_out is not None else (out_dir.parent / "atlas.html")
     out_dir.parent.mkdir(parents=True, exist_ok=True)
-    staging_dir = Path(tempfile.mkdtemp(prefix=".frontier-map-staging-", dir=str(out_dir.parent)))
+    staging_root = Path(tempfile.mkdtemp(prefix=".frontier-map-staging-", dir=str(out_dir.parent)))
+    staging_data = staging_root / "data"
+    staging_data.mkdir(parents=True, exist_ok=True)
+    staging_atlas = staging_root / "atlas.html"
     try:
         if out_dir.is_dir():
-            for existing in out_dir.glob("*.csv"):
-                shutil.copy2(existing, staging_dir / existing.name)
+            for name in STAGED_DATA_NAMES:
+                existing = out_dir / name
+                if existing.is_file():
+                    shutil.copy2(existing, staging_data / name)
 
         cmd = build_command(
             mode=mode,
-            out_dir=staging_dir,
+            out_dir=staging_data,
+            atlas_out=staging_atlas,
+            curated=curated,
             days=days,
             repositories=repositories,
             stackexchange_limit=stackexchange_limit,
@@ -230,11 +330,17 @@ def refresh(
         )
         runner(cmd, check=True)
 
-        errors = validate_staging(staging_dir, mode)
+        errors = validate_staging(staging_data, mode, atlas_path=staging_atlas)
         if errors:
             raise RuntimeError("Staging validation failed:\n" + "\n".join(errors))
 
-        changed_files = commit_staged_files(staging_dir, out_dir, dry_run=dry_run)
+        changed_files = commit_staged_files(
+            staging_data,
+            out_dir,
+            staging_atlas=staging_atlas,
+            atlas_out=resolved_atlas,
+            dry_run=dry_run,
+        )
         return {
             "mode": mode,
             "dry_run": dry_run,
@@ -242,14 +348,16 @@ def refresh(
             "changed_files": changed_files,
         }
     finally:
-        shutil.rmtree(staging_dir, ignore_errors=True)
+        shutil.rmtree(staging_root, ignore_errors=True)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--mode", choices=("full", "fast", "mentions-only", "ours-only", "drift-only"), default="full",
-                        help="Refresh mode: full (all layers + drift), fast (skip mentions/drift), mentions-only, ours-only (zero-network), or drift-only.")
-    parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="Destination directory for CSV outputs.")
+    parser.add_argument("--mode", choices=MODES, default="full",
+                        help="Refresh mode: full, fast, mentions-only, ours-only (zero-network), drift-only, or atlas-only.")
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="Destination directory for data outputs.")
+    parser.add_argument("--atlas-out", type=Path, default=None, help="Destination path for generated atlas.html.")
+    parser.add_argument("--curated", type=Path, default=None, help="Optional override path for curated.csv.")
     parser.add_argument("--days", type=int, default=30, help="Length of the collection comparison window in days.")
     parser.add_argument("--repositories", type=int, default=40, metavar="N",
                         help="Number of top starred recent Lean repositories to fetch.")
@@ -262,11 +370,13 @@ def main() -> int:
     parser.add_argument("--cache", type=Path, default=None, help="Cache path for google-deepmind/formal-conjectures.")
     parser.add_argument("--oma-cache", type=Path, default=None, help="Cache path for lefttosolve2/open-math-agents.")
     parser.add_argument("--dry-run", action="store_true",
-                        help="Build and validate in staging without modifying the destination directory.")
+                        help="Build and validate in staging without modifying destination files.")
     args = parser.parse_args()
     result = refresh(
         mode=args.mode,
         out_dir=args.out,
+        atlas_out=args.atlas_out,
+        curated=args.curated,
         days=args.days,
         repositories=args.repositories,
         stackexchange_limit=args.stackexchange_limit,

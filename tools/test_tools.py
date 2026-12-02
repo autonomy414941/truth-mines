@@ -2388,7 +2388,7 @@ class CiChangesTests(unittest.TestCase):
         non_lean = [
             "BACKLOG.md",
             "experiments/foo/README.md",
-            "frontier-map/famous-frontiers.csv",
+            "frontier-map/curated.csv",
             "AGENTS.md",
             "docs/tools/notes.md",
             "experiments/mining_notes.md",
