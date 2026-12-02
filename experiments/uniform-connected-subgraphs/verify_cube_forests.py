@@ -1,4 +1,5 @@
 from itertools import combinations, permutations, product
+from math import comb
 
 
 EDGES = tuple((u, u ^ bit) for u in range(8) for bit in (1, 2, 4) if u < u ^ bit)
@@ -182,7 +183,7 @@ def cover_by_nonnegative_boxes(coefficients, width, splits_left=10):
             + cover_by_nonnegative_boxes(upper, width, splits_left - 1))
 
 
-def certify_activity_ratio(raw, marks, background):
+def certify_homogeneous_parts(raw, marks, background):
     width = len(background)
     powers = tuple(3**index for index in range(width))
     by_degree = [[0] * len(raw) for _ in range(13)]
@@ -196,13 +197,45 @@ def certify_activity_ratio(raw, marks, background):
         raise SystemExit("The degree-four term does not certify strict positivity")
     if by_degree[-1] != two_component_square(marks, background):
         raise SystemExit("The highest-degree term does not match the two-component square")
+    return by_degree
 
+
+def certify_activity_ratio(by_degree, width):
     covers = {}
     for degree, coefficients in enumerate(by_degree[:-1]):
         if min(coefficients) < 0:
             bounded = box_coefficients(coefficients, [(1, 10)] * width)
             covers[degree] = cover_by_nonnegative_boxes(bounded, width)
     return covers
+
+
+def certify_two_activities(by_degree, width):
+    # Swapping the two activity labels lets the last edge use the second label.
+    partition_count = 1 << (width - 1)
+    shifted_counts = {}
+    for degree, coefficients in enumerate(by_degree[:-1]):
+        if min(coefficients) >= 0:
+            continue
+        polynomials = [[0] * (degree + 1) for _ in range(partition_count)]
+        for index, coefficient in enumerate(coefficients):
+            if not coefficient:
+                continue
+            powers = [0]
+            for edge in range(width - 1):
+                exponent = index // 3**edge % 3
+                powers += [power + exponent for power in powers]
+            for polynomial, power in zip(polynomials, powers):
+                polynomial[power] += coefficient
+        for mask, polynomial in enumerate(polynomials):
+            if min(polynomial) >= 0:
+                continue
+            for ordered in (polynomial, polynomial[::-1]):
+                for j in range(degree + 1):
+                    shifted = sum(ordered[k] * comb(k, j) for k in range(j, degree + 1))
+                    if shifted < 0:
+                        raise SystemExit(f"Negative shifted coefficient for mask {mask}, degree {degree}")
+            shifted_counts[degree] = shifted_counts.get(degree, 0) + 1
+    return partition_count, shifted_counts
 
 
 def main():
@@ -223,14 +256,18 @@ def main():
             bounded = box_coefficients(raw, intervals)
             if min(bounded) < 0 or bounded[-1] <= 0:
                 raise SystemExit(f"Bounded certificate failed for {name} on {intervals}")
-        covers = certify_activity_ratio(raw, marks, background) if split_edges else {}
         print(f"{name}: {len(pair_orbit)} pairs, {2**len(split_edges)} boxes, "
               f"Delta(3,...,3) = {bounded[-1]:,}")
         if second == (6, 7):
             cycles = certify_opposite_parallel(raw, marks, background)
             print(f"  arbitrary positive activities via cycle squares, {cycles} cycles through the pair")
-        if covers:
+        if split_edges:
+            by_degree = certify_homogeneous_parts(raw, marks, background)
+            covers = certify_activity_ratio(by_degree, len(background))
             print(f"  activity ratio at most 10, boxes by degree: {covers}")
+            if second == (2, 6):
+                partitions, shifted = certify_two_activities(by_degree, len(background))
+                print(f"  two positive activities, {partitions} partitions, shifted by degree: {shifted}")
 
     if covered != set(combinations(EDGES, 2)):
         raise SystemExit("The orbits do not cover every edge pair")

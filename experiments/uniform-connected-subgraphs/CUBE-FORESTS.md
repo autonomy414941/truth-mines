@@ -2,11 +2,11 @@
 
 Give each edge \(g\) of the three-dimensional cube a positive activity \(x_g\), and give each forest \(F\) probability proportional to \(\prod_{g\in F} x_g\).
 
-**Theorem.** Every incident or parallel pair of cube edges has strictly negative covariance at arbitrary positive activities. A skew pair has strictly negative covariance if its ten background activities are at most three or if their maximum-to-minimum ratio is at most ten. The two marked activities are arbitrary.
+**Theorem.** Every incident or parallel pair of cube edges has strictly negative covariance at arbitrary positive activities. A skew pair has strictly negative covariance if its ten background activities are at most three, if their maximum-to-minimum ratio is at most ten, or if they take at most two distinct positive values. The two marked activities are arbitrary.
 
 **Corollary.** Every subdivision of the cube has strictly negative covariance for every pair of distinct edges under the uniform forest measure. This also holds when the subdivided graph has positive edge activities at most three, or whenever each path replacing a cube edge has effective activity at most three in the formula below.
 
-If the longest replacement path has length at most five times the shortest, every pair has strictly negative covariance at every common positive activity on the subdivided graph.
+If the longest replacement path has length at most five times the shortest, or the replacement paths have at most two distinct lengths, every pair has strictly negative covariance at every common positive activity on the subdivided graph.
 
 At arbitrary positive activities on a subdivision, two distinct edges have strictly negative covariance if they belong to the same replacement path or if their paths correspond to incident or parallel cube edges.
 
@@ -86,6 +86,12 @@ These follow by substituting \((u,v)=(p+q/2,q/2)\) and \((p/2,q+p/2)\), respecti
 
 Zero boxes means the original coefficients already give nonnegativity. The verifier counts the leaves for each other degree.
 
+## Two background activities
+
+For a skew pair, let each background edge have either activity \(a\) or activity \(b\). Swapping the labels lets us give the last edge activity \(b\), leaving \(2^9=512\) assignments, including a common activity. For each assignment and each homogeneous part of degree \(d<12\), collect monomials into a bivariate polynomial \(P_d(a,b)=\sum_{k=0}^d c_k a^k b^{d-k}\).
+
+When \(a\ge b>0\), write \(a/b=1+z\) with \(z\ge0\). The coefficient of \(z^j\) in \(P_d(a,b)/b^d\) is \(\sum_{k\ge j}c_k\binom{k}{j}\). For \(b\ge a>0\) the same substitution uses the reversed coefficients. Integer coefficient checks give nonnegativity in both regions. The shift is needed only for two assignments in degree ten and 46 assignments in degree eleven. The degree-twelve square remains nonnegative after substitution, and the degree-four part is strictly positive, so the Rayleigh difference is strictly positive.
+
 ## Subdividing the edges
 
 Start with independent edge selections on the subdivision, with probabilities \(r_i=x_i/(1+x_i)\), then condition on the selected set being a forest. For a path \(P\) replacing a cube edge, let \(Y_P\) indicate that every edge on it was selected, and put \(t_P=\prod_{i\in P}r_i\). A cycle in the subdivision uses entire replacement paths. Consequently the vector \(Y\) under the conditioned law is a weighted forest on the cube with effective activities
@@ -116,6 +122,8 @@ For the common-activity assertion, put \(r=x/(1+x)\) and let \(a,b\) be the shor
 \]
 
 The theorem applies to every marked pair of effective edges in either case.
+
+If the replacement paths have at most two lengths, their effective activities have at most two values at each common activity. The theorem then applies at every ratio between those values.
 
 ## Relation to earlier work
 
