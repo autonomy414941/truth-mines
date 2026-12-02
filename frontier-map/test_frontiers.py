@@ -11,7 +11,9 @@ from unittest.mock import patch
 
 import build
 import frontiers
+import landscape
 import refresh
+import venues
 
 
 def _write_csv(path: Path, fieldnames, rows):
@@ -470,6 +472,102 @@ class DriftDetectionTests(unittest.TestCase):
         self.assertEqual(flipped[0]["drift_hits"], "1")
         self.assertIn("PALOMAR-2026-11-30-000001", flipped[0]["drift_latest_url"])
 
+        # 4. Bug B regression: advancing curated latest_date past prior drift_checked_at resets stale 'current' even when drift_latest_date is empty.
+        bumped_entry = self._entry(latest_date="2026-12-01")
+        stale_current_prior = [
+            {
+                "id": bumped_entry.id,
+                "drift_status": "current",
+                "drift_hits": "0",
+                "drift_latest_date": "",
+                "drift_latest_title": "",
+                "drift_latest_url": "",
+                "drift_checked_at": "2026-11-20T06:00:00Z",
+            }
+        ]
+        reset_rows = frontiers.check_frontiers_drift(
+            [bumped_entry],
+            run_live=False,
+            previous_rows=stale_current_prior,
+        )
+        self.assertEqual(reset_rows[0]["drift_status"], "not_checked")
+        self.assertEqual(reset_rows[0]["drift_checked_at"], "")
+
+        # Same-day check (latest_date == prior_checked_at[:10]) preserves 'current'.
+        same_day_entry = self._entry(latest_date="2026-11-20")
+        kept_rows = frontiers.check_frontiers_drift(
+            [same_day_entry],
+            run_live=False,
+            previous_rows=stale_current_prior,
+        )
+        self.assertEqual(kept_rows[0]["drift_status"], "current")
+        self.assertEqual(kept_rows[0]["drift_checked_at"], "2026-11-20T06:00:00Z")
+
+    def test_live_drift_accepts_venue_fetch_result_fallbacks_zenodo_and_hexagon(self):
+        entry = self._entry(
+            latest_date="2024-08-29",
+            primary_source_url="https://arxiv.org/abs/2408.16503",
+        )
+        now = datetime.datetime(2026, 12, 2, 12, 0, tzinfo=datetime.timezone.utc)
+        health = {}
+
+        # OpenAlex 429 -> Crossref fallback_ok with zero hits still confirms 'current' (not 'incomplete').
+        current_rows = frontiers.check_frontiers_drift(
+            [entry],
+            run_live=True,
+            openalex_fetcher=lambda _q, _d: venues.VenueFetchResult("fallback_ok", "crossref", [], "OpenAlex HTTP 429"),
+            arxiv_fetcher=lambda _q, _d: venues.VenueFetchResult("ok", "datacite", [], ""),
+            zenodo_fetcher=lambda _q, _d: venues.VenueFetchResult("ok", "zenodo", [], ""),
+            hexagon_fetcher=lambda _q, _d: venues.VenueFetchResult("ok", "hexagon", [], ""),
+            venue_health_out=health,
+            now=now,
+        )
+        self.assertEqual(current_rows[0]["drift_status"], "current")
+        self.assertEqual(health["drift_openalex"]["status"], "fallback_ok")
+        self.assertEqual(health["drift_openalex"]["backend"], "crossref")
+
+        # HexagonMath and Zenodo hits trigger drift_detected and deduplicate shared arXiv IDs.
+        hit_rows = frontiers.check_frontiers_drift(
+            [entry],
+            run_live=True,
+            openalex_fetcher=lambda _q, _d: venues.VenueFetchResult("ok", "openalex", [], ""),
+            arxiv_fetcher=lambda _q, _d: venues.VenueFetchResult("ok", "datacite", [], ""),
+            zenodo_fetcher=lambda _q, _d: venues.VenueFetchResult(
+                "ok",
+                "zenodo",
+                [
+                    {
+                        "venue": "zenodo",
+                        "title": "Lean 4 verification of R(5,5) bound",
+                        "url": "https://doi.org/10.5281/zenodo.99999999",
+                        "date": "2026-11-30",
+                        "extra_urls": ["https://arxiv.org/abs/2611.55555"],
+                    }
+                ],
+                "",
+            ),
+            hexagon_fetcher=lambda _q, _d: venues.VenueFetchResult(
+                "ok",
+                "hexagon",
+                [
+                    {
+                        "venue": "hexagon",
+                        "title": "Formalized R(5,5) bound on HexagonMath",
+                        "url": "https://hexagonmath.org/abs/2611.00088v1",
+                        "date": "2026-12-01",
+                        "extra_urls": ["https://arxiv.org/abs/2611.55555"],
+                    }
+                ],
+                "",
+            ),
+            now=now,
+        )
+        self.assertEqual(hit_rows[0]["drift_status"], "drift_detected")
+        # Shared arXiv ID 2611.55555 deduplicates Zenodo + Hexagon into 1 hit, preferring newer 2026-12-01 date.
+        self.assertEqual(hit_rows[0]["drift_hits"], "1")
+        self.assertEqual(hit_rows[0]["drift_latest_date"], "2026-12-01")
+        self.assertEqual(hit_rows[0]["drift_latest_url"], "https://hexagonmath.org/abs/2611.00088v1")
+
     def test_fetchers_construct_expected_queries_and_respect_arxiv_pause(self):
         seen_urls = []
         seen_headers = []
@@ -502,6 +600,8 @@ class DriftDetectionTests(unittest.TestCase):
 
         def fake_arxiv_get(url, _headers, _timeout):
             arxiv_urls.append(url)
+            if "api.datacite.org" in url:
+                return venues.HttpResponse(status=503, body="unavailable")
             return """<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <entry>
@@ -515,9 +615,11 @@ class DriftDetectionTests(unittest.TestCase):
         self.assertEqual(len(arxiv_hits), 1)
         self.assertEqual(arxiv_hits[0].url, "https://arxiv.org/abs/2611.12345")
         self.assertEqual(arxiv_hits[0].date, "2026-11-15")
-        self.assertIn("all%3A%22R%285%2C5%29%22", arxiv_urls[0])
+        self.assertIn("api.datacite.org/dois", arxiv_urls[0])
+        self.assertIn("prefix=10.48550", arxiv_urls[0])
+        self.assertIn("all%3A%22R%285%2C5%29%22", arxiv_urls[1])
 
-        # Multiple entries enforce pause >= 3.1s between arXiv requests.
+        # Multiple entries enforce pause >= 3.1s between arXiv requests when sleep is supplied.
         e1 = self._entry(id="f1", watch_query="query one")
         e2 = self._entry(id="f2", watch_query="query two")
         pauses = []
@@ -676,12 +778,15 @@ class RefreshAndEndToEndTests(unittest.TestCase):
             self.assertTrue(dry["changed"])
             self.assertIn("famous-frontiers.csv", dry["changed_files"])
             self.assertIn("excluded-and-claims.csv", dry["changed_files"])
+            self.assertIn("landscape.csv", dry["changed_files"])
             self.assertFalse((out / "famous-frontiers.csv").exists())
 
             first = refresh.refresh(mode="ours-only", out_dir=out, runner=quiet_runner)
             self.assertTrue(first["changed"])
             self.assertTrue((out / "famous-frontiers.csv").is_file())
             self.assertTrue((out / "excluded-and-claims.csv").is_file())
+            self.assertTrue((out / "landscape.csv").is_file())
+            self.assertEqual(len(build.read_csv(out / "landscape.csv")), 30)
             self.assertEqual(list(build.read_csv(out / "targets.csv")[0].keys()), list(build.TARGET_FIELDS))
 
             second = refresh.refresh(mode="ours-only", out_dir=out, runner=quiet_runner)
@@ -700,6 +805,7 @@ class RefreshAndEndToEndTests(unittest.TestCase):
             _write_csv(out / "excluded-and-claims.csv", frontiers.EXCLUDED_CLAIMS_FIELDS, [_sample_excluded_row()])
             valid_famous = {**_sample_famous_row(), "local_status": "", "drift_status": "current", "drift_hits": "0", "drift_latest_date": "", "drift_latest_title": "", "drift_latest_url": "", "drift_checked_at": "2026-12-01T15:00:00Z"}
             _write_csv(out / "famous-frontiers.csv", frontiers.FAMOUS_DATA_FIELDS, [valid_famous])
+            landscape.write_landscape_csv(out / "landscape.csv", landscape.build_landscape_rows(famous_rows=[valid_famous]))
 
             def good_drift_runner(cmd, check=True):
                 self.assertIn("--ours-only", cmd)

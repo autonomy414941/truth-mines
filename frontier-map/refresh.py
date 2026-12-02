@@ -29,6 +29,8 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 from frontiers import EXCLUDED_CLAIMS_FIELDS, FAMOUS_DATA_FIELDS
+from landscape import COVERAGE_TIERS, LANDSCAPE_FIELDS
+from venues import ALL_MATH_ARXIV_CATEGORIES
 
 BUILD_SCRIPT = HERE / "build.py"
 DEFAULT_OUT = HERE / "data"
@@ -47,11 +49,12 @@ EXPECTED_HEADERS = {
     "repositories.csv": ["name", "created", "stars", "description", "kind"],
     "famous-frontiers.csv": list(FAMOUS_DATA_FIELDS),
     "excluded-and-claims.csv": list(EXCLUDED_CLAIMS_FIELDS),
+    "landscape.csv": list(LANDSCAPE_FIELDS),
 }
 
 REQUIRED_BY_MODE = {
-    "ours-only": ("sources.csv", "totals.csv", "ours.csv", "recall.csv", "famous-frontiers.csv", "excluded-and-claims.csv"),
-    "drift-only": ("sources.csv", "totals.csv", "ours.csv", "recall.csv", "famous-frontiers.csv", "excluded-and-claims.csv"),
+    "ours-only": ("sources.csv", "totals.csv", "ours.csv", "recall.csv", "famous-frontiers.csv", "excluded-and-claims.csv", "landscape.csv"),
+    "drift-only": ("sources.csv", "totals.csv", "ours.csv", "recall.csv", "famous-frontiers.csv", "excluded-and-claims.csv", "landscape.csv"),
     "mentions-only": ("sources.csv", "totals.csv", "ours.csv", "recall.csv"),
     "fast": tuple(EXPECTED_HEADERS.keys()),
     "full": tuple(EXPECTED_HEADERS.keys()),
@@ -63,7 +66,9 @@ def build_command(
     out_dir: Path,
     days: int = 30,
     repositories: int = 40,
-    stackexchange_limit: int = 100,
+    stackexchange_limit: int = 200,
+    mathse_limit: int = 100,
+    mentions_limit: int | None = None,
     cache: Path | None = None,
     oma_cache: Path | None = None,
 ) -> list[str]:
@@ -79,6 +84,8 @@ def build_command(
         cmd += ["--ours-only", "--drift"]
     elif mode == "mentions-only":
         cmd.append("--mentions-only")
+        if mentions_limit is not None:
+            cmd += ["--mentions-limit", str(mentions_limit)]
     elif mode == "fast":
         cmd += [
             "--days", str(days),
@@ -87,6 +94,7 @@ def build_command(
             "--targets",
             "--external-targets",
             "--stackexchange-limit", str(stackexchange_limit),
+            "--mathse-limit", str(mathse_limit),
             "--sources",
         ]
     elif mode == "full":
@@ -97,10 +105,13 @@ def build_command(
             "--targets",
             "--external-targets",
             "--stackexchange-limit", str(stackexchange_limit),
+            "--mathse-limit", str(mathse_limit),
             "--mentions",
             "--drift",
             "--sources",
         ]
+        if mentions_limit is not None:
+            cmd += ["--mentions-limit", str(mentions_limit)]
     else:
         raise ValueError(f"Unsupported refresh mode: {mode}")
     return cmd
@@ -140,8 +151,25 @@ def validate_staging(staging_dir: Path, mode: str) -> list[str]:
                     except ValueError:
                         errors.append(f"Non-integer value in totals.csv for {row[0]!r}: {row[1]!r}")
                         break
+                elif filename == "landscape.csv":
+                    if len(row) != len(LANDSCAPE_FIELDS):
+                        errors.append(f"Malformed row in landscape.csv: {row!r}")
+                        break
+                    if row[-1] not in COVERAGE_TIERS:
+                        errors.append(f"Invalid coverage_tier in landscape.csv for {row[0]!r}: {row[-1]!r}")
+                        break
+                    for raw_count in row[2:-1]:
+                        try:
+                            int(raw_count)
+                        except ValueError:
+                            errors.append(f"Non-integer count in landscape.csv for {row[0]!r}: {raw_count!r}")
+                            break
             if filename in ("sources.csv", "totals.csv") and row_count == 0:
                 errors.append(f"Empty data file: {filename}")
+            if filename == "landscape.csv" and row_count != len(ALL_MATH_ARXIV_CATEGORIES):
+                errors.append(
+                    f"Expected {len(ALL_MATH_ARXIV_CATEGORIES)} field rows in landscape.csv, got {row_count}"
+                )
     return errors
 
 
@@ -172,7 +200,9 @@ def refresh(
     out_dir: Path = DEFAULT_OUT,
     days: int = 30,
     repositories: int = 40,
-    stackexchange_limit: int = 100,
+    stackexchange_limit: int = 200,
+    mathse_limit: int = 100,
+    mentions_limit: int | None = None,
     cache: Path | None = None,
     oma_cache: Path | None = None,
     dry_run: bool = False,
@@ -193,6 +223,8 @@ def refresh(
             days=days,
             repositories=repositories,
             stackexchange_limit=stackexchange_limit,
+            mathse_limit=mathse_limit,
+            mentions_limit=mentions_limit,
             cache=cache,
             oma_cache=oma_cache,
         )
@@ -221,8 +253,12 @@ def main() -> int:
     parser.add_argument("--days", type=int, default=30, help="Length of the collection comparison window in days.")
     parser.add_argument("--repositories", type=int, default=40, metavar="N",
                         help="Number of top starred recent Lean repositories to fetch.")
-    parser.add_argument("--stackexchange-limit", type=int, default=100, metavar="N",
-                        help="Maximum number of top unaccepted MathOverflow questions to include.")
+    parser.add_argument("--stackexchange-limit", type=int, default=200, metavar="N",
+                        help="Maximum number of top unaccepted MathOverflow questions from stackexchange.json to include.")
+    parser.add_argument("--mathse-limit", type=int, default=100, metavar="N",
+                        help="Maximum number of top unaccepted Math.SE questions from stackexchange.json to include.")
+    parser.add_argument("--mentions-limit", type=int, default=None, metavar="N",
+                        help="Optional cap on search keys refreshed during mentions-only or full runs.")
     parser.add_argument("--cache", type=Path, default=None, help="Cache path for google-deepmind/formal-conjectures.")
     parser.add_argument("--oma-cache", type=Path, default=None, help="Cache path for lefttosolve2/open-math-agents.")
     parser.add_argument("--dry-run", action="store_true",
@@ -234,6 +270,8 @@ def main() -> int:
         days=args.days,
         repositories=args.repositories,
         stackexchange_limit=args.stackexchange_limit,
+        mathse_limit=args.mathse_limit,
+        mentions_limit=args.mentions_limit,
         cache=args.cache,
         oma_cache=args.oma_cache,
         dry_run=args.dry_run,

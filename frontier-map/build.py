@@ -13,28 +13,28 @@ The map watches five places, and every figure it writes belongs to one of them.
    --targets it reads every open pull request with the files it touches and writes targets.csv:
    each open statement with the number of open pull requests aimed at its file, open issues,
    external overrides, and local_status overlay. With --external-targets it also tracks
-   non-Formal-Conjectures open-problem collections from lefttosolve2/open-math-agents (extra.json,
-   curated conjectures, and top unaccepted MathOverflow questions) and recent arXiv math open
-   problems, and writes collections.csv and external-targets.csv.
+   non-Formal-Conjectures collections from lefttosolve2/open-math-agents (extra.json, extra2.json,
+   curated.json, stackexchange.json, statements.json, placeholders.json, elsewhere_cleared.json),
+   AIM Problem Lists, live MathOverflow open-problems, HexagonMath, Kourovka edition status, and
+   recent arXiv open problems across all 30 non-GM/non-HO math.* categories via OAI-PMH (with
+   DataCite fallback), and writes collections.csv and external-targets.csv.
 2. New Lean repositories on GitHub. With --repositories N it lists the N repositories created in
    the window that have the most stars, and marks copies of other repositories and software.
-3. Two registries of solved problems. With --sources it asks GitHub and the Palomar registry how
+3. Registries of solved problems. With --sources it asks GitHub and the Palomar registry how
    much they hold.
-4. Curated flagship inner frontiers and local exclusions/claims. The builder validates
-   famous-frontiers.csv and excluded-and-claims.csv, writes data/famous-frontiers.csv and
-   data/excluded-and-claims.csv, overlays local_status on targets.csv, external-targets.csv, and
-   data/famous-frontiers.csv, and checks local mentions/flips signals. With --drift it also checks
-   OpenAlex and arXiv for works strictly newer than each frontier's latest_date.
+4. Curated flagship inner frontiers, local exclusions/claims, and 30-field coverage. The builder
+   validates famous-frontiers.csv and excluded-and-claims.csv, writes data/famous-frontiers.csv,
+   data/excluded-and-claims.csv, and data/landscape.csv (coverage and blind spots across all 30
+   canonical math.* fields), overlays local_status on targets.csv, external-targets.csv, and
+   data/famous-frontiers.csv, and checks local mentions/flips signals. With --drift it checks
+   OpenAlex (with Crossref fallback), DataCite/arXiv, Zenodo, and HexagonMath for works strictly
+   newer than each frontier's latest_date.
 5. This library's own questions. The builder reads them from the Lean sources and writes
-   ours.csv. With --mentions it searches public venues for their `search_keys` and writes
-   mentions.csv and mention-coverage.csv. A failed search keeps its previous links and records
-   the failure beside the results from other searches. Use --mentions-only to refresh outside links
-   and coverage, or --ours-only for a zero-network refresh of ours.csv, curated frontiers,
-   exclusions, local_status overlays, and recall.csv.
+   ours.csv. With --mentions it searches public venues for their `search_keys` (optionally capped
+   per run with --mentions-limit) and writes mentions.csv and mention-coverage.csv.
 
-sources.csv gives the headline figures of the five places. missed-cases.csv lists events that
-this project once failed to notice; the builder checks which of them the map now shows and
-writes the answer to recall.csv. The steps that search GitHub need a signed-in `gh`.
+sources.csv gives headline figures and explicit venue health rows. missed-cases.csv lists events
+that this project once failed to notice; the builder writes recall results to recall.csv.
 """
 import argparse
 import collections
@@ -68,6 +68,38 @@ from frontiers import (
     write_excluded_and_claims_csv,
     write_famous_frontiers_csv,
 )
+from landscape import (
+    LANDSCAPE_FIELDS,
+    build_landscape_rows,
+    count_hexagon_works_by_field,
+    write_landscape_csv,
+)
+from venues import (
+    AIMPL_COLLECTION,
+    AIMPL_SOURCE_REGISTRY,
+    ALL_MATH_ARXIV_CATEGORIES,
+    ARXIV_COLLECTION,
+    ARXIV_MAX_ENTRIES,
+    ARXIV_OPEN_PROBLEM_RE,
+    ARXIV_SOLVED_OR_SURVEY_ABSTRACT_RE,
+    ARXIV_SOLVED_OR_SURVEY_TITLE_RE,
+    ARXIV_SOURCE_REGISTRY,
+    ARXIV_STILL_OPEN_RE,
+    ARXIV_WINDOW_DAYS,
+    HEXAGON_COLLECTION,
+    HEXAGON_SOURCE_REGISTRY,
+    LIVE_MO_COLLECTION,
+    LIVE_MO_SOURCE_REGISTRY,
+    VenueFetchResult,
+    arxiv_poses_open_problem,
+    fetch_aimpl_lists,
+    fetch_arxiv_recent_open_problems,
+    fetch_erdos_problems_yaml,
+    fetch_hexagon_works,
+    fetch_kourovka_status,
+    fetch_mathoverflow_open_problems,
+    normalize_arxiv_math_category,
+)
 
 UPSTREAM = "https://github.com/google-deepmind/formal-conjectures"
 OPEN, SOLVED = "research open", "research solved"
@@ -80,6 +112,10 @@ REGISTRY = "lefttosolve2/open-math-agents"
 OMA_UPSTREAM = f"https://github.com/{REGISTRY}.git"
 OMA_SPARSE_PATHS = (
     "/data/extra.json",
+    "/data/extra2.json",
+    "/data/statements.json",
+    "/data/placeholders.json",
+    "/data/elsewhere_cleared.json",
     "/data/settled_elsewhere.json",
     "/data/settled_elsewhere/",
     "/data/status_overrides.json",
@@ -98,7 +134,7 @@ ERDOS_SETTLED_PREFIXES = (
     "not disprovable",
     "independent",
 )
-STATUS_PRIORITY = {"solved": 3, "claimed": 2}
+STATUS_PRIORITY = {"solved": 3, "claimed": 2, "placeholder": 1}
 MIRROR = re.compile(r"\bmirror of\b|\bcopy of\b|\bextracted from\b|\bpreserved exactly\b|\bas released on\b"
                     r"|[’']s claimed proof\b", re.I)
 SOFTWARE = re.compile(r"\bcompiler\b|\bCPython\b|\bgenerate .* code\b|\btranslate \w+ functions\b"
@@ -110,89 +146,45 @@ TARGET_FIELDS = TARGET_BASE_FIELDS + ("local_status",)
 EXTERNAL_TARGET_BASE_FIELDS = ("id", "collection", "title", "area", "url", "oma_override", "source_registry")
 EXTERNAL_TARGET_FIELDS = EXTERNAL_TARGET_BASE_FIELDS + ("local_status",)
 COLLECTION_FIELDS = ("collection", "registry", "formalized", "open_count", "claimed_or_solved", "unflagged_open", "link")
-DEFAULT_STACKEXCHANGE_LIMIT = 100
+DEFAULT_STACKEXCHANGE_LIMIT = 200
+DEFAULT_MATHSE_LIMIT = 100
+EXTRA2_ARXIV_LIMIT = 300
+HEXAGON_OPEN_LIMIT = 100
+OMA_OEIS_COLLECTION = "OEIS conjectures (not formalized)"
+OMA_EXTRA2_ARXIV_COLLECTION = "arXiv abstracts (not formalized)"
+MATHSE_TOP_COLLECTION = "Math.SE (top open)"
 OMA_OPEN_PR_MAX_PAGES = 10
 ARXIV_API_URL = "https://export.arxiv.org/api/query"
-ARXIV_COLLECTION = "arXiv recent open problems"
-ARXIV_SOURCE_REGISTRY = "arxiv.org"
-ARXIV_CATEGORIES = ("math.CO", "math.GR", "math.NT", "math.MG", "math.AC", "math.RA", "math.GT")
-ARXIV_WINDOW_DAYS = 45
+ARXIV_CATEGORIES = tuple(ALL_MATH_ARXIV_CATEGORIES.keys())
 ARXIV_MAX_RESULTS_PER_CATEGORY = 150
-ARXIV_MAX_ENTRIES = 160
 ARXIV_REQUEST_PAUSE = 3.1  # arXiv API ToU: at most one request every 3 seconds
 ARXIV_RETRY_WAIT = 5.0
 ARXIV_ATOM_NS = {
     "atom": "http://www.w3.org/2005/Atom",
     "arxiv": "http://arxiv.org/schemas/atom",
 }
-ARXIV_OPEN_PROBLEM_RE = re.compile(
-    r"\b(conjectures?|open problems?|open questions?|we ask whether|it remains open)\b",
-    re.I,
-)
-_ARXIV_CONJ_NP = (
-    r"(?:(?!\b(?:that|if|whether|when|where|assuming|under|motivated|inspired|related|toward|towards|conditional|modulo)\b)"
-    r"[^\s.!?;:,()]+[\s,]+){0,10}?"
-)
-_ARXIV_TARGET_NOUN = r"(?:conjectures?(?:~?\d+|~?[A-Z]\b)?|open\s+(?:problems?|questions?))"
-_ARXIV_SOLVE_BASE = r"(?:prove|reprove|disprove|resolve|settle|refute|confirm|establish|verify|solve|answer|falsify|validate|violate|deduce)"
-_ARXIV_SOLVE_3SG = r"(?:proves|reproves|disproves|resolves|settles|refutes|confirms|establishes|verifies|solves|answers|falsifies|validates|violates|deduces)"
-_ARXIV_SOLVE_ING = r"(?:proving|reproving|disproving|resolving|settling|refuting|confirming|establishing|verifying|solving|answering|falsifying|validating|violating|deducing)"
-ARXIV_SOLVED_OR_SURVEY_TITLE_RE = re.compile(
-    r"\b(?:disproof|refutation|counterexamples?)\s+(?:of|to)\b"
-    r"|^\s*(?:a\s+|an\s+|on\s+(?:a|the)\s+)?(?:[a-z0-9-]+\s+){0,3}(?:proof|resolution|solution)\s+(?:of|to)\b"
-    r"|\b(?:proof|resolution|solution)\s+(?:of|to)\b.*\b(?:conjectures?|problems?|questions?|hypothes(?:is|es))\b"
-    r"|\bfailure\s+of\b.*\b(?:conjectures?|hypothes(?:is|es))\b"
-    r"|\b(?:conjectures?|problems?|questions?|hypothes(?:is|es))\b.*\b(?:is|are)\s+(?:true|false)\s*[.?!]?\s*$"
-    r"|\bsurvey\b",
-    re.I,
-)
-ARXIV_SOLVED_OR_SURVEY_ABSTRACT_RE = re.compile(
-    rf"\b(?:"
-    rf"(?:we\s+(?:(?:also|further|here|first|then|explicitly|completely|fully|partially)\s+)?{_ARXIV_SOLVE_BASE}"
-    rf"|and\s+(?:also\s+|further\s+|completely\s+|fully\s+)?{_ARXIV_SOLVE_BASE}"
-    rf"|(?<!\bthat\s){_ARXIV_SOLVE_3SG}"
-    rf"|(?<!\btoward\s)(?<!\btowards\s){_ARXIV_SOLVE_ING}"
-    rf"|(?<!\bto\s)(?<!\bnot\s)(?<!\bwould\s)(?<!\bcould\s)(?<!\bmay\s)(?<!\bmight\s)(?<!\bcan\s)"
-    rf"(?:disprove|refute|settle|resolve|falsify|violate))\s+{_ARXIV_CONJ_NP}{_ARXIV_TARGET_NOUN}"
-    rf"|(?<!['’]s\s)(?<!\brecent\s)(?<!\bcelebrated\s)"
-    rf"(?:counterexamples?|proof|disproof|resolution|solution|refutation|verification|(?:affirmative|negative)\s+answers?)"
-    rf"\s+(?:of|to)\s+{_ARXIV_CONJ_NP}{_ARXIV_TARGET_NOUN}"
-    rf"|(?:we\s+(?:also\s+|first\s+|then\s+)?(?:show|prove|demonstrate)\s+that\s+|(?:so|hence|thus)\s+|in\s+other\s+words,\s+|main\s+result[^.!?;]{{0,40}}\bis\s+that\s+)"
-    rf"{_ARXIV_CONJ_NP}conjectures?\s+{_ARXIV_CONJ_NP}(?:is\s+(?:true|false)|are\s+(?:true|false)|holds?|fails?|does\s+not\s+hold)"
-    rf"|(?:was|remained|has\s+been)\s+(?:left\s+as\s+)?an?\s+open\s+(?:problem|question)"
-    rf"|in\s+this\s+survey|this\s+(?:is\s+a\s+|paper\s+is\s+a\s+)?survey"
-    rf"|the\s+survey\s+(?:features|presents|reviews|covers|discusses|gives|provides|summarizes)"
-    rf")\b",
-    re.I,
-)
-ARXIV_STILL_OPEN_RE = re.compile(
-    r"\b(?:"
-    r"we\s+(?:also\s+|further\s+)?ask\s+(?:whether|if)"
-    r"|we\s+(?:also\s+|further\s+)?conjecture\b"
-    r"|and\s+conjecture\s+(?:that|a\b|an\b|the\b)"
-    r"|lead(?:s|ing)?\s+us\s+to\s+conjecture\b"
-    r"|(?:leads?\s+to|motivate[sd]?)\s+(?:a\s+|an\s+|several\s+|some\s+)?(?:[a-z0-9-]+\s+){0,3}conjectures?"
-    r"|(?:formulate|pose|propose|raise|introduce|state|put\s+forward)\s+"
-    r"(?:as\s+a\s+conjecture|(?:and\s+[^.!?;]{1,40}\s+)?"
-    r"(?:a\s+|an\s+|several\s+|some\s+|two\s+|three\s+|various\s+|the\s+following\s+)?"
-    r"(?:(?:new|further|related|natural|open|strengthened|generalized|modified|revised)\s+)*"
-    r"(?:conjectures?|open\s+(?:problems?|questions?)))"
-    r"|(?:new|the\s+following)\s+(?:conjectures?|open\s+(?:problems?|questions?))"
-    r"|remains?\s+open"
-    r"|open\s+(?:problems?|questions?)\s+(?:are\s+(?:raised|presented|posed|discussed|formulated|suggested|stated|listed)|remain)"
-    r"|(?:present|raise|pose|list|discuss|include|end\s+with|conclude\s+with)\s+"
-    r"(?:a\s+|an\s+|some\s+|several\s+|numerous\s+|many\s+|further\s+)?open\s+(?:problems?|questions?)"
-    r")\b",
-    re.I,
-)
 PALOMAR_ARXIV_ID_RE = re.compile(r"\barxiv\s*[:._/-]\s*(\d{4}\.\d{4,5})(?!\d)", re.I)
 COLLECTION_LINKS = {
     "google-deepmind/formal-conjectures": UPSTREAM,
     "Erdős Problems (not formalized)": "https://www.erdosproblems.com",
     "Open Problem Garden": "https://www.openproblemgarden.org",
     "Wikipedia list (not formalized)": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics",
+    "Wikipedia (not formalized)": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics",
     "MathOverflow (top open)": "https://mathoverflow.net/questions/tagged/open-problems",
+    "MathOverflow (not formalized)": "https://mathoverflow.net/questions/tagged/open-problems",
+    LIVE_MO_COLLECTION: "https://mathoverflow.net/questions/tagged/open-problems",
+    MATHSE_TOP_COLLECTION: "https://math.stackexchange.com/questions/tagged/open-problems",
+    "Mathematics Stack Exchange (not formalized)": "https://math.stackexchange.com/questions/tagged/open-problems",
+    OMA_OEIS_COLLECTION: "https://oeis.org",
+    OMA_EXTRA2_ARXIV_COLLECTION: "https://arxiv.org/list/math/recent",
     ARXIV_COLLECTION: "https://arxiv.org/list/math/recent",
+    AIMPL_COLLECTION: "http://aimpl.org/",
+    HEXAGON_COLLECTION: "https://hexagonmath.org",
+    "Open problems of Krzysztof Burdzy": "https://sites.math.washington.edu/~burdzy/open_mathjax.php",
+    "Open problems in information theory (gokhanmergen)": "https://github.com/gokhanmergen/information-theory-problems",
+    "Conjectures of Luc Gillibert": "https://github.com/Gillibert/ConjecturesGillibert",
+    "AI Science Tracker (Marcello Pichini)": f"https://github.com/{REGISTRY}",
+    "Literature (not formalized)": f"https://github.com/{REGISTRY}",
 }
 
 
@@ -274,14 +266,16 @@ def questions():
     """Read the library's named questions from the Lean sources, with whether a theorem settles each."""
     sources = {path: path.read_text(encoding="utf-8") for path in sorted((ROOT / "TruthMines").rglob("*.lean"))}
     everything = "\n".join(sources.values())
+    settled_map = {}
+    for m in re.finditer(r"^\s*theorem\s+\S+\s*:\s*(¬\s*)?([^\s:]+)\s*:=", everything, re.M):
+        settled_map.setdefault(m.group(2), bool(m.group(1)))
     found = []
     for text in sources.values():
         for match in QUESTION.finditer(text):
             name = match["name"]
             spaces = re.findall(r"^namespace\s+(\S+)", text[:match.start()], re.M)
             statement = re.sub(r"\s+", " ", (match["doc"] or "").strip().split("\n\n")[0]).replace("`", "")
-            settled = re.search(rf"^\s*theorem\s+\S+\s*:\s*(¬\s*)?{re.escape(name)}\s*:=", everything, re.M)
-            status = "Open" if not settled else "Refuted" if settled[1] else "Proved"
+            status = "Open" if name not in settled_map else ("Refuted" if settled_map[name] else "Proved")
             keys = re.findall(r'"([^"]*)"', match["attributes"].split("search_keys", 1)[1]) if "search_keys" in match["attributes"] else []
             found.append({"question": ".".join(spaces[-1:] + [name]), "statement": statement, "in_library": status, "keys": keys})
     return sorted(found, key=lambda q: q["question"])
@@ -441,8 +435,35 @@ def load_oma_status_overrides(oma_cache=None):
             return []
 
 
+def load_oma_elsewhere_cleared(oma_cache=None):
+    """Load overturned false-positive solved-elsewhere IDs from data/elsewhere_cleared.json."""
+    if oma_cache is None:
+        return set()
+    cleared_path = Path(oma_cache) / "data" / "elsewhere_cleared.json"
+    if not cleared_path.is_file():
+        return set()
+    try:
+        payload = json.loads(cleared_path.read_text(encoding="utf-8"))
+    except Exception:
+        return set()
+    entries = payload.get("entries") if isinstance(payload, dict) and "entries" in payload else payload
+    cleared = set()
+    if isinstance(entries, dict):
+        for key in entries:
+            norm = _normalize_decl(key)
+            if norm:
+                cleared.add(norm)
+    elif isinstance(entries, list):
+        for item in entries:
+            raw = item.get("id") if isinstance(item, dict) else item
+            norm = _normalize_decl(raw)
+            if norm:
+                cleared.add(norm)
+    return cleared
+
+
 def load_oma_settled_elsewhere(oma_cache=None):
-    """Load already-settled problem IDs from local OMA data/settled_elsewhere.json and data/settled_elsewhere/*.json."""
+    """Load settled-elsewhere IDs from OMA, subtracting overturned entries in elsewhere_cleared.json."""
     if oma_cache is None:
         return set()
     data_dir = Path(oma_cache) / "data"
@@ -472,7 +493,60 @@ def load_oma_settled_elsewhere(oma_cache=None):
                 norm = _normalize_decl(raw)
                 if norm:
                     settled.add(norm)
+
+    cleared_lower = {name.lower() for name in load_oma_elsewhere_cleared(oma_cache=oma_cache)}
+    if cleared_lower:
+        settled = {name for name in settled if name.lower() not in cleared_lower}
     return settled
+
+
+def load_oma_placeholders(oma_cache=None):
+    """Load Formal Conjectures declarations using placeholder answers from OMA data/placeholders.json."""
+    if oma_cache is None:
+        return set()
+    path = Path(oma_cache) / "data" / "placeholders.json"
+    if not path.is_file():
+        return set()
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return set()
+    if isinstance(payload, dict):
+        return {_normalize_decl(k) for k in payload if _normalize_decl(k)}
+    if isinstance(payload, list):
+        return {_normalize_decl(x) for x in payload if _normalize_decl(x)}
+    return set()
+
+
+def load_oma_statements(oma_cache=None):
+    """Load problem IDs that OMA already formalized in Lean 4 from data/statements.json."""
+    if oma_cache is None:
+        return set()
+    path = Path(oma_cache) / "data" / "statements.json"
+    if not path.is_file():
+        return set()
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return set()
+    if isinstance(payload, dict):
+        return {_normalize_decl(k).lower() for k in payload if _normalize_decl(k)}
+    if isinstance(payload, list):
+        return {_normalize_decl(x).lower() for x in payload if _normalize_decl(x)}
+    return set()
+
+
+def load_oma_extra2(oma_cache=None):
+    """Load OMA data/extra2.json when present in the local sparse checkout."""
+    if oma_cache is None:
+        return None
+    path = Path(oma_cache) / "data" / "extra2.json"
+    if not path.is_file():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
 
 
 def _normalize_decl(name):
@@ -871,12 +945,17 @@ def erdos_problem_status(entry):
 
 
 def _fetch_erdos_problems_yaml(url=ERDOS_PROBLEMS_URL, timeout=20):
+    if url == ERDOS_PROBLEMS_URL:
+        res = fetch_erdos_problems_yaml(timeout=timeout)
+        if res.status in ("ok", "fallback_ok") and res.items:
+            return str(res.items[0].get("yaml") or "")
+        raise RuntimeError(res.error or f"erdosproblems fetch failed ({res.status})")
     request = urllib.request.Request(url, headers={"User-Agent": "frontier-map-builder"})
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.read().decode("utf-8")
 
 
-def load_erdos_problem_statuses(erdos_cache=None, fetcher=None):
+def load_erdos_problem_statuses(erdos_cache=None, fetcher=None, venue_health_out=None):
     """Fetch teorth/erdosproblems data/problems.yaml, cache locally, and return {number: 'solved'|'claimed'}."""
     cached_text = None
     if erdos_cache is not None and Path(erdos_cache).is_file():
@@ -885,13 +964,26 @@ def load_erdos_problem_statuses(erdos_cache=None, fetcher=None):
         except Exception:
             cached_text = None
 
-    fetch = fetcher or _fetch_erdos_problems_yaml
     parsed = {}
     try:
-        yaml_text = fetch(ERDOS_PROBLEMS_URL)
+        if fetcher is not None:
+            yaml_text = fetcher(ERDOS_PROBLEMS_URL)
+            fetch_status, fetch_backend, fetch_err = "ok", "custom", ""
+        else:
+            res = fetch_erdos_problems_yaml()
+            if res.status not in ("ok", "fallback_ok") or not res.items:
+                raise RuntimeError(res.error or f"erdosproblems fetch failed ({res.status})")
+            yaml_text = str(res.items[0].get("yaml") or "")
+            fetch_status, fetch_backend, fetch_err = res.status, res.backend, res.error
         parsed = parse_erdos_problems_yaml(yaml_text)
         if not parsed:
             raise RuntimeError("Parsed zero entries from erdosproblems problems.yaml")
+        if venue_health_out is not None:
+            venue_health_out["erdosproblems"] = {
+                "status": fetch_status,
+                "backend": fetch_backend,
+                "error": fetch_err,
+            }
         if erdos_cache is not None:
             cache_path = Path(erdos_cache)
             cache_path.parent.mkdir(parents=True, exist_ok=True)
@@ -902,10 +994,22 @@ def load_erdos_problem_statuses(erdos_cache=None, fetcher=None):
             finally:
                 if tmp.exists():
                     tmp.unlink()
-    except Exception:
+    except Exception as exc:
         if cached_text:
             parsed = parse_erdos_problems_yaml(cached_text)
+            if venue_health_out is not None:
+                venue_health_out["erdosproblems"] = {
+                    "status": "stale_cache",
+                    "backend": "local_cache",
+                    "error": str(exc),
+                }
         else:
+            if venue_health_out is not None:
+                venue_health_out["erdosproblems"] = {
+                    "status": "error",
+                    "backend": "raw_github",
+                    "error": str(exc),
+                }
             return {}
 
     statuses = {}
@@ -927,8 +1031,10 @@ def oma_status_overrides(
     settled_names=None,
     erdos_statuses=None,
     erdos_cache=None,
+    placeholder_names=None,
+    cleared_names=None,
 ):
-    """Match open declarations against OMA overrides/proofs/settled_elsewhere/open PRs, Palomar, and erdosproblems."""
+    """Match open declarations against OMA overrides/proofs/settled_elsewhere/placeholders/open PRs, Palomar, and erdosproblems."""
     live_mode = entries is None
     if entries is None:
         entries = load_oma_status_overrides(oma_cache=oma_cache)
@@ -942,6 +1048,11 @@ def oma_status_overrides(
             settled_names = load_oma_settled_elsewhere(oma_cache=oma_cache)
         else:
             settled_names = ()
+    if placeholder_names is None:
+        if live_mode or oma_cache is not None:
+            placeholder_names = load_oma_placeholders(oma_cache=oma_cache)
+        else:
+            placeholder_names = ()
     if palomar_entries is None:
         if live_mode:
             palomar_entries = load_palomar_results(palomar_cache=palomar_cache)
@@ -958,9 +1069,16 @@ def oma_status_overrides(
         else:
             erdos_statuses = {}
 
+    cleared_lower = {_normalize_decl(p).lower() for p in (cleared_names or ()) if _normalize_decl(p)}
     normalized_proofs = {_normalize_decl(p) for p in proof_names if _normalize_decl(p)}
-    normalized_settled = {_normalize_decl(p) for p in settled_names if _normalize_decl(p)}
+    normalized_settled = {
+        _normalize_decl(p)
+        for p in settled_names
+        if _normalize_decl(p) and _normalize_decl(p).lower() not in cleared_lower
+    }
     normalized_settled_lower = {p.lower() for p in normalized_settled}
+    normalized_placeholders = {_normalize_decl(p) for p in placeholder_names if _normalize_decl(p)}
+    normalized_placeholders_lower = {p.lower() for p in normalized_placeholders}
     normalized_open_prs = {_normalize_decl(p) for p in open_pr_names if _normalize_decl(p)}
     normalized_open_prs_lower = {p.lower() for p in normalized_open_prs}
     palomar_theorems = _palomar_theorem_set(palomar_entries)
@@ -1002,6 +1120,9 @@ def oma_status_overrides(
 
         if norm_decl in normalized_open_prs or norm_decl.lower() in normalized_open_prs_lower:
             status_out = _prefer_status(status_out, "claimed")
+
+        if norm_decl in normalized_placeholders or norm_decl.lower() in normalized_placeholders_lower:
+            status_out = _prefer_status(status_out, "placeholder")
 
         stem = Path(r["path"]).stem
         source = r["source"]
@@ -1069,13 +1190,7 @@ def _normalize_arxiv_id(raw_id):
 
 def _arxiv_poses_open_problem(title, summary):
     """Return True when an arXiv abstract poses an open problem or conjecture without being a solution/survey."""
-    if not ARXIV_OPEN_PROBLEM_RE.search(summary):
-        return False
-    if ARXIV_SOLVED_OR_SURVEY_TITLE_RE.search(title):
-        return False
-    if ARXIV_SOLVED_OR_SURVEY_ABSTRACT_RE.search(summary) and not ARXIV_STILL_OPEN_RE.search(summary):
-        return False
-    return True
+    return arxiv_poses_open_problem(title, summary)
 
 
 def parse_arxiv_open_problems(xml_text, default_category="", cutoff=None):
@@ -1163,16 +1278,44 @@ def load_arxiv_open_problems(
     fetcher=None,
     fallback_rows=(),
     sleep=None,
+    venue_health_out=None,
 ):
-    """Fetch recent arXiv math papers posing open problems/conjectures across core categories."""
+    """Fetch recent arXiv math open-problem preprints via OAI-PMH + DataCite fallback (or custom Atom fetcher)."""
     if not categories:
         return []
     now_dt = now or datetime.datetime.now(datetime.timezone.utc)
     if now_dt.tzinfo is None:
         now_dt = now_dt.replace(tzinfo=datetime.timezone.utc)
+
+    # Production default path: arXiv OAI-PMH across all math.* categories with DataCite fallback.
+    if fetcher is None:
+        res = fetch_arxiv_recent_open_problems(
+            categories=categories,
+            days=days,
+            max_entries=max_entries,
+            now=now_dt,
+            classifier=_arxiv_poses_open_problem,
+            sleep=sleep,
+        )
+        if res.status in ("ok", "fallback_ok"):
+            if venue_health_out is not None:
+                venue_health_out["arxiv_recent"] = {
+                    "status": res.status,
+                    "backend": res.backend,
+                    "error": res.error,
+                }
+            return res.items
+        restored = _normalize_fallback_arxiv_rows(fallback_rows)
+        if venue_health_out is not None:
+            venue_health_out["arxiv_recent"] = {
+                "status": "stale_cache" if restored else res.status,
+                "backend": "stale_csv" if restored else res.backend,
+                "error": res.error,
+            }
+        return restored
+
     cutoff = now_dt - datetime.timedelta(days=days) if days and days > 0 else None
-    fetch = fetcher or _fetch_arxiv_feed
-    wait = sleep if sleep is not None else ((lambda _s: None) if fetcher is not None else time.sleep)
+    wait = sleep if sleep is not None else (lambda _s: None)
 
     per_category = []
     succeeded = 0
@@ -1191,7 +1334,7 @@ def load_arxiv_open_problems(
         parsed = None
         for attempt in range(2):
             try:
-                xml_text = fetch(url)
+                xml_text = fetcher(url)
                 parsed = parse_arxiv_open_problems(xml_text, default_category=cat, cutoff=cutoff)
                 break
             except Exception:
@@ -1202,7 +1345,17 @@ def load_arxiv_open_problems(
             succeeded += 1
 
     if succeeded == 0:
-        return _normalize_fallback_arxiv_rows(fallback_rows)
+        restored = _normalize_fallback_arxiv_rows(fallback_rows)
+        if venue_health_out is not None:
+            venue_health_out["arxiv_recent"] = {
+                "status": "stale_cache" if restored else "error",
+                "backend": "stale_csv" if restored else "arxiv_atom",
+                "error": "all categories failed",
+            }
+        return restored
+
+    if venue_health_out is not None:
+        venue_health_out["arxiv_recent"] = {"status": "ok", "backend": "arxiv_atom", "error": ""}
 
     deduped = []
     seen_ids = set()
@@ -1222,6 +1375,127 @@ def load_arxiv_open_problems(
                 break
         iters = next_iters
     return deduped
+
+
+def _iter_extra2_items(extra2_data):
+    """Yield normalized dicts from OMA data/extra2.json (supporting both compact list rows and dict rows)."""
+    if not isinstance(extra2_data, dict):
+        return
+    sources = extra2_data.get("sources") if isinstance(extra2_data.get("sources"), list) else []
+    rows = extra2_data.get("rows")
+    if not isinstance(rows, list):
+        rows = extra2_data.get("problems") if isinstance(extra2_data.get("problems"), list) else []
+    for row in rows:
+        if isinstance(row, dict):
+            pid = _clean_text(row.get("id"))
+            if not pid:
+                continue
+            tags = row.get("tags") if isinstance(row.get("tags"), list) else []
+            area = ""
+            for tag in tags:
+                norm_cat = normalize_arxiv_math_category(tag)
+                if norm_cat:
+                    area = norm_cat
+                    break
+            if not area:
+                area = _primary_area(row) or _primary_tag(tags)
+            yield {
+                "id": pid,
+                "title": _clean_text(row.get("title")) or pid,
+                "source": _clean_text(row.get("source")) or "Other",
+                "area": area,
+                "url": _clean_text(row.get("url") or row.get("ref")),
+                "tags": tags,
+            }
+        elif isinstance(row, list) and len(row) >= 6:
+            pid = _clean_text(row[0])
+            if not pid:
+                continue
+            title = _clean_text(row[1]) or pid
+            src_raw = row[2]
+            if isinstance(src_raw, int) and 0 <= src_raw < len(sources):
+                source = _clean_text(sources[src_raw])
+            else:
+                source = _clean_text(src_raw) or "Other"
+            fields = row[3] if isinstance(row[3], list) else []
+            url = _clean_text(row[5])
+            tags = row[9] if len(row) > 9 and isinstance(row[9], list) else []
+            area = ""
+            for tag in tags:
+                norm_cat = normalize_arxiv_math_category(tag)
+                if norm_cat:
+                    area = norm_cat
+                    break
+            if not area:
+                area = _clean_text(fields[0]) if fields else _primary_tag(tags)
+            yield {
+                "id": pid,
+                "title": title,
+                "source": source,
+                "area": area,
+                "url": url,
+                "tags": tags,
+            }
+
+
+def summarize_extra2_oeis(extra2_data, *, override_entries=(), proof_names=(), settled_names=(), open_pr_names=()):
+    """Return (oeis_total, oeis_flagged, extra2_arxiv_total) from OMA extra2.json without materializing OEIS rows."""
+    if not isinstance(extra2_data, dict):
+        return 0, 0, 0
+    override_by_id = {
+        str(e["id"]).strip().lower(): str(e["status"]).strip()
+        for e in (override_entries or ())
+        if isinstance(e, dict) and e.get("id") and e.get("status")
+    }
+    proofs_l = {_normalize_decl(n).lower() for n in (proof_names or ()) if _normalize_decl(n)}
+    settled_l = {_normalize_decl(n).lower() for n in (settled_names or ()) if _normalize_decl(n)}
+    open_prs_l = {_normalize_decl(n).lower() for n in (open_pr_names or ()) if _normalize_decl(n)}
+
+    oeis_rows = 0
+    oeis_flagged = 0
+    arxiv_rows = 0
+    for item in _iter_extra2_items(extra2_data):
+        if item["source"] == OMA_OEIS_COLLECTION:
+            oeis_rows += 1
+            key = _normalize_decl(item["id"]).lower()
+            if (
+                override_by_id.get(key) in ("claimed", "solved")
+                or key in proofs_l
+                or key in settled_l
+                or key in open_prs_l
+            ):
+                oeis_flagged += 1
+        elif item["source"] == OMA_EXTRA2_ARXIV_COLLECTION:
+            arxiv_rows += 1
+
+    meta_counts = (extra2_data.get("meta") or {}).get("counts") if isinstance(extra2_data.get("meta"), dict) else {}
+    if isinstance(meta_counts, dict):
+        if oeis_rows == 0 and isinstance(meta_counts.get(OMA_OEIS_COLLECTION), int):
+            oeis_rows = int(meta_counts[OMA_OEIS_COLLECTION])
+        if arxiv_rows == 0 and isinstance(meta_counts.get(OMA_EXTRA2_ARXIV_COLLECTION), int):
+            arxiv_rows = int(meta_counts[OMA_EXTRA2_ARXIV_COLLECTION])
+    return oeis_rows, oeis_flagged, arxiv_rows
+
+
+def _round_robin_items(items, key_fn, limit):
+    if not limit or limit <= 0 or len(items) <= limit:
+        return list(items)
+    buckets = collections.defaultdict(list)
+    for item in items:
+        buckets[key_fn(item)].append(item)
+    iters = [iter(buckets[k]) for k in sorted(buckets)]
+    out = []
+    while iters and len(out) < limit:
+        next_iters = []
+        for it in iters:
+            nxt = next(it, None)
+            if nxt is not None:
+                out.append(nxt)
+                if len(out) >= limit:
+                    return out
+                next_iters.append(it)
+        iters = next_iters
+    return out
 
 
 def _external_id_aliases(pid):
@@ -1252,8 +1526,16 @@ def extract_external_targets(
     settled_names=(),
     erdos_statuses=None,
     local_status_index=None,
+    extra2_data=None,
+    aimpl_entries=(),
+    live_mo_entries=(),
+    hexagon_works=(),
+    mathse_limit=DEFAULT_MATHSE_LIMIT,
+    extra2_arxiv_limit=EXTRA2_ARXIV_LIMIT,
+    hexagon_open_limit=HEXAGON_OPEN_LIMIT,
+    cleared_names=(),
 ):
-    """Normalize non-Formal-Conjectures open problems from OMA and recent arXiv math papers."""
+    """Normalize non-Formal-Conjectures open problems from OMA, AIMPL, MathOverflow, HexagonMath, and arXiv."""
     override_by_id = {
         str(entry["id"]).strip().lower(): str(entry["status"]).strip()
         for entry in override_entries
@@ -1274,8 +1556,13 @@ def extract_external_targets(
         for entry in (override_entries or ())
         if isinstance(entry, dict) and entry.get("status")
     ]
+    cleared_lower = {_normalize_decl(name).lower() for name in (cleared_names or ()) if _normalize_decl(name)}
     normalized_proofs_lower = {_normalize_decl(name).lower() for name in proof_names if _normalize_decl(name)}
-    normalized_settled_lower = {_normalize_decl(name).lower() for name in settled_names if _normalize_decl(name)}
+    normalized_settled_lower = {
+        _normalize_decl(name).lower()
+        for name in settled_names
+        if _normalize_decl(name) and _normalize_decl(name).lower() not in cleared_lower
+    }
     normalized_open_prs_lower = {_normalize_decl(name).lower() for name in open_pr_names if _normalize_decl(name)}
     palomar_theorems_lower = {name.lower() for name in _palomar_theorem_set(palomar_entries)}
     palomar_arxiv_ids = _palomar_arxiv_ids(palomar_entries)
@@ -1285,13 +1572,16 @@ def extract_external_targets(
         if str(k).strip() and str(v).strip()
     }
     rows_by_id = {}
+    seen_lower_ids = set()
 
     def record(pid, collection, title, area, url, source_registry=REGISTRY):
         pid = _clean_text(pid)
-        if not pid or pid in rows_by_id:
+        if not pid:
             return
         aliases = _external_id_aliases(pid)
-        norm_lower = aliases[0] if aliases else ""
+        if not aliases or any(alias in seen_lower_ids for alias in aliases):
+            return
+        norm_lower = aliases[0]
         status = ""
         for alias in aliases:
             status = _prefer_status(status, override_by_id.get(alias, ""))
@@ -1318,6 +1608,8 @@ def extract_external_targets(
             for alias in aliases
         ):
             status = _prefer_status(status, "solved")
+        for alias in aliases:
+            seen_lower_ids.add(alias)
         rows_by_id[pid] = {
             "id": pid,
             "collection": _clean_text(collection) or "Other",
@@ -1350,22 +1642,19 @@ def extract_external_targets(
                 item.get("ref") or "",
             )
 
-    if stackexchange_limit and stackexchange_limit > 0:
-        mo_open = [
-            item
-            for item in (stackexchange_data or [])
-            if isinstance(item, dict) and item.get("site") == "mathoverflow" and not item.get("accepted")
-        ]
-        mo_open.sort(key=lambda item: (-int(item.get("score") or 0), int(item.get("id") or 0)))
-        for item in mo_open[:stackexchange_limit]:
+    # Live MathOverflow open-problems feed takes precedence over static dumps on duplicate mo-<qid>.
+    for item in live_mo_entries or ():
+        if isinstance(item, dict):
             record(
-                f"mo-{item.get('id')}",
-                "MathOverflow (top open)",
-                item.get("title") or f"MathOverflow {item.get('id')}",
-                _primary_tag(item.get("tags")),
-                item.get("link") or "",
+                item.get("id"),
+                item.get("collection") or LIVE_MO_COLLECTION,
+                item.get("title") or item.get("id"),
+                item.get("area") or _primary_tag(item.get("tags")),
+                item.get("url") or "",
+                source_registry=item.get("source_registry") or LIVE_MO_SOURCE_REGISTRY,
             )
 
+    # Live arXiv recent open problems take precedence over static extra2.json arXiv abstracts.
     for item in arxiv_entries or ():
         if isinstance(item, dict):
             raw_pid = _clean_text(item.get("id"))
@@ -1384,10 +1673,115 @@ def extract_external_targets(
                 source_registry=item.get("source_registry") or ARXIV_SOURCE_REGISTRY,
             )
 
+    # OMA extra2.json curated non-OEIS collections (OEIS long tail is summarized in collections.csv).
+    extra2_arxiv_candidates = []
+    for item in _iter_extra2_items(extra2_data):
+        source = item["source"]
+        if source == OMA_OEIS_COLLECTION:
+            continue
+        if source == OMA_EXTRA2_ARXIV_COLLECTION:
+            extra2_arxiv_candidates.append(item)
+            continue
+        record(item["id"], source, item["title"], item["area"], item["url"], source_registry=REGISTRY)
+
+    if extra2_arxiv_candidates:
+        unseen_extra2_arxiv = [
+            item
+            for item in extra2_arxiv_candidates
+            if not any(alias in seen_lower_ids for alias in _external_id_aliases(item["id"]))
+        ]
+        selected_extra2_arxiv = _round_robin_items(
+            unseen_extra2_arxiv,
+            key_fn=lambda item: item["area"] or "Other",
+            limit=extra2_arxiv_limit,
+        )
+        for item in selected_extra2_arxiv:
+            record(
+                item["id"],
+                OMA_EXTRA2_ARXIV_COLLECTION,
+                item["title"],
+                item["area"],
+                item["url"],
+                source_registry=REGISTRY,
+            )
+
+    if stackexchange_limit and stackexchange_limit > 0:
+        mo_open = [
+            item
+            for item in (stackexchange_data or [])
+            if isinstance(item, dict) and item.get("site") == "mathoverflow" and not item.get("accepted")
+        ]
+        mo_open.sort(key=lambda item: (-int(item.get("score") or 0), int(item.get("id") or 0)))
+        for item in mo_open[:stackexchange_limit]:
+            record(
+                f"mo-{item.get('id')}",
+                "MathOverflow (top open)",
+                item.get("title") or f"MathOverflow {item.get('id')}",
+                _primary_tag(item.get("tags")),
+                item.get("link") or "",
+            )
+
+    if mathse_limit and mathse_limit > 0:
+        mse_open = [
+            item
+            for item in (stackexchange_data or [])
+            if isinstance(item, dict)
+            and item.get("site") in ("math", "math.stackexchange")
+            and not item.get("accepted")
+        ]
+        mse_open.sort(key=lambda item: (-int(item.get("score") or 0), int(item.get("id") or 0)))
+        for item in mse_open[:mathse_limit]:
+            record(
+                f"mse-{item.get('id')}",
+                MATHSE_TOP_COLLECTION,
+                item.get("title") or f"Math.SE {item.get('id')}",
+                _primary_tag(item.get("tags")),
+                item.get("link") or "",
+            )
+
+    for item in aimpl_entries or ():
+        if isinstance(item, dict):
+            record(
+                item.get("id"),
+                item.get("collection") or AIMPL_COLLECTION,
+                item.get("title") or item.get("id"),
+                item.get("area") or "",
+                item.get("url") or "",
+                source_registry=item.get("source_registry") or AIMPL_SOURCE_REGISTRY,
+            )
+
+    if hexagon_works:
+        hex_candidates = []
+        for work in hexagon_works:
+            if not isinstance(work, dict):
+                continue
+            arxiv_id = _clean_text(work.get("arxiv_id"))
+            if arxiv_id and any(alias in seen_lower_ids for alias in _external_id_aliases(f"arxiv-{arxiv_id}")):
+                continue
+            title = _clean_text(work.get("title"))
+            abstract = _clean_text(work.get("abstract"))
+            if not title or not _arxiv_poses_open_problem(title, abstract):
+                continue
+            hex_candidates.append(work)
+        selected_hex = _round_robin_items(
+            hex_candidates,
+            key_fn=lambda w: _clean_text(w.get("subject")) or "Other",
+            limit=hexagon_open_limit,
+        )
+        for work in selected_hex:
+            record(
+                work.get("id") or f"hexagon-{work.get('identifier')}",
+                HEXAGON_COLLECTION,
+                work.get("title") or work.get("id"),
+                work.get("subject") or "",
+                work.get("url") or "",
+                source_registry=HEXAGON_SOURCE_REGISTRY,
+            )
+
     return sorted(rows_by_id.values(), key=lambda row: (row["collection"], row["id"]))
 
 
-def summarize_collections(fc_open_now, fc_flagged, external_rows):
+def summarize_collections(fc_open_now, fc_flagged, external_rows, extra_summaries=()):
     """Build per-collection summary rows combining Formal Conjectures and external collections."""
     rows = [
         {
@@ -1405,7 +1799,9 @@ def summarize_collections(fc_open_now, fc_flagged, external_rows):
         by_collection[row["collection"]].append(row)
 
     ext_summaries = []
+    seen_names = set()
     for name, items in by_collection.items():
+        seen_names.add(name)
         flagged = sum(1 for item in items if item.get("oma_override") in ("claimed", "solved"))
         registry = next((item.get("source_registry") for item in items if item.get("source_registry")), REGISTRY)
         ext_summaries.append(
@@ -1419,7 +1815,11 @@ def summarize_collections(fc_open_now, fc_flagged, external_rows):
                 "link": COLLECTION_LINKS.get(name, f"https://github.com/{REGISTRY}"),
             }
         )
-    ext_summaries.sort(key=lambda row: (-row["open_count"], row["collection"]))
+    for extra_row in extra_summaries or ():
+        if isinstance(extra_row, dict) and extra_row.get("collection") and extra_row["collection"] not in seen_names:
+            seen_names.add(extra_row["collection"])
+            ext_summaries.append(extra_row)
+    ext_summaries.sort(key=lambda row: (-int(row["open_count"]), row["collection"]))
     return rows + ext_summaries
 
 
@@ -1439,14 +1839,27 @@ def build_external_collections(
     erdos_statuses=None,
     erdos_cache=None,
     local_status_index=None,
+    mathse_limit=DEFAULT_MATHSE_LIMIT,
+    include_live_venues=None,
+    aimpl_entries=None,
+    live_mo_entries=None,
+    hexagon_works=None,
+    kourovka_status=None,
+    hexagon_counts_out=None,
+    venue_health_out=None,
 ):
-    """Sync OMA data files, load recent arXiv open problems, write external-targets.csv and collections.csv."""
+    """Sync OMA data files, load broad public venues, write external-targets.csv and collections.csv."""
+    out = Path(out)
     if sync:
         sync_oma_cache(oma_cache)
     data_dir = Path(oma_cache) / "data"
     extra_data = json.loads((data_dir / "extra.json").read_text(encoding="utf-8"))
     curated_data = json.loads((data_dir / "sources" / "curated.json").read_text(encoding="utf-8"))
     stackexchange_data = json.loads((data_dir / "sources" / "stackexchange.json").read_text(encoding="utf-8"))
+    extra2_data = load_oma_extra2(oma_cache=oma_cache)
+    statement_ids = load_oma_statements(oma_cache=oma_cache)
+    placeholder_names = load_oma_placeholders(oma_cache=oma_cache)
+    cleared_names = load_oma_elsewhere_cleared(oma_cache=oma_cache)
     override_entries = load_oma_status_overrides(oma_cache=oma_cache)
     proof_names = load_oma_proof_names(oma_cache=oma_cache)
     if settled_names is None:
@@ -1456,18 +1869,103 @@ def build_external_collections(
     if palomar_entries is None:
         palomar_entries = load_palomar_results(palomar_cache=palomar_cache) if sync else ()
     if erdos_statuses is None:
-        erdos_statuses = load_erdos_problem_statuses(erdos_cache=erdos_cache) if sync else {}
+        erdos_statuses = (
+            load_erdos_problem_statuses(erdos_cache=erdos_cache, venue_health_out=venue_health_out) if sync else {}
+        )
+
+    existing_ext = read_csv(out / "external-targets.csv")
+    want_arxiv = bool(sync) if include_arxiv is None else bool(include_arxiv)
+    want_live = bool(sync) if include_live_venues is None else bool(include_live_venues)
+
     if arxiv_entries is None:
-        want_arxiv = bool(sync) if include_arxiv is None else bool(include_arxiv)
         if want_arxiv:
-            existing_arxiv = [
-                row
-                for row in read_csv(Path(out) / "external-targets.csv")
-                if row.get("collection") == ARXIV_COLLECTION
-            ]
-            arxiv_entries = load_arxiv_open_problems(fallback_rows=existing_arxiv)
+            existing_arxiv = [row for row in existing_ext if row.get("collection") == ARXIV_COLLECTION]
+            arxiv_entries = load_arxiv_open_problems(
+                fallback_rows=existing_arxiv,
+                venue_health_out=venue_health_out,
+            )
         else:
             arxiv_entries = ()
+
+    if aimpl_entries is None:
+        if want_live:
+            aimpl_res = fetch_aimpl_lists()
+            if aimpl_res.status in ("ok", "fallback_ok"):
+                aimpl_entries = aimpl_res.items
+                if venue_health_out is not None:
+                    venue_health_out["aimpl"] = {
+                        "status": aimpl_res.status,
+                        "backend": aimpl_res.backend,
+                        "error": aimpl_res.error,
+                    }
+            else:
+                aimpl_entries = [row for row in existing_ext if row.get("collection") == AIMPL_COLLECTION]
+                if venue_health_out is not None:
+                    venue_health_out["aimpl"] = {
+                        "status": "stale_cache" if aimpl_entries else aimpl_res.status,
+                        "backend": "stale_csv" if aimpl_entries else aimpl_res.backend,
+                        "error": aimpl_res.error,
+                    }
+        else:
+            aimpl_entries = ()
+
+    if live_mo_entries is None:
+        if want_live:
+            mo_res = fetch_mathoverflow_open_problems()
+            if mo_res.status in ("ok", "fallback_ok"):
+                live_mo_entries = mo_res.items
+                if venue_health_out is not None:
+                    venue_health_out["mathoverflow_live"] = {
+                        "status": mo_res.status,
+                        "backend": mo_res.backend,
+                        "error": mo_res.error,
+                    }
+            else:
+                live_mo_entries = [row for row in existing_ext if row.get("collection") == LIVE_MO_COLLECTION]
+                if venue_health_out is not None:
+                    venue_health_out["mathoverflow_live"] = {
+                        "status": "stale_cache" if live_mo_entries else mo_res.status,
+                        "backend": "stale_csv" if live_mo_entries else mo_res.backend,
+                        "error": mo_res.error,
+                    }
+        else:
+            live_mo_entries = ()
+
+    if hexagon_works is None:
+        if want_live:
+            hex_res = fetch_hexagon_works()
+            if hex_res.status in ("ok", "fallback_ok"):
+                hexagon_works = hex_res.items
+                if venue_health_out is not None:
+                    venue_health_out["hexagon_works"] = {
+                        "status": hex_res.status,
+                        "backend": hex_res.backend,
+                        "error": hex_res.error,
+                    }
+            else:
+                hexagon_works = ()
+                if venue_health_out is not None:
+                    venue_health_out["hexagon_works"] = {
+                        "status": hex_res.status,
+                        "backend": hex_res.backend,
+                        "error": hex_res.error,
+                    }
+        else:
+            hexagon_works = ()
+
+    if kourovka_status is None and want_live:
+        k_res = fetch_kourovka_status()
+        if venue_health_out is not None:
+            venue_health_out["kourovka"] = {
+                "status": k_res.status,
+                "backend": k_res.backend,
+                "error": k_res.error,
+            }
+        kourovka_status = k_res.items[0] if k_res.status in ("ok", "fallback_ok") and k_res.items else None
+
+    if hexagon_counts_out is not None and hexagon_works:
+        hexagon_counts_out.clear()
+        hexagon_counts_out.update(count_hexagon_works_by_field(hexagon_works))
 
     external_rows = extract_external_targets(
         extra_data,
@@ -1482,8 +1980,52 @@ def build_external_collections(
         settled_names=settled_names,
         erdos_statuses=erdos_statuses,
         local_status_index=local_status_index,
+        extra2_data=extra2_data,
+        aimpl_entries=aimpl_entries,
+        live_mo_entries=live_mo_entries,
+        hexagon_works=hexagon_works,
+        mathse_limit=mathse_limit,
+        cleared_names=cleared_names,
     )
-    collection_rows = summarize_collections(fc_open_now, fc_flagged, external_rows)
+
+    oeis_total, oeis_flagged, extra2_arxiv_total = summarize_extra2_oeis(
+        extra2_data,
+        override_entries=override_entries,
+        proof_names=proof_names,
+        settled_names=settled_names,
+        open_pr_names=open_pr_names,
+    )
+    extra_collection_summaries = []
+    if oeis_total > 0:
+        extra_collection_summaries.append(
+            {
+                "collection": OMA_OEIS_COLLECTION,
+                "registry": REGISTRY,
+                "formalized": "No",
+                "open_count": oeis_total,
+                "claimed_or_solved": oeis_flagged,
+                "unflagged_open": max(0, oeis_total - oeis_flagged),
+                "link": COLLECTION_LINKS[OMA_OEIS_COLLECTION],
+            }
+        )
+    if hexagon_works and not any(row["collection"] == HEXAGON_COLLECTION for row in external_rows):
+        extra_collection_summaries.append(
+            {
+                "collection": HEXAGON_COLLECTION,
+                "registry": HEXAGON_SOURCE_REGISTRY,
+                "formalized": "No",
+                "open_count": 0,
+                "claimed_or_solved": 0,
+                "unflagged_open": 0,
+                "link": COLLECTION_LINKS[HEXAGON_COLLECTION],
+            }
+        )
+    collection_rows = summarize_collections(
+        fc_open_now,
+        fc_flagged,
+        external_rows,
+        extra_summaries=extra_collection_summaries,
+    )
 
     with (out / "external-targets.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, EXTERNAL_TARGET_FIELDS, lineterminator="\n")
@@ -1496,12 +2038,45 @@ def build_external_collections(
         w.writerows(collection_rows)
 
     ext_collections = [row for row in collection_rows if row["formalized"] == "No"]
-    ext_unflagged = sum(int(row["unflagged_open"]) for row in ext_collections)
+    ext_unflagged = sum(1 for row in external_rows if row.get("oma_override") not in ("claimed", "solved"))
     figures = [
         ["external_collections", REGISTRY, len(ext_collections), ""],
         ["external_targets", REGISTRY, len(external_rows), ""],
         ["external_unflagged", REGISTRY, ext_unflagged, ""],
     ]
+    if oeis_total > 0:
+        figures.append(["oma_oeis_conjectures", REGISTRY, oeis_total, ""])
+    if extra2_arxiv_total > 0:
+        figures.append(["oma_extra2_arxiv_total", REGISTRY, extra2_arxiv_total, ""])
+    if statement_ids:
+        ext_formalized = sum(
+            1
+            for row in external_rows
+            if any(alias in statement_ids for alias in _external_id_aliases(row["id"]))
+        )
+        figures.append(["oma_formalized_statements", REGISTRY, len(statement_ids), ""])
+        figures.append(["external_targets_oma_formalized", REGISTRY, ext_formalized, ""])
+    if placeholder_names:
+        figures.append(["oma_placeholders", REGISTRY, len(placeholder_names), ""])
+    if cleared_names:
+        figures.append(["oma_elsewhere_cleared", REGISTRY, len(cleared_names), ""])
+    if hexagon_works:
+        hex_total = next(
+            (w.get("registry_total") for w in hexagon_works if isinstance(w, dict) and isinstance(w.get("registry_total"), int)),
+            len(hexagon_works),
+        )
+        figures.append(["hexagon_works_total", HEXAGON_SOURCE_REGISTRY, hex_total, ""])
+        figures.append(["hexagon_works_indexed", HEXAGON_SOURCE_REGISTRY, len(hexagon_works), ""])
+    if isinstance(kourovka_status, dict) and kourovka_status.get("version"):
+        figures.append(
+            [
+                "kourovka_edition_version",
+                "Kourovka Notebook (arXiv:1401.0300)",
+                kourovka_status["version"],
+                kourovka_status.get("updated", ""),
+            ]
+        )
+
     totals = {
         "external_targets": len(external_rows),
         "external_unflagged": ext_unflagged,
@@ -1511,6 +2086,39 @@ def build_external_collections(
 
 SEARCH_PAUSE = 7  # seconds between keys: GitHub allows ten code searches a minute
 RATE_LIMIT_WAIT = 65  # seconds before a search that GitHub refused for its rate limit is tried again
+
+
+def _is_github_rate_limited(venue):
+    """Return True only when a GitHub venue reports rate limiting (never OpenAlex/DataCite/Zenodo)."""
+    name = str(getattr(venue, "venue", "") or "")
+    error = str(getattr(venue, "error", "") or "").lower()
+    is_github = name.startswith("github") or name == "upstream_prs_issues"
+    return is_github and "rate-limited" in error
+
+
+def select_mention_keys(all_keys, coverage_rows=(), limit=None):
+    """Select up to limit keys, prioritizing unchecked keys first, then incomplete, then oldest checked."""
+    ordered = list(dict.fromkeys(all_keys))
+    if limit is None or limit <= 0 or len(ordered) <= limit:
+        return ordered
+    by_key = collections.defaultdict(list)
+    for row in coverage_rows or ():
+        key = row.get("key")
+        if key:
+            by_key[key].append(row)
+
+    def sort_key(pair):
+        idx, key = pair
+        entries = by_key.get(key)
+        if not entries:
+            return (0, "", idx)
+        oldest = min((str(r.get("checked_at") or "") for r in entries), default="")
+        if any(str(r.get("status") or "") != "ok" for r in entries):
+            return (1, oldest, idx)
+        return (2, oldest, idx)
+
+    ranked = sorted(enumerate(ordered), key=sort_key)
+    return [key for _, key in ranked[:limit]]
 
 
 def mentions(keys, previous=(), sleep=time.sleep):
@@ -1524,7 +2132,7 @@ def mentions(keys, previous=(), sleep=time.sleep):
         if count:
             sleep(SEARCH_PAUSE)
         report = run_prior_art_check(queries=[key], excluded_repos=[origin])
-        if attempt < 2 and any("rate-limited" in (venue.error or "") for venue in report.venues):
+        if attempt < 2 and any(_is_github_rate_limited(venue) for venue in report.venues):
             sleep(RATE_LIMIT_WAIT)
             pending.append((key, attempt + 1))
         for venue in report.venues:
@@ -1556,6 +2164,33 @@ def mentions(keys, previous=(), sleep=time.sleep):
     return [rows[key] for key in sorted(rows)], [coverage[key] for key in sorted(coverage)]
 
 
+def venue_health_figures(venue_health, since=""):
+    """Format structured venue health telemetry rows for sources.csv."""
+    if not venue_health:
+        return []
+    ok_count = sum(1 for info in venue_health.values() if info.get("status") == "ok")
+    fallback_count = sum(1 for info in venue_health.values() if info.get("status") == "fallback_ok")
+    degraded_count = sum(
+        1 for info in venue_health.values() if info.get("status") not in ("ok", "fallback_ok")
+    )
+    rows = [
+        ["venue_health_ok", "Venues", ok_count, since],
+        ["venue_health_fallback", "Venues", fallback_count, since],
+        ["venue_health_degraded", "Venues", degraded_count, since],
+    ]
+    for name in sorted(venue_health):
+        info = venue_health[name]
+        rows.append(
+            [
+                f"venue_status_{name}",
+                info.get("backend") or name,
+                info.get("status") or "error",
+                since,
+            ]
+        )
+    return rows
+
+
 def build_frontiers_layer(
     out,
     *,
@@ -1565,6 +2200,9 @@ def build_frontiers_layer(
     overlay_targets=True,
     openalex_fetcher=None,
     arxiv_fetcher=None,
+    zenodo_fetcher=None,
+    hexagon_fetcher=None,
+    venue_health_out=None,
     sleep=None,
     now=None,
 ):
@@ -1593,6 +2231,9 @@ def build_frontiers_layer(
         snapshot_date=snapshot_date,
         openalex_fetcher=openalex_fetcher,
         arxiv_fetcher=arxiv_fetcher,
+        zenodo_fetcher=zenodo_fetcher,
+        hexagon_fetcher=hexagon_fetcher,
+        venue_health_out=venue_health_out,
         sleep=sleep,
         now=now,
     )
@@ -1620,6 +2261,33 @@ def build_frontiers_layer(
     return figures, totals, local_index
 
 
+def build_landscape_layer(out, *, hexagon_counts=None):
+    """Build 30-field data/landscape.csv from current output CSVs and return summary metrics."""
+    out = Path(out)
+    rows = build_landscape_rows(
+        targets_rows=read_csv(out / "targets.csv"),
+        external_rows=read_csv(out / "external-targets.csv"),
+        famous_rows=read_csv(out / "famous-frontiers.csv"),
+        ours_rows=read_csv(out / "ours.csv"),
+        hexagon_counts=hexagon_counts,
+        previous_landscape_rows=read_csv(out / "landscape.csv"),
+    )
+    write_landscape_csv(out / "landscape.csv", rows)
+    covered = sum(1 for r in rows if r["coverage_tier"] != "blind_spot")
+    blind_spots = sum(1 for r in rows if r["coverage_tier"] == "blind_spot")
+    high_tier = sum(1 for r in rows if r["coverage_tier"] == "high")
+    figures = [
+        ["landscape_fields_covered", "Landscape (30 math.* fields)", covered, ""],
+        ["landscape_fields_high", "Landscape (30 math.* fields)", high_tier, ""],
+        ["landscape_blind_spots", "Landscape (30 math.* fields)", blind_spots, ""],
+    ]
+    totals = {
+        "landscape_fields_covered": covered,
+        "landscape_blind_spots": blind_spots,
+    }
+    return figures, totals
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--days", type=int, default=30, help="Length of the window in days.")
@@ -1637,18 +2305,22 @@ def main():
     parser.add_argument("--targets", action="store_true",
                         help="List every open statement with the open pull requests aimed at its file.")
     parser.add_argument("--external-targets", action="store_true",
-                        help="Track non-Formal-Conjectures open-problem collections from lefttosolve2/open-math-agents.")
+                        help="Track non-Formal-Conjectures open-problem collections from OMA, AIMPL, MathOverflow, HexagonMath, and arXiv.")
     parser.add_argument("--stackexchange-limit", type=int, default=DEFAULT_STACKEXCHANGE_LIMIT, metavar="N",
-                        help="Maximum number of top unaccepted MathOverflow questions to include in external-targets.csv.")
+                        help="Maximum number of top unaccepted MathOverflow questions from stackexchange.json to include.")
+    parser.add_argument("--mathse-limit", type=int, default=DEFAULT_MATHSE_LIMIT, metavar="N",
+                        help="Maximum number of top unaccepted Math.SE questions from stackexchange.json to include.")
+    parser.add_argument("--mentions-limit", type=int, default=None, metavar="N",
+                        help="Optional cap on search keys refreshed during --mentions / --mentions-only (prioritizes unchecked/incomplete).")
     search = parser.add_mutually_exclusive_group()
     search.add_argument("--mentions", action="store_true",
                         help="Search public venues for the search keys of this library's questions.")
     search.add_argument("--mentions-only", action="store_true",
                         help="Refresh outside links and search coverage without rebuilding the other layers.")
     search.add_argument("--ours-only", action="store_true",
-                        help="Refresh Truth Mines questions, curated frontiers, exclusions, and local_status overlays without network calls.")
+                        help="Refresh Truth Mines questions, curated frontiers, exclusions, landscape, and local_status overlays without network calls.")
     parser.add_argument("--drift", action="store_true",
-                        help="Query OpenAlex and arXiv for strictly newer results on curated famous frontiers.")
+                        help="Query OpenAlex/Crossref, DataCite/arXiv, Zenodo, and HexagonMath for strictly newer results on curated famous frontiers.")
     parser.add_argument("--sources", action="store_true",
                         help="Ask GitHub and the Palomar registry how much the two registries hold.")
     args = parser.parse_args()
@@ -1662,31 +2334,56 @@ def main():
 
     excluded_entries = load_excluded_and_claims(args.excluded_claims)
     local_index = build_local_status_index(excluded_entries)
+    venue_health = {}
+    hexagon_counts = None
 
     if args.mentions_only or args.ours_only:
+        drop_prefixes = ("own_", "famous_", "local_", "landscape_")
+        if args.drift:
+            drop_prefixes += ("venue_health_", "venue_status_drift_")
         figures = [
             [row["measure"], row["source"], row["value"], row["since"]]
             for row in read_csv(args.out / "sources.csv")
-            if not row["measure"].startswith(("own_", "famous_", "local_"))
+            if not row["measure"].startswith(drop_prefixes)
         ]
         totals = {row["metric"]: int(row["value"]) for row in read_csv(args.out / "totals.csv")}
         summary = {}
     else:
-        figures, totals, summary = build_collection(args, local_status_index=local_index)
+        hexagon_counts = {}
+        figures, totals, summary = build_collection(
+            args,
+            local_status_index=local_index,
+            hexagon_counts_out=hexagon_counts,
+            venue_health_out=venue_health,
+        )
+        if not hexagon_counts:
+            hexagon_counts = None
 
-    links, question_figures = build_questions(args.out, refresh=args.mentions or args.mentions_only)
+    links, question_figures = build_questions(
+        args.out,
+        refresh=args.mentions or args.mentions_only,
+        mentions_limit=args.mentions_limit,
+    )
     frontier_figures, frontier_totals, _ = build_frontiers_layer(
         args.out,
         run_live=args.drift,
         famous_path=args.famous_frontiers,
         excluded_path=args.excluded_claims,
         overlay_targets=True,
+        venue_health_out=venue_health if args.drift else None,
     )
+    landscape_figures, landscape_totals = build_landscape_layer(
+        args.out,
+        hexagon_counts=hexagon_counts,
+    )
+    today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    health_figures = venue_health_figures(venue_health, since=today)
     with (args.out / "sources.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["measure", "source", "value", "since"])
-        w.writerows(figures + frontier_figures + question_figures)
+        w.writerows(figures + frontier_figures + landscape_figures + health_figures + question_figures)
     totals.update(frontier_totals)
+    totals.update(landscape_totals)
     totals.update(check_missed_cases(args.out, links))
     with (args.out / "totals.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
@@ -1695,7 +2392,7 @@ def main():
     print(json.dumps({**summary, "totals": totals}))
 
 
-def build_collection(args, local_status_index=None):
+def build_collection(args, local_status_index=None, hexagon_counts_out=None, venue_health_out=None):
     tool = Path(__file__).resolve().parents[1] / "tools" / "index_formal_conjectures.py"
 
     if not args.cache.exists():
@@ -1748,7 +2445,10 @@ def build_collection(args, local_status_index=None):
         sync_oma_cache(oma_cache)
         open_pr_names = load_oma_open_pr_names()
         palomar_entries = load_palomar_results(palomar_cache=palomar_cache)
-        erdos_statuses = load_erdos_problem_statuses(erdos_cache=erdos_cache)
+        erdos_statuses = load_erdos_problem_statuses(
+            erdos_cache=erdos_cache,
+            venue_health_out=venue_health_out,
+        )
 
     unaimed_by_area = {}
     issues_by_area = {}
@@ -1829,12 +2529,16 @@ def build_collection(args, local_status_index=None):
             totals["open_now"],
             fc_flagged,
             stackexchange_limit=args.stackexchange_limit,
+            mathse_limit=args.mathse_limit,
             sync=False,
             open_pr_names=open_pr_names,
             palomar_entries=palomar_entries,
             include_arxiv=True,
+            include_live_venues=True,
             erdos_statuses=erdos_statuses,
             local_status_index=local_status_index,
+            hexagon_counts_out=hexagon_counts_out,
+            venue_health_out=venue_health_out,
         )
         figures += ext_figures
         totals.update(ext_totals)
@@ -1847,14 +2551,30 @@ def build_collection(args, local_status_index=None):
     return figures, totals, {"then": old, "now": new, "days": args.days}
 
 
-def build_questions(out, refresh):
+def build_questions(out, refresh, mentions_limit=None):
     library = questions()
     mention_path = out / "mentions.csv"
     coverage_path = out / "mention-coverage.csv"
     outside, coverage = read_csv(mention_path), read_csv(coverage_path)
     if refresh:
-        keys = list(dict.fromkeys(key for question in library for key in question["keys"]))
-        outside, coverage = mentions(keys, outside)
+        all_keys = list(dict.fromkeys(key for question in library for key in question["keys"]))
+        selected_keys = select_mention_keys(all_keys, coverage, limit=mentions_limit)
+        selected_set = set(selected_keys)
+        if len(selected_set) == len(all_keys):
+            outside, coverage = mentions(selected_keys, outside)
+        else:
+            prev_selected_outside = [row for row in outside if row.get("key") in selected_set]
+            refreshed_outside, refreshed_coverage = mentions(selected_keys, prev_selected_outside)
+            kept_outside = [row for row in outside if row.get("key") not in selected_set]
+            kept_coverage = [row for row in coverage if row.get("key") not in selected_set]
+            outside = sorted(
+                kept_outside + refreshed_outside,
+                key=lambda r: (r.get("key", ""), r.get("venue", ""), r.get("link", "")),
+            )
+            coverage = sorted(
+                kept_coverage + refreshed_coverage,
+                key=lambda r: (r.get("key", ""), r.get("venue", "")),
+            )
         for path, fields, rows in ((mention_path, MENTION_FIELDS, outside), (coverage_path, COVERAGE_FIELDS, coverage)):
             with path.open("w", newline="", encoding="utf-8") as f:
                 w = csv.DictWriter(f, fields)

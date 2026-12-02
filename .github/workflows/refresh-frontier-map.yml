@@ -17,6 +17,10 @@ on:
         description: "Build and validate without committing or pushing"
         type: boolean
         default: false
+      mentions_limit:
+        description: "Optional cap on search keys refreshed during full or mentions-only runs (leave blank for all)"
+        type: string
+        default: ""
 
 concurrency:
   group: refresh-frontier-map
@@ -33,6 +37,7 @@ jobs:
       OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
       MODE: ${{ inputs.mode || 'full' }}
       DRY_RUN: ${{ inputs.dry_run || false }}
+      MENTIONS_LIMIT: ${{ inputs.mentions_limit || '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,6 +62,9 @@ jobs:
           extra_args=()
           if [ "$DRY_RUN" = "true" ]; then
             extra_args+=(--dry-run)
+          fi
+          if [ -n "$MENTIONS_LIMIT" ]; then
+            extra_args+=(--mentions-limit "$MENTIONS_LIMIT")
           fi
           python3 -B frontier-map/refresh.py --mode "$MODE" "${extra_args[@]}"
 

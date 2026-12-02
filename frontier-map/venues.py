@@ -1,0 +1,1840 @@
+"""Resilient external venue fetchers, local TTL caching, and canonical math field registry."""
+from __future__ import annotations
+
+import base64
+import collections
+import dataclasses
+import datetime
+import gzip
+import hashlib
+import html
+from html.parser import HTMLParser
+import json
+import os
+import re
+import subprocess
+import time
+from pathlib import Path
+from typing import Any, Callable, Literal, Mapping, Sequence
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+
+VenueStatus = Literal["ok", "fallback_ok", "rate_limited", "error"]
+
+
+@dataclasses.dataclass(frozen=True)
+class VenueFetchResult:
+    status: VenueStatus
+    backend: str
+    items: list[dict[str, Any]]
+    error: str = ""
+
+
+@dataclasses.dataclass(frozen=True)
+class HttpResponse:
+    status: int
+    body: str
+    headers: Mapping[str, str] = dataclasses.field(default_factory=dict)
+
+
+HttpCallable = Callable[[str, Mapping[str, str], int], str | HttpResponse]
+
+# Canonical table of all 30 non-math.GM, non-math.HO arXiv math.* subject categories.
+ALL_MATH_ARXIV_CATEGORIES: dict[str, str] = {
+    "math.AC": "Commutative Algebra",
+    "math.AG": "Algebraic Geometry",
+    "math.AP": "Analysis of PDEs",
+    "math.AT": "Algebraic Topology",
+    "math.CA": "Classical Analysis and ODEs",
+    "math.CO": "Combinatorics",
+    "math.CT": "Category Theory",
+    "math.CV": "Complex Variables",
+    "math.DG": "Differential Geometry",
+    "math.DS": "Dynamical Systems",
+    "math.FA": "Functional Analysis",
+    "math.GN": "General Topology",
+    "math.GR": "Group Theory",
+    "math.GT": "Geometric Topology",
+    "math.IT": "Information Theory",
+    "math.KT": "K-Theory and Homology",
+    "math.LO": "Logic",
+    "math.MG": "Metric Geometry",
+    "math.MP": "Mathematical Physics",
+    "math.NA": "Numerical Analysis",
+    "math.NT": "Number Theory",
+    "math.OA": "Operator Algebras",
+    "math.OC": "Optimization and Control",
+    "math.PR": "Probability",
+    "math.QA": "Quantum Algebra",
+    "math.RA": "Rings and Algebras",
+    "math.RT": "Representation Theory",
+    "math.SG": "Symplectic Geometry",
+    "math.SP": "Spectral Theory",
+    "math.ST": "Statistics Theory",
+}
+
+_ARXIV_MATH_LOWER_TO_CANONICAL: dict[str, str] = {
+    code.lower(): code for code in ALL_MATH_ARXIV_CATEGORIES
+}
+_ARXIV_MATH_ALIASES: dict[str, str] = {
+    "math-ph": "math.MP",
+    "cs.it": "math.IT",
+    "stat.th": "math.ST",
+}
+
+USER_AGENT = "truth-mines-frontier-map/2.0"
+DEFAULT_VENUE_CACHE_DIR = Path.home() / ".cache" / "truth-mines" / "frontier-map-venues"
+CACHE_TTL_24H = 24 * 60 * 60
+CACHE_TTL_7D = 7 * 24 * 60 * 60
+
+ARXIV_OAI_URL = "https://export.arxiv.org/oai2"
+ARXIV_API_URL = "https://export.arxiv.org/api/query"
+DATACITE_API_URL = "https://api.datacite.org/dois"
+ARXIV_DOI_PREFIX = "10.48550"
+OPENALEX_WORKS_URL = "https://api.openalex.org/works"
+CROSSREF_WORKS_URL = "https://api.crossref.org/works"
+ZENODO_RECORDS_URL = "https://zenodo.org/api/records"
+HEXAGON_WORKS_URL = "https://hexagonmath.org/api/v1/works"
+AIMPL_BASE_URL = "http://aimpl.org/"
+STACKEXCHANGE_QUESTIONS_URL = "https://api.stackexchange.com/2.3/questions"
+KOUROVKA_DOI = "10.48550/arxiv.1401.0300"
+ERDOS_PROBLEMS_RAW_URL = "https://raw.githubusercontent.com/teorth/erdosproblems/main/data/problems.yaml"
+ERDOS_PROBLEMS_GH_PATH = "repos/teorth/erdosproblems/contents/data/problems.yaml"
+
+ARXIV_COLLECTION = "arXiv recent open problems"
+ARXIV_SOURCE_REGISTRY = "arxiv.org"
+AIMPL_COLLECTION = "AIM Problem Lists"
+AIMPL_SOURCE_REGISTRY = "aimpl.org"
+HEXAGON_COLLECTION = "HexagonMath recent open problems"
+HEXAGON_SOURCE_REGISTRY = "hexagonmath.org"
+LIVE_MO_COLLECTION = "MathOverflow (live open)"
+LIVE_MO_SOURCE_REGISTRY = "mathoverflow.net"
+
+ARXIV_WINDOW_DAYS = 45
+ARXIV_MAX_ENTRIES = 400
+ARXIV_MAX_OAI_PAGES = 8
+ARXIV_OAI_PAUSE = 3.0
+ZENODO_REQUEST_PAUSE = 2.5  # <= 24 requests/minute (Zenodo unauthenticated cap is ~60/min)
+
+_OAI_NS = {
+    "oai": "http://www.openarchives.org/OAI/2.0/",
+    "arxiv": "http://arxiv.org/OAI/arXiv/",
+}
+_ATOM_NS = {
+    "atom": "http://www.w3.org/2005/Atom",
+    "arxiv": "http://arxiv.org/schemas/atom",
+}
+
+ARXIV_OPEN_PROBLEM_RE = re.compile(
+    r"\b(conjectures?|open problems?|open questions?|we ask whether|it remains open)\b",
+    re.I,
+)
+_ARXIV_CONJ_NP = (
+    r"(?:(?!\b(?:that|if|whether|when|where|assuming|under|motivated|inspired|related|toward|towards|conditional|modulo)\b)"
+    r"[^\s.!?;:,()]+[\s,]+){0,10}?"
+)
+_ARXIV_TARGET_NOUN = r"(?:conjectures?(?:~?\d+|~?[A-Z]\b)?|open\s+(?:problems?|questions?))"
+_ARXIV_SOLVE_BASE = r"(?:prove|reprove|disprove|resolve|settle|refute|confirm|establish|verify|solve|answer|falsify|validate|violate|deduce)"
+_ARXIV_SOLVE_3SG = r"(?:proves|reproves|disproves|resolves|settles|refutes|confirms|establishes|verifies|solves|answers|falsifies|validates|violates|deduces)"
+_ARXIV_SOLVE_ING = r"(?:proving|reproving|disproving|resolving|settling|refuting|confirming|establishing|verifying|solving|answering|falsifying|validating|violating|deducing)"
+ARXIV_SOLVED_OR_SURVEY_TITLE_RE = re.compile(
+    r"\b(?:disproof|refutation|counterexamples?)\s+(?:of|to)\b"
+    r"|^\s*(?:a\s+|an\s+|on\s+(?:a|the)\s+)?(?:[a-z0-9-]+\s+){0,3}(?:proof|resolution|solution)\s+(?:of|to)\b"
+    r"|\b(?:proof|resolution|solution)\s+(?:of|to)\b.*\b(?:conjectures?|problems?|questions?|hypothes(?:is|es))\b"
+    r"|\bfailure\s+of\b.*\b(?:conjectures?|hypothes(?:is|es))\b"
+    r"|\b(?:conjectures?|problems?|questions?|hypothes(?:is|es))\b.*\b(?:is|are)\s+(?:true|false)\s*[.?!]?\s*$"
+    r"|\bsurvey\b",
+    re.I,
+)
+ARXIV_SOLVED_OR_SURVEY_ABSTRACT_RE = re.compile(
+    rf"\b(?:"
+    rf"(?:we\s+(?:(?:also|further|here|first|then|explicitly|completely|fully|partially)\s+)?{_ARXIV_SOLVE_BASE}"
+    rf"|and\s+(?:also\s+|further\s+|completely\s+|fully\s+)?{_ARXIV_SOLVE_BASE}"
+    rf"|(?<!\bthat\s){_ARXIV_SOLVE_3SG}"
+    rf"|(?<!\btoward\s)(?<!\btowards\s){_ARXIV_SOLVE_ING}"
+    rf"|(?<!\bto\s)(?<!\bnot\s)(?<!\bwould\s)(?<!\bcould\s)(?<!\bmay\s)(?<!\bmight\s)(?<!\bcan\s)"
+    rf"(?:disprove|refute|settle|resolve|falsify|violate))\s+{_ARXIV_CONJ_NP}{_ARXIV_TARGET_NOUN}"
+    rf"|(?<!['’]s\s)(?<!\brecent\s)(?<!\bcelebrated\s)"
+    rf"(?:counterexamples?|proof|disproof|resolution|solution|refutation|verification|(?:affirmative|negative)\s+answers?)"
+    rf"\s+(?:of|to)\s+{_ARXIV_CONJ_NP}{_ARXIV_TARGET_NOUN}"
+    rf"|(?:we\s+(?:also\s+|first\s+|then\s+)?(?:show|prove|demonstrate)\s+that\s+|(?:so|hence|thus)\s+|in\s+other\s+words,\s+|main\s+result[^.!?;]{{0,40}}\bis\s+that\s+)"
+    rf"{_ARXIV_CONJ_NP}conjectures?\s+{_ARXIV_CONJ_NP}(?:is\s+(?:true|false)|are\s+(?:true|false)|holds?|fails?|does\s+not\s+hold)"
+    rf"|(?:was|remained|has\s+been)\s+(?:left\s+as\s+)?an?\s+open\s+(?:problem|question)"
+    rf"|in\s+this\s+survey|this\s+(?:is\s+a\s+|paper\s+is\s+a\s+)?survey"
+    rf"|the\s+survey\s+(?:features|presents|reviews|covers|discusses|gives|provides|summarizes)"
+    rf")\b",
+    re.I,
+)
+ARXIV_STILL_OPEN_RE = re.compile(
+    r"\b(?:"
+    r"we\s+(?:also\s+|further\s+)?ask\s+(?:whether|if)"
+    r"|we\s+(?:also\s+|further\s+)?conjecture\b"
+    r"|and\s+conjecture\s+(?:that|a\b|an\b|the\b)"
+    r"|lead(?:s|ing)?\s+us\s+to\s+conjecture\b"
+    r"|(?:leads?\s+to|motivate[sd]?)\s+(?:a\s+|an\s+|several\s+|some\s+)?(?:[a-z0-9-]+\s+){0,3}conjectures?"
+    r"|(?:formulate|pose|propose|raise|introduce|state|put\s+forward)\s+"
+    r"(?:as\s+a\s+conjecture|(?:and\s+[^.!?;]{1,40}\s+)?"
+    r"(?:a\s+|an\s+|several\s+|some\s+|two\s+|three\s+|various\s+|the\s+following\s+)?"
+    r"(?:(?:new|further|related|natural|open|strengthened|generalized|modified|revised)\s+)*"
+    r"(?:conjectures?|open\s+(?:problems?|questions?)))"
+    r"|(?:new|the\s+following)\s+(?:conjectures?|open\s+(?:problems?|questions?))"
+    r"|remains?\s+open"
+    r"|open\s+(?:problems?|questions?)\s+(?:are\s+(?:raised|presented|posed|discussed|formulated|suggested|stated|listed)|remain)"
+    r"|(?:present|raise|pose|list|discuss|include|end\s+with|conclude\s+with)\s+"
+    r"(?:a\s+|an\s+|some\s+|several\s+|numerous\s+|many\s+|further\s+)?open\s+(?:problems?|questions?)"
+    r")\b",
+    re.I,
+)
+
+_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_ARXIV_ID_RE = re.compile(
+    r"(?:arxiv\.org/(?:abs|pdf)/|10\.48550/arxiv\.|arxiv:)(\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z-]+)?/\d{7})(?:v\d+)?(?:\.pdf)?",
+    re.I,
+)
+_URL_RE = re.compile(r"https?://[^\s<>\"'\)\]]+")
+_QUERY_TOKEN_RE = re.compile(r'"([^"]+)"|(\S+)')
+_ARXIV_SPECIAL_RE = re.compile(r"[():,'/+*-]")
+_ARXIV_PREFIX_RE = re.compile(r"^(?:all|ti|au|abs|co|jr|cat|rn|id):", re.I)
+_STOPWORDS = frozenset(
+    {
+        "the", "and", "for", "with", "from", "into", "that", "this", "over", "under",
+        "problem", "problems", "conjecture", "conjectures", "number", "numbers",
+        "on", "of", "in", "to", "by", "or", "an", "as", "is", "at", "be",
+    }
+)
+_GENERIC_MO_TAGS = frozenset(
+    {"open-problems", "open-problem", "conjectures", "conjecture", "reference-request", "big-list", "soft-question"}
+)
+_DEFAULT_CACHE = object()
+_LAST_ZENODO_TS = 0.0
+
+
+def _clean_text(value: object) -> str:
+    return re.sub(r"\s+", " ", str(value or "")).strip()
+
+
+def normalize_arxiv_math_category(raw: object) -> str:
+    """Normalize an arXiv category token to one of the 30 canonical math.* codes, or ''."""
+    token = _clean_text(raw).lower()
+    if not token:
+        return ""
+    if token in _ARXIV_MATH_LOWER_TO_CANONICAL:
+        return _ARXIV_MATH_LOWER_TO_CANONICAL[token]
+    return _ARXIV_MATH_ALIASES.get(token, "")
+
+
+def normalize_arxiv_id(raw: object) -> str:
+    """Strip arXiv URL/DOI/prefix and version suffix (vN), returning the canonical ID."""
+    text = _clean_text(raw)
+    if not text:
+        return ""
+    match = _ARXIV_ID_RE.search(text)
+    if match:
+        return match.group(1).lower()
+    text = re.sub(r"^https?://arxiv\.org/(?:abs|pdf)/", "", text, flags=re.I)
+    text = re.sub(r"^10\.48550/arxiv\.", "", text, flags=re.I)
+    text = re.sub(r"^arxiv:", "", text, flags=re.I)
+    text = re.sub(r"\.pdf$", "", text, flags=re.I)
+    text = re.sub(r"v\d+$", "", text, flags=re.I).strip()
+    return text.lower()
+
+
+def arxiv_poses_open_problem(title: str, summary: str) -> bool:
+    """Return True when an arXiv abstract poses an open problem or conjecture without being a solution/survey."""
+    if not ARXIV_OPEN_PROBLEM_RE.search(summary):
+        return False
+    if ARXIV_SOLVED_OR_SURVEY_TITLE_RE.search(title):
+        return False
+    if ARXIV_SOLVED_OR_SURVEY_ABSTRACT_RE.search(summary) and not ARXIV_STILL_OPEN_RE.search(summary):
+        return False
+    return True
+
+
+def _valid_iso_date_prefix(raw: object) -> str:
+    candidate = str(raw or "").strip()[:10]
+    if not _ISO_DATE_RE.match(candidate):
+        return ""
+    try:
+        datetime.date.fromisoformat(candidate)
+    except ValueError:
+        return ""
+    return candidate
+
+
+def _resolve_cache_dir(cache_dir: Path | None | object, http_get: HttpCallable | None) -> Path | None:
+    if cache_dir is _DEFAULT_CACHE:
+        return DEFAULT_VENUE_CACHE_DIR if http_get is None else None
+    return Path(cache_dir) if cache_dir is not None else None
+
+
+def _cache_path(cache_dir: Path, namespace: str, key: str) -> Path:
+    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:32]
+    return cache_dir / namespace / f"{digest}.json"
+
+
+def read_venue_cache(
+    cache_dir: Path | None,
+    namespace: str,
+    key: str,
+    ttl_seconds: int,
+    *,
+    now_ts: float | None = None,
+) -> Any | None:
+    """Read a cached JSON payload if it exists and is younger than ttl_seconds."""
+    if cache_dir is None or ttl_seconds <= 0:
+        return None
+    path = _cache_path(cache_dir, namespace, key)
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            return None
+        fetched_at = float(data.get("fetched_at") or 0.0)
+        current = time.time() if now_ts is None else now_ts
+        if current - fetched_at > ttl_seconds:
+            return None
+        return data.get("payload")
+    except Exception:
+        return None
+
+
+def write_venue_cache(
+    cache_dir: Path | None,
+    namespace: str,
+    key: str,
+    payload: Any,
+    *,
+    now_ts: float | None = None,
+) -> None:
+    """Atomically write a JSON payload to the local venue cache."""
+    if cache_dir is None:
+        return
+    path = _cache_path(cache_dir, namespace, key)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.parent / f".{path.name}.tmp.{os.getpid()}"
+    wrapped = {
+        "fetched_at": time.time() if now_ts is None else now_ts,
+        "payload": payload,
+    }
+    try:
+        tmp.write_text(json.dumps(wrapped, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+
+
+def default_http_request(url: str, headers: Mapping[str, str], timeout: int = 20) -> HttpResponse:
+    """Perform an HTTP GET with gzip decoding and typed status reporting."""
+    req = urllib.request.Request(url, headers=dict(headers))
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read()
+            resp_headers = {k.lower(): v for k, v in resp.headers.items()}
+            if resp_headers.get("content-encoding", "").lower() == "gzip" or raw[:2] == b"\x1f\x8b":
+                raw = gzip.decompress(raw)
+            return HttpResponse(
+                status=int(resp.status),
+                body=raw.decode("utf-8", errors="replace"),
+                headers=resp_headers,
+            )
+    except urllib.error.HTTPError as exc:
+        resp_headers = {k.lower(): v for k, v in (exc.headers.items() if exc.headers else ())}
+        body = ""
+        try:
+            raw = exc.read()
+            if raw:
+                if resp_headers.get("content-encoding", "").lower() == "gzip" or raw[:2] == b"\x1f\x8b":
+                    raw = gzip.decompress(raw)
+                body = raw.decode("utf-8", errors="replace")
+        except Exception:
+            body = ""
+        return HttpResponse(status=int(exc.code), body=body, headers=resp_headers)
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise RuntimeError(f"network error ({type(exc).__name__}): {exc}") from exc
+
+
+def _call_http(
+    http_get: HttpCallable | None,
+    url: str,
+    headers: Mapping[str, str],
+    timeout: int = 20,
+) -> HttpResponse:
+    fn = http_get if http_get is not None else default_http_request
+    try:
+        result = fn(url, headers, timeout)
+    except urllib.error.HTTPError as exc:
+        resp_headers = {k.lower(): v for k, v in (exc.headers.items() if exc.headers else ())}
+        return HttpResponse(status=int(exc.code), body="", headers=resp_headers)
+    if isinstance(result, HttpResponse):
+        return result
+    return HttpResponse(status=200, body=str(result), headers={})
+
+
+def _status_for_http(code: int) -> VenueStatus:
+    return "rate_limited" if code == 429 else "error"
+
+
+def _extract_query_parts(query: str) -> tuple[list[str], list[str]]:
+    phrases: list[str] = []
+    tokens: list[str] = []
+    for m in _QUERY_TOKEN_RE.finditer(_clean_text(query)):
+        quoted, bare = m.group(1), m.group(2)
+        if quoted:
+            cleaned = _clean_text(quoted).lower()
+            if cleaned:
+                phrases.append(cleaned)
+        elif bare:
+            cleaned = bare.strip(".,;:!?").lower()
+            if not cleaned or cleaned in ("and", "or", "not", "andnot"):
+                continue
+            if cleaned in _STOPWORDS:
+                continue
+            if len(cleaned) >= 3 or any(ch.isdigit() for ch in cleaned):
+                tokens.append(cleaned)
+    return phrases, tokens
+
+
+def query_matches_text(query: str, *texts: object) -> bool:
+    """Return True when quoted phrases and significant query tokens appear in the given texts."""
+    haystack = " ".join(_clean_text(t) for t in texts if t).lower()
+    if not haystack:
+        return False
+    phrases, tokens = _extract_query_parts(query)
+    if not phrases and not tokens:
+        raw = _clean_text(query).strip('"').lower()
+        return bool(raw and raw in haystack)
+    for phrase in phrases:
+        if phrase not in haystack:
+            return False
+    if tokens:
+        matched = sum(1 for tok in tokens if tok in haystack)
+        required = len(tokens) if len(tokens) <= 2 else max(2, (2 * len(tokens) + 2) // 3)
+        if matched < required:
+            return False
+    return True
+
+
+def _format_arxiv_atom_query(phrase: str) -> str:
+    parts: list[str] = []
+    for m in _QUERY_TOKEN_RE.finditer(_clean_text(phrase)):
+        tok = f'"{m.group(1)}"' if m.group(1) is not None else m.group(2)
+        upper = tok.upper()
+        if upper in ("AND", "OR", "ANDNOT"):
+            if parts and parts[-1] not in ("AND", "OR", "ANDNOT"):
+                parts.append(upper)
+            continue
+        if parts and parts[-1] not in ("AND", "OR", "ANDNOT"):
+            parts.append("AND")
+        if _ARXIV_PREFIX_RE.match(tok):
+            parts.append(tok)
+        elif tok.startswith('"') and tok.endswith('"'):
+            parts.append(f"all:{tok}")
+        elif _ARXIV_SPECIAL_RE.search(tok):
+            parts.append(f'all:"{tok}"')
+        else:
+            parts.append(f"all:{tok}")
+    while parts and parts[-1] in ("AND", "OR", "ANDNOT"):
+        parts.pop()
+    return " ".join(parts)
+
+
+def _format_datacite_phrase_query(query: str) -> str:
+    cleaned = _clean_text(query)
+    phrases, tokens = _extract_query_parts(cleaned)
+    terms = [f'"{p.replace(chr(34), "")}"' for p in phrases]
+    for tok in tokens:
+        escaped = tok.replace("\\", "\\\\").replace('"', '\\"')
+        if _ARXIV_SPECIAL_RE.search(tok):
+            terms.append(f'"{escaped}"')
+        else:
+            terms.append(escaped)
+    if not terms:
+        escaped = cleaned.strip('"').replace("\\", "\\\\").replace('"', '\\"')
+        return f'"{escaped}"' if escaped else ""
+    return " AND ".join(terms)
+
+
+def _datacite_date(attrs: Mapping[str, Any]) -> str:
+    dates = attrs.get("dates")
+    if isinstance(dates, list):
+        submitted: list[str] = []
+        for entry in dates:
+            if isinstance(entry, Mapping) and entry.get("dateType") == "Submitted":
+                d = _valid_iso_date_prefix(entry.get("date"))
+                if d:
+                    submitted.append(d)
+        if submitted:
+            return max(submitted)
+    for key in ("created", "registered", "updated", "published"):
+        d = _valid_iso_date_prefix(attrs.get(key))
+        if d:
+            return d
+    return ""
+
+
+def _datacite_title(attrs: Mapping[str, Any]) -> str:
+    titles = attrs.get("titles")
+    if isinstance(titles, list):
+        for item in titles:
+            if isinstance(item, Mapping):
+                t = _clean_text(item.get("title"))
+                if t:
+                    return t
+    return ""
+
+
+def _datacite_abstract(attrs: Mapping[str, Any]) -> str:
+    descs = attrs.get("descriptions")
+    if isinstance(descs, list):
+        fallback = ""
+        for item in descs:
+            if not isinstance(item, Mapping):
+                continue
+            text = _clean_text(item.get("description"))
+            if not text:
+                continue
+            if str(item.get("descriptionType") or "").lower() == "abstract":
+                return text
+            if not fallback:
+                fallback = text
+        return fallback
+    return ""
+
+
+def _datacite_primary_category(attrs: Mapping[str, Any], default_category: str = "") -> str:
+    subjects = attrs.get("subjects")
+    if isinstance(subjects, list):
+        for item in subjects:
+            raw = item.get("subject") if isinstance(item, Mapping) else item
+            norm = normalize_arxiv_math_category(raw)
+            if norm:
+                return norm
+    return normalize_arxiv_math_category(default_category) or _clean_text(default_category)
+
+
+def parse_oai_pmh_page(xml_text: str) -> tuple[list[dict[str, Any]], str | None]:
+    """Parse one arXiv OAI-PMH ListRecords XML page into (records, next_resumption_token)."""
+    root = ET.fromstring(xml_text)
+    err = root.find("oai:error", _OAI_NS)
+    if err is not None:
+        code = (err.attrib.get("code") or "").strip()
+        if code == "noRecordsMatch":
+            return [], None
+        msg = _clean_text(err.text) or code or "OAI-PMH error"
+        raise ValueError(f"OAI-PMH error ({code}): {msg}")
+
+    list_records = root.find("oai:ListRecords", _OAI_NS)
+    if list_records is None:
+        return [], None
+
+    records: list[dict[str, Any]] = []
+    for rec in list_records.findall("oai:record", _OAI_NS):
+        header = rec.find("oai:header", _OAI_NS)
+        if header is not None and header.attrib.get("status") == "deleted":
+            continue
+        datestamp = _valid_iso_date_prefix(header.findtext("oai:datestamp", "", _OAI_NS) if header is not None else "")
+        meta = rec.find("oai:metadata/arxiv:arXiv", _OAI_NS)
+        if meta is None:
+            continue
+        raw_id = _clean_text(meta.findtext("arxiv:id", "", _OAI_NS))
+        clean_id = normalize_arxiv_id(raw_id)
+        if not clean_id:
+            continue
+        title = _clean_text(meta.findtext("arxiv:title", "", _OAI_NS))
+        abstract = _clean_text(meta.findtext("arxiv:abstract", "", _OAI_NS))
+        created = _valid_iso_date_prefix(meta.findtext("arxiv:created", "", _OAI_NS))
+        updated = _valid_iso_date_prefix(meta.findtext("arxiv:updated", "", _OAI_NS))
+        raw_cats = _clean_text(meta.findtext("arxiv:categories", "", _OAI_NS)).split()
+        primary_raw = raw_cats[0] if raw_cats else ""
+        primary_cat = normalize_arxiv_math_category(primary_raw)
+        records.append(
+            {
+                "arxiv_id": clean_id,
+                "id": f"arxiv-{clean_id}",
+                "title": title,
+                "abstract": abstract,
+                "created": created or datestamp,
+                "updated": updated or datestamp,
+                "primary_category": primary_cat,
+                "raw_categories": raw_cats,
+                "url": f"https://arxiv.org/abs/{clean_id}",
+            }
+        )
+
+    token_el = list_records.find("oai:resumptionToken", _OAI_NS)
+    next_token = _clean_text(token_el.text) if token_el is not None else ""
+    return records, (next_token or None)
+
+
+def parse_datacite_arxiv_records(payload: Mapping[str, Any], default_category: str = "") -> list[dict[str, Any]]:
+    """Parse a DataCite prefix=10.48550 JSON payload into normalized arXiv record dicts."""
+    items = payload.get("data") if isinstance(payload, Mapping) else None
+    if not isinstance(items, list):
+        return []
+    out: list[dict[str, Any]] = []
+    for item in items:
+        if not isinstance(item, Mapping):
+            continue
+        attrs = item.get("attributes")
+        if not isinstance(attrs, Mapping):
+            attrs = {}
+        raw_doi = _clean_text(item.get("id") or attrs.get("doi"))
+        clean_id = normalize_arxiv_id(raw_doi)
+        if not clean_id:
+            continue
+        url = f"https://arxiv.org/abs/{clean_id}"
+        doi_url = f"https://doi.org/{raw_doi}" if raw_doi else ""
+        title = _datacite_title(attrs) or url
+        abstract = _datacite_abstract(attrs)
+        date_str = _datacite_date(attrs)
+        primary_cat = _datacite_primary_category(attrs, default_category=default_category)
+        out.append(
+            {
+                "arxiv_id": clean_id,
+                "id": f"arxiv-{clean_id}",
+                "title": title,
+                "abstract": abstract,
+                "created": date_str,
+                "primary_category": primary_cat,
+                "url": url,
+                "doi_url": doi_url,
+            }
+        )
+    return out
+
+
+def _round_robin_arxiv(
+    buckets: Mapping[str, list[dict[str, Any]]],
+    categories: Sequence[str],
+    max_entries: int,
+) -> list[dict[str, Any]]:
+    ordered_iters = []
+    for cat in categories:
+        bucket = buckets.get(cat)
+        if bucket:
+            ordered_iters.append(iter(sorted(bucket, key=lambda r: (r.get("created", ""), r["id"]), reverse=True)))
+    deduped: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    iters = ordered_iters
+    while iters:
+        next_iters = []
+        for it in iters:
+            for item in it:
+                key = item["id"].lower()
+                if key in seen_ids:
+                    continue
+                seen_ids.add(key)
+                deduped.append(
+                    {
+                        "id": item["id"],
+                        "collection": ARXIV_COLLECTION,
+                        "title": item["title"],
+                        "area": item["primary_category"],
+                        "url": item["url"],
+                        "source_registry": ARXIV_SOURCE_REGISTRY,
+                    }
+                )
+                if max_entries and len(deduped) >= max_entries:
+                    return deduped
+                next_iters.append(it)
+                break
+        iters = next_iters
+    return deduped
+
+
+def fetch_arxiv_recent_open_problems(
+    *,
+    categories: Sequence[str] = tuple(ALL_MATH_ARXIV_CATEGORIES.keys()),
+    days: int = ARXIV_WINDOW_DAYS,
+    max_entries: int = ARXIV_MAX_ENTRIES,
+    max_oai_pages: int = ARXIV_MAX_OAI_PAGES,
+    now: datetime.datetime | None = None,
+    classifier: Callable[[str, str], bool] = arxiv_poses_open_problem,
+    http_get: HttpCallable | None = None,
+    cache_dir: Path | None | object = _DEFAULT_CACHE,
+    sleep: Callable[[float], None] | None = None,
+    oai_pause: float = ARXIV_OAI_PAUSE,
+    timeout: int = 30,
+) -> VenueFetchResult:
+    """Fetch recent open-problem arXiv preprints across all math.* categories via OAI-PMH with DataCite fallback."""
+    canon_cats = tuple(dict.fromkeys(normalize_arxiv_math_category(c) or _clean_text(c) for c in categories if _clean_text(c)))
+    if not canon_cats:
+        return VenueFetchResult(status="ok", backend="oai_pmh", items=[], error="")
+
+    now_dt = now or datetime.datetime.now(datetime.timezone.utc)
+    if now_dt.tzinfo is None:
+        now_dt = now_dt.replace(tzinfo=datetime.timezone.utc)
+    cutoff_date = (now_dt - datetime.timedelta(days=days)).date().isoformat() if days and days > 0 else ""
+
+    resolved_cache = _resolve_cache_dir(cache_dir, http_get)
+    cache_key = f"oai:{cutoff_date}:{max_entries}:{','.join(canon_cats)}"
+    cached = read_venue_cache(resolved_cache, "arxiv_recent", cache_key, CACHE_TTL_24H)
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+        return VenueFetchResult(
+            status=cached.get("status", "ok"),
+            backend=str(cached.get("backend") or "oai_pmh"),
+            items=cached["items"],
+            error=str(cached.get("error") or ""),
+        )
+
+    wait = sleep if sleep is not None else (time.sleep if http_get is None else (lambda _s: None))
+    allowed = set(canon_cats)
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/xml, text/xml"}
+
+    # Primary: arXiv OAI-PMH bulk math harvest
+    oai_error = ""
+    oai_rate_limited = False
+    oai_buckets: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+    oai_ok = False
+    try:
+        token: str | None = None
+        for page_idx in range(max(1, int(max_oai_pages))):
+            if page_idx > 0 and oai_pause > 0:
+                wait(oai_pause)
+            if token:
+                url = f"{ARXIV_OAI_URL}?verb=ListRecords&resumptionToken={urllib.parse.quote(token, safe='')}"
+            else:
+                params = {"verb": "ListRecords", "metadataPrefix": "arXiv", "set": "math"}
+                if cutoff_date:
+                    params["from"] = cutoff_date
+                url = f"{ARXIV_OAI_URL}?{urllib.parse.urlencode(params)}"
+
+            resp = _call_http(http_get, url, headers, timeout)
+            if resp.status == 503:
+                retry_after = int(resp.headers.get("retry-after", "0") or "0")
+                if 0 < retry_after <= 30:
+                    wait(retry_after)
+                    resp = _call_http(http_get, url, headers, timeout)
+            if resp.status == 429:
+                oai_rate_limited = True
+                oai_error = "OAI-PMH HTTP 429 (rate-limited)"
+                break
+            if resp.status != 200:
+                oai_error = f"OAI-PMH HTTP {resp.status}"
+                break
+
+            records, next_token = parse_oai_pmh_page(resp.body)
+            oai_ok = True
+            for rec in records:
+                cat = rec["primary_category"]
+                if cat not in allowed:
+                    continue
+                if cutoff_date and rec["created"] and rec["created"] < cutoff_date:
+                    continue
+                if not rec["title"] or not classifier(rec["title"], rec["abstract"]):
+                    continue
+                oai_buckets[cat].append(rec)
+            if not next_token:
+                break
+            token = next_token
+    except Exception as exc:
+        oai_error = f"OAI-PMH error: {exc}"
+
+    if oai_ok and not oai_error:
+        items = _round_robin_arxiv(oai_buckets, canon_cats, max_entries)
+        write_venue_cache(
+            resolved_cache,
+            "arxiv_recent",
+            cache_key,
+            {"status": "ok", "backend": "oai_pmh", "items": items, "error": ""},
+        )
+        return VenueFetchResult(status="ok", backend="oai_pmh", items=items, error="")
+
+    # Fallback: DataCite prefix=10.48550 per category
+    dc_headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
+    dc_buckets: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+    dc_succeeded = 0
+    dc_errors: list[str] = []
+    dc_rate_limited = False
+    for cat in canon_cats:
+        q = f'subjects.subject:"{cat}"'
+        if cutoff_date:
+            q = f"{q} AND created:[{cutoff_date} TO *]"
+        params = {
+            "prefix": ARXIV_DOI_PREFIX,
+            "query": q,
+            "page[size]": "50",
+            "sort": "-created",
+        }
+        url = f"{DATACITE_API_URL}?{urllib.parse.urlencode(params)}"
+        try:
+            resp = _call_http(http_get, url, dc_headers, timeout)
+        except Exception as exc:
+            dc_errors.append(f"{cat}: {exc}")
+            continue
+        if resp.status == 429:
+            dc_rate_limited = True
+            dc_errors.append(f"{cat}: HTTP 429")
+            continue
+        if resp.status != 200:
+            dc_errors.append(f"{cat}: HTTP {resp.status}")
+            continue
+        try:
+            payload = json.loads(resp.body)
+        except json.JSONDecodeError as exc:
+            dc_errors.append(f"{cat}: JSON error ({exc})")
+            continue
+        dc_succeeded += 1
+        for rec in parse_datacite_arxiv_records(payload, default_category=cat):
+            rec_cat = rec["primary_category"] or cat
+            if rec_cat not in allowed:
+                rec_cat = cat
+                rec["primary_category"] = cat
+            if cutoff_date and rec["created"] and rec["created"] < cutoff_date:
+                continue
+            if not rec["title"] or not classifier(rec["title"], rec["abstract"]):
+                continue
+            dc_buckets[rec_cat].append(rec)
+
+    if dc_succeeded > 0:
+        items = _round_robin_arxiv(dc_buckets, canon_cats, max_entries)
+        err_note = oai_error or "OAI-PMH fallback to DataCite"
+        write_venue_cache(
+            resolved_cache,
+            "arxiv_recent",
+            cache_key,
+            {"status": "fallback_ok", "backend": "datacite", "items": items, "error": err_note},
+        )
+        return VenueFetchResult(status="fallback_ok", backend="datacite", items=items, error=err_note)
+
+    combined_err = "; ".join(part for part in (oai_error, "; ".join(dc_errors[:3])) if part)
+    final_status: VenueStatus = "rate_limited" if (oai_rate_limited or dc_rate_limited) else "error"
+    return VenueFetchResult(status=final_status, backend="datacite", items=[], error=combined_err)
+
+
+def _parse_arxiv_atom_drift(xml_text: str) -> list[dict[str, Any]]:
+    root = ET.fromstring(xml_text)
+    hits: list[dict[str, Any]] = []
+    for entry in root.findall("atom:entry", _ATOM_NS):
+        raw_id = (entry.findtext("atom:id", "", _ATOM_NS) or "").strip()
+        if not raw_id:
+            continue
+        aid = normalize_arxiv_id(raw_id)
+        url = f"https://arxiv.org/abs/{aid}" if aid else raw_id
+        title = _clean_text(entry.findtext("atom:title", "", _ATOM_NS)) or url
+        published = _valid_iso_date_prefix(
+            entry.findtext("atom:published", "", _ATOM_NS)
+            or entry.findtext("atom:updated", "", _ATOM_NS)
+        )
+        links = [raw_id]
+        for link_el in entry.findall("atom:link", _ATOM_NS):
+            href = (link_el.attrib.get("href") or "").strip()
+            if href:
+                links.append(href)
+        extra = list(dict.fromkeys(u for u in links if u and u != url))
+        hits.append({"venue": "arxiv", "title": title, "url": url, "date": published, "extra_urls": extra})
+    return hits
+
+
+def fetch_arxiv_drift(
+    query: str,
+    latest_date: str,
+    *,
+    http_get: HttpCallable | None = None,
+    cache_dir: Path | None | object = _DEFAULT_CACHE,
+    allow_atom_fallback: bool = True,
+    timeout: int = 20,
+) -> VenueFetchResult:
+    """Query arXiv works via DataCite prefix=10.48550 primary, with optional Atom fallback and 24h cache."""
+    cleaned = _clean_text(query)
+    if not cleaned:
+        return VenueFetchResult(status="ok", backend="datacite", items=[], error="")
+
+    resolved_cache = _resolve_cache_dir(cache_dir, http_get)
+    cache_key = f"arxiv_drift:{cleaned.lower()}:{latest_date}"
+    cached = read_venue_cache(resolved_cache, "arxiv_drift", cache_key, CACHE_TTL_24H)
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+        return VenueFetchResult(
+            status=cached.get("status", "ok"),
+            backend=str(cached.get("backend") or "datacite"),
+            items=cached["items"],
+            error=str(cached.get("error") or ""),
+        )
+
+    dc_query = _format_datacite_phrase_query(cleaned)
+    dc_params = {
+        "prefix": ARXIV_DOI_PREFIX,
+        "query": dc_query,
+        "page[size]": "10",
+        "sort": "-created",
+    }
+    dc_url = f"{DATACITE_API_URL}?{urllib.parse.urlencode(dc_params)}"
+    dc_headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
+    dc_error = ""
+    dc_rate_limited = False
+    try:
+        resp = _call_http(http_get, dc_url, dc_headers, timeout)
+        if resp.status == 200:
+            payload = json.loads(resp.body)
+            records = parse_datacite_arxiv_records(payload)
+            items = []
+            for rec in records:
+                if not query_matches_text(cleaned, rec["title"], rec["abstract"]):
+                    continue
+                extra = [rec["doi_url"]] if rec.get("doi_url") else []
+                items.append(
+                    {
+                        "venue": "arxiv",
+                        "title": rec["title"],
+                        "url": rec["url"],
+                        "date": rec["created"],
+                        "extra_urls": extra,
+                    }
+                )
+            write_venue_cache(
+                resolved_cache,
+                "arxiv_drift",
+                cache_key,
+                {"status": "ok", "backend": "datacite", "items": items, "error": ""},
+            )
+            return VenueFetchResult(status="ok", backend="datacite", items=items, error="")
+        dc_rate_limited = resp.status == 429
+        dc_error = f"DataCite HTTP {resp.status}"
+    except Exception as exc:
+        dc_error = f"DataCite error: {exc}"
+
+    if not allow_atom_fallback:
+        return VenueFetchResult(
+            status="rate_limited" if dc_rate_limited else "error",
+            backend="datacite",
+            items=[],
+            error=dc_error,
+        )
+
+    atom_q = _format_arxiv_atom_query(cleaned)
+    if not atom_q:
+        return VenueFetchResult(status="error", backend="datacite", items=[], error=dc_error)
+    atom_url = f"{ARXIV_API_URL}?{urllib.parse.urlencode({'search_query': atom_q, 'sortBy': 'submittedDate', 'sortOrder': 'descending', 'max_results': '5'})}"
+    try:
+        atom_resp = _call_http(http_get, atom_url, {"User-Agent": USER_AGENT}, timeout)
+        if atom_resp.status == 200:
+            items = _parse_arxiv_atom_drift(atom_resp.body)
+            write_venue_cache(
+                resolved_cache,
+                "arxiv_drift",
+                cache_key,
+                {"status": "fallback_ok", "backend": "arxiv_atom", "items": items, "error": dc_error},
+            )
+            return VenueFetchResult(status="fallback_ok", backend="arxiv_atom", items=items, error=dc_error)
+        atom_err = f"arXiv Atom HTTP {atom_resp.status}"
+        status: VenueStatus = "rate_limited" if (dc_rate_limited or atom_resp.status == 429) else "error"
+        return VenueFetchResult(status=status, backend="arxiv_atom", items=[], error=f"{dc_error}; {atom_err}")
+    except Exception as exc:
+        return VenueFetchResult(
+            status="rate_limited" if dc_rate_limited else "error",
+            backend="arxiv_atom",
+            items=[],
+            error=f"{dc_error}; arXiv Atom error: {exc}",
+        )
+
+
+def _format_zenodo_query(query: str) -> str:
+    phrases, tokens = _extract_query_parts(query)
+    parts = [f'"{p.replace(chr(34), "")}"' for p in phrases]
+    parts.extend(tokens)
+    if parts:
+        return " AND ".join(parts)
+    cleaned = _clean_text(query).strip('"')
+    return f'"{cleaned}"' if " " in cleaned else cleaned
+
+
+def parse_zenodo_records(payload: Mapping[str, Any], query: str = "") -> list[dict[str, Any]]:
+    """Parse Zenodo REST API hits into normalized drift hit dicts with strict phrase filtering."""
+    hits_obj = payload.get("hits") if isinstance(payload, Mapping) else None
+    raw_hits = hits_obj.get("hits") if isinstance(hits_obj, Mapping) else None
+    if not isinstance(raw_hits, list):
+        return []
+    out: list[dict[str, Any]] = []
+    seen_concepts: set[str] = set()
+    for hit in raw_hits:
+        if not isinstance(hit, Mapping):
+            continue
+        meta = hit.get("metadata")
+        if not isinstance(meta, Mapping):
+            meta = {}
+        title = _clean_text(meta.get("title") or hit.get("title"))
+        desc = _clean_text(meta.get("description"))
+        if query and not query_matches_text(query, title, desc):
+            continue
+        concept_id = _clean_text(hit.get("conceptrecid") or hit.get("conceptdoi") or hit.get("id"))
+        if concept_id and concept_id in seen_concepts:
+            continue
+        if concept_id:
+            seen_concepts.add(concept_id)
+        doi = _clean_text(hit.get("doi") or meta.get("doi"))
+        doi_url = _clean_text(hit.get("doi_url")) or (f"https://doi.org/{doi}" if doi else "")
+        links = hit.get("links") if isinstance(hit.get("links"), Mapping) else {}
+        html_url = _clean_text(links.get("self_html") or links.get("html"))
+        rec_id = _clean_text(hit.get("id"))
+        fallback_url = f"https://zenodo.org/records/{rec_id}" if rec_id else ""
+        url = doi_url or html_url or fallback_url
+        if not url:
+            continue
+        pub_date = _valid_iso_date_prefix(meta.get("publication_date")) or _valid_iso_date_prefix(hit.get("created"))
+        extra: list[str] = []
+        concept_doi = _clean_text(hit.get("conceptdoi"))
+        if concept_doi:
+            extra.append(f"https://doi.org/{concept_doi}")
+        if html_url and html_url != url:
+            extra.append(html_url)
+        related = meta.get("related_identifiers")
+        if isinstance(related, list):
+            for rel in related:
+                if isinstance(rel, Mapping):
+                    ident = _clean_text(rel.get("identifier"))
+                    if ident.startswith(("http://", "https://")):
+                        extra.append(ident)
+                    elif ident.startswith("10."):
+                        extra.append(f"https://doi.org/{ident}")
+        out.append(
+            {
+                "venue": "zenodo",
+                "title": title or url,
+                "url": url,
+                "date": pub_date,
+                "extra_urls": list(dict.fromkeys(u for u in extra if u and u != url)),
+            }
+        )
+    return out
+
+
+def fetch_zenodo_drift(
+    query: str,
+    latest_date: str,
+    *,
+    http_get: HttpCallable | None = None,
+    cache_dir: Path | None | object = _DEFAULT_CACHE,
+    sleep: Callable[[float], None] | None = None,
+    pause: float = ZENODO_REQUEST_PAUSE,
+    timeout: int = 20,
+) -> VenueFetchResult:
+    """Query Zenodo REST API for concept-grouped recent records with polite rate limiting and 24h cache."""
+    global _LAST_ZENODO_TS
+    cleaned = _clean_text(query)
+    if not cleaned:
+        return VenueFetchResult(status="ok", backend="zenodo", items=[], error="")
+
+    resolved_cache = _resolve_cache_dir(cache_dir, http_get)
+    cache_key = f"zenodo_drift:{cleaned.lower()}:{latest_date}"
+    cached = read_venue_cache(resolved_cache, "zenodo_drift", cache_key, CACHE_TTL_24H)
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+        return VenueFetchResult(
+            status=cached.get("status", "ok"),
+            backend="zenodo",
+            items=cached["items"],
+            error=str(cached.get("error") or ""),
+        )
+
+    if http_get is None and pause > 0:
+        wait = sleep if sleep is not None else time.sleep
+        elapsed = time.monotonic() - _LAST_ZENODO_TS
+        if _LAST_ZENODO_TS > 0 and elapsed < pause:
+            wait(pause - elapsed)
+        _LAST_ZENODO_TS = time.monotonic()
+    elif sleep is not None and pause > 0:
+        sleep(pause)
+
+    params = {
+        "q": _format_zenodo_query(cleaned),
+        "sort": "mostrecent",
+        "size": "10",
+    }
+    url = f"{ZENODO_RECORDS_URL}?{urllib.parse.urlencode(params)}"
+    headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
+    try:
+        resp = _call_http(http_get, url, headers, timeout)
+    except Exception as exc:
+        return VenueFetchResult(status="error", backend="zenodo", items=[], error=f"Zenodo error: {exc}")
+    if resp.status != 200:
+        return VenueFetchResult(
+            status=_status_for_http(resp.status),
+            backend="zenodo",
+            items=[],
+            error=f"Zenodo HTTP {resp.status}",
+        )
+    try:
+        payload = json.loads(resp.body)
+    except json.JSONDecodeError as exc:
+        return VenueFetchResult(status="error", backend="zenodo", items=[], error=f"Zenodo JSON error: {exc}")
+
+    items = parse_zenodo_records(payload, query=cleaned)
+    write_venue_cache(
+        resolved_cache,
+        "zenodo_drift",
+        cache_key,
+        {"status": "ok", "backend": "zenodo", "items": items, "error": ""},
+    )
+    return VenueFetchResult(status="ok", backend="zenodo", items=items, error="")
+
+
+def _extract_embedded_urls(text: str) -> list[str]:
+    urls: list[str] = []
+    for raw in _URL_RE.findall(str(text or "")):
+        cleaned = raw.rstrip(".,;:)`]>*_")
+        if cleaned and ("doi.org/" in cleaned.lower() or "arxiv.org/" in cleaned.lower()):
+            urls.append(cleaned)
+    return urls
+
+
+def _normalize_hexagon_work(work: Mapping[str, Any]) -> dict[str, Any] | None:
+    ident = _clean_text(work.get("identifier") or work.get("id"))
+    if not ident:
+        return None
+    title = _clean_text(work.get("title")) or ident
+    abstract = _clean_text(work.get("abstract"))
+    comments = _clean_text(work.get("comments"))
+    links = work.get("links") if isinstance(work.get("links"), Mapping) else {}
+    record_url = _clean_text(links.get("record")) or f"https://hexagonmath.org/abs/{ident}"
+    pub_date = _valid_iso_date_prefix(work.get("publishedAt")) or _valid_iso_date_prefix(work.get("createdAt"))
+    raw_subject = _clean_text(work.get("subject"))
+    subject = normalize_arxiv_math_category(raw_subject) or raw_subject
+    cross_raw = work.get("crossListSubjects")
+    cross_subjects = [
+        normalize_arxiv_math_category(s) or _clean_text(s)
+        for s in (cross_raw if isinstance(cross_raw, list) else ())
+        if _clean_text(s)
+    ]
+    arxiv_id = normalize_arxiv_id(work.get("arxivId"))
+    doi = _clean_text(work.get("doi"))
+    extra_urls: list[str] = []
+    if arxiv_id:
+        extra_urls.append(f"https://arxiv.org/abs/{arxiv_id}")
+    if doi:
+        extra_urls.append(doi if doi.startswith("http") else f"https://doi.org/{doi}")
+    extra_urls.extend(_extract_embedded_urls(comments))
+    return {
+        "identifier": ident,
+        "id": f"hexagon-{ident.lower()}",
+        "title": title,
+        "abstract": abstract,
+        "comments": comments,
+        "subject": subject,
+        "cross_list_subjects": cross_subjects,
+        "date": pub_date,
+        "arxiv_id": arxiv_id,
+        "doi": doi,
+        "url": record_url,
+        "extra_urls": list(dict.fromkeys(u for u in extra_urls if u and u != record_url)),
+    }
+
+
+def fetch_hexagon_drift(
+    query: str,
+    latest_date: str,
+    *,
+    http_get: HttpCallable | None = None,
+    cache_dir: Path | None | object = _DEFAULT_CACHE,
+    timeout: int = 20,
+) -> VenueFetchResult:
+    """Query HexagonMath JSON API for matching works with 24h local cache."""
+    cleaned = _clean_text(query)
+    if not cleaned:
+        return VenueFetchResult(status="ok", backend="hexagon", items=[], error="")
+
+    resolved_cache = _resolve_cache_dir(cache_dir, http_get)
+    cache_key = f"hexagon_drift:{cleaned.lower()}:{latest_date}"
+    cached = read_venue_cache(resolved_cache, "hexagon_drift", cache_key, CACHE_TTL_24H)
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+        return VenueFetchResult(
+            status=cached.get("status", "ok"),
+            backend="hexagon",
+            items=cached["items"],
+            error=str(cached.get("error") or ""),
+        )
+
+    search_term = cleaned.replace('"', "").strip()
+    url = f"{HEXAGON_WORKS_URL}?{urllib.parse.urlencode({'q': search_term, 'limit': '10'})}"
+    headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
+    try:
+        resp = _call_http(http_get, url, headers, timeout)
+    except Exception as exc:
+        return VenueFetchResult(status="error", backend="hexagon", items=[], error=f"HexagonMath error: {exc}")
+    if resp.status != 200:
+        return VenueFetchResult(
+            status=_status_for_http(resp.status),
+            backend="hexagon",
+            items=[],
+            error=f"HexagonMath HTTP {resp.status}",
+        )
+    try:
+        payload = json.loads(resp.body)
+    except json.JSONDecodeError as exc:
+        return VenueFetchResult(status="error", backend="hexagon", items=[], error=f"HexagonMath JSON error: {exc}")
+
+    works = payload.get("works") if isinstance(payload, Mapping) else None
+    items: list[dict[str, Any]] = []
+    if isinstance(works, list):
+        for raw_work in works:
+            if not isinstance(raw_work, Mapping):
+                continue
+            norm = _normalize_hexagon_work(raw_work)
+            if norm is None:
+                continue
+            if not query_matches_text(cleaned, norm["title"], norm["abstract"], norm["comments"]):
+                continue
+            items.append(
+                {
+                    "venue": "hexagon",
+                    "title": norm["title"],
+                    "url": norm["url"],
+                    "date": norm["date"],
+                    "extra_urls": norm["extra_urls"],
+                }
+            )
+    write_venue_cache(
+        resolved_cache,
+        "hexagon_drift",
+        cache_key,
+        {"status": "ok", "backend": "hexagon", "items": items, "error": ""},
+    )
+    return VenueFetchResult(status="ok", backend="hexagon", items=items, error="")
+
+
+def parse_openalex_works_items(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Parse an OpenAlex Works JSON payload into normalized drift hit dicts."""
+    hits: list[dict[str, Any]] = []
+    results = payload.get("results") if isinstance(payload, Mapping) else None
+    if not isinstance(results, list):
+        return hits
+    for work in results:
+        if not isinstance(work, Mapping):
+            continue
+        primary = work.get("primary_location")
+        if not isinstance(primary, Mapping):
+            primary = {}
+        ids_map = work.get("ids")
+        if not isinstance(ids_map, Mapping):
+            ids_map = {}
+        work_id = str(work.get("id") or "").strip()
+        doi = str(work.get("doi") or "").strip()
+        landing = str(primary.get("landing_page_url") or "").strip()
+        pdf_url = str(primary.get("pdf_url") or "").strip()
+        arxiv_ref = str(ids_map.get("arxiv") or "").strip()
+        url = doi or landing or work_id
+        if not url:
+            continue
+        title = _clean_text(work.get("display_name") or work_id or url)
+        pub_date = _valid_iso_date_prefix(work.get("publication_date"))
+        extra = list(dict.fromkeys(u for u in (work_id, doi, landing, pdf_url, arxiv_ref) if u and u != url))
+        hits.append({"venue": "openalex", "title": title, "url": url, "date": pub_date, "extra_urls": extra})
+    return hits
+
+
+def _crossref_date(item: Mapping[str, Any], *, max_year: int) -> str:
+    for field in ("published-online", "published-print", "published", "issued"):
+        block = item.get(field)
+        if not isinstance(block, Mapping):
+            continue
+        parts_list = block.get("date-parts")
+        if isinstance(parts_list, list) and parts_list and isinstance(parts_list[0], list):
+            parts = parts_list[0]
+            if len(parts) >= 3:
+                try:
+                    y, m, d = int(parts[0]), int(parts[1]), int(parts[2])
+                    if 1900 <= y <= max_year:
+                        return datetime.date(y, m, d).isoformat()
+                except (TypeError, ValueError):
+                    pass
+    created = item.get("created")
+    if isinstance(created, Mapping):
+        dt_str = _valid_iso_date_prefix(created.get("date-time"))
+        if dt_str and int(dt_str[:4]) <= max_year:
+            return dt_str
+    return ""
+
+
+def parse_crossref_works_items(
+    payload: Mapping[str, Any],
+    *,
+    query: str = "",
+    max_year: int | None = None,
+) -> list[dict[str, Any]]:
+    """Parse a Crossref REST API response into normalized drift hit dicts with strict relevance filtering."""
+    message = payload.get("message") if isinstance(payload, Mapping) else None
+    raw_items = message.get("items") if isinstance(message, Mapping) else None
+    if not isinstance(raw_items, list):
+        return []
+    year_cap = max_year if max_year is not None else (datetime.datetime.now(datetime.timezone.utc).year + 1)
+    hits: list[dict[str, Any]] = []
+    for item in raw_items:
+        if not isinstance(item, Mapping):
+            continue
+        raw_titles = item.get("title")
+        title = _clean_text(raw_titles[0] if isinstance(raw_titles, list) and raw_titles else raw_titles)
+        subtitle = item.get("subtitle")
+        sub_text = _clean_text(subtitle[0] if isinstance(subtitle, list) and subtitle else subtitle)
+        if query and not query_matches_text(query, title, sub_text):
+            continue
+        doi = _clean_text(item.get("DOI"))
+        url = f"https://doi.org/{doi}" if doi else _clean_text(item.get("URL"))
+        if not url:
+            continue
+        pub_date = _crossref_date(item, max_year=year_cap)
+        extra = [u for u in (_clean_text(item.get("URL")),) if u and u != url]
+        hits.append(
+            {
+                "venue": "crossref",
+                "title": title or url,
+                "url": url,
+                "date": pub_date,
+                "extra_urls": extra,
+            }
+        )
+    return hits
+
+
+def fetch_openalex_or_crossref_drift(
+    query: str,
+    latest_date: str,
+    *,
+    api_key: str | None = None,
+    http_get: HttpCallable | None = None,
+    cache_dir: Path | None | object = _DEFAULT_CACHE,
+    timeout: int = 20,
+) -> VenueFetchResult:
+    """Query OpenAlex Works API, automatically falling back to Crossref REST API on HTTP 429/error."""
+    cleaned = _clean_text(query)
+    if not cleaned:
+        return VenueFetchResult(status="ok", backend="openalex", items=[], error="")
+
+    resolved_cache = _resolve_cache_dir(cache_dir, http_get)
+    cache_key = f"openalex_drift:{cleaned.lower()}:{latest_date}"
+    cached = read_venue_cache(resolved_cache, "openalex_drift", cache_key, CACHE_TTL_24H)
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+        return VenueFetchResult(
+            status=cached.get("status", "ok"),
+            backend=str(cached.get("backend") or "openalex"),
+            items=cached["items"],
+            error=str(cached.get("error") or ""),
+        )
+
+    resolved_key = api_key if api_key is not None else os.environ.get("OPENALEX_API_KEY", "").strip()
+    oa_params = {
+        "search": cleaned,
+        "filter": f"from_publication_date:{latest_date}",
+        "per-page": "5",
+        "sort": "publication_date:desc",
+        "select": "id,doi,display_name,publication_date,primary_location,ids",
+    }
+    if resolved_key:
+        oa_params["api_key"] = resolved_key
+    oa_url = f"{OPENALEX_WORKS_URL}?{urllib.parse.urlencode(oa_params)}"
+    headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
+    oa_error = ""
+    oa_rate_limited = False
+    try:
+        resp = _call_http(http_get, oa_url, headers, timeout)
+        if resp.status == 200:
+            items = parse_openalex_works_items(json.loads(resp.body))
+            write_venue_cache(
+                resolved_cache,
+                "openalex_drift",
+                cache_key,
+                {"status": "ok", "backend": "openalex", "items": items, "error": ""},
+            )
+            return VenueFetchResult(status="ok", backend="openalex", items=items, error="")
+        oa_rate_limited = resp.status == 429
+        oa_error = f"OpenAlex HTTP {resp.status}"
+    except Exception as exc:
+        oa_error = f"OpenAlex error: {exc}"
+
+    # Crossref REST API fallback
+    cr_query = cleaned.replace('"', "").strip()
+    cr_params = {
+        "query.title": cr_query,
+        "filter": f"from-pub-date:{latest_date}",
+        "rows": "5",
+    }
+    cr_url = f"{CROSSREF_WORKS_URL}?{urllib.parse.urlencode(cr_params)}"
+    try:
+        cr_resp = _call_http(http_get, cr_url, headers, timeout)
+        if cr_resp.status == 200:
+            items = parse_crossref_works_items(json.loads(cr_resp.body), query=cleaned)
+            write_venue_cache(
+                resolved_cache,
+                "openalex_drift",
+                cache_key,
+                {"status": "fallback_ok", "backend": "crossref", "items": items, "error": oa_error},
+            )
+            return VenueFetchResult(status="fallback_ok", backend="crossref", items=items, error=oa_error)
+        cr_err = f"Crossref HTTP {cr_resp.status}"
+        status: VenueStatus = "rate_limited" if (oa_rate_limited or cr_resp.status == 429) else "error"
+        return VenueFetchResult(status=status, backend="crossref", items=[], error=f"{oa_error}; {cr_err}")
+    except Exception as exc:
+        return VenueFetchResult(
+            status="rate_limited" if oa_rate_limited else "error",
+            backend="crossref",
+            items=[],
+            error=f"{oa_error}; Crossref error: {exc}",
+        )
+
+
+def fetch_hexagon_works(
+    *,
+    max_works: int = 2500,
+    page_size: int = 100,
+    http_get: HttpCallable | None = None,
+    cache_dir: Path | None | object = _DEFAULT_CACHE,
+    timeout: int = 20,
+) -> VenueFetchResult:
+    """Paginate HexagonMath works via cursor pagination up to max_works, with 24h local cache."""
+    resolved_cache = _resolve_cache_dir(cache_dir, http_get)
+    cache_key = f"hexagon_works:{max_works}:{page_size}"
+    cached = read_venue_cache(resolved_cache, "hexagon_works", cache_key, CACHE_TTL_24H)
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+        return VenueFetchResult(
+            status=cached.get("status", "ok"),
+            backend="hexagon",
+            items=cached["items"],
+            error=str(cached.get("error") or ""),
+        )
+
+    headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
+    works_out: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    cursor: str | None = None
+    max_pages = max(1, (max(1, int(max_works)) + max(1, int(page_size)) - 1) // max(1, int(page_size)))
+    reported_total: int | None = None
+
+    for _ in range(max_pages):
+        params: dict[str, str] = {"limit": str(max(1, min(int(page_size), 100)))}
+        if cursor:
+            params["cursor"] = cursor
+        url = f"{HEXAGON_WORKS_URL}?{urllib.parse.urlencode(params)}"
+        try:
+            resp = _call_http(http_get, url, headers, timeout)
+        except Exception as exc:
+            if works_out:
+                break
+            return VenueFetchResult(status="error", backend="hexagon", items=[], error=f"HexagonMath error: {exc}")
+        if resp.status != 200:
+            if works_out:
+                break
+            return VenueFetchResult(
+                status=_status_for_http(resp.status),
+                backend="hexagon",
+                items=[],
+                error=f"HexagonMath HTTP {resp.status}",
+            )
+        try:
+            payload = json.loads(resp.body)
+        except json.JSONDecodeError as exc:
+            if works_out:
+                break
+            return VenueFetchResult(status="error", backend="hexagon", items=[], error=f"HexagonMath JSON error: {exc}")
+
+        raw_works = payload.get("works") if isinstance(payload, Mapping) else None
+        if not isinstance(raw_works, list) or not raw_works:
+            break
+        page_info = payload.get("page") if isinstance(payload, Mapping) else {}
+        if isinstance(page_info, Mapping) and reported_total is None and isinstance(page_info.get("total"), int):
+            reported_total = int(page_info["total"])
+
+        for raw_work in raw_works:
+            if not isinstance(raw_work, Mapping):
+                continue
+            norm = _normalize_hexagon_work(raw_work)
+            if norm is None or norm["id"] in seen_ids:
+                continue
+            seen_ids.add(norm["id"])
+            if reported_total is not None:
+                norm["registry_total"] = reported_total
+            works_out.append(norm)
+            if max_works and len(works_out) >= max_works:
+                break
+
+        if max_works and len(works_out) >= max_works:
+            break
+        if not isinstance(page_info, Mapping) or not page_info.get("has_more") or not page_info.get("next_cursor"):
+            break
+        cursor = str(page_info["next_cursor"])
+
+    write_venue_cache(
+        resolved_cache,
+        "hexagon_works",
+        cache_key,
+        {"status": "ok", "backend": "hexagon", "items": works_out, "error": ""},
+    )
+    return VenueFetchResult(status="ok", backend="hexagon", items=works_out, error="")
+
+
+class _AimplHTMLParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.current_category = ""
+        self.in_category_ul = False
+        self.ul_depth = 0
+        self.in_link = False
+        self.current_href = ""
+        self.text_parts: list[str] = []
+        self.entries: list[dict[str, str]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr_map = {k.lower(): (v or "") for k, v in attrs}
+        if tag == "ul":
+            if self.in_category_ul:
+                self.ul_depth += 1
+            elif "category" in attr_map.get("class", "").split() or attr_map.get("data-category"):
+                self.in_category_ul = True
+                self.ul_depth = 1
+                self.current_category = _clean_text(attr_map.get("data-category"))
+        elif tag == "a" and self.in_category_ul:
+            href = attr_map.get("href", "").strip()
+            if href and not href.startswith(("#", "mailto:", "javascript:")):
+                self.in_link = True
+                self.current_href = href
+                self.text_parts = []
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "a" and self.in_link:
+            self.in_link = False
+            title = _clean_text("".join(self.text_parts))
+            href = self.current_href
+            self.current_href = ""
+            self.text_parts = []
+            slug = href.strip("/").split("/")[-1]
+            if slug and title and re.match(r"^[A-Za-z0-9._-]+$", slug):
+                url = urllib.parse.urljoin(AIMPL_BASE_URL, href)
+                self.entries.append(
+                    {
+                        "id": f"aimpl-{slug.lower()}",
+                        "slug": slug,
+                        "title": title,
+                        "area": self.current_category or "Other",
+                        "url": url,
+                        "collection": AIMPL_COLLECTION,
+                        "source_registry": AIMPL_SOURCE_REGISTRY,
+                    }
+                )
+        elif tag == "ul" and self.in_category_ul:
+            self.ul_depth -= 1
+            if self.ul_depth <= 0:
+                self.in_category_ul = False
+                self.ul_depth = 0
+                self.current_category = ""
+
+    def handle_data(self, data: str) -> None:
+        if self.in_link:
+            self.text_parts.append(data)
+
+
+def parse_aimpl_index(html_text: str) -> list[dict[str, Any]]:
+    """Parse http://aimpl.org/ index HTML into structured AIM Problem Lists entries."""
+    parser = _AimplHTMLParser()
+    parser.feed(str(html_text or ""))
+    parser.close()
+    seen: set[str] = set()
+    out: list[dict[str, Any]] = []
+    for entry in parser.entries:
+        key = entry["id"]
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(entry)
+    return out
+
+
+def fetch_aimpl_lists(
+    *,
+    http_get: HttpCallable | None = None,
+    cache_dir: Path | None | object = _DEFAULT_CACHE,
+    timeout: int = 20,
+) -> VenueFetchResult:
+    """Fetch and parse AIM Problem Lists index (plain HTTP, cached 7 days)."""
+    resolved_cache = _resolve_cache_dir(cache_dir, http_get)
+    cache_key = "aimpl_index_v1"
+    cached = read_venue_cache(resolved_cache, "aimpl", cache_key, CACHE_TTL_7D)
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+        return VenueFetchResult(
+            status=cached.get("status", "ok"),
+            backend="aimpl_http",
+            items=cached["items"],
+            error=str(cached.get("error") or ""),
+        )
+
+    headers = {"User-Agent": USER_AGENT, "Accept": "text/html"}
+    try:
+        resp = _call_http(http_get, AIMPL_BASE_URL, headers, timeout)
+    except Exception as exc:
+        return VenueFetchResult(status="error", backend="aimpl_http", items=[], error=f"AIMPL error: {exc}")
+    if resp.status != 200:
+        return VenueFetchResult(
+            status=_status_for_http(resp.status),
+            backend="aimpl_http",
+            items=[],
+            error=f"AIMPL HTTP {resp.status}",
+        )
+
+    items = parse_aimpl_index(resp.body)
+    if not items:
+        return VenueFetchResult(status="error", backend="aimpl_http", items=[], error="AIMPL parsed zero lists")
+    write_venue_cache(
+        resolved_cache,
+        "aimpl",
+        cache_key,
+        {"status": "ok", "backend": "aimpl_http", "items": items, "error": ""},
+    )
+    return VenueFetchResult(status="ok", backend="aimpl_http", items=items, error="")
+
+
+def _primary_mo_tag(tags: Any) -> str:
+    if not isinstance(tags, list):
+        return ""
+    cleaned = [_clean_text(t) for t in tags if _clean_text(t)]
+    for tag in cleaned:
+        if tag.lower() not in _GENERIC_MO_TAGS:
+            return tag
+    return cleaned[0] if cleaned else ""
+
+
+def parse_mathoverflow_questions(payload: Mapping[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Parse a StackExchange questions response into unaccepted open-problem items and metadata."""
+    raw_items = payload.get("items") if isinstance(payload, Mapping) else None
+    out: list[dict[str, Any]] = []
+    if isinstance(raw_items, list):
+        for item in raw_items:
+            if not isinstance(item, Mapping):
+                continue
+            if item.get("accepted_answer_id") or item.get("closed_date"):
+                continue
+            qid = item.get("question_id")
+            if qid is None:
+                continue
+            title = _clean_text(html.unescape(str(item.get("title") or "")))
+            link = _clean_text(item.get("link")) or f"https://mathoverflow.net/questions/{qid}"
+            tags = item.get("tags") if isinstance(item.get("tags"), list) else []
+            created_ts = item.get("creation_date")
+            created_iso = ""
+            if isinstance(created_ts, (int, float)) and created_ts > 0:
+                created_iso = datetime.datetime.fromtimestamp(created_ts, tz=datetime.timezone.utc).date().isoformat()
+            out.append(
+                {
+                    "id": f"mo-{int(qid)}",
+                    "question_id": int(qid),
+                    "collection": LIVE_MO_COLLECTION,
+                    "title": title or f"MathOverflow {qid}",
+                    "area": _primary_mo_tag(tags),
+                    "tags": [str(t) for t in tags],
+                    "score": int(item.get("score") or 0),
+                    "created": created_iso,
+                    "url": link,
+                    "source_registry": LIVE_MO_SOURCE_REGISTRY,
+                }
+            )
+    meta = {
+        "has_more": bool(payload.get("has_more")) if isinstance(payload, Mapping) else False,
+        "backoff": int(payload.get("backoff") or 0) if isinstance(payload, Mapping) else 0,
+        "quota_remaining": int(payload.get("quota_remaining"))
+        if isinstance(payload, Mapping) and payload.get("quota_remaining") is not None
+        else None,
+    }
+    return out, meta
+
+
+def fetch_mathoverflow_open_problems(
+    *,
+    pagesize: int = 100,
+    max_pages: int = 2,
+    http_get: HttpCallable | None = None,
+    cache_dir: Path | None | object = _DEFAULT_CACHE,
+    sleep: Callable[[float], None] | None = None,
+    timeout: int = 20,
+) -> VenueFetchResult:
+    """Fetch recent unaccepted MathOverflow open-problems questions via StackExchange API v2.3."""
+    resolved_cache = _resolve_cache_dir(cache_dir, http_get)
+    cache_key = f"mo_open:{pagesize}:{max_pages}"
+    cached = read_venue_cache(resolved_cache, "mathoverflow", cache_key, CACHE_TTL_24H)
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+        return VenueFetchResult(
+            status=cached.get("status", "ok"),
+            backend="stackexchange_api",
+            items=cached["items"],
+            error=str(cached.get("error") or ""),
+        )
+
+    wait = sleep if sleep is not None else (time.sleep if http_get is None else (lambda _s: None))
+    headers = {"Accept": "application/json", "Accept-Encoding": "gzip", "User-Agent": USER_AGENT}
+    items: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+
+    for page in range(1, max(1, int(max_pages)) + 1):
+        params = {
+            "site": "mathoverflow",
+            "tagged": "open-problems",
+            "sort": "creation",
+            "order": "desc",
+            "pagesize": str(max(1, min(int(pagesize), 100))),
+            "page": str(page),
+        }
+        url = f"{STACKEXCHANGE_QUESTIONS_URL}?{urllib.parse.urlencode(params)}"
+        try:
+            resp = _call_http(http_get, url, headers, timeout)
+        except Exception as exc:
+            if items:
+                break
+            return VenueFetchResult(status="error", backend="stackexchange_api", items=[], error=f"MO API error: {exc}")
+        if resp.status != 200:
+            if items:
+                break
+            return VenueFetchResult(
+                status=_status_for_http(resp.status),
+                backend="stackexchange_api",
+                items=[],
+                error=f"MO API HTTP {resp.status}",
+            )
+        try:
+            payload = json.loads(resp.body)
+        except json.JSONDecodeError as exc:
+            if items:
+                break
+            return VenueFetchResult(status="error", backend="stackexchange_api", items=[], error=f"MO JSON error: {exc}")
+
+        parsed, meta = parse_mathoverflow_questions(payload)
+        for entry in parsed:
+            if entry["id"] not in seen_ids:
+                seen_ids.add(entry["id"])
+                items.append(entry)
+
+        if not meta["has_more"]:
+            break
+        if meta["quota_remaining"] is not None and meta["quota_remaining"] <= 5:
+            break
+        if page < max_pages and meta["backoff"] > 0:
+            wait(meta["backoff"])
+
+    write_venue_cache(
+        resolved_cache,
+        "mathoverflow",
+        cache_key,
+        {"status": "ok", "backend": "stackexchange_api", "items": items, "error": ""},
+    )
+    return VenueFetchResult(status="ok", backend="stackexchange_api", items=items, error="")
+
+
+def fetch_kourovka_status(
+    *,
+    http_get: HttpCallable | None = None,
+    cache_dir: Path | None | object = _DEFAULT_CACHE,
+    timeout: int = 20,
+) -> VenueFetchResult:
+    """Lookup the Kourovka Notebook live version and update date via DataCite 10.48550/arxiv.1401.0300."""
+    resolved_cache = _resolve_cache_dir(cache_dir, http_get)
+    cache_key = f"kourovka:{KOUROVKA_DOI}"
+    cached = read_venue_cache(resolved_cache, "kourovka", cache_key, CACHE_TTL_24H)
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+        return VenueFetchResult(
+            status=cached.get("status", "ok"),
+            backend="datacite",
+            items=cached["items"],
+            error=str(cached.get("error") or ""),
+        )
+
+    url = f"{DATACITE_API_URL}/{KOUROVKA_DOI}"
+    headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
+    try:
+        resp = _call_http(http_get, url, headers, timeout)
+    except Exception as exc:
+        return VenueFetchResult(status="error", backend="datacite", items=[], error=f"Kourovka error: {exc}")
+    if resp.status != 200:
+        return VenueFetchResult(
+            status=_status_for_http(resp.status),
+            backend="datacite",
+            items=[],
+            error=f"Kourovka DataCite HTTP {resp.status}",
+        )
+    try:
+        payload = json.loads(resp.body)
+    except json.JSONDecodeError as exc:
+        return VenueFetchResult(status="error", backend="datacite", items=[], error=f"Kourovka JSON error: {exc}")
+
+    attrs = ((payload.get("data") or {}).get("attributes") or {}) if isinstance(payload, Mapping) else {}
+    version = _clean_text(attrs.get("version"))
+    updated = _valid_iso_date_prefix(attrs.get("updated")) or _datacite_date(attrs)
+    title = _datacite_title(attrs) or "Unsolved Problems in Group Theory. The Kourovka Notebook"
+    item = {
+        "doi": KOUROVKA_DOI,
+        "version": version,
+        "updated": updated,
+        "title": title,
+        "url": "https://arxiv.org/abs/1401.0300",
+    }
+    write_venue_cache(
+        resolved_cache,
+        "kourovka",
+        cache_key,
+        {"status": "ok", "backend": "datacite", "items": [item], "error": ""},
+    )
+    return VenueFetchResult(status="ok", backend="datacite", items=[item], error="")
+
+
+def fetch_erdos_problems_yaml(
+    *,
+    http_get: HttpCallable | None = None,
+    gh_runner: Callable[..., Any] = subprocess.run,
+    timeout: int = 20,
+) -> VenueFetchResult:
+    """Fetch teorth/erdosproblems data/problems.yaml with automatic gh api fallback on HTTP 429/error."""
+    headers = {"User-Agent": USER_AGENT}
+    raw_error = ""
+    raw_rate_limited = False
+    try:
+        resp = _call_http(http_get, ERDOS_PROBLEMS_RAW_URL, headers, timeout)
+        if resp.status == 200 and resp.body.strip():
+            return VenueFetchResult(
+                status="ok",
+                backend="raw_github",
+                items=[{"yaml": resp.body}],
+                error="",
+            )
+        raw_rate_limited = resp.status == 429
+        raw_error = f"raw.githubusercontent.com HTTP {resp.status}"
+    except Exception as exc:
+        raw_error = f"raw.githubusercontent.com error: {exc}"
+
+    try:
+        proc = gh_runner(
+            [
+                "gh",
+                "api",
+                ERDOS_PROBLEMS_GH_PATH,
+                "-H",
+                "Accept: application/vnd.github.raw+json",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+        text = str(proc.stdout or "")
+        stripped = text.lstrip()
+        if stripped.startswith("{"):
+            try:
+                obj = json.loads(text)
+                if isinstance(obj, dict) and obj.get("encoding") == "base64" and obj.get("content"):
+                    text = base64.b64decode(obj["content"]).decode("utf-8", errors="replace")
+            except Exception:
+                pass
+        if text.strip():
+            return VenueFetchResult(
+                status="fallback_ok",
+                backend="gh_api",
+                items=[{"yaml": text}],
+                error=raw_error,
+            )
+        return VenueFetchResult(
+            status="rate_limited" if raw_rate_limited else "error",
+            backend="gh_api",
+            items=[],
+            error=f"{raw_error}; gh api returned empty payload",
+        )
+    except Exception as exc:
+        return VenueFetchResult(
+            status="rate_limited" if raw_rate_limited else "error",
+            backend="gh_api",
+            items=[],
+            error=f"{raw_error}; gh api error: {exc}",
+        )

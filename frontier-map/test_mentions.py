@@ -6,10 +6,14 @@ from unittest.mock import patch
 
 from build import (
     OMA_SPARSE_PATHS,
+    RATE_LIMIT_WAIT,
     aimed_issues,
+    build_questions,
     erdos_problem_status,
     load_erdos_problem_statuses,
+    load_oma_elsewhere_cleared,
     load_oma_open_pr_names,
+    load_oma_placeholders,
     load_oma_proof_names,
     load_oma_settled_elsewhere,
     main,
@@ -17,6 +21,7 @@ from build import (
     oma_status_overrides,
     parse_erdos_problems_yaml,
     read_csv,
+    select_mention_keys,
 )
 from tools.check_prior_art import PriorArtHit, PriorArtReport, VenueResult
 
@@ -53,6 +58,74 @@ class MentionSearchTests(unittest.TestCase):
         self.assertEqual([row["status"] for row in coverage], ["ok"])
         self.assertEqual(len(hits), 1)
         self.assertEqual(len(waits), 2)
+
+    def test_non_github_rate_limit_does_not_trigger_rate_limit_wait(self):
+        # Bug A regression: OpenAlex / DataCite / Zenodo HTTP 429 must never trigger GitHub RATE_LIMIT_WAIT retry storm.
+        github_ok = VenueResult("github_code", "ok", (KEY,), ())
+        openalex_429 = VenueResult("openalex", "error", (KEY,), (), "HTTP 429 (rate-limited) for " + KEY)
+        arxiv_429 = VenueResult("arxiv", "error", (KEY,), (), "HTTP 429 (rate-limited) for " + KEY)
+        waits = []
+        calls = []
+
+        def fake_check(**kwargs):
+            calls.append(kwargs["queries"])
+            return report(github_ok, openalex_429, arxiv_429)
+
+        with patch("tools.check_prior_art.run_prior_art_check", side_effect=fake_check):
+            _, coverage = mentions([KEY], sleep=waits.append)
+
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(waits, [])
+        self.assertNotIn(RATE_LIMIT_WAIT, waits)
+        self.assertEqual({row["venue"]: row["status"] for row in coverage}, {"github_code": "ok", "openalex": "error", "arxiv": "error"})
+
+    def test_select_mention_keys_prioritizes_unchecked_then_incomplete_then_oldest(self):
+        all_keys = ["k_checked_new", "k_checked_old", "k_incomplete", "k_unchecked"]
+        coverage_rows = [
+            {"key": "k_checked_new", "venue": "github_code", "status": "ok", "checked_at": "2026-12-01T12:00:00Z"},
+            {"key": "k_checked_old", "venue": "github_code", "status": "ok", "checked_at": "2026-11-01T12:00:00Z"},
+            {"key": "k_incomplete", "venue": "github_code", "status": "ok", "checked_at": "2026-12-01T12:00:00Z"},
+            {"key": "k_incomplete", "venue": "openalex", "status": "error", "checked_at": "2026-12-01T12:00:00Z"},
+        ]
+        self.assertEqual(select_mention_keys(all_keys, coverage_rows, limit=2), ["k_unchecked", "k_incomplete"])
+        self.assertEqual(select_mention_keys(all_keys, coverage_rows, limit=3), ["k_unchecked", "k_incomplete", "k_checked_old"])
+
+    def test_mentions_limit_preserves_unrefreshed_keys_in_csvs(self):
+        with TemporaryDirectory() as directory:
+            out = Path(directory)
+            (out / "mentions.csv").write_text(
+                "key,where,title,date,link,venue,checked_at\n"
+                "k_keep,example/repo,Kept hit,2026-11-01,https://github.com/example/repo,github_code,2026-11-30T10:00:00Z\n",
+                encoding="utf-8",
+            )
+            (out / "mention-coverage.csv").write_text(
+                "key,venue,status,checked_at\n"
+                "k_keep,github_code,ok,2026-11-30T10:00:00Z\n",
+                encoding="utf-8",
+            )
+            questions_list = [
+                {"question": "Q.keep", "statement": "Keep", "in_library": "Open", "keys": ["k_keep"]},
+                {"question": "Q.new", "statement": "New", "in_library": "Open", "keys": [KEY]},
+            ]
+            github_new = VenueResult("github_code", "ok", (KEY,), (PriorArtHit("github_code", KEY, "Witness", WITNESS),))
+            called_keys = []
+
+            def fake_check(**kwargs):
+                called_keys.extend(kwargs["queries"])
+                return report(github_new)
+
+            with (
+                patch("build.git", return_value="https://github.com/example/library.git"),
+                patch("build.questions", return_value=questions_list),
+                patch("tools.check_prior_art.run_prior_art_check", side_effect=fake_check),
+            ):
+                build_questions(out, refresh=True, mentions_limit=1)
+
+            self.assertEqual(called_keys, [KEY])
+            saved_mentions = read_csv(out / "mentions.csv")
+            saved_cov = read_csv(out / "mention-coverage.csv")
+            self.assertEqual({row["key"] for row in saved_mentions}, {"k_keep", KEY})
+            self.assertEqual({row["key"] for row in saved_cov}, {"k_keep", KEY})
 
     def test_keeps_previous_and_new_hits_from_a_partially_available_source(self):
         old_hit = PriorArtHit("lefttosolve", KEY, "Earlier result", REGISTRY_LINK)
@@ -514,6 +587,39 @@ class TargetEnrichmentTests(unittest.TestCase):
                     "Arxiv.2601.12345.conj",
                 },
             )
+
+            # elsewhere_cleared.json overturns false-positive solved-elsewhere reports (case-insensitively).
+            (oma_cache / "data" / "elsewhere_cleared.json").write_text(
+                _json.dumps({"about": "Cleared", "entries": {"green64.green_64": {"reason": "Not prior work"}}}),
+                encoding="utf-8",
+            )
+            self.assertIn("/data/elsewhere_cleared.json", OMA_SPARSE_PATHS)
+            self.assertIn("/data/placeholders.json", OMA_SPARSE_PATHS)
+            self.assertIn("/data/statements.json", OMA_SPARSE_PATHS)
+            self.assertIn("/data/extra2.json", OMA_SPARSE_PATHS)
+            self.assertEqual(load_oma_elsewhere_cleared(oma_cache=oma_cache), {"green64.green_64"})
+            cleared_loaded = load_oma_settled_elsewhere(oma_cache=oma_cache)
+            self.assertNotIn("Green64.green_64", cleared_loaded)
+            self.assertIn("Erdos173.erdos_173", cleared_loaded)
+
+            # placeholders.json sets oma_override='placeholder' with lower precedence than claimed/solved.
+            (oma_cache / "data" / "placeholders.json").write_text(
+                _json.dumps({"BusyBeaver.BB_6": ["BusyBeaver.BB_6.answer"], "Erdos173.erdos_173": ["Erdos173.erdos_173.answer"]}),
+                encoding="utf-8",
+            )
+            self.assertEqual(load_oma_placeholders(oma_cache=oma_cache), {"BusyBeaver.BB_6", "Erdos173.erdos_173"})
+            matched_ph = oma_status_overrides(
+                [
+                    {"declaration": "BusyBeaver.BB_6", "path": "FormalConjectures/Other/BB.lean", "source": "Other"},
+                    {"declaration": "Erdos173.erdos_173", "path": "FormalConjectures/ErdosProblems/173.lean", "source": "ErdosProblems"},
+                    {"declaration": "Green64.green_64", "path": "FormalConjectures/GreensOpenProblems/64.lean", "source": "GreensOpenProblems"},
+                ],
+                entries=[],
+                oma_cache=oma_cache,
+            )
+            self.assertEqual(matched_ph.get("BusyBeaver.BB_6"), "placeholder")
+            self.assertEqual(matched_ph.get("Erdos173.erdos_173"), "solved")
+            self.assertNotIn("Green64.green_64", matched_ph)
 
     def test_oma_status_overrides_matches_settled_elsewhere_and_preserves_solved_precedence(self):
         import json as _json

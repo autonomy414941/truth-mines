@@ -1,0 +1,856 @@
+import base64
+import datetime
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+import build
+import landscape
+import refresh
+import venues
+
+
+class ArxivOaiAndDataCiteTests(unittest.TestCase):
+    def test_oai_pmh_paginates_filters_30_fields_and_round_robins(self):
+        page1 = """<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">
+  <ListRecords>
+    <record>
+      <header>
+        <identifier>oai:arXiv.org:2611.90001</identifier>
+        <datestamp>2026-11-29</datestamp>
+      </header>
+      <metadata>
+        <arXiv xmlns="http://arxiv.org/OAI/arXiv/">
+          <id>2611.90001</id>
+          <created>2026-11-28</created>
+          <title>Open questions in model theory of exponential fields</title>
+          <categories>math.LO math.AC</categories>
+          <abstract>We formulate a new conjecture on decidability of exponential fields.</abstract>
+        </arXiv>
+      </metadata>
+    </record>
+    <record>
+      <header status="deleted">
+        <identifier>oai:arXiv.org:2611.90002</identifier>
+        <datestamp>2026-11-29</datestamp>
+      </header>
+    </record>
+    <record>
+      <header>
+        <identifier>oai:arXiv.org:2611.90003</identifier>
+        <datestamp>2026-11-29</datestamp>
+      </header>
+      <metadata>
+        <arXiv xmlns="http://arxiv.org/OAI/arXiv/">
+          <id>2611.90003</id>
+          <created>2026-11-28</created>
+          <title>General mathematics conjecture</title>
+          <categories>math.GM</categories>
+          <abstract>We pose an open problem in general mathematics.</abstract>
+        </arXiv>
+      </metadata>
+    </record>
+    <record>
+      <header>
+        <identifier>oai:arXiv.org:2611.90004</identifier>
+        <datestamp>2026-11-29</datestamp>
+      </header>
+      <metadata>
+        <arXiv xmlns="http://arxiv.org/OAI/arXiv/">
+          <id>2611.90004</id>
+          <created>2026-11-28</created>
+          <title>A complete proof of a famous conjecture</title>
+          <categories>math.PR</categories>
+          <abstract>We prove the conjecture completely for all random graphs.</abstract>
+        </arXiv>
+      </metadata>
+    </record>
+    <record>
+      <header>
+        <identifier>oai:arXiv.org:2007.00001</identifier>
+        <datestamp>2026-11-29</datestamp>
+      </header>
+      <metadata>
+        <arXiv xmlns="http://arxiv.org/OAI/arXiv/">
+          <id>2007.00001</id>
+          <created>2020-07-01</created>
+          <title>Revised old paper posing an open problem</title>
+          <categories>math.FA</categories>
+          <abstract>We pose an open problem in Banach space theory.</abstract>
+        </arXiv>
+      </metadata>
+    </record>
+    <resumptionToken>tok-page-2</resumptionToken>
+  </ListRecords>
+</OAI-PMH>"""
+
+        page2 = """<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">
+  <ListRecords>
+    <record>
+      <header>
+        <identifier>oai:arXiv.org:2611.90005</identifier>
+        <datestamp>2026-11-30</datestamp>
+      </header>
+      <metadata>
+        <arXiv xmlns="http://arxiv.org/OAI/arXiv/">
+          <id>2611.90005</id>
+          <created>2026-11-29</created>
+          <title>Spectral gaps in quantum spin chains</title>
+          <categories>math-ph math.SP</categories>
+          <abstract>It remains open whether the spectral gap closes uniformly.</abstract>
+        </arXiv>
+      </metadata>
+    </record>
+    <record>
+      <header>
+        <identifier>oai:arXiv.org:2611.90006</identifier>
+        <datestamp>2026-11-30</datestamp>
+      </header>
+      <metadata>
+        <arXiv xmlns="http://arxiv.org/OAI/arXiv/">
+          <id>2611.90006</id>
+          <created>2026-11-29</created>
+          <title>Optimal control on Riemannian manifolds</title>
+          <categories>math.OC</categories>
+          <abstract>We ask whether the Bang-Bang principle holds for every sub-Riemannian metric.</abstract>
+        </arXiv>
+      </metadata>
+    </record>
+  </ListRecords>
+</OAI-PMH>"""
+
+        seen_urls = []
+        pauses = []
+
+        def fake_http(url, _headers, _timeout):
+            seen_urls.append(url)
+            if "resumptionToken=tok-page-2" in url:
+                return venues.HttpResponse(200, page2)
+            return venues.HttpResponse(200, page1)
+
+        now = datetime.datetime(2026, 12, 2, 0, 0, tzinfo=datetime.timezone.utc)
+        res = venues.fetch_arxiv_recent_open_problems(
+            days=45,
+            max_entries=10,
+            now=now,
+            http_get=fake_http,
+            sleep=pauses.append,
+            oai_pause=1.5,
+        )
+        self.assertEqual(res.status, "ok")
+        self.assertEqual(res.backend, "oai_pmh")
+        self.assertEqual(len(seen_urls), 2)
+        self.assertEqual(pauses, [1.5])
+        by_id = {item["id"]: item for item in res.items}
+        self.assertEqual(set(by_id), {"arxiv-2611.90001", "arxiv-2611.90005", "arxiv-2611.90006"})
+        self.assertEqual(by_id["arxiv-2611.90001"]["area"], "math.LO")
+        # math-ph normalizes to canonical math.MP.
+        self.assertEqual(by_id["arxiv-2611.90005"]["area"], "math.MP")
+        self.assertEqual(by_id["arxiv-2611.90006"]["area"], "math.OC")
+
+    def test_oai_pmh_failure_falls_back_to_datacite(self):
+        seen_urls = []
+
+        def fake_http(url, _headers, _timeout):
+            seen_urls.append(url)
+            if "oai2" in url:
+                return venues.HttpResponse(503, "Service Unavailable")
+            if "math.LO" in url:
+                return venues.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "data": [
+                                {
+                                    "id": "10.48550/arxiv.2612.01938",
+                                    "attributes": {
+                                        "created": "2026-12-01T07:00:00Z",
+                                        "titles": [{"title": "Universal theory of exponential fields"}],
+                                        "descriptions": [
+                                            {
+                                                "descriptionType": "Abstract",
+                                                "description": "It remains open whether T2 axiomatizes the full theory.",
+                                            }
+                                        ],
+                                        "subjects": [{"subject": "math.LO"}],
+                                    },
+                                }
+                            ]
+                        }
+                    ),
+                )
+            return venues.HttpResponse(200, json.dumps({"data": []}))
+
+        now = datetime.datetime(2026, 12, 2, 0, 0, tzinfo=datetime.timezone.utc)
+        res = venues.fetch_arxiv_recent_open_problems(
+            categories=("math.LO", "math.OC"),
+            days=45,
+            max_entries=10,
+            now=now,
+            http_get=fake_http,
+        )
+        self.assertEqual(res.status, "fallback_ok")
+        self.assertEqual(res.backend, "datacite")
+        self.assertIn("503", res.error)
+        self.assertEqual([item["id"] for item in res.items], ["arxiv-2612.01938"])
+        self.assertEqual(res.items[0]["area"], "math.LO")
+        self.assertTrue(any("api.datacite.org/dois" in u and "prefix=10.48550" in u for u in seen_urls))
+
+
+class DriftVenueTests(unittest.TestCase):
+    def test_arxiv_drift_datacite_primary_and_cache(self):
+        calls = []
+
+        def fake_http(url, _headers, _timeout):
+            calls.append(url)
+            return venues.HttpResponse(
+                200,
+                json.dumps(
+                    {
+                        "data": [
+                            {
+                                "id": "10.48550/arxiv.2611.77777",
+                                "attributes": {
+                                    "created": "2026-11-28T00:00:00Z",
+                                    "titles": [{"title": "New bound on Rado's boundedness conjecture"}],
+                                    "descriptions": [{"descriptionType": "Abstract", "description": "Sharper bound."}],
+                                },
+                            },
+                            {
+                                "id": "10.48550/arxiv.2611.88888",
+                                "attributes": {
+                                    "created": "2026-11-29T00:00:00Z",
+                                    "titles": [{"title": "Unrelated astrophysics survey"}],
+                                    "descriptions": [{"descriptionType": "Abstract", "description": "No match."}],
+                                },
+                            },
+                        ]
+                    }
+                ),
+            )
+
+        with TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp)
+            first = venues.fetch_arxiv_drift(
+                '"Rado\'s boundedness conjecture"',
+                "2025-01-01",
+                http_get=fake_http,
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(first.status, "ok")
+            self.assertEqual(first.backend, "datacite")
+            self.assertEqual(len(first.items), 1)
+            self.assertEqual(first.items[0]["url"], "https://arxiv.org/abs/2611.77777")
+            self.assertEqual(len(calls), 1)
+
+            # Second call serves from 24h local cache without calling http_get again.
+            second = venues.fetch_arxiv_drift(
+                '"Rado\'s boundedness conjecture"',
+                "2025-01-01",
+                http_get=lambda *_args: (_ for _ in ()).throw(AssertionError("cache should satisfy repeat lookup")),
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(second, first)
+
+    def test_zenodo_drift_concept_grouping_strict_matching_and_pause(self):
+        pauses = []
+
+        def fake_http(url, _headers, _timeout):
+            self.assertIn("zenodo.org/api/records", url)
+            return venues.HttpResponse(
+                200,
+                json.dumps(
+                    {
+                        "hits": {
+                            "hits": [
+                                {
+                                    "id": 24713080,
+                                    "conceptrecid": "24713079",
+                                    "doi": "10.5281/zenodo.24713080",
+                                    "conceptdoi": "10.5281/zenodo.24713079",
+                                    "doi_url": "https://doi.org/10.5281/zenodo.24713080",
+                                    "links": {"self_html": "https://zenodo.org/records/24713080"},
+                                    "metadata": {
+                                        "title": "Formal proof of Fox-Kleitman Rado boundedness",
+                                        "publication_date": "2026-12-02",
+                                        "description": "Lean 4 verification of Fox-Kleitman Rado conjecture.",
+                                    },
+                                },
+                                {
+                                    "id": 24713081,
+                                    "conceptrecid": "24713079",
+                                    "doi": "10.5281/zenodo.24713081",
+                                    "metadata": {
+                                        "title": "Duplicate concept version Fox-Kleitman Rado",
+                                        "publication_date": "2026-12-01",
+                                    },
+                                },
+                                {
+                                    "id": 99999999,
+                                    "conceptrecid": "99999998",
+                                    "doi": "10.5281/zenodo.99999999",
+                                    "metadata": {
+                                        "title": "Unrelated biology dataset",
+                                        "publication_date": "2026-12-02",
+                                        "description": "No mention of target.",
+                                    },
+                                },
+                            ]
+                        }
+                    }
+                ),
+            )
+
+        res = venues.fetch_zenodo_drift(
+            '"Fox-Kleitman" Rado',
+            "2025-01-01",
+            http_get=fake_http,
+            sleep=pauses.append,
+            pause=2.5,
+        )
+        self.assertEqual(res.status, "ok")
+        self.assertEqual(res.backend, "zenodo")
+        self.assertEqual(pauses, [2.5])
+        self.assertEqual(len(res.items), 1)
+        self.assertEqual(res.items[0]["url"], "https://doi.org/10.5281/zenodo.24713080")
+        self.assertIn("https://doi.org/10.5281/zenodo.24713079", res.items[0]["extra_urls"])
+
+    def test_hexagon_drift_extracts_arxiv_doi_and_comments_urls(self):
+        def fake_http(url, _headers, _timeout):
+            self.assertIn("hexagonmath.org/api/v1/works", url)
+            return venues.HttpResponse(
+                200,
+                json.dumps(
+                    {
+                        "works": [
+                            {
+                                "identifier": "2612.00088",
+                                "title": "Lean formalization of Ben Green Problem 88",
+                                "abstract": "Resolves Green problem 88 via Lean 4.",
+                                "subject": "math.CO",
+                                "publishedAt": "2026-12-01 10:00:00",
+                                "arxivId": "2612.00188",
+                                "doi": None,
+                                "comments": "Verified archive at https://doi.org/10.5281/zenodo.88888888.",
+                                "links": {"record": "https://hexagonmath.org/abs/2612.00088v1"},
+                            },
+                            {
+                                "identifier": "2612.00184",
+                                "title": "Point-Density Thermodynamics",
+                                "abstract": "Unrelated statistical mechanics.",
+                                "subject": "math-ph",
+                                "publishedAt": "2026-12-02 05:30:55",
+                                "links": {"record": "https://hexagonmath.org/abs/2612.00184v1"},
+                            },
+                        ]
+                    }
+                ),
+            )
+
+        res = venues.fetch_hexagon_drift('"Green Problem 88"', "2025-01-01", http_get=fake_http)
+        self.assertEqual(res.status, "ok")
+        self.assertEqual(res.backend, "hexagon")
+        self.assertEqual(len(res.items), 1)
+        item = res.items[0]
+        self.assertEqual(item["url"], "https://hexagonmath.org/abs/2612.00088v1")
+        self.assertEqual(item["date"], "2026-12-01")
+        self.assertIn("https://arxiv.org/abs/2612.00188", item["extra_urls"])
+        self.assertIn("https://doi.org/10.5281/zenodo.88888888", item["extra_urls"])
+
+    def test_openalex_429_falls_back_to_crossref_and_filters_future_dates_and_noise(self):
+        seen_urls = []
+
+        def fake_http(url, _headers, _timeout):
+            seen_urls.append(url)
+            if "api.openalex.org" in url:
+                return venues.HttpResponse(429, "Too Many Requests")
+            return venues.HttpResponse(
+                200,
+                json.dumps(
+                    {
+                        "message": {
+                            "items": [
+                                {
+                                    "DOI": "10.1000/ramsey-new",
+                                    "URL": "https://doi.org/10.1000/ramsey-new",
+                                    "title": ["Improved upper bound for Ramsey number R(5,5)"],
+                                    "published-online": {"date-parts": [[2026, 11, 12]]},
+                                    "created": {"date-time": "2026-11-12T08:00:00Z"},
+                                },
+                                {
+                                    "DOI": "10.5705/ss.202025.0212",
+                                    "URL": "https://doi.org/10.5705/ss.202025.0212",
+                                    "title": ["Unrelated time series model"],
+                                    "published": {"date-parts": [[2029]]},
+                                    "created": {"date-time": "2026-06-03T07:44:47Z"},
+                                },
+                            ]
+                        }
+                    }
+                ),
+            )
+
+        res = venues.fetch_openalex_or_crossref_drift(
+            'Ramsey number R(5,5)',
+            "2024-08-29",
+            http_get=fake_http,
+        )
+        self.assertEqual(res.status, "fallback_ok")
+        self.assertEqual(res.backend, "crossref")
+        self.assertIn("429", res.error)
+        self.assertEqual(len(seen_urls), 2)
+        self.assertEqual(len(res.items), 1)
+        self.assertEqual(res.items[0]["url"], "https://doi.org/10.1000/ramsey-new")
+        self.assertEqual(res.items[0]["date"], "2026-11-12")
+
+
+class BroadCollectionFetcherTests(unittest.TestCase):
+    def test_hexagon_works_paginates_cursor_and_normalizes_subjects(self):
+        def fake_http(url, _headers, _timeout):
+            if "cursor=cur2" in url:
+                return venues.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "works": [
+                                {
+                                    "identifier": "2612.00002",
+                                    "title": "Quantum spin system",
+                                    "abstract": "We conjecture spectral gap positivity.",
+                                    "subject": "math-ph",
+                                    "publishedAt": "2026-12-01 09:00:00",
+                                }
+                            ],
+                            "page": {"has_more": False, "next_cursor": None, "total": 2},
+                        }
+                    ),
+                )
+            return venues.HttpResponse(
+                200,
+                json.dumps(
+                    {
+                        "works": [
+                            {
+                                "identifier": "2612.00001",
+                                "title": "Group algebra conjecture",
+                                "abstract": "Open problem on solvable groups.",
+                                "subject": "math.GR",
+                                "publishedAt": "2026-12-02 10:00:00",
+                            }
+                        ],
+                        "page": {"has_more": True, "next_cursor": "cur2", "total": 2},
+                    }
+                ),
+            )
+
+        res = venues.fetch_hexagon_works(max_works=10, page_size=1, http_get=fake_http)
+        self.assertEqual(res.status, "ok")
+        self.assertEqual(len(res.items), 2)
+        self.assertEqual(landscape.count_hexagon_works_by_field(res.items), {"math.GR": 1, "math.MP": 1})
+
+    def test_aimpl_index_parser_extracts_categories_and_slugs(self):
+        sample_html = """<!DOCTYPE html>
+<html><body>
+<div class="editable" data-id="aimpl">
+  <h2>Algebraic geometry</h2>
+  <ul class="sortable category" data-category="Algebraic geometry">
+    <li data-id="1"><div class="render"><a href="hilbertschemes/">Components of Hilbert schemes</a></div></li>
+    <li data-id="2"><div class="render"><a href="brauermoduli/">Brauer groups &amp; obstruction problems</a></div></li>
+  </ul>
+  <h2>Logic</h2>
+  <ul class="sortable category" data-category="Logic">
+    <li data-id="3"><div class="render"><a href="settheory/">Forcing axioms</a></div></li>
+  </ul>
+</div>
+</body></html>"""
+        with TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp)
+            res = venues.fetch_aimpl_lists(
+                http_get=lambda _u, _h, _t: venues.HttpResponse(200, sample_html),
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(res.status, "ok")
+            self.assertEqual([item["id"] for item in res.items], ["aimpl-hilbertschemes", "aimpl-brauermoduli", "aimpl-settheory"])
+            self.assertEqual(res.items[1]["title"], "Brauer groups & obstruction problems")
+            self.assertEqual(res.items[0]["area"], "Algebraic geometry")
+            self.assertEqual(res.items[0]["url"], "http://aimpl.org/hilbertschemes/")
+            # 7d cache serves repeat calls offline.
+            cached = venues.fetch_aimpl_lists(
+                http_get=lambda *_args: (_ for _ in ()).throw(AssertionError("should use 7d cache")),
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(cached.items, res.items)
+
+    def test_mathoverflow_live_fetcher_filters_unaccepted_unescapes_and_honors_backoff(self):
+        waits = []
+
+        def fake_http(url, _headers, _timeout):
+            if "page=1" in url:
+                return venues.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "items": [
+                                {
+                                    "question_id": 518290,
+                                    "title": "Laver table &amp; period 32?",
+                                    "tags": ["open-problems", "lo.logic"],
+                                    "score": 12,
+                                    "creation_date": 1795893458,
+                                    "link": "https://mathoverflow.net/questions/518290",
+                                },
+                                {
+                                    "question_id": 518291,
+                                    "title": "Already accepted question",
+                                    "tags": ["open-problems", "nt.number-theory"],
+                                    "accepted_answer_id": 518300,
+                                    "score": 25,
+                                    "link": "https://mathoverflow.net/questions/518291",
+                                },
+                            ],
+                            "has_more": True,
+                            "backoff": 4,
+                            "quota_remaining": 200,
+                        }
+                    ),
+                )
+            return venues.HttpResponse(
+                200,
+                json.dumps(
+                    {
+                        "items": [
+                            {
+                                "question_id": 518280,
+                                "title": "Open PDE regularity question",
+                                "tags": ["open-problems", "ap.analysis-of-pdes"],
+                                "score": 9,
+                                "creation_date": 1795800000,
+                                "link": "https://mathoverflow.net/questions/518280",
+                            }
+                        ],
+                        "has_more": False,
+                        "quota_remaining": 199,
+                    }
+                ),
+            )
+
+        res = venues.fetch_mathoverflow_open_problems(max_pages=2, http_get=fake_http, sleep=waits.append)
+        self.assertEqual(res.status, "ok")
+        self.assertEqual(waits, [4])
+        self.assertEqual([item["id"] for item in res.items], ["mo-518290", "mo-518280"])
+        self.assertEqual(res.items[0]["title"], "Laver table & period 32?")
+        self.assertEqual(res.items[0]["area"], "lo.logic")
+
+    def test_kourovka_status_lookup(self):
+        payload = {
+            "data": {
+                "attributes": {
+                    "version": "51",
+                    "updated": "2026-12-01T11:03:09.000Z",
+                    "titles": [{"title": "Unsolved Problems in Group Theory. The Kourovka Notebook"}],
+                }
+            }
+        }
+        res = venues.fetch_kourovka_status(http_get=lambda _u, _h, _t: venues.HttpResponse(200, json.dumps(payload)))
+        self.assertEqual(res.status, "ok")
+        self.assertEqual(res.items[0]["version"], "51")
+        self.assertEqual(res.items[0]["updated"], "2026-12-01")
+
+    def test_erdos_problems_yaml_falls_back_to_gh_api_on_429(self):
+        sample_yaml = '- number: "1"\n  status:\n    state: "solved"\n'
+        encoded = base64.b64encode(sample_yaml.encode("utf-8")).decode("ascii")
+
+        def fake_gh(cmd, **_kwargs):
+            self.assertIn("repos/teorth/erdosproblems/contents/data/problems.yaml", cmd)
+            return type("P", (), {"stdout": json.dumps({"encoding": "base64", "content": encoded})})()
+
+        res = venues.fetch_erdos_problems_yaml(
+            http_get=lambda _u, _h, _t: venues.HttpResponse(429, "rate limited"),
+            gh_runner=fake_gh,
+        )
+        self.assertEqual(res.status, "fallback_ok")
+        self.assertEqual(res.backend, "gh_api")
+        self.assertEqual(res.items[0]["yaml"], sample_yaml)
+
+
+class OmaExpansionAndLandscapeTests(unittest.TestCase):
+    def test_oma_extra2_statements_oeis_summary_and_deduplication(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            oma_cache = root / "oma"
+            (oma_cache / "data" / "sources").mkdir(parents=True)
+            (oma_cache / "data" / "extra.json").write_text(json.dumps({"problems": []}), encoding="utf-8")
+            (oma_cache / "data" / "sources" / "curated.json").write_text("[]", encoding="utf-8")
+            (oma_cache / "data" / "sources" / "stackexchange.json").write_text(
+                json.dumps(
+                    [
+                        {
+                            "site": "mathoverflow",
+                            "id": 21003,
+                            "title": "Stale static MO duplicate",
+                            "score": 500,
+                            "accepted": False,
+                            "tags": ["open-problems", "nt.number-theory"],
+                            "link": "https://mathoverflow.net/questions/21003",
+                        },
+                        {
+                            "site": "math",
+                            "id": 948616,
+                            "title": "Stale static Math.SE duplicate",
+                            "score": 200,
+                            "accepted": False,
+                            "tags": ["open-problems", "number-theory"],
+                            "link": "https://math.stackexchange.com/questions/948616",
+                        },
+                        {
+                            "site": "math",
+                            "id": 777777,
+                            "title": "Unique Math.SE open question",
+                            "score": 150,
+                            "accepted": False,
+                            "tags": ["open-problems", "functional-analysis"],
+                            "link": "https://math.stackexchange.com/questions/777777",
+                        },
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            (oma_cache / "data" / "status_overrides.json").write_text(json.dumps({"entries": []}), encoding="utf-8")
+            (oma_cache / "data" / "statements.json").write_text(
+                json.dumps(
+                    {
+                        "aist-latin-square-imbalance-1-mod-3": {"decl": "OMA.S_aist.main"},
+                        "arxiv-2611.33116": {"decl": "OMA.S_arxiv.main"},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (oma_cache / "data" / "placeholders.json").write_text(
+                json.dumps({"BusyBeaver.BB_6": ["BusyBeaver.BB_6.answer"]}),
+                encoding="utf-8",
+            )
+            (oma_cache / "data" / "elsewhere_cleared.json").write_text(
+                json.dumps({"entries": {"itp-shannon-capacity-c7": {"reason": "Overturned"}}}),
+                encoding="utf-8",
+            )
+            (oma_cache / "data" / "settled_elsewhere.json").write_text(
+                json.dumps({"entries": {"itp-shannon-capacity-c7": {"reason": "False alarm"}}}),
+                encoding="utf-8",
+            )
+            (oma_cache / "data" / "extra2.json").write_text(
+                json.dumps(
+                    {
+                        "meta": {"counts": {"OEIS conjectures (not formalized)": 18441}},
+                        "sources": [
+                            "MathOverflow (not formalized)",
+                            "Mathematics Stack Exchange (not formalized)",
+                            "OEIS conjectures (not formalized)",
+                            "Open problems in information theory (gokhanmergen)",
+                            "Conjectures of Luc Gillibert",
+                            "arXiv abstracts (not formalized)",
+                            "Literature (not formalized)",
+                            "Open problems of Krzysztof Burdzy",
+                            "AI Science Tracker (Marcello Pichini)",
+                        ],
+                        "rows": [
+                            ["mo-21003", "Polynomial bijection QxQ -> Q", 0, ["General Algebra"], "", "https://mathoverflow.net/questions/21003", [], 68, 70, ["nt.number-theory"], "", 0],
+                            ["mse-948616", "Fermat variation", 1, ["Number Theory"], "", "https://math.stackexchange.com/questions/948616", [], 60, 63, ["number-theory"], "", 0],
+                            ["oeis-a000001", "A000001 group number", 2, ["Number Theory"], "", "https://oeis.org/A000001", [], 75, 55, [], "", 0],
+                            ["itp-shannon-capacity-c7", "Shannon capacity of C7", 3, ["Information & Communication"], "", "https://example.org/c7", [], 70, 86, [], "", 0],
+                            ["gillibert-geodesic-deletion", "Geodesic deletion", 4, ["Combinatorics"], "", "https://example.org/gillibert", [], 22, 62, [], "", 0],
+                            ["arxiv-2611.33116", "Brauer classes Langlands", 5, ["Group Theory"], "", "https://arxiv.org/abs/2611.33116", [], 32, 70, ["math.RT", "2026"], "", 0],
+                            ["arxiv-2611.99999", "Duplicate of live arXiv", 5, ["Combinatorics"], "", "https://arxiv.org/abs/2611.99999", [], 32, 70, ["math.CO", "2026"], "", 0],
+                            ["tarski-finite-basis-semigroups", "Tarski finite basis", 6, ["Logic & Foundations"], "", "https://doi.org/10.5281/zenodo.24567351", [], 80, 95, [], "", 0],
+                            ["burdzy-exit-directions", "Brownian exit directions", 7, ["Probability"], "", "https://example.org/burdzy", [], 34, 80, [], "", 0],
+                            ["aist-latin-square-imbalance-1-mod-3", "Latin square imbalance", 8, ["Combinatorics"], "", "https://arxiv.org/abs/2603.08322", [], 32, 70, [], "", 0],
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            out = root / "out"
+            out.mkdir()
+            live_arxiv = [
+                {
+                    "id": "arxiv-2611.99999",
+                    "collection": build.ARXIV_COLLECTION,
+                    "title": "Live OAI-PMH title wins dedupe",
+                    "area": "math.CO",
+                    "url": "https://arxiv.org/abs/2611.99999",
+                    "source_registry": build.ARXIV_SOURCE_REGISTRY,
+                }
+            ]
+            live_mo = [
+                {
+                    "id": "mo-21003",
+                    "collection": build.LIVE_MO_COLLECTION,
+                    "title": "Live MO title wins dedupe",
+                    "area": "nt.number-theory",
+                    "url": "https://mathoverflow.net/questions/21003",
+                    "source_registry": build.LIVE_MO_SOURCE_REGISTRY,
+                }
+            ]
+            figures, _totals = build.build_external_collections(
+                out=out,
+                oma_cache=oma_cache,
+                fc_open_now=100,
+                fc_flagged=0,
+                sync=False,
+                arxiv_entries=live_arxiv,
+                live_mo_entries=live_mo,
+                aimpl_entries=[
+                    {
+                        "id": "aimpl-hilbertschemes",
+                        "collection": build.AIMPL_COLLECTION,
+                        "title": "Components of Hilbert schemes",
+                        "area": "Algebraic geometry",
+                        "url": "http://aimpl.org/hilbertschemes/",
+                        "source_registry": build.AIMPL_SOURCE_REGISTRY,
+                    }
+                ],
+                kourovka_status={"version": "51", "updated": "2026-12-01"},
+            )
+            ext_by_id = {r["id"]: r for r in build.read_csv(out / "external-targets.csv")}
+            # OEIS row is NOT materialized into external-targets.csv.
+            self.assertNotIn("oeis-a000001", ext_by_id)
+            # All curated non-OEIS extra2 collections + AIMPL + Math.SE are present.
+            self.assertIn("aist-latin-square-imbalance-1-mod-3", ext_by_id)
+            self.assertIn("burdzy-exit-directions", ext_by_id)
+            self.assertIn("tarski-finite-basis-semigroups", ext_by_id)
+            self.assertIn("gillibert-geodesic-deletion", ext_by_id)
+            self.assertIn("itp-shannon-capacity-c7", ext_by_id)
+            self.assertIn("aimpl-hilbertschemes", ext_by_id)
+            self.assertIn("mse-777777", ext_by_id)
+            # elsewhere_cleared.json overturned itp-shannon-capacity-c7 so it stays unflagged.
+            self.assertEqual(ext_by_id["itp-shannon-capacity-c7"]["oma_override"], "")
+            # extra2 arXiv prefers math.RT tag over broader Group Theory field.
+            self.assertEqual(ext_by_id["arxiv-2611.33116"]["area"], "math.RT")
+            # Live OAI-PMH and live MO win deduplication over static dumps.
+            self.assertEqual(ext_by_id["arxiv-2611.99999"]["title"], "Live OAI-PMH title wins dedupe")
+            self.assertEqual(ext_by_id["mo-21003"]["title"], "Live MO title wins dedupe")
+            # collections.csv includes the OEIS summary row.
+            cols = {r["collection"]: r for r in build.read_csv(out / "collections.csv")}
+            self.assertIn(build.OMA_OEIS_COLLECTION, cols)
+            self.assertEqual(cols[build.OMA_OEIS_COLLECTION]["open_count"], "1")
+            # sources figures record statements, placeholders, cleared, OEIS, and Kourovka edition.
+            fig_map = {row[0]: row[2] for row in figures}
+            self.assertEqual(fig_map["oma_formalized_statements"], 2)
+            self.assertEqual(fig_map["external_targets_oma_formalized"], 2)
+            self.assertEqual(fig_map["oma_placeholders"], 1)
+            self.assertEqual(fig_map["oma_elsewhere_cleared"], 1)
+            self.assertEqual(fig_map["kourovka_edition_version"], "51")
+
+    def test_landscape_covers_all_30_fields_assigns_all_four_tiers_and_preserves_hexagon(self):
+        ext_rows = [
+            {"id": f"co-{i}", "collection": "Curated conjectures", "title": f"C {i}", "area": "Combinatorics", "oma_override": ""}
+            for i in range(22)
+        ] + [
+            {"id": "aimpl-1", "collection": venues.AIMPL_COLLECTION, "title": "Hilbert schemes", "area": "Algebraic geometry", "oma_override": ""},
+            {"id": "arx-lo-1", "collection": venues.ARXIV_COLLECTION, "title": "Logic conj", "area": "math.LO", "oma_override": ""},
+        ]
+        famous_rows = [
+            {"id": "f1", "problem": "Ramsey", "area": "Combinatorics", "drift_status": "drift_detected"},
+            {"id": "f2", "problem": "Hadamard", "area": "Graph Theory", "drift_status": "current"},
+            {"id": "f3", "problem": "P vs NP", "area": "Logic", "drift_status": "current"},
+        ]
+        ours_rows = [
+            {"question": "TruthMines.RadoBoundedness.Q1", "statement": "Rado", "in_library": "Proved"},
+            {"question": "TruthMines.AdjacentDivisors.Q2", "statement": "Divisors", "in_library": "Open"},
+            {"question": "TruthMines.QuadraticPermutationEquivalence.Q3", "statement": "Shears", "in_library": "Refuted"},
+        ]
+        targets_rows = [
+            {"declaration": "OpenQuantum.q1", "area": "OpenQuantumProblems", "path": "FormalConjectures/OpenQuantumProblems/1.lean"},
+            {"declaration": "Kourovka.k1", "area": "Kourovka", "path": "FormalConjectures/Kourovka/1.lean"},
+        ]
+
+        rows = landscape.build_landscape_rows(
+            targets_rows=targets_rows,
+            external_rows=ext_rows,
+            famous_rows=famous_rows,
+            ours_rows=ours_rows,
+            hexagon_counts={"math.CO": 40, "math.AG": 12},
+        )
+        self.assertEqual(len(rows), 30)
+        by_code = {r["field_code"]: r for r in rows}
+        self.assertEqual(set(by_code), set(venues.ALL_MATH_ARXIV_CATEGORIES))
+
+        # High tier: >= 2 curated frontiers AND >= 20 external targets.
+        self.assertEqual(by_code["math.CO"]["coverage_tier"], "high")
+        self.assertEqual(by_code["math.CO"]["famous_frontiers_curated"], 2)
+        self.assertEqual(by_code["math.CO"]["famous_frontiers_drift"], 1)
+        self.assertEqual(by_code["math.CO"]["hexagon_works"], 40)
+        self.assertEqual(by_code["math.CO"]["truth_mines_questions"], 1)
+        self.assertEqual(by_code["math.CO"]["truth_mines_settled"], 1)
+
+        # Medium tier: >= 1 curated frontier (math.LO has 1 frontier + 1 arXiv target).
+        self.assertEqual(by_code["math.LO"]["coverage_tier"], "medium")
+        self.assertEqual(by_code["math.LO"]["arxiv_recent_open"], 1)
+
+        # Low tier: signal > 0, zero frontiers, < 10 external targets (math.AG has 1 AIMPL list + 12 Hexagon works).
+        self.assertEqual(by_code["math.AG"]["coverage_tier"], "low")
+        self.assertEqual(by_code["math.AG"]["aimpl_lists"], 1)
+        self.assertEqual(by_code["math.AG"]["hexagon_works"], 12)
+        self.assertEqual(by_code["math.MP"]["formal_conjectures_open"], 1)
+        self.assertEqual(by_code["math.GR"]["formal_conjectures_open"], 1)
+        self.assertEqual(by_code["math.AC"]["truth_mines_settled"], 1)
+
+        # Blind spot: zero signals across every layer (e.g. math.SG).
+        self.assertEqual(by_code["math.SG"]["coverage_tier"], "blind_spot")
+
+        # Zero-network rebuild preserves prior hexagon_works counts.
+        preserved = landscape.build_landscape_rows(
+            targets_rows=targets_rows,
+            external_rows=ext_rows,
+            famous_rows=famous_rows,
+            ours_rows=ours_rows,
+            hexagon_counts=None,
+            previous_landscape_rows=rows,
+        )
+        self.assertEqual(preserved, rows)
+
+        # Staging validation rejects invalid coverage_tier and wrong row count.
+        with TemporaryDirectory() as tmp:
+            staging = Path(tmp)
+            for name in refresh.REQUIRED_BY_MODE["ours-only"]:
+                if name == "landscape.csv":
+                    continue
+                with (staging / name).open("w", newline="", encoding="utf-8") as handle:
+                    handle.write(",".join(refresh.EXPECTED_HEADERS[name]) + "\n")
+                    if name == "sources.csv":
+                        handle.write("m,s,1,\n")
+                    elif name == "totals.csv":
+                        handle.write("open_now,1\n")
+            landscape.write_landscape_csv(staging / "landscape.csv", rows)
+            self.assertEqual(refresh.validate_staging(staging, "ours-only"), [])
+
+            bad_rows = [dict(r) for r in rows]
+            bad_rows[0]["coverage_tier"] = "unknown"
+            landscape.write_landscape_csv(staging / "landscape.csv", bad_rows)
+            self.assertTrue(any("coverage_tier" in err for err in refresh.validate_staging(staging, "ours-only")))
+
+            landscape.write_landscape_csv(staging / "landscape.csv", rows[:29])
+            self.assertTrue(any("Expected 30" in err for err in refresh.validate_staging(staging, "ours-only")))
+
+    def test_venue_health_figures_reports_ok_fallback_and_degraded(self):
+        figs = build.venue_health_figures(
+            {
+                "arxiv_recent": {"status": "fallback_ok", "backend": "datacite", "error": "OAI 503"},
+                "aimpl": {"status": "ok", "backend": "aimpl_http", "error": ""},
+                "drift_zenodo": {"status": "rate_limited", "backend": "zenodo", "error": "HTTP 429"},
+            },
+            since="2026-12-02",
+        )
+        by_measure = {row[0]: (row[1], row[2], row[3]) for row in figs}
+        self.assertEqual(by_measure["venue_health_ok"], ("Venues", 1, "2026-12-02"))
+        self.assertEqual(by_measure["venue_health_fallback"], ("Venues", 1, "2026-12-02"))
+        self.assertEqual(by_measure["venue_health_degraded"], ("Venues", 1, "2026-12-02"))
+        self.assertEqual(by_measure["venue_status_arxiv_recent"], ("datacite", "fallback_ok", "2026-12-02"))
+        self.assertEqual(by_measure["venue_status_drift_zenodo"], ("zenodo", "rate_limited", "2026-12-02"))
+
+
+if __name__ == "__main__":
+    unittest.main()

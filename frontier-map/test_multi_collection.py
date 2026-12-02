@@ -15,6 +15,7 @@ from build import (
     COLLECTION_FIELDS,
     COLLECTION_LINKS,
     EXTERNAL_TARGET_FIELDS,
+    MATHSE_TOP_COLLECTION,
     build_external_collections,
     extract_external_targets,
     load_arxiv_open_problems,
@@ -24,6 +25,7 @@ from build import (
     summarize_collections,
 )
 from refresh import EXPECTED_HEADERS, build_command, refresh
+from venues import ALL_MATH_ARXIV_CATEGORIES, VenueFetchResult
 
 
 class ExternalCollectionsTests(unittest.TestCase):
@@ -110,17 +112,31 @@ class ExternalCollectionsTests(unittest.TestCase):
             stackexchange_data,
             override_entries=overrides,
             stackexchange_limit=1,
+            mathse_limit=1,
         )
         by_id = {row["id"]: row for row in rows}
 
-        self.assertEqual(set(by_id), {"erdos-671", "wp-riemann-hypothesis", "wpc-log-rank", "mo-201"})
+        self.assertEqual(set(by_id), {"erdos-671", "wp-riemann-hypothesis", "wpc-log-rank", "mo-201", "mse-101"})
         self.assertEqual(by_id["erdos-671"]["collection"], "Erdős Problems (not formalized)")
         self.assertEqual(by_id["wp-riemann-hypothesis"]["oma_override"], "solved")
         self.assertEqual(by_id["wpc-log-rank"]["collection"], "Curated conjectures")
         self.assertEqual(by_id["wpc-log-rank"]["oma_override"], "open")
         self.assertEqual(by_id["mo-201"]["collection"], "MathOverflow (top open)")
         self.assertEqual(by_id["mo-201"]["area"], "nt.number-theory")
+        self.assertEqual(by_id["mse-101"]["collection"], MATHSE_TOP_COLLECTION)
+        self.assertEqual(by_id["mse-101"]["area"], "algebra")
         self.assertEqual(rows, sorted(rows, key=lambda r: (r["collection"], r["id"])))
+
+        # Setting mathse_limit=0 omits Math.SE cleanly.
+        mo_only = extract_external_targets(
+            extra_data,
+            curated_data,
+            stackexchange_data,
+            override_entries=overrides,
+            stackexchange_limit=1,
+            mathse_limit=0,
+        )
+        self.assertNotIn("mse-101", {row["id"] for row in mo_only})
 
         with_proofs = extract_external_targets(
             extra_data,
@@ -523,9 +539,10 @@ class ExternalCollectionsTests(unittest.TestCase):
                     }
                 )
 
-            with (
-                patch("build._fetch_arxiv_feed", side_effect=OSError("offline")),
-                patch("build.time.sleep"),
+            health = {}
+            with patch(
+                "build.fetch_arxiv_recent_open_problems",
+                return_value=VenueFetchResult("error", "datacite", [], "offline"),
             ):
                 build_external_collections(
                     out=out,
@@ -535,12 +552,16 @@ class ExternalCollectionsTests(unittest.TestCase):
                     sync=False,
                     open_pr_names={"arxiv-2611.38356"},
                     include_arxiv=True,
+                    venue_health_out=health,
                 )
 
             ext_rows = read_csv(out / "external-targets.csv")
             self.assertEqual(len(ext_rows), 1)
             self.assertEqual(ext_rows[0]["id"], "arxiv-2611.38356")
             self.assertEqual(ext_rows[0]["oma_override"], "claimed")
+            # Bug C regression: stale CSV fallback is surfaced explicitly in venue health.
+            self.assertEqual(health["arxiv_recent"]["status"], "stale_cache")
+            self.assertEqual(health["arxiv_recent"]["backend"], "stale_csv")
 
     def test_extract_external_targets_applies_settled_elsewhere_and_erdos_statuses(self):
         extra_data = {
@@ -709,11 +730,11 @@ class ExternalCollectionsTests(unittest.TestCase):
             self.assertEqual(totals, {"external_targets": 2, "external_unflagged": 0})
 
     def test_arxiv_categories_and_cap_cover_expanded_math_areas(self):
-        self.assertEqual(
-            ARXIV_CATEGORIES,
-            ("math.CO", "math.GR", "math.NT", "math.MG", "math.AC", "math.RA", "math.GT"),
-        )
-        self.assertEqual(ARXIV_MAX_ENTRIES, 160)
+        self.assertEqual(len(ARXIV_CATEGORIES), 30)
+        self.assertEqual(ARXIV_CATEGORIES, tuple(ALL_MATH_ARXIV_CATEGORIES.keys()))
+        self.assertNotIn("math.GM", ARXIV_CATEGORIES)
+        self.assertNotIn("math.HO", ARXIV_CATEGORIES)
+        self.assertEqual(ARXIV_MAX_ENTRIES, 400)
         self.assertGreaterEqual(ARXIV_REQUEST_PAUSE, 3.0)
 
         now = datetime.datetime(2026, 12, 1, 0, 0, tzinfo=datetime.timezone.utc)
@@ -726,13 +747,13 @@ class ExternalCollectionsTests(unittest.TestCase):
             idx = ARXIV_CATEGORIES.index(cat)
             entries_xml = "\n".join(
                 f"""  <entry>
-    <id>http://arxiv.org/abs/2611.{idx + 1}{n:04d}v1</id>
+    <id>http://arxiv.org/abs/2611.{idx + 10}{n:03d}v1</id>
     <published>2026-11-28T12:00:00Z</published>
     <title>Open problem {n} in {cat}</title>
     <summary>We formulate an open problem in {cat}.</summary>
     <arxiv:primary_category term="{cat}"/>
   </entry>"""
-                for n in range(30)
+                for n in range(20)
             )
             return (
                 '<?xml version="1.0" encoding="UTF-8"?>\n'

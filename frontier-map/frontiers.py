@@ -14,6 +14,14 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
 
+from venues import (
+    VenueFetchResult,
+    fetch_arxiv_drift as _venues_fetch_arxiv_drift,
+    fetch_hexagon_drift as _venues_fetch_hexagon_drift,
+    fetch_openalex_or_crossref_drift as _venues_fetch_openalex_or_crossref_drift,
+    fetch_zenodo_drift as _venues_fetch_zenodo_drift,
+)
+
 FAMOUS_CURATED_FIELDS = (
     "id",
     "problem",
@@ -547,28 +555,51 @@ def parse_openalex_works(payload: Mapping[str, object]) -> list[DriftHit]:
     return hits
 
 
+def _items_to_drift_hits(items: Sequence[Mapping[str, object]]) -> list[DriftHit]:
+    hits: list[DriftHit] = []
+    for item in items:
+        if isinstance(item, DriftHit):
+            hits.append(item)
+            continue
+        if not isinstance(item, Mapping):
+            continue
+        url = str(item.get("url") or "").strip()
+        if not url:
+            continue
+        raw_extra = item.get("extra_urls") or ()
+        extra = tuple(str(u).strip() for u in raw_extra if str(u).strip()) if isinstance(raw_extra, (list, tuple)) else ()
+        hits.append(
+            DriftHit(
+                venue=str(item.get("venue") or "").strip() or "external",
+                title=_clean_text(item.get("title") or url),
+                url=url,
+                date=_valid_iso_date_prefix(item.get("date")),
+                extra_urls=extra,
+                checked_at=_clean_text(item.get("checked_at")),
+            )
+        )
+    return hits
+
+
 def fetch_openalex_drift(
     query: str,
     latest_date: str,
     *,
     api_key: str | None = None,
-    http_get: Callable[[str, Mapping[str, str], int], str] = _http_get,
+    http_get: Callable[[str, Mapping[str, str], int], str] | None = None,
     timeout: int = 20,
 ) -> list[DriftHit]:
-    """Query OpenAlex Works API for works published from latest_date onward."""
-    resolved_key = api_key if api_key is not None else os.environ.get("OPENALEX_API_KEY", "").strip()
-    params = {
-        "search": _clean_text(query),
-        "filter": f"from_publication_date:{latest_date}",
-        "per-page": "5",
-        "sort": "publication_date:desc",
-        "select": "id,doi,display_name,publication_date,primary_location,ids",
-    }
-    if resolved_key:
-        params["api_key"] = resolved_key
-    url = f"{OPENALEX_WORKS_URL}?{urllib.parse.urlencode(params)}"
-    body = http_get(url, {"Accept": "application/json", "User-Agent": USER_AGENT}, timeout)
-    return parse_openalex_works(json.loads(body))
+    """Query OpenAlex Works API (with Crossref fallback on 429/error) for works from latest_date onward."""
+    res = _venues_fetch_openalex_or_crossref_drift(
+        query,
+        latest_date,
+        api_key=api_key,
+        http_get=http_get,
+        timeout=timeout,
+    )
+    if res.status not in ("ok", "fallback_ok"):
+        raise RuntimeError(res.error or f"OpenAlex/Crossref failed ({res.status})")
+    return _items_to_drift_hits(res.items)
 
 
 def _format_arxiv_search_query(phrase: str) -> str:
@@ -624,23 +655,57 @@ def fetch_arxiv_drift(
     query: str,
     latest_date: str,
     *,
-    http_get: Callable[[str, Mapping[str, str], int], str] = _http_get,
+    http_get: Callable[[str, Mapping[str, str], int], str] | None = None,
     timeout: int = 20,
 ) -> list[DriftHit]:
-    """Query arXiv Atom API for recent submissions matching watch_query."""
-    del latest_date  # Strict date filtering is enforced centrally on parsed hits.
-    search_q = _format_arxiv_search_query(query)
-    if not search_q:
-        return []
-    params = {
-        "search_query": search_q,
-        "sortBy": "submittedDate",
-        "sortOrder": "descending",
-        "max_results": "5",
-    }
-    url = f"{ARXIV_API_URL}?{urllib.parse.urlencode(params)}"
-    body = http_get(url, {"User-Agent": USER_AGENT}, timeout)
-    return parse_arxiv_atom(body)
+    """Query arXiv works via DataCite 10.48550 primary with Atom XML fallback."""
+    res = _venues_fetch_arxiv_drift(
+        query,
+        latest_date,
+        http_get=http_get,
+        timeout=timeout,
+    )
+    if res.status not in ("ok", "fallback_ok"):
+        raise RuntimeError(res.error or f"arXiv drift failed ({res.status})")
+    return _items_to_drift_hits(res.items)
+
+
+def fetch_zenodo_drift(
+    query: str,
+    latest_date: str,
+    *,
+    http_get: Callable[[str, Mapping[str, str], int], str] | None = None,
+    timeout: int = 20,
+) -> list[DriftHit]:
+    """Query Zenodo REST API for concept-grouped works matching watch_query."""
+    res = _venues_fetch_zenodo_drift(
+        query,
+        latest_date,
+        http_get=http_get,
+        timeout=timeout,
+    )
+    if res.status not in ("ok", "fallback_ok"):
+        raise RuntimeError(res.error or f"Zenodo drift failed ({res.status})")
+    return _items_to_drift_hits(res.items)
+
+
+def fetch_hexagon_drift(
+    query: str,
+    latest_date: str,
+    *,
+    http_get: Callable[[str, Mapping[str, str], int], str] | None = None,
+    timeout: int = 20,
+) -> list[DriftHit]:
+    """Query HexagonMath JSON API for works matching watch_query."""
+    res = _venues_fetch_hexagon_drift(
+        query,
+        latest_date,
+        http_get=http_get,
+        timeout=timeout,
+    )
+    if res.status not in ("ok", "fallback_ok"):
+        raise RuntimeError(res.error or f"HexagonMath drift failed ({res.status})")
+    return _items_to_drift_hits(res.items)
 
 
 def _collect_local_hits(
@@ -738,7 +803,11 @@ def _extract_valid_prior(prior: Mapping[str, str] | None, entry: FamousFrontier)
     if status not in DRIFT_STATUSES:
         return blank
     prior_latest_date = _valid_iso_date_prefix(prior.get("drift_latest_date"))
+    prior_checked_at = _clean_text(prior.get("drift_checked_at"))
+    prior_checked_date = _valid_iso_date_prefix(prior_checked_at)
     if prior_latest_date and entry.latest_date >= prior_latest_date:
+        return blank
+    if prior_checked_date and entry.latest_date > prior_checked_date:
         return blank
     try:
         hits_int = max(0, int(prior.get("drift_hits") or 0))
@@ -750,7 +819,7 @@ def _extract_valid_prior(prior: Mapping[str, str] | None, entry: FamousFrontier)
         "drift_latest_date": prior_latest_date,
         "drift_latest_title": _clean_text(prior.get("drift_latest_title")),
         "drift_latest_url": str(prior.get("drift_latest_url") or "").strip(),
-        "drift_checked_at": _clean_text(prior.get("drift_checked_at")),
+        "drift_checked_at": prior_checked_at,
     }
 
 
@@ -768,6 +837,23 @@ def _prior_as_hit(prior_state: Mapping[str, str]) -> DriftHit | None:
     )
 
 
+_VENUE_SEVERITY = {"ok": 0, "fallback_ok": 1, "rate_limited": 2, "error": 3}
+
+
+def _record_venue_health(
+    health: dict[str, dict[str, str]] | None,
+    venue: str,
+    status: str,
+    backend: str,
+    error: str = "",
+) -> None:
+    if health is None:
+        return
+    prev = health.get(venue)
+    if prev is None or _VENUE_SEVERITY.get(status, 0) >= _VENUE_SEVERITY.get(prev.get("status", "ok"), 0):
+        health[venue] = {"status": status, "backend": backend, "error": error}
+
+
 def check_frontiers_drift(
     entries: Sequence[FamousFrontier],
     *,
@@ -777,8 +863,11 @@ def check_frontiers_drift(
     mentions_rows: Sequence[Mapping[str, str]] = (),
     flips_rows: Sequence[Mapping[str, str]] = (),
     snapshot_date: str = "",
-    openalex_fetcher: Callable[[str, str], Sequence[DriftHit]] | None = None,
-    arxiv_fetcher: Callable[[str, str], Sequence[DriftHit]] | None = None,
+    openalex_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
+    arxiv_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
+    zenodo_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
+    hexagon_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
+    venue_health_out: dict[str, dict[str, str]] | None = None,
     sleep: Callable[[float], None] | None = None,
     arxiv_pause: float = ARXIV_REQUEST_PAUSE,
     now: datetime.datetime | None = None,
@@ -791,9 +880,27 @@ def check_frontiers_drift(
     fallback_date = now_dt.date().isoformat()
 
     prior_by_id = {_clean_text(row.get("id")): row for row in previous_rows if _clean_text(row.get("id"))}
-    use_openalex = openalex_fetcher if openalex_fetcher is not None else fetch_openalex_drift
-    use_arxiv = arxiv_fetcher if arxiv_fetcher is not None else fetch_arxiv_drift
-    wait = sleep if sleep is not None else (time.sleep if arxiv_fetcher is None else (lambda _s: None))
+    any_custom = any(f is not None for f in (openalex_fetcher, arxiv_fetcher, zenodo_fetcher, hexagon_fetcher))
+    if any_custom:
+        active_venues: list[tuple[str, Callable[[str, str], Sequence[DriftHit] | VenueFetchResult]]] = []
+        if openalex_fetcher is not None:
+            active_venues.append(("openalex", openalex_fetcher))
+        if arxiv_fetcher is not None:
+            active_venues.append(("arxiv", arxiv_fetcher))
+        if zenodo_fetcher is not None:
+            active_venues.append(("zenodo", zenodo_fetcher))
+        if hexagon_fetcher is not None:
+            active_venues.append(("hexagon", hexagon_fetcher))
+    else:
+        active_venues = [
+            ("openalex", _venues_fetch_openalex_or_crossref_drift),
+            ("arxiv", _venues_fetch_arxiv_drift),
+            ("zenodo", _venues_fetch_zenodo_drift),
+            ("hexagon", _venues_fetch_hexagon_drift),
+        ]
+
+    wait = sleep if sleep is not None else ((lambda _s: None) if any_custom else time.sleep)
+    effective_arxiv_pause = arxiv_pause if (sleep is not None or arxiv_fetcher is not None) else 0.25
     arxiv_calls = 0
 
     output_rows: list[dict[str, str]] = []
@@ -839,18 +946,33 @@ def check_frontiers_drift(
             any_venue_failed = False
 
             for phrase in phrases:
-                try:
-                    candidate_hits.extend(use_openalex(phrase, entry.latest_date))
-                except Exception:
-                    any_venue_failed = True
+                for venue_name, fetcher in active_venues:
+                    if venue_name == "arxiv":
+                        if arxiv_calls > 0 and effective_arxiv_pause > 0:
+                            wait(effective_arxiv_pause)
+                        arxiv_calls += 1
+                    try:
+                        raw_res = fetcher(phrase, entry.latest_date)
+                    except Exception as exc:
+                        any_venue_failed = True
+                        _record_venue_health(venue_health_out, f"drift_{venue_name}", "error", venue_name, str(exc))
+                        continue
 
-                if arxiv_calls > 0 and arxiv_pause > 0:
-                    wait(arxiv_pause)
-                arxiv_calls += 1
-                try:
-                    candidate_hits.extend(use_arxiv(phrase, entry.latest_date))
-                except Exception:
-                    any_venue_failed = True
+                    if isinstance(raw_res, VenueFetchResult):
+                        _record_venue_health(
+                            venue_health_out,
+                            f"drift_{venue_name}",
+                            raw_res.status,
+                            raw_res.backend,
+                            raw_res.error,
+                        )
+                        if raw_res.status in ("ok", "fallback_ok"):
+                            candidate_hits.extend(_items_to_drift_hits(raw_res.items))
+                        else:
+                            any_venue_failed = True
+                    else:
+                        _record_venue_health(venue_health_out, f"drift_{venue_name}", "ok", venue_name)
+                        candidate_hits.extend(_items_to_drift_hits(raw_res))
 
             unique_hits = _filter_and_dedupe_hits(candidate_hits, entry)
             if unique_hits:

@@ -1,118 +1,120 @@
 # Outside frontier map
 
-The map shows what changed outside this library, so that work starts where the frontier is. It watches five public places, and every figure it writes belongs to one of them. No figure is a total for mathematics as a whole.
+The map tracks changes outside this library so work starts on open problems. It watches five public places, and every figure belongs to one of them. No figure is a total for mathematics as a whole.
 
 | Place | What the map reads |
 | --- | --- |
-| Curated famous open-problem frontiers and local exclusions | Hand-curated inner frontiers (`famous-frontiers.csv`) checked for drift against OpenAlex, arXiv, and local mentions/flips, paired with a local registry of active claims, solved traps, crowded swarms, and dead ends (`excluded-and-claims.csv`) |
-| The collection [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) | Two snapshots, and every statement that moved from open to solved between them |
-| New Lean repositories on GitHub | The repositories created in the window that have the most stars |
-| The registries lefttosolve2/open-math-agents, Palomar, and teorth/erdosproblems, plus arXiv | How much each registry holds, non-Formal-Conjectures open-problem collections indexed in lefttosolve2/open-math-agents (including settled-elsewhere lists and active open pull requests), live problem status from `teorth/erdosproblems`, and recent arXiv open-problem papers (`math.CO`, `math.GR`, `math.NT`, `math.MG`, `math.AC`, `math.RA`, `math.GT`) |
-| This library's own questions | Where public venues use their search keys |
+| Curated famous open-problem frontiers, exclusions, and 30-field coverage | Hand-curated frontiers (`famous-frontiers.csv`) checked for drift against OpenAlex or Crossref, DataCite or arXiv, Zenodo, HexagonMath, and local mentions or flips. Paired with `excluded-and-claims.csv` and the 30-field coverage table (`data/landscape.csv`). |
+| [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) | Two snapshots, every statement that moved from open to solved between them, open pull requests, and open issues. |
+| New Lean repositories on GitHub | The repositories created in the window that have the most stars. |
+| External registries and preprint feeds | `lefttosolve2/open-math-agents` (`extra.json`, `extra2.json`, `curated.json`, `stackexchange.json`, `statements.json`, `placeholders.json`, `settled_elsewhere`, `elsewhere_cleared.json`, `status_overrides.json`, merged proofs, and open pull requests), Palomar Registry, `teorth/erdosproblems` (raw GitHub with `gh api` fallback), arXiv OAI-PMH across all 30 non-`math.GM` and non-`math.HO` `math.*` categories (with DataCite `10.48550` fallback), AIM Problem Lists (`http://aimpl.org/`), live MathOverflow `open-problems`, HexagonMath, and Kourovka Notebook edition status (`10.48550/arxiv.1401.0300`). |
+| This library's own questions | Where public venues use their search keys. |
 
-The map shows where to look. It is not proof that a question is still open: check each question for prior work before work starts on it and again before a result is announced.
+The map shows where to look. It does not prove that a question is still open. Check each question for prior work before starting and again before announcing a result.
 
 ## Rebuild
 
-Run the builder from the repository root. It needs Python 3.10 or later and git, and a signed-in `gh` for everything that searches GitHub. It takes about three minutes.
+Run the builder from the repository root. You need Python 3.10 or later, git, and a signed-in `gh` for commands that query GitHub.
 
 ```sh
 python3 frontier-map/build.py --days 30 --pull-requests --repositories 40 --targets --external-targets --mentions --drift --sources
 ```
 
-The builder validates `famous-frontiers.csv` and `excluded-and-claims.csv` and writes these files to `data/`. Commit the result. The history of `data/` then shows what changed between two builds.
+The builder validates `famous-frontiers.csv` and `excluded-and-claims.csv` and writes these CSV files to `data/`. Commit the result so git history records what changed between builds.
 
 | File | Content |
 | --- | --- |
-| `sources.csv` | The headline figures of the five places, one measure in each row |
-| `snapshot.csv` | The date and commit of the two snapshots of the collection |
-| `totals.csv` | Open and solved statements of the collection at both snapshots, plus external target, frontier, and local exclusion counts |
-| `areas.csv` | The same counts for each area of the collection, with recent pull requests |
-| `flips.csv` | Every statement of the collection that moved from open to solved |
-| `targets.csv` | Every open statement of the collection, whether it was added in the window, open pull requests aimed at its file, matching open issues, any external status override from `lefttosolve2/open-math-agents` (`data/status_overrides.json`, `data/settled_elsewhere`, merged `proofs/*.lean`, and recent open pull requests), `teorth/erdosproblems` (`data/problems.yaml`), or the Palomar Registry (`theorem_names`), and any overlaid `local_status` from `excluded-and-claims.csv` |
-| `collections.csv` | Side-by-side summary of `google-deepmind/formal-conjectures` and each unformalized open-problem collection tracked from `lefttosolve2/open-math-agents` and arXiv |
-| `external-targets.csv` | Non-Formal-Conjectures open problems from `lefttosolve2/open-math-agents` (`data/extra.json`, `data/sources/curated.json`, and top unaccepted MathOverflow questions from `data/sources/stackexchange.json`) plus `arXiv recent open problems` (`math.CO`, `math.GR`, `math.NT`, `math.MG`, `math.AC`, `math.RA`, `math.GT`), tagged by collection, matched against upstream overrides/registries, and overlaid with `local_status` |
-| `famous-frontiers.csv` | Curated flagship inner frontiers enriched with `local_status` and drift-check results (`drift_status`, `drift_hits`, `drift_latest_date`, `drift_latest_title`, `drift_latest_url`, `drift_checked_at`) |
-| `excluded-and-claims.csv` | Validated and priority-sorted local registry of active Truth Mines claims, solved traps, crowded swarms, and tried dead ends |
-| `repositories.csv` | The Lean repositories created in the window that have the most stars, each marked `mirror`, `software`, or `other` |
-| `ours.csv` | The library's questions, their Lean status, the number of outside links, and search coverage |
-| `mentions.csv` | Outside links for the library's search keys, with the source and the time the search found each link |
-| `mention-coverage.csv` | The status and time of the latest attempt for each search key and source |
-| `recall.csv` | Which events of `missed-cases.csv` the map shows |
+| `sources.csv` | Headline figures for the five places, OMA and HexagonMath summary counts, Kourovka edition metadata, and per-venue health status rows (`venue_health_*` and `venue_status_*`). |
+| `snapshot.csv` | Date and commit of the two `formal-conjectures` snapshots. |
+| `totals.csv` | Open and solved counts at both snapshots, external target counts, frontier and exclusion counts, and 30-field coverage totals. |
+| `areas.csv` | Per-area counts for `formal-conjectures`, with recent pull requests, unaimed counts, and open issues. |
+| `flips.csv` | Every `formal-conjectures` statement that moved from open to solved in the window. |
+| `targets.csv` | Every open statement of `formal-conjectures`, whether it was added in the window, aimed open pull requests, matching open issues, external status overrides (`solved`, `claimed`, or `placeholder`), and `local_status` from `excluded-and-claims.csv`. |
+| `collections.csv` | Side-by-side summary of `formal-conjectures`, materialized external collections, and the `OEIS conjectures (not formalized)` summary row. |
+| `external-targets.csv` | Open problems from `extra.json`, curated non-OEIS collections in `extra2.json` (including AI Science Tracker, Literature, Burdzy, Information Theory, Gillibert, MathOverflow, Math.SE, and capped deduplicated arXiv abstracts), `curated.json`, top unaccepted MathOverflow (default 200) and Math.SE (default 100) questions from `stackexchange.json`, live MathOverflow `open-problems`, AIM Problem Lists, HexagonMath recent open problems, and up to 400 recent arXiv open problems round-robined across all 30 `math.*` categories. |
+| `famous-frontiers.csv` | Curated inner frontiers enriched with `local_status` and drift-check results (`drift_status`, `drift_hits`, `drift_latest_date`, `drift_latest_title`, `drift_latest_url`, `drift_checked_at`). |
+| `excluded-and-claims.csv` | Validated and priority-sorted local registry of active Truth Mines claims, solved traps, crowded swarms, and dead ends. |
+| `landscape.csv` | Coverage and blind-spot coordinates across all 30 canonical arXiv `math.*` fields (`math.AC` through `math.ST`), recording counts for Formal Conjectures, external targets, recent arXiv, AIM Problem Lists, HexagonMath works, curated frontiers, drift alerts, Truth Mines questions, and `coverage_tier` (`high`, `medium`, `low`, or `blind_spot`). |
+| `repositories.csv` | Most-starred Lean repositories created in the window, tagged `mirror`, `software`, or `other`. |
+| `ours.csv` | This library's `@[open_question]` declarations, Lean status, outside link counts, and search coverage. |
+| `mentions.csv` | Outside links for this library's search keys, with source venue and check time. |
+| `mention-coverage.csv` | Status and timestamp of the latest search attempt for each search key and venue. |
+| `recall.csv` | Which events in `missed-cases.csv` the map catches. |
 
-Without `--sources` the registry rows are missing from `sources.csv`. Without `--external-targets` the external collection rows are omitted from `sources.csv` and `totals.csv`. Without `--mentions` the builder keeps both the outside links and their search coverage from the last run. Without `--drift` the builder preserves previous drift results for `data/famous-frontiers.csv` (resetting stale entries whose curated `latest_date` has advanced, and still checking local `mentions.csv` and `flips.csv` signals).
+Without `--sources`, registry rows are omitted from `sources.csv`. Without `--external-targets`, external collection rows are omitted from `sources.csv` and `totals.csv`. Without `--mentions`, the builder preserves existing `mentions.csv` and `mention-coverage.csv`. Without `--drift`, the builder preserves valid prior drift results for `data/famous-frontiers.csv`, resets entries whose curated `latest_date` advanced past `drift_latest_date` or `drift_checked_at`, and checks local `mentions.csv` and `flips.csv` signals.
 
-For lightweight partial refreshes using the existing collection snapshot:
+Use partial flags when you want a fast refresh on top of the existing snapshot.
 
 ```sh
-# Zero-network local refresh of ours.csv, curated frontiers, exclusions, local_status overlays, and recall.csv
+# Zero-network local refresh of ours.csv, curated frontiers, exclusions, local_status overlays, landscape.csv, and recall.csv
 python3 frontier-map/build.py --ours-only
 
-# Refresh local layers plus live OpenAlex/arXiv drift checks on curated frontiers
+# Refresh local layers plus live 4-venue drift checks on curated frontiers
 python3 frontier-map/build.py --ours-only --drift
 
-# Refresh outside links, search coverage, local frontiers, and missed-case report
-python3 frontier-map/build.py --mentions-only
+# Refresh up to 25 search keys (prioritizing unchecked and incomplete keys)
+python3 frontier-map/build.py --mentions-only --mentions-limit 25
 ```
 
 ## Staged refresh
 
-`frontier-map/refresh.py` wraps `build.py` in an idempotent staged update: it seeds a temporary staging directory from the existing CSVs, builds into staging, validates headers and totals, and atomically replaces only files whose contents changed.
+`frontier-map/refresh.py` runs `build.py` in a temporary staging directory, validates every required CSV header and schema invariant (including all 30 rows and valid `coverage_tier` values in `landscape.csv`), and atomically replaces only changed files.
 
 ```sh
 python3 frontier-map/refresh.py --mode full
 python3 frontier-map/refresh.py --mode fast
 python3 frontier-map/refresh.py --mode ours-only
 python3 frontier-map/refresh.py --mode drift-only
-python3 frontier-map/refresh.py --mode mentions-only --dry-run
+python3 frontier-map/refresh.py --mode mentions-only --mentions-limit 25 --dry-run
 ```
 
-`.github/workflows/refresh-frontier-map.yml` runs `refresh.py` on manual `workflow_dispatch` (with `full`, `fast`, `mentions-only`, `ours-only`, or `drift-only`), verifies the unit tests, and commits updated CSVs to `main` only when `frontier-map/data/` changes.
+`.github/workflows/refresh-frontier-map.yml` runs `refresh.py` on manual `workflow_dispatch` with optional `mode`, `dry_run`, and `mentions_limit` inputs, runs the `frontier-map` unit tests, and commits changes only when `frontier-map/data/` differs.
 
-## Curated frontiers, drift checks, and local exclusions
+## External venues and caching
 
-`frontier-map/famous-frontiers.csv` is a hand-curated partial sample of well-known open problems, recording each problem's concrete smallest open case, latest primary result, `latest_date`, `primary_source_url`, `gap_type`, `verification_surface`, and `watch_query`. It is not a census of mathematics.
+`frontier-map/venues.py` owns external HTTP access, typed status reporting (`VenueFetchResult` with `ok`, `fallback_ok`, `rate_limited`, or `error`), and local JSON caching under `~/.cache/truth-mines/frontier-map-venues/` (24-hour TTL for drift and API queries, 7-day TTL for AIM Problem Lists).
 
-When `--drift` (or `--mode full` / `--mode drift-only`) runs, `frontiers.py` queries the OpenAlex Works API (using `OPENALEX_API_KEY` from the environment if set) and the arXiv Atom API (respecting a 3.1-second pause between requests), alongside local `mentions.csv` and `flips.csv` signals:
+- **arXiv wide ingestion.** Primary queries use arXiv OAI-PMH (`export.arxiv.org/oai2`, capped at 8 pages) across all 30 non-`math.GM` and non-`math.HO` `math.*` categories. If OAI-PMH fails, ingestion falls back to DataCite (`api.datacite.org/dois?prefix=10.48550`) per category.
+- **Drift venues.** Live `--drift` checks four external venues alongside local `mentions.csv` and `flips.csv`: OpenAlex Works API (with automatic Crossref REST API fallback on HTTP 429 or error), DataCite `10.48550` (with arXiv Atom fallback), Zenodo REST API (concept-grouped, rate-limited at 2.5 seconds between live calls, strict phrase matching), and HexagonMath JSON API (matching `arxivId`, `doi`, and embedded comment links).
+- **Explicit venue health.** When any live venue fails or recycles cached CSV rows, `sources.csv` records `venue_health_degraded` and per-venue `venue_status_*` rows (including `stale_cache`) instead of hiding the degradation.
+- **Erdos problems fallback.** If `raw.githubusercontent.com` returns HTTP 429 or an error for `teorth/erdosproblems`, `venues.py` falls back to `gh api repos/teorth/erdosproblems/contents/data/problems.yaml`.
 
-- Hits are counted only when dated strictly after `latest_date` and distinct from `primary_source_url` (by normalized URL, DOI, or arXiv ID), avoiding self-hit false positives.
-- `drift_status` is set to `drift_detected` if any strictly newer external or local hit is found, `current` only when every live venue succeeds with zero newer hits, `incomplete` if any live venue fails with no newer hit found (preserving prior drift hits instead of falsely reporting `current`), and `not_checked` when no live check has run yet or when a curated `latest_date` advances past a prior drift hit.
-- A `current` status reflects only the indexed venues queried; it does not prove that no new result exists elsewhere.
+## Curated frontiers, drift checks, and 30-field coverage
 
-`frontier-map/excluded-and-claims.csv` records problems in four local categories (`solved_trap`, `claimed`, `crowded_swarm`, `dead_end`). Its `id` and semicolon-separated `target_ids` are overlaid onto `targets.csv`, `external-targets.csv`, and `data/famous-frontiers.csv` as the `local_status` column, resolving collisions by priority (`solved_trap` > `claimed` > `crowded_swarm` > `dead_end`).
+`frontier-map/famous-frontiers.csv` is a hand-curated sample of well-known open problems with each problem's smallest open case, latest primary result, `latest_date`, `primary_source_url`, `gap_type`, `verification_surface`, and `watch_query`.
+
+- Hits count only when dated strictly after `latest_date` and distinct from `primary_source_url` by normalized URL, DOI, or arXiv ID.
+- `drift_status` is `drift_detected` when any strictly newer external or local hit appears. It is `current` when every live venue succeeds (`ok` or `fallback_ok`) with zero newer hits. It is `incomplete` when a live venue fails with no newer hit found, preserving prior drift hits. It resets to `not_checked` when curated `latest_date` advances to or past `drift_latest_date`, or strictly past `drift_checked_at`.
+- A `current` status reflects only the queried venues. It does not prove that no new result exists elsewhere.
+
+`frontier-map/excluded-and-claims.csv` records problems in four local categories (`solved_trap`, `claimed`, `crowded_swarm`, `dead_end`). Its `id` and semicolon-separated `target_ids` overlay onto `targets.csv`, `external-targets.csv`, and `data/famous-frontiers.csv` as `local_status`, resolving collisions by priority (`solved_trap` > `claimed` > `crowded_swarm` > `dead_end`).
+
+`frontier-map/landscape.py` aggregates all layers onto the 30 canonical arXiv `math.*` categories in `data/landscape.csv`. Each field gets a deterministic `coverage_tier`:
+
+- `high` when `famous_frontiers_curated >= 2` and `external_targets_open >= 20`.
+- `medium` when `external_targets_open >= 10` or `famous_frontiers_curated >= 1`.
+- `low` when any tracked count is greater than 0.
+- `blind_spot` when every tracked count is 0.
 
 ## Choosing a target
 
-`targets.csv` gives, for each open statement of the collection, the number of open pull requests aimed at its file (`open_pull_requests`), the number of open upstream issues that reference its file or problem ID (`open_issues`), any matching external status (`oma_override`) from `lefttosolve2/open-math-agents` (`data/status_overrides.json`, `data/settled_elsewhere`, merged `proofs/*.lean`, and up to 1,000 most-recently-updated open pull requests marked `claimed`), `teorth/erdosproblems` (`data/problems.yaml`, matching main `Erdos<N>.erdos_<N>` declarations), or the Palomar Registry (`formalization.theorem_names`), and any local overlay (`local_status`) from `excluded-and-claims.csv`. A pull request aims at a file when it touches at most three problem files, so a bulk edit does not count. `solved` always takes precedence over `claimed`.
+`targets.csv` lists every open statement in `formal-conjectures` with aimed open pull requests (`open_pull_requests`), matching open issues (`open_issues`), external status (`oma_override`), and local overlay (`local_status`). External overrides read `lefttosolve2/open-math-agents` (`status_overrides.json`, `settled_elsewhere` minus overturned entries in `elsewhere_cleared.json`, merged `proofs/*.lean`, `placeholders.json`, and up to 1,000 most-recently-updated open pull requests), `teorth/erdosproblems`, and the Palomar Registry. Precedence is `solved` > `claimed` > `placeholder`.
 
-A row with `open_pull_requests` 0, `open_issues` 0, an empty `oma_override`, and an empty `local_status` is still not guaranteed to be a free problem: active work can appear in closed pull request comments, in unindexed registry entries, or in external repositories and papers. Use these columns to filter out obvious collisions first, and always run `tools/check_prior_art.py` (which also inspects comments on matched upstream PRs/issues and queries OpenAlex alongside arXiv) before work starts.
-
-Rows with `new` `Yes` were added in the window.
-
-## New repositories
-
-`repositories.csv` keeps every repository that the search returns. The builder marks a row `mirror` when its description says that it is a copy of another repository, and `software` when the description names a software project. It marks every other row `other`. The check against `missed-cases.csv` uses only the rows marked `other`.
+A row with zero pull requests, zero issues, empty `oma_override`, and empty `local_status` is still not guaranteed free. Always run `tools/check_prior_art.py` before starting work.
 
 ## Our own questions
 
-The builder reads the questions from the Lean sources: each `@[open_question]` declaration with its docstring and its `search_keys`. A question is `Proved` or `Refuted` when a theorem in the sources states it or its negation, and `Open` otherwise. CI compiles those theorems and audits their axioms, so `ours.csv` reports the sources and does not replace that check.
+The builder reads each `@[open_question]` declaration with its docstring and `search_keys` from `TruthMines/**/*.lean`. A question is `Proved` or `Refuted` when a theorem in the sources states it or its negation, and `Open` otherwise.
 
-An open question carries the terms to search for outside the library: `@[open_question, search_keys "A251758"]`. With `--mentions`, the builder runs `tools/check_prior_art.py` for each key. A question without keys is not searched, so give every new question the name of its source.
-
-The map labels a question `Incomplete` when some of its searches failed, were skipped, or have yet to run. `mention-coverage.csv` lists failed and skipped attempts. The builder keeps earlier links from an unavailable source and updates the links from sources that completed their searches. Run the builder again with `--mentions` to retry.
+With `--mentions`, the builder runs `tools/check_prior_art.py` for each key (or up to `--mentions-limit` keys, prioritizing unchecked and incomplete keys first). Rate-limit retry waits (`RATE_LIMIT_WAIT`) trigger only on GitHub rate limits (`github_*` and `upstream_prs_issues`), never on OpenAlex or other external API HTTP 429 responses.
 
 ## Events the project once missed
 
-`missed-cases.csv` lists events that this project failed to notice in time. Each row names the part of the map that should show the event and the key to look for. The builder checks every row against the data it has just written. Add a row when the project misses an event again, and widen the map until the row reads `Yes`.
+`missed-cases.csv` lists events that this project missed in the past. Each row names the layer and key to check. Add a row whenever the project misses an event, and widen the map until `recall.csv` shows `Yes`.
 
 ## What the map leaves out
 
-- Work on a problem of the collection that shows only in an issue or in a registry.
-- A proof that waits in an unmerged pull request and uses none of our search keys. `tools/index_formal_conjectures.py --check-github` covers those.
-- The full long tail of the two registries (tens of thousands of StackExchange/OEIS entries and older open PRs beyond the 1,000 most-recently-updated PR window on `lefttosolve2/open-math-agents`). The map indexes `extra.json`, `curated.json`, top unaccepted MathOverflow questions, and recent arXiv open-problem preprints across `math.CO`, `math.GR`, `math.NT`, `math.MG`, `math.AC`, `math.RA`, and `math.GT` (capped at 160 entries over 45 days), and searches both registries for our keys.
-- A new repository with few stars.
-- A statement that was renamed. It counts as removed and added.
-- More than five results for one search key and venue.
-- Results announced only in a paper or a post.
-
-The pull request counts for each area come from a search of titles, and a pull request that only mentions an area is counted too.
+- Work that appears only in an issue, comment, or registry outside the queried venues.
+- Unmerged proofs that use none of our search keys (`tools/index_formal_conjectures.py --check-github` covers upstream pull requests).
+- Full unmaterialized tails: the 18,000+ OEIS conjectures in OMA `extra2.json` appear as a summary row in `collections.csv` rather than individual rows in `external-targets.csv`, OMA open pull requests cap at 1,000 most-recently-updated PRs, and `extra2.json` arXiv abstracts cap at 300 round-robined entries.
+- New repositories with few stars, renamed declarations, and results beyond five hits per search key and venue.
