@@ -14,7 +14,9 @@ open problems are:
 This experiment proves:
 
 - Every based neighbourly family of 4-simplices in $\mathbb R^4$, pierced or
-  not, has at most 10 members. So $9\le b_4\le10$.
+  not, has at most 9 members. With the paper's nine simplices, $b_4=9$.
+  Codes alone give only 10; the last step uses the geometry of hyperplanes
+  in $\mathbb R^4$.
 - For every $k$, some neighbourly $k$-code without triangles has
   $\lfloor2^{k+1}/3\rfloor$ words. So an upper bound on $S_d$ that uses only
   the facts that the code of a family is a neighbourly code without triangles
@@ -50,8 +52,9 @@ members.
 | 4 | 10 | no code with 11 words: 8 cubes solved |
 | 5 | between 21 and 24 | $T_5\le M_5=24$ (the paper's Corollary 6.9) |
 
-So $b_4\le T_4=10$. The table also gives $S_3\le10$ and $b_3\le5$, which are
-weaker than the known $S_3=8$ and the paper's $b_3\le4$.
+So $b_4\le T_4=10$, and the geometric step below lowers this to $b_4\le9$.
+The table also gives $S_3\le10$ and $b_3\le5$, which are weaker than the
+known $S_3=8$ and the paper's $b_3\le4$.
 
 ## Codes with ⌊2^(k+1)/3⌋ words
 
@@ -144,6 +147,52 @@ With $R=T_k$ instead, the same model finds codes in several cubes. For
 $k=4$, $R=10$ it finds 10-word codes whose largest mixed column has 6, 7, 8,
 9 or 10 bits, so the extremal codes are not unique.
 
+## Based families have at most nine members
+
+**Theorem.** Every based neighbourly family of 4-simplices in $\mathbb R^4$
+has at most 9 members, whether or not it is pierced. So $b_4=9$.
+
+The code of such a family, with the position of $H$ deleted, is a
+triangle-free neighbourly 4-code, so the family has at most $T_4=10$ members.
+Suppose that it has 10.
+
+1. **Pure columns.** Suppose that two members have facets on one hyperplane,
+   on the same side. Move the hyperplane of one of these facets slightly. The
+   family stays based and neighbourly, because the conditions for that are
+   strict inequalities on the hyperplanes and on points of overlap. Its code
+   then has a private column for each of the two words instead of the shared
+   one. So we can assume that every shared column is mixed.
+2. **Classes.** [classify_largest.py](classify_largest.py) enumerates every
+   solution of every cube of the model for $k=4$, $R=10$. It sorts them into
+   66 classes up to word permutations, position permutations and bit swaps,
+   by a nauty certificate of the graph of words and columns. Some class
+   representatives have pure columns. [ten-word-codes.txt](ten-word-codes.txt)
+   lists all 66 with each pure column split into private columns. A code
+   without pure columns is equivalent to its class representative, which has
+   no pure columns either, so the code is equivalent to a code in the file.
+3. **Oriented matroid.** Write each hyperplane as a vector in $\mathbb R^5$
+   that acts on $(x,y,z,t,1)$, and add $H$ and the hyperplane at infinity.
+   After a small perturbation, every 5 of these vectors are linearly
+   independent, and the signs of their $5\times5$ determinants satisfy three
+   kinds of conditions. These signs satisfy the three-term Grassmann–Plücker
+   relations. Every vertex of every simplex is finite and lies on the inner
+   side of the opposite facet. Two members that conflict at position $k$ have
+   a point on hyperplane $k$ inside all their other facets, and its sign
+   vector is orthogonal to every circuit among those hyperplanes.
+   [based_family_chirotope.py](based_family_chirotope.py) writes these
+   conditions as CNF. Its docstring states each condition exactly.
+4. **Solving.** The formulas of all 66 codes are unsatisfiable. They have 9
+   to 13 code hyperplanes and 189,689 to 3,608,769 clauses, and CaDiCaL
+   refutes each one in seconds.
+
+Since the argument never uses a piercing line, it bounds every based family.
+
+A wrong sign convention could make a formula unsatisfiable even for a family
+that exists. [paper_chirotope_check.py](paper_chirotope_check.py) tests the
+encoding on the paper's nine simplices. It computes the determinant signs of
+their hyperplanes in exact arithmetic. These signs violate none of the 964,873
+clauses of the formula of the paper's code, and the formula is satisfiable.
+
 ## Certificates
 
 CaDiCaL writes an LRAT proof for each unsatisfiable cube, and `lrat-check`
@@ -155,14 +204,20 @@ and rechecks every proof in a few seconds. The runs used CaDiCaL 3.1.0
 The LRAT check covers the solver step only. The claims also rest on the
 reductions above and on the encoding in `largest_column_cubes.py`.
 
+[certify_based.sh](certify_based.sh) does the same for the 66 formulas of
+the bound on based families, in a few minutes. The bound also rests on the
+classification by `classify_largest.py`, which needs pynauty, and on the
+encoding in `based_family_chirotope.py`.
+
 ## Limits
 
 - $T_5$ is open between 21 and 24. If $T_5=21$, then $S_4\le21$.
 - Whether $T_k=\lfloor2^{k+1}/3\rfloor$ for every $k$ is open. If it holds,
   $S_d\le\lfloor2^{d+2}/3\rfloor$, close to $\tfrac43\,2^d$, below the
   paper's asymptotic bound $\tfrac{35}{23}\,2^d$.
-- These are bounds on codes. Whether a based family of 10 simplices exists
-  in $\mathbb R^4$ is open.
+- The bound $b_4\le9$ uses the geometry only through the oriented-matroid
+  conditions. The same test does not yet apply to $S_4$, because no list of
+  the 21-word triangle-free 5-codes exists.
 
 ## Reproduce
 
@@ -170,8 +225,12 @@ reductions above and on the encoding in `largest_column_cubes.py`.
 python3 tree_code.py 5 | python3 check_code.py 5 -
 python3 cube_bounds.py 4 11 5
 CADICAL=/path/to/cadical LRAT_CHECK=/path/to/lrat-check ./certify.sh
+python3 classify_largest.py 4 10 5
+python3 paper_chirotope_check.py
+CADICAL=/path/to/cadical LRAT_CHECK=/path/to/lrat-check ./certify_based.sh
 ```
 
-`certify.sh` needs python-sat, CaDiCaL with LRAT output and `lrat-check`.
+`certify.sh` and `certify_based.sh` need python-sat, CaDiCaL with LRAT output
+and `lrat-check`. `classify_largest.py` also needs pynauty.
 
 [gkp]: https://arxiv.org/abs/2611.35194
