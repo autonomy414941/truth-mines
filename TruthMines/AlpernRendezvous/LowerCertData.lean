@@ -1,13 +1,15 @@
+import TruthMines.KroneckerSDP.Core
+
 /-!
 # Compact 20-Bit Exact Integer Cholesky Data and Pure-Kernel Checker (`n = 9`)
 
-This module has zero external imports so each verification shard loads only Lean core
-and stays under ~2.5 GB MAXRSS under `decide +kernel`. It defines:
+This module imports only the zero-import `TruthMines.KroneckerSDP.Core`, so each verification
+shard loads only Lean core and stays under ~2.5 GB MAXRSS under `decide +kernel`. It defines:
 
 * The exact integer parameters (`n = 9`, `K = 256`, `f = 4199 / 1000`, `B = 100000`,
-  bias `2^19`, compact radix `2^20`, Kronecker radix `2^49`).
-* The pure-`Nat` Horner row unpacker (`unpackRow`), shifted trajectory evaluator (`trajOf`,
-  `dirHalf`), Kronecker dot product (`kdot`), and upper-triangular range checker (`checkRangeGo`).
+  bias `2^19`, compact radix `2^20`, Kronecker radix `2^49`) bundled as `alpernSpec`.
+* The shifted trajectory evaluator (`trajOf`, `dirHalf`) and directed-line pair predicate
+  (`checkPair`) using `TruthMines.KroneckerSDP.{unpackRow, kdotBiased}`.
 * The compact 20-bit triangular lower-bound Cholesky factors `(L_+, L_-)`, partitioned by
   dyadic prefixes of `0..255`, and the decoded matrix entries `lowerCertLp`, `lowerCertLm`.
 
@@ -40,6 +42,10 @@ def R_BASE : Nat := 562949953421312
 /-- Precomputed shift `R_BASE ^ (K_DIM - 1) = R_BASE ^ 255`. -/
 def SHIFT_DIV : Nat := Nat.pow R_BASE 255
 
+/-- Kronecker packing specification for the `n = 9` directed-line lower-bound Cholesky factors. -/
+def alpernSpec : TruthMines.KroneckerSDP.PackingSpec :=
+  ⟨K_DIM, M_BIAS, C_BASE, R_BASE, SHIFT_DIV⟩
+
 /-- Target lower bound numerator `p = 4199`. -/
 def P_NUM : Nat := 4199
 
@@ -55,108 +61,53 @@ def TWO_Q_2KM2 : Nat := 281474976710656000
 def B2_Q : Nat := 10000000000000
 def B2_4P : Nat := 167960000000000
 
-/-- Decode the `k`-th signed integer entry from a compact 20-bit lower-triangular row encoding. -/
-def unpackEntry (compact len : Nat) (k : Fin K_DIM) : Int :=
-  if k.1 < len then Int.ofNat ((compact / C_BASE ^ k.1) % C_BASE) - Int.ofNat M_BIAS
-  else 0
-
-/-- Biased `Nat` entry `unpackEntry compact len k + M_BIAS` (in `[0, C_BASE)`). -/
-def unpackBiased (compact len k : Nat) : Nat :=
-  if k < len then (compact / C_BASE ^ k) % C_BASE else M_BIAS
-
-/-- Horner extraction of the `len` lower-triangular 20-bit biased entries. -/
-def unpackExtract : Nat → Nat → List Nat → Nat → Nat → List Nat × Nat × Nat
-  | 0, _, rev, qAcc, sAcc => (rev, qAcc, sAcc)
-  | k' + 1, cur, rev, qAcc, sAcc =>
-    let a := Nat.mod cur C_BASE
-    unpackExtract k' (Nat.div cur C_BASE) (a :: rev)
-      (Nat.add (Nat.mul qAcc R_BASE) a) (Nat.add sAcc a)
-
-/-- Pad the `K_DIM - len` strictly upper-triangular entries with `M_BIAS`. -/
-def unpackPad : Nat → Nat → Nat → Nat × Nat
-  | 0, qAcc, pAcc => (qAcc, pAcc)
-  | m' + 1, qAcc, pAcc =>
-    unpackPad m' (Nat.add (Nat.mul qAcc R_BASE) M_BIAS) (Nat.add (Nat.mul pAcc R_BASE) M_BIAS)
-
-/-- Finish building the ascending Kronecker polynomial `P` by Horner folding the reversed list. -/
-def unpackBuildP (pAcc : Nat) : List Nat → Nat
-  | [] => pAcc
-  | a :: rs => unpackBuildP (Nat.add (Nat.mul pAcc R_BASE) a) rs
-
-/-- Unpack a compact 20-bit triangular row into `(fullP, fullQ, fullS)` in 49-bit Kronecker form. -/
-def unpackRow (compact len : Nat) : Nat × Nat × Nat :=
-  let (rev, q0, s0) := unpackExtract len compact [] 0 0
-  let padCount := Nat.sub K_DIM len
-  let (fullQ, pPad) := unpackPad padCount q0 0
-  let fullP := unpackBuildP pPad rev
-  let fullS := Nat.add s0 (Nat.mul padCount M_BIAS)
-  (fullP, fullQ, fullS)
-
 /-- Build the shifted trajectory coordinates `[OFF + P(1), ..., OFF + P(9)]` for prefix `idx`. -/
 def trajGo : Nat → Nat → Nat → List Nat → List Nat
   | 0, _, _, acc => acc.reverse
-  | k' + 1, idx, pos, acc =>
-    let bit := Nat.mod (Nat.div idx (Nat.pow 2 k')) 2
+  | rem + 1, idx, pos, acc =>
+    let bit := Nat.mod (Nat.div idx (Nat.pow 2 rem)) 2
     let pos' := if Nat.beq bit 1 then Nat.add pos 1 else Nat.sub pos 1
-    trajGo k' idx pos' (pos' :: acc)
+    trajGo rem idx pos' (pos' :: acc)
 
 def trajOf (idx : Nat) : List Nat :=
   trajGo 8 idx 12 [12]
 
 /-- Fast pure-`Nat` directed-line half-placement evaluator on shifted trajectories. -/
-def dirHalfGo (t last1 last2 : Nat) : List Nat → List Nat → Nat
-  | p1 :: r1, p2 :: r2 =>
-    if Nat.beq p1 (Nat.add p2 2) then Nat.mul 2 t
-    else dirHalfGo (Nat.add t 1) p1 p2 r1 r2
-  | _, _ => Nat.sub (Nat.add 20 last2) last1
+def dirHalfGo (t lastLeft lastRight : Nat) : List Nat → List Nat → Nat
+  | posLeft :: restLeft, posRight :: restRight =>
+    if Nat.beq posLeft (Nat.add posRight 2) then Nat.mul 2 t
+    else dirHalfGo (Nat.add t 1) posLeft posRight restLeft restRight
+  | _, _ => Nat.sub (Nat.add 20 lastRight) lastLeft
 
-def dirHalf (t1 t2 : List Nat) : Nat :=
-  dirHalfGo 1 11 11 t1 t2
-
-def kdot (p q : Nat) : Nat := Nat.mod (Nat.div (Nat.mul p q) SHIFT_DIV) R_BASE
+def dirHalf (trajLeft trajRight : List Nat) : Nat :=
+  dirHalfGo 1 11 11 trajLeft trajRight
 
 structure RowData where
   idx : Nat
   tr : List Nat
   ntr : List Nat
-  pp : Nat
-  qp : Nat
-  sp : Nat
-  pm : Nat
-  qm : Nat
-  sm : Nat
+  vp : TruthMines.KroneckerSDP.PackedVec
+  vm : TruthMines.KroneckerSDP.PackedVec
 
 def mkRow (i cp cm : Nat) : RowData :=
   let tr := trajOf i
-  let (pp, qp, sp) := unpackRow cp (Nat.add i 1)
-  let (pm, qm, sm) := unpackRow cm (Nat.add i 1)
-  ⟨i, tr, tr.map (fun v => Nat.sub 22 v), pp, qp, sp, pm, qm, sm⟩
+  ⟨i, tr, tr.map (fun v => Nat.sub 22 v),
+    TruthMines.KroneckerSDP.unpackRow alpernSpec cp (Nat.add i 1),
+    TruthMines.KroneckerSDP.unpackRow alpernSpec cm (Nat.add i 1)⟩
 
-def checkPair (r1 r2 : RowData) : Bool :=
-  let same := Nat.beq r1.idx r2.idx
-  let a4 := if same then 36 else Nat.add (dirHalf r1.tr r2.tr) (dirHalf r2.tr r1.tr)
-  let c4 := Nat.add 2 (dirHalf r2.ntr r1.tr)
-  let gp := kdot r1.pp r2.qp
-  let gm := kdot r1.pm r2.qm
-  let sp12 := Nat.add r1.sp r2.sp
-  let sm12 := Nat.add r1.sm r2.sm
-  let lhs1 := Nat.add (Nat.add (Nat.mul TWO_Q (Nat.add gp gm)) TWO_Q_2KM2) (if same then 0 else B2_4P)
-  let rhs1 := Nat.add (Nat.mul B2_Q a4) (Nat.mul TWO_Q_M (Nat.add sp12 sm12))
-  let lhs2 := Nat.add (Nat.add (Nat.mul TWO_Q gp) (Nat.mul TWO_Q_M sm12)) B2_4P
-  let rhs2 := Nat.add (Nat.mul B2_Q c4) (Nat.add (Nat.mul TWO_Q gm) (Nat.mul TWO_Q_M sp12))
-  Nat.ble lhs1 rhs1 && Nat.ble lhs2 rhs2
-
-def checkRowVs (r1 : RowData) : List RowData → Bool
-  | [] => true
-  | r2 :: rest => if checkPair r1 r2 then checkRowVs r1 rest else false
-
-def checkRangeGo (lo hi : Nat) : List RowData → Bool
-  | [] => true
-  | r :: rest =>
-    if Nat.ble hi r.idx then true
-    else if Nat.ble lo r.idx then
-      if checkRowVs r (r :: rest) then checkRangeGo lo hi rest else false
-    else checkRangeGo lo hi rest
+def checkPair (lhs rhs : RowData) : Bool :=
+  let same := Nat.beq lhs.idx rhs.idx
+  let a4 := if same then 36 else Nat.add (dirHalf lhs.tr rhs.tr) (dirHalf rhs.tr lhs.tr)
+  let c4 := Nat.add 2 (dirHalf rhs.ntr lhs.tr)
+  let gp := TruthMines.KroneckerSDP.kdotBiased alpernSpec lhs.vp rhs.vp
+  let gm := TruthMines.KroneckerSDP.kdotBiased alpernSpec lhs.vm rhs.vm
+  let sp := Nat.add lhs.vp.sumBiased rhs.vp.sumBiased
+  let sm := Nat.add lhs.vm.sumBiased rhs.vm.sumBiased
+  let lhsA := Nat.add (Nat.add (Nat.mul TWO_Q (Nat.add gp gm)) TWO_Q_2KM2) (if same then 0 else B2_4P)
+  let rhsA := Nat.add (Nat.mul B2_Q a4) (Nat.mul TWO_Q_M (Nat.add sp sm))
+  let lhsC := Nat.add (Nat.add (Nat.mul TWO_Q gp) (Nat.mul TWO_Q_M sm)) B2_4P
+  let rhsC := Nat.add (Nat.mul B2_Q c4) (Nat.add (Nat.mul TWO_Q gm) (Nat.mul TWO_Q_M sp))
+  Nat.ble lhsA rhsA && Nat.ble lhsC rhsC
 
 def indexedRows : Nat → List (Nat × Nat) → List RowData
   | _, [] => []
@@ -484,10 +435,12 @@ def allRows : List RowData := indexedRows 0 lowerCertCompactData
 
 /-- Exact integer lower-triangular Cholesky factor `L_+` (`n = 9`, `f = 4199 / 1000`, `B = 100000`). -/
 def lowerCertLp (i k : Fin 256) : Int :=
-  unpackEntry (lowerCertCompactData.getD i.1 (0, 0)).1 (i.1 + 1) k
+  TruthMines.KroneckerSDP.unpackEntry alpernSpec
+    (lowerCertCompactData.getD i.1 (0, 0)).1 (i.1 + 1) k
 
 /-- Exact integer lower-triangular Cholesky factor `L_-` (`n = 9`, `f = 4199 / 1000`, `B = 100000`). -/
 def lowerCertLm (i k : Fin 256) : Int :=
-  unpackEntry (lowerCertCompactData.getD i.1 (0, 0)).2 (i.1 + 1) k
+  TruthMines.KroneckerSDP.unpackEntry alpernSpec
+    (lowerCertCompactData.getD i.1 (0, 0)).2 (i.1 + 1) k
 
 end TruthMines.AlpernRendezvous

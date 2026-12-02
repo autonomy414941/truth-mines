@@ -1,28 +1,23 @@
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 import TruthMines.AlpernRendezvous.Defs
 import TruthMines.AlpernRendezvous.LowerCertData
+import TruthMines.KroneckerSDP.Sound
 
 /-!
-# Kernel-Checked Kronecker Dot Product and Directed-Line Cholesky Certificate Soundness
+# Directed-Line Cholesky Certificate Soundness
 
 This file proves the soundness infrastructure for the pure-kernel `n = 9` (`K = 256`,
-`f = 4199 / 1000`, `B = 100000`) exact integer Cholesky lower-bound certificate:
+`f = 4199 / 1000`, `B = 100000`) exact integer Cholesky lower-bound certificate by instantiating
+`TruthMines.KroneckerSDP`:
 
-* `kronecker_dot_eq`: universal Kronecker substitution theorem showing that for any `K ≥ 1`,
-  `U, R` with `K * U * U < R`, and `a, b : Fin K → ℕ` bounded by `U`,
-  `((∑ k, a k * R ^ k) * (∑ k, b k * R ^ (K - 1 - k)) / R ^ (K - 1)) % R = ∑ k, a k * b k`.
-* `unpackRow_spec`: soundness of the compact 20-bit Horner row unpacker into 49-bit Kronecker
-  polynomials `(fullP, fullQ, fullS)`.
+* `alpernSpec_valid`: verifies `TruthMines.KroneckerSDP.ValidSpec alpernSpec`.
 * `dirHalf_trajOf_eq`, `dirHalf_negTrajOf_eq`: equivalence between the fast shifted-`List ℕ`
   path evaluator and `Defs.dirHalfNat`, `Defs.dirA4`, `Defs.dirC4`.
 * `dirA4_symm`, `dirC4_symm`: symmetry of the finite-horizon directed-line matrices.
-* `checkPair_sound`, `checkRangeGo_indexedRows_sound`: soundness of the pure-`ℕ`
+* `checkPair_sound`, `checkUpperRange_indexedRows_sound`: soundness of the pure-`ℕ`
   upper-triangular pair checker for both matrix inequalities `A` and `C`.
 -/
 
@@ -33,8 +28,6 @@ namespace TruthMines.AlpernRendezvous
 private lemma nat_add_eq (a b : ℕ) : Nat.add a b = a + b := rfl
 private lemma nat_sub_eq (a b : ℕ) : Nat.sub a b = a - b := rfl
 private lemma nat_mul_eq (a b : ℕ) : Nat.mul a b = a * b := rfl
-private lemma nat_div_eq (a b : ℕ) : Nat.div a b = a / b := rfl
-private lemma nat_mod_eq (a b : ℕ) : Nat.mod a b = a % b := rfl
 
 private lemma nat_beq_eq_true (a b : ℕ) : Nat.beq a b = true ↔ a = b := by
   rw [Nat.beq_eq]
@@ -42,363 +35,13 @@ private lemma nat_beq_eq_true (a b : ℕ) : Nat.beq a b = true ↔ a = b := by
 private lemma nat_beq_eq_false (a b : ℕ) : Nat.beq a b = false ↔ a ≠ b := by
   rw [Bool.eq_false_iff, ne_eq, nat_beq_eq_true]
 
-private lemma nat_ble_eq_false (a b : ℕ) : Nat.ble a b = false ↔ ¬ a ≤ b := by
-  rw [Bool.eq_false_iff, ne_eq, Nat.ble_eq]
-
-/-! ## Universal Kronecker Dot-Product Soundness -/
-
-private lemma sum_range_mul_pow_lt {R : ℕ} (m : ℕ) (c : ℕ → ℕ) (hc : ∀ e < m, c e < R) :
-    ∑ e ∈ Finset.range m, c e * R ^ e < R ^ m := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Finset.sum_range_succ, pow_succ']
-    have hprev : ∑ e ∈ Finset.range m, c e * R ^ e < R ^ m :=
-      ih (fun e he => hc e (Nat.lt_succ_of_lt he))
-    have hcm : c m + 1 ≤ R := hc m (Nat.lt_succ_self m)
-    calc (∑ e ∈ Finset.range m, c e * R ^ e) + c m * R ^ m
-        < R ^ m + c m * R ^ m := Nat.add_lt_add_right hprev _
-      _ = (c m + 1) * R ^ m := by ring
-      _ ≤ R * R ^ m := Nat.mul_le_mul_right _ hcm
-
-/-- Universal Kronecker `Nat.mul` / `Nat.div` / `Nat.mod` dot-product theorem:
-packing `a` ascending and `b` descending in radix `R > K * U^2` recovers `∑ k, a k * b k`
-at slot `K - 1` without carry interference from lower or upper cross terms. -/
-theorem kronecker_dot_eq {K U R : ℕ} (hK : 1 ≤ K) (hR : K * U * U < R)
-    (a b : Fin K → ℕ) (ha : ∀ k, a k < U) (hb : ∀ k, b k < U) :
-    ((∑ k : Fin K, a k * R ^ k.1) * (∑ k : Fin K, b k * R ^ (K - 1 - k.1)) / R ^ (K - 1)) % R =
-      ∑ k : Fin K, a k * b k := by
-  have hR_pos : 0 < R := lt_of_le_of_lt (Nat.zero_le _) hR
-  have hpow_pos : 0 < R ^ (K - 1) := pow_pos hR_pos _
-  let f : Fin K × Fin K → ℕ := fun p => (a p.1 * b p.2) * R ^ (p.1.1 + (K - 1 - p.2.1))
-  have hexpand :
-      (∑ k : Fin K, a k * R ^ k.1) * (∑ k : Fin K, b k * R ^ (K - 1 - k.1)) =
-        ∑ p : Fin K × Fin K, f p := by
-    rw [Finset.sum_mul_sum, Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-    dsimp [f]
-    rw [pow_add]
-    ring
-  let sLow : Finset (Fin K × Fin K) := Finset.univ.filter (fun p => p.1.1 < p.2.1)
-  let sDiag : Finset (Fin K × Fin K) := Finset.univ.filter (fun p => p.1.1 = p.2.1)
-  let sHigh : Finset (Fin K × Fin K) := Finset.univ.filter (fun p => p.2.1 < p.1.1)
-  have hpart : ∑ p : Fin K × Fin K, f p =
-      (∑ p ∈ sLow, f p) + (∑ p ∈ sDiag, f p) + (∑ p ∈ sHigh, f p) := by
-    have hdisj1 : Disjoint sLow sDiag := by
-      rw [Finset.disjoint_left]
-      intro p hp1 hp2
-      simp only [sLow, sDiag, Finset.mem_filter, Finset.mem_univ, true_and] at hp1 hp2
-      omega
-    have hdisj2 : Disjoint (sLow ∪ sDiag) sHigh := by
-      rw [Finset.disjoint_left]
-      intro p hp1 hp2
-      simp only [sLow, sDiag, sHigh, Finset.mem_union, Finset.mem_filter, Finset.mem_univ,
-        true_and] at hp1 hp2
-      omega
-    have hunion : sLow ∪ sDiag ∪ sHigh = Finset.univ := by
-      ext p
-      simp only [sLow, sDiag, sHigh, Finset.mem_union, Finset.mem_filter, Finset.mem_univ,
-        true_and, iff_true]
-      omega
-    rw [← Finset.sum_union hdisj1, ← Finset.sum_union hdisj2, hunion]
-  have hdiag : ∑ p ∈ sDiag, f p = (∑ k : Fin K, a k * b k) * R ^ (K - 1) := by
-    rw [Finset.sum_mul]
-    refine Finset.sum_bij (fun p _ => p.1) ?_ ?_ ?_ ?_
-    · intro p _; exact Finset.mem_univ _
-    · intro p₁ hp₁ p₂ hp₂ h1
-      simp only [sDiag, Finset.mem_filter, Finset.mem_univ, true_and] at hp₁ hp₂
-      ext
-      · exact congrArg Fin.val h1
-      · have hval : p₁.1.1 = p₂.1.1 := congrArg Fin.val h1
-        omega
-    · intro k _
-      refine ⟨(k, k), ?_, rfl⟩
-      simp [sDiag]
-    · intro p hp
-      simp only [sDiag, Finset.mem_filter, Finset.mem_univ, true_and] at hp
-      have hpeq : p.1 = p.2 := Fin.ext hp
-      have hexp : p.1.1 + (K - 1 - p.2.1) = K - 1 := by
-        have := p.2.2
-        omega
-      dsimp [f]
-      rw [hexp, hpeq]
-  have hhigh : ∃ H : ℕ, ∑ p ∈ sHigh, f p = H * R * R ^ (K - 1) := by
-    refine ⟨∑ p ∈ sHigh, (a p.1 * b p.2) * R ^ (p.1.1 - p.2.1 - 1), ?_⟩
-    rw [Finset.sum_mul, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun p hp => ?_
-    simp only [sHigh, Finset.mem_filter, Finset.mem_univ, true_and] at hp
-    have hexp : p.1.1 + (K - 1 - p.2.1) = (p.1.1 - p.2.1 - 1) + 1 + (K - 1) := by
-      have := p.1.2; have := p.2.2; omega
-    dsimp [f]
-    rw [hexp, pow_add, pow_add, pow_one]
-    ring
-  have hlow : ∑ p ∈ sLow, f p < R ^ (K - 1) := by
-    let g : Fin K × Fin K → ℕ := fun p => p.1.1 + (K - 1 - p.2.1)
-    let coeff : ℕ → ℕ := fun e => ∑ p ∈ sLow.filter (fun p => g p = e), a p.1 * b p.2
-    have hgroup : ∑ p ∈ sLow, f p = ∑ e ∈ Finset.range (K - 1), coeff e * R ^ e := by
-      have hmaps : ∀ p ∈ sLow, g p ∈ Finset.range (K - 1) := by
-        intro p hp
-        simp only [sLow, Finset.mem_filter, Finset.mem_univ, true_and] at hp
-        rw [Finset.mem_range]
-        dsimp [g]
-        have := p.2.2
-        omega
-      rw [← Finset.sum_fiberwise_of_maps_to hmaps]
-      refine Finset.sum_congr rfl fun e _ => ?_
-      dsimp [coeff]
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun p hp => ?_
-      simp only [Finset.mem_filter] at hp
-      dsimp [f, g] at hp ⊢
-      rw [hp.2]
-    rw [hgroup]
-    refine sum_range_mul_pow_lt (K - 1) coeff fun e he => ?_
-    have hcard : (sLow.filter (fun p => g p = e)).card ≤ K := by
-      have hinj : Set.InjOn Prod.fst (sLow.filter (fun p => g p = e) : Set (Fin K × Fin K)) := by
-        intro p₁ hp₁ p₂ hp₂ hfst
-        simp only [Finset.mem_coe, Finset.mem_filter, sLow, Finset.mem_univ, true_and] at hp₁ hp₂
-        dsimp [g] at hp₁ hp₂
-        have h1 : p₁.1.1 = p₂.1.1 := congrArg Fin.val hfst
-        have hlt1 := p₁.2.2
-        have hlt2 := p₂.2.2
-        ext
-        · exact h1
-        · omega
-      have hle := Finset.card_image_of_injOn hinj
-      rw [← hle]
-      exact (Finset.card_le_univ _).trans (by simp)
-    have hterm : ∀ p ∈ sLow.filter (fun p => g p = e), a p.1 * b p.2 ≤ U * U := fun p _ =>
-      Nat.mul_le_mul (le_of_lt (ha p.1)) (le_of_lt (hb p.2))
-    calc coeff e
-        ≤ ∑ _p ∈ sLow.filter (fun p => g p = e), U * U := Finset.sum_le_sum hterm
-      _ = (sLow.filter (fun p => g p = e)).card * (U * U) := by simp
-      _ ≤ K * (U * U) := Nat.mul_le_mul_right _ hcard
-      _ = K * U * U := by ring
-      _ < R := hR
-  have hD_lt : ∑ k : Fin K, a k * b k < R := by
-    have hterm : ∀ k ∈ (Finset.univ : Finset (Fin K)), a k * b k ≤ U * U := fun k _ =>
-      Nat.mul_le_mul (le_of_lt (ha k)) (le_of_lt (hb k))
-    calc ∑ k : Fin K, a k * b k
-        ≤ ∑ _k : Fin K, U * U := Finset.sum_le_sum hterm
-      _ = K * (U * U) := by simp
-      _ = K * U * U := by ring
-      _ < R := hR
-  obtain ⟨H, hH⟩ := hhigh
-  set D := ∑ k : Fin K, a k * b k
-  set L := ∑ p ∈ sLow, f p
-  rw [hexpand, hpart, hdiag, hH]
-  have hcombine : L + D * R ^ (K - 1) + H * R * R ^ (K - 1) = L + (D + H * R) * R ^ (K - 1) := by
-    ring
-  rw [hcombine, Nat.add_mul_div_right _ _ hpow_pos, Nat.div_eq_of_lt hlow, Nat.zero_add,
-    Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hD_lt]
-
-/-! ## Compact Row Unpacking Soundness -/
-
-lemma shiftDiv_eq : SHIFT_DIV = R_BASE ^ (K_DIM - 1) := rfl
-
-lemma kronecker_param_lt : K_DIM * C_BASE * C_BASE < R_BASE := by
-  norm_num [K_DIM, C_BASE, R_BASE]
-
-lemma unpackBiased_lt (compact len k : ℕ) : unpackBiased compact len k < C_BASE := by
-  unfold unpackBiased
-  split_ifs
-  · exact Nat.mod_lt _ (by norm_num [C_BASE])
-  · norm_num [M_BIAS, C_BASE]
-
-lemma unpackEntry_add_bias (compact len : ℕ) (k : Fin K_DIM) :
-    unpackEntry compact len k + (M_BIAS : ℤ) = (unpackBiased compact len k.1 : ℤ) := by
-  unfold unpackEntry unpackBiased
-  split_ifs
-  · simp only [Int.ofNat_eq_natCast]; omega
-  · omega
-
-lemma unpackEntry_add_bias_toNat (compact len : ℕ) (k : Fin K_DIM) :
-    (unpackEntry compact len k + (M_BIAS : ℤ)).toNat = unpackBiased compact len k.1 := by
-  rw [unpackEntry_add_bias, Int.toNat_natCast]
-
-private lemma unpackExtract_spec (k cur : ℕ) (rev : List ℕ) (qAcc sAcc : ℕ) :
-    let res := unpackExtract k cur rev qAcc sAcc
-    res.1 = ((List.range k).map (fun j => (cur / C_BASE ^ j) % C_BASE)).reverse ++ rev ∧
-    res.2.1 = qAcc * R_BASE ^ k +
-      ∑ j ∈ Finset.range k, ((cur / C_BASE ^ j) % C_BASE) * R_BASE ^ (k - 1 - j) ∧
-    res.2.2 = sAcc + ∑ j ∈ Finset.range k, (cur / C_BASE ^ j) % C_BASE := by
-  induction k generalizing cur rev qAcc sAcc with
-  | zero => simp [unpackExtract]
-  | succ k ih =>
-    simp only [unpackExtract, nat_add_eq, nat_mul_eq, nat_div_eq, nat_mod_eq]
-    have hshift : ∀ j : ℕ, (cur / C_BASE) / C_BASE ^ j = cur / C_BASE ^ (j + 1) := by
-      intro j
-      rw [Nat.div_div_eq_div_mul, pow_succ']
-    obtain ⟨h1, h2, h3⟩ := ih (cur / C_BASE) (cur % C_BASE :: rev)
-      (qAcc * R_BASE + cur % C_BASE) (sAcc + cur % C_BASE)
-    refine ⟨?_, ?_, ?_⟩
-    · rw [h1, List.range_succ_eq_map, List.map_cons, List.map_map, List.reverse_cons,
-        List.append_assoc, List.singleton_append]
-      simp only [pow_zero, Nat.div_one]
-      have hmap : List.map (fun j => cur / C_BASE / C_BASE ^ j % C_BASE) (List.range k) =
-          List.map (fun j => cur / C_BASE ^ (j + 1) % C_BASE) (List.range k) :=
-        List.map_congr_left fun j _ => by rw [hshift]
-      simp only [Function.comp_def, hmap]
-    · rw [h2, Finset.sum_range_succ']
-      simp only [pow_zero, Nat.div_one, Nat.sub_zero]
-      have hk1 : k + 1 - 1 = k := by omega
-      have hsum : ∑ j ∈ Finset.range k, ((cur / C_BASE) / C_BASE ^ j % C_BASE) * R_BASE ^ (k - 1 - j) =
-          ∑ j ∈ Finset.range k, (cur / C_BASE ^ (j + 1) % C_BASE) * R_BASE ^ (k + 1 - 1 - (j + 1)) := by
-        refine Finset.sum_congr rfl fun j _ => ?_
-        rw [hshift]
-        have hexp : k + 1 - 1 - (j + 1) = k - 1 - j := by omega
-        rw [hexp]
-      rw [hsum, hk1, pow_succ']
-      ring
-    · rw [h3, Finset.sum_range_succ']
-      simp only [pow_zero, Nat.div_one]
-      have hsum : ∑ j ∈ Finset.range k, (cur / C_BASE) / C_BASE ^ j % C_BASE =
-          ∑ j ∈ Finset.range k, cur / C_BASE ^ (j + 1) % C_BASE := by
-        refine Finset.sum_congr rfl fun j _ => ?_
-        rw [hshift]
-      rw [hsum]
-      ring
-
-private lemma unpackPad_spec (m qAcc pAcc : ℕ) :
-    (unpackPad m qAcc pAcc).1 = qAcc * R_BASE ^ m + ∑ j ∈ Finset.range m, M_BIAS * R_BASE ^ j ∧
-    (unpackPad m qAcc pAcc).2 = pAcc * R_BASE ^ m + ∑ j ∈ Finset.range m, M_BIAS * R_BASE ^ j := by
-  induction m generalizing qAcc pAcc with
-  | zero => simp [unpackPad]
-  | succ m ih =>
-    simp only [unpackPad, nat_add_eq, nat_mul_eq]
-    obtain ⟨h1, h2⟩ := ih (qAcc * R_BASE + M_BIAS) (pAcc * R_BASE + M_BIAS)
-    constructor
-    · rw [h1, Finset.sum_range_succ, pow_succ']; ring
-    · rw [h2, Finset.sum_range_succ, pow_succ']; ring
-
-private lemma unpackBuildP_append (pAcc : ℕ) (xs ys : List ℕ) :
-    unpackBuildP pAcc (xs ++ ys) = unpackBuildP (unpackBuildP pAcc xs) ys := by
-  induction xs generalizing pAcc with
-  | nil => rfl
-  | cons a xs ih => exact ih _
-
-private lemma unpackBuildP_reverse_map (pAcc : ℕ) (f : ℕ → ℕ) (n : ℕ) :
-    unpackBuildP pAcc ((List.range n).map f).reverse =
-      pAcc * R_BASE ^ n + ∑ j ∈ Finset.range n, f j * R_BASE ^ j := by
-  induction n generalizing f pAcc with
-  | zero => simp [unpackBuildP]
-  | succ n ih =>
-    rw [List.range_succ_eq_map, List.map_cons, List.map_map, List.reverse_cons,
-      unpackBuildP_append]
-    simp only [unpackBuildP, nat_add_eq, nat_mul_eq, Function.comp_def]
-    rw [ih pAcc (fun j => f (j + 1)), Finset.sum_range_succ']
-    simp only [pow_zero, mul_one]
-    have hmul : (∑ j ∈ Finset.range n, f (j + 1) * R_BASE ^ j) * R_BASE =
-        ∑ j ∈ Finset.range n, f (j + 1) * R_BASE ^ (j + 1) := by
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [pow_succ]
-      ring
-    calc (pAcc * R_BASE ^ n + ∑ j ∈ Finset.range n, f (j + 1) * R_BASE ^ j) * R_BASE + f 0
-        = pAcc * R_BASE ^ (n + 1) + (∑ j ∈ Finset.range n, f (j + 1) * R_BASE ^ j) * R_BASE + f 0 := by
-          rw [pow_succ]; ring
-      _ = pAcc * R_BASE ^ (n + 1) + (∑ j ∈ Finset.range n, f (j + 1) * R_BASE ^ (j + 1)) + f 0 := by
-          rw [hmul]
-      _ = pAcc * R_BASE ^ (n + 1) + ((∑ j ∈ Finset.range n, f (j + 1) * R_BASE ^ (j + 1)) + f 0) := by
-          ring
-
-private lemma sum_range_split_add {m n : ℕ} (hmn : m ≤ n) (g : ℕ → ℕ) :
-    ∑ k ∈ Finset.range n, g k =
-      (∑ j ∈ Finset.range m, g j) + ∑ j ∈ Finset.range (n - m), g (m + j) := by
-  have hn : m + (n - m) = n := Nat.add_sub_of_le hmn
-  conv_lhs => rw [← hn, Finset.sum_range_add]
-
-/-- Soundness of `unpackRow`: for `len ≤ K_DIM`, `unpackRow compact len` computes
-the ascending Kronecker polynomial, descending Kronecker polynomial, and entry sum
-of the biased row `k ↦ (unpackEntry compact len k + M_BIAS).toNat`. -/
-theorem unpackRow_spec (compact len : ℕ) (hlen : len ≤ K_DIM) :
-    (unpackRow compact len).1 = ∑ k : Fin K_DIM, (unpackEntry compact len k + (M_BIAS : ℤ)).toNat * R_BASE ^ k.1 ∧
-    (unpackRow compact len).2.1 = ∑ k : Fin K_DIM, (unpackEntry compact len k + (M_BIAS : ℤ)).toNat * R_BASE ^ (K_DIM - 1 - k.1) ∧
-    (unpackRow compact len).2.2 = ∑ k : Fin K_DIM, (unpackEntry compact len k + (M_BIAS : ℤ)).toNat ∧
-    ∀ k : Fin K_DIM, (unpackEntry compact len k + (M_BIAS : ℤ)).toNat < C_BASE := by
-  simp only [unpackRow, nat_add_eq, nat_sub_eq, nat_mul_eq]
-  have hext := unpackExtract_spec len compact [] 0 0
-  set res := unpackExtract len compact [] 0 0
-  have hrev : res.1 = ((List.range len).map (fun j => (compact / C_BASE ^ j) % C_BASE)).reverse := by
-    simpa using hext.1
-  have hq0 : res.2.1 =
-      ∑ j ∈ Finset.range len, ((compact / C_BASE ^ j) % C_BASE) * R_BASE ^ (len - 1 - j) := by
-    simpa using hext.2.1
-  have hs0 : res.2.2 = ∑ j ∈ Finset.range len, (compact / C_BASE ^ j) % C_BASE := by
-    simpa using hext.2.2
-  have hpad := unpackPad_spec (K_DIM - len) res.2.1 0
-  set pad := unpackPad (K_DIM - len) res.2.1 0
-  have hfullQ : pad.1 = res.2.1 * R_BASE ^ (K_DIM - len) +
-      ∑ j ∈ Finset.range (K_DIM - len), M_BIAS * R_BASE ^ j := hpad.1
-  have hpPad : pad.2 = ∑ j ∈ Finset.range (K_DIM - len), M_BIAS * R_BASE ^ j := by
-    simpa using hpad.2
-  have htoNat : ∀ k : Fin K_DIM,
-      (unpackEntry compact len k + (M_BIAS : ℤ)).toNat = unpackBiased compact len k.1 :=
-    unpackEntry_add_bias_toNat compact len
-  simp_rw [htoNat]
-  refine ⟨?_, ?_, ?_, fun k => unpackBiased_lt compact len k.1⟩
-  · rw [hrev, unpackBuildP_reverse_map, hpPad, Fin.sum_univ_eq_sum_range
-      (fun j => unpackBiased compact len j * R_BASE ^ j), sum_range_split_add hlen]
-    have hlow : ∑ j ∈ Finset.range len, unpackBiased compact len j * R_BASE ^ j =
-        ∑ j ∈ Finset.range len, (compact / C_BASE ^ j % C_BASE) * R_BASE ^ j := by
-      refine Finset.sum_congr rfl fun j hj => ?_
-      rw [Finset.mem_range] at hj
-      simp only [unpackBiased, hj, ite_true]
-    have hhi : ∑ j ∈ Finset.range (K_DIM - len), unpackBiased compact len (len + j) * R_BASE ^ (len + j) =
-        (∑ j ∈ Finset.range (K_DIM - len), M_BIAS * R_BASE ^ j) * R_BASE ^ len := by
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      have hnot : ¬ (len + j < len) := by omega
-      simp only [unpackBiased, hnot, ite_false]
-      rw [pow_add]
-      ring
-    rw [hlow, hhi, add_comm]
-  · rw [hfullQ, hq0, Fin.sum_univ_eq_sum_range
-      (fun j => unpackBiased compact len j * R_BASE ^ (K_DIM - 1 - j)), sum_range_split_add hlen]
-    have hlow : ∑ j ∈ Finset.range len, unpackBiased compact len j * R_BASE ^ (K_DIM - 1 - j) =
-        (∑ j ∈ Finset.range len, (compact / C_BASE ^ j % C_BASE) * R_BASE ^ (len - 1 - j)) *
-          R_BASE ^ (K_DIM - len) := by
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun j hj => ?_
-      rw [Finset.mem_range] at hj
-      simp only [unpackBiased, hj, ite_true]
-      have hexp : K_DIM - 1 - j = (len - 1 - j) + (K_DIM - len) := by omega
-      rw [hexp, pow_add]
-      ring
-    have hhi : ∑ j ∈ Finset.range (K_DIM - len),
-        unpackBiased compact len (len + j) * R_BASE ^ (K_DIM - 1 - (len + j)) =
-        ∑ j ∈ Finset.range (K_DIM - len), M_BIAS * R_BASE ^ j := by
-      refine Finset.sum_bij (fun j _ => K_DIM - 1 - (len + j)) ?_ ?_ ?_ ?_
-      · intro j hj
-        rw [Finset.mem_range] at hj ⊢
-        omega
-      · intro j₁ hj₁ j₂ hj₂ heq
-        rw [Finset.mem_range] at hj₁ hj₂
-        omega
-      · intro m hm
-        rw [Finset.mem_range] at hm
-        refine ⟨K_DIM - len - 1 - m, ?_, ?_⟩
-        · rw [Finset.mem_range]; omega
-        · omega
-      · intro j _
-        have hnot : ¬ (len + j < len) := by omega
-        simp only [unpackBiased, hnot, ite_false]
-    rw [hlow, hhi]
-  · rw [hs0, Fin.sum_univ_eq_sum_range (fun j => unpackBiased compact len j),
-      sum_range_split_add hlen]
-    have hlow : ∑ j ∈ Finset.range len, unpackBiased compact len j =
-        ∑ j ∈ Finset.range len, compact / C_BASE ^ j % C_BASE := by
-      refine Finset.sum_congr rfl fun j hj => ?_
-      rw [Finset.mem_range] at hj
-      simp only [unpackBiased, hj, ite_true]
-    have hhi : ∑ j ∈ Finset.range (K_DIM - len), unpackBiased compact len (len + j) =
-        (K_DIM - len) * M_BIAS := by
-      have : ∀ j ∈ Finset.range (K_DIM - len), unpackBiased compact len (len + j) = M_BIAS := by
-        intro j _
-        have hnot : ¬ (len + j < len) := by omega
-        simp only [unpackBiased, hnot, ite_false]
-      rw [Finset.sum_congr rfl this, Finset.sum_const, Finset.card_range, smul_eq_mul]
-    rw [hlow, hhi]
+/-- Validity of the `n = 9` Alpern Kronecker packing parameters (`K = 256`, `C = 2^20`,
+`R = 2^49`). -/
+theorem alpernSpec_valid : TruthMines.KroneckerSDP.ValidSpec alpernSpec where
+  dim_pos := by norm_num [alpernSpec, K_DIM]
+  bias_lt := by norm_num [alpernSpec, M_BIAS, C_BASE]
+  radix_gt := by norm_num [alpernSpec, K_DIM, C_BASE, R_BASE]
+  shift_eq := rfl
 
 /-! ## Trajectory Equivalence with `Defs.dirHalfNat`, `dirA4`, `dirC4` -/
 
@@ -419,11 +62,11 @@ private lemma trajGo_eq_shiftedPosList (idx k : ℕ) (hk : k ≤ 8) (p : ℤ)
     simp [trajGo, shiftedPosList]
   | succ k ih =>
     have hlt : 9 - (k + 1) < 9 := by omega
-    have hne0 : 9 - (k + 1) ≠ 0 := by omega
+    have hneZero : 9 - (k + 1) ≠ 0 := by omega
     have hbit : dirPrefixOfNat 9 idx ⟨9 - (k + 1), hlt⟩ =
         Nat.beq (Nat.mod (Nat.div idx (Nat.pow 2 k)) 2) 1 := by
       unfold dirPrefixOfNat
-      simp only [hne0, ite_false]
+      simp only [hneZero, ite_false]
       have hexp : 9 - 1 - (9 - (k + 1)) = k := by omega
       rw [hexp]
     have hp_lo : -9 ≤ p := by omega
@@ -450,12 +93,12 @@ private lemma trajGo_eq_shiftedPosList (idx k : ℕ) (hk : k ≤ 8) (p : ℤ)
 private lemma trajOf_eq_shiftedPosList (idx : ℕ) :
     trajOf idx = shiftedPosList (dirPrefixOfNat 9 idx) 0 0 9 := by
   unfold trajOf
-  have h0 : dirPrefixOfNat 9 idx ⟨0, by decide⟩ = true := by simp [dirPrefixOfNat]
-  have h12 : (12 : ℕ) = ((OFF : ℤ) + 1).toNat := by decide
-  rw [h12, trajGo_eq_shiftedPosList idx 8 le_rfl 1 (by omega) [((OFF : ℤ) + 1).toNat]]
+  have hfirst : dirPrefixOfNat 9 idx ⟨0, by decide⟩ = true := by simp [dirPrefixOfNat]
+  have hinit : (12 : ℕ) = ((OFF : ℤ) + 1).toNat := by decide
+  rw [hinit, trajGo_eq_shiftedPosList idx 8 le_rfl 1 (by omega) [((OFF : ℤ) + 1).toNat]]
   conv_rhs => unfold shiftedPosList
-  simp only [Nat.zero_lt_succ, dite_true, h0, stepInt, ite_true, zero_add, List.reverse_singleton,
-    List.singleton_append]
+  simp only [Nat.zero_lt_succ, dite_true, hfirst, stepInt, ite_true, zero_add,
+    List.reverse_singleton, List.singleton_append]
 
 private lemma map_sub_shiftedPosList (g : Fin 9 → Bool) (start k : ℕ) (hsk : start + k ≤ 9)
     (p : ℤ) (hp : -(start : ℤ) ≤ p ∧ p ≤ (start : ℤ)) :
@@ -470,7 +113,8 @@ private lemma map_sub_shiftedPosList (g : Fin 9 → Bool) (start k : ℕ) (hsk :
     have hneg_step : -p + stepInt (!(g ⟨start, hlt⟩)) = -p' := by
       dsimp [p']
       cases g ⟨start, hlt⟩ <;> simp [stepInt] <;> omega
-    have hhead : Nat.sub 22 ((OFF : ℤ) + p').toNat = ((OFF : ℤ) + (-p + stepInt (!(g ⟨start, hlt⟩)))).toNat := by
+    have hhead :
+        Nat.sub 22 ((OFF : ℤ) + p').toNat = ((OFF : ℤ) + (-p + stepInt (!(g ⟨start, hlt⟩)))).toNat := by
       rw [hneg_step, nat_sub_eq]
       dsimp [p', OFF]
       cases g ⟨start, hlt⟩ <;> simp [stepInt] <;> omega
@@ -484,12 +128,14 @@ private lemma negTrajOf_eq_shiftedPosList (idx : ℕ) :
   rw [trajOf_eq_shiftedPosList, map_sub_shiftedPosList _ 0 9 (by omega) 0 (by omega)]
   rfl
 
-private lemma dirHalfGo_shiftedPosList (g₁ g₂ : Fin 9 → Bool) (t k : ℕ) (htk : t + k = 9)
-    (p₁ p₂ : ℤ) (hp₁ : -(t : ℤ) ≤ p₁ ∧ p₁ ≤ (t : ℤ)) (hp₂ : -(t : ℤ) ≤ p₂ ∧ p₂ ≤ (t : ℤ)) :
-    dirHalfGo (t + 1) ((OFF : ℤ) + p₁).toNat ((OFF : ℤ) + p₂).toNat
-      (shiftedPosList g₁ t p₁ k) (shiftedPosList g₂ t p₂ k) =
-      dirHalfNat.go 9 g₁ g₂ t p₁ p₂ := by
-  induction k generalizing t p₁ p₂ with
+private lemma dirHalfGo_shiftedPosList (gLeft gRight : Fin 9 → Bool) (t k : ℕ) (htk : t + k = 9)
+    (pLeft pRight : ℤ)
+    (hpLeft : -(t : ℤ) ≤ pLeft ∧ pLeft ≤ (t : ℤ))
+    (hpRight : -(t : ℤ) ≤ pRight ∧ pRight ≤ (t : ℤ)) :
+    dirHalfGo (t + 1) ((OFF : ℤ) + pLeft).toNat ((OFF : ℤ) + pRight).toNat
+      (shiftedPosList gLeft t pLeft k) (shiftedPosList gRight t pRight k) =
+      dirHalfNat.go 9 gLeft gRight t pLeft pRight := by
+  induction k generalizing t pLeft pRight with
   | zero =>
     have ht : t = 9 := by omega
     subst ht
@@ -503,24 +149,24 @@ private lemma dirHalfGo_shiftedPosList (g₁ g₂ : Fin 9 → Bool) (t k : ℕ) 
     simp only [shiftedPosList, hlt, dite_true, dirHalfGo, nat_add_eq, nat_mul_eq]
     unfold dirHalfNat.go
     simp only [hlt, dite_true]
-    set p₁' := p₁ + stepInt (g₁ ⟨t, hlt⟩)
-    set p₂' := p₂ + stepInt (g₂ ⟨t, hlt⟩)
-    have hp₁' : -((t + 1 : ℕ) : ℤ) ≤ p₁' ∧ p₁' ≤ ((t + 1 : ℕ) : ℤ) := by
-      dsimp [p₁']; cases g₁ ⟨t, hlt⟩ <;> simp [stepInt] <;> omega
-    have hp₂' : -((t + 1 : ℕ) : ℤ) ≤ p₂' ∧ p₂' ≤ ((t + 1 : ℕ) : ℤ) := by
-      dsimp [p₂']; cases g₂ ⟨t, hlt⟩ <;> simp [stepInt] <;> omega
-    have hcond : Nat.beq ((OFF : ℤ) + p₁').toNat (((OFF : ℤ) + p₂').toNat + 2) =
-        decide (p₁' = 2 + p₂') := by
-      by_cases heq : p₁' = 2 + p₂'
+    set pLeft' := pLeft + stepInt (gLeft ⟨t, hlt⟩)
+    set pRight' := pRight + stepInt (gRight ⟨t, hlt⟩)
+    have hpLeft' : -((t + 1 : ℕ) : ℤ) ≤ pLeft' ∧ pLeft' ≤ ((t + 1 : ℕ) : ℤ) := by
+      dsimp [pLeft']; cases gLeft ⟨t, hlt⟩ <;> simp [stepInt] <;> omega
+    have hpRight' : -((t + 1 : ℕ) : ℤ) ≤ pRight' ∧ pRight' ≤ ((t + 1 : ℕ) : ℤ) := by
+      dsimp [pRight']; cases gRight ⟨t, hlt⟩ <;> simp [stepInt] <;> omega
+    have hcond : Nat.beq ((OFF : ℤ) + pLeft').toNat (((OFF : ℤ) + pRight').toNat + 2) =
+        decide (pLeft' = 2 + pRight') := by
+      by_cases heq : pLeft' = 2 + pRight'
       · simp only [heq, decide_true, nat_beq_eq_true, OFF]
         omega
       · simp only [heq, decide_false, nat_beq_eq_false, OFF]
         omega
     rw [hcond]
-    by_cases heq : p₁' = 2 + p₂'
+    by_cases heq : pLeft' = 2 + pRight'
     · simp [heq]
     · simp only [heq, decide_false, Bool.false_eq_true, ↓reduceIte]
-      exact ih (t + 1) (by omega) p₁' p₂' hp₁' hp₂'
+      exact ih (t + 1) (by omega) pLeft' pRight' hpLeft' hpRight'
 
 /-- Fast shifted-list `dirHalf` on `trajOf` agrees with `Defs.dirHalfNat`. -/
 theorem dirHalf_trajOf_eq (i j : ℕ) :
@@ -542,11 +188,12 @@ theorem dirHalf_negTrajOf_eq (j i : ℕ) :
 
 /-! ## Symmetry and Step-0 Meeting Properties of `dirHalfNat`, `dirA4`, `dirC4` -/
 
-private lemma dirHalfNat_go_neg_neg (n : ℕ) (g₁ g₂ : Fin n → Bool) (t : ℕ) (p₁ p₂ : ℤ) :
-    dirHalfNat.go n (fun k => !(g₂ k)) (fun k => !(g₁ k)) t (-p₂) (-p₁) =
-      dirHalfNat.go n g₁ g₂ t p₁ p₂ := by
+private lemma dirHalfNat_go_neg_neg (n : ℕ) (gLeft gRight : Fin n → Bool) (t : ℕ)
+    (pLeft pRight : ℤ) :
+    dirHalfNat.go n (fun k => !(gRight k)) (fun k => !(gLeft k)) t (-pRight) (-pLeft) =
+      dirHalfNat.go n gLeft gRight t pLeft pRight := by
   generalize hm : n - t = m
-  induction m generalizing t p₁ p₂ with
+  induction m generalizing t pLeft pRight with
   | zero =>
     have hnot : ¬ t < n := by omega
     unfold dirHalfNat.go
@@ -557,36 +204,36 @@ private lemma dirHalfNat_go_neg_neg (n : ℕ) (g₁ g₂ : Fin n → Bool) (t : 
     have hlt : t < n := by omega
     unfold dirHalfNat.go
     simp only [hlt, dite_true]
-    have hs1 : -p₂ + stepInt (!(g₂ ⟨t, hlt⟩)) = -(p₂ + stepInt (g₂ ⟨t, hlt⟩)) := by
-      cases g₂ ⟨t, hlt⟩ <;> simp [stepInt] <;> omega
-    have hs2 : -p₁ + stepInt (!(g₁ ⟨t, hlt⟩)) = -(p₁ + stepInt (g₁ ⟨t, hlt⟩)) := by
-      cases g₁ ⟨t, hlt⟩ <;> simp [stepInt] <;> omega
-    rw [hs1, hs2]
-    have hcond : (-(p₂ + stepInt (g₂ ⟨t, hlt⟩)) = 2 + -(p₁ + stepInt (g₁ ⟨t, hlt⟩))) ↔
-        (p₁ + stepInt (g₁ ⟨t, hlt⟩) = 2 + (p₂ + stepInt (g₂ ⟨t, hlt⟩))) := by omega
-    by_cases hmeet : p₁ + stepInt (g₁ ⟨t, hlt⟩) = 2 + (p₂ + stepInt (g₂ ⟨t, hlt⟩))
+    have hstepRight : -pRight + stepInt (!(gRight ⟨t, hlt⟩)) = -(pRight + stepInt (gRight ⟨t, hlt⟩)) := by
+      cases gRight ⟨t, hlt⟩ <;> simp [stepInt] <;> omega
+    have hstepLeft : -pLeft + stepInt (!(gLeft ⟨t, hlt⟩)) = -(pLeft + stepInt (gLeft ⟨t, hlt⟩)) := by
+      cases gLeft ⟨t, hlt⟩ <;> simp [stepInt] <;> omega
+    rw [hstepRight, hstepLeft]
+    have hcond : (-(pRight + stepInt (gRight ⟨t, hlt⟩)) = 2 + -(pLeft + stepInt (gLeft ⟨t, hlt⟩))) ↔
+        (pLeft + stepInt (gLeft ⟨t, hlt⟩) = 2 + (pRight + stepInt (gRight ⟨t, hlt⟩))) := by omega
+    by_cases hmeet : pLeft + stepInt (gLeft ⟨t, hlt⟩) = 2 + (pRight + stepInt (gRight ⟨t, hlt⟩))
     · rw [if_pos hmeet, if_pos (hcond.mpr hmeet)]
-    · have hmeet' : ¬ (-(p₂ + stepInt (g₂ ⟨t, hlt⟩)) = 2 + -(p₁ + stepInt (g₁ ⟨t, hlt⟩))) :=
+    · have hmeet' : ¬ (-(pRight + stepInt (gRight ⟨t, hlt⟩)) = 2 + -(pLeft + stepInt (gLeft ⟨t, hlt⟩))) :=
         fun h => hmeet (hcond.mp h)
       rw [if_neg hmeet, if_neg hmeet']
-      exact ih (t + 1) (p₁ + stepInt (g₁ ⟨t, hlt⟩)) (p₂ + stepInt (g₂ ⟨t, hlt⟩)) (by omega)
+      exact ih (t + 1) (pLeft + stepInt (gLeft ⟨t, hlt⟩)) (pRight + stepInt (gRight ⟨t, hlt⟩)) (by omega)
 
 /-- Negating both paths and swapping the two players preserves `dirHalfNat`. -/
-private theorem dirHalfNat_neg_neg (n : ℕ) (g₁ g₂ : Fin n → Bool) :
-    dirHalfNat n (fun k => !(g₂ k)) (fun k => !(g₁ k)) = dirHalfNat n g₁ g₂ := by
+private theorem dirHalfNat_neg_neg (n : ℕ) (gLeft gRight : Fin n → Bool) :
+    dirHalfNat n (fun k => !(gRight k)) (fun k => !(gLeft k)) = dirHalfNat n gLeft gRight := by
   unfold dirHalfNat
-  simpa using dirHalfNat_go_neg_neg n g₁ g₂ 0 0 0
+  simpa using dirHalfNat_go_neg_neg n gLeft gRight 0 0 0
 
 /-- Opposite-starting prefixes meet at time `t = 1`, giving `dirHalfNat = 2`. -/
 theorem dirHalfNat_pos_neg_eq_two {n : ℕ} (hn : 1 ≤ n) (i j : ℕ) :
     dirHalfNat n (dirPrefixOfNat n i) (dirPrefixNeg n j) = 2 := by
   unfold dirHalfNat
   unfold dirHalfNat.go
-  have h0 : 0 < n := hn
-  simp only [h0, dite_true]
-  have h1 : dirPrefixOfNat n i ⟨0, h0⟩ = true := by simp [dirPrefixOfNat]
-  have h2 : dirPrefixNeg n j ⟨0, h0⟩ = false := by simp [dirPrefixNeg, dirPrefixOfNat]
-  simp [h1, h2, stepInt]
+  have hpos : 0 < n := hn
+  simp only [hpos, dite_true]
+  have hleft : dirPrefixOfNat n i ⟨0, hpos⟩ = true := by simp [dirPrefixOfNat]
+  have hright : dirPrefixNeg n j ⟨0, hpos⟩ = false := by simp [dirPrefixNeg, dirPrefixOfNat]
+  simp [hleft, hright, stepInt]
 
 theorem dirA4_symm (n : ℕ) (i j : Fin (2 ^ (n - 1))) :
     dirA4 n i j = dirA4 n j i := by
@@ -601,59 +248,42 @@ theorem dirC4_symm (n : ℕ) (i j : Fin (2 ^ (n - 1))) :
   unfold dirC4
   have hneg_inv : ∀ idx : ℕ, (fun k => !(dirPrefixNeg n idx k)) = dirPrefixOfNat n idx := by
     intro idx; funext k; simp [dirPrefixNeg]
-  have h1 : dirHalfNat n (dirPrefixOfNat n j.1) (dirPrefixNeg n i.1) =
+  have hposNeg : dirHalfNat n (dirPrefixOfNat n j.1) (dirPrefixNeg n i.1) =
       dirHalfNat n (dirPrefixOfNat n i.1) (dirPrefixNeg n j.1) := by
-    have := dirHalfNat_neg_neg n (dirPrefixOfNat n i.1) (dirPrefixNeg n j.1)
-    rw [hneg_inv] at this
-    exact this
-  have h2 : dirHalfNat n (dirPrefixNeg n i.1) (dirPrefixOfNat n j.1) =
+    have hsym := dirHalfNat_neg_neg n (dirPrefixOfNat n i.1) (dirPrefixNeg n j.1)
+    rw [hneg_inv] at hsym
+    exact hsym
+  have hnegPos : dirHalfNat n (dirPrefixNeg n i.1) (dirPrefixOfNat n j.1) =
       dirHalfNat n (dirPrefixNeg n j.1) (dirPrefixOfNat n i.1) := by
-    have := dirHalfNat_neg_neg n (dirPrefixNeg n j.1) (dirPrefixOfNat n i.1)
-    rw [hneg_inv] at this
-    exact this
-  rw [h1, h2]
+    have hsym := dirHalfNat_neg_neg n (dirPrefixNeg n j.1) (dirPrefixOfNat n i.1)
+    rw [hneg_inv] at hsym
+    exact hsym
+  rw [hposNeg, hnegPos]
 
 /-! ## Pair-Checker Soundness -/
 
-private lemma signed_dot_from_biased {K : ℕ} (M : ℤ) (x y : Fin K → ℤ)
-    (a b : Fin K → ℕ)
-    (hx : ∀ k, x k + M = (a k : ℤ)) (hy : ∀ k, y k + M = (b k : ℤ)) :
-    ∑ k : Fin K, x k * y k =
-      ((∑ k : Fin K, a k * b k : ℕ) : ℤ) -
-      M * (((∑ k : Fin K, a k : ℕ) + (∑ k : Fin K, b k : ℕ) : ℕ) : ℤ) +
-      (K : ℤ) * M * M := by
-  have hterm : ∀ k : Fin K,
-      x k * y k = ((a k : ℤ) * (b k : ℤ) - M * (a k : ℤ) - M * (b k : ℤ) + M * M) := by
-    intro k
-    have hxk : x k = (a k : ℤ) - M := by linarith [hx k]
-    have hyk : y k = (b k : ℤ) - M := by linarith [hy k]
-    rw [hxk, hyk]
-    ring
-  simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
-    Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  push_cast
-  ring
-
-private lemma pair_ineq_A_of_nat (same : Bool) (gp gm sp12 sm12 a4 : ℕ)
+private lemma pair_ineq_A_of_nat (same : Bool) (gp gm sp sm a4 : ℕ)
     (h : TWO_Q * (gp + gm) + TWO_Q_2KM2 + (if same then 0 else B2_4P) ≤
-         B2_Q * a4 + TWO_Q_M * (sp12 + sm12)) :
-    2 * (1000 : ℤ) * (((gp : ℤ) - (M_BIAS : ℤ) * (sp12 : ℤ) + (K_DIM : ℤ) * (M_BIAS : ℤ) * (M_BIAS : ℤ)) +
-                      ((gm : ℤ) - (M_BIAS : ℤ) * (sm12 : ℤ) + (K_DIM : ℤ) * (M_BIAS : ℤ) * (M_BIAS : ℤ))) ≤
+         B2_Q * a4 + TWO_Q_M * (sp + sm)) :
+    2 * (1000 : ℤ) *
+      (((gp + K_DIM * (M_BIAS * M_BIAS) : ℕ) : ℤ) - ((M_BIAS * sp : ℕ) : ℤ) +
+       (((gm + K_DIM * (M_BIAS * M_BIAS) : ℕ) : ℤ) - ((M_BIAS * sm : ℕ) : ℤ))) ≤
     (100000 : ℤ) ^ 2 * ((1000 : ℤ) * (a4 : ℤ) - if same then 0 else 4 * (4199 : ℤ)) := by
   have hz : ((TWO_Q * (gp + gm) + TWO_Q_2KM2 + (if same then 0 else B2_4P) : ℕ) : ℤ) ≤
-      ((B2_Q * a4 + TWO_Q_M * (sp12 + sm12) : ℕ) : ℤ) := Int.ofNat_le.mpr h
+      ((B2_Q * a4 + TWO_Q_M * (sp + sm) : ℕ) : ℤ) := Int.ofNat_le.mpr h
   cases same <;> simp only [Bool.false_eq_true, ↓reduceIte] at hz ⊢ <;>
     push_cast at hz ⊢ <;>
     norm_num [TWO_Q, TWO_Q_M, TWO_Q_2KM2, B2_Q, B2_4P, M_BIAS, K_DIM] at hz ⊢ <;> linarith
 
-private lemma pair_ineq_C_of_nat (gp gm sp12 sm12 c4 : ℕ)
-    (h : TWO_Q * gp + TWO_Q_M * sm12 + B2_4P ≤
-         B2_Q * c4 + (TWO_Q * gm + TWO_Q_M * sp12)) :
-    2 * (1000 : ℤ) * (((gp : ℤ) - (M_BIAS : ℤ) * (sp12 : ℤ) + (K_DIM : ℤ) * (M_BIAS : ℤ) * (M_BIAS : ℤ)) -
-                      ((gm : ℤ) - (M_BIAS : ℤ) * (sm12 : ℤ) + (K_DIM : ℤ) * (M_BIAS : ℤ) * (M_BIAS : ℤ))) ≤
+private lemma pair_ineq_C_of_nat (gp gm sp sm c4 : ℕ)
+    (h : TWO_Q * gp + TWO_Q_M * sm + B2_4P ≤
+         B2_Q * c4 + (TWO_Q * gm + TWO_Q_M * sp)) :
+    2 * (1000 : ℤ) *
+      ((((gp + K_DIM * (M_BIAS * M_BIAS) : ℕ) : ℤ) - ((M_BIAS * sp : ℕ) : ℤ)) -
+       (((gm + K_DIM * (M_BIAS * M_BIAS) : ℕ) : ℤ) - ((M_BIAS * sm : ℕ) : ℤ))) ≤
     (100000 : ℤ) ^ 2 * ((1000 : ℤ) * (c4 : ℤ) - 4 * (4199 : ℤ)) := by
-  have hz : ((TWO_Q * gp + TWO_Q_M * sm12 + B2_4P : ℕ) : ℤ) ≤
-      ((B2_Q * c4 + (TWO_Q * gm + TWO_Q_M * sp12) : ℕ) : ℤ) := Int.ofNat_le.mpr h
+  have hz : ((TWO_Q * gp + TWO_Q_M * sm + B2_4P : ℕ) : ℤ) ≤
+      ((B2_Q * c4 + (TWO_Q * gm + TWO_Q_M * sp) : ℕ) : ℤ) := Int.ofNat_le.mpr h
   push_cast at hz ⊢
   norm_num [TWO_Q, TWO_Q_M, B2_Q, B2_4P, M_BIAS, K_DIM] at hz ⊢
   linarith
@@ -662,10 +292,10 @@ private lemma pair_ineq_C_of_nat (gp gm sp12 sm12 c4 : ℕ)
 then BOTH integer Cholesky matrix inequalities (`A` and `C`) hold for `(i, j)` and `(j, i)`. -/
 theorem checkPair_sound (i j : Fin (2 ^ (9 - 1))) (cp_i cm_i cp_j cm_j : ℕ)
     (hchk : checkPair (mkRow i.1 cp_i cm_i) (mkRow j.1 cp_j cm_j) = true) :
-    let Lp_i := unpackEntry cp_i (i.1 + 1)
-    let Lp_j := unpackEntry cp_j (j.1 + 1)
-    let Lm_i := unpackEntry cm_i (i.1 + 1)
-    let Lm_j := unpackEntry cm_j (j.1 + 1)
+    let Lp_i := TruthMines.KroneckerSDP.unpackEntry alpernSpec cp_i (i.1 + 1)
+    let Lp_j := TruthMines.KroneckerSDP.unpackEntry alpernSpec cp_j (j.1 + 1)
+    let Lm_i := TruthMines.KroneckerSDP.unpackEntry alpernSpec cm_i (i.1 + 1)
+    let Lm_j := TruthMines.KroneckerSDP.unpackEntry alpernSpec cm_j (j.1 + 1)
     (2 * (1000 : ℤ) * (∑ k : Fin (2 ^ (9 - 1)), Lp_i k * Lp_j k +
                        ∑ k : Fin (2 ^ (9 - 1)), Lm_i k * Lm_j k) ≤
       (100000 : ℤ) ^ 2 * ((1000 : ℤ) * (dirA4 9 i j : ℤ) - if i = j then 0 else 4 * (4199 : ℤ))) ∧
@@ -678,26 +308,14 @@ theorem checkPair_sound (i j : Fin (2 ^ (9 - 1))) (cp_i cm_i cp_j cm_j : ℕ)
     (2 * (1000 : ℤ) * (∑ k : Fin (2 ^ (9 - 1)), Lp_j k * Lp_i k -
                        ∑ k : Fin (2 ^ (9 - 1)), Lm_j k * Lm_i k) ≤
       (100000 : ℤ) ^ 2 * ((1000 : ℤ) * (dirC4 9 j i : ℤ) - 4 * (4199 : ℤ))) := by
-  have hi_le : i.1 + 1 ≤ K_DIM := i.2
-  have hj_le : j.1 + 1 ≤ K_DIM := j.2
-  obtain ⟨hpp_i, hqp_i, hsp_i, hltp_i⟩ := unpackRow_spec cp_i (i.1 + 1) hi_le
-  obtain ⟨hpp_j, hqp_j, hsp_j, hltp_j⟩ := unpackRow_spec cp_j (j.1 + 1) hj_le
-  obtain ⟨hpm_i, hqm_i, hsm_i, hltm_i⟩ := unpackRow_spec cm_i (i.1 + 1) hi_le
-  obtain ⟨hpm_j, hqm_j, hsm_j, hltm_j⟩ := unpackRow_spec cm_j (j.1 + 1) hj_le
-  have hgp : kdot (mkRow i.1 cp_i cm_i).pp (mkRow j.1 cp_j cm_j).qp =
-      ∑ k : Fin K_DIM,
-        (unpackEntry cp_i (i.1 + 1) k + (M_BIAS : ℤ)).toNat *
-        (unpackEntry cp_j (j.1 + 1) k + (M_BIAS : ℤ)).toNat := by
-    simp only [kdot, mkRow, nat_add_eq, nat_mul_eq, nat_div_eq, nat_mod_eq, shiftDiv_eq]
-    rw [hpp_i, hqp_j]
-    exact kronecker_dot_eq (by norm_num [K_DIM]) kronecker_param_lt _ _ hltp_i hltp_j
-  have hgm : kdot (mkRow i.1 cp_i cm_i).pm (mkRow j.1 cp_j cm_j).qm =
-      ∑ k : Fin K_DIM,
-        (unpackEntry cm_i (i.1 + 1) k + (M_BIAS : ℤ)).toNat *
-        (unpackEntry cm_j (j.1 + 1) k + (M_BIAS : ℤ)).toNat := by
-    simp only [kdot, mkRow, nat_add_eq, nat_mul_eq, nat_div_eq, nat_mod_eq, shiftDiv_eq]
-    rw [hpm_i, hqm_j]
-    exact kronecker_dot_eq (by norm_num [K_DIM]) kronecker_param_lt _ _ hltm_i hltm_j
+  have hi_le : i.1 + 1 ≤ alpernSpec.dim := i.2
+  have hj_le : j.1 + 1 ≤ alpernSpec.dim := j.2
+  have hpartsP := TruthMines.KroneckerSDP.kdotSignedParts_eq alpernSpec_valid
+    cp_i (i.1 + 1) cp_j (j.1 + 1) hi_le hj_le
+  have hpartsM := TruthMines.KroneckerSDP.kdotSignedParts_eq alpernSpec_valid
+    cm_i (i.1 + 1) cm_j (j.1 + 1) hi_le hj_le
+  dsimp only [TruthMines.KroneckerSDP.kdotSignedParts] at hpartsP hpartsM
+  simp only [nat_add_eq, nat_mul_eq] at hpartsP hpartsM
   have hsame_eq : Nat.beq (mkRow i.1 cp_i cm_i).idx (mkRow j.1 cp_j cm_j).idx = decide (i = j) := by
     simp only [mkRow]
     by_cases hij : i = j
@@ -719,54 +337,63 @@ theorem checkPair_sound (i j : Fin (2 ^ (9 - 1))) (cp_i cm_i cp_j cm_j : ℕ)
     simp only [mkRow, dirC4, dirHalf_negTrajOf_eq, dirHalfNat_pos_neg_eq_two (by decide : 1 ≤ 9),
       nat_add_eq]
   simp only [checkPair, Bool.and_eq_true, Nat.ble_eq] at hchk
-  obtain ⟨hle1_nat, hle2_nat⟩ := hchk
-  rw [ha4, hsame_eq, hgp, hgm] at hle1_nat
-  rw [hc4, hgp, hgm] at hle2_nat
-  have hsp_i' : (mkRow i.1 cp_i cm_i).sp = ∑ k : Fin K_DIM, (unpackEntry cp_i (i.1 + 1) k + (M_BIAS : ℤ)).toNat := by
-    simpa [mkRow, nat_add_eq] using hsp_i
-  have hsp_j' : (mkRow j.1 cp_j cm_j).sp = ∑ k : Fin K_DIM, (unpackEntry cp_j (j.1 + 1) k + (M_BIAS : ℤ)).toNat := by
-    simpa [mkRow, nat_add_eq] using hsp_j
-  have hsm_i' : (mkRow i.1 cp_i cm_i).sm = ∑ k : Fin K_DIM, (unpackEntry cm_i (i.1 + 1) k + (M_BIAS : ℤ)).toNat := by
-    simpa [mkRow, nat_add_eq] using hsm_i
-  have hsm_j' : (mkRow j.1 cp_j cm_j).sm = ∑ k : Fin K_DIM, (unpackEntry cm_j (j.1 + 1) k + (M_BIAS : ℤ)).toNat := by
-    simpa [mkRow, nat_add_eq] using hsm_j
-  rw [hsp_i', hsp_j', hsm_i', hsm_j'] at hle1_nat hle2_nat
-  simp only [nat_add_eq, nat_mul_eq] at hle1_nat hle2_nat
-  have hdotP := signed_dot_from_biased (M_BIAS : ℤ)
-    (unpackEntry cp_i (i.1 + 1)) (unpackEntry cp_j (j.1 + 1))
-    (fun k => (unpackEntry cp_i (i.1 + 1) k + (M_BIAS : ℤ)).toNat)
-    (fun k => (unpackEntry cp_j (j.1 + 1) k + (M_BIAS : ℤ)).toNat)
-    (fun k => by rw [unpackEntry_add_bias_toNat, unpackEntry_add_bias])
-    (fun k => by rw [unpackEntry_add_bias_toNat, unpackEntry_add_bias])
-  have hdotM := signed_dot_from_biased (M_BIAS : ℤ)
-    (unpackEntry cm_i (i.1 + 1)) (unpackEntry cm_j (j.1 + 1))
-    (fun k => (unpackEntry cm_i (i.1 + 1) k + (M_BIAS : ℤ)).toNat)
-    (fun k => (unpackEntry cm_j (j.1 + 1) k + (M_BIAS : ℤ)).toNat)
-    (fun k => by rw [unpackEntry_add_bias_toNat, unpackEntry_add_bias])
-    (fun k => by rw [unpackEntry_add_bias_toNat, unpackEntry_add_bias])
+  obtain ⟨hleA_nat, hleC_nat⟩ := hchk
+  rw [ha4, hsame_eq] at hleA_nat
+  rw [hc4] at hleC_nat
+  simp only [mkRow, nat_add_eq, nat_mul_eq] at hleA_nat hleC_nat
   have hA_ij :
-      2 * (1000 : ℤ) * (∑ k : Fin (2 ^ (9 - 1)), unpackEntry cp_i (i.1 + 1) k * unpackEntry cp_j (j.1 + 1) k +
-                        ∑ k : Fin (2 ^ (9 - 1)), unpackEntry cm_i (i.1 + 1) k * unpackEntry cm_j (j.1 + 1) k) ≤
+      2 * (1000 : ℤ) *
+        (∑ k : Fin (2 ^ (9 - 1)),
+            TruthMines.KroneckerSDP.unpackEntry alpernSpec cp_i (i.1 + 1) k *
+            TruthMines.KroneckerSDP.unpackEntry alpernSpec cp_j (j.1 + 1) k +
+         ∑ k : Fin (2 ^ (9 - 1)),
+            TruthMines.KroneckerSDP.unpackEntry alpernSpec cm_i (i.1 + 1) k *
+            TruthMines.KroneckerSDP.unpackEntry alpernSpec cm_j (j.1 + 1) k) ≤
       (100000 : ℤ) ^ 2 * ((1000 : ℤ) * (dirA4 9 i j : ℤ) - if i = j then 0 else 4 * (4199 : ℤ)) := by
-    change 2 * (1000 : ℤ) * (∑ k : Fin K_DIM, unpackEntry cp_i (i.1 + 1) k * unpackEntry cp_j (j.1 + 1) k +
-                             ∑ k : Fin K_DIM, unpackEntry cm_i (i.1 + 1) k * unpackEntry cm_j (j.1 + 1) k) ≤ _
-    rw [hdotP, hdotM]
-    have h := pair_ineq_A_of_nat (decide (i = j)) _ _ _ _ _ hle1_nat
+    change 2 * (1000 : ℤ) *
+      (∑ k : Fin alpernSpec.dim,
+          TruthMines.KroneckerSDP.unpackEntry alpernSpec cp_i (i.1 + 1) k *
+          TruthMines.KroneckerSDP.unpackEntry alpernSpec cp_j (j.1 + 1) k +
+       ∑ k : Fin alpernSpec.dim,
+          TruthMines.KroneckerSDP.unpackEntry alpernSpec cm_i (i.1 + 1) k *
+          TruthMines.KroneckerSDP.unpackEntry alpernSpec cm_j (j.1 + 1) k) ≤ _
+    rw [← hpartsP, ← hpartsM]
+    have h := pair_ineq_A_of_nat (decide (i = j)) _ _ _ _ _ hleA_nat
     simp only [decide_eq_true_eq] at h
     exact h
   have hC_ij :
-      2 * (1000 : ℤ) * (∑ k : Fin (2 ^ (9 - 1)), unpackEntry cp_i (i.1 + 1) k * unpackEntry cp_j (j.1 + 1) k -
-                        ∑ k : Fin (2 ^ (9 - 1)), unpackEntry cm_i (i.1 + 1) k * unpackEntry cm_j (j.1 + 1) k) ≤
+      2 * (1000 : ℤ) *
+        (∑ k : Fin (2 ^ (9 - 1)),
+            TruthMines.KroneckerSDP.unpackEntry alpernSpec cp_i (i.1 + 1) k *
+            TruthMines.KroneckerSDP.unpackEntry alpernSpec cp_j (j.1 + 1) k -
+         ∑ k : Fin (2 ^ (9 - 1)),
+            TruthMines.KroneckerSDP.unpackEntry alpernSpec cm_i (i.1 + 1) k *
+            TruthMines.KroneckerSDP.unpackEntry alpernSpec cm_j (j.1 + 1) k) ≤
       (100000 : ℤ) ^ 2 * ((1000 : ℤ) * (dirC4 9 i j : ℤ) - 4 * (4199 : ℤ)) := by
-    change 2 * (1000 : ℤ) * (∑ k : Fin K_DIM, unpackEntry cp_i (i.1 + 1) k * unpackEntry cp_j (j.1 + 1) k -
-                             ∑ k : Fin K_DIM, unpackEntry cm_i (i.1 + 1) k * unpackEntry cm_j (j.1 + 1) k) ≤ _
-    rw [hdotP, hdotM]
-    exact pair_ineq_C_of_nat _ _ _ _ _ hle2_nat
-  have hcommP : ∑ k : Fin (2 ^ (9 - 1)), unpackEntry cp_j (j.1 + 1) k * unpackEntry cp_i (i.1 + 1) k =
-      ∑ k : Fin (2 ^ (9 - 1)), unpackEntry cp_i (i.1 + 1) k * unpackEntry cp_j (j.1 + 1) k :=
+    change 2 * (1000 : ℤ) *
+      (∑ k : Fin alpernSpec.dim,
+          TruthMines.KroneckerSDP.unpackEntry alpernSpec cp_i (i.1 + 1) k *
+          TruthMines.KroneckerSDP.unpackEntry alpernSpec cp_j (j.1 + 1) k -
+       ∑ k : Fin alpernSpec.dim,
+          TruthMines.KroneckerSDP.unpackEntry alpernSpec cm_i (i.1 + 1) k *
+          TruthMines.KroneckerSDP.unpackEntry alpernSpec cm_j (j.1 + 1) k) ≤ _
+    rw [← hpartsP, ← hpartsM]
+    exact pair_ineq_C_of_nat _ _ _ _ _ hleC_nat
+  have hcommP :
+      ∑ k : Fin (2 ^ (9 - 1)),
+          TruthMines.KroneckerSDP.unpackEntry alpernSpec cp_j (j.1 + 1) k *
+          TruthMines.KroneckerSDP.unpackEntry alpernSpec cp_i (i.1 + 1) k =
+      ∑ k : Fin (2 ^ (9 - 1)),
+          TruthMines.KroneckerSDP.unpackEntry alpernSpec cp_i (i.1 + 1) k *
+          TruthMines.KroneckerSDP.unpackEntry alpernSpec cp_j (j.1 + 1) k :=
     Finset.sum_congr rfl fun k _ => mul_comm _ _
-  have hcommM : ∑ k : Fin (2 ^ (9 - 1)), unpackEntry cm_j (j.1 + 1) k * unpackEntry cm_i (i.1 + 1) k =
-      ∑ k : Fin (2 ^ (9 - 1)), unpackEntry cm_i (i.1 + 1) k * unpackEntry cm_j (j.1 + 1) k :=
+  have hcommM :
+      ∑ k : Fin (2 ^ (9 - 1)),
+          TruthMines.KroneckerSDP.unpackEntry alpernSpec cm_j (j.1 + 1) k *
+          TruthMines.KroneckerSDP.unpackEntry alpernSpec cm_i (i.1 + 1) k =
+      ∑ k : Fin (2 ^ (9 - 1)),
+          TruthMines.KroneckerSDP.unpackEntry alpernSpec cm_i (i.1 + 1) k *
+          TruthMines.KroneckerSDP.unpackEntry alpernSpec cm_j (j.1 + 1) k :=
     Finset.sum_congr rfl fun k _ => mul_comm _ _
   refine ⟨hA_ij, ?_, hC_ij, ?_⟩
   · rw [hcommP, hcommM, dirA4_symm 9 j i]
@@ -778,21 +405,6 @@ theorem checkPair_sound (i j : Fin (2 ^ (9 - 1))) (cp_i cm_i cp_j cm_j : ℕ)
     exact hC_ij
 
 /-! ## Range-Checker Soundness for Sharded Upper-Triangular Verification -/
-
-private lemma checkRowVs_sound (r1 : RowData) (rows : List RowData)
-    (h : checkRowVs r1 rows = true) :
-    ∀ k (hk : k < rows.length), checkPair r1 rows[k] = true := by
-  induction rows with
-  | nil => intro k hk; cases hk
-  | cons r2 rest ih =>
-    simp only [checkRowVs] at h
-    split at h
-    · rename_i hpair
-      intro k hk
-      cases k with
-      | zero => exact hpair
-      | succ k' => exact ih h k' (Nat.lt_of_succ_lt_succ hk)
-    · cases h
 
 private lemma indexedRows_length (s : ℕ) (xs : List (ℕ × ℕ)) :
     (indexedRows s xs).length = xs.length := by
@@ -808,67 +420,27 @@ private lemma indexedRows_getElem (s : ℕ) (xs : List (ℕ × ℕ)) (m : ℕ) (
   | cons x rest ih =>
     cases m with
     | zero => simp [indexedRows]
-    | succ m' =>
+    | succ rem =>
       simp only [indexedRows, List.getElem_cons_succ, nat_add_eq]
-      rw [ih (s + 1) m' (Nat.lt_of_succ_lt_succ hm)]
-      have : s + 1 + m' = s + (m' + 1) := by omega
-      rw [this]
+      rw [ih (s + 1) rem (Nat.lt_of_succ_lt_succ hm)]
+      have hshift : s + 1 + rem = s + (rem + 1) := by omega
+      rw [hshift]
 
-private lemma checkRangeGo_sound (lo hi offset : ℕ) (rows : List RowData)
-    (hidx : ∀ m (hm : m < rows.length), rows[m].idx = offset + m)
-    (hchk : checkRangeGo lo hi rows = true)
-    {a b : ℕ} (ha_lo : lo ≤ offset + a) (ha_hi : offset + a < hi)
-    (hab : a ≤ b) (hb : b < rows.length) :
-    checkPair (rows[a]'(Nat.lt_of_le_of_lt hab hb)) (rows[b]'hb) = true := by
-  induction rows generalizing offset a b with
-  | nil => cases hb
-  | cons r rest ih =>
-    have hr_idx : r.idx = offset := by simpa using hidx 0 (Nat.zero_lt_succ _)
-    have hrest_idx : ∀ m (hm : m < rest.length), rest[m].idx = (offset + 1) + m := by
-      intro m hm
-      have := hidx (m + 1) (Nat.succ_lt_succ hm)
-      simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using this
-    simp only [checkRangeGo, hr_idx] at hchk
-    have hnot_hi : Nat.ble hi offset = false :=
-      (nat_ble_eq_false hi offset).mpr (by omega)
-    rw [hnot_hi] at hchk
-    simp only [Bool.false_eq_true, ↓reduceIte] at hchk
-    cases a with
-    | zero =>
-      have hlo : Nat.ble lo offset = true := Nat.ble_eq.mpr (by omega)
-      rw [hlo] at hchk
-      simp only [↓reduceIte] at hchk
-      split at hchk
-      · rename_i hrow
-        exact checkRowVs_sound r (r :: rest) hrow b hb
-      · cases hchk
-    | succ a' =>
-      cases b with
-      | zero => omega
-      | succ b' =>
-        have hchk_rest : checkRangeGo lo hi rest = true := by
-          split at hchk
-          · split at hchk
-            · exact hchk
-            · cases hchk
-          · exact hchk
-        exact ih (offset + 1) hrest_idx hchk_rest
-          (by omega) (by omega) (Nat.le_of_succ_le_succ hab) (Nat.lt_of_succ_lt_succ hb)
-
-/-- Soundness of sharded `checkRangeGo` over `indexedRows 0 data`. -/
-theorem checkRangeGo_indexedRows_sound (data : List (ℕ × ℕ)) (lo hi : ℕ)
-    (hchk : checkRangeGo lo hi (indexedRows 0 data) = true)
+/-- Soundness of sharded `KroneckerSDP.checkUpperRange` over `indexedRows 0 data`. -/
+theorem checkUpperRange_indexedRows_sound (data : List (ℕ × ℕ)) (lo hi : ℕ)
+    (hchk : TruthMines.KroneckerSDP.checkUpperRange RowData.idx checkPair lo hi
+      (indexedRows 0 data) = true)
     {i j : ℕ} (hi_lo : lo ≤ i) (hi_hi : i < hi) (hij : i ≤ j) (hj : j < data.length) :
     checkPair (mkRow i (data.getD i (0, 0)).1 (data.getD i (0, 0)).2)
               (mkRow j (data.getD j (0, 0)).1 (data.getD j (0, 0)).2) = true := by
   have hi_lt : i < data.length := Nat.lt_of_le_of_lt hij hj
-  have hidx : ∀ m (hm : m < (indexedRows 0 data).length), (indexedRows 0 data)[m].idx = 0 + m := by
+  have hidx : ∀ m (hm : m < (indexedRows 0 data).length), (indexedRows 0 data)[m].idx = m := by
     intro m hm
     have hm' : m < data.length := by rwa [indexedRows_length] at hm
     rw [indexedRows_getElem 0 data m hm']
-    rfl
-  have hpair := checkRangeGo_sound lo hi 0 (indexedRows 0 data) hidx hchk
-    (by omega) (by omega) hij (by rw [indexedRows_length]; exact hj)
+    simp [mkRow]
+  have hpair := TruthMines.KroneckerSDP.checkUpperRange_sound RowData.idx checkPair lo hi
+    (indexedRows 0 data) hidx hchk hi_lo hi_hi hij (by rw [indexedRows_length]; exact hj)
   rw [indexedRows_getElem 0 data i hi_lt, indexedRows_getElem 0 data j hj] at hpair
   simp only [Nat.zero_add] at hpair
   have hdi : data.getD i (0, 0) = data[i] := by simp [List.getD_eq_getElem?_getD, hi_lt]

@@ -1,4 +1,5 @@
 import TruthMines.AlpernRendezvous.GridDomination
+import TruthMines.KroneckerSDP.Sound
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -704,23 +705,6 @@ end ShiftAndCylinders
 
 section CholeskyDuality
 
-private lemma sum_gram_sq {K : ℕ} (L : Fin K → Fin K → ℝ) (w : Fin K → ℝ) :
-    ∑ i : Fin K, ∑ j : Fin K, (∑ k : Fin K, L i k * L j k) * (w i * w j) =
-      ∑ k : Fin K, (∑ i : Fin K, L i k * w i) ^ 2 := by
-  have h1 : ∀ i j : Fin K,
-      (∑ k : Fin K, L i k * L j k) * (w i * w j) =
-        ∑ k : Fin K, (L i k * w i) * (L j k * w j) := fun i j => by
-    rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun k _ => by ring
-  simp_rw [h1]
-  conv_lhs =>
-    arg 2
-    ext i
-    rw [Finset.sum_comm]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [sq, Finset.sum_mul_sum]
-
 private lemma dirM4_pos_pos (n : ℕ) (hn : 1 ≤ n) (i j : Fin (2 ^ (n - 1))) :
     dirM4 n (dirPrefixOfNat n i.1) (dirPrefixOfNat n j.1) = dirA4 n i j := by
   have hinj : dirPrefixOfNat n i.1 = dirPrefixOfNat n j.1 ↔ i = j := by
@@ -896,8 +880,20 @@ private lemma cholesky_quad_lower
           ((∑ k : Fin K, (Lp i k : ℝ) * (Lp j k : ℝ)) * ((u i + v i) * (u j + v j)) +
            (∑ k : Fin K, (Lm i k : ℝ) * (Lm j k : ℝ)) * ((u i - v i) * (u j - v j))) := by
     simp_rw [← Finset.mul_sum, Finset.sum_add_distrib]
-    rw [sum_gram_sq (fun i k => (Lp i k : ℝ)) (fun i => u i + v i),
-      sum_gram_sq (fun i k => (Lm i k : ℝ)) (fun i => u i - v i)]
+    have hLp : 0 ≤ ∑ i : Fin K, ∑ j : Fin K,
+        (∑ k : Fin K, (Lp i k : ℝ) * (Lp j k : ℝ)) * ((u i + v i) * (u j + v j)) := by
+      have hgram := TruthMines.KroneckerSDP.gram_quadForm_nonneg (R := ℝ) Lp (fun i => u i + v i)
+      refine le_trans hgram (le_of_eq ?_)
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+      push_cast
+      ring
+    have hLm : 0 ≤ ∑ i : Fin K, ∑ j : Fin K,
+        (∑ k : Fin K, (Lm i k : ℝ) * (Lm j k : ℝ)) * ((u i - v i) * (u j - v j)) := by
+      have hgram := TruthMines.KroneckerSDP.gram_quadForm_nonneg (R := ℝ) Lm (fun i => u i - v i)
+      refine le_trans hgram (le_of_eq ?_)
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+      push_cast
+      ring
     positivity
   have hsum_uv_sq :
       ∑ i : Fin K, ∑ j : Fin K, (u i + v i) * (u j + v j) = 1 := by

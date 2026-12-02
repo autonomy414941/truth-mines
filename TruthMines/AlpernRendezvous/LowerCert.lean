@@ -35,36 +35,36 @@ private lemma lowerCert_checkPair_le {i j : Fin (2 ^ (9 - 1))} (hij : i.1 ≤ j.
     rw [lowerCertCompactData_length]
     exact j.2
   by_cases h16 : i.1 < 16
-  · exact checkRangeGo_indexedRows_sound lowerCertCompactData 0 16 lowerCert_checkPrefixMMMM
+  · exact checkUpperRange_indexedRows_sound lowerCertCompactData 0 16 lowerCert_checkPrefixMMMM
       (by omega) h16 hij hj
   · by_cases h32 : i.1 < 32
-    · exact checkRangeGo_indexedRows_sound lowerCertCompactData 16 32 lowerCert_checkPrefixMMMP
+    · exact checkUpperRange_indexedRows_sound lowerCertCompactData 16 32 lowerCert_checkPrefixMMMP
         (by omega) h32 hij hj
     · by_cases h48 : i.1 < 48
-      · exact checkRangeGo_indexedRows_sound lowerCertCompactData 32 48 lowerCert_checkPrefixMMPM
+      · exact checkUpperRange_indexedRows_sound lowerCertCompactData 32 48 lowerCert_checkPrefixMMPM
           (by omega) h48 hij hj
       · by_cases h64 : i.1 < 64
-        · exact checkRangeGo_indexedRows_sound lowerCertCompactData 48 64 lowerCert_checkPrefixMMPP
+        · exact checkUpperRange_indexedRows_sound lowerCertCompactData 48 64 lowerCert_checkPrefixMMPP
             (by omega) h64 hij hj
         · by_cases h80 : i.1 < 80
-          · exact checkRangeGo_indexedRows_sound lowerCertCompactData 64 80 lowerCert_checkPrefixMPMM
+          · exact checkUpperRange_indexedRows_sound lowerCertCompactData 64 80 lowerCert_checkPrefixMPMM
               (by omega) h80 hij hj
           · by_cases h96 : i.1 < 96
-            · exact checkRangeGo_indexedRows_sound lowerCertCompactData 80 96 lowerCert_checkPrefixMPMP
+            · exact checkUpperRange_indexedRows_sound lowerCertCompactData 80 96 lowerCert_checkPrefixMPMP
                 (by omega) h96 hij hj
             · by_cases h112 : i.1 < 112
-              · exact checkRangeGo_indexedRows_sound lowerCertCompactData 96 112 lowerCert_checkPrefixMPPM
+              · exact checkUpperRange_indexedRows_sound lowerCertCompactData 96 112 lowerCert_checkPrefixMPPM
                   (by omega) h112 hij hj
               · by_cases h128 : i.1 < 128
-                · exact checkRangeGo_indexedRows_sound lowerCertCompactData 112 128 lowerCert_checkPrefixMPPP
+                · exact checkUpperRange_indexedRows_sound lowerCertCompactData 112 128 lowerCert_checkPrefixMPPP
                     (by omega) h128 hij hj
                 · by_cases h160 : i.1 < 160
-                  · exact checkRangeGo_indexedRows_sound lowerCertCompactData 128 160 lowerCert_checkPrefixPMM
+                  · exact checkUpperRange_indexedRows_sound lowerCertCompactData 128 160 lowerCert_checkPrefixPMM
                       (by omega) h160 hij hj
                   · by_cases h192 : i.1 < 192
-                    · exact checkRangeGo_indexedRows_sound lowerCertCompactData 160 192 lowerCert_checkPrefixPMP
+                    · exact checkUpperRange_indexedRows_sound lowerCertCompactData 160 192 lowerCert_checkPrefixPMP
                         (by omega) h192 hij hj
-                    · exact checkRangeGo_indexedRows_sound lowerCertCompactData 192 256 lowerCert_checkPrefixPP
+                    · exact checkUpperRange_indexedRows_sound lowerCertCompactData 192 256 lowerCert_checkPrefixPP
                         (by omega) i.2 hij hj
 
 /-- Exact integer Cholesky inequality for the `A`-block (same starting direction) at `n = 9`,
