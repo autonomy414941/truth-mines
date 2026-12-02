@@ -401,6 +401,27 @@ class AdversarialBoundaryValidationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             vmd._validate_full_verification_report(forged_report)
 
+        # Reject instance-level __post_init__ shadowing, wrong witness values,
+        # float prime arguments, and mutated left-hand operands in addition.
+        object.__setattr__(forged_small, "__post_init__", lambda: None)
+        with self.assertRaises(ValueError):
+            vmd._validate_full_verification_report(forged_report)
+        with self.assertRaises(ValueError):
+            replace(valid_report.small_prime_witnesses, three_sharp_det=0)
+        with self.assertRaises(ValueError):
+            replace(valid_report.small_prime_witnesses, five_family_dets={0: 0})
+        with self.assertRaises(ValueError):
+            vmd._require_cyclotomic_int(one_five, 5.0, "elem")  # type: ignore[arg-type]
+        trunc_five = vmd.TruncatedPoly(5, (1, 0, 0, 0))
+        with self.assertRaises(ValueError):
+            vmd._require_truncated_poly(trunc_five, 5.0, "poly")  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            _ = tampered + one_five
+        tampered_trunc = vmd.TruncatedPoly(5, (1, 0, 0, 0))
+        tampered_trunc.coeffs = (0.5, 0, 0, 0)  # type: ignore[assignment]
+        with self.assertRaises(ValueError):
+            _ = tampered_trunc + trunc_five
+
 
 if __name__ == "__main__":
     unittest.main()

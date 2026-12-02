@@ -149,20 +149,21 @@ def require_square_matrix(
 
 def _require_cyclotomic_int(value: object, prime: int, label: str) -> "CyclotomicInt":
     """Validate concrete CyclotomicInt instance matching prime and exact int coefficients."""
+    expected_prime = require_odd_prime(prime, "prime")
     if type(value) is not CyclotomicInt:
         raise ValueError(f"{label} must be a CyclotomicInt, got {type(value).__name__}")
     val_prime = require_odd_prime(value.prime, f"{label}.prime")
-    if val_prime != prime:
+    if val_prime != expected_prime:
         raise ValueError(
-            f"{label} has prime {val_prime}, expected {prime}"
+            f"{label} has prime {val_prime}, expected {expected_prime}"
         )
     if type(value.coeffs) is not tuple:
         raise ValueError(
             f"{label}.coeffs must be a tuple, got {type(value.coeffs).__name__}"
         )
-    if len(value.coeffs) != prime - 1:
+    if len(value.coeffs) != expected_prime - 1:
         raise ValueError(
-            f"{label}.coeffs must have length {prime - 1}, got {len(value.coeffs)}"
+            f"{label}.coeffs must have length {expected_prime - 1}, got {len(value.coeffs)}"
         )
     for idx, coeff in enumerate(value.coeffs):
         require_strict_int(coeff, f"{label}.coeffs[{idx}]")
@@ -171,26 +172,27 @@ def _require_cyclotomic_int(value: object, prime: int, label: str) -> "Cyclotomi
 
 def _require_truncated_poly(value: object, prime: int, label: str) -> "TruncatedPoly":
     """Validate concrete TruncatedPoly instance matching prime and exact F_p coefficients."""
+    expected_prime = require_odd_prime(prime, "prime")
     if type(value) is not TruncatedPoly:
         raise ValueError(f"{label} must be a TruncatedPoly, got {type(value).__name__}")
     val_prime = require_odd_prime(value.prime, f"{label}.prime")
-    if val_prime != prime:
+    if val_prime != expected_prime:
         raise ValueError(
-            f"{label} has prime {val_prime}, expected {prime}"
+            f"{label} has prime {val_prime}, expected {expected_prime}"
         )
     if type(value.coeffs) is not tuple:
         raise ValueError(
             f"{label}.coeffs must be a tuple, got {type(value.coeffs).__name__}"
         )
-    if len(value.coeffs) != prime - 1:
+    if len(value.coeffs) != expected_prime - 1:
         raise ValueError(
-            f"{label}.coeffs must have length {prime - 1}, got {len(value.coeffs)}"
+            f"{label}.coeffs must have length {expected_prime - 1}, got {len(value.coeffs)}"
         )
     for idx, coeff in enumerate(value.coeffs):
         checked = require_strict_int(coeff, f"{label}.coeffs[{idx}]")
-        if not (0 <= checked < prime):
+        if not (0 <= checked < expected_prime):
             raise ValueError(
-                f"{label}.coeffs[{idx}] must be in [0, {prime - 1}], got {checked}"
+                f"{label}.coeffs[{idx}] must be in [0, {expected_prime - 1}], got {checked}"
             )
     return value
 
@@ -292,34 +294,39 @@ class CyclotomicInt:
         return all(coeff == 0 for coeff in self.coeffs)
 
     def __neg__(self) -> "CyclotomicInt":
-        return CyclotomicInt._unchecked(self.prime, tuple(-coeff for coeff in self.coeffs))
+        lhs = _require_cyclotomic_int(self, self.prime, "self")
+        return CyclotomicInt._unchecked(lhs.prime, tuple(-coeff for coeff in lhs.coeffs))
 
     def __add__(self, other: object) -> "CyclotomicInt":
-        rhs = _require_cyclotomic_int(other, self.prime, "other")
+        lhs = _require_cyclotomic_int(self, self.prime, "self")
+        rhs = _require_cyclotomic_int(other, lhs.prime, "other")
         return CyclotomicInt._unchecked(
-            self.prime,
-            tuple(left_c + right_c for left_c, right_c in zip(self.coeffs, rhs.coeffs)),
+            lhs.prime,
+            tuple(left_c + right_c for left_c, right_c in zip(lhs.coeffs, rhs.coeffs)),
         )
 
     def __sub__(self, other: object) -> "CyclotomicInt":
-        rhs = _require_cyclotomic_int(other, self.prime, "other")
+        lhs = _require_cyclotomic_int(self, self.prime, "self")
+        rhs = _require_cyclotomic_int(other, lhs.prime, "other")
         return CyclotomicInt._unchecked(
-            self.prime,
-            tuple(left_c - right_c for left_c, right_c in zip(self.coeffs, rhs.coeffs)),
+            lhs.prime,
+            tuple(left_c - right_c for left_c, right_c in zip(lhs.coeffs, rhs.coeffs)),
         )
 
     def scale(self, scalar: int) -> "CyclotomicInt":
+        lhs = _require_cyclotomic_int(self, self.prime, "self")
         valid_scalar = require_strict_int(scalar, "scalar")
         return CyclotomicInt._unchecked(
-            self.prime,
-            tuple(coeff * valid_scalar for coeff in self.coeffs),
+            lhs.prime,
+            tuple(coeff * valid_scalar for coeff in lhs.coeffs),
         )
 
     def __mul__(self, other: object) -> "CyclotomicInt":
-        rhs = _require_cyclotomic_int(other, self.prime, "other")
-        prime = self.prime
+        lhs = _require_cyclotomic_int(self, self.prime, "self")
+        rhs = _require_cyclotomic_int(other, lhs.prime, "other")
+        prime = lhs.prime
         degree = prime - 1
-        left_c = self.coeffs
+        left_c = lhs.coeffs
         right_c = rhs.coeffs
         accum = [0] * (2 * degree - 1)
         for left_idx in range(degree):
@@ -841,28 +848,31 @@ class TruncatedPoly:
         return f"TruncatedPoly(prime={self.prime}, coeffs={self.coeffs!r})"
 
     def __add__(self, other: object) -> "TruncatedPoly":
-        rhs = _require_truncated_poly(other, self.prime, "other")
-        prime = self.prime
+        lhs = _require_truncated_poly(self, self.prime, "self")
+        rhs = _require_truncated_poly(other, lhs.prime, "other")
+        prime = lhs.prime
         return TruncatedPoly._unchecked(
             prime,
-            tuple((left_c + right_c) % prime for left_c, right_c in zip(self.coeffs, rhs.coeffs)),
+            tuple((left_c + right_c) % prime for left_c, right_c in zip(lhs.coeffs, rhs.coeffs)),
         )
 
     def scale(self, scalar: int) -> "TruncatedPoly":
-        valid_scalar = require_strict_int(scalar, "scalar") % self.prime
-        prime = self.prime
+        lhs = _require_truncated_poly(self, self.prime, "self")
+        valid_scalar = require_strict_int(scalar, "scalar") % lhs.prime
+        prime = lhs.prime
         return TruncatedPoly._unchecked(
             prime,
-            tuple((coeff * valid_scalar) % prime for coeff in self.coeffs),
+            tuple((coeff * valid_scalar) % prime for coeff in lhs.coeffs),
         )
 
     def __mul__(self, other: object) -> "TruncatedPoly":
-        rhs = _require_truncated_poly(other, self.prime, "other")
-        prime = self.prime
+        lhs = _require_truncated_poly(self, self.prime, "self")
+        rhs = _require_truncated_poly(other, lhs.prime, "other")
+        prime = lhs.prime
         degree = prime - 1
         out = [0] * degree
         for left_idx in range(degree):
-            left_val = self.coeffs[left_idx]
+            left_val = lhs.coeffs[left_idx]
             if left_val:
                 for right_idx in range(degree - left_idx):
                     right_val = rhs.coeffs[right_idx]
@@ -877,7 +887,8 @@ def cyclotomic_to_truncated(elem: CyclotomicInt) -> TruncatedPoly:
     """Map Z[zeta_p] -> F_p[w]/(w^(p-1)) via omega |-> E(w)."""
     if type(elem) is not CyclotomicInt:
         raise ValueError(f"elem must be a CyclotomicInt, got {type(elem).__name__}")
-    prime = elem.prime
+    checked_elem = _require_cyclotomic_int(elem, elem.prime, "elem")
+    prime = checked_elem.prime
     degree = prime - 1
     exp_coeffs = TruncatedPoly.truncated_exp(prime).coeffs
     accum = [0] * degree
@@ -1341,21 +1352,28 @@ class SmallPrimeVerificationResult:
     seven_sharp_cofactor: int
 
     def __post_init__(self) -> None:
-        require_strict_int(self.three_sharp_det, "three_sharp_det")
-        _require_int_tuple(self.three_residue_dets, "three_residue_dets", expected_length=5)
+        if require_strict_int(self.three_sharp_det, "three_sharp_det") != 3 ** 9:
+            raise ValueError(f"three_sharp_det must equal 3^9, got {self.three_sharp_det}")
+        expected_residues = tuple((3 ** 9) * k for k in range(5))
+        if _require_int_tuple(self.three_residue_dets, "three_residue_dets", expected_length=5) != expected_residues:
+            raise ValueError("three_residue_dets does not match 3^9 * k for k = 0..4")
         _require_int_tuple(self.three_coprime_dets, "three_coprime_dets", expected_length=2)
-        _require_int_dict(self.five_family_dets, "five_family_dets")
-        if not self.five_family_dets:
-            raise ValueError("five_family_dets must be nonempty")
-        require_strict_int(self.five_coprime_det, "five_coprime_det")
-        if require_strict_int(self.five_sharp_valuation, "five_sharp_valuation") < 0:
-            raise ValueError("five_sharp_valuation must be non-negative")
-        if require_strict_int(self.five_sharp_cofactor, "five_sharp_cofactor") <= 0:
-            raise ValueError("five_sharp_cofactor must be positive")
-        if require_strict_int(self.seven_sharp_valuation, "seven_sharp_valuation") < 0:
-            raise ValueError("seven_sharp_valuation must be non-negative")
-        if require_strict_int(self.seven_sharp_cofactor, "seven_sharp_cofactor") <= 0:
-            raise ValueError("seven_sharp_cofactor must be positive")
+        family_map = _require_int_dict(self.five_family_dets, "five_family_dets")
+        expected_family = {t: (5 ** 14) * t for t in (-2, -1, 0, 1, 2, 3)}
+        if family_map != expected_family:
+            raise ValueError("five_family_dets does not match 5^14 * t for t in -2..3")
+        if require_strict_int(self.five_coprime_det, "five_coprime_det") != 57:
+            raise ValueError(f"five_coprime_det must equal 57, got {self.five_coprime_det}")
+        if require_strict_int(self.five_sharp_valuation, "five_sharp_valuation") != 13:
+            raise ValueError(f"five_sharp_valuation must equal 13, got {self.five_sharp_valuation}")
+        five_cof = require_strict_int(self.five_sharp_cofactor, "five_sharp_cofactor")
+        if five_cof <= 0 or five_cof % 5 == 0:
+            raise ValueError("five_sharp_cofactor must be positive and coprime to 5")
+        if require_strict_int(self.seven_sharp_valuation, "seven_sharp_valuation") != 17:
+            raise ValueError(f"seven_sharp_valuation must equal 17, got {self.seven_sharp_valuation}")
+        seven_cof = require_strict_int(self.seven_sharp_cofactor, "seven_sharp_cofactor")
+        if seven_cof <= 0 or seven_cof % 7 == 0:
+            raise ValueError("seven_sharp_cofactor must be positive and coprime to 7")
 
 
 @dataclass(frozen=True)
@@ -1452,19 +1470,19 @@ def _validate_full_verification_report(report: object) -> FullVerificationReport
         raise ValueError(f"report must be a FullVerificationReport, got {type(report).__name__}")
     if type(report.small_prime_witnesses) is not SmallPrimeVerificationResult:
         raise ValueError("small_prime_witnesses must be a SmallPrimeVerificationResult")
-    report.small_prime_witnesses.__post_init__()
+    SmallPrimeVerificationResult.__post_init__(report.small_prime_witnesses)
     if type(report.delta_congruences) is not CongruenceVerificationResult:
         raise ValueError("delta_congruences must be a CongruenceVerificationResult")
-    report.delta_congruences.__post_init__()
+    CongruenceVerificationResult.__post_init__(report.delta_congruences)
     if type(report.wolstenholme_and_trace) is not WolstenholmeTraceResult:
         raise ValueError("wolstenholme_and_trace must be a WolstenholmeTraceResult")
-    report.wolstenholme_and_trace.__post_init__()
+    WolstenholmeTraceResult.__post_init__(report.wolstenholme_and_trace)
     if type(report.unit_vanishing) is not UnitVanishingResult:
         raise ValueError("unit_vanishing must be a UnitVanishingResult")
-    report.unit_vanishing.__post_init__()
+    UnitVanishingResult.__post_init__(report.unit_vanishing)
     if type(report.orthogonality_and_obstruction) is not OrthogonalityVerificationResult:
         raise ValueError("orthogonality_and_obstruction must be an OrthogonalityVerificationResult")
-    report.orthogonality_and_obstruction.__post_init__()
+    OrthogonalityVerificationResult.__post_init__(report.orthogonality_and_obstruction)
     return report
 
 
