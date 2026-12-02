@@ -48,3 +48,5 @@ import TruthMines.BondyLongestCycle.Main
 import TruthMines.BondyLongestCycle.Questions
 import TruthMines.HigherDimErdosSzekeres.Main
 import TruthMines.HigherDimErdosSzekeres.Questions
+import TruthMines.KriesellMinimallyTough.Main
+import TruthMines.KriesellMinimallyTough.Questions
