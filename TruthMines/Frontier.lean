@@ -39,25 +39,30 @@ initialize searchKeysAttr : ParametricAttribute (Array String) ←
 /-- The axioms that a theorem may depend on when it settles a question. -/
 def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
-private def statedBy (env : Environment) (q : Name) : Array (Name × Bool) :=
-  let yes := mkConst q
-  let no := mkApp (mkConst ``Not) yes
-  env.constants.fold (init := #[]) fun found n c =>
-    match c with
-    | .thmInfo _ =>
-        if c.type == yes then found.push (n, true)
-        else if c.type == no then found.push (n, false)
-        else found
-    | _ => found
-
 private def frontierEntries : CommandElabM (Array (Name × Array (Name × Bool))) := do
   let env ← getEnv
-  let questions := env.constants.fold (init := #[]) fun found n _ =>
-    if openQuestionAttr.hasTag env n then found.push n else found
+  let (questionSet, questions) :=
+    env.constants.fold (init := (({} : NameSet), (#[] : Array Name))) fun (qset, qs) n _ =>
+      if openQuestionAttr.hasTag env n then (qset.insert n, qs.push n) else (qset, qs)
+  let candidates :=
+    env.constants.fold (init := ({} : NameMap (Array (Name × Bool)))) fun acc n c =>
+      match c with
+      | .thmInfo _ =>
+          match c.type with
+          | .const q [] =>
+              if questionSet.contains q then
+                acc.insert q ((acc.getD q #[]).push (n, true))
+              else acc
+          | .app (.const fn []) (.const q []) =>
+              if fn == ``Not && questionSet.contains q then
+                acc.insert q ((acc.getD q #[]).push (n, false))
+              else acc
+          | _ => acc
+      | _ => acc
   let mut entries : Array (Name × Array (Name × Bool)) := #[]
   for q in questions.qsort Name.lt do
     let mut proofs : Array (Name × Bool) := #[]
-    for (thm, holds) in (statedBy env q).qsort (fun a b => Name.lt a.1 b.1) do
+    for (thm, holds) in (candidates.getD q #[]).qsort (fun a b => Name.lt a.1 b.1) do
       unless proofs.any (fun p => p.2 == holds) do
         let axioms ← collectAxioms thm
         if axioms.all (standardAxioms.contains ·) then
