@@ -8,6 +8,7 @@ Question 6.6 asks whether a positive semiring $S$ with $(S, +)$ Krull and $S^\bu
 
 - `verify_laurent_splitting.py` implements exact sparse multivariate Laurent polynomials over $\mathbb{Z}$ and sparse rational row reduction with `fractions.Fraction`. It uses only exact `int` and `Fraction` arithmetic, contains no `assert` statements, and raises `ValueError` on verification failures and invalid arguments.
 - `test_verify_laurent_splitting.py` runs 14 `unittest` tests covering Laurent ring operations, exact division, sparse rational linear independence, splitting tower mechanics, Kainrath irreducibility and evasion checks, $\mathbb{N}_0[\sqrt{2}]$ atomicity checks, and boundary input validation.
+- `prior-work.md` records the verbatim output of `tools/check_prior_art.py` across all eight venues for `2611.38692`, `bi-Krull`, and `transfer Krull positive semiring`.
 
 ## Verified claims
 
@@ -28,4 +29,5 @@ Run the verification script and the unit test suite from the repository root:
 python3 -B experiments/transfer-krull-positive-semirings/verify_laurent_splitting.py
 python3 -B -m unittest discover -s experiments/transfer-krull-positive-semirings -p "test_*.py" -v
 python3 -O -B -m unittest discover -s experiments/transfer-krull-positive-semirings -p "test_*.py" -v
+python3 -B tools/check_records.py
 ```
