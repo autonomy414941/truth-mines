@@ -16,7 +16,13 @@ python3 "$here/tree_code.py" 5 > tree-code-21.txt || exit 1
 cp "$here/sat-found-21-word-code.txt" "$here/four-word-obstruction-code.txt" .
 failed=0
 for code in tree-code-21 sat-found-21-word-code four-word-obstruction-code; do
+  rm -f "$code.cnf"
   python3 "$here/family_chirotope.py" "$code.txt" --dimacs "$code.cnf" > "$code-rounds.log" || exit 1
+  if ! grep -q ': UNSAT$' "$code-rounds.log" || [ ! -s "$code.cnf" ]; then
+    echo "$code was not refuted"
+    failed=1
+    continue
+  fi
   rm -f "$code.fifo" && mkfifo "$code.fifo"
   "$LRAT_CHECK" "$code.cnf" < "$code.fifo" > "$code-lratcheck.log" 2>&1 &
   "$CADICAL" --lrat=true --binary=false "$code.cnf" "$code.fifo" > "$code-cadical.log" 2>&1

@@ -206,14 +206,23 @@ clauses of the formula of the paper's code, and the formula is satisfiable.
 
 ## Two 21-word codes that no family realises
 
-Two triangle-free neighbourly 5-codes with 21 words are known here: the tree
-code $C_5$ and [sat-found-21-word-code.txt](sat-found-21-word-code.txt),
+This section tests two triangle-free neighbourly 5-codes with 21 words: the
+tree code $C_5$ and [sat-found-21-word-code.txt](sat-found-21-word-code.txt),
 which a SAT search found before `tree_code.py` existed. They are not
-equivalent. A family of 21 neighbourly 4-simplices in $\mathbb R^4$ would need
-a code like these.
+equivalent. Two words of the SAT-found file list only four bits; each gets a
+separate private position for its fifth facet. A family of 21 neighbourly
+4-simplices in $\mathbb R^4$ would need a code like these.
 
 **Theorem.** Neither $C_5$ nor the SAT-found code is the code of a
 neighbourly family of 4-simplices in $\mathbb R^4$.
+
+Other 21-word codes exist. For example, giving the two short words of the
+SAT-found code one common private position, with the same bit, yields a third
+code with a pure column. A pure column carries no contact, so a family with
+such a code can be perturbed to give each of its words its own hyperplane
+there, as in step 1 of the previous section. The theorem therefore also
+excludes every code that becomes $C_5$ or the SAT-found code when its pure
+columns are split.
 
 [family_chirotope.py](family_chirotope.py) applies the test of the previous
 section to families that are not based. It drops $H$ and keeps the vertex,
@@ -228,15 +237,18 @@ The obstruction is already in four words of $C_5$,
 of one depth-2 subtree. All four have facets on two common hyperplanes, on the
 same sides. The first and third leaf also share the hyperplane $\alpha$, and
 the second and fourth share $\beta$. No four pairwise neighbourly
-4-simplices have this code. Each of the four shared hyperplanes is needed:
-replacing any one of them by private hyperplanes, one for each of its words,
-makes the formula satisfiable. In $C_5$, $\alpha$ and $\beta$ cannot be split,
+4-simplices have this code. Each of the four shared hyperplanes is needed for
+this obstruction: replacing any one of them by private hyperplanes, one for
+each of its words, makes the formula satisfiable. A satisfiable formula only
+means that the sign conditions can be met; whether those four codes have
+realisations is not checked. In $C_5$, $\alpha$ and $\beta$ cannot be split,
 because the attached words lie on their other sides.
 
 [paper_family_chirotope_check.py](paper_family_chirotope_check.py) tests this
 encoding on the paper's 18 simplices of Remark 4.5. Their determinant signs,
-computed in exact arithmetic, violate none of the 41,845 vertex and contact
-clauses and none of the 12,113,640 three-term relations of their formula.
+computed in exact arithmetic, violate none of the 41,845 initial clauses of
+their formula (the vertex and contact clauses and the unit clause that fixes
+the global sign) and none of its 12,113,640 three-term relations.
 
 ## Certificates
 
@@ -265,7 +277,7 @@ encoding in `based_family_chirotope.py`.
 - The bound $b_4\le9$ uses the geometry only through the oriented-matroid
   conditions. The same test bounds $S_4$ only for codes that are listed.
   No list of the 21-word triangle-free 5-codes exists, so $S_4=21$ is not
-  excluded, although both known 21-word codes fail.
+  excluded, although both 21-word codes tested here fail.
 
 ## Reproduce
 
