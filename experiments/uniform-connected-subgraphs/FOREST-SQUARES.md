@@ -74,6 +74,24 @@ This contradicts Erickson's report that the cube was verified for this identity.
 
 An [integer coefficient certificate](CUBE-FORESTS.md) shows strict negative covariance for every cube pair when the background weights are at most three, including this skew pair.
 
+### Unit vectors assigned to individual forests
+
+The skew pair also rules out a larger class of representations. In the binary labeling of the cube, take marks `01` and `26`. For each eligible forest \(A\), allow a real unit vector \(v_{S,A}\) for every subset \(S\subseteq C(A)\setminus\{e,f\}\), including the empty set. Ask for the identity
+
+\[
+\Delta=\sum_S x^S\left\|\sum_{A\in\mathcal A(S)}v_{S,A}x^{A\setminus S}\right\|^2.
+\]
+
+Each vector can depend on the whole forest. Dimension one permits an independent sign for each \((S,A)\). Higher dimensions permit several squares per \(S\) with the same monomial support and unit total squared coefficient for each forest monomial.
+
+Expand the right-hand side. The diagonal contribution of a forest is one, and each pair of different forests contributes twice their inner product. Subtract the diagonal terms from the Rayleigh coefficient and divide by two. After substituting vector equalities already forced, each coefficient equation has a residual \(r\) and a weighted sum of remaining inner products. Its absolute value is at most \(B\), the sum of the absolute weights. If \(|r|=B>0\), every inner product with nonzero weight must be \(+1\) or \(-1\) according to the signs of its weight and \(r\). Equality in Cauchy–Schwarz then identifies the corresponding vectors up to sign.
+
+The verifier derives the coefficient equations directly from the forest sectors and checks 59 such steps over the integers. The coefficient for the product of all ten background variables then has residual 9 and bound 7. This is impossible in any dimension. The argument uses unit vector coefficients and the specified cycle support. The possibility of general sum-of-squares identities and the sign at unrestricted activities are still undetermined by this obstruction.
+
+```sh
+python3 experiments/uniform-connected-subgraphs/verify_unit_vector_obstruction.py
+```
+
 ## Proper minors of the cube
 
 The cube is a minor-minimal obstruction to the prescribed cycle-square identity. Every proper minor satisfies the identity for every marked pair. In particular, the forest measure of each proper minor has strictly negative covariance at every positive activity for pairs on a common cycle, and zero covariance for other pairs.
