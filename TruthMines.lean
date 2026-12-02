@@ -44,3 +44,5 @@ import TruthMines.KrzyzUniformBound.Questions
 import TruthMines.EarIntersectingTriangulations.Questions
 import TruthMines.TolerantTverberg.Main
 import TruthMines.TolerantTverberg.Questions
+import TruthMines.BondyLongestCycle.Main
+import TruthMines.BondyLongestCycle.Questions
