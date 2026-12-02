@@ -70,9 +70,7 @@ The weighted sum of these equations has zero coefficient for every unknown and t
 python3 experiments/uniform-connected-subgraphs/verify_sign_obstruction.py
 ```
 
-This contradicts Erickson's report that the cube was verified for this identity. The contradiction uses the common sign within each cycle group and its unit square. It leaves the existence of an unrestricted monomial-weighted sum of squares and the sign of the covariance for this cube pair at arbitrary weights open here. [Erickson, p. 77](https://ajc.maths.uq.edu.au/pdf/52/ajc_v52_p075.pdf#page=3), [Çiçeksiz and Ravichandran, Conjecture 1.3](https://arxiv.org/html/2610.00549v1)
-
-An [integer coefficient certificate](CUBE-FORESTS.md) shows strict negative covariance for every cube pair when the background weights are at most three, including this skew pair.
+This contradicts Erickson's report that the cube was verified for this identity. The contradiction uses the common sign within each cycle group and its unit square. General monomial-weighted squares give a separate proof of strict negative covariance at arbitrary positive activities. [Gram certificate for the skew pair](CUBE-FORESTS.md#gram-certificate-for-the-skew-pair) [Erickson, p. 77](https://ajc.maths.uq.edu.au/pdf/52/ajc_v52_p075.pdf#page=3), [Çiçeksiz and Ravichandran, Conjecture 1.3](https://arxiv.org/html/2610.00549v1)
 
 ### Unit vectors assigned to individual forests
 
@@ -86,7 +84,7 @@ Each vector can depend on the whole forest. Dimension one permits an independent
 
 Expand the right-hand side. The diagonal contribution of a forest is one, and each pair of different forests contributes twice their inner product. Subtract the diagonal terms from the Rayleigh coefficient and divide by two. After substituting vector equalities already forced, each coefficient equation has a residual \(r\) and a weighted sum of remaining inner products. Its absolute value is at most \(B\), the sum of the absolute weights. If \(|r|=B>0\), every inner product with nonzero weight must be \(+1\) or \(-1\) according to the signs of its weight and \(r\). Equality in Cauchy–Schwarz then identifies the corresponding vectors up to sign.
 
-The verifier derives the coefficient equations directly from the forest sectors and checks 59 such steps over the integers. The coefficient for the product of all ten background variables then has residual 9 and bound 7. This is impossible in any dimension. The argument uses unit vector coefficients and the specified cycle support. The possibility of general sum-of-squares identities and the sign at unrestricted activities are still undetermined by this obstruction.
+The verifier derives the coefficient equations directly from the forest sectors and checks 59 such steps over the integers. The coefficient for the product of all ten background variables then has residual 9 and bound 7. This is impossible in any dimension. The argument uses unit vector coefficients and the specified cycle support. The [Gram certificate](CUBE-FORESTS.md#gram-certificate-for-the-skew-pair) uses different supports and coefficients.
 
 ```sh
 python3 experiments/uniform-connected-subgraphs/verify_unit_vector_obstruction.py

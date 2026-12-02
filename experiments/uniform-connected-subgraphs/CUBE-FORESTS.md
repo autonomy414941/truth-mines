@@ -2,13 +2,9 @@
 
 Give each edge \(g\) of the three-dimensional cube a positive activity \(x_g\), and give each forest \(F\) probability proportional to \(\prod_{g\in F} x_g\).
 
-**Theorem.** Every incident or parallel pair of cube edges has strictly negative covariance at arbitrary positive activities. A skew pair has strictly negative covariance if its ten background activities are at most three, if their maximum-to-minimum ratio is at most ten, or if they take at most three distinct positive values. The two marked activities are arbitrary.
+**Theorem.** Every pair of distinct cube edges has strictly negative covariance at arbitrary positive activities.
 
-**Corollary.** Every subdivision of the cube has strictly negative covariance for every pair of distinct edges under the uniform forest measure. This also holds when the subdivided graph has positive edge activities at most three, or whenever each path replacing a cube edge has effective activity at most three in the formula below.
-
-If the longest replacement path has length at most five times the shortest, or the replacement paths have at most three distinct lengths, every pair has strictly negative covariance at every common positive activity on the subdivided graph.
-
-At arbitrary positive activities on a subdivision, two distinct edges have strictly negative covariance if they belong to the same replacement path or if their paths correspond to incident or parallel cube edges.
+**Corollary.** Every pair of distinct edges in any subdivision of the cube has strictly negative covariance at arbitrary positive activities.
 
 ## Integer coefficient certificate
 
@@ -59,6 +55,27 @@ For \(B(A)=\{02,15,23,37,45,46\}\), reverse the sign when \(S\) is \(\{23\}\), \
 where \(S\) ranges over subsets of the background edges and \(x^S=\prod_{g\in S}x_g\). The cycle is recovered by deleting each edge of \(A\) in turn and asking whether the remaining graph with both marks is acyclic. Its background edges are exactly the successful deletions. The verifier expands the squares and checks every coefficient against the forest sectors.
 
 For each of the six cycles \(C\) through both marks, use \(S=C\setminus\{e,f\}\). A cycle containing these edges and both marks must be \(C\) itself. The orientation sign is constant on its forests, and no sign reversal applies to the full cycle. The term \(A=S\) contributes a constant of absolute value one. Thus the identity gives \(\Delta\geq\sum_{C\ni e,f}x^{C\setminus\{e,f\}}>0\) at positive activities.
+
+## Gram certificate for the skew pair
+
+Take the representative \(e=01, f=26\). The certificate writes its Rayleigh difference as
+
+\[
+\Delta=P^2+R(x)+D^{-1}\sum_b x^{S_b}v_b(x)^{\mathsf T} H_b v_b(x).
+\]
+
+Here \(P^2\) is the degree-twelve spanning-tree square described below, \(R\) has nonnegative coefficients and a positive degree-four coefficient, and \(D\) is a positive integer. Each \(H_b\) is a symmetric integer matrix with positive leading principal minors. Sylvester's criterion gives positive definiteness, so each summand is nonnegative at positive activities. The degree-four term of \(R\) gives strict positivity.
+
+The [certificate file](cube-skew-gram.jsonl) starts with \(D=2^{21}\). Each following line is a JSON array with the total degree, the monomial index of \(x^{S_b}\), the entries of \(v_b\), and the upper triangle of \(H_b\) in row order. Each polynomial entry is a list of pairs giving a monomial index and its coefficient. The indices use base three, with the least significant digit first, in the background edge order `02, 04, 13, 15, 23, 37, 45, 46, 57, 67`. Every monomial inside \(v_b\) is squarefree and disjoint from \(S_b\). The verifier checks those conditions and the degree before it adds the indices in a product.
+
+The verifier recomputes \(\Delta\) from the four forest sectors and checks that \(P^2\) matches its degree-twelve part. It checks the leading principal minors of every \(H_b\) by fraction-free elimination. It then subtracts the expanded blocks from \(D(\Delta-P^2)\) and checks the coefficients of the remainder. The blocks cover degrees seven through eleven, with respective counts 109, 269, 354, 308, and 178. Semidefinite optimization was used to find candidate matrices. The certificate checks use integer arithmetic and the Python standard library.
+
+```sh
+python3 experiments/uniform-connected-subgraphs/verify_cube_forests.py
+python3 experiments/uniform-connected-subgraphs/verify_unrestricted_cube_activities.py
+```
+
+The four orbits in the table exhaust the pairs. The first script checks that the incident and face-parallel pairs have nonnegative Rayleigh coefficients with a positive term and verifies the opposite-parallel cycle squares. The second script checks the skew certificate.
 
 ## Bounding ratios at every scale
 
@@ -125,7 +142,7 @@ Start with independent edge selections on the subdivision, with probabilities \(
 
 An effective activity is at most each activity on its path, since \(t_P\le r_i\). The formula is the usual series reduction for the weighted forest measure. [Huang, Lemma 6.3](https://arxiv.org/html/2311.00965v1#S6)
 
-Given \(Y\), selections on separate paths are independent. On path \(P\), the conditional expectation of the indicator \(X_i\) of edge \(i\) is \(q_i+(1-q_i)Y_P\), where \(q_i=(r_i-t_P)/(1-t_P)<1\). Thus for edges on different paths \(P,Q\), the covariance is \((1-q_i)(1-q_j)\operatorname{Cov}(Y_P,Y_Q)\). This is strictly negative when the effective cube pair meets one of the theorem's conditions.
+Given \(Y\), selections on separate paths are independent. On path \(P\), the conditional expectation of the indicator \(X_i\) of edge \(i\) is \(q_i+(1-q_i)Y_P\), where \(q_i=(r_i-t_P)/(1-t_P)<1\). Thus for edges on different paths \(P,Q\), the covariance is \((1-q_i)(1-q_j)\operatorname{Cov}(Y_P,Y_Q)\). The theorem makes this strictly negative at all positive effective activities.
 
 For distinct edges \(i,j\) on one path \(P\), write \(t=t_P\) and \(p=\Pr(Y_P=1)\) under the forest law. Given \(Y_P=0\), the probability that both edges are selected is \((r_ir_j-t)/(1-t)\). Substituting this and the individual probabilities into the covariance gives
 
@@ -136,19 +153,8 @@ For distinct edges \(i,j\) on one path \(P\), write \(t=t_P\) and \(p=\Pr(Y_P=1)
 
 The cube edge corresponding to \(P\) is on a cycle. In the independent law on the cube, setting \(Y_P=1\) can only decrease the probability of being a forest, and it decreases it strictly. Selecting just the other edges of a cycle through \(P\) has positive probability and gives a forest exactly when \(Y_P=0\). Therefore conditioning on a forest makes \(p<t\), and the covariance is strictly negative. This proves the corollary.
 
-For the common-activity assertion, put \(r=x/(1+x)\) and let \(a,b\) be the shortest and longest path lengths. The maximum effective activity is \(t/(1-t)\) with \(t=r^a\). If \(t\leq 3/4\), every effective activity is at most three. If \(t>3/4\) and \(b\leq 5a\), the minimum effective activity is at least \(t^5/(1-t^5)\). The ratio of the maximum to the minimum is at most
-
-\[
-\frac{t/(1-t)}{t^5/(1-t^5)}
-=1+t^{-1}+t^{-2}+t^{-3}+t^{-4}<781/81<10.
-\]
-
-The theorem applies to every marked pair of effective edges in either case.
-
-If the replacement paths have at most three lengths, their effective activities have at most three values at each common activity. The theorem then applies for any ratios between those values.
-
 ## Relation to earlier work
 
-Erickson reports a verification of a prescribed cycle-square identity on the cube, attributed to Wagner by private communication. The explicit sign rule above checks this identity for the opposite parallel pair. The skew pair has a coefficient obstruction to the prescribed identity, described in the [cube obstruction](FOREST-SQUARES.md#a-coefficient-obstruction-on-the-cube). Its covariance at unrestricted activities remains open in this calculation. [Erickson, Conjecture 1.3](https://ajc.maths.uq.edu.au/pdf/52/ajc_v52_p075.pdf#page=3), [Çiçeksiz and Ravichandran, Conjecture 1.3](https://arxiv.org/html/2610.00549v1)
+Erickson reports a verification of a prescribed cycle-square identity on the cube, attributed to Wagner by private communication. The explicit sign rule above checks this identity for the opposite parallel pair. The skew pair has a coefficient obstruction to the prescribed identity. The Gram certificate allows general matrices and independently verifies the covariance sign. [Erickson, Conjecture 1.3](https://ajc.maths.uq.edu.au/pdf/52/ajc_v52_p075.pdf#page=3), [Cube obstruction](FOREST-SQUARES.md#a-coefficient-obstruction-on-the-cube)
 
 The prescribed identity does hold for [all proper minors of the cube](FOREST-SQUARES.md#proper-minors-of-the-cube).
