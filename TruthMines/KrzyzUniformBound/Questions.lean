@@ -5,20 +5,22 @@ import TruthMines.KrzyzUniformBound.KrzyzUniformBound
 # Named Questions and Frontier for the Uniform All-n Krzyż Coefficient Bound
 
 Jan Krzyż (1968) conjectured that if `f(z) = ∑_{n=0}^∞ a_n z^n` is holomorphic on the open unit
-disk `𝔻` with `0 < |f(z)| ≤ 1`, then `|a_n| ≤ 2 / e ≈ 0.7357588823` for every `n ≥ 1`.
+disk `𝔻` with `0 < |f(z)| ≤ 1`, then `|a_n| ≤ 2 / e ≈ 0.7357588823` for every `n ≥ 1`, with
+equality at rotations of `exp(-(1 + z^n)/(1 - z^n))`.
 
 Individual indices were settled for `n ≤ 5` classically (`n = 1` classical; `n = 2` Krzyż, Reade,
 and MacGregor; `n = 3` Hummel, Scheinberg, and Zalcman 1977; `n = 4` Tan 1983 and Brown 1987;
 `n = 5` Samaris 2003), and recently for `n = 6` (Wikström, `arXiv:2610.15206`) and `n = 7`
-(Xie, `arXiv:2611.00397`; independent verification in Wikström `arXiv:2610.15206`).
+(Xie, `arXiv:2611.00397`; independently verified in Wikström `arXiv:2610.15206v2`).
 
 For uniform upper bounds holding simultaneously for all `n ≥ 1`, Horowitz (*Israel J. Math.* 30,
 1978, pp. 285–291) proved `|a_n| ≤ 1 - 1/(3π) + (4/π) sin(1/12) ≈ 0.9998772379`, and R. J. P. M.
 Ermers (Ph.D. thesis, Catholic University of Nijmegen, 1990) improved this to
 `|a_n| ≤ 4/5 + (4/π) sin(π/20) ≈ 0.9991785470`. S. L. Krushkal published claimed full proofs in
-*Journal of Mathematical Sciences* (2022, 2023), which 2026 literature (including Wikström
-`arXiv:2610.15206` and Instanes, Llinares, and Vukotić `arXiv:2610.23817`) notes are not
-generally accepted, leaving Ermers (1990) as the standing accepted uniform all-`n` bound.
+*Journal of Mathematical Sciences* (2022, 2023); Wikström (`arXiv:2610.15206v2`) explicitly notes
+that Krushkal's proofs are not generally accepted, and Instanes, Llinares, and Vukotić
+(`arXiv:2610.23817`) treat the conjecture as open and cite Horowitz (1978) and Ermers (1990) as
+the standing uniform all-`n` bounds.
 
 This module registers our formally proved uniform all-`n` bounds
 
@@ -26,7 +28,8 @@ This module registers our formally proved uniform all-`n` bounds
 * `|a_n| < 86587 / 100000 = 0.86587`
 
 which improve the margin `1 - C` over Ermers (1990) by `163.29×` and close `50.76%` of the gap
-from `1` to `2 / e`, together with the open full Krzyż conjecture for `#frontier`.
+from `1` to `2 / e`, together with the open `2 / e` upper-bound statement `KrzyzConjecture` for
+`#frontier`.
 -/
 
 set_option autoImplicit false
@@ -70,9 +73,11 @@ theorem krzyzUniformBoundRational_proved : KrzyzUniformBoundRational :=
 
 /-! ## Open next questions in the vein -/
 
-/-- **Krzyż Conjecture (1968)**:
+/-- **Krzyż Coefficient Bound Conjecture (1968)**:
 Does every holomorphic `f : 𝔻 → ℂ` with `f z ≠ 0` and `‖f z‖ ≤ 1` on `Metric.ball 0 1` satisfy
-`‖iteratedDeriv n f 0 / n!‖ ≤ 2 / e` for all `n ≥ 1`? -/
+`‖iteratedDeriv n f 0 / n!‖ ≤ 2 / e` for all `n ≥ 1`? (This states the sharp upper-bound part
+of Krzyż's conjecture; the full conjecture also characterizes equality at rotations of
+`exp(-(1 + z^n)/(1 - z^n))`.) -/
 @[open_question, search_keys "Krzyz conjecture" "2/e" "Jan Krzyz 1968" "nonvanishing analytic functions"]
 def KrzyzConjecture : Prop :=
   ∀ (f : ℂ → ℂ),

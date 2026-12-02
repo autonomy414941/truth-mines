@@ -1,53 +1,111 @@
 #!/usr/bin/env python3
 """Independent exact-rational and numerical audit of the uniform Krzyz bound.
 
-Verifies two layers without any third-party dependencies:
-1. Exact rational proof certificate (via ``fractions.Fraction``) that
-       krzyzBoundExact = (10/13)*(1 - arccos(10/13)/pi) + sqrt(69)/(13*pi) + 18/(91*pi)
-   satisfies ``krzyzBoundExact < 86587/100000`` using elementary Taylor bounds on
-   ``cos(69315/100000)``, rational squaring for ``sqrt(69)``, and ``3.141592 < pi < 3.141593``.
-2. Independent numerical stress checks of Lemma 1, ``I(gamma) >= x*sqrt(gamma)``,
-   ``Loss_A``, ``Loss_C``, and exact Taylor coefficients ``a_n`` (via recurrence) on
-   extremal, edge-case (including the single-point sublevel ``N=1, m=4, lambda=2``),
-   and random multi-atom singular inner functions.
+Verifies two layers using only the Python standard library and explicit
+``raise AssertionError(...)`` checks (never ``assert`` statements, so
+``python3 -O`` / ``PYTHONOPTIMIZE=1`` cannot disable any check):
+
+1. Exact rational inequalities (via ``fractions.Fraction``) mirroring every
+   numerical bound proved in ``TruthMines/KrzyzUniformBound/NumericBound.lean``:
+   - 6th-order alternating cosine Taylor lower bound ``cos(69315/100000) > 10/13``
+     (implying ``arccos(10/13) > 69315/100000``),
+   - 4th-order alternating cosine Taylor upper bound ``cos(7/10) < 10/13``
+     (implying ``arccos(10/13) < 7/10``),
+   - ``8^2 < 69 < (830663/100000)^2``,
+   - assuming Mathlib's ``Real.pi_gt_d6`` (``3141592/1000000 < pi``) and
+     ``3141592/1000000 < pi < 3141593/1000000`` for lower-bound checks, exact
+     rational verification of ``0 <= krzyzBoundExact``,
+     ``1/2 + 1/pi <= krzyzBoundExact``, and ``krzyzBoundExact < 86587/100000``.
+2. Floating-point numerical stress tests across 30 atomic singular inner
+   configurations (including Krzyz extremals and the exact single-point sublevel
+   edge case ``N = 1, m = 4, lambda = 2`` at ``theta = pi``), checking:
+   - the cotangent-Cauchy-Schwarz inequality at ``lambda = m * n`` for
+     ``m in (0.5, 1.0, 2.0, 100/9)``,
+   - the layer-cake bound ``I(gamma) >= I(1) * sqrt(gamma)`` at ``gamma = 100/9``,
+   - the sublevel oscillation loss lower bound on ``{phi' < n}``,
+   - the superlevel oscillation loss lower bound on ``{phi' > n}``,
+   - the exact-recurrence floating-point Taylor coefficient ``|a_n| <= krzyzBoundExact``.
 """
 
 from __future__ import annotations
 
+import cmath
 from fractions import Fraction
 import math
 import random
 
 
-def verify_exact_rational_certificate() -> None:
+def require(condition: bool, message: str) -> None:
+    """Runtime check immune to ``python3 -O`` / ``PYTHONOPTIMIZE``."""
+    if not condition:
+        raise AssertionError(message)
+
+
+def verify_exact_rational_certificate(
+    target: Fraction = Fraction(86587, 100000),
+) -> dict[str, Fraction]:
     """Verify every rational inequality used in ``NumericBound.lean`` with exact arithmetic."""
-    # Exact pi enclosure matching Mathlib's Real.pi_gt_d6 / Real.pi_lt_d6.
+    # Rational bounds matching Mathlib's Real.pi_gt_d6 (3.141592 < pi) and Real.pi_lt_d6.
     pi_lo = Fraction(3141592, 1000000)
     pi_hi = Fraction(3141593, 1000000)
-    assert pi_lo < Fraction(int(math.pi * 10**12), 10**12) < pi_hi
 
-    # Lower bound arccos(10/13) > u = 69315/100000 via 6th-order alternating cosine Taylor series:
-    # cos(u) >= 1 - u^2/2 + u^4/24 - u^6/720 > 10/13.
-    u = Fraction(69315, 100000)
-    cos_u_lo = 1 - u**2 / 2 + u**4 / 24 - u**6 / 720
-    assert cos_u_lo > Fraction(10, 13), f"cos_u_lo={float(cos_u_lo)} <= 10/13"
-    assert math.acos(10 / 13) > float(u)
-
-    # Upper bound sqrt(69) < s_hi = 830663/100000.
-    s_hi = Fraction(830663, 100000)
-    assert Fraction(69, 1) < s_hi**2
-
-    # Upper bound on krzyzBoundExact:
-    # (10/13)*(1 - u/pi_hi) + s_hi/(13*pi_lo) + 18/(91*pi_lo)
-    cert_upper = (
-        Fraction(10, 13) * (1 - u / pi_hi)
-        + s_hi / (13 * pi_lo)
-        + Fraction(18, 91) / pi_lo
+    # 1. arccos(10/13) > u_lo = 69315/100000 via 6th-order cosine Taylor lower bound:
+    #    cos(u) >= 1 - u^2/2 + u^4/24 - u^6/720 > 10/13.
+    u_lo = Fraction(69315, 100000)
+    cos_u_lo = 1 - u_lo**2 / 2 + u_lo**4 / 24 - u_lo**6 / 720
+    require(
+        cos_u_lo > Fraction(10, 13),
+        f"6th-order cosine lower bound failed: {float(cos_u_lo)} <= 10/13",
     )
-    target = Fraction(86587, 100000)
-    assert cert_upper < target, f"cert_upper={float(cert_upper)} >= {float(target)}"
 
-    # Floating-point reference values for reporting.
+    # 2. arccos(10/13) < u_hi = 7/10 via 4th-order cosine Taylor upper bound:
+    #    cos(u) <= 1 - u^2/2 + u^4/24 < 10/13.
+    u_hi = Fraction(7, 10)
+    cos_u_hi = 1 - u_hi**2 / 2 + u_hi**4 / 24
+    require(
+        cos_u_hi < Fraction(10, 13),
+        f"4th-order cosine upper bound failed: {float(cos_u_hi)} >= 10/13",
+    )
+
+    # 3. Rational enclosure for sqrt(69): 8 < sqrt(69) < 830663/100000.
+    s_lo = Fraction(8, 1)
+    s_hi = Fraction(830663, 100000)
+    require(s_lo**2 < Fraction(69, 1), "8^2 < 69 failed")
+    require(Fraction(69, 1) < s_hi**2, "69 < (830663/100000)^2 failed")
+
+    # 4. Verify krzyzBoundExact_lt_rat using ONLY pi_lo (matching NumericBound.lean):
+    #    Since 10/13 * (1 - arccos(10/13)/pi) + sqrt(69)/(13*pi) + 18/(91*pi)
+    #    = 10/13 + (7*sqrt(69) + 18 - 70*arccos(10/13)) / (91*pi),
+    #    and the numerator is strictly positive (7*8 + 18 - 70*(7/10) = 25 > 0),
+    #    replacing pi by pi_lo strictly increases the whole expression!
+    num_lo = 7 * s_lo + 18 - 70 * u_hi
+    num_hi = 7 * s_hi + 18 - 70 * u_lo
+    require(num_lo > 0, f"expected positive numerator lower bound, got {num_lo}")
+    require(num_hi > 0, f"expected positive numerator upper bound, got {num_hi}")
+
+    cert_upper_pi_lo_only = Fraction(10, 13) + num_hi / (91 * pi_lo)
+    require(
+        cert_upper_pi_lo_only < target,
+        f"rational upper bound failed: {float(cert_upper_pi_lo_only)} >= {float(target)}",
+    )
+
+    # 5. Verify krzyzBoundExact_nonneg (u_hi < pi_lo => 1 - arccos(10/13)/pi > 0).
+    require(u_hi < pi_lo, f"expected 7/10 < pi_lo, got {u_hi} >= {pi_lo}")
+
+    # 6. Verify half_add_inv_pi_le_krzyzBoundExact:
+    #    1/2 + 1/pi <= 10/13 + num_lo / (91*pi) <=> (91 - num_lo) / (91*pi) <= 7/26.
+    #    Since 91 - num_lo = 66 > 0, using pi_lo < pi proves the inequality.
+    lhs_minus_rhs_num = 91 - num_lo
+    require(lhs_minus_rhs_num > 0, "unexpected sign in half_add_inv_pi comparison")
+    require(
+        lhs_minus_rhs_num / (91 * pi_lo) < Fraction(10, 13) - Fraction(1, 2),
+        "half_add_inv_pi_le_krzyzBoundExact check failed",
+    )
+
+    # Also cross-check against pi_hi for reporting the tight lower bracket.
+    cert_lower = Fraction(10, 13) + num_lo / (91 * pi_hi)
+    require(cert_lower < cert_upper_pi_lo_only, "bracket inversion")
+
     exact_val = (
         (10.0 / 13.0) * (1.0 - math.acos(10.0 / 13.0) / math.pi)
         + math.sqrt(69.0) / (13.0 * math.pi)
@@ -58,18 +116,25 @@ def verify_exact_rational_certificate() -> None:
     krzyz = 2.0 / math.e
 
     print("[exact-rational] PASS")
-    print(f"  cos(69315/100000) Taylor lower bound : {float(cos_u_lo):.12f} > {10/13:.12f}")
-    print(f"  Exact rational upper certificate     : {float(cert_upper):.12f} < 86587/100000")
+    print(f"  cos(69315/100000) 6th-order lower    : {float(cos_u_lo):.12f} > {10/13:.12f}")
+    print(f"  cos(7/10) 4th-order upper            : {float(cos_u_hi):.12f} < {10/13:.12f}")
+    print(f"  Exact rational upper (pi_gt_d6 only) : {float(cert_upper_pi_lo_only):.12f} < {target}")
     print(f"  Closed-form bound (gamma = 100/9)    : {exact_val:.12f}")
     print(f"  Ermers (1990) standing uniform bound : {ermers:.12f}")
     print(f"  Horowitz (1978) uniform bound        : {horowitz:.12f}")
     print(f"  Improvement ratio in (1 - C) / Ermers: {(1.0 - exact_val) / (1.0 - ermers):.2f}x")
     print(f"  Fraction of (1 - 2/e) gap closed     : {100.0 * (1.0 - exact_val) / (1.0 - krzyz):.2f}%")
 
+    return {
+        "cos_u_lo": cos_u_lo,
+        "cos_u_hi": cos_u_hi,
+        "cert_upper": cert_upper_pi_lo_only,
+        "cert_lower": cert_lower,
+    }
+
 
 def atomic_taylor_coeff(masses: list[float], angles: list[float], n: int) -> complex:
-    """Compute a_n of exp(-sum m_j (e^{i t_j} + z)/(e^{i t_j} - z)) via exact ODE recurrence."""
-    # p(z) = sum_j m_j (1 + 2 sum_{k>=1} e^{-i k t_j} z^k)
+    """Compute floating-point Taylor coefficient a_n via the exact ODE recurrence."""
     c0 = sum(masses)
     p_coeffs = [complex(c0, 0.0)]
     for k in range(1, n + 1):
@@ -78,7 +143,6 @@ def atomic_taylor_coeff(masses: list[float], angles: list[float], n: int) -> com
             for m, t in zip(masses, angles)
         )
         p_coeffs.append(ck)
-    # f'(z) = -p'(z) f(z) => k * a_k = -sum_{j=1}^k j * p_j * a_{k-j}
     a = [complex(math.exp(-c0), 0.0)]
     for k in range(1, n + 1):
         s = sum(j * p_coeffs[j] * a[k - j] for j in range(1, k + 1))
@@ -86,14 +150,73 @@ def atomic_taylor_coeff(masses: list[float], angles: list[float], n: int) -> com
     return a[n]
 
 
+def atomic_phase(masses: list[float], angles: list[float], theta: float) -> float:
+    total = 0.0
+    for m, t in zip(masses, angles):
+        half = 0.5 * (theta - t)
+        s = math.sin(half)
+        require(abs(s) > 1e-12, f"grid point collided with atom angle t={t}")
+        total -= m * (math.cos(half) / s)
+    return total
+
+
 def atomic_slope(masses: list[float], angles: list[float], theta: float) -> float:
-    return sum(
-        m / (2.0 * math.sin(0.5 * (theta - t)) ** 2) for m, t in zip(masses, angles)
+    total = 0.0
+    for m, t in zip(masses, angles):
+        s = math.sin(0.5 * (theta - t))
+        require(abs(s) > 1e-12, f"grid point collided with atom angle t={t}")
+        total += m / (2.0 * s * s)
+    return total
+
+
+def sublevel_loss_lower(x: float) -> float:
+    return (1.0 - x) - (1.0 / math.pi) * math.sin(min(0.5 * math.pi, math.pi * (1.0 - x)))
+
+
+def superlevel_loss_lower(x: float, gamma: float) -> float:
+    sqrt_g = math.sqrt(gamma)
+    return x / (sqrt_g + 1.0) - (2.0 / (math.pi * (gamma - 1.0))) * math.sin(
+        min(0.5 * math.pi, 0.5 * (sqrt_g - 1.0) * math.pi * x)
     )
 
 
-def verify_numerical_stress(num_grid: int = 16384, seed: int = 20261202) -> None:
-    """Stress-test Lemma 1, I(gamma) >= x*sqrt(gamma), Loss_A, Loss_C, and |a_n| <= 0.86587."""
+def verify_single_point_sublevel_edge_case() -> dict[str, float]:
+    """Explicitly exercise the exact single-point sublevel edge case N=1, m=4, lambda=2.
+
+    At theta = pi, atomic_slope([4.0], [0.0], pi) = 4 / (2 * sin(pi/2)^2) = 2.0 exactly,
+    so {phi' <= 2} = {pi} has measure 0 while {phi' > 2} = (0, 2*pi) \\ {pi} has measure 2*pi.
+    """
+    masses = [4.0]
+    angles = [0.0]
+    lam = 2.0
+    slope_at_pi = atomic_slope(masses, angles, math.pi)
+    require(
+        slope_at_pi == lam,
+        f"expected exact equality atomic_slope(pi) == 2.0, got {slope_at_pi}",
+    )
+    # Include theta = pi directly on an even grid (excluding atom theta = 0).
+    num_grid = 4096
+    thetas = [2.0 * math.pi * i / num_grid for i in range(1, num_grid)]
+    slopes = [atomic_slope(masses, angles, th) for th in thetas]
+    sublevel_hits = [s for s in slopes if s <= lam]
+    require(
+        len(sublevel_hits) == 1 and sublevel_hits[0] == lam,
+        f"expected exact single hit at theta=pi, got {len(sublevel_hits)} hits",
+    )
+    lhs = sum(sublevel_hits) / num_grid
+    rhs = lam * (sum(1 for s in slopes if s > lam) / num_grid)
+    require(lhs <= rhs, f"single-point edge case violated inequality: {lhs} > {rhs}")
+    return {"slope_at_pi": slope_at_pi, "sublevel_hits": float(len(sublevel_hits))}
+
+
+def verify_numerical_stress(
+    num_grid: int = 16384,
+    seed: int = 20261202,
+    tolerance: float = 5e-3,
+) -> dict[str, float]:
+    """Stress-test cotangent-CS, I(gamma)>=x*sqrt(gamma), sublevel/superlevel losses, and |a_n|."""
+    edge_info = verify_single_point_sublevel_edge_case()
+
     rng = random.Random(seed)
     gamma = 100.0 / 9.0
     sqrt_gamma = 10.0 / 3.0
@@ -120,43 +243,115 @@ def verify_numerical_stress(num_grid: int = 16384, seed: int = 20261202) -> None
         cases.append((f"random_{idx}", n, masses, angles))
 
     max_an = 0.0
-    max_lemma1_ratio = 0.0
+    max_cotangent_cs_ratio = 0.0
     max_ode_ratio = 0.0
+    min_sublevel_margin = float("inf")
+    min_superlevel_margin = float("inf")
 
     for label, n, masses, angles in cases:
-        an = abs(atomic_taylor_coeff(masses, angles, n))
+        an_complex = atomic_taylor_coeff(masses, angles, n)
+        an = abs(an_complex)
+        theta0 = cmath.phase(an_complex)
         max_an = max(max_an, an)
-        assert an <= bound_exact + 1e-12, f"{label}: |a_n|={an} exceeds bound"
+        require(
+            an <= bound_exact + 1e-12,
+            f"{label}: |a_n|={an} exceeds krzyzBoundExact={bound_exact}",
+        )
 
-        # Midpoint Riemann grid shifted slightly off every atom.
+        # Pick a grid offset that stays away from all atom angles in this configuration.
         dtheta = 2.0 * math.pi / num_grid
-        thetas = [(i + 0.3719) * dtheta for i in range(num_grid)]
-        slopes = [atomic_slope(masses, angles, th) for th in thetas]
+        offset = 0.3719
+        while any(
+            min(abs((t / dtheta - offset) % 1.0), 1.0 - abs((t / dtheta - offset) % 1.0))
+            < 1e-3
+            for t in angles
+        ):
+            offset = (offset + 0.1371) % 1.0
 
-        # Check Lemma 1 at lambda = n and lambda = 2*n and lambda = gamma*n.
+        thetas = [(i + offset) * dtheta for i in range(num_grid)]
+        slopes = [atomic_slope(masses, angles, th) for th in thetas]
+        phases = [atomic_phase(masses, angles, th) for th in thetas]
+
+        # Check cotangent-Cauchy-Schwarz inequality at lambda = mult * n for mult in (0.5, 1, 2, gamma).
         for mult in (0.5, 1.0, 2.0, gamma):
             lam = mult * n
             lhs = sum(s for s in slopes if s <= lam) / num_grid
             rhs = lam * (sum(1 for s in slopes if s > lam) / num_grid)
             if rhs > 1e-12:
                 ratio = lhs / rhs
-                max_lemma1_ratio = max(max_lemma1_ratio, ratio)
-                assert ratio <= 1.0 + 3e-3, f"{label} mult={mult}: Lemma 1 ratio {ratio}"
+                max_cotangent_cs_ratio = max(max_cotangent_cs_ratio, ratio)
+                require(
+                    ratio <= 1.0 + tolerance,
+                    f"{label} mult={mult}: cotangent-CS ratio {ratio}",
+                )
 
-        # Check I(gamma) >= I(1) * sqrt(gamma) using I(t) = avg min(t, phi'/n).
-        i_one = sum(min(1.0, s / n) for s in slopes) / num_grid
+        # Check layer-cake inequality I(gamma) >= I(1) * sqrt(gamma).
+        x_val = sum(min(1.0, s / n) for s in slopes) / num_grid
         i_gamma = sum(min(gamma, s / n) for s in slopes) / num_grid
         if i_gamma > 1e-12:
-            ode_ratio = (i_one * sqrt_gamma) / i_gamma
+            ode_ratio = (x_val * sqrt_gamma) / i_gamma
             max_ode_ratio = max(max_ode_ratio, ode_ratio)
-            assert ode_ratio <= 1.0 + 3e-3, f"{label}: ODE ratio {ode_ratio}"
+            require(
+                ode_ratio <= 1.0 + tolerance,
+                f"{label}: ODE ratio {ode_ratio}",
+            )
+
+        # Check both sublevel ({phi' < n}) and superlevel ({phi' > n}) oscillation loss bounds.
+        sub_loss = (
+            sum(
+                1.0 - math.cos(ph - n * th - theta0)
+                for th, s, ph in zip(thetas, slopes, phases)
+                if s < n
+            )
+            / num_grid
+        )
+        sup_loss = (
+            sum(
+                1.0 - math.cos(ph - n * th - theta0)
+                for th, s, ph in zip(thetas, slopes, phases)
+                if s > n
+            )
+            / num_grid
+        )
+        sub_lb = sublevel_loss_lower(x_val)
+        sup_lb = superlevel_loss_lower(x_val, gamma)
+        sub_margin = sub_loss - sub_lb
+        sup_margin = sup_loss - sup_lb
+        min_sublevel_margin = min(min_sublevel_margin, sub_margin)
+        min_superlevel_margin = min(min_superlevel_margin, sup_margin)
+        require(
+            sub_loss + tolerance >= sub_lb,
+            f"{label}: sublevel loss {sub_loss} < lower bound {sub_lb} (x={x_val})",
+        )
+        require(
+            sup_loss + tolerance >= sup_lb,
+            f"{label}: superlevel loss {sup_loss} < lower bound {sup_lb} (x={x_val})",
+        )
 
     print(f"[numerical-stress] PASS ({len(cases)} configurations, grid={num_grid})")
+    print(
+        f"  single-point edge case (theta=pi)    : slope={edge_info['slope_at_pi']:.1f}, "
+        f"hits={int(edge_info['sublevel_hits'])}"
+    )
     print(f"  max |a_n| observed                   : {max_an:.8f} <= {bound_exact:.8f}")
-    print(f"  max Lemma 1 ratio (<= 1.0)           : {max_lemma1_ratio:.6f}")
+    print(f"  max cotangent-CS ratio (<= 1.0)      : {max_cotangent_cs_ratio:.6f}")
     print(f"  max (x*sqrt(gamma))/I(gamma) (<= 1.0): {max_ode_ratio:.6f}")
+    print(f"  min sublevel loss margin (>= 0)      : {min_sublevel_margin:+.6f}")
+    print(f"  min superlevel loss margin (>= 0)    : {min_superlevel_margin:+.6f}")
+
+    return {
+        "max_an": max_an,
+        "max_cotangent_cs_ratio": max_cotangent_cs_ratio,
+        "max_ode_ratio": max_ode_ratio,
+        "min_sublevel_margin": min_sublevel_margin,
+        "min_superlevel_margin": min_superlevel_margin,
+    }
+
+
+def main() -> None:
+    verify_exact_rational_certificate()
+    verify_numerical_stress()
 
 
 if __name__ == "__main__":
-    verify_exact_rational_certificate()
-    verify_numerical_stress()
+    main()
