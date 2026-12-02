@@ -152,7 +152,8 @@ class LaurentPoly:
             raise ValueError(
                 f"exponents must be a tuple of exact ints, got {type(exponents).__name__}"
             )
-        return cls(len(exponents), {exponents: coeff})
+        checked_exponents = tuple(_require_exact_int(exp, "exponent") for exp in exponents)
+        return cls(len(checked_exponents), {checked_exponents: coeff})
 
     @classmethod
     def variable(cls, index: int, num_vars: int, degree: int = 1) -> LaurentPoly:
@@ -443,10 +444,11 @@ class SparseRationalBasisSolver:
     def __init__(self, basis_polys: Sequence[LaurentPoly]) -> None:
         if not basis_polys:
             raise ValueError("basis_polys must be nonempty")
-        num_vars = basis_polys[0].num_vars
         for poly in basis_polys:
             if not isinstance(poly, LaurentPoly):
                 raise ValueError(f"Expected LaurentPoly, got {type(poly).__name__}")
+        num_vars = basis_polys[0].num_vars
+        for poly in basis_polys:
             if poly.num_vars != num_vars:
                 raise ValueError("All basis polynomials must share the same num_vars")
 
@@ -646,6 +648,15 @@ class SplittingTower:
             raise ValueError("Splitting factors must be nonzero")
         if left_factor.is_unit() or right_factor.is_unit():
             raise ValueError("Splitting factors must be nonunits of the ambient Laurent ring")
+        positive_points = [
+            tuple(Fraction(idx + 2, idx + 3) for idx in range(self.num_vars)),
+            tuple(Fraction(2 * idx + 3, 2) for idx in range(self.num_vars)),
+        ]
+        for point in positive_points:
+            if left_factor.evaluate_rational(point) <= 0 or right_factor.evaluate_rational(point) <= 0:
+                raise ValueError(
+                    f"Splitting factors for step {label!r} must evaluate strictly positive at {point}"
+                )
         product = left_factor * right_factor
         if self.decompose_nonnegative(product) is None:
             raise ValueError(

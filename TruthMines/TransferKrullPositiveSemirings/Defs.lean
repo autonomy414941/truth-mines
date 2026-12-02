@@ -85,38 +85,40 @@ instance : IsCancelMul (NonzeroMonoid S) where
 
 end NonzeroMonoid
 
-/-- A monoid homomorphism `φ : M →* Multiplicative (P →₀ ℕ)` is a divisor homomorphism if
-coordinatewise inequality `φ a ≤ φ b` implies divisibility `a ∣ b` in `M`. -/
-def IsDivisorHom {M P : Type*} [CommMonoid M]
+/-- A monoid homomorphism `φ : M →* Multiplicative (P →₀ ℕ)` from a cancellative commutative monoid
+is a divisor homomorphism if coordinatewise inequality `φ a ≤ φ b` implies divisibility `a ∣ b`
+in `M`. -/
+def IsDivisorHom {M P : Type*} [CommMonoid M] [IsCancelMul M]
     (φ : M →* Multiplicative (P →₀ ℕ)) : Prop :=
   ∀ a b : M, (∀ p : P, Multiplicative.toAdd (φ a) p ≤ Multiplicative.toAdd (φ b) p) → a ∣ b
 
 /-- A divisor theory is a divisor homomorphism such that every vector in `P →₀ ℕ` is the
 coordinatewise greatest common divisor (infimum) of a finite nonempty family in the image. -/
-def IsDivisorTheory {M P : Type*} [CommMonoid M]
+def IsDivisorTheory {M P : Type*} [CommMonoid M] [IsCancelMul M]
     (φ : M →* Multiplicative (P →₀ ℕ)) : Prop :=
   IsDivisorHom φ ∧
     ∀ v : P →₀ ℕ, ∃ (s : Finset M) (hs : s.Nonempty),
       ∀ p : P, v p = s.inf' hs (fun a => Multiplicative.toAdd (φ a) p)
 
-/-- A commutative monoid has a divisor theory if it admits a divisor theory into some free
-commutative monoid `Multiplicative (P →₀ ℕ)`. -/
-def HasDivisorTheory (M : Type u) [CommMonoid M] : Prop :=
+/-- A cancellative commutative monoid has a divisor theory if it admits a divisor theory into some
+free commutative monoid `Multiplicative (P →₀ ℕ)`. -/
+def HasDivisorTheory (M : Type u) [CommMonoid M] [IsCancelMul M] : Prop :=
   ∃ (P : Type u) (φ : M →* Multiplicative (P →₀ ℕ)), IsDivisorTheory φ
 
-/-- A commutative monoid is Krull if it admits a divisor homomorphism into a free commutative
-monoid. -/
-def IsKrullMonoid (M : Type u) [CommMonoid M] : Prop :=
+/-- A cancellative commutative monoid is Krull if it admits a divisor homomorphism into a free
+commutative monoid. -/
+def IsKrullMonoid (M : Type u) [CommMonoid M] [IsCancelMul M] : Prop :=
   ∃ (P : Type u) (φ : M →* Multiplicative (P →₀ ℕ)), IsDivisorHom φ
 
-theorem HasDivisorTheory.isKrullMonoid {M : Type u} [CommMonoid M]
+theorem HasDivisorTheory.isKrullMonoid {M : Type u} [CommMonoid M] [IsCancelMul M]
     (hdt : HasDivisorTheory M) : IsKrullMonoid M := by
   rcases hdt with ⟨P, φ, hdiv, _⟩
   exact ⟨P, φ, hdiv⟩
 
-/-- A transfer homomorphism `θ : M →* N` between commutative monoids, following
+/-- A transfer homomorphism `θ : M →* N` between cancellative commutative monoids, following
 Bilakanti–Gotti–Kandasamy–Polo (`arXiv:2611.38692v1`, Section 6). -/
-def IsTransferHom {M N : Type*} [CommMonoid M] [CommMonoid N] (θ : M →* N) : Prop :=
+def IsTransferHom {M N : Type*} [CommMonoid M] [IsCancelMul M] [CommMonoid N] [IsCancelMul N]
+    (θ : M →* N) : Prop :=
   (∀ y : N, ∃ x : M, ∃ u : Nˣ, y = θ x * (u : N)) ∧
   (∀ x : M, IsUnit (θ x) ↔ IsUnit x) ∧
   (∀ (u : M) (b c : N), θ u = b * c →
@@ -124,9 +126,9 @@ def IsTransferHom {M N : Type*} [CommMonoid M] [CommMonoid N] (θ : M →* N) : 
       (∃ ub : Nˣ, θ v = b * (ub : N)) ∧
       (∃ uc : Nˣ, θ w = c * (uc : N)))
 
-/-- A commutative monoid is transfer Krull if it admits a transfer homomorphism into a
+/-- A cancellative commutative monoid is transfer Krull if it admits a transfer homomorphism into a
 cancellative commutative Krull monoid. -/
-def IsTransferKrull (M : Type u) [CommMonoid M] : Prop :=
+def IsTransferKrull (M : Type u) [CommMonoid M] [IsCancelMul M] : Prop :=
   ∃ (N : Type u) (_ : CommMonoid N) (_ : IsCancelMul N),
     IsKrullMonoid N ∧ ∃ θ : M →* N, IsTransferHom θ
 
@@ -134,13 +136,14 @@ def IsTransferKrull (M : Type u) [CommMonoid M] : Prop :=
 def IsReducedMonoid (M : Type*) [Monoid M] : Prop :=
   ∀ u : M, IsUnit u → u = 1
 
-/-- A commutative monoid is atomic if every nonunit is a finite product of irreducibles (atoms). -/
-def IsAtomicMonoid (M : Type*) [CommMonoid M] : Prop :=
+/-- A cancellative commutative monoid is atomic if every nonunit is a finite product of irreducibles
+(atoms). -/
+def IsAtomicMonoid (M : Type*) [CommMonoid M] [IsCancelMul M] : Prop :=
   ∀ x : M, ¬ IsUnit x → ∃ l : List M, (∀ a ∈ l, Irreducible a) ∧ l.prod = x
 
-/-- A commutative monoid is half-factorial if it is atomic and any two factorizations of the same
-element into irreducibles have the same length. -/
-def IsHalfFactorial (M : Type*) [CommMonoid M] : Prop :=
+/-- A cancellative commutative monoid is half-factorial if it is atomic and any two factorizations
+of the same element into irreducibles have the same length. -/
+def IsHalfFactorial (M : Type*) [CommMonoid M] [IsCancelMul M] : Prop :=
   IsAtomicMonoid M ∧
     ∀ (lA lB : List M),
       (∀ a ∈ lA, Irreducible a) →
@@ -148,9 +151,9 @@ def IsHalfFactorial (M : Type*) [CommMonoid M] : Prop :=
       lA.prod = lB.prod →
       lA.length = lB.length
 
-/-- Any commutative monoid isomorphic to a free commutative monoid `Multiplicative (P →₀ ℕ)`
-admits a divisor theory. -/
-theorem hasDivisorTheory_of_mulEquiv_free {M P : Type u} [CommMonoid M]
+/-- Any cancellative commutative monoid isomorphic to a free commutative monoid
+`Multiplicative (P →₀ ℕ)` admits a divisor theory. -/
+theorem hasDivisorTheory_of_mulEquiv_free {M P : Type u} [CommMonoid M] [IsCancelMul M]
     (e : M ≃* Multiplicative (P →₀ ℕ)) : HasDivisorTheory M := by
   refine ⟨P, e.toMonoidHom, ?_, ?_⟩
   · intro a b hle
@@ -167,8 +170,8 @@ theorem hasDivisorTheory_of_mulEquiv_free {M P : Type u} [CommMonoid M]
     intro p
     simp [Finset.inf'_singleton]
 
-/-- Any commutative monoid isomorphic to a free commutative monoid is Krull. -/
-theorem isKrullMonoid_of_mulEquiv_free {M P : Type u} [CommMonoid M]
+/-- Any cancellative commutative monoid isomorphic to a free commutative monoid is Krull. -/
+theorem isKrullMonoid_of_mulEquiv_free {M P : Type u} [CommMonoid M] [IsCancelMul M]
     (e : M ≃* Multiplicative (P →₀ ℕ)) : IsKrullMonoid M :=
   (hasDivisorTheory_of_mulEquiv_free e).isKrullMonoid
 
@@ -289,7 +292,7 @@ private theorem exists_irreducible_list_of_pos_length {M : Type*} [CommMonoid M]
 /-- If `θ : M →* Multiplicative ℕ` is surjective, has kernel equal to the unit group, and every
 element of length at least `2` splits into two nonunits, then `M` is half-factorial, `θ` is a
 transfer homomorphism, and `M` is transfer Krull. -/
-theorem isHalfFactorial_and_isTransferKrull_of_length_hom {M : Type} [CommMonoid M]
+theorem isHalfFactorial_and_isTransferKrull_of_length_hom {M : Type} [CommMonoid M] [IsCancelMul M]
     (θ : M →* Multiplicative ℕ)
     (hsurj : Function.Surjective θ)
     (hunit : ∀ x : M, θ x = 1 ↔ IsUnit x)

@@ -209,6 +209,9 @@ class GradedLaurentSplittingTowerTest(unittest.TestCase):
         # Negative product (-4) is not in S_0 = N_0.
         with self.assertRaises(ValueError):
             tower.add_step(vls.LaurentPoly.constant(-2, 0), vls.LaurentPoly.constant(2, 0), "neg_prod")
+        # Positive product with negative factors (4 = (-2)*(-2)) must be rejected.
+        with self.assertRaises(ValueError):
+            tower.add_step(vls.LaurentPoly.constant(-2, 0), vls.LaurentPoly.constant(-2, 0), "neg_both")
 
         tower.add_step(vls.LaurentPoly.constant(2, 0), vls.LaurentPoly.constant(2, 0), "split_four")
         # Wrong variable count must be rejected.
@@ -301,6 +304,12 @@ class InputValidationTest(unittest.TestCase):
         for bad_coeff in (True, False, 2.0, Fraction(3, 2), "3", None):
             with self.assertRaises(ValueError):
                 vls.LaurentPoly(1, {(0,): bad_coeff})  # type: ignore[dict-item]
+
+        # Unhashable exponent inside monomial() and non-LaurentPoly entry in solver must raise ValueError.
+        with self.assertRaises(ValueError):
+            vls.LaurentPoly.monomial(([1],))  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            vls.SparseRationalBasisSolver([None])  # type: ignore[list-item]
 
     def test_rejects_invalid_operations_and_degrees(self) -> None:
         x_one = vls.LaurentPoly.variable(0, 1)
