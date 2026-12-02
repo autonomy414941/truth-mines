@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Exact verifier for small values of the group-theoretical Gauss function.
 
-Checks the benchmark rows of arXiv:2611.36760v1 (Table 1 and Section 6),
-complete p-group enumeration up to order 32 (orders 8, 16, 27, 32), the exact
-closed-form Z-group formula on a diverse suite of split metacyclic groups,
-sharp boundary families V_4 rtimes Z_{3^k} and Q_8 rtimes Z_{3^k}, cyclic-maximal
-Sylow-2 and non-solvable groups (S_4, GL_2(3), A_5, SL_2(5)), and coprime
-semidirect monotonicity f(K rtimes P) >= f(P).
+Checks 13 benchmark groups from arXiv:2611.36760v1 (the 9 rows of Table 1,
+2 inversion-action examples from Section 6, and 2 modular 2-group values from
+Section 3.3), complete p-group enumeration at orders 8, 16, 27, and 32
+(75 isomorphism classes), the exact closed-form Z-group formula on 24 split
+metacyclic groups, boundary families V_4 rtimes Z_{3^k} and Q_8 rtimes Z_{3^k}
+(with order-3 automorphism action), cyclic-maximal Sylow-2 and non-solvable
+groups (S_4, GL_2(3), A_5, SL_2(5)), and coprime semidirect monotonicity
+f(K rtimes P) >= f(P).
 
 All arithmetic uses exact integers and fractions.Fraction, with no floats and
 no assert-based checks so python3 -O runs identical verifications.
@@ -106,9 +108,14 @@ class FiniteGroup:
         self.name: str = name
         if self.n < 1:
             raise ValueError("Group order must be at least 1")
-        for row in self.mul:
+        for row_idx, row in enumerate(self.mul):
             if len(row) != self.n:
                 raise ValueError(f"Cayley table for {name!r} is not square")
+            for col_idx, entry in enumerate(row):
+                if isinstance(entry, bool) or not isinstance(entry, int) or not (0 <= entry < self.n):
+                    raise ValueError(
+                        f"Entry out of range in {name!r} at ({row_idx}, {col_idx}): {entry!r}"
+                    )
         self.inv: List[int] = [-1] * self.n
         for elem in range(self.n):
             for cand in range(self.n):
@@ -1108,7 +1115,7 @@ def z_group_closed_form(u: int, v: int, r: int) -> Fraction:
 
 
 def verify_paper_benchmarks() -> Dict[str, Fraction]:
-    """Verify all 13 Table 1 and Section 6 benchmark rows of arXiv:2611.36760v1."""
+    """Verify 13 benchmark groups from Table 1, Section 6, and Section 3.3 of arXiv:2611.36760v1."""
     benchmarks: List[Tuple[str, FiniteGroup, int, Fraction]] = [
         ("S_3", dihedral_group(3), 6, Fraction(2, 1)),
         ("Z_3 rtimes Z_4", split_metacyclic_group(3, 4, 2, "Z_3 rtimes Z_4"), 12, Fraction(2, 1)),

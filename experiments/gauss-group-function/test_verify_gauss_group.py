@@ -120,6 +120,9 @@ class GaussGroupVerifierTest(unittest.TestCase):
         self.assertNotEqual(f_v4, f_z2 * f_z2)
 
     def test_invalid_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            vgg.FiniteGroup([[0, 1], [0, 2]], "out_of_range")
+
         non_associative = vgg.FiniteGroup(
             [
                 [0, 1, 2],
