@@ -83,17 +83,17 @@ def validate_int(
     minimum: Optional[int] = None,
     maximum: Optional[int] = None,
 ) -> int:
-    """Validate that value is an exact int (never bool) within optional bounds."""
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise ValueError(f"{name} must be an int, got {type(value).__name__}")
+    """Validate that value is an exact int (never bool or int subclass) within optional bounds."""
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact int, got {type(value).__name__}")
     if minimum is not None:
-        if isinstance(minimum, bool) or not isinstance(minimum, int):
-            raise ValueError("minimum bound must be an int")
+        if type(minimum) is not int:
+            raise ValueError("minimum bound must be an exact int")
         if value < minimum:
             raise ValueError(f"{name} must be >= {minimum}, got {value}")
     if maximum is not None:
-        if isinstance(maximum, bool) or not isinstance(maximum, int):
-            raise ValueError("maximum bound must be an int")
+        if type(maximum) is not int:
+            raise ValueError("maximum bound must be an exact int")
         if value > maximum:
             raise ValueError(f"{name} must be <= {maximum}, got {value}")
     return value
@@ -1333,26 +1333,35 @@ def verify_macwilliams_identity(
     length: int = LINE_LENGTH,
 ) -> bool:
     """Verify the exact integer MacWilliams identity between two dual linear codes."""
-    if not isinstance(code_report, CodeWeightReport) or not isinstance(
-        dual_report, CodeWeightReport
-    ):
+    if type(code_report) is not CodeWeightReport or type(dual_report) is not CodeWeightReport:
         raise ValueError("code_report and dual_report must be CodeWeightReport instances")
     q_val = validate_int(field_order, "field_order", minimum=2)
     n_val = validate_int(length, "length", minimum=1)
-    if code_report.dimension + dual_report.dimension != n_val:
+    code_dim = validate_int(code_report.dimension, "code_report.dimension", minimum=0, maximum=n_val)
+    dual_dim = validate_int(dual_report.dimension, "dual_report.dimension", minimum=0, maximum=n_val)
+    if code_dim + dual_dim != n_val:
         raise ValueError("Dual dimensions do not sum to code length")
+
+    if not isinstance(code_report.codeword_counts_by_weight, dict) or not isinstance(
+        dual_report.codeword_counts_by_weight, dict
+    ):
+        raise ValueError("codeword_counts_by_weight must be a dict")
 
     full_code = [0] * (n_val + 1)
     full_code[0] = 1
     for wt, proj_count in code_report.codeword_counts_by_weight.items():
-        full_code[wt] = (q_val - 1) * proj_count
+        wt_checked = validate_int(wt, "code weight", minimum=1, maximum=n_val)
+        count_checked = validate_int(proj_count, f"code_report[{wt_checked}]", minimum=0)
+        full_code[wt_checked] = (q_val - 1) * count_checked
 
     full_dual = [0] * (n_val + 1)
     full_dual[0] = 1
     for wt, proj_count in dual_report.codeword_counts_by_weight.items():
-        full_dual[wt] = (q_val - 1) * proj_count
+        wt_checked = validate_int(wt, "dual weight", minimum=1, maximum=n_val)
+        count_checked = validate_int(proj_count, f"dual_report[{wt_checked}]", minimum=0)
+        full_dual[wt_checked] = (q_val - 1) * count_checked
 
-    scale = q_val**code_report.dimension
+    scale = q_val**code_dim
     for dual_wt in range(n_val + 1):
         rhs = 0
         for code_wt in range(n_val + 1):
@@ -1599,10 +1608,18 @@ def verify_all(max_order: int = DEFAULT_MAX_ORDER) -> VerificationSummary:
 
 def format_witness_expression(witness: WeightFiveWitness) -> str:
     """Format a weight-5 witness as an explicit polynomial combination over F_9."""
-    if not isinstance(witness, WeightFiveWitness):
+    if type(witness) is not WeightFiveWitness:
         raise ValueError("witness must be a WeightFiveWitness instance")
+    exponents = validate_int_sequence(witness.exponents, "witness.exponents", minimum=0)
+    coefficients = validate_int_sequence(
+        witness.coefficients,
+        "witness.coefficients",
+        minimum=0,
+        maximum=FIELD_ORDER - 1,
+        exact_length=len(exponents),
+    )
     terms: List[str] = []
-    for exp, coeff in zip(witness.exponents, witness.coefficients):
+    for exp, coeff in zip(exponents, coefficients):
         if coeff == FIELD_NINE.ZERO:
             continue
         label = FIELD_NINE.format_element(coeff)

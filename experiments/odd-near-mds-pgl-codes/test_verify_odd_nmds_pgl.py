@@ -468,6 +468,43 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             mod.find_weight_five_witness(mod.CODE_EXPONENTS, (0, 1, 2))
 
+        class CustomInt(int):
+            pass
+
+        with self.assertRaises(ValueError):
+            mod.validate_int(CustomInt(4), "custom")
+        with self.assertRaises(ValueError):
+            mod.validate_int(4, "val", minimum=CustomInt(0))
+        with self.assertRaises(ValueError):
+            mod.validate_int(4, "val", maximum=CustomInt(9))
+        bad_report = mod.CodeWeightReport(
+            dimension=6,
+            projective_count=1,
+            min_distance=4,
+            codeword_counts_by_weight={11: 1},
+            support_counts_by_weight={4: 1},
+            supports_by_weight={4: frozenset({0b1111})},
+        )
+        ok_dual = mod.CodeWeightReport(
+            dimension=4,
+            projective_count=1,
+            min_distance=6,
+            codeword_counts_by_weight={6: 1},
+            support_counts_by_weight={6: 1},
+            supports_by_weight={6: frozenset({0b111111})},
+        )
+        with self.assertRaises(ValueError):
+            mod.verify_macwilliams_identity(bad_report, ok_dual)
+        bad_witness = mod.WeightFiveWitness(
+            exponents=(0, 1),
+            coefficients=(1,),
+            codeword=(1,) * 10,
+            support_indices=(0, 1, 2, 3, 4),
+            support_labels=("0", "1", "2", "i", "1+i"),
+        )
+        with self.assertRaises(ValueError):
+            mod.format_witness_expression(bad_witness)
+
 
 if __name__ == "__main__":
     unittest.main()
