@@ -91,6 +91,8 @@ which is currently `sorry` in upstream `FormalConjectures/GreensOpenProblems/21.
   `avoidsColoring_sixteen`, `minColours_le_sixteen`, and `minColours_le_twentyFour`.
 - `TruthMines/RadoBoundedness/FourColours/`: four colours suffice when every coefficient has
   absolute value at most 8 (see [Four colours for small coefficients](#four-colours-for-small-coefficients)).
+- `TruthMines/RadoBoundedness/FiveColours/ThreeSixEleven.lean`: five colours suffice for
+  `3x + 6y = 11z` (see [Five colours for 3x + 6y = 11z](#five-colours-for-3x--6y--11z)).
 - `TruthMines/RadoBoundedness/Questions.lean`: Frontier declarations registered for `#frontier`:
   - Settled: `RadoThreeVariableBoundSixteen` (`minColours a ≤ 16`),
     `RadoThreeVariableBoundFifteen` (`minColours a ≤ 15`),
@@ -165,6 +167,21 @@ The modules under `TruthMines/RadoBoundedness/FourColours/`:
   `experiments/rado-three-variable-lower/gen_lean.py`.
 - `Main.lean`: the reduction of an arbitrary coefficient triple to that list (sign, order, common
   factor) and the two theorems above.
+
+## Five Colours for 3x + 6y = 11z
+
+```lean
+theorem avoidsThree_three_six_eleven : AvoidsThree 3 6 (-11) 5
+
+theorem minColours_three_six_eleven_le_five : minColours ![3, 6, -11] ≤ 5
+```
+
+Write `n = 11 ^ v * u` with `11 ∤ u` and colour `n` by the class of `u` modulo 11 up to sign. In a
+solution the least of the 11-adic valuations of `3x`, `6y` and `11z` is attained at least twice, and
+the four congruences that can result have no solution within one class; Lean's kernel checks them
+for all residues (`decide +kernel`). This file proves only the upper bound. Whether four colours
+suffice for this equation is the subject of the computation in
+[experiments/rado-three-variable-lower](../../experiments/rado-three-variable-lower/README.md).
 
 ## Scope and Prior-Art Check
 
