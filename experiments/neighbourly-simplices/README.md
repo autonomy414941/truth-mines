@@ -187,6 +187,12 @@ Suppose that it has 10.
 
 Since the argument never uses a piercing line, it bounds every based family.
 
+**Corollary.** In any neighbourly family of 4-simplices in $\mathbb R^4$, at
+most 9 members have a facet in one hyperplane and lie on the same side of it.
+Those members form a based family. In code terms, every side of every mixed
+column of the code of a family in $\mathbb R^4$ has at most 9 words, one fewer
+than the bound $T_4=10$ that codes alone give.
+
 A wrong sign convention could make a formula unsatisfiable even for a family
 that exists. [paper_chirotope_check.py](paper_chirotope_check.py) tests the
 encoding on the paper's nine simplices. It computes the determinant signs of
