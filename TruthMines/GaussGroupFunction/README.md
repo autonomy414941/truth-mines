@@ -1,0 +1,63 @@
+# Group-theoretical Gauss function below three
+
+This directory formalizes structural classification theorems, lower bounds, and sharp witness families for the group-theoretical Gauss function `f(G) = (1 / |G|) * sum_{H <= G} |Aut(H)|`, targeting Conjecture 7.1 (`conj:below-72`) and Problem 7.2 of Alejandro Rey Sanchez, "Accumulation points and small values of the group-theoretical Gauss function" (`arXiv:2611.36760v1`, November 2026). Every proof uses elementary finite group theory and standard Lean axioms only, with no Feit-Thompson odd-order theorem, no classification of finite simple groups, and no reliance on the automorphism-order conjecture (`|Aut(P)| >= |P|`).
+
+## Source problem
+
+For a finite group `G`, define the subgroup-automorphism sum `gaussSum G = sum_{H <= G} |Aut(H)|`, its noncyclic part `noncyclicGaussSum G = sum_{H <= G, not IsCyclic H} |Aut(H)|`, and the rational value `gaussFun G = gaussSum G / |G|`. Because the cyclic subgroups contribute exactly `|G|` to `gaussSum G` (`cyclic_gaussSum_eq_card`), the function satisfies
+
+```text
+gaussFun G = 1 + noncyclicGaussSum G / |G| >= 1,
+```
+
+with equality if and only if `G` is cyclic (`gaussFun_eq_one_iff_isCyclic`). On coprime direct products, `gaussFun` is multiplicative (`gaussFun_prod_of_coprime`).
+
+In Section 7.4 of `arXiv:2611.36760v1`, Rey Sanchez extends the abelian classification of Section 5 and poses two open problems for general finite groups.
+
+1. Problem 7.2 asks to determine all finite groups `G` with `gaussFun G < 3`. The candidate complete list consists of cyclic groups `Z_m`, abelian direct products `(Z_{2^k} x Z_2) x Z_m` (`k >= 1`, `m` odd), modular `2`-group products `M_{2^n} x Z_m` (`n >= 4`, `m` odd), and metacyclic products `(Z_3 ⋊ Z_{2^k}) x Z_m` (`k >= 1`, `gcd(m, 6) = 1`) where `Z_{2^k}` acts on `Z_3` by inversion.
+2. Conjecture 7.1 (`conj:below-72`) states that `Im(gaussFun) ∩ [1, 7 / 2) = {1, 2, 3} ∪ {3 - 2^(-k) : k >= 1}`, and in particular that `3` is the smallest accumulation point of `Im(gaussFun)`.
+
+The theorems in this directory settle Problem 7.2 completely on finite `p`-groups, finite nilpotent groups, all-Sylow-cyclic (`Z`-) groups, coprime semidirect products `K ⋊ P` with a noncyclic `p`-group acting nontrivially, cyclic-maximal Sylow `2`-subgroup regimes, and all finite groups containing an even-order non-abelian simple subgroup. They also settle Conjecture 7.1 on all `Z`-groups below `4` and establish sharp witness families at `2`, `3 - 2^(-k)`, `3`, and `7 / 2`.
+
+## Main results
+
+Every theorem below depends only on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`, no custom axioms, and no `native_decide`.
+
+- `pgroup_gaussFun_lt_three_classification` and `pgroup_gaussFun_not_three` (in `MainTheorems.lean`): a finite `p`-group `P` satisfies `gaussFun P < 3` if and only if `P` is cyclic, `Z_{2^k} x Z_2` (`p = 2`, `k >= 1`), or `ModularPGroup 2 n` (`p = 2`, `n >= 4`), and no finite `p`-group attains `gaussFun P = 3`.
+- `odd_pgroup_noncyclic_gaussFun_ge_thirtyseven_ninths` and `twoGroup_normal_elemAb_three_gaussFun_ge_bound` (in `MainTheorems.lean`): every noncyclic odd-order `p`-group satisfies `37 / 9 <= gaussFun P`, and every finite `2`-group with a normal elementary abelian subgroup of order `8` satisfies `137 / 32 <= gaussFun P`.
+- `nilpotent_gaussFun_lt_three_classification` and `nilpotent_gaussFun_values_below_three` (in `MainTheorems.lean`): a finite nilpotent group `G` satisfies `gaussFun G < 3` if and only if `G` is cyclic, `(Z_{2^k} x Z_2) x Z_m` (`k >= 1`, `m >= 1` odd), or `ModularPGroup 2 n x Z_m` (`n >= 4`, `m >= 1` odd). Every such value equals `1` or `3 - 1 / 2^k` for some `k >= 1`.
+- `allSylowCyclic_gaussFun_no_gap_lt_four`, `allSylowCyclic_gaussFun_lt_three_classification`, `allSylowCyclic_gaussFun_eq_two_classification`, and `allSylowCyclic_gaussFun_eq_three_classification` (in `MainTheorems.lean`): no all-Sylow-cyclic finite group has `gaussFun G` in `(2, 3) ∪ (3, 4)`. Below `3`, the noncyclic `Z`-groups are exactly `CoprimeMetacyclic 3 (2^k) (-1) x Z_m` (`k >= 1`, `m >= 1`, `gcd(m, 6) = 1`), all with `gaussFun G = 2`. At `3`, the `Z`-groups are exactly `CoprimeMetacyclic p (q^k) r x Z_m` with primes `p = 2q + 1`, `ord(r) = q`, `k >= 1`, `m >= 1`, `gcd(m, p*q) = 1`, together with `CoprimeMetacyclic 5 (2^k) zmodFiveUnitTwo x Z_m` (`k >= 2`, `m >= 1`, `gcd(m, 10) = 1`).
+- `coprime_semidirect_gaussFun_mono`, `coprime_semidirectProduct_gaussFun_mono`, and `coprime_semidirect_nontrivial_action_gt_three` (in `MainTheorems.lean`): for every coprime semidirect product `G = K ⋊ P`, `gaussFun P <= gaussFun G`. When `P` is a noncyclic `p`-group acting nontrivially on `K`, the strict inequality `3 < gaussFun G` holds.
+- `automatic_normal_two_complement_twoPowMulTwo_or_modular`, `no_normal_two_complement_cyclicMaximal_sylowTwo_ge_three`, and `dihedral_quaternion_semidihedral_sylowTwo_ge_three` (in `MainTheorems.lean`): every finite group with Sylow `2`-subgroup `Z_{2^k} x Z_2` (`k >= 2`) or `ModularPGroup 2 n` (`n >= 4`) admits a normal `2`-complement. Every finite group with no normal `2`-complement whose Sylow `2`-subgroup is cyclic-maximal noncyclic (`V_4`, `Z_{2^k} x Z_2` for `k >= 2`, `M_{2^n}` for `n >= 4`, `D_{2^n}` for `n >= 3`, `Q_{2^n}` for `n >= 3`, or `SD_{2^n}` for `n >= 4`) satisfies `3 <= gaussFun G`. For dihedral, generalized quaternion, and semidihedral Sylow `2`-subgroups, `3 <= gaussFun G` holds unconditionally.
+- `centerless_spectrum_ge_one_add_card`, `even_simple_subgroup_ge_three`, and `even_nonabelian_simple_ge_three` (in `MainTheorems.lean`): if `G` contains `k` pairwise non-isomorphic nontrivial centerless subgroups, then `1 + k <= gaussFun G`. Every finite group containing an even-order non-abelian simple subgroup, and in particular every finite even-order non-abelian simple group, satisfies `3 <= gaussFun G`.
+- Sharp boundary witness families in `MainTheorems.lean`: `witness_gaussFun_eq_two` (`Z_3 ⋊ Z_{2^k}` at `2`), `witness_abelian_gaussFun_eq_three_sub_inv_two_pow` (`Z_{2^k} x Z_2` at `3 - 2^(-k)`), `witness_modular_gaussFun_eq_three_sub_inv_two_pow` (`M_{2^n}` at `3 - 2^(-(n - 1))`), `witness_zgroup_gaussFun_eq_three` (`Z_5 ⋊ Z_{2^k}` at `3`), `witness_qeight_semidirect_gaussFun_eq_three` (`Q_8 ⋊ Z_{3^k}` at `3`), and `witness_vfour_semidirect_gaussFun_eq_seven_halves` (`V_4 ⋊ Z_{3^k}` at `7 / 2`).
+
+## File inventory
+
+- `Defs.lean`: defines `gaussSum`, `noncyclicGaussSum`, and `gaussFun`. Proves isomorphism invariance, `cyclic_gaussSum_eq_card`, `gaussFun_eq_one_iff_isCyclic`, coprime direct-product multiplicativity (`gaussFun_prod_of_coprime`), and basic lower bounds on `|Aut(G)|`.
+- `Embedding.lean`: formalizes the fundamental embedding identity (`sum_card_mulAut_iso_eq_card_inj`), derives central rank-two lower bounds, proves the exact formula for `Z_{p^k} x Z_p` (`gaussFun_zmod_pow_mul_zmod`), and classifies abelian `p`-groups below `7 / 2` and below `3`.
+- `ModularGroup.lean`: constructs `ModularPGroup p n` and `SemidihedralGroup n`, proves exact `gaussFun` formulas for `ModularPGroup p n` (`gaussFun_modularPGroup`, `gaussFun_modularTwoGroup`), and proves sharp lower bounds for dihedral, generalized quaternion, and semidihedral `2`-groups.
+- `PGroupClassification.lean`: proves the `137 / 32` normal-`Z_2^3` bound, the `37 / 9` odd `p`-group bound, the classical classification of `p`-groups with no normal `Z_p x Z_p`, the full `p`-group and nilpotent classifications below `3`, `pgroup_gaussFun_ne_three`, and the minimum `5 / 2` bound for noncyclic `p`-groups (with equality if and only if `P` is isomorphic to `V_4`).
+- `ZGroupFormula.lean`: proves Burnside's normal `p`-complement theorem (`exists_normal_complement_of_sylow_le_center_normalizer`), Holder's structure theorem for all-Sylow-cyclic groups (`allSylowCyclic_equiv_coprimeMetacyclic`), the exact closed form `gaussFun_coprimeMetacyclic_eq`, and the complete classification of `Z`-groups below `4`.
+- `SemidirectMonotonicity.lean`: proves exact monotonicity `gaussFun P <= gaussFun (K ⋊ P)` for internal and external coprime semidirect products (`gaussFun_le_of_coprime_complement`, `gaussFun_le_semidirectProduct_of_coprime`).
+- `CenterlessSpectrum.lean`: proves the universal centerless-spectrum lower bound `1 + s.card <= gaussFun G`, an elementary Baer-Suzuki involution theorem (`baer_suzuki_involution`) producing odd-prime dihedral subgroups, and `3 <= gaussFun G` for finite groups containing an even-order non-abelian simple subgroup.
+- `CyclicMaximalSylowTwo.lean`: proves `coprime_semidirect_nontrivial_action_gaussFun_gt_three`, exact evaluations for `VFourSemidirectThreePow k` (`7 / 2`) and `QEightSemidirectThreePow k` (`3`), Frobenius's normal `p`-complement criterion for `Z_{2^k} x Z_2` (`k >= 2`) and `M_{2^n}` (`n >= 4`), and the cyclic-maximal Sylow `2`-subgroup bounds.
+- `MainTheorems.lean`: re-exports the 25 headline classification theorems, lower bounds, and explicit witness families.
+- `Questions.lean`: registers six proved questions and two open follow-up questions for `#frontier` and `#frontier_json`.
+
+## Open questions recorded in `Questions.lean`
+
+- `AllFiniteGroupsGaussFunLtThreeClassification`: complete classification of all finite groups with `gaussFun G < 3` (`arXiv:2611.36760v1`, Problem 7.2).
+- `GaussFunImBelowSevenHalvesConjecture`: exact image of `gaussFun` in `[1, 7 / 2)` (`arXiv:2611.36760v1`, Conjecture 7.1 `conj:below-72`).
+
+## Verification commands
+
+Run these commands from the repository root:
+
+```bash
+lake build TruthMines
+python3 -B tools/verify_lean.py --json TruthMines/GaussGroupFunction/*.lean
+python3 -B -m mining
+python3 -B tools/check_records.py
+python3 -B -m unittest discover -s experiments/gauss-group-function -p "test_*.py"
+```

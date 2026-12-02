@@ -22,3 +22,4 @@ import TruthMines.RadoBallCovering.Questions
 import TruthMines.RadoLatticeCovering.Questions
 import TruthMines.CirculantEvenCycles.Questions
 import TruthMines.FlatCoEulerianGraphs.Questions
+import TruthMines.GaussGroupFunction.Questions
