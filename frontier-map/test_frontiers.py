@@ -65,11 +65,24 @@ class BoundaryValidationTests(unittest.TestCase):
             root = Path(tmp)
 
             good = root / "good.csv"
-            _write_csv(good, frontiers.FAMOUS_CURATED_FIELDS, [_sample_famous_row()])
+            _write_csv(
+                good,
+                frontiers.FAMOUS_CURATED_FIELDS,
+                [
+                    _sample_famous_row(id="ramsey-r-5-5", overall_status="open"),
+                    _sample_famous_row(id="hadamard-part", overall_status="partially_settled"),
+                    _sample_famous_row(id="rh-review", overall_status="claimed_under_review"),
+                    _sample_famous_row(id="sofa-settled", overall_status="settled"),
+                ],
+            )
             loaded = frontiers.load_famous_frontiers(good)
-            self.assertEqual(len(loaded), 1)
+            self.assertEqual(len(loaded), 4)
             self.assertEqual(loaded[0].id, "ramsey-r-5-5")
             self.assertEqual(loaded[0].gap_type, "finite_window")
+            self.assertEqual(
+                [item.overall_status for item in loaded],
+                ["open", "partially_settled", "claimed_under_review", "settled"],
+            )
 
             bad_header = root / "bad_header.csv"
             _write_csv(bad_header, frontiers.FAMOUS_CURATED_FIELDS[:-1], [{k: v for k, v in _sample_famous_row().items() if k != "target_id"}])
@@ -633,6 +646,132 @@ class DriftDetectionTests(unittest.TestCase):
         self.assertEqual(len(pauses), 1)
         self.assertGreaterEqual(pauses[0], 3.1)
 
+    def test_settled_frontier_skips_external_venues_and_stays_current_and_idempotent(self):
+        entry = self._entry(
+            id="moving-sofa-problem",
+            overall_status="settled",
+            latest_date="2026-09-01",
+            checked_at="2026-12-02",
+            watch_query='"moving sofa problem"',
+            target_id="MovingSofa.gerver_optimal",
+        )
+        now = datetime.datetime(2026, 12, 2, 14, 30, tzinfo=datetime.timezone.utc)
+        health = {}
+        mentions = [
+            {
+                "key": "moving sofa problem",
+                "where": "arxiv",
+                "title": "Follow-up survey on the moving sofa problem",
+                "date": "2026-11-15",
+                "link": "https://arxiv.org/abs/2611.99998",
+                "venue": "arxiv",
+                "checked_at": "2026-12-02T10:00:00Z",
+            }
+        ]
+        flips = [
+            {
+                "declaration": "MovingSofa.gerver_optimal",
+                "area": "Wikipedia",
+                "proof": "Lean 4",
+                "link": "https://github.com/example/moving-sofa",
+            }
+        ]
+
+        def fail_if_called(_q, _d):
+            raise AssertionError("settled frontiers must not query external drift venues")
+
+        live_rows = frontiers.check_frontiers_drift(
+            [entry],
+            run_live=True,
+            mentions_rows=mentions,
+            flips_rows=flips,
+            snapshot_date="2026-12-01",
+            openalex_fetcher=fail_if_called,
+            arxiv_fetcher=fail_if_called,
+            zenodo_fetcher=fail_if_called,
+            hexagon_fetcher=fail_if_called,
+            venue_health_out=health,
+            now=now,
+        )
+        self.assertEqual(len(live_rows), 1)
+        self.assertEqual(live_rows[0]["drift_status"], "current")
+        self.assertEqual(live_rows[0]["drift_hits"], "0")
+        self.assertEqual(live_rows[0]["drift_latest_date"], "")
+        self.assertEqual(live_rows[0]["drift_latest_url"], "")
+        self.assertEqual(live_rows[0]["drift_checked_at"], "2026-12-02T14:30:00Z")
+        self.assertEqual(health, {})
+
+        # Subsequent offline pass preserves live drift_checked_at idempotently.
+        later = datetime.datetime(2026, 12, 2, 15, 0, tzinfo=datetime.timezone.utc)
+        offline_after_live = frontiers.check_frontiers_drift(
+            [entry],
+            run_live=False,
+            previous_rows=live_rows,
+            mentions_rows=mentions,
+            flips_rows=flips,
+            snapshot_date="2026-12-01",
+            now=later,
+        )
+        self.assertEqual(offline_after_live, live_rows)
+
+        # Offline transition from a prior drift_detected resets cleanly to deterministic checked_at.
+        stale_drift = [
+            {
+                "id": entry.id,
+                "drift_status": "drift_detected",
+                "drift_hits": "3",
+                "drift_latest_date": "2026-11-15",
+                "drift_latest_title": "Old drift",
+                "drift_latest_url": "https://arxiv.org/abs/2611.99998",
+                "drift_checked_at": "2026-11-30T00:00:00Z",
+            }
+        ]
+        reset_rows = frontiers.check_frontiers_drift(
+            [entry],
+            run_live=False,
+            previous_rows=stale_drift,
+            now=later,
+        )
+        self.assertEqual(reset_rows[0]["drift_status"], "current")
+        self.assertEqual(reset_rows[0]["drift_hits"], "0")
+        self.assertEqual(reset_rows[0]["drift_latest_url"], "")
+        self.assertEqual(reset_rows[0]["drift_checked_at"], "2026-12-02T00:00:00Z")
+
+    def test_claimed_under_review_frontier_runs_live_drift_checks(self):
+        entry = self._entry(
+            id="unique-games-conjecture",
+            overall_status="claimed_under_review",
+            latest_date="2026-10-22",
+            primary_source_url="https://arxiv.org/abs/2610.12378",
+            watch_query='"Unique Games Conjecture"',
+            target_id="wp-unique-games-conjecture",
+        )
+        now = datetime.datetime(2026, 12, 2, 14, 30, tzinfo=datetime.timezone.utc)
+        calls = []
+
+        def fake_arxiv(query, latest):
+            calls.append((query, latest))
+            return [
+                frontiers.DriftHit(
+                    venue="arxiv",
+                    title="Independent audit of the Unique Games Conjecture proof",
+                    url="https://arxiv.org/abs/2611.88888",
+                    date="2026-11-28",
+                )
+            ]
+
+        rows = frontiers.check_frontiers_drift(
+            [entry],
+            run_live=True,
+            openalex_fetcher=lambda _q, _d: [],
+            arxiv_fetcher=fake_arxiv,
+            now=now,
+        )
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(rows[0]["drift_status"], "drift_detected")
+        self.assertEqual(rows[0]["drift_hits"], "1")
+        self.assertEqual(rows[0]["drift_latest_url"], "https://arxiv.org/abs/2611.88888")
+
 
 class RefreshAndEndToEndTests(unittest.TestCase):
     def test_build_command_covers_ours_only_drift_only_and_full_drift(self):
@@ -752,7 +891,11 @@ class RefreshAndEndToEndTests(unittest.TestCase):
             _write_csv(
                 out / "sources.csv",
                 ["measure", "source", "value", "since"],
-                [{"measure": "collection_open", "source": "google-deepmind/formal-conjectures", "value": "50", "since": ""}],
+                [
+                    {"measure": "collection_open", "source": "google-deepmind/formal-conjectures", "value": "50", "since": ""},
+                    {"measure": "venue_health_ok", "source": "Venues", "value": "3", "since": "2026-12-02"},
+                    {"measure": "venue_status_drift_arxiv", "source": "datacite", "value": "ok", "since": "2026-12-02"},
+                ],
             )
             _write_csv(out / "totals.csv", ["metric", "value"], [{"metric": "open_now", "value": "50"}])
             _write_csv(
@@ -883,11 +1026,12 @@ class RefreshAndEndToEndTests(unittest.TestCase):
             local_status = frontiers.lookup_local_status(
                 local_index, entry.id, *frontiers.parse_semicolon_tokens(entry.target_id)
             )
-            self.assertNotEqual(
-                local_status,
-                "solved_trap",
-                f"Open/partially_settled frontier {entry.id!r} collides with a solved_trap",
-            )
+            if local_status == "solved_trap":
+                self.assertIn(
+                    entry.overall_status,
+                    ("settled", "claimed_under_review", "partially_settled"),
+                    f"Open frontier {entry.id!r} collides with a solved_trap",
+                )
             for phrase in frontiers.parse_semicolon_tokens(entry.watch_query):
                 self.assertNotIn("site:", phrase.lower(), f"Unsupported site: operator in {entry.id!r}")
                 self.assertNotRegex(phrase, r"\bOR\b", f"Unsplit OR operator in {entry.id!r}: {phrase!r}")

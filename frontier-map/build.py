@@ -2337,15 +2337,17 @@ def main():
     venue_health = {}
     hexagon_counts = None
 
+    preserved_health_figures = []
     if args.mentions_only or args.ours_only:
-        drop_prefixes = ("own_", "famous_", "local_", "landscape_")
-        if args.drift:
-            drop_prefixes += ("venue_health_", "venue_status_drift_")
-        figures = [
-            [row["measure"], row["source"], row["value"], row["since"]]
-            for row in read_csv(args.out / "sources.csv")
-            if not row["measure"].startswith(drop_prefixes)
-        ]
+        drop_prefixes = ("own_", "famous_", "local_", "landscape_", "venue_health_", "venue_status_drift_")
+        figures = []
+        for row in read_csv(args.out / "sources.csv"):
+            measure = row["measure"]
+            entry = [measure, row["source"], row["value"], row["since"]]
+            if not measure.startswith(drop_prefixes):
+                figures.append(entry)
+            elif not args.drift and measure.startswith(("venue_health_", "venue_status_drift_")):
+                preserved_health_figures.append(entry)
         totals = {row["metric"]: int(row["value"]) for row in read_csv(args.out / "totals.csv")}
         summary = {}
     else:
@@ -2377,7 +2379,7 @@ def main():
         hexagon_counts=hexagon_counts,
     )
     today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
-    health_figures = venue_health_figures(venue_health, since=today)
+    health_figures = venue_health_figures(venue_health, since=today) if venue_health else preserved_health_figures
     with (args.out / "sources.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["measure", "source", "value", "since"])

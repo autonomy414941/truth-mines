@@ -1040,8 +1040,8 @@ Mathoverflow518307.trinomialClosure_is_real_algebraic,Mathoverflow,FormalConject
 Mathoverflow75792.complexity_two_pow,Mathoverflow,FormalConjectures/Mathoverflow/75792.lean,No,0,0,,
 ComplexityTheory.P_ne_NP,Millennium,FormalConjectures/Millennium/PvsNP.lean,No,12,3,,
 ERH.extended_riemann_hypothesis,Millennium,FormalConjectures/Millennium/RiemannHypothesis.lean,Yes,1,0,open,
-NavierStokes.navier_stokes_existence_and_smoothness_R3,Millennium,FormalConjectures/Millennium/NavierStokes.lean,No,0,2,claimed,
-NavierStokes.navier_stokes_existence_and_smoothness_periodic,Millennium,FormalConjectures/Millennium/NavierStokes.lean,No,0,2,claimed,
+NavierStokes.navier_stokes_existence_and_smoothness_R3,Millennium,FormalConjectures/Millennium/NavierStokes.lean,No,0,2,claimed,crowded_swarm
+NavierStokes.navier_stokes_existence_and_smoothness_periodic,Millennium,FormalConjectures/Millennium/NavierStokes.lean,No,0,2,claimed,crowded_swarm
 PoincareConjecture.poincare_conjecture.variants.smooth_dimension_four,Millennium,FormalConjectures/Millennium/Poincare.lean,No,0,0,,
 PoincareConjecture.poincare_conjecture.variants.smooth_other_cases,Millennium,FormalConjectures/Millennium/Poincare.lean,No,0,0,,
 WeierstrassCurve.Affine.NumberField.strongBSD,Millennium,FormalConjectures/Millennium/BSD.lean,No,1,1,,

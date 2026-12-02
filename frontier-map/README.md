@@ -81,13 +81,22 @@ python3 frontier-map/refresh.py --mode mentions-only --mentions-limit 25 --dry-r
 
 ## Curated frontiers, drift checks, and 30-field coverage
 
-`frontier-map/famous-frontiers.csv` is a hand-curated sample of well-known open problems with each problem's smallest open case, latest primary result, `latest_date`, `primary_source_url`, `gap_type`, `verification_surface`, and `watch_query`.
+`frontier-map/famous-frontiers.csv` is a hand-curated map of landmark problems across mathematics with each problem's `overall_status`, smallest open case, latest primary result, `latest_date`, `primary_source_url`, `gap_type`, `verification_surface`, and `watch_query`.
+
+Each row carries one of four `overall_status` values:
+
+- `open`: No peer-reviewed or kernel-certified resolution exists for the main problem.
+- `partially_settled`: Major cases, asymptotic regimes, or parameter slices are settled while well-defined open cases remain.
+- `claimed_under_review`: A full resolution has been announced or formally checked in a preprint/repository and is awaiting independent audit, peer review, or formal waiting periods; live drift stays active so confirmations or refutations surface automatically.
+- `settled`: Conclusively resolved (peer-reviewed, independently verified, or kernel-certified with consensus). External drift queries and local flip alerts are skipped deterministically, keeping `drift_status = "current"` and `drift_hits = 0` (`drift_checked_at` updates to the run timestamp on `--drift` and is preserved idempotently on offline `--ours-only` runs).
+
+For `open`, `partially_settled`, and `claimed_under_review` rows:
 
 - Hits count only when dated strictly after `latest_date` and distinct from `primary_source_url` by normalized URL, DOI, or arXiv ID.
 - `drift_status` is `drift_detected` when any strictly newer external or local hit appears. It is `current` when every live venue succeeds (`ok` or `fallback_ok`) with zero newer hits. It is `incomplete` when a live venue fails with no newer hit found, preserving prior drift hits. It resets to `not_checked` when curated `latest_date` advances to or past `drift_latest_date`, or strictly past `drift_checked_at`.
 - A `current` status reflects only the queried venues. It does not prove that no new result exists elsewhere.
 
-`frontier-map/excluded-and-claims.csv` records problems in four local categories (`solved_trap`, `claimed`, `crowded_swarm`, `dead_end`). Its `id` and semicolon-separated `target_ids` overlay onto `targets.csv`, `external-targets.csv`, and `data/famous-frontiers.csv` as `local_status`, resolving collisions by priority (`solved_trap` > `claimed` > `crowded_swarm` > `dead_end`).
+`frontier-map/excluded-and-claims.csv` records problems in four local categories (`solved_trap`, `claimed`, `crowded_swarm`, `dead_end`). Its `id` and semicolon-separated `target_ids` overlay onto `targets.csv`, `external-targets.csv`, and `data/famous-frontiers.csv` as `local_status`, resolving collisions by priority (`solved_trap` > `claimed` > `crowded_swarm` > `dead_end`). A `solved_trap` entry may link to a `famous-frontiers.csv` row whose `overall_status` is `settled`, `claimed_under_review`, or `partially_settled`, keeping worker guardrails aligned with the unified frontier map.
 
 `frontier-map/landscape.py` aggregates all layers onto the 30 canonical arXiv `math.*` categories in `data/landscape.csv`. Each field gets a deterministic `coverage_tier`:
 

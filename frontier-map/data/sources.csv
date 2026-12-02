@@ -29,6 +29,13 @@ venue_status_erdosproblems,raw_github,ok,2026-12-02
 venue_status_hexagon_works,hexagon,ok,2026-12-02
 venue_status_kourovka,datacite,ok,2026-12-02
 venue_status_mathoverflow_live,stackexchange_api,ok,2026-12-02
+famous_frontiers_tracked,Curated frontiers,160,
+famous_frontiers_drift,Curated frontiers,82,
+local_claims_active,Truth Mines,7,
+local_traps_excluded,Truth Mines,65,
+landscape_fields_covered,Landscape (30 math.* fields),30,
+landscape_fields_high,Landscape (30 math.* fields),12,
+landscape_blind_spots,Landscape (30 math.* fields),0,
 venue_health_ok,Venues,3,2026-12-02
 venue_health_fallback,Venues,1,2026-12-02
 venue_health_degraded,Venues,0,2026-12-02
@@ -36,13 +43,6 @@ venue_status_drift_arxiv,datacite,ok,2026-12-02
 venue_status_drift_hexagon,hexagon,ok,2026-12-02
 venue_status_drift_openalex,crossref,fallback_ok,2026-12-02
 venue_status_drift_zenodo,zenodo,ok,2026-12-02
-famous_frontiers_tracked,Curated frontiers,128,
-famous_frontiers_drift,Curated frontiers,60,
-local_claims_active,Truth Mines,5,
-local_traps_excluded,Truth Mines,60,
-landscape_fields_covered,Landscape (30 math.* fields),30,
-landscape_fields_high,Landscape (30 math.* fields),7,
-landscape_blind_spots,Landscape (30 math.* fields),0,
-own_questions,Truth Mines,147,
-own_open,Truth Mines,42,
+own_questions,Truth Mines,150,
+own_open,Truth Mines,43,
 own_mentions,Truth Mines,1507,

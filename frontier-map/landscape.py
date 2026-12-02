@@ -308,6 +308,7 @@ TRUTH_MINES_MODULE_TO_MATH_FIELD: dict[str, str] = {
     "FlatCoEulerianGraphs": "math.CO",
     "GaussGroupFunction": "math.NT",
     "KaryLegendrePairs": "math.CO",
+    "KrzyzUniformBound": "math.CV",
     "KuperbergQuadrilateral": "math.MG",
     "LefschetzMatrixDeterminantDegree": "math.AC",
     "MatrixGeneralizedCommutator": "math.RA",

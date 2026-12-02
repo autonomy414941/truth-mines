@@ -13,10 +13,10 @@ open_with_issue,413
 open_without_pr_or_issue,1101
 external_targets,2704
 external_unflagged,2040
-famous_frontiers,128
-famous_frontiers_drift,60
-local_claims,5
-local_traps,60
+famous_frontiers,160
+famous_frontiers_drift,82
+local_claims,7
+local_traps,65
 landscape_fields_covered,30
 landscape_blind_spots,0
 cases_shown,7

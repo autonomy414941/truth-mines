@@ -50,7 +50,7 @@ EXCLUDED_CLAIMS_FIELDS = (
     "recorded_at",
 )
 
-OVERALL_STATUSES = ("open", "partially_settled")
+OVERALL_STATUSES = ("open", "partially_settled", "claimed_under_review", "settled")
 GAP_TYPES = (
     "finite_window",
     "constant_tightening",
@@ -907,6 +907,31 @@ def check_frontiers_drift(
     for entry in entries:
         prior_state = _extract_valid_prior(prior_by_id.get(entry.id), entry)
         local_status = lookup_local_status(local_status_index, entry.id, *parse_semicolon_tokens(entry.target_id))
+
+        if entry.overall_status == "settled":
+            settled_checked_at = (
+                now_iso
+                if run_live
+                else (
+                    prior_state["drift_checked_at"]
+                    if prior_state["drift_status"] == "current" and prior_state["drift_checked_at"]
+                    else f"{entry.checked_at}T00:00:00Z"
+                )
+            )
+            drift_state = {
+                "drift_status": "current",
+                "drift_hits": "0",
+                "drift_latest_date": "",
+                "drift_latest_title": "",
+                "drift_latest_url": "",
+                "drift_checked_at": settled_checked_at,
+            }
+            row_out = entry.to_curated_dict()
+            row_out["local_status"] = local_status
+            row_out.update(drift_state)
+            output_rows.append(row_out)
+            continue
+
         local_raw = _collect_local_hits(entry, mentions_rows, flips_rows, snapshot_date, fallback_date)
 
         if not run_live:
