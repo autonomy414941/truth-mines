@@ -351,6 +351,7 @@ TRUTH_MINES_MODULE_TO_MATH_FIELD: dict[str, str] = {
     "RadoModular": "math.CO",
     "SphericalSoftPacking": "math.MG",
     "StochasticVotingAcyclicity": "math.OC",
+    "TolerantTverberg": "math.MG",
     "TransferKrullPositiveSemirings": "math.AC",
     "VossCycles": "math.CO",
     "WeaklyZeroDivisorConnectivity": "math.AC",
