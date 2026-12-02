@@ -9,17 +9,17 @@
 #include <numeric>
 #include <set>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
 #include <vector>
 
 using Edge = std::pair<int, int>;
 constexpr int vertices = 8;
-constexpr int unmarked = 15;
-constexpr int subsets = 1 << unmarked;
-using Graph = std::array<Edge, unmarked + 2>;
-constexpr Graph core{{{0, 3}, {0, 4}, {0, 5}, {1, 3}, {1, 4}, {1, 5},
-                      {2, 3}, {2, 4}, {2, 5}, {2, 6}, {0, 6}, {1, 6},
-                      {3, 7}, {4, 7}, {5, 7}, {0, 1}, {6, 7}}};
+constexpr std::array<Edge, 17> core{{{0, 3}, {0, 4}, {0, 5}, {1, 3}, {1, 4}, {1, 5},
+                                     {2, 3}, {2, 4}, {2, 5}, {2, 6}, {0, 6}, {1, 6},
+                                     {3, 7}, {4, 7}, {5, 7}, {0, 1}, {6, 7}}};
+constexpr std::array<Edge, 12> cube{{{0, 1}, {0, 2}, {0, 4}, {1, 3}, {1, 5}, {2, 3},
+                                     {2, 6}, {3, 7}, {4, 5}, {4, 6}, {5, 7}, {6, 7}}};
 
 struct Forest {
     std::array<int, vertices> parent;
@@ -40,7 +40,8 @@ struct Forest {
     }
 };
 
-int path(const Graph& graph, unsigned mask, int from, int to, int prev = -1) {
+template <std::size_t edges>
+int path(const std::array<Edge, edges>& graph, unsigned mask, int from, int to, int prev = -1) {
     if (from == to) return 0;
     for (unsigned rest = mask; rest; rest &= rest - 1) {
         const unsigned bit = rest & -rest;
@@ -54,7 +55,9 @@ int path(const Graph& graph, unsigned mask, int from, int to, int prev = -1) {
     return -1;
 }
 
-std::array<int, subsets> encodings() {
+template <int unmarked>
+auto encodings() {
+    constexpr int subsets = 1 << unmarked;
     std::array<int, unmarked> powers{};
     powers[0] = 1;
     for (int i = 1; i < unmarked; ++i) powers[i] = 3 * powers[i - 1];
@@ -111,9 +114,11 @@ struct SignedComponents {
     }
 };
 
+template <std::size_t size>
 std::vector<Signs> find_signs(const std::vector<CycleTerms>& terms,
-                             const std::array<int, subsets>& code,
+                             const std::array<int, size>& code,
                              std::vector<std::int32_t> residual) {
+    constexpr int subsets = static_cast<int>(size);
     std::vector<std::int32_t> capacity(residual.size());
     std::vector<CrossTerm> cross_terms;
     SignedComponents components;
@@ -185,8 +190,11 @@ std::vector<Signs> find_signs(const std::vector<CycleTerms>& terms,
     return signs;
 }
 
-std::size_t verify_pair(const Graph& graph) {
-    const auto code = encodings();
+template <std::size_t edges>
+std::size_t verify_pair(const std::array<Edge, edges>& graph) {
+    constexpr int unmarked = static_cast<int>(edges) - 2;
+    constexpr int subsets = 1 << unmarked;
+    const auto code = encodings<unmarked>();
     std::array<std::vector<int>, 4> sectors;
     std::vector<CycleTerms> terms(subsets);
     const Edge e = graph[unmarked], f = graph[unmarked + 1];
@@ -272,7 +280,8 @@ std::vector<std::array<int, core.size()>> automorphisms() {
     return actions;
 }
 
-int main() {
+int verify_guo_core() {
+    constexpr int unmarked = static_cast<int>(core.size()) - 2;
     std::set<Edge> covered;
     const auto actions = automorphisms();
     int verified = 0, incompatible = 0;
@@ -318,4 +327,45 @@ int main() {
               << covered.size() - verified_pairs << " pairs\n";
     return guo_pair_verified && verified == 7 && incompatible == 3 && verified_pairs == 64
         && covered.size() == 136 ? 0 : 1;
+}
+
+void verify_cube_minors() {
+    const auto [kept, removed] = cube.front();
+    for (bool contract : {false, true}) {
+        std::array<Edge, cube.size() - 1> minor;
+        std::copy(cube.begin() + 1, cube.end(), minor.begin());
+        if (contract) {
+            for (auto& [u, v] : minor) {
+                if (u == removed) u = kept;
+                if (v == removed) v = kept;
+            }
+        }
+
+        int count = 0;
+        for (std::size_t first = 0; first < minor.size(); ++first) {
+            for (std::size_t second = first + 1; second < minor.size(); ++second) {
+                auto graph = minor;
+                std::swap(graph[second], graph[graph.size() - 1]);
+                std::swap(graph[first], graph[graph.size() - 2]);
+                verify_pair(graph);
+                ++count;
+            }
+        }
+        std::cout << (contract ? "Contracted " : "Deleted ") << kept << removed
+                  << ": verified " << count << " pairs\n";
+    }
+}
+
+int main(int argc, char* argv[]) {
+    if (argc == 1) return verify_guo_core();
+    if (argc != 2 || std::string_view(argv[1]) != "--cube-minors") {
+        std::cerr << "Usage: verify_forest_squares [--cube-minors]\n";
+        return 2;
+    }
+    try {
+        verify_cube_minors();
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
 }

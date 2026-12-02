@@ -73,3 +73,19 @@ python3 experiments/uniform-connected-subgraphs/verify_sign_obstruction.py
 This contradicts Erickson's report that the cube was verified for this identity. The contradiction uses the common sign within each cycle group and its unit square. It leaves the existence of an unrestricted monomial-weighted sum of squares and the sign of the covariance for this cube pair at arbitrary weights open here. [Erickson, p. 77](https://ajc.maths.uq.edu.au/pdf/52/ajc_v52_p075.pdf#page=3), [Çiçeksiz and Ravichandran, Conjecture 1.3](https://arxiv.org/html/2610.00549v1)
 
 An [integer coefficient certificate](CUBE-FORESTS.md) shows strict negative covariance for every cube pair when the background weights are at most three, including this skew pair.
+
+## Proper minors of the cube
+
+The cube is a minor-minimal obstruction to the prescribed cycle-square identity. Every proper minor satisfies the identity for every marked pair. In particular, the forest measure of each proper minor has strictly negative covariance at every positive activity for pairs on a common cycle, and zero covariance for other pairs.
+
+Use the usual deletion and contraction operations, retaining parallel edges as distinct edges. The cube is edge-transitive because binary translations and coordinate permutations take any edge to any other. Its proper minors therefore come from just two first steps, deletion and contraction of `01` in the binary labeling. Each resulting graph has eleven edges. For each one, the checker constructs the graph, marks each of its 55 unordered edge pairs in turn, finds signs, and expands the resulting squares over the integers. Both checks pass for every pair.
+
+Erickson's minor lemma preserves the prescribed identity under further deletions and contractions. Loops do not occur in forests, so they can be ignored and a marked loop has zero covariance. Removing an isolated vertex leaves every forest monomial unchanged. For a pair on a common cycle the cycle lower bound above is strictly positive. A pair on no common cycle has an empty sum and therefore zero Rayleigh difference. [Erickson, Lemma 2.3](https://arxiv.org/pdf/1008.3660#page=4)
+
+For a cube pair and any background edge `g`, write its Rayleigh difference as \(A+B x_g+C x_g^2\). Here \(A\) is the Rayleigh difference after deleting `g` and \(C\) is the Rayleigh difference after contracting it. The checker finds a common cycle for every pair in both of the one-edge minors. Thus \(A,C>0\) whenever the other activities are positive. A negative value at fixed other activities would require \(B<-2\sqrt{AC}\).
+
+```sh
+cd experiments/uniform-connected-subgraphs
+c++ -std=c++20 -O3 verify_forest_squares.cpp -o /tmp/verify_forest_squares
+/tmp/verify_forest_squares --cube-minors
+```

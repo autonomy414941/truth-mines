@@ -120,3 +120,5 @@ The theorem applies to every marked pair of effective edges in either case.
 ## Relation to earlier work
 
 Erickson reports a verification of a prescribed cycle-square identity on the cube, attributed to Wagner by private communication. The explicit sign rule above checks this identity for the opposite parallel pair. The skew pair has a coefficient obstruction to the prescribed identity, described in the [cube obstruction](FOREST-SQUARES.md#a-coefficient-obstruction-on-the-cube). Its covariance at unrestricted activities remains open in this calculation. [Erickson, Conjecture 1.3](https://ajc.maths.uq.edu.au/pdf/52/ajc_v52_p075.pdf#page=3), [Çiçeksiz and Ravichandran, Conjecture 1.3](https://arxiv.org/html/2610.00549v1)
+
+The prescribed identity does hold for [all proper minors of the cube](FOREST-SQUARES.md#proper-minors-of-the-cube).
