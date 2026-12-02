@@ -42,3 +42,5 @@ import TruthMines.LefschetzMatrixDeterminantDegree.Questions
 import TruthMines.StochasticVotingAcyclicity.Questions
 import TruthMines.KrzyzUniformBound.Questions
 import TruthMines.EarIntersectingTriangulations.Questions
+import TruthMines.TolerantTverberg.Main
+import TruthMines.TolerantTverberg.Questions
