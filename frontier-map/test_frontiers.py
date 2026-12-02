@@ -128,7 +128,7 @@ class CuratedSchemaTests(unittest.TestCase):
             "kuperberg-quadrilateral-conjecture",
             "opaque-forest-problem",
             "green-21-rado-three-variable",
-            "chromatic-number-of-r3",
+            "fejes-toth-sausage",
             "pemantle-kahn-winkler-forests",
             "neighbourly-four-simplices-s4",
             "lefschetz-matrix-determinant-degree",
