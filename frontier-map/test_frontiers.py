@@ -866,6 +866,32 @@ class RefreshAndEndToEndTests(unittest.TestCase):
             self.assertEqual(recall_rows[0]["shown"], "Yes")
             self.assertEqual(recall_rows[0]["where"], "ramsey-r-5-5")
 
+    def test_live_curated_csvs_validate_and_map_cleanly_to_landscape(self):
+        here = Path(__file__).resolve().parent
+        famous = frontiers.load_famous_frontiers(here / "famous-frontiers.csv")
+        excluded = frontiers.load_excluded_and_claims(here / "excluded-and-claims.csv")
+        self.assertGreaterEqual(len(famous), 100)
+        self.assertGreaterEqual(len(excluded), 50)
+        local_index = frontiers.build_local_status_index(excluded)
+
+        for entry in famous:
+            mapped_field = landscape.map_area_to_math_field(entry.area)
+            self.assertTrue(
+                mapped_field,
+                f"Curated frontier {entry.id!r} has unmapped area {entry.area!r}",
+            )
+            local_status = frontiers.lookup_local_status(
+                local_index, entry.id, *frontiers.parse_semicolon_tokens(entry.target_id)
+            )
+            self.assertNotEqual(
+                local_status,
+                "solved_trap",
+                f"Open/partially_settled frontier {entry.id!r} collides with a solved_trap",
+            )
+            for phrase in frontiers.parse_semicolon_tokens(entry.watch_query):
+                self.assertNotIn("site:", phrase.lower(), f"Unsupported site: operator in {entry.id!r}")
+                self.assertNotRegex(phrase, r"\bOR\b", f"Unsplit OR operator in {entry.id!r}: {phrase!r}")
+
 
 if __name__ == "__main__":
     unittest.main()
