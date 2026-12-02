@@ -84,6 +84,11 @@ with all four edges outside `C` and `C ∪ Q` is triangle-free. In the covering
 list, 40 triangle cases and 130 quadrilateral cases with fewer than four
 chords remain.
 
+A [matching outside a consecutive interval](CHORD-FACTORS.md) also gives a
+second Hamiltonian cycle. Together with the four-chord certificates, this
+limits the complementary cycle lengths of any triangle-free order-22
+counterexample to eight partitions.
+
 With exchanges of up to five chords preloaded and 35 seconds in the solver
 loop, the triangle cases `209`, `208 209` and `204 206 209` and the
 quadrilateral cases `208` and `203 208` all reached the time limit. With six
