@@ -1,5 +1,7 @@
 # Density of unit-distance-avoiding sets in three dimensions
 
+See the [radial derivative certificate](RADIAL-DERIVATIVE.md) for the stronger bound $m_1(\mathbb R^3)\le0.148430$.
+
 A rational certificate gives **$m_1(\mathbb R^3) \le 93/625 = 0.148800$**, where $m_1$ is the supremum of centered-cube upper densities of Lebesgue-measurable sets containing no pair at distance one. The proof uses a finite sum of sinc functions and 11 quadratic inequalities on occupancy patterns of three to five active points. The certificate improves Galán's $0.15158538$ by $0.00278538$. The target $1/7$ remains open.
 
 ## Certificate
@@ -41,7 +43,7 @@ $$
 \delta=\mu(\{0\})\le\int\Phi(t)\,d\mu(t)\le B.
 $$
 
-The checker uses 89 positive radii and 5,570 intervals, followed by the tail starting at $t=1024$.
+The certificate has 89 positive radii, with the tail check starting at $t=1024$.
 
 An independent audit rederived the density argument and checked the same certificate with a separate verifier using second-order Taylor enclosures and a rational tail bound. Both the Arb and mpmath interval backends passed. The audit also rejected modified certificates that violated the Boolean, zero-frequency, or spectral inequalities.
 
