@@ -34,3 +34,4 @@ import TruthMines.DoubleBroomWeakSaturation.Questions
 import TruthMines.WeaklyZeroDivisorConnectivity.Questions
 import TruthMines.BoundedLatticeComplementGraphs.Questions
 import TruthMines.BiTwistedConjugacyUpperBound.Questions
+import TruthMines.OpaqueSets.Questions

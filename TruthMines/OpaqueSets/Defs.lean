@@ -8,10 +8,13 @@ import TruthMines.OpaqueSets.TrigBounds
 /-!
 # Definitions for Planar Opaque Sets (Barriers)
 
-This file defines planar opaque sets (barriers) on `E2 := EuclideanSpace ℝ (Fin 2)` using the
-exact published definition of rectifiable barriers (Kawamura–Moriyama–Otachi–Pach 2019,
-Izumi 2016, Kiderlen–Pausinger 2026): a countable union of continuous curves of finite Euclidean
-total variation (`eVariationOn`).
+This file defines planar opaque sets (barriers) on `E2 := EuclideanSpace ℝ (Fin 2)`.
+Following the rectifiable-curve barrier framework of Kawamura–Moriyama–Otachi–Pach (2019),
+Izumi (2016), Dumitrescu–Jiang (2014), and Kiderlen–Pausinger (2026), a `RectifiableBarrier K`
+is a countable family of continuous curves `γ_n : [0, 1] → ℝ²` whose union intersects every
+affine line meeting `K`, measured by its parametrized total Euclidean arc length
+`B.length := ∑' n, eVariationOn (γ_n) (Icc 0 1) ∈ ℝ≥0∞` (finite or `⊤`; overlaps between curves
+are counted with multiplicity, and if `B.length = ⊤` every finite lower bound holds trivially).
 
 We also provide:
 * `isOpaque_iff_affineLine`: equivalence between projection coverage `IsOpaque K B` and meeting
