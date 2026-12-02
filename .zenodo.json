@@ -1,0 +1,20 @@
+{
+  "title": "Truth Mines",
+  "description": "Living repository of machine-checked Lean 4 proofs, independently verified computational certificates, and a mathematical frontier map of open problems. Lean proofs are audited for standard axioms (propext, Classical.choice, and Quot.sound) and zero sorry warnings, alongside prior-art search records and reproducible verification scripts.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "tomato414941"
+    }
+  ],
+  "keywords": [
+    "formalized-mathematics",
+    "lean4",
+    "mathlib",
+    "open-problems",
+    "computer-assisted-proofs",
+    "verified-certificates"
+  ]
+}

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: Truth Mines
+message: If you use proofs, certificates, data, or tools from this repository, cite it using this metadata.
+type: software
+authors:
+  - name: tomato414941
+repository-code: https://github.com/tomato414941/truth-mines
+url: https://github.com/tomato414941/truth-mines
+license: MIT
+abstract: >-
+  Truth Mines is a living repository of machine-checked Lean 4 proofs,
+  independently verified computational certificates, and a mathematical
+  frontier map of open problems. Lean proofs depend only on standard
+  axioms (propext, Classical.choice, and Quot.sound) and are audited in
+  CI alongside prior-art records and open-question tracking.
+keywords:
+  - formalized-mathematics
+  - lean4
+  - mathlib
+  - open-problems
+  - computer-assisted-proofs
+  - verified-certificates
