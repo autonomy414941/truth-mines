@@ -2,7 +2,9 @@
 
 The upper density of every packing of congruent regular tetrahedra in three dimensions is at most $1-10^{-12}$. The result allows arbitrary rotations. The proof combines a bound on the volume left uncovered in a ball centred on a tetrahedron edge with an integral over edge segments.
 
-[Gravel, Elser and Kallus](https://doi.org/10.1007/s00454-010-9304-x) proved a bound of $1-2.6\ldots\times10^{-25}$ by counting balls centred on edges. [SwittensSwittonio's public proof draft](https://github.com/elder-plinius/V3R1T4S/pull/867) gives an unrefereed bound of $1-4.501166\times10^{-15}$ and identifies an issue in the proof of the original one-wedge volume estimate. We use the nested-ball argument of Gravel, Elser and Kallus with the replacement details developed in that draft. The volume estimate below uses simultaneous measurements at several radii. It cancels the response of the wedge volumes to first order for up to three wedges and through fourth order for four or five wedges. The global step uses a continuous edge count, as in [We-Solve #906](https://github.com/We-Solve/research/issues/906), and an elementary distance bound for tetrahedron faces.
+Gravel, Elser and Kallus proved a bound of $1-2.6\ldots\times10^{-25}$ by counting balls centred on edges. A public draft by SwittensSwittonio gives an unrefereed bound of $1-4.501166\times10^{-15}$ and points out a step in the proof of the original one-wedge estimate where a translation can increase the edge distance. We give the nested-ball argument of Gravel, Elser and Kallus with the cap replacement details from Section 4 of the draft. [Gravel, Elser and Kallus](https://doi.org/10.1007/s00454-010-9304-x), [SwittensSwittonio's draft at its submitted revision](https://github.com/elder-plinius/V3R1T4S/blob/2a4fa0b2e3f964d7322243a787dbfa57ecc22344/known-knowns/regular-tetrahedra-densest-packing/2026-10-31-swittensswittonio-aea8ecb2/object/REDUCTION_FULL.md).
+
+The volume estimate below combines measurements at several radii. It cancels the response of the wedge volumes to first order for up to three wedges and through fourth order for four or five wedges. The global step uses a continuous edge count and an elementary distance bound for tetrahedron faces. [Continuous edge count in We-Solve #906](https://github.com/We-Solve/research/issues/906).
 
 Run the certificate with Python and [python-flint 0.9.0](https://pypi.org/project/python-flint/0.9.0/).
 
@@ -10,7 +12,7 @@ Run the certificate with Python and [python-flint 0.9.0](https://pypi.org/projec
 uv run --no-project --with python-flint==0.9.0 python -B experiments/tetrahedron-packing-density/verify.py
 ```
 
-The verifier uses 128-bit Arb ball arithmetic for the finite inequalities below. All input constants are rational. With `--local-gap 1.6e-9` the verifier rejects the stronger local bound.
+The verifier uses 128-bit Arb ball arithmetic for the finite inequalities below. All input constants are rational. With `--local-gap 1.6e-9` the verifier rejects the stronger local bound. With `--local-gap 1.4e-9` it accepts the local inequalities and rejects the final density target.
 
 ## Local configurations
 

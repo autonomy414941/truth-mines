@@ -144,7 +144,8 @@ def verify(local_gap):
          (2 * radius * max_overlapping * tetrahedron_volume))
     deficit = b / (1 + b)
     require(deficit > exact("1e-12"), "packing-density deficit at least 10^-12")
-    print(f"Packing-density deficit greater than {float(deficit.lower()):.13g}")
+    print("Verified packing-density deficit > 1e-12")
+    print(f"Computed deficit bound (rounded): {float(deficit.lower()):.13g}")
 
 
 if __name__ == "__main__":
