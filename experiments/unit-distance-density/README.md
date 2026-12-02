@@ -1,14 +1,14 @@
 # Density of unit-distance-avoiding sets in three dimensions
 
-A rational certificate gives **$m_1(\mathbb R^3) \le 148809/10^6 = 0.148809$**, where $m_1$ is the supremum of centered-cube upper densities of Lebesgue-measurable sets containing no pair at distance one. The proof uses a finite sum of sinc functions and 11 quadratic inequalities on occupancy patterns of three to seven points. The certificate improves Galán's $0.15158538$ by $0.00277638$. The target $1/7$ remains open.
+A rational certificate gives **$m_1(\mathbb R^3) \le 93/625 = 0.148800$**, where $m_1$ is the supremum of centered-cube upper densities of Lebesgue-measurable sets containing no pair at distance one. The proof uses a finite sum of sinc functions and 11 quadratic inequalities on occupancy patterns of three to five active points. The certificate improves Galán's $0.15158538$ by $0.00278538$. The target $1/7$ remains open.
 
 ## Certificate
 
-Run the verifier with Python and [python-flint](https://pypi.org/project/python-flint/).
+Run the verifier with Python and [python-flint 0.9.0](https://pypi.org/project/python-flint/0.9.0/).
 
 ```sh
 cd experiments/unit-distance-density
-python3 -I verify.py certificate.json --bound 0.148809
+python3 -I verify.py certificate.json --bound 0.148800
 ```
 
 The JSON stores the dual constant $B$, the coefficient $a$ for the unit-distance equality, and nonnegative multipliers $y_j$ for the geometric constraints. Each point in a constraint is given by three rational coordinates and divided by the square root of the common positive scale in its `data` field. The upper-triangular coefficients of a Boolean cut, including the diagonal, are ordered lexicographically by $(i,j)$. The verifier checks the coefficients on every zero-one occupancy pattern and constructs the squared distances with rational arithmetic. The check also supports rooted graph inequalities, where the last point is the root and the verifier computes the independence number of the graph on the other points. No rooted graph inequality occurs in this certificate.
@@ -41,7 +41,9 @@ $$
 \delta=\mu(\{0\})\le\int\Phi(t)\,d\mu(t)\le B.
 $$
 
-The checker uses 89 positive radii and 5,420 intervals, followed by the tail starting at $t=1024$.
+The checker uses 89 positive radii and 5,570 intervals, followed by the tail starting at $t=1024$.
+
+An independent audit rederived the density argument and checked the same certificate with a separate verifier using second-order Taylor enclosures and a rational tail bound. Both the Arb and mpmath interval backends passed. The audit also rejected modified certificates that violated the Boolean, zero-frequency, or spectral inequalities.
 
 ## Numerical search
 
@@ -58,14 +60,14 @@ The finite frequency LP maximizes the mass at zero under frequency positivity, n
 | Second mining round | 0.1489151321 | 0.0008258874 |
 | Third mining round | 0.1487291424 | 0.0001859897 |
 
-We stopped mining after two consecutive gains below $0.001$ with the objective above $0.146$. A dual rounded directly from the last grid violated the spectral inequality past $t=200$. Reoptimizing its selected cuts on a wider, finer grid gave $0.1487986004$. Rounding the dual and raising the constant produced the verified $0.148809$.
+We stopped mining after two consecutive gains below $0.001$ with the objective above $0.146$. A dual rounded directly from the last grid violated the spectral inequality past $t=200$. Reoptimizing its selected cuts on a wider, finer grid gave $0.1487986004$. Rounding the dual and raising the constant produced the verified $0.148800$.
 
-To rerun the search, extract `anc/rn3.dat` from the [source of arXiv:1804.09099v4](https://arxiv.org/src/1804.09099v4). Its SHA-256 is `0d884b0a70bfa1d887673e4de30e22cf5d869a4466e1e1d32d0e22a0724d5783`. The search and polishing scripts also need NumPy and SciPy. Solver and floating-point differences can change the selected positions. The verifier also accepts the committed certificate directly.
+To rerun the search, extract `anc/rn3.dat` from the [source of arXiv:1804.09099v4](https://arxiv.org/src/1804.09099v4). Its SHA-256 is `0d884b0a70bfa1d887673e4de30e22cf5d869a4466e1e1d32d0e22a0724d5783`. The end-to-end replay used Python 3.12.3, NumPy 1.26.4, and SciPy 1.11.4. Solver and floating-point differences can change the selected positions and multipliers. Check any regenerated witness with the verifier. The committed certificate provides a fixed input for the proof.
 
 ```sh
 OPENBLAS_NUM_THREADS=1 python3 -B search.py anc/rn3.dat --rounds 9 --output trial-witness.json
-OPENBLAS_NUM_THREADS=1 python3 -B polish.py trial-witness.json reproduced.json
-python3 -I verify.py reproduced.json --bound 0.15158538
+OPENBLAS_NUM_THREADS=1 python3 -B polish.py trial-witness.json reproduced.json --padding 0.000001
+python3 -I verify.py reproduced.json --bound 0.148800
 ```
 
 ## Prior work
