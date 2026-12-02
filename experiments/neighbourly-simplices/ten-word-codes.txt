@@ -1,7 +1,10 @@
-# The 66 triangle-free neighbourly 4-codes with 10 words, one per class up to word
-# permutations, position permutations and bit swaps (classify_largest.py 4 10 5), with every
-# pure shared column split into private columns.  Codes are separated by blank lines, one
-# word per line; a word with fewer than four bits gets a private position for each missing bit.
+# Ten-word triangle-free neighbourly 4-codes: one code for each of the 66 classes that
+# classify_largest.py 4 10 5 finds up to word permutations, position permutations and bit
+# swaps, with every pure shared column split into private columns.  Some classes differ only
+# by pure columns, so after the split these 66 codes fall into 48 classes (for example the
+# 25th and 28th codes are equivalent); every code whose shared columns are all mixed is
+# equivalent to one of them.  Codes are separated by blank lines, one word per line; a word
+# with fewer than four bits gets a private position for each missing bit.
 
 0000*****
 001*0****

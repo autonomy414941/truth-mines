@@ -156,20 +156,25 @@ The code of such a family, with the position of $H$ deleted, is a
 triangle-free neighbourly 4-code, so the family has at most $T_4=10$ members.
 Suppose that it has 10.
 
-1. **Pure columns.** Suppose that two members have facets on one hyperplane,
-   on the same side. Move the hyperplane of one of these facets slightly. The
-   family stays based and neighbourly, because the conditions for that are
-   strict inequalities on the hyperplanes and on points of overlap. Its code
-   then has a private column for each of the two words instead of the shared
-   one. So we can assume that every shared column is mixed.
+1. **Pure columns.** Take a hyperplane other than $H$ that carries facets of
+   several members, all on the same side of it. Give each of these members
+   its own hyperplane, a slight move of the shared one, and move each facet
+   separately. The family stays based and neighbourly, because the conditions
+   for that are strict inequalities on the hyperplanes and on points of
+   overlap, and no contact uses this hyperplane. Its code then has a private
+   column for each of these words instead of the pure shared one. So we can
+   assume that every shared column is mixed.
 2. **Classes.** [classify_largest.py](classify_largest.py) enumerates every
    solution of every cube of the model for $k=4$, $R=10$. It sorts them into
    66 classes up to word permutations, position permutations and bit swaps,
-   by a nauty certificate of the graph of words and columns. Some class
-   representatives have pure columns. [ten-word-codes.txt](ten-word-codes.txt)
-   lists all 66 with each pure column split into private columns. A code
-   without pure columns is equivalent to its class representative, which has
-   no pure columns either, so the code is equivalent to a code in the file.
+   by a nauty certificate of the graph of words and columns. The model allows
+   pure shared columns, and some class representatives have them.
+   [ten-word-codes.txt](ten-word-codes.txt) lists all 66 with each pure
+   column split into private columns. After the split they fall into 48
+   classes, so 48 classes of 10-word codes have only mixed shared columns. A
+   code without pure columns is equivalent to its class representative, which
+   has no pure columns either, so the code is equivalent to a code in the
+   file.
 3. **Oriented matroid.** Write each hyperplane as a vector in $\mathbb R^5$
    that acts on $(x,y,z,t,1)$, and add $H$ and the hyperplane at infinity.
    After a small perturbation, every 5 of these vectors are linearly
