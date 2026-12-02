@@ -338,6 +338,337 @@ class VerifyLeanTests(unittest.TestCase):
             payload_fail = json.loads(buf_fail.getvalue())
             self.assertFalse(payload_fail["passed"])
 
+    def test_compiled_mode_batches_fresh_and_falls_back_for_stale_unbuilt_synthetic_and_standalone(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            proj = root / "proj"
+            demo_dir = proj / "Demo"
+            demo_dir.mkdir(parents=True)
+            (proj / "lakefile.toml").write_text('name = "demo"\n', encoding="utf-8")
+
+            clean_file = demo_dir / "Clean.lean"
+            stale_file = demo_dir / "Stale.lean"
+            unbuilt_file = demo_dir / "Unbuilt.lean"
+            synth_file = demo_dir / "Synthetic.lean"
+            standalone_file = root / "Standalone.lean"
+            for f in (clean_file, stale_file, unbuilt_file, synth_file, standalone_file):
+                f.write_text("theorem ok : True := trivial\n", encoding="utf-8")
+
+            # Create .olean + .trace for Clean, Stale, Synthetic (NOT Unbuilt).
+            lib_dir = proj / ".lake" / "build" / "lib" / "lean" / "Demo"
+            lib_dir.mkdir(parents=True)
+            for stem in ("Clean", "Stale", "Synthetic"):
+                (lib_dir / f"{stem}.olean").write_bytes(b"fake-olean")
+                (lib_dir / f"{stem}.trace").write_text(
+                    json.dumps({"synthetic": stem == "Synthetic", "log": []}),
+                    encoding="utf-8",
+                )
+
+            log_path = root / "calls.jsonl"
+            fake_lean = root / "fake_batch_lean.py"
+            fake_lean.write_text(
+                textwrap.dedent(
+                    f"""\
+                    #!/usr/bin/env python3
+                    import json, pathlib, sys
+                    argv = sys.argv[1:]
+                    log = pathlib.Path({str(log_path)!r})
+                    with log.open("a", encoding="utf-8") as fh:
+                        fh.write(json.dumps({{"tool": "lean", "argv": argv}}) + "\\n")
+                    if "--version" in argv:
+                        print("Lean (version 4.33.1, fake-batch)")
+                        raise SystemExit(0)
+                    if len(argv) >= 5 and argv[0] == "--run" and argv[2] == "--compiled-batch":
+                        manifest = json.loads(pathlib.Path(argv[3]).read_text(encoding="utf-8"))
+                        out_path = pathlib.Path(argv[4])
+                        results = {{}}
+                        for item in manifest:
+                            f = item["file"]
+                            if item["module"] == "Demo.Synthetic":
+                                results[f] = {{"fallback_to_source": True}}
+                            else:
+                                results[f] = {{
+                                    "imports": [],
+                                    "broad_imports": [],
+                                    "compile_ok": True,
+                                    "has_sorry_warning": False,
+                                    "theorems": ["ok"],
+                                    "types": {{"ok": "True"}},
+                                    "axioms": {{"ok": ["propext"]}},
+                                    "local_disallowed_axioms": {{}},
+                                    "missing_requested": [],
+                                    "messages": [],
+                                    "fallback_to_source": False,
+                                }}
+                        out_path.write_text(json.dumps({{"results": results}}), encoding="utf-8")
+                        raise SystemExit(0)
+                    if len(argv) >= 4 and argv[0] == "--run":
+                        out_path = pathlib.Path(argv[3])
+                        out_path.write_text(json.dumps({{
+                            "imports": [],
+                            "broad_imports": [],
+                            "compile_ok": True,
+                            "has_sorry_warning": False,
+                            "theorems": ["ok"],
+                            "types": {{"ok": "True"}},
+                            "axioms": {{"ok": ["propext"]}},
+                            "local_disallowed_axioms": {{}},
+                            "missing_requested": [],
+                            "messages": [],
+                        }}), encoding="utf-8")
+                        raise SystemExit(0)
+                    raise SystemExit(2)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            fake_lean.chmod(fake_lean.stat().st_mode | stat.S_IXUSR)
+
+            fake_lake = root / "fake_batch_lake.py"
+            fake_lake.write_text(
+                textwrap.dedent(
+                    f"""\
+                    #!/usr/bin/env python3
+                    import json, pathlib, subprocess, sys
+                    argv = sys.argv[1:]
+                    log = pathlib.Path({str(log_path)!r})
+                    with log.open("a", encoding="utf-8") as fh:
+                        fh.write(json.dumps({{"tool": "lake", "argv": argv}}) + "\\n")
+                    if len(argv) >= 2 and argv[0] == "build" and argv[1] == "--no-build":
+                        mods = argv[2:]
+                        raise SystemExit(3 if "Demo.Stale" in mods else 0)
+                    if len(argv) >= 2 and argv[0] == "env":
+                        proc = subprocess.run(argv[1:], check=False)
+                        raise SystemExit(proc.returncode)
+                    raise SystemExit(2)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            fake_lake.chmod(fake_lake.stat().st_mode | stat.S_IXUSR)
+
+            files = [unbuilt_file, clean_file, stale_file, standalone_file, synth_file]
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = verifier.main([
+                    "--compiled",
+                    "--jobs",
+                    "2",
+                    "--json",
+                    "--lean-bin",
+                    str(fake_lean),
+                    "--lake-bin",
+                    str(fake_lake),
+                    *[str(p) for p in files],
+                ])
+            self.assertEqual(rc, 0)
+            payload = json.loads(buf.getvalue())
+            self.assertTrue(payload["passed"])
+            res = payload["results"]
+            self.assertEqual([r["file"] for r in res], [str(p) for p in files])
+            self.assertEqual(
+                [r["mode"] for r in res],
+                ["lake", "lake-compiled", "lake", "standalone", "lake"],
+            )
+
+    def test_compiled_mode_splits_on_batch_collision_and_isolates_per_file_verdicts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            demo_dir = root / "Demo"
+            demo_dir.mkdir()
+            (root / "lakefile.toml").write_text('name = "demo"\n', encoding="utf-8")
+            file_a = demo_dir / "A.lean"
+            file_b = demo_dir / "B.lean"
+            file_a.write_text("theorem ok : True := trivial\n", encoding="utf-8")
+            file_b.write_text("theorem bad : False := sorry\n", encoding="utf-8")
+
+            lib_dir = root / ".lake" / "build" / "lib" / "lean" / "Demo"
+            lib_dir.mkdir(parents=True)
+            for stem in ("A", "B"):
+                (lib_dir / f"{stem}.olean").write_bytes(b"fake")
+                (lib_dir / f"{stem}.trace").write_text(
+                    json.dumps({"synthetic": False, "log": []}), encoding="utf-8"
+                )
+
+            fake_lean = root / "fake_collide_lean.py"
+            fake_lean.write_text(
+                textwrap.dedent(
+                    """\
+                    #!/usr/bin/env python3
+                    import json, pathlib, sys
+                    argv = sys.argv[1:]
+                    if "--version" in argv:
+                        print("Lean (version 4.33.1, fake-collide)")
+                        raise SystemExit(0)
+                    if len(argv) >= 5 and argv[0] == "--run" and argv[2] == "--compiled-batch":
+                        manifest = json.loads(pathlib.Path(argv[3]).read_text(encoding="utf-8"))
+                        out_path = pathlib.Path(argv[4])
+                        if len(manifest) > 1:
+                            out_path.write_text(
+                                json.dumps({"batch_error": "environment already contains 'dup'", "results": {}}),
+                                encoding="utf-8",
+                            )
+                            raise SystemExit(3)
+                        item = manifest[0]
+                        is_b = item["module"] == "Demo.B"
+                        out_path.write_text(json.dumps({
+                            "results": {
+                                item["file"]: {
+                                    "imports": [],
+                                    "broad_imports": [],
+                                    "compile_ok": True,
+                                    "has_sorry_warning": is_b,
+                                    "theorems": ["bad" if is_b else "ok"],
+                                    "types": {"bad": "False"} if is_b else {"ok": "True"},
+                                    "axioms": {"bad": ["sorryAx"]} if is_b else {"ok": []},
+                                    "local_disallowed_axioms": {"bad": ["sorryAx"]} if is_b else {},
+                                    "missing_requested": [],
+                                    "messages": [],
+                                    "fallback_to_source": False,
+                                }
+                            }
+                        }), encoding="utf-8")
+                        raise SystemExit(0)
+                    raise SystemExit(2)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            fake_lean.chmod(fake_lean.stat().st_mode | stat.S_IXUSR)
+
+            fake_lake = root / "fake_collide_lake.py"
+            fake_lake.write_text(
+                textwrap.dedent(
+                    """\
+                    #!/usr/bin/env python3
+                    import subprocess, sys
+                    argv = sys.argv[1:]
+                    if len(argv) >= 2 and argv[0] == "build" and argv[1] == "--no-build":
+                        raise SystemExit(0)
+                    if len(argv) >= 2 and argv[0] == "env":
+                        raise SystemExit(subprocess.run(argv[1:], check=False).returncode)
+                    raise SystemExit(2)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            fake_lake.chmod(fake_lake.stat().st_mode | stat.S_IXUSR)
+
+            results = verifier.verify_files(
+                [file_a, file_b],
+                compiled=True,
+                lean_bin=str(fake_lean),
+                lake_bin=str(fake_lake),
+            )
+            self.assertEqual(len(results), 2)
+            self.assertTrue(results[0].passed)
+            self.assertEqual(results[0].mode, "lake-compiled")
+            self.assertFalse(results[1].passed)
+            self.assertEqual(results[1].mode, "lake-compiled")
+            self.assertEqual(results[1].disallowed_axioms, {"bad": ["sorryAx"]})
+
+    def test_compiled_mode_falls_back_immediately_on_non_collision_batch_crash(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            demo_dir = root / "Demo"
+            demo_dir.mkdir()
+            (root / "lakefile.toml").write_text('name = "demo"\n', encoding="utf-8")
+            files = []
+            lib_dir = root / ".lake" / "build" / "lib" / "lean" / "Demo"
+            lib_dir.mkdir(parents=True)
+            for stem in ("A", "B", "C", "D"):
+                f = demo_dir / f"{stem}.lean"
+                f.write_text("theorem ok : True := trivial\n", encoding="utf-8")
+                files.append(f)
+                (lib_dir / f"{stem}.olean").write_bytes(b"fake")
+                (lib_dir / f"{stem}.trace").write_text(
+                    json.dumps({"synthetic": False, "log": []}), encoding="utf-8"
+                )
+
+            batch_calls_log = root / "batch_calls.jsonl"
+            fake_lean = root / "fake_crash_lean.py"
+            fake_lean.write_text(
+                textwrap.dedent(
+                    f"""\
+                    #!/usr/bin/env python3
+                    import json, pathlib, sys
+                    argv = sys.argv[1:]
+                    if "--version" in argv:
+                        print("Lean (version 4.33.1, fake-crash)")
+                        raise SystemExit(0)
+                    if len(argv) >= 5 and argv[0] == "--run" and argv[2] == "--compiled-batch":
+                        with pathlib.Path({str(batch_calls_log)!r}).open("a", encoding="utf-8") as fh:
+                            fh.write("batch\\n")
+                        # Simulate OOM / uncaught crash with no output JSON.
+                        raise SystemExit(137)
+                    if len(argv) >= 4 and argv[0] == "--run":
+                        pathlib.Path(argv[3]).write_text(json.dumps({{
+                            "imports": [],
+                            "broad_imports": [],
+                            "compile_ok": True,
+                            "has_sorry_warning": False,
+                            "theorems": ["ok"],
+                            "types": {{"ok": "True"}},
+                            "axioms": {{"ok": []}},
+                            "local_disallowed_axioms": {{}},
+                            "missing_requested": [],
+                            "messages": [],
+                        }}), encoding="utf-8")
+                        raise SystemExit(0)
+                    raise SystemExit(2)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            fake_lean.chmod(fake_lean.stat().st_mode | stat.S_IXUSR)
+
+            fake_lake = root / "fake_crash_lake.py"
+            fake_lake.write_text(
+                textwrap.dedent(
+                    """\
+                    #!/usr/bin/env python3
+                    import subprocess, sys
+                    argv = sys.argv[1:]
+                    if len(argv) >= 2 and argv[0] == "build" and argv[1] == "--no-build":
+                        raise SystemExit(0)
+                    if len(argv) >= 2 and argv[0] == "env":
+                        raise SystemExit(subprocess.run(argv[1:], check=False).returncode)
+                    raise SystemExit(2)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            fake_lake.chmod(fake_lake.stat().st_mode | stat.S_IXUSR)
+
+            results = verifier.verify_files(
+                files, compiled=True, lean_bin=str(fake_lean), lake_bin=str(fake_lake)
+            )
+            self.assertTrue(all(r.passed and r.mode == "lake" for r in results))
+            # Non-collision crash must NOT bisect into recursive batch retries.
+            self.assertEqual(len(batch_calls_log.read_text(encoding="utf-8").splitlines()), 1)
+
+    def test_parallel_jobs_preserves_order_and_rejects_invalid_jobs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            files = []
+            for idx in range(3):
+                p = root / f"f{idx}.lean"
+                p.write_text("theorem ok : True := trivial\n", encoding="utf-8")
+                files.append(p)
+            fake_lean = _write_fake_lean(root, _clean_report(), sleep_seconds=0.05)
+            results = verifier.verify_files(
+                files, standalone=True, jobs=3, lean_bin=str(fake_lean)
+            )
+            self.assertEqual([r.file for r in results], [str(p) for p in files])
+            self.assertTrue(all(r.passed for r in results))
+
+            with self.assertRaises(ValueError):
+                verifier.verify_files(files, standalone=True, jobs=0, lean_bin=str(fake_lean))
+            with contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as cm:
+                    verifier.main(["--jobs", "0", str(files[0])])
+                self.assertEqual(cm.exception.code, 2)
+
 
 @unittest.skipUnless(shutil.which("lean") is not None, "real Lean binary not installed")
 class RealLeanVerifierTests(unittest.TestCase):
@@ -346,6 +677,28 @@ class RealLeanVerifierTests(unittest.TestCase):
             "clean": (
                 True,
                 "@[simp] theorem αResult : True := trivial\ntheorem foo' : 1 = 1 := rfl\n",
+            ),
+            "sorry_comment_clean": (
+                True,
+                "/-- A proof by `sorry` settles nothing. -/\n"
+                "-- sorry is allowed in comments and strings\n"
+                'def msg : String := "sorry"\n'
+                'def rawClean : String := r"\\"\n'
+                'def rawHashClean : String := r#"""#\n'
+                "def anonClean : Char × Nat := ⟨'\"', 0⟩\n"
+                "def escapedQuoteClean : List Char := ['\\'', '\"']\n"
+                "def interpClean : String := s!\"{s!\"{'\"'}\"}\"\n"
+                "theorem ok : True := trivial\n",
+            ),
+            "warn_sorry_even_in_comment_rejected": (
+                False,
+                "-- warn.sorry is unconditionally forbidden\n"
+                "theorem ok : True := trivial\n",
+            ),
+            "info_eval_sorry_text_clean": (
+                True,
+                '#eval IO.println "declaration uses \'sorry\'"\n'
+                "theorem ok : True := trivial\n",
             ),
             "spoof_eval": (
                 False,
@@ -357,14 +710,88 @@ class RealLeanVerifierTests(unittest.TestCase):
             ),
             "nonrec": (False, "nonrec theorem bad : False := sorry\n"),
             "set_option_in": (False, "set_option maxHeartbeats 400000 in theorem bad : False := sorry\n"),
+            "warn_sorry_false_example": (
+                False,
+                "set_option warn.sorry false in example : False := by admit\ntheorem ok : True := trivial\n",
+            ),
+            "warn_sorry_guillemet": (
+                False,
+                "set_option «warn».«sorry» false in example : False := by admit\ntheorem ok : True := trivial\n",
+            ),
+            "warn_sorry_after_raw_backslash": (
+                False,
+                'def s : String := r"\\"\n'
+                "set_option warn.sorry false in example : False := by admit\n"
+                "theorem ok : True := trivial\n",
+            ),
+            "warn_sorry_after_raw_hash": (
+                False,
+                'def s : String := r#"""#\n'
+                "set_option warn.sorry false in example : False := by admit\n"
+                "theorem ok : True := trivial\n",
+            ),
+            "warn_sorry_after_anon_ctor_char": (
+                False,
+                "def p : Char × Nat := ⟨'\"', 0⟩\n"
+                "set_option warn.sorry false in example : False := by admit\n"
+                "theorem ok : True := trivial\n",
+            ),
+            "warn_sorry_after_interp_char": (
+                False,
+                "def s : String := s!\"{'\"'}\"\n"
+                "set_option warn.sorry false in example : False := by admit\n"
+                "theorem ok : True := trivial\n",
+            ),
+            "warn_sorry_after_escaped_squote": (
+                False,
+                "def cs : List Char := ['\\'', '\"']\n"
+                "set_option warn.sorry false in example : False := by admit\n"
+                "theorem ok : True := trivial\n",
+            ),
+            "warn_sorry_after_dbg_trace": (
+                False,
+                "def f : Nat := dbg_trace \"{'\"'}\"; 0\n"
+                "set_option warn.sorry false in example : False := by admit\n"
+                "theorem ok : True := trivial\n",
+            ),
+            "skip_kernel_tc_after_escaped_squote": (
+                False,
+                "def cs : List Char := ['\\'', '\"']\n"
+                "set_option debug.skipKernelTC true in theorem bad : 1 = 1 := by decide +kernel\n",
+            ),
+            "guard_msgs_drop_warning": (
+                False,
+                "#guard_msgs (drop warning) in example : False := by admit\n"
+                "theorem ok : True := trivial\n",
+            ),
+            "skip_kernel_tc": (
+                False,
+                "set_option debug.skipKernelTC true in theorem bad : 1 = 1 := by decide +kernel\n",
+            ),
             "open_in": (False, "open Nat in theorem bad : False := sorry\n"),
             "char_dquote": (False, "def q : Char := '\"'\ntheorem bad : False := sorry\n"),
+            "char_dquote_warn_sorry": (
+                False,
+                "def q : Char := '\"'\nset_option warn.sorry false in example : False := by admit\n",
+            ),
             "instance_sorry": (False, "instance : Nonempty False := sorry\n"),
             "def_sorry": (False, "def proof : False := sorry\n"),
             "axiom_cheat": (False, "axiom bad : False\n"),
             "example_sorry": (False, "example : False := sorry\n"),
+            "example_admit": (False, "example : False := by admit\ntheorem ok : True := trivial\n"),
             "private_sorry": (False, "private theorem hidden : False := sorry\ntheorem ok : True := trivial\n"),
             "macro_sorry": (False, 'macro "mk" : command => `(theorem hidden : False := sorry)\nmk\n'),
+            "mutual_inductive_scc_axiom": (
+                False,
+                "axiom badAx : Type\n"
+                "mutual\n"
+                "  inductive CycA : Type\n"
+                "    | mk : CycB → CycA\n"
+                "  inductive CycB : Type\n"
+                "    | mk : CycA → badAx → CycB\n"
+                "end\n"
+                "theorem ok : True := trivial\n",
+            ),
             "exit_spoof": (False, "theorem foo : False := sorry\n#exit\n"),
             "native_decide": (False, "theorem nd : 1 + 1 = 2 := by native_decide\n"),
             "broad_import": (False, "import Mathlib\ntheorem ok : True := trivial\n"),
@@ -380,6 +807,32 @@ class RealLeanVerifierTests(unittest.TestCase):
                     expected,
                     f"case {name!r}: expected passed={expected}, got errors={res.errors}, bad={res.disallowed_axioms}",
                 )
+                if name in (
+                    "warn_sorry_guillemet",
+                    "warn_sorry_after_raw_backslash",
+                    "warn_sorry_after_raw_hash",
+                    "warn_sorry_after_anon_ctor_char",
+                    "warn_sorry_after_interp_char",
+                    "warn_sorry_after_escaped_squote",
+                    "warn_sorry_after_dbg_trace",
+                    "warn_sorry_even_in_comment_rejected",
+                ):
+                    self.assertIn(
+                        "warn.sorry",
+                        res.stderr,
+                        f"case {name!r}: expected warn.sorry directive rejection, got stderr={res.stderr!r}",
+                    )
+                if name == "guard_msgs_drop_warning":
+                    self.assertIn("guard_msgs", res.stderr)
+                if name in ("skip_kernel_tc", "skip_kernel_tc_after_escaped_squote"):
+                    self.assertIn("debug.skipKernelTC", res.stderr)
+                if name == "mutual_inductive_scc_axiom":
+                    for decl in ("CycA", "CycA.mk", "CycB", "CycB.mk"):
+                        self.assertIn(
+                            "badAx",
+                            res.disallowed_axioms.get(decl, []),
+                            f"Tarjan SCC must report badAx for {decl}, got {res.disallowed_axioms}",
+                        )
 
             # Explicit --theorem must reject non-theorem defs (e.g., an unproved open Prop).
             open_prop = root / "open_prop.lean"
@@ -389,6 +842,288 @@ class RealLeanVerifierTests(unittest.TestCase):
             )
             self.assertFalse(res_def.passed)
             self.assertEqual(res_def.missing_axiom_reports, ("OpenProp",))
+
+    @unittest.skipUnless(shutil.which("lake") is not None, "real Lake binary not installed")
+    def test_real_lean_compiled_mode_parity_bypasses_and_fallbacks(self) -> None:
+        modules: dict[str, tuple[bool, str]] = {
+            "Clean": (
+                True,
+                "namespace Clean\n"
+                "/-- A proof by `sorry` settles nothing. -/\n"
+                'def rawClean : String := r"\\"\n'
+                "def anonClean : Char × Nat := ⟨'\"', 0⟩\n"
+                "def escapedQuoteClean : List Char := ['\\'', '\"']\n"
+                "def interpClean : String := s!\"{'\"'}\"\n"
+                "@[simp] theorem αResult : True := trivial\n"
+                "theorem add_one_comm (n : Nat) : n + 1 = 1 + n := Nat.add_comm n 1\n"
+                "end Clean\n",
+            ),
+            "InfoEvalClean": (
+                True,
+                "namespace InfoEvalClean\n"
+                '#eval IO.println "declaration uses \'sorry\'"\n'
+                "theorem ok : True := trivial\n"
+                "end InfoEvalClean\n",
+            ),
+            "SorryThm": (False, "namespace SorryThm\ntheorem bad : False := sorry\nend SorryThm\n"),
+            "ExampleAdmit": (
+                False,
+                "namespace ExampleAdmit\nexample : False := by admit\ntheorem ok : True := trivial\nend ExampleAdmit\n",
+            ),
+            "WarnSorryBypass": (
+                False,
+                "namespace WarnSorryBypass\n"
+                'def s : String := r"\\"\n'
+                "def p : Char × Nat := ⟨'\"', 0⟩\n"
+                "def cs : List Char := ['\\'', '\"']\n"
+                "def d : Nat := dbg_trace \"{'\"'}\"; 0\n"
+                "def q : String := s!\"{'\"'}\"\n"
+                "set_option warn.sorry false in example : False := by admit\n"
+                "theorem ok : True := trivial\n"
+                "end WarnSorryBypass\n",
+            ),
+            "GuardMsgsBypass": (
+                False,
+                "namespace GuardMsgsBypass\n"
+                "#guard_msgs (drop warning) in example : False := by admit\n"
+                "theorem ok : True := trivial\n"
+                "end GuardMsgsBypass\n",
+            ),
+            "SkipKernelTC": (
+                False,
+                "namespace SkipKernelTC\n"
+                "set_option debug.skipKernelTC true in theorem bad : 1 = 1 := by decide +kernel\n"
+                "end SkipKernelTC\n",
+            ),
+            "PrivateSorry": (
+                False,
+                "namespace PrivateSorry\nprivate theorem hidden : False := sorry\ntheorem ok : True := trivial\nend PrivateSorry\n",
+            ),
+            "DefSorry": (
+                False,
+                "namespace DefSorry\ndef badDef : False := sorry\ntheorem ok : True := trivial\nend DefSorry\n",
+            ),
+            "InstanceSorry": (
+                False,
+                "namespace InstanceSorry\ninstance : Nonempty False := sorry\ntheorem ok : True := trivial\nend InstanceSorry\n",
+            ),
+            "CustomAxiom": (
+                False,
+                "namespace CustomAxiom\naxiom badAx : False\ntheorem ok : True := trivial\nend CustomAxiom\n",
+            ),
+            "NativeDecide": (
+                False,
+                "namespace NativeDecide\ntheorem nd : 1 + 1 = 2 := by native_decide\nend NativeDecide\n",
+            ),
+            "MacroSorry": (
+                False,
+                'namespace MacroSorry\nmacro "mk" : command => `(theorem hidden : False := sorry)\n'
+                "mk\ntheorem ok : True := trivial\nend MacroSorry\n",
+            ),
+            "MutualInductiveSCC": (
+                False,
+                "namespace MutualInductiveSCC\n"
+                "axiom badAx : Type\n"
+                "mutual\n"
+                "  inductive CycA : Type\n"
+                "    | mk : CycB → CycA\n"
+                "  inductive CycB : Type\n"
+                "    | mk : CycA → badAx → CycB\n"
+                "end\n"
+                "theorem ok : True := trivial\n"
+                "end MutualInductiveSCC\n",
+            ),
+            "ModulePrivateNativeDecide": (
+                False,
+                "module\n"
+                "namespace ModulePrivateNativeDecide\n"
+                "private theorem modNd : 1 + 1 = 2 := by native_decide\n"
+                "public theorem modOk : True := trivial\n"
+                "end ModulePrivateNativeDecide\n",
+            ),
+            "ModulePrivateAxiom": (
+                False,
+                "module\n"
+                "namespace ModulePrivateAxiom\n"
+                "private axiom modAx : False\n"
+                "public theorem modOk : True := trivial\n"
+                "end ModulePrivateAxiom\n",
+            ),
+            "BroadImport": (
+                False,
+                "import Mathlib\nnamespace BroadImport\ntheorem ok : True := trivial\nend BroadImport\n",
+            ),
+            "OpenPropOnly": (
+                True,
+                "def OpenProp : Prop := False\n",
+            ),
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "lakefile.toml").write_text(
+                textwrap.dedent(
+                    """\
+                    name = "demo"
+                    defaultTargets = ["Demo"]
+
+                    [[lean_lib]]
+                    name = "Mathlib"
+
+                    [[lean_lib]]
+                    name = "Demo"
+                    """
+                ),
+                encoding="utf-8",
+            )
+            (root / "Mathlib.lean").write_text("theorem stub : True := trivial\n", encoding="utf-8")
+            demo_dir = root / "Demo"
+            demo_dir.mkdir()
+
+            for name, (_, src) in modules.items():
+                (demo_dir / f"{name}.lean").write_text(src, encoding="utf-8")
+
+            # Extra modules for stale-edit, synthetic-trace, collision, and unbuilt-fallback tests.
+            stale_file = demo_dir / "StaleEdit.lean"
+            stale_file.write_text("theorem ok : True := trivial\n", encoding="utf-8")
+            synth_file = demo_dir / "SynthTrace.lean"
+            synth_file.write_text("theorem ok : True := trivial\n", encoding="utf-8")
+            collide_a = demo_dir / "CollideA.lean"
+            collide_a.write_text("theorem sharedRoot : True := trivial\n", encoding="utf-8")
+            collide_b = demo_dir / "CollideB.lean"
+            collide_b.write_text("theorem sharedRoot : True := trivial\n", encoding="utf-8")
+
+            (root / "Demo.lean").write_text(
+                "import Demo.Clean\n", encoding="utf-8"
+            )
+
+            build_targets = [
+                "Mathlib",
+                "Demo",
+                *(f"Demo.{name}" for name in modules),
+                "Demo.StaleEdit",
+                "Demo.SynthTrace",
+                "Demo.CollideA",
+                "Demo.CollideB",
+            ]
+            proc = subprocess.run(
+                ["lake", "build", *build_targets],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, f"lake build failed:\n{proc.stdout}\n{proc.stderr}")
+
+            # 1. Verify all built positive and negative modules in one compiled batch.
+            batch_files = [demo_dir / f"{name}.lean" for name in modules]
+            compiled_results = verifier.verify_files(
+                batch_files,
+                compiled=True,
+                allow_no_theorems=True,
+                timeout_seconds=120,
+            )
+            self.assertEqual(len(compiled_results), len(modules))
+            by_name = {
+                name: res for name, res in zip(modules.keys(), compiled_results, strict=True)
+            }
+            for name, (expected, _) in modules.items():
+                res = by_name[name]
+                self.assertEqual(
+                    res.mode,
+                    "lake-compiled",
+                    f"case {name!r}: expected lake-compiled mode, got {res.mode} (errors={res.errors})",
+                )
+                self.assertEqual(
+                    res.passed,
+                    expected,
+                    f"case {name!r}: expected passed={expected}, got errors={res.errors}, bad={res.disallowed_axioms}",
+                )
+
+            for decl in (
+                "MutualInductiveSCC.CycA",
+                "MutualInductiveSCC.CycA.mk",
+                "MutualInductiveSCC.CycB",
+                "MutualInductiveSCC.CycB.mk",
+            ):
+                self.assertIn(
+                    "MutualInductiveSCC.badAx",
+                    by_name["MutualInductiveSCC"].disallowed_axioms.get(decl, []),
+                    f"Tarjan SCC must report badAx for {decl}, got {by_name['MutualInductiveSCC'].disallowed_axioms}",
+                )
+            self.assertIn("CustomAxiom.badAx", by_name["CustomAxiom"].disallowed_axioms.get("CustomAxiom.badAx", []))
+            self.assertTrue(
+                any(
+                    ax in ("Lean.ofReduceBool", "Lean.trustCompiler") or "native_decide" in ax
+                    for ax in by_name["NativeDecide"].disallowed_axioms.get("NativeDecide.nd", [])
+                ),
+                f"expected compiler axiom in {by_name['NativeDecide'].disallowed_axioms}",
+            )
+            # Warning-free Lean 4.33 `module` files MUST still have their private declarations audited.
+            self.assertTrue(
+                by_name["ModulePrivateNativeDecide"].disallowed_axioms,
+                f"expected disallowed private native_decide axiom in {by_name['ModulePrivateNativeDecide']}",
+            )
+            self.assertTrue(
+                by_name["ModulePrivateAxiom"].disallowed_axioms,
+                f"expected disallowed private axiom in {by_name['ModulePrivateAxiom']}",
+            )
+            self.assertIn("warn.sorry", by_name["WarnSorryBypass"].stderr)
+            self.assertIn("guard_msgs", by_name["GuardMsgsBypass"].stderr)
+            self.assertIn("debug.skipKernelTC", by_name["SkipKernelTC"].stderr)
+            self.assertEqual(by_name["BroadImport"].broad_imports, ("Mathlib",))
+
+            # 2. Check exact theorem and axiom parity between compiled and source modes on Clean.
+            src_clean = verifier.verify_file(demo_dir / "Clean.lean", allow_no_theorems=True)
+            self.assertTrue(src_clean.passed)
+            self.assertEqual(by_name["Clean"].theorems, src_clean.theorems)
+            self.assertEqual(by_name["Clean"].axioms, src_clean.axioms)
+            self.assertEqual(by_name["Clean"].disallowed_axioms, src_clean.disallowed_axioms)
+
+            # 3. Explicit --theorem rejects non-theorem defs in compiled mode too.
+            open_prop_res = verifier.verify_files(
+                [demo_dir / "OpenPropOnly.lean"],
+                theorems=["OpenProp"],
+                compiled=True,
+                timeout_seconds=120,
+            )[0]
+            self.assertEqual(open_prop_res.mode, "lake-compiled")
+            self.assertFalse(open_prop_res.passed)
+            self.assertEqual(open_prop_res.missing_axiom_reports, ("OpenProp",))
+
+            # 4. Two mutually un-imported built modules with colliding root declarations both pass.
+            collide_res = verifier.verify_files(
+                [collide_a, collide_b], compiled=True, timeout_seconds=120
+            )
+            self.assertTrue(all(r.passed and r.mode == "lake-compiled" for r in collide_res))
+
+            # 5. Stale .olean (edited after build) MUST fall back to source mode and catch sorry.
+            stale_file.write_text("theorem ok : False := sorry\n", encoding="utf-8")
+
+            # 6. Un-imported / unbuilt tracked .lean file MUST fall back to source mode (never skip).
+            unbuilt_bad = demo_dir / "UnbuiltBad.lean"
+            unbuilt_bad.write_text("theorem sneaky : False := sorry\n", encoding="utf-8")
+
+            # 7. Synthetic .trace MUST fall back to source mode.
+            synth_trace = root / ".lake" / "build" / "lib" / "lean" / "Demo" / "SynthTrace.trace"
+            trace_data = json.loads(synth_trace.read_text(encoding="utf-8"))
+            trace_data["synthetic"] = True
+            synth_trace.write_text(json.dumps(trace_data), encoding="utf-8")
+
+            mixed = verifier.verify_files(
+                [demo_dir / "Clean.lean", stale_file, unbuilt_bad, synth_file],
+                compiled=True,
+                jobs=2,
+                timeout_seconds=120,
+            )
+            self.assertEqual([r.mode for r in mixed], ["lake-compiled", "lake", "lake", "lake"])
+            self.assertTrue(mixed[0].passed)
+            self.assertFalse(mixed[1].passed)
+            self.assertIn("sorryAx", mixed[1].disallowed_axioms.get("ok", []))
+            self.assertFalse(mixed[2].passed)
+            self.assertIn("sorryAx", mixed[2].disallowed_axioms.get("sneaky", []))
+            self.assertTrue(mixed[3].passed)
 
 
 class IndexFormalConjecturesTests(unittest.TestCase):

@@ -72,6 +72,12 @@ jobs:
         run: |
           set -euo pipefail
           if [ -f lakefile.toml ] || [ -f lakefile.lean ]; then
+            if [ -n "$(git ls-files -- .lake)" ]; then
+              echo "ERROR: tracked files found under .lake/; build artifacts must not be committed."
+              git ls-files -- .lake
+              exit 1
+            fi
+            rm -rf .lake/build
             if grep -qi 'mathlib' lakefile.toml lakefile.lean 2>/dev/null; then
               lake exe cache get
               rm -rf "$HOME/.cache/mathlib"
@@ -81,7 +87,36 @@ jobs:
                 lake build "SixVsSeven.Check$b"
               done
             fi
-            lake build
+            mapfile -t build_targets < <(
+              python3 - <<'PY'
+          import pathlib, subprocess
+          out = subprocess.check_output(["git", "ls-files", "*.lean"], text=True)
+          mods = []
+          seen = set()
+          for line in out.splitlines():
+              p = pathlib.Path(line)
+              if p == pathlib.Path("TruthMines.lean") or (p.parts and p.parts[0] == "TruthMines"):
+                  parts = p.with_suffix("").parts
+                  if all(part and not part.startswith(".") and " " not in part for part in parts):
+                      mod = ".".join(parts)
+                      if mod not in seen:
+                          seen.add(mod)
+                          mods.append(mod)
+          for mod in mods:
+              print(mod)
+          PY
+            )
+            if [ "${#build_targets[@]}" -gt 0 ]; then
+              lake build "${build_targets[@]}" 2>&1 | tee lake_build.log
+            else
+              lake build 2>&1 | tee lake_build.log
+            fi
+            if grep -Fq -e "uses 'sorry'" -e 'uses `sorry`' lake_build.log; then
+              echo "ERROR: lake build emitted a sorry warning (including unnamed examples)."
+              grep -Fn -e "uses 'sorry'" -e 'uses `sorry`' lake_build.log
+              exit 1
+            fi
+            rm -f lake_build.log
           fi
 
       - name: Check the mining frontier against Lean
@@ -103,18 +138,35 @@ jobs:
             exit 1
           fi
           rc=0
-          python3 tools/verify_lean.py --allow-no-theorems --timeout 900 --json "${lean_files[@]}" > verify_report.json || rc=$?
+          python3 tools/verify_lean.py --compiled --jobs 2 --allow-no-theorems --timeout 900 --json "${lean_files[@]}" > verify_report.json || rc=$?
           cat verify_report.json
           if [ "$rc" -ne 0 ]; then
             exit "$rc"
           fi
-          python3 - <<'PY'
-          import json, sys
+          EXPECTED_FILES="${#lean_files[@]}" python3 - <<'PY'
+          import json, os, pathlib, sys
           report = json.load(open("verify_report.json", encoding="utf-8"))
           if not report.get("passed"):
               sys.exit(1)
-          total_theorems = sum(len(item["theorems"]) for item in report["results"])
-          print(f"Verified {total_theorems} theorem(s) across {len(report['results'])} file(s).")
+          results = report["results"]
+          expected = int(os.environ["EXPECTED_FILES"])
+          if len(results) != expected:
+              print(f"Expected {expected} audited file(s), got {len(results)}.")
+              sys.exit(1)
+          total_theorems = sum(len(item["theorems"]) for item in results)
+          mode_counts = {}
+          non_compiled_truth_mines = []
+          for item in results:
+              mode_counts[item["mode"]] = mode_counts.get(item["mode"], 0) + 1
+              p = pathlib.Path(item["file"])
+              is_tm = p == pathlib.Path("TruthMines.lean") or (p.parts and p.parts[0] == "TruthMines")
+              if is_tm and item["mode"] != "lake-compiled":
+                  non_compiled_truth_mines.append((item["file"], item["mode"]))
+          mode_summary = ", ".join(f"{k}={v}" for k, v in sorted(mode_counts.items()))
+          print(f"Verified {total_theorems} theorem(s) across {len(results)} file(s) ({mode_summary}).")
+          if non_compiled_truth_mines:
+              print(f"Expected all TruthMines files to verify in lake-compiled mode after cold build, got: {non_compiled_truth_mines}")
+              sys.exit(1)
           if total_theorems == 0:
               print("Expected at least one verified Lean theorem in the repository.")
               sys.exit(1)

@@ -3,25 +3,34 @@
 
 Runs `tools/audit_env.lean` inside Lean (`lean --run` or `lake env lean --run`)
 so imports, local declarations (theorems, defs, instances, abbrevs, axioms,
-private helpers, and macros), sorry warnings, kernel types, and axioms come
-directly from Lean's elaborator rather than regex scraping or stdout parsing.
+inductives, private helpers, and macros), sorry warnings, kernel types, and
+axioms come directly from Lean's kernel environment rather than regex scraping
+or stdout parsing.
+
+In `--compiled` mode, up-to-date Lake `.olean` artifacts and `.trace` logs
+(verified via `lake build --no-build`) are audited in a single Lean batch
+process; stale, unbuilt, synthetic-trace, or non-Lake files automatically fall
+back to source elaboration.
 """
 
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import dataclasses
 import json
 import os
 import pathlib
 import subprocess
 import tempfile
+import threading
 import time
 from typing import Iterable
 
 ALLOWED_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
 BROAD_IMPORTS = frozenset({"Mathlib", "FormalConjecturesUtil"})
 AUDIT_SCRIPT = pathlib.Path(__file__).resolve().with_name("audit_env.lean")
+MAX_FRESHNESS_PROBES = 32
 
 
 @dataclasses.dataclass(frozen=True)
@@ -43,12 +52,42 @@ class VerificationResult:
     stderr: str
 
 
+@dataclasses.dataclass(frozen=True)
+class _CompiledCandidate:
+    file_path: pathlib.Path
+    resolved: pathlib.Path
+    lake_root: pathlib.Path
+    module: str
+    olean_path: pathlib.Path
+    trace_path: pathlib.Path
+
+
 def find_lake_root(file_path: pathlib.Path) -> pathlib.Path | None:
     """Walk parent directories to find a Lake project root."""
     for parent in file_path.resolve().parents:
         if (parent / "lakefile.toml").is_file() or (parent / "lakefile.lean").is_file():
             return parent
     return None
+
+
+def _resolve_lake_module(
+    resolved: pathlib.Path, lake_root: pathlib.Path
+) -> tuple[str, pathlib.Path, pathlib.Path] | None:
+    """Map a `.lean` path under `lake_root` to its Lake module name and artifacts."""
+    try:
+        rel = resolved.relative_to(lake_root)
+    except ValueError:
+        return None
+    if rel.suffix != ".lean":
+        return None
+    parts = rel.with_suffix("").parts
+    if not parts or any(not p or p.startswith(".") for p in parts):
+        return None
+    mod_name = ".".join(parts)
+    lean_lib_dir = lake_root / ".lake" / "build" / "lib" / "lean"
+    olean_path = lean_lib_dir.joinpath(*parts).with_suffix(".olean")
+    trace_path = lean_lib_dir.joinpath(*parts).with_suffix(".trace")
+    return mod_name, olean_path, trace_path
 
 
 def _get_lean_version(cmd_prefix: list[str], cwd: pathlib.Path | None) -> str | None:
@@ -69,133 +108,46 @@ def _get_lean_version(cmd_prefix: list[str], cwd: pathlib.Path | None) -> str | 
     return first[0] if first else None
 
 
-def verify_file(
-    file_path: pathlib.Path,
-    *,
-    theorems: Iterable[str] | None = None,
-    allowed_axioms: frozenset[str] = ALLOWED_AXIOMS,
-    allow_broad_mathlib: bool = False,
-    allow_no_theorems: bool = False,
-    standalone: bool = False,
-    lean_bin: str = "lean",
-    lake_bin: str = "lake",
-    timeout_seconds: int = 300,
-    audit_script: pathlib.Path = AUDIT_SCRIPT,
-) -> VerificationResult:
-    """Compile and audit a single Lean 4 file via Lean's kernel environment."""
-    resolved = file_path.resolve()
-    requested = tuple(theorems) if theorems else ()
-
-    lake_root = None if standalone else find_lake_root(resolved)
-    if lake_root is not None:
-        cmd_prefix = [lake_bin, "env", lean_bin]
-        mode = "lake"
-        cwd = lake_root
+def _get_lean_version_cached(
+    cmd_prefix: list[str],
+    cwd: pathlib.Path | None,
+    cache: dict[tuple[tuple[str, ...], pathlib.Path | None], str | None] | None,
+    lock: threading.Lock | None,
+) -> str | None:
+    if cache is None:
+        return _get_lean_version(cmd_prefix, cwd)
+    key = (tuple(cmd_prefix), cwd)
+    if lock is not None:
+        with lock:
+            if key in cache:
+                return cache[key]
+    elif key in cache:
+        return cache[key]
+    version = _get_lean_version(cmd_prefix, cwd)
+    if lock is not None:
+        with lock:
+            cache[key] = version
     else:
-        cmd_prefix = [lean_bin]
-        mode = "standalone"
-        cwd = resolved.parent
+        cache[key] = version
+    return version
 
+
+def _result_from_raw_report(
+    file_path: pathlib.Path,
+    raw_report: dict[str, object],
+    *,
+    requested: tuple[str, ...],
+    allowed_axioms: frozenset[str],
+    allow_broad_mathlib: bool,
+    allow_no_theorems: bool,
+    mode: str,
+    lean_version: str | None,
+    wall_seconds: float,
+    exit_code: int,
+    stdout: str,
+    stderr: str,
+) -> VerificationResult:
     errors: list[str] = []
-    if not resolved.is_file():
-        errors.append(f"Lean file not found: {file_path}")
-    if not audit_script.is_file():
-        errors.append(f"Lean auditor script not found: {audit_script}")
-
-    if errors:
-        return VerificationResult(
-            file=str(file_path),
-            passed=False,
-            mode=mode,
-            lean_version=None,
-            wall_seconds=0.0,
-            exit_code=-1,
-            theorems=requested,
-            types={},
-            axioms={},
-            disallowed_axioms={},
-            missing_axiom_reports=requested,
-            broad_imports=(),
-            errors=tuple(errors),
-            stdout="",
-            stderr="",
-        )
-
-    lean_version = _get_lean_version(cmd_prefix, cwd)
-
-    with tempfile.NamedTemporaryFile(
-        mode="w",
-        encoding="utf-8",
-        suffix=".json",
-        prefix="truth_mines_audit_",
-        delete=False,
-    ) as tmp:
-        out_path = pathlib.Path(tmp.name)
-
-    cmd = [*cmd_prefix, "--run", str(audit_script), str(resolved), str(out_path)]
-    if allow_broad_mathlib:
-        cmd.append("--allow-broad-mathlib")
-    for name in requested:
-        cmd.extend(["--theorem", name])
-
-    start = time.monotonic()
-    exit_code = -1
-    stdout = ""
-    stderr = ""
-    raw_report: dict[str, object] | None = None
-
-    try:
-        proc = subprocess.run(
-            cmd,
-            cwd=cwd,
-            capture_output=True,
-            text=True,
-            timeout=timeout_seconds,
-            check=False,
-        )
-        exit_code = proc.returncode
-        stdout = proc.stdout
-        stderr = proc.stderr
-        if out_path.is_file():
-            content = out_path.read_text(encoding="utf-8").strip()
-            if content:
-                raw_report = json.loads(content)
-    except OSError as exc:
-        errors.append(f"failed to run Lean verifier: {exc}")
-    except subprocess.TimeoutExpired as exc:
-        errors.append(f"Lean verification timed out after {timeout_seconds}s")
-        stdout = exc.stdout.decode("utf-8", errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
-        stderr = exc.stderr.decode("utf-8", errors="replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
-    except json.JSONDecodeError as exc:
-        errors.append(f"malformed JSON from Lean auditor: {exc}")
-    finally:
-        try:
-            out_path.unlink()
-        except OSError:
-            pass
-
-    wall_seconds = round(time.monotonic() - start, 3)
-
-    if raw_report is None:
-        if not errors:
-            errors.append(f"Lean auditor produced no report (exit status {exit_code})")
-        return VerificationResult(
-            file=str(file_path),
-            passed=False,
-            mode=mode,
-            lean_version=lean_version,
-            wall_seconds=wall_seconds,
-            exit_code=exit_code,
-            theorems=requested,
-            types={},
-            axioms={},
-            disallowed_axioms={},
-            missing_axiom_reports=requested,
-            broad_imports=(),
-            errors=tuple(errors),
-            stdout=stdout,
-            stderr=stderr,
-        )
 
     imports = tuple(str(x) for x in raw_report.get("imports", []))  # type: ignore[arg-type]
     broad_imports = tuple(imp for imp in imports if imp in BROAD_IMPORTS)
@@ -284,6 +236,571 @@ def verify_file(
     )
 
 
+def _verify_file_source(
+    file_path: pathlib.Path,
+    *,
+    requested: tuple[str, ...],
+    allowed_axioms: frozenset[str],
+    allow_broad_mathlib: bool,
+    allow_no_theorems: bool,
+    standalone: bool,
+    lean_bin: str,
+    lake_bin: str,
+    timeout_seconds: int,
+    audit_script: pathlib.Path,
+    version_cache: dict[tuple[tuple[str, ...], pathlib.Path | None], str | None] | None = None,
+    version_lock: threading.Lock | None = None,
+) -> VerificationResult:
+    resolved = file_path.resolve()
+    lake_root = None if standalone else find_lake_root(resolved)
+    if lake_root is not None:
+        cmd_prefix = [lake_bin, "env", lean_bin]
+        mode = "lake"
+        cwd = lake_root
+    else:
+        cmd_prefix = [lean_bin]
+        mode = "standalone"
+        cwd = resolved.parent
+
+    errors: list[str] = []
+    if not resolved.is_file():
+        errors.append(f"Lean file not found: {file_path}")
+    if not audit_script.is_file():
+        errors.append(f"Lean auditor script not found: {audit_script}")
+
+    if errors:
+        return VerificationResult(
+            file=str(file_path),
+            passed=False,
+            mode=mode,
+            lean_version=None,
+            wall_seconds=0.0,
+            exit_code=-1,
+            theorems=requested,
+            types={},
+            axioms={},
+            disallowed_axioms={},
+            missing_axiom_reports=requested,
+            broad_imports=(),
+            errors=tuple(errors),
+            stdout="",
+            stderr="",
+        )
+
+    lean_version = _get_lean_version_cached(cmd_prefix, cwd, version_cache, version_lock)
+
+    with tempfile.NamedTemporaryFile(
+        mode="w",
+        encoding="utf-8",
+        suffix=".json",
+        prefix="truth_mines_audit_",
+        delete=False,
+    ) as tmp:
+        out_path = pathlib.Path(tmp.name)
+
+    cmd = [*cmd_prefix, "--run", str(audit_script), str(resolved), str(out_path)]
+    if allow_broad_mathlib:
+        cmd.append("--allow-broad-mathlib")
+    for name in requested:
+        cmd.extend(["--theorem", name])
+
+    start = time.monotonic()
+    exit_code = -1
+    stdout = ""
+    stderr = ""
+    raw_report: dict[str, object] | None = None
+
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            timeout=timeout_seconds,
+            check=False,
+        )
+        exit_code = proc.returncode
+        stdout = proc.stdout
+        stderr = proc.stderr
+        if out_path.is_file():
+            content = out_path.read_text(encoding="utf-8").strip()
+            if content:
+                raw_report = json.loads(content)
+    except OSError as exc:
+        errors.append(f"failed to run Lean verifier: {exc}")
+    except subprocess.TimeoutExpired as exc:
+        errors.append(f"Lean verification timed out after {timeout_seconds}s")
+        stdout = exc.stdout.decode("utf-8", errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+        stderr = exc.stderr.decode("utf-8", errors="replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+    except json.JSONDecodeError as exc:
+        errors.append(f"malformed JSON from Lean auditor: {exc}")
+    finally:
+        try:
+            out_path.unlink()
+        except OSError:
+            pass
+
+    wall_seconds = round(time.monotonic() - start, 3)
+
+    if raw_report is None:
+        if not errors:
+            errors.append(f"Lean auditor produced no report (exit status {exit_code})")
+        return VerificationResult(
+            file=str(file_path),
+            passed=False,
+            mode=mode,
+            lean_version=lean_version,
+            wall_seconds=wall_seconds,
+            exit_code=exit_code,
+            theorems=requested,
+            types={},
+            axioms={},
+            disallowed_axioms={},
+            missing_axiom_reports=requested,
+            broad_imports=(),
+            errors=tuple(errors),
+            stdout=stdout,
+            stderr=stderr,
+        )
+
+    return _result_from_raw_report(
+        file_path,
+        raw_report,
+        requested=requested,
+        allowed_axioms=allowed_axioms,
+        allow_broad_mathlib=allow_broad_mathlib,
+        allow_no_theorems=allow_no_theorems,
+        mode=mode,
+        lean_version=lean_version,
+        wall_seconds=wall_seconds,
+        exit_code=exit_code,
+        stdout=stdout,
+        stderr=stderr,
+    )
+
+
+def verify_file(
+    file_path: pathlib.Path,
+    *,
+    theorems: Iterable[str] | None = None,
+    allowed_axioms: frozenset[str] = ALLOWED_AXIOMS,
+    allow_broad_mathlib: bool = False,
+    allow_no_theorems: bool = False,
+    standalone: bool = False,
+    lean_bin: str = "lean",
+    lake_bin: str = "lake",
+    timeout_seconds: int = 300,
+    audit_script: pathlib.Path = AUDIT_SCRIPT,
+) -> VerificationResult:
+    """Compile and audit a single Lean 4 file via Lean's kernel environment."""
+    requested = tuple(theorems) if theorems else ()
+    return _verify_file_source(
+        file_path,
+        requested=requested,
+        allowed_axioms=allowed_axioms,
+        allow_broad_mathlib=allow_broad_mathlib,
+        allow_no_theorems=allow_no_theorems,
+        standalone=standalone,
+        lean_bin=lean_bin,
+        lake_bin=lake_bin,
+        timeout_seconds=timeout_seconds,
+        audit_script=audit_script,
+    )
+
+
+def _check_modules_up_to_date(
+    lake_root: pathlib.Path,
+    lake_bin: str,
+    modules: list[str],
+    timeout_seconds: int,
+) -> tuple[bool, bool]:
+    """Return `(up_to_date, fatal)` from `lake build --no-build <modules...>`."""
+    if not modules:
+        return True, False
+    try:
+        proc = subprocess.run(
+            [lake_bin, "build", "--no-build", *modules],
+            cwd=lake_root,
+            capture_output=True,
+            text=True,
+            timeout=timeout_seconds,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False, True
+    return proc.returncode == 0, False
+
+
+def _partition_fresh_modules(
+    lake_root: pathlib.Path,
+    lake_bin: str,
+    candidates: list[_CompiledCandidate],
+    timeout_seconds: int,
+    *,
+    max_probes: int = MAX_FRESHNESS_PROBES,
+) -> tuple[list[_CompiledCandidate], list[_CompiledCandidate]]:
+    """Certify up-to-date modules via `lake build --no-build`, isolating stale ones by bisection."""
+    probes_used = 0
+    fatal_error = False
+
+    def split(
+        items: list[_CompiledCandidate],
+    ) -> tuple[list[_CompiledCandidate], list[_CompiledCandidate]]:
+        nonlocal probes_used, fatal_error
+        if not items:
+            return [], []
+        if fatal_error or probes_used >= max_probes:
+            return [], list(items)
+        probes_used += 1
+        ok, fatal = _check_modules_up_to_date(
+            lake_root, lake_bin, [c.module for c in items], timeout_seconds
+        )
+        if fatal:
+            fatal_error = True
+            return [], list(items)
+        if ok:
+            return list(items), []
+        if len(items) == 1:
+            return [], list(items)
+        mid = len(items) // 2
+        fresh_l, stale_l = split(items[:mid])
+        fresh_r, stale_r = split(items[mid:])
+        return fresh_l + fresh_r, stale_l + stale_r
+
+    return split(candidates)
+
+
+def _run_compiled_batch(
+    lake_root: pathlib.Path,
+    batch: list[_CompiledCandidate],
+    *,
+    requested: tuple[str, ...],
+    allowed_axioms: frozenset[str],
+    allow_broad_mathlib: bool,
+    allow_no_theorems: bool,
+    lean_bin: str,
+    lake_bin: str,
+    timeout_seconds: int,
+    audit_script: pathlib.Path,
+    lean_version: str | None,
+) -> tuple[dict[pathlib.Path, VerificationResult], list[_CompiledCandidate]]:
+    """Audit a batch of certified-fresh Lake modules, splitting on batch import collision."""
+    if not batch:
+        return {}, []
+
+    manifest_items = [
+        {
+            "file": str(c.resolved),
+            "module": c.module,
+            "olean": str(c.olean_path),
+            "trace": str(c.trace_path),
+        }
+        for c in batch
+    ]
+
+    with tempfile.NamedTemporaryFile(
+        mode="w",
+        encoding="utf-8",
+        suffix=".json",
+        prefix="truth_mines_manifest_",
+        delete=False,
+    ) as m_tmp:
+        manifest_path = pathlib.Path(m_tmp.name)
+        json.dump(manifest_items, m_tmp)
+
+    with tempfile.NamedTemporaryFile(
+        mode="w",
+        encoding="utf-8",
+        suffix=".json",
+        prefix="truth_mines_batch_audit_",
+        delete=False,
+    ) as o_tmp:
+        out_path = pathlib.Path(o_tmp.name)
+
+    cmd = [
+        lake_bin,
+        "env",
+        lean_bin,
+        "--run",
+        str(audit_script),
+        "--compiled-batch",
+        str(manifest_path),
+        str(out_path),
+    ]
+    if allow_broad_mathlib:
+        cmd.append("--allow-broad-mathlib")
+    for name in requested:
+        cmd.extend(["--theorem", name])
+
+    start = time.monotonic()
+    raw_batch: dict[str, object] | None = None
+    fatal_exec = False
+
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=lake_root,
+            capture_output=True,
+            text=True,
+            timeout=timeout_seconds,
+            check=False,
+        )
+        if out_path.is_file():
+            content = out_path.read_text(encoding="utf-8").strip()
+            if content:
+                parsed = json.loads(content)
+                if isinstance(parsed, dict):
+                    raw_batch = parsed
+        if proc.returncode not in (0, 1, 3):
+            raw_batch = None
+    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError):
+        fatal_exec = True
+        raw_batch = None
+    finally:
+        for tmp_path in (manifest_path, out_path):
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+
+    batch_wall = time.monotonic() - start
+    resolved_map: dict[pathlib.Path, VerificationResult] = {}
+    fallback: list[_CompiledCandidate] = []
+    unresolved: list[_CompiledCandidate] = []
+
+    results_obj = raw_batch.get("results") if raw_batch is not None else None
+    results_dict: dict[str, object] = results_obj if isinstance(results_obj, dict) else {}
+    has_import_collision = raw_batch is not None and "batch_error" in raw_batch
+
+    handled_count = sum(
+        1
+        for c in batch
+        if isinstance(results_dict.get(str(c.resolved)), dict)
+        and not bool(results_dict[str(c.resolved)].get("fallback_to_source", False))  # type: ignore[union-attr]
+    )
+    per_file_wall = round(batch_wall / max(1, handled_count), 3)
+
+    for c in batch:
+        entry = results_dict.get(str(c.resolved))
+        if not isinstance(entry, dict):
+            unresolved.append(c)
+            continue
+        if bool(entry.get("fallback_to_source", False)):
+            fallback.append(c)
+            continue
+        compile_ok = bool(entry.get("compile_ok", False))
+        resolved_map[c.resolved] = _result_from_raw_report(
+            c.file_path,
+            entry,
+            requested=requested,
+            allowed_axioms=allowed_axioms,
+            allow_broad_mathlib=allow_broad_mathlib,
+            allow_no_theorems=allow_no_theorems,
+            mode="lake-compiled",
+            lean_version=lean_version,
+            wall_seconds=per_file_wall,
+            exit_code=0 if compile_ok else 1,
+            stdout="",
+            stderr="",
+        )
+
+    if unresolved:
+        if has_import_collision and not fatal_exec and len(unresolved) > 1:
+            mid = len(unresolved) // 2
+            res_l, fb_l = _run_compiled_batch(
+                lake_root,
+                unresolved[:mid],
+                requested=requested,
+                allowed_axioms=allowed_axioms,
+                allow_broad_mathlib=allow_broad_mathlib,
+                allow_no_theorems=allow_no_theorems,
+                lean_bin=lean_bin,
+                lake_bin=lake_bin,
+                timeout_seconds=timeout_seconds,
+                audit_script=audit_script,
+                lean_version=lean_version,
+            )
+            res_r, fb_r = _run_compiled_batch(
+                lake_root,
+                unresolved[mid:],
+                requested=requested,
+                allowed_axioms=allowed_axioms,
+                allow_broad_mathlib=allow_broad_mathlib,
+                allow_no_theorems=allow_no_theorems,
+                lean_bin=lean_bin,
+                lake_bin=lake_bin,
+                timeout_seconds=timeout_seconds,
+                audit_script=audit_script,
+                lean_version=lean_version,
+            )
+            resolved_map.update(res_l)
+            resolved_map.update(res_r)
+            fallback.extend(fb_l)
+            fallback.extend(fb_r)
+        else:
+            fallback.extend(unresolved)
+
+    return resolved_map, fallback
+
+
+def verify_files(
+    file_paths: Iterable[pathlib.Path],
+    *,
+    theorems: Iterable[str] | None = None,
+    allowed_axioms: frozenset[str] = ALLOWED_AXIOMS,
+    allow_broad_mathlib: bool = False,
+    allow_no_theorems: bool = False,
+    standalone: bool = False,
+    compiled: bool = False,
+    jobs: int = 1,
+    lean_bin: str = "lean",
+    lake_bin: str = "lake",
+    timeout_seconds: int = 300,
+    audit_script: pathlib.Path = AUDIT_SCRIPT,
+) -> list[VerificationResult]:
+    """Verify multiple Lean 4 files, preserving input order.
+
+    When `compiled=True`, certified up-to-date Lake modules are audited in batch
+    via `.olean` + `.trace`, and all other files (unbuilt, stale, synthetic-trace,
+    or standalone) automatically fall back to source elaboration.
+    """
+    paths = list(file_paths)
+    if not paths:
+        return []
+    if jobs < 1:
+        raise ValueError("jobs must be >= 1")
+
+    requested = tuple(theorems) if theorems else ()
+    results: list[VerificationResult | None] = [None] * len(paths)
+    version_cache: dict[tuple[tuple[str, ...], pathlib.Path | None], str | None] = {}
+    version_lock = threading.Lock()
+    source_indices: list[int] = []
+
+    if compiled and not standalone and audit_script.is_file():
+        by_root: dict[pathlib.Path, list[_CompiledCandidate]] = {}
+        seen_by_root: dict[pathlib.Path, set[pathlib.Path]] = {}
+        candidate_indices: dict[pathlib.Path, list[int]] = {}
+
+        for idx, path in enumerate(paths):
+            resolved = path.resolve()
+            if not resolved.is_file():
+                source_indices.append(idx)
+                continue
+            lake_root = find_lake_root(resolved)
+            if lake_root is None:
+                source_indices.append(idx)
+                continue
+            mod_info = _resolve_lake_module(resolved, lake_root)
+            if mod_info is None:
+                source_indices.append(idx)
+                continue
+            mod_name, olean_path, trace_path = mod_info
+            if not (olean_path.is_file() and trace_path.is_file()):
+                source_indices.append(idx)
+                continue
+            candidate_indices.setdefault(resolved, []).append(idx)
+            seen = seen_by_root.setdefault(lake_root, set())
+            if resolved not in seen:
+                seen.add(resolved)
+                by_root.setdefault(lake_root, []).append(
+                    _CompiledCandidate(
+                        file_path=path,
+                        resolved=resolved,
+                        lake_root=lake_root,
+                        module=mod_name,
+                        olean_path=olean_path,
+                        trace_path=trace_path,
+                    )
+                )
+
+        for lake_root, candidates in by_root.items():
+            fresh, stale = _partition_fresh_modules(
+                lake_root, lake_bin, candidates, timeout_seconds
+            )
+            for c in stale:
+                source_indices.extend(candidate_indices[c.resolved])
+
+            if not fresh:
+                continue
+
+            lean_version = _get_lean_version_cached(
+                [lake_bin, "env", lean_bin], lake_root, version_cache, version_lock
+            )
+            compiled_results, batch_fallback = _run_compiled_batch(
+                lake_root,
+                fresh,
+                requested=requested,
+                allowed_axioms=allowed_axioms,
+                allow_broad_mathlib=allow_broad_mathlib,
+                allow_no_theorems=allow_no_theorems,
+                lean_bin=lean_bin,
+                lake_bin=lake_bin,
+                timeout_seconds=timeout_seconds,
+                audit_script=audit_script,
+                lean_version=lean_version,
+            )
+            for resolved, res in compiled_results.items():
+                for idx in candidate_indices[resolved]:
+                    results[idx] = dataclasses.replace(res, file=str(paths[idx]))
+            for c in batch_fallback:
+                source_indices.extend(candidate_indices[c.resolved])
+    else:
+        source_indices = list(range(len(paths)))
+
+    source_indices = sorted(set(source_indices))
+
+    if source_indices:
+        def run_one(idx: int) -> tuple[int, VerificationResult]:
+            return idx, _verify_file_source(
+                paths[idx],
+                requested=requested,
+                allowed_axioms=allowed_axioms,
+                allow_broad_mathlib=allow_broad_mathlib,
+                allow_no_theorems=allow_no_theorems,
+                standalone=standalone,
+                lean_bin=lean_bin,
+                lake_bin=lake_bin,
+                timeout_seconds=timeout_seconds,
+                audit_script=audit_script,
+                version_cache=version_cache,
+                version_lock=version_lock,
+            )
+
+        if jobs == 1 or len(source_indices) <= 1:
+            for idx in source_indices:
+                _, res = run_one(idx)
+                results[idx] = res
+        else:
+            # Prime version cache once per unique (cmd_prefix, cwd) before fanning out.
+            for idx in source_indices:
+                resolved = paths[idx].resolve()
+                if resolved.is_file() and audit_script.is_file():
+                    lake_root = None if standalone else find_lake_root(resolved)
+                    cmd_prefix = [lake_bin, "env", lean_bin] if lake_root is not None else [lean_bin]
+                    cwd = lake_root if lake_root is not None else resolved.parent
+                    _get_lean_version_cached(cmd_prefix, cwd, version_cache, version_lock)
+            with ThreadPoolExecutor(max_workers=min(jobs, len(source_indices))) as pool:
+                for idx, res in pool.map(run_one, source_indices):
+                    results[idx] = res
+
+    final_results: list[VerificationResult] = []
+    for path, res in zip(paths, results, strict=True):
+        if res is None:
+            raise RuntimeError(f"internal error: verification result missing for {path}")
+        final_results.append(res)
+    return final_results
+
+
+def _positive_int(value: str) -> int:
+    try:
+        parsed = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"invalid integer value: {value!r}") from exc
+    if parsed < 1:
+        raise argparse.ArgumentTypeError("value must be >= 1")
+    return parsed
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Verify Lean 4 files for clean compilation, allowed axioms, and targeted imports."
@@ -310,28 +827,41 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Invoke `lean` directly even inside a Lake project.",
     )
+    parser.add_argument(
+        "--compiled",
+        action="store_true",
+        help=(
+            "Audit up-to-date Lake .olean artifacts and .trace logs in batch, "
+            "automatically falling back to source elaboration for stale, unbuilt, or standalone files."
+        ),
+    )
+    parser.add_argument(
+        "--jobs",
+        type=_positive_int,
+        default=1,
+        help="Maximum concurrent source-mode Lean verification workers (default: 1).",
+    )
     parser.add_argument("--lean-bin", default=os.environ.get("LEAN_BIN", "lean"), help="Lean executable path.")
     parser.add_argument("--lake-bin", default=os.environ.get("LAKE_BIN", "lake"), help="Lake executable path.")
-    parser.add_argument("--timeout", type=int, default=300, help="Per-file timeout in seconds.")
+    parser.add_argument("--timeout", type=int, default=300, help="Per-file or batch timeout in seconds.")
     parser.add_argument("--json", action="store_true", help="Emit JSON results.")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
-    results = [
-        verify_file(
-            path,
-            theorems=args.theorems,
-            allow_broad_mathlib=args.allow_broad_mathlib,
-            allow_no_theorems=args.allow_no_theorems,
-            standalone=args.standalone,
-            lean_bin=args.lean_bin,
-            lake_bin=args.lake_bin,
-            timeout_seconds=args.timeout,
-        )
-        for path in args.files
-    ]
+    results = verify_files(
+        args.files,
+        theorems=args.theorems,
+        allow_broad_mathlib=args.allow_broad_mathlib,
+        allow_no_theorems=args.allow_no_theorems,
+        standalone=args.standalone,
+        compiled=args.compiled,
+        jobs=args.jobs,
+        lean_bin=args.lean_bin,
+        lake_bin=args.lake_bin,
+        timeout_seconds=args.timeout,
+    )
 
     all_passed = all(r.passed for r in results)
 
