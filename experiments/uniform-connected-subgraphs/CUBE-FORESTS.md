@@ -79,6 +79,8 @@ The four orbits in the table exhaust the pairs. The first script checks that the
 
 ## Bounding ratios at every scale
 
+The following three sections give separate certificates for restricted activities. The Gram certificate above handles arbitrary positive activities on the skew pair.
+
 Write \(x_g=s y_g\) for the background activities, with \(s=\min_g x_g\). Write \(\Delta_k(y)\) for the part of total degree \(k\), so that
 
 \[
