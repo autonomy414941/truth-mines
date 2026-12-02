@@ -1438,6 +1438,11 @@ def _validate_code_weight_report(
             raise ValueError(f"{name} support count mismatch at weight {wt}")
         if support_count_map[wt] < 1 or support_count_map[wt] > code_c:
             raise ValueError(f"{name} support count out of range at weight {wt}")
+        if wt == min_dist and support_count_map[wt] != code_c:
+            raise ValueError(
+                f"{name} minimum-weight support count ({support_count_map[wt]}) "
+                f"must equal projective codeword count ({code_c})"
+            )
 
     return (dim, full_counts)
 

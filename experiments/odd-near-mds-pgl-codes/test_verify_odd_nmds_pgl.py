@@ -284,11 +284,12 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
         self.assertEqual(des.nontrivial_four_design_count, 0)
 
         # MacWilliams identity passes on true reports, returns False on a
-        # consistent non-dual weight distribution, and raises on inconsistent totals.
+        # consistent non-dual weight distribution, and raises on inconsistent totals
+        # or minimum-weight support/codeword count mismatches.
         self.assertTrue(mod.verify_macwilliams_identity(des.code_report, des.dual_report))
         shifted_counts = dict(des.dual_report.codeword_counts_by_weight)
-        shifted_counts[6] += 1
         shifted_counts[8] -= 1
+        shifted_counts[9] += 1
         shifted_dual = mod.CodeWeightReport(
             dimension=des.dual_report.dimension,
             projective_count=des.dual_report.projective_count,
@@ -298,6 +299,19 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
             supports_by_weight=des.dual_report.supports_by_weight,
         )
         self.assertFalse(mod.verify_macwilliams_identity(des.code_report, shifted_dual))
+        min_wt_mismatch_counts = dict(des.dual_report.codeword_counts_by_weight)
+        min_wt_mismatch_counts[6] += 1
+        min_wt_mismatch_counts[8] -= 1
+        min_wt_mismatch_dual = mod.CodeWeightReport(
+            dimension=des.dual_report.dimension,
+            projective_count=des.dual_report.projective_count,
+            min_distance=des.dual_report.min_distance,
+            codeword_counts_by_weight=min_wt_mismatch_counts,
+            support_counts_by_weight=des.dual_report.support_counts_by_weight,
+            supports_by_weight=des.dual_report.supports_by_weight,
+        )
+        with self.assertRaises(ValueError):
+            mod.verify_macwilliams_identity(des.code_report, min_wt_mismatch_dual)
         inconsistent_counts = dict(des.dual_report.codeword_counts_by_weight)
         inconsistent_counts[6] += 1
         inconsistent_dual = mod.CodeWeightReport(
