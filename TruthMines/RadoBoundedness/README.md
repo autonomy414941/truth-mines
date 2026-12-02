@@ -19,6 +19,10 @@ formalized here), this narrows the known range for the sharp homogeneous three-v
 from `[4, 24]` (previously `[4, 16]`) to **`[4, 12]`**, with no small-case enumeration or
 brute-force search. (Fox–Kleitman's Problem 1 concerns the general threshold `k(1, 3) ∈ [4, 36]`
 including inhomogeneous equations, whose upper bound `36` from their Theorem 3(1) is unchanged.)
+A computation with checked certificates, outside Lean, raises the lower end to 5: the equation
+`3x + 6y = 11z` is 4-regular
+([experiments/rado-three-variable-lower](../../experiments/rado-three-variable-lower/README.md)),
+so the range is `[5, 12]`.
 
 Moreover (as an unformalized heuristic remark within the linear prime-by-prime large-valuation
 framework), `M = 12` is the exact degree-balance cutoff for prime-product inequalities of the form
@@ -179,9 +183,10 @@ theorem minColours_three_six_eleven_le_five : minColours ![3, 6, -11] ≤ 5
 Write `n = 11 ^ v * u` with `11 ∤ u` and colour `n` by the class of `u` modulo 11 up to sign. In a
 solution the least of the 11-adic valuations of `3x`, `6y` and `11z` is attained at least twice, and
 the four congruences that can result have no solution within one class; Lean's kernel checks them
-for all residues (`decide +kernel`). This file proves only the upper bound. Whether four colours
-suffice for this equation is the subject of the computation in
-[experiments/rado-three-variable-lower](../../experiments/rado-three-variable-lower/README.md).
+for all residues (`decide +kernel`). This file proves only the upper bound. The matching lower
+bound, that four colours do not suffice, is a computation with checked certificates in
+[experiments/rado-three-variable-lower](../../experiments/rado-three-variable-lower/README.md); it
+is not proved in Lean.
 
 ## Scope and Prior-Art Check
 
@@ -193,10 +198,12 @@ suffice for this equation is the subject of the computation in
   rationals), whereas the logarithmic colourings in `ArchimedeanColoring.lean` colour `ℕ_{>0}`,
   matching `Green21.minColours`. For coefficients of absolute value at most 8, four colours suffice
   (`RadoThreeVariableFourColoursCoeffEight`), so no such equation is 4-regular.
-- **What remains open**: Determining the exact sharp homogeneous bound in `[4, 12]` asked in
-  `Green21.green_21.variants.fox_kleitman_sharp`, including whether any non-Rado homogeneous
-  3-variable equation is 4-regular (`minColours a ≥ 5`, `RadoThreeVariableFourRegularExists`) and
-  whether `minColours a ≤ 11` holds universally (`RadoThreeVariableBoundEleven`). The lower bound
+- **What remains open**: Determining the exact sharp homogeneous bound asked in
+  `Green21.green_21.variants.fox_kleitman_sharp`. It lies in `[5, 12]`: the lower end comes from
+  the certified computation for `3x + 6y = 11z`, which is not formalized, so within Lean the
+  question `RadoThreeVariableFourRegularExists` (`minColours a ≥ 5` for some non-Rado triple) stays
+  registered as open. Whether `minColours a ≤ 11` holds universally (`RadoThreeVariableBoundEleven`)
+  is open. The lower bound
   `4` is cited from Fox–Kleitman (2006, Section 1, citing Guy 1994, E14) and is not formalized in
   Lean here. Fox–Kleitman's Problem 1 concerns the general threshold `k(1, 3) ∈ [4, 36]` including
   inhomogeneous equations, whose upper bound `36` is unchanged.

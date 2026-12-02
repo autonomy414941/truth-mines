@@ -15,6 +15,8 @@ with `python-sat`, CaDiCaL, and `lrat-check` from drat-trim.
 | `export.py` | Writes the split nodes (`tree.txt`) and the cubes the solver closed (`leaves.txt`). |
 | `treecheck.c` | Checks, with its own unit propagation, that the leaves cover every colouring: at each split node every colour that was not kept is refuted by unit propagation. |
 | `certify.py` | For every leaf, CaDiCaL writes an LRAT proof and `lrat-check` checks it. |
+| `cert_summary.py` | Checks that every leaf has a verified record in the files written by `certify.py`. |
+| `check_colouring.py` | Tests a colouring of $\{1,\dots,N\}$, given as a string of digits, against every solution. |
 | `stop.sh` | Stops a `cnc.py` run on a machine. |
 | `stop_cert.sh` | Stops a `certify.py` run on a machine. |
 

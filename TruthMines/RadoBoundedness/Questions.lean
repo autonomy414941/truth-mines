@@ -72,7 +72,9 @@ non-regular homogeneous 3-variable linear equation that is 4-regular over `ℕ_{
 Fox and Kleitman (2006, Section 1, citing Guy 1994, E14) note that `x + 2y - 5z = 0` is 3-regular
 (not formalized here), while `radoThreeVariableBoundTwelve_proved` gives `minColours a ≤ 12` for
 all non-Rado triples and `radoThreeVariableFourColoursCoeffEight_proved` gives `minColours a ≤ 4`
-when every coefficient has absolute value at most 8. -/
+when every coefficient has absolute value at most 8. A cube-and-conquer computation with LRAT
+certificates (`experiments/rado-three-variable-lower`, December 2026) answers yes for
+`![3, 6, -11]`; that answer is not proved in Lean, so the statement stays registered as open. -/
 @[open_question, search_keys "fox_kleitman_sharp" "Green 21" "Rado boundedness"]
 def RadoThreeVariableFourRegularExists : Prop :=
   ∃ a : Fin 3 → ℤ, ¬ RadoCondition a ∧ 5 ≤ minColours a

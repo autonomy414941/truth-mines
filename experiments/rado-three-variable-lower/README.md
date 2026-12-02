@@ -8,14 +8,38 @@ $a,b,c$ is regular exactly when $a=c$, $b=c$ or $a+b=c$.
 Fox and Kleitman proved that 24 colours always suffice for a non-regular
 equation in three variables. [TruthMines/RadoBoundedness](../../TruthMines/RadoBoundedness/README.md)
 lowers 24 to 12. From below, the equation $x+2y=5z$ is 3-regular, so some
-equation needs 4 colours. Whether any non-regular equation in three variables
-is 4-regular is open: Chang, De Loera and Wesley ([arXiv:2210.03262][cdw],
-2022) write that no example is known. They show that no non-regular equation
-with $1\le a,b,c\le 5$ is 4-regular.
+equation needs 4 colours. Chang, De Loera and Wesley ([arXiv:2210.03262][cdw],
+2022) write that no non-regular equation in three variables is known to be
+4-regular, and they show that none with $1\le a,b,c\le 5$ is.
 
-This folder extends that range and lists the equations that resist.
+This folder gives one: **$3x+6y=11z$ is 4-regular.** It needs exactly five
+colours, so the number of colours that suffices for every non-regular equation
+in three variables lies between 5 and 12. The folder also extends the range of
+equations known not to be 4-regular and lists the ones that are undecided.
 
 ## Result
+
+### One equation needs five colours
+
+- Every 4-colouring of $\{1,\dots,2662\}$ has a monochromatic solution of
+  $3x+6y=11z$. This is a computer proof: a cube-and-conquer run whose case
+  split is checked by a separate program and whose 4,243 cases each have an
+  LRAT proof accepted by a proof checker. The
+  [section below](#cube-and-conquer-on-3x6y11z) says what was checked and by
+  what.
+- $\{1,\dots,2661\}$ has a 4-colouring without one
+  ([cnc/3-6-11-2662/colouring_2661.txt](cnc/3-6-11-2662/colouring_2661.txt);
+  `cnc/check_colouring.py` tests all 643,721 solutions). So the 4-colour Rado
+  number of this equation is 2662.
+- The positive integers have a 5-colouring without one: colour $n$ by the last
+  non-zero digit in base 11, up to sign. Lean proves this as
+  `minColours ![3, 6, -11] ≤ 5` in
+  [TruthMines/RadoBoundedness/FiveColours](../../TruthMines/RadoBoundedness/FiveColours/ThreeSixEleven.lean).
+
+The lower bound is not proved in Lean. It rests on the programs and checkers
+named in the section below.
+
+### Equations that are not 4-regular
 
 Take all equations $ax+by=cz$ with $1\le a\le b\le 20$, $1\le c\le 20$,
 $\gcd(a,b,c)=1$ that are not regular. There are 3,181.
@@ -26,10 +50,10 @@ $\gcd(a,b,c)=1$ that are not regular. There are 3,181.
 - **No non-regular equation with coefficients at most 8 is 4-regular** (187
   equations). With coefficients at most 10, the only equation without a
   certificate is $7x+8y=9z$.
-- 28 equations have no certificate. The six with coefficients at most 12 are
-  $7x+8y=9z$, $x+7y=11z$, $x+8y=11z$, $3x+6y=11z$, $7x+11y=8z$ and
-  $4x+12y=7z$. They are the candidates for a 4-regular equation, and equally
-  for a colouring of a kind not tried here.
+- 28 equations have no certificate. One of them, $3x+6y=11z$, is 4-regular.
+  The other 27 are undecided: each may be 4-regular, or have a colouring of a
+  kind not tried here. The five with coefficients at most 12 are $7x+8y=9z$,
+  $x+7y=11z$, $x+8y=11z$, $7x+11y=8z$ and $4x+12y=7z$.
 
 Lean checks the result for coefficients at most 8:
 `avoidsColoring_four_of_coeff_le_eight` in
@@ -139,7 +163,8 @@ beyond that point is not known.
 ### A SAT campaign on four of them
 
 A second search looked at $7x+8y=9z$, $x+7y=11z$, $3x+6y=11z$ and $x+8y=11z$
-with a SAT solver. It did not decide whether any of them is 4-regular. Its
+with a SAT solver. It did not decide whether any of them is 4-regular; the
+run in the next section later decided $3x+6y=11z$. Its
 numbers were computed once and have not been rechecked by a second program,
 except where a DRAT proof is mentioned.
 
@@ -167,26 +192,48 @@ exists just beyond the point where the class colourings stop.
 
 ### Cube-and-conquer on $3x+6y=11z$
 
-A run started on 2026-12-01 tries to decide whether $\{1,\dots,2662\}$ has a
-4-colouring without a monochromatic solution of $3x+6y=11z$. If it has none,
-the equation is 4-regular. The programs and the way to check a finished run
-are in [cnc/](cnc/README.md).
+**Claim.** $\{1,\dots,2662\}$ has no 4-colouring without a monochromatic
+solution of $3x+6y=11z$ (solutions use positive integers that need not be
+distinct).
 
-Random probes into the splitting tree ([cnc/est.py](cnc/est.py)) chose the
-target. For $x+8y=11z$ and $N=1089$ the probes put the tree at about $10^{17}$
-leaves, out of reach. For $3x+6y=11z$ and $N=2662$ the 41 probes at depths 8
-to 20 that the solver finished all ended without a colouring, and they put the
-cost between 200 and 15,000 CPU hours. $N=3993$ was not easier. The run stops
-at the first colouring, or at 1,500 CPU hours.
+**How it is proved.** The programs are in [cnc/](cnc/README.md) and the result
+files in [cnc/3-6-11-2662/](cnc/3-6-11-2662/README.md).
 
-The first version of the run gave each cube 500,000 conflicts and split it
-when the limit was reached. That turned out to be the wrong trade: the cubes
-of depth 8 that reached the limit are refuted directly in about 1.3 million
-conflicts (two were measured, 256 seconds each), while the trees below them
-cost hours. Since 14:21 UTC on 2026-12-01 the run keeps the closed cubes of
-depth 8, solves the others directly with a limit of 20 million conflicts, and
-splits only above that. At the change, half of the tree was closed, every
-closed cube without a colouring, after 89 CPU hours.
+1. *The formula.* `gen.py` and `cnf.py` write a CNF with a variable for
+   "number $n$ has colour $k$", a clause for each number, and a clause for each
+   of the 644,204 solutions and each colour. Four numbers get clauses that name
+   the colours in order of first appearance; `cnf.py` gives the argument that
+   this loses no colouring. A second writer, `cnf2.py`, produces the same file
+   byte for byte from the definition.
+2. *The case split.* `cnc.py` splits on the colour of one number at a time.
+   The finished tree has 2,760 split nodes and 4,243 leaves, all at depth 8.
+3. *The cover.* `treecheck.c`, which shares no code with the search, checks
+   with its own unit propagation that at every split node each colour that was
+   not kept is refuted, so the leaves cover every colouring. It prints
+   `TREE COVERS`.
+4. *The leaves.* For each leaf `certify.py` lets CaDiCaL 3.1.0 solve the
+   formula with the leaf's assignments and stream an LRAT proof to
+   `lrat-check` from drat-trim. All 4,243 leaves are verified
+   (`cert_summary.py`). Summed over the workers, the solver and checker runs took
+   221 hours.
+
+**What this rests on.** The correctness of the two CNF writers, of
+`treecheck.c`, and of `lrat-check`; the solver is not trusted, because every
+answer comes with a checked proof. The proofs themselves are not kept (they
+are streamed to the checker), so a re-check reruns `certify.py`. Nothing in
+this chain is verified in Lean.
+
+**Numbers.** The search took 266 processor hours: 89 for a first version that
+split cubes after 500,000 conflicts, and 177 after the cubes of depth 8 were
+solved directly with a limit of 20 million conflicts. The hardest leaf needed
+2.7 million conflicts. Random probes into the tree
+([cnc/est.py](cnc/est.py)) had chosen the target: for $x+8y=11z$ and $N=1089$
+they put the tree at about $10^{17}$ leaves, out of reach, and for
+$3x+6y=11z$ and $N=2662$ between 200 and 15,000 processor hours.
+
+**Why 2662.** Colourings that are constant on the classes
+$(v_{11}(n),\ n/11^{v_{11}(n)} \bmod 11)$ exist up to $2661$ and stop at
+$2662=2\cdot 11^3$, where a fourth power of 11 would be needed.
 
 ## Prior work
 
