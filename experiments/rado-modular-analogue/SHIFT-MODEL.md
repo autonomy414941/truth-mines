@@ -252,11 +252,21 @@ is exactly $\lceil26/\alpha\rceil$, that is $7$ or $6$; with one free coefficien
 number is $5$. In $\mathbb F_{81}$ the solver found solution-free sets of 11 and 12 elements for two
 classes, so at least $7$ colours are needed there, and the local search finds $7$ to $9$. For $Q=3$
 the sets $\{w:\operatorname{tr}(Tw)\in Q_1,\ \operatorname{tr}(Tbw)\in Q_2,\ \operatorname{tr}(Tcw)\in Q_3\}$
-with $0\notin Q_1+Q_2+Q_3$ have density at most $2/27$ and exist in every field, so if they are
-asymptotically the largest solution-free sets, the bound $(q-1)/\alpha$ tends to $13.5$. The values
-found in $\mathbb F_{243}$ and $\mathbb F_{729}$ (11 to 13) are at this level. The growth in the
-table is therefore the approach of $(q-1)/\alpha$ to its limit. It is no evidence that the number
-of colours is unbounded, and an earlier version of this file was wrong to read it that way.
+with $0\notin Q_1+Q_2+Q_3$ have density at most $2/27$ and exist in every field, so
+$(q-1)/\alpha$ stays below about $13.5$ for large fields. Sets that read two such triples of
+traces can be denser: [window_alpha.py](window_alpha.py) finds exactly $20$ of $243$ patterns on a
+window with two anchors, density $0.082$, which lowers the limit of $(q-1)/\alpha$ to at most
+$12.15$.
+
+The growth in the table up to $\mathbb F_{243}$ (11 to 13 colours) is therefore the approach of
+$(q-1)/\alpha$ to its limit, and an earlier version of this file was wrong to read it as evidence of
+unbounded growth. In $\mathbb F_{729}$ the local search, with 300 seconds for each number of
+colours, gives 7 for one free coefficient (three classes, the proved bound), 12 when one of $b$,
+$c$, $b/c$ lies in $\mathbb F_9$ (three classes), 18 for one class in which it lies in
+$\mathbb F_{27}$, and for two free coefficients in general position 14 for one class and nothing
+with 14 colours for two others. These values are above the density bound. Whether the search or the
+equation is responsible is not known, so the computations do not decide whether the number of
+colours is bounded.
 
 **A lower bound for colourings that ignore depth (proved).** In the notation of Proposition 5 with
 $L=F$ replaced by any finite group $A$ of values, suppose the colour of $w$ depends only on
