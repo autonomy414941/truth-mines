@@ -14,7 +14,7 @@ We resolve both parts completely:
    ```text
    canonicalCodeNine F = span {m_0, m_1, m_2, m_3, m_4, m_6}
    ```
-   (evaluated on `PG(1, F)` as degree-`4` homogeneous forms). Its dual is the `[10, 4, 6]` code `dualSpanNine F = span {m_0, m_1, m_3, m_4}`.
+   (evaluated on `PG(1, F)` as degree-`4` homogeneous functions in the `det^2`-twisted representation, where `m_6` evaluates to `t^6` on affine points and `0` at `∞`). Its dual is the `[10, 4, 6]` code `dualSpanNine F = span {m_0, m_1, m_3, m_4}`.
 2. **Absence of `4`-designs**: Neither `canonicalCodeNine F` nor its dual holds any nontrivial `4`-design in any weight shell. For `canonicalCodeNine F`, the shells `w ∈ {6, 7, 8, 9, 10}` are complete, `w ∈ {1, 2, 3}` are empty, and at `w = 4` and `w = 5` the block counts containing a Baer subline `{∞, 0, 1, -1}` versus a non-Baer `4`-subset `{∞, 0, 1, i}` disagree (`1` vs `0` at `w = 4`; `0` vs `≥ 1` at `w = 5`). For the dual, `w ∈ {8, 9, 10}` are complete, `w ∈ {1, 2, 3, 4, 5, 7}` are empty, and at `w = 6` the block counts containing `{∞, 0, 1, -1}` versus `{∞, 0, 1, i}` are `3` versus `2`.
 
 ## Proof architecture

@@ -120,9 +120,20 @@ def validate_int_sequence(
     exact_length: Optional[int] = None,
 ) -> Tuple[int, ...]:
     """Validate a sequence of exact ints with optional value and length bounds."""
+    if minimum is not None:
+        validate_int(minimum, "minimum")
+    if maximum is not None:
+        validate_int(maximum, "maximum")
+    if minimum is not None and maximum is not None and minimum > maximum:
+        raise ValueError(f"minimum ({minimum}) must be <= maximum ({maximum})")
+    checked_exact_length: Optional[int] = None
+    if exact_length is not None:
+        checked_exact_length = validate_int(exact_length, "exact_length", minimum=0)
     raw_items = validate_sequence(value, name)
-    if exact_length is not None and len(raw_items) != exact_length:
-        raise ValueError(f"{name} must have length {exact_length}, got {len(raw_items)}")
+    if checked_exact_length is not None and len(raw_items) != checked_exact_length:
+        raise ValueError(
+            f"{name} must have length {checked_exact_length}, got {len(raw_items)}"
+        )
     result: List[int] = []
     for idx, item in enumerate(raw_items):
         result.append(validate_int(item, f"{name}[{idx}]", minimum=minimum, maximum=maximum))
@@ -813,7 +824,16 @@ def vector_in_row_span(
     pivot_cols: Sequence[int],
 ) -> bool:
     """Return True iff vector lies in the F_9 row span represented by (rref_rows, pivot_cols)."""
-    parsed_rref = _validate_matrix_over_field(rref_rows, "rref_rows")
+    raw_rref = validate_sequence(rref_rows, "rref_rows")
+    if not raw_rref:
+        parsed_pivots = validate_int_sequence(pivot_cols, "pivot_cols", exact_length=0)
+        parsed_vec = validate_int_sequence(
+            vector, "vector", minimum=0, maximum=FIELD_ORDER - 1
+        )
+        if not parsed_vec:
+            raise ValueError("vector must be nonempty")
+        return all(entry == FIELD_NINE.ZERO for entry in parsed_vec)
+    parsed_rref = _validate_matrix_over_field(raw_rref, "rref_rows")
     width = len(parsed_rref[0])
     parsed_vec = validate_int_sequence(
         vector, "vector", minimum=0, maximum=FIELD_ORDER - 1, exact_length=width
@@ -1326,6 +1346,102 @@ def check_three_design(support_masks: FrozenSet[int], block_size: int) -> Tuple[
     return (False, -1)
 
 
+def _validate_code_weight_report(
+    report: object,
+    name: str,
+    field_order: int,
+    length: int,
+) -> Tuple[int, List[int]]:
+    if type(report) is not CodeWeightReport:
+        raise ValueError(f"{name} must be a CodeWeightReport instance")
+    dim = validate_int(report.dimension, f"{name}.dimension", minimum=0, maximum=length)
+    proj_count = validate_int(report.projective_count, f"{name}.projective_count", minimum=0)
+    expected_proj = 0 if dim == 0 else (field_order**dim - 1) // (field_order - 1)
+    if proj_count != expected_proj:
+        raise ValueError(
+            f"{name}.projective_count must equal {expected_proj} for dimension {dim}, got {proj_count}"
+        )
+    min_dist = validate_int(report.min_distance, f"{name}.min_distance", minimum=0, maximum=length)
+    if dim == 0 and min_dist != 0:
+        raise ValueError(f"{name}.min_distance must be 0 for dimension 0, got {min_dist}")
+    if dim > 0 and min_dist < 1:
+        raise ValueError(f"{name}.min_distance must be >= 1 for positive dimension, got {min_dist}")
+
+    if type(report.codeword_counts_by_weight) is not dict:
+        raise ValueError(f"{name}.codeword_counts_by_weight must be a dict")
+    if type(report.support_counts_by_weight) is not dict:
+        raise ValueError(f"{name}.support_counts_by_weight must be a dict")
+    if type(report.supports_by_weight) is not dict:
+        raise ValueError(f"{name}.supports_by_weight must be a dict")
+
+    full_counts = [0] * (length + 1)
+    full_counts[0] = 1
+    total_proj = 0
+    nonzero_weights: Set[int] = set()
+    for wt, count in report.codeword_counts_by_weight.items():
+        wt_checked = validate_int(wt, f"{name}.codeword_counts_by_weight key", minimum=1, maximum=length)
+        count_checked = validate_int(
+            count, f"{name}.codeword_counts_by_weight[{wt_checked}]", minimum=0
+        )
+        if count_checked > 0:
+            nonzero_weights.add(wt_checked)
+        total_proj += count_checked
+        full_counts[wt_checked] = (field_order - 1) * count_checked
+
+    if total_proj != proj_count:
+        raise ValueError(
+            f"{name}.codeword_counts_by_weight sums to {total_proj}, expected {proj_count}"
+        )
+    if nonzero_weights:
+        if min(nonzero_weights) != min_dist:
+            raise ValueError(
+                f"{name}.min_distance is {min_dist}, expected {min(nonzero_weights)}"
+            )
+    elif min_dist != 0:
+        raise ValueError(f"{name}.min_distance must be 0 when there are no nonzero codewords")
+
+    support_count_map: Dict[int, int] = {}
+    for wt, s_count in report.support_counts_by_weight.items():
+        wt_checked = validate_int(wt, f"{name}.support_counts_by_weight key", minimum=1, maximum=length)
+        sc_checked = validate_int(
+            s_count, f"{name}.support_counts_by_weight[{wt_checked}]", minimum=0
+        )
+        support_count_map[wt_checked] = sc_checked
+
+    supports_map: Dict[int, Tuple[int, ...]] = {}
+    max_mask = (1 << length) - 1
+    for wt, raw_masks in report.supports_by_weight.items():
+        wt_checked = validate_int(wt, f"{name}.supports_by_weight key", minimum=1, maximum=length)
+        if type(raw_masks) not in (frozenset, set):
+            raise ValueError(f"{name}.supports_by_weight[{wt_checked}] must be a set or frozenset")
+        validated_masks = tuple(
+            validate_int(
+                mask,
+                f"{name}.supports_by_weight[{wt_checked}][{idx}]",
+                minimum=0,
+                maximum=max_mask,
+            )
+            for idx, mask in enumerate(raw_masks)
+        )
+        for mask in validated_masks:
+            if mask.bit_count() != wt_checked:
+                raise ValueError(
+                    f"{name}.supports_by_weight[{wt_checked}] contains mask {mask} of weight {mask.bit_count()}"
+                )
+        supports_map[wt_checked] = validated_masks
+
+    if set(support_count_map.keys()) != nonzero_weights or set(supports_map.keys()) != nonzero_weights:
+        raise ValueError(f"{name} support maps do not match nonzero codeword weights")
+    for wt in nonzero_weights:
+        code_c = report.codeword_counts_by_weight[wt]
+        if support_count_map[wt] != len(supports_map[wt]):
+            raise ValueError(f"{name} support count mismatch at weight {wt}")
+        if support_count_map[wt] < 1 or support_count_map[wt] > code_c:
+            raise ValueError(f"{name} support count out of range at weight {wt}")
+
+    return (dim, full_counts)
+
+
 def verify_macwilliams_identity(
     code_report: CodeWeightReport,
     dual_report: CodeWeightReport,
@@ -1333,33 +1449,12 @@ def verify_macwilliams_identity(
     length: int = LINE_LENGTH,
 ) -> bool:
     """Verify the exact integer MacWilliams identity between two dual linear codes."""
-    if type(code_report) is not CodeWeightReport or type(dual_report) is not CodeWeightReport:
-        raise ValueError("code_report and dual_report must be CodeWeightReport instances")
     q_val = validate_int(field_order, "field_order", minimum=2)
     n_val = validate_int(length, "length", minimum=1)
-    code_dim = validate_int(code_report.dimension, "code_report.dimension", minimum=0, maximum=n_val)
-    dual_dim = validate_int(dual_report.dimension, "dual_report.dimension", minimum=0, maximum=n_val)
+    code_dim, full_code = _validate_code_weight_report(code_report, "code_report", q_val, n_val)
+    dual_dim, full_dual = _validate_code_weight_report(dual_report, "dual_report", q_val, n_val)
     if code_dim + dual_dim != n_val:
         raise ValueError("Dual dimensions do not sum to code length")
-
-    if not isinstance(code_report.codeword_counts_by_weight, dict) or not isinstance(
-        dual_report.codeword_counts_by_weight, dict
-    ):
-        raise ValueError("codeword_counts_by_weight must be a dict")
-
-    full_code = [0] * (n_val + 1)
-    full_code[0] = 1
-    for wt, proj_count in code_report.codeword_counts_by_weight.items():
-        wt_checked = validate_int(wt, "code weight", minimum=1, maximum=n_val)
-        count_checked = validate_int(proj_count, f"code_report[{wt_checked}]", minimum=0)
-        full_code[wt_checked] = (q_val - 1) * count_checked
-
-    full_dual = [0] * (n_val + 1)
-    full_dual[0] = 1
-    for wt, proj_count in dual_report.codeword_counts_by_weight.items():
-        wt_checked = validate_int(wt, "dual weight", minimum=1, maximum=n_val)
-        count_checked = validate_int(proj_count, f"dual_report[{wt_checked}]", minimum=0)
-        full_dual[wt_checked] = (q_val - 1) * count_checked
 
     scale = q_val**code_dim
     for dual_wt in range(n_val + 1):
@@ -1397,12 +1492,14 @@ def find_weight_five_witness(
     exponents: Sequence[int] = CODE_EXPONENTS,
     target_quad: Sequence[int] = NONBAER_QUAD,
 ) -> WeightFiveWitness:
-    """Find an explicit projective weight-5 codeword in C_9 whose support contains target_quad."""
+    """Find an explicit projective weight-5 codeword in the F_9 monomial code spanned by exponents (defaulting to C_9) whose support contains target_quad."""
     checked_exps = validate_int_sequence(
         exponents, "exponents", minimum=0, maximum=FIELD_ORDER - 2
     )
     if not checked_exps:
         raise ValueError("exponents must be nonempty")
+    if len(set(checked_exps)) != len(checked_exps):
+        raise ValueError("exponents must not contain duplicates")
     basis = build_monomial_basis(checked_exps, degree=DEFAULT_DEGREE)
     target_mask = subset_to_mask(target_quad)
     if target_mask.bit_count() != 4:
@@ -1607,10 +1704,16 @@ def verify_all(max_order: int = DEFAULT_MAX_ORDER) -> VerificationSummary:
 
 
 def format_witness_expression(witness: WeightFiveWitness) -> str:
-    """Format a weight-5 witness as an explicit polynomial combination over F_9."""
+    """Format a validated weight-5 witness as an explicit polynomial combination over F_9."""
     if type(witness) is not WeightFiveWitness:
         raise ValueError("witness must be a WeightFiveWitness instance")
-    exponents = validate_int_sequence(witness.exponents, "witness.exponents", minimum=0)
+    exponents = validate_int_sequence(
+        witness.exponents, "witness.exponents", minimum=0, maximum=FIELD_ORDER - 2
+    )
+    if not exponents:
+        raise ValueError("witness.exponents must be nonempty")
+    if len(set(exponents)) != len(exponents):
+        raise ValueError("witness.exponents must not contain duplicates")
     coefficients = validate_int_sequence(
         witness.coefficients,
         "witness.coefficients",
@@ -1618,6 +1721,42 @@ def format_witness_expression(witness: WeightFiveWitness) -> str:
         maximum=FIELD_ORDER - 1,
         exact_length=len(exponents),
     )
+    codeword = validate_int_sequence(
+        witness.codeword,
+        "witness.codeword",
+        minimum=0,
+        maximum=FIELD_ORDER - 1,
+        exact_length=LINE_LENGTH,
+    )
+    support_indices = validate_int_sequence(
+        witness.support_indices,
+        "witness.support_indices",
+        minimum=0,
+        maximum=LINE_LENGTH - 1,
+        exact_length=5,
+    )
+    raw_labels = validate_sequence(witness.support_labels, "witness.support_labels")
+    if len(raw_labels) != 5 or any(type(lbl) is not str for lbl in raw_labels):
+        raise ValueError("witness.support_labels must be a 5-element sequence of strings")
+
+    basis = build_monomial_basis(exponents, degree=DEFAULT_DEGREE)
+    expected_vec = [FIELD_NINE.ZERO] * LINE_LENGTH
+    for coeff, basis_vec in zip(coefficients, basis):
+        if coeff == 0:
+            continue
+        for pos in range(LINE_LENGTH):
+            expected_vec[pos] = FIELD_NINE.add_table[expected_vec[pos]][
+                FIELD_NINE.mul_table[coeff][basis_vec[pos]]
+            ]
+    if tuple(expected_vec) != codeword:
+        raise ValueError("witness.codeword does not match exponents and coefficients")
+    actual_support = tuple(pos for pos, val in enumerate(codeword) if val != FIELD_NINE.ZERO)
+    if actual_support != support_indices:
+        raise ValueError("witness.support_indices does not match codeword support")
+    expected_labels = tuple(POINT_LABELS[idx] for idx in actual_support)
+    if tuple(raw_labels) != expected_labels:
+        raise ValueError("witness.support_labels does not match support_indices")
+
     terms: List[str] = []
     for exp, coeff in zip(exponents, coefficients):
         if coeff == FIELD_NINE.ZERO:

@@ -283,19 +283,33 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
         self.assertTrue(des.dual_weight_six_equals_baer_complements)
         self.assertEqual(des.nontrivial_four_design_count, 0)
 
-        # MacWilliams identity passes on true reports and fails on tampered counts.
+        # MacWilliams identity passes on true reports, returns False on a
+        # consistent non-dual weight distribution, and raises on inconsistent totals.
         self.assertTrue(mod.verify_macwilliams_identity(des.code_report, des.dual_report))
-        tampered_counts = dict(des.dual_report.codeword_counts_by_weight)
-        tampered_counts[6] += 1
-        tampered_dual = mod.CodeWeightReport(
+        shifted_counts = dict(des.dual_report.codeword_counts_by_weight)
+        shifted_counts[6] += 1
+        shifted_counts[8] -= 1
+        shifted_dual = mod.CodeWeightReport(
             dimension=des.dual_report.dimension,
             projective_count=des.dual_report.projective_count,
             min_distance=des.dual_report.min_distance,
-            codeword_counts_by_weight=tampered_counts,
+            codeword_counts_by_weight=shifted_counts,
             support_counts_by_weight=des.dual_report.support_counts_by_weight,
             supports_by_weight=des.dual_report.supports_by_weight,
         )
-        self.assertFalse(mod.verify_macwilliams_identity(des.code_report, tampered_dual))
+        self.assertFalse(mod.verify_macwilliams_identity(des.code_report, shifted_dual))
+        inconsistent_counts = dict(des.dual_report.codeword_counts_by_weight)
+        inconsistent_counts[6] += 1
+        inconsistent_dual = mod.CodeWeightReport(
+            dimension=des.dual_report.dimension,
+            projective_count=des.dual_report.projective_count,
+            min_distance=des.dual_report.min_distance,
+            codeword_counts_by_weight=inconsistent_counts,
+            support_counts_by_weight=des.dual_report.support_counts_by_weight,
+            supports_by_weight=des.dual_report.supports_by_weight,
+        )
+        with self.assertRaises(ValueError):
+            mod.verify_macwilliams_identity(des.code_report, inconsistent_dual)
 
         # Tampering check: removing one Baer block breaks the 3-(10, 4, 1) design.
         baer_blocks = set(des.code_report.supports_by_weight[4])
@@ -504,6 +518,71 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             mod.format_witness_expression(bad_witness)
+
+        from dataclasses import replace
+
+        valid_design = mod.verify_weight_shells_and_designs()
+        with self.assertRaises(ValueError):
+            mod.verify_macwilliams_identity(
+                replace(
+                    valid_design.code_report,
+                    projective_count=True,  # type: ignore[arg-type]
+                ),
+                valid_design.dual_report,
+            )
+        with self.assertRaises(ValueError):
+            mod.verify_macwilliams_identity(
+                replace(
+                    valid_design.code_report,
+                    min_distance="bad",  # type: ignore[arg-type]
+                ),
+                valid_design.dual_report,
+            )
+        with self.assertRaises(ValueError):
+            mod.verify_macwilliams_identity(
+                replace(
+                    valid_design.code_report,
+                    supports_by_weight=None,  # type: ignore[arg-type]
+                ),
+                valid_design.dual_report,
+            )
+        with self.assertRaises(ValueError):
+            mod.format_witness_expression(
+                replace(
+                    valid_design.weight_five_witness,
+                    codeword="bad",  # type: ignore[arg-type]
+                )
+            )
+        with self.assertRaises(ValueError):
+            mod.format_witness_expression(
+                replace(
+                    valid_design.weight_five_witness,
+                    support_indices=None,  # type: ignore[arg-type]
+                )
+            )
+        with self.assertRaises(ValueError):
+            mod.format_witness_expression(
+                replace(
+                    valid_design.weight_five_witness,
+                    support_labels=b"bad",  # type: ignore[arg-type]
+                )
+            )
+        with self.assertRaises(ValueError):
+            mod.validate_int_sequence((1,), "x", exact_length=True)  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            mod.validate_int_sequence((1,), "x", exact_length=CustomInt(1))
+        with self.assertRaises(ValueError):
+            mod.validate_int_sequence((), "x", minimum=True)  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            mod.validate_int_sequence((), "x", maximum=False)  # type: ignore[arg-type]
+        zero_rref, zero_pivots = mod.rref_field_nine(((0, 0, 0), (0, 0, 0)))
+        self.assertEqual((zero_rref, zero_pivots), ((), ()))
+        self.assertTrue(mod.vector_in_row_span((0, 0, 0), zero_rref, zero_pivots))
+        self.assertFalse(mod.vector_in_row_span((1, 0, 0), zero_rref, zero_pivots))
+        with self.assertRaises(ValueError):
+            mod.vector_in_row_span((), zero_rref, zero_pivots)
+        with self.assertRaises(ValueError):
+            mod.find_weight_five_witness((0, 0, 1))
 
 
 if __name__ == "__main__":
