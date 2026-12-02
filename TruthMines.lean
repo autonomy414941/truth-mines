@@ -26,3 +26,4 @@ import TruthMines.FlatCoEulerianGraphs.Questions
 import TruthMines.GaussGroupFunction.Questions
 import TruthMines.KuperbergQuadrilateral.Questions
 import TruthMines.TransferKrullPositiveSemirings.Questions
+import TruthMines.ModularIsomorphismVarieties.Questions
