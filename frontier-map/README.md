@@ -55,7 +55,7 @@ python3 frontier-map/build.py --ours-only --drift
 python3 frontier-map/build.py --mentions-only
 ```
 
-## Automated refresh
+## Staged refresh
 
 `frontier-map/refresh.py` wraps `build.py` in an idempotent staged update: it seeds a temporary staging directory from the existing CSVs, builds into staging, validates headers and totals, and atomically replaces only files whose contents changed.
 
@@ -67,7 +67,7 @@ python3 frontier-map/refresh.py --mode drift-only
 python3 frontier-map/refresh.py --mode mentions-only --dry-run
 ```
 
-`.github/workflows/refresh-frontier-map.yml` runs `refresh.py` automatically once a day at 06:15 UTC (and on manual `workflow_dispatch` with `full`, `fast`, `mentions-only`, `ours-only`, or `drift-only`), verifies the unit tests, and commits updated CSVs to `main` only when `frontier-map/data/` changes.
+`.github/workflows/refresh-frontier-map.yml` runs `refresh.py` on manual `workflow_dispatch` (with `full`, `fast`, `mentions-only`, `ours-only`, or `drift-only`), verifies the unit tests, and commits updated CSVs to `main` only when `frontier-map/data/` changes.
 
 ## Curated frontiers, drift checks, and local exclusions
 
@@ -91,7 +91,7 @@ Rows with `new` `Yes` were added in the window.
 
 ## New repositories
 
-`repositories.csv` keeps every repository that the search returns. The builder marks a row `mirror` when its description says that it is a copy of another repository, and `software` when the description names a software project. It marks every other row `other`. The page shows only the rows marked `other`, and the check against `missed-cases.csv` uses only those rows too.
+`repositories.csv` keeps every repository that the search returns. The builder marks a row `mirror` when its description says that it is a copy of another repository, and `software` when the description names a software project. It marks every other row `other`. The check against `missed-cases.csv` uses only the rows marked `other`.
 
 ## Our own questions
 
@@ -99,19 +99,11 @@ The builder reads the questions from the Lean sources: each `@[open_question]` d
 
 An open question carries the terms to search for outside the library: `@[open_question, search_keys "A251758"]`. With `--mentions`, the builder runs `tools/check_prior_art.py` for each key. A question without keys is not searched, so give every new question the name of its source.
 
-The map labels a question `Incomplete` when some of its searches failed, were skipped, or have yet to run. The search coverage panel lists failed and skipped attempts. The builder keeps earlier links from an unavailable source and updates the links from sources that completed their searches. Run the builder again with `--mentions` to retry.
+The map labels a question `Incomplete` when some of its searches failed, were skipped, or have yet to run. `mention-coverage.csv` lists failed and skipped attempts. The builder keeps earlier links from an unavailable source and updates the links from sources that completed their searches. Run the builder again with `--mentions` to retry.
 
 ## Events the project once missed
 
 `missed-cases.csv` lists events that this project failed to notice in time. Each row names the part of the map that should show the event and the key to look for. The builder checks every row against the data it has just written. Add a row when the project misses an event again, and widen the map until the row reads `Yes`.
-
-## The page
-
-`page.html` is the source of the page that displays the data files. This command writes a preview of the page that opens in any browser. The preview shows the content and not the final styles.
-
-```sh
-python3 frontier-map/preview.py > map-preview.html
-```
 
 ## What the map leaves out
 

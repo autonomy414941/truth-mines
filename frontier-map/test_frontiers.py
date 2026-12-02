@@ -4,7 +4,6 @@ import io
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -12,7 +11,6 @@ from unittest.mock import patch
 
 import build
 import frontiers
-import preview
 import refresh
 
 
@@ -761,19 +759,6 @@ class RefreshAndEndToEndTests(unittest.TestCase):
             recall_rows = orig_read_csv(out / "recall.csv")
             self.assertEqual(recall_rows[0]["shown"], "Yes")
             self.assertEqual(recall_rows[0]["where"], "ramsey-r-5-5")
-
-    def test_preview_smoke_embeds_famous_frontiers_and_exclusions_safely(self):
-        buf = io.StringIO()
-        with patch.object(sys, "stdout", buf):
-            preview.main()
-        html = buf.getvalue()
-        self.assertGreater(len(html), 1000)
-        self.assertIn('id="famous-frontiers"', html)
-        self.assertIn('id="excluded-and-claims"', html)
-        self.assertIn('"famous-frontiers"', html)
-        self.assertIn('"excluded-and-claims"', html)
-        self.assertIn("local_status", html)
-        self.assertNotIn("innerHTML", html)
 
 
 if __name__ == "__main__":
