@@ -12,16 +12,16 @@ import TruthMines.KrzyzUniformBound.LogRepresentation
 
 This module completes the complex-analytic reduction for Krzyż's conjecture:
 
-1. `atomicInner_coeff_eq_cos_integral`: For any `N`-atomic configuration `cfg` and `n ≥ 1`,
-   applying Cauchy's integral formula on circles `|z| = r < 1` and passing to the boundary
-   `r → 1⁻` via dominated convergence expresses the modulus of the `n`-th Taylor coefficient
-   `‖iteratedDeriv n (atomicInner cfg) 0 / n!‖` as a `2π`-periodic boundary cosine integral
-   `(1 / (2π)) * ∫ θ in cfg.firstAngle..(cfg.firstAngle + 2π), cos (atomicPhase cfg θ - n * θ - θ₀)`.
-2. `krzyz_reduction_to_atomic_cos_integral`: Combines `exists_holomorphic_neg_log`,
-   `exists_atomic_dominating_coeff`, and `atomicInner_coeff_eq_cos_integral`, letting `ρ → 1⁻`,
-   to reduce any uniform bound `C ≥ 0` on all bounded nonvanishing holomorphic functions
-   `f : 𝔻 → ℂ` with `‖f z‖ ≤ 1` to the same bound on `N`-atomic boundary cosine integrals
-   with `N ≤ n`.
+* `atomicInner_coeff_eq_cos_integral`: For any `N`-atomic configuration `cfg` and `n : ℕ`,
+  applying Cauchy's integral formula on circles `|z| = r < 1` and passing to the boundary
+  `r → 1⁻` via dominated convergence expresses the modulus of the `n`-th Taylor coefficient
+  `‖iteratedDeriv n (atomicInner cfg) 0 / n!‖` as a `2π`-periodic boundary cosine integral
+  `(1 / (2π)) * ∫ θ in cfg.firstAngle..(cfg.firstAngle + 2π), cos (atomicPhase cfg θ - n * θ - θ₀)`.
+* `krzyz_reduction_to_atomic_cos_integral`: Combines `exists_holomorphic_neg_log`,
+  `exists_atomic_dominating_coeff`, and `atomicInner_coeff_eq_cos_integral`, letting `ρ → 1⁻`,
+  to reduce any uniform bound `C ≥ 0` on all bounded nonvanishing holomorphic functions
+  `f : 𝔻 → ℂ` with `‖f z‖ ≤ 1` to the same bound on `N`-atomic boundary cosine integrals
+  with `N ≤ n`.
 -/
 
 set_option autoImplicit false
@@ -38,8 +38,8 @@ private lemma herglotz_kernel_re_pos (t : ℝ) {z : ℂ} (hz : ‖z‖ < 1) :
     dsimp [w]
     rw [mul_comm, Complex.norm_exp_ofReal_mul_I]
   have hden_ne : w - z ≠ 0 := by
-    intro h0
-    have heq : w = z := sub_eq_zero.mp h0
+    intro hsub_zero
+    have heq : w = z := sub_eq_zero.mp hsub_zero
     rw [← heq, hw_norm] at hz
     exact lt_irrefl 1 hz
   have hnorm_pos : 0 < ‖w - z‖ ^ 2 := by
@@ -95,8 +95,8 @@ private lemma differentiableOn_atomicInner_ball (cfg : AtomicConfig) :
   refine (differentiableOn_const _).mul ?_
   refine ((differentiableOn_const _).add differentiableOn_id).div
     ((differentiableOn_const _).sub differentiableOn_id) ?_
-  intro z hz h0
-  have heq : Complex.exp (Complex.I * (cfg.angle j : ℂ)) = z := sub_eq_zero.mp h0
+  intro z hz hsub_zero
+  have heq : Complex.exp (Complex.I * (cfg.angle j : ℂ)) = z := sub_eq_zero.mp hsub_zero
   have hz_lt : ‖z‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hz
   have hnorm : ‖Complex.exp (Complex.I * (cfg.angle j : ℂ))‖ = 1 := by
     rw [mul_comm, Complex.norm_exp_ofReal_mul_I]
@@ -123,14 +123,14 @@ private lemma herglotz_kernel_boundary_eq (t θ : ℝ)
       Complex.exp (Complex.I * (t : ℂ)) + Complex.exp ((θ : ℂ) * Complex.I) =
         Complex.exp (Complex.I * (m : ℂ)) * (2 * (Real.cos s : ℂ)) := by
     rw [ht, hθ, Complex.exp_sub, Complex.exp_add]
-    have h1 :
+    have hfactor :
         Complex.exp (Complex.I * (m : ℂ)) / Complex.exp (Complex.I * (s : ℂ)) +
             Complex.exp (Complex.I * (m : ℂ)) * Complex.exp (Complex.I * (s : ℂ)) =
           Complex.exp (Complex.I * (m : ℂ)) *
             (Complex.exp (-(Complex.I * (s : ℂ))) + Complex.exp (Complex.I * (s : ℂ))) := by
       rw [Complex.exp_neg, div_eq_mul_inv]
       ring
-    rw [h1]
+    rw [hfactor]
     congr 1
     have hcos :
         Complex.exp (-(Complex.I * (s : ℂ))) + Complex.exp (Complex.I * (s : ℂ)) =
@@ -150,14 +150,14 @@ private lemma herglotz_kernel_boundary_eq (t θ : ℝ)
       Complex.exp (Complex.I * (t : ℂ)) - Complex.exp ((θ : ℂ) * Complex.I) =
         Complex.exp (Complex.I * (m : ℂ)) * (-2 * Complex.I * (Real.sin s : ℂ)) := by
     rw [ht, hθ, Complex.exp_sub, Complex.exp_add]
-    have h1 :
+    have hfactor :
         Complex.exp (Complex.I * (m : ℂ)) / Complex.exp (Complex.I * (s : ℂ)) -
             Complex.exp (Complex.I * (m : ℂ)) * Complex.exp (Complex.I * (s : ℂ)) =
           Complex.exp (Complex.I * (m : ℂ)) *
             (Complex.exp (-(Complex.I * (s : ℂ))) - Complex.exp (Complex.I * (s : ℂ))) := by
       rw [Complex.exp_neg, div_eq_mul_inv]
       ring
-    rw [h1]
+    rw [hfactor]
     congr 1
     have hsin_eq :
         Complex.exp (-(Complex.I * (s : ℂ))) - Complex.exp (Complex.I * (s : ℂ)) =
@@ -207,15 +207,6 @@ private lemma ae_sin_half_sub_ne_zero (cfg : AtomicConfig) :
   simp only [Set.mem_singleton_iff]
   linarith
 
-private lemma atomicPhase_periodic (cfg : AtomicConfig) :
-    Function.Periodic (atomicPhase cfg) (2 * Real.pi) := by
-  intro θ
-  unfold atomicPhase
-  congr 1
-  refine Finset.sum_congr rfl fun j _ => ?_
-  have harg : (θ + 2 * Real.pi - cfg.angle j) / 2 = (θ - cfg.angle j) / 2 + Real.pi := by ring
-  rw [harg, Real.cos_add_pi, Real.sin_add_pi, neg_div_neg_eq]
-
 private lemma cos_atomicPhase_periodic (cfg : AtomicConfig) (n : ℕ) (θ₀ : ℝ) :
     Function.Periodic (fun θ : ℝ => Real.cos (atomicPhase cfg θ - (n : ℝ) * θ - θ₀))
       (2 * Real.pi) := by
@@ -234,20 +225,19 @@ private lemma cos_atomicPhase_periodic (cfg : AtomicConfig) (n : ℕ) (θ₀ : �
 equals the boundary cosine integral `(1 / (2π)) * ∫ cos (atomicPhase cfg θ - n * θ - θ₀) dθ`
 for a suitable phase rotation `θ₀`. -/
 theorem atomicInner_coeff_eq_cos_integral
-    (cfg : AtomicConfig) (n : ℕ) (hn : 1 ≤ n) :
+    (cfg : AtomicConfig) (n : ℕ) :
     ∃ θ₀ : ℝ,
       ‖iteratedDeriv n (atomicInner cfg) 0 / (n.factorial : ℂ)‖ =
         (1 / (2 * Real.pi)) *
           ∫ θ in cfg.firstAngle..(cfg.firstAngle + 2 * Real.pi),
             Real.cos (atomicPhase cfg θ - (n : ℝ) * θ - θ₀) := by
-  have _ := hn
   let w : ℂ := iteratedDeriv n (atomicInner cfg) 0 / (n.factorial : ℂ)
   let r : ℕ → ℝ := fun k => 1 - 1 / ((k : ℝ) + 2)
   have hr_half : ∀ k : ℕ, (1 / 2 : ℝ) ≤ r k := by
     intro k
     dsimp [r]
-    have h2 : (2 : ℝ) ≤ (k : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) k]
-    have hdiv : 1 / ((k : ℝ) + 2) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) h2
+    have hden_ge : (2 : ℝ) ≤ (k : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) k]
+    have hdiv : 1 / ((k : ℝ) + 2) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hden_ge
     linarith
   have hr_pos : ∀ k : ℕ, 0 < r k := fun k => lt_of_lt_of_le (by norm_num) (hr_half k)
   have hr_lt : ∀ k : ℕ, r k < 1 := by
@@ -330,10 +320,10 @@ theorem atomicInner_coeff_eq_cos_integral
       intro θ
       simp [Metric.mem_ball, dist_zero_right, Complex.norm_exp_ofReal_mul_I,
         abs_of_pos (hr_pos k), hr_lt k]
-    have h1 : Continuous fun θ : ℝ =>
+    have hinner_cont : Continuous fun θ : ℝ =>
         atomicInner cfg ((r k : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)) :=
       (differentiableOn_atomicInner_ball cfg).continuousOn.comp_continuous hmap hmem
-    exact h1.mul (by fun_prop)
+    exact hinner_cont.mul (by fun_prop)
   have hF_meas :
       ∀ᶠ k in Filter.atTop,
         MeasureTheory.AEStronglyMeasurable (F k)
@@ -355,10 +345,10 @@ theorem atomicInner_coeff_eq_cos_integral
         ring
       rw [harg, Complex.norm_exp_ofReal_mul_I]
     have hpow_le : (r k ^ n)⁻¹ ≤ (2 : ℝ) ^ n := by
-      have h1 : ((1 / 2 : ℝ) ^ n) ≤ r k ^ n := pow_le_pow_left₀ (by norm_num) (hr_half k) n
-      have h2 : (r k ^ n)⁻¹ ≤ ((1 / 2 : ℝ) ^ n)⁻¹ :=
-        inv_anti₀ (by positivity) h1
-      simpa [one_div, inv_pow] using h2
+      have hpow_ge : ((1 / 2 : ℝ) ^ n) ≤ r k ^ n := pow_le_pow_left₀ (by norm_num) (hr_half k) n
+      have hinv_le : (r k ^ n)⁻¹ ≤ ((1 / 2 : ℝ) ^ n)⁻¹ :=
+        inv_anti₀ (by positivity) hpow_ge
+      simpa [one_div, inv_pow] using hinv_le
     dsimp [F]
     rw [norm_mul, norm_mul, norm_inv, norm_pow, Complex.norm_real,
       Real.norm_of_nonneg (hr_pos k).le, hexp_norm, mul_one]
@@ -416,18 +406,18 @@ theorem atomicInner_coeff_eq_cos_integral
         Filter.Tendsto
           (fun k : ℕ => atomicInner cfg ((r k : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)))
           Filter.atTop (nhds (Complex.exp (Complex.I * (atomicPhase cfg θ : ℂ)))) := by
-      have h1 := (hH_lim.neg).cexp
+      have hexp_lim := (hH_lim.neg).cexp
       have hneg : -(Complex.I * ((-atomicPhase cfg θ : ℝ) : ℂ)) =
           Complex.I * (atomicPhase cfg θ : ℂ) := by
         push_cast
         ring
-      simpa [atomicInner, hneg] using h1
+      simpa [atomicInner, hneg] using hexp_lim
     have hpow_lim :
         Filter.Tendsto (fun k : ℕ => ((r k : ℂ) ^ n)⁻¹) Filter.atTop (nhds (1 : ℂ)) := by
-      have h1 : Filter.Tendsto (fun k : ℕ => (r k : ℂ) ^ n) Filter.atTop (nhds ((1 : ℂ) ^ n)) :=
+      have hr_pow_lim : Filter.Tendsto (fun k : ℕ => (r k : ℂ) ^ n) Filter.atTop (nhds ((1 : ℂ) ^ n)) :=
         hrC.pow n
-      have h2 := h1.inv₀ (by simp)
-      simpa using h2
+      have hinv_lim := hr_pow_lim.inv₀ (by simp)
+      simpa using hinv_lim
     have hprod :=
       hinner_lim.mul
         (hpow_lim.mul (tendsto_const_nhds (x := Complex.exp (-(n : ℂ) * (θ : ℂ) * Complex.I))))
@@ -544,15 +534,15 @@ private lemma iteratedDeriv_comp_mul_on_ball
           fun w : ℂ => c ^ m * iteratedDeriv m f (c * w) :=
       Filter.eventuallyEq_of_mem (Metric.isOpen_ball.mem_nhds hz) ihm
     rw [iteratedDeriv_succ, heq.deriv_eq]
-    have h1 :
+    have houter :
         HasDerivAt (iteratedDeriv m f) (deriv (iteratedDeriv m f) (c * z)) (c * z) :=
       ((hiter_diff m).differentiableAt (Metric.isOpen_ball.mem_nhds hcz)).hasDerivAt
-    have h2 : HasDerivAt (fun w : ℂ => c * w) c z := by
+    have hinner : HasDerivAt (fun w : ℂ => c * w) c z := by
       simpa using (hasDerivAt_id z).const_mul c
     have hcomp :
         HasDerivAt (fun w : ℂ => c ^ m * iteratedDeriv m f (c * w))
           (c ^ m * (deriv (iteratedDeriv m f) (c * z) * c)) z :=
-      (h1.comp z h2).const_mul (c ^ m)
+      (houter.comp z hinner).const_mul (c ^ m)
     rw [hcomp.deriv, iteratedDeriv_succ, pow_succ]
     ring
 
@@ -579,8 +569,8 @@ theorem krzyz_reduction_to_atomic_cos_integral
     have hr_pos : ∀ k : ℕ, 0 < r k := by
       intro k
       dsimp [r]
-      have h2 : (2 : ℝ) ≤ (k : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) k]
-      have hdiv : 1 / ((k : ℝ) + 2) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) h2
+      have hden_ge : (2 : ℝ) ≤ (k : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) k]
+      have hdiv : 1 / ((k : ℝ) + 2) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hden_ge
       linarith
     have hr_lt : ∀ k : ℕ, r k < 1 := by
       intro k
@@ -636,7 +626,7 @@ theorem krzyz_reduction_to_atomic_cos_integral
         with hzero | ⟨cfg, hN_le, hdom⟩
       · rw [hzero, zero_div, norm_zero]
         exact hC0
-      · obtain ⟨θ₀, hcos⟩ := atomicInner_coeff_eq_cos_integral cfg n hn
+      · obtain ⟨θ₀, hcos⟩ := atomicInner_coeff_eq_cos_integral cfg n
         exact hdom.trans (hcos ▸ hatom cfg hN_le θ₀)
     have hlim :
         Filter.Tendsto

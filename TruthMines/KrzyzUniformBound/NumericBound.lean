@@ -17,7 +17,7 @@ namespace TruthMines.KrzyzUniformBound
 
 private lemma nonneg_of_hasDerivAt_nonneg_Ici {f f' : ℝ → ℝ}
     (hf : ∀ x, 0 ≤ x → HasDerivAt f (f' x) x)
-    (hf' : ∀ x, 0 ≤ x → 0 ≤ f' x) (h0 : 0 ≤ f 0) :
+    (hf' : ∀ x, 0 ≤ x → 0 ≤ f' x) (hf_zero : 0 ≤ f 0) :
     ∀ x, 0 ≤ x → 0 ≤ f x := by
   have hmono : MonotoneOn f (Set.Ici (0 : ℝ)) :=
     monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
@@ -26,7 +26,7 @@ private lemma nonneg_of_hasDerivAt_nonneg_Ici {f f' : ℝ → ℝ}
         (hf x (le_of_lt (by simpa [interior_Ici] using hx))).hasDerivWithinAt)
       (fun x hx => hf' x (le_of_lt (by simpa [interior_Ici] using hx)))
   intro x hx
-  exact h0.trans (hmono Set.self_mem_Ici hx hx)
+  exact hf_zero.trans (hmono Set.self_mem_Ici hx hx)
 
 private lemma cos_ge_quad {x : ℝ} (hx : 0 ≤ x) :
     1 - x ^ 2 / 2 ≤ Real.cos x := by
@@ -156,18 +156,18 @@ private lemma arccos_ten_thirteenths_lt :
 theorem krzyzBoundExact_nonneg : 0 ≤ krzyzBoundExact := by
   unfold krzyzBoundExact
   have hpi : 0 < Real.pi := Real.pi_pos
-  have h1 : 0 ≤ 1 - Real.arccos (10 / 13) / Real.pi := by
+  have harc_term : 0 ≤ 1 - Real.arccos (10 / 13) / Real.pi := by
     rw [sub_nonneg, div_le_one hpi]
     exact Real.arccos_le_pi _
-  have h2 : 0 ≤ Real.sqrt 69 / (13 * Real.pi) := by positivity
-  have h3 : 0 ≤ 18 / (91 * Real.pi) := by positivity
+  have hsqrt_term : 0 ≤ Real.sqrt 69 / (13 * Real.pi) := by positivity
+  have hrat_term : 0 ≤ 18 / (91 * Real.pi) := by positivity
   linarith
 
 theorem half_add_inv_pi_le_krzyzBoundExact :
     (1 / 2 : ℝ) + 1 / Real.pi ≤ krzyzBoundExact := by
   unfold krzyzBoundExact
   have hpi : 0 < Real.pi := Real.pi_pos
-  have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
+  have hpi_gt_three : (3 : ℝ) < Real.pi := Real.pi_gt_three
   have harc : Real.arccos (10 / 13) < 7 / 10 := arccos_ten_thirteenths_lt
   have hsq : (8 : ℝ) < Real.sqrt 69 := by
     rw [Real.lt_sqrt (by norm_num)]
@@ -177,18 +177,18 @@ theorem half_add_inv_pi_le_krzyzBoundExact :
         182 * Real.pi *
           ((10 / 13 : ℝ) * (1 - Real.arccos (10 / 13) / Real.pi) +
             Real.sqrt 69 / (13 * Real.pi) + 18 / (91 * Real.pi)) := by
-    have h1 :
+    have hlhs :
         182 * Real.pi * ((1 / 2 : ℝ) + 1 / Real.pi) = 91 * Real.pi + 182 := by
       field_simp [hpi.ne']
       ring
-    have h2 :
+    have hrhs :
         182 * Real.pi *
           ((10 / 13 : ℝ) * (1 - Real.arccos (10 / 13) / Real.pi) +
             Real.sqrt 69 / (13 * Real.pi) + 18 / (91 * Real.pi)) =
           140 * Real.pi - 140 * Real.arccos (10 / 13) + 14 * Real.sqrt 69 + 36 := by
       field_simp [hpi.ne']
       ring
-    rw [h1, h2]
+    rw [hlhs, hrhs]
     linarith
   exact le_of_mul_le_mul_left hmul (by positivity)
 
@@ -206,14 +206,14 @@ theorem krzyzBoundExact_lt_rat : krzyzBoundExact < (krzyzBoundRat : ℝ) := by
         ((10 / 13 : ℝ) * (1 - Real.arccos (10 / 13) / Real.pi) +
           Real.sqrt 69 / (13 * Real.pi) + 18 / (91 * Real.pi)) <
         91 * Real.pi * (86587 / 100000 : ℝ) := by
-    have h1 :
+    have hlhs :
         91 * Real.pi *
           ((10 / 13 : ℝ) * (1 - Real.arccos (10 / 13) / Real.pi) +
             Real.sqrt 69 / (13 * Real.pi) + 18 / (91 * Real.pi)) =
           70 * Real.pi - 70 * Real.arccos (10 / 13) + 7 * Real.sqrt 69 + 18 := by
       field_simp [hpi.ne']
       ring
-    rw [h1]
+    rw [hlhs]
     linarith
   exact lt_of_mul_lt_mul_left hmul (by positivity)
 

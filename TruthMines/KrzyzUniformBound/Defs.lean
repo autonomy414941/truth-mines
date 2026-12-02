@@ -14,7 +14,8 @@ and real-analytic oscillation bounds for Krzyż's conjecture:
 * `atomicHerglotz`, `atomicInner`: the Herglotz function and atomic singular inner function
   `f*(z) = exp(-∑ m_j (e^{i t_j} + z) / (e^{i t_j} - z))`.
 * `atomicPhase`, `atomicSlope`: the boundary phase `φ(θ) = -∑ m_j cot((θ - t_j)/2)` and its
-  positive derivative `φ'(θ) = ∑ m_j / (2 sin²((θ - t_j)/2))`.
+  positive derivative `φ'(θ) = ∑ m_j / (2 sin²((θ - t_j)/2))`, away from the atom angles
+  (`θ` not congruent to `cfg.angle j` modulo `2π`).
 * `krzyzBoundExact` and `krzyzBoundRat`: the closed-form uniform upper bound
   `(10/13)(1 - arccos(10/13)/π) + √69/(13π) + 18/(91π) < 86587/100000`.
 -/
@@ -49,21 +50,34 @@ noncomputable def atomicHerglotz (cfg : AtomicConfig) (z : ℂ) : ℂ :=
 noncomputable def atomicInner (cfg : AtomicConfig) (z : ℂ) : ℂ :=
   Complex.exp (-atomicHerglotz cfg z)
 
-/-- The boundary phase `φ(θ) = -∑ m_j cot((θ - t_j)/2)` of `atomicInner cfg` on `∂𝔻`. -/
+/-- The boundary phase `φ(θ) = -∑ m_j cot((θ - t_j)/2)` of `atomicInner cfg` on `∂𝔻`,
+away from the atom angles (`θ` not congruent to `cfg.angle j` modulo `2π`). -/
 noncomputable def atomicPhase (cfg : AtomicConfig) (θ : ℝ) : ℝ :=
   -∑ j : Fin cfg.N,
     cfg.mass j * (Real.cos ((θ - cfg.angle j) / 2) / Real.sin ((θ - cfg.angle j) / 2))
 
-/-- The positive boundary phase derivative `φ'(θ) = ∑ m_j / (2 sin²((θ - t_j)/2))`. -/
+/-- `atomicPhase cfg` is `2π`-periodic. -/
+lemma atomicPhase_periodic (cfg : AtomicConfig) :
+    Function.Periodic (atomicPhase cfg) (2 * Real.pi) := by
+  intro θ
+  unfold atomicPhase
+  congr 1
+  refine Finset.sum_congr rfl fun j _ => ?_
+  have harg : (θ + 2 * Real.pi - cfg.angle j) / 2 = (θ - cfg.angle j) / 2 + Real.pi := by ring
+  rw [harg, Real.cos_add_pi, Real.sin_add_pi, neg_div_neg_eq]
+
+/-- The positive boundary phase derivative `φ'(θ) = ∑ m_j / (2 sin²((θ - t_j)/2))`,
+away from the atom angles (`θ` not congruent to `cfg.angle j` modulo `2π`). -/
 noncomputable def atomicSlope (cfg : AtomicConfig) (θ : ℝ) : ℝ :=
   ∑ j : Fin cfg.N, cfg.mass j / (2 * (Real.sin ((θ - cfg.angle j) / 2)) ^ 2)
 
-/-- The exact closed-form uniform upper bound obtained at truncation parameter `γ = 100/9`. -/
+/-- The exact closed-form uniform upper bound (`≈ 0.8658611630`) obtained at truncation
+parameter `γ = 100/9`. -/
 noncomputable def krzyzBoundExact : ℝ :=
   (10 / 13 : ℝ) * (1 - Real.arccos (10 / 13) / Real.pi) +
     Real.sqrt 69 / (13 * Real.pi) + 18 / (91 * Real.pi)
 
-/-- Explicit rational upper bound exceeding `krzyzBoundExact` (`≈ 0.8658611630`). -/
+/-- Explicit rational upper bound (`86587 / 100000 = 0.86587`) exceeding `krzyzBoundExact`. -/
 def krzyzBoundRat : ℚ := 86587 / 100000
 
 end TruthMines.KrzyzUniformBound

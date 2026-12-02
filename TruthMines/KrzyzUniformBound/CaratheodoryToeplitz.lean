@@ -13,14 +13,17 @@ import TruthMines.KrzyzUniformBound.Defs
 # Carathéodory–Toeplitz Reduction to Atomic Singular Inner Functions
 
 Given a holomorphic function `p` on the open unit disk with `(p 0).im = 0` and `(p z).re > 0`,
-and a radius `0 < ρ < 1`, the first `n` Taylor coefficients of `p_ρ(z) = p (ρ * z)` determine a
-strictly positive-definite `(n + 1) × (n + 1)` Hermitian Toeplitz matrix `T`. Subtracting its
-smallest eigenvalue `lamMin > 0` yields a singular positive-semidefinite Toeplitz matrix `T'` of
-rank `N ≤ n`, which admits an `N`-atomic spectral representation on the unit circle.
+and a radius `0 < ρ < 1`, the `n + 1` Taylor coefficients of orders `0` through `n` of
+`p_ρ(z) = p (ρ * z)` determine a strictly positive-definite `(n + 1) × (n + 1)` Hermitian
+Toeplitz matrix `T`. Subtracting its smallest eigenvalue `lamMin > 0` yields a singular
+positive-semidefinite Toeplitz matrix `T'` of rank `N ≤ n`:
 
-Matching derivatives at `0` up to order `n` shows that either `iteratedDeriv n (exp (-p_ρ)) 0 = 0`
-or there is an `N`-atomic configuration `cfg` (`N ≤ n`) such that
-`‖iteratedDeriv n (exp (-p_ρ)) 0 / n!‖ ≤ ‖iteratedDeriv n (atomicInner cfg) 0 / n!‖`.
+* If `N = 0` (`T' = 0`), then all positive-order Taylor coefficients of `p_ρ` up to order `n`
+  vanish, giving `iteratedDeriv n (exp (-p_ρ)) 0 = 0`.
+* If `1 ≤ N ≤ n`, then `T'` admits an `N`-atomic spectral representation on the unit circle,
+  yielding an `N`-atomic configuration `cfg` (`N ≤ n`) such that matching derivatives at `0` up
+  to order `n` gives
+  `‖iteratedDeriv n (exp (-p_ρ)) 0 / n!‖ ≤ ‖iteratedDeriv n (atomicInner cfg) 0 / n!‖`.
 -/
 
 set_option autoImplicit false
@@ -61,9 +64,9 @@ private lemma integral_exp_int_mul_I (m : ℤ) :
       intro θ _
       have hlin :
           HasDerivAt (fun t : ℝ => (m : ℂ) * (t : ℂ) * Complex.I) ((m : ℂ) * Complex.I) θ := by
-        have h1 : HasDerivAt (fun t : ℝ => (t : ℂ)) 1 θ := Complex.ofRealCLM.hasDerivAt
-        have h2 := (h1.const_mul (m : ℂ)).mul_const Complex.I
-        simpa [mul_assoc] using h2
+        have hcast_deriv : HasDerivAt (fun t : ℝ => (t : ℂ)) 1 θ := Complex.ofRealCLM.hasDerivAt
+        have hmul_deriv := (hcast_deriv.const_mul (m : ℂ)).mul_const Complex.I
+        simpa [mul_assoc] using hmul_deriv
       have hexp := hlin.cexp
       have hdiv := hexp.div_const ((m : ℂ) * Complex.I)
       have hval :
@@ -176,24 +179,24 @@ private lemma fourier_taylor_coeff_of_herglotz
     rw [← hcancel]
     field_simp [h2pi_ne]
   constructor
-  · have h0 := hcauchy 0
+  · have hcauchy_zero := hcauchy 0
     simp only [iteratedDeriv_zero, Nat.factorial_zero, Nat.cast_one, div_one, Nat.cast_zero,
-      neg_zero, zero_mul, Complex.exp_zero, mul_one] at h0
+      neg_zero, zero_mul, Complex.exp_zero, mul_one] at hcauchy_zero
     have hre :
         (q 0).re =
           (1 / (2 * Real.pi)) * ∫ θ in (0 : ℝ)..(2 * Real.pi), u θ := by
-      have h1 :
+      have hre_eq :
           (q 0).re =
             ((1 / (2 * Real.pi : ℂ)) *
               ∫ θ in (0 : ℝ)..(2 * Real.pi), q (Complex.exp ((θ : ℂ) * Complex.I))).re :=
-        congrArg Complex.re h0
+        congrArg Complex.re hcauchy_zero
       have hreal : (1 / (2 * Real.pi : ℂ)) = ((1 / (2 * Real.pi) : ℝ) : ℂ) := by push_cast; rfl
-      rw [hreal, Complex.re_ofReal_mul] at h1
+      rw [hreal, Complex.re_ofReal_mul] at hre_eq
       have hre_int :=
         intervalIntegral.intervalIntegral_re (f := fun θ : ℝ => q (Complex.exp ((θ : ℂ) * Complex.I)))
           (a := 0) (b := 2 * Real.pi) (μ := MeasureTheory.volume)
           (hq_cont_circle.intervalIntegrable _ _)
-      simpa [u] using h1.trans (congrArg (fun x => (1 / (2 * Real.pi)) * x) hre_int.symm)
+      simpa [u] using hre_eq.trans (congrArg (fun x => (1 / (2 * Real.pi)) * x) hre_int.symm)
     apply Complex.ext
     · simp only [circleFourier, Int.cast_zero, neg_zero, zero_mul, Complex.exp_zero, mul_one]
       have hreal : (1 / (2 * Real.pi : ℂ)) = ((1 / (2 * Real.pi) : ℝ) : ℂ) := by push_cast; rfl
@@ -252,14 +255,14 @@ private lemma fourier_taylor_coeff_of_herglotz
         (∫ θ in (0 : ℝ)..(2 * Real.pi),
             starRingEnd ℂ (q (Complex.exp ((θ : ℂ) * Complex.I))) *
               Complex.exp (-(k : ℂ) * (θ : ℂ) * Complex.I)) = 0 := by
-      have h1 := congrArg (starRingEnd ℂ) hpos_int
-      rw [map_zero, ← intervalIntegral.intervalIntegral_conj] at h1
-      convert h1 using 1
+      have hstar := congrArg (starRingEnd ℂ) hpos_int
+      rw [map_zero, ← intervalIntegral.intervalIntegral_conj] at hstar
+      convert hstar using 1
       refine intervalIntegral.integral_congr fun θ _ => ?_
       rw [map_mul, ← Complex.exp_conj]
       congr 2
       simp [mul_assoc]
-    have hf1 :
+    have hint_pos :
         IntervalIntegrable
           (fun θ : ℝ =>
             q (Complex.exp ((θ : ℂ) * Complex.I)) *
@@ -268,7 +271,7 @@ private lemma fourier_taylor_coeff_of_herglotz
       (hq_cont_circle.mul
         (by fun_prop : Continuous fun θ : ℝ => Complex.exp (-(k : ℂ) * (θ : ℂ) * Complex.I))).intervalIntegrable
         0 (2 * Real.pi)
-    have hf2 :
+    have hint_conj :
         IntervalIntegrable
           (fun θ : ℝ =>
             starRingEnd ℂ (q (Complex.exp ((θ : ℂ) * Complex.I))) *
@@ -300,7 +303,7 @@ private lemma fourier_taylor_coeff_of_herglotz
                 Complex.exp (-(k : ℂ) * (θ : ℂ) * Complex.I) +
               starRingEnd ℂ (q (Complex.exp ((θ : ℂ) * Complex.I))) *
                 Complex.exp (-(k : ℂ) * (θ : ℂ) * Complex.I)) :=
-              (intervalIntegral.integral_add hf1 hf2).symm
+              (intervalIntegral.integral_add hint_pos hint_conj).symm
         _ = ∫ θ in (0 : ℝ)..(2 * Real.pi),
               2 * ((u θ : ℂ) * Complex.exp (-(k : ℂ) * (θ : ℂ) * Complex.I)) := by
               refine intervalIntegral.integral_congr fun θ _ => ?_
@@ -498,10 +501,10 @@ private lemma toeplitz_hermitian_and_pos
                   star (x j) * x k *
                     Complex.exp ((((j : ℤ) - (k : ℤ) : ℤ) : ℂ) * (θ : ℂ) * Complex.I) := by
         intro θ
-        have h1 : ((‖P θ‖ ^ 2 : ℝ) : ℂ) = star (P θ) * P θ := by
+        have hnorm_sq : ((‖P θ‖ ^ 2 : ℝ) : ℂ) = star (P θ) * P θ := by
           simpa [Complex.star_def, mul_comm] using (Complex.mul_conj' (P θ)).symm
-        rw [h1]
-        have h2 :
+        rw [hnorm_sq]
+        have hstar_P :
             star (P θ) =
               ∑ j : Fin (n + 1),
                 star (x j) * Complex.exp ((j.1 : ℂ) * (θ : ℂ) * Complex.I) := by
@@ -510,7 +513,7 @@ private lemma toeplitz_hermitian_and_pos
           rw [← Complex.exp_conj]
           congr 2
           simp [mul_assoc]
-        rw [h2, Finset.sum_mul]
+        rw [hstar_P, Finset.sum_mul]
         refine Finset.sum_congr rfl fun j _ => ?_
         rw [Finset.mul_sum]
         refine Finset.sum_congr rfl fun k _ => ?_
@@ -681,35 +684,35 @@ private lemma unitary_orthonormal_eigenvectors
     obtain ⟨μ, hμ⟩ := UW.exists_eigenvalue
     obtain ⟨v₀, hv₀⟩ := hμ.exists_hasEigenvector
     have hv₀_eq : U (v₀ : E) = μ • (v₀ : E) := by
-      have h1 : UW v₀ = μ • v₀ := hv₀.apply_eq_smul
-      exact congrArg Subtype.val h1
+      have hUW_eig : UW v₀ = μ • v₀ := hv₀.apply_eq_smul
+      exact congrArg Subtype.val hUW_eig
     have hv₀_ne : (v₀ : E) ≠ 0 := by
-      intro h0
-      exact hv₀.2 (Subtype.ext h0)
+      intro hv₀_zero
+      exact hv₀.2 (Subtype.ext hv₀_zero)
     have hnorm_pos : 0 < ‖(v₀ : E)‖ := norm_pos_iff.mpr hv₀_ne
     let e₀ : E := ((‖(v₀ : E)‖⁻¹ : ℝ) : ℂ) • (v₀ : E)
     have he₀_mem : e₀ ∈ W := W.smul_mem _ v₀.2
     have he₀_norm : ‖e₀‖ = 1 := by
       simp [e₀, norm_smul, inv_mul_cancel₀ hnorm_pos.ne']
     have he₀_ne : e₀ ≠ 0 := by
-      intro h0
-      rw [h0, norm_zero] at he₀_norm
+      intro he₀_zero
+      rw [he₀_zero, norm_zero] at he₀_norm
       norm_num at he₀_norm
     have he₀_eig : U e₀ = μ • e₀ := by
       dsimp only [e₀]
       rw [map_smul, hv₀_eq, smul_comm]
     have hμ_norm : ‖μ‖ = 1 := by
-      have h1 : ‖U e₀‖ = ‖e₀‖ := by
+      have hnorm_Ue₀ : ‖U e₀‖ = ‖e₀‖ := by
         have hsq : ‖U e₀‖ ^ 2 = ‖e₀‖ ^ 2 := by
           have hre := congrArg Complex.re (hU e₀ e₀)
           rw [inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K] at hre
           norm_cast at hre
         nlinarith [norm_nonneg (U e₀), norm_nonneg e₀]
-      rw [he₀_eig, norm_smul, he₀_norm, mul_one] at h1
-      exact h1
+      rw [he₀_eig, norm_smul, he₀_norm, mul_one] at hnorm_Ue₀
+      exact hnorm_Ue₀
     have hμ_ne : μ ≠ 0 := by
-      intro h0
-      rw [h0, norm_zero] at hμ_norm
+      intro hμ_zero
+      rw [hμ_zero, norm_zero] at hμ_norm
       norm_num at hμ_norm
     let L : Submodule ℂ E := Submodule.span ℂ ({e₀} : Set E)
     let W' : Submodule ℂ E := W ⊓ Lᗮ
@@ -754,8 +757,8 @@ private lemma unitary_orthonormal_eigenvectors
     have hinf : W' ⊓ L = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
-      have h0 : ⟪x, x⟫_ℂ = 0 := hx.1.2 x hx.2
-      exact inner_self_eq_zero.mp h0
+      have hinner_zero : ⟪x, x⟫_ℂ = 0 := hx.1.2 x hx.2
+      exact inner_self_eq_zero.mp hinner_zero
     have hW'_dim : Module.finrank ℂ W' = m := by
       have hsum := Submodule.finrank_sup_add_finrank_inf_eq W' L
       rw [hsup, hinf, hdim, finrank_bot, add_zero, finrank_span_singleton he₀_ne] at hsum
@@ -806,11 +809,11 @@ private lemma toeplitz_shift_spectral_atoms
       ∀ α : Fin n → ℂ,
         (∑ j : Fin n, α j • v j.castSucc) = 0 →
           (∑ j : Fin n, α j • v j.succ) = 0 := by
-    intro α h0
-    have hinner0 :
+    intro α hcast_zero
+    have hinner_zero :
         ⟪∑ j : Fin n, α j • v j.succ, ∑ j : Fin n, α j • v j.succ⟫_ℂ = 0 := by
-      rw [hshift_inner α α, h0, inner_zero_left]
-    exact inner_self_eq_zero.mp hinner0
+      rw [hshift_inner α α, hcast_zero, inner_zero_left]
+    exact inner_self_eq_zero.mp hinner_zero
   have hlin_ind : LinearIndependent ℂ (fun i : Fin N => v ⟨i.1, by omega⟩) := by
     rw [Fintype.linearIndependent_iff]
     intro g hg
@@ -870,13 +873,13 @@ private lemma toeplitz_shift_spectral_atoms
       have hvd_eq :
           v ⟨d.1, by omega⟩ =
             ∑ i : Fin d.1, (-(g ⟨i.1, by omega⟩ / g d)) • v ⟨i.1, by omega⟩ := by
-        have h1 :
+        have hsmul_eq :
             g d • v ⟨d.1, by omega⟩ =
               -∑ i : Fin d.1, g ⟨i.1, by omega⟩ • v ⟨i.1, by omega⟩ :=
           eq_neg_of_add_eq_zero_left hsum_d
-        have h2 := congrArg (fun z => (g d)⁻¹ • z) h1
-        simp only [inv_smul_smul₀ hd_ne, smul_neg, Finset.smul_sum, smul_smul] at h2
-        rw [h2, ← Finset.sum_neg_distrib]
+        have hinv_eq := congrArg (fun z => (g d)⁻¹ • z) hsmul_eq
+        simp only [inv_smul_smul₀ hd_ne, smul_neg, Finset.smul_sum, smul_smul] at hinv_eq
+        rw [hinv_eq, ← Finset.sum_neg_distrib]
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [← neg_smul]
         congr 1
@@ -910,7 +913,7 @@ private lemma toeplitz_shift_spectral_atoms
               (if j.1 = m then (1 : ℂ) else 0) -
                 (if hj : j.1 < d.1 then a ⟨j.1, hj⟩ else 0)
             have hsum_cast : (∑ j : Fin n, α j • v j.castSucc) = 0 := by
-              have h1 :
+              have hsingle_cast :
                   (∑ j : Fin n, (if j.1 = m then (1 : ℂ) else 0) • v j.castSucc) =
                     v ⟨m, by omega⟩ := by
                 rw [Finset.sum_eq_single (⟨m, by omega⟩ : Fin n)]
@@ -920,11 +923,11 @@ private lemma toeplitz_shift_spectral_atoms
                   simp [hne]
                 · intro hmem
                   exact absurd (Finset.mem_univ _) hmem
-              have h2 := sum_pad_fin (by omega : d.1 ≤ n) a (fun j : Fin n => v j.castSucc)
-              simp only [α, sub_smul, Finset.sum_sub_distrib, h1, h2]
+              have hpad_cast := sum_pad_fin (by omega : d.1 ≤ n) a (fun j : Fin n => v j.castSucc)
+              simp only [α, sub_smul, Finset.sum_sub_distrib, hsingle_cast, hpad_cast]
               simpa [Fin.castSucc] using sub_eq_zero.mpr ha.symm
             have hsum_succ := hshift_zero α hsum_cast
-            have h1' :
+            have hsingle_succ :
                 (∑ j : Fin n, (if j.1 = m then (1 : ℂ) else 0) • v j.succ) =
                   v ⟨m + 1, hkm⟩ := by
               rw [Finset.sum_eq_single (⟨m, by omega⟩ : Fin n)]
@@ -934,8 +937,8 @@ private lemma toeplitz_shift_spectral_atoms
                 simp [hne]
               · intro hmem
                 exact absurd (Finset.mem_univ _) hmem
-            have h2' := sum_pad_fin (by omega : d.1 ≤ n) a (fun j : Fin n => v j.succ)
-            simp only [α, sub_smul, Finset.sum_sub_distrib, h1', h2'] at hsum_succ
+            have hpad_succ := sum_pad_fin (by omega : d.1 ≤ n) a (fun j : Fin n => v j.succ)
+            simp only [α, sub_smul, Finset.sum_sub_distrib, hsingle_succ, hpad_succ] at hsum_succ
             have hvm1 :
                 v ⟨m + 1, hkm⟩ = ∑ i : Fin d.1, a i • v ⟨i.1 + 1, by omega⟩ := by
               simpa [Fin.succ] using sub_eq_zero.mp hsum_succ
@@ -1013,18 +1016,18 @@ private lemma toeplitz_shift_spectral_atoms
       (if t = j then (1 : ℂ) else 0) -
         (if ht : t.1 < N then B.repr (v j.castSucc) ⟨t.1, ht⟩ else 0)
     have hcast : (∑ t : Fin n, α t • v t.castSucc) = 0 := by
-      have h1 : (∑ t : Fin n, (if t = j then (1 : ℂ) else 0) • v t.castSucc) = v j.castSucc := by
+      have hsingle_cast : (∑ t : Fin n, (if t = j then (1 : ℂ) else 0) • v t.castSucc) = v j.castSucc := by
         simp
-      have h2 :
+      have hpad_cast :
           (∑ t : Fin n, (if ht : t.1 < N then B.repr (v j.castSucc) ⟨t.1, ht⟩ else 0) •
               v t.castSucc) = v j.castSucc := by
         rw [sum_pad_fin hN_le (fun i => B.repr (v j.castSucc) i) (fun t : Fin n => v t.castSucc)]
         simpa [hB_apply] using B.sum_repr (v j.castSucc)
-      simp only [α, sub_smul, Finset.sum_sub_distrib, h1, h2, sub_self]
+      simp only [α, sub_smul, Finset.sum_sub_distrib, hsingle_cast, hpad_cast, sub_self]
     have hsucc := hshift_zero α hcast
-    have h1' : (∑ t : Fin n, (if t = j then (1 : ℂ) else 0) • v t.succ) = v j.succ := by
+    have hsingle_succ : (∑ t : Fin n, (if t = j then (1 : ℂ) else 0) • v t.succ) = v j.succ := by
       simp
-    have h2' :
+    have hpad_succ :
         (∑ t : Fin n, (if ht : t.1 < N then B.repr (v j.castSucc) ⟨t.1, ht⟩ else 0) •
             v t.succ) = U (v j.castSucc) := by
       rw [sum_pad_fin hN_le (fun i => B.repr (v j.castSucc) i) (fun t : Fin n => v t.succ)]
@@ -1036,7 +1039,7 @@ private lemma toeplitz_shift_spectral_atoms
               rw [map_sum]
               refine Finset.sum_congr rfl fun i _ => (map_smul U _ _).symm
         _ = U (v j.castSucc) := by rw [B.sum_repr]
-    simp only [α, sub_smul, Finset.sum_sub_distrib, h1', h2'] at hsucc
+    simp only [α, sub_smul, Finset.sum_sub_distrib, hsingle_succ, hpad_succ] at hsucc
     exact (sub_eq_zero.mp hsucc).symm
   have hdim_top :
       Module.finrank ℂ (⊤ : Submodule ℂ (EuclideanSpace ℂ (Fin N))) = N := by
@@ -1081,9 +1084,9 @@ private lemma toeplitz_shift_spectral_atoms
     · intro hmem
       exact absurd (Finset.mem_univ r₀) hmem
   have hβ_ne : ∀ r : Fin N, β r ≠ 0 := by
-    intro r₀ h0
+    intro r₀ hβ_zero
     have horth_all : ∀ k : Fin (n + 1), ⟪w r₀, v k⟫_ℂ = 0 := fun k => by
-      rw [hwk_inner, h0, zero_mul]
+      rw [hwk_inner, hβ_zero, zero_mul]
     have hw_mem : w r₀ ∈ Submodule.span ℂ (Set.range v) := by
       rw [hv_span]
       trivial
@@ -1170,13 +1173,13 @@ private lemma caratheodory_toeplitz_representation
   have hlamMin_pos : 0 < lamMin := by
     have heq := hT.eigenvalues_eq r₀
     have hv_ne : (⇑(hT.eigenvectorBasis r₀) : Fin (n + 1) → ℂ) ≠ 0 := by
-      intro h0
-      have h1 : ‖hT.eigenvectorBasis r₀‖ = 1 := hT.eigenvectorBasis.orthonormal.1 r₀
-      have h2 : hT.eigenvectorBasis r₀ = 0 := by
+      intro hfun_zero
+      have hnorm_one : ‖hT.eigenvectorBasis r₀‖ = 1 := hT.eigenvectorBasis.orthonormal.1 r₀
+      have hvec_zero : hT.eigenvectorBasis r₀ = 0 := by
         ext i
-        exact congrFun h0 i
-      rw [h2, norm_zero] at h1
-      norm_num at h1
+        exact congrFun hfun_zero i
+      rw [hvec_zero, norm_zero] at hnorm_one
+      norm_num at hnorm_one
     have hre := hpos (⇑(hT.eigenvectorBasis r₀)) hv_ne
     simpa [lamMin, heq] using hre
   let μ : Fin (n + 1) → ℝ := fun r => hT.eigenvalues r - lamMin
@@ -1191,7 +1194,7 @@ private lemma caratheodory_toeplitz_representation
   have hT'_spectral :
       ∀ j k : Fin (n + 1),
         T' j k = ∑ r : Fin (n + 1), (μ r : ℂ) * Umat j r * star (Umat k r) := by
-    have h1 :
+    have hT_spec :
         T = Umat * Matrix.diagonal (fun r => (hT.eigenvalues r : ℂ)) * star Umat := by
       have hspec := hT.spectral_theorem
       rw [Unitary.conjStarAlgAut_apply] at hspec
@@ -1207,7 +1210,7 @@ private lemma caratheodory_toeplitz_representation
           (lamMin : ℂ) • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) := by
       ext a b
       by_cases hab : a = b <;> simp [hab]
-    have h2 :
+    have hlam_spec :
         (lamMin : ℂ) • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) =
           Umat * Matrix.diagonal (fun _ => (lamMin : ℂ)) * star Umat := by
       rw [hdiag_lam, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hUmat_unitary]
@@ -1216,7 +1219,7 @@ private lemma caratheodory_toeplitz_representation
       calc
         T' = Umat * Matrix.diagonal (fun r => (hT.eigenvalues r : ℂ)) * star Umat -
               Umat * Matrix.diagonal (fun _ => (lamMin : ℂ)) * star Umat :=
-            congrArg₂ (· - ·) h1 h2
+            congrArg₂ (· - ·) hT_spec hlam_spec
         _ = Umat *
               (Matrix.diagonal (fun r => (hT.eigenvalues r : ℂ)) -
                 Matrix.diagonal (fun _ => (lamMin : ℂ))) * star Umat := by
@@ -1284,8 +1287,8 @@ private lemma caratheodory_toeplitz_representation
         have hnot : ¬(0 < μ r) := by
           intro hlt
           exact hr (Finset.mem_filter.mpr ⟨Finset.mem_univ r, hlt⟩)
-        have h0 : μ r = 0 := le_antisymm (not_lt.mp hnot) (hμ_nonneg r)
-        simp [h0]
+        have hμ_zero : μ r = 0 := le_antisymm (not_lt.mp hnot) (hμ_nonneg r)
+        simp [hμ_zero]
       rw [hsum_S]
       have hsum_e :
           (∑ r ∈ S, (μ r : ℂ) * Umat j r * star (Umat k r)) =
@@ -1336,10 +1339,10 @@ private lemma caratheodory_toeplitz_representation
               (∑ j : Fin (n + 1), star (Umat j (idx s)) * Umat j (idx t)) =
                 if s = t then 1 else 0 := by
           intro t
-          have h1 := congrFun (congrFun hUmat_unitary_left (idx s)) (idx t)
-          simp only [Matrix.mul_apply, Matrix.star_apply, Matrix.one_apply] at h1
+          have huni_entry := congrFun (congrFun hUmat_unitary_left (idx s)) (idx t)
+          simp only [Matrix.mul_apply, Matrix.star_apply, Matrix.one_apply] at huni_entry
           have hiff : idx s = idx t ↔ s = t := hidx_inj.eq_iff
-          simpa [hiff] using h1
+          simpa [hiff] using huni_entry
         simp_rw [horth]
         rw [Finset.sum_eq_single s]
         · have hsq_ne : (Real.sqrt (μ (idx s)) : ℂ) ≠ 0 :=
@@ -1380,21 +1383,21 @@ private lemma caratheodory_toeplitz_representation
         simpa [hζ_norm r] using Complex.norm_mul_exp_arg_mul_I (star (ζ r))
       dsimp only [φ]
       split_ifs with hlt
-      · have harg2 :
+      · have harg_shift :
             Complex.I * (((Complex.arg (star (ζ r)) + 2 * Real.pi : ℝ) : ℂ)) =
               (Complex.arg (star (ζ r)) : ℂ) * Complex.I + 2 * Real.pi * Complex.I := by
           push_cast
           ring
-        rw [harg2, Complex.exp_periodic, harg_eq]
+        rw [harg_shift, Complex.exp_periodic, harg_eq]
       · rw [mul_comm, harg_eq]
     have hφ_neg_exp : ∀ r : Fin N, Complex.exp (-(Complex.I * (φ r : ℂ))) = ζ r := by
       intro r
       rw [Complex.exp_neg, hφ_exp r]
       have hprod : star (ζ r) * ζ r = 1 := by
-        have h1 : ((‖ζ r‖ ^ 2 : ℝ) : ℂ) = star (ζ r) * ζ r := by
+        have hnorm_sq : ((‖ζ r‖ ^ 2 : ℝ) : ℂ) = star (ζ r) * ζ r := by
           simpa [Complex.star_def, mul_comm] using (Complex.mul_conj' (ζ r)).symm
-        rw [hζ_norm r] at h1
-        simpa using h1.symm
+        rw [hζ_norm r] at hnorm_sq
+        simpa using hnorm_sq.symm
       exact inv_eq_of_mul_eq_one_right hprod
     have hφ_inj : Function.Injective φ := by
       intro r₁ r₂ hφeq
@@ -1454,11 +1457,11 @@ private lemma caratheodory_toeplitz_representation
     have hexp_k :
         (ζ (perm j)) ^ k =
           Complex.exp (-(k : ℂ) * Complex.I * (cfg.angle j : ℂ)) := by
-      have h1 : ζ (perm j) = Complex.exp (-(Complex.I * (cfg.angle j : ℂ))) := by
+      have hζ_exp : ζ (perm j) = Complex.exp (-(Complex.I * (cfg.angle j : ℂ))) := by
         have hspec : φ (perm j) = cfg.angle j := hperm_spec j
         rw [← hspec]
         exact (hφ_neg_exp (perm j)).symm
-      rw [h1, ← Complex.exp_nat_mul]
+      rw [hζ_exp, ← Complex.exp_nat_mul]
       congr 1
       ring
     simp only [cfg, hexp_k]
@@ -1474,8 +1477,8 @@ private lemma iteratedDeriv_inv_sub_on_ball (w : ℂ) (hw : ‖w‖ = 1) :
   | succ m ihm =>
     intro z hz
     have hne : w - z ≠ 0 := by
-      intro h0
-      have hwz : w = z := sub_eq_zero.mp h0
+      intro hsub_zero
+      have hwz : w = z := sub_eq_zero.mp hsub_zero
       have hz_lt : ‖z‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hz
       rw [← hwz, hw] at hz_lt
       exact lt_irrefl 1 hz_lt
@@ -1505,8 +1508,8 @@ private lemma differentiableOn_atomicHerglotz (cfg : AtomicConfig) :
   refine (differentiableOn_const _).mul ?_
   refine ((differentiableOn_const _).add differentiableOn_id).div
     ((differentiableOn_const _).sub differentiableOn_id) ?_
-  intro z hz h0
-  have heq : Complex.exp (Complex.I * (cfg.angle j : ℂ)) = z := sub_eq_zero.mp h0
+  intro z hz hsub_zero
+  have heq : Complex.exp (Complex.I * (cfg.angle j : ℂ)) = z := sub_eq_zero.mp hsub_zero
   have hz_lt : ‖z‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hz
   have hnorm : ‖Complex.exp (Complex.I * (cfg.angle j : ℂ))‖ = 1 := by
     rw [mul_comm, Complex.norm_exp_ofReal_mul_I]
@@ -1537,8 +1540,8 @@ private lemma iteratedDeriv_atomicHerglotz_zero (cfg : AtomicConfig) :
       refine (differentiableOn_const _).mul ?_
       refine ((differentiableOn_const _).add differentiableOn_id).div
         ((differentiableOn_const _).sub differentiableOn_id) ?_
-      intro z hz h0
-      have heq : Complex.exp (Complex.I * (cfg.angle j : ℂ)) = z := sub_eq_zero.mp h0
+      intro z hz hsub_zero
+      have heq : Complex.exp (Complex.I * (cfg.angle j : ℂ)) = z := sub_eq_zero.mp hsub_zero
       have hz_lt : ‖z‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hz
       have hnorm : ‖Complex.exp (Complex.I * (cfg.angle j : ℂ))‖ = 1 := by
         rw [mul_comm, Complex.norm_exp_ofReal_mul_I]
@@ -1568,8 +1571,8 @@ private lemma iteratedDeriv_atomicHerglotz_zero (cfg : AtomicConfig) :
       refine Filter.eventuallyEq_of_mem (Metric.ball_mem_nhds (0 : ℂ) zero_lt_one) ?_
       intro z hz
       have hne : w - z ≠ 0 := by
-        intro h0
-        have heq : w = z := sub_eq_zero.mp h0
+        intro hsub_zero
+        have heq : w = z := sub_eq_zero.mp hsub_zero
         have hz_lt : ‖z‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hz
         rw [← heq, hw_norm] at hz_lt
         exact lt_irrefl 1 hz_lt
@@ -1616,26 +1619,26 @@ private lemma iteratedDeriv_exp_neg_eq_of_iteratedDeriv_eq
     cases m with
     | zero =>
       simp only [iteratedDeriv_zero]
-      have h0 := hderiv 0 (Nat.zero_le n)
-      simp only [iteratedDeriv_zero] at h0
-      rw [h0]
+      have hzero_eq := hderiv 0 (Nat.zero_le n)
+      simp only [iteratedDeriv_zero] at hzero_eq
+      rw [hzero_eq]
     | succ k =>
       have hdu :
           deriv (fun z => Complex.exp (-u z)) =ᶠ[nhds (0 : ℂ)]
             fun z => Complex.exp (-u z) * (-deriv u z) := by
         refine Filter.eventuallyEq_of_mem (Metric.ball_mem_nhds (0 : ℂ) zero_lt_one) ?_
         intro z hz
-        have h1 : HasDerivAt u (deriv u z) z :=
+        have hu_at : HasDerivAt u (deriv u z) z :=
           (hu.differentiableAt (Metric.isOpen_ball.mem_nhds hz)).hasDerivAt
-        exact (h1.neg.cexp).deriv
+        exact (hu_at.neg.cexp).deriv
       have hdv :
           deriv (fun z => Complex.exp (-v z)) =ᶠ[nhds (0 : ℂ)]
             fun z => Complex.exp (-v z) * (-deriv v z) := by
         refine Filter.eventuallyEq_of_mem (Metric.ball_mem_nhds (0 : ℂ) zero_lt_one) ?_
         intro z hz
-        have h1 : HasDerivAt v (deriv v z) z :=
+        have hv_at : HasDerivAt v (deriv v z) z :=
           (hv.differentiableAt (Metric.isOpen_ball.mem_nhds hz)).hasDerivAt
-        exact (h1.neg.cexp).deriv
+        exact (hv_at.neg.cexp).deriv
       have hcu : ContDiffAt ℂ k (fun z => Complex.exp (-u z)) 0 :=
         (hu_exp.analyticAt (Metric.ball_mem_nhds 0 zero_lt_one)).contDiffAt
       have hcv : ContDiffAt ℂ k (fun z => Complex.exp (-v z)) 0 :=
@@ -1719,8 +1722,8 @@ theorem exists_atomic_dominating_coeff
         rw [hflat (m + 1) (Nat.succ_le_succ (Nat.zero_le m)) hk, mul_zero] at hck_m
         have hfac_ne : ((m + 1).factorial : ℂ) ≠ 0 := by
           exact_mod_cast Nat.factorial_ne_zero (m + 1)
-        have h0 : iteratedDeriv (m + 1) q 0 = 0 := (div_eq_zero_iff.mp hck_m).resolve_right hfac_ne
-        rw [h0, iteratedDeriv_const, if_neg (Nat.succ_ne_zero m)]
+        have hderiv_zero : iteratedDeriv (m + 1) q 0 = 0 := (div_eq_zero_iff.mp hck_m).resolve_right hfac_ne
+        rw [hderiv_zero, iteratedDeriv_const, if_neg (Nat.succ_ne_zero m)]
     have heq :=
       iteratedDeriv_exp_neg_eq_of_iteratedDeriv_eq q (fun _ => q 0)
         hq_ball (differentiableOn_const _) n hderiv_const n le_rfl
@@ -1758,9 +1761,9 @@ theorem exists_atomic_dominating_coeff
         have hq_k :
             iteratedDeriv (m + 1) q 0 =
               2 * ((m + 1).factorial : ℂ) * circleFourier u ((m + 1 : ℕ) : ℤ) := by
-          have h1 := congrArg (fun z => z * ((m + 1).factorial : ℂ)) hck_m
-          rw [div_mul_cancel₀ _ hfac_ne] at h1
-          rw [h1]
+          have hmul_fac := congrArg (fun z => z * ((m + 1).factorial : ℂ)) hck_m
+          rw [div_mul_cancel₀ _ hfac_ne] at hmul_fac
+          rw [hmul_fac]
           ring
         have hmatch := hcfg_match (m + 1) hk
         simp only [Nat.succ_ne_zero, ↓reduceIte] at hmatch

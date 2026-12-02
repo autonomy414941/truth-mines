@@ -106,11 +106,11 @@ theorem exists_holomorphic_neg_log
     have hrep : ∀ z ∈ Metric.ball (0 : ℂ) 1, f z = ζ * Complex.exp (-p z) := by
       intro z hz
       have hfz : f z = f 0 * Complex.exp (q z) := by
-        have h1 : f z * Complex.exp (-q z) = f 0 := hG_eq z hz
+        have hG_val : f z * Complex.exp (-q z) = f 0 := hG_eq z hz
         calc
           f z = (f z * Complex.exp (-q z)) * Complex.exp (q z) := by
             rw [mul_assoc, ← Complex.exp_add, neg_add_cancel, Complex.exp_zero, mul_one]
-          _ = f 0 * Complex.exp (q z) := by rw [h1]
+          _ = f 0 * Complex.exp (q z) := by rw [hG_val]
       have hnegp : -p z = ((Real.log ‖f 0‖ : ℝ) : ℂ) + q z := by
         simp [p, add_comm]
       calc

@@ -11,13 +11,13 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import TruthMines.KrzyzUniformBound.Defs
 
 /-!
-# Slope Distribution, Cotangent Cauchy-Schwarz Lemma, and Layer-Cake ODE
+# Slope Distribution, Cotangent-Cauchy-Schwarz Inequality, and Layer-Cake ODE
 
 This module analyzes the boundary phase derivative `atomicSlope cfg θ` of an `N`-atomic singular
 inner configuration and proves:
 
-* `lemma_cotangent_cs`: for every `lam > 0`, the sublevel integral of `atomicSlope cfg` is bounded
-  by `lam` times the superlevel measure.
+* `cotangent_cauchy_schwarz`: for every `lam > 0`, the sublevel integral of `atomicSlope cfg` is
+  bounded by `lam` times the superlevel measure.
 * `slopeTail` and `slopeCumul`: the tail distribution `S(t)` and cumulative integral `I(t)`.
 * `slopeCumul_ge_sqrt`: the layer-cake differential inequality `I(γ) ≥ I(1) √γ` for `n ≥ 1`, `γ ≥ 1`.
 * `slopeCumul_mem_Icc`: `0 ≤ I(1) ≤ 1`.
@@ -55,8 +55,8 @@ noncomputable def atomPoint (cfg : AtomicConfig) (k : Fin (cfg.N + 1)) : ℝ :=
 
 lemma atomPoint_zero (cfg : AtomicConfig) :
     atomPoint cfg 0 = cfg.firstAngle := by
-  have h0 : 0 < cfg.N := Nat.lt_of_lt_of_le Nat.zero_lt_one cfg.hN
-  simp [atomPoint, h0, AtomicConfig.firstAngle]
+  have hN_pos : 0 < cfg.N := Nat.lt_of_lt_of_le Nat.zero_lt_one cfg.hN
+  simp [atomPoint, hN_pos, AtomicConfig.firstAngle]
 
 lemma atomPoint_last (cfg : AtomicConfig) :
     atomPoint cfg (Fin.last cfg.N) = cfg.firstAngle + 2 * Real.pi := by
@@ -78,9 +78,9 @@ lemma atomPoint_strictMono (cfg : AtomicConfig) :
     have hle : (⟨a.1, ha⟩ : Fin cfg.N) ≤ ⟨cfg.N - 1, by omega⟩ := by
       change a.1 ≤ cfg.N - 1
       omega
-    have h1 : cfg.angle ⟨a.1, ha⟩ ≤ cfg.angle ⟨cfg.N - 1, by omega⟩ :=
+    have ha_le_last : cfg.angle ⟨a.1, ha⟩ ≤ cfg.angle ⟨cfg.N - 1, by omega⟩ :=
       cfg.hangle_strict.monotone hle
-    exact lt_of_le_of_lt h1 cfg.hangle_span
+    exact lt_of_le_of_lt ha_le_last cfg.hangle_span
 
 /-- The `j`-th open atom-free interval `(atomPoint cfg j.castSucc, atomPoint cfg j.succ)`. -/
 def atomOpen (cfg : AtomicConfig) (j : Fin cfg.N) : Set ℝ :=
@@ -94,8 +94,8 @@ lemma atomOpen_subset (cfg : AtomicConfig) (j : Fin cfg.N) :
     atomOpen cfg j ⊆ Set.Ioo cfg.firstAngle (cfg.firstAngle + 2 * Real.pi) := by
   intro θ hθ
   refine ⟨?_, ?_⟩
-  · have h0 : (0 : Fin (cfg.N + 1)) ≤ j.castSucc := Fin.zero_le _
-    exact lt_of_le_of_lt (by simpa [atomPoint_zero] using (atomPoint_strictMono cfg).monotone h0)
+  · have hzero_le : (0 : Fin (cfg.N + 1)) ≤ j.castSucc := Fin.zero_le _
+    exact lt_of_le_of_lt (by simpa [atomPoint_zero] using (atomPoint_strictMono cfg).monotone hzero_le)
       hθ.1
   · have hlast : j.succ ≤ Fin.last cfg.N := Fin.le_last _
     exact lt_of_lt_of_le hθ.2
@@ -136,7 +136,7 @@ lemma mem_iUnion_atomOpen_of_not_mem_range (cfg : AtomicConfig) {θ : ℝ}
   have hkmin_mem : kmin ∈ S := Finset.min'_mem S hSne
   have hkmin_gt : θ < atomPoint cfg kmin := (Finset.mem_filter.mp hkmin_mem).2
   have hkmin_pos : 0 < kmin.1 := by
-    by_contra h0
+    by_contra hk_not_pos
     have hk0 : kmin = 0 := Fin.ext (by rw [Fin.val_zero]; omega)
     rw [hk0, atomPoint_zero] at hkmin_gt
     linarith [hθ.1]
@@ -196,14 +196,6 @@ lemma atomicSlope_periodic (cfg : AtomicConfig) :
   intro θ
   simp only [atomicSlope_eq_sum]
   exact Finset.sum_congr rfl fun j _ => atomTerm_periodic cfg j θ
-
-lemma atomicPhase_periodic (cfg : AtomicConfig) :
-    Function.Periodic (atomicPhase cfg) (2 * Real.pi) := by
-  intro θ
-  unfold atomicPhase
-  congr 1
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [cos_half_sub_add_two_pi, sin_half_sub_add_two_pi, neg_div_neg_eq]
 
 lemma atomTerm_measurable (cfg : AtomicConfig) (j : Fin cfg.N) :
     Measurable (atomTerm cfg j) := by
@@ -285,9 +277,9 @@ noncomputable def AtomicConfig.shiftAfter (cfg : AtomicConfig) (j₀ : Fin cfg.N
       · simp only [ha, hb, ↓reduceDIte]
         exact cfg.hangle_strict (by change j₀.1 + 1 + a.1 < j₀.1 + 1 + b.1; omega)
       · simp only [ha, hb, ↓reduceDIte]
-        have h1 : cfg.angle ⟨j₀.1 + 1 + a.1, ha⟩ ≤ cfg.angle ⟨cfg.N - 1, by omega⟩ :=
+        have ha_le_last : cfg.angle ⟨j₀.1 + 1 + a.1, ha⟩ ≤ cfg.angle ⟨cfg.N - 1, by omega⟩ :=
           cfg.hangle_strict.monotone (by change j₀.1 + 1 + a.1 ≤ cfg.N - 1; omega)
-        have h2 : cfg.angle ⟨0, by omega⟩ ≤
+        have hfirst_le_b : cfg.angle ⟨0, by omega⟩ ≤
             cfg.angle ⟨j₀.1 + 1 + b.1 - cfg.N, by omega⟩ :=
           cfg.hangle_strict.monotone (by change 0 ≤ j₀.1 + 1 + b.1 - cfg.N; omega)
         linarith [cfg.hangle_span]
@@ -304,13 +296,13 @@ noncomputable def AtomicConfig.shiftAfter (cfg : AtomicConfig) (j₀ : Fin cfg.N
     have hidx : (⟨j₀.1 + 1 + (cfg.N - 1) - cfg.N, by omega⟩ : Fin cfg.N) = j₀ :=
       Fin.ext (by dsimp; omega)
     rw [hidx]
-    by_cases h0 : j₀.1 + 1 + 0 < cfg.N
-    · simp only [h0, ↓reduceDIte]
-      have hlt : cfg.angle j₀ < cfg.angle ⟨j₀.1 + 1 + 0, h0⟩ :=
+    by_cases hnext_lt : j₀.1 + 1 + 0 < cfg.N
+    · simp only [hnext_lt, ↓reduceDIte]
+      have hlt : cfg.angle j₀ < cfg.angle ⟨j₀.1 + 1 + 0, hnext_lt⟩ :=
         cfg.hangle_strict (by change j₀.1 < j₀.1 + 1 + 0; omega)
       linarith
-    · simp only [h0, ↓reduceDIte]
-      have h1 : cfg.angle j₀ ≤ cfg.angle ⟨cfg.N - 1, by omega⟩ :=
+    · simp only [hnext_lt, ↓reduceDIte]
+      have hj₀_le_last : cfg.angle j₀ ≤ cfg.angle ⟨cfg.N - 1, by omega⟩ :=
         cfg.hangle_strict.monotone (by change j₀.1 ≤ cfg.N - 1; omega)
       have h0eq : (⟨j₀.1 + 1 + 0 - cfg.N, by omega⟩ : Fin cfg.N) = ⟨0, by omega⟩ :=
         Fin.ext (by dsimp; omega)
@@ -329,22 +321,22 @@ lemma shiftAfter_atomicSlope (cfg : AtomicConfig) (j₀ : Fin cfg.N) (θ : ℝ) 
       left_inv := fun i => by
         by_cases h : j₀.1 + 1 + i.1 < cfg.N
         · simp only [h, ↓reduceDIte]
-          have h2 : j₀.1 + 1 ≤ j₀.1 + 1 + i.1 := by omega
-          simp only [h2, ↓reduceDIte]
+          have hge_shift : j₀.1 + 1 ≤ j₀.1 + 1 + i.1 := by omega
+          simp only [hge_shift, ↓reduceDIte]
           exact Fin.ext (by dsimp; omega)
         · simp only [h, ↓reduceDIte]
-          have h2 : ¬ (j₀.1 + 1 ≤ j₀.1 + 1 + i.1 - cfg.N) := by omega
-          simp only [h2, ↓reduceDIte]
+          have hnot_ge : ¬ (j₀.1 + 1 ≤ j₀.1 + 1 + i.1 - cfg.N) := by omega
+          simp only [hnot_ge, ↓reduceDIte]
           exact Fin.ext (by dsimp; omega)
       right_inv := fun k => by
         by_cases h : j₀.1 + 1 ≤ k.1
         · simp only [h, ↓reduceDIte]
-          have h2 : j₀.1 + 1 + (k.1 - (j₀.1 + 1)) < cfg.N := by omega
-          simp only [h2, ↓reduceDIte]
+          have hlt_N : j₀.1 + 1 + (k.1 - (j₀.1 + 1)) < cfg.N := by omega
+          simp only [hlt_N, ↓reduceDIte]
           exact Fin.ext (by dsimp; omega)
         · simp only [h, ↓reduceDIte]
-          have h2 : ¬ (j₀.1 + 1 + (k.1 + cfg.N - (j₀.1 + 1)) < cfg.N) := by omega
-          simp only [h2, ↓reduceDIte]
+          have hnot_lt : ¬ (j₀.1 + 1 + (k.1 + cfg.N - (j₀.1 + 1)) < cfg.N) := by omega
+          simp only [hnot_lt, ↓reduceDIte]
           exact Fin.ext (by dsimp; omega) }
   simp only [atomicSlope_eq_sum]
   refine Fintype.sum_equiv e _ _ fun i => ?_
@@ -372,16 +364,16 @@ lemma shiftAfter_angle_bounds (cfg : AtomicConfig) (j₀ : Fin cfg.N) {θ_base :
   · have hlt : θ_base < atomPoint cfg j₀.succ := hθ.2
     unfold atomPoint at hlt
     unfold AtomicConfig.shiftAfter
-    by_cases h0 : j₀.1 + 1 < cfg.N
-    · have h0' : j₀.1 + 1 + 0 < cfg.N := by omega
-      simp only [h0', ↓reduceDIte]
-      simpa [h0] using hlt
-    · have h0' : ¬ (j₀.1 + 1 + 0 < cfg.N) := by omega
-      simp only [h0', ↓reduceDIte]
+    by_cases hnext_lt : j₀.1 + 1 < cfg.N
+    · have hnext_lt_add : j₀.1 + 1 + 0 < cfg.N := by omega
+      simp only [hnext_lt_add, ↓reduceDIte]
+      simpa [hnext_lt] using hlt
+    · have hnext_lt_add : ¬ (j₀.1 + 1 + 0 < cfg.N) := by omega
+      simp only [hnext_lt_add, ↓reduceDIte]
       have hidx : (⟨j₀.1 + 1 + 0 - cfg.N, by omega⟩ : Fin cfg.N) =
           ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_one cfg.hN⟩ := Fin.ext (by dsimp; omega)
       rw [hidx]
-      simpa [h0, AtomicConfig.firstAngle] using hlt
+      simpa [hnext_lt, AtomicConfig.firstAngle] using hlt
   · have hgt : atomPoint cfg j₀.castSucc < θ_base := hθ.1
     rw [atomPoint_castSucc] at hgt
     unfold AtomicConfig.shiftAfter
@@ -398,12 +390,12 @@ lemma sin_half_sub_ne_zero_of_mem_atomOpen (cfg : AtomicConfig) (j : Fin cfg.N)
     {θ : ℝ} (hθ : θ ∈ atomOpen cfg j) (k : Fin cfg.N) :
     Real.sin ((θ - cfg.angle k) / 2) ≠ 0 := by
   by_cases hkj : k ≤ j
-  · have h1 : cfg.angle k < θ := by
+  · have hangle_lt : cfg.angle k < θ := by
       have hle : atomPoint cfg k.castSucc ≤ atomPoint cfg j.castSucc :=
         (atomPoint_strictMono cfg).monotone (by exact hkj)
       rw [atomPoint_castSucc] at hle
       exact lt_of_le_of_lt hle hθ.1
-    have h2 : θ < cfg.angle k + 2 * Real.pi := by
+    have hθ_lt_wrap : θ < cfg.angle k + 2 * Real.pi := by
       have hθ_lt : θ < cfg.firstAngle + 2 * Real.pi := (atomOpen_subset cfg j hθ).2
       have hfirst : cfg.firstAngle ≤ cfg.angle k :=
         cfg.hangle_strict.monotone (show (⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_one cfg.hN⟩ : Fin cfg.N) ≤ k from Nat.zero_le k.1)
@@ -412,12 +404,12 @@ lemma sin_half_sub_ne_zero_of_mem_atomOpen (cfg : AtomicConfig) (j : Fin cfg.N)
       Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
     exact hpos.ne'
   · have hjk : j < k := lt_of_not_ge hkj
-    have h1 : θ < cfg.angle k := by
+    have hθ_lt : θ < cfg.angle k := by
       have hle : atomPoint cfg j.succ ≤ atomPoint cfg k.castSucc :=
         (atomPoint_strictMono cfg).monotone (by change j.1 + 1 ≤ k.1; exact hjk)
       rw [atomPoint_castSucc] at hle
       exact lt_of_lt_of_le hθ.2 hle
-    have h2 : cfg.angle k - 2 * Real.pi < θ := by
+    have hwrap_lt_θ : cfg.angle k - 2 * Real.pi < θ := by
       have hθ_gt : cfg.firstAngle < θ := (atomOpen_subset cfg j hθ).1
       have hk_lt : cfg.angle k < cfg.firstAngle + 2 * Real.pi := by
         have hle : cfg.angle k ≤ cfg.angle ⟨cfg.N - 1, by omega⟩ :=
@@ -550,14 +542,14 @@ lemma atomicSlope_pos_of_mem_atomOpen (cfg : AtomicConfig) (j : Fin cfg.N)
     {θ : ℝ} (hθ : θ ∈ atomOpen cfg j) :
     0 < atomicSlope cfg θ := by
   rw [atomicSlope_eq_sum]
-  have h0 : 0 < atomTerm cfg j θ := by
+  have hterm_pos : 0 < atomTerm cfg j θ := by
     unfold atomTerm
     have hsin : Real.sin ((θ - cfg.angle j) / 2) ≠ 0 :=
       sin_half_sub_ne_zero_of_mem_atomOpen cfg j hθ j
     have hm : 0 < cfg.mass j := cfg.hmass j
     have hsq : 0 < 2 * (Real.sin ((θ - cfg.angle j) / 2)) ^ 2 := by positivity
     exact div_pos hm hsq
-  exact lt_of_lt_of_le h0
+  exact lt_of_lt_of_le hterm_pos
     (Finset.single_le_sum (fun k _ => atomTerm_nonneg cfg k θ) (Finset.mem_univ j))
 
 lemma strictConvexOn_atomicSlope_atomOpen (cfg : AtomicConfig) (j : Fin cfg.N) :
@@ -580,12 +572,12 @@ lemma strictConvexOn_atomicSlope_atomOpen (cfg : AtomicConfig) (j : Fin cfg.N) :
       filter_upwards [hDopen.mem_nhds hθ] with x hx
       exact (hasDerivAt_single_slope (cfg.mass k) (cfg.angle k) x
         (sin_half_sub_ne_zero_of_mem_atomOpen cfg j hx k)).deriv
-    have hd2 : HasDerivAt (deriv (atomTerm cfg k))
+    have hd_second : HasDerivAt (deriv (atomTerm cfg k))
         ((cfg.mass k / 4) * (1 + 2 * (Real.cos ((θ - cfg.angle k) / 2)) ^ 2) /
           (Real.sin ((θ - cfg.angle k) / 2)) ^ 4) θ :=
       (hasDerivAt_single_slope_deriv (cfg.mass k) (cfg.angle k) θ hsin).congr_of_eventuallyEq hev
     change 0 < deriv (deriv (atomTerm cfg k)) θ
-    rw [hd2.deriv]
+    rw [hd_second.deriv]
     have hm : 0 < cfg.mass k := cfg.hmass k
     have hnum : 0 < 1 + 2 * (Real.cos ((θ - cfg.angle k) / 2)) ^ 2 := by positivity
     have hden : 0 < (Real.sin ((θ - cfg.angle k) / 2)) ^ 4 := by
@@ -623,8 +615,8 @@ private lemma tendsto_single_slope_atTop_right (m a : ℝ) (hm : 0 < m) :
     Tendsto (fun θ => m / (2 * (Real.sin ((θ - a) / 2)) ^ 2)) (𝓝[>] a) atTop := by
   have hden_zero : Tendsto (fun θ => 2 * (Real.sin ((θ - a) / 2)) ^ 2) (𝓝[>] a) (𝓝 0) := by
     have hc : Continuous (fun θ : ℝ => 2 * (Real.sin ((θ - a) / 2)) ^ 2) := by fun_prop
-    have h0 : 2 * (Real.sin ((a - a) / 2)) ^ 2 = 0 := by simp
-    exact h0 ▸ (hc.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+    have hsin_zero : 2 * (Real.sin ((a - a) / 2)) ^ 2 = 0 := by simp
+    exact hsin_zero ▸ (hc.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
   have hden_pos : ∀ᶠ θ in 𝓝[>] a, 0 < 2 * (Real.sin ((θ - a) / 2)) ^ 2 := by
     have hmem : Set.Ioo a (a + 2 * Real.pi) ∈ 𝓝[>] a :=
       Ioo_mem_nhdsGT (by linarith [Real.pi_pos])
@@ -642,8 +634,8 @@ private lemma tendsto_single_slope_atTop_left (m b : ℝ) (hm : 0 < m) :
     Tendsto (fun θ => m / (2 * (Real.sin ((θ - b) / 2)) ^ 2)) (𝓝[<] b) atTop := by
   have hden_zero : Tendsto (fun θ => 2 * (Real.sin ((θ - b) / 2)) ^ 2) (𝓝[<] b) (𝓝 0) := by
     have hc : Continuous (fun θ : ℝ => 2 * (Real.sin ((θ - b) / 2)) ^ 2) := by fun_prop
-    have h0 : 2 * (Real.sin ((b - b) / 2)) ^ 2 = 0 := by simp
-    exact h0 ▸ (hc.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+    have hsin_zero : 2 * (Real.sin ((b - b) / 2)) ^ 2 = 0 := by simp
+    exact hsin_zero ▸ (hc.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
   have hden_pos : ∀ᶠ θ in 𝓝[<] b, 0 < 2 * (Real.sin ((θ - b) / 2)) ^ 2 := by
     have hmem : Set.Ioo (b - 2 * Real.pi) b ∈ 𝓝[<] b :=
       Ioo_mem_nhdsLT (by linarith [Real.pi_pos])
@@ -722,12 +714,12 @@ lemma exists_unique_min_atomOpen (cfg : AtomicConfig) (j : Fin cfg.N) :
   let a' : ℝ := a + min (δ₁ / 2) ((mid - a) / 2)
   let b' : ℝ := b - min (δ₂ / 2) ((b - mid) / 2)
   have ha' : a < a' ∧ a' < mid := by
-    have h1 : 0 < min (δ₁ / 2) ((mid - a) / 2) := lt_min (by linarith) (by linarith [hmid.1])
-    have h2 : min (δ₁ / 2) ((mid - a) / 2) ≤ (mid - a) / 2 := min_le_right _ _
+    have hstep_pos : 0 < min (δ₁ / 2) ((mid - a) / 2) := lt_min (by linarith) (by linarith [hmid.1])
+    have hstep_le : min (δ₁ / 2) ((mid - a) / 2) ≤ (mid - a) / 2 := min_le_right _ _
     exact ⟨by linarith, by linarith [hmid.1]⟩
   have hb' : mid < b' ∧ b' < b := by
-    have h1 : 0 < min (δ₂ / 2) ((b - mid) / 2) := lt_min (by linarith) (by linarith [hmid.2])
-    have h2 : min (δ₂ / 2) ((b - mid) / 2) ≤ (b - mid) / 2 := min_le_right _ _
+    have hstep_pos : 0 < min (δ₂ / 2) ((b - mid) / 2) := lt_min (by linarith) (by linarith [hmid.2])
+    have hstep_le : min (δ₂ / 2) ((b - mid) / 2) ≤ (b - mid) / 2 := min_le_right _ _
     exact ⟨by linarith [hmid.2], by linarith⟩
   have hsub : Set.Icc a' b' ⊆ atomOpen cfg j := by
     intro θ hθ
@@ -741,21 +733,21 @@ lemma exists_unique_min_atomOpen (cfg : AtomicConfig) (j : Fin cfg.N) :
     hθs_min ⟨ha'.2.le, hb'.1.le⟩
   have hglobal : ∀ θ ∈ atomOpen cfg j, atomicSlope cfg θs ≤ atomicSlope cfg θ := by
     intro θ hθ
-    by_cases h1 : θ < a'
+    by_cases hlt_left : θ < a'
     · have hdist : dist θ a < δ₁ := by
         rw [Real.dist_eq, abs_of_pos (sub_pos.mpr hθ.1)]
         have : min (δ₁ / 2) ((mid - a) / 2) ≤ δ₁ / 2 := min_le_left _ _
         linarith
       have hgt : M < atomicSlope cfg θ := hL hdist hθ.1
       linarith
-    · by_cases h2 : b' < θ
+    · by_cases hgt_right : b' < θ
       · have hdist : dist θ b < δ₂ := by
           rw [Real.dist_eq, abs_of_neg (sub_neg.mpr hθ.2)]
           have : min (δ₂ / 2) ((b - mid) / 2) ≤ δ₂ / 2 := min_le_left _ _
           linarith
         have hgt : M < atomicSlope cfg θ := hR hdist hθ.2
         linarith
-      · exact hθs_min ⟨not_lt.mp h1, not_lt.mp h2⟩
+      · exact hθs_min ⟨not_lt.mp hlt_left, not_lt.mp hgt_right⟩
   have hconv := strictConvexOn_atomicSlope_atomOpen cfg j
   have hanti : StrictAntiOn (atomicSlope cfg) (Set.Ioc a θs) := by
     intro x hx y hy hxy
@@ -904,13 +896,13 @@ lemma exists_levelCrossings_atomOpen (cfg : AtomicConfig) (j : Fin cfg.N) (lam :
           have hge' : atomicSlope cfg cR ≤ atomicSlope cfg θ :=
             hmono.monotoneOn ⟨hcR_gt.le, hcR_lt⟩ ⟨le_trans hcR_gt.le hcR_le, hθ_open.2⟩ hcR_le
           linarith
-      · rintro ⟨h1, h2⟩
-        refine ⟨⟨lt_trans hcL_gt h1, lt_trans h2 hcR_lt⟩, ?_⟩
+      · rintro ⟨hgt_L, hlt_R⟩
+        refine ⟨⟨lt_trans hcL_gt hgt_L, lt_trans hlt_R hcR_lt⟩, ?_⟩
         rcases le_or_gt θ θs with hle | hgt
         · rw [← hcL_eq]
-          exact hanti ⟨hcL_gt, hcL_lt.le⟩ ⟨lt_trans hcL_gt h1, hle⟩ h1
+          exact hanti ⟨hcL_gt, hcL_lt.le⟩ ⟨lt_trans hcL_gt hgt_L, hle⟩ hgt_L
         · rw [← hcR_eq]
-          exact hmono ⟨hgt.le, lt_trans h2 hcR_lt⟩ ⟨hcR_gt.le, hcR_lt⟩ h2
+          exact hmono ⟨hgt.le, lt_trans hlt_R hcR_lt⟩ ⟨hcR_gt.le, hcR_lt⟩ hlt_R
     · intro _
       exact ⟨hcL_eq, hcR_eq⟩
     · intro heq
@@ -919,17 +911,17 @@ lemma exists_levelCrossings_atomOpen (cfg : AtomicConfig) (j : Fin cfg.N) (lam :
       rcases le_or_gt θ θs with hle | hgt
       · left
         by_contra hne
-        rcases lt_or_gt_of_ne hne with h1 | h2
-        · have := hanti ⟨hθ.1, hle⟩ ⟨hcL_gt, hcL_lt.le⟩ h1
+        rcases lt_or_gt_of_ne hne with hlt_cL | hgt_cL
+        · have := hanti ⟨hθ.1, hle⟩ ⟨hcL_gt, hcL_lt.le⟩ hlt_cL
           linarith
-        · have := hanti ⟨hcL_gt, hcL_lt.le⟩ ⟨hθ.1, hle⟩ h2
+        · have := hanti ⟨hcL_gt, hcL_lt.le⟩ ⟨hθ.1, hle⟩ hgt_cL
           linarith
       · right
         by_contra hne
-        rcases lt_or_gt_of_ne hne with h1 | h2
-        · have := hmono ⟨hgt.le, hθ.2⟩ ⟨hcR_gt.le, hcR_lt⟩ h1
+        rcases lt_or_gt_of_ne hne with hlt_cR | hgt_cR
+        · have := hmono ⟨hgt.le, hθ.2⟩ ⟨hcR_gt.le, hcR_lt⟩ hlt_cR
           linarith
-        · have := hmono ⟨hcR_gt.le, hcR_lt⟩ ⟨hgt.le, hθ.2⟩ h2
+        · have := hmono ⟨hcR_gt.le, hcR_lt⟩ ⟨hgt.le, hθ.2⟩ hgt_cR
           linarith
   · have hge : lam ≤ atomicSlope cfg θs := not_lt.mp hlt
     refine ⟨θs, θs, θs, hθs.1, le_rfl, le_rfl, hθs.2, hanti, hmono, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -951,10 +943,10 @@ lemma exists_levelCrossings_atomOpen (cfg : AtomicConfig) (j : Fin cfg.N) (lam :
     · intro θ hθ hEq
       left
       by_contra hne
-      rcases lt_or_gt_of_ne hne with h1 | h2
-      · have := hanti ⟨hθ.1, h1.le⟩ ⟨hθs.1, le_rfl⟩ h1
+      rcases lt_or_gt_of_ne hne with hlt_θs | hgt_θs
+      · have := hanti ⟨hθ.1, hlt_θs.le⟩ ⟨hθs.1, le_rfl⟩ hlt_θs
         linarith
-      · have := hmono ⟨le_rfl, hθs.2⟩ ⟨h2.le, hθ.2⟩ h2
+      · have := hmono ⟨le_rfl, hθs.2⟩ ⟨hgt_θs.le, hθ.2⟩ hgt_θs
         linarith
 
 lemma setOf_atomicSlope_eq_finite (cfg : AtomicConfig) (lam : ℝ) :
@@ -982,7 +974,7 @@ lemma volume_atomicSlope_eq_zero (cfg : AtomicConfig) (lam : ℝ) :
         atomicSlope cfg θ = lam} = 0 :=
   (setOf_atomicSlope_eq_finite cfg lam).measure_zero volume
 
-/-! ### Cotangent Cauchy-Schwarz Lemma (Lemma 1) -/
+/-! ### Cotangent-Cauchy-Schwarz inequality -/
 
 private lemma cot_outer_integral_eq {m s θ_base a b : ℝ} (hm : 0 < m)
     (ha : θ_base < a) (hsa : a < s) (hsb : s < b) (hb : b < θ_base + 2 * Real.pi) :
@@ -1014,18 +1006,18 @@ private lemma cot_outer_integral_eq {m s θ_base a b : ℝ} (hm : 0 < m)
       (Set.uIcc b (θ_base + 2 * Real.pi)) := by
     intro θ hθ
     exact (hasDerivAt_single_slope m s θ (hsinR θ hθ)).continuousAt.continuousWithinAt
-  have hI1 : ∫ θ in θ_base..a, m / (2 * (Real.sin ((θ - s) / 2)) ^ 2) = F a - F θ_base :=
+  have hint_left : ∫ θ in θ_base..a, m / (2 * (Real.sin ((θ - s) / 2)) ^ 2) = F a - F θ_base :=
     intervalIntegral.integral_eq_sub_of_hasDerivAt
       (fun θ hθ => hasDerivAt_cot_term m s θ (hsinL θ hθ))
       (hcontL.intervalIntegrable)
-  have hI2 : ∫ θ in b..(θ_base + 2 * Real.pi), m / (2 * (Real.sin ((θ - s) / 2)) ^ 2) =
+  have hint_right : ∫ θ in b..(θ_base + 2 * Real.pi), m / (2 * (Real.sin ((θ - s) / 2)) ^ 2) =
       F (θ_base + 2 * Real.pi) - F b :=
     intervalIntegral.integral_eq_sub_of_hasDerivAt
       (fun θ hθ => hasDerivAt_cot_term m s θ (hsinR θ hθ))
       (hcontR.intervalIntegrable)
   have hFper : F (θ_base + 2 * Real.pi) = F θ_base := by
     simp only [F, cos_half_sub_add_two_pi, sin_half_sub_add_two_pi, neg_div_neg_eq]
-  rw [hI1, hI2, hFper]
+  rw [hint_left, hint_right, hFper]
   have hcancel : (F a - F θ_base) + (F θ_base - F b) = F a - F b := by ring
   rw [hcancel]
   have hu_pos : 0 < Real.sin ((s - a) / 2) :=
@@ -1045,8 +1037,8 @@ private lemma cot_outer_integral_eq {m s θ_base a b : ℝ} (hm : 0 < m)
   rw [hsqrt]
   have hFa : F a = m * (Real.cos ((s - a) / 2) / Real.sin ((s - a) / 2)) := by
     simp only [F]
-    have h1 : (a - s) / 2 = -((s - a) / 2) := by ring
-    rw [h1, Real.cos_neg, Real.sin_neg, div_neg, mul_neg, neg_neg]
+    have harg_neg : (a - s) / 2 = -((s - a) / 2) := by ring
+    rw [harg_neg, Real.cos_neg, Real.sin_neg, div_neg, mul_neg, neg_neg]
   have hFb : F b = -(m * (Real.cos ((b - s) / 2) / Real.sin ((b - s) / 2))) := rfl
   rw [hFa, hFb]
   have hsin_add :
@@ -1116,12 +1108,12 @@ private lemma block_cotangent_cs (cfg' : AtomicConfig) {θ_base a b lam : ℝ}
       have hθIoo := hθE.1
       simp only [Set.mem_union, Set.mem_Ioo, Set.mem_insert_iff, Set.mem_singleton_iff,
         not_or] at hnot
-      rcases lt_or_gt_of_ne hnot.2.1 with h1 | h2
-      · exact Or.inl ⟨hθIoo.1, h1⟩
-      · rcases lt_or_gt_of_ne hnot.2.2 with h3 | h4
-        · exact absurd ⟨h2, h3⟩ hnot.1
-        · exact Or.inr ⟨h4, hθIoo.2⟩
-    have hle1 :
+      rcases lt_or_gt_of_ne hnot.2.1 with hlt_a | hgt_a
+      · exact Or.inl ⟨hθIoo.1, hlt_a⟩
+      · rcases lt_or_gt_of_ne hnot.2.2 with hlt_b | hgt_b
+        · exact absurd ⟨hgt_a, hlt_b⟩ hnot.1
+        · exact Or.inr ⟨hgt_b, hθIoo.2⟩
+    have hint_le :
         ∫ θ in E, atomTerm cfg' i θ ≤
           ∫ θ in Set.Ioo θ_base a ∪ Set.Ioo b (θ_base + 2 * Real.pi), atomTerm cfg' i θ := by
       rw [MeasureTheory.setIntegral_congr_set hEae]
@@ -1130,9 +1122,9 @@ private lemma block_cotangent_cs (cfg' : AtomicConfig) {θ_base a b lam : ℝ}
         (Filter.Eventually.of_forall hsub)
     have hdisj : Disjoint (Set.Ioo θ_base a) (Set.Ioo b (θ_base + 2 * Real.pi)) := by
       rw [Set.disjoint_left]
-      intro θ h1 h2
-      linarith [h1.2, h2.1]
-    rw [MeasureTheory.setIntegral_union hdisj measurableSet_Ioo hintL hintR] at hle1
+      intro θ hL hR
+      linarith [hL.2, hR.1]
+    rw [MeasureTheory.setIntegral_union hdisj measurableSet_Ioo hintL hintR] at hint_le
     have heqL : ∫ θ in Set.Ioo θ_base a, atomTerm cfg' i θ =
         ∫ θ in θ_base..a, atomTerm cfg' i θ := by
       rw [intervalIntegral.integral_of_le ha.le,
@@ -1141,15 +1133,15 @@ private lemma block_cotangent_cs (cfg' : AtomicConfig) {θ_base a b lam : ℝ}
         ∫ θ in b..(θ_base + 2 * Real.pi), atomTerm cfg' i θ := by
       rw [intervalIntegral.integral_of_le hb.le,
         MeasureTheory.setIntegral_congr_set MeasureTheory.Ioo_ae_eq_Ioc]
-    rw [heqL, heqR] at hle1
+    rw [heqL, heqR] at hint_le
     have hcot := cot_outer_integral_eq (cfg'.hmass i) ha hia hib hb
     have hterm_a :
         cfg'.mass i / (2 * (Real.sin ((cfg'.angle i - a) / 2)) ^ 2) = atomTerm cfg' i a := by
       unfold atomTerm
-      have h1 : (a - cfg'.angle i) / 2 = -((cfg'.angle i - a) / 2) := by ring
-      rw [h1, Real.sin_neg, neg_sq]
+      have harg_neg : (a - cfg'.angle i) / 2 = -((cfg'.angle i - a) / 2) := by ring
+      rw [harg_neg, Real.sin_neg, neg_sq]
     rw [hterm_a] at hcot
-    exact hle1.trans_eq hcot
+    exact hint_le.trans_eq hcot
   have hsum_le :
       ∑ i ∈ B, ∫ θ in E, atomTerm cfg' i θ ≤
         2 * Real.sin ((b - a) / 2) *
@@ -1178,7 +1170,7 @@ private lemma block_cotangent_cs (cfg' : AtomicConfig) {θ_base a b lam : ℝ}
     exact Finset.sum_le_univ_sum_of_nonneg fun i => atomTerm_nonneg cfg' i b
   have hcs : ∑ i ∈ B, Real.sqrt (atomTerm cfg' i a * atomTerm cfg' i b) ≤ lam := by
     rw [hsum_eq]
-    have hnn1 : 0 ≤ ∑ i ∈ B, Real.sqrt (atomTerm cfg' i a) ^ 2 :=
+    have hsum_a_nn : 0 ≤ ∑ i ∈ B, Real.sqrt (atomTerm cfg' i a) ^ 2 :=
       Finset.sum_nonneg fun i _ => sq_nonneg _
     have hprod :
         (∑ i ∈ B, Real.sqrt (atomTerm cfg' i a) ^ 2) *
@@ -1231,11 +1223,11 @@ private lemma block_superlevel_ae_subset (cfg' : AtomicConfig) {a b lam : ℝ}
       have hle_q : θ ≤ cfg'.angle ⟨q, hq⟩ := not_lt.mp hgt_b
       have hθ_in : θ ∈ Set.Ioo cfg'.firstAngle (cfg'.firstAngle + 2 * Real.pi) := by
         constructor
-        · have h0 : cfg'.firstAngle ≤ cfg'.angle ⟨p, by omega⟩ :=
+        · have hfirst_le_p : cfg'.firstAngle ≤ cfg'.angle ⟨p, by omega⟩ :=
             cfg'.hangle_strict.monotone
               (show (⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_one cfg'.hN⟩ : Fin cfg'.N) ≤
                 ⟨p, by omega⟩ from Nat.zero_le p)
-          refine lt_of_le_of_ne (le_trans h0 hge_p) ?_
+          refine lt_of_le_of_ne (le_trans hfirst_le_p hge_p) ?_
           intro heq
           exact hr ⟨⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_one cfg'.hN⟩, heq⟩
         · have hlast : cfg'.angle ⟨q, hq⟩ < cfg'.firstAngle + 2 * Real.pi := by
@@ -1262,11 +1254,11 @@ private lemma block_superlevel_ae_subset (cfg' : AtomicConfig) {a b lam : ℝ}
       have hge_lam : lam ≤ atomicSlope cfg' θ := by
         by_contra hlt
         have hj_open : θ ∈ Set.Ioo (cfg'.angle ⟨j.1, j.2⟩) (cfg'.angle ⟨j.1 + 1, by omega⟩) := by
-          have h1 : atomPoint cfg' j.castSucc = cfg'.angle ⟨j.1, j.2⟩ := atomPoint_castSucc cfg' j
-          have h2 : atomPoint cfg' j.succ = cfg'.angle ⟨j.1 + 1, by omega⟩ := by
+          have hcast_eq : atomPoint cfg' j.castSucc = cfg'.angle ⟨j.1, j.2⟩ := atomPoint_castSucc cfg' j
+          have hsucc_eq : atomPoint cfg' j.succ = cfg'.angle ⟨j.1 + 1, by omega⟩ := by
             have hlt' : j.1 + 1 < cfg'.N := by omega
             simp [atomPoint, hlt']
-          exact ⟨h1 ▸ hj.1, h2 ▸ hj.2⟩
+          exact ⟨hcast_eq ▸ hj.1, hsucc_eq ▸ hj.2⟩
         exact hclosed j.1 hjp hjq ⟨θ, hj_open, not_le.mp hlt⟩
       have heq_lam : atomicSlope cfg' θ = lam := le_antisymm (not_lt.mp hnotgt) hge_lam
       exact Set.mem_iUnion.mpr ⟨j, hj, heq_lam⟩
@@ -1327,13 +1319,13 @@ private lemma cotangent_cs_shifted_aux (cfg' : AtomicConfig) {θ_base lam b_last
           a < cfg'.angle i ∧ cfg'.angle i < b_last := by
         intro i hi
         have hpi : p ≤ i.1 := (Finset.mem_filter.mp hi).2
-        have hle1 : cfg'.angle ⟨p, hp⟩ ≤ cfg'.angle i :=
+        have hp_le_i : cfg'.angle ⟨p, hp⟩ ≤ cfg'.angle i :=
           cfg'.hangle_strict.monotone (by change p ≤ i.1; exact hpi)
-        have hle2 : cfg'.angle i ≤ cfg'.angle ⟨cfg'.N - 1, by omega⟩ :=
+        have hi_le_last : cfg'.angle i ≤ cfg'.angle ⟨cfg'.N - 1, by omega⟩ :=
           cfg'.hangle_strict.monotone (by change i.1 ≤ cfg'.N - 1; omega)
-        exact ⟨lt_of_lt_of_le ha_lt hle1, lt_of_le_of_lt hle2 hθN⟩
+        exact ⟨lt_of_lt_of_le ha_lt hp_le_i, lt_of_le_of_lt hi_le_last hθN⟩
       have hab : a < b_last := by
-        have hle1 : cfg'.angle ⟨p, hp⟩ ≤ cfg'.angle ⟨cfg'.N - 1, by omega⟩ :=
+        have hp_le_last : cfg'.angle ⟨p, hp⟩ ≤ cfg'.angle ⟨cfg'.N - 1, by omega⟩ :=
           cfg'.hangle_strict.monotone (by change p ≤ cfg'.N - 1; omega)
         linarith
       obtain ⟨F, hFfin, hF⟩ := block_superlevel_ae_subset cfg' hpq hqN
@@ -1380,11 +1372,11 @@ private lemma cotangent_cs_shifted_aux (cfg' : AtomicConfig) {θ_base lam b_last
         exact lt_trans hmem_sub.1 hmem_sub.2
       obtain ⟨hb_eq, ha'_eq⟩ := hlt_eq hba'
       have hb_lt_end : b < θ_base + 2 * Real.pi := by
-        have hle1 : cfg'.angle ⟨q + 1, hq1⟩ ≤ cfg'.angle ⟨cfg'.N - 1, by omega⟩ :=
+        have hq_succ_le_last : cfg'.angle ⟨q + 1, hq1⟩ ≤ cfg'.angle ⟨cfg'.N - 1, by omega⟩ :=
           cfg'.hangle_strict.monotone (by change q + 1 ≤ cfg'.N - 1; omega)
         linarith
       have hab : a < b := by
-        have hle1 : cfg'.angle ⟨p, hp⟩ ≤ cfg'.angle ⟨q, hqN⟩ :=
+        have hp_le_q : cfg'.angle ⟨p, hp⟩ ≤ cfg'.angle ⟨q, hqN⟩ :=
           cfg'.hangle_strict.monotone (by change p ≤ q; exact hpq)
         linarith
       have ha'_gt_base : θ_base < a' := by linarith
@@ -1396,29 +1388,29 @@ private lemma cotangent_cs_shifted_aux (cfg' : AtomicConfig) {θ_base lam b_last
         by_contra hnot
         have hgt := hF θ hθIoo hnot
         linarith [hθE.2]
-      let B1 := Finset.univ.filter (fun i : Fin cfg'.N => p ≤ i.1 ∧ i.1 ≤ q)
-      let B2 := Finset.univ.filter (fun i : Fin cfg'.N => q + 1 ≤ i.1)
-      have hsplit : Finset.univ.filter (fun i : Fin cfg'.N => p ≤ i.1) = B1 ∪ B2 := by
+      let blockAtoms := Finset.univ.filter (fun i : Fin cfg'.N => p ≤ i.1 ∧ i.1 ≤ q)
+      let remAtoms := Finset.univ.filter (fun i : Fin cfg'.N => q + 1 ≤ i.1)
+      have hsplit : Finset.univ.filter (fun i : Fin cfg'.N => p ≤ i.1) = blockAtoms ∪ remAtoms := by
         ext i
-        simp only [B1, B2, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
+        simp only [blockAtoms, remAtoms, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
         omega
-      have hdisjB : Disjoint B1 B2 := by
+      have hdisjB : Disjoint blockAtoms remAtoms := by
         rw [Finset.disjoint_left]
-        intro i hi1 hi2
-        simp only [B1, B2, Finset.mem_filter, Finset.mem_univ, true_and] at hi1 hi2
+        intro i hmem_blk hmem_rem
+        simp only [blockAtoms, remAtoms, Finset.mem_filter, Finset.mem_univ, true_and] at hmem_blk hmem_rem
         omega
-      have hB1 : ∀ i ∈ B1, a < cfg'.angle i ∧ cfg'.angle i < b := by
+      have hblock_bounds : ∀ i ∈ blockAtoms, a < cfg'.angle i ∧ cfg'.angle i < b := by
         intro i hi
         have ⟨hpi, hiq⟩ := (Finset.mem_filter.mp hi).2
-        have hle1 : cfg'.angle ⟨p, hp⟩ ≤ cfg'.angle i :=
+        have hp_le_i : cfg'.angle ⟨p, hp⟩ ≤ cfg'.angle i :=
           cfg'.hangle_strict.monotone (by change p ≤ i.1; exact hpi)
-        have hle2 : cfg'.angle i ≤ cfg'.angle ⟨q, hqN⟩ :=
+        have hi_le_q : cfg'.angle i ≤ cfg'.angle ⟨q, hqN⟩ :=
           cfg'.hangle_strict.monotone (by change i.1 ≤ q; exact hiq)
-        exact ⟨lt_of_lt_of_le ha_lt hle1, lt_of_le_of_lt hle2 hb_gt⟩
-      have hblk1 := block_cotangent_cs cfg' hlam ha hab hb_lt_end ha_eq hb_eq B1 hB1 hEdisj
+        exact ⟨lt_of_lt_of_le ha_lt hp_le_i, lt_of_le_of_lt hi_le_q hb_gt⟩
+      have hblock_cs := block_cotangent_cs cfg' hlam ha hab hb_lt_end ha_eq hb_eq blockAtoms hblock_bounds hEdisj
       have hih := ih (q + 1) hq1 (by omega) a' ha'_gt_base ha'_lt ha'_eq ha'_super
       rw [hsplit, Finset.sum_union hdisjB]
-      have hvol1 : volume (Set.Ioo a b) ≤ volume (S ∩ Set.Ioo a b) := by
+      have hvol_block : volume (Set.Ioo a b) ≤ volume (S ∩ Set.Ioo a b) := by
         have hsub : Set.Ioo a b \ F ⊆ S ∩ Set.Ioo a b := by
           intro θ ⟨hθIoo, hnot⟩
           exact ⟨⟨⟨lt_trans ha hθIoo.1, lt_trans hθIoo.2 hb_lt_end⟩, hF θ hθIoo hnot⟩, hθIoo⟩
@@ -1426,8 +1418,8 @@ private lemma cotangent_cs_shifted_aux (cfg' : AtomicConfig) {θ_base lam b_last
         exact measure_mono hsub
       have hdisjS : Disjoint (S ∩ Set.Ioo a b) (S ∩ Set.Ioo a' (θ_base + 2 * Real.pi)) := by
         rw [Set.disjoint_left]
-        intro θ h1 h2
-        linarith [h1.2.2, h2.2.1]
+        intro θ hblk_mem hrem_mem
+        linarith [hblk_mem.2.2, hrem_mem.2.1]
       have hSm : MeasurableSet (S ∩ Set.Ioo a' (θ_base + 2 * Real.pi)) := by
         have hSmeas : MeasurableSet S :=
           measurableSet_Ioo.inter (measurableSet_lt measurable_const (atomicSlope_measurable cfg'))
@@ -1443,33 +1435,33 @@ private lemma cotangent_cs_shifted_aux (cfg' : AtomicConfig) {θ_base lam b_last
             volume (S ∩ Set.Ioo a (θ_base + 2 * Real.pi)) := by
         calc volume (Set.Ioo a b) + volume (S ∩ Set.Ioo a' (θ_base + 2 * Real.pi))
             ≤ volume (S ∩ Set.Ioo a b) + volume (S ∩ Set.Ioo a' (θ_base + 2 * Real.pi)) :=
-              add_le_add hvol1 le_rfl
+              add_le_add hvol_block le_rfl
           _ = volume ((S ∩ Set.Ioo a b) ∪ (S ∩ Set.Ioo a' (θ_base + 2 * Real.pi))) :=
               (measure_union hdisjS hSm).symm
           _ ≤ volume (S ∩ Set.Ioo a (θ_base + 2 * Real.pi)) := measure_mono hsub_union
-      have hfin1 : volume (Set.Ioo a b) ≠ ⊤ := (measure_Ioo_lt_top).ne
-      have hfin2 : volume (S ∩ Set.Ioo a' (θ_base + 2 * Real.pi)) ≠ ⊤ :=
+      have hfin_block : volume (Set.Ioo a b) ≠ ⊤ := (measure_Ioo_lt_top).ne
+      have hfin_rem : volume (S ∩ Set.Ioo a' (θ_base + 2 * Real.pi)) ≠ ⊤ :=
         ne_top_of_le_ne_top (measure_Ioo_lt_top).ne (measure_mono Set.inter_subset_right)
-      have hfin3 : volume (S ∩ Set.Ioo a (θ_base + 2 * Real.pi)) ≠ ⊤ :=
+      have hfin_all : volume (S ∩ Set.Ioo a (θ_base + 2 * Real.pi)) ≠ ⊤ :=
         ne_top_of_le_ne_top (measure_Ioo_lt_top).ne (measure_mono Set.inter_subset_right)
       have htoReal :
           (b - a) + (volume (S ∩ Set.Ioo a' (θ_base + 2 * Real.pi))).toReal ≤
             (volume (S ∩ Set.Ioo a (θ_base + 2 * Real.pi))).toReal := by
-        have h := ENNReal.toReal_mono hfin3 hmeas_add
-        rw [ENNReal.toReal_add hfin1 hfin2, Real.volume_Ioo,
+        have h := ENNReal.toReal_mono hfin_all hmeas_add
+        rw [ENNReal.toReal_add hfin_block hfin_rem, Real.volume_Ioo,
           ENNReal.toReal_ofReal (by linarith)] at h
         exact h
-      calc (∑ i ∈ B1, ∫ θ in E, atomTerm cfg' i θ) + (∑ i ∈ B2, ∫ θ in E, atomTerm cfg' i θ)
+      calc (∑ i ∈ blockAtoms, ∫ θ in E, atomTerm cfg' i θ) + (∑ i ∈ remAtoms, ∫ θ in E, atomTerm cfg' i θ)
           ≤ lam * (b - a) + lam * (volume (S ∩ Set.Ioo a' (θ_base + 2 * Real.pi))).toReal :=
-            add_le_add hblk1 hih
+            add_le_add hblock_cs hih
         _ = lam * ((b - a) + (volume (S ∩ Set.Ioo a' (θ_base + 2 * Real.pi))).toReal) := by ring
         _ ≤ lam * (volume (S ∩ Set.Ioo a (θ_base + 2 * Real.pi))).toReal :=
             mul_le_mul_of_nonneg_left htoReal hlam.le
 
-/-- **Lemma 1 (Cotangent Cauchy-Schwarz inequality)**: for every `lam > 0`, the integral of
+/-- **Cotangent-Cauchy-Schwarz inequality**: for every `lam > 0`, the integral of
 `atomicSlope cfg` over its `lam`-sublevel set is bounded by `lam` times the measure of its
 `lam`-superlevel set. -/
-theorem lemma_cotangent_cs (cfg : AtomicConfig) (lam : ℝ) (hlam : 0 < lam) :
+theorem cotangent_cauchy_schwarz (cfg : AtomicConfig) (lam : ℝ) (hlam : 0 < lam) :
     ∫ θ in {θ ∈ Set.Ioo cfg.firstAngle (cfg.firstAngle + 2 * Real.pi) |
         atomicSlope cfg θ ≤ lam}, atomicSlope cfg θ ≤
       lam * (volume {θ ∈ Set.Ioo cfg.firstAngle (cfg.firstAngle + 2 * Real.pi) |
@@ -1765,9 +1757,9 @@ lemma slopeTail_continuous (cfg : AtomicConfig) (n : ℕ) (hn : 1 ≤ n) :
     intro ε hε
     obtain ⟨k₁, hk₁⟩ := (Metric.tendsto_atTop.mp hR_tend ε hε)
     obtain ⟨k₂, hk₂⟩ := (Metric.tendsto_atTop.mp hL_tend ε hε)
-    have hd1 : |(volume (E (t + 1 / ((k₁ : ℝ) + 1)))).toReal - (volume (E t)).toReal| < ε := by
+    have hd_right : |(volume (E (t + 1 / ((k₁ : ℝ) + 1)))).toReal - (volume (E t)).toReal| < ε := by
       simpa [Real.dist_eq] using hk₁ k₁ le_rfl
-    have hd2 : |(volume (E (t - 1 / ((k₂ : ℝ) + 1)))).toReal - (volume (E t)).toReal| < ε := by
+    have hd_left : |(volume (E (t - 1 / ((k₂ : ℝ) + 1)))).toReal - (volume (E t)).toReal| < ε := by
       simpa [Real.dist_eq] using hk₂ k₂ le_rfl
     have hanti : Antitone (fun s => (volume (E s)).toReal) := by
       intro s₁ s₂ hs
@@ -1778,14 +1770,14 @@ lemma slopeTail_continuous (cfg : AtomicConfig) (n : ℕ) (hn : 1 ≤ n) :
     intro s hs
     rw [Real.dist_eq] at hs ⊢
     have hs_hi : s ≤ t + 1 / ((k₁ : ℝ) + 1) := by
-      have h1 : s - t < 1 / ((k₁ : ℝ) + 1) := lt_of_le_of_lt (le_abs_self _) (lt_of_lt_of_le hs (min_le_left _ _))
+      have hsub_lt : s - t < 1 / ((k₁ : ℝ) + 1) := lt_of_le_of_lt (le_abs_self _) (lt_of_lt_of_le hs (min_le_left _ _))
       linarith
     have hs_lo : t - 1 / ((k₂ : ℝ) + 1) ≤ s := by
-      have h2 : -(s - t) < 1 / ((k₂ : ℝ) + 1) := lt_of_le_of_lt (neg_le_abs _) (lt_of_lt_of_le hs (min_le_right _ _))
+      have hneg_sub_lt : -(s - t) < 1 / ((k₂ : ℝ) + 1) := lt_of_le_of_lt (neg_le_abs _) (lt_of_lt_of_le hs (min_le_right _ _))
       linarith
     have hlo_le := hanti hs_hi
     have hhi_le := hanti hs_lo
-    rw [abs_lt] at hd1 hd2 ⊢
+    rw [abs_lt] at hd_right hd_left ⊢
     constructor <;> linarith
   exact continuous_const.mul hg_cont
 
@@ -1869,10 +1861,10 @@ lemma slopeCumul_eq_integral_min (cfg : AtomicConfig) (n : ℕ) (hn : 1 ≤ n)
         ext u
         simp only [Set.mem_inter_iff, Set.mem_Iio, Set.mem_Ioc, Set.mem_Ioo]
         constructor
-        · rintro ⟨⟨h1, _⟩, h2⟩
-          exact ⟨h1, h2⟩
-        · rintro ⟨h1, h2⟩
-          exact ⟨⟨h1, le_trans h2.le hyt⟩, h2⟩
+        · rintro ⟨⟨hu_pos, _⟩, hu_lt⟩
+          exact ⟨hu_pos, hu_lt⟩
+        · rintro ⟨hu_pos, hu_lt⟩
+          exact ⟨⟨hu_pos, le_trans hu_lt.le hyt⟩, hu_lt⟩
       rw [hinter, Real.volume_Ioo, sub_zero, ENNReal.toReal_ofReal hy, min_eq_right hyt]
   rw [hLHS, hRHS] at hswap
   have h2pi : (2 * Real.pi) ≠ 0 := by positivity
@@ -1899,8 +1891,8 @@ lemma slopeCumul_le_two_mul_slopeTail (cfg : AtomicConfig) (n : ℕ) (hn : 1 ≤
     · rintro (⟨hθ, _⟩ | ⟨hθ, _⟩) <;> exact hθ
   have hdisj : Disjoint A B := by
     rw [Set.disjoint_left]
-    intro θ h1 h2
-    linarith [h1.2, h2.2]
+    intro θ hA_mem hB_mem
+    linarith [hA_mem.2, hB_mem.2]
   have hAm : MeasurableSet A :=
     measurableSet_Ioo.inter (measurableSet_le (atomicSlope_measurable cfg) measurable_const)
   have hBm : MeasurableSet B :=
@@ -1937,7 +1929,7 @@ lemma slopeCumul_le_two_mul_slopeTail (cfg : AtomicConfig) (n : ℕ) (hn : 1 ≤
     rw [hcongr, MeasureTheory.setIntegral_const, smul_eq_mul, MeasureTheory.measureReal_def,
       mul_comm]
   rw [hIntA, hIntB]
-  have hcs := lemma_cotangent_cs cfg (t * (n : ℝ)) (mul_pos ht hn_pos)
+  have hcs := cotangent_cauchy_schwarz cfg (t * (n : ℝ)) (mul_pos ht hn_pos)
   have hA_le : (1 / (n : ℝ)) * ∫ θ in A, atomicSlope cfg θ ≤ t * (volume B).toReal := by
     calc (1 / (n : ℝ)) * ∫ θ in A, atomicSlope cfg θ
         ≤ (1 / (n : ℝ)) * (t * (n : ℝ) * (volume B).toReal) :=
