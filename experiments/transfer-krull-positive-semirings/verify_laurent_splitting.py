@@ -442,22 +442,30 @@ class SparseRationalBasisSolver:
     """Exact sparse RREF solver over Q for a finite family of Laurent polynomials."""
 
     def __init__(self, basis_polys: Sequence[LaurentPoly]) -> None:
-        if not isinstance(basis_polys, Sequence) or isinstance(basis_polys, (str, bytes)):
+        if not isinstance(basis_polys, Sequence) or isinstance(
+            basis_polys, (str, bytes, bytearray, memoryview)
+        ):
             raise ValueError(
                 f"basis_polys must be a sequence of LaurentPoly, got {type(basis_polys).__name__}"
             )
-        if not basis_polys:
+        try:
+            polys = list(basis_polys)
+        except (TypeError, NotImplementedError) as exc:
+            raise ValueError(
+                f"basis_polys could not be iterated as a sequence of LaurentPoly: {exc}"
+            ) from exc
+        if not polys:
             raise ValueError("basis_polys must be nonempty")
-        for poly in basis_polys:
+        for poly in polys:
             if not isinstance(poly, LaurentPoly):
                 raise ValueError(f"Expected LaurentPoly, got {type(poly).__name__}")
-        num_vars = basis_polys[0].num_vars
-        for poly in basis_polys:
+        num_vars = polys[0].num_vars
+        for poly in polys:
             if poly.num_vars != num_vars:
                 raise ValueError("All basis polynomials must share the same num_vars")
 
         self.num_vars = num_vars
-        self.basis_polys = list(basis_polys)
+        self.basis_polys = polys
         monomial_set: set[tuple[int, ...]] = set()
         for poly in self.basis_polys:
             monomial_set.update(poly.terms.keys())

@@ -6,7 +6,7 @@ Question 6.6 asks whether a positive semiring $S$ with $(S, +)$ Krull and $S^\bu
 
 ## Files
 
-- `verify_laurent_splitting.py` implements exact sparse multivariate Laurent polynomials over $\mathbb{Z}$ and sparse rational row reduction with `fractions.Fraction`. It uses only exact `int` and `Fraction` arithmetic, contains no `assert` statements, and raises `ValueError` on any check failure or malformed input.
+- `verify_laurent_splitting.py` implements exact sparse multivariate Laurent polynomials over $\mathbb{Z}$ and sparse rational row reduction with `fractions.Fraction`. It uses only exact `int` and `Fraction` arithmetic, contains no `assert` statements, and raises `ValueError` on verification failures and invalid arguments.
 - `test_verify_laurent_splitting.py` runs 14 `unittest` tests covering Laurent ring operations, exact division, sparse rational linear independence, splitting tower mechanics, Kainrath irreducibility and evasion checks, $\mathbb{N}_0[\sqrt{2}]$ atomicity checks, and boundary input validation.
 
 ## Verified claims

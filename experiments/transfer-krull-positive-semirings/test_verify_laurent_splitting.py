@@ -314,6 +314,16 @@ class InputValidationTest(unittest.TestCase):
             vls.SparseRationalBasisSolver(1)  # type: ignore[arg-type]
         with self.assertRaises(ValueError):
             vls.SparseRationalBasisSolver("abc")  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            vls.SparseRationalBasisSolver(
+                memoryview(b"abc").cast("B", (1, 3))
+            )  # type: ignore[arg-type]
+
+        class UniterableList(list):
+            __iter__ = None  # type: ignore[assignment]
+
+        with self.assertRaises(ValueError):
+            vls.SparseRationalBasisSolver(UniterableList([None]))  # type: ignore[arg-type]
 
     def test_rejects_invalid_operations_and_degrees(self) -> None:
         x_one = vls.LaurentPoly.variable(0, 1)
