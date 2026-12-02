@@ -2,11 +2,12 @@
 
 Let \(\theta(p)\) denote the probability that the origin of the nearest-neighbour
 simple cubic lattice belongs to an infinite cluster under independent site
-percolation with parameter \(p\). The \(3\times3\times3\) block computation
-below proves \(p_c^{\rm site}<0.43650\).
-This strengthens [Ashton's upper bound of 0.4427][ashton] using the same
-growth coupling with two extra requirements on accepted components. The
-finite comparison uses integer arithmetic. A larger-block pilot at
+percolation with parameter \(p\). Starting from [Ashton's upper bound of
+0.4427][ashton], the \(3\times3\times3\) block computation below proves
+\(p_c^{\rm site}<0.43650\). It uses Ashton's growth coupling with a
+four-face requirement, stricter entry tests at corners and along edges,
+and a five-site minimum in the final comparisons. The finite comparison
+uses integer arithmetic. A larger-block pilot at
 \(p=0.4200\) also has positive margins in a sampled model.
 
 ## Finite comparison
@@ -130,12 +131,13 @@ conditional probabilities because each entry probability is positive.
 Therefore the final comparison also holds at some \(p<0.43650\), proving
 the strict upper bound.
 
-The following negative control fails the finite comparison at a corner
-entrance, with the edge and corner restrictions disabled. The program exits
-with status 1.
+The first negative control fails at a corner entrance when the corner
+restriction is disabled. The second uses the final block rules at lower
+parameters and also fails the comparison. Both exit with status 1.
 
 ```sh
 python3 -B verify.py ./block_coupling 0.44050 0.44151 --minimum-faces 4
+python3 -B verify.py ./block_coupling 0.43600 0.43651 --minimum-sites 5 --minimum-faces 4 --corner-far-faces 2 --edge-footprints
 ```
 
 ## Larger blocks
