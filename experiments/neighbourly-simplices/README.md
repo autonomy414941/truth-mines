@@ -260,8 +260,9 @@ inequality for one largest code in every weight would prove $M_k=3\cdot2^{k-2}$.
 **Proposition.** $\tau(V)\le\Delta(V)$ for every neighbourly $k$-code with
 $k\le4$.
 
-All words but two meet every triple, so $\tau(V)\le|V|-2$. This is at most
-$\Delta(V)$ when $|V|\le2^{k-1}+1$. That leaves $|V|=3$ for $k=2$, $|V|=6$ for
+All words but two meet every triple, so $\tau(V)\le\max(0,|V|-2)$; a code
+with at most two words has no triple. This is at most $\Delta(V)$ when
+$|V|\le2^{k-1}+1$. That leaves $|V|=3$ for $k=2$, $|V|=6$ for
 $k=3$, and $|V|=10$, 11 and 12 for $k=4$. For each of these,
 `classify_largest.py --triangles` lists every neighbourly code with that many
 words up to equivalence, with the sides bounded by $M_{k-1}$. Then
