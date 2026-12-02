@@ -330,6 +330,77 @@ class AdversarialBoundaryValidationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             vmd.MetacyclicGroup(3).verify_axioms(check_all_triples=1)  # type: ignore[arg-type]
 
+        # Reject UserDict as sequence/matrix container.
+        from collections import UserDict
+
+        with self.assertRaises(ValueError):
+            vmd.require_strict_sequence(UserDict({(1, 0): 1}), "seq")
+        with self.assertRaises(ValueError):
+            vmd.integer_matrix_det_bareiss(UserDict({(1, 0): 1, (0, 1): 1}))
+
+        # Reject mutated CyclotomicInt with float coefficients in scale and 0-th power.
+        tampered = vmd.CyclotomicInt.one(5)
+        tampered.coeffs = (1.5, 0, 0, 0)  # type: ignore[assignment]
+        one_five = vmd.CyclotomicInt.one(5)
+        with self.assertRaises(ValueError):
+            vmd.cyclotomic_matrix_scale(((one_five,),), tampered, 5)
+        with self.assertRaises(ValueError):
+            vmd.cyclotomic_matrix_power(((tampered,),), 0, 5)
+
+        # Reject duplicate normalized keys in GroupRingElement and AbelianRingElement.
+        class HashablePair:
+            def __init__(self, first: int, second: int) -> None:
+                self._items = (first, second)
+
+            def __iter__(self):
+                return iter(self._items)
+
+            def __hash__(self) -> int:
+                return hash(("HashablePair", self._items))
+
+            def __eq__(self, other: object) -> bool:
+                return isinstance(other, HashablePair) and self._items == other._items
+
+        with self.assertRaises(ValueError):
+            vmd.GroupRingElement(3, {(1, 0): 1, HashablePair(1, 0): 2})
+        with self.assertRaises(ValueError):
+            vmd.AbelianRingElement(3, {(1, 0): 1, HashablePair(1, 0): 2})
+
+        # Reject malformed report dataclasses (including bypassing __post_init__ in main).
+        from dataclasses import replace
+
+        valid_report = vmd.run_all_verifications()
+        with self.assertRaises(ValueError):
+            replace(
+                valid_report.small_prime_witnesses,
+                three_sharp_det=True,  # type: ignore[arg-type]
+            )
+        with self.assertRaises(ValueError):
+            replace(
+                valid_report.delta_congruences,
+                primes_checked="malformed",  # type: ignore[arg-type]
+            )
+        forged_small = object.__new__(vmd.SmallPrimeVerificationResult)
+        for field_name in valid_report.small_prime_witnesses.__dataclass_fields__:
+            object.__setattr__(
+                forged_small,
+                field_name,
+                getattr(valid_report.small_prime_witnesses, field_name),
+            )
+        object.__setattr__(forged_small, "three_sharp_det", True)
+        forged_report = object.__new__(vmd.FullVerificationReport)
+        object.__setattr__(forged_report, "small_prime_witnesses", forged_small)
+        object.__setattr__(forged_report, "delta_congruences", valid_report.delta_congruences)
+        object.__setattr__(forged_report, "wolstenholme_and_trace", valid_report.wolstenholme_and_trace)
+        object.__setattr__(forged_report, "unit_vanishing", valid_report.unit_vanishing)
+        object.__setattr__(
+            forged_report,
+            "orthogonality_and_obstruction",
+            valid_report.orthogonality_and_obstruction,
+        )
+        with self.assertRaises(ValueError):
+            vmd._validate_full_verification_report(forged_report)
+
 
 if __name__ == "__main__":
     unittest.main()

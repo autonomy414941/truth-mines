@@ -6,20 +6,21 @@ import TruthMines.MetacyclicGroupDeterminants.MainTheorems
 
 This module registers our uniform-`p` resolution of the Section 8 open question of
 Chatchawan Panraksa, *Integer group determinants for the metacyclic group `C_{p^2} ⋊ C_p`*
-(`arXiv:2611.38870`), together with the divisibility threshold theorem (Theorem A(c)) and the
-remaining open coprime characterization problem (Section 8, Problem `prob:suff`) for `p ≥ 7`.
+(`arXiv:2611.38870`), together with the divisibility lower bound of Theorem A(c) and the
+non-sufficiency sub-question motivated by Section 8 Problem `prob:suff` for `p ≥ 7`.
 
 ## Settled
 * `MetacyclicGroupDeterminantMinimalPrimePowerExcluded` (**proved**): for every prime `p ≥ 5`,
   neither `p^(2*p + 3)` nor `-p^(2*p + 3)` is an integer group determinant of `C_{p^2} ⋊ C_p`.
 * `MetacyclicGroupDeterminantDivisibilityThreshold` (**proved**): for every odd prime `p`,
   every integer group determinant of `C_{p^2} ⋊ C_p` divisible by `p` is divisible by
-  `p^(2*p + 3)` (Panraksa Theorem A(c)).
+  `p^(2*p + 3)` (divisibility lower bound of Panraksa Theorem A(c)).
 
 ## Open next questions
-* `MetacyclicGroupDeterminantCoprimeSufficientCriterion`: Panraksa Section 8 Problem (`prob:suff`),
-  asking whether the norm-divisor necessary condition of Proposition `prop:nec` fails to be
-  sufficient for `S^*(G_p)` at every prime `p ≥ 7`.
+* `MetacyclicGroupDeterminantCoprimeSufficientCriterion`: non-sufficiency sub-question motivated
+  by Panraksa Section 8 Problem `prob:suff` (which asks to determine `S^*(G_p)` and what
+  conditions must be added to Proposition `prop:nec` to obtain a sufficient criterion), asking
+  whether Proposition `prop:nec` fails to be sufficient for `S^*(G_p)` at every prime `p ≥ 7`.
 -/
 
 set_option autoImplicit false
@@ -62,9 +63,11 @@ theorem metacyclicGroupDeterminantDivisibilityThreshold_proved :
 
 /-! ## Open next question -/
 
-/-- Coprime characterization problem for `p ≥ 7` (Panraksa `arXiv:2611.38870`, Problem `prob:suff`):
-does the norm-divisor necessary condition of Proposition `prop:nec` fail to be sufficient for
-`S^*(G_p)` at every prime `p ≥ 7`, as it does at `p = 5` (witnessed by `418`)? -/
+/-- Non-sufficiency sub-question motivated by Panraksa `arXiv:2611.38870`, Section 8 Problem
+`prob:suff` (which asks to determine `S^*(G_p)` and what conditions must be added to Proposition
+`prop:nec` for sufficiency): does the norm-divisor necessary condition of Proposition `prop:nec`
+fail to be sufficient for `S^*(G_p)` at every prime `p ≥ 7`, as it does at `p = 5` (witnessed by
+`418`)? -/
 @[open_question, search_keys "2611.38870" "Panraksa" "group determinant" "metacyclic"]
 def MetacyclicGroupDeterminantCoprimeSufficientCriterion : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], 7 ≤ p →

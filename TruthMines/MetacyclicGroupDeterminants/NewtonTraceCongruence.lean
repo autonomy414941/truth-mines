@@ -1722,4 +1722,3 @@ theorem piElem_pow_prime_dvd_deltaVal_sub {p : ℕ} [Fact p.Prime] (hodd : p ≠
   exact dvd_add (dvd_add hnewt hpert) hlift
 
 end MetacyclicGroupDeterminants
-

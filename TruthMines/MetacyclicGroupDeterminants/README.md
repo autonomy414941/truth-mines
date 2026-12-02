@@ -1,6 +1,6 @@
 # Integer group determinants for the metacyclic group `C_{p^2} ⋊ C_p`
 
-This directory formalizes a complete, self-contained, uniform-`p` resolution of the Section 8 open question of Chatchawan Panraksa, *Integer group determinants for the metacyclic group `C_{p^2} ⋊ C_p`* (`arXiv:2611.38870`), together with the sharp divisibility threshold of Theorem A(c).
+This directory formalizes a complete, self-contained, uniform-`p` resolution of the Section 8 open question of Chatchawan Panraksa, *Integer group determinants for the metacyclic group `C_{p^2} ⋊ C_p`* (`arXiv:2611.38870`), together with the divisibility lower bound of Theorem A(c) (`p ∣ D_{G_p}(F) → p^(2*p + 3) ∣ D_{G_p}(F)`).
 
 ## Source problem
 
@@ -8,7 +8,7 @@ For an odd prime `p`, let `G_p = C_{p^2} ⋊ C_p = ⟨x, y | x^(p^2) = y^p = 1, 
 
 In `arXiv:2611.38870`, Panraksa proves that every group determinant divisible by `p` is divisible by `p^(2*p + 3)` (Theorem A(c)), shows that `3^9` occurs for `p = 3` (Theorem B(b)) while `5^13` does not occur for `p = 5` (Theorem C(b)), and asks in Section 8 (*Further questions*) whether `p^(2*p + 3)` is a group determinant of `G_p` for primes `p ≥ 7`.
 
-We settle this question negatively for **every** prime `p ≥ 5` uniformly, working purely inside the `p`-th cyclotomic ring of integers `O = ℤ[ω]` with uniformizer `π = 1 - ω` (with no `p`-adic completions):
+We settle this question negatively for **every** prime `p ≥ 5` uniformly, using `ℚ(ζ_{p^2})` for the Frobenius block-diagonalization and then working inside the `p`-th cyclotomic ring of integers `O = ℤ[ω]` with uniformizer `π = 1 - ω` (with no `p`-adic completions):
 
 1. **Frobenius factorization & character orthogonality**: an explicit `p^3 × p^3` partial Fourier block-diagonalization over `ℚ(ζ_{p^2})` proves
    `D_{G_p}(F) = aug(F) * (∏_{L ∈ P^1(F_p)} Nm(α_L)) * Nm(Δ(F))^p`
@@ -16,7 +16,7 @@ We settle this question negatively for **every** prime `p ≥ 5` uniformly, work
 2. **Newton-recursion pairing & cyclic-orbit lift congruence**: for every odd prime `p`, pairing `j` with `p - j` in Newton's identities gives `p^2 ∣ det(M) - tr(M^p)/p` on the crossed-product order, and cyclic-orbit perturbation yields
    `π^p ∣ Δ(F) - (α_∞ + θ(f) - aug(F))`.
 3. **Wolstenholme trace divisibility & Kronecker unit trace vanishing**: for `p ≥ 5`, Wolstenholme's theorem `p^3 ∣ C(2p, p) - 2` gives `p^4 ∣ Tr((π^2 γ)^p)` for all `γ ∈ O`, while Kronecker's theorem on CM units gives `ε = ω^s * conj(ε)` and hence `Tr((π ε)^p) = 0` identically in `ℤ` for every global unit `ε ∈ Oˣ`.
-4. **Uniform-`p` contradiction**: when `D_{G_p}(F) = ± p^(2*p + 3)`, all factors other than the unique `π^2`-divisible line `α_{L_*}` are forced to be global units up to single powers of `π`, yielding `p^2 ∣ θ(f)` and contradicting `v_p(aug(F)) = 1` (both when `L_* = L_∞` and when `L_* ≠ L_∞`).
+4. **Uniform-`p` contradiction**: when `D_{G_p}(F) = ± p^(2*p + 3)`, all factors other than the unique `π^2`-divisible line `α_{L_*}` are forced to be global units up to single powers of `π`: when `L_* = L_∞`, `π^2 ∣ α_∞` forces `π^2 ∣ Δ(F)`, directly contradicting that `Δ(F)/π` is a unit; when `L_* ≠ L_∞`, `p^2 ∣ θ(f)` and the boundary unit-shift theorem contradict `v_p(aug(F)) = 1`.
 
 ## Main results
 

@@ -32,10 +32,11 @@ No floats and no assert statements appear anywhere in this module.
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Set as AbstractSet
 from dataclasses import dataclass
 from fractions import Fraction
 import math
-from typing import Callable, Dict, List, Tuple, TypeVar
+from typing import Callable, Dict, List, Set, Tuple, TypeVar
 
 
 ElementType = TypeVar("ElementType")
@@ -84,8 +85,8 @@ def require_odd_prime(prime: object, label: str = "prime") -> int:
 
 
 def require_strict_sequence(raw: object, label: str) -> Tuple[object, ...]:
-    """Convert an ordered non-string/non-bytes container to a tuple strictly."""
-    if isinstance(raw, (str, bytes, bytearray, memoryview, dict, set, frozenset)):
+    """Convert an ordered non-string/non-bytes/non-mapping/non-set container to a tuple strictly."""
+    if isinstance(raw, (str, bytes, bytearray, memoryview, Mapping, AbstractSet)):
         raise ValueError(f"{label} must be a sequence of items, got {type(raw).__name__}")
     try:
         items = tuple(raw)  # type: ignore[arg-type]
@@ -147,24 +148,50 @@ def require_square_matrix(
 
 
 def _require_cyclotomic_int(value: object, prime: int, label: str) -> "CyclotomicInt":
-    """Validate concrete CyclotomicInt instance matching prime."""
+    """Validate concrete CyclotomicInt instance matching prime and exact int coefficients."""
     if type(value) is not CyclotomicInt:
         raise ValueError(f"{label} must be a CyclotomicInt, got {type(value).__name__}")
-    if value.prime != prime:
+    val_prime = require_odd_prime(value.prime, f"{label}.prime")
+    if val_prime != prime:
         raise ValueError(
-            f"{label} has prime {value.prime}, expected {prime}"
+            f"{label} has prime {val_prime}, expected {prime}"
         )
+    if type(value.coeffs) is not tuple:
+        raise ValueError(
+            f"{label}.coeffs must be a tuple, got {type(value.coeffs).__name__}"
+        )
+    if len(value.coeffs) != prime - 1:
+        raise ValueError(
+            f"{label}.coeffs must have length {prime - 1}, got {len(value.coeffs)}"
+        )
+    for idx, coeff in enumerate(value.coeffs):
+        require_strict_int(coeff, f"{label}.coeffs[{idx}]")
     return value
 
 
 def _require_truncated_poly(value: object, prime: int, label: str) -> "TruncatedPoly":
-    """Validate concrete TruncatedPoly instance matching prime."""
+    """Validate concrete TruncatedPoly instance matching prime and exact F_p coefficients."""
     if type(value) is not TruncatedPoly:
         raise ValueError(f"{label} must be a TruncatedPoly, got {type(value).__name__}")
-    if value.prime != prime:
+    val_prime = require_odd_prime(value.prime, f"{label}.prime")
+    if val_prime != prime:
         raise ValueError(
-            f"{label} has prime {value.prime}, expected {prime}"
+            f"{label} has prime {val_prime}, expected {prime}"
         )
+    if type(value.coeffs) is not tuple:
+        raise ValueError(
+            f"{label}.coeffs must be a tuple, got {type(value.coeffs).__name__}"
+        )
+    if len(value.coeffs) != prime - 1:
+        raise ValueError(
+            f"{label}.coeffs must have length {prime - 1}, got {len(value.coeffs)}"
+        )
+    for idx, coeff in enumerate(value.coeffs):
+        checked = require_strict_int(coeff, f"{label}.coeffs[{idx}]")
+        if not (0 <= checked < prime):
+            raise ValueError(
+                f"{label}.coeffs[{idx}] must be in [0, {prime - 1}], got {checked}"
+            )
     return value
 
 
@@ -927,6 +954,7 @@ class AbelianRingElement:
             raise ValueError(f"terms must be an exact dict, got {type(terms).__name__}")
         pairs = tuple(terms.items())
         normalized: Dict[Tuple[int, int], int] = {}
+        seen_keys: Set[Tuple[int, int]] = set()
         for index, pair in enumerate(pairs):
             key, coeff = pair
             key_tuple = require_int_sequence(key, f"terms_key[{index}]", expected_length=2)
@@ -936,8 +964,12 @@ class AbelianRingElement:
                     f"Abelian exponent {key_tuple} out of range for prime {valid_prime}"
                 )
             valid_coeff = require_strict_int(coeff, f"terms_value[{index}]")
+            norm_key = (exp_x, exp_y)
+            if norm_key in seen_keys:
+                raise ValueError(f"Duplicate normalized abelian key {norm_key}")
+            seen_keys.add(norm_key)
             if valid_coeff != 0:
-                normalized[(exp_x, exp_y)] = valid_coeff
+                normalized[norm_key] = valid_coeff
         self.prime: int = valid_prime
         self.terms: Dict[Tuple[int, int], int] = normalized
 
@@ -1107,10 +1139,14 @@ class GroupRingElement:
             raise ValueError(f"terms must be an exact dict, got {type(terms).__name__}")
         pairs = tuple(terms.items())
         normalized: Dict[Tuple[int, int], int] = {}
+        seen_keys: Set[Tuple[int, int]] = set()
         for index, pair in enumerate(pairs):
             key, coeff = pair
             valid_key = group._validate_elem(key, f"terms_key[{index}]")
             valid_coeff = require_strict_int(coeff, f"terms_value[{index}]")
+            if valid_key in seen_keys:
+                raise ValueError(f"Duplicate normalized group key {valid_key}")
+            seen_keys.add(valid_key)
             if valid_coeff != 0:
                 normalized[valid_key] = valid_coeff
         self.prime: int = valid_prime
@@ -1268,6 +1304,30 @@ class FrobeniusFactorization:
     group_determinant: int
 
 
+def _require_int_tuple(raw: object, label: str, expected_length: int | None = None) -> Tuple[int, ...]:
+    if type(raw) is not tuple:
+        raise ValueError(f"{label} must be a tuple, got {type(raw).__name__}")
+    return require_int_sequence(raw, label, expected_length=expected_length)
+
+
+def _require_odd_prime_tuple(raw: object, label: str) -> Tuple[int, ...]:
+    vals = _require_int_tuple(raw, label)
+    if not vals:
+        raise ValueError(f"{label} must be nonempty")
+    for idx, val in enumerate(vals):
+        require_odd_prime(val, f"{label}[{idx}]")
+    return vals
+
+
+def _require_int_dict(raw: object, label: str) -> Dict[int, int]:
+    if type(raw) is not dict:
+        raise ValueError(f"{label} must be an exact dict, got {type(raw).__name__}")
+    for key, val in raw.items():
+        require_strict_int(key, f"{label} key")
+        require_strict_int(val, f"{label}[{key!r}]")
+    return raw
+
+
 @dataclass(frozen=True)
 class SmallPrimeVerificationResult:
     three_sharp_det: int
@@ -1280,6 +1340,23 @@ class SmallPrimeVerificationResult:
     seven_sharp_valuation: int
     seven_sharp_cofactor: int
 
+    def __post_init__(self) -> None:
+        require_strict_int(self.three_sharp_det, "three_sharp_det")
+        _require_int_tuple(self.three_residue_dets, "three_residue_dets", expected_length=5)
+        _require_int_tuple(self.three_coprime_dets, "three_coprime_dets", expected_length=2)
+        _require_int_dict(self.five_family_dets, "five_family_dets")
+        if not self.five_family_dets:
+            raise ValueError("five_family_dets must be nonempty")
+        require_strict_int(self.five_coprime_det, "five_coprime_det")
+        if require_strict_int(self.five_sharp_valuation, "five_sharp_valuation") < 0:
+            raise ValueError("five_sharp_valuation must be non-negative")
+        if require_strict_int(self.five_sharp_cofactor, "five_sharp_cofactor") <= 0:
+            raise ValueError("five_sharp_cofactor must be positive")
+        if require_strict_int(self.seven_sharp_valuation, "seven_sharp_valuation") < 0:
+            raise ValueError("seven_sharp_valuation must be non-negative")
+        if require_strict_int(self.seven_sharp_cofactor, "seven_sharp_cofactor") <= 0:
+            raise ValueError("seven_sharp_cofactor must be positive")
+
 
 @dataclass(frozen=True)
 class CongruenceVerificationResult:
@@ -1287,6 +1364,15 @@ class CongruenceVerificationResult:
     newton_pairs_checked: int
     lift_pairs_checked: int
     delta_congruences_checked: int
+
+    def __post_init__(self) -> None:
+        _require_odd_prime_tuple(self.primes_checked, "primes_checked")
+        if require_strict_int(self.newton_pairs_checked, "newton_pairs_checked") <= 0:
+            raise ValueError("newton_pairs_checked must be positive")
+        if require_strict_int(self.lift_pairs_checked, "lift_pairs_checked") <= 0:
+            raise ValueError("lift_pairs_checked must be positive")
+        if require_strict_int(self.delta_congruences_checked, "delta_congruences_checked") <= 0:
+            raise ValueError("delta_congruences_checked must be positive")
 
 
 @dataclass(frozen=True)
@@ -1297,6 +1383,18 @@ class WolstenholmeTraceResult:
     trace_primes_checked: Tuple[int, ...]
     elements_checked_per_prime: Dict[int, int]
 
+    def __post_init__(self) -> None:
+        _require_odd_prime_tuple(self.wolstenholme_primes, "wolstenholme_primes")
+        require_strict_int(self.prime_three_remainder_mod_cube, "prime_three_remainder_mod_cube")
+        require_strict_int(self.prime_three_pi_sixth_trace, "prime_three_pi_sixth_trace")
+        trace_primes = _require_odd_prime_tuple(self.trace_primes_checked, "trace_primes_checked")
+        checked_map = _require_int_dict(self.elements_checked_per_prime, "elements_checked_per_prime")
+        if set(checked_map.keys()) != set(trace_primes):
+            raise ValueError("elements_checked_per_prime keys must match trace_primes_checked")
+        for key, val in checked_map.items():
+            if val <= 0:
+                raise ValueError(f"elements_checked_per_prime[{key}] must be positive")
+
 
 @dataclass(frozen=True)
 class UnitVanishingResult:
@@ -1304,12 +1402,37 @@ class UnitVanishingResult:
     units_checked_per_prime: Dict[int, int]
     prime_norm_witnesses: Dict[int, Tuple[Tuple[int, int], ...]]
 
+    def __post_init__(self) -> None:
+        primes = _require_odd_prime_tuple(self.primes_checked, "primes_checked")
+        units_map = _require_int_dict(self.units_checked_per_prime, "units_checked_per_prime")
+        if set(units_map.keys()) != set(primes):
+            raise ValueError("units_checked_per_prime keys must match primes_checked")
+        for key, val in units_map.items():
+            if val <= 0:
+                raise ValueError(f"units_checked_per_prime[{key}] must be positive")
+        if type(self.prime_norm_witnesses) is not dict:
+            raise ValueError("prime_norm_witnesses must be an exact dict")
+        if set(self.prime_norm_witnesses.keys()) != set(primes):
+            raise ValueError("prime_norm_witnesses keys must match primes_checked")
+        for key, pairs in self.prime_norm_witnesses.items():
+            require_odd_prime(key, "prime_norm_witnesses key")
+            if type(pairs) is not tuple or not pairs:
+                raise ValueError(f"prime_norm_witnesses[{key}] must be a nonempty tuple")
+            for idx, pair in enumerate(pairs):
+                _require_int_tuple(pair, f"prime_norm_witnesses[{key}][{idx}]", expected_length=2)
+
 
 @dataclass(frozen=True)
 class OrthogonalityVerificationResult:
     primes_checked: Tuple[int, ...]
     identities_checked: int
     boundary_obstruction_primes: Tuple[int, ...]
+
+    def __post_init__(self) -> None:
+        _require_odd_prime_tuple(self.primes_checked, "primes_checked")
+        if require_strict_int(self.identities_checked, "identities_checked") <= 0:
+            raise ValueError("identities_checked must be positive")
+        _require_odd_prime_tuple(self.boundary_obstruction_primes, "boundary_obstruction_primes")
 
 
 @dataclass(frozen=True)
@@ -1319,6 +1442,30 @@ class FullVerificationReport:
     wolstenholme_and_trace: WolstenholmeTraceResult
     unit_vanishing: UnitVanishingResult
     orthogonality_and_obstruction: OrthogonalityVerificationResult
+
+    def __post_init__(self) -> None:
+        _validate_full_verification_report(self)
+
+
+def _validate_full_verification_report(report: object) -> FullVerificationReport:
+    if type(report) is not FullVerificationReport:
+        raise ValueError(f"report must be a FullVerificationReport, got {type(report).__name__}")
+    if type(report.small_prime_witnesses) is not SmallPrimeVerificationResult:
+        raise ValueError("small_prime_witnesses must be a SmallPrimeVerificationResult")
+    report.small_prime_witnesses.__post_init__()
+    if type(report.delta_congruences) is not CongruenceVerificationResult:
+        raise ValueError("delta_congruences must be a CongruenceVerificationResult")
+    report.delta_congruences.__post_init__()
+    if type(report.wolstenholme_and_trace) is not WolstenholmeTraceResult:
+        raise ValueError("wolstenholme_and_trace must be a WolstenholmeTraceResult")
+    report.wolstenholme_and_trace.__post_init__()
+    if type(report.unit_vanishing) is not UnitVanishingResult:
+        raise ValueError("unit_vanishing must be a UnitVanishingResult")
+    report.unit_vanishing.__post_init__()
+    if type(report.orthogonality_and_obstruction) is not OrthogonalityVerificationResult:
+        raise ValueError("orthogonality_and_obstruction must be an OrthogonalityVerificationResult")
+    report.orthogonality_and_obstruction.__post_init__()
+    return report
 
 
 def _build_sharp_witness(prime: int) -> GroupRingElement:
@@ -1345,7 +1492,7 @@ def exact_p_adic_valuation(value: int, prime: int) -> Tuple[int, int]:
 
 
 def verify_frobenius_and_small_prime_witnesses() -> SmallPrimeVerificationResult:
-    """Verify exact full determinant and Frobenius factorization at p = 3, 5, 7."""
+    """Verify exact 27x27 Bareiss determinant vs Frobenius factorization at p = 3, and Frobenius-factorization witnesses at p = 5, 7."""
     prime_three = 3
     group_three = MetacyclicGroup(prime_three)
     group_three.verify_axioms(check_all_triples=True)
@@ -1954,7 +2101,7 @@ def run_all_verifications() -> FullVerificationReport:
 
 
 def main() -> int:
-    report = run_all_verifications()
+    report = _validate_full_verification_report(run_all_verifications())
     small = report.small_prime_witnesses
     cong = report.delta_congruences
     wolst = report.wolstenholme_and_trace
