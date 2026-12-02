@@ -2,11 +2,11 @@
 
 Give each edge \(g\) of the three-dimensional cube a positive activity \(x_g\), and give each forest \(F\) probability proportional to \(\prod_{g\in F} x_g\).
 
-**Theorem.** Every incident or parallel pair of cube edges has strictly negative covariance at arbitrary positive activities. A skew pair has strictly negative covariance if its ten background activities are at most three, if their maximum-to-minimum ratio is at most ten, or if they take at most two distinct positive values. The two marked activities are arbitrary.
+**Theorem.** Every incident or parallel pair of cube edges has strictly negative covariance at arbitrary positive activities. A skew pair has strictly negative covariance if its ten background activities are at most three, if their maximum-to-minimum ratio is at most ten, or if they take at most three distinct positive values. The two marked activities are arbitrary.
 
 **Corollary.** Every subdivision of the cube has strictly negative covariance for every pair of distinct edges under the uniform forest measure. This also holds when the subdivided graph has positive edge activities at most three, or whenever each path replacing a cube edge has effective activity at most three in the formula below.
 
-If the longest replacement path has length at most five times the shortest, or the replacement paths have at most two distinct lengths, every pair has strictly negative covariance at every common positive activity on the subdivided graph.
+If the longest replacement path has length at most five times the shortest, or the replacement paths have at most three distinct lengths, every pair has strictly negative covariance at every common positive activity on the subdivided graph.
 
 At arbitrary positive activities on a subdivision, two distinct edges have strictly negative covariance if they belong to the same replacement path or if their paths correspond to incident or parallel cube edges.
 
@@ -92,6 +92,28 @@ For a skew pair, let each background edge have either activity \(a\) or activity
 
 When \(a\ge b>0\), write \(a/b=1+z\) with \(z\ge0\). The coefficient of \(z^j\) in \(P_d(a,b)/b^d\) is \(\sum_{k\ge j}c_k\binom{k}{j}\). For \(b\ge a>0\) the same substitution uses the reversed coefficients. Integer coefficient checks give nonnegativity in both regions. The shift is needed only for two assignments in degree ten and 46 assignments in degree eleven. The degree-twelve square remains nonnegative after substitution, and the degree-four part is strictly positive, so the Rayleigh difference is strictly positive.
 
+## Three background activities
+
+Partition the ten background edges into three nonempty groups. There are 9,330 unordered partitions. The verifier chooses the group containing the first edge, then the group containing the first remaining edge, and uses the rest as the third group. For each partition it collects each homogeneous part of degree \\(d<12\\) in three activities. It checks the six assignments of the ordered values \\(a\le b\le c\\) to the groups. Equal values are allowed, so a weight assignment with fewer than three values is also covered.
+
+Set \\(b=a+t\\) and \\(c=a+t+u\\) with \\(t,u\ge0\\). The coefficient at \\(t^i u^j\\) contributed by \\(a^{d-h-k} b^h c^k\\) is \\(\binom{k}{j}\binom{h+k-j}{i}\\), with the remaining power of \\(a\\) determined by \\(d\\). This follows by expanding \\(c^k\\) in \\(u\\) and then expanding \\((a+t)^{h+k-j}\\) in \\(t\\).
+
+For a negative term \\(M\\) in a shifted polynomial, the verifier looks for two positive monomials \\(P,Q\\) whose exponents average to that of \\(M\\), so \\(PQ=M^2\\). It allocates portions \\(\alpha,\beta\\) of their coefficients to cover a portion \\(\gamma\\) of the negative coefficient. The integer check \\(4\alpha\beta\ge\gamma^2\\) guarantees \\(\alpha P+\beta Q\ge\gamma M\\) by the arithmetic–geometric mean inequality. Budgets are in units of \\(1/1024\\) of a coefficient and can be used only once. A successful check covers the entire negative coefficient of every term.
+
+Two ordered partitions in degree eleven use a bound with thirds. Write \\(M_{i,j}=a^{11-i-j}t^iu^j\\), \\(P=M_{6,4}\\), and \\(Q=M_{9,1}\\). Then \\(M_{7,3}=(P^2Q)^{1/3}\\) and \\(M_{8,2}=(PQ^2)^{1/3}\\). The verifier checks that subtracting
+
+\\[
+  2(2P+Q-3M_{7,3})+(P+2Q-3M_{8,2})
+\\]
+
+from three times the shifted polynomial leaves nonnegative coefficients. Both bracketed polynomials are nonnegative by the same inequality with three terms.
+
+The degree-twelve square is unchanged as a nonnegativity certificate. The degree-four part is strictly positive at positive activities. Thus the full Rayleigh difference is positive for each partition.
+
+```sh
+python3 experiments/uniform-connected-subgraphs/verify_three_cube_activities.py
+```
+
 ## Subdividing the edges
 
 Start with independent edge selections on the subdivision, with probabilities \(r_i=x_i/(1+x_i)\), then condition on the selected set being a forest. For a path \(P\) replacing a cube edge, let \(Y_P\) indicate that every edge on it was selected, and put \(t_P=\prod_{i\in P}r_i\). A cycle in the subdivision uses entire replacement paths. Consequently the vector \(Y\) under the conditioned law is a weighted forest on the cube with effective activities
@@ -123,7 +145,7 @@ For the common-activity assertion, put \(r=x/(1+x)\) and let \(a,b\) be the shor
 
 The theorem applies to every marked pair of effective edges in either case.
 
-If the replacement paths have at most two lengths, their effective activities have at most two values at each common activity. The theorem then applies at every ratio between those values.
+If the replacement paths have at most three lengths, their effective activities have at most three values at each common activity. The theorem then applies for any ratios between those values.
 
 ## Relation to earlier work
 
