@@ -442,6 +442,10 @@ class SparseRationalBasisSolver:
     """Exact sparse RREF solver over Q for a finite family of Laurent polynomials."""
 
     def __init__(self, basis_polys: Sequence[LaurentPoly]) -> None:
+        if not isinstance(basis_polys, Sequence) or isinstance(basis_polys, (str, bytes)):
+            raise ValueError(
+                f"basis_polys must be a sequence of LaurentPoly, got {type(basis_polys).__name__}"
+            )
         if not basis_polys:
             raise ValueError("basis_polys must be nonempty")
         for poly in basis_polys:

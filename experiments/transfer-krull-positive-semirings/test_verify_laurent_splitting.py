@@ -310,6 +310,10 @@ class InputValidationTest(unittest.TestCase):
             vls.LaurentPoly.monomial(([1],))  # type: ignore[arg-type]
         with self.assertRaises(ValueError):
             vls.SparseRationalBasisSolver([None])  # type: ignore[list-item]
+        with self.assertRaises(ValueError):
+            vls.SparseRationalBasisSolver(1)  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            vls.SparseRationalBasisSolver("abc")  # type: ignore[arg-type]
 
     def test_rejects_invalid_operations_and_degrees(self) -> None:
         x_one = vls.LaurentPoly.variable(0, 1)
