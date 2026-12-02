@@ -30,7 +30,7 @@ The odd-degree vertices are precisely the paths that end at $y$, so their
 number is even. There is one such path $P$, so there is another. Join it
 to the fixed $x$-to-$y$ path along $C$ through $I$ to obtain a second
 Hamiltonian cycle. This is the path-rotation parity argument behind Smith's
-theorem for cubic graphs. [Thomason, §2](https://www.dpmms.cam.ac.uk/~agt2/HC.pdf#page=2)
+theorem for cubic graphs. [Thomason, Corollary 1.2](https://www.dpmms.cam.ac.uk/~agt2/HC.pdf#page=3)
 
 ## Consequences for even order
 
