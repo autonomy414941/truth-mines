@@ -57,6 +57,64 @@ def rayleigh_coefficients(marks, background):
     return coefficients
 
 
+def certify_opposite_parallel(raw, marks, background):
+    def edge_mask(edges):
+        return sum(1 << background.index(edge) for edge in edges)
+
+    flipped_cycle = edge_mask(((0, 2), (1, 5), (2, 3), (3, 7), (4, 5), (4, 6)))
+    face_edges = ((2, 3), (4, 5))
+    flipped_subsets = {edge_mask(edges) for size in (1, 2) for edges in combinations(face_edges, size)}
+
+    width = len(background)
+    codes = [sum(3**i for i in range(width) if mask & (1 << i)) for mask in range(1 << width)]
+    terms = [[] for _ in codes]
+    cycles = set()
+    marked_graph = background + marks
+    both_marks = 3 << width
+    for forest in range(1 << width):
+        parts = forest_components(background, forest)
+        if parts is None:
+            continue
+        (a, b), (c, d) = (tuple(parts[v] for v in edge) for edge in marks)
+        if a == b:
+            continue
+        if (a, b) == (c, d):
+            orientation = 1
+        elif (a, b) == (d, c):
+            orientation = -1
+        else:
+            continue
+
+        # Deleting an edge from the unique cycle restores acyclicity.
+        cycle = sum(
+            1 << i for i in range(width)
+            if forest & (1 << i)
+            and forest_components(marked_graph, (forest ^ (1 << i)) | both_marks) is not None
+        )
+        cycles.add(cycle)
+        subset = cycle
+        while True:
+            flip = cycle == flipped_cycle and subset in flipped_subsets
+            terms[subset].append((codes[forest ^ subset], -orientation if flip else orientation))
+            if subset == 0:
+                break
+            subset = (subset - 1) & cycle
+
+    residual = raw.copy()
+    for code, square in zip(codes, terms):
+        for (left, left_sign), (right, right_sign) in product(square, repeat=2):
+            residual[code + left + right] -= left_sign * right_sign
+    if any(residual):
+        raise SystemExit("The opposite-parallel cycle squares do not expand to Delta")
+    if len(cycles) != 6 or any(
+        not any(monomial == 0 for monomial, _ in terms[cycle])
+        or len({sign for _, sign in terms[cycle]}) != 1
+        for cycle in cycles
+    ):
+        raise SystemExit("The full-cycle squares do not certify strict positivity")
+    return len(cycles)
+
+
 def box_coefficients(coefficients, intervals):
     """Substitute x = (lo*u + hi*v)/(u+v), clearing each denominator squared."""
     coefficients = coefficients.copy()
@@ -168,6 +226,9 @@ def main():
         covers = certify_activity_ratio(raw, marks, background) if split_edges else {}
         print(f"{name}: {len(pair_orbit)} pairs, {2**len(split_edges)} boxes, "
               f"Delta(3,...,3) = {bounded[-1]:,}")
+        if second == (6, 7):
+            cycles = certify_opposite_parallel(raw, marks, background)
+            print(f"  arbitrary positive activities via cycle squares, {cycles} cycles through the pair")
         if covers:
             print(f"  activity ratio at most 10, boxes by degree: {covers}")
 

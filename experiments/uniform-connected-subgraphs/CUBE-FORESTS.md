@@ -2,11 +2,13 @@
 
 Give each edge \(g\) of the three-dimensional cube a positive activity \(x_g\), and give each forest \(F\) probability proportional to \(\prod_{g\in F} x_g\).
 
-**Theorem.** Fix two distinct edges of the cube and call the other ten edges the background. The pair has strictly negative covariance if all background activities are at most three or if the largest background activity is at most ten times the smallest. The marked activities are arbitrary. For incident edges and for parallel edges in a common face, strict negative covariance holds for arbitrary positive activities.
+**Theorem.** Every incident or parallel pair of cube edges has strictly negative covariance at arbitrary positive activities. A skew pair has strictly negative covariance if its ten background activities are at most three or if their maximum-to-minimum ratio is at most ten. The two marked activities are arbitrary.
 
 **Corollary.** Every subdivision of the cube has strictly negative covariance for every pair of distinct edges under the uniform forest measure. This also holds when the subdivided graph has positive edge activities at most three, or whenever each path replacing a cube edge has effective activity at most three in the formula below.
 
 If the longest replacement path has length at most five times the shortest, every pair has strictly negative covariance at every common positive activity on the subdivided graph.
+
+At arbitrary positive activities on a subdivision, two distinct edges have strictly negative covariance if they belong to the same replacement path or if their paths correspond to incident or parallel cube edges.
 
 ## Integer coefficient certificate
 
@@ -44,6 +46,20 @@ The verifier constructs the four sectors by enumerating the \(2^{12}\) edge sets
 python3 experiments/uniform-connected-subgraphs/verify_cube_forests.py
 ```
 
+## Cycle squares for opposite parallel edges
+
+Take \(e=01\) and \(f=67\), oriented from the smaller vertex to the larger one. For a background forest \(A\), keep it if adding either mark alone preserves acyclicity and adding both creates a cycle \(C(A)\). This is equivalent to the endpoints of \(e\) lying in distinct components of \(A\), with the endpoints of \(f\) lying one in each of those components. Write \(B(A)=C(A)\setminus\{e,f\}\). The sign \(c(S,A)\) is positive if 0 and 6 belong to the same component of \(A\), and negative otherwise, with one rule for changing signs.
+
+For \(B(A)=\{02,15,23,37,45,46\}\), reverse the sign when \(S\) is \(\{23\}\), \(\{45\}\), or \(\{23,45\}\). Use the component sign in every other case. The verifier checks the identity
+
+\[
+\Delta=\sum_{S} x^S\left(\sum_{A:\ S\subseteq B(A)} c(S,A)x^{A\setminus S}\right)^2,
+\]
+
+where \(S\) ranges over subsets of the background edges and \(x^S=\prod_{g\in S}x_g\). The cycle is recovered by deleting each edge of \(A\) in turn and asking whether the remaining graph with both marks is acyclic. Its background edges are exactly the successful deletions. The verifier expands the squares and checks every coefficient against the forest sectors.
+
+For each of the six cycles \(C\) through both marks, use \(S=C\setminus\{e,f\}\). A cycle containing these edges and both marks must be \(C\) itself. The orientation sign is constant on its forests, and no sign reversal applies to the full cycle. The term \(A=S\) contributes a constant of absolute value one. Thus the identity gives \(\Delta\geq\sum_{C\ni e,f}x^{C\setminus\{e,f\}}>0\) at positive activities.
+
 ## Bounding ratios at every scale
 
 Write \(x_g=s y_g\) for the background activities, with \(s=\min_g x_g\). Write \(\Delta_k(y)\) for the part of total degree \(k\), so that
@@ -52,7 +68,7 @@ Write \(x_g=s y_g\) for the background activities, with \(s=\min_g x_g\). Write 
 \Delta(sy)=\sum_{k=0}^{12} s^k\Delta_k(y).
 \]
 
-A forest on eight vertices has at most seven edges. The degrees of \(F_{00},F_{10},F_{01},F_{11}\) are therefore at most \(7,6,6,5\), respectively. For the two remaining orbits the verifier checks the identity \(\Delta_{12}=P^2\) over the integers. For marked edges \(ab,cd\), take \(P\) to be the sum of the background monomials of spanning two-component forests pairing \(a,c\) and \(b,d\), minus the sum for the other pairing \(a,d\) and \(b,c\). In each pairing the two pairs lie in different components. This is the spanning-tree Rayleigh square. [Çiçeksiz and Ravichandran, Section 2](https://arxiv.org/html/2610.00549v1#S2)
+A forest on eight vertices has at most seven edges. The degrees of \(F_{00},F_{10},F_{01},F_{11}\) are therefore at most \(7,6,6,5\), respectively. For the opposite parallel and skew orbits the verifier checks the identity \(\Delta_{12}=P^2\) over the integers. For marked edges \(ab,cd\), take \(P\) to be the sum of the background monomials of spanning two-component forests pairing \(a,c\) and \(b,d\), minus the sum for the other pairing \(a,d\) and \(b,c\). In each pairing the two pairs lie in different components. This is the spanning-tree Rayleigh square. [Çiçeksiz and Ravichandran, Section 2](https://arxiv.org/html/2610.00549v1#S2)
 
 For each lower-degree part with a negative coefficient, apply the coefficient transformation above to the box \([1,10]^{10}\). Subdivide a box if its transformed coefficients still include a negative entry. For a transformed triple \((a,b,c)\), the two half intervals have triples
 
@@ -103,4 +119,4 @@ The theorem applies to every marked pair of effective edges in either case.
 
 ## Relation to earlier work
 
-Erickson reports a verification of a prescribed cycle-square identity on the cube. The skew pair has a coefficient obstruction to that identity, described in the [cube obstruction](FOREST-SQUARES.md#a-coefficient-obstruction-on-the-cube). The coefficient certificate above applies directly to the Rayleigh difference. The case of unrestricted activities for opposite parallel and skew pairs remains open in this calculation. [Erickson, Conjecture 1.3](https://ajc.maths.uq.edu.au/pdf/52/ajc_v52_p075.pdf#page=3), [Çiçeksiz and Ravichandran, Conjecture 1.3](https://arxiv.org/html/2610.00549v1)
+Erickson reports a verification of a prescribed cycle-square identity on the cube, attributed to Wagner by private communication. The explicit sign rule above checks this identity for the opposite parallel pair. The skew pair has a coefficient obstruction to the prescribed identity, described in the [cube obstruction](FOREST-SQUARES.md#a-coefficient-obstruction-on-the-cube). Its covariance at unrestricted activities remains open in this calculation. [Erickson, Conjecture 1.3](https://ajc.maths.uq.edu.au/pdf/52/ajc_v52_p075.pdf#page=3), [Çiçeksiz and Ravichandran, Conjecture 1.3](https://arxiv.org/html/2610.00549v1)
