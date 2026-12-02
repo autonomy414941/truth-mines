@@ -29,9 +29,11 @@ static int propagate(int from) {
 static void undo(int to) { while (nt > to) val[abs(trail[--nt])] = 0; }
 typedef struct { long at; int d; } cube; // d literals at pool[at]
 static int *pool; static long pcap, pn;
-static cube keep_cube(int *c, int d) { while (pn + d > pcap) { pcap = pcap ? 2 * pcap : 1 << 20; pool = realloc(pool, pcap * sizeof(int)); }
-  cube x = {pn, d}; memcpy(pool + pn, c, d * sizeof(int)); pn += d; return x; }
+static cube keep_cube(int *c, int d) { cube x = {pn, d}; if (d == 0) return x;
+  while (pn + d > pcap) { pcap = pcap ? 2 * pcap : 1 << 20; pool = realloc(pool, pcap * sizeof(int)); }
+  memcpy(pool + pn, c, d * sizeof(int)); pn += d; return x; }
 static int cmpc(const void *a, const void *b) { const cube *x = a, *y = b; if (x->d != y->d) return x->d < y->d ? -1 : 1;
+  if (x->d == 0) return 0;
   return memcmp(pool + x->at, pool + y->at, x->d * sizeof(int)); }
 static int has(cube *a, long n, cube x) { return bsearch(&x, a, n, sizeof x, cmpc) != NULL; }
 int main(int argc, char **argv) {

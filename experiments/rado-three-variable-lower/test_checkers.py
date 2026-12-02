@@ -1,4 +1,4 @@
-import json, shutil, subprocess, sys, tempfile, unittest
+import json, os, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -36,7 +36,9 @@ CNC = Path(__file__).parent / "cnc"
 
 
 def run(*args, stdin=None):
-    return subprocess.run([str(a) for a in args], input=stdin, capture_output=True, text=True)
+    # treecheck runs once and exits without freeing, so its sanitizer build must not report leaks
+    env = {**os.environ, "ASAN_OPTIONS": "detect_leaks=0"}
+    return subprocess.run([str(a) for a in args], input=stdin, capture_output=True, text=True, env=env)
 
 
 @unittest.skipUnless(shutil.which("cc"), "needs a C compiler")
@@ -47,7 +49,10 @@ class CoverCheckTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.exe = Path(cls.tmp.name) / "treecheck"
-        subprocess.run(["cc", "-O2", "-o", str(cls.exe), str(CNC / "treecheck.c")], check=True)
+        build = ["cc", "-O1", "-o", str(cls.exe), str(CNC / "treecheck.c")]
+        checked = build + ["-fsanitize=undefined,address", "-fno-sanitize-recover=all"]
+        if subprocess.run(checked, capture_output=True).returncode != 0:
+            subprocess.run(build, check=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -62,6 +67,11 @@ class CoverCheckTests(unittest.TestCase):
     def test_cover_check_accepts_a_tree_whose_dropped_colour_is_refuted_by_unit_propagation(self):
         r = self.treecheck(["1 2", "3 4", "-1 -3", "-1 -4"], "1 0 1 1\n", ["2"])
         self.assertEqual(r.returncode, 0)
+        self.assertIn("TREE COVERS", r.stdout)
+
+    def test_cover_check_accepts_an_empty_tree_whose_root_is_listed_as_a_leaf(self):
+        r = self.treecheck(["1 2", "3 4"], "", [""])
+        self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("TREE COVERS", r.stdout)
 
     def test_cover_check_accepts_a_tree_of_depth_two(self):
