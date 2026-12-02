@@ -204,6 +204,40 @@ encoding on the paper's nine simplices. It computes the determinant signs of
 their hyperplanes in exact arithmetic. These signs violate none of the 964,873
 clauses of the formula of the paper's code, and the formula is satisfiable.
 
+## Two 21-word codes that no family realises
+
+Two triangle-free neighbourly 5-codes with 21 words are known here: the tree
+code $C_5$ and [sat-found-21-word-code.txt](sat-found-21-word-code.txt),
+which a SAT search found before `tree_code.py` existed. They are not
+equivalent. A family of 21 neighbourly 4-simplices in $\mathbb R^4$ would need
+a code like these.
+
+**Theorem.** Neither $C_5$ nor the SAT-found code is the code of a
+neighbourly family of 4-simplices in $\mathbb R^4$.
+
+[family_chirotope.py](family_chirotope.py) applies the test of the previous
+section to families that are not based. It drops $H$ and keeps the vertex,
+contact and Grassmann–Plücker conditions. It adds the Grassmann–Plücker
+relations in rounds. It solves, adds the relations that the model violates,
+and solves again, because all of them at once would be millions of clauses.
+For both codes the second round is unsatisfiable, and CaDiCaL refutes the
+clauses of that round again with an LRAT proof that `lrat-check` verifies.
+
+The obstruction is already in four words of $C_5$,
+[four-word-obstruction-code.txt](four-word-obstruction-code.txt): the leaves
+of one depth-2 subtree. All four have facets on two common hyperplanes, on the
+same sides. The first and third leaf also share the hyperplane $\alpha$, and
+the second and fourth share $\beta$. No four pairwise neighbourly
+4-simplices have this code. Each of the four shared hyperplanes is needed:
+replacing any one of them by private hyperplanes, one for each of its words,
+makes the formula satisfiable. In $C_5$, $\alpha$ and $\beta$ cannot be split,
+because the attached words lie on their other sides.
+
+[paper_family_chirotope_check.py](paper_family_chirotope_check.py) tests this
+encoding on the paper's 18 simplices of Remark 4.5. Their determinant signs,
+computed in exact arithmetic, violate none of the 41,845 vertex and contact
+clauses and none of the 12,113,640 three-term relations of their formula.
+
 ## Certificates
 
 CaDiCaL writes an LRAT proof for each unsatisfiable cube, and `lrat-check`
@@ -216,7 +250,9 @@ The LRAT check covers the solver step only. The claims also rest on the
 reductions above and on the encoding in `largest_column_cubes.py`.
 
 [certify_based.sh](certify_based.sh) does the same for the 66 formulas of
-the bound on based families, in a few minutes. The bound also rests on the
+the bound on based families, in a few minutes, and
+[certify_families.sh](certify_families.sh) for the three codes that no
+family realises. The bound also rests on the
 classification by `classify_largest.py`, which needs pynauty, and on the
 encoding in `based_family_chirotope.py`.
 
@@ -227,8 +263,9 @@ encoding in `based_family_chirotope.py`.
   $S_d\le\lfloor2^{d+2}/3\rfloor$, close to $\tfrac43\,2^d$, below the
   paper's asymptotic bound $\tfrac{35}{23}\,2^d$.
 - The bound $b_4\le9$ uses the geometry only through the oriented-matroid
-  conditions. The same test does not yet apply to $S_4$, because no list of
-  the 21-word triangle-free 5-codes exists.
+  conditions. The same test bounds $S_4$ only for codes that are listed.
+  No list of the 21-word triangle-free 5-codes exists, so $S_4=21$ is not
+  excluded, although both known 21-word codes fail.
 
 ## Reproduce
 
@@ -239,9 +276,12 @@ CADICAL=/path/to/cadical LRAT_CHECK=/path/to/lrat-check ./certify.sh
 python3 classify_largest.py 4 10 5
 python3 paper_chirotope_check.py
 CADICAL=/path/to/cadical LRAT_CHECK=/path/to/lrat-check ./certify_based.sh
+python3 paper_family_chirotope_check.py
+CADICAL=/path/to/cadical LRAT_CHECK=/path/to/lrat-check ./certify_families.sh
 ```
 
-`certify.sh` and `certify_based.sh` need python-sat, CaDiCaL with LRAT output
-and `lrat-check`. `classify_largest.py` also needs pynauty.
+`certify.sh`, `certify_based.sh` and `certify_families.sh` need python-sat,
+CaDiCaL with LRAT output and `lrat-check`. `classify_largest.py` also needs
+pynauty, and the family scripts need numpy.
 
 [gkp]: https://arxiv.org/abs/2611.35194

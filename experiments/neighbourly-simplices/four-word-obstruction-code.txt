@@ -1,0 +1,7 @@
+# Four words of the tree code C_5: the leaves of one depth-2 subtree.  All four share columns
+# 3 and 7 with equal bits, the first and third share column 1, the second and fourth share
+# column 2.
+0*000*0
+*0001*0
+0*01*00
+*001*10
