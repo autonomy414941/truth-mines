@@ -15,11 +15,11 @@ The symmetric rendezvous value `R^s = symmetricRendezvousValue` is the infimum o
 directed-line value `R_U = directedRendezvousValue` (where both players share the same
 orientation).
 
-Successive published upper bounds on `R^s` were established by Alpern (1995: `5`), Anderson and
-Essegaier (1995: `4.5678`), Baston (1999: `4.4182`), Uthaisombut (2006: `4.3931`), and Han, Du,
-Vera, and Zuluaga (*Operations Research* 56(3), 2008, pp. 772–782, DOI `10.1287/opre.1070.0439`),
-who proved the 18-year benchmark interval `4.1520 < R^s < 4.2574` (with `4.1520 < R_U`) and
-conjectured `R^s = 4.25`.
+Successive prior upper bounds on `R^s` were established by Alpern (1995: `5`), Anderson and
+Essegaier (1995: `4.5678`), Baston (1999: `4.4182`), Uthaisombut (2006 working paper: `4.3931`),
+and Han, Du, Vera, and Zuluaga (*Operations Research* 56(3), 2008, pp. 772–782, DOI
+`10.1287/opre.1070.0439`), who proved the published benchmark interval `4.1520 < R^s < 4.2574`
+(with `4.1520 < R_U`) and conjectured `R^s = 4.25`.
 
 This module assembles the formally proved world-record lower and upper bounds
 
@@ -111,11 +111,11 @@ Han, Du, Vera, and Zuluaga (*Operations Research* 56(3), 2008)? -/
 def AlpernSymmetricRendezvousConjecture : Prop :=
   symmetricRendezvousValue = ENNReal.ofReal (17 / 4)
 
-/-- **Directed vs. Symmetric Rendezvous Equality Conjecture (`R_U = 4.25`)**:
+/-- **Open Question (`R_U = 4.25`)**:
 Does the directed-line symmetric rendezvous value `R_U` also equal `17 / 4 = 4.25` (matching
 the conjectured value of `R^s`)? -/
 @[open_question, search_keys "directed rendezvous value" "Alpern rendezvous" "4.25" "Han Du Vera Zuluaga"]
-def AlpernDirectedRendezvousConjecture : Prop :=
+def AlpernDirectedRendezvousValueQuestion : Prop :=
   directedRendezvousValue = ENNReal.ofReal (17 / 4)
 
 end TruthMines.AlpernRendezvous

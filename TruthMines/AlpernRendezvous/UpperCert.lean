@@ -779,30 +779,30 @@ private theorem upperCert_bound_list (L : List UpperEntry)
 /-! ## Combining the 12 Dyadic-Prefix Shards and Proving the World-Record Upper Bound -/
 
 private theorem upperCert_allRows : checkRowsCount upperEntries.length upperEntries = true := by
-  have h01 : checkRowsRange 0 26 = true :=
+  have h_MMMPPM : checkRowsRange 0 26 = true :=
     checkRowsRange_add 0 8 18 upperCert_prefix_MMMM upperCert_prefix_MMMPPM
-  have h02 : checkRowsRange 0 54 = true :=
-    checkRowsRange_add 0 26 28 h01 upperCert_prefix_MMMPPPM
-  have h03 : checkRowsRange 0 73 = true :=
-    checkRowsRange_add 0 54 19 h02 upperCert_prefix_MMMPPPP
-  have h04 : checkRowsRange 0 101 = true :=
-    checkRowsRange_add 0 73 28 h03 upperCert_prefix_MMPMM
-  have h05 : checkRowsRange 0 112 = true :=
-    checkRowsRange_add 0 101 11 h04 upperCert_prefix_MMPMPMM
-  have h06 : checkRowsRange 0 141 = true :=
-    checkRowsRange_add 0 112 29 h05 upperCert_prefix_MMPMPMP
-  have h07 : checkRowsRange 0 161 = true :=
-    checkRowsRange_add 0 141 20 h06 upperCert_prefix_MMPMPP
-  have h08 : checkRowsRange 0 209 = true :=
-    checkRowsRange_add 0 161 48 h07 upperCert_prefix_MMPP
-  have h09 : checkRowsRange 0 267 = true :=
-    checkRowsRange_add 0 209 58 h08 upperCert_prefix_MPMMM
-  have h10 : checkRowsRange 0 300 = true :=
-    checkRowsRange_add 0 267 33 h09 upperCert_prefix_MPMMP
-  have h11 : checkRowsRange 0 372 = true :=
-    checkRowsRange_add 0 300 72 h10 upperCert_prefix_PMMM
+  have h_MMMPPPM : checkRowsRange 0 54 = true :=
+    checkRowsRange_add 0 26 28 h_MMMPPM upperCert_prefix_MMMPPPM
+  have h_MMMPPPP : checkRowsRange 0 73 = true :=
+    checkRowsRange_add 0 54 19 h_MMMPPPM upperCert_prefix_MMMPPPP
+  have h_MMPMM : checkRowsRange 0 101 = true :=
+    checkRowsRange_add 0 73 28 h_MMMPPPP upperCert_prefix_MMPMM
+  have h_MMPMPMM : checkRowsRange 0 112 = true :=
+    checkRowsRange_add 0 101 11 h_MMPMM upperCert_prefix_MMPMPMM
+  have h_MMPMPMP : checkRowsRange 0 141 = true :=
+    checkRowsRange_add 0 112 29 h_MMPMPMM upperCert_prefix_MMPMPMP
+  have h_MMPMPP : checkRowsRange 0 161 = true :=
+    checkRowsRange_add 0 141 20 h_MMPMPMP upperCert_prefix_MMPMPP
+  have h_MMPP : checkRowsRange 0 209 = true :=
+    checkRowsRange_add 0 161 48 h_MMPMPP upperCert_prefix_MMPP
+  have h_MPMMM : checkRowsRange 0 267 = true :=
+    checkRowsRange_add 0 209 58 h_MMPP upperCert_prefix_MPMMM
+  have h_MPMMP : checkRowsRange 0 300 = true :=
+    checkRowsRange_add 0 267 33 h_MPMMM upperCert_prefix_MPMMP
+  have h_PMMM : checkRowsRange 0 372 = true :=
+    checkRowsRange_add 0 300 72 h_MPMMP upperCert_prefix_PMMM
   rw [upperEntries_length]
-  simpa [checkRowsRange] using h11
+  simpa [checkRowsRange] using h_PMMM
 
 /-- World-record upper bound on Alpern's symmetric rendezvous value on the line:
 `R^s ≤ 4.25452` (beating Han–Du–Vera–Zuluaga 2008's `4.2574` by `0.00288`),

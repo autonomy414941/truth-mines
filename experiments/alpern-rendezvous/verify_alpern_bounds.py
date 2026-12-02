@@ -2,9 +2,10 @@
 """Independent exact-integer/Fraction verifier for TruthMines/AlpernRendezvous.
 
 Zero floats, zero third-party dependencies, zero bare assertions.
-Parses the exact certificate tables directly from:
-  - TruthMines/AlpernRendezvous/UpperCertData.lean  (n = 18, K = 372 DP clique)
-  - TruthMines/AlpernRendezvous/LowerCertData.lean  (n = 9,  K = 256 Z2 Cholesky)
+Strips Lean comments and parses ONLY the active declarations:
+  - `def upperEntries : List UpperEntry := [...]` in UpperCertData.lean
+  - `def lowerCertCompactData : List (Nat × Nat) := ...` (and its referenced prefix lists)
+    in LowerCertData.lean
 and independently verifies every algebraic inequality in exact integer arithmetic.
 """
 
@@ -24,24 +25,115 @@ def fail(msg: str) -> None:
     raise ValueError(f"VERIFICATION FAILED: {msg}")
 
 
+def strip_lean_comments(text: str) -> str:
+    """Remove Lean `--` line comments and nested `/- ... -/` block comments outside strings."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    block_depth = 0
+    in_string = False
+
+    while i < n:
+        ch = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+
+        if block_depth > 0:
+            if ch == "/" and nxt == "-":
+                block_depth += 1
+                i += 2
+            elif ch == "-" and nxt == "/":
+                block_depth -= 1
+                i += 2
+            elif ch == "\n":
+                out.append("\n")
+                i += 1
+            else:
+                i += 1
+            continue
+
+        if in_string:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(nxt)
+                i += 2
+            else:
+                if ch == '"':
+                    in_string = False
+                i += 1
+            continue
+
+        if ch == '"':
+            in_string = True
+            out.append(ch)
+            i += 1
+        elif ch == "-" and nxt == "-":
+            while i < n and text[i] != "\n":
+                i += 1
+        elif ch == "/" and nxt == "-":
+            block_depth = 1
+            i += 2
+        else:
+            out.append(ch)
+            i += 1
+
+    if block_depth != 0:
+        fail("Unterminated Lean block comment")
+    return "".join(out)
+
+
+def extract_bracketed_list(text: str, open_pos: int) -> tuple[str, int]:
+    """Given the index of `[`, return (inner_body, end_pos_exclusive) with balanced nesting."""
+    if open_pos >= len(text) or text[open_pos] != "[":
+        fail("Expected `[` at start of Lean list literal")
+    depth = 0
+    for idx in range(open_pos, len(text)):
+        ch = text[idx]
+        if ch == "[":
+            depth += 1
+        elif ch == "]":
+            depth -= 1
+            if depth == 0:
+                return text[open_pos + 1 : idx], idx + 1
+    fail("Unterminated `[` list literal")
+
+
 # ---------------------------------------------------------------------------
 # Part 1: Independent verification of the n = 18 Markovian upper bound
 # ---------------------------------------------------------------------------
 
 
-def parse_upper_entries(path: Path) -> list[tuple[int, int, int, list[int]]]:
-    text = path.read_text(encoding="utf-8")
-    pattern = re.compile(r"⟨(\d+),\s*(\d+),\s*(\d+),\s*\[([^\]]+)\]⟩")
+def parse_upper_entries_text(raw_text: str) -> list[tuple[int, int, int, list[int]]]:
+    text = strip_lean_comments(raw_text)
+    decl_pat = re.compile(r"(?m)^def\s+upperEntries\s*:\s*List\s+UpperEntry\s*:=\s*\[")
+    matches = list(decl_pat.finditer(text))
+    if len(matches) != 1:
+        fail(f"Expected exactly 1 active `def upperEntries`, found {len(matches)}")
+
+    open_bracket = matches[0].end() - 1
+    body, _ = extract_bracketed_list(text, open_bracket)
+
+    entry_pat = re.compile(r"⟨(\d+),\s*(\d+),\s*(\d+),\s*\[([^\]]+)\]⟩")
     entries: list[tuple[int, int, int, list[int]]] = []
-    for m in pattern.finditer(text):
+    pos = 0
+    for m in entry_pat.finditer(body):
+        gap = body[pos : m.start()]
+        if gap.strip().strip(","):
+            fail(f"Unexpected token between upperEntries items: {gap.strip()!r}")
         w = int(m.group(1))
         row_m = int(m.group(2))
         row_p = int(m.group(3))
         traj = [int(x.strip()) for x in m.group(4).split(",")]
         entries.append((w, row_m, row_p, traj))
+        pos = m.end()
+    if body[pos:].strip().strip(","):
+        fail(f"Unexpected trailing token in upperEntries: {body[pos:].strip()!r}")
     if len(entries) != 372:
         fail(f"Expected 372 upper entries, found {len(entries)}")
     return entries
+
+
+def parse_upper_entries(path: Path) -> list[tuple[int, int, int, list[int]]]:
+    return parse_upper_entries_text(path.read_text(encoding="utf-8"))
 
 
 def block_outcome(n: int, s1: int, s2: int, p1: list[int], p2: list[int]) -> tuple[int, int]:
@@ -127,8 +219,8 @@ def verify_upper_bound() -> Fraction:
 
     exact_ub = Fraction(num_m, denom)
     target_ub = Fraction(425452, 100000)
-    if not (exact_ub <= target_ub):
-        fail(f"Exact upper bound {exact_ub} exceeds target {target_ub}")
+    if not (exact_ub < target_ub):
+        fail(f"Exact upper bound {exact_ub} is not strictly below target {target_ub}")
 
     return exact_ub
 
@@ -138,13 +230,71 @@ def verify_upper_bound() -> Fraction:
 # ---------------------------------------------------------------------------
 
 
-def parse_lower_compact_rows(path: Path) -> list[tuple[int, int]]:
-    text = path.read_text(encoding="utf-8")
-    pattern = re.compile(r"\(0x([0-9a-fA-F]+),\s*0x([0-9a-fA-F]+)\)")
-    rows = [(int(m.group(1), 16), int(m.group(2), 16)) for m in pattern.finditer(text)]
-    if len(rows) != 256:
-        fail(f"Expected 256 compact Cholesky rows, found {len(rows)}")
+def parse_pair_list_body(body: str, block_name: str) -> list[tuple[int, int]]:
+    pair_pat = re.compile(r"\(0x([0-9a-fA-F]+),\s*0x([0-9a-fA-F]+)\)")
+    rows: list[tuple[int, int]] = []
+    pos = 0
+    for m in pair_pat.finditer(body):
+        gap = body[pos : m.start()]
+        if gap.strip().strip(","):
+            fail(f"Unexpected token in {block_name}: {gap.strip()!r}")
+        rows.append((int(m.group(1), 16), int(m.group(2), 16)))
+        pos = m.end()
+    if body[pos:].strip().strip(","):
+        fail(f"Unexpected trailing token in {block_name}: {body[pos:].strip()!r}")
     return rows
+
+
+def parse_lower_compact_rows_text(raw_text: str) -> list[tuple[int, int]]:
+    text = strip_lean_comments(raw_text)
+
+    # Parse all active list-literal declarations `def <name> : List (Nat × Nat) := [...]`.
+    list_decl_pat = re.compile(
+        r"(?m)^(?:private\s+)?def\s+([A-Za-z_][A-Za-z0-9_']*)\s*:\s*List\s*\(\s*Nat\s*×\s*Nat\s*\)\s*:=\s*\["
+    )
+    blocks: dict[str, list[tuple[int, int]]] = {}
+    for m in list_decl_pat.finditer(text):
+        name = m.group(1)
+        if name in blocks:
+            fail(f"Duplicate list declaration `{name}` in LowerCertData")
+        body, _ = extract_bracketed_list(text, m.end() - 1)
+        blocks[name] = parse_pair_list_body(body, name)
+
+    # Parse the active `def lowerCertCompactData : List (Nat × Nat) := ...` definition.
+    main_pat = re.compile(
+        r"(?m)^def\s+lowerCertCompactData\s*:\s*List\s*\(\s*Nat\s*×\s*Nat\s*\)\s*:=(.*?)(?=\n(?:theorem|lemma|def|private|structure|end)\b|\Z)",
+        re.S,
+    )
+    main_matches = list(main_pat.finditer(text))
+    if len(main_matches) != 1:
+        fail(f"Expected exactly 1 active `def lowerCertCompactData`, found {len(main_matches)}")
+
+    rhs = main_matches[0].group(1).strip()
+    if not rhs:
+        fail("Empty RHS for `def lowerCertCompactData`")
+
+    if rhs.startswith("["):
+        body, end_pos = extract_bracketed_list(rhs, 0)
+        if rhs[end_pos:].strip():
+            fail(f"Unexpected trailing tokens after list literal in lowerCertCompactData: {rhs[end_pos:]!r}")
+        rows = parse_pair_list_body(body, "lowerCertCompactData")
+    else:
+        parts = [p.strip() for p in rhs.split("++")]
+        rows = []
+        for part in parts:
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_']*", part):
+                fail(f"Unsupported expression term `{part}` in lowerCertCompactData")
+            if part not in blocks:
+                fail(f"lowerCertCompactData references unknown list `{part}`")
+            rows.extend(blocks[part])
+
+    if len(rows) != 256:
+        fail(f"Expected 256 compact Cholesky rows in active lowerCertCompactData, found {len(rows)}")
+    return rows
+
+
+def parse_lower_compact_rows(path: Path) -> list[tuple[int, int]]:
+    return parse_lower_compact_rows_text(path.read_text(encoding="utf-8"))
 
 
 def dir_prefix_pos(n: int, idx: int, negate: bool = False) -> list[int]:
@@ -263,12 +413,11 @@ def main() -> int:
     new_gap = Fraction(425452, 100000) - lb
     exact_gap = ub - lb
 
-    if not (old_lb < lb < ub <= Fraction(425452, 100000) < old_ub):
+    if not (old_lb < lb < ub < Fraction(425452, 100000) < old_ub):
         fail("Strict improvement over Han-Du-Vera-Zuluaga (2008) failed")
 
     cut_rounded = (old_gap - new_gap) / old_gap
     cut_exact = (old_gap - exact_gap) / old_gap
-
     cut_rounded_tenths = (cut_rounded.numerator * 1000) // cut_rounded.denominator
     cut_exact_tenths = (cut_exact.numerator * 1000) // cut_exact.denominator
 

@@ -14,10 +14,10 @@ for Alpern's symmetric rendezvous problem on the directed line, together with it
 Cholesky SDP weak-duality certificate bridge, **without assuming existence of an optimal
 mixed strategy**:
 
-* `directedRendezvousValue_ge_of_cholesky_blocks`: given integer lower-triangular (or arbitrary)
-  Cholesky factors `Lp, Lm` certifying `2q (Lp Lpᵀ + Lm Lmᵀ) ≤ B² (q A₄ - 4p (J - I))` and
-  `2q (Lp Lpᵀ - Lm Lmᵀ) ≤ B² (q C₄ - 4p J)` with `p / q < n`, proves
-  `ENNReal.ofReal (p / q) ≤ directedRendezvousValue`.
+* `directedRendezvousValue_ge_of_cholesky_blocks`: given integer factor matrices `Lp, Lm`
+  certifying the entrywise inequalities `2q (Lp Lpᵀ + Lm Lmᵀ) ≤ B² (q A₄ - 4p (J - I))` and
+  `2q (Lp Lpᵀ - Lm Lmᵀ) ≤ B² (q C₄ - 4p J)` (a copositive PSD-plus-nonnegative decomposition)
+  with `p / q < n`, proves `ENNReal.ofReal (p / q) ≤ directedRendezvousValue`.
 * `symmetricRendezvousValue_ge_of_cholesky_blocks`: immediate corollary for the undirected
   symmetric rendezvous value `R^s` via `directedRendezvousValue_le_symmetricRendezvousValue`.
 -/
