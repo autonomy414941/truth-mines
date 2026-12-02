@@ -102,8 +102,8 @@ Our formalization consists of two independent halves built on the same continuou
    (`symmetricRendezvousValue_le_markov`).
 9. `UpperCertData.lean` — Zero-import $n = 18$ 372-generator clique table and packed pure-`Nat`
    orientation scanners.
-10. `UpperCertPrefixMMMM.lean` … `UpperCertPrefixPMMM.lean` (12 files) — Zero-import `decide +kernel`
-    shards verifying all 372 rows of the clique.
+10. `UpperCertPrefixMMMM.lean` … `UpperCertPrefixPMMM.lean` (12 files) — Zero-Mathlib-import
+    `decide +kernel` shards verifying all 372 rows of the clique.
 11. `UpperCert.lean` — Base-$(10^7, 10^{13})$ decoding soundness and `symmetricRendezvousValue_le`.
 12. `Questions.lean` — Headline theorems (`directedRendezvousValue_ge`, `symmetricRendezvousValue_ge`,
     `symmetricRendezvousValue_bounds`) and `@[open_question]` registrations for `#frontier`.

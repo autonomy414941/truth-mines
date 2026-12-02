@@ -81,7 +81,8 @@ def unpackBuildP (rBase : Nat) (pAcc : Nat) : List Nat → Nat
   | [] => pAcc
   | digit :: rest => unpackBuildP rBase (Nat.add (Nat.mul pAcc rBase) digit) rest
 
-/-- Unpack a compact row with `len` stored entries into `PackedVec` Kronecker form. -/
+/-- Unpack a compact row with `len` stored entries into `PackedVec` Kronecker form.
+Requires `len ≤ spec.dim` (enforced by `unpackRow_spec`, `kdotSignedParts_eq`, and `kdotSigned_eq`). -/
 def unpackRow (spec : PackingSpec) (compact len : Nat) : PackedVec :=
   let cBase := spec.cBase
   let rBase := spec.rBase
@@ -116,7 +117,9 @@ def checkRowVs {α : Type} (pred : α → α → Bool) (row : α) : List α → 
   | other :: rest => if pred row other then checkRowVs pred row rest else false
 
 /-- Check `pred row other = true` for every upper-triangular pair `(row, other)` in `rows` whose
-left element satisfies `lo ≤ idxOf row < hi`, stopping once `hi ≤ idxOf row`. -/
+left element satisfies `lo ≤ idxOf row < hi`, stopping early once `hi ≤ idxOf row`.
+Requires `rows` to be ordered with consecutive indices `idxOf rows[m] = m` (or more generally
+nondecreasing `idxOf` values; enforced by `checkUpperRange_sound`). -/
 def checkUpperRange {α : Type} (idxOf : α → Nat) (pred : α → α → Bool) (lo hi : Nat) :
     List α → Bool
   | [] => true

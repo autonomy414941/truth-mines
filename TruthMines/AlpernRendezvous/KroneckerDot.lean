@@ -186,7 +186,7 @@ theorem dirHalf_negTrajOf_eq (j i : ℕ) :
   simpa [OFF] using dirHalfGo_shiftedPosList (dirPrefixNeg 9 j) (dirPrefixOfNat 9 i)
     0 9 rfl 0 0 (by omega) (by omega)
 
-/-! ## Symmetry and Step-0 Meeting Properties of `dirHalfNat`, `dirA4`, `dirC4` -/
+/-! ## Symmetry and First-Step Meeting Properties of `dirHalfNat`, `dirA4`, `dirC4` -/
 
 private lemma dirHalfNat_go_neg_neg (n : ℕ) (gLeft gRight : Fin n → Bool) (t : ℕ)
     (pLeft pRight : ℤ) :

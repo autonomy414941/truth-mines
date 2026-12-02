@@ -19,15 +19,17 @@ and copositive matrix certificates with `decide +kernel`.
 - `unpackEntry spec compact len k` and `unpackBiased spec compact len k` decode the `k`-th signed
   or biased coordinate from a compact radix-`cBase` row with `len` stored entries. Pass
   `len = i + 1` for lower-triangular factors or `len = spec.dim` for rectangular factors.
-- `unpackExtract`, `unpackPad`, `unpackBuildP`, and `unpackRow` unpack a compact row into
-  `PackedVec` by pure-`Nat` Horner recursion.
+- `unpackExtract`, `unpackPad`, `unpackBuildP`, and `unpackRow` unpack a compact row with
+  `len ≤ spec.dim` stored entries into `PackedVec` by pure-`Nat` Horner recursion.
 - `kdotBiased spec u v` computes `((u.polyAsc * v.polyDesc) / spec.shiftDiv) % spec.rBase`.
 - `kdotSignedParts spec u v` returns `(pos, neg) : Nat × Nat` such that
-  `(pos : Int) - (neg : Int)` equals the signed inner product.
+  `(pos : Int) - (neg : Int)` equals the signed inner product (assuming `ValidSpec spec` and
+  `len ≤ spec.dim` for both unpacked rows).
 - `kdotSigned spec u v` returns the signed integer inner product `Int.ofNat pos - Int.ofNat neg`.
 - `checkRowVs pred row rows` checks `pred row other = true` for every `other` in `rows`.
 - `checkUpperRange idxOf pred lo hi rows` checks `pred r s = true` for upper-triangular pairs
-  with `lo ≤ idxOf r < hi`.
+  with `lo ≤ idxOf r < hi`, stopping early once `hi ≤ idxOf r` (requires `rows` ordered with
+  consecutive indices `idxOf rows[m] = m`, as enforced by `checkUpperRange_sound`).
 - `checkListRange pred lo hi items` checks `pred items[i] = true` for every index `i` with
   `lo ≤ i < hi`.
 
