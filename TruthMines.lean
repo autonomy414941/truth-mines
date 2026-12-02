@@ -46,3 +46,5 @@ import TruthMines.TolerantTverberg.Main
 import TruthMines.TolerantTverberg.Questions
 import TruthMines.BondyLongestCycle.Main
 import TruthMines.BondyLongestCycle.Questions
+import TruthMines.HigherDimErdosSzekeres.Main
+import TruthMines.HigherDimErdosSzekeres.Questions

@@ -1,0 +1,73 @@
+## Prior-art check
+
+- Checked at (UTC): `2026-12-02T20:23:31Z`
+- Overall status: `hits_found` (zero hits does not prove novelty; also verify domain databases and re-check before publication)
+- Terms: queries=['higher dimensional Erdos-Szekeres', 'higher-dimensional holes', 'Scheucher Erdos-Szekeres', '2105.08406'], declarations=[], constants=[]
+- Results kept per query and venue: `5` (a venue can hold more than it shows here)
+
+| Venue | Status | Queries | Hits | Notes |
+| :--- | :--- | ---: | ---: | :--- |
+| `upstream_prs_issues` | `ok` | 4 | 4 |  |
+| `github_issues` | `ok` | 4 | 5 |  |
+| `github_repositories` | `ok` | 4 | 8 |  |
+| `github_code` | `ok` | 4 | 10 |  |
+| `palomar` | `ok` | 4 | 0 |  |
+| `lefttosolve` | `ok` | 1 | 0 |  |
+| `arxiv` | `ok` | 4 | 6 |  |
+| `openalex` | `ok` | 4 | 10 |  |
+
+### Matched external items
+
+- `upstream_prs_issues` (2026-11-30): [google-deepmind/formal-conjectures#8843 [PR/open] feat(ErdosProblems/651): link Lean proofs of `nonempty_cardSet` and `antitone`](https://github.com/google-deepmind/formal-conjectures/pull/8843) — comments=0
+- `upstream_prs_issues` (2026-11-04): [google-deepmind/formal-conjectures#7800 [PR/closed] feat(ErdosProblems/651): add Erdős Problem 651](https://github.com/google-deepmind/formal-conjectures/pull/7800) — comments=0
+- `upstream_prs_issues` (2026-09-05): [google-deepmind/formal-conjectures#5282 [PR/open] feat: add discrete-geometry conjectures (k-holes, big-line-big-clique, higher-dimensional holes)](https://github.com/google-deepmind/formal-conjectures/pull/5282) — comments=4
+- `upstream_prs_issues` (2026-09-04): [google-deepmind/formal-conjectures#5272 [issue/open] Discrete geometry: Erdős–Szekeres-type conjectures on unavoidable structures in point sets (k-holes and big- line-big-clique)](https://github.com/google-deepmind/formal-conjectures/issues/5272) — comments=0
+- `github_issues` (2026-09-16): [thejustinsunprize/awards#172 [PR/closed] Submit Lean formalization for JSP-000527 (Erdős #651, Pohoata–Zakharov subexponential bound)](https://github.com/TheJustinSunPrize/awards/pull/172) — comments=1
+- `github_issues` (2026-02-03): [nidarian/sci-fi-speculation#3 [issue/open] Dark Energy as 5D Bulk Flow: A Question About Brane Drag](https://github.com/nidarian/sci-fi-SPECULATION/issues/3) — comments=0
+- `github_issues` (2026-02-03): [nidarian/sci-fi-speculation#1 [issue/open] Dark Energy, the Big Bang, and a 5D Object Passing Through](https://github.com/nidarian/sci-fi-SPECULATION/issues/1) — comments=0
+- `github_issues` (2025-11-19): [aikc91/eternafx-framework-ai-evolution-gamification-#46 [issue/open] McGinty/EternaFX system ](https://github.com/aiKC91/EternaFX-Framework-AI-Evolution-gamification-/issues/46) — comments=13
+- `github_issues` (2026-11-23): [jerryckim16/math-research#6 [PR/closed] Erdős–Szekeres: ES(7) literature, reflection symmetry breaking, no-go estimate](https://github.com/jerryckim16/Math-Research/pull/6) — comments=0
+- `github_repositories` (2024-08-05): [manfredscheucher/supplemental-highdim-ES](https://github.com/manfredscheucher/supplemental-highdim-ES) — supplemental material for "A SAT attack on Erdős--Szekeres numbers in R^d and the Empty Hexagon Theorem"
+- `github_repositories` (2026-09-18): [Yi-111-a/jsp-000527-convex-polytopes](https://github.com/Yi-111-a/jsp-000527-convex-polytopes)
+- `github_repositories` (2026-09-26): [peter0627ustc/OpenProblemBench](https://github.com/peter0627ustc/OpenProblemBench)
+- `github_repositories` (2018-01-01): [dgoldsmith93/BettiNumbers](https://github.com/dgoldsmith93/BettiNumbers) — Compute the number of Betti numbers for all dimensions, i.e. homologies or higher dimensional holes, of an abstract simplicial complex.
+- `github_repositories` (2025-02-18): [FaridHazratian/Msc-Thesis](https://github.com/FaridHazratian/Msc-Thesis)
+- `github_repositories` (2026-05-20): [WaelKhateeb/autoencoder-tda-dynamical-systems](https://github.com/WaelKhateeb/autoencoder-tda-dynamical-systems)
+- `github_repositories` (2026-03-18): [Gypsaman/topological-data-analysis](https://github.com/Gypsaman/topological-data-analysis) — Research collection on Topological Data Analysis: foundations, algorithms, applications, and research frontiers
+- `github_repositories` (2026-08-21): [Anmol-Josan/B.O.N.S.A.I.](https://github.com/Anmol-Josan/B.O.N.S.A.I.) — BONSAI is a research-oriented continual learning framework for task-free image classification. It combines dynamic model expansion, capacity-aware routing, replay controls, benchmark runners, and device support to study efficient adaptation across sequential learning tasks.
+- `github_code`: [rjournal/rjournal.github.io: _articles/RJ-2024-025/GSSTDA.Rmd](https://github.com/rjournal/rjournal.github.io/blob/0d29f348b74410ad2083640ee0ff47b9ab642f9f/_articles/RJ-2024-025/GSSTDA.Rmd) — total_matches=167
+- `github_code`: [ajb2969/MLInformationRetrieval: documents/2-316.txt](https://github.com/ajb2969/MLInformationRetrieval/blob/e7682cc2537f31fabfbc0175c61f9b5cdef1fc9a/documents/2-316.txt) — total_matches=167
+- `github_code`: [outlace/outlace.github.io: TDApart3.html](https://github.com/outlace/outlace.github.io/blob/75f29eeaf938094354b6c65d28caa597de3848be/TDApart3.html) — total_matches=167
+- `github_code`: [rjournal/rjournal.github.io: _articles/RJ-2024-025/GSSTDA.tex](https://github.com/rjournal/rjournal.github.io/blob/0d29f348b74410ad2083640ee0ff47b9ab642f9f/_articles/RJ-2024-025/GSSTDA.tex) — total_matches=167
+- `github_code`: [tamnd/math2: nodes/X05/X057MN9YY9.md](https://github.com/tamnd/math2/blob/35d5da104f2b90e930cd762570f4d67e50027674/nodes/X05/X057MN9YY9.md) — total_matches=167
+- `github_code`: [Lyken17/arXiv-stats: info/21-May/19/paper_info.json](https://github.com/Lyken17/arXiv-stats/blob/3a8c62ab056ca457a3611e928d9bdde111c5865e/info/21-May/19/paper_info.json) — total_matches=22
+- `github_code`: [Lyken17/arXiv-stats: info/22-Feb/23/paper_info.json](https://github.com/Lyken17/arXiv-stats/blob/3a8c62ab056ca457a3611e928d9bdde111c5865e/info/22-Feb/23/paper_info.json) — total_matches=22
+- `github_code`: [farev/Matematica: conjectures/ordinary-lines/README.md](https://github.com/farev/Matematica/blob/4404f5bd46cd9248807980ea73a8a6467afdb342/conjectures/ordinary-lines/README.md) — total_matches=22
+- `github_code`: [senamakel/math-superagent: workspace/conjectures/erdos-szekeres/research/ROOT.md](https://github.com/senamakel/math-superagent/blob/f0b35053424007d21d71363ce4ed73e0c8baca9e/workspace/conjectures/erdos-szekeres/research/ROOT.md) — total_matches=22
+- `github_code`: [alexfanjn/arXiv-daily-graphMining: info/22-Feb/23/paper_info.json](https://github.com/alexfanjn/arXiv-daily-graphMining/blob/92bae38eb56827959b6e7d80fa5058bde4308ea1/info/22-Feb/23/paper_info.json) — total_matches=22
+- `arxiv` (2026-06-16): [Unveiling topology in imaging problems via quasi-isometry and persistent homology](https://arxiv.org/abs/2606.17632) — Elli Karvonen, Matti Lassas, Pekka Pankka
+- `arxiv` (2026-05-28): [Cosmological accretion onto braneworld black holes: a relativistic treatment](https://arxiv.org/abs/2605.30446) — Itzi Aldecoa-Tamayo, Christian T. Byrnes, David Seery
+- `arxiv` (2026-04-09): [Love numbers of black holes and compact objects](https://arxiv.org/abs/2604.08653) — María J. Rodríguez, Luca Santoni, Adam R. Solomon
+- `arxiv` (2026-01-26): [Correspondence between quasinormal modes and grey-body factors of Schwarzschild--Tangherlini black holes](https://arxiv.org/abs/2601.18613) — Hyewon Han, Bogeun Gwak
+- `arxiv` (2026-01-12): [A universal lower bound on the photon sphere radius in higher-dimensional black holes](https://arxiv.org/abs/2601.07289) — Yong Song, Jiaqi Fu, Yiting Cen
+- `arxiv` (2021-05-18): [A SAT attack on higher dimensional Erdős--Szekeres numbers](https://arxiv.org/abs/2105.08406) — Manfred Scheucher
+- `openalex` (2021-08-24): [A SAT Attack on Higher Dimensional Erdős–Szekeres Numbers](https://doi.org/10.1007/978-3-030-83823-2_17) — Manfred Scheucher · Trends in mathematics
+- `openalex` (2025-12-30): [Notes on the 33-point Erdős--Szekeres problem](https://doi.org/10.48550/arxiv.2512.24061) — Bogdan Dumitru · arXiv
+- `openalex` (2025-05-09): [Associahedra Minimize F-Vectors of Secondary Polytopes of Planar Point Sets](https://doi.org/10.1007/s00454-025-00738-1) — Antonio Fernández Anta, Francisco Santos · Discrete & Computational Geometry
+- `openalex` (2022-01-01): [Erdős--Szekeres-type problems in the real projective plane](https://doi.org/10.4230/lipics.socg.2022.10) — Martin Balko, Manfred Scheucher, Pável Valtr · DROPS (Schloss Dagstuhl – Leibniz Center for Informatics)
+- `openalex` (2026-10-08): [OpenProblemBench: Benchmarking AI on Open Problems in the Foundational Theoretical Sciences](https://doi.org/10.48550/arxiv.2610.11118) — Zhiyi Li, Sihan Hu, Tianning Xiao · arXiv
+- `openalex` (2026-06-16): [Unveiling topology in imaging problems via quasi-isometry and persistent homology](https://doi.org/10.48550/arxiv.2606.17632) — Elli Karvonen, Matti J. Lassas, Pekka Pankka · arXiv
+- `openalex` (2025-04-02): [Dynamic k-Anonymity for Electronic Health Records: A Topological Framework](https://doi.org/10.1007/978-3-031-82349-7_10) — Alex David Swaminathan, Mete Akgün · Lecture notes in computer science
+- `openalex` (2025-04-02): [mdppml/dynamic-topological-k-anonymity: v1.0](https://doi.org/10.5281/zenodo.18744145) — Arjhun Swaminathan, Mete Akgün · Zenodo (CERN European Organization for Nuclear Research)
+- `openalex` (2018-03-02): [Robustness and percolation of holes in complex networks](https://doi.org/10.1016/j.physa.2018.02.149) — Andu Zhou, Slobodan Maletić, Yi Zhao · Physica A Statistical Mechanics and its Applications
+- `openalex` (2025-08-21): [Confidence regions for a persistence diagram of a single image with one or more loops](https://doi.org/10.3934/fods.2025017) — Susan Glenn, Jessi Cisewski-Kehe, Jun Zhu · Foundations of Data Science
+
+## Manual literature notes
+
+- **Erdős & Szekeres (1935, 1961):** Paul Erdős and George Szekeres, *A combinatorial problem in geometry*, *Compositio Mathematica* 2 (1935), 463–470, and *On some extremum problems in elementary geometry*, *Annales Universitatis Scientiarum Budapestinensis* 3–4 (1960/1961), 53–62, introduced the planar convex-position numbers $g^{(2)}(k)$ (conjecturing $g^{(2)}(k) = 2^{k-2} + 1$) and established their finiteness. Because every $k$-hole is by definition a subset in convex position, $g^{(d)}(k) \le h^{(d)}(k)$ holds immediately in every dimension $d \ge 2$ whenever $h^{(d)}(k)$ exists.
+- **Horton (1983), Valtr (1992), Károlyi & Valtr (2003), and Pohoata & Zakharov (2022):** Joseph D. Horton (*Sets with no empty convex 7-gons*, *Canadian Mathematical Bulletin* 26(4) (1983), 482–484) constructed arbitrarily large planar point sets in general position with no $7$-hole; Pavel Valtr (*Sets in $\mathbb{R}^d$ with no large empty convex subsets*, *Discrete Mathematics* 108(1–3) (1992), 115–124, `10.1016/0012-365X(92)90665-3`) constructed higher-dimensional Horton sets establishing non-existence of $k$-holes for sufficiently large $k$ in every dimension $d \ge 2$; Gyula Károlyi and Pavel Valtr (*Point configurations in $d$-space without large subsets in convex position*, *Discrete & Computational Geometry* 30(2) (2003), 277–286, `10.1007/s00454-003-0009-4`) proved the asymptotic lower bound $g^{(d)}(k) \ge 2^{c_d k^{1/(d-1)}}$ in every fixed dimension $d \ge 2$ (Füredi conjectured a matching upper bound in $\mathbb{R}^3$, while Cosmin Pohoata and Dmitrii Zakharov, `arXiv:2208.04878`, proved the subexponential upper bound $g^{(d)}(k) \le 2^{o(k)}$ for $d \ge 3$).
+- **Scheucher (2021/2023):** Manfred Scheucher, *A SAT attack on higher dimensional Erdős–Szekeres numbers*, `arXiv:2105.08406` (extended abstract in *Trends in Mathematics* `10.1007/978-3-030-83823-2_17`, 2021; full journal version in *Computing in Geometry and Topology* 2(1) (2023), 2:1–2:13; supplemental repository `manfredscheucher/supplemental-highdim-ES`), encoded acyclic chirotopes in SAT with DRAT unsatisfiability proofs to obtain the upper bounds $g^{(3)}(7) \le 13$, $h^{(3)}(7) \le 14$, $g^{(4)}(8) \le h^{(4)}(8) \le 13$, and $g^{(5)}(9) \le h^{(5)}(9) \le 13$. Scheucher realized a $12$-point set in $\mathbb{R}^3$ without a convex $7$-gon (`empty0_k7_d3_n12.txt`), settling $g^{(3)}(7) = 13$, while the remaining listed abstract acyclic chirotopes were determined non-realizable, leaving geometric point-set realizations for $g^{(4)}(8)$, $h^{(4)}(8)$, $g^{(5)}(9)$, $h^{(5)}(9)$, and $h^{(3)}(7)$ open.
+- **Heule & Scheucher (2024) and Subercaseaux et al. (2024):** Marijn J. H. Heule and Manfred Scheucher, *Happy Ending: An Empty Hexagon in Every Set of 30 Points*, *TACAS 2024* (LNCS 14570), `arXiv:2403.00737`, settled the planar $6$-hole number $h^{(2)}(6) = 30$ via SAT solving, and Bernardo Subercaseaux, Wojciech Nawrocki, James Gallicchio, Cayden Codel, Mario Carneiro, and Marijn J. H. Heule (`arXiv:2403.17370`) formalized the verification of that proof in Lean.
+- **Bhattacharjee & Bhattacharya (2026):** Deep Bhattacharjee and Ushashi Bhattacharya, *New lower bounds for Erdős–Szekeres numbers in three and four dimensions: coordinates, certificates and checks* (2026-10-20, Zenodo `10.5281/zenodo.23485633`), constructed integer point sets with barycentric covering certificates proving $g^{(4)}(8) \ge 12$ (leaving $g^{(4)}(8) \in \{12, 13\}$ with Scheucher's upper bound), $g^{(4)}(9) \ge 14$, $g^{(3)}(8) \ge 16$, and $g^{(3)}(9) \ge 19$.
+- **Upstream formalization tracking:** `google-deepmind/formal-conjectures#5282` (open PR from 2026-09-05) proposes adding discrete-geometry statements for $k$-holes and higher-dimensional holes; neither that PR nor any other repository, preprint, or registry entry found across the $8$ surveyed venues (or Zenodo `10.5281/zenodo.23485633`) provides geometric point-set realizations for $g^{(4)}(8) \ge 13$ or $g^{(5)}(9) \ge 13$.
+- **Scope of our result:** Our explicit $12$-point integer witnesses in strict general position (verified both by exact integer arithmetic here and in Lean 4) unconditionally establish $g^{(5)}(9) \ge 13$ (hence $h^{(5)}(9) \ge 13$) and $g^{(4)}(8) \ge 13$ (hence $h^{(4)}(8) \ge 13$, strictly improving Bhattacharjee–Bhattacharya's $g^{(4)}(8) \ge 12$). Combined with Scheucher's SAT-certified upper bounds $h^{(5)}(9) \le 13$ and $h^{(4)}(8) \le 13$, these settle the four exact higher-dimensional constants $g^{(5)}(9) = h^{(5)}(9) = 13$ and $g^{(4)}(8) = h^{(4)}(8) = 13$, directly advancing `frontier-map/curated.csv` entry `erdos-szekeres-higher-dim-holes` (while $h^{(3)}(7) \in \{13, 14\}$ and $g^{(4)}(9) \ge 15$ remain open).
