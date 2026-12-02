@@ -321,6 +321,7 @@ TRUTH_MINES_MODULE_TO_MATH_FIELD: dict[str, str] = {
     "AdjacentDivisors": "math.NT",
     "AlpernRendezvous": "math.OC",
     "BiTwistedConjugacyUpperBound": "math.GR",
+    "BondyLongestCycle": "math.CO",
     "BoundedLatticeComplementGraphs": "math.CO",
     "CirculantEvenCycles": "math.CO",
     "DoubleBroomWeakSaturation": "math.CO",
