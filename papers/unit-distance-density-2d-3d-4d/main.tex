@@ -1,0 +1,478 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{Computer-Verified Upper Bounds on Unit-Distance-Avoiding Densities in Dimensions Two, Three, and Four}
+% TODO: replace with ORCID-linked author name before Hexagon upload
+\author{tomato414941}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $m_1(\R^d)$ denote the supremum of centered-cube upper densities of Lebesgue-measurable subsets of $\R^d$ containing no two points at Euclidean distance $1$.
+Using exact rational dual certificates verified with arbitrary-precision ball arithmetic in Arb (\texttt{python-flint 0.9.0}), we prove
+\[
+  m_1(\R^2) \le \frac{1234191}{5000000} = 0.2468382, \qquad
+  m_1(\R^3) \le \frac{14843}{100000} = 0.148430, \qquad
+  m_1(\R^4) \le \frac{44721}{500000} = 0.089442.
+\]
+Each bound improves the corresponding bound in Carson Crocker's November 2026 Zenodo archive (\texttt{doi:10.5281/zenodo.23887544}).
+The improvements are $1.878 \times 10^{-5}$ in $\R^2$, $2.260 \times 10^{-5}$ in $\R^3$, and $2.076 \times 10^{-4}$ in $\R^4$.
+In dimensions $3$ and $4$, the dual linear programs include James Davies's October 2026 radial derivative identity (\texttt{arXiv:2610.12301}) together with newly mined Boolean quadric inequalities (and, in $\R^4$, the centered 600-cell shell bound).
+In dimension $2$, the certificate combines Crocker's rescaled 23-vertex graph inequality with 19 rational planar hypermetric cuts.
+Point configurations adapted from Crocker's archive are attributed under CC BY 4.0.
+None of the three bounds crosses the next integer chromatic-number threshold ($1/5$, $1/7$, or $1/12$).
+\end{abstract}
+
+\section{Introduction}
+
+For an integer $d \ge 2$, a Lebesgue-measurable set $A \subseteq \R^d$ avoids unit distance if $\|x - y\| \ne 1$ for all $x, y \in A$, where $\|\cdot\|$ is the Euclidean norm.
+Define the centered-cube upper density of $A$ by
+\[
+  \overline{d}(A) = \limsup_{L \to \infty} \frac{\lambda_d\!\left(A \cap [-L/2, L/2]^d\right)}{L^d},
+\]
+where $\lambda_d$ is $d$-dimensional Lebesgue measure, and set $m_1(\R^d) = \sup \overline{d}(A)$ over all measurable unit-distance-avoiding sets $A \subseteq \R^d$.
+Upper bounds on $m_1(\R^d)$ yield lower bounds on the measurable fractional chromatic number $\chi_f^{(m)}(\R^d) \ge 1 / m_1(\R^d)$ and on the measurable chromatic number $\chi^{(m)}(\R^d) \ge \lceil 1 / m_1(\R^d) \rceil$.
+In dimension $4$, Davies~\cite{Davies2026} proved $\chi(\R^4) = \chi^{(m)}(\R^4)$ and $\overline{\alpha}(\R^4) = m_1(\R^4)$, linking measurable density bounds directly to the ordinary chromatic number $\chi(\R^4)$.
+
+\begin{theorem}\label{thm:main}
+The supremum density of Lebesgue-measurable unit-distance-avoiding sets satisfies
+\begin{align*}
+  m_1(\R^2) &\le \frac{1234191}{5000000} = 0.2468382, \\
+  m_1(\R^3) &\le \frac{14843}{100000} = 0.148430, \\
+  m_1(\R^4) &\le \frac{44721}{500000} = 0.089442.
+\end{align*}
+\end{theorem}
+
+\begin{corollary}\label{cor:frac}
+The measurable fractional chromatic numbers satisfy
+\[
+  \chi_f^{(m)}(\R^2) \ge \frac{5000000}{1234191} > 4.051236, \qquad
+  \chi_f^{(m)}(\R^3) \ge \frac{100000}{14843} > 6.737182, \qquad
+  \chi_f^{(m)}(\R^4) \ge \frac{500000}{44721} > 11.180429.
+\]
+\end{corollary}
+
+\begin{table}[t]
+\centering
+\caption{Comparison with prior upper bounds on $m_1(\R^d)$ for $d = 2, 3, 4$.}
+\label{tab:prior}
+\small
+\begin{tabular}{@{}clll@{}}
+\toprule
+$d$ & Source & Upper bound on $m_1(\R^d)$ & Main constraints \\
+\midrule
+2 & Ambrus et al.~\cite{AmbrusCsiszarikMatolcsiVargaZsamboki2024} & $0.2470$ & 23-vertex graph, congruences \\
+2 & Crocker~\cite{Crocker2026} (\texttt{m1r2/cert\_s.json}) & $0.246856984272$ & 23-vertex graph, collinear cuts \\
+2 & This work & $1234191/5000000 = 0.2468382$ & Rescaled 23-vertex graph, 19 cuts \\
+\midrule
+3 & de Oliveira Filho--Vallentin~\cite{OliveiraVallentin2010} & $0.165609$ & Sinc, 3 translated tetrahedra \\
+3 & DeCorte--de Oliveira Filho--Vallentin~\cite{DeCorteOliveiraVallentin2022} & $0.1532996$ & Boolean quadric polytope \\
+3 & Gal{\'a}n~\cite{Galan2026} & $0.15158538$ & 27-point inclusion--exclusion \\
+3 & Wong~\cite{Wong2026} & $0.149564$ & Spectral LP, finite cuts \\
+3 & Earlier sinc-only certificate (Section~\ref{sec:certs}) & $93/625 = 0.148800$ & 11 Boolean cuts, no derivative \\
+3 & Crocker~\cite{Crocker2026} (\texttt{m1r3/cert\_r3a.json}) & $74226299721/500000000000$ & Radial derivative, hypermetric cuts \\
+  & & $\quad = 0.148452599442$ & \\
+3 & This work & $14843/100000 = 0.148430$ & Radial derivative, 112 Boolean cuts \\
+\midrule
+4 & DeCorte--de Oliveira Filho--Vallentin~\cite{DeCorteOliveiraVallentin2022} & $0.0985701$ & 600-cell shell, 2 Boolean cuts \\
+4 & Crocker~\cite{Crocker2026} (\texttt{r4/cert4\_ssJ1.json}) & $8964961832167/10^{14}$ & Radial derivative, 600-cell, cuts \\
+  & & $\quad = 0.08964961832167$ & \\
+4 & This work & $44721/500000 = 0.089442$ & Radial derivative, 600-cell, 21 cuts \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:prior} places Theorem~\ref{thm:main} alongside earlier records.
+Our three bounds improve Crocker's November 2, 2026 archive~\cite{Crocker2026} by $0.0076\%$ in $\R^2$, by $0.0152\%$ in $\R^3$, and by $0.2316\%$ in $\R^4$.
+In $\R^4$, Crocker's bound $0.08964961832167 < 1/11$ already combined with Davies's transfer theorem~\cite{Davies2026} to prove $\chi(\R^4) \ge 12$.
+None of the bounds in Theorem~\ref{thm:main} crosses the next integer chromatic-number threshold: $1/5 = 0.20$ in $\R^2$, $1/7 \approx 0.142857$ in $\R^3$, and $1/12 \approx 0.083333$ in $\R^4$.
+Crossing any of those thresholds remains open.
+
+All three proofs are computer-verified rational dual certificates checked with exact rational arithmetic in Python 3 and midpoint-radius ball arithmetic in Arb~\cite{Johansson2017} via \texttt{python-flint 0.9.0}.
+None of the proofs is formalized in Lean or another interactive proof assistant.
+Point configurations and inequalities adapted from Crocker's archive~\cite{Crocker2026} are used under the Creative Commons Attribution 4.0 International (CC BY 4.0) license, with exact provenance detailed in Section~\ref{sec:certs}.
+
+\section{Radial spectral formulation and Davies's derivative identity}\label{sec:spectral}
+
+The harmonic-analytic framework of de Oliveira Filho and Vallentin~\cite{OliveiraVallentin2010} reduces density bounds to a nonnegative measure on frequency radii.
+Inner regularity and periodization supply an excluded annulus around distance $1$, which also yields Davies's radial derivative equality~\cite{Davies2026} in dimensions $d \ge 3$.
+
+\begin{lemma}[Periodization with an excluded annulus]\label{lem:periodic}
+Let $d \ge 2$ and $B > 0$.
+Suppose every periodic measurable set $A' \subseteq \R^d$ of positive density $\delta$ that avoids an open distance interval $(1 - \eta, 1 + \eta)$ for some $\eta > 0$ satisfies $\delta \le B$.
+Then $m_1(\R^d) \le B$.
+\end{lemma}
+
+\begin{proof}
+Let $A \subseteq \R^d$ be a measurable set avoiding distance $1$, and let $\varepsilon > 0$.
+Choose $L > 0$ so that $\lambda_d(A \cap [-L/2, L/2]^d) / L^d \ge \overline{d}(A) - \varepsilon$.
+By inner regularity of Lebesgue measure, choose a compact set $K \subseteq A \cap [-L/2, L/2]^d$ with $\lambda_d(K) \ge \lambda_d(A \cap [-L/2, L/2]^d) - \varepsilon L^d$.
+Form the $(L + 2)$-periodic set $A' = K + ((L + 2)\Z)^d$.
+Any two distinct translates $K + v$ and $K + w$ with $v \ne w \in ((L + 2)\Z)^d$ have coordinate separation at least $2$ along some axis, so their Euclidean distance is at least $2$.
+Within $K$, the distance map $(x, y) \mapsto \|x - y\|$ is continuous on the compact product $K \times K$, so its image is compact and omits $1$.
+Therefore there exists $\eta \in (0, 1/2)$ such that $A'$ contains no pair at distance in $(1 - \eta, 1 + \eta)$.
+The density of $A'$ is
+\[
+  \delta = \frac{\lambda_d(K)}{(L + 2)^d} \ge \left(\overline{d}(A) - 2\varepsilon\right)\left(\frac{L}{L + 2}\right)^d.
+\]
+If $\delta > 0$, the hypothesis gives $\delta \le B$.
+Letting $L \to \infty$ along a sequence realizing $\overline{d}(A)$ and then letting $\varepsilon \to 0$ yields $\overline{d}(A) \le B$.
+\end{proof}
+
+Fix a periodic measurable set $A' \subseteq \R^d$ of period $P > 2$ and density $\delta > 0$ avoiding $(1 - \eta, 1 + \eta)$.
+Write $\T_P^d = \R^d / (P\Z)^d$ with normalized Haar measure, and let $g = 1_{A'}$ on $\T_P^d$.
+For $r \ge 0$, define the directionally averaged normalized autocorrelation
+\[
+  F(r) = \frac{1}{\delta} \int_{S^{d-1}} \int_{\T_P^d} g(x)\, g(x + r\omega)\,dx\,d\sigma_{d-1}(\omega),
+\]
+where $\sigma_{d-1}$ is the normalized surface measure on the unit sphere $S^{d-1} \subseteq \R^d$.
+Expand $g$ in Fourier series with angular frequencies $\xi \in \frac{2\pi}{P}\Z^d$ and coefficients $\widehat{g}(\xi) = \int_{\T_P^d} g(x) e^{-i \xi \cdot x}\,dx$.
+By Plancherel's theorem,
+\[
+  \int_{\T_P^d} g(x)\, g(x + h)\,dx = \sum_{\xi \in \frac{2\pi}{P}\Z^d} |\widehat{g}(\xi)|^2 e^{i \xi \cdot h}.
+\]
+Averaging $e^{i\xi \cdot r\omega}$ over $\omega \in S^{d-1}$ yields the radial spherical kernel $\Omega_d(r\|\xi\|)$, where
+\[
+  \Omega_d(x) = \int_{S^{d-1}} e^{i x \omega_1}\,d\sigma_{d-1}(\omega)
+  = \Gamma\!\left(\frac{d}{2}\right) \left(\frac{2}{x}\right)^{\frac{d}{2}-1} J_{\frac{d}{2}-1}(x) \quad (x > 0),
+  \qquad \Omega_d(0) = 1,
+\]
+and $J_\nu$ is the Bessel function of the first kind of order $\nu$~\cite{NISTDLMF}.
+In dimensions $2$, $3$, and $4$, this kernel simplifies to
+\[
+  \Omega_2(x) = J_0(x), \qquad
+  \Omega_3(x) = \frac{\sin x}{x}, \qquad
+  \Omega_4(x) = \frac{2 J_1(x)}{x} \qquad (x > 0),
+\]
+with $\Omega_d(0) = 1$.
+Define the discrete nonnegative measure on $[0, \infty)$ by
+\[
+  \mu = \frac{1}{\delta} \sum_{\xi \in \frac{2\pi}{P}\Z^d} |\widehat{g}(\xi)|^2 \,\delta_{\|\xi\|},
+\]
+where $\delta_s$ is the unit point mass at $s$.
+Since $g^2 = g$, Plancherel's theorem yields three identities:
+\begin{enumerate}
+  \item $F(r) = \int_{[0,\infty)} \Omega_d(rt)\,d\mu(t)$ for all $r \ge 0$.
+  \item $\mu([0, \infty)) = F(0) = 1$ and $\mu(\{0\}) = |\widehat{g}(0)|^2 / \delta = \delta$.
+  \item $F(r) = 0$ for every $r \in (1 - \eta, 1 + \eta)$, and in particular $F(1) = 0$ and $F'(1) = 0$.
+\end{enumerate}
+
+\begin{proposition}[Radial derivative equality in dimensions $3$ and $4$~\cite{Davies2026}]\label{prop:deriv}
+Let $\mu$ be the radial spectral measure of a periodic measurable set avoiding $(1 - \eta, 1 + \eta)$.
+\begin{enumerate}
+  \item In dimension $d = 3$, $\int_{[0,\infty)} \Omega_3(t)\,d\mu(t) = 0$ and $\int_{[0,\infty)} \cos(t)\,d\mu(t) = 0$.
+  \item In dimension $d = 4$, $\int_{[0,\infty)} \Omega_4(t)\,d\mu(t) = 0$ and $\int_{[0,\infty)} 2 J_2(t)\,d\mu(t) = 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $F(r) = 0$ on $(1 - \eta, 1 + \eta)$, both $F(1) = 0$ and $F'(1) = 0$.
+For $d = 3$ and any $r > 0$, direct differentiation gives
+\[
+  \frac{\partial}{\partial r} \Omega_3(rt) = \frac{\cos(rt) - \Omega_3(rt)}{r}
+\]
+for all $t \ge 0$ (both sides vanish at $t = 0$).
+Since $|\cos(x)| \le 1$ and $|\Omega_3(x)| \le 1$, the derivative has magnitude at most $4$ on $r \in [1/2, 3/2]$ uniformly in $t \ge 0$.
+As $\mu$ has finite total mass $1$, the dominated convergence theorem permits differentiation under the integral at $r = 1$:
+\[
+  0 = F'(1) = \int_{[0,\infty)} \bigl(\cos(t) - \Omega_3(t)\bigr)\,d\mu(t) = \int_{[0,\infty)} \cos(t)\,d\mu(t) - F(1).
+\]
+Since $F(1) = 0$, we obtain $\int_{[0,\infty)} \cos(t)\,d\mu(t) = 0$.
+
+For $d = 4$ and $r > 0$, the Bessel recurrence $\frac{d}{dx}(x^{-1} J_1(x)) = -x^{-1} J_2(x)$~\cite{NISTDLMF} gives
+\[
+  \frac{\partial}{\partial r} \Omega_4(rt) = -\frac{2 J_2(rt)}{r}
+\]
+for all $t \ge 0$ (including $t = 0$, where both sides are $0$).
+From the integral representation $J_n(x) = \frac{1}{\pi}\int_0^\pi \cos(x\sin\theta - n\theta)\,d\theta$ for integer $n$~\cite{NISTDLMF}, we have $|J_2(x)| \le 1$, so the derivative is bounded in magnitude by $4$ on $r \in [1/2, 3/2]$ uniformly in $t \ge 0$.
+Dominated convergence at $r = 1$ gives $0 = F'(1) = -\int_{[0,\infty)} 2 J_2(t)\,d\mu(t)$.
+\end{proof}
+
+\begin{remark}
+In general dimension $d$ with $\nu = d/2 - 1$, $\frac{\partial}{\partial r}\Omega_d(rt) = -r^{-1}\Gamma(d/2) 2^\nu (rt)^{1-\nu} J_{\nu+1}(rt)$.
+Since $J_{\nu+1}(x) = O(x^{-1/2})$ as $x \to \infty$, the factor $(rt)^{1-\nu} J_{\nu+1}(rt)$ is uniformly bounded in $t$ precisely when $1 - \nu - 1/2 = (3 - d)/2 \le 0$, that is, for all $d \ge 3$.
+In dimension $2$, the derivative kernel $-t J_1(rt)$ grows as $t^{1/2}$ and is not uniformly bounded on $[0, \infty)$.
+Accordingly, our planar certificate does not use a radial derivative constraint.
+\end{remark}
+
+\section{Finite-configuration inequalities and dual programs}\label{sec:cuts}
+
+Let $P = \{p_0, \dots, p_{n-1}\} \subset \R^d$ be a finite point configuration.
+Choose a random translation $x \in \T_P^d$ uniformly and an independent random orthogonal transformation $U \in O(d)$ according to normalized Haar measure (including reflections).
+Set $X_i = g(x + U p_i) \in \{0, 1\}$.
+Then $\E[X_i] = \delta$ and $\E[X_i X_j] = \delta F(r_{ij})$, where $r_{ij} = \|p_i - p_j\|$.
+Three families of finite-configuration inequalities enter our certificates.
+
+\subsection{Boolean quadric and hypermetric cuts ($d = 2, 3, 4$)}
+
+Suppose upper-triangular rational coefficients $\{c_{ij}\}_{0 \le i \le j < n}$ satisfy
+\[
+  \sum_{0 \le i \le j < n} c_{ij} X_i X_j \ge 0 \qquad \text{for every } X \in \{0, 1\}^n.
+\]
+Taking expectations under the random rigid motion and dividing by $\delta > 0$ gives $\sum_{i \le j} c_{ij} F(r_{ij}) \ge 0$, and therefore $\int_{[0,\infty)} R(t)\,d\mu(t) \ge 0$, where
+\[
+  R(t) = \sum_{0 \le i \le j < n} c_{ij} \Omega_d(r_{ij} t).
+\]
+A hypermetric cut is the special case obtained from $S(S - 1) \ge 0$ for an integer linear combination $S = \sum_{i=0}^{n-1} b_i X_i$ with $b_i \in \Z$, which yields
+\[
+  G_b(t) = \sum_{i=0}^{n-1} b_i(b_i - 1) + 2 \sum_{0 \le i < j < n} b_i b_j \Omega_d(r_{ij} t).
+\]
+Because $S(S - 1) \ge 0$ holds identically for every integer $S$, hypermetric cuts require no enumeration of $\{0, 1\}^n$.
+For general Boolean cuts in $d = 3$ and $d = 4$, the verifiers check nonnegativity exhaustively over all $2^n$ binary patterns in exact rational arithmetic.
+
+\subsection{Centered 600-cell rooted shell inequality ($d = 4$)}
+
+Place the 120 vertices $p_1, \dots, p_{120}$ of a regular 600-cell scaled to circumradius $1/\sqrt{3}$ together with its center $p_0 = 0$.
+Two shell vertices lie at unit distance if and only if their squared distance in the unit-radius 600-cell is $3$.
+By Bachoc, Passuello, and Thiery~\cite[Section 4.2]{BachocPassuelloThiery2015}, the resulting 120-vertex unit-distance graph has independence number $\alpha = 26$.
+Since $A'$ avoids unit distance, the shell vertices occupied by $A'$ form an independent set, so
+\[
+  X_0 \left(26 - \sum_{i=1}^{120} X_i\right) \ge 0
+\]
+pointwise.
+Taking expectations and dividing by $\delta$ yields $26 - 120 F(1/\sqrt{3}) \ge 0$, giving the spectral cut $R_{\mathrm{shell}}(t) = 26 - 120 \Omega_4(t/\sqrt{3})$.
+
+\subsection{23-vertex planar graph inequality with congruent cancellations ($d = 2$)}
+
+In dimension $2$, we use a 23-vertex unit-distance graph $G = (V, E)$ with vertex coordinates in $\frac{1}{12}\Z[\sqrt{3}, \sqrt{11}, \sqrt{33}]$ (47 unit edges and 13,552 independent sets), taken from Ambrus et al.~\cite{AmbrusCsiszarikMatolcsiVargaZsamboki2024} and Crocker~\cite{Crocker2026} (\texttt{m1r2/cert\_s.json}) up to a positive scalar.
+Under a random placement $(x, U) \in \T_P^2 \times O(2)$, the occupied vertices $\{i : X_i = 1\}$ form an independent set of $G$.
+Suppose rational weights $u_i$, $v_{ij}$, $c_{I,J}$, and $w > 0$ satisfy
+\begin{equation}\label{eq:graph2d}
+  \sum_{i=0}^{22} u_i X_i + \sum_{(i,j)} v_{ij} X_i X_j
+  + \sum_{(I,J)} c_{I,J}\left(\prod_{i \in I} X_i - \prod_{j \in J} X_j\right) \le w
+\end{equation}
+for every independent set $X \in \{0, 1\}^{23}$ of $G$, where each pair of subsets $(I, J)$ admits a distance-preserving bijection.
+Every distance-preserving bijection between finite subsets of $\R^2$ extends to a Euclidean isometry of $\R^2$, which lies in the semidirect product $\R^2 \rtimes O(2)$ (including orientation-reversing reflections).
+Because $(x, U)$ is uniform over $\T_P^2 \times O(2)$, congruent monomials have equal expectation, $\E[\prod_{i \in I} X_i] = \E[\prod_{j \in J} X_j]$.
+Taking expectations in~\eqref{eq:graph2d} cancels the third sum and yields
+\[
+  \delta\left(\sum_{i=0}^{22} u_i + \sum_{(i,j)} v_{ij} F(r_{ij})\right) \le w.
+\]
+
+\subsection{Dual spectral programs}
+
+Combining the finite inequalities with $F(1) = 0$ and Proposition~\ref{prop:deriv} yields two dual formulations on the same measure $\mu$.
+
+\begin{proposition}[Dual upper bounds]\label{prop:dual}
+Let $\mu$ be the radial spectral measure of a periodic set of density $\delta > 0$ avoiding $(1 - \eta, 1 + \eta)$.
+\begin{enumerate}
+  \item \textup{(Dimension $2$.)} Suppose~\eqref{eq:graph2d} holds on every independent set of the 23-vertex graph with bound $w > 0$.
+  Given $a \in \Q$ and $y_b \ge 0$ for hypermetric cuts $G_b$, set
+  \[
+    W(t) = \sum_{i=0}^{22} u_i + \sum_{(i,j)} v_{ij} J_0(r_{ij} t) + a J_0(t) - \sum_b y_b G_b(t).
+  \]
+  If $W(t) \ge 1$ for every $t \ge 0$, then $\delta \le w$.
+
+  \item \textup{(Dimensions $3$ and $4$.)} Let $D_3(t) = \cos(t)$ and $D_4(t) = 2 J_2(t)$.
+  Given $B > 0$, $a, b \in \Q$, and $y_j \ge 0$ for valid cuts $R_j$ (Boolean or 600-cell shell), set
+  \[
+    H(t) = B + a \Omega_d(t) + b D_d(t) - \sum_j y_j R_j(t).
+  \]
+  If $H(0) \ge 1$ and $H(t) \ge 0$ for every $t > 0$, then $\delta \le B$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In dimension $2$, integrating $W(t) \ge 1$ against the probability measure $\mu$ gives
+\[
+  1 = \int_{[0,\infty)} 1\,d\mu(t) \le \int_{[0,\infty)} W(t)\,d\mu(t)
+  = \sum_i u_i + \sum_{(i,j)} v_{ij} F(r_{ij}) + a F(1) - \sum_b y_b \int_{[0,\infty)} G_b(t)\,d\mu(t)
+  \le \frac{w}{\delta},
+\]
+so $\delta \le w$.
+In dimensions $3$ and $4$, since $\mu$ is nonnegative with $\mu(\{0\}) = \delta$, $H(0) \ge 1$ and $H(t) \ge 0$ on $(0, \infty)$ imply
+\[
+  \delta = \mu(\{0\}) \le \int_{[0,\infty)} H(t)\,d\mu(t)
+  = B + a F(1) + b \int_{[0,\infty)} D_d(t)\,d\mu(t) - \sum_j y_j \int_{[0,\infty)} R_j(t)\,d\mu(t)
+  \le B,
+\]
+using Proposition~\ref{prop:deriv} and $\int R_j\,d\mu \ge 0$.
+\end{proof}
+
+\section{Analytic envelopes and rigorous interval verification}\label{sec:envelopes}
+
+After exact aggregation of equal squared radii, each dual function reduces to a finite constant term plus an optional derivative term plus a finite sum of spherical kernels at distinct positive radii $r_k > 0$.
+To certify positivity on all of $[0, \infty)$, each verifier splits the half-line into a compact interval $[0, T]$ and a tail $[T, \infty)$, using elementary Bessel and trigonometric envelopes.
+
+\begin{lemma}[Bessel energy envelope]\label{lem:bessel}
+Let $z_n(x) = \sqrt{x} J_n(x)$ and $q_n(x) = 1 - (n^2 - 1/4) x^{-2}$.
+\begin{enumerate}
+  \item For $n = 0$, if $E_0(4) = q_0(4) z_0(4)^2 + z_0'(4)^2 < 1$, then $|J_0(x)| \le x^{-1/2}$ for all $x \ge 4$.
+  \item For $n \in \{1, 2, 3\}$, if $q_n(4) > 0$ and $E_n(4) = z_n(4)^2 + z_n'(4)^2 / q_n(4) < 1$, then $|J_n(x)| \le x^{-1/2}$ for all $x \ge 4$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Bessel's equation $x^2 J_n'' + x J_n' + (x^2 - n^2) J_n = 0$~\cite{NISTDLMF} transforms under $z_n = \sqrt{x} J_n$ into $z_n'' + q_n z_n = 0$.
+For $n = 0$, $q_0(x) = 1 + (4x^2)^{-1} > 1$ is strictly decreasing on $(0, \infty)$, and $E_0(x) = q_0(x) z_0(x)^2 + z_0'(x)^2$ satisfies
+\[
+  E_0'(x) = q_0'(x) z_0(x)^2 + 2 z_0'(x)\bigl(q_0(x) z_0(x) + z_0''(x)\bigr) = q_0'(x) z_0(x)^2 \le 0.
+\]
+Hence $x J_0(x)^2 = z_0(x)^2 \le q_0(x) z_0(x)^2 \le E_0(x) \le E_0(4) < 1$ for all $x \ge 4$.
+
+For $n \in \{1, 2, 3\}$, $q_n(x)$ is positive and strictly increasing on $[4, \infty)$ (since $q_3(4) = 29/64 > 0$).
+Differentiating $E_n(x) = z_n(x)^2 + z_n'(x)^2 / q_n(x)$ gives
+\[
+  E_n'(x) = 2 z_n'(x)\left(z_n(x) + \frac{z_n''(x)}{q_n(x)}\right) - \frac{q_n'(x) z_n'(x)^2}{q_n(x)^2}
+  = -\frac{q_n'(x) z_n'(x)^2}{q_n(x)^2} \le 0.
+\]
+Thus $x J_n(x)^2 = z_n(x)^2 \le E_n(x) \le E_n(4) < 1$ for all $x \ge 4$.
+\end{proof}
+
+Using $J_0' = -J_1$ and $2 J_n' = J_{n-1} - J_{n+1}$~\cite{NISTDLMF}, the quantities $E_0(4)$ and $E_n(4)$ are checked directly in Arb at 128-bit precision before any tail or curvature bound is applied ($n \in \{0, 2\}$ in $d = 2$ and $n \in \{1, 2, 3\}$ in $d = 4$).
+
+\begin{lemma}[Curvature bounds across dimensions]\label{lem:curv}
+For every $x > 0$ and $r > 0$, the spherical and derivative kernels satisfy the following second-derivative bounds.
+\begin{enumerate}
+  \item \textup{($d = 2$.)} $|J_0''(x)| \le 1/2$ for all $x \ge 0$, and $|J_0''(x)| \le x^{-1/2}$ for all $x \ge 4$.
+  \item \textup{($d = 3$.)} $|\frac{d^2}{dt^2}\Omega_3(rt)| \le r^2/3$ for all $t \ge 0$, and $|\frac{d^2}{dt^2}\Omega_3(rt)| \le r/t + 2/t^2 + 2/(r t^3)$ for all $t > 0$. Also $|(\cos t)''| \le 1$.
+  \item \textup{($d = 4$.)} $|\Omega_4''(x)| \le 1/4$ for all $x \ge 0$, and $|\Omega_4''(x)| \le (2 + 6/x) x^{-3/2}$ for all $x \ge 4$. For $J_2$, $|J_2''(t)| \le 1$ for all $t \ge 0$, and $|J_2''(t)| \le (1 + 1/t) t^{-1/2}$ for all $t > 4$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For $d = 2$, $J_0(x) = \frac{1}{2\pi}\int_0^{2\pi} \cos(x\cos\theta)\,d\theta$ yields $|J_0''(x)| \le \frac{1}{2\pi}\int_0^{2\pi} \cos^2\theta\,d\theta = 1/2$.
+The Bessel recurrence $J_0'' = (J_2 - J_0)/2$~\cite{NISTDLMF} and Lemma~\ref{lem:bessel} give $|J_0''(x)| \le x^{-1/2}$ for $x \ge 4$.
+
+For $d = 3$, $\Omega_3(rt) = \int_0^1 \cos(rtu)\,du$ gives $|\frac{d^2}{dt^2}\Omega_3(rt)| \le r^2 \int_0^1 u^2\,du = r^2 / 3$.
+Differentiating $\sin(rt)/(rt)$ twice in $t > 0$ yields
+\[
+  \frac{d^2}{dt^2}\Omega_3(rt) = -\frac{r\sin(rt)}{t} - \frac{2\cos(rt)}{t^2} + \frac{2\sin(rt)}{r t^3},
+\]
+whose absolute value is at most $r/t + 2/t^2 + 2/(r t^3)$.
+
+For $d = 4$, $\Omega_4(x) = \int_{S^3} \cos(x\omega_1)\,d\sigma_3(\omega)$ implies $|\Omega_4''(x)| \le \int_{S^3} \omega_1^2\,d\sigma_3(\omega) = 1/4$ by rotational symmetry.
+Differentiating $\Omega_4'(x) = -2 J_2(x)/x$ using $J_2'(x) = J_1(x) - (2/x) J_2(x)$ gives $\Omega_4''(x) = -2 J_1(x)/x + 6 J_2(x)/x^2$, and Lemma~\ref{lem:bessel} gives $|\Omega_4''(x)| \le (2 + 6/x) x^{-3/2}$ for $x \ge 4$.
+For $J_2$, the integral representation $J_2(t) = \frac{1}{\pi}\int_0^\pi \cos(t\sin\theta - 2\theta)\,d\theta$ gives $|J_2''(t)| \le 1$.
+For $t > 4$, Bessel's equation $J_2''(t) = -t^{-1} J_2'(t) - (1 - 4/t^2) J_2(t)$ together with $2 J_2' = J_1 - J_3$ and Lemma~\ref{lem:bessel} yields
+\[
+  |J_2''(t)| \le \frac{1}{2t}\bigl(|J_1(t)| + |J_3(t)|\bigr) + \left(1 - \frac{4}{t^2}\right)|J_2(t)|
+  \le \left(1 + \frac{1}{t} - \frac{4}{t^2}\right) t^{-1/2} < \left(1 + \frac{1}{t}\right) t^{-1/2}. \qedhere
+\]
+\end{proof}
+
+Each verifier certifies positivity on compact intervals $[t_0, t_1]$ of width $h = t_1 - t_0$ via linear interpolation: if $f \in C^2([t_0, t_1])$ has $|f''| \le M$ on $[t_0, t_1]$, then $f(t)$ differs from its linear interpolant on $[t_0, t_1]$ by at most $M h^2 / 8$.
+Because every decaying bound in Lemma~\ref{lem:curv} is decreasing in $t$, evaluating it at the left endpoint $t_0$ bounds $|f''|$ on the entire interval $[t_0, t_1]$.
+Whenever Arb proves $\min(f(t_0), f(t_1)) > M h^2 / 8$, the verifier certifies $f(t) > 0$ on $[t_0, t_1]$.
+Otherwise it bisects at the midpoint $(t_0 + t_1)/2$.
+
+On the tail $[T, \infty)$:
+\begin{itemize}
+  \item In $d = 2$, $W(t) - 1 = (c_0 - 1) + \sum_k a_k J_0(r_k t) > 0$ for all $t \ge T$ whenever $c_0 - 1 > \sum_{r_k T \ge 4} |a_k|(r_k T)^{-1/2} + \sum_{r_k T < 4} |a_k|$, using Lemma~\ref{lem:bessel} and $|J_0| \le 1$.
+  \item In $d = 3$, $H(t) = z + b\cos(t) + \sum_k d_k \Omega_3(r_k t) > 0$ for all $t \ge T$ whenever $(z - |b|) T > \sum_k |d_k| / r_k$, using $|\cos t| \le 1$ and $|\Omega_3(rt)| \le 1/(rt)$.
+  \item In $d = 4$, $H(t) = c_0 + 2 d J_2(t) + \sum_k c_k \Omega_4(r_k t) > 0$ for all $t \ge T$ whenever $r_k T > 4$ for every $k$ and $c_0 > |2d| T^{-1/2} + \sum_k 2|c_k| (r_k T)^{-3/2}$, using Lemma~\ref{lem:bessel}.
+\end{itemize}
+
+\section{Certificates, provenance, and independent audits}\label{sec:certs}
+
+All three certificates and their verifiers live in the \texttt{truth-mines} repository under \texttt{experiments/planar-unit-distance-density/}, \texttt{experiments/unit-distance-density/}, and \texttt{experiments/four-d-unit-distance-density/}.
+The three-dimensional verifier and both three-dimensional certificates are also packaged in the standalone repository \texttt{truth-mines/three-d-unit-distance-density}.
+Table~\ref{tab:certs} summarizes the verified statistics of the three certificates, reproduced directly on \texttt{python-flint 0.9.0} at 128-bit working precision.
+
+\begin{table}[t]
+\centering
+\caption{Exact statistics of the three verified rational dual certificates.}
+\label{tab:certs}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Quantity & $d = 2$ & $d = 3$ & $d = 4$ \\
+\midrule
+Certified bound & $1234191/5000000$ & $14843/100000$ & $44721/500000$ \\
+Decimal value & $0.2468382$ & $0.148430$ & $0.089442$ \\
+Radial derivative term & None & $b\cos(t)$ & $2 d J_2(t)$ \\
+Finite cuts & 23-vertex graph, 19 hyp. & 112 Boolean (3- and 5-pt) & 600-cell, 21 Boolean \\
+Unit multiplier $a$ & $\frac{120707020173899467}{2.5 \times 10^{17}}$ & $\frac{3042826851421}{2.5 \times 10^{12}}$ & $\frac{8551976218881}{10^{13}}$ \\
+Derivative multiplier & None & $b = -\frac{259767347}{5 \times 10^{12}}$ & $d = -\frac{339294364789}{10^{13}}$ \\
+Zero value ($W(0)$ or $H(0)$) & $\approx 1 + 1.00 \times 10^{-6}$ & $\frac{312500238757}{312500000000}$ & $\frac{5000009718929}{5 \times 10^{12}}$ \\
+Tail floor & $c_0 - 1 \approx 0.026767$ & $z - |b| = \frac{330448547}{10^{12}}$ & $c_0 = \frac{13310658419}{10^{13}}$ \\
+Distinct positive radii & $230$ & $806$ & $129$ \\
+Certified intervals & $19{,}906$ on $[0, 32768]$ & $34{,}757$ on $[0, 32768]$ & $4{,}359$ on $[0, 4096]$ \\
+Tail cutoff $T$ & $32768$ & $32768$ & $4096$ \\
+SHA-256 prefix (16 hex) & \texttt{c6d2aa0fd12b4fa8} & \texttt{79edbd4288f9c7a7} & \texttt{0a1c15a89e5ecdac} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Full SHA-256 digests of the frozen certificate files are:
+\begin{itemize}
+  \item $d = 2$ (\texttt{experiments/planar-unit-distance-density/certificate.json}): \\
+  \texttt{c6d2aa0fd12b4fa824c90faa89c56cd4aae30f80f9e6163464915d68b1f287fc}.
+  \item $d = 3$ (\texttt{experiments/unit-distance-density/derivative-certificate.json}): \\
+  \texttt{79edbd4288f9c7a7efbc6d177b60aca3dea80306d3511c9f5fb7fc2faa4c3810}.
+  \item $d = 4$ (\texttt{experiments/four-d-unit-distance-density/certificate.json}): \\
+  \texttt{0a1c15a89e5ecdac728d7b3422a08a6e2e444c65c1fb789b219ee16f30a2ded0}.
+\end{itemize}
+For reference, our earlier sinc-only three-dimensional certificate (\texttt{certificate.json}, SHA-256 \texttt{1fff9ec465ae1012592039142c9406948cc046ec2c3ebaafbea2fd9c8f696249}) proves $m_1(\R^3) \le 93/625 = 0.148800$ using 11 Boolean cuts, 89 positive radii, 1,259 intervals on $[0, 1024]$ under the decaying curvature bound, and the tail from $T = 1024$.
+
+\subsection{Certificate details and CC BY 4.0 attribution}
+
+In every dimension, the numerical search scripts are discovery tools outside the proof trust base.
+The frozen rational certificates are the sole proof inputs.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For each $d \in \{2, 3, 4\}$, Lemma~\ref{lem:periodic} reduces $m_1(\R^d)$ to the density $\delta$ of periodic measurable sets avoiding an open interval around distance $1$.
+The corresponding verifier checks all finite-configuration inequalities of Section~\ref{sec:cuts} in exact rational or integer arithmetic, checks the Bessel energy conditions of Lemma~\ref{lem:bessel} at $x = 4$ in Arb when applicable ($d = 2, 4$), certifies the spectral lower bound on $[0, T]$ via Lemma~\ref{lem:curv} and dyadic linear interpolation, and certifies the tail $[T, \infty)$.
+Proposition~\ref{prop:dual} then gives $\delta \le w$ (for $d = 2$) or $\delta \le B$ (for $d = 3, 4$), establishing Theorem~\ref{thm:main} and Corollary~\ref{cor:frac}.
+\end{proof}
+
+\paragraph{Dimension 2.}
+The graph coordinates and atom inequality are taken from Crocker's \texttt{m1r2/cert\_s.json}~\cite{Crocker2026} (CC BY 4.0) up to a positive scalar, with 23 vertices, 47 unit edges, 206 pair terms, 2,120 nonzero congruent subset pairs, and 13,552 independent subsets (atom slack $6571073586265260826173 / (6.25 \times 10^{27})$).
+We added 19 rational planar hypermetric cuts: 9 on 3 points with sorted weight vector $(-1, 1, 1)$, 2 on 5 points with $(-1, -1, 1, 1, 1)$, 6 on 7 points with $(-1, -1, -1, 1, 1, 1, 1)$, and 2 on 7 points with $(-1, -1, -1, 1, 1, 1, 2)$.
+The verifier checks the graph inequality and congruences in exact integer arithmetic over $\Z[\sqrt{3}, \sqrt{11}, \sqrt{33}]/12$ and proves $W(t) \ge 1$ on $[0, 32768]$ in 19,906 dyadic intervals plus the tail $t \ge 32768$.
+
+\paragraph{Dimension 3.}
+Starting from our sinc-only certificate ($0.148800$) and Crocker's \texttt{m1r3/cert\_r3a.json}~\cite{Crocker2026} (CC BY 4.0, proving $74226299721/500000000000 = 0.148452599442$), we converted scaled integer point configurations to exact rationals, expanded integer hypermetric forms into upper-triangular Boolean quadratic format, reoptimized point coordinates and dual weights, and mined additional 3- and 5-point Boolean cuts.
+The frozen certificate contains 112 Boolean cuts (45 on 3 points and 67 on 5 points), reducing to 806 positive radii in $[0.000571, 1.000133]$.
+The verifier checks all 112 cuts exhaustively, confirms $(z - |b|) \cdot 32768 \approx 10.828138 > 8.281507 \approx \sum |d_k|/r_k$ for the tail, and certifies $[0, 32768]$ across 34,757 intervals.
+
+\paragraph{Dimension 4.}
+Starting from Crocker's \texttt{r4/cert4\_ssJ1.json}~\cite{Crocker2026} (CC BY 4.0, SHA-256 \texttt{f5414890b307af6b8ea98dd5c69da4d4ea1bc7e60a2c951322af71bef4e937a5}, proving $8964961832167/10^{14} = 0.08964961832167$), we retained two of Crocker's Boolean cuts re-encoded in our JSON format and added newly mined hypermetric and general Boolean cuts alongside the 600-cell shell cut.
+The final certificate has 22 cuts (the 600-cell shell cut plus 21 Boolean cuts: 13 on 3 points, 7 on 5 points, and 1 on 7 points), reducing to 129 positive radii in $[0.002205, 1.0]$.
+The verifier certifies $[0, 4096]$ across 4,359 intervals with minimum finite margin $4.25 \times 10^{-8}$ and closes the tail at $T = 4096$.
+
+All three certificates adapt configurations from Carson Crocker, \emph{The chromatic number of $\R^4$ is at least 12} (version 1.1, November 2, 2026), \texttt{doi:10.5281/zenodo.23887544} (concept \texttt{doi:10.5281/zenodo.23633553}), under CC BY 4.0.
+Accordingly, this preprint and the adapted certificate data are distributed under CC BY 4.0.
+
+\subsection{Independent audits and cross-checks}
+
+Each dimension underwent independent verification beyond its primary linear-interpolation verifier.
+\begin{itemize}
+  \item In $d = 2$, an independent checker reconstructed the 23-vertex graph and all 2,120 congruences in exact arithmetic and certified $W(t) \ge 1$ using midpoint Taylor enclosures with Arb Bessel values on the bounded range.
+  \item In $d = 3$, the test suite in \texttt{three-d-unit-distance-density} (\texttt{test\_verify.py}) independently parses and validates all 112 Boolean cuts and exact reductions of \texttt{derivative-certificate.json}, certifies $[0, 1]$ by direct Arb ball enclosures, and certifies $[1, 32768]$ by midpoint quadratic Taylor bounds computed directly from \texttt{sin} and \texttt{cos} (without \texttt{arb.sinc}), together with negative tamper tests covering the bound, zero-frequency majorization, cosine tail dominance, Boolean validity, and spectral positivity.
+  An earlier pre-publication audit also checked \texttt{certificate.json} ($0.148800$) with both Arb and \texttt{mpmath.iv} backends.
+  \item In $d = 4$, an independent audit constructed a 26-vertex independent set in the 600-cell squared-distance-3 graph and ruled out size 27 by checking a DRAT proof for its own graph and SAT encoding.
+  Its separate spectral checker used Taylor bounds, Bessel series, and Hankel remainders~\cite[Section 10.17(iii)]{NISTDLMF}, passing on both Arb and \texttt{mpmath.iv} (the \texttt{mpmath.iv} run covered $[0, 2624]$ in four intervals with minimum certified margin $1.45 \times 10^{-8}$ and closed the tail from $2624$).
+  Both verifiers rejected all 19 negative controls.
+\end{itemize}
+
+\section{AI transparency and provenance}\label{sec:ai}
+
+In accordance with Hexagon submission transparency guidelines, we disclose that AI coding agents assisted with numerical cut mining, coordinate optimization, verifier engineering, independent audit scripts, and manuscript preparation under human direction.
+Every mathematical claim in Theorem~\ref{thm:main} depends solely on the frozen rational JSON certificates and the deterministic verification proofs in Sections~\ref{sec:spectral}--\ref{sec:envelopes}, which anyone can replay independently using Python 3 and \texttt{python-flint 0.9.0}.
+Full verification scripts, certificates, and prior-art search logs are publicly archived alongside the code.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
