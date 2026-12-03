@@ -1,5 +1,5 @@
 """Exact check of the upper bounds on lambda_2/lambda_1 for the buckling problem and the clamped
-plate on every bounded open set of the plane.  Standard library only.
+plate on every nonempty bounded open set of the plane.  Standard library only.
 
 usage: python3 verify_bounds.py certificates.json[.gz]
 
@@ -29,10 +29,22 @@ def rational(text):
     return Fr(int(num), int(den) if den else 1)
 
 
+def _no_number(text):
+    raise Rejected('a JSON number, %s: every number must be a string' % text)
+
+
+def _no_repeated_key(pairs):
+    out = dict(pairs)
+    require(len(out) == len(pairs), 'a JSON object repeats a key')
+    return out
+
+
 def load(path):
+    """Read the file.  A JSON number anywhere, or an object that repeats a key, is rejected."""
     opener = gzip.open if path.endswith('.gz') else open
     with opener(path, 'rt') as f:
-        return json.load(f)
+        return json.load(f, parse_float=_no_number, parse_int=_no_number, parse_constant=_no_number,
+                         object_pairs_hook=_no_repeated_key)
 
 
 def symmetric(rows, n):
@@ -50,15 +62,15 @@ def end(text):
 
 def check_cell(models, t, cell):
     """Check the certificate of one cell; return its ends (lo, hi)."""
-    require(isinstance(cell, dict), 'a cell is an object')
-    lo, hi = end(cell.get('lo')), end(cell.get('hi'))
+    require(isinstance(cell, dict) and set(cell) == {'lo', 'hi', 'Z', 'nu', 'mu'},
+            'a cell is an object with the keys lo, hi, Z, nu, mu')
+    lo, hi = end(cell['lo']), end(cell['hi'])
     require(lo is not None or hi is not None, 'a cell needs an end')
     two_ends = lo is not None and hi is not None
     require(not two_ends or lo < hi, 'an empty cell')
     psd, eq, ineq = system = models[two_ends].system(t, lo, hi)
-    z = cell.get('Z')
+    z, nu, mu = cell['Z'], cell['nu'], cell['mu']
     require(isinstance(z, list) and len(z) == len(psd), 'wrong number of matrix multipliers')
-    nu, mu = cell.get('nu'), cell.get('mu')
     require(isinstance(nu, dict) and isinstance(mu, list), 'multipliers missing')
     cert = {'Z': [symmetric(rows, len(block)) for rows, block in zip(z, psd)],
             'nu': {name: rational(v) for name, v in nu.items()}, 'mu': [rational(v) for v in mu]}
@@ -68,11 +80,12 @@ def check_cell(models, t, cell):
 
 def bound(kind, data):
     """Check all cells of one problem and that they cover every value of kappa; return t."""
-    require(isinstance(data, dict), 'the data of a problem are an object')
-    lam1, t = rational(data.get('lam1')), rational(data.get('t'))
+    require(isinstance(data, dict) and set(data) == {'lam1', 't', 'cells'},
+            'the data of a problem are an object with the keys lam1, t, cells')
+    lam1, t = rational(data['lam1']), rational(data['t'])
     require(lam1 > 0 and t > 1, 'lam1 must be positive and t must exceed 1')
     models = {False: Model(kind, lam1, 1), True: Model(kind, lam1, 2)}
-    cells = data.get('cells')
+    cells = data['cells']
     require(isinstance(cells, list) and cells, 'no cells')
     ends = [check_cell(models, t, cell) for cell in cells]
     low = [hi for lo, hi in ends if lo is None]
@@ -93,7 +106,7 @@ def main(path):
     for kind in KINDS:
         t = bound(kind, data[kind])
         print('%s: %d cells checked' % (kind, len(data[kind]['cells'])))
-        print('%s: lambda_2/lambda_1 <= %s = %.6f on every bounded open set of the plane' % (kind, t, float(t)))
+        print('%s: lambda_2/lambda_1 <= %s = %.6f on every nonempty bounded open set of the plane' % (kind, t, float(t)))
 
 
 if __name__ == '__main__':

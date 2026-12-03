@@ -5,9 +5,9 @@ that must vanish, and forms a_j(v) that must be nonnegative, all linear in unkno
 in the constant ONE = 1.  A certificate is a set of multipliers: a symmetric positive definite
 matrix Z_k for every G_k, a number nu_j >= 0 for every a_j and a number mu_l for every e_l, with
 
-    sum_k <Z_k, G_k(v)> + sum_j nu_j a_j(v) + sum_l mu_l e_l(v)  =  -kappa * ONE     for all v
+    sum_k <Z_k, G_k(v)> + sum_j nu_j a_j(v) + sum_l mu_l e_l(v)  =  -c * ONE     for all v
 
-and kappa > 0.  The left side is nonnegative at a solution, so there is none.
+and c > 0.  The left side is nonnegative at a solution, so there is none.
 
 Everything here is exact rational arithmetic on fractions.Fraction.
 """
@@ -29,7 +29,7 @@ def is_positive_definite(rows):
     a = [list(r) for r in rows]
     n = len(a)
     for k in range(n):
-        if a[k][k] <= 0:
+        if not a[k][k] > 0:
             return False
         for i in range(k + 1, n):
             if a[i][k] != 0:
@@ -62,7 +62,7 @@ def combination(system, cert):
 
 
 def check_point(system, cert):
-    """Return kappa > 0 if cert is a certificate for the system, else raise Rejected."""
+    """Return the constant c > 0 if cert is a certificate for the system, else raise Rejected."""
     psd, eq, ineq = system
     require(len(cert['Z']) == len(psd) and len(cert['mu']) == len(eq), 'wrong number of multipliers')
     require(set(cert['nu']) == set(ineq), 'wrong set of inequality multipliers')
@@ -74,6 +74,6 @@ def check_point(system, cert):
     require(all(v >= 0 for v in cert['nu'].values()), 'negative multiplier')
     total = combination(system, cert)
     require(all(v == 0 for k, v in total.items() if k != ONE), 'the combination depends on the moments')
-    kappa = -total.get(ONE, 0)
-    require(kappa > 0, 'the constant is not negative')
-    return kappa
+    c = -total.get(ONE, 0)
+    require(c > 0, 'the constant is not negative')
+    return c

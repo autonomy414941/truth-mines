@@ -39,11 +39,21 @@ X2_MINUS_Y2 = {(2, 0): Fr(1), (0, 2): Fr(-1)}
 R2 = {(2, 0): Fr(1), (0, 2): Fr(1)}
 
 
+def exact(value):
+    """An integer or a Fraction as a Fraction; None stays None.  Anything else is refused, so that
+    no floating point number enters the system."""
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, Fr)):
+        raise TypeError('an exact number is needed, got %r' % (value,))
+    return Fr(value)
+
+
 class Model:
     def __init__(self, kind, lam1, gram_degree):
         if kind not in KINDS or gram_degree not in (1, 2) or lam1 <= 0:
             raise ValueError('unknown model')
-        self.kind, self.lam1, self.gram_degree = kind, Fr(lam1), gram_degree
+        self.kind, self.lam1, self.gram_degree = kind, exact(lam1), gram_degree
         self.degree = 2 * gram_degree
         b = self.b = dirichlet if kind == 'buckling' else inner
         self.vectors = [(mono, be) for mono in monomials(gram_degree) for be in ORDERS
@@ -66,6 +76,7 @@ class Model:
 
     def ritz(self, t, lo, hi):
         """The Rayleigh-Ritz matrix of the cell, entries linear forms."""
+        t, lo, hi = exact(t), exact(lo), exact(hi)
         two_ends = lo is not None and hi is not None
         if two_ends != (self.gram_degree == 2):
             raise ValueError('a cell with two ends uses gram_degree 2, an end cell gram_degree 1')
@@ -90,6 +101,7 @@ class Model:
 
     def system(self, t, lo, hi):
         """(psd, eq, ineq) for the cell lo <= kappa <= hi; lo or hi may be None, not both."""
+        t, lo, hi = exact(t), exact(lo), exact(hi)
         if lo is None and hi is None:
             raise ValueError('a cell needs an end')
         if lo is not None and hi is not None and not lo < hi:
@@ -98,5 +110,5 @@ class Model:
         if lo is not None:
             ineq['lower'] = cleaned(add_form(dict(self.kappa), {ONE: Fr(1)}, -lo))
         if hi is not None:
-            ineq['upper'] = cleaned(add_form({ONE: Fr(hi)}, self.kappa, -1))
+            ineq['upper'] = cleaned(add_form({ONE: hi}, self.kappa, -1))
         return [self.gram, self.ritz(t, lo, hi)], self.eq, ineq

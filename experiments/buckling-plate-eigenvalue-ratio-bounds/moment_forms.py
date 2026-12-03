@@ -2,8 +2,8 @@
 the plane.
 
 A moment is a number  int x^a y^b d^be u d^de u  over Omega, with be and de derivatives of order
-at most 2.  Its key is ((a, b), be, de) with be <= de in the order of ORDERS.  A linear form in
-the moments is a dict {key: Fraction}; the key ONE stands for the constant 1.
+at most 2.  Its key is ((a, b), be, de), with the pair be, de in the order that key() fixes.  A
+linear form in the moments is a dict {key: Fraction}; the key ONE stands for the constant 1.
 
 A function of the kind  sum_be Q_be(x, y) d^be u  with polynomials Q_be is stored as
 {be: polynomial}, a polynomial as {(a, b): coefficient}.  inner(f, g) is the linear form
@@ -128,7 +128,8 @@ def null_identity(P, w, flipped):
 
 
 def kinematic_identities(degree):
-    """Identities among the moments with weights of degree at most `degree`."""
+    """Identities among the moments with weights of degree at most `degree`, in a fixed order.
+    Two of them, for the weight 1, are the empty form: their terms cancel."""
     rows = []
     for mono in monomials(degree):
         P = {mono: Fr(1)}
@@ -139,7 +140,6 @@ def kinematic_identities(degree):
         for w in LOW_ORDERS:
             for flipped in (False, True):
                 rows.append(null_identity(P, w, flipped))
-    rows = [r for r in rows if r]
     for r in rows:
         for mono, be, de in r:
             if sum(mono) > degree or sum(be) > 2 or sum(de) > 2:

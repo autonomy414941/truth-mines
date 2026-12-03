@@ -204,11 +204,11 @@ class Finder:
                 continue
             cert = self.exact(system, floats)
             try:
-                kappa = check_point(system, cert)
+                constant = check_point(system, cert)
             except Rejected as err:
                 info = {'score': score, 'rejected': str(err), 'margin': self.margin}
                 continue
-            return cert, {'score': score, 'kappa': float(kappa), 'margin': self.margin}
+            return cert, {'score': score, 'constant': float(constant), 'margin': self.margin}
         return None, info
 
 
