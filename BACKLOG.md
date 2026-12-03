@@ -1,3 +1,4 @@
+- [done] Tighten the exact bounds for square-lattice site percolation to $0.558551\le p_c^{\mathrm{site}}(\mathbb Z^2)\le 0.63330001$ by retuning Xu’s two-layer exploration and finite tile transports. See the [proof and verifiers](experiments/square-lattice-site-percolation/README.md).
 - [done] Prove the sausage conjecture in dimension 33 by combining shellwise Rogers bounds and transverse profiles. See the [proof and verifier](experiments/sausage-conjecture/README.md). Independently audited with Arb and mpmath.iv. Other public approaches reach lower dimensions.
 - [done] Prove $p_c^{\mathrm{bond}}(\mathbb Z^3)\le 0.347294526489$ by an exact triangular-cell coupling ([certificate](experiments/percolation-z3-bond-upper/README.md)).
 - [done] Prove $p_c^{\mathrm{site}}(\mathbb Z^3)>0.277874$ by an exact grouped-shortcut transfer matrix ([certificate](experiments/percolation-z3-site-lower/README.md)).
