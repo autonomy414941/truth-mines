@@ -1,0 +1,955 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Hzz}{H^2_0(\Omega)}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+\newcommand{\lo}{\mathrm{lo}}
+\newcommand{\hi}{\mathrm{hi}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\bB}{b_{\mathrm{B}}}
+\newcommand{\bP}{b_{\mathrm{P}}}
+\DeclareMathOperator{\tr}{tr}
+
+\title{Universal Upper Bounds for the Ratio of the First Two Eigenvalues of the Buckling and Clamped Plate Problems in the Plane}
+
+\author{Toru Tanaka\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $\Omega \subset \R^2$ be a nonempty bounded open set.
+For the buckling problem $\Delta^2 u = -\Lambda\Delta u$ and the clamped plate problem $\Delta^2 u = \Gamma u$, both posed weakly for $u \in H^2_0(\Omega)$, we prove
+\[
+\Lambda_2/\Lambda_1 \le 991/500 = 1.982
+\qquad\text{and}\qquad
+\Gamma_2/\Gamma_1 \le 2501/500 = 5.002 .
+\]
+No regularity of the boundary, no connectedness, no sign condition on the first eigenfunction and no simplicity of the first eigenvalue is assumed.
+The best published bounds that we found are $2.5$ and $7.103$, both due to Hile and Yeh (1984); the disk gives about $1.7964$ and $4.3311$.
+In November 2026, Dai, Sun and Zhang showed that the disk maximizes neither ratio; together with their results, the supremum of $\Lambda_2/\Lambda_1$ over smooth bounded connected planar domains lies in $(C_2, 1.982]$ with $C_2 \approx 1.7964$ the value for the disk, and that of $\Gamma_2/\Gamma_1$ lies in $(\rho_2, 5.002]$ with $\rho_2 \approx 4.3311$.
+The proof normalizes a first eigenfunction $u$ by a similarity of the plane and writes exact linear identities among the integrals $\int x^i y^j \partial^\beta u\, \partial^\delta u$, obtained from integration by parts in $H^2_0(\Omega)$ and from the eigenvalue equation tested with $Pu$ for polynomials $P$.
+To these it adds the positivity of a Gram matrix and of a Rayleigh--Ritz matrix built from the trial functions $xu$, $yu$, $(x^2-y^2)u$ and $(x^2+y^2-k_0)u$ on the orthogonal complement of $u$.
+The only parameter entering nonlinearly is one overlap $\kappa$.
+We cut the real line of $\kappa$ into $35$ cells for the buckling problem and $16$ cells for the plate, and for every cell we give an exact rational Farkas-type certificate that the resulting semidefinite system has no solution.
+Two verifiers that use only the Python standard library, one of them written separately by another AI model, check all $51$ certificates in exact rational arithmetic in a few seconds.
+\end{abstract}
+
+\section{Introduction and main result}
+\label{sec:intro}
+
+Let $\Omega \subset \R^2$ be a nonempty bounded open set, and let $\Hzz$ be the closure of $C_c^\infty(\Omega)$ in the Sobolev space $H^2(\Omega)$.
+All functions are real.
+For $f, g \in \Hzz$ put
+\[
+a(f, g) := \int_\Omega \Delta f\, \Delta g, \qquad
+\bB(f, g) := \int_\Omega \nabla f\cdot\nabla g, \qquad
+\bP(f, g) := \int_\Omega f g .
+\]
+The \emph{buckling eigenvalues} $0 < \Lambda_1 \le \Lambda_2 \le \cdots$ and the \emph{clamped plate eigenvalues} $0 < \Gamma_1 \le \Gamma_2 \le \cdots$ of $\Omega$ are the eigenvalues of the form $a$ with respect to $\bB$ and to $\bP$ on $\Hzz$, counted with multiplicity (Section~\ref{sec:setting}).
+A number $\lambda$ is such an eigenvalue with eigenfunction $u \in \Hzz\setminus\{0\}$ if $a(u, f) = \lambda\, b(u, f)$ for every $f \in \Hzz$, with $b = \bB$ or $b = \bP$.
+For smooth $\Omega$ these are the weak forms of
+\[
+\Delta^2 u = -\Lambda\Delta u \quad\text{and}\quad \Delta^2 u = \Gamma u \quad\text{in } \Omega, \qquad u = \partial_\nu u = 0 \quad\text{on } \partial\Omega .
+\]
+The ratios $\Lambda_2/\Lambda_1$ and $\Gamma_2/\Gamma_1$ do not change under similarities of the plane.
+For background on these problems see~\cite{henrot2006,gazzola2010} and Ashbaugh's survey~\cite{ashbaugh1999}.
+
+\begin{theorem}[Main theorem]
+\label{thm:main}
+For every nonempty bounded open set $\Omega \subset \R^2$,
+\[
+\frac{\Lambda_2(\Omega)}{\Lambda_1(\Omega)} \le \frac{991}{500} = 1.982
+\qquad\text{and}\qquad
+\frac{\Gamma_2(\Omega)}{\Gamma_1(\Omega)} \le \frac{2501}{500} = 5.002 .
+\]
+\end{theorem}
+
+\begin{remark}
+\label{rem:assumptions}
+(a) No regularity of $\partial\Omega$ and no connectedness of $\Omega$ is assumed.
+(b) The proof uses a single first eigenfunction $u$ and nothing about it beyond $u \in \Hzz$ and the weak eigenvalue equation: $u$ may change sign, and $\lambda_1$ may be a multiple eigenvalue.
+(c) The proof shows that $\lambda_2 \ge t\lambda_1$ is impossible, so both inequalities are in fact strict.
+\end{remark}
+
+Payne, P\'olya and Weinberger~\cite{payne1956} proved $\Lambda_2/\Lambda_1 < 3$ and $\Gamma_2/\Gamma_1 \le 9$ in the plane; Hile and Yeh~\cite{hileyeh1984} lowered these constants to $2.5$ and $7.103$ (Table~\ref{tab:history}).
+In 1999, Ashbaugh~\cite[(4.6), (4.8)]{ashbaugh1999} formulated the analogues of the Payne--P\'olya--Weinberger conjecture: the ball should maximize both ratios.
+In the plane the disk gives
+\[
+C_2 := \frac{j_{2,1}^2}{j_{1,1}^2} \approx 1.7964
+\qquad\text{and}\qquad
+\rho_2 \approx 4.3311,
+\]
+where $j_{\nu,1}$ is the first positive zero of the Bessel function $J_\nu$~\cite{ashbaugh1999,dai2026buckling,dai2026plate}.
+In November 2026, Dai, Sun and Zhang disproved both conjectures in every dimension $d \ge 2$ with smooth bounded connected domains that have small holes~\cite{dai2026buckling,dai2026plate}.
+For the buckling problem they ask for the supremum $S_d$ of $\Lambda_2/\Lambda_1$ over smooth bounded connected domains in $\R^d$, and state in Remark~6.1(i) of~\cite{dai2026buckling}
+\[
+C_d < S_d \le \frac{d^2 + 8d + 20}{(d+2)^2},
+\]
+which is $C_2 < S_2 \le 2.5$ for $d = 2$.
+Theorem~\ref{thm:main} sharpens the upper end.
+
+\begin{corollary}
+\label{cor:sup}
+Let $S_2$ and $P_2$ be the suprema of $\Lambda_2/\Lambda_1$ and of $\Gamma_2/\Gamma_1$ over all bounded connected open sets $\Omega \subset \R^2$ with smooth boundary. Then
+\[
+C_2 < S_2 \le 1.982
+\qquad\text{and}\qquad
+\rho_2 < P_2 \le 5.002 ,
+\]
+where $C_2 = 1.79639\ldots$ and $\rho_2 = 4.33108\ldots$ are the values for the disk.
+The same upper bounds hold for the suprema over all nonempty bounded open sets.
+\end{corollary}
+
+\begin{proof}
+The strict inequalities $C_2 < S_2$ and $\rho_2 < P_2$ are the main theorems of~\cite{dai2026buckling} and~\cite{dai2026plate} for $d = 2$; the upper bounds are Theorem~\ref{thm:main}.
+The decimal values are numerical (Section~\ref{sec:diagnostics}) and are not used.
+\end{proof}
+
+The interval known to contain $S_2$ thus shrinks from $(C_2, 2.5]$ to $(C_2, 1.982]$, that is, by $73.6\%$ of its length; the interval known to contain $P_2$ shrinks from $(\rho_2, 7.103]$ to $(\rho_2, 5.002]$, by $75.8\%$ of its length.
+The exact value of $S_2$ asked for in~\cite[Remark~6.1(i)]{dai2026buckling} remains open, and so does that of $P_2$.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Upper bounds for $\Lambda_2/\Lambda_1$ and $\Gamma_2/\Gamma_1$ over planar domains, and the values for the disk. The bounds $3$, $9$, $2.5$, $7.103$ and the disk value $4.3311$ are those of Ashbaugh's survey~\cite[(3.58)--(3.66)]{ashbaugh1999}, which gives $1.796$ for the disk in the buckling problem; the value $1.7964$ is quoted in~\cite{dai2026buckling}; $7.103$ is the root larger than $1$ of $(x-1)^3 = 32x$, which is $7.10274\ldots$ (our arithmetic). The disk is not a maximizer of either ratio~\cite{dai2026buckling,dai2026plate}. Section~\ref{sec:prior} discusses later universal inequalities.}
+\label{tab:history}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & $\Lambda_2/\Lambda_1$ (buckling) & $\Gamma_2/\Gamma_1$ (clamped plate) \\
+\midrule
+Payne, P\'olya, Weinberger 1956~\cite{payne1956} & $< 3$ & $\le (1 + 4/2)^2 = 9$ \\
+Hile, Yeh 1984~\cite{hileyeh1984} & $\le (4 + 16 + 20)/16 = 2.5$ & $< 7.103$ \\
+Theorem~\ref{thm:main} & $\le 991/500 = 1.982$ & $\le 2501/500 = 5.002$ \\
+\midrule
+Disk & $C_2 = j_{2,1}^2/j_{1,1}^2 \approx 1.7964$ & $\rho_2 \approx 4.3311$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Overview of the argument}
+
+Both problems are treated in the same way; write $\lambda_k$ for $\Lambda_k$ or $\Gamma_k$ and $b$ for $\bB$ or $\bP$.
+Fix $t > 1$ and suppose $\lambda_2 \ge t\lambda_1$.
+After a similarity of the plane, a first eigenfunction $u$ satisfies $\lambda_1 = L$ (with $L = 15$ for buckling and $L = 100$ for the plate), $b(u, u) = 1$, $b(xu, u) = b(yu, u) = 0$ and $b((x^2 - y^2)u, u) = 0$ (Section~\ref{sec:normal}).
+The unknowns are the finitely many \emph{moments} $\int x^i y^j\, \partial^\beta u\, \partial^\delta u$ with $i + j \le 4$ and derivatives of order at most $2$.
+They satisfy exact linear identities, which hold for every function of $\Hzz$ and need no boundary term (Section~\ref{sec:moments}), and the linear equations $a(u, Pu) = L\, b(u, Pu)$ for monomials $P$.
+A Gram matrix of moments is positive semidefinite.
+The min--max principle gives $a(w, w) \ge tL\, b(w, w)$ for every $w$ with $b(w, u) = 0$; we use it for the span of $xu$, $yu$, $(x^2 - y^2)u$ and $(r^2 - k_0)u - (\kappa - k_0)u$, where $r^2 = x^2 + y^2$ and $\kappa = b(r^2 u, u)$ (Section~\ref{sec:ritz}).
+Only the scalar $\kappa$ enters nonlinearly; on a cell $|\kappa - k_0| \le h$ the system becomes a semidefinite feasibility problem whose infeasibility we certify by exact rational multipliers (Section~\ref{sec:certificates}).
+Thirty-five cells cover the real line for the buckling problem and sixteen for the plate (Section~\ref{sec:file}).
+Section~\ref{sec:diagnostics} reports floating-point diagnostics of the relaxation, Section~\ref{sec:prior} discusses prior work, and Section~\ref{sec:reproducibility} the verification.
+
+\section{The variational setting}
+\label{sec:setting}
+
+Throughout, $\Omega \subset \R^2$ is a nonempty bounded open set, $\|\cdot\|$ is the norm of $L^2(\Omega)$, and $d > 0$ and $\alpha \in \R$ are such that $\Omega \subset (\alpha, \alpha + d) \times \R$.
+We write $V := \Hzz$ and $\|D^2 f\|^2 := \int_\Omega (f_{xx}^2 + 2 f_{xy}^2 + f_{yy}^2)$.
+
+\begin{lemma}[The form $a$]
+\label{lem:norm}
+For every $f \in V$:
+\begin{enumerate}
+\item[(a)] $\|f\| \le d\,\|\nabla f\|$;
+\item[(b)] $\|\nabla f\|^2 = -\int_\Omega f\Delta f$, hence $\|\nabla f\| \le d\,\|\Delta f\|$;
+\item[(c)] $\|D^2 f\|^2 = \|\Delta f\|^2 = a(f, f)$.
+\end{enumerate}
+Consequently $\|f\|_{H^2(\Omega)}^2 \le (1 + d^2 + d^4)\, a(f, f) \le 2(1 + d^2 + d^4)\|f\|_{H^2(\Omega)}^2$, and $(V, a)$ is a Hilbert space.
+\end{lemma}
+
+\begin{proof}
+Let first $f \in C_c^\infty(\Omega)$, extended by zero to $\R^2$.
+(a) $f(x, y) = \int_\alpha^x f_x(s, y)\, ds$, so $|f(x, y)|^2 \le d\int_\alpha^{\alpha + d}|f_x(s, y)|^2\, ds$ by the Cauchy--Schwarz inequality; integrating over $x \in (\alpha, \alpha + d)$ and $y \in \R$ gives $\|f\|^2 \le d^2\|f_x\|^2$.
+(b) Integration by parts gives the identity, and then $\|\nabla f\|^2 \le \|f\|\,\|\Delta f\| \le d\,\|\nabla f\|\,\|\Delta f\|$ by~(a).
+(c) Integrating by parts twice, $\int f_{xx} f_{yy} = -\int f_x f_{xyy} = \int f_{xy}^2$; expand $(\Delta f)^2 = f_{xx}^2 + 2 f_{xx} f_{yy} + f_{yy}^2$.
+All terms in (a)--(c) are continuous on $H^2(\Omega)$, so (a)--(c) hold on $V$ by density.
+The first inequality of the last statement follows from (a)--(c), the second from $(\Delta f)^2 \le 2(f_{xx}^2 + f_{yy}^2)$.
+So the norm of $a$ is equivalent on $V$ to the norm of $H^2(\Omega)$, in which $V$ is closed.
+\end{proof}
+
+\begin{lemma}[Compactness]
+\label{lem:compact}
+Every bounded sequence in $(V, a)$ has a subsequence that converges in $H^1(\Omega)$.
+In particular the embeddings $\Hzz \hookrightarrow H^1_0(\Omega) \hookrightarrow L^2(\Omega)$ are compact.
+\end{lemma}
+
+\begin{proof}
+Let $B$ be an open ball with $\Omega \subset B$.
+Extension by zero maps $C_c^\infty(\Omega)$ into $C_c^\infty(B)$ and preserves all Sobolev norms, so it extends to an isometry $E: H^2_0(\Omega) \to H^2_0(B)$, and $\partial_k(Ef) = E(\partial_k f) \in H^1_0(B)$ for $k = x, y$.
+Let $(f_n)$ be bounded in $(V, a)$; by Lemma~\ref{lem:norm} the sequences $Ef_n$, $\partial_x Ef_n$ and $\partial_y Ef_n$ are bounded in $H^1_0(B)$.
+By the Rellich--Kondrachov theorem on the ball $B$ (see~\cite[Chapter~9]{brezis2011} or~\cite[Chapter~7]{gilbarg2001}), $H^1_0(B) \hookrightarrow L^2(B)$ is compact, so after passing to a subsequence three times all three sequences converge in $L^2(B)$.
+Then $(f_n)$ converges in $H^1(\Omega)$, and its limit lies in the closed subspace $H^1_0(\Omega)$.
+\end{proof}
+
+\begin{proposition}[Spectral decomposition]
+\label{prop:spectral}
+Let $b \in \{\bB, \bP\}$.
+There are $0 < \lambda_1 \le \lambda_2 \le \cdots$ with $\lambda_k \to \infty$ and $e_1, e_2, \ldots \in V$ such that
+\[
+b(e_j, e_k) = \delta_{jk}, \qquad a(e_k, g) = \lambda_k\, b(e_k, g) \quad\text{for all } g \in V,
+\]
+and such that for every $w \in V$, with $c_k := b(w, e_k)$,
+\begin{equation}
+\label{eq:expansion}
+w = \sum_k c_k e_k \ \text{ in } V, \qquad a(w, w) = \sum_k \lambda_k c_k^2, \qquad b(w, w) = \sum_k c_k^2 .
+\end{equation}
+Every eigenvalue of $a$ with respect to $b$ is one of the $\lambda_k$, and it occurs in the sequence as often as the dimension of its eigenspace.
+If $u$ is any eigenfunction for $\lambda_1$, the $e_k$ can be chosen with $e_1 = u/b(u, u)^{1/2}$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:norm}, $|b(f, g)| \le C\, a(f, f)^{1/2} a(g, g)^{1/2}$ with $C = d^2$ for $\bB$ and $C = d^4$ for $\bP$, and $b(f, f) > 0$ for $f \ne 0$.
+By the Riesz representation theorem there is a bounded operator $T$ on $(V, a)$ with $a(Tf, g) = b(f, g)$ for all $f, g$.
+It is self-adjoint because $b$ is symmetric, positive because $a(Tf, f) = b(f, f) \ge 0$, and injective because $Tf = 0$ forces $b(f, f) = 0$.
+It is compact: if $(f_n)$ is bounded in $V$, Lemma~\ref{lem:compact} gives a subsequence with $b(f_n - f_m, f_n - f_m) \to 0$, and
+$a(T(f_n - f_m), T(f_n - f_m))^{1/2} = \sup_{a(g, g) \le 1} b(f_n - f_m, g) \le C^{1/2}\, b(f_n - f_m, f_n - f_m)^{1/2}$ by the Cauchy--Schwarz inequality for $b$.
+The space $V$ is separable and infinite-dimensional.
+By the spectral theorem for compact self-adjoint operators~\cite[Theorem~6.11]{brezis2011}, $V$ has an $a$-orthonormal basis $(\varphi_k)$ of eigenvectors, $T\varphi_k = \mu_k\varphi_k$; here $\mu_k > 0$, each eigenspace is finite-dimensional, $\mu_k \to 0$, and within each eigenspace the orthonormal basis may be chosen freely.
+Order the $\mu_k$ decreasingly and put $\lambda_k := 1/\mu_k$ and $e_k := \lambda_k^{1/2}\varphi_k$.
+The equation $a(u, g) = \lambda b(u, g)$ for all $g$ is equivalent to $u = \lambda Tu$, which gives the correspondence of eigenvalues and eigenspaces and $a(e_k, g) = \lambda_k b(e_k, g)$; then $b(e_j, e_k) = \lambda_j^{-1} a(e_j, e_k) = \delta_{jk}$.
+For $w \in V$, $a(w, \varphi_k)\varphi_k = \lambda_k^{-1} a(w, e_k) e_k = b(w, e_k) e_k$, so the expansion of $w$ in the basis $(\varphi_k)$ is the series in~\eqref{eq:expansion}, and Parseval's identity gives $a(w, w) = \sum_k a(w, \varphi_k)^2 = \sum_k\lambda_k c_k^2$.
+Since $b$ is continuous on $V$ and $b(\sum_{k \le N} c_k e_k, \sum_{k \le N} c_k e_k) = \sum_{k \le N} c_k^2$, also $b(w, w) = \sum_k c_k^2$.
+Finally, choosing the $a$-orthonormal basis of the eigenspace of $\lambda_1$ to start with $u/a(u, u)^{1/2}$ gives $e_1 = u/b(u, u)^{1/2}$, because $a(u, u) = \lambda_1 b(u, u)$.
+\end{proof}
+
+We write $\Lambda_k := \lambda_k$ for $b = \bB$ and $\Gamma_k := \lambda_k$ for $b = \bP$.
+
+\begin{corollary}[Min--max and the Rayleigh--Ritz inequality]
+\label{cor:rr}
+(a) For every $k \ge 1$,
+\[
+\lambda_k = \min_{E}\ \max_{w \in E\setminus\{0\}} \frac{a(w, w)}{b(w, w)},
+\]
+the minimum taken over all $k$-dimensional subspaces $E \subset V$.
+(b) Let $u$ be an eigenfunction for $\lambda_1$. Then $a(w, w) \ge \lambda_2\, b(w, w)$ for every $w \in V$ with $b(w, u) = 0$.
+\end{corollary}
+
+\begin{proof}
+(a) On $E = \mathrm{span}(e_1, \ldots, e_k)$ the maximum is $\lambda_k$ by~\eqref{eq:expansion}. Every $k$-dimensional $E$ contains $w \ne 0$ with $b(w, e_j) = 0$ for $j < k$, and then $a(w, w) = \sum_{j \ge k}\lambda_j c_j^2 \ge \lambda_k b(w, w)$.
+(b) Choose the $e_k$ with $e_1 = u/b(u, u)^{1/2}$ (Proposition~\ref{prop:spectral}). Then $c_1 = 0$ and $a(w, w) = \sum_{k \ge 2}\lambda_k c_k^2 \ge \lambda_2\sum_{k \ge 2} c_k^2 = \lambda_2 b(w, w)$.
+\end{proof}
+
+\begin{remark}
+\label{rem:nosign}
+Corollary~\ref{cor:rr}(b) holds for every eigenfunction of $\lambda_1$, also when $\lambda_1$ is multiple (then $\lambda_2 = \lambda_1$).
+Nothing in the proof of Theorem~\ref{thm:main} uses the sign of $u$, the simplicity of $\lambda_1$, the connectedness of $\Omega$ or any regularity of $\partial\Omega$.
+For fourth-order problems such properties are delicate; see~\cite{gazzola2010}.
+\end{remark}
+
+\section{Similarities and the normal form}
+\label{sec:normal}
+
+\begin{lemma}[Similarities]
+\label{lem:similar}
+Let $\Phi(z) = sRz + z_0$ with $s > 0$, $R$ a rotation and $z_0 \in \R^2$, and $\Omega' := \Phi(\Omega)$.
+Then $f \mapsto f' := f\circ\Phi^{-1}$ maps $H^2_0(\Omega)$ onto $H^2_0(\Omega')$, and for $f, g \in H^2_0(\Omega)$
+\[
+a'(f', g') = s^{-2} a(f, g), \qquad \bB'(f', g') = \bB(f, g), \qquad \bP'(f', g') = s^2\,\bP(f, g),
+\]
+where the primed forms are those of $\Omega'$.
+Hence $\Lambda_k(\Omega') = s^{-2}\Lambda_k(\Omega)$ and $\Gamma_k(\Omega') = s^{-4}\Gamma_k(\Omega)$, and $f$ is an eigenfunction for $\Omega$ if and only if $f'$ is one for $\Omega'$, with the same index.
+\end{lemma}
+
+\begin{proof}
+The map $f \mapsto f\circ\Phi^{-1}$ sends $C_c^\infty(\Omega)$ onto $C_c^\infty(\Omega')$ and is bounded in both directions in $H^2$, so it maps the closures onto each other.
+By the chain rule $\nabla f' = s^{-1}R(\nabla f)\circ\Phi^{-1}$ and, since $R$ is orthogonal, $\Delta f' = s^{-2}(\Delta f)\circ\Phi^{-1}$; the Jacobian of $\Phi$ is $s^2$.
+This gives the three scaling laws; the statements on eigenvalues follow because $f \mapsto f'$ is a linear bijection that multiplies $a$ and $b$ by constants.
+\end{proof}
+
+\begin{lemma}[Harmonic moments]
+\label{lem:harmonic}
+For $u \in \Hzz$ and every polynomial $P$,
+\[
+\bP(Pu, u) = \int_\Omega P u^2, \qquad
+\bB(Pu, u) = \int_\Omega P\,|\nabla u|^2 - \frac12\int_\Omega (\Delta P)\, u^2 .
+\]
+In particular $\bB(xu, u) = \int_\Omega u u_x + \int_\Omega x|\nabla u|^2 = \int_\Omega x|\nabla u|^2$, because $\int_\Omega u u_x = \frac12\int_\Omega \partial_x(u^2) = 0$; and for the harmonic polynomials $P \in \{1, x, y, x^2 - y^2, 2xy\}$ one has $b(Pu, u) = \int_\Omega P\, dm_u$ with the measure $m_u := |\nabla u|^2\,dz$ for $b = \bB$ and $m_u := u^2\,dz$ for $b = \bP$.
+\end{lemma}
+
+\begin{proof}
+The first formula is the definition.
+For the second, $\nabla(Pu)\cdot\nabla u = P|\nabla u|^2 + u\,\nabla P\cdot\nabla u$, and for $k = x, y$
+\[
+\int_\Omega \partial_k(\partial_k P\; u^2) = \int_\Omega (\partial_k^2 P)\, u^2 + 2\int_\Omega \partial_k P\; u\,\partial_k u = 0 .
+\]
+This identity holds for $u \in C_c^\infty(\Omega)$ because the integrand is the derivative of a smooth function with compact support in $\Omega$; both of its terms are continuous on $H^1(\Omega)$ since $P$ and its derivatives are bounded on the bounded set $\Omega$; so it holds on $\Hzz$ by density.
+Summing over $k$ gives $\int u\,\nabla P\cdot\nabla u = -\frac12\int(\Delta P)u^2$.
+For $P = x$ the identity with $k = x$ reads $\int u u_x = 0$.
+\end{proof}
+
+\begin{proposition}[Normal form]
+\label{prop:normal}
+Let $b \in \{\bB, \bP\}$ and $L > 0$.
+For every nonempty bounded open set $\Omega$ there are a similarity $\Phi$ and an eigenfunction $u$ for $\lambda_1(\Phi(\Omega))$ such that, with $\Omega' := \Phi(\Omega)$ and $b$ the form of $\Omega'$,
+\begin{equation}
+\label{eq:normal}
+\lambda_1(\Omega') = L, \qquad b(u, u) = 1, \qquad b(xu, u) = b(yu, u) = 0, \qquad b((x^2 - y^2)u, u) = 0,
+\end{equation}
+and $\lambda_k(\Omega')/\lambda_1(\Omega') = \lambda_k(\Omega)/\lambda_1(\Omega)$ for all $k$.
+\end{proposition}
+
+\begin{proof}
+\emph{Scaling.} By Lemma~\ref{lem:similar}, the dilation $z \mapsto sz$ with $s := (\lambda_1(\Omega)/L)^{1/2}$ for $\bB$, or $s := (\lambda_1(\Omega)/L)^{1/4}$ for $\bP$, gives $\lambda_1 = L$ and keeps all ratios. Pick an eigenfunction $u$ for $\lambda_1$ and multiply it by a constant so that $b(u, u) = 1$.
+
+\emph{Translation.} Put $p := b(xu, u)$, $q := b(yu, u)$ and $\Phi(z) := z - (p, q)$, $u' := u\circ\Phi^{-1}$.
+The coordinate function $x$ on $\Phi(\Omega)$ pulls back to $x\circ\Phi = x - p$, so by Lemma~\ref{lem:similar} with $s = 1$ and bilinearity
+\[
+b'(x u', u') = b((x - p) u, u) = b(xu, u) - p\, b(u, u) = p - p = 0,
+\]
+and likewise $b'(yu', u') = 0$, while $\lambda_1$ and $b(u, u) = 1$ do not change.
+For the buckling form this is the statement that the barycentre $\int x\,dm_u$ of the probability measure $m_u = |\nabla u|^2 dz$ moves by $-p$ (Lemma~\ref{lem:harmonic}, which uses $\int u u_x = 0$).
+
+\emph{Rotation.} Write $A := b((x^2 - y^2)u, u)$ and $B := b(2xyu, u)$ in the translated position.
+For $\theta \in \R$ let $\Phi_\theta$ be the rotation with $x\circ\Phi_\theta = x\cos\theta + y\sin\theta$ and $y\circ\Phi_\theta = -x\sin\theta + y\cos\theta$, and $u_\theta := u\circ\Phi_\theta^{-1}$.
+By Lemma~\ref{lem:similar} with $s = 1$,
+\[
+b_\theta(x u_\theta, u_\theta) = \cos\theta\, b(xu, u) + \sin\theta\, b(yu, u) = 0, \qquad
+b_\theta(y u_\theta, u_\theta) = -\sin\theta\, b(xu, u) + \cos\theta\, b(yu, u) = 0,
+\]
+and, from $(x\cos\theta + y\sin\theta)^2 - (-x\sin\theta + y\cos\theta)^2 = \cos 2\theta\,(x^2 - y^2) + \sin 2\theta\,(2xy)$ and $2(x\cos\theta + y\sin\theta)(-x\sin\theta + y\cos\theta) = -\sin 2\theta\,(x^2 - y^2) + \cos 2\theta\,(2xy)$,
+\[
+\begin{pmatrix} b_\theta((x^2 - y^2)u_\theta, u_\theta) \\ b_\theta(2xy\,u_\theta, u_\theta) \end{pmatrix}
+= \begin{pmatrix} \cos 2\theta & \sin 2\theta \\ -\sin 2\theta & \cos 2\theta \end{pmatrix}
+\begin{pmatrix} A \\ B \end{pmatrix}.
+\]
+So the rotation turns the pair $(A, B)$ through the angle $-2\theta$ and keeps the first two conditions.
+If $(A, B) = \rho(\cos\psi, \sin\psi)$ with $\rho > 0$, the choice $\theta = \psi/2 + \pi/4$ makes the first component $\rho\cos(\psi - 2\theta) = 0$; if $A = B = 0$ take $\theta = 0$.
+Rotations change neither $\lambda_1$ nor $b(u, u)$.
+\end{proof}
+
+We use $L = 15$ for the buckling problem and $L = 100$ for the plate; this only fixes the scale (for the disk it makes the radius about $0.99$ and $1.01$) and plays no other role.
+From now on, $\Omega$ and $u$ are in the normal form~\eqref{eq:normal}, and $r^2 := x^2 + y^2$.
+
+\section{Moments and exact identities}
+\label{sec:moments}
+
+Let $\cO := \{(0,0), (1,0), (0,1), (2,0), (1,1), (0,2)\}$ be the multi-indices of order at most $2$, and $\cO_1 := \{(0,0), (1,0), (0,1)\}$, so that $\partial^\beta u$ for $\beta \in \cO$ runs through $u, u_x, u_y, u_{xx}, u_{xy}, u_{yy}$.
+For $\alpha = (i, j) \in \N^2$ write $z^\alpha := x^i y^j$ and $|\alpha| := i + j$.
+
+\begin{definition}[Moments and moment forms]
+\label{def:moments}
+For $\alpha \in \N^2$ and $\beta, \delta \in \cO$ the \emph{moment} of $u$ is
+\[
+m_\alpha^{\beta\delta}(u) := \int_\Omega z^\alpha\, \partial^\beta u\, \partial^\delta u .
+\]
+It is finite because $u \in H^2(\Omega)$ and $z^\alpha$ is bounded on $\Omega$, and $m_\alpha^{\beta\delta} = m_\alpha^{\delta\beta}$.
+A \emph{moment form} is a formal linear combination $\ell = c_0 + \sum c_{\alpha}^{\beta\delta}\, m_\alpha^{\beta\delta}$ of finitely many symbols $m_\alpha^{\beta\delta}$, one for each $\alpha$ and each unordered pair $\{\beta, \delta\}$, and the constant $1$; $\ell(u)$ denotes its value at the moments of $u$.
+\end{definition}
+
+If $Q_\beta$ and $R_\delta$ are polynomials, the integral $\int_\Omega (\sum_\beta Q_\beta\,\partial^\beta u)(\sum_\delta R_\delta\,\partial^\delta u)$ is the value of the moment form obtained by multiplying out the polynomials.
+By the Cauchy--Schwarz inequality,
+\begin{equation}
+\label{eq:continuity}
+\Bigl|\int_\Omega P\,\partial^\beta f\,\partial^\delta f - \int_\Omega P\,\partial^\beta g\,\partial^\delta g\Bigr|
+\le \sup_\Omega|P|\,\bigl(\|\partial^\beta f - \partial^\beta g\|\,\|\partial^\delta f\| + \|\partial^\beta g\|\,\|\partial^\delta f - \partial^\delta g\|\bigr)
+\end{equation}
+for $f, g \in H^2(\Omega)$, a polynomial $P$ and $\beta, \delta \in \cO$; so every moment, and every moment form, is a continuous function of $u \in H^2(\Omega)$.
+
+\begin{lemma}[Divergence identities]
+\label{lem:divergence}
+For every polynomial $P$, all $\beta, \delta \in \cO_1$, $k \in \{x, y\}$ and every $u \in \Hzz$,
+\[
+\int_\Omega \Bigl[(\partial_k P)\,\partial^\beta u\,\partial^\delta u + P\,\partial^{\beta + e_k} u\,\partial^\delta u + P\,\partial^\beta u\,\partial^{\delta + e_k} u\Bigr] = 0,
+\]
+where $e_x = (1, 0)$ and $e_y = (0, 1)$.
+\end{lemma}
+
+\begin{proof}
+The integrand is $\partial_k(P\,\partial^\beta u\,\partial^\delta u)$ for smooth $u$.
+For $u \in C_c^\infty(\Omega)$ the function $P\,\partial^\beta u\,\partial^\delta u$ is smooth with compact support in $\Omega$, and the integral of its derivative over $\R^2$ vanishes by Fubini's theorem and the fundamental theorem of calculus.
+All derivatives in the displayed integrand have order at most $2$, so by~\eqref{eq:continuity} each term is continuous on $H^2(\Omega)$, and the identity extends to the closure $\Hzz$ of $C_c^\infty(\Omega)$.
+\end{proof}
+
+\begin{lemma}[Null identities]
+\label{lem:null}
+For every polynomial $P$, every $\gamma \in \cO_1$ and every $u \in \Hzz$, with $w := \partial^\gamma u \in \{u, u_x, u_y\}$,
+\begin{align}
+\int_\Omega \bigl[P_x\, w\, u_{yy} + P\, w_x\, u_{yy} - P_y\, w\, u_{xy} - P\, w_y\, u_{xy}\bigr] &= 0, \label{eq:null1}\\
+\int_\Omega \bigl[P_y\, w\, u_{xx} + P\, w_y\, u_{xx} - P_x\, w\, u_{xy} - P\, w_x\, u_{xy}\bigr] &= 0. \label{eq:null2}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Let $u \in C_c^\infty(\Omega)$. Then $F := P\, w\, u_{yy}$ and $G := P\, w\, u_{xy}$ are smooth with compact support in $\Omega$, so $\int(\partial_x F - \partial_y G) = 0$. By the product rule,
+\[
+\partial_x F - \partial_y G
+= \bigl[P_x w u_{yy} + P w_x u_{yy} + P w\, u_{xyy}\bigr] - \bigl[P_y w u_{xy} + P w_y u_{xy} + P w\, u_{xyy}\bigr],
+\]
+because $\partial_x u_{yy} = \partial_y u_{xy} = u_{xyy}$.
+The two terms with a third derivative are identical and cancel exactly, and what remains is the integrand of~\eqref{eq:null1}.
+In it every derivative of $u$ has order at most $2$ (note $w_x = \partial^{\gamma + e_x}u$ and $w_y = \partial^{\gamma + e_y}u$ with $|\gamma| \le 1$), so by~\eqref{eq:continuity} the left side of~\eqref{eq:null1} is continuous on $H^2(\Omega)$ and~\eqref{eq:null1} extends to $\Hzz$ by density.
+Identity~\eqref{eq:null2} is the same argument for $\partial_y(P\,w\,u_{xx}) - \partial_x(P\,w\,u_{xy})$, that is, with $x$ and $y$ exchanged.
+\end{proof}
+
+No third derivative of $u$ is ever integrated, and no boundary term appears; this is why no regularity of $\partial\Omega$ is needed.
+For $P = 1$ and $w = u_x$, identity~\eqref{eq:null1} reads $\int(u_{xx}u_{yy} - u_{xy}^2) = 0$.
+For $P = 1$, the identity~\eqref{eq:null1} with $w = u_y$ and the identity~\eqref{eq:null2} with $w = u_x$ are empty: all their terms cancel formally.
+
+\begin{lemma}[The eigenvalue equation]
+\label{lem:equation}
+For every polynomial $P$ the function $Pu$ lies in $\Hzz$, and
+\[
+\int_\Omega \Delta u\,\bigl(u\,\Delta P + 2\nabla P\cdot\nabla u + P\Delta u\bigr) = L\, b(u, Pu),
+\]
+with $\bB(u, Pu) = \int_\Omega (u\,\nabla u\cdot\nabla P + P|\nabla u|^2)$ and $\bP(u, Pu) = \int_\Omega P u^2$.
+Both sides are moment forms evaluated at $u$, of degree at most $\deg P$.
+\end{lemma}
+
+\begin{proof}
+If $f_n \in C_c^\infty(\Omega)$ converge to $u$ in $H^2(\Omega)$, then $Pf_n \in C_c^\infty(\Omega)$ converge to $Pu$ in $H^2(\Omega)$ by the Leibniz rule, because $P$ and its derivatives are bounded on $\Omega$. So $Pu \in \Hzz$, and $a(u, Pu) = L\, b(u, Pu)$ is the eigenvalue equation with $\lambda_1 = L$ tested with $Pu$. The left side is $a(u, Pu)$ written out.
+\end{proof}
+
+\begin{lemma}[Gram matrix]
+\label{lem:gram}
+For $n \in \{1, 2\}$ let $I_n := \{(\alpha, \beta): |\alpha| \le n,\ \beta \in \cO\}$ for the plate, and $I_n := \{(\alpha, \beta): |\alpha| \le n,\ \beta \in \cO\} \setminus \{(\alpha, (0,0)): |\alpha| = n\}$ for the buckling problem.
+The matrix
+\[
+\cG_n := \bigl(m_{\alpha + \alpha'}^{\beta\beta'}(u)\bigr)_{(\alpha, \beta), (\alpha', \beta') \in I_n}
+\]
+is positive semidefinite.
+\end{lemma}
+
+\begin{proof}
+Its entries are $\ip{z^\alpha\partial^\beta u}{z^{\alpha'}\partial^{\beta'}u}_{L^2(\Omega)}$, so the full matrix over all $(\alpha, \beta)$ with $|\alpha| \le n$ is a Gram matrix, and $\cG_n$ is a principal submatrix of it.
+\end{proof}
+
+For the buckling problem the rows $z^\alpha u$ with $|\alpha| = n$ are left out: the moments $m_{\alpha}^{(0,0)(0,0)}$ with $|\alpha| = 2n$ of their diagonal block occur in no other condition of the system below (we checked this by enumerating the forms), whereas for the plate they occur in $\bP(u, Pu)$ and the rows are kept.
+Leaving out rows only weakens the relaxation, so it does not affect validity.
+The sizes are $|I_1| = 16$ and $|I_2| = 33$ for the buckling problem and $|I_1| = 18$ and $|I_2| = 36$ for the plate.
+
+\section{The Rayleigh--Ritz block}
+\label{sec:ritz}
+
+Fix $t > 1$ and write
+\[
+Q_t(f, g) := \frac{a(f, g)}{L} - t\, b(f, g), \qquad \kappa := b(r^2 u, u) .
+\]
+By Lemma~\ref{lem:harmonic}, $\kappa = \int r^2|\nabla u|^2 - 2\int u^2$ for the buckling problem, which can be negative, and $\kappa = \int r^2 u^2$ for the plate.
+Since $a(u, f) = L\, b(u, f)$ and $b(u, u) = 1$,
+\begin{equation}
+\label{eq:Qu}
+Q_t(u, f) = (1 - t)\, b(u, f) \quad\text{for all } f \in \Hzz, \qquad Q_t(u, u) = 1 - t .
+\end{equation}
+
+\begin{lemma}
+\label{lem:ritz-basic}
+If $\lambda_2 \ge t L$, then $Q_t(w, w) \ge 0$ for every $w \in \Hzz$ with $b(w, u) = 0$.
+\end{lemma}
+
+\begin{proof}
+By Corollary~\ref{cor:rr}(b), $a(w, w) \ge \lambda_2\, b(w, w) \ge tL\, b(w, w)$, as $b(w, w) \ge 0$.
+\end{proof}
+
+By~\eqref{eq:normal} the functions $g_1 := xu$, $g_2 := yu$ and $g_3 := (x^2 - y^2)u$ lie in $\Hzz$ (Lemma~\ref{lem:equation}) and satisfy $b(g_i, u) = 0$.
+
+\begin{lemma}[One overlap parameter]
+\label{lem:shift}
+Let $k_0 \in \R$, $\varphi := (r^2 - k_0)u$, $d := \kappa - k_0$ and $w := \varphi - d\,u$. Then $b(w, u) = 0$,
+\[
+Q_t(w, w) = Q_t(\varphi, \varphi) + (t - 1)\, d^2,
+\]
+and $Q_t(w, g) = Q_t(\varphi, g)$ for every $g \in \Hzz$ with $b(g, u) = 0$.
+\end{lemma}
+
+\begin{proof}
+First, $b(w, u) = b(r^2 u, u) - k_0\, b(u, u) - d\, b(u, u) = \kappa - k_0 - d = 0$.
+By~\eqref{eq:Qu}, $Q_t(\varphi, u) = (1 - t)\, b(u, \varphi) = (1 - t)(\kappa - k_0) = (1 - t)\, d$ and $Q_t(u, u) = 1 - t$, so
+\[
+Q_t(w, w) = Q_t(\varphi, \varphi) - 2d\, Q_t(\varphi, u) + d^2 Q_t(u, u) = Q_t(\varphi, \varphi) - 2(1 - t)d^2 + (1 - t)d^2 = Q_t(\varphi, \varphi) + (t - 1)d^2 .
+\]
+For $g$ with $b(g, u) = 0$, $Q_t(u, g) = (1 - t)\, b(u, g) = 0$ by~\eqref{eq:Qu}, so $Q_t(w, g) = Q_t(\varphi, g) - d\, Q_t(u, g) = Q_t(\varphi, g)$.
+\end{proof}
+
+\begin{proposition}[Rayleigh--Ritz matrices]
+\label{prop:ritz}
+Suppose $\lambda_2 \ge tL$.
+\begin{enumerate}
+\item[(a)] The $2\times 2$ matrix $\cR^{\mathrm{end}} := (Q_t(g_i, g_j))_{i, j = 1, 2}$ is positive semidefinite.
+\item[(b)] Let $k_0 \in \R$, $h > 0$ and $|\kappa - k_0| \le h$. With $g_4 := \varphi = (r^2 - k_0)u$, the $4 \times 4$ matrix
+\[
+\cR(k_0, h) := \bigl(Q_t(g_i, g_j)\bigr)_{i, j = 1}^4 + (t - 1)h^2\, E_{44}
+\]
+is positive semidefinite, where $E_{44}$ has a single entry $1$ in position $(4, 4)$.
+\end{enumerate}
+The entries of both matrices are moment forms evaluated at $u$, of degree at most $2$ in~(a) and at most $4$ in~(b), up to the constant $(t - 1)h^2$.
+\end{proposition}
+
+\begin{proof}
+(a) For $\xi \in \R^2$, $v := \xi_1 g_1 + \xi_2 g_2$ satisfies $b(v, u) = 0$, so $\xi^\top\cR^{\mathrm{end}}\xi = Q_t(v, v) \ge 0$ by Lemma~\ref{lem:ritz-basic}.
+(b) For $\xi \in \R^4$ let $v := \xi_1 g_1 + \xi_2 g_2 + \xi_3 g_3 + \xi_4 w$ with $w$ from Lemma~\ref{lem:shift}. Then $b(v, u) = 0$, and by Lemma~\ref{lem:shift}
+\[
+0 \le Q_t(v, v) = \xi^\top\bigl(Q_t(g_i, g_j)\bigr)\xi + (t - 1)d^2\xi_4^2 \le \xi^\top\cR(k_0, h)\,\xi,
+\]
+since $t > 1$ and $d^2 \le h^2$.
+Each entry is an integral of a product of two functions $\sum_\beta Q_\beta\,\partial^\beta u$ with polynomials $Q_\beta$, hence a moment form; for instance $\Delta(r^2 u) = 4u + 4(xu_x + yu_y) + r^2\Delta u$, and $Q_t(\varphi, \varphi) = Q_t(r^2 u, r^2 u) - 2k_0 Q_t(r^2 u, u) + k_0^2 Q_t(u, u)$.
+\end{proof}
+
+\section{Cell systems and certificates}
+\label{sec:certificates}
+
+\begin{definition}[Cells and cell systems]
+\label{def:system}
+A \emph{cell} is a closed interval $C$ of one of the forms $[\lo, \hi]$ with rationals $\lo < \hi$ (a two-sided cell), $(-\infty, \hi]$ or $[\lo, \infty)$ (end cells).
+Put $n := 2$ for a two-sided cell and $n := 1$ for an end cell.
+For given $L$ and rational $t > 1$, the \emph{cell system} $\cS_t(C)$ consists of the following affine constraints on a vector $v$ of real unknowns, one for each moment symbol $m_\alpha^{\beta\delta}$ that occurs:
+\begin{enumerate}
+\item[(E1)] the identities of Lemma~\ref{lem:divergence} for every monomial $P$ of degree at most $2n$, all unordered pairs $\beta, \delta \in \cO_1$ (with $\beta = \delta$ allowed) and $k = x, y$;
+\item[(E2)] the identities~\eqref{eq:null1} and~\eqref{eq:null2} of Lemma~\ref{lem:null} for the same $P$ and $w = u, u_x, u_y$;
+\item[(E3)] $a(u, Pu) - L\, b(u, Pu) = 0$ (Lemma~\ref{lem:equation}) for the same $P$;
+\item[(E4)] $b(xu, u) = 0$ and $b(yu, u) = 0$, and, for a two-sided cell, $b((x^2 - y^2)u, u) = 0$;
+\item[(E5)] $b(u, u) - 1 = 0$;
+\item[(I)] $\kappa - \lo \ge 0$ if $\lo$ is finite, and $\hi - \kappa \ge 0$ if $\hi$ is finite;
+\item[(G)] $\cG_n \succeq 0$ (Lemma~\ref{lem:gram});
+\item[(R)] $\cR(k_0, h) \succeq 0$ with $k_0 = (\lo + \hi)/2$ and $h = (\hi - \lo)/2$ for a two-sided cell, and $\cR^{\mathrm{end}} \succeq 0$ for an end cell (Proposition~\ref{prop:ritz}).
+\end{enumerate}
+In (E1)--(E5), (I), (G) and (R) every moment of $u$ is replaced by the corresponding unknown, so each constraint is an affine function of $v$.
+\end{definition}
+
+\begin{proposition}[Validity]
+\label{prop:valid}
+Let $\Omega$ and $u$ be in the normal form~\eqref{eq:normal}, let $\lambda_2 \ge tL$, and let $C$ be a cell with $\kappa \in C$. Then the moments of $u$ solve $\cS_t(C)$.
+\end{proposition}
+
+\begin{proof}
+(E1)--(E2) are Lemmas~\ref{lem:divergence} and~\ref{lem:null}, (E3) is Lemma~\ref{lem:equation}, (E4)--(E5) are~\eqref{eq:normal}, (I) is $\kappa \in C$, (G) is Lemma~\ref{lem:gram} and (R) is Proposition~\ref{prop:ritz}.
+\end{proof}
+
+An end cell uses fewer constraints (weights of degree at most $2$, a smaller Gram matrix, only $xu$ and $yu$ as trial functions, no condition on $b((x^2 - y^2)u, u)$, one inequality); this is still a valid relaxation.
+Table~\ref{tab:sizes} lists the sizes.
+Per monomial $P$ there are $12$ identities (E1) and $6$ identities (E2); there are $6$ monomials of degree at most $2$ and $15$ of degree at most $4$.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Sizes of the cell systems, counted by enumerating the forms built by \texttt{ratio\_system.py}. ``Constraint forms'' counts the equalities, the entries of the lower triangles of $\cG_n$ and $\cR$, and the inequalities; the certificate has one rational multiplier for each.}
+\label{tab:sizes}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{buckling, $L = 15$} & \multicolumn{2}{c}{plate, $L = 100$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & end cell & two-sided & end cell & two-sided \\
+\midrule
+degree $n$ of the Gram weights & $1$ & $2$ & $1$ & $2$ \\
+moment unknowns occurring & $123$ & $310$ & $126$ & $315$ \\
+equalities (E1)--(E5) & $117$ & $289$ & $117$ & $289$ \\
+\quad of which identities (E1)--(E2) & $108$ & $270$ & $108$ & $270$ \\
+size of $\cG_n$ & $16$ & $33$ & $18$ & $36$ \\
+size of the Rayleigh--Ritz matrix & $2$ & $4$ & $2$ & $4$ \\
+inequalities (I) & $1$ & $2$ & $1$ & $2$ \\
+constraint forms per cell & $257$ & $862$ & $292$ & $967$ \\
+cells in the certificate file & $2$ & $33$ & $2$ & $14$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For symmetric matrices $Z, G$ of the same size let $\ip{Z}{G} := \sum_{r,s} Z_{rs}G_{rs} = \tr(ZG)$.
+
+\begin{definition}[Certificate]
+\label{def:certificate}
+A \emph{certificate} for $\cS_t(C)$ consists of real symmetric positive definite matrices $Z_1, Z_2$ of the sizes of $\cG_n$ and of the Rayleigh--Ritz matrix, a number $\nu_j \ge 0$ for each inequality $a_j(v) \ge 0$ of~(I), and a number $\mu_l$ for each equality $e_l(v) = 0$ of (E1)--(E5), such that for all $v$
+\[
+\ip{Z_1}{\cG_n(v)} + \ip{Z_2}{\cR(v)} + \sum_j \nu_j\, a_j(v) + \sum_l \mu_l\, e_l(v) = -c
+\]
+for a constant $c > 0$, where $\cR$ stands for $\cR(k_0, h)$ or $\cR^{\mathrm{end}}$.
+Equivalently, after collecting terms, the coefficient of every unknown is exactly $0$ and the constant term is $-c < 0$.
+\end{definition}
+
+\begin{lemma}[A certificate excludes the cell]
+\label{lem:farkas}
+If $\cS_t(C)$ has a certificate, then $\cS_t(C)$ has no solution.
+\end{lemma}
+
+\begin{proof}
+Let $v$ be a solution.
+For positive semidefinite $Z$ and $G$, $\ip{Z}{G} = \tr(Z^{1/2}GZ^{1/2}) \ge 0$.
+Hence every term of the left side is nonnegative or zero at $v$, while the right side is $-c < 0$, a contradiction.
+\end{proof}
+
+The identity in Definition~\ref{def:certificate} is an identity of affine functions in formal unknowns; it therefore holds in particular at the true moments of $u$, whatever further relations these moments may satisfy.
+Only positive semidefiniteness of $Z_1, Z_2$ is used in Lemma~\ref{lem:farkas}; the verifiers require positive definiteness and test it as follows.
+
+\begin{lemma}[Pivot criterion]
+\label{lem:pivot}
+Let $Z$ be a real symmetric $n\times n$ matrix.
+Run Gaussian elimination without row exchanges: at step $k = 1, \ldots, n$, stop if the current diagonal entry $d_k$ is not positive; otherwise subtract multiples of row $k$ from the rows below it so that column $k$ vanishes below the diagonal.
+Then $Z$ is positive definite if and only if the elimination runs to the end with $d_1, \ldots, d_n > 0$.
+Equivalently (Sylvester's criterion~\cite{horn2012}), all leading principal minors $\Delta_k$ of $Z$ are positive; indeed $d_k = \Delta_k/\Delta_{k-1}$ with $\Delta_0 := 1$.
+\end{lemma}
+
+\begin{proof}
+Write $Z = \begin{pmatrix} d_1 & w^\top \\ w & Z' \end{pmatrix}$.
+If $d_1 > 0$, then
+\[
+Z = \begin{pmatrix} 1 & 0 \\ w/d_1 & I \end{pmatrix}\begin{pmatrix} d_1 & 0 \\ 0 & Z' - ww^\top/d_1 \end{pmatrix}\begin{pmatrix} 1 & w^\top/d_1 \\ 0 & I \end{pmatrix},
+\]
+a congruence, so $Z$ is positive definite if and only if the Schur complement $Z' - ww^\top/d_1$ is.
+The first elimination step replaces the trailing block by exactly this Schur complement, which is again symmetric.
+If $d_1 \le 0$, then $Z$ is not positive definite, since $d_1$ is the value of the quadratic form of $Z$ at the first unit vector.
+Induction on $n$ proves the claim; congruence by unit triangular matrices does not change the leading principal minors, which gives $d_k = \Delta_k/\Delta_{k-1}$.
+\end{proof}
+
+The function \texttt{is\_positive\_definite} of \texttt{exact\_check.py} implements this elimination with \texttt{fractions.Fraction}; \texttt{independent\_verify.py} scales $Z$ to an integer matrix and uses fraction-free (Bareiss) elimination, whose $k$-th pivot is the $k$-th leading principal minor of the scaled matrix.
+
+\begin{lemma}[Cover test]
+\label{lem:cover}
+Let $C_1, \ldots, C_N$ be cells.
+Run the following test, which is the function \texttt{require\_cover} of \texttt{verify\_bounds.py}.
+(i) Require that some $C_i$ has the form $(-\infty, \hi_i]$, and let $r$ be the largest such $\hi_i$.
+(ii) Go through the cells with a finite lower end in increasing order of $\lo_i$: require $\lo_i \le r$; if $C_i = [\lo_i, \infty)$, accept; otherwise put $r := \max(r, \hi_i)$.
+(iii) If the list ends without acceptance, reject.
+If the test accepts, then $C_1 \cup \cdots \cup C_N = \R$.
+\end{lemma}
+
+\begin{proof}
+After step (i), $(-\infty, r]$ is contained in the union of the cells seen so far.
+In step (ii), if $(-\infty, r]$ is covered and $\lo_i \le r$, then $(-\infty, r] \cup [\lo_i, \hi_i] = (-\infty, \max(r, \hi_i)]$ is covered, and $(-\infty, r] \cup [\lo_i, \infty) = \R$.
+\end{proof}
+
+\begin{proposition}[Computation]
+\label{prop:computation}
+The certificate file of Section~\ref{sec:file} contains, for the buckling problem with $L = 15$ and $t = 991/500$, $35$ cells, and for the plate with $L = 100$ and $t = 2501/500$, $16$ cells, each with a certificate for its cell system in the sense of Definition~\ref{def:certificate}; and for each problem the cells pass the cover test of Lemma~\ref{lem:cover}.
+\end{proposition}
+
+This is checked by a computer in exact rational arithmetic (Section~\ref{sec:reproducibility}).
+The program \texttt{verify\_bounds.py} rebuilds every constraint of Definition~\ref{def:system} from the definitions of Sections~\ref{sec:moments} and~\ref{sec:ritz} (with \texttt{moment\_forms.py} and \texttt{ratio\_system.py}), checks that each $Z_k$ is symmetric and passes Lemma~\ref{lem:pivot}, that each $\nu_j \ge 0$, and that the combination of Definition~\ref{def:certificate} has zero coefficient for every unknown and a negative constant (with \texttt{exact\_check.py}), and then applies Lemma~\ref{lem:cover}.
+The program \texttt{independent\_verify.py} checks the same statement with code of its own.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix the problem, with $(L, t) = (15, 991/500)$ for buckling and $(100, 2501/500)$ for the plate, and let $\Omega$ be a nonempty bounded open set.
+By Proposition~\ref{prop:normal} we may assume that $\Omega$ and a first eigenfunction $u$ are in the normal form~\eqref{eq:normal}; this does not change $\lambda_2/\lambda_1$.
+Suppose $\lambda_2 \ge t\lambda_1 = tL$.
+By Proposition~\ref{prop:computation} and Lemma~\ref{lem:cover}, the real number $\kappa = b(r^2u, u)$ lies in one of the cells $C$ of the file.
+By Proposition~\ref{prop:valid} the moments of $u$ solve $\cS_t(C)$, which has a certificate by Proposition~\ref{prop:computation}; this contradicts Lemma~\ref{lem:farkas}.
+Hence $\lambda_2 < t\lambda_1$.
+\end{proof}
+
+\section{The certificate file}
+\label{sec:file}
+
+The file \texttt{certificates.json} is a JSON object with the keys \texttt{buckling} and \texttt{plate}.
+Each holds \texttt{lam1} (the number $L$), \texttt{t} and \texttt{cells}.
+Every number is a string \texttt{"p"} or \texttt{"p/q"} for a rational number; both verifiers reject JSON numbers, repeated keys, and missing or unknown keys.
+A cell holds \texttt{lo} and \texttt{hi} (exactly one of them \texttt{null} in an end cell), \texttt{Z} (the lower triangles of $Z_1$ and $Z_2$, row by row), \texttt{nu} (the multipliers of \texttt{lower}, $\kappa - \lo \ge 0$, and of \texttt{upper}, $\hi - \kappa \ge 0$, for the finite ends) and \texttt{mu} (the $\mu_l$).
+The rows of $Z_1$ follow $I_n$ in the order of monomials $1, x, y, x^2, xy, y^2$ and, for each monomial, of derivatives $u, u_x, u_y, u_{xx}, u_{xy}, u_{yy}$, without the rows left out in Lemma~\ref{lem:gram}; the rows of $Z_2$ are $xu, yu$ in an end cell and $xu, yu, (x^2 - y^2)u, (r^2 - k_0)u$ in a two-sided cell.
+The $\mu_l$ come in this order: for each monomial $P$ of degree at most $2n$, in the order $1, x, y, x^2, xy, y^2, x^3, \ldots$, first the identities (E1) for the pairs $(u, u)$, $(u, u_x)$, $(u, u_y)$, $(u_x, u_x)$, $(u_x, u_y)$, $(u_y, u_y)$, each for $k = x$ and then $k = y$, then the identities (E2) for $w = u, u_x, u_y$, each~\eqref{eq:null1} and then~\eqref{eq:null2}; then (E3) for each monomial in the same order; then (E4) and last (E5).
+
+Table~\ref{tab:cells} lists all $51$ cells and the constants $c$ of their certificates.
+For the buckling problem the cells are $(-\infty, -3/100]$, thirty-three cells of width $1/100$ that fill $[-3/100, 3/10]$, and $[3/10, \infty)$; for the plate they are $(-\infty, 13/100]$, fourteen cells of width $1/200$ that fill $[13/100, 1/5]$, and $[1/5, \infty)$.
+The smallest constants are
+\[
+c = \frac{75696554686335488271}{5764607523034234880000000} \approx 1.313\cdot 10^{-5}
+\]
+for the buckling cell $[1/10, 11/100]$ and
+\[
+c = \frac{428623533304036829081}{92233720368547758080000000} \approx 4.647\cdot 10^{-6}
+\]
+for the plate cell $[3/20, 31/200]$.
+In all, the file holds $43{,}082$ rational multipliers, one for each constraint form of Table~\ref{tab:sizes}; their denominators have at most $88$ bits and their numerators at most $84$ bits.
+Every number in Tables~\ref{tab:sizes} and~\ref{tab:cells} and in this paragraph was computed by a script from the certificate file and from the system builder and the exact check of \texttt{verify\_bounds.py}.
+
+\begin{table}[p]
+\centering
+\scriptsize
+\caption{All cells of the certificate file and the constants $c > 0$ of Definition~\ref{def:certificate}, rounded down to three significant digits (the exact values are rationals). Left: buckling, $L = 15$, $t = 991/500$. Right: clamped plate, $L = 100$, $t = 2501/500$.}
+\label{tab:cells}
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\begin{tabular}[t]{@{}rrrl@{}}
+\toprule
+ & $\lo$ & $\hi$ & $c \ge$ \\
+\midrule
+1 & $-\infty$ & $-3/100$ & $2.26\cdot 10^{-3}$ \\
+2 & $-3/100$ & $-1/50$ & $8.32\cdot 10^{-3}$ \\
+3 & $-1/50$ & $-1/100$ & $7.21\cdot 10^{-3}$ \\
+4 & $-1/100$ & $0$ & $6.12\cdot 10^{-3}$ \\
+5 & $0$ & $1/100$ & $5.05\cdot 10^{-3}$ \\
+6 & $1/100$ & $1/50$ & $4.04\cdot 10^{-3}$ \\
+7 & $1/50$ & $3/100$ & $3.09\cdot 10^{-3}$ \\
+8 & $3/100$ & $1/25$ & $2.22\cdot 10^{-3}$ \\
+9 & $1/25$ & $1/20$ & $1.39\cdot 10^{-3}$ \\
+10 & $1/20$ & $3/50$ & $6.80\cdot 10^{-4}$ \\
+11 & $3/50$ & $7/100$ & $4.16\cdot 10^{-4}$ \\
+12 & $7/100$ & $2/25$ & $2.17\cdot 10^{-4}$ \\
+13 & $2/25$ & $9/100$ & $8.45\cdot 10^{-5}$ \\
+14 & $9/100$ & $1/10$ & $1.98\cdot 10^{-5}$ \\
+15 & $1/10$ & $11/100$ & $1.31\cdot 10^{-5}$ \\
+16 & $11/100$ & $3/25$ & $2.45\cdot 10^{-5}$ \\
+17 & $3/25$ & $13/100$ & $9.88\cdot 10^{-5}$ \\
+18 & $13/100$ & $7/50$ & $2.41\cdot 10^{-4}$ \\
+19 & $7/50$ & $3/20$ & $4.49\cdot 10^{-4}$ \\
+20 & $3/20$ & $4/25$ & $7.23\cdot 10^{-4}$ \\
+21 & $4/25$ & $17/100$ & $1.05\cdot 10^{-3}$ \\
+22 & $17/100$ & $9/50$ & $1.45\cdot 10^{-3}$ \\
+23 & $9/50$ & $19/100$ & $1.90\cdot 10^{-3}$ \\
+24 & $19/100$ & $1/5$ & $2.41\cdot 10^{-3}$ \\
+25 & $1/5$ & $21/100$ & $2.97\cdot 10^{-3}$ \\
+26 & $21/100$ & $11/50$ & $3.58\cdot 10^{-3}$ \\
+27 & $11/50$ & $23/100$ & $4.24\cdot 10^{-3}$ \\
+28 & $23/100$ & $6/25$ & $4.95\cdot 10^{-3}$ \\
+29 & $6/25$ & $1/4$ & $5.69\cdot 10^{-3}$ \\
+30 & $1/4$ & $13/50$ & $6.48\cdot 10^{-3}$ \\
+31 & $13/50$ & $27/100$ & $7.30\cdot 10^{-3}$ \\
+32 & $27/100$ & $7/25$ & $8.16\cdot 10^{-3}$ \\
+33 & $7/25$ & $29/100$ & $9.06\cdot 10^{-3}$ \\
+34 & $29/100$ & $3/10$ & $9.98\cdot 10^{-3}$ \\
+35 & $3/10$ & $+\infty$ & $9.19\cdot 10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\begin{tabular}[t]{@{}rrrl@{}}
+\toprule
+ & $\lo$ & $\hi$ & $c \ge$ \\
+\midrule
+1 & $-\infty$ & $13/100$ & $1.41\cdot 10^{-3}$ \\
+2 & $13/100$ & $27/200$ & $5.52\cdot 10^{-3}$ \\
+3 & $27/200$ & $7/50$ & $3.79\cdot 10^{-3}$ \\
+4 & $7/50$ & $29/200$ & $2.08\cdot 10^{-3}$ \\
+5 & $29/200$ & $3/20$ & $5.81\cdot 10^{-4}$ \\
+6 & $3/20$ & $31/200$ & $4.64\cdot 10^{-6}$ \\
+7 & $31/200$ & $4/25$ & $8.11\cdot 10^{-6}$ \\
+8 & $4/25$ & $33/200$ & $6.54\cdot 10^{-4}$ \\
+9 & $33/200$ & $17/100$ & $1.98\cdot 10^{-3}$ \\
+10 & $17/100$ & $7/40$ & $3.66\cdot 10^{-3}$ \\
+11 & $7/40$ & $9/50$ & $5.58\cdot 10^{-3}$ \\
+12 & $9/50$ & $37/200$ & $7.68\cdot 10^{-3}$ \\
+13 & $37/200$ & $19/100$ & $1.04\cdot 10^{-2}$ \\
+14 & $19/100$ & $39/200$ & $1.32\cdot 10^{-2}$ \\
+15 & $39/200$ & $1/5$ & $1.61\cdot 10^{-2}$ \\
+16 & $1/5$ & $+\infty$ & $1.50\cdot 10^{-2}$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\subsection*{How the certificates were found}
+
+The certificates were found by \texttt{find\_certificates.py}, which is not part of the proof.
+For each cell it asks the interior-point solver Clarabel~\cite{clarabel2024} for multipliers with $Z_1, Z_2$ at least a margin times the identity (margins $10^{-7}$, $10^{-6}$, $10^{-8}$ and $10^{-9}$ are tried in turn), with the equality multipliers taken in the span of those combinations of the equalities that contain only moments occurring in $\cG_n$.
+It rounds the multipliers to fractions with denominator $2^{64}$ and repairs the rounding error exactly: each moment left with a nonzero coefficient occurs alone in some entry of $\cG_n$, and changing the corresponding entry of $Z_1$ removes it.
+A certificate is kept only if the exact check accepts it.
+The cover starts from the two end cells and a grid of two-sided cells and halves a cell whenever no certificate is found; the commands
+{\small
+\begin{verbatim}
+python3 find_certificates.py cover buckling 991/500 -3/100 3/10 1/100 buckling.json 4
+python3 find_certificates.py cover plate 2501/500 13/100 20/100 1/200 plate.json 4
+python3 pack_certificates.py buckling.json plate.json certificates.json.gz
+\end{verbatim}
+}
+\noindent have as initial grids exactly the cells of the file, so no cell of the file was halved.
+Because the solver works in floating point, a rerun can produce other multipliers; this does not matter, since only the exact checks decide.
+
+\section{What the relaxation gives: floating-point diagnostics}
+\label{sec:diagnostics}
+
+\emph{All numbers in this section are floating-point values from the certificate search or from the sanity check \texttt{known\_domains.py}. They explain the design of the cells; they are not proved statements, and the proof of Theorem~\ref{thm:main} does not use them.}
+
+\paragraph{Level one.}
+With the trial functions $xu$ and $yu$ alone and without the cell parameter $\kappa$, the same kind of system becomes infeasible, in the floating-point search, only above $t \approx 2.125$ for the buckling problem and $t \approx 5.640$ for the plate.
+Adding $(x^2 - y^2)u$ lowers the plate value to about $5.633$ and does not change the buckling value.
+These values are below the constants $2.5$ and $7.103$ of Hile and Yeh, whose arguments, like those of Payne, P\'olya and Weinberger, are built on trial functions of the form $x_i u$ (see~\cite[Section~3]{ashbaugh1999}).
+Within this relaxation, trial functions that are linear in the coordinates thus stop at about $2.125$ and $5.640$, and a bound below $2$ needs a trial function of second degree with an unknown overlap with $u$.
+We do not claim that $2.125$ or $5.640$ limits every argument built on the trial functions $x_i u$: the relaxation uses only finitely many moments and identities, and a stronger relaxation with the same trial functions might go lower.
+
+\paragraph{The radial trial function.}
+The function $(r^2 - k_0)u$ has an unknown overlap $\kappa - k_0$ with $u$, which is why it needs the cells.
+With it, the largest over the cells of the smallest $t$ that the search can certify is about $1.9813$ for the buckling problem and about $5.0011$ for the plate; the certified constants $1.982$ and $5.002$ lie just above.
+This is consistent with the small constants $c$ of the cells $[1/10, 11/100]$ and $[3/20, 31/200]$ in Table~\ref{tab:cells}.
+A larger Gram matrix (weights of degree $3$), the conditions $a(Pu, Pu) \ge \lambda_1 b(Pu, Pu)$, and the trial function $xyu$ did not lower these values by more than $0.004$ in the search.
+Further trial functions with unknown overlaps would need cells in more than one parameter; apart from $xyu$ they were not tried.
+
+\paragraph{The disk.}
+The program \texttt{known\_domains.py} computes the moments of the first eigenfunction of the disk by Gauss quadrature, with $\lambda_1 = L$.
+In a run for this manuscript, the equalities (E1)--(E5) hold up to $4\cdot 10^{-15}$ (buckling) and $4\cdot 10^{-13}$ (plate), the Gram matrix has smallest eigenvalue of order $-4\cdot 10^{-16}$ and $-4\cdot 10^{-15}$ (zero up to rounding), and the Rayleigh--Ritz matrix of a cell of half-width $1/1000$ around the disk's $\kappa$ is positive semidefinite at the disk's ratio (smallest eigenvalue $3.4\cdot 10^{-3}$ and $5.3\cdot 10^{-3}$) but not at the certified bound ($-2.7\cdot 10^{-2}$ and $-4.8\cdot 10^{-2}$), as it must be.
+The disk has $\kappa \approx 0.0596$ (buckling cell~10) and $\kappa \approx 0.1597$ (plate cell~7), and the ratios $1.79639$ and $4.33108$.
+With $j_{1,1} = 3.83170\ldots$ and $j_{2,1} = 5.13562\ldots$ we get $C_2 = j_{2,1}^2/j_{1,1}^2 = 1.796394\ldots$; this is the value $1.7964$ quoted in~\cite{dai2026buckling} and $1.796$ in~\cite{ashbaugh1999}, and $\rho_2 = 4.33108\ldots$ agrees with the value $4.3311$ of~\cite{ashbaugh1999}.
+
+\section{Prior work and comparison}
+\label{sec:prior}
+
+\subsection{Published bounds}
+
+Ashbaugh's survey~\cite[Section~3]{ashbaugh1999} collects the bounds of Table~\ref{tab:history}.
+Payne, P\'olya and Weinberger~\cite{payne1956} proved $\Lambda_2/\Lambda_1 < 3$ in the plane ($< 1 + 4/n$ in $\R^n$), and their gap inequality gives $\Gamma_2/\Gamma_1 \le (1 + 4/n)^2$~\cite[(3.58), (3.59), (3.65)]{ashbaugh1999}.
+Hile and Yeh~\cite{hileyeh1984} obtained $\Lambda_2/\Lambda_1 \le (n^2 + 8n + 20)/(n + 2)^2$, which is $2.5$ in the plane, and $\Gamma_2/\Gamma_1 < 7.103$ in the plane ($4.792$ in $\R^3$); in Ashbaugh's formulation the plate constant is the root larger than $1$ of $(x - 1)^3 = 512x/(n^2(n + 2))$~\cite[(3.60), (3.61), (3.66)]{ashbaugh1999}.
+We read the statements of Hile and Yeh in a text extracted from the scanned paper: its abstract states both planar constants, Corollary~1 gives $7.103$ and Theorem~6 gives $(m^2 + 8m + 20)/(m + 2)^2$.
+The values for the disk, $1.796$ and $4.3311$, and the conjectures that the ball maximizes both ratios are in~\cite[Section~3 and (4.6), (4.8)]{ashbaugh1999}.
+
+Later work gives universal inequalities for many eigenvalues at once.
+Jost, Li-Jost, Wang and Xia~\cite[Theorem~4.2 of the arXiv version]{jost2011} proved $\sum_{i=1}^n\Lambda_{i+1} + 4(\Lambda_2 - \Lambda_1)/(n + 4) \le (n + 4)\Lambda_1$, which with $\Lambda_{i+1} \ge \Lambda_2$ gives the constant of Hile and Yeh again; their Theorem~4.1 with $l = 2$ and $n = 2$ gives $\Gamma_2/\Gamma_1 \le 10.6$ with $\Gamma_3 \ge \Gamma_2$ (our arithmetic).
+The inequality $\sum_{i=1}^n\Lambda_{i+1} \le (n + 4)\Lambda_1$ of Ashbaugh~\cite[(3.62)]{ashbaugh1999}, see also~\cite{ashbaugh2004}, gives only $\Lambda_2/\Lambda_1 \le 3$ in the plane.
+Cheng and Yang proved universal bounds for the buckling problem~\cite{chengyang2006buckling} and later improved them~\cite{chengyang2012}; Dai, Sun and Zhang~\cite[Section~1]{dai2026buckling} derive from the improved inequality the bound $\Lambda_2/\Lambda_1 \le 1 + 4(d + 4/3)/d^2$, which is $13/3$ for $d = 2$, and state that these later inequalities ``do not supersede the Hile--Yeh estimate''.
+For the plate, the inequality of Cheng and Yang~\cite{chengyang2006plate}, as stated in its abstract, gives for $k = 1$ and $n = 2$ the bound $\Gamma_2 - \Gamma_1 \le \sqrt 8\,(\Gamma_1(\Gamma_2 - \Gamma_1))^{1/2}$, that is $\Gamma_2/\Gamma_1 \le 9$ (our arithmetic).
+Jin, Pu, Wei and He~\cite{jin2024} and He and Jin~\cite{hejin2025} prove further universal inequalities, and Wang and Xia~\cite{wangxia2011} also study inequalities for the clamped plate eigenvalues.
+The abstracts of~\cite{jin2024} and~\cite{hejin2025} announce inequalities that relate the $(k+1)$-th eigenvalue to the first $k$ and state no constant for $\Gamma_2/\Gamma_1$ or $\Lambda_2/\Lambda_1$; the second plate preprint of Dai, Sun and Zhang~\cite{dai2026plate} says that~\cite{chengyang2006plate,jin2024} do not provide the constant $\rho_d$.
+
+\subsection{The counterexamples of Dai, Sun and Zhang}
+
+In two preprints of November 2026~\cite{dai2026buckling,dai2026plate}, Dai, Sun and Zhang construct, in every dimension $d \ge 2$, smooth bounded connected domains with finitely many small holes (in the plane, a disk from which finitely many pairs of small disks are removed) whose ratio exceeds the value for the ball, first for $\Lambda_2/\Lambda_1$ and then for $\Gamma_2/\Gamma_1$.
+For the buckling problem their Remark~6.1(i) states $C_d < S_d \le (d^2 + 8d + 20)/(d + 2)^2$ and asks for the exact value of $S_d$; Theorem~\ref{thm:main} gives $S_2 \le 1.982$.
+The plate preprint contains no upper bound; its first open question asks whether the ratio is bounded above and whether the supremum is attained.
+The ratio is bounded by the classical results above, and Theorem~\ref{thm:main} gives $P_2 \le 5.002$; we do not know whether the supremum is attained.
+
+\subsection{What was read}
+
+We read the arXiv source of Ashbaugh's survey~\cite{ashbaugh1999}, both preprints of Dai, Sun and Zhang (version~2), the arXiv version of~\cite{jost2011}, a text extracted from the scan of~\cite{hileyeh1984}, and the abstracts of~\cite{chengyang2006plate,jin2024,hejin2025}.
+We did not read the full texts of~\cite{payne1956,ashbaugh2004,chengyang2006buckling,chengyang2012,chengyang2006plate,wangxia2011,jin2024,hejin2025}; for~\cite{wangxia2011} we saw only the bibliographic data.
+For the buckling problem, the first preprint of Dai, Sun and Zhang (November 2026) uses $2.5$ as the known upper bound in the plane and states that the later inequalities do not supersede it.
+For the plate, we found no source later than Ashbaugh's survey that states that $7.103$ is the best published planar constant, and the plate preprint of Dai, Sun and Zhang quotes no upper bound.
+On 3 December 2026 we read the titles of the works that cite~\cite{hileyeh1984} and~\cite{ashbaugh2004} in the citation databases OpenAlex and Semantic Scholar, and searched the arXiv for papers from October to December 2026 on buckling, clamped plate and biharmonic eigenvalues and on semidefinite certificates for eigenvalue inequalities; the last two searches were made with the help of another language model.
+We found no better planar constant for either ratio and no use of semidefinite programming for these ratios, apart from the two preprints of Dai, Sun and Zhang.
+A search cannot prove that no better bound has been published; a better constant in one of the papers not read in full would change Table~\ref{tab:history} but not Theorem~\ref{thm:main}.
+
+\subsection{Limits of the method}
+
+The bounds are what this relaxation gives with four trial functions and one cell parameter; Section~\ref{sec:diagnostics} indicates that they are close to its floating-point limits, and they are far from the disk values.
+The identities of Section~\ref{sec:moments} and the normal form use two coordinates, and the argument is written for the plane only.
+
+\section{Verification and reproducibility}
+\label{sec:reproducibility}
+
+\subsection{Ancillary files and repository}
+
+The ancillary directory \texttt{anc/} of this submission contains the uncompressed certificate file and the five Python programs of the proof, all at the top level and without nested archives (Table~\ref{tab:anc}).
+The programs use only the Python standard library.
+The same files, with the certificates compressed as \texttt{certificates.json.gz}, are in the public repository
+\begin{center}
+\url{https://github.com/tomato414941/truth-mines}
+\end{center}
+under \nolinkurl{experiments/buckling-plate-eigenvalue-ratio-bounds}, at commit
+\begin{center}
+\texttt{b1af94d39838e39119c3044a0d65557fdd409a8f}.
+\end{center}
+There, \texttt{certificates.json.gz} has $135{,}547$ bytes and SHA-256 digest
+\begin{center}
+\texttt{dc3214240c5d3e08d3473bc95bedb6f3e55ad78f6ee33953b5587d70526c1f31},
+\end{center}
+and it decompresses to \texttt{certificates.json} with $658{,}948$ bytes ($643.5$~KiB).
+The repository directory also holds the search program \texttt{find\_certificates.py}, \texttt{pack\_certificates.py}, the floating-point sanity check \texttt{known\_domains.py}, the tests, the proof notes \texttt{README.md}, and the literature notes \texttt{literature-notes.md} and \texttt{prior-work.md}; none of these is needed for the proof.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Ancillary files, their sizes in bytes and their SHA-256 digests at the pinned commit. The file \texttt{certificates.json} is the decompressed \texttt{certificates.json.gz} of the repository.}
+\label{tab:anc}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+File & Bytes & SHA-256 \\
+\midrule
+\nolinkurl{anc/certificates.json} & $658{,}948$ & \texttt{807fade89d984b0997053bc6d657ffb8971fffb19fc564d8cacab869d7f2029f} \\
+\nolinkurl{anc/verify_bounds.py} & $5{,}200$ & \texttt{78f06c3cce71ad1cf4b77e8c4e26f284a60e3789e5cea03e199aadca67ee559d} \\
+\nolinkurl{anc/ratio_system.py} & $5{,}985$ & \texttt{dc8f3cbf16b13b8c64c269e54e05f8f2c33f53352f4149eaa19d7d24a92cf352} \\
+\nolinkurl{anc/moment_forms.py} & $4{,}635$ & \texttt{c329c17af3a27d95116b02716575c128bbfbd904188f2e0e4bdccdca5a997fc9} \\
+\nolinkurl{anc/exact_check.py} & $3{,}051$ & \texttt{0562d49d9bd6a6bef21da7660053e732156342aaf4c31b8446c514c482a99cff} \\
+\nolinkurl{anc/independent_verify.py} & $12{,}090$ & \texttt{ba415469ba65e82c885151c08e27a5f7884ac3e4ed6114e330cb12129a11f0a7} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Commands}
+
+From the root of the unpacked submission run
+{\small
+\begin{verbatim}
+python3 -B -O anc/verify_bounds.py anc/certificates.json
+python3 -B -O anc/independent_verify.py anc/certificates.json
+\end{verbatim}
+}
+\noindent The first prints
+{\small
+\begin{verbatim}
+buckling: 35 cells checked
+buckling: lambda_2/lambda_1 <= 991/500 = 1.982000 on every nonempty
+    bounded open set of the plane
+plate: 16 cells checked
+plate: lambda_2/lambda_1 <= 2501/500 = 5.002000 on every nonempty
+    bounded open set of the plane
+\end{verbatim}
+}
+\noindent and the second
+{\small
+\begin{verbatim}
+buckling: 35 cells checked
+buckling: lambda_2/lambda_1 <= 991/500 on every nonempty bounded
+    open set of the plane
+plate: 16 cells checked
+plate: lambda_2/lambda_1 <= 2501/500 on every nonempty bounded
+    open set of the plane
+\end{verbatim}
+}
+\noindent (each program prints the wrapped lines as one line).
+Both exit with status~$0$ on success and with a nonzero status and a reason on any failure.
+No check is an \texttt{assert} statement, so \texttt{-O} disables none of them; \texttt{-B} keeps Python from writing \texttt{\_\_pycache\_\_} into \texttt{anc/}.
+On Python~3.12.3 each run takes a few seconds on one core.
+The second program accepts only $L = 15$ and $100$ and values $1 < t \le 991/500$ and $1 < t \le 2501/500$, so a file for a weaker bound cannot pass it.
+
+The two verifiers share no code.
+\texttt{verify\_bounds.py} uses \texttt{ratio\_system.py} (the cell systems of Definition~\ref{def:system}), \texttt{moment\_forms.py} (the exact algebra of moments and the identities of Lemmas~\ref{lem:divergence} and~\ref{lem:null}) and \texttt{exact\_check.py} (Definition~\ref{def:certificate} and Lemma~\ref{lem:pivot}), $462$ lines in all; \texttt{independent\_verify.py} has $335$ lines.
+
+\subsection{Negative controls and tests}
+
+For this manuscript we re-ran both verifiers from the pinned commit in the layout of \texttt{anc/}, with the outputs above, and two negative controls.
+Changing the buckling value of \texttt{t} from \texttt{991/500} to \texttt{99/50} in a copy of the file makes both programs reject it at the first cell (``the combination depends on the moments''; ``certificate has a nonzero moment coefficient'').
+Deleting the plate cell $[33/200, 17/100]$ makes both reject the cover (``the cells leave a gap above 33/200''; ``cover has a gap between 33/200 and 17/100'').
+The test suite of the repository directory, $29$ tests in all, passed (Python~3.12.3, pytest~9.2.0, NumPy~2.5.5, SciPy~1.18.1, Clarabel~0.11.1).
+It checks among other things that every identity of Lemmas~\ref{lem:divergence} and~\ref{lem:null} vanishes exactly on a polynomial that vanishes to second order on the boundary of a square, that the Gram and Rayleigh--Ritz entries equal the integrals they stand for on such a function, that the verifier rejects a gap between cells, a changed matrix entry, a negative multiplier, a matrix that is not positive definite, a wider cell, a larger bound, JSON numbers, repeated keys and missing or unknown keys, and that the disk satisfies the system at its own ratio but not at the certified bound.
+
+\subsection{Trust boundary}
+
+\begin{enumerate}
+\item \emph{Analytic part.} Sections~\ref{sec:setting}--\ref{sec:certificates} are proved in this paper, apart from standard facts cited in the proofs (the Rellich--Kondrachov theorem, the spectral theorem for compact self-adjoint operators, Sylvester's criterion). No published eigenvalue inequality is used.
+\item \emph{Computation.} Proposition~\ref{prop:computation} rests on the Python interpreter and on the correctness of either of two programs: \texttt{verify\_bounds.py} with its three modules, or \texttt{independent\_verify.py}. All decisions use exact rational arithmetic (\texttt{fractions.Fraction} and Python integers); no floating-point number enters a check, and \texttt{ratio\_system.py} refuses floating-point input.
+\item \emph{Not needed.} The search, the floating-point diagnostics of Section~\ref{sec:diagnostics} and the tests are not part of the proof.
+\item \emph{Formalization.} The proof is computer-assisted with exact rational certificates. It is not formalized in Lean or another interactive proof assistant, and no person other than the reviewers listed below has checked it.
+\end{enumerate}
+
+\subsection{AI assistance disclosure}
+\label{sec:ai}
+
+In accordance with Hexagon's transparency norms, we record the role of AI tools in this work.
+The human contributor directed the research program, approved the release scope, and takes responsibility for the submission.
+An agent running Claude Fable~5.2 developed the relaxation, the certificate search, the exact checker (\texttt{verify\_bounds.py}, \texttt{ratio\_system.py}, \texttt{moment\_forms.py}, \texttt{exact\_check.py}), the certificates, the proof notes on which Sections~\ref{sec:normal}--\ref{sec:certificates} are based, and the literature notes; a helper agent running a Claude Sonnet model made two of the literature searches.
+A reviewing agent running \texttt{gpt-6.2-sol} (reasoning effort high) wrote \texttt{independent\_verify.py} from the written description of the proof and the file format, without importing the other modules; it reports that it consulted the other modules and the certificate file on three points of the format that the description then left open (which functions the buckling end cells leave out, the order and sign of the exchanged identities~\eqref{eq:null2}, and the shape of \texttt{nu}), so the second verifier is not a clean-room implementation in the strict sense.
+That agent compared the $43{,}082$ constraint forms built by its code and by \texttt{ratio\_system.py} for all cells and found them equal, made twelve damaged copies of the certificate file, all rejected by both verifiers (the first verifier accepted three of them before its reader was made strict; those three held the same numbers as the true file), and found no gap in the proof.
+Gemini~4 Neon (medium effort) reviewed the proof and the code by reading alone and found no gap.
+Both reviews concerned an earlier state of the directory; the changes made after them (the strict reader, exact numbers only in \texttt{ratio\_system.py}, wording, and the cover test as a separate function with tests) were not sent back to the reviewers, although \texttt{gpt-6.2-sol} ran both verifiers again on the final certificate file.
+Claude Opus~5.5 drafted this manuscript and its bibliography, re-ran both verifiers in the layout of \texttt{anc/}, the negative controls and the test suite, recomputed every number of Tables~\ref{tab:sizes} and~\ref{tab:cells} from the certificate file, and checked the bibliography against Crossref, arXiv and OpenAlex metadata.
+No audit of this manuscript by a second model and no independent human peer review has been performed yet.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
