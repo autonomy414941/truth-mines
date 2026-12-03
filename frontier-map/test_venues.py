@@ -2,6 +2,7 @@ import base64
 import datetime
 import json
 import subprocess
+import urllib.parse
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -1148,6 +1149,51 @@ class OmaExpansionAndLandscapeTests(unittest.TestCase):
             self.assertIn("https://palomar-registry.org/entry.html?id=PALOMAR-2026-10-09-000003", item["extra_urls"])
             self.assertIn("https://github.com/QuanyuTang/polya-dirichlet-palomar", item["extra_urls"])
             self.assertIn("https://arxiv.org/abs/2610.13139", item["extra_urls"])
+
+    def test_datacite_query_expands_diacritic_names_in_or_groups(self):
+        seen_urls: list[str] = []
+
+        def fake_http(url, _headers, _timeout):
+            seen_urls.append(url)
+            return venues.HttpResponse(
+                200,
+                json.dumps(
+                    {
+                        "data": [
+                            {
+                                "id": "10.48550/arxiv.2610.19455",
+                                "attributes": {
+                                    "created": "2026-10-15T02:38:58Z",
+                                    "titles": [
+                                        {
+                                            "title": "New Qualitative and Quantitative Estimates for Neumann Eigenvalues toward Pólya's Conjecture"
+                                        }
+                                    ],
+                                    "descriptions": [
+                                        {
+                                            "description": "We introduce the Enhanced Neumann Pólya inequality."
+                                        }
+                                    ],
+                                },
+                            }
+                        ]
+                    }
+                ),
+            )
+
+        res = venues.fetch_arxiv_drift(
+            '"Polya\'s conjecture" Neumann',
+            "2026-09-24",
+            http_get=fake_http,
+        )
+        self.assertEqual(res.status, "ok")
+        self.assertEqual(len(res.items), 1)
+        self.assertEqual(res.items[0]["url"], "https://arxiv.org/abs/2610.19455")
+        self.assertEqual(len(seen_urls), 1)
+        qs = urllib.parse.parse_qs(urllib.parse.urlparse(seen_urls[0]).query)
+        self.assertIn("pólya's conjecture", qs["query"][0])
+        self.assertIn("polya's conjecture", qs["query"][0])
+        self.assertIn(" OR ", qs["query"][0])
 
 
 if __name__ == "__main__":

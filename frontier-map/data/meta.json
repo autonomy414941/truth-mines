@@ -221,8 +221,8 @@
       "url": "https://github.com/lefttosolve2/open-math-agents"
     }
   ],
-  "generated_at": "2026-12-03T08:55:35Z",
-  "mode": "ours-only",
+  "generated_at": "2026-12-03T09:11:29Z",
+  "mode": "drift-only",
   "recall": {
     "cases": [
       {
@@ -4973,6 +4973,12 @@
         "detail": "OpenAlex HTTP 429",
         "status": "fallback"
       },
+      "drift_palomar": {
+        "backend": "palomar",
+        "checked_at": "2026-12-03",
+        "detail": "",
+        "status": "ok"
+      },
       "drift_zenodo": {
         "backend": "zenodo",
         "checked_at": "2026-12-03",
@@ -5007,7 +5013,7 @@
     "venue_health_summary": {
       "degraded": 1,
       "fallback": 1,
-      "ok": 9
+      "ok": 10
     }
   },
   "totals": {
@@ -5030,9 +5036,9 @@
       "settled": 24
     },
     "drift": {
-      "current": 1074,
-      "moved": 119,
-      "unchecked": 3592
+      "current": 1070,
+      "moved": 125,
+      "unchecked": 3590
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -5048,7 +5054,7 @@
       "mathse": 448,
       "oma": 2339,
       "opg": 315,
-      "truth_mines": 217,
+      "truth_mines": 218,
       "wikipedia": 381
     },
     "own_mentions": 1506,
@@ -5070,8 +5076,8 @@
     "truth_mines_questions": 174,
     "truth_mines_settled": 120,
     "verification": {
-      "certificate": 77,
-      "lean": 421,
+      "certificate": 78,
+      "lean": 420,
       "none": 3618,
       "paper": 657,
       "unverified": 12

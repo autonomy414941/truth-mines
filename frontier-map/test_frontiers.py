@@ -776,6 +776,129 @@ class UnifiedProblemsAndDriftTests(unittest.TestCase):
             self.assertEqual(offline["polya-eigenvalue-conjecture"]["drift"], "moved")
             self.assertIn("2610.05146", offline["polya-eigenvalue-conjecture"]["drift_note"])
 
+    def test_drift_circuit_breaker_trips_after_consecutive_failures_and_preserves_prior(self):
+        with TemporaryDirectory() as tmp:
+            curated = Path(tmp) / "curated.csv"
+            rows = [
+                _sample_curated_row(
+                    id=f"prob-{i}",
+                    title=f"Problem {i}",
+                    field="math.CO",
+                    evidence_date="2026-01-01",
+                    source_url=f"https://arxiv.org/abs/2601.0000{i}",
+                    watch_query=f'"Problem {i}"',
+                )
+                for i in range(1, 6)
+            ]
+            _write_curated(curated, rows)
+            entries = frontiers.load_curated_problems(curated)
+            now = datetime.datetime(2026, 12, 3, 12, 0, tzinfo=datetime.timezone.utc)
+            health: dict[str, dict[str, str]] = {}
+            bad_calls = 0
+            good_calls = 0
+
+            def broken_zenodo(_query, _since):
+                nonlocal bad_calls
+                bad_calls += 1
+                return venues.VenueFetchResult(status="error", backend="zenodo", items=[], error="timeout")
+
+            def healthy_palomar(query, _since):
+                nonlocal good_calls
+                good_calls += 1
+                if "Problem 4" in query:
+                    return venues.VenueFetchResult(
+                        status="ok",
+                        backend="palomar",
+                        items=[
+                            {
+                                "venue": "palomar",
+                                "title": "Problem 4 proved in Lean 4",
+                                "url": "https://palomar-registry.org/entry?id=PALOMAR-2026-12-01-000004&version=1",
+                                "date": "2026-12-01",
+                                "extra_urls": [],
+                            }
+                        ],
+                    )
+                return venues.VenueFetchResult(status="ok", backend="palomar", items=[])
+
+            prior = [
+                {
+                    "id": "prob-5",
+                    "drift": "moved",
+                    "drift_hits": "1",
+                    "drift_checked_at": "2026-11-30T00:00:00Z",
+                    "drift_note": "2026-11-29: Prior Problem 5 paper [https://arxiv.org/abs/2611.99999]",
+                }
+            ]
+            drift = frontiers.check_curated_drift(
+                entries,
+                run_live=True,
+                previous_problems=prior,
+                zenodo_fetcher=broken_zenodo,
+                palomar_fetcher=healthy_palomar,
+                venue_health_out=health,
+                max_consecutive_failures=3,
+                now=now,
+            )
+            self.assertEqual(bad_calls, 3)
+            self.assertEqual(good_calls, 5)
+            self.assertEqual(health["drift_zenodo"]["status"], "error")
+            self.assertEqual(health["drift_palomar"]["status"], "ok")
+            self.assertEqual(drift["prob-4"]["drift"], "moved")
+            self.assertIn("PALOMAR-2026-12-01-000004", drift["prob-4"]["drift_note"])
+            self.assertEqual(drift["prob-5"]["drift"], "moved")
+            self.assertIn("2611.99999", drift["prob-5"]["drift_note"])
+
+    def test_curated_drift_recall_regression_against_real_curated_csv(self):
+        by_id = {e.id: e for e in frontiers.load_curated_problems(HERE / "curated.csv")}
+        cases = (
+            ("polya-eigenvalue-conjecture", "Pólya's conjecture for Neumann eigenvalues of annuli", ""),
+            (
+                "polya-eigenvalue-conjecture",
+                "New Qualitative and Quantitative Estimates for Neumann Eigenvalues toward Pólya's Conjecture",
+                "",
+            ),
+            (
+                "polya-eigenvalue-conjecture",
+                "Strict Dirichlet Pólya inequality on simply connected planar domains",
+                "",
+            ),
+            (
+                "polya-eigenvalue-conjecture",
+                "Strict Neumann Polya inequality on simply connected planar domains",
+                "",
+            ),
+            ("fuglede-conjecture-1d", "Spectral unions of four intervals tile the real line", ""),
+            (
+                "fuglede-conjecture-1d",
+                "Fuglede's conjecture holds on Z_{p^a q^b}",
+                "We prove Fuglede's conjecture on cyclic groups of order p^a q^b.",
+            ),
+            ("fuglede-conjecture-1d", "Fuglede's Conjecture for Cyclic Groups of Square-free Order", ""),
+            (
+                "wilf-numerical-semigroup",
+                "A Lean 4 proof of Wilf’s conjecture for embedding dimension four",
+                "",
+            ),
+            (
+                "cerny-conjecture",
+                "The Černý (1969) conjecture holds for quasi-Eulerian automata of degree one",
+                "Reset threshold bound for synchronizing automata.",
+            ),
+        )
+        for problem_id, title, abstract in cases:
+            entry = by_id[problem_id]
+            phrases = frontiers.parse_semicolon_tokens(entry.watch_query)
+            self.assertTrue(
+                any(venues.query_matches_text(p, title, abstract) for p in phrases),
+                msg=f"{problem_id} watch_query {entry.watch_query!r} missed {title!r}",
+            )
+        polya_phrases = frontiers.parse_semicolon_tokens(by_id["polya-eigenvalue-conjecture"].watch_query)
+        self.assertTrue(
+            any("pólya" in venues._format_datacite_phrase_query(p) for p in polya_phrases),
+            msg="DataCite phrase query for polya-eigenvalue-conjecture did not expand accented Pólya",
+        )
+
     def test_compute_catalog_local_drift_handles_settled_flips_mentions_and_coverage(self):
         catalog_rows = [
             {

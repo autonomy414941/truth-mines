@@ -1,6 +1,7 @@
 """Curated frontier catalog, alias deduplication, and drift detection."""
 from __future__ import annotations
 
+import concurrent.futures
 import csv
 import dataclasses
 import datetime
@@ -73,6 +74,7 @@ ATTENTIONS = ("quiet", "active", "crowded", "ours", "dead_end")
 DRIFT_STATES = ("current", "moved", "unchecked")
 
 ARXIV_REQUEST_PAUSE = 3.1
+VENUE_CONSECUTIVE_FAILURE_LIMIT = 3
 ARXIV_ATOM_NS = {"atom": "http://www.w3.org/2005/Atom"}
 USER_AGENT = "truth-mines-frontier-map/2.0"
 UPSTREAM_FC_URL = "https://github.com/google-deepmind/formal-conjectures"
@@ -1067,6 +1069,7 @@ def check_curated_drift(
     venue_health_out: dict[str, dict[str, str]] | None = None,
     sleep: Callable[[float], None] | None = None,
     arxiv_pause: float = ARXIV_REQUEST_PAUSE,
+    max_consecutive_failures: int = VENUE_CONSECUTIVE_FAILURE_LIMIT,
     now: datetime.datetime | None = None,
 ) -> dict[str, dict[str, str]]:
     """Evaluate drift state for every curated problem, skipping external calls for settled rows."""
@@ -1131,11 +1134,13 @@ def check_curated_drift(
 
     wait = sleep if sleep is not None else ((lambda _s: None) if any_custom else time.sleep)
     effective_arxiv_pause = arxiv_pause if (sleep is not None or arxiv_fetcher is not None) else 0.25
-    arxiv_calls = 0
 
     settled_results: dict[str, dict[str, str]] = {}
     pending_by_id: dict[str, _EntryDriftContext] = {}
     hits_by_id: dict[str, list[DriftHit]] = {}
+    live_meta: list[
+        tuple[CuratedProblem, dict[str, str], tuple[str, ...], list[DriftHit], DriftHit | None, bool]
+    ] = []
 
     for entry in entries:
         prior_state = _extract_valid_prior(prior_by_id.get(entry.id), entry)
@@ -1194,53 +1199,104 @@ def check_curated_drift(
         candidate_hits = list(local_raw)
         if fc_open_prs:
             candidate_hits.extend(match_formal_conjectures_prs(entry, fc_open_prs))
-        any_venue_failed = fc_prs_failed
+        live_meta.append((entry, prior_state, phrases, candidate_hits, valid_prior_hit, prior_was_evicted))
 
-        for phrase in phrases:
-            for venue_name, fetcher in active_venues:
-                if venue_name == "arxiv":
-                    if arxiv_calls > 0 and effective_arxiv_pause > 0:
+    if run_live and live_meta:
+        live_tasks = [
+            (entry.id, phrase, entry.evidence_date)
+            for entry, _prior, phrases, _cand, _vprior, _ev in live_meta
+            for phrase in phrases
+        ]
+
+        def _run_venue_batch(
+            venue_name: str,
+            fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult],
+        ) -> tuple[dict[str, list[DriftHit]], set[str], list[tuple[str, str, str]]]:
+            venue_hits: dict[str, list[DriftHit]] = {}
+            failed_entries: set[str] = set()
+            health_events: list[tuple[str, str, str]] = []
+            consecutive_failures = 0
+            venue_calls = 0
+            prev_took_network = False
+
+            for idx, (entry_id, phrase, evidence_date) in enumerate(live_tasks):
+                if max_consecutive_failures > 0 and consecutive_failures >= max_consecutive_failures:
+                    for rem_entry_id, _rem_phrase, _rem_date in live_tasks[idx:]:
+                        failed_entries.add(rem_entry_id)
+                    break
+                if venue_name == "arxiv" and venue_calls > 0 and effective_arxiv_pause > 0:
+                    if sleep is not None or prev_took_network:
                         wait(effective_arxiv_pause)
-                    arxiv_calls += 1
+                venue_calls += 1
+                t0 = time.monotonic()
                 try:
-                    raw_res = fetcher(phrase, entry.evidence_date)
+                    raw_res = fetcher(phrase, evidence_date)
                 except Exception as exc:
-                    any_venue_failed = True
-                    _record_venue_health(venue_health_out, f"drift_{venue_name}", "error", venue_name, str(exc))
+                    prev_took_network = (time.monotonic() - t0) > 0.05
+                    consecutive_failures += 1
+                    failed_entries.add(entry_id)
+                    health_events.append(("error", venue_name, str(exc)))
                     continue
+                prev_took_network = (time.monotonic() - t0) > 0.05
 
                 if isinstance(raw_res, VenueFetchResult):
-                    _record_venue_health(
-                        venue_health_out,
-                        f"drift_{venue_name}",
-                        raw_res.status,
-                        raw_res.backend,
-                        raw_res.error,
-                    )
+                    health_events.append((raw_res.status, raw_res.backend, raw_res.error))
                     if raw_res.status in ("ok", "fallback_ok"):
-                        candidate_hits.extend(_items_to_drift_hits(raw_res.items))
+                        consecutive_failures = 0
+                        venue_hits.setdefault(entry_id, []).extend(_items_to_drift_hits(raw_res.items))
                     else:
-                        any_venue_failed = True
+                        consecutive_failures += 1
+                        failed_entries.add(entry_id)
                 else:
-                    _record_venue_health(venue_health_out, f"drift_{venue_name}", "ok", venue_name)
-                    candidate_hits.extend(_items_to_drift_hits(raw_res))
+                    consecutive_failures = 0
+                    health_events.append(("ok", venue_name, ""))
+                    venue_hits.setdefault(entry_id, []).extend(_items_to_drift_hits(raw_res))
 
-        unique_hits = _filter_and_dedupe_hits(candidate_hits, entry)
-        batch_hits = list(unique_hits)
-        if any_venue_failed and valid_prior_hit is not None:
-            prior_key = _hit_dedupe_key(valid_prior_hit)
-            if all(_hit_dedupe_key(h) != prior_key for h in batch_hits):
-                batch_hits.append(valid_prior_hit)
-        hits_by_id[entry.id] = batch_hits
-        pending_by_id[entry.id] = _EntryDriftContext(
-            entry=entry,
-            prior_state=prior_state,
-            primary_hits=unique_hits,
-            valid_prior_hit=valid_prior_hit,
-            prior_was_evicted=prior_was_evicted,
-            any_venue_failed=any_venue_failed,
-            phrases=phrases,
-        )
+            return venue_hits, failed_entries, health_events
+
+        batch_outputs: list[tuple[str, dict[str, list[DriftHit]], set[str], list[tuple[str, str, str]]]] = []
+        if not any_custom and len(active_venues) > 1:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=len(active_venues)) as pool:
+                futures = [
+                    (vname, pool.submit(_run_venue_batch, vname, vfn))
+                    for vname, vfn in active_venues
+                ]
+                for vname, fut in futures:
+                    vhits, vfail, vhealth = fut.result()
+                    batch_outputs.append((vname, vhits, vfail, vhealth))
+        else:
+            for vname, vfn in active_venues:
+                vhits, vfail, vhealth = _run_venue_batch(vname, vfn)
+                batch_outputs.append((vname, vhits, vfail, vhealth))
+
+        merged_hits: dict[str, list[DriftHit]] = {}
+        failed_by_entry: set[str] = set()
+        for vname, vhits, vfail, vhealth in batch_outputs:
+            for eid, items in vhits.items():
+                merged_hits.setdefault(eid, []).extend(items)
+            failed_by_entry.update(vfail)
+            for status, backend, err in vhealth:
+                _record_venue_health(venue_health_out, f"drift_{vname}", status, backend, err)
+
+        for entry, prior_state, phrases, candidate_hits, valid_prior_hit, prior_was_evicted in live_meta:
+            candidate_hits.extend(merged_hits.get(entry.id, ()))
+            any_venue_failed = fc_prs_failed or (entry.id in failed_by_entry)
+            unique_hits = _filter_and_dedupe_hits(candidate_hits, entry)
+            batch_hits = list(unique_hits)
+            if any_venue_failed and valid_prior_hit is not None:
+                prior_key = _hit_dedupe_key(valid_prior_hit)
+                if all(_hit_dedupe_key(h) != prior_key for h in batch_hits):
+                    batch_hits.append(valid_prior_hit)
+            hits_by_id[entry.id] = batch_hits
+            pending_by_id[entry.id] = _EntryDriftContext(
+                entry=entry,
+                prior_state=prior_state,
+                primary_hits=unique_hits,
+                valid_prior_hit=valid_prior_hit,
+                prior_was_evicted=prior_was_evicted,
+                any_venue_failed=any_venue_failed,
+                phrases=phrases,
+            )
 
     filtered_hits_by_id = _suppress_omnibus_fanout(hits_by_id, entries_by_id)
 
@@ -1321,12 +1377,20 @@ def check_curated_drift(
                 "drift_note": format_drift_note(newest.date, newest.title, newest.url),
             }
         elif ctx.any_venue_failed:
-            results[entry.id] = {
-                "drift": "unchecked",
-                "drift_hits": "0" if evicted else prior_state["drift_hits"],
-                "drift_checked_at": now_iso,
-                "drift_note": "" if evicted else prior_state["drift_note"],
-            }
+            if prior_survived:
+                results[entry.id] = {
+                    "drift": "moved",
+                    "drift_hits": prior_state["drift_hits"],
+                    "drift_checked_at": now_iso,
+                    "drift_note": prior_state["drift_note"],
+                }
+            else:
+                results[entry.id] = {
+                    "drift": "unchecked",
+                    "drift_hits": "0",
+                    "drift_checked_at": now_iso,
+                    "drift_note": "",
+                }
         elif not ctx.phrases:
             results[entry.id] = {
                 "drift": "unchecked",

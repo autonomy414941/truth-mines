@@ -235,6 +235,32 @@ _FOLD_CHAR_MAP = str.maketrans(
         "\u0152": "oe",
     }
 )
+_ASCII_TO_DIACRITIC_NAMES: dict[str, str] = {
+    "polya": "p\u00f3lya",
+    "erdos": "erd\u0151s",
+    "cerny": "\u010dern\u00fd",
+    "toth": "t\u00f3th",
+    "lovasz": "lov\u00e1sz",
+    "krzyz": "krzy\u017c",
+    "haggkvist": "h\u00e4ggkvist",
+    "broue": "brou\u00e9",
+    "mobius": "m\u00f6bius",
+    "turan": "tur\u00e1n",
+    "szemeredi": "szemer\u00e9di",
+    "bollobas": "bollob\u00e1s",
+    "kroger": "kr\u00f6ger",
+    "laba": "\u0142aba",
+    "grunbaum": "gr\u00fcnbaum",
+    "furedi": "f\u00fcredi",
+    "sarkozy": "s\u00e1rk\u00f6zy",
+    "szego": "szeg\u0151",
+}
+_ASCII_DIACRITIC_RE = re.compile(
+    r"\b(" + "|".join(sorted(_ASCII_TO_DIACRITIC_NAMES, key=len, reverse=True)) + r")(?='s\b|\b)",
+    re.I,
+)
+OPENALEX_RATE_LIMIT_BACKOFF_SECONDS = 300.0
+_OPENALEX_BACKOFF_UNTIL = 0.0
 _SELF_ZENODO_DOI_RE = re.compile(
     rf"(?:10\.5281/zenodo\.|zenodo\.org/records?/){re.escape(TRUTH_MINES_ZENODO_CONCEPT_ID)}(?![0-9])",
     re.I,
@@ -529,19 +555,41 @@ def _format_arxiv_atom_query(phrase: str) -> str:
     return " ".join(parts)
 
 
+def _expand_diacritic_variant(text: str) -> str | None:
+    def _repl(match: re.Match[str]) -> str:
+        return _ASCII_TO_DIACRITIC_NAMES[match.group(1).lower()]
+
+    expanded, count = _ASCII_DIACRITIC_RE.subn(_repl, text)
+    return expanded if count > 0 and expanded != text else None
+
+
 def _format_datacite_phrase_query(query: str) -> str:
     cleaned = _clean_text(query)
     phrases, tokens = _extract_query_parts(cleaned)
-    terms = [f'"{p.replace(chr(34), "")}"' for p in phrases]
+    terms: list[str] = []
+    for p in phrases:
+        clean_p = p.replace('"', "")
+        alt_p = _expand_diacritic_variant(clean_p)
+        if alt_p:
+            terms.append(f'("{clean_p}" OR "{alt_p}")')
+        else:
+            terms.append(f'"{clean_p}"')
     for tok in tokens:
         escaped = tok.replace("\\", "\\\\").replace('"', '\\"')
-        if _ARXIV_SPECIAL_RE.search(tok):
-            terms.append(f'"{escaped}"')
+        base_tok = f'"{escaped}"' if _ARXIV_SPECIAL_RE.search(tok) else escaped
+        alt_tok = _expand_diacritic_variant(tok)
+        if alt_tok:
+            alt_esc = alt_tok.replace("\\", "\\\\").replace('"', '\\"')
+            alt_fmt = f'"{alt_esc}"' if _ARXIV_SPECIAL_RE.search(alt_tok) else alt_esc
+            terms.append(f"({base_tok} OR {alt_fmt})")
         else:
-            terms.append(escaped)
+            terms.append(base_tok)
     if not terms:
         escaped = cleaned.strip('"').replace("\\", "\\\\").replace('"', '\\"')
-        return f'"{escaped}"' if escaped else ""
+        if not escaped:
+            return ""
+        alt = _expand_diacritic_variant(escaped)
+        return f'("{escaped}" OR "{alt}")' if alt else f'"{escaped}"'
     return " AND ".join(terms)
 
 
@@ -932,7 +980,9 @@ def fetch_arxiv_drift(
         return VenueFetchResult(status="ok", backend="datacite", items=[], error="")
 
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
-    cache_key = f"arxiv_drift:v2:{cleaned.lower()}:{latest_date}"
+    dc_query = _format_datacite_phrase_query(cleaned)
+    cache_prefix = "arxiv_drift:v3" if " OR " in dc_query else "arxiv_drift"
+    cache_key = f"{cache_prefix}:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "arxiv_drift", cache_key, CACHE_TTL_24H)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list):
         return VenueFetchResult(
@@ -942,7 +992,6 @@ def fetch_arxiv_drift(
             error=str(cached.get("error") or ""),
         )
 
-    dc_query = _format_datacite_phrase_query(cleaned)
     dc_params = {
         "prefix": ARXIV_DOI_PREFIX,
         "query": dc_query,
@@ -1131,7 +1180,7 @@ def fetch_zenodo_drift(
     cache_dir: Path | None | object = _DEFAULT_CACHE,
     sleep: Callable[[float], None] | None = None,
     pause: float = ZENODO_REQUEST_PAUSE,
-    timeout: int = 20,
+    timeout: int = 10,
 ) -> VenueFetchResult:
     """Query Zenodo REST API for concept-grouped recent records with polite rate limiting and 24h cache."""
     global _LAST_ZENODO_TS
@@ -1140,7 +1189,8 @@ def fetch_zenodo_drift(
         return VenueFetchResult(status="ok", backend="zenodo", items=[], error="")
 
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
-    cache_key = f"zenodo_drift:v2:{cleaned.lower()}:{latest_date}"
+    cache_prefix = "zenodo_drift:v2" if _expand_diacritic_variant(cleaned) else "zenodo_drift"
+    cache_key = f"{cache_prefix}:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "zenodo_drift", cache_key, CACHE_TTL_24H)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list):
         return VenueFetchResult(
@@ -1257,7 +1307,8 @@ def fetch_hexagon_drift(
         return VenueFetchResult(status="ok", backend="hexagon", items=[], error="")
 
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
-    cache_key = f"hexagon_drift:v2:{cleaned.lower()}:{latest_date}"
+    cache_prefix = "hexagon_drift:v2" if _expand_diacritic_variant(cleaned) else "hexagon_drift"
+    cache_key = f"{cache_prefix}:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "hexagon_drift", cache_key, CACHE_TTL_24H)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list):
         return VenueFetchResult(
@@ -1539,12 +1590,14 @@ def fetch_openalex_or_crossref_drift(
     timeout: int = 20,
 ) -> VenueFetchResult:
     """Query OpenAlex Works API, automatically falling back to Crossref REST API on HTTP 429/error."""
+    global _OPENALEX_BACKOFF_UNTIL
     cleaned = _clean_text(query)
     if not cleaned:
         return VenueFetchResult(status="ok", backend="openalex", items=[], error="")
 
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
-    cache_key = f"openalex_drift:v2:{cleaned.lower()}:{latest_date}"
+    cache_prefix = "openalex_drift:v2" if _expand_diacritic_variant(cleaned) else "openalex_drift"
+    cache_key = f"{cache_prefix}:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "openalex_drift", cache_key, CACHE_TTL_24H)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list):
         return VenueFetchResult(
@@ -1568,21 +1621,27 @@ def fetch_openalex_or_crossref_drift(
     headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
     oa_error = ""
     oa_rate_limited = False
-    try:
-        resp = _call_http(http_get, oa_url, headers, timeout)
-        if resp.status == 200:
-            items = parse_openalex_works_items(json.loads(resp.body))
-            write_venue_cache(
-                resolved_cache,
-                "openalex_drift",
-                cache_key,
-                {"status": "ok", "backend": "openalex", "items": items, "error": ""},
-            )
-            return VenueFetchResult(status="ok", backend="openalex", items=items, error="")
-        oa_rate_limited = resp.status == 429
-        oa_error = f"OpenAlex HTTP {resp.status}"
-    except Exception as exc:
-        oa_error = f"OpenAlex error: {exc}"
+    if http_get is None and time.monotonic() < _OPENALEX_BACKOFF_UNTIL:
+        oa_rate_limited = True
+        oa_error = "OpenAlex HTTP 429 (backoff)"
+    else:
+        try:
+            resp = _call_http(http_get, oa_url, headers, timeout)
+            if resp.status == 200:
+                items = parse_openalex_works_items(json.loads(resp.body))
+                write_venue_cache(
+                    resolved_cache,
+                    "openalex_drift",
+                    cache_key,
+                    {"status": "ok", "backend": "openalex", "items": items, "error": ""},
+                )
+                return VenueFetchResult(status="ok", backend="openalex", items=items, error="")
+            oa_rate_limited = resp.status == 429
+            if oa_rate_limited and http_get is None:
+                _OPENALEX_BACKOFF_UNTIL = time.monotonic() + OPENALEX_RATE_LIMIT_BACKOFF_SECONDS
+            oa_error = f"OpenAlex HTTP {resp.status}"
+        except Exception as exc:
+            oa_error = f"OpenAlex error: {exc}"
 
     # Crossref REST API fallback
     cr_query = cleaned.replace('"', "").strip()
