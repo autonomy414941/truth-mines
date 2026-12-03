@@ -1,0 +1,9 @@
+# Independent bond upper transfer
+
+For an integer potential H, the verifier chooses a center c and a number f of extra bits so that every value of H′ = (H−c)2^f lies between −(2^30−1) and 2^30−1. It changes the displacement unit from S to S′ = 2^f S. The exact expectation in these units is 2^f(TH−c), where TH includes the displacement in units S.
+
+For a successful child J, condition on the L old parent bits starting at a_J. The next L−1 children use disjoint incoming bonds. Conditioning successively on these children gives the expected H′ for a new window. Each elementary operation on the two continuation values u and v computes u + ceil(q(v−u)), where q is the probability of the corresponding child being wet. Convexity keeps each integer result within the input range. Monotonicity and upward rounding make the final continuation value an upper bound.
+
+A second recurrence scans successive candidates for the first wet child. A success earns S′ plus the appropriate continuation value. A failure costs 2S′ and shifts the old parent word toward its occupied tail. In the all-ones tail the expected number of failures before success is (1−r)/r with r=2p−p². The terminal value uses the upper continuation and subtracts the floor of 2S′(1−r)/r. The scanner rounds upward at each conditional expectation. If the result is A, the integer returned for the row is ceil(A/2^f)+c, an upper bound for TH. A strictly negative maximum difference between that integer and H proves the desired Poisson inequality.
+
+The exact-rational oracle averages over all possible new windows at small widths and checks the direction of each bound. The tests also determine finite-chain drift signs by exact stationary laws, perturb the parent and terminal rules, and check integer overflow rejection. Commands and full-size results appear in the [audit record](../../audits.md).
