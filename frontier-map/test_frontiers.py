@@ -53,7 +53,7 @@ def _sample_curated_row(**overrides: str) -> dict[str, str]:
 
 class FrontierMapStructureTests(unittest.TestCase):
     def test_internal_names_describe_content_without_serial_versions(self):
-        serial = re.compile(r"[:_-]v[12](?!\d)", re.I)
+        serial = re.compile(r"[:_-]v\d+\b", re.I)
         external = re.compile(
             r"https?://[^\s\"'<>\[\]{}]+"
             r"|\b(?:arxiv:|hexagon:)?\d{4}\.\d{4,5}[:_-]?v\d+\b"

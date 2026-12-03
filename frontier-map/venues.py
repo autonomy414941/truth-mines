@@ -1014,8 +1014,7 @@ def fetch_arxiv_drift(
 
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
     dc_query = _format_datacite_phrase_query(cleaned)
-    cache_prefix = "arxiv_drift:v3" if " OR " in dc_query else "arxiv_drift"
-    cache_key = f"{cache_prefix}:{cleaned.lower()}:{latest_date}"
+    cache_key = f"arxiv_drift:{dc_query.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "arxiv_drift", cache_key, CACHE_TTL_24H)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list) and cached["items"]:
         return VenueFetchResult(
@@ -1225,8 +1224,7 @@ def fetch_zenodo_drift(
         return VenueFetchResult(status="ok", backend="zenodo", items=[], error="")
 
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
-    cache_prefix = "zenodo_drift:diacritic" if _expand_diacritic_variant(cleaned) else "zenodo_drift"
-    cache_key = f"{cache_prefix}:{cleaned.lower()}:{latest_date}"
+    cache_key = f"zenodo_drift:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "zenodo_drift", cache_key, CACHE_TTL_24H)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list) and cached.get("items"):
         return VenueFetchResult(
@@ -1534,8 +1532,7 @@ def fetch_hexagon_drift(
         return VenueFetchResult(status="ok", backend="hexagon", items=[], error="")
 
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
-    cache_prefix = "hexagon_drift:diacritic" if _expand_diacritic_variant(cleaned) else "hexagon_drift"
-    cache_key = f"{cache_prefix}:{cleaned.lower()}:{latest_date}"
+    cache_key = f"hexagon_drift:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "hexagon_drift", cache_key, CACHE_TTL_24H)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list) and cached["items"]:
         return VenueFetchResult(
@@ -1843,8 +1840,7 @@ def fetch_openalex_or_crossref_drift(
         return VenueFetchResult(status="ok", backend="openalex", items=[], error="")
 
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
-    cache_prefix = "openalex_drift:diacritic" if _expand_diacritic_variant(cleaned) else "openalex_drift"
-    cache_key = f"{cache_prefix}:{cleaned.lower()}:{latest_date}"
+    cache_key = f"openalex_drift:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "openalex_drift", cache_key, CACHE_TTL_24H)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list) and cached["items"]:
         return VenueFetchResult(
