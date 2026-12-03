@@ -359,7 +359,9 @@ def yang_upper(x):
 
 
 def verify(path):
-    with gzip.open(path, "rt", encoding="utf-8") as stream:
+    path = Path(path)
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt", encoding="utf-8") as stream:
         archive = json.load(stream, object_pairs_hook=json_object, parse_float=reject_number,
                             parse_constant=reject_number)
     ab = ashbaugh_benguria_constant()
@@ -391,7 +393,10 @@ def verify(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("path", nargs="?", type=Path, default=Path(__file__).with_name("certificates.json.gz"))
+    default_path = Path(__file__).with_name("certificates.json.gz")
+    if not default_path.is_file() and Path(__file__).with_name("certificates.json").is_file():
+        default_path = Path(__file__).with_name("certificates.json")
+    parser.add_argument("path", nargs="?", type=Path, default=default_path)
     args = parser.parse_args()
     try:
         verify(args.path)

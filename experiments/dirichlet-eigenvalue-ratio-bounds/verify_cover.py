@@ -191,8 +191,16 @@ def bounds_with_reciprocal_gap(rows, split=X_SPLIT):
 
 
 if __name__ == '__main__':
-    path = sys.argv[1] if len(sys.argv) > 1 else 'certificates.json.gz'
-    with gzip.open(path) as f:
+    from pathlib import Path
+    if len(sys.argv) > 1:
+        path = Path(sys.argv[1])
+    else:
+        here = Path(__file__).resolve().parent
+        path = here / 'certificates.json.gz'
+        if not path.is_file() and (here / 'certificates.json').is_file():
+            path = here / 'certificates.json'
+    opener = gzip.open if path.suffix == '.gz' else open
+    with opener(path, 'rt', encoding='utf-8') as f:
         data = json.load(f)
     rows = []
     for interval in data['intervals']:
