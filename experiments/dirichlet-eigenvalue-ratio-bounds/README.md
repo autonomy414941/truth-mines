@@ -89,9 +89,9 @@ Let `Omega` be a bounded domain of the plane, that is a bounded connected open s
 `Omega` scales every eigenvalue by the same factor, so assume `lambda1 = 1`. Write `x = lambda2`
 and suppose that `lambda3 >= t` for a number `t > x`. The goal is a contradiction.
 
-Let `u1, u2` be orthonormal eigenfunctions for `lambda1, lambda2` in `H^1_0(Omega)`, with
-`u1 >= 0`. Such a `u1` exists because `lambda1` is simple on a connected set, and `u1`, like
-every Dirichlet eigenfunction of a bounded open set, is bounded. Fix a rational `beta > 1` and set
+Let `u1, u2` be orthonormal eigenfunctions for `lambda1, lambda2` in `H^1_0(Omega)`, with `u1 >=
+0`. Such a `u1` exists because `lambda1` is simple on a connected set, and `u1`, like every
+Dirichlet eigenfunction of a bounded open set, is bounded. Fix a rational `beta > 1` and set
 
     f0 = u1,      f1 = u1^beta / |u1^beta|,      U = u2,
 
@@ -263,8 +263,8 @@ Take a certificate at each end of the interval, and require that the two give th
 multiplier to every constraint whose coefficients change with `x`. For a point
 `x = (1 - s) x_lo + s x_hi` interpolate the multipliers linearly. The interpolated matrices are
 positive definite and the interpolated numbers are nonnegative. Each term of the left side of
-the identity is a multiplier times a constraint in which only one of the two factors depends
-on `s`, so the left side is affine in `s`. It equals `-kappa_lo` at `s = 0` and `-kappa_hi`
+the identity is a multiplier times a constraint in which at most one of the two factors
+depends on `s`, so the left side is affine in `s`. It equals `-kappa_lo` at `s = 0` and `-kappa_hi`
 at `s = 1`, so it is negative for every `s`. The pair therefore excludes the cell for every
 `x` of the interval, with the bound `t(x)`.
 
@@ -349,8 +349,9 @@ values of `x`. They are `(3/2, 3/4, 1/16)` up to `x = 1.6`, then `(7/5, 1, 1/4)`
 - The proof is for the plane. The relations of step 3 use two coordinates.
 - The claim rests on the two cited theorems and on the correctness of the checking code:
   `moment_model.py`, `exact_check.py` and `verify_cover.py`, about 500 lines together, or
-  `independent_verify.py`, about 400 lines. Two language models reviewed the proof and found no
-  error in the mathematics; no person has checked it.
+  `independent_verify.py`, about 400 lines. Two language models reviewed the proof. They found
+  defects in the wording and in the checker, which are fixed, and no error in the argument. No
+  person has checked it.
 
 ## Files
 
