@@ -740,6 +740,27 @@
         ],
         "outgoing_implications": []
       },
+      "hard-square-phase-coexistence-z2": {
+        "checked_results": [
+          {
+            "case": "hard-square-phase-coexistence-z2",
+            "check": "certificate:experiments/hard-square-phase-coexistence/verify.cpp@17ca9ff46170b2a0e888dfbf8a4cb742b9cf33ff#1c1f86313b9b82813e9a72d869fa9bf5ca246d0458cade2284939a55d7dcb0c4",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "hard-square-phase-coexistence-z2:coexistence-949/200",
+            "locator": "Opening Theorem (lines 3-4), certified by verify.cpp, templates.py, controls.py and independent/taxi_cert.cpp",
+            "quantity": "sufficient activity lambda for phase coexistence (multiple Gibbs measures) in the nearest-neighbor hard-core model on Z^2",
+            "quote": "**Theorem.** For every real activity $\\lambda\\ge 949/200$, the nearest-neighbor\nhard-core model on $\\mathbb Z^2$ has at least two Gibbs measures.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/17ca9ff46170b2a0e888dfbf8a4cb742b9cf33ff/experiments/hard-square-phase-coexistence/README.md",
+            "type": "result",
+            "value": "949/200"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "hypercube-c6-turan-density": {
         "checked_results": [
           {
@@ -1147,7 +1168,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-03T22:15:50Z",
+  "generated_at": "2026-12-03T23:13:49Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -5955,16 +5976,16 @@
       "active": 1121,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 207,
+      "ours": 208,
       "quiet": 3538
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 543,
+    "curated": 544,
     "curated_status": {
-      "bounded": 152,
+      "bounded": 153,
       "claimed": 88,
       "open": 228,
       "settled": 75
@@ -5972,14 +5993,14 @@
     "drift": {
       "current": 1077,
       "moved": 397,
-      "unchecked": 3436
+      "unchecked": 3437
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 543,
+      "curated": 544,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -5988,13 +6009,13 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 233,
+      "truth_mines": 234,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4910,
+    "problems": 4911,
     "status": {
-      "bounded": 153,
+      "bounded": 154,
       "claimed": 195,
       "open": 3575,
       "settled": 987
@@ -6002,7 +6023,7 @@
     "tier": {
       "catalog": 4367,
       "frontier": 289,
-      "landmark": 211,
+      "landmark": 212,
       "millennium": 6,
       "watch": 37
     },
@@ -6010,7 +6031,7 @@
     "truth_mines_questions": 174,
     "truth_mines_settled": 120,
     "verification": {
-      "certificate": 106,
+      "certificate": 107,
       "lean": 447,
       "none": 3460,
       "paper": 885,
