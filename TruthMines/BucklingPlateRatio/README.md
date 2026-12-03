@@ -33,7 +33,7 @@ no `sorry`, axioms `propext`, `Classical.choice`, `Quot.sound`):
 | `plate_ratio_bound_of_disc` | `Γ₂ ≤ Γ (1 + (2n + 4)/Y)` for every `Y` with `n²/4 < Y < n(n + 2)/4` and `PlateTest n Y`. |
 | `plateTest_rational`, `plate_ratio_bound` | `Y = (8n² + 12n − 1)/32` passes for `n ≥ 2`, which gives the bound above. |
 | `plateBound_lt_hileYeh` | The plate bound is below every `H > 1` with `(H − 1)³ = 512 H / (n² (n + 2))`. |
-| `bucklingExcess_three_lt`, `plateBound_three` | In dimension three the bounds are below `1.873` and equal to `427/107 < 3.991`; those of Hile and Yeh are `2.12` and `4.792`. |
+| `bucklingExcess_three_lt`, `plateBound_three` | `bucklingExcess 3 < 873/1000`, and `1 + 64·5/(8·3² + 12·3 − 1) = 427/107 < 3991/1000`. So in dimension three the bounds on the ratios are below `1.873` and `3.991`. |
 | `cubic_pos`, `quadratic_form_nonneg`, `plate_scalar_gram`, `plate_vector_gram`, `plate_algebra` | The steps of the plate proof. |
 
 Build: `lake build TruthMines.BucklingPlateRatio.AllDimensions`.

@@ -408,14 +408,24 @@ For a function that vanishes only to first order, (I3), (T2), (T3) and with them
   `buckling_ratio_bound`, `plate_ratio_bound_of_disc` and `plate_ratio_bound` equal (1) to (5)
   coefficient by coefficient.
 
-Both read the first committed state of this directory. They asked for corrections of wording,
-which are made: the differences after Lemma 6 were rounded up, the last table did not say which
-Y it uses, the conclusions from the semidefinite program were too strong, Theorem 3 did not name
-the source of the cubic, the sentence on functions that vanish to first order pointed at no
-check, and the notes said that our proof rotates the axes. After their reports we also added the
-column "best Y" to the output of `verify_bounds.py`, changed three lines of
-`independent_check.py` so that it reads and checks that column, and added the two Lean
-statements for dimension three. These changes were not sent back to the two models.
+Both read the first committed state of this directory. Their requests are met. The differences
+after Lemma 6 were rounded up. The last table did not say which Y it uses or what the
+semidefinite program maximises, and the conclusions from it were too strong. The sentence on
+functions that vanish to first order pointed at no check. The notes said that our proof rotates
+the axes. Two points of Gemini were more than wording. Theorem 3 took the cubic from the survey
+without a check against the paper of Hile and Yeh, and `plateBound_lt_hileYeh` takes a root as
+given. `literature-notes.md` now derives the cubic from their Theorem 3, and the proof of
+Theorem 3 shows that the root exists and is unique.
+
+After the reports we added that derivation, the column "best Y" in the output of
+`verify_bounds.py`, three changed lines in `independent_check.py` so that it reads and checks
+that column, and the two Lean statements for dimension three. Gemini, with the same settings,
+then read these changes together with images of pages 124 and 127 to 129 of Hile and Yeh. Its
+second report says that each change is correct, that the derivation holds step by step, and
+that q(σ), M(m), the quotations and the printed values are copied correctly. Its remarks on
+wording in that report are made. GPT did not review the changes. A separate GPT run, which
+reviewed the record of this work, ran `verify_bounds.py` and `independent_check.py` after the
+column was added, and both passed.
 
 ## What the method can give
 
@@ -456,7 +466,8 @@ point,
 On the ball the n functions xᵢu have the same Rayleigh quotient.
 
 For n = 3 the three numbers are 1.645184, 1.661063, 1.872878 for the buckling problem and
-3.238937, 3.281560, 3.987621 for the plate.
+3.238937, 3.281560, 3.987621 for the plate. The script rounds to the nearest value, so its
+bound for the buckling problem is 1.872878 where the first table, which rounds up, has 1.872879.
 
 We do not know how far the bounds are from the best constants.
 
