@@ -35,7 +35,7 @@
 
 \title{A Lower Bound of 7.3500037 for the Growth Constant of Fixed Polycubes}
 
-\author{[Author names and ORCID iDs to be supplied by the human submitter]}
+\author{Toru Tanaka\thanks{ORCID: \href{https://orcid.org/0009-0000-1892-9641}{0009-0000-1892-9641}}}
 
 \date{December 2026}
 
@@ -87,20 +87,21 @@ Table~\ref{tab:bounds} places the theorem among the bounds and estimates that we
 The best explicit lower bound that we found is $\lambda_3 \ge 6.8942$, from Table~2 of Barequet and Feldman~\cite{barequetfeldman2026}, who combined counts through size $24$ with recursive concatenation.
 Theorem~\ref{thm:main} improves it by $0.4558037$.
 The best rigorous upper bound that we found is $\lambda_3 \le 9.3835$, due to Barequet and Shalah~\cite{barequetshalah2022}.
-The rigorous interval $[6.8942, 9.3835]$, of width $2.4893$, therefore shrinks to $[7.3500037, 9.3835]$, of width $2.0334963$, which is shorter by $0.4558037/2.4893 = 18.31\%$.
+The rigorous interval $[6.8942, 9.3835]$, of width $2.4893$, therefore shrinks to $[7.3500037, 9.3835]$, of width $2.0334963$, which is shorter by $0.4558037/2.4893 \approx 18.31\%$ ($18.3105\ldots\%$).
 Section~\ref{sec:prior} discusses these results, numerical estimates of $\lambda_3$ (which are not bounds), and the literature search.
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Bounds and estimates for the growth constant $\lambda_3$ of fixed polycubes. The last line is a Monte Carlo estimate, not a bound.}
+\setlength{\tabcolsep}{5pt}
+\caption{Bounds and estimates for the growth constant $\lambda_3$ of fixed polycubes. Melzer prints $A_{22}^{1/21}$ truncated to $6.802$; the last line is a Monte Carlo estimate, not a bound.}
 \label{tab:bounds}
 \begin{tabular}{@{}lll@{}}
 \toprule
 Statement & Kind & Source \\
 \midrule
 $\lambda_3 \ge 6.6621$ & rigorous & Barequet, Ben-Shachar and Osegueda~\cite{barequetbenshacharosegueda2021}, as listed in~\cite[Table~2]{barequetfeldman2026} \\
-$\lambda_3 \ge A_{22}^{1/21} \approx 6.802$ & rigorous & Melzer~\cite[Section~3.2.2]{melzer2026} \\
+$\lambda_3 \ge A_{22}^{1/21} = 6.80269\ldots$ & rigorous & Melzer~\cite[Section~3.2.2]{melzer2026} \\
 $\lambda_3 \ge 6.8942$ & rigorous & Barequet and Feldman~\cite[Table~2]{barequetfeldman2026} \\
 $\lambda_3 > 7.3500037$ & rigorous & Theorem~\ref{thm:main} \\
 $\lambda_3 \le 9.3835$ & rigorous & Barequet and Shalah~\cite{barequetshalah2022} \\
@@ -115,7 +116,7 @@ The proof has three parts.
 Only the third uses a computer, and it uses only integer arithmetic.
 \begin{enumerate}
 \item \emph{A quotient that loses no polycubes (Section~\ref{sec:quotient}).}
-For integers $0 < a < b < w$, the homomorphism $\pi(x_1, x_2, x_3) = a x_1 + b x_2 + w x_3$ maps $\Z^3$ onto a graph $G(a,b,w)$ on $\Z$ in which $x$ and $y$ are adjacent when $|x - y| \in \{a, b, w\}$.
+For integers $0 < a < b < w$, the homomorphism $\pi(x_1, x_2, x_3) = a x_1 + b x_2 + w x_3$ maps $\Z^3$ into the graph $G(a,b,w)$ on $\Z$ in which $x$ and $y$ are adjacent when $|x - y| \in \{a, b, w\}$ (surjectively onto $\Z$ when $\gcd(a,b,w) = 1$, in particular for $(17,21,22)$).
 Lifting a spanning tree of a connected set $C \subset \Z$ with $\min C = 0$ step by step gives a polycube $L(C)$ of the same size, and different sets $C$ give polycubes in different translation classes.
 Hence connected $n$-sets of $G(a,b,w)$ with minimum $0$ are at most $A_n$ in number.
 \item \emph{A transfer automaton (Section~\ref{sec:automaton}).}
@@ -896,7 +897,8 @@ A coding and reasoning agent running \texttt{gpt-6.2-astra} found the constructi
 A separate Claude Opus~5.5 session wrote the clean-room verifiers \nolinkurl{independent/independent.cpp} and \nolinkurl{independent/column.cpp} from the mathematical specification of the transitions, without access to \texttt{verify.cpp}, and ran them on the full instances.
 Another Claude Opus~5.5 session audited the proof write-up in the experiment record.
 A further Claude Opus~5.5 session drafted this manuscript, its bibliography and the submission sheet; it re-ran the small checks of Section~\ref{sec:reruns} from the pinned commit and checked every integer comparison of the paper in Python.
-[Cross-vendor audit: to be completed after the audit of this draft.]
+An independent read-only cross-vendor audit of this manuscript, its bibliography and the submission sheet was carried out with \texttt{gpt-6.1-terra} (Codex CLI, medium reasoning effort), checking the analytic proof, the lifting example, the automaton and overflow correspondence against \texttt{verify.cpp}, all rational/decimal comparisons (taking the recorded minimum ratios as inputs), all seven SHA-256 digests, ASCII compliance and BibTeX citation consistency (without re-running the C++ binaries, controls, LaTeX build, full line-by-line audit of the independent C++ files, or live external URL fetches); its editorial findings (author metadata, clarifying $\gcd(a,b,w) = 1$ for surjectivity in the introduction, writing $\approx 18.31\%$ instead of an exact equality, and showing $6.80269\ldots$ alongside Melzer's truncated $6.802$ in Table~\ref{tab:bounds}) were applied before final compilation.
+An orchestrating agent running Gemini~4~Neon coordinated review, independent verification of the small controls, merge, cross-vendor audit integration and archive packaging.
 No independent human peer review has been performed.
 
 {\small
