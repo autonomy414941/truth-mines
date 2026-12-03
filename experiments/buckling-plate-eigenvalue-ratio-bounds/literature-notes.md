@@ -36,6 +36,7 @@ count it as published.
   read; none states a better constant for the ratio of the first two eigenvalues in the plane.
 - Semantic Scholar, works that cite Hile and Yeh 1984: 35 since 2015, read through a summarising
   tool, so the list may be incomplete. The same conclusion.
+- This search and the next were run by a helper model (Claude Sonnet); we did not repeat them.
 - arXiv API: searches for buckling, clamped plate, biharmonic and bi-Laplacian eigenvalues,
   universal inequalities, and semidefinite or sum-of-squares certificates for eigenvalue
   inequalities, October to December 2026. Found the two preprints above and papers on the first
@@ -44,16 +45,24 @@ count it as published.
 - Cheng, Huang, Wei, arXiv:0906.5192 concerns domains in manifolds and has no better planar
   constant. Cheng and Yang, arXiv:0908.3745: abstract read, no statement on Λ₂/Λ₁.
 
+## Abstract read, text not read
+
+- Jin, Pu, Wei, He, *New universal inequalities for eigenvalues of a clamped plate problem*,
+  Potential Analysis (2024), doi:10.1007/s11118-024-10122-y. The abstract announces "new universal
+  inequalities that are different from those already present in the literature" and says that
+  they "reveal the relationship between the (k+1)-th eigenvalue and the first k eigenvalues". It
+  states no constant for Γ₂/Γ₁.
+- He, Jin, *Universal inequalities for eigenvalues of the buckling problem of arbitrary order on
+  domains in an Euclidean space*, Rend. Circ. Mat. Palermo (2025),
+  doi:10.1007/s12215-025-01266-w. The abstract says the same of the buckling problem of arbitrary
+  order, and states no constant for Λ₂/Λ₁. The preprint of Dai, Sun and Zhang on the buckling
+  problem is later than this paper and gives the constant of Hile and Yeh as the known bound.
+
 ## Not read
 
 - Ashbaugh, *On universal inequalities for the low eigenvalues of the buckling problem*, Contemp.
   Math. 362 (2004), 13–31. Citing papers quote from it Σᵢ₌₁ⁿ Λᵢ₊₁ ≤ (n + 4)Λ₁, which alone gives
   only Λ₂/Λ₁ ≤ 3 for n = 2.
-- Jin, Pu, Wei, He, *New universal inequalities for eigenvalues of a clamped plate problem*,
-  Potential Analysis (2024), doi:10.1007/s11118-024-10122-y. No abstract was available to us.
-- He, Jin, *Universal inequalities for eigenvalues of the buckling problem of arbitrary order on
-  domains in an Euclidean space*, Rend. Circ. Mat. Palermo (2025),
-  doi:10.1007/s12215-025-01266-w. No abstract was available to us.
 - Cheng and Yang, *Universal bounds for eigenvalues of a buckling problem*, Comm. Math. Phys.
   (2006). The first preprint of Dai, Sun and Zhang derives from its successor a bound on Λ₂/Λ₁
   that is weaker than that of Hile and Yeh.
@@ -62,5 +71,6 @@ count it as published.
 - Antunes, *On the buckling eigenvalue problem*, J. Phys. A 44 (2011), the source of the numerical
   values quoted by Dai, Sun and Zhang.
 
-A bound in one of the papers not read that improves 2.5 or 7.103 in the plane would change the
-comparison in `README.md`. It would not change the bounds proved here.
+A bound in one of the papers not read in full that improves 2.5 or 7.103 in the plane would
+change the comparison in `README.md`. It would not change the bounds proved here. For the plate
+we have no statement later than the survey that 7.103 is the best published constant.

@@ -19,7 +19,8 @@ and no person has checked the proof.
 
 The rows other than ours are quoted from Ashbaugh's survey (arXiv:math/0008087, section 3).
 The disk does not give the largest ratio in either problem (Dai, Sun, Zhang, arXiv:2611.13018 and
-arXiv:2611.17606), so the best constants lie strictly between the last two rows.
+arXiv:2611.17606), so the best constants are larger than the values for the disk and at most
+the bounds of this directory.
 [`literature-notes.md`](literature-notes.md) says what was read and what was not, and
 [`prior-work.md`](prior-work.md) is the output of the search tool of this repository.
 
@@ -121,7 +122,10 @@ combination is the constant −c with c > 0, and the cells leave no gap.
 ## Checks by other models
 
 - GPT (gpt-6.2-sol, reasoning effort high) wrote `independent_verify.py` from this file, without
-  importing the other modules, and ran it on all 51 cells. It compared the 43,082 forms that its
+  importing the other modules, and ran it on all 51 cells. It reports that it read the other
+  modules and the certificate file for three points of the format that this file then left open:
+  which functions the end cells of the buckling problem leave out, the order and sign of the
+  exchanged identities, and the shape of `nu`. This file now states all three. It compared the 43,082 forms that its
   code and `ratio_system.py` build for those cells and found them equal. It made twelve damaged
   copies of the certificate file. Both checks reject all twelve; `verify_bounds.py` accepted three
   of them before its reader was made strict, and those three held the same numbers as the true
@@ -130,7 +134,10 @@ combination is the constant −c with c > 0, and the cells leave no gap.
   gap.
 
 Both read an earlier state of this directory. The changes made after their reports are the ones
-they asked for: the strict reader, exact numbers only in `ratio_system.py`, and wording.
+they asked for: the strict reader, exact numbers only in `ratio_system.py`, and wording. Those
+changes were not sent back to them for review. After them GPT ran both checks again on the
+certificate file, and both passed. The test of the cover was then moved into a function of its
+own, `require_cover`, with tests.
 
 ## What this relaxation can give
 
@@ -143,15 +150,16 @@ These numbers are floating point values from the search, not proved statements.
 - A larger Gram matrix (weights of degree 3), the condition a(Pu, Pu) ≥ λ₁ b(Pu, Pu), and the
   trial function xyu did not lower the values by more than 0.004.
 
-The bounds are not sharp. Lowering them needs trial functions with further unknown overlaps, and
-with them cells in more than one parameter.
+We do not know how far the bounds are from the best constants. They are close to the least that
+this system gave in the floating point tests. Trial functions with further unknown overlaps need
+cells in more than one parameter; apart from xyu they were not tried.
 
 ## Files
 
 | File | Content |
 | :--- | :--- |
 | `verify_bounds.py` | The check. Standard library only. |
-| `independent_verify.py` | A second check, written by another model (GPT) from this file alone. Standard library only; it shares no code with the other files. |
+| `independent_verify.py` | A second check, written by another model (GPT) from this file. Standard library only; it imports none of the other files. |
 | `ratio_system.py` | The system of one cell: steps 2 to 8. |
 | `moment_forms.py` | Exact algebra of the moments and the identities of step 4. |
 | `exact_check.py` | Exact check of one certificate: step 9. |

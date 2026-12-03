@@ -138,3 +138,20 @@ def test_the_independent_verifier_accepts_the_shipped_file():
                          capture_output=True, text=True, cwd=HERE)
     assert out.returncode == 0
     assert '991/500' in out.stdout and '2501/500' in out.stdout
+
+
+def test_require_cover_accepts_cells_that_touch_overlap_or_share_a_lower_end():
+    verify_bounds.require_cover([(None, Fr(0)), (Fr(0), Fr(1)), (Fr(1), None)])
+    verify_bounds.require_cover([(Fr(1, 2), None), (Fr(0), Fr(1)), (None, Fr(1, 3)), (None, Fr(-5))])
+    verify_bounds.require_cover([(None, Fr(0)), (Fr(0), Fr(1, 2)), (Fr(0), Fr(2)), (Fr(0), Fr(1)), (Fr(2), None)])
+
+
+def test_require_cover_rejects_a_gap_and_a_missing_end_cell():
+    with pytest.raises(Rejected, match='gap'):
+        verify_bounds.require_cover([(None, Fr(0)), (Fr(1, 10), Fr(1)), (Fr(1), None)])
+    with pytest.raises(Rejected, match='gap'):
+        verify_bounds.require_cover([(None, Fr(0)), (Fr(0), Fr(1, 2)), (Fr(0), Fr(1)), (Fr(3, 2), None)])
+    with pytest.raises(Rejected, match='lower end'):
+        verify_bounds.require_cover([(Fr(0), Fr(1)), (Fr(1), None)])
+    with pytest.raises(Rejected, match='upper end'):
+        verify_bounds.require_cover([(None, Fr(0)), (Fr(0), Fr(1))])

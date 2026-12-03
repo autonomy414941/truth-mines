@@ -78,6 +78,19 @@ def check_cell(models, t, cell):
     return lo, hi
 
 
+def require_cover(ends):
+    """Reject unless the closed cells (lo, hi), None for a missing end, cover the real line."""
+    low = [hi for lo, hi in ends if lo is None]
+    require(low, 'no cell without a lower end')
+    reach = max(low)                                 # every kappa <= reach is in a cell
+    for lo, hi in sorted(((lo, hi) for lo, hi in ends if lo is not None), key=lambda cell: cell[0]):
+        require(lo <= reach, 'the cells leave a gap above %s' % reach)
+        if hi is None:
+            return
+        reach = max(reach, hi)
+    raise Rejected('no cell without an upper end')
+
+
 def bound(kind, data):
     """Check all cells of one problem and that they cover every value of kappa; return t."""
     require(isinstance(data, dict) and set(data) == {'lam1', 't', 'cells'},
@@ -87,17 +100,8 @@ def bound(kind, data):
     models = {False: Model(kind, lam1, 1), True: Model(kind, lam1, 2)}
     cells = data['cells']
     require(isinstance(cells, list) and cells, 'no cells')
-    ends = [check_cell(models, t, cell) for cell in cells]
-    low = [hi for lo, hi in ends if lo is None]
-    require(low, 'no cell without a lower end')
-    reach = max(low)                                 # every kappa <= reach is in a checked cell
-    rest = sorted(((lo, hi) for lo, hi in ends if lo is not None), key=lambda cell: cell[0])
-    for lo, hi in rest:
-        require(lo <= reach, 'the cells leave a gap above %s' % reach)
-        if hi is None:
-            return t
-        reach = max(reach, hi)
-    raise Rejected('no cell without an upper end')
+    require_cover([check_cell(models, t, cell) for cell in cells])
+    return t
 
 
 def main(path):
