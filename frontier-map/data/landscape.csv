@@ -4,7 +4,7 @@ math.AG,Algebraic Geometry,119,20,12,6,0,2,0,0,2,105,53,23,143,17,high
 math.AP,Analysis of PDEs,50,12,4,4,4,0,1,0,0,36,33,3,15,6,high
 math.AT,Algebraic Topology,36,11,5,0,0,6,0,0,2,25,17,0,13,3,high
 math.CA,Classical Analysis and ODEs,97,13,5,0,6,2,0,0,0,50,20,19,32,5,high
-math.CO,Combinatorics,803,111,46,44,10,11,95,53,140,365,71,16,408,48,high
+math.CO,Combinatorics,804,112,46,45,10,11,96,53,140,365,71,16,408,48,high
 math.CT,Category Theory,26,11,5,2,0,4,0,0,0,16,13,0,17,5,medium
 math.CV,Complex Variables,45,10,2,3,3,2,5,2,3,23,16,1,58,3,high
 math.DG,Differential Geometry,60,15,9,3,2,1,0,0,0,52,39,0,32,8,high
