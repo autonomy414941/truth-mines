@@ -3,7 +3,7 @@ math.AC,Commutative Algebra,39,2,0,0,0,2,12,10,0,17,21,0,33,0,medium
 math.AG,Algebraic Geometry,121,2,1,1,0,0,0,0,2,112,53,23,143,2,high
 math.AP,Analysis of PDEs,42,2,0,1,1,0,0,0,0,36,33,3,15,2,high
 math.AT,Algebraic Topology,26,0,0,0,0,0,0,0,2,23,17,0,13,0,medium
-math.CA,Classical Analysis and ODEs,98,3,1,0,2,0,0,0,1,53,20,20,32,2,high
+math.CA,Classical Analysis and ODEs,98,3,1,0,2,0,0,0,1,53,20,20,32,1,high
 math.CO,Combinatorics,796,97,42,37,7,11,79,53,143,371,71,16,408,30,high
 math.CT,Category Theory,18,0,0,0,0,0,0,0,0,17,13,0,17,0,medium
 math.CV,Complex Variables,38,3,0,1,1,1,4,2,3,23,16,1,58,0,high
