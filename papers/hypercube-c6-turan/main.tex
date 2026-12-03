@@ -6,6 +6,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage[hidelinks]{hyperref}
 
 \theoremstyle{plain}
@@ -616,7 +617,7 @@ The simplified bound~\eqref{eq:clean-finite} follows immediately as shown in Cor
 \section{Formal verification and reproducibility}
 \label{sec:verification}
 
-The complete proof is formalized in Lean 4 (\texttt{v4.33.1}) in the source repository \url{https://github.com/tomato414941/truth-mines/tree/8f2f695d2c5503e36113bd5a21274e0b3bfe324a} (\texttt{TruthMines.HypercubeC6Turan} and \texttt{TruthMines.KroneckerSDP}) and packaged for standalone Lean \texttt{v4.35.0} Palomar verification at \url{https://github.com/truth-mines/hypercube-c6-turan}.
+The complete proof is formalized in Lean 4 (\texttt{v4.33.1}) in the source repository \nolinkurl{tomato414941/truth-mines}\footnote{\url{https://github.com/tomato414941/truth-mines/tree/8f2f695d2c5503e36113bd5a21274e0b3bfe324a}} at commit \texttt{8f2f695} (\texttt{TruthMines.\allowbreak HypercubeC6Turan} and \texttt{TruthMines.\allowbreak KroneckerSDP}) and packaged for standalone Lean \texttt{v4.35.0} Palomar verification at \nolinkurl{truth-mines/hypercube-c6-turan}.\footnote{\url{https://github.com/truth-mines/hypercube-c6-turan}}
 % TODO: insert Zenodo DOI and Palomar ID once public release and registration complete.
 
 \subsection{Trust boundary and module organization}
@@ -654,13 +655,13 @@ Every shard executes solely via GMP natural-number operations (\texttt{Nat.add},
 
 \subsection{Independent certificate auditing}
 
-In the standalone Lean \texttt{v4.35.0} repository (\url{https://github.com/truth-mines/hypercube-c6-turan}), the formalization and Palomar Comparator check are reproduced by running:
+In the standalone Lean \texttt{v4.35.0} repository (\nolinkurl{truth-mines/hypercube-c6-turan}), the formalization and Palomar Comparator check are reproduced by running:
 \begin{verbatim}
 lake exe cache get
 lake build Challenge Solution
 lake comparator --paranoid --config comparator.json
 \end{verbatim}
-In the source repository (\url{https://github.com/tomato414941/truth-mines/tree/8f2f695d2c5503e36113bd5a21274e0b3bfe324a}), the monorepo build, kernel axiom audit, and standalone pure-Python check of \texttt{certificate\_data.json} (standard library only, raising explicit \texttt{ValueError} exceptions active under \texttt{-O}) with its $10$-test unit suite are reproduced by running:
+In the source repository (\nolinkurl{tomato414941/truth-mines}, commit \texttt{8f2f695}), the monorepo build, kernel axiom audit, and standalone pure-Python check of \texttt{certificate\_data.json} (standard library only, raising explicit \texttt{ValueError} exceptions active under \texttt{-O}) with its $10$-test unit suite are reproduced by running:
 \begin{verbatim}
 lake build TruthMines.HypercubeC6Turan.Questions
 python3 tools/verify_lean.py --compiled --allow-no-theorems --json \
