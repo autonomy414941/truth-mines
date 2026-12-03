@@ -15,6 +15,8 @@ from typing import Callable, Mapping, Sequence
 
 from venues import (
     ALL_MATH_ARXIV_CATEGORIES,
+    TRUTH_MINES_REPO_SLUG,
+    TRUTH_MINES_ZENODO_CONCEPT_ID,
     VenueFetchResult,
     fetch_arxiv_drift as _venues_fetch_arxiv_drift,
     fetch_hexagon_drift as _venues_fetch_hexagon_drift,
@@ -79,6 +81,24 @@ _ARXIV_URL_RE = re.compile(
 _DOI_RE = re.compile(r"(?:https?://(?:dx\.)?doi\.org/|doi:)?(10\.\d{4,9}/[^\s?#\]]+)", re.I)
 _DRIFT_NOTE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}):\s*(.*?)\s*\[(https?://[^\]]+)\]$")
 _VENUE_SEVERITY = {"ok": 0, "fallback_ok": 1, "rate_limited": 2, "error": 3}
+_HEALTHY_COVERAGE_STATUSES = frozenset({"ok", "fallback_ok"})
+_SELF_REPO_SLUG_RE = re.compile(
+    rf"{re.escape(TRUTH_MINES_REPO_SLUG)}(?:/|\.git\b|[?#]|$)",
+    re.I,
+)
+_SELF_ZENODO_DOI_RE = re.compile(
+    rf"(?:10\.5281/zenodo\.|zenodo\.org/records?/){re.escape(TRUTH_MINES_ZENODO_CONCEPT_ID)}(?![0-9])",
+    re.I,
+)
+_OMNIBUS_MILLENNIUM_PLURAL_RE = re.compile(r"\bmillennium\s+(?:prize\s+)?problems\b", re.I)
+_OMNIBUS_CLAIM_WORD_RE = re.compile(
+    r"\b(?:solutions?|proofs?|resolved|resolution|definitive|solved)\b",
+    re.I,
+)
+_OMNIBUS_TITLE_RE = re.compile(
+    r"\b(?:(?:all\s+)?(?:seven|7|six|6)\s+millennium|totality\s+theorem|theory\s+of\s+everything)\b",
+    re.I,
+)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -440,9 +460,32 @@ def _url_identities(urls: Sequence[str]) -> tuple[set[str], set[str], set[str]]:
     return canon_urls, arxiv_ids, dois
 
 
+def is_self_repo_url(url: str) -> bool:
+    """Return True when a URL or DOI points to the Truth Mines repository or its Zenodo archive."""
+    cleaned = _clean_text(url)
+    if not cleaned:
+        return False
+    return bool(_SELF_REPO_SLUG_RE.search(cleaned) or _SELF_ZENODO_DOI_RE.search(cleaned))
+
+
+def is_omnibus_noise_hit(hit: DriftHit) -> bool:
+    """Return True for unmistakable omnibus or multi-Millennium crank titles."""
+    if hit.venue == "flips":
+        return False
+    title = _clean_text(hit.title)
+    if not title:
+        return False
+    if _OMNIBUS_MILLENNIUM_PLURAL_RE.search(title) and _OMNIBUS_CLAIM_WORD_RE.search(title):
+        return True
+    return bool(_OMNIBUS_TITLE_RE.search(title))
+
+
 def _is_self_hit(hit: DriftHit, primary_source_url: str) -> bool:
+    hit_urls = (hit.url,) + hit.extra_urls
+    if any(is_self_repo_url(u) for u in hit_urls):
+        return True
     p_urls, p_arxiv, p_dois = _url_identities((primary_source_url,))
-    h_urls, h_arxiv, h_dois = _url_identities((hit.url,) + hit.extra_urls)
+    h_urls, h_arxiv, h_dois = _url_identities(hit_urls)
     return bool((p_urls & h_urls) or (p_arxiv & h_arxiv) or (p_dois & h_dois))
 
 
@@ -675,6 +718,8 @@ def _filter_and_dedupe_hits(hits: Sequence[DriftHit], entry: CuratedProblem) -> 
             continue
         if _is_self_hit(hit, entry.source_url):
             continue
+        if is_omnibus_noise_hit(hit):
+            continue
         if not hit.bypass_date_gate:
             date_str = _valid_iso_date_prefix(hit.date)
             if not date_str or date_str <= entry.evidence_date:
@@ -688,13 +733,53 @@ def _filter_and_dedupe_hits(hits: Sequence[DriftHit], entry: CuratedProblem) -> 
     return sorted(by_key.values(), key=lambda h: (h.date, h.title, h.url), reverse=True)
 
 
-def _extract_valid_prior(prior: Mapping[str, str] | None, entry: CuratedProblem) -> dict[str, str]:
-    blank = {
+def _suppress_omnibus_fanout(
+    hits_by_id: dict[str, list[DriftHit]],
+    entries_by_id: Mapping[str, CuratedProblem],
+) -> dict[str, list[DriftHit]]:
+    """Suppress non-flip hits whose dedupe key fans out across >=3 problems or >=2 millennium problems."""
+    problem_ids_by_key: dict[str, set[str]] = {}
+    millennium_ids_by_key: dict[str, set[str]] = {}
+    for entry_id, hits in hits_by_id.items():
+        entry = entries_by_id.get(entry_id)
+        is_millennium = entry is not None and entry.tier == "millennium"
+        for hit in hits:
+            if hit.venue == "flips":
+                continue
+            key = _hit_dedupe_key(hit)
+            problem_ids_by_key.setdefault(key, set()).add(entry_id)
+            if is_millennium:
+                millennium_ids_by_key.setdefault(key, set()).add(entry_id)
+
+    suppressed_keys = {
+        key
+        for key, pids in problem_ids_by_key.items()
+        if len(pids) >= 3 or len(millennium_ids_by_key.get(key, ())) >= 2
+    }
+    if not suppressed_keys:
+        return {entry_id: list(hits) for entry_id, hits in hits_by_id.items()}
+
+    return {
+        entry_id: [
+            hit
+            for hit in hits
+            if hit.venue == "flips" or _hit_dedupe_key(hit) not in suppressed_keys
+        ]
+        for entry_id, hits in hits_by_id.items()
+    }
+
+
+def _blank_drift_state() -> dict[str, str]:
+    return {
         "drift": "unchecked",
         "drift_hits": "0",
         "drift_checked_at": "",
         "drift_note": "",
     }
+
+
+def _extract_valid_prior(prior: Mapping[str, str] | None, entry: CuratedProblem) -> dict[str, str]:
+    blank = _blank_drift_state()
     if not prior:
         return blank
     status = _clean_text(prior.get("drift"))
@@ -724,13 +809,25 @@ def _prior_as_hit(prior_state: Mapping[str, str]) -> DriftHit | None:
     date_str, title, url = parse_drift_note(prior_state.get("drift_note") or "")
     if not url or not date_str:
         return None
+    venue = "flips" if title.startswith("Formal Conjectures flipped ") else "prior"
     return DriftHit(
-        venue="prior",
+        venue=venue,
         title=title or url,
         url=url,
         date=date_str,
         checked_at=prior_state.get("drift_checked_at") or "",
     )
+
+
+@dataclasses.dataclass(frozen=True)
+class _EntryDriftContext:
+    entry: CuratedProblem
+    prior_state: dict[str, str]
+    primary_hits: list[DriftHit]
+    valid_prior_hit: DriftHit | None
+    prior_was_evicted: bool
+    any_venue_failed: bool
+    phrases: tuple[str, ...]
 
 
 def _record_venue_health(
@@ -772,6 +869,7 @@ def check_curated_drift(
     fallback_date = now_dt.date().isoformat()
 
     prior_by_id = {_clean_text(row.get("id")): row for row in previous_problems if _clean_text(row.get("id"))}
+    entries_by_id = {entry.id: entry for entry in entries}
     any_custom = any(f is not None for f in (openalex_fetcher, arxiv_fetcher, zenodo_fetcher, hexagon_fetcher))
     if any_custom:
         active_venues: list[tuple[str, Callable[[str, str], Sequence[DriftHit] | VenueFetchResult]]] = []
@@ -795,7 +893,10 @@ def check_curated_drift(
     effective_arxiv_pause = arxiv_pause if (sleep is not None or arxiv_fetcher is not None) else 0.25
     arxiv_calls = 0
 
-    results: dict[str, dict[str, str]] = {}
+    settled_results: dict[str, dict[str, str]] = {}
+    pending_by_id: dict[str, _EntryDriftContext] = {}
+    hits_by_id: dict[str, list[DriftHit]] = {}
+
     for entry in entries:
         prior_state = _extract_valid_prior(prior_by_id.get(entry.id), entry)
 
@@ -809,7 +910,7 @@ def check_curated_drift(
                     else f"{entry.evidence_date}T00:00:00Z"
                 )
             )
-            results[entry.id] = {
+            settled_results[entry.id] = {
                 "drift": "current",
                 "drift_hits": "0",
                 "drift_checked_at": settled_checked_at,
@@ -818,38 +919,32 @@ def check_curated_drift(
             continue
 
         local_raw = _collect_local_hits(entry, mentions_rows, flips_rows, snapshot_date, fallback_date)
+        prior_hit = _prior_as_hit(prior_state)
+        prior_filtered = _filter_and_dedupe_hits([prior_hit], entry) if prior_hit is not None else []
+        valid_prior_hit = prior_filtered[0] if prior_filtered else None
+        prior_note = prior_state["drift_note"]
+        prior_was_evicted = bool(prior_note) and (valid_prior_hit is None) and (
+            prior_hit is not None
+            or is_omnibus_noise_hit(DriftHit(venue="prior", title=prior_note, url="", date=""))
+        )
 
         if not run_live:
             local_hits = _filter_and_dedupe_hits(local_raw, entry)
-            if local_hits:
-                prior_hit = _prior_as_hit(prior_state)
-                combined = list(local_hits)
-                if prior_hit is not None and not _is_self_hit(prior_hit, entry.source_url):
-                    prior_key = _hit_dedupe_key(prior_hit)
-                    if all(_hit_dedupe_key(h) != prior_key for h in combined):
-                        combined.append(prior_hit)
-                combined.sort(key=lambda h: (h.date, h.title, h.url), reverse=True)
-                newest = combined[0]
-                hit_count = max(len(combined), int(prior_state["drift_hits"]))
-                prior_date, _, prior_url = parse_drift_note(prior_state["drift_note"])
-                deterministic_checked_at = (
-                    prior_state["drift_checked_at"]
-                    if (
-                        prior_state["drift"] == "moved"
-                        and prior_url == newest.url
-                        and prior_date == newest.date
-                        and prior_state["drift_checked_at"]
-                    )
-                    else (newest.checked_at or (f"{newest.date}T00:00:00Z" if newest.date else now_iso))
-                )
-                results[entry.id] = {
-                    "drift": "moved",
-                    "drift_hits": str(hit_count),
-                    "drift_checked_at": deterministic_checked_at,
-                    "drift_note": format_drift_note(newest.date, newest.title, newest.url),
-                }
-            else:
-                results[entry.id] = prior_state
+            batch_hits = list(local_hits)
+            if valid_prior_hit is not None:
+                prior_key = _hit_dedupe_key(valid_prior_hit)
+                if all(_hit_dedupe_key(h) != prior_key for h in batch_hits):
+                    batch_hits.append(valid_prior_hit)
+            hits_by_id[entry.id] = batch_hits
+            pending_by_id[entry.id] = _EntryDriftContext(
+                entry=entry,
+                prior_state=prior_state,
+                primary_hits=local_hits,
+                valid_prior_hit=valid_prior_hit,
+                prior_was_evicted=prior_was_evicted,
+                any_venue_failed=False,
+                phrases=(),
+            )
             continue
 
         phrases = parse_semicolon_tokens(entry.watch_query)
@@ -886,30 +981,108 @@ def check_curated_drift(
                     candidate_hits.extend(_items_to_drift_hits(raw_res))
 
         unique_hits = _filter_and_dedupe_hits(candidate_hits, entry)
-        if unique_hits:
-            if any_venue_failed:
-                prior_hit = _prior_as_hit(prior_state)
-                if prior_hit is not None and not _is_self_hit(prior_hit, entry.source_url):
-                    prior_key = _hit_dedupe_key(prior_hit)
-                    if all(_hit_dedupe_key(h) != prior_key for h in unique_hits):
-                        unique_hits.append(prior_hit)
-                        unique_hits.sort(key=lambda h: (h.date, h.title, h.url), reverse=True)
-            newest = unique_hits[0]
-            hit_count = max(len(unique_hits), int(prior_state["drift_hits"])) if any_venue_failed else len(unique_hits)
+        batch_hits = list(unique_hits)
+        if any_venue_failed and valid_prior_hit is not None:
+            prior_key = _hit_dedupe_key(valid_prior_hit)
+            if all(_hit_dedupe_key(h) != prior_key for h in batch_hits):
+                batch_hits.append(valid_prior_hit)
+        hits_by_id[entry.id] = batch_hits
+        pending_by_id[entry.id] = _EntryDriftContext(
+            entry=entry,
+            prior_state=prior_state,
+            primary_hits=unique_hits,
+            valid_prior_hit=valid_prior_hit,
+            prior_was_evicted=prior_was_evicted,
+            any_venue_failed=any_venue_failed,
+            phrases=phrases,
+        )
+
+    filtered_hits_by_id = _suppress_omnibus_fanout(hits_by_id, entries_by_id)
+
+    results: dict[str, dict[str, str]] = {}
+    for entry in entries:
+        if entry.id in settled_results:
+            results[entry.id] = settled_results[entry.id]
+            continue
+
+        ctx = pending_by_id[entry.id]
+        prior_state = ctx.prior_state
+        surviving = filtered_hits_by_id.get(entry.id, ())
+        surviving_keys = {_hit_dedupe_key(h) for h in surviving}
+
+        valid_prior_hit = ctx.valid_prior_hit
+        prior_key = _hit_dedupe_key(valid_prior_hit) if valid_prior_hit is not None else ""
+        prior_survived = (valid_prior_hit is not None) and (
+            valid_prior_hit.venue == "flips" or prior_key in surviving_keys
+        )
+        evicted = ctx.prior_was_evicted or (valid_prior_hit is not None and not prior_survived)
+        surviving_primary = [
+            h for h in ctx.primary_hits if h.venue == "flips" or _hit_dedupe_key(h) in surviving_keys
+        ]
+
+        if not run_live:
+            if surviving_primary:
+                combined = list(surviving_primary)
+                if prior_survived and valid_prior_hit is not None:
+                    if all(_hit_dedupe_key(h) != prior_key for h in combined):
+                        combined.append(valid_prior_hit)
+                combined.sort(key=lambda h: (h.date, h.title, h.url), reverse=True)
+                newest = combined[0]
+                hit_count = (
+                    max(len(combined), int(prior_state["drift_hits"]))
+                    if (prior_survived and not evicted)
+                    else len(combined)
+                )
+                prior_date, _, prior_url = parse_drift_note(prior_state["drift_note"])
+                deterministic_checked_at = (
+                    prior_state["drift_checked_at"]
+                    if (
+                        prior_state["drift"] == "moved"
+                        and not evicted
+                        and prior_url == newest.url
+                        and prior_date == newest.date
+                        and prior_state["drift_checked_at"]
+                    )
+                    else (newest.checked_at or (f"{newest.date}T00:00:00Z" if newest.date else now_iso))
+                )
+                results[entry.id] = {
+                    "drift": "moved",
+                    "drift_hits": str(hit_count),
+                    "drift_checked_at": deterministic_checked_at,
+                    "drift_note": format_drift_note(newest.date, newest.title, newest.url),
+                }
+            elif evicted:
+                results[entry.id] = _blank_drift_state()
+            else:
+                results[entry.id] = prior_state
+            continue
+
+        if surviving_primary:
+            combined = list(surviving_primary)
+            if ctx.any_venue_failed and prior_survived and valid_prior_hit is not None:
+                if all(_hit_dedupe_key(h) != prior_key for h in combined):
+                    combined.append(valid_prior_hit)
+            combined.sort(key=lambda h: (h.date, h.title, h.url), reverse=True)
+            newest = combined[0]
+            hit_count = (
+                max(len(combined), int(prior_state["drift_hits"]))
+                if (ctx.any_venue_failed and prior_survived)
+                else len(combined)
+            )
             results[entry.id] = {
                 "drift": "moved",
                 "drift_hits": str(hit_count),
                 "drift_checked_at": now_iso,
                 "drift_note": format_drift_note(newest.date, newest.title, newest.url),
             }
-        elif any_venue_failed:
+        elif ctx.any_venue_failed:
             results[entry.id] = {
                 "drift": "unchecked",
-                "drift_hits": prior_state["drift_hits"],
+                "drift_hits": "0" if evicted else prior_state["drift_hits"],
                 "drift_checked_at": now_iso,
-                "drift_note": prior_state["drift_note"],
+                "drift_note": "" if evicted else prior_state["drift_note"],
             }
-        elif not phrases:
+        elif not ctx.phrases:
             results[entry.id] = {
                 "drift": "unchecked",
                 "drift_hits": "0",
@@ -923,5 +1096,162 @@ def check_curated_drift(
                 "drift_checked_at": now_iso,
                 "drift_note": "",
             }
+
+    return results
+
+
+def compute_catalog_local_drift(
+    catalog_rows: Sequence[Mapping[str, str]],
+    *,
+    mentions_rows: Sequence[Mapping[str, str]] = (),
+    flips_rows: Sequence[Mapping[str, str]] = (),
+    mention_coverage: Mapping[str, Mapping[str, Mapping[str, str]]] | None = None,
+    question_keys_by_id: Mapping[str, Sequence[str]] | None = None,
+    snapshot_date: str = "",
+) -> dict[str, dict[str, str]]:
+    """Determine local drift states for catalog rows using already-fetched data without HTTP calls."""
+    clean_snapshot_date = _valid_iso_date_prefix(snapshot_date)
+
+    flips_by_lower: dict[str, Mapping[str, str]] = {}
+    flips_by_stripped: dict[str, Mapping[str, str]] = {}
+    for flip in flips_rows:
+        decl = _clean_text(flip.get("declaration"))
+        if not decl:
+            continue
+        flips_by_lower.setdefault(decl.lower(), flip)
+        stripped = _strip_guillemets(decl).lower()
+        if stripped:
+            flips_by_stripped.setdefault(stripped, flip)
+
+    mentions_by_key: dict[str, list[DriftHit]] = {}
+    for row in mentions_rows:
+        key_lower = _clean_text(row.get("key")).lower()
+        link = str(row.get("link") or "").strip()
+        if not key_lower or not link or is_self_repo_url(link):
+            continue
+        hit = DriftHit(
+            venue=_clean_text(row.get("venue")) or "mentions",
+            title=_clean_text(row.get("title")) or link,
+            url=link,
+            date=_valid_iso_date_prefix(row.get("date")),
+            checked_at=_clean_text(row.get("checked_at")),
+        )
+        if is_omnibus_noise_hit(hit):
+            continue
+        mentions_by_key.setdefault(key_lower, []).append(hit)
+
+    coverage_by_lower: dict[str, Mapping[str, Mapping[str, str]]] = {}
+    if mention_coverage:
+        for raw_key, venue_map in mention_coverage.items():
+            norm_key = _clean_text(raw_key).lower()
+            if norm_key and isinstance(venue_map, Mapping):
+                coverage_by_lower[norm_key] = venue_map
+
+    keys_by_id = question_keys_by_id or {}
+    results: dict[str, dict[str, str]] = {}
+
+    for row in catalog_rows:
+        tier = _clean_text(row.get("tier"))
+        if tier and tier != "catalog":
+            continue
+        row_id = _clean_text(row.get("id"))
+        if not row_id:
+            continue
+
+        status = _clean_text(row.get("status"))
+        if status == "settled":
+            existing_checked = _clean_text(row.get("drift_checked_at"))
+            ev_date = _valid_iso_date_prefix(row.get("evidence_date"))
+            checked_at = existing_checked or (f"{ev_date}T00:00:00Z" if ev_date else "")
+            results[row_id] = {
+                "drift": "current",
+                "drift_hits": "0",
+                "drift_checked_at": checked_at,
+                "drift_note": "",
+            }
+            continue
+
+        flip = flips_by_lower.get(row_id.lower()) or flips_by_stripped.get(_strip_guillemets(row_id).lower())
+        if flip is not None:
+            decl = _clean_text(flip.get("declaration")) or row_id
+            proof = _clean_text(flip.get("proof")) or "Formal Conjectures"
+            link = str(flip.get("link") or "").strip() or UPSTREAM_FC_URL
+            flip_date = _valid_iso_date_prefix(flip.get("date")) or clean_snapshot_date
+            title = f"Formal Conjectures flipped {decl} to solved ({proof})"
+            results[row_id] = {
+                "drift": "moved",
+                "drift_hits": "1",
+                "drift_checked_at": f"{flip_date}T00:00:00Z" if flip_date else "",
+                "drift_note": format_drift_note(flip_date, title, link),
+            }
+            continue
+
+        origins = {tok.strip().lower() for tok in str(row.get("origin") or "").split(";") if tok.strip()}
+        if "truth_mines" not in origins or status != "open":
+            continue
+        raw_keys = keys_by_id.get(row_id) or ()
+        search_keys = tuple(dict.fromkeys(_clean_text(k) for k in raw_keys if _clean_text(k)))
+        if not search_keys:
+            continue
+
+        source_url = str(row.get("source_url") or "").strip()
+        by_dedupe: dict[str, DriftHit] = {}
+        for key in search_keys:
+            for hit in mentions_by_key.get(key.lower(), ()):
+                if source_url and _is_self_hit(hit, source_url):
+                    continue
+                dkey = _hit_dedupe_key(hit)
+                existing = by_dedupe.get(dkey)
+                if existing is None or (hit.date, hit.checked_at, hit.title, hit.url) > (
+                    existing.date,
+                    existing.checked_at,
+                    existing.title,
+                    existing.url,
+                ):
+                    by_dedupe[dkey] = hit
+
+        if by_dedupe:
+            deduped = sorted(
+                by_dedupe.values(),
+                key=lambda h: (h.date, h.checked_at, h.title, h.url),
+                reverse=True,
+            )
+            newest = deduped[0]
+            checked_at = newest.checked_at or (f"{newest.date}T00:00:00Z" if newest.date else "")
+            results[row_id] = {
+                "drift": "moved",
+                "drift_hits": str(len(deduped)),
+                "drift_checked_at": checked_at,
+                "drift_note": format_drift_note(newest.date, newest.title, newest.url),
+            }
+            continue
+
+        if mention_coverage is not None:
+            all_healthy = True
+            checked_ats: list[str] = []
+            for key in search_keys:
+                venue_map = mention_coverage.get(key) or coverage_by_lower.get(key.lower())
+                if not isinstance(venue_map, Mapping) or not venue_map:
+                    all_healthy = False
+                    break
+                for info in venue_map.values():
+                    if not isinstance(info, Mapping):
+                        all_healthy = False
+                        break
+                    if _clean_text(info.get("status")).lower() not in _HEALTHY_COVERAGE_STATUSES:
+                        all_healthy = False
+                        break
+                    ts = _clean_text(info.get("checked_at"))
+                    if ts:
+                        checked_ats.append(ts)
+                if not all_healthy:
+                    break
+            if all_healthy:
+                results[row_id] = {
+                    "drift": "current",
+                    "drift_hits": "0",
+                    "drift_checked_at": max(checked_ats, default=""),
+                    "drift_note": "",
+                }
 
     return results

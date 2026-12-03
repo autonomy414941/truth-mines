@@ -341,6 +341,342 @@ class UnifiedProblemsAndDriftTests(unittest.TestCase):
         self.assertEqual(atom_hits[0].url, "https://arxiv.org/abs/2611.98765")
         self.assertEqual(atom_hits[0].date, "2026-11-18")
 
+    def test_drift_suppresses_cross_problem_fanout_live_and_offline_while_keeping_two_non_millennium(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "curated.csv"
+            _write_curated(
+                path,
+                [
+                    _sample_curated_row(id="mill-a", tier="millennium", watch_query='"Mill A"'),
+                    _sample_curated_row(id="mill-b", tier="millennium", watch_query='"Mill B"'),
+                    _sample_curated_row(id="front-1", tier="frontier", watch_query='"Front 1"'),
+                    _sample_curated_row(id="front-2", tier="frontier", watch_query='"Front 2"'),
+                    _sample_curated_row(id="front-3", tier="landmark", watch_query='"Front 3"'),
+                    _sample_curated_row(id="pair-a", tier="landmark", watch_query='"Pair A"'),
+                    _sample_curated_row(id="pair-b", tier="frontier", watch_query='"Pair B"'),
+                ],
+            )
+            entries = frontiers.load_curated_problems(path)
+            now = datetime.datetime(2026, 12, 3, 0, 0, tzinfo=datetime.timezone.utc)
+
+            mill_crank = frontiers.DriftHit("zenodo", "Bland Unified Notes", "https://doi.org/10.5281/zenodo.11111111", "2026-12-02")
+            triple_crank = frontiers.DriftHit("zenodo", "Broad Manifesto", "https://doi.org/10.5281/zenodo.22222222", "2026-12-02")
+            legit_pair = frontiers.DriftHit("arxiv", "Connected Extremal Graphs", "https://arxiv.org/abs/2612.00123", "2026-12-01")
+
+            def fake_zenodo(query, _latest):
+                if query in ('"Mill A"', '"Mill B"'):
+                    return [mill_crank]
+                if query in ('"Front 1"', '"Front 2"', '"Front 3"'):
+                    return [triple_crank]
+                if query in ('"Pair A"', '"Pair B"'):
+                    return [legit_pair]
+                return []
+
+            live = frontiers.check_curated_drift(entries, run_live=True, zenodo_fetcher=fake_zenodo, now=now)
+            # 2 distinct millennium problems sharing one URL -> suppressed across both
+            self.assertEqual(live["mill-a"]["drift"], "current")
+            self.assertEqual(live["mill-b"]["drift"], "current")
+            # 3 distinct non-millennium problems sharing one URL -> suppressed across all 3
+            for pid in ("front-1", "front-2", "front-3"):
+                self.assertEqual(live[pid]["drift"], "current")
+                self.assertEqual(live[pid]["drift_hits"], "0")
+                self.assertEqual(live[pid]["drift_note"], "")
+            # 2 non-millennium problems sharing a real paper -> preserved
+            for pid in ("pair-a", "pair-b"):
+                self.assertEqual(live[pid]["drift"], "moved")
+                self.assertEqual(live[pid]["drift_hits"], "1")
+                self.assertIn("2612.00123", live[pid]["drift_note"])
+
+            # Offline eviction on stale previous_problems carrying fan-out crank notes
+            prior_rows = [
+                {
+                    "id": pid,
+                    "drift": "moved",
+                    "drift_hits": "5",
+                    "drift_checked_at": "2026-12-02T12:00:00Z",
+                    "drift_note": frontiers.format_drift_note("2026-12-02", "Bland Unified Notes", "https://doi.org/10.5281/zenodo.11111111"),
+                }
+                for pid in ("mill-a", "mill-b")
+            ] + [
+                {
+                    "id": pid,
+                    "drift": "moved",
+                    "drift_hits": "4",
+                    "drift_checked_at": "2026-12-02T12:00:00Z",
+                    "drift_note": frontiers.format_drift_note("2026-12-02", "Broad Manifesto", "https://doi.org/10.5281/zenodo.22222222"),
+                }
+                for pid in ("front-1", "front-2", "front-3")
+            ] + [
+                {
+                    "id": pid,
+                    "drift": "moved",
+                    "drift_hits": "2",
+                    "drift_checked_at": "2026-12-02T12:00:00Z",
+                    "drift_note": frontiers.format_drift_note("2026-12-01", "Connected Extremal Graphs", "https://arxiv.org/abs/2612.00123"),
+                }
+                for pid in ("pair-a", "pair-b")
+            ]
+            offline = frontiers.check_curated_drift(entries, run_live=False, previous_problems=prior_rows, now=now)
+            for pid in ("mill-a", "mill-b", "front-1", "front-2", "front-3"):
+                self.assertEqual(
+                    offline[pid],
+                    {"drift": "unchecked", "drift_hits": "0", "drift_checked_at": "", "drift_note": ""},
+                )
+            for pid in ("pair-a", "pair-b"):
+                self.assertEqual(offline[pid]["drift"], "moved")
+                self.assertEqual(offline[pid]["drift_hits"], "2")
+
+    def test_drift_filters_omnibus_crank_titles_and_self_repo_hits_preserving_real_papers(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "curated.csv"
+            _write_curated(
+                path,
+                [
+                    _sample_curated_row(id="riemann-hypothesis-grh", tier="millennium", watch_query='"Riemann hypothesis" "Lean 4"'),
+                    _sample_curated_row(id="navier-stokes-3d", tier="millennium", watch_query='"Navier-Stokes" blowup'),
+                    _sample_curated_row(id="krzyz-conjecture", tier="frontier", watch_query='"Krzyz conjecture"'),
+                ],
+            )
+            entries = frontiers.load_curated_problems(path)
+            now = datetime.datetime(2026, 12, 3, 0, 0, tzinfo=datetime.timezone.utc)
+
+            crank_note = frontiers.format_drift_note(
+                "2026-12-02",
+                "The Millennium Prize Problems: Definitive Solutions Using the Hamzah Equation, Formally Verified in Lean 4 with Zero sorry Statements. (2).",
+                "https://doi.org/10.5281/zenodo.24747344",
+            )
+            ns_note = frontiers.format_drift_note(
+                "2026-11-30",
+                "A Simplified Proof of Finite-time Blowup of Navier-Stokes with Smooth Forcing",
+                "https://arxiv.org/abs/2611.41379",
+            )
+            self_note = frontiers.format_drift_note(
+                "2026-12-02",
+                "Truth Mines Lean 4 Archive",
+                "https://doi.org/10.5281/zenodo.24754230",
+            )
+
+            def fake_live(query, _latest):
+                if "Riemann" in query:
+                    return [
+                        frontiers.DriftHit(
+                            "zenodo",
+                            "The Millennium Prize Problems: Definitive Solutions Using the Hamzah Equation, Formally Verified in Lean 4 with Zero sorry Statements. (2).",
+                            "https://doi.org/10.5281/zenodo.24747344",
+                            "2026-12-02",
+                        )
+                    ]
+                if "Navier-Stokes" in query:
+                    return [
+                        frontiers.DriftHit(
+                            "arxiv",
+                            "A Simplified Proof of Finite-time Blowup of Navier-Stokes with Smooth Forcing",
+                            "https://arxiv.org/abs/2611.41379",
+                            "2026-11-30",
+                        )
+                    ]
+                return [
+                    frontiers.DriftHit(
+                        "github",
+                        "Truth Mines Krzyz",
+                        "https://github.com/tomato414941/truth-mines/blob/main/TruthMines/Krzyz.lean",
+                        "2026-12-02",
+                    ),
+                    frontiers.DriftHit(
+                        "zenodo",
+                        "Truth Mines Zenodo Archive",
+                        "https://doi.org/10.5281/zenodo.24754230",
+                        "2026-12-02",
+                    ),
+                ]
+
+            live = frontiers.check_curated_drift(entries, run_live=True, zenodo_fetcher=fake_live, now=now)
+            self.assertEqual(live["riemann-hypothesis-grh"]["drift"], "current")
+            self.assertEqual(live["krzyz-conjecture"]["drift"], "current")
+            self.assertEqual(live["navier-stokes-3d"]["drift"], "moved")
+            self.assertIn("2611.41379", live["navier-stokes-3d"]["drift_note"])
+
+            prior_rows = [
+                {"id": "riemann-hypothesis-grh", "drift": "moved", "drift_hits": "19", "drift_checked_at": "2026-12-02T12:00:00Z", "drift_note": crank_note},
+                {"id": "navier-stokes-3d", "drift": "moved", "drift_hits": "2", "drift_checked_at": "2026-12-02T12:00:00Z", "drift_note": ns_note},
+                {"id": "krzyz-conjecture", "drift": "moved", "drift_hits": "1", "drift_checked_at": "2026-12-02T12:00:00Z", "drift_note": self_note},
+            ]
+            offline = frontiers.check_curated_drift(entries, run_live=False, previous_problems=prior_rows, now=now)
+            self.assertEqual(
+                offline["riemann-hypothesis-grh"],
+                {"drift": "unchecked", "drift_hits": "0", "drift_checked_at": "", "drift_note": ""},
+            )
+            self.assertEqual(
+                offline["krzyz-conjecture"],
+                {"drift": "unchecked", "drift_hits": "0", "drift_checked_at": "", "drift_note": ""},
+            )
+            self.assertEqual(offline["navier-stokes-3d"]["drift"], "moved")
+            self.assertEqual(offline["navier-stokes-3d"]["drift_hits"], "2")
+            self.assertEqual(offline["navier-stokes-3d"]["drift_note"], ns_note)
+
+            self.assertTrue(frontiers.is_self_repo_url("https://github.com/tomato414941/truth-mines/releases/tag/v1"))
+            self.assertTrue(frontiers.is_self_repo_url("https://doi.org/10.5281/zenodo.24754230"))
+            self.assertFalse(frontiers.is_self_repo_url("https://doi.org/10.5281/zenodo.247542301"))
+            self.assertFalse(frontiers.is_self_repo_url("https://github.com/other/repo"))
+
+    def test_compute_catalog_local_drift_handles_settled_flips_mentions_and_coverage(self):
+        catalog_rows = [
+            {
+                "id": "cat-settled",
+                "tier": "catalog",
+                "status": "settled",
+                "origin": "erdos; oma",
+                "evidence_date": "2026-10-01",
+                "drift_checked_at": "",
+            },
+            {
+                "id": "Arxiv.2104.00502.barker_conjecture",
+                "tier": "catalog",
+                "status": "open",
+                "origin": "formal_conjectures",
+                "evidence_date": "",
+                "drift_checked_at": "",
+            },
+            {
+                "id": "TruthMines.Demo.OpenMentioned",
+                "tier": "catalog",
+                "status": "open",
+                "origin": "truth_mines",
+                "source_url": "https://github.com/tomato414941/truth-mines/blob/main/TruthMines/Demo.lean",
+                "evidence_date": "",
+                "drift_checked_at": "",
+            },
+            {
+                "id": "TruthMines.Demo.OpenClean",
+                "tier": "catalog",
+                "status": "open",
+                "origin": "truth_mines",
+                "source_url": "https://github.com/tomato414941/truth-mines/blob/main/TruthMines/Clean.lean",
+                "evidence_date": "",
+                "drift_checked_at": "",
+            },
+            {
+                "id": "TruthMines.Demo.OpenFailedCoverage",
+                "tier": "catalog",
+                "status": "open",
+                "origin": "truth_mines",
+                "evidence_date": "",
+                "drift_checked_at": "",
+            },
+            {
+                "id": "TruthMines.Demo.OpenMissingCoverage",
+                "tier": "catalog",
+                "status": "open",
+                "origin": "truth_mines",
+                "evidence_date": "",
+                "drift_checked_at": "",
+            },
+            {
+                "id": "ext-open-unchanged",
+                "tier": "catalog",
+                "status": "open",
+                "origin": "oma",
+                "evidence_date": "",
+                "drift_checked_at": "",
+            },
+        ]
+        flips_rows = [
+            {
+                "declaration": "Arxiv.«2104.00502».barker_conjecture",
+                "proof": "Palomar registry",
+                "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000001",
+            }
+        ]
+        mentions_rows = [
+            # Self-repo and omnibus noise must be ignored
+            {
+                "key": "alpha_key",
+                "title": "Truth Mines self mention",
+                "date": "2026-12-02",
+                "link": "https://github.com/tomato414941/truth-mines/blob/main/README.md",
+                "venue": "github_code",
+                "checked_at": "2026-12-02T12:00:00Z",
+            },
+            {
+                "key": "alpha_key",
+                "title": "The Totality Theorem: Theory of Everything",
+                "date": "2026-12-02",
+                "link": "https://doi.org/10.5281/zenodo.24746090",
+                "venue": "zenodo",
+                "checked_at": "2026-12-02T12:00:00Z",
+            },
+            # Two URLs for the same arXiv work dedupe to 1 hit
+            {
+                "key": "ALPHA_KEY",
+                "title": "External arXiv note",
+                "date": "2026-11-20",
+                "link": "https://arxiv.org/abs/2611.55555",
+                "venue": "arxiv",
+                "checked_at": "2026-12-02T13:00:00Z",
+            },
+            {
+                "key": "alpha_key",
+                "title": "External arXiv note",
+                "date": "2026-11-20",
+                "link": "https://arxiv.org/pdf/2611.55555v1.pdf",
+                "venue": "openalex",
+                "checked_at": "2026-12-02T13:00:00Z",
+            },
+        ]
+        mention_coverage = {
+            "clean_key_1": {
+                "arxiv": {"status": "ok", "checked_at": "2026-12-01T10:00:00Z"},
+                "openalex": {"status": "fallback_ok", "checked_at": "2026-12-02T15:30:00Z"},
+            },
+            "clean_key_2": {
+                "arxiv": {"status": "ok", "checked_at": "2026-12-02T14:00:00Z"},
+            },
+            "failed_key": {
+                "arxiv": {"status": "ok", "checked_at": "2026-12-02T14:00:00Z"},
+                "github_code": {"status": "error", "checked_at": "2026-12-02T14:00:00Z"},
+            },
+        }
+        question_keys_by_id = {
+            "TruthMines.Demo.OpenMentioned": ["alpha_key"],
+            "TruthMines.Demo.OpenClean": ["clean_key_1", "clean_key_2"],
+            "TruthMines.Demo.OpenFailedCoverage": ["failed_key"],
+            "TruthMines.Demo.OpenMissingCoverage": ["untracked_key"],
+        }
+
+        local_drift = frontiers.compute_catalog_local_drift(
+            catalog_rows,
+            mentions_rows=mentions_rows,
+            flips_rows=flips_rows,
+            mention_coverage=mention_coverage,
+            question_keys_by_id=question_keys_by_id,
+            snapshot_date="2026-12-02",
+        )
+
+        # Settled catalog row -> current
+        self.assertEqual(
+            local_drift["cat-settled"],
+            {"drift": "current", "drift_hits": "0", "drift_checked_at": "2026-10-01T00:00:00Z", "drift_note": ""},
+        )
+        # Flipped FC row (matching across stripped guillemets) -> moved
+        self.assertEqual(local_drift["Arxiv.2104.00502.barker_conjecture"]["drift"], "moved")
+        self.assertEqual(local_drift["Arxiv.2104.00502.barker_conjecture"]["drift_hits"], "1")
+        self.assertEqual(local_drift["Arxiv.2104.00502.barker_conjecture"]["drift_checked_at"], "2026-12-02T00:00:00Z")
+        self.assertIn("PALOMAR-2026-11-27-000001", local_drift["Arxiv.2104.00502.barker_conjecture"]["drift_note"])
+        # Open truth_mines row with external mention -> moved (deduped to 1, crank & self excluded)
+        self.assertEqual(local_drift["TruthMines.Demo.OpenMentioned"]["drift"], "moved")
+        self.assertEqual(local_drift["TruthMines.Demo.OpenMentioned"]["drift_hits"], "1")
+        self.assertEqual(local_drift["TruthMines.Demo.OpenMentioned"]["drift_checked_at"], "2026-12-02T13:00:00Z")
+        self.assertIn("2611.55555", local_drift["TruthMines.Demo.OpenMentioned"]["drift_note"])
+        # Open truth_mines row with all keys healthy & 0 hits -> current with max checked_at
+        self.assertEqual(
+            local_drift["TruthMines.Demo.OpenClean"],
+            {"drift": "current", "drift_hits": "0", "drift_checked_at": "2026-12-02T15:30:00Z", "drift_note": ""},
+        )
+        # Failed coverage, missing coverage, and external open row -> omitted (stay unchecked)
+        self.assertNotIn("TruthMines.Demo.OpenFailedCoverage", local_drift)
+        self.assertNotIn("TruthMines.Demo.OpenMissingCoverage", local_drift)
+        self.assertNotIn("ext-open-unchanged", local_drift)
+
 
 class AtlasAndLiveDataTests(unittest.TestCase):
     def test_atlas_generation_is_deterministic_and_escapes_script_tags(self):

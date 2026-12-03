@@ -14,6 +14,7 @@ import os
 import re
 import subprocess
 import time
+import unicodedata
 from pathlib import Path
 from typing import Any, Callable, Literal, Mapping, Sequence
 import urllib.error
@@ -85,6 +86,8 @@ _ARXIV_MATH_ALIASES: dict[str, str] = {
 }
 
 USER_AGENT = "truth-mines-frontier-map/2.0"
+TRUTH_MINES_ZENODO_CONCEPT_ID = "24754230"
+TRUTH_MINES_REPO_SLUG = "tomato414941/truth-mines"
 DEFAULT_VENUE_CACHE_DIR = Path.home() / ".cache" / "truth-mines" / "frontier-map-venues"
 CACHE_TTL_24H = 24 * 60 * 60
 CACHE_TTL_7D = 7 * 24 * 60 * 60
@@ -203,6 +206,21 @@ _STOPWORDS = frozenset(
         "problem", "problems", "conjecture", "conjectures", "number", "numbers",
         "on", "of", "in", "to", "by", "or", "an", "as", "is", "at", "be",
     }
+)
+_TITLE_STOPWORDS = _STOPWORDS | frozenset(
+    {
+        "theorem", "theorems", "bound", "bounds", "graph", "graphs",
+        "small", "open", "lower", "upper", "proof", "proofs", "sets", "versus",
+    }
+)
+_TITLE_DASH_RE = re.compile(r"[\u2010-\u2015\u2212]|--+")
+_SELF_ZENODO_DOI_RE = re.compile(
+    rf"(?:10\.5281/zenodo\.|zenodo\.org/records?/){re.escape(TRUTH_MINES_ZENODO_CONCEPT_ID)}(?![0-9])",
+    re.I,
+)
+_SELF_REPO_SLUG_RE = re.compile(
+    rf"{re.escape(TRUTH_MINES_REPO_SLUG)}(?:/|\.git\b|[?#]|$)",
+    re.I,
 )
 _GENERIC_MO_TAGS = frozenset(
     {"open-problems", "open-problem", "conjectures", "conjecture", "reference-request", "big-list", "soft-question"}
@@ -416,6 +434,49 @@ def query_matches_text(query: str, *texts: object) -> bool:
         if matched < required:
             return False
     return True
+
+
+def _fold_title_text(text: str) -> str:
+    nfkd = unicodedata.normalize("NFKD", _clean_text(text))
+    stripped = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
+    return _TITLE_DASH_RE.sub("-", stripped).lower()
+
+
+def _significant_phrase_words(phrase: str) -> list[str]:
+    words: list[str] = []
+    for raw in _fold_title_text(phrase).split():
+        word = raw.strip(".,;:!?\"'")
+        if word.endswith("'s") or word.endswith("\u2019s"):
+            word = word[:-2]
+        word = word.strip(".,;:!?\"'")
+        if not word or word in _TITLE_STOPWORDS:
+            continue
+        if len(word) >= 4 or any(ch.isdigit() for ch in word):
+            words.append(word)
+    return words
+
+
+def query_matches_title(query: str, title: str) -> bool:
+    """Return True when a search query shows direct topical relevance in a work title."""
+    title_lower = _fold_title_text(title)
+    if not title_lower:
+        return False
+    phrases, tokens = _extract_query_parts(query)
+    if phrases:
+        for phrase in phrases:
+            folded_phrase = _fold_title_text(phrase)
+            if folded_phrase and folded_phrase in title_lower:
+                return True
+            sig_words = _significant_phrase_words(phrase)
+            if sig_words and all(word in title_lower for word in sig_words):
+                return True
+        return False
+    if tokens:
+        folded_tokens = [_fold_title_text(tok) for tok in tokens]
+        required = min(2, len(folded_tokens))
+        return sum(1 for tok in folded_tokens if tok and tok in title_lower) >= required
+    raw = _fold_title_text(_clean_text(query).strip('"'))
+    return bool(raw and raw in title_lower)
 
 
 def _format_arxiv_atom_query(phrase: str) -> str:
@@ -942,8 +1003,40 @@ def _format_zenodo_query(query: str) -> str:
     return f'"{cleaned}"' if " " in cleaned else cleaned
 
 
+def is_self_zenodo_record(hit: Mapping[str, Any]) -> bool:
+    """Return True when a Zenodo API hit belongs to the Truth Mines repository archive."""
+    if not isinstance(hit, Mapping):
+        return False
+    for id_field in ("conceptrecid", "id"):
+        if _clean_text(hit.get(id_field)) == TRUTH_MINES_ZENODO_CONCEPT_ID:
+            return True
+    meta = hit.get("metadata")
+    if not isinstance(meta, Mapping):
+        meta = {}
+    candidates: list[str] = [
+        _clean_text(hit.get("conceptdoi")),
+        _clean_text(hit.get("doi")),
+        _clean_text(hit.get("doi_url")),
+        _clean_text(meta.get("doi")),
+    ]
+    links = hit.get("links")
+    if isinstance(links, Mapping):
+        candidates.extend(_clean_text(val) for val in links.values())
+    related = meta.get("related_identifiers")
+    if isinstance(related, list):
+        for rel in related:
+            if isinstance(rel, Mapping):
+                candidates.append(_clean_text(rel.get("identifier")))
+            elif rel:
+                candidates.append(_clean_text(rel))
+    return any(
+        cand and (_SELF_ZENODO_DOI_RE.search(cand) or _SELF_REPO_SLUG_RE.search(cand))
+        for cand in candidates
+    )
+
+
 def parse_zenodo_records(payload: Mapping[str, Any], query: str = "") -> list[dict[str, Any]]:
-    """Parse Zenodo REST API hits into normalized drift hit dicts with strict phrase filtering."""
+    """Parse Zenodo REST API hits into normalized drift hit dicts with strict phrase and title filtering."""
     hits_obj = payload.get("hits") if isinstance(payload, Mapping) else None
     raw_hits = hits_obj.get("hits") if isinstance(hits_obj, Mapping) else None
     if not isinstance(raw_hits, list):
@@ -953,12 +1046,14 @@ def parse_zenodo_records(payload: Mapping[str, Any], query: str = "") -> list[di
     for hit in raw_hits:
         if not isinstance(hit, Mapping):
             continue
+        if is_self_zenodo_record(hit):
+            continue
         meta = hit.get("metadata")
         if not isinstance(meta, Mapping):
             meta = {}
         title = _clean_text(meta.get("title") or hit.get("title"))
         desc = _clean_text(meta.get("description"))
-        if query and not query_matches_text(query, title, desc):
+        if query and not (query_matches_text(query, title, desc) and query_matches_title(query, title)):
             continue
         concept_id = _clean_text(hit.get("conceptrecid") or hit.get("conceptdoi") or hit.get("id"))
         if concept_id and concept_id in seen_concepts:

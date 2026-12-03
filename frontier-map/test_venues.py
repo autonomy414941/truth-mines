@@ -406,6 +406,107 @@ class DriftVenueTests(unittest.TestCase):
         self.assertEqual(res.items[0]["url"], "https://doi.org/10.1000/ramsey-new")
         self.assertEqual(res.items[0]["date"], "2026-11-12")
 
+    def test_zenodo_filters_description_only_cranks_keeps_title_matches_and_excludes_self_repo(self):
+        # Title relevance helper distinguishes real titles from description-only crank dumps.
+        self.assertTrue(venues.query_matches_title('"Fox-Kleitman" Rado', "Formal proof of Fox-Kleitman Rado boundedness"))
+        self.assertTrue(
+            venues.query_matches_title(
+                '"Conway\'s 99-graph problem"',
+                "Conway's 99-Graph Problem (srg(99,14,1,2)): Galois-Spectral & Pure-RUP LRAT Certificates",
+            )
+        )
+        self.assertTrue(
+            venues.query_matches_title(
+                '"Erdos-Straus conjecture" verified',
+                "Minimal Auxiliary Covering Sets for the Erdős–Straus Conjecture",
+            )
+        )
+        self.assertFalse(
+            venues.query_matches_title(
+                '"Birch and Swinnerton-Dyer"',
+                "The Totality Theorem: Resolution of the Closed Universe Paradox through Observer-Universe Equivalence",
+            )
+        )
+        self.assertFalse(
+            venues.query_matches_title(
+                '"Hodge conjecture"',
+                "The Totality Theorem: Resolution of the Closed Universe Paradox through Observer-Universe Equivalence",
+            )
+        )
+        self.assertFalse(
+            venues.query_matches_title(
+                '"P vs NP"',
+                "The Totality Theorem: Resolution of the Closed Universe Paradox through Observer-Universe Equivalence",
+            )
+        )
+        self.assertFalse(
+            venues.query_matches_title(
+                '"Schanuel\'s conjecture"',
+                "Master Theoretical Monograph on Nafat's Conjecture: Structural Hierarchy and Proof Architecture",
+            )
+        )
+        self.assertTrue(venues.query_matches_title("Ramsey R(5,5)", "Upper bound for Ramsey R(5,5)"))
+        self.assertFalse(venues.query_matches_title("Ramsey R(5,5)", "Upper bound for Ramsey numbers"))
+        self.assertTrue(venues.query_matches_title("Collatz", "Generalized Collatz Cycles"))
+        self.assertFalse(venues.query_matches_title('"Hodge conjecture"', ""))
+
+        payload = {
+            "hits": {
+                "hits": [
+                    {
+                        "id": 24746090,
+                        "conceptrecid": "24746089",
+                        "doi": "10.5281/zenodo.24746090",
+                        "metadata": {
+                            "title": "The Totality Theorem: Resolution of the Closed Universe Paradox",
+                            "publication_date": "2026-12-02",
+                            "description": "Resolves Birch and Swinnerton-Dyer, Hodge conjecture, and Conway's 99-graph problem.",
+                        },
+                    },
+                    {
+                        "id": 24754231,
+                        "conceptrecid": "24754230",
+                        "doi": "10.5281/zenodo.24754231",
+                        "conceptdoi": "10.5281/zenodo.24754230",
+                        "metadata": {
+                            "title": "Conway's 99-Graph Problem notes in Truth Mines",
+                            "publication_date": "2026-12-02",
+                            "description": "Conway's 99-graph problem archived from Truth Mines.",
+                        },
+                    },
+                    {
+                        "id": 24754999,
+                        "conceptrecid": "24754998",
+                        "doi": "10.5281/zenodo.24754999",
+                        "metadata": {
+                            "title": "Conway's 99-Graph Problem archive via GitHub",
+                            "publication_date": "2026-12-02",
+                            "description": "Conway's 99-graph problem.",
+                            "related_identifiers": [
+                                {"identifier": "https://github.com/tomato414941/truth-mines/tree/v1.0"}
+                            ],
+                        },
+                    },
+                    {
+                        "id": 24651258,
+                        "conceptrecid": "24651257",
+                        "doi": "10.5281/zenodo.24651258",
+                        "metadata": {
+                            "title": "Conway's 99-Graph Problem (srg(99,14,1,2)): LRAT Certificates",
+                            "publication_date": "2026-11-29",
+                            "description": "Computational certificates for Conway's 99-graph problem.",
+                        },
+                    },
+                ]
+            }
+        }
+        items = venues.parse_zenodo_records(payload, query='"Conway\'s 99-graph problem"')
+        self.assertEqual([item["url"] for item in items], ["https://doi.org/10.5281/zenodo.24651258"])
+        self.assertEqual(
+            venues.parse_zenodo_records(payload, query='"Birch and Swinnerton-Dyer"'),
+            [],
+        )
+
 
 class BroadCollectionFetcherTests(unittest.TestCase):
     def test_hexagon_works_paginates_cursor_and_normalizes_subjects(self):
