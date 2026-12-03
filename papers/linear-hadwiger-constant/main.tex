@@ -1,0 +1,926 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\had}{\operatorname{had}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\title{A Two-Scale Bound of $493{,}000$ in the Linear Hadwiger Theorem}
+
+\author{Toru Tanaka\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+For a finite simple graph $G$, let $\chi(G)$ denote its chromatic number and let $h(G)$ denote its Hadwiger number, defined as the largest integer $k$ such that $K_k$ is a minor of $G$ (with $h(G) = 0$ for the null graph).
+We prove that every finite simple graph $G$ satisfies
+\[
+\chi(G) \le 493{,}000\, h(G).
+\]
+This bound lowers the explicit universal constant $1{,}118{,}430$ of David R. Wood (\nolinkurl{arXiv:2610.10831v2}) by $625{,}430$ (a $55.92\%$ reduction), building on the linear Hadwiger theorem of Sergey Norin and Raphael Steiner (\nolinkurl{arXiv:2610.05291}).
+Three changes to Wood's argument produce the improvement.
+First, single-stage piece unions in the chromatic-inseparable construction have order at most $2\tau M b (\log b)^{3/2}$, whereas the accumulated core has order at most $24\tau M^2 b (\log b)^2$.
+Applying Wood's bootstrapping step once from his third main stage colors the smaller scale with coefficient $A = 15{,}666.7425$ instead of $B = 45{,}024.9873$, reducing the chromatic-separation cost coefficient from $90{,}127.9746$ to $S = 60{,}769.7298$.
+Second, at every recursive rank $a$ of the weaving induction, the available colors already exceed the threshold for two separations at minor order $b = \min(2a, t) \le 2a$, which eliminates Wood's additive top-rank term and removes the density constant $18{,}000$ from the final bound.
+Third, a piecewise-linear hinge potential $P(a) = \Lambda a - S \sum_{j=0}^{3}(2(4/5)^j a - t)_+$ charges each separation at its actual minor order $b = \min(2a, t)$ rather than $2a$, saving $1.904 S = 115{,}705.5655392$ at the root $a = t$ and giving the large-rank coefficient $38{,}510{,}408{,}786 / 78{,}125 = 492{,}933.2324608$ on $h(G) + 1$ for $\log(h(G) + 1) \ge 4{,}000{,}000$.
+The graph-theoretic modifications are proved relative to the cited results of Wood (\nolinkurl{arXiv:2610.10831v2}), and every numerical, algebraic, exponential, rounding, and piecewise-linear inequality is certified in exact rational arithmetic by three independent Python standard-library verifiers; this refinement is not formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction and main results}
+\label{sec:intro}
+
+Let $G$ be a finite simple graph.
+Its chromatic number $\chi(G)$ is the minimum number of colors needed to color $V(G)$ so that adjacent vertices receive distinct colors.
+Its Hadwiger number $h(G)$ is the largest integer $k \ge 0$ such that the complete graph $K_k$ is a minor of $G$, with $h(G) = 0$ when $V(G) = \emptyset$.
+Hadwiger~\cite{hadwiger1943} conjectured in 1943 that $\chi(G) \le h(G)$ for every graph $G$, and Reed and Seymour~\cite{reedseymour1998} proved the fractional relaxation $\chi_f(G) \le 2 h(G)$ and asked whether a linear bound $\chi(G) \le C h(G)$ holds for an absolute constant $C$.
+
+For decades, the strongest general upper bounds came from average-degree degeneracy: Wagner~\cite{wagner1964} proved $\chi(G) \le 2^{h(G)-1}$, Mader~\cite{mader1968} proved $O(h \log h)$, and Kostochka~\cite{kostochka1982,kostochka1984} and Thomason~\cite{thomason1984,thomason2001} established the optimal degeneracy bound $O(h \sqrt{\log h})$.
+Norin, Postle, and Song~\cite{norinpostlesong2023} broke the degeneracy barrier with $O(h (\log h)^\beta)$ for every $\beta > 1/4$, supported by the unbalanced bipartite density bound of Norin and Postle~\cite{norinpostle2023}.
+Delcourt and Postle~\cite{delcourtpostle2025} reduced the Linear Hadwiger Conjecture to coloring $K_t$-minor-free graphs of order $O(t \log^4 t)$ and deduced $\chi(G) = O(h \log\log h)$.
+Lin~\cite{lin2026a} lowered the reduction order to $O(t \log^2 t)$, after which Liu and Luo~\cite{liuluo2026} and Lin~\cite{lin2026b} reached $O(h \sqrt{\log\log h})$ and $O(h \log\log\log h)$.
+In October 2026, Norin and Steiner~\cite{norinsteiner2026} (with a Lean formalization archived in~\cite{norin2026zenodo}) proved the Linear Hadwiger Theorem, showing that an absolute constant $C$ exists with $\chi(G) \le C h(G)$ for every graph $G$, with an unoptimized estimate of order $10^{100}$.
+Shortly afterward, a counterexample construction by OpenAI~\cite{openai2026hc} refuted the exact bound $\chi(G) \le h(G)$, yielding infinitely many graphs with $\chi(G) > \frac{75}{52} h(G) - \frac{25}{26}$.
+Determining the least valid linear constant is now the central quantitative problem in the area.
+
+David R. Wood~\cite{wood2026constant} streamlined and optimized the Norin--Steiner proof using explicit constants and formalized the result in Lean~4, proving in version~2 of~\cite{wood2026constant} (Theorem~1.2) that
+\[
+\chi(G) \le 1{,}118{,}430\, h(G)
+\]
+for every finite simple graph $G$.
+In this paper we lower Wood's explicit constant by more than half.
+
+\begin{theorem}[Main theorem]
+\label{thm:main}
+Every finite simple graph $G$ satisfies
+\begin{equation}
+\label{eq:main}
+\chi(G) \le 493{,}000\, h(G).
+\end{equation}
+More precisely, let $t := h(G) + 1$.
+\begin{enumerate}
+  \item If $h(G) \le 1$, then $\chi(G) = h(G)$.
+  \item If $h(G) \ge 2$ and $\log t < 4{,}000{,}000$, then $\chi(G) < 120{,}000\, t + 1 \le 180{,}001\, h(G)$.
+  \item If $\log t \ge 4{,}000{,}000$, then
+  \begin{equation}
+  \label{eq:large-rank}
+  \chi(G) < \frac{38{,}510{,}408{,}786}{78{,}125}\, t
+  = 492{,}933.2324608\, t
+  \le 493{,}000\, h(G).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:history} places Theorem~\ref{thm:main} in the progression of upper bounds on $\chi(G)$ in terms of $h(G)$.
+Throughout the paper, $\log$ denotes the natural logarithm, $z_+ := \max(z, 0)$, and every numbered reference to Wood (such as Corollary~3.3, Lemma~5.4, Table~4, Proposition~8.1, or Lemma~9.2) refers to arXiv version~2 of~\cite{wood2026constant}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Progression of general upper bounds on $\chi(G)$ for graphs with Hadwiger number $h = h(G)$. Here $\alpha = 0.3190863\ldots$ is Thomason's constant~\cite{thomason2001}.}
+\label{tab:history}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Year & Upper bound on $\chi(G)$ & Reference \\
+\midrule
+1964 & $2^{h-1}$ & Wagner~\cite{wagner1964} \\
+1968 & $O(h \log h)$ & Mader~\cite{mader1968} \\
+1982--1984 & $O(h \sqrt{\log h})$ & Kostochka~\cite{kostochka1982,kostochka1984}, Thomason~\cite{thomason1984} \\
+2001 & $(2\alpha + o(1))\, h \sqrt{\log h}$ & Thomason~\cite{thomason2001} \\
+2019 / 2023 & $O(h (\log h)^\beta)$ for all $\beta > 1/4$ & Norin, Postle, and Song~\cite{norinpostlesong2023} \\
+2021 / 2025 & $O(h \log\log h)$ & Delcourt and Postle~\cite{delcourtpostle2025} \\
+Sep 2026 & $O(h \sqrt{\log\log h})$ and $O(h \log\log\log h)$ & Lin~\cite{lin2026b}, Liu and Luo~\cite{liuluo2026} \\
+Oct 2026 & $O(h)$ (estimate $\approx 10^{100}\, h$) & Norin and Steiner~\cite{norinsteiner2026} \\
+Oct 2026 & $1{,}118{,}430\, h$ & Wood~\cite[Theorem~1.2]{wood2026constant} \\
+Dec 2026 & $493{,}000\, h$ & Theorem~\ref{thm:main} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Where the reduction comes from}
+
+In Wood's Theorem~1.2~\cite{wood2026constant}, the large-rank coefficient on $t = h(G) + 1$ is
+\[
+c_{1.2}
+= 1{,}829.6 + 2 C_{8.1} + 24 B
+= 1{,}829.6 + 36{,}000 + 24(45{,}024.9873)
+= 1{,}118{,}429.2952,
+\]
+where $C_{8.1} = 18{,}000$ is the density constant in his Proposition~8.1 and $B = 45{,}024.9873$ is the small-graph coloring coefficient in his Corollary~5.7 for graphs of order up to $N_b = 24 \tau M^2 b (\log b)^2$.
+Three structural modifications account for the drop from $1{,}118{,}429.2952$ to $492{,}933.2324608$ (Table~\ref{tab:decomposition}):
+
+\begin{enumerate}
+  \item \emph{Two-scale coloring in the separation proposition (Sections~\ref{sec:two-scale} and~\ref{sec:separation}).}
+  Wood's Proposition~8.1 applies the same coloring bound $\Gamma = B b$ to three induced vertex sets: the union $U$ of a maximal piece family in Step~1, the union $\overline{J}$ of $n$ chosen pieces in Step~2, and the shrunk accumulated core $T$ in Step~6.
+  Only $T$ needs the quadratic-log bound $N_b = 24 \tau M^2 b (\log b)^2$.
+  At stage $n \le \lceil M \sqrt{\log b} \rceil \le 2 M \sqrt{\log b}$, both $U$ and $\overline{J}$ contain at most $n \tau b \log b \le 2 \tau M b (\log b)^{3/2} =: Q_b$ vertices.
+  Applying Wood's bootstrapping lemma (Lemma~5.4) once from his third main step (exponent $1.2235$, constant $4{,}285.4207$) using his side step (exponent $0.7345$, constant $615.6401$) yields exponent $1.5902 > 3/2$ and coloring coefficient $A = 15{,}666.7425$ up to order $Q_b$.
+  Charging $U$ and $\overline{J}$ to $A b$ while keeping $T$ at $B b$ lowers the separation cost coefficient from $78 + 2B = 90{,}127.9746$ to $S = 78 + A + B = 60{,}769.7298$.
+  Inside Wood's original Lemma~9.2 recursion, this single change already lowers $1{,}118{,}430$ to $766{,}131$ (exact $766{,}130.3576$), saving $12(B - A) = 352{,}298.9376$.
+
+  \item \emph{Eliminating the additive top-rank threshold term (Section~\ref{sec:weaving}).}
+  Wood's Lemma~9.2 includes an additive term $\Lambda'_{9.2} t$ (equal to $(110 + 2 C_{8.1} + 4B) t + 2$ in~\cite{wood2026constant}, or $(110 + 2 C_{8.1} + 2(A + B)) t + 2$ under the two-scale separation) in the induction hypothesis to guarantee $\chi(G_4) \ge \Psi_b + \sigma_b$ via $b \le t$.
+  Because $b = \min(2a, t) \le 2a$ as well, the recursive budget already exceeds $\Psi_b + \sigma_b + 137.5a + 17$ at every rank $a \ge 1$ with a positive linear slack of $(4S - 71{,}148)a - 19 > 171{,}930\, a - 19$.
+  Removing $\Lambda'_{9.2} t$ saves $u = 110 + 36{,}000 + 2(A + B) = 157{,}493.4596$ and eliminates $C_{8.1} = 18{,}000$ from the final constant altogether.
+
+  \item \emph{Piecewise-linear hinge potential and lowered cutoff (Sections~\ref{sec:weaving} and~\ref{sec:proof-main}).}
+  In Step~7b of Wood's uneven weaving scheme, each separation costs $\sigma_b = S b$ with $b = \min(2a, t) = 2a - (2a - t)_+$, yet Wood bounded $\sigma_b$ by $2Sa$ even when $a > t/2$.
+  Replacing the linear potential $\Lambda a$ by $P(a) = \Lambda a - S g(a)$ with $g(a) = \sum_{j=0}^{3}(2(4/5)^j a - t)_+$ recovers the savings $S(2a - t)_+$ along all four active $4/5$-child steps above $t/2$.
+  At the root $a = t$, $g(t) = \frac{238}{125} t = 1.904 t$, saving $S g(t) = 115{,}705.5655392\, t$.
+  Lowering the large-rank threshold from Wood's $\log\log t \ge 18.4$ ($\log t \ge 9.79 \times 10^7$) to $\log t \ge 4{,}000{,}000$ keeps the small-rank Kostochka--Thomason bound at $120{,}000 t + 1 \le 180{,}001 h < 493{,}000 h$ while costing only $1.9$ units in the large-rank error terms ($D_* \le t$ and $\eta K \le 1$ instead of $0.1 t$ and $0.002$).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Exact decomposition from Wood's large-rank coefficient $c_{1.2}$ to Theorem~\ref{thm:main}. All values are exact terminating decimals derived in rational arithmetic.}
+\label{tab:decomposition}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Stage & Large-rank coef. & Change & Universal bound \\
+\midrule
+Wood~\cite[Theorem~1.2]{wood2026constant} (single scale $B$) & $1{,}118{,}429.2952\phantom{000}$ & & $1{,}118{,}430$ \\
+Two-scale separation ($A, B$) in Wood's Lemma~9.2 & $766{,}130.3576\phantom{000}$ & $-352{,}298.9376\phantom{000}$ & $766{,}131$ \\
+Drop $\Lambda'_{9.2} t$ (bound $b \le 2a$) & $608{,}636.8980\phantom{000}$ & $-157{,}493.4596\phantom{000}$ & $608{,}637$ \\
+Lower cutoff to $\log t \ge 4 \times 10^6$ ($D_* \le t$, $\eta K \le 1$) & $608{,}638.7980\phantom{000}$ & $+1.9000\phantom{000}$ & $608{,}639$ \\
+Hinge potential $P(a) = \Lambda a - S g(a)$ (Theorem~\ref{thm:main}) & $492{,}933.2324608$ & $-115{,}705.5655392$ & $493{,}000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Scope of verification and remaining gap}
+
+Our proof relies on the graph-theoretic framework and intermediate theorems established by Wood~\cite{wood2026constant}, all of which are proved in~\cite{wood2026constant} and formalized there in Lean~4.
+Our modifications to Wood's Propositions~5.5 and~8.1, Lemma~9.2, and Theorem~1.2 are proved mathematically in Sections~\ref{sec:two-scale}--\ref{sec:proof-main} below.
+Every numerical implication, exponential bound, integer-rounding check, and piecewise-linear inequality is certified in exact rational arithmetic (\texttt{fractions.Fraction}, zero floating-point decisions) by three independent Python standard-library scripts described in Section~\ref{sec:verification}.
+Unlike Wood's bound $1{,}118{,}430$, the refinement to $493{,}000$ is not formalized in Lean~4.
+
+A wide gap remains between the lower bound $75/52 \approx 1.442$ of~\cite{openai2026hc} and our upper bound $493{,}000$.
+As Wood observes in Appendix~A of~\cite{wood2026constant}, reducing the upper bound by another order of magnitude will require new structural ingredients beyond the present framework, such as avoiding the factor-$2$ doubling in each bootstrapping contraction step, raising the base-case exponent past $1/2$, or obtaining rooted $K_a$ models from $K_{(1+o(1))a}$ minors instead of $K_{2a}$ minors.
+
+\section{Preliminaries and imported results from Wood}
+\label{sec:prelim}
+
+We adopt the graph-theoretic conventions of Wood~\cite[Section~3]{wood2026constant}.
+All graphs are finite and simple.
+For a graph $G$, write $v(G) := |V(G)|$, $e(G) := |E(G)|$, $\delta(G)$ for the minimum degree, and $\kappa(G)$ for the vertex connectivity.
+A graph $G$ is \emph{$k$-connected} if $v(G) > k$ and $G - Z$ is connected for every $Z \subseteq V(G)$ with $|Z| < k$.
+For a positive integer $s$, let $D(s)$ denote the maximum chromatic number of a $K_s$-minor-free graph, and for real $y \ge 1$ set $D(y) := D(\lfloor y \rfloor)$.
+
+A \emph{$K_k$ model} in $G$ is a family $\mathcal{A} = \{A_1, \dots, A_k\}$ of pairwise disjoint non-empty subsets of $V(G)$ such that each $G[A_i]$ is connected and every distinct pair $(A_i, A_j)$ has an edge between them.
+A set $S \subseteq V(G)$ is a \emph{core} of $\mathcal{A}$ if every distinct pair $(A_i, A_j)$ is joined by an edge with both endpoints in $S$.
+A subgraph $J$ is \emph{tangent} to $\mathcal{A}$ if $|V(J) \cap A_i| = 1$ for every $i \in \{1, \dots, k\}$.
+
+For a real number $s \ge 0$, an \emph{$s$-chromatic separation} of a graph $H$ is a pair $(H_1, H_2)$ of vertex-disjoint induced subgraphs of $H$ such that $\chi(H_1) \ge \chi(H) - s$ and $\chi(H_2) \ge \chi(H) - s$.
+A graph $H$ is \emph{$s$-chromatic-separable} if it admits an $s$-chromatic separation, and \emph{$s$-chromatic-inseparable} otherwise.
+
+For integers $a \ge 1$ and $c \ge 0$, a graph $G$ is \emph{$(a, c)$-woven} if for every integer $\ell \in \{0, \dots, c\}$, every set $R = \{r_1, \dots, r_a\} \subseteq V(G)$ of $a$ distinct roots, and every pair of lists $S = (s_1, \dots, s_\ell)$ and $T = (t_1, \dots, t_\ell)$ of vertices of $G$ whose $2\ell$ entries are distinct except that $s_i = t_i$ is allowed, $G$ contains a $K_a$ model $\mathcal{M} = \{M_1, \dots, M_a\}$ with $r_i \in M_i$ and a family $\mathcal{P} = \{P_1, \dots, P_\ell\}$ of pairwise vertex-disjoint paths with $P_i$ joining $s_i$ to $t_i$ such that $V(\mathcal{M}) \cap V(\mathcal{P}) = R \cap (S \cup T)$.
+A graph $G$ is \emph{$\ell$-linked} if $v(G) \ge 2\ell$ and every sequence of $2\ell$ distinct vertices $s_1, \dots, s_\ell, t_1, \dots, t_\ell$ admits pairwise vertex-disjoint paths $P_1, \dots, P_\ell$ with $P_i$ joining $s_i$ to $t_i$.
+
+Our proofs import the following results directly from Wood~\cite{wood2026constant}, keeping his exact numbering:
+\begin{itemize}
+  \item \emph{Highly connected subgraphs (Corollary~3.3, from Nguyen~\cite{nguyen2024}):} For every integer $k \ge 2$, every graph $F$ with $\chi(F) \ge \lceil 3.0625(k - 1) \rceil$ contains a $k$-connected induced subgraph $F'$ with $\chi(F') \ge \chi(F) - 2k$.
+  \item \emph{Linkages (Theorem~3.5, from Thomas and Wollan~\cite{thomaswollan2005}):} For every integer $\ell \ge 1$, every $2\ell$-connected graph $G$ with $e(G) \ge 5\ell\, v(G)$ is $\ell$-linked.
+  \item \emph{Extremal density and degeneracy (Theorem~3.11, from Kostochka~\cite{kostochka1982,kostochka1984}, Thomason~\cite{thomason1984}, and Delcourt and Postle~\cite[Theorem~4.3]{delcourtpostle2025}):} For every integer $s \ge 2$, every $K_s$-minor-free graph $G$ satisfies $e(G) \le 30 s \sqrt{\log s}\, v(G)$ and $\chi(G) < 60 s \sqrt{\log s} + 1$; hence $D(s) < 60 s \sqrt{\log s} + 1$.
+  \item \emph{Weaving reduction (Lemmas~4.1 and~4.2 and Theorem~4.3):} The hub extraction lemma, the nine-step uneven weaving induction using $(a, \lceil 10a/3 \rceil)$-wovenness (with Kawarabayashi's rooted-minor lemma~\cite{kawarabayashi2007} as Lemma~3.9 and the rerouting lemma of Delcourt and Postle~\cite[Lemma~5.15]{delcourtpostle2025} as Lemma~3.8), and the reduction constant
+  \[
+  \cS(\Phi) := 42 + \min\{517.5 + 12\Phi,\; 897.5 + 10\Phi\},
+  \]
+  whose uneven branch achieves the minimum whenever $\Phi \ge 190$.
+  \item \emph{Bootstrapping and small-graph coloring (Theorem~5.1, Lemmas~5.3, 5.4, and~5.6, Proposition~5.5, Table~4, and Corollary~5.7):}
+  Fix $M := 10^5$, $\tau := 4.56 \times 10^{18}$ (denoted $P_{\mathrm{L}}$ in~\cite{wood2026constant}), and $N_b := 24 \tau M^2 b (\log b)^2$.
+  Lemma~5.4 states that for $\xi = 10^{-4}$ and real parameters $\beta$, $T \ge 1{,}000.9$, $\zeta > 0$, $\beta_{\mathrm{G}} \le 1$, $c \ge 0$, and $0 \le \Phi \le 10^4$ satisfying $(\beta_{\mathrm{G}} - 2\zeta)T \ge 1$ and $\zeta T \ge 5$, if:
+  \begin{enumerate}
+    \item[(a)] every graph $G$ with $h(G) < t$ and $v(G) \le t (\log t)^\beta$ satisfies $\chi(G) \le c t$ for all real $t$ with $\log\log t \ge T$, and
+    \item[(b)] every graph $J$ with $h(J) < a$ and $v(J) \le a (\log a)^{\beta_{\mathrm{G}}}$ satisfies $\chi(J) \le \Phi a$ for all real $a$ with $\log\log a \ge T - 0.1$,
+  \end{enumerate}
+  then every graph $G$ with $h(G) < t$ and $v(G) \le t (\log t)^{\beta + \zeta}$ satisfies $\chi(G) \le (2c + \cS(\Phi) + \xi)t$ for all real $t$ with $\log\log t \ge T$.
+  Proposition~5.5 (Table~4) constructs a sequence of bounds from the base case of Norin and Steiner (Theorem~5.1 and Lemma~5.3), including:
+  \begin{itemize}
+    \item \emph{Side step:} $\chi(J) \le 615.6401\, a$ whenever $h(J) < a$, $v(J) \le a (\log a)^{0.7345}$, and $\log\log a \ge 1{,}160.9$;
+    \item \emph{Main step~3:} $\chi(J) \le 4{,}285.4207\, a$ whenever $h(J) < a$, $v(J) \le a (\log a)^{1.2235}$, and $\log\log a \ge 1{,}161$;
+    \item \emph{Final step:} $\chi(J) \le 45{,}024.9873\, a$ whenever $h(J) < a$, $v(J) \le a (\log a)^{2.0792}$, and $\log\log a \ge 1{,}161$.
+  \end{itemize}
+  Lemma~5.6 states that for every integer $b \ge 3$, every $K_b$-minor-free graph $J$ with $v(J) \le N_b$ satisfies $\chi(J) \le (144.4 + 4\log\log b)\, b$.
+  Combining Lemma~5.6 (for $\log\log b < 1{,}161$) with Proposition~5.5 (for $\log\log b \ge 1{,}161$) yields Corollary~5.7: for every integer $b \ge 3$, every $K_b$-minor-free graph $J$ with $v(J) \le N_b$ satisfies $\chi(J) \le 45{,}024.9873\, b$.
+  \item \emph{Chromatic-inseparable construction (Lemma~6.4, Theorem~7.1, and Proposition~8.1):}
+  With $M = 10^5$, $\tau = 4.56 \times 10^{18}$, $C_{\mathrm{k}} = 70$, $c_{\mathrm{L}} = 0.0044$, and $C_{8.1} = 18{,}000$, Proposition~8.1 builds a $K_b$ minor inductively in $r = \lceil M\sqrt{\log b} \rceil$ stages for any integer $b$ with $\log b \ge 1{,}600{,}000$ by finding pieces of order at most $\tau b \log b$ via Theorem~7.1 (Wood's refinement of Lin~\cite{lin2026a}), weaving them via Lemma~6.4, and shrinking the branch sets via Lemma~3.10 (\cite[Lemma~6.2]{delcourtpostle2025}).
+\end{itemize}
+
+\begin{remark}[Explicit edge-density bound]
+\label{rem:explicit-density}
+Theorem~3.11 of Wood~\cite{wood2026constant} uses the edge-density coefficient $30$ (so $\chi(G) < 60 s\sqrt{\log s} + 1$), matching~\cite[Theorem~4.3]{delcourtpostle2025}.
+In a subsequent standalone paper, Wood~\cite{wood2026extremal} proved directly that every $K_s$-minor-free graph with $s \ge 2$ satisfies $e(G) < 4.5 s\sqrt{\log s}\, v(G)$, where density is measured in edges per vertex in both results.
+Thus Theorem~3.11 holds explicitly for every integer $s \ge 2$ without any unproved asymptotic constant.
+\end{remark}
+
+\section{Coloring small subgraphs at two scales}
+\label{sec:two-scale}
+
+Recall $M = 10^5$ and $\tau = 4.56 \times 10^{18}$.
+For every integer $b \ge 3$, define the long-scale and short-scale order thresholds
+\begin{equation}
+\label{eq:scales}
+N_b := 24 \tau M^2 b (\log b)^2,
+\qquad
+Q_b := 2 \tau M b (\log b)^{3/2},
+\end{equation}
+and the two exact rational coloring constants
+\begin{equation}
+\label{eq:AB}
+B := 45{,}024.9873 = \frac{450{,}249{,}873}{10{,}000},
+\qquad
+A := 15{,}666.7425 = \frac{6{,}266{,}697}{400}.
+\end{equation}
+
+\begin{proposition}[Two-scale small-graph coloring]
+\label{prop:two-scale}
+Let $b \ge 3$ be an integer, and let $J$ be a $K_b$-minor-free graph.
+\begin{enumerate}
+  \item If $v(J) \le N_b$, then $\chi(J) \le B b$.
+  \item If $v(J) \le Q_b$, then $\chi(J) \le A b$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(1) is Corollary~5.7 of Wood~\cite{wood2026constant}.
+
+For part~(2), let $y := \log\log b$.
+Because $b \ge 3 > e$, we have $\log b > 1$, so $y > 0$ and
+\[
+\frac{Q_b}{N_b} = \frac{2 \tau M b (\log b)^{3/2}}{24 \tau M^2 b (\log b)^2} = \frac{1}{12 M \sqrt{\log b}} < 1,
+\]
+giving $Q_b < N_b$.
+
+\emph{Case 1: $y < 1{,}161$.}
+Since $v(J) \le Q_b < N_b$, Lemma~5.6 of Wood~\cite{wood2026constant} gives
+\[
+\chi(J) \le (144.4 + 4 y)\, b < (144.4 + 4 \cdot 1{,}161)\, b = 4{,}788.4\, b < 15{,}666.7425\, b = A b.
+\]
+
+\emph{Case 2: $y \ge 1{,}161$.}
+Apply Lemma~5.4 of Wood~\cite{wood2026constant} with
+\[
+T = 1{,}161, \quad
+\beta = 1.2235, \quad
+c = 4{,}285.4207, \quad
+\beta_{\mathrm{G}} = 0.7345, \quad
+\Phi = 615.6401, \quad
+\zeta = 0.3667.
+\]
+Hypotheses~(a) and~(b) of Lemma~5.4 hold for all real parameters above their respective thresholds $T = 1{,}161$ and $T - 0.1 = 1{,}160.9$: hypothesis~(a) is the third main step in the proof of Proposition~5.5 (Table~4 of~\cite{wood2026constant}), and hypothesis~(b) is the side step in the same proof.
+Every numerical side condition of Lemma~5.4 holds:
+\begin{align*}
+T &= 1{,}161 \ge 1{,}000.9, &
+\zeta &= 0.3667 > 0, &
+\beta_{\mathrm{G}} &= 0.7345 \le 1, \\
+c &= 4{,}285.4207 \ge 0, &
+0 &\le \Phi = 615.6401 \le 10^4,
+\end{align*}
+and
+\[
+(\beta_{\mathrm{G}} - 2\zeta)T = 0.0011 \cdot 1{,}161 = 1.2771 \ge 1,
+\qquad
+\zeta T = 0.3667 \cdot 1{,}161 = 425.7387 \ge 5.
+\]
+Since $\Phi = 615.6401 > 190$, the uneven scheme attains the minimum in $\cS(\Phi)$, giving $\cS(\Phi) = 42 + 897.5 + 10(615.6401) = 7{,}095.901$.
+Lemma~5.4 therefore yields exponent $\beta + \zeta = 1.2235 + 0.3667 = 1.5902$ and coloring coefficient
+\begin{equation}
+\label{eq:A-calc}
+2c + \cS(\Phi) + 10^{-4}
+= 2(4{,}285.4207) + 42 + 897.5 + 10(615.6401) + 0.0001
+= 15{,}666.7425
+= A.
+\end{equation}
+Hence every graph $J$ with $h(J) < b$ and $v(J) \le b (\log b)^{1.5902}$ satisfies $\chi(J) \le A b$.
+Finally, we verify $Q_b \le b (\log b)^{1.5902}$ whenever $y = \log\log b \ge 1{,}161$.
+We have
+\[
+2 \tau M = 2 \cdot (4.56 \times 10^{18}) \cdot 10^5 = 9.12 \times 10^{23} < 2^{80} < e^{80},
+\]
+because $2^{80} = 1{,}208{,}925{,}819{,}614{,}629{,}174{,}706{,}176 > 9.12 \times 10^{23}$ and $e > 2$.
+Meanwhile, $(1.5902 - 1.5)\, y = 0.0902\, y \ge 0.0902 \cdot 1{,}161 = 104.7222 > 80$, so
+\[
+(\log b)^{0.0902} = e^{0.0902\, y} > e^{80} > 2 \tau M,
+\]
+which implies $Q_b = 2\tau M b (\log b)^{3/2} < b (\log b)^{1.5902}$.
+Thus $\chi(J) \le A b$ in both cases.
+\end{proof}
+
+Table~\ref{tab:bootstrap} summarizes where the short-scale step sits inside Wood's bootstrapping schedule~\cite[Table~4]{wood2026constant}.
+Stopping two doublings earlier than Wood's final step saves a factor of roughly $2.87$ in the coloring coefficient ($A = 15{,}666.7425$ versus $B = 45{,}024.9873$) while still exceeding the required exponent $3/2$ with margin $0.0902$.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Selected bootstrapping stages from Wood~\cite[Table~4]{wood2026constant} together with the new short-scale stage used in Proposition~\ref{prop:two-scale}.}
+\label{tab:bootstrap}
+\begin{tabular}{@{}llllrl@{}}
+\toprule
+Stage & Exponent & Gy{\'a}rf{\'a}s input & Scheme & Constant & Threshold \\
+\midrule
+Base case (Lemma~5.3) & $0.49$ & -- & -- & $4.01\phantom{00}$ & $1{,}160$ \\
+Side step & $0.49 \to 0.7345$ & Base case & Even & $615.6401$ & $1{,}160.9$ \\
+Main step~3 & $0.979 \to 1.2235$ & Base case & Even & $4{,}285.4207$ & $1{,}161$ \\
+Short scale (Prop.~\ref{prop:two-scale}) & $1.2235 \to 1.5902$ & Side step & Uneven & $A = 15{,}666.7425$ & $1{,}161$ \\
+Main step~5 & $1.468 \to 1.7125$ & Base case & Even & $18{,}964.5431$ & $1{,}161$ \\
+Long scale (Prop.~5.5) & $1.7125 \to 2.0792$ & Side step & Uneven & $B = 45{,}024.9873$ & $1{,}161$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Two-scale chromatic separation}
+\label{sec:separation}
+
+For an integer $b$ with $\log b \ge 1{,}600{,}000$, define
+\begin{equation}
+\label{eq:sep-params}
+S := 78 + A + B = 60{,}769.7298 = \frac{303{,}848{,}649}{5{,}000},
+\qquad
+\sigma_b := S b,
+\qquad
+\Psi_b := (36{,}032 + A + B) b + 2.
+\end{equation}
+Note that $\Psi_b = (32 + 36{,}000 + A + B) b + 2 = (35{,}954 + S) b + 2$, with exact linear coefficient $96{,}723.7298 = 483{,}618{,}649 / 5{,}000$.
+
+\begin{proposition}[Two-scale separation lemma]
+\label{prop:separation}
+Let $b$ be an integer with $\log b \ge 1{,}600{,}000$.
+Every $K_b$-minor-free graph $H$ with $\chi(H) \ge \Psi_b$ is $\sigma_b$-chromatic-separable.
+\end{proposition}
+
+\begin{proof}
+We modify the proof of Proposition~8.1 of Wood~\cite{wood2026constant}, with $b$ in place of his variable $t$.
+Because $\log b \ge 1{,}600{,}000$, we have $b \ge 10^{13} \ge 3$ and $\sqrt{\log b} \ge 1{,}264$.
+Keep Wood's stage increment $x := \lceil b / (M\sqrt{\log b}) \rceil$, stage count $r := \lceil M\sqrt{\log b} \rceil$ (so $rx \ge b$), connectivity parameter $k := 12b$, density threshold $d := 18{,}000\, b$, and piece parameters $c_{\mathrm{L}} = 0.0044$, $C_{\mathrm{k}} = 70$, $M = 10^5$, and $\tau = 4.56 \times 10^{18}$.
+Replace Wood's single coloring parameter $\Gamma$ by two parameters, $\Gamma_{\mathrm{S}} := A b$ and $\Gamma_{\mathrm{L}} := B b$, and set
+\[
+\Theta := 6b + \Gamma_{\mathrm{L}} + 2k = (30 + B) b.
+\]
+Observe that $\sigma_b = 30b + \Gamma_{\mathrm{S}} + \Gamma_{\mathrm{L}} + 4k$ and $\Psi_b = 8b + \Gamma_{\mathrm{S}} + \Gamma_{\mathrm{L}} + 2k + 2d + 2$.
+
+For every stage $n \in \{1, \dots, r\}$, we have
+\[
+n \le r = \lceil M\sqrt{\log b} \rceil \le M\sqrt{\log b} + 1 \le 2 M\sqrt{\log b},
+\]
+since $M\sqrt{\log b} \ge 10^5 \cdot 1{,}264 > 1$.
+Therefore every union of at most $n$ pieces of order at most $\tau b \log b$ satisfies
+\begin{equation}
+\label{eq:order-short}
+n \tau b \log b \le 2 \tau M b (\log b)^{3/2} = Q_b,
+\end{equation}
+while the accumulated shrunk core satisfies
+\begin{equation}
+\label{eq:order-long}
+6 n^2 \tau b \log b \le 6 (2 M\sqrt{\log b})^2 \tau b \log b = 24 \tau M^2 b (\log b)^2 = N_b.
+\end{equation}
+
+Assume for a contradiction that $H$ is $K_b$-minor-free, $\sigma_b$-chromatic-inseparable, and satisfies $\chi(H) \ge \Psi_b$.
+We maintain Wood's inductive invariant $(\ast)_n$ for $n = 0, 1, \dots, r$: a $K_{nx}$ model $\mathcal{A}$ in $H$, a core $S_{\mathrm{core}} \subseteq V(H)$ of $\mathcal{A}$ with $|S_{\mathrm{core}}| \le 2 n^2 \tau b \log b$, and a $k$-connected induced subgraph $J^*$ of $H$ tangent to $\mathcal{A}$ with $V(J^*) \cap V(\mathcal{A}) \subseteq S_{\mathrm{core}}$ and $\chi(J^*) \ge \chi(H) - \Theta$.
+We check every step where $\Psi_b$, $\Theta$, $\sigma_b$, $\Gamma_{\mathrm{S}}$, or $\Gamma_{\mathrm{L}}$ enters.
+
+\paragraph{Base case ($n = 0$).}
+Since $k = 12b$, we have $3.0625(k - 1) = 36.75 b - 3.0625 < \Psi_b$, so $\chi(H) \ge \Psi_b \ge \lceil 3.0625(k - 1) \rceil$.
+Corollary~3.3 extracts a $k$-connected induced subgraph $J^*$ with $\chi(J^*) \ge \chi(H) - 2k \ge \chi(H) - \Theta$, because $\Theta = 6b + Bb + 2k \ge 2k$.
+Taking $\mathcal{A} = \emptyset$ and $S_{\mathrm{core}} = \emptyset$ establishes $(\ast)_0$.
+
+\paragraph{Inductive step ($1 \le n \le r$).}
+Assume $(\ast)_{n-1}$ gives $\mathcal{A}'$, $S'_{\mathrm{core}}$, and $H' := J^*$.
+Write $\mu' := (n - 1)x$ and $\mu := nx$; as in Wood's proof, $\mu' \le 1.0001b$, $\mu \le 3b$, and $3\mu' + \mu \le \lfloor 4.004b \rfloor$.
+
+\emph{Step 1 (Small pieces).}
+Set $H_1 := H' - (V(H') \cap V(\mathcal{A}'))$, so $\chi(H_1) \ge \chi(H') - \mu' \ge \Psi_b - \Theta - \mu'$.
+Choose a maximal family of pairwise disjoint vertex sets $K \subseteq V(H_1)$ with $|K| \le \tau b \log b$, $H[K]$ $(9b + 1)$-connected, and $e(H[K]) > 70 b |K|$.
+If this family has fewer than $n$ members, let $U$ be the union of its members.
+By~\eqref{eq:order-short}, $|U| < n \tau b \log b \le Q_b$.
+Because $H[U]$ is $K_b$-minor-free, Proposition~\ref{prop:two-scale}(2) gives $\chi(H[U]) \le A b = \Gamma_{\mathrm{S}}$.
+By Theorem~7.1 of Wood~\cite{wood2026constant}, every non-empty subgraph $H[T]$ of $H_1 - U$ has $e(H[T]) < d |T|$, so $H_1 - U$ is $(2d - 1)$-degenerate and $\chi(H_1 - U) \le 2d$.
+Hence $\chi(H_1) \le 2d + Ab$.
+On the other hand, the invariant and $\mu' \le 1.0001b$ yield
+\[
+\chi(H_1)
+\ge \Psi_b - \Theta - \mu'
+= (36{,}032 + A + B)b + 2 - (30 + B)b - \mu'
+= 2d + Ab + 2b + 2 - \mu'
+> 2d + Ab,
+\]
+a contradiction.
+Thus the family has at least $n$ members $J_0, J_1, \dots, J_{n-1}$.
+
+\emph{Step 2 (Paths to the junction $J_0$).}
+Construct the double fan $\mathcal{Q}_1$ from $W$ to $V(J_0)$ with $\chi(H[V(\mathcal{Q}_1)]) \le 4|W| = 12\mu'$ exactly as in Wood's proof.
+Let $\overline{J} := \bigcup_{i=0}^{n-1} V(J_i)$.
+By~\eqref{eq:order-short}, $|\overline{J}| \le n \tau b \log b \le Q_b$, so Proposition~\ref{prop:two-scale}(2) gives $\chi(H[\overline{J}]) \le A b$.
+
+\emph{Step 3 (Next high-chromatic subgraph).}
+Let $H_2 := H_1 - (\overline{J} \cup V(\mathcal{Q}_1))$.
+Removing $\{w_1, \dots, w_{\mu'}\}$, $\overline{J}$, and $V(\mathcal{Q}_1)$ from $H'$ reduces the chromatic number by at most $\mu' + Ab + 12\mu' \le 24b + Ab$ (using $13\mu' \le 24b$ as in Wood).
+Therefore
+\[
+\chi(H_2)
+\ge \chi(H') - 24b - Ab
+\ge \Psi_b - \Theta - 24b - Ab
+= 2d - 22b + 2
+= 35{,}978\, b + 2
+\ge \lceil 3.0625(k - 1) \rceil.
+\]
+By Corollary~3.3, $H_2$ contains a $k$-connected induced subgraph $H_3$ satisfying
+\[
+\chi(H_3)
+\ge \chi(H_2) - 2k
+\ge \chi(H) - \Theta - 24b - Ab - 2k
+= \chi(H) - (78 + A + B)b
+= \chi(H) - \sigma_b.
+\]
+
+\emph{Steps 4 and 5 (Model and core construction).}
+Wood's Steps~4 ($n \ge 2$) and~5 ($n = 1$) depend only on piece orders, connectivities, and tangency, using no coloring bounds.
+They remain unchanged and produce a $K_\mu$ model $\mathcal{A}''$ tangent to $H_3$ with core $S_{\mathrm{core}}$ satisfying $V(H_3) \cap V(\mathcal{A}'') \subseteq S_{\mathrm{core}}$ and $|S_{\mathrm{core}}| \le 2 n^2 \tau b \log b$.
+
+\emph{Step 6 (Shrinking the branch sets).}
+Applying Lemma~3.10 to each branch set of $\mathcal{A}''$ as in Wood's proof yields a $K_\mu$ model $\mathcal{A}$ with the same core $S_{\mathrm{core}}$, tangent to $H_3$, together with a subset $T \subseteq V(\mathcal{A})$ satisfying $|T| \le 3 |S_{\mathrm{core}}| \le 6 n^2 \tau b \log b$ and $\chi(H[V(\mathcal{A}) \setminus T]) \le 2\mu \le 6b$.
+By~\eqref{eq:order-long}, $|T| \le N_b$, so Proposition~\ref{prop:two-scale}(1) gives $\chi(H[T]) \le B b = \Gamma_{\mathrm{L}}$.
+Hence $\chi(H[V(\mathcal{A})]) \le 6b + Bb$.
+
+\emph{Step 7 (Restoring the invariant).}
+Let $H_4 := H - V(\mathcal{A})$.
+Then
+\[
+\chi(H_4)
+\ge \chi(H) - 6b - Bb
+\ge \Psi_b - 6b - Bb
+= (36{,}026 + A) b + 2
+\ge \lceil 3.0625(k - 1) \rceil.
+\]
+By Corollary~3.3, $H_4$ contains a $k$-connected induced subgraph $H_5$ with $\chi(H_5) \ge \chi(H) - 6b - Bb - 2k = \chi(H) - \Theta$.
+If $|V(H_5) \cap V(H_3)| < k$, delete $V(H_5) \cap V(H_3)$ from $H_5$ to obtain $Y_1 := V(H_5) \setminus V(H_3)$ and $Y_2 := V(H_3)$.
+These sets are disjoint, $\chi(H[Y_2]) = \chi(H_3) \ge \chi(H) - \sigma_b$, and
+\[
+\chi(H[Y_1])
+\ge \chi(H_5) - (k - 1)
+> \chi(H) - \Theta - k
+\ge \chi(H) - \sigma_b,
+\]
+because $\Theta + k = (42 + B)b \le (78 + A + B)b = \sigma_b$.
+This contradicts $\sigma_b$-chromatic-inseparability.
+Otherwise $|V(H_5) \cap V(H_3)| \ge k$, so $J^* := H[V(H_3) \cup V(H_5)]$ is $k$-connected, satisfies $\chi(J^*) \ge \chi(H_5) \ge \chi(H) - \Theta$, and preserves tangency and the core inclusion because $V(H_5) \cap V(\mathcal{A}) = \emptyset$.
+This proves $(\ast)_n$.
+
+At $n = r$, $(\ast)_r$ produces a $K_{rx}$ model with $rx \ge b$, contradicting that $H$ is $K_b$-minor-free.
+\end{proof}
+
+\begin{remark}[Standalone effect of two-scale separation]
+\label{rem:two-scale-alone}
+Substituting Proposition~\ref{prop:separation} directly into Wood's unmodified Lemma~9.2 and Theorem~1.2~\cite{wood2026constant} replaces $2B$ by $A + B$ in both $\sigma_b$ and $\Psi_b$, yielding large-rank coefficient $957{,}662{,}947 / 1{,}250 = 766{,}130.3576$ and universal constant $766{,}131$ (verified by \texttt{independent\_scale.py}).
+\end{remark}
+
+\section{Piecewise-linear hinge potential and the weaving lemma}
+\label{sec:weaving}
+
+Fix an integer $t \ge 3$ with $L := \log t \ge 4{,}000{,}000$.
+Define
+\begin{align}
+a_0 &:= \frac{t}{L}, &
+\eta &:= \frac{5}{a_0 - 4}, &
+D_* &:= D\!\left(\frac{46}{3} a_0 + 4\right) + 1, \label{eq:weave-params1} \\
+K &:= 897.5 + 10 S = 608{,}594.798, &
+\Lambda &:= (1 + \eta) K, \label{eq:weave-params2}
+\end{align}
+and, for real $a \in [0, t]$, define the hinge discount function and piecewise-linear potential
+\begin{equation}
+\label{eq:hinge-def}
+g(a) := \sum_{j=0}^{3} \bigl(2 (4/5)^j a - t\bigr)_+,
+\qquad
+P(a) := \Lambda a - S g(a).
+\end{equation}
+Note that $K = 5(179.5 + 2S) = 304{,}297{,}399 / 500$.
+By the exponential series, $t = e^L > L^3 / 6$, so
+\begin{equation}
+\label{eq:a0-lower}
+a_0 = \frac{t}{L} > \frac{L^2}{6} \ge \frac{(4 \times 10^6)^2}{6} > 2.66 \times 10^{12} > 10,
+\end{equation}
+which implies $a_0 - 4 > 5$, $\eta = 5/(a_0 - 4) \in (0, 1]$, and $a_0 = 4 + 5/\eta$.
+The four hinge slopes $(4/5)^j$ are $1$, $4/5 = 0.8$, $16/25 = 0.64$, and $64/125 = 0.512$, while the next power $(4/5)^4 = 256/625 = 0.4096$ satisfies $2(4/5)^4 = 512/625 < 1$, so all terms $j \ge 4$ vanish identically on $[0, t]$.
+
+\begin{lemma}[Hinge discount inequalities]
+\label{lem:hinge}
+For every real $a \in [0, t]$, the function $g$ in~\eqref{eq:hinge-def} satisfies:
+\begin{enumerate}
+  \item $g$ is nondecreasing on $[0, t]$, with $g(a) = 0$ for $a \in [0, t/2]$ and $g(t) = \frac{238}{125} t = 1.904\, t$.
+  \item $g(a) - g(4a/5) = (2a - t)_+$.
+  \item $g(a) \le \frac{238}{125} (2a - t)_+ \le 2(2a - t)_+$ and $g(a) \le \frac{238}{125} a \le 2a$; in particular, $g(a) - g(3a/5) \le 2(2a - t)_+$.
+  \item For every integer $1 \le a \le t$,
+  \begin{equation}
+  \label{eq:hinge-ceil}
+  g(a) - g(\lceil 4a/5 \rceil) \le (2a - t)_+,
+  \qquad
+  g(a) - g(\lceil 3a/5 \rceil) \le 2(2a - t)_+,
+  \end{equation}
+  and $P(a) \ge (897.5 + 8S)\, a$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Each summand $(2(4/5)^j a - t)_+$ is nondecreasing in $a$ and vanishes when $2a \le t$.
+At $a = t$,
+\[
+\frac{g(t)}{t}
+= \sum_{j=0}^{3} \bigl(2(4/5)^j - 1\bigr)
+= 1 + \frac{3}{5} + \frac{7}{25} + \frac{3}{125}
+= \frac{238}{125}
+= 1.904.
+\]
+
+(2) Shifting the summation index telescopes the difference:
+\[
+g(a) - g(4a/5)
+= \sum_{j=0}^{3} \bigl(2(4/5)^j a - t\bigr)_+ - \sum_{j=1}^{4} \bigl(2(4/5)^j a - t\bigr)_+
+= (2a - t)_+ - \bigl(2(4/5)^4 a - t\bigr)_+.
+\]
+Because $a \le t$ and $2(4/5)^4 = 512/625 < 1$, we have $2(4/5)^4 a - t < 0$, so the trailing term is zero.
+
+(3) If $a \le t/2$, then $g(a) = 0 = (2a - t)_+$.
+Suppose $t/2 < a \le t$ and let $r \in (0, 1]$.
+We claim that $(2ra - t)_+ \le (2r - 1)_+ (2a - t)$.
+This is immediate when $2ra \le t$.
+When $2ra > t$, since $a \le t$ we have $2r > t/a \ge 1$, so $(2r - 1)_+ = 2r - 1$, and subtracting the left side from the right gives
+\[
+(2r - 1)(2a - t) - (2ra - t) = 2(1 - r)(t - a) \ge 0.
+\]
+Summing this inequality over $r = (4/5)^j$ for $j = 0, 1, 2, 3$ yields
+\[
+g(a) \le \left(\sum_{j=0}^{3} (2(4/5)^j - 1)_+\right) (2a - t)_+ = \frac{238}{125} (2a - t)_+ \le 2(2a - t)_+.
+\]
+Since $2a - t \le a$ for $a \le t$, we also obtain $g(a) \le \frac{238}{125} a \le 2a$.
+Since $g(3a/5) \ge 0$, it follows that $g(a) - g(3a/5) \le g(a) \le 2(2a - t)_+$.
+
+(4) For any integer $1 \le a \le t$, monotonicity of $g$ together with $\lceil 4a/5 \rceil \ge 4a/5$ and $\lceil 3a/5 \rceil \ge 3a/5$ turns parts~(2) and~(3) into~\eqref{eq:hinge-ceil}.
+Finally, since $\eta > 0$ by~\eqref{eq:a0-lower} and $g(a) \le 2a$,
+\[
+P(a) = (1 + \eta)(897.5 + 10 S) a - S g(a) \ge (897.5 + 10 S) a - 2 S a = (897.5 + 8 S)\, a. \qedhere
+\]
+\end{proof}
+
+We now prove the weaving lemma that replaces Wood's Lemma~9.2~\cite{wood2026constant}.
+
+\begin{lemma}[Weaving lemma]
+\label{lem:weaving}
+Let $t \ge 3$ be an integer with $L = \log t \ge 4{,}000{,}000$, and define $a_0$, $\eta$, $D_*$, $\Lambda$, and $P$ by~\eqref{eq:weave-params1}--\eqref{eq:hinge-def}.
+For every integer $1 \le a \le t$, every $21a$-connected $K_t$-minor-free graph $G$ with
+\[
+\chi(G) \ge D_* + P(a)
+\]
+is $(a, \lceil 10a/3 \rceil)$-woven.
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:a0-lower}, we have $a_0 > 10$, $\eta \in (0, 1]$, and $a_0 = 4 + 5/\eta$.
+By Lemma~\ref{lem:hinge}(4), $P(a) \ge (897.5 + 8S)\, a$ for every integer $1 \le a \le t$.
+
+We proceed by strong induction on $a \in \{1, \dots, t\}$, following the uneven scheme of Wood's Lemma~4.2 and its adaptation in Lemma~9.2~\cite{wood2026constant}.
+Every subgraph passed to the induction hypothesis is an induced subgraph of $G$ and therefore remains $K_t$-minor-free.
+We verify every step where the chromatic budget enters.
+
+\paragraph{Steps 1--6 and 7a.}
+Since $D_* = D(46 a_0 / 3 + 4) + 1 \ge 1$ and $P(a) \ge (897.5 + 8S)\, a > 897.5 a$, we have $\chi(G) \ge D(46 a_0 / 3 + 4) + 1$ and $\chi(G) \ge 1 + 897.5 a$.
+Steps~1--6 and~7a of Wood's Lemma~4.2 use no stronger chromatic hypothesis than these two bounds.
+In Step~1, $\ell \le \ell_0 := \lceil 10a/3 \rceil \le (10a + 2)/3$ and $2(a + 2\ell) \le \frac{46}{3}a + 4 \le 21a$.
+In Step~2, either $G$ has a $K_h$ minor ($h := 2a + 4\ell_0$) and Lemma~3.9 directly gives $(a, \ell_0)$-wovenness, or $G$ has no $K_h$ minor; in the latter case $a \le a_0$ would imply $\chi(G) \le D(h) \le D(46 a_0 / 3 + 4) < D_* \le \chi(G)$, a contradiction, so
+\begin{equation}
+\label{eq:a-gt-a0}
+a > a_0 > 10.
+\end{equation}
+Steps~3--5 construct the hub $H_0$, double fan $\mathcal{P}_Z$, and a $21a$-connected induced subgraph $G_3$ with $\chi(G_3) \ge \chi(G) - (92.5a + 17) - 42a$.
+Step~6 reduces $(a, \ell_0)$-wovenness of $G$ to $(a, 0)$-wovenness of $G_3$.
+If $G_3$ contains a $K_{2a}$ minor, Step~7a finishes by Lemma~3.9.
+We may therefore assume $h(G_3) < 2a$.
+
+\paragraph{Step 7b (Two successive separations without an additive top-rank term).}
+Fix any $a$-vertex root set $R' \subseteq V(G_3)$.
+Choose a set $S' \subseteq V(G_3) \setminus R'$ of $2a$ distinct vertices giving two private neighbors to each vertex of $R'$, and set $G_4 := G_3 - (R' \cup S')$.
+Then $G_4$ is an induced subgraph of $G_3 \subseteq G$, so $G_4$ excludes both $K_{2a}$ and $K_t$.
+Set $b := \min(2a, t) \in \Z$; then $h(G_4) < b$ and
+\begin{equation}
+\label{eq:G4-chi}
+\chi(G_4) \ge \chi(G_3) - 3a \ge \chi(G) - 137.5 a - 17.
+\end{equation}
+
+We verify the domain of Proposition~\ref{prop:separation}.
+Since $a \le t$ and $a > a_0$ by~\eqref{eq:a-gt-a0}, we have $b \ge a > a_0 = t / L$.
+For every real $L \ge 4$, $e^{L/2} \ge 1 + L/2 + L^2/8 > L$, so $\log L < L/2$.
+Hence
+\[
+\log b > \log a_0 = L - \log L > \frac{L}{2} \ge 2{,}000{,}000 > 1{,}600{,}000.
+\]
+Now let $u := 110 + 36{,}000 + 2(A + B) = 35{,}954 + 2S = 157{,}493.4596$.
+By~\eqref{eq:sep-params}, $\Psi_b + \sigma_b = u b + 2$.
+Because $b \le 2a$ and $a \ge 1$, the single potential $P(a)$ covers the threshold for \emph{both} separations:
+\begin{align*}
+\Psi_b + \sigma_b
+= u b + 2
+&\le 2 u a + 2 \\
+&\le (897.5 + 8S)\, a - 137.5 a - 17
+\le P(a) - 137.5 a - 17
+\le \chi(G_4).
+\end{align*}
+The second inequality holds because $2u = 71{,}908 + 4S$, so
+\[
+(897.5 + 8S) - (137.5 + 17 + 2u + 2)
+= 4S - 71{,}167
+= 171{,}911.9192 > 0,
+\]
+and $a \ge 1$.
+
+Applying Proposition~\ref{prop:separation} to $G_4$ yields vertex-disjoint induced subgraphs $F_1, F_2 \subseteq G_4$ with $\chi(F_i) \ge \chi(G_4) - \sigma_b \ge \Psi_b$.
+Applying Proposition~\ref{prop:separation} again to $F_1$ yields vertex-disjoint induced subgraphs $J_1, J_2 \subseteq F_1$ with $\chi(J_i) \ge \chi(F_1) - \sigma_b \ge \chi(G_4) - 2\sigma_b$.
+Set $J_3 := F_2$, and write $(m_1, m_2, m_3) := (2, 2, 1)$ for the separation multiplicities.
+Using $b \le 2a$ and $\sigma_b = S b \le 2 S a$, every $J_i$ ($i \in \{1, 2, 3\}$) satisfies
+\[
+\chi(J_i)
+\ge (897.5 + 8S)\, a - 137.5 a - 17 - 4 S a
+= (760 + 4S)\, a - 17
+\ge 65 a
+\ge \lceil 3.0625(21 a - 1) \rceil,
+\]
+since $3.0625 \cdot 21 = 64.3125 < 65$.
+By Corollary~3.3 with $k = 21a$, each $J_i$ contains a $21a$-connected induced subgraph $J'_i$ with $\chi(J'_i) \ge \chi(J_i) - 42a$, so
+\begin{equation}
+\label{eq:child-loss}
+\chi(J'_i) \ge \chi(G) - (179.5 a + 17 + m_i S b)
+\qquad (i \in \{1, 2, 3\}).
+\end{equation}
+
+\paragraph{Step 8 (Charging the hinge potential).}
+Set $a'_1 = a'_2 := \lceil 3a/5 \rceil$ and $a'_3 := \lceil 4a/5 \rceil$.
+Because $a > 10$ by~\eqref{eq:a-gt-a0}, we have $1 \le a'_i < a$ for each $i \in \{1, 2, 3\}$.
+We first bound the linear part $\Lambda(a - a'_i)$.
+By~\eqref{eq:a-gt-a0} and $a_0 = 4 + 5/\eta$, we have $\eta(a - 4) > 5$.
+Recall $K = 897.5 + 10 S = 5(179.5 + 2S)$.
+\begin{itemize}
+  \item For $i = 3$ ($m_3 = 1$, $a'_3 = \lceil 4a/5 \rceil$): $5(a - a'_3) = 5\lfloor a/5 \rfloor \ge a - 4$, and $(1 + \eta)(a - 4) > a + 1$, so
+  \[
+  \Lambda(a - a'_3)
+  = (1 + \eta)(179.5 + 2S) \cdot 5(a - a'_3)
+  \ge (a + 1)(179.5 + 2S)
+  \ge 179.5 a + 17 + 2 S a.
+  \]
+  \item For $i \in \{1, 2\}$ ($m_i = 2$, $a'_i = \lceil 3a/5 \rceil$): $5(a - a'_i) = 5\lfloor 2a/5 \rfloor \ge 2a - 4$, and $(1 + \eta)(2a - 4) = 2a - 4 + 2\eta(a - 4) + 4\eta > 2a + 6$, so
+  \[
+  \Lambda(a - a'_i)
+  \ge (2a + 6)(179.5 + 2S)
+  \ge 179.5 a + 17 + 4 S a.
+  \]
+\end{itemize}
+Both cases combine into
+\begin{equation}
+\label{eq:linear-drop}
+\Lambda(a - a'_i) \ge 179.5 a + 17 + 2 m_i S a
+\qquad (i \in \{1, 2, 3\}).
+\end{equation}
+Subtracting $S(g(a) - g(a'_i))$ from~\eqref{eq:linear-drop}, applying~\eqref{eq:hinge-ceil} of Lemma~\ref{lem:hinge}, and using the identity $2a - (2a - t)_+ = \min(2a, t) = b$, we obtain
+\begin{align*}
+P(a) - P(a'_i)
+&= \Lambda(a - a'_i) - S\bigl(g(a) - g(a'_i)\bigr) \\
+&\ge 179.5 a + 17 + 2 m_i S a - m_i S (2a - t)_+ \\
+&= 179.5 a + 17 + m_i S b.
+\end{align*}
+Combining this inequality with~\eqref{eq:child-loss} and $\chi(G) \ge D_* + P(a)$ gives
+\[
+\chi(J'_i) \ge D_* + P(a'_i)
+\qquad (i \in \{1, 2, 3\}).
+\]
+Each $J'_i$ is $21a$-connected (hence $21a'_i$-connected), is $K_t$-minor-free, and satisfies $1 \le a'_i < a$.
+By the induction hypothesis, each $J'_i$ is $(a'_i, \lceil 10 a'_i / 3 \rceil)$-woven.
+
+\paragraph{Step 9 (Weaving assembly).}
+Let $p := \lfloor 2a/5 \rfloor$, and partition $\{1, \dots, a\} = I_{12} \cup I_{13} \cup I_{23}$ with $|I_{13}| = |I_{23}| = p$ and $|I_{12}| = a - 2p$.
+The terminal counts assigned to $J'_1$, $J'_2$, and $J'_3$ are
+\[
+|I_{12}| + |I_{13}| = |I_{12}| + |I_{23}| = a - p = \lceil 3a/5 \rceil = a'_1 = a'_2,
+\qquad
+|I_{13}| + |I_{23}| = 2p \le \lceil 4a/5 \rceil = a'_3.
+\]
+Each $J'_i$ has linkage capacity $\lceil 10 a'_i / 3 \rceil \ge \lceil 10(3a/5)/3 \rceil = 2a$.
+Since $G_3$ is $21a$-connected and $|R'| = a$, the graph $G_3 - R'$ is $20a$-connected, so $\delta(G_3 - R') \ge 20a$ and $e(G_3 - R') \ge 10a\, v(G_3 - R')$.
+Theorem~3.5 (with $\ell = 2a$) makes $G_3 - R'$ $2a$-linked.
+Routing the $2a$ terminal pairs from $S'$ to $J'_1, J'_2, J'_3$ and applying Lemma~3.8 sequentially to $J'_1, J'_2, J'_3$ exactly as in Step~9 of Wood's Lemma~4.2 yields a $K_a$ model in $G_3$ rooted at $R'$ (every two pairs among $\{1, 2\}, \{1, 3\}, \{2, 3\}$ intersect, giving all pairwise adjacencies).
+Thus $G_3$ is $(a, 0)$-woven, and Step~6 concludes that $G$ is $(a, \lceil 10a/3 \rceil)$-woven.
+\end{proof}
+
+\begin{remark}[On Wood's additive term and the density constant]
+\label{rem:wood-lambda-prime}
+The elimination of $\Lambda'_{9.2} t$ holds even with Wood's original single-scale constant $B = 45{,}024.9873$ and without the hinge discount: his own slope $\Lambda_0 = 897.5 + 10(78 + 2B)$ satisfies $\Lambda_0 - 137.5 - 2(110 + 2 C_{8.1} + 4B) = 469{,}619.848 > 0$ (checked in \texttt{independent\_potential.py}, Section~J).
+Furthermore, once $\Lambda'_{9.2} t$ is dropped, Wood's density constant $C_{8.1} = 18{,}000$ enters only the slack $4S - 71{,}167 > 0$ and disappears completely from the final constant.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:main}}
+\label{sec:proof-main}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $G$ be a finite simple graph, let $h := h(G)$, and set $t := h + 1$, so that $G$ has no $K_t$ minor.
+
+\emph{Case 1: $h \le 1$.}
+Then $G$ has no edges, since an edge forms a $K_2$ minor.
+Hence $\chi(G) = 0 = h$ when $G$ is null and $\chi(G) = 1 = h$ otherwise, so $\chi(G) = h \le 493{,}000\, h$.
+
+\emph{Case 2: $h \ge 2$ and $\log t < 4{,}000{,}000$.}
+Here $t = h + 1 \ge 3$ and $\sqrt{\log t} < 2{,}000$.
+Theorem~3.11 of Wood~\cite{wood2026constant} gives
+\[
+\chi(G)
+< 60\, t \sqrt{\log t} + 1
+< 120{,}000\, t + 1
+= 120{,}000\, h + 120{,}001
+\le 180{,}001\, h
+< 493{,}000\, h,
+\]
+since $h \ge 2$ implies $120{,}001 \le 60{,}001\, h$.
+
+\emph{Case 3: $h \ge 2$ and $L := \log t \ge 4{,}000{,}000$.}
+Define $a_0$, $\eta$, $D_*$, $K$, $\Lambda$, $g$, and $P$ as in~\eqref{eq:weave-params1}--\eqref{eq:hinge-def}.
+From the exponential series $t = e^L > L^3 / 6$, we have
+\[
+t > \frac{(4 \times 10^6)^3}{6} > 1.06 \times 10^{19} > 10{,}000,
+\qquad
+a_0 = \frac{t}{L} > \frac{L^2}{6} \ge \frac{1.6 \times 10^{13}}{6} > 2.66 \times 10^{12}.
+\]
+Consequently $a_0 - 4 > 5 K = 3{,}042{,}973.99$, which yields
+\begin{equation}
+\label{eq:etaK}
+\eta K = \frac{5 K}{a_0 - 4} \le 1.
+\end{equation}
+
+Next we bound $D_* = D(s_0) + 1$, where $s_0 := \lfloor \frac{46}{3} a_0 + 4 \rfloor$.
+Because $a_0 \ge 6$, we have $2 \le s_0 \le 16 a_0 \le 16 t$, so $\log s_0 \le \log 16 + L < L + 3$ (as $e^3 > 20 > 16$).
+Since $L \ge 4{,}000{,}000$, we also have
+\[
+4 (960)^2 \left(1 + \frac{3}{L}\right)
+\le 3{,}686{,}400 \left(1 + \frac{3}{4{,}000{,}000}\right)
+= 3{,}686{,}402.7648
+\le 4{,}000{,}000
+\le L,
+\]
+so $960 \sqrt{L + 3} / L \le 1/2$.
+Applying Theorem~3.11 of Wood~\cite{wood2026constant} to $s_0 \ge 2$ and using $a_0 L = t \ge 4$ yields
+\begin{equation}
+\label{eq:Dstar-bound}
+D_*
+= D(s_0) + 1
+< 60\, s_0 \sqrt{\log s_0} + 2
+\le 60 \cdot 16 a_0 \sqrt{L + 3} + 2
+= \frac{960 \sqrt{L + 3}}{L}\, t + 2
+\le \frac{t}{2} + 2
+\le t.
+\end{equation}
+
+Now suppose for a contradiction that $\chi(G) \ge 42 t + D_* + P(t)$.
+Because $D_* \ge 1$ and $P(t) \ge (897.5 + 8S)\, t$ by Lemma~\ref{lem:hinge}(4), we have $\chi(G) \ge 65 t \ge \lceil 3.0625(21 t - 1) \rceil$.
+By Corollary~3.3 with $k = 21t$, $G$ contains a $21t$-connected induced subgraph $G'$ with
+\[
+\chi(G') \ge \chi(G) - 42 t \ge D_* + P(t).
+\]
+Since $G'$ is $K_t$-minor-free, Lemma~\ref{lem:weaving} at $a = t$ implies that $G'$ is $(t, \lceil 10t/3 \rceil)$-woven.
+Because $v(G') > 21t \ge t$, choosing any $t$ vertices of $G'$ as roots yields a $K_t$ minor in $G' \subseteq G$, contradicting $h(G) = t - 1$.
+
+Therefore $\chi(G) < 42 t + D_* + P(t)$.
+By Lemma~\ref{lem:hinge}(1), $g(t) = \frac{238}{125} t = 1.904\, t$.
+Substituting~\eqref{eq:etaK} and~\eqref{eq:Dstar-bound} gives
+\begin{align*}
+\chi(G)
+&< 42 t + t + (K + \eta K) t - S g(t) \\
+&\le \bigl(42 + 1 + 1 + 897.5 + (10 - 1.904)\, S\bigr)\, t \\
+&= \bigl(941.5 + 8.096\, S\bigr)\, t \\
+&= \frac{38{,}510{,}408{,}786}{78{,}125}\, t
+= 492{,}933.2324608\, t.
+\end{align*}
+Finally, because
+\[
+\frac{38{,}510{,}408{,}786}{78{,}125} \le 493{,}000 \cdot \frac{9{,}999}{10{,}000} = 492{,}950.7
+\]
+and $t > 10{,}000$, we conclude that
+\[
+\chi(G)
+< 492{,}933.2324608\, t
+\le 493{,}000 (t - 1)
+= 493{,}000\, h(G).
+\]
+This establishes~\eqref{eq:large-rank} and~\eqref{eq:main} in all cases.
+\end{proof}
+
+\section{Exact rational arithmetic verification and disclosure}
+\label{sec:verification}
+
+All exact rational verification scripts and audit records are archived in the standalone repository \nolinkurl{truth-mines/linear-hadwiger-constant}\footnote{\url{https://github.com/truth-mines/linear-hadwiger-constant}} and in the source repository \nolinkurl{tomato414941/truth-mines}\footnote{\url{https://github.com/tomato414941/truth-mines}} under \nolinkurl{experiments/linear-hadwiger-constant/}.
+% TODO: insert Zenodo DOI once public release and archival complete.
+
+\subsection{Exact rational parameter certificate and independent verifiers}
+
+Table~\ref{tab:parameters} collects the exact rational constants entering Propositions~\ref{prop:two-scale} and~\ref{prop:separation}, Lemmas~\ref{lem:hinge} and~\ref{lem:weaving}, and Theorem~\ref{thm:main}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Exact rational parameters of the two-scale linear Hadwiger bound.}
+\label{tab:parameters}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Parameter & Definition & Exact rational & Decimal value \\
+\midrule
+$c_{\mathrm{side}}$ & Side step (Wood Table~4) & $6{,}156{,}401 / 10{,}000$ & $615.6401$ \\
+$\bar c_3$ & Main step~3 (Wood Table~4) & $42{,}854{,}207 / 10{,}000$ & $4{,}285.4207$ \\
+$A$ & Short-scale bound (Prop.~\ref{prop:two-scale}) & $6{,}266{,}697 / 400$ & $15{,}666.7425$ \\
+$B$ & Long-scale bound (Wood Cor.~5.7) & $450{,}249{,}873 / 10{,}000$ & $45{,}024.9873$ \\
+$S$ & Separation cost $78 + A + B$ & $303{,}848{,}649 / 5{,}000$ & $60{,}769.7298$ \\
+$\Psi_b$ slope & $36{,}032 + A + B = 35{,}954 + S$ & $483{,}618{,}649 / 5{,}000$ & $96{,}723.7298$ \\
+$u$ & $110 + 36{,}000 + 2(A + B)$ & $393{,}733{,}649 / 2{,}500$ & $157{,}493.4596$ \\
+$K$ & Linear slope $897.5 + 10 S$ & $304{,}297{,}399 / 500$ & $608{,}594.798$ \\
+$g(t)/t$ & Root hinge sum $\sum_{j=0}^{3}(2(4/5)^j - 1)$ & $238 / 125$ & $1.904$ \\
+$S g(t)/t$ & Root hinge discount $1.904 S$ & $36{,}157{,}989{,}231 / 312{,}500$ & $115{,}705.5655392$ \\
+Root coef. & $941.5 + 8.096 S$ on $t = h + 1$ & $38{,}510{,}408{,}786 / 78{,}125$ & $492{,}933.2324608$ \\
+Margin & $493{,}000 - (941.5 + 8.096 S)$ & $5{,}216{,}214 / 78{,}125$ & $66.7675392$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three independent Python~3 standard-library scripts (\texttt{fractions.Fraction}, zero external dependencies, and zero floating-point decisions) verify every numerical, algebraic, exponential, rounding, and piecewise-linear inequality in the proof (Table~\ref{tab:verifiers}).
+The two independent checkers (\texttt{independent\_scale.py} and \texttt{independent\_potential.py}) were written from Wood~\cite{wood2026constant} and the mathematical specifications without inspecting the primary verifier (\texttt{verify.py}) or each other.
+Running all three scripts under \texttt{python3 -O -B} executes in under 30 seconds:
+\begin{verbatim}
+python3 -O -B verify.py
+python3 -O -B independent_scale.py
+python3 -O -B independent_potential.py
+\end{verbatim}
+Each script exits with status~$0$ only when every positive check succeeds and every adversarial mutation (negative control) fails at the targeted inequality.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Summary of the three standalone exact-rational Python verifiers (Python~3 standard library only, no floating-point decisions).}
+\label{tab:verifiers}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Script & Scope verified & Positive checks & Negative controls \\
+\midrule
+\texttt{verify.py} & Parameters, vertex checks, & $73$ exact checks & $8/8$ rejected \\
+ & mod-$5$ rounding, root bound & & \\
+\addlinespace[2pt]
+\texttt{independent\_scale.py} & Wood Table~4, $1{,}118{,}430$, & Rational $e$ bounds, Table~4, & $24/24$ rejected \\
+ & Prop.~\ref{prop:two-scale}--\ref{prop:separation}, $766{,}131$ & Prop.~8.1 abstract/concrete & ($20$ model, $4$ premise) \\
+\addlinespace[2pt]
+\texttt{independent\_potential.py} & Lem.~\ref{lem:hinge}--\ref{lem:weaving}, ceilings, & $49$ checks (incl.\ exact & $13/13$ rejected \\
+ & Thm.~\ref{thm:main}, Rem.~\ref{rem:wood-lambda-prime} & grid up to $t = 10{,}007$) & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Specifically:
+\begin{itemize}
+  \item \texttt{verify.py} runs $73$ exact rational checks covering the Lemma~5.4 bootstrap conditions, $2\tau M < 2^{80}$, all Proposition~\ref{prop:separation} inequalities, exact vertex checks of the piecewise-linear hinge inequalities on $[0, 1]$, residue-class checks modulo~$5$ for integer ceilings and Step~9 root assignments, all $L \ge 4{,}000{,}000$ cutoff bounds, and the final integer comparison $492{,}933.2324608\, t \le 493{,}000(t - 1)$.
+  It rejects all $8$ mutated parameter sets at the expected check.
+  \item \texttt{independent\_scale.py} proves the rational bounds $685/252 < e < 49/18$ from the exponential series, reproduces Wood's Table~4 and original constant $1{,}118{,}429.2952$ ($1{,}118{,}430$), certifies Proposition~\ref{prop:two-scale} and Proposition~\ref{prop:separation} (both abstractly in $(\Gamma_{\mathrm{S}}, \Gamma_{\mathrm{L}})$ and concretely at $(A, B)$), confirms the intermediate constant $766{,}131$, and rejects $24/24$ adversarial mutations (including charging the accumulated core $T$ to $\Gamma_{\mathrm{S}}$, dropping the factor~$2$ in $Q_b$, and omitting Lemma~5.6).
+  \item \texttt{independent\_potential.py} verifies all piecewise-linear hinge identities at every breakpoint on $[0, 1]$, checks all Steps~1--9 linear forms over $0 \le \ell \le (10a+2)/3$, checks exact integer ceilings over $300$ ranks, certifies the large-rank and small-rank root bounds, runs an exhaustive scaled-down exact recursion test over $t \in \{12, \dots, 240\} \cup \{600, 2{,}000, 10{,}007\}$ with actual ceilings (achieving minimum margin $121{,}762.825$), passes $49$ checks total (including two definitional/graph-theoretic checks and Remark~\ref{rem:wood-lambda-prime}), and rejects $13/13$ negative controls (such as $\eta = 0$, doubling the hinge discount, or changing the slope coefficient from $10S$ to $9S$).
+\end{itemize}
+
+\subsection{Prior-work check and AI assistance disclosure}
+
+A prior-work check conducted on December~2--3, 2026 across arXiv, OpenAlex, GitHub, Zenodo, DataCite, Palomar, and Hexagon located Wood's $1{,}118{,}430$~\cite{wood2026constant} as the smallest explicit universal constant in the Linear Hadwiger Theorem.
+No subsequent preprint or repository on arXiv improves Wood's October~16, 2026 version~2 constant.
+
+In accordance with Hexagon's transparency norms, we record how AI systems contributed to this work.
+The human contributor directed the research program, approved the publication scope, and takes responsibility for the submission.
+AI coding and reasoning agents identified and worked out the two-scale coloring split, the elimination of $\Lambda'_{9.2} t$, and the piecewise-linear hinge potential; implemented the primary verifier (\texttt{verify.py}) and two independent verifiers (\texttt{independent\_scale.py} and \texttt{independent\_potential.py}); conducted three separate internal referee audits of the separation, recursion, and combined proof; and drafted this manuscript.
+No independent human peer review has been performed yet.
+Every numerical and algebraic step is directly replayable via the three exact-rational Python scripts; the graph-theoretic modifications to Wood~\cite{wood2026constant} are presented in full in Sections~\ref{sec:two-scale}--\ref{sec:proof-main} for human inspection and are not formalized in Lean~4.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
