@@ -189,12 +189,11 @@ The program checks `e ≤ 2π/3`, which gives `2π − 2e ≥ 0`. The value is
     2π ∫₀^π sin²/L² = (4/π) (S(t₁)/r² + ∫_{t₁}^{t₂} sin^{4/3} + (π/4 − S(t₂))/(4r²)) (π/C)².
 
 The measure `ρ*` on the circle that carries `μ₁` on `[β − π, β)` by `θ = β − u` and `μ₂` on `[β, β + π)` by
-`θ = β + π − u` is positive, has
-mass `2π` and vanishing first Fourier coefficient, so it is the length measure of a closed convex curve.
-Its function `ℓ*` takes values in `[e, 2e]` and in `[2π − 2e, 2π − e]`, so `ℓ* ≥ e` because `e ≤ 2π/3`. For `ρ_ε = (1 − ε)(ρ* ∗ φ_ε) + ε dθ` with a smooth
-approximate identity `φ_ε`, the density is smooth and positive, `ℓ_ε ≥ (1 − ε) e`, and `ℓ_ε → ℓ*` at
-every continuity point of `ℓ*`, so `W_ε(β) → W*(β)` by dominated convergence, and
-`min W_ε ≤ W_ε(β) < 0.9622185` for small `ε`.
+`θ = β + π − u` is positive, has mass `2π` and vanishing first Fourier coefficient, so it is the length
+measure of a closed convex curve. Its function `ℓ*` takes values in `[e, 2e]` and in `[2π − 2e, 2π − e]`,
+so `ℓ* ≥ e` because `e ≤ 2π/3`. For `ρ_ε = (1 − ε)(ρ* ∗ φ_ε) + ε dθ` with a smooth approximate identity
+`φ_ε`, the density is smooth and positive, `ℓ_ε ≥ (1 − ε) e`, and `ℓ_ε → ℓ*` at every continuity point of
+`ℓ*`, so `W_ε(β) → W*(β)` by dominated convergence, and `min W_ε ≤ W_ε(β) < 0.9622185` for small `ε`.
 
 ### Proposition 3
 
