@@ -1,0 +1,831 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\nub}{\bar{\nu}_\lambda}
+\newcommand{\lams}{\lambda_*}
+\newcommand{\Dfour}{\mathrm{D}_4}
+\newcommand{\Lgen}{\mathcal{L}_\lambda}
+
+\title{A Lower Bound of 0.389000136 for the Critical Infection Rate of the Square-Lattice Contact Process}
+
+\author{Toru Tanaka\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+For the nearest-neighbour contact process on the square lattice $\Z^2$, with recovery rate $1$ and infection rate $\lambda$ across each oriented edge, we prove that the critical rate satisfies $\lambda_c(\Z^2) > 48625017/125000000 = 0.389000136$.
+In the convention in which an occupied site infects a uniformly chosen neighbour at total rate $\beta$, this reads $\beta_c = 4\lambda_c > 1.556000544$.
+The best rigorous lower bound that we found in the literature is $\lambda_c \ge 0.362$, obtained by Cho (2025) with a linear program for invariant measures; the Monte Carlo estimate quoted there is $0.41220(3)$.
+Our proof is an explicit dual certificate for the same principle of stationarity and positivity.
+If the process survived at rate $\lambda$, the upper invariant measure would be a stationary law with density $\rho > 0$ that is invariant under the symmetries of the lattice.
+For a finite set $A$ of sites, let $H(A)$ be $\rho^{-1}$ times the probability that this law has an occupied site in $A$.
+Stationarity, applied to the indicator that $A$ contains an occupied site, gives a linear identity between $H(A)$ and the values of $H$ on $A$ with one site removed or one neighbour added.
+Inclusion--exclusion writes the probability of a cylinder event, normalized by $\rho$, as a signed sum of values of $H$, and this sum is nonnegative.
+A certificate with $1{,}243$ integer multipliers for the stationary identities and $9{,}433$ nonnegative integer multipliers for cylinder probabilities, on sets of at most $11$ sites, combines these relations into a linear form.
+Its minimum over the elementary bounds $1 \le H(A) \le |A|$ is positive at $\lambda = 389/1000$ and at $\lambda = 48625017/125000000$.
+The minimum depends continuously on $\lambda$, which makes the inequality strict.
+Two independently written Python programs expand the certificate in exact integer arithmetic, in about one second each.
+\end{abstract}
+
+\section{Introduction and main result}
+\label{sec:intro}
+
+The contact process of Harris~\cite{harris1974} is a continuous-time Markov process on the subsets of a graph, here the square lattice $\Z^2$ with its nearest-neighbour edges.
+An occupied (infected) site becomes vacant (healthy) at rate $1$.
+A vacant site $x$ becomes occupied at rate $\lambda$ times the number of its occupied neighbours; equivalently, each oriented edge $(y, x)$ transmits from $y$ to $x$ at rate $\lambda$.
+Let $\theta(\lambda)$ be the probability that the process started from the single occupied site $0$ is nonempty at all times.
+The function $\theta$ is nondecreasing (Lemma~\ref{lem:monotone}), and the \emph{critical rate} is
+\[
+\lambda_c = \lambda_c(\Z^2) := \sup\{\lambda > 0 : \theta(\lambda) = 0\} = \inf\{\lambda > 0 : \theta(\lambda) > 0\}.
+\]
+Its value is not known.
+The best rigorous lower bound that we found is $\lambda_c \ge 0.362$, obtained by Cho~\cite{cho2025} with a linear program for invariant measures.
+We improve it as follows.
+
+\begin{theorem}
+\label{thm:main}
+For the nearest-neighbour contact process on $\Z^2$ with recovery rate $1$ and infection rate $\lambda$ per oriented edge,
+\[
+\lambda_c(\Z^2) > \lams := \frac{48625017}{125000000} = 0.389000136 .
+\]
+Equivalently, if each occupied site attempts infections at total rate $\beta = 4\lambda$, each time choosing one of its four neighbours uniformly at random, then
+\[
+\beta_c(\Z^2) = 4\lambda_c(\Z^2) > \frac{48625017}{31250000} = 1.556000544 .
+\]
+\end{theorem}
+
+The two statements are the same because a site that attempts infections at total rate $\beta$ toward a uniform neighbour transmits across each of its four outgoing edges at rate $\beta/4$.
+Table~\ref{tab:bounds} places the theorem among the known bounds.
+Our bound exceeds Cho's by $0.027000136$, which is $53.79\%$ of the distance from $0.362$ to the Monte Carlo estimate $0.41220$; it lies $0.023199864$ below that estimate.
+Section~\ref{sec:prior} discusses these results and the literature search.
+
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Bounds and estimates for the critical rate of the square-lattice contact process. Per-neighbour rates $\lambda$ and total rates $\beta = 4\lambda$; the last line is a numerical estimate, not a bound.}
+\label{tab:bounds}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Statement & $\beta = 4\lambda$ & Kind & Source \\
+\midrule
+$\lambda_c \ge 1/4$ & $1$ & rigorous & random-walk comparison \cite[Theorem~6.7]{grimmett2010} \\
+$\lambda_c \ge 1/3 \approx 0.3333$ & $4/3$ & rigorous & \cite[Section~6.4]{grimmett2010}, \cite[Theorem~4.1.1]{konno1997} \\
+$\lambda_c \ge 0.362$ & $1.448$ & rigorous & Cho \cite[Eq.~(1.25), Section~2.4]{cho2025} \\
+$\lambda_c > 0.389000136$ & $1.556000544$ & rigorous & Theorem~\ref{thm:main} \\
+$\lambda_c \le 0.971$ & $3.884$ & rigorous & \cite[Section~6.4]{grimmett2010} with \cite{liggett1995} \\
+$\lambda_c \approx 0.41220(3)$ & $1.6488(1)$ & Monte Carlo & Moreira--Dickman \cite{moreira1996}, as quoted in \cite{cho2025} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Overview of the argument}
+
+The argument has three parts, and only the third uses a computer.
+\begin{enumerate}
+\item \emph{Survival gives a nontrivial stationary law (Section~\ref{sec:process}).}
+We construct the process from Poisson processes on $\Z^2 \times \R$.
+Started from the full lattice in the distant past, it converges to the upper invariant measure $\nub$, which is stationary and invariant under translations and the eight symmetries of the square.
+Time reversal shows that $\nub(\eta(0) = 1) = \theta(\lambda)$.
+\item \emph{Linear relations for a stationary law (Sections~\ref{sec:stationary} and~\ref{sec:certificates}).}
+For a stationary law $\nu$ with density $\rho > 0$, put $H(A) := \rho^{-1}\nu(\eta \cap A \ne \varnothing)$.
+Stationarity applied to the indicator that $A$ meets $\eta$ gives the identity
+\begin{equation}
+\label{eq:gen-intro}
+0 = \sum_{x \in A} \bigl[H(A \setminus \{x\}) - H(A)\bigr]
+ + \lambda \sum_{x \in A} \sum_{\substack{y \sim x\\ y \notin A}} \bigl[H(A \cup \{y\}) - H(A)\bigr]
+\end{equation}
+for every finite set $A$, and inclusion--exclusion writes the normalized probability that $I$ is occupied and $Z$ is vacant as a signed sum of values of $H$, which is nonnegative.
+A finite integer combination of these relations is a linear form in $H$ that is $\le 0$.
+If its minimum over the elementary box $1 \le H(A) \le |A|$ is positive, no such $\nu$ exists.
+\item \emph{The certificate (Section~\ref{sec:computation}).}
+A certificate found by linear programming, with $1{,}243$ identities~\eqref{eq:gen-intro} and $9{,}433$ cylinder inequalities on sets of at most $11$ sites, has a positive minimum at $\lams$.
+Two independently written Python programs check this in exact integer arithmetic.
+The minimum is continuous in $\lambda$, so it stays positive slightly above $\lams$, and monotonicity in $\lambda$ gives the strict inequality.
+\end{enumerate}
+
+The relations above are of the kind used by Cho~\cite{cho2025}, who bounds the density of invariant measures by linear programs built from the invariance equation and positivity.
+The new ingredients are the normalization by the density, which turns extinction into infeasibility of a linear system, a choice of variables and constraints on larger patches, and an explicit integer dual certificate that can be checked independently of the search that found it.
+
+\section{The contact process and its upper invariant measure}
+\label{sec:process}
+
+This section collects the standard facts that the proof uses, with proofs; see Harris~\cite{harris1974}, Liggett~\cite[Chapters~I and~VI]{liggett1985} and~\cite[Part~I]{liggett1999}, and Grimmett~\cite[Chapter~6]{grimmett2010} for these facts and much more.
+We give the proofs because the argument rests on them and they are short in the graphical construction.
+
+\subsection{Notation}
+
+Write $x \sim y$ if $x, y \in \Z^2$ are nearest neighbours, so that every site has four neighbours, and call an ordered pair $(y, x)$ with $y \sim x$ an \emph{oriented edge}.
+We identify a configuration $\eta \in \{0,1\}^{\Z^2}$ with the set $\{x : \eta(x) = 1\}$ of occupied sites, and we give $\{0,1\}^{\Z^2}$ the product $\sigma$-algebra.
+Let $\cF$ be the set of finite subsets of $\Z^2$.
+For $A \in \cF$ the \emph{outer boundary} is $\partial A := \{y \notin A : y \sim x \text{ for some } x \in A\}$.
+Let $\Dfour$ be the group of the eight linear maps $(x_1, x_2) \mapsto (\pm x_1, \pm x_2)$ and $(x_1, x_2) \mapsto (\pm x_2, \pm x_1)$, and let $\Gamma$ be the group of maps of $\Z^2$ generated by $\Dfour$ and the translations $\tau_z(x) = x + z$.
+Every $g \in \Gamma$ maps nearest neighbours to nearest neighbours, and it acts on configurations by $g\eta := \{g(x) : x \in \eta\}$ and on laws by $g\nu := \nu \circ g^{-1}$.
+
+\subsection{Graphical construction}
+
+\begin{definition}[Graphical construction]
+\label{def:graphical}
+Fix $\lambda > 0$.
+Let $\Psi$ consist of independent Poisson processes on $\R$: for each site $x$ a process $R_x$ of \emph{recovery marks} with rate $1$, and for each oriented edge $(y, x)$ a process $A_{(y,x)}$ of \emph{arrows} from $y$ to $x$ with rate $\lambda$.
+For $s \le t$, an \emph{active path} from $(y, s)$ to $(x, t)$ is a sequence of sites $y = z_0, z_1, \dots, z_k = x$ with $z_{i-1} \sim z_i$, together with times $s < t_1 < \dots < t_k \le t$, such that $t_i \in A_{(z_{i-1}, z_i)}$ for each $i$, and such that $R_{z_i}$ has no point in $[t_i, t_{i+1}]$ for $0 \le i \le k$, where $t_0 := s$ and $t_{k+1} := t$.
+For $B \subseteq \Z^2$ and $s \le t$ put
+\[
+\eta_t^{B, s} := \{x \in \Z^2 : \text{there are } y \in B \text{ and an active path from } (y, s) \text{ to } (x, t)\},
+\]
+and write $\eta_t^B := \eta_t^{B, 0}$ for $t \ge 0$.
+For a random configuration $\eta_0$ independent of $\Psi$, put $\eta_t := \eta_t^{\eta_0, 0}$.
+\end{definition}
+
+The family $\Psi$ is countable and each of its processes has a diffuse intensity, so almost surely no two of its processes share a point and, for any fixed countable set of times, none of them has a point at one of these times.
+We use these facts without further comment; all statements below hold almost surely.
+Directly from the definition, the state of a site $z$ changes only at the points of $R_z$ and of the arrows $A_{(y,z)}$ into $z$; a mark of $R_z$ at time $u$ makes $z$ vacant, and an arrow $(y, z)$ at time $u$ makes $z$ occupied if $y$ was occupied just before $u$ and leaves $z$ unchanged otherwise.
+Moreover, active paths can be cut and concatenated at any fixed time, which gives the \emph{flow property}
+\begin{equation}
+\label{eq:flow}
+\eta_t^{B, s} = \eta_t^{\eta_u^{B, s}, u} \qquad (s \le u \le t).
+\end{equation}
+
+\begin{lemma}[Finite ancestry]
+\label{lem:ancestry}
+Fix $s < t$ and $x \in \Z^2$, and let $K_x(s, t)$ be the set of sites $y$ from which $(x, t)$ can be reached by arrows alone, that is, the set of $y = z_0$ for which there are $z_1, \dots, z_k = x$ and times $s < t_1 < \dots < t_k \le t$ with $t_i \in A_{(z_{i-1}, z_i)}$ (the case $k = 0$ gives $x$ itself).
+Then $\E|K_x(s,t)| \le e^{4\lambda(t-s)}$.
+In particular $K_x(s, t)$ is finite almost surely, and $\eta_t^{B,s}(x)$ depends on $B$ only through the finite set $B \cap K_x(s,t)$.
+\end{lemma}
+
+\begin{proof}
+Every $y \in K_x(s,t)$ is the start of at least one \emph{chain}, a sequence $(z_0, \dots, z_k; t_1, \dots, t_k)$ as in the statement.
+A chain of length $k$ ending at $x$ is determined by its sites, read backwards from $x$, and by $k$ strictly increasing times; there are $4^k$ choices of the sites, since each $z_{i-1}$ is one of the four neighbours of $z_i$.
+For a fixed sequence of sites, the times are distinct points of the processes $A_{(z_{i-1}, z_i)}$, some of which may coincide as processes; by the factorial moment formula for independent Poisson processes, the expected number of admissible time vectors is $\lambda^k$ times the volume of $\{s < t_1 < \dots < t_k \le t\}$, that is $\lambda^k (t-s)^k / k!$.
+Hence
+\[
+\E|K_x(s,t)| \le \sum_{k \ge 0} 4^k \lambda^k \frac{(t-s)^k}{k!} = e^{4\lambda (t-s)}.
+\]
+The right side is the expected population at time $t - s$ of a pure birth (Yule) process in which each individual gives birth at rate $4\lambda$; the count of chains is the expectation form of the usual domination of the backward exploration of $K_x(s,t)$ by such a process.
+An active path is in particular a chain of arrows, so every active path from $\Z^2 \times \{s\}$ to $(x, t)$ starts in $K_x(s, t)$.
+\end{proof}
+
+\begin{lemma}[Monotonicity]
+\label{lem:monotone}
+\begin{enumerate}
+\item[(a)] If $B \subseteq B'$, then $\eta_t^{B, s} \subseteq \eta_t^{B', s}$.
+\item[(b)] For $0 < \lambda < \lambda'$, the processes at rates $\lambda$ and $\lambda'$ can be coupled so that $\eta_t^{B, s}(\lambda) \subseteq \eta_t^{B, s}(\lambda')$ for all $B$ and $s \le t$.
+In particular $\theta(\lambda) \le \theta(\lambda')$, so $\lambda_c = \sup\{\lambda : \theta(\lambda) = 0\} = \inf\{\lambda : \theta(\lambda) > 0\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part (a) is immediate from the definition.
+For (b), take $\Psi$ at rate $\lambda'$ and keep each arrow independently with probability $\lambda/\lambda'$.
+By the thinning property, the kept arrows and the recovery marks form a graphical construction at rate $\lambda$, and every active path in it is an active path in the original one.
+\end{proof}
+
+\subsection{The upper invariant measure}
+
+A law $\nu$ on $\{0,1\}^{\Z^2}$ is \emph{stationary} at rate $\lambda$ if $\eta_t$ has law $\nu$ for every $t \ge 0$ whenever $\eta_0$ has law $\nu$ and is independent of $\Psi$.
+The graphical construction defines the usual Feller process of the contact process (see~\cite[Chapter~I]{liggett1985}); we use only the definition of stationarity just given and Lemma~\ref{lem:generator} below, which we prove directly.
+The point mass $\delta_\varnothing$ on the empty configuration is stationary.
+
+\begin{proposition}[Upper invariant measure]
+\label{prop:upper}
+For $T \ge 0$ put $\xi^T := \eta_0^{\Z^2, -T}$, the configuration at time $0$ of the process started with every site occupied at time $-T$.
+\begin{enumerate}
+\item[(a)] $\xi^{T'} \subseteq \xi^{T}$ for $0 \le T \le T'$, so the limit $\xi^\infty := \bigcap_{T} \xi^T$ exists.
+Let $\nub$ be its law.
+\item[(b)] $\nub$ is stationary.
+\item[(c)] $g\nub = \nub$ for every $g \in \Gamma$.
+\item[(d)] $\nub(\eta(0) = 1) = \theta(\lambda)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Let $(y, -T')$ be joined to $(x, 0)$ by an active path, and let $z$ be the site that the path occupies at time $-T$.
+The part of the path after time $-T$ is an active path from $(z, -T)$ to $(x, 0)$, so $x \in \xi^T$.
+
+(b) Fix $t > 0$.
+By~\eqref{eq:flow}, $\eta_t^{\Z^2, -T} = \eta_t^{\xi^T, 0}$.
+For each site $x$, Lemma~\ref{lem:ancestry} shows that $\eta_t^{B, 0}(x)$ depends on $B$ only through $B \cap K_x(0, t)$.
+This finite set is a decreasing function of $T$ when $B = \xi^T$, so it equals $\xi^\infty \cap K_x(0,t)$ for all large $T$.
+Hence $\eta_t^{\Z^2, -T} \to \eta_t^{\xi^\infty, 0}$ pointwise as $T \to \infty$.
+The law of $\Psi$ is invariant under time shifts, so $\eta_t^{\Z^2, -T}$ has the law of $\xi^{T + t}$, which converges pointwise to $\xi^\infty$.
+Pointwise convergence implies convergence of the finite-dimensional distributions, which determine a law on the product $\sigma$-algebra; therefore $\eta_t^{\xi^\infty, 0}$ has law $\nub$.
+Finally, $\xi^\infty$ is a function of the points of $\Psi$ in $(-\infty, 0)$, while $\eta_t^{B, 0}$ is a function of $B$ and of the points in $(0, t]$, and these are independent.
+This is the stationarity of $\nub$.
+
+(c) For $g \in \Gamma$, let $g\Psi$ be the family with recovery marks $R_{g^{-1}(x)}$ at $x$ and arrows $A_{(g^{-1}(y), g^{-1}(x))}$ on $(y, x)$.
+Since $g$ permutes the oriented edges, $g\Psi$ has the law of $\Psi$.
+Active paths for $\Psi$ are mapped by $g$ to active paths for $g\Psi$, so $g\,\eta_t^{B,s}[\Psi] = \eta_t^{gB, s}[g\Psi]$.
+With $B = \Z^2 = g\Z^2$ this shows that $g\xi^T$ has the law of $\xi^T$; letting $T \to \infty$ gives $g\nub = \nub$.
+
+(d) Let $\hat\Psi$ be the family with recovery marks $\hat R_x := -R_x$ and arrows $\hat A_{(y,x)} := -A_{(x,y)}$; it has the law of $\Psi$, because a Poisson process with constant rate is invariant in law under $u \mapsto -u$ and the reversal of edges permutes the arrow processes.
+Reversing the direction of time and of every arrow maps an active path for $\Psi$ from $(y, -T)$ to $(0, 0)$ onto an active path for $\hat\Psi$ from $(0, 0)$ to $(y, T)$, and conversely.
+Therefore $\{0 \in \xi^T[\Psi]\} = \{\eta_T^{\{0\}}[\hat\Psi] \ne \varnothing\}$, and
+\[
+\Prob(\xi^T(0) = 1) = \Prob(\eta_T^{\{0\}} \ne \varnothing).
+\]
+As $T \to \infty$ the left side decreases to $\nub(\eta(0) = 1)$ by (a).
+By~\eqref{eq:flow}, the events $\{\eta_T^{\{0\}} \ne \varnothing\}$ decrease in $T$, and their intersection is the event of survival, so the right side decreases to $\theta(\lambda)$.
+\end{proof}
+
+\begin{remark}
+\label{rem:self-duality}
+Part (d) is the self-duality of the contact process applied to the full configuration and a single site; in the same way $\nub(\eta \cap A \ne \varnothing) = \Prob(\eta_t^A \ne \varnothing \text{ for all } t)$ for every $A \in \cF$.
+We do not use this extension.
+\end{remark}
+
+\section{Stationary laws and the hit functional}
+\label{sec:stationary}
+
+\subsection{The generator on local functions}
+
+\begin{lemma}[Stationary expectation of the generator]
+\label{lem:generator}
+Let $\Lambda \in \cF$ and let $f : \{0,1\}^{\Z^2} \to \R$ be bounded and depend only on $\eta \cap \Lambda$.
+For a configuration $\zeta$ put
+\begin{equation}
+\label{eq:generator}
+\Lgen f(\zeta) := \sum_{x \in \Lambda \cap \zeta} \bigl[f(\zeta \setminus \{x\}) - f(\zeta)\bigr]
+ + \lambda \sum_{x \in \Lambda \setminus \zeta} \bigl|\{y \in \zeta : y \sim x\}\bigr| \, \bigl[f(\zeta \cup \{x\}) - f(\zeta)\bigr].
+\end{equation}
+Then there is a constant $C$, depending only on $\lambda$, $|\Lambda|$ and $\sup|f|$, such that
+\[
+\bigl|\E f(\eta_t^{\zeta}) - f(\zeta) - t\, \Lgen f(\zeta)\bigr| \le C t^2
+\qquad \text{for all configurations } \zeta \text{ and } 0 \le t \le 1 .
+\]
+Consequently $\int \Lgen f \, d\nu = 0$ for every law $\nu$ that is stationary at rate $\lambda$.
+\end{lemma}
+
+\begin{proof}
+Let $\Lambda' := \Lambda \cup \partial\Lambda$ and let $\cP$ be the finite set of processes of $\Psi$ consisting of $R_z$ and of the four arrow processes $A_{(y, z)}$ into $z$, for $z \in \Lambda'$.
+Their total rate is $r := (1 + 4\lambda)|\Lambda'|$.
+Let $N$ be the number of points of the processes in $\cP$ in $(0, t]$.
+A site of $\Lambda'$ changes state only at such points, so on $\{N = 0\}$ we have $\eta_t^\zeta \cap \Lambda = \zeta \cap \Lambda$.
+On the event that $N = 1$ and the single point belongs to the process $e \in \cP$, let $\zeta^e$ be the configuration obtained from $\zeta$ by applying the update of $e$ with the current states taken from $\zeta$: if $e = R_x$, then $\zeta^e = \zeta \setminus \{x\}$, and if $e = A_{(y,x)}$, then $\zeta^e = \zeta \cup \{x\}$ when $y \in \zeta$ and $\zeta^e = \zeta$ otherwise.
+On this event $\eta_t^\zeta \cap \Lambda = \zeta^e \cap \Lambda$: the target of an arrow into $\Lambda$ has its source in $\Lambda'$, whose state is still that of $\zeta$, and points of the processes at or into sites of $\partial\Lambda$ change no site of $\Lambda$.
+Since $\Prob(N = 0) = e^{-rt}$, $\Prob(N = 1,\ \text{the point belongs to } e) = r_e t e^{-rt}$ with $r_e \in \{1, \lambda\}$ the rate of $e$, and $\Prob(N \ge 2) \le (rt)^2/2$,
+\[
+\E f(\eta_t^\zeta) = e^{-rt} f(\zeta) + t e^{-rt} \sum_{e \in \cP} r_e f(\zeta^e) + \varepsilon,
+\qquad |\varepsilon| \le \tfrac12 (rt)^2 \sup|f| .
+\]
+Using $\sum_e r_e = r$, $|e^{-rt} - 1 + rt| \le (rt)^2/2$ and $|e^{-rt} - 1| \le rt$, we obtain
+$\bigl|\E f(\eta_t^\zeta) - f(\zeta) - t \sum_e r_e [f(\zeta^e) - f(\zeta)]\bigr| \le 2 r^2 t^2 \sup|f|$.
+Finally $\sum_e r_e [f(\zeta^e) - f(\zeta)] = \Lgen f(\zeta)$: marks at $x \in \Lambda \setminus \zeta$, arrows into $x \in \Lambda \cap \zeta$, arrows from vacant sources, and all processes into $\partial\Lambda$ leave $f$ unchanged, and the remaining terms are those of~\eqref{eq:generator}.
+
+If $\nu$ is stationary, then $\int \E f(\eta_t^\zeta)\, \nu(d\zeta) = \int f \, d\nu$, so $t \,|\int \Lgen f \, d\nu| \le C t^2$ for $0 < t \le 1$; let $t \to 0$.
+\end{proof}
+
+\subsection{Symmetrization}
+
+\begin{lemma}[Symmetrization]
+\label{lem:symmetrize}
+Let $\nu$ be stationary at rate $\lambda$, invariant under translations, and different from $\delta_\varnothing$.
+Then $\nu^{\mathrm{sym}} := \frac18 \sum_{g \in \Dfour} g\nu$ is stationary and invariant under $\Gamma$, and
+\[
+\rho := \nu^{\mathrm{sym}}(\eta(0) = 1) = \nu(\eta(0) = 1) > 0 .
+\]
+\end{lemma}
+
+\begin{proof}
+Since $\nu(\eta \ne \varnothing) > 0$ and $\Z^2$ is countable, $\nu(\eta(x) = 1) > 0$ for some $x$, and by translation invariance $\nu(\eta(0) = 1) > 0$.
+Each $g \in \Dfour$ fixes $0$, so $g\nu(\eta(0) = 1) = \nu(\eta(0) = 1)$.
+By the relation $g\,\eta_t^{B,s}[\Psi] = \eta_t^{gB,s}[g\Psi]$ from the proof of Proposition~\ref{prop:upper}(c), each $g\nu$ is stationary, and a mixture of stationary laws is stationary.
+For a translation $\tau_z$ and $g \in \Dfour$ we have $\tau_z g = g \tau_{g^{-1}(z)}$, so $\tau_z(g\nu) = g(\tau_{g^{-1}(z)}\nu) = g\nu$; thus $\nu^{\mathrm{sym}}$ is invariant under translations, and it is invariant under $\Dfour$ by construction.
+\end{proof}
+
+\begin{remark}
+By Proposition~\ref{prop:upper}, $\nub$ is already invariant under $\Gamma$, so for $\nu = \nub$ the symmetrization changes nothing.
+We state the general version because Proposition~\ref{prop:criterion} then excludes every nontrivial translation-invariant stationary law, not only $\nub$.
+\end{remark}
+
+\subsection{The hit functional}
+
+\begin{definition}[Hit functional]
+\label{def:hit}
+Let $\nu$ be stationary at rate $\lambda$ and invariant under $\Gamma$, with $\rho := \nu(\eta(0) = 1) > 0$.
+For $A \in \cF$ put
+\[
+h_A(\eta) := \one\{\eta \cap A \ne \varnothing\},
+\qquad
+H(A) := \rho^{-1} \int h_A \, d\nu = \rho^{-1}\nu(\eta \cap A \ne \varnothing).
+\]
+\end{definition}
+
+\begin{lemma}[Box bounds and symmetry]
+\label{lem:box}
+$H(\varnothing) = 0$, $H(\{x\}) = 1$ for every site $x$, $1 \le H(A) \le |A|$ for every nonempty $A \in \cF$, and $H(gA) = H(A)$ for every $g \in \Gamma$ and $A \in \cF$.
+\end{lemma}
+
+\begin{proof}
+$h_\varnothing = 0$, and $\nu(\eta(x) = 1) = \rho$ for every $x$ by translation invariance.
+For $x \in A$, $\{\eta(x) = 1\} \subseteq \{\eta \cap A \ne \varnothing\} \subseteq \bigcup_{y \in A} \{\eta(y) = 1\}$, which gives $\rho \le \nu(\eta \cap A \ne \varnothing) \le |A| \rho$.
+Finally $h_{gA}(g\eta) = h_A(\eta)$ and $g\nu = \nu$.
+\end{proof}
+
+\begin{lemma}[Stationary identities]
+\label{lem:identity}
+For every nonempty $A \in \cF$,
+\begin{equation}
+\label{eq:identity}
+G_\lambda H(A) := \sum_{x \in A} \bigl[H(A \setminus \{x\}) - H(A)\bigr]
+ + \lambda \sum_{x \in A} \ \sum_{y \sim x,\ y \notin A} \bigl[H(A \cup \{y\}) - H(A)\bigr] = 0 .
+\end{equation}
+In the double sum, an outside site $y$ adjacent to $k$ sites of $A$ occurs $k$ times, once for each oriented edge $(y, x)$ with $x \in A$.
+\end{lemma}
+
+\begin{proof}
+Apply Lemma~\ref{lem:generator} to $f = h_A$ and $\Lambda = A$, and evaluate~\eqref{eq:generator} at a configuration $\zeta$.
+
+\emph{Recoveries.} For $x \in A \cap \zeta$, $h_A(\zeta \setminus \{x\}) - h_A(\zeta)$ equals $-1$ if $\zeta \cap A = \{x\}$ and $0$ otherwise.
+For $x \in A \setminus \zeta$ the event $\zeta \cap A = \{x\}$ is impossible.
+Since $\{\zeta \cap A = \{x\}\}$ is the event that $\zeta$ meets $A$ but not $A \setminus \{x\}$, the recovery terms add up to $\sum_{x \in A} [h_{A \setminus \{x\}}(\zeta) - h_A(\zeta)]$.
+
+\emph{Infections.} For $x \in A \setminus \zeta$, $h_A(\zeta \cup \{x\}) - h_A(\zeta) = 1 - h_A(\zeta)$, and this vanishes for $x \in A \cap \zeta$.
+So the infection terms equal $\lambda \sum_{x \in A} \sum_{y \sim x} \one\{y \in \zeta\}(1 - h_A(\zeta))$.
+A summand with $y \in A$ vanishes, since $y \in \zeta$ forces $h_A(\zeta) = 1$.
+For $y \notin A$, $\one\{y \in \zeta\}(1 - h_A(\zeta)) = h_{A \cup \{y\}}(\zeta) - h_A(\zeta)$.
+Each oriented edge $(y, x)$ is a separate arrow process of rate $\lambda$, which is why $y$ is counted once for each of its neighbours in $A$.
+
+Hence $\Lgen h_A = \sum_{x \in A}[h_{A \setminus \{x\}} - h_A] + \lambda \sum_{x \in A}\sum_{y \sim x, y \notin A} [h_{A \cup \{y\}} - h_A]$.
+Integrate against $\nu$, use $\int \Lgen h_A \, d\nu = 0$ from Lemma~\ref{lem:generator}, and divide by $\rho$.
+\end{proof}
+
+\begin{lemma}[Cylinder inequalities]
+\label{lem:cylinder}
+Let $I, Z \in \cF$ be disjoint with $I \ne \varnothing$.
+Then
+\begin{equation}
+\label{eq:cylinder}
+C(I, Z) := -\sum_{U \subseteq I} (-1)^{|U|} H(Z \cup U) = \rho^{-1}\nu(I \subseteq \eta,\ \eta \cap Z = \varnothing) \ge 0 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write the indicator of each occupied site of $I$ as one minus the indicator that it is vacant, and expand the product:
+\[
+\one\{I \subseteq \eta,\ \eta \cap Z = \varnothing\}
+= \one\{\eta \cap Z = \varnothing\} \prod_{x \in I} \bigl(1 - \one\{x \notin \eta\}\bigr)
+= \sum_{U \subseteq I} (-1)^{|U|} \one\{\eta \cap (Z \cup U) = \varnothing\} .
+\]
+Since $\one\{\eta \cap (Z \cup U) = \varnothing\} = 1 - h_{Z \cup U}(\eta)$, integrating against $\nu$ gives
+$\nu(I \subseteq \eta,\ \eta \cap Z = \varnothing) = \sum_{U \subseteq I} (-1)^{|U|} - \rho \sum_{U \subseteq I} (-1)^{|U|} H(Z \cup U)$.
+The first sum is $(1 - 1)^{|I|} = 0$ because $I \ne \varnothing$.
+Divide by $\rho$.
+\end{proof}
+
+All events in~\eqref{eq:cylinder} are evaluated under the same law, and no independence between sites is assumed.
+The condition $I \ne \varnothing$ is needed: for $I = \varnothing$ the constant term $1$ survives and the normalized probability $\rho^{-1}(1 - \rho H(Z))$ is not a linear function of $H$.
+
+\section{Certificates and the proof of the theorem}
+\label{sec:certificates}
+
+\begin{definition}[Certificate]
+\label{def:certificate}
+A \emph{certificate} consists of finitely many \emph{generator entries} $(A_j, w_j)$ with $A_j \in \cF \setminus \{\varnothing\}$ and $w_j \in \Z$, and finitely many \emph{cylinder entries} $(I_k, Z_k, v_k)$ with $I_k, Z_k \in \cF$ disjoint, $I_k \ne \varnothing$ and $v_k \in \Z_{\ge 0}$.
+For $\lambda > 0$ and a function $H : \cF \to \R$ define
+\begin{equation}
+\label{eq:F}
+F_\lambda(H) := \sum_j w_j \, G_\lambda H(A_j) - \sum_k v_k \, C(I_k, Z_k),
+\end{equation}
+with $G_\lambda H$ and $C$ given by the left sides of~\eqref{eq:identity} and~\eqref{eq:cylinder}.
+\end{definition}
+
+Expanding~\eqref{eq:F} gives $F_\lambda(H) = \sum_{S \in \cF} \kappa_S(\lambda) H(S)$ with finitely many nonzero coefficients $\kappa_S(\lambda) = a_S + \lambda b_S$, where $a_S, b_S \in \Z$ are
+\begin{align*}
+a_S &= \sum_j w_j \sum_{x \in A_j} \bigl(\one\{S = A_j \setminus \{x\}\} - \one\{S = A_j\}\bigr)
+ + \sum_k v_k \sum_{U \subseteq I_k} (-1)^{|U|} \one\{S = Z_k \cup U\}, \\
+b_S &= \sum_j w_j \sum_{x \in A_j} \ \sum_{y \sim x,\ y \notin A_j} \bigl(\one\{S = A_j \cup \{y\}\} - \one\{S = A_j\}\bigr).
+\end{align*}
+The cylinder terms enter $a_S$ with the sign $+v_k(-1)^{|U|}$, because $-v_k C(I_k, Z_k) = v_k \sum_{U} (-1)^{|U|} H(Z_k \cup U)$.
+For a $\Gamma$-orbit $[S]$ of finite sets, let $a_{[S]}$ and $b_{[S]}$ be the sums of $a_{S'}$ and $b_{S'}$ over $S' \in [S]$, so that $c_{[S]}(\lambda) := \sum_{S' \in [S]} \kappa_{S'}(\lambda) = a_{[S]} + \lambda b_{[S]}$, and for $n \ge 1$ and $c \in \R$ put $\mu_n(c) := \min\{c, nc\}$.
+The \emph{margin} of the certificate at $\lambda$ is
+\begin{equation}
+\label{eq:margin}
+m(\lambda) := \sum_{[S] \ne [\varnothing]} \mu_{|S|}\bigl(c_{[S]}(\lambda)\bigr),
+\end{equation}
+the sum over the finitely many orbits $[S] \ne [\varnothing]$ for which $a_{[S]}$ or $b_{[S]}$ is nonzero.
+Thus a nonnegative coefficient is charged at the lower end $H = 1$ of the box and a negative coefficient at the upper end $H = |S|$; for singletons both ends coincide.
+
+\begin{proposition}[Certificate criterion]
+\label{prop:criterion}
+If $m(\lambda) > 0$ for some certificate, then $\delta_\varnothing$ is the only translation-invariant law that is stationary at rate $\lambda$, and $\theta(\lambda) = 0$.
+\end{proposition}
+
+\begin{proof}
+Suppose that $\nu \ne \delta_\varnothing$ is translation invariant and stationary at rate $\lambda$.
+Replace $\nu$ by $\nu^{\mathrm{sym}}$ (Lemma~\ref{lem:symmetrize}) and let $H$ be its hit functional (Definition~\ref{def:hit}).
+By Lemmas~\ref{lem:identity} and~\ref{lem:cylinder}, $F_\lambda(H) = -\sum_k v_k C(I_k, Z_k) \le 0$.
+On the other hand, $H$ is constant on $\Gamma$-orbits and vanishes at $\varnothing$ (Lemma~\ref{lem:box}), so $F_\lambda(H) = \sum_{[S] \ne [\varnothing]} c_{[S]}(\lambda) H(S)$, where $S$ is any representative of $[S]$.
+Since $1 \le H(S) \le |S|$, each summand is at least $\mu_{|S|}(c_{[S]}(\lambda))$, so $F_\lambda(H) \ge m(\lambda) > 0$, a contradiction.
+Finally, $\nub$ is translation invariant and stationary (Proposition~\ref{prop:upper}), so $\nub = \delta_\varnothing$, and $\theta(\lambda) = \nub(\eta(0) = 1) = 0$.
+\end{proof}
+
+\begin{lemma}[Exact integer evaluation]
+\label{lem:integer}
+Let $\lambda = N/D$ with integers $N, D \ge 1$.
+Then $D\kappa_S(N/D) = D a_S + N b_S \in \Z$ for every $S$, and
+\[
+D\, m(N/D) = \sum_{[S] \ne [\varnothing]} \mu_{|S|}\bigl(D a_{[S]} + N b_{[S]}\bigr) \in \Z .
+\]
+In particular $m(N/D) > 0$ if and only if this integer is positive.
+\end{lemma}
+
+\begin{proof}
+$\mu_n$ is positively homogeneous: $\mu_n(Dc) = D\mu_n(c)$ for $D > 0$.
+\end{proof}
+
+In words: the death terms of each generator entry are multiplied by $D$, its birth terms by $N$, and the cylinder terms by $D$.
+Scaling the cylinder terms by $D$ as well is essential; Section~\ref{sec:controls} describes a control in which omitting it would reverse the verdict.
+
+\begin{lemma}[Regularity of the margin]
+\label{lem:concave}
+For a fixed certificate, $m$ is a continuous, concave and piecewise affine function of $\lambda \in (0, \infty)$.
+\end{lemma}
+
+\begin{proof}
+The sum~\eqref{eq:margin} runs over a finite set of orbits that does not depend on $\lambda$.
+Each $c_{[S]}(\lambda)$ is affine, and $\mu_n$ is the minimum of two linear functions, hence concave and piecewise linear.
+A composition of a concave function with an affine map is concave, and a finite sum of continuous concave piecewise affine functions is again continuous, concave and piecewise affine.
+\end{proof}
+
+The weights of the certificate are fixed numbers.
+What changes with $\lambda$ is only the factor $\lambda$ in front of the birth terms; the cylinder terms carry no factor $\lambda$.
+This is what makes $m$ a function of $\lambda$ alone, and the continuity argument below legitimate.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $m$ be the margin of the certificate of Section~\ref{sec:computation}.
+By Proposition~\ref{prop:computation}, $m(\lams) > 0$.
+By Lemma~\ref{lem:concave}, $m$ is continuous, so there is $\lambda_1 > \lams$ with $m(\lambda_1) > 0$.
+By Proposition~\ref{prop:criterion}, $\theta(\lambda_1) = 0$, and by Lemma~\ref{lem:monotone}(b), $\theta(\lambda) = 0$ for all $\lambda \le \lambda_1$.
+Hence $\theta(\lambda) > 0$ implies $\lambda > \lambda_1$, and $\lambda_c = \inf\{\lambda : \theta(\lambda) > 0\} \ge \lambda_1 > \lams$.
+The statement for $\beta_c$ follows from $\beta_c = 4\lambda_c$ and $4\lams = 48625017/31250000 = 1.556000544$.
+\end{proof}
+
+\begin{remark}[What this certificate gives exactly]
+\label{rem:exact-range}
+The margin of the certificate vanishes at
+\[
+\lambda_+ := \frac{2606920555823903}{6701592914850000} = 0.38900013607917768\ldots .
+\]
+Both verifiers return the integer $0$ at this rate (Table~\ref{tab:margins}).
+Since $m$ is concave and $m(\lams) > 0 = m(\lambda_+)$, we have $m > 0$ on $[\lams, \lambda_+)$, so Proposition~\ref{prop:criterion} and Lemma~\ref{lem:monotone} give $\lambda_c \ge \lambda_+$.
+We state Theorem~\ref{thm:main} with the shorter number $\lams$.
+At the next grid point $3890001361/10^{10}$ the margin is negative, so these weights cannot give $\lambda_c > 0.3890001361$.
+The value $\lambda_+$ was found with an auxiliary script that computes $a_{[S]}$ and $b_{[S]}$ from the clean-room verifier; Theorem~\ref{thm:main} does not depend on it.
+\end{remark}
+
+\section{The certificate and its verification}
+\label{sec:computation}
+
+\subsection{The certificate file}
+
+The certificate is the file \texttt{certificate.json} ($705{,}293$ bytes, $10{,}683$ lines).
+It is a JSON object with three keys.
+\texttt{rate} is the pair $[389, 1000]$, the rate $\lambda = 389/1000$ at which the search was set up.
+\texttt{generator} is a list of $1{,}243$ entries $[A, w]$, where $A$ is a list of integer coordinate pairs $[x_1, x_2]$ and $w$ an integer.
+\texttt{cylinders} is a list of $9{,}433$ entries $[I, Z, v]$ with lists of sites $I$, $Z$ and an integer $v \ge 0$.
+Every number in the file is an integer.
+
+\begin{proposition}[Computation]
+\label{prop:computation}
+For the certificate \texttt{certificate.json}, with the SHA-256 digest of Table~\ref{tab:anc},
+the integers $D\,m(N/D)$ of Lemma~\ref{lem:integer} at the rates of Table~\ref{tab:margins} are the values listed there.
+In particular $m(389/1000) > 0$ and $m(\lams) > 0$.
+\end{proposition}
+
+\begin{proof}
+Exact computation by either of the two programs described below; both produce every entry of Table~\ref{tab:margins}.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\small
+\caption{The integer $D\,m(N/D)$ for the certificate at five rates $\lambda = N/D$ in lowest terms, computed by both verifiers, and the exact margin $m$. The rate $\lambda_+$ is that of Remark~\ref{rem:exact-range}.}
+\label{tab:margins}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+$\lambda = N/D$ & $D\,m(N/D)$ & $m(N/D)$ & Outcome \\
+\midrule
+$389/1000$ & $6{,}375{,}885{,}668{,}000$ & $6{,}375{,}885{,}668$ & positive \\
+$48625017/125000000$ & $464{,}289{,}507{,}850{,}000$ & $9285790157/2500$ & positive \\
+$\lambda_+$ & $0$ & $0$ & zero \\
+$3890001361/10000000000$ & $-9{,}767{,}989{,}775{,}950{,}000$ & $-195359795519/200000$ & negative \\
+$3$ & $-122{,}485{,}011{,}150{,}209{,}317$ & $-122{,}485{,}011{,}150{,}209{,}317$ & negative \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The positive values of $m$ are large only because the weights are large; multiplying all weights by a constant $c > 0$ multiplies $m$ by $c$, so only the sign of $m$ matters.
+The two middle rates of the table above $\lams$ differ by $10^{-10}$, and the change of sign between them measures the reach of these particular weights.
+
+\subsection{Statistics of the certificate}
+
+Table~\ref{tab:stats} lists the structure of the certificate.
+Every number in it was computed by a script directly from \texttt{certificate.json}; the class counts and the counts of translated bases agree with the output of the clean-room verifier.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Structure of \texttt{certificate.json}. Sets are counted up to translation (``translated'') or up to $\Gamma$ (``classes''); $|w|$ and $v$ are the absolute values of the weights.}
+\label{tab:stats}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Item & Value \\
+\midrule
+Generator entries & $1{,}243$, pairwise in different $\Gamma$-classes \\
+\quad sizes $|A| = 1, 2, \dots, 10$ & $1, 12, 44, 160, 278, 360, 245, 117, 24, 2$ entries \\
+\quad weights & $143$ positive, $1{,}100$ negative, all multiples of $1{,}000$ \\
+\quad largest $|w|$ & $7{,}649{,}874{,}821{,}000$ ($43$ bits) \\
+Cylinder entries & $9{,}433$, all with $v > 0$ \\
+\quad occupied sites $|I|$ & $2$ in $9{,}346$ entries; $3$ to $8$ in $87$ entries \\
+\quad vacant sites $|Z|$ & $1$ to $9$ \\
+\quad bases $I \cup Z$ & $3$ to $11$ sites; $8{,}693$ translated bases, $5{,}899$ classes \\
+\quad largest $v$ & $7{,}859{,}873{,}197{,}284$ ($43$ bits) \\
+Classes $[S]$ with $c_{[S]} \not\equiv 0$ & $7{,}153$, of at most $11$ sites \\
+\quad nonzero at $\lambda = 389/1000$ & $1{,}328$: the singleton, $662$ positive, $665$ negative \\
+\quad nonzero at $\lambda = \lams$ & $7{,}153$: the singleton, $1{,}051$ positive, $6{,}101$ negative \\
+Largest set in the file & $11$ sites \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $\lambda = 389/1000$ the coefficients of $5{,}825$ classes vanish exactly.
+Such exact cancellation is what one expects of multipliers obtained from a linear program solved at that rate (Section~\ref{sec:search}).
+Away from $389/1000$ these coefficients are nonzero and grow linearly in $\lambda - 389/1000$; together with the other terms they make the margin vanish at $\lambda_+$.
+
+\subsection{The two verifiers}
+\label{sec:verifiers}
+
+Both programs read the certificate, validate it, and compute the integer $D\,m(N/D)$ of Lemma~\ref{lem:integer} with Python integers; neither uses floating-point arithmetic in a decision.
+They accept an exact rational override of the rate with \texttt{-{}-rate}, and they exit with status~$0$ exactly when the integer is positive.
+
+\paragraph{Validation.}
+Both reject an empty generator set, a repeated site, a non-integer weight, a negative cylinder weight, an empty set $I$, overlapping $I$ and $Z$, and a negative rate; the primary verifier also rejects the rate $0$.
+Both reduce the rate to lowest terms $N/D$ (the clean-room verifier takes the stored pair $[389, 1000]$ as it is, which is already in lowest terms).
+
+\paragraph{Canonical classes.}
+A set is translated so that its smallest first and second coordinates are $0$, its sites are sorted, and the representative of its class is the least of the eight sorted tuples obtained from its images under $\Dfour$.
+Two sets receive the same representative exactly when they lie in the same $\Gamma$-orbit, since each image is obtained from the set by an element of $\Gamma$.
+A program that failed to identify two equivalent sets would only treat them as separate variables, each with its own box, which lowers the minimum; identifying inequivalent sets would be unsound, and the canonical form excludes it.
+The clean-room test suite checks that the classes of the sets grown from a site by adding neighbours, one size at a time, number $1, 1, 2, 5, 12, 35, 108$ for sizes $1$ to $7$, the counts of free polyominoes.
+
+\paragraph{Generator entries.}
+For each entry $(A, w)$ and each $x \in A$, both programs add $Dw$ to the class of $A \setminus \{x\}$ and subtract $Dw$ from the class of $A$; then, for each of the four neighbours $y$ of $x$ with $y \notin A$, they add $Nw$ to the class of $A \cup \{y\}$ and subtract $Nw$ from the class of $A$.
+The loop runs over oriented edges, so an outside neighbour of several sites of $A$ is counted once per edge, as in Lemma~\ref{lem:identity}.
+
+\paragraph{Cylinder entries.}
+By~\eqref{eq:cylinder}, the entry $(I, Z, v)$ adds $D v (-1)^{|U|}$ to the class of $Z \cup U$ for every $U \subseteq I$.
+The primary verifier enumerates the subsets $U$ by doubling the list of terms once for each site of $I$.
+The clean-room verifier groups the entries by their translated base $B = I \cup Z$ and then either enumerates the subsets of each $I$ directly or uses the following transform, choosing the cheaper method for each base; option \texttt{-{}-method} forces one of them.
+
+\begin{lemma}[Superset transform]
+\label{lem:transform}
+Fix a base $B$ with $n$ sites, and for $I \subseteq B$ let $v_I$ be the total weight of the entries $(I, B \setminus I, v)$.
+Then the total coefficient of $H(S)$, for $S \subseteq B$, contributed by these entries is
+\[
+D\, (-1)^{n - |S|} \sum_{I \supseteq B \setminus S} (-1)^{|I|} v_I .
+\]
+\end{lemma}
+
+\begin{proof}
+The entry with occupied set $I$ contributes to $H(S)$ exactly when $S = (B \setminus I) \cup U$ with $U \subseteq I$, that is, when $B \setminus S \subseteq I$ and $U = S \cap I$; then $|U| = |S| - (n - |I|)$ and the contribution is $D v_I (-1)^{|S| - n + |I|}$.
+Sum over $I$.
+\end{proof}
+
+The inner sum is a sum over supersets, which the program computes for all $S$ at once by the standard transform over the $n$ coordinates, in $n 2^n$ additions.
+On the present certificate the automatic choice expands all $8{,}693$ bases directly; forcing the transform gives the same result (Section~\ref{sec:controls}).
+
+\paragraph{Minimum.}
+Both programs discard the class of the empty set, which carries the coefficient of $H(\varnothing) = 0$, and return $\sum \mu_{|S|}(c)$ over the remaining classes: $c$ if $c \ge 0$ and $|S|c$ if $c < 0$.
+
+\paragraph{Sizes.}
+The verifiers have $88$ lines (\texttt{verify.py}) and $177$ lines (\texttt{independent/verify.py}).
+The second was written from the mathematical specification before its author saw the first, and they share no code.
+Each run on the full certificate takes about one second on one core and less than $60$~MB of memory (Python~3.12.3).
+
+\subsection{Controls}
+\label{sec:controls}
+
+The test suite \nolinkurl{independent/test_verify.py} ($179$ lines, $10$ tests) checks the clean-room verifier against facts that do not depend on the certificate:
+\begin{enumerate}
+\item The single entry $(\{0\}, -1)$ gives $-G_\lambda H(\{0\}) = 1 - 4\lambda(H(\{0, e_1\}) - 1)$, whose minimum over $H(\{0, e_1\}) \in [1, 2]$ is $1 - 4\lambda$; the program returns the integer $D - 4N$ at several rates, the verdict changes exactly at $\lambda = 1/4$, and the exit statuses are those documented.
+\item For $A = \{(0,0), (1,1)\}$, the sites $(1,0)$ and $(0,1)$ are neighbours of both points, and the coefficients count each of them twice, once per oriented edge.
+\item The canonical classes of polyominoes of sizes $1$ to $7$ number $1, 1, 2, 5, 12, 35, 108$.
+\item The coefficients are unchanged when a random certificate is moved by a random element of $\Gamma$; a certificate combined with the negative of its moved copy cancels to zero, and the zero minimum is not certified.
+\item The $511$ cylinders of all assignments of the $3 \times 3$ square with $I \ne \varnothing$ add up to $H$ of the square, and a cylinder equals the sum of its refinements to assignments of the square.
+\item On random certificates, the subset transform agrees with direct expansion, and both agree with an evaluation of~\eqref{eq:F} from the definitions at random values of $H$.
+\item On small certificates, the minimum agrees with the minimum of $F_\lambda$ over all vertices of the box.
+\item At $\lambda = 1/10$, a certificate whose margin is $-2/5$ is rejected; scaling only the generator entries by $D$ would give a spurious positive value.
+\item Nine kinds of malformed input are rejected.
+\item Gzip-compressed input gives the same output as plain input.
+\end{enumerate}
+All ten tests pass.
+On the full certificate, both verifiers and both methods of the clean-room verifier give identical integers at all five rates of Table~\ref{tab:margins}, and the clean-room verifier reports $8{,}693$ translated bases and the class counts of Table~\ref{tab:stats}.
+
+\section{How the certificate was found}
+\label{sec:search}
+
+This section explains the origin of the certificate.
+It is not part of the proof: Proposition~\ref{prop:computation} is checked on the integer file alone, whatever produced it.
+The search program is not part of the archived record.
+
+The search tracked the values of $H$ on the subsets of five patches: the $3 \times 3$ square, the $4 \times 2$ rectangle, the plus shape formed by a site and its four neighbours, the eight sites left by removing the corners of a $4 \times 3$ rectangle, and two rows of four sites offset by one lattice spacing.
+It imposed the identities~\eqref{eq:identity} for sets inside these patches and for sets reaching one lattice step outside them.
+In the final certificate, $177$ of the $1{,}243$ generator sets lie, up to $\Gamma$, inside one of the five patches, and each of the other $1{,}066$ does after one of its sites is removed.
+
+A birth term of~\eqref{eq:identity} can involve a set $T$ beyond the tracked ones.
+Such values were controlled from below by $H(B) \le H(T)$ for tracked $B \subseteq T$, and from above by submodularity, which comes with an explicit decomposition into cylinders.
+
+\begin{lemma}[Submodularity with cylinders]
+\label{lem:submodular}
+Let $B, C \in \cF$, and fix orderings of $B \setminus C$ and of $C \setminus B$.
+For $b \in B \setminus C$ let $B_{<b}$ be the set of sites of $B \setminus C$ before $b$, and define $C_{<c}$ similarly.
+Then
+\[
+H(B) + H(C) - H(B \cap C) - H(B \cup C)
+= \sum_{b \in B \setminus C} \ \sum_{c \in C \setminus B} C\bigl(\{b, c\},\ (B \cap C) \cup B_{<b} \cup C_{<c}\bigr) \ge 0 .
+\]
+Similarly, for $B \subseteq T$ and an ordering of $T \setminus B$,
+$H(T) - H(B) = \sum_{t \in T \setminus B} C(\{t\}, B \cup T_{<t})$.
+\end{lemma}
+
+\begin{proof}
+Let $X$, $Y$, $W$ be the events that $\eta$ meets $B \cap C$, $B \setminus C$ and $C \setminus B$.
+Then $\nu(X \cup Y) + \nu(X \cup W) - \nu(X) - \nu(X \cup Y \cup W) = \nu(X^c \cap Y \cap W)$, by splitting each event according to $X$.
+The event $X^c \cap Y \cap W$ is the disjoint union, over the first occupied site $b$ of $B \setminus C$ and the first occupied site $c$ of $C \setminus B$, of the cylinder events in the statement; divide by $\rho$.
+The second identity is the same decomposition of $\{\eta \cap B = \varnothing,\ \eta \cap T \ne \varnothing\}$ by the first occupied site of $T \setminus B$.
+\end{proof}
+
+A linear program over the tracked values, with these estimates and with further cylinder inequalities, selected the generator rows and cylinder inequalities, and its multipliers were rounded to integers; the certificate records the rate $389/1000$ at which it was set up.
+In the final certificate, $9{,}346$ of the cylinder entries have two occupied sites, the shape produced by Lemma~\ref{lem:submodular}, and the other $87$ have between three and eight.
+No entry has a single occupied site.
+
+\section{Prior work and comparison}
+\label{sec:prior}
+
+\subsection{Rigorous lower bounds}
+
+Comparison of the number of occupied sites with a random walk gives $\lambda_c(\Z^d) \ge 1/(2d)$; Grimmett~\cite[Theorem~6.7]{grimmett2010} states this with a sketch of the random-walk argument and notes that the lower bound is easily improved to $\lambda_c(\Z^d) \ge 1/(2d - 1)$, which is $1/3$ on $\Z^2$.
+The bound $1/(2d-1)$ is also the second Katori--Konno bound, Theorem~4.1.1 of Konno's lecture notes~\cite{konno1997} together with the remark after it.
+Konno works with the hitting probabilities $\sigma_\lambda(A) = \nub(\eta \cap A \ne \varnothing)$ of the upper invariant measure; our functional is $H = \sigma_\lambda / \sigma_\lambda(\{0\})$ when $\nu = \nub$.
+The sharper numerical bounds in Chapters~1 and~2 of the same notes are mainly for one spatial dimension.
+
+Cho~\cite{cho2025} formulates linear programs over the expectation values of local observables of an invariant measure, using the invariance equation and positivity, and solves them for the contact process on $\Z$ and $\Z^2$.
+His rates are per oriented edge, as here.
+For $\Z^2$ (his Section~2.4) the program at level $L = 1$ gives $\lambda_c \ge 1/4$, and at level $L = 2$ the upper bound on the density becomes $0$ at $\lambda = 0.362$, which gives $\lambda_c \ge 0.362$; this is his Eq.~(1.25), stated together with the Monte Carlo estimate $0.41220(3)$.
+In total-rate units his bound is $1.448$.
+The present proof works in the same framework of stationarity and positivity.
+It differs in three ways: the normalization by $\rho$ makes the existence of a nontrivial stationary law, rather than a bound on its density, the object to be refuted; the variables are hitting probabilities on sets of up to $11$ sites; and the refutation is an explicit integer certificate that two programs check independently.
+
+\subsection{Upper bounds and simulations}
+
+Grimmett~\cite[Section~6.4]{grimmett2010} notes that $\lambda_c(\Z^d) \le \lambda_c(\Z)/d$.
+Liggett~\cite{liggett1995} proved $\lambda_c(\Z) \le 1.942$.
+Together these give the rigorous upper bound $\lambda_c(\Z^2) \le 0.971$ ($\beta_c \le 3.884$).
+We have not searched for sharper rigorous upper bounds in dimension two, and Theorem~\ref{thm:main} does not use any.
+
+Cho quotes the Monte Carlo estimate $\lambda_c(\Z^2) \approx 0.41220(3)$ of Moreira and Dickman~\cite{moreira1996}, which corresponds to $\beta_c \approx 1.6488(1)$.
+We did not read~\cite{moreira1996} itself.
+Such estimates come from simulations of finite systems and are not bounds.
+Theorem~\ref{thm:main} is consistent with this estimate, and the remaining gap is $0.023199864$.
+
+\subsection{Literature search}
+
+On 2026-12-03 we resolved Cho's arXiv identifier and journal DOI to the same OpenAlex work and listed the works that cite it.
+OpenAlex lists six citing works and Semantic Scholar lists six; together they are seven distinct works.
+Two of them concern contact processes: Cho, Nancarrow, Tadi\'c and Xin~\cite{cho2026lindblad} study a quantum contact process governed by a Lindblad master equation, and Cho, \"Onder, Khalaf and Scheer~\cite{cho2026disorder} treat the one-dimensional disordered contact process.
+The titles of the other five show bootstrap methods for quantum mechanics, matrix quantum mechanics and Euclidean correlators.
+None of the seven improves Cho's bound for the classical contact process on $\Z^2$.
+The record in the repository (Section~\ref{sec:repro}) adds keyword searches of eight venues, among them arXiv, OpenAlex and GitHub, a DataCite query, and a search of Hexagon for ``contact process'', which returned no works; we repeated the Hexagon search on the same day with the same result.
+A search can miss work, and these checks do not prove that the bound is new.
+
+\subsection{Limits of the method}
+
+The criterion refutes every nontrivial translation-invariant stationary law at once, so it cannot reach beyond the largest rate at which only $\delta_\varnothing$ is stationary, which is $\lambda_c$ itself.
+A fixed certificate reaches only to the zero $\lambda_+$ of its margin.
+Larger patches and more cylinder inequalities give larger linear programs; we have not studied how fast the attainable bound grows with the patch size.
+
+\section{Verification and reproducibility}
+\label{sec:repro}
+
+\subsection{Ancillary files and repository}
+
+The ancillary directory \texttt{anc/} of this submission contains the certificate and the three Python programs of Table~\ref{tab:anc}, in the layout of the repository.
+They use only the Python standard library and need Python~3.11 or later.
+The same files, together with the experiment record \texttt{README.md}, \texttt{verification.md} and \texttt{prior-work.md}, are in the public repository
+\begin{center}
+\url{https://github.com/tomato414941/truth-mines}
+\end{center}
+under \nolinkurl{experiments/square-lattice-contact-process}, at commit
+\begin{center}
+\texttt{d6d34e98e90b946246a60350c1f7a5eb9ced5a89}.
+\end{center}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Ancillary files, their lines, sizes in bytes and SHA-256 digests at the pinned commit.}
+\label{tab:anc}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+File & Lines & Bytes & SHA-256 \\
+\midrule
+\nolinkurl{anc/certificate.json} & $10{,}683$ & $705{,}293$ & \texttt{81870ab53667e91a4ca2199254c9a81e08669969ca941f8b4ed2c2222474e7f0} \\
+\nolinkurl{anc/verify.py} & $88$ & $3{,}275$ & \texttt{82a0ec5dd464a6fd2c8a2e4cadfecf23b7eb490350b1bbef0e4a6d73112f515e} \\
+\nolinkurl{anc/independent/verify.py} & $177$ & $8{,}179$ & \texttt{d7d26ff303f588760e393e6dff3144c8e605d3a47aa009643dbb4a8a0b77f603} \\
+\nolinkurl{anc/independent/test_verify.py} & $179$ & $8{,}245$ & \texttt{c54de96d4f8cf53f63de44af8c9225a381d05550a853b90217e8870262415763} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Commands}
+
+From the root of the unpacked submission run
+{\small
+\begin{verbatim}
+python3 -B -O anc/verify.py anc/certificate.json
+python3 -B -O anc/verify.py anc/certificate.json --rate 48625017/125000000
+python3 -B -O anc/independent/verify.py anc/certificate.json
+python3 -B -O anc/independent/verify.py anc/certificate.json \
+    --rate 48625017/125000000
+(cd anc/independent && python3 -B -O -m unittest -v test_verify)
+\end{verbatim}
+}
+\noindent The first two commands print
+{\small
+\begin{verbatim}
+rate=389/1000 generators=1243 cylinders=9433 integer_lower_bound=6375885668000
+rate=48625017/125000000 generators=1243 cylinders=9433
+    integer_lower_bound=464289507850000
+\end{verbatim}
+}
+\noindent (the second as one line).
+The clean-room verifier prints the same integers, the counts of entries, bases and classes, and the verdict \texttt{CERTIFIED}.
+All four runs exit with status~$0$, and the test suite reports \texttt{Ran 10 tests} and \texttt{OK}.
+With \texttt{-{}-rate 3890001361/10000000000} or \texttt{-{}-rate 3} both verifiers print the negative integers of Table~\ref{tab:margins} and exit with status~$1$, and with \texttt{-{}-method transform} the clean-room verifier reproduces its result at the default rate.
+No check is an \texttt{assert} statement, so \texttt{-O} disables none of them; \texttt{-B} keeps Python from writing \texttt{\_\_pycache\_\_} into \texttt{anc/}.
+
+For this manuscript we extracted the four files from the pinned commit, checked their digests against Table~\ref{tab:anc}, and ran all commands above, the two negative controls, the rates $\lambda_+$ and $\lambda_+ - 1/6701592914850000$ of Remark~\ref{rem:exact-range}, and both \texttt{-{}-method} options, on a Linux machine with Python~3.12.3.
+Every output agreed with Tables~\ref{tab:margins} and~\ref{tab:stats}, and no \texttt{\_\_pycache\_\_} directory was written.
+We also confirmed that the public repository serves the four files at the pinned commit with the digests of Table~\ref{tab:anc}.
+
+\subsection{Trust boundary}
+
+\begin{enumerate}
+\item \emph{Analytic part.} Sections~\ref{sec:process}--\ref{sec:certificates} are proved in this paper from the definition of the graphical construction and elementary properties of Poisson processes (independence, thinning, invariance under time shifts and time reversal, and the factorial moment formula).
+No published bound on $\lambda_c$ is used.
+\item \emph{Computation.} Proposition~\ref{prop:computation} rests on the Python interpreter and on the correctness of either of two programs, \texttt{verify.py} or \nolinkurl{independent/verify.py}, which were written separately and share no code.
+All decisions use Python integers.
+\item \emph{Not needed.} The search of Section~\ref{sec:search}, the auxiliary computation of $\lambda_+$ in Remark~\ref{rem:exact-range}, the test suite and the literature of Section~\ref{sec:prior} are not part of the proof.
+\item \emph{Formalization and review.} The proof is computer-assisted with an exact integer certificate. It is not formalized in Lean or another interactive proof assistant, and no independent human peer review has been performed yet.
+\end{enumerate}
+
+\subsection{AI assistance disclosure}
+\label{sec:ai}
+
+In accordance with Hexagon's transparency norms, we record the role of AI tools in this work.
+The human contributor directed the research program, approved the release scope, and takes responsibility for the submission.
+A coding and reasoning agent running \texttt{gpt-6.2-astra} in the Codex CLI (reasoning effort \texttt{xhigh}) developed the method, ran the linear-programming search and rounded its result to the integer certificate, and wrote the primary verifier \texttt{verify.py} and the experiment record (\texttt{README.md}, \texttt{verification.md}, and \texttt{prior-work.md}, the output of a prior-art search tool).
+A separate Claude Opus~5.5 session wrote the clean-room verifier \nolinkurl{independent/verify.py} and its tests from the mathematical specification, before seeing the primary implementation, and re-ran it on the full certificate.
+Another Claude Opus~5.5 session audited the experiment record, the primary verifier and the certificate, and accepted the argument.
+A further Claude Opus~5.5 session drafted this manuscript, its bibliography and the submission sheet; it re-ran both verifiers and the tests from the pinned commit, recomputed every number of Tables~\ref{tab:margins} and~\ref{tab:stats} and the value $\lambda_+$ from the certificate file, and checked the bibliography against Crossref, arXiv, OpenAlex and Semantic Scholar metadata and the cited statements against the texts of Cho~\cite{cho2025}, Grimmett~\cite{grimmett2010} and Konno~\cite{konno1997}.
+No cross-vendor audit of this manuscript has been performed yet, and no independent human peer review has been performed.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
