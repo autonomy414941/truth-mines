@@ -1,0 +1,597 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Hp}{\mathbb{H}_{+}}
+\newcommand{\Bnorm}{\mathcal{B}_{0}}
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+
+\title{A Lower Bound of $0.51025$ for Landau's Constant via Half-Plane Harnack Monotonicity}
+
+\author{Toru Tanaka\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $B_\infty$ denote the locally univalent Bloch constant and $L$ denote Landau's constant for normalized holomorphic functions on the unit disk $\D$.
+We prove the strict lower bound
+\[
+L \ge B_\infty > \frac{2041}{4000} = 0.51025.
+\]
+This improves Wikstr{\"o}m's September 2026 computer-assisted lower bound $0.5100305329006052\ldots$ (\texttt{arXiv:2609.23236v1}) by more than $2.194 \times 10^{-4}$ without re-solving any linear program.
+For any locally univalent Bloch function $f$ satisfying $(1 - |z|^2)|f'(z)| \le 1$ with $f'(0) = 1$, we introduce the harmonic function $U_\phi(w) = 2\log|1 + w| - \RePart\log f'(e^{i\phi} w / (1 + w))$ on the right half-plane $\RePart w > 0$.
+The Bloch bound makes $U_\phi$ strictly positive, so the half-plane Harnack inequality forces the logarithmic excess rate $h_\phi(x) = (\log|f'(re^{i\phi})| - \log\ell(r)) / x$ in $x = r / (1 - r)$ to be nondecreasing along every ray, where $\ell(r) = e^{-2r/(1-r)} / (1 - r)^2$ is the Liu--Minda baseline.
+All $776$ sources in Wikstr{\"o}m's published Zenodo archive (\texttt{doi:10.5281/zenodo.22849858}) place their $17{,}852$ certified radii inside $[1/10, 7/10]$ and fall back to $\ell$ on $[7/10, 1)$.
+Monotonicity of $h_\phi$ converts the certified integral excess on $[1/10, 7/10]$ into a uniform pointwise lower bound on $[7/10, 1)$ and adds an explicit boundary tail to every directional profile.
+Two independent exact-rational Python verifiers check the analytic constants, the archive SHA-256 digest, all $776$ radial grids, and all $1{,}179$ leaf enclosures, and we re-verify the upstream $80$-digit Arb aggregation and the weakest leaf of each partition group from raw linear programming duals.
+\end{abstract}
+
+\section{Introduction and main results}
+\label{sec:intro}
+
+Let $f : \D \to \C$ be holomorphic on the open unit disk $\D = \{z \in \C : |z| < 1\}$ with $f'(0) = 1$.
+For $a \in \D$, write $r(a, f)$ for the supremum of radii $\rho > 0$ such that $f$ admits a single-valued holomorphic inverse branch on the disk $\{w \in \C : |w - f(a)| < \rho\}$ mapping $f(a)$ to $a$, and set $r(f) := \sup_{a \in \D} r(a, f)$.
+The locally univalent Bloch constant is
+\[
+B_\infty := \inf \{r(f) : f \text{ holomorphic and locally univalent on } \D,\ f'(0) = 1\}.
+\]
+Similarly, let $\lambda(f)$ be the supremum of radii of open Euclidean disks contained in $f(\D)$.
+Landau's constant~\cite{landau1929} is
+\[
+L := \inf \{\lambda(f) : f \text{ holomorphic on } \D,\ f'(0) = 1\}.
+\]
+Both constants reduce to the normalized locally univalent Bloch class $\Bnorm$ consisting of all locally univalent holomorphic functions $f : \D \to \C$ satisfying
+\begin{equation}
+\label{eq:norm-class}
+f(0) = 0, \qquad f'(0) = 1, \qquad (1 - |z|^2)|f'(z)| \le 1 \quad (z \in \D).
+\end{equation}
+Specifically, $B_\infty = \inf_{f \in \Bnorm} r(f)$ and $B_\infty \le L$ (Landau~\cite{landau1929}, Pommerenke~\cite{pommerenke1970}, Minda~\cite{minda1982}, Chen and Shiba~\cite{chenshiba2004}; self-contained proofs appear in Wikstr{\"o}m~\cite[Lemma~2.1]{wikstrom2026landau}).
+
+Ahlfors~\cite{ahlfors1938} proved $L \ge 1/2$, and Peschl~\cite{peschl1963} proved $B_\infty \ge 1/2$.
+Pommerenke~\cite{pommerenke1970} established strict inequality $B_\infty > 1/2$, which also follows from the sharp distortion theorem of Liu and Minda~\cite{liuminda1992}.
+Yanagihara~\cite{yanagihara1995} gave the first explicit improvement $B_\infty > 1/2 + 10^{-417}$, and Chen and Shiba~\cite{chenshiba2004} raised this to $B_\infty > 1/2 + 2 \times 10^{-8}$.
+From above, Rademacher~\cite{rademacher1943} constructed an extremal universal covering map giving
+\begin{equation}
+\label{eq:rademacher}
+B_\infty \le L \le \frac{\Gamma(1/3)\Gamma(5/6)}{\Gamma(1/6)} = 0.5432589653429766\ldots,
+\end{equation}
+and conjectured that this value equals $L$.
+Rettinger~\cite{rettinger2012} proved that $L$ is a computable real number, without yielding an explicit numerical bound.
+In September 2026, Wikstr{\"o}m~\cite{wikstrom2026landau} introduced a linear-programming moment relaxation on $\log f'$, verified in $80$-digit Arb ball arithmetic~\cite{johansson2017} across a cover of $1{,}179$ coefficient boxes, to prove $L \ge B_\infty > 0.51$.
+More precisely, the minimum certified radius over Wikstr{\"o}m's $1{,}179$-leaf cover lies in the enclosure
+\begin{equation}
+\label{eq:wikstrom-enclosure}
+[0.5100305329006052049176652 \pm 4.18 \times 10^{-26}].
+\end{equation}
+
+Our main result raises the certified lower bound past $2041/4000 = 0.51025$.
+
+\begin{theorem}
+\label{thm:main}
+Every holomorphic function $f : \D \to \C$ with $f'(0) = 1$ contains an open disk of radius strictly greater than $2041 / 4000 = 0.51025$ in its image.
+In particular, the locally univalent Bloch constant and Landau's constant satisfy
+\[
+L \ge B_\infty > \frac{2041}{4000} = 0.51025.
+\]
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Lower and upper bounds on $B_\infty$ and $L$. The final column gives the distance below Rademacher's upper bound $\Gamma(1/3)\Gamma(5/6)/\Gamma(1/6) \approx 0.5432589653$.}
+\label{tab:history}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Reference & Quantity & Bound & Gap to~\eqref{eq:rademacher} \\
+\midrule
+Ahlfors (1938)~\cite{ahlfors1938} & $L$ & $\ge 1/2 = 0.500000$ & $0.043259$ \\
+Peschl (1963)~\cite{peschl1963} & $B_\infty$ & $\ge 1/2 = 0.500000$ & $0.043259$ \\
+Pommerenke (1970)~\cite{pommerenke1970} & $B_\infty$ & $> 1/2$ & $< 0.043259$ \\
+Yanagihara (1995)~\cite{yanagihara1995} & $B_\infty, L$ & $> 1/2 + 10^{-417}$ & $0.043259$ \\
+Chen--Shiba (2004)~\cite{chenshiba2004} & $B_\infty, L$ & $> 1/2 + 2 \times 10^{-8}$ & $0.043259$ \\
+Wikstr{\"o}m (Sep 2026)~\cite{wikstrom2026landau} & $B_\infty, L$ & $> 0.5100305329$ & $0.033228$ \\
+This work (Dec 2026) & $B_\infty, L$ & $> 2041/4000 = 0.51025$ & $0.033009$ \\
+\midrule
+Rademacher (1943)~\cite{rademacher1943} & $B_\infty, L$ & $\le 0.5432589653\ldots$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:history} places Theorem~\ref{thm:main} alongside previous bounds.
+Relative to the center of Wikstr{\"o}m's enclosure~\eqref{eq:wikstrom-enclosure}, Theorem~\ref{thm:main} increases the lower bound by $2.19467 \times 10^{-4}$, closing $0.660\%$ of the remaining interval to Rademacher's upper bound~\eqref{eq:rademacher} and raising the total fraction closed above $1/2$ from $23.187\%$ to $23.695\%$.
+Recent work in late 2026 addresses distinct problems.
+Wikstr{\"o}m~\cite{wikstrom2026univalent} bounds the globally univalent Bloch--Landau constant $\mathcal{U}$, Ransford~\cite{ransford2026} studies Landau constants for degree-$n$ algebroid multifunctions, and Hacker~\cite{hacker2026} gives a finite-window characterization of $L$ without a higher numerical lower bound.
+
+\subsection*{Overview of the argument}
+
+Wikstr{\"o}m's certificate~\cite{wikstrom2026archive} combines $776$ dual linear-programming sources across $1{,}179$ leaves covering the normalized coefficient body.
+Every stored radial grid in those $776$ sources lies inside $[1/10, 7/10]$.
+Above $r = 7/10$, every profile in~\cite{wikstrom2026landau} reverts to the universal Liu--Minda baseline $\ell(r) = e^{-2r/(1-r)} / (1 - r)^2$.
+
+We recover part of the discarded tail $[7/10, 1)$ by an elementary harmonic-function argument.
+Section~\ref{sec:harnack} maps the right half-plane $\Hp = \{\RePart w > 0\}$ into $\D$ along each ray direction $e^{i\phi}$ via $w \mapsto e^{i\phi} w / (1 + w)$ and proves by the disk Harnack inequality that the logarithmic excess rate
+\[
+h_\phi(x) := \frac{\log|f'(re^{i\phi})| - \log\ell(r)}{x}, \qquad x = \frac{r}{1 - r},
+\]
+is nonnegative and nondecreasing in $x \in (0, \infty)$.
+Section~\ref{sec:propagation} shows that on any leaf box whose certified shifted-disk radius is $b$ with center shift $\varepsilon$, the integral excess of $|f'(re^{i\phi})| - \ell(r)$ over $[1/10, 7/10]$ is at least $b - \varepsilon - 1/2$ along every straight source ray.
+Whenever $b - \varepsilon - 1/2$ exceeds the threshold integral $A(s)$ on $[1/9, 7/3]$, monotonicity forces $h_\phi(7/3) > s$ at every angle $\phi$ and hence $|f'(re^{i\phi})| \ge \ell(r) e^{s r/(1-r)}$ uniformly on $[7/10, 1)$.
+Integrating this uniform radial lower bound along every escaping lift adds $J(s)$ to every directional profile and increases the shifted-disk radius by at least $(999 / 1000) J(s)$ whenever $0 \le \varepsilon \le 1/50$.
+Section~\ref{sec:certificate} verifies the exact rational inequalities and the partition of all $1{,}179$ leaves into $1{,}095$ direct leaves and two extended groups of $75$ and $9$ leaves, proving Theorem~\ref{thm:main}.
+Section~\ref{sec:verification} delineates the trust boundary between Wikstr{\"o}m's archived linear-programming duals and our independent verification, including our $80$-digit Arb replays of the weakest leaf in each group.
+
+\section{Half-plane Harnack monotonicity along radial rays}
+\label{sec:harnack}
+
+Fix $f \in \Bnorm$ satisfying~\eqref{eq:norm-class}.
+Since $f'$ is holomorphic and zero-free on the simply connected domain $\D$ with $f'(0) = 1$, there exists a unique holomorphic logarithm $g = \log f'$ on $\D$ with $g(0) = 0$.
+Taking logarithms in~\eqref{eq:norm-class} gives
+\begin{equation}
+\label{eq:log-bloch}
+\RePart g(z) \le -\log(1 - |z|^2) \qquad (z \in \D).
+\end{equation}
+Because $-\log(1 - |z|^2) = |z|^2 + O(|z|^4)$ as $z \to 0$, evaluating~\eqref{eq:log-bloch} along rays $z = r e^{i\theta}$ forces $g'(0) = 0$, so $g(z) = c_2 z^2 + c_3 z^3 + \cdots$ near the origin~\cite[Lemma~2.2]{wikstrom2026landau}.
+
+Write $\Hp := \{w \in \C : \RePart w > 0\}$ for the open right half-plane.
+For each fixed source angle $\phi \in \R$, define the M{\"o}bius map $z_\phi : \Hp \to \D$ and the real-valued function $U_\phi : \Hp \to \R$ by
+\begin{equation}
+\label{eq:U-def}
+z_\phi(w) := e^{i\phi}\frac{w}{1 + w}, \qquad
+U_\phi(w) := 2\log|1 + w| - \RePart g\bigl(z_\phi(w)\bigr).
+\end{equation}
+
+\begin{lemma}[Half-plane positivity and Harnack monotonicity]
+\label{lem:harnack}
+For every $f \in \Bnorm$ and every $\phi \in \R$, the map $z_\phi$ sends $\Hp$ into $\D$, and $U_\phi$ is harmonic and strictly positive on $\Hp$, with
+\begin{equation}
+\label{eq:U-positive}
+U_\phi(w) \ge \log(1 + 2\RePart w) > 0 \qquad (w \in \Hp).
+\end{equation}
+Moreover, for all real numbers $0 < x < y$,
+\begin{equation}
+\label{eq:U-monotone}
+\frac{U_\phi(y)}{y} \le \frac{U_\phi(x)}{x}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For every $w \in \Hp$, we have $|1 + w|^2 = 1 + 2\RePart w + |w|^2 > |w|^2$, so $1 + w \ne 0$ and
+\[
+1 - |z_\phi(w)|^2 = 1 - \frac{|w|^2}{|1 + w|^2} = \frac{1 + 2\RePart w}{|1 + w|^2} > 0.
+\]
+Hence $z_\phi(\Hp) \subset \D$.
+Because $1 + w$ is holomorphic and nonvanishing on $\Hp$ and $g \circ z_\phi$ is holomorphic on $\Hp$, both $2\log|1 + w|$ and $\RePart g(z_\phi(w))$ are harmonic on $\Hp$, and therefore $U_\phi$ is harmonic on $\Hp$.
+Applying~\eqref{eq:log-bloch} at $z = z_\phi(w)$ yields
+\[
+U_\phi(w) \ge 2\log|1 + w| + \log\bigl(1 - |z_\phi(w)|^2\bigr)
+= \log\bigl(|1 + w|^2(1 - |z_\phi(w)|^2)\bigr)
+= \log(1 + 2\RePart w) > 0,
+\]
+which proves~\eqref{eq:U-positive}.
+
+Now fix real $0 < x < y$.
+The Cayley transform $\tau_x(\zeta) := x (1 + \zeta) / (1 - \zeta)$ maps $\D$ biholomorphically onto $\Hp$, since $\RePart((1 + \zeta)/(1 - \zeta)) = (1 - |\zeta|^2) / |1 - \zeta|^2 > 0$ for $|\zeta| < 1$, with $\tau_x(0) = x$.
+Let $\zeta_0 := (y - x)/(y + x) \in (0, 1)$, so that $\tau_x(\zeta_0) = y$ and $(1 + \zeta_0)/(1 - \zeta_0) = y / x$.
+The composite function $v := U_\phi \circ \tau_x$ is positive and harmonic on $\D$.
+By the classical Harnack inequality on the unit disk (obtained from the Poisson integral representation on $|z| < R < 1$ in the limit $R \nearrow 1$),
+\[
+v(\zeta_0) \le \frac{1 + \zeta_0}{1 - \zeta_0}\, v(0).
+\]
+Substituting $v(0) = U_\phi(x)$, $v(\zeta_0) = U_\phi(y)$, and $(1 + \zeta_0)/(1 - \zeta_0) = y / x$ gives $U_\phi(y) \le (y / x)\, U_\phi(x)$, which is~\eqref{eq:U-monotone}.
+\end{proof}
+
+We now pass from $U_\phi$ on the positive real axis to the radial distortion baseline of Liu and Minda~\cite[Theorem~1(a)]{liuminda1992},
+\[
+\ell(r) := \frac{e^{-2r/(1-r)}}{(1 - r)^2} \qquad (0 \le r < 1).
+\]
+For $r \in (0, 1)$, set $x := r / (1 - r) \in (0, \infty)$, so $r = x / (1 + x)$, $1 + x = 1 / (1 - r)$, and $z_\phi(x) = r e^{i\phi}$.
+Define the logarithmic excess rate on the ray of angle $\phi$ by
+\begin{equation}
+\label{eq:h-def}
+h_\phi(x) := \frac{\log|f'(r e^{i\phi})| - \log\ell(r)}{x} \qquad (x > 0).
+\end{equation}
+
+\begin{corollary}[Monotonicity of the logarithmic excess rate]
+\label{cor:h-monotone}
+For every $f \in \Bnorm$ and every $\phi \in \R$:
+\begin{enumerate}
+\item $h_\phi(x) = 2 - U_\phi(x) / x$ for all $x > 0$, so $h_\phi$ is nondecreasing on $(0, \infty)$.
+\item $\lim_{x \to 0^+} h_\phi(x) = 0$. Consequently, $h_\phi(x) \ge 0$ and $|f'(r e^{i\phi})| \ge \ell(r)$ for all $r \in [0, 1)$.
+\item Under the change of variable $x = r / (1 - r)$, we have $\ell(r)\,dr = e^{-2x}\,dx$, and for every $0 \le r_1 \le r_2 < 1$ with $x_j = r_j / (1 - r_j)$,
+\begin{equation}
+\label{eq:ray-excess-identity}
+\int_{r_1}^{r_2} \bigl(|f'(r e^{i\phi})| - \ell(r)\bigr)\,dr
+= \int_{x_1}^{x_2} e^{-2x}\bigl(e^{x h_\phi(x)} - 1\bigr)\,dx.
+\end{equation}
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Because $1 + x = 1 / (1 - r)$ and $z_\phi(x) = r e^{i\phi}$, we have $\log\ell(r) = -2x + 2\log(1 + x)$ and $\log|f'(r e^{i\phi})| = \RePart g(z_\phi(x)) = 2\log(1 + x) - U_\phi(x)$.
+Subtracting gives $\log|f'(r e^{i\phi})| - \log\ell(r) = 2x - U_\phi(x)$, so $h_\phi(x) = 2 - U_\phi(x) / x$.
+Monotonicity of $h_\phi$ follows directly from~\eqref{eq:U-monotone}.
+
+For the limit at zero, $g(0) = g'(0) = 0$ implies $\RePart g(r e^{i\phi}) = O(r^2) = O(x^2)$ as $x \to 0^+$.
+Since $2\log(1 + x) = 2x + O(x^2)$, we obtain $U_\phi(x) = 2x + O(x^2)$ and therefore $h_\phi(x) = 2 - U_\phi(x)/x = O(x) \to 0$ as $x \to 0^+$.
+Monotonicity then yields $h_\phi(x) \ge 0$ for all $x > 0$, hence $|f'(r e^{i\phi})| = \ell(r) e^{x h_\phi(x)} \ge \ell(r)$ for all $r \in (0, 1)$, and equality holds at $r = 0$ where $|f'(0)| = \ell(0) = 1$.
+
+Finally, $dx/dr = (1 - r)^{-2}$ gives $\ell(r)\,dr = e^{-2x}\,dx$.
+Substituting $|f'(r e^{i\phi})| = \ell(r) e^{x h_\phi(x)}$ into the integral produces~\eqref{eq:ray-excess-identity}.
+\end{proof}
+
+\begin{remark}[Sharpness on the Liu--Minda extremal]
+\label{rem:extremal}
+For the extremal locally univalent Bloch function $f_0 \in \Bnorm$ defined by $f_0'(z) = e^{-2z/(1-z)} / (1 - z)^2$, we have $g_0(z) = -2z/(1 - z) - 2\log(1 - z)$.
+On the ray $\phi = 0$, $z_0(w) = w / (1 + w)$ satisfies $1 - z_0(w) = 1 / (1 + w)$ and $z_0(w) / (1 - z_0(w)) = w$, so $g_0(z_0(w)) = -2w + 2\log(1 + w)$ and $U_0(w) = 2\RePart w$.
+Thus $U_0(x) / x \equiv 2$ and $h_0(x) \equiv 0$ identically, confirming that both~\eqref{eq:U-monotone} and Corollary~\ref{cor:h-monotone} are sharp.
+\end{remark}
+
+\section{From certificate leaves to uniform boundary gains}
+\label{sec:propagation}
+
+We now connect Corollary~\ref{cor:h-monotone} to Wikstr{\"o}m's finite box cover~\cite{wikstrom2026landau}.
+By rotating and conjugating $f \in \Bnorm$ (transformations that preserve~\eqref{eq:norm-class} and $r(f)$), Wikstr{\"o}m reduces the coefficient body to the normalized ranges $c_2 \in [0, 1]$ and $\ImPart c_3 \ge 0$~\cite[Lemma~2.2]{wikstrom2026landau}, and covers the seven real coordinates $(c_2, \RePart c_3, \RePart c_4, \RePart c_5, \ImPart c_3, \ImPart c_4, \ImPart c_5)$ by $1{,}179$ closed leaf boxes (with all coefficients from $c_6$ onward unrestricted beyond universal bounds).
+
+Fix one leaf box $\mathcal{X}$ of the cover together with its certified center shift $\varepsilon \ge 0$, its selected sources $\sigma_1, \ldots, \sigma_N$, its partition of the image-angle circle into $256$ bins $I_j = [2\pi j / 256, 2\pi(j+1) / 256]$, and its certified upper bounds $S_j \in [-1, 1]$ for $\sin\theta$ on $I_j$ (Wikstr{\"o}m~\cite[Definition~4.7 and Proposition~4.8]{wikstrom2026landau}).
+Let $\rho_j \ge 1/2$ denote the resulting directional profile radius of Proposition~4.8 in~\cite{wikstrom2026landau} for bin $I_j$, and define the shifted-disk distance function
+\begin{equation}
+\label{eq:D-def}
+D(t, \varepsilon, S) := \sqrt{t^2 + \varepsilon^2 - 2 t \varepsilon S}.
+\end{equation}
+By~\cite[Section~4.6 and Proposition~4.8]{wikstrom2026landau}, the certified lower bound $b$ for the leaf satisfies
+\begin{equation}
+\label{eq:b-def}
+b \le \min_{0 \le j < 256} D(\rho_j, \varepsilon, S_j),
+\end{equation}
+so every bin satisfies $b \le D(\rho_j, \varepsilon, S_j) \le \rho_j + \varepsilon$ because $S_j \ge -1$, $\rho_j > 0$, and $\varepsilon \ge 0$, yielding $\rho_j - 1/2 \ge b - \varepsilon - 1/2$.
+Note that in Wikstr{\"o}m's implementation (\texttt{certify\_landau\_directional.py}), $S_j$ is set to $1$ on bins touching $\pi/2$ and to $\max(\sin(2\pi j / 256), \sin(2\pi(j+1) / 256)) < 1$ rounded upward elsewhere, so $-1 \le \sup_{\theta \in I_j}\sin\theta \le S_j \le 1$ holds rigorously for every bin.
+
+\begin{lemma}[Fixed-ray integral surplus on {$[1/10, 7/10]$}]
+\label{lem:ray-surplus}
+Let $\mathcal{X}$ be a leaf box satisfying hypotheses \textup{(H1)--(H4)} of Wikstr{\"o}m~\cite[Proposition~4.8]{wikstrom2026landau} with shift $\varepsilon \ge 0$ and certified radius $b$ obeying~\eqref{eq:b-def}.
+Suppose every radial grid $r_0 < r_1 < \cdots < r_n$ among the sources $\sigma_1, \ldots, \sigma_N$ active on $\mathcal{X}$ satisfies $1/10 \le r_0$ and $r_n \le 7/10$.
+Then for every $f \in \Bnorm$ whose low coefficients lie in $\mathcal{X}$ and for every source angle $\phi \in [0, 2\pi)$,
+\begin{equation}
+\label{eq:ray-surplus}
+\int_{1/10}^{7/10} \bigl(|f'(r e^{i\phi})| - \ell(r)\bigr)\,dr \ge b - \varepsilon - \frac{1}{2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix $f \in \Bnorm$ in box $\mathcal{X}$ and fix a source angle $\phi \in [0, 2\pi)$.
+Choose an image-angle bin $I_j$ containing $\phi$ (with angles read modulo $2\pi$).
+We show that the left-hand side of~\eqref{eq:ray-surplus} is at least $\rho_j - 1/2$; combining this with $\rho_j - 1/2 \ge b - \varepsilon - 1/2$ proves~\eqref{eq:ray-surplus}.
+
+Recall from~\cite[Definition~4.7 and Proposition~4.8]{wikstrom2026landau} how $\rho_j$ is assembled from the sources $\sigma_1, \ldots, \sigma_N$.
+Consider any source $\sigma$ with radial grid $1/10 \le r_0 < r_1 < \cdots < r_n \le 7/10$ and any annulus $[r_k, r_{k+1}]$.
+By Corollary~\ref{cor:h-monotone}, $|f'(r e^{i\phi})| - \ell(r) \ge 0$ for every $r \in [0, 1)$, so the actual integral of $|f'(r e^{i\phi})| - \ell(r)$ over $[r_k, r_{k+1}]$ is nonnegative.
+For the sectorial excess $d_{\sigma, k, j} \ge 0$:
+\begin{itemize}
+\item If the expanded angular window $W_{j, k} := I_j + [-\beta(r_{k+1}), \beta(r_{k+1})]$ is not contained in the source window of $\sigma$, then $d_{\sigma, k, j} = 0$, which trivially lies below the nonnegative integral on $[r_k, r_{k+1}]$.
+\item If $W_{j, k}$ is contained in the source window of $\sigma$, then because $\beta(r_{k+1}) \ge 0$, we have $\phi \in I_j \subseteq W_{j, k}$.
+By hypotheses (H1)--(H3) and~\cite[equations~(22)--(28)]{wikstrom2026landau}, the certified radial exponent $\varphi_{\sigma, k, j}(r)$ satisfies $\RePart g(r e^{i\theta}) \ge \varphi_{\sigma, k, j}(r)$ for every $r \in [r_k, r_{k+1}]$ and every $\theta \in W_{j, k}$, hence in particular at $\theta = \phi$.
+By Jensen's inequality~\cite[equation~(25)]{wikstrom2026landau} and $\int_{r_k}^{r_{k+1}} \ell(r)\,dr = E(r_{k+1}) - E(r_k)$, the integral $\int_{r_k}^{r_{k+1}} (|f'(r e^{i\phi})| - \ell(r))\,dr$ dominates both $0$ and $\int_{r_k}^{r_{k+1}} e^{\varphi_{\sigma, k, j}(r)}\,dr - (E(r_{k+1}) - E(r_k))$, and hence dominates their positive-part excess $d_{\sigma, k, j}$.
+\end{itemize}
+Likewise, if $\sigma$ is a full-circle source, the harmonic lower bound~\cite[equation~(26)]{wikstrom2026landau} holds at every point $z$ of the annulus $r_k \le |z| \le r_{k+1}$, and therefore at $z = r e^{i\phi}$ for all $r \in [r_k, r_{k+1}]$.
+Thus $\int_{r_k}^{r_{k+1}} (|f'(r e^{i\phi})| - \ell(r))\,dr \ge d^{\circ}_{\sigma, k}$ as well.
+
+Now let $\mathcal{S} \subseteq \{\sigma_1, \ldots, \sigma_N\}$ be any nonempty subset of sources sharing a common radial grid $1/10 \le r_0 < \cdots < r_n \le 7/10$.
+On each annulus $[r_k, r_{k+1}]$, the single quantity $\int_{r_k}^{r_{k+1}} (|f'(r e^{i\phi})| - \ell(r))\,dr$ bounds $d_{\sigma, k, j}$ from above for every $\sigma \in \mathcal{S}$, so it bounds $\max_{\sigma \in \mathcal{S}} d_{\sigma, k, j}$.
+Because the intervals $[r_k, r_{k+1}]$ have pairwise disjoint interiors and all lie inside $[1/10, 7/10]$, and because the integrand $|f'(r e^{i\phi})| - \ell(r)$ is nonnegative on all of $[1/10, 7/10]$, summing over $k = 0, \ldots, n - 1$ gives
+\[
+\int_{1/10}^{7/10} \bigl(|f'(r e^{i\phi})| - \ell(r)\bigr)\,dr
+\ge \sum_{k=0}^{n-1} \max_{\sigma \in \mathcal{S}} d_{\sigma, k, j}.
+\]
+The same argument for each individual source $\sigma$ gives both $\sum_{k=0}^{n-1} d_{\sigma, k, j}$ and $\rho^\circ_\sigma - 1/2 = \sum_{k=0}^{n-1} d^\circ_{\sigma, k}$ as lower bounds for the left-hand side of~\eqref{eq:ray-surplus}.
+By Proposition~4.8 of~\cite{wikstrom2026landau}, $\rho_j - 1/2$ is the maximum of these individual and same-grid totals, so $\int_{1/10}^{7/10} (|f'(r e^{i\phi})| - \ell(r))\,dr \ge \rho_j - 1/2 \ge b - \varepsilon - 1/2$.
+\end{proof}
+
+Notice that in Lemma~\ref{lem:ray-surplus} the bin $I_j$ serves only to index uniform derivative estimates evaluated along the straight source ray $r \mapsto r e^{i\phi}$; we never assert that an inverse lift of an image ray is straight.
+
+To propagate the surplus~\eqref{eq:ray-surplus} onto $[7/10, 1)$, set the transformed endpoints
+\[
+a := \frac{1/10}{1 - 1/10} = \frac{1}{9}, \qquad
+X := \frac{7/10}{1 - 7/10} = \frac{7}{3},
+\]
+and for every slope $s \in (0, 2)$ define the inner capacity $A(s)$ and the outer boundary gain $J(s)$ by
+\begin{align}
+A(s) &:= \int_{a}^{X} e^{-2x}\bigl(e^{sx} - 1\bigr)\,dx
+= \frac{e^{-(2-s)a} - e^{-(2-s)X}}{2 - s} - \frac{e^{-2a} - e^{-2X}}{2}, \label{eq:A-def} \\
+J(s) &:= \int_{X}^{\infty} e^{-2x}\bigl(e^{sx} - 1\bigr)\,dx
+= \frac{e^{-(2-s)X}}{2 - s} - \frac{e^{-2X}}{2}. \label{eq:J-def}
+\end{align}
+
+\begin{lemma}[Uniform boundary extension on {$[7/10, 1)$}]
+\label{lem:boundary-extension}
+Under the hypotheses of Lemma~\ref{lem:ray-surplus}, suppose $s \in (0, 2)$ satisfies
+\begin{equation}
+\label{eq:A-hyp}
+b - \varepsilon - \frac{1}{2} > A(s).
+\end{equation}
+Then for every $f \in \Bnorm$ in box $\mathcal{X}$:
+\begin{enumerate}
+\item $h_\phi(X) > s$ for every $\phi \in [0, 2\pi)$, and therefore
+\begin{equation}
+\label{eq:outer-envelope}
+|f'(r e^{i\phi})| \ge \ell(r) e^{s r / (1 - r)} \qquad \text{for all } r \in [7/10, 1) \text{ and all } \phi \in [0, 2\pi).
+\end{equation}
+\item Along every image ray of direction $\theta \in I_j$, the maximal continuation radius $R_\theta$ of the inverse branch at $0$ satisfies
+\begin{equation}
+\label{eq:extended-profile}
+R_\theta \ge \rho_j + J(s).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $h_\phi(X) \le s$ for some source angle $\phi \in [0, 2\pi)$.
+By Corollary~\ref{cor:h-monotone}, $h_\phi$ is nondecreasing on $(0, \infty)$, so $h_\phi(x) \le h_\phi(X) \le s$ for all $x \in [a, X]$.
+Applying~\eqref{eq:ray-excess-identity} on $[1/10, 7/10]$ then gives
+\[
+\int_{1/10}^{7/10} \bigl(|f'(r e^{i\phi})| - \ell(r)\bigr)\,dr
+= \int_{a}^{X} e^{-2x}\bigl(e^{x h_\phi(x)} - 1\bigr)\,dx
+\le \int_{a}^{X} e^{-2x}\bigl(e^{sx} - 1\bigr)\,dx
+= A(s),
+\]
+contradicting Lemma~\ref{lem:ray-surplus} and~\eqref{eq:A-hyp}.
+Hence $h_\phi(X) > s$ for every $\phi \in [0, 2\pi)$.
+By monotonicity of $h_\phi$ on $[X, \infty)$, we have $h_\phi(x) \ge h_\phi(X) > s$ for every $x \ge X$ and every $\phi$, which gives~\eqref{eq:outer-envelope}.
+
+For part (2), fix an image bin $I_j$ and an image direction $\theta \in I_j$, and let $\gamma_\theta : [0, R_\theta) \to \D$ be the lift of the image ray $t \mapsto t e^{i\theta}$ from $0$~\cite[Section~4.1]{wikstrom2026landau}.
+In Wikstr{\"o}m's Corollary~4.2 and Lemma~4.5, each candidate lower bound entering $\rho_j$ (each individual sectorial source $\sigma$, each full-circle origin radius $\rho^\circ_\sigma$, and each same-grid combination~\cite[equation~(30)]{wikstrom2026landau}) is obtained by applying the escaping-path Lemma~4.1 to a piecewise continuous radial lower bound $\omega : [0, 1) \to [0, \infty)$ that satisfies $|f'(\gamma_\theta(t))| \ge \omega(|\gamma_\theta(t)|)$ along $\gamma_\theta$ and equals $\ell(r)$ for every $r \in [7/10, 1)$ because all grid radii lie in $[1/10, 7/10]$.
+Define $\widetilde{\omega} : [0, 1) \to [0, \infty)$ by
+\[
+\widetilde{\omega}(r) := \begin{cases}
+\omega(r), & 0 \le r < 7/10, \\
+\ell(r) e^{s r / (1 - r)}, & 7/10 \le r < 1.
+\end{cases}
+\]
+Because~\eqref{eq:outer-envelope} holds uniformly across all source angles $\phi$, we have $|f'(\gamma_\theta(t))| \ge \widetilde{\omega}(|\gamma_\theta(t)|)$ for every $t \in [0, R_\theta)$, and $\widetilde{\omega}$ has only finitely many discontinuities.
+Applying Wikstr{\"o}m's Lemma~4.1 to $\widetilde{\omega}$ and changing variables via $\ell(r)\,dr = e^{-2x}\,dx$ yields
+\[
+R_\theta \ge \int_{0}^{1} \widetilde{\omega}(r)\,dr
+= \int_{0}^{1} \omega(r)\,dr + \int_{7/10}^{1} \bigl(\ell(r) e^{s r/(1-r)} - \ell(r)\bigr)\,dr
+= \int_{0}^{1} \omega(r)\,dr + J(s).
+\]
+Taking the maximum over all individual sources and same-grid combinations entering $\rho_j$ proves~\eqref{eq:extended-profile}.
+\end{proof}
+
+\begin{lemma}[Shifted-disk propagation]
+\label{lem:shifted-disk}
+Let $0 \le \varepsilon \le 1/50$, $t \ge 1/2$, and $S \in [-1, 1]$.
+Then the function $D(t, \varepsilon, S) = \sqrt{t^2 + \varepsilon^2 - 2 t \varepsilon S}$ satisfies
+\begin{equation}
+\label{eq:D-deriv}
+\frac{\partial D}{\partial t}(t, \varepsilon, S)
+= \frac{t - \varepsilon S}{D(t, \varepsilon, S)}
+\ge \sqrt{1 - \frac{\varepsilon^2}{t^2}}
+> \frac{999}{1000}.
+\end{equation}
+Consequently, under the hypotheses of Lemma~\ref{lem:boundary-extension} with $0 \le \varepsilon \le 1/50$, every $f \in \Bnorm$ in box $\mathcal{X}$ satisfies
+\begin{equation}
+\label{eq:new-radius}
+r(f) \ge \min_{0 \le j < 256} D\bigl(\rho_j + J(s), \varepsilon, S_j\bigr)
+\ge b + \frac{999}{1000}\, J(s).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $t \ge 1/2$, $0 \le \varepsilon \le 1/50$, and $S \in [-1, 1]$, we have $t - \varepsilon S \ge 1/2 - 1/50 = 24/50 > 0$ and $D(t, \varepsilon, S) \ge t - \varepsilon \ge 24/50 > 0$.
+Direct expansion gives the algebraic identity
+\[
+(t - \varepsilon S)^2 - \left(1 - \frac{\varepsilon^2}{t^2}\right)(t^2 + \varepsilon^2 - 2 t \varepsilon S)
+= \varepsilon^2 \left(S - \frac{\varepsilon}{t}\right)^2 \ge 0.
+\]
+Dividing by $D(t, \varepsilon, S)^2 > 0$ and taking positive square roots yields the first inequality in~\eqref{eq:D-deriv}.
+Moreover, $\varepsilon / t \le (1/50)/(1/2) = 1/25$, so
+\[
+1 - \frac{\varepsilon^2}{t^2} \ge 1 - \frac{1}{625} = \frac{624}{625} = 0.9984 > 0.998001 = \left(\frac{999}{1000}\right)^2,
+\]
+proving~\eqref{eq:D-deriv}.
+
+Now let $f \in \Bnorm$ lie in box $\mathcal{X}$.
+By Lemma~\ref{lem:boundary-extension}, every image ray in bin $I_j$ extends at least to radius $\widetilde{\rho}_j := \rho_j + J(s) \ge 1/2 > \varepsilon \ge 0$.
+Applying Wikstr{\"o}m's radial continuation and shifted-disk argument~\cite[Lemma~4.6 and equation~(31)]{wikstrom2026landau} with center $w_0 = i\varepsilon$ and radii $\widetilde{\rho}_j$ gives the first inequality in~\eqref{eq:new-radius}.
+Finally, for each bin $j$, integrating~\eqref{eq:D-deriv} over $t \in [\rho_j, \rho_j + J(s)]$ gives
+\[
+D\bigl(\rho_j + J(s), \varepsilon, S_j\bigr)
+\ge D(\rho_j, \varepsilon, S_j) + \frac{999}{1000}\, J(s)
+\ge b + \frac{999}{1000}\, J(s),
+\]
+using~\eqref{eq:b-def}.
+Taking the minimum over $j$ completes the proof.
+\end{proof}
+
+\section{Finite certificate partition and proof of Theorem~\ref{thm:main}}
+\label{sec:certificate}
+
+To evaluate $A(s)$ and $J(s)$ in pure exact rational arithmetic without floating-point error, we enclose $e^{-u}$ for every rational $u \ge 0$ by alternating Taylor polynomials of degrees $64$ and $65$:
+\begin{equation}
+\label{eq:taylor-enclosure}
+\sum_{k=0}^{65} \frac{(-u)^k}{k!} \le e^{-u} \le \sum_{k=0}^{64} \frac{(-u)^k}{k!} \qquad (u \ge 0).
+\end{equation}
+Taylor's theorem with Lagrange remainder gives $e^{-u} - \sum_{k=0}^{N} (-u)^k / k! = (-1)^{N+1} e^{-\xi} u^{N+1} / (N+1)!$ for some $\xi \in (0, u)$, which is nonnegative for odd $N$ and nonpositive for even $N$.
+For $u \in [0, 14/3]$ (the full range appearing in~\eqref{eq:A-def} and~\eqref{eq:J-def}), the gap $u^{65}/65!$ is below $3 \times 10^{-48}$, giving exact rational enclosures of $A(s)$ and $J(s)$ that agree to more than $45$ decimal digits.
+
+We apply this rational enclosure to the $1{,}179$ leaves of Wikstr{\"o}m's certificate archive~\cite{wikstrom2026archive} (\texttt{landau-certificate-051-1.0.0.zip}, SHA-256 digest listed in Section~\ref{sec:verification}).
+Each leaf records an exact decimal shift $\varepsilon$ in the manifest \texttt{landau-cover-split-051-caps.json} and an $80$-digit Arb midpoint-radius enclosure $[m \pm \delta]$ for its shifted-disk radius across the $12$ archived shard logs \texttt{split-051-verification/shard051-0.json} through \texttt{shard051-11.json}.
+We extract the exact rational lower endpoint $b := m - \delta$ for every leaf.
+
+Inspecting all $776$ sources ($1$ root source and $775$ witness sources) and all $1{,}179$ leaves establishes four finite facts:
+\begin{enumerate}
+\item \emph{Radial support.} Every one of the $776$ source files matches its manifest SHA-256 digest and contains a strictly increasing one-dimensional IEEE-754 binary64 array \texttt{rr.npy}.
+Across all $776$ sources there are $17{,}852$ stored radii forming $7$ distinct radial grids (of lengths $2, 19, 23, 28, 33, 37$).
+Interpreted as exact dyadic rationals, the minimum stored radius is
+\[
+\frac{3{,}602{,}879{,}701{,}896{,}397}{2^{55}} = 0.1 + 5.551\ldots \times 10^{-18} > \frac{1}{10},
+\]
+and the maximum stored radius is
+\[
+\frac{3{,}152{,}519{,}739{,}159{,}347}{2^{52}} = 0.7 - 4.441\ldots \times 10^{-17} < \frac{7}{10}.
+\]
+Thus every grid lies strictly inside $(1/10, 7/10) \subset [1/10, 7/10]$.
+\item \emph{Shift range.} Every leaf shift $\varepsilon$ satisfies
+\[
+0 < 0.0004622597 \le \varepsilon \le 0.0189692806 < \frac{1}{50},
+\]
+and on the $84$ non-direct leaves below, $\max \varepsilon = 0.0066430962$.
+\item \emph{Leaf bijectivity.} The binary tree in the manifest has $2{,}357$ nodes ($1{,}178$ internal splits and $1{,}179$ leaves), matching the $1{,}179$ leaf enclosures across the $12$ shard logs bijectively with zero missing or duplicate entries.
+\item \emph{Three-way partition.} Every one of the $1{,}179$ leaves falls into one of the three groups in Table~\ref{tab:partition}: $1{,}095$ direct leaves already satisfy $b > 2041/4000$, $75$ leaves satisfy Row~1, and the remaining $9$ leaves satisfy Row~2.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Exact rational partition of all $1{,}179$ certificate leaves. Terminating decimals in columns $b_0$, $g_0$, and $s$ are exact rationals. For Rows~1 and~2, $A(s) < g_0$ and $b_0 + \frac{999}{1000} J(s)$ exceeds the truncated lower bound in the final column, which strictly exceeds $2041/4000 = 0.51025$.}
+\label{tab:partition}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Group & Leaves & $b \ge b_0$ & $b - \varepsilon - \frac{1}{2} \ge g_0$ & $s$ & $A(s)$ upper & $J(s)$ lower & New radius $>$ \\
+\midrule
+Direct & $1{,}095$ & $0.510271025880$ & --- & --- & --- & --- & $0.510271025880$ \\
+Row 1  & $75$      & $0.5100305$      & $0.00564$  & $0.023$  & $0.0053772585$ & $0.0003169377$ & $0.510347120851$ \\
+Row 2  & $9$       & $0.5100521$      & $0.003409$ & $0.0146$ & $0.0034002711$ & $0.0001987071$ & $0.510250608418$ \\
+\midrule
+Total  & $1{,}179$ &                  &            &          &                &                & $0.510250608418$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $f \in \Bnorm$ be any normalized locally univalent Bloch function.
+After rotations and complex conjugation, which preserve~\eqref{eq:norm-class} and $r(f)$, the low logarithmic coefficients of $f$ lie in the normalized root box of~\cite[Section~5]{wikstrom2026landau} and hence in at least one of the $1{,}179$ leaf boxes of Wikstr{\"o}m's cover.
+If $f$ belongs to one of the $1{,}095$ direct leaves, then Wikstr{\"o}m's certified bound already gives $r(f) \ge b > 2041/4000$.
+Otherwise, $f$ belongs to one of the $75$ leaves in Row~1 or one of the $9$ leaves in Row~2 of Table~\ref{tab:partition}.
+Because every active source grid lies in $[1/10, 7/10]$, every leaf shift satisfies $0 \le \varepsilon \le 1/50$, and the exact rational Taylor enclosure~\eqref{eq:taylor-enclosure} verifies both $A(s) < g_0 \le b - \varepsilon - 1/2$ and
+\[
+b_0 + \frac{999}{1000}\, J(s) > \frac{2041}{4000} = 0.51025
+\]
+for both rows (with margins greater than $9.71 \times 10^{-5}$ in Row~1 and $6.08 \times 10^{-7}$ in Row~2), Lemmas~\ref{lem:ray-surplus}, \ref{lem:boundary-extension}, and~\ref{lem:shifted-disk} give
+\[
+r(f) \ge b + \frac{999}{1000}\, J(s) \ge b_0 + \frac{999}{1000}\, J(s) > \frac{2041}{4000}.
+\]
+Because each of the $1{,}179$ leaves yields a lower bound strictly exceeding $0.5102506$, every $f \in \Bnorm$ satisfies $r(f) \ge 0.5102506 > 2041/4000$.
+Taking the infimum over $f \in \Bnorm$ gives $B_\infty \ge 0.5102506 > 2041/4000$, and the relation $L \ge B_\infty$ completes the proof.
+\end{proof}
+
+\begin{remark}[Bottleneck migration and ceiling on the frozen archive]
+\label{rem:bottleneck}
+In Wikstr{\"o}m's original certificate, the global minimum radius $b \approx 0.5100305329$ occurs at leaf~$44$ (\texttt{rootRLRRLLLRRL}, with $c_2 \in [15/16, 1]$ and $\ImPart c_3 \in [49/256, 99/512]$).
+Because leaf~$44$ uses a relatively small shift $\varepsilon = 0.0031806771$, its guaranteed ray surplus $b - \varepsilon - 1/2 \approx 0.00684986$ is large, and Row~1 lifts leaf~$44$ above $0.51034715$.
+The post-extension bottleneck moves instead to leaf~$98$ (\texttt{rootRRRRRLRLL}, with $c_2 \in [7/8, 15/16]$ and $\ImPart c_3 \in [5/8, 11/16]$), where a larger shift $\varepsilon = 0.0066430962$ leaves a smaller uniform ray surplus $b - \varepsilon - 1/2 \approx 0.00340907$ and gives a post-Harnack bound of $0.510250678505$.
+Even choosing the optimal slope $s \approx 0.01463755$ and exact derivative factor $\sqrt{1 - (\varepsilon/(b-\varepsilon))^2}$ specifically for leaf~$98$ yields approximately $0.51025138$.
+Thus $2041/4000 = 0.51025$ is within $1.4 \times 10^{-6}$ of the ceiling extractable from Wikstr{\"o}m's frozen archive by ray-uniform boundary propagation alone.
+Further improvements will require either incorporating the Harnack boundary tail directly inside the linear-programming search or reducing the shift $\varepsilon$ on the binding leaves near $\ImPart c_3 \in [5/8, 3/4]$.
+\end{remark}
+
+\section{Verification, trust boundary, and reproducibility}
+\label{sec:verification}
+
+\subsection{Trust boundary and verification architecture}
+
+We separate clearly what enters from Wikstr{\"o}m's published certificate and what our own code verifies from scratch.
+
+\begin{enumerate}
+\item \emph{Upstream certificate inputs.}
+We take as certified inputs from Wikstr{\"o}m's paper~\cite{wikstrom2026landau} and MIT-licensed Zenodo deposit~\cite{wikstrom2026archive} (\texttt{landau-certificate-051-1.0.0.zip}) the completeness of the $1{,}179$-box coefficient cover, the validity of the LP caps and source duals on each leaf box, and the $12$ archived $80$-digit Arb shard logs certifying the baseline shifted-disk enclosures $b$.
+The pinned archive SHA-256 digest is
+\[
+\texttt{e2ddbefbdc299389745c2eb7a3b37c09a3bcd3531ac0ac4f4649909b8a266bbf}.
+\]
+\item \emph{Exact-rational checkers for all new hypotheses and bounds.}
+We provide two independently written Python~3 standard-library verifiers, \texttt{verify.py} and \texttt{independent.py}, packaged in the standalone verification repository \nolinkurl{truth-mines/landau-harnack-bound}.\footnote{\url{https://github.com/truth-mines/landau-harnack-bound}}
+% TODO: insert Zenodo DOI once public standalone verification release is archived.
+Neither verifier invokes an LP solver or relies on floating-point comparisons in any proof step.
+Both scripts verify the pinned archive SHA-256 digest, authenticate all $776$ source SHA-256 digests, parse all $776$ \texttt{rr.npy} grids ($17{,}852$ exact IEEE-754 binary64 dyadics) inside $[1/10, 7/10]$, validate the $2{,}357$-node tree and its bijection with the $1{,}179$ shard enclosures, subtract the printed Arb error radii in exact rational arithmetic, confirm $0 \le \varepsilon \le 1/50$, and certify all scalar inequalities in Table~\ref{tab:partition}.
+While \texttt{verify.py} encloses $e^{-u}$ via the alternating degree-$64$/$65$ Taylor polynomials~\eqref{eq:taylor-enclosure} and runs $9$ negative controls, \texttt{independent.py} independently computes $A(s)$ and $J(s)$ using range-reduced positive Taylor series with $320$-bit outward dyadic rounding, cross-checks both integrals against midpoint/trapezoid convexity quadrature, verifies the shifted-disk derivative identity on $3{,}000$ exact rational samples, and executes $78$ total checks including $39$ adversarial negative controls (covering tampered hashes, malformed NPY headers, out-of-range grids, shifted Arb endpoints, and boundary failures).
+\item \emph{Independent $80$-digit Arb replay of upstream LP duals.}
+To spot-check the archived upstream inputs directly from raw linear-programming duals, we unpacked the pinned Zenodo archive in a clean Python~3.12 environment matching its pinned requirements (\texttt{python-flint==0.9.0}, \texttt{numpy==2.5.1}, \texttt{scipy==1.18.0}) and executed Wikstr{\"o}m's \texttt{certify\_landau\_box\_cover.py} at $80$ decimal digits on the full $12$-shard aggregate and on the weakest leaf of each of the three groups in Table~\ref{tab:partition}: leaf~$88$ (weakest direct leaf), leaf~$44$ (weakest Row~1 leaf and Wikstr{\"o}m's global minimum), and leaf~$98$ (weakest Row~2 leaf and our post-Harnack bottleneck).
+Table~\ref{tab:weakest} records all three boxes and confirms that every recomputed $80$-digit Arb enclosure agrees with its archived shard entry.
+\item \emph{Non-formalization scope.}
+This proof is a computer-assisted exact-rational and Arb interval-arithmetic certificate proof.
+It is not formalized in Lean or another interactive theorem prover.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Weakest leaf in each partition group, independently re-verified from raw LP duals at $80$ decimal digits with \texttt{certify\_landau\_box\_cover.py}. Displayed radii are truncated downward.}
+\label{tab:weakest}
+\begin{tabular}{@{}rllllrrr@{}}
+\toprule
+Leaf & Tree path & $c_2$ box & $\ImPart c_3$ box & $\varepsilon$ & $80$-digit $b$ & $b - \varepsilon - \frac{1}{2}$ & New bound \\
+\midrule
+$88$ & \texttt{rootRRRLLRLR}   & $[7/8, 1]$     & $[25/64, 13/32]$   & $0.0059569460$ & $0.510271025880$ & $0.0043140798$ & $0.510271025880$ \\
+$44$ & \texttt{rootRLRRLLLRRL} & $[15/16, 1]$   & $[49/256, 99/512]$ & $0.0031806771$ & $0.510030532900$ & $0.0068498558$ & $0.510347153751$ \\
+$98$ & \texttt{rootRRRRRLRLL}  & $[7/8, 15/16]$ & $[5/8, 11/16]$     & $0.0066430962$ & $0.510052170086$ & $0.0034090738$ & $0.510250678504$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reproducing the verification}
+
+From the standalone verification repository (\nolinkurl{truth-mines/landau-harnack-bound}), the scalar checks and synthetic negative controls run without external dependencies in Python~3.11+:
+\begin{verbatim}
+python3 verify.py
+python3 -I independent.py --self-test
+\end{verbatim}
+After downloading \texttt{landau-certificate-051-1.0.0.zip} from \nolinkurl{doi:10.5281/zenodo.22849858}, the full pinned-archive verification runs via:
+\begin{verbatim}
+python3 verify.py --archive landau-certificate-051-1.0.0.zip
+python3 -I independent.py --archive landau-certificate-051-1.0.0.zip
+\end{verbatim}
+To replay the upstream $80$-digit Arb aggregation and weakest-leaf LP checks from the extracted \texttt{landau-certificate-051} directory (with \texttt{requirements.txt} installed):
+\begin{verbatim}
+checker=certificate-051-checker/certify_landau_box_cover.py
+manifest=landau-cover-split-051-caps.json
+python3 "$checker" aggregate "$manifest" --dps 80 \
+  --shard-logs split-051-verification/shard051-*.json
+python3 "$checker" verify "$manifest" --dps 80 --shard 44/1179
+python3 "$checker" verify "$manifest" --dps 80 --shard 88/1179
+python3 "$checker" verify "$manifest" --dps 80 --shard 98/1179
+\end{verbatim}
+Omitting \texttt{-{}-shard} replays all $1{,}179$ leaves from scratch.
+
+\subsection{AI assistance disclosure}
+
+In accordance with Hexagon's transparency norms, we record the role of AI tools in this work.
+The human contributor directed the research program, approved the release scope, and takes responsibility for the submission.
+AI coding and reasoning agents assisted in discovering the half-plane Harnack monotonicity lemma, structuring the boundary-extension proof, implementing the two independent exact-rational verifiers (\texttt{verify.py} and \texttt{independent.py}), executing the upstream $80$-digit Arb replays, and drafting this manuscript.
+No independent human peer review has been performed yet.
+Every analytic inequality and finite certificate claim in Theorem~\ref{thm:main} is checked directly by deterministic exact-rational Python scripts and Arb interval arithmetic.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
