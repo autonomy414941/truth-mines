@@ -281,7 +281,7 @@ nodes and 75,206,591 reachable product states. The contraction from
 iteration 80 to 96 has minimum decrease 31,084. Without the signed
 catalogue, the same verifier at $\lambda=4.87$ uses arguments
 `48 9109 10000 15565 10000 176 42` and certifies a minimum decrease
-of 2,566,990 from iteration 64 to 80. See [the literature
+of 10,027 from iteration 64 to 80 (over 109,522,556 reachable product states). See [the literature
 comparison](literature.md) for the record search.
 
 The [independent checks](audit.md) include a separate implementation of
