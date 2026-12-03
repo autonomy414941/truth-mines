@@ -1,0 +1,676 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ex}{\operatorname{ex}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Stab}{\operatorname{Stab}}
+\newcommand{\Orient}{\mathcal{O}}
+\newcommand{\Dirty}{\mathcal{D}_2}
+\newcommand{\scoreQone}{\mathrm{score}_{Q_1}}
+\newcommand{\scoreQtwo}{\mathrm{score}_{Q_2}}
+\newcommand{\baseQthree}{\mathrm{base}}
+\newcommand{\ubQthree}{\mathrm{ub}}
+\newcommand{\Gdirty}{G_{\mathrm{dirty}}}
+\newcommand{\Nden}{N_{\mathrm{den}}}
+
+\title{A Kernel-Verified Upper Bound of $0.358$ on the Hypercube $C_6$ Edge Tur{\'a}n Density}
+
+% TODO: replace with ORCID-linked author name before Hexagon upload
+\author{tomato414941}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $Q_n$ denote the $n$-dimensional hypercube graph on $2^n$ vertices with $n 2^{n-1}$ edges, and let $\pi_e(C_6) = \limsup_{n \to \infty} \ex(Q_n, C_6) / (n 2^{n-1})$ be the edge Tur{\'a}n density of the $6$-cycle $C_6$ in $Q_n$.
+We prove that every $C_6$-free subgraph $G \subseteq Q_n$ with $n \ge 4$ satisfies the explicit finite-dimension edge density bound
+\[
+\frac{|E(G)|}{n 2^{n-1}}
+\le \frac{36{,}037{,}459}{100{,}663{,}296}
++ \frac{236{,}320{,}301}{2^{20}(n-1)}
++ \frac{1{,}394{,}529}{2^{20}(n-2)}
++ \frac{393{,}955}{2^{20}(n-3)}
+\le \frac{179}{500} + \frac{228}{n-3}.
+\]
+In particular, $\pi_e(C_6) \le 36{,}037{,}459 / 100{,}663{,}296 < 179/500 = 0.358$.
+This bound improves both Baber's 2012 flag-algebra upper bound of $0.36577$ (at every finite dimension $n \ge 29{,}347$) and the November 2026 Lean 4 bound of $0.3649$ by \texttt{nil-commits} (at every $n \ge 33{,}047$).
+Our proof combines an exact pigeonhole zero-density bound for $2$-faces with at least three edges, a $Q_1$- and $Q_2$-rooted exact integer flag-algebra semidefinite programming certificate on $Q_4$, and an averaging argument over oriented $4$-subcubes of $Q_n$.
+The entire proof, including every finite certificate check via Kronecker-packed integer inner products, is formally verified inside the Lean 4 kernel (\texttt{decide +kernel}) using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with no \texttt{sorry} and no \texttt{native\_decide}.
+\end{abstract}
+
+\section{Introduction and main results}
+\label{sec:intro}
+
+The $n$-dimensional hypercube $Q_n$ is the graph with vertex set $V(Q_n) = \{0,1\}^n$ in which two vertices are adjacent if and only if they differ in exactly one coordinate.
+It has $|V(Q_n)| = 2^n$ vertices and $e(Q_n) = |E(Q_n)| = n 2^{n-1}$ edges.
+For a subgraph $G \subseteq Q_n$, we write its edge density as $d(G) := |E(G)| / (n 2^{n-1})$.
+Let $\ex(Q_n, C_6)$ denote the maximum number of edges in a $C_6$-free subgraph of $Q_n$, and define the asymptotic $C_6$ edge Tur{\'a}n density by
+\[
+\pi_e(C_6) := \limsup_{n \to \infty} \frac{\ex(Q_n, C_6)}{n 2^{n-1}}.
+\]
+
+Erd{\H{o}}s~\cite{erdos1984,erdos1990} asked whether $\ex(Q_n, C_6) = o(e(Q_n))$, meaning whether $\pi_e(C_6) = 0$.
+Chung~\cite{chung1992} and Brouwer, Dejter, and Thomassen~\cite{brouwer1993} settled that question negatively by partitioning $E(Q_n)$ into four $C_6$-free subgraphs, giving $\pi_e(C_6) \ge 1/4$.
+Conder~\cite{conder1993} sharpened the lower bound by constructing a $3$-edge-coloring of $Q_n$ with no monochromatic $C_6$.
+Conder's construction gives $\ex(Q_n, C_6) \ge \frac{1}{3} n 2^{n-1}$ for all $n \ge 3$ and hence $\pi_e(C_6) \ge 1/3$.
+Whether $\pi_e(C_6) = 1/3$ remains open.
+
+On the upper-bound side, Chung~\cite{chung1992} proved $\pi_e(C_6) \le \sqrt{2} - 1 \approx 0.41421$.
+Adapting Razborov's flag algebra method~\cite{razborov2007} to hypercubes, Balogh, Hu, Lidick{\'y}, and Liu~\cite{balogh2014} improved the upper bound to $0.3755$ via computations on $Q_3$.
+Baber~\cite{baber2012} extended hypercube flag algebras to $Q_4$ and obtained $\pi_e(C_6) \le 0.36577$.
+More recently, a Lean 4 formalization by \texttt{nil-commits}~\cite{nilcommits2026} established $\pi_e(C_6) \le 3{,}649 / 10{,}000 = 0.3649$.
+
+In this paper we prove a new explicit finite-dimension and asymptotic upper bound on $\ex(Q_n, C_6)$ checked completely inside the Lean 4 kernel~\cite{moura2021}.
+Fix the exact integer parameters
+\begin{align*}
+S &:= 2^{10} = 1{,}024, &
+S^2 &:= 2^{20} = 1{,}048{,}576, &
+\Nden &:= 96 S^2 = 100{,}663{,}296, \\
+T &:= 36{,}037{,}459, &
+\Gdirty &:= 236{,}320{,}301, &
+D_1 &:= 1{,}394{,}529, \qquad D_2 := 393{,}955.
+\end{align*}
+
+\begin{theorem}[Explicit finite-$n$ bound]
+\label{thm:main-exact}
+For every integer $n \ge 4$ and every $C_6$-free subgraph $G \subseteq Q_n$,
+\begin{equation}
+\label{eq:exact-finite}
+d(G)
+\le \frac{T}{\Nden}
++ \frac{\Gdirty}{S^2 (n - 1)}
++ \frac{D_1}{S^2 (n - 2)}
++ \frac{D_2}{S^2 (n - 3)}.
+\end{equation}
+Consequently,
+\begin{equation}
+\label{eq:clean-finite}
+d(G)
+\le \frac{36{,}037{,}459}{100{,}663{,}296} + \frac{228}{n - 3}
+\le \frac{179}{500} + \frac{228}{n - 3}.
+\end{equation}
+\end{theorem}
+
+The certified ratio $T / \Nden = 36{,}037{,}459 / 100{,}663{,}296 \approx 0.3579999904$ lies strictly below $179 / 500 = 0.358$, with exact gap
+\[
+\frac{179}{500} - \frac{36{,}037{,}459}{100{,}663{,}296}
+= \frac{121}{12{,}582{,}912{,}000}
+\approx 9.616 \times 10^{-9}.
+\]
+Theorem~\ref{thm:main-exact} therefore yields explicit finite-dimension improvements over both prior records together with the asymptotic bound.
+
+\begin{corollary}[Finite thresholds and asymptotic density]
+\label{cor:thresholds}
+Let $G \subseteq Q_n$ be a $C_6$-free subgraph.
+\begin{enumerate}
+\item If $n \ge 29{,}347$, then $d(G) < 36{,}577 / 100{,}000 = 0.36577$.
+\item If $n \ge 33{,}047$, then $d(G) < 3{,}649 / 10{,}000 = 0.3649$.
+\item If $n \ge 24{,}000{,}000{,}000$, then $d(G) < 179 / 500 = 0.358$.
+\item Asymptotically, $\pi_e(C_6) \le 36{,}037{,}459 / 100{,}663{,}296 < 179 / 500 = 0.358$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}[Proof of Corollary~\ref{cor:thresholds} from Theorem~\ref{thm:main-exact}]
+For~\eqref{eq:clean-finite}, we have $n - 1 > n - 2 > n - 3 > 0$ for every $n \ge 4$ and
+\[
+\frac{\Gdirty + D_1 + D_2}{S^2}
+= \frac{238{,}108{,}785}{1{,}048{,}576}
+< 228,
+\]
+because $238{,}108{,}785 < 239{,}075{,}328 = 228 \cdot 2^{20}$.
+For $n \ge 29{,}347$, we have $228 / (n - 3) \le 228 / 29{,}344 < 777 / 100{,}000$, so~\eqref{eq:clean-finite} gives $d(G) < 179/500 + 777/100{,}000 = 36{,}577 / 100{,}000$.
+For $n \ge 33{,}047$, we have $228 / (n - 3) \le 228 / 33{,}044 < 69 / 10{,}000$, so~\eqref{eq:clean-finite} gives $d(G) < 179/500 + 69/10{,}000 = 3{,}649 / 10{,}000$.
+For $n \ge 24{,}000{,}000{,}000$, we have $228 / (n - 3) < 121 / 12{,}582{,}912{,}000 = 179/500 - T / \Nden$, so the first inequality in~\eqref{eq:clean-finite} gives $d(G) < 179/500$.
+Letting $n \to \infty$ in~\eqref{eq:clean-finite} gives $\pi_e(C_6) \le T / \Nden < 179/500$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Lower and upper bounds on $\pi_e(C_6)$. The final column lists the distance above Conder's lower bound $1/3$.}
+\label{tab:history}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Reference & Method & Bound on $\pi_e(C_6)$ & Gap to $1/3$ \\
+\midrule
+Chung~\cite{chung1992}, Brouwer et al.~\cite{brouwer1993} & $4$-edge-coloring & $\ge 1/4 = 0.25000$ & \\
+Conder (1993)~\cite{conder1993} & $3$-edge-coloring & $\ge 1/3 \approx 0.33333$ & $0$ \\
+\midrule
+Chung (1992)~\cite{chung1992} & Counting & $\le \sqrt{2} - 1 \approx 0.41421$ & $0.08088$ \\
+Balogh, Hu, Lidick{\'y}, Liu (2014)~\cite{balogh2014} & Flag algebras ($Q_3$) & $\le 0.3755$ & $0.04217$ \\
+Baber (2012)~\cite{baber2012} & Flag algebras ($Q_4$) & $\le 0.36577$ & $0.03244$ \\
+\texttt{nil-commits} (Nov 2026)~\cite{nilcommits2026} & Lean 4 ($Q_4$ certificate) & $\le 0.3649$ & $0.03157$ \\
+This work (Dec 2026) & Lean 4 kernel SDP ($Q_4$) & $\le 36{,}037{,}459 / 100{,}663{,}296$ & $0.02467$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:history} summarizes the progression of bounds on $\pi_e(C_6)$.
+Compared with Baber's $0.36577$ bound, Theorem~\ref{thm:main-exact} lowers the asymptotic upper bound by $0.00777$, closing $23.95\%$ of the remaining distance to Conder's lower bound $1/3$.
+Compared with the $0.3649$ bound of \texttt{nil-commits}, Theorem~\ref{thm:main-exact} lowers the upper bound by $0.00690$, closing $21.86\%$ of that distance.
+The actual maximum of our certified functional over all clean $C_6$-free subgraphs of $Q_4$ is $36{,}014{,}547 / 100{,}663{,}296 = 12{,}004{,}849 / 33{,}554{,}432 \approx 0.35777238$.
+We certify the slightly looser integer ceiling $T = 36{,}037{,}459$ to preserve a pruning margin of $22{,}912$ units during branch-and-bound verification.
+
+A gap of roughly $0.02467$ remains between our upper bound and Conder's density $1/3$ construction.
+Our certificate uses both $Q_1$-rooted and $Q_2$-rooted positive semidefinite blocks on $Q_4$, and tightening the $Q_4$ semidefinite relaxation alone does not reach $1/3$.
+Closing the remaining gap to $1/3$ will require either higher-dimensional flag algebras on $Q_5$ or beyond, where the number of clean types grows rapidly, or a structural argument beyond local subcube averaging.
+
+\begin{remark}[Consequence for $C_{10}$]
+Peji{\'c}~\cite{pejic2026} proved that the hypercube edge Tur{\'a}n density of the $10$-cycle satisfies $\pi_e(C_{10}) \le \pi_e(C_6)$, and combined that inequality with Baber's bound to obtain $\pi_e(C_{10}) \le 0.36577$.
+Combining Peji{\'c}'s theorem with Corollary~\ref{cor:thresholds} lowers the upper bound on $\pi_e(C_{10})$ to $36{,}037{,}459 / 100{,}663{,}296 < 0.358$.
+Peji{\'c}'s reduction is external to our Lean 4 formalization.
+\end{remark}
+
+\subsection*{Overview of the proof}
+Our argument stays elementary and finite.
+Section~\ref{sec:zero-density} defines oriented subcube embeddings and proves that at most a $4 / (n - 1)$ fraction of oriented $2$-faces in any $C_6$-free subgraph of $Q_n$ have three or more edges.
+Section~\ref{sec:certificate} constructs the integer $Q_1$- and $Q_2$-rooted Gram matrices $M_1$ and $M_2$, describes the Kronecker substitution arithmetic used for kernel verification, and proves $\psi(K) \le T + \Gdirty\, d_2(K)$ for every $C_6$-free subgraph $K \subseteq Q_4$.
+Section~\ref{sec:averaging} averages this $Q_4$ inequality over all oriented $4$-subcubes of $Q_n$ to prove Theorem~\ref{thm:main-exact}.
+Section~\ref{sec:verification} documents the Lean 4 formalization, the standalone Python certificate verifier, and the AI assistance disclosure.
+
+\section{Zero-density reduction for dirty \texorpdfstring{$Q_2$}{Q2}-faces}
+\label{sec:zero-density}
+
+We work with oriented subcubes so that every coordinate expansion and averaging step reduces to an explicit finite bijection.
+For a vertex $v \in \{0,1\}^n$ and a coordinate axis $j \in \{0, \dots, n - 1\}$, let $v \oplus e_j$ denote the vertex obtained from $v$ by flipping coordinate $j$.
+
+\begin{definition}[Oriented $k$-subcube]
+\label{def:oriented-subcube}
+An \emph{oriented $k$-subcube} of $Q_n$ is a pair $E = (\mathbf{d}, b)$ consisting of an injection $\mathbf{d} = (d_0, \dots, d_{k-1})$ from $\{0, \dots, k - 1\}$ into $\{0, \dots, n - 1\}$ and a base vertex $b \in \{0,1\}^n$ satisfying $b_{d_i} = 0$ for every $0 \le i < k$.
+Let $\Orient_k(Q_n)$ denote the set of all oriented $k$-subcubes of $Q_n$.
+\end{definition}
+
+Choosing $\mathbf{d}$ in $(n)_k = n(n - 1)\cdots(n - k + 1)$ ways and the remaining $n - k$ coordinates of $b$ freely in $\{0,1\}^{n-k}$ gives
+\begin{equation}
+\label{eq:card-oriented}
+|\Orient_k(Q_n)| = (n)_k 2^{n-k}.
+\end{equation}
+In particular, $|\Orient_1(Q_n)| = n 2^{n-1} = e(Q_n)$, and each $E = ((d_0), b) \in \Orient_1(Q_n)$ corresponds bijectively to the undirected edge $\{b, b \oplus e_{d_0}\}$ of $Q_n$.
+
+Each $E = (\mathbf{d}, b) \in \Orient_k(Q_n)$ defines an injective graph embedding $x \mapsto E(x)$ of $Q_k$ into $Q_n$ by $E(x)_{d_i} = x_i$ for $0 \le i < k$ and $E(x)_j = b_j$ for $j \notin \{d_0, \dots, d_{k-1}\}$.
+For any subgraph $G \subseteq Q_n$, the pullback $E^* G \subseteq Q_k$ has edge set $\{\{x, y\} \in E(Q_k) : \{E(x), E(y)\} \in E(G)\}$.
+Because $x \mapsto E(x)$ is an injective homomorphism from $Q_k$ to $Q_n$, every pullback $E^* G$ of a $C_6$-free subgraph $G \subseteq Q_n$ is $C_6$-free.
+
+\begin{definition}[Dirty and clean $2$-faces]
+\label{def:dirty-q2}
+An oriented $2$-face $E \in \Orient_2(Q_n)$ is \emph{dirty} in $G$ if $|E(E^* G)| \ge 3$, and \emph{clean} in $G$ if $|E(E^* G)| \le 2$.
+Let $\Dirty(G) := \{E \in \Orient_2(Q_n) : |E(E^* G)| \ge 3\}$.
+\end{definition}
+
+A dirty $2$-face induces either a $3$-edge path $P_4$ or a $4$-cycle $C_4$.
+The next pigeonhole lemma (\texttt{ZeroDensity.lean}) bounds the density of dirty $2$-faces in any $C_6$-free subgraph of $Q_n$.
+
+\begin{lemma}[Zero-density bound for dirty $Q_2$-faces]
+\label{lem:zero-density}
+Let $G \subseteq Q_n$ be a $C_6$-free subgraph.
+\begin{enumerate}
+\item For every $n \ge 1$, $|\Dirty(G)| \le n 2^n$.
+\item For every $n \ge 2$, $|\Dirty(G)| / |\Orient_2(Q_n)| \le 4 / (n - 1)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Fix $E = ((d_0, d_1), b) \in \Orient_2(Q_n)$.
+Its four edge slots in $Q_n$, indexed by $s \in \{0, 1, 2, 3\}$, are
+\begin{align*}
+s = 0 &: \{b, b \oplus e_{d_0}\}, &
+s = 1 &: \{b \oplus e_{d_1}, b \oplus e_{d_0} \oplus e_{d_1}\}, \\
+s = 2 &: \{b, b \oplus e_{d_1}\}, &
+s = 3 &: \{b \oplus e_{d_0}, b \oplus e_{d_0} \oplus e_{d_1}\}.
+\end{align*}
+If $E \in \Dirty(G)$, then at least three of these four edges lie in $G$.
+Hence we can choose a slot $s(E) \in \{0, 1, 2, 3\}$ such that all three edges of $E$ other than slot $s(E)$ belong to $G$.
+
+For each slot $s \in \{0, 1, 2, 3\}$, let $e(E, s) \in \Orient_1(Q_n)$ be the unique oriented $1$-subcube representing edge slot $s$, and let $d_\perp(E, s) \in \{d_0, d_1\}$ be the axis of $E$ perpendicular to slot $s$ ($d_1$ when $s \in \{0, 1\}$, and $d_0$ when $s \in \{2, 3\}$).
+Let $\chi(s) := 0$ if $s \in \{0, 1\}$ and $\chi(s) := 1$ if $s \in \{2, 3\}$.
+Write $e(E, s(E)) = ((d_s), u)$ and $v := u \oplus e_{d_s}$.
+Because all three edges opposite slot $s(E)$ lie in $G$, the vertices $u$, $u \oplus e_{d_\perp}$, $v \oplus e_{d_\perp}$, and $v$ form a length-$3$ path in $G$ between $u$ and $v$.
+
+Define $\Phi : \Dirty(G) \to \Orient_1(Q_n) \times \{0, 1\}$ by $\Phi(E) := (e(E, s(E)), \chi(s(E)))$.
+We claim that $\Phi$ is injective.
+Suppose $\Phi(E_1) = \Phi(E_2) = (e, \chi)$ for $E_1, E_2 \in \Dirty(G)$, where $e = ((d_s), u)$ and $v = u \oplus e_{d_s}$.
+Set $d_{\perp, 1} := d_\perp(E_1, s(E_1))$ and $d_{\perp, 2} := d_\perp(E_2, s(E_2))$.
+Both $d_{\perp, 1}$ and $d_{\perp, 2}$ differ from $d_s$.
+If $d_{\perp, 1} \neq d_{\perp, 2}$, then the three coordinate axes $d_s, d_{\perp, 1}, d_{\perp, 2}$ are pairwise distinct.
+Therefore the six vertices
+\[
+u,\quad u \oplus e_{d_{\perp, 1}},\quad v \oplus e_{d_{\perp, 1}},\quad v,\quad v \oplus e_{d_{\perp, 2}},\quad u \oplus e_{d_{\perp, 2}}
+\]
+have pairwise distinct restrictions to coordinates $(d_s, d_{\perp, 1}, d_{\perp, 2})$.
+Consecutive vertices in this cyclic order are adjacent in $G$ because the first three edges form the opposite path in $E_1$ and the last three form the reversed opposite path in $E_2$.
+These six vertices form a $C_6$ in $G$, contradicting the assumption that $G$ is $C_6$-free.
+
+Thus $d_{\perp, 1} = d_{\perp, 2} =: d_\perp$.
+Because $\chi(s(E_1)) = \chi(s(E_2)) = \chi$, both $E_1$ and $E_2$ have the same ordered axis pair, namely $(d_s, d_\perp)$ if $\chi = 0$ and $(d_\perp, d_s)$ if $\chi = 1$.
+For $i \in \{1, 2\}$, the base vertex $b^{(i)}$ of $E_i$ satisfies $b^{(i)}_{d_\perp} = 0$, whereas the base vertex $u$ of slot $s(E_i)$ equals $b^{(i)}$ if $u_{d_\perp} = 0$ and equals $b^{(i)} \oplus e_{d_\perp}$ if $u_{d_\perp} = 1$.
+Hence $b^{(1)} = b^{(2)}$ and $E_1 = E_2$, proving injectivity of $\Phi$.
+
+By~\eqref{eq:card-oriented}, injectivity of $\Phi$ yields $|\Dirty(G)| \le |\Orient_1(Q_n)| \cdot 2 = (n 2^{n-1}) \cdot 2 = n 2^n$.
+For $n \ge 2$, dividing by $|\Orient_2(Q_n)| = n(n - 1) 2^{n-2}$ gives $|\Dirty(G)| / |\Orient_2(Q_n)| \le n 2^n / (n(n - 1) 2^{n-2}) = 4 / (n - 1)$.
+\end{proof}
+
+Lemma~\ref{lem:zero-density} lets our flag-algebra SDP certificate assign zero weight to every dirty $Q_2$-face and concentrate its optimization entirely on clean subgraphs of $Q_4$.
+
+\section{Exact integer flag-algebra SDP certificate on \texorpdfstring{$Q_4$}{Q4}}
+\label{sec:certificate}
+
+We now define the scaled integer functional $\psi$ on all subgraphs $K \subseteq Q_4$ and specify its $Q_1$- and $Q_2$-rooted integer Gram blocks.
+We then explain how Kronecker substitution and branch-and-bound verify $\psi(K) \le T$ on every clean $C_6$-free subgraph of $Q_4$, and add the dirty-face slack $\Gdirty$ to cover arbitrary $C_6$-free subgraphs of $Q_4$.
+
+\subsection{The test functional \texorpdfstring{$\psi$}{psi} on \texorpdfstring{$Q_4$}{Q4}}
+
+Recall $S = 2^{10} = 1{,}024$, $S^2 = 2^{20} = 1{,}048{,}576$, and $\Nden = 96 S^2 = 100{,}663{,}296$.
+Every subgraph $K \subseteq Q_4$ restricts to eight $Q_3$-facets $K|_f$ ($0 \le f < 8$, obtained by fixing one of the four coordinates to $0$ or $1$) and $24$ unoriented $Q_2$-faces.
+Each of the $32$ edges of $Q_4$ belongs to exactly three facets, so
+\begin{equation}
+\label{eq:q4-edge-facets}
+\sum_{f=0}^{7} |E(K|_f)| = 3 |E(K)|.
+\end{equation}
+Each of the $24$ unoriented $Q_2$-faces of $Q_4$ is the intersection of a unique pair of facets $(f_a(p), f_b(p))$, appearing as local face $\ell_a(p) \in \{0, \dots, 5\}$ of facet $f_a(p)$ and local face $\ell_b(p) \in \{0, \dots, 5\}$ of facet $f_b(p)$.
+Both local faces induce the same ordered list of four edges on their shared $Q_2$-face (\texttt{pairings24\_shared\_q2\_edges}), and these $24$ pairs partition the $8 \times 6 = 48$ facet-face incidences of $Q_4$.
+
+Inside a single $Q_3$-facet $H \subseteq Q_3$, each of the $12$ edges $e_j$ ($0 \le j < 12$) lies in two perpendicular $Q_2$-faces of $H$.
+The state of $e_j$ is a bit $b_j(H) \in \{0, 1\}$, and each of the two perpendicular $Q_2$-faces adds three edges encoded as a $3$-bit extension mask $\mathrm{ext}_{A,j}(H), \mathrm{ext}_{B,j}(H) \in \{0, \dots, 7\}$.
+Using the integer Gram matrices $M_1$ and $M_2$ defined in Sections~\ref{subsec:q1-block} and~\ref{subsec:q2-block}, we define
+\begin{align}
+\scoreQone(H) &:= \sum_{j=0}^{11} M_1\big(b_j(H),\, \mathrm{ext}_{A,j}(H),\, \mathrm{ext}_{B,j}(H)\big), \qquad
+\baseQthree(H) := S^2 |E(H)| + \scoreQone(H), \label{eq:q3-base} \\
+\scoreQtwo(K) &:= \sum_{p=0}^{23} M_2\big(\mathrm{row}(K|_{f_a(p)}, \ell_a(p)),\, \mathrm{row}(K|_{f_b(p)}, \ell_b(p))\big), \nonumber \\
+\psi(K) &:= \sum_{f=0}^{7} \baseQthree(K|_f) + 4\, \scoreQtwo(K). \label{eq:psi-def}
+\end{align}
+Dividing~\eqref{eq:psi-def} by $\Nden = 96 S^2$ and applying~\eqref{eq:q4-edge-facets} exhibits the normalization:
+\[
+\frac{\psi(K)}{96 S^2}
+= \frac{|E(K)|}{32}
++ \frac{1}{96 S^2} \sum_{f=0}^{7} \scoreQone(K|_f)
++ \frac{1}{24 S^2} \scoreQtwo(K).
+\]
+The first term is the edge density $d(K)$, the second averages $M_1$ over all $8 \cdot 12 = 96$ unordered $Q_1$-rooted pairs of $Q_2$-faces in $Q_4$, and the third averages $M_2$ over all $24$ unordered $Q_2$-rooted pairs of $Q_3$-facets in $Q_4$.
+
+\subsection{The \texorpdfstring{$Q_1$}{Q1}-rooted integer Gram block}
+\label{subsec:q1-block}
+
+An extension of a rooted edge slot $b \in \{0, 1\}$ to a $Q_2$-face is \emph{clean} if the resulting $2$-face has at most two edges, meaning $b + \mathrm{popcount}(\mathrm{ext}) \le 2$.
+For $b = 0$ (empty root), there are $7$ clean $3$-bit extensions (masks $0$ through $6$).
+For $b = 1$ (present edge), there are $4$ clean extensions (masks $0, 1, 2, 4$).
+
+The certificate provides exact integer factor matrices $F_1^{(0)} \in \mathbb{Z}^{7 \times 3}$ (exact rank $3$, entries in $[-1{,}052, 1{,}052]$) and $F_1^{(1)} \in \mathbb{Z}^{4 \times 2}$ (exact rank $2$, entries in $[-787, 787]$).
+For every $b \in \{0, 1\}$ and every $3$-bit mask $a \in \{0, \dots, 7\}$, define the padded row vector $f_1(b, a) \in \mathbb{Z}^3$ (\texttt{f1Row} in \texttt{CertMath.lean}) to be the corresponding row of $F_1^{(b)}$ when $a$ is clean (padded with $0$ in coordinate $3$ when $b = 1$) and $0 \in \mathbb{Z}^3$ when $a$ is dirty.
+Setting $M_1(b, a, c) := \langle f_1(b, a), f_1(b, c) \rangle$ produces an exact integer positive semidefinite Gram matrix on all $a, c \in \{0, \dots, 7\}$.
+
+Reversing the direction of the root edge swaps the two rung bits (bits $0$ and $1$) of a $3$-bit extension mask.
+Let $\tau$ denote this involution (\texttt{swapExt3} in \texttt{Core.lean}).
+Exhaustive kernel verification (\texttt{cert\_f1InvAndDiag}) establishes two properties across all $b \in \{0, 1\}$ and $a, c \in \{0, \dots, 7\}$:
+\begin{enumerate}
+\item \emph{$\mathbb{Z}_2$-invariance.} $M_1(b, \tau(a), \tau(c)) = M_1(b, a, c)$.
+\item \emph{Diagonal bound.} $M_1(b, a, a) \le D_1 = 1{,}394{,}529$, with equality attained at $b = 0$ (for $b = 1$, the maximum diagonal entry is $631{,}913$).
+\end{enumerate}
+Because $M_1(b, a, a) + M_1(b, c, c) - 2 M_1(b, a, c) = \|f_1(b, a) - f_1(b, c)\|_2^2 \ge 0$, every entry satisfies $M_1(b, a, c) \le D_1$.
+
+\subsection{The \texorpdfstring{$Q_2$}{Q2}-rooted integer Gram block}
+\label{subsec:q2-block}
+
+Under $\Aut(Q_2) \cong D_4$ (order $8$), the $16$ subgraphs of $Q_2$ partition into six isomorphism types, of which four are clean (at most two edges) and two are dirty (the $3$-edge path $P_4$ and the $4$-cycle $C_4$).
+Extending a fixed $Q_2$-face along a third coordinate axis adds $8$ edges to form a $Q_3$ cube.
+We call an $8$-bit extension \emph{clean} for a canonical $Q_2$ representative if the resulting $Q_3$ subgraph is $C_6$-free and has all six $Q_2$-faces clean.
+
+Table~\ref{tab:q2-blocks} lists both $Q_1$ root types and all four clean $Q_2$ types together with their stabilizer orders, clean extension counts, exact factor ranks, entry ranges, and maximum diagonal values.
+
+\begin{table}[t]
+\centering
+\caption{Exact parameters of the $Q_1$- and $Q_2$-rooted integer Gram blocks in \texttt{certificate\_data.json}. Type 2 (two parallel edges in $Q_2$) has $51$ clean extensions with zero factor matrix and zero $u_2$ vector.}
+\label{tab:q2-blocks}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Root block & Type description & $|\Stab|$ & Clean exts & Rank & Entry range & Max diag \\
+\midrule
+$Q_1$ ($b=0$) & Empty edge slot & $2$ & $7$ & $3$ & $[-1052, 1052]$ & $1{,}394{,}529$ \\
+$Q_1$ ($b=1$) & Present edge & $2$ & $4$ & $2$ & $[-787, 787]$ & $631{,}913$ \\
+\midrule
+$Q_2$ (Type 0) & Empty $Q_2$ ($0$ edges) & $8$ & $122$ & $2$ & $[-309, 309]$ & $95{,}481$ \\
+$Q_2$ (Type 1) & Single edge ($1$ edge) & $2$ & $80$ & $7$ & $[-349, 443]$ & $252{,}281$ \\
+$Q_2$ (Type 2) & Two parallel edges ($2$ edges) & $4$ & $51$ & $0$ & $\{0\}$ & $0$ \\
+$Q_2$ (Type 3) & Adjacent pair ($P_3$, $2$ edges) & $2$ & $56$ & $6$ & $[-349, 539]$ & $393{,}955$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All $122 + 80 + 56 = 258$ active rows of Types $0$, $1$, and $3$ are zero-padded to uniform width $r = 7$ and indexed globally from $1$ to $258$ (Type $0$ at $1$ to $122$, Type $1$ at $123$ to $202$, and Type $3$ at $203$ to $258$).
+Global row $0$ is the zero vector in $\mathbb{Z}^7$, assigned to every dirty extension, every dirty $Q_2$ type, and all Type $2$ extensions.
+Writing $f_2(g) \in \mathbb{Z}^7$ (\texttt{f2Row}) for global row $g \in \{0, \dots, 258\}$, we set $M_2(g_a, g_b) := \langle f_2(g_a), f_2(g_b) \rangle$.
+
+To compute $\mathrm{row}(H, \ell)$ on an arbitrary $Q_2$-face mask $m_2$ and $8$-bit extension $em$, we apply a fixed canonizing isomorphism $g(m_2) \in \Aut(Q_2)$ mapping $m_2$ to its canonical type representative, transport $em$ along $g(m_2)$, and look up the global row index.
+Rather than verifying $\Aut(Q_2)$-invariance on all quadratic pairs of extensions, the formal proof factors the check linearly through stabilizers:
+\begin{enumerate}
+\item For every $m_2 \in \{0, \dots, 15\}$ of type $t \in \{0, 1, 3\}$ and every $h \in \Aut(Q_2)$, the composition $g(h \cdot m_2) \circ h \circ g(m_2)^{-1}$ equals an element $s \in \Stab(t)$ (\texttt{cert\_q2AutStabLaw}).
+\item Each $s \in \Stab(t)$ preserves the clean extension set of type $t$ (\texttt{cert\_stabPreservesClean}).
+\item For each of the $8 + 2 + 2 = 12$ stabilizer elements $s \in \Stab(t)$ across Types $0$, $1$, and $3$, the certificate provides a column permutation $\pi_s \in S_7$ and a sign vector $\sigma_s \in \{\pm 1\}^7$ such that $F_2^{(t)}[s \cdot a, j] = \sigma_{s, j}\, F_2^{(t)}[a, \pi_s(j)]$ for every clean extension $a$ and column $0 \le j < 7$ (\texttt{cert\_f2StabInvariance}).
+\end{enumerate}
+Signed column permutations preserve Euclidean inner products in $\mathbb{Z}^7$, so $M_2(s \cdot a, s \cdot b) = M_2(a, b)$ holds on all clean pairs and extends to dirty pairs because $s$ preserves cleanliness (\texttt{M2\_autQ2\_inv}).
+Combined with $\mathbb{Z}_2$-invariance of $M_1$, this establishes invariance of $\psi(K)$ under the full hypercube automorphism group $\Aut(Q_4) \cong S_4 \ltimes (\mathbb{Z}/2\mathbb{Z})^4$ of order $384$ (\texttt{psiQ4\_autQ4\_inv}).
+
+\subsection{Kronecker substitution for kernel-checked inner products}
+\label{subsec:kronecker}
+
+Evaluating thousands of $7$-dimensional signed integer inner products coordinate by coordinate inside the Lean 4 kernel is slow over \texttt{Int}.
+Our library \texttt{TruthMines.KroneckerSDP} reduces each signed inner product to a single GMP natural-number multiplication, division, and remainder.
+
+Every entry of $F_2$ lies in $[-349, 539] \subseteq [-544, 543]$.
+We set bias $B = 544$, compact radix $C = 2B = 1{,}088$, polynomial radix $R = 2^{23} = 8{,}388{,}608$, and shift divisor $\Delta = R^6 = 2^{138}$.
+These parameters satisfy $7 C^2 = 7 \cdot 1{,}088^2 = 8{,}286{,}208 < 8{,}388{,}608 = R$.
+For any row $x \in \mathbb{Z}^7$ with biased coordinates $a_k = x_k + B \in [0, C)$, define the three natural numbers
+\[
+P_{\mathrm{asc}}(x) := \sum_{k=0}^{6} a_k R^k, \qquad
+P_{\mathrm{desc}}(x) := \sum_{k=0}^{6} a_k R^{6-k}, \qquad
+S_{\mathrm{bias}}(x) := \sum_{k=0}^{6} a_k.
+\]
+In the product $P_{\mathrm{asc}}(x) P_{\mathrm{desc}}(y)$, the coefficient of $R^6$ is $\sum_{k=0}^{6} a_k b_k < 7 C^2 < R$, and every lower power $R^e$ ($e < 6$) also has total coefficient strictly smaller than $7 C^2 < R$.
+No carry enters or leaves slot $R^6$, so
+\[
+\sum_{k=0}^{6} a_k b_k = \left\lfloor \frac{P_{\mathrm{asc}}(x)\, P_{\mathrm{desc}}(y)}{R^6} \right\rfloor \bmod R,
+\]
+as proved in \texttt{TruthMines.KroneckerSDP.kronecker\_dot\_eq}.
+Expanding $a_k b_k = (x_k + B)(y_k + B)$ splits the signed inner product into nonnegative natural numbers:
+\[
+\langle x, y \rangle
+= \underbrace{\left(\sum_{k=0}^{6} a_k b_k + 7 B^2\right)}_{\mathrm{pos}(x,y)}
+- \underbrace{B\big(S_{\mathrm{bias}}(x) + S_{\mathrm{bias}}(y)\big)}_{\mathrm{neg}(x,y)},
+\]
+with $7 B^2 = 2{,}071{,}552$.
+Inside the leaf checker \texttt{checkTightLeaf}, accumulating all positive parts on the left and all negative parts on the right checks $\sum_{f=0}^{7} \baseQthree(K|_f) + 4 \sum_{p=0}^{23} \mathrm{pos}_p \le T + 4 \sum_{p=0}^{23} \mathrm{neg}_p$ in pure \texttt{Nat} arithmetic.
+
+\subsection{Additive \texorpdfstring{$u_2$}{u2} upper bounds and branch-and-bound on clean \texorpdfstring{$Q_4$}{Q4}}
+\label{subsec:bnb}
+
+To avoid enumerating all clean $C_6$-free subgraphs of $Q_4$, the certificate includes an integer vector $u_2(t, \cdot)$ for each clean $Q_2$ type $t \in \{0, 1, 2, 3\}$ satisfying
+\begin{equation}
+\label{eq:u2-bound}
+M_2^{(t)}(a, b) \le u_2(t, a) + u_2(t, b)
+\qquad \text{and} \qquad
+M_2^{(t)}(a, a) \le D_2 = 393{,}955
+\end{equation}
+for all clean extensions $a, b$ of type $t$.
+In \texttt{CertU2Check.lean}, the kernel verifies~\eqref{eq:u2-bound} via \texttt{KroneckerSDP.checkUpperRange} over all
+\[
+\binom{123}{2} + \binom{81}{2} + \binom{57}{2}
+= 7{,}503 + 3{,}240 + 1{,}596
+= 12{,}339
+\]
+upper-triangular pairs ($258$ diagonal and $12{,}081$ off-diagonal) for Types $0$, $1$, and $3$.
+For Type $2$, $M_2^{(2)} \equiv 0$ and \texttt{cert\_u2Nonneg\_parallelPair} verifies that all $51$ entries of $u_2(2, \cdot)$ are nonnegative (all $51$ entries equal $0$).
+As with $M_1$, the diagonal bound implies $M_2(g_a, g_b) \le D_2$ for every pair $(g_a, g_b)$ (\texttt{M2\_le\_D2}).
+
+For every clean $C_6$-free subgraph $H \subseteq Q_3$, define its additive upper bound
+\[
+\ubQthree(H) := \baseQthree(H) + 4 \sum_{\ell=0}^{5} u_2\big(t_\ell(H), a_\ell(H)\big),
+\]
+where $(t_\ell(H), a_\ell(H))$ is the clean $Q_2$ type and local extension index of face $\ell$ in $H$.
+Because the $24$ shared $Q_2$-faces of $Q_4$ partition the $48$ facet-face incidences, applying~\eqref{eq:u2-bound} to every term of~\eqref{eq:psi-def} yields the additive facet bound (\texttt{q4\_ub\_bound}):
+\begin{equation}
+\label{eq:q4-ub}
+\psi(K) \le \sum_{f=0}^{7} \ubQthree(K|_f)
+\qquad \text{for every clean } C_6\text{-free } K \subseteq Q_4.
+\end{equation}
+
+Out of all $2^{12} = 4{,}096$ subgraphs of $Q_3$, exactly $768$ are clean and $C_6$-free (avoiding all $16$ copies of $C_6$ in $Q_3$ and keeping every $Q_2$-face to at most two edges).
+Under $\Aut(Q_3)$ (order $48$), these $768$ subgraphs form $35$ canonical orbits.
+Invariance of $\ubQthree$ under the three generators of $\Aut(Q_3)$ (\texttt{cert\_q3UbGenInv}) implies full $\Aut(Q_3)$-invariance (\texttt{q3Ub\_autQ3\_inv}).
+
+Let $K \subseteq Q_4$ be any clean $C_6$-free subgraph.
+Using $\Aut(Q_4)$-invariance of $\psi$, we move a facet $f^*$ maximizing $\ubQthree(K|_f)$ to the bottom facet $f = 6$ (denoted $\mathrm{lo}$).
+We then apply an automorphism in $\Aut(Q_3)$ acting on the first three coordinates (preserving facet $6$) to map $\mathrm{lo}$ to its canonical representative among the $35$ orbits.
+Two cases arise:
+\begin{enumerate}
+\item \emph{Pruned orbits ($23$ of $35$).} If $8\, \ubQthree(\mathrm{lo}) \le T$, then~\eqref{eq:q4-ub} immediately gives $\psi(K) \le \sum_{f=0}^7 \ubQthree(K|_f) \le 8\, \ubQthree(\mathrm{lo}) \le T$ (\texttt{cert\_prunedRoots}).
+\item \emph{Surviving roots ($12$ of $35$).} Otherwise $8\, \ubQthree(\mathrm{lo}) > T$.
+With $\mathrm{lo}$ fixed, $K$ is determined by its $8$-bit pillar edge mask $p$ (connecting facet $6$ to facet $7$) and its top facet $\mathrm{hi} = K|_7$.
+Acting by $\Stab_{\Aut(Q_3)}(\mathrm{lo})$ fixes $\mathrm{lo}$ and restricts $p$ to canonical stabilizer representatives whose $12$ side $Q_2$-faces adjacent to $\mathrm{lo}$ are clean (\texttt{checkRootPCoverFast}).
+Simultaneously, $\mathrm{hi}$ is restricted to clean $Q_3$ masks with $\ubQthree(\mathrm{hi}) \le \ubQthree(\mathrm{lo})$ and $7\, \ubQthree(\mathrm{lo}) + \ubQthree(\mathrm{hi}) > T$ (\texttt{checkRootHiCoverFast}).
+For each surviving pair $(p, \mathrm{hi})$, the six side facets $K|_0, \dots, K|_5$ are reconstructed from $(\mathrm{lo}, p, \mathrm{hi})$.
+Pairs with a dirty side facet or with $\ubQthree(K|_s) > \ubQthree(\mathrm{lo})$ are discarded, and pairs with $\sum_{f=0}^7 \ubQthree(K|_f) \le T$ are pruned by~\eqref{eq:q4-ub}.
+Only the remaining tight leaves invoke exact Kronecker evaluation \texttt{checkTightLeaf} to confirm $\psi(K) \le T$.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\small
+\caption{The $12$ surviving canonical $\Aut(Q_3)$ root orbits with $8\, \ubQthree(\mathrm{lo}) > T = 36{,}037{,}459$, ordered by $\ubQthree(\mathrm{lo})$, with clean stabilizer-reduced pillar counts $|P|$, candidate top facets $|H|$, tested $(p, \mathrm{hi})$ pairs, and Lean shard counts.}
+\label{tab:surviving-roots}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Root name & Mask & $|E|$ & $|\Stab|$ & $\ubQthree(\mathrm{lo})$ & $|P|$ & $|H|$ & Pairs & Shards \\
+\midrule
+\texttt{DoubleClaw}      & $1641$ & $6$ & $12$ & $9{,}897{,}132$ & $18$ & $768$ & $13{,}824$ & $3$ \\
+\texttt{PathSix}         & $361$  & $5$ & $2$  & $7{,}183{,}421$ & $45$ & $764$ & $34{,}380$ & $6$ \\
+\texttt{ClawPath}        & $358$  & $5$ & $2$  & $5{,}913{,}089$ & $60$ & $740$ & $44{,}400$ & $3$ \\
+\texttt{TwinPaths}       & $294$  & $4$ & $2$  & $5{,}816{,}547$ & $55$ & $716$ & $39{,}380$ & $3$ \\
+\texttt{PathFive}        & $278$  & $4$ & $2$  & $5{,}467{,}097$ & $72$ & $692$ & $49{,}824$ & $3$ \\
+\texttt{ClawEdge}        & $281$  & $4$ & $2$  & $5{,}081{,}537$ & $69$ & $668$ & $46{,}092$ & $2$ \\
+\texttt{CherryEdge}      & $280$  & $3$ & $2$  & $5{,}026{,}860$ & $78$ & $644$ & $50{,}232$ & $2$ \\
+\texttt{PathFiveEdge}    & $286$  & $5$ & $2$  & $5{,}007{,}118$ & $54$ & $620$ & $33{,}480$ & $1$ \\
+\texttt{SplitPaths}      & $426$  & $5$ & $4$  & $4{,}799{,}450$ & $28$ & $503$ & $14{,}084$ & shared$^*$ \\
+\texttt{DoublePathThree} & $874$  & $6$ & $4$  & $4{,}581{,}756$ & $21$ & $159$ & $3{,}339$  & shared$^*$ \\
+\texttt{Claw}            & $273$  & $3$ & $6$  & $4{,}565{,}043$ & $48$ & $123$ & $5{,}904$  & shared$^*$ \\
+\texttt{SkewPaths}       & $316$  & $5$ & $2$  & $4{,}520{,}371$ & $39$ & $91$  & $3{,}549$  & shared$^*$ \\
+\midrule
+Total                    &        &     &      &                 &      &       & $338{,}488$ & $24$ \\
+\bottomrule
+\multicolumn{9}{@{}l@{}}{\footnotesize $^*$These four roots share the single verification module \texttt{ShardMinorRoots.lean}.}
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:surviving-roots} details all $12$ surviving roots.
+Across these $12$ roots, the search examines $338{,}488$ candidate $(p, \mathrm{hi})$ pairs, of which $55{,}333$ have six clean side facets with $\ubQthree \le \ubQthree(\mathrm{lo})$, and only $9{,}768$ tight leaves require exact evaluation of $\psi(K)$.
+The maximum value observed across all tight leaves is $36{,}014{,}547 < 36{,}037{,}459 = T$.
+Distributing the $12$ roots across $24$ parallel Lean shards (\texttt{Shard*.lean}) proves the clean $Q_4$ inequality $\psi(K) \le T$ inside the Lean kernel (\texttt{clean\_q4\_psi\_le}).
+
+\subsection{Extension to arbitrary \texorpdfstring{$C_6$}{C6}-free subgraphs of \texorpdfstring{$Q_4$}{Q4}}
+\label{subsec:dirty-slack}
+
+For any subgraph $K \subseteq Q_4$, let $d_2(K) \in \{0, \dots, 24\}$ denote the number of dirty unoriented $Q_2$-faces of $K$ (\texttt{dirtyQ2Count4 K}).
+
+\begin{proposition}[Universal $Q_4$ inequality, \texttt{any\_c6free\_q4\_psi\_le}]
+\label{prop:any-q4}
+For every $C_6$-free subgraph $K \subseteq Q_4$,
+\begin{equation}
+\label{eq:any-q4}
+\psi(K) \le T + \Gdirty\, d_2(K),
+\end{equation}
+where $\Gdirty = \Nden + 96 D_1 + 96 D_2 - T = 236{,}320{,}301$.
+\end{proposition}
+
+\begin{proof}
+If $d_2(K) = 0$, then every $Q_2$-face of $K$ is clean, so~\eqref{eq:any-q4} reduces to the kernel-verified clean bound $\psi(K) \le T$.
+Suppose instead that $d_2(K) \ge 1$.
+For any subgraph $K \subseteq Q_4$, each of the eight facets has at most $12$ edges, so the edge term in~\eqref{eq:psi-def} is at most $8 \cdot 12 \cdot S^2 = 96 S^2 = \Nden$.
+Each of the eight facets sums $12$ entries of $M_1$, each at most $D_1$, so $\sum_{f=0}^7 \scoreQone(K|_f) \le 96 D_1$.
+Similarly, $\scoreQtwo(K)$ sums $24$ entries of $M_2$, each at most $D_2$, so $4\, \scoreQtwo(K) \le 96 D_2$.
+Since $d_2(K) \ge 1$, these three bounds give $\psi(K) \le \Nden + 96 D_1 + 96 D_2 = T + \Gdirty \le T + \Gdirty\, d_2(K)$.
+\end{proof}
+
+\section{Averaging over oriented \texorpdfstring{$Q_4$}{Q4}-subcubes of \texorpdfstring{$Q_n$}{Qn}}
+\label{sec:averaging}
+
+We now prove Theorem~\ref{thm:main-exact} by summing Proposition~\ref{prop:any-q4} over all oriented $4$-subcubes $E \in \Orient_4(Q_n)$ for $n \ge 4$.
+Composing $E \in \Orient_4(Q_n)$ with $F \in \Orient_k(Q_4)$ yields $E \circ F \in \Orient_k(Q_n)$ satisfying $(E \circ F)^* G = F^*(E^* G)$.
+Two exact bijections organize all four terms of the average (\texttt{compSubcube1Equiv} and \texttt{compFace2Equiv} in \texttt{Averaging.lean}):
+\begin{align}
+\Orient_4(Q_n) \times \Orient_1(Q_4)
+&\;\simeq\;
+\big\{(E_1, d_0, \mathbf{a}) : E_1 \in \Orient_1(Q_n),\ d_0 \in \{0,1,2,3\},\ \mathbf{a} : \{0,1,2\} \hookrightarrow S_{E_1}\big\}, \label{eq:bij1} \\
+\Orient_4(Q_n) \times \{0, \dots, 23\}
+&\;\simeq\;
+\big\{(E_2, q, \mathbf{c}) : E_2 \in \Orient_2(Q_n),\ q \in \{0,\dots,5\},\ \mathbf{c} : \{0,1\} \hookrightarrow S_{E_2}\big\}, \label{eq:bij2}
+\end{align}
+where $S_{E_1} := \{0, \dots, n-1\} \setminus \{E_1.\mathrm{dir}\}$ has size $n - 1$, $S_{E_2} := \{0, \dots, n-1\} \setminus \mathrm{range}(E_2.\mathrm{dirs})$ has size $n - 2$, and the index in $\{0, \dots, 23\}$ enumerates the $24$ canonical $Q_2$-faces of $Q_4$ in $6$ coordinate pairs of $4$ translates each.
+
+Let $G \subseteq Q_n$ be $C_6$-free with $n \ge 4$.
+Summing~\eqref{eq:any-q4} over all $E \in \Orient_4(Q_n)$ gives
+\begin{equation}
+\label{eq:master-sum}
+\sum_{E \in \Orient_4(Q_n)} \psi(E^* G)
+\le |\Orient_4(Q_n)|\, T
++ \Gdirty \sum_{E \in \Orient_4(Q_n)} d_2(E^* G).
+\end{equation}
+
+\paragraph{Edge sum.}
+By~\eqref{eq:q4-edge-facets}, the edge term of $\psi(E^* G)$ equals $3 S^2 |E(E^* G)|$.
+Counting edges of $E^* G$ via $\Orient_1(Q_4)$ and pushing the sum through~\eqref{eq:bij1}, each $E_1 \in \Orient_1(Q_n)$ has fiber size $4 (n - 1)_3$.
+Hence
+\begin{equation}
+\label{eq:avg-edge}
+\sum_{E \in \Orient_4(Q_n)} 3 S^2 |E(E^* G)|
+= 12 S^2 (n - 1)(n - 2)(n - 3)\, |E(G)|.
+\end{equation}
+
+\paragraph{Dirty $2$-face sum.}
+Writing $d_2(E^* G)$ as a sum over the $24$ canonical $Q_2$-faces of $Q_4$ and applying~\eqref{eq:bij2}, each $E_2 \in \Orient_2(Q_n)$ has fiber size $6 (n - 2)_2$, so $\sum_{E \in \Orient_4(Q_n)} d_2(E^* G) = 6(n - 2)(n - 3)\, |\Dirty(G)|$.
+Applying Lemma~\ref{lem:zero-density} ($|\Dirty(G)| \le n 2^n = 16 n \cdot 2^{n-4}$) yields
+\begin{equation}
+\label{eq:avg-dirty}
+\Gdirty \sum_{E \in \Orient_4(Q_n)} d_2(E^* G)
+\le 96\, \Gdirty\, n (n - 2)(n - 3)\, 2^{n-4}.
+\end{equation}
+
+\paragraph{$Q_1$-rooted PSD sum.}
+Within a single $Q_4$, each of the $32$ edges belongs to three $Q_2$-faces, producing $32 \cdot 6 = 192$ ordered triples $(F, c_A, c_B)$ with $F \in \Orient_1(Q_4)$ and distinct axes $c_A, c_B \neq F.\mathrm{dir}$.
+By symmetry of $M_1$, these $192$ triples double-count the $8 \cdot 12 = 96$ unordered $Q_1$-pairs across the eight facets (\texttt{two\_mul\_q4Q1Score\_eq\_sum\_oriented1}):
+\[
+2 \sum_{f=0}^{7} \scoreQone((E^* G)|_f)
+= \sum_{F \in \Orient_1(Q_4)} \sum_{\substack{c_A, c_B \neq F.\mathrm{dir} \\ c_A \neq c_B}}
+M_1\big(b(E \circ F),\, \mathrm{ext}_{E \circ F}(c_A),\, \mathrm{ext}_{E \circ F}(c_B)\big).
+\]
+Summing over $E \in \Orient_4(Q_n)$ and reindexing by~\eqref{eq:bij1}, for each fixed $E_1 \in \Orient_1(Q_n)$ and $d_0 \in \{0, 1, 2, 3\}$ we sum over $\mathbf{a} : \{0, 1, 2\} \hookrightarrow S_{E_1}$ and all $6$ ordered pairs $i_A \neq i_B$ in $\{0, 1, 2\}$.
+Each ordered distinct pair $(c_A, c_B) \in S_{E_1}^2$ is covered by $n - 3$ choices of the remaining axis in $\mathbf{a}$, giving total multiplicity $4 \cdot 6 (n - 3) = 24(n - 3)$ per $E_1$.
+Because $M_1(b, a, c) = \langle f_1(b, a), f_1(b, c) \rangle$ is positive semidefinite (\texttt{KroneckerSDP.gram\_quadForm\_nonneg}) and every diagonal entry is at most $D_1$,
+\begin{align*}
+\sum_{\substack{c_A, c_B \in S_{E_1} \\ c_A \neq c_B}} M_1\big(b(E_1),\, \mathrm{ext}_{E_1}(c_A),\, \mathrm{ext}_{E_1}(c_B)\big)
+&= \left\|\sum_{c \in S_{E_1}} f_1\big(b(E_1), \mathrm{ext}_{E_1}(c)\big)\right\|_2^2
+- \sum_{c \in S_{E_1}} M_1\big(b(E_1),\, \mathrm{ext}_{E_1}(c),\, \mathrm{ext}_{E_1}(c)\big) \\
+&\ge -(n - 1) D_1.
+\end{align*}
+Dividing by $2$ and summing over all $|\Orient_1(Q_n)| = n 2^{n-1} = 8 n \cdot 2^{n-4}$ oriented $1$-subcubes gives
+\begin{equation}
+\label{eq:avg-q1}
+\sum_{E \in \Orient_4(Q_n)} \sum_{f=0}^{7} \scoreQone((E^* G)|_f)
+\ge -12 (n - 3)(n - 1)\, |\Orient_1(Q_n)|\, D_1
+= -96\, D_1\, n (n - 1)(n - 3)\, 2^{n-4}.
+\end{equation}
+
+\paragraph{$Q_2$-rooted PSD sum.}
+Summing $\scoreQtwo(E^* G)$ over $E \in \Orient_4(Q_n)$ and reindexing by~\eqref{eq:bij2}, for each fixed $E_2 \in \Orient_2(Q_n)$ and $q \in \{0, \dots, 5\}$ the injection $\mathbf{c} : \{0, 1\} \hookrightarrow S_{E_2}$ runs over all ordered distinct pairs $(c_1, c_2) \in S_{E_2}^2$ with $c_1 \neq c_2$.
+Because $M_2(g_a, g_b) = \langle f_2(g_a), f_2(g_b) \rangle$ is positive semidefinite (\texttt{KroneckerSDP.gram\_quadForm\_nonneg}) and every diagonal entry is at most $D_2$,
+\begin{align*}
+\sum_{\substack{c_1, c_2 \in S_{E_2} \\ c_1 \neq c_2}} M_2\big(\mathrm{row}(E_2, c_2),\, \mathrm{row}(E_2, c_1)\big)
+&= \left\|\sum_{c \in S_{E_2}} f_2\big(\mathrm{row}(E_2, c)\big)\right\|_2^2
+- \sum_{c \in S_{E_2}} M_2\big(\mathrm{row}(E_2, c),\, \mathrm{row}(E_2, c)\big) \\
+&\ge -(n - 2) D_2.
+\end{align*}
+Multiplying by $6$ (for $q \in \{0, \dots, 5\}$), by $4$ (from the factor $4\, \scoreQtwo$ in~\eqref{eq:psi-def}), and summing over $|\Orient_2(Q_n)| = n(n - 1) 2^{n-2} = 4 n(n - 1) 2^{n-4}$ gives
+\begin{equation}
+\label{eq:avg-q2}
+4 \sum_{E \in \Orient_4(Q_n)} \scoreQtwo(E^* G)
+\ge -24 (n - 2)\, |\Orient_2(Q_n)|\, D_2
+= -96\, D_2\, n (n - 1)(n - 2)\, 2^{n-4}.
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-exact}]
+Substitute~\eqref{eq:avg-edge}, \eqref{eq:avg-dirty}, \eqref{eq:avg-q1}, and~\eqref{eq:avg-q2} into~\eqref{eq:master-sum} together with $|\Orient_4(Q_n)| = n(n - 1)(n - 2)(n - 3) 2^{n-4}$:
+\begin{align*}
+12 S^2 (n - 1)(n - 2)(n - 3)\, |E(G)|
+&\le T \cdot n(n - 1)(n - 2)(n - 3) 2^{n-4}
++ 96\, \Gdirty\, n (n - 2)(n - 3) 2^{n-4} \\
+&\quad + 96\, D_1\, n (n - 1)(n - 3) 2^{n-4}
++ 96\, D_2\, n (n - 1)(n - 2) 2^{n-4}.
+\end{align*}
+Divide both sides by $96 S^2 n(n - 1)(n - 2)(n - 3) 2^{n-4} > 0$.
+On the left-hand side, $12 / (96 \cdot 2^{n-4}) = 1 / (8 \cdot 2^{n-4}) = 1 / 2^{n-1}$, which leaves $|E(G)| / (n 2^{n-1}) = d(G)$.
+On the right-hand side, $\Nden = 96 S^2$ and the factor $96$ cancels in all three error terms, yielding~\eqref{eq:exact-finite}.
+The simplified bound~\eqref{eq:clean-finite} follows immediately as shown in Corollary~\ref{cor:thresholds}.
+\end{proof}
+
+\section{Formal verification and reproducibility}
+\label{sec:verification}
+
+The complete proof is formalized in Lean 4 (\texttt{v4.33.1}) and is prepared for standalone public release at \url{https://github.com/truth-mines/hypercube-c6-turan} (maintained alongside the \texttt{TruthMines.HypercubeC6Turan} and \texttt{TruthMines.KroneckerSDP} module families).
+
+\subsection{Trust boundary and module organization}
+
+Every theorem uses only Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}), with zero \texttt{sorry} and zero \texttt{native\_decide}.
+All $108$ finite computational obligations are discharged directly inside Lean's trusted kernel by \texttt{decide +kernel}, with no dependency on the Lean compiler or external runtime code.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Structure of the Lean 4 formalization across \texttt{TruthMines.KroneckerSDP} ($2$ files, $844$ lines) and \texttt{TruthMines.HypercubeC6Turan} ($36$ files, $8{,}400$ lines).}
+\label{tab:modules}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Modules & Role in the proof \\
+\midrule
+\texttt{KroneckerSDP/Core.lean}, \texttt{Sound.lean} & Zero-import Kronecker packing, dot-product exactness, PSD lemmas \\
+\texttt{Defs.lean}, \texttt{ZeroDensity.lean} & $Q_n$, \texttt{IsC6Free}, \texttt{OrientedSubcube}, Lemma~\ref{lem:zero-density} ($4/(n-1)$) \\
+\texttt{Core.lean}, \texttt{CertData.lean} & Pure-\texttt{Nat} evaluators, packed tables, $Q_1$- and $Q_2$-rooted data \\
+\texttt{CertU2Check.lean} & Kernel check of $12{,}339$ upper-triangular $M_2$ pairs and Type 2 $u_2$ \\
+\texttt{CertTablesCheck.lean} & Kernel checks of table consistency, $\Stab$, $\Aut(Q_3)$, and root covers \\
+\texttt{Shard*.lean} ($24$ modules) & Parallel \texttt{decide +kernel} verification of all $12$ surviving roots \\
+\texttt{CertMath.lean}, \texttt{Geometry.lean} & Soundness of packed tables, bitmask bridge, $\Aut(Q_4)$-invariance \\
+\texttt{Sound.lean} & Clean $Q_4$ bound (\texttt{clean\_q4\_psi\_le}) and Proposition~\ref{prop:any-q4} \\
+\texttt{Averaging.lean}, \texttt{Main.lean} & Bijections~\eqref{eq:bij1} and~\eqref{eq:bij2}, Theorem~\ref{thm:main-exact}, Corollary~\ref{cor:thresholds} \\
+\texttt{Questions.lean} & Public headline statements and the open $1/3$ conjecture \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:modules} maps each mathematical component to its Lean 4 modules.
+Keeping \texttt{KroneckerSDP/Core.lean}, \texttt{Core.lean}, and \texttt{CertData.lean} free of Mathlib imports keeps kernel memory low across all $24$ verification shards.
+Every shard executes solely via GMP natural-number operations (\texttt{Nat.add}, \texttt{Nat.sub}, \texttt{Nat.mul}, \texttt{Nat.div}, \texttt{Nat.mod}, and \texttt{Nat.pow}).
+
+\subsection{Independent certificate auditing}
+
+From the repository root, the Lean proof and kernel axiom audit are reproduced by running:
+\begin{verbatim}
+lake build TruthMines.HypercubeC6Turan.Questions
+python3 tools/verify_lean.py --compiled --allow-no-theorems --json \
+  TruthMines/HypercubeC6Turan/*.lean TruthMines/KroneckerSDP/*.lean
+\end{verbatim}
+In addition, the JSON certificate \texttt{certificate\_data.json} can be checked without Lean by a standalone pure-Python script (standard library only, raising explicit \texttt{ValueError} exceptions active under \texttt{-O}) and its $10$-test unit suite covering both valid and tampered inputs:
+\begin{verbatim}
+python3 -O -B experiments/hypercube-c6-turan/verify_certificate.py
+python3 -O -B -m unittest discover -s experiments/hypercube-c6-turan \
+  -p 'test_*.py' -v
+\end{verbatim}
+The standalone verifier independently confirms the observed clean-$Q_4$ maximum $36{,}014{,}547 / 100{,}663{,}296 \approx 0.35777238 < 36{,}037{,}459 / 100{,}663{,}296 < 179 / 500$, together with $D_1 = 1{,}394{,}529$, $D_2 = 393{,}955$, $12$ surviving roots, $55{,}333$ clean-side configurations, and $9{,}768$ tight leaves.
+
+\subsection{AI assistance disclosure}
+
+In accordance with Hexagon's transparency norms, we record how AI systems contributed to this work.
+The human contributor selected the problem, directed the research strategy, audited the formal statement definitions and proof pipeline, and takes responsibility for the claims in this preprint.
+AI coding and reasoning agents assisted in formulating and rounding the $Q_4$ flag-algebra semidefinite program, designing the Kronecker-packed kernel verification architecture, writing the Lean 4 proof modules and standalone Python verifier, and drafting this manuscript.
+Every mathematical claim in Theorem~\ref{thm:main-exact}, Corollary~\ref{cor:thresholds}, Lemma~\ref{lem:zero-density}, and Proposition~\ref{prop:any-q4} is checked directly by the Lean 4 kernel without unverified external oracles.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
