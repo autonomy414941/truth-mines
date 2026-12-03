@@ -39,12 +39,12 @@ AI coding and reasoning agents assisted in formulating and rounding the $Q_4$ fl
 
 ### Role of human contributor
 
-The human contributor selected the problem, directed the proof and verification strategy, audited the formal statement definitions and proof pipeline, and takes responsibility for the submission.
+The human contributor directed the research program, approved the release scope, and takes responsibility for the submission. No independent human peer review has been performed yet (matching `formalization.yaml`: `status: agent-reviewed`).
 
 ### Verification and correctness assurance
 
-Every mathematical theorem in the paper is formally verified in Lean 4 (`v4.33.1` in `truth-mines`; packaged in Lean `v4.35.0` for Palomar Comparator verification) inside the trusted kernel (`decide +kernel`, zero `sorry`, zero `native_decide`, standard axioms only).
-The raw integer SDP certificate is also independently verified by a pure-Python standard-library script.
+Every mathematical theorem in the paper is formally verified in Lean 4 (`v4.33.1` in `tomato414941/truth-mines` at `8f2f695`; packaged in Lean `v4.35.0` at `truth-mines/hypercube-c6-turan` for Palomar Comparator verification) inside the trusted kernel (`decide +kernel`, zero `sorry`, zero `native_decide`, standard axioms only).
+In the `tomato414941/truth-mines` source repository, the raw integer SDP certificate (`experiments/hypercube-c6-turan/certificate_data.json`) is also independently verified by a pure-Python standard-library script (`verify_certificate.py`).
 
 ### Supplementary AI logs
 
@@ -61,8 +61,8 @@ Both files use only standard TeX Live packages (`geometry`, `lmodern`, `amsmath`
 
 ## Pre-upload checklist
 
-1. Replace `tomato414941` in `main.tex` (`\author{...}`) with the ORCID-linked author name and remove the `% TODO` comment.
-2. Publish the standalone Lean 4 repository at `https://github.com/truth-mines/hypercube-c6-turan`, archive it on Zenodo, register it on Palomar, and add the Zenodo DOI and Palomar ID to Section 5 of `main.tex` before upload.
-3. Verified on TeX Live 2023 (`pdflatex main && bibtex main && pdflatex main && pdflatex main`): 13 pages (Letter), zero LaTeX/BibTeX errors or warnings, zero undefined references or citations, and visually inspected Tables 1 to 4. Re-compile once after updating author/DOI placeholders.
-4. Re-run the standalone Lean repository build and axiom audit on the release commit (`lake build`, `verify_lean.py`, and `verify_certificate.py`).
+1. Decide author display name and ORCID iD, and synchronize it across `main.tex` (`\author{...}`) AND standalone repo metadata (`.zenodo.json`, `formalization.yaml`, `LICENSE`) before tagging Zenodo `v1.0.0`.
+2. Complete `--paranoid` Palomar Comparator verification, publish the standalone Lean 4.35.0 repository at `https://github.com/truth-mines/hypercube-c6-turan`, archive it on Zenodo, register it on Palomar, and replace the `% TODO` marker in Section 5 of `main.tex` with the Zenodo DOI and Palomar ID.
+3. Re-compile with standard TeX Live (`pdflatex main && bibtex main && pdflatex main && pdflatex main`) after replacing placeholders and confirm zero errors/warnings.
+4. Re-run `lake build Challenge Solution` and `lake comparator --paranoid --config comparator.json` on the standalone release commit (and confirm `8f2f695` in `tomato414941/truth-mines` for the Python verifier reference).
 5. Confirm that no personal file paths, private emails, hostnames, or internal workspace identifiers appear in `main.tex` or `references.bib`.

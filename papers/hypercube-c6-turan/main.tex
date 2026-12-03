@@ -616,7 +616,8 @@ The simplified bound~\eqref{eq:clean-finite} follows immediately as shown in Cor
 \section{Formal verification and reproducibility}
 \label{sec:verification}
 
-The complete proof is formalized in Lean 4 (\texttt{v4.33.1} in the main \texttt{TruthMines.HypercubeC6Turan} and \texttt{TruthMines.KroneckerSDP} module families, and packaged for standalone Lean \texttt{v4.35.0} Palomar verification at \url{https://github.com/truth-mines/hypercube-c6-turan}).
+The complete proof is formalized in Lean 4 (\texttt{v4.33.1}) in the source repository \url{https://github.com/tomato414941/truth-mines/tree/8f2f695d2c5503e36113bd5a21274e0b3bfe324a} (\texttt{TruthMines.HypercubeC6Turan} and \texttt{TruthMines.KroneckerSDP}) and packaged for standalone Lean \texttt{v4.35.0} Palomar verification at \url{https://github.com/truth-mines/hypercube-c6-turan}.
+% TODO: insert Zenodo DOI and Palomar ID once public release and registration complete.
 
 \subsection{Trust boundary and module organization}
 
@@ -653,14 +654,17 @@ Every shard executes solely via GMP natural-number operations (\texttt{Nat.add},
 
 \subsection{Independent certificate auditing}
 
-From the repository root, the Lean proof and kernel axiom audit are reproduced by running:
+In the standalone Lean \texttt{v4.35.0} repository (\url{https://github.com/truth-mines/hypercube-c6-turan}), the formalization and Palomar Comparator check are reproduced by running:
+\begin{verbatim}
+lake exe cache get
+lake build Challenge Solution
+lake comparator --paranoid --config comparator.json
+\end{verbatim}
+In the source repository (\url{https://github.com/tomato414941/truth-mines/tree/8f2f695d2c5503e36113bd5a21274e0b3bfe324a}), the monorepo build, kernel axiom audit, and standalone pure-Python check of \texttt{certificate\_data.json} (standard library only, raising explicit \texttt{ValueError} exceptions active under \texttt{-O}) with its $10$-test unit suite are reproduced by running:
 \begin{verbatim}
 lake build TruthMines.HypercubeC6Turan.Questions
 python3 tools/verify_lean.py --compiled --allow-no-theorems --json \
   TruthMines/HypercubeC6Turan/*.lean TruthMines/KroneckerSDP/*.lean
-\end{verbatim}
-In addition, the JSON certificate \texttt{certificate\_data.json} can be checked without Lean by a standalone pure-Python script (standard library only, raising explicit \texttt{ValueError} exceptions active under \texttt{-O}) and its $10$-test unit suite covering both valid and tampered inputs:
-\begin{verbatim}
 python3 -O -B experiments/hypercube-c6-turan/verify_certificate.py
 python3 -O -B -m unittest discover -s experiments/hypercube-c6-turan \
   -p 'test_*.py' -v
@@ -670,8 +674,9 @@ The standalone verifier independently confirms the observed clean-$Q_4$ maximum 
 \subsection{AI assistance disclosure}
 
 In accordance with Hexagon's transparency norms, we record how AI systems contributed to this work.
-The human contributor selected the problem, directed the research strategy, audited the formal statement definitions and proof pipeline, and takes responsibility for the claims in this preprint.
-AI coding and reasoning agents assisted in formulating and rounding the $Q_4$ flag-algebra semidefinite program, designing the Kronecker-packed kernel verification architecture, writing the Lean 4 proof modules and standalone Python verifier, and drafting this manuscript.
+The human contributor directed the research program, approved the publication scope, and takes responsibility for the submission.
+AI coding and reasoning agents formulated and rounded the $Q_4$ flag-algebra semidefinite program, designed the Kronecker-packed kernel verification architecture, wrote the Lean 4 proof modules and standalone Python verifier, performed automated statement-fidelity and axiom audits, and drafted this manuscript.
+No independent human peer review has been performed yet.
 Every mathematical claim in Theorem~\ref{thm:main-exact}, Corollary~\ref{cor:thresholds}, Lemma~\ref{lem:zero-density}, and Proposition~\ref{prop:any-q4} is checked directly by the Lean 4 kernel without unverified external oracles.
 
 \bibliographystyle{plain}

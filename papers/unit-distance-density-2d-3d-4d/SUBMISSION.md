@@ -7,7 +7,7 @@
 - **Primary category**: `math.CO` (Combinatorics)
 - **Secondary categories**: `math.MG` (Metric Geometry), `math.CA` (Classical Analysis and ODEs)
 - **License**: Creative Commons Attribution 4.0 International (`CC-BY-4.0`)
-  - Required because all three certificates adapt point configurations or graph inequalities from Carson Crocker's archive (`doi:10.5281/zenodo.23887544`, CC BY 4.0).
+  - Chosen for consistency and clear attribution with point configurations adapted from Carson Crocker's archive (`doi:10.5281/zenodo.23887544`, CC BY 4.0; CC BY 4.0 requires attribution rather than ShareAlike).
 - **Build target**: Standard `pdflatex main && bibtex main && pdflatex main && pdflatex main` using `main.tex` and `references.bib`.
 
 ## Abstract (plain text for intake form)
@@ -31,8 +31,8 @@ Let m_1(R^d) denote the supremum of centered-cube upper densities of Lebesgue-me
 
 ## Upload checklist
 
-- [ ] Replace `tomato414941` in `main.tex` (`\author{...}`) with your ORCID-linked author name and remove the `% TODO` comment.
-- [ ] Publish or update the linked certificate repositories and Zenodo archives (including pushing the staged `three-d-unit-distance-density` update if desired) and add any minted Zenodo DOIs to Section 5 if publishing after archival.
+- [ ] Decide author display name and ORCID iD, and synchronize it across `main.tex` (`\author{...}`) AND standalone repo metadata (`.zenodo.json`, `CITATION.cff`, `LICENSE`) before tagging a new Zenodo release.
+- [ ] **Prerequisite**: Push the staged `three-d-unit-distance-density` update (`0.148430`, commit `123df1e`) to `https://github.com/truth-mines/three-d-unit-distance-density` BEFORE uploading this paper (Section 5 states that both 3D certificates are packaged there), and replace the `% TODO` marker in Section 5 of `main.tex` with any newly minted Zenodo DOI.
 - [x] Compiled `main.tex` with TeX Live 2023 `pdflatex` + `bibtex` (11 pages, Letter, zero errors/warnings, visually inspected tables and references; re-compile once after author/DOI update).
 - [ ] Confirm CC BY 4.0 license selection on the Hexagon upload form and verify the attribution statement for Carson Crocker (`doi:10.5281/zenodo.23887544`).
 - [ ] Fill out the Hexagon AI transparency section using the disclosure text above (and attach transcripts or repository links if requested).
