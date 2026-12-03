@@ -221,7 +221,7 @@
       "url": "https://github.com/lefttosolve2/open-math-agents"
     }
   ],
-  "generated_at": "2026-12-03T05:34:41Z",
+  "generated_at": "2026-12-03T06:08:49Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -5026,8 +5026,8 @@
     },
     "drift": {
       "current": 1021,
-      "moved": 94,
-      "unchecked": 3654
+      "moved": 93,
+      "unchecked": 3655
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -5043,7 +5043,7 @@
       "mathse": 448,
       "oma": 2339,
       "opg": 315,
-      "truth_mines": 215,
+      "truth_mines": 216,
       "wikipedia": 381
     },
     "own_mentions": 1506,
