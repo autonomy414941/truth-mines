@@ -1,0 +1,616 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Adj}{\mathrm{Adj}}
+
+\title{Improved Lower Bounds on the Self-Avoiding-Walk Connective Constant in Dimensions Three to Six}
+
+\author{Toru Tanaka\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $\mu_d$ be the connective constant of the hypercubic lattice $\Z^d$, the exponential growth rate of the number of self-avoiding walks.
+We prove
+\[
+\mu_3 \ge 4.6340774, \qquad
+\mu_4 \ge 6.7612214, \qquad
+\mu_5 \ge 8.8353348, \qquad
+\mu_6 \ge 10.8771247,
+\]
+improving the lower bounds $4.572140$, $6.742945$, $8.828529$ and $10.874038$ of Hara, Slade and Sokal (1993).
+The proof keeps their loop erasure and restoration for non-backtracking walks and changes the final estimate.
+Hara, Slade and Sokal bound the weight of the loops restored at each site of the loop-erased walk by its maximum over the shapes of the preceding $k$ steps.
+We apply H{\"o}lder's inequality instead and bound the resulting sum by powers of a transfer matrix indexed by all shapes of the last $k$ steps, so that the bound uses the whole distribution of loop weights.
+A positive vector $v$ with $Mv \le \lambda v$ for this matrix certifies the bound.
+Each loop weight is a combination of two entries of the resolvent of the non-backtracking walk on $\Z^d$ with a finite set removed.
+We enclose them in Arb ball arithmetic, starting from enclosures of the simple random walk Green function that include a proven bound on the truncated tail of its integral representation.
+With $k = 9$ for $d = 3$ and $k = 8$ for $4 \le d \le 6$, the certificates have between $19{,}989$ and $39{,}640$ states up to lattice symmetry, and a short Python script checks each of them in exact integer arithmetic.
+\end{abstract}
+
+\section{Introduction and main result}
+\label{sec:intro}
+
+Let $c_n$ be the number of $n$-step self-avoiding walks on $\Z^d$ that start at the origin.
+Since $c_{n+m} \le c_n c_m$, the limit
+\[
+\mu_d := \lim_{n \to \infty} c_n^{1/n} = \inf_{n \ge 1} c_n^{1/n}
+\]
+exists; it is the connective constant of $\Z^d$ (see Madras and Slade~\cite{madras2013}).
+Walks that take only positive steps, and walks that never reverse their previous step, give $d \le \mu_d \le 2d - 1$.
+For $d = 3$, Clisby~\cite{clisby2013} estimates $\mu_3 \approx 4.684040$ with the pivot algorithm.
+
+Hara, Slade and Sokal~\cite{hss1993,hss1995} (HSS below) introduced a method for rigorous lower bounds on $\mu_d$ that is based on loop erasure and restoration.
+Their bounds for $3 \le d \le 6$ appear in the second column of Table~\ref{tab:main}.
+Finch's survey~\cite{finch1999}, which cites the erratum~\cite{hss1995}, lists the same four values, and Kim and Pinna~\cite{kimpinna2025} still quote the lower bound of HSS for $d = 3$, as $4.57213$.
+A keyword search of arXiv, Zenodo, OpenAlex and code-hosting sites in December 2026 found no later improvement for $3 \le d \le 6$.
+
+\begin{theorem}
+\label{thm:main}
+The connective constants of the hypercubic lattices of dimensions three to six satisfy
+\[
+\mu_3 \ge 4.6340774, \qquad
+\mu_4 \ge 6.7612214, \qquad
+\mu_5 \ge 8.8353348, \qquad
+\mu_6 \ge 10.8771247.
+\]
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Lower bounds on $\mu_d$. The estimates are Clisby's~\cite{clisby2013}, rounded, for $d = 3$, and the series estimates quoted in~\cite[Table~1]{hss1993} for $d \ge 4$. The last two columns give (estimate $-$ bound)/estimate.}
+\label{tab:main}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$d$ & HSS~\cite{hss1993} & Theorem~\ref{thm:main} & Gain & Estimate & Gap, HSS & Gap, Theorem~\ref{thm:main} \\
+\midrule
+$3$ & $4.572140$  & $4.6340774$  & $0.0619374$ & $4.684040$ & $2.39\%$  & $1.07\%$ \\
+$4$ & $6.742945$  & $6.7612214$  & $0.0182764$ & $6.7720$   & $0.43\%$  & $0.16\%$ \\
+$5$ & $8.828529$  & $8.8353348$  & $0.0068058$ & $8.8386$   & $0.11\%$  & $0.037\%$ \\
+$6$ & $10.874038$ & $10.8771247$ & $0.0030867$ & $10.8788$  & $0.044\%$ & $0.015\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Overview of the argument}
+
+A non-backtracking walk from the origin can be cut, by erasing its loops in chronological order, into a self-avoiding walk $\rho$ and a sequence of loops, one restored at each site of $\rho$.
+The generating function of non-backtracking walks diverges at $z = 1/(2d - 1)$, and the loops at a site $\rho(j)$ avoid the earlier sites of $\rho$.
+If $w$ bounds the total weight of the loops that can be restored at one site, the divergence forces $\mu_d \ge (2d - 1)/w$.
+HSS take for $w$ the maximum of the loop weight over all shapes of the last $k$ steps of $\rho$; this gives the rows $(\tilde 2; k)$ of~\cite[Table~2]{hss1993}, and their Section~2.5 refines it by separating straight and bent vertices.
+
+We keep the loop erasure and replace the maximum by H{\"o}lder's inequality.
+The product of the loop weights along $\rho$ is then summed over $\rho$ with a transfer matrix $M_q$ whose states are the shapes of the last $k$ steps.
+Section~\ref{sec:criterion} proves that any positive vector $v$ and number $\lambda$ with $M_q v \le \lambda v$ give $\mu_d^{q - 1} \ge (2d - 1)^q / \lambda$ (Theorem~\ref{thm:criterion}).
+Section~\ref{sec:weights} expresses each loop weight through the resolvent of the non-backtracking walk on $\Z^d$ with a finite set removed, and computes it from the simple random walk Green function by a Schur complement and the Woodbury identity.
+Section~\ref{sec:green} encloses the Green function with a proven bound on the truncated tail of its integral representation.
+Section~\ref{sec:certificates} describes the certificates, proves Theorem~\ref{thm:main}, and reports consistency checks that do not enter the proof.
+Section~\ref{sec:verification} lists the scripts and commands, the trust boundary, and the role of AI tools.
+
+\section{Loop erasure and a H\texorpdfstring{\"o}{o}lder transfer-matrix criterion}
+\label{sec:criterion}
+
+Throughout, $d \ge 3$, $\cU = \{\pm \mathbf{e}_1, \dots, \pm \mathbf{e}_d\}$ is the set of unit vectors of $\Z^d$, and $z_d := 1/(2d - 1)$.
+A walk $\omega = (\omega(0), \dots, \omega(m))$ is a sequence of sites with $\omega(i + 1) - \omega(i) \in \cU$; its length is $|\omega| = m$.
+It is \emph{non-backtracking} if $\omega(i + 1) \ne \omega(i - 1)$ for $0 < i < m$, and it is a \emph{loop at $x$} if $\omega(0) = \omega(m) = x$; the walk of length $0$ is a loop.
+There are $2d(2d - 1)^{m - 1}$ non-backtracking walks of length $m \ge 1$ from the origin, so
+\begin{equation}
+\label{eq:nbw-diverges}
+\sum_{\omega} z_d^{|\omega|} = 1 + \sum_{m \ge 1} \frac{2d}{2d - 1} = \infty,
+\end{equation}
+where $\omega$ runs over the non-backtracking walks from $0$.
+
+\begin{definition}[Loop weights]
+\label{def:weights}
+Let $A \subset \Z^d \setminus \{0\}$ be finite and $e \in \cU \setminus A$.
+For $0 < z \le z_d$ let $w_z(A, e)$ be the sum of $z^{|\ell|}$ over the non-backtracking loops $\ell$ at $0$ that visit no site of $A$ and, if $|\ell| > 0$, satisfy $\ell(|\ell| - 1) \ne e$.
+Put $w(A, e) := w_{z_d}(A, e)$, and let $K_0$ be the sum of $z_d^{|\ell|}$ over all non-backtracking loops $\ell$ at $0$.
+\end{definition}
+
+In the notation of HSS, $w_z(A, e) = \tilde C_2^{A, e}(0, 0; z)$.
+The empty loop gives $w(A, e) \ge 1$, and clearly $w(A, e) \le K_0$.
+Corollary~\ref{cor:K0} shows $K_0 = \frac{2d - 2}{2d - 1} G(0) < \infty$, where $G$ is the Green function of simple random walk.
+
+\begin{definition}[States and transfer matrix]
+\label{def:states}
+Fix $k \ge 1$.
+A \emph{state} is an ordered $k$-tuple $s = (p_1, \dots, p_k)$ of sites such that $(0, p_1, \dots, p_k)$ is a self-avoiding walk; let $\cS_k$ be the finite set of states, and identify $s$ with the set $\{p_1, \dots, p_k\}$ where a set is meant.
+For $e \in \cU \setminus s$ put
+\[
+s \cdot e := (-e,\ p_1 - e,\ \dots,\ p_{k - 1} - e).
+\]
+For $q > 1$ let $M_q$ be the nonnegative matrix on $\cS_k$ with entries
+\[
+M_q(s, t) := \sum_{e \in \cU \setminus s,\ s \cdot e = t} w(s, e)^q .
+\]
+\end{definition}
+
+The walk $(0, -e, p_1 - e, \dots, p_{k - 1} - e)$ is the translate by $-e$ of $(e, 0, p_1, \dots, p_{k - 1})$, which is self-avoiding because $e \notin s$, so $s \cdot e \in \cS_k$.
+A state records the last $k$ sites of a self-avoiding walk relative to its current endpoint, with $p_1$ the most recent; $s \cdot e$ is the state after one more step $e$.
+Since the first entry of $s \cdot e$ is $-e$, at most one $e$ contributes to each entry of $M_q$.
+
+\begin{theorem}[H{\"o}lder transfer-matrix criterion]
+\label{thm:criterion}
+Let $d \ge 3$, $k \ge 1$ and $q > 1$.
+If $v : \cS_k \to (0, \infty)$ and $\lambda > 0$ satisfy $M_q v \le \lambda v$ entrywise, then
+\[
+\mu_d^{\,q - 1} \ge \frac{(2d - 1)^q}{\lambda}.
+\]
+\end{theorem}
+
+The proof uses the loop erasure of HSS in the following form.
+
+\begin{lemma}[Loop erasure]
+\label{lem:erasure}
+Let $\omega$ be a non-backtracking walk of length $m$ from $0$.
+Put $\rho(0) := 0$, let $\sigma_j$ be the last time at which $\omega$ visits $\rho(j)$, and while $\sigma_j < m$ put $\rho(j + 1) := \omega(\sigma_j + 1)$; let $n$ be the index with $\sigma_n = m$.
+With $\sigma_{-1} := -1$, let $\ell_j := (\omega(\sigma_{j - 1} + 1), \dots, \omega(\sigma_j))$ for $0 \le j \le n$.
+Then:
+\begin{enumerate}
+\item $\rho = (\rho(0), \dots, \rho(n))$ is an $n$-step self-avoiding walk from $0$;
+\item each $\ell_j$ is a non-backtracking loop at $\rho(j)$ that visits none of $\rho(0), \dots, \rho(j - 1)$;
+\item if $j < n$ and $|\ell_j| > 0$, the next-to-last site of $\ell_j$ is not $\rho(j + 1)$;
+\item $|\omega| = n + \sum_{j = 0}^{n} |\ell_j|$, and $\omega$ is determined by $(\rho, \ell_0, \dots, \ell_n)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\omega(\sigma_j + 1) = \rho(j + 1)$, we have $\sigma_{j + 1} \ge \sigma_j + 1$, so the construction stops.
+For $i \le j$ the time $\sigma_j + 1$ exceeds $\sigma_i$, the last visit to $\rho(i)$, so $\rho(j + 1) \ne \rho(i)$; and $\rho(j + 1) = \omega(\sigma_j + 1)$ is a neighbour of $\omega(\sigma_j) = \rho(j)$.
+This proves~(1).
+The piece $\ell_j$ starts at $\omega(\sigma_{j - 1} + 1) = \rho(j)$ (at $\omega(0) = 0$ if $j = 0$) and ends at $\omega(\sigma_j) = \rho(j)$; all its times exceed $\sigma_{j - 1} \ge \sigma_i$ for $i < j$, so it avoids $\rho(i)$, and as a piece of $\omega$ it is non-backtracking.
+This proves~(2).
+If $j < n$ and $|\ell_j| > 0$, then $\omega(\sigma_j - 1) \ne \omega(\sigma_j + 1) = \rho(j + 1)$ because $\omega$ does not backtrack at time $\sigma_j$; this is~(3).
+Finally $\omega$ is the concatenation of $\ell_0$, the step to $\rho(1)$, $\ell_1$, \dots, the step to $\rho(n)$, $\ell_n$, which gives~(4).
+\end{proof}
+
+\begin{lemma}[Sub-invariant vectors]
+\label{lem:cw}
+Let $M$ be a nonnegative matrix on a finite set, $v > 0$ and $\lambda > 0$ with $Mv \le \lambda v$.
+Then $M^m \one \le \lambda^m (\max v / \min v) \one$ for every $m \ge 0$.
+\end{lemma}
+
+\begin{proof}
+Since $\one \le v / \min v$ and $M^m$ is nonnegative,
+\[
+M^m \one \le \frac{M^m v}{\min v} \le \frac{\lambda^m v}{\min v} \le \lambda^m \frac{\max v}{\min v}\, \one .
+\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:criterion}]
+Apply Lemma~\ref{lem:erasure} to every non-backtracking walk $\omega$ from $0$.
+For an $n$-step self-avoiding walk $\rho$ and $0 \le j < n$, put $e_j := \rho(j + 1) - \rho(j) \in \cU$, and for $k \le j \le n$ let
+\[
+s_j := \bigl(\rho(j - 1) - \rho(j),\ \rho(j - 2) - \rho(j),\ \dots,\ \rho(j - k) - \rho(j)\bigr).
+\]
+The walk $(0, \rho(j - 1) - \rho(j), \dots, \rho(j - k) - \rho(j))$ is a reversed and translated piece of $\rho$, so $s_j \in \cS_k$; moreover $e_j \notin s_j$ because $\rho$ is self-avoiding, and $s_{j + 1} = s_j \cdot e_j$.
+
+Translate each loop $\ell_j$ by $-\rho(j)$.
+For $k \le j < n$, parts (2) and (3) of Lemma~\ref{lem:erasure} show that $\ell_j - \rho(j)$ is one of the loops counted by $w(s_j, e_j)$: it avoids the sites $\rho(j - i) - \rho(j)$, $1 \le i \le k$, and its next-to-last site is not $e_j$.
+The other loops, $\ell_j$ with $j < \min(n, k)$ and $\ell_n$, are counted by $K_0 \ge 1$.
+By part~(4) the map $\omega \mapsto (\rho, \ell_0, \dots, \ell_n)$ is injective and respects lengths, so~\eqref{eq:nbw-diverges} gives
+\begin{equation}
+\label{eq:split}
+\infty = \sum_{\omega} z_d^{|\omega|}
+\le K_0^{k + 1} \sum_{n \ge 0} z_d^n S_n,
+\qquad
+S_n := \sum_{\rho} \prod_{j = k}^{n - 1} w(s_j, e_j),
+\end{equation}
+where $\rho$ runs over the $n$-step self-avoiding walks from $0$ and an empty product is $1$.
+H{\"o}lder's inequality with exponents $q/(q - 1)$ and $q$ gives
+\begin{equation}
+\label{eq:holder}
+S_n \le c_n^{(q - 1)/q}\, T_n^{1/q},
+\qquad
+T_n := \sum_{\rho} \prod_{j = k}^{n - 1} w(s_j, e_j)^q .
+\end{equation}
+For $n \ge k$, the walk $\rho$ is determined by its first $k$ steps and by $e_k, \dots, e_{n - 1}$, and the states $s_k, \dots, s_n$ form a path in the state graph, with $e_j \notin s_j$ and $s_{j + 1} = s_j \cdot e_j$.
+Summing over all such paths, whether or not they come from a self-avoiding walk, and using Lemma~\ref{lem:cw},
+\[
+T_n \le \sum_{\rho'} \bigl(M_q^{\,n - k} \one\bigr)(s_k(\rho'))
+\le c_k \lambda^{n - k} \frac{\max v}{\min v},
+\]
+where $\rho'$ runs over the $k$-step self-avoiding walks from $0$.
+Hence $z_d^n S_n \le C \bigl(z_d\, c_n^{(q - 1)/(qn)} \lambda^{1/q}\bigr)^n$ for $n \ge k$, with $C$ independent of $n$.
+Since $c_n^{1/n} \to \mu_d$, the root test shows that $\sum_n z_d^n S_n < \infty$ whenever $z_d\, \mu_d^{(q - 1)/q} \lambda^{1/q} < 1$.
+The sum diverges by~\eqref{eq:split} because $K_0 < \infty$ (Corollary~\ref{cor:K0}), so $\mu_d^{(q - 1)/q} \lambda^{1/q} \ge 2d - 1$, which is the claim.
+\end{proof}
+
+\begin{remark}[Relation to the bound of HSS]
+\label{rem:hss}
+Let $W$ be the maximum of $w(s, e)$ over all states $s$ and $e \in \cU \setminus s$.
+Every row of $M_q$ has at most $2d - 1$ nonzero entries, since $p_1 \in \cU$ is excluded, so $v = \one$ and $\lambda = (2d - 1)W^q$ are admissible and Theorem~\ref{thm:criterion} gives $\mu_d \ge (2d - 1) W^{-q/(q - 1)}$.
+Better, let $r(M_q)$ be the spectral radius.
+For every $\lambda > r(M_q)$ the vector $v := (\lambda I - M_q)^{-1}\one = \sum_{m \ge 0} \lambda^{-m - 1} M_q^m \one$ is positive and satisfies $M_q v = \lambda v - \one \le \lambda v$, so letting $\lambda \downarrow r(M_q)$ gives $\mu_d^{\,q - 1} \ge (2d - 1)^q / r(M_q)$.
+Let $w^*$ be the largest geometric mean of $w(s, e)$ along a cycle of the state graph.
+A cycle of length $L$ gives $r(M_q) \ge (w^*)^q$, and since every path of length $m$ splits into cycles and at most $|\cS_k|$ further steps, $r(M_q) \le (2d - 1)(w^*)^q$.
+Hence $r(M_q)^{1/q} \to w^*$ and the bound $((2d - 1)^q / r(M_q))^{1/(q - 1)}$ tends to $(2d - 1)/w^*$ as $q \to \infty$.
+As $w^* \le W$, the limit is at least the bound $(2d - 1)/W$ of HSS for the same $k$.
+For $q$ close to $1$ the criterion is weak, and the certificates below use intermediate values of $q$.
+\end{remark}
+
+\begin{lemma}[Lattice symmetry]
+\label{lem:symmetry}
+Let $H$ be the group of the $2^d d!$ signed permutations of the coordinate axes.
+For $g \in H$, $s \in \cS_k$ and $e \in \cU \setminus s$ we have $gs \in \cS_k$, $g(s \cdot e) = (gs) \cdot (ge)$ and $w(gs, ge) = w(s, e)$.
+Consequently, if $v$ is constant on the orbits of $H$ in $\cS_k$ and $(M_q v)(s) \le \lambda v(s)$ holds for one state $s$ in each orbit, then $M_q v \le \lambda v$.
+The same holds when $w$ in the definition of $M_q$ is replaced by any function $\bar w(s, e)$ with $\bar w(gs, ge) = \bar w(s, e)$.
+\end{lemma}
+
+\begin{proof}
+The maps in $H$ are linear automorphisms of $\Z^d$ that fix $0$ and permute $\cU$; they map self-avoiding walks and non-backtracking loops avoiding $A$ to walks and loops of the same kind avoiding $gA$, which gives the three identities.
+Substituting $e' = ge$,
+\[
+(M_q v)(gs) = \sum_{e' \in \cU \setminus gs} w(gs, e')^q\, v\bigl((gs) \cdot e'\bigr)
+= \sum_{e \in \cU \setminus s} w(s, e)^q\, v\bigl(g(s \cdot e)\bigr)
+= (M_q v)(s),
+\]
+and $v(gs) = v(s)$, so the inequality at $s$ implies the inequality at $gs$.
+\end{proof}
+
+\section{Loop weights as resolvent entries}
+\label{sec:weights}
+
+Fix a finite set $A \subset \Z^d \setminus \{0\}$ and let $\Gamma := \Z^d \setminus A$.
+Let $J$ be the adjacency matrix of $\Gamma$ (two sites of $\Gamma$ are adjacent if they differ by a unit vector), $D(x)$ the degree of $x \in \Gamma$ in $\Gamma$, and $\Delta(x) := 2d - D(x)$ the number of neighbours of $x$ in $A$; we also write $D$ and $\Delta$ for the corresponding diagonal matrices.
+Let $N_n(y, x)$ be the number of non-backtracking walks of length $n$ in $\Gamma$ from $y$ to $x$, and $N(z) := \sum_{n \ge 0} z^n N_n$.
+
+\begin{lemma}[Non-backtracking recursion]
+\label{lem:recursion}
+We have $N_0 = I$, $N_1 = J$, $N_2 = N_1 J - N_0 D$, and $N_{n + 1} = N_n J - N_{n - 1}(D - I)$ for $n \ge 2$.
+Consequently, entrywise as power series in $z$,
+\begin{equation}
+\label{eq:nbw-resolvent}
+N(z)\bigl((1 + (2d - 1)z^2) I - zJ - z^2 \Delta\bigr) = (1 - z^2) I .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+$(N_n J)(y, x)$ counts the non-backtracking walks of length $n$ from $y$, extended by one step to $x$.
+The extension backtracks exactly when the walk was at $x$ one step before its end.
+For $n = 1$ these are the walks $y \to u \to y$, so there are $D(y)$ of them when $x = y$ and none otherwise.
+For $n \ge 2$ they correspond to a non-backtracking walk of length $n - 1$ from $y$ to $x$ followed by a step from $x$ to a neighbour other than the previous site, which can be chosen in $D(x) - 1$ ways.
+Multiplying the recursion by $z^{n + 1}$ and summing gives
+$N(z) zJ = N(z) - I + z^2 D + z^2 (N(z) - I)(D - I)$, and $D - I = (2d - 1)I - \Delta$ turns this into~\eqref{eq:nbw-resolvent}.
+\end{proof}
+
+\begin{lemma}[Resolvent and loop weights]
+\label{lem:resolvent}
+Let $0 < z < z_d$ and $X_A(z) := (1 + (2d - 1)z^2) I - zJ - z^2 \Delta$ on $\ell^2(\Gamma)$.
+Then $X_A(z)$ is invertible, $R_A(z) := X_A(z)^{-1} = N(z)/(1 - z^2)$, and for every $e \in \cU \setminus A$
+\begin{equation}
+\label{eq:weight-resolvent}
+w_z(A, e) = \frac{N(z)(0, 0) - z\, N(z)(0, e)}{1 - z^2} = R_A(z)(0, 0) - z\, R_A(z)(0, e).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The matrix $N(z)$ is nonnegative and symmetric, by reversal of walks, and its row sums are at most $1 + \sum_{n \ge 1} 2d (2d - 1)^{n - 1} z^n < \infty$, so by the Schur test it is a bounded operator on $\ell^2(\Gamma)$; so is $X_A(z)$, which is also symmetric.
+By~\eqref{eq:nbw-resolvent}, $N(z) X_A(z) = (1 - z^2) I$, and transposing gives $X_A(z) N(z) = (1 - z^2) I$.
+
+For~\eqref{eq:weight-resolvent}, let $F := N(z)(0, e)$ and $w := w_z(A, e)$.
+A non-backtracking walk from $0$ to $e$ in $\Gamma$ either ends with the step $0 \to e$, or with a step $x \to e$ with $x \ne 0$.
+The walks of the first kind are a loop counted by $w$ followed by the step to $e$, with generating function $zw$.
+A walk of the second kind followed by the step $e \to 0$ is a non-backtracking loop at $0$ of positive length whose next-to-last site is $e$, and every such loop arises once.
+So $N(z)(0, 0) = w + z(F - zw)$, which is~\eqref{eq:weight-resolvent}.
+\end{proof}
+
+Let $\Adj$ be the adjacency matrix of $\Z^d$ and, for $0 < \beta \le 1/(2d)$, let $G_\beta(x) := \sum_{n \ge 0} \beta^n a_n(x)$, where $a_n(x)$ is the number of $n$-step walks from $0$ to $x$.
+Then $G := G_{1/(2d)}$ is the Green function of simple random walk, $G(x) = \sum_{n \ge 0} \mathbb{P}(S_n = x)$, which is finite for $d \ge 3$.
+
+\begin{proposition}[Computation of the loop weights]
+\label{prop:schur-woodbury}
+Let $0 < z < z_d$, $c := 1 + (2d - 1)z^2$ and $\beta := z/c$.
+Let $B \subset \Gamma$ be the set of sites with $\Delta > 0$, and let $D_B$ be the diagonal matrix on $B$ with entries $z^2 \Delta(b)$.
+\begin{enumerate}
+\item $K := cI - z\Adj$ is invertible on $\ell^2(\Z^d)$, with $H := K^{-1}$ given by $H(x, y) = G_\beta(x - y)/c$.
+\item $H_{AA}$ is invertible, and $R^\circ := H_{\Gamma\Gamma} - H_{\Gamma A} H_{AA}^{-1} H_{A\Gamma}$ is the inverse of $K_{\Gamma\Gamma} = cI - zJ$.
+\item $Q := D_B^{-1} - R^\circ_{BB}$ is invertible, and $R_A(z) = R^\circ + R^\circ_{\Gamma B}\, Q^{-1} R^\circ_{B\Gamma}$.
+\end{enumerate}
+Hence $w_z(A, e) = F_{A, e}\bigl(z, (G_\beta(x))_{x \in V - V}\bigr)$ for a rational function $F_{A, e}$, where $V := A \cup B \cup \{0, e\}$.
+If the two matrices $H_{AA}$ and $Q$, evaluated at $z = z_d$ with $G_\beta$ replaced by $G$, are invertible, then $w(A, e) = F_{A, e}\bigl(z_d, (G(x))_{x \in V - V}\bigr) < \infty$.
+\end{proposition}
+
+\begin{proof}
+(1) The spectrum of $\Adj$ lies in $[-2d, 2d]$ and $c - 2dz = (1 - z)(1 - (2d - 1)z) > 0$, so $K$ is positive definite.
+Since $2d\beta < 1$, the Neumann series $K^{-1} = c^{-1} \sum_{n \ge 0} \beta^n \Adj^n$ converges, and its entries are $G_\beta(x - y)/c$.
+
+(2) $H$ is positive definite, hence so is its finite principal submatrix $H_{AA}$.
+Writing $K$ and $H$ in blocks for $\Z^d = \Gamma \cup A$, the identities $K_{\Gamma\Gamma} H_{\Gamma\Gamma} + K_{\Gamma A} H_{A\Gamma} = I$ and $K_{\Gamma\Gamma} H_{\Gamma A} + K_{\Gamma A} H_{AA} = 0$ give $K_{\Gamma\Gamma} R^\circ = I$; the symmetric computation gives $R^\circ K_{\Gamma\Gamma} = I$.
+
+(3) Let $P$ be the inclusion of $\ell^2(B)$ into $\ell^2(\Gamma)$, so that $z^2\Delta = P D_B P^{\mathsf T}$ and $X_A(z) = K_{\Gamma\Gamma} - P D_B P^{\mathsf T} = K_{\Gamma\Gamma}(I - R^\circ P D_B P^{\mathsf T})$.
+By Lemma~\ref{lem:resolvent}, $X_A(z)$ is invertible, hence so is $I - R^\circ P D_B P^{\mathsf T}$, hence so is $I - D_B P^{\mathsf T} R^\circ P$ (for bounded operators, $I - ST$ is invertible if and only if $I - TS$ is), and so is $Q = D_B^{-1}(I - D_B R^\circ_{BB})$.
+The Woodbury identity then gives the formula for $R_A(z) = X_A(z)^{-1}$.
+By Lemma~\ref{lem:resolvent}, $w_z(A, e)$ involves only the entries of $R_A(z)$ at $(0, 0)$ and $(0, e)$, which by (2) and (3) involve only the entries of $H$ on $V \times V$.
+
+For the last statement, $w_z(A, e)$ is a power series in $z$ with nonnegative coefficients, so it increases to $w(A, e) \in [1, \infty]$ as $z \uparrow z_d$.
+On $(0, z_d]$ the map $z \mapsto \beta = z/(1 + (2d - 1)z^2)$ increases to $1/(2d)$, so each $G_\beta(x)$ increases to $G(x) < \infty$ by monotone convergence.
+The function $F_{A, e}$ is continuous wherever the two inverted matrices are invertible, so $w(A, e) = \lim_{z \uparrow z_d} F_{A, e}(z, G_\beta) = F_{A, e}(z_d, G)$.
+\end{proof}
+
+\begin{corollary}
+\label{cor:K0}
+For $d \ge 3$, $K_0 = \frac{2d - 2}{2d - 1}\, G(0) < \infty$.
+\end{corollary}
+
+\begin{proof}
+Take $A = \emptyset$, so that $\Gamma = \Z^d$, $\Delta = 0$ and $R_\emptyset(z) = H$.
+By Lemma~\ref{lem:resolvent}, $N(z)(0, 0) = (1 - z^2) G_\beta(0)/(1 + (2d - 1)z^2)$ for $z < z_d$.
+As $z \uparrow z_d$, $N(z)(0, 0)$ increases to $K_0$ and $G_\beta(0)$ increases to $G(0)$ by monotone convergence, and the factor $(1 - z^2)/(1 + (2d - 1)z^2)$ is continuous, which gives $K_0 = (1 - z_d^2)\, G(0) / (1 + (2d - 1)z_d^2) = \frac{2d - 2}{2d - 1} G(0)$.
+\end{proof}
+
+In the computation, $A$ is the set of sites of a state $s = (p_1, \dots, p_k)$, so that $\|p_i\|_1 \le i$ and $\|p_i - p_j\|_1 \le |i - j|$, and $B$ consists of neighbours of $A$.
+Hence every $x \in V - V$ satisfies $\|x\|_1 = |x_1| + \dots + |x_d| \le k + 2$, the extreme case being a neighbour of $p_k$ and $e$.
+By symmetry, $G(x)$ depends only on the multiset $\{|x_1|, \dots, |x_d|\}$.
+
+\section{Enclosures of the Green function}
+\label{sec:green}
+
+Let $X_t$ be the continuous-time simple random walk on $\Z^d$ with jump rate $1$.
+Its jump chain is simple random walk and its holding times have mean $1$, so $G(x) = \int_0^\infty \mathbb{P}(X_t = x)\, dt$.
+The coordinates of $X_t$ are independent continuous-time walks on $\Z$ with jump rate $1/d$, for which $\mathbb{P}(X^{(i)}_t = n) = e^{-t/d} I_n(t/d)$ with the modified Bessel function $I_n$.
+Hence
+\begin{equation}
+\label{eq:green-integral}
+G(x) = \int_0^\infty e^{-t} \prod_{i = 1}^{d} I_{x_i}(t/d)\, dt .
+\end{equation}
+
+\begin{lemma}[Bessel bounds]
+\label{lem:bessel}
+For $s > 0$ and $n \in \Z$,
+\[
+0 \le e^{-s} I_n(s) \le e^{-s} I_0(s) \le \frac{1}{2}\sqrt{\frac{\pi}{2s}},
+\qquad
+0 \le e^{-s}\bigl(I_0(s) - I_n(s)\bigr) \le \frac{n^2 \pi^{5/2}}{16\sqrt{2}\, s^{3/2}} .
+\]
+\end{lemma}
+
+\begin{proof}
+We use $I_n(s) = \frac{1}{\pi}\int_0^\pi e^{s\cos\phi}\cos(n\phi)\, d\phi$, so that $e^{-s} I_n(s) = \frac{1}{\pi}\int_0^\pi e^{-s(1 - \cos\phi)}\cos(n\phi)\, d\phi$.
+The power series of $I_n$ has nonnegative coefficients, so $I_n \ge 0$, and $|\cos n\phi| \le 1$ gives $I_n \le I_0$.
+On $[0, \pi]$ we have $1 - \cos\phi \ge 2\phi^2/\pi^2$ and $1 - \cos n\phi \le n^2\phi^2/2$.
+Therefore
+\[
+e^{-s} I_0(s) \le \frac{1}{\pi}\int_0^\infty e^{-2s\phi^2/\pi^2}\, d\phi = \frac{1}{2}\sqrt{\frac{\pi}{2s}},
+\qquad
+e^{-s}(I_0 - I_n)(s) \le \frac{n^2}{2\pi}\int_0^\infty \phi^2 e^{-2s\phi^2/\pi^2}\, d\phi = \frac{n^2 \pi^{5/2}}{16\sqrt{2}\, s^{3/2}} .
+\qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Tail for $d \ge 4$]
+\label{cor:tail-high}
+For $d \ge 4$, $T > 0$ and every $x$,
+\[
+0 \le \int_T^\infty e^{-t} \prod_{i = 1}^{d} I_{x_i}(t/d)\, dt \le \Bigl(\frac{\pi d}{8}\Bigr)^{d/2} \frac{T^{1 - d/2}}{d/2 - 1}.
+\]
+With $T = 10^{20}$, $10^{14}$ and $10^{10}$ for $d = 4, 5, 6$, the right-hand side is at most $2.5 \cdot 10^{-20}$, $3.7 \cdot 10^{-21}$ and $6.6 \cdot 10^{-20}$.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:bessel}, the integrand is at most $\bigl(\frac{1}{2}\sqrt{\pi d/(2t)}\bigr)^d = (\pi d/8)^{d/2}\, t^{-d/2}$; integrate over $[T, \infty)$.
+\end{proof}
+
+For $d = 3$ this tail decays too slowly, and we use a closed form for the value at the origin, which is three times Watson's integral for the simple cubic lattice~\cite{watson1939}.
+Glasser and Zucker~\cite{glasser1977} expressed this integral through Gamma values; with the factor $384\pi$ that is missing there restored as in Zucker~\cite[(3.6)]{zucker2011}, this gives
+\begin{equation}
+\label{eq:watson}
+G(0) = \frac{\sqrt{6}}{32\pi^3}\,
+\Gamma\bigl(\tfrac{1}{24}\bigr)\Gamma\bigl(\tfrac{5}{24}\bigr)\Gamma\bigl(\tfrac{7}{24}\bigr)\Gamma\bigl(\tfrac{11}{24}\bigr)
+= 1.516386059\ldots
+\qquad (d = 3).
+\end{equation}
+
+\begin{proposition}[Potential kernel for $d = 3$]
+\label{prop:tail-three}
+For $d = 3$ and $x = (a, b, c) \ne 0$,
+\[
+G(0) - G(x) = \int_0^\infty e^{-t}\bigl[I_0(t/3)^3 - I_a(t/3) I_b(t/3) I_c(t/3)\bigr]\, dt,
+\]
+the integrand is nonnegative, and its integral over $[T, \infty)$ lies in $\bigl[0,\ |x|^2 \pi^{7/2} (3/T)^{3/2} / (64\sqrt{2})\bigr]$, where $|x|^2 = a^2 + b^2 + c^2$.
+\end{proposition}
+
+\begin{proof}
+The identity is~\eqref{eq:green-integral} at $0$ and at $x$.
+Since $0 \le I_n \le I_0$,
+\[
+I_0^3 - I_a I_b I_c = I_0^2 (I_0 - I_a) + I_0 I_a (I_0 - I_b) + I_a I_b (I_0 - I_c) \in \bigl[0,\ I_0^2 \bigl((I_0 - I_a) + (I_0 - I_b) + (I_0 - I_c)\bigr)\bigr].
+\]
+With $s = t/3$, Lemma~\ref{lem:bessel} bounds $e^{-t}$ times the right-hand side by
+\[
+\frac{\pi}{8s} \cdot \frac{|x|^2 \pi^{5/2}}{16\sqrt{2}\, s^{3/2}} = \frac{|x|^2 \pi^{7/2}}{128\sqrt{2}\, s^{5/2}},
+\qquad\text{and}\qquad
+\int_{T}^\infty \frac{dt}{(t/3)^{5/2}} = 2 \Bigl(\frac{3}{T}\Bigr)^{3/2}.
+\qedhere
+\]
+\end{proof}
+
+\paragraph{Implementation.}
+The script \texttt{green.py} encloses $G(x)$ for all $x$ with $x_1 \ge \dots \ge x_d \ge 0$ and $x_1 + \dots + x_d \le R$, where $R = 20$ for $d = 3$ and $R = 18$ for $d = 4, 5, 6$; this covers the radius $k + 2$ that the loop weights need, and the larger radius serves the consistency check of Section~\ref{sec:checks}.
+It uses the rigorous numerical integration of Arb~\cite{johansson2017} (through \texttt{python-flint}) at $128$-bit precision over $[0, 1], [1, 10], \dots, [10^{m - 1}, 10^m]$ with $T = 10^m$, where $m = 12, 20, 14, 10$ for $d = 3, 4, 5, 6$; the integrands, written with exponentially scaled Bessel functions, are entire functions of $t$.
+To the integral over $[0, T]$ it adds the interval $[0, \tau]$ with $\tau$ the tail bound of Corollary~\ref{cor:tail-high}, or, for $d = 3$, of Proposition~\ref{prop:tail-three}, which is at most $1.3 \cdot 10^{-15}$ for every $x$ in the table; for $d = 3$ the result is subtracted from an enclosure of~\eqref{eq:watson}.
+Each enclosure is stored as a pair of exact dyadic numbers.
+
+\section{Certificates and the proof of Theorem~\ref{thm:main}}
+\label{sec:certificates}
+
+\subsection{Canonical forms and loop-weight files}
+\label{sec:weight-files}
+
+The group $H$ of Lemma~\ref{lem:symmetry} acts on sequences of vectors.
+The \emph{canonical image} of a sequence renumbers the axes in the order in which they first become nonzero along the sequence and makes each axis positive where it first becomes nonzero.
+For a state $(p_1, \dots, p_k)$ and for a sequence $(p_1, \dots, p_k, e)$, at most one new axis becomes nonzero at each entry, since $p_1$ and $e$ are unit vectors and consecutive $p_i$ differ in one coordinate; so the canonical image is well defined and two sequences have the same canonical image exactly when they lie in the same $H$-orbit.
+
+For every canonical state $s$ and every $e \in \cU \setminus s$, the script \texttt{weights.py} takes the canonical image $(P, e')$ of $(p_1, \dots, p_k, e)$, evaluates the formula of Proposition~\ref{prop:schur-woodbury} for $w(P, e')$ in Arb ball arithmetic at $128$-bit precision with the Green function enclosures of Section~\ref{sec:green}, and writes the integer $N = \lceil 2^{64}\, u \rceil$, where $u$ is the upper endpoint of the resulting ball.
+Since every ball contains the exact value, $\bar w(P, e') := N/2^{64} \ge w(P, e')$.
+The successful Arb solves certify that the two matrices inverted in Proposition~\ref{prop:schur-woodbury} are invertible at $z = z_d$ for every matrix in the input balls, in particular for the exact values.
+The numbers of pairs $(P, e')$ are listed in Table~\ref{tab:certificates}.
+
+\subsection{Certificates}
+
+A certificate for given $(d, k, q)$, with $q \ge 2$ an integer, consists of a positive integer $v(s)$ for each canonical state $s$, a positive rational $\lambda$, and a rational $\mu_{\mathrm{lower}}$.
+The script \texttt{certificate.py} finds them as follows; none of these steps needs to be trusted.
+It builds the matrix $\bar M_q$ (with the stored weights $\bar w$) lumped over $H$-orbits in floating point, runs a power iteration on $(\bar M_q + rI)/2$, with $r$ the current Collatz--Wielandt ratio $\max_s (\bar M_q v)(s)/v(s)$, and keeps the vector with the smallest ratio, converts this vector to positive integers at scale $2^{50}$, computes $\lambda := \max_s (\bar M_q v)(s)/v(s)$ exactly in rational arithmetic, and takes for $\mu_{\mathrm{lower}}$ the largest multiple of $10^{-7}$ with $\mu_{\mathrm{lower}}^{\,q - 1} \lambda \le (2d - 1)^q$.
+The exponent $q$ is the best value found in a coarse scan over $12 \le q \le 16$ for $d = 3$, $28 \le q \le 60$ for $d = 4$, $45 \le q \le 90$ for $d = 5$, and $60 \le q \le 120$ for $d = 6$.
+
+\begin{table}[!htb]
+\centering
+\small
+\caption{The four certificates. States and weights are counted up to the symmetry group $H$ of order $2^d d!$. The value of $\lambda$ is an exact rational with a denominator of $944$ to $4{,}845$ bits and is shown rounded. Each bound is an exact rational $m/10^7$.}
+\label{tab:certificates}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$d$ & $k$ & $q$ & States & Weights & $\lambda$ & $\mu_{\mathrm{lower}}$ \\
+\midrule
+$3$ & $9$ & $14$ & $39{,}640$ & $186{,}296$ & $13.4294236\ldots$ & $4.6340774$ \\
+$4$ & $8$ & $31$ & $19{,}989$ & $126{,}348$ & $19.8282506\ldots$ & $6.7612214$ \\
+$5$ & $8$ & $54$ & $24{,}936$ & $181{,}956$ & $23.9483541\ldots$ & $8.8353348$ \\
+$6$ & $8$ & $75$ & $25{,}722$ & $195{,}511$ & $25.2584908\ldots$ & $10.8771247$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exact verification}
+
+The script \texttt{verify.py} uses only the Python standard library and integer arithmetic.
+Given a weight file and a certificate, it:
+\begin{enumerate}
+\item checks that $d \ge 3$, $k \ge 1$ and $q \ge 2$ are integers, that $\lambda$ is a pair of positive integers, and that $\mu_{\mathrm{lower}}$ is an exact positive rational;
+\item reads the weights as integers $N$ with $\bar w = N/2^{64}$, and rejects a weight below $1$ or two weights for the same pair;
+\item enumerates all canonical states from scratch and checks that the certificate has a positive integer entry for each of them and no other entries;
+\item for every canonical state $s$ and every $e \in \cU \setminus s$, finds the weight of the canonical image of $(s, e)$ and the canonical image $t$ of $s \cdot e$, and checks
+\[
+\sum_{e \in \cU \setminus s} N_{s, e}^{\,q}\, v(t_{s, e}) \cdot \mathrm{den}(\lambda) \le \mathrm{num}(\lambda) \cdot 2^{64q}\, v(s),
+\]
+which is $(\bar M_q v)(s) \le \lambda v(s)$;
+\item checks that every weight in the file is used;
+\item checks $\mu_{\mathrm{lower}}^{\,q - 1} \lambda \le (2d - 1)^q$ in rational arithmetic.
+\end{enumerate}
+It prints \texttt{CERTIFIED} and the bound, or \texttt{REFUTED} with the first failing check, in which case it exits with status~$1$.
+For the four certificates of Table~\ref{tab:certificates} it prints \texttt{CERTIFIED} with the exact bounds $23170387/5000000$, $33806107/5000000$, $22088337/2500000$ and $108771247/10000000$; each run takes between $6$ and $15$ seconds on one core.
+Replacing $\mu_{\mathrm{lower}}$ by $\mu_{\mathrm{lower}} + 10^{-7}$ (option \texttt{-{}-mu}) makes the last check fail in all four cases.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $d \in \{3, 4, 5, 6\}$ and the corresponding $(k, q)$ of Table~\ref{tab:certificates}.
+Extend $\bar w$ from canonical pairs to all pairs $(s, e)$ with $s \in \cS_k$ and $e \in \cU \setminus s$ by $\bar w(s, e) := \bar w(\text{canonical image of } (s, e))$, and $v$ from canonical states to all states in the same way.
+Both extensions are $H$-invariant, and $\bar w(s, e) \ge w(s, e)$ by Section~\ref{sec:weight-files} and Lemma~\ref{lem:symmetry}.
+Let $\bar M_q$ be $M_q$ with $w$ replaced by $\bar w$.
+The run of \texttt{verify.py} establishes $(\bar M_q v)(s) \le \lambda v(s)$ at every canonical state, hence at every state by Lemma~\ref{lem:symmetry}.
+Since $M_q \le \bar M_q$ entrywise and $v > 0$, also $M_q v \le \lambda v$.
+Theorem~\ref{thm:criterion} gives $\mu_d^{\,q - 1} \ge (2d - 1)^q / \lambda \ge \mu_{\mathrm{lower}}^{\,q - 1}$, and $\mu_d \ge \mu_{\mathrm{lower}}$ follows because $q - 1 > 0$.
+\end{proof}
+
+\subsection{Consistency checks}
+\label{sec:checks}
+
+The following checks, run by \texttt{checks.py}, do not enter the proof.
+\begin{enumerate}
+\item The Green function enclosures are consistent with $G(x) = [x = 0] + \frac{1}{2d}\sum_{e \in \cU} G(x + e)$ at every site of the table whose neighbours all lie in the table: $314$, $431$, $628$ and $797$ sites for $d = 3, 4, 5, 6$.
+\item For $k = 1, \dots, 4$ the bound $(2d - 1)/\max w$, computed from the same Green function tables and the same loop-weight code, agrees with all printed digits of the rows $(\tilde 2; k)$ of~\cite[Table~2]{hss1993}, as shown in Table~\ref{tab:hss-table2}; both ends of each enclosure truncate to the printed six decimals.
+\end{enumerate}
+The second check tests the loop-weight formula of Section~\ref{sec:weights} against an independent computation.
+The weight files also isolate the effect of the new criterion.
+At the $k$ of the certificates ($9$ for $d = 3$, $8$ otherwise), the stored upper bounds give $(2d - 1)/\max \bar w = 4.565682\ldots$, $6.739516\ldots$, $8.827427\ldots$ and $10.873631\ldots$ for $d = 3, 4, 5, 6$, all below the bounds of HSS in Table~\ref{tab:main}.
+So a larger $k$ alone, with the maximum weight, does not improve on HSS; Theorem~\ref{thm:criterion} with the same weights does.
+
+\begin{table}[!htb]
+\centering
+\small
+\caption{The bound $(2d - 1)/\max w$ for $k = 1, \dots, 4$, truncated to six decimals. All $16$ values coincide with the rows $(\tilde 2; k)$ of~\cite[Table~2]{hss1993}.}
+\label{tab:hss-table2}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$d$ & $k = 1$ & $k = 2$ & $k = 3$ & $k = 4$ \\
+\midrule
+$3$ & $4.539419$  & $4.552467$  & $4.557994$  & $4.560903$ \\
+$4$ & $6.737460$  & $6.738907$  & $6.739273$  & $6.739404$ \\
+$5$ & $8.827159$  & $8.827387$  & $8.827417$  & $8.827424$ \\
+$6$ & $10.873577$ & $10.873627$ & $10.873630$ & $10.873631$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Verification, reproducibility, and AI disclosure}
+\label{sec:verification}
+
+\subsection{Files and commands}
+
+The five scripts (\texttt{green.py}, \texttt{weights.py}, \texttt{certificate.py}, \texttt{verify.py}, \texttt{checks.py}) and the data files accompany this paper as ancillary files.
+The data files are, with \texttt{D}, \texttt{R}, \texttt{K} and \texttt{Q} standing for $d$, $R$, $k$ and $q$:
+\begin{itemize}
+\item \texttt{green-dD-rR.json}, the Green function enclosures as exact dyadic endpoints;
+\item \texttt{weights-dD-kK.txt.xz}, the upper bounds $N/2^{64}$ for the loop weights, one per orbit of pairs;
+\item \texttt{certificate-dD-kK-qQ.json.xz}, the certificates.
+\end{itemize}
+With Python~3.10 or later and the data files in a subdirectory \texttt{data}, the certificates are checked by
+\begin{verbatim}
+python3 verify.py data/weights-d3-k9.txt.xz data/certificate-d3-k9-q14.json.xz
+python3 verify.py data/weights-d4-k8.txt.xz data/certificate-d4-k8-q31.json.xz
+python3 verify.py data/weights-d5-k8.txt.xz data/certificate-d5-k8-q54.json.xz
+python3 verify.py data/weights-d6-k8.txt.xz data/certificate-d6-k8-q75.json.xz
+\end{verbatim}
+Each prints \texttt{CERTIFIED} and the bound. As a negative control, appending \texttt{-{}-mu 6.7612215} to the second command makes it print \texttt{REFUTED} and exit with status~$1$.
+Rebuilding the data for dimension \texttt{D} needs \texttt{python-flint}~$0.9.0$, \texttt{numpy} and \texttt{scipy}:
+\begin{verbatim}
+python3 green.py D R green-dD-rR.json
+python3 weights.py green-dD-rR.json D K weights-dD-kK.txt
+python3 certificate.py weights-dD-kK.txt D K Q certificate-dD-kK-qQ.json
+python3 verify.py weights-dD-kK.txt certificate-dD-kK-qQ.json
+python3 checks.py green-dD-rR.json D
+\end{verbatim}
+On Linux x86-64 with \texttt{python-flint} $0.9.0$, the rebuilt Green function tables and loop-weight files agree byte for byte with the distributed ones.
+The script \texttt{green.py} takes a few minutes; \texttt{weights.py} takes about $20$ minutes for $d = 3, 4$ and about two hours for $d = 6$ on one core, and it can split its work into independent blocks whose outputs are concatenated.
+
+\subsection{Trust boundary}
+
+\begin{enumerate}
+\item \emph{Analytic part.} Theorem~\ref{thm:criterion}, Proposition~\ref{prop:schur-woodbury}, Lemma~\ref{lem:bessel}, Corollary~\ref{cor:tail-high} and Proposition~\ref{prop:tail-three} are proved in this paper; the closed form~\eqref{eq:watson} is taken from~\cite{zucker2011}.
+\item \emph{Loop weights.} That each stored $\bar w$ is an upper bound for the true weight depends on \texttt{green.py} and \texttt{weights.py} and on the correctness of Arb's ball arithmetic, Bessel and Gamma functions, rigorous integration and linear solves~\cite{johansson2017}.
+\item \emph{Certificate.} Given the weights, the inequality $M_q v \le \lambda v$ and the final bound are checked by \texttt{verify.py} (about $150$ lines, standard library only) in exact integer arithmetic. It enumerates the states itself and takes nothing from \texttt{certificate.py} except the parameters $d$, $k$, $q$, the vector $v$ and the numbers $\lambda$ and $\mu_{\mathrm{lower}}$. It checks that each weight is at least $1$ but cannot tell whether a weight is a true upper bound.
+\item \emph{Formalization.} The proof is a computer-assisted proof with Arb interval arithmetic and exact rational certificates. It is not formalized in Lean or another interactive theorem prover.
+\end{enumerate}
+
+\subsection{AI assistance disclosure}
+
+In accordance with Hexagon's transparency norms, we record the role of AI tools in this work.
+The human contributor directed the research program, approved the release scope, and takes responsibility for the submission.
+AI coding and reasoning agents (Claude Opus~5.5) assisted in developing the H{\"o}lder transfer-matrix criterion, extending the computation from $d = 3$ to $d = 4, 5, 6$, implementing the Green function, loop-weight, certificate, verification and consistency-check scripts, running the computations and the literature search, and drafting this manuscript.
+No independent human peer review has been performed yet.
+Every numerical claim in Theorem~\ref{thm:main} and Tables~\ref{tab:certificates} and~\ref{tab:hss-table2} is checked by the deterministic scripts listed above.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
