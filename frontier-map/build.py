@@ -2363,22 +2363,13 @@ def build_external_collections(
     if hexagon_works is None:
         if want_live:
             hex_res = fetch_hexagon_works()
-            if hex_res.status in ("ok", "fallback_ok"):
-                hexagon_works = hex_res.items
-                if venue_health_out is not None:
-                    venue_health_out["hexagon_works"] = {
-                        "status": hex_res.status,
-                        "backend": hex_res.backend,
-                        "error": hex_res.error,
-                    }
-            else:
-                hexagon_works = ()
-                if venue_health_out is not None:
-                    venue_health_out["hexagon_works"] = {
-                        "status": hex_res.status,
-                        "backend": hex_res.backend,
-                        "error": hex_res.error,
-                    }
+            hexagon_works = hex_res.items
+            if venue_health_out is not None:
+                venue_health_out["hexagon_works"] = {
+                    "status": hex_res.status,
+                    "backend": hex_res.backend,
+                    "error": hex_res.error,
+                }
         else:
             hexagon_works = ()
 

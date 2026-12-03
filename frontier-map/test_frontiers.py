@@ -5,10 +5,12 @@ import csv
 import dataclasses
 import datetime
 import json
+import re
 import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
 
 import atlas
 import build
@@ -49,7 +51,31 @@ def _sample_curated_row(**overrides: str) -> dict[str, str]:
     return base
 
 
+class FrontierMapStructureTests(unittest.TestCase):
+    def test_internal_names_describe_content_without_serial_versions(self):
+        serial = re.compile(r"[:_-]v[12](?!\d)", re.I)
+        external = re.compile(
+            r"https?://[^\s\"'<>\[\]{}]+"
+            r"|\b(?:arxiv:|hexagon:)?\d{4}\.\d{4,5}[:_-]?v\d+\b"
+            r"|\bPALOMAR-\d{4}-\d{2}-\d{2}-\d+[:_-]?v\d+\b",
+            re.I,
+        )
+        violations = [
+            f"{path.name}:{line_number}: {line.strip()}"
+            for path in sorted(HERE.glob("*.py"))
+            for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+            if serial.search(external.sub("", line))
+        ]
+        self.assertEqual(violations, [], "Use content-based names for internal versions:\n" + "\n".join(violations))
+
+
 class CuratedSchemaTests(unittest.TestCase):
+    def test_watch_queries_keep_semicolons_inside_quotes(self):
+        self.assertEqual(
+            frontiers.parse_semicolon_tokens('"Zarankiewicz" "K_{3,3}" exact; "z(23, 24; 3, 3)"'),
+            ('"Zarankiewicz" "K_{3,3}" exact', '"z(23, 24; 3, 3)"'),
+        )
+
     def test_load_curated_problems_validates_strict_schema_and_enums(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "curated.csv"
@@ -360,6 +386,56 @@ class CuratedSchemaTests(unittest.TestCase):
 
 
 class UnifiedProblemsAndDriftTests(unittest.TestCase):
+    def test_live_drift_reads_hexagon_feed_once_and_applies_each_problems_date(self):
+        with TemporaryDirectory() as tmp:
+            curated = Path(tmp) / "curated.csv"
+            _write_curated(curated, [
+                _sample_curated_row(id="new-evidence", watch_query='"Szekeres conjecture"; "related result"'),
+                _sample_curated_row(id="already-known", watch_query='"Szekeres conjecture"', evidence_date="2026-12-02"),
+                _sample_curated_row(id="settled-demo", watch_query='"settled result"', status="settled"),
+            ])
+            entries = frontiers.load_curated_problems(curated)
+
+        fetched_at = "2026-12-03T08:00:00Z"
+        recent = venues.VenueFetchResult("ok", "fixture", [], fetched_at="2026-12-03T11:00:00Z")
+        hit = {
+            "venue": "hexagon", "title": "A proof of the Szekeres conjecture", "date": "2026-12-02",
+            "url": "https://hexagonmath.org/abs/2612.00001",
+        }
+        hexagon = venues.VenueFetchResult("ok", "hexagon", [
+            dict(hit, problem_id="new-evidence"), dict(hit, problem_id="already-known"),
+        ], fetched_at=fetched_at)
+        health = {}
+        with (
+            mock.patch.object(frontiers, "_venues_fetch_hexagon_drift_feed", return_value=hexagon) as feed,
+            mock.patch.object(frontiers, "_venues_fetch_openalex_or_crossref_drift", return_value=recent),
+            mock.patch.object(frontiers, "_venues_fetch_arxiv_drift", return_value=recent),
+            mock.patch.object(frontiers, "_venues_fetch_palomar_drift", return_value=recent),
+            mock.patch.object(frontiers, "_venues_fetch_datacite_registered_window", return_value=recent),
+            mock.patch.object(frontiers, "_venues_fetch_fc_open_prs", return_value=recent),
+        ):
+            now = datetime.datetime(2026, 12, 3, 12, tzinfo=datetime.timezone.utc)
+            drift = frontiers.check_curated_drift(entries, run_live=True, venue_health_out=health, now=now)
+
+        feed.assert_called_once_with([
+            ("new-evidence", '"Szekeres conjecture"'), ("new-evidence", '"related result"'),
+            ("already-known", '"Szekeres conjecture"'),
+        ])
+        self.assertEqual(drift["new-evidence"]["drift"], "moved")
+        self.assertIn(hit["url"], drift["new-evidence"]["drift_note"])
+        self.assertEqual(drift["already-known"]["drift"], "current")
+        self.assertEqual(drift["already-known"]["drift_checked_at"], fetched_at)
+        self.assertEqual(health["drift_hexagon"], {"status": "ok", "backend": "hexagon", "error": ""})
+
+        limited_feed = dataclasses.replace(hexagon, complete=False, error="Catalog limit reached")
+        partial = frontiers.check_curated_drift(
+            entries, run_live=True, openalex_fetcher=lambda *_: recent, hexagon_feed_fetcher=lambda _: limited_feed,
+            venue_health_out=health, now=now,
+        )
+        self.assertEqual(partial["new-evidence"]["drift"], "moved")
+        self.assertEqual(partial["already-known"]["drift"], "unchecked")
+        self.assertEqual(health["drift_hexagon"]["status"], "error")
+
     def test_missed_drift_recall_matches_all_dois_in_the_note_and_ignores_curated_sources(self):
         with TemporaryDirectory() as tmp:
             missed_path = Path(tmp) / "missed-cases.csv"

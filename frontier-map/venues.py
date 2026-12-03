@@ -5,6 +5,7 @@ import base64
 import collections
 import dataclasses
 import datetime
+from email.utils import parsedate_to_datetime
 import gzip
 import hashlib
 import html
@@ -263,7 +264,13 @@ _ASCII_DIACRITIC_RE = re.compile(
     re.I,
 )
 OPENALEX_RATE_LIMIT_BACKOFF_SECONDS = 300.0
+OPENALEX_REQUEST_PAUSE_SECONDS = 0.1
+CROSSREF_REQUEST_PAUSE_SECONDS = 1.05
+CROSSREF_RATE_LIMIT_BACKOFF_SECONDS = 2.0
+CROSSREF_MAX_RETRY_AFTER_SECONDS = 60.0
+HEXAGON_SEARCH_MAX_BYTES = 45
 _OPENALEX_BACKOFF_UNTIL = 0.0
+_CROSSREF_BACKOFF_UNTIL = 0.0
 _SELF_ZENODO_DOI_RE = re.compile(
     rf"(?:10\.5281/zenodo\.|zenodo\.org/records?/){re.escape(TRUTH_MINES_ZENODO_CONCEPT_ID)}(?![0-9])",
     re.I,
@@ -1218,7 +1225,7 @@ def fetch_zenodo_drift(
         return VenueFetchResult(status="ok", backend="zenodo", items=[], error="")
 
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
-    cache_prefix = "zenodo_drift:v2" if _expand_diacritic_variant(cleaned) else "zenodo_drift"
+    cache_prefix = "zenodo_drift:diacritic" if _expand_diacritic_variant(cleaned) else "zenodo_drift"
     cache_key = f"{cache_prefix}:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "zenodo_drift", cache_key, CACHE_TTL_24H)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list) and cached.get("items"):
@@ -1527,7 +1534,7 @@ def fetch_hexagon_drift(
         return VenueFetchResult(status="ok", backend="hexagon", items=[], error="")
 
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
-    cache_prefix = "hexagon_drift:v2" if _expand_diacritic_variant(cleaned) else "hexagon_drift"
+    cache_prefix = "hexagon_drift:diacritic" if _expand_diacritic_variant(cleaned) else "hexagon_drift"
     cache_key = f"{cache_prefix}:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "hexagon_drift", cache_key, CACHE_TTL_24H)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list) and cached["items"]:
@@ -1539,7 +1546,8 @@ def fetch_hexagon_drift(
             fetched_at=str(cached.get("_fetched_at") or ""),
         )
 
-    search_term = cleaned.replace('"', "").strip()
+    search_term = cleaned.replace('"', "").strip().encode("utf-8")[:HEXAGON_SEARCH_MAX_BYTES]
+    search_term = search_term.decode("utf-8", errors="ignore").rstrip()
     url = f"{HEXAGON_WORKS_URL}?{urllib.parse.urlencode({'q': search_term, 'limit': '10'})}"
     headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
     try:
@@ -1643,7 +1651,7 @@ def fetch_palomar_drift(
         return VenueFetchResult(status="ok", backend="palomar", items=[], error="")
 
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
-    cache_key = f"palomar_drift:v1:{cleaned.lower()}:{latest_date}"
+    cache_key = f"palomar_drift:entries:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "palomar_drift", cache_key, CACHE_TTL_24H)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list) and cached["items"]:
         return VenueFetchResult(
@@ -1804,6 +1812,21 @@ def parse_crossref_works_items(
     return hits
 
 
+def _retry_after_seconds(response: HttpResponse, default: float, maximum: float) -> float:
+    value = next((value for key, value in response.headers.items() if key.lower() == "retry-after"), "")
+    try:
+        delay = float(int(value))
+    except (ValueError, OverflowError):
+        try:
+            retry_at = parsedate_to_datetime(value)
+            if retry_at.tzinfo is None:
+                retry_at = retry_at.replace(tzinfo=datetime.timezone.utc)
+            delay = retry_at.timestamp() - time.time()
+        except (ValueError, OverflowError):
+            delay = default
+    return max(1.0, min(delay, maximum))
+
+
 def fetch_openalex_or_crossref_drift(
     query: str,
     latest_date: str,
@@ -1814,13 +1837,13 @@ def fetch_openalex_or_crossref_drift(
     timeout: int = 20,
 ) -> VenueFetchResult:
     """Query OpenAlex Works API, automatically falling back to Crossref REST API on HTTP 429/error."""
-    global _OPENALEX_BACKOFF_UNTIL
+    global _OPENALEX_BACKOFF_UNTIL, _CROSSREF_BACKOFF_UNTIL
     cleaned = _clean_text(query)
     if not cleaned:
         return VenueFetchResult(status="ok", backend="openalex", items=[], error="")
 
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
-    cache_prefix = "openalex_drift:v2" if _expand_diacritic_variant(cleaned) else "openalex_drift"
+    cache_prefix = "openalex_drift:diacritic" if _expand_diacritic_variant(cleaned) else "openalex_drift"
     cache_key = f"{cache_prefix}:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "openalex_drift", cache_key, CACHE_TTL_24H)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list) and cached["items"]:
@@ -1832,7 +1855,8 @@ def fetch_openalex_or_crossref_drift(
             fetched_at=str(cached.get("_fetched_at") or ""),
         )
 
-    resolved_key = api_key if api_key is not None else os.environ.get("OPENALEX_API_KEY", "").strip()
+    resolved_key = (api_key if api_key is not None else os.environ.get("OPENALEX_API_KEY", "")).strip()
+    live_http = http_get is None
     oa_params = {
         "search": cleaned,
         "filter": f"from_publication_date:{latest_date}",
@@ -1846,11 +1870,13 @@ def fetch_openalex_or_crossref_drift(
     headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
     oa_error = ""
     oa_rate_limited = False
-    if http_get is None and time.monotonic() < _OPENALEX_BACKOFF_UNTIL:
+    if live_http and time.monotonic() < _OPENALEX_BACKOFF_UNTIL:
         oa_rate_limited = True
         oa_error = "OpenAlex HTTP 429 (backoff)"
     else:
         try:
+            if live_http and resolved_key:
+                time.sleep(OPENALEX_REQUEST_PAUSE_SECONDS)
             resp = _call_http(http_get, oa_url, headers, timeout)
             if resp.status == 200:
                 items = parse_openalex_works_items(json.loads(resp.body))
@@ -1863,11 +1889,14 @@ def fetch_openalex_or_crossref_drift(
                     )
                 return VenueFetchResult(status="ok", backend="openalex", items=items, error="", fetched_at=_utc_now_iso())
             oa_rate_limited = resp.status == 429
-            if oa_rate_limited and http_get is None:
-                _OPENALEX_BACKOFF_UNTIL = time.monotonic() + OPENALEX_RATE_LIMIT_BACKOFF_SECONDS
+            if oa_rate_limited and live_http:
+                delay = _retry_after_seconds(
+                    resp, OPENALEX_RATE_LIMIT_BACKOFF_SECONDS, OPENALEX_RATE_LIMIT_BACKOFF_SECONDS,
+                )
+                _OPENALEX_BACKOFF_UNTIL = time.monotonic() + delay
             oa_error = f"OpenAlex HTTP {resp.status}"
         except Exception as exc:
-            oa_error = f"OpenAlex error: {exc}"
+            oa_error = f"OpenAlex error ({type(exc).__name__})"
 
     # Crossref REST API fallback
     cr_query = cleaned.replace('"', "").strip()
@@ -1878,7 +1907,18 @@ def fetch_openalex_or_crossref_drift(
     }
     cr_url = f"{CROSSREF_WORKS_URL}?{urllib.parse.urlencode(cr_params)}"
     try:
+        if live_http:
+            time.sleep(max(CROSSREF_REQUEST_PAUSE_SECONDS, _CROSSREF_BACKOFF_UNTIL - time.monotonic()))
         cr_resp = _call_http(http_get, cr_url, headers, timeout)
+        if cr_resp.status == 429:
+            if live_http:
+                time.sleep(_retry_after_seconds(
+                    cr_resp, CROSSREF_RATE_LIMIT_BACKOFF_SECONDS, CROSSREF_MAX_RETRY_AFTER_SECONDS,
+                ))
+            cr_resp = _call_http(http_get, cr_url, headers, timeout)
+            if cr_resp.status == 429 and live_http:
+                delay = _retry_after_seconds(cr_resp, CROSSREF_RATE_LIMIT_BACKOFF_SECONDS, CROSSREF_MAX_RETRY_AFTER_SECONDS)
+                _CROSSREF_BACKOFF_UNTIL = time.monotonic() + delay
         if cr_resp.status == 200:
             items = parse_crossref_works_items(json.loads(cr_resp.body), query=cleaned)
             if items:
@@ -1909,60 +1949,64 @@ def fetch_hexagon_works(
     cache_dir: Path | None | object = _DEFAULT_CACHE,
     timeout: int = 20,
 ) -> VenueFetchResult:
-    """Paginate HexagonMath works via cursor pagination up to max_works, with 24h local cache."""
+    """Paginate HexagonMath works up to max_works, reporting whether the catalog was exhausted."""
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
     cache_key = f"hexagon_works:{max_works}:{page_size}"
     cached = read_venue_cache(resolved_cache, "hexagon_works", cache_key, CACHE_TTL_24H)
-    if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list) and cached["items"]:
         return VenueFetchResult(
             status=cached.get("status", "ok"),
             backend="hexagon",
             items=cached["items"],
             error=str(cached.get("error") or ""),
+            fetched_at=str(cached.get("_fetched_at") or ""),
+            complete=bool(cached.get("complete", False)),
         )
 
     headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
     works_out: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
-    cursor: str | None = None
-    max_pages = max(1, (max(1, int(max_works)) + max(1, int(page_size)) - 1) // max(1, int(page_size)))
+    seen_cursors: set[str] = set()
+    cursor = ""
+    page_size = max(1, min(int(page_size), 100))
+    max_pages = max(1, (int(max_works) + page_size - 1) // page_size)
     reported_total: int | None = None
+    fetched_at = ""
+    complete = False
 
     for _ in range(max_pages):
-        params: dict[str, str] = {"limit": str(max(1, min(int(page_size), 100)))}
+        params: dict[str, str] = {"limit": str(page_size)}
         if cursor:
             params["cursor"] = cursor
         url = f"{HEXAGON_WORKS_URL}?{urllib.parse.urlencode(params)}"
         try:
             resp = _call_http(http_get, url, headers, timeout)
         except Exception as exc:
-            if works_out:
-                break
-            return VenueFetchResult(status="error", backend="hexagon", items=[], error=f"HexagonMath error: {exc}")
+            return VenueFetchResult("error", "hexagon", works_out, f"HexagonMath error: {exc}", fetched_at, complete=False)
         if resp.status != 200:
-            if works_out:
-                break
             return VenueFetchResult(
-                status=_status_for_http(resp.status),
-                backend="hexagon",
-                items=[],
-                error=f"HexagonMath HTTP {resp.status}",
+                _status_for_http(resp.status), "hexagon", works_out, f"HexagonMath HTTP {resp.status}",
+                fetched_at, complete=False,
             )
         try:
             payload = json.loads(resp.body)
         except json.JSONDecodeError as exc:
-            if works_out:
-                break
-            return VenueFetchResult(status="error", backend="hexagon", items=[], error=f"HexagonMath JSON error: {exc}")
+            return VenueFetchResult("error", "hexagon", works_out, f"HexagonMath JSON error: {exc}", fetched_at, complete=False)
 
         raw_works = payload.get("works") if isinstance(payload, Mapping) else None
-        if not isinstance(raw_works, list) or not raw_works:
-            break
-        page_info = payload.get("page") if isinstance(payload, Mapping) else {}
+        if not isinstance(raw_works, list):
+            return VenueFetchResult("error", "hexagon", works_out, "HexagonMath response missing works", fetched_at, complete=False)
+        fetched_at = fetched_at or _utc_now_iso()
+        page_info = payload.get("page")
+        has_more = isinstance(page_info, Mapping) and bool(page_info.get("has_more"))
+        complete = not has_more
         if isinstance(page_info, Mapping) and reported_total is None and isinstance(page_info.get("total"), int):
             reported_total = int(page_info["total"])
 
         for raw_work in raw_works:
+            if max_works and len(works_out) >= max_works:
+                complete = False
+                break
             if not isinstance(raw_work, Mapping):
                 continue
             norm = _normalize_hexagon_work(raw_work)
@@ -1972,22 +2016,49 @@ def fetch_hexagon_works(
             if reported_total is not None:
                 norm["registry_total"] = reported_total
             works_out.append(norm)
-            if max_works and len(works_out) >= max_works:
-                break
 
-        if max_works and len(works_out) >= max_works:
+        if not has_more or (max_works and len(works_out) >= max_works):
             break
-        if not isinstance(page_info, Mapping) or not page_info.get("has_more") or not page_info.get("next_cursor"):
-            break
-        cursor = str(page_info["next_cursor"])
+        cursor = str(page_info.get("next_cursor") or "")
+        if not cursor or cursor in seen_cursors:
+            return VenueFetchResult(
+                "error", "hexagon", works_out, "HexagonMath response missing a new cursor", fetched_at, complete=False,
+            )
+        seen_cursors.add(cursor)
 
-    write_venue_cache(
-        resolved_cache,
-        "hexagon_works",
-        cache_key,
-        {"status": "ok", "backend": "hexagon", "items": works_out, "error": ""},
-    )
-    return VenueFetchResult(status="ok", backend="hexagon", items=works_out, error="")
+    error = "" if complete else "HexagonMath catalog limit reached before the last page"
+    if works_out:
+        write_venue_cache(
+            resolved_cache, "hexagon_works", cache_key,
+            {"status": "ok", "backend": "hexagon", "items": works_out, "error": error,
+             "complete": complete, "_fetched_at": fetched_at},
+        )
+    return VenueFetchResult("ok", "hexagon", works_out, error, fetched_at, complete=complete)
+
+
+def fetch_hexagon_drift_feed(
+    queries: Sequence[tuple[str, str]],
+    *,
+    max_works: int = 10_000,
+    http_get: HttpCallable | None = None,
+    timeout: int = 20,
+) -> VenueFetchResult:
+    """Fetch the catalog once and match all curated watch queries against each work."""
+    compiled = [(problem_id, _compile_local_query(query)) for problem_id, query in dict.fromkeys(queries) if query]
+    if not compiled:
+        return VenueFetchResult("ok", "hexagon", [])
+
+    catalog = fetch_hexagon_works(max_works=max_works, http_get=http_get, cache_dir=None, timeout=timeout)
+    items = []
+    for work in catalog.items:
+        text = _fold_title_text(" ".join(work[field] for field in ("title", "abstract", "comments")))
+        for problem_id in dict.fromkeys(problem_id for problem_id, query in compiled if query.matches_text(text)):
+            items.append({
+                "venue": "hexagon", "problem_id": problem_id, "title": work["title"],
+                "url": work["url"], "date": work["date"], "extra_urls": work["extra_urls"],
+                "checked_at": catalog.fetched_at,
+            })
+    return dataclasses.replace(catalog, items=items)
 
 
 class _AimplHTMLParser(HTMLParser):
@@ -2074,7 +2145,7 @@ def fetch_aimpl_lists(
 ) -> VenueFetchResult:
     """Fetch and parse AIM Problem Lists index (plain HTTP, cached 7 days)."""
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
-    cache_key = "aimpl_index_v1"
+    cache_key = "aimpl_index:problem_lists"
     cached = read_venue_cache(resolved_cache, "aimpl", cache_key, CACHE_TTL_7D)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list):
         return VenueFetchResult(
@@ -2454,13 +2525,14 @@ def parse_formal_conjectures_open_prs(
 def fetch_formal_conjectures_open_prs(
     *,
     gh_runner: Callable[..., Any] | None = None,
+    token: str | None = None,
     cache_dir: Path | None | object = _DEFAULT_CACHE,
     max_pages: int = 8,
     timeout: int = 20,
 ) -> VenueFetchResult:
-    """Fetch recent open PRs from google-deepmind/formal-conjectures via gh GraphQL with 24h cache."""
+    """Fetch recent open PRs from google-deepmind/formal-conjectures with a 24h cache."""
     resolved_cache = _resolve_cache_dir(cache_dir, gh_runner)
-    cache_key = f"fc_open_prs:v1:pages={max_pages}"
+    cache_key = f"fc_open_prs:graphql:pages={max_pages}"
     cached = read_venue_cache(resolved_cache, "fc_open_prs", cache_key, CACHE_TTL_24H)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list):
         return VenueFetchResult(
@@ -2470,37 +2542,74 @@ def fetch_formal_conjectures_open_prs(
             error=str(cached.get("error") or ""),
         )
 
+    github_token = (
+        (token or "").strip()
+        or os.environ.get("GITHUB_TOKEN", "").strip()
+        or os.environ.get("GH_TOKEN", "").strip()
+    )
+    use_http = gh_runner is None and bool(github_token)
     runner = gh_runner if gh_runner is not None else subprocess.run
     pages: list[dict[str, Any]] = []
     cursor: str | None = None
+    seen_cursors: set[str] = set()
     try:
         for _ in range(max(1, max_pages)):
-            cmd = ["gh", "api", "graphql", "-f", f"query={FORMAL_CONJECTURES_OPEN_PRS_QUERY}"]
-            if cursor:
-                cmd += ["-f", f"cursor={cursor}"]
-            proc = runner(cmd, check=True, capture_output=True, text=True, timeout=timeout)
-            payload = json.loads(str(proc.stdout or "{}"))
+            if use_http:
+                body = {"query": FORMAL_CONJECTURES_OPEN_PRS_QUERY, "variables": {"cursor": cursor}}
+                request = urllib.request.Request(
+                    "https://api.github.com/graphql",
+                    data=json.dumps(body).encode("utf-8"),
+                    headers={
+                        "Accept": "application/json",
+                        "Content-Type": "application/json",
+                        "User-Agent": USER_AGENT,
+                    },
+                    method="POST",
+                )
+                request.add_unredirected_header("Authorization", f"Bearer {github_token}")
+                with urllib.request.urlopen(request, timeout=timeout) as response:
+                    payload = json.load(response)
+            else:
+                cmd = ["gh", "api", "graphql", "-f", f"query={FORMAL_CONJECTURES_OPEN_PRS_QUERY}"]
+                if cursor:
+                    cmd += ["-f", f"cursor={cursor}"]
+                try:
+                    proc = runner(cmd, check=True, capture_output=True, text=True, timeout=timeout)
+                except FileNotFoundError:
+                    return VenueFetchResult(
+                        status="error",
+                        backend="github_graphql",
+                        items=[],
+                        error="formal-conjectures PR fetch error: gh CLI not installed and GITHUB_TOKEN/GH_TOKEN not set",
+                    )
+                payload = json.loads(str(proc.stdout or "{}"))
             if not isinstance(payload, dict) or payload.get("errors"):
                 err = payload.get("errors") if isinstance(payload, dict) else "invalid GraphQL payload"
-                return VenueFetchResult(
-                    status="error",
-                    backend="github_graphql",
-                    items=[],
-                    error=f"formal-conjectures PR GraphQL error: {err}",
-                )
+                raise ValueError(f"GraphQL error: {err}")
             pages.append(payload)
-            page_info = (
-                ((payload.get("data") or {}).get("repository") or {}).get("pullRequests") or {}
-            ).get("pageInfo") or {}
-            if not page_info.get("hasNextPage") or not page_info.get("endCursor"):
+            page_info = payload["data"]["repository"]["pullRequests"]["pageInfo"]
+            if not page_info["hasNextPage"]:
                 break
-            cursor = str(page_info["endCursor"])
+            cursor = page_info.get("endCursor")
+            if not isinstance(cursor, str) or not cursor or cursor in seen_cursors:
+                raise ValueError("invalid or repeated GraphQL pagination cursor")
+            seen_cursors.add(cursor)
+    except urllib.error.HTTPError as exc:
+        return VenueFetchResult(
+            status=_status_for_http(exc.code),
+            backend="github_graphql",
+            items=[],
+            error=f"formal-conjectures PR fetch error: GitHub HTTP {exc.code}",
+        )
     except Exception as exc:
+        error = str(exc)
+        if github_token:
+            error = error.replace(github_token, "[redacted]")
         return VenueFetchResult(
             status="error",
             backend="github_graphql",
             items=[],
-            error=f"formal-conjectures PR fetch error: {exc}",
+            error=f"formal-conjectures PR fetch error: {error}",
         )
 
     items = parse_formal_conjectures_open_prs(pages)

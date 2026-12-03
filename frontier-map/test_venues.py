@@ -1,11 +1,13 @@
 import base64
 import datetime
+from io import BytesIO
 import json
 import subprocess
 import urllib.parse
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
 
 import build
 import landscape
@@ -162,7 +164,7 @@ class ArxivOaiAndDataCiteTests(unittest.TestCase):
             (venues.fetch_openalex_or_crossref_drift, "openalex_drift", "openalex_drift",
              {"message": {"items": []}}, "api.crossref.org"),
             (venues.fetch_hexagon_drift, "hexagon_drift", "hexagon_drift", {"works": []}, None),
-            (venues.fetch_palomar_drift, "palomar_drift", "palomar_drift:v1", {"entries": []}, None),
+            (venues.fetch_palomar_drift, "palomar_drift", "palomar_drift:entries", {"entries": []}, None),
         )
         for fetch, namespace, key_prefix, payload, fallback in cases:
             with self.subTest(venue=namespace, fallback=fallback), TemporaryDirectory() as tmp:
@@ -567,6 +569,121 @@ class DriftVenueTests(unittest.TestCase):
         self.assertIn("https://arxiv.org/abs/2612.00188", item["extra_urls"])
         self.assertIn("https://doi.org/10.5281/zenodo.88888888", item["extra_urls"])
 
+    def test_hexagon_long_query_uses_bounded_search_and_full_local_match(self):
+        prefix = "Szekeres conjecture on geometric line arrangements"
+        query = f'"{prefix} with disjoint colour classes"'
+
+        def request(url, _headers, _timeout):
+            search_term, = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["q"]
+            if len(search_term.encode("utf-8")) > 45:
+                return venues.HttpResponse(400, '{"error":"q exceeds the database search-pattern limit"}')
+            self.assertTrue(prefix.startswith(search_term))
+            return json.dumps({"works": [
+                {"identifier": "2612.00001", "title": query.strip('"')},
+                {"identifier": "2612.00002", "title": f"{prefix} without a colouring"},
+            ]})
+
+        result = venues.fetch_hexagon_drift(query, "2026-11-01", http_get=request)
+        self.assertEqual(result.status, "ok")
+        self.assertEqual([item["title"] for item in result.items], [query.strip('"')])
+
+    def test_hexagon_drift_feed_matches_all_problems_across_cursor_pages(self):
+        queries = [("geometry", '"Lovasz conjecture"'), ("groups", '"Group algebra"'),
+                   ("geometry", '"line arrangements"')]
+        cursors = []
+
+        def request(url, _headers, _timeout):
+            params = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+            self.assertNotIn("q", params)
+            cursor = params.get("cursor", [None])[0]
+            cursors.append(cursor)
+            if cursor is None:
+                return json.dumps({
+                    "works": [{"identifier": "2612.00001", "title": "Group algebra conjecture", "arxivId": "2612.00003"}],
+                    "page": {"has_more": True, "next_cursor": "after-first"},
+                })
+            return json.dumps({
+                "works": [{"identifier": "2612.00002", "title": "The Lovász conjecture",
+                           "abstract": "A result for line arrangements.", "publishedAt": "2026-12-02"}],
+                "page": {"has_more": False},
+            })
+
+        result = venues.fetch_hexagon_drift_feed(queries, http_get=request)
+        self.assertEqual(cursors, [None, "after-first"])
+        self.assertEqual(result.status, "ok")
+        self.assertTrue(result.complete)
+        self.assertTrue(result.fetched_at)
+        self.assertEqual([(item["problem_id"], item["title"]) for item in result.items], [
+            ("groups", "Group algebra conjecture"), ("geometry", "The Lovász conjecture"),
+        ])
+        self.assertEqual(result.items[0]["extra_urls"], ["https://arxiv.org/abs/2612.00003"])
+        self.assertEqual(result.items[1]["date"], "2026-12-02")
+
+    def test_hexagon_drift_feed_keeps_hits_when_a_later_page_fails(self):
+        def request(url, _headers, _timeout):
+            if "cursor=" in url:
+                return venues.HttpResponse(503, "")
+            return json.dumps({
+                "works": [{"identifier": "2612.00001", "title": "Group algebra conjecture"}],
+                "page": {"has_more": True, "next_cursor": "after-first"},
+            })
+
+        result = venues.fetch_hexagon_drift_feed([("groups", '"Group algebra"')], http_get=request)
+        self.assertEqual(result.status, "error")
+        self.assertFalse(result.complete)
+        self.assertIn("503", result.error)
+        self.assertEqual([item["problem_id"] for item in result.items], ["groups"])
+
+    def test_openalex_uses_env_key_and_waits_for_retry_after_before_trying_again(self):
+        now = 100.0
+        openalex_calls = []
+        pauses = []
+
+        def request(url, _headers, _timeout):
+            if urllib.parse.urlsplit(url).hostname == "api.openalex.org":
+                params = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+                self.assertEqual(params["api_key"], ["fixture-key"])
+                openalex_calls.append(now)
+                if len(openalex_calls) == 1:
+                    return venues.HttpResponse(429, "", {"Retry-After": "4"})
+                return venues.HttpResponse(200, '{"results": []}')
+            return venues.HttpResponse(200, '{"message": {"items": []}}')
+
+        with (
+            mock.patch.dict("os.environ", {"OPENALEX_API_KEY": " fixture-key "}),
+            mock.patch.object(venues, "_OPENALEX_BACKOFF_UNTIL", 0.0),
+            mock.patch.object(venues, "default_http_request", side_effect=request),
+            mock.patch.object(venues.time, "monotonic", side_effect=lambda: now),
+            mock.patch.object(venues.time, "sleep", side_effect=pauses.append),
+        ):
+            self.assertEqual(venues.fetch_openalex_or_crossref_drift("first", "2025-01-01", cache_dir=None).backend, "crossref")
+            now += 3
+            self.assertEqual(venues.fetch_openalex_or_crossref_drift("second", "2025-01-01", cache_dir=None).backend, "crossref")
+            now += 2
+            self.assertEqual(venues.fetch_openalex_or_crossref_drift("third", "2025-01-01", cache_dir=None).backend, "openalex")
+
+        self.assertEqual(openalex_calls, [100.0, 105.0])
+        self.assertEqual(len(pauses), 4)
+        self.assertTrue(all(delay > 0 for delay in pauses))
+
+    def test_crossref_retries_after_a_bounded_pause(self):
+        replies = iter([
+            venues.HttpResponse(503, ""),
+            venues.HttpResponse(429, "", {"retry-after": "7200"}),
+            venues.HttpResponse(200, '{"message": {"items": []}}'),
+        ])
+        with (
+            mock.patch.object(venues, "default_http_request", side_effect=lambda *_: next(replies)),
+            mock.patch.object(venues.time, "sleep") as pause,
+        ):
+            result = venues.fetch_openalex_or_crossref_drift("first", "2025-01-01", api_key="", cache_dir=None)
+        self.assertEqual(result.status, "fallback_ok")
+        self.assertEqual(result.backend, "crossref")
+        polite_pause, retry_pause = [call.args[0] for call in pause.call_args_list]
+        self.assertGreaterEqual(polite_pause, 1.0)
+        self.assertGreater(retry_pause, polite_pause)
+        self.assertLessEqual(retry_pause, 60.0)
+
     def test_openalex_429_falls_back_to_crossref_and_filters_future_dates_and_noise(self):
         seen_urls = []
 
@@ -758,6 +875,20 @@ class BroadCollectionFetcherTests(unittest.TestCase):
         self.assertEqual(res.status, "ok")
         self.assertEqual(len(res.items), 2)
         self.assertEqual(landscape.count_hexagon_works_by_field(res.items), {"math.GR": 1, "math.MP": 1})
+
+    def test_hexagon_works_retries_an_empty_catalog_cache(self):
+        request = mock.Mock(return_value='{"works": []}')
+        with TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            first = venues.fetch_hexagon_works(cache_dir=cache, http_get=request)
+            self.assertEqual(first.status, "ok")
+            self.assertTrue(first.complete)
+            self.assertEqual(list(cache.rglob("*.json")), [])
+            venues.write_venue_cache(cache, "hexagon_works", "hexagon_works:2500:100", {"items": []})
+            request.return_value = '{"works": [{"identifier": "2612.00001", "title": "A new result"}]}'
+            second = venues.fetch_hexagon_works(cache_dir=cache, http_get=request)
+            self.assertEqual([item["title"] for item in second.items], ["A new result"])
+            self.assertEqual(request.call_count, 2)
 
     def test_aimpl_index_parser_extracts_categories_and_slugs(self):
         sample_html = """<!DOCTYPE html>
@@ -1233,6 +1364,65 @@ class OmaExpansionAndLandscapeTests(unittest.TestCase):
             self.assertEqual(first.items[0]["number"], 8984)
             self.assertEqual(first.items[0]["date"], "2026-12-02")
             self.assertEqual(first.items[0]["paths"], ["FormalConjectures/ErdosProblems/530.lean"])
+
+    def test_fetch_formal_conjectures_open_prs_uses_env_token_and_paginates(self):
+        def page(number, next_cursor):
+            pull_requests = {
+                "pageInfo": {"hasNextPage": next_cursor is not None, "endCursor": next_cursor},
+                "nodes": [{
+                    "number": number,
+                    "title": f"Formalize Erdős Problem {number}",
+                    "url": f"https://github.com/google-deepmind/formal-conjectures/pull/{number}",
+                    "updatedAt": "2026-12-02T10:00:00Z",
+                    "files": {"nodes": [{"path": f"FormalConjectures/ErdosProblems/{number}.lean"}]},
+                }],
+            }
+            payload = {"data": {"repository": {"pullRequests": pull_requests}}}
+            return BytesIO(json.dumps(payload).encode("utf-8"))
+
+        for env_name in ("GITHUB_TOKEN", "GH_TOKEN"):
+            with self.subTest(env_name=env_name):
+                with (
+                    mock.patch.dict("os.environ", {env_name: " example-token "}, clear=True),
+                    mock.patch.object(venues.subprocess, "run") as gh,
+                    mock.patch.object(
+                        venues.urllib.request, "urlopen", side_effect=[page(530, "cursor-next"), page(531, None)]
+                    ) as urlopen,
+                ):
+                    result = venues.fetch_formal_conjectures_open_prs(cache_dir=None, timeout=7)
+
+                self.assertEqual(result.status, "ok", result.error)
+                self.assertEqual(result.backend, "github_graphql")
+                self.assertEqual([item["number"] for item in result.items], [530, 531])
+                gh.assert_not_called()
+                calls = urlopen.call_args_list
+                self.assertEqual(len(calls), 2)
+                for call, expected_cursor in zip(calls, (None, "cursor-next")):
+                    request = call.args[0]
+                    self.assertEqual(request.full_url, "https://api.github.com/graphql")
+                    self.assertEqual(request.get_method(), "POST")
+                    self.assertEqual(request.get_header("Authorization"), "Bearer example-token")
+                    self.assertEqual(request.get_header("Accept"), "application/json")
+                    self.assertEqual(request.get_header("Content-type"), "application/json")
+                    self.assertTrue(request.get_header("User-agent"))
+                    self.assertEqual(call.kwargs["timeout"], 7)
+                    self.assertEqual(json.loads(request.data)["variables"]["cursor"], expected_cursor)
+
+    def test_fetch_formal_conjectures_open_prs_reports_missing_gh_without_token(self):
+        with (
+            mock.patch.dict("os.environ", {}, clear=True),
+            mock.patch.object(venues.subprocess, "run", side_effect=FileNotFoundError("gh")) as gh,
+        ):
+            result = venues.fetch_formal_conjectures_open_prs(cache_dir=None)
+
+        self.assertEqual(result.status, "error")
+        self.assertEqual(result.backend, "github_graphql")
+        self.assertEqual(result.items, [])
+        self.assertEqual(
+            result.error,
+            "formal-conjectures PR fetch error: gh CLI not installed and GITHUB_TOKEN/GH_TOKEN not set",
+        )
+        self.assertEqual(gh.call_args.args[0][:3], ["gh", "api", "graphql"])
 
     def test_query_matches_text_folds_diacritics_apostrophes_dashes_and_special_latin(self):
         self.assertTrue(
