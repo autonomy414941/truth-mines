@@ -58,7 +58,7 @@ Original mathematical research: an analytic lower-bound criterion for the self-a
 
 ### Role of AI in mathematical discovery and computation
 
-AI coding and reasoning agents (Claude Opus 5.5) assisted in developing the Hölder transfer-matrix criterion on top of the Hara--Slade--Sokal loop erasure, extending the computation from $d = 3$ to $d = 4, 5, 6$, writing the Green-function, loop-weight, certificate, verification and consistency-check scripts, running the computations and the prior-art search, and drafting the LaTeX manuscript.
+AI coding and reasoning agents (Claude Opus 5.5) assisted in developing the Hölder transfer-matrix criterion on top of the Hara--Slade--Sokal loop erasure, extending the computation from $d = 3$ to $d = 4, 5, 6$, writing the Green-function, loop-weight, certificate, verification and consistency-check scripts, running the computations and the prior-art search, and drafting the LaTeX manuscript. An independent read-only cross-vendor audit of `main.tex`, `references.bib` and this sheet was performed with `gpt-6.1-terra` (Codex CLI, medium reasoning effort), which checked the analytic proof against the scripts, re-ran `verify.py` on all four certificates (all `CERTIFIED`, with exact rational checks rejecting each bound raised by $10^{-7}$), verified all 17 file sizes and SHA-256 digests, checked BibTeX keys and ASCII compliance, and verified the Kim--Pinna (`arXiv:2509.04568`) and Hara--Slade--Sokal Table 1 values (without re-running `checks.py` or Arb regeneration where `python-flint` was absent, and without re-running the LaTeX build or live OpenAPI fetch); its two minor editorial findings (replacing `rm -rf build` with `mktemp -d` below and distinguishing certificate verification from table transcription in Section 6.2) were applied before final compilation and ZIP rebuild. Gemini 4 Neon orchestrated review, audit integration and archive packaging.
 
 ### Role of human contributor
 
@@ -92,17 +92,20 @@ Build the archive from the repository root (bash):
 
 ```bash
 set -euo pipefail
-rm -rf build && mkdir -p build/anc/data
-cp papers/saw-connective-constant/main.tex papers/saw-connective-constant/references.bib build/
-cp experiments/saw-connective-constant/{green,weights,certificate,verify,checks}.py build/anc/
-cp experiments/saw-connective-constant/data/green-*.json build/anc/data/
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+mkdir -p "$WORK/anc/data"
+cp papers/saw-connective-constant/main.tex papers/saw-connective-constant/references.bib "$WORK/"
+cp experiments/saw-connective-constant/{green,weights,certificate,verify,checks}.py "$WORK/anc/"
+cp experiments/saw-connective-constant/data/green-*.json "$WORK/anc/data/"
 for f in experiments/saw-connective-constant/data/certificate-*.json.xz; do
-  xz -dc "$f" > "build/anc/data/$(basename "$f" .xz)"
+  xz -dc "$f" > "$WORK/anc/data/$(basename "$f" .xz)"
 done
-test "$(find build/anc -type f | wc -l)" -eq 13
-test -z "$(find build/anc -type f ! \( -name '*.py' -o -name '*.json' \))"
-test -z "$(find build/anc -type f -size +4194303c)"
-(cd build && python3 -m zipfile -c ../saw-connective-constant.zip main.tex references.bib anc)
+test "$(find "$WORK/anc" -type f | wc -l)" -eq 13
+test -z "$(find "$WORK/anc" -type f ! \( -name '*.py' -o -name '*.json' \))"
+test -z "$(find "$WORK/anc" -type f -size +4194303c)"
+OUT="$PWD/saw-connective-constant.zip"
+(cd "$WORK" && python3 -B -m zipfile -c "$OUT" main.tex references.bib anc)
 ```
 
 SHA-256 digests of the 13 ancillary files in `anc/`:
@@ -141,5 +144,6 @@ Repository-only loop-weight files (archived at commit `4f5639626dd2dbab5ba6600b0
 - [x] Confirmed zero personal file paths, private emails, hostnames, or internal workspace identifiers in `main.tex`, `references.bib` and this sheet.
 - [x] Checked Hexagon OpenAPI `v1.13.0-beta` (`UploadRequest.properties.kind` and `/expand`): `anc/` contains only `.py` and `.json` files (`< 4 MiB` each), with zero `.xz` nested archives.
 - [x] Re-ran prior-art search on 2026-12-03 across arXiv, OpenAlex, Hexagon, DataCite/Zenodo, Palomar, and GitHub: zero competing lower bounds for $\mu_3, \dots, \mu_6$.
+- [x] Cross-vendor read-only audit of `main.tex`, `references.bib` and this sheet completed with `gpt-6.1-terra` (Codex CLI, medium reasoning effort); zero mathematical blockers; all four certificates re-verified `CERTIFIED` and all 17 file sizes/SHA-256 digests matched; both minor editorial findings applied, recompiled cleanly on TeX Live 2023, and ZIP rebuilt.
 - [ ] Populate all Hexagon `SubmissionMetadata` fields: `license: "CC BY 4.0"`, `mscCodes: ["82B41", "05A16", "60K35", "65G20", "65G30"]`, `authorshipMode`, `humanUnderstanding` (plus `provenance` if `"some"`), `aiSystems`, and the four confirmations (`correctnessConfirmed`, `communityInterestConfirmed`, `citationsConfirmed`, `rightsConfirmed`).
 - [ ] Upload the pre-built ZIP archive (`saw-connective-constant.zip`, 1.6 MB) to `https://hexagonmath.org`.

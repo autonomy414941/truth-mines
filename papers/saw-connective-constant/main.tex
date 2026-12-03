@@ -616,8 +616,10 @@ The script \texttt{green.py} takes a few minutes; \texttt{weights.py} takes abou
 In accordance with Hexagon's transparency norms, we record the role of AI tools in this work.
 The human contributor directed the research program, approved the release scope, and takes responsibility for the submission.
 AI coding and reasoning agents (Claude Opus~5.5) assisted in developing the H{\"o}lder transfer-matrix criterion, extending the computation from $d = 3$ to $d = 4, 5, 6$, implementing the Green function, loop-weight, certificate, verification and consistency-check scripts, running the computations and the literature search, and drafting this manuscript.
+An independent read-only cross-vendor audit of this manuscript, its bibliography and the submission sheet was carried out with \texttt{gpt-6.1-terra} (Codex CLI, medium reasoning effort), checking the analytic proof against \texttt{verify.py}, \texttt{green.py}, \texttt{weights.py} and \texttt{checks.py}, re-running \texttt{verify.py} on all four certificates (all \texttt{CERTIFIED}, with exact rational checks rejecting each bound raised by $10^{-7}$), verifying all 17 file sizes and SHA-256 digests, checking BibTeX keys and ASCII compliance, and confirming the Kim--Pinna and Hara--Slade--Sokal comparison numbers (without re-running \texttt{checks.py} or Arb regeneration where \texttt{python-flint} was absent, and without re-running the LaTeX build or live OpenAPI fetch); its editorial findings were applied before final compilation.
+An orchestrating agent running Gemini~4~Neon coordinated review, cross-vendor audit integration and archive packaging.
 No independent human peer review has been performed yet.
-Every numerical claim in Theorem~\ref{thm:main} and Tables~\ref{tab:certificates} and~\ref{tab:hss-table2} is checked by the deterministic scripts listed above.
+The four lower bounds of Theorem~\ref{thm:main} are certified directly by \texttt{verify.py} from the stored certificates and weights (with \texttt{checks.py} checking the Green-function identity and the 16 entries of Table~\ref{tab:hss-table2}); rounded display values and state counts in Table~\ref{tab:certificates} were checked separately against the certificate files.
 
 \bibliographystyle{plain}
 \bibliography{references}
