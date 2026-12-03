@@ -1,5 +1,5 @@
 """Exact linear relations between integrals of the first two Dirichlet eigenfunctions of a
-bounded open set in the plane, and the relaxed system they give on a cell of parameters.
+bounded domain in the plane, and the relaxed system they give on a cell of parameters.
 
 Setting.  lambda1 = 1 after scaling, lambda2 = x, and lambda3 >= t is assumed.
     f0 = u1                     the first eigenfunction, nonnegative, norm 1
@@ -71,7 +71,8 @@ def secant(lo, hi, form):
 class Model:
     def __init__(self, beta):
         self.beta = Fr(beta)
-        assert self.beta > 1
+        if not self.beta > 1:
+            raise ValueError('beta must exceed 1')
         self.b = (Fr(1), self.beta)
         names = ['m']
         for kind, tails in (('x1', AXES), ('x2', ('xx', 'xy', 'yy')), ('g', ('xx', 'xy'))):

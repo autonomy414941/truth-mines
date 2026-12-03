@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from exact_check import check_pair, is_positive_definite
+from exact_check import Rejected, check_pair, is_positive_definite
 from moment_model import Model
-from verify_cover import bounds, check_interval, covers_box, load, yang_upper
+from verify_cover import X_END, bessel_ratio_is_below, bounds, check_interval, covers_box, load, rational, yang_upper
 
 HERE = Path(__file__).parent
 
@@ -50,27 +50,48 @@ def test_check_pair_rejects_a_pair_after_one_entry_changes(intervals):
     damaged = copy.deepcopy(pair)
     damaged[0]['Z'][0][2][3] += Fr(1, 10 ** 9)
     damaged[0]['Z'][0][3][2] += Fr(1, 10 ** 9)
-    with pytest.raises(AssertionError):
+    with pytest.raises(Rejected):
         check_pair(pair=damaged, **args)
 
 
 def test_check_pair_rejects_a_pair_for_a_smaller_bound(intervals):
     args, pair = first_cell(intervals[0])
     args['t_lo'] -= Fr(1, 100)
-    with pytest.raises(AssertionError):
+    with pytest.raises(Rejected):
         check_pair(pair=pair, **args)
 
 
-def test_check_pair_rejects_ends_whose_shared_multipliers_differ(intervals):
+def doubled(cert):
+    """Twice a certificate is a certificate of the same system, with other multipliers."""
+    return {'Z': [[[2 * v for v in row] for row in z] for z in cert['Z']],
+            'nu': {k: 2 * v for k, v in cert['nu'].items()}, 'mu': [2 * v for v in cert['mu']]}
+
+
+def test_check_pair_rejects_valid_ends_whose_shared_multipliers_differ(intervals):
     args, pair = first_cell(intervals[0])
-    # the certificate of the lower end, used at both ends of a degenerate interval, is a valid
-    # pair; it stops being one when the upper end is a different point
-    args_point = dict(args, x_hi=args['x_lo'], t_hi=args['t_lo'])
-    check_pair(pair=(pair[0], copy.deepcopy(pair[0])), **args_point)
-    other = copy.deepcopy(pair[1])
-    other['nu']['Y'] += Fr(1, 10 ** 6)
-    with pytest.raises(AssertionError):
-        check_pair(pair=(pair[0], other), **args)
+    at_hi = dict(args, x_lo=args['x_hi'], t_lo=args['t_hi'])
+    check_pair(pair=(doubled(pair[1]), doubled(pair[1])), **at_hi)
+    with pytest.raises(Rejected, match='shared'):
+        check_pair(pair=(pair[0], doubled(pair[1])), **args)
+
+
+def test_check_pair_rejects_one_value_of_x_with_two_values_of_t(intervals):
+    args, pair = first_cell(intervals[0])
+    with pytest.raises(Rejected, match='interval'):
+        check_pair(pair=pair, **dict(args, x_hi=args['x_lo']))
+
+
+def test_rational_reads_fraction_strings_and_rejects_json_numbers():
+    assert rational('-12/5') == Fr(-12, 5)
+    for value in (0.0, 1, '1e-9', '1.5', ' 1', None):
+        with pytest.raises(Rejected):
+            rational(value)
+
+
+def test_bessel_check_accepts_the_end_of_the_range_and_rejects_a_smaller_one():
+    bessel_ratio_is_below(X_END)
+    with pytest.raises(Rejected):
+        bessel_ratio_is_below(Fr(2538, 1000))
 
 
 def test_cells_of_a_shipped_interval_cover_the_parameter_box(intervals):
@@ -101,7 +122,7 @@ def test_bounds_takes_the_largest_value_over_the_intervals_and_the_yang_range():
     third, total = bounds(rows)
     assert third == Fr(37, 10)
     assert total == Fr(2539, 1000) + Fr(14, 5)
-    with pytest.raises(AssertionError):
+    with pytest.raises(Rejected):
         bounds(rows[:1])
 
 

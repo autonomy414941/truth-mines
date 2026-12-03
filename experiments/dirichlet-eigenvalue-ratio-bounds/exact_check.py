@@ -11,12 +11,23 @@ there is none.
 
 Every coefficient of the system is affine in x when t is affine in x.  A pair of certificates,
 one at each end of an interval of x, that share the multiplier of every constraint whose
-coefficients change with x therefore proves the same for every x of the interval: with the multipliers interpolated linearly, the left side is affine in x, and
-it equals -kappa_lo and -kappa_hi at the two ends.
+coefficients change with x therefore proves the same for every x of the interval: with the
+multipliers interpolated linearly, the left side is affine in x, and it equals -kappa_lo and
+-kappa_hi at the two ends.
 
 Everything here is exact rational arithmetic on fractions.Fraction.
 """
 from moment_model import ONE
+
+
+class Rejected(Exception):
+    """The data do not prove what they are meant to prove."""
+
+
+def require(condition, reason):
+    """Unlike an assert statement, this also runs under `python -O`."""
+    if not condition:
+        raise Rejected(reason)
 
 
 def is_positive_definite(rows):
@@ -57,33 +68,34 @@ def combination(system, cert):
 
 
 def check_point(system, cert):
-    """Return kappa > 0 if cert is a certificate for the system, else raise AssertionError."""
+    """Return kappa > 0 if cert is a certificate for the system, else raise Rejected."""
     psd, eq, ineq = system
-    assert len(cert['Z']) == len(psd) and len(cert['mu']) == len(eq)
-    assert set(cert['nu']) == set(ineq)
+    require(len(cert['Z']) == len(psd) and len(cert['mu']) == len(eq), 'wrong number of multipliers')
+    require(set(cert['nu']) == set(ineq), 'wrong set of inequality multipliers')
     for block, z in zip(psd, cert['Z']):
         n = len(block)
-        assert len(z) == n and all(len(row) == n for row in z)
-        assert all(z[i][j] == z[j][i] for i in range(n) for j in range(i)), 'Z not symmetric'
-        assert is_positive_definite(z), 'Z not positive definite'
-    assert all(v >= 0 for v in cert['nu'].values()), 'negative multiplier'
+        require(len(z) == n and all(len(row) == n for row in z), 'Z has the wrong size')
+        require(all(z[i][j] == z[j][i] for i in range(n) for j in range(i)), 'Z not symmetric')
+        require(is_positive_definite(z), 'Z not positive definite')
+    require(all(v >= 0 for v in cert['nu'].values()), 'negative multiplier')
     total = combination(system, cert)
-    assert all(v == 0 for k, v in total.items() if k != ONE), 'the combination depends on v'
+    require(all(v == 0 for k, v in total.items() if k != ONE), 'the combination depends on v')
     kappa = -total.get(ONE, 0)
-    assert kappa > 0, 'the constant is not negative'
+    require(kappa > 0, 'the constant is not negative')
     return kappa
 
 
 def check_pair(model, al, bb, x_lo, x_hi, t_lo, t_hi, cell, pair):
-    """Exact check that the pair proves: no set with lambda2/lambda1 = x in [x_lo, x_hi],
+    """Exact check that the pair proves: no domain with lambda2/lambda1 = x in [x_lo, x_hi],
     lambda3/lambda1 >= t(x) (t affine with t(x_lo) = t_lo, t(x_hi) = t_hi) has (p, m, c) in the
-    cell.  Returns (kappa_lo, kappa_hi)."""
+    cell.  Returns (kappa_lo, kappa_hi); raises Rejected otherwise."""
+    require(len(cell) == 6, 'a cell has six bounds')
     p_lo, p_hi, m_lo, m_hi, c_lo, c_hi = cell
-    assert x_lo <= x_hi
+    require(x_lo < x_hi or (x_lo == x_hi and t_lo == t_hi), 'the interval of x is not valid')
     # the relaxations of the squares need t - x >= 0 and t - 1 >= 0 on the whole interval
-    assert t_lo > x_lo > 1 and t_hi > x_hi
-    assert al[0] > 0 and al[1] >= 0 and bb[0] > 0 and bb[1] >= 0
-    assert m_lo <= m_hi and c_lo <= c_hi and (p_hi is None or p_lo <= p_hi)
+    require(t_lo > x_lo > 1 and t_hi > x_hi, 't must exceed x, and x must exceed 1')
+    require(al[0] > 0 and al[1] >= 0 and bb[0] > 0 and bb[1] >= 0, 'weights of the wrong sign')
+    require(m_lo <= m_hi and c_lo <= c_hi and (p_hi is None or p_lo <= p_hi), 'empty cell')
     lo, hi = pair
     system_lo = model.system(al, bb, x_lo, t_lo, cell)
     system_hi = model.system(al, bb, x_hi, t_hi, cell)
@@ -94,9 +106,9 @@ def check_pair(model, al, bb, x_lo, x_hi, t_lo, t_hi, cell, pair):
         n = len(block_lo)
         for i in range(n):
             for j in range(n):
-                assert block_lo[i][j] == block_hi[i][j] or z_lo[i][j] == z_hi[i][j], 'shared entry differs'
+                require(block_lo[i][j] == block_hi[i][j] or z_lo[i][j] == z_hi[i][j], 'shared entry differs')
     for name in ineq_lo:
-        assert ineq_lo[name] == ineq_hi[name] or lo['nu'][name] == hi['nu'][name], 'shared multiplier differs'
+        require(ineq_lo[name] == ineq_hi[name] or lo['nu'][name] == hi['nu'][name], 'shared multiplier differs')
     for form_lo, form_hi, mu_lo, mu_hi in zip(eq_lo, eq_hi, lo['mu'], hi['mu']):
-        assert form_lo == form_hi or mu_lo == mu_hi, 'shared multiplier differs'
+        require(form_lo == form_hi or mu_lo == mu_hi, 'shared multiplier differs')
     return k_lo, k_hi

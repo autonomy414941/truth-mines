@@ -10,7 +10,10 @@ inequalities.
     (lambda2 + lambda3) / lambda1  <=  5400747/1024000  <  5.2742.
 
 The best published bounds that the search in [prior-work.md](prior-work.md) found are 3.83103
-(Ashbaugh and Benguria, 1996) and 5.3507 (Chen and Zheng, 2011). The values conjectured or
+(Ashbaugh and Benguria, 1996) and 5.3507 (Chen and Zheng, 2011). Combined with a published
+bound of Ashbaugh and Benguria for large `lambda2/lambda1`, the second bound drops to about
+5.256, but that combination is not certified here (see
+[the comparison](#comparison-with-the-published-curves)). The values conjectured or
 suspected to be optimal are much lower: 5.077 for the sum (the disk, conjecture of Payne, Pólya
 and Weinberger) and at least 35/11 = 3.1818 for the third ratio (a rectangle).
 
@@ -18,8 +21,10 @@ The claim has not been peer reviewed. The proof uses two published theorems, sta
 [the last step](#9-the-two-global-bounds); everything else is proved below and checked by
 `verify_cover.py` in exact rational arithmetic.
 
-More precisely, write `x = lambda2/lambda1`. For `1.512 <= x <= 2.539` the proof gives
-`lambda3/lambda1 < t(x)`, where `t` is affine on each interval of this table.
+More precisely, write `x = lambda2/lambda1`. Each row of this table is an interval of `x`. For
+`x` in that interval, both ends included, the proof gives `lambda3/lambda1 < t(x)`, where `t`
+is the affine function with the two values in the row. At 1.6, 1.8 and 2.2 two rows meet with
+different values; both bounds hold there.
 
 | x from | x to  | t at the left end | t at the right end | cells |
 | :----- | :---- | :---------------- | :----------------- | ----: |
@@ -37,7 +42,8 @@ More precisely, write `x = lambda2/lambda1`. For `1.512 <= x <= 2.539` the proof
 | 2.4    | 2.5   | 2.86423           | 2.77124            |    22 |
 | 2.5    | 2.539 | 2.77124           | 2.73517            |    22 |
 
-The exact values of `t` are fractions in `certificates.json.gz`; the table rounds them up.
+The exact values of `t` are fractions in `certificates.json.gz`; the table rounds them to five
+decimals. The first one is exactly 3775663/1024000 = 3.6871709...
 
 ## Check the proof
 
@@ -51,9 +57,20 @@ It prints one line for each interval, then
     lambda3/lambda1 <= 3775663/1024000 = 3.687171
     (lambda2 + lambda3)/lambda1 <= 5400747/1024000 = 5.274167
 
-The check takes a few seconds. `python -m pytest` runs the tests; those in
-`test_moment_model.py` and `test_cell_certificate.py` need `numpy`, and the latter also `scipy`
-and `clarabel`.
+The check takes a few seconds, and it also runs under `python -O`: no check is an `assert`
+statement.
+
+`independent_verify.py` is a second verifier, also for the standard library alone:
+
+    python independent_verify.py
+
+It imports none of the other files. A different model (GPT, `gpt-6.2-sol`) wrote it while
+reviewing the proof: it derived the relations of step 3 again from the definitions, built the
+system in its own code, and checks the same certificate file. It ends with the same two
+fractions.
+
+`python -m pytest` runs the tests; those in `test_moment_model.py` and
+`test_cell_certificate.py` need `numpy` and `scipy`, and the latter also `clarabel`.
 
 ## Produce the certificates again
 
@@ -68,18 +85,27 @@ matter for the proof: `verify_cover.py` decides, and it trusts nothing that the 
 
 ### 1. Setting
 
-Let `Omega` be a bounded domain of the plane. Scaling `Omega` scales every eigenvalue by the same
-factor, so assume `lambda1 = 1`. Write `x = lambda2` and suppose that `lambda3 >= t` for a
-number `t > x`. The goal is a contradiction.
+Let `Omega` be a bounded domain of the plane, that is a bounded connected open set. Scaling
+`Omega` scales every eigenvalue by the same factor, so assume `lambda1 = 1`. Write `x = lambda2`
+and suppose that `lambda3 >= t` for a number `t > x`. The goal is a contradiction.
 
 Let `u1, u2` be orthonormal eigenfunctions for `lambda1, lambda2` in `H^1_0(Omega)`, with
-`u1 >= 0`. The function `u1` is bounded. Fix a rational `beta > 1` and set
+`u1 >= 0`. Such a `u1` exists because `lambda1` is simple on a connected set, and `u1`, like
+every Dirichlet eigenfunction of a bounded open set, is bounded. Fix a rational `beta > 1` and set
 
     f0 = u1,      f1 = u1^beta / |u1^beta|,      U = u2,
 
 where `|.|` is the norm of `L^2(Omega)`. Because `u1` is bounded, nonnegative and in `H^1_0`,
 every power `u1^s` with `s >= 1` is in `H^1_0`, with gradient `s u1^(s-1) grad u1`. Products of
 these functions with the coordinates are in `H^1_0` too, because `Omega` is bounded.
+
+These are standard facts, and no regularity of the boundary is needed for them. The heat kernel
+of the Dirichlet Laplacian of `Omega` is at most the heat kernel of the plane, so the heat
+semigroup maps `L^2` to bounded functions; an eigenfunction is its own image up to a factor,
+so it is bounded. On the range `[0, max u1]` the function `r -> r^s` is continuously
+differentiable with a bounded derivative, and it vanishes at 0; the chain rule for Sobolev
+functions then gives `u1^s` in `H^1_0` with the gradient above. A product of two bounded
+functions of `H^1_0` is in `W^{1,1}_0`.
 
 Two facts are used all the time. For `F` in `W^{1,1}_0(Omega)` and coordinates `a, b`,
 
@@ -144,7 +170,7 @@ is `b_i b_j int a b u1^(s-2) |grad u1|^2` up to the normalising constants. Take
 (1/s) int grad(a b) . grad(u1^s)`, and by (1) the last integral is `-2 delta_ab int u1^s`.
 
 `test_moment_model.py` compares every relation of this step with Gauss quadrature on two
-rectangles and a right isosceles triangle.
+rectangles, a right isosceles triangle and a circular sector of 60 degrees.
 
 ### 4. The frame
 
@@ -166,9 +192,10 @@ satisfy three linear equations in the unknowns:
 
     <phi_Y, u1> = 0,      <phi_Y, u2> = 0,      <phi_X, u1> = 0.
 
-Replace `u2` by `-u2` if needed so that `c = <f1, u2> >= 0`, then `e` by `-e` if needed so that
-`p = <phi_X, u2> >= 0`. Neither change affects the three equations. The relations of step 3
-hold in any orthonormal coordinates, so they hold for `X, Y`.
+Replace `u2` by `-u2` if needed so that `c = <f1, u2> >= 0`. Then replace `X` by `-X`, that is
+`e` by `-e` and `x0` by `-x0`, if needed so that `p = <phi_X, u2> >= 0`. Neither change affects
+the three equations. The relations of step 3 hold in any orthonormal coordinates, so they hold
+for `X, Y`.
 
 The three parameters `p, m, c` therefore satisfy
 
@@ -251,8 +278,11 @@ bounded domain of the plane has `1.512 <= x <= 2.539` and `lambda3/lambda1 >= t(
 
 Two published theorems cover the other values of `x`.
 
-- Ashbaugh and Benguria: `lambda2/lambda1 <= (j_{1,1}/j_{0,1})^2 = 2.5387...` for every bounded
-  domain. So `x <= 2.539`.
+- Ashbaugh and Benguria: `lambda2/lambda1 <= (j_{1,1}/j_{0,1})^2` for every bounded domain,
+  where `j_{0,1}` and `j_{1,1}` are the first positive zeros of the Bessel functions `J_0` and
+  `J_1`. `verify_cover.bessel_ratio_is_below` checks from the power series of `J_0` and `J_1`
+  that `j_{0,1} > 2.4048` and `j_{1,1} < 3.8318`, so the constant is below 2.539 and
+  `x <= 2.539`.
 - Yang's first inequality with `n = 2` and `m = 2`:
   `(lambda3 - lambda1)(lambda3 - 3 lambda1) + (lambda3 - lambda2)(lambda3 - 3 lambda2) <= 0`,
   that is `lambda3/lambda1 <= 1 + x + sqrt(2x - (1 + x^2)/2)`. The right side and its sum with
@@ -262,6 +292,33 @@ Two published theorems cover the other values of `x`.
 The bound for `lambda3/lambda1` is the largest of Yang's value at 1.512 and the values of `t` at
 the ends of the intervals. The bound for the sum is the largest of the corresponding values of
 `x + t`. Both maxima are computed by `verify_cover.bounds`.
+
+## Comparison with the published curves
+
+Ashbaugh and Benguria gave upper bounds for `lambda3/lambda1` as a function of `x`. Levitin and
+Yagudin quote them as five curves, the best one changing with `x` (see
+[prior-work.md](prior-work.md)). The table compares them with `t(x)`. The published values in
+it are floating point evaluations of the quoted formulas, made for this comparison only; they
+are not part of the proof.
+
+| x     | t(x) here | best published curve | published value |
+| :---- | :-------- | :------------------- | :-------------- |
+| 1.512 | 3.6872    | Yang                 | 3.6871          |
+| 1.6   | 3.6064    | Yang                 | 3.7916          |
+| 1.7   | 3.5178    | `H(x) - x`           | 3.7992          |
+| 1.8   | 3.4248    | `H(x) - x`           | 3.6707          |
+| 2     | 3.2377    | `H(x) - x`           | 3.4227          |
+| 2.2   | 3.0517    | `G(x)`               | 3.1792          |
+| 2.3   | 2.9580    | `G(x)`               | 2.9099          |
+| 2.4   | 2.8643    | `G(x)`               | 2.7275          |
+| 2.539 | 2.7352    | `G(x)`               | 2.5540          |
+
+So `t(x)` is the smaller bound for `1.512 < x < 2.265`, and the published curve `G(x)` is
+smaller for larger `x`. This does not change the bound 3.6872 for `lambda3/lambda1`, whose
+largest value is at `x = 1.512`. For the sum it means that the published curve helps: taking
+the smaller of `t(x)` and `G(x)` gives about 5.256 instead of 5.2742, with the largest value
+at the crossing near `x = 2.265`. That number is not certified here. It would need the bound
+`G` as a third cited theorem and a rigorous evaluation of its Bessel integrals.
 
 ## How the certificates are found
 
@@ -283,13 +340,17 @@ values of `x`. They are `(3/2, 3/4, 1/16)` up to `x = 1.6`, then `(7/5, 1, 1/4)`
 - The bounds are what this relaxation gives with three trial functions and one power of `u1`.
   They are not sharp. At a single value of `x` the method stops close to the table: the
   bisection values are `t = 3.6833` at `x = 1.515` and `t = 2.7342` at `x = 2.539`.
-- The left end 1.512 is where Yang's bound and the bound of this method cross. A better bound
-  near `x = 1.5` needs a relaxation that is stronger than both there.
-- The sum is largest at the right end, `x = 2.539`, where the only domain is nearly a disk and
-  the true sum is about 5.077. The relaxation does not see this.
+- The left end 1.512 is close to where Yang's bound and the bound of this method cross: at
+  1.512 they are 3.68713 and 3.68717. A better bound near `x = 1.5` needs a relaxation that is
+  stronger than both there.
+- The sum is largest at the right end, `x = 2.539`. There the relaxation is weak: equality
+  `x = 2.5387...` holds only for the disk, whose sum is about 5.077, and the published curve
+  `G(x)` is lower than `t(x)` for `x > 2.265` (see the comparison above).
 - The proof is for the plane. The relations of step 3 use two coordinates.
-- The claim rests on the correctness of `moment_model.py`, `exact_check.py` and
-  `verify_cover.py`, which together are about 450 lines, and on the two cited theorems.
+- The claim rests on the two cited theorems and on the correctness of the checking code:
+  `moment_model.py`, `exact_check.py` and `verify_cover.py`, about 500 lines together, or
+  `independent_verify.py`, about 400 lines. Two language models reviewed the proof and found no
+  error in the mathematics; no person has checked it.
 
 ## Files
 
@@ -298,11 +359,12 @@ values of `x`. They are `(3/2, 3/4, 1/16)` up to `x = 1.6`, then `(7/5, 1, 1/4)`
 | `moment_model.py`          | the relations of steps 2 to 6 as exact affine forms                  |
 | `exact_check.py`           | exact check of a certificate and of a pair (steps 7 and 8)           |
 | `verify_cover.py`          | check of the whole file and the two global bounds (step 9)           |
+| `independent_verify.py`    | second verifier of the whole file, sharing no code with the others   |
 | `certificates.json.gz`     | the intervals, cells and certificate pairs                           |
 | `cell_certificate.py`      | search for certificate pairs with a floating point solver            |
 | `cover_interval.py`        | cover of the parameter box of one interval                           |
 | `node_values.py`           | smallest `t` at a single `x`                                         |
 | `prove_plan.py`            | the plan of intervals; writes `certificates.json.gz`                 |
-| `known_domains.py`         | unknowns of rectangles and a triangle by quadrature, for the tests   |
+| `known_domains.py`         | unknowns of known domains by quadrature, for the tests               |
 | `test_*.py`                | tests                                                                |
 | `prior-work.md`            | what was read about earlier bounds, and what was not                 |

@@ -25,7 +25,15 @@ The statements below were read in the TeX sources on arXiv.
 - M. Levitin and R. Yagudin, *Range of the first three eigenvalues of the planar Dirichlet
   Laplacian*, [arXiv:math/0203231](https://arxiv.org/abs/math/0203231). It quotes the same
   bound 3.83103, attained by the Ashbaugh-Benguria curve at `lambda2/lambda1` about 1.65728,
-  and the lower bound 35/11 from a rectangle.
+  and the lower bound 35/11 from a rectangle. It lists the Ashbaugh-Benguria bounds for
+  `y = lambda3/lambda1` in terms of `x = lambda2/lambda1` as five curves: `y < K x` with
+  `K = 2.5387...` for `x <= 1.396`, Yang's bound up to 1.634, the middle root `F(x)` of a
+  cubic up to 1.676, `H(x) - x` up to 2.198 and `G(x)` up to 2.539, where
+
+      G(x) = inf over beta > 1/2 of  e + (x - e) / (C(beta) (x - e) - 1),   e = beta^2/(2 beta - 1),
+      C(beta) = ((2 beta - 1)/beta)  int_0^j t^3 J_0(t)^(2 beta) dt / int_0^j t J_0(t)^(2 beta) dt,
+
+  with `j = j_{0,1}` and the infimum over the `beta` with `x > e + 1/C(beta)`.
 - Q.-M. Cheng and X. Qi, [arXiv:1104.5298](https://arxiv.org/abs/1104.5298). After the bounds
   6 (Payne, Pólya, Weinberger), `3 + sqrt 7` (Brands), 5.622 (Hile and Protter) and
   `(15 + sqrt 345)/6` (Marcellini) for `(lambda2 + lambda3)/lambda1`: "very recently, Chen and
@@ -59,3 +67,6 @@ The statements below were read in the TeX sources on arXiv.
 
 Combining the bound 5.3507 for the sum with Yang's inequality gives about 3.770 for
 `lambda3/lambda1`; this combination was not found in the literature that was read.
+
+For `lambda2/lambda1 > 2.265` the published curve `G` is below the bound of this directory
+(floating point evaluation: 2.554 against 2.735 at 2.539). The README compares the two.

@@ -7,7 +7,10 @@ cells of the parameters (p, m, c).  This script checks, in exact rational arithm
   * the cells of each interval cover  p >= 0, 0 <= m <= 1, 0 <= c <= 1,
   * every cell carries a certificate pair that exact_check.check_pair accepts.
 
-Then no bounded open set of the plane has lambda3/lambda1 >= t(x), where t is the affine function
+Every check raises exact_check.Rejected when it fails; none is an assert statement, so the
+checks also run under `python -O`.
+
+Then no bounded domain of the plane has lambda3/lambda1 >= t(x), where t is the affine function
 through (x_lo, t_lo) and (x_hi, t_hi), for x in that interval.  With the two results quoted in
 README.md for x outside [X_START, X_END] this gives the printed bounds.
 
@@ -16,33 +19,45 @@ usage: python verify_cover.py [certificates.json.gz]
 import gzip
 import json
 import math
+import re
 import sys
 from fractions import Fraction as Fr
 
-from exact_check import check_pair
+from exact_check import check_pair, require
 from moment_model import Model
+
+RATIONAL = re.compile(r'-?[0-9]+(/[0-9]+)?')
 
 X_END = Fr(2539, 1000)      # above the Ashbaugh-Benguria bound 2.5387... for lambda2/lambda1
 
 
+def rational(text):
+    """Only strings such as "-12/5" count as numbers; a JSON number would pass through a float."""
+    require(isinstance(text, str) and RATIONAL.fullmatch(text) is not None, 'not a rational: %r' % (text,))
+    return Fr(text)
+
+
 def matrix(flat_entries):
+    require(isinstance(flat_entries, list), 'a matrix is a list of entries')
     n = (math.isqrt(8 * len(flat_entries) + 1) - 1) // 2
-    assert n * (n + 1) // 2 == len(flat_entries)
+    require(n * (n + 1) // 2 == len(flat_entries), 'not the upper triangle of a square matrix')
     rows, it = [[None] * n for _ in range(n)], iter(flat_entries)
     for i in range(n):
         for j in range(i, n):
-            rows[i][j] = rows[j][i] = Fr(next(it))
+            rows[i][j] = rows[j][i] = rational(next(it))
     return rows
 
 
 def load(cert):
-    return {'Z': [matrix(z) for z in cert['Z']], 'nu': {k: Fr(v) for k, v in cert['nu'].items()},
-            'mu': [Fr(v) for v in cert['mu']]}
+    return {'Z': [matrix(z) for z in cert['Z']], 'nu': {k: rational(v) for k, v in cert['nu'].items()},
+            'mu': [rational(v) for v in cert['mu']]}
 
 
 def covers_box(cells):
     """Do the cells cover [0, infinity) x [0, 1] x [0, 1]?  A cell is (p_lo, p_hi, m_lo, m_hi,
     c_lo, c_hi) with p_hi = None for an unbounded cell."""
+    if not cells:
+        return False
     far = max([c[0] for c in cells] + [c[1] for c in cells if c[1] is not None]) + 1
     boxes = [(c[0], far if c[1] is None else c[1]) + tuple(c[2:]) for c in cells]
     if not any(c[1] is None for c in cells):
@@ -78,39 +93,64 @@ def covers_box(cells):
 
 def check_interval(interval):
     """Return (x_lo, x_hi, t_lo, t_hi, number of cells) after checking everything."""
-    x_lo, x_hi = (Fr(v) for v in interval['x'])
-    t_lo, t_hi = (Fr(v) for v in interval['t'])
-    al, bb = tuple(Fr(v) for v in interval['al']), tuple(Fr(v) for v in interval['bb'])
-    model = Model(Fr(interval['beta']))
+    x_lo, x_hi = (rational(v) for v in interval['x'])
+    t_lo, t_hi = (rational(v) for v in interval['t'])
+    al, bb = tuple(rational(v) for v in interval['al']), tuple(rational(v) for v in interval['bb'])
+    require(len(al) == 2 and len(bb) == 2, 'two weights for each trial function')
+    model = Model(rational(interval['beta']))
     cells = []
     for entry in interval['cells']:
-        cell = tuple(None if v is None else Fr(v) for v in entry['cell'])
-        assert len(cell) == 6
+        cell = tuple(None if v is None else rational(v) for v in entry['cell'])
+        require(len(cell) == 6 and all(v is not None for i, v in enumerate(cell) if i != 1),
+                'only the upper bound of p may be missing')
         check_pair(model, al, bb, x_lo, x_hi, t_lo, t_hi, cell, (load(entry['lo']), load(entry['hi'])))
         cells.append(cell)
-    assert covers_box(cells), 'the cells do not cover the parameter box'
+    require(len(cells) > 0 and covers_box(cells), 'the cells do not cover the parameter box')
     return x_lo, x_hi, t_lo, t_hi, len(cells)
 
 
 def yang_upper(x, digits=9):
     """A rational number >= 1 + x + sqrt(2x - (1 + x^2)/2), the bound of Yang's inequality."""
     d = 2 * x - (1 + x * x) / 2
-    assert d >= 0
+    require(d >= 0, 'Yang\'s bound is not defined here')
     scale = 10 ** digits
     root = Fr(math.isqrt(d.numerator * scale * scale // d.denominator) + 1, scale)
-    assert root * root >= d
+    require(root * root >= d, 'the square root bound failed')
     return 1 + x + root
+
+
+def bessel_partial_sum(order, point, last):
+    """The sum for k <= last of the series  J_order(point) / (point/2)^order
+    = sum over k of (-y)^k / (k! (k + order)!),  y = (point/2)^2.  The terms after `last` alternate
+    and decrease in size, so the whole sum lies between this partial sum and the next one."""
+    y = (point / 2) ** 2
+    require(y < (last + 2) * (last + 2 + order), 'the terms of the series do not decrease yet')
+    return sum((-y) ** k / (math.factorial(k) * math.factorial(k + order)) for k in range(last + 1))
+
+
+def bessel_ratio_is_below(x_end):
+    """Check (j_{1,1}/j_{0,1})^2 < x_end, for the first positive zeros of J_0 and J_1."""
+    lo, hi = Fr(24048, 10000), Fr(38318, 10000)
+    # J_1 > 0 on (0, lo], by the first two terms of its series, so J_0 decreases there from 1;
+    # J_0(lo) > 0 then gives j_{0,1} > lo
+    require((lo / 2) ** 2 < 2 and bessel_partial_sum(0, lo, 11) > 0, 'j_{0,1} > 2.4048 not shown')
+    # J_1 > 0 near 0 and J_1(hi) < 0 give j_{1,1} < hi
+    require(bessel_partial_sum(1, hi, 12) < 0, 'j_{1,1} < 3.8318 not shown')
+    require((hi / lo) ** 2 < x_end, 'X_END is not above the Ashbaugh-Benguria constant')
 
 
 def bounds(rows):
     """rows: checked (x_lo, x_hi, t_lo, t_hi, cells), adjacent.  Returns (third, total): upper
-    bounds for lambda3/lambda1 and (lambda2 + lambda3)/lambda1 over all bounded open planar sets."""
+    bounds for lambda3/lambda1 and (lambda2 + lambda3)/lambda1 over all bounded planar domains."""
     rows = sorted(rows)
+    require(len(rows) > 0, 'no interval')
     for a, b in zip(rows, rows[1:]):
-        assert a[1] == b[0], 'intervals are not adjacent'
-    assert rows[-1][1] >= X_END
+        require(a[1] == b[0], 'intervals are not adjacent')
+    require(rows[-1][1] >= X_END, 'the intervals stop before X_END')
+    bessel_ratio_is_below(X_END)
     x_start = rows[0][0]
-    assert 1 < x_start <= 2          # Yang's bound and its sum with x increase on [1, 2]
+    # Yang's bound and its sum with x increase on [1, 2]
+    require(1 < x_start <= 2, 'the first interval must start in (1, 2]')
     yang = yang_upper(x_start)
     third = max([yang] + [max(r[2], r[3]) for r in rows])
     total = max([x_start + yang] + [max(r[0] + r[2], r[1] + r[3]) for r in rows])

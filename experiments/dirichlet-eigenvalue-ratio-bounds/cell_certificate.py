@@ -6,7 +6,7 @@ Finder.certify returns the pair only if exact_check.check_pair accepts it.
 """
 from fractions import Fraction as Fr
 
-from exact_check import check_pair, combination
+from exact_check import Rejected, check_pair, combination
 from moment_model import INEQUALITIES, ONE, SHARED_GRAM_ENTRIES, SHARED_INEQUALITIES, VECTORS
 
 BLOCK_SIZES = (len(VECTORS), 3, 2)
@@ -223,7 +223,7 @@ class Finder:
         (x_lo, t_lo), (x_hi, t_hi) = self.ends
         try:
             check_pair(self.model, self.al, self.bb, x_lo, x_hi, t_lo, t_hi, cell, pair)
-        except AssertionError as err:
+        except Rejected as err:
             info['rejected'] = str(err)
             return None, info
         return pair, info
