@@ -689,6 +689,93 @@ class UnifiedProblemsAndDriftTests(unittest.TestCase):
             self.assertEqual(drift["borsuk-conjecture-low-dimension"]["drift"], "moved")
             self.assertIn("pull/9060", drift["borsuk-conjecture-low-dimension"]["drift_note"])
 
+    def test_drift_palomar_venue_self_dedupe_and_accented_local_mentions(self):
+        with TemporaryDirectory() as tmp:
+            curated = Path(tmp) / "curated.csv"
+            _write_curated(
+                curated,
+                [
+                    _sample_curated_row(
+                        id="polya-eigenvalue-conjecture",
+                        title="Pólya Eigenvalue Conjecture",
+                        field="math.SP",
+                        evidence_date="2026-09-24",
+                        source_url="https://arxiv.org/abs/2607.29305",
+                        watch_query='"Polya inequality" Dirichlet; "Polya\'s conjecture"',
+                    ),
+                    _sample_curated_row(
+                        id="already-cited-palomar",
+                        title="Already Cited Palomar Theorem",
+                        field="math.CO",
+                        evidence_date="2026-11-26",
+                        source_url="https://palomar-registry.org/entry?id=PALOMAR-2026-11-26-000048",
+                        watch_query='"Already Cited"',
+                    ),
+                ],
+            )
+            entries = frontiers.load_curated_problems(curated)
+            now = datetime.datetime(2026, 12, 3, 12, 0, tzinfo=datetime.timezone.utc)
+            health: dict[str, dict[str, str]] = {}
+
+            def fake_palomar(query, _since):
+                if "Polya" in query:
+                    return venues.VenueFetchResult(
+                        status="ok",
+                        backend="palomar",
+                        items=[
+                            {
+                                "venue": "palomar",
+                                "title": "Strict Dirichlet Pólya inequality on simply connected planar domains",
+                                "url": "https://palomar-registry.org/entry?id=PALOMAR-2026-10-09-000003&version=1",
+                                "date": "2026-10-09",
+                                "extra_urls": [
+                                    "https://palomar-registry.org/entry.html?id=PALOMAR-2026-10-09-000003",
+                                ],
+                            }
+                        ],
+                    )
+                return venues.VenueFetchResult(
+                    status="ok",
+                    backend="palomar",
+                    items=[
+                        {
+                            "venue": "palomar",
+                            "title": "Already Cited Palomar Theorem",
+                            "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-26-000048",
+                            "date": "2026-11-27",
+                            "extra_urls": [],
+                        }
+                    ],
+                )
+
+            live = frontiers.check_curated_drift(
+                entries,
+                run_live=True,
+                palomar_fetcher=fake_palomar,
+                venue_health_out=health,
+                now=now,
+            )
+            self.assertEqual(health["drift_palomar"]["status"], "ok")
+            self.assertEqual(live["polya-eigenvalue-conjecture"]["drift"], "moved")
+            self.assertIn("PALOMAR-2026-10-09-000003", live["polya-eigenvalue-conjecture"]["drift_note"])
+            self.assertEqual(live["already-cited-palomar"]["drift"], "current")
+
+            offline = frontiers.check_curated_drift(
+                entries[:1],
+                run_live=False,
+                mentions_rows=[
+                    {
+                        "key": "polya-local",
+                        "title": "Pólya’s conjecture for Neumann eigenvalues of annuli",
+                        "link": "https://arxiv.org/abs/2610.05146",
+                        "date": "2026-10-04",
+                    }
+                ],
+                now=now,
+            )
+            self.assertEqual(offline["polya-eigenvalue-conjecture"]["drift"], "moved")
+            self.assertIn("2610.05146", offline["polya-eigenvalue-conjecture"]["drift_note"])
+
     def test_compute_catalog_local_drift_handles_settled_flips_mentions_and_coverage(self):
         catalog_rows = [
             {

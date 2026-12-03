@@ -19,10 +19,12 @@ from venues import (
     TRUTH_MINES_REPO_SLUG,
     TRUTH_MINES_ZENODO_CONCEPT_ID,
     VenueFetchResult,
+    _fold_title_text as _venues_fold_text,
     fetch_arxiv_drift as _venues_fetch_arxiv_drift,
     fetch_formal_conjectures_open_prs as _venues_fetch_fc_open_prs,
     fetch_hexagon_drift as _venues_fetch_hexagon_drift,
     fetch_openalex_or_crossref_drift as _venues_fetch_openalex_or_crossref_drift,
+    fetch_palomar_drift as _venues_fetch_palomar_drift,
     fetch_zenodo_drift as _venues_fetch_zenodo_drift,
 )
 
@@ -81,6 +83,7 @@ _ARXIV_URL_RE = re.compile(
     re.I,
 )
 _DOI_RE = re.compile(r"(?:https?://(?:dx\.)?doi\.org/|doi:)?(10\.\d{4,9}/[^\s?#\]]+)", re.I)
+_PALOMAR_ID_RE = re.compile(r"\b(PALOMAR-\d{4}-\d{2}-\d{2}-\d+)\b", re.I)
 _DRIFT_NOTE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}):\s*(.*?)\s*\[(https?://[^\]]+)\]$")
 _VENUE_SEVERITY = {"ok": 0, "fallback_ok": 1, "rate_limited": 2, "error": 3}
 _HEALTHY_COVERAGE_STATUSES = frozenset({"ok", "fallback_ok"})
@@ -450,10 +453,16 @@ def _extract_doi(text: str) -> str:
     return match.group(1).rstrip(".,;)").lower()
 
 
-def _url_identities(urls: Sequence[str]) -> tuple[set[str], set[str], set[str]]:
+def _extract_palomar_id(text: str) -> str:
+    match = _PALOMAR_ID_RE.search(str(text or ""))
+    return match.group(1).upper() if match else ""
+
+
+def _url_identities(urls: Sequence[str]) -> tuple[set[str], set[str], set[str], set[str]]:
     canon_urls: set[str] = set()
     arxiv_ids: set[str] = set()
     dois: set[str] = set()
+    palomar_ids: set[str] = set()
     for raw in urls:
         if not raw:
             continue
@@ -466,7 +475,10 @@ def _url_identities(urls: Sequence[str]) -> tuple[set[str], set[str], set[str]]:
         doi = _extract_doi(raw)
         if doi:
             dois.add(doi)
-    return canon_urls, arxiv_ids, dois
+        pid = _extract_palomar_id(raw)
+        if pid:
+            palomar_ids.add(pid)
+    return canon_urls, arxiv_ids, dois, palomar_ids
 
 
 def is_self_repo_url(url: str) -> bool:
@@ -657,9 +669,9 @@ def _is_self_hit(hit: DriftHit, primary_source_url: str) -> bool:
     hit_urls = (hit.url,) + hit.extra_urls
     if any(is_self_repo_url(u) for u in hit_urls):
         return True
-    p_urls, p_arxiv, p_dois = _url_identities((primary_source_url,))
-    h_urls, h_arxiv, h_dois = _url_identities(hit_urls)
-    return bool((p_urls & h_urls) or (p_arxiv & h_arxiv) or (p_dois & h_dois))
+    p_urls, p_arxiv, p_dois, p_palomar = _url_identities((primary_source_url,))
+    h_urls, h_arxiv, h_dois, h_palomar = _url_identities(hit_urls)
+    return bool((p_urls & h_urls) or (p_arxiv & h_arxiv) or (p_dois & h_dois) or (p_palomar & h_palomar))
 
 
 def _hit_dedupe_key(hit: DriftHit) -> str:
@@ -672,6 +684,10 @@ def _hit_dedupe_key(hit: DriftHit) -> str:
         doi = _extract_doi(raw)
         if doi:
             return f"doi:{doi}"
+    for raw in all_urls:
+        pid = _extract_palomar_id(raw)
+        if pid:
+            return f"palomar:{pid}"
     cu = _canonical_url(hit.url)
     return f"url:{cu}" if cu else f"title:{hit.title.lower()}:{hit.date}"
 
@@ -825,6 +841,19 @@ def fetch_hexagon_drift(
     return _items_to_drift_hits(res.items)
 
 
+def fetch_palomar_drift(
+    query: str,
+    latest_date: str,
+    *,
+    http_get: Callable[[str, Mapping[str, str], int], str] | None = None,
+    timeout: int = 20,
+) -> list[DriftHit]:
+    res = _venues_fetch_palomar_drift(query, latest_date, http_get=http_get, timeout=timeout)
+    if res.status not in ("ok", "fallback_ok"):
+        raise RuntimeError(res.error or f"Palomar drift failed ({res.status})")
+    return _items_to_drift_hits(res.items)
+
+
 def _collect_local_hits(
     entry: CuratedProblem,
     mentions_rows: Sequence[Mapping[str, str]],
@@ -833,7 +862,8 @@ def _collect_local_hits(
     fallback_date: str,
 ) -> list[DriftHit]:
     hits: list[DriftHit] = []
-    phrases = [p.strip('"').lower() for p in parse_semicolon_tokens(entry.watch_query) if p.strip('"')]
+    phrases = [_venues_fold_text(p.strip('"')) for p in parse_semicolon_tokens(entry.watch_query) if p.strip('"')]
+    phrases = [p for p in phrases if p]
     target_lower = {t.lower() for t in entry.aliases}
     target_stripped_lower = {_strip_guillemets(t).lower() for t in entry.aliases}
 
@@ -845,8 +875,9 @@ def _collect_local_hits(
         if not link:
             continue
         key_text = _clean_text(row.get("key")).lower()
-        title_text = _clean_text(row.get("title")).lower()
-        matched_phrase = any(phrase in key_text or phrase in title_text for phrase in phrases)
+        key_folded = _venues_fold_text(key_text)
+        title_folded = _venues_fold_text(row.get("title") or "")
+        matched_phrase = any(phrase in key_folded or phrase in title_folded for phrase in phrases)
         matched_target = bool(key_text and (key_text in target_lower or _strip_guillemets(key_text) in target_stripped_lower))
         if not (matched_phrase or matched_target):
             continue
@@ -1031,6 +1062,7 @@ def check_curated_drift(
     arxiv_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
     zenodo_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
     hexagon_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
+    palomar_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
     fc_prs_fetcher: Callable[[], Sequence[Mapping[str, object]] | VenueFetchResult] | None = None,
     venue_health_out: dict[str, dict[str, str]] | None = None,
     sleep: Callable[[float], None] | None = None,
@@ -1047,7 +1079,8 @@ def check_curated_drift(
     prior_by_id = {_clean_text(row.get("id")): row for row in previous_problems if _clean_text(row.get("id"))}
     entries_by_id = {entry.id: entry for entry in entries}
     any_custom = any(
-        f is not None for f in (openalex_fetcher, arxiv_fetcher, zenodo_fetcher, hexagon_fetcher, fc_prs_fetcher)
+        f is not None
+        for f in (openalex_fetcher, arxiv_fetcher, zenodo_fetcher, hexagon_fetcher, palomar_fetcher, fc_prs_fetcher)
     )
     if any_custom:
         active_venues: list[tuple[str, Callable[[str, str], Sequence[DriftHit] | VenueFetchResult]]] = []
@@ -1059,12 +1092,15 @@ def check_curated_drift(
             active_venues.append(("zenodo", zenodo_fetcher))
         if hexagon_fetcher is not None:
             active_venues.append(("hexagon", hexagon_fetcher))
+        if palomar_fetcher is not None:
+            active_venues.append(("palomar", palomar_fetcher))
     else:
         active_venues = [
             ("openalex", _venues_fetch_openalex_or_crossref_drift),
             ("arxiv", _venues_fetch_arxiv_drift),
             ("zenodo", _venues_fetch_zenodo_drift),
             ("hexagon", _venues_fetch_hexagon_drift),
+            ("palomar", _venues_fetch_palomar_drift),
         ]
 
     fc_open_prs: list[Mapping[str, object]] = []

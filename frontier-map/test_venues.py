@@ -1027,6 +1027,128 @@ class OmaExpansionAndLandscapeTests(unittest.TestCase):
             self.assertEqual(first.items[0]["date"], "2026-12-02")
             self.assertEqual(first.items[0]["paths"], ["FormalConjectures/ErdosProblems/530.lean"])
 
+    def test_query_matches_text_folds_diacritics_apostrophes_dashes_and_special_latin(self):
+        self.assertTrue(
+            venues.query_matches_text(
+                '"Polya\'s conjecture" Neumann',
+                "Pólya’s conjecture for Neumann eigenvalues of annuli",
+            )
+        )
+        self.assertTrue(
+            venues.query_matches_text(
+                '"Wilf\'s conjecture"',
+                "A Lean 4 proof of Wilf’s conjecture for embedding dimension four",
+            )
+        )
+        self.assertTrue(
+            venues.query_matches_text(
+                '"Erdos-Straus" conjecture',
+                "Verified bounds for the Erdős–Straus conjecture",
+            )
+        )
+        self.assertTrue(
+            venues.query_matches_text(
+                '"Cerny" automata',
+                "The Černý (1969) conjecture for synchronizing automata",
+            )
+        )
+        self.assertTrue(
+            venues.query_matches_text(
+                '"Laba" Fuglede',
+                "Following Izabella Łaba on 1D Fuglede sets",
+            )
+        )
+        self.assertFalse(
+            venues.query_matches_text(
+                '"Polya\'s conjecture" Neumann',
+                "Completely unrelated combinatorics note",
+            )
+        )
+
+    def test_palomar_drift_matches_accented_entries_skips_withdrawn_and_self_repo_and_caches(self):
+        calls = 0
+
+        def fake_http(url, _headers, _timeout):
+            nonlocal calls
+            calls += 1
+            self.assertIn("data.palomar-registry.org/api/v1/results", url)
+            return venues.HttpResponse(
+                200,
+                json.dumps(
+                    {
+                        "entries": [
+                            {
+                                "id": "PALOMAR-2026-10-09-000003",
+                                "version": 1,
+                                "status": "registered",
+                                "title": "Strict Dirichlet Pólya inequality on simply connected planar domains",
+                                "abstract": "Lean 4 proof accompanying https://arxiv.org/abs/2610.13139.",
+                                "published_at": "2026-10-09T06:00:00Z",
+                                "source": {"repository": "QuanyuTang/polya-dirichlet-palomar"},
+                                "formalization": {"theorem_names": ["PolyaDirichlet.strict_bound"]},
+                            },
+                            {
+                                "id": "PALOMAR-2026-10-10-000001",
+                                "version": 1,
+                                "status": "withdrawn",
+                                "title": "Withdrawn Pólya inequality note",
+                                "abstract": "Dirichlet eigenvalues.",
+                                "published_at": "2026-10-10T00:00:00Z",
+                                "source": {"repository": "someone/withdrawn"},
+                                "formalization": {"theorem_names": []},
+                            },
+                            {
+                                "id": "PALOMAR-2026-12-01-000002",
+                                "version": 1,
+                                "status": "registered",
+                                "title": "Strict Dirichlet Pólya inequality (self mirror)",
+                                "abstract": "Internal mirror.",
+                                "published_at": "2026-12-01T00:00:00Z",
+                                "source": {"repository": "tomato414941/truth-mines"},
+                                "formalization": {"theorem_names": []},
+                            },
+                            {
+                                "id": "PALOMAR-2026-12-01-000099",
+                                "version": 1,
+                                "status": "registered",
+                                "title": "Unrelated Graph Coloring Theorem",
+                                "abstract": "No Laplacian eigenvalues.",
+                                "published_at": "2026-12-01T00:00:00Z",
+                                "source": {"repository": "someone/unrelated"},
+                                "formalization": {"theorem_names": []},
+                            },
+                        ]
+                    }
+                ),
+            )
+
+        with TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp)
+            first = venues.fetch_palomar_drift(
+                '"Polya inequality" Dirichlet',
+                "2026-09-24",
+                http_get=fake_http,
+                cache_dir=cache_dir,
+            )
+            second = venues.fetch_palomar_drift(
+                '"Polya inequality" Dirichlet',
+                "2026-09-24",
+                http_get=fake_http,
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(calls, 1)
+            self.assertEqual(first.status, "ok")
+            self.assertEqual(second.status, "ok")
+            self.assertEqual(first.backend, "palomar")
+            self.assertEqual(len(first.items), 1)
+            item = first.items[0]
+            self.assertEqual(item["url"], "https://palomar-registry.org/entry?id=PALOMAR-2026-10-09-000003&version=1")
+            self.assertEqual(item["date"], "2026-10-09")
+            self.assertIn("https://palomar-registry.org/entry?id=PALOMAR-2026-10-09-000003", item["extra_urls"])
+            self.assertIn("https://palomar-registry.org/entry.html?id=PALOMAR-2026-10-09-000003", item["extra_urls"])
+            self.assertIn("https://github.com/QuanyuTang/polya-dirichlet-palomar", item["extra_urls"])
+            self.assertIn("https://arxiv.org/abs/2610.13139", item["extra_urls"])
+
 
 if __name__ == "__main__":
     unittest.main()

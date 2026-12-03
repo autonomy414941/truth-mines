@@ -100,6 +100,7 @@ OPENALEX_WORKS_URL = "https://api.openalex.org/works"
 CROSSREF_WORKS_URL = "https://api.crossref.org/works"
 ZENODO_RECORDS_URL = "https://zenodo.org/api/records"
 HEXAGON_WORKS_URL = "https://hexagonmath.org/api/v1/works"
+PALOMAR_RESULTS_URL = "https://data.palomar-registry.org/api/v1/results"
 AIMPL_BASE_URL = "http://aimpl.org/"
 STACKEXCHANGE_QUESTIONS_URL = "https://api.stackexchange.com/2.3/questions"
 KOUROVKA_DOI = "10.48550/arxiv.1401.0300"
@@ -214,6 +215,26 @@ _TITLE_STOPWORDS = _STOPWORDS | frozenset(
     }
 )
 _TITLE_DASH_RE = re.compile(r"[\u2010-\u2015\u2212]|--+")
+_FOLD_CHAR_MAP = str.maketrans(
+    {
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u02bc": "'",
+        "\u201c": '"',
+        "\u201d": '"',
+        "\u0142": "l",
+        "\u0141": "l",
+        "\u00f8": "o",
+        "\u00d8": "o",
+        "\u00df": "ss",
+        "\u0111": "d",
+        "\u0110": "d",
+        "\u00e6": "ae",
+        "\u00c6": "ae",
+        "\u0153": "oe",
+        "\u0152": "oe",
+    }
+)
 _SELF_ZENODO_DOI_RE = re.compile(
     rf"(?:10\.5281/zenodo\.|zenodo\.org/records?/){re.escape(TRUTH_MINES_ZENODO_CONCEPT_ID)}(?![0-9])",
     re.I,
@@ -416,30 +437,35 @@ def _extract_query_parts(query: str) -> tuple[list[str], list[str]]:
     return phrases, tokens
 
 
+def _fold_title_text(text: str) -> str:
+    translated = _clean_text(text).translate(_FOLD_CHAR_MAP)
+    nfkd = unicodedata.normalize("NFKD", translated)
+    stripped = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
+    return _TITLE_DASH_RE.sub("-", stripped).lower()
+
+
 def query_matches_text(query: str, *texts: object) -> bool:
     """Return True when quoted phrases and significant query tokens appear in the given texts."""
-    haystack = " ".join(_clean_text(t) for t in texts if t).lower()
+    haystack = _fold_title_text(" ".join(_clean_text(t) for t in texts if t))
     if not haystack:
         return False
     phrases, tokens = _extract_query_parts(query)
     if not phrases and not tokens:
-        raw = _clean_text(query).strip('"').lower()
+        raw = _fold_title_text(_clean_text(query).strip('"'))
         return bool(raw and raw in haystack)
     for phrase in phrases:
-        if phrase not in haystack:
+        folded_phrase = _fold_title_text(phrase)
+        if folded_phrase and folded_phrase not in haystack:
             return False
     if tokens:
-        matched = sum(1 for tok in tokens if tok in haystack)
-        required = len(tokens) if len(tokens) <= 2 else max(2, (2 * len(tokens) + 2) // 3)
-        if matched < required:
-            return False
+        folded_tokens = [_fold_title_text(tok) for tok in tokens]
+        folded_tokens = [tok for tok in folded_tokens if tok]
+        if folded_tokens:
+            matched = sum(1 for tok in folded_tokens if tok in haystack)
+            required = len(folded_tokens) if len(folded_tokens) <= 2 else max(2, (2 * len(folded_tokens) + 2) // 3)
+            if matched < required:
+                return False
     return True
-
-
-def _fold_title_text(text: str) -> str:
-    nfkd = unicodedata.normalize("NFKD", _clean_text(text))
-    stripped = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
-    return _TITLE_DASH_RE.sub("-", stripped).lower()
 
 
 def _significant_phrase_words(phrase: str) -> list[str]:
@@ -906,7 +932,7 @@ def fetch_arxiv_drift(
         return VenueFetchResult(status="ok", backend="datacite", items=[], error="")
 
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
-    cache_key = f"arxiv_drift:{cleaned.lower()}:{latest_date}"
+    cache_key = f"arxiv_drift:v2:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "arxiv_drift", cache_key, CACHE_TTL_24H)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list):
         return VenueFetchResult(
@@ -1114,7 +1140,7 @@ def fetch_zenodo_drift(
         return VenueFetchResult(status="ok", backend="zenodo", items=[], error="")
 
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
-    cache_key = f"zenodo_drift:{cleaned.lower()}:{latest_date}"
+    cache_key = f"zenodo_drift:v2:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "zenodo_drift", cache_key, CACHE_TTL_24H)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list):
         return VenueFetchResult(
@@ -1231,7 +1257,7 @@ def fetch_hexagon_drift(
         return VenueFetchResult(status="ok", backend="hexagon", items=[], error="")
 
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
-    cache_key = f"hexagon_drift:{cleaned.lower()}:{latest_date}"
+    cache_key = f"hexagon_drift:v2:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "hexagon_drift", cache_key, CACHE_TTL_24H)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list):
         return VenueFetchResult(
@@ -1287,6 +1313,127 @@ def fetch_hexagon_drift(
         {"status": "ok", "backend": "hexagon", "items": items, "error": ""},
     )
     return VenueFetchResult(status="ok", backend="hexagon", items=items, error="")
+
+
+def _normalize_palomar_entry(entry: Mapping[str, Any]) -> dict[str, Any] | None:
+    entry_id = _clean_text(entry.get("id"))
+    if not entry_id:
+        return None
+    status = _clean_text(entry.get("status")).lower()
+    if status in ("withdrawn", "retracted", "deleted"):
+        return None
+    version_raw = entry.get("version")
+    version = str(version_raw).strip() if version_raw is not None and str(version_raw).strip() else "1"
+    title = _clean_text(entry.get("title")) or entry_id
+    abstract = _clean_text(entry.get("abstract"))
+    pub_date = _valid_iso_date_prefix(entry.get("published_at"))
+    source = entry.get("source") if isinstance(entry.get("source"), Mapping) else {}
+    repo = _clean_text(source.get("repository"))
+    formalization = entry.get("formalization") if isinstance(entry.get("formalization"), Mapping) else {}
+    raw_thms = formalization.get("theorem_names")
+    theorem_text = (
+        " ".join(_clean_text(t) for t in raw_thms if _clean_text(t))
+        if isinstance(raw_thms, list)
+        else ""
+    )
+    canonical_url = f"https://palomar-registry.org/entry?id={entry_id}&version={version}"
+    extra_urls: list[str] = [
+        f"https://palomar-registry.org/entry?id={entry_id}",
+        f"https://palomar-registry.org/entry.html?id={entry_id}",
+    ]
+    if repo:
+        extra_urls.append(f"https://github.com/{repo}")
+    extra_urls.extend(_extract_embedded_urls(abstract))
+    return {
+        "id": entry_id,
+        "title": title,
+        "abstract": abstract,
+        "theorem_text": theorem_text,
+        "repo": repo,
+        "date": pub_date,
+        "url": canonical_url,
+        "extra_urls": list(dict.fromkeys(u for u in extra_urls if u and u != canonical_url)),
+    }
+
+
+def fetch_palomar_drift(
+    query: str,
+    latest_date: str,
+    *,
+    http_get: HttpCallable | None = None,
+    cache_dir: Path | None | object = _DEFAULT_CACHE,
+    timeout: int = 20,
+) -> VenueFetchResult:
+    """Query Palomar Registry API for matching Lean 4 registrations with 24h local cache."""
+    cleaned = _clean_text(query)
+    if not cleaned:
+        return VenueFetchResult(status="ok", backend="palomar", items=[], error="")
+
+    resolved_cache = _resolve_cache_dir(cache_dir, http_get)
+    cache_key = f"palomar_drift:v1:{cleaned.lower()}:{latest_date}"
+    cached = read_venue_cache(resolved_cache, "palomar_drift", cache_key, CACHE_TTL_24H)
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+        return VenueFetchResult(
+            status=cached.get("status", "ok"),
+            backend="palomar",
+            items=cached["items"],
+            error=str(cached.get("error") or ""),
+        )
+
+    search_term = cleaned.replace('"', "").strip()
+    url = f"{PALOMAR_RESULTS_URL}?{urllib.parse.urlencode({'q': search_term})}"
+    headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
+    try:
+        resp = _call_http(http_get, url, headers, timeout)
+    except Exception as exc:
+        return VenueFetchResult(status="error", backend="palomar", items=[], error=f"Palomar error: {exc}")
+    if resp.status != 200:
+        return VenueFetchResult(
+            status=_status_for_http(resp.status),
+            backend="palomar",
+            items=[],
+            error=f"Palomar HTTP {resp.status}",
+        )
+    try:
+        payload = json.loads(resp.body)
+    except json.JSONDecodeError as exc:
+        return VenueFetchResult(status="error", backend="palomar", items=[], error=f"Palomar JSON error: {exc}")
+
+    entries = payload.get("entries") if isinstance(payload, Mapping) else None
+    items: list[dict[str, Any]] = []
+    if isinstance(entries, list):
+        for raw_entry in entries:
+            if not isinstance(raw_entry, Mapping):
+                continue
+            norm = _normalize_palomar_entry(raw_entry)
+            if norm is None:
+                continue
+            if norm["repo"] and _SELF_REPO_SLUG_RE.search(norm["repo"]):
+                continue
+            if not query_matches_text(
+                cleaned,
+                norm["title"],
+                norm["abstract"],
+                norm["theorem_text"],
+                norm["repo"],
+            ):
+                continue
+            items.append(
+                {
+                    "venue": "palomar",
+                    "title": norm["title"],
+                    "url": norm["url"],
+                    "date": norm["date"],
+                    "extra_urls": norm["extra_urls"],
+                }
+            )
+    write_venue_cache(
+        resolved_cache,
+        "palomar_drift",
+        cache_key,
+        {"status": "ok", "backend": "palomar", "items": items, "error": ""},
+    )
+    return VenueFetchResult(status="ok", backend="palomar", items=items, error="")
 
 
 def parse_openalex_works_items(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -1397,7 +1544,7 @@ def fetch_openalex_or_crossref_drift(
         return VenueFetchResult(status="ok", backend="openalex", items=[], error="")
 
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
-    cache_key = f"openalex_drift:{cleaned.lower()}:{latest_date}"
+    cache_key = f"openalex_drift:v2:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "openalex_drift", cache_key, CACHE_TTL_24H)
     if isinstance(cached, dict) and isinstance(cached.get("items"), list):
         return VenueFetchResult(
