@@ -1933,3 +1933,148 @@ def fetch_erdos_problems_yaml(
             items=[],
             error=f"{raw_error}; gh api error: {exc}",
         )
+
+
+FORMAL_CONJECTURES_OPEN_PRS_QUERY = """query($cursor: String) {
+  repository(owner: "google-deepmind", name: "formal-conjectures") {
+    pullRequests(states: OPEN, first: 50, orderBy: {field: UPDATED_AT, direction: DESC}, after: $cursor) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        number
+        title
+        url
+        updatedAt
+        createdAt
+        files(first: 20) {
+          nodes { path }
+        }
+      }
+    }
+  }
+}"""
+
+_FC_PR_NOISE_PREFIX_RE = re.compile(
+    r"^\s*(?:chore|ci|docs|style|refactor|build|test)\s*(?:\([^)]*\))?\s*:",
+    re.I,
+)
+
+
+def parse_formal_conjectures_open_prs(
+    pages: Sequence[Mapping[str, Any]],
+    *,
+    max_problem_files: int = 10,
+) -> list[dict[str, Any]]:
+    """Normalize GraphQL pages of open google-deepmind/formal-conjectures PRs for drift matching."""
+    seen: set[int] = set()
+    items: list[dict[str, Any]] = []
+    for page in pages:
+        if not isinstance(page, Mapping):
+            continue
+        repo = (page.get("data") or {}).get("repository") if isinstance(page.get("data"), Mapping) else None
+        prs = (repo or {}).get("pullRequests") if isinstance(repo, Mapping) else None
+        nodes = (prs or {}).get("nodes") if isinstance(prs, Mapping) else None
+        if not isinstance(nodes, list):
+            continue
+        for node in nodes:
+            if not isinstance(node, Mapping):
+                continue
+            raw_num = node.get("number")
+            if raw_num is None:
+                continue
+            try:
+                num = int(raw_num)
+            except (TypeError, ValueError):
+                continue
+            if num in seen:
+                continue
+            title = _clean_text(node.get("title"))
+            url = str(node.get("url") or "").strip()
+            if not title or not url:
+                continue
+            if _FC_PR_NOISE_PREFIX_RE.match(title):
+                continue
+            files_obj = node.get("files") if isinstance(node.get("files"), Mapping) else {}
+            file_nodes = files_obj.get("nodes") if isinstance(files_obj, Mapping) else []
+            paths = [
+                str(fn.get("path") or "").strip()
+                for fn in (file_nodes or ())
+                if isinstance(fn, Mapping) and str(fn.get("path") or "").strip().startswith("FormalConjectures/")
+            ]
+            if not paths or len(paths) > max_problem_files:
+                continue
+            date = _valid_iso_date_prefix(node.get("updatedAt")) or _valid_iso_date_prefix(node.get("createdAt"))
+            if not date:
+                continue
+            seen.add(num)
+            items.append(
+                {
+                    "number": num,
+                    "title": title,
+                    "url": url,
+                    "date": date,
+                    "paths": paths,
+                }
+            )
+    return items
+
+
+def fetch_formal_conjectures_open_prs(
+    *,
+    gh_runner: Callable[..., Any] | None = None,
+    cache_dir: Path | None | object = _DEFAULT_CACHE,
+    max_pages: int = 8,
+    timeout: int = 20,
+) -> VenueFetchResult:
+    """Fetch recent open PRs from google-deepmind/formal-conjectures via gh GraphQL with 24h cache."""
+    resolved_cache = _resolve_cache_dir(cache_dir, gh_runner)
+    cache_key = f"fc_open_prs:v1:pages={max_pages}"
+    cached = read_venue_cache(resolved_cache, "fc_open_prs", cache_key, CACHE_TTL_24H)
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+        return VenueFetchResult(
+            status=cached.get("status", "ok"),
+            backend=cached.get("backend", "github_graphql"),
+            items=cached["items"],
+            error=str(cached.get("error") or ""),
+        )
+
+    runner = gh_runner if gh_runner is not None else subprocess.run
+    pages: list[dict[str, Any]] = []
+    cursor: str | None = None
+    try:
+        for _ in range(max(1, max_pages)):
+            cmd = ["gh", "api", "graphql", "-f", f"query={FORMAL_CONJECTURES_OPEN_PRS_QUERY}"]
+            if cursor:
+                cmd += ["-f", f"cursor={cursor}"]
+            proc = runner(cmd, check=True, capture_output=True, text=True, timeout=timeout)
+            payload = json.loads(str(proc.stdout or "{}"))
+            if not isinstance(payload, dict) or payload.get("errors"):
+                err = payload.get("errors") if isinstance(payload, dict) else "invalid GraphQL payload"
+                return VenueFetchResult(
+                    status="error",
+                    backend="github_graphql",
+                    items=[],
+                    error=f"formal-conjectures PR GraphQL error: {err}",
+                )
+            pages.append(payload)
+            page_info = (
+                ((payload.get("data") or {}).get("repository") or {}).get("pullRequests") or {}
+            ).get("pageInfo") or {}
+            if not page_info.get("hasNextPage") or not page_info.get("endCursor"):
+                break
+            cursor = str(page_info["endCursor"])
+    except Exception as exc:
+        return VenueFetchResult(
+            status="error",
+            backend="github_graphql",
+            items=[],
+            error=f"formal-conjectures PR fetch error: {exc}",
+        )
+
+    items = parse_formal_conjectures_open_prs(pages)
+    write_venue_cache(
+        resolved_cache,
+        "fc_open_prs",
+        cache_key,
+        {"status": "ok", "backend": "github_graphql", "items": items, "error": ""},
+    )
+    return VenueFetchResult(status="ok", backend="github_graphql", items=items, error="")

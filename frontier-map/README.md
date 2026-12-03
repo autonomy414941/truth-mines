@@ -54,7 +54,7 @@ python3 frontier-map/refresh.py --mode ours-only --dry-run
 `venues.py` owns external HTTP access, typed status reporting (`VenueFetchResult`), and local JSON caching under `~/.cache/truth-mines/frontier-map-venues/` (24-hour TTL for drift and API queries, 7-day TTL for AIM Problem Lists):
 
 - **arXiv wide ingestion**: OAI-PMH (`export.arxiv.org/oai2`, capped at 8 pages) across all 30 canonical `math.*` categories, falling back to DataCite `10.48550`.
-- **Drift venues**: OpenAlex Works API (with Crossref fallback), DataCite `10.48550` (with arXiv Atom fallback), Zenodo REST API (concept-grouped, rate-limited), and HexagonMath JSON API, alongside local `mentions.csv` and `formal-conjectures` flips.
+- **Drift venues**: OpenAlex Works API (with Crossref fallback), DataCite `10.48550` (with arXiv Atom fallback), Zenodo REST API (concept-grouped, rate-limited), HexagonMath JSON API, and open `google-deepmind/formal-conjectures` PRs (GitHub GraphQL, 24h cache), alongside local `mentions.csv` and `formal-conjectures` flips.
 - **Explicit venue health**: Every queried venue reports `ok`, `fallback`, or `degraded` in `data/meta.json` under `sources.venue_health`.
 - **Erdős problems fallback**: Falls back from raw GitHub to `gh api` on HTTP 429 or network error.
 

@@ -613,6 +613,82 @@ class UnifiedProblemsAndDriftTests(unittest.TestCase):
                 {"drift": "unchecked", "drift_hits": "0", "drift_checked_at": "", "drift_note": ""},
             )
 
+    def test_drift_matches_open_formal_conjectures_prs_by_erdos_number_and_lean_stem(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "curated.csv"
+            _write_curated(
+                path,
+                [
+                    _sample_curated_row(
+                        id="erdos-530-sidon-subset",
+                        title="Erdos Problem #530 (Largest Sidon Subset)",
+                        field="math.CO",
+                        tier="frontier",
+                        status="open",
+                        evidence_date="2026-11-25",
+                        source_url="https://doi.org/10.5281/zenodo.24528338",
+                        watch_query='"Erdos Problem 530" Sidon',
+                        aliases="erdos-530",
+                    ),
+                    _sample_curated_row(
+                        id="borsuk-conjecture-low-dimension",
+                        title="Borsuk's conjecture in low dimension",
+                        field="math.MG",
+                        tier="landmark",
+                        status="bounded",
+                        evidence_date="2026-11-12",
+                        source_url="https://arxiv.org/abs/2611.17375",
+                        watch_query='"Borsuk" counterexample',
+                        aliases="Borsuk.borsuk_conjecture.four",
+                    ),
+                ],
+            )
+            entries = frontiers.load_curated_problems(path)
+            now = datetime.datetime(2026, 12, 3, 12, 0, tzinfo=datetime.timezone.utc)
+            health: dict[str, dict[str, str]] = {}
+
+            def fake_prs():
+                return venues.VenueFetchResult(
+                    status="ok",
+                    backend="github_graphql",
+                    items=[
+                        {
+                            "number": 8984,
+                            "title": "feat(ErdosProblems/530): formalize Erdős Problem 530 and link disproof of Part ii",
+                            "url": "https://github.com/google-deepmind/formal-conjectures/pull/8984",
+                            "date": "2026-12-02",
+                            "paths": ["FormalConjectures/ErdosProblems/530.lean"],
+                        },
+                        {
+                            "number": 9060,
+                            "title": "feat(Wikipedia/BorsukConjecture): add optimization constant 28a",
+                            "url": "https://github.com/google-deepmind/formal-conjectures/pull/9060",
+                            "date": "2026-12-02",
+                            "paths": ["FormalConjectures/Wikipedia/BorsukConjecture.lean"],
+                        },
+                        {
+                            "number": 9001,
+                            "title": "feat(ErdosProblems/757): unrelated problem",
+                            "url": "https://github.com/google-deepmind/formal-conjectures/pull/9001",
+                            "date": "2026-12-02",
+                            "paths": ["FormalConjectures/ErdosProblems/757.lean"],
+                        },
+                    ],
+                )
+
+            drift = frontiers.check_curated_drift(
+                entries,
+                run_live=True,
+                fc_prs_fetcher=fake_prs,
+                venue_health_out=health,
+                now=now,
+            )
+            self.assertEqual(health["drift_fc_prs"]["status"], "ok")
+            self.assertEqual(drift["erdos-530-sidon-subset"]["drift"], "moved")
+            self.assertIn("pull/8984", drift["erdos-530-sidon-subset"]["drift_note"])
+            self.assertEqual(drift["borsuk-conjecture-low-dimension"]["drift"], "moved")
+            self.assertIn("pull/9060", drift["borsuk-conjecture-low-dimension"]["drift_note"])
+
     def test_compute_catalog_local_drift_handles_settled_flips_mentions_and_coverage(self):
         catalog_rows = [
             {

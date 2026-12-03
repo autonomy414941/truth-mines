@@ -1,6 +1,7 @@
 import base64
 import datetime
 import json
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -963,6 +964,68 @@ class OmaExpansionAndLandscapeTests(unittest.TestCase):
         self.assertEqual(normalized["arxiv_recent"]["status"], "fallback")
         self.assertEqual(normalized["aimpl"]["status"], "ok")
         self.assertEqual(normalized["drift_zenodo"]["status"], "degraded")
+
+    def test_fetch_formal_conjectures_open_prs_filters_noise_and_caches(self):
+        pages = [
+            {
+                "data": {
+                    "repository": {
+                        "pullRequests": {
+                            "pageInfo": {"hasNextPage": False, "endCursor": None},
+                            "nodes": [
+                                {
+                                    "number": 8984,
+                                    "title": "feat(ErdosProblems/530): formalize Erdős Problem 530 and link disproof of Part ii",
+                                    "url": "https://github.com/google-deepmind/formal-conjectures/pull/8984",
+                                    "updatedAt": "2026-12-02T10:00:00Z",
+                                    "createdAt": "2026-12-01T08:00:00Z",
+                                    "files": {"nodes": [{"path": "FormalConjectures/ErdosProblems/530.lean"}]},
+                                },
+                                {
+                                    "number": 9180,
+                                    "title": "ci: add Lemryn pull request report",
+                                    "url": "https://github.com/google-deepmind/formal-conjectures/pull/9180",
+                                    "updatedAt": "2026-12-03T01:00:00Z",
+                                    "createdAt": "2026-12-03T01:00:00Z",
+                                    "files": {"nodes": [{"path": ".github/workflows/lemryn.yml"}]},
+                                },
+                                {
+                                    "number": 9999,
+                                    "title": "feat: mass sweep touching 12 files",
+                                    "url": "https://github.com/google-deepmind/formal-conjectures/pull/9999",
+                                    "updatedAt": "2026-12-03T01:00:00Z",
+                                    "createdAt": "2026-12-03T01:00:00Z",
+                                    "files": {
+                                        "nodes": [
+                                            {"path": f"FormalConjectures/ErdosProblems/{i}.lean"}
+                                            for i in range(12)
+                                        ]
+                                    },
+                                },
+                            ],
+                        }
+                    }
+                }
+            }
+        ]
+        calls = 0
+
+        def fake_gh(cmd, **_kwargs):
+            nonlocal calls
+            calls += 1
+            return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(pages[0]), stderr="")
+
+        with TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp)
+            first = venues.fetch_formal_conjectures_open_prs(gh_runner=fake_gh, cache_dir=cache_dir)
+            second = venues.fetch_formal_conjectures_open_prs(gh_runner=fake_gh, cache_dir=cache_dir)
+            self.assertEqual(calls, 1)
+            self.assertEqual(first.status, "ok")
+            self.assertEqual(second.status, "ok")
+            self.assertEqual(len(first.items), 1)
+            self.assertEqual(first.items[0]["number"], 8984)
+            self.assertEqual(first.items[0]["date"], "2026-12-02")
+            self.assertEqual(first.items[0]["paths"], ["FormalConjectures/ErdosProblems/530.lean"])
 
 
 if __name__ == "__main__":

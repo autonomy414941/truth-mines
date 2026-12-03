@@ -20,6 +20,7 @@ from venues import (
     TRUTH_MINES_ZENODO_CONCEPT_ID,
     VenueFetchResult,
     fetch_arxiv_drift as _venues_fetch_arxiv_drift,
+    fetch_formal_conjectures_open_prs as _venues_fetch_fc_open_prs,
     fetch_hexagon_drift as _venues_fetch_hexagon_drift,
     fetch_openalex_or_crossref_drift as _venues_fetch_openalex_or_crossref_drift,
     fetch_zenodo_drift as _venues_fetch_zenodo_drift,
@@ -525,6 +526,133 @@ def is_mismatched_erdos_number_hit(hit: DriftHit, entry: CuratedProblem) -> bool
     return bool(hit_nums) and target_nums.isdisjoint(hit_nums)
 
 
+_FC_ARXIV_ALIAS_RE = re.compile(r"^arxiv\.(\d{4}\.\d{4,5})\.", re.I)
+_FC_MO_ALIAS_RE = re.compile(r"^mathoverflow(\d+)\.", re.I)
+_FC_GREEN_ALIAS_RE = re.compile(r"^green(\d+)\.", re.I)
+_FC_GENERIC_STEMS = frozenset({"arxiv", "erdos", "green", "mathoverflow", "open", "problem", "wikipedia"})
+
+
+def _entry_fc_match_keys(
+    entry: CuratedProblem,
+) -> tuple[frozenset[str], frozenset[str], frozenset[str], frozenset[str], frozenset[str]]:
+    """Return (erdos_nums, arxiv_ids, mo_nums, green_nums, lean_stems) for matching formal-conjectures PRs."""
+    erdos_nums = _entry_erdos_numbers(entry)
+    arxiv_ids: set[str] = set()
+    mo_nums: set[str] = set()
+    green_nums: set[str] = set()
+    lean_stems: set[str] = set()
+
+    for raw_alias in entry.aliases:
+        cleaned = _strip_guillemets(_clean_text(raw_alias))
+        if not cleaned or "." not in cleaned:
+            continue
+        m_arxiv = _FC_ARXIV_ALIAS_RE.match(cleaned)
+        if m_arxiv:
+            arxiv_ids.add(m_arxiv.group(1).lower())
+            continue
+        m_mo = _FC_MO_ALIAS_RE.match(cleaned)
+        if m_mo:
+            mo_nums.add(str(int(m_mo.group(1))))
+            continue
+        m_green = _FC_GREEN_ALIAS_RE.match(cleaned)
+        if m_green:
+            green_nums.add(str(int(m_green.group(1))))
+            continue
+        head = cleaned.split(".", 1)[0].lower()
+        if re.fullmatch(r"erdos\d+", head):
+            continue
+        if len(head) >= 5 and head not in _FC_GENERIC_STEMS and re.fullmatch(r"[a-z][a-z0-9_]+", head):
+            lean_stems.add(head)
+
+    return (
+        erdos_nums,
+        frozenset(arxiv_ids),
+        frozenset(mo_nums),
+        frozenset(green_nums),
+        frozenset(lean_stems),
+    )
+
+
+def match_formal_conjectures_prs(
+    entry: CuratedProblem,
+    open_prs: Sequence[Mapping[str, object]],
+) -> list[DriftHit]:
+    """Match open google-deepmind/formal-conjectures PRs against a curated problem."""
+    if not open_prs:
+        return []
+    erdos_nums, arxiv_ids, mo_nums, green_nums, lean_stems = _entry_fc_match_keys(entry)
+    if not (erdos_nums or arxiv_ids or mo_nums or green_nums or lean_stems):
+        return []
+
+    hits: list[DriftHit] = []
+    for pr in open_prs:
+        if not isinstance(pr, Mapping):
+            continue
+        url = str(pr.get("url") or "").strip()
+        title = _clean_text(pr.get("title"))
+        date = _valid_iso_date_prefix(pr.get("date"))
+        raw_paths = pr.get("paths") or ()
+        paths = [str(p).strip() for p in raw_paths if str(p).strip()] if isinstance(raw_paths, (list, tuple)) else []
+        if not url or not title or not date:
+            continue
+
+        matched = False
+        lower_paths = [p.lower() for p in paths]
+        folded_title = _fold_ascii(title)
+
+        if erdos_nums:
+            for num in erdos_nums:
+                if any(p.endswith(f"/erdosproblems/{num}.lean") for p in lower_paths):
+                    matched = True
+                    break
+            if not matched:
+                pr_erdos = _hit_erdos_numbers(title)
+                if pr_erdos and not erdos_nums.isdisjoint(pr_erdos):
+                    matched = True
+
+        if not matched and arxiv_ids:
+            for aid in arxiv_ids:
+                if any(f"/arxiv/{aid}" in p for p in lower_paths) or aid in folded_title:
+                    matched = True
+                    break
+
+        if not matched and mo_nums:
+            for num in mo_nums:
+                if any(p.endswith(f"/mathoverflow/{num}.lean") for p in lower_paths):
+                    matched = True
+                    break
+
+        if not matched and green_nums:
+            for num in green_nums:
+                if any(p.endswith(f"/greensopenproblems/{num}.lean") for p in lower_paths):
+                    matched = True
+                    break
+
+        if not matched and lean_stems:
+            for path in lower_paths:
+                if not path.endswith(".lean"):
+                    continue
+                stem = Path(path).stem.lower()
+                if stem in lean_stems or any(stem == f"{s}conjecture" for s in lean_stems):
+                    matched = True
+                    break
+
+        if not matched:
+            continue
+
+        raw_num = pr.get("number")
+        pr_label = f"Formal Conjectures PR #{raw_num}: {title}" if raw_num is not None else title
+        hits.append(
+            DriftHit(
+                venue="formal_conjectures_pr",
+                title=pr_label,
+                url=url,
+                date=date,
+            )
+        )
+    return hits
+
+
 def _is_self_hit(hit: DriftHit, primary_source_url: str) -> bool:
     hit_urls = (hit.url,) + hit.extra_urls
     if any(is_self_repo_url(u) for u in hit_urls):
@@ -903,6 +1031,7 @@ def check_curated_drift(
     arxiv_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
     zenodo_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
     hexagon_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
+    fc_prs_fetcher: Callable[[], Sequence[Mapping[str, object]] | VenueFetchResult] | None = None,
     venue_health_out: dict[str, dict[str, str]] | None = None,
     sleep: Callable[[float], None] | None = None,
     arxiv_pause: float = ARXIV_REQUEST_PAUSE,
@@ -917,7 +1046,9 @@ def check_curated_drift(
 
     prior_by_id = {_clean_text(row.get("id")): row for row in previous_problems if _clean_text(row.get("id"))}
     entries_by_id = {entry.id: entry for entry in entries}
-    any_custom = any(f is not None for f in (openalex_fetcher, arxiv_fetcher, zenodo_fetcher, hexagon_fetcher))
+    any_custom = any(
+        f is not None for f in (openalex_fetcher, arxiv_fetcher, zenodo_fetcher, hexagon_fetcher, fc_prs_fetcher)
+    )
     if any_custom:
         active_venues: list[tuple[str, Callable[[str, str], Sequence[DriftHit] | VenueFetchResult]]] = []
         if openalex_fetcher is not None:
@@ -935,6 +1066,32 @@ def check_curated_drift(
             ("zenodo", _venues_fetch_zenodo_drift),
             ("hexagon", _venues_fetch_hexagon_drift),
         ]
+
+    fc_open_prs: list[Mapping[str, object]] = []
+    fc_prs_failed = False
+    if run_live and (fc_prs_fetcher is not None or not any_custom):
+        pr_loader = fc_prs_fetcher if fc_prs_fetcher is not None else _venues_fetch_fc_open_prs
+        try:
+            raw_prs = pr_loader()
+        except Exception as exc:
+            fc_prs_failed = True
+            _record_venue_health(venue_health_out, "drift_fc_prs", "error", "github_graphql", str(exc))
+        else:
+            if isinstance(raw_prs, VenueFetchResult):
+                _record_venue_health(
+                    venue_health_out,
+                    "drift_fc_prs",
+                    raw_prs.status,
+                    raw_prs.backend,
+                    raw_prs.error,
+                )
+                if raw_prs.status in ("ok", "fallback_ok"):
+                    fc_open_prs = [item for item in raw_prs.items if isinstance(item, Mapping)]
+                else:
+                    fc_prs_failed = True
+            else:
+                _record_venue_health(venue_health_out, "drift_fc_prs", "ok", "github_graphql")
+                fc_open_prs = [item for item in raw_prs if isinstance(item, Mapping)]
 
     wait = sleep if sleep is not None else ((lambda _s: None) if any_custom else time.sleep)
     effective_arxiv_pause = arxiv_pause if (sleep is not None or arxiv_fetcher is not None) else 0.25
@@ -999,7 +1156,9 @@ def check_curated_drift(
 
         phrases = parse_semicolon_tokens(entry.watch_query)
         candidate_hits = list(local_raw)
-        any_venue_failed = False
+        if fc_open_prs:
+            candidate_hits.extend(match_formal_conjectures_prs(entry, fc_open_prs))
+        any_venue_failed = fc_prs_failed
 
         for phrase in phrases:
             for venue_name, fetcher in active_venues:
