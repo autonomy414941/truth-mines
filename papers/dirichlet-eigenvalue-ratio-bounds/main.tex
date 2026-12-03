@@ -49,8 +49,8 @@
 Let $0 < \lambda_1 < \lambda_2 \le \lambda_3 \le \cdots$ be the eigenvalues of the Dirichlet Laplacian on a bounded domain $\Omega \subset \R^2$.
 We prove that $\lambda_3/\lambda_1 \le 3775663/1024000 < 3.6872$ and $(\lambda_2+\lambda_3)/\lambda_1 \le 5400747/1024000 < 5.2742$ for every such $\Omega$.
 The best previously published bounds that we found are $3.83103$ (Ashbaugh and Benguria, 1996) and $5.3507$ (Chen and Zheng, 2011); the largest known values are $35/11 \approx 3.1818$, attained by a rectangle, and about $5.0775$, attained by the disk.
-After the normalisation $\lambda_1 = 1$, integration by parts against the first two eigenfunctions $u_1, u_2$ and a power $u_1^\beta$ yields exact affine relations among $29$ integrals, and three Rayleigh--Ritz trial functions turn the hypothesis $\lambda_3 \ge t$ into a system of semidefinite and linear constraints that is nonconvex only through three bounded scalar parameters.
-We split the parameter box into cells and exhibit, for each cell, an exact rational Farkas-type certificate that the relaxed system is infeasible.
+After the normalisation $\lambda_1 = 1$, integration by parts against the first two eigenfunctions $u_1, u_2$ and a power $u_1^\beta$ yields exact affine relations among $29$ integrals, and three Rayleigh--Ritz trial functions turn the hypothesis $\lambda_3 \ge t$ into a system of semidefinite and linear constraints that is nonconvex only through three scalar parameters $(p, m, c) \in [0, \infty) \times [0, 1]^2$.
+We split this parameter domain into bounded cells and an unbounded tail cell and exhibit, for each cell, an exact rational Farkas-type certificate that the relaxed system is infeasible.
 Two certificates at the ends of an interval of $x = \lambda_2/\lambda_1$ that share their multipliers on every constraint depending on $x$ certify an affine bound $t(x)$ on the whole interval.
 In all, $360$ certificate pairs on $13$ intervals cover $1.512 \le x \le 2.539$; Yang's inequality and the Ashbaugh--Benguria theorem $\lambda_2/\lambda_1 \le j_{1,1}^2/j_{0,1}^2$ cover the remaining values of $x$.
 Two independent verifiers, which use only the Python standard library, check all certificates in exact rational arithmetic in about three seconds each.
@@ -104,7 +104,7 @@ At $x = 1.6$, $1.8$ and $2.2$ two rows meet with different values of $t$; both b
 By the Ashbaugh--Benguria theorem every bounded domain has $x \le K < 2.539$ (Lemma~\ref{lem:bessel}), and for $x \le 1.512$ Yang's inequality already gives the bounds of Theorem~\ref{thm:main} (Lemma~\ref{lem:yang}).
 
 In July 2026, Li, Tang and Zhang~\cite{li2026} announced a proof of the reciprocal-gap conjecture of Ashbaugh and Benguria.
-For $N = 2$ their Theorem~1.1 states that every bounded domain $\Omega \subset \R^2$ satisfies
+For $N = 2$ their Theorem~1.2 states that every bounded domain $\Omega \subset \R^2$ satisfies
 \begin{equation*}
 \frac{\lambda_1}{\lambda_2 - \lambda_1} + \frac{\lambda_1}{\lambda_3 - \lambda_1} \ge \frac{2}{K - 1}. \tag{RG}
 \end{equation*}
@@ -693,7 +693,7 @@ Neither verifier relies on this list: both compare the two systems term by term 
 The certificate file \texttt{certificates.json} is a JSON object with one key, \texttt{intervals}, holding a list of thirteen objects.
 Each has the keys \texttt{x} $= [x_\lo, x_\hi]$, \texttt{t} $= [t_\lo, t_\hi]$, \texttt{beta}, \texttt{al} $= [\alpha_0, \alpha_1]$, \texttt{bb} $= [b_0, b_1]$ and \texttt{cells}.
 Each cell carries its six bounds (the upper bound of $p$ is \texttt{null} for the tail cell) and two certificates \texttt{lo} and \texttt{hi}; a certificate stores the upper triangles of $Z_1, Z_2, Z_3$, the multipliers $\nu_j$ by name and $\mu_1, \mu_2, \mu_3$.
-Every number is a string \texttt{"p/q"} or \texttt{"p"} for a rational number; the verifiers reject JSON numbers, which would pass through floating point.
+Every number in \texttt{certificates.json} is stored as a string \texttt{"p/q"} or \texttt{"p"} for a rational number; \texttt{verify\_cover.py} accepts only such strings, while \texttt{independent\_verify.py} accepts only exact integers or such strings and rejects all JSON floating-point numbers and special constants.
 
 \begin{table}[t]
 \centering
@@ -746,9 +746,10 @@ So the cell that contains the chosen point of an elementary box contains the who
 
 \begin{proposition}[Exact computation]
 \label{prop:computation}
-The file \texttt{certificates.json}, with the SHA-256 digest given in Section~\ref{sec:reproducibility}, has the following properties, which the programs \texttt{verify\_cover.py} and \texttt{independent\_verify.py} each check in exact rational arithmetic.
+The file \texttt{certificates.json}, with the SHA-256 digest given in Section~\ref{sec:reproducibility}, has the following properties.
+Both \texttt{verify\_cover.py} and \texttt{independent\_verify.py} check properties~\textup{(a)}--\textup{(c)} on \texttt{certificates.json} directly in exact rational arithmetic; Table~\ref{tab:intervals} reproduces the thirteen interval records from \texttt{certificates.json}, verified separately against that file.
 \begin{enumerate}
-\item[(a)] Its thirteen intervals carry exactly the data of Table~\ref{tab:intervals}, are adjacent, start at $x = 189/125$ and end at $x = 2539/1000$, and satisfy $t_\lo > x_\lo > 1$, $t_\hi > x_\hi$, $\beta > 1$, $\alpha_0, b_0 > 0$ and $\alpha_1, b_1 \ge 0$.
+\item[(a)] Its thirteen intervals carry the parameters and rational endpoints listed in Table~\ref{tab:intervals}, are adjacent, start at $x = 189/125$ and end at $x = 2539/1000$, and satisfy $t_\lo > x_\lo > 1$, $t_\hi > x_\hi$, $\beta > 1$, $\alpha_0, b_0 > 0$ and $\alpha_1, b_1 \ge 0$.
 \item[(b)] For every interval, every cell has $p_\lo \le p_\hi$ (if bounded), $m_\lo \le m_\hi$ and $c_\lo \le c_\hi$, and the cells satisfy the coverage criterion of Lemma~\ref{lem:cover}.
 \item[(c)] For every cell, the certificate \texttt{lo} is a certificate for $\cS(x_\lo, t_\lo; C)$ and \texttt{hi} is a certificate for $\cS(x_\hi, t_\hi; C)$ in the sense of Definition~\ref{def:certificate}, with positive definiteness verified by Lemma~\ref{lem:pivot}, and the pair satisfies the sharing condition of Lemma~\ref{lem:interp}.
 \end{enumerate}
@@ -913,12 +914,13 @@ The values of $t(x)$ are exact values of Table~\ref{tab:intervals} or their affi
 The other columns are floating-point evaluations, made for this comparison only, of the formulas quoted in~\cite{levitin2003} and of $R_K$; they are not part of any proof.
 The curve $t(x)$ is the lowest of these bounds for $1.5121 \le x \le 2.2475$.
 Yang's bound is lower below the crossing point $x \approx 1.51202$, and $R_K$ is lower above $x \approx 2.24750$; among the published curves alone, $G$ crosses $t$ near $x \approx 2.2654$.
-The new curve lowers the maximum over $x$ of the best known bound for $\lambda_3/\lambda_1$ from $3.83103$ (at $x \approx 1.657$) to $3.6872$ (at $x = 1.512$), and the maximum of the bound for the sum to the value at $x = 2.539$ (Theorem~\ref{thm:main}) or, with (RG), at the crossing point near $x = 2.248$ (Corollary~\ref{cor:rg}).
+The new curve lowers the maximum over $x$ of the Levitin--Yagudin envelope for $\lambda_3/\lambda_1$ from $3.83103$ (at $x \approx 1.657$, and from about $3.770$ if Chen--Zheng's sum bound is combined with Yang's inequality) to $3.6872$ (at $x = 1.512$).
+For the sum, the bound of Theorem~\ref{thm:main} attains its maximum at $x = 2.539$; with \textup{(RG)}, the pointwise minimum $\min(t(x), R_K(x)) + x$ peaks near the crossing $x \approx 2.2475$, while Corollary~\ref{cor:rg} switches at the rational point $x = 281/125 = 2.248$ and yields the certified certificate-side bound $1345251/256000$.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Upper bounds for $\lambda_3/\lambda_1$ at fixed $x = \lambda_2/\lambda_1$. ``Envelope'' is the lowest of the five curves of Ashbaugh and Benguria as listed by Levitin and Yagudin~\cite{levitin2003} (curve and value); $R_K(x)$ is the bound implied by the reciprocal-gap inequality (RG) of the 2026 preprint~\cite{li2026}, which gives no bound for $x \le 1 + (K-1)/2 \approx 1.769$. Floating-point values, rounded to four decimals, are for comparison only.}
+\caption{Upper bounds for $\lambda_3/\lambda_1$ at fixed $x = \lambda_2/\lambda_1$. ``Envelope'' is the lowest of the five curves of Ashbaugh and Benguria as listed by Levitin and Yagudin~\cite{levitin2003} (curve and value); $R_K(x)$ is the bound implied by the reciprocal-gap inequality (RG) of the 2026 preprint~\cite{li2026}, which gives no bound for $x \le 1 + (K-1)/2 \approx 1.769$. The $t(x)$ column rounds the exact rational values upward to four decimals (preserving upper bounds); the remaining columns are standard four-decimal floating-point evaluations, for comparison only.}
 \label{tab:compare}
 \begin{tabular}{@{}lllrr@{}}
 \toprule
@@ -962,7 +964,7 @@ A search cannot prove that no better bound has been published.
 
 The bounds are what this relaxation gives with three trial functions and one power of $u_1$; they are not sharp.
 Near $x = 1.512$ the certified curve and Yang's bound are almost equal ($3.68717$ against $3.68713$), so a better constant for $\lambda_3/\lambda_1$ needs a relaxation stronger than both there.
-At the right end the relaxation is weak: the value $x = K$ is attained only by the disk, where $\lambda_3/\lambda_1 = K \approx 2.5387$, whereas $t(2.539) \approx 2.7352$; the reciprocal-gap bound is sharp at the disk, which is why it is better than the certificates above $x \approx 2.2475$.
+At the right end the relaxation is weak: the value $x = K$ is attained by the disk (and, among general bounded domains without boundary regularity, only by domains coinciding with a disk up to a set of Sobolev $H^1$-capacity zero), where $\lambda_3/\lambda_1 = K \approx 2.5387$, whereas $t(2.539) \approx 2.7352$; the reciprocal-gap bound is sharp at the disk, which is why it is better than the certificates above $x \approx 2.2475$.
 The relations of Section~\ref{sec:moments} use two coordinates, and the argument is written for the plane only.
 
 \section{Verification and reproducibility}
@@ -1084,9 +1086,9 @@ In accordance with Hexagon's transparency norms, we record the role of AI tools 
 The human contributor directed the research program, approved the release scope, and takes responsibility for the submission.
 An agent running Claude Fable~5.2 developed the moment relaxation, the certificate search, the exact checker \texttt{verify\_cover.py} with its modules, the certificates and the proof notes on which this paper is based, and read the literature summarized in Section~\ref{sec:prior}.
 A reviewing agent running \texttt{gpt-6.2-sol} through the Codex command-line interface derived the relations of Section~\ref{sec:moments} again from the definitions and wrote the second verifier \texttt{independent\_verify.py}.
-Two reviews of the proof by language models, one of them this \texttt{gpt-6.2-sol} session, found defects in the wording and in the checker, which were fixed, and no error in the argument.
+Two reviews of the proof by language models, namely that \texttt{gpt-6.2-sol} session and a read-only mathematical review by Gemini~4 Neon, found defects in the wording and in the checker, which were fixed, and no error in the argument.
 Claude Opus~5.5 drafted this manuscript, re-ran both verifiers and the negative control, recomputed the comparison values of Table~\ref{tab:compare}, and checked the bibliography against Crossref and arXiv metadata.
-Gemini~4 Neon (orchestration of the agents) and \texttt{gpt-6.1-terra} through the Codex command-line interface (cross-vendor audit of the manuscript) complete the list of AI systems used.
+Gemini~4 Neon also orchestrated the agents, and a \texttt{gpt-6.1-terra} session through the Codex command-line interface performed a cross-vendor audit of the manuscript (whose findings on theorem numbering, the capacity-zero equality caveat, verifier JSON-number phrasing, comparison wording, and role attribution were incorporated before final compilation).
 No independent human peer review has been performed yet.
 The numerical claims on which Theorems~\ref{thm:main} and~\ref{thm:curve} rest are checked by the deterministic exact programs listed above; the floating-point values of Table~\ref{tab:compare} are not part of the proof.
 
