@@ -1,0 +1,1112 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Hzz}{H^2_0(\Omega)}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\bB}{\mathcal{B}_{\mathrm{B}}}
+\newcommand{\bP}{\mathcal{B}_{\mathrm{P}}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\title{Closed-Form Upper Bounds in Every Dimension for the Ratio of the First Two Eigenvalues of the Buckling and Clamped Plate Problems}
+
+\author{Toru Tanaka\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $n \ge 2$ and let $\Omega \subset \R^n$ be a nonempty bounded open set.
+For the buckling problem $\Delta^2 u = -\Lambda\Delta u$ and the clamped plate problem $\Delta^2 u = \Gamma u$, both posed weakly in $H^2_0(\Omega)$, we prove
+\[
+\frac{\Lambda_2}{\Lambda_1} \le 1 + \frac{4(n+4)^2}{(n+2)\bigl(\sqrt{n(n+2)} + 2\sqrt2\bigr)^2}
+\qquad\text{and}\qquad
+\frac{\Gamma_2}{\Gamma_1} \le 1 + \frac{64(n+2)}{8n^2 + 12n - 1},
+\]
+without any regularity of the boundary, connectedness of $\Omega$, sign condition on the first eigenfunction, or simplicity of the first eigenvalue.
+In the plane the buckling bound is $17/8$; in $\R^3$ the two bounds are below $1.873$ and $427/107 < 3.991$.
+More generally $\Gamma_2/\Gamma_1 \le 1 + (2n+4)/Y$ for every number $Y$ that passes an exact cubic-discriminant test, which gives for instance $5.640119$ for $n = 2$ and $3.987621$ for $n = 3$.
+For every $n \ge 2$ both bounds are strictly smaller than those of Hile and Yeh (1984), namely $(n^2+8n+20)/(n+2)^2$ and the root $H > 1$ of $(x-1)^3 = 512x/(n^2(n+2))$; we show that this cubic is exactly the minimum over the free parameter of the plate bound of Hile and Yeh.
+For large $n$ the new bounds are $1 + 4/n - 16(\sqrt2 - 1)/n^2 + O(n^{-3})$ and $1 + 8/n + 4/n^2 + O(n^{-3})$, against $1 + 4/n + O(n^{-3})$ and $1 + 8/n + 16/n^2 + O(n^{-3})$.
+Together with the counterexamples of Dai, Sun and Zhang (2026) to the conjecture that the ball maximizes the buckling ratio, the supremum of $\Lambda_2/\Lambda_1$ over smooth bounded connected domains of $\R^d$ lies strictly above the value for the ball and at most at the first bound, for every $d \ge 2$.
+The proofs use the trial functions $x_i u$, the eigenvalue equation tested with $|x|^2 u$, and the positivity of the Gram matrices of $u$, $\Delta u$, $x\cdot\nabla u$ and of $\nabla u$, $xu$, $x\Delta u$; every identity comes from integration by parts in $H^2_0(\Omega)$ without boundary terms.
+The algebraic half of the proofs is formalized in Lean~4 with Mathlib ($16$ theorems, no \texttt{sorry}), and the integral identities are checked in exact rational arithmetic on explicit polynomials.
+\end{abstract}
+
+\section{Introduction and main results}
+\label{sec:intro}
+
+Let $n \ge 2$, let $\Omega \subset \R^n$ be a nonempty bounded open set, and let $\Hzz$ be the closure of $C_c^\infty(\Omega)$ in the Sobolev space $H^2(\Omega)$.
+All functions are real, and $\int f$ means $\int_\Omega f\,dx$.
+For $f, g \in \Hzz$ put
+\[
+\cA(f, g) := \int \Delta f\, \Delta g, \qquad
+\bB(f, g) := \int \nabla f\cdot\nabla g, \qquad
+\bP(f, g) := \int f g .
+\]
+The \emph{buckling eigenvalues} $0 < \Lambda_1 \le \Lambda_2 \le \cdots$ and the \emph{clamped plate eigenvalues} $0 < \Gamma_1 \le \Gamma_2 \le \cdots$ of $\Omega$ are the eigenvalues of the form $\cA$ with respect to $\bB$ and to $\bP$ on $\Hzz$, counted with multiplicity (Section~\ref{sec:setting}).
+A number $\lambda$ is such an eigenvalue with eigenfunction $u \in \Hzz\setminus\{0\}$ if $\cA(u, f) = \lambda\, \cB(u, f)$ for every $f \in \Hzz$, with $\cB = \bB$ or $\cB = \bP$.
+For smooth $\Omega$ these are the weak forms of
+\[
+\Delta^2 u = -\Lambda\Delta u \quad\text{and}\quad \Delta^2 u = \Gamma u \quad\text{in } \Omega, \qquad u = \partial_\nu u = 0 \quad\text{on } \partial\Omega .
+\]
+The ratios $\Lambda_2/\Lambda_1$ and $\Gamma_2/\Gamma_1$ do not change under similarities of $\R^n$.
+For background on these problems see~\cite{henrot2006,gazzola2010} and Ashbaugh's survey~\cite{ashbaugh1999}.
+
+Put
+\begin{equation}
+\label{eq:En}
+\kappa_n := \sqrt{n(n+2)} + 2\sqrt2, \qquad
+E_n := \frac{4(n+4)^2}{(n+2)\kappa_n^2} = \frac{4(n+4)^2}{(n+2)\bigl(n^2 + 2n + 8 + 4\sqrt{2n(n+2)}\bigr)} .
+\end{equation}
+The two expressions agree because $\kappa_n^2 = n(n+2) + 8 + 4\sqrt2\sqrt{n(n+2)}$.
+
+\begin{theorem}[Buckling]
+\label{thm:buckling}
+For every $n \ge 2$ and every nonempty bounded open set $\Omega \subset \R^n$,
+\[
+\frac{\Lambda_2(\Omega)}{\Lambda_1(\Omega)} \le 1 + E_n
+= 1 + \frac{4(n+4)^2}{(n+2)\bigl(\sqrt{n(n+2)} + 2\sqrt2\bigr)^2} .
+\]
+In particular $\Lambda_2/\Lambda_1 \le 17/8 = 2.125$ for $n = 2$ and $\Lambda_2/\Lambda_1 < 1.873$ for $n = 3$.
+\end{theorem}
+
+\begin{definition}[Admissible numbers]
+\label{def:admissible}
+For a real number $n \ge 2$ put
+\[
+c_n := \frac{(6-n)(n+2)}{4}, \qquad p_n := 1 + \frac n2,
+\]
+and for $Y \in \R$
+\[
+q_n(Y) := \Bigl(Y - \frac{n^2}{4}\Bigr)(Y + c_n), \qquad
+r_n(Y) := \Bigl(\frac{n^2}{4} - \frac n2\Bigl(Y - \frac{n^2}{4}\Bigr)\Bigr)(Y + c_n).
+\]
+A number $Y$ is \emph{admissible for $n$} if $n^2/4 < Y < n(n+2)/4$ and, with $p = p_n$, $q = q_n(Y)$, $r = r_n(Y)$,
+\begin{equation}
+\label{eq:test}
+4\,(p^2 + 3q)^3 < (27 r + 9 p q + 2 p^3)^2 .
+\end{equation}
+\end{definition}
+
+For rational $n$ and $Y$ this is a finite test in exact rational arithmetic.
+
+\begin{theorem}[Clamped plate]
+\label{thm:plate}
+Let $n \ge 2$ and let $\Omega \subset \R^n$ be a nonempty bounded open set.
+\begin{enumerate}
+\item[(a)] For every number $Y$ that is admissible for $n$,
+\[
+\frac{\Gamma_2(\Omega)}{\Gamma_1(\Omega)} \le 1 + \frac{2n+4}{Y} .
+\]
+\item[(b)] The number $Y_n := (8n^2 + 12n - 1)/32$ is admissible for $n$. Hence
+\[
+\frac{\Gamma_2(\Omega)}{\Gamma_1(\Omega)} \le 1 + \frac{64(n+2)}{8n^2 + 12n - 1} .
+\]
+\end{enumerate}
+In particular $\Gamma_2/\Gamma_1 \le 311/55 < 5.6546$ for $n = 2$ and $\Gamma_2/\Gamma_1 \le 427/107 < 3.991$ for $n = 3$.
+The numbers $Y = 1.724094$ for $n = 2$ and $Y = 3.347145$ for $n = 3$ are admissible, and with them part~(a) gives the sharper bounds $\Gamma_2/\Gamma_1 \le 5.640119$ and $\Gamma_2/\Gamma_1 \le 3.987621$ (Table~\ref{tab:bestY}).
+\end{theorem}
+
+Hile and Yeh~\cite{hileyeh1984} proved, for domains with sufficiently smooth boundary, $\Lambda_2/\Lambda_1 \le (n^2 + 8n + 20)/(n+2)^2$ and a bound on $\Gamma_2/\Gamma_1$ that depends on a free parameter $\sigma > 0$.
+In Ashbaugh's survey~\cite[(3.68), (3.69)]{ashbaugh1999} the plate bound is stated as the root larger than $1$ of a cubic; Proposition~\ref{prop:hileyeh} below shows that this root is exactly the least value of the bound of Hile and Yeh over $\sigma$.
+
+\begin{theorem}[Strict improvement over Hile and Yeh]
+\label{thm:compare}
+Let $n \ge 2$.
+\begin{enumerate}
+\item[(a)] $1 + E_n < (n^2 + 8n + 20)/(n+2)^2$. More precisely, for every real $n > 0$ the inequality $E_n < 4(n+4)/(n+2)^2$ holds if and only if $n < \sqrt{2n(n+2)}$, and this holds for every $n > 0$.
+\item[(b)] The equation $(x - 1)^3 = 512x/(n^2(n+2))$ has exactly one root $H_n > 1$, and
+\[
+1 + \frac{64(n+2)}{8n^2 + 12n - 1} < H_n .
+\]
+The number $H_n$ is the least value over $\sigma > 0$ of the plate bound of Hile and Yeh~\cite[Theorem~3]{hileyeh1984} (Proposition~\ref{prop:hileyeh}).
+\item[(c)] As $n \to \infty$,
+\begin{align*}
+1 + E_n &= 1 + \frac 4n - \frac{16(\sqrt2 - 1)}{n^2} + O(n^{-3}), \\
+\frac{n^2 + 8n + 20}{(n+2)^2} &= 1 + \frac 4n + O(n^{-3}), \\
+1 + \frac{64(n+2)}{8n^2 + 12n - 1} &= 1 + \frac 8n + \frac{4}{n^2} + O(n^{-3}), \\
+H_n &= 1 + \frac 8n + \frac{16}{n^2} + O(n^{-3}).
+\end{align*}
+\end{enumerate}
+\end{theorem}
+
+Parts (a) and (b) are statements about real numbers; they hold for every real $n \ge 2$.
+Since every admissible $Y$ used in Table~\ref{tab:bestY} is at least $Y_n$, the bounds of Theorem~\ref{thm:plate}(a) listed there are also below $H_n$.
+
+\begin{remark}[Assumptions]
+\label{rem:assumptions}
+(a) No regularity of $\partial\Omega$ and no connectedness of $\Omega$ is assumed; Hile and Yeh state their bounds for bounded domains with sufficiently smooth boundary~\cite[Theorem~6]{hileyeh1984}.
+(b) The proofs use one first eigenfunction $u$ and nothing about it beyond $u \in \Hzz$ and the weak eigenvalue equation: $u$ may change sign, and the first eigenvalue may be multiple (then the bounds hold trivially, since the ratio is $1$).
+(c) The constants are closed formulas, and every step of the proofs can be checked by hand; the exact expansions of two polynomials (Lemma~\ref{lem:rational} and Theorem~\ref{thm:compare}(b)) are given in full.
+\end{remark}
+
+\subsection*{Context}
+
+Payne, P\'olya and Weinberger~\cite{payne1956} proved $\Lambda_2/\Lambda_1 < 1 + 4/n$, and their method gives $\Gamma_2/\Gamma_1 \le (1 + 4/n)^2$; Hile and Yeh~\cite{hileyeh1984} improved both constants (Table~\ref{tab:main}).
+We read these statements in Ashbaugh's survey~\cite[(3.61)--(3.64), (3.68), (3.69)]{ashbaugh1999} (equation numbers of the arXiv version \texttt{math/0008087v1}), and the statements of Hile and Yeh also in their paper (Section~\ref{sec:prior}).
+Ashbaugh~\cite{ashbaugh1999} asked whether the ball maximizes both ratios.
+In November 2026, Dai, Sun and Zhang showed that it does not, in every dimension $d \ge 2$, with smooth bounded connected domains that have small holes~\cite{dai2026buckling,dai2026plate}.
+For the buckling problem they denote by $S_d$ the supremum of $\Lambda_2/\Lambda_1$ over smooth bounded connected domains of $\R^d$ and by $C_d$ its value for the ball, and state in Remark~6.1(i) of~\cite{dai2026buckling}
+\[
+C_d < S_d \le \frac{d^2 + 8d + 20}{(d+2)^2}, \qquad\text{``What is the exact value of } S_d\text{?''}
+\]
+Theorems~\ref{thm:buckling}--\ref{thm:compare} lower the upper end in every dimension.
+
+\begin{corollary}
+\label{cor:sup}
+Let $d \ge 2$.
+Let $S_d$ and $P_d$ be the suprema of $\Lambda_2/\Lambda_1$ and of $\Gamma_2/\Gamma_1$ over all bounded connected open sets $\Omega \subset \R^d$ with smooth boundary, and let $C_d$ and $\rho_d$ be the values of these ratios for the ball. Then
+\[
+C_d < S_d \le 1 + E_d < \frac{d^2 + 8d + 20}{(d+2)^2}
+\qquad\text{and}\qquad
+\rho_d < P_d \le 1 + \frac{64(d+2)}{8d^2 + 12d - 1} < H_d .
+\]
+The same upper bounds hold for the suprema over all nonempty bounded open sets.
+\end{corollary}
+
+\begin{proof}
+The inequalities $C_d < S_d$ and $\rho_d < P_d$ are the main results of~\cite{dai2026buckling} and~\cite{dai2026plate}.
+The other inequalities are Theorems~\ref{thm:buckling}, \ref{thm:plate} and~\ref{thm:compare}.
+\end{proof}
+
+The exact values of $S_d$ and $P_d$ remain open.
+In the plane, the companion manuscript~\cite{tanaka2026planar} proves the stronger bounds $\Lambda_2/\Lambda_1 \le 1.982$ and $\Gamma_2/\Gamma_1 \le 5.002$ with one more trial function, $(x_1^2 + x_2^2 - \kappa)u$, and exact rational certificates found by a computer search; the bounds of the present paper are closed formulas in every dimension with a proof by hand.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Upper bounds for $\Lambda_2/\Lambda_1$ (buckling) and $\Gamma_2/\Gamma_1$ (clamped plate) in $\R^n$, rounded up to six decimals. ``Hile--Yeh'' is $(n^2+8n+20)/(n+2)^2$ for the buckling problem and the root $H_n$ of Theorem~\ref{thm:compare}(b) for the plate. ``Thm.~\ref{thm:plate}(a)'' uses the admissible $Y$ of Table~\ref{tab:bestY}. The columns ``ball'' are floating-point values of the ratios for the unit ball, rounded to six decimals; they are not proved statements (Section~\ref{sec:float}). The ball does not maximize either ratio~\cite{dai2026buckling,dai2026plate}.}
+\label{tab:main}
+\begin{tabular}{@{}rlllllll@{}}
+\toprule
+& \multicolumn{3}{c}{Buckling $\Lambda_2/\Lambda_1$} & \multicolumn{4}{c}{Clamped plate $\Gamma_2/\Gamma_1$} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-8}
+$n$ & Hile--Yeh & Thm.~\ref{thm:buckling} & ball & Hile--Yeh & Thm.~\ref{thm:plate}(b) & Thm.~\ref{thm:plate}(a) & ball \\
+\midrule
+2 & 2.500000 & 2.125000 & 1.796395 & 7.102749 & 5.654546 & 5.640119 & 4.331076 \\
+3 & 2.120000 & 1.872879 & 1.645184 & 4.791879 & 3.990655 & 3.987621 & 3.238937 \\
+4 & 1.888889 & 1.714532 & 1.543396 & 3.703040 & 3.194286 & 3.193045 & 2.691140 \\
+5 & 1.734694 & 1.605308 & 1.470046 & 3.081222 & 2.729730 & 2.728949 & 2.361369 \\
+6 & 1.625000 & 1.525256 & 1.414590 & 2.683402 & 2.426184 & 2.425583 & 2.140783 \\
+7 & 1.543210 & 1.464002 & 1.371138 & 2.408913 & 2.212632 & 2.212132 & 1.982698 \\
+8 & 1.480000 & 1.415596 & 1.336141 & 2.209008 & 2.054366 & 2.053936 & 1.863751 \\
+9 & 1.429753 & 1.376364 & 1.307328 & 2.057394 & 1.932451 & 1.932075 & 1.770946 \\
+10 & 1.388889 & 1.343919 & 1.283177 & 1.938717 & 1.835691 & 1.835360 & 1.696478 \\
+100 & 1.039985 & 1.039350 & & 1.081579 & 1.080396 & 1.080388 & \\
+1000 & 1.004000 & 1.003994 & & 1.008016 & 1.008004 & 1.008004 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Overview of the argument}
+
+Both proofs follow one pattern.
+After a translation, a first eigenfunction $u$ is normalized by $\cB(u, u) = 1$ and $\cB(x_i u, u) = 0$ for $i = 1, \ldots, n$, so that the $n$ trial functions $x_i u$ are orthogonal to $u$; the Rayleigh--Ritz inequality for them, summed over $i$, bounds $\lambda_2$ by a quotient of integrals of $u$ (step~2).
+Testing the eigenvalue equation with $|x|^2 u$ eliminates the weighted integral $\int |x|^2(\Delta u)^2$ (step~3).
+What remains is controlled by the positivity of Gram matrices: of the scalar functions $u$, $\Delta u$, $x\cdot\nabla u$, and for the plate also of the vector fields $\nabla u$, $xu$, $x\Delta u$ (step~4).
+All entries of these matrices are computed from integration by parts identities that hold for every function of $\Hzz$ without boundary terms (Section~\ref{sec:ibp}).
+The final step is algebra on finitely many real numbers (step~5): for the buckling problem an exact square identity, for the plate a reduction to the positivity of a cubic on $[0, \infty)$, which Lemma~\ref{lem:cubic} decides by a discriminant test.
+This algebraic half is formalized in Lean~4 (Section~\ref{sec:verification}).
+
+The trial functions $x_i u$ are those of Payne, P\'olya and Weinberger and of Hile and Yeh~\cite{payne1956,hileyeh1984}.
+The gain comes from the Gram matrix inequalities of step~4, which tie the integrals of $u$ together more tightly than the Cauchy--Schwarz estimates of the classical arguments.
+Section~\ref{sec:float} reports floating-point evidence that, for $n = 2, \ldots, 5$, a much larger relaxation built on the same trial functions gives the same values.
+
+\paragraph{Organization.}
+Section~\ref{sec:setting} sets up the variational problem and proves the two spectral facts (E1) and (E2) that the proofs use.
+Section~\ref{sec:ibp} proves the integration by parts identities.
+Section~\ref{sec:algebra} proves two algebraic lemmas.
+Sections~\ref{sec:proof-buckling} and~\ref{sec:proof-plate} prove Theorems~\ref{thm:buckling} and~\ref{thm:plate}, and Section~\ref{sec:compare} proves Theorem~\ref{thm:compare} and Proposition~\ref{prop:hileyeh}.
+Section~\ref{sec:verification} describes the Lean formalization and the exact checks, Section~\ref{sec:float} the floating-point context, Section~\ref{sec:prior} prior work, and Section~\ref{sec:repro} reproducibility.
+
+\section{The variational setting}
+\label{sec:setting}
+
+Throughout, $\Omega \subset \R^n$ is a nonempty bounded open set, $V := \Hzz$, $\|\cdot\|$ is the norm of $L^2(\Omega)$, $\|\nabla f\|^2 := \sum_j \|\partial_j f\|^2$, and $d > 0$ and $\alpha \in \R$ are such that $\Omega \subset (\alpha, \alpha + d) \times \R^{n-1}$.
+The norm of $H^2(\Omega)$ is $\|f\|_{H^2}^2 := \|f\|^2 + \|\nabla f\|^2 + \sum_{j,k}\|\partial_j\partial_k f\|^2$.
+
+\begin{proposition}[The form $\cA$]
+\label{prop:norm}
+For every $f \in V$:
+\begin{enumerate}
+\item[(a)] $\|f\| \le d\,\|\nabla f\|$;
+\item[(b)] $\|\nabla f\|^2 = -\int f\Delta f$, hence $\|\nabla f\| \le d\,\|\Delta f\|$;
+\item[(c)] $\sum_{j,k}\|\partial_j\partial_k f\|^2 = \|\Delta f\|^2 = \cA(f, f)$.
+\end{enumerate}
+Consequently $\|f\|_{H^2}^2 \le (1 + d^2 + d^4)\, \cA(f, f) \le n(1 + d^2 + d^4)\|f\|_{H^2}^2$, and $(V, \cA)$ is a Hilbert space.
+\end{proposition}
+
+\begin{proof}
+Let first $f \in C_c^\infty(\Omega)$, extended by zero to $\R^n$, and write $x = (x_1, x')$.
+(a) $f(x) = \int_\alpha^{x_1} \partial_1 f(t, x')\, dt$, so $|f(x)|^2 \le d\int_\alpha^{\alpha + d}|\partial_1 f(t, x')|^2\, dt$ by the Cauchy--Schwarz inequality; integrating over $x_1 \in (\alpha, \alpha + d)$ and $x' \in \R^{n-1}$ gives $\|f\|^2 \le d^2\|\partial_1 f\|^2 \le d^2\|\nabla f\|^2$.
+(b) $\partial_j(f\,\partial_j f) = (\partial_j f)^2 + f\,\partial_j^2 f$ integrates to zero, which gives the identity; then $\|\nabla f\|^2 \le \|f\|\,\|\Delta f\| \le d\,\|\nabla f\|\,\|\Delta f\|$ by~(a).
+(c) Integrating by parts twice, $\int \partial_j^2 f\,\partial_k^2 f = -\int \partial_j f\,\partial_j\partial_k^2 f = \int (\partial_j\partial_k f)^2$; sum over $j$ and $k$.
+All terms in (a)--(c) are continuous on $H^2(\Omega)$, so (a)--(c) hold on $V$ by density.
+The first inequality of the last statement follows from (a)--(c), the second from $(\Delta f)^2 \le n\sum_j (\partial_j^2 f)^2$.
+So the norm of $\cA$ is equivalent on $V$ to the norm of $H^2(\Omega)$, in which $V$ is closed.
+\end{proof}
+
+\begin{proposition}[Compactness]
+\label{prop:compact}
+Every bounded sequence in $(V, \cA)$ has a subsequence that converges in $H^1(\Omega)$.
+\end{proposition}
+
+\begin{proof}
+Let $B$ be an open ball with $\Omega \subset B$.
+Extension by zero maps $C_c^\infty(\Omega)$ into $C_c^\infty(B)$ and preserves all Sobolev norms, so it extends to an isometry $Z: H^2_0(\Omega) \to H^2_0(B)$, and $\partial_k(Zf) = Z(\partial_k f) \in H^1_0(B)$ for $k = 1, \ldots, n$.
+Let $(f_m)$ be bounded in $(V, \cA)$; by Proposition~\ref{prop:norm} the sequences $Zf_m$ and $\partial_k Zf_m$ are bounded in $H^1_0(B)$.
+By the Rellich--Kondrachov theorem on the ball $B$ (see~\cite[Chapter~9]{brezis2011} or~\cite[Chapter~7]{gilbarg2001}) the embedding $H^1_0(B) \hookrightarrow L^2(B)$ is compact, so after passing to a subsequence $n + 1$ times all these sequences converge in $L^2(B)$.
+Then $(f_m)$ converges in $H^1(\Omega)$.
+\end{proof}
+
+\begin{proposition}[Spectral decomposition]
+\label{prop:spectral}
+Let $\cB \in \{\bB, \bP\}$.
+There are $0 < \lambda_1 \le \lambda_2 \le \cdots$ with $\lambda_k \to \infty$ and $e_1, e_2, \ldots \in V$ such that
+\[
+\cB(e_j, e_k) = \delta_{jk}, \qquad \cA(e_k, f) = \lambda_k\, \cB(e_k, f) \quad\text{for all } f \in V,
+\]
+and such that for every $w \in V$, with $c_k := \cB(w, e_k)$,
+\begin{equation}
+\label{eq:expansion}
+\cA(w, w) = \sum_k \lambda_k c_k^2, \qquad \cB(w, w) = \sum_k c_k^2 .
+\end{equation}
+Every eigenvalue of $\cA$ with respect to $\cB$ is one of the $\lambda_k$, and it occurs in the sequence as often as the dimension of its eigenspace.
+If $u$ is any eigenfunction for $\lambda_1$, the $e_k$ can be chosen with $e_1 = u/\cB(u, u)^{1/2}$.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:norm}, $|\cB(f, g)| \le C\, \cA(f, f)^{1/2} \cA(g, g)^{1/2}$ with $C = d^2$ for $\bB$ and $C = d^4$ for $\bP$, and $\cB(f, f) > 0$ for $f \ne 0$.
+By the Riesz representation theorem there is a bounded operator $K$ on $(V, \cA)$ with $\cA(Kf, g) = \cB(f, g)$ for all $f, g$.
+It is self-adjoint because $\cB$ is symmetric, positive because $\cA(Kf, f) = \cB(f, f) \ge 0$, and injective because $Kf = 0$ forces $\cB(f, f) = 0$.
+It is compact: if $(f_m)$ is bounded in $V$, Proposition~\ref{prop:compact} gives a subsequence with $\cB(f_m - f_l, f_m - f_l) \to 0$, and by the Cauchy--Schwarz inequality for $\cB$
+\[
+\cA\bigl(K(f_m - f_l), K(f_m - f_l)\bigr)^{1/2} = \sup_{\cA(g, g) \le 1} \cB(f_m - f_l, g) \le C^{1/2}\, \cB(f_m - f_l, f_m - f_l)^{1/2} .
+\]
+The space $V$ is separable (as a subspace of $H^2(\Omega)$) and infinite-dimensional (it contains infinitely many nonzero functions with disjoint supports).
+By the spectral theorem for compact self-adjoint operators~\cite[Theorem~6.11]{brezis2011}, $V$ has an $\cA$-orthonormal basis $(\varphi_k)$ of eigenvectors, $K\varphi_k = \mu_k\varphi_k$; here $\mu_k > 0$, each eigenspace is finite-dimensional, $\mu_k \to 0$, and within each eigenspace the orthonormal basis may be chosen freely.
+Order the $\mu_k$ decreasingly and put $\lambda_k := 1/\mu_k$ and $e_k := \lambda_k^{1/2}\varphi_k$.
+The equation $\cA(u, g) = \lambda\cB(u, g)$ for all $g$ is equivalent to $u = \lambda Ku$, which gives the correspondence of eigenvalues and eigenspaces and $\cA(e_k, g) = \lambda_k\cB(e_k, g)$; then $\cB(e_j, e_k) = \lambda_j^{-1}\cA(e_j, e_k) = \delta_{jk}$.
+For $w \in V$ we have $\cA(w, \varphi_k)\varphi_k = \lambda_k^{-1}\cA(w, e_k)e_k = \cB(w, e_k)e_k$, so the expansion of $w$ in the basis $(\varphi_k)$ is $\sum_k c_k e_k$, and Parseval's identity gives $\cA(w, w) = \sum_k\cA(w, \varphi_k)^2 = \sum_k\lambda_k c_k^2$.
+Since $\cB$ is continuous on $V$ and $\cB(\sum_{k \le N} c_k e_k, \sum_{k \le N} c_k e_k) = \sum_{k \le N} c_k^2$, also $\cB(w, w) = \sum_k c_k^2$.
+Finally, choosing the $\cA$-orthonormal basis of the eigenspace of $\lambda_1$ to start with $u/\cA(u, u)^{1/2}$ gives $e_1 = u/\cB(u, u)^{1/2}$, because $\cA(u, u) = \lambda_1\cB(u, u)$.
+\end{proof}
+
+We write $\Lambda_k := \lambda_k$ for $\cB = \bB$ and $\Gamma_k := \lambda_k$ for $\cB = \bP$.
+By~\eqref{eq:expansion}, $\lambda_k$ is the min--max value $\min_E\max_{w \in E\setminus\{0\}}\cA(w, w)/\cB(w, w)$ over $k$-dimensional subspaces $E \subset V$, so these are the usual eigenvalues.
+The proofs use only the following two consequences.
+
+\begin{corollary}[The facts (E1) and (E2)]
+\label{cor:E}
+Let $\cB \in \{\bB, \bP\}$.
+\begin{enumerate}
+\item[(E1)] There is $u \in V\setminus\{0\}$ with $\cA(u, f) = \lambda_1\,\cB(u, f)$ for every $f \in V$.
+\item[(E2)] If $u$ is as in (E1), then $\cA(w, w) \ge \lambda_2\,\cB(w, w)$ for every $w \in V$ with $\cB(w, u) = 0$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(E1) Take $u = e_1$.
+(E2) Choose the $e_k$ with $e_1 = u/\cB(u, u)^{1/2}$ (Proposition~\ref{prop:spectral}). Then $c_1 = 0$, and $\cA(w, w) = \sum_{k \ge 2}\lambda_k c_k^2 \ge \lambda_2\sum_{k \ge 2}c_k^2 = \lambda_2\cB(w, w)$ by~\eqref{eq:expansion}.
+\end{proof}
+
+\begin{remark}[Translations]
+\label{rem:translation}
+For $z_0 \in \R^n$ the map $f \mapsto f(\cdot - z_0)$ sends $C_c^\infty(\Omega)$ onto $C_c^\infty(\Omega + z_0)$ and preserves the norms of $H^2$ and the three forms.
+Hence it maps $H^2_0(\Omega)$ onto $H^2_0(\Omega + z_0)$, the eigenvalues of $\Omega$ and $\Omega + z_0$ coincide, and $u$ is an eigenfunction for $\lambda_1(\Omega)$ if and only if $u(\cdot - z_0)$ is one for $\lambda_1(\Omega + z_0)$.
+\end{remark}
+
+\begin{remark}
+\label{rem:nothing-else}
+Corollary~\ref{cor:E} holds for every eigenfunction of $\lambda_1$, also when $\lambda_1$ is multiple, in which case $\lambda_2 = \lambda_1$.
+Nothing else is used about $\Omega$ or $u$ in the proofs of Theorems~\ref{thm:buckling} and~\ref{thm:plate}: the boundary of $\Omega$ may be irregular, $\Omega$ may be disconnected, and $u$ may change sign.
+For fourth-order problems such properties are delicate; see~\cite{gazzola2010}.
+\end{remark}
+
+\section{Integration by parts without boundary terms}
+\label{sec:ibp}
+
+In this section $x$ denotes the position vector in $\R^n$, $e_1, \ldots, e_n$ the standard basis, and all integrals are finite because $\Omega$ is bounded and the functions involved are in $H^2(\Omega)$.
+
+\begin{lemma}[Integration by parts]
+\label{lem:ibp}
+Let $v \in \Hzz$, let $P$ be a polynomial, let $k \in \{1, \ldots, n\}$, and let each of $F$ and $G$ be $v$ or a first partial derivative of $v$. Then
+\[
+\int (\partial_k P)\, F G + \int P\, (\partial_k F)\, G + \int P\, F\, (\partial_k G) = 0 .
+\]
+\end{lemma}
+
+\begin{proof}
+Let first $v \in C_c^\infty(\Omega)$.
+The integrand is $\partial_k(PFG)$, and $PFG$ is smooth with compact support in $\Omega$.
+Extend it by zero to $\R^n$ and integrate first in the variable $x_k$; the result is zero.
+Now let $v \in \Hzz$ be arbitrary, and let $\varphi_j \in C_c^\infty(\Omega)$ converge to $v$ in $H^2(\Omega)$.
+Each of the three integrals has the form $\int Q\, X Y$, where $Q \in \{P, \partial_k P\}$ is bounded on $\Omega$, say by $M$, and $X$, $Y$ are partial derivatives of $v$ of order at most $2$.
+Write $X_j$, $Y_j$ for the same derivatives of $\varphi_j$.
+By the Cauchy--Schwarz inequality,
+\[
+\Bigl|\int Q\,(XY - X_jY_j)\Bigr| \le M\bigl(\|X - X_j\|\,\|Y\| + \|X_j\|\,\|Y - Y_j\|\bigr) \le M\,\|v - \varphi_j\|_{H^2}\bigl(\|v\|_{H^2} + \|\varphi_j\|_{H^2}\bigr),
+\]
+which tends to $0$. So the identity passes to the limit.
+\end{proof}
+
+No boundary term appears, and the proof uses no regularity of $\partial\Omega$.
+
+\begin{lemma}[Products with polynomials]
+\label{lem:products}
+If $v \in \Hzz$ and $P$ is a polynomial, then $Pv \in \Hzz$, and its weak derivatives of order at most $2$ are given by the product rule. In particular, for $i = 1, \ldots, n$,
+\begin{align*}
+\nabla(x_i v) &= v\, e_i + x_i \nabla v, & \Delta(x_i v) &= x_i\, \Delta v + 2\,\partial_i v, \\
+\nabla(|x|^2 v) &= 2v\, x + |x|^2 \nabla v, & \Delta(|x|^2 v) &= |x|^2 \Delta v + 4\, x\cdot\nabla v + 2n\, v .
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+Let $\varphi_j \in C_c^\infty(\Omega)$ converge to $v$ in $H^2(\Omega)$.
+Then $P\varphi_j \in C_c^\infty(\Omega)$, and its derivatives of order at most $2$ are given by the product rule.
+Since $P$ and its derivatives are bounded on $\Omega$, these derivatives converge in $L^2(\Omega)$ to the expressions that the product rule gives for $Pv$.
+Hence $(P\varphi_j)$ is a Cauchy sequence in $H^2(\Omega)$; its limit lies in the closed subspace $\Hzz$, it equals $Pv$ (the limit in $L^2$), and its weak derivatives are the limits of the derivatives of $P\varphi_j$.
+The four formulas are the product rule with $\Delta x_i = 0$, $\Delta|x|^2 = 2n$ and $\nabla|x|^2 = 2x$.
+\end{proof}
+
+\begin{lemma}[Four identities]
+\label{lem:identities}
+For every $v \in \Hzz$:
+\begin{enumerate}
+\item[(I1)] $\int v\,\Delta v = -\int |\nabla v|^2$;
+\item[(I2)] $\int v\,(x\cdot\nabla v) = -\frac n2 \int v^2$, and $\int v\,\partial_i v = 0$ for every $i$;
+\item[(I3)] $\int \Delta v\,(x\cdot\nabla v) = \frac{n-2}{2}\int |\nabla v|^2$;
+\item[(I4)] $\int |x|^2 v\,\Delta v = n\int v^2 - \int |x|^2|\nabla v|^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Each identity is a sum of cases of Lemma~\ref{lem:ibp}.
+
+(I1) Take $P = 1$, $F = v$, $G = \partial_k v$ and the index $k$: $\int (\partial_k v)^2 + \int v\,\partial_k^2 v = 0$. Sum over $k$.
+
+(I2) Take $P = x_k$, $F = G = v$ and the index $k$: $\int v^2 + 2\int x_k v\,\partial_k v = 0$. Sum over $k$. With $P = 1$, $F = G = v$ and the index $i$: $2\int v\,\partial_i v = 0$.
+
+(I3) Take $P = x_j$, $F = \partial_k v$, $G = \partial_j v$ and the index $k$:
+\[
+\int \delta_{jk}\,\partial_k v\,\partial_j v + \int x_j\,\partial_k^2 v\,\partial_j v + \int x_j\,\partial_k v\,\partial_j\partial_k v = 0 .
+\]
+Summing over $j$ and $k$ gives $\int |\nabla v|^2 + \int \Delta v\,(x\cdot\nabla v) + N = 0$ with $N := \sum_{j,k}\int x_j\,\partial_k v\,\partial_j\partial_k v$.
+Next take $P = x_j$, $F = G = \partial_k v$ and the index $j$: $\int (\partial_k v)^2 + 2\int x_j\,\partial_k v\,\partial_j\partial_k v = 0$. Summing over $j$ and $k$ gives $n\int|\nabla v|^2 + 2N = 0$.
+Eliminating $N$ gives $\int \Delta v\,(x\cdot\nabla v) = (\frac n2 - 1)\int|\nabla v|^2$.
+
+(I4) Take $P = |x|^2$, $F = v$, $G = \partial_k v$ and the index $k$: $2\int x_k v\,\partial_k v + \int |x|^2(\partial_k v)^2 + \int |x|^2 v\,\partial_k^2 v = 0$. Sum over $k$ and use (I2).
+\end{proof}
+
+\begin{lemma}[The trial functions]
+\label{lem:trial}
+For every $u \in \Hzz$, with $W := \int |x|^2 (\Delta u)^2$:
+\begin{enumerate}
+\item[(T1)] $\sum_i \int |\nabla(x_i u)|^2 = \int |x|^2|\nabla u|^2$;
+\item[(T2)] $\sum_i \int (\Delta(x_i u))^2 = W + 2n\int |\nabla u|^2$;
+\item[(T3)] $\int \Delta u\,\Delta(|x|^2 u) = W - 4\int |\nabla u|^2$;
+\item[(T4)] $\int \nabla u\cdot\nabla(|x|^2 u) = \int |x|^2|\nabla u|^2 - n\int u^2$;
+\item[(T5)] $\int \nabla(x_i u)\cdot\nabla u = \int x_i |\nabla u|^2$ for every $i$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Insert the formulas of Lemma~\ref{lem:products} and use Lemma~\ref{lem:identities}.
+\begin{enumerate}
+\item[(T1)] $\sum_i |u\, e_i + x_i\nabla u|^2 = n u^2 + 2u\,(x\cdot\nabla u) + |x|^2|\nabla u|^2$, and $\int 2u\,(x\cdot\nabla u) = -n\int u^2$ by (I2).
+\item[(T2)] $\sum_i (x_i\Delta u + 2\partial_i u)^2 = |x|^2(\Delta u)^2 + 4\Delta u\,(x\cdot\nabla u) + 4|\nabla u|^2$, and by (I3) the integral of the last two terms is $(2(n-2) + 4)\int|\nabla u|^2 = 2n\int|\nabla u|^2$.
+\item[(T3)] $\Delta u\,(|x|^2\Delta u + 4x\cdot\nabla u + 2nu)$, and by (I3) and (I1) the integral of the last two terms is $(2(n-2) - 2n)\int|\nabla u|^2 = -4\int|\nabla u|^2$.
+\item[(T4)] $\nabla u\cdot(2u\,x + |x|^2\nabla u) = 2u\,(x\cdot\nabla u) + |x|^2|\nabla u|^2$, and (I2).
+\item[(T5)] $(u\,e_i + x_i\nabla u)\cdot\nabla u = u\,\partial_i u + x_i|\nabla u|^2$, and (I2).
+\end{enumerate}
+\end{proof}
+
+\begin{remark}[Where the clamped condition enters]
+\label{rem:hinged}
+Identity (I3), and with it (T2), (T3) and the forms~\eqref{eq:gramB}, \eqref{eq:gramS}, \eqref{eq:gramV} below, use that the first derivatives of $v$ also vanish at the boundary in the sense of $\Hzz$.
+They fail in general for functions of $H^2(\Omega)\cap H^1_0(\Omega)$; Section~\ref{sec:verification} records an exact check of this on an explicit function.
+\end{remark}
+
+\section{Two algebraic lemmas}
+\label{sec:algebra}
+
+\begin{lemma}[A cubic]
+\label{lem:cubic}
+Let $p, q, r > 0$ with $4(p^2 + 3q)^3 < (27r + 9pq + 2p^3)^2$.
+Then $s^3 + ps^2 - qs + r > 0$ for every $s \ge 0$.
+\end{lemma}
+
+\begin{proof}
+Put $\delta := \sqrt{p^2 + 3q}$ and $t := (\delta - p)/3$.
+Then $\delta > p$, $t > 0$ and $3t^2 + 2pt = (\delta^2 - p^2)/3 = q$, and expanding with $\delta^2 = p^2 + 3q$ gives
+\[
+s^3 + ps^2 - qs + r = (s - t)^2(s + p + 2t) + \frac{27r + 9pq + 2p^3 - 2\delta^3}{27} .
+\]
+The first term is nonnegative for $s \ge 0$.
+The second is positive, because $2\delta^3$ and $27r + 9pq + 2p^3$ are positive and $(2\delta^3)^2 = 4(p^2 + 3q)^3 < (27r + 9pq + 2p^3)^2$.
+\end{proof}
+
+\begin{remark}[The test is exact]
+\label{rem:exact}
+If $p, q, r > 0$ and $4(p^2 + 3q)^3 \ge (27r + 9pq + 2p^3)^2$, the same identity shows that the cubic is not positive at $s = t > 0$.
+So for numbers $Y$ in $(n^2/4, n(n+2)/4)$, the condition~\eqref{eq:test} is exactly the condition under which the cubic in step~5(d) of the proof of Theorem~\ref{thm:plate} is positive for all $s > 0$; the argument cannot certify a number $Y$ that fails it.
+\end{remark}
+
+\begin{lemma}[The rational constant]
+\label{lem:rational}
+For every real $n \ge 2$ the number $Y_n = (8n^2 + 12n - 1)/32$ is admissible for $n$.
+\end{lemma}
+
+\begin{proof}
+First, $Y_n - n^2/4 = (12n - 1)/32 > 0$ and $n(n+2)/4 - Y_n = (4n + 1)/32 > 0$.
+Next, $Y_n + c_n = (44n + 95)/32$, so with $p = p_n$, $q = q_n(Y_n)$ and $r = r_n(Y_n)$,
+\[
+p = \frac{n+2}{2}, \qquad
+q = \frac{(12n - 1)(44n + 95)}{2^{10}}, \qquad
+r = \frac{n(4n + 1)(44n + 95)}{2^{11}},
+\]
+and
+\begin{align*}
+27r + 9pq + 2p^3 &= \frac{X}{2^{10}}, & X &:= 5008n^3 + 16944n^2 + 13791n + 1193, \\
+p^2 + 3q &= \frac{Z}{2^{10}}, & Z &:= 1840n^2 + 4312n + 739 .
+\end{align*}
+Hence $2^{28}\bigl((27r + 9pq + 2p^3)^2 - 4(p^2 + 3q)^3\bigr) = 256X^2 - Z^3$, and expanding,
+\begin{gather*}
+256X^2 - Z^3 = 27\,(44n + 95)\, Q(n), \qquad\text{where} \\
+Q(n) := 160768n^5 - 641792n^4 + 306304n^3 + 5522336n^2 + 536964n - 15295 .
+\end{gather*}
+With $a := n - 2 \ge 0$,
+\[
+Q(2 + a) = 160768a^5 + 965888a^4 + 1602688a^3 + 4818592a^2 + 18626052a + 20474313 > 0,
+\]
+and multiplying out,
+\begin{multline*}
+256X^2 - Z^3 = 190992384a^6 + 1941829632a^5 + 6676445952a^4 + 13643368704a^3 \\
++ 45936412848a^2 + 116354806776a + 101163580533 > 0 .
+\end{multline*}
+So~\eqref{eq:test} holds.
+\end{proof}
+
+The number $Y_n$ is not the best admissible number.
+With the admissible numbers of Table~\ref{tab:bestY} the bound is smaller than that of Theorem~\ref{thm:plate}(b) by $0.01442$ for $n = 2$, by $0.00303$ for $n = 3$ and by $0.00033$ for $n = 10$ (differences truncated after five decimals).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Admissible numbers for Theorem~\ref{thm:plate}(a). For each $n$, the number $Y$ has six decimals, $Y$ is admissible for $n$, and $Y + 10^{-6}$ is not; both facts are decided exactly in rational arithmetic by \nolinkurl{verify_bounds.py} and were rechecked independently for this manuscript. The last column is $1 + (2n+4)/Y$ rounded up to six decimals. The column $Y_n$ gives the constant of Lemma~\ref{lem:rational}.}
+\label{tab:bestY}
+\begin{tabular}{@{}rrrl@{}}
+\toprule
+$n$ & $Y_n = (8n^2 + 12n - 1)/32$ & admissible $Y$ & $1 + (2n+4)/Y$ \\
+\midrule
+2 & $55/32 = 1.71875$ & 1.724094 & 5.640119 \\
+3 & $107/32 = 3.34375$ & 3.347145 & 3.987621 \\
+4 & $175/32 = 5.46875$ & 5.471846 & 3.193045 \\
+5 & $259/32 = 8.09375$ & 8.097408 & 2.728949 \\
+6 & $359/32 = 11.21875$ & 11.223479 & 2.425583 \\
+7 & $475/32 = 14.84375$ & 14.849875 & 2.212132 \\
+8 & $607/32 = 18.96875$ & 18.976490 & 2.053936 \\
+9 & $755/32 = 23.59375$ & 23.603263 & 1.932075 \\
+10 & $919/32 = 28.71875$ & 28.730150 & 1.835360 \\
+100 & $81199/32 = 2537.46875$ & 2537.693589 & 1.080388 \\
+1000 & $8011999/32 = 250374.96875$ & 250377.377101 & 1.008004 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Proof of Theorem~\ref{thm:buckling}}
+\label{sec:proof-buckling}
+
+\paragraph{Step 1: normalization.}
+Let $u$ be as in (E1) for $\cB = \bB$, and write $\Lambda := \Lambda_1$.
+Since $\bB$ is positive definite on $V$, $\int|\nabla u|^2 > 0$; multiply $u$ by a constant so that $\int|\nabla u|^2 = 1$.
+Replace $\Omega$ by $\Omega - z_0$ and $u$ by $u(\cdot + z_0)$, where $z_0 := \int x\,|\nabla u|^2$; by Remark~\ref{rem:translation} this changes neither the eigenvalues nor (E1), and afterwards $\int x_i|\nabla u|^2 = 0$ for $i = 1, \ldots, n$.
+By (E1) with $f = u$, $\Lambda = \cA(u, u) = \int(\Delta u)^2$, and $\Lambda > 0$.
+Put
+\[
+m := \int u^2, \qquad R := \int (x\cdot\nabla u)^2, \qquad D := \int |x|^2|\nabla u|^2, \qquad W := \int |x|^2(\Delta u)^2 .
+\]
+Then $D > 0$, because $\nabla u$ does not vanish almost everywhere, and $R \le D$, because $(x\cdot\nabla u)^2 \le |x|^2|\nabla u|^2$ at every point.
+
+\paragraph{Step 2: Rayleigh--Ritz.}
+By Lemma~\ref{lem:products} the functions $x_i u$ lie in $V$, and by (T5) and step~1, $\bB(x_i u, u) = \int x_i|\nabla u|^2 = 0$.
+By (E2), $\Lambda_2\,\bB(x_i u, x_i u) \le \cA(x_i u, x_i u)$ for each $i$.
+Summing over $i$ and using (T1) and (T2) gives $\Lambda_2 D \le W + 2n$.
+
+\paragraph{Step 3: the equation.}
+Apply (E1) with $f = |x|^2 u \in V$: $\cA(u, |x|^2 u) = \Lambda\,\bB(u, |x|^2 u)$.
+By (T3) and (T4) this reads $W - 4 = \Lambda(D - nm)$.
+Together with step~2,
+\begin{equation}
+\label{eq:ritzB}
+\Lambda_2 D \le \Lambda D - n\Lambda m + 2n + 4 .
+\end{equation}
+
+\paragraph{Step 4: positivity.}
+For all real $\xi, \eta, \zeta$, the function $\xi u + \eta\Delta u + \zeta\, x\cdot\nabla u$ lies in $L^2(\Omega)$, and by (I1), (I2), (I3) and $\int|\nabla u|^2 = 1$,
+\begin{equation}
+\label{eq:gramB}
+0 \le \int (\xi u + \eta\Delta u + \zeta\, x\cdot\nabla u)^2 = m\xi^2 + \Lambda\eta^2 + R\zeta^2 - 2\xi\eta - nm\,\xi\zeta + (n-2)\,\eta\zeta =: \Phi(\xi, \eta, \zeta) .
+\end{equation}
+The mixed terms are $2\xi\eta\int u\Delta u$, $2\xi\zeta\int u\,(x\cdot\nabla u)$ and $2\eta\zeta\int\Delta u\,(x\cdot\nabla u)$.
+
+\paragraph{Step 5: algebra.}
+The rest uses only~\eqref{eq:ritzB}, \eqref{eq:gramB}, $R \le D$, $\Lambda > 0$ and $D > 0$.
+
+(a) $\Phi(\Lambda, 1, 0) = \Lambda(\Lambda m - 1)$, so $\Lambda m \ge 1$.
+If $\Lambda m = 1$, then with $\tau := R + 1$ (note $R = \Phi(0, 0, 1) \ge 0$) a direct computation gives $\Phi(\Lambda\tau, \tau, 1) = R - 2\tau = -R - 2 < 0$, a contradiction.
+Hence
+\[
+\mu := \Lambda m - 1 > 0 .
+\]
+
+(b) $\Phi\bigl(\tfrac12\Lambda nm - \tfrac12(n-2),\, m,\, \mu\bigr) = \mu\bigl(\mu\,(R - n^2m/4) - m\bigr)$, so $R \ge n^2m/4 + m/\mu$.
+
+(c) Hence, using $\Lambda m = 1 + \mu$,
+\[
+\Lambda D \ge \Lambda R \ge \Lambda m\Bigl(\frac{n^2}{4} + \frac1\mu\Bigr) = \frac{(1 + \mu)(4 + n^2\mu)}{4\mu} .
+\]
+
+(d) Since $n\Lambda m = n + n\mu$, inequality~\eqref{eq:ritzB} reads $(\Lambda_2 - \Lambda)D \le n + 4 - n\mu$.
+
+(e) For every real $\mu$,
+\begin{equation}
+\label{eq:square}
+(n+4)^2(1 + \mu)(4 + n^2\mu) - (n+2)\kappa_n^2\,\mu\,(n + 4 - n\mu)
+= \Bigl(\bigl(2n + (n+2)\sqrt{2n(n+2)}\bigr)\mu - 2(n+4)\Bigr)^2 \ge 0 .
+\end{equation}
+To verify~\eqref{eq:square}, write $\rho := \sqrt{n(n+2)}$ and $w := \sqrt2$, so that $\kappa_n = \rho + 2w$ and $\sqrt{2n(n+2)} = w\rho$, expand both sides as polynomials in $\mu$, $\rho$ and $w$, and reduce with $\rho^2 = n(n+2)$ and $w^2 = 2$.
+With~(c), $(n+2)\kappa_n^2\,\mu\,(n + 4 - n\mu) \le (n+4)^2\cdot 4\mu\cdot\Lambda D$.
+Dividing by $(n+2)\kappa_n^2\,\mu > 0$ gives $n + 4 - n\mu \le E_n\,\Lambda D$.
+
+(f) By (d) and (e), $(\Lambda_2 - \Lambda)D \le E_n\Lambda D$. Since $D > 0$, $\Lambda_2 \le (1 + E_n)\Lambda$.
+\qed
+
+\paragraph{The values for $n = 2$ and $n = 3$.}
+For $n = 2$, $\kappa_2 = \sqrt8 + 2\sqrt2 = 4\sqrt2$, so $E_2 = 4\cdot 36/(4\cdot 32) = 9/8$ and the bound is $17/8$.
+For $n = 3$, $E_3 = 196/(115 + 20\sqrt{30})$, and $E_3 < 873/1000$ is equivalent to $\sqrt{30} > 95605/17460$, which holds because $95605^2 = 9140316025 < 9145548000 = 30\cdot 17460^2$; so $1 + E_3 < 1.873$.
+Numerically $1 + E_3 = 1.87287815\ldots$.
+
+\begin{remark}[Equality in the square identity]
+\label{rem:tight-buckling}
+Equality in~\eqref{eq:square} holds for $\mu = 2(n+4)/\bigl(2n + (n+2)\sqrt{2n(n+2)}\bigr)$, which is $3/5$ for $n = 2$.
+The seeded search of Section~\ref{sec:float} finds numbers that satisfy~\eqref{eq:ritzB}, \eqref{eq:gramB} and $R \le D$ and reach $1 + E_n$ in floating point for $n = 2, 3, 5$; this suggests that step~5 loses nothing, but we have not proved it.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:plate}}
+\label{sec:proof-plate}
+
+\paragraph{Step 1: normalization.}
+Let $u$ be as in (E1) for $\cB = \bP$, and write $\Gamma := \Gamma_1$.
+Multiply $u$ by a constant so that $\int u^2 = 1$, and translate as in Section~\ref{sec:proof-buckling} (now with $z_0 := \int x\,u^2$) so that $\int x_i u^2 = 0$ for $i = 1, \ldots, n$.
+By (E1) with $f = u$, $\Gamma = \int(\Delta u)^2 > 0$.
+Put
+\[
+g := \int|\nabla u|^2, \quad S := \int|x|^2u^2, \quad R := \int(x\cdot\nabla u)^2, \quad T := \int|x|^2|\nabla u|^2, \quad W := \int|x|^2(\Delta u)^2 .
+\]
+Then $g \ge 1/d^2 > 0$ by Proposition~\ref{prop:norm}(a), $S > 0$ because $u$ does not vanish almost everywhere, and $R \le T$.
+Put $c_n := (6-n)(n+2)/4$ as in Definition~\ref{def:admissible}, and note $n^2/4 + c_n = n + 3$.
+
+\paragraph{Step 2: Rayleigh--Ritz.}
+The functions $x_i u$ lie in $V$ and $\bP(x_i u, u) = \int x_i u^2 = 0$.
+By (E2), $\Gamma_2\int x_i^2u^2 \le \cA(x_i u, x_i u)$. Summing over $i$ and using (T2) gives $\Gamma_2 S \le W + 2ng$.
+
+\paragraph{Step 3: the equation.}
+By (E1) with $f = |x|^2u$ and by (T3), $W - 4g = \cA(u, |x|^2u) = \Gamma\int|x|^2u^2 = \Gamma S$.
+Together with step~2,
+\begin{equation}
+\label{eq:ritzP}
+\Gamma_2 S \le \Gamma S + (2n + 4)\,g .
+\end{equation}
+
+\paragraph{Step 4: positivity.}
+For all real $\xi, \eta, \zeta$, by (I1)--(I4), $\int u^2 = 1$ and $W = \Gamma S + 4g$,
+\begin{align}
+\label{eq:gramS}
+0 &\le \int (\xi u + \eta\Delta u + \zeta\, x\cdot\nabla u)^2 = \xi^2 + \Gamma\eta^2 + R\zeta^2 - 2g\,\xi\eta - n\,\xi\zeta + (n-2)g\,\eta\zeta =: \Psi(\xi, \eta, \zeta), \\
+\label{eq:gramV}
+0 &\le \int |\xi\nabla u + \eta\, u\, x + \zeta\,\Delta u\, x|^2 \notag \\
+&= g\xi^2 + S\eta^2 + (\Gamma S + 4g)\zeta^2 - n\,\xi\eta + (n-2)g\,\xi\zeta + 2(n - T)\,\eta\zeta =: \chi(\xi, \eta, \zeta) .
+\end{align}
+In~\eqref{eq:gramV} the mixed terms are $2\xi\eta\int u\,(x\cdot\nabla u)$, $2\xi\zeta\int\Delta u\,(x\cdot\nabla u)$ and $2\eta\zeta\int|x|^2u\,\Delta u$, evaluated by (I2), (I3) and (I4).
+
+\paragraph{Step 5: algebra.}
+The rest uses only~\eqref{eq:ritzP}, \eqref{eq:gramS}, \eqref{eq:gramV}, $R \le T$, $g > 0$ and $S > 0$.
+
+(a) $\Psi(g, 1, 0) = \Gamma - g^2$, so $\Gamma \ge g^2$.
+If $\Gamma = g^2$, then $\Psi\bigl(g(R+1), R+1, g\bigr) = (\Gamma - g^2)(R+1)^2 - g^2(R+2) = -g^2(R+2) < 0$ (note $R = \Psi(0,0,1) \ge 0$), a contradiction.
+So $\delta := \Gamma - g^2 > 0$.
+Next, $\Psi\bigl(\tfrac12\Gamma n - \tfrac12(n-2)g^2,\, g,\, \delta\bigr) = \delta\bigl((R - n^2/4)\delta - g^2\bigr)$, so with $\theta := g^2/\delta > 0$,
+\begin{equation}
+\label{eq:Tlow}
+T \ge R \ge \frac{n^2}{4} + \theta .
+\end{equation}
+
+(b) For all real $\beta, \gamma$,
+\[
+\chi\bigl(n\beta - (n-2)g\gamma,\, 2g\beta,\, 2g\gamma\bigr)
+= g(4gS - n^2)\beta^2 + 8g^2\Bigl(\frac{n(n+2)}{4} - T\Bigr)\beta\gamma + 4g^2(\Gamma S + c_n g)\gamma^2 \ge 0 .
+\]
+A real quadratic form $A\beta^2 + 2B\beta\gamma + C\gamma^2$ that is nonnegative for all real $\beta, \gamma$ has $A \ge 0$, $C \ge 0$ and $B^2 \le AC$: the first two follow at $(1, 0)$ and $(0, 1)$; if $A > 0$, the value $A(AC - B^2)$ at $(B, -A)$ is nonnegative; if $A = 0$, nonnegativity of $2B\beta + C$ for all $\beta$ forces $B = 0$.
+Applied here, after division by $16g^3 > 0$ in the last case, this gives
+\begin{equation}
+\label{eq:vecfacts}
+4gS \ge n^2, \qquad \Gamma S + c_n g \ge 0, \qquad g\Bigl(T - \frac{n(n+2)}{4}\Bigr)^2 \le \Bigl(gS - \frac{n^2}{4}\Bigr)(\Gamma S + c_n g) .
+\end{equation}
+
+(c) Put $y := \Gamma S/g > 0$.
+Since $\Gamma = g^2 + \delta = g^2(1 + \theta)/\theta$, we have $gS(1 + \theta) = \theta y$.
+Multiplying the three facts of~\eqref{eq:vecfacts} by $1 + \theta$, by $1/g$ and by $(1 + \theta)/g$ respectively gives
+\begin{equation}
+\label{eq:ythree}
+n^2(1 + \theta) \le 4\theta y, \qquad y + c_n \ge 0, \qquad
+\Bigl(T - \frac{n(n+2)}{4}\Bigr)^2(1 + \theta) \le \Bigl(\theta y - \frac{n^2(1 + \theta)}{4}\Bigr)(y + c_n) .
+\end{equation}
+
+(d) \emph{The test.}
+Let $Y$ be admissible for $n$, and put $p := p_n$, $q := q_n(Y)$, $r := r_n(Y)$.
+Since $Y + c_n > n^2/4 + c_n = n + 3 > 0$ and $n^2/4 - (n/2)(Y - n^2/4) > n^2/4 - (n/2)(n/2) = 0$, the numbers $p, q, r$ are positive.
+We claim $y \ge Y$. Suppose $y < Y$.
+
+If $\theta \le n/2$, the first inequality of~\eqref{eq:ythree} gives $y \ge n^2/4 + n^2/(4\theta) \ge n^2/4 + n/2 = n(n+2)/4 > Y$, a contradiction.
+
+If $\theta > n/2$, put $s := \theta - n/2 > 0$.
+By~\eqref{eq:Tlow}, $T - n(n+2)/4 \ge \theta - n/2 = s > 0$, so $(T - n(n+2)/4)^2 \ge s^2$.
+By~\eqref{eq:ythree}, the two factors $U(y) := \theta y - n^2(1 + \theta)/4$ and $V(y) := y + c_n$ are nonnegative, and both are nondecreasing in $y$; since $y < Y$, $0 \le U(y) \le U(Y)$ and $0 \le V(y) \le V(Y)$.
+Hence
+\[
+s^2(1 + \theta) \le U(y)V(y) \le \Bigl(\theta Y - \frac{n^2(1 + \theta)}{4}\Bigr)(Y + c_n) .
+\]
+With $\theta = n/2 + s$ and $1 + \theta = p + s$, the difference of the two ends is
+\[
+s^2(p + s) - \Bigl(s\Bigl(Y - \frac{n^2}{4}\Bigr) + \frac n2\Bigl(Y - \frac{n^2}{4}\Bigr) - \frac{n^2}{4}\Bigr)(Y + c_n) = s^3 + ps^2 - qs + r .
+\]
+So this cubic is not positive at $s > 0$, which contradicts Lemma~\ref{lem:cubic}. Hence $y \ge Y$.
+
+(e) By~\eqref{eq:ritzP}, $\Gamma_2/\Gamma \le 1 + (2n+4)g/(\Gamma S) = 1 + (2n+4)/y \le 1 + (2n+4)/Y$.
+This proves part~(a).
+
+(f) By Lemma~\ref{lem:rational}, $Y_n$ is admissible, and $(2n+4)/Y_n = 64(n+2)/(8n^2 + 12n - 1)$.
+This proves part~(b).
+\qed
+
+\paragraph{The values for $n = 2$ and $n = 3$.}
+Part~(b) gives $1 + 256/55 = 311/55$ for $n = 2$ and $1 + 320/107 = 427/107 = 3.99065\ldots$ for $n = 3$.
+The numbers $Y$ of Table~\ref{tab:bestY} are admissible by an exact evaluation of~\eqref{eq:test}, and $1 + 8/1.724094 = 5.6401182\ldots$ and $1 + 10/3.347145 = 3.9876207\ldots$.
+
+\section{Comparison with Hile and Yeh}
+\label{sec:compare}
+
+\subsection{The plate bound of Hile and Yeh is the cubic}
+
+Theorem~3 of Hile and Yeh~\cite[p.~124]{hileyeh1984} bounds the ratio of consecutive eigenvalues of the clamped plate in $\R^m$; we read it as: for every $\sigma > 0$, the ratio is at most $1 + \sigma + q(\sigma)M(m)$, with
+\[
+q(\sigma) = \Bigl(\frac{(1 + \sigma)^3}{\sigma}\Bigr)^{1/2}, \qquad
+M(m) = \frac{32}{3}\Bigl(\frac23\Bigr)^{1/2} m^{-1}(m + 2)^{-1/2} .
+\]
+On page~127 they note that ``a closed form expression for the optimal $\sigma$ is difficult to attain, since one is required to solve a cubic equation'', and on page~128 they print the resulting values $H_2 \doteq 7.103$, $H_3 \doteq 4.792$, \ldots, $H_{1000} \doteq 1.008015963$.
+Ashbaugh's survey~\cite[(3.69)]{ashbaugh1999} states the bound as the root larger than $1$ of $(x - 1)^3 = 512x/(n^2(n+2))$ ``(though Hile and Yeh formulated their result in rather different terms)''.
+The following proposition (our arithmetic) shows that the two formulations agree exactly.
+
+\begin{proposition}
+\label{prop:hileyeh}
+Let $n > 0$, $K := M(n)$ and $F(\sigma) := 1 + \sigma + K\bigl((1 + \sigma)^3/\sigma\bigr)^{1/2}$ for $\sigma > 0$.
+There is a unique $\sigma^* \in (0, 1/2)$ such that $F$ is strictly decreasing on $(0, \sigma^*]$ and strictly increasing on $[\sigma^*, \infty)$, and
+\[
+\min_{\sigma > 0} F(\sigma) = F(\sigma^*) = H_n,
+\]
+the unique root larger than $1$ of $(x - 1)^3 = 512x/(n^2(n+2))$.
+\end{proposition}
+
+\begin{proof}
+Put $c := 512/(n^2(n+2))$.
+Then $K^2 = \frac{1024}{9}\cdot\frac23\cdot\frac{1}{n^2(n+2)} = \frac{4c}{27}$.
+Differentiating,
+\[
+F'(\sigma) = 1 + \frac K2(1 + \sigma)^{1/2}\sigma^{-3/2}\bigl(3\sigma - (1 + \sigma)\bigr) = 1 - \frac K2(1 + \sigma)^{1/2}\sigma^{-3/2}(1 - 2\sigma) .
+\]
+For $\sigma \ge 1/2$ the subtracted term is not positive, so $F'(\sigma) \ge 1$.
+For $0 < \sigma < 1/2$ both $K(1 + \sigma)^{1/2}(1 - 2\sigma)$ and $2\sigma^{3/2}$ are positive, so, squaring and using $K^2 = 4c/27$,
+\[
+F'(\sigma) < 0 \iff K(1 + \sigma)^{1/2}(1 - 2\sigma) > 2\sigma^{3/2} \iff \phi(\sigma) > 0, \qquad \phi(\sigma) := c(1 + \sigma)(1 - 2\sigma)^2 - 27\sigma^3,
+\]
+and likewise $F'(\sigma) = 0 \iff \phi(\sigma) = 0$.
+On $(0, 1/2)$, $\phi'(\sigma) = -3c(1 - 2\sigma)(1 + 2\sigma) - 81\sigma^2 < 0$, $\phi(0) = c > 0$ and $\phi(1/2) = -27/8 < 0$.
+So $\phi$ has exactly one zero $\sigma^* \in (0, 1/2)$, $F' < 0$ on $(0, \sigma^*)$ and $F' > 0$ on $(\sigma^*, \infty)$, which proves the monotonicity and $\min F = F(\sigma^*)$.
+
+At $\sigma = \sigma^*$ we have $K(1 + \sigma)^{1/2} = 2\sigma^{3/2}/(1 - 2\sigma)$, hence
+\[
+K\Bigl(\frac{(1 + \sigma)^3}{\sigma}\Bigr)^{1/2} = K(1 + \sigma)^{1/2}\cdot\frac{1 + \sigma}{\sigma^{1/2}} = \frac{2\sigma(1 + \sigma)}{1 - 2\sigma},
+\qquad
+F(\sigma^*) = 1 + \sigma + \frac{2\sigma(1 + \sigma)}{1 - 2\sigma} = \frac{1 + \sigma}{1 - 2\sigma} =: x .
+\]
+Then $x > 1$, $x - 1 = 3\sigma/(1 - 2\sigma)$, and
+\[
+\frac{(x - 1)^3}{x} = \frac{27\sigma^3}{(1 - 2\sigma)^2(1 + \sigma)} = c
+\]
+because $\phi(\sigma^*) = 0$.
+So $x$ is a root larger than $1$ of $(x - 1)^3 = cx$, and $x = H_n$ by the uniqueness proved in Section~\ref{sec:proof-compare}.
+\end{proof}
+
+The values printed by Hile and Yeh agree with $H_n$ up to $0.001$; the largest difference among the printed values is at $n = 8$, where $H_8 = 2.2090077\ldots$ and the printed value is $2.210$.
+The printed values are not all upper bounds of $H_n$: for $n = 5$, $H_5 = 3.081221\ldots$ and the printed value is $3.081$; for $n = 1000$, $H_{1000} = 1.0080159786\ldots$ and the printed value is $1.008015963$.
+Theorem~\ref{thm:compare} compares with $H_n$; the bound of Theorem~\ref{thm:plate}(b) is also below each printed value (checked exactly for the eleven printed dimensions).
+
+\subsection{Proof of Theorem~\ref{thm:compare}}
+\label{sec:proof-compare}
+
+(a) We have $(n^2 + 8n + 20)/(n+2)^2 = 1 + 4(n+4)/(n+2)^2$.
+For $n > 0$, $E_n < 4(n+4)/(n+2)^2$ is equivalent to $(n+4)(n+2) < \kappa_n^2 = n^2 + 2n + 8 + 4\sqrt{2n(n+2)}$, that is, to $n < \sqrt{2n(n+2)}$, which holds because $n^2 < 2n^2 + 4n$.
+
+(b) Let $f(x) := (x - 1)^3 n^2(n + 2) - 512x$.
+Then $f(1) = -512 < 0$, $f'(x) = 3(x - 1)^2n^2(n+2) - 512$ is strictly increasing on $[1, \infty)$ with $f'(1) < 0$, and $f(x) \to \infty$.
+So $f$ is strictly decreasing and negative on $[1, x_c]$, where $x_c > 1$ is the zero of $f'$, and strictly increasing on $[x_c, \infty)$.
+Hence $f$ has exactly one zero $H_n > 1$, the root of $(x - 1)^3 = 512x/(n^2(n+2))$, and a number $x > 1$ satisfies $x < H_n$ if and only if $f(x) < 0$.
+
+Let $L_n := 8n^2 + 12n - 1 > 0$ and $x := 1 + 64(n+2)/L_n$.
+Multiplying $f(x) < 0$ by $L_n^3/512$, the inequality $x < H_n$ is equivalent to
+\[
+512\,n^2(n+2)^4 < L_n^2\bigl(L_n + 64(n+2)\bigr) = L_n^2(8n^2 + 76n + 127) .
+\]
+With $a := n - 2 \ge 0$,
+\begin{multline*}
+L_n^2\bigl(L_n + 64(n+2)\bigr) - 512\,n^2(n+2)^4 \\
+= 2304a^5 + 34496a^4 + 201344a^3 + 570728a^2 + 783364a + 416487 > 0 .
+\end{multline*}
+In the variable $n$ this difference is $2304n^5 + 11456n^4 + 17536n^3 + 6248n^2 - 2972n + 127$.
+The last statement of~(b) is Proposition~\ref{prop:hileyeh}.
+
+(c) Write $\epsilon := 1/n$.
+Since $\sqrt{2n(n+2)} = \sqrt2\, n(1 + 2\epsilon)^{1/2} = \sqrt2\,(n + 1 + O(\epsilon))$, we have $\kappa_n^2 = n^2\bigl(1 + (2 + 4\sqrt2)\epsilon + O(\epsilon^2)\bigr)$, and
+\begin{align*}
+E_n &= \frac{4\epsilon\,(1 + 4\epsilon)^2}{(1 + 2\epsilon)\bigl(1 + (2 + 4\sqrt2)\epsilon + O(\epsilon^2)\bigr)} \\
+&= 4\epsilon\bigl(1 + (8 - 2 - 2 - 4\sqrt2)\epsilon + O(\epsilon^2)\bigr) = 4\epsilon - 16(\sqrt2 - 1)\epsilon^2 + O(\epsilon^3) .
+\end{align*}
+Next, $4(n+4)/(n+2)^2 = 4\epsilon(1 + 4\epsilon)(1 + 2\epsilon)^{-2} = 4\epsilon(1 + 4\epsilon)(1 - 4\epsilon + O(\epsilon^2)) = 4\epsilon + O(\epsilon^3)$, and
+\[
+\frac{64(n+2)}{8n^2 + 12n - 1} = \frac{8\epsilon(1 + 2\epsilon)}{1 + \frac32\epsilon - \frac18\epsilon^2} = 8\epsilon\Bigl(1 + \frac12\epsilon + O(\epsilon^2)\Bigr) = 8\epsilon + 4\epsilon^2 + O(\epsilon^3) .
+\]
+Finally let $t := H_n - 1 > 0$, so that $t^3 = c(1 + t)$ with $c = 512/(n^2(n+2)) = 512\epsilon^3(1 + 2\epsilon)^{-1}$.
+If $t \ge 1$, then $1 + t \le 2t$ gives $t^3 \le 2ct \le 2ct^3$, so $2c \ge 1$, which is false for $n \ge 10$; so $t < 1$ for $n \ge 10$, then $t^3 < 2c$ and $t = O(\epsilon)$.
+Hence $t = c^{1/3}(1 + t)^{1/3} = 8\epsilon(1 + O(\epsilon))$, and then $(1 + t)^{1/3} = 1 + \frac83\epsilon + O(\epsilon^2)$ and $c^{1/3} = 8\epsilon(1 - \frac23\epsilon + O(\epsilon^2))$, so
+\[
+t = 8\epsilon\Bigl(1 - \frac23\epsilon + \frac83\epsilon + O(\epsilon^2)\Bigr) = 8\epsilon + 16\epsilon^2 + O(\epsilon^3) .
+\]
+\qed
+
+The rows $n = 100$ and $n = 1000$ of Table~\ref{tab:main} agree with these expansions: in both rows each of the four remainders, multiplied by $n^3$, has absolute value below $25$.
+
+\section{Verification and formalization}
+\label{sec:verification}
+
+\subsection{Scope}
+
+Each proof has an analytic half and an algebraic half.
+The analytic half consists of Propositions~\ref{prop:norm}--\ref{prop:spectral}, Corollary~\ref{cor:E}, Lemmas~\ref{lem:ibp}--\ref{lem:trial}, and steps~1--4 of Sections~\ref{sec:proof-buckling} and~\ref{sec:proof-plate}.
+It produces finitely many real numbers ($\Lambda, \Lambda_2, m, R, D$ for the buckling problem; $\Gamma, \Gamma_2, g, S, R, T$ for the plate) together with the relations~\eqref{eq:ritzB}, \eqref{eq:gramB}, $R \le D$, and~\eqref{eq:ritzP}, \eqref{eq:gramS}, \eqref{eq:gramV}, $R \le T$.
+The algebraic half (step~5 of both proofs, Lemmas~\ref{lem:cubic} and~\ref{lem:rational}, Theorem~\ref{thm:compare}(a),(b) and the values for $n = 2, 3$) derives the bounds from these relations alone.
+
+\emph{The Lean formalization covers the entire algebraic half and nothing of the analytic half.}
+It does not formalize Sobolev spaces, weak derivatives, eigenvalues or the spectral theorem.
+Its main theorems take the integrals as real numbers, and their hypotheses are exactly the relations listed above, coefficient by coefficient; that these relations hold for a first eigenfunction is the content of steps~1--4, which are proved by hand in this paper and checked, as identities between integrals, on explicit functions by two programs (Section~\ref{sec:python}).
+
+\subsection{The Lean formalization}
+\label{sec:lean}
+
+The file \nolinkurl{TruthMines/BucklingPlateRatio/AllDimensions.lean} of the repository (Section~\ref{sec:repro}) is written for Lean~4 (\texttt{v4.35.0}) and Mathlib~\cite{lean4,mathlib2020}, with \texttt{autoImplicit} set to \texttt{false}; the file \nolinkurl{lake-manifest.json} of the repository pins Mathlib at revision
+\begin{center}
+\texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+\end{center}
+It contains two definitions, \lean{bucklingExcess} ($= E_n$) and \lean{PlateTest} (the condition~\eqref{eq:test}), and $16$ theorems, listed in Table~\ref{tab:map}.
+It contains no \texttt{sorry}.
+For this manuscript the file was built from a fresh copy of the pinned commit on a separate machine with \texttt{lake build} \nolinkurl{TruthMines.BucklingPlateRatio.AllDimensions} (build completed; the only warning is a Lake note that suggests the module system for the import of \texttt{Mathlib.Tactic.Ring}), and the repository's auditor \texttt{tools/verify\_lean.py -{}-compiled}, which reads declarations and transitive axioms from Lean's kernel environment, reported all $16$ theorems with the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} only, no disallowed axioms and no errors.
+
+The Lean theorems are stated for real $n$: \lean{buckling\_ratio\_bound} assumes $n > 0$ and the plate theorems assume $n \ge 2$; this only makes the statements more general.
+The theorem \lean{plateBound\_lt\_hileYeh} is stated for every $H > 1$ that solves the cubic; existence and uniqueness of that root is part~(b) of the proof of Theorem~\ref{thm:compare} and is not in Lean.
+Proposition~\ref{prop:hileyeh} and the asymptotics of Theorem~\ref{thm:compare}(c) are not formalized.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{What checks what. ``By hand'' means the proof in this paper. The Lean theorems are in namespace \texttt{TruthMines.BucklingPlateRatio}. ``Exact'' Python checks use rational arithmetic only.}
+\label{tab:map}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}@{}}
+\toprule
+Proof component & Lean~4 theorem & Python check \\
+\midrule
+Props.~\ref{prop:norm}--\ref{prop:spectral}, Cor.~\ref{cor:E} (E1), (E2), Lemmas~\ref{lem:ibp}, \ref{lem:products} & not formalized & none \\
+Lemmas~\ref{lem:identities}, \ref{lem:trial}; forms~\eqref{eq:gramB}, \eqref{eq:gramS}, \eqref{eq:gramV} & not formalized & both sides computed exactly on explicit polynomials: \nolinkurl{verify_bounds.py} ($n = 2$--$5$), \nolinkurl{independent_check.py} ($n = 2$--$4$) \\
+Thm.~\ref{thm:buckling}, step 5(a)--(f) & \lean{buckling\_ratio\_bound} & forms at the given points, Gram determinant \\
+Square identity~\eqref{eq:square} & \lean{buckling\_square\_identity} & exact, modulo $\rho^2 = n(n+2)$, $w^2 = 2$ \\
+Second form of $E_n$; $E_2 = 9/8$ & \lean{bucklingExcess\_eq}, \lean{bucklingExcess\_two} & exact \\
+Thm.~\ref{thm:plate}, step 5(a) & \lean{plate\_scalar\_gram} & forms at the given points \\
+Thm.~\ref{thm:plate}, step 5(b); quadratic forms in two variables & \lean{plate\_vector\_gram}, \lean{quadratic\_form\_nonneg} & form at the given point \\
+Thm.~\ref{thm:plate}, steps 5(c)--(e); part (a) & \lean{plate\_algebra}, \lean{plate\_ratio\_bound\_of\_disc} & the cubic in $s$ \\
+Lemma~\ref{lem:cubic} & \lean{cubic\_pos} & the identity, modulo $\delta^2 = p^2 + 3q$ \\
+Lemma~\ref{lem:rational}; Thm.~\ref{thm:plate}(b) & \lean{plateTest\_rational}, \lean{plate\_ratio\_bound} & positive coefficients in $a = n - 2$ \\
+Thm.~\ref{thm:compare}(a) & \lean{bucklingExcess\_lt\_hileYeh} & exact, per dimension \\
+Thm.~\ref{thm:compare}(b), comparison & \lean{plateBound\_lt\_hileYeh} (for every root $H > 1$) & positive coefficients; per dimension \\
+$n = 3$: $1 + E_3 < 1.873$; $427/107 < 3.991$ & \lean{bucklingExcess\_three\_lt}, \lean{plateBound\_three} & table \\
+Admissible $Y$ of Table~\ref{tab:bestY} & \lean{plate\_ratio\_bound\_of\_disc} applies; \lean{PlateTest} not instantiated & exact test for $Y$ and $Y + 10^{-6}$ \\
+Thm.~\ref{thm:compare}(b) uniqueness, (c); Prop.~\ref{prop:hileyeh} & not formalized & floating point (grid minimum of $F$; rows $n = 100, 1000$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The exact Python checks}
+\label{sec:python}
+
+Two programs that use only the Python standard library check the algebra and, on explicit functions, the integral identities.
+
+\nolinkurl{verify_bounds.py} (with \nolinkurl{ratio_bounds.py}, \nolinkurl{integral_identities.py}, \nolinkurl{product_functions.py} and \nolinkurl{polynomials.py}) checks $15$ polynomial identities of the algebraic half (the forms at the points used in step~5, the Gram determinant, the square identity~\eqref{eq:square}, the cubic in $s$, and the identity of Lemma~\ref{lem:cubic}); four facts for every $n \ge 2$ (the two differences of Lemma~\ref{lem:rational} as identities, and the admissibility of $Y_n$ and the comparison of Theorem~\ref{thm:compare}(b) by the positivity of all coefficients in $a = n - 2$); and every number of Tables~\ref{tab:main} and~\ref{tab:bestY} except the columns ``ball'' and $Y_n$, by exact enclosures and exact tests.
+It also computes, for $n = 2, 3, 4, 5$, both sides of (I1)--(I4), (T1)--(T5), $\int u\,\partial_i u = 0$, and of the forms~\eqref{eq:gramB}/\eqref{eq:gramS} and~\eqref{eq:gramV} at three points, for an explicit function $u$ on the cube $(-1, 1)^n$: a sum of two products $\prod_i (1 - x_i^2)^2(\alpha_i + \beta_i x_i)$ with different affine factors in each coordinate, so that $u$ has no symmetry and vanishes to second order on the boundary, with $x$ measured from a point that is not the centre ($19$, $21$, $23$ and $25$ exact checks for $n = 2, 3, 4, 5$, including $R \le T$).
+The integrals are exact rational numbers.
+
+\nolinkurl{independent_check.py} was written by another model from the written proofs alone, without the code or the Lean file, and shares no code with the first program.
+It checks $34$ algebraic identities, five positive polynomials and comparison reductions for every $n \ge 2$, the integral identities and forms on polynomials on a box with unequal sides for $n = 2, 3, 4$ ($30$, $32$ and $34$ exact checks), and every number of Table~\ref{tab:main} except the columns ``ball'' together with the column $Y$ of Table~\ref{tab:bestY}.
+It reads the expected values from the README of the experiment, so it runs only in the repository layout (Section~\ref{sec:repro}).
+
+These checks on explicit functions do not prove the identities; they test the proofs of Section~\ref{sec:ibp} against computation, including the signs and the factors $n$.
+
+\paragraph{Negative control.}
+Replacing the factor $(1 - x_i^2)^2$ by $1 - x_i^2$ gives a function of $H^2 \cap H^1_0$ of the cube whose normal derivative does not vanish.
+For this function, in each dimension $n = 2, 3, 4, 5$, exactly seven of the exact checks fail: (I3), (T2), (T3), and both forms at the two test points other than $(1, 0, 0)$; all others, among them (I1), (I2), (I4), (T1), (T4) and (T5), still hold.
+This is consistent with Remark~\ref{rem:hinged}: for this function, the checks that fail are (I3) and the statements derived from it.
+
+\section{Floating-point context (not part of the proof)}
+\label{sec:float}
+
+\emph{All numbers in this section are floating-point values. They are not proved statements, and the proofs of Theorems~\ref{thm:buckling}--\ref{thm:compare} do not use them.}
+
+\paragraph{A larger relaxation.}
+The program \nolinkurl{level_one_relaxation.py} of the repository solves a semidefinite program with many more constraints than the proofs use: all integration by parts identities among the integrals $\int x^\alpha\,\partial^\beta u\,\partial^\gamma u$ with $|\alpha| \le 2$ and derivatives of order at most $2$, the equation tested with $Pu$ for every monomial $P$ of degree at most $2$, the normalization, and the positivity of the Gram matrix of all functions $x^\alpha\,\partial^\beta u$ with $|\alpha| \le 1$.
+Its value is the largest value that these constraints allow for the quotient of step~2, divided by $\lambda_1$ (the sum over $i$ of the numerators of the Rayleigh quotients of $x_i u$, over the sum of their denominators).
+Table~\ref{tab:sdp} compares it with the proved bounds.
+For this manuscript the program was run again with the interior-point solver Clarabel~\cite{clarabel2024}; the values agree with those recorded in the repository to all nine printed decimals.
+The solver reports ``Solved'' for the buckling problem and for the plate in the plane, and ``AlmostSolved'' for the plate in dimensions $3$, $4$ and $5$.
+In these runs the many constraints that the proofs do not use did not lower the value by more than $6\cdot 10^{-8}$.
+This says nothing about weights of higher degree or about other trial functions.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Floating-point value of the larger relaxation (one run each), and the proved bounds. The last column uses the largest $Y$ with nine decimals that is admissible, so it is slightly below the corresponding column of Table~\ref{tab:main}, which uses six decimals. Not part of the proof.}
+\label{tab:sdp}
+\begin{tabular}{@{}rllll@{}}
+\toprule
+$n$ & buckling, relaxation & Theorem~\ref{thm:buckling} & plate, relaxation & Theorem~\ref{thm:plate}(a), $Y$ with nine decimals \\
+\midrule
+2 & 2.125000000 & 2.125000000 & 5.640116937 & 5.640116938 \\
+3 & 1.872878160 & 1.872878160 & 3.987620442 & 3.987620499 \\
+4 & 1.714531180 & 1.714531180 & 3.193044053 & 3.193044081 \\
+5 & 1.605307871 & 1.605307869 & 2.728948114 & 2.728948124 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Sampling the algebraic half.}
+\nolinkurl{independent_check.py} also draws, for each problem and each $n \in \{2, 3, 5\}$, $20{,}000$ seeded sets of real numbers that satisfy the hypotheses of step~5, and none exceeds the bounds.
+A floating-point search over such numbers reaches $2.1250000000$, $1.8728781598$, $1.6053078691$ for the buckling problem and $5.6401169380$, $3.9876204981$, $2.7289481238$ for the plate, in agreement with Theorem~\ref{thm:buckling} and with the last column of Table~\ref{tab:sdp}.
+So step~5 appears to lose nothing in these dimensions; this is not a proof of that.
+
+\paragraph{The ball.}
+The program \nolinkurl{ball_check.py} computes the integrals of the proofs for the first eigenfunction of the unit ball of $\R^n$ from Bessel functions.
+The equation of step~3 holds with a relative error below $10^{-12}$, and for $2 \le n \le 10$
+\[
+\text{ratio of the ball} \;\le\; \frac{\sum_i \cA(x_iu, x_iu)}{\lambda_1\sum_i\cB(x_iu, x_iu)} \;\le\; \text{bound}.
+\]
+For $n = 3$ the three numbers are $1.645184$, $1.661063$, $1.872878$ for the buckling problem and $3.238937$, $3.281560$, $3.987621$ for the plate (the script rounds to the nearest value).
+Our value for the disk, $1.796395$, agrees with the value $1.796$ of~\cite{ashbaugh1999}, and the plate values $4.331076$ and $3.238937$ agree with $4.3311$ and $3.2390$ there~\cite[(3.69)]{ashbaugh1999}.
+
+\paragraph{The plane.}
+For $n = 2$ the bounds $1.982$ and $5.002$ of the companion manuscript~\cite{tanaka2026planar} are stronger than $2.125$ and $5.640119$.
+They use the additional trial function $(x_1^2 + x_2^2 - \kappa)u$, whose overlap $\kappa$ with $u$ is unknown, and exact rational certificates on cells of $\kappa$.
+We did not try such trial functions in higher dimensions.
+We do not know how far the bounds of this paper are from the best constants.
+
+\section{Prior work and comparison}
+\label{sec:prior}
+
+\subsection{The bounds that this paper improves}
+
+Ashbaugh's survey~\cite[(3.61)--(3.64)]{ashbaugh1999} collects for the buckling problem the bound $\Lambda_2/\Lambda_1 < 1 + 4/n$ of Payne, P\'olya and Weinberger~\cite{payne1956} ($< 3$ in the plane) and the bound $\Lambda_2/\Lambda_1 \le (n^2 + 8n + 20)/(n+2)^2$ of Hile and Yeh~\cite{hileyeh1984} ($\le 2.5$ in the plane), and gives $1.796$ for the disk.
+For the plate~\cite[(3.68), (3.69)]{ashbaugh1999} it gives $\Gamma_2/\Gamma_1 \le (1 + 4/n)^2$ from Payne, P\'olya and Weinberger and states that Hile and Yeh ``obtained the bounds $7.103$ and $4.792$ for dimensions $2$ and $3$ respectively'' and that in general these bounds are the unique root larger than $1$ of the cubic $(x - 1)^3 = 512x/(n^2(n+2))$; the values for the ball are $4.3311$ ($n = 2$) and $3.2390$ ($n = 3$).
+The equation numbers refer to the PDF of the arXiv version \texttt{math/0008087v1}.
+
+We read the statements of Hile and Yeh in a text extracted from the scanned paper and, for pages~124 and 126--129, in images of the pages.
+Their Theorem~6 (p.~129) gives $(m^2 + 8m + 20)/(m+2)^2$ for the buckling problem on ``a bounded domain in $R^m$ with sufficiently smooth boundary'', and their abstract and introduction give $2.5$ for $m = 2$ and $2.12$ for $m = 3$.
+Their Theorem~3 (p.~124) and the printed values on p.~128 are discussed in Section~\ref{sec:compare}.
+We did not read their proofs, apart from the end of the proof of Theorem~3 (pp.~126--127).
+
+\subsection{The counterexamples of Dai, Sun and Zhang}
+
+In two preprints of November 2026~\cite{dai2026buckling,dai2026plate}, Dai, Sun and Zhang construct, in every dimension $d \ge 2$, smooth bounded connected domains whose ratio exceeds the value for the ball, first for $\Lambda_2/\Lambda_1$ and then for $\Gamma_2/\Gamma_1$.
+The introduction of~\cite{dai2026buckling} says that the later inequalities of Cheng and Yang ``do not supersede the Hile--Yeh estimate'', and its Remark~6.1(i) states $C_d < S_d \le (d^2 + 8d + 20)/(d+2)^2$ and asks for the exact value of $S_d$; Corollary~\ref{cor:sup} gives the partial answer $S_d \le 1 + E_d$ for every $d \ge 2$.
+The plate preprint~\cite{dai2026plate} contains no upper bound for the ratio.
+
+\subsection{Universal inequalities for several eigenvalues}
+
+Later work proves universal inequalities that involve several eigenvalues at once.
+For the first ratio they give, as far as we have read (our arithmetic unless stated), weaker constants than Hile and Yeh.
+McHale and Ufuktepe~\cite{mchale2001} prove for the plate $(\Gamma_2 + \cdots + \Gamma_{n+1})/\Gamma_1 \le n(1 + 24/n)$, $\sum_{i=1}^n\sqrt{\Gamma_{i+1}} \le (n + 4)\sqrt{\Gamma_1}$, and the gap inequality $\Gamma_{k+1} - \Gamma_k \le (8(n+2)/(n^2k^2))(\sum_{i=1}^k\sqrt{\Gamma_i})^2$; with $k = 1$ these give $(1 + 4/n)^2$ and $1 + 24/n$.
+Ufuktepe and McHale~\cite{ufuktepe2002} prove $(\nu_2 + \cdots + \nu_{n+1})/\nu_1 < n + 4$ for the buckling problem, which gives $1 + 4/n$.
+Both papers use the trial functions $x_i u$, made orthogonal to the first eigenfunction by a translation and a rotation; they bound sums over several eigenvalues, and we found in them no use of inequalities of the type~\eqref{eq:gramB}, \eqref{eq:gramS}, \eqref{eq:gramV}.
+Jost, Li-Jost, Wang and Xia~\cite[Theorem~4.2 of the arXiv version]{jost2011} prove $\sum_{i=1}^n\Lambda_{i+1} + 4(\Lambda_2 - \Lambda_1)/(n + 4) \le (n+4)\Lambda_1$, which with $\Lambda_{i+1} \ge \Lambda_2$ gives exactly the constant of Hile and Yeh.
+
+A helper model read the following for us, and the arithmetic for the first ratio is the helper's: Cheng, Huang and Wei~\cite{chenghuangwei} ($(1 + 4/n)^2$ and $1 + 24/n$ for the plate, from inequalities they quote); Ilias and Makhoul~\cite{iliasmakhoul} (for $k = 1$ the inequalities they quote give $(1 + 4/n)^2$); Cheng and Yang~\cite{chengyang2012} ($1 + 4(n + 4/3)/n^2$ for the buckling problem); Cheng, Qi, Wang and Xia~\cite{chengqiwangxia} (the same constant); Jost, Li-Jost, Wang and Xia on the buckling problem of order $l$~\cite{jost2010buckling} ($1 + 4(n+2)/n^2$ for $l = 2$); Araujo Filho, Miranda and Silva~\cite{araujo2026} (no new bound on either ratio); and the review of Ashbaugh~\cite{ashbaugh2004} (zbMATH 1062.35050), from which citing papers quote $\sum_{i=1}^n\Lambda_{i+1} \le (n+4)\Lambda_1$, giving $1 + 4/n$.
+
+\subsection{What was searched, and what was not read}
+
+We searched the arXiv (2024--2026, seven queries on buckling, clamped plate, biharmonic and Payne--P\'olya--Weinberger inequalities, about $30$ papers), the works citing Hile and Yeh in OpenAlex since 2016 ($33$ titles), the works citing~\cite{dai2026buckling} in Semantic Scholar, all $2377$ works on Hexagon, and the web for the constants $17/8$, $2.125$ and $\sqrt{n(n+2)}$ together with the buckling problem; several of these searches were made by a helper model.
+We found no published bound on $\Lambda_2/\Lambda_1$ or $\Gamma_2/\Gamma_1$ below those of Hile and Yeh, and no statement of the bounds of this paper.
+
+We did not read the full texts of: Ashbaugh~\cite{ashbaugh2004} (known through its review and the inequality others quote from it); Cheng, Ichikawa and Mametsuka~\cite{chengichikawa2009,chengichikawa2010} (known through quoted inequalities); Sun~\cite{sun2013}; Jin, Pu, Wei and He~\cite{jin2024} (abstract only; it states no constant for $\Gamma_2/\Gamma_1$); He and Jin~\cite{hejin2025} (abstract only; no constant for $\Lambda_2/\Lambda_1$); the papers of Cheng and Yang~\cite{chengyang2006buckling,chengyang2006plate} and of Wang and Xia~\cite{wangxia2011}; and the proofs of Hile and Yeh.
+A bound in one of these papers below the bounds of Hile and Yeh would change the comparisons of Theorem~\ref{thm:compare} and Table~\ref{tab:main}, but not Theorems~\ref{thm:buckling} and~\ref{thm:plate}.
+A search cannot show that no such bound exists.
+For the buckling problem, the preprint~\cite{dai2026buckling} of November 2026 gives the bound of Hile and Yeh as the known upper bound of $S_d$; for the plate we know no statement later than Ashbaugh's survey of 2000 that the bound of Hile and Yeh is the best published one.
+
+\section{Verification and reproducibility}
+\label{sec:repro}
+
+\subsection{Ancillary files and repository}
+
+The ancillary directory \texttt{anc/} of this submission contains the five Python programs of the exact check, all at the top level (Table~\ref{tab:anc}); they use only the Python standard library.
+The same files, the Lean file, the second check \nolinkurl{independent_check.py}, the floating-point programs of Section~\ref{sec:float}, the tests and the notes on prior work are in the public repository
+\begin{center}
+\url{https://github.com/tomato414941/truth-mines}
+\end{center}
+in the directories
+\begin{center}
+\nolinkurl{experiments/buckling-plate-ratio-all-dimensions} \quad and \quad \nolinkurl{TruthMines/BucklingPlateRatio}
+\end{center}
+at commit
+\begin{center}
+\texttt{a1f6550285954073dd2423c8983ffd53067db2bf}.
+\end{center}
+The Lean file and the Markdown notes are not in \texttt{anc/}, because the ancillary directory of the submission accepts only certain data and script formats; \nolinkurl{independent_check.py} is not in \texttt{anc/} because it reads its expected values from the Markdown README.
+Table~\ref{tab:repo} lists these repository files with their digests.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Ancillary files, their sizes in bytes and their SHA-256 digests at the pinned commit.}
+\label{tab:anc}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+File & Bytes & SHA-256 \\
+\midrule
+\nolinkurl{anc/verify_bounds.py} & $8{,}600$ & \texttt{c691348f100ad1b9e1fc7087f87c91eaf977b833ac510905dccecaab94d156d7} \\
+\nolinkurl{anc/ratio_bounds.py} & $4{,}617$ & \texttt{c8270f106440431c037e72b7e0473dd2be781592a621d4fbf3bc7226017b9a57} \\
+\nolinkurl{anc/integral_identities.py} & $4{,}441$ & \texttt{bfd86dddea1ffd5357ac0911faf9f53ac9ca85e97eb9dbb3eac7531618a9fdc6} \\
+\nolinkurl{anc/product_functions.py} & $3{,}414$ & \texttt{4c437fd40007d129aae505dbaf5ea57e51270e16d74f6d9e624c838f8be43a34} \\
+\nolinkurl{anc/polynomials.py} & $3{,}388$ & \texttt{8b21f92dfc976e7db787e8dba92ea0df71442e78df5e50791d88414b011f171b} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Repository-only files used in this paper, their sizes in bytes and their SHA-256 digests at the pinned commit. The first two are under \nolinkurl{TruthMines/BucklingPlateRatio/}, the others under \nolinkurl{experiments/buckling-plate-ratio-all-dimensions/}.}
+\label{tab:repo}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+File & Bytes & SHA-256 \\
+\midrule
+\nolinkurl{AllDimensions.lean} & $28{,}542$ & \texttt{eddde22b6dcf3badf6743bcd2aeaa4d203a0872c71d8de0ee76c3205fb880f14} \\
+\nolinkurl{README.md} (Lean) & $2{,}607$ & \texttt{5e707ecad097c2da3ec152315e7e62dab54bf400bbc00302ea375f5346338a64} \\
+\nolinkurl{independent_check.py} & $22{,}077$ & \texttt{edf7f87154df86e871fd6be20858e8661ecafc9dc04d3a58ef1ebf700f8299a2} \\
+\nolinkurl{README.md} (experiment) & $27{,}993$ & \texttt{5badc19de4cec20c17a25b0e62f88e75d1ab4c0f771ba311a5fe7f074be6aa28} \\
+\nolinkurl{literature-notes.md} & $11{,}225$ & \texttt{661f718a4279d42288efc0eb2c3aa5614e7928b8603322be35001d21fb41b941} \\
+\nolinkurl{prior-work.md} & $16{,}929$ & \texttt{9e24da002a50a010e190566b9349f7dea6b5081f46fb91270cac81552a593b3c} \\
+\nolinkurl{level_one_relaxation.py} & $8{,}511$ & \texttt{909983a3370662b75bf2e88dd2371dcbdd9e5a3e659d9882745fa0355aaa537f} \\
+\nolinkurl{ball_check.py} & $3{,}823$ & \texttt{2639850defa6341694af75a95cbbf32cea9ad58c2781f6da500dfc22c10b0530} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Commands}
+
+From the root of the unpacked submission run
+{\small
+\begin{verbatim}
+python3 -B -O anc/verify_bounds.py
+\end{verbatim}
+}
+\noindent It prints
+{\small
+\begin{verbatim}
+algebra: 15 polynomial identities checked
+all dimensions: 4 facts checked for every n >= 2
+dimension 2: 19 integral identities checked on an explicit function
+dimension 3: 21 integral identities checked on an explicit function
+dimension 4: 23 integral identities checked on an explicit function
+dimension 5: 25 integral identities checked on an explicit function
+\end{verbatim}
+}
+\noindent followed by the rows of Tables~\ref{tab:main} and~\ref{tab:bestY} (without the columns ``ball'' and $Y_n$) and the line \texttt{every check holds; each bound is rounded up to six decimals, and best Y is exact}, and exits with status~$0$; on any failure it prints the failed checks and exits with status~$1$.
+No check is an \texttt{assert} statement, so \texttt{-O} disables none of them, and \texttt{-B} keeps Python from writing \texttt{\_\_pycache\_\_} into \texttt{anc/}.
+It takes a few seconds on one core.
+In the repository, at the pinned commit, the second check is \texttt{python3 independent\_check.py} in the experiment directory, and the Lean file is built from the repository root with \texttt{lake build} \nolinkurl{TruthMines.BucklingPlateRatio.AllDimensions}.
+
+For this manuscript we ran, from a fresh copy of the pinned commit on a machine separate from the one where the files were written (Python~3.12.3): \nolinkurl{verify_bounds.py} in the layout of \texttt{anc/} (output as above, exit status~$0$, no \texttt{\_\_pycache\_\_} written); \nolinkurl{independent_check.py} in the repository layout (``All independent checks passed.''); the negative control of Section~\ref{sec:python}; \nolinkurl{ball_check.py} and \nolinkurl{level_one_relaxation.py} (Section~\ref{sec:float}); the $32$ tests of the experiment directory, which all passed (pytest~9.2.0, NumPy~2.5.5, SciPy~1.18.1, Clarabel~0.11.1); the Lean build and audit of Section~\ref{sec:lean}; and a separate script, written for this manuscript and using computer algebra, that rechecks every identity displayed in Sections~\ref{sec:ibp}--\ref{sec:compare}, every number of Tables~\ref{tab:main} and~\ref{tab:bestY}, the differences after Lemma~\ref{lem:rational}, the printed values of Hile and Yeh, and the expansions of Theorem~\ref{thm:compare}(c).
+
+\subsection{Trust boundary}
+
+\begin{enumerate}
+\item \emph{Analytic half.} Sections~\ref{sec:setting} and~\ref{sec:ibp} and steps~1--4 of Sections~\ref{sec:proof-buckling} and~\ref{sec:proof-plate} are proved by hand in this paper, apart from standard facts cited in the proofs (the Riesz representation theorem, the Rellich--Kondrachov theorem on a ball, and the spectral theorem for compact self-adjoint operators). No published eigenvalue inequality is used. This half is not formalized; the identities are tested on explicit functions in exact arithmetic.
+\item \emph{Algebraic half.} Step~5 of both proofs, Lemmas~\ref{lem:cubic} and~\ref{lem:rational}, Theorem~\ref{thm:compare}(a), the comparison in Theorem~\ref{thm:compare}(b) and the values for $n = 2, 3$ are proved by hand and formalized in Lean~4 (Section~\ref{sec:lean}).
+\item \emph{Per-dimension constants.} The admissible numbers of Table~\ref{tab:bestY} rest on exact rational evaluations of~\eqref{eq:test} by two programs; the general statement of Theorem~\ref{thm:plate}(a) is formalized.
+\item \emph{Not needed.} The floating-point computations of Section~\ref{sec:float} and the tests of the repository are not part of the proofs.
+\item \emph{Review.} No independent human peer review has been performed yet.
+\end{enumerate}
+
+\subsection{AI assistance disclosure}
+\label{sec:ai}
+
+We record the role of AI tools in this work.
+The human contributor directed the research program, approved the release scope, and takes responsibility for the submission.
+An agent running Claude Fable~5.2 found the proofs, wrote the proof notes on which Sections~\ref{sec:setting}--\ref{sec:compare} are based, the Lean formalization, the programs \nolinkurl{verify_bounds.py}, \nolinkurl{ratio_bounds.py}, \nolinkurl{integral_identities.py}, \nolinkurl{product_functions.py}, \nolinkurl{polynomials.py}, \nolinkurl{ball_check.py} and \nolinkurl{level_one_relaxation.py}, and the literature notes; a helper agent running a Claude Sonnet model read several of the papers of Section~\ref{sec:prior} and made several of the searches.
+A reviewing agent running \texttt{gpt-6.2-sol} (reasoning effort high) received the written proofs alone, refereed the setting, the six lemmas and the three proofs, and wrote \nolinkurl{independent_check.py}; its report found no gap and confirmed that the proofs use no regularity of the boundary, no connectedness, no sign of $u$ and no simplicity of $\lambda_1$.
+Gemini~4 Neon (medium effort) read the proofs, the Lean file, the notes and the programs, ran nothing, and found no gap; it also reported that the hypotheses of the main Lean theorems equal the relations of steps~1--4 coefficient by coefficient.
+After changes requested in these reviews (among them the derivation of Proposition~\ref{prop:hileyeh} and the per-dimension constants), Gemini~4 Neon read the changes together with images of pages~124 and 127--129 of~\cite{hileyeh1984} and reported that each change and the derivation are correct; the reviewing GPT agent did not review the changes, and a separate GPT run that reviewed the record of the work ran both checks after the changes, and both passed.
+Claude Opus~5.5 drafted this manuscript and its bibliography; re-ran both checks, the negative control, the floating-point programs, the Lean build and the axiom audit from the pinned commit; wrote and ran the computer-algebra check of all displayed identities and table entries described above; and checked the bibliographic data of the references against Crossref, arXiv and publisher pages with the help of a subagent of the same model.
+No independent human peer review has been performed yet.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
