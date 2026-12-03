@@ -553,6 +553,41 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "first-passage-percolation-z2-exp-time-constant": {
+        "checked_results": [
+          {
+            "case": "first-passage-percolation-z2-exp-time-constant",
+            "check": "review:experiments/exponential-passage-time/audits.md; independent Claude Opus 5.5 clean-room full replay and two manuscript audits ACCEPT",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "first-passage-percolation-z2-exp-time-constant:axial-lower-336094146/1000000000",
+            "locator": "Opening paragraph: (4/11) log(63/25) < mu via exact atanh series",
+            "quantity": "mu(e_1) for i.i.d. Exp(1) undirected FPP on Z^2",
+            "quote": "The exact positive atanh series for log(s) in the small reference program gives (4/11)log(s)>336094146/1000000000.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/840452bf9773f9e07cdaa2f724bf062c6a263dce/experiments/exponential-passage-time/proof.md",
+            "type": "result",
+            "value": "336094146/1000000000"
+          },
+          {
+            "case": "first-passage-percolation-z2-exp-time-constant",
+            "check": "review:experiments/exponential-passage-time/audits.md; independent Claude Opus 5.5 clean-room full replay and two manuscript audits ACCEPT",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "first-passage-percolation-z2-exp-time-constant:axial-upper-452086/1000000",
+            "locator": "Opening inequality and Certificate table (Moving window row)",
+            "quantity": "mu(e_1) for i.i.d. Exp(1) undirected FPP on Z^2",
+            "quote": "\\frac{4}{11}\\log\\!\\left(\\frac{63}{25}\\right) < \\mu \\le \\frac{452086}{1000000}.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/840452bf9773f9e07cdaa2f724bf062c6a263dce/experiments/exponential-passage-time/README.md",
+            "type": "result",
+            "value": "452086/1000000"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "fourier-restriction-conjecture:sphere-in-r4": {
         "checked_results": [],
         "grounded": [],
@@ -965,7 +1000,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-03T18:09:49Z",
+  "generated_at": "2026-12-03T18:18:07Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -5773,8 +5808,8 @@
       "active": 1121,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 201,
-      "quiet": 3539
+      "ours": 202,
+      "quiet": 3538
     },
     "coverage_tier": {
       "high": 21,
@@ -5788,8 +5823,8 @@
       "settled": 75
     },
     "drift": {
-      "current": 1076,
-      "moved": 398,
+      "current": 1077,
+      "moved": 397,
       "unchecked": 3431
     },
     "fields_covered": 30,
@@ -5806,7 +5841,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 227,
+      "truth_mines": 228,
       "wikipedia": 375
     },
     "own_mentions": 1506,
@@ -5828,10 +5863,10 @@
     "truth_mines_questions": 174,
     "truth_mines_settled": 120,
     "verification": {
-      "certificate": 100,
+      "certificate": 101,
       "lean": 447,
       "none": 3460,
-      "paper": 886,
+      "paper": 885,
       "unverified": 12
     }
   }
