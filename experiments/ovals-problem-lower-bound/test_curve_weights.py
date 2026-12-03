@@ -77,6 +77,26 @@ class CurveWeightTests(unittest.TestCase):
         residual = second + eta[1:-1] - eta[1:-1] ** -3
         self.assertLess(float(np.abs(residual).max()), 1e-5)
 
+    def test_projective_parameter_with_a_very_large_coefficient_stays_finite(self):
+        curve = cw.Curve(cw.trigonometric({3: (0.3, 0)}))
+        excess = cw.half_angle_excess(curve, frame=(1e8, 0.0), points=12, nodes=500)
+        self.assertTrue(bool(np.isfinite(excess).all()))
+
+    def test_vertex_limit_of_the_half_angle_weight_is_negative_for_one_edge_of_a_scalene_triangle(self):
+        triangle = [(4, 0), (1, 1), (-5, -1)]
+        self.assertAlmostEqual(cw.vertex_pole_coefficient(triangle, 0), -0.0076733802, places=9)
+        self.assertGreater(cw.vertex_pole_coefficient(triangle, 1), 0.0)
+        self.assertGreater(cw.vertex_pole_coefficient(triangle, 2), 0.0)
+        equilateral = [(1, 0), (-0.5, 3**0.5 / 2), (-0.5, -(3**0.5) / 2)]
+        self.assertAlmostEqual(cw.vertex_pole_coefficient(equilateral, 0), 3 / (4 * pi), places=9)
+
+    def test_half_angle_weight_is_negative_just_after_the_smoothed_vertex_of_that_triangle(self):
+        curve = cw.Curve(cw.smoothed_polygon([(4, 0), (1, 1), (-5, -1)], 20000), samples=1000000)
+        vertex = float(curve.arc_length(2 * pi - 1.472))
+        excess = cw.half_angle_excess(curve, nodes=200000, positions=vertex + np.array([3e-3, 1e-3]))
+        self.assertAlmostEqual(1 + float(excess[0]), -0.74, places=2)
+        self.assertAlmostEqual(1 + float(excess[1]), -4.13, places=2)
+
     def test_curves_that_do_not_close_or_are_not_convex_are_rejected(self):
         with self.assertRaises(ValueError):
             cw.trigonometric({1: (0.2, 0)})

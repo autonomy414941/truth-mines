@@ -82,6 +82,8 @@ class Interval:
         return self * Interval(1 / other.hi, 1 / other.lo)
 
     def __pow__(self, exponent):
+        if not isinstance(exponent, int) or exponent < 0:
+            raise ValueError("exponent must be a nonnegative integer")
         result = Interval(1)
         for _ in range(exponent):
             result = result * self
@@ -221,8 +223,8 @@ def integral_sin_squared(v):
 
 def _check_angles(t1, t2):
     t1, t2 = Fraction(t1), Fraction(t2)
-    if not 0 < t1 < t2 <= Fraction(3, 2):
-        raise ValueError("need 0 < t1 < t2 <= 3/2")
+    if not Fraction(1, 1000) <= t1 < t2 <= Fraction(3, 2):
+        raise ValueError("need 1/1000 <= t1 < t2 <= 3/2")
     return t1, t2
 
 
@@ -249,8 +251,8 @@ def primal_upper_bound(t1=BASE_ANGLE, t2=CAP_ANGLE):
     """Rational c such that W(L) <= c for the profile of README, Proposition 2.
 
     With r = sin(t1)^(1/3), the profile is C*r on (0, t1], C*sin(t)^(1/3) on (t1, t2) and 2*C*r on
-    [t2, pi/2], continued by L(pi - t) = L(t).  It is a length profile when sin(t2) <= 8 sin(t1) and
-    C*r <= pi.
+    [t2, pi/2], continued by L(pi - t) = L(t) up to the value at pi - t2.  It is a length profile when
+    sin(t2) <= 8 sin(t1) and C*r <= pi; the function asks for C*r <= 2 pi / 3.
     """
     t1, t2 = _check_angles(t1, t2)
     if not sin_enclosure(t2).hi <= 8 * sin_enclosure(t1).lo:
@@ -261,8 +263,8 @@ def primal_upper_bound(t1=BASE_ANGLE, t2=CAP_ANGLE):
     base = integral_sin_squared(t1)
     cap = pi / 4 - integral_sin_squared(t2)
     closure = r * (1 - cos_enclosure(t1)) + middle + 2 * r * cos_enclosure(t2)  # equals pi / C
-    if not r.hi <= closure.lo:
-        raise ValueError("profile needs negative mass: C*r > pi")
+    if not 3 * r.hi <= 2 * closure.lo:  # C*r <= 2 pi / 3; then l >= C*r on the whole circle
+        raise ValueError("profile has C*r > 2 pi / 3")
     energy = base / r**2 + middle + cap / (4 * r**2)
     return _up((4 * energy * closure**2 / pi).hi)
 
@@ -279,19 +281,27 @@ def hoelder_constant():
     return (2 * half) ** 3 / (2 * pi)
 
 
+def decimal(q, digits, upward):
+    """Decimal string of the rational q with the last digit rounded up or down as requested."""
+    scaled = Fraction(q) * 10**digits
+    n = -((-scaled.numerator) // scaled.denominator) if upward else scaled.numerator // scaled.denominator
+    sign = "-" if n < 0 else ""
+    return f"{sign}{abs(n) // 10**digits}.{abs(n) % 10**digits:0{digits}d}"
+
+
 def main():
     lower = dual_lower_bound()
     upper = primal_upper_bound()
     hoelder = hoelder_constant()
     _, m = certificate_parts(BASE_ANGLE, CAP_ANGLE)
     print(f"certificate angles: t1 = {BASE_ANGLE}, t2 = {CAP_ANGLE}")
-    print(f"m(t1, t2) lies in [{float(m.lo):.12f}, {float(m.hi):.12f}]")
-    print(f"every length profile:   W >= {float(lower):.10f}")
-    print(f"one length profile has: W <= {float(upper):.10f}")
-    print(f"Hoelder constant lies in [{float(hoelder.lo):.10f}, {float(hoelder.hi):.10f}]")
+    print(f"m(t1, t2) lies in [{decimal(m.lo, 12, False)}, {decimal(m.hi, 12, True)}]")
+    print(f"every length profile:   W >= {decimal(lower, 10, False)}")
+    print(f"one length profile has: W <= {decimal(upper, 10, True)}")
+    print(f"Hoelder constant lies in [{decimal(hoelder.lo, 10, False)}, {decimal(hoelder.hi, 10, True)}]")
     if not (lower > hoelder.hi and upper >= lower):
         raise SystemExit("certificate does not improve the Hoelder constant")
-    print(f"gain over the Hoelder constant: at least {float(lower - hoelder.hi):.3e}")
+    print(f"gain over the Hoelder constant: at least {decimal(lower - hoelder.hi, 10, False)}")
 
 
 if __name__ == "__main__":

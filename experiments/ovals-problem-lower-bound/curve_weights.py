@@ -69,6 +69,49 @@ def rounded_triangle(sharpness):
     return lambda theta: np.exp(sharpness * np.cos(3 * theta))
 
 
+def smoothed_polygon(edge_vectors, concentration, floor=1e-6):
+    """rho(theta) = sum_i |v_i| (k / (2 pi))^(1/2) exp(k (cos(theta - theta_i) - 1)) + floor * sum_i |v_i|.
+
+    k is the concentration.  The first term is the length measure of the polygon convolved with a
+    symmetric kernel, so the curve closes; the constant keeps the radius of curvature positive.
+    """
+    vectors = np.asarray(edge_vectors, dtype=float)
+    if np.abs(vectors.sum(axis=0)).max() > 1e-12:
+        raise ValueError("edge vectors must sum to zero")
+    lengths = np.hypot(vectors[:, 0], vectors[:, 1])
+    angles = np.arctan2(vectors[:, 1], vectors[:, 0])
+
+    def rho(theta):
+        theta = np.asarray(theta, dtype=float)
+        bumps = sum(m * np.exp(concentration * (np.cos(theta - angle) - 1)) for m, angle in zip(lengths, angles))
+        return bumps * np.sqrt(concentration / (2 * pi)) + floor * lengths.sum()
+
+    return rho
+
+
+def vertex_pole_coefficient(edge_vectors, edge):
+    """Limit of p * W_h(x) for a convex polygon of perimeter 2 pi, as x tends to the start of an edge.
+
+    p is the distance from the start of the edge to x.  With gamma the exterior angle at that vertex,
+    the limit is (2/pi) int_0^gamma sin(t)^2 cot(b(t)/2) dt, where b(t) is the total length of the
+    edges whose direction, measured from the direction of the given edge, lies in [0, pi - t).
+    """
+    vectors = np.asarray(edge_vectors, dtype=float)
+    if np.abs(vectors.sum(axis=0)).max() > 1e-12:
+        raise ValueError("edge vectors must sum to zero")
+    lengths = np.hypot(vectors[:, 0], vectors[:, 1])
+    lengths = lengths * 2 * pi / lengths.sum()
+    angles = np.arctan2(vectors[:, 1], vectors[:, 0])
+    relative = np.mod(angles - angles[edge], 2 * pi)
+    exterior = 2 * pi - relative[relative > 0].max()
+    breaks = sorted({0.0, exterior} | {pi - r for r in relative if 0 < pi - r < exterior})
+    total = 0.0
+    for low, high in zip(breaks, breaks[1:]):
+        ahead = lengths[relative < pi - (low + high) / 2].sum()
+        total += ((high - low) / 2 - (np.sin(2 * high) - np.sin(2 * low)) / 4) / np.tan(ahead / 2)
+    return float(2 * total / pi)
+
+
 def lowest_eigenvalue(curve, points=1500):
     """Lowest eigenvalue of the periodic second-difference approximation of -d^2/ds^2 + kappa^2."""
     h = 2 * pi / points
@@ -91,35 +134,44 @@ def two_arc_weight_minimum(curve, directions=720, nodes=2000):
 
 
 def _projective_parameter(frame):
-    """sigma(s) with d sigma = ds / (A + B cos 2(s - s0)), A = sqrt(1 + B^2), and eta(s)^2 = A + B cos."""
+    """sigma(s) and eta(s)^2 for d sigma = ds / eta^2, eta^2 = A + B cos 2(s - s0), A = sqrt(1 + B^2).
+
+    With q = A + B and u = s - s0, eta^2 = q cos(u)^2 + sin(u)^2 / q and sigma = arctan(tan(u) / q),
+    continued so that sigma(u + 2 pi) = sigma(u) + 2 pi.
+    """
     if frame is None:
         return (lambda s: np.asarray(s, dtype=float)), (lambda s: np.ones_like(np.asarray(s, dtype=float)))
     b, s0 = frame
-    a = np.sqrt(1 + b * b)
-    grid = np.linspace(0.0, 2 * pi, 20001)
-    density = 1 / (a + b * np.cos(2 * (grid - s0)))
-    sigma = np.concatenate([[0.0], np.cumsum((density[1:] + density[:-1]) / 2) * (grid[1] - grid[0])])
-    sigma *= 2 * pi / sigma[-1]
+    q = np.sqrt(1 + b * b) + b
 
     def parameter(s):
-        s = np.asarray(s, dtype=float)
-        turns = np.floor(s / (2 * pi))
-        return np.interp(s - 2 * pi * turns, grid, sigma) + 2 * pi * turns
+        u = np.asarray(s, dtype=float) - s0
+        principal = np.arctan2(np.sin(u), q * np.cos(u))
+        return principal + 2 * pi * np.round((u - principal) / (2 * pi))
 
-    return parameter, (lambda s: a + b * np.cos(2 * (np.asarray(s, dtype=float) - s0)))
+    def eta_squared(s):
+        u = np.asarray(s, dtype=float) - s0
+        return q * np.cos(u) ** 2 + np.sin(u) ** 2 / q
+
+    return parameter, eta_squared
 
 
-def half_angle_excess(curve, frame=None, points=360, nodes=4000):
-    """Values of eta^(-4) (W_sigma - 1) on a grid of the curve, so that lambda >= 1 + their minimum.
+def half_angle_excess(curve, frame=None, points=360, nodes=4000, positions=None):
+    """Grid values of the continuous function eta^(-4) (W_sigma - 1), whose minimum plus 1 bounds lambda.
+
+    The values come from the midpoint rule in t; there is no error bound between grid points.
 
     W_sigma(x) = 1/2 + (1/pi) int_0^pi sin(t)^2 cot(a/2) cot(b/2) dt, where a and b are the
     sigma-lengths of the arcs from x back to the tangent direction beta - t and forward to the
     tangent direction beta - t + pi.  frame = None is arc length (eta = 1); frame = (B, s0) is the
-    projective parameter of README, Proposition 4.
+    projective parameter of README, Proposition 4.  positions replaces the uniform grid of arc lengths.
     """
     parameter, eta_squared = _projective_parameter(frame)
-    x = (np.arange(points) + 0.5) * 2 * pi / points
-    beta = curve.tangent_angle(x)
+    if positions is None:
+        positions = (np.arange(points) + 0.5) * 2 * pi / points
+    beta = curve.tangent_angle(np.asarray(positions, dtype=float))
+    x = curve.arc_length(beta)  # the point with tangent angle beta, so that both arc lengths below are >= 0
+    points = len(x)
     t = (np.arange(nodes) + 0.5) * pi / nodes
     excess = np.empty(points)
     for i in range(points):

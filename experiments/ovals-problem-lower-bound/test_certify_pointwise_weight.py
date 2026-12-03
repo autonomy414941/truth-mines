@@ -24,6 +24,15 @@ def simpson(f, a, b, n=20000):
     return total * h / 3
 
 
+def profile_parts():
+    """Floating-point r, C and value of the profile of primal_upper_bound(), from the closed formulas."""
+    r = math.sin(T1) ** (1 / 3)
+    middle = simpson(lambda t: math.sin(t) ** (4 / 3), T1, T2)
+    closure = r * (1 - math.cos(T1)) + middle + 2 * r * math.cos(T2)
+    energy = sin_squared_integral(T1) / r**2 + middle + (math.pi / 4 - sin_squared_integral(T2)) / (4 * r**2)
+    return r, math.pi / closure, 4 * energy * closure**2 / math.pi
+
+
 def polygon_weight(directions, lengths, beta):
     """W = 2 pi int_0^pi sin(t)^2 / l(beta - t)^2 dt for a polygon given by its edges.
 
@@ -131,17 +140,43 @@ class EnclosureTests(unittest.TestCase):
 
 
 class CertificateTests(unittest.TestCase):
-    def test_certified_bounds(self):
+    def test_certified_bounds_bracket_the_value_of_the_explicit_profile(self):
         lower = cert.dual_lower_bound()
         upper = cert.primal_upper_bound()
-        self.assertGreater(lower, Fraction(962218, 10**6))
+        self.assertGreater(lower, Fraction(9622182, 10**7))
         self.assertLess(upper, Fraction(9622185, 10**7))
-        self.assertLessEqual(lower, upper)
         self.assertGreater(lower, cert.hoelder_constant().hi)
+        _, _, value = profile_parts()
+        self.assertAlmostEqual(value, 0.9622183981, places=9)
+        self.assertTrue(0 < value - float(lower) < 2.5e-7)
+        self.assertTrue(0 < float(upper) - value < 2.5e-7)
 
-    def test_certificate_without_plateaus_gives_no_gain(self):
+    def test_explicit_profile_has_the_lengths_stated_in_the_readme(self):
+        r, c, _ = profile_parts()
+        leg = c * r
+        self.assertAlmostEqual(leg, 1.7175, places=4)
+        self.assertAlmostEqual(2 * math.pi - 2 * leg, 2.8482, places=4)
+        self.assertLess(leg, 2 * math.pi / 3)
+        self.assertAlmostEqual((2 * c * r - c * math.sin(T2) ** (1 / 3)) * 1e6, 9.08, places=2)
+
+    def test_certificate_with_short_plateaus_stays_just_below_the_hoelder_constant(self):
         weak = cert.dual_lower_bound(Fraction(1, 1000), Fraction(3, 2))
         self.assertLess(weak, cert.hoelder_constant().hi)
+        self.assertGreater(weak, Fraction(9615, 10**4))
+
+    def test_printed_decimals_round_in_the_requested_direction(self):
+        self.assertEqual(cert.decimal(Fraction(1, 3), 4, False), "0.3333")
+        self.assertEqual(cert.decimal(Fraction(1, 3), 4, True), "0.3334")
+        self.assertEqual(cert.decimal(Fraction(-1, 3), 4, False), "-0.3334")
+        self.assertEqual(cert.decimal(Fraction(5, 2), 2, True), "2.50")
+
+    def test_arguments_outside_the_supported_range_are_rejected(self):
+        with self.assertRaises(ValueError):
+            cert.Interval(2) ** -1
+        with self.assertRaises(ValueError):
+            cert.dual_lower_bound(Fraction(1, 10**31), Fraction(1))
+        with self.assertRaises(ValueError):
+            cert.primal_upper_bound(Fraction(149, 100), Fraction(3, 2))
 
     def test_band_constant_is_the_maximum_of_the_band_function(self):
         for t1, t2 in ((T1, T2), (0.1238, 1.40), (0.1238, 1.43), (0.05, 1.2), (0.3, 1.5)):

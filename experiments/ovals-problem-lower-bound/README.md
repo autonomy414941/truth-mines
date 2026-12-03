@@ -4,8 +4,9 @@ Let `γ` be a closed curve of length `2π` with curvature `κ`, and let `λ_γ` 
 `−d²/ds² + κ²` on the curve. Benguria and Loss conjectured `λ_γ ≥ 1`. The conjecture is open. This folder
 does not improve the best known lower bound. It records three things.
 
-1. The method behind the two most recent bounds stops at `0.96221840 ± 1.1·10⁻⁷`. Both sides of this
-   enclosure are certified here in exact rational arithmetic (Theorem 1 and Proposition 2).
+1. The constant that the method behind the two most recent bounds can give lies in
+   `[0.96221828, 0.96221850]`. Both ends are certified here in exact rational arithmetic (Theorem 1 and
+   Proposition 2).
 2. A second pointwise weight, built from a Hardy inequality with half-angle sines, with a proof
    (Proposition 3) and a two-parameter family of reparametrizations that it is compatible with
    (Proposition 4).
@@ -50,10 +51,11 @@ for every curve of the setting and every `β`.
 
 **Proposition 2 (certified upper bound).** There is a length profile with
 `2π ∫₀^π sin²t / L(t)² dt ≤ 0.9622185`. It belongs to a closed convex curve of length `2π` that consists of
-a straight side of length `2.848…`, two congruent arcs of length `1.717…`, and three corners, and `β` is
-a direction inside the corner opposite the straight side. Smooth strictly convex curves with positive
-curvature have `min_β W(β)` arbitrarily close to this value. So no lower bound for `min_β W` can turn (1)
-into more than `λ_γ ≥ 0.9622185`.
+a straight side of length `2.848…`, two congruent arcs of length `1.717…`, each curved except for a
+straight piece of length about `9.1·10⁻⁶`, and three corners, and `β` is a direction inside the corner
+opposite the straight side. There are smooth strictly convex curves with positive curvature and
+`min_β W(β) < 0.9622185`. So no lower bound for `min_β W` can turn (1) into more than
+`λ_γ ≥ 0.9622185`.
 
 **Proposition 3 (half-angle weight).** For `0 < L < 2π` and `f ∈ H¹₀(0, L)`,
 
@@ -102,11 +104,21 @@ last columns give the largest value of `1 + min_x η⁻⁴(W_h^σ − 1)` that a
 The half-angle weight in arc length is above the two-arc weight in 14 of the 16 rows and below it in
 two rows with a large second harmonic. With a projective parameter it is at least `1` in the first 12
 rows. In the last four rows, which are elongated and not centrally symmetric, the search found no
-parameter that reaches `1`. The half-angle weight has no
-universal lower bound in arc length: on a nearly doubled segment with a small odd perturbation, its first
-variation at a point at distance `p` from a cap is `−(1/(π sin p)) ∫₀^π sin²t (ℓ(β − t) − π) dt`, which is
-unbounded as `p → 0` when the integral is positive. This last statement is a first-order computation, not
-a measurement.
+parameter that reaches `1`.
+
+The half-angle weight is not bounded below near sharp corners. The formula for `W_h` makes sense for a
+convex polygon of perimeter `2π`. Let `x` lie on an edge at distance `p` after a vertex with exterior angle
+`γ`, and let `b(t)` be the total length of the edges whose direction, measured from the direction of that
+edge, lies in `[0, π − t)`. Then `a_x(t) = p` for `0 < t < γ`, and `a_x(t)` is at least the length of the
+previous edge for `t > γ`, so
+
+    p · W_h(x) → (2/π) ∫₀^γ sin²t · cot(b(t)/2) dt     as p → 0.
+
+For the triangle with edge vectors `(4, 0), (1, 1), (−5, −1)`, scaled to perimeter `2π`, and the edge
+`(4, 0)`, the limit is `−0.00767…` (`vertex_pole_coefficient`). Polygons are outside the setting. On a
+smooth strictly convex approximation of this triangle (`smoothed_polygon` with concentration `20000`) the
+measured values of `W_h` at arc lengths `3·10⁻³` and `10⁻³` after the smoothed vertex are `−0.74` and
+`−4.13`.
 
 ### What is new and what is not
 
@@ -115,8 +127,8 @@ a measurement.
   the public repository `MColbrook/AIM` at commit `b2ec0fac559f`), certifies
   `λ_γ ≥ C₀ > 0.9622177760` with a dual certificate of the same three-piece shape as Theorem 1, and
   reports that numerical optimization suggests a best constant "around 0.9622183981", not asserted as
-  certified. Theorem 1 was found independently and certifies `0.9622182`, which differs from that note in
-  the seventh digit only.
+  certified. Theorem 1 was found independently and certifies `0.9622182`, which exceeds the constant of
+  that note by about `4.2·10⁻⁷`.
 - Proposition 2 certifies the upper side, which that note leaves numerical. Together with Theorem 1 it
   shows that the two-arc weight is exhausted: the gap to the conjectured value `1` cannot be closed by a
   sharper estimate of `min_β W`.
@@ -164,23 +176,25 @@ plateaus of `G` are where the total-mass constraint in (2) is used; the Hölder 
 ### Proposition 2
 
 Let `r = sin^{1/3} t₁` and require `sin t₂ ≤ 8 sin t₁`. Define `L = C r` on `(0, t₁]`, `L = C sin^{1/3} t` on
-`(t₁, t₂)`, `L = 2 C r` on `[t₂, π/2]`, and `L(π − t) = L(t)`, with
+`(t₁, t₂)`, and `L = 2 C r` on `[t₂, π/2]`, with
 `π/C = r (1 − cos t₁) + ∫_{t₁}^{t₂} sin^{4/3} + 2 r cos t₂`. On `(0, π/2]` the function `L` is nondecreasing
 and rises by `e = C r`. Let `μ₁` be the derivative measure of `L` on `(0, π/2]` plus a point mass
 `2π − 2e` at `u = π`, and let `μ₂` be the image of that derivative measure under `u ↦ π − u`. Then (2)
-holds: `μ₁((0, t]) + μ₂((t, π]) = L(t)` on `(0, π)`, the total mass is `2π`, and
+holds: `μ₁((0, t]) + μ₂((t, π])` equals `L(t)` on `(0, π/2]` and `L(π − t)` on `(π/2, π)` except at the
+single point `π − t₂`, the total mass is `2π`, and
 `∫ cos u d(μ₁ − μ₂) = 2 ∫ cos dL − (2π − 2e)`, which vanishes because
 `∫₀^{π/2} L sin = e + ∫ cos dL = π` by the definition of `C`. Also `∫ sin u d(μ₁ − μ₂) = 0` by symmetry.
-The condition `e ≤ π` is checked by the program. The value is
+The program checks `e ≤ 2π/3`, which gives `2π − 2e ≥ 0`. The value is
 
     2π ∫₀^π sin²/L² = (4/π) (S(t₁)/r² + ∫_{t₁}^{t₂} sin^{4/3} + (π/4 − S(t₂))/(4r²)) (π/C)².
 
 The measure `ρ*` on the circle that carries `μ₁` on `[β − π, β)` by `θ = β − u` and `μ₂` on `[β, β + π)` by
 `θ = β + π − u` is positive, has
 mass `2π` and vanishing first Fourier coefficient, so it is the length measure of a closed convex curve.
-Its function `ℓ*` is at least `e` everywhere. For `ρ_ε = (1 − ε)(ρ* ∗ φ_ε) + ε dθ` with a smooth
+Its function `ℓ*` takes values in `[e, 2e]` and in `[2π − 2e, 2π − e]`, so `ℓ* ≥ e` because `e ≤ 2π/3`. For `ρ_ε = (1 − ε)(ρ* ∗ φ_ε) + ε dθ` with a smooth
 approximate identity `φ_ε`, the density is smooth and positive, `ℓ_ε ≥ (1 − ε) e`, and `ℓ_ε → ℓ*` at
-every continuity point of `ℓ*`, so `W_ε(β) → W*(β)` by dominated convergence.
+every continuity point of `ℓ*`, so `W_ε(β) → W*(β)` by dominated convergence, and
+`min W_ε ≤ W_ε(β) < 0.9622185` for small `ε`.
 
 ### Proposition 3
 
@@ -228,12 +242,13 @@ bounded by the next term, `π` from Machin's formula, cube roots from integer cu
 prints
 
     every length profile:   W >= 0.9622182822
-    one length profile has: W <= 0.9622184990
-    Hoelder constant lies in [0.9618315336, 0.9618317647]
+    one length profile has: W <= 0.9622184991
+    Hoelder constant lies in [0.9618315335, 0.9618317648]
 
 The tests check the enclosures against floating-point values, check (3) on a grid for five pairs
 `(t₁, t₂)`, check that `0.9622182` is a lower bound for the two-arc weight of 300 random convex polygons,
-and check that a polygon close to the profile of Proposition 2 has weight below `0.9623`.
+check that both certified numbers lie within `2.5·10⁻⁷` of a floating-point evaluation of the profile of
+Proposition 2, and check the vertex limit and the smoothed triangle of the measurements.
 
 ## Open questions
 
@@ -241,5 +256,5 @@ and check that a polygon close to the profile of Proposition 2 has weight below 
   In the direction-by-direction scheme the choice of a Hardy weight on each arc is free, and the choice
   `V = −f''/f` for the projections `f` of the ground state loses nothing. Which rule for the weights, in
   terms of the curve alone, gives a universal bound?
-- On the four elongated curves of the table no projective parameter makes the half-angle weight reach
-  `1`. Which larger family of admissible weights does?
+- On the four elongated curves of the table the search found no projective parameter that makes the
+  half-angle weight reach `1`. Which larger family of admissible weights does?

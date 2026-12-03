@@ -40,8 +40,8 @@ T. Tao, A. Z. Wagner, arXiv:2511.02864v3.
 
 ## Consequence for this folder
 
-Theorem 1 of `README.md` reproduces Colbrook's bound by an equivalent certificate and differs from it in
-the seventh digit. It is not claimed as a new bound. The certified upper bound of Proposition 2, the
+Theorem 1 of `README.md` reproduces Colbrook's bound by an equivalent certificate and exceeds its constant
+by about `4.2·10⁻⁷`. It is not claimed as a new bound. The certified upper bound of Proposition 2, the
 half-angle weight, and the measurements were not found in these sources.
 
 ## Prior-art check
