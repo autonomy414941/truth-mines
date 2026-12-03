@@ -290,7 +290,7 @@ Two published theorems cover the other values of `x`.
 
 - Ashbaugh and Benguria: `lambda2/lambda1 <= (j_{1,1}/j_{0,1})^2` for every bounded domain,
   where `j_{0,1}` and `j_{1,1}` are the first positive zeros of the Bessel functions `J_0` and
-  `J_1`. `verify_cover.bessel_ratio_is_below` checks from the power series of `J_0` and `J_1`
+  `J_1`. `verify_cover.bessel_ratio_upper` checks from the power series of `J_0` and `J_1`
   that `j_{0,1} > 2.4048` and `j_{1,1} < 3.8318`, so the constant is below 2.539 and
   `x <= 2.539`.
 - Yang's first inequality with `n = 2` and `m = 2`:
@@ -326,8 +326,8 @@ only; they are not part of the proof.
 | x     | t(x) here | lowest earlier bound | its value |
 | :---- | :-------- | :------------------- | :-------- |
 | 1.512 | 3.6872    | Yang                 | 3.6871    |
-| 1.6   | 3.6064    | Yang                 | 3.7916    |
-| 1.7   | 3.5178    | `H(x) - x`           | 3.7992    |
+| 1.6   | 3.6063    | Yang                 | 3.7916    |
+| 1.7   | 3.5177    | `H(x) - x`           | 3.7992    |
 | 1.8   | 3.4248    | `H(x) - x`           | 3.6707    |
 | 2     | 3.2377    | `H(x) - x`           | 3.4227    |
 | 2.2   | 3.0517    | reciprocal gap       | 3.1439    |
@@ -338,8 +338,10 @@ only; they are not part of the proof.
 So `t(x)` is the lower bound for `1.5121 <= x <= 2.247`. Yang's bound is lower from 1.512 to
 about 1.51202, and the reciprocal-gap bound is lower from about 2.2475 on. The result of this
 directory is therefore the part of the curve between these two points. It lowers the bound for
-`lambda3/lambda1`, whose largest value moves from `x = 1.657` to `x = 1.512`, and the bound for
-the sum, whose largest value is now at the point where `t(x)` meets the reciprocal-gap bound.
+`lambda3/lambda1`, whose largest value moves from `x = 1.657` to `x = 1.512`. It also lowers
+the bound for the sum: the lower of the two curves has its largest sum where they meet, near
+`x = 2.2475`. The verifier switches at 2.248, and its bound 5.254887 is the value of
+`x + t(x)` there.
 
 ## How the certificates are found
 

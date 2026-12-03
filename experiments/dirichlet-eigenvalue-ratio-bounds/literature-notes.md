@@ -43,7 +43,7 @@ The statements below were read in the TeX sources on arXiv.
   bound of Chen and Zheng as `5.3507^-`.
 - Y. Li, Q. Tang and H. Zhang, *The Ashbaugh-Benguria reciprocal-gap conjecture for Dirichlet
   eigenvalues*, [arXiv:2607.01135](https://arxiv.org/abs/2607.01135) (version 1, July 2026).
-  Theorem 1.1: "Let N >= 2. Then every bounded domain Omega in R^N satisfies"
+  Theorem 1.2: "Let N >= 2. Then every bounded domain Omega in R^N satisfies"
   `sum_{i=1}^N lambda_1/(lambda_{i+1} - lambda_1) >= N/(j_{nu+1,1}^2/j_{nu,1}^2 - 1)` with
   `nu = (N - 2)/2`. Only the statement and the introduction were read, not the proof. The
   introduction says that "the sum conjecture remains open in full generality" and that the
