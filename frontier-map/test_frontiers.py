@@ -1592,6 +1592,40 @@ class AtlasAndLiveDataTests(unittest.TestCase):
             self.assertFalse(res_atlas["changed"], msg=f"Unexpected changes on atlas-only dry-run: {res_atlas}")
             self.assertEqual(res_atlas["changed_files"], [])
 
+    def test_offline_drift_marks_row_current_when_evidence_date_catches_up_within_checked_date(self):
+        with TemporaryDirectory() as tmp:
+            curated = Path(tmp) / "curated.csv"
+            _write_curated(
+                curated,
+                [
+                    _sample_curated_row(id="caught-up", evidence_date="2026-12-03", verified_at="2026-12-03"),
+                    _sample_curated_row(id="newer-than-check", evidence_date="2026-12-04", verified_at="2026-12-04"),
+                ],
+            )
+            entries = frontiers.load_curated_problems(curated)
+            prior = [
+                {
+                    "id": "caught-up",
+                    "drift": "moved",
+                    "drift_hits": "2",
+                    "drift_checked_at": "2026-12-03T16:07:09Z",
+                    "drift_note": "2025-05-21: Older paper [https://arxiv.org/abs/2505.00001]",
+                },
+                {
+                    "id": "newer-than-check",
+                    "drift": "moved",
+                    "drift_hits": "1",
+                    "drift_checked_at": "2026-12-03T16:07:09Z",
+                    "drift_note": "2025-05-21: Older paper [https://arxiv.org/abs/2505.00002]",
+                },
+            ]
+            drift = frontiers.check_curated_drift(entries, run_live=False, previous_problems=prior)
+            self.assertEqual(drift["caught-up"]["drift"], "current")
+            self.assertEqual(drift["caught-up"]["drift_hits"], "0")
+            self.assertEqual(drift["caught-up"]["drift_checked_at"], "2026-12-03T16:07:09Z")
+            self.assertEqual(drift["caught-up"]["drift_note"], "")
+            self.assertEqual(drift["newer-than-check"]["drift"], "unchecked")
+
 
 if __name__ == "__main__":
     unittest.main()

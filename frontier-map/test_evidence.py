@@ -45,7 +45,14 @@ class EvidenceTests(unittest.TestCase):
     def test_pilot_quotes_match_pinned_sources_and_projection_contains_populated_cases(self):
         self.assertEqual(evidence.validate(self.catalog, self.records, self.sources), [])
         cases = evidence.project(self.catalog, self.records)["cases"]
-        self.assertEqual(set(cases), {row["case"] for row in self.records})
+        expected_cases = set()
+        for row in self.records:
+            if row["type"] == "result":
+                expected_cases.add(row["case"])
+            else:
+                expected_cases.add(row["conclusion"])
+                expected_cases.update(row["premises"])
+        self.assertEqual(set(cases), expected_cases)
         self.assertEqual(evidence.project(self.catalog, [])["cases"], {})
 
     def test_fixed_row_search_bound_keeps_the_global_interval(self):

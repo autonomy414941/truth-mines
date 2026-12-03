@@ -360,6 +360,207 @@
   "evidence": {
     "boundary_mismatches": [],
     "cases": {
+      "alpern-rendezvous-line": {
+        "checked_results": [
+          {
+            "case": "alpern-rendezvous-line",
+            "check": "review:TruthMines/AlpernRendezvous/Questions.lean",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "alpern-rendezvous-line:symmetric-value-lower-4199/1000",
+            "locator": "Main results table, lower bound row",
+            "quantity": "R^s",
+            "quote": "| Lower bound on $R_U$ and $R^s$ | $4.1520$ ($n = 7$, SDP) | $\\frac{4199}{1000} = 4.199$ ($n = 9$, exact integer Cholesky)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/TruthMines/AlpernRendezvous/README.md",
+            "type": "result",
+            "value": "4199/1000"
+          },
+          {
+            "case": "alpern-rendezvous-line",
+            "check": "review:TruthMines/AlpernRendezvous/UpperCert.lean",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "alpern-rendezvous-line:symmetric-value-upper-425452/100000",
+            "locator": "Main results table, upper bound row",
+            "quantity": "R^s",
+            "quote": "| Upper bound on $R^s$ | $4.2574$ ($n = 15$, 128 generators) | $\\frac{425452}{100000} = 4.25452$ ($n = 18$, 372 generators, exact $\\frac{1697999546}{399105172} \\approx 4.25451652$)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/TruthMines/AlpernRendezvous/README.md",
+            "type": "result",
+            "value": "425452/100000"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "based-simplices-r4-realization:ten-member-based-neighbourly-family": {
+        "checked_results": [
+          {
+            "case": "based-simplices-r4-realization:ten-member-based-neighbourly-family",
+            "check": "review:experiments/neighbourly-simplices/certify_based.sh; checks LRAT refutations for listed codes; conclusion also relies on code classification, chirotope encoding and geometric reductions",
+            "checked": true,
+            "claim": "refutation",
+            "id": "based-simplices-r4-realization:ten-member-based-neighbourly-family:refutation",
+            "locator": "Section \"Based families have at most nine members\", theorem",
+            "quote": "**Theorem.** Every based neighbourly family of 4-simplices in $\\mathbb R^4$\nhas at most 9 members, whether or not it is pierced. So $b_4=9$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/experiments/neighbourly-simplices/README.md",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "chromatic-number-of-r4:unit-distance-avoiding-density": {
+        "checked_results": [
+          {
+            "case": "chromatic-number-of-r4:unit-distance-avoiding-density",
+            "check": "review:experiments/four-d-unit-distance-density/verify.py; finite radial dual certificate; global density bound uses the Fourier and Bessel analysis in the README",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "chromatic-number-of-r4:unit-distance-avoiding-density:m1-upper-44721/500000",
+            "locator": "Opening theorem",
+            "quantity": "m_1(R^4)",
+            "quote": "We prove $m_1(\\mathbb R^4)\\le 44721/500000=0.089442$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/experiments/four-d-unit-distance-density/README.md",
+            "type": "result",
+            "value": "44721/500000"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "contact-process-z-critical-value": {
+        "checked_results": [
+          {
+            "case": "contact-process-z-critical-value",
+            "check": "review:experiments/oriented-percolation-contact-bounds/audits.md; independent Claude Opus 5.5 clean-room verifier and manuscript audit",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "contact-process-z-critical-value:right-edge-lower-159/100",
+            "locator": "Opening table, Contact row (strict lower bound > 159/100)",
+            "quantity": "lambda_c(Z)",
+            "quote": "| Contact λ_c | 159/100 = 1.59 | 33 | 4,294,967,296 |",
+            "source": "https://github.com/tomato414941/truth-mines/blob/0a3982b742a45f411e620e2111b2dc11e8a229ff/experiments/oriented-percolation-contact-bounds/README.md",
+            "type": "result",
+            "value": "159/100"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "critical-percolation-z3-bounds:bond": {
+        "checked_results": [
+          {
+            "case": "critical-percolation-z3-bounds:bond",
+            "check": "review:experiments/percolation-z3-bounds/verify.py; finite contraction certificate; infinite-lattice bound uses the README path-counting argument",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "critical-percolation-z3-bounds:bond:threshold-lower-22553/100000",
+            "locator": "Theorem, strict lower endpoint",
+            "quantity": "p_c^bond(Z^3)",
+            "quote": "\\frac{22553}{100000}=0.22553 < p_c^{\\rm bond}(\\mathbb Z^3)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/experiments/percolation-z3-bounds/README.md",
+            "type": "result",
+            "value": "22553/100000"
+          },
+          {
+            "case": "critical-percolation-z3-bounds:bond",
+            "check": "review:experiments/percolation-z3-bond-upper/verify.py; finite domination certificate; global bound uses the README lattice comparison argument",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "critical-percolation-z3-bounds:bond:threshold-upper-square-of-589317/1000000",
+            "locator": "Opening displayed theorem",
+            "quantity": "p_c^bond(Z^3)",
+            "quote": "p_c(\\mathbb Z^3)\\ \\le\\ (589317/1000000)^2\n  = 0.347294526489 < 2\\sin(\\pi/18).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/experiments/percolation-z3-bond-upper/README.md",
+            "type": "result",
+            "value": "347294526489/1000000000000"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "critical-percolation-z3-bounds:site": {
+        "checked_results": [
+          {
+            "case": "critical-percolation-z3-bounds:site",
+            "check": "review:experiments/percolation-z3-site-lower/verify.cpp; finite transfer computation at 0.277850; 0.277874 uses the README exact scaling inequality and transfer criterion based on Ashton",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "critical-percolation-z3-bounds:site:threshold-lower-277874/1000000",
+            "locator": "Theorem, strict lower bound",
+            "quantity": "p_c^site(Z^3)",
+            "quote": "**Theorem.** The critical probability for site percolation on the simple\ncubic lattice satisfies $p_c^{\\mathrm{site}}(\\mathbb Z^3)>0.277874$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/experiments/percolation-z3-site-lower/README.md",
+            "type": "result",
+            "value": "277874/1000000"
+          },
+          {
+            "case": "critical-percolation-z3-bounds:site",
+            "check": "review:experiments/percolation-z3-upper/verify.py; finite block computations; upper bound relies on Ashton 0.4427 and the README growth coupling",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "critical-percolation-z3-bounds:site:threshold-upper-43650/100000",
+            "locator": "Opening statement, strict upper bound; the growth chain starts from Ashton's 0.4427",
+            "quantity": "p_c^site(Z^3)",
+            "quote": "Starting from [Ashton's upper bound of\n0.4427][ashton], the \\(3\\times3\\times3\\) block computation below proves\n\\(p_c^{\\rm site}<0.43650\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/experiments/percolation-z3-upper/README.md",
+            "type": "result",
+            "value": "43650/100000"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "dixmier-conjecture-weyl-algebras:rank=2": {
+        "checked_results": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": [
+          "jacobian-conjecture:dimension=2:implied-by-dixmier-rank-two"
+        ]
+      },
+      "fejes-toth-sausage:dimensions=33-through-41": {
+        "checked_results": [
+          {
+            "case": "fejes-toth-sausage:dimensions=33-through-41",
+            "check": "review:experiments/sausage-conjecture/verify.py; local volume inequalities for dimensions 33 through 41; proof additionally uses Betke-Henk geometric reductions",
+            "checked": true,
+            "claim": "proof",
+            "id": "fejes-toth-sausage:dimensions=33-through-41:sausage-inequality-computer-assisted-proof",
+            "locator": "Opening theorem specialised to 33 <= d <= 41; verifier checks local volume inequalities and uses Betke-Henk reductions",
+            "quote": "For every $d\\ge33$,\n$$\n \\operatorname{vol}_d(\\operatorname{conv}C+B^d)\n \\ \\ge\\ 2(|C|-1)\\kappa_{d-1}+\\kappa_d.\n$$\nEqually spaced collinear centers attain the bound. We use the geometric reductions of Betke and Henk, who proved the result for $d\\ge42$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/experiments/sausage-conjecture/README.md",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "fourier-restriction-conjecture:sphere-in-r4": {
+        "checked_results": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": [
+          "kakeya-conjecture-r4:minkowski-dimension-in-r4:implied-by-spherical-restriction"
+        ]
+      },
       "hadamard-conjecture:order=2396": {
         "checked_results": [
           {
@@ -380,6 +581,236 @@
         "grounded": [
           "construction"
         ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "hard-core-entropy-z3-z4:dimension=4": {
+        "checked_results": [
+          {
+            "case": "hard-core-entropy-z3-z4:dimension=4",
+            "check": "review:experiments/hard-core-entropy/verify.py; finite transfer certificate; entropy bound uses the cited Friedland-Lundow-Markstrom torus theorem",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "hard-core-entropy-z3-z4:dimension=4:entropy-constant-upper-14232804269/10000000000",
+            "locator": "Opening theorem, torus layer T(2) x T(4) x T(6)",
+            "quantity": "kappa_4",
+            "quote": "The computation below proves\n\n$$\\kappa_4 \\le 1.4232804269$$\n\nfrom the transfer matrix between configurations of the torus $T(2)\\times T(4)\\times T(6)$\n(114,397,631 configurations).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/experiments/hard-core-entropy/README.md",
+            "type": "result",
+            "value": "14232804269/10000000000"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "hard-core-entropy-z3-z4:dimension=4:upper-14232804269/10000000000": {
+        "checked_results": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": [
+          "hard-core-entropy-z3-z4:every-dimension-at-least-4-upper-14232804269/10000000000:implied-by-dimension-four-bound"
+        ]
+      },
+      "hard-core-entropy-z3-z4:every-dimension-at-least-4-upper-14232804269/10000000000": {
+        "checked_results": [],
+        "grounded": [],
+        "incoming_implications": [
+          "hard-core-entropy-z3-z4:every-dimension-at-least-4-upper-14232804269/10000000000:implied-by-dimension-four-bound"
+        ],
+        "outgoing_implications": []
+      },
+      "hypercube-c6-turan-density": {
+        "checked_results": [
+          {
+            "case": "hypercube-c6-turan-density",
+            "check": "review:TruthMines/HypercubeC6Turan/Main.lean",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "hypercube-c6-turan-density:edge-density-upper-36037459/100663296",
+            "locator": "Opening theorem, third bullet (asymptotic exact bound)",
+            "quantity": "pi_e(C_6)",
+            "quote": "`edgeDensity G < 179 / 500 = 0.358` for all `n ≥ 24000000000`, and `hypercube_c6_asymptotic_exact_bound` yields `π_e(C₆) ≤ 36037459 / 100663296 < 179 / 500`.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/TruthMines/HypercubeC6Turan/README.md",
+            "type": "result",
+            "value": "36037459/100663296"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "jacobian-conjecture:dimension=2": {
+        "checked_results": [],
+        "grounded": [],
+        "incoming_implications": [
+          "jacobian-conjecture:dimension=2:implied-by-dixmier-rank-two"
+        ],
+        "outgoing_implications": []
+      },
+      "kakeya-conjecture-r4:minkowski-dimension-in-r4": {
+        "checked_results": [],
+        "grounded": [],
+        "incoming_implications": [
+          "kakeya-conjecture-r4:minkowski-dimension-in-r4:implied-by-spherical-restriction"
+        ],
+        "outgoing_implications": []
+      },
+      "krzyz-conjecture:uniform-bound-all-indices": {
+        "checked_results": [
+          {
+            "case": "krzyz-conjecture:uniform-bound-all-indices",
+            "check": "review:TruthMines/KrzyzUniformBound/KrzyzUniformBound.lean",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "krzyz-conjecture:uniform-bound-all-indices:coefficient-upper-86587/100000",
+            "locator": "Opening theorem of the module README",
+            "quantity": "sup_{n>=1} |a_n|",
+            "quote": "$$|a_n| \\le \\frac{10}{13}\\left(1 - \\frac{1}{\\pi}\\arccos\\frac{10}{13}\\right) + \\frac{\\sqrt{69}}{13\\pi} + \\frac{18}{91\\pi} < \\frac{86587}{100000}$$\n\nfor every `n ≥ 1` and every holomorphic `f : 𝔻 → ℂ` satisfying `f z ≠ 0` and `‖f z‖ ≤ 1` on `Metric.ball 0 1`.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/TruthMines/KrzyzUniformBound/README.md",
+            "type": "result",
+            "value": "86587/100000"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "kuperberg-quadrilateral-conjecture": {
+        "checked_results": [
+          {
+            "case": "kuperberg-quadrilateral-conjecture",
+            "check": "review:TruthMines/KuperbergQuadrilateral/MainBound.lean",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "kuperberg-quadrilateral-conjecture:circumscribed-area-ratio-upper-141/100",
+            "locator": "Main result",
+            "quantity": "sup_K min_Q Area(Q)/Area(K)",
+            "quote": "Every planar convex body $K \\subset \\mathbb{R}^2$ (compact, convex, with nonempty interior) is\ncontained in a quadrilateral $Q = \\operatorname{convexHull}_{\\mathbb{R}}\\{v_1, v_2, v_3, v_4\\}$\nsatisfying\n\n$$\\operatorname{Area}(Q) \\le \\frac{141}{100} \\operatorname{Area}(K).$$",
+            "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/TruthMines/KuperbergQuadrilateral/README.md",
+            "type": "result",
+            "value": "141/100"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "neighbourly-four-simplices-s4:s4-at-most-21": {
+        "checked_results": [],
+        "grounded": [],
+        "incoming_implications": [
+          "neighbourly-four-simplices-s4:s4-at-most-21:implied-by-triangle-free-five-code-maximum-21"
+        ],
+        "outgoing_implications": []
+      },
+      "neighbourly-four-simplices-s4:triangle-free-five-code-maximum-equals-21": {
+        "checked_results": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": [
+          "neighbourly-four-simplices-s4:s4-at-most-21:implied-by-triangle-free-five-code-maximum-21"
+        ]
+      },
+      "oriented-percolation-z2-critical-values:bond": {
+        "checked_results": [
+          {
+            "case": "oriented-percolation-z2-critical-values:bond",
+            "check": "review:experiments/oriented-percolation-contact-bounds/audits.md; independent Claude Opus 5.5 clean-room verifier and manuscript audit",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "oriented-percolation-z2-critical-values:bond:right-edge-lower-5247/8192",
+            "locator": "Opening table, Oriented bond row (strict lower bound > 5247/8192)",
+            "quantity": "p_c^bond(Z^2)",
+            "quote": "| Oriented bond p_c | 5247/8192 = 0.6405029296875 | 32 | 2,147,483,648 |",
+            "source": "https://github.com/tomato414941/truth-mines/blob/0a3982b742a45f411e620e2111b2dc11e8a229ff/experiments/oriented-percolation-contact-bounds/README.md",
+            "type": "result",
+            "value": "5247/8192"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "oriented-percolation-z2-critical-values:site": {
+        "checked_results": [
+          {
+            "case": "oriented-percolation-z2-critical-values:site",
+            "check": "review:experiments/oriented-percolation-contact-bounds/audits.md; independent Claude Opus 5.5 clean-room verifier and manuscript audit",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "oriented-percolation-z2-critical-values:site:right-edge-lower-1751/2500",
+            "locator": "Opening table, Oriented site row (strict lower bound > 1751/2500)",
+            "quantity": "p_c^site(Z^2)",
+            "quote": "| Oriented site p_c | 1751/2500 = 0.7004 | 31 | 15,346,786 |",
+            "source": "https://github.com/tomato414941/truth-mines/blob/0a3982b742a45f411e620e2111b2dc11e8a229ff/experiments/oriented-percolation-contact-bounds/README.md",
+            "type": "result",
+            "value": "1751/2500"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "rado-unit-disk-covering:dimension=2": {
+        "checked_results": [
+          {
+            "case": "rado-unit-disk-covering:dimension=2",
+            "check": "review:TruthMines/RadoDiskCovering/MainBound.lean",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "rado-unit-disk-covering:dimension=2:covering-constant-lower-571/2500",
+            "locator": "Introduction, displayed bracket",
+            "quantity": "f(B^2)",
+            "quote": "π / (8 √3) < 571 / 2500 = 0.2284 ≤ f(B²) ≤ 1 / 4,",
+            "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/TruthMines/RadoDiskCovering/README.md",
+            "type": "result",
+            "value": "571/2500"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "square-lattice-site-percolation": {
+        "checked_results": [
+          {
+            "case": "square-lattice-site-percolation",
+            "check": "review:experiments/square-lattice-site-percolation/verify_lower.py; finite rational substitutions; infinite-lattice comparison relies on Su Xu preprint, sections 2 and 3",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "square-lattice-site-percolation:site-threshold-lower-558551/1000000",
+            "locator": "Opening displayed interval, lower endpoint; infinite-lattice argument uses Sections 2 and 3 of Su Xu hexagon:2611.01212v1",
+            "quantity": "p_c^site(Z^2)",
+            "quote": "0.558551 \\le p_c^{\\mathrm{site}}(\\mathbb Z^2) \\le 0.63330001.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/experiments/square-lattice-site-percolation/README.md",
+            "type": "result",
+            "value": "558551/1000000"
+          },
+          {
+            "case": "square-lattice-site-percolation",
+            "check": "review:experiments/square-lattice-site-percolation/verify.py; finite coupling certificate; infinite-lattice comparison relies on Su Xu preprint, sections 2 and 3",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "square-lattice-site-percolation:site-threshold-upper-63330001/100000000",
+            "locator": "Opening displayed interval, upper endpoint; infinite-lattice argument uses Sections 2 and 3 of Su Xu hexagon:2611.01212v1",
+            "quantity": "p_c^site(Z^2)",
+            "quote": "0.558551 \\le p_c^{\\mathrm{site}}(\\mathbb Z^2) \\le 0.63330001.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/experiments/square-lattice-site-percolation/README.md",
+            "type": "result",
+            "value": "63330001/100000000"
+          }
+        ],
+        "grounded": [],
         "incoming_implications": [],
         "outgoing_implications": []
       },
@@ -441,10 +872,59 @@
       }
     },
     "contradictions": [],
-    "implications": []
+    "implications": [
+      {
+        "conclusion": "jacobian-conjecture:dimension=2",
+        "id": "jacobian-conjecture:dimension=2:implied-by-dixmier-rank-two",
+        "locator": "Section 1 Introduction (arXiv TeX source), case n = 2 of DC_n implies JC_n",
+        "premises": [
+          "dixmier-conjecture-weyl-algebras:rank=2"
+        ],
+        "quote": "It is well-known that $\\operatorname{DC}_{n}$ implies $\\operatorname{JC}_{n}$",
+        "reviewed_by": "gpt-6.1-terra cross-vendor audit",
+        "source": "https://arxiv.org/abs/math/0512171v2",
+        "type": "implication"
+      },
+      {
+        "conclusion": "kakeya-conjecture-r4:minkowski-dimension-in-r4",
+        "id": "kakeya-conjecture-r4:minkowski-dimension-in-r4:implied-by-spherical-restriction",
+        "locator": "Abstract, specialised to n = 4",
+        "premises": [
+          "fourier-restriction-conjecture:sphere-in-r4"
+        ],
+        "quote": "the spherical restriction conjecture implies a family of subcritical Fourier inequalities for the ball, which in turn imply the Kakeya conjecture (in its Minkowski-form).",
+        "reviewed_by": "gpt-6.1-terra cross-vendor audit",
+        "source": "https://arxiv.org/abs/2608.19806v1",
+        "type": "implication"
+      },
+      {
+        "conclusion": "neighbourly-four-simplices-s4:s4-at-most-21",
+        "id": "neighbourly-four-simplices-s4:s4-at-most-21:implied-by-triangle-free-five-code-maximum-21",
+        "locator": "Section \"Limits\", first item; rests on S_d <= T_{d+1}",
+        "premises": [
+          "neighbourly-four-simplices-s4:triangle-free-five-code-maximum-equals-21"
+        ],
+        "quote": "If $T_5=21$, then $S_4\\le21$.",
+        "reviewed_by": "gpt-6.1-terra cross-vendor audit",
+        "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/experiments/neighbourly-simplices/README.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "hard-core-entropy-z3-z4:every-dimension-at-least-4-upper-14232804269/10000000000",
+        "id": "hard-core-entropy-z3-z4:every-dimension-at-least-4-upper-14232804269/10000000000:implied-by-dimension-four-bound",
+        "locator": "Opening section, layer monotonicity kappa_{d+1} <= kappa_d",
+        "premises": [
+          "hard-core-entropy-z3-z4:dimension=4:upper-14232804269/10000000000"
+        ],
+        "quote": "Because every layer of an independent set of\n$\\Lambda\\times[k]$ is an independent set of $\\Lambda$, $N(\\Lambda\\times[k])\\le N(\\Lambda)^k$ and\n$\\kappa_{d+1}\\le\\kappa_d$; the bound therefore holds for every $d\\ge4$.",
+        "reviewed_by": "gpt-6.1-terra cross-vendor audit",
+        "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/experiments/hard-core-entropy/README.md",
+        "type": "implication"
+      }
+    ]
   },
-  "generated_at": "2026-12-03T16:38:01Z",
-  "mode": "drift-only",
+  "generated_at": "2026-12-03T16:50:36Z",
+  "mode": "ours-only",
   "recall": {
     "cases": [
       {
@@ -5248,11 +5728,11 @@
   },
   "totals": {
     "attention": {
-      "active": 1119,
+      "active": 1121,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 198,
-      "quiet": 3543
+      "ours": 200,
+      "quiet": 3539
     },
     "coverage_tier": {
       "high": 21,
@@ -5266,8 +5746,8 @@
       "settled": 75
     },
     "drift": {
-      "current": 1074,
-      "moved": 400,
+      "current": 1076,
+      "moved": 398,
       "unchecked": 3430
     },
     "fields_covered": 30,
@@ -5284,7 +5764,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 224,
+      "truth_mines": 226,
       "wikipedia": 375
     },
     "own_mentions": 1506,
@@ -5306,10 +5786,10 @@
     "truth_mines_questions": 174,
     "truth_mines_settled": 120,
     "verification": {
-      "certificate": 97,
+      "certificate": 99,
       "lean": 447,
       "none": 3460,
-      "paper": 888,
+      "paper": 886,
       "unverified": 12
     }
   }

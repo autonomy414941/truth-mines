@@ -1065,9 +1065,16 @@ def _extract_valid_prior(prior: Mapping[str, str] | None, entry: CuratedProblem)
     prior_hit_date, _, _ = parse_drift_note(prior_note)
     prior_checked_at = _clean_text(prior.get("drift_checked_at"))
     prior_checked_date = _valid_iso_date_prefix(prior_checked_at)
-    if prior_hit_date and entry.evidence_date >= prior_hit_date:
-        return blank
     if prior_checked_date and entry.evidence_date > prior_checked_date:
+        return blank
+    if prior_hit_date and entry.evidence_date >= prior_hit_date:
+        if prior_checked_date:
+            return {
+                "drift": "current",
+                "drift_hits": "0",
+                "drift_checked_at": prior_checked_at,
+                "drift_note": "",
+            }
         return blank
     try:
         hits_int = max(0, int(prior.get("drift_hits") or 0))
