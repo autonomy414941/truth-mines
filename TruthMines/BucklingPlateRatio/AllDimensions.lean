@@ -34,6 +34,7 @@ Main statements:
 * `plate_ratio_bound`: `Γ₂ ≤ Γ₁ (1 + 64 (n + 2) / (8 n² + 12 n - 1))`.
 * `bucklingExcess_lt_hileYeh`, `plateBound_lt_hileYeh`: both bounds are below the bounds of
   Hile and Yeh for every `n ≥ 2`.
+* `bucklingExcess_three_lt`, `plateBound_three`: the values in dimension three.
 -/
 
 set_option autoImplicit false
@@ -560,5 +561,25 @@ theorem plateBound_lt_hileYeh {n H : ℝ} (hn : 2 ≤ n) (hH : 1 < H)
   have h5 : t * (B ^ 3 * (n ^ 2 * (n + 2))) < t * (512 * (B + 1)) :=
     mul_lt_mul_of_pos_left h2 ht0
   nlinarith [h4, h5]
+
+/-! ### Dimension three -/
+
+/-- In dimension three the buckling bound is below `1.873`. The bound of Hile and Yeh is `2.12`. -/
+theorem bucklingExcess_three_lt : bucklingExcess 3 < 873 / 1000 := by
+  have h30 : (2 : ℝ) * 3 * (3 + 2) = 30 := by norm_num
+  have hsq : Real.sqrt 30 ^ 2 = 30 := Real.sq_sqrt (by norm_num)
+  have hpos : 0 ≤ Real.sqrt 30 := Real.sqrt_nonneg 30
+  have hlow : (5477 : ℝ) / 1000 < Real.sqrt 30 := by
+    by_contra hle
+    push Not at hle
+    nlinarith [mul_self_le_mul_self hpos hle, hsq]
+  rw [bucklingExcess_eq (by norm_num), h30, div_lt_div_iff₀ (by positivity) (by norm_num)]
+  nlinarith [hlow]
+
+/-- In dimension three the plate bound is `427 / 107`, which is below `3.991`. The bound of Hile
+and Yeh is `4.792`. -/
+theorem plateBound_three :
+    (1 : ℝ) + 64 * (3 + 2) / (8 * 3 ^ 2 + 12 * 3 - 1) = 427 / 107 ∧ (427 : ℝ) / 107 < 3991 / 1000 := by
+  constructor <;> norm_num
 
 end TruthMines.BucklingPlateRatio

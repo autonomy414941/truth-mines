@@ -367,6 +367,7 @@ script agree with them.
 | Lemma 5 | yes | `cubic_pos` | the identity |
 | Lemma 6 and Theorem 2 with the rational constant | yes | `plateTest_rational`, `plate_ratio_bound` | the polynomial in a |
 | Theorem 3 | yes | `bucklingExcess_lt_hileYeh`, `plateBound_lt_hileYeh` | yes, and per dimension |
+| n = 3: Λ₂/Λ₁ < 1.873 and Γ₂/Γ₁ ≤ 427/107 < 3.991 | the table | `bucklingExcess_three_lt`, `plateBound_three` | yes |
 | Column "best Y" | step 5 (d) with the Y printed | `plate_ratio_bound_of_disc` needs the test for that Y; not instantiated | the test, exactly, for each Y |
 
 The Lean theorems take the integrals as real numbers. Their hypotheses are (1) and (2) with
