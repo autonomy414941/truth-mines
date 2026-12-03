@@ -546,7 +546,7 @@ theorem normal_subgroups_perfectAffineGroup {n : ℕ} (hn : 5 ≤ n) (hodd : Odd
         rw [hQbot, Subgroup.mem_bot] at this
         exact this
       exact ⟨g.left, SemidirectProduct.ext rfl (by simp [inlHom, hrg])⟩
-    have hQtop : Q = ⊤ := (hsimple.eq_bot_or_eq_top_of_normal Q hQnorm).resolve_left hQne
+    have hQtop : Q = ⊤ := (hsimple.eq_bot_or_eq_top_of_normal Q).resolve_left hQne
     have hVle : inlHom.range ≤ N := by
       let W : Subgroup (PermMod n) := N.comap inlHom
       have hinv : ∀ σ : alternatingGroup (Fin n), ∀ v ∈ W, permAction n σ v ∈ W := by

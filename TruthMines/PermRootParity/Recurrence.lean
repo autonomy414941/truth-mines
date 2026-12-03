@@ -499,7 +499,7 @@ theorem signedRootCount_three_of_dvd {k : ℕ} (hk : Even k) (h0 : 0 < k) (h3 : 
 /-! ### Formal ODE for `signedRootEGF` -/
 
 private lemma coeff_derivative_signedRootLogPoly (k n : ℕ) :
-    PowerSeries.coeff n (PowerSeries.derivative ℚ (signedRootLogPoly k)) =
+    PowerSeries.coeff n (PowerSeries.derivative (signedRootLogPoly k)) =
       if n + 1 ∈ k.divisors then (-1 : ℚ) ^ n else 0 := by
   rw [PowerSeries.coeff_derivative, coeff_signedRootLogPoly]
   have hne : ((n : ℚ) + 1) ≠ 0 := by positivity
@@ -510,8 +510,8 @@ private lemma coeff_derivative_signedRootLogPoly (k n : ℕ) :
 
 /-- Formal differential equation `(signedRootEGF k)' = (signedRootLogPoly k)' * signedRootEGF k`. -/
 theorem derivative_signedRootEGF {k : ℕ} (hk : 0 < k) :
-    PowerSeries.derivative ℚ (signedRootEGF k) =
-      PowerSeries.derivative ℚ (signedRootLogPoly k) * signedRootEGF k := by
+    PowerSeries.derivative (signedRootEGF k) =
+      PowerSeries.derivative (signedRootLogPoly k) * signedRootEGF k := by
   ext n
   have hfac_ne : (Nat.factorial n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
   apply mul_right_cancel₀ hfac_ne
@@ -588,7 +588,7 @@ theorem constantCoeff_missingDivLog (k : ℕ) :
   simp
 
 private lemma coeff_derivative_missingDivLog (k n : ℕ) :
-    PowerSeries.coeff n (PowerSeries.derivative ℚ (missingDivLog k)) =
+    PowerSeries.coeff n (PowerSeries.derivative (missingDivLog k)) =
       if (n + 1) ∣ k then 0 else (-1 : ℚ) ^ (n + 1) := by
   rw [PowerSeries.coeff_derivative, missingDivLog, PowerSeries.coeff_mk]
   have hne : ((n : ℚ) + 1) ≠ 0 := by positivity
@@ -599,11 +599,11 @@ private lemma coeff_derivative_missingDivLog (k n : ℕ) :
     exact div_mul_cancel₀ _ hne
 
 private lemma one_add_X_mul_derivative_signedRootLogPoly {k : ℕ} (hk : 0 < k) :
-    (1 + PowerSeries.X) * PowerSeries.derivative ℚ (signedRootLogPoly k) =
-      1 + (1 + PowerSeries.X) * PowerSeries.derivative ℚ (missingDivLog k) := by
+    (1 + PowerSeries.X) * PowerSeries.derivative (signedRootLogPoly k) =
+      1 + (1 + PowerSeries.X) * PowerSeries.derivative (missingDivLog k) := by
   have hdiff :
-      PowerSeries.derivative ℚ (signedRootLogPoly k) -
-        PowerSeries.derivative ℚ (missingDivLog k) =
+      PowerSeries.derivative (signedRootLogPoly k) -
+        PowerSeries.derivative (missingDivLog k) =
       PowerSeries.mk (fun n => (-1 : ℚ) ^ n) := by
     ext n
     rw [map_sub, coeff_derivative_signedRootLogPoly, coeff_derivative_missingDivLog,
@@ -624,8 +624,8 @@ private lemma one_add_X_mul_derivative_signedRootLogPoly {k : ℕ} (hk : 0 < k) 
       simp [pow_succ]
   have hmul :
       (1 + PowerSeries.X) *
-        (PowerSeries.derivative ℚ (signedRootLogPoly k) -
-          PowerSeries.derivative ℚ (missingDivLog k)) = 1 := by
+        (PowerSeries.derivative (signedRootLogPoly k) -
+          PowerSeries.derivative (missingDivLog k)) = 1 := by
     rw [hdiff, hinv]
   rw [mul_sub] at hmul
   exact eq_add_of_sub_eq hmul
@@ -647,24 +647,24 @@ theorem signedRootEGF_eq_one_add_X_mul_exp_missing {k : ℕ} (hk : 0 < k) :
   set M : PowerSeries ℚ := missingDivLog k
   set E : PowerSeries ℚ := PowerSeries.subst M (PowerSeries.exp ℚ)
   set G : PowerSeries ℚ := (1 + PowerSeries.X) * E
-  set A : PowerSeries ℚ := 1 + (1 + PowerSeries.X) * PowerSeries.derivative ℚ M
+  set A : PowerSeries ℚ := 1 + (1 + PowerSeries.X) * PowerSeries.derivative M
   have hM0 : PowerSeries.constantCoeff M = 0 := constantCoeff_missingDivLog k
   have hM : PowerSeries.HasSubst M := PowerSeries.HasSubst.of_constantCoeff_zero' hM0
-  have hdE : PowerSeries.derivative ℚ E = E * PowerSeries.derivative ℚ M := by
+  have hdE : PowerSeries.derivative E = E * PowerSeries.derivative M := by
     dsimp only [E]
     rw [PowerSeries.derivative_subst hM, PowerSeries.derivative_exp]
-  have hdG : (1 + PowerSeries.X) * PowerSeries.derivative ℚ G = A * G := by
-    have hd1X : PowerSeries.derivative ℚ (1 + PowerSeries.X : PowerSeries ℚ) = 1 := by
+  have hdG : (1 + PowerSeries.X) * PowerSeries.derivative G = A * G := by
+    have hd1X : PowerSeries.derivative (1 + PowerSeries.X : PowerSeries ℚ) = 1 := by
       rw [map_add, PowerSeries.derivative_one, PowerSeries.derivative_X, zero_add]
-    have hleib : PowerSeries.derivative ℚ G =
-        (1 + PowerSeries.X) * PowerSeries.derivative ℚ E +
-          E * PowerSeries.derivative ℚ (1 + PowerSeries.X) := by
+    have hleib : PowerSeries.derivative G =
+        (1 + PowerSeries.X) * PowerSeries.derivative E +
+          E * PowerSeries.derivative (1 + PowerSeries.X) := by
       dsimp only [G]
       rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]
     rw [hleib, hdE, hd1X]
     dsimp only [A, G]
     ring
-  have hdF : (1 + PowerSeries.X) * PowerSeries.derivative ℚ (signedRootEGF k) =
+  have hdF : (1 + PowerSeries.X) * PowerSeries.derivative (signedRootEGF k) =
       A * signedRootEGF k := by
     rw [derivative_signedRootEGF hk, ← mul_assoc, one_add_X_mul_derivative_signedRootLogPoly hk]
   set H : PowerSeries ℚ := signedRootEGF k - G
@@ -672,7 +672,7 @@ theorem signedRootEGF_eq_one_add_X_mul_exp_missing {k : ℕ} (hk : 0 < k) :
     dsimp only [H, G]
     rw [map_sub, map_mul, map_add, map_one, PowerSeries.constantCoeff_X, add_zero, one_mul,
       constantCoeff_signedRootEGF, constantCoeff_subst_exp_of_constantCoeff_zero hM0, sub_self]
-  have hdH : (1 + PowerSeries.X) * PowerSeries.derivative ℚ H = A * H := by
+  have hdH : (1 + PowerSeries.X) * PowerSeries.derivative H = A * H := by
     dsimp only [H]
     rw [map_sub, mul_sub, hdF, hdG, mul_sub]
   have hzero : ∀ n : ℕ, PowerSeries.coeff n H = 0 := by
@@ -694,7 +694,7 @@ theorem signedRootEGF_eq_one_add_X_mul_exp_missing {k : ℕ} (hk : 0 < k) :
             have := Finset.mem_antidiagonal.mp hp
             omega
           rw [ih p.2 hpm, mul_zero]
-        have hXterm : PowerSeries.coeff m (PowerSeries.X * PowerSeries.derivative ℚ H) = 0 := by
+        have hXterm : PowerSeries.coeff m (PowerSeries.X * PowerSeries.derivative H) = 0 := by
           cases m with
           | zero => exact PowerSeries.coeff_zero_X_mul _
           | succ r =>

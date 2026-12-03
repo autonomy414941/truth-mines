@@ -4865,9 +4865,13 @@ private theorem zmod_two_pow_delta_one_four_pairs {a : ℕ} (ha2 : 2 ≤ a)
     by_contra hlt
     have ha_cases : a = 2 ∨ a = 3 := by omega
     rcases ha_cases with rfl | rfl
-    · have hno : ∀ x : ZMod (2 ^ 2), x ^ 2 + ((2 ^ (2 - 1) : ℕ) : ZMod (2 ^ 2)) ≠ 1 := by decide
+    · have hno : ∀ x : ZMod (2 ^ 2), x ^ 2 + ((2 ^ (2 - 1) : ℕ) : ZMod (2 ^ 2)) ≠ 1 := by
+        intro x
+        fin_cases x <;> decide
       exact hno r hrel_r
-    · have hno : ∀ x : ZMod (2 ^ 3), x ^ 2 + ((2 ^ (3 - 1) : ℕ) : ZMod (2 ^ 3)) ≠ 1 := by decide
+    · have hno : ∀ x : ZMod (2 ^ 3), x ^ 2 + ((2 ^ (3 - 1) : ℕ) : ZMod (2 ^ 3)) ≠ 1 := by
+        intro x
+        fin_cases x <;> decide
       exact hno r hrel_r
   set k := r.val / 2
   have hr_val : r.val = 2 * k + 1 := by omega
@@ -5700,7 +5704,20 @@ private theorem cyclic_center_normal_kleinFour_abelian_C_case {P : Type*} [Group
         (r = -1 ∨ (3 ≤ a ∧ r = -1 + ((2 ^ (a - 1) : ℕ) : ZMod (2 ^ a)))) := by
       by_cases ha_eq2 : a = 2
       · subst ha_eq2
-        have h4 : ∀ x : ZMod (2 ^ 2), x ^ 2 = 1 → x = 1 ∨ x = -1 := by decide
+        have h4 : ∀ x : ZMod (2 ^ 2), x ^ 2 = 1 → x = 1 ∨ x = -1 := by
+          intro x hx
+          haveI : Fact (1 < 2 ^ 2) := ⟨by decide⟩
+          have hval : (x.val * x.val) % (2 ^ 2) = 1 := by
+            have h1 : (x * x).val = (1 : ZMod (2 ^ 2)).val := by
+              rw [← sq, hx]
+            rw [ZMod.val_mul, ZMod.val_one] at h1
+            exact h1
+          have hlt : x.val < 2 ^ 2 := x.val_lt
+          rcases (by omega : x.val = 0 ∨ x.val = 1 ∨ x.val = 2 ∨ x.val = 3) with h | h | h | h
+          · rw [h] at hval; norm_num at hval
+          · exact Or.inl (ZMod.val_injective (2 ^ 2) (by rw [h, ZMod.val_one]))
+          · rw [h] at hval; norm_num at hval
+          · exact Or.inr (ZMod.val_injective (2 ^ 2) (by rw [h, ZMod.val_neg_one]))
         rcases h4 r hrel_r with h | h
         · exact Or.inl (Or.inl h)
         · exact Or.inr (Or.inl h)

@@ -835,7 +835,7 @@ lemma coeff_varProj (D : FrozenData u w u' w') (f : MvPolynomial (Fin (n - 1)) �
         ext c
         by_cases hc : ∃ j : Fin (m - 1), D.embedVar j = c
         · rcases hc with ⟨j, rfl⟩
-          rw [Finsupp.mapDomain_apply D.embedVar.injective]
+          rw [Finsupp.mapDomain_apply_of_injective D.embedVar.injective]
           rfl
         · rw [Finsupp.mapDomain_of_notMem_range _ _ hc]
           by_contra hne
@@ -865,7 +865,7 @@ lemma coeff_varProj (D : FrozenData u w u' w') (f : MvPolynomial (Fin (n - 1)) �
         have hc0 := congrArg (fun g : Fin (n - 1) →₀ ℕ => g c₀) heq
         rw [Finsupp.mapDomain_of_notMem_range _ _ hnot_mem] at hc0
         exact hne₀ hc0
-      rw [hproj, MvPolynomial.coeff_zero, MvPolynomial.coeff_monomial, if_neg hne_map]
+      simp [hproj, hne_map]
   | add p q ihp ihq =>
     rw [map_add, MvPolynomial.coeff_add, MvPolynomial.coeff_add, ihp, ihq]
 
@@ -895,7 +895,7 @@ lemma padReal_exponentToReal (D : FrozenData u w u' w') (d' : Fin (m - 1) →₀
   · rcases h with ⟨j, rfl⟩
     have hex : ∃ j' : Fin (m - 1), D.embedVar j' = D.embedVar j := ⟨j, rfl⟩
     rw [dif_pos hex, D.embedVar.injective hex.choose_spec,
-      Finsupp.mapDomain_apply D.embedVar.injective]
+      Finsupp.mapDomain_apply_of_injective D.embedVar.injective]
   · rw [dif_neg h, Finsupp.mapDomain_of_notMem_range _ _ h, Nat.cast_zero]
 
 /-- Supporting-face projection of Newton polytopes under `varProj`. -/
@@ -963,7 +963,7 @@ lemma image_newtonPolytope_varProj (D : FrozenData u w u' w')
         ext c
         by_cases hc : ∃ j : Fin (m - 1), D.embedVar j = c
         · rcases hc with ⟨j, rfl⟩
-          rw [Finsupp.mapDomain_apply D.embedVar.injective]; rfl
+          rw [Finsupp.mapDomain_apply_of_injective D.embedVar.injective]; rfl
         · rw [Finsupp.mapDomain_of_notMem_range _ _ hc]
           have h0 : (d c : ℝ) = 0 := hdF c hc
           exact (Nat.cast_eq_zero.mp h0).symm

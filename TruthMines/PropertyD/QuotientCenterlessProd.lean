@@ -175,7 +175,7 @@ theorem everyQuotientCenterless_perfectAffineGroup {n : ℕ} (hn : 5 ≤ n) (hod
       exact h02 hmul.symm
     have hZAn : Subgroup.center (alternatingGroup (Fin n)) = ⊥ := by
       rcases hAn_simple.eq_bot_or_eq_top_of_normal (Subgroup.center (alternatingGroup (Fin n)))
-          inferInstance with hbotZ | htopZ
+          with hbotZ | htopZ
       · exact hbotZ
       · exfalso
         apply hAn_nonab

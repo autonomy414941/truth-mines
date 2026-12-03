@@ -521,11 +521,11 @@ lemma biUnion_cyl (n : ℕ) :
 
 lemma dirExpectedTime_gridMap (μ : Measure GridSeq) [IsProbabilityMeasure μ] :
     dirExpectedTime
-      ⟨μ.map gridToPure, Measure.isProbabilityMeasure_map measurable_gridToPure.aemeasurable⟩ =
+      ⟨μ.map gridToPure, inferInstance⟩ =
       ∫⁻ ω₁, (∫⁻ ω₂, dirMeetingTime (gridToPure ω₁) (gridToPure ω₂) ∂μ) ∂μ := by
   unfold dirExpectedTime
   have : IsProbabilityMeasure (μ.map gridToPure) :=
-    Measure.isProbabilityMeasure_map measurable_gridToPure.aemeasurable
+    inferInstance
   rw [lintegral_prod _ measurable_dirMeetingTime.aemeasurable]
   have hinner : ∀ s₁ : PureStrategy,
       ∫⁻ s₂, dirMeetingTime s₁ s₂ ∂(μ.map gridToPure) =
@@ -561,7 +561,7 @@ lemma dirExpectedTime_gridMap_ge_finiteHorizon (n : ℕ) (μ : Measure GridSeq)
         (((dirM4 n g₁ g₂ : ℕ) : ℝ≥0∞) / 4) * (μ (cyl n g₁) * μ (cyl n g₂))) +
       directedRendezvousValue * (∑ g : Fin n → Bool, μ (cyl n g) * μ (cyl n g)) ≤
       dirExpectedTime
-        ⟨μ.map gridToPure, Measure.isProbabilityMeasure_map measurable_gridToPure.aemeasurable⟩ := by
+        ⟨μ.map gridToPure, inferInstance⟩ := by
   rw [dirExpectedTime_gridMap μ]
   let f : GridSeq → GridSeq → ℝ≥0∞ := fun ω₁ ω₂ => dirMeetingTime (gridToPure ω₁) (gridToPure ω₂)
   have hf_meas : Measurable (fun p : GridSeq × GridSeq => f p.1 p.2) := measurable_gridDirMeeting
@@ -641,7 +641,7 @@ lemma dirExpectedTime_gridMap_ge_finiteHorizon (n : ℕ) (μ : Measure GridSeq)
               (μ (cyl n g₁) * μ (cyl n g₁)) *
                 dirExpectedTime
                   ⟨μg.map gridToPure,
-                    Measure.isProbabilityMeasure_map measurable_gridToPure.aemeasurable⟩ := by
+                    inferInstance⟩ := by
           have hmap_inner : ∀ ω₁ : GridSeq,
               ∫⁻ ω₂, f (shiftGrid n ω₁) (shiftGrid n ω₂) ∂ν =
                 ∫⁻ ω₂, f (shiftGrid n ω₁) ω₂ ∂(ν.map (shiftGrid n)) := fun ω₁ =>
@@ -662,7 +662,7 @@ lemma dirExpectedTime_gridMap_ge_finiteHorizon (n : ℕ) (μ : Measure GridSeq)
         have hinf : directedRendezvousValue ≤
             dirExpectedTime
               ⟨μg.map gridToPure,
-                Measure.isProbabilityMeasure_map measurable_gridToPure.aemeasurable⟩ :=
+                inferInstance⟩ :=
           iInf_le (fun x : MixedStrategy => dirExpectedTime x) _
         rw [mul_comm (μ (cyl n g₁) * μ (cyl n g₁))]
         exact add_le_add le_rfl (mul_le_mul' hinf le_rfl)
@@ -988,7 +988,7 @@ theorem directedRendezvousValue_ge_of_cholesky_blocks
   have hgrid_lb : ∀ (μ : Measure GridSeq) (_ : IsProbabilityMeasure μ),
       ENNReal.ofReal (R + ε) ≤
         dirExpectedTime
-          ⟨μ.map gridToPure, Measure.isProbabilityMeasure_map measurable_gridToPure.aemeasurable⟩ := by
+          ⟨μ.map gridToPure, inferInstance⟩ := by
     intro μ hμ
     have hfh := dirExpectedTime_gridMap_ge_finiteHorizon n μ
     let x : (Fin n → Bool) → ℝ := fun g => (μ (cyl n g)).toReal
@@ -1102,7 +1102,7 @@ theorem directedRendezvousValue_ge_of_cholesky_blocks
           directedRendezvousValue * (∑ g : Fin n → Bool, μ (cyl n g) * μ (cyl n g)) := by
           rw [hQ_enn, hR_eq, hS₂_enn]
       _ ≤ dirExpectedTime
-            ⟨μ.map gridToPure, Measure.isProbabilityMeasure_map measurable_gridToPure.aemeasurable⟩ :=
+            ⟨μ.map gridToPure, inferInstance⟩ :=
           hfh
   have hle_R : ENNReal.ofReal (R + ε) ≤ ENNReal.ofReal R := by
     rw [hR_eq, directedRendezvousValue_eq_gridInf]

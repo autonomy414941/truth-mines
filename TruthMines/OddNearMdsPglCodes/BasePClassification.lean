@@ -1678,7 +1678,7 @@ lemma classify_rotated {prime height deg : ℕ} {weightSet : Finset ℕ}
     by_contra hge
     have hpowLe : 2 ^ nz.card ≤ ∏ idx ∈ nz, (baseDigit prime idx deg + 1) := by
       have hstep : ∏ _idx ∈ nz, 2 ≤ ∏ idx ∈ nz, (baseDigit prime idx deg + 1) := by
-        refine Finset.prod_le_prod (fun _ _ => by omega) fun idx hidx => ?_
+        refine Finset.prod_le_prod fun idx hidx => ?_
         have hpos := (Finset.mem_filter.mp hidx).2
         omega
       simpa [Finset.prod_const] using hstep

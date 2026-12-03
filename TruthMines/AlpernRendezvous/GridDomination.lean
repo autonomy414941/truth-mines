@@ -376,15 +376,14 @@ theorem directedRendezvousValue_eq_gridInf :
     directedRendezvousValue =
       ⨅ (μ : Measure GridSeq) (_ : IsProbabilityMeasure μ),
         dirExpectedTime
-          ⟨μ.map gridToPure, Measure.isProbabilityMeasure_map measurable_gridToPure.aemeasurable⟩ := by
+          ⟨μ.map gridToPure, inferInstance⟩ := by
   refine le_antisymm ?_ ?_
   · refine le_iInf fun μ => le_iInf fun _ => ?_
     exact iInf_le (fun x : MixedStrategy => dirExpectedTime x)
-      ⟨μ.map gridToPure, Measure.isProbabilityMeasure_map measurable_gridToPure.aemeasurable⟩
+      ⟨μ.map gridToPure, inferInstance⟩
   · refine le_iInf fun x => ?_
     let μ : Measure GridSeq := x.measure.map gridProject
-    have hμ : IsProbabilityMeasure μ :=
-      Measure.isProbabilityMeasure_map measurable_gridProject.aemeasurable
+    have hμ : IsProbabilityMeasure μ := by infer_instance
     refine le_trans (iInf₂_le μ hμ) ?_
     unfold dirExpectedTime
     let f : PureStrategy → PureStrategy := gridToPure ∘ gridProject
@@ -394,8 +393,7 @@ theorem directedRendezvousValue_eq_gridInf :
     change ∫⁻ p, dirMeetingTime p.1 p.2 ∂((μ.map gridToPure).prod (μ.map gridToPure)) ≤
       ∫⁻ p, dirMeetingTime p.1 p.2 ∂(x.measure.prod x.measure)
     rw [hmap_eq]
-    have : IsProbabilityMeasure (x.measure.map f) :=
-      Measure.isProbabilityMeasure_map hf.aemeasurable
+    have : IsProbabilityMeasure (x.measure.map f) := by infer_instance
     rw [lintegral_prod _ measurable_dirMeetingTime.aemeasurable]
     rw [lintegral_prod _ measurable_dirMeetingTime.aemeasurable]
     have hinner : ∀ s₁ : PureStrategy,

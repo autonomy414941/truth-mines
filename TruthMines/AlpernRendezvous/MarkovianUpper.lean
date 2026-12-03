@@ -5,6 +5,8 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 import Mathlib.MeasureTheory.Measure.Dirac
 import Mathlib.Tactic.FieldSimp
 
+set_option maxHeartbeats 800000
+
 /-!
 # General `n`-Markovian Distance-Preserving Upper Bound
 
@@ -187,7 +189,7 @@ def seqCons {α : Type*} (p : α × (ℕ → α)) : ℕ → α
 
 lemma measurable_seqCons {α : Type*} [MeasurableSpace α] :
     Measurable (seqCons (α := α)) := by
-  refine measurable_pi_lambda _ fun r => ?_
+  refine Measurable.of_eval fun r => ?_
   cases r with
   | zero => exact measurable_fst
   | succ r => exact (measurable_pi_apply r).comp measurable_snd
@@ -315,7 +317,7 @@ def blockSeqToGrid {K : ℕ} (n : ℕ) (hn : 0 < n) (gens : Fin K → Fin n → 
 
 lemma measurable_blockSeqToGrid {K : ℕ} (n : ℕ) (hn : 0 < n) (gens : Fin K → Fin n → Bool) :
     Measurable (blockSeqToGrid n hn gens) := by
-  refine measurable_pi_lambda _ fun t => ?_
+  refine Measurable.of_eval fun t => ?_
   let f : Fin K × Bool → Bool := fun blk =>
     let step := gens blk.1 ⟨t % n, Nat.mod_lt t hn⟩
     if blk.2 then step else !step
@@ -327,9 +329,8 @@ noncomputable def markovMixed {K : ℕ} (n : ℕ) (hn : 0 < n)
     MixedStrategy where
   measure := (markovSeqMeasure w hD).map (gridToPure ∘ blockSeqToGrid n hn gens)
   isProb := by
-    have := isProbabilityMeasure_markovSeqMeasure w hD
-    exact Measure.isProbabilityMeasure_map
-      (measurable_gridToPure.comp (measurable_blockSeqToGrid n hn gens)).aemeasurable
+    haveI := isProbabilityMeasure_markovSeqMeasure w hD
+    infer_instance
 
 /-! ## Prefix and Shift Identities for Concatenated Blocks -/
 

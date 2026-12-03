@@ -184,7 +184,7 @@ theorem isCyclic_of_isPGroup_hasPropertyD {G : Type*} [Group G] [Finite G]
     have hcoatom : ∀ M : Subgroup G, IsCoatom M → M.Normal ∧ Nat.card M * p = Nat.card G := by
       intro M hM
       have hMnorm : M.Normal :=
-        ((Group.isNilpotent_of_finite_tfae (G := G)).out 0 2 rfl rfl).mp hnilp M hM
+        ((Group.isNilpotent_of_finite_tfae (G := G)).out 1 3 rfl rfl).mp hnilp M hM
       refine ⟨hMnorm, ?_⟩
       have hQ : IsPGroup p (G ⧸ M) := hP.to_quotient M
       have hMne : M ≠ ⊤ := hM.1
@@ -318,7 +318,7 @@ theorem isCyclic_pi_of_pairwise_coprime {ι : Type*} [Fintype ι] {Gs : ι → T
 theorem isCyclic_of_isNilpotent_hasPropertyD {G : Type*} [Group G] [Finite G]
     [Group.IsNilpotent G] (hD : HasPropertyD G) : IsCyclic G := by
   classical
-  have ⟨e⟩ := ((Group.isNilpotent_of_finite_tfae (G := G)).out 0 4 rfl rfl).mp ‹_›
+  have ⟨e⟩ := ((Group.isNilpotent_of_finite_tfae (G := G)).out 1 5 rfl rfl).mp ‹_›
   let ι := (Nat.card G).primeFactors
   have hP_uniq : ∀ p : ι, Nonempty (Sylow p.1 G) := fun p => by
     have : Fact (p.1).Prime := ⟨Nat.prime_of_mem_primeFactors p.2⟩
@@ -407,7 +407,7 @@ theorem isCyclic_center_of_hasPropertyD {G : Type*} [Group G] [Finite G]
       subst hwz
       exact hw1
   have hnilpZ : Group.IsNilpotent (Subgroup.center G) :=
-    ((Group.isNilpotent_of_finite_tfae (G := Subgroup.center G)).out 2 0 rfl rfl).mp
+    ((Group.isNilpotent_of_finite_tfae (G := Subgroup.center G)).out 3 1 rfl rfl).mp
       fun H _ => Subgroup.normal_of_isMulCommutative H
   exact isCyclic_of_isNilpotent_hasPropertyD hDZ
 
