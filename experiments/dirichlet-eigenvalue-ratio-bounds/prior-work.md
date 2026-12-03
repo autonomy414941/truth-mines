@@ -41,6 +41,16 @@ The statements below were read in the TeX sources on arXiv.
   the membrane eigenvalues*, J. Differential Equations 250 (2011) 1575-1590.
 - Q. Wang and C. Xia, [arXiv:1810.09415](https://arxiv.org/abs/1810.09415), states the same
   bound of Chen and Zheng as `5.3507^-`.
+- Y. Li, Q. Tang and H. Zhang, *The Ashbaugh-Benguria reciprocal-gap conjecture for Dirichlet
+  eigenvalues*, [arXiv:2607.01135](https://arxiv.org/abs/2607.01135) (version 1, July 2026).
+  Theorem 1.1: "Let N >= 2. Then every bounded domain Omega in R^N satisfies"
+  `sum_{i=1}^N lambda_1/(lambda_{i+1} - lambda_1) >= N/(j_{nu+1,1}^2/j_{nu,1}^2 - 1)` with
+  `nu = (N - 2)/2`. Only the statement and the introduction were read, not the proof. The
+  introduction says that "the sum conjecture remains open in full generality" and that the
+  reciprocal-gap inequality "does not imply the stronger PPW sum conjecture". The paper states
+  no numerical bound for `lambda3/lambda1` or for the sum. In the plane the theorem gives a
+  bound for `lambda3/lambda1` when `lambda2/lambda1 > 1.77`, which the README compares with
+  the bound of this directory.
 
 ## Sources that were not read
 
@@ -57,6 +67,14 @@ The statements below were read in the TeX sources on arXiv.
   databases.
 - `tools/check_prior_art.py` with queries for the two ratios and the constants 5.3507 and
   3.83103: no arXiv hit; the OpenAlex and lefttosolve lookups failed that day.
+- A later lookup in the OpenAlex citation database, on 2026-12-03. It listed the works that
+  cite Chen and Zheng (29), Levitin and Yagudin (14), the published version of Wang and Xia
+  (8), the preprint of Li, Tang and Zhang (2), and, from 2012 on, two papers of Ashbaugh and
+  Benguria from 1993 (9 and 47). All titles were read, and the abstracts of the works from 2025
+  and 2026 whose titles concern ratios or sums of Dirichlet eigenvalues. The only one that
+  changes the comparison is the preprint of Li, Tang and Zhang above; the two searches before
+  it had missed it. The 1996 paper of Ashbaugh and
+  Benguria was not found in the database, so works that cite only that paper were not listed.
 
 ## Comparison
 
@@ -68,5 +86,7 @@ The statements below were read in the TeX sources on arXiv.
 Combining the bound 5.3507 for the sum with Yang's inequality gives about 3.770 for
 `lambda3/lambda1`; this combination was not found in the literature that was read.
 
-For `lambda2/lambda1 > 2.265` the published curve `G` is below the bound of this directory
-(floating point evaluation: 2.554 against 2.735 at 2.539). The README compares the two.
+For `lambda2/lambda1` above about 2.2475 the reciprocal-gap inequality is below the bound of
+this directory, and so is the curve `G` above about 2.265 (floating point evaluation at 2.5:
+2.580 and 2.596 against 2.771). The README compares the curves and gives the bound for the sum
+that follows when the reciprocal-gap inequality is used as well, 5.2549.

@@ -10,16 +10,23 @@ inequalities.
     (lambda2 + lambda3) / lambda1  <=  5400747/1024000  <  5.2742.
 
 The best published bounds that the search in [prior-work.md](prior-work.md) found are 3.83103
-(Ashbaugh and Benguria, 1996) and 5.3507 (Chen and Zheng, 2011). Combined with a published
-bound of Ashbaugh and Benguria for large `lambda2/lambda1`, the second bound drops to about
-5.256, but that combination is not certified here (see
-[the comparison](#comparison-with-the-published-curves)). The values conjectured or
+(Ashbaugh and Benguria, 1996) and 5.3507 (Chen and Zheng, 2011). The values conjectured or
 suspected to be optimal are much lower: 5.077 for the sum (the disk, conjecture of Payne, Pólya
 and Weinberger) and at least 35/11 = 3.1818 for the third ratio (a rectangle).
 
 The claim has not been peer reviewed. The proof uses two published theorems, stated in
 [the last step](#9-the-two-global-bounds); everything else is proved below and checked by
 `verify_cover.py` in exact rational arithmetic.
+
+**With a third theorem.** In 2026 Li, Tang and Zhang announced a proof of the reciprocal-gap
+inequality of Ashbaugh and Benguria ([arXiv:2607.01135](https://arxiv.org/abs/2607.01135)).
+For `lambda2/lambda1 >= 2.248` it bounds `lambda3/lambda1` better than the certificates of
+this directory do. If it is used there in their place, the second bound becomes
+
+    (lambda2 + lambda3) / lambda1  <=  1345251/256000  <  5.2549,
+
+and the first bound does not change. `verify_cover.py` prints these values too. The preprint
+was not checked here; the claim above does not depend on it.
 
 More precisely, write `x = lambda2/lambda1`. Each row of this table is an interval of `x`. For
 `x` in that interval, both ends included, the proof gives `lambda3/lambda1 < t(x)`, where `t`
@@ -56,6 +63,9 @@ It prints one line for each interval, then
     all 360 certificate pairs accepted
     lambda3/lambda1 <= 3775663/1024000 = 3.687171
     (lambda2 + lambda3)/lambda1 <= 5400747/1024000 = 5.274167
+    with the reciprocal-gap inequality for x >= 281/125 as a third cited theorem:
+    lambda3/lambda1 <= 3775663/1024000 = 3.687171
+    (lambda2 + lambda3)/lambda1 <= 1345251/256000 = 5.254887
 
 The check takes a few seconds, and it also runs under `python -O`: no check is an `assert`
 statement.
@@ -67,7 +77,7 @@ statement.
 It imports none of the other files. A different model (GPT, `gpt-6.2-sol`) wrote it while
 reviewing the proof: it derived the relations of step 3 again from the definitions, built the
 system in its own code, and checks the same certificate file. It ends with the same two
-fractions.
+fractions. It does not compute the two values with the third theorem.
 
 `python -m pytest` runs the tests; those in `test_moment_model.py` and
 `test_cell_certificate.py` need `numpy` and `scipy`, and the latter also `clarabel`.
@@ -293,32 +303,43 @@ The bound for `lambda3/lambda1` is the largest of Yang's value at 1.512 and the 
 the ends of the intervals. The bound for the sum is the largest of the corresponding values of
 `x + t`. Both maxima are computed by `verify_cover.bounds`.
 
+The third theorem, used only for the last two printed values, is the reciprocal-gap inequality
+in the plane: with `K = (j_{1,1}/j_{0,1})^2` and `y = lambda3/lambda1`,
+
+    1/(x - 1) + 1/(y - 1) >= 2/(K - 1).
+
+For `2(x - 1) > K - 1` it gives `y <= R(x) = 1 + (K - 1)(x - 1) / (2(x - 1) - (K - 1))`. Both
+`R(x)` and `x + R(x)` decrease in `x` as long as `x <= K`, which the theorem of Ashbaugh and
+Benguria guarantees, and `R` increases with `K`. `verify_cover.bounds_with_reciprocal_gap`
+therefore uses the certificates for `x <= 2.248` and the value of `R` at 2.248, computed with
+the upper bound for `K` from the Bessel series, for larger `x`.
+
 ## Comparison with the published curves
 
 Ashbaugh and Benguria gave upper bounds for `lambda3/lambda1` as a function of `x`. Levitin and
 Yagudin quote them as five curves, the best one changing with `x` (see
-[prior-work.md](prior-work.md)). The table compares them with `t(x)`. The published values in
-it are floating point evaluations of the quoted formulas, made for this comparison only; they
-are not part of the proof.
+[prior-work.md](prior-work.md)). For large `x` the reciprocal-gap inequality of 2026 is below
+all of them. The table compares the lowest of these earlier bounds with `t(x)`. The earlier
+values in it are floating point evaluations of the quoted formulas, made for this comparison
+only; they are not part of the proof.
 
-| x     | t(x) here | best published curve | published value |
-| :---- | :-------- | :------------------- | :-------------- |
-| 1.512 | 3.6872    | Yang                 | 3.6871          |
-| 1.6   | 3.6064    | Yang                 | 3.7916          |
-| 1.7   | 3.5178    | `H(x) - x`           | 3.7992          |
-| 1.8   | 3.4248    | `H(x) - x`           | 3.6707          |
-| 2     | 3.2377    | `H(x) - x`           | 3.4227          |
-| 2.2   | 3.0517    | `G(x)`               | 3.1792          |
-| 2.3   | 2.9580    | `G(x)`               | 2.9099          |
-| 2.4   | 2.8643    | `G(x)`               | 2.7275          |
-| 2.539 | 2.7352    | `G(x)`               | 2.5540          |
+| x     | t(x) here | lowest earlier bound | its value |
+| :---- | :-------- | :------------------- | :-------- |
+| 1.512 | 3.6872    | Yang                 | 3.6871    |
+| 1.6   | 3.6064    | Yang                 | 3.7916    |
+| 1.7   | 3.5178    | `H(x) - x`           | 3.7992    |
+| 1.8   | 3.4248    | `H(x) - x`           | 3.6707    |
+| 2     | 3.2377    | `H(x) - x`           | 3.4227    |
+| 2.2   | 3.0517    | reciprocal gap       | 3.1439    |
+| 2.3   | 2.9580    | reciprocal gap       | 2.8849    |
+| 2.4   | 2.8642    | reciprocal gap       | 2.7080    |
+| 2.5   | 2.7712    | reciprocal gap       | 2.5795    |
 
-So `t(x)` is the smaller bound for `1.512 < x < 2.265`, and the published curve `G(x)` is
-smaller for larger `x`. This does not change the bound 3.6872 for `lambda3/lambda1`, whose
-largest value is at `x = 1.512`. For the sum it means that the published curve helps: taking
-the smaller of `t(x)` and `G(x)` gives about 5.256 instead of 5.2742, with the largest value
-at the crossing near `x = 2.265`. That number is not certified here. It would need the bound
-`G` as a third cited theorem and a rigorous evaluation of its Bessel integrals.
+So `t(x)` is the lower bound for `1.5121 <= x <= 2.247`. Yang's bound is lower from 1.512 to
+about 1.51202, and the reciprocal-gap bound is lower from about 2.2475 on. The result of this
+directory is therefore the part of the curve between these two points. It lowers the bound for
+`lambda3/lambda1`, whose largest value moves from `x = 1.657` to `x = 1.512`, and the bound for
+the sum, whose largest value is now at the point where `t(x)` meets the reciprocal-gap bound.
 
 ## How the certificates are found
 
@@ -343,9 +364,10 @@ values of `x`. They are `(3/2, 3/4, 1/16)` up to `x = 1.6`, then `(7/5, 1, 1/4)`
 - The left end 1.512 is close to where Yang's bound and the bound of this method cross: at
   1.512 they are 3.68713 and 3.68717. A better bound near `x = 1.5` needs a relaxation that is
   stronger than both there.
-- The sum is largest at the right end, `x = 2.539`. There the relaxation is weak: equality
-  `x = 2.5387...` holds only for the disk, whose sum is about 5.077, and the published curve
-  `G(x)` is lower than `t(x)` for `x > 2.265` (see the comparison above).
+- The relaxation is weak at the right end: `x = 2.5387...` holds only for the disk, where
+  `lambda3/lambda1` is 2.5387, and the certificates give 2.7352 at 2.539. The reciprocal-gap
+  inequality is sharp there. This is why the certificates for `x > 2.248` add nothing once
+  that inequality is used.
 - The proof is for the plane. The relations of step 3 use two coordinates.
 - The claim rests on the two cited theorems and on the correctness of the checking code:
   `moment_model.py`, `exact_check.py` and `verify_cover.py`, about 500 lines together, or

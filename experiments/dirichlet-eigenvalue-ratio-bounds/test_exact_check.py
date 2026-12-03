@@ -9,7 +9,8 @@ import pytest
 
 from exact_check import Rejected, check_pair, is_positive_definite
 from moment_model import Model
-from verify_cover import X_END, bessel_ratio_is_below, bounds, check_interval, covers_box, load, rational, yang_upper
+from verify_cover import (X_END, bessel_ratio_upper, bounds, bounds_with_reciprocal_gap, check_interval,
+                          covers_box, load, rational, reciprocal_gap_upper, yang_upper)
 
 HERE = Path(__file__).parent
 
@@ -88,10 +89,16 @@ def test_rational_reads_fraction_strings_and_rejects_json_numbers():
             rational(value)
 
 
-def test_bessel_check_accepts_the_end_of_the_range_and_rejects_a_smaller_one():
-    bessel_ratio_is_below(X_END)
+def test_bessel_ratio_upper_is_between_the_constant_and_the_end_of_the_range():
+    assert Fr(25387, 10000) < bessel_ratio_upper() < X_END
+
+
+def test_reciprocal_gap_bound_is_the_ball_value_at_the_ball_and_rejects_small_x():
+    k = Fr(5, 2)
+    assert reciprocal_gap_upper(k, k) == k
+    assert reciprocal_gap_upper(Fr(2), k) == 4
     with pytest.raises(Rejected):
-        bessel_ratio_is_below(Fr(2538, 1000))
+        reciprocal_gap_upper(Fr(7, 4), k)
 
 
 def test_cells_of_a_shipped_interval_cover_the_parameter_box(intervals):
@@ -128,7 +135,14 @@ def test_bounds_takes_the_largest_value_over_the_intervals_and_the_yang_range():
 
 def test_certificate_file_proves_the_stated_bounds(intervals):
     rows = [check_interval(interval) for interval in intervals]
-    third, total = bounds(rows)
     assert rows[0][0] == Fr(1512, 1000)
-    assert third < Fr(3688, 1000)
-    assert total < Fr(5275, 1000)
+    assert bounds(rows) == (Fr(3775663, 1024000), Fr(5400747, 1024000))
+
+
+def test_reciprocal_gap_lowers_the_sum_bound_and_keeps_the_other(intervals):
+    rows = [check_interval(interval) for interval in intervals]
+    assert bounds_with_reciprocal_gap(rows) == (Fr(3775663, 1024000), Fr(1345251, 256000))
+    third, total = bounds_with_reciprocal_gap(rows, Fr(23, 10))
+    assert third == Fr(3775663, 1024000) and Fr(1345251, 256000) < total < Fr(5400747, 1024000)
+    with pytest.raises(Rejected):
+        bounds_with_reciprocal_gap(rows, Fr(3))

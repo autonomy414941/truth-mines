@@ -29,6 +29,7 @@ from moment_model import Model
 RATIONAL = re.compile(r'-?[0-9]+(/[0-9]+)?')
 
 X_END = Fr(2539, 1000)      # above the Ashbaugh-Benguria bound 2.5387... for lambda2/lambda1
+X_SPLIT = Fr(2248, 1000)    # from here on the reciprocal-gap inequality is the better bound
 
 
 def rational(text):
@@ -128,15 +129,15 @@ def bessel_partial_sum(order, point, last):
     return sum((-y) ** k / (math.factorial(k) * math.factorial(k + order)) for k in range(last + 1))
 
 
-def bessel_ratio_is_below(x_end):
-    """Check (j_{1,1}/j_{0,1})^2 < x_end, for the first positive zeros of J_0 and J_1."""
+def bessel_ratio_upper():
+    """A rational number above (j_{1,1}/j_{0,1})^2, for the first positive zeros of J_0 and J_1."""
     lo, hi = Fr(24048, 10000), Fr(38318, 10000)
     # J_1 > 0 on (0, lo], by the first two terms of its series, so J_0 decreases there from 1;
     # J_0(lo) > 0 then gives j_{0,1} > lo
     require((lo / 2) ** 2 < 2 and bessel_partial_sum(0, lo, 11) > 0, 'j_{0,1} > 2.4048 not shown')
     # J_1 > 0 near 0 and J_1(hi) < 0 give j_{1,1} < hi
     require(bessel_partial_sum(1, hi, 12) < 0, 'j_{1,1} < 3.8318 not shown')
-    require((hi / lo) ** 2 < x_end, 'X_END is not above the Ashbaugh-Benguria constant')
+    return (hi / lo) ** 2
 
 
 def bounds(rows):
@@ -147,7 +148,7 @@ def bounds(rows):
     for a, b in zip(rows, rows[1:]):
         require(a[1] == b[0], 'intervals are not adjacent')
     require(rows[-1][1] >= X_END, 'the intervals stop before X_END')
-    bessel_ratio_is_below(X_END)
+    require(bessel_ratio_upper() < X_END, 'X_END is not above the Ashbaugh-Benguria constant')
     x_start = rows[0][0]
     # Yang's bound and its sum with x increase on [1, 2]
     require(1 < x_start <= 2, 'the first interval must start in (1, 2]')
@@ -155,6 +156,38 @@ def bounds(rows):
     third = max([yang] + [max(r[2], r[3]) for r in rows])
     total = max([x_start + yang] + [max(r[0] + r[2], r[1] + r[3]) for r in rows])
     return third, total
+
+
+def reciprocal_gap_upper(x, k):
+    """The bound y <= 1 + (k - 1)(x - 1) / (2(x - 1) - (k - 1)) that follows from
+    1/(x - 1) + 1/(y - 1) >= 2/(K - 1) when K <= k; the right side increases with k."""
+    require(2 * (x - 1) > k - 1, 'the reciprocal-gap inequality gives no bound at this x')
+    return 1 + (k - 1) * (x - 1) / (2 * (x - 1) - (k - 1))
+
+
+def bounds_with_reciprocal_gap(rows, split=X_SPLIT):
+    """The two bounds when, for x >= split, the certificates are replaced by the reciprocal-gap
+    inequality (Li, Tang, Zhang, arXiv:2607.01135).  With K = (j_{1,1}/j_{0,1})^2 >= x, that
+    bound for y and its sum with x both decrease in x on [split, K]: the derivative of the sum
+    is 1 - ((K - 1)/(2(x - 1) - (K - 1)))^2 <= 0 for x <= K.  So their values at `split` bound
+    them from there on."""
+    bounds(rows)
+    rows = sorted(rows)
+    x_start = rows[0][0]
+    require(x_start <= split <= rows[-1][1], 'the split point is outside the intervals')
+    k = bessel_ratio_upper()
+    gap = reciprocal_gap_upper(split, k)
+    yang = yang_upper(x_start)
+    third, total = [yang, gap], [x_start + yang, split + gap]
+    for x_lo, x_hi, t_lo, t_hi, _ in rows:
+        if x_lo >= split:
+            continue
+        if x_hi > split:
+            t_hi = t_lo + (split - x_lo) / (x_hi - x_lo) * (t_hi - t_lo)
+            x_hi = split
+        third += [t_lo, t_hi]
+        total += [x_lo + t_lo, x_hi + t_hi]
+    return max(third), max(total)
 
 
 if __name__ == '__main__':
@@ -171,3 +204,7 @@ if __name__ == '__main__':
     print('all %d certificate pairs accepted' % sum(r[4] for r in rows))
     print('lambda3/lambda1 <= %s = %.6f' % (third, float(third)))
     print('(lambda2 + lambda3)/lambda1 <= %s = %.6f' % (total, float(total)))
+    third_gap, total_gap = bounds_with_reciprocal_gap(rows)
+    print('with the reciprocal-gap inequality for x >= %s as a third cited theorem:' % X_SPLIT)
+    print('lambda3/lambda1 <= %s = %.6f' % (third_gap, float(third_gap)))
+    print('(lambda2 + lambda3)/lambda1 <= %s = %.6f' % (total_gap, float(total_gap)))
