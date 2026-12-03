@@ -8,6 +8,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 import urllib.parse
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -97,6 +98,13 @@ _OMNIBUS_CLAIM_WORD_RE = re.compile(
 )
 _OMNIBUS_TITLE_RE = re.compile(
     r"\b(?:(?:all\s+)?(?:seven|7|six|6)\s+millennium|totality\s+theorem|theory\s+of\s+everything)\b",
+    re.I,
+)
+_ERDOS_SLUG_NUM_RE = re.compile(r"\berdos[-_]?(\d{1,4})\b", re.I)
+_ERDOS_TITLE_NUM_RE = re.compile(r"\berdos\s+problems?\s*(?:#\s*)?(\d{1,4})\b", re.I)
+_ERDOS_HIT_SPAN_RE = re.compile(
+    r"\berdos(?:\s+problems?)?\s*#\s*\d{1,4}(?:\s*(?:,|and|&|/)\s*#?\s*\d{1,4})*"
+    r"|\berdos\s+problems?\s+\d{1,4}(?:\s*(?:,|and|&|/)\s*#?\s*\d{1,4})*",
     re.I,
 )
 
@@ -480,6 +488,43 @@ def is_omnibus_noise_hit(hit: DriftHit) -> bool:
     return bool(_OMNIBUS_TITLE_RE.search(title))
 
 
+def _fold_ascii(text: str) -> str:
+    nfkd = unicodedata.normalize("NFKD", _clean_text(text))
+    return "".join(ch for ch in nfkd if not unicodedata.combining(ch)).lower()
+
+
+def _entry_erdos_numbers(entry: CuratedProblem) -> frozenset[str]:
+    nums: set[str] = set()
+    for token in (entry.id, *entry.aliases):
+        for match in _ERDOS_SLUG_NUM_RE.finditer(_fold_ascii(token)):
+            nums.add(str(int(match.group(1))))
+    for match in _ERDOS_TITLE_NUM_RE.finditer(_fold_ascii(entry.title)):
+        nums.add(str(int(match.group(1))))
+    return frozenset(nums)
+
+
+def _hit_erdos_numbers(title: str) -> frozenset[str]:
+    folded = _fold_ascii(title)
+    if "erdos" not in folded:
+        return frozenset()
+    nums: set[str] = set()
+    for span in _ERDOS_HIT_SPAN_RE.finditer(folded):
+        for num in re.findall(r"\b\d{1,4}\b", span.group(0)):
+            nums.add(str(int(num)))
+    return frozenset(nums)
+
+
+def is_mismatched_erdos_number_hit(hit: DriftHit, entry: CuratedProblem) -> bool:
+    """Return True when a hit names only different Erdos problem number(s) than the entry."""
+    if hit.venue == "flips":
+        return False
+    target_nums = _entry_erdos_numbers(entry)
+    if not target_nums:
+        return False
+    hit_nums = _hit_erdos_numbers(hit.title)
+    return bool(hit_nums) and target_nums.isdisjoint(hit_nums)
+
+
 def _is_self_hit(hit: DriftHit, primary_source_url: str) -> bool:
     hit_urls = (hit.url,) + hit.extra_urls
     if any(is_self_repo_url(u) for u in hit_urls):
@@ -720,6 +765,8 @@ def _filter_and_dedupe_hits(hits: Sequence[DriftHit], entry: CuratedProblem) -> 
             continue
         if is_omnibus_noise_hit(hit):
             continue
+        if is_mismatched_erdos_number_hit(hit, entry):
+            continue
         if not hit.bypass_date_gate:
             date_str = _valid_iso_date_prefix(hit.date)
             if not date_str or date_str <= entry.evidence_date:
@@ -926,6 +973,9 @@ def check_curated_drift(
         prior_was_evicted = bool(prior_note) and (valid_prior_hit is None) and (
             prior_hit is not None
             or is_omnibus_noise_hit(DriftHit(venue="prior", title=prior_note, url="", date=""))
+            or is_mismatched_erdos_number_hit(
+                DriftHit(venue="prior", title=prior_note, url="", date=""), entry
+            )
         )
 
         if not run_live:

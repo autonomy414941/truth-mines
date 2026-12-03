@@ -519,6 +519,100 @@ class UnifiedProblemsAndDriftTests(unittest.TestCase):
             self.assertFalse(frontiers.is_self_repo_url("https://doi.org/10.5281/zenodo.247542301"))
             self.assertFalse(frontiers.is_self_repo_url("https://github.com/other/repo"))
 
+    def test_drift_filters_mismatched_erdos_problem_numbers_live_and_offline(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "curated.csv"
+            _write_curated(
+                path,
+                [
+                    _sample_curated_row(
+                        id="erdos-530-sidon-subset",
+                        title="Erdos Problem #530 (Largest Sidon Subset of an Arbitrary N-Set)",
+                        field="math.CO",
+                        tier="frontier",
+                        status="open",
+                        evidence_date="2026-11-25",
+                        source_url="https://doi.org/10.5281/zenodo.24528338",
+                        watch_query='"Erdos Problem 530" Sidon',
+                        aliases="erdos-530",
+                    ),
+                ],
+            )
+            entries = frontiers.load_curated_problems(path)
+            now = datetime.datetime(2026, 12, 3, 12, 0, tzinfo=datetime.timezone.utc)
+            wrong_num_note = (
+                "2026-11-26: A short proof that f(18)=11, f(20)=12 and f(22)=13 in "
+                "Erdős Problem #757 [https://doi.org/10.5281/zenodo.24571312]"
+            )
+
+            def fake_live_wrong_only(_query, _since):
+                return [
+                    frontiers.DriftHit(
+                        "zenodo",
+                        "A short proof that f(18)=11, f(20)=12 and f(22)=13 in Erdős Problem #757",
+                        "https://doi.org/10.5281/zenodo.24571312",
+                        "2026-11-26",
+                    ),
+                    frontiers.DriftHit(
+                        "zenodo",
+                        "Notes on Erdős #757 and #758",
+                        "https://doi.org/10.5281/zenodo.99999999",
+                        "2026-11-27",
+                    ),
+                ]
+
+            live_filtered = frontiers.check_curated_drift(
+                entries, run_live=True, zenodo_fetcher=fake_live_wrong_only, now=now
+            )
+            self.assertEqual(live_filtered["erdos-530-sidon-subset"]["drift"], "current")
+            self.assertEqual(live_filtered["erdos-530-sidon-subset"]["drift_hits"], "0")
+
+            def fake_live_matching(_query, _since):
+                return [
+                    frontiers.DriftHit(
+                        "zenodo",
+                        "A short proof in Erdős Problem #757",
+                        "https://doi.org/10.5281/zenodo.24571312",
+                        "2026-11-26",
+                    ),
+                    frontiers.DriftHit(
+                        "zenodo",
+                        "Disproof of Erdős Problem #530 Part (ii)",
+                        "https://doi.org/10.5281/zenodo.88888888",
+                        "2026-12-01",
+                    ),
+                    frontiers.DriftHit(
+                        "arxiv",
+                        "Largest Sidon subsets in arbitrary real sets",
+                        "https://arxiv.org/abs/2612.00001",
+                        "2026-11-29",
+                    ),
+                ]
+
+            live_kept = frontiers.check_curated_drift(
+                entries, run_live=True, zenodo_fetcher=fake_live_matching, now=now
+            )
+            self.assertEqual(live_kept["erdos-530-sidon-subset"]["drift"], "moved")
+            self.assertEqual(live_kept["erdos-530-sidon-subset"]["drift_hits"], "2")
+            self.assertIn("530", live_kept["erdos-530-sidon-subset"]["drift_note"])
+
+            prior_rows = [
+                {
+                    "id": "erdos-530-sidon-subset",
+                    "drift": "moved",
+                    "drift_hits": "2",
+                    "drift_checked_at": "2026-12-02T14:37:35Z",
+                    "drift_note": wrong_num_note,
+                }
+            ]
+            offline = frontiers.check_curated_drift(
+                entries, run_live=False, previous_problems=prior_rows, now=now
+            )
+            self.assertEqual(
+                offline["erdos-530-sidon-subset"],
+                {"drift": "unchecked", "drift_hits": "0", "drift_checked_at": "", "drift_note": ""},
+            )
+
     def test_compute_catalog_local_drift_handles_settled_flips_mentions_and_coverage(self):
         catalog_rows = [
             {

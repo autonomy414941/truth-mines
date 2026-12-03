@@ -59,7 +59,12 @@ and discussion sites to check what the search missed.
 
 Record the date, exact claim, sources inspected, matching result scopes, and
 coverage gaps beside the question. See the [Robertson graph check](prior-work/robertson-graph.md)
-for an example. Repeat the search before announcing a
+and the [orthoplex soft-packing check](prior-work/orthoplex-soft-packing.md)
+for examples. When an exploratory attempt stops without a new record, drop the
+temporary branch and record only durable primary-source findings and verified
+obstructions in `mining/prior-work/<problem-slug>.md` (matching the
+`frontier-map/curated.csv` id when present), keeping future retries free of
+broken code while avoiding repeated dead ends. Repeat the search before announcing a
 result. Zero matching hits establish only what was found in the checked
 sources. An external result can change where to spend effort, while the local
 proof status comes from Lean.
