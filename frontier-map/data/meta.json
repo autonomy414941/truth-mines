@@ -413,6 +413,48 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "buckling-plate-eigenvalue-ratios-all-dimensions:buckling-d3": {
+        "checked_results": [
+          {
+            "case": "buckling-plate-eigenvalue-ratios-all-dimensions:buckling-d3",
+            "check": "certificate:TruthMines/BucklingPlateRatio/AllDimensions.lean@a1f6550285954073dd2423c8983ffd53067db2bf#eddde22b6dcf3badf6743bcd2aeaa4d203a0872c71d8de0ee76c3205fb880f14",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "buckling-plate-eigenvalue-ratios-all-dimensions:buckling-d3:upper-1873/1000",
+            "locator": "Theorem 1 (lines 5-8) and Lean theorem bucklingExcess_three_lt",
+            "quantity": "sup Lambda_2(Omega)/Lambda_1(Omega) for the buckling problem in R^3 (instance of all-n Theorem 1)",
+            "quote": "Λ₂/Λ₁ ≤ 1 + 4(n + 4)² / ((n + 2)(√(n(n + 2)) + 2√2)²)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/a1f6550285954073dd2423c8983ffd53067db2bf/experiments/buckling-plate-ratio-all-dimensions/README.md",
+            "type": "result",
+            "value": "1873/1000"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "buckling-plate-eigenvalue-ratios-all-dimensions:plate-d3": {
+        "checked_results": [
+          {
+            "case": "buckling-plate-eigenvalue-ratios-all-dimensions:plate-d3",
+            "check": "certificate:TruthMines/BucklingPlateRatio/AllDimensions.lean@a1f6550285954073dd2423c8983ffd53067db2bf#eddde22b6dcf3badf6743bcd2aeaa4d203a0872c71d8de0ee76c3205fb880f14",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "buckling-plate-eigenvalue-ratios-all-dimensions:plate-d3:upper-427/107",
+            "locator": "Theorem 2 (lines 10-12) and Lean theorem plateBound_three",
+            "quantity": "sup Gamma_2(Omega)/Gamma_1(Omega) for the clamped plate in R^3 (instance of all-n Theorem 2)",
+            "quote": "Γ₂/Γ₁ ≤ 1 + 64(n + 2) / (8n² + 12n − 1).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/a1f6550285954073dd2423c8983ffd53067db2bf/experiments/buckling-plate-ratio-all-dimensions/README.md",
+            "type": "result",
+            "value": "427/107"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "chromatic-number-of-r4:unit-distance-avoiding-density": {
         "checked_results": [
           {
@@ -1105,7 +1147,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-03T22:02:50Z",
+  "generated_at": "2026-12-03T22:15:50Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -5913,16 +5955,16 @@
       "active": 1121,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 206,
+      "ours": 207,
       "quiet": 3538
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 542,
+    "curated": 543,
     "curated_status": {
-      "bounded": 151,
+      "bounded": 152,
       "claimed": 88,
       "open": 228,
       "settled": 75
@@ -5930,14 +5972,14 @@
     "drift": {
       "current": 1077,
       "moved": 397,
-      "unchecked": 3435
+      "unchecked": 3436
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 542,
+      "curated": 543,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -5946,13 +5988,13 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 232,
+      "truth_mines": 233,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4909,
+    "problems": 4910,
     "status": {
-      "bounded": 152,
+      "bounded": 153,
       "claimed": 195,
       "open": 3575,
       "settled": 987
@@ -5960,7 +6002,7 @@
     "tier": {
       "catalog": 4367,
       "frontier": 289,
-      "landmark": 210,
+      "landmark": 211,
       "millennium": 6,
       "watch": 37
     },
@@ -5968,7 +6010,7 @@
     "truth_mines_questions": 174,
     "truth_mines_settled": 120,
     "verification": {
-      "certificate": 105,
+      "certificate": 106,
       "lean": 447,
       "none": 3460,
       "paper": 885,
