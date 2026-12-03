@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Independent verifier for the audit in audit.md.
 
-Subject: a hypothetical real Hadamard matrix H of order n = 2396 = 4 * 599 and a
+Subject: a real Hadamard matrix H of order n = 2396 = 4 * 599 and a
 cyclic subgroup P of order 599 of Aut(H), where Aut(H) is the group of pairs
 (A, B) of signed permutation matrices with A H = H B.
 
 Standard library only (Python >= 3.8).  Written from first principles without
-access to the requester's code or data.
+access to the primary implementation or its data files.
 
 Sections (each maps to a claim in audit.md):
   arith  arithmetic primitives and controls (Jacobi odd four-squares count)

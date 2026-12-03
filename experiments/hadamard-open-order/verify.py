@@ -61,6 +61,12 @@ def normalizers():
                      if ell != 2 and row_witness(p, ell) is not None]
         if not survivors:
             restricted.append(order)
+    expected_restricted = [
+        2876, 3452, 3788, 4076, 4748, 5036, 5132, 5276, 5468, 5708, 5756,
+        5948, 6236, 6476, 7628, 7916, 8108, 8156, 8252, 8396, 8828, 9836,
+    ]
+    if eligible != 38 or restricted != expected_restricted:
+        raise ValueError("prime-family count or obstructed-order set differs from the checked catalogue")
     print(f"{eligible} orders in the prime family, {len(restricted)} with image at most two")
     print(*restricted)
 
