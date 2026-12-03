@@ -1,0 +1,54 @@
+We could use values that have been computed earlier.11
+We could use values that have been computed earlier.
+completed 11 in Thu 3 Dec 2026 23:24:41
+We begin the computation of the SRW-integrals atNoBreak Thu 3 Dec 2026 23:24:41
+COEF d=11 s=i {Xi, Absolut} = 0.0171048
+COEF d=11 s=i {XiIota, Absolut} = 0.00358294
+COEF d=11 s=i {Xi, Even} = 0.00676548
+COEF d=11 s=i {Xi, Odd} = 0.0103393
+COEF d=11 s=i {Xi, EvenTail} = 0.00082589
+COEF d=11 s=i {Xi, OddTail} = 0.0000483128
+COEF d=11 s=i {Pi, alpha, 0} = 0.0026665739209118998
+COEF d=11 s=i {Psi, lower, 0} = 0.0046708071823744386
+COEF d=11 s=o {Xi, Absolut} = 0.0197655
+COEF d=11 s=o {XiIota, Absolut} = 0.00392336
+COEF d=11 s=o {Xi, Even} = 0.00780181
+COEF d=11 s=o {Xi, Odd} = 0.0119637
+COEF d=11 s=o {Xi, EvenTail} = 0.00126003
+COEF d=11 s=o {Xi, OddTail} = 0.0000909727
+COEF d=11 s=o {Pi, alpha, 0} = 0.00285341
+COEF d=11 s=o {Psi, lower, 0} = 0.00466469
+BETA d=11 s=i {CPhi, Lower} = 0.99703
+BETA d=11 s=i {CPhi, Upper} = 1.
+BETA d=11 s=i {af, Lower} = 1.04403
+BETA d=11 s=i {af, Upper} = 1.05817
+BETA d=11 s=i {ap} = 0.00093734
+BETA d=11 s=i {PiHat} = 0.00275939
+BETA d=11 s=i {PsiHat} = 0.00522623
+BETA d=11 s=i {Rf} = 0.0264346
+BETA d=11 s=i {Rp} = 0.0121326
+BETA d=11 s=i {Rp, Delta} = 0.0187415
+BETA d=11 s=i {Rf, abs, Delta} = 0.0569305
+BETA d=11 s=i {Rf, Lower, Delta} = -0.0319503
+BETA d=11 s=o {CPhi, Lower} = 0.996863
+BETA d=11 s=o {CPhi, Upper} = 1.
+BETA d=11 s=o {af, Lower} = 1.04365
+BETA d=11 s=o {af, Upper} = 1.05819
+BETA d=11 s=o {ap} = 0.00103949
+BETA d=11 s=o {PiHat} = 0.0029881
+BETA d=11 s=o {PsiHat} = 0.00678912
+BETA d=11 s=o {Rf} = 0.0303838
+BETA d=11 s=o {Rp} = 0.0145995
+BETA d=11 s=o {Rp, Delta} = 0.0312639
+BETA d=11 s=o {Rf, abs, Delta} = 0.0935367
+BETA d=11 s=o {Rf, Lower, Delta} = -0.0528848
+RESULT d=11 success=False
+assumed  Gamma1=1.01306 Gamma2=1.07513 Gamma3=1 cmu=1.00297
+concluded f1(i)=1.01127 f2(i)=1.05103 f3(i)=0.765595
+concluded f1(o)=1.01317 f2(o)=1.07636 f3(o)=1.01838
+tech i={True, True, True} o={True, True, True}
+f3 parts i={0.0038820465732097332, 0.050605859912977898, 0.075662517841107933, 0.027466460781128983, 0.017676796096103188, 0.0092101352494103864}
+f3 parts o={0.00865263, 0.067315, 0.10769, 0.0532289, 0.0400868, 0.021798}
+f3 assumed={0.008714, 0.0661, 0.108, 0.05352, 0.0404, 0.022}
+mubOverMu o=1.00297
+series margins i={0.940198, 0.941228, 0.92977705946822279} o={0.925931, 0.92753, 0.919464}

@@ -1,0 +1,12 @@
+We could use values that have been computed earlier.10
+We could use values that have been computed earlier.
+completed 10 in Thu 3 Dec 2026 23:24:44
+We begin the computation of the SRW-integrals atNoBreak Thu 3 Dec 2026 23:24:44
+GRID base C0={0.0225482, 0.136161, 0.227089, 0.104799, 0.0838781, 0.0499} G1START=1.02163 CMUSTART=1.0038
+SCAN d=10 G2=1.15 t=0.5 G1=1.02735 ratios(f1,f2,f3,mu)={1.00039, 1.02853, 3.2241, 1.00001} f3parts={2.85894, 3.1644, 3.2241, 3.07182, 2.87008, 2.88128} tech={True, True}
+SCAN d=10 G2=1.15 t=0.75 G1=1.02735 ratios(f1,f2,f3,mu)={1.00039, 1.07305, 2.97906, 1.00001} f3parts={2.48421, 2.96645, 2.97906, 2.77287, 2.49966, 2.51493} tech={True, True}
+SCAN d=10 G2=1.15 t=1 G1=1.02735 ratios(f1,f2,f3,mu)={1.00039, 1.1216, 2.95717, 1.00001} f3parts={2.3567, 2.95717, 2.93718, 2.69449, 2.375, 2.39239} tech={True, True}
+SCAN d=10 G2=1.15 t=1.25 G1=1.02735 ratios(f1,f2,f3,mu)={1.00039, 1.17475, 3.03732, 1.00001} f3parts={2.338, 3.03732, 2.98936, 2.7158, 2.35865, 2.37736} tech={True, True}
+SCAN d=10 G2=1.15 t=1.5 G1=1.02735 ratios(f1,f2,f3,mu)={1.00039, 1.23319, 3.17678, 1.00001} f3parts={2.38416, 3.17678, 3.10199, 2.79898, 2.40702, 2.42659} tech={True, True}
+SCAN d=10 G2=1.15 t=2 G1=1.02735 ratios(f1,f2,f3,mu)={1.00039, 1.36943, 3.60419, 1.00001} f3parts={2.61682, 3.60419, 3.47285, 3.10753, 2.64422, 2.66465} tech={True, True}
+SCAN d=10 G2=1.15 t=3 G1=1.02735 ratios(f1,f2,f3,mu)={1.00039, 1.75786, 5.19881, 1.00001} f3parts={3.67804, 5.19881, 4.91386, 4.3736, 3.71763, 3.73617} tech={True, True}
