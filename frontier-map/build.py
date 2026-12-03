@@ -18,6 +18,7 @@ Outputs:
 import argparse
 import collections
 import csv
+import dataclasses
 import datetime
 import http.client
 import json
@@ -188,24 +189,276 @@ COLLECTION_DESCRIPTIONS = {
     "Conjectures of Luc Gillibert": "Graph-theoretic conjectures maintained by Luc Gillibert",
     "Graph labeling conjectures": "Open conjectures in graph labeling",
 }
-CURATED_TRUTH_MINES_PATHS = {
-    "alpern-rendezvous-line": "TruthMines/AlpernRendezvous",
-    "based-simplices-r4-realization": "experiments/neighbourly-simplices",
-    "chromatic-number-of-r3": "experiments/unit-distance-density",
-    "green-21-rado-three-variable": "TruthMines/RadoBoundedness",
-    "kalai-meagher-triangulations": "experiments/ear-intersecting-triangulations",
-    "krzyz-conjecture": "TruthMines/KrzyzUniformBound",
-    "kuperberg-quadrilateral-conjecture": "TruthMines/KuperbergQuadrilateral",
-    "lefschetz-matrix-determinant-degree": "TruthMines/LefschetzMatrixDeterminantDegree",
-    "mcmullen-projective-convex": "experiments/mcmullen-complete-cells",
-    "neighbourly-four-simplices-s4": "experiments/neighbourly-simplices",
-    "opaque-forest-problem": "TruthMines/OpaqueSets",
-    "pemantle-kahn-winkler-forests": "experiments/uniform-connected-subgraphs",
-    "rado-unit-disk-covering": "TruthMines/RadoLatticeCovering",
-    "sheehan-uniquely-hamiltonian": "experiments/sheehan-cycle-exchanges",
-    "stochastic-voting-acyclicity": "TruthMines/StochasticVotingAcyclicity",
-    "transfer-krull-semirings": "TruthMines/TransferKrullPositiveSemirings",
-}
+_EXPERIMENT_REPO_PATH_RE = re.compile(r"(?<![A-Za-z0-9_.-])(TruthMines|experiments)/([A-Za-z0-9_-]+)")
+_EXPERIMENT_VERIFIER_EXTS = frozenset({".py", ".c", ".cpp", ".rs", ".sh", ".lean"})
+_EXPERIMENT_SUMMARY_LIMIT = 240
+
+
+@dataclasses.dataclass(frozen=True)
+class DiscoveredExperiment:
+    slug: str
+    rel_path: str
+    title: str
+    summary: str
+    field: str
+    has_readme: bool
+    has_verifier: bool
+    companion_lean_path: str
+
+
+def _normalize_repo_token(name):
+    return re.sub(r"[^a-z0-9]+", "", str(name or "").lower())
+
+
+def _clean_markdown_inline(text):
+    cleaned = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", str(text or ""))
+    cleaned = re.sub(r"\[([^\]]+)\]\[[^\]]*\]", r"\1", cleaned)
+    cleaned = re.sub(r"`([^`]*)`", r"\1", cleaned)
+    cleaned = re.sub(r"\*\*([^*]+)\*\*", r"\1", cleaned)
+    cleaned = re.sub(r"\*([^*]+)\*", r"\1", cleaned)
+    cleaned = cleaned.replace(r"\(", "").replace(r"\)", "").replace(r"\[", "").replace(r"\]", "")
+    cleaned = cleaned.replace("$$", "").replace("$", "")
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def _parse_experiment_readme(readme_path, slug):
+    fallback_title = slug.replace("-", " ").title()
+    if not readme_path.is_file():
+        return fallback_title, "", False
+    lines = readme_path.read_text(encoding="utf-8", errors="replace").splitlines()
+    title = ""
+    title_idx = -1
+    for idx, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith("# "):
+            title = _clean_markdown_inline(stripped[2:].strip())
+            title_idx = idx
+            break
+    if not title:
+        title = fallback_title
+
+    para_lines = []
+    in_code = False
+    in_math = False
+    start = title_idx + 1 if title_idx >= 0 else 0
+    end_idx = len(lines)
+    for offset, line in enumerate(lines[start:], start=start):
+        s = line.strip()
+        if s.startswith("```"):
+            in_code = not in_code
+            if para_lines:
+                end_idx = offset
+                break
+            continue
+        if in_code:
+            continue
+        if s in ("$$", r"\[", r"\]"):
+            if s == r"\[":
+                in_math = True
+            elif s == r"\]":
+                in_math = False
+            else:
+                in_math = not in_math
+            if para_lines:
+                end_idx = offset
+                break
+            continue
+        if in_math:
+            continue
+        if not s:
+            if para_lines:
+                end_idx = offset
+                break
+            continue
+        if (
+            s.startswith("#")
+            or s.startswith("|")
+            or s.startswith("![")
+            or s.startswith("[![")
+            or re.match(r"^[-*_]{3,}$", s)
+            or re.match(r"^\[[^\]]+\]:\s", s)
+        ):
+            if para_lines:
+                end_idx = offset
+                break
+            continue
+        if not para_lines and (s.startswith(("- ", "* ", "+ ")) or re.match(r"^\d+\.\s", s)):
+            continue
+        para_lines.append(s)
+
+    summary = _clean_markdown_inline(" ".join(para_lines))
+    if summary and summary[-1] not in ".!?":
+        probe = end_idx
+        while probe < len(lines) and not lines[probe].strip():
+            probe += 1
+        if probe < len(lines) and lines[probe].strip() in ("$$", r"\["):
+            closer = r"\]" if lines[probe].strip() == r"\[" else "$$"
+            math_lines = []
+            for mline in lines[probe + 1:]:
+                ms = mline.strip()
+                if ms == closer:
+                    break
+                if ms:
+                    math_lines.append(ms)
+            if math_lines:
+                math_text = _clean_markdown_inline(" ".join(math_lines))
+                if math_text:
+                    summary = f"{summary} {math_text}"
+
+    if len(summary) > _EXPERIMENT_SUMMARY_LIMIT:
+        cut = summary[: _EXPERIMENT_SUMMARY_LIMIT - 3].rsplit(" ", 1)[0].rstrip(".,;:")
+        summary = f"{cut}..." if cut else summary[: _EXPERIMENT_SUMMARY_LIMIT - 3] + "..."
+    return title, summary, True
+
+
+def _is_verifier_filename(filename):
+    lower = filename.lower()
+    suffix = Path(lower).suffix
+    if suffix == ".lean":
+        return True
+    if lower.startswith("verify") and suffix in _EXPERIMENT_VERIFIER_EXTS:
+        return True
+    if lower == "check.py" or (lower.startswith("check_") and suffix == ".py"):
+        return True
+    if lower.startswith("test_") and suffix == ".py":
+        return True
+    if "cert" in lower and suffix != ".md":
+        return True
+    return False
+
+
+def _experiment_has_verifier(exp_dir):
+    for child in sorted(exp_dir.iterdir()):
+        if child.name.startswith("."):
+            continue
+        if child.is_file():
+            if _is_verifier_filename(child.name):
+                return True
+        elif child.is_dir():
+            for nested in sorted(child.iterdir()):
+                if nested.name.startswith("."):
+                    continue
+                if nested.is_file() and _is_verifier_filename(nested.name):
+                    return True
+    return False
+
+
+def _build_truth_mines_companion_index(root):
+    tm_root = Path(root) / "TruthMines"
+    if not tm_root.is_dir():
+        return {}, {}
+    dir_by_norm = {}
+    stem_candidates = collections.defaultdict(set)
+    for entry in sorted(tm_root.iterdir()):
+        if not entry.is_dir() or entry.name.startswith("."):
+            continue
+        rel_dir = f"TruthMines/{entry.name}"
+        norm = _normalize_repo_token(entry.name)
+        if norm:
+            dir_by_norm.setdefault(norm, rel_dir)
+        for lean_file in sorted(entry.glob("*.lean")):
+            stem_norm = _normalize_repo_token(lean_file.stem)
+            if len(stem_norm) >= 8:
+                stem_candidates[stem_norm].add(rel_dir)
+    unique_stem_by_norm = {
+        norm: next(iter(dirs))
+        for norm, dirs in stem_candidates.items()
+        if len(dirs) == 1
+    }
+    return dir_by_norm, unique_stem_by_norm
+
+
+def _match_companion_lean_path(slug, dir_by_norm, unique_stem_by_norm):
+    exp_norm = _normalize_repo_token(slug)
+    if not exp_norm:
+        return ""
+    if exp_norm in dir_by_norm:
+        return dir_by_norm[exp_norm]
+    prefix_matches = [
+        (len(tm_norm), tm_path)
+        for tm_norm, tm_path in dir_by_norm.items()
+        if len(tm_norm) >= 8 and exp_norm.startswith(tm_norm)
+    ]
+    if prefix_matches:
+        prefix_matches.sort(key=lambda item: (-item[0], item[1]))
+        return prefix_matches[0][1]
+    if len(exp_norm) >= 8 and exp_norm in unique_stem_by_norm:
+        return unique_stem_by_norm[exp_norm]
+    return ""
+
+
+def discover_truth_mines_experiments(root=ROOT):
+    """Deterministically discover experiments/*/ directories and pair any companion TruthMines/ Lean modules."""
+    root = Path(root)
+    experiments_dir = root / "experiments"
+    if not experiments_dir.is_dir():
+        return []
+    dir_by_norm, unique_stem_by_norm = _build_truth_mines_companion_index(root)
+    discovered = []
+    for exp_dir in sorted(d for d in experiments_dir.iterdir() if d.is_dir() and not d.name.startswith(".")):
+        slug = exp_dir.name
+        rel_path = f"experiments/{slug}"
+        title, summary, has_readme = _parse_experiment_readme(exp_dir / "README.md", slug)
+        has_verifier = _experiment_has_verifier(exp_dir)
+        companion = _match_companion_lean_path(slug, dir_by_norm, unique_stem_by_norm)
+        field = map_area_to_math_field("", title=f"{title} {summary}")
+        if not field and companion:
+            field = map_truth_mines_question_to_math_field(f"TruthMines.{Path(companion).name}", statement=summary)
+        discovered.append(
+            DiscoveredExperiment(
+                slug=slug,
+                rel_path=rel_path,
+                title=title,
+                summary=summary,
+                field=field,
+                has_readme=has_readme,
+                has_verifier=has_verifier,
+                companion_lean_path=companion,
+            )
+        )
+    return discovered
+
+
+def resolve_curated_truth_mines_paths(entry, root, experiments_by_slug):
+    """Resolve a curated entry's primary TruthMines/experiments path and all covered experiments/<slug> paths."""
+    root = Path(root)
+    tm_paths = []
+    exp_paths = []
+    seen_tm = set()
+    seen_exp = set()
+
+    text_fields = (
+        entry.evidence,
+        entry.boundary,
+        " ".join(entry.aliases),
+        entry.source_url,
+    )
+    for text in text_fields:
+        for match in _EXPERIMENT_REPO_PATH_RE.finditer(str(text or "")):
+            kind, name = match.group(1), match.group(2)
+            rel = f"{kind}/{name}"
+            if not (root / rel).exists():
+                continue
+            if kind == "TruthMines":
+                if rel not in seen_tm:
+                    seen_tm.add(rel)
+                    tm_paths.append(rel)
+            else:
+                if rel not in seen_exp:
+                    seen_exp.add(rel)
+                    exp_paths.append(rel)
+
+    for candidate in (entry.id,) + tuple(entry.aliases):
+        slug = _clean_text(candidate)
+        if not slug:
+            continue
+        exp = experiments_by_slug.get(slug) or experiments_by_slug.get(slug.lower())
+        if exp is not None and (root / exp.rel_path).exists() and exp.rel_path not in seen_exp:
+            seen_exp.add(exp.rel_path)
+            exp_paths.append(exp.rel_path)
+
+    primary_path = tm_paths[0] if tm_paths else (exp_paths[0] if exp_paths else "")
+    return primary_path, seen_exp
 
 
 def read_csv(path):
@@ -2265,6 +2518,9 @@ def assemble_problems(
 
     curated_origins = {entry.id: {"curated"} for entry in curated_entries}
     curated_tm_paths = {}
+    discovered_experiments = discover_truth_mines_experiments(root=root)
+    experiments_by_slug = {exp.slug: exp for exp in discovered_experiments}
+    covered_experiment_paths = {exp.rel_path for exp in discovered_experiments if exp.companion_lean_path}
 
     for entry in curated_entries:
         # Preserve external origins attached during prior full runs when running offline
@@ -2279,9 +2535,12 @@ def assemble_problems(
                     continue
                 curated_origins[entry.id].add(tok)
 
-        rel = CURATED_TRUTH_MINES_PATHS.get(entry.id, "")
-        if rel and (root / rel).exists():
-            curated_tm_paths[entry.id] = rel
+        primary_path, matched_exp_paths = resolve_curated_truth_mines_paths(
+            entry, root=root, experiments_by_slug=experiments_by_slug
+        )
+        covered_experiment_paths.update(matched_exp_paths)
+        if primary_path:
+            curated_tm_paths[entry.id] = primary_path
             curated_origins[entry.id].add("truth_mines")
         else:
             curated_tm_paths[entry.id] = ""
@@ -2348,6 +2607,40 @@ def assemble_problems(
                 "drift_checked_at": "",
                 "drift_note": "",
                 "truth_mines_path": rel_path,
+            }
+        )
+
+    # 1b. Standalone Truth Mines experiments not covered by curated.csv or a companion Lean module
+    for exp in discovered_experiments:
+        if exp.rel_path in covered_experiment_paths:
+            continue
+        exp_id = f"experiment-{exp.slug}"
+        matched = lookup_curated_by_alias(alias_index, exp_id)
+        if matched is not None:
+            curated_origins[matched.id].add("truth_mines")
+            if not curated_tm_paths.get(matched.id):
+                curated_tm_paths[matched.id] = exp.rel_path
+            covered_experiment_paths.add(exp.rel_path)
+            continue
+        _upsert_catalog(
+            {
+                "id": exp_id,
+                "title": exp.title,
+                "field": exp.field,
+                "tier": "catalog",
+                "status": "bounded" if exp.has_verifier else "open",
+                "verification": "certificate" if exp.has_verifier else ("paper" if exp.has_readme else "none"),
+                "attention": "ours",
+                "origin": "truth_mines",
+                "boundary": exp.summary or exp.title,
+                "evidence": f"Truth Mines experiment ({exp.rel_path})",
+                "evidence_date": "",
+                "source_url": f"https://github.com/tomato414941/truth-mines/tree/main/{exp.rel_path}",
+                "drift": "unchecked",
+                "drift_hits": "0",
+                "drift_checked_at": "",
+                "drift_note": "",
+                "truth_mines_path": exp.rel_path,
             }
         )
 
