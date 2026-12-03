@@ -1,0 +1,940 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+\Urlmuskip=0mu plus 1mu
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Lat}{\mathcal{L}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Bern}{\operatorname{Bern}}
+\newcommand{\Qmax}{Q_{\max}}
+\DeclareMathOperator{\conv}{conv}
+
+\title{A Deterministic Upper Bound for the Critical Intensity\\ of Planar Gilbert Disk Percolation}
+
+\author{Toru Tanaka\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $\lambda_c$ be the critical intensity of the planar Poisson Gilbert graph in which two points are joined when their distance is at most one.
+We prove $\lambda_c < 9/4$.
+Equivalently, the critical intensity for overlapping disks of radius one is below $9/16$, the critical mean degree $\pi\lambda_c$ is below $9\pi/4 < 7.0686$, and at unit intensity the critical connection distance is below $3/2$.
+The best deterministic upper bound with a complete proof that we found in the literature is the critical mean degree bound $10.526$ of Philips, Panwar and Tantawi (1989), that is, $\lambda_c < 10.526/\pi \approx 3.3505$; the new bound is $32.85\%$ smaller.
+Monte Carlo experiments of Balister, Bollob\'as and Walters place $\pi\lambda_c$ in $[4.508, 4.515]$ with $99.99\%$ confidence; the bound proved here is deterministic.
+The proof compares the Gilbert graph with Bernoulli site percolation on the triangular lattice above its threshold $1/2$.
+We tile the plane by regular hexagons of side $39/100$, cut each hexagon into $13{,}824$ equilateral microtriangles, and explore the hexagons breadth first.
+A hexagon reached through an entrance keeps every occupied microtriangle as a potential witness for its at most three unexplored neighbours, and its configuration is revealed only when it is processed.
+For each of the $13{,}824$ entrance types, an exact integer computation with outward rounding bounds the probability of each of the $18$ nontrivial increasing events on three bits, and shows that the three outgoing labels stochastically dominate independent Bernoulli variables with parameter $1001/2000$.
+A $269$-line C++ verifier performs this check in about ten seconds, and a clean-room Python verifier with a separate geometry and arithmetic reproduces it.
+We also show that, as defined in the text, the relay regions of the construction behind the bound $\lambda_c < 1.568$ claimed by Bagchi are empty, so that this bound currently lacks a proof, although the inequality itself agrees with simulations.
+\end{abstract}
+
+\section{Introduction and main result}
+\label{sec:intro}
+
+Let $\Phi_\lambda$ be a homogeneous Poisson point process of intensity $\lambda > 0$ in $\R^2$.
+The \emph{Gilbert graph} $G_\lambda$ has vertex set $\Phi_\lambda$ and an edge between two distinct points $x, y$ whenever $|x - y| \le 1$.
+Gilbert introduced this random plane network in 1961~\cite{gilbert1961}.
+Placing a closed disk of radius $1/2$ at every point of $\Phi_\lambda$ gives the equivalent Boolean model: two disks meet exactly when their centres are joined in $G_\lambda$.
+Let
+\[
+\theta(\lambda) := \Prob\bigl(G_\lambda \text{ has a component with infinitely many vertices}\bigr),
+\qquad
+\lambda_c := \inf\{\lambda > 0 : \theta(\lambda) > 0\}.
+\]
+It is classical that $0 < \lambda_c < \infty$; see~\cite{gilbert1961, hall1985, meesterroy1996}.
+\Cref{rem:palm} shows that our proof also gives the version of the definition that uses the component of a point added at the origin.
+
+\emph{Normalizations.}
+The map $x \mapsto x/\varrho$ sends a Poisson process of intensity $\lambda$ to one of intensity $\lambda \varrho^2$ and multiplies distances by $1/\varrho$.
+Hence the critical intensity for connection distance $\varrho$ is $\lambda_c/\varrho^2$.
+Overlapping disks of radius one correspond to connection distance $2$, with critical intensity $\lambda_c^{(r=1)} = \lambda_c/4$.
+At unit intensity, the critical connection distance is $r_c = \sqrt{\lambda_c}$.
+The expected number of Poisson points within distance one of a fixed point is $\pi\lambda$, so the \emph{critical mean degree} is $\pi\lambda_c$.
+
+\begin{theorem}[Main Theorem]
+\label{thm:main}
+The critical intensity of the planar Gilbert graph with connection distance one satisfies $\lambda_c < 9/4$.
+More precisely, $\lambda_c \le \lambda_*$, where $\lambda_* = 2.24999999752\ldots$ is the explicit intensity of \cref{lem:thinning}.
+Equivalently:
+\begin{enumerate}
+\item for disks of radius $1/2$ (connection distance $1$), $\lambda_c < 9/4 = 2.25$;
+\item for disks of radius $1$ (connection distance $2$), $\lambda_c^{(r=1)} < 9/16 = 0.5625$;
+\item the critical mean degree satisfies $\pi\lambda_c < 9\pi/4 = 7.06858\ldots < 7.0686$;
+\item at unit Poisson intensity, the critical connection distance satisfies $r_c < 3/2$.
+\end{enumerate}
+\end{theorem}
+
+\Cref{tab:bounds} compares \cref{thm:main} with the literature.
+The bounds $0.174 < \lambda_c^{(r=1)} < 0.843$ go back to Hall~\cite{hall1985} and are also derived in~\cite{meesterroy1996}; at connection distance one they read $0.696 < \lambda_c < 3.372$~\cite{kongyeh2007, ngmaoanderson2013}.
+Philips, Panwar and Tantawi~\cite{philips1989} lowered the upper bound to a critical mean degree of $10.526$, that is, $\lambda_c < 10.526/\pi \approx 3.3505$.
+Ng, Mao and Anderson~\cite[Sections~II and~V.B]{ngmaoanderson2013} survey these bounds after rescaling to unit-radius grains, where the bound of~\cite{philips1989} reads $0.8376$, and attribute its improvement over $0.843$ to letting part of each flower-shaped cell leave its hexagon.
+\Cref{thm:main} lowers the bound of~\cite{philips1989} by
+\[
+1 - \frac{9/4}{10.526/\pi} = 1 - \frac{9\pi}{42.104} = 0.328464\ldots,
+\]
+that is, by $32.85\%$; it lowers Hall's bound $3.372$ by $33.27\%$.
+On the other side, Kong and Yeh~\cite[Corollary~2]{kongyeh2007} proved the analytical lower bounds $\lambda_c \ge 0.7698\ldots$ and $\pi\lambda_c \ge 2.419\ldots$ at connection distance one.
+
+The most precise estimate is due to Balister, Bollob\'as and Walters~\cite{bbw2005}.
+They reduce the question rigorously to a finite problem and then solve that problem by Monte Carlo methods, which places the critical mean degree in $[4.508, 4.515]$ with $99.99\%$ confidence, that is, $\lambda_c \in [1.4349, 1.4372]$.
+This is a statistical confidence interval: its probabilistic guarantee refers to the random trials, and it is not a deterministic proof that $\lambda_c$ lies in the interval.
+\Cref{thm:main} is deterministic, and the gap to the Monte Carlo interval remains a factor of about $1.57$.
+
+Bagchi~\cite{bagchi2008, bagchi2010} stated the smaller upper bound $\lambda_c < 1.568$.
+In \cref{sec:bagchi} we show that, as defined in the text, the relay regions of the construction used to prove it are empty.
+This leaves a gap in the proof but does not refute the inequality, which agrees with the estimates of~\cite{bbw2005}.
+\Cref{thm:main} is the smallest deterministic upper bound with a complete proof that we have found.
+
+\begin{table}[!htb]
+\centering
+\small
+\caption{Bounds and estimates for planar Gilbert disk percolation in three normalizations: intensity $\lambda_c$ at connection distance $1$, intensity $\lambda_c^{(r=1)} = \lambda_c/4$ for unit-radius grains, and critical mean degree $\pi\lambda_c$. Entries marked $\approx$ are converted from the normalization of the source and rounded.}
+\label{tab:bounds}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Source & Kind & $\lambda_c$ & $\lambda_c^{(r=1)}$ & $\pi\lambda_c$ \\
+\midrule
+Hall~\cite{hall1985} & lower bound & $0.696$ & $0.174$ & $\approx 2.187$ \\
+Kong and Yeh~\cite{kongyeh2007} & lower bound & $0.7698$ & $\approx 0.1924$ & $2.419$ \\
+Balister et al.~\cite{bbw2005} & $99.99\%$ confidence & $\approx [1.4349, 1.4372]$ & $\approx [0.3587, 0.3593]$ & $[4.508, 4.515]$ \\
+Bagchi~\cite{bagchi2008} & claim, see \cref{sec:bagchi} & $1.568$ & $0.392$ & $\approx 4.926$ \\
+\Cref{thm:main} & upper bound & $2.25$ & $0.5625$ & $\approx 7.0686$ \\
+Philips et al.~\cite{philips1989} & upper bound & $\approx 3.3505$ & $\approx 0.8376$ & $10.526$ \\
+Hall~\cite{hall1985} & upper bound & $3.372$ & $0.843$ & $\approx 10.593$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Method}
+
+Upper bounds of this kind compare the Gilbert graph with site percolation on the triangular lattice $\T$, whose critical probability is $1/2$~\cite{kesten1982}; see also the introduction of~\cite{smirnovwerner2001}.
+In the constructions surveyed in~\cite[Section~V.B]{ngmaoanderson2013}, a cell of a hexagonal tiling is declared open when it contains a point in a fixed flower-shaped region that guarantees connections to the neighbouring cells.
+Such a fixed region uses only a small part of each cell.
+Our comparison keeps every occupied part of a cell as a potential witness, at the price of a dependent exploration whose law must be controlled exactly.
+
+We tile the plane by regular hexagons of side $a = 39/100$, so that each hexagon has diameter $2a < 1$ and its points form a clique.
+Each hexagon is cut into $m = 6N^2 = 13{,}824$ equilateral microtriangles, with $N = 48$.
+A cell discovered from a neighbour is conditioned only on having an occupied microtriangle in its \emph{entrance}: the set of microtriangles all of whose points are within distance one of all points of an occupied microtriangle of the neighbour.
+A breadth-first exploration processes the cells in turn and reveals the whole configuration of a cell only when it is processed.
+At that moment, at most three neighbours are still unexplored.
+For each of them the cell selects its best occupied microtriangle, reveals only whether the neighbour hits the corresponding entrance, and thins this hit to a provisional bit whose conditional success probability is an integer multiple of $1/D$, with $D = 96$.
+We show that, averaged over the configuration, the three provisional bits stochastically dominate three independent $\Bern(1001/2000)$ variables, for every entrance type.
+A monotone coupling then produces labels whose exploration is that of independent site percolation on $\T$ with parameter $1001/2000 > 1/2$.
+
+The domination is a finite statement.
+It requires, for each of the $13{,}824$ entrance types and each of the $18$ nontrivial increasing events on three bits, a lower bound on one probability, which is a polynomial in the vacancy probability $z$ of a microtriangle.
+A $269$-line C++ program evaluates all these probabilities with outward-rounded integer arithmetic and certifies the minimal margin $172570636878 \cdot 10^{-14}$, against the required $3/2000$.
+
+\subsection{Organization}
+
+\Cref{sec:geometry} introduces the hexagons, the microtriangles and the entrances.
+\Cref{sec:thinning} fixes the vacancy probability.
+\Cref{sec:exploration} defines the exploration and proves the comparison with site percolation, assuming the finite inequality of \cref{prop:certificate}.
+\Cref{sec:certificate} reduces that inequality to integer arithmetic and states the certified output.
+\Cref{sec:proof} completes the proof of \cref{thm:main}.
+\Cref{sec:controls} describes the exact controls, the negative control and the clean-room replay.
+\Cref{sec:bagchi} discusses the bound claimed by Bagchi, and \cref{sec:reproducibility} lists the files, the commands, the trust boundary and the use of AI tools.
+
+\section{Hexagons, microtriangles and entrances}
+\label{sec:geometry}
+
+\subsection{Oblique coordinates}
+
+Fix $N = 48$ and $a = 39/100$, and write $\delta := a/N = 13/1600$ for the grid unit.
+Let $e_1 = (1, 0)$ and $e_2 = (1/2, \sqrt{3}/2)$.
+A pair $(x, y) \in \R^2$ of \emph{oblique coordinates} denotes the point $\delta(x e_1 + y e_2)$.
+Since $e_1 \cdot e_2 = 1/2$, the Euclidean length of the vector with oblique coordinates $(x, y)$ is $\delta\sqrt{Q(x,y)}$, where
+\[
+Q(x, y) := x^2 + xy + y^2 .
+\]
+The linear map $R(x, y) := (-y, x + y)$ sends $e_1$ to $e_2$ and $e_2$ to $e_2 - e_1$; it is the counterclockwise rotation by $60$ degrees.
+It preserves $Q$ and satisfies $R^6 = \mathrm{id}$ and $u + R^2 u = R u$ for every vector $u$.
+
+\subsection{The reference hexagon and its microtriangles}
+
+The reference hexagon is $H := \{(x, y) : |x| \le N, |y| \le N, |x + y| \le N\}$.
+Its vertices are $N(1,0)$, $N(0,1)$, $N(-1,1)$, $N(-1,0)$, $N(0,-1)$ and $N(1,-1)$; since $Q(N, -N) = N^2$, its side is $\delta N = a$ and its diameter is $2a = 39/50 < 1$.
+It is the union of the six sectors $R^k \Sigma$, $k = 0, \ldots, 5$, where $\Sigma := \conv\{(0,0), (N,0), (0,N)\}$ is the reference sector.
+We cut $\Sigma$ into $N^2$ closed equilateral microtriangles of side $\delta$:
+\[
+\Delta^+_{x,y} := \conv\{(x,y), (x+1,y), (x,y+1)\}, \quad x, y \ge 0,\ x + y \le N - 1,
+\]
+\[
+\Delta^-_{x,y} := \conv\{(x+1,y), (x,y+1), (x+1,y+1)\}, \quad x, y \ge 0,\ x + y \le N - 2 .
+\]
+There are $N(N+1)/2 + N(N-1)/2 = N^2$ of them, each of area
+\[
+v := \frac{\sqrt 3}{4}\,\delta^2 = \frac{169\sqrt 3}{10{,}240{,}000} .
+\]
+We index them exactly as \texttt{verify.cpp} does: for $x = 0, \ldots, N - 1$ and then $y = 0, \ldots, N - 1 - x$, list $\Delta^+_{x,y}$ followed, when $x + y \le N - 2$, by $\Delta^-_{x,y}$.
+This gives $T_0, \ldots, T_{N^2 - 1}$, and we put $T_{kN^2 + t} := R^k T_t$ for $k = 1, \ldots, 5$ and $0 \le t < N^2$.
+The $m := 6N^2 = 13{,}824$ microtriangles $T_0, \ldots, T_{m-1}$ cover $H$, and two distinct ones meet only along edges or at vertices.
+With $\varrho(j) := j + N^2 \bmod m$, we have
+\begin{equation}
+\label{eq:rotation-index}
+R\, T_j = T_{\varrho(j)} \qquad (0 \le j < m),
+\end{equation}
+because $R^6 = \mathrm{id}$.
+
+\subsection{Cells and frames}
+
+Let $\varepsilon_k := R^k(N, N)$ for $k \in \Z/6\Z$; these vectors have length $\delta\sqrt{3N^2} = \sqrt3\, a$.
+The lattice $\Lat := \Z\varepsilon_0 + \Z\varepsilon_1$ is a triangular lattice, and the translates $c + H$, $c \in \Lat$, are the cells of the regular hexagonal tiling of side $a$.
+Two cells $c + H$ and $c' + H$ share an edge exactly when $c' - c \in \{\varepsilon_0, \ldots, \varepsilon_5\}$.
+We identify $\Lat$, with this adjacency, with the triangular lattice $\T$.
+
+A \emph{frame} is a pair $(c, k) \in \Lat \times \Z/6\Z$.
+The microtriangle of cell $c$ with index $j$ \emph{in frame $(c, k)$} is $c + R^k T_j$, which by~\eqref{eq:rotation-index} is $c + T_{\varrho^k(j)}$.
+In frame $(c, k)$ the neighbour $c + \varepsilon_k$ is in the forward position $(N, N)$.
+Every cell will be read in the frame aligned with the step that discovered it.
+
+\subsection{Entrances}
+
+For $0 \le i < m$ let
+\[
+A_i := \bigl\{ j : |p - q| \le 1 \text{ for all } p \in T_i \text{ and } q \in (N, N) + T_j \bigr\},
+\]
+where the distance is Euclidean.
+Thus $A_i$ is the set of microtriangles of the forward neighbour, in its own frame, that are entirely within distance one of all of $T_i$.
+Write $g_i := |A_i|$.
+
+\begin{lemma}[Nine vertex tests]
+\label{lem:nine}
+Let $P$ and $P'$ be closed triangles with vertices $p_1, p_2, p_3$ and $q_1, q_2, q_3$.
+Then $\sup\{|p - q| : p \in P, q \in P'\} = \max_{k, l} |p_k - q_l|$.
+Consequently $j \in A_i$ if and only if $Q(w) \le \Qmax$ for each of the nine differences $w = q + (N, N) - p$ of a vertex $p$ of $T_i$ and a vertex $q$ of $T_j$, where
+\[
+\Qmax := \bigl\lfloor (N/a)^2 \bigr\rfloor = \Bigl\lfloor \frac{2{,}560{,}000}{169} \Bigr\rfloor = 15{,}147 .
+\]
+\end{lemma}
+
+\begin{proof}
+Write $p = \sum_k \alpha_k p_k$ and $q = \sum_l \beta_l q_l$ as convex combinations.
+Then $p - q = \sum_{k,l} \alpha_k \beta_l (p_k - q_l)$ is a convex combination of the nine vertex differences, so the convexity of the norm gives $|p - q| \le \max_{k,l}|p_k - q_l|$, and the maximum is attained at a pair of vertices.
+In oblique coordinates the vertices have integer coordinates, and a vector $w$ with integer oblique coordinates has length at most one if and only if $\delta^2 Q(w) \le 1$, that is, $Q(w) \le (N/a)^2$, that is, $Q(w) \le \Qmax$ because $Q(w)$ is an integer.
+\end{proof}
+
+The function \texttt{bridge} of \texttt{verify.cpp} performs exactly these nine tests, with $w = (q_x + N - p_x, q_y + N - p_y)$ and the threshold $\min\{27N^2, \lfloor 10^6 N^2 / 390^2 \rfloor\} = 15{,}147$; the cap $27N^2$ is never active, because every oblique coordinate difference has absolute value at most $3N$.
+The verifier checks that $A_i \ne \varnothing$ for every $i$.
+
+\begin{lemma}[Rotated entrances]
+\label{lem:rotated}
+Let $c \in \Lat$, $k \in \Z/6\Z$, $r \in \Z/6\Z$ and $c' := c + \varepsilon_{k + r}$.
+Let $j$ be the index of a microtriangle of $c$ in frame $(c, k)$, and $j'$ the index of a microtriangle of $c'$ in frame $(c', k + r)$.
+If $j' \in A_{\varrho^{-r}(j)}$, then every point of the first microtriangle is within distance one of every point of the second.
+\end{lemma}
+
+\begin{proof}
+Apply the isometry $w \mapsto R^{-(k+r)}(w - c)$.
+The first microtriangle $c + R^k T_j = c + R^{k+r} R^{-r} T_j = c + R^{k+r} T_{\varrho^{-r}(j)}$ becomes $T_{\varrho^{-r}(j)}$.
+The second microtriangle $c' + R^{k+r} T_{j'}$ becomes $R^{-(k+r)}\varepsilon_{k+r} + T_{j'} = (N, N) + T_{j'}$.
+The claim is the definition of $A_{\varrho^{-r}(j)}$.
+\end{proof}
+
+For $r = -1, 0, 1$ the neighbour $c + \varepsilon_{k+r}$ lies to the right (clockwise), straight ahead, or to the left (counterclockwise) of the forward direction of frame $(c,k)$.
+In \texttt{verify.cpp}, the index $\varrho^{-r}(j)$ is \texttt{(j + sector) \% m} for $r = -1$, \texttt{j} for $r = 0$ and \texttt{(j + m - sector) \% m} for $r = 1$, where \texttt{sector} $= N^2$.
+
+\section{Thinning to an exact vacancy probability}
+\label{sec:thinning}
+
+Let $S := 10^{14}$ and $s := 1732050807/10^9$.
+Since $1732050807^2 = 2{,}999{,}999{,}998{,}029{,}351{,}249 < 3 \cdot 10^{18}$, we have $s < \sqrt 3$.
+With $\lambda = 9/4$, define the integers
+\[
+\kappa := \Bigl\lfloor \frac{S \lambda s \delta^2}{4} \Bigr\rfloor,
+\qquad
+Z := S - \kappa + \Bigl\lceil \frac{\kappa^2}{2S} \Bigr\rceil,
+\qquad
+z := Z/S .
+\]
+(In \texttt{verify.cpp} these are the variables \texttt{x} and \texttt{z}.)
+
+\begin{lemma}[Vacancy probability]
+\label{lem:thinning}
+We have $\kappa = 6{,}431{,}760{,}931$, $\lceil \kappa^2/(2S) \rceil = 206{,}838$ and $Z = 99{,}993{,}568{,}445{,}907$.
+Moreover
+\[
+0 < e^{-\lambda v} < e^{-\kappa/S} \le 1 - \frac{\kappa}{S} + \frac12\Bigl(\frac{\kappa}{S}\Bigr)^2 \le z < 1 .
+\]
+Consequently $\lambda_* := -\log(z)/v$ satisfies $0 < \lambda_* < 9/4$; numerically $\lambda_* = 2.24999999752\ldots$.
+\end{lemma}
+
+\begin{proof}
+Since $\delta^2 = 169/2{,}560{,}000$, we have
+\[
+\frac{S\lambda s\delta^2}{4} = \frac{13{,}172{,}246{,}387{,}235}{2048} = 6{,}431{,}760{,}931.26\ldots,
+\]
+which gives $\kappa$; the other two integers follow by direct computation.
+First inequality: $\kappa \le S\lambda s\delta^2/4 < S\lambda\sqrt3\,\delta^2/4 = S\lambda v$, because $s < \sqrt 3$; so $\kappa/S < \lambda v$.
+Second inequality: the function $f(y) := 1 - y + y^2/2 - e^{-y}$ satisfies $f(0) = 0$ and $f'(y) = y - (1 - e^{-y}) \ge 0$ for $y \ge 0$, since $1 - e^{-y} \le y$; take $y = \kappa/S$.
+Third inequality: $\lceil \kappa^2/(2S) \rceil \ge \kappa^2/(2S)$, so $z = 1 - \kappa/S + \lceil \kappa^2/(2S)\rceil/S \ge 1 - \kappa/S + \kappa^2/(2S^2)$.
+Last inequality: $206{,}838 < \kappa$, so $Z < S$.
+Taking logarithms in $e^{-\lambda v} < z < 1$ gives $0 < -\log z < \lambda v$.
+\end{proof}
+
+From now on $\Phi$ is a Poisson process of intensity $\lambda_*$.
+For $c \in \Lat$ and $0 \le j < m$ let $O(c, j) := \one\{\Phi(c + T_j) \ge 1\}$.
+The boundaries of all microtriangles of all cells form a countable union of segments, which has Lebesgue measure zero, so almost surely $\Phi$ has no point on them.
+Hence the indicators $O(c, j)$ are independent, and each equals $0$ with probability $e^{-\lambda_* v} = z$.
+In frame $(c, k)$ the configuration of cell $c$ is $X^{(k)}_c := \bigl(O(c, \varrho^k(j))\bigr)_{0 \le j < m} \in \{0,1\}^m$; for each $k$ its law is the product measure $\Prob_0 := \Bern(1 - z)^{\otimes m}$.
+For $\xi \in \{0,1\}^m$ and $0 \le i < m$ let $E_i := \{\xi : \xi(j) = 1 \text{ for some } j \in A_i\}$ be the \emph{entrance event}, and let $\Prob_i := \Prob_0(\,\cdot \mid E_i)$.
+Since $A_i \ne \varnothing$, $\Prob_0(E_i) = 1 - z^{g_i} > 0$.
+
+\section{The exploration}
+\label{sec:exploration}
+
+\subsection{Scores}
+
+Let $D := 96$.
+Define integers $\ell_g$ and $u_g$ for $0 \le g \le m$ by $\ell_0 = u_0 = S$ and
+\begin{equation}
+\label{eq:enclosure}
+\ell_{g+1} := \lfloor \ell_g Z / S \rfloor, \qquad u_{g+1} := \lceil u_g Z / S \rceil .
+\end{equation}
+By induction, $\ell_g \le S z^g \le u_g$: if $\ell_g \le Sz^g$ then $\ell_{g+1} \le \ell_g z \le S z^{g+1}$, and similarly for $u_g$.
+Put
+\[
+\beta(g) := \bigl\lfloor D (S - u_g)/S \bigr\rfloor,
+\qquad
+b_{jr} := \beta\bigl(g_{\varrho^{-r}(j)}\bigr) \quad (0 \le j < m,\ r \in \{-1, 0, 1\}).
+\]
+The integer $b_{jr}$ is the \emph{score} of microtriangle $j$ in direction $r$: by \cref{lem:rotated}, it is computed from the size of the entrance that $j$ offers to the neighbour in direction $r$, read in that neighbour's frame.
+
+\begin{lemma}
+\label{lem:score}
+$0 \le \beta(g) \le D(1 - z^g)$ for $0 \le g \le m$.
+\end{lemma}
+
+\begin{proof}
+Since $S z^g \le u_g \le S$, we have $0 \le D(S - u_g)/S \le D(1 - z^g)$, and rounding down keeps both inequalities.
+\end{proof}
+
+For $\xi \in \{0,1\}^m$ and $r \in \{-1,0,1\}$ let $b_r(\xi) := \max\{b_{jr} : \xi(j) = 1\}$, with $b_r(\xi) := 0$ if $\xi \equiv 0$.
+When $\xi \not\equiv 0$, let $j_r(\xi)$ be the smallest index $j$ with $\xi(j) = 1$ and $b_{jr} = b_r(\xi)$.
+
+\begin{definition}[Outgoing law]
+\label{def:mu}
+For $0 \le i < m$, let $\mu_i$ be the law on $\{0,1\}^3$ of $Y = (Y_{-1}, Y_0, Y_1)$ when $\xi \sim \Prob_i$ and, given $\xi$, the coordinates $Y_r$ are independent with $\Prob(Y_r = 1 \mid \xi) = b_r(\xi)/D$.
+\end{definition}
+
+We encode $y \in \{0,1\}^3$ by the integer $o(y) := 4y_{-1} + 2y_0 + y_1$ and a set $V \subseteq \{0,1\}^3$ by its \emph{mask} $\sum_{y \in V} 2^{o(y)}$; this is the encoding of \texttt{verify.cpp}.
+A set $V$ is \emph{increasing} (an upset) if $y \in V$ and $y \le y'$ coordinatewise imply $y' \in V$.
+
+\subsection{The finite inequality}
+
+The following statement is the only computer-assisted step of the proof; \cref{sec:certificate} reduces it to integer arithmetic and records the output that proves it.
+
+\begin{proposition}[Certificate]
+\label{prop:certificate}
+For every $0 \le i < m$, the set $A_i$ is nonempty, and every increasing $V \subseteq \{0,1\}^3$ with $V \ne \varnothing$ and $V \ne \{0,1\}^3$ satisfies
+\[
+\mu_i(V) - \frac{|V|}{8} \ge \frac{172{,}570{,}636{,}878}{10^{14}} .
+\]
+The minimum of the certified lower bounds is attained at entrance type $i = 7006$ and the upset with mask $204$, namely $\{y : y_0 = 1\}$.
+\end{proposition}
+
+The entrance type $7006 = 3N^2 + 94$ is $R^3$ of $T_{94} = \Delta^+_{0,47}$; it is the microtriangle with oblique vertices $(0,-47)$, $(-1,-47)$ and $(0,-48)$, which touches the hexagon vertex $(0, -N)$, and $g_{7006} = 5{,}478$.
+The minimizing upset $V = \{y_0 = 1\}$ asks for a provisional success straight ahead.
+
+\subsection{Stochastic domination on three bits}
+
+For $p \in [0,1]$ write $\pi_p := \Bern(p)^{\otimes 3}$, so that $\pi_{1/2}(V) = |V|/8$.
+
+\begin{lemma}[Monotone coupling on a finite poset]
+\label{lem:strassen}
+Let $(\cV, \le)$ be a finite partially ordered set and $\nu, \mu$ probability measures on $\cV$ with $\nu(V) \le \mu(V)$ for every increasing $V \subseteq \cV$.
+Then there is a probability measure $\gamma$ on $\cV \times \cV$ with marginals $\nu$ and $\mu$ and $\gamma\{(l, y) : l \le y\} = 1$.
+\end{lemma}
+
+\begin{proof}
+This is the finite case of Strassen's theorem~\cite{strassen1965}; we include the short network argument.
+Consider the network with a source $\sigma$, a sink $\tau$, a node $l^\flat$ and a node $y^\sharp$ for every element of $\cV$, edges $\sigma \to l^\flat$ of capacity $\nu(l)$, edges $l^\flat \to y^\sharp$ of infinite capacity whenever $l \le y$, and edges $y^\sharp \to \tau$ of capacity $\mu(y)$.
+Let $C$ be a cut, that is, a set of nodes containing $\sigma$ but not $\tau$, and let $B := \{l : l^\flat \in C\}$.
+If the cut has finite capacity, then $y^\sharp \in C$ for every $y$ in the upward closure ${\uparrow}B$, so the capacity of $C$ is at least $\nu(\cV \setminus B) + \mu({\uparrow}B) \ge \nu(\cV \setminus B) + \nu({\uparrow}B) \ge \nu(\cV \setminus B) + \nu(B) = 1$, because ${\uparrow}B$ is increasing.
+By the max-flow min-cut theorem there is a flow $f$ of value $1$; it saturates all edges at $\sigma$ and at $\tau$, and $\gamma(l, y) := f(l^\flat \to y^\sharp)$ has the required properties.
+\end{proof}
+
+\begin{lemma}[Shifted product measures]
+\label{lem:shift}
+For $1/2 \le p \le 1$ and every increasing $V \subseteq \{0,1\}^3$, $0 \le \pi_p(V) - \pi_{1/2}(V) \le 3(p - 1/2)$.
+\end{lemma}
+
+\begin{proof}
+Let $W_1, W_2, W_3$ be independent and uniform on $(0,1)$, and set $L^{p}_r := \one\{W_r \le p\}$ and $L^{1/2}_r := \one\{W_r \le 1/2\}$.
+Then $L^p \sim \pi_p$, $L^{1/2} \sim \pi_{1/2}$ and $L^{1/2} \le L^p$.
+As $V$ is increasing, $\{L^{1/2} \in V\} \subseteq \{L^p \in V\}$, and the difference of the two events is contained in $\bigcup_r \{L^p_r \ne L^{1/2}_r\} = \bigcup_r \{1/2 < W_r \le p\}$, which has probability at most $3(p - 1/2)$.
+\end{proof}
+
+\begin{corollary}
+\label{cor:domination}
+Let $p := 1001/2000$.
+Under \cref{prop:certificate}, for every $0 \le i < m$ there is a probability measure $\gamma_i$ on $\{0,1\}^3 \times \{0,1\}^3$ with marginals $\pi_p$ and $\mu_i$ that is supported on $\{(l, y) : l \le y\}$.
+\end{corollary}
+
+\begin{proof}
+For $V = \varnothing$ and $V = \{0,1\}^3$, $\mu_i(V) = \pi_p(V)$.
+For the other increasing $V$, \cref{prop:certificate,lem:shift} give
+\[
+\mu_i(V) \ge \frac{|V|}{8} + \frac{172{,}570{,}636{,}878}{10^{14}} > \frac{|V|}{8} + \frac{150{,}000{,}000{,}000}{10^{14}} = \pi_{1/2}(V) + \frac{3}{2000} \ge \pi_p(V) .
+\]
+Apply \cref{lem:strassen}.
+\end{proof}
+
+Fix such $\gamma_i$ and let $K_i(y, \cdot) := \gamma_i(\cdot\,, y)/\mu_i(y)$ when $\mu_i(y) > 0$, and $K_i(y, \cdot) := \delta_{000}$ otherwise.
+Then $K_i(y, \{l : l \le y\}) = 1$ for every $y$, and if $Y \sim \mu_i$ and $L$ is drawn from $K_i(Y, \cdot)$, then $L \sim \pi_p$.
+
+\subsection{The exploration algorithm}
+\label{sec:algorithm}
+
+The exploration maintains the following data:
+a set of \emph{tested} cells;
+a subset of \emph{accepted} cells;
+a subset of accepted cells that are \emph{processed};
+and a first-in first-out \emph{queue} of the accepted cells that are not processed.
+Each queued cell $c$ carries a frame $(c, k_c)$, so that its predecessor is $c - \varepsilon_{k_c}$, and an \emph{entrance type} $i_c \in \{0, \ldots, m-1\}$.
+Besides $\Phi$, the probability space carries independent uniform random variables on $(0,1)$, one family for each batch, independent of $\Phi$.
+
+\emph{Initialization.}
+Fix the root $c_0 = 0$ and an index $i_0$ (for instance one maximizing $g_i$).
+Let $\mathrm{Init}$ be the event that all $m$ microtriangles of $c_0$ are occupied and that, for each $k \in \Z/6\Z$, the configuration $X^{(k)}_{c_0 + \varepsilon_k}$ lies in $E_{i_0}$.
+These are events of distinct independent indicators, so $\Prob(\mathrm{Init}) = (1-z)^m (1 - z^{g_{i_0}})^6 > 0$.
+On $\mathrm{Init}$, declare $c_0$ and its six neighbours tested and accepted, declare $c_0$ processed, and queue the neighbours $c_0 + \varepsilon_k$, $k = 0, \ldots, 5$, in this order, with frames $(c_0 + \varepsilon_k, k)$ and entrance types $i_0$.
+The root has a point in every microtriangle, in particular in the one with index $i_0$ in frame $(c_0, k)$.
+
+\emph{Batch $n \ge 1$.}
+If the queue is empty, stop.
+Otherwise remove its first cell $c$, with frame $(c, k)$ and entrance type $i$, and do the following.
+\begin{enumerate}
+\item Reveal $X := X^{(k)}_c$.
+\item For $r \in \{-1, 0, 1\}$ let $c'_r := c + \varepsilon_{k + r}$, and call $r$ \emph{fresh} if $c'_r$ is not tested.
+For fresh $r$ with $b_r(X) \ge 1$, put $j_r := j_r(X)$ and $i'_r := \varrho^{-r}(j_r)$, reveal the \emph{hit indicator}
+\[
+H_r := \one\bigl\{X^{(k+r)}_{c'_r} \in E_{i'_r}\bigr\},
+\]
+and let $Y_r := H_r \cdot \one\{U_r \le b_r(X)/(D(1 - z^{g_{i'_r}}))\}$, where $U_r$ is a fresh uniform variable.
+For fresh $r$ with $b_r(X) = 0$, let $Y_r := 0$.
+\item For $r$ that is not fresh, let $Y_r := \one\{U_r \le b_r(X)/D\}$ (a \emph{dummy bit}); the cell $c'_r$ is not examined again.
+\item Draw $L = (L_{-1}, L_0, L_1)$ from $K_i(Y, \cdot)$ using a fresh uniform variable.
+\item For each fresh $r$, declare $c'_r$ tested, and if $L_r = 1$, declare it accepted and append it to the queue with frame $(c'_r, k + r)$, entrance type $i'_r$, and predecessor $c$.
+Declare $c$ processed.
+\end{enumerate}
+The thinning probability in step~2 lies in $[0,1]$ by \cref{lem:score}, since $b_r(X) = \beta(g_{i'_r})$ and $g_{i'_r} \ge 1$.
+The fresh cells of one batch are distinct, and a tested cell is never tested again.
+
+\begin{lemma}[Three fresh directions]
+\label{lem:fresh}
+Before every batch, for every queued cell $c$ with frame $(c, k)$, the cells $c + \varepsilon_{k+2}$, $c + \varepsilon_{k+3}$ and $c + \varepsilon_{k+4}$ are tested.
+Hence only the directions $r \in \{-1, 0, 1\}$ can be fresh, and the algorithm tests every untested neighbour of the processed cell.
+\end{lemma}
+
+\begin{proof}
+Let $c$ be queued with frame $(c, k)$ and predecessor $c^- := c - \varepsilon_k = c + \varepsilon_{k+3}$, which is processed.
+Since $\varepsilon_k + \varepsilon_{k \pm 2} = \varepsilon_{k \pm 1}$, the cells $c + \varepsilon_{k+2}$ and $c + \varepsilon_{k-2} = c + \varepsilon_{k+4}$ equal $c^- + \varepsilon_{k \pm 1}$; they are the two common neighbours of $c$ and $c^-$.
+It therefore suffices to show that all six neighbours of a processed cell are tested.
+For the root this holds after initialization.
+We argue by induction over the batches: when a cell $c^-$ with frame $(c^-, k^-)$ is processed, the claim for the queued cell $c^-$ shows that its neighbours in the directions $k^- + 2$, $k^- + 3$ and $k^- + 4$ are already tested, and the batch tests the untested ones among the directions $k^- + r$, $r \in \{-1, 0, 1\}$.
+Tested cells stay tested.
+\end{proof}
+
+\begin{lemma}[Witness chain]
+\label{lem:chain}
+On $\mathrm{Init}$, if a cell $c'$ is accepted in a batch that processes $c$, then there are a Poisson point in $c + H$ and a Poisson point in $c' + H$ at distance at most one.
+\end{lemma}
+
+\begin{proof}
+By the choice of $K_i$, $L_r \le Y_r$, and $Y_r = 1$ forces $H_r = 1$ and $b_r(X) \ge 1$.
+So the microtriangle with index $j_r$ in frame $(c, k)$ is occupied, and some microtriangle of $c'_r$ with index in $A_{\varrho^{-r}(j_r)}$ in frame $(c'_r, k + r)$ is occupied; \cref{lem:rotated} applies.
+For the six neighbours of the root, the same holds by the definition of $\mathrm{Init}$.
+\end{proof}
+
+\subsection{The conditional-law invariant}
+
+Let $\cG_0$ be the $\sigma$-field generated by $\mathrm{Init}$, and for $n \ge 1$ let $\cG_n$ be the $\sigma$-field generated by everything revealed or drawn up to the end of batch $n$: the identities, frames and entrance types of the cells involved, the configurations $X$ of the processed cells, the hit indicators, the uniform variables used, and the bits $Y$ and $L$.
+The batch boundaries are the times at which we condition.
+In particular, $\cG_{n-1}$ is the information available \emph{before} the configuration $X$ of batch $n$ is revealed.
+All statements below hold on $\mathrm{Init}$ and on the event that batch $n$ takes place.
+
+\begin{proposition}[Invariant]
+\label{prop:invariant}
+For every $n \ge 0$, conditionally on $\cG_n$:
+\begin{enumerate}
+\item the configurations $X^{(k_c)}_c$ of the queued cells $c$ and the configurations $(O(c', j))_j$ of the untested cells $c'$ are mutually independent;
+\item $X^{(k_c)}_c$ has law $\Prob_{i_c}$ for every queued $c$, and $(O(c', j))_j$ has law $\Prob_0$ for every untested $c'$;
+\item they are independent of the uniform variables of the batches after $n$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For $n = 0$ this is the independence of the indicators $O(c,j)$: conditioning on $\mathrm{Init}$ fixes the root configuration and conditions each neighbour $c_0 + \varepsilon_k$ separately on $E_{i_0}$ in frame $k$.
+Suppose the claim holds for $n - 1$, and let batch $n$ process $c$.
+Given $\cG_{n-1}$, the cell $c$, its frame and type, and the set of fresh directions are known.
+The new observations of batch $n$ are $X = X^{(k)}_c$; for each fresh $r$, the index $i'_r$ (a function of $X$) and the single indicator $H_r$ of the configuration of $c'_r$; and quantities built from these and from uniform variables of batch $n$.
+Therefore, given $\cG_{n-1}$, the likelihood of the observations of batch $n$, as a function of the configurations of the cells other than $c$, is the product over fresh $r$ of $\one\{H_r = h_r\}$, where $H_r$ depends only on the configuration of $c'_r$, times a factor that does not depend on these configurations.
+By Bayes' formula and the induction hypothesis, conditionally on $\cG_n$ the configurations of the other queued cells and of the cells that remain untested keep their joint product law, and the configuration of each fresh cell $c'_r$ has the law $\Prob_0$ conditioned on the observed value of $H_r$ (or $\Prob_0$ itself if $H_r$ was not revealed), independently of the rest.
+A fresh cell that is queued has $L_r = 1$, hence $H_r = 1$ by \cref{lem:chain}, so its configuration in frame $(c'_r, k+r)$ has law $\Prob_0(\,\cdot \mid E_{i'_r}) = \Prob_{i'_r}$.
+Fresh cells that are not accepted are tested and never examined again, so they do not enter the invariant.
+The uniform variables of later batches have not been used.
+\end{proof}
+
+\begin{proposition}[One batch]
+\label{prop:batch}
+Conditionally on $\cG_{n-1}$, the bits $Y$ of batch $n$ have law $\mu_i$, where $i$ is the entrance type of the processed cell, and $L$ has law $\pi_p$.
+In particular, the labels $(L_r)_{r \text{ fresh}}$ are independent $\Bern(p)$ variables, independent of $\cG_{n-1}$.
+\end{proposition}
+
+\begin{proof}
+By \cref{prop:invariant} for $n - 1$, given $\cG_{n-1}$ the configuration $X$ has law $\Prob_i$, and the configurations of the fresh cells $c'_r$ are independent of $X$ and of each other, with law $\Prob_0$ in any frame.
+Condition further on $X$.
+For a fresh $r$ with $b_r(X) \ge 1$, the hit indicator $H_r$ is $\Bern(1 - z^{g_{i'_r}})$ and is independent of $U_r$, so
+\[
+\Prob(Y_r = 1 \mid \cG_{n-1}, X) = \bigl(1 - z^{g_{i'_r}}\bigr) \cdot \frac{b_r(X)}{D(1 - z^{g_{i'_r}})} = \frac{b_r(X)}{D} .
+\]
+The same identity holds trivially for fresh $r$ with $b_r(X) = 0$ and, by construction, for the dummy bits.
+The three bits are built from distinct cells and distinct uniform variables, so they are conditionally independent given $(\cG_{n-1}, X)$.
+Integrating over $X \sim \Prob_i$ gives $Y \sim \mu_i$ given $\cG_{n-1}$ (\cref{def:mu}), and then $L \sim \pi_p$ by the defining property of $K_i$.
+The set of fresh directions is $\cG_{n-1}$-measurable, so the restriction of $L$ to it consists of independent $\Bern(p)$ variables, independent of $\cG_{n-1}$.
+\end{proof}
+
+\begin{remark}
+\label{rem:filtration}
+The comparison of \cref{cor:domination} is between $\pi_p$ and the law of $Y$ given $\cG_{n-1}$, which averages over the configuration $X$.
+Given $(\cG_{n-1}, X)$ the law of $Y$ is the product of $\Bern(b_r(X)/D)$, which in general does not dominate $\pi_p$; for instance it is $\pi_0$ when $b_r(X) = 0$ for all $r$.
+This is why the labels are drawn from the kernel $K_i(Y, \cdot)$, whose randomness is independent of the point process, and why the invariant is stated at batch boundaries.
+\end{remark}
+
+\section{The finite certificate}
+\label{sec:certificate}
+
+This section reduces \cref{prop:certificate} to a finite integer computation and states its output.
+Throughout, fix $i$ and let $\xi \sim \Prob_0$ (unconditioned), let $\Lambda = (\Lambda_{-1}, \Lambda_0, \Lambda_1)$ be independent and uniform on $\{1, \ldots, D\}$, independent of $\xi$, and put $Y_r := \one\{\Lambda_r \le b_r(\xi)\}$.
+Given $\xi$, the $Y_r$ are independent with $\Prob(Y_r = 1 \mid \xi) = b_r(\xi)/D$, so $\mu_i(V) = \Prob(Y \in V \mid E_i)$.
+
+\subsection{Failure moments}
+
+For $T \subseteq \{-1, 0, 1\}$ let $J_T := \Prob\bigl(E_i,\ Y_r = 0 \text{ for all } r \in T\bigr)$; in particular $J_\varnothing = \Prob_0(E_i) = 1 - z^{g_i}$.
+
+\begin{lemma}[Threshold formula]
+\label{lem:threshold}
+For a threshold vector $(k_r)_{r \in T} \in \{1, \ldots, D\}^T$ let $U := \bigcup_{r \in T} \{j : b_{jr} \ge k_r\}$.
+Then
+\[
+J_T = D^{-|T|} \sum_{(k_r)_{r \in T}} \Bigl( z^{|U|} - z^{|U \cup A_i|} \Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Condition on $\Lambda_r = k_r$ for $r \in T$.
+Then $Y_r = 0$ means $b_r(\xi) < k_r$, that is, $\xi(j) = 0$ for every $j$ with $b_{jr} \ge k_r$.
+So the event is that $\xi$ vanishes on $U$ and does not vanish on $A_i$.
+Its probability is $\Prob_0(\xi|_U \equiv 0) - \Prob_0(\xi|_{U \cup A_i} \equiv 0) = z^{|U|} - z^{|U \cup A_i|}$.
+Average over the $D^{|T|}$ equally likely threshold vectors.
+\end{proof}
+
+\begin{lemma}[Boolean M\"obius inversion]
+\label{lem:mobius}
+For an event $V \subseteq \{0,1\}^3$ and $s \subseteq \{-1,0,1\}$, let $f_V(s) := \one_V(y^s)$, where $y^s_r = 0$ for $r \in s$ and $y^s_r = 1$ otherwise.
+Let $c_T := \sum_{s \subseteq T} (-1)^{|T| - |s|} f_V(s)$.
+Then $\Prob(E_i, Y \in V) = \sum_{T} c_T J_T$, and hence
+\[
+\mu_i(V) - \frac{|V|}{8} = \frac{\sum_T \gamma_T J_T}{8 J_\varnothing},
+\qquad
+\gamma_T := 8 c_T - |V| \one\{T = \varnothing\} .
+\]
+\end{lemma}
+
+\begin{proof}
+By M\"obius inversion on the Boolean lattice, $f_V(s) = \sum_{T \subseteq s} c_T$ for every $s$.
+For $y \in \{0,1\}^3$ with failure set $s(y) := \{r : y_r = 0\}$ this reads $\one_V(y) = \sum_T c_T \prod_{r \in T} \one\{y_r = 0\}$.
+Multiply by $\one_{E_i}$ and take expectations.
+\end{proof}
+
+In the bit order of \texttt{verify.cpp} (bit $2$ for $r = -1$, bit $1$ for $r = 0$, bit $0$ for $r = 1$), $T$ is a $3$-bit mask, $y^s$ is the atom $7 \oplus s$, and $c_T$ is the array \texttt{coefficient}.
+Every $|c_T| \le 2^{|T|} \le 8$, so $|\gamma_T| \le 71 \le 72$; for the $18$ upsets the actual maximum of $|\gamma_T|$ is $16$.
+
+\begin{table}[!htb]
+\centering
+\small
+\caption{The $18$ nontrivial increasing events $V \subseteq \{0,1\}^3$, with their masks, sizes and minimal elements, each written as $y_{-1}y_0y_1$. Together with $\varnothing$ (mask $0$) and $\{0,1\}^3$ (mask $255$) they are all $20$ increasing events.}
+\label{tab:upsets}
+\begin{tabular}{@{}rrl@{\qquad}rrl@{\qquad}rrl@{}}
+\toprule
+Mask & $|V|$ & Minimal & Mask & $|V|$ & Minimal & Mask & $|V|$ & Minimal \\
+\midrule
+128 & 1 & 111 & 200 & 3 & 011, 110 & 238 & 6 & 001, 010 \\
+136 & 2 & 011 & 204 & 4 & 010 & 240 & 4 & 100 \\
+160 & 2 & 101 & 224 & 3 & 101, 110 & 248 & 5 & 011, 100 \\
+168 & 3 & 011, 101 & 232 & 4 & 011, 101, 110 & 250 & 6 & 001, 100 \\
+170 & 4 & 001 & 234 & 5 & 001, 110 & 252 & 6 & 010, 100 \\
+192 & 2 & 110 & 236 & 5 & 010, 101 & 254 & 7 & 001, 010, 100 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Grouping thresholds}
+
+The values $b_{jr}$ belong to the set $\{\beta(g_j) : 0 \le j < m\}$, which is the same for the three directions by~\eqref{eq:rotation-index}.
+Let $v_1 < \cdots < v_q$ be its positive elements together with $D$, and $v_0 := 0$.
+For thresholds $k \in (v_{w}, v_{w+1}]$ the set $\{j : b_{jr} \ge k\}$ equals $\{j : b_{jr} \ge v_{w+1}\}$, because no score lies strictly between $v_w$ and $v_{w+1}$.
+Define the level $\eta_r(j) := \#\{w \ge 1 : v_w \le b_{jr}\} \in \{0, \ldots, q-1\}$ (scores are at most $D - 1$); then $b_{jr} \ge v_{w+1}$ if and only if $\eta_r(j) > w$.
+
+A \emph{cell} is a vector $h \in \{0, \ldots, q\}^3$; the coordinate $h_r = q$ means that direction $r$ is unconstrained, and $T(h) := \{r : h_r < q\}$.
+Its weight is
+\[
+\omega(h) := \prod_{r \in T(h)} (v_{h_r + 1} - v_{h_r}) \cdot D^{3 - |T(h)|} .
+\]
+Let $\Gamma(h) := \#\{j : \eta_r(j) \le h_r \text{ for all } r\}$ and $\Gamma_i(h) := \#\{j \in A_i : \eta_r(j) \le h_r \text{ for all } r\}$ be the three-dimensional cumulative histograms of the levels over the hexagon and over $A_i$.
+
+\begin{lemma}[Grouped moments]
+\label{lem:grouped}
+For every $T$,
+\[
+S D^3 J_T = \sum_{h : T(h) = T} \omega(h) \Bigl( S z^{m - \Gamma(h)} - S z^{m - \Gamma(h) + \Gamma_i(h)} \Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+For a cell $h$ with $T(h) = T$, the threshold vectors $(k_r)_{r \in T}$ with $k_r \in (v_{h_r}, v_{h_r + 1}]$ all give the set $U = \{j : \eta_r(j) > h_r \text{ for some } r \in T\}$; their number is $\prod_{r \in T} (v_{h_r+1} - v_{h_r})$, and these boxes partition $\{1, \ldots, D\}^T$ as $h$ ranges over the cells with $T(h) = T$.
+Since $\eta_r(j) \le q - 1 < q$, the unconstrained coordinates impose nothing, so $|U| = m - \Gamma(h)$ and $|U \cup A_i| = |U| + |A_i \setminus U| = m - \Gamma(h) + \Gamma_i(h)$.
+Multiply \cref{lem:threshold} by $S D^3 = S D^{|T|} D^{3 - |T|}$.
+\end{proof}
+
+\texttt{verify.cpp} computes the levels with \texttt{Thresholds::index}, the histograms with the routine \texttt{prefix} (cumulative sums along the three axes), and the weights in \texttt{terms}.
+
+\subsection{Outward rounding and integer ranges}
+
+Replacing each power $S z^g$ in \cref{lem:grouped} by $[\ell_g, u_g]$ from~\eqref{eq:enclosure} gives integers
+\[
+M^-_T := \sum_{T(h) = T} \omega(h) \bigl(\ell_{m - \Gamma(h)} - u_{m - \Gamma(h) + \Gamma_i(h)}\bigr),
+\quad
+M^+_T := \sum_{T(h) = T} \omega(h) \bigl(u_{m - \Gamma(h)} - \ell_{m - \Gamma(h) + \Gamma_i(h)}\bigr)
+\]
+with $M^-_T \le S D^3 J_T \le M^+_T$.
+For an upset $V$ let
+\[
+\Delta^- := \sum_T \gamma_T M^{\operatorname{sgn}(\gamma_T)}_T,
+\qquad
+\Delta^+ := \sum_T \gamma_T M^{-\operatorname{sgn}(\gamma_T)}_T,
+\]
+where $M^{+1} := M^+$ and $M^{-1} := M^-$, and terms with $\gamma_T = 0$ vanish.
+Then $\Delta^- \le 8 S D^3 J_\varnothing\, (\mu_i(V) - |V|/8) \le \Delta^+$ by \cref{lem:mobius}.
+
+\begin{lemma}[Decision rule]
+\label{lem:decision}
+Assume $M^-_\varnothing > 0$.
+If $\Delta^- > 0$, then $\mu_i(V) - |V|/8 \ge \lfloor S \Delta^- / (8 M^+_\varnothing) \rfloor / S$.
+If $\Delta^+ < 0$, then $\mu_i(V) - |V|/8 \le \operatorname{trunc}\bigl(S \Delta^+ / (8 M^+_\varnothing)\bigr) / S < 0$, where $\operatorname{trunc}$ rounds toward zero.
+\end{lemma}
+
+\begin{proof}
+Write $\mu_i(V) - |V|/8 = \Delta / (8 S D^3 J_\varnothing)$ with $\Delta^- \le \Delta \le \Delta^+$ and $0 < S D^3 J_\varnothing \le M^+_\varnothing$.
+If $\Delta^- > 0$, then $\Delta / (8 S D^3 J_\varnothing) \ge \Delta^- / (8 M^+_\varnothing)$, and rounding down keeps the inequality.
+If $\Delta^+ < 0$, then $\Delta / (8 S D^3 J_\varnothing) \le \Delta^+ / (8 S D^3 J_\varnothing) \le \Delta^+ / (8 M^+_\varnothing)$, and truncation of a negative number rounds it up.
+\end{proof}
+
+\begin{lemma}[Integer ranges]
+\label{lem:overflow}
+For $D \le 100$ and $S = 10^{14}$, every integer formed by \texttt{verify.cpp} lies in the range of signed $128$-bit integers.
+\end{lemma}
+
+\begin{proof}
+The enclosures satisfy $0 \le \ell_g \le u_g \le S$, and their recursion forms products at most $S \cdot Z < S^2 = 10^{28}$.
+Each summand $\ell_{\cdot} - u_{\cdot}$ or $u_{\cdot} - \ell_{\cdot}$ lies in $[-S, S]$, and for each $T$ the weights $\omega(h)$ of the cells with $T(h) = T$ sum to $D^{|T|} D^{3 - |T|} = D^3$, so $|M^\pm_T| \le S D^3$ (the experiment record uses the weaker bound $2SD^3$).
+With $|\gamma_T| \le 72$ and eight terms, $|\Delta^\pm| \le 576\, S D^3$, and the numerators of \cref{lem:decision} satisfy $|S \Delta^\pm| \le 576\, S^2 D^3 \le 5.76 \cdot 10^{36} < 2^{127} \approx 1.70 \cdot 10^{38}$.
+All partial sums obey the same bounds.
+The initial product $S \cdot 10^4 \cdot 500^2 \cdot 1732050807$ for $\kappa$, at the largest admissible intensity and side, is below $4.4 \cdot 10^{32}$, and $\kappa^2 < S^2$.
+The certified quotients have absolute value at most $S$ and fit in $64$ bits.
+\end{proof}
+
+\subsection{The certified output}
+
+\texttt{verify.cpp} takes the mesh $N$, the side and the intensity in thousandths, and $D$.
+For each of the $m$ entrance types $i$ it builds $A_i$ by \cref{lem:nine}, checks $g_i \ge 1$ and $M^-_\varnothing > 0$, and evaluates $\Delta^\pm$ for each of the $18$ upsets, which it generates and checks by enumeration.
+It reports \texttt{PASS} if $\Delta^- > 0$ for all $248{,}832$ pairs, together with the smallest lower bound of \cref{lem:decision} and the pair attaining it; it reports \texttt{FAIL} with the first pair found with $\Delta^+ < 0$; and it stops with an error if neither sign is certified.
+
+\begin{proof}[Proof of \cref{prop:certificate}]
+The command \texttt{./verify 48 390 2250 96} prints one line, which we break at spaces:
+\par\noindent\begin{minipage}{\linewidth}
+{\small
+\begin{verbatim}
+PASS mesh=48 side=390/1000 intensity=2250/1000 resolution=96
+  entrances=13824 upsets=18 indexed_entrance=7006 indexed_upset=204
+  conditional_slack_lower=172570636878/100000000000000
+\end{verbatim}
+}
+\end{minipage}
+By \cref{lem:decision}, every pair $(i, V)$ satisfies the inequality of \cref{prop:certificate}.
+\end{proof}
+
+\Cref{tab:outputs} lists the outputs of the primary and independent verifiers.
+
+\begin{table}[!htb]
+\centering
+\small
+\caption{Certified outputs, reproduced for this manuscript from the pinned commit (\cref{sec:reproducibility}). Slack bounds are in units of $10^{-14}$; the independent verifier labels microtriangles by anchor and orientation, and its state $(-1,-48,1)$ is the entrance type $7006$ of the primary verifier.}
+\label{tab:outputs}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Run & Verdict & Witness & Bound \\
+\midrule
+\texttt{verify.cpp}, $\lambda = 9/4$ & \texttt{PASS} & entrance $7006$, mask $204$ & slack $\ge 172{,}570{,}636{,}878$ \\
+\texttt{verify.cpp}, $\lambda = 223/100$ & \texttt{FAIL} & entrance $4702$, mask $204$ & slack $\le -83{,}749{,}666{,}562$ \\
+\texttt{independent/verify.py}, $9/4$ & \texttt{PASS} & $248{,}832$ of $248{,}832$ pass & $p = 275826624187/2^{39}$ \\
+\texttt{independent/verify.py}, $223/100$ & \texttt{FAIL} & $22$ of $248{,}832$ fail & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Proof of the Main Theorem}
+\label{sec:proof}
+
+Assume \cref{prop:certificate}, proved in \cref{sec:certificate}.
+Work on $\mathrm{Init}$ with the exploration of \cref{sec:algorithm} driven by $\Phi$ at intensity $\lambda_*$.
+
+\emph{Step 1: the labels form a site percolation exploration.}
+Let $\omega \in \{0,1\}^{\T}$ have independent $\Bern(p)$ coordinates, $p = 1001/2000$, and let $\omega^\star$ equal $1$ on the root and its six neighbours and $\omega$ elsewhere.
+Run the same breadth-first algorithm on $\omega^\star$, with the same initialization, queue order and neighbour order, accepting a tested cell exactly when its $\omega^\star$-value is $1$.
+In both algorithms the sets of tested, accepted and processed cells and the queue order are functions of the labels alone.
+By \cref{prop:batch}, conditionally on the history before batch $n$, the labels of the fresh cells of batch $n$ are independent $\Bern(p)$ variables; in the algorithm on $\omega^\star$, the fresh cells have not been examined, so their labels are independent $\Bern(p)$ variables independent of the past as well.
+By induction on $n$, the label histories of the first $n$ batches have the same law in both algorithms, for every $n$.
+Hence the events that the algorithm never stops have the same probability.
+
+\emph{Step 2: the site percolation side.}
+If the algorithm on $\omega^\star$ stops, then every cell of the open cluster $\mathcal{C}^\star$ of the root in $\omega^\star$ is accepted.
+Indeed, along an open path from the root to an unaccepted cell, the first unaccepted cell has an accepted, hence processed, predecessor on the path; when that cell was processed, the unaccepted cell was tested, either then or earlier, and as it is open it was accepted, a contradiction.
+So $\mathcal{C}^\star$ infinite implies that the algorithm never stops.
+Since $\omega^\star \ge \omega$, the cluster $\mathcal{C}^\star$ contains the open cluster of the root in $\omega$, which is infinite with positive probability because $p > 1/2 = p_c^{\mathrm{site}}(\T)$~\cite{kesten1982, smirnovwerner2001}.
+By Step~1, with positive conditional probability given $\mathrm{Init}$, the exploration driven by $\Phi$ never stops and accepts infinitely many cells.
+
+\emph{Step 3: the Gilbert side.}
+On $\mathrm{Init}$ every cell contains at least one Poisson point once it is accepted (\cref{lem:chain}), and the points of one cell are pairwise joined because the diameter of a cell is $2a < 1$.
+Every accepted cell other than the root has a predecessor chain to the root of finite length, and by \cref{lem:chain} consecutive cells in the chain contain points at distance at most one.
+So all points of all accepted cells lie in one component of $G_{\lambda_*}$, and that component has infinitely many vertices when infinitely many cells are accepted.
+Hence $\theta(\lambda_*) \ge \Prob(\mathrm{Init}) \cdot \Prob(\text{infinitely many accepted cells} \mid \mathrm{Init}) > 0$, so $\lambda_c \le \lambda_* < 9/4$ by \cref{lem:thinning}.
+The other normalizations follow from the scaling relations of \cref{sec:intro}. \qed
+
+\begin{remark}[The component of the origin]
+\label{rem:palm}
+Add a point at the origin to $\Phi$ and center the root cell at the origin.
+The added point is joined to every point of the root cell, so on the event of Step~3 it belongs to an infinite component.
+By the independence properties of the Poisson process this event has the same positive probability as before, so the Palm version of the percolation probability is also positive at $\lambda_*$.
+\end{remark}
+
+\section{Controls, negative control and independent verification}
+\label{sec:controls}
+
+\subsection{Exact small controls}
+
+\texttt{small\_controls.py} (79 lines) checks the integer intervals of \texttt{verify.cpp} against exact rational values on one-hexagon meshes.
+For $N = 1$ (six microtriangles) and $D = 4$, it enumerates all $64$ configurations of a cell and all $8$ outcomes of the three bits with Python fractions, for the four parameter pairs $(a, \lambda) = (0.27, 9)$, $(0.36, 9)$, $(0.36, 2.25)$ and $(0.33, 1)$.
+For each of the $6 \times 18 \times 4 = 432$ pairs of entrance type and upset, it checks that the interval printed by \texttt{verify 1 \textit{side} \textit{intensity} 4 -{}-intervals} contains the exact value of $8 S D^3 J_\varnothing (\mu_i(V) - |V|/8)$, and it requires both positive and negative cases among the four.
+It also checks a reminder that marginal comparisons are not enough: the law that puts mass $1/2$ on $000$ and on $111$ has all three marginals $\Bern(1/2)$, but gives probability $1/2 < 7/8$ to the union of the three coordinates.
+The output is \texttt{Exact enumeration agrees on 432 event intervals across 4 cases; positive and negative controls both exercised.}
+
+\subsection{The negative control}
+
+At intensity $2.23$, \texttt{./verify 48 390 2230 96} exits with status $1$ and prints, again broken at spaces,
+\par\noindent\begin{minipage}{\linewidth}
+{\small
+\begin{verbatim}
+FAIL mesh=48 side=390/1000 intensity=2230/1000 resolution=96
+  entrances=13824 upsets=18 indexed_entrance=4702 indexed_upset=204
+  witness_slack_upper=-83749666562/100000000000000
+\end{verbatim}
+}
+\end{minipage}
+\noindent that is, entrance type $4702$, mask $204$ and the upper bound $-83{,}749{,}666{,}562 \cdot 10^{-14}$ on the slack.
+This shows that the computation is sensitive enough to reject the comparison at a slightly smaller intensity.
+The failure concerns only the comparison with these parameters; it gives no lower bound on $\lambda_c$.
+
+\subsection{Clean-room replay}
+
+\texttt{independent/verify.py} (594 lines, Python with NumPy) was written in a separate session from the mathematical specification and the frozen parameters, without the C++ code.
+It labels each microtriangle by an integer anchor and an orientation, builds the hexagon by rotating the reference sector and checks that the six sectors tile it, and recomputes the entrance sets by the nine vertex tests in its own coordinates.
+It encloses $2^{123} z^g$ by outward rounding in four $31$-bit limbs, forms exponent histograms for each joint failure moment, and evaluates the upset tests with integers and fractions; NumPy's weighted histograms add nonnegative integers of total at most $96^3$, which are exact in binary64, and every limb dot product stays below $2^{51}$.
+It also checks, for all $13{,}824$ states, the identity under reflection in the forward axis, which swaps the directions $r = \pm1$.
+At $\lambda = 9/4$ it passes all $248{,}832$ pairs of state and upset and certifies domination at $p = 275826624187/549755813888 \approx 0.5017257066 > 1001/2000$ by evaluating $\pi_p(V)$ exactly; at $\lambda = 223/100$ it rejects $22$ pairs.
+The SHA-256 digests of its state enclosures at the two intensities begin with \texttt{23698062} and \texttt{08ea3574} and agree with the full digests recorded in \nolinkurl{independent/AUDIT.md}.
+
+\subsection{Control suite}
+
+\texttt{independent/controls.py} (486 lines) runs $22$ controls in a few seconds, and all pass:
+C1 enumerates the $20$ upsets and checks the M\"obius coefficients on $300$ random laws;
+C2 checks the Euclidean geometry of the hexagon, the rotation, the reflection and the neighbour distance $\sqrt3\,a$;
+C3 compares the entrance sets with Euclidean distances, including random interior point pairs and exact ties;
+C4 checks the entrance sizes in all six directions against rotated forward sizes;
+C5 checks that compressing the threshold grid gives bit-identical results;
+C6 checks $\beta(g) \le D(1 - z^g)$ exactly and certifies the target bins, which range over $0, \ldots, 56$;
+C7 checks $e^{-\lambda v} < z < 1$ in $60$-digit decimal arithmetic and the rejection of unsound inputs;
+C8, on four small meshes, compares the verifier with a separate exact reference that obtains the law of the scores by finite differences of its distribution function ($2{,}808$ event probabilities);
+C9 compares with a direct enumeration of all $64$ occupancy patterns of a six-triangle cell, for two parameter sets;
+C10 compares with a Monte Carlo simulation of the conditioned continuum Poisson process (a diagnostic only);
+C11 and C12 check that three negative parameter sets fail and a positive one passes with an explicit $p > 1/2$.
+Six mutation controls plant faults (inflated bins, an untranslated child frame, $120$-degree side directions, a wrong unconstrained cell, conditioning on the whole hexagon instead of $A_i$, and an asymmetry in one state) and check that each is detected.
+
+\section{The bound claimed by Bagchi}
+\label{sec:bagchi}
+
+Bagchi~\cite[Theorem~2.2]{bagchi2008} states $\lambda_c < 1.568$ in our normalization; the arXiv version~\cite{bagchi2008} and the conference article~\cite{bagchi2010} carry the same title, and we have read only the former.
+The proof couples the Gilbert graph with site percolation on $\Z^2$ by square tiles of side $4/3$~\cite[Section~2.1, Figure~3, pp.~5--7]{bagchi2008}.
+A tile $t$ is \emph{good} if each of five regions contains a Poisson point: a representative region $C_0(t)$, which is a disk of radius $1/2$ at the centre of $t$, and four relay regions.
+The relay region $E_r(t)$ is defined in words: it is the part, lying within $t$, of the intersection of all disks of unit radius centred at points of $C_0(t)$ and of $E_l(t_r)$, where $t_r$ is the tile to the right, and from this set the points of $C_0(t)$ are removed.
+Writing $B(x, 1)$ for the disk of radius one around $x$, we transcribe this as
+\[
+E_r(t) = \Bigl( t \cap \bigcap_{c \in C_0(t) \cup E_l(t_r)} B(c, 1) \Bigr) \setminus C_0(t) .
+\]
+The proof of Claim~2.1 there uses that each connecting edge has length at most one.
+
+\begin{proposition}
+\label{prop:bagchi}
+Let $C$ be a disk of radius $1/2$ with centre $o$.
+If $C$ and the disks $B(c,1)$ are closed, then $\bigcap_{c \in C} B(c, 1) = C$.
+For every choice of open or closed disks, $\bigcap_{c \in C} B(c, 1) \setminus C$ is contained in the circle $\partial C$.
+Consequently, for every tile $t$ and every set $E'$, the set $\bigl(t \cap \bigcap_{c \in C \cup E'} B(c,1)\bigr) \setminus C$ has Lebesgue measure zero, and a Poisson process almost surely has no point in it.
+\end{proposition}
+
+\begin{proof}
+Let $w \in \R^2$ and $d := |w - o|$.
+For $c \in C$, $|w - c| \le d + |o - c| \le d + 1/2$.
+If $d > 0$, the points $o - \theta (w - o)/d$ with $\theta < 1/2$ belong to $C$ (open or closed) and are at distance $d + \theta$ from $w$; if $d = 0$, the same holds with any unit vector.
+So $\sup_{c \in C} |w - c| = d + 1/2$, and the supremum is attained when $C$ is closed.
+For closed disks, $w \in \bigcap_{c \in C} B(c,1)$ if and only if $d + 1/2 \le 1$, that is, $w \in C$.
+In general, $w \in \bigcap_{c \in C} B(c,1)$ implies $|w - c| \le 1$ for all $c \in C$, hence $d + 1/2 \le 1$, so $w$ lies in the closed disk $\overline{C}$, and $\overline{C} \setminus C \subseteq \partial C$.
+Intersecting with $t$ and with further disks only shrinks the set, and a circle has Lebesgue measure zero.
+\end{proof}
+
+By \cref{prop:bagchi}, the relay region $E_r(t)$ as defined is empty when $C_0(t)$ is closed, and it is a null set under any boundary convention.
+So a tile is good with probability zero, and the comparison does not yield a percolating site process.
+Moreover, the threshold $0.593$ that the proof uses for site percolation on $\Z^2$ is a Monte Carlo estimate taken from~\cite{lee2007}, not a rigorous bound.
+These are gaps in the construction and the argument that prove Theorem~2.2 of~\cite{bagchi2008}.
+They are not a refutation of the numerical inequality $\lambda_c < 1.568$, which is consistent with the Monte Carlo interval $\lambda_c \in [1.4349, 1.4372]$ of~\cite{bbw2005} and may well be true.
+A repaired construction that proves it would improve \cref{thm:main}.
+
+\section{Reproducibility, ancillary files and trust boundary}
+\label{sec:reproducibility}
+
+\subsection{Files}
+
+The verifiers, the controls and the full experiment record are archived in the public repository
+\begin{center}
+\url{https://github.com/tomato414941/truth-mines}
+\end{center}
+under \nolinkurl{experiments/continuum-disk-percolation}, at commit
+\begin{center}
+\texttt{2bbd3d0fd684a945dd275ee74af41eea1cd2c49f}.
+\end{center}
+The ancillary directory \texttt{anc/} of this paper contains the three Python programs, in the repository layout:
+\begin{itemize}
+\item \nolinkurl{small_controls.py}, the exact small controls of \cref{sec:controls}; it takes the path of the compiled primary verifier as its argument;
+\item \nolinkurl{independent/verify.py}, the complete clean-room verifier, which certifies \cref{prop:certificate} independently of the C++ code;
+\item \nolinkurl{independent/controls.py}, the control suite of the clean-room verifier.
+\end{itemize}
+The two programs under \nolinkurl{independent/} run on their own with Python~3 and NumPy.
+The primary verifier \nolinkurl{verify.cpp} ($269$ lines of C++20) and the experiment record (\nolinkurl{README.md}, \nolinkurl{prior-work.md} and \nolinkurl{independent/AUDIT.md}) remain in the repository at the pinned commit, because their file types are outside those accepted for ancillary files.
+\Cref{tab:digests} gives the SHA-256 digests of all seven files at the pinned commit.
+
+\begin{table}[!htb]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Files at the pinned commit, relative to \nolinkurl{experiments/continuum-disk-percolation}. The last column marks the files included in \texttt{anc/}.}
+\label{tab:digests}
+\begin{tabular}{@{}lrll@{}}
+\toprule
+File & Bytes & SHA-256 & \texttt{anc/} \\
+\midrule
+\texttt{verify.cpp} & 9{,}982 & \texttt{84fba6235a9ebc69709ea50fbe03712fc0592cd85e5ba19c5003af68a5f78e75} & \\
+\texttt{small\_controls.py} & 3{,}600 & \texttt{12035e8ee650609fb4127c122c122627cffa935d70ba071e9fe6d64f40f83908} & yes \\
+\texttt{README.md} & 14{,}654 & \texttt{81d3dc3b66637025d40207eeb41d1a2b32a3413bc9e252c353eecd335565cf91} & \\
+\texttt{prior-work.md} & 2{,}510 & \texttt{cc044bd514a68cbedaa71d5242f0d6e2476a251b3f62fb58fbcc05dac7272997} & \\
+\texttt{independent/verify.py} & 24{,}232 & \texttt{f9ac03e9d0a4289705420af895ed7c36c1a00cb622c3fe6309d562af4c1dd05a} & yes \\
+\texttt{independent/controls.py} & 19{,}954 & \texttt{acbdee460cc8a2ce4a83de4bafe41c375103655237653d2cf806b97c8268fd64} & yes \\
+\texttt{independent/AUDIT.md} & 3{,}496 & \texttt{43fac7967771a1787dd682bb663b03363ef92773f14ad33e2a1127cd2388e4c6} & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Commands}
+
+From the experiment directory, the primary verifier, the small controls and the negative control run as follows; the first needs a C++20 compiler with signed $128$-bit integers and the \texttt{<bit>} header.
+{\small
+\begin{verbatim}
+c++ -std=c++20 -O3 verify.cpp -o verify
+./verify 48 390 2250 96          # PASS, exit status 0
+python3 -B small_controls.py ./verify
+./verify 48 390 2230 96          # FAIL, exit status 1
+\end{verbatim}
+}
+\noindent The clean-room verifier and its controls need Python~3 and NumPy:
+{\small
+\begin{verbatim}
+python3 -B independent/verify.py --N 48 --a 39/100 --l 9/4 --D 96 --workers 4
+python3 -B independent/verify.py --N 48 --a 39/100 --l 223/100 --D 96 --workers 4
+python3 -B independent/controls.py
+\end{verbatim}
+}
+\noindent The two full runs return exit statuses $0$ and $1$.
+In the layout of the ancillary files, the Python commands run unchanged from \nolinkurl{anc/}; \nolinkurl{small_controls.py} additionally needs the compiled \nolinkurl{verify.cpp} from the pinned commit.
+For this manuscript, all seven commands were run again from the pinned commit with GCC~13.3.0, Python~3.12.3 and NumPy~1.26.4, and reproduced every output of \cref{tab:outputs,sec:controls}.
+The positive run of the primary verifier took $8.3$ seconds with a peak resident memory of $28$~MiB; each clean-room run took about $21$ seconds with four workers, and the control suite took about $6$ seconds.
+
+\subsection{Trust boundary}
+
+\begin{enumerate}
+\item \emph{Analytic part.} The geometry (\cref{lem:nine,lem:rotated}), the thinning (\cref{lem:thinning}), the scores (\cref{lem:score}), the coupling lemmas (\cref{lem:strassen,lem:shift}, \cref{cor:domination}), the exploration and its invariant (\cref{lem:fresh,lem:chain}, \cref{prop:invariant,prop:batch}), the reduction to integers (\cref{lem:threshold,lem:mobius,lem:grouped,lem:decision,lem:overflow}) and the final argument (\cref{sec:proof}) are proved in this paper.
+The value $p_c^{\mathrm{site}}(\T) = 1/2$ is quoted from~\cite{kesten1982}.
+\item \emph{Computation.} \Cref{prop:certificate} rests on \texttt{verify.cpp} and on the compiler and hardware that run it.
+Every quantity that enters a decision is an integer; the enclosures are rounded outward, and no floating-point number is used.
+\item \emph{Independent replay.} \texttt{independent/verify.py} reaches the same verdicts with separate code, coordinates and precision, and the controls of \cref{sec:controls} show that both verifiers reject failing parameters and planted faults.
+\item \emph{Formalization.} The proof is computer-assisted with exact integer certificates. It is not formalized in Lean or another interactive proof assistant.
+\end{enumerate}
+
+\subsection{AI assistance disclosure}
+
+In accordance with Hexagon's transparency norms, we record the role of AI tools in this work.
+The human contributor directed the research program, approved the release scope, and takes responsibility for the submission.
+A coding and reasoning agent running the model \texttt{gpt-6.2-astra} through the Codex command-line interface developed the comparison argument, the primary verifier \texttt{verify.cpp}, the small controls and the experiment record, and carried out the prior-art search.
+A separate Claude Opus~5.5 session wrote \texttt{independent/verify.py} and \texttt{independent/controls.py} from the mathematical specification without access to the C++ code, and another Claude Opus~5.5 session reviewed the theorem, the experiment record, the packaged sources and their digests (\nolinkurl{independent/AUDIT.md}).
+A Claude Opus~5.5 session drafted this manuscript, ran all verifiers and controls again, and checked the bibliography against Crossref and arXiv metadata and against the cited texts where they were accessible.
+At the time of writing, this manuscript has not been audited by a model from another vendor, and no independent human peer review has been performed.
+The numerical claims on which \cref{thm:main} rests are checked by the deterministic programs listed above.
+
+{\small\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
