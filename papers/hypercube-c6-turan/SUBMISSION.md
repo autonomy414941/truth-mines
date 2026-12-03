@@ -8,8 +8,8 @@ Replace every `[TODO]` placeholder before submission.
 | Field | Value |
 | :--- | :--- |
 | Title | A Kernel-Verified Upper Bound of 0.358 on the Hypercube $C_6$ Edge Turán Density |
-| Author | `[TODO: replace tomato414941 in main.tex with ORCID-linked author name]` |
-| Author ORCID iD | `[TODO: 0000-0000-0000-0000]` |
+| Author | Toru Tanaka |
+| Author ORCID iD | `0009-0000-1892-9641` (`https://orcid.org/0009-0000-1892-9641`) |
 | Suggested license | CC BY 4.0 (Creative Commons Attribution 4.0 International) |
 | Primary arXiv-style category | `math.CO` (Combinatorics) |
 | Secondary arXiv-style category | `cs.LO` (Logic in Computer Science) |
@@ -61,7 +61,7 @@ Both files use only standard TeX Live packages (`geometry`, `lmodern`, `amsmath`
 
 ## Pre-upload checklist
 
-1. Decide author display name and ORCID iD, and synchronize it across `main.tex` (`\author{...}`) AND standalone repo metadata (`.zenodo.json`, `formalization.yaml`, `LICENSE`) before tagging Zenodo `v1.0.0`.
+1. ~~Decide author display name and ORCID iD~~ Synchronized `Toru Tanaka` (`0009-0000-1892-9641`) across `main.tex` (`\author{...}`) and standalone repo metadata (`.zenodo.json`, `formalization.yaml`, `LICENSE`).
 2. Complete `--paranoid` Palomar Comparator verification, publish the standalone Lean 4.35.0 repository at `https://github.com/truth-mines/hypercube-c6-turan`, archive it on Zenodo, register it on Palomar, and replace the `% TODO` marker in Section 5 of `main.tex` with the Zenodo DOI and Palomar ID.
 3. Re-compile with standard TeX Live (`pdflatex main && bibtex main && pdflatex main && pdflatex main`) after replacing placeholders and confirm zero errors/warnings.
 4. Re-run `lake build Challenge Solution` and `lake comparator --paranoid --config comparator.json` on the standalone release commit (and confirm `8f2f695` in `tomato414941/truth-mines` for the Python verifier reference).
