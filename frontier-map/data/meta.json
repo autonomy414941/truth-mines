@@ -758,6 +758,48 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "planar-dirichlet-eigenvalue-ratios:lambda3-over-lambda1": {
+        "checked_results": [
+          {
+            "case": "planar-dirichlet-eigenvalue-ratios:lambda3-over-lambda1",
+            "check": "certificate:experiments/dirichlet-eigenvalue-ratio-bounds/certificates.json.gz@5a1409871e3956869692af13e685b5db0ccecdea#3d2c5bd5dbcafa9cbe34c3ac1fb1eebbe222a19ee405b7879187169f47ad3310",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "planar-dirichlet-eigenvalue-ratios:lambda3-over-lambda1:upper-3775663/1024000",
+            "locator": "Opening Claim block (lines 7-10), verified by verify_cover.py and independent_verify.py",
+            "quantity": "sup lambda_3(Omega)/lambda_1(Omega) over bounded planar domains",
+            "quote": "lambda3 / lambda1              <=  3775663/1024000  <  3.6872,",
+            "source": "https://github.com/tomato414941/truth-mines/blob/5a1409871e3956869692af13e685b5db0ccecdea/experiments/dirichlet-eigenvalue-ratio-bounds/README.md",
+            "type": "result",
+            "value": "3775663/1024000"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "planar-dirichlet-eigenvalue-ratios:sum-lambda2-lambda3-over-lambda1": {
+        "checked_results": [
+          {
+            "case": "planar-dirichlet-eigenvalue-ratios:sum-lambda2-lambda3-over-lambda1",
+            "check": "certificate:experiments/dirichlet-eigenvalue-ratio-bounds/certificates.json.gz@5a1409871e3956869692af13e685b5db0ccecdea#3d2c5bd5dbcafa9cbe34c3ac1fb1eebbe222a19ee405b7879187169f47ad3310",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "planar-dirichlet-eigenvalue-ratios:sum-lambda2-lambda3-over-lambda1:upper-5400747/1024000",
+            "locator": "Opening Claim block (lines 7-10), verified by verify_cover.py and independent_verify.py",
+            "quantity": "sup (lambda_2(Omega)+lambda_3(Omega))/lambda_1(Omega) over bounded planar domains",
+            "quote": "(lambda2 + lambda3) / lambda1  <=  5400747/1024000  <  5.2742.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/5a1409871e3956869692af13e685b5db0ccecdea/experiments/dirichlet-eigenvalue-ratio-bounds/README.md",
+            "type": "result",
+            "value": "5400747/1024000"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "rado-unit-disk-covering:dimension=2": {
         "checked_results": [
           {
@@ -923,7 +965,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-03T16:50:36Z",
+  "generated_at": "2026-12-03T18:09:49Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -5731,16 +5773,16 @@
       "active": 1121,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 200,
+      "ours": 201,
       "quiet": 3539
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 537,
+    "curated": 538,
     "curated_status": {
-      "bounded": 146,
+      "bounded": 147,
       "claimed": 88,
       "open": 228,
       "settled": 75
@@ -5748,14 +5790,14 @@
     "drift": {
       "current": 1076,
       "moved": 398,
-      "unchecked": 3430
+      "unchecked": 3431
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 537,
+      "curated": 538,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -5764,13 +5806,13 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 226,
+      "truth_mines": 227,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4904,
+    "problems": 4905,
     "status": {
-      "bounded": 147,
+      "bounded": 148,
       "claimed": 195,
       "open": 3575,
       "settled": 987
@@ -5778,7 +5820,7 @@
     "tier": {
       "catalog": 4367,
       "frontier": 286,
-      "landmark": 208,
+      "landmark": 209,
       "millennium": 6,
       "watch": 37
     },
@@ -5786,7 +5828,7 @@
     "truth_mines_questions": 174,
     "truth_mines_settled": 120,
     "verification": {
-      "certificate": 99,
+      "certificate": 100,
       "lean": 447,
       "none": 3460,
       "paper": 886,
