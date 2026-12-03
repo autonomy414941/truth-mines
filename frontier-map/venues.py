@@ -31,6 +31,9 @@ class VenueFetchResult:
     backend: str
     items: list[dict[str, Any]]
     error: str = ""
+    fetched_at: str = ""
+    covered_until: str = ""
+    complete: bool = True
 
 
 @dataclasses.dataclass(frozen=True)
@@ -280,6 +283,10 @@ def _clean_text(value: object) -> str:
     return re.sub(r"\s+", " ", str(value or "")).strip()
 
 
+def _utc_now_iso() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def normalize_arxiv_math_category(raw: object) -> str:
     """Normalize an arXiv category token to one of the 30 canonical math.* codes, or ''."""
     token = _clean_text(raw).lower()
@@ -361,7 +368,13 @@ def read_venue_cache(
         current = time.time() if now_ts is None else now_ts
         if current - fetched_at > ttl_seconds:
             return None
-        return data.get("payload")
+        payload = data.get("payload")
+        if isinstance(payload, dict):
+            payload = dict(payload)
+            fetched_at = float(data.get("fetched_at") or 0.0)
+            if fetched_at:
+                payload.setdefault("_fetched_at", datetime.datetime.fromtimestamp(fetched_at, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        return payload
     except Exception:
         return None
 
@@ -470,33 +483,63 @@ def _fold_title_text(text: str) -> str:
     return _TITLE_DASH_RE.sub("-", stripped).lower()
 
 
+@dataclasses.dataclass(frozen=True)
+class _LocalQuery:
+    phrases: tuple[str, ...]
+    tokens: tuple[str, ...]
+    phrase_words: tuple[tuple[str, ...], ...]
+    text_token_minimum: int
+
+    def matches_text(self, text: str) -> bool:
+        if not text or any(phrase and phrase not in text for phrase in self.phrases):
+            return False
+        return sum(1 for token in self.tokens if token and token in text) >= self.text_token_minimum
+
+    def title_anchors(self) -> tuple[str, ...]:
+        """Return substrings of which at least one must occur in a matching title."""
+        if self.phrases:
+            return tuple(max(words, key=len, default=phrase) for phrase, words in zip(self.phrases, self.phrase_words))
+        required = min(2, len(self.tokens))
+        tokens = sorted((token for token in self.tokens if token), key=len, reverse=True)
+        return tuple(tokens[:len(tokens) - required + 1]) if len(tokens) >= required else ()
+
+    def matches_title(self, title: str) -> bool:
+        if not title:
+            return False
+        if self.phrases:
+            return any(
+                (phrase and phrase in title) or (words and all(word in title for word in words))
+                for phrase, words in zip(self.phrases, self.phrase_words)
+            )
+        return sum(1 for token in self.tokens if token and token in title) >= min(2, len(self.tokens))
+
+
+def _compile_local_query(query: str) -> _LocalQuery:
+    phrases, tokens = _extract_query_parts(query)
+    folded_phrases = tuple(_fold_title_text(phrase) for phrase in phrases)
+    folded_tokens = tuple(_fold_title_text(token) for token in tokens)
+    phrase_words = tuple(tuple(_significant_phrase_words(phrase)) for phrase in folded_phrases)
+    if not phrases and not tokens:
+        raw = _fold_title_text(_clean_text(query).strip('"'))
+        if not raw:
+            return _LocalQuery((), ("",), (), 1)
+        folded_phrases = (raw,)
+        phrase_words = ((),)
+    count = sum(bool(token) for token in folded_tokens)
+    minimum = count if count <= 2 else (2 * count + 2) // 3
+    return _LocalQuery(folded_phrases, folded_tokens, phrase_words, minimum)
+
+
 def query_matches_text(query: str, *texts: object) -> bool:
     """Return True when quoted phrases and significant query tokens appear in the given texts."""
     haystack = _fold_title_text(" ".join(_clean_text(t) for t in texts if t))
-    if not haystack:
-        return False
-    phrases, tokens = _extract_query_parts(query)
-    if not phrases and not tokens:
-        raw = _fold_title_text(_clean_text(query).strip('"'))
-        return bool(raw and raw in haystack)
-    for phrase in phrases:
-        folded_phrase = _fold_title_text(phrase)
-        if folded_phrase and folded_phrase not in haystack:
-            return False
-    if tokens:
-        folded_tokens = [_fold_title_text(tok) for tok in tokens]
-        folded_tokens = [tok for tok in folded_tokens if tok]
-        if folded_tokens:
-            matched = sum(1 for tok in folded_tokens if tok in haystack)
-            required = len(folded_tokens) if len(folded_tokens) <= 2 else max(2, (2 * len(folded_tokens) + 2) // 3)
-            if matched < required:
-                return False
-    return True
+    compiled = _compile_local_query(query)
+    return compiled.matches_text(haystack)
 
 
 def _significant_phrase_words(phrase: str) -> list[str]:
     words: list[str] = []
-    for raw in _fold_title_text(phrase).split():
+    for raw in phrase.split():
         word = raw.strip(".,;:!?\"'")
         if word.endswith("'s") or word.endswith("\u2019s"):
             word = word[:-2]
@@ -510,25 +553,7 @@ def _significant_phrase_words(phrase: str) -> list[str]:
 
 def query_matches_title(query: str, title: str) -> bool:
     """Return True when a search query shows direct topical relevance in a work title."""
-    title_lower = _fold_title_text(title)
-    if not title_lower:
-        return False
-    phrases, tokens = _extract_query_parts(query)
-    if phrases:
-        for phrase in phrases:
-            folded_phrase = _fold_title_text(phrase)
-            if folded_phrase and folded_phrase in title_lower:
-                return True
-            sig_words = _significant_phrase_words(phrase)
-            if sig_words and all(word in title_lower for word in sig_words):
-                return True
-        return False
-    if tokens:
-        folded_tokens = [_fold_title_text(tok) for tok in tokens]
-        required = min(2, len(folded_tokens))
-        return sum(1 for tok in folded_tokens if tok and tok in title_lower) >= required
-    raw = _fold_title_text(_clean_text(query).strip('"'))
-    return bool(raw and raw in title_lower)
+    return _compile_local_query(query).matches_title(_fold_title_text(title))
 
 
 def _format_arxiv_atom_query(phrase: str) -> str:
@@ -814,6 +839,7 @@ def fetch_arxiv_recent_open_problems(
             backend=str(cached.get("backend") or "oai_pmh"),
             items=cached["items"],
             error=str(cached.get("error") or ""),
+            fetched_at=str(cached.get("_fetched_at") or ""),
         )
 
     wait = sleep if sleep is not None else (time.sleep if http_get is None else (lambda _s: None))
@@ -984,12 +1010,13 @@ def fetch_arxiv_drift(
     cache_prefix = "arxiv_drift:v3" if " OR " in dc_query else "arxiv_drift"
     cache_key = f"{cache_prefix}:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "arxiv_drift", cache_key, CACHE_TTL_24H)
-    if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list) and cached["items"]:
         return VenueFetchResult(
             status=cached.get("status", "ok"),
             backend=str(cached.get("backend") or "datacite"),
             items=cached["items"],
             error=str(cached.get("error") or ""),
+            fetched_at=str(cached.get("_fetched_at") or ""),
         )
 
     dc_params = {
@@ -1021,13 +1048,14 @@ def fetch_arxiv_drift(
                         "extra_urls": extra,
                     }
                 )
-            write_venue_cache(
-                resolved_cache,
-                "arxiv_drift",
-                cache_key,
-                {"status": "ok", "backend": "datacite", "items": items, "error": ""},
-            )
-            return VenueFetchResult(status="ok", backend="datacite", items=items, error="")
+            if items:
+                write_venue_cache(
+                    resolved_cache,
+                    "arxiv_drift",
+                    cache_key,
+                    {"status": "ok", "backend": "datacite", "items": items, "error": ""},
+                )
+            return VenueFetchResult(status="ok", backend="datacite", items=items, error="", fetched_at=_utc_now_iso())
         dc_rate_limited = resp.status == 429
         dc_error = f"DataCite HTTP {resp.status}"
     except Exception as exc:
@@ -1049,13 +1077,14 @@ def fetch_arxiv_drift(
         atom_resp = _call_http(http_get, atom_url, {"User-Agent": USER_AGENT}, timeout)
         if atom_resp.status == 200:
             items = _parse_arxiv_atom_drift(atom_resp.body)
-            write_venue_cache(
-                resolved_cache,
-                "arxiv_drift",
-                cache_key,
-                {"status": "fallback_ok", "backend": "arxiv_atom", "items": items, "error": dc_error},
-            )
-            return VenueFetchResult(status="fallback_ok", backend="arxiv_atom", items=items, error=dc_error)
+            if items:
+                write_venue_cache(
+                    resolved_cache,
+                    "arxiv_drift",
+                    cache_key,
+                    {"status": "fallback_ok", "backend": "arxiv_atom", "items": items, "error": dc_error},
+                )
+            return VenueFetchResult(status="fallback_ok", backend="arxiv_atom", items=items, error=dc_error, fetched_at=_utc_now_iso())
         atom_err = f"arXiv Atom HTTP {atom_resp.status}"
         status: VenueStatus = "rate_limited" if (dc_rate_limited or atom_resp.status == 429) else "error"
         return VenueFetchResult(status=status, backend="arxiv_atom", items=[], error=f"{dc_error}; {atom_err}")
@@ -1192,12 +1221,13 @@ def fetch_zenodo_drift(
     cache_prefix = "zenodo_drift:v2" if _expand_diacritic_variant(cleaned) else "zenodo_drift"
     cache_key = f"{cache_prefix}:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "zenodo_drift", cache_key, CACHE_TTL_24H)
-    if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list) and cached.get("items"):
         return VenueFetchResult(
             status=cached.get("status", "ok"),
             backend="zenodo",
             items=cached["items"],
             error=str(cached.get("error") or ""),
+            fetched_at=str(cached.get("_fetched_at") or ""),
         )
 
     if http_get is None and pause > 0:
@@ -1233,13 +1263,203 @@ def fetch_zenodo_drift(
         return VenueFetchResult(status="error", backend="zenodo", items=[], error=f"Zenodo JSON error: {exc}")
 
     items = parse_zenodo_records(payload, query=cleaned)
-    write_venue_cache(
-        resolved_cache,
-        "zenodo_drift",
-        cache_key,
-        {"status": "ok", "backend": "zenodo", "items": items, "error": ""},
+    fetched_at = _utc_now_iso()
+    if items:
+        write_venue_cache(
+            resolved_cache,
+            "zenodo_drift",
+            cache_key,
+            {"status": "ok", "backend": "zenodo", "items": items, "error": ""},
+        )
+    return VenueFetchResult(status="ok", backend="zenodo", items=items, error="", fetched_at=fetched_at)
+
+
+DATACITE_FEED_CHUNK = datetime.timedelta(hours=6)
+DATACITE_FEED_MAX_CHUNKS = 12
+DATACITE_FEED_MAX_PAGES_PER_CHUNK = 64
+
+
+def _datacite_doi(value: object) -> str:
+    doi = _clean_text(value).lower().removeprefix("https://doi.org/").removeprefix("doi:")
+    return doi if re.fullmatch(r"10\.\d{4,9}/\S+", doi) else ""
+
+
+def _datacite_version_root(attrs: Mapping[str, Any], doi: str) -> str:
+    identifiers = attrs.get("relatedIdentifiers")
+    if isinstance(identifiers, list):
+        for rel in identifiers:
+            if isinstance(rel, Mapping) and _clean_text(rel.get("relationType")).lower() == "isversionof":
+                parent = _datacite_doi(rel.get("relatedIdentifier"))
+                if parent:
+                    return parent
+    return doi
+
+
+@dataclasses.dataclass(frozen=True)
+class _DataCiteMatch:
+    doi: str
+    registered: datetime.datetime
+    title: str
+    problem_ids: tuple[str, ...]
+
+    def priority(self, root: str) -> tuple[bool, datetime.datetime, str]:
+        return self.doi != root, self.registered, self.doi
+
+
+@dataclasses.dataclass(frozen=True)
+class _DataCiteQueries:
+    queries: Sequence[tuple[str, _LocalQuery]]
+    by_anchor_prefix: Mapping[str, list[int]]
+
+    @classmethod
+    def compile(cls, queries: Sequence[tuple[str, str]]) -> _DataCiteQueries:
+        compiled = {query: _compile_local_query(query) for query in dict.fromkeys(query for _, query in queries if query)}
+        indexed = [(problem_id, compiled[query]) for problem_id, query in queries if query]
+        anchors: dict[str, list[int]] = collections.defaultdict(list)
+        for index, (_, query) in enumerate(indexed):
+            for prefix in {anchor[:3] for anchor in query.title_anchors() if anchor}:
+                anchors[prefix].append(index)
+        return cls(indexed, anchors)
+
+    def matching_problems(self, title: str, attrs: Mapping[str, Any]) -> tuple[str, ...]:
+        folded_title = _fold_title_text(title)
+        candidates = {
+            index
+            for offset in range(len(folded_title))
+            for length in (1, 2, 3)
+            for index in self.by_anchor_prefix.get(folded_title[offset:offset + length], ())
+        }
+        title_matches = []
+        for index in sorted(candidates):
+            problem_id, query = self.queries[index]
+            if query.matches_title(folded_title):
+                title_matches.append((problem_id, query))
+        if not title_matches:
+            return ()
+        folded_text = f"{folded_title} {_fold_title_text(_datacite_abstract(attrs))}".strip()
+        return tuple(dict.fromkeys(
+            problem_id for problem_id, query in title_matches if query.matches_text(folded_text)
+        ))
+
+
+def _match_datacite_chunk(
+    queries: _DataCiteQueries,
+    start: datetime.datetime,
+    end: datetime.datetime,
+    http_get: HttpCallable | None,
+    timeout: int,
+) -> tuple[VenueStatus, str, dict[str, _DataCiteMatch]]:
+    params = {
+        "prefix": "10.5281",
+        "query": f"registered:[{start:%Y-%m-%dT%H:%M:%SZ} TO {end:%Y-%m-%dT%H:%M:%SZ}]",
+        "page[size]": "1000",
+        "page[cursor]": "*",
+        "sort": "registered",
+    }
+    url = f"{DATACITE_API_URL}?{urllib.parse.urlencode(params)}"
+    headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
+    matches: dict[str, _DataCiteMatch] = {}
+    seen_urls: set[str] = set()
+    try:
+        for _ in range(DATACITE_FEED_MAX_PAGES_PER_CHUNK):
+            if url in seen_urls:
+                raise ValueError("DataCite cursor repeated")
+            seen_urls.add(url)
+            response = _call_http(http_get, url, headers, timeout)
+            if response.status != 200:
+                return _status_for_http(response.status), f"DataCite HTTP {response.status}", {}
+            payload = json.loads(response.body)
+            page = payload.get("data") if isinstance(payload, Mapping) else None
+            if not isinstance(page, list):
+                raise ValueError("DataCite response has no data array")
+            for item in page:
+                attrs = item.get("attributes") if isinstance(item, Mapping) else None
+                if not isinstance(attrs, Mapping):
+                    continue
+                doi = _datacite_doi(item.get("id") or attrs.get("doi"))
+                try:
+                    registered = datetime.datetime.fromisoformat(_clean_text(attrs.get("registered")).replace("Z", "+00:00"))
+                except ValueError:
+                    continue
+                if not doi or registered.tzinfo is None or not start <= registered <= end:
+                    continue
+                root = _datacite_version_root(attrs, doi)
+                previous = matches.get(root)
+                if previous is not None and previous.priority(root) >= (doi != root, registered, doi):
+                    continue
+                title = _datacite_title(attrs)
+                problem_ids = queries.matching_problems(title, attrs)
+                matches[root] = _DataCiteMatch(doi, registered, title if problem_ids else "", problem_ids)
+            links = payload.get("links") if isinstance(payload, Mapping) else None
+            url = _clean_text(links.get("next")) if isinstance(links, Mapping) else ""
+            if not url:
+                return "ok", "", matches
+    except Exception as exc:
+        return "error", f"DataCite error: {exc}", {}
+    return "error", "DataCite page limit reached before completing chunk", {}
+
+
+def fetch_datacite_registered_window(
+    queries: Sequence[tuple[str, str]],
+    start: str,
+    end: str,
+    *,
+    http_get: HttpCallable | None = None,
+    timeout: int = 20,
+) -> VenueFetchResult:
+    """Match bounded chunks and return hits and coverage from fully read chunks."""
+    try:
+        start_dt = datetime.datetime.fromisoformat(start.replace("Z", "+00:00"))
+        end_dt = datetime.datetime.fromisoformat(end.replace("Z", "+00:00"))
+        if start_dt.tzinfo is None or end_dt.tzinfo is None or start_dt > end_dt:
+            raise ValueError("invalid registered window")
+        start_dt = start_dt.astimezone(datetime.timezone.utc)
+        end_dt = end_dt.astimezone(datetime.timezone.utc)
+    except ValueError:
+        return VenueFetchResult("error", "datacite", [], "invalid registered window", complete=False)
+
+    compiled_queries = _DataCiteQueries.compile(queries)
+    newest_by_root: dict[str, _DataCiteMatch] = {}
+    covered_until = ""
+    fetched_at = ""
+    status: VenueStatus = "ok"
+    error = ""
+    for _ in range(DATACITE_FEED_MAX_CHUNKS):
+        chunk_end = min(start_dt + DATACITE_FEED_CHUNK, end_dt)
+        status, error, matches = _match_datacite_chunk(compiled_queries, start_dt, chunk_end, http_get, timeout)
+        if status != "ok":
+            break
+        for root, match in matches.items():
+            previous = newest_by_root.get(root)
+            if previous is None or match.priority(root) > previous.priority(root):
+                newest_by_root[root] = match
+        covered_until = f"{chunk_end:%Y-%m-%dT%H:%M:%SZ}"
+        if not fetched_at:
+            fetched_at = _utc_now_iso()
+        if chunk_end == end_dt:
+            break
+        start_dt = chunk_end
+    else:
+        error = "DataCite chunk limit reached before completing window"
+
+    results = [
+        {
+            "venue": "zenodo_datacite",
+            "problem_id": problem_id,
+            "title": match.title,
+            "url": f"https://doi.org/{match.doi}",
+            "date": match.registered.date().isoformat(),
+            "registered": f"{match.registered:%Y-%m-%dT%H:%M:%SZ}",
+            "concept_doi": root,
+            "extra_urls": [f"https://doi.org/{root}"] if root != match.doi else [],
+        }
+        for root, match in sorted(newest_by_root.items())
+        for problem_id in match.problem_ids
+    ]
+    return VenueFetchResult(
+        status, "datacite", results, error=error, fetched_at=fetched_at,
+        covered_until=covered_until, complete=not error,
     )
-    return VenueFetchResult(status="ok", backend="zenodo", items=items, error="")
 
 
 def _extract_embedded_urls(text: str) -> list[str]:
@@ -1310,12 +1530,13 @@ def fetch_hexagon_drift(
     cache_prefix = "hexagon_drift:v2" if _expand_diacritic_variant(cleaned) else "hexagon_drift"
     cache_key = f"{cache_prefix}:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "hexagon_drift", cache_key, CACHE_TTL_24H)
-    if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list) and cached["items"]:
         return VenueFetchResult(
             status=cached.get("status", "ok"),
             backend="hexagon",
             items=cached["items"],
             error=str(cached.get("error") or ""),
+            fetched_at=str(cached.get("_fetched_at") or ""),
         )
 
     search_term = cleaned.replace('"', "").strip()
@@ -1357,13 +1578,14 @@ def fetch_hexagon_drift(
                     "extra_urls": norm["extra_urls"],
                 }
             )
-    write_venue_cache(
-        resolved_cache,
-        "hexagon_drift",
-        cache_key,
-        {"status": "ok", "backend": "hexagon", "items": items, "error": ""},
-    )
-    return VenueFetchResult(status="ok", backend="hexagon", items=items, error="")
+    if items:
+        write_venue_cache(
+            resolved_cache,
+            "hexagon_drift",
+            cache_key,
+            {"status": "ok", "backend": "hexagon", "items": items, "error": ""},
+        )
+    return VenueFetchResult(status="ok", backend="hexagon", items=items, error="", fetched_at=_utc_now_iso())
 
 
 def _normalize_palomar_entry(entry: Mapping[str, Any]) -> dict[str, Any] | None:
@@ -1423,12 +1645,13 @@ def fetch_palomar_drift(
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
     cache_key = f"palomar_drift:v1:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "palomar_drift", cache_key, CACHE_TTL_24H)
-    if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list) and cached["items"]:
         return VenueFetchResult(
             status=cached.get("status", "ok"),
             backend="palomar",
             items=cached["items"],
             error=str(cached.get("error") or ""),
+            fetched_at=str(cached.get("_fetched_at") or ""),
         )
 
     search_term = cleaned.replace('"', "").strip()
@@ -1478,13 +1701,14 @@ def fetch_palomar_drift(
                     "extra_urls": norm["extra_urls"],
                 }
             )
-    write_venue_cache(
-        resolved_cache,
-        "palomar_drift",
-        cache_key,
-        {"status": "ok", "backend": "palomar", "items": items, "error": ""},
-    )
-    return VenueFetchResult(status="ok", backend="palomar", items=items, error="")
+    if items:
+        write_venue_cache(
+            resolved_cache,
+            "palomar_drift",
+            cache_key,
+            {"status": "ok", "backend": "palomar", "items": items, "error": ""},
+        )
+    return VenueFetchResult(status="ok", backend="palomar", items=items, error="", fetched_at=_utc_now_iso())
 
 
 def parse_openalex_works_items(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -1599,12 +1823,13 @@ def fetch_openalex_or_crossref_drift(
     cache_prefix = "openalex_drift:v2" if _expand_diacritic_variant(cleaned) else "openalex_drift"
     cache_key = f"{cache_prefix}:{cleaned.lower()}:{latest_date}"
     cached = read_venue_cache(resolved_cache, "openalex_drift", cache_key, CACHE_TTL_24H)
-    if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list) and cached["items"]:
         return VenueFetchResult(
             status=cached.get("status", "ok"),
             backend=str(cached.get("backend") or "openalex"),
             items=cached["items"],
             error=str(cached.get("error") or ""),
+            fetched_at=str(cached.get("_fetched_at") or ""),
         )
 
     resolved_key = api_key if api_key is not None else os.environ.get("OPENALEX_API_KEY", "").strip()
@@ -1629,13 +1854,14 @@ def fetch_openalex_or_crossref_drift(
             resp = _call_http(http_get, oa_url, headers, timeout)
             if resp.status == 200:
                 items = parse_openalex_works_items(json.loads(resp.body))
-                write_venue_cache(
-                    resolved_cache,
-                    "openalex_drift",
-                    cache_key,
-                    {"status": "ok", "backend": "openalex", "items": items, "error": ""},
-                )
-                return VenueFetchResult(status="ok", backend="openalex", items=items, error="")
+                if items:
+                    write_venue_cache(
+                        resolved_cache,
+                        "openalex_drift",
+                        cache_key,
+                        {"status": "ok", "backend": "openalex", "items": items, "error": ""},
+                    )
+                return VenueFetchResult(status="ok", backend="openalex", items=items, error="", fetched_at=_utc_now_iso())
             oa_rate_limited = resp.status == 429
             if oa_rate_limited and http_get is None:
                 _OPENALEX_BACKOFF_UNTIL = time.monotonic() + OPENALEX_RATE_LIMIT_BACKOFF_SECONDS
@@ -1655,13 +1881,14 @@ def fetch_openalex_or_crossref_drift(
         cr_resp = _call_http(http_get, cr_url, headers, timeout)
         if cr_resp.status == 200:
             items = parse_crossref_works_items(json.loads(cr_resp.body), query=cleaned)
-            write_venue_cache(
-                resolved_cache,
-                "openalex_drift",
-                cache_key,
-                {"status": "fallback_ok", "backend": "crossref", "items": items, "error": oa_error},
-            )
-            return VenueFetchResult(status="fallback_ok", backend="crossref", items=items, error=oa_error)
+            if items:
+                write_venue_cache(
+                    resolved_cache,
+                    "openalex_drift",
+                    cache_key,
+                    {"status": "fallback_ok", "backend": "crossref", "items": items, "error": oa_error},
+                )
+            return VenueFetchResult(status="fallback_ok", backend="crossref", items=items, error=oa_error, fetched_at=_utc_now_iso())
         cr_err = f"Crossref HTTP {cr_resp.status}"
         status: VenueStatus = "rate_limited" if (oa_rate_limited or cr_resp.status == 429) else "error"
         return VenueFetchResult(status=status, backend="crossref", items=[], error=f"{oa_error}; {cr_err}")

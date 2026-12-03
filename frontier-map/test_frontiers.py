@@ -211,8 +211,156 @@ class CuratedSchemaTests(unittest.TestCase):
             self.assertGreaterEqual(entry.verified_at, entry.evidence_date)
         self.assertGreater(by_id["schanuel-conjecture"].verified_at, by_id["schanuel-conjecture"].evidence_date)
 
+    def test_datacite_feed_checkpoints_a_completed_chunk_before_a_later_failure(self):
+        target = next(entry for entry in frontiers.load_curated_problems(HERE / "curated.csv")
+                      if entry.id == "hadamard-conjecture")
+        now = datetime.datetime(2026, 12, 5, 2, tzinfo=datetime.timezone.utc)
+        checkpoint = {}
+        calls = []
+        doi = "10.5281/zenodo.24761030"
+
+        def request(url, _headers, _timeout):
+            calls.append(url)
+            if len(calls) == 9:
+                return json.dumps({"data": [{"id": doi, "attributes": {
+                    "titles": [{"title": "A Hadamard Matrix of Order 2396"}],
+                    "registered": "2026-12-03T01:00:00Z",
+                    "publicationYear": 2020,
+                    "relatedIdentifiers": [{
+                        "relationType": "IsVersionOf", "relatedIdentifier": "10.5281/zenodo.24761029",
+                    }],
+                }}]})
+            if len(calls) >= 10:
+                return venues.HttpResponse(503, "")
+            return json.dumps({"data": []})
+
+        def feed(queries, start, end):
+            self.assertEqual(start, "2026-12-01T00:00:00Z")
+            return venues.fetch_datacite_registered_window(queries, start, end, http_get=request)
+
+        drift = frontiers.check_curated_drift(
+            [target], run_live=True, openalex_fetcher=lambda *_: [],
+            datacite_feed_fetcher=feed, datacite_feed_out=checkpoint, now=now,
+        )
+        self.assertEqual(checkpoint["status"], "error")
+        self.assertEqual(checkpoint["covered_until"], "2026-12-03T06:00:00Z")
+        self.assertEqual(drift[target.id]["drift"], "moved")
+        self.assertIn(doi, drift[target.id]["drift_note"])
+        self.assertTrue(drift[target.id]["drift_note"].startswith("2026-12-03"))
+        recall = build.check_missed_cases(drift_rows=drift.values())
+        self.assertTrue(next(case["shown"] for case in recall["cases"] if case["key"] == doi))
+
+        def failed_feed(_queries, start, end):
+            self.assertEqual(start, "2026-12-01T06:00:00Z")
+            return venues.VenueFetchResult("error", "datacite", [], "page failed", complete=False)
+
+        frontiers.check_curated_drift(
+            [target], run_live=True, openalex_fetcher=lambda *_: [],
+            datacite_feed_fetcher=failed_feed, datacite_covered_until=checkpoint["covered_until"],
+            datacite_feed_out=checkpoint, now=now,
+        )
+        self.assertEqual(checkpoint["covered_until"], "2026-12-03T06:00:00Z")
+
+    def test_drift_uses_the_oldest_venue_timestamp_and_replay_is_idempotent(self):
+        target = next(entry for entry in frontiers.load_curated_problems(HERE / "curated.csv")
+                      if entry.id == "hadamard-conjecture")
+        now = datetime.datetime(2026, 12, 3, 16, tzinfo=datetime.timezone.utc)
+
+        def empty_at(hour):
+            return lambda *_: venues.VenueFetchResult("ok", "fixture", [],
+                                                      fetched_at=f"2026-12-03T{hour}:00:00Z")
+
+        concept_doi = "10.5281/zenodo.24761029"
+        concept_url = f"https://doi.org/{concept_doi}"
+        hit = {"problem_id": target.id, "venue": "zenodo_datacite", "title": "A Hadamard Matrix of Order 2396",
+               "url": "https://doi.org/10.5281/zenodo.24761030", "date": "2026-12-02",
+               "concept_doi": concept_doi, "extra_urls": [concept_url]}
+
+        def openalex(*_):
+            return venues.VenueFetchResult(
+                "ok", "openalex", [{"title": hit["title"], "url": concept_url, "date": "2026-12-03"}],
+                fetched_at="2026-12-03T12:00:00Z",
+            )
+
+        def feed(_queries, _start, end):
+            return venues.VenueFetchResult(
+                "ok", "datacite", [hit], fetched_at="2026-12-03T15:00:00Z", covered_until=end,
+            )
+
+        def run():
+            return frontiers.check_curated_drift(
+                [target], run_live=True, openalex_fetcher=openalex, arxiv_fetcher=empty_at("09"),
+                hexagon_fetcher=empty_at("08"), palomar_fetcher=empty_at("11"),
+                datacite_feed_fetcher=feed, datacite_covered_until="2026-12-03T00:00:00Z", now=now,
+            )
+
+        first, second = run(), run()
+        self.assertEqual(first, second)
+        self.assertEqual(first[target.id]["drift"], "moved")
+        self.assertEqual(first[target.id]["drift_hits"], "1")
+        self.assertEqual(first[target.id]["drift_checked_at"], "2026-12-03T08:00:00Z")
+        self.assertIn("10.5281/zenodo.24761030", first[target.id]["drift_note"])
+
+    def test_datacite_feed_suppresses_fanout_by_concept_even_with_different_versions(self):
+        with TemporaryDirectory() as tmp:
+            curated = Path(tmp) / "curated.csv"
+            _write_curated(curated, [_sample_curated_row(id=key) for key in ("a", "b", "c", "d")])
+            entries = frontiers.load_curated_problems(curated)
+
+        def hit(key, version, root):
+            return {"problem_id": key, "title": f"Update about {key}", "date": "2026-12-02",
+                    "url": f"https://doi.org/10.5281/zenodo.{version}", "concept_doi": f"10.5281/zenodo.{root}"}
+
+        def feed(_queries, _start, end):
+            items = [hit(key, 91001 + i, 91000) for i, key in enumerate(("a", "b", "c"))]
+            items.append(hit("d", 92001, 92000))
+            return venues.VenueFetchResult("ok", "datacite", items, covered_until=end)
+
+        drift = frontiers.check_curated_drift(
+            entries, run_live=True, openalex_fetcher=lambda *_: [],
+            datacite_feed_fetcher=feed, now=datetime.datetime(2026, 12, 3, tzinfo=datetime.timezone.utc),
+        )
+        self.assertEqual({key: row["drift"] for key, row in drift.items()},
+                         {"a": "current", "b": "current", "c": "current", "d": "moved"})
+        self.assertIn("10.5281/zenodo.92001", drift["d"]["drift_note"])
+
+    def test_rolling_datacite_feed_keeps_a_confirmed_hit_before_the_overlap(self):
+        target = next(entry for entry in frontiers.load_curated_problems(HERE / "curated.csv")
+                      if entry.id == "hadamard-conjecture")
+        note = frontiers.format_drift_note(
+            "2026-12-02", "A Hadamard Matrix of Order 2396", "https://doi.org/10.5281/zenodo.24761030",
+        )
+        drift = frontiers.check_curated_drift(
+            [target], run_live=True, openalex_fetcher=lambda *_: [],
+            datacite_feed_fetcher=lambda _queries, _start, end: venues.VenueFetchResult(
+                "ok", "datacite", [], covered_until=end,
+            ),
+            datacite_covered_until="2026-12-08T00:00:00Z",
+            now=datetime.datetime(2026, 12, 9, tzinfo=datetime.timezone.utc),
+            previous_problems=[{"id": target.id, "drift_note": note, "drift": "moved", "drift_hits": "1"}],
+        )
+        self.assertEqual(drift[target.id]["drift"], "moved")
+        self.assertEqual(drift[target.id]["drift_note"], note)
+
 
 class UnifiedProblemsAndDriftTests(unittest.TestCase):
+    def test_missed_drift_recall_matches_all_dois_in_the_note_and_ignores_curated_sources(self):
+        with TemporaryDirectory() as tmp:
+            missed_path = Path(tmp) / "missed-cases.csv"
+            missed_path.write_text(
+                "event,date,layer,key\nFirst,2026-12-01,drift,10.5281/zenodo.24761029\n"
+                "Second,2026-12-02,drift,10.5281/zenodo.24761030\n"
+                "Curated only,2026-12-03,drift,10.5281/zenodo.24761031\n",
+                encoding="utf-8",
+            )
+            recall = build.check_missed_cases(missed_path=missed_path, drift_rows=[{
+                "drift_note": "registered deposit https://doi.org/10.5281/zenodo.24761030 "
+                              "(concept https://doi.org/10.5281/zenodo.24761029)",
+                "source_url": "https://doi.org/10.5281/zenodo.24761031",
+            }])
+        self.assertEqual(recall["caught"], 2)
+        self.assertEqual([case["shown"] for case in recall["cases"]], [True, True, False])
+
     def test_assemble_problems_deduplicates_aliases_and_joins_provenance(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

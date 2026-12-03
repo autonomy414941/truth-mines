@@ -9,6 +9,8 @@ The map shows where to look and what moved recently. It does not prove that a pr
 | Path | Role |
 | --- | --- |
 | `curated.csv` | Hand-curated source of truth for landmark, Millennium, frontier, and watched problems (`id`, `title`, `field`, `tier`, `status`, `verification`, `attention`, `boundary`, `evidence`, `evidence_date`, `verified_at`, `source_url`, `watch_query`, `aliases`). |
+| `evidence.jsonl` | Scoped results and reviewed implications for curated problem cases. |
+| `evidence-sources.json` | Verbatim excerpts from versioned sources for checking quotes in offline builds. |
 | `data/problems.csv` | Unified, deduplicated 1-row-per-problem catalog combining `curated.csv`, `TruthMines/` Lean questions, `google-deepmind/formal-conjectures`, and external registries with provenance (`origin`) and drift state. |
 | `data/landscape.csv` | Coverage and status counts across all 30 canonical arXiv `math.*` fields (`math.AC` through `math.ST`), each assigned a deterministic `coverage_tier` (`high`, `medium`, `low`, or `blind_spot`). |
 | `data/mentions.csv` | Outside venue links matching Truth Mines `search_keys`, read directly by `mining/`. |
@@ -35,7 +37,7 @@ python3 frontier-map/refresh.py --mode ours-only
 # Regenerate atlas.html from existing data without network calls
 python3 frontier-map/refresh.py --mode atlas-only
 
-# Refresh local layers plus live 4-venue drift checks (OpenAlex/Crossref, DataCite/arXiv, Zenodo, HexagonMath)
+# Refresh local layers and check the live drift venues
 python3 frontier-map/refresh.py --mode drift-only
 
 # Full refresh across Formal Conjectures, OMA, arXiv, AIMPL, MathOverflow, HexagonMath, mentions, and drift
@@ -54,7 +56,8 @@ python3 frontier-map/refresh.py --mode ours-only --dry-run
 `venues.py` owns external HTTP access, typed status reporting (`VenueFetchResult`), and local JSON caching under `~/.cache/truth-mines/frontier-map-venues/` (24-hour TTL for drift and API queries, 7-day TTL for AIM Problem Lists):
 
 - **arXiv wide ingestion**: OAI-PMH (`export.arxiv.org/oai2`, capped at 8 pages) across all 30 canonical `math.*` categories, falling back to DataCite `10.48550`.
-- **Drift venues**: OpenAlex Works API (with Crossref fallback), DataCite `10.48550` (with arXiv Atom fallback), Zenodo REST API (concept-grouped, rate-limited), HexagonMath JSON API, and open `google-deepmind/formal-conjectures` PRs (GitHub GraphQL, 24h cache), alongside local `mentions.csv` and `formal-conjectures` flips.
+- **Drift venues**: OpenAlex Works API (with Crossref fallback), DataCite `10.48550` (with arXiv Atom fallback), DataCite `10.5281` for Zenodo registrations, HexagonMath JSON API, Palomar Registry, and open `google-deepmind/formal-conjectures` PRs (GitHub GraphQL, 24h cache), alongside local `mentions.csv` and `formal-conjectures` flips.
+- **Zenodo registration feed**: Reads six-hour DataCite chunks with a per-pass cap, rechecks 48 hours behind the checkpoint, and advances `datacite_feed.covered_until` through completed chunks. Other drift searches cache only nonempty results.
 - **Explicit venue health**: Every queried venue reports `ok`, `fallback`, or `degraded` in `data/meta.json` under `sources.venue_health`.
 - **Erdős problems fallback**: Falls back from raw GitHub to `gh api` on HTTP 429 or network error.
 
