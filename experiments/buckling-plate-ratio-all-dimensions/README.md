@@ -17,7 +17,9 @@ the proof.
 **Theorem 3 (comparison).** For every n ≥ 2 both bounds are smaller than the bounds of Hile and
 Yeh (1984): (n² + 8n + 20)/(n + 2)² for the buckling problem, and for the plate the root larger
 than 1 of (x − 1)³ = 512x/(n²(n + 2)). The cubic is the form in which Ashbaugh's survey
-(arXiv:math/0008087) states the plate bound of Hile and Yeh; see `literature-notes.md`.
+(arXiv:math/0008087) states the plate bound of Hile and Yeh. `literature-notes.md` derives it
+from their Theorem 3: the root is the least value of their bound. Hile and Yeh state their
+bounds for domains with smooth boundary; the theorems here need no such condition.
 
 Status: the proofs are below. Lean 4 checks their algebraic half, and a script checks the
 integral identities on explicit functions in exact arithmetic. Two other language models
@@ -399,8 +401,8 @@ For a function that vanishes only to first order, (I3), (T2), (T3) and with them
   the hypotheses of step 5. None exceeds the bounds. A floating point search over such numbers
   reaches 2.1250000000, 1.8728781598, 1.6053078691 for the buckling problem and 5.6401169380,
   3.9876204981, 2.7289481238 for the plate. These agree to eight decimals with Theorem 1 and
-  with the last table below. So in floating point the bounds are the most that the hypotheses
-  of step 5 give in these dimensions.
+  with the last table below. This is floating point evidence, in three dimensions and within the
+  tolerances of the search, that step 5 loses nothing. It is not a proof of that.
 - Gemini (Gemini 4 Neon, Medium) read this file, the Lean file, the notes and the scripts, and
   ran nothing. Its report says that every step holds, and that the hypotheses of
   `buckling_ratio_bound`, `plate_ratio_bound_of_disc` and `plate_ratio_bound` equal (1) to (5)

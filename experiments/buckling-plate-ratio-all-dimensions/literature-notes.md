@@ -13,19 +13,35 @@ that the source does not state.
 | :--- | :--- |
 | Ashbaugh, *Isoperimetric and universal inequalities for eigenvalues*, arXiv:math/0008087v1, (3.61) to (3.64) in the PDF | Payne, Pólya and Weinberger: Λ₂/Λ₁ < 3 in the plane, and < 1 + 4/n in ℝⁿ. Hile and Yeh: Λ₂/Λ₁ ≤ 2.5 in the plane, and ≤ (n² + 8n + 20)/(n + 2)² in ℝⁿ. The value for the disk is 1.796. |
 | same, (3.68), (3.69) | Payne, Pólya and Weinberger: Γ₂/Γ₁ ≤ (1 + 4/n)². Hile and Yeh "obtained the bounds 7.103 and 4.792 for dimensions 2 and 3 respectively. In general, these upper bounds are determined as the unique root larger than 1 of the cubic (x − 1)³ = 512x/(n²(n + 2)) (though Hile and Yeh formulated their result in rather different terms)." The values for the ball are 4.3311 (n = 2) and 3.2390 (n = 3). |
-| Hile and Yeh, *Inequalities for eigenvalues of the biharmonic operator*, Pacific J. Math. 112 (1984), 115–133, read in a text extracted from the scanned paper | Theorem 6: the bound (m² + 8m + 20)/(m + 2)² for the buckling problem in ℝᵐ, with 2.5 for m = 2 and 2.12 for m = 3. For the plate, Theorem 3 holds for every σ > 0, and the best σ solves a cubic equation. Page 128 prints the resulting bounds: H₂ = 7.103, H₃ = 4.792, H₄ = 3.704, H₅ = 3.081, H₆ = 2.684, H₇ = 2.409, H₈ = 2.210, H₉ = 2.058, H₁₀ = 1.939, H₁₀₀ = 1.081578, H₁₀₀₀ = 1.008015963. |
+| Hile and Yeh, *Inequalities for eigenvalues of the biharmonic operator*, Pacific J. Math. 112 (1984), 115–133, read in a text extracted from the scanned paper and, for pages 124 and 126 to 129, in images of the pages | Theorem 6 (page 129): the bound (m² + 8m + 20)/(m + 2)² for the buckling problem in ℝᵐ, with 2.5 for m = 2 and 2.12 for m = 3, for "a bounded domain in Rᵐ with sufficiently smooth boundary". For the plate, Theorem 3 (page 124): for every σ > 0 the ratio of consecutive eigenvalues is at most 1 + σ + q(σ)M(m), with q(σ) = ((1 + σ)³/σ)^{1/2} and M(m) = (32/3)√(2/3) m⁻¹(m + 2)^{−1/2}. Page 127: "In general a closed form expression for the optimal σ is difficult to attain, since one is required to solve a cubic equation." Page 128 prints the resulting bounds, "estimated" with a calculator: H₂ = 7.103, H₃ = 4.792, H₄ = 3.704, H₅ = 3.081, H₆ = 2.684, H₇ = 2.409, H₈ = 2.210, H₉ = 2.058, H₁₀ = 1.939, H₁₀₀ = 1.081578, H₁₀₀₀ = 1.008015963. |
 | Dai, Sun, Zhang, *Counterexamples to the buckling eigenvalue-ratio conjecture in every dimension*, arXiv:2611.13018v2 (29 Nov 2026) | In every dimension d ≥ 2 a domain has a larger ratio Λ₂/Λ₁ than the ball. The introduction says that the later inequalities of Cheng and Yang "do not supersede the Hile–Yeh estimate". Remark 6.1 (i): with S_d the supremum of the ratio, "C_d < S_d ≤ (d² + 8d + 20)/(d + 2)². What is the exact value of S_d?" |
 | Dai, Sun, Zhang, *Counterexamples to the vibrating clamped plate eigenvalue ratio conjecture*, arXiv:2611.17606v2 (30 Nov 2026) | The same for Γ₂/Γ₁. It contains no upper bound. |
 
-Two remarks on the plate bound of Hile and Yeh.
+### The cubic of the survey is the least value of the bound of Hile and Yeh
 
-- The extracted text of their paper is damaged where it defines q(σ) and M(m), so we did not
-  check ourselves that the root of the cubic of the survey is the optimum of their Theorem 3.
-  The root agrees with the values printed on their page 128 up to 0.001. The largest difference
-  is at n = 4, where the root is 3.70304 and the printed value is 3.704. The printed values are
-  not all rounded up: for n = 5 the root is 3.081222 and the printed value is 3.081.
-- Theorem 3 of `README.md` compares with the root of the cubic for every n. `verify_bounds.py`
-  also compares with the printed values.
+Our arithmetic. Write F(σ) = 1 + σ + K((1 + σ)³/σ)^{1/2} for the bound of their Theorem 3, with
+K = M(m). Then K² = 4c/27 with c = 512/(m²(m + 2)), and
+
+    F′(σ) = 1 − (K/2)(1 + σ)^{1/2} σ^{−3/2} (1 − 2σ).
+
+F tends to infinity at 0 and at infinity, and F′ > 0 for σ ≥ 1/2. For 0 < σ < 1/2 the equation
+F′(σ) = 0 says K(1 + σ)^{1/2}(1 − 2σ) = 2σ^{3/2}, that is, 27σ³ = c(1 + σ)(1 − 2σ)². On this
+interval the left side increases from 0 and the right side decreases from c to 0, so exactly one
+σ solves it, and F is least there. At this σ we have K((1 + σ)³/σ)^{1/2} = 2σ(1 + σ)/(1 − 2σ),
+so the least value is x = (1 + σ)/(1 − 2σ) > 1. Then x − 1 = 3σ/(1 − 2σ) and
+
+    (x − 1)³/x = 27σ³/((1 − 2σ)²(1 + σ)) = c.
+
+So the least value of the bound of Hile and Yeh is the root larger than 1 of
+(x − 1)³ = 512x/(m²(m + 2)), the cubic of the survey. A test in `test_ratio_bounds.py` compares
+the root with the least value of F on a grid, in floating point.
+
+The values printed on their page 128 agree with the root up to 0.001. The largest difference is
+at m = 4, where the root is 3.70304 and the printed value is 3.704. The printed values are not
+upper bounds of the root: for m = 5 the root is 3.081222 and the printed value is 3.081, and for
+m = 1000 the root is 1.008015979 in our floating point and the printed value is 1.008015963.
+Theorem 3 of `README.md` compares with the root for every n, and `verify_bounds.py` also
+compares with the printed values.
 
 Our floating point value for the ball in ℝ³ is 3.238937, and the survey prints 3.2390.
 
@@ -95,9 +111,13 @@ helper's.
   problem of arbitrary order: abstract only, read for the planar directory. It states no
   constant for Λ₂/Λ₁. The preprint of Dai, Sun and Zhang is later and gives the constant of Hile
   and Yeh as the known bound.
-- Hile and Yeh 1984: the definitions of q(σ) and M(m) and the proofs.
+- Hile and Yeh 1984: the proofs. We read the statements named above and the end of the proof of
+  Theorem 3 (pages 126 and 127).
 
 A bound in one of these that is below the bounds of Hile and Yeh would change the comparison in
-`README.md`. It would not change the theorems proved here. For the plate we have no statement
-later than the survey of 2000 that the bound of Hile and Yeh is the best published one. For the
-buckling problem the preprint of November 2026 says so.
+`README.md`. It would not change the theorems proved here. Our searches found no published
+bound below those of Hile and Yeh; they cannot show that none exists. For the plate we have no
+statement later than the survey of 2000 that the bound of Hile and Yeh is the best published
+one. For the buckling problem the preprint of November 2026 gives the bound of Hile and Yeh as
+the known upper bound of S_d and says that the later inequalities of Cheng and Yang do not
+supersede it.

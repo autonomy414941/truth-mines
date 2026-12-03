@@ -1,7 +1,7 @@
 """The bounds of this directory and those of Hile and Yeh, with exact comparisons
 (standard library only)."""
 from fractions import Fraction
-from math import isqrt
+from math import isqrt, sqrt
 
 
 def buckling_excess_enclosure(n, digits=12):
@@ -88,6 +88,13 @@ def below_hile_yeh_plate(n, x):
     so for x > 1 it is negative exactly when x < H."""
     x = Fraction(x)
     return x <= 1 or (x - 1) ** 3 * n * n * (n + 2) < 512 * x
+
+
+def hile_yeh_plate_function(n, sigma):
+    """Hile and Yeh, Theorem 3 for the first two eigenvalues: for every sigma > 0,
+    Gamma_2 / Gamma_1 <= 1 + sigma + q(sigma) M(n), with q(sigma) = ((1 + sigma)^3 / sigma)^(1/2)
+    and M(n) = (32/3) (2/3)^(1/2) / (n (n + 2)^(1/2)). Floating point."""
+    return 1 + sigma + sqrt((1 + sigma) ** 3 / sigma) * 32 / 3 * sqrt(2 / 3) / (n * sqrt(n + 2))
 
 
 def hile_yeh_plate_root_below(n, digits=6):

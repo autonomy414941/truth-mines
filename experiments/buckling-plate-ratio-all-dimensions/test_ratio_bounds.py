@@ -58,3 +58,12 @@ def test_round_up_never_rounds_down():
     assert rb.round_up(Fraction('1.2345671')) == '1.234568'
     assert rb.round_up(Fraction('1.234567')) == '1.234567'
     assert rb.round_up(Fraction(17, 8), 3) == '2.125'
+
+
+def test_the_root_of_the_cubic_is_the_least_value_of_the_bound_of_hile_and_yeh():
+    for n in (2, 3, 5, 10, 100):
+        root = float(rb.hile_yeh_plate_root_below(n, 9))
+        sigma = (root - 1) / (2 * root + 1)
+        assert abs(rb.hile_yeh_plate_function(n, sigma) - root) < 1e-8
+        least = min(rb.hile_yeh_plate_function(n, k / 2000) for k in range(1, 4001))
+        assert root - 1e-8 < least < root + 1e-5

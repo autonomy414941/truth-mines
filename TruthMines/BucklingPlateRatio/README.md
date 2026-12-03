@@ -28,9 +28,9 @@ no `sorry`, axioms `propext`, `Classical.choice`, `Quot.sound`):
 | Theorem | Statement |
 | :--- | :--- |
 | `buckling_ratio_bound` | From the hypotheses above, `Λ₂ ≤ Λ (1 + bucklingExcess n)`. |
-| `bucklingExcess_eq`, `bucklingExcess_two` | The bound with one square root; it is `9/8` for `n = 2`. |
+| `bucklingExcess_eq`, `bucklingExcess_two` | `bucklingExcess n` with one square root; it is `9/8` for `n = 2`, so the bound on the ratio is `17/8`. |
 | `bucklingExcess_lt_hileYeh` | `bucklingExcess n < 4 (n + 4) / (n + 2)²` for `n > 0`. |
-| `plate_ratio_bound_of_disc` | `Γ₂ ≤ Γ (1 + (2n + 4)/Y)` for every `Y` with `PlateTest n Y`. |
+| `plate_ratio_bound_of_disc` | `Γ₂ ≤ Γ (1 + (2n + 4)/Y)` for every `Y` with `n²/4 < Y < n(n + 2)/4` and `PlateTest n Y`. |
 | `plateTest_rational`, `plate_ratio_bound` | `Y = (8n² + 12n − 1)/32` passes for `n ≥ 2`, which gives the bound above. |
 | `plateBound_lt_hileYeh` | The plate bound is below every `H > 1` with `(H − 1)³ = 512 H / (n² (n + 2))`. |
 | `bucklingExcess_three_lt`, `plateBound_three` | In dimension three the bounds are below `1.873` and equal to `427/107 < 3.991`; those of Hile and Yeh are `2.12` and `4.792`. |
