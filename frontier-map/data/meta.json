@@ -546,6 +546,27 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "cubic-lattice-animal-growth-constant": {
+        "checked_results": [
+          {
+            "case": "cubic-lattice-animal-growth-constant",
+            "check": "certificate:experiments/cubic-lattice-animal-growth/verify.cpp@526725a955ebc2976b11da221fd8e3c92fdb49a2#7c537ce1917e4a2ebf111101e7dec86563dbe8424b91d81d92aa13907ad44ba6",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "cubic-lattice-animal-growth-constant:lower-73500037/10000000",
+            "locator": "Opening display (lines 5-7), certified by verify.cpp and independent/column.cpp (replay.txt)",
+            "quantity": "growth constant lambda_3 = lim_{n->infty} A_n^{1/n} of fixed 3D polycubes (cubic lattice animals) on Z^3",
+            "quote": "\\lambda_3>\\frac{73\\,500\\,037}{10\\,000\\,000}=7.3500037.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/526725a955ebc2976b11da221fd8e3c92fdb49a2/experiments/cubic-lattice-animal-growth/README.md",
+            "type": "result",
+            "value": "73500037/10000000"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "dixmier-conjecture-weyl-algebras:rank=2": {
         "checked_results": [],
         "grounded": [],
@@ -1084,7 +1105,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-03T20:39:35Z",
+  "generated_at": "2026-12-03T22:02:50Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -5892,16 +5913,16 @@
       "active": 1121,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 205,
+      "ours": 206,
       "quiet": 3538
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 541,
+    "curated": 542,
     "curated_status": {
-      "bounded": 150,
+      "bounded": 151,
       "claimed": 88,
       "open": 228,
       "settled": 75
@@ -5909,14 +5930,14 @@
     "drift": {
       "current": 1077,
       "moved": 397,
-      "unchecked": 3434
+      "unchecked": 3435
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 541,
+      "curated": 542,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -5925,20 +5946,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 231,
+      "truth_mines": 232,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4908,
+    "problems": 4909,
     "status": {
-      "bounded": 151,
+      "bounded": 152,
       "claimed": 195,
       "open": 3575,
       "settled": 987
     },
     "tier": {
       "catalog": 4367,
-      "frontier": 288,
+      "frontier": 289,
       "landmark": 210,
       "millennium": 6,
       "watch": 37
@@ -5947,7 +5968,7 @@
     "truth_mines_questions": 174,
     "truth_mines_settled": 120,
     "verification": {
-      "certificate": 104,
+      "certificate": 105,
       "lean": 447,
       "none": 3460,
       "paper": 885,
