@@ -15,9 +15,20 @@ Replace every `[TODO]` placeholder before submission.
 | Secondary arXiv-style category | `cs.LO` (Logic in Computer Science) |
 | MSC2020 primary | `05C35` (Extremal problems in graph theory) |
 | MSC2020 secondary | `05C38` (Paths and cycles), `68V20` (Formalization of mathematics in connection with theorem provers), `68V15` (Theorem proving) |
-| Standalone Lean 4 repository | `https://github.com/truth-mines/hypercube-c6-turan` *(pending public release, Zenodo archival, and Palomar registration)* |
-| Palomar ID | `[TODO: insert Palomar registration ID once issued]` |
+| Standalone Lean 4 repository | `https://github.com/truth-mines/hypercube-c6-turan` *(published at commit `7685966`; Zenodo archival and Palomar registration pending)* |
+| Palomar URL | `[TODO: insert version-specific Palomar URL once issued, e.g. https://palomar-registry.org/entry?id=PALOMAR-...&version=1]` |
 | Zenodo DOI | `[TODO: insert Zenodo archive DOI once minted]` |
+
+## Hexagon `SubmissionMetadata` fields (OpenAPI v1.13.0-beta)
+
+- `license`: `"CC BY 4.0"`
+- `subject`: `"math.CO"`, `crossListSubjects`: `["cs.LO"]`
+- `mscCodes`: `["05C35", "05C38", "68V20", "68V15"]`
+- `authorshipMode`: `"no-human-author-claimed"` (or `"mixed"`, per contributor's honest assessment of text origin)
+- `humanUnderstanding`: human contributor selects `"all"`, `"some"` *(requires `provenance` statement)*, or `"none"` truthfully at submission time
+- `aiSystems`: list the AI reasoning/coding models used plus `Lean 4 (v4.33.1 / v4.35.0)` and `Palomar Comparator`
+- `formalizations`: `[{"platform": "Palomar", "url": "https://palomar-registry.org/entry?id=<PALOMAR-ID>&version=1"}]` *(do NOT upload `.lean` source files to Hexagon)*
+- Mandatory boolean confirmations (human contributor must personally affirm): `correctnessConfirmed: true`, `communityInterestConfirmed: true`, `citationsConfirmed: true`, `rightsConfirmed: true`
 
 ## Abstract (plain text and MathJax ready)
 
@@ -52,7 +63,7 @@ Optional. Attach condensed session notes or link the standalone Lean repository 
 
 ## Files to upload to Hexagon
 
-Upload a source archive (`.tar.gz` or `.zip`) containing two files:
+Upload individual files (`main.tex` and `references.bib`) or a **ZIP-only** source archive (`.zip`; Hexagon rejects `.tar.gz` archives and prohibits `.lean` files inside uploads) containing two files:
 
 1. `main.tex`
 2. `references.bib`

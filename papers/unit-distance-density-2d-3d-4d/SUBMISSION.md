@@ -6,8 +6,15 @@
 - **Author**: Toru Tanaka (ORCID: `0009-0000-1892-9641`, `https://orcid.org/0009-0000-1892-9641`)
 - **Primary category**: `math.CO` (Combinatorics)
 - **Secondary categories**: `math.MG` (Metric Geometry), `math.CA` (Classical Analysis and ODEs)
-- **License**: Creative Commons Attribution 4.0 International (`CC-BY-4.0`)
+- **MSC2020 codes** (`mscCodes`, required 1–5): `["52C17", "52C10", "05C15", "42B10", "90C05"]`
+- **License** (`license`): `"CC BY 4.0"` (Creative Commons Attribution 4.0 International, `https://creativecommons.org/licenses/by/4.0/`)
   - Chosen for consistency and clear attribution with point configurations adapted from Carson Crocker's archive (`doi:10.5281/zenodo.23887544`, CC BY 4.0; CC BY 4.0 requires attribution rather than ShareAlike).
+- **Hexagon `SubmissionMetadata` fields (OpenAPI v1.13.0-beta)**:
+  - `authorshipMode`: `"no-human-author-claimed"` (or `"mixed"`, per contributor's honest assessment of text origin)
+  - `humanUnderstanding`: human contributor selects `"all"`, `"some"` *(requires `provenance` statement)*, or `"none"` truthfully at submission time
+  - `aiSystems`: list the AI coding/reasoning agents used plus `Python 3`, `python-flint 0.9.0` (Arb ball arithmetic), and `mpmath`
+  - Mandatory boolean confirmations (human contributor must personally affirm): `correctnessConfirmed: true`, `communityInterestConfirmed: true`, `citationsConfirmed: true`, `rightsConfirmed: true`
+  - Upload format: individual files (`main.tex` and `references.bib`) or a **ZIP-only** archive (`.zip`, <= 100 MiB; optionally including the deterministic `.py` verifiers and `.json` certificates under `anc/` inside the ZIP, each <= 4 MiB).
 - **Build target**: Standard `pdflatex main && bibtex main && pdflatex main && pdflatex main` using `main.tex` and `references.bib`.
 
 ## Abstract (plain text for intake form)
@@ -32,7 +39,7 @@ Let m_1(R^d) denote the supremum of centered-cube upper densities of Lebesgue-me
 ## Upload checklist
 
 - [x] Synchronized author display name (`Toru Tanaka`) and ORCID iD (`0009-0000-1892-9641`) across `main.tex` (`\author{...}`) and standalone repo metadata (`.zenodo.json`, `CITATION.cff`, `LICENSE`).
-- [ ] **Prerequisite**: Push the staged `three-d-unit-distance-density` update (`0.148430`, commit `68d0fbf`) to `https://github.com/truth-mines/three-d-unit-distance-density` BEFORE uploading this paper (Section 5 states that both 3D certificates are packaged there), and replace the `% TODO` marker in Section 5 of `main.tex` with any newly minted Zenodo DOI.
+- [x] **Prerequisite**: Pushed the `three-d-unit-distance-density` update (`0.148430`, commit `6aab660`, CI `Verify` passed) to `https://github.com/truth-mines/three-d-unit-distance-density`. Replace the `% TODO` marker in Section 5 of `main.tex` with the Zenodo DOI once `v1.0.0` is archived.
 - [x] Compiled `main.tex` with TeX Live 2023 `pdflatex` + `bibtex` (11 pages, Letter, zero errors/warnings, visually inspected tables and references; re-compile once after author/DOI update).
 - [ ] Confirm CC BY 4.0 license selection on the Hexagon upload form and verify the attribution statement for Carson Crocker (`doi:10.5281/zenodo.23887544`).
 - [ ] Fill out the Hexagon AI transparency section using the disclosure text above (and attach transcripts or repository links if requested).
