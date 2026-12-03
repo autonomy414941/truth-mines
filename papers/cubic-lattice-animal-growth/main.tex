@@ -1,0 +1,907 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\st}{\mathsf{s}}
+\newcommand{\rej}{\bot}
+\newcommand{\cs}{c_\ast}
+\newcommand{\win}[1]{W_{#1}}
+\newcommand{\pr}{\preccurlyeq}
+
+\title{A Lower Bound of 7.3500037 for the Growth Constant of Fixed Polycubes}
+
+\author{[Author names and ORCID iDs to be supplied by the human submitter]}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $A_n$ be the number of fixed polycubes of size $n$ in three dimensions, that is, the number of translation classes of connected $n$-vertex subsets of the simple cubic lattice $\Z^3$, and let $\lambda_3 = \lim_{n\to\infty} A_n^{1/n}$ be their growth constant.
+We prove
+\[
+\lambda_3 \ \ge\ \frac{147}{20}\left(\frac{10156110526823}{10156069141730}\right)^{1/8} \ >\ 7.3500037 .
+\]
+The best explicit lower bound that we found in the literature is $6.8942$, by Barequet and Feldman (2026), and the best rigorous upper bound that we found is $9.3835$, by Barequet and Shalah (2022); the new bound shortens the rigorous interval by $18.31\%$.
+The proof maps $\Z^3$ onto $\Z$ by $\pi(x,y,z) = 17x + 21y + 22z$.
+A spanning-tree lift shows that the connected sets with minimum $0$ in the quotient graph on $\Z$, whose edges have lengths $17$, $21$ and $22$, inject into the translation classes of polycubes.
+A transfer automaton reads these sets from left to right, keeping the last $22$ integers with at most $8$ occupied sites and at most $4$ connectivity classes; it has $210{,}922{,}790$ states.
+We iterate its transfer matrix at $z = 20/147$ from the start state in integer arithmetic that rounds down.
+After $496$ steps every coordinate is positive, and $16$ further steps multiply every coordinate by at least $10156110526823/10156069141730$.
+Since $16$ consecutive steps occupy at most $8$ sites, this growth certificate gives the bound.
+A clean-room verifier, written without access to the primary program, reproduces the state count, the certified block and the exact minimum ratio.
+\end{abstract}
+
+\section{Introduction and main result}
+\label{sec:intro}
+
+A \emph{fixed polycube} of size $n$ is a connected set of $n$ unit cubes of the cubic lattice, glued along faces, considered up to translation.
+Identifying each cube with its centre, we work with finite subsets $P \subset \Z^3$ whose induced graph in the nearest-neighbour lattice ($u \sim v$ if and only if $\|u - v\|_1 = 1$) is connected; such sets are also called \emph{site animals} of the simple cubic lattice.
+Rotations and reflections are not identified.
+Let $A_n$ be the number of translation classes of connected $n$-vertex subsets of $\Z^3$; thus $A_1, \ldots, A_5 = 1, 3, 15, 86, 534$.
+The \emph{growth constant} of fixed polycubes is
+\[
+\lambda_3 := \lim_{n \to \infty} A_n^{1/n} .
+\]
+Klarner~\cite{klarner1967} introduced the concatenation argument that shows that such limits exist, and Madras~\cite{madras1999} proved that the ratios $A_{n+1}/A_n$ converge to the same limit.
+Section~\ref{sec:growth} gives a self-contained proof of existence.
+The value of $\lambda_3$ is not known.
+Our main result is a new lower bound.
+
+\begin{theorem}
+\label{thm:main}
+Let $\cs := 10156110526823/10156069141730$. Then
+\[
+\lambda_3 \ \ge\ \frac{147}{20}\, \cs^{1/8} \ >\ \frac{73500037}{10000000} = 7.3500037 .
+\]
+\end{theorem}
+
+Table~\ref{tab:bounds} places the theorem among the bounds and estimates that we found.
+The best explicit lower bound that we found is $\lambda_3 \ge 6.8942$, from Table~2 of Barequet and Feldman~\cite{barequetfeldman2026}, who combined counts through size $24$ with recursive concatenation.
+Theorem~\ref{thm:main} improves it by $0.4558037$.
+The best rigorous upper bound that we found is $\lambda_3 \le 9.3835$, due to Barequet and Shalah~\cite{barequetshalah2022}.
+The rigorous interval $[6.8942, 9.3835]$, of width $2.4893$, therefore shrinks to $[7.3500037, 9.3835]$, of width $2.0334963$, which is shorter by $0.4558037/2.4893 = 18.31\%$.
+Section~\ref{sec:prior} discusses these results, numerical estimates of $\lambda_3$ (which are not bounds), and the literature search.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Bounds and estimates for the growth constant $\lambda_3$ of fixed polycubes. The last line is a Monte Carlo estimate, not a bound.}
+\label{tab:bounds}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Statement & Kind & Source \\
+\midrule
+$\lambda_3 \ge 6.6621$ & rigorous & Barequet, Ben-Shachar and Osegueda~\cite{barequetbenshacharosegueda2021}, as listed in~\cite[Table~2]{barequetfeldman2026} \\
+$\lambda_3 \ge A_{22}^{1/21} \approx 6.802$ & rigorous & Melzer~\cite[Section~3.2.2]{melzer2026} \\
+$\lambda_3 \ge 6.8942$ & rigorous & Barequet and Feldman~\cite[Table~2]{barequetfeldman2026} \\
+$\lambda_3 > 7.3500037$ & rigorous & Theorem~\ref{thm:main} \\
+$\lambda_3 \le 9.3835$ & rigorous & Barequet and Shalah~\cite{barequetshalah2022} \\
+$\lambda_3 \approx 8.3466$ & Monte Carlo & Hsu, Nadler and Grassberger~\cite[Table~I]{hsunadlergrassberger2005} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Overview of the argument}
+
+The proof has three parts.
+Only the third uses a computer, and it uses only integer arithmetic.
+\begin{enumerate}
+\item \emph{A quotient that loses no polycubes (Section~\ref{sec:quotient}).}
+For integers $0 < a < b < w$, the homomorphism $\pi(x_1, x_2, x_3) = a x_1 + b x_2 + w x_3$ maps $\Z^3$ onto a graph $G(a,b,w)$ on $\Z$ in which $x$ and $y$ are adjacent when $|x - y| \in \{a, b, w\}$.
+Lifting a spanning tree of a connected set $C \subset \Z$ with $\min C = 0$ step by step gives a polycube $L(C)$ of the same size, and different sets $C$ give polycubes in different translation classes.
+Hence connected $n$-sets of $G(a,b,w)$ with minimum $0$ are at most $A_n$ in number.
+\item \emph{A transfer automaton (Section~\ref{sec:automaton}).}
+We read the integers $0, 1, 2, \ldots$ in order and remember the occupied integers among the last $w$, together with the partition into connected components of everything read so far.
+Under caps on the number of remembered sites and components this is a finite deterministic automaton.
+Its returns to the start state are in bijection with a family of connected sets with minimum $0$, so the diagonal entry of the powers of its weighted transfer matrix $T(z)$ is dominated by the polycube generating function.
+\item \emph{A growth certificate (Section~\ref{sec:certificate}).}
+For $(a,b,w) = (17,21,22)$, at most $8$ sites and at most $4$ components, the automaton has $210{,}922{,}790$ states.
+At $z = 20/147$ we iterate $v \mapsto T(z) v$ from the start state with downward rounding, and find a vector $x$ (the iterate after $496$ steps) with $T(z)^{16} x \ge \cs x$.
+Since $16$ consecutive steps occupy at most $8$ sites, rescaling $z$ by $\cs^{-1/8}$ preserves the inequality $T^{16} x \ge x$, which forces the polycube series to diverge at $z\,\cs^{-1/8}$, so $\lambda_3 \ge (147/20)\,\cs^{1/8}$.
+\end{enumerate}
+
+Sections~\ref{sec:verification} and~\ref{sec:repro} describe the two programs that carry out the computation, the controls, and the reproducibility record; Section~\ref{sec:prior} discusses prior work.
+
+\section{Fixed polycubes and their growth constant}
+\label{sec:growth}
+
+Write $e_1, e_2, e_3$ for the unit vectors of $\Z^3$ and $\pr$ for the lexicographic order on $\Z^3$.
+For a finite nonempty set $X \subset \Z^3$ let $\min_\pr X$ and $\max_\pr X$ be its first and last points.
+Translations preserve $\pr$.
+
+\begin{lemma}[Concatenation]
+\label{lem:concat}
+For all $n, m \ge 1$,
+\[
+A_{n+m} \ge A_n A_m
+\qquad\text{and}\qquad
+A_{n+m-1} \ge A_n A_m .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $P$ and $Q$ be connected sets of sizes $n$ and $m$.
+For the first inequality, translate them so that $\max_\pr P = 0$ and $\min_\pr Q = e_1$.
+Every point of $P$ then has first coordinate at most $0$ and every point of $Q$ has first coordinate at least $1$.
+So $P \cap Q = \varnothing$, $R := P \cup Q$ is connected because $0 \sim e_1$, $|R| = n + m$, and every point of $P$ precedes every point of $Q$.
+Thus $P$ consists of the $n$ first points of $R$ in the order $\pr$, and $Q$ of the $m$ last.
+Since $\pr$ is translation invariant, the same holds for every translate of $R$, so the translation class of $R$ determines those of $P$ and $Q$.
+The map from pairs of classes to classes of size $n + m$ is therefore injective.
+
+For the second inequality, translate so that $\max_\pr P = 0 = \min_\pr Q$.
+Then every point of $P$ is $\pr 0$ and every point of $Q$ is $\succcurlyeq 0$, so $P \cap Q = \{0\}$, $R = P \cup Q$ is connected with $n + m - 1$ points, and $P$ and $Q$ are its $n$ first and $m$ last points.
+The same argument gives injectivity.
+\end{proof}
+
+\begin{lemma}[A crude upper bound]
+\label{lem:crude}
+For all $n \ge 1$, $A_n \le 6^{2(n-1)}$.
+\end{lemma}
+
+\begin{proof}
+Represent a class by the translate $P$ with $\min_\pr P = 0$, and choose a spanning tree of the induced graph of $P$.
+A depth-first traversal from $0$ that returns to $0$ crosses every tree edge twice, so it is a closed walk of $2(n-1)$ steps in $\{\pm e_1, \pm e_2, \pm e_3\}$ whose set of visited points is $P$.
+The word of steps therefore determines $P$, and there are at most $6^{2(n-1)}$ such words.
+\end{proof}
+
+\begin{proposition}[Existence of the growth constant]
+\label{prop:growth}
+The limit $\lambda_3 = \lim_{n \to \infty} A_n^{1/n}$ exists, and
+\[
+\lambda_3 = \sup_{n \ge 1} A_n^{1/n} = \sup_{n \ge 1} A_{n+1}^{1/n} \in [1, 36] .
+\]
+In particular $A_n \le \lambda_3^n$ for all $n$.
+The power series $\sum_{n \ge 1} A_n z^n$ has radius of convergence $1/\lambda_3$, and if it diverges at some $z > 0$ then $\lambda_3 \ge 1/z$.
+\end{proposition}
+
+\begin{proof}
+We use Fekete's lemma~\cite{fekete1923}: if $(\alpha_n)_{n \ge 1}$ satisfies $\alpha_{n+m} \ge \alpha_n + \alpha_m$ and $\alpha_n \le Kn$ for a constant $K$, then $\alpha_n / n \to \sup_n \alpha_n / n$.
+For completeness: let $L = \sup_n \alpha_n / n \le K$, fix $m$ and write $n = qm + r$ with $q \ge 0$ and $1 \le r \le m$.
+Superadditivity gives $\alpha_n \ge q \alpha_m + \alpha_r$, and since $q/n \to 1/m$ while $\alpha_r$ takes only $m$ values, $\liminf_n \alpha_n / n \ge \alpha_m / m$.
+Taking the supremum over $m$ gives $\liminf \ge L \ge \limsup$.
+
+By Lemmas~\ref{lem:concat} and~\ref{lem:crude}, $\alpha_n = \log A_n$ is superadditive with $\alpha_n \le 2n \log 6$, so $\lambda_3 = \lim A_n^{1/n} = \sup A_n^{1/n}$ exists and lies in $[A_1, 36] = [1, 36]$.
+The sequence $\beta_n = \log A_{n+1}$ is superadditive by the second inequality of Lemma~\ref{lem:concat}, because $A_{(n+1)+(m+1)-1} \ge A_{n+1} A_{m+1}$, and $\beta_n \le 2n \log 6$ by Lemma~\ref{lem:crude}.
+Hence $\lim \beta_n / n = \sup \beta_n / n$, and $\beta_n / n = \frac{n+1}{n} \cdot \frac{\log A_{n+1}}{n+1} \to \log \lambda_3$.
+By the Cauchy--Hadamard formula the radius of convergence is $1/\limsup A_n^{1/n} = 1/\lambda_3$.
+The last claim is elementary: if $\lambda_3 z < 1$ then $\sum_n A_n z^n \le \sum_n (\lambda_3 z)^n < \infty$.
+\end{proof}
+
+\begin{remark}
+\label{rem:ratio}
+Madras~\cite{madras1999} proved that $A_{n+1}/A_n \to \lambda_3$, which we do not use.
+The bound $\lambda_3 \ge A_{n+1}^{1/n}$ of Proposition~\ref{prop:growth} is the one quoted by Melzer~\cite[Section~3.2.2]{melzer2026} with $n = 21$.
+With the value $A_{24} = 18{,}813{,}985{,}802{,}083{,}290{,}357$ of Barequet and Feldman~\cite{barequetfeldman2026} it gives $\lambda_3 \ge A_{24}^{1/23} > 6.8868$; their recursive concatenation improves this to $6.8942$.
+\end{remark}
+
+\section{A helical quotient of the cubic lattice}
+\label{sec:quotient}
+
+Fix integers $0 < a < b < w$.
+
+\begin{definition}
+\label{def:quotient}
+Let $G = G(a,b,w)$ be the graph with vertex set $\Z$ in which $x \sim y$ if and only if $|x - y| \in \{a, b, w\}$, and let
+\[
+\pi \colon \Z^3 \to \Z, \qquad \pi(x_1, x_2, x_3) = a x_1 + b x_2 + w x_3 .
+\]
+For $\delta \in \{a, b, w\}$ let $\iota(\delta) \in \{1, 2, 3\}$ be the index with $(a, b, w)_{\iota(\delta)} = \delta$.
+For $n \ge 1$ let $\cC_n$ be the set of $n$-element sets $C \subset \Z$ with $\min C = 0$ whose induced subgraph $G[C]$ is connected.
+\end{definition}
+
+The map $\pi$ is a group homomorphism, and $\pi(u \pm e_i) = \pi(u) \pm (a, b, w)_i$, so $\pi$ maps lattice edges to edges of $G$.
+When $\gcd(a, b, w) = 1$, as for $(17, 21, 22)$, $\pi$ is onto and $G$ is the quotient of the cubic lattice by the rank-two lattice $\ker \pi$; the proof does not use this.
+In two dimensions the analogous quotient by one period, $\Z^2 \to \Z$, $(x_1, x_2) \mapsto x_1 + W x_2$, is the twisted cylinder of Barequet, Moffie, Rib\'o and Rote~\cite{barequetmoffieriborote2006}; here two independent periods are divided out, so we call $G$ a helical quotient.
+
+\begin{lemma}
+\label{lem:finite}
+Every $C \in \cC_n$ satisfies $C \subseteq [0, w(n-1)]$. In particular $\cC_n$ is finite.
+\end{lemma}
+
+\begin{proof}
+Every vertex of $C$ is joined to $0$ by a path in $G[C]$ with at most $n - 1$ edges, each of length at most $w$.
+\end{proof}
+
+\begin{definition}[The lift]
+\label{def:lift}
+Let $C \in \cC_n$.
+Run breadth-first search in $G[C]$ from $0$, dequeuing vertices in first-in-first-out order and scanning the neighbours in $C$ of each dequeued vertex in increasing order; each neighbour that has not been reached is reached from the dequeued vertex, which becomes its parent.
+This defines a spanning tree $\tau_C$ of $G[C]$ rooted at $0$.
+Define $L = L_C \colon C \to \Z^3$ by $L(0) = 0$ and, for every vertex $y \ne 0$ with parent $x$,
+\[
+L(y) = L(x) + \operatorname{sgn}(y - x)\, e_{\iota(|y - x|)} .
+\]
+Write $L(C) = \{L(v) : v \in C\}$.
+\end{definition}
+
+Any spanning tree would do; the fixed search order only makes $L$ a function of $C$.
+This is the lift computed by the control script \texttt{controls.py} (Section~\ref{sec:controls}).
+
+\begin{lemma}[Lifting]
+\label{lem:lift}
+Let $C \in \cC_n$. Then:
+\begin{enumerate}
+\item $\pi(L(v)) = v$ for every $v \in C$;
+\item $L$ is injective, so $|L(C)| = n$;
+\item $L(C)$ is connected in $\Z^3$;
+\item if $C' \in \cC_n$ and $L(C') = L(C) + t$ for some $t \in \Z^3$, then $C' = C$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) By induction on the depth in $\tau_C$: $\pi(L(0)) = 0$, and if $\pi(L(x)) = x$ and $y$ has parent $x$, then $\pi(L(y)) = x + \operatorname{sgn}(y - x)\,|y - x| = y$.
+(2) follows from (1), since $\pi \circ L$ is the identity of $C$.
+(3) Each tree edge $\{x, y\}$ of $\tau_C$ lifts to the pair $L(x), L(y)$, which differ by a unit vector, so $L(x) \sim L(y)$.
+These $n - 1$ lattice edges join all $n$ points of $L(C)$, because $\tau_C$ spans $C$.
+(4) Applying the homomorphism $\pi$ and part (1) to $L(C') = L(C) + t$ gives $C' = C + \pi(t)$.
+Both sets have minimum $0$, so $\pi(t) = 0$ and $C' = C$.
+\end{proof}
+
+Part (4) applies to every $t$, including $t \in \ker \pi$, $t \ne 0$; nothing needs to be enumerated to rule out such translations.
+Nor does the proof need the non-tree edges of $G[C]$.
+A cycle of $G[C]$ may lift to a walk in $\Z^3$ that does not close, but the tree edges alone already connect $L(C)$, and any further face contacts among the lifted cubes are irrelevant.
+
+\begin{example}[Winding cycles]
+\label{ex:winding}
+For $(a,b,w) = (1,2,3)$ and $C = \{0, 1, 3\}$, the graph $G[C]$ is a triangle with increments $+1, +2, -3$ around $0 \to 1 \to 3 \to 0$.
+Lifting all three steps gives the displacement $e_1 + e_2 - e_3 = (1, 1, -1) \ne 0$, an element of $\ker \pi$.
+The search of Definition~\ref{def:lift} uses the edges $\{0, 1\}$ and $\{0, 3\}$, so $L(C) = \{0, e_1, e_3\}$, three face-connected cubes; the third edge $\{1, 3\}$ does not become a face contact, since $\|L(3) - L(1)\|_1 = 2$.
+
+For the jumps $(17, 21, 22)$ of the certificate, the closed walk
+\[
+0,\ 17,\ 39,\ 61,\ 83,\ 105,\ 84,\ 63,\ 42,\ 21,\ 0
+\]
+has increments $17, 22, 22, 22, 22, -21, -21, -21, -21, -21$, which sum to $0$.
+Its ten vertices induce exactly this $10$-cycle in $G(17, 21, 22)$.
+The lifted steps $+e_1$, four times $+e_3$ and five times $-e_2$ have displacement $(1, -5, 4) \ne 0$, and indeed $\pi(1, -5, 4) = 17 - 105 + 88 = 0$.
+The lift of Definition~\ref{def:lift} consists of ten face-connected cubes, and at least one edge of the cycle does not become a face contact.
+Both examples are checked by \texttt{controls.py}.
+\end{example}
+
+\begin{corollary}
+\label{cor:quotient}
+For every $n \ge 1$, $|\cC_n| \le A_n$.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:lift}, $C \mapsto$ (translation class of $L(C)$) maps $\cC_n$ injectively into the translation classes of connected $n$-subsets of $\Z^3$.
+\end{proof}
+
+\section{The scanning automaton}
+\label{sec:automaton}
+
+We now fix, in addition to $0 < a < b < w$, a \emph{site cap} $S$ and a \emph{component cap} $P$.
+The primary program \texttt{verify.cpp} requires $w \le 31$, $1 \le S \le w$ and $1 \le P \le \min(S, 5)$; the certificate uses $(a, b, w, S, P) = (17, 21, 22, 8, 4)$.
+This section describes the automaton exactly as \texttt{verify.cpp} builds it (its \texttt{Window::advance} and \texttt{Window::graph}, lines 52--101) and proves what it counts.
+
+\subsection{States and transitions}
+
+The integers $0, 1, 2, \ldots$ are read in order; $0$ is always occupied.
+After integer $i$ has been read, the \emph{age} of an integer $x \le i$ is $i - x$, and the \emph{window} is $\win{i} = \{i - w + 1, \ldots, i\}$, the integers of age $0, \ldots, w - 1$.
+
+\begin{definition}[States]
+\label{def:states}
+A \emph{state} is a nonempty family $\sigma = \{B_1, \ldots, B_r\}$ of pairwise disjoint nonempty subsets of $\{0, 1, \ldots, w - 1\}$ (sets of ages), called \emph{parts}.
+In \texttt{verify.cpp} a part $B$ is the bit mask $\sum_{k \in B} 2^k$ (bit $0$ is the newest integer), and a state is stored as the array of its $r \le 5$ masks in increasing numerical order followed by $5 - r$ zeros.
+Since the parts are disjoint and nonempty, their masks are distinct and nonzero, so this array is a canonical form: two families are equal if and only if their arrays are.
+The \emph{start state} is $\st = \{\{0\}\}$, the array $(1, 0, 0, 0, 0)$.
+\end{definition}
+
+\begin{definition}[Transitions]
+\label{def:step}
+Let $\sigma$ be a state and $\ell \in \{0, 1\}$ the next letter ($1$ = the next integer is occupied, $0$ = empty).
+Let $N_{ab w} = \{a - 1, b - 1, w - 1\}$.
+For each part $B \in \sigma$:
+\begin{enumerate}
+\item[(T1)] its \emph{aged} part is $B^{+} = \{k + 1 : k \in B,\ k + 1 \le w - 1\}$ (in the code, \texttt{(part << 1) \& mask} with $\mathtt{mask} = 2^w - 1$);
+\item[(T2)] $B$ is \emph{in contact} if $\ell = 1$ and $B \cap N_{abw} \ne \varnothing$ (in the code, \texttt{occupied \&\& (part \& neighbors)}).
+The test is applied to $B$ before aging, so a site of age $w - 1$, which this step erases, still makes contact.
+\end{enumerate}
+Let $M \subseteq \sigma$ be the set of parts in contact and $\sigma \setminus M$ the others.
+The step is \emph{rejected} in each of the following cases:
+\begin{enumerate}
+\item[(R1)] some $B \in \sigma \setminus M$ has $B^{+} = \varnothing$ (a component would lose its last remembered site);
+\item[(R2)] $\ell + \sum_{B \in \sigma} |B^{+}| > S$ (too many sites; the sum runs over all parts, including those in contact);
+\item[(R3)] $\ell = 1$ and $|\sigma \setminus M| + 1 > P$ (too many parts; in the code, \texttt{joined \&\& count >= max\_parts}).
+\end{enumerate}
+Otherwise the next state is
+\[
+\delta(\sigma, \ell) =
+\begin{cases}
+\{B^{+} : B \in \sigma\} & \text{if } \ell = 0, \\
+\{B^{+} : B \in \sigma \setminus M\} \cup \{J\}, \quad J = \{0\} \cup \bigcup_{B \in M} B^{+}, & \text{if } \ell = 1 .
+\end{cases}
+\]
+We write $\delta(\sigma, \ell) = \rej$ for a rejected step and extend $\delta$ to words in the usual way, with $\delta(\rej, \ell) = \rej$.
+\end{definition}
+
+On an empty step no part is in contact, so (R1) applies to every part, and the number of parts does not grow; (R3) is therefore needed only on occupied steps, provided every state already has at most $P$ parts, which holds for $\st$ and is preserved.
+The value of $\delta(\sigma, \ell)$ is a state: its parts are nonempty by (R1) and because $0 \in J$, and they are disjoint because aging preserves disjointness.
+
+\begin{definition}[The automaton and its transfer matrix]
+\label{def:automaton}
+Let $\Sigma$ be the set of states reachable from $\st$ by words; \texttt{verify.cpp} enumerates it by breadth-first search from $\st$, which receives index $0$, using a hash table that compares full keys.
+For $i \in \Sigma$ write $e(i) = \delta(i, 0)$ and $o(i) = \delta(i, 1)$ (each in $\Sigma \cup \{\rej\}$).
+For $z \ge 0$ the \emph{transfer matrix} $T(z) \in [0, \infty)^{\Sigma \times \Sigma}$, with the source as row and the destination as column, is
+\[
+T(z)_{ik} = [\, e(i) = k \,] + z\,[\, o(i) = k \,] ,
+\]
+where $[\cdot]$ is $1$ if the condition holds and $0$ otherwise.
+If both letters lead to the same state, the entry is $1 + z$.
+\end{definition}
+
+Expanding the matrix product,
+\begin{equation}
+\label{eq:paths}
+\bigl(T(z)^N\bigr)_{ik} = \sum_{\substack{u \in \{0,1\}^N \\ \delta(i, u) = k}} z^{|u|_1} ,
+\end{equation}
+where $|u|_1$ is the number of letters $1$ in $u$: the steps from a state with different letters are different terms, even when they lead to the same state.
+
+\subsection{What a state remembers}
+
+For a word $u = u_1 \cdots u_j$ and $0 \le i \le j$ put
+\[
+X_i(u) = \{0\} \cup \{t \in \{1, \ldots, i\} : u_t = 1\} ,
+\]
+the set of occupied integers among $0, \ldots, i$.
+For a finite set $X \subseteq [0, i]$ define the \emph{window pattern}
+\[
+\Phi_i(X) = \bigl\{ \{ i - x : x \in K \cap \win{i} \} : K \text{ a connected component of } G[X] \bigr\} ,
+\]
+the window parts of the components of $G[X]$, written as sets of ages.
+Say that $X$ is \emph{admissible at time $i$} if every component of $G[X]$ meets $\win{i}$, $|X \cap \win{i}| \le S$, and $G[X]$ has at most $P$ components.
+
+\begin{lemma}[Invariant]
+\label{lem:invariant}
+Let $u \in \{0,1\}^j$ and $0 \le i < j$, and suppose that $\sigma_i := \delta(\st, u_1 \cdots u_i) \ne \rej$ and that $\sigma_i = \Phi_i(X_i(u))$ with $X_i(u)$ admissible at time $i$.
+Then $\delta(\sigma_i, u_{i+1}) \ne \rej$ if and only if $X_{i+1}(u)$ is admissible at time $i + 1$, and in that case $\delta(\sigma_i, u_{i+1}) = \Phi_{i+1}(X_{i+1}(u))$.
+Consequently, $\delta(\st, u) \ne \rej$ if and only if $X_i(u)$ is admissible at time $i$ for every $0 \le i \le j$, and then $\delta(\st, u) = \Phi_j(X_j(u))$.
+\end{lemma}
+
+\begin{proof}
+Write $X = X_i(u)$, $X' = X_{i+1}(u)$ and $\ell = u_{i+1}$.
+Because every component $K$ of $G[X]$ meets $\win{i}$, the map $K \mapsto B_K := \{i - x : x \in K \cap \win{i}\}$ is a bijection from the components of $G[X]$ onto the parts of $\sigma_i$.
+
+\emph{Components of $G[X']$.}
+If $\ell = 0$ then $X' = X$ and the components are unchanged.
+If $\ell = 1$ then $X' = X \cup \{i + 1\}$, and since $X \subseteq [0, i]$, the neighbours of $i + 1$ in $X'$ are the elements of $X \cap \{i + 1 - a, i + 1 - b, i + 1 - w\}$.
+These integers have ages $a - 1$, $b - 1$, $w - 1$ at time $i$, so they lie in $\win{i}$, and a component $K$ of $G[X]$ contains one of them if and only if $B_K \cap N_{abw} \ne \varnothing$, that is, if and only if $B_K$ is in contact in the sense of (T2).
+Hence the components of $G[X']$ are the components $K$ with $B_K \notin M$, together with $J^\ast := \{i + 1\} \cup \bigcup_{B_K \in M} K$.
+
+\emph{Window parts at time $i + 1$.}
+For $Y \subseteq X$ we have $\{i + 1 - y : y \in Y \cap \win{i+1}\} = (B_Y)^{+}$, where $B_Y$ is the age set of $Y \cap \win{i}$ at time $i$: each age grows by one and the integer $i + 1 - w$ of age $w$ leaves the window.
+The window part of $J^\ast$ is therefore $\{0\} \cup \bigcup_{B \in M} B^{+} = J$.
+So the window pattern $\Phi_{i+1}(X')$ consists of the sets $B^{+}$ for $B \notin M$, together with $J$ if $\ell = 1$, which is the formula of Definition~\ref{def:step}, except that some $B^{+}$ might be empty.
+
+\emph{Rejections.}
+A component of $G[X']$ fails to meet $\win{i+1}$ exactly when it is some $K$ with $B_K \notin M$ and $(B_K)^{+} = \varnothing$, since $J^\ast$ contains $i + 1$; this is (R1).
+The number of sites of $X'$ in $\win{i+1}$ is $\ell + \sum_{B \in \sigma_i} |B^{+}|$, which is (R2).
+The number of components of $G[X']$ is $|\sigma_i \setminus M| + \ell$; it can exceed $P$ only if $\ell = 1$, which is (R3).
+So the step is accepted exactly when $X'$ is admissible, and then $\delta(\sigma_i, \ell) = \Phi_{i+1}(X')$.
+
+The last statement follows by induction on $i$, starting from $\st = \{\{0\}\} = \Phi_0(\{0\})$ with $\{0\}$ admissible at time $0$ (as $S, P \ge 1$).
+\end{proof}
+
+\begin{lemma}[Connected sets lose no component]
+\label{lem:noloss}
+Let $C \subset \Z$ be finite with $\min C = 0$, $\max C = N$ and $G[C]$ connected.
+For every $0 \le i \le N$, every component of $G[C \cap [0, i]]$ meets $\win{i}$.
+\end{lemma}
+
+\begin{proof}
+For $i = N$ the only component is $C \ni N$.
+Let $i < N$ and suppose that a component $K$ of $G[C \cap [0, i]]$ lies in $[0, i - w]$.
+Since $N \in C \setminus K$ and $G[C]$ is connected, some edge joins $x \in K$ to $y \in C \setminus K$.
+Then $y \le x + w \le i$, so $y \in C \cap [0, i]$ is adjacent to $x$, and $y \in K$, a contradiction.
+\end{proof}
+
+\subsection{Returns to the start state}
+
+\begin{proposition}[Return words]
+\label{prop:returns}
+For $N \ge 0$ let $\cR_N$ be the family of sets $C \subseteq [0, N]$ such that
+\begin{enumerate}
+\item $0 \in C$, $N \in C$ and $G[C]$ is connected;
+\item $C \cap \{N - w + 1, \ldots, N - 1\} = \varnothing$;
+\item for every $0 \le i \le N$, $|C \cap \win{i}| \le S$ and $G[C \cap [0, i]]$ has at most $P$ components.
+\end{enumerate}
+Then $u \mapsto X_N(u)$ is a bijection from $\{u \in \{0,1\}^N : \delta(\st, u) = \st\}$ onto $\cR_N$.
+\end{proposition}
+
+\begin{proof}
+If $\delta(\st, u) = \st$, Lemma~\ref{lem:invariant} gives $\Phi_N(X_N(u)) = \{\{0\}\}$ and admissibility of every prefix.
+So $G[X_N(u)]$ has one component, and its only integer in $\win{N}$ has age $0$; this gives (1) and (2), and admissibility gives (3).
+Conversely, let $C \in \cR_N$ and $u_t = [t \in C]$ for $1 \le t \le N$, so that $X_i(u) = C \cap [0, i]$.
+By Lemma~\ref{lem:noloss} and (3), every $X_i(u)$ is admissible, so by Lemma~\ref{lem:invariant}, $\delta(\st, u) = \Phi_N(C)$, which is $\{\{0\}\} = \st$ by (1) and (2).
+The word $u$ is determined by $C$ and $N$, which proves injectivity.
+\end{proof}
+
+A return to $\st$ always ends with an occupied step, because an empty step leaves age $0$ unoccupied.
+For $1 \le N \le w - 1$ condition (2) fails at $0 \in C$, so returns have length $0$ or at least $w$.
+For $N = 0$, the empty word gives $\cR_0 = \{\{0\}\}$.
+Note also that empty steps alone never lead back to $\st$: after at most $w$ empty steps every part has aged out and (R1) rejects.
+Every occupied letter of a return word becomes an element of the returned set.
+
+\begin{corollary}[Generating-function inequality]
+\label{cor:gf}
+For every $z \ge 0$, in $[0, \infty]$,
+\[
+z \sum_{N \ge 0} \bigl(T(z)^N\bigr)_{\st\st}
+= \sum_{N \ge 0} \sum_{C \in \cR_N} z^{|C|}
+\ \le\ \sum_{n \ge 1} |\cC_n| z^n
+\ \le\ \sum_{n \ge 1} A_n z^n .
+\]
+The same inequalities hold coefficientwise between the power series in $z$, and every coefficient of the left side is finite.
+\end{corollary}
+
+\begin{proof}
+By~\eqref{eq:paths} and Proposition~\ref{prop:returns}, $(T(z)^N)_{\st\st} = \sum_{C \in \cR_N} z^{|C| - 1}$, since $|X_N(u)| = 1 + |u|_1$.
+Each $C \in \cR_N$ lies in $\cC_{|C|}$ and has $\max C = N$, so the families $\cR_N$ are pairwise disjoint subfamilies of $\bigcup_n \cC_n$.
+This gives the first inequality; Corollary~\ref{cor:quotient} gives the second.
+All terms are nonnegative, so the series may be rearranged.
+By Lemma~\ref{lem:finite}, the coefficient of $z^n$ on the left counts sets in $\cC_n$ and is finite.
+\end{proof}
+
+\section{The growth certificate}
+\label{sec:certificate}
+
+\subsection{The integer iteration}
+
+Let $p > q \ge 1$ be integers and $z = q/p$.
+In the command line of \texttt{verify.cpp} and of the clean-room program, $p$ is the argument called \emph{numerator} and $q$ the one called \emph{denominator}, because the target bound is $p/q$; the certificate uses $p = 147$, $q = 20$, $z = 20/147$.
+Let $\beta$ be the scale exponent, $38 \le \beta \le 54$, and put
+\[
+U = 2^\beta, \qquad M = 2^{\beta+5} = 32 U .
+\]
+The program refuses to run unless $q \le \lfloor (2^{64} - 1)/M \rfloor$ (lines 213--217 of \texttt{verify.cpp}).
+For an integer vector $v \in \{0, 1, \ldots, M\}^\Sigma$ define $F(v) \in \{0, \ldots, M\}^\Sigma$ by
+\begin{equation}
+\label{eq:F}
+F(v)_i = \min\Bigl( M,\ v_{e(i)} + \Bigl\lfloor \frac{q\, v_{o(i)}}{p} \Bigr\rfloor \Bigr), \qquad v_\rej := 0 .
+\end{equation}
+This is line 148 of \texttt{verify.cpp}: a missing successor is redirected to an extra coordinate that is $0$ throughout, the product $q\,v_{o(i)}$ is formed first and then divided by $p$ with truncation, which is the floor for nonnegative integers, and the result is capped at $M$.
+The iteration starts from $v^{(0)} = U e_\st$ and sets $v^{(t+1)} = F(v^{(t)})$.
+
+\begin{lemma}[Exact machine arithmetic]
+\label{lem:overflow}
+Under the guard $q M \le 2^{64} - 1$, every iterate $v^{(t)}$ has entries in $\{0, \ldots, M\}$, and \texttt{verify.cpp} computes~\eqref{eq:F} exactly in unsigned $64$-bit arithmetic.
+The ratio comparisons of Section~\ref{sec:snapshot} are exact in unsigned $128$-bit arithmetic.
+\end{lemma}
+
+\begin{proof}
+By induction $0 \le v^{(t)}_k \le M$ for all $k$, since $v^{(0)}$ has entries $0$ and $U < M$, and $F$ caps at $M$.
+Then $q\, v_{o(i)} \le q M \le 2^{64} - 1$, so the product does not wrap around; the quotient is at most $qM/p < M$ because $q < p$; and the sum is less than $2M = 2^{\beta+6} \le 2^{60}$.
+The ratio test multiplies two entries, each at most $M \le 2^{59}$, so every product is at most $2^{118} < 2^{128}$.
+For the certificate, $\beta = 54$, $M = 2^{59}$, $\lfloor (2^{64}-1)/2^{59} \rfloor = 31 \ge 20 = q$, and $20 \cdot 2^{59} = 11{,}529{,}215{,}046{,}068{,}469{,}760 < 2^{64}$.
+\end{proof}
+
+\begin{lemma}[Every iterate is a lower bound]
+\label{lem:lower}
+For every integer vector $v \in \{0, \ldots, M\}^\Sigma$, $0 \le F(v) \le T(z) v$ entrywise.
+Consequently $v^{(t + r)} \le T(z)^r v^{(t)}$ for all $t, r \ge 0$, and in particular $v^{(t)} \le U\, T(z)^t e_\st$.
+\end{lemma}
+
+\begin{proof}
+$(T(z) v)_i = v_{e(i)} + z\, v_{o(i)}$ with $v_\rej = 0$, and $\lfloor q v_{o(i)} / p \rfloor \le z\, v_{o(i)}$; the cap only lowers the value.
+For the second claim use induction on $r$: since $T(z)$ has nonnegative entries, $w \le w'$ implies $T(z) w \le T(z) w'$, so $v^{(t+r+1)} = F(v^{(t+r)}) \le T(z) v^{(t+r)} \le T(z)^{r+1} v^{(t)}$.
+\end{proof}
+
+The cap and the floor can only make a certificate harder to obtain, never easier.
+The clean-room program counts the capped values; it reports none in all three runs of Table~\ref{tab:runs}.
+
+\subsection{The snapshot test}
+\label{sec:snapshot}
+
+\texttt{verify.cpp} examines blocks of $d = 16$ steps (lines 141--183).
+At each step $t \equiv 1 \pmod{16}$, before the update, it stores the current vector, which is $v^{(t-1)}$, as the baseline; at each step $t \equiv 0 \pmod{16}$, after the update, it compares $v^{(t)}$ with the baseline $v^{(t-16)}$.
+The block is \emph{certified} if the baseline has at least one positive entry and $v^{(t)}_i > v^{(t-16)}_i$ for every $i$ with $v^{(t-16)}_i > 0$.
+The program then prints the number of positive baseline entries (the support), the least integer gain $\min_i (v^{(t)}_i - v^{(t-16)}_i)$ over the support, and the least ratio $v^{(t)}_i / v^{(t-16)}_i$ over the support, found by exact $128$-bit cross-multiplication; the printed numerator and denominator are the two entries themselves.
+After every step the program also tests whether $v^{(t)}_\st > U$, which by Lemma~\ref{lem:lower} would give $(T(z)^t)_{\st\st} > 1$ and hence divergence at $z$; this second test did not fire in the runs below, and we do not use it.
+
+\subsection{From growth on a block to a lower bound}
+
+\begin{lemma}[Degree bound]
+\label{lem:degree}
+Let $1 \le d \le w$ and $h = \min(d, S)$.
+Every path of length $d$ in the automaton contains at most $h$ occupied letters.
+Hence, for $0 < \theta \le 1$ and $z \ge 0$,
+\[
+T(\theta z)^d \ \ge\ \theta^h\, T(z)^d
+\qquad\text{and}\qquad
+T(\theta z)^r \ \ge\ \theta^r\, T(z)^r \quad (r \ge 0)
+\]
+entrywise.
+\end{lemma}
+
+\begin{proof}
+Consider a path $\sigma_0 \to \sigma_1 \to \cdots \to \sigma_d$ with letters $\ell_1, \ldots, \ell_d$.
+An occupied letter $\ell_t = 1$ puts age $0$ into the part $J$ of $\sigma_t$.
+By Definition~\ref{def:step}, every age $k \le w - 2$ of every part survives a step as age $k + 1$, either in the aged part $B^{+}$ or inside the merged part $J$; only age $w - 1$ is erased.
+So the site added at step $t$ is present in $\sigma_d$ with age $d - t \le d - 1 \le w - 1$, and different steps give different ages.
+Every state has at most $S$ sites, by (R2) for the step that produced it (and $|\st| = 1 \le S$), so $\sum_t \ell_t \le S$; trivially also $\sum_t \ell_t \le d$.
+By~\eqref{eq:paths}, each entry of $T(z)^d$ is a polynomial in $z$ with nonnegative coefficients and degree at most $h$, and $(\theta z)^m = \theta^m z^m \ge \theta^h z^m$ for $m \le h$.
+The second inequality is the same argument with the trivial degree bound $r$.
+\end{proof}
+
+\begin{theorem}[Certificate criterion]
+\label{thm:criterion}
+Let $z > 0$, $U > 0$, $j \ge 0$, $1 \le d \le w$ and $h = \min(d, S)$.
+Suppose that $x, y \in [0, \infty)^\Sigma$ satisfy
+\begin{enumerate}
+\item[(a)] $x \le U\, T(z)^j e_\st$;
+\item[(b)] $y \le T(z)^d x$;
+\item[(c)] $x \ne 0$, and $y_i > x_i$ for every $i$ with $x_i > 0$.
+\end{enumerate}
+Then $c := \min\{ y_i / x_i : x_i > 0 \} > 1$ and
+\[
+\lambda_3 \ \ge\ \frac{c^{1/h}}{z} .
+\]
+\end{theorem}
+
+\begin{proof}
+The support is finite and nonempty, so $c$ is a minimum, and $c > 1$ by (c).
+By the definition of $c$, $y_i \ge c\, x_i$ when $x_i > 0$, and trivially when $x_i = 0$; with (b), $T(z)^d x \ge y \ge c\,x$.
+
+Put $\theta = c^{-1/h} \in (0, 1)$, $z' = \theta z$, $T = T(z)$ and $T' = T(z')$.
+By Lemma~\ref{lem:degree},
+\[
+T'^{\,d} x \ \ge\ \theta^h\, T^d x \ \ge\ \theta^h c\, x = x ,
+\]
+and by induction, using that $T'$ has nonnegative entries, $T'^{\,md} x \ge x$ for every $m \ge 0$.
+By (a) and Lemma~\ref{lem:degree}, $x \le U T^j e_\st \le U \theta^{-j}\, T'^{\,j} e_\st$.
+Fix $i_0$ with $x_{i_0} > 0$.
+Since $i_0 \in \Sigma$ is reachable from $\st$, there is a $k$ with $(T^k)_{\st i_0} > 0$, and then $(T'^{\,k})_{\st i_0} \ge \theta^k (T^k)_{\st i_0} > 0$.
+For every $m \ge 0$,
+\[
+U \theta^{-j}\, \bigl(T'^{\,k + md + j}\bigr)_{\st\st}
+= e_\st^{\top}\, T'^{\,k}\, T'^{\,md}\, \bigl(U\theta^{-j}\, T'^{\,j} e_\st\bigr)
+\ \ge\ e_\st^{\top}\, T'^{\,k}\, T'^{\,md}\, x
+\ \ge\ e_\st^{\top}\, T'^{\,k}\, x
+\ \ge\ \bigl(T'^{\,k}\bigr)_{\st i_0}\, x_{i_0} .
+\]
+So $(T(z')^N)_{\st\st} \ge \kappa := \theta^j U^{-1} (T'^{\,k})_{\st i_0} x_{i_0} > 0$ for the infinitely many $N = k + md + j$, and $\sum_N (T(z')^N)_{\st\st} = \infty$.
+By Corollary~\ref{cor:gf}, $\sum_n A_n z'^n = \infty$, and Proposition~\ref{prop:growth} gives $\lambda_3 \ge 1/z' = c^{1/h}/z$.
+\end{proof}
+
+\begin{remark}
+\label{rem:cw}
+The inequality $T(z')^d x \ge x$ with $x \ge 0$, $x \ne 0$ is a Collatz--Wielandt certificate~\cite{wielandt1950} that the spectral radius of $T(z')$ is at least $1$.
+We do not use Perron--Frobenius theory: the explicit paths from $\st$ to $i_0$ and, through (a), from the support of $x$ back to $\st$ replace it.
+Hypothesis (a) does not merely bound $x$: every $i$ with $x_i > 0$ has $(T(z)^j)_{i\st} > 0$, that is, a path of length exactly $j$ back to $\st$, so the mass of $x$ returns to the start state and contributes to the generating function of Corollary~\ref{cor:gf}.
+Hypothesis (c) can be verified on a finite support, and the degree bound replaces the exponent $1/d$, which holds for any automaton, by $1/\min(d, S)$.
+\end{remark}
+
+\subsection{The computation and the proof of Theorem~\ref{thm:main}}
+
+\begin{proposition}[Computation]
+\label{prop:computation}
+For $(a, b, w, S, P) = (17, 21, 22, 8, 4)$, $z = 20/147$ and $\beta = 54$, the program \texttt{verify.cpp}, run as \texttt{verify 17 21 22 8 4 147 20 512 54}, finds $|\Sigma| = 210{,}922{,}790$ and certifies the block from step $496$ to step $512$: every entry of $x := v^{(496)}$ is positive, $y := v^{(512)}$ satisfies $y_i > x_i$ for all $i$, the least integer gain is $6{,}583$, and
+\[
+\min_{i \in \Sigma} \frac{y_i}{x_i} = \cs = \frac{10156110526823}{10156069141730} .
+\]
+The clean-room program \texttt{column} reports the same state count, block, support, least gain and least ratio, with $308{,}392{,}932$ transitions and no capped value (Section~\ref{sec:verification}).
+\end{proposition}
+
+\begin{lemma}[The rational rounding]
+\label{lem:rational}
+$\frac{147}{20}\, \cs^{1/8} > \frac{73500037}{10000000}$.
+\end{lemma}
+
+\begin{proof}
+Both sides are positive, so the claim is equivalent to
+\[
+(73500037 \cdot 20)^8 \cdot 10156069141730 \ <\ (10000000 \cdot 147)^8 \cdot 10156110526823 .
+\]
+Both sides are $87$-digit integers; the left one is less than $2.2144510047 \cdot 10^{86}$ and the right one exceeds $2.2144511102 \cdot 10^{86}$.
+We checked this with Python integers, and \texttt{controls.py} asserts it (line 148), together with the fact that the right side is less than $(73500038 \cdot 20)^8 \cdot 10156069141730$, so that $7.3500037$ is the bound rounded down to seven decimals.
+
+A check by hand is also short.
+With $x = 37/73500000$ we have $\frac{147}{20}(1 + x) = \frac{73500037}{10000000}$, so it suffices that $\cs > (1 + x)^8$.
+Since $1 + x \le e^x$ and $e^{8x} \le 1/(1 - 8x)$ for $0 \le 8x < 1$, we have $(1 + x)^8 \le 73500000/73499704$, and
+\begin{align*}
+&10156110526823 \cdot 73499704 - 10156069141730 \cdot 73500000 \\
+&\qquad = 73500000 \cdot 41385093 - 296 \cdot 10156110526823
+= 35{,}595{,}619{,}560{,}392 > 0 . \qedhere
+\end{align*}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take $(a, b, w, S, P) = (17, 21, 22, 8, 4)$, $z = 20/147$, $U = 2^{54}$, $j = 496$ and $d = 16$, so that $d \le w = 22$ and $h = \min(16, 8) = 8$.
+Let $x = v^{(496)}$ and $y = v^{(512)}$.
+Hypotheses (a) and (b) of Theorem~\ref{thm:criterion} hold by Lemma~\ref{lem:lower}, since $y = F^{16}(x)$, and hypothesis (c) is Proposition~\ref{prop:computation}, whose arithmetic is exact by Lemma~\ref{lem:overflow}.
+Theorem~\ref{thm:criterion} gives $\lambda_3 \ge (147/20)\, \cs^{1/8}$, and Lemma~\ref{lem:rational} gives the decimal bound.
+\end{proof}
+
+\begin{remark}
+\label{rem:exponent}
+With the exponent $1/16$ of the trivial degree bound, the same certificate gives only $(147/20)\, \cs^{1/16} > 7.3500018$; this is the explicit form that the clean-room program prints.
+The headline value $7.3500037$ uses the site cap through Lemma~\ref{lem:degree}.
+The plain statement $\lambda_3 \ge 147/20 = 7.35$ needs neither $c$ nor $h$, only $c > 1$.
+\end{remark}
+
+\section{Computation and verification}
+\label{sec:verification}
+
+\subsection{Programs}
+
+All programs are in the public repository
+\begin{center}
+\url{https://github.com/tomato414941/truth-mines}
+\end{center}
+under \nolinkurl{experiments/cubic-lattice-animal-growth}, at commit
+\begin{center}
+\texttt{526725a955ebc2976b11da221fd8e3c92fdb49a2},
+\end{center}
+which is the merge of the experiment into the main branch.
+Table~\ref{tab:files} lists the files with their SHA-256 digests.
+Only \texttt{controls.py} is included in the ancillary directory \texttt{anc/} of this submission, because Hexagon's \texttt{anc/} accepts data and script files with a fixed list of extensions, which excludes \texttt{.cpp}, \texttt{.md} and \texttt{.txt}; the other files are referenced at the pinned commit.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Files of the experiment record at the pinned commit, with lines, sizes in bytes and SHA-256 digests. Only \texttt{controls.py} is in \texttt{anc/}.}
+\label{tab:files}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+File & Lines & Bytes & SHA-256 \\
+\midrule
+\texttt{verify.cpp} & 224 & 8{,}708 & \texttt{7c537ce1917e4a2ebf111101e7dec86563dbe8424b91d81d92aa13907ad44ba6} \\
+\texttt{controls.py} & 154 & 6{,}614 & \texttt{71896ab523e86efc1a232ad5a72a050ed1423af6cdb1b0391aab26b840cecae6} \\
+\nolinkurl{independent/column.cpp} & 602 & 29{,}230 & \texttt{a5d9e1b041ee12dbad429b1f553407a25ffedeff7ac7c4010c17be1f94c1af15} \\
+\nolinkurl{independent/independent.cpp} & 1{,}139 & 46{,}677 & \texttt{81d4068077a596721953206358164987e9602ecc1e2b6e09afd03f33b43e1bb5} \\
+\texttt{README.md} & 106 & 15{,}936 & \texttt{f3e7f4e65055b6fb83e31aad8f68402682b567bac3ddae6b661f5da2d09d1626} \\
+\texttt{prior-work.md} & 24 & 1{,}606 & \texttt{bc1a446724fcecd625aa55485f662f099ecac316f6207cb0a16467185da35021} \\
+\texttt{replay.txt} & 46 & 2{,}231 & \texttt{7f22562060b6c5017f3bb907be6e1e2a2a0dea9b76fc717173d753b5f5d7332a} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The primary program.}
+\texttt{verify.cpp} (C++20, $224$ lines) takes the jumps $a, b, w$, the caps $S, P$, the integers $p, q$, the number of steps and optionally the scale exponent $\beta$ (default $38$).
+It builds $\Sigma$ by breadth-first search as in Definition~\ref{def:automaton}, storing each state as five $32$-bit masks (Definition~\ref{def:states}) in an open-addressing hash table whose equality test compares the full key, and then runs the iteration and the snapshot test of Section~\ref{sec:certificate}.
+It exits with status $0$ after a certified block, $1$ if no block is certified within the given number of steps, and $2$ on invalid input.
+A mode \texttt{-{}-counts a b w S P span} prints the exact coefficients of $(T(z)^{\mathrm{span}})_{\st\st}$ for $\mathrm{span} \le 20$; it is used only by the controls.
+OpenMP parallelizes the update loop for more than $10^6$ states; each entry is written by one thread and read only from the previous vector, so the result does not depend on the number of threads.
+
+\paragraph{The clean-room program.}
+The program \nolinkurl{independent/column.cpp} ($602$ lines) includes the file \nolinkurl{independent/independent.cpp} ($1{,}139$ lines) and replaces only its power iteration.
+Both were written by a Claude Opus~5.5 session from the mathematical specification of the transitions, without access to \texttt{verify.cpp}.
+The implementation differs from the primary one in every component that the proof relies on:
+\begin{itemize}
+\item a window is a list of classes sorted by lowest set bit, and the hash key packs the occupancy word ($w$ bits) with a restricted growth string of class labels ($\lceil \log_2 P \rceil$ bits per occupied position) into three $64$-bit words, instead of a sorted array of five masks;
+\item the step first shifts every class and then tests the bits $a$, $b$, $w$ of the shifted mask before forgetting bit $w$, instead of testing the bits $a - 1$, $b - 1$, $w - 1$ before the shift;
+\item the update forms $x_{e(i)} + \lfloor q\, x_{o(i)} / p \rfloor$ in $128$-bit arithmetic and counts the values that reach the cap $2^{\beta+5}$;
+\item snapshots are taken every $16$ steps from the start, and the least ratio is found by $128$-bit cross-multiplication.
+\end{itemize}
+Its comments state the column criterion with the exponent $1/16$ of the trivial degree bound (Remark~\ref{rem:exponent}).
+The program \texttt{independent.cpp} alone runs the transposed (row-vector) iteration $v \mapsto v\,T(z)$ on the states that are both reachable from $\st$ and able to return to it, with power-of-two rescaling; its controls are part of \texttt{column -{}-controls}, but the full-size certificates use the column iteration.
+
+\subsection{Commands and results}
+\label{sec:results}
+
+From \nolinkurl{experiments/cubic-lattice-animal-growth} at the pinned commit, the programs are built with GCC or Clang supporting C++20 and unsigned $128$-bit integers:
+{\small
+\begin{verbatim}
+c++ -O3 -std=c++20 -fopenmp verify.cpp -o verify
+c++ -O3 -DNDEBUG -std=c++20 -fopenmp independent/column.cpp -o column
+\end{verbatim}
+}
+\noindent The flag \texttt{-DNDEBUG} is optional; each program checks its certificate explicitly.
+The three certificates and the controls are run by
+{\small
+\begin{verbatim}
+OMP_NUM_THREADS=4 ./verify 17 21 22 8 4 147 20 512 54
+OMP_NUM_THREADS=4 ./column 17 21 22 8 4 147 20 1152 54
+./verify 17 21 22 7 4 731 100 464
+./column 17 21 22 7 4 731 100 464
+./verify 17 21 22 6 3 705 100 352
+./column 17 21 22 6 3 705 100 352
+python3 controls.py ./verify
+./column --controls
+\end{verbatim}
+}
+\noindent The seven- and six-site runs use the default scale $\beta = 38$.
+The independent eight-site run is allowed $1{,}152$ steps and stops at the first certified block, at step $512$.
+The eight-site replay was run with $30$~GiB of memory.
+The primary program prints, for the eight-site run,
+{\small
+\begin{verbatim}
+states 210922790
+certified scans 496 512 support 210922790 minimum integer gain 6583
+minimum ratio 10156110526823/10156069141730
+\end{verbatim}
+}
+\noindent and the clean-room program prints the single line (broken here)
+{\small
+\begin{verbatim}
+RESULT accepted=1 a=17 b=21 w=22 sites=8 parts=4 num=147 den=20
+  scans=1152 states=210922790 edges=308392932 steps=512 snapshot=496
+  compare=512 support=210922790 margin=6583
+  ratio=10156110526823/10156069141730 clamped=0 scale_bits=54
+\end{verbatim}
+}
+\noindent Tables~\ref{tab:runs} and~\ref{tab:certs} collect all three certificates.
+In each run the support of the snapshot is the whole state set, so every state can return to $\st$ (Remark~\ref{rem:cw}).
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{The three replays for $(a, b, w) = (17, 21, 22)$. Both programs report the same states, block, support, least gain and least ratio; transitions and capped values are reported by the clean-room program.}
+\label{tab:runs}
+\begin{tabular}{@{}rrrlrrrrr@{}}
+\toprule
+$S$ & $P$ & $\beta$ & $p/q$ & states $|\Sigma|$ & transitions & block & least gain & capped \\
+\midrule
+6 & 3 & 38 & $705/100$ & $4{,}292{,}166$ & $5{,}707{,}195$ & $336 \to 352$ & $244$ & $0$ \\
+7 & 4 & 38 & $731/100$ & $41{,}493{,}568$ & $57{,}551{,}077$ & $448 \to 464$ & $1$ & $0$ \\
+8 & 4 & 54 & $147/20$ & $210{,}922{,}790$ & $308{,}392{,}932$ & $496 \to 512$ & $6{,}583$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{The bounds given by Theorem~\ref{thm:criterion} with $d = 16$ and $h = \min(16, S)$. Each decimal is a strict lower bound checked by exact integer comparison of $h$-th powers. With the uniform exponent $1/8$, which is weaker since $c > 1$ and $h \le 8$, the first two rows give $7.0511$ and $7.3101$.}
+\label{tab:certs}
+\begin{tabular}{@{}rlrll@{}}
+\toprule
+$S$ & least ratio $c$ & $h$ & bound & decimal \\
+\midrule
+6 & $356572/356119$ & 6 & $\frac{705}{100}\, c^{1/6}$ & $> 7.0514$ \\[2pt]
+7 & $76614635/76605331$ & 7 & $\frac{731}{100}\, c^{1/7}$ & $> 7.3101$ \\[2pt]
+8 & $10156110526823/10156069141730$ & 8 & $\frac{147}{20}\, c^{1/8}$ & $> 7.3500037$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Controls}
+\label{sec:controls}
+
+\paragraph{\texttt{controls.py}.}
+The script (Python~3.10 or later, standard library only; in \texttt{anc/}) takes the path of the \texttt{verify} executable and checks the following, ending with the line
+\begin{center}
+\small\texttt{20 exact return polynomials; 1126 lifted translation classes; winding,}\\
+\small\texttt{single-representative, short-run, rate, and exact rounding controls passed}
+\end{center}
+\begin{enumerate}
+\item \emph{Return polynomials.} The script takes the four instances $(1,2,3,3,3)$, $(2,4,6,4,2)$, $(2,3,5,3,1)$ and $(2,3,5,4,3)$ of $(a,b,w,S,P)$ and the lengths $N = 0, 3, 6, 9, 12$. It checks that the coefficients printed by \texttt{verify -{}-counts} equal a direct count over all $2^N$ binary words, in which connectivity is recomputed from scratch on the whole prefix at every step (Proposition~\ref{prop:returns}); $20$ comparisons.
+\item \emph{Lifts.} The script builds all fixed polycubes of sizes $1$ to $5$ ($1, 3, 15, 86, 534$ classes) and, for the jumps $(1,2,3)$, $(2,4,6)$, $(2,5,7)$ and $(17,21,22)$, all connected quotient sets with minimum $0$ of the same sizes.
+For each such set it checks the conclusions of Lemma~\ref{lem:lift}: $\pi \circ L$ is the identity, $L$ is injective, $L(C)$ is connected and is a polycube class not produced by any other set; it also translates $L(C)$ by the kernel vector $(b, -a, 0)$ and by $e_3$, whose projection is $w \ne 0$, and checks that the projections and the translation class behave as in the proof of part (4).
+In total $1{,}126$ lifted classes are checked.
+\item \emph{Winding.} The two examples of Example~\ref{ex:winding}.
+\item \emph{Single representative.} With $(a,b,w) = (2,3,5)$, $S = P = 1$ and $N = 10$, the direct enumeration of item~1 finds exactly one return word, the one occupying $0, 5, 10$.
+\item \emph{Short runs and rates.} With $(1,2,3)$, $S = P = 3$, the target $2$ is certified within $128$ steps (exit status $0$), the target $10$ is not (status $1$), and a run of a single step is inconclusive (status $1$).
+\item \emph{Rounding.} The integer comparison of Lemma~\ref{lem:rational}, on both sides of the last decimal.
+\end{enumerate}
+
+\paragraph{\texttt{column -{}-controls}.}
+This mode prints $105$ lines \texttt{PASS} and the final line \texttt{ALL FORWARD AND COLUMN CONTROLS PASSED}.
+The first group, from \texttt{independent.cpp}, checks named cases (a component lost after three empty steps, a return through the $w$-edge to the oldest site, connectivity only through integers that have left the window, the caps); on twelve small instances it checks that the automaton agrees with a direct recomputation of the window pattern on every word of length at most $18$, that the return counts agree with a brute-force enumeration of sets, that no connected set loses a prefix component (Lemma~\ref{lem:noloss}), and that all lifts are distinct connected polycubes; it checks the key codec at width $31$ and random words; and it runs certificates in $G(1,2,3)$ with $S = 3$, $P = 1$, where the returned sets are exactly the sets whose consecutive gaps lie in $\{1, 2, 3\}$ with the last gap equal to $3$, so that their growth constant is exactly $3$: the target $2.9$ is certified, and the targets $3$, $3.1$ and $1000$ are not.
+The second group checks the column step against a second floor formula for $p, q \le 10^6$ at both scale extremes $\beta = 38$ and $\beta = 54$, checks that the column iteration from $\st$ reproduces brute-force return counts at $z = 2$ and $z = 1/2$ up to length $18$, rechecks accepted blocks in exact $128$-bit arithmetic, and runs the targets $2.999$ (certified), $3$ and $3.001$ (not certified) also at scale $\beta = 54$.
+
+\subsection{Re-runs for this manuscript}
+\label{sec:reruns}
+
+For this manuscript we extracted the experiment directory from the pinned commit with \texttt{git archive}, checked all digests of Table~\ref{tab:files}, built both programs with GCC~13.3.0, and ran, on a Linux machine with Python~3.12.3, \texttt{python3 -B controls.py ./verify} (the line above, in about $2$ seconds), \texttt{./column -{}-controls} ($105$ \texttt{PASS} lines, no \texttt{FAIL}), and both six-site commands of Section~\ref{sec:results}; every output agreed with the replay record \texttt{replay.txt}.
+The seven- and eight-site runs were not repeated for this manuscript (the latter needs about $30$~GiB of memory); their outputs above are those of \texttt{replay.txt} at the pinned commit.
+We also recomputed in Python with exact integers every comparison in Lemma~\ref{lem:rational}, Table~\ref{tab:certs}, Remark~\ref{rem:exponent} and Lemma~\ref{lem:overflow}, the increments and induced edges of Example~\ref{ex:winding}, and the percentages of Section~\ref{sec:intro}.
+
+\section{Prior work and comparison}
+\label{sec:prior}
+
+\subsection{Lower bounds}
+
+The existence of growth constants of lattice animals goes back to Klarner~\cite{klarner1967}, whose concatenation argument for polyominoes works in every dimension; it gives $\lambda_3 \ge A_n^{1/n}$ and, in the overlapping form of Lemma~\ref{lem:concat}, $\lambda_3 \ge A_{n+1}^{1/n}$ for every $n$.
+Madras~\cite{madras1999} proved the ratio limit.
+Barequet, Ben-Shachar and Osegueda~\cite{barequetbenshacharosegueda2021} developed recursive concatenation arguments for polycubes in all dimensions; Table~2 of~\cite{barequetfeldman2026} lists their three-dimensional bound as $6.6621$.
+The abstract of an MSc thesis seminar at the Technion in June 2022~\cite{mamistvalov2022} announced a specialized use of the same method giving $\lambda_3 \ge 6.6799$ (that abstract quotes the earlier bound as $6.6521$); we found no corresponding publication.
+Related work on minimum-perimeter animals~\cite{barequetbenshachar2023} and on the number of compositions of two polycubes~\cite{asinowskietal2024} does not state a larger bound for $\lambda_3$.
+In the survey part of the MSc thesis of Melzer~\cite[Section~3.2.2]{melzer2026}, the bound $A_{22}^{1/21}$ is printed as $6.802$; with $A_{22} = 306{,}405{,}169{,}166{,}373{,}418$ from the OEIS entry A001931~\cite{oeisA001931} it equals $6.80269134\ldots$.
+Barequet and Feldman~\cite{barequetfeldman2026} extended the enumeration to $A_{24} = 18{,}813{,}985{,}802{,}083{,}290{,}357$ and, by recursive concatenation, obtained $\lambda_3 \ge 6.8942$ (their Table~2); this is the previous best explicit lower bound that we found.
+Theorem~\ref{thm:main} improves it by $0.4558037$.
+
+\subsection{Upper bounds and estimates}
+
+The best rigorous upper bound that we found is $\lambda_3 \le 9.3835$, proved by Barequet and Shalah~\cite{barequetshalah2022} with a three-dimensional extension of the method of Klarner and Rivest~\cite{klarnerrivest1973}.
+Numerical work places $\lambda_3$ well inside the rigorous interval.
+From Monte Carlo simulations of site animals, Hsu, Nadler and Grassberger~\cite[Table~I]{hsunadlergrassberger2005} estimate $\ln \lambda_3 = 2.1218588(25)$, that is, $\lambda_3 \approx 8.3466$; from exact enumerations, Luther and Mertens~\cite[Table~6]{luthermertens2011} estimate $\ln \lambda_3 \approx 2.12169$, that is, $\lambda_3 \approx 8.345$; and the arXiv version of~\cite{barequetshalah2022} quotes $\lambda_3 \approx 8.34$.
+Theorem~\ref{thm:main} lies about $0.997$ below the Monte Carlo estimate.
+These estimates are not bounds and play no role in the proof; we list them only to indicate how much of the rigorous interval $[7.3500037, 9.3835]$ is likely to be closed by future work.
+
+\subsection{Transfer-matrix methods}
+
+Twisted-cylinder transfer matrices give the best lower bounds for the growth constant of polyominoes: Barequet, Moffie, Rib\'o and Rote~\cite{barequetmoffieriborote2006} counted polyominoes on twisted cylinders, and Barequet, Rote and Shalah~\cite{barequetroteshalah2016} used this to prove $\lambda_2 > 4$.
+A twisted cylinder of width $W$ is the quotient of $\Z^2$ by one period, which in our notation is the graph on $\Z$ with jumps $1$ and $W$.
+Shalah~\cite{shalah2017} identified the large number of boundary states as the obstacle to extending such a transfer to higher dimensions.
+The present certificate divides $\Z^3$ by a rank-two lattice instead, which leaves a graph on $\Z$ with three jumps, and it keeps the boundary small by the caps $S$ and $P$, at the price of counting only a subfamily of the quotient animals.
+
+\subsection{Literature search}
+
+On December 3, 2026 we checked the publication lists of the authors cited above, the EuroCG~2026 proceedings, the works citing~\cite{barequetbenshacharosegueda2021} and~\cite{barequetshalah2022} indexed by OpenAlex, direct DataCite and Zenodo searches, and searches of the Hexagon preprint server for ``polycubes'' and ``lattice animals''.
+An automated search of eight venues (GitHub issues, pull requests, repositories and code, the Palomar registry, the LeftToSolve list, arXiv and OpenAlex) for ``growth constant of polycubes'' and ``cubic lattice animals lower bound'' returned four records, none of them about three-dimensional lower bounds: two proposals on simple cubic site percolation and on square-lattice polyominoes, a replay of the inequalities of an upper bound for square-lattice polyominoes, and that upper-bound paper itself.
+We found no published lower bound for $\lambda_3$ above $6.8942$.
+The record of the automated search is \texttt{prior-work.md} at the pinned commit.
+
+\subsection{Limits of the method}
+
+Theorem~\ref{thm:criterion} can certify at most the growth rate of the sets in $\bigcup_N \cR_N$, which is at most the growth constant of connected sets of $G(17, 21, 22)$ and hence at most $\lambda_3$.
+The caps $S$ and $P$ and the final empty stretch of condition~(2) in Proposition~\ref{prop:returns} remove sets, and the state count grows quickly with $S$: from $4.3$ million states at $S = 6$ to $210.9$ million at $S = 8$.
+We do not know how close to $\lambda_3$ this family of quotients and caps can come, nor how the choice of the jumps $(17, 21, 22)$ compares with other choices; the proof does not depend on how the parameters were found.
+
+\section{Reproducibility, trust boundary and AI disclosure}
+\label{sec:repro}
+
+\subsection{Ancillary file}
+
+The ancillary directory \texttt{anc/} of this submission contains only \texttt{controls.py} ($154$ lines, $6{,}614$ bytes, SHA-256 as in Table~\ref{tab:files}), byte-identical to the file at the pinned commit.
+It needs the \texttt{verify} executable built from \texttt{verify.cpp} at the pinned commit (Section~\ref{sec:results}):
+{\small
+\begin{verbatim}
+python3 -B anc/controls.py path/to/verify
+\end{verbatim}
+}
+\noindent The C++ sources, the experiment notes \texttt{README.md}, the replay record \texttt{replay.txt} and the search record \texttt{prior-work.md} are not in \texttt{anc/}, because Hexagon accepts only data and script extensions there; they are in the public repository at the pinned commit:
+\begin{center}
+\small
+\url{https://github.com/tomato414941/truth-mines/tree/526725a955ebc2976b11da221fd8e3c92fdb49a2/experiments/cubic-lattice-animal-growth}
+\end{center}
+
+\subsection{Trust boundary}
+
+\begin{enumerate}
+\item \emph{Analytic part.} Sections~\ref{sec:growth}--\ref{sec:certificate} are proved in this paper from first principles, including Fekete's lemma; Madras's ratio limit and the literature of Section~\ref{sec:prior} are not used.
+\item \emph{Computation.} Proposition~\ref{prop:computation} rests on the compiler and on the correctness of either of two programs, \texttt{verify.cpp} or the pair \nolinkurl{independent/column.cpp} and \nolinkurl{independent/independent.cpp}, which were written separately and share no code.
+Every decision in both programs uses integer arithmetic; no floating-point value enters a decision, and the floating-point explicit bound that the clean-room program prints is not used.
+\item \emph{Final rounding.} Lemma~\ref{lem:rational} is an integer comparison, checked in Python and also by hand.
+\item \emph{Formalization and review.} The proof is computer-assisted with an exact integer certificate. It is not formalized in Lean or another interactive proof assistant, and no independent human peer review has been performed yet.
+\end{enumerate}
+
+\subsection{AI assistance disclosure}
+\label{sec:ai}
+
+In accordance with Hexagon's transparency norms, we record the role of AI tools in this work.
+The human contributor directed the research program, approved the publication scope, and takes responsibility for the submission.
+A coding and reasoning agent running \texttt{gpt-6.2-astra} found the construction and the proof, wrote the primary verifier \texttt{verify.cpp}, the control script \texttt{controls.py} and the experiment notes \texttt{README.md}, produced the replay record, and ran the prior-art search recorded in \texttt{prior-work.md}.
+A separate Claude Opus~5.5 session wrote the clean-room verifiers \nolinkurl{independent/independent.cpp} and \nolinkurl{independent/column.cpp} from the mathematical specification of the transitions, without access to \texttt{verify.cpp}, and ran them on the full instances.
+Another Claude Opus~5.5 session audited the proof write-up in the experiment record.
+A further Claude Opus~5.5 session drafted this manuscript, its bibliography and the submission sheet; it re-ran the small checks of Section~\ref{sec:reruns} from the pinned commit and checked every integer comparison of the paper in Python.
+[Cross-vendor audit: to be completed after the audit of this draft.]
+No independent human peer review has been performed.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
