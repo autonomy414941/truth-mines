@@ -44,8 +44,11 @@ Earlier results already cover two kinds of two-part shapes:
 Theorem A adds the infinite family of the remaining two-part shapes, those
 whose δ has three or more distinct parts. Among the 8,281 two-part shapes with
 a ≤ 14 and p + q ≤ 14 there are 650 such shapes, and 342 of them do not fit in
-a 12 × 12 square. The smallest is (4,4,4,1,1), with δ = (4,4,3,2,1); its
-conjugate (5,3,3,3) is the other one of that size. The construction below
+a 12 × 12 square. The other 308, including the two smallest, were already
+settled one by one by the computer census of
+[CT](https://doi.org/10.37236/13248) in that square. The smallest is
+(4,4,4,1,1), with δ = (4,4,3,2,1); its conjugate (5,3,3,3) is the other one
+of that size. The construction below
 gives this tableau of shape (4,4,4,1,1) and type (4,4,3,2,1):
 
 ```text
@@ -307,10 +310,12 @@ The SAT checks need `python-sat`, and `z3_conditions.py` needs `z3-solver`.
   λ, δ = λ' (their Lemma 4), so with T4 this gives the conjecture for wide
   two-part shapes, whose δ = ((p + q)^b, p^{a−b}) has two distinct parts.
 * [CFGV](https://arxiv.org/abs/math/0205288), Lemma 5, shows that a tableau of
-  type δ exists when there is a chain of maximum k_i-edge-colourable subgraphs,
-  one for each distinct part size of δ. With at most two distinct part sizes
-  the chain is trivial, so the conjecture holds whenever δ has at most two
-  distinct parts. This consequence is immediate but was not found stated.
+  type δ exists when there is a chain of maximum k_i-edge-colourable subgraphs
+  with k_i = #{c : δ_c ≥ d_i}, one for each distinct positive part d_i of δ.
+  With two distinct parts the last subgraph is the whole graph, so the chain
+  is a single maximum subgraph and always exists. Hence the conjecture holds
+  whenever δ has at most two distinct parts. This consequence is immediate but
+  was not found stated.
 * De Werra (Discrete Math. 1 (1971) 167–179) gives a criterion for the types
   of a bipartite graph to have a unique maximal element, which for this graph
   is equivalent to the conjecture. CFGV call it hard to verify for wide
@@ -325,9 +330,15 @@ The SAT checks need `python-sat`, and `z3_conditions.py` needs `z3-solver`.
   always realises the first five parts of δ. It does not cover two-part shapes
   whose δ has more than five parts.
 * The [V3R1T4S note](https://github.com/elder-plinius/V3R1T4S/blob/main/known-unknowns/erdos-and-proofs/latin-tableau-conjecture.md)
-  on this conjecture mentions an Academia.edu upload titled "A constructive AI
-  proof of the Latin Tableau Conjecture with applications", which claims a
-  full proof. It could not be read, and no other copy was found.
+  points to Academia.edu uploads that claim a full proof:
+  [a 2025 upload](https://www.academia.edu/144327967/A_Constructive_AI_Proof_of_the_Latin_Tableau_Conjecture_with_Applications)
+  and [a 2026 upload](https://www.academia.edu/165419781/A_Constructive_Proof_of_the_Latin_Tableau_Conjecture_via_Canonical_Anti_Diagonal_Matchings).
+  The cross-vendor audit of this work read them. Their key step (Section 2.3
+  and Section 2.4) claims that removing a matching of size δ_1 leaves a
+  Ferrers diagram. This fails already for λ = (2,2), δ = (2,2): removing
+  either matching of size 2 leaves two boxes in different rows and columns,
+  which is not a Ferrers diagram even after permuting rows and columns. The
+  uploads therefore do not settle the conjecture.
 
 ## Files
 
