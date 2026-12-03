@@ -377,39 +377,50 @@ theorem blockDetRat_lt_succ
   have hProdStrict :
       ∏ idx ∈ Finset.range pairCount, ((shift + 1 + idx) * (boundL - 1 - shift - idx)) <
         ∏ idx ∈ Finset.range pairCount, ((delta - shift + idx) * (boundK + shift - idx)) := by
-    refine Finset.prod_lt_prod_of_nonempty
-      (fun idx hMem => by
+    have hProdStrictZ :
+        (∏ idx ∈ Finset.range pairCount,
+          (((shift + 1 + idx) * (boundL - 1 - shift - idx) : ℕ) : ℤ)) <
+        (∏ idx ∈ Finset.range pairCount,
+          (((delta - shift + idx) * (boundK + shift - idx) : ℕ) : ℤ)) := by
+      apply Finset.prod_lt_prod_of_nonempty₀
+      · intro idx hMem
         have hIdxLt : idx < pairCount := Finset.mem_range.mp hMem
-        exact Nat.mul_pos (by omega) (by omega))
-      (fun idx hMem => ?_)
-      ⟨0, Finset.mem_range.mpr (by omega)⟩
-    have hIdxLt : idx < pairCount := Finset.mem_range.mp hMem
-    have hTermLt :
-        ((shift + 1 + idx : ℤ) * (boundL - 1 - shift - idx : ℤ)) <
-          ((delta - shift + idx : ℤ) * (boundK + shift - idx : ℤ)) := by
-      have hDiff :
-          ((delta - shift + idx : ℤ) * (boundK + shift - idx : ℤ)) -
-            ((shift + 1 + idx : ℤ) * (boundL - 1 - shift - idx : ℤ)) =
-          ((delta : ℤ) - 2 * (shift : ℤ) - 1) * ((boundK : ℤ) - 1 - 2 * (idx : ℤ)) := by
-        have hL : (boundL : ℤ) = (boundK : ℤ) + (delta : ℤ) := by omega
-        rw [hL]
-        ring
-      have hFacPosA : (0 : ℤ) < (delta : ℤ) - 2 * (shift : ℤ) - 1 := by omega
-      have hFacPosB : (0 : ℤ) < (boundK : ℤ) - 1 - 2 * (idx : ℤ) := by omega
-      nlinarith
-    have hIntLt :
-        (((shift + 1 + idx) * (boundL - 1 - shift - idx) : ℕ) : ℤ) <
-          (((delta - shift + idx) * (boundK + shift - idx) : ℕ) : ℤ) := by
-      rw [Nat.cast_mul, Nat.cast_mul]
-      have hSubA : ((boundL - 1 - shift - idx : ℕ) : ℤ) = (boundL : ℤ) - 1 - (shift : ℤ) - (idx : ℤ) := by
-        omega
-      have hSubB : ((delta - shift + idx : ℕ) : ℤ) = (delta : ℤ) - (shift : ℤ) + (idx : ℤ) := by
-        omega
-      have hSubC : ((boundK + shift - idx : ℕ) : ℤ) = (boundK : ℤ) + (shift : ℤ) - (idx : ℤ) := by
-        omega
-      rw [hSubA, hSubB, hSubC]
-      simpa using hTermLt
-    exact_mod_cast hIntLt
+        have hIdxLt' : idx < tailCount - 1 - 2 * shift := by
+          simpa [hPairCountDef] using hIdxLt
+        have hFirstPos : 0 < shift + 1 + idx := by omega
+        have hSecondPos : 0 < boundL - 1 - shift - idx := by omega
+        exact_mod_cast (Nat.mul_pos hFirstPos hSecondPos)
+      · intro idx hMem
+        have hIdxLt : idx < pairCount := Finset.mem_range.mp hMem
+        have hTermLt :
+            ((shift + 1 + idx : ℤ) * (boundL - 1 - shift - idx : ℤ)) <
+              ((delta - shift + idx : ℤ) * (boundK + shift - idx : ℤ) : ℤ) := by
+          have hDiff :
+              ((delta - shift + idx : ℤ) * (boundK + shift - idx : ℤ)) -
+                ((shift + 1 + idx : ℤ) * (boundL - 1 - shift - idx : ℤ)) =
+              ((delta : ℤ) - 2 * (shift : ℤ) - 1) * ((boundK : ℤ) - 1 - 2 * (idx : ℤ)) := by
+            have hL : (boundL : ℤ) = (boundK : ℤ) + (delta : ℤ) := by omega
+            rw [hL]
+            ring
+          have hFacPosA : (0 : ℤ) < (delta : ℤ) - 2 * (shift : ℤ) - 1 := by omega
+          have hFacPosB : (0 : ℤ) < (boundK : ℤ) - 1 - 2 * (idx : ℤ) := by omega
+          nlinarith
+        have hIntLt :
+            (((shift + 1 + idx) * (boundL - 1 - shift - idx) : ℕ) : ℤ) <
+              (((delta - shift + idx) * (boundK + shift - idx) : ℕ) : ℤ) := by
+          rw [Nat.cast_mul, Nat.cast_mul]
+          have hSubA : ((boundL - 1 - shift - idx : ℕ) : ℤ) =
+              (boundL : ℤ) - 1 - (shift : ℤ) - (idx : ℤ) := by omega
+          have hSubB : ((delta - shift + idx : ℕ) : ℤ) =
+              (delta : ℤ) - (shift : ℤ) + (idx : ℤ) := by omega
+          have hSubC : ((boundK + shift - idx : ℕ) : ℤ) =
+              (boundK : ℤ) + (shift : ℤ) - (idx : ℤ) := by omega
+          rw [hSubA, hSubB, hSubC]
+          push_cast
+          exact hTermLt
+        exact hIntLt
+      · exact ⟨0, Finset.mem_range.mpr (by omega)⟩
+    exact_mod_cast hProdStrictZ
   have hCommonPos :
       0 < shift.factorial * (boundL - tailCount + shift).factorial *
         (delta - 1 - shift).factorial := by

@@ -488,8 +488,7 @@ lemma dirExpectedTime_symmetrizeMixed (x : MixedStrategy) :
   set μ : Measure PureStrategy := x.measure
   have hμ : IsProbabilityMeasure μ := x.isProb
   set ν : Measure PureStrategy := μ.map PureStrategy.neg
-  have hν : IsProbabilityMeasure ν :=
-    Measure.isProbabilityMeasure_map PureStrategy.measurable_neg.aemeasurable
+  have hν : IsProbabilityMeasure ν := inferInstance
   set ρ : Measure PureStrategy := (1 / 2 : ℝ≥0∞) • μ + (1 / 2 : ℝ≥0∞) • ν
   have hρ : IsProbabilityMeasure ρ := (symmetrizeMixed x).isProb
   change ∫⁻ p, dirMeetingTime p.1 p.2 ∂(ρ.prod ρ) = ∫⁻ p, symmMeetingTime p.1 p.2 ∂(μ.prod μ)

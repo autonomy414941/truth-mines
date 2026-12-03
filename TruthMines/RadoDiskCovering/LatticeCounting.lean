@@ -203,7 +203,7 @@ theorem exists_finset_box_covering {d : ℕ}
     {S : Set (EuclideanSpace ℝ (Fin d))} (hS : Bornology.IsBounded S) :
     ∃ B : Finset (Fin d → ℤ),
       ∀ t ∈ fundCell L, ∀ z : Fin d → ℤ, t + L (intVec z) ∈ S → z ∈ B := by
-  have hpre : Bornology.IsBounded (L.symm '' S) := L.symm.lipschitz.isBounded_image hS
+  have hpre : Bornology.IsBounded (L.symm '' S) := L.symm.lipschitzWith.isBounded_image hS
   obtain ⟨R, hR⟩ := hpre.subset_closedBall (0 : EuclideanSpace ℝ (Fin d))
   let N : ℕ := Nat.ceil (max R 0) + 1
   let I : Finset ℤ := Finset.Icc (-(N : ℤ)) (N : ℤ)

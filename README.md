@@ -8,6 +8,7 @@ Truth Mines is the canonical living repository for machine-checked Lean 4 proofs
 | --- | --- |
 | `TruthMines/` and `TruthMines.lean` | Lean 4 formalizations built on Mathlib (`lean-toolchain`), including `@[open_question]` declarations, proofs, and refutations. |
 | `experiments/` | Computational certificates, standalone verifiers, unit tests, and unedited `prior-work.md` search records. |
+| `papers/` | Standalone LaTeX manuscripts and submission bundles built from verified results in this repository. |
 | `frontier-map/` | Unified open-problem catalog across all 30 arXiv `math.*` subjects, with a self-contained visual atlas ([frontier-map/atlas.html](frontier-map/atlas.html)). See [frontier-map/README.md](frontier-map/README.md). |
 | `mining/` | Lean frontier inspection and investigation ranking. See [mining/README.md](mining/README.md). |
 | `tools/` | Kernel-level Lean axiom auditor (`verify_lean.py`), prior-art checker (`check_prior_art.py`), prior-work gate (`check_records.py`), and Formal Conjectures indexer (`index_formal_conjectures.py`). See [tools/README.md](tools/README.md). |

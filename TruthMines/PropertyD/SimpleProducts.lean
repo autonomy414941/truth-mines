@@ -105,7 +105,7 @@ theorem coordSubgroup_injective [DecidableEq ι] (hnt : ∀ i, Nontrivial (S i))
 theorem center_eq_bot_of_nonabelian_simple {G : Type*} [Group G]
     (hsimple : IsSimpleGroup G) (hnonab : ¬ IsMulCommutative G) :
     Subgroup.center G = ⊥ := by
-  rcases hsimple.eq_bot_or_eq_top_of_normal (Subgroup.center G) inferInstance with h | h
+  rcases hsimple.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
   · exact h
   · exfalso
     apply hnonab
@@ -162,7 +162,7 @@ theorem normal_eq_coordSubgroup_of_pi_nonabelian_simple [Fintype ι] [DecidableE
         have h1 := congrArg (· * (x i * y)) hmemK
         simpa [mul_assoc] using h1
       have hKtop : K = ⊤ :=
-        ((hsimple i).eq_bot_or_eq_top_of_normal K hKnorm).resolve_left hKne
+        ((hsimple i).eq_bot_or_eq_top_of_normal K).resolve_left hKne
       intro s
       have hsK : s ∈ K := hKtop ▸ Subgroup.mem_top s
       exact hsK
@@ -598,7 +598,7 @@ theorem hasPropertyD_quasisimple_iff {G : Type*} [Group G] [Finite G]
       let π := QuotientGroup.mk' (Subgroup.center G)
       have hmap_norm : (N.map π).Normal :=
         normal_map_of_surjective (QuotientGroup.mk'_surjective _) hN
-      rcases hsimple.eq_bot_or_eq_top_of_normal (N.map π) hmap_norm with hbot | htop
+      rcases hsimple.eq_bot_or_eq_top_of_normal (N.map π) with hbot | htop
       · intro x hx
         have hx1 : π x = 1 := by
           have : π x ∈ (⊥ : Subgroup (G ⧸ Subgroup.center G)) :=
