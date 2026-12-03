@@ -455,6 +455,27 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "contact-process-z2-critical-value": {
+        "checked_results": [
+          {
+            "case": "contact-process-z2-critical-value",
+            "check": "certificate:experiments/square-lattice-contact-process/certificate.json@d6d34e98e90b946246a60350c1f7a5eb9ced5a89#81870ab53667e91a4ca2199254c9a81e08669969ca941f8b4ed2c2222474e7f0",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "contact-process-z2-critical-value:lower-48625017/125000000",
+            "locator": "Opening Theorem block (line 5), certified by verify.py and independent/verify.py",
+            "quantity": "per-neighbor critical infection rate lambda_c(Z^2) of the nearest-neighbor contact process on Z^2",
+            "quote": "**Theorem.** The per-neighbor critical rate satisfies $\\lambda_c>48625017/125000000=0.389000136$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/d6d34e98e90b946246a60350c1f7a5eb9ced5a89/experiments/square-lattice-contact-process/README.md",
+            "type": "result",
+            "value": "48625017/125000000"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "critical-percolation-z3-bounds:bond": {
         "checked_results": [
           {
@@ -1063,7 +1084,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-03T19:54:21Z",
+  "generated_at": "2026-12-03T20:39:35Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -5871,16 +5892,16 @@
       "active": 1121,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 204,
+      "ours": 205,
       "quiet": 3538
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 540,
+    "curated": 541,
     "curated_status": {
-      "bounded": 149,
+      "bounded": 150,
       "claimed": 88,
       "open": 228,
       "settled": 75
@@ -5888,14 +5909,14 @@
     "drift": {
       "current": 1077,
       "moved": 397,
-      "unchecked": 3433
+      "unchecked": 3434
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 540,
+      "curated": 541,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -5904,20 +5925,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 230,
+      "truth_mines": 231,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4907,
+    "problems": 4908,
     "status": {
-      "bounded": 150,
+      "bounded": 151,
       "claimed": 195,
       "open": 3575,
       "settled": 987
     },
     "tier": {
       "catalog": 4367,
-      "frontier": 287,
+      "frontier": 288,
       "landmark": 210,
       "millennium": 6,
       "watch": 37
@@ -5926,7 +5947,7 @@
     "truth_mines_questions": 174,
     "truth_mines_settled": 120,
     "verification": {
-      "certificate": 103,
+      "certificate": 104,
       "lean": 447,
       "none": 3460,
       "paper": 885,
