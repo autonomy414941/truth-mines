@@ -645,9 +645,9 @@ M^+_T := \sum_{T(h) = T} \omega(h) \bigl(u_{m - \Gamma(h)} - \ell_{m - \Gamma(h)
 with $M^-_T \le S D^3 J_T \le M^+_T$.
 For an upset $V$ let
 \[
-\Delta^- := \sum_T \gamma_T M^{\operatorname{sgn}(\gamma_T)}_T,
+\Delta^- := \sum_T \gamma_T M^{-\operatorname{sgn}(\gamma_T)}_T,
 \qquad
-\Delta^+ := \sum_T \gamma_T M^{-\operatorname{sgn}(\gamma_T)}_T,
+\Delta^+ := \sum_T \gamma_T M^{\operatorname{sgn}(\gamma_T)}_T,
 \]
 where $M^{+1} := M^+$ and $M^{-1} := M^-$, and terms with $\gamma_T = 0$ vanish.
 Then $\Delta^- \le 8 S D^3 J_\varnothing\, (\mu_i(V) - |V|/8) \le \Delta^+$ by \cref{lem:mobius}.
@@ -656,13 +656,13 @@ Then $\Delta^- \le 8 S D^3 J_\varnothing\, (\mu_i(V) - |V|/8) \le \Delta^+$ by \
 \label{lem:decision}
 Assume $M^-_\varnothing > 0$.
 If $\Delta^- > 0$, then $\mu_i(V) - |V|/8 \ge \lfloor S \Delta^- / (8 M^+_\varnothing) \rfloor / S$.
-If $\Delta^+ < 0$, then $\mu_i(V) - |V|/8 \le \operatorname{trunc}\bigl(S \Delta^+ / (8 M^+_\varnothing)\bigr) / S < 0$, where $\operatorname{trunc}$ rounds toward zero.
+If $\Delta^+ < 0$, then $\mu_i(V) - |V|/8 < 0$ and $\mu_i(V) - |V|/8 \le \operatorname{trunc}\bigl(S \Delta^+ / (8 M^+_\varnothing)\bigr) / S \le 0$, where $\operatorname{trunc}$ rounds toward zero; the truncated bound is strictly negative whenever $-S\Delta^+ \ge 8 M^+_\varnothing$.
 \end{lemma}
 
 \begin{proof}
 Write $\mu_i(V) - |V|/8 = \Delta / (8 S D^3 J_\varnothing)$ with $\Delta^- \le \Delta \le \Delta^+$ and $0 < S D^3 J_\varnothing \le M^+_\varnothing$.
 If $\Delta^- > 0$, then $\Delta / (8 S D^3 J_\varnothing) \ge \Delta^- / (8 M^+_\varnothing)$, and rounding down keeps the inequality.
-If $\Delta^+ < 0$, then $\Delta / (8 S D^3 J_\varnothing) \le \Delta^+ / (8 S D^3 J_\varnothing) \le \Delta^+ / (8 M^+_\varnothing)$, and truncation of a negative number rounds it up.
+If $\Delta^+ < 0$, then $\Delta / (8 S D^3 J_\varnothing) \le \Delta^+ / (8 S D^3 J_\varnothing) \le \Delta^+ / (8 M^+_\varnothing) < 0$, and truncation of a negative number rounds it up toward zero (yielding a strictly negative integer whenever $S\Delta^+ / (8 M^+_\varnothing) \le -1$).
 \end{proof}
 
 \begin{lemma}[Integer ranges]
@@ -859,7 +859,7 @@ under \nolinkurl{experiments/continuum-disk-percolation}, at commit
 The ancillary directory \texttt{anc/} of this paper contains the three Python programs, in the repository layout:
 \begin{itemize}
 \item \nolinkurl{small_controls.py}, the exact small controls of \cref{sec:controls}; it takes the path of the compiled primary verifier as its argument;
-\item \nolinkurl{independent/verify.py}, the complete clean-room verifier, which certifies \cref{prop:certificate} independently of the C++ code;
+\item \nolinkurl{independent/verify.py}, the complete clean-room verifier, which independently certifies the stochastic-domination inequality $\mu_i(V) - |V|/8 > 3/2000$ (with explicit $p > 1001/2000$, yielding \cref{cor:domination,thm:main}) across all $248{,}832$ entrance--upset pairs in $123$-bit outward interval arithmetic, independently of the C++ code and its $10^{-14}$-scaled minimum output in \cref{prop:certificate};
 \item \nolinkurl{independent/controls.py}, the control suite of the clean-room verifier.
 \end{itemize}
 The two programs under \nolinkurl{independent/} run on their own with Python~3 and NumPy.
@@ -929,7 +929,9 @@ The human contributor directed the research program, approved the release scope,
 A coding and reasoning agent running the model \texttt{gpt-6.2-astra} through the Codex command-line interface developed the comparison argument, the primary verifier \texttt{verify.cpp}, the small controls and the experiment record, and carried out the prior-art search.
 A separate Claude Opus~5.5 session wrote \texttt{independent/verify.py} and \texttt{independent/controls.py} from the mathematical specification without access to the C++ code, and another Claude Opus~5.5 session reviewed the theorem, the experiment record, the packaged sources and their digests (\nolinkurl{independent/AUDIT.md}).
 A Claude Opus~5.5 session drafted this manuscript, ran all verifiers and controls again, and checked the bibliography against Crossref and arXiv metadata and against the cited texts where they were accessible.
-At the time of writing, this manuscript has not been audited by a model from another vendor, and no independent human peer review has been performed.
+An independent read-only cross-vendor audit of the drafted manuscript, bibliography and submission metadata was then conducted with \texttt{gpt-6.1-terra} (Codex CLI, medium reasoning effort), which identified inverted superscript signs in the manuscript's display of $\Delta^\pm$, an over-strong strict inequality after truncation in \cref{lem:decision}, an imprecise description of the clean-room verifier's relation to \cref{prop:certificate}, and incomplete metadata items; all four findings were resolved prior to final compilation (the final revision was not sent back for a second pass).
+An orchestrating agent (\texttt{Gemini 4 Neon}) coordinated review, independent re-runs of both verifiers and control suites, manuscript preparation and packaging.
+No independent human peer review has been performed.
 The numerical claims on which \cref{thm:main} rests are checked by the deterministic programs listed above.
 
 {\small\raggedright
