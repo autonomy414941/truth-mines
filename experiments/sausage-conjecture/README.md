@@ -1,11 +1,13 @@
-# The sausage conjecture in dimension 34 and higher
+# The sausage conjecture in dimension 33 and higher
 
-Let $C$ be a nonempty finite subset of $\mathbb R^d$ with pairwise distances at least two. Let $B^d$ be the unit ball and $\kappa_d$ its volume. For every $d\ge34$,
+Let $C$ be a nonempty finite subset of $\mathbb R^d$ with pairwise distances at least two. Let $B^d$ be the unit ball and $\kappa_d$ its volume. For every $d\ge33$,
 $$
  \operatorname{vol}_d(\operatorname{conv}C+B^d)
  \ \ge\ 2(|C|-1)\kappa_{d-1}+\kappa_d.
 $$
-Equally spaced collinear centers attain the bound. We use the geometric reductions of Betke and Henk, who proved the result for $d\ge42$. We integrate their Rogers-simplex angular bound over the entire transverse ball, include the origin sector of the three-ray cell, and group the shape and radial cutoff by the same angle interval. In dimension 34 we also use the transverse profile on each of the three edges and refine the interior bound by the sign of the third ray's projection onto the base angle bisector. [Betke–Henk, *Finite Packings of Spheres*, §§2–5](https://doi.org/10.1007/PL00009341).
+Equally spaced collinear centers attain the bound. We use the geometric reductions of Betke and Henk, who proved the result for $d\ge42$. We integrate their Rogers-simplex angular bound over the entire transverse ball, include the origin sector of the three-ray cell, and group the shape and radial cutoff by the same angle interval. The check in dimension 33 combines shellwise Rogers bounds with a transverse profile that extends to the unit sphere. [Betke–Henk, *Finite Packings of Spheres*, §§2–5](https://doi.org/10.1007/PL00009341).
+
+The dimension-33 extension is an independent improvement to this certificate. It makes no world-record claim. Kalle Nikula-Gill's unrefereed November 27–30, 2026 manuscript claims the conjecture for all $d\ge5$ and provides Lean checks for some of its ingredients. On December 3 Rory Stolzenberg released a Lean proof for $d=24$, with a certificate generator for $8\le d\le41$, and announced a forthcoming proof for all $d\ge5$. [Nikula-Gill's manuscript](https://github.com/KalleNikula-Gill/math-results/blob/33dd2566f732f93bb9da36356af17d069bc9d266/results/sausage-conjecture/PROOF.md), [Stolzenberg's release](https://github.com/RoryStolzenberg/sausage-conjecture-palomar/tree/a3aa81ac6171e20aee1edb96c2100e3955acd607).
 
 ## Voronoi reduction
 
@@ -81,7 +83,7 @@ Thus a single slice is bounded below by the minimum of $g_j$ over feasible $\zet
 
 ### Bounds for the profiles
 
-The verifier proves $g_j(\theta,\zeta)\ge1/(j+1)$ for every feasible $\zeta$, up to angle $1.24$ for $j=0$ and angle $A$ for $j=1$. We use $A=1.077$ in dimensions 35–41 and $A=1.0722$ in dimension 34. It suffices for each $\zeta$ to check the smaller of the chosen angle limit and $\arccos(\zeta/2)$, since increasing $\theta$ decreases the second height. The first segment vanishes when $\theta=\arccos(\zeta/2)$. Away from $\zeta=0$ we enclose the integral using affine heights. For $0\le\zeta\le1/64$, the first height is at least $1+\zeta r/2$ for $0\le r\le\mu$, and the second is at least one. Bernoulli's inequality gives
+The verifier proves $g_j(\theta,\zeta)\ge1/(j+1)$ for every feasible $\zeta$. In dimensions 34–41 the angle limit is $1.24$ for $j=0$ and $A$ for $j=1$, with $A=1.0722$ in dimension 34 and $A=1.077$ in dimensions 35–41. It suffices for each $\zeta$ to check the smaller of the chosen angle limit and $\arccos(\zeta/2)$, since increasing $\theta$ decreases the second height. The first segment vanishes when $\theta=\arccos(\zeta/2)$. Away from $\zeta=0$ we enclose the integral using affine heights. For $0\le\zeta\le1/64$, the first height is at least $1+\zeta r/2$ for $0\le r\le\mu$, and the second is at least one. Bernoulli's inequality gives
 $$
  (j+1)g_j\ \ge\ R^{j+1}+\frac{N(j+1)\zeta}{2(j+2)}\mu^{j+2}
  \ \ge\ 1+\frac{(j+1)\zeta}{2}\left(\frac{N\mu^{j+2}}{j+2}-1\right).
@@ -150,6 +152,34 @@ Write $\rho=\cos(\beta-\gamma/2)$. Use two azimuth ranges for each of 2048 equal
 
 In each range round the far-face distance down to the radial grid of step $1/8192$, truncating at $31/32$, then use the cumulative lower sum at that cutoff in (2). The verifier checks the signs of both angular coefficients and the bound on every interval in both ranges.
 
+### Dimension 33
+
+For a transverse shell with radii $s_0\le s_1$, integrate the same angular lower bound used in (1) against $D's^{D'-1}\,ds$ on $[s_0,s_1]$. In the numerator of (1) replace $\min(1,Z(t))$ by
+$$
+ \min(s_1^{D'},Z(t))-\min(s_0^{D'},Z(t)).
+$$
+For fixed $s$ the angular bound is nonincreasing in $r$, by the density-ratio argument above and the increasing cutoff in $t$. This also gives monotonicity of the integrated bound on each shell. Use the best $k\in\{m,\ldots,m+4\}$ separately on each shell, then sum the bounds. The shell endpoints are $0,3/4,43/50,91/100,47/50,24/25,39/40,989/1000,1$. Radial lower sums still run up to $31/32$ at most. The shell radii measure distance transverse to the face, while the radial lower sums measure distance along it.
+
+In the $p_j$ case both $z/\sin\theta$ and $\pm\cos\theta\,v+\sin\theta\,z$ belong to $D$. Their joining segments extend the affine roof as far as its point of tangency with the unit sphere. The sphere supplies the rest of the roof. For a unit radial segment the resulting height is
+$$
+ h_*(r,\theta)=
+ \begin{cases}
+ (1-r\cos\theta)/\sin\theta,&0\le r\le\cos\theta,\\
+ \sqrt{1-r^2},&\cos\theta\le r\le1.
+ \end{cases}
+$$
+For fixed $r$, this height is nonincreasing in $\theta$. On the affine part its derivative is $(r-\cos\theta)/\sin^2\theta\le0$. Both parts agree at the switch. Write $p_j^*(c,\theta)=\int_0^c r^j h_*(r,\theta)^N\,dr$. In the $g_j$ case the height is at least one over $[0,R]$. If $R\ge c$ the unit strip gives $c^{j+1}/(j+1)$ on $[0,c]$. If $R<c$ the full $g_j$ integral, already at least $1/(j+1)$, is contained in the prefix. The same bound on the prefix holds for the height-one strip.
+
+Thus, in every transverse direction, the prefix through $c$ contributes at least $\min(p_j^*(c,\theta),c^{j+1}/(j+1))$. We can add the shellwise Rogers lower sum on the disjoint radial range $[c,31/32]$. The verifier takes the maximum of the full Rogers sum, the full profile capped at $1/(j+1)$, and these combined bounds at grid points $c\in[0.55,0.9)$ with $c\ge\cos\theta$. The affine part is integrated by the same formula as $p_j$. For $j=0$ the spherical part has a polynomial integrand since $N=32$. For $j=1$ it has the antiderivative $-(1-r^2)^{(N+2)/2}/(N+2)$.
+
+The edge profiles apply through angle $1.29$, and the plane profiles through $1.11$, with the corresponding $g_j$ inequalities checked first. In the two-ray case use $A=1.07$ and replace $p_1(A)$ by $p_1^*(1,A)$ in the paired sector bound. In the three-ray case use the combined edge bound for $R_1$ in (2). The base face in $L$ has the plane profile with angle $\alpha$, since $\alpha$ bounds the angles of all the rays to $L$. The other two faces use the shellwise $R_2$. If the combined base-face bound is $R_{\rm base}\ge R_2$, add
+$$
+ \gamma B_2(R_{\rm base}-R_2)/2
+$$
+to (2). The angle $\gamma$ measures the unit sector in the base face and the factor $1/2$ is its external angle.
+
+Use the same two azimuth ranges as for dimension 34. Divide $[Y(A),\pi-Y(A)]$ into 4096 intervals in $\gamma$ and bisect $[A,\pi/2]$ in $\alpha$ wherever the bound needs refinement. Each box uses the lower endpoint in $\alpha$ for the far-face radius, perimeter and solid angle, and the upper endpoint for $R_{\rm base}$. The angle endpoints in $\gamma$ are used as in dimension 34, with $\gamma_-$ also used for the extra base-face volume. Checking both angular coefficients are positive makes these substitutions valid.
+
 ## Reproduction
 
 ```sh
@@ -157,7 +187,9 @@ uv run --no-project --with python-flint==0.9.0 python experiments/sausage-conjec
 uv run --no-project --with python-flint==0.9.0 python experiments/sausage-conjecture/verify.py
 ```
 
-The first run checks the original unit-sphere argument in dimension 42, using lower sums and the angle cutoffs of Betke–Henk. The second checks every dimension from 34 to 41. The theorem of Betke–Henk supplies the higher dimensions. Each check uses Arb enclosures and terminates with an error if an inequality is undecided.
+The first run checks the original unit-sphere argument in dimension 42, using lower sums and the angle cutoffs of Betke–Henk. The second checks every dimension from 33 to 41. The theorem of Betke–Henk supplies the higher dimensions. Each check uses Arb enclosures and terminates with an error if an inequality is undecided.
+
+In dimension 33 the normalized excess exceeds 0.019148 in the obtuse case with $\pi/4\le\phi<\pi/3$, 0.048804 in the two-ray case, and 0.001002 and 0.328555 in the two three-ray azimuth ranges.
 
 In dimension 34 the certified excess over $2\kappa_{33}$, divided by $\kappa_{33}$ and rounded down, is 0.131542 in the obtuse case with $\pi/4\le\phi<\pi/3$, 0.006211 in the two-ray case, and 0.000726 and 0.356132 in the two three-ray azimuth ranges.
 
