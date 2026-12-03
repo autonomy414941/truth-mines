@@ -221,8 +221,8 @@
       "url": "https://github.com/lefttosolve2/open-math-agents"
     }
   ],
-  "generated_at": "2026-12-03T10:00:29Z",
-  "mode": "ours-only",
+  "generated_at": "2026-12-03T11:01:47Z",
+  "mode": "drift-only",
   "recall": {
     "cases": [
       {
@@ -4950,10 +4950,10 @@
         "status": "ok"
       },
       "drift_arxiv": {
-        "backend": "datacite",
+        "backend": "arxiv_atom",
         "checked_at": "2026-12-03",
-        "detail": "",
-        "status": "ok"
+        "detail": "DataCite HTTP 500",
+        "status": "fallback"
       },
       "drift_fc_prs": {
         "backend": "github_graphql",
@@ -4964,13 +4964,13 @@
       "drift_hexagon": {
         "backend": "hexagon",
         "checked_at": "2026-12-03",
-        "detail": "HexagonMath HTTP 400",
+        "detail": "HexagonMath HTTP 500",
         "status": "degraded"
       },
       "drift_openalex": {
         "backend": "crossref",
         "checked_at": "2026-12-03",
-        "detail": "OpenAlex HTTP 429",
+        "detail": "OpenAlex HTTP 429 (backoff)",
         "status": "fallback"
       },
       "drift_palomar": {
@@ -5012,8 +5012,8 @@
     },
     "venue_health_summary": {
       "degraded": 1,
-      "fallback": 1,
-      "ok": 10
+      "fallback": 2,
+      "ok": 9
     }
   },
   "totals": {
@@ -5036,9 +5036,9 @@
       "settled": 75
     },
     "drift": {
-      "current": 1097,
-      "moved": 120,
-      "unchecked": 3679
+      "current": 1001,
+      "moved": 247,
+      "unchecked": 3648
     },
     "fields_covered": 30,
     "fields_total": 30,
