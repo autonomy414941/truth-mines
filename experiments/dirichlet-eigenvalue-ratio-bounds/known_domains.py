@@ -45,6 +45,30 @@ def right_isosceles_triangle(n=160):
     return X, Y, W, u1, g1, u2, g2, [5 * pi ** 2, 10 * pi ** 2, 13 * pi ** 2]
 
 
+def sector(order=3, n=160):
+    """Circular sector of radius 1 and angle pi/order.  Its eigenfunctions are
+    J_k(j r) sin(k theta) with k a multiple of the order; for order 3 the first three eigenvalues
+    are the squares of j_{3,1} < j_{3,2} < j_{6,1}."""
+    from scipy.special import jn_zeros, jv, jvp
+    t, w = gauss(n)
+    R, T = np.meshgrid(t, np.pi / order * t, indexing='ij')
+    W = np.outer(w, np.pi / order * w) * R
+    X, Y = R * np.cos(T), R * np.sin(T)
+    zeros = jn_zeros(order, 3)
+    third = min(zeros[2], jn_zeros(2 * order, 1)[0])
+    assert zeros[1] < third
+
+    def mode(j):
+        u = jv(order, j * R) * np.sin(order * T)
+        ur = j * jvp(order, j * R) * np.sin(order * T)
+        ut = order * jv(order, j * R) * np.cos(order * T) / R
+        return u, (ur * np.cos(T) - ut * np.sin(T), ur * np.sin(T) + ut * np.cos(T))
+
+    u1, g1 = mode(zeros[0])
+    u2, g2 = mode(zeros[1])
+    return X, Y, W, u1, g1, u2, g2, [zeros[0] ** 2, zeros[1] ** 2, third ** 2]
+
+
 class Fields:
     """The eleven vectors of the model in the frame of moment_model.py, on quadrature nodes."""
 

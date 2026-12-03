@@ -4,7 +4,7 @@ from fractions import Fraction as Fr
 import numpy as np
 import pytest
 
-from known_domains import Fields, evaluate, evaluate_matrix, rectangle, right_isosceles_triangle
+from known_domains import Fields, evaluate, evaluate_matrix, rectangle, right_isosceles_triangle, sector
 from moment_model import Model
 
 BETA, AL, BB = Fr(7, 5), (Fr(1), Fr(3, 2)), (Fr(1), Fr(7, 10))
@@ -12,7 +12,7 @@ BETA, AL, BB = Fr(7, 5), (Fr(1), Fr(3, 2)), (Fr(1), Fr(7, 10))
 # quadrature error falls only like n^-2.8; 320 nodes per direction leave about 3e-7.
 NODES = 320
 DOMAINS = {'rectangle 1.3': lambda: rectangle(1.3, NODES), 'rectangle 1.9': lambda: rectangle(1.9, NODES),
-           'triangle': lambda: right_isosceles_triangle(NODES)}
+           'triangle': lambda: right_isosceles_triangle(NODES), 'sector': lambda: sector(3, NODES)}
 
 
 @pytest.fixture(scope='module', params=sorted(DOMAINS))
