@@ -793,6 +793,48 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "planar-buckling-clamped-plate-eigenvalue-ratios:buckling": {
+        "checked_results": [
+          {
+            "case": "planar-buckling-clamped-plate-eigenvalue-ratios:buckling",
+            "check": "certificate:experiments/buckling-plate-eigenvalue-ratio-bounds/certificates.json.gz@b1af94d39838e39119c3044a0d65557fdd409a8f#dc3214240c5d3e08d3473bc95bedb6f3e55ad78f6ee33953b5587d70526c1f31",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "planar-buckling-clamped-plate-eigenvalue-ratios:buckling:upper-991/500",
+            "locator": "Opening bullet 1 (lines 5-6), verified by verify_bounds.py and independent_verify.py",
+            "quantity": "sup Lambda_2(Omega)/Lambda_1(Omega) for the buckling problem over nonempty bounded open sets in R^2",
+            "quote": "**Λ₂/Λ₁ ≤ 991/500 = 1.982**;",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b1af94d39838e39119c3044a0d65557fdd409a8f/experiments/buckling-plate-eigenvalue-ratio-bounds/README.md",
+            "type": "result",
+            "value": "991/500"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "planar-buckling-clamped-plate-eigenvalue-ratios:plate": {
+        "checked_results": [
+          {
+            "case": "planar-buckling-clamped-plate-eigenvalue-ratios:plate",
+            "check": "certificate:experiments/buckling-plate-eigenvalue-ratio-bounds/certificates.json.gz@b1af94d39838e39119c3044a0d65557fdd409a8f#dc3214240c5d3e08d3473bc95bedb6f3e55ad78f6ee33953b5587d70526c1f31",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "planar-buckling-clamped-plate-eigenvalue-ratios:plate:upper-2501/500",
+            "locator": "Opening bullet 2 (lines 7-8), verified by verify_bounds.py and independent_verify.py",
+            "quantity": "sup Gamma_2(Omega)/Gamma_1(Omega) for the clamped plate over nonempty bounded open sets in R^2",
+            "quote": "**Γ₂/Γ₁ ≤ 2501/500 = 5.002**.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b1af94d39838e39119c3044a0d65557fdd409a8f/experiments/buckling-plate-eigenvalue-ratio-bounds/README.md",
+            "type": "result",
+            "value": "2501/500"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "planar-continuum-disk-percolation": {
         "checked_results": [
           {
@@ -1021,7 +1063,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-03T19:29:08Z",
+  "generated_at": "2026-12-03T19:54:21Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -5829,16 +5871,16 @@
       "active": 1121,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 203,
+      "ours": 204,
       "quiet": 3538
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 539,
+    "curated": 540,
     "curated_status": {
-      "bounded": 148,
+      "bounded": 149,
       "claimed": 88,
       "open": 228,
       "settled": 75
@@ -5846,14 +5888,14 @@
     "drift": {
       "current": 1077,
       "moved": 397,
-      "unchecked": 3432
+      "unchecked": 3433
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 539,
+      "curated": 540,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -5862,13 +5904,13 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 229,
+      "truth_mines": 230,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4906,
+    "problems": 4907,
     "status": {
-      "bounded": 149,
+      "bounded": 150,
       "claimed": 195,
       "open": 3575,
       "settled": 987
@@ -5876,7 +5918,7 @@
     "tier": {
       "catalog": 4367,
       "frontier": 287,
-      "landmark": 209,
+      "landmark": 210,
       "millennium": 6,
       "watch": 37
     },
@@ -5884,7 +5926,7 @@
     "truth_mines_questions": 174,
     "truth_mines_settled": 120,
     "verification": {
-      "certificate": 102,
+      "certificate": 103,
       "lean": 447,
       "none": 3460,
       "paper": 885,
