@@ -1,0 +1,879 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\pbond}{p_c^{\mathrm{bond}}}
+\newcommand{\psite}{p_c^{\mathrm{site}}}
+\newcommand{\hU}{\widehat U}
+\newcommand{\hV}{\widehat V}
+\newcommand{\hz}{\hat z}
+
+\title{Improved Lower Bounds for the Critical Values of the One-Dimensional Contact Process and Planar Oriented Percolation}
+
+\author{Toru Tanaka\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We prove the strict lower bounds $\lambda_c(\Z) > 1.59$ for the critical infection rate of the nearest-neighbour contact process on the integers, $\pbond > 5247/8192 = 0.6405029296875$ for oriented bond percolation and $\psite > 0.7004$ for oriented site percolation on the square lattice with two forward neighbours.
+The previous rigorous lower bounds were $1.5517$ (Sudbury, 2001), $0.636893$ and $0.6967$ (Couronn\'e, 2025); Finch lists $0.6383$ and $0.6977$ for the two percolation thresholds.
+In each model the process started from a half-line dominates the process started from the origin.
+Declaring occupied every site farther than a fixed distance behind the rightmost occupied site preserves this domination and turns the right edge into a Markov additive process driven by a chain on finitely many words.
+If the expected change of the right edge plus a bounded potential of the word is strictly negative in every state, a martingale estimate shows that the process started from the origin dies out.
+We construct such potentials for windows of $33$, $32$ and $31$ sites.
+For the contact process, a rank-$56$ factored potential with a correction depending on the $14$ sites nearest the edge is checked on all $2^{32}$ states in exact integer arithmetic.
+For bond percolation, a factored potential is refined by two applications of an upward-rounded integer transfer operator, and a third application proves the inequality on all $2^{31}$ states.
+For site percolation, rows with the same set of available sites have the same transition law; this reduces the $2^{30}$ words to $15{,}346{,}786$ words without the factor $010$, on which a backward transfer checks the inequality.
+Clean-room verifiers, written without access to the production code, reproduce all three certificates.
+\end{abstract}
+
+\section{Introduction and main result}
+\label{sec:intro}
+
+The basic contact process on $\Z$ was introduced by Harris~\cite{harris1974}.
+Every infected site recovers at rate $1$, and every infected site infects each of its two neighbours at rate $\lambda$, so that a healthy site with $k$ infected neighbours becomes infected at rate $k\lambda$.
+Let $\xi^0_t$ be the set of infected sites at time $t$ when only the origin is infected at time $0$, and
+\[
+\lambda_c := \sup\bigl\{\lambda > 0 : \Prob_\lambda(\xi^0_t \ne \emptyset \text{ for all } t \ge 0) = 0\bigr\}.
+\]
+Liggett~\cite{liggett1995aop} proved $\lambda_c \le 1.942$; see~\cite{liggett1999} for the general theory.
+On the lower side, Sudbury~\cite{sudbury2001}, in a paper mainly devoted to the diffusive contact process, raised the rigorous lower bound for the basic process from $1.539$ to $1.5517$.
+The bootstrap linear programs of Cho~\cite{cho2025} also give rigorous lower bounds, such as $\lambda_c \ge 1.42$, below Sudbury's value.
+
+For oriented percolation let $\mathcal{L} := \{(x, n) \in \Z \times \Z_{\ge 0} : x + n \text{ even}\}$, with oriented bonds from $(x, n)$ to $(x - 1, n + 1)$ and to $(x + 1, n + 1)$.
+Up to a rotation, this is the square lattice in which every site has the two forward neighbours $(i + 1, j)$ and $(i, j + 1)$.
+In oriented bond percolation every bond is open independently with probability $p$; in oriented site percolation every site $(x, n)$ with $n \ge 1$ is open independently with probability $p$.
+Let $C_n$ be the set of $x$ such that $(x, n)$ is reached from $(0, 0)$ by an oriented path of open bonds, respectively by an oriented path whose sites other than $(0, 0)$ are open, and let
+\[
+p_c := \sup\bigl\{p \in (0, 1) : \Prob_p(C_n \ne \emptyset \text{ for all } n \ge 0) = 0\bigr\},
+\]
+written $\pbond$ and $\psite$ for the two models.
+Durrett~\cite{durrett1984} developed the theory of the two-dimensional model, in particular through the right edge of the process started from a half-line.
+Upper bounds for both thresholds follow from comparisons with discrete-time growth models~\cite{liggett1995aap}.
+For lower bounds, Belitsky and Ritchie~\cite{belitsky2006} dominated the right edge of bond percolation by a decreasing sequence of random walks in a strip and obtained $\pbond \ge 0.63328$.
+Couronn\'e~\cite{couronne2025} dominated both models by multitype Galton--Watson trees and obtained $\pbond \ge 0.636893$ and $\psite \ge 0.6967$.
+Finch~\cite{finch2018} lists the values $0.6383$ and $0.6977$ as rigorous lower bounds, without derivation.
+A search of arXiv, OpenAlex, publisher records and public code repositories in December 2026 found no larger rigorous lower bounds for the three critical values.
+
+\begin{theorem}
+\label{thm:main}
+The following strict inequalities hold.
+\begin{enumerate}
+\item[(a)] For the basic contact process on $\Z$ with recovery rate $1$ and infection rate $\lambda$ per infected neighbour, $\lambda_c > 159/100 = 1.59$.
+\item[(b)] For oriented bond percolation on the square lattice, $\pbond > 5247/8192 = 0.6405029296875$.
+\item[(c)] For oriented site percolation on the square lattice, $\psite > 1751/2500 = 0.7004$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:main} compares Theorem~\ref{thm:main} with the previous bounds.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Lower bounds on the three critical values. The window $L$ is the number of sites recorded behind and including the rightmost occupied site; the last column gives the number of states on which the certificate is checked. For site percolation these are the exact classes of Section~\ref{sec:site}, which represent $2^{30}$ words.}
+\label{tab:main}
+\begin{tabular}{@{}lllrr@{}}
+\toprule
+Critical value & Previous lower bound & Theorem~\ref{thm:main} & $L$ & States \\
+\midrule
+$\lambda_c(\Z)$ & $1.5517$~\cite{sudbury2001} & $1.59$ & $33$ & $4{,}294{,}967{,}296$ \\
+$\pbond$ & $0.636893$~\cite{couronne2025}; $0.6383$ listed in~\cite{finch2018} & $0.6405029296875$ & $32$ & $2{,}147{,}483{,}648$ \\
+$\psite$ & $0.6967$~\cite{couronne2025}; $0.6977$ listed in~\cite{finch2018} & $0.7004$ & $31$ & $15{,}346{,}786$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Overview of the argument}
+
+All three proofs follow one scheme.
+Start the process from the half-line of sites at or to the left of the origin (in the appropriate parity class), use the same graphical marks as for the process started from the origin, and record the rightmost occupied site $R$ together with the occupation word $W$ of the $L$ sites ending at $R$.
+After every step, every site farther than $L - 1$ lattice steps behind $R$ is declared occupied.
+This filling only adds sites and does not move $R$, so the filled process still contains the process started from the origin, and $(R, W)$ is a Markov chain on $\Z \times \{\text{words}\}$ whose transitions are invariant under translation of $R$ (Section~\ref{sec:domination}).
+If a bounded potential $h$ of the word makes the expected change of $R + h(W)$ at most $-\varepsilon < 0$ in every state, then $R$ drifts to $-\infty$ at linear speed, a second-moment estimate gives $\Prob(R_n \ge 0) \to 0$, and a reflection gives extinction (Section~\ref{sec:extinction}).
+Each drift is continuous in the parameter, so a certificate at a given parameter yields a strict inequality.
+
+The work lies in finding and checking $h$ for windows large enough to beat the previous bounds.
+For the contact process (Section~\ref{sec:contact}) the potential on the $2^{32}$ words of a window of $33$ sites is a rank-$56$ product of a function of the $14$ sites nearest the edge and a function of the next $18$ sites, plus a correction depending on the first $14$ sites only.
+An exact identity for the generator numerator reduces the check to $252$ integer matrix products and $256$ directly evaluated rows.
+For bond percolation (Section~\ref{sec:bond}) an operator that bounds the one-step expectation from above in integer arithmetic, rounding every conditional average upward, refines a factored potential twice; one more application proves the inequality on all $2^{31}$ words.
+For site percolation (Section~\ref{sec:site}) a child is available exactly when one of its two parents is occupied, and two rows with the same availability mask have the same transition law.
+The masks are the words beginning with $11$ that do not contain the factor $010$, which reduces $2^{30}$ words to $15{,}346{,}786$ classes.
+Section~\ref{sec:audit} describes clean-room verifiers, small-window calibrations and negative controls, and Section~\ref{sec:reproducibility} lists the files, the commands and the trust boundary.
+
+\section{Graphical constructions and monotonicity}
+\label{sec:graphical}
+
+\paragraph{Contact process.}
+Let $(N_x)_{x \in \Z}$ be Poisson processes of rate $1$ (recovery marks) and $(N_{x, y})_{|x - y| = 1}$ Poisson processes of rate $\lambda$ (arrows from $x$ to $y$), all independent.
+For finite $A \subset \Z$, the process $\xi^A_t$ is the set of $y$ such that some path in space-time from $A \times \{0\}$ to $(y, t)$ moves up in time without crossing a recovery mark and moves sideways along arrows.
+As is standard~\cite{harris1974,liggett1999}, $\xi^A_t$ is almost surely finite for all $t$ and piecewise constant with finitely many changes in bounded time intervals; at a recovery mark at $x$ it removes $x$, at an arrow from $x$ to $y$ with $x \in \xi^A_{t-}$ it adds $y$, and nothing else changes it.
+The map $x \mapsto -x$ preserves the law of the marks, so $\xi^0_t$ and $-\xi^0_t$ have the same law.
+
+\paragraph{Oriented percolation.}
+For $B \subset \Z$ contained in the parity class $n + 2\Z$, let $\Psi_{n + 1}(B)$ be the set of $y \in n + 1 + 2\Z$ such that, for bond percolation, the bond from $(x, n)$ to $(y, n + 1)$ is open for some $x \in B \cap \{y - 1, y + 1\}$, and, for site percolation, the site $(y, n + 1)$ is open and $B \cap \{y - 1, y + 1\} \ne \emptyset$.
+Then $C_0 = \{0\}$ and $C_{n + 1} = \Psi_{n + 1}(C_n)$.
+The map $\Psi_{n + 1}$ is monotone for inclusion and depends only on the variables of the bonds between rows $n$ and $n + 1$, respectively of the sites in row $n + 1$; these are independent of the $\sigma$-field $\cF_n$ generated by the variables up to row $n$.
+The reflection $(x, n) \mapsto (-x, n)$ preserves $\mathcal{L}$, its bonds and the law of the variables, so $C_n$ and $-C_n$ have the same law.
+
+\begin{lemma}[Monotonicity]
+\label{lem:monotone}
+The survival probability of the contact process from the origin is nondecreasing in $\lambda$, and the survival probabilities of oriented bond and site percolation are nondecreasing in $p$.
+Consequently, if the process started from the origin dies out almost surely at a parameter value $\theta_1$, then the corresponding critical value is at least $\theta_1$.
+\end{lemma}
+
+\begin{proof}
+For $\lambda < \lambda'$, keep each arrow of rate-$\lambda'$ Poisson processes independently with probability $\lambda/\lambda'$; the kept arrows form rate-$\lambda$ processes, and every active path using kept arrows is active for all arrows.
+For percolation, attach independent uniform variables $U$ to the bonds or sites and declare them open if $U \le p$; open paths at $p$ are open at every $p' \ge p$.
+The last statement follows from the definition of the critical values as suprema.
+\end{proof}
+
+\section{Right-edge domination by finite windows}
+\label{sec:domination}
+
+Fix the lattice step $\varsigma \in \{1, 2\}$ ($\varsigma = 1$ for the contact process, $\varsigma = 2$ on a row of $\mathcal{L}$) and a window length $L \ge 2$.
+
+\begin{definition}[Words and filled configurations]
+\label{def:words}
+A \emph{word} is a vector $w = (w_0, \dots, w_{L - 1}) \in \{0, 1\}^L$ with $w_0 = 1$; let $\cW_L$ be the set of the $2^{L - 1}$ words, and extend every word by $w_i := 1$ for $i \ge L$.
+For $r \in \Z$ and $w \in \cW_L$ the \emph{filled configuration} is
+$\Gamma(r, w) := \{r - \varsigma i : i \ge 0,\ w_i = 1\}$.
+For a nonempty set $A \subset \Z$ that is bounded above and contained in $\max A - \varsigma\Z_{\ge 0}$, let $w(A) := (\mathbf{1}\{\max A - \varsigma i \in A\})_{0 \le i < L}$ and $\Phi_L(A) := \Gamma(\max A, w(A))$.
+\end{definition}
+
+The site $r$ is the \emph{tip}, and $w_i$ records the site $i$ lattice steps behind it.
+Every site at least $L$ steps behind the tip is occupied in $\Gamma(r, w)$.
+
+\begin{lemma}
+\label{lem:fill}
+For $A$ as in Definition~\ref{def:words}, $A \subset \Phi_L(A)$ and $\max \Phi_L(A) = \max A$; moreover $\Phi_L(\Gamma(r, w)) = \Gamma(r, w)$.
+\end{lemma}
+
+\begin{proof}
+$\Phi_L(A)$ agrees with $A$ on the $L$ sites $\max A - \varsigma i$, $i < L$, contains every site of $\max A - \varsigma\Z_{\ge 0}$ beyond them, and contains no site above $\max A$.
+\end{proof}
+
+\subsection{Oriented percolation}
+
+Let $q(0) := 0$, and let $q(1) := p$, $q(2) := 1 - (1 - p)^2 = p(2 - p)$ for bond percolation and $q(1) = q(2) := p$ for site percolation.
+Define $\eta_0 := \Gamma(0, (1, \dots, 1)) = \{x \le 0 : x \text{ even}\}$ and $\eta_{n + 1} := \Phi_L(\Psi_{n + 1}(\eta_n))$, and write $\eta_n = \Gamma(R_n, W_n)$.
+
+\begin{lemma}[One step]
+\label{lem:perc-step}
+Condition on $\cF_n$, let $(r, w) := (R_n, W_n)$, and put $a_j := w_j$ for $j \ge 0$ (so $a_0 = 1$ and $a_j = 1$ for $j \ge L$) and $a_{-1} := 0$.
+Then $\Psi_{n + 1}(\eta_n) \subset \{r + 1 - 2j : j \ge 0\}$, and the indicators $c_j := \mathbf{1}\{r + 1 - 2j \in \Psi_{n + 1}(\eta_n)\}$, $j \ge 0$, are conditionally independent with $\Prob(c_j = 1 \mid \cF_n) = q(a_{j - 1} + a_j)$.
+Consequently $J := \min\{j : c_j = 1\}$ is almost surely finite, $\Prob(J \ge L + k \mid \cF_n) \le (1 - q(2))^k$ for $k \ge 0$, and
+\[
+R_{n + 1} = R_n + 1 - 2J, \qquad W_{n + 1} = (c_J, c_{J + 1}, \dots, c_{J + L - 1}).
+\]
+\end{lemma}
+
+\begin{proof}
+The site $r + 1 - 2j$ of row $n + 1$ has the parents $r + 2 - 2j$ and $r - 2j$, which belong to $\eta_n$ if and only if $a_{j - 1} = 1$, respectively $a_j = 1$; a site $r + 1 + 2k$ with $k \ge 1$ has both parents above $r$, hence outside $\eta_n$.
+In bond percolation $c_j = 1$ if and only if one of the bonds from an occupied parent to $r + 1 - 2j$ is open, which has probability $1 - (1 - p)^{a_{j - 1} + a_j} = q(a_{j - 1} + a_j)$; in site percolation $c_j$ is the indicator that the site $(r + 1 - 2j, n + 1)$ is open times $\mathbf{1}\{a_{j - 1} + a_j > 0\}$.
+Distinct $j$ involve disjoint sets of variables, all independent of $\cF_n$.
+For $j \ge L$ both parents are occupied, so these $c_j$ are independent with success probability $q(2) > 0$, which gives the tail bound and $J < \infty$.
+The rightmost site of $\Psi_{n + 1}(\eta_n)$ is $r + 1 - 2J$, the site $i$ steps behind it is $r + 1 - 2(J + i)$, and $\Phi_L$ does not move the tip (Lemma~\ref{lem:fill}).
+\end{proof}
+
+\begin{proposition}[Domination, discrete time]
+\label{prop:perc-dom}
+Almost surely $C_n \subset \eta_n = \Gamma(R_n, W_n)$ for all $n \ge 0$.
+The process $(R_n, W_n)$ is a Markov chain on $\Z \times \cW_L$, and the conditional law of $(R_{n + 1} - R_n, W_{n + 1})$ given $\cF_n$ depends only on $W_n$ and is described by Lemma~\ref{lem:perc-step}.
+\end{proposition}
+
+\begin{proof}
+$C_0 = \{0\} \subset \eta_0$.
+If $C_n \subset \eta_n$, then $C_{n + 1} = \Psi_{n + 1}(C_n) \subset \Psi_{n + 1}(\eta_n) \subset \Phi_L(\Psi_{n + 1}(\eta_n)) = \eta_{n + 1}$ by monotonicity of $\Psi_{n + 1}$ and Lemma~\ref{lem:fill}.
+The Markov property and translation invariance follow from Lemma~\ref{lem:perc-step}, since $(R_n, W_n)$ is $\cF_n$-measurable and the law of $(J, (c_{J + i})_{i < L})$ given $\cF_n$ is a function of $W_n$.
+\end{proof}
+
+\subsection{Contact process}
+
+In this subsection $\varsigma = 1$, and words are extended by $w_i = 1$ for $i \ge L$ as before.
+
+\begin{proposition}[Domination, continuous time]
+\label{prop:contact-dom}
+Let $\lambda > 0$ and $L \ge 2$.
+On the probability space of the graphical marks there is a process $(R_t, W_t)_{t \ge 0}$ on $\Z \times \cW_L$ with $(R_0, W_0) = (0, (1, \dots, 1))$ such that, almost surely, $\xi^0_t \subset \Gamma(R_t, W_t)$ for all $t \ge 0$.
+The process $(R_t, W_t)$ is a Markov jump process; from $(r, w)$ it jumps
+\begin{enumerate}
+\item[(B)] at rate $\lambda$ to $(r + 1, (1, w_0, w_1, \dots, w_{L - 2}))$;
+\item[(D)] at rate $1$ to $(r - g, (w_g, w_{g + 1}, \dots, w_{g + L - 1}))$, where $g := \min\{i \ge 1 : w_i = 1\} \le L$;
+\item[(F$_i$)] for each $1 \le i \le L - 1$, to $(r, w')$ where $w'$ is $w$ with the entry $w_i$ flipped, at rate $1$ if $w_i = 1$ and at rate $\lambda(w_{i - 1} + w_{i + 1})$ if $w_i = 0$.
+\end{enumerate}
+Its total jump rate is at most $\Lambda_L := L + (2L - 1)\lambda$, and every jump moves $R$ by at most $L$.
+\end{proposition}
+
+\begin{proof}
+Write $\eta_t := \Gamma(R_t, W_t)$.
+In the state $(r, w)$ call the following marks \emph{relevant}: the recovery marks at the occupied sites $r - i$, $0 \le i < L$; the arrows from $r$ to $r + 1$; and, for each $1 \le i < L$ with $w_i = 0$, the arrows into $r - i$ from its neighbours in $\eta$.
+Start from $(0, (1, \dots, 1))$ at time $\tau_0 := 0$.
+Given the state at a time $\tau_k$, let $\tau_{k + 1}$ be the first time after $\tau_k$ at which a relevant mark occurs; at that time remove the site of a recovery mark, or add the target of an arrow, and then apply $\Phi_L$; keep the state constant on $[\tau_k, \tau_{k + 1})$.
+The relevant marks are produced by at most $3L$ independent Poisson processes of total rate at most $\Lambda_L$.
+Since $\tau_k$ is a stopping time for the marks, the strong Markov property of Poisson processes shows that, given the history up to $\tau_k$, the time $\tau_{k + 1} - \tau_k$ is exponential with the total rate of the relevant marks and the type of the mark is chosen proportionally to the rates, independently of the waiting time.
+Reading off the effect of each relevant mark on $(r, w)$ gives the jumps (B), (D) and (F$_i$): an arrow into $r + 1$ creates a new tip, and the site that leaves the window becomes filled; a recovery at the tip moves the tip to the nearest occupied site behind it, which is at distance $g \le L$ because all sites at distance $L$ or more are occupied; recoveries at $r - i$ and arrows into vacant $r - i$ flip $w_i$, the rate of the latter counting the occupied neighbours $r - i \pm 1$, including the tip and the filled site $r - L$.
+Because the total rate is bounded by $\Lambda_L$, $\tau_k \to \infty$ almost surely, so the construction defines $(R_t, W_t)$ for all $t$.
+
+To prove $\xi^0_t \subset \eta_t$, note that almost surely no two marks occur at the same time, and both processes change only at marks.
+The inclusion holds at time $0$; suppose it holds just before a mark at time $s$.
+At a recovery mark at $x$, the set $\xi^0$ loses $x$, while $\eta$ loses $x$ only if $x$ is an occupied window site; so the inclusion persists.
+At an arrow from $x$ to $y$ with $x \in \xi^0_{s-}$, we have $x \in \eta_{s-}$.
+If $y \in \eta_{s-}$, nothing needs to be checked.
+Otherwise $y$ is not a filled site, so either $y > r$, in which case $x = r$ and $y = r + 1$, or $y = r - i$ is a vacant window site with the occupied neighbour $x$; in both cases the arrow is relevant and $\eta$ gains $y$.
+Finally, relevant marks that do not affect $\xi^0$ either remove from $\eta$ a site that $\xi^0$ also loses at that mark, add sites to $\eta$, or fill sites, and none of these breaks the inclusion.
+Recovery marks at filled sites are ignored by $\eta$; ignoring them only keeps sites, which is why the infinitely many deep clocks can be suppressed.
+\end{proof}
+
+\section{Extinction from a negative drift}
+\label{sec:extinction}
+
+\begin{definition}[Drift]
+\label{def:drift}
+Let $h : \cW_L \to \R$.
+For oriented percolation, the \emph{drift} of $h$ at $w \in \cW_L$ is
+\[
+\delta_h(w) := \E\bigl[R_1 - R_0 + h(W_1) - h(W_0) \bigm| W_0 = w\bigr] = \E_w[1 - 2J] + \E_w[h(W_1)] - h(w),
+\]
+which is finite by the tail bound of Lemma~\ref{lem:perc-step}.
+For the contact process, $\delta_h(w)$ is the sum, over the jumps (B), (D) and (F$_i$) of Proposition~\ref{prop:contact-dom} from $(r, w)$ to $(r', w')$, of the rate times $(r' - r) + h(w') - h(w)$.
+Jumps that leave the word unchanged but move the tip are included.
+\end{definition}
+
+\begin{theorem}[Extinction criterion]
+\label{thm:criterion}
+If $\max_{w \in \cW_L} \delta_h(w) < 0$ for some $h : \cW_L \to \R$, then the process started from the origin dies out almost surely: $\Prob(C_n \ne \emptyset \text{ for all } n) = 0$, respectively $\Prob(\xi^0_t \ne \emptyset \text{ for all } t) = 0$.
+\end{theorem}
+
+\begin{lemma}[Second-moment estimate]
+\label{lem:chebyshev}
+Let $(\mathcal{G}_k)_{k \ge 0}$ be a filtration, $(R_k)$ and $(h_k)$ adapted real processes with $R_0 = 0$ and $|h_k| \le B$, and $X_k := R_k + h_k$.
+Suppose that $\E[X_{k + 1} - X_k \mid \mathcal{G}_k] \le -\varepsilon$ and $\E[(X_{k + 1} - X_k)^2 \mid \mathcal{G}_k] \le K$ for all $k$, with constants $\varepsilon > 0$ and $K < \infty$.
+Then $\Prob(R_n \ge 0) \le K n / (\varepsilon n - 2B)^2$ for every $n > 2B/\varepsilon$.
+\end{lemma}
+
+\begin{proof}
+Let $D_k := X_{k + 1} - X_k - \E[X_{k + 1} - X_k \mid \mathcal{G}_k]$ and $M_n := \sum_{k < n} D_k$.
+The $D_k$ are square-integrable martingale differences with $\E[D_k^2] \le K$, so they are orthogonal and $\E[M_n^2] \le K n$.
+Since $R_n = X_n - h_n = h_0 + M_n + \sum_{k < n} \E[X_{k + 1} - X_k \mid \mathcal{G}_k] - h_n \le 2B + M_n - \varepsilon n$, the event $\{R_n \ge 0\}$ is contained in $\{M_n \ge \varepsilon n - 2B\}$, and Chebyshev's inequality gives the bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:criterion}]
+Let $\varepsilon := -\max_w \delta_h(w) > 0$ and $B := \max_w |h(w)|$.
+
+\emph{Oriented percolation.}
+Apply Lemma~\ref{lem:chebyshev} to $\mathcal{G}_k := \cF_k$, the chain of Proposition~\ref{prop:perc-dom} and $h_k := h(W_k)$.
+By the Markov property $\E[X_{k + 1} - X_k \mid \cF_k] = \delta_h(W_k) \le -\varepsilon$, and $|X_{k + 1} - X_k| \le 1 + 2J + 2B$ with $J$ as in Lemma~\ref{lem:perc-step}, whose tail bound gives a uniform bound $K$ on the conditional second moments.
+Hence $\Prob(R_n \ge 0) \to 0$.
+Since $C_n \subset \Gamma(R_n, W_n) \subset (-\infty, R_n]$, the event $\{C_n \cap [0, \infty) \ne \emptyset\}$ is contained in $\{R_n \ge 0\}$.
+By reflection symmetry $\Prob(C_n \cap (-\infty, 0] \ne \emptyset) = \Prob(C_n \cap [0, \infty) \ne \emptyset)$, and so
+\[
+\Prob(C_n \ne \emptyset) \le 2\,\Prob(C_n \cap [0, \infty) \ne \emptyset) \le 2\,\Prob(R_n \ge 0) \to 0 .
+\]
+No independence between the two half-lines is used.
+The survival event is contained in $\{C_n \ne \emptyset\}$ for every $n$, so it has probability $0$.
+
+\emph{Contact process.}
+The process $(R_t, W_t)$ of Proposition~\ref{prop:contact-dom} is a Markov jump process on a countable state space with total jump rates bounded by $\Lambda := \Lambda_L$.
+By uniformization, it has the same law as $(Y_{N_t})_{t \ge 0}$, where $N$ is a Poisson process of rate $\Lambda$ and $Y = (R'_k, W'_k)$ is an independent discrete-time chain that, from $(r, w)$, makes each jump of Proposition~\ref{prop:contact-dom} with probability equal to its rate divided by $\Lambda$ and stays put otherwise.
+For $Y$ and $X'_k := R'_k + h(W'_k)$ we have $\E[X'_{k + 1} - X'_k \mid Y_0, \dots, Y_k] = \delta_h(W'_k)/\Lambda \le -\varepsilon/\Lambda$ and $|X'_{k + 1} - X'_k| \le L + 2B$.
+Lemma~\ref{lem:chebyshev} gives $\Prob(R'_k \ge 0) \le K k / (\varepsilon k/\Lambda - 2B)^2 \to 0$, and therefore
+\[
+\Prob(R_t \ge 0) \le \Prob(N_t < \Lambda t / 2) + \sup_{k \ge \Lambda t / 2} \Prob(R'_k \ge 0) \to 0 \qquad (t \to \infty).
+\]
+The rest of the argument is as in the discrete case, with $\xi^0_t \subset (-\infty, R_t]$ and the symmetry $\xi^0_t \overset{d}{=} -\xi^0_t$.
+\end{proof}
+
+\begin{remark}[Continuous-time martingale]
+\label{rem:martingale}
+Equivalently, with $X_t := R_t + h(W_t)$, the compensated process $M_t := X_t - X_0 - \int_0^t \delta_h(W_s)\, ds$ is a square-integrable martingale whose predictable quadratic variation is $\int_0^t \gamma(W_s)\, ds$, where $\gamma(w)$ is the sum of the rates times the squared jumps of $X$; since $\gamma \le \Lambda_L (L + 2B)^2$, $\E[M_t^2] \le \Lambda_L (L + 2B)^2 t$ and Chebyshev's inequality applies to $\{R_t \ge 0\} \subset \{M_t \ge \varepsilon t - 2B\}$ directly.
+The uniformization above avoids appealing to the general theory.
+\end{remark}
+
+\begin{lemma}[Continuity in the parameter]
+\label{lem:continuity}
+Fix $L$, $h$ and $w \in \cW_L$.
+For the contact process $\lambda \mapsto \delta_h(w)$ is affine on $(0, \infty)$.
+For oriented bond and site percolation $p \mapsto \delta_h(w)$ is continuous on $(0, 1)$.
+\end{lemma}
+
+\begin{proof}
+For the contact process every rate in Proposition~\ref{prop:contact-dom} is $1$ or an integer multiple of $\lambda$, and the jump targets do not depend on $\lambda$.
+For percolation, Lemma~\ref{lem:perc-step} gives, with $a_j$ the extended word,
+\begin{align*}
+\delta_h(w) = {} & \sum_{j = 0}^{L - 1} \Prob(J = j)\bigl(1 - 2j + \E[h(W_1) \mid J = j]\bigr) \\
+& + \Prob(J \ge L)\Bigl(1 - 2L - \frac{2(1 - q(2))}{q(2)} + \tau\Bigr) - h(w),
+\end{align*}
+where $\Prob(J = j) = q(a_{j - 1} + a_j)\prod_{i < j}(1 - q(a_{i - 1} + a_i))$, the conditional law of $W_1$ given $J = j$ is the product of the Bernoulli laws with parameters $q(a_{j + i - 1} + a_{j + i})$, $1 \le i < L$, and $\tau$ is the expectation of $h$ under the word whose entries after the first are independent with parameter $q(2)$; for $j \ge L$ the conditional law of $W_1$ does not depend on $j$, and summing the geometric tail gives the middle term.
+All these quantities are polynomials in $p$, except $1/q(2)$, which is continuous on $(0, 1)$.
+\end{proof}
+
+\begin{corollary}[Strict lower bounds]
+\label{cor:strict}
+If $\max_{w} \delta_h(w) < 0$ at a parameter value $\theta_0$, then the critical value is strictly larger than $\theta_0$.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:continuity} the maximum of the finitely many continuous functions $\theta \mapsto \delta_h(w)$ is continuous, so it is still negative at some $\theta_1 > \theta_0$.
+Theorem~\ref{thm:criterion} gives extinction at $\theta_1$, and Lemma~\ref{lem:monotone} gives that the critical value is at least $\theta_1$.
+\end{proof}
+
+\paragraph{Integer potentials.}
+All three certificates store an integer potential $H$ and a scale $S > 0$, with $h = H/S$.
+In discrete time put $(\cT H)(w) := S\,\E_w[R_1 - R_0] + \E_w[H(W_1)]$; then $\delta_{H/S} = (\cT H - H)/S$, so any integer function $\widehat H \ge \cT H$ with $\widehat H - H < 0$ everywhere certifies $\max_w \delta_{H/S}(w) < 0$.
+For the contact process we evaluate the drift exactly as a rational number with a fixed denominator.
+
+\section{The contact process at \texorpdfstring{$\lambda = 1.59$}{lambda = 1.59}}
+\label{sec:contact}
+
+\subsection{Encoding and transitions}
+
+Take $L = 33$ and $\lambda = a/b$ with $a = 159$, $b = 100$.
+A word $w \in \cW_{33}$ is encoded by $z := \sum_{i = 0}^{31} w_{i + 1} 2^i \in [0, 2^{32})$, so bit $i$ of $z$ records the site $i + 1$ steps behind the tip.
+The \emph{continued word} $\hz$ is the infinite bit sequence with $\hz_i = z_i$ for $i < 32$ and $\hz_i = 1$ for $i \ge 32$, and we put $\hz_{-1} := 1$ for the tip.
+Let $g(z) := 1 + \min\{i \ge 0 : \hz_i = 1\} \in \{1, \dots, 33\}$.
+By Proposition~\ref{prop:contact-dom} the jumps from $z$ are:
+\begin{enumerate}
+\item[(B)] rate $\lambda$, the tip moves by $+1$, and $z \mapsto z_B := (2z + 1) \bmod 2^{32}$;
+\item[(D)] rate $1$, the tip moves by $-g(z)$, and $z \mapsto z_D := \sum_{i = 0}^{31} \hz_{g(z) + i} 2^i$, the continued word shifted by $g(z)$ positions;
+\item[(F$_i$)] for $0 \le i \le 31$, the tip does not move and $z \mapsto z \oplus 2^i$, at rate $1$ if $z_i = 1$ and at rate $\lambda(\hz_{i - 1} + \hz_{i + 1})$ if $z_i = 0$.
+\end{enumerate}
+
+\subsection{The factored potential and the generator numerator}
+
+Split $z = x + 2^{14} y$ with $x \in [0, 2^{14})$ (the \emph{head}, the $14$ sites nearest the tip) and $y \in [0, 2^{18})$ (the \emph{tail}).
+The certificate consists of the integer $D := 5 \cdot 10^{11}$, signed $32$-bit integer matrices $U \in \Z^{2^{14} \times 56}$ and $V \in \Z^{2^{18} \times 56}$, and a signed $64$-bit integer vector $f \in \Z^{2^{14}}$.
+Write $\hU(x) := (U(x), f(x)) \in \Z^{57}$ and $\hV(y) := (V(y), 1) \in \Z^{57}$, where $U(x)$ and $V(y)$ denote rows, and define
+\[
+h(z) := \frac{\hU(x) \cdot \hV(y)}{D} = \frac{U(x) \cdot V(y) + f(x)}{D}.
+\]
+For $t, e \in \{0, 1\}$ define the integer head and tail flip operators
+\begin{align*}
+(A_t \hU)(x) &:= \sum_{i = 0}^{13} \alpha_i(x, t)\bigl(\hU(x \oplus 2^i) - \hU(x)\bigr), &
+\alpha_i(x, t) &:= \begin{cases} b & x_i = 1,\\ a(x_{i - 1} + x_{i + 1}) & x_i = 0, \end{cases}\\
+(B_e \hV)(y) &:= \sum_{j = 0}^{17} \beta_j(y, e)\bigl(\hV(y \oplus 2^j) - \hV(y)\bigr), &
+\beta_j(y, e) &:= \begin{cases} b & y_j = 1,\\ a(y_{j - 1} + y_{j + 1}) & y_j = 0, \end{cases}
+\end{align*}
+with the boundary conventions $x_{-1} := 1$, $x_{14} := t$, $y_{-1} := e$ and $y_{18} := 1$.
+
+\begin{proposition}[Generator numerator]
+\label{prop:contact-identity}
+For $z = x + 2^{14} y$ let $t := y_0$, $e := x_{13}$, $g := g(z)$, $x_B := (2x + 1) \bmod 2^{14}$, $y_B := (2y + e) \bmod 2^{18}$, and $z_D = x_D + 2^{14} y_D$.
+Then $bD\,\delta_h(z) = \cN(z)$, where
+\begin{align*}
+\cN(z) := {} & (a - bg)D + \bigl[(A_t \hU)(x) - (a + b)\hU(x)\bigr] \cdot \hV(y) + \hU(x) \cdot (B_e \hV)(y) \\
+& + a\,\hU(x_B) \cdot \hV(y_B) + b\,\hU(x_D) \cdot \hV(y_D)
+\end{align*}
+is an integer.
+In particular $\delta_h(z) = \cN(z) / (5 \cdot 10^{13})$.
+\end{proposition}
+
+\begin{proof}
+Write $N(z) := D h(z) = \hU(x) \cdot \hV(y)$.
+Multiplying Definition~\ref{def:drift} by $bD$ and using $b\lambda = a$,
+\begin{align*}
+bD\,\delta_h(z) = {} & (a - bg)D + a\bigl(N(z_B) - N(z)\bigr) + b\bigl(N(z_D) - N(z)\bigr) \\
+& + \sum_{i = 0}^{31} b\,\rho_i(z)\bigl(N(z \oplus 2^i) - N(z)\bigr),
+\end{align*}
+where $\rho_i(z)$ is the rate of (F$_i$).
+Since $z_B = 2z + 1 \bmod 2^{32}$, its head is $x_B$ and its tail is $y_B$, the top head bit $e$ moving into the tail.
+For $i < 14$ the flip changes only the head, and its neighbours are bits $i - 1$ and $i + 1$ of $\hz$, that is, $x_{i - 1}$ (the tip if $i = 0$) and $x_{i + 1}$ ($y_0 = t$ if $i = 13$); hence $b\rho_i(z) = \alpha_i(x, t)$ and these terms sum to $(A_t \hU)(x) \cdot \hV(y)$.
+For $i = 14 + j$ the flip changes only the tail, its neighbours are $y_{j - 1}$ ($x_{13} = e$ if $j = 0$) and $y_{j + 1}$ (the filled site if $j = 17$), and $b\rho_i(z) = \beta_j(y, e)$; these terms sum to $\hU(x) \cdot (B_e \hV)(y)$, in which $f$ cancels because the last coordinate of $\hV$ is constant.
+Collecting the two terms $-aN(z) - bN(z)$ gives the stated formula.
+\end{proof}
+
+\subsection{Exhaustive evaluation}
+
+For $x \ge 1$ let $\nu(x)$ be the exponent of the largest power of $2$ dividing $x$.
+
+\begin{lemma}[Block structure]
+\label{lem:blocks}
+Let $1 \le g \le 14$, $e \in \{0, 1\}$ and $0 \le u < 2^g$, and let $X_{g, e} := \{x \in [1, 2^{14}) : \nu(x) = g - 1,\ x_{13} = e\}$ and $Y_{g, u} := \{y \in [0, 2^{18}) : y \equiv u \pmod{2^g}\}$.
+For $x \in X_{g, e}$ and $y \in Y_{g, u}$ we have $g(z) = g$, $t = u \bmod 2$,
+\[
+x_D = \lfloor x / 2^g \rfloor + 2^{14 - g} u, \qquad y_D = \lfloor y / 2^g \rfloor + 2^{18} - 2^{18 - g}.
+\]
+Consequently $\cN(z) = (a - bg)D + P(x) \cdot Q(y)$ on $X_{g, e} \times Y_{g, u}$, where
+\begin{align*}
+P(x) &:= \bigl((A_t \hU)(x) - (a + b)\hU(x),\ \hU(x),\ a\hU(x_B),\ b\hU(x_D)\bigr), \\
+Q(y) &:= \bigl(\hV(y),\ (B_e \hV)(y),\ \hV(y_B),\ \hV(y_D)\bigr)
+\end{align*}
+are integer vectors of length $228$, and $P(x)$ depends only on $x$ and $Q(y)$ only on $y$.
+\end{lemma}
+
+\begin{proof}
+The lowest occupied bit of $\hz$ is bit $g - 1$ of $x$.
+Shifting the continued word by $g$ positions moves the bits $g, \dots, 13$ of $x$ to the bottom of the new head, the low $g$ bits $u$ of $y$ to its top, the bits $g, \dots, 17$ of $y$ to the bottom of the new tail, and $g$ filled ones to its top.
+\end{proof}
+
+The verifier \texttt{contact\_verify.py} uses Lemma~\ref{lem:blocks} for $g \le 6$: the $\sum_{g = 1}^{6} 2^{g + 1} = 252$ blocks cover the $16{,}128$ heads with $\nu(x) \le 5$ against all tails, and the maximum of $\cN$ over each block is the maximum entry of an exact signed integer matrix product (\texttt{dotmax.cpp}).
+The remaining $256$ heads, $x = 0$ and the $255$ heads with $\nu(x) \ge 6$, are evaluated for all tails directly from the continued word, which covers retreats $g$ between $7$ and $33$.
+The verifier checks that it has evaluated exactly $2^{32}$ states.
+
+\paragraph{Integer range.}
+Before the evaluation the verifier checks two a priori bounds.
+First, the largest absolute entry of $\hU$ and $\hV$, multiplied by twice the total rate numerator $32 \cdot 2a + a + b = 10{,}435$, is below $2^{62}$, so the flip operators are computed without overflow.
+Second, with $\bar\alpha_k$, $\bar\beta_k$, $\bar\ell_k$, $\bar\eta_k$ the column-wise maxima of $|\hU|$, $|\hV|$, $|A_t\hU - (a + b)\hU|$ (over $t$) and $|B_e\hV|$ (over $e$),
+\[
+\sum_{k = 1}^{57}\bigl(\bar\ell_k\bar\beta_k + \bar\alpha_k\bar\eta_k + (a + b)\bar\alpha_k\bar\beta_k\bigr) + (33b + a)D < 2^{62}.
+\]
+By the triangle inequality every partial sum in the evaluation of $\cN$ is then smaller than $2^{62}$ in absolute value, so signed $64$-bit arithmetic is exact.
+
+\begin{proposition}
+\label{prop:contact-result}
+For the certificate \texttt{contact.npz} of Section~\ref{sec:reproducibility},
+\[
+\max_{0 \le z < 2^{32}} \cN(z) = -66{,}133{,}412{,}266,
+\qquad\text{so}\qquad
+\max_z \delta_h(z) = -\frac{66{,}133{,}412{,}266}{5 \cdot 10^{13}} \approx -1.3227 \cdot 10^{-3}.
+\]
+\end{proposition}
+
+The independent verifier of Section~\ref{sec:audit} obtains the same maximum and locates it at $z = 2{,}148{,}073{,}472$, that is, $x = 0$ and $y = 131{,}108$: within the window, the occupied sites behind the tip are at distances $17$, $20$ and $32$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(a)]
+By Proposition~\ref{prop:contact-result}, $\max_z \delta_h(z) < 0$ at $\lambda = 159/100$, and Corollary~\ref{cor:strict} gives $\lambda_c > 159/100$.
+\end{proof}
+
+\subsection{How the witness was found}
+\label{sec:contact-search}
+
+None of the following enters the proof.
+Floating-point Poisson potentials for smaller windows supplied a low-dimensional basis of functions of the tail.
+Interpolation at $56$ selected tails and a collocation equation on all heads produced the product $U(x) \cdot V(y)$, which still had positive drift at some tails not used in the fit.
+A correction $f$ that depends only on the head adds to the drift at $z$ a quantity that depends on the tail only through its lowest bit and through the head reached after the retreat (D).
+For each such profile we took the maximum residual of the uncorrected product over all compatible tails, and a policy iteration on the resulting finite maximum of affine functions produced $f$.
+The two factors and $f$ were then rounded to integers, and the identity of Proposition~\ref{prop:contact-identity} was checked directly.
+The correction is necessary: at the state $z = 163{,}840$ the factors without $f$ give the numerator $+11{,}547{,}329{,}159$, and with $f$ the numerator is $-512{,}414{,}147{,}383$ (denominator $5 \cdot 10^{13}$ in both cases); an exhaustive independent run with $f \equiv 0$ gives the maximum numerator $+872{,}354{,}419{,}521$.
+
+Truncating the window adaptively did not help at this parameter.
+With floating-point Poisson potentials at $\lambda = 1.59$, the corrected drift was about $+0.06566$ for the fixed window of $18$ sites ($131{,}072$ states), about $+0.13127$ for the prefix tree that stops at the seventh occupied site or at length $21$ ($60{,}460$ states), and about $+0.08953$ for the tree that stops at the ninth occupied site or at length $22$ ($401{,}930$ states).
+These exploratory numbers motivated keeping the full window of $33$ sites.
+
+\section{Oriented bond percolation at \texorpdfstring{$p = 5247/8192$}{p = 5247/8192}}
+\label{sec:bond}
+
+\subsection{Encoding and the exact one-step operator}
+
+Take $L = 32$, $S := 10^6$ and $p = 5247/8192$.
+Then $q(1) = Q_1 / 2^{26}$ and $q(2) = Q_2 / 2^{26}$ with $Q_1 = 5247 \cdot 8192 = 42{,}983{,}424$ and $Q_2 = 5247 \cdot 11{,}137 = 58{,}435{,}839$.
+A word is encoded by $s := \sum_{k = 0}^{30} w_{k + 1} 2^k \in [0, 2^{31})$, and $a_j$ is the extended word of Lemma~\ref{lem:perc-step}.
+For $H : [0, 2^{31}) \to \Z$ let $(\cT H)(s) := S\,\E_s[1 - 2J] + \E_s[H(s')]$, where $s'$ encodes $W_1$.
+
+\begin{lemma}[Exact recursion]
+\label{lem:bond-recursion}
+\begin{enumerate}
+\item[(a)] For $v \in \{0, 1\}^{32}$ let $T(v) := \E\bigl[H\bigl(\sum_{i = 1}^{31} c_i 2^{i - 1}\bigr)\bigr]$, where the $c_i$ are independent with $\Prob(c_i = 1) = q(v_{i - 1} + v_i)$.
+Put $V_0(v_0; c_1, \dots, c_{31}) := H(\sum_i c_i 2^{i - 1})$ and, for $0 \le j \le 30$,
+\begin{align*}
+V_{j + 1}(v_0, \dots, v_{j + 1}; c_{j + 2}, \dots) := {} & (1 - q_j)\, V_j(v_0, \dots, v_j; 0, c_{j + 2}, \dots) \\
+& + q_j\, V_j(v_0, \dots, v_j; 1, c_{j + 2}, \dots),
+\end{align*}
+with $q_j := q(v_j + v_{j + 1})$.
+Then $V_{31} = T$.
+\item[(b)] For $i = (i_0, \dots, i_{32}) \in \{0, 1\}^{33}$, extended by $i_k := 1$ for $k > 32$, consider independent trials $k = 0, 1, \dots$ with success probabilities $q(i_k + i_{k + 1})$, let $J'$ be the first success, and let $F(i) := \E[-2S J' + T(i_{J' + 1}, \dots, i_{J' + 32})]$.
+Then
+\[
+F(i) = q(i_0 + i_1)\, T(i_1, \dots, i_{32}) + \bigl(1 - q(i_0 + i_1)\bigr)\bigl(F(i_1, \dots, i_{32}, 1) - 2S\bigr)
+\]
+for $i \ne (1, \dots, 1)$, and $F(1, \dots, 1) = T(1, \dots, 1) - 2S(1 - q(2))/q(2)$.
+\item[(c)] $(\cT H)(s) = S + F(0, 1, s_0, s_1, \dots, s_{30})$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) is Fubini's theorem applied to the independent $c_i$, conditioning on one child at a time; at step $j$ the child $c_{j + 1}$ is replaced by its second parent $v_{j + 1}$.
+(b) conditions on the first trial; after a failure the remaining trials are those of the shifted string, whose new last entry is a filled site.
+For the all-ones string every trial has probability $q(2)$, the continuation value is always $T(1, \dots, 1)$, and $\E J' = (1 - q(2))/q(2)$.
+(c) By Lemma~\ref{lem:perc-step}, destination $k$ has parents $a_{k - 1}$ and $a_k$, which are entries $k$ and $k + 1$ of $i := (a_{-1}, a_0, a_1, \dots, a_{31}) = (0, 1, s_0, \dots, s_{30})$; given $J$, the children $c_{J + 1}, \dots, c_{J + 31}$ that form $s'$ have the parents listed by $(i_{J + 1}, \dots, i_{J + 32})$, and $S\,\E[1 - 2J] = S - 2S\,\E J$.
+\end{proof}
+
+Read as an integer with bit $k$ equal to $i_k$, the string $(i_1, \dots, i_{32}, 1)$ is $\lfloor i/2 \rfloor + 2^{32} > i$ unless $i = 2^{33} - 1$, so $F$ can be computed in decreasing order of $i$.
+
+\subsection{The integer upper transfer}
+
+For integers $\ell, u$ and $Q \in \{0, Q_1, Q_2\}$ let
+\[
+m_Q(\ell, u) := \ell + \Bigl\lceil \frac{Q(u - \ell)}{2^{26}} \Bigr\rceil = \Bigl\lceil \frac{(2^{26} - Q)\ell + Q u}{2^{26}} \Bigr\rceil .
+\]
+Let $\widehat{\cT} H$ be obtained by computing the recursions of Lemma~\ref{lem:bond-recursion} with every average $(1 - q)\ell + q u$ replaced by $m_Q(\ell, u)$ and the terminal correction $-2S(1 - q(2))/q(2)$ replaced by $\lceil -2S(2^{26} - Q_2)/Q_2 \rceil$.
+
+\begin{lemma}
+\label{lem:bond-upper}
+For every $H$, $\widehat{\cT} H \ge \cT H$ pointwise.
+If $\max|H| + (2L + 10)S \le 2 \cdot 10^9$, every intermediate value lies in the signed $32$-bit range and every product $Q(u - \ell)$ in the signed $64$-bit range.
+\end{lemma}
+
+\begin{proof}
+$m_Q(\ell, u) \ge (1 - Q/2^{26})\ell + (Q/2^{26})u$, and $m_Q$ is nondecreasing in both arguments because $0 \le Q \le 2^{26}$.
+By induction over $j$ in (a) and over decreasing $i$ in (b), every computed integer is at least the corresponding exact value.
+For the ranges: every $V_j$ lies in $[\min H, \max H]$; the terminal value lies within $S$ of the values of $V_{31}$; and each of the at most $33$ shifts that lead from a string to the all-ones string subtracts at most $2S$.
+Hence all values lie in $[\min H - (2L + 3)S, \max H + S]$, and $|Q(u - \ell)| < 2^{26} \cdot 2^{32}$.
+\end{proof}
+
+The verifier \texttt{bond\_verify.cpp} checks the hypothesis of the range statement before each pass.
+To save memory it stores $\widehat F$ only for the $2^{29}$ strings whose last four entries equal $1$, and for each state it performs the first four conditionings of (b) directly; this changes the memory use only.
+A full pass holds the $2^{32}$ values $V_j$, the $2^{31}$ values of $H$ and the $2^{29}$ stored values of $\widehat F$ in $32$-bit integers, about $26$~GiB, and the integer potential is read from an $8$~GiB file.
+
+\subsection{Refinement and the certificate}
+
+The certificate \texttt{bond.npz} consists of signed $32$-bit integer matrices $U \in \Z^{8192 \times 48}$ and $V \in \Z^{262144 \times 48}$, obtained by collocation from thinner windows.
+For $s = x + 2^{13} y$ put
+\[
+H_0(s) := \Bigl\lfloor \frac{U(x) \cdot V(y)}{10^4} \Bigr\rfloor, \qquad H_{k + 1} := \widehat{\cT} H_k .
+\]
+The verifier reports
+\[
+\max_s (H_1 - H_0)(s) = 3926, \qquad \max_s (H_2 - H_1)(s) = 594, \qquad \max_s (H_3 - H_2)(s) = -112 .
+\]
+The first two maxima are positive: the factored potential $H_0$ alone does not certify the bound, and neither does $H_1$.
+
+\begin{proposition}
+\label{prop:bond-result}
+With $h := H_2 / S$, $\delta_h(s) \le -112/10^6$ for every $s \in [0, 2^{31})$.
+\end{proposition}
+
+\begin{proof}
+$\delta_h = (\cT H_2 - H_2)/S \le (\widehat{\cT} H_2 - H_2)/S = (H_3 - H_2)/S \le -112/10^6$ by Lemma~\ref{lem:bond-upper}.
+The first two passes enter only through the definition of the integer function $H_2$; their accuracy is irrelevant.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(b)]
+Proposition~\ref{prop:bond-result} and Corollary~\ref{cor:strict} give $\pbond > 5247/8192$.
+\end{proof}
+
+\section{Oriented site percolation at \texorpdfstring{$p = 1751/2500$}{p = 1751/2500}}
+\label{sec:site}
+
+\subsection{Availability masks}
+
+Take $L = 31$, $S := 10^9$ and $p = 1751/2500$.
+For a word $w \in \cW_{31}$, with extended entries $a_j$ as in Lemma~\ref{lem:perc-step}, the \emph{availability mask} is $m(w) := (m_0, \dots, m_{30})$ with $m_j := a_{j - 1} \lor a_j$.
+Destination $j$ can become occupied exactly when $m_j = 1$, and $m_j = 1$ for $j \ge 31$.
+
+\begin{lemma}[Exact quotient]
+\label{lem:site-quotient}
+In site percolation the conditional law of $(R_{n + 1} - R_n, m(W_{n + 1}))$ given $\cF_n$ depends only on $m(W_n)$.
+Hence, if $h = \bar h \circ m$, then $\delta_h(w)$ depends only on $m(w)$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:perc-step}, $c_j = m_j X_j$ with independent Bernoulli$(p)$ variables $X_j$.
+The displacement $1 - 2J$ and the new word $(c_J, \dots, c_{J + 30})$ are functions of $(m_j X_j)_{j \ge 0}$, and so is the new mask $m'_0 = 1$, $m'_i = c_{J + i - 1} \lor c_{J + i}$ for $1 \le i \le 30$.
+The law of $(m_j X_j)_j$ depends only on $(m_j)_j$, hence only on $m(W_n)$, jointly for the displacement and the new mask.
+\end{proof}
+
+\begin{lemma}[Characterization of the masks]
+\label{lem:site-masks}
+The image $\cM_L := m(\cW_L)$ is the set of $u \in \{0, 1\}^L$ with $u_0 = u_1 = 1$ such that $(u_{i - 1}, u_i, u_{i + 1}) \ne (0, 1, 0)$ for $1 \le i \le L - 2$.
+For $u \in \cM_L$, with $u_L := 1$, the word $a_j := u_j \land u_{j + 1}$, $0 \le j < L$, satisfies $m(a) = u$.
+\end{lemma}
+
+\begin{proof}
+$u_0 = a_{-1} \lor a_0 = 1$ and $u_1 \ge a_0 = 1$.
+If $u_{i - 1} = u_{i + 1} = 0$ then $a_{i - 1} = 0$ (from $u_{i - 1}$) and $a_i = 0$ (from $u_{i + 1}$), so $u_i = 0$; this excludes the factor $010$.
+Conversely, let $u \in \cM_L$ and define $a$ as stated; then $a_0 = u_0 \land u_1 = 1$, so $a$ is a word, and its extension satisfies $a_j = 1 = u_j \land u_{j + 1}$ for $j \ge L$ if we also put $u_j := 1$ for $j > L$.
+For $j = 0$, $a_{-1} \lor a_0 = 1 = u_0$.
+For $1 \le j \le L - 1$, $a_{j - 1} \lor a_j = u_j \land (u_{j - 1} \lor u_{j + 1})$, which equals $u_j$ because $u_j = 1$ forces $u_{j - 1} \lor u_{j + 1} = 1$ (for $j = L - 1$ since $u_L = 1$, otherwise since $010$ is excluded).
+\end{proof}
+
+\begin{lemma}[Counting]
+\label{lem:site-count}
+$|\cM_L| = \kappa_{L - 2}$, where $\kappa_n$ is the number of binary words of length $n$ without the factor $010$.
+These numbers satisfy $\kappa_0, \kappa_1, \kappa_2 = 1, 2, 4$ and $\kappa_n = 2\kappa_{n - 1} - \kappa_{n - 2} + \kappa_{n - 3}$ for $n \ge 3$, so $|\cM_{31}| = \kappa_{29} = 15{,}346{,}786$, compared with $|\cW_{31}| = 2^{30} = 1{,}073{,}741{,}824$.
+The growth rate of $\kappa_n$ is the largest root $r_* \approx 1.75488$ of $r(r - 1)^2 - 1$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:site-masks}, $\cM_L$ is described by forbidden factors. A factor $010$ starts with $0$, so it cannot start at $u_0 = 1$ or at $u_1 = 1$; the condition therefore only constrains $u_2 \cdots u_{L - 1}$, which is an arbitrary $010$-free word of length $L - 2$.
+A word avoids $010$ exactly when the automaton that remembers the longest suffix that is a proper prefix of $010$ (the empty word, $0$ or $01$) never reads $0$ in the state $01$.
+Its transition matrix, in the order $(\emptyset, 0, 01)$, has rows $(1, 1, 0)$, $(0, 1, 1)$, $(1, 0, 0)$ and characteristic polynomial $r(r - 1)^2 - 1 = r^3 - 2r^2 + r - 1$, which gives the recurrence by the Cayley--Hamilton theorem and the growth rate by Perron--Frobenius theory.
+\end{proof}
+
+\begin{remark}
+The root $r_*$ is the square of the plastic number $\rho \approx 1.32472$, the real root of $\rho^3 = \rho + 1$: indeed $\rho^2 - 1 = 1/\rho$, so $\rho^2(\rho^2 - 1)^2 = 1$.
+From the all-occupied word every word has positive probability after one step, so the reduction from $2^{30}$ words to $15{,}346{,}786$ classes comes from the exact quotient of Lemma~\ref{lem:site-quotient}, not from discarding unreachable words.
+\end{remark}
+
+\subsection{The backward thinning transfer}
+
+For $H : \cM_{31} \to \Z$ let $(\cT H)(u) := S\,\E_u[1 - 2J] + \E_u[H(m(W_1))]$.
+Let $\Sigma_n$ be the set of $010$-free words of length $n$; every contiguous block of the sequence $(m_j)_{j \ge 0}$ lies in some $\Sigma_n$, because the whole sequence avoids $010$ (the appended ones cannot complete a factor $010$).
+After the first success, the children $c_{J + 1}, c_{J + 2}, \dots$ are generated one at a time.
+For $1 \le k \le 31$, a \emph{prefix state} $(\pi, c)$ consists of the first $k$ entries $\pi$ of the new mask and the last generated child $c = c_{J + k - 1}$; a \emph{suffix} $\sigma \in \Sigma_{31 - k}$ lists the availability of the destinations $J + k, \dots, J + 30$.
+Define $Z_{31}(\pi, c; \emptyset) := H(\pi)$ and, for $k = 30, \dots, 1$,
+\[
+Z_k(\pi, c; \sigma) :=
+\begin{cases}
+(1 - p)\, Z_{k + 1}(\pi c, 0; \sigma') + p\, Z_{k + 1}(\pi 1, 1; \sigma') & \sigma_0 = 1,\\
+Z_{k + 1}(\pi c, 0; \sigma') & \sigma_0 = 0,
+\end{cases}
+\]
+where $\sigma'$ is $\sigma$ without its first entry and $\pi b$ appends the bit $b$; the new entry of the mask is $c \lor c_{J + k}$.
+Then $T(\sigma) := Z_1((1), 1; \sigma)$ is the expected value of $H$ at the new mask, given a success at $J$ and availability $\sigma \in \Sigma_{30}$ of the next $30$ destinations.
+For the scan for the first success, let $\mathrm{sh}(u) := (u_1, \dots, u_{30}, 1)$ for $u \in \Sigma_{31}$, and
+\[
+E(u) :=
+\begin{cases}
+p\, T(u_1, \dots, u_{30}) + (1 - p)\bigl(E(\mathrm{sh}(u)) - 2S\bigr) & u_0 = 1,\ u \ne (1, \dots, 1),\\
+E(\mathrm{sh}(u)) - 2S & u_0 = 0,
+\end{cases}
+\]
+and $E(1, \dots, 1) := T(1, \dots, 1) - 2S(1 - p)/p$.
+
+\begin{lemma}
+\label{lem:site-transfer}
+\begin{enumerate}
+\item[(a)] $\mathrm{sh}$ maps $\Sigma_{31}$ into itself, and, reading $u$ as $\sum_j u_j 2^j$, $\mathrm{sh}(u) > u$ unless $u = (1, \dots, 1)$; so the recursion for $E$ is well founded.
+\item[(b)] $(\cT H)(u) = S + E(u)$ for every $u \in \cM_{31}$.
+\item[(c)] Replacing every average $(1 - p)\ell + p u$ by $\lceil (749\ell + 1751 u)/2500 \rceil$ and the terminal correction by $\lceil -2S \cdot 749/1751 \rceil$ gives integers $\widehat{\cT} H \ge \cT H$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Appending $1$ cannot create the factor $010$.
+Numerically $\mathrm{sh}(u) = \lfloor u/2 \rfloor + 2^{30}$, which exceeds $u$ unless $u = 2^{31} - 1$.
+(b) The scan conditions on the destinations $J = 0, 1, \dots$ in order: a disabled destination fails surely, an enabled one succeeds with probability $p$, and every failure moves the prospective tip two lattice units to the left; the all-ones tail gives the geometric term.
+Given the success, the recursion for $Z_k$ conditions on one child at a time, exactly as in Lemma~\ref{lem:bond-recursion}(a), and the new mask entries are $m'_k = c_{J + k - 1} \lor c_{J + k}$ by Lemma~\ref{lem:site-quotient}.
+(c) is proved like Lemma~\ref{lem:bond-upper}.
+\end{proof}
+
+At the cut after $k$ generated children there are $O(r_*^k)$ prefix states and $\kappa_{31 - k} = O(r_*^{31 - k})$ suffixes, so each level of the recursion has $O(r_*^{31})$ entries and the whole transfer takes $O(L\, r_*^L)$ operations once the tables are indexed.
+The verifier \texttt{site\_transfer.cpp} implements this recursion with signed $64$-bit values and $128$-bit products, and \texttt{site\_verify.py} refuses inputs with $\max|H| + (2L + 4 + \lfloor 2 \cdot 2500/1751 \rfloor)S \ge 2^{61}$.
+
+\subsection{The certificate}
+
+The masks are enumerated in increasing order of $u = \sum_j u_j 2^j$.
+Over $\cM_{31}$ the low part $u \bmod 2^{15}$ takes $1897$ values and the high part $\lfloor u / 2^{15} \rfloor$ takes $10{,}252$ values.
+The certificate \texttt{site.npz} stores signed $32$-bit matrices $P \in \Z^{1897 \times 100}$ and $Q \in \Z^{10252 \times 100}$, indexed by these values in increasing order, and the potential is
+\[
+H(u) := \Bigl\lfloor \frac{P(u \bmod 2^{15}) \cdot Q(\lfloor u/2^{15} \rfloor)}{10^5} \Bigr\rfloor .
+\]
+
+\begin{proposition}
+\label{prop:site-result}
+$\max_{u \in \cM_{31}} \bigl(\widehat{\cT} H - H\bigr)(u) = -61{,}266$.
+Hence, with $h := (H/S) \circ m$, $\delta_h(w) \le -61{,}266/10^9$ for every $w \in \cW_{31}$.
+\end{proposition}
+
+\begin{proof}
+The first statement is the output of \texttt{site\_verify.py}.
+The second follows from Lemma~\ref{lem:site-transfer} and Lemma~\ref{lem:site-quotient}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(c)]
+Proposition~\ref{prop:site-result} and Corollary~\ref{cor:strict} give $\psite > 1751/2500$.
+\end{proof}
+
+\section{Independent verification, calibration and controls}
+\label{sec:audit}
+
+\subsection{Clean-room verifiers}
+
+Separate verifiers were written from a specification of the models, the certificate formats and the inequalities to be checked, without access to the production code.
+Table~\ref{tab:audit} compares their results with those of the primary verifiers.
+
+\begin{table}[!htb]
+\centering
+\small
+\caption{Largest certified drift for each certificate. The primary and the independent verifiers use different rounding resolutions for bond and site percolation, so their bounds differ slightly; both are strictly negative.}
+\label{tab:audit}
+\begin{tabular}{@{}lrll@{}}
+\toprule
+Model & States & Primary verifier & Independent verifier \\
+\midrule
+Contact & $4{,}294{,}967{,}296$ & $-66{,}133{,}412{,}266 / (5 \cdot 10^{13})$ & $-66{,}133{,}412{,}266 / (5 \cdot 10^{13})$ \\
+Bond & $2{,}147{,}483{,}648$ & $\le -112 / 10^{6}$ & $\le -119 / 10^{6}$ \\
+Site & $15{,}346{,}786$ & $\le -61{,}266 / 10^{9}$ & $\le -501{,}987{,}096 / (8.192 \cdot 10^{12})$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Contact.}
+The independent verifier splits $\hU$ and $\hV$ into balanced base-$2^{23}$ digits stored as binary64 numbers.
+For each pair of digit tables it checks with Python integers that the sum over the $224$ product columns of the maximal absolute row digit times the maximal absolute column digit is below $2^{52}$, so every product and partial sum of the floating-point kernel is an exactly representable integer, whatever the summation order.
+It groups all nonzero heads by retreat distance, combines the digit products in signed $128$-bit integers after checking that the total is below $2^{125}$, evaluates the $2^{18}$ states with $x = 0$ directly in $128$-bit arithmetic, marks every state in a $2^{32}$-bit coverage map that must end full with no state visited twice, and recomputes $2{,}108$ fixed-seed states three ways (from the tiled run, from a direct listing of contact-process events, and in Python integers).
+
+\paragraph{Bond.}
+The independent verifier expands both factors itself and compares $4{,}106$ entries of $H_0$ with Python integer dot products.
+It shifts and scales $H$ by $2^f$ so that all values stay within $\pm(2^{30} - 1)$, which gives six additional fractional bits at full size, rounds every conditional expectation upward, and returns $\lceil A / 2^f \rceil$ plus the shift.
+Because it rounds more finely, its refined potentials differ from $H_1$ and $H_2$ after the first pass; it proves the inequality for its own corrected potential, with successive maxima $3921$, $587$ and $-119$ in units of $10^{-6}$.
+
+\paragraph{Site.}
+The independent verifier constructs the masks both as images of words and from the forbidden-factor criterion and checks that the two sets coincide, ranks the suffixes combinatorially within the $010$-free language, and works in fixed point with denominator $10^9 \cdot 2^{13}$, rounding upward.
+Its worst row is the mask $u = 2{,}003{,}230{,}175$.
+
+\subsection{Small windows}
+
+The generic verifier \texttt{independent/prefix.py} computes drifts in exact rational arithmetic for the windows of Section~\ref{sec:domination} and for prefix trees that stop reading after a prescribed number of occupied sites.
+Its self-test compares the contact generator with an explicit simulation of site sets, the percolation transition law with an enumeration of all graphical variables for small windows, and the drift with the stationary-law identity below.
+At small windows the same method recovers the earlier bounds:
+\begin{itemize}
+\item contact process, $L = 18$ ($131{,}072$ states), $\lambda = 7759/5000 = 1.5518$: negative drift in every state, with maximum about $-5.32 \cdot 10^{-3}$;
+\item bond percolation, $L = 10$ ($512$ states), $p = 1979/3125 = 0.63328$: negative drift in every state, with maximum about $-2.68 \cdot 10^{-6}$.
+\end{itemize}
+The window $L = 10$ corresponds to the index $i = 9$ of Belitsky and Ritchie~\cite{belitsky2006}.
+The following lemma shows that this window cannot certify a larger value.
+
+\begin{lemma}[Obstruction]
+\label{lem:obstruction}
+Fix a model, a parameter and a window $L$.
+If some $h$ satisfies $\delta_h(w) > 0$ for all $w \in \cW_L$, then no $h'$ satisfies $\delta_{h'}(w) < 0$ for all $w$.
+\end{lemma}
+
+\begin{proof}
+The word chain has finitely many states and therefore a stationary law $\pi$.
+For every potential $h'$, stationarity gives $\sum_w \pi(w)\,\delta_{h'}(w) = \sum_w \pi(w)\,\E_w[R_1 - R_0]$ in discrete time, and the analogous identity with the rates in continuous time.
+The right-hand side does not depend on $h'$, and for $h' = h$ it is positive.
+Hence $\delta_{h'}$ is positive at some word, for every $h'$.
+\end{proof}
+
+For bond percolation with $L = 10$ and $p = 63329/100000 = 0.63329$, the control potential \texttt{bond-negative.txt.gz} has positive drift in every one of the $512$ states, with minimum about $+5.47 \cdot 10^{-6}$; by Lemma~\ref{lem:obstruction} no potential certifies $0.63329$ with this window.
+Such a control concerns only the finite chain; it says nothing about survival of the percolation process.
+
+\subsection{Negative controls}
+
+Each full-size verifier rejects altered inputs.
+\begin{itemize}
+\item Contact: with $f \equiv 0$ the independent verifier finds the positive maximum numerator $+872{,}354{,}419{,}521$ and rejects; at $z = 163{,}840$ the script \texttt{controls/contact\_head.py} computes the two numerators of Section~\ref{sec:contact-search} by direct event enumeration.
+\item Bond: starting from the zero potential, the three-pass test fails with maxima $174{,}294$, $130{,}236$ and $107{,}422$; at $p = 5300/8192$ the original factors fail after three passes, with maximum $156{,}793$ (units of $10^{-6}$).
+The bond self-test passes $224$ small exact-rational cases and detects each of five deliberately broken builds.
+\item Site: subtracting $10^9$, one full unit of $h$, from the potential at the worst mask $2{,}003{,}230{,}175$ makes the independent verifier report the positive maximum $+8{,}191{,}471{,}339{,}526 / (8.192 \cdot 10^{12})$ and reject.
+The site self-test passes $222$ checks and detects each of $14$ code mutants.
+\end{itemize}
+
+\section{Reproducibility and trust boundary}
+\label{sec:reproducibility}
+
+\subsection{Files}
+
+The certificates, verifiers and controls are in the public repository \url{https://github.com/tomato414941/truth-mines}, directory \nolinkurl{experiments/oriented-percolation-contact-bounds}, at the commit
+\begin{center}
+\texttt{0a3982b742a45f411e620e2111b2dc11e8a229ff}.
+\end{center}
+The ancillary files of this paper contain the verification programs, the small-window controls and \texttt{site.npz}, in the same directory layout.
+The certificates \texttt{contact.npz} and \texttt{bond.npz} exceed the size limit for ancillary files and are available from the repository at the commit above; to run the contact and bond checks from the ancillary files, place them in the subdirectory \texttt{certificates}.
+Table~\ref{tab:digests} gives the SHA-256 digests of the three certificates.
+
+\begin{table}[!htb]
+\centering
+\footnotesize
+\caption{Certificate files.}
+\label{tab:digests}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+File & Bytes & SHA-256 \\
+\midrule
+\texttt{certificates/contact.npz} & $50{,}125{,}070$ & \texttt{dfa2894c8408a356701393a917b66ccdf75002d9d5952a62a49a363bbe92ee39} \\
+\texttt{certificates/bond.npz} & $34{,}856{,}399$ & \texttt{d5c55ab1f12c500d741e70ded2fc4194f9a4dcab86a087b0b632672f4c3adb18} \\
+\texttt{certificates/site.npz} & $2{,}989{,}014$ & \texttt{c04e83f06b6922effd2060a7eafcbffb2167c9f09a5f7e81e384e9eb1b7dd479} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Commands}
+
+The checks need Python~3 with NumPy and a C++ compiler with OpenMP, $128$-bit integers and C++20.
+From the experiment directory, the primary verifiers are run by
+{\small
+\begin{verbatim}
+g++ -O3 -std=c++20 -march=native -fopenmp -shared -fPIC dotmax.cpp -o dotmax.so
+python3 contact_verify.py certificates/contact.npz
+
+g++ -O3 -std=c++20 -march=native -fopenmp bond_verify.cpp -o bond_verify
+python3 certificate.py bond certificates/bond.npz bond.i32
+./bond_verify 32 bond.i32 3
+
+g++ -O3 -std=c++20 -fopenmp -shared -fPIC site_transfer.cpp -o site_transfer.so
+python3 certificate.py site certificates/site.npz site.txt
+python3 site_verify.py 31 1751 2500 site.txt
+\end{verbatim}
+}
+\noindent and the independent verifiers by
+{\small
+\begin{verbatim}
+python3 independent/contact/verify.py certificates/contact.npz --threads 8
+g++ -O3 -std=c++20 -march=native -fopenmp \
+    independent/bond/bond_edge_verify.cpp -o bond_independent
+python3 independent/bond/npz_to_raw.py certificates/bond.npz bond-factors
+./bond_independent --u bond-factors/U.i32 --v bond-factors/V.i32 \
+    --hsample bond-factors/hsample.txt --steps 3 --threads 8
+python3 independent/site/verify_site_drift.py --L 31 --p 1751/2500 --cert site.txt
+\end{verbatim}
+}
+\noindent Each program exits with status $0$ exactly when the inequality holds.
+The small-window checks of Section~\ref{sec:audit} run in seconds:
+{\small
+\begin{verbatim}
+python3 independent/prefix.py selftest
+gzip -dc controls/contact-fixed.txt.gz > contact-small.txt
+python3 independent/prefix.py contact --L 18 --param 7759/5000 --pot contact-small.txt
+gzip -dc controls/bond-fixed.txt.gz > bond-small.txt
+python3 independent/prefix.py bond --L 10 --param 1979/3125 --pot bond-small.txt
+gzip -dc controls/bond-negative.txt.gz > bond-control.txt
+python3 independent/prefix.py bond --L 10 --param 63329/100000 \
+    --pot bond-control.txt --control
+python3 controls/contact_head.py
+\end{verbatim}
+}
+\noindent The last command reads \texttt{certificates/contact.npz}.
+The full bond check needs about $26$~GiB of memory and an $8$~GiB temporary file; the three full checks can be run separately on a machine with less memory.
+
+\subsection{Trust boundary}
+
+\begin{enumerate}
+\item \emph{Analytic part.} The domination (Propositions~\ref{prop:perc-dom} and~\ref{prop:contact-dom}), the extinction criterion (Theorem~\ref{thm:criterion}), the strict inequality (Corollary~\ref{cor:strict}), the generator identity (Proposition~\ref{prop:contact-identity}), the recursions and rounding lemmas (Lemmas~\ref{lem:bond-recursion}, \ref{lem:bond-upper} and~\ref{lem:site-transfer}) and the exact quotient (Lemmas~\ref{lem:site-quotient}--\ref{lem:site-count}) are proved in this paper.
+The monotonicity and the graphical construction (Section~\ref{sec:graphical}) are standard.
+\item \emph{Computation.} Propositions~\ref{prop:contact-result}, \ref{prop:bond-result} and~\ref{prop:site-result} rest on the verifiers above and on the compilers, NumPy and the hardware that run them.
+All decisions use signed integer arithmetic; the only floating-point arithmetic is in the independent contact verifier, under the exactness bounds described in Section~\ref{sec:audit}.
+The certificate construction (Section~\ref{sec:contact-search} and the collocation fits) needs no trust.
+\item \emph{Independent replay.} Clean-room verifiers with different encodings, orders of evaluation and rounding resolutions reproduce all three inequalities (Table~\ref{tab:audit}), and the negative controls of Section~\ref{sec:audit} show that they reject altered certificates.
+\item \emph{Formalization.} The proof is computer-assisted with exact integer certificates. It is not formalized in Lean or another interactive theorem prover.
+\end{enumerate}
+
+\subsection{AI assistance disclosure}
+
+In accordance with Hexagon's transparency norms, we record the role of AI tools in this work.
+The human contributor directed the research program, approved the release scope, and takes responsibility for the submission.
+An orchestrating agent running Gemini~4 Neon set the targets and coordinated the work.
+A coding and reasoning agent running the model \texttt{gpt-6.2-astra} through the Codex command-line interface developed the right-edge argument, the three certificate constructions, the production verifiers and the certificates, and compiled the prior-work survey.
+Separate Claude Opus~5.5 sessions wrote the clean-room verifiers of Section~\ref{sec:audit} without access to the production code, reviewed the argument, and drafted this manuscript.
+No independent human peer review has been performed yet.
+The numerical claims on which Theorem~\ref{thm:main} rests are checked by the deterministic programs listed above; the exploratory floating-point drifts of Section~\ref{sec:contact-search} are not part of the proof.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
