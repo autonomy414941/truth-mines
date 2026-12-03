@@ -222,8 +222,8 @@
     }
   ],
   "datacite_feed": {
-    "checked_at": "2026-12-03T14:21:13Z",
-    "covered_until": "2026-12-03T14:20:31Z",
+    "checked_at": "2026-12-03T16:07:09Z",
+    "covered_until": "2026-12-03T16:05:55Z",
     "error": "",
     "matched_dois": [
       "10.5281/zenodo.23605770",
@@ -337,6 +337,7 @@
       "10.5281/zenodo.24770107",
       "10.5281/zenodo.24770772",
       "10.5281/zenodo.24772198",
+      "10.5281/zenodo.24772730",
       "10.5281/zenodo.24772855",
       "10.5281/zenodo.24773153",
       "10.5281/zenodo.24773340",
@@ -347,7 +348,12 @@
       "10.5281/zenodo.24778410",
       "10.5281/zenodo.24780124",
       "10.5281/zenodo.24781319",
-      "10.5281/zenodo.24785155"
+      "10.5281/zenodo.24783165",
+      "10.5281/zenodo.24784815",
+      "10.5281/zenodo.24785019",
+      "10.5281/zenodo.24785155",
+      "10.5281/zenodo.24786148",
+      "10.5281/zenodo.24788158"
     ],
     "status": "ok"
   },
@@ -358,8 +364,8 @@
         "checked_results": [
           {
             "case": "hadamard-conjecture:order=2396",
-            "check": "none",
-            "checked": false,
+            "check": "review:experiments/hadamard-open-order/verify.py",
+            "checked": true,
             "claim": "construction",
             "direction": "=",
             "id": "hadamard-conjecture:order=2396:construction:10.5281/zenodo.24761030",
@@ -371,7 +377,9 @@
             "value": 2396
           }
         ],
-        "grounded": [],
+        "grounded": [
+          "construction"
+        ],
         "incoming_implications": [],
         "outgoing_implications": []
       },
@@ -435,8 +443,8 @@
     "contradictions": [],
     "implications": []
   },
-  "generated_at": "2026-12-03T15:05:46Z",
-  "mode": "ours-only",
+  "generated_at": "2026-12-03T16:38:01Z",
+  "mode": "drift-only",
   "recall": {
     "cases": [
       {
@@ -5180,20 +5188,20 @@
       "drift_fc_prs": {
         "backend": "github_graphql",
         "checked_at": "2026-12-03",
-        "detail": "formal-conjectures PR fetch error: [Errno 2] No such file or directory: 'gh'",
-        "status": "degraded"
+        "detail": "",
+        "status": "ok"
       },
       "drift_hexagon": {
         "backend": "hexagon",
         "checked_at": "2026-12-03",
-        "detail": "HexagonMath HTTP 400",
-        "status": "degraded"
+        "detail": "",
+        "status": "ok"
       },
       "drift_openalex": {
         "backend": "crossref",
         "checked_at": "2026-12-03",
-        "detail": "OpenAlex HTTP 429 (backoff); Crossref HTTP 429",
-        "status": "degraded"
+        "detail": "OpenAlex HTTP 429 (backoff)",
+        "status": "fallback"
       },
       "drift_palomar": {
         "backend": "palomar",
@@ -5233,9 +5241,9 @@
       }
     },
     "venue_health_summary": {
-      "degraded": 3,
-      "fallback": 1,
-      "ok": 8
+      "degraded": 0,
+      "fallback": 2,
+      "ok": 10
     }
   },
   "totals": {
@@ -5258,9 +5266,9 @@
       "settled": 75
     },
     "drift": {
-      "current": 987,
-      "moved": 249,
-      "unchecked": 3668
+      "current": 1074,
+      "moved": 400,
+      "unchecked": 3430
     },
     "fields_covered": 30,
     "fields_total": 30,

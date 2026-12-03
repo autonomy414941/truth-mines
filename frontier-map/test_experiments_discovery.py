@@ -151,7 +151,7 @@ class AssembleExperimentsIntegrationTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "TruthMines" / "RadoDemo").mkdir(parents=True)
-            for slug in ("foo", "foo-v2", "rado-lower", "slug-matched-exp"):
+            for slug in ("foo", "foo-tightened", "rado-lower", "slug-matched-exp"):
                 d = root / "experiments" / slug
                 d.mkdir(parents=True)
                 (d / "README.md").write_text(f"# {slug}\n\nGraph experiment for {slug}.\n", encoding="utf-8")
@@ -163,7 +163,7 @@ class AssembleExperimentsIntegrationTests(unittest.TestCase):
                     _sample_curated_row(
                         id="multi-exp-curated",
                         evidence=(
-                            "Proved bounds in experiments/foo and refined in experiments/foo-v2. "
+                            "Proved bounds in experiments/foo and refined in experiments/foo-tightened. "
                             "Ignoring missing experiments/nonexistent-dir."
                         ),
                     ),
@@ -188,7 +188,7 @@ class AssembleExperimentsIntegrationTests(unittest.TestCase):
             self.assertIn("truth_mines", by_id["lean-and-exp-curated"]["origin"])
             self.assertEqual(by_id["slug-matched-exp"]["truth_mines_path"], "experiments/slug-matched-exp")
             self.assertIn("truth_mines", by_id["slug-matched-exp"]["origin"])
-            for slug in ("foo", "foo-v2", "rado-lower", "slug-matched-exp"):
+            for slug in ("foo", "foo-tightened", "rado-lower", "slug-matched-exp"):
                 self.assertNotIn(f"experiment-{slug}", by_id)
 
     def test_companion_and_standalone_experiments_emit_valid_deterministic_catalog_rows(self):

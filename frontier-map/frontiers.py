@@ -25,6 +25,7 @@ from venues import (
     fetch_datacite_registered_window as _venues_fetch_datacite_registered_window,
     fetch_formal_conjectures_open_prs as _venues_fetch_fc_open_prs,
     fetch_hexagon_drift as _venues_fetch_hexagon_drift,
+    fetch_hexagon_drift_feed as _venues_fetch_hexagon_drift_feed,
     fetch_openalex_or_crossref_drift as _venues_fetch_openalex_or_crossref_drift,
     fetch_palomar_drift as _venues_fetch_palomar_drift,
     fetch_zenodo_drift as _venues_fetch_zenodo_drift,
@@ -186,7 +187,17 @@ def _strip_guillemets(value: str) -> str:
 
 
 def parse_semicolon_tokens(raw: str) -> tuple[str, ...]:
-    tokens = [_clean_text(part) for part in str(raw or "").split(";")]
+    text = str(raw or "")
+    tokens: list[str] = []
+    quoted = False
+    start = 0
+    for index, char in enumerate(text):
+        if char == '"':
+            quoted = not quoted
+        elif char == ";" and not quoted:
+            tokens.append(_clean_text(text[start:index]))
+            start = index + 1
+    tokens.append(_clean_text(text[start:]))
     return tuple(dict.fromkeys(tok for tok in tokens if tok))
 
 
@@ -1125,6 +1136,7 @@ def check_curated_drift(
     datacite_covered_until: str = "",
     datacite_feed_out: dict[str, str] | None = None,
     hexagon_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
+    hexagon_feed_fetcher: Callable[[Sequence[tuple[str, str]]], VenueFetchResult] | None = None,
     palomar_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
     fc_prs_fetcher: Callable[[], Sequence[Mapping[str, object]] | VenueFetchResult] | None = None,
     venue_health_out: dict[str, dict[str, str]] | None = None,
@@ -1144,7 +1156,10 @@ def check_curated_drift(
     entries_by_id = {entry.id: entry for entry in entries}
     any_custom = any(
         f is not None
-        for f in (openalex_fetcher, arxiv_fetcher, zenodo_fetcher, hexagon_fetcher, palomar_fetcher, fc_prs_fetcher)
+        for f in (
+            openalex_fetcher, arxiv_fetcher, zenodo_fetcher, hexagon_fetcher, hexagon_feed_fetcher,
+            palomar_fetcher, fc_prs_fetcher,
+        )
     )
     if any_custom:
         active_venues: list[tuple[str, Callable[[str, str], Sequence[DriftHit] | VenueFetchResult]]] = []
@@ -1162,7 +1177,6 @@ def check_curated_drift(
         active_venues = [
             ("openalex", _venues_fetch_openalex_or_crossref_drift),
             ("arxiv", _venues_fetch_arxiv_drift),
-            ("hexagon", _venues_fetch_hexagon_drift),
             ("palomar", _venues_fetch_palomar_drift),
         ]
 
@@ -1374,6 +1388,24 @@ def check_curated_drift(
                 checked_by_entry.setdefault(eid, []).extend(stamps)
             for status, backend, err in vhealth:
                 _record_venue_health(venue_health_out, f"drift_{vname}", status, backend, err)
+
+        if live_tasks and hexagon_fetcher is None and (not any_custom or hexagon_feed_fetcher is not None):
+            hexagon_queries = [(entry_id, phrase) for entry_id, phrase, _ in live_tasks]
+            hexagon_feed = hexagon_feed_fetcher or _venues_fetch_hexagon_drift_feed
+            try:
+                hexagon = hexagon_feed(hexagon_queries)
+            except Exception as exc:
+                hexagon = VenueFetchResult("error", "hexagon", [], f"HexagonMath feed error: {exc}", complete=False)
+            hexagon_status = "error" if hexagon.status == "ok" and not hexagon.complete else hexagon.status
+            _record_venue_health(venue_health_out, "drift_hexagon", hexagon_status, hexagon.backend, hexagon.error)
+            for item in hexagon.items:
+                entry_id = _clean_text(item.get("problem_id"))
+                merged_hits.setdefault(entry_id, []).extend(_items_to_drift_hits((item,)))
+            for entry_id in dict.fromkeys(entry_id for entry_id, _ in hexagon_queries):
+                if hexagon.fetched_at:
+                    checked_by_entry.setdefault(entry_id, []).append(hexagon.fetched_at)
+                if not hexagon.complete or hexagon.status not in ("ok", "fallback_ok"):
+                    failed_by_entry.add(entry_id)
 
         feed_by_id: dict[str, list[DriftHit]] = {}
         concepts_by_doi: dict[str, str] = {}
