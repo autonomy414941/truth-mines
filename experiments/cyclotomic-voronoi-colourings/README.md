@@ -4,7 +4,7 @@ Let a full-rank Euclidean lattice Λ tile four-space by translates of its closed
 
 **Theorem.** Suppose an orthogonal linear automorphism of Λ has finite order and irreducible characteristic polynomial over the rationals. The smallest index of a successful colouring, minimized over all such fine lattices with the specified automorphism order, is as follows.
 
-| Order | Minimum index | Attaining Gram parameter below |
+| Order | Minimum index | Attaining Gram parameter $x$ (defined below) |
 |---|---:|---:|
 | 5 or 10 | 54 | −1/4 |
 | 8 | 49 | 1/2 |
@@ -95,6 +95,4 @@ rm "$verifier"
 
 The independent `--all-indices` runs include the lower half omitted by the primary implementation. Its controls include shrinking the period-vector box, disabling multiples, corrupting cell witnesses and lowering the index of an attaining period lattice.
 
-A separate Claude Opus 5.5 implementation was written from the mathematical specification and the four JSON files. It passed the small-radius, annulus, attainment and control checks. The final attainment check in both implementations enlarges the period cutoff to E+r to check the explicit omitted distance. There are 4,211,776 sublattices of indices 1 through 53 and 3,037,696 of indices 1 through 48. The independent checker obtained zero uncovered HNFs in each parameter part and passed all 17 of its control groups.
-
-A separate manuscript review by Claude Opus 5.5 accepted the mathematics. The reviewer checked the cyclotomic classification, the interval argument, the annulus tail and the boundary treatment. It requested the self-test module and the sources for the ordinary chromatic numbers. The reproducible bundle includes both `controls.py` and [the literature record](prior-work.md).
+A clean-room C++ implementation in `independent.cpp` was written from the mathematical specification and the four JSON files. It passed the small-radius, annulus, attainment and control checks. Both implementations check the explicit omitted distance using a period cutoff of E+r. There are 4,211,776 sublattices of indices 1 through 53 and 3,037,696 of indices 1 through 48. The independent checker reports zero uncovered HNFs in each parameter part and passes all 17 control groups.
