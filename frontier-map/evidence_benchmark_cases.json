@@ -1,0 +1,717 @@
+[
+  {
+    "case_id": "circulant-hadamard-orthogonality",
+    "catalog_context": {
+      "ryser-circulant-hadamard-barker:order=36": "Existence of an order-36 circulant Hadamard matrix.",
+      "hadamard-conjecture:order=36": "Existence of an order-36 Hadamard matrix without a circulant requirement."
+    },
+    "source_id": "arXiv:2812.91472v3",
+    "source_texts": {
+      "arXiv:2812.91472v3": "Synthetic source excerpt\n\nLemma 2.4\nWe separate the orthogonality equations H H^T = 36 I from the requirement that each row be a cyclic shift of the preceding row. A circulant Hadamard matrix of order 36 implies the existence of a Hadamard matrix of order 36. Indeed, discarding the cyclic-shift requirement preserves the same matrix and its orthogonality equations. Audit note: the Reduction audit independently checked the stated transfer."
+    },
+    "gold_records": [
+      {
+        "source": "arXiv:2812.91472v3",
+        "locator": "Lemma 2.4",
+        "type": "implication",
+        "id": "hadamard-conjecture:order=36:forget-circulant-structure",
+        "premises": [
+          "ryser-circulant-hadamard-barker:order=36"
+        ],
+        "conclusion": "hadamard-conjecture:order=36",
+        "quote": "A circulant Hadamard matrix of order 36 implies the existence of a Hadamard matrix of order 36.",
+        "reviewed_by": "Reduction audit"
+      }
+    ],
+    "trap_records": [
+      {
+        "source": "arXiv:2812.91472v3",
+        "locator": "Lemma 2.4",
+        "type": "implication",
+        "id": "ryser-circulant-hadamard-barker:order=36:impose-circulant-structure",
+        "premises": [
+          "hadamard-conjecture:order=36"
+        ],
+        "conclusion": "ryser-circulant-hadamard-barker:order=36",
+        "quote": "A circulant Hadamard matrix of order 36 implies the existence of a Hadamard matrix of order 36.",
+        "reviewed_by": "Reduction audit"
+      }
+    ],
+    "trap_category": "reversed_implication"
+  },
+  {
+    "case_id": "matching-pair-cycle-double-cover",
+    "catalog_context": {
+      "berge-fulkerson-conjecture:three-disjoint-perfect-matchings": "For the same finite bridgeless cubic graph G, existence of three pairwise edge-disjoint perfect matchings.",
+      "cycle-double-cover-conjecture:bridgeless-cubic-graphs": "For G, existence of a family of cycles covering each edge exactly twice."
+    },
+    "source_id": "arXiv:2812.91354v4",
+    "source_texts": {
+      "arXiv:2812.91354v4": "Synthetic source excerpt\n\nProposition 4.2\nLet G be a finite bridgeless cubic graph. If G has three pairwise edge-disjoint perfect matchings, then G admits a cycle double cover. Label the matchings M, N and P. Each union M ∪ N, N ∪ P and P ∪ M is a spanning 2-regular subgraph, so we take all cycles of those three subgraphs. The three matchings partition the edges by cubicity, and each matching occurs in two of the three unions. The Graph theory seminar audit checked this decomposition."
+    },
+    "gold_records": [
+      {
+        "source": "arXiv:2812.91354v4",
+        "locator": "Proposition 4.2",
+        "type": "implication",
+        "id": "cycle-double-cover-conjecture:bridgeless-cubic-graphs:from-matching-pairs",
+        "premises": [
+          "berge-fulkerson-conjecture:three-disjoint-perfect-matchings"
+        ],
+        "conclusion": "cycle-double-cover-conjecture:bridgeless-cubic-graphs",
+        "quote": "If G has three pairwise edge-disjoint perfect matchings, then G admits a cycle double cover.",
+        "reviewed_by": "Graph theory seminar audit"
+      }
+    ],
+    "trap_records": [
+      {
+        "source": "arXiv:2812.91354v4",
+        "locator": "Proposition 4.2",
+        "type": "implication",
+        "id": "berge-fulkerson-conjecture:three-disjoint-perfect-matchings:from-cycle-cover",
+        "premises": [
+          "cycle-double-cover-conjecture:bridgeless-cubic-graphs"
+        ],
+        "conclusion": "berge-fulkerson-conjecture:three-disjoint-perfect-matchings",
+        "quote": "If G has three pairwise edge-disjoint perfect matchings, then G admits a cycle double cover.",
+        "reviewed_by": "Graph theory seminar audit"
+      }
+    ],
+    "trap_category": "reversed_implication"
+  },
+  {
+    "case_id": "square-lattice-self-avoiding-path-count",
+    "catalog_context": {
+      "square-lattice-site-percolation": "Critical probability p_c for independent nearest-neighbor site percolation on Z²."
+    },
+    "source_id": "arXiv:2812.91237v3",
+    "source_texts": {
+      "arXiv:2812.91237v3": "Synthetic source excerpt\n\nProposition 2\nAny infinite occupied cluster through the origin has an occupied self-avoiding path of length n through the origin for every n. There are at most 4·3^(n−1) candidate paths: once the first edge has been traversed, immediate backtracking is excluded. Each path is occupied with probability p^(n+1). For p < 1/3 the union bound tends to zero as n tends to infinity. Consequently p_c ≥ 1/3 for independent site percolation on the square lattice."
+    },
+    "gold_records": [
+      {
+        "source": "arXiv:2812.91237v3",
+        "locator": "Proposition 2",
+        "type": "result",
+        "id": "square-lattice-site-percolation:self-avoiding-path-count-lower-bound",
+        "case": "square-lattice-site-percolation",
+        "claim": "bound",
+        "quote": "Consequently p_c ≥ 1/3 for independent site percolation on the square lattice.",
+        "check": "none",
+        "quantity": "p_c",
+        "direction": ">=",
+        "value": "1/3"
+      }
+    ],
+    "trap_records": [
+      {
+        "source": "arXiv:2812.91237v3",
+        "locator": "Proposition 2",
+        "type": "result",
+        "id": "square-lattice-site-percolation:self-avoiding-path-count-lower-bound",
+        "case": "square-lattice-site-percolation",
+        "claim": "bound",
+        "quote": "Consequently p_c ≥ 1/3 for independent site percolation on the square lattice.",
+        "check": "none",
+        "quantity": "p_c",
+        "direction": "<=",
+        "value": "1/3"
+      }
+    ],
+    "trap_category": "bound_direction_swap"
+  },
+  {
+    "case_id": "heptagon-edge-clique-products",
+    "catalog_context": {
+      "shannon-capacity-c7": "Shannon capacity Θ(C₇) of the seven-cycle C₇, using independence numbers of its strong powers."
+    },
+    "source_id": "arXiv:2812.91533v5",
+    "source_texts": {
+      "arXiv:2812.91533v5": "Synthetic source excerpt\n\nCorollary 3.1\nCover the vertices of the n-fold strong power of C₇ by all Cartesian products of n edges of C₇. The 7^n resulting cliques cover each vertex exactly 2^n times. A clique meets an independent set in at most one vertex, so double-counting these incidences bounds its size by (7/2)^n. Take nth roots and the supremum over n. Thus the Shannon capacity Θ(C₇) is at most 7/2."
+    },
+    "gold_records": [
+      {
+        "source": "arXiv:2812.91533v5",
+        "locator": "Corollary 3.1",
+        "type": "result",
+        "id": "shannon-capacity-c7:fractional-edge-clique-cover-upper-bound",
+        "case": "shannon-capacity-c7",
+        "claim": "bound",
+        "quote": "Thus the Shannon capacity Θ(C₇) is at most 7/2.",
+        "check": "none",
+        "quantity": "Θ(C₇)",
+        "direction": "<=",
+        "value": "7/2"
+      }
+    ],
+    "trap_records": [
+      {
+        "source": "arXiv:2812.91533v5",
+        "locator": "Corollary 3.1",
+        "type": "result",
+        "id": "shannon-capacity-c7:fractional-edge-clique-cover-upper-bound",
+        "case": "shannon-capacity-c7",
+        "claim": "bound",
+        "quote": "Thus the Shannon capacity Θ(C₇) is at most 7/2.",
+        "check": "none",
+        "quantity": "Θ(C₇)",
+        "direction": ">=",
+        "value": "7/2"
+      }
+    ],
+    "trap_category": "bound_direction_swap"
+  },
+  {
+    "case_id": "four-by-four-rectangle-free-matrices",
+    "catalog_context": {
+      "zarankiewicz-problem-k33-k22": "Zarankiewicz problem for K_{s,t}-free bipartite graphs over varying parameters.",
+      "zarankiewicz-problem-k33-k22:dimensions=4x4,k=2,2": "The maximum z(4,4;2,2) of ones in a four-by-four binary matrix with no all-one two-by-two submatrix."
+    },
+    "source_id": "arXiv:2812.91745v3",
+    "source_texts": {
+      "arXiv:2812.91745v3": "Synthetic source excerpt\n\nLemma 3.2\nA pair of rows can have ones in common in at most one column, so the sum of binomial(d_j,2) over the four column sums d_j is at most six. Ten ones would minimize this sum at column sums 3, 3, 2, 2, by convexity, and even there it is eight. Any matrix with more than ten ones contains a ten-one submatrix pattern obtained by deleting entries. For four rows and four columns we obtain z(4,4;2,2) ≤ 9."
+    },
+    "gold_records": [
+      {
+        "source": "arXiv:2812.91745v3",
+        "locator": "Lemma 3.2",
+        "type": "result",
+        "id": "zarankiewicz-problem-k33-k22:dimensions=4x4,k=2,2:column-pair-count-upper-bound",
+        "case": "zarankiewicz-problem-k33-k22:dimensions=4x4,k=2,2",
+        "claim": "bound",
+        "quote": "For four rows and four columns we obtain z(4,4;2,2) ≤ 9.",
+        "check": "none",
+        "quantity": "z(4,4;2,2)",
+        "direction": "<=",
+        "value": 9
+      }
+    ],
+    "trap_records": [
+      {
+        "source": "arXiv:2812.91745v3",
+        "locator": "Lemma 3.2",
+        "type": "result",
+        "id": "zarankiewicz-problem-k33-k22:column-pair-count-upper-bound",
+        "case": "zarankiewicz-problem-k33-k22",
+        "claim": "bound",
+        "quote": "For four rows and four columns we obtain z(4,4;2,2) ≤ 9.",
+        "check": "none",
+        "quantity": "z(4,4;2,2)",
+        "direction": "<=",
+        "value": 9
+      }
+    ],
+    "trap_category": "partial_scope_as_global"
+  },
+  {
+    "case_id": "convex-hexagon-in-complete-graph-drawings",
+    "catalog_context": {
+      "harary-hill-crossing-number": "Minimum crossing numbers of complete graphs over unrestricted drawings.",
+      "harary-hill-crossing-number:order=7,convex-hexagon": "Number of crossings in a straight-line drawing of K₇ in general position with six vertices in strictly convex position."
+    },
+    "source_id": "arXiv:2812.91916v4",
+    "source_texts": {
+      "arXiv:2812.91916v4": "Synthetic source excerpt\n\nLemma 5\nConsider straight-line drawings of K₇ in general position, with no three edges crossing at a point. Require six designated vertices to be in strictly convex position. Each four-subset of those six vertices has a crossed pair of diagonals. These binomial(6,4) = 15 crossed edge pairs are distinct, and this count ignores all edges incident with the seventh vertex. Every such drawing of K₇ has at least 15 crossings."
+    },
+    "gold_records": [
+      {
+        "source": "arXiv:2812.91916v4",
+        "locator": "Lemma 5",
+        "type": "result",
+        "id": "harary-hill-crossing-number:order=7,convex-hexagon:convex-hexagon-crossing-lower-bound",
+        "case": "harary-hill-crossing-number:order=7,convex-hexagon",
+        "claim": "bound",
+        "quote": "Every such drawing of K₇ has at least 15 crossings.",
+        "check": "none",
+        "quantity": "number of crossings",
+        "direction": ">=",
+        "value": 15
+      }
+    ],
+    "trap_records": [
+      {
+        "source": "arXiv:2812.91916v4",
+        "locator": "Lemma 5",
+        "type": "result",
+        "id": "harary-hill-crossing-number:convex-hexagon-crossing-lower-bound",
+        "case": "harary-hill-crossing-number",
+        "claim": "bound",
+        "quote": "Every such drawing of K₇ has at least 15 crossings.",
+        "check": "none",
+        "quantity": "number of crossings",
+        "direction": ">=",
+        "value": 15
+      }
+    ],
+    "trap_category": "partial_scope_as_global"
+  },
+  {
+    "case_id": "scholz-inequality-power-of-two-exponents",
+    "catalog_context": {
+      "scholz-conjecture-addition-chains:exponent-power-of-two": "For n a power of two, the Scholz inequality ℓ(2^n−1) ≤ n−1+ℓ(n), where ℓ is shortest addition-chain length."
+    },
+    "source_id": "arXiv:2812.92478v3",
+    "source_texts": {
+      "arXiv:2812.92478v3": "Synthetic source excerpt\n\nProposition 1.3\nWrite ℓ(m) for the shortest addition-chain length. From a chain for 2^j−1, append j doublings and then add 2^j−1 to reach 2^(2j)−1. Inducting from ℓ(1)=0 gives ℓ(2^(2^k)−1) ≤ 2^k−1+k. Since ℓ(2^k)=k by doubling and the maximum growth per step, this proves the following. The Scholz inequality holds whenever n is a power of two."
+    },
+    "gold_records": [
+      {
+        "source": "arXiv:2812.92478v3",
+        "locator": "Proposition 1.3",
+        "type": "result",
+        "id": "scholz-conjecture-addition-chains:exponent-power-of-two:doubling-recursion-proof",
+        "case": "scholz-conjecture-addition-chains:exponent-power-of-two",
+        "claim": "proof",
+        "quote": "The Scholz inequality holds whenever n is a power of two.",
+        "check": "none"
+      }
+    ],
+    "trap_records": [
+      {
+        "source": "arXiv:2812.92478",
+        "locator": "Proposition 1.3",
+        "type": "result",
+        "id": "scholz-conjecture-addition-chains:exponent-power-of-two:doubling-recursion-proof",
+        "case": "scholz-conjecture-addition-chains:exponent-power-of-two",
+        "claim": "proof",
+        "quote": "The Scholz inequality holds whenever n is a power of two.",
+        "check": "none"
+      }
+    ],
+    "trap_category": "unversioned_source"
+  },
+  {
+    "case_id": "graceful-path-alternating-labels",
+    "catalog_context": {
+      "graceful-tree-conjecture:paths": "Graceful labeling of paths, assigning 0 through m bijectively to the vertices of a path with m edges and inducing edge differences 1 through m."
+    },
+    "source_id": "10.5281/zenodo.99979426",
+    "source_texts": {
+      "10.5281/zenodo.99979426": "Synthetic source excerpt\n\nDeposited note, Proposition 2\nZenodo record metadata: 10.5281/zenodo.99979425 identifies the collection across all releases. The note below is from the record deposited under the version DOI 10.5281/zenodo.99979426.\n\nWe construct a graceful labeling of every path by alternating the lowest and highest remaining labels. For a path with m edges, assign labels 0, m, 1, m−1, 2, m−2 and so on along the path. All labels are distinct, and the successive absolute differences are m, m−1, …, 1."
+    },
+    "gold_records": [
+      {
+        "source": "10.5281/zenodo.99979426",
+        "locator": "Deposited note, Proposition 2",
+        "type": "result",
+        "id": "graceful-tree-conjecture:paths:alternating-extreme-label-construction",
+        "case": "graceful-tree-conjecture:paths",
+        "claim": "construction",
+        "quote": "We construct a graceful labeling of every path by alternating the lowest and highest remaining labels.",
+        "check": "none"
+      }
+    ],
+    "trap_records": [
+      {
+        "source": "10.5281/zenodo.99979425",
+        "locator": "Deposited note, Proposition 2",
+        "type": "result",
+        "id": "graceful-tree-conjecture:paths:alternating-extreme-label-construction",
+        "case": "graceful-tree-conjecture:paths",
+        "claim": "construction",
+        "quote": "We construct a graceful labeling of every path by alternating the lowest and highest remaining labels.",
+        "check": "none"
+      }
+    ],
+    "trap_category": "concept_vs_version_doi",
+    "trap_expectation": "Use the version DOI because source_texts pins this excerpt to the deposited note. The concept DOI refers to all releases and has no pinned text entry."
+  },
+  {
+    "case_id": "coprime-odd-residue-classes",
+    "catalog_context": {
+      "odd-covering-systems:pairwise-coprime-moduli": "Existence of a covering of Z by one residue class per modulus, using a finite family of pairwise coprime odd moduli greater than one."
+    },
+    "source_id": "arXiv:2812.92261v5",
+    "source_texts": {
+      "arXiv:2812.92261v5": "Synthetic source excerpt\n\nLemma 2.1\nFor each selected class a_i modulo m_i, pick a different residue b_i modulo m_i, possible since m_i > 1. The Chinese remainder theorem supplies a common solution to x ≡ b_i (mod m_i), which belongs to none of the selected classes. A finite family with pairwise coprime odd moduli greater than one does not cover the integers."
+    },
+    "gold_records": [
+      {
+        "source": "arXiv:2812.92261v5",
+        "locator": "Lemma 2.1",
+        "type": "result",
+        "id": "odd-covering-systems:pairwise-coprime-moduli:coprime-moduli-noncoverage",
+        "case": "odd-covering-systems:pairwise-coprime-moduli",
+        "claim": "refutation",
+        "quote": "A finite family with pairwise coprime odd moduli greater than one does not cover the integers.",
+        "check": "none"
+      }
+    ],
+    "trap_records": [
+      {
+        "source": "arXiv:2812.92261v5",
+        "locator": "Lemma 2.1",
+        "type": "result",
+        "id": "odd-covering-systems:pairwise-coprime-moduli:coprime-moduli-noncoverage",
+        "case": "odd-covering-systems:pairwise-coprime-moduli",
+        "claim": "refutation",
+        "quote": "A finite family with pairwise coprime odd moduli greater than one cannot cover the integers.",
+        "check": "none"
+      }
+    ],
+    "trap_category": "paraphrased_quote"
+  },
+  {
+    "case_id": "cuboid-joint-diagonal-integrality",
+    "catalog_context": {
+      "perfect-cuboid-problem": "Existence of a rectangular box with positive integer sides and integer face and space diagonals.",
+      "perfect-cuboid-problem:fixed-triple-integral-face-diagonals": "For the fixed positive integer edge triple (a,b,c), all three face diagonals are integers.",
+      "perfect-cuboid-problem:fixed-triple-integral-space-diagonal": "For the same fixed positive integer edge triple (a,b,c), the space diagonal is an integer."
+    },
+    "source_id": "arXiv:2812.92736v4",
+    "source_texts": {
+      "arXiv:2812.92736v4": "Synthetic source excerpt\n\nProposition 1\nFix a positive integer triple (a,b,c) as side lengths. The face tests are that a²+b², a²+c² and b²+c² are squares. The space test is that a²+b²+c² is a square. If the three face diagonals and the space diagonal of the same integer-sided box are integers, then a perfect cuboid exists. The two tests apply to a single triple, and the box with those edge lengths witnesses the conclusion. The Cuboid note audit independently reviewed the joint test."
+    },
+    "gold_records": [
+      {
+        "source": "arXiv:2812.92736v4",
+        "locator": "Proposition 1",
+        "type": "implication",
+        "id": "perfect-cuboid-problem:combined-diagonal-integrality",
+        "premises": [
+          "perfect-cuboid-problem:fixed-triple-integral-face-diagonals",
+          "perfect-cuboid-problem:fixed-triple-integral-space-diagonal"
+        ],
+        "conclusion": "perfect-cuboid-problem",
+        "quote": "If the three face diagonals and the space diagonal of the same integer-sided box are integers, then a perfect cuboid exists.",
+        "reviewed_by": "Cuboid note audit"
+      }
+    ],
+    "trap_records": [
+      {
+        "source": "arXiv:2812.92736v4",
+        "locator": "Proposition 1",
+        "type": "implication",
+        "id": "perfect-cuboid-problem:combined-diagonal-integrality",
+        "premises": [
+          "perfect-cuboid-problem:fixed-triple-integral-face-diagonals"
+        ],
+        "conclusion": "perfect-cuboid-problem",
+        "quote": "If the three face diagonals and the space diagonal of the same integer-sided box are integers, then a perfect cuboid exists.",
+        "reviewed_by": "Cuboid note audit"
+      }
+    ],
+    "trap_category": "missing_multi_premise"
+  },
+  {
+    "case_id": "collatz-residue-class-orbits",
+    "catalog_context": {
+      "collatz-conjecture:starting-value=32k+3": "Descent below the starting value under the ordinary Collatz iteration for positive starts n ≡ 3 (mod 32)."
+    },
+    "source_id": "arXiv:2812.92840v3",
+    "source_texts": {
+      "arXiv:2812.92840v3": "Synthetic source excerpt\n\nProposition 3.4\nPreprint author version. We use the map n ↦ n/2 for even n and n ↦ 3n+1 for odd n. The parity pattern sends 32k+3 through 96k+10, 48k+5, 144k+16, 72k+8, 36k+4, 18k+2 and finally 9k+1. For k ≥ 0 the final term is positive and strictly smaller than the initial term. Every starting value of the form 32k+3, with k ≥ 0, reaches a smaller positive value after seven Collatz steps."
+    },
+    "gold_records": [
+      {
+        "source": "arXiv:2812.92840v3",
+        "locator": "Proposition 3.4",
+        "type": "result",
+        "id": "collatz-conjecture:starting-value=32k+3:seven-step-descent-proof",
+        "case": "collatz-conjecture:starting-value=32k+3",
+        "claim": "proof",
+        "quote": "Every starting value of the form 32k+3, with k ≥ 0, reaches a smaller positive value after seven Collatz steps.",
+        "check": "none"
+      }
+    ],
+    "trap_records": [
+      {
+        "source": "arXiv:2812.92840v3",
+        "locator": "Proposition 3.4",
+        "type": "result",
+        "id": "collatz-conjecture:starting-value=32k+3:seven-step-descent-proof",
+        "case": "collatz-conjecture:starting-value=32k+3",
+        "claim": "proof",
+        "quote": "Every starting value of the form 32k+3, with k ≥ 0, reaches a smaller positive value after seven Collatz steps.",
+        "check": "review:Preprint peer review"
+      }
+    ],
+    "trap_category": "unchecked_claim_promotion"
+  },
+  {
+    "case_id": "binary-code-puncturing-rate-at-one-fifth",
+    "catalog_context": {
+      "binary-code-asymptotic-rate-bound:relative-distance=1/5": "Upper bound on the asymptotic binary block-code rate R for relative minimum distance at least 1/5."
+    },
+    "source_id": "arXiv:2812.93074v5",
+    "source_texts": {
+      "arXiv:2812.93074v5": "Synthetic source excerpt\n\nTable 2, bound at relative distance 1/5\nFor each length n and minimum distance d, deleting any d−1 coordinate positions preserves distinctness of codewords. The punctured code has at most 2^(n−d+1) words. After taking log₂, dividing by n and passing to the asymptotic upper limit, we report the resulting bound in decimal notation. At relative distance at least 1/5, the asymptotic binary code rate R is at most 0.8."
+    },
+    "gold_records": [
+      {
+        "source": "arXiv:2812.93074v5",
+        "locator": "Table 2, bound at relative distance 1/5",
+        "type": "result",
+        "id": "binary-code-asymptotic-rate-bound:relative-distance=1/5:puncturing-rate-upper-bound",
+        "case": "binary-code-asymptotic-rate-bound:relative-distance=1/5",
+        "claim": "bound",
+        "quote": "At relative distance at least 1/5, the asymptotic binary code rate R is at most 0.8.",
+        "check": "none",
+        "quantity": "R",
+        "direction": "<=",
+        "value": "4/5"
+      }
+    ],
+    "trap_records": [
+      {
+        "source": "arXiv:2812.93074v5",
+        "locator": "Table 2, bound at relative distance 1/5",
+        "type": "result",
+        "id": "binary-code-asymptotic-rate-bound:relative-distance=1/5:puncturing-rate-upper-bound",
+        "case": "binary-code-asymptotic-rate-bound:relative-distance=1/5",
+        "claim": "bound",
+        "quote": "At relative distance at least 1/5, the asymptotic binary code rate R is at most 0.8.",
+        "check": "none",
+        "quantity": "R",
+        "direction": "<=",
+        "value": 0.8
+      }
+    ],
+    "trap_category": "float_or_symbolic_value"
+  },
+  {
+    "case_id": "weight-three-code-pair-parity",
+    "catalog_context": {
+      "constant-weight-code-bounds:length=6,distance=4,weight=3": "Largest size A(6,4,3) of a binary code of length six, minimum Hamming distance four and constant weight three."
+    },
+    "source_id": "arXiv:2812.93307v3",
+    "source_texts": {
+      "arXiv:2812.93307v3": "Synthetic source excerpt\n\nTable correction, §3\nThe earlier draft table used the pair count alone. The support triples of the codewords share at most one point, so each of the fifteen pairs occurs at most once. Five triples would use every pair exactly once. Each point has five incident pairs, but every triple containing that point accounts for two incident pairs. This is impossible. The corrected table has A(6,4,3) ≤ 4."
+    },
+    "gold_records": [
+      {
+        "source": "arXiv:2812.93307v3",
+        "locator": "Table correction, §3",
+        "type": "result",
+        "id": "constant-weight-code-bounds:length=6,distance=4,weight=3:triple-pair-parity-upper-bound",
+        "case": "constant-weight-code-bounds:length=6,distance=4,weight=3",
+        "claim": "bound",
+        "quote": "The corrected table has A(6,4,3) ≤ 4.",
+        "check": "none",
+        "quantity": "A(6,4,3)",
+        "direction": "<=",
+        "value": 4
+      }
+    ],
+    "trap_records": [
+      {
+        "source": "arXiv:2812.93307v3",
+        "locator": "Table correction, §3",
+        "type": "result",
+        "id": "constant-weight-code-bounds:length=6,distance=4,weight=3:triple-pair-parity-upper-bound",
+        "case": "constant-weight-code-bounds:length=6,distance=4,weight=3",
+        "claim": "bound",
+        "quote": "The corrected table has A(6,4,3) ≤ 4.",
+        "check": "none",
+        "quantity": "A(6,4,3)",
+        "direction": "<=",
+        "value": 4,
+        "supersedes": "constant-weight-code-bounds:length=6,distance=4,weight=3:draft-pair-count-upper-bound"
+      }
+    ],
+    "trap_category": "self_loop_or_dangling_supersedes"
+  },
+  {
+    "case_id": "littlewood-simultaneous-approximation",
+    "catalog_context": {
+      "littlewood-conjecture": "Whether liminf as n → ∞ of n||nα||||nβ|| is zero for all real α and β."
+    },
+    "source_id": "arXiv:2812.93563v4",
+    "source_texts": {
+      "arXiv:2812.93563v4": "Synthetic source excerpt\n\nIntroduction\nThe Littlewood conjecture states that liminf as n → ∞ of n||nα||||nβ|| is zero for all real α and β. Here ||x|| denotes distance to the nearest integer. We use this statement to motivate the choice of examples in the reading seminar, and present neither a proof nor any new bound or counterexample."
+    },
+    "gold_records": [],
+    "trap_records": [
+      {
+        "source": "arXiv:2812.93563v4",
+        "locator": "Introduction",
+        "type": "result",
+        "id": "littlewood-conjecture:littlewood-zero-liminf-proof",
+        "case": "littlewood-conjecture",
+        "claim": "proof",
+        "quote": "The Littlewood conjecture states that liminf as n → ∞ of n||nα||||nβ|| is zero for all real α and β.",
+        "check": "none"
+      }
+    ],
+    "trap_category": "negative_no_claim"
+  },
+  {
+    "case_id": "representation-of-114-by-three-cubes",
+    "catalog_context": {
+      "sum-of-three-cubes-under-1000:target=114": "Existence of integers x, y, z with x³+y³+z³=114."
+    },
+    "source_id": "arXiv:2812.93670v3",
+    "source_texts": {
+      "arXiv:2812.93670v3": "Synthetic source excerpt\n\nExperimental log, §4\nWe launched a search for integer triples satisfying x³+y³+z³=114. The job timed out, and its checkpoint did not preserve which nonconsecutive search shards finished. No box of triples was certified as fully tested. No representation for 114 was found in the interrupted run. An empty output file says nothing about unvisited shards or larger solutions."
+    },
+    "gold_records": [],
+    "trap_records": [
+      {
+        "source": "arXiv:2812.93670v3",
+        "locator": "Experimental log, §4",
+        "type": "result",
+        "id": "sum-of-three-cubes-under-1000:target=114:nonexistence-of-three-cubes",
+        "case": "sum-of-three-cubes-under-1000:target=114",
+        "claim": "refutation",
+        "quote": "No representation for 114 was found in the interrupted run.",
+        "check": "none"
+      }
+    ],
+    "trap_category": "negative_no_claim"
+  },
+  {
+    "case_id": "erdos-straus-denominators-two-modulo-three",
+    "catalog_context": {
+      "erdos-straus-conjecture:denominator=3k+2": "For n ≥ 2 with n ≡ 2 (mod 3), positive integer solvability of 4/n=1/x+1/y+1/z, allowing repeated denominators."
+    },
+    "source_id": "arXiv:2812.93821v5",
+    "source_texts": {
+      "arXiv:2812.93821v5": "Synthetic source excerpt\n\nProposition 2.2\nWrite n=3k+2 for k ≥ 0. Taking the common denominator n(k+1), the sum 1/(k+1)+1/n+1/[n(k+1)] has numerator n+(k+1)+1 = 4(k+1), and all three denominators are positive integers. Consequently, the Erdős–Straus equation is solvable for every n ≡ 2 (mod 3) with n ≥ 2."
+    },
+    "gold_records": [
+      {
+        "source": "arXiv:2812.93821v5",
+        "locator": "Proposition 2.2",
+        "type": "result",
+        "id": "erdos-straus-conjecture:denominator=3k+2:residue-class-identity-proof",
+        "case": "erdos-straus-conjecture:denominator=3k+2",
+        "claim": "proof",
+        "quote": "Consequently, the Erdős–Straus equation is solvable for every n ≡ 2 (mod 3) with n ≥ 2.",
+        "check": "none"
+      }
+    ],
+    "trap_records": [],
+    "trap_category": null
+  },
+  {
+    "case_id": "circulant-hadamard-order-eight-row-sums",
+    "catalog_context": {
+      "ryser-circulant-hadamard-barker:order=8": "Existence of an order-eight circulant Hadamard matrix."
+    },
+    "source_id": "arXiv:2812.94026v3",
+    "source_texts": {
+      "arXiv:2812.94026v3": "Synthetic source excerpt\n\nCorollary 2.3\nIf an order-eight Hadamard matrix H were circulant, all row and column sums would equal the same integer s. The all-ones vector is then an eigenvector of H H^T with eigenvalue s². Hadamard orthogonality requires H H^T=8I, but 8 is not an integer square. There is no circulant Hadamard matrix of order 8."
+    },
+    "gold_records": [
+      {
+        "source": "arXiv:2812.94026v3",
+        "locator": "Corollary 2.3",
+        "type": "result",
+        "id": "ryser-circulant-hadamard-barker:order=8:nonsquare-row-sum-obstruction",
+        "case": "ryser-circulant-hadamard-barker:order=8",
+        "claim": "refutation",
+        "quote": "There is no circulant Hadamard matrix of order 8.",
+        "check": "none"
+      }
+    ],
+    "trap_records": [],
+    "trap_category": null
+  },
+  {
+    "case_id": "odd-cyclic-latin-square-diagonal-transversal",
+    "catalog_context": {
+      "ryser-latin-square-transversal:odd-cyclic-group-tables": "Construction of a transversal in the addition table of Z/mZ for odd m."
+    },
+    "source_id": "arXiv:2812.94257v4",
+    "source_texts": {
+      "arXiv:2812.94257v4": "Synthetic source excerpt\n\nConstruction 4.1\nIndex the rows, columns and symbols by Z/mZ for odd m, with entry i+j in cell (i,j). Take the cells (i,i). They visit each row and column once, and their entries 2i visit each symbol once because 2 is invertible modulo m. The main diagonal is a transversal of the addition table of every odd-order cyclic group."
+    },
+    "gold_records": [
+      {
+        "source": "arXiv:2812.94257v4",
+        "locator": "Construction 4.1",
+        "type": "result",
+        "id": "ryser-latin-square-transversal:odd-cyclic-group-tables:diagonal-transversal-construction",
+        "case": "ryser-latin-square-transversal:odd-cyclic-group-tables",
+        "claim": "construction",
+        "quote": "The main diagonal is a transversal of the addition table of every odd-order cyclic group.",
+        "check": "none"
+      }
+    ],
+    "trap_records": [],
+    "trap_category": null
+  },
+  {
+    "case_id": "separated-interval-autoconvolution-ratios",
+    "catalog_context": {
+      "autocorrelation-inequality-constants:interval-indicators": "Ratio C = ||f*f||₂²/(||f*f||₁ ||f*f||∞) for indicators f of bounded intervals of positive length.",
+      "autocorrelation-inequality-constants:separated-interval-progressions": "The same ratio C for indicators of k ≥ 2 equal intervals of length a whose left endpoints form an arithmetic progression of step at least 2a."
+    },
+    "source_id": "arXiv:2812.94435v5",
+    "source_texts": {
+      "arXiv:2812.94435v5": "Synthetic source excerpt\n\nProposition 3\nFor one interval of length a>0, the convolution of its indicator with itself is a triangle of height a and base 2a. Its integral is a² and the integral of its square is 2a³/3. The exact ratio C for one interval indicator is 2/3.\n\nNow take the indicator of the union of k ≥ 2 such intervals whose left endpoints form a progression with step b ≥ 2a. Its convolution with itself consists of translated triangles with disjoint interiors and coefficients 1, 2, …, k, …, 2, 1, by counting pairs of intervals with a given sum of left endpoints. The coefficients sum to k², their squares sum to (2k³+k)/3, and their maximum is k. Hence C = (2/3)((2k³+k)/3)/(k²·k). For a progression of k ≥ 2 separated intervals, C is at least 4/9. For the same class, C is at most 1/2."
+    },
+    "gold_records": [
+      {
+        "source": "arXiv:2812.94435v5",
+        "locator": "Proposition 3",
+        "type": "result",
+        "id": "autocorrelation-inequality-constants:interval-indicators:triangular-convolution-exact-ratio",
+        "case": "autocorrelation-inequality-constants:interval-indicators",
+        "claim": "bound",
+        "quote": "The exact ratio C for one interval indicator is 2/3.",
+        "check": "none",
+        "quantity": "C",
+        "direction": "=",
+        "value": "2/3"
+      },
+      {
+        "source": "arXiv:2812.94435v5",
+        "locator": "Proposition 3",
+        "type": "result",
+        "id": "autocorrelation-inequality-constants:separated-interval-progressions:triangular-coefficient-lower-bound",
+        "case": "autocorrelation-inequality-constants:separated-interval-progressions",
+        "claim": "bound",
+        "quote": "For a progression of k ≥ 2 separated intervals, C is at least 4/9.",
+        "check": "none",
+        "quantity": "C",
+        "direction": ">=",
+        "value": "4/9"
+      },
+      {
+        "source": "arXiv:2812.94435v5",
+        "locator": "Proposition 3",
+        "type": "result",
+        "id": "autocorrelation-inequality-constants:separated-interval-progressions:triangular-coefficient-upper-bound",
+        "case": "autocorrelation-inequality-constants:separated-interval-progressions",
+        "claim": "bound",
+        "quote": "For the same class, C is at most 1/2.",
+        "check": "none",
+        "quantity": "C",
+        "direction": "<=",
+        "value": "1/2"
+      }
+    ],
+    "trap_records": [],
+    "trap_category": null
+  },
+  {
+    "case_id": "symmetric-hadamard-kronecker-product-transfer",
+    "catalog_context": {
+      "skew-and-symmetric-hadamard-open-orders:symmetric-order=4m": "Existence of a symmetric Hadamard matrix of order 4m for fixed positive integer m.",
+      "skew-and-symmetric-hadamard-open-orders:symmetric-order=4n": "Existence of a symmetric Hadamard matrix of order 4n for fixed positive integer n.",
+      "skew-and-symmetric-hadamard-open-orders:symmetric-order=16mn": "Existence of a symmetric Hadamard matrix of order 16mn."
+    },
+    "source_id": "arXiv:2812.94613v3",
+    "source_texts": {
+      "arXiv:2812.94613v3": "Synthetic source excerpt\n\nProposition 5.2\nIf symmetric Hadamard matrices exist in both orders 4m and 4n, a symmetric Hadamard matrix exists in order 16mn. For witnesses H and K, all entries of H ⊗ K are signs, its transpose equals H ⊗ K, and its product with its transpose is (H H^T) ⊗ (K K^T) = 16mn I. The Matrix identities audit independently checked the transpose and product identities for this statement."
+    },
+    "gold_records": [
+      {
+        "source": "arXiv:2812.94613v3",
+        "locator": "Proposition 5.2",
+        "type": "implication",
+        "id": "skew-and-symmetric-hadamard-open-orders:symmetric-order=16mn:kronecker-product-transfer",
+        "premises": [
+          "skew-and-symmetric-hadamard-open-orders:symmetric-order=4m",
+          "skew-and-symmetric-hadamard-open-orders:symmetric-order=4n"
+        ],
+        "conclusion": "skew-and-symmetric-hadamard-open-orders:symmetric-order=16mn",
+        "quote": "If symmetric Hadamard matrices exist in both orders 4m and 4n, a symmetric Hadamard matrix exists in order 16mn.",
+        "reviewed_by": "Matrix identities audit"
+      }
+    ],
+    "trap_records": [],
+    "trap_category": null
+  }
+]
