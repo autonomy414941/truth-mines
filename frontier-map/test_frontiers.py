@@ -677,6 +677,178 @@ class UnifiedProblemsAndDriftTests(unittest.TestCase):
         self.assertNotIn("TruthMines.Demo.OpenMissingCoverage", local_drift)
         self.assertNotIn("ext-open-unchanged", local_drift)
 
+    def test_apply_catalog_local_drift_updates_assembled_catalog_rows_without_touching_curated(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            curated_path = root / "curated.csv"
+            _write_curated(
+                curated_path,
+                [
+                    _sample_curated_row(
+                        id="demo-curated",
+                        title="Curated Frontier",
+                        tier="frontier",
+                        status="open",
+                    )
+                ],
+            )
+            curated = frontiers.load_curated_problems(curated_path)
+            curated_drift_state = {
+                "drift": "moved",
+                "drift_hits": "2",
+                "drift_checked_at": "2026-12-01T00:00:00Z",
+                "drift_note": frontiers.format_drift_note(
+                    "2026-11-28", "Curated Paper", "https://arxiv.org/abs/2611.00001"
+                ),
+            }
+            tm_questions = [
+                {
+                    "question": "TruthMines.Demo.OpenMentioned",
+                    "statement": "Open question with external mention",
+                    "in_library": "Open",
+                    "keys": ["tm_mention_key"],
+                    "path": "TruthMines/Demo/Mentioned.lean",
+                },
+                {
+                    "question": "TruthMines.Demo.OpenClean",
+                    "statement": "Open question with healthy mention coverage",
+                    "in_library": "Open",
+                    "keys": ["tm_clean_key"],
+                    "path": "TruthMines/Demo/Clean.lean",
+                },
+            ]
+            fc_targets = [
+                {
+                    "declaration": "Arxiv.2104.00502.barker_conjecture",
+                    "area": "Combinatorics",
+                    "path": "FormalConjectures/Arxiv/2104.00502.lean",
+                    "open_pull_requests": 0,
+                    "open_issues": 0,
+                    "oma_override": "",
+                }
+            ]
+            ext_targets = [
+                {
+                    "id": "erdos-777",
+                    "collection": "Erdős Problems (not formalized)",
+                    "title": "Settled Erdos Problem",
+                    "area": "Number Theory",
+                    "url": "https://www.erdosproblems.com/777",
+                    "oma_override": "solved",
+                    "source_registry": "lefttosolve2/open-math-agents",
+                },
+                {
+                    "id": "mo-12345",
+                    "collection": "MathOverflow (not formalized)",
+                    "title": "Open MO Question",
+                    "area": "Combinatorics",
+                    "url": "https://mathoverflow.net/questions/12345",
+                    "oma_override": "",
+                    "source_registry": "lefttosolve2/open-math-agents",
+                },
+            ]
+            rows = build.assemble_problems(
+                curated_entries=curated,
+                drift_by_id={"demo-curated": dict(curated_drift_state)},
+                truth_mines_questions=tm_questions,
+                fc_targets=fc_targets,
+                external_targets=ext_targets,
+                root=root,
+            )
+
+            flips_rows = [
+                {
+                    "declaration": "Arxiv.«2104.00502».barker_conjecture",
+                    "proof": "Palomar registry",
+                    "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000001",
+                },
+                {
+                    "declaration": "demo-curated",
+                    "proof": "Should not touch curated row",
+                    "link": "https://example.org/ignored",
+                },
+            ]
+            mentions_rows = [
+                {
+                    "key": "tm_mention_key",
+                    "title": "Truth Mines self mention",
+                    "date": "2026-12-02",
+                    "link": "https://github.com/tomato414941/truth-mines/blob/main/README.md",
+                    "venue": "github_code",
+                    "checked_at": "2026-12-02T12:00:00Z",
+                },
+                {
+                    "key": "tm_mention_key",
+                    "title": "External arXiv preprint",
+                    "date": "2026-11-25",
+                    "link": "https://arxiv.org/abs/2611.65432",
+                    "venue": "arxiv",
+                    "checked_at": "2026-12-02T13:00:00Z",
+                },
+            ]
+            mention_coverage = {
+                "tm_clean_key": {
+                    "arxiv": {"status": "ok", "checked_at": "2026-12-01T10:00:00Z"},
+                    "openalex": {"status": "fallback_ok", "checked_at": "2026-12-02T15:30:00Z"},
+                }
+            }
+
+            returned = build.apply_catalog_local_drift(
+                rows,
+                truth_mines_questions=tm_questions,
+                mentions_rows=mentions_rows,
+                flips_rows=flips_rows,
+                mention_coverage=mention_coverage,
+                snapshot_date="2026-12-02",
+            )
+            self.assertIs(returned, rows)
+            by_id = {row["id"]: row for row in rows}
+
+            # Settled catalog row -> current
+            self.assertEqual(by_id["erdos-777"]["drift"], "current")
+            self.assertEqual(by_id["erdos-777"]["drift_hits"], "0")
+            self.assertEqual(by_id["erdos-777"]["drift_note"], "")
+
+            # Flipped FC catalog row -> moved
+            self.assertEqual(by_id["Arxiv.2104.00502.barker_conjecture"]["drift"], "moved")
+            self.assertEqual(by_id["Arxiv.2104.00502.barker_conjecture"]["drift_hits"], "1")
+            self.assertEqual(by_id["Arxiv.2104.00502.barker_conjecture"]["drift_checked_at"], "2026-12-02T00:00:00Z")
+            self.assertIn("PALOMAR-2026-11-27-000001", by_id["Arxiv.2104.00502.barker_conjecture"]["drift_note"])
+
+            # Open truth_mines row with external mention -> moved
+            self.assertEqual(by_id["TruthMines.Demo.OpenMentioned"]["drift"], "moved")
+            self.assertEqual(by_id["TruthMines.Demo.OpenMentioned"]["drift_hits"], "1")
+            self.assertEqual(by_id["TruthMines.Demo.OpenMentioned"]["drift_checked_at"], "2026-12-02T13:00:00Z")
+            self.assertIn("2611.65432", by_id["TruthMines.Demo.OpenMentioned"]["drift_note"])
+
+            # Open truth_mines row with healthy mention_coverage -> current
+            self.assertEqual(by_id["TruthMines.Demo.OpenClean"]["drift"], "current")
+            self.assertEqual(by_id["TruthMines.Demo.OpenClean"]["drift_hits"], "0")
+            self.assertEqual(by_id["TruthMines.Demo.OpenClean"]["drift_checked_at"], "2026-12-02T15:30:00Z")
+            self.assertEqual(by_id["TruthMines.Demo.OpenClean"]["drift_note"], "")
+
+            # Uncovered open external catalog row remains unchecked
+            self.assertEqual(by_id["mo-12345"]["drift"], "unchecked")
+            self.assertEqual(by_id["mo-12345"]["drift_hits"], "0")
+
+            # Curated row untouched
+            for key, expected in curated_drift_state.items():
+                self.assertEqual(by_id["demo-curated"][key], expected)
+
+            # Every assembled row passes strict schema validation and idempotent re-application
+            for row in rows:
+                self.assertEqual(frontiers.validate_problem_row(row), [])
+            snapshot_after_first = [dict(row) for row in rows]
+            build.apply_catalog_local_drift(
+                rows,
+                truth_mines_questions=tm_questions,
+                mentions_rows=mentions_rows,
+                flips_rows=flips_rows,
+                mention_coverage=mention_coverage,
+                snapshot_date="2026-12-02",
+            )
+            self.assertEqual(rows, snapshot_after_first)
+
 
 class AtlasAndLiveDataTests(unittest.TestCase):
     def test_atlas_generation_is_deterministic_and_escapes_script_tags(self):

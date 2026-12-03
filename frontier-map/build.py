@@ -42,6 +42,7 @@ from frontiers import (
     TIER_ORDER,
     build_alias_index,
     check_curated_drift,
+    compute_catalog_local_drift,
     load_curated_problems,
     lookup_curated_by_alias,
     parse_semicolon_tokens,
@@ -2797,6 +2798,39 @@ def assemble_problems(
     return assembled
 
 
+def apply_catalog_local_drift(
+    problems_rows,
+    *,
+    truth_mines_questions=(),
+    mentions_rows=(),
+    flips_rows=(),
+    mention_coverage=None,
+    snapshot_date="",
+):
+    """Apply zero-HTTP local drift states to catalog rows in place."""
+    question_keys_by_id = {}
+    for q in truth_mines_questions or ():
+        qid = _clean_text(q.get("question"))
+        if qid:
+            question_keys_by_id[qid] = tuple(q.get("keys") or ())
+
+    local_drift = compute_catalog_local_drift(
+        problems_rows,
+        mentions_rows=mentions_rows,
+        flips_rows=flips_rows,
+        mention_coverage=mention_coverage,
+        question_keys_by_id=question_keys_by_id,
+        snapshot_date=snapshot_date,
+    )
+    for row in problems_rows:
+        if _clean_text(row.get("tier")) != "catalog":
+            continue
+        state = local_drift.get(_clean_text(row.get("id")))
+        if state is not None:
+            row.update(state)
+    return problems_rows
+
+
 SEARCH_PAUSE = 7  # seconds between keys: GitHub allows ten code searches a minute
 RATE_LIMIT_WAIT = 65  # seconds before a search that GitHub refused for its rate limit is tried again
 
@@ -3437,6 +3471,14 @@ def main(argv=None):
         fc_targets=fc_targets,
         external_targets=external_targets,
         previous_problems=previous_problems,
+    )
+    apply_catalog_local_drift(
+        problems_rows,
+        truth_mines_questions=library,
+        mentions_rows=mentions_rows,
+        flips_rows=recent_activity.get("flips") or (),
+        mention_coverage=mention_coverage,
+        snapshot_date=snapshot_date,
     )
     write_problems_csv(args.out / "problems.csv", problems_rows)
 
