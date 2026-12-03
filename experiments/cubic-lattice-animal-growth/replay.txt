@@ -1,0 +1,46 @@
+Exact replay of fixed-polycube growth bounds
+
+Source SHA-256
+7c537ce1917e4a2ebf111101e7dec86563dbe8424b91d81d92aa13907ad44ba6  verify.cpp
+71896ab523e86efc1a232ad5a72a050ed1423af6cdb1b0391aab26b840cecae6  controls.py
+a5d9e1b041ee12dbad429b1f553407a25ffedeff7ac7c4010c17be1f94c1af15  independent/column.cpp
+81d4068077a596721953206358164987e9602ecc1e2b6e09afd03f33b43e1bb5  independent/independent.cpp
+
+Build (executable names are normalized below)
+c++ -O3 -std=c++20 -fopenmp verify.cpp -o verify
+c++ -O3 -DNDEBUG -std=c++20 -fopenmp independent/column.cpp -o column
+The NDEBUG flag is optional. Each implementation checks the certificate explicitly.
+An omitted scale exponent is 38. The independent eight-site run stops at step 512.
+
+Selected terminal output
+
+./verify 17 21 22 8 4 147 20 512 54
+states 210922790
+certified scans 496 512 support 210922790 minimum integer gain 6583
+minimum ratio 10156110526823/10156069141730
+
+./column 17 21 22 8 4 147 20 1152 54
+RESULT accepted=1 a=17 b=21 w=22 sites=8 parts=4 num=147 den=20 scans=1152 states=210922790 edges=308392932 steps=512 snapshot=496 compare=512 support=210922790 margin=6583 ratio=10156110526823/10156069141730 clamped=0 scale_bits=54
+
+./verify 17 21 22 7 4 731 100 464
+states 41493568
+certified scans 448 464 support 41493568 minimum integer gain 1
+minimum ratio 76614635/76605331
+
+./column 17 21 22 7 4 731 100 464
+RESULT accepted=1 a=17 b=21 w=22 sites=7 parts=4 num=731 den=100 scans=464 states=41493568 edges=57551077 steps=464 snapshot=448 compare=464 support=41493568 margin=1 ratio=76614635/76605331 clamped=0 scale_bits=38
+
+./verify 17 21 22 6 3 705 100 352
+states 4292166
+certified scans 336 352 support 4292166 minimum integer gain 244
+minimum ratio 356572/356119
+
+./column 17 21 22 6 3 705 100 352
+RESULT accepted=1 a=17 b=21 w=22 sites=6 parts=3 num=705 den=100 scans=352 states=4292166 edges=5707195 steps=352 snapshot=336 compare=352 support=4292166 margin=244 ratio=356572/356119 clamped=0 scale_bits=38
+
+python3 controls.py ./verify
+20 exact return polynomials; 1126 lifted translation classes; winding, single-representative, short-run, rate, and exact rounding controls passed
+
+./column --controls
+105 PASS lines
+ALL FORWARD AND COLUMN CONTROLS PASSED
