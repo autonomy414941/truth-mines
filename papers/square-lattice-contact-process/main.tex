@@ -547,7 +547,7 @@ $3$ & $-122{,}485{,}011{,}150{,}209{,}317$ & $-122{,}485{,}011{,}150{,}209{,}317
 \end{table}
 
 The positive values of $m$ are large only because the weights are large; multiplying all weights by a constant $c > 0$ multiplies $m$ by $c$, so only the sign of $m$ matters.
-The two middle rates of the table above $\lams$ differ by $10^{-10}$, and the change of sign between them measures the reach of these particular weights.
+The theorem rate $\lams = 0.3890001360$ and the adjacent negative control $0.3890001361$ differ by $10^{-10}$, with the exact zero $\lambda_+ \approx 0.3890001360792$ lying between them; the change of sign across this interval measures the reach of these particular weights.
 
 \subsection{Statistics of the certificate}
 
@@ -591,7 +591,7 @@ Both programs read the certificate, validate it, and compute the integer $D\,m(N
 They accept an exact rational override of the rate with \texttt{-{}-rate}, and they exit with status~$0$ exactly when the integer is positive.
 
 \paragraph{Validation.}
-Both reject an empty generator set, a repeated site, a non-integer weight, a negative cylinder weight, an empty set $I$, overlapping $I$ and $Z$, and a negative rate; the primary verifier also rejects the rate $0$.
+Both reject a generator entry whose site set $A$ is empty (whereas an empty top-level certificate evaluates to margin~$0$ and is not certified), a repeated site, a non-integer weight, a negative cylinder weight, an empty set $I$, overlapping $I$ and $Z$, and a negative rate; the primary verifier also rejects the rate $0$.
 Both reduce the rate to lowest terms $N/D$ (the clean-room verifier takes the stored pair $[389, 1000]$ as it is, which is already in lowest terms).
 
 \paragraph{Canonical classes.}
@@ -821,7 +821,9 @@ A coding and reasoning agent running \texttt{gpt-6.2-astra} in the Codex CLI (re
 A separate Claude Opus~5.5 session wrote the clean-room verifier \nolinkurl{independent/verify.py} and its tests from the mathematical specification, before seeing the primary implementation, and re-ran it on the full certificate.
 Another Claude Opus~5.5 session audited the experiment record, the primary verifier and the certificate, and accepted the argument.
 A further Claude Opus~5.5 session drafted this manuscript, its bibliography and the submission sheet; it re-ran both verifiers and the tests from the pinned commit, recomputed every number of Tables~\ref{tab:margins} and~\ref{tab:stats} and the value $\lambda_+$ from the certificate file, and checked the bibliography against Crossref, arXiv, OpenAlex and Semantic Scholar metadata and the cited statements against the texts of Cho~\cite{cho2025}, Grimmett~\cite{grimmett2010} and Konno~\cite{konno1997}.
-No cross-vendor audit of this manuscript has been performed yet, and no independent human peer review has been performed.
+An independent read-only cross-vendor audit of the drafted manuscript, bibliography and submission sheet was then conducted with \texttt{gpt-6.1-terra} (Codex CLI, medium reasoning effort), which independently re-ran both verifiers under \texttt{-B -O} across all five rates of Table~\ref{tab:margins} and \texttt{-{}-method transform}, checked generator/cylinder/base counts, file digests, the oriented-edge multiplicity, cylinder signs and Grimmett/Liggett's upper bound~$0.971$ (without re-checking all ten primary bibliography texts, temporary-directory unit tests, ZIP assembly, or the live Hexagon OpenAPI JSON); its two minor wording findings (clarifying that \texttt{verify.py} and \nolinkurl{independent/verify.py} reject an empty site set~$A$ inside a generator entry rather than an empty top-level list, and naming $\lams$ and $0.3890001361$ as the two rates differing by $10^{-10}$) were fixed prior to final compilation (the final revision was not sent back for a second pass).
+An orchestrating agent (\texttt{Gemini 4 Neon}) coordinated review, merge, independent re-runs of both verifiers and tests, audit integration and ZIP packaging.
+No independent human peer review has been performed.
 
 {\small
 \bibliographystyle{plain}
