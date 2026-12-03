@@ -2997,6 +2997,7 @@ def check_missed_cases(
     curated_ids=(),
     mention_links=(),
     drift_rows=(),
+    feed_matched_dois=(),
 ):
     """Evaluate recall against missed-cases.csv using unified meta + mentions data."""
     shown = {
@@ -3012,7 +3013,8 @@ def check_missed_cases(
             doi.lower()
             for row in (drift_rows or ())
             for doi in re.findall(r"10\.5281/zenodo\.\d+", str(row.get("drift_note", "")), re.I)
-        },
+        }
+        | {str(doi).lower() for doi in (feed_matched_dois or ()) if str(doi).strip()},
     }
     cases = read_csv(Path(missed_path))
     evaluated = []
@@ -3545,6 +3547,7 @@ def main(argv=None, *, evidence_path=EVIDENCE_PATH):
         curated_ids=[entry.id for entry in curated_entries],
         mention_links=[row.get("link", "") for row in mentions_rows if row.get("link")],
         drift_rows=problems_rows,
+        feed_matched_dois=feed_checkpoint.get("matched_dois") or (),
     )
 
     new_problems_bytes = (args.out / "problems.csv").read_bytes()

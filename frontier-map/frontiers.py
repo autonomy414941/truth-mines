@@ -1289,6 +1289,15 @@ def check_curated_drift(
                 datacite_feed_out["covered_until"] = max(cursor, feed_result.covered_until)
                 datacite_feed_out["checked_at"] = feed_result.fetched_at
                 datacite_feed_out["error"] = feed_result.error
+                seen_dois = {
+                    str(d).lower()
+                    for d in (datacite_feed_out.get("matched_dois") or ())
+                    if str(d).strip()
+                }
+                for item in feed_result.items:
+                    for doi in re.findall(r"10\.5281/zenodo\.\d+", str((item or {}).get("url", "")), re.I):
+                        seen_dois.add(doi.lower())
+                datacite_feed_out["matched_dois"] = sorted(seen_dois)
 
         def _run_venue_batch(
             venue_name: str,
