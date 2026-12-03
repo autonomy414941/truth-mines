@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import dataclasses
 import datetime
 import json
 import shutil
@@ -212,8 +213,13 @@ class CuratedSchemaTests(unittest.TestCase):
         self.assertGreater(by_id["schanuel-conjecture"].verified_at, by_id["schanuel-conjecture"].evidence_date)
 
     def test_datacite_feed_checkpoints_a_completed_chunk_before_a_later_failure(self):
-        target = next(entry for entry in frontiers.load_curated_problems(HERE / "curated.csv")
-                      if entry.id == "hadamard-conjecture")
+        target = dataclasses.replace(
+            next(entry for entry in frontiers.load_curated_problems(HERE / "curated.csv")
+                 if entry.id == "hadamard-conjecture"),
+            evidence_date="2026-10-27",
+            verified_at="2026-12-01",
+            source_url="https://arxiv.org/abs/2610.27175",
+        )
         now = datetime.datetime(2026, 12, 5, 2, tzinfo=datetime.timezone.utc)
         checkpoint = {}
         calls = []
@@ -262,8 +268,13 @@ class CuratedSchemaTests(unittest.TestCase):
         self.assertEqual(checkpoint["covered_until"], "2026-12-03T06:00:00Z")
 
     def test_drift_uses_the_oldest_venue_timestamp_and_replay_is_idempotent(self):
-        target = next(entry for entry in frontiers.load_curated_problems(HERE / "curated.csv")
-                      if entry.id == "hadamard-conjecture")
+        target = dataclasses.replace(
+            next(entry for entry in frontiers.load_curated_problems(HERE / "curated.csv")
+                 if entry.id == "hadamard-conjecture"),
+            evidence_date="2026-10-27",
+            verified_at="2026-12-01",
+            source_url="https://arxiv.org/abs/2610.27175",
+        )
         now = datetime.datetime(2026, 12, 3, 16, tzinfo=datetime.timezone.utc)
 
         def empty_at(hour):
@@ -325,8 +336,13 @@ class CuratedSchemaTests(unittest.TestCase):
         self.assertIn("10.5281/zenodo.92001", drift["d"]["drift_note"])
 
     def test_rolling_datacite_feed_keeps_a_confirmed_hit_before_the_overlap(self):
-        target = next(entry for entry in frontiers.load_curated_problems(HERE / "curated.csv")
-                      if entry.id == "hadamard-conjecture")
+        target = dataclasses.replace(
+            next(entry for entry in frontiers.load_curated_problems(HERE / "curated.csv")
+                 if entry.id == "hadamard-conjecture"),
+            evidence_date="2026-10-27",
+            verified_at="2026-12-01",
+            source_url="https://arxiv.org/abs/2610.27175",
+        )
         note = frontiers.format_drift_note(
             "2026-12-02", "A Hadamard Matrix of Order 2396", "https://doi.org/10.5281/zenodo.24761030",
         )

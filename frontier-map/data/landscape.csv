@@ -1,25 +1,25 @@
 field_code,field_name,total_problems,curated_count,curated_open,curated_bounded,curated_claimed,curated_settled,truth_mines_count,truth_mines_settled,formal_conjectures_open,external_open,arxiv_recent,aimpl_lists,hexagon_works,drift_moved,coverage_tier
 math.AC,Commutative Algebra,48,12,6,1,0,5,12,10,0,21,21,0,33,6,high
 math.AG,Algebraic Geometry,119,20,12,6,0,2,0,0,2,105,53,23,143,17,high
-math.AP,Analysis of PDEs,50,12,4,4,4,0,0,0,0,36,33,3,15,5,high
+math.AP,Analysis of PDEs,50,12,4,4,4,0,1,0,0,36,33,3,15,6,high
 math.AT,Algebraic Topology,36,11,5,0,0,6,0,0,2,25,17,0,13,3,high
 math.CA,Classical Analysis and ODEs,97,13,5,0,6,2,0,0,0,50,20,19,32,5,high
-math.CO,Combinatorics,802,110,46,43,10,11,93,53,140,365,71,16,408,40,high
+math.CO,Combinatorics,803,111,46,44,10,11,95,53,140,365,71,16,408,48,high
 math.CT,Category Theory,26,11,5,2,0,4,0,0,0,16,13,0,17,5,medium
-math.CV,Complex Variables,45,10,2,3,3,2,5,2,3,23,16,1,58,2,high
+math.CV,Complex Variables,45,10,2,3,3,2,5,2,3,23,16,1,58,3,high
 math.DG,Differential Geometry,60,15,9,3,2,1,0,0,0,52,39,0,32,8,high
-math.DS,Dynamical Systems,58,20,13,3,4,0,0,0,5,44,26,0,62,9,high
+math.DS,Dynamical Systems,58,20,13,3,4,0,0,0,5,44,26,0,62,10,high
 math.FA,Functional Analysis,48,12,3,1,7,1,0,0,1,31,17,4,36,1,high
 math.GN,General Topology,65,11,5,0,0,6,0,0,0,25,13,0,9,3,high
 math.GR,Group Theory,81,13,5,2,1,5,8,6,9,43,22,8,34,5,high
-math.GT,Geometric Topology,57,16,12,1,3,0,0,0,1,45,21,13,25,4,high
+math.GT,Geometric Topology,57,16,12,1,3,0,0,0,1,45,21,13,25,5,high
 math.IT,Information Theory,29,14,9,4,1,0,3,2,0,17,11,0,13,9,medium
 math.KT,K-Theory and Homology,14,11,6,2,0,3,0,0,0,8,3,0,7,7,medium
 math.LO,Logic,89,26,17,2,3,4,1,0,6,67,15,3,45,16,high
-math.MG,Metric Geometry,225,39,8,23,1,7,53,24,6,112,25,17,74,8,high
+math.MG,Metric Geometry,225,39,7,24,1,7,54,24,6,112,25,17,74,9,high
 math.MP,Mathematical Physics,51,11,8,1,1,1,1,0,11,21,8,0,140,3,high
 math.NA,Numerical Analysis,21,10,5,2,0,3,0,0,0,14,15,0,9,3,medium
-math.NT,Number Theory,2079,32,22,7,2,1,24,20,1074,613,71,24,605,24,high
+math.NT,Number Theory,2079,32,22,7,2,1,24,20,1074,613,71,24,605,25,high
 math.OA,Operator Algebras,23,11,2,0,8,1,0,0,0,11,15,0,28,3,medium
 math.OC,Optimization and Control,55,13,10,1,1,1,8,5,7,29,21,0,29,1,high
 math.PR,Probability,76,11,6,3,0,2,2,0,0,57,25,13,124,0,high
