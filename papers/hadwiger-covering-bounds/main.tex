@@ -1,0 +1,754 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\supp}{\operatorname{supp}}
+
+\title{Improved Asymptotic and Finite-Dimensional Upper Bounds for Hadwiger's Covering Problem}
+
+\author{Toru Tanaka\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $H_d$ be the least integer $m$ such that every compact convex body $K \subset \R^d$ with nonempty interior can be covered by $m$ translates of $\lambda K$ for some $0 < \lambda < 1$.
+All logarithms are natural.
+First, we prove the asymptotic upper bound
+\[
+H_d \le 2^{d-1} d\bigl(\log d + \log\log d + O(1)\bigr)
+\qquad (d \to \infty)
+\]
+with an absolute implicit constant, halving the leading constant in Gorodzha's recent bound $H_d \le 2^d d(\log d + \log\log d + O(1))$ (\texttt{arXiv:2609.23913}).
+The proof combines a finite positive-translate overlap lemma with the economical convex coverings of Arya, da Fonseca, and Mount, whose piece count scales with exponent $(d-1)/2$ rather than $d$ in the approximation parameter.
+A single common rescaling converts a cover of the rescaled piece centers into a cover of the entire body with a body-independent homothety ratio.
+
+Second, we combine the same overlap recurrence with a shifted covering lattice in John's position, Ball's volume-ratio theorem, Euclidean nearest-point projection onto $K$, and a radial rescaling to prove explicit finite-dimensional bounds for arbitrary convex bodies in dimensions five through eight:
+\[
+H_5 \le 496, \qquad
+H_6 \le 1{,}319, \qquad
+H_7 \le 3{,}329, \qquad
+H_8 \le 8{,}073,
+\]
+each attained with the uniform homothety ratio $\lambda_d = 1 - 10^{-7}/(d+3)$.
+These bounds improve both the 2025 bounds of Arman, Bondarenko, and Prymak ($933$, $6{,}137$, $41{,}377$, $284{,}096$) and the explicit finite evaluations of Gorodzha's formula ($917$, $2{,}277$, $5{,}469$, $12{,}811$).
+The five-dimensional proof uses the dual root lattice $A_5^*$ with an elementary self-contained proof of its squared covering radius $R_5^2 = 35/72$, while dimensions six through eight use the Sch{\"u}rmann--Vallentin lattice coverings (with an independent $A_d^*$ fallback giving $1{,}322$, $3{,}338$, and $8{,}126$).
+Every finite-dimensional bound and literature comparison is certified by exact integer and rational arithmetic scripts.
+\end{abstract}
+
+\section{Introduction and main results}
+\label{sec:intro}
+
+Let $K \subset \R^d$ ($d \ge 2$) be a compact convex body with nonempty interior.
+Let $c(K)$ denote the least integer $m$ such that $K$ can be covered by $m$ translates of $\lambda K$ for some $0 < \lambda < 1$, and define
+\[
+H_d := \sup \{ c(K) : K \subset \R^d \text{ is a compact convex body with } \intr(K) \neq \emptyset \}.
+\]
+Write $H_d^s$ for the corresponding supremum restricted to centrally symmetric convex bodies.
+By compactness, $c(K)$ equals the least number of translates of $\intr(K)$ covering $K$, and by a theorem of Boltyanski~\cite{boltyanski1960} it also equals the least number of directions illuminating the boundary $\partial K$.
+Hadwiger~\cite{hadwiger1957} conjectured that $H_d = 2^d$ for every $d \ge 2$, with equality only for parallelotopes.
+Levi~\cite{levi1955} had earlier proved $H_2 = 4$.
+
+For general high dimensions, Rogers~\cite{rogers1957} and Rogers and Zong~\cite{rogers1997} established the classical upper bound $H_d \le \binom{2d}{d} d (\log d + \log\log d + 5) = 4^{d + o(d)}$.
+Huang, Slomka, Tkocz, and Vritsiou~\cite{huang2022} improved this bound by a subexponential factor to $\binom{2d}{d} e^{-c\sqrt{d}}$, and Campos, van Hintum, Morris, and Tiba~\cite{campos2024} achieved $4^d e^{-\Omega(d / (\log d)^8)}$ via Bourgain slicing.
+In September 2026, Gorodzha~\cite{gorodzha2026} resolved the exponential rate by proving that the fractional illumination number is at most $2^d$ and deducing
+\begin{equation}
+\label{eq:gorodzha-asymp}
+H_d \le 2^d d\bigl(\log d + \log\log d + O(1)\bigr),
+\end{equation}
+where all logarithms here and throughout this paper are natural.
+In low dimensions, Aiger, Har-Peled, and {\v{Z}}u{\v{z}}i{\'c}~\cite{aiger2026} settled the three-dimensional conjecture $H_3 = 8$.
+In dimension four, Prymak and Shepelska~\cite{prymak2020} proved $H_4 \le 96$ for arbitrary bodies and Prymak~\cite{prymak2026} proved $H_4^s \le 32$ for centrally symmetric bodies.
+In dimensions five through eight, the best prior published bounds for general convex bodies were $H_5 \le 933$, $H_6 \le 6{,}137$, $H_7 \le 41{,}377$, and $H_8 \le 284{,}096$ by Arman, Bondarenko, and Prymak~\cite{arman2025}, together with the explicit finite bound in Gorodzha~\cite[Proposition 3, equation (8)]{gorodzha2026},
+\begin{equation}
+\label{eq:gorodzha-finite}
+H_d \le 1 + \left\lceil d \left(\frac{2 - 2\delta}{1 - 2\delta}\right)^d \log\!\left(\frac{4}{\delta} + 2\right) \right\rceil
+\qquad \bigl(0 < \delta < \tfrac{1}{2}\bigr),
+\end{equation}
+which evaluates to $917$, $2{,}277$, $5{,}469$, and $12{,}811$ for $d = 5, 6, 7, 8$ at $\delta = 1/27, 1/32, 1/39, 1/45$, respectively.
+
+This paper proves two main theorems built on a common finite positive-translate overlap lemma.
+The first theorem halves the leading asymptotic constant in~\eqref{eq:gorodzha-asymp} by replacing a standard covering net of size $(C/\varepsilon)^d$ with an economical covering by centrally symmetric pieces from Arya, da Fonseca, and Mount~\cite{arya2024}, whose cardinality scales as $C^d \varepsilon^{-(d-1)/2}$.
+
+\begin{theorem}[Asymptotic covering bound]
+\label{thm:asymptotic}
+As $d \to \infty$,
+\[
+H_d \le 2^{d-1} d\bigl(\log d + \log\log d + O(1)\bigr),
+\]
+where the implicit constant is absolute.
+In particular,
+\[
+\limsup_{d \to \infty} \frac{H_d}{2^d d \log d} \le \frac{1}{2}.
+\]
+Moreover, for every $d \ge 3$ and every compact convex body $K \subset \R^d$ with nonempty interior, the covering is realized by translates of $\lambda_d K$ with the body-independent scale
+\[
+\lambda_d = 1 - \frac{1}{4 d \log d} - \frac{1}{8 d^2 (\log d)^2} \in (0, 1).
+\]
+\end{theorem}
+
+The second theorem improves the explicit upper bounds on $H_d$ for arbitrary convex bodies in dimensions five through eight.
+It replaces a crude boundary net with a shifted Euclidean covering lattice in John's position, bounds the shell count by Ball's volume-ratio theorem, projects the retained lattice centers onto $K$ so that the finite overlap recurrence applies directly, and rescales the resulting boundary cover radially to cover all of $K$ at a uniform homothety ratio.
+
+\begin{theorem}[Explicit bounds in dimensions five through eight]
+\label{thm:finite}
+For every compact convex body $K \subset \R^d$ with nonempty interior, $K$ can be covered by at most $M_d$ translates of $\lambda_d K$, where
+\[
+H_5 \le 496, \qquad
+H_6 \le 1{,}319, \qquad
+H_7 \le 3{,}329, \qquad
+H_8 \le 8{,}073,
+\]
+with common homothety ratio $\lambda_d = 1 - 10^{-7} / (d + 3)$ for $d \in \{5, 6, 7, 8\}$.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Upper bounds on $H_d$ for arbitrary convex bodies in dimensions $5 \le d \le 8$. The Gorodzha column evaluates~\eqref{eq:gorodzha-finite} at $\delta = 1/27, 1/32, 1/39, 1/45$, which attain the integer minima of~\eqref{eq:gorodzha-finite} over $\delta \in (0, 1/2)$. The $A_d^*$ column requires no tabulated covering densities.}
+\label{tab:comparison}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$d$ & Arman--Bondarenko--Prymak~\cite{arman2025} & Gorodzha~\eqref{eq:gorodzha-finite}~\cite{gorodzha2026} & $A_d^*$ fallback & Theorem~\ref{thm:finite} & Uniform scale $\lambda_d$ \\
+\midrule
+$5$ & $933$ & $917$ & $496$ & $496$ & $1 - 1/80{,}000{,}000$ \\
+$6$ & $6{,}137$ & $2{,}277$ & $1{,}322$ & $1{,}319$ & $1 - 1/90{,}000{,}000$ \\
+$7$ & $41{,}377$ & $5{,}469$ & $3{,}338$ & $3{,}329$ & $1 - 1/100{,}000{,}000$ \\
+$8$ & $284{,}096$ & $12{,}811$ & $8{,}126$ & $8{,}073$ & $1 - 1/110{,}000{,}000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:comparison} compares Theorem~\ref{thm:finite} against prior bounds.
+Compared with Arman, Bondarenko, and Prymak~\cite{arman2025}, Theorem~\ref{thm:finite} lowers the upper bound by $46.8\%$ in $\R^5$, $78.5\%$ in $\R^6$, $92.0\%$ in $\R^7$, and $97.2\%$ in $\R^8$.
+Compared with Gorodzha's finite formula~\eqref{eq:gorodzha-finite}, it lowers the bound by $45.9\%$ in $\R^5$, $42.1\%$ in $\R^6$, $39.1\%$ in $\R^7$, and $37.0\%$ in $\R^8$.
+Even without the tabulated Sch{\"u}rmann--Vallentin lattice covering densities~\cite{schurmann2006} used for $d = 6, 7, 8$, the completely self-contained $A_d^*$ construction yields $H_5 \le 496$, $H_6 \le 1{,}322$, $H_7 \le 3{,}338$, and $H_8 \le 8{,}126$.
+
+\begin{remark}[Centrally symmetric bodies in dimension five]
+Theorem~\ref{thm:finite} requires no symmetry assumption.
+For centrally symmetric bodies in $\R^5$, an elementary packing bound already gives $H_5^s \le 3^5 - 1 = 242$, improving the bound $H_5^s \le 305$ of Arman, Bondarenko, and Prymak~\cite{arman2025}.
+Take a maximal $1$-separated subset of the unit sphere of the $K$-norm.
+The open translates of $(1/2) K$ centered at these points are pairwise disjoint inside $(3/2) K \setminus (1/2) K$, whose volume is $(3^5 - 1)\vol_5((1/2) K)$, and the corresponding open translates of $K$ cover $\partial K$.
+See Wu~\cite[Section 1]{wu2014} for the general relation between blocking numbers and covering numbers.
+\end{remark}
+
+\subsection*{Organization of the paper}
+Section~\ref{sec:overlap} proves the finite positive-translate overlap lemma and its exact greedy recurrence.
+Section~\ref{sec:asymptotic} proves Theorem~\ref{thm:asymptotic} by combining that lemma with the economical convex coverings of Arya, da Fonseca, and Mount~\cite{arya2024}.
+Section~\ref{sec:projected-net} develops the dimension-independent projected boundary net and radial full-body rescaling in John's position.
+Section~\ref{sec:finite-proof} proves the $A_d^*$ covering-radius lemma, evaluates the exact lattice certificates for $5 \le d \le 8$ to prove Theorem~\ref{thm:finite}, and certifies the comparisons with~\eqref{eq:gorodzha-finite}.
+Section~\ref{sec:verification} documents the standalone exact-arithmetic verifiers, independent audit scripts, trust boundaries, and AI assistance disclosure.
+
+\section{A finite covering estimate via positive-translate overlap}
+\label{sec:overlap}
+
+Both main theorems reduce covering a convex body $K \subset \R^d$ to covering a finite subset $A \subset K$ by translates of $rK$ for a scale $0 < r < 1$.
+Gorodzha~\cite[Proposition 1 and Lemma 2]{gorodzha2026} established a covering-measure version of the following overlap argument for arbitrary compact sets.
+For finite subsets $A \subset K$, a direct Cauchy--Schwarz calculation yields an exact integer guarantee at every greedy step without invoking continuous covering measures or assuming central symmetry of $K$.
+
+\begin{lemma}[Single-step positive-translate overlap]
+\label{lem:overlap}
+Let $K \subset \R^d$ be a compact convex body with nonempty interior, let $S \subset K$ be a finite set of cardinality $z = |S| \ge 1$, and let $0 < r < 1$.
+Set $T := rK$ and $F := (1 + 1/r)^d$.
+Then there exists a vector $w \in S - T$ such that
+\[
+|S \cap (w + T)| \ge \left\lceil \frac{z}{F} \right\rceil.
+\]
+\end{lemma}
+
+\begin{proof}
+Define the nonnegative measurable function $f : \R^d \to \R$ by
+\[
+f(x) := \sum_{a \in S} \mathbf{1}_{a + T}(x).
+\]
+For every $a \in S \subseteq K$ and $y \in K$, convexity of $K$ gives
+\[
+a + r y = (1 + r)\!\left(\frac{1}{1+r}\, a + \frac{r}{1+r}\, y\right) \in (1 + r)K.
+\]
+Therefore $\supp(f) \subseteq (1 + r)K$.
+Integrating $f$ over $(1 + r)K$ gives $\int_{(1+r)K} f(x)\,dx = z \vol_d(T)$.
+By the Cauchy--Schwarz inequality,
+\begin{equation}
+\label{eq:cs-overlap}
+\sum_{a, b \in S} \vol_d\bigl((a + T) \cap (b + T)\bigr)
+= \int_{(1+r)K} f(x)^2 \, dx
+\ge \frac{\left(\int_{(1+r)K} f(x)\,dx\right)^2}{\vol_d((1 + r)K)}
+= \frac{z^2 \vol_d(T)^2}{(1 + r)^d \vol_d(K)}.
+\end{equation}
+
+Now choose $a$ uniformly at random from $S$ and $t$ uniformly at random from $T$ (with respect to normalized Lebesgue measure on $T$), independently, and set $w := a - t \in S - T$.
+For fixed $a, b \in S$, we have $b \in w + T$ if and only if $b - a + t \in T$, which is equivalent to $t \in T \cap (T + a - b)$.
+Translating the set $T \cap (T + a - b)$ by $b$ yields $(b + T) \cap (a + T)$.
+By translation invariance of Lebesgue measure,
+\[
+\mathbb{P}_t(b \in a - t + T)
+= \frac{\vol_d\bigl(T \cap (T + a - b)\bigr)}{\vol_d(T)}
+= \frac{\vol_d\bigl((a + T) \cap (b + T)\bigr)}{\vol_d(T)}.
+\]
+Summing over $b \in S$, averaging over $a \in S$, and applying~\eqref{eq:cs-overlap} yields
+\begin{align*}
+\E_{a, t}\bigl[|S \cap (a - t + T)|\bigr]
+&= \frac{1}{z \vol_d(T)} \sum_{a, b \in S} \vol_d\bigl((a + T) \cap (b + T)\bigr) \\
+&\ge \frac{z \vol_d(T)}{(1 + r)^d \vol_d(K)}
+= z \left(\frac{r}{1 + r}\right)^d
+= \frac{z}{F}.
+\end{align*}
+Since $|S \cap (a - t + T)|$ is integer-valued, some realization $w = a - t \in S - T$ achieves $|S \cap (w + T)| \ge \lceil z / F \rceil$.
+\end{proof}
+
+\begin{remark}[Sign of the translation and non-symmetric bodies]
+\label{rem:sign}
+The proof of Lemma~\ref{lem:overlap} uses positive translates $a + T$ (paired with $w = a - t$) rather than $a - T$ (paired with $w = a + t$).
+For a non-symmetric convex body $K$, the set $S - T$ sits inside $K - rK$, whose volume can strictly exceed $\vol_d((1 + r)K)$.
+For example, on the asymmetric pentagon $\conv\{(0,0), (9,0), (10,3), (4,7), (-2,4)\}$ with $r = 3/5$, exact rational clipping gives $\vol_2(K - rK) / \vol_2((1 + r)K) = 829 / 736 > 1$.
+Working with $f = \sum_{a \in S} \mathbf{1}_{a + T}$ keeps $\supp(f) \subseteq (1 + r)K$ with no symmetry hypothesis on $K$.
+\end{remark}
+
+\begin{lemma}[Greedy recurrence and analytic stopping bound]
+\label{lem:greedy}
+Let $K \subset \R^d$ be a compact convex body with nonempty interior, let $A \subset K$ be a nonempty finite set with $|A| \le N$, and let $0 < r < 1$.
+Put $F := (1 + 1/r)^d > 1$, and define the integer sequence $(z_j)_{j \ge 0}$ by
+\begin{equation}
+\label{eq:greedy-rec}
+z_0 := N, \qquad z_{j+1} := z_j - \left\lceil \frac{z_j}{F} \right\rceil \quad (j \ge 0).
+\end{equation}
+Let $m(N, F) := \min\{j \ge 0 : z_j = 0\}$.
+Then $A$ can be covered by at most $m(N, F)$ translates of $rK$ of the form $w + rK$ with $w \in A - rK$.
+Furthermore,
+\begin{equation}
+\label{eq:greedy-log}
+m(N, F) \le 1 + \lceil F \log N \rceil.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Construct the cover greedily: starting from $S_0 := A$, while $S_j \neq \emptyset$ apply Lemma~\ref{lem:overlap} to $S_j$ to pick $w_{j+1} \in S_j - rK \subseteq A - rK$ covering at least $\lceil |S_j| / F \rceil$ points of $S_j$, and set $S_{j+1} := S_j \setminus (w_{j+1} + rK)$.
+Since $F > 1$, the map $\phi(z) := z - \lceil z / F \rceil$ is nondecreasing on nonnegative integers: increasing $z$ by $1$ raises $z / F$ by $1 / F < 1$, so $\lceil (z + 1) / F \rceil \le \lceil z / F \rceil + 1$ and hence $\phi(z + 1) \ge \phi(z)$.
+By induction on $j$, $|S_0| = |A| \le N = z_0$, and whenever $|S_j| \le z_j$ we have either $|S_j| = 0$ (so $|S_{j+1}| = 0 \le z_{j+1}$) or $|S_{j+1}| \le \phi(|S_j|) \le \phi(z_j) = z_{j+1}$.
+When $j = m(N, F)$, $z_j = 0$ forces $S_j = \emptyset$, so at most $m(N, F)$ translates cover $A$.
+
+To prove~\eqref{eq:greedy-log}, note that for every $j \ge 0$ we have $z_{j+1} \le z_j (1 - 1/F) \le z_j e^{-1/F}$, whence $z_j \le N e^{-j / F}$.
+Setting $j_0 := \lceil F \log N \rceil \ge F \log N$ gives $z_{j_0} \le N e^{-\log N} = 1$.
+Since $z_{j_0}$ is a nonnegative integer, either $z_{j_0} = 0$ (so $m(N, F) \le j_0$) or $z_{j_0} = 1$, in which case $z_{j_0 + 1} = 1 - \lceil 1/F \rceil = 0$ and $m(N, F) = j_0 + 1$.
+In either case $m(N, F) \le j_0 + 1 = 1 + \lceil F \log N \rceil$.
+\end{proof}
+
+\section{Asymptotic bound via economical convex coverings}
+\label{sec:asymptotic}
+
+We now prove Theorem~\ref{thm:asymptotic}.
+Given a compact convex body $K \subset \R^d$ with nonempty interior, translate $K$ so that its centroid is the origin $0$.
+Arya, da Fonseca, and Mount~\cite[Lemma 2.2 and Theorem 1]{arya2024} proved the following covering result for well-centered convex bodies (a body whose centroid is the origin satisfies their well-centeredness condition with an absolute constant by~\cite[Lemma 2.2]{arya2024}).
+
+\begin{proposition}[Arya, da Fonseca, and Mount~\cite{arya2024}]
+\label{prop:adfm}
+There exists an absolute constant $C \ge 1$ such that for every dimension $d \ge 2$, every compact convex body $K \subset \R^d$ with nonempty interior whose centroid is at the origin, and every $\varepsilon \in (0, 1]$, there exist $N$ nonempty centrally symmetric compact convex bodies $Q_1, \dots, Q_N \subset \R^d$ with respective symmetry centers $a_1, \dots, a_N$ satisfying
+\begin{equation}
+\label{eq:adfm}
+K \subseteq \bigcup_{i=1}^{N} Q_i, \qquad
+2 Q_i - a_i \subseteq (1 + \varepsilon) K \quad (1 \le i \le N), \qquad
+N \le C^d \varepsilon^{-(d-1)/2}.
+\end{equation}
+\end{proposition}
+
+Notice that $2 Q_i - a_i = a_i + 2(Q_i - a_i)$ is the expansion of $Q_i$ by factor $2$ about its symmetry center $a_i$.
+In general, the center $a_i$ itself need not belong to $K$; it only belongs to $(1 + \varepsilon)K$.
+Rescaling each center by $(1 + \varepsilon)^{-1}$ produces a finite anchor set inside $K$, and covering those anchors by translates of $rK$ covers every piece $Q_i$ simultaneously after a common rescaling.
+
+\begin{lemma}[From rescaled centers to whole pieces]
+\label{lem:center-to-piece}
+Under the hypotheses of Proposition~\ref{prop:adfm}, define $b_i := a_i / (1 + \varepsilon)$ for $1 \le i \le N$.
+Then:
+\begin{enumerate}
+\item Every anchor $b_i$ belongs to $K$.
+\item If $0 < r < 1$ and $w \in \R^d$ satisfies $b_i \in w + rK$, then
+\[
+Q_i \subseteq \frac{1 + \varepsilon}{2}\, w + \frac{(1 + \varepsilon)(1 + r)}{2}\, K.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $Q_i$ is nonempty and centrally symmetric about $a_i$, we have $a_i \in Q_i$.
+Hence $a_i = 2 a_i - a_i \in 2 Q_i - a_i \subseteq (1 + \varepsilon)K$, which implies $b_i = a_i / (1 + \varepsilon) \in K$.
+
+For the second assertion, assume $b_i - w \in rK$ and let $x \in Q_i$.
+By~\eqref{eq:adfm}, the point
+\[
+y := \frac{2x - a_i}{1 + \varepsilon}
+\]
+lies in $K$.
+Since $a_i = (1 + \varepsilon) b_i$, we have $2x = (1 + \varepsilon)(b_i + y)$, and therefore
+\[
+x - \frac{1 + \varepsilon}{2}\, w
+= \frac{1 + \varepsilon}{2}\bigl((b_i - w) + y\bigr)
+\in \frac{1 + \varepsilon}{2}(rK + K)
+= \frac{(1 + \varepsilon)(1 + r)}{2}\, K,
+\]
+using convexity of $K$ in the last equality.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:asymptotic}]
+Let $d \ge 3$ and let $K \subset \R^d$ be a compact convex body with nonempty interior.
+By translation invariance, assume the centroid of $K$ is the origin.
+Set
+\[
+h := \frac{1}{d \log d}, \qquad
+r := 1 - h, \qquad
+\varepsilon := \frac{h}{4}.
+\]
+Because $d \ge 3$, we have $d \log d \ge 3 \log 3 > 3$, so $0 < h < 1/3$, $r \in (2/3, 1)$, and $\varepsilon \in (0, 1/12) \subset (0, 1]$.
+
+Apply Proposition~\ref{prop:adfm} to $K$ with parameter $\varepsilon$ to obtain pieces $Q_1, \dots, Q_N$ with centers $a_1, \dots, a_N$ and $1 \le N \le C^d \varepsilon^{-(d-1)/2}$.
+By Lemma~\ref{lem:center-to-piece}(1), the set $A := \{b_1, \dots, b_N\}$ with $b_i = a_i / (1 + \varepsilon)$ satisfies $A \subseteq K$ and $1 \le |A| \le N$.
+Apply Lemma~\ref{lem:greedy} to $A$ with scale $r$ and $F := (1 + 1/r)^d$, obtaining $m \le 1 + \lceil F \log N \rceil$ vectors $w_1, \dots, w_m \in \R^d$ such that $A \subseteq \bigcup_{k=1}^m (w_k + rK)$.
+
+By Lemma~\ref{lem:center-to-piece}(2) and the covering property $K \subseteq \bigcup_{i=1}^N Q_i$, we obtain
+\[
+K \subseteq \bigcup_{k=1}^{m} \left(\frac{1 + \varepsilon}{2}\, w_k + \lambda_d K\right),
+\]
+where the common homothety ratio is
+\[
+\lambda_d
+= \frac{(1 + \varepsilon)(1 + r)}{2}
+= \left(1 + \frac{h}{4}\right)\!\left(1 - \frac{h}{2}\right)
+= 1 - \frac{h}{4} - \frac{h^2}{8}
+= 1 - \frac{1}{4 d \log d} - \frac{1}{8 d^2 (\log d)^2}
+\in (0, 1).
+\]
+Notice that $\lambda_d$ depends only on $d$ and not on $K$.
+
+It remains to estimate $1 + \lceil F \log N \rceil$.
+First, since $1 + 1/r = (2 - h)/(1 - h) = 2\bigl(1 + \frac{h}{2(1-h)}\bigr)$ and $\log(1 + t) \le t$ for $t \ge 0$, we have
+\[
+\log\!\left(\frac{F}{2^d}\right)
+= d \log\!\left(1 + \frac{h}{2(1 - h)}\right)
+\le \frac{dh}{2(1 - h)}
+= \frac{1}{2(1 - h) \log d}
+= O\!\left(\frac{1}{\log d}\right).
+\]
+Because $h < 1/3$ for $d \ge 3$, the right-hand side is uniformly bounded above by $3 / (4 \log 3) < 1$, and hence
+\[
+F = 2^d \exp\!\left(O\!\left(\frac{1}{\log d}\right)\right) = 2^d \left(1 + O\!\left(\frac{1}{\log d}\right)\right).
+\]
+Second,
+\begin{align*}
+\log N
+&\le d \log C + \frac{d - 1}{2} \log\!\left(\frac{4}{h}\right) \\
+&= d \log C + \frac{d - 1}{2}\bigl(\log d + \log\log d + \log 4\bigr) \\
+&\le \frac{d}{2}\bigl(\log d + \log\log d + 2 \log C + \log 4\bigr).
+\end{align*}
+Multiplying these two estimates gives
+\begin{align*}
+F \log N
+&\le 2^{d-1} d \left(1 + O\!\left(\frac{1}{\log d}\right)\right)\bigl(\log d + \log\log d + 2 \log C + \log 4\bigr) \\
+&= 2^{d-1} d\bigl(\log d + \log\log d + O(1)\bigr),
+\end{align*}
+where the $O(1/\log d) \cdot \log d$ cross-term contributes only an absolute additive constant (explicitly $1/2 + o(1)$).
+Adding $1$ and taking the ceiling changes the bound by at most $2$, completing the proof of Theorem~\ref{thm:asymptotic}.
+\end{proof}
+
+\begin{remark}[Sharp shrinkage threshold]
+For fixed $r = 1 - h$, the homothety ratio $\lambda = (1 + \varepsilon)(2 - h)/2$ satisfies $\lambda < 1$ if and only if $\varepsilon < h / (2 - h)$.
+Choosing $\varepsilon = h/4$ stays safely inside this interval for every $h \in (0, 1)$ while changing $\log N$ only by a $O(d)$ additive term.
+\end{remark}
+
+\section{Projected boundary nets and uniform full-body scaling}
+\label{sec:projected-net}
+
+For explicit small dimensions ($5 \le d \le 8$), the unspecified constant $C$ in Proposition~\ref{prop:adfm} makes Theorem~\ref{thm:asymptotic} non-explicit.
+Instead, we construct a finite boundary net directly from a shifted Euclidean covering lattice in John's position and project its centers back into $K$.
+This construction works uniformly in every dimension $d \ge 2$.
+
+Let $B := \{x \in \R^d : \|x\| \le 1\}$ denote the closed Euclidean unit ball in $\R^d$, with volume $\kappa_d := \vol_d(B) = \pi^{d/2} / \Gamma(d/2 + 1)$.
+By affine invariance of $c(K)$, we may place $K$ in John's position~\cite{john1948}, meaning that $B$ is the unique ellipsoid of maximal volume contained in $K$.
+Then:
+\begin{enumerate}
+\item $B \subseteq K \subseteq d B$, and in particular $-K \subseteq d B \subseteq d K$;
+\item by Ball's volume-ratio theorem~\cite{ball1991}, the volume of $K$ is at most the volume of the regular $d$-simplex $\Delta^d$ of inradius $1$:
+\begin{equation}
+\label{eq:ball-vol}
+\vol_d(K) \le V_d := \vol_d(\Delta^d) = \frac{d^{d/2} (d + 1)^{(d+1)/2}}{d!}.
+\end{equation}
+\end{enumerate}
+
+\begin{proposition}[Projected boundary net from a covering lattice]
+\label{prop:projected-net}
+Let $K \subset \R^d$ be a compact convex body in John's position, and let $\Lambda \subset \R^d$ be a full-rank lattice of covering radius at most $1$ (so $\R^d = \Lambda + B$) and fundamental cell volume $D := \det(\Lambda) > 0$.
+For any $u \in (0, 1)$, there exists a nonempty finite subset $A \subset K$ satisfying
+\begin{equation}
+\label{eq:net-props}
+|A| \le \left\lfloor \frac{V_d}{D}\, \frac{(1 + u)^d - (1 - u)^d}{u^d} \right\rfloor
+\qquad \text{and} \qquad
+\partial K \subseteq A + u B.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Scale $\Lambda$ to the lattice $u \Lambda$, which has covolume $u^d D$ and covering radius at most $u$.
+Let $P \subset \R^d$ be a fundamental parallelepiped of $u\Lambda$ (so $\vol_d(P) = u^d D$).
+For each shift $v \in P$, let
+\[
+C(v) := \{b \in u\Lambda + v : (b + uB) \cap \partial K \neq \emptyset\}
+\]
+be the set of lattice centers whose closed $u$-balls meet $\partial K$, and define the closed shell
+\[
+S_u(K) := (1 + u)K \setminus \intr\bigl((1 - u)K\bigr).
+\]
+We verify that $C(v) \subseteq S_u(K)$ for every $v \in P$:
+\begin{itemize}
+\item If $b \in C(v)$, pick $x \in (b + uB) \cap \partial K$. Since $B \subseteq K$, we have $b - x \in uB \subseteq uK$, so convexity of $K$ yields $b = x + (b - x) \in K + uK = (1 + u)K$.
+\item Suppose for contradiction that $b \in \intr((1 - u)K)$. Then there exists $\tau > 0$ such that $b + \tau B \subseteq (1 - u)K$. For every $y \in b + uB$ and every $z \in \tau B$, we have
+\[
+y + z = (b + z) + (y - b) \in (1 - u)K + uB \subseteq (1 - u)K + uK = K,
+\]
+so $y + \tau B \subseteq K$ and hence $y \in \intr(K)$. Thus $b + uB \subseteq \intr(K)$, contradicting $(b + uB) \cap \partial K \neq \emptyset$.
+\end{itemize}
+Because boundaries of convex bodies have Lebesgue measure zero,
+\[
+\vol_d(S_u(K)) = \bigl((1 + u)^d - (1 - u)^d\bigr)\vol_d(K) \le \bigl((1 + u)^d - (1 - u)^d\bigr) V_d.
+\]
+Integrating $|C(v)|$ over $v \in P$ and tiling $\R^d$ by translates of $P$ along $u\Lambda$ gives
+\[
+\frac{1}{u^d D} \int_P |C(v)| \, dv
+\le \frac{1}{u^d D} \int_P |(u\Lambda + v) \cap S_u(K)| \, dv
+= \frac{\vol_d(S_u(K))}{u^d D}
+\le \frac{V_d}{D}\, \frac{(1 + u)^d - (1 - u)^d}{u^d}.
+\]
+Since $|C(v)|$ takes integer values, there exists a shift $v_0 \in P$ such that $|C(v_0)|$ is at most the floor on the right-hand side of~\eqref{eq:net-props}.
+
+For each $b \in C(v_0)$, let $\pi_K(b) \in K$ be the unique Euclidean nearest point to $b$ in the compact convex set $K$, and set $A := \{\pi_K(b) : b \in C(v_0)\}$.
+Then $A \subseteq K$ and $|A| \le |C(v_0)|$.
+Take any $x \in \partial K$.
+Because $u\Lambda + v_0$ has covering radius at most $u$, there exists $b \in u\Lambda + v_0$ with $\|x - b\| \le u$.
+Then $x \in (b + uB) \cap \partial K$, so $b \in C(v_0)$ and $a := \pi_K(b) \in A$.
+By the variational inequality for Euclidean projection onto a closed convex set, $\langle b - a, x - a \rangle \le 0$.
+Expanding the squared norm yields
+\[
+\|x - b\|^2 = \|x - a\|^2 + \|a - b\|^2 - 2\langle b - a, x - a \rangle \ge \|x - a\|^2,
+\]
+so $\|x - a\| \le \|x - b\| \le u$ and hence $x \in a + uB \subseteq A + uB$.
+Finally, since $\partial K \neq \emptyset$, $A$ is nonempty.
+\end{proof}
+
+Applying Lemma~\ref{lem:greedy} to the projected set $A \subset K$ covers $A$ by translates of $rK$, and enlarging each translate to $(r + u)K$ covers $\partial K$.
+The next proposition converts that boundary cover into a full-body cover with an explicit body-independent homothety ratio.
+
+\begin{proposition}[From boundary cover to uniform full-body cover]
+\label{prop:full-body}
+Let $K \subset \R^d$ be a compact convex body in John's position, and let $u, \eta > 0$ satisfy $r := 1 - u - \eta > 0$.
+Suppose $A \subset K$ is a nonempty finite set with $\partial K \subseteq A + uB$, and suppose $w_1, \dots, w_m \in A - rK$ satisfy $A \subseteq \bigcup_{k=1}^m (w_k + rK)$.
+Set $s := 1 / (d + 3)$ and $\lambda_d := 1 - s \eta = 1 - \eta / (d + 3) \in (0, 1)$.
+Then
+\[
+K \subseteq \bigcup_{k=1}^{m} (s w_k + \lambda_d K).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $p_K(x) := \inf\{t > 0 : x \in t K\}$ be the Minkowski gauge of $K$.
+Because $B \subseteq K \subseteq dB$, $p_K$ is subadditive and positively homogeneous, $K = \{x \in \R^d : p_K(x) \le 1\}$, $\partial K = \{x \in \R^d : p_K(x) = 1\}$, and $-K \subseteq dB \subseteq dK$.
+First, since $A \subseteq \bigcup_{k=1}^m (w_k + rK)$ and $uB \subseteq uK$, convexity of $K$ gives
+\[
+\partial K \subseteq A + uB \subseteq \bigcup_{k=1}^{m} \bigl(w_k + rK + uK\bigr) = \bigcup_{k=1}^{m} \bigl(w_k + (1 - \eta) K\bigr).
+\]
+Second, each vector $w_k$ has the form $w_k = a - t$ with $a \in A \subseteq K$ and $t \in rK$.
+Since $-a \in -K \subseteq dK$, we have $-w_k = t + (-a) \in (r + d)K$, so $p_K(-w_k) \le d + r$.
+
+Now take any $x \in K$ and set $q := p_K(x) \in [0, 1]$.
+We consider two cases.
+\begin{itemize}
+\item \emph{Case 1: $q \ge s$.}
+Then $q > 0$ and $y := x / q \in \partial K$.
+Pick $k \in \{1, \dots, m\}$ such that $y \in w_k + (1 - \eta)K$, i.e., $p_K(y - w_k) \le 1 - \eta$.
+Writing $x - s w_k = (q - s) y + s(y - w_k)$ with $q - s \ge 0$ and $s > 0$, subadditivity and positive homogeneity of $p_K$ give
+\[
+p_K(x - s w_k)
+\le (q - s) p_K(y) + s p_K(y - w_k)
+\le (q - s) + s(1 - \eta)
+= q - s\eta
+\le 1 - s\eta
+= \lambda_d.
+\]
+Hence $x \in s w_k + \lambda_d K$.
+\item \emph{Case 2: $q < s$.}
+Choose any $k \in \{1, \dots, m\}$ (note $m \ge 1$ because $A \neq \emptyset$).
+Then
+\[
+p_K(x - s w_k) \le p_K(x) + s p_K(-w_k) < s + s(d + r) = s(d + 1 + r).
+\]
+Since $r = 1 - u - \eta$ and $s = 1 / (d + 3)$, we have
+\[
+s(d + 1 + r) + s\eta = s(d + 2 - u) = \frac{d + 2 - u}{d + 3} < 1,
+\]
+so $p_K(x - s w_k) < 1 - s\eta = \lambda_d$, and again $x \in s w_k + \lambda_d K$.
+\end{itemize}
+Thus the $m$ translates $s w_k + \lambda_d K$ cover $K$.
+\end{proof}
+
+\begin{remark}[Necessity of radial rescaling]
+\label{rem:square}
+Covering $\partial K$ by translates $w_k + (1 - \eta)K$ implies directional illumination (for $y \in \partial K \cap (w_k + (1-\eta)K)$, $y - w_k \in \intr(K)$ and $w_k \neq 0$, so direction $-w_k$ illuminates $y$), which guarantees that $K$ can be covered by $m$ translates of $\lambda K$ for \emph{some} $\lambda < 1$ depending on $K$.
+However, the unrescaled translates $w_k + (1 - \eta)K$ need not cover $\intr(K)$.
+For instance, on the square $K = [-1, 1]^2$, the eight translates $w + \lambda K$ with $w \in \{-1, 0, 1\}^2 \setminus \{(0, 0)\}$ and $1/2 \le \lambda < 1$ cover $\partial K$ completely, yet every translate misses the origin because $\|w\|_\infty = 1 > \lambda$.
+Replacing $w_k$ by $s w_k$ in Proposition~\ref{prop:full-body} brings the translates inward enough to cover the interior simultaneously at the uniform ratio $\lambda_d = 1 - \eta/(d+3)$.
+\end{remark}
+
+\section{Explicit lattice parameters and proof of Theorem~\ref{thm:finite}}
+\label{sec:finite-proof}
+
+To apply Propositions~\ref{prop:projected-net} and~\ref{prop:full-body} in dimensions $d = 5, 6, 7, 8$, we supply explicit covering lattices, compute certified integer upper bounds $N$ on the shell count, and iterate the exact greedy recurrence~\eqref{eq:greedy-rec}.
+
+\subsection{The dual root lattice \texorpdfstring{$A_d^*$}{Ad*} and dimension five}
+\label{sec:adstar}
+
+In dimension five, $A_5^*$ is the thinnest known lattice covering of $\R^5$ by Euclidean balls~\cite{conway1999}.
+The following self-contained lemma establishes the covolume and covering radius of $A_d^*$ in every dimension $d \ge 1$, giving both our main bound $H_5 \le 496$ and an independent table-free fallback for $d = 6, 7, 8$.
+
+\begin{lemma}[Covolume and covering radius of $A_d^*$]
+\label{lem:adstar}
+For every integer $d \ge 1$, there exists a full-rank lattice $\Lambda_d^* \subset \R^d$ of covering radius at most $1$ and fundamental cell volume
+\begin{equation}
+\label{eq:adstar-covol}
+D_d^* := \frac{1}{\sqrt{d + 1}\, R_d^d},
+\qquad \text{where} \qquad
+R_d^2 := \frac{d(d + 2)}{12(d + 1)}.
+\end{equation}
+In particular, for $d = 5$, $R_5^2 = 35/72$ and $D_5^* = 1 / \bigl(\sqrt{6}\,(35/72)^{5/2}\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Let $m := d + 1$, let $H_0 := \{x \in \R^m : \sum_{j=1}^m x_j = 0\} \cong \R^d$, and let $P : \R^m \to H_0$ be orthogonal projection, $Px = x - \frac{1}{m}(\sum_{j=1}^m x_j)\mathbf{1}$, where $\mathbf{1} = (1, \dots, 1) \in \R^m$.
+Define the lattice $A_d^* := P(\Z^m) \subset H_0$.
+Since $\sum_{j=1}^m P e_j = P\mathbf{1} = 0$, the vectors $P e_1, \dots, P e_d$ form a $\Z$-basis of $A_d^*$.
+Their $d \times d$ Gram matrix is $G = I_d - \frac{1}{m} J_d$, where $J_d$ is the $d \times d$ all-ones matrix.
+Because $J_d$ has eigenvalue $d$ (multiplicity $1$) and $0$ (multiplicity $d - 1$), $G$ has eigenvalue $1 - d/m = 1/m$ (multiplicity $1$) and $1$ (multiplicity $d - 1$), so $\det(G) = 1/m = 1/(d+1)$ and $A_d^*$ has covolume $1/\sqrt{d+1}$.
+
+To bound the covering radius of $A_d^*$, take any $y \in H_0$.
+Write $y = z + \alpha$ with $z \in \Z^m$ and $\alpha \in [0, 1)^m$.
+Since $Pz \in A_d^*$ and $y - Pz = P\alpha$, it suffices to find a point of $A_d^*$ within distance $R_d$ of $P\alpha$.
+Permuting the $m$ coordinates is an isometry of $H_0$ preserving $A_d^*$, so we may assume $1 > \alpha_1 \ge \alpha_2 \ge \cdots \ge \alpha_m \ge 0$.
+Define the initial-segment indicator vectors $u_0 := 0$ and $u_i := e_1 + \cdots + e_i \in \{0, 1\}^m$ for $1 \le i \le m$, so $u_m = \mathbf{1}$.
+Then
+\[
+\alpha = (1 - \alpha_1) u_0 + \sum_{i=1}^{d} (\alpha_i - \alpha_{i+1}) u_i + \alpha_m u_m
+\]
+is a convex combination of $u_0, \dots, u_m$.
+Applying $P$ and noting $P u_0 = P u_m = 0$, we set $v_i := P u_i \in A_d^*$ ($0 \le i \le d$), $t_0 := 1 - \alpha_1 + \alpha_m$, and $t_i := \alpha_i - \alpha_{i+1}$ ($1 \le i \le d$), so that $x := P\alpha = \sum_{i=0}^d t_i v_i$ with $t_i \ge 0$ and $\sum_{i=0}^d t_i = 1$.
+
+Define $c \in \R^m$ by
+\[
+c_j := \frac{m + 1 - 2j}{2m} \qquad (1 \le j \le m).
+\]
+Then $\sum_{j=1}^m c_j = 0$, so $c \in H_0$, and
+\[
+\|c\|^2
+= \frac{1}{4 m^2} \sum_{j=1}^{m} (m + 1 - 2j)^2
+= \frac{1}{4 m^2} \cdot \frac{m(m^2 - 1)}{3}
+= \frac{m^2 - 1}{12 m}
+= \frac{d(d + 2)}{12(d + 1)}
+= R_d^2.
+\]
+For every $0 \le i \le d$, since $c \in H_0$ we have $\langle c, v_i \rangle = \langle c, u_i \rangle = \sum_{j=1}^i c_j$, so
+\[
+2\langle c, v_i \rangle
+= \frac{1}{m} \sum_{j=1}^{i} (m + 1 - 2j)
+= \frac{i(m - i)}{m}
+= i - \frac{i^2}{m}
+= \|P u_i\|^2
+= \|v_i\|^2.
+\]
+Consequently, $\|v_i - c\|^2 = \|v_i\|^2 - 2\langle c, v_i \rangle + \|c\|^2 = R_d^2$ for every $0 \le i \le d$.
+Expanding the barycentric average of squared distances from $x = \sum_{i=0}^d t_i v_i$ to $v_0, \dots, v_d$ yields
+\begin{align*}
+\sum_{i=0}^{d} t_i \|x - v_i\|^2
+&= \sum_{i=0}^{d} t_i \bigl\|(x - c) - (v_i - c)\bigr\|^2 \\
+&= \|x - c\|^2 - 2\Bigl\langle x - c,\, \sum_{i=0}^{d} t_i (v_i - c) \Bigr\rangle + \sum_{i=0}^{d} t_i \|v_i - c\|^2 \\
+&= R_d^2 - \|x - c\|^2 \le R_d^2.
+\end{align*}
+Therefore $\min_{0 \le i \le d} \|x - v_i\|^2 \le R_d^2$, proving that $A_d^*$ has covering radius at most $R_d$.
+Dilating $A_d^*$ by $1 / R_d$ produces a lattice $\Lambda_d^*$ of covering radius at most $1$ and covolume $D_d^* = 1 / (\sqrt{d+1}\, R_d^d)$.
+\end{proof}
+
+In dimension $d = 5$, combining~\eqref{eq:ball-vol} ($V_5 = 5^{5/2} 6^3 / 5!$, so $V_5^2 = 10{,}125$) with Lemma~\ref{lem:adstar} ($R_5^2 = 35/72$, $c = (5, 3, 1, -1, -3, -5)/12$) gives the exact rational square
+\[
+\left(\frac{V_5}{D_5^*}\right)^2
+= V_5^2 \cdot 6 \cdot \left(\frac{35}{72}\right)^5
+= \frac{6{,}565{,}234{,}375}{3{,}981{,}312}.
+\]
+Choose $u = 77 / 625 = 0.1232$, $\eta = 10^{-7}$, and $r = 1 - u - \eta = 8{,}767{,}999 / 10^7$.
+The exact integer square root certifies
+\[
+N_5 := \left\lfloor \frac{V_5}{D_5^*}\, \frac{(1 + u)^5 - (1 - u)^5}{u^5} \right\rfloor = 1{,}816{,}252,
+\]
+with unfloored value approximately $1{,}816{,}252.0055$.
+Iterating the exact rational recurrence~\eqref{eq:greedy-rec} with $F = ((1+r)/r)^5 \approx 44.9353$ from $z_0 = 1{,}816{,}252$ yields the checkpoints in Table~\ref{tab:d5-trace}, reaching $z_{496} = 0$.
+By Propositions~\ref{prop:projected-net} and~\ref{prop:full-body} and Lemma~\ref{lem:greedy}, every five-dimensional convex body is covered by at most $496$ translates of $(1 - 1/80{,}000{,}000)K$.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Exact upper-bound checkpoints for the greedy recurrence~\eqref{eq:greedy-rec} in dimension five with $u = 77/625$, $\eta = 10^{-7}$, and $r = 8{,}767{,}999 / 10^7$.}
+\label{tab:d5-trace}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+Step $j$ & $0$ & $100$ & $200$ & $300$ & $400$ & $495$ & $496$ \\
+\midrule
+$z_j$ & $1{,}816{,}252$ & $191{,}305$ & $20{,}130$ & $2{,}100$ & $201$ & $1$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Dimensions six through eight}
+\label{sec:dim678}
+
+In dimensions $d \in \{6, 7, 8\}$, Sch{\"u}rmann and Vallentin~\cite[Table 2]{schurmann2006} constructed lattice coverings of $\R^d$ by Euclidean unit balls that are strictly thinner than $A_d^*$.
+Following Arman, Bondarenko, and Prymak~\cite[Table 3 and closing remark of Section 4]{arman2025}, who add a safety margin of $5 \times 10^{-6}$ to each tabulated density, there exist unit-ball covering lattices $\Lambda_d$ ($d = 6, 7, 8$) with covering density $\theta(\Lambda_d) = \kappa_d / \det(\Lambda_d)$ bounded above by
+\[
+\theta_6 = 2.464806, \qquad
+\theta_7 = 2.900029, \qquad
+\theta_8 = 3.142207.
+\]
+Hence $\Lambda_d$ has covering radius at most $1$ and covolume $D_d = \det(\Lambda_d) \ge \kappa_d / \theta_d$.
+In Proposition~\ref{prop:projected-net}, the shell bound satisfies
+\[
+\frac{V_d}{D_d}\, \frac{(1 + u)^d - (1 - u)^d}{u^d}
+\le \frac{V_d \theta_d}{\kappa_d}\, \frac{(1 + u)^d - (1 - u)^d}{u^d},
+\]
+where $\kappa_6 = \pi^3 / 6$, $\kappa_7 = 16 \pi^3 / 105$, and $\kappa_8 = \pi^4 / 24$.
+
+To evaluate integer upper bounds $N_d$ in pure rational arithmetic without floating-point rounding, we use Machin's identity $\pi = 16 \arctan(1/5) - 4 \arctan(1/239)$ and its alternating Taylor series to certify the strict rational lower bound
+\[
+\pi_{\mathrm{lo}} := \frac{3{,}141{,}592{,}653{,}589}{10^{12}} < 16 \sum_{k=0}^{9} \frac{(-1)^k}{(2k+1)\, 5^{2k+1}} - 4 \sum_{k=0}^{2} \frac{(-1)^k}{(2k+1)\, 239^{2k+1}} < \pi.
+\]
+Truncating the alternating series for $\arctan(1/5)$ after $10$ terms underestimates $\arctan(1/5)$, whereas truncating $\arctan(1/239)$ after $3$ terms overestimates $\arctan(1/239)$, so this rational combination lies strictly below $\pi$.
+Replacing $\pi$ by $\pi_{\mathrm{lo}}$ strictly decreases $\kappa_d$, so the integer square root of the floor of the resulting rational square gives a certified integer upper bound $N_d$ on the floor in~\eqref{eq:net-props}.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Certified parameters and greedy step counts proving Theorem~\ref{thm:finite} for $d = 5, 6, 7, 8$, all with $\eta = 10^{-7}$ and $r = 1 - u - \eta$. Here $N_d$ is the certified shell-count upper bound, $M_d$ is the exact stopping time of~\eqref{eq:greedy-rec}, and the final column lists the analytic bound~\eqref{eq:greedy-log}.}
+\label{tab:params}
+\begin{tabular}{@{}clrrrrrr@{}}
+\toprule
+$d$ & Lattice input & $u$ & $r$ & $F = ((1+r)/r)^d$ & $N_d$ & $M_d$ & $1 + \lceil F \log N_d \rceil$ \\
+\midrule
+$5$ & $A_5^*$ ($R_5^2 = 35/72$) & $77/625$ & $8{,}767{,}999/10^7$ & $44.9353$ & $1{,}816{,}252$ & $496$ & $649$ \\
+$6$ & SV ($\theta_6 = 2.464806$) & $49/500$ & $9{,}019{,}999/10^7$ & $87.9071$ & $177{,}919{,}585$ & $1{,}319$ & $1{,}671$ \\
+$7$ & SV ($\theta_7 = 2.900029$) & $101/1250$ & $9{,}191{,}999/10^7$ & $172.9704$ & $23{,}521{,}149{,}494$ & $3{,}329$ & $4{,}132$ \\
+$8$ & SV ($\theta_8 = 3.142207$) & $17/250$ & $9{,}319{,}999/10^7$ & $340.9808$ & $3{,}803{,}928{,}871{,}120$ & $8{,}073$ & $9{,}879$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+For each $d \in \{5, 6, 7, 8\}$, take the covering lattice, radius $u$, $\eta = 10^{-7}$, and $r = 1 - u - \eta$ from Table~\ref{tab:params}.
+By Proposition~\ref{prop:projected-net} (with Lemma~\ref{lem:adstar} for $d = 5$ and the Sch{\"u}rmann--Vallentin densities $\theta_d$ together with $\pi > \pi_{\mathrm{lo}}$ for $d = 6, 7, 8$), every compact convex body $K \subset \R^d$ in John's position admits a nonempty finite set $A \subset K$ with $|A| \le N_d$ and $\partial K \subseteq A + uB$.
+Exact rational evaluation of the greedy recurrence~\eqref{eq:greedy-rec} starting from $z_0 = N_d$ with $F = ((1+r)/r)^d$ terminates at $z_{M_d} = 0$, where $M_5 = 496$, $M_6 = 1{,}319$, $M_7 = 3{,}329$, and $M_8 = 8{,}073$.
+By Lemma~\ref{lem:greedy}, $A$ is covered by at most $M_d$ translates $w_k + rK$ with $w_k \in A - rK$.
+Finally, Proposition~\ref{prop:full-body} shows that the $M_d$ translates $s w_k + \lambda_d K$ with $s = 1 / (d + 3)$ and $\lambda_d = 1 - 10^{-7} / (d + 3)$ cover all of $K$.
+\end{proof}
+
+Notice from the last two columns of Table~\ref{tab:params} that iterating the exact integer recurrence~\eqref{eq:greedy-rec} instead of applying the analytic bound $1 + \lceil F \log N_d \rceil$ saves $153$ translates in $\R^5$, $352$ in $\R^6$, $803$ in $\R^7$, and $1{,}806$ in $\R^8$.
+The saving comes from the tail of the recurrence: once $z_j < F$, the ceiling $\lceil z_j / F \rceil = 1$ removes one point per step instead of a fraction $z_j / F$.
+
+\begin{remark}[Stability of $M_d$ and self-contained $A_d^*$ fallback]
+For $d = 6, 7, 8$, the stopping counts $1{,}319$, $3{,}329$, and $8{,}073$ are insensitive to small changes in the $\pi$ lower bound or the $5 \times 10^{-6}$ density margin: even replacing $\pi_{\mathrm{lo}}$ by the coarse lower bound $3.14159$ raises $N_6, N_7, N_8$ to $177{,}920{,}036$, $23{,}521{,}209{,}097$, and $3{,}803{,}941{,}723{,}308$, yet yields the identical stopping times $1{,}319$, $3{,}329$, and $8{,}073$.
+Moreover, substituting Lemma~\ref{lem:adstar} directly for $d = 6, 7, 8$ eliminates all dependence on tabulated lattice densities and yields $H_6 \le 1{,}322$ (at $u = 49/500$), $H_7 \le 3{,}338$ (at $u = 101/1250$), and $H_8 \le 8{,}126$ (at $u = 42/625 = 168/2500$), at the same uniform scales $\lambda_d = 1 - 10^{-7}/(d+3)$.
+\end{remark}
+
+\subsection{Certified comparison with Gorodzha's finite formula}
+\label{sec:gorodzha-comp}
+
+To certify the middle column of Table~\ref{tab:comparison} without floating-point error, let
+\[
+G_d(\delta) := d \left(\frac{2 - 2\delta}{1 - 2\delta}\right)^d \log\!\left(\frac{4}{\delta} + 2\right).
+\]
+Gorodzha~\cite[Proposition 3, equation (8)]{gorodzha2026} gives $H_d \le 1 + \lceil G_d(\delta) \rceil$ for every $0 < \delta < 1/2$.
+Evaluating at $\delta = 1/27, 1/32, 1/39, 1/45$ for $d = 5, 6, 7, 8$ gives the exact integer values $917, 2{,}277, 5{,}469, 12{,}811$:
+\begin{itemize}
+\item For $d = 5$ and $\delta = 1/27$, $(2 - 2\delta)/(1 - 2\delta) = 52/25$ and $4/\delta + 2 = 110$.
+Since $\sum_{k=0}^{20} (4.7005)^k / k! > 110$, we have $\log 110 < 4.7005$, which certifies $1 + \lceil G_5(1/27) \rceil \le 917$ (and $G_5(1/27) \approx 915.0165 \in (915, 916)$ gives equality).
+\item For $d \in \{6, 7, 8\}$ and $\delta \in \{1/32, 1/39, 1/45\}$, write $f_d := d[(2-2\delta)/(1-2\delta)]^d$ and let $B_d \in \{2{,}277, 5{,}469, 12{,}811\}$.
+Setting $L_d := (B_d - 2) / f_d$ and $U_d := (B_d - 1) / f_d$, we have $0 < L_d < 42$ and exact rational verification confirms
+\[
+\sum_{k=0}^{40} \frac{L_d^k}{k!} + \frac{L_d^{41}}{41!\,(1 - L_d/42)}
+< \frac{4}{\delta} + 2
+< \sum_{k=0}^{40} \frac{U_d^k}{k!}.
+\]
+Because the left-hand side strictly exceeds $e^{L_d}$ (by the geometric series bound on the Taylor remainder) and the right-hand side is strictly less than $e^{U_d}$, we obtain $L_d < \log(4/\delta + 2) < U_d$, so $B_d - 2 < G_d(\delta) < B_d - 1$ and hence $1 + \lceil G_d(\delta) \rceil = B_d$ exactly.
+\end{itemize}
+A fine numerical search over $\delta \in (0, 1/2)$ confirms that these four values $917, 2{,}277, 5{,}469, 12{,}811$ are also the global integer minima of $1 + \lceil G_d(\delta) \rceil$ for $d = 5, 6, 7, 8$.
+
+\section{Computational verification, reproducibility, and AI disclosure}
+\label{sec:verification}
+
+All exact arithmetic certificates and independent audit scripts are packaged in the standalone public verification repository \nolinkurl{truth-mines/hadwiger-covering-bounds}.\footnote{\url{https://github.com/truth-mines/hadwiger-covering-bounds}}
+% TODO: insert Zenodo DOI once public archive is minted.
+
+\subsection{Verification scripts and trust boundaries}
+
+The repository contains two primary pure-Python standard-library verifiers and three independent audit scripts:
+\begin{verbatim}
+python3 dim5/verify.py
+python3 dim5/audit_independent.py
+python3 higher_dim/verify.py
+python3 higher_dim/audit_finite.py
+python3 higher_dim/verify_adfm_hadwiger.py
+\end{verbatim}
+Their roles and trust boundaries are as follows.
+\begin{itemize}
+\item \texttt{dim5/verify.py} (Python standard library only) certifies $(V_5 / D_5^*)^2 = 6{,}565{,}234{,}375 / 3{,}981{,}312$, the shell count $N_5 = 1{,}816{,}252$ via integer square root, all $496$ steps and checkpoints of~\eqref{eq:greedy-rec}, the uniform scale $1 - 1/80{,}000{,}000$, and the $d = 5$ comparison with~\eqref{eq:gorodzha-finite}.
+\item \texttt{dim5/audit\_independent.py} (Python + NumPy, $41$ checks) independently re-derives the $A_5^*$ Gram determinant and deep-hole distance $35/72$, checks the averaging lemma in $\R^5$ and the full pipeline in $\R^2$, recomputes prior bounds including Arman--Bondarenko--Prymak ($933$) and Lassak~\cite{lassak1988} ($3{,}426$), and verifies $10$ negative controls (dropping $\eta$, floor update stalling, wrong lattice $\Z^5$, wrong radius $5/12$, reflected translate $x + t$, omitting projection, and omitting the boundary-net enlargement, denoted $+u$ above and $+\delta$ in \texttt{dim5/}).
+\item \texttt{higher\_dim/verify.py} (Python standard library only) certifies $\pi > \pi_{\mathrm{lo}}$ via Machin's identity, computes $N_6, N_7, N_8$ via integer square roots, executes exact rational greedy recurrences confirming $M_6 = 1{,}319$, $M_7 = 3{,}329$, and $M_8 = 8{,}073$, and verifies both sides of the ceiling brackets for $2{,}277$, $5{,}469$, and $12{,}811$.
+\item \texttt{higher\_dim/audit\_finite.py} (Python standard library only, $36$ checks) independently computes $V_d^2$ from the explicit regular simplex $\conv(e_0, \dots, e_d) \subset \R^{d+1}$, checks $\kappa_d$, verifies stability under $\pi > 3.14159$, derives the Freudenthal circumradius $R_d^2 = d(d+2)/(12(d+1))$ over $\Q$ to certify the $A_d^*$ fallback ($1{,}322$, $3{,}338$, $8{,}126$), independently brackets $\log(4/\delta + 2)$ via $\operatorname{artanh}$, and checks $10$ negative controls.
+\item \texttt{higher\_dim/verify\_adfm\_hadwiger.py} (Python standard library only) tests Lemma~\ref{lem:center-to-piece} and Lemma~\ref{lem:overlap} in exact rational arithmetic on an asymmetric pentagon in $\R^2$ ($12{,}960$ piece-vertex checks) and an asymmetric tetrahedron in $\R^3$ ($8{,}960$ piece-vertex checks), checks the exact polygon overlap integral $\int f_T^2 = \int f_{-T}^2$ by Sutherland--Hodgman clipping, and produces explicit counterexamples for $7$ invalid variants (unscaled anchor $a_i$, unscaled offset $w/2$, unhalved offset $w$, $\varepsilon = h$, $2x - a \in K$, denominator $r^{-d}$, and support $K - rK$).
+\end{itemize}
+
+Regarding logical dependencies, Theorem~\ref{thm:asymptotic} is a purely analytic proof relying on Proposition~\ref{prop:adfm} (Arya, da Fonseca, and Mount~\cite{arya2024}).
+In Theorem~\ref{thm:finite}, the five-dimensional bound $H_5 \le 496$ and the $A_d^*$ fallback bounds ($H_6 \le 1{,}322$, $H_7 \le 3{,}338$, $H_8 \le 8{,}126$) are completely self-contained given John's theorem~\cite{john1948} and Ball's volume-ratio theorem~\cite{ball1991}; the sharpened bounds $H_6 \le 1{,}319$, $H_7 \le 3{,}329$, and $H_8 \le 8{,}073$ additionally rely on the published Sch{\"u}rmann--Vallentin lattice covering density upper bounds~\cite{schurmann2006,arman2025}.
+None of the proofs in this paper is formalized in Lean or another interactive proof assistant.
+
+\subsection{AI assistance disclosure}
+
+In accordance with Hexagon's transparency norms, we document how AI systems contributed to this work.
+The human contributor directed the research program, approved the release scope, and takes responsibility for the submission.
+AI reasoning and coding agents assisted in combining Arya--da Fonseca--Mount economical coverings with Gorodzha's overlap argument, designing the projected boundary net and radial full-body rescaling, optimizing rational parameters, writing the exact-arithmetic verification and independent audit scripts (with separate review sessions implementing independent verifiers without access to the primary scripts), and drafting this manuscript.
+No independent human peer review has been performed yet.
+All finite-dimensional arithmetic claims and numerical comparisons in Theorem~\ref{thm:finite} and Tables~\ref{tab:comparison}--\ref{tab:params} are verified deterministically in exact integer and rational arithmetic by the scripts listed above.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
