@@ -1,0 +1,957 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\Urlmuskip=0mu plus 1mu
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Edges}{\mathbb{E}^2}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf{1}}
+\DeclareMathOperator{\runs}{runs}
+\DeclareMathOperator{\trim}{trim}
+\DeclareMathOperator{\shift}{sh}
+\DeclareMathOperator{\Fill}{Fill}
+\DeclareMathOperator{\artanh}{artanh}
+\DeclareMathOperator{\Exp}{Exp}
+
+\title{Improved Two-Sided Bounds for the Time Constant of Exponential First-Passage Percolation on the Square Lattice}
+
+\author{Toru Tanaka\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+For first-passage percolation on the nearest-neighbour edges of $\Z^2$ with independent mean-one exponential passage times, let $\mu$ be the time constant in a coordinate direction.
+We prove
+\[
+\tfrac{4}{11}\ln\bigl(\tfrac{63}{25}\bigr) < \mu \le \tfrac{452086}{1000000},
+\]
+that is, $0.3360941460 < \mu \le 0.452086$.
+The previous rigorous interval, $[0.300282, 0.503425]$, is due to Alm and Parviainen (2002); the new interval is narrower by $42.90\%$.
+Both bounds use the Poisson-clock representation of exponential first-passage percolation and compare the full growth with finite Markov chains under common clocks.
+For the upper bound, a moving window keeps the most advanced column and the two columns behind it, each restricted to $13$ rows and to at most $3$, $3$ and $2$ runs of occupied rows.
+An upward-rounded integer Bellman recursion over all $4{,}629{,}252{,}852$ window states produces a bounded potential whose drift per column is at most $0.452086$, and the shape theorem converts this drift into a bound on $\mu$.
+For the lower bound, every first exit from a $15 \times 7$ rectangle starts a new copy of the rectangle, and columns far behind the tip are filled instantly.
+The expected sum of the discounted, tilted exit weights is at most $0.9891384 < 1$ at discount $11/4$ and tilt $63/25$, which we check by an exact integer recursion over $3{,}198{,}156{,}672$ states.
+A Markov inequality over the resulting genealogy then gives the lower bound.
+Clean-room verifiers, written from model specifications without access to the production code, reproduce both certificates.
+\end{abstract}
+
+\section{Introduction and main result}
+\label{sec:intro}
+
+Let $\Edges$ be the set of undirected nearest-neighbour edges of $\Z^2$, and let $(\omega_e)_{e \in \Edges}$ be independent random variables with the exponential distribution of mean one.
+For $u, v \in \Z^2$ the passage time is
+\[
+T(u, v) := \inf\Bigl\{\sum_{e \in \pi} \omega_e : \pi \text{ a lattice path from } u \text{ to } v\Bigr\},
+\qquad T(v) := T(0, v).
+\]
+First-passage percolation was introduced by Hammersley and Welsh~\cite{hammersley1965}.
+By subadditivity~\cite{hammersley1965, kingman1968} the limit
+\[
+\mu := \lim_{n \to \infty} \frac{T((n, 0))}{n}
+\]
+exists almost surely and in $L^1$ and is a deterministic constant, the \emph{time constant} in the coordinate direction.
+With exponential passage times the infected set $\{v : T(v) \le t\}$ is Richardson's growth model~\cite{richardson1973}, and the shape theorem~\cite{richardson1973, coxdurrett1981, kesten1986} describes its asymptotic shape.
+The value of $\mu$ is not known in closed form.
+We refer to the survey of Auffinger, Damron and Hanson~\cite{adh2017} for background.
+
+\begin{theorem}[Main Theorem]
+\label{thm:main}
+For first-passage percolation on $\Z^2$ with independent $\Exp(1)$ passage times on the nearest-neighbour edges,
+\[
+\frac{4}{11}\ln\Bigl(\frac{63}{25}\Bigr) < \mu \le \frac{452086}{1000000}.
+\]
+\end{theorem}
+
+Numerically, $\frac{4}{11}\ln(63/25) = 0.33609414600848\ldots$, and Lemma~\ref{lem:log} gives the rigorous enclosure $0.3360941460 < \frac{4}{11}\ln(63/25) < 0.3360941461$; in particular $\mu > 336094146/10^9$.
+The upper endpoint is exactly $0.452086$.
+
+\paragraph{Previous bounds.}
+Alm and Parviainen~\cite{almparviainen2002} proved $0.300282 \le \mu \le 0.503425$ for this model (Tables~1 and~3 of~\cite{almparviainen2002}).
+Their lower bound comes from a transition matrix that counts walks, and their upper bound from a first-event recursion on a fixed rectangle.
+Theorem~\ref{thm:main} improves both endpoints.
+The width of the interval drops from $0.203143$ to $0.452086 - \frac{4}{11}\ln\frac{63}{25} = 0.1159918\ldots < 0.1160$, a reduction by $42.90\%$.
+Simulation studies place $\mu$ inside the new interval: Alm and Deijfen~\cite{almdeijfen2015} estimate $\mu \approx 0.4042$ (Table~2 of the arXiv version), and they quote the earlier simulation estimate $0.402$.
+Such estimates are not rigorous bounds.
+For the same passage times on the ladder $\N \times \{0, 1\}$, Renlund~\cite{renlund2010} computed the time constant explicitly; its value is about $0.6827$.
+The one-source Markov description of exponential growth that we use also appears in H\"aggstr\"om and Pemantle~\cite[Section~1]{haggstrompemantle1998}.
+A recent preprint~\cite{openai2026shape} studies the regularity of the limit shape of this model; we use only convexity and symmetry of the limiting norm.
+A search of the literature, including the works citing~\cite{almparviainen2002}, found no rigorous numerical bound on $\mu$ that improves either endpoint of~\cite{almparviainen2002}.
+
+\paragraph{Method.}
+Both proofs use the same object: independent rate-one Poisson clocks on the edges, with infection along a path whose clock rings occur in increasing order (Section~\ref{sec:graphical}).
+Under common clocks one can compare the full growth with a restricted growth that ignores some rings, or with an accelerated growth that adds sites for free.
+\begin{itemize}
+\item \emph{Upper bound (Section~\ref{sec:upper}).}
+A restricted process keeps only the most advanced column and the two columns behind it, within $13$ rows around the last advance, and limits the number of runs of occupied rows in each column.
+Its occupied sites are infected in the full growth.
+Between consecutive advances it is a finite Markov chain, and a bounded potential with drift at most $u$ per advance gives $\mu \le u$.
+We compute the potential and check the drift in exact integer arithmetic.
+\item \emph{Lower bound (Section~\ref{sec:lower}).}
+A colony grows inside a translate of the rectangle $[-1, 13] \times [-3, 3]$.
+Every first ring on an edge leaving the rectangle founds a child colony.
+We count all children, including those whose regions overlap.
+Every infection path of the full growth is covered by the colonies.
+If the expected sum $K$ of the discounted, tilted exit weights of one colony is below one, a Markov inequality bounds the probability that $(n,0)$ is reached early.
+We compute $K$ by an exact integer recursion.
+\end{itemize}
+Small instances of both comparisons already improve on~\cite{almparviainen2002} (Section~\ref{sec:controls}).
+
+\paragraph{Organization.}
+Section~\ref{sec:graphical} sets up the Poisson-clock representation and the facts about the time constant that we use.
+Section~\ref{sec:upper} proves the upper bound and Section~\ref{sec:lower} the lower bound; each ends with its integer certificate.
+Section~\ref{sec:proof} assembles the proof of Theorem~\ref{thm:main}.
+Section~\ref{sec:controls} reports small controls, negative controls and independent verification.
+Section~\ref{sec:reproducibility} lists the files, commands and trust boundary.
+
+\section{The Poisson-clock representation}
+\label{sec:graphical}
+
+\subsection{Clocks}
+
+For each $e \in \Edges$ let $N_e \subset (0, \infty)$ be the set of points of a Poisson process of rate one, the \emph{rings} of $e$, with the processes $(N_e)_{e \in \Edges}$ independent.
+Let $\cG_t$ be the $\sigma$-algebra generated by the counts $|N_e \cap (0, r]|$ for $0 \le r \le t$ and $e \in \Edges$.
+Stopping times and the $\sigma$-algebras $\cG_\sigma$ refer to this filtration.
+For a random time $\sigma$ that is finite almost surely, the \emph{shifted clocks} are $N^{(\sigma)}_e := \{t - \sigma : t \in N_e,\ t > \sigma\}$.
+
+\begin{lemma}[Regularity and strong Markov property]
+\label{lem:clocks}
+\begin{enumerate}
+\item[(a)] Almost surely every $N_e$ is locally finite, no clock rings at time $0$, and no two distinct edges ring at the same time.
+\item[(b)] Let $\sigma$ be a stopping time that is finite almost surely.
+Then $(N^{(\sigma)}_e)_{e \in \Edges}$ is independent of $\cG_\sigma$ and has the same law as $(N_e)_{e \in \Edges}$.
+In particular, almost surely no shifted clock rings at time $0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Local finiteness and the absence of a ring at $0$ hold by construction.
+For distinct $e, f$, conditionally on $N_f$, which is countable, $N_e$ almost surely contains none of its points, because a Poisson process has no fixed atoms.
+There are countably many pairs of edges.
+
+(b) First let $\sigma$ take values in a countable set $D$.
+For $A \in \cG_\sigma$ and $d \in D$ we have $A \cap \{\sigma = d\} \in \cG_d$, while $(N^{(d)}_e)_e$ is independent of $\cG_d$ with the law of $(N_e)_e$, by the independent and stationary increments of the processes and their mutual independence.
+Summing over $d$ gives $\E[\one_A f(N^{(\sigma)})] = \Prob(A)\,\E[f(N)]$ for every bounded measurable $f$.
+For general $\sigma$ put $\sigma_j := 2^{-j}\lceil 2^j \sigma \rceil$.
+Each $\sigma_j$ is a stopping time with countably many values, $\sigma_j \downarrow \sigma$, and $\cG_\sigma \subset \cG_{\sigma_j}$.
+For finitely many edges and times, the counts $|N^{(\sigma_j)}_e \cap (0, r]| = |N_e \cap (0, \sigma_j + r]| - |N_e \cap (0, \sigma_j]|$ converge to the corresponding counts at $\sigma$, because the counting functions are right-continuous and integer valued.
+Bounded convergence transfers the identity from $\sigma_j$ to $\sigma$ for every bounded continuous function of finitely many counts, and these functions determine the law of the family.
+\end{proof}
+
+\begin{lemma}[Competing clocks]
+\label{lem:competing}
+Let $\sigma$ be an almost surely finite stopping time and $\cC$ a finite random set of edges with $|\cC| \ge 1$ and $\{\cC = C\} \in \cG_\sigma$ for every finite $C \subset \Edges$.
+Let $\sigma'$ be the first ring after $\sigma$ of an edge of $\cC$, and $e'$ the edge that rings at $\sigma'$.
+Then $\sigma'$ is a stopping time, and conditionally on $\cG_\sigma$, the variables $\sigma' - \sigma$ and $e'$ are independent, $\sigma' - \sigma$ is exponential with rate $|\cC|$, and $e'$ is uniform on $\cC$.
+\end{lemma}
+
+\begin{proof}
+On $\{\cC = C\}$, $\sigma' - \sigma$ is the first point of the superposition of the shifted clocks of the edges of $C$, which by Lemma~\ref{lem:clocks}(b) are independent of $\cG_\sigma$.
+The minimum of $|C|$ independent $\Exp(1)$ variables is $\Exp(|C|)$, its index is uniform and independent of it, and almost surely the index is unique by Lemma~\ref{lem:clocks}(a).
+\end{proof}
+
+\subsection{Graphical growth}
+
+A \emph{graphical path} from $x$ to $v$ is a sequence of sites $x = x_0, x_1, \ldots, x_m = v$ with $\{x_{i-1}, x_i\} \in \Edges$, together with times $0 < s_1 < s_2 < \cdots < s_m$ such that $s_i \in N_{\{x_{i-1}, x_i\}}$.
+A path may wait at a site and may revisit sites.
+Its \emph{arrival time} is $s_m$, with the convention $s_0 := 0$ when $m = 0$.
+The \emph{graphical passage time} $I(v)$ is the infimum of the arrival times of the graphical paths from the origin $o$ to $v$, so $I(o) = 0$.
+For a subgraph $G$ the time $I_G(v)$ is defined in the same way with paths inside $G$.
+
+If $x_i = x_j$ for some $i < j$, deleting the steps $i+1, \ldots, j$ leaves a graphical path with the same endpoints and no larger arrival time, because the remaining times still increase.
+Hence every graphical path can be shortened to a self-avoiding one with the same endpoints and no larger arrival time.
+
+\begin{lemma}[Non-explosion]
+\label{lem:nonexplosion}
+For $t > 0$ and $m \ge 1$, the probability that some self-avoiding graphical path of length $m$ from $o$ has arrival time at most $t$ is at most $4^m t^m / m!$.
+Consequently, almost surely, for every $t$ only finitely many sites satisfy $I(v) \le t$, only finitely many graphical paths from $o$ have arrival time at most $t$, and every infimum $I(v)$ is attained.
+\end{lemma}
+
+\begin{proof}
+Fix a self-avoiding lattice path with distinct edges $e_1, \ldots, e_m$.
+By independence of the clocks and Campbell's formula for each of them, the expected number of tuples $s_1 < \cdots < s_m \le t$ with $s_i \in N_{e_i}$ equals
+\[
+\int_{0 < s_1 < \cdots < s_m \le t} ds_1 \cdots ds_m = \frac{t^m}{m!}.
+\]
+By Markov's inequality this bounds the probability that the path is graphical by time $t$.
+There are at most $4 \cdot 3^{m-1} \le 4^m$ self-avoiding paths of length $m$ from $o$.
+Since $\sum_m 4^m t^m / m! = e^{4t} < \infty$, the Borel--Cantelli lemma shows that, almost surely and simultaneously for all integers $t$, only finitely many $m$ admit such a path.
+Every site $v$ with $I(v) \le t$ has a graphical path with arrival time at most $t + 1$, which can be taken self-avoiding; so these sites form a finite set.
+Every site on a graphical path with arrival time at most $t$ is reached by a prefix of that path by time $t$, so such paths use the finitely many edges between these sites.
+Their steps use distinct rings, of which there are finitely many on these edges by time $t$; hence there are finitely many such paths, and the infimum defining $I(v)$ is a minimum.
+\end{proof}
+
+\subsection{Equivalence with static passage times}
+
+\begin{proposition}
+\label{prop:equivalence}
+The random fields $(I(v))_{v \in \Z^2}$ and $(T(v))_{v \in \Z^2}$ have the same law.
+\end{proposition}
+
+We first treat a finite connected subgraph $G = (V, E)$ of $\Z^2$ containing $o$, with $T_G$ the passage time using paths in $G$.
+In both models, list the sites of $V$ in increasing order of their passage times as $v_0 = o, v_1, \ldots, v_{|V|-1}$, with times $0 = J_0 < J_1 < \cdots$, and put $B_k := \{v_0, \ldots, v_k\}$ and $\mathcal{H}_k := (v_0, J_0, \ldots, v_k, J_k)$.
+Let $\cC_k$ be the set of edges of $G$ with one endpoint in $B_k$ and the other in $V \setminus B_k$, let $r_k := |\cC_k|$, and for $y \notin B_k$ let $n_k(y)$ be the number of edges of $\cC_k$ incident to $y$.
+
+\begin{lemma}[Exploration]
+\label{lem:exploration}
+In both models the passage times are almost surely distinct, and the sequence $(\mathcal{H}_k)_k$ has the following law.
+Conditionally on $\mathcal{H}_k$, the variables $J_{k+1} - J_k$ and $v_{k+1}$ are independent, $J_{k+1} - J_k$ is exponential with rate $r_k$, and $v_{k+1} = y$ with probability $n_k(y) / r_k$.
+\end{lemma}
+
+\begin{proof}
+\emph{Graphical model.}
+Suppose that $B_k$ is the set of sites with $I_G \le J_k$, that $J_k$ is a stopping time, and that $I_G(x)$ is attained for $x \in B_k$.
+Let $\rho$ be the first ring after $J_k$ of an edge of $\cC_k$, with outer endpoint $y$.
+Extending a path that attains $I_G(x) \le J_k < \rho$ for the inner endpoint $x$ by the ring at $\rho$ gives $I_G(y) \le \rho$.
+Conversely, along any graphical path from $o$ to a site outside $B_k$, let $x_i$ be the first site outside $B_k$; then $\{x_{i-1}, x_i\} \in \cC_k$ and $s_i \ge I_G(x_i) > J_k$, so the arrival time is at least $\rho$.
+Equality forces the first exit to be the last step, at the ring $\rho$, so every other site outside $B_k$ has a larger time.
+Hence $J_{k+1} = \rho$ and $v_{k+1} = y$, which is unique by Lemma~\ref{lem:clocks}(a).
+Lemma~\ref{lem:competing} applied at $J_k$ with $\cC = \cC_k$, which is determined by $\mathcal{H}_k$, gives the stated conditional law and shows that $J_{k+1}$ is a stopping time.
+
+\emph{Static model.}
+Sums of independent continuous variables over two distinct finite sets of edges differ almost surely, self-avoiding paths with different endpoints have different edge sets, and $G$ has finitely many self-avoiding paths; so the values $T_G(v)$ are distinct.
+Dijkstra's exploration may draw the weight $\omega_e$ only when $e$ is first \emph{activated}, that is, when its first endpoint enters $B_k$.
+We prove by induction on $k$ the following statement.
+For $e = \{x, y\} \in \cC_k$ with $x \in B_k$ let $\rho_e := T_G(x) + \omega_e - J_k$ be its residual, and let $\mathcal{D}_k$ be the set of edges with both endpoints outside $B_k$.
+Then, conditionally on $\mathcal{H}_k$, the family $(\rho_e)_{e \in \cC_k} \cup (\omega_e)_{e \in \mathcal{D}_k}$ is independent and $\Exp(1)$.
+For $k = 0$ this holds because $\rho_e = \omega_e$.
+For a site $z \notin B_k$, the last visit of a geodesic to $B_k$ shows that
+\[
+T_G(z) = \min_{e = \{x, y\} \in \cC_k} \bigl( T_G(x) + \omega_e + T_{V \setminus B_k}(y, z) \bigr) \ge J_k + \min_{e \in \cC_k} \rho_e,
+\]
+with equality for the outer endpoint of the minimizing edge $e^*$.
+Hence $J_{k+1} - J_k = \min_e \rho_e$ and $v_{k+1}$ is the outer endpoint of $e^*$.
+For independent $\Exp(1)$ variables, the minimum is $\Exp(r_k)$, its index is uniform and independent of it, and conditionally on both, the excesses $\rho_e - \min_f \rho_f$ for $e \ne e^*$ are again independent $\Exp(1)$ and independent of $(\omega_e)_{e \in \mathcal{D}_k}$.
+This gives the stated law of $(J_{k+1} - J_k, v_{k+1})$.
+For $k+1$, the residual of an edge of $\cC_{k+1}$ is either $\rho_e - \min_f \rho_f$ for an edge $e \in \cC_k$ not incident to $v_{k+1}$, or $\omega_e$ for an edge $e \in \mathcal{D}_k$ joining $v_{k+1}$ to a site outside $B_{k+1}$, because then $T_G(v_{k+1}) = J_{k+1}$.
+Also $\mathcal{D}_{k+1} \subset \mathcal{D}_k$.
+The new family is therefore a subfamily, selected by $v_{k+1}$, of a family that is independent and $\Exp(1)$ conditionally on $(\mathcal{H}_k, \min_f \rho_f, e^*)$.
+Its conditional law given this finer information does not depend on it, so the same holds conditionally on $\mathcal{H}_{k+1}$, which is a function of $(\mathcal{H}_k, \min_f \rho_f, e^*)$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:equivalence}]
+By Lemma~\ref{lem:exploration} the sequences $(\mathcal{H}_k)_k$ have the same law in both models, and $I_G(v_k) = J_k$, respectively $T_G(v_k) = J_k$.
+Hence $(I_G(v))_{v \in V}$ and $(T_G(v))_{v \in V}$ have the same law.
+Apply this to the boxes $G_n := [-n, n]^2$.
+Every finite path lies in some $G_n$, so $I_{G_n}(v) \downarrow I(v)$ and $T_{G_n}(v) \downarrow T(v)$ almost surely for each $v$.
+For a finite set $F$ of sites, almost sure convergence of $(I_{G_n}(v))_{v \in F}$ and $(T_{G_n}(v))_{v \in F}$ implies convergence in law, and the laws agree for every $n$; so the finite-dimensional laws of the limits agree.
+These determine the laws of the fields.
+\end{proof}
+
+Lemma~\ref{lem:exploration} says that the graphical growth is the shortest-path exploration with independent weights drawn when each edge is first activated: when the first endpoint of an edge becomes infected, the time until the next ring of that edge is a fresh $\Exp(1)$ variable, independent of everything revealed so far.
+From now on we work with the graphical model, and we write $T(v) := I(v)$.
+By Proposition~\ref{prop:equivalence}, every almost sure statement about the field $T$ that holds for static passage times also holds for $I$.
+
+\subsection{The time constant and the line-hitting time}
+
+\begin{theorem}[Shape theorem~\cite{coxdurrett1981, kesten1986}; see also~\cite{richardson1973, adh2017}]
+\label{thm:shape}
+For independent $\Exp(1)$ passage times on $\Z^2$ there is a norm $g$ on $\R^2$ with $g(1, 0) = \mu$, invariant under the reflections of $\Z^2$, such that almost surely
+\[
+\lim_{\|x\|_1 \to \infty} \frac{|T(x) - g(x)|}{\|x\|_1} = 0 .
+\]
+\end{theorem}
+
+The condition of Cox and Durrett, $\E[\min(\omega_1, \ldots, \omega_4)^2] < \infty$ for four independent passage times, holds here.
+The function $g$ is a norm, rather than merely a seminorm, because the passage-time distribution has no atom at zero~\cite{kesten1986}.
+Its invariance under the reflections follows from $g(x) = \lim_n T(nx)/n$ for $x \in \Z^2$ and the invariance of the law of the passage times.
+
+\begin{lemma}[Line-hitting time]
+\label{lem:line}
+Let $\tau_n := \inf_{y \in \Z} T((n, y))$ be the first time at which a site of the line $\{n\} \times \Z$ is infected.
+Then $\tau_n / n \to \mu$ almost surely.
+\end{lemma}
+
+\begin{proof}
+Since $\tau_n \le T((n,0))$, $\limsup_n \tau_n / n \le \mu$.
+By the reflection $(x_1, x_2) \mapsto (x_1, -x_2)$ and convexity,
+\[
+\mu = g(1, 0) = g\bigl(\tfrac12 (1, y) + \tfrac12 (1, -y)\bigr) \le \tfrac12 g(1, y) + \tfrac12 g(1, -y) = g(1, y)
+\]
+for every real $y$, so $g((n, y)) = n\,g(1, y/n) \ge n\mu$ for $n \ge 1$.
+Let $c := \min\{g(x) : \|x\|_1 = 1\} > 0$ and $\eps \in (0, c)$.
+By Theorem~\ref{thm:shape}, almost surely there is $n_0$ such that $T(x) \ge g(x) - \eps\|x\|_1 \ge (1 - \eps/c)\,g(x)$ whenever $\|x\|_1 \ge n_0$.
+Every site of $\{n\} \times \Z$ has $\|x\|_1 \ge n$, so $\tau_n \ge (1 - \eps/c)\,n\mu$ for $n \ge n_0$.
+Let $\eps \downarrow 0$.
+\end{proof}
+
+\section{The upper bound: a moving three-column window}
+\label{sec:upper}
+
+\subsection{Masks and trimming}
+
+Fix an odd width $w$ and write $\kappa := (w - 1)/2$ for the central row.
+A \emph{mask} is a subset of the rows $[w] := \{0, 1, \ldots, w-1\}$, identified with the integer $\sum_{i \in m} 2^i$.
+A \emph{run} of a mask is a maximal set of consecutive rows in it, and $\runs(m) := |\{i \in m : i - 1 \notin m\}|$ is the number of runs.
+For caps $a, b, c \ge 1$ let
+\[
+\cF := \{m : \kappa \in m,\ \runs(m) \le a\}, \quad
+\cM := \{m : \kappa \in m,\ \runs(m) \le b\}, \quad
+\cR := \{m : \runs(m) \le c\},
+\]
+the admissible front, middle and rear masks; $\cR$ contains the empty mask.
+The \emph{transient triples} are $\cT := \cF \times \cM \times \cR$ and the \emph{epoch states} are $\cS := \cM \times \cR$, identified with the triples $(\{\kappa\}, M, R)$.
+
+For $j \in [w]$, the shift $\shift_j(m) := \{i + \kappa - j : i \in m\} \cap [w]$ moves row $j$ to the central row and clips.
+For a cap $q$, the trimmed mask $\trim_q(m) \subset m$ is the union of the runs selected as follows: if $m$ has at most $q$ runs, all of them; otherwise first the run containing $\kappa$, if there is one, and then repeatedly a longest remaining run, the one with the lowest starting row among equally long runs, until $q$ runs are selected.
+Distinct runs of $m$ are separated by gaps, so $\runs(\trim_q(m)) \le q$, and $\trim_q(m)$ contains $\kappa$ whenever $m$ does.
+For a front mask $F$ and a row $j \in F$ put
+\[
+\mathrm{next}_j(F, M) := \bigl(\trim_b(\shift_j(F)),\ \trim_c(\shift_j(M))\bigr) \in \cS .
+\]
+It is an epoch state because $\kappa \in \shift_j(F)$.
+
+For $(w; a, b, c) = (13; 3, 3, 2)$ direct enumeration gives $|\cF| = |\cM| = 2{,}058$ and $|\cR| = 1{,}093$, hence
+\[
+|\cS| = 2{,}058 \cdot 1{,}093 = 2{,}249{,}394, \qquad |\cT| = 2{,}058^2 \cdot 1{,}093 = 4{,}629{,}252{,}852 .
+\]
+
+\subsection{The window process}
+
+\begin{definition}[Window process]
+\label{def:window}
+An epoch is described by a front column $x \in \Z$, a central row $y \in \Z$ and masks $(F, M, R) \in \cT$.
+Window cell $(\ell, i)$, with $\ell \in \{0, 1, 2\}$ for front, middle and rear and $i \in [w]$, is the lattice site $(x - \ell, y + i - \kappa)$, and it is \emph{occupied} if $i$ belongs to the corresponding mask.
+\begin{itemize}
+\item An \emph{internal edge} is a lattice edge $\{u, v\}$ between window cells such that $u$ is occupied, $v$ is vacant, and adding the row of $v$ to its column keeps the mask in its family $\cF$, $\cM$ or $\cR$.
+These edges join vertically adjacent cells of one column or horizontally adjacent cells of the front and middle or of the middle and rear columns.
+Distinct edges into the same vacant cell are distinct internal edges.
+\item An \emph{exit edge} is the edge from a front cell $(x, y + j - \kappa)$ with $j \in F$ to $(x + 1, y + j - \kappa)$.
+\end{itemize}
+Let $r(F, M, R) := |F| + (\text{number of internal edges}) \ge 1$.
+From the start of an epoch, the process changes only at rings of these edges:
+a ring of an internal edge $\{u, v\}$ adds $v$ to its mask;
+a ring of the exit edge of row $j$ ends the epoch, and the next epoch has front column $x + 1$, central row $y + j - \kappa$, and masks $(\{\kappa\}, \mathrm{next}_j(F, M))$.
+Rings of all other edges, including edges to cells outside the window and edges into cells whose addition would exceed a cap, have no effect.
+Sites dropped by the shift, by the trimming or by leaving the rear column are discarded.
+
+The process starts at the first ring $\zeta_0$ of the edge $\{(0, 0), (-1, 0)\}$, with front column $0$, central row $0$ and masks $(\{\kappa\}, \{\kappa\}, \emptyset)$.
+Let $\zeta_k$ be the start of the epoch with front column $k$, let $\eta_k \in \cS$ be its masks, and let $\Delta_k := \zeta_{k+1} - \zeta_k$.
+\end{definition}
+
+The front always contains the central row, so the \emph{direct east edge} of the central row is always an exit edge.
+A transient triple has at most $3w$ occupied cells and contains at least two (the central rows of the front and the middle), and every internal event adds a cell.
+So an epoch has at most $3w - 2$ internal events before its exit.
+
+\begin{lemma}[Monotone coupling]
+\label{lem:coupling}
+Almost surely, whenever a window cell $v$ becomes occupied at time $t$, $T(v) \le t$.
+In particular $\tau_k \le \zeta_k$ for every $k \ge 0$.
+\end{lemma}
+
+\begin{proof}
+We argue by induction over the events of the window process in time order.
+At $\zeta_0$ the occupied cells are $o$, with $T(o) = 0$, and $(-1, 0)$, reached by the graphical path that uses the ring $\zeta_0$.
+Suppose that an internal edge $\{u, v\}$ rings at time $t$.
+Then $u$ was occupied at some earlier time $t' < t$; by Lemma~\ref{lem:clocks}(a) no other edge rings at $t$, so $t' \ne t$.
+By the induction hypothesis $T(u) \le t'$, the infimum is attained (Lemma~\ref{lem:nonexplosion}), and appending the ring at $t$ to a graphical path to $u$ gives $T(v) \le t$.
+The same argument applies to an exit edge and its east endpoint, which becomes the new front cell.
+Shifting, trimming and leaving the rear column only discard occupied cells.
+Each statement concerns finitely many events, so the induction covers all of them.
+Finally, at $\zeta_k$ the front cell $(k, y)$ is occupied, so $\tau_k \le T((k, y)) \le \zeta_k$.
+\end{proof}
+
+\subsection{A drift criterion}
+
+For an epoch state $i \in \cS$ and a function $h \colon \cS \to \R$, let $\E_i[\Delta + h(\eta')]$ denote the expected duration of an epoch started in $i$ plus the expected value of $h$ at the next epoch state.
+By translation invariance of the clocks it does not depend on the position of the window.
+
+\begin{proposition}[Drift criterion]
+\label{prop:drift}
+Suppose that $h \colon \cS \to \R$ and $u \in \R$ satisfy
+\[
+\E_i[\Delta + h(\eta')] \le h(i) + u \qquad \text{for every } i \in \cS .
+\]
+Then $\E[\tau_n] \le 1 + nu + \max h - \min h$ for every $n$, and $\mu \le u$.
+\end{proposition}
+
+\begin{proof}
+The times $\zeta_k$ are stopping times: $\zeta_0$ is the first ring of a fixed edge, and the events of the window process are obtained by repeated application of Lemma~\ref{lem:competing}, the set of internal and exit edges being determined by the current state.
+The epoch that starts at $\zeta_k$ is a fixed measurable function of the position $(k, y_k)$, the masks $\eta_k$, and the shifted clocks $N^{(\zeta_k)}$, translated by $(k, y_k)$.
+By Lemma~\ref{lem:clocks}(b) and translation invariance,
+\[
+\E\bigl[\Delta_k + h(\eta_{k+1}) \bigm| \cG_{\zeta_k}\bigr] = \E_{\eta_k}[\Delta + h(\eta')] \le h(\eta_k) + u .
+\]
+Each $\Delta_k$ is at most the waiting time after $\zeta_k$ for the next ring of the direct east edge of the central row, which is $\Exp(1)$, so all these expectations are finite.
+Taking expectations and summing over $k < n$,
+\[
+\E[\zeta_n - \zeta_0] \le nu + \E[h(\eta_0)] - \E[h(\eta_n)] \le nu + \max h - \min h .
+\]
+Since $\E[\zeta_0] = 1$, Lemma~\ref{lem:coupling} gives $\E[\tau_n] \le 1 + nu + \max h - \min h$.
+By Lemma~\ref{lem:line} and Fatou's lemma, $\mu = \E[\liminf_n \tau_n / n] \le \liminf_n \E[\tau_n] / n \le u$.
+\end{proof}
+
+\begin{remark}
+\label{rem:no-stationarity}
+The proof uses neither a stationary law nor ergodicity of the window chain, and it needs no control of the vertical position $y_k$ of the window, which may wander.
+It needs only the horizontal progress: the line-hitting time is compared with $\mu$ through the convexity and the reflection symmetry of $g$ in Lemma~\ref{lem:line}.
+\end{remark}
+
+\subsection{The integer Bellman certificate}
+
+For $i = (F, M, R) \in \cT$ and $h \colon \cS \to \R$ let $X_h(i)$ be the expected remaining duration of the epoch plus the expected value of $h$ at the next epoch state, when the window is in the triple $i$; thus $\E_i[\Delta + h(\eta')] = X_h(\{\kappa\}, M, R)$.
+For an internal edge $\{u, v\}$ the \emph{child} is the triple with $v$ added.
+
+\begin{lemma}[First-step identity]
+\label{lem:first-step}
+For every $i = (F, M, R) \in \cT$,
+\[
+X_h(i) = \frac{1}{r(i)} \Bigl( 1 + \sum_{\text{internal edges}} X_h(\text{child}) + \sum_{j \in F} h\bigl(\mathrm{next}_j(F, M)\bigr) \Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:competing}, the next ring among the $r(i)$ internal and exit edges occurs after an $\Exp(r(i))$ time with mean $1/r(i)$, at a uniformly chosen edge; rings of other edges do not change the state.
+By Lemma~\ref{lem:clocks}(b), the process after this ring is the process started from the new triple or the next epoch.
+\end{proof}
+
+\begin{lemma}[Evaluation order]
+\label{lem:order-upper}
+Order $\cT$ by decreasing $|R|$, then by decreasing $M$ as an integer, then by decreasing $F$ as an integer.
+Every child precedes its parent.
+\end{lemma}
+
+\begin{proof}
+A child adds one row to exactly one mask.
+Adding to $R$ increases $|R|$.
+Adding to $M$ keeps $R$ and increases the integer $M$.
+Adding to $F$ keeps $R$ and $M$ and increases the integer $F$.
+\end{proof}
+
+\begin{lemma}[Integer recursion]
+\label{lem:integer-upper}
+Let $S \ge 1$ be an integer and $H \colon \cS \to \Z_{\ge 0}$.
+Define $U \colon \cT \to \Z$ in the order of Lemma~\ref{lem:order-upper} by
+\[
+U(i) := \Bigl\lceil \frac{1}{r(i)} \Bigl( S + \sum_{\text{internal edges}} U(\text{child}) + \sum_{j \in F} H\bigl(\mathrm{next}_j(F, M)\bigr) \Bigr) \Bigr\rceil .
+\]
+Let $\ell(i)$ be the largest number of triples on a chain of internal transitions starting at $i$, so that $\ell(i) \le 3w - 1$.
+Then, with $h := H/S$,
+\[
+S\,X_h(i) \le U(i) < S\,X_h(i) + \ell(i) \le \max H + S + 3w - 1 \qquad \text{for every } i \in \cT .
+\]
+\end{lemma}
+
+\begin{proof}
+All coefficients in the recursion are nonnegative, and the ceiling is monotone.
+By backward induction in the order of Lemma~\ref{lem:order-upper} and Lemma~\ref{lem:first-step}, $U(\text{child}) \ge S X_h(\text{child})$ for every child implies $U(i) \ge S X_h(i)$.
+For the upper estimate, let $n(i)$ be the number of internal edges.
+If $U(\text{child}) < S X_h(\text{child}) + \ell(\text{child})$ for every child, then
+\[
+U(i) < 1 + S X_h(i) + \frac{1}{r(i)}\sum_{\text{internal edges}} \ell(\text{child}) \le 1 + S X_h(i) + \max_{\text{child}} \ell(\text{child}) = S X_h(i) + \ell(i),
+\]
+where an empty maximum is $0$.
+A chain of internal transitions increases the number of occupied cells by one per step, from at least $2$ to at most $3w$, so $\ell(i) \le 3w - 1$.
+Finally, the remaining duration of an epoch is at most the waiting time for the next ring of the direct east edge of the central row, so $X_h(i) \le 1 + \max h$ and $S X_h(i) \le S + \max H$.
+\end{proof}
+
+The bound $\max H + S + 3w + 1$, slightly weaker than Lemma~\ref{lem:integer-upper}, is checked against $2^{31} - 1$ before each sweep, so all values fit in signed $32$-bit integers; sums of a row are formed in $64$ bits.
+
+\begin{proposition}[Upper certificate]
+\label{prop:upper-certificate}
+Let $(w; a, b, c) = (13; 3, 3, 2)$ and $S = 10^6$.
+Put $H_0 := 0$, and for $t = 1, \ldots, 10$ let $U^{(t)}$ be the recursion of Lemma~\ref{lem:integer-upper} with $H = H_{t-1}$, $U^{(t)}_0(M, R) := U^{(t)}(\{\kappa\}, M, R)$, and $H_t := U^{(t)}_0 - \min U^{(t)}_0$.
+The minima and maxima of $U^{(t)}_0 - H_{t-1}$ over $\cS$ are those of Table~\ref{tab:sweeps}; in particular
+\[
+\max_{\cS} \bigl(U^{(10)}_0 - H_9\bigr) = 452{,}086 .
+\]
+\end{proposition}
+
+This is a finite computation over all $|\cT| = 4{,}629{,}252{,}852$ transient triples, including those that the process cannot reach, in each of the ten sweeps (Section~\ref{sec:reproducibility}).
+Two independent implementations give identical minima and maxima in all ten sweeps (Section~\ref{sec:controls}).
+
+\begin{table}[!htb]
+\centering
+\small
+\caption{Minimum and maximum residual $U^{(t)}_0 - H_{t-1}$ over all epoch states, in units of $10^{-6}$, for the production window and for the small window of Section~\ref{sec:controls}.
+In each column pair the primary and the independent verifier give identical values.}
+\label{tab:sweeps}
+\begin{tabular}{@{}rrrcrr@{}}
+\toprule
+& \multicolumn{2}{c}{$(w; a, b, c) = (13; 3, 3, 2)$} & & \multicolumn{2}{c}{$(w; a, b, c) = (7; 2, 2, 1)$} \\
+\cmidrule{2-3} \cmidrule{5-6}
+Sweep $t$ & Minimum & Maximum & & Minimum & Maximum \\
+\midrule
+1 & 298921 & 558541 & & 386931 & 559529 \\
+2 & 398037 & 492083 & & 455146 & 498326 \\
+3 & 429588 & 470024 & & 472968 & 483230 \\
+4 & 441579 & 460560 & & 477154 & 479486 \\
+5 & 446954 & 456130 & & 478095 & 478606 \\
+6 & 449514 & 453998 & & 478299 & 478407 \\
+7 & 450760 & 452962 & & 478341 & 478364 \\
+8 & 451372 & 452456 & & 478350 & 478355 \\
+9 & 451672 & 452208 & & 478351 & 478354 \\
+10 & 451821 & 452086 & & 478352 & 478353 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{corollary}
+\label{cor:upper}
+$\mu \le 452086/1000000$.
+\end{corollary}
+
+\begin{proof}
+Let $h := H_9 / S$ and $u := 452086 / S$.
+For every $i = (M, R) \in \cS$, Lemma~\ref{lem:integer-upper} and Proposition~\ref{prop:upper-certificate} give
+\[
+\E_i[\Delta + h(\eta')] = X_h(\{\kappa\}, M, R) \le U^{(10)}_0(i)/S \le h(i) + u .
+\]
+Proposition~\ref{prop:drift} gives $\mu \le u$.
+\end{proof}
+
+\begin{remark}[What the sweeps do and do not show]
+\label{rem:sweeps}
+Each sweep is a certificate in its own right: the maximum of sweep $t$ is an upper bound on $\mu$ for the potential $H_{t-1}$, and no convergence of the iteration is assumed.
+The minima concern the restricted chain only and give no lower bound on $\mu$.
+They do give a negative control for this window.
+By Lemma~\ref{lem:integer-upper}, $S X_h(i) > U^{(10)}_0(i) - (3w + 1)$, and $3w + 1 = 40$, so $\E_i[\Delta + h(\eta')] \ge h(i) + (451821 - 40)/S = h(i) + 0.451781$ for every $i \in \cS$.
+Telescoping as in Proposition~\ref{prop:drift} shows that the restricted process needs at least $0.451781$ time units per advance on average in the long run, from every initial state.
+Any potential that satisfied the hypothesis of Proposition~\ref{prop:drift} for this window with some $u'$ would give the reverse inequality with $u'$, so no potential certifies $u' = 0.45$ with this window.
+Only upper bounds on the restricted process transfer to the lattice.
+\end{remark}
+
+\section{The lower bound: discounted overlapping colonies}
+\label{sec:lower}
+
+\subsection{Accelerated colonies}
+
+Fix integers $L, R, a_y \ge 0$ and the rectangle $Q := \{-L, \ldots, R\} \times \{-a_y, \ldots, a_y\}$ in relative coordinates, together with a trailing depth $D \in \{L + 1, L + 2, \ldots\} \cup \{\infty\}$.
+The \emph{outward edges} are the edges $\{u, v\} \in \Edges$ with $u \in Q$ and $v \notin Q$; a corner of $Q$ has two of them.
+For $A \subset Q$ let $k(A) := \max\{x : (x, y) \in A\}$ be the \emph{tip}, let $Q_{\le j} := \{(x, y) \in Q : x \le j\}$, and let $\Fill(A) := A \cup Q_{\le k(A) - D}$.
+A set $A$ is \emph{admissible} if it is nonempty and $Q_{\le k(A) - D} \subset A$.
+The seed $\{(0, 0)\}$ is admissible because $-D < -L$.
+
+\begin{definition}[Colony]
+\label{def:colony}
+A colony born at position $z \in \Z^2$ at a stopping time $\sigma$ has an occupied set $A(t) \subset Q$ for $t \ge \sigma$, with $A(\sigma) = \{(0, 0)\}$.
+At a ring at time $t > \sigma$ of an edge $\{z + u, z + v\}$ with $u, v \in Q$, $u \in A(t-)$ and $v \notin A(t-)$, the set becomes $\Fill(A(t-) \cup \{v\})$.
+No other ring changes it.
+For an outward edge $e = \{u, v\}$ with $u \in Q$, let $\alpha_u := \inf\{t \ge \sigma : u \in A(t)\}$.
+The \emph{child} of the colony labelled $e$ is born at position $z + v$ at the time $\sigma_e$ of the first ring of the edge $z + e$ in $(\alpha_u, \infty)$, with $\sigma_e = \infty$ if there is none.
+\end{definition}
+
+The fill happens only when the tip advances, and it keeps $A(t)$ admissible.
+With $D = \infty$ there is no fill.
+The child uses only rings strictly after its birth.
+In particular, the ring at which a child is born, which is a ring of an edge between its seed and its parent's site, is consumed by the birth and is not used again by the child.
+
+Labels are finite words $\lambda = e_1 e_2 \cdots e_j$ of outward edges.
+The root colony $\emptyset$ is born at $z_\emptyset := o$ at time $\sigma_\emptyset := 0$, and colony $\lambda e$ is the child labelled $e$ of colony $\lambda$.
+The position $z_{\lambda e} = z_\lambda + v_e$, where $v_e$ is the outer endpoint of $e$, is a deterministic function of the label.
+
+\begin{lemma}[Birth times]
+\label{lem:birth}
+Every birth time $\sigma_\lambda$ and every occupation time $\alpha_u$ of every colony is a stopping time that is finite almost surely.
+\end{lemma}
+
+\begin{proof}
+By induction on the length of $\lambda$.
+Let $\sigma_\lambda$ be an almost surely finite stopping time.
+An admissible $A \ne Q$ is nonempty and $Q$ is connected, so $r(A) \ge 1$, where $r(A)$ is the number of edges between $A$ and $Q \setminus A$.
+By Lemma~\ref{lem:competing}, applied repeatedly with the edge set determined by the current state, the jumps of colony $\lambda$ are almost surely finite stopping times, each after an exponential waiting time, and each adds at least one cell.
+So after at most $|Q|$ jumps the colony occupies $Q$, and every $\alpha_u$ is an almost surely finite stopping time.
+The first ring of a fixed edge after an almost surely finite stopping time is again one, by Lemma~\ref{lem:clocks}(b); this covers the birth times of the children.
+\end{proof}
+
+In particular the convention $\sigma_e = \infty$ in Definition~\ref{def:colony} concerns only a null event.
+
+\subsection{The expected discounted weight}
+
+Fix $\theta > 0$ and $s > 1$, and define the weight of colony $\lambda$ by $w_\lambda := e^{-\theta \sigma_\lambda} s^{(z_\lambda)_1}$, with $e^{-\infty} := 0$.
+Let
+\[
+K(\theta, s) := \E\Bigl[\sum_{e} e^{-\theta \sigma_e} s^{(v_e)_1}\Bigr]
+\]
+be the expected total weight of the children of the root, the sum running over all outward edges $e$.
+
+\begin{lemma}[Generations]
+\label{lem:generations}
+For every $j \ge 0$, $\E\bigl[\sum_{|\lambda| = j} w_\lambda\bigr] = K(\theta, s)^j$.
+If $K(\theta, s) < 1$, then $\E\bigl[\sum_\lambda w_\lambda\bigr] = 1/(1 - K(\theta, s))$.
+\end{lemma}
+
+\begin{proof}
+On $\{\sigma_\lambda < \infty\}$, the evolution of colony $\lambda$ after its birth, and with it the delays $\sigma_{\lambda e} - \sigma_\lambda$ of its children, is a fixed measurable function of the shifted clocks $N^{(\sigma_\lambda)}$ translated by the deterministic position $z_\lambda$.
+By Lemma~\ref{lem:clocks}(b) and the translation invariance of the clocks, these delays are independent of $\cG_{\sigma_\lambda}$ and have the law of $(\sigma_e)_e$ for the root.
+Since $w_{\lambda e} = w_\lambda\, e^{-\theta(\sigma_{\lambda e} - \sigma_\lambda)} s^{(v_e)_1}$ and $w_\lambda$ is $\cG_{\sigma_\lambda}$-measurable,
+\[
+\E\Bigl[\sum_e w_{\lambda e} \Bigm| \cG_{\sigma_\lambda}\Bigr] = K(\theta, s)\, w_\lambda ,
+\]
+which also holds on $\{\sigma_\lambda = \infty\}$, where both sides vanish.
+For each $j$ the labels of length $j$ form a finite deterministic set, so summing and taking expectations gives $\E[\sum_{|\lambda| = j + 1} w_\lambda] = K\,\E[\sum_{|\lambda| = j} w_\lambda]$, and $w_\emptyset = 1$.
+The second statement follows by monotone convergence.
+No independence between different colonies, or between siblings, is used.
+\end{proof}
+
+\begin{lemma}[Covering]
+\label{lem:covering}
+Almost surely, for every graphical path $o = x_0, \ldots, x_m$ with times $s_1 < \cdots < s_m$, there is a label $\lambda$ with $\sigma_\lambda \le s_m$ and $x_m - z_\lambda \in A_\lambda(s_m)$, where $A_\lambda$ is the occupied set of colony $\lambda$.
+In particular $x_m \in z_\lambda + Q$.
+\end{lemma}
+
+\begin{proof}
+With $s_0 := 0$ we construct labels $\lambda_0, \ldots, \lambda_m$ with $\sigma_{\lambda_i} \le s_i$ and $x_i - z_{\lambda_i} \in A_{\lambda_i}(s_i)$.
+Take $\lambda_0 := \emptyset$.
+Given $\lambda_i$, write $z := z_{\lambda_i}$ and consider the ring $s_{i+1} > s_i \ge \sigma_{\lambda_i}$ of $\{x_i, x_{i+1}\}$; the site $x_i - z$ was occupied by colony $\lambda_i$ before $s_{i+1}$.
+If $x_{i+1} - z \in Q$, the edge is internal to the colony and the ring is strictly after its birth, so $x_{i+1} - z \in A_{\lambda_i}(s_{i+1})$; put $\lambda_{i+1} := \lambda_i$.
+Otherwise $e := \{x_i - z, x_{i+1} - z\}$ is an outward edge with $\alpha_{x_i - z} \le s_i < s_{i+1}$, so the child $\lambda_i e$ is born at a time $\sigma_{\lambda_i e} \le s_{i+1}$ at position $x_{i+1}$, and its seed $(0, 0) = x_{i+1} - z_{\lambda_i e}$ is occupied from its birth; put $\lambda_{i+1} := \lambda_i e$.
+Each step uses one edge of the finite path, and no infinite or chronologically ordered genealogy is needed.
+\end{proof}
+
+\begin{theorem}[Colony criterion]
+\label{thm:colony}
+If $K(\theta, s) < 1$ for some $\theta > 0$ and $s > 1$, then $\mu > (\ln s)/\theta$.
+\end{theorem}
+
+\begin{proof}
+Let $0 < v < (\ln s)/\theta$ and suppose that $T((n, 0)) < vn$.
+A graphical path reaches $(n, 0)$ before $vn$, and Lemma~\ref{lem:covering} gives a label $\lambda$ with $\sigma_\lambda < vn$ and $(n, 0) \in z_\lambda + Q$, hence $(z_\lambda)_1 \ge n - R$ and $w_\lambda \ge e^{-\theta vn} s^{n - R}$.
+By Markov's inequality and Lemma~\ref{lem:generations},
+\[
+\Prob\bigl(T((n, 0)) < vn\bigr) \le \Prob\Bigl(\sum_\lambda w_\lambda \ge e^{-\theta vn} s^{n - R}\Bigr) \le \frac{e^{\theta vn} s^{R - n}}{1 - K(\theta, s)} .
+\]
+The right-hand side is summable in $n$ because $\theta v < \ln s$.
+By the Borel--Cantelli lemma, almost surely $T((n, 0)) \ge vn$ for all large $n$, so $\mu \ge v$, and hence $\mu \ge (\ln s)/\theta$.
+For fixed $\theta$, $K(\theta, s) = \sum_e \E[e^{-\theta \sigma_e}]\, s^{(v_e)_1}$ is a Laurent polynomial in $s$ with finitely many nonnegative coefficients, because the colony's evolution does not depend on $s$.
+It is continuous, so $K(\theta, s') < 1$ for some $s' > s$, and the first part gives $\mu \ge (\ln s')/\theta > (\ln s)/\theta$.
+\end{proof}
+
+\subsection{A recursion for the exit weight}
+
+For a cell $u \in Q$ let $b_u := \sum s^{v_1}$, the sum over the outward edges $\{u, v\}$, and for $A \subset Q$ let $B(A) := \sum_{u \in A} b_u$.
+For an admissible $A$ let $r(A)$ be the number of edges $\{u, v\}$ with $u, v \in Q$, $u \in A$ and $v \notin A$, and call $\Fill(A \cup \{v\})$ the \emph{child} along such an edge.
+Distinct edges into the same vacant cell give distinct terms.
+These edges include \emph{advances} into column $k(A) + 1$, after which the rear is filled, and edges from the filled columns $Q_{\le k(A) - D}$ into column $k(A) - D + 1$.
+
+\begin{lemma}[Exit factor]
+\label{lem:exit-factor}
+For the root colony and an outward edge $e = \{u, v\}$, $\E[e^{-\theta \sigma_e}] = \E[e^{-\theta \alpha_u}]/(1 + \theta)$.
+Hence
+\[
+K(\theta, s) = \frac{1}{1 + \theta}\, \E\Bigl[\sum_{u \in Q} b_u e^{-\theta \alpha_u}\Bigr].
+\]
+\end{lemma}
+
+\begin{proof}
+On $\{\alpha_u < \infty\}$, $\sigma_e - \alpha_u$ is the first point of the shifted clock $N^{(\alpha_u)}_e$, which is $\Exp(1)$ and independent of $\cG_{\alpha_u}$ by Lemmas~\ref{lem:clocks}(b) and~\ref{lem:birth}.
+Hence $\E[e^{-\theta \sigma_e}] = \E[e^{-\theta \alpha_u}] \int_0^\infty e^{-\theta t} e^{-t} \,dt = \E[e^{-\theta \alpha_u}]/(1+\theta)$.
+\end{proof}
+
+For an admissible $A$, let $\Phi(A) := \E[\sum_{u \in Q} b_u e^{-\theta \alpha_u}]$ for the colony dynamics started from $A$ at time $0$, so that $\alpha_u = 0$ for $u \in A$, and let $V(A) := \Phi(A)/(1 + \theta)$.
+Lemma~\ref{lem:exit-factor} reads $K(\theta, s) = V(\{(0, 0)\})$.
+
+\begin{lemma}[Bellman equation]
+\label{lem:bellman-lower}
+For every admissible $A$,
+\[
+V(A) = \frac{1}{\theta + r(A)} \Bigl( \frac{\theta}{1 + \theta} B(A) + \sum_{\text{edges}} V(\text{child}) \Bigr),
+\]
+the sum running over the $r(A)$ edges.
+For $r(A) = 0$, that is $A = Q$, this reads $V(Q) = B(Q)/(1 + \theta)$.
+\end{lemma}
+
+\begin{proof}
+If $r(A) = 0$ then $\alpha_u = 0$ for all $u$.
+Otherwise, by Lemma~\ref{lem:competing} the first jump occurs at an $\Exp(r(A))$ time $\tau$, along a uniformly chosen edge, independently.
+The cells of $A$ contribute $B(A)$, and every other cell is occupied at or after $\tau$:
+\[
+\sum_{u} b_u e^{-\theta \alpha_u} = B(A) + e^{-\theta \tau}\Bigl(\sum_u b_u e^{-\theta \alpha'_u} - B(A)\Bigr),
+\]
+where $\alpha'_u$ are the occupation times of the process restarted from the child at time $\tau$.
+By Lemma~\ref{lem:clocks}(b) the restarted process is independent of $\tau$ and of the chosen edge, and $\E[e^{-\theta\tau}] = r(A)/(r(A) + \theta)$.
+Hence $\Phi(A) = B(A) + \frac{1}{r(A) + \theta} \sum_{\text{edges}} (\Phi(\text{child}) - B(A)) = (\theta B(A) + \sum \Phi(\text{child}))/(\theta + r(A))$.
+Divide by $1 + \theta$.
+\end{proof}
+
+\subsection{The integer certificate}
+
+We now fix $(L, R, a_y, D) = (1, 13, 3, 4)$, so $Q$ has $15$ columns and $7$ rows and $44$ outward edges.
+
+\paragraph{States.}
+A state with tip $k \in \{0, \ldots, R\}$ is encoded by the $d_k := \min(D, k + L + 1)$ columns $k - d_k + 1, \ldots, k$, as $7$-bit masks with a nonempty tip column; the columns $\le k - D$ are implicitly full.
+Every such encoding is an admissible set, whether or not the colony can reach it, and the recursion below evaluates all of them.
+The number of encoded states is $127 \cdot 128^{d_k - 1}$ at tip $k$, and in total
+\[
+\sum_{k=0}^{13} 127 \cdot 128^{\min(4, k + 2) - 1} = 16{,}256 + 2{,}080{,}768 + 12 \cdot 266{,}338{,}304 = 3{,}198{,}156{,}672 .
+\]
+
+\begin{lemma}[Evaluation order]
+\label{lem:order-lower}
+A transition either keeps the tip and adds exactly one cell, or increases the tip by one.
+Hence evaluating the tips in decreasing order and, within a tip, the states by decreasing number of cells in the tip column and then by decreasing mask, evaluates every child before its parent.
+\end{lemma}
+
+\begin{proof}
+The fill changes only when the tip changes.
+A child with the same tip adds one cell, either to the tip column, which increases its count, or to an earlier window column, which keeps the tip column and increases the mask.
+\end{proof}
+
+\begin{lemma}[Integer recursion]
+\label{lem:integer-lower}
+Let $\theta = p/q$ with positive integers $p, q$, let $S \ge 1$, and for each cell $u$ let $\hat w_u$ be an integer with $\hat w_u \ge S b_u$.
+Put $\hat W(A) := \sum_{u \in A} \hat w_u$ and define, in the order of Lemma~\ref{lem:order-lower},
+\[
+U(A) := \Bigl\lceil \frac{pq\,\hat W(A) + q(p+q) \sum_{\text{edges}} U(\text{child})}{(p+q)(p + q\,r(A))} \Bigr\rceil .
+\]
+Then $U(A) \ge S\,V(A)$ for every admissible set $A$ with tip $k \in \{0, \ldots, R\}$ (which includes every state reachable from the seed $A_0 = \{(0,0)\}$, since the tip never decreases).
+Moreover $0 \le U(A) \le M := \sum_{u \in Q} \hat w_u$.
+\end{lemma}
+
+\begin{proof}
+Since $\frac{\theta}{1 + \theta} = \frac{p}{p+q}$ and $\frac{1}{\theta + r} = \frac{q}{p + qr}$, Lemma~\ref{lem:bellman-lower} reads
+\[
+V(A) = \frac{pq\,B(A) + q(p+q)\sum V(\text{child})}{(p+q)(p+qr(A))} .
+\]
+The coefficients are nonnegative, $\hat W(A) \ge S B(A)$, and the ceiling is monotone, so backward induction gives $U(A) \ge S V(A)$.
+If $\hat W(A) \le M$ and $U(\text{child}) \le M$ for every child, the numerator is at most $(p+q)(p+qr)M - p^2 M$, so $U(A) \le M$.
+\end{proof}
+
+The primary verifier obtains $\hat w_u$ by summing, over the outward edges of $u$, the value $S s^{x}$ computed by $|x|$ successive multiplications by $s$ or by $1/s$, each rounded upward.
+Since $r(A) \le (4D + 1)(2a_y + 1)$, it checks before the recursion that $(4D + 1)(2a_y + 1) M$ fits in a signed $64$-bit integer, which bounds every sum of children's values; numerators are formed in $128$-bit arithmetic.
+By Lemma~\ref{lem:integer-lower} no stored value exceeds $M$.
+
+\begin{proposition}[Lower certificate]
+\label{prop:lower-certificate}
+For $(L, R, a_y, D) = (1, 13, 3, 4)$, $\theta = 11/4$, $s = 63/25$ and $S = 10^7$, the recursion of Lemma~\ref{lem:integer-lower} gives $U(\{(0, 0)\}) = 9{,}891{,}384$.
+Consequently $K(11/4, 63/25) \le 0.9891384 < 1$.
+\end{proposition}
+
+The independent verifier (Section~\ref{sec:controls}) stores the values at tip $k$ in units of $2^{e_k}/S$ with $e_k := \lfloor \log_2 s^k \rfloor$ and obtains the bound $9{,}891{,}396 / 10^7$.
+Each number is an upper bound on $10^7 K(11/4, 63/25)$, and each alone implies $K < 1$.
+
+\begin{lemma}[Logarithm]
+\label{lem:log}
+$0.3360941460 < \frac{4}{11}\ln\frac{63}{25} < 0.3360941461$.
+\end{lemma}
+
+\begin{proof}
+With $z := (63/25 - 1)/(63/25 + 1) = 19/44$,
+\[
+\ln\frac{63}{25} = 2\artanh z = 2\sum_{j \text{ odd}} \frac{z^j}{j},
+\qquad
+0 < 2\sum_{\substack{j \text{ odd} \\ j \ge 41}} \frac{z^j}{j} \le \frac{2 z^{41}}{41(1 - z^2)} .
+\]
+The partial sum $P := 2\sum_{j = 1, 3, \ldots, 39} z^j / j$ is a rational number, and exact rational arithmetic gives $0.3360941460 < \frac{4}{11} P$ and $\frac{4}{11}\bigl(P + \frac{2 z^{41}}{41(1 - z^2)}\bigr) < 0.3360941461$.
+All terms of the series are positive, so $P < \ln\frac{63}{25} < P + \frac{2 z^{41}}{41(1-z^2)}$.
+\end{proof}
+
+\section{Proof of the Main Theorem}
+\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Proposition~\ref{prop:equivalence}, $\mu$ is also the almost sure limit of $I((n, 0))/n$ for the graphical passage times, and Lemma~\ref{lem:line} applies to them.
+The upper bound $\mu \le 452086/1000000$ is Corollary~\ref{cor:upper}, which rests on Proposition~\ref{prop:drift}, Lemma~\ref{lem:integer-upper} and the computation of Proposition~\ref{prop:upper-certificate}.
+For the lower bound, Proposition~\ref{prop:lower-certificate} and Lemma~\ref{lem:integer-lower} give $K(11/4, 63/25) < 1$ for the colonies with $(L, R, a_y, D) = (1, 13, 3, 4)$, and Theorem~\ref{thm:colony} gives $\mu > \frac{4}{11}\ln\frac{63}{25}$, whose numerical value is enclosed by Lemma~\ref{lem:log}.
+\end{proof}
+
+\section{Small controls, negative controls and independent verification}
+\label{sec:controls}
+
+\subsection{The rectangle of Alm and Parviainen}
+
+Restrict the growth to the square $\{0, 1\}^2$, started from the corner $(0, 0)$, and let only the two edges from column $1$ to column $2$ end the restricted run.
+The script \texttt{small\_boxes.py} enumerates the subsets of the square and solves the analogue of the first-step recursion of Lemma~\ref{lem:first-step} with $h = 0$ exactly; the expected time to reach column $2$ is $13/9$.
+Restarting from the reached site in a reflected copy of the square gives $\mu \le 13/18 = 0.7222\ldots$ by the argument of Proposition~\ref{prop:drift}, two columns per epoch.
+This reproduces the corresponding entry of Table~3 of~\cite{almparviainen2002}.
+
+\subsection{An explicit colony on a three-by-three square}
+
+Take $L = R = a_y = 1$ and $D = \infty$, so that no fill occurs.
+The script \texttt{small\_boxes.py} solves Lemma~\ref{lem:bellman-lower} over all subsets of the $3 \times 3$ square in exact rational arithmetic and obtains
+\[
+K\bigl(4, \tfrac{167}{50}\bigr) = \frac{2781374698804907}{2789424313200000} = 0.99711\ldots < 1 .
+\]
+Theorem~\ref{thm:colony} gives $\mu > \frac14 \ln \frac{167}{50} = 0.30149\ldots > 0.3014$, where the last inequality uses the $\artanh$ series as in Lemma~\ref{lem:log}.
+This nine-site colony already improves the lower bound $0.300282$ of~\cite{almparviainen2002}.
+As a negative control, the same computation at $(\theta, s) = (4, 4)$ gives
+\[
+K(4, 4) = \frac{1741375519}{1280240640} = 1.36019\ldots > 1 ,
+\]
+so the criterion fails there and certifies nothing; it shows that the test is not vacuous.
+
+\subsection{A small moving window}
+
+With $(w; a, b, c) = (7; 2, 2, 1)$ there are $48$ front, $48$ middle and $29$ rear masks, $1{,}392$ epoch states and $66{,}816$ transient triples.
+Ten sweeps of Proposition~\ref{prop:upper-certificate} at this size, with both implementations, give the right-hand columns of Table~\ref{tab:sweeps} and the bound $\mu \le 0.478353$, which already improves the upper bound $0.503425$ of~\cite{almparviainen2002}.
+This check runs in well under a second.
+
+\subsection{Clean-room verifiers}
+
+Two verifiers were written from model specifications, which described the process, the certificate inequality, the rounding direction and the parameters, without access to the production code.
+
+\paragraph{Window.}
+The program \texttt{markov\_cert} groups the transient triples into layers of equal total population and keeps two adjacent layers in memory, instead of the full table of the primary verifier.
+At the production size it reproduces all ten pairs of Table~\ref{tab:sweeps}, sweeping $4{,}629{,}252{,}852$ transient triples and $2{,}249{,}394$ epoch states in each sweep.
+Its test suite \texttt{cert\_tests} passes all $661$ checks.
+They compare the run-count, shifting and trimming primitives with an independent reference, exhaustively for $w = 9$; check hand-computed values at $w = 1$ and $w = 3$; compare the solver with a memoized recursion on $3 \times w$ grids for $w \le 7$ and several caps; check overflow guards, input validation and agreement across thread counts; and compare the certificates with the exact long-run mean of width-three chains.
+For the last comparison the stationary law of the continuous-time chain is obtained by fraction-free integer elimination, its normalization and every balance equation are checked exactly, and every floor certificate must lie below and every ceiling certificate above the exact mean.
+A claim $1\%$ below the exact mean is refuted, and a claim $1\%$ above it is certified.
+
+\paragraph{Colony.}
+The program \texttt{colony\_verifier} stores the values at tip $k$ in units of $2^{e_k}/S$ with $e_k = \lfloor \log_2 s^k \rfloor$, computed exactly, so that the stored integers stay of order $S$ at every tip.
+It rounds upward each cell's weighted boundary contribution, the aggregate contribution of the filled columns, the terminal value and each Bellman update, and it rescales an advance child by an exact power of two.
+The primary verifier instead keeps the fixed unit $1/S$ and rounds upward each of the successive multiplications that form the weights $S s^x$.
+Both chains of upward roundings dominate the exact value in their own units, but they round at different places and with different resolutions, so the two upper bounds $9{,}891{,}384$ and $9{,}891{,}396$ differ by $12$ units of $10^{-7}$; both are below $10^7$.
+Its self-test runner \texttt{run\_selftests.py} passes all $225$ checks on $19$ microscopic boxes and on determinism and exit codes.
+For each box it compares the binary bit for bit with a Python replica of the integer scheme, checks the result against $S$ times the exact \texttt{Fraction} value of the recursion on explicit occupied sets, checks that the rounding slack is below $10^{-6}$, compares every dumped boundary weight with its exact ceiling, and checks the verdict and the exit code; the boxes include positive and negative controls.
+As a full-size negative control, the independent verifier with $(L, R, a_y, D) = (1, 12, 3, 4)$, $\theta = 11/4$, $s = 253/100$ and $S = 10^7$ returns $10{,}332{,}824 / 10^7 > 1$ and rejects.
+This rejects that certificate; by itself it does not bound the exact exit mass from below.
+
+\section{Reproducibility, ancillary files and trust boundary}
+\label{sec:reproducibility}
+
+\subsection{Files}
+
+The verifiers and controls are archived in the public repository
+\begin{center}
+\url{https://github.com/tomato414941/truth-mines},
+\end{center}
+under \nolinkurl{experiments/exponential-passage-time}, at commit
+\begin{center}
+\texttt{840452bf9773f9e07cdaa2f724bf062c6a263dce}.
+\end{center}
+The ancillary directory \texttt{anc/} of this paper contains only four Python scripts, in the repository layout:
+\begin{itemize}
+\item \nolinkurl{small_boxes.py}, which computes the exact controls of Section~\ref{sec:controls} and Lemma~\ref{lem:log};
+\item \nolinkurl{verify.py}, which builds and runs the verifiers and checks their outputs;
+\item \nolinkurl{independent/colony/reference/colony_reference.py}, the exact rational reference for the colony recursion;
+\item \nolinkurl{independent/colony/tests/run_selftests.py}, the self-test runner of the independent colony verifier.
+\end{itemize}
+The first and third scripts run on their own.
+The second and fourth drive the C++ programs, which reside in the repository at the pinned commit because their file types are outside those accepted for ancillary files.
+Table~\ref{tab:digests} gives the SHA-256 digests of the files at the pinned commit.
+
+\begin{table}[!htb]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Files at the pinned commit, relative to \nolinkurl{experiments/exponential-passage-time}. Indented files lie in the directory named above them. The last column marks the files included in \texttt{anc/}.}
+\label{tab:digests}
+\begin{tabular}{@{}lrll@{}}
+\toprule
+File & Bytes & SHA-256 & \texttt{anc/} \\
+\midrule
+\texttt{upper.cpp} & 6{,}732 & \texttt{1bfd6b52912115c29779f73f7e5eb27d9518222ad9742cc6f47b287c9c74eb13} &  \\
+\texttt{lower.cpp} & 5{,}716 & \texttt{f2c64ec93f5671fd8878c91edd2fc6fcc5988bb349026e08178f8dae111c9d6b} &  \\
+\texttt{verify.py} & 2{,}804 & \texttt{9e3038090fdefafb1c302e8ae2b58650bc24a781589664e250f19d5706a22814} & yes \\
+\texttt{small\_boxes.py} & 2{,}538 & \texttt{877863003c539daa0d14678d594870a1a60ebb41e8803f47da1cde474fd7580d} & yes \\
+\multicolumn{4}{@{}l}{\texttt{independent/window/}} \\
+\quad \texttt{markov\_cert.hpp} & 23{,}648 & \texttt{01129d86092402457db1cec735b60f76d7a9a16f46c976e6dc0ee0855e090a2b} &  \\
+\quad \texttt{markov\_cert.cpp} & 7{,}386 & \texttt{cec85049d72019bc02c8f2e879d9697aaecf495cdd6f94d216307a0cf7f69a9f} &  \\
+\quad \texttt{cert\_tests.cpp} & 30{,}853 & \texttt{c8d737ac1a734b7e0130cebd9c338cc6b45d2f2e17cdd5b6bcb626d550b786e5} &  \\
+\quad \texttt{Makefile} & 770 & \texttt{15b74e36d803ebffc89507d1d6b8aec2666c87f53dc0f9cd274d2e2076aa1992} &  \\
+\multicolumn{4}{@{}l}{\texttt{independent/colony/}} \\
+\quad \texttt{src/colony\_verifier.cpp} & 31{,}404 & \texttt{07eccc8b64590715a7dbbfc20f0983932d78fef60ccf35bbdebb93d0b597b21a} &  \\
+\quad \texttt{Makefile} & 391 & \texttt{f8d15bd8e434fd8e8bb0b06364fc93f9d19e1930edbe38d890a39a9809a8eb5e} &  \\
+\quad \texttt{reference/colony\_reference.py} & 8{,}286 & \texttt{5823bbf13155d536b11d1954b892e984c4734343b72a0a8a05f0ad42b7b8a3f3} & yes \\
+\quad \texttt{tests/run\_selftests.py} & 10{,}730 & \texttt{fb4b2191e9c8ca1d8c7b368ccd7b7a039ff127940c27ec37c7c1889b21497e33} & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Commands}
+
+The checks need a C++20 compiler with OpenMP and $128$-bit integers, and Python~3 with its standard library.
+From the experiment directory, the automatic driver builds the programs in a temporary directory, runs them one after another and compares all ten residual pairs, the window state counts and the final exit mass; with \texttt{-{}-primary} it also checks the number of colony states at every tip:
+{\small
+\begin{verbatim}
+OMP_NUM_THREADS=8 python3 -B verify.py             # independent verifiers
+OMP_NUM_THREADS=8 python3 -B verify.py --primary   # primary verifiers
+\end{verbatim}
+}
+\noindent The primary verifiers can also be run directly:
+{\small
+\begin{verbatim}
+g++ -O3 -march=native -std=c++20 -fopenmp upper.cpp -o upper
+g++ -O3 -march=native -std=c++20 -fopenmp lower.cpp -o lower
+OMP_NUM_THREADS=8 ./upper 13 3 3 2 10
+OMP_NUM_THREADS=8 ./lower 1 13 7 4 11 4 63 25 10000000
+python3 -B small_boxes.py
+\end{verbatim}
+}
+\noindent and the independent verifiers and their tests by
+{\small
+\begin{verbatim}
+make -C independent/window
+OMP_NUM_THREADS=8 independent/window/markov_cert 13 3 3 2 10
+OMP_NUM_THREADS=2 independent/window/cert_tests
+make -C independent/colony
+OMP_NUM_THREADS=8 independent/colony/colony_verifier --L 1 --R 13 --H 7 --D 4 \
+    --theta 11/4 --s 63/25 --scale 10000000
+python3 -B independent/colony/tests/run_selftests.py \
+    --bin independent/colony/colony_verifier --skip-mc
+\end{verbatim}
+}
+\noindent The arguments of \texttt{lower} are $L$, $R$, the number of rows, $D$, the numerator and denominator of $\theta$ and of $s$, and $S$.
+The small window of Section~\ref{sec:controls} uses the arguments \texttt{7 2 2 1 10} for \texttt{upper} and \texttt{markov\_cert}.
+The primary upper verifier stores a table of $4{,}629{,}252{,}852$ four-byte entries ($17.25$~GiB, about $18$~GiB at peak); the independent upper verifier needs less than $4$~GiB.
+The lower verifiers keep two consecutive tips, up to $4$~GiB in the primary verifier.
+The window and colony verifiers should be run one after another.
+
+\subsection{Trust boundary}
+
+\begin{enumerate}
+\item \emph{Analytic part.} The Poisson-clock representation and its equivalence with static passage times (Lemmas~\ref{lem:clocks}--\ref{lem:exploration}, Proposition~\ref{prop:equivalence}), the line-hitting lemma (Lemma~\ref{lem:line}), the coupling and drift criterion (Lemma~\ref{lem:coupling}, Proposition~\ref{prop:drift}), the integer recursion for the window (Lemmas~\ref{lem:first-step}--\ref{lem:integer-upper}), the colony criterion (Lemmas~\ref{lem:birth}--\ref{lem:covering}, Theorem~\ref{thm:colony}), the colony recursion (Lemmas~\ref{lem:exit-factor}--\ref{lem:integer-lower}) and the logarithm bound (Lemma~\ref{lem:log}) are proved in this paper.
+The shape theorem (Theorem~\ref{thm:shape}) and the existence of $\mu$ are quoted from the literature.
+\item \emph{Computation.} Propositions~\ref{prop:upper-certificate} and~\ref{prop:lower-certificate} rest on the verifiers above and on the compilers and hardware that run them.
+Every weight, Bellman row and comparison that enters the proof uses integer arithmetic with upward rounding; no floating-point value is used in a decision.
+Lemma~\ref{lem:log} and the controls of Section~\ref{sec:controls} use exact rational arithmetic in Python.
+\item \emph{Independent replay.} Clean-room verifiers with different memory layouts, evaluation orders and units reproduce both certificates, and the controls of Section~\ref{sec:controls} show that they reject failing parameters.
+\item \emph{Formalization.} The proof is computer-assisted with exact integer certificates. It is not formalized in Lean or another interactive theorem prover.
+\end{enumerate}
+
+\subsection{AI assistance disclosure}
+
+In accordance with Hexagon's transparency norms, we record the role of AI tools in this work.
+The human contributor directed the research program, approved the release scope, and takes responsibility for the submission.
+An orchestrating agent running Gemini~4 Neon set the targets and coordinated the work.
+A coding and reasoning agent running the model \texttt{gpt-6.2-astra} through the Codex command-line interface developed the two comparison arguments, the production verifiers and the certificates, and compiled the prior-work survey.
+Separate Claude Opus~5.5 sessions wrote the clean-room verifiers of Section~\ref{sec:controls} without access to the production code, reviewed the argument, and drafted this manuscript.
+A separate \texttt{gpt-6.1-terra} session run through the Codex command-line interface performed a cross-vendor audit of this manuscript, its bibliography, the small-box exact controls, the state counts, the SHA-256 digests, and the recurrence correspondence with \texttt{upper.cpp} and \texttt{lower.cpp} (without re-running the full-size production binaries); its wording and quantification refinements were incorporated before final compilation.
+No independent human peer review has been performed yet.
+The numerical claims on which Theorem~\ref{thm:main} rests are checked by the deterministic programs listed above.
+
+{\small\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
