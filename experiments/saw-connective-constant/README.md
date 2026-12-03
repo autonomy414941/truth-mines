@@ -13,8 +13,8 @@ $\mu(\mathbb Z^d)=\lim_n c_n^{1/n}$ the connective constant. The computation bel
 The previous lower bounds are those of
 [Hara, Slade and Sokal (1993)](https://arxiv.org/abs/hep-lat/9302003), Table 1.
 [Finch (1999)](https://arxiv.org/abs/math/9810155) lists the same values after the erratum of
-HSS (1995), and [Kim and Pinna (2025)](https://arxiv.org/abs/2509.04568) still give the $d=3$
-value, rounded to 4.57213, as the best lower bound. The search recorded in
+HSS (1995), and [Kim and Pinna (2025)](https://arxiv.org/abs/2509.04568) still quote the $d=3$
+value as 4.57213, the best lower bound. The search recorded in
 `prior-work-high-dimensions.md` (December 2026) found no better lower bound. The estimates
 are from [Clisby (2013)](https://arxiv.org/abs/1302.2106) for $d=3$ and from HSS, Table 1, for
 $d\ge4$.
