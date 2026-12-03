@@ -11,9 +11,9 @@ two eigenvalues of the clamped plate.
 
 | Source | Statement, as read |
 | :--- | :--- |
-| Ashbaugh, *Isoperimetric and universal inequalities for eigenvalues*, arXiv:math/0008087, (3.58), (3.59) | Payne, Pólya and Weinberger (J. Math. and Phys. 35 (1956), 289–298): Λ₂/Λ₁ < 3 in the plane, and < 1 + 4/n in ℝⁿ. |
-| same, (3.60), (3.61) | Hile and Yeh: Λ₂/Λ₁ ≤ 2.5 in the plane, and ≤ (n² + 8n + 20)/(n + 2)² in ℝⁿ. The value for the disk is 1.796. |
-| same, (3.65), (3.66) and the text between | Payne, Pólya and Weinberger: Γ₂/Γ₁ ≤ (1 + 4/n)². Hile and Yeh: 7.103 for n = 2 and 4.792 for n = 3, the root larger than 1 of (x − 1)³ = 512x/(n²(n + 2)). The values for the ball are 4.3311 (n = 2) and 3.2390 (n = 3). |
+| Ashbaugh, *Isoperimetric and universal inequalities for eigenvalues*, arXiv:math/0008087v1, (3.61), (3.62) in the PDF | Payne, Pólya and Weinberger (J. Math. and Phys. 35 (1956), 289–298): Λ₂/Λ₁ < 3 in the plane, and < 1 + 4/n in ℝⁿ. |
+| same, (3.63), (3.64) | Hile and Yeh: Λ₂/Λ₁ ≤ 2.5 in the plane, and ≤ (n² + 8n + 20)/(n + 2)² in ℝⁿ. The value for the disk is 1.796. |
+| same, (3.68), (3.69) and the text around them | Payne, Pólya and Weinberger: Γ₂/Γ₁ ≤ (1 + 4/n)². Hile and Yeh: 7.103 for n = 2 and 4.792 for n = 3, the root larger than 1 of (x − 1)³ = 512x/(n²(n + 2)). The values for the ball are 4.3311 (n = 2) and 3.2390 (n = 3). |
 | Hile and Yeh, *Inequalities for eigenvalues of the biharmonic operator*, Pacific J. Math. 112 (1984), 115–133 | The abstract states μ₂ < 7.103 μ₁ in ℝ² and μ₂ < 4.792 μ₁ in ℝ³ for the plate, and ν₂ < 2.5 ν₁ in ℝ² for the buckling problem. Corollary 1 gives 7.103 for the plane. Theorem 6 gives (m² + 8m + 20)/(m + 2)², which is 2.5 for m = 2 and 2.12 for m = 3. Read in a text extracted from the scanned paper. |
 | Jost, Li-Jost, Wang, Xia, *Universal bounds for eigenvalues of the polyharmonic operators*, arXiv:0910.2067, Theorem 4.2 | Σᵢ₌₁ⁿ Λᵢ₊₁ + 4(Λ₂ − Λ₁)/(n + 4) ≤ (n + 4)Λ₁. With Λᵢ₊₁ ≥ Λ₂ this gives the constant of Hile and Yeh again, 2.5 for n = 2. |
 | same, Theorem 4.1 with l = 2 | Σᵢ₌₂ⁿ⁺¹ Γᵢ + Σᵢ₌₁ⁿ⁻¹ (2i/(i + 3))(Γₙ₊₁₋ᵢ − Γ₁) ≤ (n + 24)Γ₁. For n = 2 and Γ₃ ≥ Γ₂ this gives Γ₂/Γ₁ ≤ 10.6 (our arithmetic), weaker than 7.103. |
