@@ -43,7 +43,7 @@ The human contributor selected the problem, directed the proof and verification 
 
 ### Verification and correctness assurance
 
-Every mathematical theorem in the paper is formally verified in Lean 4 (`v4.33.1`) inside the trusted kernel (`decide +kernel`, zero `sorry`, zero `native_decide`, standard axioms only).
+Every mathematical theorem in the paper is formally verified in Lean 4 (`v4.33.1` in `truth-mines`; packaged in Lean `v4.35.0` for Palomar Comparator verification) inside the trusted kernel (`decide +kernel`, zero `sorry`, zero `native_decide`, standard axioms only).
 The raw integer SDP certificate is also independently verified by a pure-Python standard-library script.
 
 ### Supplementary AI logs
