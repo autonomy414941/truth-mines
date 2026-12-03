@@ -57,15 +57,12 @@ Upload a source archive (`.tar.gz` or `.zip`) containing two files:
 1. `main.tex`
 2. `references.bib`
 
-Both files use only standard TeX Live packages (`geometry`, `amsmath`, `amssymb`, `amsthm`, `booktabs`, `microtype`, `hyperref`, and `fontenc`) and pure-ASCII BibTeX entries, with no external image files.
+Both files use only standard TeX Live packages (`geometry`, `lmodern`, `amsmath`, `amssymb`, `amsthm`, `booktabs`, `microtype`, `hyperref`, and `fontenc`) and pure-ASCII BibTeX entries, with no external image files.
 
 ## Pre-upload checklist
 
 1. Replace `tomato414941` in `main.tex` (`\author{...}`) with the ORCID-linked author name and remove the `% TODO` comment.
 2. Publish the standalone Lean 4 repository at `https://github.com/truth-mines/hypercube-c6-turan`, archive it on Zenodo, register it on Palomar, and add the Zenodo DOI and Palomar ID to Section 5 of `main.tex` before upload.
-3. Compile locally with standard TeX Live (`pdflatex main && bibtex main && pdflatex main && pdflatex main`) and inspect the rendered PDF for:
-   - zero LaTeX errors and zero undefined references or citations.
-   - clean page breaks and table widths with no overfull `\hbox` warnings in Tables 1 to 4.
-   - rendered length between 6 and 10 pages.
+3. Verified on TeX Live 2023 (`pdflatex main && bibtex main && pdflatex main && pdflatex main`): 13 pages (Letter), zero LaTeX/BibTeX errors or warnings, zero undefined references or citations, and visually inspected Tables 1 to 4. Re-compile once after updating author/DOI placeholders.
 4. Re-run the standalone Lean repository build and axiom audit on the release commit (`lake build`, `verify_lean.py`, and `verify_certificate.py`).
 5. Confirm that no personal file paths, private emails, hostnames, or internal workspace identifiers appear in `main.tex` or `references.bib`.

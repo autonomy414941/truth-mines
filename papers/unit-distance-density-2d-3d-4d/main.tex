@@ -1,8 +1,12 @@
 \documentclass[11pt]{article}
 
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
 
@@ -30,11 +34,11 @@
 \begin{abstract}
 Let $m_1(\R^d)$ denote the supremum of centered-cube upper densities of Lebesgue-measurable subsets of $\R^d$ containing no two points at Euclidean distance $1$.
 Using exact rational dual certificates verified with arbitrary-precision ball arithmetic in Arb (\texttt{python-flint 0.9.0}), we prove
-\[
+\begin{gather*}
   m_1(\R^2) \le \frac{1234191}{5000000} = 0.2468382, \qquad
-  m_1(\R^3) \le \frac{14843}{100000} = 0.148430, \qquad
+  m_1(\R^3) \le \frac{14843}{100000} = 0.148430, \\
   m_1(\R^4) \le \frac{44721}{500000} = 0.089442.
-\]
+\end{gather*}
 Each bound improves the corresponding bound in Carson Crocker's November 2026 Zenodo archive (\texttt{doi:10.5281/zenodo.23887544}).
 The improvements are $1.878 \times 10^{-5}$ in $\R^2$, $2.260 \times 10^{-5}$ in $\R^3$, and $2.076 \times 10^{-4}$ in $\R^4$.
 In dimensions $3$ and $4$, the dual linear programs include James Davies's October 2026 radial derivative identity (\texttt{arXiv:2610.12301}) together with newly mined Boolean quadric inequalities (and, in $\R^4$, the centered 600-cell shell bound).
@@ -65,18 +69,19 @@ The supremum density of Lebesgue-measurable unit-distance-avoiding sets satisfie
 
 \begin{corollary}\label{cor:frac}
 The measurable fractional chromatic numbers satisfy
-\[
+\begin{gather*}
   \chi_f^{(m)}(\R^2) \ge \frac{5000000}{1234191} > 4.051236, \qquad
-  \chi_f^{(m)}(\R^3) \ge \frac{100000}{14843} > 6.737182, \qquad
+  \chi_f^{(m)}(\R^3) \ge \frac{100000}{14843} > 6.737182, \\
   \chi_f^{(m)}(\R^4) \ge \frac{500000}{44721} > 11.180429.
-\]
+\end{gather*}
 \end{corollary}
 
 \begin{table}[t]
 \centering
 \caption{Comparison with prior upper bounds on $m_1(\R^d)$ for $d = 2, 3, 4$.}
 \label{tab:prior}
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}clll@{}}
 \toprule
 $d$ & Source & Upper bound on $m_1(\R^d)$ & Main constraints \\
@@ -223,7 +228,7 @@ Set $X_i = g(x + U p_i) \in \{0, 1\}$.
 Then $\E[X_i] = \delta$ and $\E[X_i X_j] = \delta F(r_{ij})$, where $r_{ij} = \|p_i - p_j\|$.
 Three families of finite-configuration inequalities enter our certificates.
 
-\subsection{Boolean quadric and hypermetric cuts ($d = 2, 3, 4$)}
+\subsection{Boolean quadric and hypermetric cuts (\texorpdfstring{$d = 2, 3, 4$}{d = 2, 3, 4})}
 
 Suppose upper-triangular rational coefficients $\{c_{ij}\}_{0 \le i \le j < n}$ satisfy
 \[
@@ -240,7 +245,7 @@ A hypermetric cut is the special case obtained from $S(S - 1) \ge 0$ for an inte
 Because $S(S - 1) \ge 0$ holds identically for every integer $S$, hypermetric cuts require no enumeration of $\{0, 1\}^n$.
 For general Boolean cuts in $d = 3$ and $d = 4$, the verifiers check nonnegativity exhaustively over all $2^n$ binary patterns in exact rational arithmetic.
 
-\subsection{Centered 600-cell rooted shell inequality ($d = 4$)}
+\subsection{Centered 600-cell rooted shell inequality (\texorpdfstring{$d = 4$}{d = 4})}
 
 Place the 120 vertices $p_1, \dots, p_{120}$ of a regular 600-cell scaled to circumradius $1/\sqrt{3}$ together with its center $p_0 = 0$.
 Two shell vertices lie at unit distance if and only if their squared distance in the unit-radius 600-cell is $3$.
@@ -252,7 +257,7 @@ Since $A'$ avoids unit distance, the shell vertices occupied by $A'$ form an ind
 pointwise.
 Taking expectations and dividing by $\delta$ yields $26 - 120 F(1/\sqrt{3}) \ge 0$, giving the spectral cut $R_{\mathrm{shell}}(t) = 26 - 120 \Omega_4(t/\sqrt{3})$.
 
-\subsection{23-vertex planar graph inequality with congruent cancellations ($d = 2$)}
+\subsection{23-vertex planar graph inequality with congruent cancellations (\texorpdfstring{$d = 2$}{d = 2})}
 
 In dimension $2$, we use a 23-vertex unit-distance graph $G = (V, E)$ with vertex coordinates in $\frac{1}{12}\Z[\sqrt{3}, \sqrt{11}, \sqrt{33}]$ (47 unit edges and 13,552 independent sets), taken from Ambrus et al.~\cite{AmbrusCsiszarikMatolcsiVargaZsamboki2024} and Crocker~\cite{Crocker2026} (\texttt{m1r2/cert\_s.json}) up to a positive scalar.
 Under a random placement $(x, U) \in \T_P^2 \times O(2)$, the occupied vertices $\{i : X_i = 1\}$ form an independent set of $G$.
@@ -385,8 +390,8 @@ On the tail $[T, \infty)$:
 
 \section{Certificates, provenance, and independent audits}\label{sec:certs}
 
-All three certificates and their verifiers live in the \texttt{truth-mines} repository under \texttt{experiments/planar-unit-distance-density/}, \texttt{experiments/unit-distance-density/}, and \texttt{experiments/four-d-unit-distance-density/}.
-The three-dimensional verifier and both three-dimensional certificates are also packaged in the standalone repository \texttt{truth-mines/three-d-unit-distance-density}.
+All three certificates and their verifiers live in the \texttt{truth-mines} repository under \nolinkurl{experiments/planar-unit-distance-density/}, \nolinkurl{experiments/unit-distance-density/}, and \nolinkurl{experiments/four-d-unit-distance-density/}.
+The three-dimensional verifier and both three-dimensional certificates are also packaged in the standalone repository \nolinkurl{truth-mines/three-d-unit-distance-density}.
 Table~\ref{tab:certs} summarizes the verified statistics of the three certificates, reproduced directly on \texttt{python-flint 0.9.0} at 128-bit working precision.
 
 \begin{table}[t]
@@ -394,6 +399,7 @@ Table~\ref{tab:certs} summarizes the verified statistics of the three certificat
 \caption{Exact statistics of the three verified rational dual certificates.}
 \label{tab:certs}
 \footnotesize
+\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{@{}llll@{}}
 \toprule
 Quantity & $d = 2$ & $d = 3$ & $d = 4$ \\
@@ -416,14 +422,14 @@ SHA-256 prefix (16 hex) & \texttt{c6d2aa0fd12b4fa8} & \texttt{79edbd4288f9c7a7} 
 
 Full SHA-256 digests of the frozen certificate files are:
 \begin{itemize}
-  \item $d = 2$ (\texttt{experiments/planar-unit-distance-density/certificate.json}): \\
-  \texttt{c6d2aa0fd12b4fa824c90faa89c56cd4aae30f80f9e6163464915d68b1f287fc}.
-  \item $d = 3$ (\texttt{experiments/unit-distance-density/derivative-certificate.json}): \\
-  \texttt{79edbd4288f9c7a7efbc6d177b60aca3dea80306d3511c9f5fb7fc2faa4c3810}.
-  \item $d = 4$ (\texttt{experiments/four-d-unit-distance-density/certificate.json}): \\
-  \texttt{0a1c15a89e5ecdac728d7b3422a08a6e2e444c65c1fb789b219ee16f30a2ded0}.
+  \item $d = 2$ (\nolinkurl{experiments/planar-unit-distance-density/certificate.json}): \\
+  {\footnotesize\texttt{c6d2aa0fd12b4fa824c90faa89c56cd4aae30f80f9e6163464915d68b1f287fc}}.
+  \item $d = 3$ (\nolinkurl{experiments/unit-distance-density/derivative-certificate.json}): \\
+  {\footnotesize\texttt{79edbd4288f9c7a7efbc6d177b60aca3dea80306d3511c9f5fb7fc2faa4c3810}}.
+  \item $d = 4$ (\nolinkurl{experiments/four-d-unit-distance-density/certificate.json}): \\
+  {\footnotesize\texttt{0a1c15a89e5ecdac728d7b3422a08a6e2e444c65c1fb789b219ee16f30a2ded0}}.
 \end{itemize}
-For reference, our earlier sinc-only three-dimensional certificate (\texttt{certificate.json}, SHA-256 \texttt{1fff9ec465ae1012592039142c9406948cc046ec2c3ebaafbea2fd9c8f696249}) proves $m_1(\R^3) \le 93/625 = 0.148800$ using 11 Boolean cuts, 89 positive radii, 1,259 intervals on $[0, 1024]$ under the decaying curvature bound, and the tail from $T = 1024$.
+For reference, our earlier sinc-only three-dimensional certificate (\texttt{certificate.json}\footnote{SHA-256: \texttt{1fff9ec465ae1012592039142c9406948cc046ec2c3ebaafbea2fd9c8f696249}.}) proves $m_1(\R^3) \le 93/625 = 0.148800$ using 11 Boolean cuts, 89 positive radii, 1,259 intervals on $[0, 1024]$ under the decaying curvature bound, and the tail from $T = 1024$.
 
 \subsection{Certificate details and CC BY 4.0 attribution}
 
@@ -437,21 +443,21 @@ Proposition~\ref{prop:dual} then gives $\delta \le w$ (for $d = 2$) or $\delta \
 \end{proof}
 
 \paragraph{Dimension 2.}
-The graph coordinates and atom inequality are taken from Crocker's \texttt{m1r2/cert\_s.json}~\cite{Crocker2026} (CC BY 4.0) up to a positive scalar, with 23 vertices, 47 unit edges, 206 pair terms, 2,120 nonzero congruent subset pairs, and 13,552 independent subsets (atom slack $6571073586265260826173 / (6.25 \times 10^{27})$).
+The graph coordinates and atom inequality are taken from Crocker's \nolinkurl{m1r2/cert_s.json}~\cite{Crocker2026} (CC BY 4.0) up to a positive scalar, with 23 vertices, 47 unit edges, 206 pair terms, 2,120 nonzero congruent subset pairs, and 13,552 independent subsets (exact atom slack $6571073586265260826173 / (6.25 \times 10^{27})$).
 We added 19 rational planar hypermetric cuts: 9 on 3 points with sorted weight vector $(-1, 1, 1)$, 2 on 5 points with $(-1, -1, 1, 1, 1)$, 6 on 7 points with $(-1, -1, -1, 1, 1, 1, 1)$, and 2 on 7 points with $(-1, -1, -1, 1, 1, 1, 2)$.
 The verifier checks the graph inequality and congruences in exact integer arithmetic over $\Z[\sqrt{3}, \sqrt{11}, \sqrt{33}]/12$ and proves $W(t) \ge 1$ on $[0, 32768]$ in 19,906 dyadic intervals plus the tail $t \ge 32768$.
 
 \paragraph{Dimension 3.}
-Starting from our sinc-only certificate ($0.148800$) and Crocker's \texttt{m1r3/cert\_r3a.json}~\cite{Crocker2026} (CC BY 4.0, proving $74226299721/500000000000 = 0.148452599442$), we converted scaled integer point configurations to exact rationals, expanded integer hypermetric forms into upper-triangular Boolean quadratic format, reoptimized point coordinates and dual weights, and mined additional 3- and 5-point Boolean cuts.
+Starting from our sinc-only certificate ($0.148800$) and Crocker's \nolinkurl{m1r3/cert_r3a.json}~\cite{Crocker2026} (CC BY 4.0, proving $74226299721 / 500000000000 = 0.148452599442$), we converted scaled integer point configurations to exact rationals, expanded integer hypermetric forms into upper-triangular Boolean quadratic format, reoptimized point coordinates and dual weights, and mined additional 3- and 5-point Boolean cuts.
 The frozen certificate contains 112 Boolean cuts (45 on 3 points and 67 on 5 points), reducing to 806 positive radii in $[0.000571, 1.000133]$.
 The verifier checks all 112 cuts exhaustively, confirms $(z - |b|) \cdot 32768 \approx 10.828138 > 8.281507 \approx \sum |d_k|/r_k$ for the tail, and certifies $[0, 32768]$ across 34,757 intervals.
 
 \paragraph{Dimension 4.}
-Starting from Crocker's \texttt{r4/cert4\_ssJ1.json}~\cite{Crocker2026} (CC BY 4.0, SHA-256 \texttt{f5414890b307af6b8ea98dd5c69da4d4ea1bc7e60a2c951322af71bef4e937a5}, proving $8964961832167/10^{14} = 0.08964961832167$), we retained two of Crocker's Boolean cuts re-encoded in our JSON format and added newly mined hypermetric and general Boolean cuts alongside the 600-cell shell cut.
+Starting from Crocker's \nolinkurl{r4/cert4_ssJ1.json}~\cite{Crocker2026}\footnote{SHA-256: \texttt{f5414890b307af6b8ea98dd5c69da4d4ea1bc7e60a2c951322af71bef4e937a5}.} (CC BY 4.0, establishing the bound $8964961832167 / 10^{14} = 0.08964961832167$), we retained two of Crocker's Boolean cuts re-encoded in our JSON format and added newly mined hypermetric and general Boolean cuts alongside the 600-cell shell cut.
 The final certificate has 22 cuts (the 600-cell shell cut plus 21 Boolean cuts: 13 on 3 points, 7 on 5 points, and 1 on 7 points), reducing to 129 positive radii in $[0.002205, 1.0]$.
 The verifier certifies $[0, 4096]$ across 4,359 intervals with minimum finite margin $4.25 \times 10^{-8}$ and closes the tail at $T = 4096$.
 
-All three certificates adapt configurations from Carson Crocker, \emph{The chromatic number of $\R^4$ is at least 12} (version 1.1, November 2, 2026), \texttt{doi:10.5281/zenodo.23887544} (concept \texttt{doi:10.5281/zenodo.23633553}), under CC BY 4.0.
+All three certificates adapt configurations from Carson Crocker, \emph{The chromatic number of $\R^4$ is at least 12} (version 1.1, November 2, 2026), \nolinkurl{doi:10.5281/zenodo.23887544} (concept \nolinkurl{doi:10.5281/zenodo.23633553}), under CC BY 4.0.
 Accordingly, this preprint and the adapted certificate data are distributed under CC BY 4.0.
 
 \subsection{Independent audits and cross-checks}
@@ -459,7 +465,7 @@ Accordingly, this preprint and the adapted certificate data are distributed unde
 Each dimension underwent independent verification beyond its primary linear-interpolation verifier.
 \begin{itemize}
   \item In $d = 2$, an independent checker reconstructed the 23-vertex graph and all 2,120 congruences in exact arithmetic and certified $W(t) \ge 1$ using midpoint Taylor enclosures with Arb Bessel values on the bounded range.
-  \item In $d = 3$, the test suite in \texttt{three-d-unit-distance-density} (\texttt{test\_verify.py}) independently parses and validates all 112 Boolean cuts and exact reductions of \texttt{derivative-certificate.json}, certifies $[0, 1]$ by direct Arb ball enclosures, and certifies $[1, 32768]$ by midpoint quadratic Taylor bounds computed directly from \texttt{sin} and \texttt{cos} (without \texttt{arb.sinc}), together with negative tamper tests covering the bound, zero-frequency majorization, cosine tail dominance, Boolean validity, and spectral positivity.
+  \item In $d = 3$, the test suite in \nolinkurl{three-d-unit-distance-density} (\texttt{test\_verify.py}) independently parses and validates all 112 Boolean cuts and exact reductions of \nolinkurl{derivative-certificate.json}, certifies $[0, 1]$ by direct Arb ball enclosures, and certifies $[1, 32768]$ by midpoint quadratic Taylor bounds computed directly from \texttt{sin} and \texttt{cos} (without \texttt{arb.sinc}), together with negative tamper tests covering the bound, zero-frequency majorization, cosine tail dominance, Boolean validity, and spectral positivity.
   An earlier pre-publication audit also checked \texttt{certificate.json} ($0.148800$) with both Arb and \texttt{mpmath.iv} backends.
   \item In $d = 4$, an independent audit constructed a 26-vertex independent set in the 600-cell squared-distance-3 graph and ruled out size 27 by checking a DRAT proof for its own graph and SAT encoding.
   Its separate spectral checker used Taylor bounds, Bessel series, and Hankel remainders~\cite[Section 10.17(iii)]{NISTDLMF}, passing on both Arb and \texttt{mpmath.iv} (the \texttt{mpmath.iv} run covered $[0, 2624]$ in four intervals with minimum certified margin $1.45 \times 10^{-8}$ and closed the tail from $2624$).

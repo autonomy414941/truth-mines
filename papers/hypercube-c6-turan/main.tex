@@ -1,6 +1,7 @@
 \documentclass[11pt]{article}
 
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
@@ -339,6 +340,8 @@ Table~\ref{tab:q2-blocks} lists both $Q_1$ root types and all four clean $Q_2$ t
 
 \begin{table}[t]
 \centering
+\small
+\setlength{\tabcolsep}{4.5pt}
 \caption{Exact parameters of the $Q_1$- and $Q_2$-rooted integer Gram blocks in \texttt{certificate\_data.json}. Type 2 (two parallel edges in $Q_2$) has $51$ clean extensions with zero factor matrix and zero $u_2$ vector.}
 \label{tab:q2-blocks}
 \begin{tabular}{@{}llrrrrr@{}}
@@ -411,7 +414,7 @@ M_2^{(t)}(a, b) \le u_2(t, a) + u_2(t, b)
 M_2^{(t)}(a, a) \le D_2 = 393{,}955
 \end{equation}
 for all clean extensions $a, b$ of type $t$.
-In \texttt{CertU2Check.lean}, the kernel verifies~\eqref{eq:u2-bound} via \texttt{KroneckerSDP.checkUpperRange} over all
+In \texttt{CertU2Check.lean}, the kernel verifies~\eqref{eq:u2-bound} via \texttt{KroneckerSDP.\allowbreak checkUpperRange} over all
 \[
 \binom{123}{2} + \binom{81}{2} + \binom{57}{2}
 = 7{,}503 + 3{,}240 + 1{,}596
@@ -565,10 +568,10 @@ Summing over $E \in \Orient_4(Q_n)$ and reindexing by~\eqref{eq:bij1}, for each 
 Each ordered distinct pair $(c_A, c_B) \in S_{E_1}^2$ is covered by $n - 3$ choices of the remaining axis in $\mathbf{a}$, giving total multiplicity $4 \cdot 6 (n - 3) = 24(n - 3)$ per $E_1$.
 Because $M_1(b, a, c) = \langle f_1(b, a), f_1(b, c) \rangle$ is positive semidefinite (\texttt{KroneckerSDP.gram\_quadForm\_nonneg}) and every diagonal entry is at most $D_1$,
 \begin{align*}
-\sum_{\substack{c_A, c_B \in S_{E_1} \\ c_A \neq c_B}} M_1\big(b(E_1),\, \mathrm{ext}_{E_1}(c_A),\, \mathrm{ext}_{E_1}(c_B)\big)
-&= \left\|\sum_{c \in S_{E_1}} f_1\big(b(E_1), \mathrm{ext}_{E_1}(c)\big)\right\|_2^2
-- \sum_{c \in S_{E_1}} M_1\big(b(E_1),\, \mathrm{ext}_{E_1}(c),\, \mathrm{ext}_{E_1}(c)\big) \\
-&\ge -(n - 1) D_1.
+&\sum_{\substack{c_A, c_B \in S_{E_1} \\ c_A \neq c_B}} M_1\big(b(E_1),\, \mathrm{ext}_{E_1}(c_A),\, \mathrm{ext}_{E_1}(c_B)\big) \\
+&\qquad = \left\|\sum_{c \in S_{E_1}} f_1\big(b(E_1), \mathrm{ext}_{E_1}(c)\big)\right\|_2^2
+- \sum_{c \in S_{E_1}} M_1\big(b(E_1),\, \mathrm{ext}_{E_1}(c),\, \mathrm{ext}_{E_1}(c)\big)
+\ge -(n - 1) D_1.
 \end{align*}
 Dividing by $2$ and summing over all $|\Orient_1(Q_n)| = n 2^{n-1} = 8 n \cdot 2^{n-4}$ oriented $1$-subcubes gives
 \begin{equation}
@@ -582,10 +585,10 @@ Dividing by $2$ and summing over all $|\Orient_1(Q_n)| = n 2^{n-1} = 8 n \cdot 2
 Summing $\scoreQtwo(E^* G)$ over $E \in \Orient_4(Q_n)$ and reindexing by~\eqref{eq:bij2}, for each fixed $E_2 \in \Orient_2(Q_n)$ and $q \in \{0, \dots, 5\}$ the injection $\mathbf{c} : \{0, 1\} \hookrightarrow S_{E_2}$ runs over all ordered distinct pairs $(c_1, c_2) \in S_{E_2}^2$ with $c_1 \neq c_2$.
 Because $M_2(g_a, g_b) = \langle f_2(g_a), f_2(g_b) \rangle$ is positive semidefinite (\texttt{KroneckerSDP.gram\_quadForm\_nonneg}) and every diagonal entry is at most $D_2$,
 \begin{align*}
-\sum_{\substack{c_1, c_2 \in S_{E_2} \\ c_1 \neq c_2}} M_2\big(\mathrm{row}(E_2, c_2),\, \mathrm{row}(E_2, c_1)\big)
-&= \left\|\sum_{c \in S_{E_2}} f_2\big(\mathrm{row}(E_2, c)\big)\right\|_2^2
-- \sum_{c \in S_{E_2}} M_2\big(\mathrm{row}(E_2, c),\, \mathrm{row}(E_2, c)\big) \\
-&\ge -(n - 2) D_2.
+&\sum_{\substack{c_1, c_2 \in S_{E_2} \\ c_1 \neq c_2}} M_2\big(\mathrm{row}(E_2, c_2),\, \mathrm{row}(E_2, c_1)\big) \\
+&\qquad = \left\|\sum_{c \in S_{E_2}} f_2\big(\mathrm{row}(E_2, c)\big)\right\|_2^2
+- \sum_{c \in S_{E_2}} M_2\big(\mathrm{row}(E_2, c),\, \mathrm{row}(E_2, c)\big)
+\ge -(n - 2) D_2.
 \end{align*}
 Multiplying by $6$ (for $q \in \{0, \dots, 5\}$), by $4$ (from the factor $4\, \scoreQtwo$ in~\eqref{eq:psi-def}), and summing over $|\Orient_2(Q_n)| = n(n - 1) 2^{n-2} = 4 n(n - 1) 2^{n-4}$ gives
 \begin{equation}
@@ -617,12 +620,13 @@ The complete proof is formalized in Lean 4 (\texttt{v4.33.1}) and is prepared fo
 
 \subsection{Trust boundary and module organization}
 
-Every theorem uses only Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}), with zero \texttt{sorry} and zero \texttt{native\_decide}.
+Every theorem uses only Lean's three standard axioms, namely \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry} and zero \texttt{native\_decide}.
 All $108$ finite computational obligations are discharged directly inside Lean's trusted kernel by \texttt{decide +kernel}, with no dependency on the Lean compiler or external runtime code.
 
 \begin{table}[t]
 \centering
-\small
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
 \caption{Structure of the Lean 4 formalization across \texttt{TruthMines.KroneckerSDP} ($2$ files, $844$ lines) and \texttt{TruthMines.HypercubeC6Turan} ($36$ files, $8{,}400$ lines).}
 \label{tab:modules}
 \begin{tabular}{@{}ll@{}}
@@ -644,7 +648,7 @@ Modules & Role in the proof \\
 \end{table}
 
 Table~\ref{tab:modules} maps each mathematical component to its Lean 4 modules.
-Keeping \texttt{KroneckerSDP/Core.lean}, \texttt{Core.lean}, and \texttt{CertData.lean} free of Mathlib imports keeps kernel memory low across all $24$ verification shards.
+Keeping \texttt{KroneckerSDP/\allowbreak Core.lean}, \texttt{Core.lean}, and \texttt{CertData.lean} free of Mathlib imports keeps kernel memory low across all $24$ verification shards.
 Every shard executes solely via GMP natural-number operations (\texttt{Nat.add}, \texttt{Nat.sub}, \texttt{Nat.mul}, \texttt{Nat.div}, \texttt{Nat.mod}, and \texttt{Nat.pow}).
 
 \subsection{Independent certificate auditing}
@@ -661,7 +665,7 @@ python3 -O -B experiments/hypercube-c6-turan/verify_certificate.py
 python3 -O -B -m unittest discover -s experiments/hypercube-c6-turan \
   -p 'test_*.py' -v
 \end{verbatim}
-The standalone verifier independently confirms the observed clean-$Q_4$ maximum $36{,}014{,}547 / 100{,}663{,}296 \approx 0.35777238 < 36{,}037{,}459 / 100{,}663{,}296 < 179 / 500$, together with $D_1 = 1{,}394{,}529$, $D_2 = 393{,}955$, $12$ surviving roots, $55{,}333$ clean-side configurations, and $9{,}768$ tight leaves.
+The standalone verifier independently confirms the observed clean-$Q_4$ maximum ($\approx 0.35777238$, exact ratio $36{,}014{,}547 / 100{,}663{,}296$, strictly below $36{,}037{,}459 / 100{,}663{,}296 < 179 / 500$), together with $D_1 = 1{,}394{,}529$, $D_2 = 393{,}955$, $12$ surviving roots, $55{,}333$ clean-side configurations, and $9{,}768$ tight leaves.
 
 \subsection{AI assistance disclosure}
 

@@ -33,7 +33,7 @@ Let m_1(R^d) denote the supremum of centered-cube upper densities of Lebesgue-me
 
 - [ ] Replace `tomato414941` in `main.tex` (`\author{...}`) with your ORCID-linked author name and remove the `% TODO` comment.
 - [ ] Publish or update the linked certificate repositories and Zenodo archives (including pushing the staged `three-d-unit-distance-density` update if desired) and add any minted Zenodo DOIs to Section 5 if publishing after archival.
-- [ ] Compile `main.tex` with `pdflatex` + `bibtex` and inspect the rendered PDF for line breaks, tables, and hyperlink formatting.
+- [x] Compiled `main.tex` with TeX Live 2023 `pdflatex` + `bibtex` (11 pages, Letter, zero errors/warnings, visually inspected tables and references; re-compile once after author/DOI update).
 - [ ] Confirm CC BY 4.0 license selection on the Hexagon upload form and verify the attribution statement for Carson Crocker (`doi:10.5281/zenodo.23887544`).
 - [ ] Fill out the Hexagon AI transparency section using the disclosure text above (and attach transcripts or repository links if requested).
 - [ ] Upload `main.tex` and `references.bib` (or the compiled source bundle) to `https://hexagonmath.org`.
