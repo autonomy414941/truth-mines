@@ -194,7 +194,7 @@ Define $\eta_0 := \Gamma(0, (1, \dots, 1)) = \{x \le 0 : x \text{ even}\}$ and $
 \label{lem:perc-step}
 Condition on $\cF_n$, let $(r, w) := (R_n, W_n)$, and put $a_j := w_j$ for $j \ge 0$ (so $a_0 = 1$ and $a_j = 1$ for $j \ge L$) and $a_{-1} := 0$.
 Then $\Psi_{n + 1}(\eta_n) \subset \{r + 1 - 2j : j \ge 0\}$, and the indicators $c_j := \mathbf{1}\{r + 1 - 2j \in \Psi_{n + 1}(\eta_n)\}$, $j \ge 0$, are conditionally independent with $\Prob(c_j = 1 \mid \cF_n) = q(a_{j - 1} + a_j)$.
-Consequently $J := \min\{j : c_j = 1\}$ is almost surely finite, $\Prob(J \ge L + k \mid \cF_n) \le (1 - q(2))^k$ for $k \ge 0$, and
+Consequently $J := \min\{j : c_j = 1\}$ is almost surely finite, $\Prob(J \ge L + 1 + k \mid \cF_n) \le (1 - q(2))^k$ for $k \ge 0$, and
 \[
 R_{n + 1} = R_n + 1 - 2J, \qquad W_{n + 1} = (c_J, c_{J + 1}, \dots, c_{J + L - 1}).
 \]
@@ -204,7 +204,7 @@ R_{n + 1} = R_n + 1 - 2J, \qquad W_{n + 1} = (c_J, c_{J + 1}, \dots, c_{J + L - 
 The site $r + 1 - 2j$ of row $n + 1$ has the parents $r + 2 - 2j$ and $r - 2j$, which belong to $\eta_n$ if and only if $a_{j - 1} = 1$, respectively $a_j = 1$; a site $r + 1 + 2k$ with $k \ge 1$ has both parents above $r$, hence outside $\eta_n$.
 In bond percolation $c_j = 1$ if and only if one of the bonds from an occupied parent to $r + 1 - 2j$ is open, which has probability $1 - (1 - p)^{a_{j - 1} + a_j} = q(a_{j - 1} + a_j)$; in site percolation $c_j$ is the indicator that the site $(r + 1 - 2j, n + 1)$ is open times $\mathbf{1}\{a_{j - 1} + a_j > 0\}$.
 Distinct $j$ involve disjoint sets of variables, all independent of $\cF_n$.
-For $j \ge L$ both parents are occupied, so these $c_j$ are independent with success probability $q(2) > 0$, which gives the tail bound and $J < \infty$.
+For $j \ge L + 1$ both parents $a_{j - 1}$ and $a_j$ are occupied, so these $c_j$ are independent with success probability $q(2) > 0$, which gives the tail bound and $J < \infty$.
 The rightmost site of $\Psi_{n + 1}(\eta_n)$ is $r + 1 - 2J$, the site $i$ steps behind it is $r + 1 - 2(J + i)$, and $\Phi_L$ does not move the tip (Lemma~\ref{lem:fill}).
 \end{proof}
 
@@ -333,10 +333,10 @@ For oriented bond and site percolation $p \mapsto \delta_h(w)$ is continuous on 
 For the contact process every rate in Proposition~\ref{prop:contact-dom} is $1$ or an integer multiple of $\lambda$, and the jump targets do not depend on $\lambda$.
 For percolation, Lemma~\ref{lem:perc-step} gives, with $a_j$ the extended word,
 \begin{align*}
-\delta_h(w) = {} & \sum_{j = 0}^{L - 1} \Prob(J = j)\bigl(1 - 2j + \E[h(W_1) \mid J = j]\bigr) \\
-& + \Prob(J \ge L)\Bigl(1 - 2L - \frac{2(1 - q(2))}{q(2)} + \tau\Bigr) - h(w),
+\delta_h(w) = {} & \sum_{j = 0}^{L} \Prob(J = j)\bigl(1 - 2j + \E[h(W_1) \mid J = j]\bigr) \\
+& + \Prob(J \ge L + 1)\Bigl(1 - 2(L + 1) - \frac{2(1 - q(2))}{q(2)} + \tau\Bigr) - h(w),
 \end{align*}
-where $\Prob(J = j) = q(a_{j - 1} + a_j)\prod_{i < j}(1 - q(a_{i - 1} + a_i))$, the conditional law of $W_1$ given $J = j$ is the product of the Bernoulli laws with parameters $q(a_{j + i - 1} + a_{j + i})$, $1 \le i < L$, and $\tau$ is the expectation of $h$ under the word whose entries after the first are independent with parameter $q(2)$; for $j \ge L$ the conditional law of $W_1$ does not depend on $j$, and summing the geometric tail gives the middle term.
+where $\Prob(J = j) = q(a_{j - 1} + a_j)\prod_{i < j}(1 - q(a_{i - 1} + a_i))$, the conditional law of $W_1$ given $J = j$ is the product of the Bernoulli laws with parameters $q(a_{j + i - 1} + a_{j + i})$, $1 \le i < L$, and $\tau$ is the expectation of $h$ under the word whose entries after the first are independent with parameter $q(2)$; for $j \ge L + 1$ both parents $a_{j - 1}$ and $a_j$ equal $1$, so $c_j$ has success probability $q(2)$ and the conditional law of $W_1$ does not depend on $j$, and summing the geometric tail gives the middle term.
 All these quantities are polynomials in $p$, except $1/q(2)$, which is continuous on $(0, 1)$.
 \end{proof}
 
@@ -779,17 +779,22 @@ The site self-test passes $222$ checks and detects each of $14$ code mutants.
 
 \subsection{Files}
 
-The certificates, verifiers and controls are in the public repository \url{https://github.com/tomato414941/truth-mines}, directory \nolinkurl{experiments/oriented-percolation-contact-bounds}, at the commit
+The certificates, verifiers and controls are archived in the public repository
+\begin{center}
+\url{https://github.com/tomato414941/truth-mines},
+\end{center}
+under \nolinkurl{experiments/oriented-percolation-contact-bounds}, at commit
 \begin{center}
 \texttt{0a3982b742a45f411e620e2111b2dc11e8a229ff}.
 \end{center}
-The ancillary files of this paper contain the verification programs, the small-window controls and \texttt{site.npz}, in the same directory layout.
-The certificates \texttt{contact.npz} and \texttt{bond.npz} exceed the size limit for ancillary files and are available from the repository at the commit above; to run the contact and bond checks from the ancillary files, place them in the subdirectory \texttt{certificates}.
+The ancillary files of this paper (\texttt{anc/}) contain the fifteen Python verification scripts in the same directory layout.
+The C++ kernels, the compressed small-window controls and the compressed certificates (\texttt{contact.npz}, \texttt{bond.npz} and \texttt{site.npz}) reside in the repository at the pinned commit above, outside the ancillary file types and archive rules accepted by Hexagon.
 Table~\ref{tab:digests} gives the SHA-256 digests of the three certificates.
 
 \begin{table}[!htb]
 \centering
-\footnotesize
+\scriptsize
+\setlength{\tabcolsep}{4pt}
 \caption{Certificate files.}
 \label{tab:digests}
 \begin{tabular}{@{}lrl@{}}
@@ -869,11 +874,13 @@ In accordance with Hexagon's transparency norms, we record the role of AI tools 
 The human contributor directed the research program, approved the release scope, and takes responsibility for the submission.
 An orchestrating agent running Gemini~4 Neon set the targets and coordinated the work.
 A coding and reasoning agent running the model \texttt{gpt-6.2-astra} through the Codex command-line interface developed the right-edge argument, the three certificate constructions, the production verifiers and the certificates, and compiled the prior-work survey.
-Separate Claude Opus~5.5 sessions wrote the clean-room verifiers of Section~\ref{sec:audit} without access to the production code, reviewed the argument, and drafted this manuscript.
+Separate Claude Opus~5.5 sessions wrote the clean-room verifiers of Section~\ref{sec:audit} without access to the production code, reviewed the argument, and drafted this manuscript, and a separate \texttt{gpt-6.1-terra} session audited the finished manuscript.
 No independent human peer review has been performed yet.
 The numerical claims on which Theorem~\ref{thm:main} rests are checked by the deterministic programs listed above; the exploratory floating-point drifts of Section~\ref{sec:contact-search} are not part of the proof.
 
+{\small
 \bibliographystyle{plain}
 \bibliography{references}
+}
 
 \end{document}
