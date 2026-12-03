@@ -385,14 +385,13 @@ def report(pts, ws, cert_path=None):
         print("VERDICT: VERIFICATION FAILED (historical uniform crossing count not reproduced)")
         return 1
     if P < A and P < Bd:
-        print("VERDICT: P beats both references. This is a candidate new upper bound q* <= P; "
-              "it needs independent review before any record claim.")
+        print("VERDICT: P is strictly below both 2020 Thm 3 (A) and 0.380445.")
     elif P < A:
-        print("VERDICT: P is below A but not below 0.380445, so no record claim.")
+        print("VERDICT: P is strictly below 2020 Thm 3 (A), and above the 0.380445 decimal printed in arXiv:2404.13155v2.")
     elif P == A:
-        print("VERDICT: P reproduces A exactly. It is not below 0.380445, so no record claim.")
+        print("VERDICT: P equals 2020 Thm 3 (A) and is above 0.380445.")
     else:
-        print("VERDICT: P beats neither reference, so no record claim.")
+        print("VERDICT: P is above both 2020 Thm 3 (A) and 0.380445.")
     return 0
 
 
