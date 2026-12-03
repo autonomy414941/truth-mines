@@ -1,14 +1,19 @@
 # Neumann eigenvalues of convex domains: explicit growth of the counting function, and a constant above Kröger's
 
-Let `Ω ⊂ R^d` be a bounded convex open set, `d ≥ 2`, and let `0 = μ_1 < μ_2 ≤ μ_3 ≤ …` be the
+Let `Ω ⊂ R^d` be a nonempty bounded convex open set, `d ≥ 2`, and let `0 = μ_1 < μ_2 ≤ μ_3 ≤ …` be the
 eigenvalues of the Neumann Laplacian on `Ω`, with multiplicity. Write
 `N(λ) = #{j : μ_j ≤ λ}`, `N⁻(λ) = #{j : μ_j < λ}`, `ω_d` for the volume of the unit ball,
 `C_W = ω_d / (2π)^d` for the Weyl constant, and `j_d` for the first positive zero of the Bessel
 function `J_{d/2−1}`. So `j_2 = 2.4048…`, `j_3 = π`, and `j_d = d/2 + O(d^{1/3})`.
 
+For all `d ≥ 2`, `j_d ≥ π√d / 2`: the unit ball lies in the cube `(−1, 1)^d`, whose first Dirichlet
+eigenvalue is `d π² / 4`, and the first Dirichlet eigenvalue of the unit ball is `j_d²`. Hence
+`(4 j_d / π)² ≥ 4d > 1`, `(π / (16 j_d))² ≤ 1/(64 d) < 1/4`, `u_d = (π / (12 j_d))² ≤ 1/(36 d) < 1`, and
+`ε_d = u_d / (2 − u_d) < 1`.
+
 ## Results
 
-**Theorem 1 (distribution of the eigenvalues).** For every bounded convex open `Ω ⊂ R^d` and all
+**Theorem 1 (distribution of the eigenvalues).** For every nonempty bounded convex open `Ω ⊂ R^d` and all
 `k ≥ l ≥ 2`,
 
     (π / (8 j_d))² ((k/(l−1))^{1/d} − 1)² μ_l  ≤  μ_k  ≤  (4 j_d / π)² (2⌈k/l⌉ − 1)² μ_l,
@@ -17,11 +22,12 @@ and `μ_{l+1} ≤ (8 j_d / π)² μ_l`. In particular, for all `k ≥ l ≥ 2`,
 
     (π / (16 j_d))² (k/l)^{2/d} μ_l  ≤  μ_k  ≤  (12 j_d / π)² (k/l)² μ_l,
 
-and `μ_{2l} ≤ (12 j_d / π)² μ_l`. The same two-sided bound holds with `μ_k, μ_l` replaced by
-`μ_{k+1}, μ_{l+1}` for `k ≥ l ≥ 1`, which is the indexing that starts at the first positive eigenvalue.
+and `μ_{2l} ≤ (12 j_d / π)² μ_l`. In the numbering that starts at the first positive eigenvalue, the
+simplified two-sided bound holds with `μ_k, μ_l` replaced by `μ_{k+1}, μ_{l+1}` for `k ≥ l ≥ 1`, and
+`μ_{2l+1} ≤ (12 j_d / π)² μ_{l+1}` for `l ≥ 1`.
 
-**Theorem 2 (counting bound).** Put `u_d = (π / (12 j_d))²` and `ε_d = u_d / (2 − u_d)`. For every
-bounded convex open `Ω ⊂ R^d` and every `λ > 0`,
+**Theorem 2 (counting bound).** With `u_d` and `ε_d` as above, for every
+nonempty bounded convex open `Ω ⊂ R^d` and every `λ > 0`,
 
     N⁻(λ) ≥ (1 + ε_d) · (2/(d+2)) · C_W |Ω| λ^{d/2}.
 
@@ -38,15 +44,33 @@ converse put `k = N⁻(λ)`, so that `μ_{k+1} ≥ λ`.)
 
 ### What is new and what is not
 
-Theorem 1. Funano proved `μ_{k+1} ≲ d⁴ μ_k` for convex domains (arXiv:2305.04398, Theorem 1.2) and
-`(c d¹⁰)^{-1} (k/l)^{2/d} μ_l ≤ μ_k ≤ c d¹⁰ (k/l)² μ_l` (arXiv:2603.16135, Theorem 1.1), with
-universal constants that are not given numerically, and conjectured that `μ_{k+1} ≲ μ_k` with no
-dependence on the dimension. Theorem 1 has the same form with explicit constants that grow like
-`d²`: `(8 j_d/π)² ≈ 1.6 d²` and `(16 j_d/π)² ≈ 6.5 d²` for large `d`. The proof uses the same Voronoi
-partition and Payne–Weinberger inequality as Funano. The two changes are Filonov's lemma, which bounds
-`μ_n` by the first Dirichlet eigenvalue of a ball with no further loss, and the choice of the scale
-from the lower eigenvalue followed by Step 2 below, which adds points instead of bounding their number. Tang and Zhang
-(arXiv:2607.05388) have the sharp bounds for the first two ratios; Theorem 1 does not reach those.
+Theorem 1. Funano numbers the eigenvalues from the first positive one (arXiv:2305.04398: `λ_k` is the
+`k`-th positive eigenvalue; arXiv:2603.16135 and arXiv:2511.18043: `0 = μ_0 < μ_1 ≤ …`), so his index
+`k` is the index `k + 1` here. In his numbering:
+
+* `λ_{k+1} ≲ d⁴ λ_k` (arXiv:2305.04398, Theorem 1.2), proved on `Ω` itself with a Voronoi partition and
+  the Payne–Weinberger inequality. He conjectured `λ_{k+1} ≲ λ_k` with no dependence on the dimension.
+* `(c d¹⁰)^{-1} (k/l)^{2/d} μ_l ≤ μ_k ≤ c d¹⁰ (k/l)² μ_l` for `k ≥ l` (arXiv:2603.16135, Theorem 1.1),
+  proved by a reduction to an orthotope (a John-type result and domain monotonicity) and a convex
+  partition of the orthotope that is built by induction on the dimension.
+* For planar convex domains, `μ_k ≲ (k/l)² μ_l` and `μ_k ≳ (k/l) μ_l` (arXiv:2511.18043).
+* For `l = 1`, bounds with no dependence on the dimension: `λ_k ≤ 641 k² λ_1` (Liu, arXiv:1405.2213)
+  and `λ_k ≳ k^{2/d} λ_1` (Funano, arXiv:2310.02938, from results of Milman and of Cheng and Li). Both
+  are stated for closed manifolds of nonnegative Ricci curvature, Liu's also for compact Alexandrov
+  spaces of nonnegative curvature. Funano applies the lower bound to convex domains.
+
+Apart from Liu's 641, the constants in these results are universal and are not given numerically.
+Theorem 1 has the form of the two-sided bound of arXiv:2603.16135 for all `k ≥ l ≥ 1` in Funano's
+numbering, with explicit constants that grow like `d²`: `(8 j_d/π)² ≈ 1.6 d²` and
+`(16 j_d/π)² ≈ 6.5 d²` for large `d`. For `l = 1` and large `d` it is weaker than the bounds with no
+dependence on the dimension, where those apply. The proof works on `Ω` itself, as in
+arXiv:2305.04398: a Voronoi partition with the Payne–Weinberger inequality from above, and Filonov's
+Theorem 3.2 from below. The step that differs is the choice of the scale from the lower eigenvalue,
+followed by Step 2 below, which adds points instead of bounding their number. Tang and Zhang
+(arXiv:2607.05388) have the sharp bounds 4 and 9 for the ratios of the second and third positive
+eigenvalues to the first; Theorem 1 does not reach those. Bucur, Gentile and Henrot
+(arXiv:2604.13246) refine Kröger's 1999 bounds in terms of the diameter; those are not the 1992 bound
+in terms of the volume that Theorem 2 concerns.
 
 Theorem 2. Pólya's conjecture is the bound with the constant 1 in place of `(1+ε_d) 2/(d+2)`. Kröger
 (1992) proved the constant `2/(d+2)` for every bounded domain with discrete Neumann spectrum. The gain
@@ -68,7 +92,7 @@ The proofs below are not formalized in Lean. See "Review" for their status.
 
 ## Ingredients
 
-Four known results are used. `Ω ⊂ R^d` is bounded, convex and open.
+Four known results are used. `Ω ⊂ R^d` is nonempty, bounded, convex and open.
 
 **(K) Kröger's inequality for the Riesz mean** (Kröger 1992; in this form Laptev 1997). For all
 `λ ≥ 0`, `Σ_j (λ − μ_j)_+ ≥ (2/(d+2)) C_W |Ω| λ^{1+d/2}`.
@@ -85,8 +109,9 @@ weak form of the eigenvalue equation, and the inequality becomes
 every dimension). If `D ⊂ R^d` is a bounded convex open set of diameter `δ` and `v ∈ H¹(D)` has mean
 zero on `D`, then `∫_D |∇v|² ≥ (π²/δ²) ∫_D v²`.
 
-**(F) Filonov's lemma** (Filonov, arXiv:2309.01432; stated there for `d = 2` and used for every `d`
-in his formula (3.5)). If the points `x_1, …, x_n ∈ Ω` have mutual distances at least `2r`, then
+**(F) Filonov's lemma** (Filonov, arXiv:2309.01432, Theorem 3.2, stated and proved there for every
+`d ≥ 2`; it refines Lemma 3.1 of Funano, arXiv:2202.03598, which has `c_0 d²` in place of `j_d²`).
+If the points `x_1, …, x_n ∈ Ω` have mutual distances at least `2r`, then
 `μ_n ≤ (j_d / r)²`, that is, `N((j_d / r)²) ≥ n`.
 
 Proof. Let `f` be the radial profile of the first Dirichlet eigenfunction of the ball of radius `r`:
@@ -153,7 +178,8 @@ less than `σ` from a fixed `q ∈ Q` are centres of disjoint balls of radius `�
 `B(q, σ + ρ'/2)`, so there are at most `(1 + 2σ/ρ')^d` of them. Hence `|P'| ≤ (1 + 2σ/ρ')^d |Q|`, and
 `2σ/ρ' = (8 j_d / π) √(λ/t)`.
 
-**Proof of Theorem 1.** Let `k ≥ l ≥ 2`. Upper bound: put `L = ⌈k/l⌉ − 1`. If `L = 0` then `k = l`.
+**Proof of Theorem 1.** Let `k ≥ l ≥ 2`. Upper bound: put `L = ⌈k/l⌉ − 1`. If `L = 0` then `k = l`, and
+the bound holds because `(4 j_d / π)² ≥ 1`.
 Otherwise take `t > μ_l`, so `N⁻(t) ≥ l ≥ 2`, and apply (G1) with `λ = 16 j_d² (2L+1)² t / π²`. It gives
 `N(λ) ≥ (L+1) l ≥ k`, that is `μ_k ≤ λ`. Let `t` decrease to `μ_l`. The bound `μ_{l+1} ≤ (8 j_d/π)² μ_l`
 follows from (G2) in the same way. Lower bound: for `λ > μ_k` and `0 < t < μ_l`, (G3) gives
@@ -162,7 +188,9 @@ follows from (G2) in the same way. Lower bound: for `λ > μ_k` and `0 < t < μ_
 The simpler forms follow from `2⌈k/l⌉ − 1 ≤ 2k/l + 1 ≤ 3k/l` and from two cases. If
 `(k/(l−1))^{1/d} ≥ 2`, then `(k/(l−1))^{1/d} − 1 ≥ (k/l)^{1/d} / 2`. Otherwise `(k/l)^{2/d} < 4` and
 `μ_k ≥ μ_l ≥ (k/l)^{2/d} μ_l / 4`, and `(π/(16 j_d))² < 1/4`. For the indexing that starts at the first
-positive eigenvalue use `⌈(k+1)/(l+1)⌉ ≤ ⌈k/l⌉` and `(k+1)/l ≥ k/l`.
+positive eigenvalue use `⌈(k+1)/(l+1)⌉ ≤ ⌈k/l⌉` and `(k+1)/l ≥ k/l`. The bound
+`μ_{2l+1} ≤ (12 j_d/π)² μ_{l+1}` is the upper bound for the pair `(2l+1, l+1)`, for which
+`⌈(2l+1)/(l+1)⌉ = 2`.
 
 **Proof of Theorem 2 when `N(λ) ≥ 2`.** Let `N = N(λ)` and `m = N⁻(u_d λ)`. (G1) with `L = 1` gives
 `m ≤ N/2`. The `m` eigenvalues below `u_d λ` each contribute at most `λ` to the Riesz mean, and the
@@ -202,8 +230,13 @@ most `5/2`.
 `verify_counting_bound.py` uses the standard library only. It tests the statements on examples. It
 is not a proof.
 
-1. Constants. It computes `j_d` from the power series, checks `j_3 = π` and `j_2 = 2.4048255577`,
-   prints the constants, and checks `A_d ≥ 2` and `A_{d+2}/A_d ≥ 4(d+2)/(d+4)` for `2 ≤ d < 200`.
+1. Constants. It computes `j_d` from the power series in floating point for `d ≤ 40`, and confirms each
+   value by an exact sign change of the series within `10⁻⁹` in rational arithmetic. Beyond `d = 40`
+   the floating-point sum loses the zero to cancellation, so the function refuses those dimensions;
+   the proofs use `j_d ≥ π√d/2` there. It checks `j_3 = π`, `j_2 = 2.4048255577`, `j_d ≥ π√d/2` for
+   `d ≤ 40`, and that the series is positive at `π√d/2` in exact arithmetic for `2 ≤ d ≤ 200`, which
+   the bound requires and does not prove. It prints the constants, and checks `A_d ≥ 2` and
+   `A_{d+2}/A_d ≥ 4(d+2)/(d+4)` for `2 ≤ d < 200`.
 2. Convex domains with a closed-form Neumann spectrum: boxes in dimensions 2, 3 and 4 (cubes, flat
    boxes and thin boxes), the right isosceles triangle, a prism over it, and the unit ball of `R^3`.
    For each it checks (K) at every eigenvalue, (G1) with `L = 1` at every eigenvalue, all three bounds
@@ -257,8 +290,10 @@ carries weight is the reading below: a search agent read these sources on 2026-1
 versions) and reported these statements.
 
 * N. Filonov, arXiv:2309.01432 (Comm. Pure Appl. Math. 78 (2025) 537–544). Theorem 1.1 is the planar
-  bound. After formula (3.5) the paper says: "So, the bound (3.5) does not improve the Kröger bound
-  (1.2) for d ⩾ 3."
+  bound. Theorem 3.2, for every `d`: "Under the assumptions of Theorem 3.1 we have
+  μ_l ⩽ j²_{d/2−1} r^{−2}", where Theorem 3.1 is Funano's lemma for `l` points of a convex domain at
+  mutual distances at least `2r`, and the paper says "We refine this inequality." After formula (3.5):
+  "So, the bound (3.5) does not improve the Kröger bound (1.2) for d ⩾ 3."
 * R. L. Frank, S. Larson, arXiv:2410.04769 (Comm. Pure Appl. Math. 79 (2026) 762–822). Theorem 1.2 and
   Remark 1.3 as described above. The paper does not state the consequence for the counting function.
 * R. L. Frank, S. Larson, P. Pfeiffer, arXiv:2502.02388. Improved Berezin–Li–Yau and Kröger
@@ -269,15 +304,32 @@ versions) and reported these statements.
   Kröger's constant for convex domains.
 * Z. Gan, R. Jiang, F. Lin, arXiv:2507.20330. An improved Kröger inequality for the Riesz mean with a
   correction that decays as `λ → ∞`.
-* K. Funano, arXiv:2305.04398 (v2), Theorem 1.2: "λ_{k+1}(Ω) ≲ n⁴ λ_k(Ω)" for bounded convex domains
-  with piecewise smooth boundary, and the conjecture `λ_{k+1}(Ω) ≲ λ_k(Ω)`.
-* K. Funano, arXiv:2603.16135, Theorem 1.1: "(1/(c n¹⁰))(k/l)^{2/n} μ_l(Ω) ≤ μ_k(Ω) ≤ c n¹⁰ (k/l)² μ_l(Ω)"
-  for `k ≥ l`, with a universal constant `c`.
+* K. Funano, arXiv:2305.04398 (v2). "We denote by λ_k(Ω) the k-th positive Neumann eigenvalues of the
+  Laplacian on Ω." Theorem 1.2: "λ_{k+1}(Ω) ≲ n⁴ λ_k(Ω)" for bounded convex domains with piecewise
+  smooth boundary, and the conjecture `λ_{k+1}(Ω) ≲ λ_k(Ω)`.
+* K. Funano, arXiv:2603.16135. Numbering "0 = μ₀(Ω) < μ₁(Ω) ≤ μ₂(Ω) ≤ ⋯". Theorem 1.1: "for any k ≥ l we
+  have (1/(c n¹⁰))(k/l)^{2/n} μ_l(Ω) ≤ μ_k(Ω) ≤ c n¹⁰ (k/l)² μ_l(Ω)", with a universal constant `c`.
+  Method: "We first reduce the problem to the case of an orthotope utilizing domain monotonicity and
+  standard convex geometry. Secondly we find a 'nice' convex partition of the orthotope … we
+  inductively construct a partition to generalize for higher dimension".
+* K. Funano, arXiv:2511.18043. Planar convex domains, numbering from `μ₀ = 0`: Theorem 1.1
+  "μ_k(Ω) ≲ (k/l)² μ_l(Ω)" and Theorem 1.2 "μ_k(Ω) ≳ (k/l) μ_l(Ω)" for `k ≥ l`, constants not given.
+* K. Funano, arXiv:2310.02938. Theorem 1.1, for closed manifolds of nonnegative Ricci curvature:
+  "λ_k(M) ≳ k^{2/n} λ₁(M)", from results of Milman and of Cheng and Li. It quotes Liu's bound
+  "λ_k(M) ≲ k² λ₁(M)".
+* S. Liu, arXiv:1405.2213, "An optimal dimension-free upper bound for eigenvalue ratios". Abstract
+  only: on "a closed weighted Riemannian manifold with nonnegative Bakry-Émery Ricci curvature" the
+  ratio of the `k`-th to the first eigenvalue "is dominated by 641k²", and the result extends to compact
+  Alexandrov spaces of nonnegative curvature. Whether the paper states it for Neumann eigenvalues of
+  convex domains was not read.
 * K. Funano, arXiv:2202.03598 (v5), Lemma 3.1: an `r`-separated set of `l + 1` points in a convex
   domain has `r ≤ 45n/√λ_l`. Theorem 1.1 there is domain monotonicity with the factor `92² n²`.
-* K. Funano, arXiv:1609.05549, and S. Liu, arXiv:1405.2213: `λ_k ≲ (n log k)² λ_{k−1}` and
-  `λ_k ≲ k² λ_1`.
-* Tang and Zhang, arXiv:2607.05388: sharp bounds for the first two eigenvalue ratios of convex domains.
+* K. Funano, arXiv:1609.05549: `λ_k ≲ (n log k)² λ_{k−1}` for convex domains.
+* Q. Tang, H. Zhang, arXiv:2607.05388, "Sharp ratios for low-index Neumann eigenvalues on convex
+  domains". Abstract only: for bounded open convex sets, with `0 = μ₀ < μ₁ ≤ μ₂ ≤ ⋯`, the sharp bounds
+  `μ₂ ≤ 4 μ₁` and `μ₃ ≤ 9 μ₁`, and "The constants are optimal in every dimension."
+* Bucur, Gentile and Henrot, arXiv:2604.13246, "Quantitative Kröger inequalities for Neumann
+  eigenvalues of convex domains": a refinement of Kröger's 1999 bounds for `D² μ_k`, `D` the diameter.
 
 Not read: Kröger's and Laptev's original papers, zbMATH, Google Scholar, earlier versions of Funano's
 papers, and the full text of the papers that cite Filonov, Funano and Frank–Larson (titles only).
@@ -294,7 +346,17 @@ papers, and the full text of the papers that cite Filonov, Funano and Frank–La
   has a larger Rayleigh quotient was false (now a statement about half-spaces); the argument that (K)
   alone is not enough needed a list that satisfies (K) for all `λ`; three wording points in (F), (K)
   and "Open". It did not check the literature quotes.
-* Prior work read by a Claude Sonnet agent (default effort). Its quotes were not re-read by the author.
+* Audited on 2026-12-03 by the coordinating agent of the project, which runs in another vendor's
+  harness and did not state its model or effort. Verdict: accept with minor fixes. Its four fixes are applied:
+  the attribution of (F) to Filonov's Theorem 3.2 for every `d`; the comparison with Funano's papers
+  and the further sources in "What is new"; the word "nonempty", the indexing sentence and the bound
+  `j_d ≥ π√d/2`; and the floating-point first zero, which was wrong for large `d` and is now refused
+  beyond `d = 40` and confirmed in exact arithmetic up to there.
+* Prior work read by a Claude Sonnet agent (default effort), in four rounds; the last round checked the
+  literature points of the audit before they were applied. One point differs from the audit:
+  arXiv:2310.02938 proves the lower bound `λ_k ≳ k^{2/n} λ_1` and only quotes Liu's upper bound. A
+  second Sonnet agent read the abstracts of arXiv:1405.2213 and arXiv:2607.05388. The author did not
+  re-read the quotes.
 * Not done: a Lean formalization, and a review by a mathematician.
 
 ## References

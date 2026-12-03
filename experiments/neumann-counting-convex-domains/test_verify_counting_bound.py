@@ -21,6 +21,31 @@ class ConstantTests(unittest.TestCase):
     def test_first_zero_in_dimension_two_is_the_zero_of_j0(self):
         self.assertAlmostEqual(v.first_zero(2), 2.404825557695773, places=12)
 
+    def test_first_zero_refuses_dimensions_where_floats_lose_the_zero(self):
+        self.assertAlmostEqual(v.first_zero(40), 24.3382496, places=6)
+        with self.assertRaises(ValueError):
+            v.first_zero(100)
+
+    def test_exact_sign_changes_at_the_first_zero(self):
+        width = Fraction(1, 10 ** 9)
+        for dimension in (2, 3, 7, 40):
+            zero = Fraction(v.first_zero(dimension))
+            self.assertEqual(v.profile_sign(dimension, zero - width), 1)
+            self.assertEqual(v.profile_sign(dimension, zero + width), -1)
+
+    def test_exact_sign_is_positive_below_two_sqrt_of_the_order_plus_one(self):
+        self.assertEqual(v.profile_sign(100, Fraction(14)), 1)
+        self.assertEqual(v.profile_sign(3, Fraction(22, 7)), -1)
+
+    def test_profile_is_positive_at_the_bound_from_the_cube_in_high_dimensions(self):
+        for dimension in (100, 200):
+            point = Fraction(math.ceil(math.pi * math.sqrt(dimension) / 2 * 10 ** 6), 10 ** 6)
+            self.assertEqual(v.profile_sign(dimension, point), 1)
+
+    def test_first_zero_is_at_least_the_bound_from_the_cube(self):
+        for dimension in (2, 3, 10, 40):
+            self.assertGreaterEqual(v.first_zero(dimension), math.pi * math.sqrt(dimension) / 2)
+
     def test_gain_in_dimension_three_is_one_over_287(self):
         self.assertAlmostEqual(v.gain(3), 1 / 287, places=15)
         self.assertAlmostEqual((1 + v.gain(3)) * 2 / 5, 0.4 * 288 / 287, places=15)

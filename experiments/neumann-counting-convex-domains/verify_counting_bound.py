@@ -41,8 +41,18 @@ def bessel_profile(dimension: int, x: float) -> float:
     return total
 
 
+MAX_FLOAT_DIMENSION = 40
+
+
 def first_zero(dimension: int) -> float:
-    """j_{d/2-1,1}: the first positive zero of the Bessel function of order dimension/2 - 1."""
+    """j_{d/2-1,1}: the first positive zero of the Bessel function of order dimension/2 - 1.
+
+    The power series is summed in floating point, which is accurate only in low dimensions: near the
+    first zero the profile is of size 1e-4 in dimension 40 and 1e-17 in dimension 200, while the
+    rounding error of the sum grows from 1e-14 to 1e-6. So higher dimensions are refused. For all
+    dimensions the proofs use the bound j_d >= pi sqrt(d) / 2 instead."""
+    if not 2 <= dimension <= MAX_FLOAT_DIMENSION:
+        raise ValueError(f"first_zero is computed in floating point only for 2 <= d <= {MAX_FLOAT_DIMENSION}")
     low = 0.0
     while bessel_profile(dimension, low + 0.01) > 0:
         low += 0.01
@@ -54,6 +64,23 @@ def first_zero(dimension: int) -> float:
         else:
             high = middle
     return (low + high) / 2
+
+
+def profile_sign(dimension: int, x: Fraction) -> int:
+    """The sign of bessel_profile at a rational point, in exact arithmetic: a partial sum of the
+    alternating series decides the sign once the later terms decrease and the next term is smaller
+    than the partial sum. Returns 0 if the sign is not decided at precision 1e-60."""
+    nu, quarter = Fraction(dimension, 2) - 1, x * x / 4
+    total, term, m = Fraction(1), Fraction(1), 0
+    while True:
+        following = term * quarter / ((m + 1) * (nu + m + 1))
+        if (m + 2) * (nu + m + 2) >= quarter:
+            if abs(total) > following:
+                return 1 if total > 0 else -1
+            if following < Fraction(1, 10 ** 60):
+                return 0
+        m, term = m + 1, following
+        total += term if m % 2 == 0 else -term
 
 
 def doubling_ratio(dimension: int) -> float:
@@ -379,9 +406,23 @@ def main() -> int:
     for d in range(2, 200):
         margin, later = log_single_eigenvalue_margin(d), log_single_eigenvalue_margin(d + 2)
         step = math.log(4 * (d + 2) / (d + 4))
-        if margin < math.log(2) - 1e-12 or later - margin < step - 1e-12 or not 0 < gain(d) < 1:
+        if margin < math.log(2) - 1e-12 or later - margin < step - 1e-12:
             fail(f"the case of one eigenvalue fails in dimension {d}")
-    print("case of one eigenvalue: A_d >= 2 > 1 + eps_d and A_(d+2)/A_d >= 4(d+2)/(d+4) for 2 <= d < 200")
+    print("case of one eigenvalue: A_d >= 2 and A_(d+2)/A_d >= 4(d+2)/(d+4) for 2 <= d < 200")
+    width = Fraction(1, 10 ** 9)
+    for d in range(2, MAX_FLOAT_DIMENSION + 1):
+        zero = first_zero(d)
+        if profile_sign(d, Fraction(zero) - width) != 1 or profile_sign(d, Fraction(zero) + width) != -1:
+            fail(f"exact arithmetic does not confirm a sign change at the computed j_d in dimension {d}")
+        if zero < math.pi * math.sqrt(d) / 2 or not 0 < gain(d) < 1 / (72 * d - 1) + 1e-15:
+            fail(f"the bound j_d >= pi sqrt(d) / 2 or its consequence for eps_d fails in dimension {d}")
+    print(f"first zeros: an exact sign change within 1e-9 of the computed j_d, and j_d >= pi sqrt(d)/2, "
+          f"for 2 <= d <= {MAX_FLOAT_DIMENSION}")
+    for d in range(2, 201):
+        point = Fraction(math.ceil(math.pi * math.sqrt(d) / 2 * 10 ** 6), 10 ** 6)
+        if profile_sign(d, point) != 1:
+            fail(f"the profile is not positive at pi sqrt(d) / 2 in dimension {d}")
+    print("bound from the cube: the profile is positive at pi sqrt(d)/2, in exact arithmetic, for 2 <= d <= 200")
 
     print("convex domains: eigenvalues used, least N / Weyl, least N / improved bound, largest mu_2m / mu_m")
     for domain in convex_domains():
