@@ -523,7 +523,7 @@ private lemma truncate_curves_to_almostOpaque {K : Set E2} (B : RectifiableBarri
       let F := ((List.range M).map Fn).flatten
       totalLen F ≤ (1 + ε) * B.length.toReal ∧ AlmostOpaque K F η := by
   have hfin_n : ∀ n, eVariationOn (B.curve n) (Set.Icc 0 1) < ⊤ := fun n =>
-    lt_of_le_of_lt (ENNReal.le_tsum n) hfin
+    lt_of_le_of_lt (ENNReal.le_tsum (f := fun n => eVariationOn (B.curve n) (Set.Icc 0 1)) n) hfin
   have hsumm : Summable (fun n => (eVariationOn (B.curve n) (Set.Icc 0 1)).toReal) :=
     ENNReal.summable_toReal hfin.ne
   have htsum_eq : ∑' n, (eVariationOn (B.curve n) (Set.Icc 0 1)).toReal = B.length.toReal :=
@@ -679,7 +679,7 @@ theorem exists_almostOpaque_of_rectifiableBarrier {K : Set E2} (B : RectifiableB
       AlmostOpaque K F η ∧
       (∀ s ∈ F, ∀ p ∈ s.toSet, ∃ q ∈ S, dist p q ≤ 2 * ε * R) := by
   have hfin_n : ∀ n, eVariationOn (B.curve n) (Set.Icc 0 1) < ⊤ := fun n =>
-    lt_of_le_of_lt (ENNReal.le_tsum n) hfin
+    lt_of_le_of_lt (ENNReal.le_tsum (f := fun n => eVariationOn (B.curve n) (Set.Icc 0 1)) n) hfin
   have hS_n : ∀ n, B.curve n '' Set.Icc 0 1 ⊆ S := fun n =>
     (Set.subset_iUnion (fun k => B.curve k '' Set.Icc 0 1) n).trans hBS
   have hex : ∀ n, ∃ Fn : List Seg,
@@ -703,7 +703,7 @@ theorem exists_almostOpaque_of_rectifiableBarrier_unrestricted {K : Set E2}
       totalLen F ≤ (1 + ε) * B.length.toReal ∧
       AlmostOpaque K F η := by
   have hfin_n : ∀ n, eVariationOn (B.curve n) (Set.Icc 0 1) < ⊤ := fun n =>
-    lt_of_le_of_lt (ENNReal.le_tsum n) hfin
+    lt_of_le_of_lt (ENNReal.le_tsum (f := fun n => eVariationOn (B.curve n) (Set.Icc 0 1)) n) hfin
   have hex : ∀ n, ∃ Fn : List Seg,
       totalLen Fn ≤ (1 + ε) * (eVariationOn (B.curve n) (Set.Icc 0 1)).toReal ∧
       (∀ α : ℝ, proj α '' (B.curve n '' Set.Icc 0 1) ⊆ unionProj Fn α) := fun n => by

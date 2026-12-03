@@ -30,7 +30,7 @@ open PowerSeries
 
 theorem powerSeries_eq_of_derivative_eq_mul {A F G : PowerSeries ℚ}
     (hF0 : PowerSeries.constantCoeff F = 1) (hG0 : PowerSeries.constantCoeff G = 1)
-    (hF : PowerSeries.derivative ℚ F = A * F) (hG : PowerSeries.derivative ℚ G = A * G) :
+    (hF : PowerSeries.derivative F = A * F) (hG : PowerSeries.derivative G = A * G) :
     F = G := by
   ext n
   induction n using Nat.strongRecOn with
@@ -78,7 +78,7 @@ theorem constantCoeff_formalExp {A : PowerSeries ℚ} (hA : PowerSeries.constant
   rw [formalExp, constantCoeff_subst_of_constantCoeff_zero hA, PowerSeries.constantCoeff_exp]
 
 theorem derivative_formalExp {A : PowerSeries ℚ} (hA : PowerSeries.constantCoeff A = 0) :
-    PowerSeries.derivative ℚ (formalExp A) = PowerSeries.derivative ℚ A * formalExp A := by
+    PowerSeries.derivative (formalExp A) = PowerSeries.derivative A * formalExp A := by
   unfold formalExp
   rw [PowerSeries.derivative_subst (PowerSeries.HasSubst.of_constantCoeff_zero' hA),
     PowerSeries.derivative_exp, mul_comm]
@@ -96,7 +96,7 @@ theorem formalExp_add {A B : PowerSeries ℚ}
     formalExp (A + B) = formalExp A * formalExp B := by
   have hAB : PowerSeries.constantCoeff (A + B) = 0 := by simp [hA, hB]
   apply powerSeries_eq_of_derivative_eq_mul
-    (A := PowerSeries.derivative ℚ A + PowerSeries.derivative ℚ B)
+    (A := PowerSeries.derivative A + PowerSeries.derivative B)
   · exact constantCoeff_formalExp hAB
   · simp [constantCoeff_formalExp hA, constantCoeff_formalExp hB]
   · rw [derivative_formalExp hAB, map_add]
@@ -150,7 +150,7 @@ private theorem mul_choose_succ_rat (α : ℚ) (k : ℕ) :
 
 private theorem one_add_X_mul_derivative_binomialSeries (α : ℚ) :
     (1 + (PowerSeries.X : PowerSeries ℚ)) *
-        PowerSeries.derivative ℚ (PowerSeries.binomialSeries ℚ α) =
+        PowerSeries.derivative (PowerSeries.binomialSeries ℚ α) =
       α • PowerSeries.binomialSeries ℚ α := by
   ext n
   rw [add_mul, one_mul, map_add, map_smul, smul_eq_mul]
@@ -179,15 +179,15 @@ theorem formalExp_smul_eq_binomialSeries (α : ℚ) {A : PowerSeries ℚ}
     PowerSeries.subst_X hY, PowerSeries.subst_smul hY] at hode
   have h1Y : (1 : PowerSeries ℚ) + Y = formalExp A := by simp [Y]
   rw [h1Y] at hode
-  have hderivY : PowerSeries.derivative ℚ Y = PowerSeries.derivative ℚ A * formalExp A := by
+  have hderivY : PowerSeries.derivative Y = PowerSeries.derivative A * formalExp A := by
     simp [Y, map_sub, derivative_formalExp hA]
-  have hmul := congrArg (· * PowerSeries.derivative ℚ Y) hode
+  have hmul := congrArg (· * PowerSeries.derivative Y) hode
   rw [mul_assoc, ← PowerSeries.derivative_subst hY, hderivY] at hmul
   have hsmul :
       (α • PowerSeries.subst Y (PowerSeries.binomialSeries ℚ α)) *
-          (PowerSeries.derivative ℚ A * formalExp A) =
+          (PowerSeries.derivative A * formalExp A) =
         formalExp A *
-          (PowerSeries.derivative ℚ (α • A) *
+          (PowerSeries.derivative (α • A) *
             PowerSeries.subst Y (PowerSeries.binomialSeries ℚ α)) := by
     rw [Derivation.map_smul]
     simp only [Algebra.smul_mul_assoc, Algebra.mul_smul_comm]
@@ -197,12 +197,12 @@ theorem formalExp_smul_eq_binomialSeries (α : ℚ) {A : PowerSeries ℚ}
   have hu : IsUnit (formalExp A) :=
     PowerSeries.isUnit_iff_constantCoeff.mpr (by rw [constantCoeff_formalExp hA]; exact isUnit_one)
   have hderivG :
-      PowerSeries.derivative ℚ (PowerSeries.subst Y (PowerSeries.binomialSeries ℚ α)) =
-        PowerSeries.derivative ℚ (α • A) *
+      PowerSeries.derivative (PowerSeries.subst Y (PowerSeries.binomialSeries ℚ α)) =
+        PowerSeries.derivative (α • A) *
           PowerSeries.subst Y (PowerSeries.binomialSeries ℚ α) :=
     hu.mul_left_cancel hmul
   have hαA0 : PowerSeries.constantCoeff (α • A) = 0 := by simp [hA]
-  apply powerSeries_eq_of_derivative_eq_mul (A := PowerSeries.derivative ℚ (α • A))
+  apply powerSeries_eq_of_derivative_eq_mul (A := PowerSeries.derivative (α • A))
   · exact constantCoeff_formalExp hαA0
   · rw [constantCoeff_subst_of_constantCoeff_zero hY0,
       PowerSeries.binomialSeries_constantCoeff]

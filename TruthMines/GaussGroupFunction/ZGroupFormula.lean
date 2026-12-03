@@ -4120,7 +4120,23 @@ theorem allSylowCyclic_gaussFun_eq_three_iff {G : Type*} [Group G] [Fintype G]
         split_coprimeMetacyclic_at_prime Nat.prime_two hv hcop h2v hord_dvd
       have hr_cases : r = zmodFiveUnitTwo ∨ r = zmodFiveUnitTwo⁻¹ := by
         have hord_iff : ∀ x : (ZMod 5)ˣ, x ^ 4 = 1 → x ^ 2 ≠ 1 →
-            x = zmodFiveUnitTwo ∨ x = zmodFiveUnitTwo⁻¹ := by decide
+            x = zmodFiveUnitTwo ∨ x = zmodFiveUnitTwo⁻¹ := by
+          intro x _ h2
+          haveI : Fact (1 < 5) := ⟨by decide⟩
+          have hlt : (x : ZMod 5).val < 5 := (x : ZMod 5).val_lt
+          rcases (by omega :
+              (x : ZMod 5).val = 0 ∨ (x : ZMod 5).val = 1 ∨ (x : ZMod 5).val = 2 ∨
+              (x : ZMod 5).val = 3 ∨ (x : ZMod 5).val = 4) with h | h | h | h | h
+          · have hx0 : (x : ZMod 5) = 0 := ZMod.val_injective 5 (by rw [h, ZMod.val_zero])
+            have h1 := x.mul_inv
+            rw [hx0, zero_mul] at h1
+            exact absurd h1 zero_ne_one
+          · have hx1 : (x : ZMod 5) = 1 := ZMod.val_injective 5 (by rw [h, ZMod.val_one])
+            exact absurd (Units.ext (by rw [Units.val_pow_eq_pow_val, hx1, one_pow, Units.val_one])) h2
+          · exact Or.inl (Units.ext (ZMod.val_injective 5 (by rw [h]; rfl)))
+          · exact Or.inr (Units.ext (ZMod.val_injective 5 (by rw [h]; rfl)))
+          · have hx4 : (x : ZMod 5) = -1 := ZMod.val_injective 5 (by rw [h, ZMod.val_neg_one])
+            exact absurd (Units.ext (by rw [Units.val_pow_eq_pow_val, hx4, neg_one_sq, Units.val_one])) h2
         refine hord_iff r (hord_r ▸ pow_orderOf_eq_one r) fun h2 => ?_
         have hdvd := orderOf_dvd_of_pow_eq_one h2
         rw [hord_r] at hdvd

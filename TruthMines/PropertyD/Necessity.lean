@@ -331,14 +331,14 @@ theorem not_isSimple_of_proper_subgroups_nilpotent {G : Type*} [Group G] [Finite
     by_contra htriv
     rw [not_nontrivial_iff_subsingleton] at htriv
     have : Group.IsNilpotent G :=
-      ((Group.isNilpotent_of_finite_tfae (G := G)).out 2 0 rfl rfl).mp
+      ((Group.isNilpotent_of_finite_tfae (G := G)).out 3 1 rfl rfl).mp
         fun H hH => absurd (Subsingleton.elim H ⊤) hH.1
     exact hnotnilp this
   have hnotcyc : ¬ IsCyclic G := by
     intro hcyc
     let _ : CommGroup G := IsCyclic.commGroup
     have : Group.IsNilpotent G :=
-      ((Group.isNilpotent_of_finite_tfae (G := G)).out 2 0 rfl rfl).mp
+      ((Group.isNilpotent_of_finite_tfae (G := G)).out 3 1 rfl rfl).mp
         fun H _ => Subgroup.normal_of_isMulCommutative H
     exact hnotnilp this
   -- Every maximal proper subgroup `M` is nontrivial, self-normalizing, and of index ≥ 2.
@@ -956,7 +956,7 @@ theorem isNilpotent_of_not_pazderski {G : Type*} [Group G] [Finite G]
           by_cases hrp : r = p
           · subst hrp; exact hP_normal S
           · exact hQ_normal r hrp S
-        exact hnotnilp (((Group.isNilpotent_of_finite_tfae (G := H)).out 3 0 rfl rfl).mp hall_norm)
+        exact hnotnilp (((Group.isNilpotent_of_finite_tfae (G := H)).out 4 1 rfl rfl).mp hall_norm)
 
 /-- **Full Resolution of Das (`arXiv:2611.36043v1`) Problem 7.1**:
 For every positive integer `n`, the following three statements are equivalent:
@@ -990,7 +990,7 @@ theorem das_problem_7_1 {n : ℕ} (hn : n ≠ 0) :
         Nat.card G = n ∧ HasPropertyD G ∧ ¬ IsCyclic G) ↔
     (∃ (G : Type) (_ : Group G) (_ : Finite G),
         Nat.card G = n ∧ ¬ Group.IsNilpotent G) :=
-  (problem7_1_tfae hn).out 0 1
+  (problem7_1_tfae hn).out 1 2
 
 /-- Explicit arithmetic characterization of orders `n ≥ 1` admitting a non-cyclic property-`D`
 group. -/
@@ -998,6 +998,6 @@ theorem hasPropertyD_noncyclic_order_iff {n : ℕ} (hn : n ≠ 0) :
     (∃ (G : Type) (_ : Group G) (_ : Finite G),
         Nat.card G = n ∧ HasPropertyD G ∧ ¬ IsCyclic G) ↔
     PazderskiCondition n :=
-  (problem7_1_tfae hn).out 0 2
+  (problem7_1_tfae hn).out 1 3
 
 end TruthMines.PropertyD

@@ -301,8 +301,6 @@ theorem q_eu_od_bw_eq_andrews (n : ℕ) :
     q_eu_od .bw n = q_eu_od .andrews n := by
   unfold q_eu_od Q_eu_od separatedFinset
   congr 1
-  ext p
-  simp [separatedPred]
 
 /-- Helper: a partition of `n` has no odd parts iff all its parts are even. -/
 private theorem partsOfParity_odd_eq_zero_iff {n : ℕ} (p : Nat.Partition n) :
