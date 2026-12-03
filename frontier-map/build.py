@@ -38,6 +38,7 @@ if str(HERE) not in sys.path:
 
 from frontiers import (
     CURATED_TIERS,
+    DATACITE_FEED_BOOTSTRAP_CURSOR,
     PROBLEM_FIELDS,
     TIER_ORDER,
     build_alias_index,
@@ -84,12 +85,14 @@ from venues import (
     fetch_mathoverflow_open_problems,
     normalize_arxiv_math_category,
 )
+import evidence as evidence_index
 
 UPSTREAM = "https://github.com/google-deepmind/formal-conjectures"
 OPEN, SOLVED = "research open", "research solved"
 ROOT = Path(__file__).resolve().parents[1]
 CURATED_PATH = HERE / "curated.csv"
 MISSED_CASES_PATH = HERE / "missed-cases.csv"
+EVIDENCE_PATH = HERE / "evidence.jsonl"
 QUESTION = re.compile(r'(?:/--(?P<doc>(?:(?!-/).)*)-/\s*)?@\[(?P<attributes>[^\]]*\bopen_question\b[^\]]*)\]\s*'
                       r'(?:def|abbrev)\s+(?P<name>[^\s:]+)\s*:\s*Prop\b', re.S)
 REGISTRY = "lefttosolve2/open-math-agents"
@@ -2993,6 +2996,8 @@ def check_missed_cases(
     repositories=(),
     curated_ids=(),
     mention_links=(),
+    drift_rows=(),
+    feed_matched_dois=(),
 ):
     """Evaluate recall against missed-cases.csv using unified meta + mentions data."""
     shown = {
@@ -3004,6 +3009,12 @@ def check_missed_cases(
         },
         "curated": set(curated_ids or ()),
         "famous_frontiers": set(curated_ids or ()),
+        "drift": {
+            doi.lower()
+            for row in (drift_rows or ())
+            for doi in re.findall(r"10\.5281/zenodo\.\d+", str(row.get("drift_note", "")), re.I)
+        }
+        | {str(doi).lower() for doi in (feed_matched_dois or ()) if str(doi).strip()},
     }
     cases = read_csv(Path(missed_path))
     evaluated = []
@@ -3095,6 +3106,8 @@ def build_meta(
     mention_coverage,
     recall,
     recent_activity,
+        evidence_projection=None,
+        datacite_feed=None,
     previous_meta=None,
     data_unchanged=False,
     now=None,
@@ -3123,6 +3136,8 @@ def build_meta(
         },
         "recall": recall,
         "recent_activity": recent_activity,
+        "evidence": evidence_projection or {},
+        "datacite_feed": datacite_feed or {"covered_until": DATACITE_FEED_BOOTSTRAP_CURSOR},
     }
 
     if previous_meta and data_unchanged:
@@ -3339,7 +3354,25 @@ def _resolve_mode_label(args):
     return "fast"
 
 
-def main(argv=None):
+def load_evidence_projection(catalog, evidence_path):
+    if not evidence_path.is_file():
+        return evidence_index.project(catalog, [])
+    records = [
+        json.loads(line)
+        for line in evidence_path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    source_path = evidence_path.with_name(f"{evidence_path.stem}-sources.json")
+    source_texts = json.loads(source_path.read_text(encoding="utf-8")) if source_path.is_file() else {}
+    if not isinstance(source_texts, dict):
+        raise ValueError("Evidence sources must map versioned sources to their text")
+    errors = evidence_index.validate(catalog, records, source_texts)
+    if errors:
+        raise ValueError("Invalid frontier evidence records: " + "; ".join(errors))
+    return evidence_index.project(catalog, records)
+
+
+def main(argv=None, *, evidence_path=EVIDENCE_PATH):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--days", type=int, default=30, help="Length of the window in days.")
     parser.add_argument("--cache", type=Path, default=Path.home() / ".cache" / "truth-mines" / "formal-conjectures")
@@ -3347,6 +3380,8 @@ def main(argv=None):
                         help="Cache directory for the sparse checkout of lefttosolve2/open-math-agents.")
     parser.add_argument("--out", type=Path, default=HERE / "data")
     parser.add_argument("--curated", type=Path, default=CURATED_PATH, help="Curated frontier-map/curated.csv file.")
+    parser.add_argument("--evidence", type=Path, default=evidence_path,
+                        help="Evidence JSONL with a sibling <stem>-sources.json of pinned source excerpts.")
     parser.add_argument("--atlas-out", type=Path, default=None, help="Output path for generated atlas.html.")
     parser.add_argument("--no-atlas", action="store_true", help="Skip generating atlas.html.")
     parser.add_argument("--pull-requests", action="store_true", help="Count recent pull requests by area with gh.")
@@ -3406,6 +3441,7 @@ def main(argv=None):
     prior_mentions_bytes = (args.out / "mentions.csv").read_bytes() if (args.out / "mentions.csv").is_file() else None
 
     curated_entries = load_curated_problems(args.curated)
+    evidence_projection = load_evidence_projection([entry.to_curated_dict() for entry in curated_entries], args.evidence)
     library = questions()
 
     prev_sources = previous_meta.get("sources") or {}
@@ -3459,6 +3495,8 @@ def main(argv=None):
     )
 
     snapshot_date = _clean_text((recent_activity.get("snapshot") or {}).get("now_date"))
+    feed_checkpoint = dict(previous_meta.get("datacite_feed") or {})
+    feed_checkpoint["covered_until"] = feed_checkpoint.get("covered_until") or DATACITE_FEED_BOOTSTRAP_CURSOR
     drift_by_id = check_curated_drift(
         curated_entries,
         run_live=args.drift,
@@ -3467,6 +3505,8 @@ def main(argv=None):
         flips_rows=recent_activity.get("flips") or (),
         snapshot_date=snapshot_date,
         venue_health_out=venue_health_raw if args.drift else None,
+        datacite_covered_until=feed_checkpoint["covered_until"],
+        datacite_feed_out=feed_checkpoint if args.drift else None,
     )
 
     problems_rows = assemble_problems(
@@ -3506,6 +3546,8 @@ def main(argv=None):
         repositories=recent_activity.get("repositories") or (),
         curated_ids=[entry.id for entry in curated_entries],
         mention_links=[row.get("link", "") for row in mentions_rows if row.get("link")],
+        drift_rows=problems_rows,
+        feed_matched_dois=feed_checkpoint.get("matched_dois") or (),
     )
 
     new_problems_bytes = (args.out / "problems.csv").read_bytes()
@@ -3531,6 +3573,8 @@ def main(argv=None):
         mention_coverage=mention_coverage,
         recall=recall,
         recent_activity=recent_activity,
+        evidence_projection=evidence_projection,
+        datacite_feed=feed_checkpoint,
         previous_meta=previous_meta,
         data_unchanged=data_unchanged,
     )

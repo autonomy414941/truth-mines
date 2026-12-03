@@ -22,6 +22,7 @@ from venues import (
     VenueFetchResult,
     _fold_title_text as _venues_fold_text,
     fetch_arxiv_drift as _venues_fetch_arxiv_drift,
+    fetch_datacite_registered_window as _venues_fetch_datacite_registered_window,
     fetch_formal_conjectures_open_prs as _venues_fetch_fc_open_prs,
     fetch_hexagon_drift as _venues_fetch_hexagon_drift,
     fetch_openalex_or_crossref_drift as _venues_fetch_openalex_or_crossref_drift,
@@ -76,6 +77,8 @@ VERIFICATIONS = ("lean", "certificate", "paper", "unverified", "none")
 ATTENTIONS = ("quiet", "active", "crowded", "ours", "dead_end")
 DRIFT_STATES = ("current", "moved", "unchecked")
 
+DATACITE_FEED_BOOTSTRAP_CURSOR = "2026-12-03T00:00:00Z"
+DATACITE_FEED_OVERLAP = datetime.timedelta(hours=48)
 ARXIV_REQUEST_PAUSE = 3.1
 VENUE_CONSECUTIVE_FAILURE_LIMIT = 3
 ARXIV_ATOM_NS = {"atom": "http://www.w3.org/2005/Atom"}
@@ -171,6 +174,7 @@ class DriftHit:
     extra_urls: tuple[str, ...] = ()
     bypass_date_gate: bool = False
     checked_at: str = ""
+    concept_doi: str = ""
 
 
 def _clean_text(value: object) -> str:
@@ -705,6 +709,8 @@ def match_formal_conjectures_prs(
 
 def _is_self_hit(hit: DriftHit, primary_source_url: str) -> bool:
     hit_urls = (hit.url,) + hit.extra_urls
+    if hit.concept_doi:
+        hit_urls += (f"https://doi.org/{hit.concept_doi}",)
     if any(is_self_repo_url(u) for u in hit_urls):
         return True
     p_urls, p_arxiv, p_dois, p_palomar = _url_identities((primary_source_url,))
@@ -713,6 +719,8 @@ def _is_self_hit(hit: DriftHit, primary_source_url: str) -> bool:
 
 
 def _hit_dedupe_key(hit: DriftHit) -> str:
+    if hit.concept_doi:
+        return f"doi:{hit.concept_doi}"
     all_urls = (hit.url,) + hit.extra_urls
     for raw in all_urls:
         aid = _extract_arxiv_id(raw)
@@ -953,6 +961,12 @@ def _collect_local_hits(
     return hits
 
 
+def _drift_hit_priority(hit: DriftHit) -> tuple[bool, str, str, str]:
+    doi = _extract_doi(hit.url) if hit.concept_doi else ""
+    is_version = bool(doi and doi != hit.concept_doi)
+    return is_version, hit.date, hit.title, hit.url
+
+
 def _filter_and_dedupe_hits(hits: Sequence[DriftHit], entry: CuratedProblem) -> list[DriftHit]:
     by_key: dict[str, DriftHit] = {}
     for hit in hits:
@@ -972,9 +986,16 @@ def _filter_and_dedupe_hits(hits: Sequence[DriftHit], entry: CuratedProblem) -> 
                 hit = dataclasses.replace(hit, date=date_str)
         dedupe_key = _hit_dedupe_key(hit)
         existing = by_key.get(dedupe_key)
-        if existing is None or (hit.date, hit.title, hit.url) > (existing.date, existing.title, existing.url):
+        if existing is None or _drift_hit_priority(hit) > _drift_hit_priority(existing):
             by_key[dedupe_key] = hit
     return sorted(by_key.values(), key=lambda h: (h.date, h.title, h.url), reverse=True)
+
+
+def _with_datacite_concept(hit: DriftHit, concepts_by_doi: Mapping[str, str]) -> DriftHit:
+    if hit.concept_doi or not concepts_by_doi:
+        return hit
+    concept = concepts_by_doi.get(_extract_doi(hit.url))
+    return dataclasses.replace(hit, concept_doi=concept) if concept else hit
 
 
 def _suppress_omnibus_fanout(
@@ -1072,6 +1093,7 @@ class _EntryDriftContext:
     prior_was_evicted: bool
     any_venue_failed: bool
     phrases: tuple[str, ...]
+    checked_at: str = ""
 
 
 def _record_venue_health(
@@ -1099,6 +1121,9 @@ def check_curated_drift(
     openalex_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
     arxiv_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
     zenodo_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
+    datacite_feed_fetcher: Callable[[Sequence[tuple[str, str]], str, str], VenueFetchResult] | None = None,
+    datacite_covered_until: str = "",
+    datacite_feed_out: dict[str, str] | None = None,
     hexagon_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
     palomar_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
     fc_prs_fetcher: Callable[[], Sequence[Mapping[str, object]] | VenueFetchResult] | None = None,
@@ -1137,7 +1162,6 @@ def check_curated_drift(
         active_venues = [
             ("openalex", _venues_fetch_openalex_or_crossref_drift),
             ("arxiv", _venues_fetch_arxiv_drift),
-            ("zenodo", _venues_fetch_zenodo_drift),
             ("hexagon", _venues_fetch_hexagon_drift),
             ("palomar", _venues_fetch_palomar_drift),
         ]
@@ -1244,13 +1268,45 @@ def check_curated_drift(
             for phrase in phrases
         ]
 
+        feed_result: VenueFetchResult | None = None
+        feed_start_date = ""
+        if not any_custom or datacite_feed_fetcher is not None:
+            feed_fn = datacite_feed_fetcher or _venues_fetch_datacite_registered_window
+            cursor = datacite_covered_until or DATACITE_FEED_BOOTSTRAP_CURSOR
+            try:
+                covered_dt = datetime.datetime.fromisoformat(cursor.replace("Z", "+00:00"))
+                start_dt = min(covered_dt - DATACITE_FEED_OVERLAP, now_dt)
+                start = start_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+                feed_start_date = start[:10]
+                feed_queries = [(entry_id, phrase) for entry_id, phrase, _ in live_tasks]
+                feed_result = feed_fn(feed_queries, start, now_iso)
+            except Exception as exc:
+                feed_result = VenueFetchResult("error", "datacite", [], f"DataCite feed error: {exc}", complete=False)
+            if datacite_feed_out is not None:
+                datacite_feed_out["status"] = (
+                    "partial" if feed_result.status == "ok" and not feed_result.complete else feed_result.status
+                )
+                datacite_feed_out["covered_until"] = max(cursor, feed_result.covered_until)
+                datacite_feed_out["checked_at"] = feed_result.fetched_at
+                datacite_feed_out["error"] = feed_result.error
+                seen_dois = {
+                    str(d).lower()
+                    for d in (datacite_feed_out.get("matched_dois") or ())
+                    if str(d).strip()
+                }
+                for item in feed_result.items:
+                    for doi in re.findall(r"10\.5281/zenodo\.\d+", str((item or {}).get("url", "")), re.I):
+                        seen_dois.add(doi.lower())
+                datacite_feed_out["matched_dois"] = sorted(seen_dois)
+
         def _run_venue_batch(
             venue_name: str,
             fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult],
-        ) -> tuple[dict[str, list[DriftHit]], set[str], list[tuple[str, str, str]]]:
+        ) -> tuple[dict[str, list[DriftHit]], set[str], list[tuple[str, str, str]], dict[str, list[str]]]:
             venue_hits: dict[str, list[DriftHit]] = {}
             failed_entries: set[str] = set()
             health_events: list[tuple[str, str, str]] = []
+            checked_by_entry: dict[str, list[str]] = {}
             consecutive_failures = 0
             venue_calls = 0
             prev_took_network = False
@@ -1277,6 +1333,8 @@ def check_curated_drift(
 
                 if isinstance(raw_res, VenueFetchResult):
                     health_events.append((raw_res.status, raw_res.backend, raw_res.error))
+                    if raw_res.fetched_at:
+                        checked_by_entry.setdefault(entry_id, []).append(raw_res.fetched_at)
                     if raw_res.status in ("ok", "fallback_ok"):
                         consecutive_failures = 0
                         venue_hits.setdefault(entry_id, []).extend(_items_to_drift_hits(raw_res.items))
@@ -1288,9 +1346,9 @@ def check_curated_drift(
                     health_events.append(("ok", venue_name, ""))
                     venue_hits.setdefault(entry_id, []).extend(_items_to_drift_hits(raw_res))
 
-            return venue_hits, failed_entries, health_events
+            return venue_hits, failed_entries, health_events, checked_by_entry
 
-        batch_outputs: list[tuple[str, dict[str, list[DriftHit]], set[str], list[tuple[str, str, str]]]] = []
+        batch_outputs: list[tuple[str, dict[str, list[DriftHit]], set[str], list[tuple[str, str, str]], dict[str, list[str]]]] = []
         if not any_custom and len(active_venues) > 1:
             with concurrent.futures.ThreadPoolExecutor(max_workers=len(active_venues)) as pool:
                 futures = [
@@ -1298,24 +1356,77 @@ def check_curated_drift(
                     for vname, vfn in active_venues
                 ]
                 for vname, fut in futures:
-                    vhits, vfail, vhealth = fut.result()
-                    batch_outputs.append((vname, vhits, vfail, vhealth))
+                    vhits, vfail, vhealth, vchecked = fut.result()
+                    batch_outputs.append((vname, vhits, vfail, vhealth, vchecked))
         else:
             for vname, vfn in active_venues:
-                vhits, vfail, vhealth = _run_venue_batch(vname, vfn)
-                batch_outputs.append((vname, vhits, vfail, vhealth))
+                vhits, vfail, vhealth, vchecked = _run_venue_batch(vname, vfn)
+                batch_outputs.append((vname, vhits, vfail, vhealth, vchecked))
 
         merged_hits: dict[str, list[DriftHit]] = {}
         failed_by_entry: set[str] = set()
-        for vname, vhits, vfail, vhealth in batch_outputs:
+        checked_by_entry: dict[str, list[str]] = {}
+        for vname, vhits, vfail, vhealth, vchecked in batch_outputs:
             for eid, items in vhits.items():
                 merged_hits.setdefault(eid, []).extend(items)
             failed_by_entry.update(vfail)
+            for eid, stamps in vchecked.items():
+                checked_by_entry.setdefault(eid, []).extend(stamps)
             for status, backend, err in vhealth:
                 _record_venue_health(venue_health_out, f"drift_{vname}", status, backend, err)
 
+        feed_by_id: dict[str, list[DriftHit]] = {}
+        concepts_by_doi: dict[str, str] = {}
+        if feed_result is not None:
+            feed_status = "error" if feed_result.status == "ok" and not feed_result.complete else feed_result.status
+            _record_venue_health(venue_health_out, "drift_zenodo", feed_status, feed_result.backend, feed_result.error)
+            if feed_result.fetched_at:
+                for entry, *_ in live_meta:
+                    checked_by_entry.setdefault(entry.id, []).append(feed_result.fetched_at)
+            for item in feed_result.items:
+                eid = _clean_text(item.get("problem_id"))
+                if not eid:
+                    continue
+                url = _clean_text(item.get("url"))
+                concept = _clean_text(item.get("concept_doi"))
+                if concept:
+                    concepts_by_doi[concept] = concept
+                    doi = _extract_doi(url)
+                    if doi:
+                        concepts_by_doi[doi] = concept
+                feed_by_id.setdefault(eid, []).append(
+                    DriftHit(
+                        venue="zenodo_datacite",
+                        title=_clean_text(item.get("title")),
+                        url=url,
+                        date=_clean_text(item.get("date")),
+                        extra_urls=tuple(item.get("extra_urls") or ()),
+                        checked_at=feed_result.fetched_at,
+                        concept_doi=concept,
+                    )
+                )
+            if feed_result.status not in ("ok", "fallback_ok") or not feed_result.complete:
+                failed_by_entry.update(entry.id for entry, *_ in live_meta)
+
         for entry, prior_state, phrases, candidate_hits, valid_prior_hit, prior_was_evicted in live_meta:
             candidate_hits.extend(merged_hits.get(entry.id, ()))
+            candidate_hits.extend(feed_by_id.get(entry.id, ()))
+            if concepts_by_doi:
+                candidate_hits = [_with_datacite_concept(hit, concepts_by_doi) for hit in candidate_hits]
+                if valid_prior_hit is not None:
+                    valid_prior_hit = _with_datacite_concept(valid_prior_hit, concepts_by_doi)
+                    if _is_self_hit(valid_prior_hit, entry.source_url):
+                        valid_prior_hit = None
+                        prior_was_evicted = True
+            # The rolling feed cannot rediscover deposits from before its window.
+            if (
+                valid_prior_hit is not None
+                and valid_prior_hit.date <= feed_start_date
+                and _extract_doi(valid_prior_hit.url).startswith("10.5281/zenodo.")
+            ):
+                prior_key = _hit_dedupe_key(valid_prior_hit)
+                if all(_hit_dedupe_key(hit) != prior_key for hit in candidate_hits):
+                    candidate_hits.append(valid_prior_hit)
             any_venue_failed = fc_prs_failed or (entry.id in failed_by_entry)
             unique_hits = _filter_and_dedupe_hits(candidate_hits, entry)
             batch_hits = list(unique_hits)
@@ -1332,6 +1443,8 @@ def check_curated_drift(
                 prior_was_evicted=prior_was_evicted,
                 any_venue_failed=any_venue_failed,
                 phrases=phrases,
+                # Store the true minimum over the responses that covered this row.
+                checked_at=min(checked_by_entry.get(entry.id, ()), default=""),
             )
 
     filtered_hits_by_id = _suppress_omnibus_fanout(hits_by_id, entries_by_id)
@@ -1409,7 +1522,7 @@ def check_curated_drift(
             results[entry.id] = {
                 "drift": "moved",
                 "drift_hits": str(hit_count),
-                "drift_checked_at": now_iso,
+                "drift_checked_at": ctx.checked_at or min((h.checked_at for h in surviving_primary if h.checked_at), default=""),
                 "drift_note": format_drift_note(newest.date, newest.title, newest.url),
             }
         elif ctx.any_venue_failed:
@@ -1417,28 +1530,28 @@ def check_curated_drift(
                 results[entry.id] = {
                     "drift": "moved",
                     "drift_hits": prior_state["drift_hits"],
-                    "drift_checked_at": now_iso,
+                    "drift_checked_at": ctx.checked_at,
                     "drift_note": prior_state["drift_note"],
                 }
             else:
                 results[entry.id] = {
                     "drift": "unchecked",
                     "drift_hits": "0",
-                    "drift_checked_at": now_iso,
+                    "drift_checked_at": ctx.checked_at,
                     "drift_note": "",
                 }
         elif not ctx.phrases:
             results[entry.id] = {
                 "drift": "unchecked",
                 "drift_hits": "0",
-                "drift_checked_at": now_iso,
+                "drift_checked_at": ctx.checked_at,
                 "drift_note": "",
             }
         else:
             results[entry.id] = {
                 "drift": "current",
                 "drift_hits": "0",
-                "drift_checked_at": now_iso,
+                "drift_checked_at": ctx.checked_at,
                 "drift_note": "",
             }
 

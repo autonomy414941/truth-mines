@@ -14,6 +14,211 @@ import venues
 
 
 class ArxivOaiAndDataCiteTests(unittest.TestCase):
+    def test_datacite_zenodo_registered_feed_dedupes_versions_and_requires_full_window(self):
+        concept = {
+            "id": "10.5281/zenodo.24761029",
+            "attributes": {
+                "doi": "10.5281/zenodo.24761029",
+                "titles": [{"title": "A Hadamard Matrix of Order 2396"}],
+                "descriptions": [{"description": "An older concept record."}],
+                "registered": "2026-12-02T20:55:30Z",
+            },
+        }
+        version = {
+            "id": "10.5281/zenodo.24761030",
+            "attributes": {
+                "doi": "10.5281/zenodo.24761030",
+                "titles": [{"title": "A Hadamard Matrix of Order 2396"}],
+                "descriptions": [{"description": "We construct a Hadamard matrix of order 2396."}],
+                "registered": "2026-12-02T20:55:29Z",
+                "relatedIdentifiers": [{"relationType": "IsVersionOf", "relatedIdentifier": "10.5281/zenodo.24761029", "relatedIdentifierType": "DOI"}],
+            },
+        }
+        partial = {
+            "id": "10.5281/zenodo.99999999",
+            "attributes": {
+                "doi": "10.5281/zenodo.99999999",
+                "titles": [{"title": "Hadamard matrices with order 239"}],
+                "descriptions": [{"description": "An unrelated partial example."}],
+                "registered": "2026-12-02T20:58:00Z",
+            },
+        }
+        next_url = "https://api.datacite.org/dois?cursor=next"
+        calls = []
+
+        def fake_http(url, _headers, _timeout):
+            calls.append(url)
+            if len(calls) == 1:
+                parsed = urllib.parse.urlparse(url)
+                query = urllib.parse.parse_qs(parsed.query)
+                self.assertEqual(query["prefix"], ["10.5281"])
+                self.assertEqual(query["page[size]"], ["1000"])
+                self.assertEqual(query["page[cursor]"], ["*"])
+                self.assertIn("registered", query["query"][0])
+                return venues.HttpResponse(200, json.dumps({"data": [concept], "links": {"next": next_url}}))
+            self.assertEqual(url, next_url)
+            return venues.HttpResponse(200, json.dumps({"data": [version, partial], "links": {"next": None}}))
+
+        result = venues.fetch_datacite_registered_window(
+            [("hadamard-conjecture", '"Hadamard matrix" 2396')],
+            "2026-12-02T18:00:00Z",
+            "2026-12-03T00:00:00Z",
+            http_get=fake_http,
+        )
+        self.assertEqual(result.status, "ok")
+        self.assertTrue(result.complete)
+        self.assertEqual(len(result.items), 1)
+        self.assertEqual(result.items[0]["problem_id"], "hadamard-conjecture")
+        self.assertEqual(result.items[0]["url"], "https://doi.org/10.5281/zenodo.24761030")
+        self.assertEqual(result.items[0]["date"], "2026-12-02")
+        self.assertEqual(result.items[0]["extra_urls"], ["https://doi.org/10.5281/zenodo.24761029"])
+        self.assertEqual(len(calls), 2)
+
+        calls.clear()
+        def failed_page(url, _headers, _timeout):
+            calls.append(url)
+            if len(calls) == 1:
+                return venues.HttpResponse(200, json.dumps({"data": [concept], "links": {"next": next_url}}))
+            return venues.HttpResponse(503, "")
+        failed = venues.fetch_datacite_registered_window(
+            [("hadamard-conjecture", '"Hadamard matrix" 2396')],
+            "2026-12-02T18:00:00Z",
+            "2026-12-03T00:00:00Z",
+            http_get=failed_page,
+        )
+        self.assertFalse(failed.complete)
+        self.assertEqual(failed.status, "error")
+        self.assertEqual(failed.items, [])
+
+    def test_datacite_is_part_of_keeps_distinct_works_under_one_container(self):
+        items = [
+            {
+                "id": f"10.5281/zenodo.{doi}",
+                "attributes": {
+                    "registered": "2026-12-02T20:55:29Z",
+                    "titles": [{"title": f"Group theory conjecture {doi}"}],
+                    "relatedIdentifiers": [
+                        {"relationType": "IsPartOf", "relatedIdentifier": "10.5281/zenodo.91000"}
+                    ],
+                },
+            }
+            for doi in (91001, 91002)
+        ]
+        feed = venues.fetch_datacite_registered_window(
+            [("group-theory", '"Group theory" conjecture')],
+            "2026-12-02T18:00:00Z", "2026-12-03T00:00:00Z",
+            http_get=lambda *_: json.dumps({"data": items}),
+        )
+        self.assertEqual({row["concept_doi"] for row in feed.items},
+                         {"10.5281/zenodo.91001", "10.5281/zenodo.91002"})
+        self.assertEqual([row["extra_urls"] for row in feed.items], [[], []])
+
+    def test_datacite_keeps_completed_chunks_and_caps_a_backlog_pass(self):
+        calls = []
+
+        def fake_http(url, _headers, _timeout):
+            query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)["query"][0]
+            calls.append(query)
+            return json.dumps({"data": []})
+
+        result = venues.fetch_datacite_registered_window(
+            [], "2026-12-01T00:00:00Z", "2026-12-06T00:00:00Z", http_get=fake_http,
+        )
+        self.assertEqual(result.status, "ok")
+        self.assertFalse(result.complete)
+        self.assertEqual(result.covered_until, "2026-12-04T00:00:00Z")
+        self.assertEqual(len(calls), 12)
+        self.assertEqual(calls[:2], [
+            "registered:[2026-12-01T00:00:00Z TO 2026-12-01T06:00:00Z]",
+            "registered:[2026-12-01T06:00:00Z TO 2026-12-01T12:00:00Z]",
+        ])
+        self.assertEqual(calls[-1], "registered:[2026-12-03T18:00:00Z TO 2026-12-04T00:00:00Z]")
+
+    def test_datacite_merges_version_and_concept_across_chunks(self):
+        version = {"id": "10.5281/zenodo.92102", "attributes": {
+            "registered": "2026-12-02T05:59:59Z",
+            "titles": [{"title": "New results in group theory"}],
+            "relatedIdentifiers": [{"relationType": "IsVersionOf", "relatedIdentifier": "10.5281/zenodo.92101"}],
+        }}
+        concept = {"id": "10.5281/zenodo.92101", "attributes": {
+            "registered": "2026-12-02T06:00:00Z", "titles": version["attributes"]["titles"],
+        }}
+        pages = iter([{"data": [version]}, {"data": [concept]}])
+        result = venues.fetch_datacite_registered_window(
+            [("group-theory", '"group theory"')], "2026-12-02T00:00:00Z", "2026-12-02T12:00:00Z",
+            http_get=lambda *_: json.dumps(next(pages)),
+        )
+        row, = result.items
+        self.assertEqual(row["url"], "https://doi.org/10.5281/zenodo.92102")
+        self.assertEqual(row["extra_urls"], ["https://doi.org/10.5281/zenodo.92101"])
+
+    def test_empty_drift_cache_entries_are_retried_and_not_rewritten(self):
+        query, date = '"Open algebra problem"', "2026-11-03"
+        arxiv_atom_empty = '<feed xmlns="http://www.w3.org/2005/Atom"></feed>'
+        cases = (
+            (venues.fetch_arxiv_drift, "arxiv_drift", "arxiv_drift", {"data": []}, None),
+            (venues.fetch_arxiv_drift, "arxiv_drift", "arxiv_drift", arxiv_atom_empty, "export.arxiv.org"),
+            (venues.fetch_openalex_or_crossref_drift, "openalex_drift", "openalex_drift", {"results": []}, None),
+            (venues.fetch_openalex_or_crossref_drift, "openalex_drift", "openalex_drift",
+             {"message": {"items": []}}, "api.crossref.org"),
+            (venues.fetch_hexagon_drift, "hexagon_drift", "hexagon_drift", {"works": []}, None),
+            (venues.fetch_palomar_drift, "palomar_drift", "palomar_drift:v1", {"entries": []}, None),
+        )
+        for fetch, namespace, key_prefix, payload, fallback in cases:
+            with self.subTest(venue=namespace, fallback=fallback), TemporaryDirectory() as tmp:
+                cache = Path(tmp)
+                key = f"{key_prefix}:{query.lower()}:{date}"
+                calls = []
+
+                def fake_http(url, _headers, _timeout):
+                    calls.append(url)
+                    if fallback and fallback not in url:
+                        return venues.HttpResponse(503, "")
+                    body = payload if isinstance(payload, str) else json.dumps(payload)
+                    return venues.HttpResponse(200, body)
+
+                for attempt in range(3):
+                    if attempt == 1:
+                        venues.write_venue_cache(cache, namespace, key, {"status": "ok", "items": []})
+                        cache_file, = (cache / namespace).glob("*.json")
+                        cache_file_before = cache_file.read_bytes()
+                    response = fetch(query, date, http_get=fake_http, cache_dir=cache)
+                    self.assertEqual(response.status, "fallback_ok" if fallback else "ok")
+                    self.assertEqual(response.items, [])
+                    self.assertTrue(response.fetched_at)
+                    self.assertEqual(len(calls), (attempt + 1) * (2 if fallback else 1))
+                    if attempt == 0:
+                        self.assertEqual(list(cache.rglob("*.json")), [])
+                    else:
+                        self.assertEqual(cache_file.read_bytes(), cache_file_before)
+
+    def test_zenodo_empty_cache_is_bypassed(self):
+        with TemporaryDirectory() as tmp:
+            key = 'zenodo_drift:"hadamard matrix of order 2396":2026-11-03'
+            cache = Path(tmp)
+            venues.write_venue_cache(
+                cache, "zenodo_drift", key,
+                {"status": "ok", "backend": "zenodo", "items": [], "error": ""},
+            )
+            calls = []
+            payload = {"hits": {"hits": [{
+                "id": 24761030, "conceptrecid": "24761029", "doi": "10.5281/zenodo.24761030",
+                "conceptdoi": "10.5281/zenodo.24761029", "metadata": {
+                    "title": "A Hadamard Matrix of Order 2396", "publication_date": "2020-01-01",
+                    "description": "We construct a Hadamard matrix of order 2396.",
+                },
+            }]}}
+            def fake_http(url, _headers, _timeout):
+                calls.append(url)
+                return venues.HttpResponse(200, json.dumps(payload))
+            result = venues.fetch_zenodo_drift(
+                '"Hadamard matrix of order 2396"', "2026-11-03", http_get=fake_http,
+                cache_dir=cache, pause=0,
+            )
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(len(result.items), 1)
+            self.assertTrue(result.fetched_at)
+
     def test_oai_pmh_paginates_filters_30_fields_and_round_robins(self):
         page1 = """<?xml version="1.0" encoding="UTF-8"?>
 <OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">

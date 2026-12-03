@@ -229,6 +229,7 @@ def build_atlas_payload(
         "catalog": catalog_items,
         "collections": meta.get("collections") or [],
         "curated": curated_items,
+        "evidence": meta.get("evidence") or {},
         "fields": fields_map,
         "generated_at": str(meta.get("generated_at") or ""),
         "mode": str(meta.get("mode") or ""),
@@ -2059,6 +2060,57 @@ button, input, select {
   }
 
   function makeDrawerRow(item) {
+    const evidence = DATA.evidence || {};
+    const underProblem = (caseId) => caseId === item.id || caseId.startsWith(`${item.id}:`);
+    const evidenceCases = Object.entries(evidence.cases || {}).filter(([caseId]) => underProblem(caseId));
+    const caseLabel = (caseId) => caseId.split(":").at(-1).replaceAll("-", " ").replaceAll("=", " ");
+    const describeCase = (caseId) => {
+      const [problemId, ...scope] = caseId.split(":");
+      const title = curatedRecords.find((row) => row.id === problemId)?.title || caseLabel(problemId);
+      return scope.length ? `${title} (${caseLabel(caseId)})` : title;
+    };
+    const evidenceParts = [];
+    const implicationIds = new Set();
+    for (const [caseId, evidenceCase] of evidenceCases) {
+      for (const result of (evidenceCase.checked_results || [])) {
+        if (!result.checked) continue;
+        const comparison = { "<=": "≤", ">=": "≥", "=": "=" }[result.direction] || "";
+        const subcase = caseId.slice(item.id.length + 1);
+        const scope = subcase && !/^dimensions=[^:]+$/.test(subcase) ? `${caseLabel(caseId)} · ` : "";
+        const statement = result.value === undefined
+          ? result.claim
+          : `${result.quantity} ${comparison} ${result.value}`;
+        const source = result.source.startsWith("10.")
+          ? `https://doi.org/${result.source}`
+          : result.source.startsWith("arXiv:")
+            ? `https://arxiv.org/abs/${result.source.slice(6)}`
+            : result.source;
+        evidenceParts.push(el("p", { class: "drawer-prose" },
+          el("span", { text: `${scope}${statement}` }),
+          source.startsWith("https://")
+            ? el("a", {
+                href: source, target: "_blank", rel: "noopener noreferrer",
+                "aria-label": `Source for ${scope}${statement}`, text: " · Source ↗"
+              })
+            : null
+        ));
+      }
+      for (const id of [...(evidenceCase.incoming_implications || []), ...(evidenceCase.outgoing_implications || [])]) {
+        implicationIds.add(id);
+      }
+    }
+    const implications = (evidence.implications || []).filter((edge) => implicationIds.has(edge.id));
+    if (implications.length) {
+      evidenceParts.push(el("ul", { class: "drawer-prose" }, ...implications.map((edge) =>
+        el("li", { text: `${edge.premises.map(describeCase).join(" and ")} → ${describeCase(edge.conclusion)}` })
+      )));
+    }
+    if ((evidence.contradictions || []).some((row) => underProblem(row.case))) {
+      evidenceParts.push(el("p", { class: "drawer-prose", text: "Recorded results disagree for this case." }));
+    }
+    if ((evidence.boundary_mismatches || []).some((row) => underProblem(row.case))) {
+      evidenceParts.push(el("p", { class: "drawer-prose", text: "The checked evidence and the listed boundary differ." }));
+    }
     const leftCol = el(
       "div",
       null,
@@ -2066,6 +2118,9 @@ button, input, select {
       el("p", { class: "drawer-prose", text: item.boundary || "No boundary note recorded." }),
       item.evidence
         ? el("div", null, el("div", { class: "drawer-label", text: "Evidence & Status Notes" }), el("p", { class: "drawer-prose", text: item.evidence }))
+        : null,
+      evidenceParts.length
+        ? el("div", null, el("div", { class: "drawer-label", text: "Checked Evidence & Implications" }), ...evidenceParts)
         : null,
       item.drift === "moved" && item.drift_title
         ? el(
