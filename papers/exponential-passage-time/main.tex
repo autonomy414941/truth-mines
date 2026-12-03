@@ -691,7 +691,7 @@ For $r(A) = 0$, that is $A = Q$, this reads $V(Q) = B(Q)/(1 + \theta)$.
 \begin{proof}
 If $r(A) = 0$ then $\alpha_u = 0$ for all $u$.
 Otherwise, by Lemma~\ref{lem:competing} the first jump occurs at an $\Exp(r(A))$ time $\tau$, along a uniformly chosen edge, independently.
-The cells of $A$ contribute $B(A)$, and every other cell is occupied after $\tau$:
+The cells of $A$ contribute $B(A)$, and every other cell is occupied at or after $\tau$:
 \[
 \sum_{u} b_u e^{-\theta \alpha_u} = B(A) + e^{-\theta \tau}\Bigl(\sum_u b_u e^{-\theta \alpha'_u} - B(A)\Bigr),
 \]
@@ -731,7 +731,7 @@ Put $\hat W(A) := \sum_{u \in A} \hat w_u$ and define, in the order of Lemma~\re
 \[
 U(A) := \Bigl\lceil \frac{pq\,\hat W(A) + q(p+q) \sum_{\text{edges}} U(\text{child})}{(p+q)(p + q\,r(A))} \Bigr\rceil .
 \]
-Then $U(A) \ge S\,V(A)$ for every admissible $A$.
+Then $U(A) \ge S\,V(A)$ for every admissible set $A$ with tip $k \in \{0, \ldots, R\}$ (which includes every state reachable from the seed $A_0 = \{(0,0)\}$, since the tip never decreases).
 Moreover $0 \le U(A) \le M := \sum_{u \in Q} \hat w_u$.
 \end{lemma}
 
@@ -945,7 +945,7 @@ The human contributor directed the research program, approved the release scope,
 An orchestrating agent running Gemini~4 Neon set the targets and coordinated the work.
 A coding and reasoning agent running the model \texttt{gpt-6.2-astra} through the Codex command-line interface developed the two comparison arguments, the production verifiers and the certificates, and compiled the prior-work survey.
 Separate Claude Opus~5.5 sessions wrote the clean-room verifiers of Section~\ref{sec:controls} without access to the production code, reviewed the argument, and drafted this manuscript.
-The AI systems listed in the submission metadata also include a \texttt{gpt-6.1-terra} session run through the Codex command-line interface.
+A separate \texttt{gpt-6.1-terra} session run through the Codex command-line interface performed a cross-vendor audit of this manuscript, its bibliography, the small-box exact controls, the state counts, the SHA-256 digests, and the recurrence correspondence with \texttt{upper.cpp} and \texttt{lower.cpp} (without re-running the full-size production binaries); its wording and quantification refinements were incorporated before final compilation.
 No independent human peer review has been performed yet.
 The numerical claims on which Theorem~\ref{thm:main} rests are checked by the deterministic programs listed above.
 

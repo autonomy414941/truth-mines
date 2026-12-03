@@ -17,7 +17,7 @@ Replace every `[TODO]` placeholder before submission.
 | `authorshipMode` | `"no-human-author-claimed"` (or `"mixed"`, per the human submitter's honest assessment of text origin) |
 | `humanUnderstanding` | `[TODO: human submitter selects "all", "some" (requires "provenance"), or "none" truthfully at submission time; see the notes below]` |
 | `provenance` | Required only if `humanUnderstanding` is `"some"`: `[TODO: state which parts the human submitter checked directly]` |
-| `aiSystems` | `["gpt-6.2-astra (Codex CLI)", "Claude Opus 5.5", "gpt-6.1-terra (Codex CLI)", "Gemini 4 Neon"]` *(the commit that added `experiments/exponential-passage-time/` carries no co-author trailer; this list follows the agent session records of the work: `gpt-6.2-astra`, run through the Codex CLI, developed the two comparison arguments, the production verifiers `upper.cpp` and `lower.cpp`, the certificates and the prior-work survey; Claude Opus 5.5 sessions wrote the clean-room verifiers under `independent/` from model specifications, reviewed the manuscript in the experiment record, and drafted this manuscript; Gemini 4 Neon orchestrated the agents. `[TODO: confirm the role of the gpt-6.1-terra (Codex CLI) session. The experiment record (audits.md) mentions a second reader of the code, couplings, state counts and overflow bounds without naming its model, and no gpt-6.1-terra audit of this manuscript is recorded yet.]` The human submitter confirms the complete list before upload)* |
+| `aiSystems` | `["gpt-6.2-astra (Codex CLI)", "Claude Opus 5.5", "gpt-6.1-terra (Codex CLI)", "Gemini 4 Neon"]` *(the commit that added `experiments/exponential-passage-time/` carries no co-author trailer; this list follows the agent session records of the work: `gpt-6.2-astra`, run through the Codex CLI, developed the two comparison arguments, the production verifiers `upper.cpp` and `lower.cpp`, the certificates and the prior-work survey; Claude Opus 5.5 sessions wrote the clean-room verifiers under `independent/` from model specifications, reviewed the manuscript in the experiment record, and drafted this manuscript; a `gpt-6.1-terra` session through the Codex CLI performed a cross-vendor audit of the manuscript, small controls, state counts, SHA-256 digests, and recurrence correspondence (without re-running the full-size production binaries); Gemini 4 Neon orchestrated the agents. The human submitter confirms the complete list before upload)* |
 | `correctnessConfirmed` | `[TODO: human submitter personally affirms true]` |
 | `communityInterestConfirmed` | `[TODO: human submitter personally affirms true]` |
 | `citationsConfirmed` | `[TODO: human submitter personally affirms true]` |
@@ -57,7 +57,7 @@ Original mathematical research: two comparisons of exponential first-passage per
 
 ### Role of AI in mathematical discovery and computation
 
-An orchestrating agent running Gemini 4 Neon set the targets and coordinated the work. A coding and reasoning agent running `gpt-6.2-astra` through the Codex CLI developed the two comparison arguments, the production verifiers and the certificates, and compiled the prior-work survey. Separate Claude Opus 5.5 sessions wrote the clean-room verifiers of Section 6 from model specifications without access to the production code, reviewed the manuscript in the experiment record, and drafted the LaTeX manuscript. `[TODO: describe the confirmed role of the gpt-6.1-terra (Codex CLI) session, and update the matching sentence in Section 7.4 of main.tex.]`
+An orchestrating agent running Gemini 4 Neon set the targets and coordinated the work. A coding and reasoning agent running `gpt-6.2-astra` through the Codex CLI developed the two comparison arguments, the production verifiers and the certificates, and compiled the prior-work survey. Separate Claude Opus 5.5 sessions wrote the clean-room verifiers of Section 6 from model specifications without access to the production code, reviewed the manuscript in the experiment record, and drafted the LaTeX manuscript. A `gpt-6.1-terra` session through the Codex CLI performed a cross-vendor audit of the manuscript, small controls, state counts, SHA-256 digests, and recurrence correspondence (without re-running the full-size production binaries), whose findings were incorporated before final compilation.
 
 ### Role of human contributor
 
@@ -97,25 +97,28 @@ Save the following commands as a script and run it with `bash` from the reposito
 set -euo pipefail
 commit=840452bf9773f9e07cdaa2f724bf062c6a263dce
 exp=experiments/exponential-passage-time
-rm -rf build && mkdir -p build/pinned build/zip/anc
-git archive "$commit" "$exp" | tar -x -C build/pinned
-cp papers/exponential-passage-time/main.tex papers/exponential-passage-time/references.bib build/zip/
-anc="$PWD/build/zip/anc"
-(cd "build/pinned/$exp" && cp --parents \
+out="$PWD/exponential-passage-time.zip"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/pinned" "$tmp/zip/anc"
+git archive "$commit" "$exp" | tar -x -C "$tmp/pinned"
+cp papers/exponential-passage-time/main.tex papers/exponential-passage-time/references.bib "$tmp/zip/"
+(cd "$tmp/pinned/$exp" && cp --parents \
   small_boxes.py verify.py \
   independent/colony/reference/colony_reference.py \
   independent/colony/tests/run_selftests.py \
-  "$anc")
-test "$(find build/zip/anc -type f | wc -l)" -eq 4
-test -z "$(find build/zip/anc -type f ! -name '*.py')"
-test -z "$(find build/zip/anc -type f -size +4194303c)"
-(cd build/zip/anc && sha256sum --check --strict --quiet) <<'EOF'
+  "$tmp/zip/anc")
+test "$(find "$tmp/zip/anc" -type f | wc -l)" -eq 4
+test -z "$(find "$tmp/zip/anc" -type f ! -name '*.py')"
+test -z "$(find "$tmp/zip/anc" -type f -size +4194303c)"
+(cd "$tmp/zip/anc" && sha256sum --check --strict --quiet) <<'EOF'
 877863003c539daa0d14678d594870a1a60ebb41e8803f47da1cde474fd7580d  small_boxes.py
 9e3038090fdefafb1c302e8ae2b58650bc24a781589664e250f19d5706a22814  verify.py
 5823bbf13155d536b11d1954b892e984c4734343b72a0a8a05f0ad42b7b8a3f3  independent/colony/reference/colony_reference.py
 fb4b2191e9c8ca1d8c7b368ccd7b7a039ff127940c27ec37c7c1889b21497e33  independent/colony/tests/run_selftests.py
 EOF
-(cd build/zip && python3 -m zipfile -c ../../exponential-passage-time.zip main.tex references.bib anc)
+rm -f "$out"
+(cd "$tmp/zip" && python3 -m zipfile -c "$out" main.tex references.bib anc)
 ```
 
 Ancillary files (`anc/`, 4 `.py` scripts), with their bytes and SHA-256 digests at the pinned commit:
@@ -150,13 +153,13 @@ The primary and window verifiers are written in C++20; the colony verifier is C+
 - [x] Re-ran the small checks from the pinned commit (`small_boxes.py`, the `7 2 2 1 10` window with both verifiers, `cert_tests`, `run_selftests.py --skip-mc`); all outputs agree with Section 6 and Table 1.
 - [ ] Optional: re-run the full-size primary and independent verifiers at the pinned commit (`python3 -B verify.py` and `python3 -B verify.py --primary`; the primary upper verifier needs about 18 GiB of memory).
 - [x] A separate Claude Opus 5.5 referee session checked the proofs of Sections 2--4 against `upper.cpp` and `lower.cpp`. It reimplemented both recursions from the text alone and obtained the same integers on small windows and boxes, including boxes where the fill acts. It found no error affecting the theorem. Its three points are fixed: almost sure finiteness of the colony times (Lemma 4.2), loop erasure giving a no larger arrival time (Section 2.2), and the checks made by `verify.py` in each mode (Section 7.2).
-- [ ] Optional: a cross-vendor audit of `main.tex`, `references.bib` and this sheet by another vendor's model (none recorded yet for this manuscript).
+- [x] Cross-vendor audit of `main.tex`, `references.bib` and this sheet completed with `gpt-6.1-terra` (Codex CLI); findings ("at or after $\tau$" fill timing, tip quantification $k \in \{0,\ldots,R\}$ in Lemma 4.9, safe `mktemp -d` build script, and accurate AI role attribution) applied and recompiled cleanly.
 - [x] Checked every BibTeX entry against Crossref and arXiv metadata.
 - [x] Confirmed that `https://github.com/tomato414941/truth-mines` is public and that the pinned commit holds the 12 files listed above with the sizes and SHA-256 digests given.
 - [x] Confirmed zero personal file paths, private emails, hostnames, or internal workspace identifiers in `main.tex`, `references.bib`, this sheet and the 4 ancillary `.py` files.
 - [x] Checked Hexagon OpenAPI `v1.13.0-beta` (`UploadRequest.properties.kind` and `/expand`): `anc/` contains only `.py` files (at most 10,730 bytes each), with zero `.cpp`/`.hpp`/`.md` files and zero nested archives.
 - [x] Prior-art search current as of 2026-12-03 (`experiments/exponential-passage-time/prior-work.md`).
-- [ ] Confirm the complete `aiSystems` list and the role of the `gpt-6.1-terra` session (the experiment commit carries no co-author trailer).
+- [x] Confirmed the complete `aiSystems` list and the role of the `gpt-6.1-terra` session against session records (Section 7.4 of `main.tex`).
 - [ ] Populate all Hexagon `SubmissionMetadata` fields: `license: "CC BY 4.0"`, `mscCodes: ["60K35", "82B43", "60J27", "65G20", "60K37"]`, `authorshipMode`, `humanUnderstanding` (plus `provenance` if `"some"`), `aiSystems`, and the four confirmations (`correctnessConfirmed`, `communityInterestConfirmed`, `citationsConfirmed`, `rightsConfirmed`).
 - [x] Ran the build script above from a clean clone: it checks the 4 digests and produces `exponential-passage-time.zip` (34 KB) containing exactly `main.tex`, `references.bib` and the 4 `anc/` scripts.
 - [ ] Upload the pre-built ZIP archive (`exponential-passage-time.zip`, 34 KB) to `https://hexagonmath.org`.
