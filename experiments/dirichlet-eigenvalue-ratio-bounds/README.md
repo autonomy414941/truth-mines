@@ -9,7 +9,7 @@ inequalities.
     lambda3 / lambda1              <=  3775663/1024000  <  3.6872,
     (lambda2 + lambda3) / lambda1  <=  5400747/1024000  <  5.2742.
 
-The best published bounds that the search in [prior-work.md](prior-work.md) found are 3.83103
+The best published bounds that the search in [literature-notes.md](literature-notes.md) found are 3.83103
 (Ashbaugh and Benguria, 1996) and 5.3507 (Chen and Zheng, 2011). The values conjectured or
 suspected to be optimal are much lower: 5.077 for the sum (the disk, conjecture of Payne, Pólya
 and Weinberger) and at least 35/11 = 3.1818 for the third ratio (a rectangle).
@@ -318,7 +318,7 @@ the upper bound for `K` from the Bessel series, for larger `x`.
 
 Ashbaugh and Benguria gave upper bounds for `lambda3/lambda1` as a function of `x`. Levitin and
 Yagudin quote them as five curves, the best one changing with `x` (see
-[prior-work.md](prior-work.md)). For large `x` the reciprocal-gap inequality of 2026 is below
+[literature-notes.md](literature-notes.md)). For large `x` the reciprocal-gap inequality of 2026 is below
 all of them. The table compares the lowest of these earlier bounds with `t(x)`. The earlier
 values in it are floating point evaluations of the quoted formulas, made for this comparison
 only; they are not part of the proof.
@@ -390,4 +390,5 @@ values of `x`. They are `(3/2, 3/4, 1/16)` up to `x = 1.6`, then `(7/5, 1, 1/4)`
 | `prove_plan.py`            | the plan of intervals; writes `certificates.json.gz`                 |
 | `known_domains.py`         | unknowns of known domains by quadrature, for the tests               |
 | `test_*.py`                | tests                                                                |
-| `prior-work.md`            | what was read about earlier bounds, and what was not                 |
+| `literature-notes.md`      | what was read about earlier bounds, and what was not                 |
+| `prior-work.md`            | automated prior-art search report (`tools/check_prior_art.py`)       |

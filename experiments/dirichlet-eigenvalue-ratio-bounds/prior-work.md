@@ -1,92 +1,55 @@
-# Earlier bounds on lambda3/lambda1 and (lambda2 + lambda3)/lambda1
+## Prior-art check
 
-Checked on 2026-12-03. This file records what was read and what was not. It does not prove
-that no better bound has been published.
+- Checked at (UTC): `2026-12-03T18:04:29Z`
+- Overall status: `hits_found` (zero hits does not prove novelty; also verify domain databases and re-check before publication)
+- Terms: queries=['Bounds for ratios of the membrane eigenvalues', 'planar Dirichlet Laplacian third eigenvalue ratio'], declarations=[], constants=['3.83103', '5.3507']
+- Results kept per query and venue: `5` (a venue can hold more than it shows here)
 
-## Sources that were read
+| Venue | Status | Queries | Hits | Notes |
+| :--- | :--- | ---: | ---: | :--- |
+| `upstream_prs_issues` | `ok` | 4 | 0 |  |
+| `github_issues` | `ok` | 4 | 5 |  |
+| `github_repositories` | `ok` | 4 | 6 |  |
+| `github_code` | `ok` | 4 | 10 |  |
+| `palomar` | `ok` | 4 | 0 |  |
+| `lefttosolve` | `ok` | 1 | 0 |  |
+| `arxiv` | `ok` | 4 | 0 |  |
+| `openalex` | `ok` | 4 | 14 |  |
 
-The statements below were read in the TeX sources on arXiv.
+### Matched external items
 
-- M. S. Ashbaugh, *Isoperimetric and universal inequalities for eigenvalues*,
-  [arXiv:math/0008087](https://arxiv.org/abs/math/0008087).
-  - The setting is "a bounded domain (=connected open set) Omega in Euclidean space R^n".
-  - Equation (2.16) and the text after (2.18): `lambda2/lambda1 <= j_{1,1}^2/j_{0,1}^2`,
-    about 2.5387, in the plane. "This PPW conjecture was proved in 1990 by Rafael Benguria and
-    the author", with references to Ashbaugh and Benguria, Ann. Math. 135 (1992) 601-628 and
-    Commun. Math. Phys. 147 (1992) 181-190.
-  - Equation (3.31), "the main (or 'first') inequality of Hong Cang Yang":
-    `sum_{i=1}^m (lambda_{m+1} - lambda_i)(lambda_{m+1} - (1 + 4/n) lambda_i) <= 0`.
-    The reference is a 1995 preprint of H. C. Yang, a revision of ICTP preprint IC/91/60.
-  - Equations (3.44) and (3.45): `5.077 <= sup (lambda2 + lambda3)/lambda1 <= 5.50661` and
-    `3.1818 <= sup lambda3/lambda1 <= 3.83103`, both attributed to Ashbaugh and Benguria,
-    *Bounds for ratios of the first, second, and third membrane eigenvalues*, in Nonlinear
-    Problems in Applied Mathematics, SIAM, 1996, pp. 30-42. The survey calls 5.077 for the sum
-    a conjecture of Payne, Pólya and Weinberger.
-- M. Levitin and R. Yagudin, *Range of the first three eigenvalues of the planar Dirichlet
-  Laplacian*, [arXiv:math/0203231](https://arxiv.org/abs/math/0203231). It quotes the same
-  bound 3.83103, attained by the Ashbaugh-Benguria curve at `lambda2/lambda1` about 1.65728,
-  and the lower bound 35/11 from a rectangle. It lists the Ashbaugh-Benguria bounds for
-  `y = lambda3/lambda1` in terms of `x = lambda2/lambda1` as five curves: `y < K x` with
-  `K = 2.5387...` for `x <= 1.396`, Yang's bound up to 1.634, the middle root `F(x)` of a
-  cubic up to 1.676, `H(x) - x` up to 2.198 and `G(x)` up to 2.539, where
-
-      G(x) = inf over beta > 1/2 of  e + (x - e) / (C(beta) (x - e) - 1),   e = beta^2/(2 beta - 1),
-      C(beta) = ((2 beta - 1)/beta)  int_0^j t^3 J_0(t)^(2 beta) dt / int_0^j t J_0(t)^(2 beta) dt,
-
-  with `j = j_{0,1}` and the infimum over the `beta` with `x > e + 1/C(beta)`.
-- Q.-M. Cheng and X. Qi, [arXiv:1104.5298](https://arxiv.org/abs/1104.5298). After the bounds
-  6 (Payne, Pólya, Weinberger), `3 + sqrt 7` (Brands), 5.622 (Hile and Protter) and
-  `(15 + sqrt 345)/6` (Marcellini) for `(lambda2 + lambda3)/lambda1`: "very recently, Chen and
-  Zheng have obtained 5.3507." The reference is D. Chen and T. Zheng, *Bounds for ratios of
-  the membrane eigenvalues*, J. Differential Equations 250 (2011) 1575-1590.
-- Q. Wang and C. Xia, [arXiv:1810.09415](https://arxiv.org/abs/1810.09415), states the same
-  bound of Chen and Zheng as `5.3507^-`.
-- Y. Li, Q. Tang and H. Zhang, *The Ashbaugh-Benguria reciprocal-gap conjecture for Dirichlet
-  eigenvalues*, [arXiv:2607.01135](https://arxiv.org/abs/2607.01135) (version 1, July 2026).
-  Theorem 1.1: "Let N >= 2. Then every bounded domain Omega in R^N satisfies"
-  `sum_{i=1}^N lambda_1/(lambda_{i+1} - lambda_1) >= N/(j_{nu+1,1}^2/j_{nu,1}^2 - 1)` with
-  `nu = (N - 2)/2`. Only the statement and the introduction were read, not the proof. The
-  introduction says that "the sum conjecture remains open in full generality" and that the
-  reciprocal-gap inequality "does not imply the stronger PPW sum conjecture". The paper states
-  no numerical bound for `lambda3/lambda1` or for the sum. In the plane the theorem gives a
-  bound for `lambda3/lambda1` when `lambda2/lambda1 > 1.77`, which the README compares with
-  the bound of this directory.
-
-## Sources that were not read
-
-- The paper of Chen and Zheng itself. The value 5.3507, and the fact that it holds without an
-  extra condition, are taken from the two citing papers.
-- The original papers of Ashbaugh and Benguria and the preprint of Yang. Their statements are
-  taken from Ashbaugh's survey.
-
-## Search for later work
-
-- Two literature searches in this project, on 2026-12-03, for improvements of either bound
-  after 2011 and for semidefinite or computer-assisted bounds on ratios of Dirichlet
-  eigenvalues. Neither found one. They used web search and arXiv listings, not citation
-  databases.
-- `tools/check_prior_art.py` with queries for the two ratios and the constants 5.3507 and
-  3.83103: no arXiv hit; the OpenAlex and lefttosolve lookups failed that day.
-- A later lookup in the OpenAlex citation database, on 2026-12-03. It listed the works that
-  cite Chen and Zheng (29), Levitin and Yagudin (14), the published version of Wang and Xia
-  (8), the preprint of Li, Tang and Zhang (2), and, from 2012 on, two papers of Ashbaugh and
-  Benguria from 1993 (9 and 47). All titles were read, and the abstracts of the works from 2025
-  and 2026 whose titles concern ratios or sums of Dirichlet eigenvalues. The only one that
-  changes the comparison is the preprint of Li, Tang and Zhang above; the two searches before
-  it had missed it. The 1996 paper of Ashbaugh and
-  Benguria was not found in the database, so works that cite only that paper were not listed.
-
-## Comparison
-
-| quantity                         | earlier bound                        | this directory |
-| :------------------------------- | :----------------------------------- | :------------- |
-| `lambda3/lambda1`                | 3.83103 (Ashbaugh, Benguria 1996)    | 3.6872         |
-| `(lambda2 + lambda3)/lambda1`    | 5.3507 (Chen, Zheng 2011)            | 5.2742         |
-
-Combining the bound 5.3507 for the sum with Yang's inequality gives about 3.770 for
-`lambda3/lambda1`; this combination was not found in the literature that was read.
-
-For `lambda2/lambda1` above about 2.2475 the reciprocal-gap inequality is below the bound of
-this directory, and so is the curve `G` above about 2.265 (floating point evaluation at 2.5:
-2.580 and 2.596 against 2.771). The README compares the curves and gives the bound for the sum
-that follows when the reciprocal-gap inequality is used as well, 5.2549.
+- `github_issues` (2022-06-01): [zcash/halo2#593 [PR/open] Support multi-phase circuit](https://github.com/zcash/halo2/pull/593) — comments=2
+- `github_issues` (2024-11-21): [bambinos/bambi#857 [issue/open] Unable to use a custom prior that contains a `pm.Deterministic`](https://github.com/bambinos/bambi/issues/857) — comments=5
+- `github_issues` (2026-08-05): [veg/hyphy#2011 [issue/open] How do all of the recent BUSTED methods: E, +S+MH, and PH interact with each other](https://github.com/veg/hyphy/issues/2011) — comments=11
+- `github_issues` (2026-09-28): [refusedguy/harbor-harness#317 [PR/closed] perf(engine): lru layout result cache (ENG3)](https://github.com/refusedguy/Harbor-Harness/pull/317) — comments=1
+- `github_issues` (2026-10-13): [alexandermattturner/agent-glovebox#8462 [PR/closed] fix(ci): retry the uv prefetch in rounds so a host outage is waited out](https://github.com/AlexanderMattTurner/agent-glovebox/pull/8462) — comments=2
+- `github_repositories` (2025-08-27): [lucinoboa/Transcriptomics_Coffee_Trichoderma](https://github.com/lucinoboa/Transcriptomics_Coffee_Trichoderma)
+- `github_repositories` (2026-10-29): [linziyang331-dev/exposure-aware-video-recsys](https://github.com/linziyang331-dev/exposure-aware-video-recsys) — KuaiRand-Pure 上的多阶段短视频推荐：双塔召回、DIN Top20 精排、曝光偏差诊断与合成 OPE/CQL 实验。
+- `github_repositories` (2026-09-25): [wdlctc/hyper-connection-factory](https://github.com/wdlctc/hyper-connection-factory) — Unified implementations + controlled comparison of hyper-connection / residual-connection variants for LLMs (HC, mHC, Frac, DenseFormer, MUDDFormer, LAuReL, AttnRes, MHAR, DAR)
+- `github_repositories` (2026-05-12): [RicardCRosas/entrega-individual-RicardCRosas](https://github.com/RicardCRosas/entrega-individual-RicardCRosas)
+- `github_repositories` (2026-06-06): [hondrospj/North-Wildwood-floodmapper](https://github.com/hondrospj/North-Wildwood-floodmapper)
+- `github_repositories` (2023-06-15): [matt-duyst/Peatland-Flux-Forecasting](https://github.com/matt-duyst/Peatland-Flux-Forecasting) — Forecasting monthly methane and carbon dioxide flux at a Minnesota peatland, and testing whether the relationships hold when projected back before measurement began.
+- `github_code`: [zhangty019/S3_DeformFDM: DataSet/TOOL_PATH/98.txt](https://github.com/zhangty019/S3_DeformFDM/blob/a77ef04115b1383a58f228a7f67ce4434c9d09f3/DataSet/TOOL_PATH/98.txt) — total_matches=61440
+- `github_code`: [andyzeng/tsdf-fusion-python: data/frame-000694.pose.txt](https://github.com/andyzeng/tsdf-fusion-python/blob/3f22a940d90f684145b1f29b1feaa92e09eb1db6/data/frame-000694.pose.txt) — total_matches=61440
+- `github_code`: [wenhaol/DCM-RSSI: Dataset/router_84.txt](https://github.com/wenhaol/DCM-RSSI/blob/86d2d21bb7d33569cefd75912f369156d86e42c1/Dataset/router_84.txt) — total_matches=61440
+- `github_code`: [mdmparis/defense-finder-models: profiles/dara.hmm](https://github.com/mdmparis/defense-finder-models/blob/afb0e5a8b466be53586b13266f5d38d98c3ac268/profiles/dara.hmm) — total_matches=61440
+- `github_code`: [wu-lab-uva/AMPHORA2: Marker/mvk.hmm](https://github.com/wu-lab-uva/AMPHORA2/blob/9fb9ce8917a5facdc45bd667d82f641a028707a3/Marker/mvk.hmm) — total_matches=61440
+- `github_code`: [Jungle-Bus/bifidus: map.js](https://github.com/Jungle-Bus/bifidus/blob/0cf892c0b04ba4f6ca0c3f37cd599f75893897c8/map.js) — total_matches=567296
+- `github_code`: [f0nzie/zFactor: R/ANN.R](https://github.com/f0nzie/zFactor/blob/2226d31c934f808b68120029e357dd214e1d4f20/R/ANN.R) — total_matches=567296
+- `github_code`: [fegennari/3DWorld: mesh.txt](https://github.com/fegennari/3DWorld/blob/ddee54cf7307115d3df174d06e88a800489e27e5/mesh.txt) — total_matches=567296
+- `github_code`: [zhengthomastang/MOT_Kalman: data/det.txt](https://github.com/zhengthomastang/MOT_Kalman/blob/ff203ff2d01ef63b522d42b3cd793b2777c794e3/data/det.txt) — total_matches=567296
+- `github_code`: [hb2kang-zz/sEMG_Classification: data/a05/p6/s14.txt](https://github.com/hb2kang-zz/sEMG_Classification/blob/4b5f4b5cc5e0d0ef0c782ea05f320162ee4535e3/data/a05/p6/s14.txt) — total_matches=567296
+- `openalex` (2010-10-23): [Bounds for ratios of the membrane eigenvalues](https://doi.org/10.1016/j.jde.2010.10.009) — Daguang Chen, Tao Zheng · Journal of Differential Equations
+- `openalex` (2022-07-22): [AN ESTIMATE OF THE DIRICHLET EIGENVALUES IN CURVED SPACES](https://hal.archives-ouvertes.fr/hal-03736087) — Hang Chen · HAL
+- `openalex` (2024-06-25): [An isoperimetric estimate of the Dirichlet eigenvalues in curved spaces](https://hal.science/hal-03736087) — Hang Chen · HAL
+- `openalex` (2020-01-01): [Lower order eigenvalues for the bi-drifting Laplacian on the Gaussian shrinking soliton](https://doi.org/10.4134/jkms.j190737) — Lingzhong Zeng · Journal of the Korean Mathematical Society
+- `openalex` (2012-06-27): [EIGENVALUES OF THE LAPLACIAN ON RIEMANNIAN MANIFOLDS](https://doi.org/10.1142/s0129167x1250067x) — Qing-Ming Cheng, Xuerong Qi · International Journal of Mathematics
+- `openalex` (2003-01-01): [Range of the First Three Eigenvalues of the Planar Dirichlet Laplacian](https://doi.org/10.1112/s1461157000000346) — Michael Levitin, Rustem Yagudin · LMS Journal of Computation and Mathematics
+- `openalex` (1999-09-30): [Isoperimetric and universal inequalities for eigenvalues](https://doi.org/10.1017/cbo9780511566165.007) — Mark S. Ashbaugh · Cambridge University Press eBooks
+- `openalex` (2025-01-23): [Flow Shop Scheduling with Shortening Jobs for Makespan Minimization](https://doi.org/10.3390/math13030363) — Zheng-Wei Sun, Dan‐Yang Lv, Cai-Min Wei · Mathematics
+- `openalex` (1995-09-26): [バブルによる日経指数・先物収益率の条件付きボラティリティの変化](http://hdl.handle.net/11207/2077) — 裕司 中川 · Institutional Repositories DataBase (IRDB)
+- `openalex` (2026-11-26): [Occurrence Download](https://doi.org/10.15468/dl.h7vu2u) — GBIF.org User · Global Biodiversity Information Facility
+- `openalex` (2011-12-01): [Bees Algorithm Based Optimum Design of Open Canal Sections](https://dergipark.org.tr/tr/pub/ijeas/issue/23580/251165) — İbrahim Aydoğdu, Alper Akın · International Journal Of Engineering & Applied Sciences
+- `openalex` (1960-01-29): [FIFTH ORDER GRAVITY WAVE THEORY](https://doi.org/10.9753/icce.v7.10) — Lars Skjelbreia, James A. Hendrickson · Coastal Engineering Proceedings
+- `openalex` (2018-08-13): [A tool to estimate indoor temperature in buildings with a risk of overheating in the temperate European climate zone](https://doi.org/10.1051/e3sconf/20184900011) — D. Bzowska · E3S Web of Conferences
+- `openalex` (2015-12-15): [Comparison of ultrasonic-assisted and regular leaching of germanium from by-product of zinc metallurgy](https://doi.org/10.1016/j.ultsonch.2015.12.006) — Libo Zhang, Wenqian Guo, Jinhui Peng · Ultrasonics Sonochemistry
