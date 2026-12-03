@@ -58,9 +58,8 @@ No regularity of the boundary, no connectedness, no sign condition on the first 
 The best published bounds that we found are $2.5$ and $7.103$, both due to Hile and Yeh (1984); the disk gives about $1.7964$ and $4.3311$.
 In November 2026, Dai, Sun and Zhang showed that the disk maximizes neither ratio; together with their results, the supremum of $\Lambda_2/\Lambda_1$ over smooth bounded connected planar domains lies in $(C_2, 1.982]$ with $C_2 \approx 1.7964$ the value for the disk, and that of $\Gamma_2/\Gamma_1$ lies in $(\rho_2, 5.002]$ with $\rho_2 \approx 4.3311$.
 The proof normalizes a first eigenfunction $u$ by a similarity of the plane and writes exact linear identities among the integrals $\int x^i y^j \partial^\beta u\, \partial^\delta u$, obtained from integration by parts in $H^2_0(\Omega)$ and from the eigenvalue equation tested with $Pu$ for polynomials $P$.
-To these it adds the positivity of a Gram matrix and of a Rayleigh--Ritz matrix built from the trial functions $xu$, $yu$, $(x^2-y^2)u$ and $(x^2+y^2-k_0)u$ on the orthogonal complement of $u$.
-The only parameter entering nonlinearly is one overlap $\kappa$.
-We cut the real line of $\kappa$ into $35$ cells for the buckling problem and $16$ cells for the plate, and for every cell we give an exact rational Farkas-type certificate that the resulting semidefinite system has no solution.
+To these it adds the positivity of a Gram matrix and of a Rayleigh--Ritz matrix built from the trial functions $xu$, $yu$, $(x^2-y^2)u$ and $(x^2+y^2-\kappa)u$ on the orthogonal complement of $u$, where $\kappa := b((x^2+y^2)u, u)$ is the only parameter entering nonlinearly.
+We cut the real line of $\kappa$ into $35$ cells for the buckling problem and $16$ cells for the plate, upper-bounding the quadratic overlap term on each cell around its midpoint $k_0$, and for every cell we give an exact rational Farkas-type certificate that the resulting semidefinite system has no solution.
 Two verifiers that use only the Python standard library, one of them written separately by another AI model, check all $51$ certificates in exact rational arithmetic in a few seconds.
 \end{abstract}
 
@@ -827,7 +826,7 @@ We did not read the full texts of~\cite{payne1956,ashbaugh2004,chengyang2006buck
 For the buckling problem, the first preprint of Dai, Sun and Zhang (November 2026) uses $2.5$ as the known upper bound in the plane and states that the later inequalities do not supersede it.
 For the plate, we found no source later than Ashbaugh's survey that states that $7.103$ is the best published planar constant, and the plate preprint of Dai, Sun and Zhang quotes no upper bound.
 On 3 December 2026 we read the titles of the works that cite~\cite{hileyeh1984} and~\cite{ashbaugh2004} in the citation databases OpenAlex and Semantic Scholar, and searched the arXiv for papers from October to December 2026 on buckling, clamped plate and biharmonic eigenvalues and on semidefinite certificates for eigenvalue inequalities; the last two searches were made with the help of another language model.
-We found no better planar constant for either ratio and no use of semidefinite programming for these ratios, apart from the two preprints of Dai, Sun and Zhang.
+We found no better planar constant for either ratio and no use of semidefinite programming for these ratios; the two November~2026 preprints of Dai, Sun and Zhang~\cite{dai2026buckling,dai2026plate} supply counterexamples showing that the ball is not a maximizer rather than new upper bounds.
 A search cannot prove that no better bound has been published; a better constant in one of the papers not read in full would change Table~\ref{tab:history} but not Theorem~\ref{thm:main}.
 
 \subsection{Limits of the method}
@@ -931,7 +930,7 @@ It checks among other things that every identity of Lemmas~\ref{lem:divergence} 
 \item \emph{Analytic part.} Sections~\ref{sec:setting}--\ref{sec:certificates} are proved in this paper, apart from standard facts cited in the proofs (the Rellich--Kondrachov theorem, the spectral theorem for compact self-adjoint operators, Sylvester's criterion). No published eigenvalue inequality is used.
 \item \emph{Computation.} Proposition~\ref{prop:computation} rests on the Python interpreter and on the correctness of either of two programs: \texttt{verify\_bounds.py} with its three modules, or \texttt{independent\_verify.py}. All decisions use exact rational arithmetic (\texttt{fractions.Fraction} and Python integers); no floating-point number enters a check, and \texttt{ratio\_system.py} refuses floating-point input.
 \item \emph{Not needed.} The search, the floating-point diagnostics of Section~\ref{sec:diagnostics} and the tests are not part of the proof.
-\item \emph{Formalization.} The proof is computer-assisted with exact rational certificates. It is not formalized in Lean or another interactive proof assistant, and no person other than the reviewers listed below has checked it.
+\item \emph{Formalization.} The proof is computer-assisted with exact rational certificates. It is not formalized in Lean or another interactive proof assistant, and no independent human peer review has been performed yet.
 \end{enumerate}
 
 \subsection{AI assistance disclosure}
@@ -945,7 +944,9 @@ That agent compared the $43{,}082$ constraint forms built by its code and by \te
 Gemini~4 Neon (medium effort) reviewed the proof and the code by reading alone and found no gap.
 Both reviews concerned an earlier state of the directory; the changes made after them (the strict reader, exact numbers only in \texttt{ratio\_system.py}, wording, and the cover test as a separate function with tests) were not sent back to the reviewers, although \texttt{gpt-6.2-sol} ran both verifiers again on the final certificate file.
 Claude Opus~5.5 drafted this manuscript and its bibliography, re-ran both verifiers in the layout of \texttt{anc/}, the negative controls and the test suite, recomputed every number of Tables~\ref{tab:sizes} and~\ref{tab:cells} from the certificate file, and checked the bibliography against Crossref, arXiv and OpenAlex metadata.
-No audit of this manuscript by a second model and no independent human peer review has been performed yet.
+An independent read-only cross-vendor audit of the drafted manuscript, bibliography and submission sheet was then conducted with \texttt{gpt-6.1-terra} (Codex CLI, medium reasoning effort), which independently verified the signs, identities, both verifiers under \texttt{-B -O}, the $43{,}082$ multiplier count, bit sizes, minimum $c$ values, SHA-256 digests and Dai--Sun--Zhang v2 statements (without re-checking all $19$ primary BibTeX texts, all individual table rows, disk ratios, or the live Hexagon OpenAPI JSON); its three textual findings (replacing $(x^2+y^2-k_0)u$ with the orthogonal $(x^2+y^2-\kappa)u$ in the abstract, clarifying the prior-work sentence on Dai--Sun--Zhang, and updating the audit record) were fixed prior to final compilation (the final revision was not sent back for a second pass).
+An orchestrating agent (\texttt{Gemini 4 Neon}) coordinated review, merge, cross-vendor audit integration and ZIP packaging.
+No independent human peer review has been performed yet.
 
 {\small
 \bibliographystyle{plain}
