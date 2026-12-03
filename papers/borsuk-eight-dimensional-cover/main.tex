@@ -1,0 +1,653 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\cone}{\operatorname{cone}}
+\newcommand{\opnorm}[1]{\|#1\|_{\mathrm{op}}}
+
+\title{An 86-Part Borsuk Cover in Eight Dimensions}
+
+\author{Toru Tanaka\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $b(n)$ denote the $n$-dimensional Borsuk number, the least integer $m$ such that every bounded subset of $\R^n$ of positive diameter $D$ can be partitioned into $m$ subsets of diameter strictly less than $D$.
+We prove that every bounded subset of $\R^8$ of positive diameter $D$ can be partitioned into at most $86$ subsets, each of squared diameter at most $(599{,}677 / 600{,}000)\,D^2$.
+In particular, $b(8) \le 86$ and the eight-dimensional $86$-part diameter constant satisfies $d_{8,86} \le \sqrt{599{,}677 / 600{,}000} < 0.999731$.
+This improves Tolmachev's November 2026 bound $b(8) \le 89$ (\texttt{arXiv:2611.16775}) and Lassak's classical bound $b(8) \le 129$.
+Following Lassak, we enclose any rescaled unit-diameter set in the lens $L = B(0, 2/3) \cap B((2/3)e_8, 1)$ via Jung's theorem and split $L$ horizontally at height $t = 81/200$.
+Instead of keeping the upper cap as one piece, we partition it into eight regular-simplex normal cones in $\R^7$, establishing a uniform inner-product lower bound of $-7/9$ via a rank-one-shifted positive definite metric.
+Cutting at $t = 81/200$ increases the angular tolerance of the lower layer enough to accommodate the $78$-region normal partition of $\{\pm (59/25) e_i\}_{i=1}^7 \cup H_7$ from Tolmachev's Proposition~5.2.
+We prove the lower-layer angular bound $-\mu = -61/1000$ directly through an exact finite rational polytope certificate on $12$ coordinate-region vertices and $15$ half-cube vertices.
+Every inequality in the proof uses exact rational arithmetic and is independently checked by two standard-library Python verifiers.
+\end{abstract}
+
+\section{Introduction and main result}
+\label{sec:intro}
+
+For an integer $n \ge 1$, the \emph{Borsuk number} $b(n)$ is the smallest positive integer $m$ such that every bounded subset $X \subset \R^n$ of positive diameter $D = \diam(X)$ can be partitioned into $m$ subsets, each of diameter strictly less than $D$.
+Quantitatively, let $d_{n, m}$ denote the infimum of all $\lambda > 0$ such that every bounded subset $X \subset \R^n$ of positive diameter $D$ can be partitioned into $m$ subsets of diameter at most $\lambda D$.
+Thus $d_{n, m} < 1$ implies $b(n) \le m$.
+
+Borsuk~\cite{borsuk1933} proved $b(n) \ge n + 1$ for all $n \ge 1$ and $b(2) = 3$, and asked whether $b(n) = n + 1$ holds in every dimension.
+The answer is affirmative in dimension $3$, where $b(3) = 4$~\cite{perkal1947,eggleston1955,grunbaum1957}.
+In high dimensions, Kahn and Kalai~\cite{kahnkalai1993} disproved Borsuk's conjecture for $n = 1{,}325$ and all $n > 2{,}014$, establishing exponential lower growth $b(n) \ge (1.203\dots)^{\sqrt{n}}$.
+Subsequent two-distance constructions lowered the counterexample dimension to $n = 65$ (Bondarenko~\cite{bondarenko2014}) and $n = 64$ (Jenrich and Brouwer~\cite{jenrichbrouwer2014}), and a compact construction in $\R^9$~\cite{openai2026borsuk9} recently settled $n \ge 9$, leaving dimensions $4 \le n \le 8$ as the remaining open range for Borsuk's conjecture.
+
+On the upper-bound side, Lassak~\cite{lassak1982} enclosed every unit-diameter set in the intersection of a Jung circumsphere and a unit ball centered at a contact point, obtaining
+\[
+  b(n) \le 2^{n-1} + 1 \qquad (n \ge 1),
+\]
+which gives $b(8) \le 129$.
+For large $n$, Schramm~\cite{schramm1988} and Bourgain and Lindenstrauss~\cite{bourgainlindenstrauss1991} proved $b(n) \le (\sqrt{3/2} + o(1))^n$.
+In the explicit form $S(n) = 5 n^{3/2}(4 + \ln n)(3/2)^{n/2}$ (see~\cite{tolmachev2026}), Schramm's estimate evaluates to approximately $3{,}482$ at $n = 8$ and improves on Lassak's $2^{n-1} + 1$ only from $n = 18$ onward.
+In 2026, upper bounds in small dimensions advanced rapidly: $b(4) \le 8$ (Tolmachev and Voronov~\cite{tolmachevvoronov2026}), $b(4) \le 7$ (Arman, Bondarenko, Prymak, and Radchenko~\cite{arman2026}), and $b(4) \le 6$ (Chalmers~\cite{chalmers2026}, and independently Tolmachev~\cite{tolmachev2026}).
+Tolmachev~\cite{tolmachev2026} improved Lassak's bound in every dimension $n \ge 4$, proving $b(5) \le 12$, $b(6) \le 31$, $b(7) \le 45$, and $b(8) \le 89$.
+Pullagurla~\cite{pullagurla2026} subsequently improved $b(6) \le 28$ and bounds for $11 \le n \le 24$, without changing dimension $8$.
+
+In this paper we lower the eight-dimensional upper bound from $89$ to $86$ with an explicit rational squared-diameter guarantee.
+
+\begin{theorem}
+\label{thm:main}
+Every bounded subset $X \subset \R^8$ of positive diameter $D$ can be partitioned into at most $86$ subsets, each of squared diameter at most
+\[
+  \frac{599{,}677}{600{,}000}\,D^2.
+\]
+In particular,
+\[
+  d_{8, 86} \le \sqrt{\frac{599{,}677}{600{,}000}} < 0.999731
+  \qquad \text{and} \qquad
+  b(8) \le 86.
+\]
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{General upper bounds on the eight-dimensional Borsuk number $b(8)$.}
+\label{tab:prior-8d}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Reference & Method & Bound & Notes \\
+\midrule
+Lassak (1982)~\cite{lassak1982} & Lens: $1$ cap, $128$ orthants & $129$ & $2^{n-1} + 1$ at $n = 8$ \\
+Schramm (1988)~\cite{schramm1988} & Constant-width illumination & $3{,}482$ & Explicit $S(8)$, beats $2^{n-1}+1$ for $n \ge 18$ \\
+Tolmachev (Nov 2026)~\cite{tolmachev2026} & Lens: $1$ cap, $44 \times 2$ lower & $89$ & Product of $S^5$ cover with $S^0$ \\
+This work (Dec 2026) & Split $81/200$: $8$ upper, $78$ lower & $86$ & Certified $d_{8,86}^2 \le 599{,}677 / 600{,}000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:prior-8d} places Theorem~\ref{thm:main} alongside earlier general upper bounds on $b(8)$.
+The mechanism behind the three-part reduction from $89$ to $86$ is direct.
+Tolmachev's quantitative lens reduction~\cite[Proposition~3.3]{tolmachev2026} covers the upper cap $z \ge t$ of Lassak's lens $L = B(0, 2/3) \cap B((2/3)e_8, 1)$ by a single piece, which requires horizontal radius $\sqrt{(2/3)^2 - t^2} < 1/2$, hence $t > \sqrt{7}/6 \approx 0.44096$.
+That high cut limits the angular tolerance of the lower layer to
+\[
+  \widehat{\mu}_8 = \frac{4 - \sqrt{7}}{9\sqrt{7}} \approx 0.05687.
+\]
+Meanwhile, Tolmachev's $78$-region normal partition on $S^6$ (from~\cite[Proposition~5.2]{tolmachev2026} with $m = 7$ and $a = 59/25$) has exact angular tolerance $\eta(7, 59/25) = 81/1{,}331 \approx 0.06086 > \widehat{\mu}_8$.
+Its rational lens discriminant $D(8; 81, 1331) = 16 \cdot 1{,}331^2 - 7(1{,}331 + 9 \cdot 81)^2 = -1{,}360{,}224$ is negative, so it cannot be paired with a single upper cap.
+Tolmachev therefore formed the orthogonal product of his $44$-region cover of $S^5$ (tolerance $1/19 \approx 0.05263 < \widehat{\mu}_8$) with two half-lines on the seventh coordinate, using $1 + 44 \cdot 2 = 89$ parts~\cite[Section~5.3]{tolmachev2026}.
+
+By partitioning the upper cap into $8$ regular-simplex normal cones in $\R^7$, we lower the cut height to $t = 81/200 = 0.405$.
+This raises the admissible lower-layer angular tolerance past $\mu = 61/1{,}000 = 0.061 > 81/1{,}331$, unlocking the $78$-region configuration on $S^6$.
+Spending $7$ additional parts in the upper cap saves $10$ parts in the lower layer, yielding $78 + 8 = 86$.
+
+\subsection*{Organization of the paper}
+Section~\ref{sec:lens} recalls Lassak's lens reduction and establishes the three exact rational squared-diameter inequalities across the two horizontal layers.
+Section~\ref{sec:upper} constructs the $8$ regular-simplex cones in $\R^7$ and proves their inner-product bound $-7/9$.
+Section~\ref{sec:lower} proves the lower-layer angular bound $-61/1{,}000$ for the $78$ normal cones via exact vertex enumeration on two clipped $6$-simplices and completes the proof of Theorem~\ref{thm:main}.
+Section~\ref{sec:verification} documents the standalone exact-rational Python verifiers, independent cross-checks, and AI assistance disclosure.
+
+\section{Lassak's lens and two-layer distance bounds}
+\label{sec:lens}
+
+Throughout the paper, $\langle x, y \rangle = x \cdot y$ and $\|x\| = \sqrt{x \cdot x}$ denote the Euclidean inner product and norm, $e_1, \dots, e_n$ is the standard orthonormal basis of $\R^n$, $S^{m-1} = \{u \in \R^m : \|u\| = 1\}$ is the unit sphere in $\R^m$, and $B(c, \rho) = \{x \in \R^n : \|x - c\| \le \rho\}$ is the closed ball of center $c$ and radius $\rho$.
+Fix the parameters
+\begin{equation}
+\label{eq:params}
+  R := \frac{2}{3}, \qquad
+  b_0 := \frac{1 - 2R^2}{2R} = \frac{1}{12}, \qquad
+  t := \frac{81}{200}, \qquad
+  \mu := \frac{61}{1{,}000}, \qquad
+  \eta_{\mathrm{cap}} := \frac{7}{9}.
+\end{equation}
+Define the eight-dimensional Lassak lens
+\[
+  L := B(0, R) \cap B(R e_8, 1) \subset \R^8.
+\]
+
+\begin{lemma}[Reduction to Lassak's lens~\cite{jung1901,lassak1982}]
+\label{lem:lens}
+Suppose $L$ can be covered by $m$ subsets $P_1, \dots, P_m \subseteq L$ such that $\|x - y\|^2 \le \Lambda$ for all $x, y \in P_j$ and every $1 \le j \le m$.
+Then every bounded subset $X \subset \R^8$ of positive diameter $D$ can be partitioned into at most $m$ subsets, each of squared diameter at most $\Lambda D^2$.
+\end{lemma}
+
+\begin{proof}
+Scaling $X$ by $1/D$ reduces to the case $\diam(X) = 1$.
+Let $K := \overline{X}$ be the closure of $X$.
+Then $K$ is compact with $\diam(K) = 1$.
+Let $B(c, r)$ be the unique smallest closed ball enclosing $K$.
+Because $\diam(K) = 1$, we have $r \ge 1/2 > 0$, and Jung's theorem~\cite{jung1901} in $\R^8$ gives
+\[
+  r \le \sqrt{\frac{8}{2(8 + 1)}} = \sqrt{\frac{4}{9}} = \frac{2}{3} = R.
+\]
+By compactness of $K$ and minimality of $r$, there exists a contact point $p \in K$ with $\|p - c\| = r$.
+Apply a rigid motion of $\R^8$ carrying $c$ to $0$ and $p$ to $r e_8$, and keep the same names for the transformed sets $X \subseteq K \subseteq B(0, r)$.
+
+Set $c' := (r - R) e_8$.
+For every $x \in B(0, r)$, the triangle inequality gives
+\[
+  \|x - c'\| \le \|x\| + \|c'\| \le r + (R - r) = R,
+\]
+so $K \subseteq B(c', R)$.
+Moreover, $p - c' = r e_8 - (r - R)e_8 = R e_8$.
+Translating by $-c'$ produces $K' := K - c' \subseteq B(0, R)$ with $R e_8 \in K'$.
+Since $\diam(K') = \diam(K) = 1$, every $x \in K'$ satisfies $\|x - R e_8\| \le 1$, hence $X' := X - c' \subseteq K' \subseteq L$.
+
+Now restrict the covering $P_1, \dots, P_m$ of $L$ to $X'$ and assign each point $x \in X'$ to the least index $j \in \{1, \dots, m\}$ with $x \in P_j$, defining pairwise disjoint sets
+\[
+  A_j := (X' \cap P_j) \setminus \bigcup_{i=1}^{j-1} P_i \qquad (1 \le j \le m).
+\]
+Then $X' = \bigsqcup_{j=1}^m A_j$ with $\sup_{x, y \in A_j} \|x - y\|^2 \le \Lambda$ for each $j$ (discarding any empty $A_j$).
+Inverting the rigid motion and scaling by $D$ yields the required partition of $X$, without assuming that $X$ is closed.
+\end{proof}
+
+Write each point $x \in \R^8$ in cylindrical form $x = (\xi u, z)$, where $u \in S^6$, $\xi \ge 0$, and $z \in \R$.
+When $\xi = 0$, the vector $x = (0, z)$ belongs to $C \times \{z\}$ for every cone $C \subseteq \R^7$, and any $u \in S^6$ represents the same point.
+For any two points $x = (\xi u, z)$ and $y = (\zeta v, w)$ in $\R^8$, expanding the Euclidean norm gives
+\begin{equation}
+\label{eq:cyl-dist}
+  \|x - y\|^2 = \|x\|^2 + \|y\|^2 - 2 z w - 2 \xi \zeta (u \cdot v).
+\end{equation}
+Notice that if $\xi = 0$ or $\zeta = 0$, then $-2\xi\zeta(u \cdot v) = 0 \le 2\gamma\xi\zeta$ holds automatically for every $\gamma \ge 0$.
+
+\begin{proposition}[Two-layer squared-diameter criterion]
+\label{prop:layers}
+Let $R, b_0, t, \mu, \eta_{\mathrm{cap}}$ be as in~\eqref{eq:params}, and let $C \subseteq \R^7$ be a cone (meaning $\lambda C \subseteq C$ for all $\lambda \ge 0$).
+\begin{enumerate}
+  \item \emph{Lower layer ($z \le t$).} Suppose $u \cdot v \ge -\mu$ for all $u, v \in C \cap S^6$.
+  Then every $x = (\xi u, z)$ and $y = (\zeta v, w)$ in $L \cap (C \times (-\infty, t])$ satisfy
+  \begin{align}
+    \|x - y\|^2 &\le 2 R^2 (1 + \mu) = \frac{1{,}061}{1{,}125} && \text{if } z w \ge 0, \label{eq:same-sign} \\
+    \|x - y\|^2 &\le \frac{8}{9} + \frac{10}{9}\mu + \left(\frac{1}{6} - \mu\right) t = \frac{599{,}677}{600{,}000} && \text{if } z w < 0. \label{eq:opp-sign}
+  \end{align}
+  \item \emph{Upper layer ($z \ge t$).} Suppose $u \cdot v \ge -\eta_{\mathrm{cap}} = -7/9$ for all $u, v \in C \cap S^6$.
+  Then every $x = (\xi u, z)$ and $y = (\zeta v, w)$ in $L \cap (C \times [t, \infty))$ satisfy
+  \begin{equation}
+  \label{eq:upper-bound}
+    \|x - y\|^2 \le 2\left(1 + \frac{7}{9}\right)(R^2 - t^2) = \frac{100{,}951}{101{,}250}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $x, y \in B(0, R)$, we have $\xi^2 + z^2 = \|x\|^2 \le R^2$ and $\zeta^2 + w^2 = \|y\|^2 \le R^2$, so in particular $0 \le \xi, \zeta \le R$.
+
+\emph{Part 1: Same-sign heights ($zw \ge 0$).}
+Using $\|x\|^2 \le R^2$, $\|y\|^2 \le R^2$, $-2zw \le 0$, and $-2\xi\zeta(u \cdot v) \le 2\mu \xi\zeta \le 2\mu R^2$ in~\eqref{eq:cyl-dist} gives
+\[
+  \|x - y\|^2 \le 2 R^2 (1 + \mu) = 2 \cdot \frac{4}{9} \cdot \frac{1{,}061}{1{,}000} = \frac{1{,}061}{1{,}125}.
+\]
+
+\emph{Part 1: Opposite-sign heights ($zw < 0$).}
+Interchanging $x$ and $y$ if necessary, write $z = \alpha \in (0, t]$ and $w = -b$ with $b > 0$.
+Since $y \in B(R e_8, 1)$, we have
+\[
+  1 \ge \|y - R e_8\|^2 = \|y\|^2 - 2 R w + R^2 = \|y\|^2 + 2 R b + R^2,
+\]
+so $\|y\|^2 \le 1 - R^2 - 2 R b = R^2 + 2 R b_0 - 2 R b = R^2 - 2 R (b - b_0)$.
+Combining this inequality with $\|y\|^2 \le R^2$ gives
+\[
+  \|y\|^2 \le R^2 - 2 R (b - b_0)_+,
+\]
+where $q_+ := \max(q, 0)$.
+We claim that
+\begin{equation}
+\label{eq:depth-elim}
+  2\alpha b - 2 R (b - b_0)_+ \le 2\alpha b_0.
+\end{equation}
+Indeed, if $b \le b_0$, then $(b - b_0)_+ = 0$ and $2\alpha b \le 2\alpha b_0$ since $\alpha > 0$.
+If $b > b_0$, then $2\alpha b - 2 R (b - b_0) = 2\alpha b_0 - 2(R - \alpha)(b - b_0) \le 2\alpha b_0$ because $\alpha \le t < R$.
+
+Next, Cauchy--Schwarz in $\R^2$ applied to $(\alpha, \xi)$ and the unit vector $(3/5, 4/5)$ yields
+\[
+  \frac{3}{5}\alpha + \frac{4}{5}\xi \le \sqrt{\alpha^2 + \xi^2} = \|x\| \le R,
+\]
+and hence $\xi \le \frac{5}{4} R - \frac{3}{4}\alpha$.
+(Geometrically, this is the tangent line to the meridian circle $\xi^2 + \alpha^2 = R^2$ at $(\xi, \alpha) = (8/15, 2/5)$.)
+Substituting $\|x\|^2 \le R^2$, $\|y\|^2 \le R^2 - 2R(b - b_0)_+$, \eqref{eq:depth-elim}, $\zeta \le R$, and $-2\xi\zeta(u \cdot v) \le 2\mu \xi \zeta$ into~\eqref{eq:cyl-dist} produces
+\begin{align*}
+  \|x - y\|^2
+  &\le R^2 + \bigl(R^2 - 2R(b - b_0)_+\bigr) + 2\alpha b + 2\mu R\left(\frac{5}{4} R - \frac{3}{4}\alpha\right) \\
+  &\le 2 R^2 + \frac{5}{2}\mu R^2 + \left(2 b_0 - \frac{3}{2}\mu R\right)\alpha \\
+  &= \frac{8}{9} + \frac{10}{9}\mu + \left(\frac{1}{6} - \mu\right)\alpha.
+\end{align*}
+Since $\frac{1}{6} - \mu = \frac{1}{6} - \frac{61}{1{,}000} = \frac{317}{3{,}000} > 0$, this linear expression in $\alpha \in (0, t]$ is maximized at $\alpha = t = 81/200$:
+\[
+  \|x - y\|^2
+  \le \frac{8}{9} + \frac{10}{9}\cdot\frac{61}{1{,}000} + \frac{317}{3{,}000}\cdot\frac{81}{200}
+  = \frac{599{,}677}{600{,}000}.
+\]
+
+\emph{Part 2: Upper layer ($z, w \ge t$).}
+Here $zw \ge t^2$, $\xi^2 \le R^2 - z^2 \le R^2 - t^2$, and $\zeta^2 \le R^2 - w^2 \le R^2 - t^2$, so $\xi\zeta \le R^2 - t^2$.
+Since $-2\xi\zeta(u \cdot v) \le 2\eta_{\mathrm{cap}}\xi\zeta$, identity~\eqref{eq:cyl-dist} yields
+\begin{align*}
+  \|x - y\|^2
+  &\le 2 R^2 - 2 t^2 + 2\cdot\frac{7}{9}(R^2 - t^2)
+  = 2\left(1 + \frac{7}{9}\right)(R^2 - t^2) \\
+  &= \frac{32}{9}\left(\frac{4}{9} - \frac{6{,}561}{40{,}000}\right)
+  = \frac{32}{9}\cdot\frac{100{,}951}{360{,}000}
+  = \frac{100{,}951}{101{,}250}. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Parameters and certified rational squared-diameter bounds across the two layers of $L = B(0, 2/3) \cap B((2/3)e_8, 1)$ split at $t = 81/200$.}
+\label{tab:layer-summary}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Layer and height regime & Regions & Min $u \cdot v$ & Certified $\|x - y\|^2$ & Decimal \\
+\midrule
+Lower ($z \le t$), same sign ($zw \ge 0$) & $78$ & $-61/1{,}000$ & $1{,}061 / 1{,}125$ & $0.943111$ \\
+Lower ($z \le t$), opposite sign ($zw < 0$) & $78$ & $-61/1{,}000$ & $599{,}677 / 600{,}000$ & $0.999462$ \\
+Upper ($z \ge t$) & $8$ & $-7/9$ & $100{,}951 / 101{,}250$ & $0.997047$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:layer-summary} summarizes all three bounds of Proposition~\ref{prop:layers}.
+The largest of these three bounds is strictly below $1$, since
+\[
+  \frac{1{,}061}{1{,}125} < \frac{100{,}951}{101{,}250} < \frac{599{,}677}{600{,}000} < 1.
+\]
+
+\section{The eight upper simplex regions}
+\label{sec:upper}
+
+Let $s_1, \dots, s_8 \in S^6 \subset \R^7$ be the vertices of a regular simplex centered at the origin, satisfying $\|s_i\| = 1$ for all $i$, $\sum_{i=1}^8 s_i = 0$, and $s_i \cdot s_j = -1/7$ for all $i \ne j$.
+(Concretely, identifying $\R^7$ with the hyperplane $\{x \in \R^8 : \sum_{k=1}^8 x_k = 0\}$, set $s_i := \sqrt{8/7}\,(e_i - \frac{1}{8}\mathbf{1})$ for $1 \le i \le 8$.)
+For each $i \in \{1, \dots, 8\}$, define the closed normal cone
+\[
+  C_i := \{x \in \R^7 : x \cdot s_i \ge x \cdot s_j \text{ for all } 1 \le j \le 8\}.
+\]
+Every $x \in \R^7$ attains $\max_{1 \le j \le 8} x \cdot s_j$ at some index $i$, so $\bigcup_{i=1}^8 C_i = \R^7$.
+
+\begin{proposition}[Angular bound for the simplex cones]
+\label{prop:upper}
+For every $i \in \{1, \dots, 8\}$ and all unit vectors $u, v \in C_i \cap S^6$, we have
+\[
+  u \cdot v \ge -\frac{7}{9}.
+\]
+\end{proposition}
+
+\begin{proof}
+Fix $i \in \{1, \dots, 8\}$.
+First we show that $C_i = \cone\{-s_k : k \ne i\}$.
+For any $j, k \in \{1, \dots, 8\} \setminus \{i\}$,
+\[
+  (-s_k) \cdot (s_i - s_j) = s_k \cdot s_j - s_k \cdot s_i
+  = \begin{cases}
+      1 - (-1/7) = 8/7 & \text{if } k = j, \\
+      (-1/7) - (-1/7) = 0 & \text{if } k \ne j.
+    \end{cases}
+\]
+Thus $\{s_i - s_j : j \ne i\}$ and $\{-\frac{7}{8} s_k : k \ne i\}$ are dual bases of $\R^7$.
+Every $x \in \R^7$ therefore admits the unique expansion $x = \sum_{k \ne i} \lambda_k (-s_k)$ with coefficients $\lambda_j = \frac{7}{8}\,x \cdot (s_i - s_j)$.
+Consequently, $x \in C_i$ holds if and only if $\lambda_j \ge 0$ for all $j \ne i$, proving $C_i = \cone\{-s_k : k \ne i\}$.
+
+Now define the symmetric linear operator
+\[
+  S := \frac{2}{9}\left(I + 7 s_i s_i^{\mathsf{T}}\right)
+\]
+on $\R^7$.
+Because $\|s_i\| = 1$, the eigenvalues of $S$ are $2/9$ on $s_i^\perp$ (multiplicity $6$) and $\frac{2}{9}(1 + 7) = 16/9$ along $\R s_i$ (multiplicity $1$).
+For any $j, k \ne i$,
+\[
+  (-s_j)^{\mathsf{T}} S (-s_k)
+  = \frac{2}{9}\bigl(s_j \cdot s_k + 7(s_j \cdot s_i)(s_k \cdot s_i)\bigr)
+  = \begin{cases}
+      \frac{2}{9}\left(1 + 7\cdot\frac{1}{49}\right) = \frac{16}{63} & \text{if } j = k, \\
+      \frac{2}{9}\left(-\frac{1}{7} + 7\cdot\frac{1}{49}\right) = 0 & \text{if } j \ne k.
+    \end{cases}
+\]
+Writing $u = \sum_{j \ne i} \lambda_j (-s_j)$ and $v = \sum_{k \ne i} \nu_k (-s_k)$ with $\lambda_j, \nu_k \ge 0$ gives
+\[
+  u^{\mathsf{T}} S v = \frac{16}{63} \sum_{j \ne i} \lambda_j \nu_j \ge 0
+  \qquad \text{for all } u, v \in C_i.
+\]
+Finally, $S - I$ is symmetric with eigenvalues $2/9 - 1 = -7/9$ and $16/9 - 1 = 7/9$, so $\opnorm{S - I} = 7/9$.
+For all unit vectors $u, v \in C_i \cap S^6$, Cauchy--Schwarz yields
+\[
+  u \cdot v = u^{\mathsf{T}} S v - u^{\mathsf{T}}(S - I) v \ge 0 - \opnorm{S - I}\|u\|\|v\| = -\frac{7}{9}. \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Sharp minimum inner product in $C_i$]
+\label{rem:simplex-sharp}
+The true minimum of $u \cdot v$ over $u, v \in C_i \cap S^6$ is $-\sqrt{3/5} \approx -0.774597$, attained by normalizing $u = \sum_{j \in A} (-s_j)$ and $v = \sum_{j \in B} (-s_j)$ for a partition of $\{1, \dots, 8\} \setminus \{i\}$ into blocks of sizes $3$ and $4$.
+(The naive vertex cosine $-1/7$ fails on the cone.)
+That exact minimum gives an attained upper-layer squared diameter of $2(R^2 - t^2)(1 + \sqrt{3/5}) \approx 0.995263$, whereas Proposition~\ref{prop:upper} avoids square roots while keeping the rational bound $100{,}951/101{,}250 \approx 0.997047$ strictly below $599{,}677/600{,}000$.
+\end{remark}
+
+\section{The 78 lower regions and exact rational certificate}
+\label{sec:lower}
+
+Set $a := 59/25$ and let $H_7 := \{\varepsilon \in \{-1, 1\}^7 : \prod_{i=1}^7 \varepsilon_i = 1\}$ be the even half of the seven-dimensional cube.
+Consider the $78$-vector configuration
+\[
+  V := \{\pm a e_i : 1 \le i \le 7\} \cup H_7 \subset \R^7,
+\]
+consisting of $14$ weighted coordinate vectors and $64$ sign vectors.
+For each $v \in V$, define its closed normal cone
+\[
+  K_v := \{x \in \R^7 : x \cdot v \ge x \cdot w \text{ for all } w \in V\}.
+\]
+Then $\bigcup_{v \in V} K_v = \R^7$.
+The subgroup $G \subset O(7)$ of order $7! \cdot 2^6 = 322{,}560$ generated by all coordinate permutations and all changes of an even number of signs preserves $V$.
+Moreover, $G$ acts transitively on $\{\pm a e_i : 1 \le i \le 7\}$ (swapping coordinates maps $a e_1$ to $a e_i$, and flipping the first two signs maps $a e_1$ to $-a e_1$) and transitively on $H_7$ (every $\varepsilon \in H_7$ has an even number of negative coordinates).
+Since $G$ preserves Euclidean inner products, it suffices to prove $u \cdot v \ge -\mu = -61/1{,}000$ on the two representative cones $K_{a e_1}$ and $K_h$, where $h := (1, 1, 1, 1, 1, 1, 1) \in H_7$.
+
+Tolmachev~\cite[Proposition~5.2]{tolmachev2026} derives analytic bounds for the family $\{\pm a e_i\} \cup H_m$ ($m \ge 6$, $2 \le a \le 5/2$).
+At $m = 7$ and $a = 59/25$, his formulas yield exact tolerances $\eta_A = 81/1{,}331 \approx 0.060856$ on $K_{a e_1}$ and $\eta_H = 255/4{,}234 \approx 0.060227$ on $K_h$, both strictly smaller than $\mu = 61/1{,}000$.
+To keep the present proof completely self-contained and machine-checkable in pure rational arithmetic, we certify $u \cdot v \ge -\mu$ on both cones directly by enumerating the vertices of two clipped $6$-simplices.
+
+\begin{lemma}[Halfspace cut of a convex hull]
+\label{lem:clip}
+Let $W \subset \R^d$ be a finite set, let $f : \R^d \to \R$ be an affine functional, and define the finite set
+\[
+  W_+ := \{w \in W : f(w) \ge 0\} \cup \left\{ \frac{f(u)\,v - f(v)\,u}{f(u) - f(v)} : u, v \in W,\ f(u) > 0 > f(v) \right\}.
+\]
+Then $\{x \in \conv(W) : f(x) \ge 0\} = \conv(W_+)$.
+\end{lemma}
+
+\begin{proof}
+Every $p_{u,v} := \frac{f(u) v - f(v) u}{f(u) - f(v)}$ with $f(u) > 0 > f(v)$ is a convex combination of $u$ and $v$ with $f(p_{u,v}) = 0$, so $W_+ \subseteq \{x \in \conv(W) : f(x) \ge 0\}$ and hence $\conv(W_+) \subseteq \{x \in \conv(W) : f(x) \ge 0\}$.
+
+Conversely, let $x = \sum_{w \in W} \lambda_w w \in \conv(W)$ satisfy $f(x) \ge 0$, where $\lambda_w \ge 0$ and $\sum_{w \in W} \lambda_w = 1$.
+Partition $W$ into $W^+ = \{w : f(w) > 0\}$, $W^0 = \{w : f(w) = 0\}$, and $W^- = \{w : f(w) < 0\}$.
+If $\sum_{v \in W^-} \lambda_v = 0$, then $x \in \conv(W^+ \cup W^0) \subseteq \conv(W_+)$.
+Otherwise $N := \sum_{v \in W^-} \lambda_v (-f(v)) > 0$, and $f(x) \ge 0$ gives $P := \sum_{u \in W^+} \lambda_u f(u) \ge N > 0$.
+Consider the nonnegative weights
+\begin{gather*}
+  \gamma_w := \lambda_w \quad (w \in W^0), \qquad
+  \alpha_u := \lambda_u\!\left(1 - \frac{N}{P}\right) \quad (u \in W^+), \\
+  \beta_{u,v} := \frac{\lambda_u \lambda_v (f(u) - f(v))}{P} \quad (u \in W^+,\ v \in W^-).
+\end{gather*}
+Direct expansion gives
+\begin{align*}
+  \sum_{u \in W^+, v \in W^-} \beta_{u,v}\, p_{u,v}
+  &= \frac{1}{P}\sum_{u \in W^+, v \in W^-} \lambda_u \lambda_v \bigl(f(u) v - f(v) u\bigr)
+  = \sum_{v \in W^-} \lambda_v v + \frac{N}{P}\sum_{u \in W^+} \lambda_u u,
+\end{align*}
+and therefore
+\[
+  \sum_{w \in W^0} \gamma_w w + \sum_{u \in W^+} \alpha_u u + \sum_{u \in W^+, v \in W^-} \beta_{u,v}\, p_{u,v}
+  = \sum_{w \in W} \lambda_w w = x.
+\]
+The same calculation with every vector replaced by $1$ shows that the weights sum to $\sum_{w \in W} \lambda_w = 1$.
+Thus $x \in \conv(W_+)$.
+\end{proof}
+
+\begin{proposition}[Coordinate region $K_{a e_1}$]
+\label{prop:axis}
+For all unit vectors $u, v \in K_{a e_1} \cap S^6$, we have
+\[
+  u \cdot v \ge -\frac{81}{1{,}331} > -\frac{61}{1{,}000} = -\mu.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $x = (x_1, \dots, x_7) \in K_{a e_1}$ be nonzero.
+Comparing $x \cdot (a e_1) \ge x \cdot (\pm a e_j)$ for $1 \le j \le 7$ gives $x_1 \ge |x_j|$ for all $j$, so $x_1 > 0$.
+Scale $x$ by $1/x_1$ so that $x_1 = 1$ and $|x_j| \le 1$ for $2 \le j \le 7$, and sort $|x_2|, \dots, |x_7|$ in nonincreasing order as $1 \ge b_1 \ge b_2 \ge \cdots \ge b_6 \ge 0$.
+Choose signs $\varepsilon_1 = 1$ and $\varepsilon_j \in \{-1, 1\}$ ($2 \le j \le 7$) such that $\varepsilon_j x_j = |x_j|$.
+If $\prod_{j=1}^7 \varepsilon_j = 1$, then $\varepsilon \in H_7$ gives $a = x \cdot (a e_1) \ge x \cdot \varepsilon = 1 + \sum_{j=1}^6 b_j \ge 1 + \sum_{j=1}^6 b_j - 2 b_6$.
+If $\prod_{j=1}^7 \varepsilon_j = -1$, flipping the sign at an index $j^* \in \{2, \dots, 7\}$ achieving $|x_{j^*}| = b_6$ yields a vector $\varepsilon' \in H_7$, and $a \ge x \cdot \varepsilon' = 1 + \sum_{j=1}^6 b_j - 2 b_6$.
+In either case, $b = (b_1, \dots, b_6)$ lies in the clipped simplex
+\[
+  P_{\mathrm{axis}} := \left\{b \in \R^6 : 1 \ge b_1 \ge b_2 \ge \cdots \ge b_6 \ge 0,\ f_{\mathrm{axis}}(b) := (a - 1) - \sum_{j=1}^6 b_j + 2 b_6 \ge 0\right\}.
+\]
+
+Before the cut $f_{\mathrm{axis}}(b) \ge 0$, the ordered box $\{1 \ge b_1 \ge \cdots \ge b_6 \ge 0\}$ is the convex hull of the seven staircase vertices $w^{(k)} := (1^k, 0^{6-k})$ ($0 \le k \le 6$), since every point expands as
+\[
+  b = (1 - b_1) w^{(0)} + \sum_{k=1}^{5} (b_k - b_{k+1}) w^{(k)} + b_6 w^{(6)}
+\]
+with nonnegative coefficients summing to $1$.
+With $a - 1 = 34/25$, we have $f_{\mathrm{axis}}(w^{(0)}) = 34/25 > 0$, $f_{\mathrm{axis}}(w^{(1)}) = 9/25 > 0$, and $f_{\mathrm{axis}}(w^{(k)}) < 0$ for $2 \le k \le 6$ (specifically $-16/25$, $-41/25$, $-66/25$, $-91/25$, and $-66/25$).
+Lemma~\ref{lem:clip} therefore expresses $P_{\mathrm{axis}} = \conv(W_{\mathrm{axis}})$ with $|W_{\mathrm{axis}}| = 2 + 2 \cdot 5 = 12$ rational vertices, listed in full in Table~\ref{tab:axis-verts}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{All $12$ rational vertices of the clipped coordinate-region simplex $P_{\mathrm{axis}}$ for $a = 59/25$, with exact squared norm $1 + \|b\|^2$. The maximum $1{,}331/625$ is attained at vertex $7$.}
+\label{tab:axis-verts}
+\begin{tabular}{@{}rlll@{}}
+\toprule
+Index & Vertex $b \in P_{\mathrm{axis}}$ & Exact $1 + \|b\|^2$ & Decimal \\
+\midrule
+$0$  & $(0, 0, 0, 0, 0, 0)$ & $1$ & $1.000000$ \\
+$1$  & $(1, 0, 0, 0, 0, 0)$ & $2$ & $2.000000$ \\
+$2$  & $(17/25, 17/25, 0, 0, 0, 0)$ & $1{,}203 / 625$ & $1.924800$ \\
+$3$  & $(34/75, 34/75, 34/75, 0, 0, 0)$ & $3{,}031 / 1{,}875$ & $1.616533$ \\
+$4$  & $(17/50, 17/50, 17/50, 17/50, 0, 0)$ & $914 / 625$ & $1.462400$ \\
+$5$  & $(34/125, 34/125, 34/125, 34/125, 34/125, 0)$ & $4{,}281 / 3{,}125$ & $1.369920$ \\
+$6$  & $(17/50, 17/50, 17/50, 17/50, 17/50, 17/50)$ & $2{,}117 / 1{,}250$ & $1.693600$ \\
+$7$  & $(1, 9/25, 0, 0, 0, 0)$ & $1{,}331 / 625$ & $2.129600$ \\
+$8$  & $(1, 9/50, 9/50, 0, 0, 0)$ & $2{,}581 / 1{,}250$ & $2.064800$ \\
+$9$  & $(1, 3/25, 3/25, 3/25, 0, 0)$ & $1{,}277 / 625$ & $2.043200$ \\
+$10$ & $(1, 9/100, 9/100, 9/100, 9/100, 0)$ & $5{,}081 / 2{,}500$ & $2.032400$ \\
+$11$ & $(1, 3/25, 3/25, 3/25, 3/25, 3/25)$ & $259 / 125$ & $2.072000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because $b \mapsto 1 + \|b\|^2$ is convex on $P_{\mathrm{axis}}$, its maximum is attained on $W_{\mathrm{axis}}$.
+Inspecting Table~\ref{tab:axis-verts} gives $1 + \|b\|^2 \le 1{,}331/625$, attained at $b = (1, 9/25, 0, 0, 0, 0)$.
+Hence every unit vector $u = (u_1, u') \in K_{a e_1} \cap S^6$ (with $u' \in \R^6$) satisfies $1/u_1^2 = 1 + \|b\|^2 \le 1{,}331/625$, so $u_1 \ge c := 25/\sqrt{1{,}331}$.
+For any $u = (u_1, u')$ and $v = (v_1, v')$ in $K_{a e_1} \cap S^6$, Cauchy--Schwarz on $\R^6$ gives
+\[
+  u \cdot v = u_1 v_1 + u' \cdot v' \ge u_1 v_1 - \sqrt{1 - u_1^2}\sqrt{1 - v_1^2}.
+\]
+The right-hand side is strictly increasing in both $u_1 \in (0, 1]$ and $v_1 \in (0, 1]$, so it attains its minimum on $[c, 1]^2$ at $u_1 = v_1 = c$:
+\[
+  u \cdot v \ge 2 c^2 - 1 = 2 \cdot \frac{625}{1{,}331} - 1 = -\frac{81}{1{,}331} > -\frac{61}{1{,}000},
+\]
+since $81 \cdot 1{,}000 = 81{,}000 < 81{,}191 = 61 \cdot 1{,}331$.
+\end{proof}
+
+\begin{proposition}[Half-cube region $K_h$]
+\label{prop:half}
+For all unit vectors $u, v \in K_h \cap S^6$, we have
+\[
+  u \cdot v \ge -\frac{61}{1{,}000} = -\mu.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $x \in K_h$ be nonzero, and let $x^\uparrow = (x_{(1)}, \dots, x_{(7)})$ denote its coordinates sorted in nondecreasing order $x_{(1)} \le x_{(2)} \le \cdots \le x_{(7)}$.
+Comparing $x \cdot h \ge x \cdot \varepsilon$ for the vector $\varepsilon \in H_7$ that flips the two smallest coordinates of $x$ gives $2(x_{(1)} + x_{(2)}) \ge 0$, so $x_{(1)} + x_{(2)} \ge 0$.
+In particular, $x_{(2)} \ge 0$ and $x_{(7)} \ge 0$.
+If $x_{(7)} = 0$, then $0 = x_{(7)} \ge \cdots \ge x_{(2)} \ge 0$ and $0 \ge x_{(1)} \ge -x_{(2)} = 0$, contradicting $x \ne 0$.
+Thus $x_{(7)} > 0$.
+Comparing $x \cdot h \ge x \cdot (a e_{j^*})$ at an index $j^*$ with $x_{j^*} = x_{(7)}$ yields $\sum_{i=1}^7 x_{(i)} \ge a x_{(7)}$.
+Therefore the rescaled sorted vector $\tilde{x} := x^\uparrow / x_{(7)}$ lies in the clipped polytope
+\[
+  P_{\mathrm{half}} := \left\{z \in \R^7 : z_1 \le z_2 \le \cdots \le z_7 = 1,\ z_1 + z_2 \ge 0,\ f_{\mathrm{half}}(z) := \sum_{i=1}^7 z_i - a \ge 0\right\}.
+\]
+
+Before the cut $f_{\mathrm{half}}(z) \ge 0$, the section $S_{\mathrm{half}} := \{z \in \R^7 : z_1 \le \cdots \le z_7 = 1,\ z_1 + z_2 \ge 0\}$ is the $6$-simplex with seven vertices
+\[
+  v_0 = (1, 1, 1, 1, 1, 1, 1), \qquad
+  v_1 = (-1, 1, 1, 1, 1, 1, 1), \qquad
+  v_k = (0^k, 1^{7-k}) \quad (2 \le k \le 6).
+\]
+Indeed, for every $z \in S_{\mathrm{half}}$, the weights
+\[
+  \lambda_0 := \frac{z_1 + z_2}{2}, \qquad
+  \lambda_1 := \frac{z_2 - z_1}{2}, \qquad
+  \lambda_k := z_{k+1} - z_k \quad (2 \le k \le 6)
+\]
+are nonnegative, satisfy $\sum_{k=0}^6 \lambda_k = z_2 + (z_7 - z_2) = 1$, and reconstruct every coordinate of $z$:
+coordinate $1$ is $\lambda_0 - \lambda_1 = z_1$, coordinate $2$ is $\lambda_0 + \lambda_1 = z_2$, and each coordinate $j \in \{3, \dots, 7\}$ is $\lambda_0 + \lambda_1 + \sum_{k=2}^{j-1} \lambda_k = z_j$.
+
+With $a = 59/25$, the affine functional $f_{\mathrm{half}}$ takes positive values on the five vertices $v_0, \dots, v_4$ ($116/25$, $66/25$, $66/25$, $41/25$, $16/25$) and negative values on $v_5$ and $v_6$ ($-9/25$ and $-34/25$).
+By Lemma~\ref{lem:clip}, $P_{\mathrm{half}} = \conv(W_{\mathrm{half}})$, where $W_{\mathrm{half}}$ consists of $5 + 5 \cdot 2 = 15$ rational vertices, listed in full in Table~\ref{tab:half-verts}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{All $15$ rational vertices of the clipped half-cube simplex $P_{\mathrm{half}}$ for $a = 59/25$, with coordinate sums $\sum_{i=1}^7 z_i$. Vertex $8$ attains the minimum in~\eqref{eq:bilinear-min}.}
+\label{tab:half-verts}
+\begin{tabular}{@{}rll@{}}
+\toprule
+Index & Vertex $z \in P_{\mathrm{half}}$ & $\sum_{i=1}^7 z_i$ \\
+\midrule
+$0$  & $(1, 1, 1, 1, 1, 1, 1)$ & $7$ \\
+$1$  & $(-1, 1, 1, 1, 1, 1, 1)$ & $5$ \\
+$2$  & $(0, 0, 1, 1, 1, 1, 1)$ & $5$ \\
+$3$  & $(0, 0, 0, 1, 1, 1, 1)$ & $4$ \\
+$4$  & $(0, 0, 0, 0, 1, 1, 1)$ & $3$ \\
+$5$  & $(9/125, 9/125, 9/125, 9/125, 9/125, 1, 1)$ & $59/25$ \\
+$6$  & $(17/75, 17/75, 17/75, 17/75, 17/75, 17/75, 1)$ & $59/25$ \\
+$7$  & $(-3/25, 3/25, 3/25, 3/25, 3/25, 1, 1)$ & $59/25$ \\
+$8$  & $(-17/50, 17/50, 17/50, 17/50, 17/50, 17/50, 1)$ & $59/25$ \\
+$9$  & $(0, 0, 3/25, 3/25, 3/25, 1, 1)$ & $59/25$ \\
+$10$ & $(0, 0, 17/50, 17/50, 17/50, 17/50, 1)$ & $59/25$ \\
+$11$ & $(0, 0, 0, 9/50, 9/50, 1, 1)$ & $59/25$ \\
+$12$ & $(0, 0, 0, 34/75, 34/75, 34/75, 1)$ & $59/25$ \\
+$13$ & $(0, 0, 0, 0, 9/25, 1, 1)$ & $59/25$ \\
+$14$ & $(0, 0, 0, 0, 17/25, 17/25, 1)$ & $59/25$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Let $J = h h^{\mathsf{T}}$ be the $7 \times 7$ all-ones matrix, let $P$ be the coordinate-reversal matrix $(Py)_i = y_{8-i}$, and define the symmetric matrix
+\[
+  T := (1 - \mu) I + \frac{2\mu}{7} J.
+\]
+The eigenvalues of $T$ are $1 - \mu$ on $h^\perp$ (multiplicity $6$) and $(1 - \mu) + 2\mu = 1 + \mu$ along $\R h$ (multiplicity $1$), so $T - I$ has eigenvalues $\pm\mu$ and operator norm $\opnorm{T - I} = \mu$.
+For any nonzero $x, y \in K_h$, the coordinate sums $\sum_{i=1}^7 x_i$ and $\sum_{i=1}^7 y_i$ are invariant under permutations, while $1 - \mu = 939/1{,}000 > 0$ and the rearrangement inequality give $x \cdot y \ge \sum_{i=1}^7 x_{(i)} y_{(8-i)} = (x^\uparrow)^{\mathsf{T}} P y^\uparrow$.
+Hence
+\[
+  x^{\mathsf{T}} T y
+  = (1 - \mu)(x \cdot y) + \frac{2\mu}{7}\left(\sum_{i=1}^7 x_i\right)\left(\sum_{i=1}^7 y_i\right)
+  \ge (x^\uparrow)^{\mathsf{T}} T P y^\uparrow
+  = x_{(7)} y_{(7)}\, \tilde{x}^{\mathsf{T}} T P \tilde{y},
+\]
+with $\tilde{x}, \tilde{y} \in P_{\mathrm{half}} = \conv(W_{\mathrm{half}})$.
+Because $(p, q) \mapsto p^{\mathsf{T}} T P q$ is bilinear, its minimum on $P_{\mathrm{half}} \times P_{\mathrm{half}}$ is attained on $W_{\mathrm{half}} \times W_{\mathrm{half}}$.
+Direct exact rational evaluation over all $15^2 = 225$ ordered vertex pairs from Table~\ref{tab:half-verts} (verified by \texttt{verify.py}, Section~\ref{sec:verification}) shows
+\begin{equation}
+\label{eq:bilinear-min}
+  \min_{p, q \in W_{\mathrm{half}}} p^{\mathsf{T}} T P q = \frac{22{,}613}{17{,}500{,}000} > 0,
+\end{equation}
+attained at $p = q = (-\frac{17}{50}, \frac{17}{50}, \frac{17}{50}, \frac{17}{50}, \frac{17}{50}, \frac{17}{50}, 1)$ (vertex~$8$ of Table~\ref{tab:half-verts}, corresponding to Tolmachev's extremal direction $(-1, 1, 1, 1, 1, 1, 50/17)$).
+Consequently, $x^{\mathsf{T}} T y \ge 0$ for all $x, y \in K_h$.
+For all unit vectors $u, v \in K_h \cap S^6$,
+\[
+  u \cdot v = u^{\mathsf{T}} T v - u^{\mathsf{T}}(T - I) v \ge 0 - \opnorm{T - I}\|u\|\|v\| = -\mu = -\frac{61}{1{,}000}. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Cover the lens $L = B(0, 2/3) \cap B((2/3)e_8, 1)$ by $78 + 8 = 86$ closed pieces:
+\begin{itemize}
+  \item $78$ lower pieces $L \cap (K_v \times (-\infty, t])$ for $v \in V$, where $t = 81/200$;
+  \item $8$ upper pieces $L \cap (C_i \times [t, \infty))$ for $1 \le i \le 8$.
+\end{itemize}
+Since $\bigcup_{v \in V} K_v = \R^7$ and $\bigcup_{i=1}^8 C_i = \R^7$, these $86$ pieces cover $L$.
+By symmetry of $V$ under $G \subset O(7)$ together with Propositions~\ref{prop:axis} and~\ref{prop:half}, every lower cone $K_v$ satisfies $u \cdot v' \ge -\mu = -61/1{,}000$ for all $u, v' \in K_v \cap S^6$.
+By Proposition~\ref{prop:upper}, every upper cone $C_i$ satisfies $u \cdot v' \ge -7/9$ for all $u, v' \in C_i \cap S^6$.
+Applying Proposition~\ref{prop:layers}, every pair of points in a single piece satisfies
+\[
+  \|x - y\|^2 \le \max\!\left(\frac{1{,}061}{1{,}125},\ \frac{599{,}677}{600{,}000},\ \frac{100{,}951}{101{,}250}\right)
+  = \frac{599{,}677}{600{,}000}.
+\]
+Lemma~\ref{lem:lens} then yields a partition of any bounded subset $X \subset \R^8$ of positive diameter $D$ into at most $86$ subsets, each of squared diameter at most $(599{,}677 / 600{,}000)\,D^2$.
+Since $599{,}677 / 600{,}000 = 0.999461\overline{6} < 0.999731^2$, this establishes $d_{8, 86} < 0.999731$ and $b(8) \le 86$.
+\end{proof}
+
+\begin{remark}[Sharp diameters and parameter sensitivity]
+\label{rem:sharp}
+Replacing our rational tolerances ($\mu = 61/1{,}000$, $\eta_{\mathrm{cap}} = 7/9$, and the tangent line at $(8/15, 2/5)$) by the exact inner-product bounds ($\eta_A = 81/1{,}331$, $\eta_H = 255/4{,}234$, and $\sqrt{3/5}$) and exact circular meridian bounds gives attained squared diameters of approximately $0.999020$ in lower coordinate pieces, $0.998579$ in lower half-cube pieces, and $0.995263$ in upper simplex pieces.
+For this $78 + 8$ decomposition, the admissible window of cut heights $t$ keeping all pieces below unit diameter is approximately $(0.40335, 0.41442)$, and the largest lower-layer angular tolerance admitted by any cut height is $\mu^* \approx 0.06250$.
+In particular, lowering the cut to $t = 2/5 = 0.400$ pushes the upper simplex pieces above unit squared diameter ($\approx 1.009548$), raising the cut to $t = 11/25 = 0.440$ pushes the lower coordinate pieces above unit squared diameter ($\approx 1.002543$), and changing the coordinate weight to $a = 12/5$ or $a = 11/5$ likewise breaks the lower bound.
+\end{remark}
+
+\section{Verification, reproducibility, and AI disclosure}
+\label{sec:verification}
+
+The standalone verification repository is packaged at \nolinkurl{truth-mines/borsuk-eight-dimensional-cover}\footnote{\url{https://github.com/truth-mines/borsuk-eight-dimensional-cover}}
+% TODO: insert Zenodo DOI once public release is archived.
+and uses only the Python~3 standard library (Python~3.10 or newer, no third-party dependencies).
+Two independently implemented scripts audit the proof:
+
+\begin{enumerate}
+  \item \texttt{verify.py} (exact rational verifier). \\
+  SHA-256: {\footnotesize\texttt{2b5381ba8acc0b858d14979b5590d048d7ac49089912e565b0887cea314ec8a6}}. \\
+  Using exact \texttt{fractions.Fraction} arithmetic throughout, this script enumerates the $12$ vertices of $P_{\mathrm{axis}}$ and confirms $\max (1 + \|b\|^2) = 1{,}331/625$, enumerates the $15$ vertices of $P_{\mathrm{half}}$ and evaluates all $225$ ordered pairs to confirm~\eqref{eq:bilinear-min}, verifies the three squared-diameter bounds in Proposition~\ref{prop:layers}, checks the part count $14 + 64 + 8 = 86$, and enforces six negative controls (tightening $\mu$ to $3/50$, moving $a$ to $5/2$ or $9/4$, loosening $\mu$ to $1/5$, and moving $t$ to $2/5$ or $11/25$) via explicit \texttt{ValueError} checks active under \texttt{python3 -O}.
+
+  \item \texttt{independent.py} (independent cross-checker). \\
+  SHA-256: {\footnotesize\texttt{6408df66177be43b375a856b48f525d9476058ddd19d6e50eabf1cc912ea7b08}}. \\
+  Written directly from the construction parameters without reading \texttt{verify.py}, this script executes $61$ positive checks and $15$ negative controls: checking Jung's radius and lens geometry, checking Tolmachev's Proposition~5.2 tolerances $\eta_A = 81/1{,}331$ and $\eta_H = 255/4{,}234$ by independent rational linear-system vertex enumeration, constructing explicit extremal pairs attaining cosines $-81/1{,}331$, $-255/4{,}234$, and $-\sqrt{3/5}$, verifying both tangent and sharp meridian bounds, confirming $D(8; 81, 1331) = -1{,}360{,}224 \le 0$, running seeded numerical counterexample searches (\texttt{seed = 20261203}) and a $4{,}000$-point random lens partition test, and catching all $15$ broken variants.
+\end{enumerate}
+
+Both scripts run cleanly in under $10$ seconds via
+\begin{verbatim}
+python3 -O -B verify.py
+python3 -O -B independent.py
+\end{verbatim}
+The proof of Theorem~\ref{thm:main} is finite and exact.
+Supplementary numerical searches in \texttt{independent.py} lie outside the proof trust base.
+Theorem~\ref{thm:main} is not formalized in Lean or another interactive proof assistant.
+
+\subsection*{AI assistance disclosure}
+
+In accordance with Hexagon's transparency guidelines, we record how AI systems contributed to this work.
+The human contributor directed the research program, approved the publication scope, and takes responsibility for the submission.
+AI coding and reasoning agents assisted in identifying the lowered cut and eight-part simplex cap decomposition, formulating the rational polytope certificate, implementing \texttt{verify.py} and \texttt{independent.py}, performing automated independent reviews, and drafting this manuscript.
+No independent human peer review has been performed yet.
+Correctness of Theorem~\ref{thm:main} rests solely on the self-contained mathematical proof in Sections~\ref{sec:lens}--\ref{sec:lower} and the deterministic exact-rational checks in \texttt{verify.py}.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
