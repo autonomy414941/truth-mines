@@ -22,7 +22,8 @@ Two remarks on the plate bound of Hile and Yeh.
 - The extracted text of their paper is damaged where it defines q(σ) and M(m), so we did not
   check ourselves that the root of the cubic of the survey is the optimum of their Theorem 3.
   The root agrees with the values printed on their page 128 up to 0.001. The largest difference
-  is at n = 4, where the root is 3.70304 and the printed value is 3.704.
+  is at n = 4, where the root is 3.70304 and the printed value is 3.704. The printed values are
+  not all rounded up: for n = 5 the root is 3.081222 and the printed value is 3.081.
 - Theorem 3 of `README.md` compares with the root of the cubic for every n. `verify_bounds.py`
   also compares with the printed values.
 
@@ -43,9 +44,10 @@ Read by us:
 | Ufuktepe and McHale, *Inequalities for buckling of a clamped plate*, J. Interdisciplinary Math. 5 (2002), 41–47 | Main theorem: (ν₂ + … + νₙ₊₁)/ν₁ < n + 4. | 1 + 4/n, weaker than Hile and Yeh. |
 | Jost, Li-Jost, Wang, Xia, arXiv:0910.2067, Theorem 4.2 (read for the planar directory) | Σᵢ₌₁ⁿ Λᵢ₊₁ + 4(Λ₂ − Λ₁)/(n + 4) ≤ (n + 4)Λ₁. | Exactly (n² + 8n + 20)/(n + 2)², the constant of Hile and Yeh. |
 
-Both papers of McHale and Ufuktepe use the trial functions xᵢu with a translation and rotation
-of the axes, as this directory does. Their inequalities bound sums over several eigenvalues. They
-do not state our bounds, and we found in them no use of the inequalities (2), (4), (5) of
+Both papers of McHale and Ufuktepe use the trial functions xᵢu, as this directory does. They
+make them orthogonal to the first eigenfunctions by a translation and a rotation of the axes; our
+proofs need only the translation. Their inequalities bound sums over several eigenvalues. They do
+not state our bounds, and we found in them no use of the inequalities (2), (4), (5) of
 `README.md`.
 
 Read by a helper model (Claude Sonnet), not by us. The arithmetic for the first ratio is the

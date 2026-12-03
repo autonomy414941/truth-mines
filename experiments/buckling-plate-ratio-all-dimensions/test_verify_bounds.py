@@ -22,7 +22,7 @@ def test_positive_from_two_reads_the_coefficients_in_n_minus_two():
 def test_dimension_row_checks_hold_and_the_row_shows_the_bounds():
     checks, row = dimension_row(3)
     assert all(holds for _, holds in checks)
-    assert row.split(' | ')[1:] == ['2.120000', '1.872879', '4.791879', '3.990655', '3.987621']
+    assert row.split(' | ')[1:] == ['2.120000', '1.872879', '4.791879', '3.990655', '3.987621', '3.347145']
 
 
 def test_main_reports_success(capsys):

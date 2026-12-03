@@ -3,9 +3,11 @@
 The unknowns are all integrals of x^alpha d^beta u d^gamma u with |alpha| <= 2 and derivatives of
 order at most 2. The constraints are the integration by parts identities, the equation tested
 with P u for the monomials P of degree at most 2, the centre of mass, and the positivity of the
-Gram matrix of the functions x^alpha d^beta u with |alpha| <= 1. The value is the largest
-Rayleigh quotient of the functions x_i u, divided by lambda_1. The proof uses a small part of
-these constraints; this script measures whether the rest would give more.
+Gram matrix of the functions x^alpha d^beta u with |alpha| <= 1. The value is the largest value
+that these constraints allow for the quotient of the proof, divided by lambda_1: the sum over i of
+the numerators of the Rayleigh quotients of the functions x_i u, over the sum of the denominators.
+The proof uses a small part of these constraints; this script measures whether the rest would
+give more.
 
 usage: python3 level_one_relaxation.py KIND DIMENSION     (needs numpy, scipy and clarabel)
 """

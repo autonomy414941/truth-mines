@@ -30,8 +30,12 @@ def test_every_identity_holds_for_a_clamped_function_with_a_shifted_origin():
         assert q['R'] < q['T']
 
 
-def test_identities_with_two_integrations_by_parts_fail_for_a_hinged_function():
+def test_identities_that_need_a_vanishing_gradient_fail_for_a_hinged_function():
     q = integrals(example(3, HINGED), shifted_origin(3))
     failed = failures(q)
-    assert 'int Laplace(u) (x.grad u) = ((n-2)/2) int |grad u|^2' in failed
-    assert 'int u Laplace(u) = -int |grad u|^2' not in failed
+    assert failed[:3] == [
+        'int Laplace(u) (x.grad u) = ((n-2)/2) int |grad u|^2',
+        'sum_i int (Laplace(x_i u))^2 = int |x|^2 (Laplace u)^2 + 2n int |grad u|^2',
+        'int Laplace(u) Laplace(|x|^2 u) = int |x|^2 (Laplace u)^2 - 4 int |grad u|^2']
+    assert all(name.startswith('int (') or name.startswith('int |') for name in failed[3:])
+    assert len(failed) == 7

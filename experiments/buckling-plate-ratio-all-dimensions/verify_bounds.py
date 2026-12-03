@@ -123,10 +123,10 @@ def dimension_row(n, digits=6):
     printed = rb.HILE_YEH_PRINTED_PLATE.get(n)
     if printed is not None:
         checks.append(('plate below the printed value of Hile and Yeh', rational < Fraction(printed)))
-    row = '%5d | %s | %s | %s | %s | %s' % (
+    row = '%5d | %s | %s | %s | %s | %s | %s' % (
         n, rb.round_up(hy_buckling), rb.round_up(1 + high),
         rb.round_up(rb.hile_yeh_plate_root_below(n, digits) + step), rb.round_up(rational),
-        rb.round_up(rb.plate_bound(n, best)))
+        rb.round_up(rb.plate_bound(n, best)), rb.round_up(best))
     return checks, row
 
 
@@ -147,7 +147,7 @@ def main(argv):
         failed = failures(q)
         bad.extend('dimension %d: %s' % (n, name) for name in failed)
         print('dimension %d: %d integral identities checked on an explicit function' % (n, len(identities(q)) + 1))
-    print('    n | Hile-Yeh  | buckling | Hile-Yeh  | plate    | plate, best Y')
+    print('    n | Hile-Yeh  | buckling | Hile-Yeh  | plate    | plate, best Y | best Y')
     for n in list(range(2, largest + 1)) + [k for k in (100, 1000) if k > largest]:
         checks, row = dimension_row(n)
         record('dimension %d' % n, checks)
@@ -156,7 +156,7 @@ def main(argv):
         for line in bad:
             print('FAILED', line)
         return 1
-    print('every check holds; each number is rounded up to six decimals')
+    print('every check holds; each bound is rounded up to six decimals, and best Y is exact')
     return 0
 
 

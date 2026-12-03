@@ -16,11 +16,13 @@ the proof.
 
 **Theorem 3 (comparison).** For every n ≥ 2 both bounds are smaller than the bounds of Hile and
 Yeh (1984): (n² + 8n + 20)/(n + 2)² for the buckling problem, and for the plate the root larger
-than 1 of (x − 1)³ = 512x/(n²(n + 2)).
+than 1 of (x − 1)³ = 512x/(n²(n + 2)). The cubic is the form in which Ashbaugh's survey
+(arXiv:math/0008087) states the plate bound of Hile and Yeh; see `literature-notes.md`.
 
 Status: the proofs are below. Lean 4 checks their algebraic half, and a script checks the
-integral identities on explicit functions in exact arithmetic. The results are not peer reviewed,
-and no person has checked the proofs.
+integral identities on explicit functions in exact arithmetic. Two other language models
+refereed the proofs and found no gap; see "Checks by other models". The results are not peer
+reviewed, and no person has checked the proofs.
 
 | n | Hile–Yeh, buckling | Theorem 1 | ball | Hile–Yeh, plate | Theorem 2 | Theorem 2, best Y | ball |
 | ---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -36,11 +38,11 @@ and no person has checked the proofs.
 | 100 | 1.039985 | 1.039350 |  | 1.081579 | 1.080396 | 1.080388 |  |
 | 1000 | 1.004000 | 1.003994 |  | 1.008016 | 1.008004 | 1.008004 |  |
 
-The bounds are rounded up to six decimals; they are the output of `verify_bounds.py`. "Best Y"
-is explained after Lemma 5. The columns "ball" are floating point values of the ratio for the
-ball, from `ball_check.py`. The ball does not give the largest ratio in either
-problem (Dai, Sun, Zhang, arXiv:2611.13018 and arXiv:2611.17606), so the best constants are larger
-than the values for the ball.
+The bounds are rounded up to six decimals; they are the output of `verify_bounds.py`, which also
+prints each Y. "Best Y" is explained after Lemma 5. The columns "ball" are floating point values
+of the ratio for the ball, from `ball_check.py`. The ball does not give the largest ratio in
+either problem (Dai, Sun, Zhang, arXiv:2611.13018 and arXiv:2611.17606), so the best constants
+are larger than the values for the ball.
 
 In the plane the bounds 1.982 and 5.002 of
 [`../buckling-plate-eigenvalue-ratio-bounds`](../buckling-plate-eigenvalue-ratio-bounds/README.md)
@@ -57,7 +59,9 @@ python3 verify_bounds.py
 ```
 
 The script needs only the Python standard library and takes about ten seconds. It also runs
-under `python -O`. Expected output:
+under `python -O`. `python3 independent_check.py` is a second check, written by another model
+from this file alone; it compares its own numbers with the table below. Expected output of
+`verify_bounds.py`:
 
 ```
 algebra: 15 polynomial identities checked
@@ -66,19 +70,19 @@ dimension 2: 19 integral identities checked on an explicit function
 dimension 3: 21 integral identities checked on an explicit function
 dimension 4: 23 integral identities checked on an explicit function
 dimension 5: 25 integral identities checked on an explicit function
-    n | Hile-Yeh  | buckling | Hile-Yeh  | plate    | plate, best Y
-    2 | 2.500000 | 2.125000 | 7.102749 | 5.654546 | 5.640119
-    3 | 2.120000 | 1.872879 | 4.791879 | 3.990655 | 3.987621
-    4 | 1.888889 | 1.714532 | 3.703040 | 3.194286 | 3.193045
-    5 | 1.734694 | 1.605308 | 3.081222 | 2.729730 | 2.728949
-    6 | 1.625000 | 1.525256 | 2.683402 | 2.426184 | 2.425583
-    7 | 1.543210 | 1.464002 | 2.408913 | 2.212632 | 2.212132
-    8 | 1.480000 | 1.415596 | 2.209008 | 2.054366 | 2.053936
-    9 | 1.429753 | 1.376364 | 2.057394 | 1.932451 | 1.932075
-   10 | 1.388889 | 1.343919 | 1.938717 | 1.835691 | 1.835360
-  100 | 1.039985 | 1.039350 | 1.081579 | 1.080396 | 1.080388
- 1000 | 1.004000 | 1.003994 | 1.008016 | 1.008004 | 1.008004
-every check holds; each number is rounded up to six decimals
+    n | Hile-Yeh  | buckling | Hile-Yeh  | plate    | plate, best Y | best Y
+    2 | 2.500000 | 2.125000 | 7.102749 | 5.654546 | 5.640119 | 1.724094
+    3 | 2.120000 | 1.872879 | 4.791879 | 3.990655 | 3.987621 | 3.347145
+    4 | 1.888889 | 1.714532 | 3.703040 | 3.194286 | 3.193045 | 5.471846
+    5 | 1.734694 | 1.605308 | 3.081222 | 2.729730 | 2.728949 | 8.097408
+    6 | 1.625000 | 1.525256 | 2.683402 | 2.426184 | 2.425583 | 11.223479
+    7 | 1.543210 | 1.464002 | 2.408913 | 2.212632 | 2.212132 | 14.849875
+    8 | 1.480000 | 1.415596 | 2.209008 | 2.054366 | 2.053936 | 18.976490
+    9 | 1.429753 | 1.376364 | 2.057394 | 1.932451 | 1.932075 | 23.603263
+   10 | 1.388889 | 1.343919 | 1.938717 | 1.835691 | 1.835360 | 28.730150
+  100 | 1.039985 | 1.039350 | 1.081579 | 1.080396 | 1.080388 | 2537.693589
+ 1000 | 1.004000 | 1.003994 | 1.008016 | 1.008004 | 1.008004 | 250377.377101
+every check holds; each bound is rounded up to six decimals, and best Y is exact
 ```
 
 The Lean file is `TruthMines/BucklingPlateRatio/AllDimensions.lean`. Build it from the root of
@@ -333,8 +337,8 @@ a = n − 2,
 
 which is positive for a ≥ 0. ∎
 
-This Y is not the best one. With the best Y of the table the bound is smaller by 0.0145 for
-n = 2, by 0.0031 for n = 3 and by 0.0004 for n = 10.
+This Y is not the best one. With the best Y of the table the bound is smaller by 0.01442 for
+n = 2, by 0.00303 for n = 3 and by 0.00033 for n = 10 (differences cut after five decimals).
 
 ### Proof of Theorem 3
 
@@ -342,9 +346,10 @@ Buckling. The bound of Hile and Yeh is 1 + 4(n + 4)/(n + 2)². The bound of Theo
 exactly when (n + 4)(n + 2) < s² = n² + 2n + 8 + 4√(2n(n + 2)), that is, when
 n < √(2n(n + 2)). This holds for every n > 0.
 
-Plate. Let H be the root larger than 1 of (x − 1)³ = 512x/(n²(n + 2)). The function
-(x − 1)³ n²(n + 2) − 512x is negative at x = 1 and convex for x ≥ 1, so a number x > 1 is smaller
-than H exactly when this function is negative at x. For x = 1 + 64(n + 2)/E with
+Plate. The function (x − 1)³ n²(n + 2) − 512x is negative at x = 1, convex for x ≥ 1 and
+positive for large x. So it has exactly one zero H larger than 1, the root of
+(x − 1)³ = 512x/(n²(n + 2)), and a number x > 1 is smaller than H exactly when this function is
+negative at x. For x = 1 + 64(n + 2)/E with
 E = 8n² + 12n − 1 this means 512 n² (n + 2)⁴ < E² (E + 64(n + 2)). With a = n − 2,
 
     E² (E + 64(n + 2)) − 512 n² (n + 2)⁴
@@ -372,11 +377,43 @@ script agree with them.
 
 The Lean theorems take the integrals as real numbers. Their hypotheses are (1) and (2) with
 R ≤ D for the buckling problem, and (3), (4), (5) with R ≤ T for the plate. Lean does not check
-that these hold for an eigenfunction; steps 1 to 4 of the two proofs do.
+that these hold for an eigenfunction; steps 1 to 4 of the two proofs do. `plateBound_lt_hileYeh`
+is stated for every H > 1 that solves the cubic. That exactly one such H exists is in the proof
+of Theorem 3 and not in Lean.
 
 The explicit functions of the script are polynomials on the cube [−1, 1]ⁿ that vanish to second
 order on the boundary, without symmetry, with x measured from a point that is not the centre.
-The same identities fail in the script for a function that vanishes only to first order.
+For a function that vanishes only to first order, (I3), (T2), (T3) and with them the forms (2),
+(4), (5) fail; a test in `test_integral_identities.py` shows this.
+
+## Checks by other models
+
+- GPT (gpt-6.2-sol, reasoning effort high) received this file alone, without the code and the
+  Lean file. It refereed the setting, Lemmas 1 to 6 and the three proofs, and wrote
+  `independent_check.py`. Its report says that every step holds, and that the proofs use no
+  regularity of the boundary, no connectedness, no sign of u and no simplicity of λ₁.
+  `independent_check.py` checks with its own code 34 algebraic identities, the facts for every
+  n ≥ 2, Lemmas 3 and 4 and the forms (2), (4), (5) on polynomials on a box with unequal sides
+  for n = 2, 3, 4 in exact arithmetic, and every number of the table under "Check the bounds".
+  It also draws 20,000 sets of real numbers for each problem and each n = 2, 3, 5 that satisfy
+  the hypotheses of step 5. None exceeds the bounds. A floating point search over such numbers
+  reaches 2.1250000000, 1.8728781598, 1.6053078691 for the buckling problem and 5.6401169380,
+  3.9876204981, 2.7289481238 for the plate. These agree to eight decimals with Theorem 1 and
+  with the last table below. So in floating point the bounds are the most that the hypotheses
+  of step 5 give in these dimensions.
+- Gemini (Gemini 4 Neon, Medium) read this file, the Lean file, the notes and the scripts, and
+  ran nothing. Its report says that every step holds, and that the hypotheses of
+  `buckling_ratio_bound`, `plate_ratio_bound_of_disc` and `plate_ratio_bound` equal (1) to (5)
+  coefficient by coefficient.
+
+Both read the first committed state of this directory. They asked for corrections of wording,
+which are made: the differences after Lemma 6 were rounded up, the last table did not say which
+Y it uses, the conclusions from the semidefinite program were too strong, Theorem 3 did not name
+the source of the cubic, the sentence on functions that vanish to first order pointed at no
+check, and the notes said that our proof rotates the axes. After their reports we also added the
+column "best Y" to the output of `verify_bounds.py`, changed three lines of
+`independent_check.py` so that it reads and checks that column, and added the two Lean
+statements for dimension three. These changes were not sent back to the two models.
 
 ## What the method can give
 
@@ -386,9 +423,11 @@ These numbers are floating point values, not proved statements.
 proof uses: all integration by parts identities for the integrals of x^α ∂^β u ∂^γ u with
 |α| ≤ 2 and derivatives of order at most 2, the equation tested with Pu for every monomial P of
 degree at most 2, and the positivity of the Gram matrix of all functions x^α ∂^β u with |α| ≤ 1.
-Its value is the largest Rayleigh quotient of the functions xᵢu, divided by λ₁.
+Its value is the largest value that these constraints allow for the quotient of step 3 of the
+proofs, divided by λ₁. That quotient is the sum over i of the numerators of the Rayleigh
+quotients of the functions xᵢu, over the sum of their denominators.
 
-| n | buckling, relaxation | Theorem 1 | plate, relaxation | Theorem 2 with the best Y |
+| n | buckling, relaxation | Theorem 1 | plate, relaxation | Theorem 2, largest Y with nine decimals |
 | ---: | :--- | :--- | :--- | :--- |
 | 2 | 2.125000000 | 2.125000000 | 5.640116937 | 5.640116938 |
 | 3 | 1.872878160 | 1.872878160 | 3.987620442 | 3.987620499 |
@@ -397,10 +436,13 @@ Its value is the largest Rayleigh quotient of the functions xᵢu, divided by λ
 
 One run each, on one machine. The two values differ by at most 6·10⁻⁸. The solver reports
 "Solved" for the buckling problem and for the plate in the plane, and "AlmostSolved" for the plate
-in dimensions 3, 4 and 5. So the
-bounds of this directory are what the trial functions xᵢu give with these constraints, and the
-identities that the proof does not use add nothing. A smaller bound needs other trial functions.
-In the plane the function (|x|² − k)u lowers 2.125 to 1.982 and 5.640 to 5.002; see the
+in dimensions 3, 4 and 5. The last column uses the largest Y with nine decimals that passes the
+test, so it is slightly below the column "best Y" of the first table, which uses six decimals.
+
+In these runs the constraints that the proof does not use did not lower the value. This is
+floating point evidence for dimensions 2 to 5 and not a proof. It says nothing about constraints
+outside the list, such as weights of higher degree, or about other trial functions. In the plane
+the additional trial function (|x|² − k)u lowers 2.125 to 1.982 and 5.640 to 5.002; see the
 directory named above. We did not try it in higher dimensions.
 
 `ball_check.py` computes the integrals of the proof for the first eigenfunction of the unit ball.
@@ -409,8 +451,10 @@ point,
 
     ratio of the ball ≤ Rayleigh quotient of the functions xᵢu, divided by λ₁ ≤ bound.
 
-For n = 3 the three numbers are 1.645184, 1.661063, 1.872878 for the buckling problem and 3.238937, 3.281560, 3.987621 for the
-plate.
+On the ball the n functions xᵢu have the same Rayleigh quotient.
+
+For n = 3 the three numbers are 1.645184, 1.661063, 1.872878 for the buckling problem and
+3.238937, 3.281560, 3.987621 for the plate.
 
 We do not know how far the bounds are from the best constants.
 
@@ -419,6 +463,7 @@ We do not know how far the bounds are from the best constants.
 | File | Content |
 | :--- | :--- |
 | `verify_bounds.py` | The check. Standard library only. |
+| `independent_check.py` | The second check, written by GPT from this file alone. Standard library only. It reads the table of this file. |
 | `ratio_bounds.py` | The bounds, the test of step 5 (d), and exact comparisons with Hile and Yeh. |
 | `integral_identities.py` | Lemmas 3 and 4 and the forms (2), (4), (5), each side computed for an explicit function. |
 | `product_functions.py` | Exact derivatives and integrals of sums of products of polynomials in one variable. |
