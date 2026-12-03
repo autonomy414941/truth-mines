@@ -793,6 +793,27 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "planar-continuum-disk-percolation": {
+        "checked_results": [
+          {
+            "case": "planar-continuum-disk-percolation",
+            "check": "certificate:experiments/continuum-disk-percolation/verify.cpp@2bbd3d0fd684a945dd275ee74af41eea1cd2c49f#84fba6235a9ebc69709ea50fbe03712fc0592cd85e5ba19c5003af68a5f78e75",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "planar-continuum-disk-percolation:upper-9/4",
+            "locator": "Opening Theorem block (line 5), certified by verify.cpp and independent/verify.py",
+            "quantity": "critical intensity lambda_c of the planar Poisson Gilbert disk graph at connection distance 1",
+            "quote": "**Theorem.** \\(\\lambda_c<9/4\\). Equivalently, for intersecting grains of radius one, the critical intensity is less than \\(9/16\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/2bbd3d0fd684a945dd275ee74af41eea1cd2c49f/experiments/continuum-disk-percolation/README.md",
+            "type": "result",
+            "value": "9/4"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "planar-dirichlet-eigenvalue-ratios:lambda3-over-lambda1": {
         "checked_results": [
           {
@@ -1000,7 +1021,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-03T18:18:07Z",
+  "generated_at": "2026-12-03T19:29:08Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -5808,16 +5829,16 @@
       "active": 1121,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 202,
+      "ours": 203,
       "quiet": 3538
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 538,
+    "curated": 539,
     "curated_status": {
-      "bounded": 147,
+      "bounded": 148,
       "claimed": 88,
       "open": 228,
       "settled": 75
@@ -5825,14 +5846,14 @@
     "drift": {
       "current": 1077,
       "moved": 397,
-      "unchecked": 3431
+      "unchecked": 3432
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 538,
+      "curated": 539,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -5841,20 +5862,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 228,
+      "truth_mines": 229,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4905,
+    "problems": 4906,
     "status": {
-      "bounded": 148,
+      "bounded": 149,
       "claimed": 195,
       "open": 3575,
       "settled": 987
     },
     "tier": {
       "catalog": 4367,
-      "frontier": 286,
+      "frontier": 287,
       "landmark": 209,
       "millennium": 6,
       "watch": 37
@@ -5863,7 +5884,7 @@
     "truth_mines_questions": 174,
     "truth_mines_settled": 120,
     "verification": {
-      "certificate": 101,
+      "certificate": 102,
       "lean": 447,
       "none": 3460,
       "paper": 885,
