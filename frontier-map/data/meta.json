@@ -221,8 +221,8 @@
       "url": "https://github.com/lefttosolve2/open-math-agents"
     }
   ],
-  "generated_at": "2026-12-03T06:08:49Z",
-  "mode": "ours-only",
+  "generated_at": "2026-12-03T07:10:18Z",
+  "mode": "drift-only",
   "recall": {
     "cases": [
       {
@@ -4951,25 +4951,31 @@
       },
       "drift_arxiv": {
         "backend": "datacite",
-        "checked_at": "2026-12-02",
+        "checked_at": "2026-12-03",
+        "detail": "",
+        "status": "ok"
+      },
+      "drift_fc_prs": {
+        "backend": "github_graphql",
+        "checked_at": "2026-12-03",
         "detail": "",
         "status": "ok"
       },
       "drift_hexagon": {
         "backend": "hexagon",
-        "checked_at": "2026-12-02",
-        "detail": "",
-        "status": "ok"
+        "checked_at": "2026-12-03",
+        "detail": "HexagonMath HTTP 400",
+        "status": "degraded"
       },
       "drift_openalex": {
         "backend": "crossref",
-        "checked_at": "2026-12-02",
-        "detail": "Fallback backend active (crossref)",
+        "checked_at": "2026-12-03",
+        "detail": "OpenAlex HTTP 429",
         "status": "fallback"
       },
       "drift_zenodo": {
         "backend": "zenodo",
-        "checked_at": "2026-12-02",
+        "checked_at": "2026-12-03",
         "detail": "",
         "status": "ok"
       },
@@ -4999,44 +5005,43 @@
       }
     },
     "venue_health_summary": {
-      "degraded": 0,
+      "degraded": 1,
       "fallback": 1,
       "ok": 9
     }
   },
   "totals": {
     "attention": {
-      "active": 956,
-      "crowded": 30,
+      "active": 980,
+      "crowded": 31,
       "dead_end": 2,
-      "ours": 196,
-      "quiet": 3585
+      "ours": 197,
+      "quiet": 3575
     },
     "coverage_tier": {
-      "high": 14,
-      "low": 1,
-      "medium": 15
+      "high": 18,
+      "medium": 12
     },
-    "curated": 200,
+    "curated": 239,
     "curated_status": {
-      "bounded": 80,
-      "claimed": 17,
-      "open": 79,
+      "bounded": 92,
+      "claimed": 19,
+      "open": 104,
       "settled": 24
     },
     "drift": {
-      "current": 1021,
-      "moved": 93,
-      "unchecked": 3655
+      "current": 1075,
+      "moved": 120,
+      "unchecked": 3590
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 700,
-      "curated": 200,
+      "curated": 239,
       "erdos": 116,
-      "formal_conjectures": 1873,
+      "formal_conjectures": 1870,
       "github": 10,
       "hexagon": 100,
       "mathoverflow": 411,
@@ -5047,17 +5052,17 @@
       "wikipedia": 381
     },
     "own_mentions": 1506,
-    "problems": 4769,
+    "problems": 4785,
     "status": {
-      "bounded": 82,
-      "claimed": 147,
-      "open": 3584,
+      "bounded": 94,
+      "claimed": 149,
+      "open": 3586,
       "settled": 956
     },
     "tier": {
-      "catalog": 4569,
+      "catalog": 4546,
       "frontier": 113,
-      "landmark": 46,
+      "landmark": 85,
       "millennium": 6,
       "watch": 35
     },
@@ -5065,11 +5070,11 @@
     "truth_mines_questions": 174,
     "truth_mines_settled": 120,
     "verification": {
-      "certificate": 76,
-      "lean": 409,
-      "none": 3641,
-      "paper": 632,
-      "unverified": 11
+      "certificate": 79,
+      "lean": 419,
+      "none": 3618,
+      "paper": 657,
+      "unverified": 12
     }
   }
 }
