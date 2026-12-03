@@ -1,105 +1,15 @@
-"""Certificates that the relaxed system of moment_model.py has no solution on a cell.
+"""Search for the certificates that exact_check.py checks.
 
-A certificate at one point (x, t) is a set of multipliers: a symmetric matrix Z_k for every
-positive semidefinite block G_k(v), a number nu_j >= 0 for every inequality a_j(v) >= 0 and a
-number mu_l for every equation e_l(v) = 0, such that
-
-    sum_k <Z_k, G_k(v)> + sum_j nu_j a_j(v) + sum_l mu_l e_l(v)  =  -kappa     for all v,
-
-with every Z_k positive definite and kappa > 0.  The left side is nonnegative at a solution, so
-there is none.
-
-Every coefficient of the system is affine in x when t is affine in x.  A pair of certificates,
-one at each end of an interval of x, that share the multipliers of the x-dependent constraints
-(moment_model.SHARED_INEQUALITIES and SHARED_GRAM_ENTRIES) therefore proves the same for every x
-of the interval: with the multipliers interpolated linearly, the left side is affine in x.
-
-check_pair works in exact rational arithmetic and decides.  find_pair uses a floating point
-solver and proposes; nothing it returns is trusted.
+Finder.solve asks a floating point solver for multipliers with a margin of positive
+definiteness, Finder.exact rounds them to fractions and repairs the rounding error exactly, and
+Finder.certify returns the pair only if exact_check.check_pair accepts it.
 """
 from fractions import Fraction as Fr
 
-from moment_model import (INEQUALITIES, ONE, SHARED_GRAM_ENTRIES, SHARED_INEQUALITIES, VECTORS,
-                          Model)
+from exact_check import check_pair, combination
+from moment_model import INEQUALITIES, ONE, SHARED_GRAM_ENTRIES, SHARED_INEQUALITIES, VECTORS
 
 BLOCK_SIZES = (len(VECTORS), 3, 2)
-
-
-# ---------------------------------------------------------------------------------------------
-# exact side
-def is_positive_definite(rows):
-    """Exact test by elimination without pivoting: every pivot must be positive."""
-    a = [list(r) for r in rows]
-    n = len(a)
-    for k in range(n):
-        if a[k][k] <= 0:
-            return False
-        for i in range(k + 1, n):
-            if a[i][k] != 0:
-                f = a[i][k] / a[k][k]
-                for j in range(k, n):
-                    a[i][j] -= f * a[k][j]
-    return True
-
-
-def combination(system, cert):
-    """The affine form  sum <Z_k, G_k> + sum nu_j a_j + sum mu_l e_l  as a dict."""
-    psd, eq, ineq = system
-    out = {}
-
-    def accumulate(weight, form):
-        if weight != 0:
-            for key, coef in form.items():
-                out[key] = out.get(key, 0) + weight * coef
-
-    for block, z in zip(psd, cert['Z']):
-        n = len(block)
-        for i in range(n):
-            for j in range(n):
-                accumulate(z[i][j], block[i][j])
-    for name, form in ineq.items():
-        accumulate(cert['nu'][name], form)
-    for form, mu in zip(eq, cert['mu']):
-        accumulate(mu, form)
-    return out
-
-
-def check_point(system, cert):
-    """Return kappa > 0 if cert is a certificate for the system, else raise AssertionError."""
-    psd, eq, ineq = system
-    assert len(cert['Z']) == len(psd) and len(cert['mu']) == len(eq)
-    assert set(cert['nu']) == set(ineq)
-    for block, z in zip(psd, cert['Z']):
-        n = len(block)
-        assert len(z) == n and all(len(row) == n for row in z)
-        assert all(z[i][j] == z[j][i] for i in range(n) for j in range(i)), 'Z not symmetric'
-        assert is_positive_definite(z), 'Z not positive definite'
-    assert all(v >= 0 for v in cert['nu'].values()), 'negative multiplier'
-    total = combination(system, cert)
-    assert all(v == 0 for k, v in total.items() if k != ONE), 'the combination depends on v'
-    kappa = -total.get(ONE, 0)
-    assert kappa > 0, 'the constant is not negative'
-    return kappa
-
-
-def check_pair(model, al, bb, x_lo, x_hi, t_lo, t_hi, cell, pair):
-    """Exact check that the pair proves: no set with lambda2/lambda1 = x in [x_lo, x_hi],
-    lambda3/lambda1 >= t(x) (t affine with t(x_lo) = t_lo, t(x_hi) = t_hi) has (p, m, c) in the
-    cell.  Returns (kappa_lo, kappa_hi)."""
-    p_lo, p_hi, m_lo, m_hi, c_lo, c_hi = cell
-    assert x_lo <= x_hi
-    # the relaxations of the squares need t - x >= 0 and t - 1 >= 0 on the whole interval
-    assert t_lo > x_lo > 1 and t_hi > x_hi
-    assert al[0] > 0 and al[1] >= 0 and bb[0] > 0 and bb[1] >= 0
-    assert m_lo <= m_hi and c_lo <= c_hi and (p_hi is None or p_lo <= p_hi)
-    lo, hi = pair
-    for name in SHARED_INEQUALITIES:
-        assert lo['nu'][name] == hi['nu'][name], 'shared multiplier differs'
-    for i, j in SHARED_GRAM_ENTRIES:
-        assert lo['Z'][0][i][j] == hi['Z'][0][i][j], 'shared entry differs'
-    k_lo = check_point(model.system(al, bb, x_lo, t_lo, cell), lo)
-    k_hi = check_point(model.system(al, bb, x_hi, t_hi, cell), hi)
-    return k_lo, k_hi
 
 
 def pivots(model):
@@ -133,8 +43,6 @@ def repair(system, cert, piv):
             z[j][i] -= delta
 
 
-# ---------------------------------------------------------------------------------------------
-# floating point side
 def _svec_index(n):
     return [(i, j) for j in range(n) for i in range(j + 1)]
 
