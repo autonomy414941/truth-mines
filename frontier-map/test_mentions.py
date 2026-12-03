@@ -705,6 +705,8 @@ class TargetEnrichmentTests(unittest.TestCase):
         sample_yaml = """
 - number: "1"
   prize: "$500"
+  formal_status:
+    state: "Lean"
   status:
     state: "disproved (Lean)"
     last_update: "2026-09-03"
@@ -765,8 +767,18 @@ class TargetEnrichmentTests(unittest.TestCase):
     state: "yes"
 
 - number: "321"
+  formal_status:
+    state: "Lean"
   status:
     state: "solved (Lean)"
+  formalized:
+    state: "yes"
+
+- number: "200"
+  formal_status:
+    state: "Lean"
+  status:
+    state: "proved (Lean)"
   formalized:
     state: "yes"
 
@@ -778,6 +790,43 @@ class TargetEnrichmentTests(unittest.TestCase):
   forum:
     proof_claims: 1
 
+- number: "1021"
+  formal_status:
+    state: "Lean"
+  status:
+    state: "falsifiable (Lean)"
+  formalized:
+    state: "yes"
+
+- number: "1022"
+  status:
+    state: "decidable (Lean)"
+  formalized:
+    state: "yes"
+
+- number: "1023"
+  formal_status:
+    state: "Lean"
+  status:
+    state: "open"
+  formalized:
+    state: "yes"
+
+- number: "1024"
+  status: "open"
+  formal_status: "Lean"
+  formalized: "yes"
+
+- number: "1025"
+  formal_status:
+    state: "unformalized"
+  status:
+    state: "open"
+  formalized:
+    state: "yes"
+  forum:
+    proof_claims: 0
+
 - number: "5"
   status:
     state: "open"
@@ -785,22 +834,39 @@ class TargetEnrichmentTests(unittest.TestCase):
     state: "no"
 """
         parsed = parse_erdos_problems_yaml(sample_yaml)
-        self.assertEqual(set(parsed), {"1", "3", "4", "601", "623", "1168", "857", "321", "1020", "5"})
+        self.assertEqual(
+            set(parsed),
+            {
+                "1", "3", "4", "601", "623", "1168", "857", "321", "200",
+                "1020", "1021", "1022", "1023", "1024", "1025", "5",
+            },
+        )
         self.assertEqual(parsed["1"]["status"], "disproved (Lean)")
+        self.assertEqual(parsed["1"]["formal_status"], "Lean")
         self.assertEqual(parsed["1"]["formalized"], "yes")
         self.assertEqual(parsed["1"]["proof_claims"], 4)
+        self.assertEqual(parsed["3"]["formal_status"], "Lean")
         self.assertEqual(parsed["4"]["proof_claims"], 3)
+        self.assertEqual(parsed["1023"]["formal_status"], "Lean")
+        self.assertEqual(parsed["1024"]["formal_status"], "Lean")
+        self.assertEqual(parsed["1025"]["formal_status"], "unformalized")
         self.assertEqual(parsed["5"]["formalized"], "no")
 
         self.assertEqual(erdos_problem_status(parsed["1"]), "solved")
-        self.assertEqual(erdos_problem_status(parsed["3"]), "")
+        self.assertEqual(erdos_problem_status(parsed["3"]), "claimed")
         self.assertEqual(erdos_problem_status(parsed["4"]), "claimed")
         self.assertEqual(erdos_problem_status(parsed["601"]), "solved")
         self.assertEqual(erdos_problem_status(parsed["623"]), "solved")
         self.assertEqual(erdos_problem_status(parsed["1168"]), "solved")
         self.assertEqual(erdos_problem_status(parsed["857"]), "solved")
         self.assertEqual(erdos_problem_status(parsed["321"]), "solved")
+        self.assertEqual(erdos_problem_status(parsed["200"]), "solved")
         self.assertEqual(erdos_problem_status(parsed["1020"]), "claimed")
+        self.assertEqual(erdos_problem_status(parsed["1021"]), "claimed")
+        self.assertEqual(erdos_problem_status(parsed["1022"]), "claimed")
+        self.assertEqual(erdos_problem_status(parsed["1023"]), "claimed")
+        self.assertEqual(erdos_problem_status(parsed["1024"]), "claimed")
+        self.assertEqual(erdos_problem_status(parsed["1025"]), "")
         self.assertEqual(erdos_problem_status(parsed["5"]), "")
 
     def test_load_erdos_problem_statuses_caches_and_falls_back_on_network_failure(self):

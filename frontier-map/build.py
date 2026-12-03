@@ -874,7 +874,7 @@ def _unquote_yaml_scalar(raw):
 
 
 def parse_erdos_problems_yaml(yaml_text):
-    """Parse teorth/erdosproblems data/problems.yaml with stdlib into {number: {number, status, formalized, proof_claims}}."""
+    """Parse teorth/erdosproblems data/problems.yaml with stdlib into {number: {number, status, formal_status, formalized, proof_claims}}."""
     entries = {}
     current = None
     field_indent = None
@@ -891,7 +891,13 @@ def parse_erdos_problems_yaml(yaml_text):
         if m_num:
             num = _unquote_yaml_scalar(m_num.group(1))
             if num:
-                current = {"number": num, "status": "", "formalized": "", "proof_claims": 0}
+                current = {
+                    "number": num,
+                    "status": "",
+                    "formal_status": "",
+                    "formalized": "",
+                    "proof_claims": 0,
+                }
                 entries[num] = current
             else:
                 current = None
@@ -924,6 +930,8 @@ def parse_erdos_problems_yaml(yaml_text):
                     sub_indent = None
                     if key == "status":
                         current["status"] = val
+                    elif key == "formal_status":
+                        current["formal_status"] = val
                     elif key == "formalized":
                         current["formalized"] = val
             else:
@@ -944,6 +952,8 @@ def parse_erdos_problems_yaml(yaml_text):
             val = _unquote_yaml_scalar(m_kv.group(2) or "")
             if section == "status" and key == "state":
                 current["status"] = val
+            elif section == "formal_status" and key == "state":
+                current["formal_status"] = val
             elif section == "formalized" and key == "state":
                 current["formalized"] = val
             elif section == "forum" and key == "proof_claims":
@@ -962,6 +972,9 @@ def erdos_problem_status(entry):
     state = str(entry.get("status") or "").strip().lower()
     if any(state.startswith(prefix) for prefix in ERDOS_SETTLED_PREFIXES):
         return "solved"
+    formal_state = str(entry.get("formal_status") or "").strip().lower()
+    if formal_state == "lean" or "(lean)" in state:
+        return "claimed"
     try:
         proof_claims = int(entry.get("proof_claims") or 0)
     except (TypeError, ValueError):
