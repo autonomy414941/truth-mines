@@ -221,7 +221,7 @@
       "url": "https://github.com/lefttosolve2/open-math-agents"
     }
   ],
-  "generated_at": "2026-12-03T09:29:09Z",
+  "generated_at": "2026-12-03T10:00:29Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -5018,68 +5018,68 @@
   },
   "totals": {
     "attention": {
-      "active": 978,
-      "crowded": 33,
+      "active": 1096,
+      "crowded": 41,
       "dead_end": 2,
       "ours": 197,
-      "quiet": 3575
+      "quiet": 3560
     },
     "coverage_tier": {
-      "high": 18,
-      "medium": 12
+      "high": 21,
+      "medium": 9
     },
-    "curated": 239,
+    "curated": 529,
     "curated_status": {
-      "bounded": 92,
-      "claimed": 19,
-      "open": 104,
-      "settled": 24
+      "bounded": 135,
+      "claimed": 66,
+      "open": 253,
+      "settled": 75
     },
     "drift": {
-      "current": 1070,
-      "moved": 125,
-      "unchecked": 3590
+      "current": 1097,
+      "moved": 120,
+      "unchecked": 3679
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
-      "arxiv": 700,
-      "curated": 239,
+      "arxiv": 699,
+      "curated": 529,
       "erdos": 116,
-      "formal_conjectures": 1870,
+      "formal_conjectures": 1857,
       "github": 10,
       "hexagon": 100,
       "mathoverflow": 411,
       "mathse": 448,
-      "oma": 2339,
-      "opg": 315,
-      "truth_mines": 218,
-      "wikipedia": 381
+      "oma": 2327,
+      "opg": 310,
+      "truth_mines": 219,
+      "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4785,
+    "problems": 4896,
     "status": {
-      "bounded": 94,
-      "claimed": 149,
-      "open": 3586,
-      "settled": 956
+      "bounded": 136,
+      "claimed": 173,
+      "open": 3600,
+      "settled": 987
     },
     "tier": {
-      "catalog": 4546,
-      "frontier": 113,
-      "landmark": 85,
+      "catalog": 4367,
+      "frontier": 279,
+      "landmark": 207,
       "millennium": 6,
-      "watch": 35
+      "watch": 37
     },
     "truth_mines_open": 54,
     "truth_mines_questions": 174,
     "truth_mines_settled": 120,
     "verification": {
-      "certificate": 78,
-      "lean": 420,
-      "none": 3618,
-      "paper": 657,
+      "certificate": 95,
+      "lean": 437,
+      "none": 3460,
+      "paper": 892,
       "unverified": 12
     }
   }
