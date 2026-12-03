@@ -1,0 +1,1100 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Hz}{H^1_0(\Omega)}
+\newcommand{\Wz}{W^{1,1}_0(\Omega)}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+\newcommand{\lo}{\mathrm{lo}}
+\newcommand{\hi}{\mathrm{hi}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cG}{\mathfrak{G}}
+\newcommand{\cN}{\mathfrak{N}}
+\newcommand{\cD}{\mathfrak{D}}
+\newcommand{\cS}{\mathcal{S}}
+\DeclareMathOperator{\tr}{tr}
+
+\title{Improved Upper Bounds for the Eigenvalue Ratios $\lambda_3/\lambda_1$ and $(\lambda_2+\lambda_3)/\lambda_1$ of the Planar Dirichlet Laplacian}
+
+\author{Toru Tanaka\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $0 < \lambda_1 < \lambda_2 \le \lambda_3 \le \cdots$ be the eigenvalues of the Dirichlet Laplacian on a bounded domain $\Omega \subset \R^2$.
+We prove that $\lambda_3/\lambda_1 \le 3775663/1024000 < 3.6872$ and $(\lambda_2+\lambda_3)/\lambda_1 \le 5400747/1024000 < 5.2742$ for every such $\Omega$.
+The best previously published bounds that we found are $3.83103$ (Ashbaugh and Benguria, 1996) and $5.3507$ (Chen and Zheng, 2011); the largest known values are $35/11 \approx 3.1818$, attained by a rectangle, and about $5.0775$, attained by the disk.
+After the normalisation $\lambda_1 = 1$, integration by parts against the first two eigenfunctions $u_1, u_2$ and a power $u_1^\beta$ yields exact affine relations among $29$ integrals, and three Rayleigh--Ritz trial functions turn the hypothesis $\lambda_3 \ge t$ into a system of semidefinite and linear constraints that is nonconvex only through three scalar parameters $(p, m, c) \in [0, \infty) \times [0, 1]^2$.
+We split this parameter domain into bounded cells and an unbounded tail cell and exhibit, for each cell, an exact rational Farkas-type certificate that the relaxed system is infeasible.
+Two certificates at the ends of an interval of $x = \lambda_2/\lambda_1$ that share their multipliers on every constraint depending on $x$ certify an affine bound $t(x)$ on the whole interval.
+In all, $360$ certificate pairs on $13$ intervals cover $1.512 \le x \le 2.539$; Yang's inequality and the Ashbaugh--Benguria theorem $\lambda_2/\lambda_1 \le j_{1,1}^2/j_{0,1}^2$ cover the remaining values of $x$.
+Two independent verifiers, which use only the Python standard library, check all certificates in exact rational arithmetic in about three seconds each.
+If the reciprocal-gap inequality announced by Li, Tang and Zhang in a 2026 preprint is used as well, the bound for the sum drops to $1345251/256000 < 5.2549$.
+\end{abstract}
+
+\section{Introduction and main results}
+\label{sec:intro}
+
+Let $\Omega \subset \R^2$ be a bounded domain, that is, a bounded connected open set, and let
+\[
+0 < \lambda_1(\Omega) < \lambda_2(\Omega) \le \lambda_3(\Omega) \le \cdots
+\]
+be the eigenvalues of the Dirichlet Laplacian on $\Omega$, counted with multiplicity.
+Section~\ref{sec:prelim} recalls the weak formulation; no regularity of the boundary is assumed anywhere in this paper.
+The ratios $\lambda_k/\lambda_1$ do not change under dilations and rigid motions of $\Omega$.
+Payne, P\'olya and Weinberger~\cite{payne1956} proved $\lambda_2/\lambda_1 \le 3$ and $(\lambda_2+\lambda_3)/\lambda_1 \le 6$ for every such $\Omega$, and conjectured that $\lambda_2/\lambda_1$ is largest for the disk, where it equals
+\[
+K := j_{1,1}^2/j_{0,1}^2 \approx 2.5387;
+\]
+here $j_{\nu,1}$ is the first positive zero of the Bessel function $J_\nu$.
+Ashbaugh and Benguria proved this conjecture~\cite{ab1992annals,ab1992cmp}.
+For the sum, the constant $6$ was lowered to $3 + \sqrt 7 \approx 5.6458$ by Brands~\cite{brands1964}, to $5.622$ by Hile and Protter~\cite{hile1980}, to $(15 + \sqrt{345})/6 \approx 5.5957$ by Marcellini~\cite{marcellini1980}, to $5.50661$ by Ashbaugh and Benguria~\cite{ab1996} and to $5.3507$ by Chen and Zheng~\cite{chen2011}.
+For the third ratio alone, the best published bound we found is $3.83103$, also from~\cite{ab1996}; see~\cite[(3.44)--(3.45)]{ashbaugh1999} and~\cite{levitin2003}.
+In the other direction, the disk gives $(\lambda_2+\lambda_3)/\lambda_1 = 2K \approx 5.0775$, which Payne, P\'olya and Weinberger conjectured to be the maximum, and a $\sqrt 8 \times \sqrt 3$ rectangle gives $\lambda_3/\lambda_1 = 35/11 \approx 3.1818$~\cite{ashbaugh1999}.
+Table~\ref{tab:history} lists these values; Section~\ref{sec:prior} discusses them in more detail.
+
+\begin{theorem}[Unconditional main theorem]
+\label{thm:main}
+For every bounded domain $\Omega \subset \R^2$,
+\[
+\frac{\lambda_3(\Omega)}{\lambda_1(\Omega)} \le \frac{3775663}{1024000} < 3.6872,
+\qquad
+\frac{\lambda_2(\Omega)+\lambda_3(\Omega)}{\lambda_1(\Omega)} \le \frac{5400747}{1024000} < 5.2742.
+\]
+Both inequalities are in fact strict.
+\end{theorem}
+
+The proof uses exactly two published theorems: the Ashbaugh--Benguria inequality $\lambda_2/\lambda_1 \le K$~\cite{ab1992annals} and Yang's first inequality~\cite{yang1991}, in the form stated by Ashbaugh~\cite[(3.31)]{ashbaugh1999}.
+Everything else is proved below; one step is a finite computation, checked in exact rational arithmetic by two independent programs (Section~\ref{sec:reproducibility}).
+The core of the proof is a bound for $\lambda_3/\lambda_1$ as a function of $x = \lambda_2/\lambda_1$.
+
+\begin{theorem}[Certified curve]
+\label{thm:curve}
+For $k = 1, \dots, 13$ let $x_\lo^{(k)} < x_\hi^{(k)}$ and $t_\lo^{(k)}, t_\hi^{(k)}$ be the rational numbers in row $k$ of Table~\ref{tab:intervals}, and let $t_k$ be the affine function on $[x_\lo^{(k)}, x_\hi^{(k)}]$ with $t_k(x_\lo^{(k)}) = t_\lo^{(k)}$ and $t_k(x_\hi^{(k)}) = t_\hi^{(k)}$.
+If $\Omega \subset \R^2$ is a bounded domain with $x := \lambda_2/\lambda_1 \in [x_\lo^{(k)}, x_\hi^{(k)}]$, then $\lambda_3/\lambda_1 < t_k(x)$.
+\end{theorem}
+
+The thirteen intervals are adjacent and cover $189/125 = 1.512 \le x \le 2539/1000 = 2.539$.
+At $x = 1.6$, $1.8$ and $2.2$ two rows meet with different values of $t$; both bounds hold there.
+By the Ashbaugh--Benguria theorem every bounded domain has $x \le K < 2.539$ (Lemma~\ref{lem:bessel}), and for $x \le 1.512$ Yang's inequality already gives the bounds of Theorem~\ref{thm:main} (Lemma~\ref{lem:yang}).
+
+In July 2026, Li, Tang and Zhang~\cite{li2026} announced a proof of the reciprocal-gap conjecture of Ashbaugh and Benguria.
+For $N = 2$ their Theorem~1.2 states that every bounded domain $\Omega \subset \R^2$ satisfies
+\begin{equation*}
+\frac{\lambda_1}{\lambda_2 - \lambda_1} + \frac{\lambda_1}{\lambda_3 - \lambda_1} \ge \frac{2}{K - 1}. \tag{RG}
+\end{equation*}
+The preprint has not been refereed, and we have not checked its proof.
+
+\begin{corollary}[Conditional on Li, Tang and Zhang~\cite{li2026}]
+\label{cor:rg}
+If \textup{(RG)} holds for every bounded domain $\Omega \subset \R^2$, then every bounded domain $\Omega \subset \R^2$ satisfies
+\[
+\frac{\lambda_2(\Omega)+\lambda_3(\Omega)}{\lambda_1(\Omega)} \le \frac{1345251}{256000} < 5.2549,
+\]
+and the bound for $\lambda_3/\lambda_1$ in Theorem~\ref{thm:main} stays as it is.
+Theorems~\ref{thm:main} and~\ref{thm:curve} do not depend on~\cite{li2026}.
+\end{corollary}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Upper bounds for $(\lambda_2+\lambda_3)/\lambda_1$ and $\lambda_3/\lambda_1$ over bounded planar domains. The value $5.3507$ is quoted from two citing papers~\cite{chengqi2011,wangxia2021}; see Section~\ref{sec:prior}. The last column of the last two rows gives the domain that attains the value.}
+\label{tab:history}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Upper bound & Source \\
+\midrule
+$(\lambda_2+\lambda_3)/\lambda_1$ & $6$ & Payne, P\'olya, Weinberger 1956~\cite{payne1956} \\
+ & $3 + \sqrt 7 \approx 5.6458$ & Brands 1964~\cite{brands1964} \\
+ & $5.622$ & Hile, Protter 1980~\cite{hile1980} \\
+ & $(15 + \sqrt{345})/6 \approx 5.5957$ & Marcellini 1980~\cite{marcellini1980} \\
+ & $5.50661$ & Ashbaugh, Benguria 1996~\cite{ab1996} \\
+ & $5.3507$ & Chen, Zheng 2011~\cite{chen2011} \\
+ & $5400747/1024000 \approx 5.27417$ & Theorem~\ref{thm:main} \\
+ & $1345251/256000 \approx 5.25489$ & Corollary~\ref{cor:rg} (conditional on~\cite{li2026}) \\
+\midrule
+$\lambda_3/\lambda_1$ & $3.83103$ & Ashbaugh, Benguria 1996~\cite{ab1996} \\
+ & $3775663/1024000 \approx 3.68717$ & Theorem~\ref{thm:main} \\
+\midrule
+Largest known values & $2K \approx 5.0775$ for the sum & disk \\
+ & $35/11 \approx 3.1818$ for $\lambda_3/\lambda_1$ & $\sqrt 8 \times \sqrt 3$ rectangle \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Overview of the argument}
+
+Normalise $\lambda_1 = 1$, write $x = \lambda_2$, and assume $\lambda_3 \ge t$ for some $t > x$.
+Let $u_1 \ge 0$ and $u_2$ be normalised eigenfunctions for $\lambda_1$ and $\lambda_2$, and let $f_1$ be the normalised power $u_1^\beta / \|u_1^\beta\|$ for a rational $\beta > 1$.
+Integration by parts expresses all inner products among eleven functions built from $u_1$, $f_1$, $u_2$, two Cartesian coordinates and partial derivatives as affine functions of $29$ unknown integrals (Section~\ref{sec:moments}).
+The Gram matrix of the eleven functions and two auxiliary matrices are positive semidefinite.
+After a choice of coordinates adapted to $u_1$ and $u_2$, the min-max principle applied to three trial functions gives three inequalities (Section~\ref{sec:frame}).
+They are affine in the unknowns except for the squares of three scalar parameters $p, m, c$.
+On a box (cell) of these parameters the squares are bounded by secants, and the resulting system is a semidefinite feasibility problem.
+An exact dual certificate of infeasibility excludes the cell (Section~\ref{sec:certificates}).
+All coefficients of the system are affine in $x$ when $t$ is affine in $x$; two endpoint certificates that share the multipliers of the $x$-dependent constraints therefore exclude the cell for every $x$ of the interval.
+Section~\ref{sec:assembly} assembles the certified intervals with the two cited theorems, Section~\ref{sec:prior} compares the result with earlier work, and Section~\ref{sec:reproducibility} describes the verification.
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+Throughout, $\Omega \subset \R^2$ is a bounded domain, $\ip{\cdot}{\cdot}$ and $\|\cdot\|$ are the inner product and the norm of $L^2(\Omega)$, all functions are real, and $E(\varphi, \psi) := \int_\Omega \nabla\varphi \cdot \nabla\psi$, $E(\varphi) := E(\varphi, \varphi)$.
+The space $\Hz$ is the closure of $C_c^\infty(\Omega)$ in $H^1(\Omega)$, and $\Wz$ is the closure of $C_c^\infty(\Omega)$ in $W^{1,1}(\Omega)$.
+Since $\Omega$ has finite measure, $\Hz \subset \Wz$.
+
+A number $\lambda$ is a Dirichlet eigenvalue with eigenfunction $u \in \Hz \setminus \{0\}$ if $E(u, \varphi) = \lambda \ip{u}{\varphi}$ for every $\varphi \in \Hz$.
+We use the following classical facts; none of them needs any regularity of $\partial\Omega$.
+
+\begin{lemma}[Spectral facts]
+\label{lem:spectral}
+\begin{enumerate}
+\item[(a)] There is an orthonormal basis $(u_k)_{k \ge 1}$ of $L^2(\Omega)$ consisting of eigenfunctions $u_k \in \Hz$ with eigenvalues $0 < \lambda_1 \le \lambda_2 \le \cdots \to \infty$.
+\item[(b)] Since $\Omega$ is connected, $\lambda_1 < \lambda_2$, and $u_1$ can be chosen with $u_1 > 0$ almost everywhere.
+\end{enumerate}
+\end{lemma}
+
+Part~(a) follows from the compactness of the embedding $\Hz \hookrightarrow L^2(\Omega)$ (Rellich's theorem, valid for every bounded open set because $\Hz$ embeds isometrically into $H^1_0$ of a ball) and the spectral theorem for compact self-adjoint operators; part~(b) is the simplicity and positivity of the principal eigenfunction on a connected open set.
+See, for example,~\cite{henrot2006,gilbarg2001,davies1989}.
+We fix $u_1 \ge 0$ with $\|u_1\| = 1$, and we let $u_2$ be any eigenfunction for $\lambda_2$ with $\|u_2\| = 1$; then $\ip{u_1}{u_2} = 0$ because $\lambda_1 < \lambda_2$.
+
+\begin{lemma}[Domination by the free resolvent; boundedness]
+\label{lem:bounded}
+Let $u \in \Hz$ satisfy $E(u, \varphi) = \lambda \ip{u}{\varphi}$ for all $\varphi \in \Hz$, with $\lambda > 0$.
+Let $\psi \in H^1(\R^2)$ be the solution of $(-\Delta + \lambda)\psi = 2\lambda|\tilde u|$ on $\R^2$, where $\tilde u$ is the extension of $u$ by zero.
+Then $|u| \le \psi$ almost everywhere in $\Omega$, and
+\[
+\|u\|_{L^\infty(\Omega)} \le (\lambda/\pi)^{1/2}\, \|u\|.
+\]
+In particular $u_1, u_2 \in \Hz \cap L^\infty(\Omega)$.
+\end{lemma}
+
+\begin{proof}
+Let $\mu := \lambda$ and $G := (\lambda+\mu)|\tilde u| \in L^2(\R^2)$.
+By the Lax--Milgram theorem there is a unique $\psi \in H^1(\R^2)$ with
+\[
+\int_{\R^2} \bigl(\nabla\psi\cdot\nabla w + \mu\,\psi w\bigr) = \int_{\R^2} G w \qquad \text{for all } w \in H^1(\R^2).
+\]
+\emph{Step 1: $\psi \ge 0$.}
+The function $w = \psi_- := \max(-\psi, 0)$ lies in $H^1(\R^2)$ with $\nabla\psi_- = -\mathbf{1}_{\{\psi < 0\}}\nabla\psi$~\cite[Lemma~7.6]{gilbarg2001}.
+With this $w$ the left-hand side equals $-\int|\nabla\psi_-|^2 - \mu\int\psi_-^2 \le 0$ and the right-hand side is $\ge 0$, so $\psi_- = 0$.
+
+\emph{Step 2: $|u| \le \psi$ in $\Omega$.}
+Fix $\varepsilon \in \{1, -1\}$ and put $g := (\varepsilon u - \psi)_+$ on $\Omega$.
+We first show $g \in \Hz$.
+Take $\varphi_k \in C_c^\infty(\Omega)$ with $\varphi_k \to \varepsilon u$ in $H^1(\Omega)$, and put $g_k := (\varphi_k - \psi)_+$.
+Since $\psi \ge 0$, $g_k$ vanishes outside the support of $\varphi_k$; so $g_k \in H^1(\Omega)$ has compact support in $\Omega$, and mollification shows $g_k \in \Hz$.
+Moreover $\|g_k - g\| \le \|\varphi_k - \varepsilon u\| \to 0$ because $|a_+ - b_+| \le |a - b|$, and $\|\nabla g_k\| \le \|\nabla\varphi_k\| + \|\nabla\psi\|$ is bounded.
+A subsequence of $(g_k)$ converges weakly in $H^1(\Omega)$; its limit is $g$, and $\Hz$ is weakly closed, so $g \in \Hz$.
+Its extension $\tilde g$ by zero lies in $H^1(\R^2)$, with $\nabla\tilde g$ the extension of $\nabla g$ by zero.
+Now test the eigenvalue equation, multiplied by $\varepsilon$ and with $\mu\ip{\varepsilon u}{g}$ added on both sides, with $\varphi = g$, and test the equation of $\psi$ with $w = \tilde g$:
+\[
+\int_\Omega \bigl(\nabla(\varepsilon u)\cdot\nabla g + \mu\,\varepsilon u\, g\bigr) = (\lambda+\mu)\int_\Omega \varepsilon u\, g,
+\qquad
+\int_\Omega \bigl(\nabla\psi\cdot\nabla g + \mu\,\psi g\bigr) = (\lambda+\mu)\int_\Omega |u|\, g.
+\]
+Subtracting, and using $\nabla g = \mathbf{1}_{\{\varepsilon u > \psi\}}\nabla(\varepsilon u - \psi)$ and $(\varepsilon u - \psi) g = g^2$, we get
+\[
+\int_\Omega |\nabla g|^2 + \mu\int_\Omega g^2 = (\lambda+\mu)\int_\Omega(\varepsilon u - |u|)\, g \le 0.
+\]
+Hence $g = 0$, that is $\varepsilon u \le \psi$ almost everywhere in $\Omega$, for both signs of $\varepsilon$.
+
+\emph{Step 3: the bound.}
+Let $\hat h(\xi) := \int_{\R^2} h(z) e^{-i z\cdot\xi}\,dz$, so that $\|\hat h\|_{L^2} = 2\pi\|h\|_{L^2}$ and $h(z) = (2\pi)^{-2}\int \hat h(\xi) e^{i z\cdot\xi}\,d\xi$ whenever $\hat h \in L^1$.
+Testing the equation of $\psi$ with Schwartz functions gives $(|\xi|^2 + \mu)\hat\psi = \hat G$.
+By the Cauchy--Schwarz inequality and $\int_{\R^2}(|\xi|^2+\mu)^{-2}\,d\xi = \pi/\mu$,
+\[
+\|\hat\psi\|_{L^1} \le \|\hat G\|_{L^2}\,(\pi/\mu)^{1/2} = 2\pi\,(\pi/\mu)^{1/2}\,\|G\|_{L^2},
+\]
+so $\psi$ agrees almost everywhere with a continuous function bounded by
+\[
+(2\pi)^{-2}\|\hat\psi\|_{L^1} \le (4\pi\mu)^{-1/2}\|G\|_{L^2} = (\lambda+\mu)(4\pi\mu)^{-1/2}\|u\|.
+\]
+With $\mu = \lambda$ this is $(\lambda/\pi)^{1/2}\|u\|$, and Step~2 gives the bound for $u$.
+\end{proof}
+
+\begin{remark}
+Since $(H_\Omega + \mu)^{-1} = \int_0^\infty e^{-\mu\tau} e^{-\tau H_\Omega}\,d\tau$ for the Dirichlet Laplacian $H_\Omega$, Step~2 is the Laplace transform of the heat-kernel domination $0 \le p_\Omega(\tau, z, w) \le (4\pi\tau)^{-1} e^{-|z-w|^2/(4\tau)}$, see~\cite{davies1989}.
+The proof above establishes the resolvent form directly and uses neither the heat semigroup nor any regularity of $\partial\Omega$.
+\end{remark}
+
+\begin{lemma}[Calculus in $\Hz$]
+\label{lem:calculus}
+Let $v, w \in \Hz$.
+\begin{enumerate}
+\item[(a)] If $\ell \in C^\infty(\R^2)$, then $\ell v \in \Hz$ and $\nabla(\ell v) = v\nabla\ell + \ell\nabla v$.
+\item[(b)] $vw \in \Wz$ and $\nabla(vw) = v\nabla w + w\nabla v$.
+\item[(c)] If $0 \le v \le M$ almost everywhere for a constant $M$, then for every real $s \ge 1$ the function $v^s$ lies in $\Hz \cap L^\infty(\Omega)$, and $\nabla(v^s) = s v^{s-1}\nabla v$, with $v^0 := 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Take $v_k, w_k \in C_c^\infty(\Omega)$ converging to $v, w$ in $H^1(\Omega)$ and, after passing to a subsequence, almost everywhere.
+(a) Since $\overline\Omega$ is compact, $\ell$ and $\nabla\ell$ are bounded on $\Omega$; hence $\ell v_k \in C_c^\infty(\Omega)$ converges in $H^1(\Omega)$ to $\ell v$ with the stated gradient.
+(b) By the Cauchy--Schwarz inequality, $\|v_k w_k - vw\|_{L^1} \le \|v_k - v\|\,\|w_k\| + \|v\|\,\|w_k - w\|$ and similarly for $\nabla(v_k w_k) = v_k\nabla w_k + w_k\nabla v_k$; so $v_k w_k \in C_c^\infty(\Omega)$ converges in $W^{1,1}(\Omega)$.
+(c) For $s = 1$ there is nothing to prove.
+For $s > 1$ let $\Phi(r) := 0$ for $r \le 0$, $\Phi(r) := r^s$ for $0 \le r \le M$, and $\Phi(r) := M^s + s M^{s-1}(r - M)$ for $r \ge M$.
+Then $\Phi \in C^1(\R)$, $\Phi(0) = 0$ and $|\Phi'| \le s M^{s-1}$.
+Each $\Phi(v_k)$ is a $C^1$ function with compact support in $\Omega$, hence lies in $\Hz$.
+We have $\|\Phi(v_k) - \Phi(v)\| \le s M^{s-1}\|v_k - v\| \to 0$ and
+\[
+\nabla\Phi(v_k) - \Phi'(v)\nabla v = \Phi'(v_k)(\nabla v_k - \nabla v) + \bigl(\Phi'(v_k) - \Phi'(v)\bigr)\nabla v \to 0 \quad \text{in } L^2(\Omega),
+\]
+the first term because $\Phi'$ is bounded and the second by dominated convergence, since $\Phi'$ is continuous and $v_k \to v$ almost everywhere.
+As $\Hz$ is closed, $\Phi(v) \in \Hz$ with $\nabla\Phi(v) = \Phi'(v)\nabla v$.
+Finally $\Phi(v) = v^s$ and $\Phi'(v) = s v^{s-1}$ almost everywhere because $0 \le v \le M$, and $0 \le v^s \le M^s$.
+\end{proof}
+
+From now on we normalise $\lambda_1 = 1$ by a dilation of $\Omega$ and write
+\[
+x := \lambda_2 = \lambda_2/\lambda_1 > 1.
+\]
+By an \emph{orthonormal affine frame} we mean two functions $X(z) = e\cdot z - x_0$ and $Y(z) = n\cdot z - y_0$ on $\R^2$, where $(e, n)$ is an orthonormal basis of $\R^2$ (of either orientation) and $x_0, y_0 \in \R$.
+For $a \in \{X, Y\}$ we write $e_a := \nabla a$ (so $e_X = e$, $e_Y = n$) and $\partial_a := e_a\cdot\nabla$.
+Then $e_a\cdot e_{a'} = \delta_{aa'}$ and $\nabla\varphi\cdot\nabla\psi = \partial_X\varphi\,\partial_X\psi + \partial_Y\varphi\,\partial_Y\psi$.
+
+\begin{lemma}[Integration by parts]
+\label{lem:ibp}
+For every orthonormal affine frame, every $F \in \Wz$ and all $a, a' \in \{X, Y\}$,
+\begin{equation}
+\label{eq:ibp}
+\int_\Omega \partial_a F = 0, \qquad \int_\Omega a\,\partial_{a'}F = -\delta_{aa'}\int_\Omega F.
+\end{equation}
+For every $\varphi \in \Hz$,
+\begin{equation}
+\label{eq:weak}
+\int_\Omega \nabla u_1\cdot\nabla\varphi = \int_\Omega u_1\varphi, \qquad \int_\Omega \nabla u_2\cdot\nabla\varphi = x\int_\Omega u_2\varphi.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $F \in C_c^\infty(\Omega)$, extended by zero to $\R^2$, $\int\partial_a F = 0$ by the fundamental theorem of calculus on lines parallel to $e_a$, and $\int a\,\partial_{a'}F = \int\partial_{a'}(aF) - \int F\,\partial_{a'}a = -(e_a\cdot e_{a'})\int F$.
+Both sides of~\eqref{eq:ibp} are continuous in the norm of $W^{1,1}(\Omega)$ because $a$ is bounded on $\Omega$, so~\eqref{eq:ibp} extends to $\Wz$.
+Identity~\eqref{eq:weak} is the definition of the eigenfunctions $u_1, u_2$ with $\lambda_1 = 1$, $\lambda_2 = x$.
+\end{proof}
+
+\begin{lemma}[Energy expansion and the min-max inequality]
+\label{lem:rr}
+Let $(u_k)$ be an orthonormal basis as in Lemma~\ref{lem:spectral}(a) that contains $u_1$ and $u_2$ as its first two elements.
+\begin{enumerate}
+\item[(a)] For every $\varphi \in \Hz$, $E(\varphi) = \sum_k \lambda_k \ip{\varphi}{u_k}^2$.
+\item[(b)] If $\lambda_3 \ge t$ for a number $t$, then for every $\varphi \in \Hz$
+\[
+E(\varphi) - t\|\varphi\|^2 + (t-1)\ip{\varphi}{u_1}^2 + (t-x)\ip{\varphi}{u_2}^2 \ge 0.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Such a basis exists: choose an orthonormal basis of each (finite-dimensional) eigenspace, containing $u_1$ in the first and $u_2$ in the second, and join them.
+(a) By the Poincar\'e inequality, $E$ is an inner product on $\Hz$ whose norm is equivalent to the $H^1$ norm.
+The functions $u_k/\sqrt{\lambda_k}$ are $E$-orthonormal, since $E(u_k, u_l) = \lambda_k\ip{u_k}{u_l}$.
+They are complete in $(\Hz, E)$: if $E(\varphi, u_k) = 0$ for all $k$, then $\lambda_k\ip{\varphi}{u_k} = 0$ for all $k$ and $\varphi = 0$.
+Parseval's identity gives $E(\varphi) = \sum_k E(\varphi, u_k)^2/\lambda_k = \sum_k\lambda_k\ip{\varphi}{u_k}^2$.
+(b) By~(a) and $\|\varphi\|^2 = \sum_k\ip{\varphi}{u_k}^2$, we get $E(\varphi) - t\|\varphi\|^2 = \sum_k(\lambda_k - t)\ip{\varphi}{u_k}^2 \ge (1 - t)\ip{\varphi}{u_1}^2 + (x - t)\ip{\varphi}{u_2}^2$, since $\lambda_k \ge \lambda_3 \ge t$ for $k \ge 3$.
+\end{proof}
+
+\section{The moment model}
+\label{sec:moments}
+
+\subsection{Powers of the first eigenfunction}
+
+Fix a rational number $\beta > 1$ and put
+\[
+\beta_0 := 1, \quad \beta_1 := \beta, \quad c_0 := 1, \quad c_1 := \|u_1^\beta\|^{-1}, \quad f_i := c_i u_1^{\beta_i} \quad (i = 0, 1).
+\]
+So $f_0 = u_1$ and $f_1 = u_1^\beta/\|u_1^\beta\|$; note $u_1^\beta \ne 0$.
+For $i, j \in \{0, 1\}$ let
+\[
+s_{ij} := \beta_i + \beta_j \in \{2,\ 1+\beta,\ 2\beta\}, \qquad n_{ij} := \ip{f_i}{f_j}, \qquad \kappa_{ij} := \frac{\beta_i\beta_j}{s_{ij} - 1}.
+\]
+Thus $n_{00} = n_{11} = 1$, and $m := n_{01} = \ip{f_0}{f_1}$; also $\kappa_{00} = \kappa_{01} = 1$ and $\kappa_{11} = \beta^2/(2\beta - 1)$.
+Fix an orthonormal affine frame $X, Y$; Section~\ref{sec:frame} chooses it.
+
+\begin{lemma}[Basic identities]
+\label{lem:basic}
+Let $i, j \in \{0, 1\}$, $a, a' \in \{X, Y\}$ and $s := s_{ij}$.
+\begin{enumerate}
+\item[(i)] $f_i \in \Hz \cap L^\infty(\Omega)$, $f_i \ge 0$, $\|f_i\| = 1$ and $\nabla f_i = \beta_i c_i u_1^{\beta_i - 1}\nabla u_1$; the functions $u_1^s$ and $u_1^{s-1}$ lie in $\Hz \cap L^\infty(\Omega)$.
+\item[(ii)] $f_i f_j \in \Wz$ and $f_j\,\partial_a f_i = (\beta_i/s)\,\partial_a(f_i f_j)$.
+\item[(iii)] $\partial_a f_i\,\partial_{a'}f_j = \beta_i\beta_j c_i c_j\,u_1^{s-2}\,\partial_a u_1\,\partial_{a'}u_1$; in particular $\int\partial_a f_i\,\partial_{a'}f_j = \int\partial_{a'}f_i\,\partial_a f_j$.
+\item[(iv)] For every polynomial $\ell$ on $\R^2$, $(s-1)\int_\Omega \ell\,u_1^{s-2}|\nabla u_1|^2 = \int_\Omega \ell\,u_1^s - \frac{1}{s}\int_\Omega\nabla\ell\cdot\nabla(u_1^s)$.
+\item[(v)] $\int_\Omega\nabla f_i\cdot\nabla f_j = \kappa_{ij}\,n_{ij}$ and $\int_\Omega a a'\,\nabla f_i\cdot\nabla f_j = \kappa_{ij}\bigl(\int_\Omega a a' f_i f_j + \frac{2\delta_{aa'}}{s}\,n_{ij}\bigr)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) By Lemma~\ref{lem:bounded}, $0 \le u_1 \le M$ for some $M$, and Lemma~\ref{lem:calculus}(c) applies with the exponents $\beta_i, s, s - 1 \ge 1$.
+(ii) $f_i f_j = c_i c_j u_1^s \in \Hz \subset \Wz$ with $\partial_a(f_i f_j) = s c_i c_j u_1^{s-1}\partial_a u_1$, while $f_j\,\partial_a f_i = \beta_i c_i c_j u_1^{\beta_j}u_1^{\beta_i - 1}\partial_a u_1 = \beta_i c_i c_j u_1^{s-1}\partial_a u_1$.
+(iii) Multiply the gradients of~(i); the integrand is bounded by a constant times $|\nabla u_1|^2$, hence integrable.
+(iv) By Lemma~\ref{lem:calculus}(a),(c), $\varphi := \ell u_1^{s-1} \in \Hz$ with $\nabla\varphi = u_1^{s-1}\nabla\ell + (s-1)\ell u_1^{s-2}\nabla u_1$.
+The first identity of~\eqref{eq:weak} gives $\int u_1^{s-1}\nabla u_1\cdot\nabla\ell + (s-1)\int\ell u_1^{s-2}|\nabla u_1|^2 = \int\ell u_1^s$, and $u_1^{s-1}\nabla u_1 = \frac1s\nabla(u_1^s)$.
+(v) With $\ell = 1$, (iv) gives $(s-1)\int u_1^{s-2}|\nabla u_1|^2 = \int u_1^s$; multiply by $\beta_i\beta_j c_i c_j/(s-1)$ and use~(iii) and $n_{ij} = c_i c_j\int u_1^s$.
+With $\ell = aa'$ we have $\nabla\ell = a' e_a + a e_{a'}$, and by~\eqref{eq:ibp} applied to $F = u_1^s \in \Wz$,
+\[
+\int\nabla\ell\cdot\nabla(u_1^s) = \int a'\,\partial_a(u_1^s) + \int a\,\partial_{a'}(u_1^s) = -2\delta_{aa'}\int u_1^s.
+\]
+So $(s-1)\int aa'u_1^{s-2}|\nabla u_1|^2 = \int aa'u_1^s + \frac{2\delta_{aa'}}{s}\int u_1^s$; multiply again by $\beta_i\beta_j c_i c_j/(s-1)$.
+\end{proof}
+
+\subsection{Eleven vectors and twenty-nine unknowns}
+
+Consider the following eleven elements of $L^2(\Omega)$, in this order:
+\[
+F_0, F_1, P_0^X, P_0^Y, P_1^X, P_1^Y, Q_0^X, Q_0^Y, Q_1^X, Q_1^Y, U,
+\qquad
+F_i := f_i,\quad P_i^a := a f_i,\quad Q_i^a := \partial_a f_i,\quad U := u_2.
+\]
+Table~\ref{tab:unknowns} defines $29$ real numbers, the \emph{unknowns}.
+We also write $M^{aa'}_{ij}$ for $M^{a'a}_{ij}$ and $M^a_{ji}, M^{aa'}_{ji}, D^{aa'}_{ji}$ for $M^a_{ij}, M^{aa'}_{ij}, D^{aa'}_{ij}$, which is consistent with the definitions (for $D$ by Lemma~\ref{lem:basic}(iii)).
+The last column gives the names used in the ancillary programs, where \texttt{x}, \texttt{y} stand for $X, Y$.
+
+\begin{table}[t]
+\centering
+\small
+\caption{The $29$ unknowns. Here $ij \in \{00, 01, 11\}$ and $a, a' \in \{X, Y\}$.}
+\label{tab:unknowns}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Unknown & Definition & Number & Name in the code \\
+\midrule
+$m$ & $\ip{f_0}{f_1}$ & $1$ & \texttt{m} \\
+$M^a_{ij}$ & $\int_\Omega a\,f_i f_j$ & $6$ & \texttt{x1\_ij\_a} \\
+$M^{XX}_{ij}, M^{XY}_{ij}, M^{YY}_{ij}$ & $\int_\Omega aa'\,f_i f_j$ & $9$ & \texttt{x2\_ij\_xx}, \texttt{x2\_ij\_xy}, \texttt{x2\_ij\_yy} \\
+$D^{XX}_{ij}, D^{XY}_{ij}$ & $\int_\Omega \partial_a f_i\,\partial_{a'}f_j$ & $6$ & \texttt{g\_ij\_xx}, \texttt{g\_ij\_xy} \\
+$c$ & $\ip{f_1}{U}$ & $1$ & \texttt{c} \\
+$r^a_i$ & $\ip{a f_i}{U}$ & $4$ & \texttt{r\_i\_a} \\
+$h^a$ & $\ip{f_1}{\partial_a U}$ & $2$ & \texttt{h\_a} \\
+\midrule
+Total & & $29$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The integral $D^{YY}_{ij} := \int\partial_Y f_i\,\partial_Y f_j$ is not an unknown: by Lemma~\ref{lem:basic}(v),
+\[
+D^{XX}_{ij} + D^{YY}_{ij} = \int_\Omega\nabla f_i\cdot\nabla f_j = \kappa_{ij}n_{ij}, \qquad\text{so}\qquad D^{YY}_{ij} = \kappa_{ij}n_{ij} - D^{XX}_{ij}.
+\]
+
+\begin{proposition}[Gram relations]
+\label{prop:gram}
+For $i, j \in \{0, 1\}$ and $a, a' \in \{X, Y\}$ the inner products of the eleven vectors are:
+\begin{enumerate}
+\item[(a)] $\ip{F_i}{F_j} = n_{ij}$;
+\item[(b)] $\ip{F_i}{P_j^a} = M^a_{ij}$;
+\item[(c)] $\ip{F_i}{Q_j^a} = 0$;
+\item[(d)] $\ip{F_0}{U} = 0$ and $\ip{F_1}{U} = c$;
+\item[(e)] $\ip{P_i^a}{P_j^{a'}} = M^{aa'}_{ij}$;
+\item[(f)] $\ip{P_i^a}{Q_j^{a'}} = -\dfrac{\beta_j}{s_{ij}}\,\delta_{aa'}\,n_{ij}$;
+\item[(g)] $\ip{P_i^a}{U} = r^a_i$;
+\item[(h)] $\ip{Q_i^a}{Q_j^{a'}} = D^{aa'}_{ij}$, where $D^{YX}_{ij} = D^{XY}_{ij}$ and $D^{YY}_{ij} = \kappa_{ij}n_{ij} - D^{XX}_{ij}$;
+\item[(i)] $\ip{Q_0^a}{U} = -\dfrac{x-1}{2}\,r^a_0$ and $\ip{Q_1^a}{U} = -h^a$;
+\item[(j)] $\ip{U}{U} = 1$.
+\end{enumerate}
+Each entry is an affine function of the unknowns whose coefficients are rational numbers determined by $\beta$, except for the coefficient $-(x-1)/2$ in the two entries $\ip{Q_0^X}{U}$ and $\ip{Q_0^Y}{U}$; these are the only entries that depend on $x$.
+\end{proposition}
+
+\begin{proof}
+(a), (b), (e), (g), (j) are definitions, and (d) holds because $\ip{u_1}{u_2} = 0$.
+(c) By Lemma~\ref{lem:basic}(ii) with $i$ and $j$ exchanged, $\int f_i\,\partial_a f_j = (\beta_j/s_{ij})\int\partial_a(f_i f_j) = 0$ by~\eqref{eq:ibp}.
+(f) In the same way, $\int a f_i\,\partial_{a'}f_j = (\beta_j/s_{ij})\int a\,\partial_{a'}(f_i f_j) = -(\beta_j/s_{ij})\delta_{aa'}n_{ij}$.
+(h) This is the definition together with Lemma~\ref{lem:basic}(iii),(v).
+(i) The functions $a u_1$ and $a u_2$ lie in $\Hz$ by Lemma~\ref{lem:calculus}(a), with $\nabla(a u_k) = u_k e_a + a\nabla u_k$.
+Taking $\varphi = a u_1$ in the second identity of~\eqref{eq:weak} and $\varphi = a u_2$ in the first gives
+\[
+\int u_1\,\partial_a u_2 + \int a\,\nabla u_1\cdot\nabla u_2 = x\int a u_1 u_2, \qquad \int u_2\,\partial_a u_1 + \int a\,\nabla u_1\cdot\nabla u_2 = \int a u_1 u_2.
+\]
+Subtracting, $\int(u_1\,\partial_a u_2 - u_2\,\partial_a u_1) = (x - 1)\,r^a_0$.
+By Lemma~\ref{lem:calculus}(b) and~\eqref{eq:ibp} applied to $F = u_1 u_2 \in \Wz$, $\int u_2\,\partial_a u_1 = -\int u_1\,\partial_a u_2$.
+Hence $\int u_1\,\partial_a u_2 = \frac{x-1}{2}r^a_0$ and $\ip{Q_0^a}{U} = \int u_2\,\partial_a u_1 = -\frac{x-1}{2}r^a_0$.
+Likewise~\eqref{eq:ibp} applied to $F = f_1 u_2 \in \Wz$ gives $\ip{Q_1^a}{U} = \int u_2\,\partial_a f_1 = -\int f_1\,\partial_a u_2 = -h^a$.
+\end{proof}
+
+We write $\cG(v; x)$ for the symmetric $11 \times 11$ matrix of Proposition~\ref{prop:gram}, viewed as an affine function of a vector $v \in \R^{29}$ of values of the unknowns.
+
+\begin{lemma}[Auxiliary semidefinite blocks]
+\label{lem:aux}
+At the true values of the unknowns, the matrices
+\[
+\cN := \begin{pmatrix} m & M^X_{01} & M^Y_{01} \\ M^X_{01} & M^{XX}_{01} & M^{XY}_{01} \\ M^Y_{01} & M^{XY}_{01} & M^{YY}_{01} \end{pmatrix},
+\qquad
+\cD := \begin{pmatrix} D^{XX}_{01} & D^{XY}_{01} \\ D^{XY}_{01} & m - D^{XX}_{01} \end{pmatrix}
+\]
+are positive semidefinite, as is $\cG$.
+\end{lemma}
+
+\begin{proof}
+$\cG$ is a Gram matrix.
+Let $g := \sqrt{f_0 f_1} = c_1^{1/2}u_1^{(1+\beta)/2}$, a bounded function and so an element of $L^2(\Omega)$.
+The Gram matrix of $g, Xg, Yg$ has the entries $\int f_0 f_1 = m$, $\int a f_0 f_1 = M^a_{01}$ and $\int aa' f_0 f_1 = M^{aa'}_{01}$; it is $\cN$.
+For $\cD$, note $\kappa_{01} = 1$ and $n_{01} = m$, so the lower right entry is $D^{YY}_{01}$.
+By Lemma~\ref{lem:basic}(iii), $\partial_a f_0\,\partial_{a'}f_1 = w\,\partial_a u_1\,\partial_{a'}u_1$ with the weight $w := \beta u_1^{\beta-1}/\|u_1^\beta\| \ge 0$.
+For $\eta = (\eta_X, \eta_Y) \in \R^2$ therefore $\sum_{a,a'}\eta_a\eta_{a'}D^{aa'}_{01} = \int w\,(\eta_X\partial_X u_1 + \eta_Y\partial_Y u_1)^2 \ge 0$.
+\end{proof}
+
+\begin{lemma}[Energy formula]
+\label{lem:energy}
+For $i, j \in \{0, 1\}$ and $a, a' \in \{X, Y\}$, $a f_i \in \Hz$ and
+\begin{equation}
+\label{eq:energy}
+\int_\Omega\nabla(a f_i)\cdot\nabla(a' f_j) = \kappa_{ij}\Bigl(M^{aa'}_{ij} + \frac{2\delta_{aa'}}{s_{ij}}\,n_{ij}\Bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:calculus}(a), $\nabla(a f_i) = f_i e_a + a\nabla f_i$, so
+\[
+\nabla(a f_i)\cdot\nabla(a' f_j) = \delta_{aa'}f_i f_j + a' f_i\,\partial_a f_j + a f_j\,\partial_{a'}f_i + a a'\,\nabla f_i\cdot\nabla f_j.
+\]
+By Proposition~\ref{prop:gram}(f), the integrals of the two middle terms are $-(\beta_j/s_{ij})\delta_{aa'}n_{ij}$ and $-(\beta_i/s_{ij})\delta_{aa'}n_{ij}$; they add up to $-\delta_{aa'}n_{ij}$ and cancel the first term.
+The last term is given by Lemma~\ref{lem:basic}(v).
+\end{proof}
+
+\begin{remark}
+\label{rem:frame-free}
+The proofs of Lemmas~\ref{lem:basic}--\ref{lem:energy} and Proposition~\ref{prop:gram} use only $e_a\cdot e_{a'} = \delta_{aa'}$, the identities~\eqref{eq:ibp} and~\eqref{eq:weak}, $\|u_2\| = 1$ and $\ip{u_1}{u_2} = 0$.
+They therefore hold for every orthonormal affine frame, whatever its orientation and origin, and for every unit eigenfunction $u_2$ for $\lambda_2$.
+In particular they survive the replacements $u_2 \mapsto -u_2$ and $X \mapsto -X$ used below, which change the values of some unknowns but none of the relations.
+\end{remark}
+
+\section{The frame, the trial functions and the relaxed system}
+\label{sec:frame}
+
+Fix rational numbers $\alpha = (\alpha_0, \alpha_1)$ and $b = (b_0, b_1)$ with $\alpha_0, b_0 > 0$ and $\alpha_1, b_1 \ge 0$, and put $f_\alpha := \alpha_0 f_0 + \alpha_1 f_1$ and $f_b := b_0 f_0 + b_1 f_1$.
+For $k = 1, 2$ and a function $\phi$ let $\ip{z\phi}{u_k} := \bigl(\int z_1\phi u_k, \int z_2\phi u_k\bigr) \in \R^2$.
+
+\begin{lemma}[The frame]
+\label{lem:frame}
+There are a unit eigenfunction $u_2$ for $\lambda_2$ and an orthonormal affine frame $X, Y$ such that the trial functions $\varphi_Y := Y f_\alpha$ and $\varphi_X := X f_b$ satisfy
+\[
+\ip{\varphi_Y}{u_1} = 0, \qquad \ip{\varphi_Y}{u_2} = 0, \qquad \ip{\varphi_X}{u_1} = 0,
+\]
+and such that $c = \ip{f_1}{u_2} \ge 0$ and $p := \ip{\varphi_X}{u_2} \ge 0$.
+In terms of the unknowns these three equations and $p$ read
+\[
+e_1 := \alpha_0 M^Y_{00} + \alpha_1 M^Y_{01} = 0, \quad e_2 := \alpha_0 r^Y_0 + \alpha_1 r^Y_1 = 0, \quad e_3 := b_0 M^X_{00} + b_1 M^X_{01} = 0, \quad p = b_0 r^X_0 + b_1 r^X_1.
+\]
+Moreover $p \ge 0$, $0 \le m \le 1$ and $0 \le c \le 1$.
+\end{lemma}
+
+\begin{proof}
+Start with any unit eigenfunction $u_2$ for $\lambda_2$ and replace it by $-u_2$ if $\ip{f_1}{u_2} < 0$; then $c \ge 0$.
+Because $f_0, f_1 \ge 0$, $m = \ip{f_0}{f_1} \ge 0$; hence $\ip{f_\alpha}{u_1} = \alpha_0 + \alpha_1 m \ge \alpha_0 > 0$ and likewise $\ip{f_b}{u_1} \ge b_0 > 0$.
+For a unit vector $n$ put $y_0 := n\cdot\ip{z f_\alpha}{u_1}/\ip{f_\alpha}{u_1}$ and $Y := n\cdot z - y_0$.
+Then $\ip{Y f_\alpha}{u_1} = n\cdot\ip{z f_\alpha}{u_1} - y_0\ip{f_\alpha}{u_1} = 0$ and
+\[
+\ip{Y f_\alpha}{u_2} = n\cdot\Bigl(\ip{z f_\alpha}{u_2} - \frac{\ip{f_\alpha}{u_2}}{\ip{f_\alpha}{u_1}}\ip{z f_\alpha}{u_1}\Bigr) =: n\cdot\vartheta.
+\]
+Choose the unit vector $n$ orthogonal to $\vartheta \in \R^2$ (any unit vector if $\vartheta = 0$).
+Let $e$ be one of the two unit vectors orthogonal to $n$, put $x_0 := e\cdot\ip{z f_b}{u_1}/\ip{f_b}{u_1}$ and $X := e\cdot z - x_0$, so that $\ip{X f_b}{u_1} = 0$.
+Replacing $e$ by $-e$ replaces $x_0$ by $-x_0$, hence $X$ by $-X$ and $p$ by $-p$, and does not affect the three equations; so we may choose $e$ with $p \ge 0$.
+The pair $(e, n)$ is an orthonormal basis, so $X, Y$ is an orthonormal affine frame, and by Remark~\ref{rem:frame-free} all relations of Section~\ref{sec:moments} hold for it and for this $u_2$.
+The expressions for $e_1, e_2, e_3, p$ follow from $u_1 = f_0$, $u_2 = U$ and the definitions.
+Finally $m \le \|f_0\|\,\|f_1\| = 1$ and $c \le \|f_1\|\,\|u_2\| = 1$ by the Cauchy--Schwarz inequality.
+\end{proof}
+
+For a number $\tau$ define the affine forms
+\begin{align*}
+\cE^Y_\alpha(\tau) &:= \sum_{i,j\in\{0,1\}}\alpha_i\alpha_j\Bigl(\kappa_{ij}\Bigl(M^{YY}_{ij} + \frac{2}{s_{ij}}n_{ij}\Bigr) - \tau M^{YY}_{ij}\Bigr), \\
+\cE^X_b(\tau) &:= \sum_{i,j\in\{0,1\}}b_i b_j\Bigl(\kappa_{ij}\Bigl(M^{XX}_{ij} + \frac{2}{s_{ij}}n_{ij}\Bigr) - \tau M^{XX}_{ij}\Bigr).
+\end{align*}
+By~\eqref{eq:energy} and Proposition~\ref{prop:gram}(e), $E(\varphi_Y) - \tau\|\varphi_Y\|^2 = \cE^Y_\alpha(\tau)$ and $E(\varphi_X) - \tau\|\varphi_X\|^2 = \cE^X_b(\tau)$ at the true values of the unknowns.
+
+\begin{lemma}[Three inequalities from the third eigenvalue]
+\label{lem:three}
+Suppose $\lambda_3 \ge t$ for a number $t > x$, and let $u_2$, $X$, $Y$ be as in Lemma~\ref{lem:frame}.
+Then
+\begin{align*}
+&\text{(Y)} && \cE^Y_\alpha(t) \ge 0, \\
+&\text{(X)} && \cE^X_b(t) + (t - x)\,p^2 \ge 0, \\
+&\text{(W)} && (t - 1)\,m^2 + (t - x)\,c^2 \ge t - \frac{\beta^2}{2\beta - 1}, \\
+&\text{(X$'$)} && \cE^X_b(x) \ge 0.
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+Apply Lemma~\ref{lem:rr}(b) to $\varphi_Y$, $\varphi_X$ and $f_1$, all in $\Hz$.
+For $\varphi_Y$ both overlaps vanish, which gives~(Y).
+For $\varphi_X$ the overlaps are $0$ and $p$, which gives~(X).
+For $f_1$ the overlaps are $m$ and $c$, $\|f_1\| = 1$, and $E(f_1) = \kappa_{11} = \beta^2/(2\beta-1)$ by Lemma~\ref{lem:basic}(v); this gives~(W).
+Finally $p^2 \le \|\varphi_X\|^2\|u_2\|^2 = \|\varphi_X\|^2$ and $t - x > 0$, so~(X) gives $0 \le E(\varphi_X) - t\|\varphi_X\|^2 + (t - x)\|\varphi_X\|^2 = \cE^X_b(x)$.
+\end{proof}
+
+Inequality~(Y) and~(X$'$) are affine in the unknowns.
+In~(X) and~(W) the squares $p^2$, $m^2$, $c^2$ appear with nonnegative coefficients; this is the only nonconvexity.
+
+\begin{definition}[Cells and the relaxed system]
+\label{def:system}
+A \emph{bounded cell} is a box $C = [p_\lo, p_\hi]\times[m_\lo, m_\hi]\times[c_\lo, c_\hi]$ with rational ends, and a \emph{tail cell} is $C = [p_\lo, \infty)\times[m_\lo, m_\hi]\times[c_\lo, c_\hi]$.
+For rationals $l \le h$ let $\sigma_{[l,h]}(z) := (l + h)z - lh$; then $z^2 \le \sigma_{[l,h]}(z)$ for $z \in [l, h]$, because $\sigma_{[l,h]}(z) - z^2 = (z - l)(h - z)$.
+For fixed $(\beta, \alpha, b)$, numbers $x, t$ and a cell $C$, the \emph{relaxed system} $\cS(x, t; C)$ in the variables $v \in \R^{29}$ (the unknowns of Table~\ref{tab:unknowns}) consists of
+\begin{enumerate}
+\item[(S1)] the semidefinite constraints $\cG(v; x) \succeq 0$, $\cN(v) \succeq 0$, $\cD(v) \succeq 0$;
+\item[(S2)] the equations $e_1(v) = e_2(v) = e_3(v) = 0$;
+\item[(S3)] the inequalities $a_Y(v) \ge 0$, $a_X(v) \ge 0$, $a_W(v) \ge 0$, where
+\begin{align*}
+a_Y &:= \cE^Y_\alpha(t), \\
+a_X &:= \cE^X_b(t) + (t - x)\,\sigma_{[p_\lo, p_\hi]}(p) \quad\text{for a bounded cell}, \qquad a_X := \cE^X_b(x) \quad\text{for a tail cell}, \\
+a_W &:= \frac{\beta^2}{2\beta - 1} - t + (t - 1)\,\sigma_{[m_\lo, m_\hi]}(m) + (t - x)\,\sigma_{[c_\lo, c_\hi]}(c),
+\end{align*}
+with $p := b_0 r^X_0 + b_1 r^X_1$;
+\item[(S4)] the box inequalities $p - p_\lo \ge 0$, $p_\hi - p \ge 0$ (bounded cells only), $m - m_\lo \ge 0$, $m_\hi - m \ge 0$, $c - c_\lo \ge 0$, $c_\hi - c \ge 0$.
+\end{enumerate}
+A bounded cell thus has nine inequalities, a tail cell eight.
+\end{definition}
+
+\begin{proposition}[Validity of the relaxation]
+\label{prop:valid}
+Let $\Omega$ be a bounded domain with $\lambda_1 = 1$, $\lambda_2 = x$ and $\lambda_3 \ge t > x$, let $u_2, X, Y$ be as in Lemma~\ref{lem:frame} for $(\beta, \alpha, b)$, and suppose $(p, m, c) \in C$.
+Then the vector $v^*$ of true values of the unknowns satisfies $\cS(x, t; C)$.
+\end{proposition}
+
+\begin{proof}
+(S1) is Lemma~\ref{lem:aux}, (S2) is Lemma~\ref{lem:frame}, and (S4) is $(p, m, c) \in C$.
+In (S3), $a_Y \ge 0$ is~(Y).
+For a bounded cell, $p \in [p_\lo, p_\hi]$ and $t - x > 0$ give $(t - x)p^2 \le (t - x)\sigma_{[p_\lo,p_\hi]}(p)$, so $a_X \ge 0$ follows from~(X); for a tail cell $a_X \ge 0$ is~(X$'$).
+Since $t - 1 > 0$, $t - x > 0$, $m \in [m_\lo, m_\hi]$ and $c \in [c_\lo, c_\hi]$, $a_W \ge 0$ follows from~(W) in the same way.
+\end{proof}
+
+\begin{remark}
+\label{rem:affine}
+In $\cS(x, t; C)$ the numbers $x$ and $t$ enter only through the factor $(x - 1)/2$ in the two Gram entries $\ip{Q_0^a}{U}$, through $t$ in $a_Y$, through $t$ and $t - x$ (bounded cell) or $x$ (tail cell) in $a_X$, and through $t$, $t - 1$, $t - x$ in $a_W$.
+So every coefficient of every constraint is an affine function of $(x, t)$, and all other constraints do not depend on $(x, t)$ at all.
+\end{remark}
+
+\section{Exact certificates}
+\label{sec:certificates}
+
+For symmetric matrices $Z, G$ of the same size let $\ip{Z}{G} := \sum_{r,s}Z_{rs}G_{rs} = \tr(ZG)$.
+
+\begin{definition}[Certificate]
+\label{def:certificate}
+A \emph{certificate} for $\cS(x, t; C)$ consists of real symmetric positive definite matrices $Z_1, Z_2, Z_3$ of sizes $11$, $3$, $2$, a number $\nu_j \ge 0$ for each inequality $a_j \ge 0$ of~(S3)--(S4), and numbers $\mu_1, \mu_2, \mu_3$, such that the affine function
+\[
+L(v) := \ip{Z_1}{\cG(v; x)} + \ip{Z_2}{\cN(v)} + \ip{Z_3}{\cD(v)} + \sum_j\nu_j a_j(v) + \sum_{l=1}^3\mu_l e_l(v)
+\]
+is constant in $v$ and equal to $-\kappa$ for some $\kappa > 0$.
+Equivalently, after collecting terms, the coefficient of each of the $29$ unknowns in $L$ is exactly $0$ and the constant term is strictly negative.
+\end{definition}
+
+\begin{lemma}[A certificate excludes the cell]
+\label{lem:farkas}
+If $\cS(x, t; C)$ has a certificate, then it has no solution.
+\end{lemma}
+
+\begin{proof}
+Let $v$ be a solution.
+For positive semidefinite $Z$ and $G$, $\ip{Z}{G} = \tr(Z^{1/2}GZ^{1/2}) \ge 0$.
+Hence every term of $L(v)$ is nonnegative or zero, and $L(v) \ge 0 > -\kappa$, a contradiction.
+\end{proof}
+
+Only positive semidefiniteness of the $Z_k$ is used in this proof; the verifiers require positive definiteness and check it as follows.
+
+\begin{lemma}[Pivot criterion]
+\label{lem:pivot}
+Let $Z$ be a real symmetric $n \times n$ matrix.
+Run Gaussian elimination without row exchanges: at step $k = 1, \dots, n$, if the current diagonal entry $d_k$ is $\le 0$ stop; otherwise subtract multiples of row $k$ from the rows below it so that column $k$ vanishes below the diagonal.
+Then $Z$ is positive definite if and only if the elimination runs to the end with $d_1, \dots, d_n > 0$.
+Equivalently (Sylvester's criterion~\cite{horn2013}), all leading principal minors $\Delta_k$ of $Z$ are positive; indeed $d_k = \Delta_k/\Delta_{k-1}$ with $\Delta_0 := 1$.
+\end{lemma}
+
+\begin{proof}
+Write $Z = \begin{pmatrix} d_1 & w^\top \\ w & Z' \end{pmatrix}$.
+If $d_1 > 0$, then
+\[
+Z = \begin{pmatrix} 1 & 0 \\ w/d_1 & I \end{pmatrix}\begin{pmatrix} d_1 & 0 \\ 0 & Z' - ww^\top/d_1 \end{pmatrix}\begin{pmatrix} 1 & w^\top/d_1 \\ 0 & I \end{pmatrix},
+\]
+a congruence, so $Z$ is positive definite if and only if the Schur complement $Z' - ww^\top/d_1$ is.
+The first elimination step replaces the trailing block by exactly this Schur complement, which is again symmetric.
+If $d_1 \le 0$, then $Z$ is not positive definite, since $d_1 = Z_{11}$ is the value of the quadratic form of $Z$ at the first unit vector.
+Induction on $n$ proves the claim.
+Congruence by unit triangular matrices does not change the leading principal minors, which gives $d_k = \Delta_k/\Delta_{k-1}$.
+\end{proof}
+
+The verifier \texttt{exact\_check.py} implements this elimination in exact rational arithmetic; the verifier \texttt{independent\_verify.py} scales $Z$ to an integer matrix and uses fraction-free (Bareiss) elimination, whose $k$-th pivot is the $k$-th leading principal minor of the scaled matrix.
+
+The next lemma turns two certificates at the ends of an interval of $x$ into certificates for every point of the interval.
+
+\begin{lemma}[Affine interpolation]
+\label{lem:interp}
+Let $x_\lo < x_\hi$ and $t_\lo, t_\hi$ be numbers with $t_\lo > x_\lo > 1$ and $t_\hi > x_\hi$, and for $s \in [0, 1]$ let
+\[
+x(s) := (1 - s)x_\lo + s x_\hi, \qquad t(s) := (1 - s)t_\lo + s t_\hi.
+\]
+Let $\Gamma^0 = (Z^0, \nu^0, \mu^0)$ and $\Gamma^1 = (Z^1, \nu^1, \mu^1)$ be certificates for $\cS(x_\lo, t_\lo; C)$ and $\cS(x_\hi, t_\hi; C)$ with constants $\kappa_\lo$ and $\kappa_\hi$.
+Assume the \emph{sharing condition}: whenever a constraint form, or an entry of a matrix constraint, differs between the two systems, the corresponding multiplier (scalar, or matrix entry) is the same in $\Gamma^0$ and $\Gamma^1$.
+Then for every $s \in [0, 1]$ the multipliers $\Gamma^s := (1 - s)\Gamma^0 + s\Gamma^1$ form a certificate for $\cS(x(s), t(s); C)$ with constant $(1 - s)\kappa_\lo + s\kappa_\hi > 0$.
+Moreover $t(s) > x(s) > 1$.
+\end{lemma}
+
+\begin{proof}
+The last claim holds because $t - x$ and $x - 1$ are affine in $s$ and positive at $s = 0$ and $s = 1$.
+The matrices $Z_k^s$ are convex combinations of positive definite matrices, hence positive definite, and $\nu^s \ge 0$.
+
+By Remark~\ref{rem:affine}, each scalar constraint form $q$ of $\cS(x, t; C)$, and each entry of each matrix constraint, has coefficients that are affine in $(x, t)$.
+Since $(x(s), t(s))$ is the convex combination of the two endpoints, the form at parameter $s$ is $q^s = (1 - s)q^0 + s q^1$, coefficient by coefficient, where $q^0, q^1$ are the forms of the two endpoint systems; in particular $q^s = q^0$ for all $s$ when $q^0 = q^1$.
+Let $\omega^s = (1 - s)\omega^0 + s\omega^1$ be the multiplier of $q$ in $\Gamma^s$.
+In general,
+\[
+\omega^s q^s = (1 - s)\,\omega^0 q^0 + s\,\omega^1 q^1 - s(1 - s)(\omega^1 - \omega^0)(q^1 - q^0),
+\]
+and the last term, which contains $s^2$, vanishes exactly when $\omega^0 = \omega^1$ or $q^0 = q^1$.
+The sharing condition guarantees one of the two for every term, so every term of $L^s$, and hence $L^s$ itself, is the convex combination of the endpoint terms:
+\[
+L^s(v) = (1 - s)L^0(v) + s L^1(v) = -\bigl((1 - s)\kappa_\lo + s\kappa_\hi\bigr) \qquad\text{for every } v \in \R^{29}.
+\]
+Thus $L^s$ is affine in $s$, constant in $v$ and strictly negative for every $s \in [0, 1]$.
+\end{proof}
+
+\begin{corollary}
+\label{cor:interval}
+Under the hypotheses of Lemma~\ref{lem:interp}, let $t(\cdot)$ also denote the affine function on $[x_\lo, x_\hi]$ with $t(x_\lo) = t_\lo$ and $t(x_\hi) = t_\hi$.
+No bounded domain with $\lambda_1 = 1$, $x = \lambda_2 \in [x_\lo, x_\hi]$ and $\lambda_3 \ge t(x)$ has, in the frame of Lemma~\ref{lem:frame} for $(\beta, \alpha, b)$, its parameters $(p, m, c)$ in $C$.
+\end{corollary}
+
+\begin{proof}
+Write $x = x(s)$; then $t(x) = t(s) > x(s)$.
+By Proposition~\ref{prop:valid}, the true values would solve $\cS(x(s), t(s); C)$, which has the certificate $\Gamma^s$; this contradicts Lemma~\ref{lem:farkas}.
+\end{proof}
+
+By Proposition~\ref{prop:gram} and Remark~\ref{rem:affine}, the constraints whose forms change with $x$ are the two Gram entries $\ip{Q_0^X}{U}$, $\ip{Q_0^Y}{U}$ (and their symmetric positions) and the three inequalities $a_Y, a_X, a_W$.
+The sharing condition therefore asks that the two certificates of a pair have the same entries of $Z_1$ at these four positions and the same $\nu_Y$, $\nu_X$, $\nu_W$.
+Neither verifier relies on this list: both compare the two systems term by term and demand equal multipliers wherever a form differs.
+
+\section{Assembly of the proof}
+\label{sec:assembly}
+
+\subsection{The certified intervals}
+
+The certificate file \texttt{certificates.json} is a JSON object with one key, \texttt{intervals}, holding a list of thirteen objects.
+Each has the keys \texttt{x} $= [x_\lo, x_\hi]$, \texttt{t} $= [t_\lo, t_\hi]$, \texttt{beta}, \texttt{al} $= [\alpha_0, \alpha_1]$, \texttt{bb} $= [b_0, b_1]$ and \texttt{cells}.
+Each cell carries its six bounds (the upper bound of $p$ is \texttt{null} for the tail cell) and two certificates \texttt{lo} and \texttt{hi}; a certificate stores the upper triangles of $Z_1, Z_2, Z_3$, the multipliers $\nu_j$ by name and $\mu_1, \mu_2, \mu_3$.
+Every number in \texttt{certificates.json} is stored as a string \texttt{"p/q"} or \texttt{"p"} for a rational number; \texttt{verify\_cover.py} accepts only such strings, while \texttt{independent\_verify.py} accepts only exact integers or such strings and rejects all JSON floating-point numbers and special constants.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{The thirteen certified intervals, read from \texttt{certificates.json}. In every row $\alpha_0 = b_0 = 1$. The columns ``$\approx$'' round $t_\lo$ and $t_\hi$ to six decimals; the exact values are the fractions. Each row has exactly one tail cell, $[4, \infty)\times[0,1]\times[0,1]$. In total there are $360$ cells, hence $360$ certificate pairs, $720$ endpoint certificates and $2160$ positive definite matrices, and $13$ tail cells.}
+\label{tab:intervals}
+\begin{tabular}{@{}rlllllllllll@{}}
+\toprule
+$k$ & $x$-range & $x_\lo$ & $x_\hi$ & $t_\lo$ & $\approx$ & $t_\hi$ & $\approx$ & $\beta$ & $\alpha_1$ & $b_1$ & cells \\
+\midrule
+% BEGIN INTERVAL ROWS
+1 & $[1.512,\,1.53]$ & $189/125$ & $153/100$ & $3775663/1024000$ & 3.687171 & $751769/204800$ & 3.670747 & $3/2$ & $3/4$ & $1/16$ & 22 \\
+2 & $[1.53,\,1.56]$ & $153/100$ & $39/25$ & $751769/204800$ & 3.670747 & $373069/102400$ & 3.643252 & $3/2$ & $3/4$ & $1/16$ & 25 \\
+3 & $[1.56,\,1.6]$ & $39/25$ & $8/5$ & $373069/102400$ & 3.643252 & $36929/10240$ & 3.606348 & $3/2$ & $3/4$ & $1/16$ & 33 \\
+4 & $[1.6,\,1.7]$ & $8/5$ & $17/10$ & $147911/40960$ & 3.611108 & $144087/40960$ & 3.517749 & $7/5$ & $1$ & $1/4$ & 41 \\
+5 & $[1.7,\,1.8]$ & $17/10$ & $9/5$ & $144087/40960$ & 3.517749 & $70139/20480$ & 3.424756 & $7/5$ & $1$ & $1/4$ & 40 \\
+6 & $[1.8,\,1.9]$ & $9/5$ & $19/10$ & $35077/10240$ & 3.425488 & $68227/20480$ & 3.331396 & $7/5$ & $1$ & $1/2$ & 27 \\
+7 & $[1.9,\,2]$ & $19/10$ & $2$ & $68227/20480$ & 3.331396 & $26523/8192$ & 3.237671 & $7/5$ & $1$ & $1/2$ & 33 \\
+8 & $[2,\,2.1]$ & $2$ & $21/10$ & $26523/8192$ & 3.237671 & $128791/40960$ & 3.144312 & $7/5$ & $1$ & $1/2$ & 29 \\
+9 & $[2.1,\,2.2]$ & $21/10$ & $11/5$ & $128791/40960$ & 3.144312 & $124997/40960$ & 3.051685 & $7/5$ & $1$ & $1/2$ & 23 \\
+10 & $[2.2,\,2.3]$ & $11/5$ & $23/10$ & $31253/10240$ & 3.052051 & $60579/20480$ & 2.957959 & $7/5$ & $1$ & $1$ & 19 \\
+11 & $[2.3,\,2.4]$ & $23/10$ & $12/5$ & $60579/20480$ & 2.957959 & $117319/40960$ & 2.864233 & $7/5$ & $1$ & $1$ & 24 \\
+12 & $[2.4,\,2.5]$ & $12/5$ & $5/2$ & $117319/40960$ & 2.864233 & $11351/4096$ & 2.771240 & $7/5$ & $1$ & $1$ & 22 \\
+13 & $[2.5,\,2.539]$ & $5/2$ & $2539/1000$ & $11351/4096$ & 2.771240 & $2800811/1024000$ & 2.735167 & $7/5$ & $1$ & $1$ & 22 \\
+% END INTERVAL ROWS
+\midrule
+Total & & & & & & & & & & & 360 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}[Coverage criterion]
+\label{lem:cover}
+Let $\mathcal C$ be a finite family of cells.
+Let $0 = \pi_0 < \pi_1 < \cdots < \pi_P$ be $0$ together with all positive finite $p$-ends of cells in $\mathcal C$, and let $0 = \rho_0 < \cdots < \rho_R = 1$ and $0 = \gamma_0 < \cdots < \gamma_T = 1$ be $0$, $1$ and all $m$-ends, respectively $c$-ends, of cells in $\mathcal C$ that lie in $(0, 1)$.
+Call the boxes $[\pi_{i-1}, \pi_i]\times[\rho_{j-1}, \rho_j]\times[\gamma_{l-1}, \gamma_l]$ and $[\pi_P, \infty)\times[\rho_{j-1}, \rho_j]\times[\gamma_{l-1}, \gamma_l]$ \emph{elementary}.
+If, for every elementary box, the point with coordinates $(\pi_{i-1}+\pi_i)/2$ (respectively $\pi_P + 1$), $(\rho_{j-1}+\rho_j)/2$, $(\gamma_{l-1}+\gamma_l)/2$ lies in some cell of $\mathcal C$, then $\mathcal C$ covers $[0, \infty)\times[0, 1]^2$.
+\end{lemma}
+
+\begin{proof}
+The elementary boxes cover $[0, \infty)\times[0, 1]^2$.
+In each coordinate, every end of a cell is either a cut point or lies outside the range of the cut points ($\le 0$, or $\ge 1$ for $m$ and $c$).
+So if the closed interval of a cell in that coordinate contains the chosen interior point of an elementary interval (a midpoint, or $\pi_P + 1$ for $[\pi_P, \infty)$), it contains the whole elementary interval; for $[\pi_P, \infty)$ the cell must be a tail cell, whose lower end is $\le \pi_P$ because every positive finite $p$-end is a cut point.
+So the cell that contains the chosen point of an elementary box contains the whole box.
+\end{proof}
+
+\texttt{independent\_verify.py} checks exactly this criterion.
+\texttt{verify\_cover.py} checks the equivalent statement that each elementary box below a cut $\pi^* > \pi_P$ is contained in a cell and that the tail cells together cover $[0, 1]^2$ in the $(m, c)$-plane.
+
+\begin{proposition}[Exact computation]
+\label{prop:computation}
+The file \texttt{certificates.json}, with the SHA-256 digest given in Section~\ref{sec:reproducibility}, has the following properties.
+Both \texttt{verify\_cover.py} and \texttt{independent\_verify.py} check properties~\textup{(a)}--\textup{(c)} on \texttt{certificates.json} directly in exact rational arithmetic; Table~\ref{tab:intervals} reproduces the thirteen interval records from \texttt{certificates.json}, verified separately against that file.
+\begin{enumerate}
+\item[(a)] Its thirteen intervals carry the parameters and rational endpoints listed in Table~\ref{tab:intervals}, are adjacent, start at $x = 189/125$ and end at $x = 2539/1000$, and satisfy $t_\lo > x_\lo > 1$, $t_\hi > x_\hi$, $\beta > 1$, $\alpha_0, b_0 > 0$ and $\alpha_1, b_1 \ge 0$.
+\item[(b)] For every interval, every cell has $p_\lo \le p_\hi$ (if bounded), $m_\lo \le m_\hi$ and $c_\lo \le c_\hi$, and the cells satisfy the coverage criterion of Lemma~\ref{lem:cover}.
+\item[(c)] For every cell, the certificate \texttt{lo} is a certificate for $\cS(x_\lo, t_\lo; C)$ and \texttt{hi} is a certificate for $\cS(x_\hi, t_\hi; C)$ in the sense of Definition~\ref{def:certificate}, with positive definiteness verified by Lemma~\ref{lem:pivot}, and the pair satisfies the sharing condition of Lemma~\ref{lem:interp}.
+\end{enumerate}
+\end{proposition}
+
+This is the only computer-assisted step.
+Both programs build the system $\cS$ from the relations of Section~\ref{sec:moments} in their own code; Section~\ref{sec:reproducibility} lists them and their output.
+
+\begin{proof}[Proof of Theorem~\ref{thm:curve}]
+Let $\Omega$ be a bounded domain with $x = \lambda_2/\lambda_1 \in [x_\lo^{(k)}, x_\hi^{(k)}]$, and dilate it so that $\lambda_1 = 1$.
+Suppose $\lambda_3 \ge t_k(x)$.
+Take the frame of Lemma~\ref{lem:frame} for the parameters $(\beta, \alpha, b)$ of row~$k$.
+By Lemma~\ref{lem:frame}, $(p, m, c) \in [0, \infty)\times[0, 1]^2$, so by Proposition~\ref{prop:computation}(b) and Lemma~\ref{lem:cover} it lies in some cell $C$ of row~$k$.
+By Proposition~\ref{prop:computation}(a),(c), the hypotheses of Lemma~\ref{lem:interp} hold for $C$, and Corollary~\ref{cor:interval} gives a contradiction.
+Hence $\lambda_3/\lambda_1 < t_k(x)$.
+\end{proof}
+
+\subsection{The Bessel constant}
+
+\begin{lemma}
+\label{lem:bessel}
+$j_{0,1} > 2.4048$ and $j_{1,1} < 3.8318$.
+Hence
+\[
+K = \Bigl(\frac{j_{1,1}}{j_{0,1}}\Bigr)^2 < k_* := \Bigl(\frac{38318}{24048}\Bigr)^2 = \frac{367067281}{144576576} < \frac{2539}{1000},
+\]
+and every bounded domain $\Omega \subset \R^2$ satisfies $\lambda_2/\lambda_1 \le K < 2.539$.
+\end{lemma}
+
+\begin{proof}
+For $\nu \in \{0, 1\}$ and $y := (z/2)^2$ we use the power series
+\[
+J_\nu(z) = \Bigl(\frac z2\Bigr)^\nu S_\nu(y), \qquad S_\nu(y) := \sum_{k \ge 0}(-1)^k T_k, \qquad T_k := \frac{y^k}{k!\,(k+\nu)!}.
+\]
+Differentiating the series of $J_0$ term by term gives
+\[
+J_0'(z) = \sum_{k\ge1}(-1)^k\frac{k\,(z/2)^{2k-1}}{(k!)^2} = -\sum_{k\ge0}(-1)^k\frac{(z/2)^{2k+1}}{k!\,(k+1)!} = -J_1(z).
+\]
+Since $T_{k+1}/T_k = y/((k+1)(k+1+\nu))$, the terms $T_k$ decrease for $k \ge K_0 + 1$ as soon as $y \le (K_0 + 2)(K_0 + 2 + \nu)$; then the alternating tail $\sum_{k > K_0}(-1)^k T_k$ has the sign of $(-1)^{K_0 + 1}$ or vanishes (Leibniz), so $S_\nu(y) \ge \sum_{k \le K_0}(-1)^k T_k$ for odd $K_0$ and $S_\nu(y) \le \sum_{k \le K_0}(-1)^k T_k$ for even $K_0$.
+
+\emph{Lower bound for $j_{0,1}$.}
+Let $z_0 := 2.4048$, so $y_0 = (z_0/2)^2 = 1.44576576 < 2$.
+For $0 < z \le z_0$ the series $S_1$ has $T_{k+1}/T_k \le y/2 < 1$ for all $k \ge 0$, hence $S_1(y) \ge T_0 - T_1 = 1 - y/2 > 0$ and $J_1(z) > 0$.
+So $J_0' = -J_1 < 0$ on $(0, z_0]$, and $J_0$ decreases strictly from $J_0(0) = 1$ on $[0, z_0]$.
+The partial sum $\sum_{k \le 11}(-1)^k T_k$ of $S_0(y_0)$, computed exactly, is a positive rational number, approximately $1.3268\cdot10^{-5}$; with $K_0 = 11$ (odd; $y_0 \le 13 \cdot 13$) it is a lower bound for $S_0(y_0) = J_0(z_0)$.
+So $J_0 > 0$ on $[0, z_0]$ and $j_{0,1} > z_0$.
+
+\emph{Upper bound for $j_{1,1}$.}
+Let $z_1 := 3.8318$ and $y_1 = (z_1/2)^2$.
+The partial sum $\sum_{k \le 12}(-1)^k T_k$ of $S_1(y_1)$ is a negative rational number, approximately $-1.9767\cdot10^{-5}$; with $K_0 = 12$ (even; $y_1 \le 14 \cdot 15$) it is an upper bound for $S_1(y_1)$, so $J_1(z_1) < 0$.
+Since $J_1(z) > 0$ for small $z > 0$, $J_1$ has a zero in $(0, z_1)$, and $j_{1,1} < z_1$.
+
+Finally $38318/24048 = 19159/12024$, $19159^2 = 367067281$, $12024^2 = 144576576$, and $1000\cdot367067281 = 367067281000 < 367079926464 = 2539\cdot144576576$.
+The last claim is the theorem of Ashbaugh and Benguria~\cite{ab1992annals,ab1992cmp}.
+\end{proof}
+
+\subsection{Yang's inequality}
+
+\begin{lemma}
+\label{lem:yang}
+Let $\Omega \subset \R^2$ be a bounded domain with $x := \lambda_2/\lambda_1 \le 189/125 = 1.512$.
+Then
+\[
+\frac{\lambda_3}{\lambda_1} < 3.687130 \qquad\text{and}\qquad \frac{\lambda_2+\lambda_3}{\lambda_1} < 5.199130.
+\]
+\end{lemma}
+
+\begin{proof}
+Yang's first inequality~\cite{yang1991}, \cite[(3.31)]{ashbaugh1999} states $\sum_{i=1}^m(\lambda_{m+1} - \lambda_i)(\lambda_{m+1} - (1 + 4/n)\lambda_i) \le 0$ for the Dirichlet eigenvalues of a bounded domain in $\R^n$.
+With $n = m = 2$, $\lambda_1 = 1$, $\lambda_2 = x$ and $y := \lambda_3$ it reads $(y - 1)(y - 3) + (y - x)(y - 3x) \le 0$, that is $2y^2 - 4(1 + x)y + 3(1 + x^2) \le 0$.
+So $y$ lies between the roots of this quadratic, and
+\[
+y \le Y(x) := 1 + x + \sqrt{D(x)}, \qquad D(x) := 2x - \frac{1 + x^2}{2} = \frac{3 - (x - 2)^2}{2}.
+\]
+On $[1, 2]$, $D'(x) = 2 - x \ge 0$ and $D(1) = 1 > 0$, so $D$ is positive and nondecreasing there; hence $Y(x)$ and $x + Y(x)$ are increasing on $[1, 2]$.
+Since $1 < x \le 189/125$, we get $y \le Y(189/125)$ and $x + y \le 189/125 + Y(189/125)$.
+Now $D(189/125) = 21577/15625 = 1.380928$ and $1.17513^2 = 1.3809305169 > 1.380928$, so $\sqrt{D(189/125)} < 1.17513$, $Y(189/125) < 1 + 1.512 + 1.17513 = 3.68713$ and $189/125 + Y(189/125) < 5.19913$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:main}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $x := \lambda_2/\lambda_1$ and $y := \lambda_3/\lambda_1$.
+By Lemma~\ref{lem:bessel}, $1 < x < 2.539$, so one of the following cases occurs.
+
+\emph{Case $x \le 1.512$.}
+By Lemma~\ref{lem:yang}, $y < 3.68713$ and $x + y < 5.19913$.
+
+\emph{Case $1.512 \le x \le 2.539$.}
+Then $x$ lies in some row $k$ of Table~\ref{tab:intervals}, and Theorem~\ref{thm:curve} gives $y < t_k(x) \le \max(t_\lo^{(k)}, t_\hi^{(k)})$ and $x + y < x + t_k(x) \le \max(x_\lo^{(k)} + t_\lo^{(k)}, x_\hi^{(k)} + t_\hi^{(k)})$, because affine functions attain their maxima at the ends of an interval.
+Over the thirteen rows, the largest $t$ is $t_\lo^{(1)} = 3775663/1024000 = 3.6871708984375$, at $x = 1.512$, and the largest $x + t$ is $x_\hi^{(13)} + t_\hi^{(13)} = 2539/1000 + 2800811/1024000 = 5400747/1024000 = 5.2741669921875$, at $x = 2.539$.
+
+Since $3.68713 < 3775663/1024000$ and $5.19913 < 5400747/1024000$, in every case
+\[
+y < 3775663/1024000 \qquad\text{and}\qquad x + y < 5400747/1024000. \qedhere
+\]
+\end{proof}
+
+\subsection{The reciprocal-gap inequality}
+
+\begin{lemma}
+\label{lem:rg}
+For $1 < \kappa$ and $x$ with $2(x - 1) > \kappa - 1$ let
+\[
+R_\kappa(x) := 1 + \frac{(\kappa - 1)(x - 1)}{2(x - 1) - (\kappa - 1)}.
+\]
+\begin{enumerate}
+\item[(a)] If $x, y > 1$, $2(x - 1) > K - 1$ and $\frac{1}{x - 1} + \frac{1}{y - 1} \ge \frac{2}{K - 1}$, then $y \le R_K(x)$.
+\item[(b)] $R_\kappa(x)$ is strictly decreasing in $x$, and $x + R_\kappa(x)$ is nonincreasing in $x$ on the interval $(1 + (\kappa - 1)/2, \kappa]$.
+\item[(c)] For fixed $x$, $R_\kappa(x)$ is strictly increasing in $\kappa$ on $1 < \kappa < 2x - 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $u := x - 1 > 0$ and $a := \kappa - 1 > 0$, so $R_\kappa(x) = 1 + au/(2u - a)$ with $2u - a > 0$.
+(a) The hypothesis gives $\frac{1}{y - 1} \ge \frac{2}{K - 1} - \frac{1}{x - 1} = \frac{2(x - 1) - (K - 1)}{(K - 1)(x - 1)} > 0$; take reciprocals.
+(b) $\frac{d}{du}\frac{au}{2u - a} = \frac{a(2u - a) - 2au}{(2u - a)^2} = -\frac{a^2}{(2u - a)^2} < 0$.
+Hence $\frac{d}{dx}(x + R_\kappa(x)) = 1 - \frac{a^2}{(2u - a)^2}$, which is $\le 0$ if and only if $2u - a \le a$, that is $x \le \kappa$.
+(c) $\frac{d}{da}\frac{au}{2u - a} = \frac{u(2u - a) + au}{(2u - a)^2} = \frac{2u^2}{(2u - a)^2} > 0$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:rg}]
+Let $x_s := 281/125 = 2.248$ and $k_* = 367067281/144576576$ from Lemma~\ref{lem:bessel}.
+The bound for $\lambda_3/\lambda_1$ of Theorem~\ref{thm:main} holds without (RG), and (RG) does not lower it: its maximum is attained at $x = 1.512$, where (RG) gives no bound.
+For the sum we distinguish three cases.
+
+\emph{Case $x \le 1.512$:} $x + y < 5.19913$ by Lemma~\ref{lem:yang}.
+
+\emph{Case $1.512 \le x \le x_s$:} by Theorem~\ref{thm:curve}, $x + y < x + t_k(x)$, an affine function on each row restricted to $[x_\lo^{(k)}, \min(x_\hi^{(k)}, x_s)]$.
+At the ends of rows $1$--$9$ the values of $x + t_k(x)$ are at most $x_\hi^{(9)} + t_\hi^{(9)} = 215109/40960 \approx 5.25168$; on row~$10$ the value at $x = 11/5$ is $53781/10240 \approx 5.25205$, and at $x = x_s$ we have $t_{10}(x_s) = 31253/10240 + \frac{x_s - 11/5}{1/10}\bigl(60579/20480 - 31253/10240\bigr) = 769763/256000$, and $x_s + t_{10}(x_s) = 1345251/256000 = 5.25488671875$.
+
+\emph{Case $x_s \le x$:} then $x \le K$ by Lemma~\ref{lem:bessel}, and $2(x - 1) \ge 312/125 > k_* - 1 > K - 1$.
+By (RG) and Lemma~\ref{lem:rg}(a), $y \le R_K(x)$.
+By Lemma~\ref{lem:rg}(b), $x + R_K(x) \le x_s + R_K(x_s)$ on $[x_s, K]$, and by Lemma~\ref{lem:rg}(c), $R_K(x_s) < R_{k_*}(x_s)$.
+Exact arithmetic gives $R_{k_*}(x_s) = 52005103567/17296553587 \approx 3.006674$ and $x_s + R_{k_*}(x_s) = 11360969503822/2162069198375 \approx 5.254674 < 1345251/256000$.
+In this case also $y < R_{k_*}(x_s) < 3.0067$.
+
+So $(\lambda_2 + \lambda_3)/\lambda_1 \le 1345251/256000 < 5.2549$ in all cases.
+\end{proof}
+
+The program \texttt{verify\_cover.py} also computes the two values of Corollary~\ref{cor:rg} in exact arithmetic, as printed in Section~\ref{sec:reproducibility}; \texttt{independent\_verify.py} does not.
+
+\section{Prior work and comparison}
+\label{sec:prior}
+
+\subsection{Earlier global bounds}
+
+The history of the bound for $(\lambda_2+\lambda_3)/\lambda_1$ in Table~\ref{tab:history} follows the introduction of Cheng and Qi~\cite{chengqi2011}: $6$ (Payne, P\'olya and Weinberger~\cite{payne1956}), $3 + \sqrt 7$ (Brands~\cite{brands1964}), $5.622$ (Hile and Protter~\cite{hile1980}), $(15 + \sqrt{345})/6$ (Marcellini~\cite{marcellini1980}) and $5.3507$ (Chen and Zheng~\cite{chen2011}).
+Ashbaugh's survey~\cite[(3.44)--(3.45)]{ashbaugh1999} attributes $5.50661$ for the sum and $3.83103$ for $\lambda_3/\lambda_1$ to Ashbaugh and Benguria~\cite{ab1996}, and refers to their Figure~1 for the admissible region of $(\lambda_2/\lambda_1, \lambda_3/\lambda_1)$; Ashbaugh and Benguria also bounded ratios of higher eigenvalues in $n$ dimensions~\cite{ab1993}.
+We did not have access to the paper of Chen and Zheng itself: the value $5.3507$, and the fact that it holds without an additional hypothesis, are taken from the two citing papers of Cheng and Qi~\cite{chengqi2011} and of Wang and Xia~\cite{wangxia2021}, the latter stating it as $5.3507^-$.
+Likewise, we did not read the original papers of Ashbaugh and Benguria~\cite{ab1992annals,ab1992cmp,ab1993,ab1996} or Yang's preprint~\cite{yang1991}; their statements are taken from Ashbaugh's survey~\cite{ashbaugh1999}, which reproduces Yang's derivation, and, for the curves below, from Levitin and Yagudin~\cite{levitin2003}.
+Combining $5.3507$ with Yang's inequality gives about $3.770$ for $\lambda_3/\lambda_1$ (the two curves $5.3507 - x$ and $1 + x + \sqrt{D(x)}$ cross near $x = 1.5812$); we did not find this combination stated in the literature we read.
+
+Levitin and Yagudin~\cite{levitin2003} computed numerically the range of $(\lambda_2/\lambda_1, \lambda_3/\lambda_1)$ over many families of planar domains.
+They quote the upper bounds of Ashbaugh and Benguria for $y = \lambda_3/\lambda_1$ in terms of $x = \lambda_2/\lambda_1$ as five curves, each the best one on a subinterval: $y < Kx$ for $x \le 1.396$, Yang's bound $1 + x + \sqrt{D(x)}$ on $[1.396, 1.634]$, the middle root $F(x)$ of a cubic on $[1.634, 1.676]$, a curve $H(x) - x$ on $[1.676, 2.198]$, and a curve $G(x)$ on $[2.198, 2.539]$.
+The maximum $3.83103$ of this envelope is attained by $F$ near $x = 1.65728$.
+
+\subsection{Pointwise comparison}
+
+Table~\ref{tab:compare} compares the certified curve of Theorem~\ref{thm:curve} with the envelope of Levitin and Yagudin and with the reciprocal-gap bound $R_K(x)$ of Lemma~\ref{lem:rg}, which follows from (RG).
+The values of $t(x)$ are exact values of Table~\ref{tab:intervals} or their affine interpolation, rounded up to four decimals (at $x = 1.6$ and $2.2$ the smaller of the two applicable rows is shown).
+The other columns are floating-point evaluations, made for this comparison only, of the formulas quoted in~\cite{levitin2003} and of $R_K$; they are not part of any proof.
+The curve $t(x)$ is the lowest of these bounds for $1.5121 \le x \le 2.2475$.
+Yang's bound is lower below the crossing point $x \approx 1.51202$, and $R_K$ is lower above $x \approx 2.24750$; among the published curves alone, $G$ crosses $t$ near $x \approx 2.2654$.
+The new curve lowers the maximum over $x$ of the Levitin--Yagudin envelope for $\lambda_3/\lambda_1$ from $3.83103$ (at $x \approx 1.657$, and from about $3.770$ if Chen--Zheng's sum bound is combined with Yang's inequality) to $3.6872$ (at $x = 1.512$).
+For the sum, the bound of Theorem~\ref{thm:main} attains its maximum at $x = 2.539$; with \textup{(RG)}, the pointwise minimum $\min(t(x), R_K(x)) + x$ peaks near the crossing $x \approx 2.2475$, while Corollary~\ref{cor:rg} switches at the rational point $x = 281/125 = 2.248$ and yields the certified certificate-side bound $1345251/256000$.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Upper bounds for $\lambda_3/\lambda_1$ at fixed $x = \lambda_2/\lambda_1$. ``Envelope'' is the lowest of the five curves of Ashbaugh and Benguria as listed by Levitin and Yagudin~\cite{levitin2003} (curve and value); $R_K(x)$ is the bound implied by the reciprocal-gap inequality (RG) of the 2026 preprint~\cite{li2026}, which gives no bound for $x \le 1 + (K-1)/2 \approx 1.769$. The $t(x)$ column rounds the exact rational values upward to four decimals (preserving upper bounds); the remaining columns are standard four-decimal floating-point evaluations, for comparison only.}
+\label{tab:compare}
+\begin{tabular}{@{}lllrr@{}}
+\toprule
+$x$ & $t(x)$, Theorem~\ref{thm:curve} & Envelope curve & Envelope value & $R_K(x)$ \\
+\midrule
+$1.512$ & $3.6872$ & Yang & $3.6871$ & --- \\
+$1.55$ & $3.6525$ & Yang & $3.7327$ & --- \\
+$1.6$ & $3.6064$ & Yang & $3.7916$ & --- \\
+$1.6573$ & $3.5577$ & $F$ & $3.8310$ & --- \\
+$1.7$ & $3.5178$ & $H(x) - x$ & $3.7992$ & --- \\
+$1.8$ & $3.4248$ & $H(x) - x$ & $3.6707$ & $21.0925$ \\
+$1.9$ & $3.3314$ & $H(x) - x$ & $3.5454$ & $6.3006$ \\
+$2.0$ & $3.2377$ & $H(x) - x$ & $3.4227$ & $4.3359$ \\
+$2.1$ & $3.1444$ & $H(x) - x$ & $3.3022$ & $3.5596$ \\
+$2.2$ & $3.0517$ & $G$ & $3.1792$ & $3.1439$ \\
+$2.3$ & $2.9580$ & $G$ & $2.9099$ & $2.8849$ \\
+$2.4$ & $2.8643$ & $G$ & $2.7275$ & $2.7080$ \\
+$2.5$ & $2.7713$ & $G$ & $2.5959$ & $2.5795$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Recent preprints}
+
+Two 2026 preprints bear on these questions; neither has been refereed, and we read only their statements.
+Li, Tang and Zhang~\cite{li2026} prove the reciprocal-gap conjecture of Ashbaugh and Benguria in every dimension $N \ge 2$; for $N = 2$ this is (RG).
+Their introduction states that the conjecture on the sum (the disk value $2K$) remains open and that the reciprocal-gap inequality does not imply it, and the preprint states no numerical bound for $\lambda_3/\lambda_1$ or for the sum.
+Corollary~\ref{cor:rg} derives the consequence for the sum; Theorems~\ref{thm:main} and~\ref{thm:curve} do not use~\cite{li2026}.
+Huang, Song, Zhou and Zou~\cite{huang2026} prove that every bounded open set $\Omega \subset \R^2$ satisfies $\lambda_{m+1}/\lambda_m \le K$ for all $m \ge 1$.
+For $m = 2$ this gives $\lambda_3/\lambda_1 \le Kx$, which exceeds $K\cdot1.512 > 3.83$ on the range $x \ge 1.512$ of Theorem~\ref{thm:curve}; it changes neither Theorem~\ref{thm:main} nor Corollary~\ref{cor:rg}.
+Wang and Xia~\cite{wangxia2021} proved an isoperimetric inequality for the lower Dirichlet eigenvalues that strengthens the Ashbaugh--Benguria inequality; we use only the latter.
+
+\subsection{Literature search}
+
+On 3 December 2026 we searched arXiv listings, the web, and the OpenAlex citation database (the works citing~\cite{chen2011}, \cite{levitin2003}, \cite{wangxia2021}, \cite{li2026} and two 1993 papers of Ashbaugh and Benguria) for improvements of either constant after 2011 and for semidefinite or computer-assisted bounds on ratios of Dirichlet eigenvalues.
+Apart from the preprint~\cite{li2026}, which the first searches had missed and whose consequence is Corollary~\ref{cor:rg}, we found none.
+The 1996 paper~\cite{ab1996} is not indexed in that database, so works that cite only it were not listed.
+A search cannot prove that no better bound has been published.
+
+\subsection{Limits of the method}
+
+The bounds are what this relaxation gives with three trial functions and one power of $u_1$; they are not sharp.
+Near $x = 1.512$ the certified curve and Yang's bound are almost equal ($3.68717$ against $3.68713$), so a better constant for $\lambda_3/\lambda_1$ needs a relaxation stronger than both there.
+At the right end the relaxation is weak: the value $x = K$ is attained by the disk (and, among general bounded domains without boundary regularity, only by domains coinciding with a disk up to a set of Sobolev $H^1$-capacity zero), where $\lambda_3/\lambda_1 = K \approx 2.5387$, whereas $t(2.539) \approx 2.7352$; the reciprocal-gap bound is sharp at the disk, which is why it is better than the certificates above $x \approx 2.2475$.
+The relations of Section~\ref{sec:moments} use two coordinates, and the argument is written for the plane only.
+
+\section{Verification and reproducibility}
+\label{sec:reproducibility}
+
+\subsection{Ancillary files and repository}
+
+The ancillary directory \texttt{anc/} of this submission contains the uncompressed certificate file and the Python programs, all at the top level of \texttt{anc/} and without nested archives (Table~\ref{tab:anc}).
+The same files, with the certificates compressed as \texttt{certificates.json.gz}, are in the public repository
+\begin{center}
+\url{https://github.com/tomato414941/truth-mines}
+\end{center}
+under \nolinkurl{experiments/dirichlet-eigenvalue-ratio-bounds}, at commit
+\begin{center}
+\texttt{e2f2f73e235f18abbc277353190e9189468d38f0}.
+\end{center}
+There, \texttt{certificates.json.gz} has $277{,}293$ bytes and SHA-256 digest
+\begin{center}
+\texttt{3d2c5bd5dbcafa9cbe34c3ac1fb1eebbe222a19ee405b7879187169f47ad3310},
+\end{center}
+and it decompresses to \texttt{certificates.json}, with $1{,}260{,}883$ bytes ($1.20$~MiB) and SHA-256 digest
+\begin{center}
+\texttt{886859c2becfe6273811bf8a3f35383cf3ff94d5e4f935d76d8a438ff53b3e2a}.
+\end{center}
+The repository also contains the tests of the relations of Section~\ref{sec:moments}, which compare every relation with Gauss quadrature on two rectangles, a right isosceles triangle and a circular sector of $60$ degrees; these tests are a consistency check and not part of the proof.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Ancillary files. The first four programs and the certificate file are needed for the proof; the other programs document how the certificates were found and need NumPy, SciPy and Clarabel.}
+\label{tab:anc}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+File & Bytes & SHA-256 \\
+\midrule
+\nolinkurl{anc/certificates.json} & $1{,}260{,}883$ & \texttt{886859c2becfe6273811bf8a3f35383cf3ff94d5e4f935d76d8a438ff53b3e2a} \\
+\nolinkurl{anc/moment_model.py} & $8{,}866$ & \texttt{dc32a7f953f79069136532a8e1d259d13ebc2431c3a442b83445ea586a7b15ce} \\
+\nolinkurl{anc/exact_check.py} & $5{,}178$ & \texttt{85729edcca1ab03d5dd1b457f0436b3388a8e67e45c070b39bd25a9062f01944} \\
+\nolinkurl{anc/verify_cover.py} & $10{,}231$ & \texttt{9f69fbb6db02492f18ea8d48685a8ecad949566ffb6402ccabb1b338c7f7699b} \\
+\nolinkurl{anc/independent_verify.py} & $15{,}362$ & \texttt{aa5d302609066c9ebce92d5225883b331cde52f7eed3d0b19b4712360239a72e} \\
+\nolinkurl{anc/known_domains.py} & $6{,}536$ & \texttt{d93c20d69821d16fbfbddb2ebe7db004fbcc344cc54aaa37e23d44dd24eee195} \\
+\nolinkurl{anc/cell_certificate.py} & $9{,}855$ & \texttt{fdb9aaa8fcaab39899f2a54206ecd78482d7f698b23d4dde372c7098e7d753fb} \\
+\nolinkurl{anc/cover_interval.py} & $3{,}634$ & \texttt{f2fa593b7047e90121910e851f271987d81d306c5bd8fbce762c55f73b86d065} \\
+\nolinkurl{anc/node_values.py} & $1{,}368$ & \texttt{eb44db3006376d22a304544cdce03ac65a25c7d58a75b00dfa5fabec88e9ef51} \\
+\nolinkurl{anc/prove_plan.py} & $3{,}236$ & \texttt{aaf21bd19c55fb2f4b8e739285457c88ef8d36dfc330437c421e13e164f24bef} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Commands}
+
+The verification needs Python~3 and nothing else.
+From the root of the unpacked submission, run
+{\small
+\begin{verbatim}
+python3 -O anc/verify_cover.py
+python3 -O anc/independent_verify.py
+\end{verbatim}
+}
+\noindent Each takes about three seconds on one core (measured with Python~3.12.3), reads the file \texttt{certificates.json} in its own directory (or \texttt{certificates.json.gz} there, if present), and exits with a nonzero status and a reason if any check fails.
+No check is an \texttt{assert} statement, so the flag \texttt{-O} does not disable any of them.
+The first program prints one line per interval and ends with
+{\small
+\begin{verbatim}
+all 360 certificate pairs accepted
+lambda3/lambda1 <= 3775663/1024000 = 3.687171
+(lambda2 + lambda3)/lambda1 <= 5400747/1024000 = 5.274167
+with the reciprocal-gap inequality for x >= 281/125 as a third cited theorem:
+lambda3/lambda1 <= 3775663/1024000 = 3.687171
+(lambda2 + lambda3)/lambda1 <= 1345251/256000 = 5.254887
+\end{verbatim}
+}
+\noindent and the second ends with
+{\small
+\begin{verbatim}
+13 adjacent intervals, 360 pairs, 720 endpoint certificates,
+    2160 positive definite matrices, 13 tail cells
+Ashbaugh-Benguria ratio < 367067281/144576576 < 2539/1000
+Yang at 189/125: third < 368712893/100000000, sum < 519912893/100000000
+lambda3/lambda1 <= 3775663/1024000
+(lambda2 + lambda3)/lambda1 <= 5400747/1024000
+\end{verbatim}
+}
+\noindent (the program prints the first line as one line, and an en dash in ``Ashbaugh--Benguria'').
+The second verifier also requires that the two final values equal the fractions stated in Theorem~\ref{thm:main}.
+
+The two verifiers share no code.
+\texttt{verify\_cover.py} uses \texttt{moment\_model.py}, which states the relations of Sections~\ref{sec:moments} and~\ref{sec:frame} as exact affine forms, and \texttt{exact\_check.py}, which checks single certificates and pairs (Lemmas~\ref{lem:pivot} and~\ref{lem:interp}).
+\texttt{independent\_verify.py} was written by a different AI model, from the definitions, while it reviewed the proof (Section~\ref{sec:ai}); it derives the relations again, builds the system in its own code, rejects JSON numbers and duplicate keys, and checks the coverage criterion of Lemma~\ref{lem:cover}.
+Both check the Bessel bounds of Lemma~\ref{lem:bessel} from the power series and Yang's bound of Lemma~\ref{lem:yang} with an upper rational square root.
+
+As a negative control, lowering the single value $t_\lo^{(1)}$ from $3775663/1024000$ to $3774663/1024000$ in a copy of \texttt{certificates.json} makes both programs reject the file at the first cell: the identity of Definition~\ref{def:certificate} then has a nonzero coefficient of an unknown.
+
+\subsection{How the certificates were found}
+
+The certificates were found by the remaining programs; this part needs no trust.
+For a cell, \texttt{cell\_certificate.py} asks the interior-point solver Clarabel~\cite{clarabel2024} for a pair of endpoint multipliers with the sharing condition built in and every $Z_k$ at least $10^{-6}$ times the identity.
+It rounds the multipliers to fractions with denominator $2^{44}$, which breaks the identity of Definition~\ref{def:certificate} by tiny amounts, and repairs the identity exactly: each unknown is the only unknown in some entry of $\cG$ that does not depend on $x$, and changing the corresponding entry of $Z_1$ removes its coefficient without affecting the others.
+The repaired pair is kept only if the exact check accepts it.
+\texttt{cover\_interval.py} starts from the cells $[0, 4]\times[0,1]^2$ and $[4, \infty)\times[0,1]^2$ and halves a cell whenever no pair is found.
+\texttt{node\_values.py} finds by bisection the smallest $t$ that works at a single value of $x$, and \texttt{prove\_plan.py} adds a margin of $1/1024$ at both ends of each interval (doubled until the interval is covered) and writes the certificate file.
+The exponent $\beta$ and the weights $\alpha_1, b_1$ of Table~\ref{tab:intervals} were chosen by trying a grid of values at five values of $x$.
+Because the solver works in floating point, a rerun can produce other multipliers and other cells; this does not matter, since only the exact checks decide.
+
+\subsection{Trust boundary}
+
+\begin{enumerate}
+\item \emph{Cited theorems.} Theorem~\ref{thm:main} uses the Ashbaugh--Benguria theorem $\lambda_2/\lambda_1 \le K$~\cite{ab1992annals,ab1992cmp} and Yang's first inequality~\cite{yang1991,ashbaugh1999}. Corollary~\ref{cor:rg} also uses (RG) from the unrefereed preprint~\cite{li2026}.
+\item \emph{Analytic part.} Sections~\ref{sec:prelim}--\ref{sec:certificates} and Lemmas~\ref{lem:cover}, \ref{lem:bessel}, \ref{lem:yang} and~\ref{lem:rg} are proved in this paper, apart from the classical facts of Lemma~\ref{lem:spectral} and standard properties of Sobolev functions cited in the proofs.
+\item \emph{Computation.} Proposition~\ref{prop:computation} rests on the Python interpreter and on the correctness of either of two programs: \texttt{verify\_cover.py} together with \texttt{moment\_model.py} and \texttt{exact\_check.py} (about $540$ lines in all), or \texttt{independent\_verify.py} (about $410$ lines). All decisions use exact rational arithmetic, with the class \texttt{Fraction} of the Python standard library and Python integers; no floating-point number enters a check.
+\item \emph{Formalization.} The proof is computer-assisted with exact rational certificates. It is not formalized in Lean or another interactive proof assistant.
+\end{enumerate}
+
+\subsection{AI assistance disclosure}
+\label{sec:ai}
+
+In accordance with Hexagon's transparency norms, we record the role of AI tools in this work.
+The human contributor directed the research program, approved the release scope, and takes responsibility for the submission.
+An agent running Claude Fable~5.2 developed the moment relaxation, the certificate search, the exact checker \texttt{verify\_cover.py} with its modules, the certificates and the proof notes on which this paper is based, and read the literature summarized in Section~\ref{sec:prior}.
+A reviewing agent running \texttt{gpt-6.2-sol} through the Codex command-line interface derived the relations of Section~\ref{sec:moments} again from the definitions and wrote the second verifier \texttt{independent\_verify.py}.
+Two reviews of the proof by language models, namely that \texttt{gpt-6.2-sol} session and a read-only mathematical review by Gemini~4 Neon, found defects in the wording and in the checker, which were fixed, and no error in the argument.
+Claude Opus~5.5 drafted this manuscript, re-ran both verifiers and the negative control, recomputed the comparison values of Table~\ref{tab:compare}, and checked the bibliography against Crossref and arXiv metadata.
+Gemini~4 Neon also orchestrated the agents, and a \texttt{gpt-6.1-terra} session through the Codex command-line interface performed a cross-vendor audit of the manuscript (whose findings on theorem numbering, the capacity-zero equality caveat, verifier JSON-number phrasing, comparison wording, and role attribution were incorporated before final compilation).
+No independent human peer review has been performed yet.
+The numerical claims on which Theorems~\ref{thm:main} and~\ref{thm:curve} rest are checked by the deterministic exact programs listed above; the floating-point values of Table~\ref{tab:compare} are not part of the proof.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
