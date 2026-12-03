@@ -8,7 +8,7 @@ The map shows where to look and what moved recently. It does not prove that a pr
 
 | Path | Role |
 | --- | --- |
-| `curated.csv` | Hand-curated source of truth for landmark, Millennium, frontier, and watched problems (`id`, `title`, `field`, `tier`, `status`, `verification`, `attention`, `boundary`, `evidence`, `evidence_date`, `source_url`, `watch_query`, `aliases`). |
+| `curated.csv` | Hand-curated source of truth for landmark, Millennium, frontier, and watched problems (`id`, `title`, `field`, `tier`, `status`, `verification`, `attention`, `boundary`, `evidence`, `evidence_date`, `verified_at`, `source_url`, `watch_query`, `aliases`). |
 | `data/problems.csv` | Unified, deduplicated 1-row-per-problem catalog combining `curated.csv`, `TruthMines/` Lean questions, `google-deepmind/formal-conjectures`, and external registries with provenance (`origin`) and drift state. |
 | `data/landscape.csv` | Coverage and status counts across all 30 canonical arXiv `math.*` fields (`math.AC` through `math.ST`), each assigned a deterministic `coverage_tier` (`high`, `medium`, `low`, or `blind_spot`). |
 | `data/mentions.csv` | Outside venue links matching Truth Mines `search_keys`, read directly by `mining/`. |

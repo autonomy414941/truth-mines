@@ -27,6 +27,7 @@ from venues import (
     fetch_openalex_or_crossref_drift as _venues_fetch_openalex_or_crossref_drift,
     fetch_palomar_drift as _venues_fetch_palomar_drift,
     fetch_zenodo_drift as _venues_fetch_zenodo_drift,
+    query_matches_text as _venues_query_matches_text,
 )
 
 CURATED_FIELDS = (
@@ -40,6 +41,7 @@ CURATED_FIELDS = (
     "boundary",
     "evidence",
     "evidence_date",
+    "verified_at",
     "source_url",
     "watch_query",
     "aliases",
@@ -57,6 +59,7 @@ PROBLEM_FIELDS = (
     "boundary",
     "evidence",
     "evidence_date",
+    "verified_at",
     "source_url",
     "drift",
     "drift_hits",
@@ -127,6 +130,7 @@ class CuratedProblem:
     boundary: str
     evidence: str
     evidence_date: str
+    verified_at: str
     source_url: str
     watch_query: str
     aliases: tuple[str, ...]
@@ -143,6 +147,7 @@ class CuratedProblem:
             "boundary": self.boundary,
             "evidence": self.evidence,
             "evidence_date": self.evidence_date,
+            "verified_at": self.verified_at,
             "source_url": self.source_url,
             "watch_query": self.watch_query,
             "aliases": "; ".join(self.aliases),
@@ -286,6 +291,11 @@ def load_curated_problems(path: Path) -> list[CuratedProblem]:
         verification = _validate_enum(row["verification"], VERIFICATIONS, "verification", row_id)
         attention = _validate_enum(row["attention"], ATTENTIONS, "attention", row_id)
         evidence_date = _validate_iso_date(row["evidence_date"], "evidence_date", row_id)
+        verified_at = _validate_iso_date(row["verified_at"], "verified_at", row_id)
+        if verified_at < evidence_date:
+            raise ValueError(
+                f"verified_at ({verified_at}) cannot precede evidence_date ({evidence_date}) in row {row_id!r}"
+            )
         source_url = _validate_https_url(
             row["source_url"],
             "source_url",
@@ -307,6 +317,7 @@ def load_curated_problems(path: Path) -> list[CuratedProblem]:
                 boundary=boundary,
                 evidence=evidence,
                 evidence_date=evidence_date,
+                verified_at=verified_at,
                 source_url=source_url,
                 watch_query=watch_query,
                 aliases=aliases,
@@ -405,7 +416,8 @@ def validate_problem_row(row: Mapping[str, str], line_no: int = 0) -> list[str]:
     field = _clean_text(row.get("field"))
     if field and field not in ALL_MATH_ARXIV_CATEGORIES:
         errors.append(f"Invalid field {field!r} for problem {row_id!r}")
-    if _clean_text(row.get("tier")) not in PROBLEM_TIERS:
+    tier = _clean_text(row.get("tier"))
+    if tier not in PROBLEM_TIERS:
         errors.append(f"Invalid tier {row.get('tier')!r} for problem {row_id!r}")
     if _clean_text(row.get("status")) not in STATUSES:
         errors.append(f"Invalid status {row.get('status')!r} for problem {row_id!r}")
@@ -413,6 +425,30 @@ def validate_problem_row(row: Mapping[str, str], line_no: int = 0) -> list[str]:
         errors.append(f"Invalid verification {row.get('verification')!r} for problem {row_id!r}")
     if _clean_text(row.get("attention")) not in ATTENTIONS:
         errors.append(f"Invalid attention {row.get('attention')!r} for problem {row_id!r}")
+    evidence_date = _clean_text(row.get("evidence_date"))
+    verified_at = _clean_text(row.get("verified_at"))
+    ev_valid = False
+    va_valid = False
+    if evidence_date:
+        try:
+            _validate_iso_date(evidence_date, "evidence_date", row_id)
+            ev_valid = True
+        except ValueError as exc:
+            errors.append(str(exc))
+    elif tier in CURATED_TIERS:
+        errors.append(f"Missing evidence_date for curated problem {row_id!r}")
+    if verified_at:
+        try:
+            _validate_iso_date(verified_at, "verified_at", row_id)
+            va_valid = True
+        except ValueError as exc:
+            errors.append(str(exc))
+    elif tier in CURATED_TIERS:
+        errors.append(f"Missing verified_at for curated problem {row_id!r}")
+    if ev_valid and va_valid and verified_at < evidence_date:
+        errors.append(
+            f"verified_at ({verified_at}) cannot precede evidence_date ({evidence_date}) for problem {row_id!r}"
+        )
     if _clean_text(row.get("drift")) not in DRIFT_STATES:
         errors.append(f"Invalid drift {row.get('drift')!r} for problem {row_id!r}")
     try:
@@ -1564,3 +1600,67 @@ def compute_catalog_local_drift(
                 }
 
     return results
+
+
+CURATED_DRIFT_RECALL_CASES: tuple[tuple[str, str, str], ...] = (
+    ("polya-eigenvalue-conjecture", "Pólya's conjecture for Neumann eigenvalues of annuli", ""),
+    (
+        "polya-eigenvalue-conjecture",
+        "New Qualitative and Quantitative Estimates for Neumann Eigenvalues toward Pólya's Conjecture",
+        "",
+    ),
+    (
+        "polya-eigenvalue-conjecture",
+        "Strict Dirichlet Pólya inequality on simply connected planar domains",
+        "",
+    ),
+    (
+        "polya-eigenvalue-conjecture",
+        "Strict Neumann Polya inequality on simply connected planar domains",
+        "",
+    ),
+    ("fuglede-conjecture-1d", "Spectral unions of four intervals tile the real line", ""),
+    (
+        "fuglede-conjecture-1d",
+        "Fuglede's conjecture holds on Z_{p^a q^b}",
+        "We prove Fuglede's conjecture on cyclic groups of order p^a q^b.",
+    ),
+    ("fuglede-conjecture-1d", "Fuglede's Conjecture for Cyclic Groups of Square-free Order", ""),
+    (
+        "wilf-numerical-semigroup",
+        "A Lean 4 proof of Wilf’s conjecture for embedding dimension four",
+        "",
+    ),
+    (
+        "cerny-conjecture",
+        "The Černý (1969) conjecture holds for quasi-Eulerian automata of degree one",
+        "Reset threshold bound for synchronizing automata.",
+    ),
+)
+
+
+def evaluate_curated_drift_recall(
+    entries_by_id: Mapping[str, CuratedProblem | str],
+    cases: Sequence[tuple[str, str, str]] = CURATED_DRIFT_RECALL_CASES,
+) -> dict[str, object]:
+    """Check how many regression titles are caught by curated watch_query phrases."""
+    applicable = 0
+    caught = 0
+    missed: list[str] = []
+    for problem_id, title, abstract in cases:
+        item = entries_by_id.get(problem_id)
+        if item is None:
+            continue
+        applicable += 1
+        watch_query = item.watch_query if isinstance(item, CuratedProblem) else str(item)
+        phrases = parse_semicolon_tokens(watch_query)
+        if any(_venues_query_matches_text(phrase, title, abstract) for phrase in phrases):
+            caught += 1
+        else:
+            missed.append(f"{problem_id}: {title}")
+    return {
+        "caught": caught,
+        "applicable": applicable,
+        "total": len(cases),
+        "missed": missed,
+    }

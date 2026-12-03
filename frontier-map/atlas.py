@@ -141,6 +141,7 @@ def build_atlas_payload(
                     "title": (row.get("title") or "").strip(),
                     "truth_mines_path": (row.get("truth_mines_path") or "").strip(),
                     "verification": (row.get("verification") or "").strip(),
+                    "verified_at": (row.get("verified_at") or "").strip(),
                 }
             )
         else:
@@ -1623,6 +1624,7 @@ button, input, select {
         boundary: row[7],
         evidence: row[8],
         evidence_date: "",
+        verified_at: "",
         source_url: row[9],
         drift: "unchecked",
         drift_hits: 0,
@@ -2131,6 +2133,7 @@ button, input, select {
           { class: "chip-row" },
           el("span", { class: "mono-chip", text: `tier: ${TIER_LABELS[item.tier] || item.tier}` }),
           el("span", { class: "mono-chip", text: `attention: ${ATTN_LABELS[item.attention] || item.attention}` }),
+          ...(item.verified_at ? [el("span", { class: "mono-chip", text: `verified: ${item.verified_at}` })] : []),
           ...item.origin.map((o) => el("span", { class: "mono-chip", text: o }))
         )
       )

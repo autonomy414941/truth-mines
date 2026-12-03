@@ -21,6 +21,7 @@ def _write_curated(path: Path, rows: list[dict[str, str]]) -> None:
 
 
 def _sample_curated_row(**overrides: str) -> dict[str, str]:
+    evidence_date = overrides.get("evidence_date", "2026-12-02")
     base = {
         "id": "demo-problem",
         "title": "Demo Open Problem",
@@ -31,7 +32,8 @@ def _sample_curated_row(**overrides: str) -> dict[str, str]:
         "attention": "ours",
         "boundary": "Open for n >= 12",
         "evidence": "Verified for n <= 11 in arXiv:2501.00001.",
-        "evidence_date": "2026-12-02",
+        "evidence_date": evidence_date,
+        "verified_at": evidence_date,
         "source_url": "https://arxiv.org/abs/2501.00001",
         "watch_query": '"Demo Open Problem"',
         "aliases": "",

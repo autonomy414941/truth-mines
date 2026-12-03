@@ -221,8 +221,8 @@
       "url": "https://github.com/lefttosolve2/open-math-agents"
     }
   ],
-  "generated_at": "2026-12-03T09:11:29Z",
-  "mode": "drift-only",
+  "generated_at": "2026-12-03T09:29:09Z",
+  "mode": "ours-only",
   "recall": {
     "cases": [
       {

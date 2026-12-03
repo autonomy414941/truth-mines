@@ -27,6 +27,7 @@ def _write_curated(path: Path, rows: list[dict[str, str]]) -> None:
 
 
 def _sample_curated_row(**overrides: str) -> dict[str, str]:
+    evidence_date = overrides.get("evidence_date", "2025-01-15")
     base = {
         "id": "demo-conjecture",
         "title": "Demo Open Conjecture",
@@ -37,7 +38,8 @@ def _sample_curated_row(**overrides: str) -> dict[str, str]:
         "attention": "active",
         "boundary": "Open for n >= 12",
         "evidence": "Verified for all n <= 11 in arXiv:2501.00001.",
-        "evidence_date": "2025-01-15",
+        "evidence_date": evidence_date,
+        "verified_at": evidence_date,
         "source_url": "https://arxiv.org/abs/2501.00001",
         "watch_query": '"Demo Open Conjecture"',
         "aliases": "Demo.conjecture; opg-demo-conjecture",
@@ -71,7 +73,72 @@ class CuratedSchemaTests(unittest.TestCase):
             entries = frontiers.load_curated_problems(path)
             self.assertEqual(len(entries), 2)
             self.assertEqual(entries[0].aliases, ("Demo.conjecture", "opg-demo-conjecture"))
+            self.assertEqual(entries[0].verified_at, "2025-01-15")
+            self.assertEqual(entries[0].to_curated_dict()["verified_at"], "2025-01-15")
             self.assertEqual(entries[1].source_url, "")
+
+    def test_load_curated_problems_validates_verified_at_invariant(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "curated.csv"
+            _write_curated(
+                path,
+                [
+                    _sample_curated_row(id="same-day", evidence_date="2025-01-15", verified_at="2025-01-15"),
+                    _sample_curated_row(id="later-verified", evidence_date="2021-04-08", verified_at="2026-12-03"),
+                ],
+            )
+            entries = frontiers.load_curated_problems(path)
+            self.assertEqual(entries[0].verified_at, "2025-01-15")
+            self.assertEqual(entries[1].evidence_date, "2021-04-08")
+            self.assertEqual(entries[1].verified_at, "2026-12-03")
+            self.assertEqual(entries[1].to_curated_dict()["verified_at"], "2026-12-03")
+
+        invalid_cases = [
+            ("verified_at before evidence_date", [_sample_curated_row(evidence_date="2026-10-20", verified_at="2026-10-19")]),
+            ("malformed verified_at", [_sample_curated_row(evidence_date="2026-01-01", verified_at="2026-02-30")]),
+            ("non-iso verified_at", [_sample_curated_row(evidence_date="2026-01-01", verified_at="2026/12/03")]),
+            ("empty verified_at", [_sample_curated_row(evidence_date="2026-01-01", verified_at="")]),
+        ]
+        with TemporaryDirectory() as tmp:
+            for label, rows in invalid_cases:
+                with self.subTest(case=label):
+                    path = Path(tmp) / "curated.csv"
+                    _write_curated(path, rows)
+                    with self.assertRaises(ValueError):
+                        frontiers.load_curated_problems(path)
+
+    def test_validate_problem_row_enforces_verified_at_rules(self):
+        base_curated = {
+            "id": "demo-curated",
+            "title": "Demo Curated",
+            "field": "math.CO",
+            "tier": "landmark",
+            "status": "open",
+            "verification": "paper",
+            "attention": "active",
+            "origin": "curated",
+            "boundary": "Open",
+            "evidence": "Known bound",
+            "evidence_date": "2025-05-01",
+            "verified_at": "2026-12-03",
+            "source_url": "https://arxiv.org/abs/2505.00001",
+            "drift": "current",
+            "drift_hits": "0",
+            "drift_checked_at": "2026-12-03T00:00:00Z",
+            "drift_note": "",
+            "truth_mines_path": "",
+        }
+        self.assertEqual(frontiers.validate_problem_row(base_curated), [])
+        self.assertTrue(frontiers.validate_problem_row({**base_curated, "verified_at": ""}))
+        self.assertTrue(frontiers.validate_problem_row({**base_curated, "verified_at": "2025-04-30"}))
+        self.assertTrue(frontiers.validate_problem_row({**base_curated, "verified_at": "not-a-date"}))
+
+        base_catalog = {**base_curated, "id": "cat-1", "tier": "catalog", "evidence_date": "", "verified_at": ""}
+        self.assertEqual(frontiers.validate_problem_row(base_catalog), [])
+        self.assertTrue(frontiers.validate_problem_row({**base_catalog, "verified_at": "2026-02-30"}))
+        self.assertTrue(
+            frontiers.validate_problem_row({**base_catalog, "evidence_date": "2026-05-01", "verified_at": "2026-04-01"})
+        )
 
     def test_load_curated_problems_rejects_duplicates_bad_enums_and_missing_url(self):
         cases = [
@@ -81,7 +148,7 @@ class CuratedSchemaTests(unittest.TestCase):
             ("invalid status", [_sample_curated_row(status="partially_settled")]),
             ("invalid verification", [_sample_curated_row(verification="sat_lrat")]),
             ("invalid attention", [_sample_curated_row(attention="crowded_swarm")]),
-            ("invalid date", [_sample_curated_row(evidence_date="2026-02-30")]),
+            ("invalid date", [_sample_curated_row(evidence_date="2026-02-30", verified_at="2026-12-03")]),
             ("missing url for non-dead_end", [_sample_curated_row(source_url="")]),
             ("non-https url", [_sample_curated_row(source_url="http://example.org/x")]),
         ]
@@ -138,6 +205,11 @@ class CuratedSchemaTests(unittest.TestCase):
             "transfer-krull-semirings",
         ):
             self.assertEqual(by_id[tm_id].attention, "ours", msg=f"{tm_id} should have attention=ours")
+
+        # Every live entry carries verified_at >= evidence_date, distinct from publication dates where live-audited
+        for entry in entries:
+            self.assertGreaterEqual(entry.verified_at, entry.evidence_date)
+        self.assertGreater(by_id["schanuel-conjecture"].verified_at, by_id["schanuel-conjecture"].evidence_date)
 
 
 class UnifiedProblemsAndDriftTests(unittest.TestCase):
@@ -851,48 +923,10 @@ class UnifiedProblemsAndDriftTests(unittest.TestCase):
 
     def test_curated_drift_recall_regression_against_real_curated_csv(self):
         by_id = {e.id: e for e in frontiers.load_curated_problems(HERE / "curated.csv")}
-        cases = (
-            ("polya-eigenvalue-conjecture", "Pólya's conjecture for Neumann eigenvalues of annuli", ""),
-            (
-                "polya-eigenvalue-conjecture",
-                "New Qualitative and Quantitative Estimates for Neumann Eigenvalues toward Pólya's Conjecture",
-                "",
-            ),
-            (
-                "polya-eigenvalue-conjecture",
-                "Strict Dirichlet Pólya inequality on simply connected planar domains",
-                "",
-            ),
-            (
-                "polya-eigenvalue-conjecture",
-                "Strict Neumann Polya inequality on simply connected planar domains",
-                "",
-            ),
-            ("fuglede-conjecture-1d", "Spectral unions of four intervals tile the real line", ""),
-            (
-                "fuglede-conjecture-1d",
-                "Fuglede's conjecture holds on Z_{p^a q^b}",
-                "We prove Fuglede's conjecture on cyclic groups of order p^a q^b.",
-            ),
-            ("fuglede-conjecture-1d", "Fuglede's Conjecture for Cyclic Groups of Square-free Order", ""),
-            (
-                "wilf-numerical-semigroup",
-                "A Lean 4 proof of Wilf’s conjecture for embedding dimension four",
-                "",
-            ),
-            (
-                "cerny-conjecture",
-                "The Černý (1969) conjecture holds for quasi-Eulerian automata of degree one",
-                "Reset threshold bound for synchronizing automata.",
-            ),
-        )
-        for problem_id, title, abstract in cases:
-            entry = by_id[problem_id]
-            phrases = frontiers.parse_semicolon_tokens(entry.watch_query)
-            self.assertTrue(
-                any(venues.query_matches_text(p, title, abstract) for p in phrases),
-                msg=f"{problem_id} watch_query {entry.watch_query!r} missed {title!r}",
-            )
+        report = frontiers.evaluate_curated_drift_recall(by_id)
+        self.assertEqual(report["applicable"], len(frontiers.CURATED_DRIFT_RECALL_CASES))
+        self.assertEqual(report["caught"], report["applicable"], msg=f"Missed recall cases: {report['missed']}")
+        self.assertEqual(report["missed"], [])
         polya_phrases = frontiers.parse_semicolon_tokens(by_id["polya-eigenvalue-conjecture"].watch_query)
         self.assertTrue(
             any("pólya" in venues._format_datacite_phrase_query(p) for p in polya_phrases),
