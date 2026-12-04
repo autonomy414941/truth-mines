@@ -1091,6 +1091,27 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "robbins-problem-expected-rank": {
+        "checked_results": [
+          {
+            "case": "robbins-problem-expected-rank",
+            "check": "certificate:experiments/robbins-rank-stopping/independent/history_arb.py@91e394d7d7a175d52eba9874af6277e6d4ee5eaa#46525d8cad82bacbe8ca388f981133cc18ef2f52f67c58daeeb425f5c242a9ae",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "robbins-problem-expected-rank:deterministic-one-veto-upper-bound",
+            "locator": "Opening Theorem (lines 5-9), balanced kernel characterization (lines 19-88), one-veto Arb certificate (lines 90-126), and finite-sample transfer (lines 127-138)",
+            "quantity": "deterministic zero-simulation upper bound on the limiting optimal expected rank V (and every finite-sample V_n) in Robbins' problem of optimal stopping",
+            "quote": "The circulation certificate below further gives $2.3265990765773<W<2.3265990765810$. An explicit rule using two counts at its first candidate and at most one veto gives $V_n\\le V<2.317845$ for every $n$ in two implementations. The finer of their bounds is $V<2.317776$, so $W-V>0.0088230765773$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/91e394d7d7a175d52eba9874af6277e6d4ee5eaa/experiments/robbins-rank-stopping/README.md",
+            "type": "result",
+            "value": "2317776/1000000"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "square-lattice-site-percolation": {
         "checked_results": [
           {
@@ -1302,7 +1323,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T06:29:35Z",
+  "generated_at": "2026-12-04T06:56:40Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6110,16 +6131,16 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 214,
+      "ours": 215,
       "quiet": 3538
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 548,
+    "curated": 549,
     "curated_status": {
-      "bounded": 156,
+      "bounded": 157,
       "claimed": 88,
       "open": 226,
       "settled": 78
@@ -6127,14 +6148,14 @@
     "drift": {
       "current": 1080,
       "moved": 395,
-      "unchecked": 3440
+      "unchecked": 3441
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 548,
+      "curated": 549,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -6143,13 +6164,13 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 241,
+      "truth_mines": 242,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4915,
+    "problems": 4916,
     "status": {
-      "bounded": 157,
+      "bounded": 158,
       "claimed": 195,
       "open": 3573,
       "settled": 990
@@ -6157,7 +6178,7 @@
     "tier": {
       "catalog": 4367,
       "frontier": 292,
-      "landmark": 213,
+      "landmark": 214,
       "millennium": 6,
       "watch": 37
     },
@@ -6165,7 +6186,7 @@
     "truth_mines_questions": 174,
     "truth_mines_settled": 120,
     "verification": {
-      "certificate": 111,
+      "certificate": 112,
       "lean": 449,
       "none": 3460,
       "paper": 883,
