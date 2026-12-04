@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Tests for verify_atom_theorem.py, planted_cut_graphs.py and check_atom_theorem.cpp."""
+
+from __future__ import annotations
+
+import pathlib
+import random
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import planted_cut_graphs as pc
+import verify_atom_theorem as va
+
+
+def graph6(n: int, edges: list[tuple[int, int]]) -> str:
+    return pc.to_graph6(n, {(min(a, b), max(a, b)) for a, b in edges})
+
+
+K4 = graph6(4, [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)])
+C6 = graph6(6, [(i, (i + 1) % 6) for i in range(6)])
+K33 = graph6(6, [(i, j) for i in range(3) for j in range(3, 6)])
+TWO_K4 = graph6(8, [(a, b) for base in (0, 4) for a in range(base, base + 4) for b in range(a + 1, base + 4)])
+# Two copies of K4 minus an edge, joined by two edges: the smallest cubic graph with atoms.
+DIAMONDS_EDGES = [(0, 2), (0, 3), (1, 2), (1, 3), (2, 3), (4, 6), (4, 7), (5, 6), (5, 7), (6, 7), (0, 4), (1, 5)]
+DIAMONDS = graph6(8, DIAMONDS_EDGES)
+
+
+class GraphToolsTest(unittest.TestCase):
+    def test_parses_graph6_into_adjacency_masks(self) -> None:
+        n, adj = va.parse_graph6(DIAMONDS)
+        self.assertEqual(n, 8)
+        self.assertEqual(sorted(va.edges_of(n, adj)), sorted(DIAMONDS_EDGES))
+
+    def test_counts_components_and_boundary_edges(self) -> None:
+        n, adj = va.parse_graph6(DIAMONDS)
+        self.assertEqual(len(va.components(adj, 0b11111111)), 1)
+        self.assertEqual(sorted(va.components(adj, 0b11111100)), [0b00001100, 0b11110000])
+        self.assertEqual(va.boundary(adj, 0b00001111), 2)
+        self.assertEqual(va.boundary(adj, 0b00000001), 3)
+
+    def test_decides_one_toughness(self) -> None:
+        self.assertTrue(va.is_one_tough(*va.parse_graph6(K4)))
+        self.assertTrue(va.is_one_tough(*va.parse_graph6(C6)))
+        self.assertFalse(va.is_one_tough(*va.parse_graph6(TWO_K4)))
+
+    def test_finds_all_edges_of_a_cycle_critical(self) -> None:
+        n, adj = va.parse_graph6(C6)
+        self.assertEqual(len(va.critical_edges(n, adj)), 6)
+
+
+class AtomTheoremTest(unittest.TestCase):
+    def test_finds_the_two_atoms_of_the_diamond_graph(self) -> None:
+        n, adj = va.parse_graph6(DIAMONDS)
+        atoms, small = va.atoms_of(n, adj, 3)
+        self.assertEqual(sorted(atom.vertices for atom in atoms), [0b00001111, 0b11110000])
+        self.assertTrue(all(atom.boundary_edges == 2 and atom.complement_connected for atom in atoms))
+        self.assertEqual(sorted(atom.attachment for atom in atoms), [0b00000011, 0b00110000])
+        self.assertGreaterEqual(small, 2)
+
+    def test_finds_the_critical_edges_of_the_diamond_graph(self) -> None:
+        n, adj = va.parse_graph6(DIAMONDS)
+        # The middle edge of a diamond leaves both attachment vertices aside and is critical,
+        # so the hypothesis of Theorem A on the edge is needed.
+        self.assertEqual(sorted(va.critical_edges(n, adj)), [(0, 4), (1, 5), (2, 3), (6, 7)])
+
+    def test_checks_the_diamond_graph_with_all_proof_steps(self) -> None:
+        report = va.Report()
+        va.check_graph(DIAMONDS, report, steps=True)
+        self.assertEqual((report.checked, report.atoms, report.atom_edges_covered, report.critical), (1, 2, 8, 4))
+        self.assertEqual(report.atoms_by_boundary, {2: 2})
+        self.assertEqual(report.step_sets, 2 * 5 * 2 ** 6)
+
+    def test_checks_graphs_without_small_sets(self) -> None:
+        report = va.Report()
+        for text in (K4, K33):
+            va.check_graph(text, report, steps=True)
+        self.assertEqual((report.checked, report.without_small_set, report.critical), (2, 2, 0))
+
+    def test_skips_graphs_outside_the_theorem(self) -> None:
+        report = va.Report()
+        va.check_graph(C6, report, steps=False)
+        va.check_graph(TWO_K4, report, steps=False)
+        self.assertEqual((report.graphs, report.skipped, report.not_one_tough, report.checked), (2, 1, 1, 0))
+
+    def test_rejects_a_set_that_is_not_an_atom(self) -> None:
+        n, adj = va.parse_graph6(K4)
+        fake = va.Atom(vertices=0b0011, boundary_edges=4, attachment=0b0011, complement_connected=True)
+        with self.assertRaises(va.VerificationFailure):
+            va.check_steps(n, adj, 3, fake, 0, 1)
+
+    def test_checks_a_five_regular_graph_with_four_boundary_edges(self) -> None:
+        edges = pc.planted(12, 5, [0] * 6 + [1] * 6, 4, random.Random(5), 200, 400000)
+        self.assertIsNotNone(edges)
+        report = va.Report()
+        va.check_graph(pc.to_graph6(12, edges), report, steps=True)
+        self.assertEqual(report.checked, 1)
+        self.assertEqual(report.atoms_by_boundary, {4: 2})
+        self.assertGreater(report.step_sets, 0)
+
+    def test_checks_a_five_regular_graph_with_three_boundary_edges(self) -> None:
+        # A block of seven vertices with three leaving edges is an atom unless it contains a
+        # smaller small set, so a few seeds are tried.
+        boundaries: set[int] = set()
+        for seed in range(1, 9):
+            edges = pc.planted(14, 5, [0] * 7 + [1] * 7, 3, random.Random(seed), 200, 400000)
+            self.assertIsNotNone(edges)
+            report = va.Report()
+            va.check_graph(pc.to_graph6(14, edges), report, steps=True)
+            self.assertEqual(report.checked + report.not_one_tough, 1)
+            boundaries |= set(report.atoms_by_boundary)
+        self.assertIn(3, boundaries)
+
+
+class PlantedCutTest(unittest.TestCase):
+    def test_makes_regular_graphs_with_the_requested_cut(self) -> None:
+        block = [0] * 7 + [1] * 7
+        edges = pc.planted(14, 5, block, 3, random.Random(3), 200, 400000)
+        self.assertIsNotNone(edges)
+        degree = [0] * 14
+        for a, b in edges:
+            degree[a] += 1
+            degree[b] += 1
+        self.assertEqual(set(degree), {5})
+        self.assertEqual(sum(1 for a, b in edges if block[a] != block[b]), 3)
+
+    def test_reports_an_unreachable_cut(self) -> None:
+        # 5 * 7 - 2 e(X) is odd, so two blocks of seven vertices cannot have four edges between them.
+        self.assertIsNone(pc.planted(14, 5, [0] * 7 + [1] * 7, 4, random.Random(3), 50, 20000))
+
+
+@unittest.skipUnless(shutil.which("g++"), "needs g++")
+class CompiledCheckerTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.binary = str(pathlib.Path(cls.tmp.name) / "check_atom_theorem")
+        subprocess.run(["g++", "-O2", "-o", cls.binary, str(HERE / "check_atom_theorem.cpp")], check=True)
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.tmp.cleanup()
+
+    def run_checker(self, graphs: list[str], *args: str) -> tuple[int, dict[str, int]]:
+        done = subprocess.run([self.binary, *args], input="\n".join(graphs) + "\n", capture_output=True, text=True)
+        summary = next(line for line in done.stdout.splitlines() if line.startswith("graphs="))
+        return done.returncode, {key: int(value) for key, value in (item.split("=") for item in summary.split())}
+
+    def test_agrees_with_the_python_checker_on_sample_graphs(self) -> None:
+        graphs = [K4, K33, DIAMONDS, C6, TWO_K4]
+        status, summary = self.run_checker(graphs, "steps")
+        report = va.Report()
+        for text in graphs:
+            va.check_graph(text, report, steps=False)
+        self.assertEqual(status, 0)
+        self.assertEqual(summary["failures"], 0)
+        self.assertEqual(summary["checked"], report.checked)
+        self.assertEqual(summary["critical_edges"], report.critical)
+        self.assertEqual(summary["atoms"], report.atoms)
+        self.assertEqual(summary["atom_edges_covered"], report.atom_edges_covered)
+        self.assertEqual(summary["skipped_not_regular_or_degree_below_3"], report.skipped)
+        self.assertEqual(summary["not_one_tough"], report.not_one_tough)
+
+    def test_counts_tight_sets_with_both_attachment_vertices(self) -> None:
+        status, summary = self.run_checker([DIAMONDS])
+        self.assertEqual(status, 0)
+        self.assertEqual(summary["critical_edges_inside_atoms"], 2)
+        self.assertEqual(summary["bridges_with_two_attachment_vertices_in_S"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
