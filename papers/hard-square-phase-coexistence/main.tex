@@ -1,0 +1,1135 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage{upquote}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{algorithm}[theorem]{Algorithm}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\nb}{\mathcal{N}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\Cinf}{C_{\infty}}
+\newcommand{\Even}{\mathcal{E}}
+\newcommand{\Odd}{\mathcal{O}}
+\newcommand{\lamz}{\lambda_0}
+\newcommand{\taxi}{\vec{\mathbb{Z}}^2}
+\newcommand{\one}{\mathbf{1}}
+
+\title{Phase Coexistence in the Square-Lattice Hard-Core Model\\for All Activities at Least 4.745}
+
+\author{Toru Tanaka\thanks{ORCID: \href{https://orcid.org/0009-0000-1892-9641}{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We prove that the nearest-neighbour hard-core lattice gas on $\mathbb{Z}^2$ has at least two Gibbs measures for every activity $\lambda \ge 949/200 = 4.745$.
+The previous best explicit sufficient condition was $\lambda > 5.3506$, due to Blanca, Chen, Galvin, Randall and Tetali (2019), whose unweighted taxi-walk count cannot reach below $4.8771$.
+We keep their contours and add three ingredients.
+First, every concave corner of a contour forces an occupied site just outside it; on diamond-shaped volumes these witness sites are free, and a deletion argument multiplies the Peierls weight by $(\lambda/(1+\lambda))^{|F|}$, where $F$ is the set of distinct witnesses, with no independence assumption.
+A discharging argument bounds $|F|$ from below by a charge that depends only on the gaps between consecutive turns.
+Second, we exclude 2,582 signed turn patterns of up to 26 letters that cannot occur on a contour enclosing a large square.
+Third, we bound the weighted number of contours by an exact certificate: a product automaton with 75,206,591 states, iterated with upward rounding in integer arithmetic, contracts over a block of 16 steps.
+A pointwise monotonicity argument extends the bound from $4.745$ to the whole half-line, without assuming that uniqueness is monotone in $\lambda$.
+We also point out a gap in the fixed-window step of the earlier Peierls argument, where a shifted occupied site can land next to the observation window, and repair it by translating the window; the earlier conclusion is unaffected.
+A clean-room spectral verifier, an independent SAT-based check of the pattern catalogue and a separate contour checker reproduce the computational inputs.
+\end{abstract}
+
+\section{Introduction and main result}
+\label{sec:intro}
+
+An \emph{independent set} of $\Z^2$ is a set $I \subseteq \Z^2$ that contains no two nearest neighbours.
+The hard-core model with activity $\lambda > 0$ is the lattice gas whose configurations are independent sets, each finite piece weighted by $\lambda^{|I|}$; Section~\ref{sec:prelim} recalls the definition of its Gibbs measures.
+The model has \emph{phase coexistence} at $\lambda$ if it has more than one Gibbs measure.
+Dobrushin~\cite{dobrushin1968} proved coexistence for all sufficiently large $\lambda$.
+Blanca, Chen, Galvin, Randall and Tetali~\cite[Section~1]{bcgrt2019} recall the conjecture, supported by the computations of Baxter, Enting and Tsang~\cite{baxterentingtsang1980}, that there is a critical activity $\lambda_c \approx 3.796$ with uniqueness below it and coexistence above it.
+Neither the existence of a single threshold nor its value is known.
+
+On the uniqueness side, Weitz's method~\cite{weitz2006} and its refinements give strong spatial mixing, and hence uniqueness, for $\lambda < 2.3882$~\cite{rstvy2013}, $\lambda < 2.48$~\cite{vvy2015} and $\lambda < 2.538$~\cite{sssy2017}.
+On the coexistence side, Blanca, Galvin, Randall and Tetali~\cite{bgrt2013} proved coexistence for $\lambda > 5.3646$, and Blanca, Chen, Galvin, Randall and Tetali (BCGRT)~\cite{bcgrt2019} for $\lambda > 5.3506$.
+BCGRT view Peierls contours as closed \emph{taxi walks}, self-avoiding walks on the Manhattan lattice without two consecutive turns, and prove coexistence for $\lambda > \mu_{\rm taxi}^4 - 1$, where $\mu_{\rm taxi}$ is the connective constant of taxi walks.
+They also prove $\mu_{\rm taxi} > 1.55701$, so this criterion cannot give anything below $4.8771$ (their Section~2).
+Our main result goes below that barrier.
+
+\begin{theorem}
+\label{thm:main}
+For every real $\lambda \ge \lamz := 949/200 = 4.745$, the nearest-neighbour hard-core model on $\Z^2$ with activity $\lambda$ has at least two Gibbs measures.
+More precisely, for each such $\lambda$, every weak limit point of the finite-volume measures with even exterior on the diamonds $D_N = \{x : \|x\|_1 \le N\}$ fails to be invariant under at least one of the four unit translations.
+\end{theorem}
+
+The proof is computer assisted.
+All decisions of the computation are exact: they are integer comparisons, finite set computations and a finite catalogue check.
+Table~\ref{tab:bounds} places Theorem~\ref{thm:main} among the results that we found.
+We did not find in the literature an explicit coexistence bound for this model below $5.3506$ (Section~\ref{sec:prior}).
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Rigorous results and estimates for the hard-core model on $\Z^2$. Monotonicity of uniqueness in $\lambda$ is not known, so the two rigorous sides are stated separately.}
+\label{tab:bounds}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Statement & Kind & Source \\
+\midrule
+uniqueness for $\lambda < 2.538$ & rigorous & Sinclair, Srivastava, \v{S}tefankovi\v{c}, Yin~\cite{sssy2017} \\
+critical activity $\lambda_c \approx 3.796$ & numerical estimate & Baxter, Enting, Tsang~\cite{baxterentingtsang1980}, as quoted in~\cite{bcgrt2019} \\
+coexistence for $\lambda > 5.3646$ & rigorous & Blanca, Galvin, Randall, Tetali~\cite{bgrt2013} \\
+coexistence for $\lambda > 5.3506$ & rigorous & BCGRT~\cite{bcgrt2019} \\
+taxi-walk criterion cannot go below $4.8771$ & limit of method & BCGRT~\cite[Section~2]{bcgrt2019} \\
+coexistence for all $\lambda \ge 4.745$ & rigorous & Theorem~\ref{thm:main} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Overview of the argument}
+
+We use the contours of BCGRT.
+For a configuration in which every odd site of the square $U_m = [-m,m]^2 \cap \Z^2$ is unblocked, the unblocked odd sites and their neighbours form a region $R$ around $U_m$, and the contour $\Gamma$ is a simple closed polygon through midpoints of lattice edges that separates $R$ from infinity.
+Shifting the configuration inside $\Gamma$ by one lattice step frees $|\Gamma|/4$ sites, which gives the classical Peierls factor $(1+\lambda)^{-|\Gamma|/4}$.
+Our argument has five steps.
+\begin{enumerate}
+\item \emph{A translated window (Section~\ref{sec:shift}).}
+The shifted configuration is homogeneous on the \emph{translated} square $U_m + s$, not necessarily on $U_m$ itself.
+Comparing the two events through translation invariance, which a unique Gibbs measure would have, removes the need for the fixed window.
+Example~\ref{ex:fixed} shows that the fixed-window conclusion of~\cite[Lemma~3.7]{bcgrt2019} can fail.
+\item \emph{Witnesses (Section~\ref{sec:witness}).}
+At each concave corner of $\Gamma$ the exterior odd site cut off by the corner has three neighbours in $R$, so its fourth neighbour $e$ is occupied.
+On a diamond-shaped volume $e$ is never a boundary site, and deleting witnesses shows that the occupied witness set $F(\Gamma)$ costs a factor $(\lambda/(1+\lambda))^{|F(\Gamma)|}$, with no independence assumption.
+\item \emph{Counting distinct witnesses (Section~\ref{sec:charge}).}
+Several corners can share a witness.
+A local discharging argument proves $|F(\Gamma)| \ge g(\Gamma)$, where $g(\Gamma)$ is a sum of charges $0$, $1/2$ or $1$ over the concave corners, read from the two gaps around each corner.
+\item \emph{Signed patterns (Section~\ref{sec:patterns}).}
+A finite computation shows that 2,582 words in the letters straight, concave and convex, of length 9 to 26, never occur as consecutive corners of a contour around a large square.
+\item \emph{An exact weighted count (Sections~\ref{sec:automaton} and~\ref{sec:certificate}).}
+A product of the taxi-walk automaton with a pattern-matching automaton and a small memory of turn data assigns each contour a weight at least $(\lambda_0/(1+\lambda_0))^{g(\Gamma)}$.
+An integer iteration with upward rounding certifies that the weighted count grows at most like $\sigma^n$ with $\sigma = 77409/50000 < (1+\lamz)^{1/4}$.
+\end{enumerate}
+Section~\ref{sec:proof} combines these steps and extends the estimate from $\lamz$ to every $\lambda \ge \lamz$ by comparing the weight of each contour separately.
+Without the signed patterns, the same weighted count still certifies the activity $4.87 < 4.8771$ (Section~\ref{sec:results}), so the witness weights alone already go below the barrier of the unweighted method.
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+\paragraph{Lattice.}
+For $x \in \Z^2$ write $\nb(x) = \{x \pm e_1, x \pm e_2\}$ for its four neighbours and $\|x\|_1 = |x_1| + |x_2|$.
+A site $x$ is \emph{even} if $x_1 + x_2$ is even and \emph{odd} otherwise; $\Even$ and $\Odd$ are the sets of even and odd sites.
+Neighbours have opposite parity.
+For $m \ge 0$ let $U_m = [-m, m]^2 \cap \Z^2$, and for $N \ge 0$ let $D_N = \{x \in \Z^2 : \|x\|_1 \le N\}$.
+For a unit vector $s \in \{\pm e_1, \pm e_2\}$ let $T_s(I) = I + s$ act on configurations.
+Throughout, $\lambda > 0$ and
+\[
+t = t(\lambda) = \frac{\lambda}{1+\lambda}, \qquad t_0 = t(\lamz) = \frac{949}{1149}.
+\]
+
+\paragraph{Gibbs measures.}
+Configurations are subsets of $\Z^2$, identified with points of $\{0,1\}^{\Z^2}$ with the product topology.
+For a finite $\Lambda \subset \Z^2$ and an independent set $\eta$, the hard-core specification is the probability measure
+\[
+\gamma_\Lambda(J \mid \eta) = \frac{\lambda^{|J \cap \Lambda|}}{Z_\Lambda(\eta)}
+\quad \text{on independent sets $J$ with $J \setminus \Lambda = \eta \setminus \Lambda$},
+\]
+where $Z_\Lambda(\eta)$ is the normalizing sum.
+A probability measure $\mu$ on $\{0,1\}^{\Z^2}$ is a \emph{Gibbs measure} if it is supported on independent sets and $\int \gamma_\Lambda(A \mid \eta)\, d\mu(\eta) = \mu(A)$ for every finite $\Lambda$ and every event $A$; see Georgii~\cite{georgii2011} or~\cite[Definition~1.1]{bcgrt2019}.
+Since $\gamma_\Lambda$ commutes with translations, the image $\mu \circ T_s^{-1}$ of a Gibbs measure is a Gibbs measure.
+
+\paragraph{Finite volumes with even exterior.}
+For $N \ge 1$ let $\cX_N$ be the set of independent sets $I$ with $I \setminus D_N = \Even \setminus D_N$, let $w(I) = \lambda^{|I \cap D_N|}$, and let $\mu_N$ be the probability measure on $\cX_N$ proportional to $w$.
+For a set $\mathcal{A}$ of configurations write $w(\mathcal{A}) = \sum_{I \in \mathcal{A} \cap \cX_N} w(I)$.
+
+\paragraph{Events.}
+For $m \ge 1$ let
+\begin{align*}
+O_m &= \{I : \nb(z) \cap I = \varnothing \text{ for every odd } z \in U_m\},\\
+E_{m,s} &= \{I : \nb(z) \cap I = \varnothing \text{ for every even } z \in U_m + s\}.
+\end{align*}
+The configuration $I$ lies in $E_{m,s}$ if and only if $I - s \in O_m$, so $E_{m,s} = T_s(O_m)$.
+In the terminology of~\cite{bcgrt2019}, $O_m$ is the event that $I$ is $m$-odd, and $E_{m,s}$ is the event that $I$ is $m$-even on the translated window $U_m + s$.
+All these events are cylinder events, and they are closed under deleting sites.
+
+\begin{lemma}
+\label{lem:gibbs}
+\begin{enumerate}
+\item[(a)] For every finite $\Lambda \subseteq D_N$, $\mu_N$ satisfies the equation of the definition above.
+Every weak limit point of $(\mu_N)_{N \ge 1}$ is a Gibbs measure.
+\item[(b)] For every Gibbs measure $\mu$ and finite $\Lambda$, $\mu(I \cap \Lambda = \varnothing) \ge (1+\lambda)^{-|\Lambda|}$.
+In particular $\mu(O_m) \ge (1+\lambda)^{-|U_{m+1}|} > 0$ and $\mu(E_{m,s}) \ge (1+\lambda)^{-|U_{m+2}|} > 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) For $\Lambda \subseteq D_N$, conditioning $\mu_N$ on $I \setminus \Lambda$ leaves the weight $\lambda^{|I \cap \Lambda|}$ on the independent sets that agree with $I$ off $\Lambda$, which is $\gamma_\Lambda(\cdot \mid I)$.
+Let $\mu$ be the limit of $\mu_{N_k}$.
+The set of independent sets is closed, so $\mu$ is supported on it.
+For a finite $\Lambda$ and a function $f$ that depends on finitely many sites, $\eta \mapsto \int f \, d\gamma_\Lambda(\cdot \mid \eta)$ depends on finitely many sites of $\eta$ and is therefore continuous; once $\Lambda \subseteq D_{N_k}$ we have $\int\!\!\int f\, d\gamma_\Lambda(\cdot \mid \eta)\, d\mu_{N_k}(\eta) = \int f\, d\mu_{N_k}$, and the limit gives the equation for $\mu$ and all such $f$, hence for all events.
+(b) For every independent $\eta$, the set $\eta \setminus \Lambda$ is admissible and $Z_\Lambda(\eta) \le \sum_{A \subseteq \Lambda} \lambda^{|A|} = (1+\lambda)^{|\Lambda|}$, so $\gamma_\Lambda(\{J : J \cap \Lambda = \varnothing\} \mid \eta) \ge (1+\lambda)^{-|\Lambda|}$; integrate against $\mu$.
+The sites whose vacancy defines $O_m$ lie in $U_{m+1}$, and those of $E_{m,s}$ lie in $U_{m+2}$.
+\end{proof}
+
+\begin{lemma}[Deletion]
+\label{lem:deletion}
+Let $\mathcal{A} \subseteq \cX_N$ be closed under deleting sites of $D_N$, and let $F \subseteq D_N$ be finite.
+Then $w(\{J \in \mathcal{A} : F \subseteq J\}) \le t^{|F|}\, w(\mathcal{A})$.
+\end{lemma}
+
+\begin{proof}
+For $J \in \mathcal{A}$ with $F \subseteq J$ and $T \subseteq F$, the set $J \setminus T$ is independent, agrees with $J$ outside $D_N$, and lies in $\mathcal{A}$.
+The pair $(J, T)$ is recovered from $J \setminus T$ as $J = (J \setminus T) \cup F$ and $T = F \setminus (J \setminus T)$, so these sets are distinct.
+Summing $w(J \setminus T) = \lambda^{-|T|} w(J)$ over $T$ gives $(1 + 1/\lambda)^{|F|} \sum_{J \supseteq F} w(J) \le w(\mathcal{A})$.
+\end{proof}
+
+\section{The contour}
+\label{sec:contour}
+
+Fix $m \ge 1$, $N > 2m + 3$ and $I \in \cX_N \cap O_m$.
+An odd site $z$ is \emph{unblocked} if $\nb(z) \cap I = \varnothing$; let $S$ be the set of unblocked odd sites, and call $z^+ = \{z\} \cup \nb(z)$ the \emph{star} of $z$.
+Let $R$ be the connected component of $\bigcup_{z \in S} z^+$ (in the nearest-neighbour graph) that contains $U_m$; it exists by Lemma~\ref{lem:basic}(b) below.
+This is the region of~\cite[Section~3.1]{bcgrt2019}: the odd sites of their augmented set $I'$ are exactly the unblocked odd sites.
+
+\begin{lemma}
+\label{lem:basic}
+\begin{enumerate}
+\item[(a)] Every $z \in S$ satisfies $\|z\|_1 \le N - 1$. Hence $R \subseteq D_N$.
+\item[(b)] $U_m$ is contained in a single component of $\bigcup_{z \in S} z^+$.
+\item[(c)] The odd sites of $R$ belong to $S$, and so do their stars; the even sites of $R$ are vacant.
+\item[(d)] $\Z^2 \setminus R$ has exactly one infinite component $\Cinf$, and $\Cinf \supseteq \Z^2 \setminus D_N$. The set $W := \Z^2 \setminus \Cinf$ is finite, connected, contained in $D_N$, and contains $R$.
+\item[(e)] If $x \in W$ and $y \in \Cinf$ are neighbours, then $x \in R$ is even and vacant, and $y$ is odd, blocked and vacant.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) An odd $z$ with $\|z\|_1 \ge N$ has a neighbour $y$ with $\|y\|_1 = \|z\|_1 + 1 > N$; it is even and lies outside $D_N$, so it is occupied and $z$ is blocked.
+So $\|z\|_1 \le N-1$ for $z \in S$, and $z^+ \subseteq D_N$.
+(b) The odd sites of $U_m$ are in $S$ because $I \in O_m$; every even site of $U_m$ has an odd neighbour in $U_m$ since $m \ge 1$, and $U_m$ is connected.
+(c) An odd site of $\bigcup_{z \in S} z^+$ is a star centre, since the sites of $\nb(z)$ are even; it is in $S$ and its star is connected to it.
+An even site of $R$ is a neighbour of some $z \in S$, hence vacant.
+(d) The set $\Z^2 \setminus D_N$ is connected: increasing $|y_1|$ one unit at a time increases $\|y\|_1$, so every site $y \notin D_N$ is joined inside $\Z^2 \setminus D_N$ to the square ring $\{y' : \max(|y'_1|, |y'_2|) = M\}$ for every $M \ge \max(|y_1|, |y_2|)$, and for $M > N$ this ring is connected and avoids $D_N$.
+It is infinite and disjoint from $R$, so it lies in one infinite component $\Cinf$ of $\Z^2 \setminus R$; every other component lies in $D_N$ and is finite.
+Every finite component $H$ has all its outer neighbours in $R$, and has at least one, so $W = R \cup \bigcup H$ is connected.
+(e) If $x \in W \setminus R$, then $x$ and $y$ are neighbours in $\Z^2 \setminus R$ in different components, which is impossible; so $x \in R$.
+If $x$ were odd, then $x \in S$ by (c) and $y \in x^+$ would be in $R$.
+So $x$ is even, hence vacant by (c), and $y$ is odd.
+If $y \in S$, then $x \in y^+$ would put $y$ in $R$; so $y$ is blocked, it has an occupied neighbour, and it is vacant.
+\end{proof}
+
+We write $\partial W$ for the set of lattice edges $\{x, y\}$ with $x \in W$ and $y \in \Cinf$, and $n = |\partial W|$.
+
+\paragraph{The medial tiling.}
+The lines $x_1 + x_2 \in \Z + \tfrac12$ and $x_1 - x_2 \in \Z + \tfrac12$ cut the plane into closed squares of side $\sqrt{2}/2$, rotated by $45^\circ$.
+Each is either a \emph{vertex face} $\Delta_x = \{y \in \R^2 : \|y - x\|_1 \le \tfrac12\}$ around a lattice point $x$, or a \emph{square face} $\Delta_f = \{y : \|y - c_f\|_1 \le \tfrac12\}$ around the centre $c_f$ of a closed unit lattice square $f$.
+The corners of the faces, the \emph{medial vertices}, are the midpoints of lattice edges, and the sides of the faces are the \emph{medial edges}.
+Every medial edge is the common side of a vertex face $\Delta_c$ and a square face $\Delta_f$ with $c$ a corner of $f$; we say that it \emph{cuts the corner $c$ of $f$}.
+Around the midpoint of a lattice edge $\{x, y\}$ the four faces $\Delta_x$, $\Delta_{f_1}$, $\Delta_y$, $\Delta_{f_2}$ appear in this cyclic order, where $f_1$ and $f_2$ are the two unit squares containing the edge.
+We also use \emph{doubled coordinates}, in which a lattice point $x$ is $2x$; medial vertices are then the points $(X, Y) \in \Z^2$ with $X + Y$ odd, and medial edges join points that differ by $(\pm 1, \pm 1)$.
+
+\begin{definition}
+\label{def:contour}
+Let $K$ be the union of the faces $\Delta_x$ with $x \in W$ and of the faces $\Delta_f$ such that $f$ has at least two corners in $W$.
+The \emph{contour} $\Gamma = \Gamma(I)$ is the set of medial edges that are common sides of a face in $K$ and a face not in $K$.
+\end{definition}
+
+\begin{lemma}
+\label{lem:squares}
+Let $f$ be a unit square with even corners $u, v$ and odd corners $q, z$.
+Then $f \cap W$ is one of $\varnothing$, $\{u\}$, $\{v\}$, $\{u, v\}$, $\{u, v, q\}$, $\{u, v, z\}$, $f$.
+In particular $f$ has at least two corners in $W$ if and only if $u, v \in W$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:basic}(e), an edge of $f$ between $W$ and $\Cinf$ goes from an even site of $W$ to an odd site of $\Cinf$.
+So an odd corner in $W$ forces both even corners into $W$, and an even corner in $\Cinf$ forces both odd corners into $\Cinf$.
+\end{proof}
+
+\begin{proposition}
+\label{prop:contour}
+\begin{enumerate}
+\item[(a)] In a unit square $f$ as in Lemma~\ref{lem:squares}, $\Gamma$ contains no medial edge if $f \cap W \in \{\varnothing, f\}$, the edge cutting $u$ if $f \cap W = \{u\}$, the edges cutting $q$ and $z$ if $f \cap W = \{u, v\}$, and the edge cutting $z$ if $f \cap W = \{u, v, q\}$.
+\item[(b)] The medial vertices on $\Gamma$ are exactly the midpoints of the $n$ edges of $\partial W$, and each of them lies on exactly two edges of $\Gamma$.
+\item[(c)] $\Gamma$ is a single simple closed polygon with $n$ edges. Its interior is the interior of $K$, and the lattice points inside $\Gamma$ are exactly the points of $W$.
+\item[(d)] $n \ge 8m + 4$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) The edge cutting the corner $c$ of $f$ separates $\Delta_c$ from $\Delta_f$; it is in $\Gamma$ if and only if $[c \in W] \ne [u, v \in W]$, by Lemma~\ref{lem:squares}.
+The cases follow.
+In particular, for $\{u, q\} \in \partial W$ with $u \in R$ the rule reads: in a square $u, q, v, z$ (in cyclic order) join the midpoint of $uq$ to that of $qv$ if $v \in R$, and to that of $uz$ otherwise.
+This is the construction of BCGRT~\cite[Section~3.1]{bcgrt2019}, with reachability of infinity in place of reachability of the outside of a box.
+
+(b) Let $p$ be the midpoint of a lattice edge $\{x, y\}$.
+The four medial edges at $p$ separate cyclically consecutive faces among $\Delta_x, \Delta_{f_1}, \Delta_y, \Delta_{f_2}$, so the number of them in $\Gamma$ is the number of changes of membership in $K$ around $p$, which is $0$, $2$ or $4$.
+If $x, y \in W$, the squares $f_1, f_2$ contain two adjacent corners in $W$, hence (Lemma~\ref{lem:squares}) both even corners, and all four faces are in $K$.
+If $x, y \in \Cinf$, the even one of $x, y$ is an even corner of $f_i$ outside $W$, so $\Delta_{f_1}, \Delta_{f_2} \not\subseteq K$ and no face at $p$ is in $K$.
+If exactly one of $x, y$ is in $W$, then exactly one of $\Delta_x, \Delta_y$ is in $K$, so there are two or four changes; four would require $\Delta_{f_1}, \Delta_{f_2} \subseteq K$ together with $\Delta_x, \Delta_y \not\subseteq K$ or the reverse, which is not the case.
+
+(c) Call two faces adjacent if they share a side.
+The faces in $K$ form a connected family: $W$ is connected (Lemma~\ref{lem:basic}(d)); for neighbours $x, y \in W$ a square $f \ni x, y$ has $\Delta_f \subseteq K$ by Lemma~\ref{lem:squares}, and $\Delta_f$ is adjacent to $\Delta_x$ and $\Delta_y$; and every square face in $K$ is adjacent to $\Delta_u$ for an even corner $u \in W$.
+The faces not in $K$ form a connected family containing all faces far from the origin: $\Cinf$ is connected; for neighbours $x, y \in \Cinf$ a square $f \ni x, y$ has an even corner outside $W$, so $\Delta_f \not\subseteq K$, and $\Delta_f$ is adjacent to $\Delta_x$ and $\Delta_y$; and a square face not in $K$ has at least three corners in $\Cinf$ by Lemma~\ref{lem:squares}.
+Let $A$ be the interior of $K$ and $B = \R^2 \setminus K$.
+By (b) no medial vertex has exactly two faces of $K$ in opposite positions, so $A$ is the union of the open faces of $K$, the open sides shared by two faces of $K$ and the medial vertices surrounded by $K$, and is path connected; likewise $B$ is path connected.
+As a point set $\Gamma = K \setminus A$ is the boundary of $K$, and by (b) it is a finite union of vertex-disjoint simple closed polygons, each edge having $A$ on one side and $B$ on the other.
+Let $C$ be one of these polygons.
+By the Jordan curve theorem for polygons, $\R^2 \setminus C$ has two components, and points near an edge of $C$ on its two sides lie in different components.
+The connected sets $A$ and $B$ avoid $C$, so they lie in different components of $\R^2 \setminus C$.
+If $\Gamma$ had another polygon $C'$, then $C'$, being connected and disjoint from $C$, would lie in one open component of $\R^2 \setminus C$; but every point of $C'$ is a limit of points of $A$ and of points of $B$.
+Hence $\Gamma = C$.
+Since $K$ is compact, $B$ is the unbounded component and $A$ the bounded one.
+A lattice point $x$ is an interior point of $\Delta_x$, so it lies inside $\Gamma$ if and only if $\Delta_x \subseteq K$, that is, $x \in W$.
+By (b), $\Gamma$ has $n$ vertices and so $n$ edges.
+
+(d) For each row $y \in [-m, m]$, the site $(0, y) \in U_m \subseteq W$ and $W$ is finite, so walking east and west from $(0, y)$ we leave $W$ through two distinct horizontal edges of $\partial W$.
+This gives $2(2m+1)$ horizontal edges, and the columns give $2(2m+1)$ vertical ones.
+\end{proof}
+
+By part (c), the \emph{vertex interior} of $\Gamma$ in the sense of BCGRT is $W$, $R$ is the component of its region, and the finite components of $\Z^2 \setminus R$ are the holes that BCGRT remove.
+BCGRT~\cite[Lemma~3.3]{bcgrt2019} show $|\Gamma| \ge 2\sqrt{2}\, m$ and $4 \mid |\Gamma|$; we use (d) instead.
+We traverse $\Gamma$ \emph{counterclockwise}, that is, with $K$ on the left.
+A vertex $p$ of $\Gamma$ is \emph{straight} if its two edges are collinear and a \emph{turn} otherwise; a turn is \emph{convex} if $K$ occupies one of the four faces at $p$ (interior angle $\pi/2$) and \emph{concave} if $K$ occupies three (interior angle $3\pi/2$).
+The \emph{gap} between two consecutive turns is the number of edges of $\Gamma$ between them.
+
+\begin{lemma}
+\label{lem:vertices}
+Let $p \in \Gamma$ be the midpoint of $\{u, q\} \in \partial W$ with $u \in W$, let $f_1, f_2$ be the unit squares containing $\{u, q\}$, and let $v_i$ be the even corner of $f_i$ other than $u$ (a neighbour of $q$).
+\begin{enumerate}
+\item[(a)] $p$ is straight if exactly one of $v_1, v_2$ is in $R$, a convex turn if neither is, and a concave turn if both are.
+\item[(b)] An odd site of $\Cinf$ has at most three neighbours in $R$.
+\item[(c)] If $p$ is a concave turn, then the neighbours of $q$ in $R$ are exactly $u, v_1, v_2$; the fourth neighbour $e = 2q - u$ is occupied, lies in $\Cinf$ and in $D_N$; and $p$ is the only concave turn whose edges cut the corner $q$.
+Conversely, every odd $q \in \Cinf$ with exactly three neighbours in $R$ gives a concave turn at the midpoint of the edge from $q$ to the neighbour opposite to its fourth neighbour.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:basic}(e), $u \in R$ and $q \in \Cinf$ is odd; a neighbour $v_i$ of $q$ is in $W$ if and only if it is in $R$.
+(a) The faces at $p$ are $\Delta_u \subseteq K$, $\Delta_q \not\subseteq K$ and $\Delta_{f_i}$, which is in $K$ if and only if $v_i \in R$ (Lemma~\ref{lem:squares}).
+In $f_i$ the edge of $\Gamma$ at $p$ cuts $q$ if $v_i \in R$ and cuts $u$ otherwise (Proposition~\ref{prop:contour}(a)).
+In doubled coordinates with $u = (0,0)$, $q = (2,0)$ and $p = (1,0)$, the edges cutting $u$ go to $(0, \pm 1)$ and those cutting $q$ go to $(2, \pm 1)$; two of these four edges are collinear exactly when they cut different corners.
+Counting the faces of $K$ at $p$ gives the types.
+(b) If all four neighbours of an odd $q$ were in $R$, they would be vacant, $q$ would be unblocked and its star would meet $R$, so $q \in R$.
+(c) By (a) and (b) the $R$-neighbours of $q$ are $u, v_1, v_2$.
+They are even sites of $R$, hence vacant, while $q$ is blocked (Lemma~\ref{lem:basic}(e)); so $e$ is occupied.
+An occupied even site is not in $R$, and $e$ is a neighbour of $q \in \Cinf$, so $e \in \Cinf$.
+If $\|q\|_1 \ge N$, at least two neighbours of $q$ have norm $\|q\|_1 + 1 > N$ and so lie outside $D_N \supseteq R$, contradicting three neighbours in $R$; hence $\|q\|_1 \le N - 1$ and $e \in D_N$.
+The other edges of $\partial W$ at $q$ are $\{v_i, q\}$; one square containing $\{v_i, q\}$ also contains $e \notin W$ as an even corner, so by (a) its midpoint is not a concave turn.
+The converse is (a) applied to the midpoint of $\{u, q\}$ with $u$ opposite to the fourth neighbour.
+\end{proof}
+
+In the situation of (c) we call $q$ a \emph{leaf} of the \emph{witness} $e$.
+By (c), concave turns correspond bijectively to leaves.
+The witness $e = 2q - u$ of a concave turn is determined by $\Gamma$ alone: $p$ is the midpoint of $\{u, q\}$ and $q$ is the corner cut by both edges at $p$.
+
+\begin{lemma}
+\label{lem:gaps}
+Call an edge of $\Gamma$ of \emph{vertex type} if it cuts a corner in $W$ and of \emph{square type} otherwise.
+\begin{enumerate}
+\item[(a)] At a straight vertex the two edges have different types; at a convex turn both are of vertex type; at a concave turn both are of square type.
+\item[(b)] Two consecutive turns of $\Gamma$ are separated by at least two edges.
+\item[(c)] Two consecutive turns with gap $g$ are of the same kind (both convex or both concave) if and only if $g$ is odd.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) is the proof of Lemma~\ref{lem:vertices}(a): at a convex turn both edges cut $u \in W$, at a concave turn both cut $q \notin W$, and at a straight vertex one of each.
+(c) Along a run of $g$ edges between two turns the $g - 1$ interior vertices are straight, so the types alternate, and the first and last edges have the same type if and only if $g$ is odd; by (a) the type of an edge at a turn determines the kind of the turn.
+(b) By (c), two turns at gap $1$ have the same kind.
+Two concave turns sharing an edge would both cut the same corner $q$, contradicting the uniqueness in Lemma~\ref{lem:vertices}(c).
+Two convex turns sharing an edge are both turns around the same $u \in W$, and their three edges cut $u$ in three consecutive unit squares around $u$; each such square $f$ has $f \cap W = \{u\}$ by Proposition~\ref{prop:contour}(a), so no neighbour of $u$ is in $W$.
+But $u \in R$ is even and has a neighbour in $S \cap R$.
+\end{proof}
+
+\begin{lemma}[The vee]
+\label{lem:vee}
+Let $V$ be the vertex of $\Gamma$ with the least second coordinate, and the least first coordinate among those.
+In doubled coordinates $V = (2a, 2b - 1)$ where $(a, b) \in R$ is even, $V$ is a convex turn, and its predecessor and successor in counterclockwise order are $(2a - 1, 2b)$ and $(2a + 1, 2b)$.
+\end{lemma}
+
+\begin{proof}
+Both neighbours of $V$ on $\Gamma$ lie one unit higher in doubled coordinates, so they are $V + (\pm 1, 1)$, and $K$ contains, among the four faces at $V$, exactly the face above $V$ between the two edges (the face below $V$ lies below the lowest level of $\Gamma$ and so outside it).
+Thus $V$ is a convex turn whose only face in $K$ is a vertex face $\Delta_u$, $u \in W$ (proof of Lemma~\ref{lem:vertices}(a)).
+The face above a medial vertex $(X, Y)$ is a vertex face exactly when $X$ is even; so $V = (2a, 2b-1)$ and $u = (a, b)$, which lies in $R$ and is even by Lemma~\ref{lem:basic}(e).
+Going counterclockwise around the bounded region above $V$, the boundary descends from the left to $V$ and rises to the right.
+\end{proof}
+
+\section{A shift with a translated window}
+\label{sec:shift}
+
+Keep the notation of Section~\ref{sec:contour}.
+For $s \in \{\pm e_1, \pm e_2\}$ let
+\[
+I_s = (I \setminus W) \cup \big((I \cap W) + s\big),
+\qquad
+B_s = \{u \in W : u - s \in \Cinf\}.
+\]
+
+\begin{lemma}
+\label{lem:shift}
+\begin{enumerate}
+\item[(a)] $(I \cap W) + s \subseteq W$.
+\item[(b)] For every $S' \subseteq B_s$, the set $J = I_s \cup S'$ lies in $\cX_N$, $I_s \cap B_s = \varnothing$ and $w(J) = \lambda^{|S'|}\, w(I)$.
+\item[(c)] $\sum_s |B_s| = n$.
+\item[(d)] Given $W$, $s$ and $J$, one recovers $S' = J \cap B_s$ and $I = (I_s \setminus W) \cup ((I_s \cap W) - s)$ with $I_s = J \setminus S'$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) If $w \in I \cap W$ and $w + s \in \Cinf$, then $\{w, w+s\} \in \partial W$ and $w$ is vacant by Lemma~\ref{lem:basic}(e), a contradiction.
+(b) Two shifted sites are not neighbours, and neither are two unshifted ones.
+A shifted site $y \in W$ and an unshifted occupied site $x \in \Cinf$ cannot be neighbours, since $\{y, x\} \in \partial W$ would make $x$ vacant.
+Every $u \in B_s$ is the $W$-end of the edge $\{u, u-s\} \in \partial W$, so it is an even, vacant site of $R$.
+It is not in $I_s$: it is in $W$, and its preimage $u - s$ under the shift is not.
+Let $y \in \nb(u)$ be occupied in $I_s$.
+If $y \in \Cinf$, then $y$ is unshifted and $\{u, y\} \in \partial W$ makes it vacant.
+If $y \in W$, then $y = w + s$ with $w \in I \cap W$, and $y \ne u - s$; if $y = u + s$ then $w = u$ is vacant, and if $y = u + s'$ with $s' \perp s$ then $w = u + s' - s$ is a neighbour of $u - s \in \Cinf$, hence vacant.
+Distinct sites of $B_s$ are even and not neighbours.
+So $J$ is independent; it agrees with $I$ outside $W \subseteq D_N$, and the shift is a bijection from $I \cap W$ onto $(I \cap W) + s \subseteq W$.
+(c) Every edge of $\partial W$ is $\{u, u - s\}$ with $u \in W$ for exactly one $s$.
+(d) $I_s \cap B_s = \varnothing$ by (b), and by (a) $I_s \cap W = (I \cap W) + s$.
+\end{proof}
+
+\begin{lemma}[Translated window]
+\label{lem:window}
+If $I \in O_m$, then $I_s \cup S' \in E_{m,s}$ for every $S' \subseteq B_s$.
+\end{lemma}
+
+\begin{proof}
+Let $z \in U_m$ be odd and $u \in \nb(z)$; we show that $u + s$ is vacant in $J = I_s \cup S'$, which covers all neighbours of all even sites $z + s$ of $U_m + s$.
+Since $z \in S$, $u$ is a vacant even site of $R$.
+If $u + s \in W$, its only possible preimage under the shift is the vacant site $u$, and $u + s$ is odd while $S'$ consists of even sites; so $u + s \notin J$.
+If $u + s \notin W$, then $\{u, u+s\} \in \partial W$, so $u + s$ is vacant in $I$ (Lemma~\ref{lem:basic}(e)); it is unchanged in $I_s$ and not in $S' \subseteq W$.
+\end{proof}
+
+\begin{remark}[The fixed window]
+\label{rem:fixed}
+BCGRT compare the event $O_m$ with the event that $I$ is $m$-even on the \emph{fixed} window $U_m$, conditionally on one of the two holding, and~\cite[Lemma~3.7]{bcgrt2019} asserts that $I_s \cup B_s$ is $m$-homogeneous on $U_m$.
+(We use the numbering of arXiv:1611.01115v2, whose text we checked.)
+The last case of its proof concerns an odd $v$ adjacent to $U_m$ with $v - s$ neither in $U_m$ nor adjacent to it, and states that $v \notin I$ implies $v \notin I_s$.
+This fails when $v - s$ is an occupied even site in a finite hole of $R$: the shift moves it onto $v$.
+Lemma~\ref{lem:window} moves the window with the configuration instead, and the comparison of $O_m$ with $E_{m,s}$ is made through translations in Section~\ref{sec:proof}.
+The same comparison applies verbatim to the unweighted contour sum of BCGRT, so the conclusion of~\cite[Theorem~1.1]{bcgrt2019} is unaffected.
+\end{remark}
+
+\begin{example}
+\label{ex:fixed}
+Let $m \in \{1, 2, 3\}$ and $N = m + 18$.
+Let $H = \{(\pm(m+1), \pm(m+1))\}$ (four even sites).
+Occupy every odd site $x \in D_N$ with $|x_1| \le 12$, $|x_2| \le m + 4$ and $\nb(x) \cap H = \varnothing$, and then every even site with no occupied neighbour.
+The resulting $I$ lies in $\cX_N \cap O_m$; its occupied even sites in $W$ are exactly the four sites of $H$, each in a hole $\{h\} \cup \nb(h)$ of $R$.
+For $s = -e_1$ the shift moves $(m+1, m+1)$ to $(m, m+1)$, a neighbour of the even corner $(m, m)$ of $U_m$; the other three shifts move another site of $H$ next to another corner of $U_m$ in the same way.
+Hence, for each of the four shifts, $I_s \cup B_s$ is neither $m$-even nor $m$-odd on $U_m$, while it lies in $E_{m,s}$, as Lemma~\ref{lem:window} requires.
+The script \texttt{controls.py} constructs these $3 \times 4 = 12$ cases and checks both statements (Section~\ref{sec:controls}).
+\end{example}
+
+\section{Witnesses and the Peierls inequality}
+\label{sec:witness}
+
+For a contour $\Gamma$ let $F(\Gamma)$ be the set of distinct witnesses of its concave turns.
+By Lemma~\ref{lem:vertices}(c), $F(\Gamma)$ is determined by $\Gamma$, and every $I \in \cX_N \cap O_m$ with $\Gamma(I) = \Gamma$ satisfies $F(\Gamma) \subseteq I \cap \Cinf \cap D_N$.
+
+\begin{remark}[Why diamonds]
+\label{rem:box}
+The finite volume must be chosen so that witnesses are never boundary sites; otherwise their occupation is fixed and Lemma~\ref{lem:deletion} gives nothing.
+In $D_N$ a site with three neighbours in $D_N$ lies in $D_{N-1}$, which is what the proof of Lemma~\ref{lem:vertices}(c) uses.
+In a box $[-N, N]^2$ with even exterior this fails: an odd site $q = (N, y)$ on the right side has three neighbours in the box and its witness $(N + 1, y)$ is a boundary site.
+The independent contour checker (Section~\ref{sec:independent}) confirms that replacing the diamond by a box produces witnesses outside the free region.
+\end{remark}
+
+Let $\cC(m)$ be the set of all contours $\Gamma(I)$ for $I \in \cX_N \cap O_m$ and $N > 2m + 3$, and $\cC_n(m)$ those with $n$ edges.
+
+\begin{proposition}[Peierls inequality]
+\label{prop:peierls}
+For all $\lambda > 0$, $m \ge 1$ and $N > 2m + 3$,
+\begin{equation}
+\label{eq:peierls}
+\mu_N(O_m) \le \Big(\sum_{s} \mu_N(E_{m,s})\Big) \sum_{\Gamma \in \cC(m)} (1+\lambda)^{-|\Gamma|/4}\, t^{|F(\Gamma)|}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Fix $\Gamma \in \cC(m)$; it determines $W$ (Proposition~\ref{prop:contour}(c)) and hence the sets $B_s$.
+Choose $s = s(\Gamma)$ maximizing $|B_s|$ (with a fixed tie-breaking rule), so $|B_s| \ge |\Gamma|/4$ by Lemma~\ref{lem:shift}(c).
+Let $\mathcal{I}_\Gamma = \{I \in \cX_N \cap O_m : \Gamma(I) = \Gamma\}$.
+By Lemmas~\ref{lem:shift} and~\ref{lem:window}, $(I, S') \mapsto I_s \cup S'$ is injective on $\mathcal{I}_\Gamma \times 2^{B_s}$ and lands in $\{J \in E_{m,s} \cap \cX_N : F(\Gamma) \subseteq J\}$, since the sites of $F(\Gamma) \subseteq I \cap \Cinf$ are not moved.
+Summing $w(I_s \cup S') = \lambda^{|S'|} w(I)$ and applying Lemma~\ref{lem:deletion} to $\mathcal{A} = E_{m,s} \cap \cX_N$ and $F = F(\Gamma) \subseteq D_N$,
+\[
+(1+\lambda)^{|B_s|}\, w(\mathcal{I}_\Gamma) \le w(\{J \in E_{m,s} : F(\Gamma) \subseteq J\}) \le t^{|F(\Gamma)|}\, w(E_{m,s}).
+\]
+Sum over $\Gamma$, bound $w(E_{m,s(\Gamma)})$ by $\sum_s w(E_{m,s})$, and divide by $w(\cX_N)$.
+\end{proof}
+
+No assumption on the joint law of the exterior sites enters: Lemma~\ref{lem:deletion} is a statement about weights only.
+
+\section{Counting distinct witnesses}
+\label{sec:charge}
+
+Several concave turns can share a witness; Figure~\ref{fig:leaves} shows the two ways in which a witness can have two leaves.
+The charge below counts each witness at most once.
+
+\begin{definition}
+\label{def:charge}
+Traverse $\Gamma$ in either direction.
+A concave turn with incoming gap $a$ and outgoing gap $b$ receives the charge
+\[
+h = \begin{cases} 0 & \text{if } b = 3,\\ 1/2 & \text{if } a = b = 2,\\ 1 & \text{otherwise.} \end{cases}
+\]
+Convex turns receive no charge.
+Let $g(\Gamma)$ be the total charge; it depends on the direction, and we use the counterclockwise one unless stated otherwise.
+\end{definition}
+
+\begin{lemma}[Adjacent leaves]
+\label{lem:adjacent}
+Let $q$ and $q'$ be leaves of the same witness $e$ with $q' - e$ obtained from $q - e$ by a rotation through $\pi/2$.
+Then the concave turns of $q$ and $q'$ are consecutive turns of $\Gamma$ with gap $3$.
+\end{lemma}
+
+\begin{proof}
+By a symmetry of $\Z^2$ fixing $e$ we may take $e = (0,0)$, $q = (1, 0)$, $q' = (0, 1)$.
+Then $(2,0), (1, \pm 1) \in R$ and $(0, 2), (\pm 1, 1) \in R$, and the turns are at $(3/2, 0)$ and $(0, 3/2)$.
+By Proposition~\ref{prop:contour}(a), the square with corners $q, (2,0), (2,1), (1,1)$ contributes the edge from $(3/2, 0)$ to $(1, 1/2)$ (cutting $q$); the square $e, q, (1,1), q'$ has only the corner $(1,1)$ in $W$ and contributes the edge from $(1, 1/2)$ to $(1/2, 1)$; and the square $q', (1,1), (1,2), (0,2)$ contributes the edge from $(1/2, 1)$ to $(0, 3/2)$ (cutting $q'$).
+These three edges are collinear.
+\end{proof}
+
+\begin{lemma}[Opposite leaves]
+\label{lem:opposite}
+Let $e$ have exactly two leaves, and let them be opposite, $q = e + d$ and $q'' = e - d$.
+Then both their concave turns have incoming and outgoing gap $2$, followed and preceded by convex turns.
+\end{lemma}
+
+\begin{proof}
+Take $e = (0,0)$, $q = (1, 0)$, $q'' = (-1, 0)$, so $(\pm 1, \pm 1) \in R$ and $(\pm 2, 0) \in R$.
+The odd sites $(0, \pm 1)$ are neighbours of the occupied site $e$, so they are blocked and not in $R$; as neighbours of $e \in \Cinf$ they lie in $\Cinf$.
+If $(0, 2) \in R$, then $(0, 1)$ would have the three neighbours $(\pm 1, 1), (0,2)$ in $R$ and would be a third leaf of $e$; so $(0, 2) \notin R$, and as a neighbour of $(0,1) \in \Cinf$ it lies in $\Cinf$.
+From the turn at $(3/2, 0)$ the contour runs to $(1, 1/2)$ and then, through the square $e, q, (1,1), (0,1)$ whose only corner in $W$ is $(1,1)$, to $(1/2, 1)$.
+The square $(0,1), (1,1), (1,2), (0,2)$ has the even corner $(0,2) \notin W$, so its edge cuts $(1,1)$ and runs from $(1/2, 1)$ to $(1, 3/2)$: a convex turn at $(1/2, 1)$ after two edges.
+Reflections in the coordinate axes give the other three flanks.
+\end{proof}
+
+\begin{proposition}
+\label{prop:charge}
+For every contour $\Gamma$ and either direction of traversal, $g(\Gamma) \le |F(\Gamma)|$.
+\end{proposition}
+
+\begin{proof}
+Group the concave turns by the witnesses of their leaves; it suffices to show that the leaves of one witness $e$ carry total charge at most $1$.
+Every charge is at most $1$.
+A witness has at most three leaves: if all four neighbours of $e$ were leaves, the component of $e$ in $\Z^2 \setminus R$ would be $e$ and its four neighbours, which is finite, while $e \in \Cinf$.
+Call two leaves of $e$ adjacent if they are as in Lemma~\ref{lem:adjacent}.
+For an adjacent pair, the run of three edges between their turns is the outgoing gap of whichever turn comes first in the chosen direction, so that turn has $b = 3$ and charge $0$.
+Different adjacent pairs give different runs, which start at different turns.
+With one leaf the total is at most $1$; with two adjacent leaves at most $0 + 1$; with three leaves there are two adjacent pairs and the total is at most $0 + 0 + 1$.
+With two opposite leaves, Lemma~\ref{lem:opposite} gives $a = b = 2$ at both turns and a total of $1/2 + 1/2$.
+\end{proof}
+
+\begin{remark}
+\label{rem:naive}
+Charging every concave turn in full does not work: several leaves may share a witness.
+Among the contours enumerated by \texttt{controls.py}, $813$ have more concave turns than witnesses (Section~\ref{sec:controls}).
+\end{remark}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.85]
+\begin{scope}
+\foreach \x in {-2,...,2} \foreach \y in {-2,...,2} \fill[gray!40] (\x,\y) circle (1.2pt);
+\foreach \p in {(2,0),(1,1),(1,-1),(0,2),(-1,1)} \fill \p circle (2.6pt);
+\foreach \p in {(1,0),(0,1)} \draw[thick,fill=white] \p circle (2.6pt);
+\draw[thick] (-0.12,-0.12) rectangle (0.12,0.12);
+\draw[very thick] (1,-0.5) -- (1.5,0) -- (1,0.5) -- (0.5,1) -- (0,1.5) -- (-0.5,1);
+\node[below left] at (0,0) {$e$};
+\node[left, inner sep=1pt] at (0.88,0) {\scriptsize $q$};
+\node[below, inner sep=1pt] at (0,0.88) {\scriptsize $q'$};
+\node at (0,-2.7) {(a) adjacent leaves, gap $3$};
+\end{scope}
+\begin{scope}[xshift=6.5cm]
+\foreach \x in {-2,...,2} \foreach \y in {-2,...,2} \fill[gray!40] (\x,\y) circle (1.2pt);
+\foreach \p in {(2,0),(1,1),(1,-1),(-2,0),(-1,1),(-1,-1)} \fill \p circle (2.6pt);
+\foreach \p in {(1,0),(-1,0)} \draw[thick,fill=white] \p circle (2.6pt);
+\draw[thick] (-0.12,-0.12) rectangle (0.12,0.12);
+\draw[very thick] (1,-1.5) -- (0.5,-1) -- (1,-0.5) -- (1.5,0) -- (1,0.5) -- (0.5,1) -- (1,1.5);
+\draw[very thick] (-1,1.5) -- (-0.5,1) -- (-1,0.5) -- (-1.5,0) -- (-1,-0.5) -- (-0.5,-1) -- (-1,-1.5);
+\node[below] at (0,-0.15) {$e$};
+\node[left, inner sep=1pt] at (0.88,0) {\scriptsize $q$};
+\node[right, inner sep=1pt] at (-0.88,0) {\scriptsize $q''$};
+\node at (0,-2.7) {(b) opposite leaves, gaps $2$ and $2$};
+\end{scope}
+\end{tikzpicture}
+\caption{Leaves (open circles) of a witness $e$ (square) and the nearby part of $\Gamma$ (thick). Black dots are sites of $R$ forced by the leaves. In (a) the turns at $q$ and $q'$ are separated by three collinear edges; in (b) each concave turn sits between two convex turns at distance two.}
+\label{fig:leaves}
+\end{figure}
+
+\section{Signed patterns on large contours}
+\label{sec:patterns}
+
+The \emph{signed word} of $\Gamma$ is the cyclic word obtained by reading its vertices counterclockwise and writing $0$ for a straight vertex, $1$ for a concave turn and $2$ for a convex turn.
+A word $\omega = \omega_1 \cdots \omega_L$ \emph{occurs} on $\Gamma$ if it is a block of $L$ cyclically consecutive letters of this word.
+By Lemma~\ref{lem:gaps}, the nonzero letters of an occurring word are at distance at least $2$, and two consecutive ones are equal if and only if their distance is odd; every word of the catalogue below has this property, and \texttt{verify.cpp} checks it (Section~\ref{sec:verification}).
+
+\paragraph{The catalogue.}
+The file \texttt{corners.txt} lists a set $\cW$ of $2{,}582$ words: $4$ of length $9$, the shortest being \texttt{001001001}, \texttt{100100100}, \texttt{002002002} and \texttt{200200200}, and $1{,}160$ of the maximum length $26$.
+
+\paragraph{Placements.}
+In doubled coordinates, an occurrence of $\omega$ consists of $L + 2$ consecutive vertices $P_0, \ldots, P_{L+1}$ of $\Gamma$, with letter $\omega_i$ at $P_i$, and $L + 1$ edges $P_{i+1} - P_i \in \{(\pm 1, \pm 1)\}$.
+A rotation of the plane through a multiple of $\pi/2$ about a lattice point, followed by a translation by a lattice vector (a vector of $2\Z^2$ in doubled coordinates), takes $P_1 - P_0$ to $(1,1)$ and $P_0$ to $(1, 0)$ or $(0, 1)$.
+The images of $R$, $\Cinf$ and the occupied sites are then the corresponding sets of the image configuration, except that a lattice translation of odd length exchanges the absolute parity classes; the checker below uses only relative parity.
+Such a normalized occurrence is a \emph{placement}; the word determines the path $P_0, \ldots, P_{L+1}$ of each of the two placements.
+
+\begin{algorithm}[The geometry checker \texttt{templates.py}]
+\label{alg:checker}
+For a placement of $\omega$ the checker derives sets $A$ (forced sites of $R$), $Q$ (forced odd sites of $\Cinf$ that are endpoints of edges of $\partial W$), $B$ (forced even sites of $\Cinf$), $X$ (forced odd sites of $\Cinf$) and $Z$ (forced unblocked odd sites in $R$), and reports the placement impossible if any step below fails.
+The word is accepted if both placements are impossible.
+\begin{enumerate}
+\item[(C1)] \emph{Tangents.} At each $P_i$, the lattice edge with midpoint $P_i$ has one endpoint on each side of the incident edges of the path; the endpoint on the left of the incoming edge (of the outgoing edge for $P_0$) is added to $A$ and the other to $Q$. Fail if, at a vertex with two incident path edges, the left endpoint is not the same for both.
+\item[(C2)] \emph{Parity.} Fail unless all sites of $A$ have the same parity, called even.
+\item[(C3)] \emph{Squares.} Consecutive $P_i, P_{i+1}$ are midpoints of two sides of one unit square, and these sides share a corner. If the two sides have the same $A$-endpoint $u$, add the fourth corner of the square ($q + z - u$, where $q, z$ are their $Q$-endpoints) to $B$. Fail if they have neither the same $A$-endpoint nor the same $Q$-endpoint.
+\item[(C4)] \emph{Closure.} Repeat at most four rounds, stopping early when no set changes. In each round: fail if $A \cap B \ne \varnothing$; put $X = Q \cup \nb(B)$, fixed for the rest of the round; for each $q \in X$ with a neighbour in $A$, fail if $\nb(q) \subseteq A$, and add the element of $\nb(q) \setminus A$ to $B$ at once if it is unique; for each $u \in A$, fail if $\nb(u) \subseteq X$, and if $\nb(u) \setminus X = \{z\}$ add $z$ to $Z$; at the end of the round add $\nb(z)$ to $A$ for every $z$ found in this way.
+\item[(C5)] \emph{Stars.} Recompute $X = Q \cup \nb(B)$ and add to $Z$ every odd site whose four neighbours are in $A$.
+\item[(C6)] \emph{Escape.} With $A^* = A \cup Z$ and $X^* = B \cup X$, apply three tests in this order: (i) fail if $A^* \cap X^* \neq \varnothing$; (ii) the \emph{interior test}: fail if some site of $A^*$ lies in a component of $\Z^2 \setminus X^*$ that is contained in the bounding rectangle of $X^*$; (iii) the \emph{exterior test}: fail if some site of $X^*$ lies in a finite component of $\Z^2 \setminus A^*$. Both (ii) and (iii) are flood fills that stop as soon as they leave the relevant bounding rectangle; a component of the complement of a finite set is finite if and only if it is contained in the bounding rectangle of that set.
+\end{enumerate}
+\end{algorithm}
+
+\begin{lemma}
+\label{lem:checker}
+Let $m \ge 1$, let $\omega$ occur on some $\Gamma \in \cC(m)$, and consider the corresponding placement.
+\begin{enumerate}
+\item[(a)] Every set derived in Algorithm~\ref{alg:checker} is contained in the set it names, and no step fails, except possibly the interior test (C6)(ii).
+\item[(b)] The interior test does not fail if the bounding rectangle of $X^*$ has at most $2m + 2$ sites on some side.
+\item[(c)] If $\omega$ has at most $26$ letters, the bounding rectangle of $X^*$ has at most $33$ sites on each side. Hence, for $m \ge 16$, no step fails.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) We use Lemma~\ref{lem:basic} throughout; ``even'' refers to the parity class of the $R$-endpoints of $\partial W$.
+(C1) The vertex $P_i$ is the midpoint of an edge $\{u, q\}$ of $\partial W$ with $u \in R$ even and $q \in \Cinf$ odd.
+An edge of $\Gamma$ at $P_i$ is a side of $\Delta_u$ with $\Delta_u$ on its $K$ side (if it cuts $u$), or a side of $\Delta_q$ with $\Delta_q$ on its other side (if it cuts $q$); since $K$ is on the left, $u$ is on the left of both edges at $P_i$.
+(C2) holds because all $R$-endpoints are even.
+(C3) An edge of $\Gamma$ cuts a corner of a unit square and joins the midpoints of the two sides at that corner.
+If the corner is $u \in W$, then $f \cap W = \{u\}$ by Proposition~\ref{prop:contour}(a), so the opposite even corner is not in $W$; it lies in $\Cinf$.
+(C4) An odd neighbour of an even site of $\Cinf$ is in $\Cinf$, since an edge of $\partial W$ has its $W$-end even.
+An odd $q \in \Cinf$ with a neighbour in $A \subseteq R$ is blocked, its neighbours in $A$ are vacant, so one of the others is occupied; an occupied even site is not in $R$ and, as a neighbour of $q \in \Cinf$, lies in $\Cinf$.
+Each $u \in A$ is even and in $R$, so it has a neighbour $z \in S$ with $z \in R$; such $z$ is not in $\Cinf$; and $z^+ \subseteq R$.
+(C5) An odd site whose four neighbours are in $A$ has vacant neighbours, so it is in $S$, and its star meets $R$, so it is in $R$.
+(C6) $A^* \subseteq R$ and $X^* \subseteq \Cinf$ are disjoint, and every site of $X^*$ lies in the infinite connected set $\Cinf \subseteq \Z^2 \setminus A^*$.
+
+(b) The connected set $R$ is disjoint from $X^*$, so it lies in the component of $\Z^2 \setminus X^*$ of any of its sites.
+If the interior test fails, this component is finite and contains the image of $U_m$ under the normalizing rotation and translation, a square with $2m + 1$ sites on each side.
+A finite component of $\Z^2 \setminus X^*$ lies strictly inside the bounding rectangle of $X^*$, so it has at most $s - 2$ sites along a side of that rectangle with $s$ sites.
+
+(c) In doubled coordinates the path $P_0, \ldots, P_{L+1}$ has $L + 2 \le 28$ vertices and steps $(\pm 1, \pm 1)$, so each coordinate of its vertices ranges over an interval of length at most $27$.
+The endpoints of the lattice edge with midpoint $P_i$ have doubled coordinates within $1$ of those of $P_i$, so the sites put into $A$ and $Q$ in (C1) lie in a box $Y$ with at most $15$ sites on each side.
+Let $\delta(T)$ be the largest $\ell^\infty$-distance from $Y$ of a site of $T$, with $\delta(\varnothing) = 0$.
+The sites added to $B$ in (C3) are corners of unit squares with three corners in $Y$, so $\delta(B) \le 1$ after (C3).
+In each round of (C4), a site added to $B$ is a neighbour of a site $q$ adjacent to $A$, and a site added to $A$ is a neighbour of a neighbour of $A$; so a round raises $\delta(A)$ by at most $2$ and replaces $\delta(B)$ by at most $\max(\delta(B), \delta(A) + 2)$, with the values of the start of the round.
+After at most four rounds $\delta(A) \le 8$ and $\delta(B) \le 8$, and in (C5) and (C6) $\delta(X) \le \max(\delta(Q), \delta(B) + 1) \le 9$.
+Hence the bounding rectangle of $X^* = B \cup X$ has at most $15 + 2 \cdot 9 = 33$ sites on each side, and (b) applies when $2m + 2 \ge 33$.
+\end{proof}
+
+\begin{proposition}
+\label{prop:patterns}
+Let $m \ge 16$ and $\Gamma \in \cC(m)$.
+No word of $\cW$ occurs on $\Gamma$.
+By the reflection $(x_1, x_2) \mapsto (-x_1, x_2)$, which preserves parity, $D_N$, $U_m$ and the construction of $\Gamma$, no word of $\cW$ occurs in the clockwise signed word either.
+\end{proposition}
+
+\begin{proof}
+The command \texttt{python3 -B templates.py corners.txt} checks that every word of $\cW$ fails at both placements and prints \texttt{2582 templates certified, maximum 26 letters}.
+By Lemma~\ref{lem:checker}(c), a placement of a word of $\cW$ that occurs on $\Gamma$ fails no step.
+For every word exactly one of its two placements fails the tangent test (C1).
+Each of the other $2{,}582$ placements passes (C1)--(C5) and fails in (C6): $1{,}369$ at the interior test and $1{,}213$ at the exterior test.
+\end{proof}
+
+\begin{remark}
+\label{rem:threshold}
+The threshold $m \ge 16$ comes from the a priori bound of Lemma~\ref{lem:checker}(c).
+For the catalogue itself the bounds are smaller: in every placement that reaches (C6), all derived sites lie within distance $1$ of the box $Y$, which has at most $10$ sites on each side, and the bounding rectangle of $X^*$ has at most $12$ sites on each side (we recorded these values with a separate script that repeats the steps of \texttt{templates.py} and, for each placement that reaches (C6), measures the box $Y$, the distances $\delta$ and the bounding rectangle of $X^*$; \texttt{templates.py} itself does not print them).
+So $m \ge 6$ would suffice; the proof of Theorem~\ref{thm:main} uses a much larger $m$ in any case.
+\end{remark}
+
+\begin{example}
+\label{ex:short}
+The word \texttt{100100100} shows the mechanism.
+By Lemma~\ref{lem:adjacent} and the argument of its proof, a concave turn followed after exactly three edges by another turn means that the two turns belong to adjacent leaves of one witness $e$; so the three letters $1$ are three leaves $e + d$, $e + d'$, $e - d$ of one witness.
+The final two straight vertices force the even site $e - 2d'$ into $R$, as in the proof of Lemma~\ref{lem:opposite}.
+Then the fourth neighbour $e - d'$ of $e$ has three neighbours in $R$, the component of $e$ in $\Z^2 \setminus R$ is $\{e\} \cup \nb(e)$, and $e$ cannot be in $\Cinf$: the exterior escape test fails.
+\end{example}
+
+\begin{remark}[Independent check]
+\label{rem:sat}
+A clean-room model (\texttt{independent/hsgeom.py}) encodes a window around each placement with Boolean variables for even occupation, unblocked odd sites, star membership, membership in $R$ and in $\Cinf$, imposes the local implications above, and adds separating clauses lazily when a site of $R$ is walled off from the window boundary by sites outside $R$, or a site of $\Cinf$ is walled off by sites of $R$.
+The window is the box $Y$ of the proof of Lemma~\ref{lem:checker}(c) enlarged by three sites on each side, so it has at most $21$ sites on each side (at most $16$ for the catalogue); a walled-off region then has at most $19$ sites on each side and cannot contain $U_m$ for $m \ge 10$, so the clauses for $R$ are sound for the values of $m$ used here.
+The strict replay \texttt{independent/check\_patterns.py} drops the optional implication at shared exterior corners, disables an optional planarity test, solves with a small CDCL solver (\texttt{independent/cdcl.py}) and checks every learned clause by reverse unit propagation~\cite{goldbergnovikov2003} up to the empty clause.
+It reports $2{,}582$ refutations and $2{,}582$ tangent-inconsistent placements, and finds the five words \texttt{0}, \texttt{1}, \texttt{2}, \texttt{1001}, \texttt{2002} satisfiable, as they must be.
+\end{remark}
+
+\section{The weighted taxi-walk automaton}
+\label{sec:automaton}
+
+\paragraph{The Manhattan lattice.}
+Let $\taxi$ be the orientation of the square lattice in which the horizontal edges of row $y$ point east if $y$ is even and west if $y$ is odd, and the vertical edges of column $x$ point north if $x$ is even and south if $x$ is odd~\cite[Section~2]{bcgrt2019}.
+Every vertex has two outgoing edges, one continuing straight and one turning.
+Orient each medial edge so that the face of $K$ would be on its left whenever it lies on a contour: by Lemma~\ref{lem:gaps}(a) and Lemma~\ref{lem:basic}(e), the medial edge cutting the corner $c$ of $f$ has $\Delta_c$ on its left if $c$ is even and $\Delta_f$ on its left if $c$ is odd.
+Every contour, traversed counterclockwise, is a directed cycle for this orientation.
+
+\begin{lemma}
+\label{lem:manhattan}
+Let $V = (2a, 2b - 1)$ in doubled coordinates with $a + b$ even, and define
+\[
+\psi_V(X, Y) = \Big(\frac{(X - 2a) + (Y - 2b + 1)}{2},\ \frac{(X - 2a) - (Y - 2b + 1)}{2}\Big).
+\]
+Then $\psi_V$ is an isomorphism of the oriented medial lattice onto $\taxi$.
+It maps $V$ to the origin, $V - (1, -1)$ to $(0, -1)$ and $V + (1, 1)$ to $(1, 0)$.
+\end{lemma}
+
+\begin{proof}
+$\psi_V$ is a bijection from $\{(X, Y) : X + Y \text{ odd}\}$ onto $\Z^2$, and it maps the steps $(1, 1)$, $(-1, -1)$, $(1, -1)$, $(-1, 1)$ to east, west, north and south.
+The medial edge from $2w + (0, -1)$ to $2w + (1, 0)$ cuts the corner $w$ and lies on the line $X - Y = c$ with $c = 2(w_1 - w_2) + 1$; it points in direction $(1, 1)$ if and only if $w$ is even, that is, $(c - 1)/2$ is even.
+The medial edge between $2w' + (0, 1)$ and $2w' + (-1, 0)$ lies on the same line when $w'_1 - w'_2 = w_1 - w_2 + 1$; it cuts $w'$, whose parity is opposite to that of $w$, and it points in direction $(1, 1)$ if and only if $w'$ is odd.
+So the whole line $X - Y = c$ points in direction $(1, 1)$ if and only if $(c-1)/2$ is even.
+Its image is the row $y = (c - 1)/2 + (b - a)$, and $b - a$ is even, so the row points east if and only if $y$ is even.
+The same computation for the lines $X + Y = c'$, whose image is the column $x = (c' + 1)/2 - (a + b)$, shows that they point in direction $(1, -1)$, that is north, if and only if $x$ is even.
+\end{proof}
+
+The map $\psi_V$ is the translation, clockwise rotation through $\pi/4$ and dilation by $\sqrt{2}$ of~\cite[Lemma~3.10]{bcgrt2019}, followed by the reflection $(x, y) \mapsto (x, -y)$; the reflection makes the counterclockwise orientation match the convention of $\taxi$.
+We checked the isomorphism also by machine on a $25 \times 25$ window of lattice points and all admissible positions of $V$ there.
+By Lemma~\ref{lem:vee}, the vee $V$ of every contour satisfies the hypothesis, so $\psi_V(\Gamma)$ is a closed directed walk in $\taxi$ that leaves the origin eastward and returns to it from $(0, -1)$.
+Removing the last edge leaves a directed self-avoiding path $v_0 = (0, 0), v_1 = (1, 0), \ldots, v_{n-1} = (0, -1)$.
+Its \emph{decision word} $\delta_1 \cdots \delta_{n-2}$ has $\delta_k = 1$ if the path turns at $v_k$ and $\delta_k = 0$ if it goes straight; the corresponding signed letters are those of the signed word of $\Gamma$ read counterclockwise from the successor of $V$.
+Since straight lines go to straight lines, $V$ and the decision word determine $\Gamma$.
+
+\begin{lemma}
+\label{lem:automorphisms}
+The maps $(x, y) \mapsto (x + 2i, y + 2j)$, $(x, y) \mapsto (-x, y + 1)$, $(x, y) \mapsto (x + 1, -y)$ and $(x, y) \mapsto (y, x)$ are automorphisms of $\taxi$, and together they take every directed edge to the edge from $(0,0)$ to $(1,0)$.
+They preserve the straight/turn structure of walks.
+\end{lemma}
+
+\begin{proof}
+The second map moves row $y$ to row $y + 1$ and reverses horizontal directions, and keeps the parity of columns while reversing nothing vertical; the third keeps the parity of rows, moves column $x$ to $x + 1$ and reverses vertical directions; the fourth exchanges rows and columns of the same index.
+Given a directed edge, apply the fourth map if it is vertical, then the second if it lies in an odd row, then the third if its tail has odd first coordinate, then an even translation.
+All maps are affine.
+\end{proof}
+
+\begin{definition}[Forbidden words]
+\label{def:forbidden}
+A \emph{return word} of length $\ell \le 48$ is the decision word of a walk in $\taxi$ that starts with the edge from $(0,0)$ to $(1,0)$, has no two consecutive turns among its decisions, visits no vertex twice before its last step, and ends at $(0,0)$ after $\ell$ edges; it has $\ell - 1$ letters.
+The verifier enumerates them by depth-first search and finds $9{,}413{,}204$.
+The forbidden binary words are \texttt{11}, the return words, and the binary projections of the words of $\cW$ (replace $2$ by $1$); a projected word is tagged with the kind (concave or convex) of its last nonzero letter, the others with both kinds.
+\end{definition}
+
+\begin{lemma}
+\label{lem:avoid}
+Let $m \ge 16$, $\Gamma \in \cC(m)$, and label each turn of the path $v_0, \ldots, v_{n-1}$ by its kind on $\Gamma$.
+No block of the decision word is \texttt{11} or a return word, and no block is the projection of a word $\omega \in \cW$ such that the last turn of the block has, on $\Gamma$, the kind of the last turn of $\omega$.
+\end{lemma}
+
+\begin{proof}
+Two consecutive turns are excluded by Lemma~\ref{lem:gaps}(b).
+If a block starting at $\delta_k$ were a return word, then by Lemma~\ref{lem:automorphisms} the path would return to $v_{k-1}$.
+A signed word is determined by its projection and the kind of its last turn, by the parity rule of Lemma~\ref{lem:gaps}(c); so a tagged match is an occurrence on $\Gamma$, excluded by Proposition~\ref{prop:patterns}.
+\end{proof}
+
+\begin{definition}[The product automaton]
+\label{def:automaton}
+Let $\mathcal{T}$ be the trie of the forbidden binary words with failure links (an Aho--Corasick automaton~\cite{ahocorasick1975}); each node carries the set of tags of the forbidden words that are suffixes of its string.
+A state is $(\tau, \gamma, \kappa, \pi)$: a node $\tau$, a gap class $\gamma \in \{1, 2, 3, 4, 5\}$ (exact gaps $1, 2, 3$; $4$ for even gaps at least $4$; $5$ for odd gaps at least $5$), the kind $\kappa$ of the most recent turn, and a flag $\pi$ that records whether the gap before that turn was $2$.
+From such a state,
+\begin{itemize}
+\item a \emph{straight} step goes to $(\tau 0, \gamma^+, \kappa, \pi)$ with weight $1$, where $\gamma^+ = \gamma + 1$ for $\gamma \le 3$, $4^+ = 5$ and $5^+ = 4$;
+\item a \emph{turn} is allowed only if $\gamma \ne 1$, goes to $(\tau 1, 1, \kappa', [\gamma = 2])$ with $\kappa' = \kappa$ if $\gamma$ is odd and $\kappa' \ne \kappa$ if $\gamma$ is even, and has weight $r^{p}$ with $p = 0$ if $\kappa$ is convex or $\gamma = 3$, $p = 1$ if $\pi$ holds and $\gamma = 2$, and $p = 2$ otherwise;
+\end{itemize}
+where $\tau\ell$ is the trie transition.
+A step is rejected if the node $\tau \ell$ carries the tag of the kind of the most recent turn after the step ($\kappa$ for a straight step, $\kappa'$ for a turn).
+The four \emph{seeds} are (root, $1$, $\kappa$, $\pi$) with $\kappa \in \{\text{convex}, \text{concave}\}$ and $\pi \in \{0, 1\}$.
+Let $A$ be the nonnegative matrix of transition weights on the states reachable from the seeds; then $(A^j \one)_\sigma$ is the total weight of the accepted words of length $j$ from the state $\sigma$.
+\end{definition}
+
+A turn charges the \emph{previous} turn: at the moment of a turn, $\gamma$ is the outgoing gap $b$ of the previous turn and $\pi$ records whether its incoming gap $a$ was $2$, which is all the charge of Definition~\ref{def:charge} needs.
+The weight $r^p$ is $r^{2h}$ for that charge $h$.
+
+\begin{lemma}
+\label{lem:weight}
+Let $m \ge 16$, $\Gamma \in \cC_n(m)$ and $r^2 \ge t_0$, $0 < r \le 1$.
+The decision word of $\Gamma$ is accepted from the seed with $\kappa$ convex and $\pi = [\text{the gap before } V \text{ is } 2]$, and the product of its weights is at least $t_0^{g(\Gamma)}$.
+\end{lemma}
+
+\begin{proof}
+From this seed, the gap classes, kinds and flags along the word are the true ones: the seed records the convex turn $V$ (Lemma~\ref{lem:vee}) one edge back, and the kind of each turn follows from the previous one by Lemma~\ref{lem:gaps}(c).
+By Lemma~\ref{lem:avoid} no step is rejected; the trie state after each letter is the longest suffix of the word read so far that is a prefix of a forbidden word, so every forbidden block would be detected.
+Each charged turn is a turn of $\Gamma$ charged once with its true gaps $a$ and $b$ in the counterclockwise direction; the classes keep the parity and distinguish $2$ and $3$, which is all that $h$ and the parity rule use.
+The charges of the last turn on the path and of a turn at $v_{n-1}$ are never applied.
+Since $r^{2h} \ge t_0^h$ and $t_0^h \le 1$, the product of the applied weights is at least $\prod_T t_0^{h(T)} = t_0^{g(\Gamma)}$.
+\end{proof}
+
+\begin{proposition}
+\label{prop:count}
+Let $m \ge 16$, $n \ge 3$, and $r^2 \ge t_0$ with $0 < r \le 1$.
+Then
+\[
+\sum_{\Gamma \in \cC_n(m)} t_0^{g(\Gamma)} \le (n+1)^2 \sum_{\text{seeds } \sigma} (A^{n-2} \one)_\sigma.
+\]
+\end{proposition}
+
+\begin{proof}
+$\Gamma$ is determined by its vee $V$ and its decision word.
+Any two vertices of $\Gamma$ are joined along $\Gamma$ by at most $n/2$ edges, each changing both doubled coordinates by $1$, so the first coordinates of the vertices lie in an interval of length at most $n/2$.
+The origin is inside $\Gamma$, so the horizontal rays from it to the east and to the west both cross $\Gamma$, and this interval contains a positive and a negative number; hence $|X| < n/2$ for every vertex $(X, Y)$, and likewise $|Y| < n/2$.
+So there are at most $(n+1)^2$ choices of $V$.
+For each $V$ and each seed, Lemma~\ref{lem:weight} maps the contours with this vee and this true seed injectively to accepted words of length $n - 2$ from that seed, each with weight at least $t_0^{g(\Gamma)}$; summing over the four seeds gives the bound.
+\end{proof}
+
+\section{The integer certificate}
+\label{sec:certificate}
+
+Write $r = a/b$ and $\sigma = c/d$ with positive integers $a, b, c, d$.
+The verifier \texttt{verify.cpp} takes the maximal return length $L = 48$, the integers $a, b, c, d$, the number of steps, the scale exponent $\beta$ and the catalogue.
+It accepts only $2 \le L \le 48$, $1 \le \text{steps} \le 10^5$, $5 \le \beta \le 55$, $0 < a \le b \le 10^5$ and $0 < d < c \le 10^5$.
+Starting from $x_0 = 2^\beta \one$, it computes
+\begin{equation}
+\label{eq:iteration}
+x_{i+1}(\sigma') = \left\lceil \frac{\big(b^2\, x_i(\sigma_0) + \omega\, x_i(\sigma_1)\big)\, d}{b^2 c} \right\rceil,
+\qquad \omega \in \{b^2, ab, a^2\},
+\end{equation}
+for each state $\sigma'$ with straight successor $\sigma_0$ and turn successor $\sigma_1$, where $\omega = b^2 r^p$ and a rejected or forbidden successor is a sink whose value is $0$.
+Thus $x_{i+1} = \lceil A x_i / \sigma \rceil$ componentwise.
+
+\begin{lemma}[Exact arithmetic]
+\label{lem:overflow}
+Every value computed in~\eqref{eq:iteration} is exact.
+\end{lemma}
+
+\begin{proof}
+The products $b^2$, $ab$, $a^2$ and $b^2 c \le 10^{15}$ fit in $64$ bits.
+Every stored value is below $2^{63}$: initially $2^\beta \le 2^{55}$, and the program aborts if a new value reaches $2^{63}$.
+The numerator is formed in unsigned $128$-bit arithmetic and is below $2 \cdot 10^{10} \cdot 2^{63} \cdot 10^5 < 2^{114}$; adding $b^2 c - 1 < 2^{50}$ before the integer division stays below $2^{128}$.
+\end{proof}
+
+\begin{lemma}[Block criterion]
+\label{lem:block}
+Suppose that for some $j_0$ every component of $x_{j_0 + 16}$ is strictly smaller than the corresponding component of $x_{j_0}$ where the latter is positive, and is $0$ where it is $0$.
+Then $\|(A/\sigma)^j \one\|_\infty < 2^{63 - \beta}$ for all $j \ge 0$, and $(A/\sigma)^j \one \to 0$ exponentially.
+\end{lemma}
+
+\begin{proof}
+Since $A \ge 0$, the map $y \mapsto (A/\sigma) y$ is monotone, and $x_{i+1} \ge (A/\sigma) x_i$; by induction $x_{i+k} \ge (A/\sigma)^k x_i$.
+Let $\alpha = \max x_{j_0 + 16}(\sigma')/x_{j_0}(\sigma')$ over the positive components of $x_{j_0}$; then $\alpha < 1$ and $(A/\sigma)^{16} x_{j_0} \le x_{j_0 + 16} \le \alpha\, x_{j_0}$, hence $(A/\sigma)^{16k} x_{j_0} \le \alpha^k x_{j_0}$.
+For $j = j_0 + 16 k + \rho$ with $0 \le \rho < 16$,
+\[
+(A/\sigma)^j \one = 2^{-\beta} (A/\sigma)^\rho (A/\sigma)^{16k} (A/\sigma)^{j_0} x_0 \le 2^{-\beta} \alpha^k (A/\sigma)^\rho x_{j_0} \le 2^{-\beta} \alpha^k x_{j_0 + \rho},
+\]
+and for $j < j_0$ we have $(A/\sigma)^j \one \le 2^{-\beta} x_j$.
+All stored values are below $2^{63}$.
+\end{proof}
+
+\begin{proposition}[The computation]
+\label{prop:computation}
+With $L = 48$, $r = 90881/100000$, $\sigma = 77409/50000$, $\beta = 42$ and the catalogue $\cW$, the verifier enumerates $9{,}413{,}204$ return words, builds a trie with $83{,}016{,}339$ nodes and $75{,}206{,}591$ reachable states, and accepts the block from step $80$ to step $96$ with minimum decrease $31{,}084$.
+Consequently $(A^j \one)_\sigma < 2^{21} \sigma^j$ for every seed and every $j \ge 0$.
+\end{proposition}
+
+\begin{lemma}[Rational margins]
+\label{lem:margins}
+With $\lamz = 949/200$, $t_0 = 949/1149$, $r = 90881/100000$ and $\sigma = 77409/50000$:
+\[
+r^2 - t_0 = \frac{228989}{11490000000000} > 0,
+\qquad
+1 + \lamz - \sigma^4 = \frac{349057000935039}{6250000000000000000} > 0 .
+\]
+The adjacent five-decimal values fail: $(r - 10^{-5})^2 < t_0$ and $(\sigma + 10^{-5})^4 \ge 1 + \lamz$.
+\end{lemma}
+
+\begin{proof}
+In integers, $r^2 \ge t_0$ is $90881^2 \cdot 1149 - 949 \cdot 10^{10} = 228989 > 0$, and $\sigma^4 < 1 + \lamz$ is $1149 \cdot 50000^4 - 200 \cdot 77409^4 = 69{,}811{,}400{,}187{,}007{,}800 > 0$.
+The other two comparisons are equally direct; \texttt{controls.py} checks all four with exact rationals.
+\end{proof}
+
+The margins are small: $\sigma^4/(1 + \lamz) = 0.99999027\ldots$, and $\sigma$ agrees with $(1 + \lamz)^{1/4} = 1.548183\ldots$ to five decimals.
+
+\section{Proof of Theorem~\ref{thm:main}}
+\label{sec:proof}
+
+\begin{lemma}[Pointwise monotonicity]
+\label{lem:monotone}
+Let $n \ge 1$ and $0 \le g \le n/2$.
+Then $\lambda \mapsto (1 + \lambda)^{-n/4} (\lambda/(1+\lambda))^g$ is nonincreasing on $[2, \infty)$.
+\end{lemma}
+
+\begin{proof}
+Its logarithmic derivative is $\big(g/\lambda - n/4\big)/(1 + \lambda)$, which is at most $0$ when $\lambda \ge 4g/n$, in particular when $\lambda \ge 2$.
+\end{proof}
+
+By Lemma~\ref{lem:gaps}(b), a contour with $n$ edges has at most $n/2$ turns, so $0 \le g(\Gamma) \le n/2$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $m \ge 16$ and $\lambda > 0$ let
+\[
+\Sigma(\lambda, m) = \sum_{\Gamma \in \cC(m)} (1+\lambda)^{-|\Gamma|/4}\, t(\lambda)^{g(\Gamma)} .
+\]
+\emph{The endpoint.}
+By Propositions~\ref{prop:contour}(d), \ref{prop:count} and~\ref{prop:computation}, with $\rho = \sigma/(1 + \lamz)^{1/4} < 1$ (Lemma~\ref{lem:margins}),
+\[
+\Sigma(\lamz, m) \le \sum_{n \ge 8m+4} (1 + \lamz)^{-n/4} (n+1)^2 \cdot 4 \cdot 2^{21} \sigma^{n-2} = \frac{2^{23}}{\sigma^2} \sum_{n \ge 8m+4} (n+1)^2 \rho^n ,
+\]
+which tends to $0$ as $m \to \infty$.
+Fix $m \ge 16$ with $\Sigma(\lamz, m) < 1/4$.
+
+\emph{The half-line.}
+For $\lambda \ge \lamz$, Lemma~\ref{lem:monotone} applies to every term, so $\Sigma(\lambda, m) \le \Sigma(\lamz, m) < 1/4$.
+By Proposition~\ref{prop:charge} and $t < 1$, $t^{|F(\Gamma)|} \le t^{g(\Gamma)}$, so Proposition~\ref{prop:peierls} gives, for every $N > 2m + 3$,
+\[
+\mu_N(O_m) \le \Sigma(\lambda, m) \sum_s \mu_N(E_{m,s}) \le 4\, \Sigma(\lambda, m) \max_s \mu_N(E_{m,s}).
+\]
+\emph{The limit.}
+Let $\mu$ be a weak limit point of $(\mu_N)$; it is a Gibbs measure by Lemma~\ref{lem:gibbs}(a).
+The events $O_m$ and $E_{m,s}$ are cylinder events, so
+$\mu(O_m) \le 4\, \Sigma(\lambda, m)\, M$ with $M = \max_s \mu(E_{m,s})$, and $M > 0$ by Lemma~\ref{lem:gibbs}(b).
+Hence $\mu(O_m) < M$, and there is $s$ with $\mu(T_s(O_m)) = \mu(E_{m,s}) > \mu(O_m)$.
+Then $\mu \circ T_s \ne \mu$, so $\mu$ is not invariant under the translation by $-s$, and $\mu$ and $\mu \circ T_s$ are two distinct Gibbs measures.
+\end{proof}
+
+Equivalently, if the Gibbs measure were unique it would be translation invariant, so $\mu(E_{m,s}) = \mu(O_m) > 0$ for each $s$, and the inequality above would give $\mu(O_m) < \mu(O_m)$.
+The argument does not use monotonicity of uniqueness in $\lambda$: the same $m$ works for every $\lambda \ge \lamz$, because each contour is compared separately.
+
+\begin{remark}[An explicit $m$]
+\label{rem:explicitm}
+Since $1 - \rho = 2.43\ldots \times 10^{-6}$, the admissible $m$ is large.
+Bounding $\sum_{n \ge n_0} (n+1)^2 \rho^n$ by its closed form with a rational upper bound for $\rho$, a $60$-digit decimal evaluation (without directed rounding) gives a bound below $1/4$ from about $m = 3.27 \times 10^6$ on, and about $1.4 \times 10^{-15}$ at $m = 5 \times 10^6$.
+The proof only needs some $m$, whose existence follows from $\rho < 1$.
+\end{remark}
+
+\section{Computation and verification}
+\label{sec:verification}
+
+\subsection{Programs and files}
+
+All programs are in the public repository
+\begin{center}
+\url{https://github.com/tomato414941/truth-mines}
+\end{center}
+under \nolinkurl{experiments/hard-square-phase-coexistence}, at commit
+\begin{center}
+\texttt{17ca9ff46170b2a0e888dfbf8a4cb742b9cf33ff},
+\end{center}
+which is contained in the main branch.
+Table~\ref{tab:files} lists the files with their SHA-256 digests.
+The ancillary directory \texttt{anc/} of this submission contains \texttt{templates.py} and \texttt{controls.py}, byte-identical to the files at this commit; Hexagon's \texttt{anc/} accepts data and script files with a fixed list of extensions, which excludes \texttt{.cpp}, \texttt{.txt} and \texttt{.md}, so the other files are referenced at the pinned commit.
+
+\paragraph{The primary verifier.}
+\texttt{verify.cpp} (C++17, unsigned $128$-bit integers) enumerates the return words by depth-first search on $\taxi$ with the pruning ``steps taken plus $\ell^1$ distance to the origin at most $L$'', inserts them, the word \texttt{11} and the projected catalogue words into a trie, adds failure links by breadth-first search, builds the reachable product states of Definition~\ref{def:automaton} from the four seeds, and runs the iteration~\eqref{eq:iteration}.
+Before tagging a catalogue word it checks that the word is consistent with the parity rule (consecutive nonzero letters at distance at least $2$, equal exactly when the distance is odd) and rejects words without a turn.
+Every $16$ steps it compares the current vector with the one $16$ steps earlier and stops at the first block satisfying the hypothesis of Lemma~\ref{lem:block}, printing the minimum decrease; it exits with status $0$ after an accepted block and $1$ if none is found, and with status $2$ on a wrong number of arguments or on any exception that it catches, for example an argument that cannot be converted or is out of range, an unreadable or inconsistent catalogue, an automaton too large for its indices, or a triggered overflow guard. (The numeric arguments are converted with \texttt{std::stoi} and \texttt{std::stoull}, which ignore trailing characters; this does not affect the arguments used here.)
+
+\paragraph{The geometry checker.}
+\texttt{templates.py} implements Algorithm~\ref{alg:checker} and refuses catalogues with duplicate or uncertified words.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Files of the experiment record at the pinned commit, with lines, sizes in bytes and SHA-256 digests. Only \texttt{templates.py} and \texttt{controls.py} are in \texttt{anc/}.}
+\label{tab:files}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+File & Lines & Bytes & SHA-256 \\
+\midrule
+\texttt{verify.cpp} & 227 & 8{,}733 & \texttt{1c1f86313b9b82813e9a72d869fa9bf5ca246d0458cade2284939a55d7dcb0c4} \\
+\texttt{templates.py} & 133 & 4{,}386 & \texttt{bf4bdce032c8f6f30619b1c5329bce15cb51710a66932bc9d93175704aae29a4} \\
+\texttt{controls.py} & 188 & 7{,}774 & \texttt{6d4c71b4de3305189fb547fe054e239ea99e7cd11b754284f0bc5f586b3d04af} \\
+\texttt{corners.txt} & 2{,}582 & 65{,}496 & \texttt{ca33dbe60811c3ccad1bd8c9789c7cbf798b4be34ad5540590ba25018c52ae0e} \\
+\nolinkurl{independent/taxi_cert.cpp} & 1{,}075 & 35{,}827 & \texttt{1b5f9b6a7696960cf35ffa1bacc38741ad8b612bfc56b0534464911d1fbe2831} \\
+\nolinkurl{independent/witnesses.py} & 485 & 16{,}440 & \texttt{ee4bcf952206956b729652acbc4b8169454c9928d58a932f8554369bdfbe9466} \\
+\nolinkurl{independent/hsgeom.py} & 597 & 23{,}639 & \texttt{0d93522bc0a74822d852efabf55591847d366472f3eb3c99e3cb69e81768eab4} \\
+\nolinkurl{independent/cdcl.py} & 352 & 11{,}135 & \texttt{e80ea2e9438b0ae5439b731765789523f93a9ef784d26c5cd8686adee705e59f} \\
+\nolinkurl{independent/check_patterns.py} & 55 & 2{,}105 & \texttt{5a8e6bc1e44bb54422b6042ab10084386d9dc8c983717bc07af16dd25eda1860} \\
+\texttt{README.md} & 288 & 17{,}098 & \texttt{1c11cdfa435c7074faa0711a5138a97fd982ccd340980a225de6ffaf3dfc1f89} \\
+\texttt{audit.md} & 110 & 5{,}668 & \texttt{3da6ebe9749895bd1f48668cf35ccf24bd4aeaed1842f18eebbc9413a8153cd7} \\
+\texttt{literature.md} & 55 & 4{,}117 & \texttt{55d9c1d37ae3a748c9639165136d0d17f840543d074aafd30ec15ce6cfa27309} \\
+\texttt{prior-work.md} & 23 & 1{,}395 & \texttt{98271b1213077ad84a9e641b67898148feca0edc6b675e29284f73929d2d4791} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Commands and results}
+\label{sec:results}
+
+From \nolinkurl{experiments/hard-square-phase-coexistence} at the pinned commit:
+{\small
+\begin{verbatim}
+python3 -B templates.py corners.txt
+c++ -O3 -std=c++17 verify.cpp -o verify
+./verify 48 90881 100000 77409 50000 176 42 corners.txt
+./verify 48 9109 10000 15565 10000 176 42
+python3 -B controls.py ./verify
+\end{verbatim}
+}
+\noindent The first command prints \texttt{2582 templates certified, maximum 26 letters}.
+The full-size runs, replayed on a dedicated processing node at the pinned commit, printed the values in Table~\ref{tab:runs}; each needs about $10$~GB of memory (as observed in that replay, which did not record it in the repository).
+The second run omits the catalogue and certifies the activity $4.87$ with $r = 9109/10000$ and $\sigma = 15565/10000$, for which $r^2 - 487/587 = 5668147/58700000000 > 0$ and $587/100 - \sigma^4 = 8996188639/16000000000000 > 0$; it shows how far the witness weights alone reach, and is not used in the proof.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Replays of \texttt{verify.cpp} with $L = 48$, $176$ steps and $\beta = 42$. Both runs enumerate $9{,}413{,}204$ return words and build a trie with $83{,}016{,}339$ nodes. All values are in the repository record (\texttt{README.md}, \texttt{audit.md}).}
+\label{tab:runs}
+\begin{tabular}{@{}lllrrr@{}}
+\toprule
+$\lambda$ & catalogue & $r$, $\sigma$ & states & block & least decrease \\
+\midrule
+$949/200$ & $\cW$ & $90881/100000$, $77409/50000$ & $75{,}206{,}591$ & $80 \to 96$ & $31{,}084$ \\
+$487/100$ & none & $9109/10000$, $15565/10000$ & $109{,}522{,}556$ & $64 \to 80$ & $10{,}027$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Controls}
+\label{sec:controls}
+
+The script \texttt{controls.py} (Python~3, standard library only; in \texttt{anc/} together with \texttt{templates.py}, which it imports) takes the path of the \texttt{verify} executable and checks the following.
+\begin{enumerate}
+\item \emph{Rounding and short runs.} The four comparisons of Lemma~\ref{lem:margins} with exact rationals; that \texttt{templates.py} rejects the feasible words \texttt{0}, \texttt{1}, \texttt{2}, \texttt{1001}, \texttt{2002} and certifies \texttt{001001001}; and that \texttt{verify} with $L = 12$, $r = 1$ and $30$ scale bits accepts the rate $\sigma = 2$ and is inconclusive at $\sigma = 1.1$, consistent with the elementary bounds $\sqrt{2} \le \mu_{\rm taxi} \le (1 + \sqrt{5})/2$ of~\cite[Section~2]{bcgrt2019}.
+\item \emph{Contour geometry.} For all $2^9$ sets of occupied even sites in $D_3$ and $2{,}000$ random configurations in $D_7$ (with even exterior), it builds every region and contour by the square rule and asserts that the contour is a single cycle and, for every concave turn, that the cut odd site has exactly one neighbour outside the region, which is occupied and exterior; that no leaf is counted twice; that consecutive turns are at distance at least $2$ with the parity rule; and that the charge in both directions is at most the number of witnesses. It prints
+{\small
+\begin{verbatim}
+{'adjacent': 1063, 'concaves': 6623, 'contours': 3656,
+ 'failure of counting each concave in full': 813, 'opposite': 4, 'triple': 57}
+\end{verbatim}
+}
+\item \emph{Translated window.} The $12$ cases of Example~\ref{ex:fixed}, printing \texttt{12 translated-window checks passed; all 12 fixed-window controls failed as expected}.
+\end{enumerate}
+
+\subsection{Independent checks}
+\label{sec:independent}
+
+The following programs were written in separate sessions without the primary code, from the mathematical description.
+\begin{itemize}
+\item \nolinkurl{independent/witnesses.py} builds contours of explicit configurations on diamonds and checks the facts of Section~\ref{sec:contour} (single cycle, vertex interior, gap rules, witness geometry, $e \in D_N$) and the bound $2|F| \ge 2U - 2P - Z$, where $U$ counts concave turns, $P$ those with outgoing gap $3$ and $Z$ those with both gaps $2$; this is $|F(\Gamma)| \ge g(\Gamma)$.
+With \texttt{--n-random 1000 --seed 19019} it reports $1{,}002$ configurations, $1{,}501$ contours, $70{,}504$ contour edges, $4{,}426$ concave and $10{,}430$ convex turns, $3{,}768$ witnesses ($3{,}180$, $518$ and $70$ with one, two and three leaves), $600$ adjacent pairs and $58$ isolated opposite pairs, and \texttt{GEOMETRY ok}.
+With \texttt{--domain box --n-random 100 --seed 19019} it reports \texttt{GEOMETRY FAIL (180)}, all $180$ failures being witnesses outside the box: the negative control of Remark~\ref{rem:box}.
+\item \nolinkurl{independent/check_patterns.py} with \texttt{--jobs 4} prints \texttt{2582 forbidden patterns, five feasible controls, \{'UNSAT': 2582, 'tangent-mismatch': 2582\}} (Remark~\ref{rem:sat}).
+\item \nolinkurl{independent/taxi_cert.cpp} is a clean-room spectral verifier.
+It builds its own automaton $A'$ from the same forbidden words and charges, but starts from an empty turn history (\texttt{audit.md}).
+At the first turn of a word, $A'$ admits either kind and applies no charge, whereas the automaton of Definition~\ref{def:automaton} charges there the turn recorded in its seed.
+At the second turn, $A'$ charges the first turn as if the gap before it had been $2$, which can only replace a full charge by a half charge.
+From then on the two automata have the same history and the same weights.
+So every word accepted by the automaton of Definition~\ref{def:automaton} from a seed is accepted by $A'$, with the kind at its first turn chosen as the seed determines, and with at least the same weight; the powers of $A'$ count accepted words together with this choice of kind.
+The program decomposes the reachable states of $A'$ into strongly connected components (Tarjan~\cite{tarjan1972}); ordered by components, $A'$ is block triangular with these components as diagonal blocks, so its spectral radius is the largest spectral radius of a block.
+In each component $C$ with a cycle it rounds a floating-point candidate eigenvector to a positive integer vector $v$ and checks every row of $A'_C v < \sigma v$ in checked integer arithmetic; acceptance depends only on these integer inequalities.
+They give spectral radius less than $\sigma$ for every block, hence for $A'$, and so a bound $O(\sigma^j)$ on the weighted number of words of length $j$ accepted by $A'$ and, by the comparison above, by the automaton of Definition~\ref{def:automaton}.
+This certifies the same exponential rate $\sigma$ as Proposition~\ref{prop:computation} by a different method; the prefactor of its bound is not computed, and the constant $2^{21}$ of Proposition~\ref{prop:computation} comes from the primary verifier only. The proof does not use this program.
+A reversal of the concave/convex convention in this program was caught during the replay and corrected, so that only concave turns are charged, before the run recorded here.
+With the catalogue at $\lamz$ (full charge $r^2 = 8259356161/10^{10}$, half charge $r$) it finds $101{,}339{,}529$ reachable states and $54{,}038{,}034$ strongly connected components, of which two contain a cycle ($47{,}301{,}496$ states and $1$ state); all integer rows hold, with minimum slack $95{,}053{,}154{,}833{,}000{,}000{,}000{,}000{,}000$ in the large component.
+As a negative control, return length $16$ with $\sigma = 3/2$ gives $15{,}258$ violated rows in a $15{,}258$-state component.
+\end{itemize}
+
+\subsection{Re-runs for this manuscript}
+\label{sec:reruns}
+
+For this manuscript we extracted the experiment directory from the pinned commit with \texttt{git archive}, checked the digests of Table~\ref{tab:files}, and ran, with GCC~13.3.0 and Python~3.12.3 on a Linux processing machine, \texttt{python3 -B templates.py corners.txt} (the line above, $0.5$~s) and \texttt{python3 -B controls.py ./verify} (both lines above, exit status $0$, $1.7$~s).
+The full-size runs of Table~\ref{tab:runs} and, apart from the box control below, the independent checks of Section~\ref{sec:independent} were not repeated for this manuscript; their outputs are those of the replay on the dedicated processing node at the pinned commit, recorded in \texttt{README.md} and \texttt{audit.md}.
+We recomputed in Python with exact rationals every comparison of Lemma~\ref{lem:margins} and Section~\ref{sec:results} and the overflow bound of Lemma~\ref{lem:overflow}, evaluated the bound of Remark~\ref{rem:explicitm}, checked Lemma~\ref{lem:manhattan} by machine as stated after it, recorded the failure reasons of Proposition~\ref{prop:patterns} and the sizes of Remark~\ref{rem:threshold} and Remark~\ref{rem:sat}, checked that the occupied even sites of $W$ in Example~\ref{ex:fixed} are exactly those of $H$, and re-ran the box control of \nolinkurl{independent/witnesses.py}, with the output stated in Section~\ref{sec:independent}.
+
+\section{Prior work and comparison}
+\label{sec:prior}
+
+\paragraph{The square lattice.}
+Dobrushin~\cite{dobrushin1968} proved coexistence at large activity by a Peierls argument.
+Blanca, Galvin, Randall and Tetali~\cite{bgrt2013} introduced taxi walks and obtained $5.3646$; Blanca, Chen, Galvin, Randall and Tetali~\cite{bcgrt2019} replaced fault lines by the events $O_m$ (following a suggestion of Koteck\'y, as they acknowledge), bounded $\mu_{\rm taxi}$ by the Goulden--Jackson cluster method and Alm's method, and obtained $5.3506$.
+They note that the criterion $\lambda > \mu_{\rm taxi}^4 - 1$ cannot go below $4.8771$, and cite a differential-approximant computation suggesting $\mu_{\rm taxi} \in [1.57376, 1.57378]$, so that its actual limit may be about $5.134$.
+The present proof keeps their contours and the even-odd shift, but weights contours by witnesses and excludes signed patterns, so it is not limited by $\mu_{\rm taxi}$.
+For the relation between coexistence and the occupation of a fixed site under even and odd boundary conditions, see van den Berg and Steif~\cite{vandenbergsteif1994}.
+The preprint of Barg, He and Wang~\cite{barghewang2026} (October 2026) quotes $5.3506$ from~\cite{bcgrt2019} as an activity above which multiple Gibbs measures are known on $\Z^2$; its new results concern maximal hard-core models.
+
+\paragraph{Uniqueness.}
+Weitz~\cite{weitz2006} related uniqueness on $\Z^2$ to self-avoiding walk trees; Restrepo, Shin, Tetali, Vigoda and Yang~\cite{rstvy2013}, Vera, Vigoda and Yang~\cite{vvy2015} and Sinclair, Srivastava, \v{S}tefankovi\v{c} and Yin~\cite{sssy2017} obtained strong spatial mixing for $\lambda < 2.3882$, $2.48$ and $2.538$.
+
+\paragraph{Other settings.}
+In high dimensions, Galvin and Kahn~\cite{galvinkahn2004} and Peled and Samotij~\cite{peledsamotij2014} proved coexistence at small activities on $\Z^d$, Peled and Spinka~\cite{peledspinka2027} developed long-range order for discrete spin systems, and Hadas and Peled~\cite{hadaspeled2026} prove long-range order on finite regular bipartite graphs with suitable expansion properties above a threshold given by expansion parameters of the graph, and transfer the result to $\Z^d$, showing that its critical fugacity is of the form $d^{-1+o(1)}$ as $d \to \infty$.
+Helmuth, Perkins and Regts~\cite{helmuthperkinsregts2020} give algorithmic Pirogov--Sinai theory at sufficiently high activity; Cannon and Perkins~\cite{cannonperkins2020} give a fully polynomial-time approximation scheme for the partition function, and exponential decay of correlations, for the hard-core model on bipartite graphs with sufficient imbalance in the degrees or fugacities of the two sides; and Cannon, Helmuth and Perkins~\cite{cannonhelmuthperkins2026} extend Pirogov--Sinai theory for the hard-core model beyond lattices.
+Ayuso Ventura, Chiarini, Helmuth and Powell~\cite{ayusoventuraetal2026} show that on $\Z^2$ the Gibbs measure is almost surely unique for random activities $\lambda X_v$ with non-negative, non-constant, independent and identically distributed $X_v$ having a finite moment of order $2 + \varepsilon$, and in particular on the subgraph left by Bernoulli site percolation with any $p < 1$; Baldassarri, Jacquier and Zocca~\cite{baldassarrijacquierzocca2025} study critical configurations of the hard-core model on finite square grids; and Daugherty, Ryan and Ward~\cite{daughertyryanward2026} give certified finite-strip computations for the hard-square gas.
+None of these gives an explicit coexistence bound for the nearest-neighbour model on $\Z^2$.
+
+\paragraph{Literature search.}
+On December 3, 2026 we searched Hexagon for ``hard-core'', ``hard core'', ``hardcore'', ``hard-square'', ``hard square'', ``taxi walks'', ``phase coexistence'' and ``hard-core lattice gas'' (no relevant record; the only two hits, for ``hard-core'', concern graph colourings and hard spheres), queried DataCite and OpenAlex for related titles and for the works citing~\cite{bgrt2013,bcgrt2019,sssy2017} and related records ($229$ distinct indexed works were screened), and ran an automated search of eight venues (GitHub issues, pull requests, repositories and code, the Palomar registry, the LeftToSolve list, arXiv and OpenAlex) for ``taxi walk connective constant'' and ``hard-core model phase coexistence square lattice'', which returned only~\cite{bgrt2013,bcgrt2019} and a preprint on the maximal hard-core model on the triangular lattice.
+We found no explicit coexistence bound below $5.3506$.
+Citation indexing can lag publication; the records are \texttt{literature.md} and \texttt{prior-work.md} at the pinned commit.
+
+\paragraph{Limits of the method.}
+The rate $\sigma$ is the largest number with five decimals such that $\sigma^4 < 1 + \lamz$, so the margin $1 + \lamz - \sigma^4$ is only about $5.6 \times 10^{-5}$; we did not determine the smallest rate that the automaton certifies at this activity. The reachable state count is already $7.5 \times 10^7$.
+Longer return words exclude more of the words that the automaton accepts but that are not decision words of contours; longer signed patterns and finer charges (for example using longer histories than one previous turn) exclude or discount more contours.
+Each may lower the threshold, at the price of larger automata, but only by lowering the growth rate of the weighted count, which we have not checked.
+We do not know the limit of this approach, nor how it compares with the conjectured value $\lambda_c \approx 3.796$, which lies $0.949$ below Theorem~\ref{thm:main}.
+
+\section{Reproducibility, trust boundary and AI disclosure}
+\label{sec:repro}
+
+\subsection{Ancillary files}
+
+The ancillary directory \texttt{anc/} contains \texttt{templates.py} ($133$ lines, $4{,}386$ bytes) and \texttt{controls.py} ($188$ lines, $7{,}774$ bytes), with the SHA-256 digests of Table~\ref{tab:files}.
+\texttt{templates.py} needs the catalogue \texttt{corners.txt}, and \texttt{controls.py} needs the \texttt{verify} executable built from \texttt{verify.cpp}; both are at the pinned commit:
+{\small
+\begin{verbatim}
+python3 -B anc/templates.py path/to/corners.txt
+python3 -B anc/controls.py path/to/verify
+\end{verbatim}
+}
+\noindent The C++ sources, the catalogue, the independent programs and the notes are not in \texttt{anc/}, because Hexagon accepts only data and script extensions there; they are in the public repository at
+\begin{center}
+\small
+\url{https://github.com/tomato414941/truth-mines/tree/17ca9ff46170b2a0e888dfbf8a4cb742b9cf33ff/experiments/hard-square-phase-coexistence}
+\end{center}
+
+\subsection{Trust boundary}
+
+\begin{enumerate}
+\item \emph{Analytic part.} Sections~\ref{sec:prelim}--\ref{sec:proof}, except the three computations below, are proved in this paper; from~\cite{bcgrt2019} we use only definitions, and we reprove the properties of the contour that we need.
+The Jordan curve theorem for polygons and the compactness of $\{0,1\}^{\Z^2}$ are used without proof.
+\item \emph{Computation.} Proposition~\ref{prop:patterns} rests on \texttt{templates.py}, and Proposition~\ref{prop:computation} on \texttt{verify.cpp} and the compiler.
+The second is corroborated by the separately written \nolinkurl{independent/taxi_cert.cpp}, which certifies the same spectral bound by a different method, and the first by the SAT-based replay of Remark~\ref{rem:sat}.
+Every decision uses integer arithmetic or finite set operations; no floating-point value enters a decision.
+\item \emph{Final rounding.} Lemma~\ref{lem:margins} is an integer comparison.
+\item \emph{Formalization and review.} The proof is not formalized in an interactive proof assistant, and no independent human peer review has been performed yet.
+\end{enumerate}
+
+\subsection{AI assistance disclosure}
+\label{sec:ai}
+
+In accordance with Hexagon's transparency norms, we record the role of AI tools in this work.
+The human contributor directed the research program, approved the publication scope, and takes responsibility for the submission.
+A coding and reasoning agent running \texttt{gpt-6.2-astra} found the argument, wrote the primary programs \texttt{verify.cpp}, \texttt{templates.py} and \texttt{controls.py}, the catalogue \texttt{corners.txt} and the experiment notes, and ran the prior-art search recorded in \texttt{prior-work.md}.
+Separate Claude Opus~5.5 sessions wrote, without access to the primary code, the contour checker \nolinkurl{independent/witnesses.py}, the SAT-based pattern checker (\nolinkurl{independent/hsgeom.py}, \nolinkurl{independent/cdcl.py}, \nolinkurl{independent/check_patterns.py}) and the spectral verifier \nolinkurl{independent/taxi_cert.cpp}, and audited the proof in read-only sessions; \texttt{audit.md} records that two separate audits found the fixed-window gap of Remark~\ref{rem:fixed} in an earlier version of the argument.
+The full-size replays of Section~\ref{sec:verification} were run on a dedicated processing node at the pinned commit.
+A further Claude Opus~5.5 session drafted this manuscript, its bibliography and the submission sheet; it re-ran the checks of Section~\ref{sec:reruns}, recomputed the exact comparisons, checked the bibliography against Crossref, DataCite, OpenAlex, arXiv and, where accessible, publisher and library records, and checked the Hexagon metadata schema.
+A read-only cross-vendor audit of a draft of this manuscript, the submission sheet and the experiment record was carried out with \texttt{gpt-6.2-sol} (Codex CLI, reasoning effort high).
+It found that an earlier form of Lemma~\ref{lem:checker} claimed the interior test sound for every occurring word, which is false for long words (a diamond-shaped contour of $D_{16}$ gives a counterexample); the lemma now restricts that test by size and proves the size bound a priori.
+It also found overstated descriptions of three works in Section~\ref{sec:prior}, a missing comparison between the automaton of \nolinkurl{independent/taxi_cert.cpp} and that of Definition~\ref{def:automaton}, and several smaller inaccuracies.
+A second, focused pass of the same tool on the revised parts confirmed the corrected Lemma~\ref{lem:checker} and the threshold $m \ge 16$, found no blocking defect, and asked for more precise wording of that comparison and of seven smaller points; these were applied before the final compilation, without a third pass.
+No independent human peer review has been performed.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
