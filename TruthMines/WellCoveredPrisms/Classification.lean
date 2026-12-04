@@ -856,4 +856,358 @@ theorem not_isIsolatable_of_isWellCovered_prism [Nontrivial V] {G : SimpleGraph 
 
 end OnlyIf
 
+section If
+
+variable [Fintype V] {G : SimpleGraph V}
+
+/-- `L` is an independent set of maximum size. -/
+def IsMaximumIndep (G : SimpleGraph V) (L : Finset V) : Prop :=
+  (∀ a ∈ L, ∀ b ∈ L, ¬G.Adj a b) ∧
+    ∀ M : Finset V, (∀ a ∈ M, ∀ b ∈ M, ¬G.Adj a b) → M.card ≤ L.card
+
+theorem exists_isMaximumIndep (G : SimpleGraph V) : ∃ L, IsMaximumIndep G L := by
+  classical
+  obtain ⟨L, hL, hmax⟩ :=
+    (Finset.univ.filter fun t : Finset V => ∀ c ∈ t, ∀ d ∈ t, ¬G.Adj c d).exists_max_image
+      Finset.card ⟨∅, by simp⟩
+  exact ⟨L, (Finset.mem_filter.mp hL).2,
+    fun M hM => hmax M (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hM⟩)⟩
+
+omit [Fintype V] in
+theorem indep_insert {L : Finset V} [DecidableEq V] (hL : ∀ a ∈ L, ∀ b ∈ L, ¬G.Adj a b) {x : V}
+    (hx : ∀ t ∈ L, ¬G.Adj x t) : ∀ a ∈ insert x L, ∀ b ∈ insert x L, ¬G.Adj a b := by
+  intro a ha b hb hab
+  rcases Finset.mem_insert.mp ha with ha | ha <;> rcases Finset.mem_insert.mp hb with hb | hb
+  · rw [ha, hb] at hab
+    exact G.irrefl hab
+  · rw [ha] at hab
+    exact hx b hb hab
+  · rw [hb] at hab
+    exact hx a ha hab.symm
+  · exact hL a ha b hb hab
+
+omit [Fintype V] in
+/-- The exchange step in the proof of Theorem 2.3 of Hartnell, Rall, and Wash: a vertex `u` of a
+maximum independent set `L` with a neighbour `v` can be replaced by a neighbour `x` of `u` that is
+not adjacent to `v`. -/
+theorem exists_exchange [DecidableEq V] (hG : ∀ ⦃a b c⦄, G.Adj a b → G.Adj b c → ¬G.Adj a c)
+    (h : ∀ x J, Isolates G x J → ∀ y, ¬G.Adj x y) {L : Finset V} (hL : IsMaximumIndep G L)
+    {u v : V} (hu : u ∈ L) (huv : G.Adj u v) :
+    ∃ x, x ∉ L ∧ ¬G.Adj v x ∧ IsMaximumIndep G (insert x (L.erase u)) := by
+  have hex : ∃ w, w ≠ u ∧ w ∉ L.erase u ∧ ∀ t ∈ L.erase u, ¬G.Adj w t := by
+    by_contra hno
+    push Not at hno
+    refine h u (↑(L.erase u)) ⟨fun a ha b hb => hL.1 a (Finset.mem_of_mem_erase ha) b
+      (Finset.mem_of_mem_erase hb), fun w => ⟨?_, fun hw => ?_⟩⟩ v huv
+    · rintro (hw | ⟨t, ht, hwt⟩) hwu
+      · rw [hwu] at hw
+        exact Finset.notMem_erase u L hw
+      · rw [hwu] at hwt
+        exact hL.1 u hu t (Finset.mem_of_mem_erase ht) hwt
+    · by_cases hwJ : w ∈ L.erase u
+      · exact Or.inl hwJ
+      · exact Or.inr (hno w hw hwJ)
+  obtain ⟨x, hxu, hxJ, hxno⟩ := hex
+  have hxL : x ∉ L := fun hx => hxJ (Finset.mem_erase.mpr ⟨hxu, hx⟩)
+  have hM : ∀ a ∈ insert x (L.erase u), ∀ b ∈ insert x (L.erase u), ¬G.Adj a b :=
+    indep_insert (fun a ha b hb => hL.1 a (Finset.mem_of_mem_erase ha) b
+      (Finset.mem_of_mem_erase hb)) hxno
+  have hcard : (insert x (L.erase u)).card = L.card := by
+    rw [Finset.card_insert_of_notMem hxJ, Finset.card_erase_of_mem hu]
+    have := Finset.card_pos.mpr ⟨u, hu⟩
+    omega
+  have hxadj : G.Adj x u := by
+    by_contra hxu'
+    have key : ∀ t ∈ L, ¬G.Adj x t := by
+      intro t ht hxt
+      by_cases htu : t = u
+      · rw [htu] at hxt
+        exact hxu' hxt
+      · exact hxno t (Finset.mem_erase.mpr ⟨htu, ht⟩) hxt
+    have := hL.2 _ (indep_insert hL.1 key)
+    rw [Finset.card_insert_of_notMem hxL] at this
+    omega
+  refine ⟨x, hxL, fun hvx => hG hxadj huv hvx.symm, hM, fun M hMi => ?_⟩
+  rw [hcard]
+  exact hL.2 M hMi
+
+omit [Fintype V] in
+open Classical in
+/-- Repeated exchange: a vertex `v` of the independent set `K` outside a maximum independent set
+`L` leads to a maximum independent set that misses fewer vertices of `K`. -/
+theorem exists_smaller_sdiff (hG : ∀ ⦃a b c⦄, G.Adj a b → G.Adj b c → ¬G.Adj a c)
+    (h : ∀ x J, Isolates G x J → ∀ y, ¬G.Adj x y) {K : Finset V}
+    (hK : ∀ a ∈ K, ∀ b ∈ K, ¬G.Adj a b) {v : V} (hv : v ∈ K) :
+    ∀ (m : ℕ) (L : Finset V), IsMaximumIndep G L → v ∉ L → (L.filter (G.Adj v)).card = m →
+      ∃ M, IsMaximumIndep G M ∧ (K \ M).card < (K \ L).card := by
+  intro m
+  induction m with
+  | zero =>
+    intro L hL hvL hcard
+    exfalso
+    have hno : ∀ t ∈ L, ¬G.Adj v t := by
+      intro t ht hvt
+      have hmem : t ∈ L.filter (G.Adj v) := Finset.mem_filter.mpr ⟨ht, hvt⟩
+      rw [Finset.card_eq_zero.mp hcard] at hmem
+      exact Finset.notMem_empty t hmem
+    have := hL.2 _ (indep_insert hL.1 hno)
+    rw [Finset.card_insert_of_notMem hvL] at this
+    omega
+  | succ m ih =>
+    intro L hL hvL hcard
+    obtain ⟨u, hu⟩ : (L.filter (G.Adj v)).Nonempty := by
+      apply Finset.card_pos.mp
+      omega
+    obtain ⟨huL, hvu⟩ := Finset.mem_filter.mp hu
+    obtain ⟨x, hxL, hvx, hM⟩ := exists_exchange hG h hL huL hvu.symm
+    have huK : u ∉ K := fun huK => hK v hv u huK hvu
+    by_cases hxK : x ∈ K
+    · refine ⟨_, hM, Finset.card_lt_card ⟨fun a ha => ?_, fun hsub => ?_⟩⟩
+      · obtain ⟨haK, haM⟩ := Finset.mem_sdiff.mp ha
+        refine Finset.mem_sdiff.mpr ⟨haK, fun haL => haM ?_⟩
+        refine Finset.mem_insert_of_mem (Finset.mem_erase.mpr ⟨fun hau => ?_, haL⟩)
+        rw [hau] at haK
+        exact huK haK
+      · have hx := hsub (Finset.mem_sdiff.mpr ⟨hxK, hxL⟩)
+        exact (Finset.mem_sdiff.mp hx).2 (Finset.mem_insert_self _ _)
+    · have hvM : v ∉ insert x (L.erase u) := by
+        intro hvM
+        rcases Finset.mem_insert.mp hvM with hvx' | hvM
+        · rw [hvx'] at hv
+          exact hxK hv
+        · exact hvL (Finset.mem_of_mem_erase hvM)
+      have hfilter : (insert x (L.erase u)).filter (G.Adj v) = (L.filter (G.Adj v)).erase u := by
+        ext a
+        simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_erase]
+        constructor
+        · rintro ⟨ha | ⟨hau, haL⟩, hva⟩
+          · rw [ha] at hva
+            exact absurd hva hvx
+          · exact ⟨hau, haL, hva⟩
+        · rintro ⟨hau, haL, hva⟩
+          exact ⟨Or.inr ⟨hau, haL⟩, hva⟩
+      have hcard' : ((insert x (L.erase u)).filter (G.Adj v)).card = m := by
+        rw [hfilter, Finset.card_erase_of_mem hu, hcard]
+        rfl
+      obtain ⟨M', hM', hlt⟩ := ih _ hM hvM hcard'
+      have hsd : K \ insert x (L.erase u) = K \ L := by
+        ext a
+        simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_erase]
+        constructor
+        · rintro ⟨haK, hna⟩
+          refine ⟨haK, fun haL => hna (Or.inr ⟨fun hau => ?_, haL⟩)⟩
+          rw [hau] at haK
+          exact huK haK
+        · rintro ⟨haK, haL⟩
+          refine ⟨haK, ?_⟩
+          rintro (hax | ⟨-, haL'⟩)
+          · rw [hax] at haK
+            exact hxK haK
+          · exact haL haL'
+      rw [hsd] at hlt
+      exact ⟨M', hM', hlt⟩
+
+/-- A maximal independent set lies in an independent set of maximum size. -/
+theorem exists_isMaximumIndep_superset (hG : ∀ ⦃a b c⦄, G.Adj a b → G.Adj b c → ¬G.Adj a c)
+    (h : ∀ x J, Isolates G x J → ∀ y, ¬G.Adj x y) {K : Finset V}
+    (hK : ∀ a ∈ K, ∀ b ∈ K, ¬G.Adj a b) : ∃ L, IsMaximumIndep G L ∧ K ⊆ L := by
+  classical
+  obtain ⟨L₀, hL₀⟩ := exists_isMaximumIndep G
+  have key : ∀ (n : ℕ) (L : Finset V), IsMaximumIndep G L → (K \ L).card = n →
+      ∃ L', IsMaximumIndep G L' ∧ K ⊆ L' := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | _ n ih =>
+      intro L hL hn
+      by_cases hsub : K ⊆ L
+      · exact ⟨L, hL, hsub⟩
+      · obtain ⟨v, hvK, hvL⟩ := Finset.not_subset.mp hsub
+        obtain ⟨M, hM, hlt⟩ := exists_smaller_sdiff hG h hK hvK _ L hL hvL rfl
+        exact ih _ (by omega) M hM rfl
+  exact key _ L₀ hL₀ rfl
+
+/-- Theorem 2.3 of Hartnell, Rall, and Wash, allowing isolated vertices: all maximal independent
+sets of `G` have the same size. -/
+theorem card_eq_of_maxIndepIn (hG : ∀ ⦃a b c⦄, G.Adj a b → G.Adj b c → ¬G.Adj a c)
+    (h : ∀ x J, Isolates G x J → ∀ y, ¬G.Adj x y) {K K' : Finset V}
+    (hK : MaxIndepIn G Finset.univ K) (hK' : MaxIndepIn G Finset.univ K') : K.card = K'.card := by
+  have key : ∀ K : Finset V, MaxIndepIn G Finset.univ K → IsMaximumIndep G K := by
+    intro K hK
+    obtain ⟨L, hL, hKL⟩ := exists_isMaximumIndep_superset hG h hK.2.1
+    have hLK : L ⊆ K := by
+      intro a haL
+      by_contra haK
+      obtain ⟨b, hb, hab⟩ := hK.2.2 a (Finset.mem_univ a) haK
+      exact hL.1 a haL b (hKL hb) hab
+    rw [Finset.Subset.antisymm hKL hLK]
+    exact hL
+  exact le_antisymm ((key K' hK').2 K hK.2.1) ((key K hK).2 K' hK'.2.1)
+
+omit [Fintype V] in
+/-- In a maximal independent set `I` of the prism, a vertex `v` with a neighbour whose copy in
+layer `i` is outside `I` has a neighbour whose copy in layer `i` is in `I`. -/
+theorem exists_adj_layer (h : ∀ x J, Isolates G x J → ∀ y, ¬G.Adj x y) {I : Finset (V × Bool)}
+    (hind : ∀ a ∈ I, ∀ b ∈ I, ¬(prism G).Adj a b)
+    (hmax : ∀ a, a ∉ I → ∃ b ∈ I, (prism G).Adj a b) (i : Bool) {v u : V} (hvu : G.Adj v u)
+    (hv : (v, i) ∉ I) : ∃ b, (b, i) ∈ I ∧ G.Adj v b := by
+  by_contra hno
+  push Not at hno
+  have hother : ∀ w, (w, i) ∉ I → (∀ a, (a, i) ∈ I → ¬G.Adj w a) → (w, !i) ∈ I := by
+    intro w hw hwa
+    obtain ⟨⟨b, j⟩, hq, hadj⟩ := hmax (w, i) hw
+    rw [prism_adj] at hadj
+    rcases hadj with ⟨hwb, hij⟩ | ⟨hij, hwb⟩
+    · rw [← hij] at hq
+      exact absurd hwb (hwa b hq)
+    · have hj : j = !i := by
+        cases i <;> cases j <;> simp_all
+      rw [hj, ← hwb] at hq
+      exact hq
+  refine h v {w | (w, i) ∈ I ∨ ((w, i) ∉ I ∧ (∀ a, (a, i) ∈ I → ¬G.Adj w a) ∧ w ≠ v)}
+    ⟨?_, fun w => ⟨?_, fun hwv => ?_⟩⟩ u hvu
+  · rintro a (ha | ⟨ha, haa, -⟩) b (hb | ⟨hb, hbb, -⟩) hab
+    · exact hind (a, i) ha (b, i) hb (prism_adj.mpr (Or.inl ⟨hab, rfl⟩))
+    · exact hbb a ha hab.symm
+    · exact haa b hb hab
+    · exact hind (a, !i) (hother a ha haa) (b, !i) (hother b hb hbb)
+        (prism_adj.mpr (Or.inl ⟨hab, rfl⟩))
+  · rintro (hw | ⟨t, ht, hwt⟩) hwv
+    · rcases hw with hw | ⟨-, -, hw⟩
+      · rw [hwv] at hw
+        exact hv hw
+      · exact hw hwv
+    · rw [hwv] at hwt
+      rcases ht with ht | ⟨ht, htt, -⟩
+      · exact hno t ht hwt
+      · exact hind (v, !i) (hother v hv hno) (t, !i) (hother t ht htt)
+          (prism_adj.mpr (Or.inl ⟨hwt, rfl⟩))
+  · by_cases hw : (w, i) ∈ I
+    · exact Or.inl (Or.inl hw)
+    · by_cases hwa : ∀ a, (a, i) ∈ I → ¬G.Adj w a
+      · exact Or.inl (Or.inr ⟨hw, hwa, hwv⟩)
+      · push Not at hwa
+        obtain ⟨a, ha, hwa⟩ := hwa
+        exact Or.inr ⟨a, Or.inl ha, hwa⟩
+
+open Classical in
+/-- The vertices whose copy in layer `i` is in a maximal independent set `I` of the prism,
+together with the vertices without neighbours, form a maximal independent set of `G`. -/
+theorem maxIndepIn_layer (h : ∀ x J, Isolates G x J → ∀ y, ¬G.Adj x y) {I : Finset (V × Bool)}
+    (hI : MaxIndepIn (prism G) Finset.univ I) (i : Bool) :
+    MaxIndepIn G Finset.univ
+      ((Finset.univ.filter fun v => (v, i) ∈ I) ∪ Finset.univ.filter fun v => ∀ u, ¬G.Adj v u) := by
+  refine ⟨Finset.subset_univ _, ?_, ?_⟩
+  · intro a ha b hb hab
+    simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+    rcases ha with ha | ha
+    · rcases hb with hb | hb
+      · exact hI.2.1 (a, i) ha (b, i) hb (prism_adj.mpr (Or.inl ⟨hab, rfl⟩))
+      · exact hb a hab.symm
+    · exact ha b hab
+  · intro a _ ha
+    simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, not_or] at ha
+    obtain ⟨ha, haZ⟩ := ha
+    push Not at haZ
+    obtain ⟨u, hau⟩ := haZ
+    obtain ⟨b, hb, hab⟩ :=
+      exists_adj_layer h hI.2.1 (fun q hq => hI.2.2 q (Finset.mem_univ q) hq) i hau ha
+    exact ⟨b, by simp [hb], hab⟩
+
+open Classical in
+/-- The size of a maximal independent set `I` of the prism, plus the number of vertices of `G`
+without neighbours, is the sum of the sizes of two maximal independent sets of `G`. -/
+theorem card_add_card_isolated (h : ∀ x J, Isolates G x J → ∀ y, ¬G.Adj x y)
+    {I : Finset (V × Bool)} (hI : MaxIndepIn (prism G) Finset.univ I) :
+    ∃ A B : Finset V, MaxIndepIn G Finset.univ A ∧ MaxIndepIn G Finset.univ B ∧
+      I.card + (Finset.univ.filter fun v : V => ∀ u, ¬G.Adj v u).card = A.card + B.card := by
+  refine ⟨_, _, maxIndepIn_layer h hI false, maxIndepIn_layer h hI true, ?_⟩
+  have hsplit : I = (Finset.univ.filter fun v => (v, false) ∈ I).image (fun v => (v, false)) ∪
+      (Finset.univ.filter fun v => (v, true) ∈ I).image (fun v => (v, true)) := by
+    ext ⟨v, i⟩
+    cases i <;> simp
+  have hdisj : Disjoint ((Finset.univ.filter fun v => (v, false) ∈ I).image (fun v => (v, false)))
+      ((Finset.univ.filter fun v => (v, true) ∈ I).image (fun v => (v, true))) := by
+    rw [Finset.disjoint_left]
+    intro q hq hq'
+    obtain ⟨a, -, ha⟩ := Finset.mem_image.mp hq
+    obtain ⟨b, -, hb⟩ := Finset.mem_image.mp hq'
+    rw [← ha] at hb
+    exact Bool.false_ne_true (Prod.mk.inj hb).2.symm
+  have hcard := congrArg Finset.card hsplit
+  rw [Finset.card_union_of_disjoint hdisj,
+    Finset.card_image_of_injective _ (fun a b hab => (Prod.mk.inj hab).1),
+    Finset.card_image_of_injective _ (fun a b hab => (Prod.mk.inj hab).1)] at hcard
+  have hpart : ((Finset.univ.filter fun v => (v, false) ∈ I) ∩
+        Finset.univ.filter fun v : V => ∀ u, ¬G.Adj v u).card +
+      ((Finset.univ.filter fun v => (v, true) ∈ I) ∩
+        Finset.univ.filter fun v : V => ∀ u, ¬G.Adj v u).card =
+      (Finset.univ.filter fun v : V => ∀ u, ¬G.Adj v u).card := by
+    rw [← Finset.card_union_of_disjoint]
+    · congr 1
+      ext z
+      simp only [Finset.mem_union, Finset.mem_inter, Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · rintro (⟨-, hz⟩ | ⟨-, hz⟩) <;> exact hz
+      · intro hz
+        by_cases hz0 : (z, false) ∈ I
+        · exact Or.inl ⟨hz0, hz⟩
+        · obtain ⟨⟨b, j⟩, hq, hadj⟩ := hI.2.2 (z, false) (Finset.mem_univ _) hz0
+          rw [prism_adj] at hadj
+          rcases hadj with ⟨hzb, -⟩ | ⟨hj, hzb⟩
+          · exact absurd hzb (hz b)
+          · have hj' : j = true := by
+              cases j
+              · exact absurd rfl hj
+              · rfl
+            rw [hj', ← hzb] at hq
+            exact Or.inr ⟨hq, hz⟩
+    · rw [Finset.disjoint_left]
+      intro z hz hz'
+      simp only [Finset.mem_inter, Finset.mem_filter, Finset.mem_univ, true_and] at hz hz'
+      exact hI.2.1 (z, false) hz.1 (z, true) hz'.1
+        (prism_adj.mpr (Or.inr ⟨Bool.false_ne_true, rfl⟩))
+  have h0 := Finset.card_union_add_card_inter (Finset.univ.filter fun v => (v, false) ∈ I)
+    (Finset.univ.filter fun v : V => ∀ u, ¬G.Adj v u)
+  have h1 := Finset.card_union_add_card_inter (Finset.univ.filter fun v => (v, true) ∈ I)
+    (Finset.univ.filter fun v : V => ∀ u, ¬G.Adj v u)
+  omega
+
+/-- The converse of Theorem 1, following Theorems 2.3 and 3.9 of Hartnell, Rall, and Wash. -/
+theorem isWellCovered_prism_of_forall_isolates
+    (hG : ∀ ⦃a b c⦄, G.Adj a b → G.Adj b c → ¬G.Adj a c)
+    (h : ∀ x J, Isolates G x J → ∀ y, ¬G.Adj x y) : IsWellCovered (prism G) := by
+  intro s t hs ht
+  obtain ⟨A, B, hA, hB, hst⟩ := card_add_card_isolated h (maxIndepIn_univ_iff.mpr hs)
+  obtain ⟨A', B', hA', hB', hst'⟩ := card_add_card_isolated h (maxIndepIn_univ_iff.mpr ht)
+  have h1 := card_eq_of_maxIndepIn hG h hA hA'
+  have h2 := card_eq_of_maxIndepIn hG h hB hB'
+  omega
+
+/-- **Proposition 12.** If every isolatable vertex of a triangle-free graph `G` has no neighbour,
+then the prism of `G` is well-covered. -/
+theorem isWellCovered_prism_of_isolatable_imp_isolated {G : SimpleGraph V} (hG : G.CliqueFree 3)
+    (h : ∀ x, IsIsolatable G x → ∀ y, ¬G.Adj x y) :
+    IsWellCovered (G □ (⊤ : SimpleGraph Bool)) := by
+  classical
+  exact isWellCovered_prism_of_forall_isolates
+    (fun a b c hab hbc hac => hG {a, b, c} (SimpleGraph.is3Clique_triple_iff.mpr ⟨hab, hac, hbc⟩))
+    (fun x J hJ => h x (isIsolatable_iff.mpr ⟨J, hJ⟩))
+
+/-- **Theorem 13.** The prism of a triangle-free graph `G` is well-covered if and only if every
+isolatable vertex of `G` has no neighbour. -/
+theorem isWellCovered_prism_iff {G : SimpleGraph V} (hG : G.CliqueFree 3) :
+    IsWellCovered (G □ (⊤ : SimpleGraph Bool)) ↔ ∀ x, IsIsolatable G x → ∀ y, ¬G.Adj x y :=
+  ⟨fun hwc _ hx y => not_adj_of_isIsolatable_of_isWellCovered_prism hG hwc hx y,
+    isWellCovered_prism_of_isolatable_imp_isolated hG⟩
+
+/-- **Corollary 14.** The prism of a connected triangle-free graph `G` with at least two vertices
+is well-covered if and only if `G` has no isolatable vertex. -/
+theorem isWellCovered_prism_iff_of_connected [Nontrivial V] {G : SimpleGraph V}
+    (hconn : G.Connected) (hG : G.CliqueFree 3) :
+    IsWellCovered (G □ (⊤ : SimpleGraph Bool)) ↔ ∀ x, ¬IsIsolatable G x :=
+  ⟨fun hwc x => not_isIsolatable_of_isWellCovered_prism hconn hG hwc x,
+    fun h => isWellCovered_prism_of_isolatable_imp_isolated hG fun x hx => absurd hx (h x)⟩
+
+end If
+
 end TruthMines.WellCoveredPrisms
