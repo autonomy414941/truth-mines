@@ -119,12 +119,16 @@ class AtomTheoremTest(unittest.TestCase):
         self.assertIn(3, boundaries)
 
 
-def two_block_graph() -> tuple[int, list[tuple[int, int]], dict[str, int]]:
+def two_block_graph(removed_p: frozenset[tuple[int, int]] = frozenset({(0, 1), (2, 3), (4, 5)}),
+                    attached: tuple[int, int] = (4, 5)) -> tuple[int, list[tuple[int, int]], dict[str, int]]:
     """A 6-regular graph on 29 vertices in which the second alternative of Proposition C occurs.
 
     Each of two blocks is K7 on p0..p6 minus p0p1, p2p3, p4p5, and K7 on b0..b6 minus b0b1,
     joined by p4b0 and p5b1. The two vertices p0 are adjacent, and a vertex z is adjacent to
     p1, p2, p3 of both blocks. The example is due to the GPT referee of the proof.
+
+    With the edges p0p1, p0p2, p3p4 removed instead and the blocks joined by p0b0 and p4b1,
+    the two vertices p0 are attachment vertices of the atom.
     """
     name: dict[str, int] = {}
     edges: list[tuple[int, int]] = []
@@ -132,15 +136,14 @@ def two_block_graph() -> tuple[int, list[tuple[int, int]], dict[str, int]]:
         for i in range(7):
             name[f"p{i}_{side}"] = 14 * side + i
             name[f"b{i}_{side}"] = 14 * side + 7 + i
-        removed_p = {(0, 1), (2, 3), (4, 5)}
         for i in range(7):
             for j in range(i + 1, 7):
                 if (i, j) not in removed_p:
                     edges.append((name[f"p{i}_{side}"], name[f"p{j}_{side}"]))
                 if (i, j) != (0, 1):
                     edges.append((name[f"b{i}_{side}"], name[f"b{j}_{side}"]))
-        edges.append((name[f"p4_{side}"], name[f"b0_{side}"]))
-        edges.append((name[f"p5_{side}"], name[f"b1_{side}"]))
+        edges.append((name[f"p{attached[0]}_{side}"], name[f"b0_{side}"]))
+        edges.append((name[f"p{attached[1]}_{side}"], name[f"b1_{side}"]))
     name["z"] = 28
     edges.append((name["p0_0"], name["p0_1"]))
     for side in (0, 1):
@@ -195,6 +198,35 @@ class SecondAlternativeTest(unittest.TestCase):
         attachment = sum(1 << v for v in atom_vertices if adj[v] & ~atom)
         self.assertEqual(attachment & (1 << name["z"]), 0)
         self.assertEqual(va.popcount(attachment), 4)
+
+    def test_shows_a_critical_edge_between_two_attachment_vertices(self) -> None:
+        n, edges, name = two_block_graph(frozenset({(0, 1), (0, 2), (3, 4)}), (0, 4))
+        adj = [0] * n
+        for a, b in edges:
+            adj[a] |= 1 << b
+            adj[b] |= 1 << a
+        self.assertEqual({va.popcount(mask) for mask in adj}, {6})
+        # A Hamilton cycle, so the graph is 1-tough.
+        order = ["p1", "p2", "p3", "p5", "p6", "p4", "b1", "b2", "b3", "b4", "b5", "b6", "b0", "p0"]
+        cycle = [name["z"]] + [name[f"{v}_0"] for v in order] + [name[f"{v}_1"] for v in reversed(order)]
+        self.assertEqual(len(set(cycle)), n)
+        for a, b in zip(cycle, cycle[1:] + cycle[:1]):
+            self.assertTrue((adj[a] >> b) & 1)
+        atom_vertices = [name[f"p{i}_{side}"] for side in (0, 1) for i in range(7)] + [name["z"]]
+        atom = sum(1 << v for v in atom_vertices)
+        full = (1 << n) - 1
+        self.assertEqual(va.boundary(adj, atom), 4)
+        smallest = 99
+        subset = (atom - 1) & atom
+        while subset:
+            smallest = min(smallest, va.boundary(adj, subset))
+            subset = (subset - 1) & atom
+        self.assertEqual(smallest, 6)
+        # Deleting the edge between the two vertices p0 and the vertex z leaves two components.
+        reduced = va.delete_edge(adj, name["p0_0"], name["p0_1"])
+        self.assertEqual(len(va.components(reduced, full & ~(1 << name["z"]))), 2)
+        attachment = {v for v in atom_vertices if adj[v] & ~atom}
+        self.assertEqual(attachment, {name["p0_0"], name["p0_1"], name["p4_0"], name["p4_1"]})
 
 
 class CompareSummariesTest(unittest.TestCase):
