@@ -15,6 +15,8 @@
 //   dichotomy      if an edge inside an atom A is a bridge of G - S for a tight S, then S holds
 //                  two attachment vertices of A, or S lies inside A, avoids its attachment
 //                  vertices, G - A is disconnected and A has at least r - 2 boundary edges;
+//   local          if moreover G - A is connected, then (G[A] - e) - (S ∩ A) has at least
+//                  |S ∩ A| + 2 - j components, where j is the number of attachment vertices in S;
 //   connected-atom a graph with an atom has an atom with connected complement;
 //   disjoint, load atoms are pairwise disjoint; no vertex carries more than half of the boundary
 //                  edges of its atom.
@@ -121,7 +123,7 @@ int main(int argc, char **argv) {
     long long graphs = 0, skipped = 0, notTough = 0, checked = 0, withoutSmall = 0, withAtoms = 0;
     long long atomsTotal = 0, atomsConn = 0, admissible = 0, critInsideAtoms = 0, caseTwoTerminals = 0;
     long long caseInside = 0, allCritical = 0, failures = 0, stepTriples = 0, criticalTotal = 0;
-    long long minNonCritical = -1, maxCritical = -1;
+    long long minNonCritical = -1, maxCritical = -1, localTests = 0;
     long long atomsByK[32] = {0}, atomsAllInternalCritical[32] = {0};
     std::string line;
     while (std::getline(std::cin, line)) {
@@ -181,6 +183,16 @@ int main(int argc, char **argv) {
                 int a = atomOf[eu[e]];
                 if (a < 0 || a != atomOf[ev[e]]) continue;
                 const Atom &A = atoms[a];
+                if (A.complConnected) {
+                    u32 h[32];
+                    for (int v = 0; v < n; v++) h[v] = adj[v];
+                    h[eu[e]] &= ~(1u << ev[e]); h[ev[e]] &= ~(1u << eu[e]);
+                    localTests++;
+                    if (components(h, A.set & ~S, nullptr) < pc(S & A.set) + 2 - pc(A.terminals & S)) {
+                        failures++;
+                        printf("BAD-local edge=%d-%d S=%x atom=%x %s\n", eu[e], ev[e], S, A.set, line.c_str());
+                    }
+                }
                 if (pc(A.terminals & S) >= 2) { caseTwoTerminals++; continue; }
                 bool inside = (S & ~A.set) == 0 && (S & A.terminals) == 0;
                 if (inside && A.k >= r - 2 && !A.complConnected) { caseInside++; continue; }
@@ -262,10 +274,11 @@ int main(int argc, char **argv) {
            "without_small_set=%lld with_atoms=%lld atoms=%lld atoms_connected_complement=%lld "
            "atom_edges_covered=%lld critical_edges=%lld critical_edges_inside_atoms=%lld "
            "bridges_with_two_attachment_vertices_in_S=%lld bridges_with_S_inside_atom=%lld "
+           "local_tests=%lld "
            "graphs_with_all_edges_critical=%lld min_noncritical_edges=%lld max_critical_edges=%lld "
            "step_triples=%lld failures=%lld\n",
            graphs, skipped, notTough, checked, withoutSmall, withAtoms, atomsTotal, atomsConn, admissible,
-           criticalTotal, critInsideAtoms, caseTwoTerminals, caseInside, allCritical, minNonCritical,
+           criticalTotal, critInsideAtoms, caseTwoTerminals, caseInside, localTests, allCritical, minNonCritical,
            maxCritical, stepTriples, failures);
     for (int k = 0; k < 32; k++)
         if (atomsByK[k])

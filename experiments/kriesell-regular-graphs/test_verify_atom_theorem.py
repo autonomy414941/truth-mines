@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Tests for verify_atom_theorem.py, planted_cut_graphs.py and check_atom_theorem.cpp."""
+"""Tests for verify_atom_theorem.py, planted_cut_graphs.py, check_atom_theorem.cpp and
+compare_summaries.py."""
 
 from __future__ import annotations
 
@@ -177,6 +178,34 @@ class SecondAlternativeTest(unittest.TestCase):
         self.assertEqual(len(va.components(reduced, full & ~(1 << name["z"]))), 2)
         attachment = sum(1 << v for v in atom_vertices if adj[v] & ~atom)
         self.assertEqual(attachment & (1 << name["z"]), 0)
+
+
+class CompareSummariesTest(unittest.TestCase):
+    def run_compare(self, lines: list[str]) -> subprocess.CompletedProcess:
+        with tempfile.TemporaryDirectory() as folder:
+            paths = []
+            for index, line in enumerate(lines):
+                path = pathlib.Path(folder) / f"{index}.out"
+                path.write_text(line + "\n", encoding="ascii")
+                paths.append(str(path))
+            return subprocess.run([sys.executable, str(HERE / "compare_summaries.py"), *paths],
+                                  capture_output=True, text=True, check=False)
+
+    def test_accepts_outputs_with_equal_counts(self) -> None:
+        result = self.run_compare(["graphs=5 checked=5 atoms=2 critical_edges=4 failures=0",
+                                   "graphs=5 skipped=0 checked=5 atoms=2 critical_edges=4 failures=0"])
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("same critical_edges=4 in 2 outputs", result.stdout)
+
+    def test_reports_outputs_with_different_counts(self) -> None:
+        result = self.run_compare(["graphs=5 checked=5 atoms=2 critical_edges=4 failures=0",
+                                   "graphs=5 checked=5 atoms=2 critical_edges=5 failures=0"])
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("DIFFERENT critical_edges: 4 5", result.stdout)
+
+    def test_reports_an_output_with_failures(self) -> None:
+        result = self.run_compare(["graphs=5 checked=5 failures=1", "graphs=5 checked=5 failures=0"])
+        self.assertEqual(result.returncode, 1)
 
 
 class PlantedCutTest(unittest.TestCase):

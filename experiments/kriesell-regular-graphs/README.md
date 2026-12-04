@@ -71,6 +71,11 @@ vertices. For the second alternative there is a 6-regular graph on 29 vertices, 
 components; one of its inside edges is critical through a single vertex of the atom. So
 Theorem A needs a hypothesis that excludes the second alternative.
 
+**Corollary 6 (local test).** Let `A` be an atom such that `G - A` is connected, and let `xy`
+be a critical edge with both ends in `A`. Then there is a set `S_A` of vertices of `A` other
+than `x` and `y` that contains `j >= 2` attachment vertices and such that
+`(G[A] - xy) - S_A` has at least `|S_A| + 2 - j` components.
+
 **Lemma D.** If `G` has a small set, it has an atom `A` such that `G - A` is connected.
 
 **Lemma E.** A vertex of an atom `A` has at most `d(A) / 2` neighbours outside `A`. So an
@@ -174,6 +179,13 @@ contradiction: `T_S` empty, `b = 0`, `S_B` empty and `m = |S_A| + 1`. Then `S` i
 of `A` without attachment vertices. Step 1 with `t = 0` gives `r <= k + 2`. If `G - A` were
 connected, Step 3 would give `m <= |S_A|`. ∎
 
+### Proof of Corollary 6
+
+Take `S` as in Proposition C and put `S_A = S ∩ A` and `j = |T_S|`. Since `G - A` is
+connected, `j >= 2`. Step 2 gives `b <= |S_B| + j - 1`, also when `b = 0`. With
+`m + b = w >= |S| + 1` this gives `m >= |S_A| + 2 - j`. Every piece is a union of components
+of `(G[A] - xy) - S_A`, so that graph has at least `m` components. ∎
+
 ### Proof of Lemma E
 
 Let `a` be a vertex of the atom `A` with `j` neighbours outside `A`. A single vertex has
@@ -216,17 +228,55 @@ atom has `2 < d(A) < 6`. ∎
 
 ## Lean
 
-`TruthMines/KriesellMinimallyTough/RegularGraphs.lean` formalizes Theorem A, Theorem B,
-Theorem 1 and Corollaries 2 to 4 on top of the definitions of `Defs.lean`. The section
-[Checks](#checks) says what was built and audited. Proposition C, Lemmas D and E and
-Corollary 5 have the proofs above and the computer checks below, and are not formalized
-unless that file says so.
+`TruthMines/KriesellMinimallyTough/RegularGraphs.lean` formalizes the following statements
+in Lean 4 with Mathlib, on top of `IsUnitTough` and `IsMinimallyUnitTough` of `Defs.lean`.
+
+| Statement | Lean name |
+| --- | --- |
+| Theorem A | `isUnitTough_deleteEdges_of_atom` |
+| Theorem B | `isUnitTough_deleteEdges_of_no_small_cut` |
+| Theorem 1 | `exists_edge_deleteEdges_isUnitTough_of_regular`, `not_isMinimallyUnitTough_of_regular` |
+| Corollary 2 | `not_isMinimallyUnitTough_of_isRegularOfDegree_three` |
+| Corollary 3 | `not_isMinimallyUnitTough_of_isRegularOfDegree_four` |
+| Corollary 4 | `minDegree_eq_two_of_regular_of_isMinimallyUnitTough` |
+| Corollary 5, first two claims | `regular_isMinimallyUnitTough_dichotomy` |
+| Lemma 0 | `two_le_boundaryCard` |
+| Lemma E, first sentence | `two_mul_card_neighborFinset_sdiff_le_of_isAtom` |
+
+The Lean statements differ from the text in these points.
+
+- `boundaryCard G X` is the number of pairs `(x, y)` with `x` in `X`, `y` outside `X` and `x`
+  adjacent to `y`, which is `d(X)`.
+- `IsAtom G r A` also holds for the whole vertex set when the graph has no small set. Theorem A
+  in Lean then contains Theorem B for 1-tough graphs. Theorem B is proved separately because
+  it needs no toughness hypothesis.
+- "`G - A` is connected" is `ComplConnected G A`: every nonempty proper subset of the
+  complement of `A` has an edge to the rest of the complement.
+  `complConnected_of_preconnected` derives it from Mathlib's `Preconnected` for the induced
+  graph.
+- Theorem A in Lean does not assume that `x` and `y` are adjacent. If they are not, deleting
+  `xy` changes nothing.
+- The vertex type is nonempty in Theorem 1 and in Corollaries 2 and 3, and has at least three
+  elements in Corollary 4 and in the dichotomy.
+- The Lean form of Lemma E has the extra hypothesis `2 ≤ A.card`, which every atom of a
+  regular graph of positive degree satisfies.
+
+The Lean proof does not count components directly. It works with families of pairwise
+disjoint nonempty vertex sets that avoid the cut and are closed under adjacency outside the
+cut (`IsClosedFamily`), and shows that the components form such a family and that every such
+family has at most as many members as there are components.
+
+Proposition C, Corollary 6, Lemma D, the second sentence of Lemma E and the claims of
+Corollary 5 about atoms are not formalized. They have the proofs above and the computer
+checks below.
+[Results of the checks](#results-of-the-checks) says what was built and audited.
 
 ## Checks
 
 `check_atom_theorem.cpp` reads graphs in graph6 format. For every regular 1-tough graph of
 degree at least 3 it computes all critical edges and all atoms by brute force over all
-vertex subsets, and checks Theorem A, Theorem B, Proposition C and Lemmas D and E. With the
+vertex subsets, and checks Theorem A, Theorem B, Proposition C, Corollary 6 and Lemmas D and
+E. With the
 argument `steps` it also checks Steps 0 to 3 and the final count for every atom, every edge
 inside it and every vertex set avoiding the ends of the edge.
 
@@ -235,9 +285,17 @@ between blocks of prescribed sizes. Regular graphs of degree 5 or more on few ve
 almost never have atoms, so these graphs are what exercises atoms with three or more
 boundary edges.
 
-`run_checks.sh GENG OUTDIR full` runs everything and records the exit status of the
-generator and of the checker for every stage. `verify_atom_theorem.py` is a second
-implementation in Python for small graphs, with tests in `test_verify_atom_theorem.py`.
+`verify_atom_theorem.py` is a second implementation in Python for small graphs. It finds the
+critical edges from the definition, by testing whether `G - e` is 1-tough.
+`independent_check.py` is a third implementation. Another model (GPT, through the Codex
+command line tool) wrote it from the Definitions and Results sections of this file alone,
+without seeing the other programs. It is kept as it was delivered.
+
+`run_checks.sh GENG OUTDIR full` runs `check_atom_theorem` on all orders listed below and
+records the exit status of the generator and of the checker for every stage.
+`run_checks.sh GENG OUTDIR cross` runs the three implementations on the same graphs and
+compares their counts with `compare_summaries.py`. Tests are in
+`test_verify_atom_theorem.py`.
 
 Results are in [Results of the checks](#results-of-the-checks).
 
@@ -260,7 +318,10 @@ Results are in [Results of the checks](#results-of-the-checks).
 - Regular graphs of degree `r >= 5` are open here. Theorem A needs an edge inside an atom
   that leaves at most one attachment vertex aside. An atom with three boundary edges has
   three attachment vertices, and when no two of them are adjacent Theorem A does not apply.
-  Proposition C says what a tight set must look like in that case.
+  Proposition C says what a tight set must look like in that case, and Corollary 6 turns it
+  into a test inside the atom: a regular counterexample needs an atom with connected
+  complement all of whose inside edges pass that test. No such atom was found and none was
+  excluded.
 - Nothing is proved for graphs that are not regular. The counting in Steps 1 and 3 and in
   Theorem B uses that all vertices have the same degree.
 - The computer checks of Proposition C and of Lemmas D and E cover small graphs only, and on
