@@ -4,7 +4,8 @@ Kriesell's conjecture says that every minimally 1-tough graph has a vertex of de
 This directory proves it for regular graphs of degree at most 4: no cubic graph and no
 4-regular graph is minimally 1-tough. The proof rests on a theorem about *atoms* of regular
 1-tough graphs, which also restricts the shape of any regular counterexample of higher
-degree.
+degree. A computer search with a test that looks at one side of a small edge cut shows that
+a 5-regular counterexample has at least 28 vertices and a 6-regular one at least 27.
 
 The conjecture itself stays open, also for regular graphs of degree 5 or more. See
 [Limits](#limits).
@@ -15,8 +16,9 @@ All graphs are finite and simple and have at least one vertex. For a vertex set 
 `c(G - S)` is the number of components of `G - S`. A graph `G` is *1-tough* if
 `c(G - S) <= |S|` for every `S` with `c(G - S) >= 2`. An edge `e` of a 1-tough graph is
 *critical* if `G - e` is not 1-tough, and `G` is *minimally 1-tough* if it is 1-tough and
-every edge is critical. This is the convention of
-`TruthMines/KriesellMinimallyTough/Defs.lean` (`IsUnitTough`, `IsMinimallyUnitTough`). The papers define a minimally 1-tough graph as a graph of toughness
+every edge is critical.
+This is the convention of `TruthMines/KriesellMinimallyTough/Defs.lean` (`IsUnitTough`,
+`IsMinimallyUnitTough`). The papers define a minimally 1-tough graph as a graph of toughness
 exactly 1 in which every edge deletion lowers the toughness. Such a graph is 1-tough and all
 its edges are critical, so a graph that is not minimally 1-tough in the sense used here is
 not minimally 1-tough in the sense of the papers either.
@@ -33,7 +35,7 @@ proper subset `X` of an atom has `d(X) >= r`. Every small set contains an atom. 
 ### Sides and patterns
 
 These notions describe one side of a cut without the rest of the graph. They are used only
-in Proposition G.
+in Proposition G and Corollary 7.
 
 Fix `r`. A *side* is a graph `A` in which every vertex has degree at most `r`. A vertex `v`
 of `A` carries `r - deg(v)` *ports*. Let `k` be the number of ports, and number them
@@ -110,7 +112,10 @@ by two edges, the middle edge of a copy is critical through the set of its two a
 vertices. For the second alternative there is a 6-regular graph on 29 vertices, described in
 `test_verify_atom_theorem.py`, with an atom of four boundary edges and four attachment
 vertices whose removal leaves two components; one of its inside edges is critical through a
-single vertex of the atom.
+single vertex of the atom. In a variant of this graph, in the same test file, the critical
+edge joins two of the four attachment vertices. So Theorem A does not hold for edges that
+leave two attachment vertices aside, even when both ends of the edge are attachment
+vertices.
 
 **Proposition F (two atoms).** If `A` and `V - A` are both atoms and `d(A) >= 3`, then no
 edge with both ends in `A` is critical.
@@ -137,6 +142,14 @@ them are adjacent. For `r = 6` every atom has exactly four boundary edges.
 Then `xy` passes the side test in the atom side `G[A]`. The test depends only on the graph
 `G[A]`, on `r` and on the vertices at which the boundary edges start, and not on the rest
 of `G`.
+
+**Corollary 7 (order of a counterexample of degree 5 or 6, computer-assisted).** No atom
+side with at most 12 vertices and with three or four ports for `r = 5`, or with four ports
+for `r = 6`, has all its edges passing the side test. So every atom of a minimally 1-tough
+5-regular or 6-regular graph has at least 13 vertices, a minimally 1-tough 5-regular graph
+has at least 28 vertices, and a minimally 1-tough 6-regular graph has at least 27 vertices.
+The first sentence is the result of the computation described in
+[Checks](#checks); it is not proved by hand and not formalized in Lean.
 
 ## Proofs
 
@@ -312,6 +325,28 @@ side of a bridge, would be a nonempty proper vertex set `X` with `e(X, A - X) <=
 set is never one of the sets `Z` in the definition of `F_xy`, and for the empty set in the
 definition of `F` the value is 0 and the pattern has one block.
 
+### Proof of Corollary 7
+
+*The search.* Let `A` be an atom side with `a` vertices and `k` ports. A side with one
+vertex has `r` ports, so `a >= 2`. The side `A` is connected, as shown at the end of the
+proof of Proposition G, and it has `(r a - k) / 2` edges. For a vertex `v` the set
+`X = A - v` gives `deg(v) + k - (r - deg(v)) >= r`, so `deg(v) >= r - k / 2`. So `A` is one
+of the candidates of `run_side_checks.sh`. For `r = 5` the number `a` is odd when `k = 3`
+and even when `k = 4`. A graph on `a` vertices has at most `a (a - 1) / 2` edges, which
+excludes `a <= 5` for `r = 5` and `a <= 6` for `r = 6` with four ports. The computation
+runs over all candidates with at most 12 vertices that remain, and finds no atom side all
+of whose edges pass. This is the first sentence.
+
+*The bounds.* Let `G` be minimally 1-tough and `r`-regular with `r = 5` or `r = 6`, and let
+`A` be an atom with `k = d(A)` boundary edges. By Corollary 5, `k` is 3 or 4 for `r = 5` and
+`k = 4` for `r = 6`. The graph `G[A]` is an atom side with `k` ports. Every edge inside `A`
+is critical, so by Proposition G all edges of `G[A]` pass the side test. Hence `A` has at
+least 13 vertices.
+
+By Corollary 5, `V - A` is not an atom. It is a small set, so it has a nonempty proper
+subset that is small, and this subset contains an atom `A'`. Then `G` has at least
+`|A| + |A'| + 1 >= 27` vertices. A 5-regular graph has an even number of vertices. ∎
+
 ### Proof of Lemma E
 
 Let `a` be a vertex of the atom `A` with `j` neighbours outside `A`. A single vertex has
@@ -440,9 +475,239 @@ It exits with a nonzero status if some atom side has all its edges passing. Test
 `test_verify_atom_sides.py`.
 
 `summarize_checks.py OUTDIR` prints the tables of
-[Results of the checks](#results-of-the-checks) from the outputs of `run_checks.sh`.
+[Results of the checks](#results-of-the-checks) from the outputs of `run_checks.sh` and of
+`run_side_checks.sh`.
 
 Results are in [Results of the checks](#results-of-the-checks).
+
+## Results of the checks
+
+Three runs produced the numbers of this section: `run_checks.sh GENG OUT full`,
+`run_checks.sh GENG OUT cross` and `run_side_checks.sh GENG OUT full`, with `geng` of nauty
+2.9.3. Each script exited with status 0, so every stage had status 0 for its generator and
+its programs. No program and no stage list was changed after the run that used it; after
+the full mode ran, `run_checks.sh` changed in one stage of the cross mode only.
+`summarize_checks.py OUT` prints the tables from the output directory of a run.
+
+A stage named `planted` can hold fewer graphs than it asks for, because
+`planted_cut_graphs.py` gives up on a graph after a fixed number of swap attempts. The
+tables count the graphs that were read.
+
+### Atom theorem, full mode
+
+A stage `regular-dR-nN` reads all connected `R`-regular graphs on `N` vertices. A stage
+`planted-dR-pSIZES-cK` reads random `R`-regular graphs with blocks of the given sizes and
+`K` edges between the blocks. Stages whose name ends in `steps` also check Steps 0 to 4 and
+the count for every atom, every edge inside it and every vertex set that avoids the ends of
+the edge.
+
+- `graphs`: graphs read. `checked`: those that are 1-tough.
+- `atoms`: atoms of the checked graphs. `disc.`: atoms whose removal disconnects the graph.
+- `covered`: edges to which Theorem A applies. None of them is critical. `covered disc.`:
+  those in atoms whose removal disconnects the graph.
+- `critical`: critical edges. `inside`: critical edges with both ends in one atom.
+- `max`: the largest number of critical edges in one graph.
+- `all critical`: graphs in which every edge is critical, that is, minimally 1-tough graphs.
+- `step triples`: triples of an atom, an edge and a vertex set for which the steps were
+  checked.
+
+| stage | graphs | checked | atoms | disc. | covered | covered disc. | critical | inside | max | all critical | step triples |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `regular-d3-n4-steps` | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d3-n6-steps` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d3-n8-steps` | 5 | 5 | 2 | 0 | 8 | 0 | 4 | 2 | 4 | 0 | 640 |
+| `regular-d3-n10-steps` | 19 | 18 | 8 | 0 | 32 | 0 | 17 | 7 | 6 | 0 | 12544 |
+| `regular-d3-n12-steps` | 85 | 81 | 49 | 0 | 196 | 0 | 108 | 43 | 8 | 0 | 364544 |
+| `regular-d3-n14-steps` | 509 | 479 | 280 | 0 | 1120 | 0 | 634 | 241 | 10 | 0 | 9875456 |
+| `regular-d3-n16-steps` | 4060 | 3869 | 2113 | 0 | 8452 | 0 | 4807 | 1772 | 12 | 0 | 344440832 |
+| `regular-d3-n18` | 41301 | 39831 | 18968 | 0 | 75872 | 0 | 42211 | 15068 | 15 | 0 | 0 |
+| `regular-d4-n5-steps` | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d4-n6-steps` | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d4-n7-steps` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d4-n8-steps` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d4-n9-steps` | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d4-n10-steps` | 59 | 59 | 2 | 0 | 12 | 0 | 2 | 0 | 2 | 0 | 4608 |
+| `regular-d4-n11-steps` | 265 | 264 | 4 | 0 | 23 | 0 | 4 | 0 | 2 | 0 | 20480 |
+| `regular-d4-n12-steps` | 1544 | 1542 | 20 | 0 | 114 | 0 | 20 | 0 | 2 | 0 | 225280 |
+| `regular-d4-n13-steps` | 10778 | 10768 | 84 | 0 | 481 | 0 | 85 | 1 | 3 | 0 | 2064384 |
+| `regular-d4-n14` | 88168 | 88126 | 422 | 0 | 2420 | 0 | 427 | 3 | 4 | 0 | 0 |
+| `regular-d5-n6-steps` | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d5-n8-steps` | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d5-n10-steps` | 60 | 60 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d5-n12-steps` | 7848 | 7848 | 14 | 0 | 22 | 0 | 2 | 0 | 2 | 0 | 188416 |
+| `regular-d5-n14` | 3459383 | 3459379 | 758 | 0 | 717 | 0 | 42 | 0 | 2 | 0 | 0 |
+| `regular-d6-n7-steps` | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d6-n8-steps` | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d6-n9-steps` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d6-n10-steps` | 21 | 21 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d6-n11-steps` | 266 | 266 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d6-n12-steps` | 7849 | 7849 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d6-n13` | 367860 | 367860 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d7-n8-steps` | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d7-n10-steps` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `regular-d7-n12-steps` | 1547 | 1547 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `planted-d5-p7-7-c3-steps` | 2000 | 1984 | 3968 | 0 | 4650 | 0 | 969 | 0 | 2 | 0 | 248139776 |
+| `planted-d5-p6-8-c4-steps` | 2000 | 2000 | 4000 | 0 | 1838 | 0 | 50 | 0 | 2 | 0 | 253448192 |
+| `planted-d5-p7-9-c3-steps` | 1000 | 992 | 1984 | 0 | 2129 | 0 | 460 | 0 | 2 | 0 | 578748416 |
+| `planted-d5-p8-8-c4-steps` | 1000 | 1000 | 2000 | 0 | 1039 | 0 | 37 | 0 | 2 | 0 | 588005376 |
+| `planted-d5-p6-6-6-c6-steps` | 300 | 277 | 678 | 0 | 1416 | 0 | 307 | 0 | 3 | 0 | 587661312 |
+| `planted-d5-p7-7-6-c5` | 100 | 71 | 188 | 0 | 346 | 0 | 91 | 0 | 4 | 0 | 0 |
+| `planted-d6-p7-7-c4-steps` | 2000 | 2000 | 4000 | 0 | 1339 | 0 | 0 | 0 | 0 | 0 | 311296000 |
+| `planted-d6-p8-8-c4-steps` | 1000 | 1000 | 2000 | 0 | 1255 | 0 | 24 | 0 | 1 | 0 | 719716352 |
+| `planted-d6-p7-7-7-c6` | 36 | 32 | 81 | 0 | 172 | 0 | 30 | 0 | 2 | 0 | 0 |
+| `planted-d7-p8-8-c4-steps` | 999 | 999 | 1998 | 0 | 588 | 0 | 0 | 0 | 0 | 0 | 851116032 |
+| `planted-d7-p8-8-c6-steps` | 1000 | 1000 | 2000 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 819200000 |
+| `planted-d7-p9-9-c3-steps` | 52 | 52 | 104 | 0 | 138 | 0 | 26 | 0 | 2 | 0 | 195952640 |
+| `planted-d7-p9-9-c5-steps` | 300 | 300 | 600 | 0 | 46 | 0 | 0 | 0 | 0 | 0 | 1136394240 |
+| `planted-d5-p6-6-6-c4-steps` | 300 | 191 | 573 | 191 | 3108 | 52 | 764 | 0 | 4 | 0 | 513212416 |
+
+In total the run read 4003759 graphs and checked 4001815 of them. It found 46898 atoms and
+107533 edges to which Theorem A applies, 52 of them in atoms whose removal disconnects the
+graph. It found 51121 critical edges, 17137 of them inside atoms. Every one of the 20174
+pairs of a critical edge inside an atom and a vertex set as in Proposition C falls under the
+first alternative, and the inequality of Proposition C and the statement of Corollary 6 hold
+for it. The second alternative did not occur in this run. It occurs in the graph on 29
+vertices of the tests. 36702 atoms have a complement that is also an atom, and Proposition F
+was checked on those with at least three boundary edges. The steps were checked for
+7160087936 triples. No check failed, and no graph has all its edges critical.
+
+The atoms by degree and by number of boundary edges, and how many of them have all their
+inside edges critical:
+
+| degree | boundary edges | atoms | all inside edges critical |
+| ---: | ---: | ---: | ---: |
+| 3 | 2 | 21420 | 0 |
+| 4 | 2 | 532 | 0 |
+| 5 | 2 | 588 | 0 |
+| 5 | 3 | 4692 | 0 |
+| 5 | 4 | 8883 | 0 |
+| 6 | 2 | 15 | 0 |
+| 6 | 4 | 6066 | 0 |
+| 7 | 3 | 78 | 0 |
+| 7 | 4 | 1998 | 0 |
+| 7 | 5 | 585 | 0 |
+| 7 | 6 | 2041 | 0 |
+
+### Atom theorem, three implementations
+
+In every stage of the cross mode `check_atom_theorem`, `verify_atom_theorem.py` and
+`independent_check.py` read the same graphs, and `compare_summaries.py` found the same
+counts in all outputs that report them. The columns are as above; the last one counts the
+atoms whose complement is an atom.
+
+| stage | checked | atoms | covered | critical | inside | complement is an atom |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `cross-regular-d3-n4` | 1 | 0 | 0 | 0 | 0 | 0 |
+| `cross-regular-d3-n6` | 2 | 0 | 0 | 0 | 0 | 0 |
+| `cross-regular-d3-n8` | 5 | 2 | 8 | 4 | 2 | 2 |
+| `cross-regular-d3-n10` | 18 | 8 | 32 | 17 | 7 | 6 |
+| `cross-regular-d3-n12` | 81 | 49 | 196 | 108 | 43 | 34 |
+| `cross-regular-d3-n14` | 479 | 280 | 1120 | 634 | 241 | 194 |
+| `cross-regular-d4-n5` | 1 | 0 | 0 | 0 | 0 | 0 |
+| `cross-regular-d4-n6` | 1 | 0 | 0 | 0 | 0 | 0 |
+| `cross-regular-d4-n7` | 2 | 0 | 0 | 0 | 0 | 0 |
+| `cross-regular-d4-n8` | 6 | 0 | 0 | 0 | 0 | 0 |
+| `cross-regular-d4-n9` | 16 | 0 | 0 | 0 | 0 | 0 |
+| `cross-regular-d4-n10` | 59 | 2 | 12 | 2 | 0 | 2 |
+| `cross-regular-d4-n11` | 264 | 4 | 23 | 4 | 0 | 4 |
+| `cross-regular-d4-n12` | 1542 | 20 | 114 | 20 | 0 | 20 |
+| `cross-regular-d5-n6` | 1 | 0 | 0 | 0 | 0 | 0 |
+| `cross-regular-d5-n8` | 3 | 0 | 0 | 0 | 0 | 0 |
+| `cross-regular-d5-n10` | 60 | 0 | 0 | 0 | 0 | 0 |
+| `cross-regular-d5-n12` | 7848 | 14 | 22 | 2 | 0 | 14 |
+| `cross-regular-d6-n7` | 1 | 0 | 0 | 0 | 0 | 0 |
+| `cross-regular-d6-n8` | 1 | 0 | 0 | 0 | 0 | 0 |
+| `cross-regular-d6-n9` | 4 | 0 | 0 | 0 | 0 | 0 |
+| `cross-regular-d6-n10` | 21 | 0 | 0 | 0 | 0 | 0 |
+| `cross-regular-d6-n11` | 266 | 0 | 0 | 0 | 0 | 0 |
+| `cross-regular-d7-n8` | 1 | 0 | 0 | 0 | 0 | 0 |
+| `cross-regular-d7-n10` | 5 | 0 | 0 | 0 | 0 | 0 |
+| `cross-planted-d5-p6-6-c4` | 200 | 400 | 172 | 0 | 0 | 400 |
+| `cross-planted-d5-p6-8-c4` | 100 | 200 | 104 | 0 | 0 | 198 |
+| `cross-planted-d5-p7-7-c3` | 100 | 200 | 240 | 46 | 0 | 112 |
+| `cross-planted-d6-p7-7-c4` | 100 | 200 | 57 | 0 | 0 | 200 |
+| `cross-planted-d5-p6-6-6-c4` | 4 | 12 | 64 | 16 | 0 | 0 |
+
+### Side test
+
+A stage `sides-rR-kK-aA` runs `check_atom_sides` on all candidates with `A` vertices and `K`
+ports for the degree `R`. The two stages with 12 vertices ran in the mode `first`, which
+stops at the first edge of a side that does not pass and does not count edges. No atom side
+has all its edges passing. This is the computation behind Corollary 7.
+
+| stage | candidates | atom sides | edges | passing edges | sides with all edges passing |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `sides-r5-k3-a7` | 3 | 3 | 48 | 0 | 0 |
+| `sides-r5-k3-a9` | 178 | 178 | 3738 | 5 | 0 |
+| `sides-r5-k3-a11` | 38156 | 38139 | 991614 | 174 | 0 |
+| `sides-r5-k4-a6` | 2 | 2 | 26 | 1 | 0 |
+| `sides-r5-k4-a8` | 68 | 65 | 1170 | 25 | 0 |
+| `sides-r5-k4-a10` | 8435 | 8321 | 191383 | 1732 | 0 |
+| `sides-r5-k4-a12` | 2830273 | 2814159 | not counted | not counted | 0 |
+| `sides-r6-k4-a7` | 2 | 2 | 38 | 0 | 0 |
+| `sides-r6-k4-a8` | 12 | 12 | 264 | 0 | 0 |
+| `sides-r6-k4-a9` | 146 | 146 | 3650 | 2 | 0 |
+| `sides-r6-k4-a10` | 3230 | 3230 | 90440 | 24 | 0 |
+| `sides-r6-k4-a11` | 114103 | 114103 | 3537193 | 215 | 0 |
+| `sides-r6-k4-a12` | 5271490 | 5271490 | not counted | not counted | 0 |
+
+In the stages `cross-rR-kK-aA` the three implementations listed the passing edges of the
+same candidates, 11989 atom sides in all, and the three lists are identical in every stage.
+
+| stage | candidates | atom sides | edges | passing edges | sides with all edges passing |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `cross-r5-k3-a7` | 3 | 3 | 48 | 0 | 0 |
+| `cross-r5-k3-a9` | 178 | 178 | 3738 | 5 | 0 |
+| `cross-r5-k4-a6` | 2 | 2 | 26 | 1 | 0 |
+| `cross-r5-k4-a8` | 68 | 65 | 1170 | 25 | 0 |
+| `cross-r5-k4-a10` | 8435 | 8321 | 191383 | 1732 | 0 |
+| `cross-r6-k4-a7` | 2 | 2 | 38 | 0 | 0 |
+| `cross-r6-k4-a8` | 12 | 12 | 264 | 0 | 0 |
+| `cross-r6-k4-a9` | 146 | 146 | 3650 | 2 | 0 |
+| `cross-r6-k4-a10` | 3230 | 3230 | 90440 | 24 | 0 |
+| `cross-r7-k4-a8` | 2 | 2 | 52 | 0 | 0 |
+| `cross-r7-k5-a9` | 23 | 23 | 667 | 0 | 0 |
+| `cross-r7-k6-a8` | 5 | 5 | 125 | 1 | 0 |
+
+The mode `graphs` of `verify_atom_sides.py` compares Proposition G with brute force on whole
+graphs. `inside` counts the edges inside atoms, `critical inside` those that are critical,
+and `passing` the edges inside atoms that pass the side test. A failure is a critical edge
+that does not pass.
+
+| stage | graphs | checked | atoms | inside | critical inside | passing | failures |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `graphs-regular-d3-n8` | 5 | 5 | 2 | 10 | 2 | 2 | 0 |
+| `graphs-regular-d3-n10` | 19 | 18 | 8 | 49 | 7 | 7 | 0 |
+| `graphs-regular-d3-n12` | 85 | 81 | 49 | 356 | 43 | 43 | 0 |
+| `graphs-regular-d3-n14` | 509 | 479 | 280 | 2411 | 241 | 241 | 0 |
+| `graphs-regular-d4-n9` | 16 | 16 | 0 | 0 | 0 | 0 | 0 |
+| `graphs-regular-d4-n10` | 59 | 59 | 2 | 18 | 0 | 0 | 0 |
+| `graphs-regular-d4-n11` | 265 | 264 | 4 | 40 | 0 | 0 | 0 |
+| `graphs-planted-d5-p7-7-c3` | 40 | 40 | 80 | 1232 | 0 | 11 | 0 |
+| `graphs-planted-d5-p6-8-c4` | 40 | 40 | 80 | 1240 | 0 | 35 | 0 |
+| `graphs-planted-d6-p7-7-c4` | 40 | 40 | 80 | 1520 | 0 | 0 | 0 |
+
+The mode `cuts` does the same for every vertex set with at most four leaving edges, in all
+connected graphs with `N` vertices and minimum degree at least 2. `cuts` counts the pairs of
+a 1-tough graph and such a vertex set with a critical edge inside it.
+
+| stage | graphs | checked | cuts | critical edges inside | failures |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `cuts-n5` | 11 | 8 | 80 | 135 | 0 |
+| `cuts-n6` | 61 | 48 | 567 | 1184 | 0 |
+| `cuts-n7` | 507 | 387 | 4081 | 9866 | 0 |
+
+### Lean and tests
+
+`lake build TruthMines.KriesellMinimallyTough.RegularGraphs` ended with status 0 and without
+an error (1117 jobs). Its log has eight Lake notices about Mathlib imports, seven for
+`Defs.lean` and one for `RegularGraphs.lean`, and no warning about the Lean code.
+`tools/verify_lean.py --compiled` passed for `RegularGraphs.lean`: it reports 37 theorems,
+and none of them uses `sorry` or an axiom other than `propext`, `Classical.choice` and
+`Quot.sound`.
+
+`python3 -m unittest discover -p "test_*.py"` in this directory ran 47 tests, and all of
+them passed.
 
 ## What is taken from other work
 
@@ -455,7 +720,8 @@ Results are in [Results of the checks](#results-of-the-checks).
   are critical. Its notes, as far as read, contain no proof for all cubic graphs.
 - A referee run with another model (GPT, through the Codex command line tool) pointed out
   that Theorem A does not need `G - A` to be connected, which is Step 4, and supplied the
-  graph on 29 vertices for the second alternative of Proposition C.
+  graph on 29 vertices for the second alternative of Proposition C. The variant with the
+  critical edge between two attachment vertices was made from that graph in this project.
 - Theorem A, Propositions C, F and G and Lemmas D and E were found in this project. The
   sources read for this work do not contain a proof that no cubic graph or no 4-regular
   graph is minimally 1-tough. `prior-work.md` and `literature-notes.md` say what was
@@ -472,6 +738,16 @@ Results are in [Results of the checks](#results-of-the-checks).
   They do not exclude one. The computer checks found no regular graph of degree 5 or more in
   which all edges inside some atom are critical, and they cover only the orders listed in
   [Results of the checks](#results-of-the-checks).
+- Corollary 7 is computer-assisted. Its bounds rest on the search of `run_side_checks.sh`,
+  on the programs and on the proof of Proposition G, which is not formalized in Lean. The
+  side test is a necessary condition only: an atom side whose edges all pass would not have
+  to occur in a counterexample. No such side was found, so the line of `check_atom_sides`
+  that reports one was never printed in a real run; a test with a replaced edge test
+  exercises the corresponding line of `verify_atom_sides.py`. Degrees 7 and more, and atom
+  sides with 13 or more vertices, were not searched.
+- The comparison of Proposition G with brute force on whole graphs met critical edges
+  inside atoms only in cubic graphs, where an atom has two boundary edges. For more ports
+  the comparison rests on the mode `cuts`, on graphs with at most 7 vertices.
 - Nothing is proved for graphs that are not regular. The definition of an atom refers to the
   degree `r`, and the counts in Step 1, Step 3, Lemma E and Theorem B use that every vertex
   has degree `r`.
