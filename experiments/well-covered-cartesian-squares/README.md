@@ -275,10 +275,13 @@ Run the tests and the checks:
     geng -q 7 | python3 verify_small_graphs.py --lemmas
     geng -q 8 | python3 verify_small_graphs.py --lemmas
     geng -q 9 | python3 verify_small_graphs.py --lemmas
+    geng -q 10 | python3 verify_small_graphs.py
     python3 independent_check.py
 
 `geng` is the graph generator of nauty; `geng -q n` prints one graph of each
 isomorphism class on `n` vertices, and `geng -q n r/m` prints part `r` of `m` parts.
+The run on ten vertices below used the five parts `geng -q 10 r/5` at the same time,
+and its line adds the five outputs.
 
 `independent_check.py` does not follow the proof and shares no code with the other
 files. Another model (gpt-6.2-sol) wrote it from this README alone, as part of a
@@ -304,9 +307,10 @@ sets of different sizes, a cluster graph whose square is not well-covered, or a
 | 7 vertices | 1044 | 15 | 954 | 62 | 9 | 4 | 0 | 2 s |
 | 8 vertices | 12346 | 22 | 12165 | 134 | 18 | 7 | 0 | 19 s |
 | 9 vertices | 274668 | 30 | 274317 | 278 | 31 | 12 | 0 | 6 min 44 s |
+| 10 vertices | 12005168 | 42 | 12004479 | 571 | 56 | 20 | 0 | 23 to 29 min a part |
 
-With `--lemmas`, the same runs checked the lemmas in this many places, without a
-failure:
+With `--lemmas`, the runs up to nine vertices checked the lemmas in this many places,
+without a failure:
 
 | Graphs | Lemma 3 | Lemma 4 | Lemma 5 |
 | :--- | ---: | ---: | ---: |
@@ -380,7 +384,7 @@ Neither model compiled the Lean file. The build and the audit above did that.
 - Theorem 1 is about the square `G □ G`. It says nothing about products `G □ H` of
   two different graphs. Ma, Vu, and Zhang give a graph that is not well-covered
   whose product with `K_2` has all distance powers well-covered (their Theorem 2.10).
-- The Python checks cover graphs with at most nine vertices. They test the steps of
+- The Python checks cover graphs with at most ten vertices. They test the steps of
   the proof; they do not replace it. The Lean file checks the proof for every finite
   graph.
 - The Lean statements are about graphs on a finite vertex type. Reading them as
