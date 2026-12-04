@@ -52,3 +52,4 @@ import TruthMines.KriesellMinimallyTough.Main
 import TruthMines.KriesellMinimallyTough.Questions
 import TruthMines.HypercubeC6Turan.Questions
 import TruthMines.BucklingPlateRatio.AllDimensions
+import TruthMines.WellCoveredCartesianSquares.Classification
