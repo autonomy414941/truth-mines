@@ -58,8 +58,9 @@ None of these classes contains all cubic graphs or all 4-regular graphs.
 
 ## Public computer work
 
-- Repository `zhoeever/bitgraph-hunt` (created 2026-12-02; README and the note
-  `work/KRIESELL_v12.md` read): a census without counterexample (all graphs up to 8 vertices,
+- Repository `zhoeever/bitgraph-hunt` (created 2026-12-02; software DOI `10.5281/zenodo.24742551`,
+  preprint DOI `10.5281/zenodo.24756482` dated 2026-12-03; README, `work/KRIESELL_v12.md`, and
+  Zenodo preprint abstract read): a census without counterexample (all graphs up to 8 vertices,
   biconnected graphs of minimum degree at least 3 on 9 to 11 vertices, parts of 12 and 13,
   cubic graphs on 14 to 20 vertices); "theorem v10" (toughness 1 and edge connectivity equal
   to the maximum degree at least 3 imply that no edge is critical); "L1" (every edge of a

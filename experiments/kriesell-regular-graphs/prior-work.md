@@ -1,6 +1,6 @@
 ## Prior-art check
 
-- Checked at (UTC): `2026-12-04T08:53:42Z`
+- Checked at (UTC): `2026-12-04T12:42:44Z`
 - Overall status: `hits_found` (zero hits does not prove novelty; also verify domain databases and re-check before publication)
 - Terms: queries=['minimally 1-tough graph', 'Kriesell conjecture minimally tough', 'minimally 1-tough cubic graph', 'minimally tough regular graph', 'minimally 1-tough 4-regular graph', 'minimally tough graph vertex of degree two', 'toughness regular graph critical edge atom'], declarations=[], constants=[]
 - Results kept per query and venue: `5` (a venue can hold more than it shows here)
@@ -15,6 +15,8 @@
 | `lefttosolve` | `ok` | 1 | 0 |  |
 | `arxiv` | `ok` | 7 | 5 |  |
 | `openalex` | `ok` | 7 | 5 |  |
+| `hexagon` | `ok` | 7 | 0 |  |
+| `zenodo` | `ok` | 7 | 4 |  |
 
 ### Matched external items
 
@@ -36,3 +38,7 @@
 - `openalex` (2023-02-03): [On the minimum degree of minimally 1-tough, triangle-free graphs and minimally 3/2-tough, claw-free graphs](https://doi.org/10.1016/j.disc.2023.113352) — Hui Ma, Xiao‐Min Hu, Weihua Yang · Discrete Mathematics
 - `openalex` (2026-07-08): [On minimally 1-tough $(K_1\cup P_4)$-free graphs](https://doi.org/10.48550/arxiv.2607.07239) — Shiyu Cao, Jing Chen, Wei Zheng · arXiv
 - `openalex` (2023-12-07): [The structure of minimally t -tough, 2K2 -free graphs](https://doi.org/10.1016/j.dam.2023.11.034) — Hui Ma, Xiao‐Min Hu, Weihua Yang · Discrete Applied Mathematics
+- `zenodo` (2026-12-02): [bitgraph-hunt: C11 Bitmask Oracle, nauty/geng Census & Lean 4 Graph Conjecture Verifier](https://doi.org/10.5281/zenodo.24742551) — Glizin, Pavel
+- `zenodo` (2021-02-03): [ESPnet2 pretrained model, Shinji Watanabe/nsc_asr_train_asr_raw_en_bpe20000_valid.acc.ave, fs=16k, lang=en](https://doi.org/10.5281/zenodo.4499539) — Shinji Watanabe
+- `zenodo` (2013-01-31): [Annual Reports of Education, Health and Sport 9781329876262](https://doi.org/10.5281/zenodo.45634) — Mikolajewska, Emilia at al.
+- `zenodo` (2013-01-31): [Annual Reports of Education, Health and Sport 9781329876002](https://doi.org/10.5281/zenodo.45472) — Radzimińska, Agnieszka et al.
