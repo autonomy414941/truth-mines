@@ -2,11 +2,11 @@
 
 Run: python3 -E -B -O verify.py
 
-The checks rest on one lemma, proved in README.md. Let K be a set of 4-element facets on a vertex set V in which
-every 3-element subset of a facet lies in exactly two facets, and let p: V -> R^4 be such that for every facet F
-the points p(F) are affinely independent and all points p(v), v outside F, lie strictly on one side of the
-hyperplane through p(F). Then conv p(V) is a simplicial 4-polytope whose facets are exactly the simplices
-conv p(F), F in K.
+The checks rest on one lemma, proved in README.md. Let K be a nonempty set of 4-element facets on a vertex set V
+in which every vertex lies in a facet and every 3-element subset of a facet lies in exactly two facets, and let
+p: V -> R^4 be such that for every facet F the points p(F) are affinely independent and all points p(v), v outside
+F, lie strictly on one side of the hyperplane through p(F). Then conv p(V) is a simplicial 4-polytope whose facets
+are exactly the simplices conv p(F), F in K.
 """
 import hashlib
 import itertools
@@ -23,11 +23,17 @@ SOURCES = {
     "sources/f374225-facets.txt": "8633b4e95b2351dcdb460ff4b095772c174c78f1f25157270705a80ac463073e",
     "sources/t2775-facets.txt": "af9d775c9186d0715a4de62f0923d48cdb6737f755b18ed087c609294f5c3821",
     "sources/lutz10-open-inscribability.txt": "c7ac1f83330fceb9a55bc79d744cc92aab9d0da67a5a1508f78c47a7ba5f100a",
+    "sources/lutz10-current-entries.txt": "06ecde2cbfb747639f41879f0e7f845f57999b5ef3854ba3c60df5cf88f12bd5",
 }
 
-# The thirteen spheres of Firsching's Question 2, in Lutz's numbering.
-OPEN_INSCRIBABILITY = (2458, 7037, 8059, 8062, 116369, 116370, 116407, 116434, 116437, 134098, 136359, 136366,
-                       136376)
+# The thirteen spheres of Firsching's Question 2: his label (an older order of Lutz's enumeration) and the entry
+# manifold_3_10_<entry> of Lutz's current list 3_manifolds_10_all.txt.gz with the same sphere.
+OPEN_INSCRIBABILITY = {2458: 248506, 7037: 248821, 8059: 242919, 8062: 242922, 116369: 210033, 116370: 210034,
+                       116407: 210071, 116434: 210098, 116437: 210101, 134098: 227762, 136359: 230023,
+                       136366: 230030, 136376: 230040}
+
+# The largest absolute value of a coordinate in the F374225 certificate, as stated in README.md.
+LARGEST_COORDINATE = 70794
 
 
 class CheckFailed(Exception):
@@ -47,9 +53,13 @@ def source_text(name, data=None, digest=None):
 
 
 def parse_facets(text):
-    """Facets written as bracketed vertex lists, such as [0 1 4 8]."""
-    facets = [tuple(sorted(int(x) for x in m.split())) for m in re.findall(r"\[([0-9 ]+)\]", text)]
-    require(facets, "no facets found")
+    """Facets written as bracketed vertex lists, such as [0 1 4 8], optionally inside 'NAME = { ... }'."""
+    body = text
+    named = re.fullmatch(r"\s*[A-Z] [0-9]+ = \{(.*)\}\s*", text, re.S)
+    if named:
+        body = named.group(1)
+    require(re.fullmatch(r"\s*(\[[0-9]+(?: [0-9]+)*\]\s*)+", body) is not None, "the facet list is malformed")
+    facets = [tuple(sorted(int(x) for x in m.split())) for m in re.findall(r"\[([0-9 ]+)\]", body)]
     require(all(len(F) == 4 and len(set(F)) == 4 for F in facets), "a facet does not have 4 distinct vertices")
     require(len(set(facets)) == len(facets), "a facet is listed twice")
     return sorted(facets)
@@ -57,6 +67,7 @@ def parse_facets(text):
 
 def sphere_combinatorics(facets):
     """Check that the facets form a closed pseudomanifold with a connected facet graph; return its numbers."""
+    require(len(set(facets)) == len(facets), "a facet is listed twice")
     vertices = sorted(set(itertools.chain.from_iterable(facets)))
     require(vertices == list(range(len(vertices))), "the vertices are not 0, 1, ..., n-1")
     containing = {}
@@ -149,11 +160,58 @@ def hull_facets(points):
     return facets
 
 
+RATIONAL = r"\s*-?[0-9]+(?:/[0-9]+)?\s*"
+POINT = rf"\[{RATIONAL}(?:,{RATIONAL})*\]"
+
+
 def parse_rational_points(text):
     """Points written as [[x, y, z, w], ...] with rational entries such as -3/7."""
-    points = [[Fraction(x.strip()) for x in m.split(",")] for m in re.findall(r"\[([^\[\]]+)\]", text)]
-    require(points, "no points found")
-    return points
+    require(re.fullmatch(rf"\s*\[\s*{POINT}(?:\s*,\s*{POINT})*\s*\]\s*", text) is not None,
+            "the list of points is malformed")
+    return [[Fraction(x.strip()) for x in m.split(",")] for m in re.findall(r"\[([^\[\]]+)\]", text)]
+
+
+def parse_lutz_entries(text):
+    """Blocks 'manifold_3_10_<k>=[[1,2,3,4],...]' of Lutz's list, with vertices shifted to start at 0."""
+    entries = {}
+    for m in re.finditer(r"manifold_3_10_([0-9]+)=(\[[^=]*\])", text):
+        body = re.sub(r"\s+", "", m.group(2))
+        require(re.fullmatch(r"\[\[[0-9]+(?:,[0-9]+)*\](?:,\[[0-9]+(?:,[0-9]+)*\])*\]", body) is not None,
+                f"entry {m.group(1)} is malformed")
+        require(int(m.group(1)) not in entries, f"entry {m.group(1)} appears twice")
+        entries[int(m.group(1))] = sorted(tuple(sorted(int(x) - 1 for x in f.split(",")))
+                                          for f in re.findall(r"\[([0-9,]+)\]", body))
+    require(re.sub(r"manifold_3_10_[0-9]+=\[[^=]*\]", "", text).strip() == "", "the list has stray text")
+    return entries
+
+
+def isomorphic(A, B):
+    """Whether a bijection of the vertices maps the facets of A onto the facets of B (backtracking search)."""
+    vertices = sorted(set(itertools.chain.from_iterable(A)))
+    if len(A) != len(B) or sorted(set(itertools.chain.from_iterable(B))) != vertices:
+        return False
+    target = set(B)
+    degree_a = {v: sum(v in F for F in A) for v in vertices}
+    degree_b = {v: sum(v in F for F in B) for v in vertices}
+    order = sorted(vertices, key=lambda v: -degree_a[v])
+    image = {}
+
+    def consistent():
+        return all(tuple(sorted(image[v] for v in F)) in target for F in A if all(v in image for v in F))
+
+    def extend(i):
+        if i == len(order):
+            return True
+        a = order[i]
+        for b in vertices:
+            if b not in image.values() and degree_b[b] == degree_a[a]:
+                image[a] = b
+                if consistent() and extend(i + 1):
+                    return True
+                del image[a]
+        return False
+
+    return extend(0)
 
 
 def parse_labelled_realizations(text):
@@ -162,14 +220,23 @@ def parse_labelled_realizations(text):
     for line in text.splitlines():
         label, _, body = line.partition(":")
         require(re.fullmatch(r"r[0-9]+", label) is not None, f"unexpected label {label!r}")
+        require(int(label[1:]) not in found, f"label {label} appears twice")
         found[int(label[1:])] = parse_rational_points(body)
     return found
+
+
+def no_repeated_keys(pairs):
+    keys = [k for k, _ in pairs]
+    require(len(set(keys)) == len(keys), "a JSON object repeats a key")
+    return dict(pairs)
 
 
 def integer_points(path):
     """The points of a certificate file {"points": [[x, y, z, w], ...]} with integer coordinates."""
     with open(path) as f:
-        points = json.load(f)["points"]
+        cert = json.load(f, object_pairs_hook=no_repeated_keys)
+    require(list(cert) == ["points"], f"{path.name} must hold exactly the key points")
+    points = cert["points"]
     require(all(type(x) is int for p in points for x in p), f"{path.name} has a coordinate that is not an integer")
     return points
 
@@ -185,8 +252,12 @@ def main():
 
         points = integer_points(HERE / "certificates/f374225-realization.json")
         count = check_realization(f374225, points)
-        report.append(f"F374225 realization: {count} strict inequalities hold; largest coordinate "
-                      f"{max(abs(x) for p in points for x in p)}")
+        largest = max(abs(x) for p in points for x in p)
+        require(largest == LARGEST_COORDINATE, f"the largest coordinate is {largest}, not {LARGEST_COORDINATE}")
+        report.append(f"F374225 realization: {count} strict inequalities hold; largest coordinate {largest}")
+        require(hull_facets(points) == f374225, "the hull facets of the points are not the facets of F374225")
+        report.append("F374225 realization: of all 495 sets of 4 points, exactly the 54 facets of F374225 span "
+                      "a hyperplane with the other 8 points strictly on one side")
 
         t2775 = parse_facets(source_text("sources/t2775-facets.txt"))
         numbers = sphere_combinatorics(t2775)
@@ -195,12 +266,18 @@ def main():
 
         realizations = parse_labelled_realizations(source_text("sources/lutz10-open-inscribability.txt"))
         require(sorted(realizations) == sorted(OPEN_INSCRIBABILITY), "the source does not hold the thirteen spheres")
-        for label in OPEN_INSCRIBABILITY:
+        lutz = parse_lutz_entries(source_text("sources/lutz10-current-entries.txt"))
+        require(sorted(lutz) == sorted(OPEN_INSCRIBABILITY.values()), "the Lutz entries are not the thirteen")
+        for label, entry in OPEN_INSCRIBABILITY.items():
             points = realizations[label]
             facets = hull_facets(points)
+            require(facets, f"Lutz {label}: the source points span no facet")
             numbers = sphere_combinatorics(facets)
+            require(numbers["vertices"] == 10, f"Lutz {label}: the polytope does not have 10 vertices")
             check_realization(facets, points)
-            report.append(f"Lutz {label}: source realization spans a simplicial 4-polytope {numbers}")
+            require(isomorphic(facets, lutz[entry]), f"Lutz {label}: not isomorphic to manifold_3_10_{entry}")
+            report.append(f"Lutz {label}: source realization spans a simplicial 4-polytope {numbers}, "
+                          f"isomorphic to manifold_3_10_{entry}")
 
         for line in report:
             print(line)

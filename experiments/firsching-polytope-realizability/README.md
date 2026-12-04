@@ -14,14 +14,17 @@ left with #374225, so that the number of combinatorial types was "556 061 or 556
 theorem above settles it. It answers the first half of [F, Question 4], "Is there a 4-dimensional polytope on 12
 vertices with facet list F 374225? Is it inscribable?", for which Firsching wrote "We expect the answers to the
 following questions to be negative". Gouveia, Macchia and Wiebe [GMW, Table 1 and Remark 18] also searched for a
-non-realizability certificate for F374225 and found none.
+non-realizability certificate for F374225 and found none. Firsching noted that a final polynomial for F374225 would
+give a non-realizable oriented matroid without a biquadratic final polynomial on fewer elements than
+Richter-Gebert's 14; as F374225 is realizable, it has no final polynomial at all.
 
 The second half of Question 4 (inscribability), Question 5 (the 14-vertex sphere T2775) and Question 2 (thirteen
-10-vertex polytopes not known to be inscribable) stay open; the searches below found nothing, which proves nothing.
+10-vertex polytopes not known to be inscribable) are not settled here; the searches below found nothing, which
+proves nothing.
 
 ## Why the integer points prove the theorem
 
-**Lemma.** Let Φ be a set of 4-element subsets ("facets") of V = {0, ..., n−1} such that every vertex lies in a
+**Lemma.** Let Φ be a nonempty set of 4-element subsets ("facets") of V = {0, ..., n−1} such that every vertex lies in a
 facet and every 3-element subset of a facet lies in exactly two facets. Let p: V → R^4 be such that for every
 facet F the points p(F) are affinely independent and all points p(v), v ∉ F, lie strictly on the same side of the
 hyperplane H_F through p(F). Then P = conv p(V) is a simplicial 4-polytope, p is injective, the vertices of P are
@@ -29,9 +32,10 @@ the points p(v), and the facets of P are exactly the simplices conv p(F), F ∈ 
 
 *Proof.*
 
-1. All points p(V) lie in one closed half-space of H_F, and the ones on H_F are exactly p(F). So H_F supports P,
-   P ∩ H_F = conv p(F) is a face of P, and as a 3-simplex with a point of P off its hyperplane it is a facet of
-   the 4-dimensional polytope P.
+1. All points p(V) lie in one closed half-space of H_F, and the ones on H_F are exactly p(F). There is at least one
+   point off H_F: a 3-element subset of F lies in a second facet, which has a vertex outside F. So H_F supports
+   P, P ∩ H_F = conv p(F) is a face of P, and as a 3-simplex with a point of P off its hyperplane it is a facet
+   of the 4-dimensional polytope P.
 2. p is injective. If p(u) = p(v) with u ≠ v, take a facet F containing u. If v ∈ F, then p(F) is affinely
    dependent; otherwise p(v) is off H_F and p(u) is on it.
 3. Each p(u) is a vertex of the face conv p(F) for any F containing u, hence a vertex of P, and every vertex of P
@@ -47,7 +51,7 @@ the points p(v), and the facets of P are exactly the simplices conv p(F), F ∈ 
 
 So F374225 is polytopal as soon as its facets satisfy the combinatorial hypothesis and the twelve points satisfy
 the 54 · 8 = 432 strict sign conditions det[1 p(F); 1 p(v)] of one sign per facet. `verify.py` checks all of this
-with exact integer arithmetic. It also checks that the facet graph of F374225 is connected and that all 66 pairs of
+with exact rational arithmetic (`fractions.Fraction`), without floating point. It also checks that the facet graph of F374225 is connected and that all 66 pairs of
 vertices are edges, which the lemma does not need but which F374225 must satisfy.
 
 ## Checks
@@ -55,19 +59,24 @@ vertices are edges, which the lemma does not need but which F374225 must satisfy
 `python3 -E -B -O verify.py` uses the Python standard library only and runs in about 6 seconds. It checks:
 
 1. The SHA-256 of each file in `sources/` against the value recorded in `verify.py`.
-2. F374225: 54 facets of 4 distinct vertices, no facet listed twice, vertices 0 to 11, every ridge in exactly two
-   facets, a connected facet graph, 66 edges.
+2. F374225: the list parses completely (no malformed entry is skipped); 54 facets of 4 distinct vertices, no
+   facet listed twice, vertices 0 to 11, every ridge in exactly two facets, a connected facet graph, 66 edges.
 3. The realization: integer points in R^4; for each facet, the four points are affinely independent (rank of the
-   differences is 3) and the eight other points give nonzero determinants of one sign.
+   differences is 3) and the eight other points give nonzero determinants of one sign. As a direct cross-check,
+   of all 495 sets of four points exactly the 54 facets of F374225 span a hyperplane with the other eight points
+   strictly on one side.
 4. T2775: the combinatorial checks of step 2 (14 vertices, 49 facets).
 5. The thirteen 10-vertex polytopes of Question 2: each source line is a rational realization; `verify.py`
    computes its convex hull facets exactly (all 4-sets whose hyperplane has every other point strictly on one
    side), checks the combinatorial conditions and the realization conditions, so by the lemma each line is a
-   simplicial 4-polytope whose boundary is the computed complex.
+   simplicial 4-polytope with 10 vertices whose boundary is the computed complex. A backtracking search then
+   finds a vertex bijection onto the entry of Lutz's current list named in the table below.
 
-`python3 -m unittest test_verify` runs 13 tests: the shipped files pass; a moved point, an affinely dependent
-facet, a missing facet, a disconnected facet set, a repeated facet and a changed source are rejected; the hull of a
-simplex with an inner point is the simplex; inverse stereographic projection lands exactly on the unit sphere.
+`python3 -m unittest test_verify` runs 17 tests: the shipped files pass; a moved point, an affinely dependent
+facet, a missing facet, a disconnected facet set, a repeated facet, a malformed facet list, a repeated source label,
+a repeated JSON key, a changed source and a non-integer coordinate are rejected; a relabelled sphere is
+found isomorphic and another sphere with as many facets is not; the hull of a simplex with an inner point is the
+simplex.
 
 ## Sources
 
@@ -76,6 +85,7 @@ simplex with an inner point is the simplex; inverse stereographic projection lan
 | `sources/f374225-facets.txt` | The facet list of [F, Theorem 21 iv], lines copied from the text of arXiv:1508.02531v2 (PDF SHA-256 `9c1928b2…ee13827`). | In Firsching's data (repository mo271/polytope-data at commit `5ac1c22a04318eb9a944c06b79171c40c5d0eb58`, release v1.0 asset `neighborly12_4inscribed.txt.xz`, SHA-256 `e9e2df2c…6864b`, as listed in the release's `SHA256SUMS`), the 556,061 realizations carry the labels 0 to 556,143 with 83 labels missing, among them 374225; the other 82 are the non-realizable cases. |
 | `sources/t2775-facets.txt` | The facet list of [F, Theorem 27]. | Equal, after subtracting 1 from every label, to entry #2775 of Lutz's list of 3-manifolds with valence at most 5, `manifolds_lex_d3_deg5.txt.gz` (SHA-256 `41071b36…2fbb59`); the paper's T2766 is entry #2766. |
 | `sources/lutz10-open-inscribability.txt` | The thirteen lines labelled r2458, …, r136376 of Firsching's release asset `polytopalsimplicialspheres10_4.txt.xz` (SHA-256 `af16da60…86119`): his realizations, not inscribed, of the cases of [F, Theorem 25 ii]. | The boundary complex of each line is isomorphic to exactly one entry of Lutz's current list `3_manifolds_10_all.txt.gz` (SHA-256 `3e02dd6f…59a50`), but that file numbers them differently; see the next table. |
+| `sources/lutz10-current-entries.txt` | The thirteen entries of the next table, copied verbatim from `3_manifolds_10_all.txt.gz`. | `verify.py` checks each isomorphism. Searching the whole list (offline, not part of `verify.py`) found no other entry isomorphic to any of the thirteen. |
 
 The labels of Question 2 follow an older order of Lutz's enumeration. In the current file the same spheres are:
 
@@ -94,8 +104,8 @@ minutes; 5 of them found a realization, after 1,518 to 10,100 attempts each.
 
 The realizations are thin. `search.py` with a starting configuration improves the smallest determinant by
 coordinate moves and sequential linear programming in the box [−1, 1]^4, then raises the smallest ratio of a
-determinant to the sum of the absolute values of its gradient, which bounds how far a coordinate may move before a
-sign can change. The best of the five reached 1.5 × 10^−6 for that ratio and 3.1 × 10^−9 for the smallest
+determinant to the sum of the absolute values of its gradient, which bounds, to first order, how far a coordinate
+may move before a sign can change. The best of the five reached 1.5 × 10^−6 for that ratio and 3.1 × 10^−9 for the smallest
 determinant. `search/round_realization.py` multiplies the points by N = 10^(2 + i/40), rounds them, and keeps the
 first N that passes the exact check: N = 70,794. A margin this small may explain why the nonlinear optimization of
 [F] did not find a realization (a guess; we did not run that method).
@@ -104,8 +114,9 @@ first N that passes the exact check: N = 70,794. A margin this small may explain
 
 These numbers are evidence about the methods, not about the questions.
 
-- Inscription of F374225 (`search.py sphere`): the same placement on the unit sphere, where the best point of a
-  polyhedron on the sphere is found with linear programs (see `best_on_sphere`). RESULTS-INSCRIBE
+- Inscription of F374225 (`search.py sphere`): the same placement on the unit sphere, where each vertex goes to a
+  point of the sphere found by a local improvement built from linear programs (`best_on_sphere`); it need not be
+  the best point. RESULTS-INSCRIBE
 - T2775 (`search.py free`): RESULTS-T2775
 - Question 2 (`search.py sphere`, five minutes for each of the thirteen): RESULTS-Q2
 - Controls: on a known inscribed neighborly polytope with 10 vertices (the first line of Firsching's
@@ -117,7 +128,7 @@ These numbers are evidence about the methods, not about the questions.
 ## Files
 
 - `verify.py`, `test_verify.py`: the exact check (standard library only) and its tests.
-- `sources/`: the facet lists and source lines, pinned by SHA-256 in `verify.py`.
+- `sources/`: the facet lists, source lines and Lutz entries, pinned by SHA-256 in `verify.py`.
 - `certificates/f374225-realization.json`: the twelve integer points.
 - `search/search_tools.py`, `search/search.py`: the numerical searches (numpy, scipy); nothing in them is trusted.
 - `search/round_realization.py`: rounding with the exact check of `verify.py`.

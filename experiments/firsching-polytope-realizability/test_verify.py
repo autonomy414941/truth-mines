@@ -36,14 +36,14 @@ class VerifyTest(unittest.TestCase):
 
     def test_realization_check_rejects_a_point_moved_inside(self):
         points = realization()
-        points[0] = [sum(p[i] for p in points) / len(points) for i in range(4)]
+        points[0] = [Fraction(sum(p[i] for p in points), len(points)) for i in range(4)]
         with self.assertRaises(V.CheckFailed):
             V.check_realization(f374225(), points)
 
     def test_realization_check_rejects_an_affinely_dependent_facet(self):
         points = realization()
         a, b, c, d = f374225()[0]
-        points[a] = [(x + y) / 2 for x, y in zip(points[b], points[c])]
+        points[a] = [Fraction(x + y, 2) for x, y in zip(points[b], points[c])]
         with self.assertRaisesRegex(V.CheckFailed, "affinely dependent"):
             V.check_realization(f374225(), points)
 
@@ -81,6 +81,29 @@ class VerifyTest(unittest.TestCase):
         path.write_text('{"points": [[1, 2, 3, 4.5]]}')
         with self.assertRaisesRegex(V.CheckFailed, "not an integer"):
             V.integer_points(path)
+
+    def test_parse_facets_reads_the_named_form_and_rejects_a_malformed_entry(self):
+        self.assertEqual(V.parse_facets("F 1 = {[0 1 2 3]\n[0 1 2 4]}"), [(0, 1, 2, 3), (0, 1, 2, 4)])
+        with self.assertRaisesRegex(V.CheckFailed, "malformed"):
+            V.parse_facets("F 1 = {[0 1 2 3] [0 1, 2 4]}")
+
+    def test_source_realizations_reject_a_repeated_label(self):
+        with self.assertRaisesRegex(V.CheckFailed, "twice"):
+            V.parse_labelled_realizations("r1:  [[1, 0, 0, 0]]\nr1:  [[0, 1, 0, 0]]")
+
+    def test_integer_points_rejects_a_repeated_key(self):
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "points.json"
+        path.write_text('{"points": [[1, 2, 3, 4]], "points": [[5, 6, 7, 8]]}')
+        with self.assertRaisesRegex(V.CheckFailed, "repeats a key"):
+            V.integer_points(path)
+
+    def test_isomorphic_accepts_a_relabelling_and_rejects_another_sphere(self):
+        lutz = V.parse_lutz_entries((HERE / "sources/lutz10-current-entries.txt").read_text())
+        A = lutz[210033]
+        perm = [3, 7, 1, 0, 9, 2, 8, 5, 4, 6]
+        self.assertTrue(V.isomorphic(A, sorted(tuple(sorted(perm[v] for v in F)) for F in A)))
+        self.assertEqual(len(A), len(lutz[210071]))
+        self.assertFalse(V.isomorphic(A, lutz[210071]))
 
     def test_source_realizations_are_parsed_with_labels(self):
         found = V.parse_labelled_realizations("r12:  [[1/2, 0, -3, 4], [0, 1, 0, 0]]")
