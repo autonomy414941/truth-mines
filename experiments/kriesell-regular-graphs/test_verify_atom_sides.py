@@ -171,6 +171,11 @@ class OtherImplementationsTest(unittest.TestCase):
             _, expected = output_of(vs.run_sides, "\n".join(sides) + "\n", degree, True)
             self.assertEqual(self.run_program([*program, str(degree), "list"], sides), expected)
 
+    def test_compiled_checker_refuses_a_degree_above_eight(self) -> None:
+        done = subprocess.run([self.binary, "9"], input=K6_MINUS_MATCHING + "\n", capture_output=True, text=True)
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("R must be between 1 and 8", done.stderr)
+
     def test_compiled_checker_stops_at_the_first_edge_that_does_not_pass(self) -> None:
         lines = self.run_program([self.binary, "5", "first"], SIDES)
         self.assertEqual(lines, ["sides=4 atoms=2 all_edges_pass=0"])

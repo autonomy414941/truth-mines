@@ -2,7 +2,8 @@
 //
 // Input: graphs in graph6 format on stdin, at most 16 vertices. Each graph is read as a side
 // for the degree R: a vertex of degree R - j carries j ports.
-// Usage: check_atom_sides R [list|first]
+// Usage: check_atom_sides R [list|first], with R at most 8. An atom side has fewer than R
+// ports, and the tables of this program grow quickly with the number of ports.
 //
 // For every atom side the program decides for each edge whether it passes the side test.
 // Without an option it prints "PASS <graph6>" for every atom side all of whose edges pass.
@@ -151,7 +152,7 @@ static inline void keyValue(const u32 *comp, int c, u32 S, int &key, int &value)
 int main(int argc, char **argv) {
     if (argc < 2) { fprintf(stderr, "usage: check_atom_sides R [list|first]\n"); return 2; }
     r = atoi(argv[1]);
-    if (r < 1 || r > 16) { fprintf(stderr, "R must be between 1 and 16\n"); return 2; }
+    if (r < 1 || r > 8) { fprintf(stderr, "R must be between 1 and 8\n"); return 2; }
     bool first = argc > 2 && !strcmp(argv[2], "first");
     bool list = argc > 2 && !strcmp(argv[2], "list");
     long long sides = 0, atoms = 0, passing = 0, edgesTotal = 0, edgesPassing = 0;
