@@ -13,12 +13,17 @@ Usage, from the repository root:  python3 tools/check_records.py
 """
 from __future__ import annotations
 
+import dataclasses
 import re
 import sys
+from collections.abc import Collection
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_prior_art import DEFAULT_LIMIT  # noqa: E402
+if __package__:
+    from .check_prior_art import DEFAULT_LIMIT
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from check_prior_art import DEFAULT_LIMIT  # noqa: E402
 
 RECORD = "prior-work.md"
 STATUS = re.compile(r"^- Overall status: `([a-z_]+)`", re.M)
@@ -26,38 +31,97 @@ LIMIT = re.compile(r"^- Results kept per query and venue: `(\d+)`", re.M)
 TERMS = re.compile(r"^- Terms: queries=\[(.*?)\], declarations=\[(.*?)\], constants=\[(.*?)\]", re.M)
 CHECKED = re.compile(r"^- Checked at \(UTC\): `(\d{4}-\d{2}-\d{2}T[0-9:]+Z)`", re.M)
 VENUE_TABLE = "\n| Venue | Status | Queries | Hits | Notes |\n| :--- | :--- | ---: | ---: | :--- |\n"
-VENUE_ROW = re.compile(r"\| `([^`|]+)` \| `([^`|]+)` \| \d+ \| \d+ \| .* \|")
+VENUE_ROW = re.compile(r"\| `([^`|]+)` \| `([^`|]+)` \| (\d+) \| (\d+) \| .* \|")
 QUESTION = re.compile(r"@\[([^\]]*\bopen_question\b[^\]]*)\]\s*(?:def|abbrev)\s+(\S+)")
 
 
-def record_problems(directory: Path) -> list[str]:
+@dataclasses.dataclass(frozen=True)
+class PriorWorkSummary:
+    checked_at: str
+    overall_status: str
+    limit: int
+    terms_present: bool
+    venues: tuple[tuple[str, str, int, int], ...]
+    malformed_rows: int
+
+    @property
+    def venue_statuses(self) -> dict[str, str]:
+        return {venue: status for venue, status, _, _ in self.venues}
+
+    @property
+    def total_hits(self) -> int:
+        return sum(hits for _, _, _, hits in self.venues)
+
+
+def parse_prior_work_text(text: str) -> PriorWorkSummary | None:
+    """Parse a Markdown report produced by tools/check_prior_art.py."""
+    normalized = text.replace("\r\n", "\n")
+    status, limit, terms, checked = (
+        STATUS.search(normalized),
+        LIMIT.search(normalized),
+        TERMS.search(normalized),
+        CHECKED.search(normalized),
+    )
+    if not (status and limit and terms and checked):
+        return None
+    venue_rows = normalized.partition(VENUE_TABLE)[2].partition("\n\n")[0].splitlines()
+    venues: list[tuple[str, str, int, int]] = []
+    malformed_rows = 0
+    for row in venue_rows:
+        match = VENUE_ROW.fullmatch(row)
+        if not match:
+            malformed_rows += 1
+        else:
+            venues.append((match[1], match[2], int(match[3]), int(match[4])))
+    return PriorWorkSummary(
+        checked_at=checked[1],
+        overall_status=status[1],
+        limit=int(limit[1]),
+        terms_present=any(part.strip() for part in terms.groups()),
+        venues=tuple(venues),
+        malformed_rows=malformed_rows,
+    )
+
+
+def parse_prior_work_record(record: Path) -> PriorWorkSummary | None:
+    """Parse one prior-work.md file, returning None if missing or not a tool report."""
+    if not record.is_file():
+        return None
+    return parse_prior_work_text(record.read_text(encoding="utf-8"))
+
+
+def record_problems(directory: Path, *, required_venues: Collection[str] = ()) -> list[str]:
     """Say what is wrong with the prior-work record of one experiment directory."""
     record = directory / RECORD
     command = f"python3 tools/check_prior_art.py --query '<name of the source>' --markdown > {record.as_posix()}"
     if not record.is_file():
         return [f"{directory.as_posix()}: no {RECORD}. Search before the work and keep the report: {command}"]
-    text = record.read_text(encoding="utf-8")
-    status, limit, terms = STATUS.search(text), LIMIT.search(text), TERMS.search(text)
-    if not (status and limit and terms and CHECKED.search(text)):
+    summary = parse_prior_work_record(record)
+    if summary is None:
         return [f"{record.as_posix()}: not a report of tools/check_prior_art.py. Replace it: {command}"]
-    venue_rows = text.partition(VENUE_TABLE)[2].partition("\n\n")[0].splitlines()
-    if not venue_rows:
+    if not summary.venues and summary.malformed_rows == 0:
         return [f"{record.as_posix()}: missing or empty venue table. Replace it: {command}"]
-    problems = []
-    for row in venue_rows:
-        venue = VENUE_ROW.fullmatch(row)
-        if not venue:
-            problems.append(f"{record.as_posix()}: malformed row in the venue table. Replace it: {command}")
-        elif venue[2] != "ok":
-            problems.append(f"{record.as_posix()}: venue {venue[1]} reported {venue[2]}. Run it again: {command}")
-    if not problems and status[1] == "incomplete":
-        problems.append(f"{record.as_posix()}: a venue failed, so the search is incomplete. Run it again: {command}")
-    if int(limit[1]) < DEFAULT_LIMIT:
-        problems.append(f"{record.as_posix()}: kept {limit[1]} results per query and venue, fewer than the default "
-                        f"{DEFAULT_LIMIT}; a cut list hides prior work. Run it again without --limit: {command}")
-    if not any(part.strip() for part in terms.groups()):
-        problems.append(f"{record.as_posix()}: the search had no terms. Search for the name of the source: {command}")
-    return problems
+    found = [
+        f"{record.as_posix()}: malformed row in the venue table. Replace it: {command}"
+        for _ in range(summary.malformed_rows)
+    ]
+    for venue_name, venue_status, _, _ in summary.venues:
+        if venue_status != "ok":
+            found.append(f"{record.as_posix()}: venue {venue_name} reported {venue_status}. Run it again: {command}")
+    if not found and summary.overall_status == "incomplete":
+        found.append(f"{record.as_posix()}: a venue failed, so the search is incomplete. Run it again: {command}")
+    present = summary.venue_statuses
+    for required in dict.fromkeys(required_venues):
+        if required not in present:
+            found.append(f"{record.as_posix()}: missing required venue {required}. Run it again: {command}")
+    if summary.limit < DEFAULT_LIMIT:
+        found.append(
+            f"{record.as_posix()}: kept {summary.limit} results per query and venue, fewer than the default "
+            f"{DEFAULT_LIMIT}; a cut list hides prior work. Run it again without --limit: {command}"
+        )
+    if not summary.terms_present:
+        found.append(f"{record.as_posix()}: the search had no terms. Search for the name of the source: {command}")
+    return found
 
 
 def question_problems(lean_file: Path) -> list[str]:
@@ -68,11 +132,12 @@ def question_problems(lean_file: Path) -> list[str]:
             if "search_keys" not in attributes]
 
 
-def problems(root: Path) -> list[str]:
+def problems(root: Path, *, required_venues: Collection[str] = ()) -> list[str]:
     found = []
     experiments = root / "experiments"
     for directory in sorted(p for p in experiments.iterdir() if p.is_dir()) if experiments.is_dir() else []:
-        found += record_problems(directory.relative_to(root)) if root == Path(".") else record_problems(directory)
+        target = directory.relative_to(root) if root == Path(".") else directory
+        found += record_problems(target, required_venues=required_venues)
     for lean_file in sorted((root / "TruthMines").rglob("*.lean")) if (root / "TruthMines").is_dir() else []:
         found += question_problems(lean_file)
     return found

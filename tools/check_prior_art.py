@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check external registries, code search, and literature APIs for prior work on a mathematical problem.
 
-Queries six public external surfaces before committing serious effort to a conjecture:
+Queries eight public external surfaces (ten venues) before committing serious effort to a conjecture:
 1. Upstream repository PRs, issues, and external proof/paper links in their comments
    (default: google-deepmind/formal-conjectures).
 2. GitHub-wide repository, code, and issue/PR search across declarations, terms, and constants.
@@ -9,6 +9,8 @@ Queries six public external surfaces before committing serious effort to a conje
 4. lefttosolve2/open-math-agents (exact proofs/<decl>.lean check and status_overrides.json).
 5. arXiv API (export.arxiv.org, with DataCite 10.48550 DOI registry fallback on HTTP 403/429).
 6. OpenAlex Works API (api.openalex.org) for published non-arXiv mathematics literature.
+7. Hexagon Math API (hexagonmath.org/api/v1/works) for AI-assisted and open-math preprints.
+8. Zenodo API (zenodo.org/api/records, with DataCite 10.5281 DOI registry fallback on HTTP 403/429).
 
 Zero hits means nothing matched the queried surfaces on the recorded date; it does not
 prove a result is new.
@@ -44,15 +46,39 @@ ARXIV_API_URL = "https://export.arxiv.org/api/query"
 DATACITE_API_URL = "https://api.datacite.org/dois"
 ARXIV_DOI_PREFIX = "10.48550"
 OPENALEX_API_URL = "https://api.openalex.org/works"
+HEXAGON_API_URL = "https://hexagonmath.org/api/v1/works"
+HEXAGON_SEARCH_MAX_BYTES = 45
+ZENODO_API_URL = "https://zenodo.org/api/records"
+ZENODO_DOI_PREFIX = "10.5281"
 GITHUB_API_BASE = "https://api.github.com"
+
+ALL_VENUES: tuple[str, ...] = (
+    "upstream_prs_issues",
+    "github_issues",
+    "github_repositories",
+    "github_code",
+    "palomar",
+    "lefttosolve",
+    "arxiv",
+    "openalex",
+    "hexagon",
+    "zenodo",
+)
 
 ARXIV_CACHE_TTL_SECONDS = 24 * 60 * 60
 ARXIV_REQUEST_DELAY_SECONDS = 3.0
 OPENALEX_CACHE_TTL_SECONDS = 24 * 60 * 60
+HEXAGON_CACHE_TTL_SECONDS = 24 * 60 * 60
+ZENODO_CACHE_TTL_SECONDS = 24 * 60 * 60
+ZENODO_REQUEST_DELAY_SECONDS = 2.0
 LEFTTOSOLVE_OVERRIDES_CACHE_TTL_SECONDS = 60 * 60
 
 ATOM_NS = {"atom": "http://www.w3.org/2005/Atom"}
 URL_RE = re.compile(r"https?://[^\s<>\"'\)\]]+")
+GITHUB_REPO_URL_RE = re.compile(
+    r"https?://(?:www\.)?github\.com/([^/\s?#\"'<>]+)/([^/\s?#\"'<>]+)",
+    re.IGNORECASE,
+)
 
 
 DEFAULT_LIMIT = 5
@@ -756,24 +782,100 @@ def _format_datacite_creator(creator: object) -> str:
     return str(creator.get("name") or "").strip()
 
 
-def _parse_datacite_arxiv(body: str, search_q: str, limit: int) -> list[PriorArtHit]:
+def _references_excluded_repo(text: str, excluded_repos: set[str]) -> bool:
+    if not text or not excluded_repos:
+        return False
+    for match in GITHUB_REPO_URL_RE.finditer(text):
+        owner = match.group(1).lower()
+        repo = match.group(2).rstrip(".,;:)").lower()
+        if repo.endswith(".git"):
+            repo = repo[:-4]
+        if f"{owner}/{repo}" in excluded_repos:
+            return True
+    return False
+
+
+def _normalize_doi(value: str) -> str:
+    cleaned = value.strip().lower()
+    for prefix in ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/", "http://dx.doi.org/", "doi:"):
+        if cleaned.startswith(prefix):
+            return cleaned[len(prefix):].strip()
+    return cleaned
+
+
+def _datacite_concept_key(attrs: dict[str, object], raw_id: str) -> str:
+    related = attrs.get("relatedIdentifiers")
+    if isinstance(related, list):
+        for entry in related:
+            if not isinstance(entry, dict):
+                continue
+            rel_type = str(entry.get("relationType") or "").strip().lower()
+            if rel_type == "isversionof":
+                rel_id = str(entry.get("relatedIdentifier") or entry.get("identifier") or "").strip()
+                if rel_id:
+                    return _normalize_doi(rel_id)
+    return _normalize_doi(raw_id)
+
+
+def _is_excluded_datacite_attrs(attrs: dict[str, object], excluded_repos: set[str]) -> bool:
+    attr_url = attrs.get("url")
+    if isinstance(attr_url, str) and _references_excluded_repo(attr_url, excluded_repos):
+        return True
+    related = attrs.get("relatedIdentifiers")
+    if isinstance(related, list):
+        for entry in related:
+            if isinstance(entry, dict):
+                candidate = str(entry.get("relatedIdentifier") or entry.get("identifier") or "")
+            elif isinstance(entry, str):
+                candidate = entry
+            else:
+                continue
+            if _references_excluded_repo(candidate, excluded_repos):
+                return True
+    return False
+
+
+def _parse_datacite_hits(
+    body: str,
+    search_q: str,
+    limit: int,
+    *,
+    venue: str,
+    doi_prefix: str,
+    excluded_repos: set[str] | None = None,
+) -> list[PriorArtHit]:
     data = json.loads(body)
     if not isinstance(data, dict):
         raise ValueError("DataCite response must be a JSON object")
     items = data.get("data")
-    if not isinstance(items, list):
+    if not isinstance(items, list) or limit <= 0:
         return []
-    arxiv_doi_prefix = f"{ARXIV_DOI_PREFIX}/arxiv."
+    norm_excluded = {r.strip().lower() for r in (excluded_repos or set()) if r.strip()}
+    arxiv_doi_prefix = f"{doi_prefix.lower()}/arxiv."
     hits: list[PriorArtHit] = []
     seen_urls: set[str] = set()
-    for item in items[:limit]:
+    seen_concepts: set[str] = set()
+    for item in items:
+        if len(hits) >= limit:
+            break
         if not isinstance(item, dict):
             continue
         attrs = item.get("attributes")
         if not isinstance(attrs, dict):
             attrs = {}
+        if norm_excluded and _is_excluded_datacite_attrs(attrs, norm_excluded):
+            continue
         raw_id = str(item.get("id") or attrs.get("doi") or "").strip()
-        if raw_id.lower().startswith(arxiv_doi_prefix) and len(raw_id) > len(arxiv_doi_prefix):
+        concept_key = ""
+        if venue == "zenodo":
+            concept_key = _datacite_concept_key(attrs, raw_id)
+            if concept_key and concept_key in seen_concepts:
+                continue
+            if raw_id:
+                entry_url = raw_id if raw_id.startswith(("http://", "https://")) else f"https://doi.org/{raw_id}"
+            else:
+                entry_url = str(attrs.get("url") or "").strip()
+        elif venue == "arxiv" and raw_id.lower().startswith(arxiv_doi_prefix) and len(raw_id) > len(arxiv_doi_prefix):
             entry_url = f"https://arxiv.org/abs/{raw_id[len(arxiv_doi_prefix):]}"
         else:
             attr_url = str(attrs.get("url") or "").strip()
@@ -781,6 +883,8 @@ def _parse_datacite_arxiv(body: str, search_q: str, limit: int) -> list[PriorArt
         if not entry_url or entry_url in seen_urls:
             continue
         seen_urls.add(entry_url)
+        if concept_key:
+            seen_concepts.add(concept_key)
         title = ""
         raw_titles = attrs.get("titles")
         if isinstance(raw_titles, list):
@@ -800,7 +904,7 @@ def _parse_datacite_arxiv(body: str, search_q: str, limit: int) -> list[PriorArt
         )
         hits.append(
             PriorArtHit(
-                venue="arxiv",
+                venue=venue,
                 query=search_q,
                 title=title,
                 url=entry_url,
@@ -811,10 +915,15 @@ def _parse_datacite_arxiv(body: str, search_q: str, limit: int) -> list[PriorArt
     return hits
 
 
-def _read_cached_arxiv_hits(
-    cache_dir: Path | None, cache_key: str, search_q: str
+def _read_cached_hits(
+    cache_dir: Path | None,
+    bucket: str,
+    venue: str,
+    ttl_seconds: int,
+    cache_key: str,
+    search_q: str,
 ) -> list[PriorArtHit] | None:
-    raw = _cache_read(cache_dir, "arxiv", cache_key, ARXIV_CACHE_TTL_SECONDS)
+    raw = _cache_read(cache_dir, bucket, cache_key, ttl_seconds)
     if raw is None:
         return None
     try:
@@ -833,7 +942,7 @@ def _read_cached_arxiv_hits(
         date_val = item.get("date")
         hits.append(
             PriorArtHit(
-                venue="arxiv",
+                venue=venue,
                 query=search_q,
                 title=str(item.get("title") or "").strip(),
                 url=url,
@@ -844,8 +953,12 @@ def _read_cached_arxiv_hits(
     return hits
 
 
-def _write_cached_arxiv_hits(
-    cache_dir: Path | None, cache_key: str, source: str, hits: list[PriorArtHit]
+def _write_cached_hits(
+    cache_dir: Path | None,
+    bucket: str,
+    cache_key: str,
+    source: str,
+    hits: list[PriorArtHit],
 ) -> None:
     if cache_dir is None:
         return
@@ -856,7 +969,7 @@ def _write_cached_arxiv_hits(
             for h in hits
         ],
     }
-    _cache_write(cache_dir, "arxiv", cache_key, json.dumps(payload, ensure_ascii=False))
+    _cache_write(cache_dir, bucket, cache_key, json.dumps(payload, ensure_ascii=False))
 
 
 def _check_arxiv(
@@ -884,7 +997,9 @@ def _check_arxiv(
         queries_run.append(search_q)
         cache_key = f"{limit}:{search_q}"
 
-        term_hits = _read_cached_arxiv_hits(cache_dir, cache_key, search_q)
+        term_hits = _read_cached_hits(
+            cache_dir, "arxiv", "arxiv", ARXIV_CACHE_TTL_SECONDS, cache_key, search_q
+        )
         if term_hits is None:
             arxiv_block_status: int | None = None
             if not arxiv_blocked:
@@ -906,7 +1021,7 @@ def _check_arxiv(
                     except ET.ParseError as exc:
                         errors.append(f"XML parse error for {search_q}: {exc}")
                         continue
-                    _write_cached_arxiv_hits(cache_dir, cache_key, "arxiv", term_hits)
+                    _write_cached_hits(cache_dir, "arxiv", cache_key, "arxiv", term_hits)
                 elif resp.status in (403, 429):
                     arxiv_blocked = True
                     arxiv_block_status = resp.status
@@ -930,11 +1045,17 @@ def _check_arxiv(
                     errors.append(f"{error_prefix}DataCite fallback {_format_http_error(dc_resp.status, search_q)}")
                     continue
                 try:
-                    term_hits = _parse_datacite_arxiv(dc_resp.body, search_q, limit)
+                    term_hits = _parse_datacite_hits(
+                        dc_resp.body,
+                        search_q,
+                        limit,
+                        venue="arxiv",
+                        doi_prefix=ARXIV_DOI_PREFIX,
+                    )
                 except (json.JSONDecodeError, ValueError) as exc:
                     errors.append(f"{error_prefix}DataCite JSON parse error for {search_q}: {exc}")
                     continue
-                _write_cached_arxiv_hits(cache_dir, cache_key, "datacite", term_hits)
+                _write_cached_hits(cache_dir, "arxiv", cache_key, "datacite", term_hits)
 
         for hit in term_hits:
             if hit.url not in hits_by_url:
@@ -1031,6 +1152,336 @@ def _check_openalex(
     return VenueResult(venue="openalex", status="ok", queries_run=tuple(queries_run), hits=hits)
 
 
+def _clean_hexagon_term(term: str) -> str:
+    cleaned = term.replace('"', "").strip()
+    if not cleaned:
+        return ""
+    return cleaned.encode("utf-8")[:HEXAGON_SEARCH_MAX_BYTES].decode("utf-8", errors="ignore").rstrip()
+
+
+def _check_hexagon(
+    terms: list[str],
+    *,
+    limit: int,
+    timeout: int,
+    transport: Transport,
+    cache_dir: Path | None = None,
+) -> VenueResult:
+    if not terms:
+        return VenueResult(venue="hexagon", status="skipped", queries_run=(), hits=())
+    search_terms = _dedupe_preserve([_clean_hexagon_term(t) for t in terms])
+    if not search_terms:
+        return VenueResult(venue="hexagon", status="skipped", queries_run=(), hits=())
+    headers = {"Accept": "application/json", "User-Agent": "truth-mines-prior-art-checker"}
+    queries_run: list[str] = []
+    hits_by_url: dict[str, PriorArtHit] = {}
+    errors: list[str] = []
+
+    for search_term in search_terms:
+        queries_run.append(search_term)
+        cache_key = f"{limit}:{search_term}"
+        data: dict[str, object] | None = None
+        cached_body = _cache_read(cache_dir, "hexagon", cache_key, HEXAGON_CACHE_TTL_SECONDS)
+        if cached_body is not None:
+            try:
+                parsed = json.loads(cached_body)
+                if isinstance(parsed, dict):
+                    data = parsed
+            except json.JSONDecodeError:
+                data = None
+
+        if data is None:
+            url = f"{HEXAGON_API_URL}?q={quote_plus(search_term)}&limit={limit}"
+            try:
+                resp = transport("GET", url, headers, timeout)
+            except RuntimeError as exc:
+                errors.append(str(exc))
+                continue
+            if resp.status != 200:
+                errors.append(_format_http_error(resp.status, search_term))
+                continue
+            try:
+                parsed = json.loads(resp.body)
+                if not isinstance(parsed, dict):
+                    raise ValueError("Hexagon response must be a JSON object")
+            except (json.JSONDecodeError, ValueError) as exc:
+                errors.append(f"JSON parse error for {search_term}: {exc}")
+                continue
+            data = parsed
+            _cache_write(cache_dir, "hexagon", cache_key, resp.body)
+
+        raw_works = data.get("works")
+        works = raw_works if isinstance(raw_works, list) else []
+        for work in works[:limit]:
+            if not isinstance(work, dict):
+                continue
+            identifier = str(work.get("identifier") or work.get("id") or "").strip()
+            links = work.get("links")
+            record_url = str(links.get("record") or "").strip() if isinstance(links, dict) else ""
+            work_url = record_url or (f"https://hexagonmath.org/abs/{identifier}" if identifier else "")
+            if not work_url or work_url in hits_by_url:
+                continue
+            raw_title = " ".join(str(work.get("title") or "").split())
+            title = raw_title or identifier or work_url
+            raw_date = str(work.get("publishedAt") or work.get("createdAt") or "").strip()
+            published = raw_date[:10] or None
+            raw_authors = work.get("authors")
+            authors: list[str] = []
+            if isinstance(raw_authors, list):
+                for author in raw_authors:
+                    name = str(author.get("name") or "").strip() if isinstance(author, dict) else str(author or "").strip()
+                    if name:
+                        authors.append(name)
+                    if len(authors) >= 3:
+                        break
+            raw_subject = work.get("subject")
+            if isinstance(raw_subject, list):
+                subject = ", ".join(str(s).strip() for s in raw_subject if str(s).strip())
+            else:
+                subject = str(raw_subject or "").strip()
+            parts = [", ".join(authors)]
+            if subject:
+                parts.append(subject)
+            summary = " · ".join(p for p in parts if p)
+            hits_by_url[work_url] = PriorArtHit(
+                venue="hexagon",
+                query=search_term,
+                title=title,
+                url=work_url,
+                date=published,
+                summary=summary,
+            )
+
+    hits = tuple(hits_by_url.values())
+    if errors:
+        return VenueResult(
+            venue="hexagon",
+            status="error",
+            queries_run=tuple(queries_run),
+            hits=hits,
+            error="; ".join(errors),
+        )
+    return VenueResult(venue="hexagon", status="ok", queries_run=tuple(queries_run), hits=hits)
+
+
+def _is_excluded_zenodo_record(record: dict[str, object], excluded_repos: set[str]) -> bool:
+    if not excluded_repos:
+        return False
+    excluded = {r.strip().lower() for r in excluded_repos if r.strip()}
+    if not excluded:
+        return False
+    candidates: list[str] = []
+    doi_url = record.get("doi_url")
+    if isinstance(doi_url, str):
+        candidates.append(doi_url)
+    links = record.get("links")
+    if isinstance(links, dict):
+        for val in links.values():
+            if isinstance(val, str):
+                candidates.append(val)
+    metadata = record.get("metadata")
+    if isinstance(metadata, dict):
+        related = metadata.get("related_identifiers")
+        if isinstance(related, list):
+            for entry in related:
+                if isinstance(entry, dict):
+                    ident = entry.get("identifier") or entry.get("url")
+                    if isinstance(ident, str):
+                        candidates.append(ident)
+                elif isinstance(entry, str):
+                    candidates.append(entry)
+    return any(_references_excluded_repo(text, excluded) for text in candidates)
+
+
+def _parse_zenodo_records(
+    body: str,
+    search_q: str,
+    limit: int,
+    *,
+    excluded_repos: set[str],
+) -> list[PriorArtHit]:
+    data = json.loads(body)
+    if not isinstance(data, dict):
+        raise ValueError("Zenodo response must be a JSON object")
+    if limit <= 0:
+        return []
+    hits_obj = data.get("hits")
+    if hits_obj is None:
+        records: list[object] = []
+    elif isinstance(hits_obj, dict):
+        raw_hits = hits_obj.get("hits")
+        records = raw_hits if isinstance(raw_hits, list) else []
+    elif isinstance(hits_obj, list):
+        records = hits_obj
+    else:
+        raise ValueError("Zenodo hits field must be an object or list")
+
+    norm_excluded = {r.strip().lower() for r in excluded_repos if r.strip()}
+    hits: list[PriorArtHit] = []
+    seen_urls: set[str] = set()
+    seen_concepts: set[str] = set()
+    for record in records:
+        if len(hits) >= limit:
+            break
+        if not isinstance(record, dict):
+            continue
+        if norm_excluded and _is_excluded_zenodo_record(record, norm_excluded):
+            continue
+        concept_key = str(
+            record.get("conceptrecid") or record.get("conceptdoi") or record.get("id") or ""
+        ).strip().lower()
+        if concept_key and concept_key in seen_concepts:
+            continue
+        metadata = record.get("metadata") if isinstance(record.get("metadata"), dict) else {}
+        doi = str(record.get("doi") or metadata.get("doi") or "").strip()
+        doi_url = str(record.get("doi_url") or "").strip()
+        links = record.get("links") if isinstance(record.get("links"), dict) else {}
+        self_html = str(links.get("self_html") or "").strip()
+        html_url = str(links.get("html") or "").strip()
+        rec_id = str(record.get("id") or "").strip()
+        record_url = (
+            doi_url
+            or (f"https://doi.org/{doi}" if doi else "")
+            or self_html
+            or html_url
+            or (f"https://zenodo.org/records/{rec_id}" if rec_id else "")
+        )
+        if not record_url or record_url in seen_urls:
+            continue
+        seen_urls.add(record_url)
+        if concept_key:
+            seen_concepts.add(concept_key)
+        raw_title = " ".join(str(metadata.get("title") or record.get("title") or "").split())
+        title = raw_title or doi or rec_id or record_url
+        raw_date = str(metadata.get("publication_date") or record.get("created") or "").strip()
+        published = raw_date[:10] or None
+        raw_creators = metadata.get("creators")
+        authors: list[str] = []
+        if isinstance(raw_creators, list):
+            for creator in raw_creators:
+                name = str(creator.get("name") or "").strip() if isinstance(creator, dict) else str(creator or "").strip()
+                if name:
+                    authors.append(name)
+                if len(authors) >= 3:
+                    break
+        hits.append(
+            PriorArtHit(
+                venue="zenodo",
+                query=search_q,
+                title=title,
+                url=record_url,
+                date=published,
+                summary=", ".join(authors),
+            )
+        )
+    return hits
+
+
+def _check_zenodo(
+    terms: list[str],
+    *,
+    excluded_repos: set[str],
+    limit: int,
+    timeout: int,
+    transport: Transport,
+    cache_dir: Path | None = None,
+    delay_seconds: float = ZENODO_REQUEST_DELAY_SECONDS,
+    sleep: Callable[[float], None] = time.sleep,
+) -> VenueResult:
+    if not terms:
+        return VenueResult(venue="zenodo", status="skipped", queries_run=(), hits=())
+    headers = {"Accept": "application/json", "User-Agent": "truth-mines-prior-art-checker"}
+    norm_excluded = {r.strip().lower() for r in excluded_repos if r.strip()}
+    excluded_key = ",".join(sorted(norm_excluded))
+    fetch_size = max(limit * 2, 10)
+    queries_run: list[str] = []
+    hits_by_url: dict[str, PriorArtHit] = {}
+    errors: list[str] = []
+    made_zenodo_request = False
+    zenodo_blocked = False
+    zenodo_block_status: int | None = None
+
+    for term in terms:
+        escaped = term.replace("\\", "\\\\").replace('"', '\\"')
+        search_q = f'"{escaped}"' if any(ch.isspace() for ch in term) else escaped
+        queries_run.append(search_q)
+        cache_key = f"{limit}:{excluded_key}:{search_q}"
+
+        term_hits = _read_cached_hits(
+            cache_dir, "zenodo", "zenodo", ZENODO_CACHE_TTL_SECONDS, cache_key, search_q
+        )
+        if term_hits is None:
+            if not zenodo_blocked:
+                if made_zenodo_request and delay_seconds > 0:
+                    sleep(delay_seconds)
+                made_zenodo_request = True
+                url = f"{ZENODO_API_URL}?q={quote_plus(search_q)}&sort=mostrecent&size={fetch_size}"
+                try:
+                    resp = transport("GET", url, headers, timeout)
+                except RuntimeError as exc:
+                    errors.append(str(exc))
+                    continue
+                if resp.status == 200:
+                    try:
+                        term_hits = _parse_zenodo_records(
+                            resp.body, search_q, limit, excluded_repos=norm_excluded
+                        )
+                    except (json.JSONDecodeError, ValueError) as exc:
+                        errors.append(f"JSON parse error for {search_q}: {exc}")
+                        continue
+                    _write_cached_hits(cache_dir, "zenodo", cache_key, "zenodo", term_hits)
+                elif resp.status in (403, 429):
+                    zenodo_blocked = True
+                    zenodo_block_status = resp.status
+                else:
+                    errors.append(_format_http_error(resp.status, search_q))
+                    continue
+
+            if term_hits is None:
+                dc_query = _datacite_query(term)
+                dc_url = (
+                    f"{DATACITE_API_URL}?prefix={ZENODO_DOI_PREFIX}"
+                    f"&query={quote_plus(dc_query)}&page%5Bsize%5D={fetch_size}&sort=-created"
+                )
+                error_prefix = f"Zenodo HTTP {zenodo_block_status}; " if zenodo_block_status is not None else ""
+                try:
+                    dc_resp = transport("GET", dc_url, headers, timeout)
+                except RuntimeError as exc:
+                    errors.append(f"{error_prefix}DataCite fallback: {exc}")
+                    continue
+                if dc_resp.status != 200:
+                    errors.append(f"{error_prefix}DataCite fallback {_format_http_error(dc_resp.status, search_q)}")
+                    continue
+                try:
+                    term_hits = _parse_datacite_hits(
+                        dc_resp.body,
+                        search_q,
+                        limit,
+                        venue="zenodo",
+                        doi_prefix=ZENODO_DOI_PREFIX,
+                        excluded_repos=norm_excluded,
+                    )
+                except (json.JSONDecodeError, ValueError) as exc:
+                    errors.append(f"{error_prefix}DataCite JSON parse error for {search_q}: {exc}")
+                    continue
+                _write_cached_hits(cache_dir, "zenodo", cache_key, "datacite", term_hits)
+
+        for hit in term_hits:
+            if hit.url not in hits_by_url:
+                hits_by_url[hit.url] = hit
+
+    hits = tuple(hits_by_url.values())
+    if errors:
+        return VenueResult(
+            venue="zenodo",
+            status="error",
+            queries_run=tuple(queries_run),
+            hits=hits,
+            error="; ".join(errors),
+        )
+    return VenueResult(venue="zenodo", status="ok", queries_run=tuple(queries_run), hits=hits)
+
+
 def run_prior_art_check(
     *,
     queries: list[str] | None = None,
@@ -1044,9 +1495,12 @@ def run_prior_art_check(
     timeout: int = 20,
     include_arxiv: bool = True,
     include_openalex: bool = True,
+    include_hexagon: bool = True,
+    include_zenodo: bool = True,
     use_cache: bool | None = None,
     cache_dir: Path | None = None,
     arxiv_delay: float | None = None,
+    zenodo_delay: float | None = None,
     sleep: Callable[[float], None] = time.sleep,
     transport: Transport = default_transport,
     git_reader: GitReader | None = None,
@@ -1066,6 +1520,11 @@ def run_prior_art_check(
         (ARXIV_REQUEST_DELAY_SECONDS if transport is default_transport else 0.0)
         if arxiv_delay is None
         else arxiv_delay
+    )
+    effective_zenodo_delay = (
+        (ZENODO_REQUEST_DELAY_SECONDS if transport is default_transport else 0.0)
+        if zenodo_delay is None
+        else zenodo_delay
     )
     if git_reader is None and transport is default_transport:
         git_reader = default_git_reader
@@ -1151,6 +1610,29 @@ def run_prior_art_check(
                 cache_dir=active_cache_dir,
             )
         )
+    if include_hexagon:
+        venues.append(
+            _check_hexagon(
+                arxiv_terms,
+                limit=limit,
+                timeout=timeout,
+                transport=transport,
+                cache_dir=active_cache_dir,
+            )
+        )
+    if include_zenodo:
+        venues.append(
+            _check_zenodo(
+                arxiv_terms,
+                excluded_repos=excluded_set,
+                limit=limit,
+                timeout=timeout,
+                transport=transport,
+                cache_dir=active_cache_dir,
+                delay_seconds=effective_zenodo_delay,
+                sleep=sleep,
+            )
+        )
 
     total_hits = sum(len(v.hits) for v in venues)
     any_incomplete = any(v.status != "ok" for v in venues)
@@ -1209,13 +1691,15 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--decl", action="append", default=[], help="Formal declaration name, e.g. OeisA251758.conjecture (repeatable).")
     parser.add_argument("--constant", action="append", default=[], help="Distinctive constant or witness, e.g. 35336848261 (repeatable).")
     parser.add_argument("--upstream-repo", default=DEFAULT_UPSTREAM_REPO, help=f"Upstream repo for PR/issue lookup (default: {DEFAULT_UPSTREAM_REPO}).")
-    parser.add_argument("--exclude-repo", action="append", default=[], help="Repository owner/name to exclude from GitHub-wide hits (repeatable).")
+    parser.add_argument("--exclude-repo", action="append", default=[], help="Repository owner/name to exclude from GitHub-wide and Zenodo hits (repeatable).")
     parser.add_argument("--limit", type=int, default=DEFAULT_LIMIT,
                         help=f"Max results to keep per query per venue (default: {DEFAULT_LIMIT}).")
     parser.add_argument("--timeout", type=int, default=20, help="Per-request HTTP timeout in seconds (default: 20).")
     parser.add_argument("--skip-arxiv", action="store_true", help="Skip arXiv API query.")
     parser.add_argument("--skip-openalex", action="store_true", help="Skip OpenAlex Works API query.")
-    parser.add_argument("--no-cache", action="store_true", help="Bypass the local cache for arXiv, OpenAlex, and lefttosolve.")
+    parser.add_argument("--skip-hexagon", action="store_true", help="Skip Hexagon Math API query.")
+    parser.add_argument("--skip-zenodo", action="store_true", help="Skip Zenodo API query.")
+    parser.add_argument("--no-cache", action="store_true", help="Bypass the local cache for arXiv, OpenAlex, Hexagon, Zenodo, and lefttosolve.")
     parser.add_argument("--json", action="store_true", help="Print JSON output.")
     parser.add_argument("--markdown", action="store_true", help="Print a Markdown Prior-art check section.")
     parser.add_argument("--fail-on-hits", action="store_true", help="Exit with code 1 when any external hit is found.")
@@ -1248,6 +1732,8 @@ def main(argv: list[str] | None = None) -> int:
         timeout=args.timeout,
         include_arxiv=not args.skip_arxiv,
         include_openalex=not args.skip_openalex,
+        include_hexagon=not args.skip_hexagon,
+        include_zenodo=not args.skip_zenodo,
         use_cache=False if args.no_cache else None,
     )
 

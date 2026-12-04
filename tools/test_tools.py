@@ -1683,6 +1683,64 @@ class CheckPriorArtTests(unittest.TestCase):
                         }
                     ),
                 )
+            if "hexagonmath.org" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "works": [
+                                {
+                                    "identifier": "hex.2611.00042",
+                                    "title": "Hexagon Preprint on A251758",
+                                    "publishedAt": "2026-11-29 10:15:00",
+                                    "authors": [{"name": "H. Author"}],
+                                    "subject": "math.NT",
+                                    "links": {"record": "https://hexagonmath.org/abs/hex.2611.00042"},
+                                }
+                            ]
+                        }
+                    ),
+                )
+            if "zenodo.org/api/records" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "hits": {
+                                "hits": [
+                                    {
+                                        "id": 9001,
+                                        "conceptrecid": "9000",
+                                        "doi": "10.5281/zenodo.9001",
+                                        "doi_url": "https://doi.org/10.5281/zenodo.9001",
+                                        "metadata": {
+                                            "title": "Self Zenodo Snapshot",
+                                            "publication_date": "2026-11-30",
+                                            "creators": [{"name": "Self Author"}],
+                                            "related_identifiers": [
+                                                {
+                                                    "identifier": "https://github.com/self-org/self-repo/tree/v1",
+                                                    "relation": "isSupplementTo",
+                                                }
+                                            ],
+                                        },
+                                    },
+                                    {
+                                        "id": 9002,
+                                        "conceptrecid": "9002",
+                                        "doi": "10.5281/zenodo.9002",
+                                        "doi_url": "https://doi.org/10.5281/zenodo.9002",
+                                        "metadata": {
+                                            "title": "External Zenodo Record",
+                                            "publication_date": "2026-11-28",
+                                            "creators": [{"name": "Z. Author"}],
+                                        },
+                                    },
+                                ]
+                            }
+                        }
+                    ),
+                )
             return prior_art.HttpResponse(404, "")
 
         report = prior_art.run_prior_art_check(
@@ -1695,8 +1753,10 @@ class CheckPriorArtTests(unittest.TestCase):
             checked_at="2026-11-30T14:00:00Z",
         )
         self.assertEqual(report.status, "hits_found")
+        self.assertEqual(tuple(v.venue for v in report.venues), prior_art.ALL_VENUES)
         by_venue = {v.venue: v for v in report.venues}
-        self.assertEqual(by_venue["upstream_prs_issues"].status, "ok")
+        for venue_name in prior_art.ALL_VENUES:
+            self.assertEqual(by_venue[venue_name].status, "ok")
         self.assertEqual(len(by_venue["upstream_prs_issues"].hits), 1)
         self.assertEqual(
             by_venue["upstream_prs_issues"].hits[0].url,
@@ -1710,6 +1770,10 @@ class CheckPriorArtTests(unittest.TestCase):
         self.assertEqual(len(by_venue["arxiv"].hits), 1)
         self.assertEqual(len(by_venue["openalex"].hits), 1)
         self.assertEqual(by_venue["openalex"].hits[0].url, "https://doi.org/10.1234/example")
+        self.assertEqual(len(by_venue["hexagon"].hits), 1)
+        self.assertEqual(by_venue["hexagon"].hits[0].url, "https://hexagonmath.org/abs/hex.2611.00042")
+        self.assertEqual(len(by_venue["zenodo"].hits), 1)
+        self.assertEqual(by_venue["zenodo"].hits[0].url, "https://doi.org/10.5281/zenodo.9002")
 
         md = prior_art.format_markdown(report)
         self.assertIn("## Prior-art check", md)
@@ -2353,6 +2417,667 @@ class CheckPriorArtTests(unittest.TestCase):
             self.assertEqual(sum(1 for u in calls if "api.datacite.org" in u), 2)
             # Failures must not be cached.
             self.assertFalse((cache_dir / "arxiv").exists() and list((cache_dir / "arxiv").glob("*.json")))
+
+    def test_hexagon_cleans_truncates_utf8_parses_hits_caches_and_fails_closed(self) -> None:
+        hexagon_queries: list[str] = []
+        long_utf8 = "a" * 44 + "é" + " trailing"
+        long_ascii_space = "b" * 44 + " extra words beyond byte cap"
+
+        def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "hexagonmath.org/api/v1/works" in url:
+                qs = parse_qs(urlsplit(url).query)
+                q = qs["q"][0]
+                hexagon_queries.append(q)
+                self.assertEqual(qs.get("limit"), ["2"])
+                self.assertLessEqual(len(q.encode("utf-8")), prior_art.HEXAGON_SEARCH_MAX_BYTES)
+                if q == "Ramsey number":
+                    return prior_art.HttpResponse(
+                        200,
+                        json.dumps(
+                            {
+                                "works": [
+                                    {
+                                        "identifier": "hex.2026.001",
+                                        "title": "  Ramsey   bounds\nin graphs ",
+                                        "publishedAt": "2026-11-30 13:15:42",
+                                        "authors": [
+                                            {"name": "Ada Lovelace"},
+                                            "Paul Erdos",
+                                            {"name": "Fan Chung"},
+                                            {"name": "Fourth Author"},
+                                        ],
+                                        "subject": "math.CO",
+                                        "links": {"record": "https://hexagonmath.org/abs/hex.2026.001"},
+                                    },
+                                    {
+                                        "id": "hex.2026.002",
+                                        "title": "   ",
+                                        "createdAt": "2026-11-05T17:20:31.272Z",
+                                        "authors": [{"name": "Solo Author"}],
+                                    },
+                                    {
+                                        "identifier": "hex.2026.003",
+                                        "title": "Should be truncated by limit",
+                                        "createdAt": "2026-11-01T00:00:00Z",
+                                    },
+                                ]
+                            }
+                        ),
+                    )
+                return prior_art.HttpResponse(200, json.dumps({"works": []}))
+            if method == "HEAD":
+                return prior_art.HttpResponse(404, "")
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": []}))
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_dir = pathlib.Path(tmpdir)
+            report = prior_art.run_prior_art_check(
+                queries=['  "Ramsey number"  ', ' "" ', long_utf8, long_ascii_space],
+                limit=2,
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                transport=transport,
+                checked_at="2026-12-04T09:00:00Z",
+            )
+            hexagon = next(v for v in report.venues if v.venue == "hexagon")
+            self.assertEqual(hexagon.status, "ok")
+            self.assertEqual(hexagon_queries, ["Ramsey number", "a" * 44, "b" * 44])
+            self.assertEqual(
+                [(h.url, h.title, h.date, h.summary) for h in hexagon.hits],
+                [
+                    (
+                        "https://hexagonmath.org/abs/hex.2026.001",
+                        "Ramsey bounds in graphs",
+                        "2026-11-30",
+                        "Ada Lovelace, Paul Erdos, Fan Chung · math.CO",
+                    ),
+                    (
+                        "https://hexagonmath.org/abs/hex.2026.002",
+                        "hex.2026.002",
+                        "2026-11-05",
+                        "Solo Author",
+                    ),
+                ],
+            )
+
+            hexagon_queries.clear()
+            cached = prior_art.run_prior_art_check(
+                queries=['"Ramsey number"'],
+                limit=2,
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                transport=transport,
+                checked_at="2026-12-04T09:05:00Z",
+            )
+            self.assertEqual(hexagon_queries, [])
+            self.assertEqual(len(next(v for v in cached.venues if v.venue == "hexagon").hits), 2)
+
+            expired = time.time() - prior_art.HEXAGON_CACHE_TTL_SECONDS - 10
+            for path in (cache_dir / "hexagon").glob("*.json"):
+                os.utime(path, (expired, expired))
+            prior_art.run_prior_art_check(
+                queries=["Ramsey number"],
+                limit=2,
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                transport=transport,
+                checked_at="2026-12-05T10:00:00Z",
+            )
+            self.assertEqual(hexagon_queries, ["Ramsey number"])
+
+            skipped_report = prior_art.run_prior_art_check(
+                queries=['  ""  '],
+                token="fake-token",
+                use_cache=False,
+                transport=transport,
+                checked_at="2026-12-04T09:06:00Z",
+            )
+            self.assertEqual(next(v for v in skipped_report.venues if v.venue == "hexagon").status, "skipped")
+
+        for label, bad_resp in (
+            ("http_503", prior_art.HttpResponse(503, "internal leak 203.0.113.77")),
+            ("bad_json", prior_art.HttpResponse(200, "not-json 203.0.113.77")),
+            ("non_dict_json", prior_art.HttpResponse(200, '["unexpected list"]')),
+        ):
+            with self.subTest(case=label):
+                def failing_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+                    if "hexagonmath.org" in url:
+                        return bad_resp
+                    return transport(method, url, headers, timeout)
+
+                with tempfile.TemporaryDirectory() as err_tmp:
+                    err_cache = pathlib.Path(err_tmp)
+                    err_report = prior_art.run_prior_art_check(
+                        queries=["Ramsey number"],
+                        token="fake-token",
+                        use_cache=True,
+                        cache_dir=err_cache,
+                        transport=failing_transport,
+                        checked_at="2026-12-04T09:10:00Z",
+                    )
+                    self.assertEqual(err_report.status, "incomplete")
+                    hex_err = next(v for v in err_report.venues if v.venue == "hexagon")
+                    self.assertEqual(hex_err.status, "error")
+                    self.assertIsNotNone(hex_err.error)
+                    assert hex_err.error is not None
+                    self.assertNotIn("203.0.113.77", hex_err.error)
+                    self.assertFalse((err_cache / "hexagon").exists() and list((err_cache / "hexagon").glob("*.json")))
+
+    def test_zenodo_excludes_self_repos_dedupes_concepts_delays_and_caches(self) -> None:
+        zenodo_requests: list[dict[str, list[str]]] = []
+        sleeps: list[float] = []
+
+        def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "zenodo.org/api/records" in url:
+                qs = parse_qs(urlsplit(url).query)
+                zenodo_requests.append(qs)
+                self.assertEqual(qs.get("sort"), ["mostrecent"])
+                self.assertEqual(qs.get("size"), ["10"])
+                q = qs["q"][0]
+                if q == '"ramsey gap"':
+                    return prior_art.HttpResponse(
+                        200,
+                        json.dumps(
+                            {
+                                "hits": {
+                                    "hits": [
+                                        {
+                                            "id": 1001,
+                                            "conceptrecid": "1000",
+                                            "doi": "10.5281/zenodo.1001",
+                                            "doi_url": "https://doi.org/10.5281/zenodo.1001",
+                                            "metadata": {
+                                                "title": "Excluded via related_identifiers",
+                                                "publication_date": "2026-11-30",
+                                                "related_identifiers": [
+                                                    {"identifier": "https://github.com/Own-Org/Own-Repo/tree/v1.0"}
+                                                ],
+                                            },
+                                        },
+                                        {
+                                            "id": 1002,
+                                            "conceptrecid": "1002",
+                                            "doi": "10.5281/zenodo.1002",
+                                            "links": {"html": "https://github.com/own-org/own-repo.git"},
+                                            "metadata": {"title": "Excluded via links"},
+                                        },
+                                        {
+                                            "id": 1003,
+                                            "conceptrecid": "1003",
+                                            "doi_url": "https://github.com/OWN-ORG/OWN-REPO",
+                                            "metadata": {"title": "Excluded via doi_url"},
+                                        },
+                                        {
+                                            "id": 2002,
+                                            "conceptrecid": "2000",
+                                            "doi": "10.5281/zenodo.2002",
+                                            "doi_url": "https://doi.org/10.5281/zenodo.2002",
+                                            "metadata": {
+                                                "title": "Newest Version Kept",
+                                                "publication_date": "2026-11-29",
+                                                "creators": [
+                                                    {"name": "First, A."},
+                                                    {"name": "Second, B."},
+                                                    {"name": "Third, C."},
+                                                    {"name": "Fourth, D."},
+                                                ],
+                                                "related_identifiers": [
+                                                    {"identifier": "https://github.com/own-org/own-repo-extra/tree/v2"}
+                                                ],
+                                            },
+                                        },
+                                        {
+                                            "id": 2001,
+                                            "conceptrecid": "2000",
+                                            "doi": "10.5281/zenodo.2001",
+                                            "doi_url": "https://doi.org/10.5281/zenodo.2001",
+                                            "metadata": {
+                                                "title": "Older Version Same Concept",
+                                                "publication_date": "2026-11-20",
+                                            },
+                                        },
+                                        {
+                                            "id": 3001,
+                                            "conceptdoi": "10.5281/zenodo.3000",
+                                            "doi": "10.5281/zenodo.3001",
+                                            "created": "2026-11-25T08:00:00+00:00",
+                                            "metadata": {"title": "DOI Fallback URL"},
+                                        },
+                                        {
+                                            "id": 4001,
+                                            "links": {"self_html": "https://zenodo.org/records/4001"},
+                                            "created": "2026-11-24T08:00:00+00:00",
+                                            "metadata": {"title": "Self HTML Fallback"},
+                                        },
+                                        {
+                                            "id": 5001,
+                                            "links": {"html": "https://zenodo.org/record/5001"},
+                                            "metadata": {"title": "Beyond Limit"},
+                                        },
+                                    ]
+                                }
+                            }
+                        ),
+                    )
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "hits": {
+                                "hits": [
+                                    {
+                                        "id": 6001,
+                                        "links": {"html": "https://zenodo.org/record/6001"},
+                                        "metadata": {"title": "HTML Fallback URL"},
+                                    },
+                                    {
+                                        "id": 6002,
+                                        "metadata": {"title": "ID Fallback URL"},
+                                    },
+                                ]
+                            }
+                        }
+                    ),
+                )
+            if method == "HEAD":
+                return prior_art.HttpResponse(404, "")
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": []}))
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_dir = pathlib.Path(tmpdir)
+            first = prior_art.run_prior_art_check(
+                queries=["ramsey gap", 'single"quote'],
+                excluded_repos=["own-org/own-repo"],
+                limit=3,
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                zenodo_delay=prior_art.ZENODO_REQUEST_DELAY_SECONDS,
+                sleep=sleeps.append,
+                transport=transport,
+                checked_at="2026-12-04T09:20:00Z",
+            )
+            zenodo = next(v for v in first.venues if v.venue == "zenodo")
+            self.assertEqual(zenodo.status, "ok")
+            self.assertEqual([r["q"][0] for r in zenodo_requests], ['"ramsey gap"', 'single\\"quote'])
+            self.assertEqual(sleeps, [prior_art.ZENODO_REQUEST_DELAY_SECONDS])
+            self.assertEqual(
+                [(h.url, h.title, h.date, h.summary) for h in zenodo.hits],
+                [
+                    (
+                        "https://doi.org/10.5281/zenodo.2002",
+                        "Newest Version Kept",
+                        "2026-11-29",
+                        "First, A., Second, B., Third, C.",
+                    ),
+                    (
+                        "https://doi.org/10.5281/zenodo.3001",
+                        "DOI Fallback URL",
+                        "2026-11-25",
+                        "",
+                    ),
+                    (
+                        "https://zenodo.org/records/4001",
+                        "Self HTML Fallback",
+                        "2026-11-24",
+                        "",
+                    ),
+                    (
+                        "https://zenodo.org/record/6001",
+                        "HTML Fallback URL",
+                        None,
+                        "",
+                    ),
+                    (
+                        "https://zenodo.org/records/6002",
+                        "ID Fallback URL",
+                        None,
+                        "",
+                    ),
+                ],
+            )
+
+            zenodo_requests.clear()
+            sleeps.clear()
+            second = prior_art.run_prior_art_check(
+                queries=["ramsey gap", 'single"quote'],
+                excluded_repos=["OWN-ORG/OWN-REPO"],
+                limit=3,
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                zenodo_delay=prior_art.ZENODO_REQUEST_DELAY_SECONDS,
+                sleep=sleeps.append,
+                transport=transport,
+                checked_at="2026-12-04T09:25:00Z",
+            )
+            self.assertEqual(zenodo_requests, [])
+            self.assertEqual(sleeps, [])
+            self.assertEqual(len(next(v for v in second.venues if v.venue == "zenodo").hits), 5)
+
+            expired = time.time() - prior_art.ZENODO_CACHE_TTL_SECONDS - 10
+            for path in (cache_dir / "zenodo").glob("*.json"):
+                os.utime(path, (expired, expired))
+            prior_art.run_prior_art_check(
+                queries=["ramsey gap"],
+                excluded_repos=["own-org/own-repo"],
+                limit=3,
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                zenodo_delay=prior_art.ZENODO_REQUEST_DELAY_SECONDS,
+                sleep=sleeps.append,
+                transport=transport,
+                checked_at="2026-12-05T10:00:00Z",
+            )
+            self.assertEqual(len(zenodo_requests), 1)
+            zenodo_requests.clear()
+
+            third = prior_art.run_prior_art_check(
+                queries=["ramsey gap"],
+                excluded_repos=[],
+                limit=3,
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                zenodo_delay=prior_art.ZENODO_REQUEST_DELAY_SECONDS,
+                sleep=sleeps.append,
+                transport=transport,
+                checked_at="2026-12-04T09:26:00Z",
+            )
+            self.assertEqual(len(zenodo_requests), 1)
+            self.assertIn(
+                "https://doi.org/10.5281/zenodo.1001",
+                [h.url for h in next(v for v in third.venues if v.venue == "zenodo").hits],
+            )
+
+        for label, bad_resp in (
+            ("http_500", prior_art.HttpResponse(500, "secret 203.0.113.88")),
+            ("bad_json", prior_art.HttpResponse(200, "{broken 203.0.113.88")),
+        ):
+            with self.subTest(case=label):
+                def bad_zenodo(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+                    if "zenodo.org/api/records" in url:
+                        return bad_resp
+                    return transport(method, url, headers, timeout)
+
+                with tempfile.TemporaryDirectory() as err_tmp:
+                    err_cache = pathlib.Path(err_tmp)
+                    err_report = prior_art.run_prior_art_check(
+                        queries=["ramsey gap"],
+                        token="fake-token",
+                        use_cache=True,
+                        cache_dir=err_cache,
+                        transport=bad_zenodo,
+                        checked_at="2026-12-04T09:28:00Z",
+                    )
+                    self.assertEqual(err_report.status, "incomplete")
+                    z_err = next(v for v in err_report.venues if v.venue == "zenodo")
+                    self.assertEqual(z_err.status, "error")
+                    self.assertIsNotNone(z_err.error)
+                    assert z_err.error is not None
+                    self.assertNotIn("203.0.113.88", z_err.error)
+                    self.assertFalse((err_cache / "zenodo").exists() and list((err_cache / "zenodo").glob("*.json")))
+
+    def test_zenodo_falls_back_to_datacite_on_403_and_429_with_exclusion_and_dedup(self) -> None:
+        for blocked_status in (403, 429):
+            with self.subTest(blocked_status=blocked_status):
+                zenodo_calls: list[str] = []
+                datacite_calls: list[str] = []
+                sleeps: list[float] = []
+
+                def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+                    if "zenodo.org/api/records" in url:
+                        zenodo_calls.append(url)
+                        return prior_art.HttpResponse(blocked_status, "")
+                    if "api.datacite.org/dois" in url:
+                        datacite_calls.append(url)
+                        qs = parse_qs(urlsplit(url).query)
+                        self.assertEqual(qs.get("prefix"), [prior_art.ZENODO_DOI_PREFIX])
+                        self.assertEqual(qs.get("page[size]"), ["10"])
+                        self.assertEqual(qs.get("sort"), ["-created"])
+                        if "spectral gap" in qs["query"][0]:
+                            return prior_art.HttpResponse(
+                                200,
+                                json.dumps(
+                                    {
+                                        "data": [
+                                            {
+                                                "id": "10.5281/zenodo.7001",
+                                                "attributes": {
+                                                    "doi": "10.5281/zenodo.7001",
+                                                    "titles": [{"title": "Self repo excluded in DataCite"}],
+                                                    "relatedIdentifiers": [
+                                                        {
+                                                            "relationType": "IsSupplementTo",
+                                                            "relatedIdentifier": "https://github.com/Self-Org/Self-Repo/tree/v1",
+                                                        }
+                                                    ],
+                                                },
+                                            },
+                                            {
+                                                "id": "10.5281/zenodo.7002",
+                                                "attributes": {
+                                                    "doi": "10.5281/zenodo.7002",
+                                                    "titles": [{"title": "Self repo excluded via attributes.url"}],
+                                                    "url": "https://github.com/self-org/self-repo",
+                                                },
+                                            },
+                                            {
+                                                "id": "10.5281/zenodo.8002",
+                                                "attributes": {
+                                                    "doi": "10.5281/zenodo.8002",
+                                                    "titles": [{"title": "Spectral Gap Proof v2"}],
+                                                    "creators": [{"givenName": "Jane", "familyName": "Doe"}],
+                                                    "created": "2026-11-30T10:00:00Z",
+                                                    "relatedIdentifiers": [
+                                                        {
+                                                            "relationType": "IsVersionOf",
+                                                            "relatedIdentifier": "10.5281/zenodo.8000",
+                                                        },
+                                                        {
+                                                            "relationType": "IsSupplementTo",
+                                                            "relatedIdentifier": "https://github.com/self-org/self-repo-extra",
+                                                        },
+                                                    ],
+                                                },
+                                            },
+                                            {
+                                                "id": "10.5281/zenodo.8001",
+                                                "attributes": {
+                                                    "doi": "10.5281/zenodo.8001",
+                                                    "titles": [{"title": "Spectral Gap Proof v1"}],
+                                                    "created": "2026-11-20T10:00:00Z",
+                                                    "relatedIdentifiers": [
+                                                        {
+                                                            "relationType": "isVersionOf",
+                                                            "relatedIdentifier": "https://doi.org/10.5281/zenodo.8000",
+                                                        }
+                                                    ],
+                                                },
+                                            },
+                                            {
+                                                "id": "10.5281/zenodo.8000",
+                                                "attributes": {
+                                                    "doi": "10.5281/zenodo.8000",
+                                                    "titles": [{"title": "Spectral Gap Proof concept"}],
+                                                    "created": "2026-11-20T10:00:00Z",
+                                                    "relatedIdentifiers": [
+                                                        {
+                                                            "relationType": "HasVersion",
+                                                            "relatedIdentifier": "10.5281/zenodo.8002",
+                                                        }
+                                                    ],
+                                                },
+                                            },
+                                            {
+                                                "id": "",
+                                                "attributes": {
+                                                    "titles": [{"title": "URL Fallback Record"}],
+                                                    "url": "https://zenodo.org/records/8500",
+                                                    "publicationYear": 2025,
+                                                },
+                                            },
+                                        ]
+                                    }
+                                ),
+                            )
+                        return prior_art.HttpResponse(200, json.dumps({"data": []}))
+                    if method == "HEAD":
+                        return prior_art.HttpResponse(404, "")
+                    if "export.arxiv.org" in url:
+                        return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+                    return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": []}))
+
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    cache_dir = pathlib.Path(tmpdir) / "cache"
+                    report = prior_art.run_prior_art_check(
+                        queries=["spectral gap", "second term"],
+                        excluded_repos=["self-org/self-repo"],
+                        limit=2,
+                        token="fake-token",
+                        use_cache=True,
+                        cache_dir=cache_dir,
+                        zenodo_delay=prior_art.ZENODO_REQUEST_DELAY_SECONDS,
+                        sleep=sleeps.append,
+                        transport=transport,
+                        checked_at="2026-12-04T09:30:00Z",
+                    )
+                    self.assertEqual(len(zenodo_calls), 1)
+                    self.assertEqual(len(datacite_calls), 2)
+                    self.assertEqual(sleeps, [])
+
+                    zenodo = next(v for v in report.venues if v.venue == "zenodo")
+                    self.assertEqual(zenodo.status, "ok")
+                    self.assertIsNone(zenodo.error)
+                    self.assertEqual(
+                        [(h.url, h.title, h.date, h.summary) for h in zenodo.hits],
+                        [
+                            (
+                                "https://doi.org/10.5281/zenodo.8002",
+                                "Spectral Gap Proof v2",
+                                "2026-11-30",
+                                "Jane Doe",
+                            ),
+                            (
+                                "https://zenodo.org/records/8500",
+                                "URL Fallback Record",
+                                "2025",
+                                "",
+                            ),
+                        ],
+                    )
+
+                    exp_dir = pathlib.Path(tmpdir) / "exp"
+                    exp_dir.mkdir()
+                    (exp_dir / "prior-work.md").write_text(
+                        prior_art.format_markdown(dataclasses.replace(report, limit=prior_art.DEFAULT_LIMIT)),
+                        encoding="utf-8",
+                    )
+                    self.assertEqual(
+                        check_records.record_problems(exp_dir, required_venues=prior_art.ALL_VENUES),
+                        [],
+                    )
+
+                    zenodo_calls.clear()
+                    datacite_calls.clear()
+                    cached = prior_art.run_prior_art_check(
+                        queries=["spectral gap", "second term"],
+                        excluded_repos=["self-org/self-repo"],
+                        limit=2,
+                        token="fake-token",
+                        use_cache=True,
+                        cache_dir=cache_dir,
+                        zenodo_delay=prior_art.ZENODO_REQUEST_DELAY_SECONDS,
+                        sleep=sleeps.append,
+                        transport=transport,
+                        checked_at="2026-12-04T09:35:00Z",
+                    )
+                    self.assertEqual(zenodo_calls, [])
+                    self.assertEqual(datacite_calls, [])
+                    self.assertEqual(len(next(v for v in cached.venues if v.venue == "zenodo").hits), 2)
+
+    def test_zenodo_reports_error_when_both_zenodo_and_datacite_fail(self) -> None:
+        calls: list[str] = []
+
+        def both_fail(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            calls.append(url)
+            if "zenodo.org/api/records" in url:
+                return prior_art.HttpResponse(429, "rate limited 203.0.113.11")
+            if "api.datacite.org/dois" in url:
+                return prior_art.HttpResponse(503, "backend secret 198.51.100.12")
+            if method == "HEAD":
+                return prior_art.HttpResponse(404, "")
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": []}))
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_dir = pathlib.Path(tmpdir)
+            report = prior_art.run_prior_art_check(
+                queries=["term a", "term b"],
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                transport=both_fail,
+                checked_at="2026-12-04T09:40:00Z",
+            )
+            self.assertEqual(report.status, "incomplete")
+            zenodo = next(v for v in report.venues if v.venue == "zenodo")
+            self.assertEqual(zenodo.status, "error")
+            self.assertIsNotNone(zenodo.error)
+            assert zenodo.error is not None
+            self.assertIn("429", zenodo.error)
+            self.assertIn("503", zenodo.error)
+            self.assertNotIn("203.0.113.11", zenodo.error)
+            self.assertNotIn("198.51.100.12", zenodo.error)
+            self.assertEqual(sum(1 for u in calls if "zenodo.org/api/records" in u), 1)
+            self.assertEqual(sum(1 for u in calls if "api.datacite.org" in u), 2)
+            self.assertFalse((cache_dir / "zenodo").exists() and list((cache_dir / "zenodo").glob("*.json")))
+
+    def test_cli_skip_hexagon_and_skip_zenodo_flags_control_venues(self) -> None:
+        requested_urls: list[str] = []
+
+        def open_request(request, *, timeout):
+            requested_urls.append(request.full_url)
+            response = mock.MagicMock()
+            response.__enter__.return_value = response
+            response.status = 200
+            if "export.arxiv.org" in request.full_url:
+                response.read.return_value = b'<feed xmlns="http://www.w3.org/2005/Atom"/>'
+            else:
+                response.read.return_value = b'{"items": [], "entries": [], "results": [], "works": [], "hits": {"hits": []}}'
+            return response
+
+        with mock.patch.dict("os.environ", {"GH_TOKEN": "fake-token"}, clear=True):
+            with mock.patch.object(prior_art, "urlopen", side_effect=open_request):
+                buf_skip = io.StringIO()
+                with contextlib.redirect_stdout(buf_skip):
+                    rc_skip = prior_art.main(
+                        ["--query", "cli-flag-check", "--no-cache", "--skip-hexagon", "--skip-zenodo", "--json"]
+                    )
+                self.assertEqual(rc_skip, 0)
+                skipped_venues = [v["venue"] for v in json.loads(buf_skip.getvalue())["venues"]]
+                self.assertNotIn("hexagon", skipped_venues)
+                self.assertNotIn("zenodo", skipped_venues)
+                self.assertFalse(any("hexagonmath.org" in u or "zenodo.org" in u for u in requested_urls))
+
+                requested_urls.clear()
+                buf_all = io.StringIO()
+                with contextlib.redirect_stdout(buf_all):
+                    rc_all = prior_art.main(["--query", "cli-flag-check", "--no-cache", "--json"])
+                self.assertEqual(rc_all, 0)
+                all_venues = [v["venue"] for v in json.loads(buf_all.getvalue())["venues"]]
+                self.assertEqual(tuple(all_venues), prior_art.ALL_VENUES)
+                self.assertTrue(any("hexagonmath.org" in u for u in requested_urls))
+                self.assertTrue(any("zenodo.org/api/records" in u for u in requested_urls))
 
 
 class CiChangesTests(unittest.TestCase):
