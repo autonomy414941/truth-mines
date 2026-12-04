@@ -745,15 +745,16 @@ them passed.
   which all edges inside some atom are critical, and they cover only the orders listed in
   [Results of the checks](#results-of-the-checks).
 - Corollary 7 is computer-assisted. Its bounds rest on the search of `run_side_checks.sh`,
-  on the programs, and on the proofs of Proposition G and of the claims of Corollary 5
-  about atoms, which use Proposition F. None of these proofs is formalized in Lean. The
-  side test is a necessary condition only: an atom side whose edges all pass would not have
-  to occur in a counterexample. No such side was found, so the line of `check_atom_sides`
-  that reports one was never printed in a real run; a test with a replaced edge test
-  exercises the corresponding line of `verify_atom_sides.py`. The search covers atom sides
-  with at most 12 vertices and three or four ports for the degree 5, or four ports for the
-  degree 6, and nothing beyond. The sides with 12 vertices were tested by `check_atom_sides`
-  alone; the three implementations were compared on sides with at most 10 vertices.
+  on the programs, on the proof of Proposition G, and on the proof of the claims of
+  Corollary 5 about atoms, which uses Proposition F. None of these proofs is formalized in
+  Lean. The side test is a necessary condition only: an atom side whose edges all pass
+  would not have to occur in a counterexample. No such side was found, so the line of
+  `check_atom_sides` that reports one was never printed in a real run; a test with a
+  replaced edge test exercises the corresponding line of `verify_atom_sides.py`. The search
+  covers atom sides with at most 12 vertices: those with three or four ports for the degree
+  5, and those with four ports for the degree 6. It covers nothing beyond. The sides with 11
+  and 12 vertices were tested by `check_atom_sides` alone; the three implementations were
+  compared on the sides with at most 10 vertices.
 - The comparison of Proposition G with brute force on whole graphs met critical edges
   inside atoms only in cubic graphs, where an atom has two boundary edges. For more ports
   the comparison rests on the mode `cuts`, on graphs with at most 7 vertices.
