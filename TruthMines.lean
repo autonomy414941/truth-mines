@@ -54,3 +54,5 @@ import TruthMines.HypercubeC6Turan.Questions
 import TruthMines.BucklingPlateRatio.AllDimensions
 import TruthMines.WellCoveredCartesianSquares.Classification
 import TruthMines.WellCoveredPrisms.Classification
+import TruthMines.LuQiKengBergmanZeros.Main
+import TruthMines.LuQiKengBergmanZeros.Questions
