@@ -2,8 +2,9 @@
 
 For a member D(b, l) of degree r0 with separators of at most t0 vertices, blow-up and deletion
 of perfect matchings give c_r <= t0 * ceil(r / r0) for every r (README.md, Proposition 3). The
-script takes the minimum over the members and prints it next to the smallest of four earlier
-bounds:
+script takes the minimum over the members of degree at most max(3, 2N), where N is --max-degree,
+and prints it next to the smallest of four earlier bounds. A member of larger degree has
+separators of more than 1.5 N vertices and cannot give the minimum.
 
     r - 1                              for r >= 6 (Mader for r >= 8, Chen, Wu and Chen for 6, 7)
     5 * ceil(r / 6)                    (Chen, Wu and Chen)
@@ -28,6 +29,11 @@ def family_bound(r, members):
     return min((par.bound * ceil_div(r, par.r), par.b, par.l) for par in members)
 
 
+def members_up_to(max_degree):
+    """The members whose bounds matter for the degrees up to max_degree."""
+    return [family.parameters(b, l) for b, l in family.admissible(max(3, 2 * max_degree))]
+
+
 def earlier_bound(r):
     """The smallest of the four earlier bounds listed in the module docstring."""
     candidates = [r - 1 if r >= 6 else r, 5 * ceil_div(r, 6), 7 * ceil_div(r, 8)]
@@ -42,9 +48,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--max-degree", type=int, default=120)
     args = parser.parse_args()
-    members = [family.parameters(b, l) for b, l in family.admissible(2 * args.max_degree)]
     print("r\tfamily_bound\tb\tl\tearlier_bound\tsmaller")
     smaller = []
+    members = members_up_to(args.max_degree)
     for r in range(1, args.max_degree + 1):
         bound, b, l = family_bound(r, members)
         earlier = earlier_bound(r)

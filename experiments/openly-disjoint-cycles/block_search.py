@@ -156,7 +156,12 @@ def dimacs(cnf):
 
 
 def true_variables(solver_output):
-    """The variables that the model in the text of a solver output sets to true."""
+    """The variables that the model in the text of a solver output sets to true.
+
+    Raises ValueError when the output does not report a satisfying assignment.
+    """
+    if "s SATISFIABLE" not in solver_output.splitlines():
+        raise ValueError("the solver output has no line 's SATISFIABLE'")
     true = set()
     for line in solver_output.splitlines():
         if line.startswith("v "):
@@ -207,7 +212,10 @@ def main():
         sys.stdout.write(dimacs(cnf))
         return
     with open(args.decode, encoding="utf-8") as handle:
-        true = true_variables(handle.read())
+        try:
+            true = true_variables(handle.read())
+        except ValueError as error:
+            sys.exit(str(error))
     block = block_from_model(args.m, args.beta, variables.arc, true)
     sys.stdout.write(describe(block, args.m, args.r, args.beta))
 

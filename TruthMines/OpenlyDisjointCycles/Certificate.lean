@@ -9,9 +9,12 @@ A `Certificate` describes a digraph on the vertices `0, …, n - 1` by bit masks
 `v` a `Row` with the set of its out-neighbours, the set of its in-neighbours, a set `W` and a set
 `S`. Bit `w` of a mask is set when `w` belongs to the set. `Certificate.Valid` states the
 conditions on these numbers, and `Certificate.check` computes them
-(`Certificate.valid_of_check`). `Certificate.toDigraph` is the digraph of a valid certificate; it is `r`-regular
-(`Certificate.toDigraph_isRegular`) and the pair `(W, S)` is a separator of size at most `t` at
-`v` (`Certificate.toDigraph_hasSeparator`).
+(`Certificate.valid_of_check`). `Certificate.toDigraph` is the digraph of a valid certificate. It
+is `r`-regular (`Certificate.toDigraph_isRegular`), and the pair `(W, S)` is a separator of size
+at most `t` at `v` (`Certificate.toDigraph_hasSeparator`).
+
+Bits at the positions `n` and above are ignored. A certificate with `n = 0` is valid;
+`Certificate.good` in `Main.lean` asks for `0 < n`.
 -/
 
 namespace TruthMines.OpenlyDisjointCycles

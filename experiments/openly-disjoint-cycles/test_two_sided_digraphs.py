@@ -95,6 +95,9 @@ class DegreeDefectsTest(unittest.TestCase):
     def test_reports_a_loop(self):
         self.assertIn("loop at 0", odc.degree_defects([0], [(0, 0)], 1))
 
+    def test_reports_an_empty_vertex_list(self):
+        self.assertTrue(odc.degree_defects([], [], 0))
+
     def test_reports_a_wrong_degree(self):
         problems = odc.degree_defects([0, 1, 2], [(0, 1), (1, 0)], 1)
         self.assertEqual(problems, ["2 has out-degree 0 and in-degree 0"])
@@ -133,6 +136,10 @@ class BoundsTest(unittest.TestCase):
     def test_gives_eight_for_degree_ten(self):
         members = [family.parameters(b, l) for b, l in family.admissible(20)]
         self.assertEqual(bounds_by_degree.family_bound(10, members), (8, 1, 4))
+
+    def test_gives_three_for_degree_one(self):
+        members = bounds_by_degree.members_up_to(1)
+        self.assertEqual(bounds_by_degree.family_bound(1, members), (3, 1, 2))
 
     def test_gives_nine_as_the_earlier_bound_for_degree_ten(self):
         self.assertEqual(bounds_by_degree.earlier_bound(10), 9)

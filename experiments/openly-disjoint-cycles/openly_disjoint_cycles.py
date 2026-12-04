@@ -67,6 +67,8 @@ def meets_every_cycle(out, v, separator):
 def degree_defects(vertex_list, arc_list, r):
     """Problems that stop the arc list from being a simple r-regular digraph; empty when none."""
     problems = []
+    if not vertex_list:
+        problems.append("there is no vertex")
     known = set(vertex_list)
     if len(known) != len(vertex_list):
         problems.append("a vertex is listed twice")

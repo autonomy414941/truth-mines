@@ -134,6 +134,10 @@ class HelpersTest(unittest.TestCase):
         text = "c comment\ns SATISFIABLE\nv 1 -2 3\nv -4 5 0\n"
         self.assertEqual(block_search.true_variables(text), {1, 3, 5})
 
+    def test_refuses_a_solver_output_that_reports_no_assignment(self):
+        with self.assertRaises(ValueError):
+            block_search.true_variables("s UNSATISFIABLE\n")
+
     def test_adds_arcs_from_joints_to_deficient_vertices(self):
         block = {0: {1, 2}, 1: {0, 2}}
         test = block_search.test_digraph(block, 2, 2, 1)

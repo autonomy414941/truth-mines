@@ -33,7 +33,9 @@ namespace Digraph
 
 variable {V : Type*}
 
-/-- Every vertex has exactly `r` out-neighbours and exactly `r` in-neighbours. -/
+/-- Every vertex has exactly `r` out-neighbours and exactly `r` in-neighbours. `Set.ncard` is `0`
+for an infinite set, so this is the intended notion only when `V` is finite. The statements of
+this folder about regular digraphs assume `Finite V` or `Fintype V`. -/
 def IsRegular (D : Digraph V) (r : ℕ) : Prop :=
   ∀ v, {w | D.Adj v w}.ncard = r ∧ {u | D.Adj u v}.ncard = r
 
