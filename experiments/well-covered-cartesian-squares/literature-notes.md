@@ -41,16 +41,17 @@ the ar5iv HTML version of the arXiv text. The journal version was not compared.
 - "Theorem 3.1. Let G and H be nontrivial, connected graphs, both of which have girth
   at least 5. The Cartesian product G □ H is well-covered if and only if
   G □ H ≅ K_2 □ K_2 or G □ H ≅ C_5 □ K_2."
-- The introduction says that "the characterization of well-covered Cartesian products
-  if at least one of the factors has a triangle is unlikely", and the paper restricts
-  itself to factors of girth larger than 3.
+- Section 3 begins: "As the examples presented at the end of Section 2 show, the
+  characterization of well-covered Cartesian products if at least one of the factors
+  has a triangle is unlikely. So we focus on Cartesian products of connected factors
+  that have girth larger than 3."
 
 **Bert L. Hartnell and Douglas F. Rall, "On the Cartesian product of non well-covered
 graphs", arXiv:1204.6681 (Electronic Journal of Combinatorics 20(2) (2013), P21).**
 Read in the ar5iv HTML version of the arXiv text.
 
 - "Theorem 2. If G and H are graphs whose Cartesian product is well-covered, then at
-  least one of G or H is well-covered."
+  least one of G or H is well-covered." This is the wording of the introduction.
 
 ## Read in abstract only
 

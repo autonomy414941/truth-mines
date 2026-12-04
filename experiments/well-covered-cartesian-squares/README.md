@@ -45,7 +45,8 @@ The proof below is formalised in Lean 4; see the section "Formal proof".
   dominating sets have the same size, and such a graph is well-covered. So this is
   the statement of Corollary 2 under a stronger hypothesis.
 
-The new part is the "only if" direction for graphs that contain triangles and are
+As far as the search described in [literature-notes.md](literature-notes.md) shows,
+the new part is the "only if" direction for graphs that contain triangles and are
 neither chordal nor abelian Cayley graphs. The proof below covers all graphs and does
 not use the 2013 and 2018 results.
 
@@ -298,8 +299,9 @@ of these single runs and only show the cost.
 
 The columns from "Cluster graphs" to "Degree two" count the graphs by the step that
 `check` used. A failure is a graph for which the two sets are not maximal independent
-sets of different sizes, a cluster graph whose square is not well-covered, or a
-`ProofGap`.
+sets of different sizes, a cluster graph whose square is not well-covered, a
+`ProofGap`, or, with `--lemmas`, a place where the hypotheses of a lemma hold and its
+two sets fail the same check.
 
 | Graphs | Number | Cluster graphs | Smaller graph | Pendant vertex | Twin vertices | Degree two | Failures | Time |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -370,8 +372,8 @@ The build succeeds. The audit reports 38 theorems, no `sorry`, and no axiom othe
   Its three remarks on wording are applied: the end of Step 4, the shorter end with
   the literature, and the number of steps. Two unused sentences were also removed
   from Step 8. GPT did not read these changes; Gemini read the file after them.
-- Gemini (Gemini 4 Neon, Medium) read this file, the Lean file, the Python files and
-  the notes, and ran nothing. Its report says that the proof holds, that the Lean
+- Gemini (Gemini 4 Neon, Medium) was given this file, the Lean file, the Python files
+  and the notes, and ran nothing. Its report says that the proof holds, that the Lean
   definitions and final theorems state Theorem 1 and Corollaries 2 and 3, that the
   sets `B`, `p`, `q_1`, `q_2` in the Lean file and in `square_certificate.py` are those
   of Lemmas 3, 4 and 5, and that `lemma_configurations` lists the hypotheses of the
