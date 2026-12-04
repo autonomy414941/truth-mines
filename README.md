@@ -11,7 +11,7 @@ Truth Mines is the canonical living repository for machine-checked Lean 4 proofs
 | `papers/` | Standalone LaTeX manuscripts and submission bundles built from verified results in this repository. |
 | `frontier-map/` | Unified open-problem catalog across all 30 arXiv `math.*` subjects, with a self-contained visual atlas ([frontier-map/atlas.html](frontier-map/atlas.html)). See [frontier-map/README.md](frontier-map/README.md). |
 | `mining/` | Lean frontier inspection and investigation ranking. See [mining/README.md](mining/README.md). |
-| `tools/` | Kernel-level Lean axiom auditor (`verify_lean.py`), prior-art checker (`check_prior_art.py`), prior-work gate (`check_records.py`), and Formal Conjectures indexer (`index_formal_conjectures.py`). See [tools/README.md](tools/README.md). |
+| `tools/` | Kernel-level Lean axiom auditor (`verify_lean.py`), ten-venue prior-art checker (`check_prior_art.py`), prior-work gate (`check_records.py`), pre-merge submission gate (`check_submission.py`), blind portfolio evaluator (`blind_eval.py`), and Formal Conjectures indexer (`index_formal_conjectures.py`). See [tools/README.md](tools/README.md). |
 
 ## Verification
 
@@ -26,6 +26,12 @@ python3 -B tools/check_records.py
 python3 -B -m unittest discover -s tools -p 'test_*.py' -v
 python3 -B -m unittest discover -s mining -p 'test_*.py' -v
 python3 -B -m unittest discover -s frontier-map -p 'test_*.py' -v
+```
+
+To run the pre-merge submission gate on a branch or directory:
+
+```sh
+python3 -E -B tools/check_submission.py --diff main --run-verifiers
 ```
 
 To audit a Lean module directly against the kernel environment:

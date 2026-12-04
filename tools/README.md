@@ -37,7 +37,18 @@ python3 tools/index_formal_conjectures.py --root /path/to/formal-conjectures --c
 
 ## Check external prior art before investing effort
 
-`check_prior_art.py` searches upstream PRs, issues, and external links posted in their comments (default `google-deepmind/formal-conjectures`), GitHub-wide repositories, issues and code, the Palomar Registry API, `lefttosolve2/open-math-agents` (`proofs/<decl>.lean` and `data/status_overrides.json`), arXiv, and OpenAlex (published non-arXiv literature). It outputs JSON (`--json`) or Markdown (`--markdown`). Repository search matches names, descriptions, and README files of public repositories, including repositories with no issues. GitHub code search needs a token from `GH_TOKEN`, `GITHUB_TOKEN`, or `gh auth token`. Without a token it is marked `skipped`, and the check exits with code 2 by default.
+`check_prior_art.py` queries eight public external surfaces across ten venues:
+
+- `upstream_prs_issues` for upstream PRs, issues, and external links posted in their comments (default `google-deepmind/formal-conjectures`).
+- `github_issues`, `github_repositories`, and `github_code` for GitHub-wide issues, repositories (names, descriptions, and README files), and code.
+- `palomar` for the Palomar Registry API.
+- `lefttosolve` for `lefttosolve2/open-math-agents` (`proofs/<decl>.lean` and `data/status_overrides.json`).
+- `arxiv` for arXiv preprints, with DataCite `10.48550` fallback on HTTP 403 or 429.
+- `openalex` for published non-arXiv mathematics literature.
+- `hexagon` for Hexagon Math preprints (`hexagonmath.org/api/v1/works`).
+- `zenodo` for Zenodo records, with DataCite `10.5281` fallback on HTTP 403 or 429.
+
+Pass `--json` for JSON output or `--markdown` for Markdown output. GitHub code search requires a token from `GH_TOKEN`, `GITHUB_TOKEN`, or `gh auth token`. Without a token, `github_code` reports `skipped` and the command exits with code 2 by default.
 
 ```sh
 python3 tools/check_prior_art.py \
@@ -51,6 +62,39 @@ OpenAlex gives a client without a key about 100 searches a day, shared by everyt
 from the same address. When that budget is used up the `openalex` venue reports `error`, and the
 record does not pass CI. Set `OPENALEX_API_KEY` in the environment of the command to use a key;
 a free key allows about 1,000 searches a day. The key is never written to the report.
+
+## Run the pre-merge submission gate
+
+`check_submission.py` audits explicit file or directory targets, a git diff (`--diff BASE`, including untracked files), or both. It runs six checks:
+
+- Privacy scan across text files up to 2 MiB for personal home directory paths, private key headers, standard token prefixes, inline credential assignments, and raw non-documentation IPv4 addresses in SSH or URL contexts. Pass `--extra-deny-file PATH` or set `CHECK_SUBMISSION_DENY_PATTERNS` to enforce operator-local regex rules at runtime.
+- AST check for bare `assert` statements in non-test Python files under `experiments/`, because `python3 -E -B -O` skips bare assertions.
+- Prior-work record completeness for every touched `experiments/<slug>` directory and `search_keys` coverage on Lean `@[open_question]` declarations. The gate requires all ten venues of `check_prior_art.py` by default. Pass `--allow-legacy-venues` to accept older reports that predate `hexagon` and `zenodo`.
+- Static Lean hygiene check on in-scope `.lean` files outside `tools/`, blocking raw suppression directives (`warn.sorry`, `guard_msgs`, `skipKernelTC`) and comment-stripped broad imports, bare `sorry`, `native_decide`, and local `axiom` declarations.
+- Optional execution of discovered experiment verifiers (`verify*.py`, `independent*.py`, `check*.py`, excluding test files) under `python3 -E -B -O` when you pass `--run-verifiers`. Control the per-script limit with `--verifier-timeout SEC`.
+- Automatic `frontier-map/` verification (`audit_curated.py --strict` and `test_evidence.py`) whenever a target touches `frontier-map/` or you pass `--check-frontier-map`. Pass `--skip-frontier-map` to disable it.
+
+The command exits with code 0 when every check passes, code 1 when any check reports an error, and code 2 when arguments are invalid or no targets resolve. Pass `--json` for machine-readable output.
+
+```sh
+python3 -E -B tools/check_submission.py experiments/robbins-rank-stopping --allow-legacy-venues
+python3 -E -B tools/check_submission.py --diff main --run-verifiers
+python3 -E -B tools/check_submission.py --diff main --json --extra-deny-file local-deny.txt
+```
+
+## Run blind portfolio evaluation
+
+`blind_eval.py` inspects the repository live across `experiments/`, `TruthMines/`, `papers/`, and optional `frontier-map/curated.csv` metadata. It links companion paths automatically and reuses `check_records.py` and `check_submission.py` to compute each result's verification profile.
+
+- `inventory` prints a deterministic Markdown table or JSON report (`--format json`) with summary counts for Lean formalization, manuscripts, assert-free Python verifiers, and complete prior-work records.
+- `packet` builds a neutral evaluation packet with a scoring rubric and expected JSON scorecard schema. Blind mode (`--blind`, on by default) removes `catalog_tier` and `catalog_status` and shuffles item order with `--seed N`. Pass `--no-blind` to keep catalog fields in sorted order, `--limit N` to cap item count, and `--only-unformalized` to select results without Lean files.
+- `aggregate` validates one or more judge scorecard JSON files and ranks results by Borda points, mean rank, rank spread, mean rubric scores, and modal next action.
+
+```sh
+python3 -E -B tools/blind_eval.py inventory
+python3 -E -B tools/blind_eval.py packet --blind --seed 42 --limit 10
+python3 -E -B tools/blind_eval.py aggregate judge_a.json judge_b.json --format markdown
+```
 
 ## Run unit tests
 
