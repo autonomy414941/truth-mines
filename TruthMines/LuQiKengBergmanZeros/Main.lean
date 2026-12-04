@@ -1,16 +1,17 @@
 import TruthMines.LuQiKengBergmanZeros.SignEstimate
 
 /-!
-# End-to-End Proof of Theorem 1.1(a) and Boas (2000) Problem 5
+# End-to-End Proof of Theorem 1.2(a) and Boas (2000) Problem 5
 
-This module assembles the complete proof of Theorem 1.1(a) from
+This module assembles the complete proof of Theorem 1.2(a) from
 `papers/lu-qi-keng-bergman-kernel-zeros/main.tex`, resolving Problem 5 of
-Boas (*Complex Variables Theory Appl.* 41, 2000, pp. 421–433):
+Boas (*J. Korean Math. Soc.* 37, 2000, no. 2, pp. 253–267, p. 265):
 
-* `theorem_1_1a : Theorem1_1a_Statement`: for every `0 < e ≤ 2⁻¹ ^ 256`, the bounded open
-  connected convex domain `D_e = boasDomain e ⊂ ℂ²` contains `(-1, 1) × {0}`, its Bergman kernel
-  is real and strictly negative at `((1 - e^2, 0), (-(1 - e^2), 0))`, and by the intermediate
-  value theorem there exists `x ∈ (0, 1 - e^2)` with `bergmanKernel (boasDomain e) (x, 0) (-x, 0) = 0`.
+* `boasDomain_bergmanKernel_zero_family : BoasDomainZeroFamilyStatement`: for every
+  `0 < e ≤ 2⁻¹ ^ 256`, the bounded open connected convex domain `D_e = boasDomain e ⊂ ℂ²`
+  contains `(-1, 1) × {0}`, its Bergman kernel is real and strictly negative at
+  `((1 - e^2, 0), (-(1 - e^2), 0))`, and by the intermediate value theorem there exists
+  `x ∈ (0, 1 - e^2)` with `bergmanKernel (boasDomain e) (x, 0) (-x, 0) = 0`.
 * `boas_problem_5 : BoasProblem5Statement`: there exists a bounded open connected convex domain
   `Ω ⊂ ℂ²` whose Bergman kernel vanishes at an interior pair `(ζ, η) ∈ Ω × Ω`.
 -/
@@ -20,11 +21,11 @@ open scoped Real
 
 namespace TruthMines.LuQiKengBergmanZeros
 
-/-- **Theorem 1.1(a)**: for every `0 < e ≤ 2⁻²⁵⁶`, the bounded open connected convex domain
+/-- **Theorem 1.2(a)**: for every `0 < e ≤ 2⁻²⁵⁶`, the bounded open connected convex domain
 `D_e = boasDomain e ⊂ ℂ²` has a real strictly negative Bergman kernel at
 `((1 - e^2, 0), (-(1 - e^2), 0))` and an interior Bergman kernel zero `((x, 0), (-x, 0))`
 with `0 < x < 1 - e^2`. -/
-theorem theorem_1_1a : Theorem1_1a_Statement := by
+theorem boasDomain_bergmanKernel_zero_family : BoasDomainZeroFamilyStatement := by
   intro e he0 he
   have he1 : e < 1 := lt_of_le_of_lt he (by norm_num)
   have hae : (3 / 4 : ℝ) * e < 1 := by linarith
@@ -117,7 +118,7 @@ whose Bergman kernel vanishes at an interior pair `(ζ, η) ∈ Ω × Ω`. -/
 theorem boas_problem_5 : BoasProblem5Statement := by
   let e : ℝ := (2 : ℝ)⁻¹ ^ (256 : ℕ)
   obtain ⟨hopen, hbdd, hconv, hconn, haxis, _, _, x, hx0, hxlt, hzero⟩ :=
-    theorem_1_1a e (by positivity) le_rfl
+    boasDomain_bergmanKernel_zero_family e (by positivity) le_rfl
   have hx1 : x < 1 := lt_trans hxlt (by norm_num [e])
   have hζ : ((x : ℂ), (0 : ℂ)) ∈ boasDomain e := haxis x (by rw [abs_of_pos hx0]; exact hx1)
   have hη : ((-x : ℂ), (0 : ℂ)) ∈ boasDomain e := by

@@ -4,10 +4,13 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Convex.Deriv
 
 /-!
-# Explicit Polar Comparison and Interval Enclosure for Negative Kernel Sign (Props. 4.2, 4.4)
+# Explicit Polar Comparison and 96-Cell Interval Enclosure for Negative Kernel Sign
 
 This module proves that for all `0 < e ≤ 2⁻¹ ^ 256`,
-`(weightedKernel (fiberRadius (3 / 4) e) ((1 - e ^ 2 : ℝ) : ℂ) (-((1 - e ^ 2 : ℝ) : ℂ))).re < 0`.
+`(weightedKernel (fiberRadius (3 / 4) e) ((1 - e ^ 2 : ℝ) : ℂ) (-((1 - e ^ 2 : ℝ) : ℂ))).re < 0`,
+implementing the explicit finite-`e` polar comparison (Prop. 4.2 and the `e ≤ 2⁻²⁵⁶` bound of
+Prop. 4.5 in `papers/lu-qi-keng-bergman-kernel-zeros/main.tex`) paired with an independent
+96-cell pure-integer interval enclosure certifying `I(3/4) < -1/500`.
 
 The proof proceeds in four completely elementary stages (with no dominated convergence,
 no improper integrals on `ℝ`, and no `native_decide`):
@@ -1530,29 +1533,30 @@ def checkCell (j : ℕ) (w : ℕ × ℕ × ℤ) : Bool :=
     decide (1073741824 * w_hi * Q_hi ≤ q * D_lo)
 
 /-- 96-cell witness table `(s_lo, s_hi, q)` on `[0, 3/4]` with width `1/128` and scale `2^20`,
-partitioned into four 24-cell blocks so every `decide` call stays well below `maxRecDepth`. -/
-def cellWitnesses0 : List (ℕ × ℕ × ℤ) := [
+partitioned into four dyadic subintervals (`[0, 3/16]`, `[3/16, 3/8]`, `[3/8, 9/16]`, `[9/16, 3/4]`)
+so every `decide` call stays well below `maxRecDepth`. -/
+def cellWitnesses_0_to_3_16 : List (ℕ × ℕ × ℤ) := [
   (0, 156, 469), (155, 220, 646), (219, 268, 765), (267, 307, 847), (306, 342, 904), (341, 372, 936),
   (371, 400, 951), (399, 425, 947), (424, 448, 927), (447, 470, 894), (469, 490, 848), (489, 508, 790),
   (507, 526, 725), (525, 543, 651), (542, 558, 569), (557, 573, 484), (572, 587, 394), (586, 600, 303),
   (599, 612, 209), (611, 624, 117), (623, 635, 25), (634, 646, -60), (645, 656, -141), (655, 666, -218)
 ]
 
-def cellWitnesses1 : List (ℕ × ℕ × ℤ) := [
+def cellWitnesses_3_16_to_3_8 : List (ℕ × ℕ × ℤ) := [
   (665, 675, -291), (674, 683, -359), (682, 691, -420), (690, 699, -476), (698, 706, -526), (705, 712, -569),
   (711, 719, -605), (718, 725, -635), (724, 730, -659), (729, 735, -675), (734, 740, -686), (739, 744, -691),
   (743, 748, -690), (747, 752, -684), (751, 755, -674), (754, 758, -659), (757, 760, -640), (759, 762, -618),
   (761, 764, -593), (763, 766, -565), (765, 767, -536), (766, 768, -504), (767, 768, -472), (767, 768, -437)
 ]
 
-def cellWitnesses2 : List (ℕ × ℕ × ℤ) := [
+def cellWitnesses_3_8_to_9_16 : List (ℕ × ℕ × ℤ) := [
   (767, 768, -401), (767, 768, -366), (766, 768, -331), (765, 767, -297), (763, 766, -264), (761, 764, -232),
   (759, 762, -202), (757, 760, -174), (754, 758, -147), (751, 755, -123), (747, 752, -100), (743, 748, -79),
   (739, 744, -60), (734, 740, -42), (729, 735, -27), (724, 730, -14), (718, 725, -2), (711, 719, 9),
   (705, 712, 19), (698, 706, 26), (690, 699, 33), (682, 691, 38), (674, 683, 41), (665, 675, 44)
 ]
 
-def cellWitnesses3 : List (ℕ × ℕ × ℤ) := [
+def cellWitnesses_9_16_to_3_4 : List (ℕ × ℕ × ℤ) := [
   (655, 666, 45), (645, 656, 46), (634, 646, 46), (623, 635, 45), (611, 624, 43), (599, 612, 41),
   (586, 600, 39), (572, 587, 36), (557, 573, 34), (542, 558, 31), (525, 543, 28), (507, 526, 25),
   (489, 508, 22), (469, 490, 19), (447, 470, 16), (424, 448, 13), (399, 425, 11), (371, 400, 9),
@@ -1560,7 +1564,8 @@ def cellWitnesses3 : List (ℕ × ℕ × ℤ) := [
 ]
 
 def cellWitnesses : List (ℕ × ℕ × ℤ) :=
-  cellWitnesses0 ++ cellWitnesses1 ++ cellWitnesses2 ++ cellWitnesses3
+  cellWitnesses_0_to_3_16 ++ cellWitnesses_3_16_to_3_8 ++
+    cellWitnesses_3_8_to_9_16 ++ cellWitnesses_9_16_to_3_4
 
 def checkAllAux (j : ℕ) : List (ℕ × ℕ × ℤ) → Bool
   | [] => true
@@ -1574,35 +1579,37 @@ lemma checkAllAux_append (j : ℕ) (l₁ l₂ : List (ℕ × ℕ × ℤ)) :
     simp only [List.cons_append, checkAllAux, List.length_cons, ih, Bool.and_assoc,
       show j + 1 + ws.length = j + (ws.length + 1) by omega]
 
-lemma checkAllAux0_true : checkAllAux 0 cellWitnesses0 = true := by decide
-lemma checkAllAux1_true : checkAllAux 24 cellWitnesses1 = true := by decide
-lemma checkAllAux2_true : checkAllAux 48 cellWitnesses2 = true := by decide
-lemma checkAllAux3_true : checkAllAux 72 cellWitnesses3 = true := by decide
+lemma checkAllAux_0_to_3_16 : checkAllAux 0 cellWitnesses_0_to_3_16 = true := by decide
+lemma checkAllAux_3_16_to_3_8 : checkAllAux 24 cellWitnesses_3_16_to_3_8 = true := by decide
+lemma checkAllAux_3_8_to_9_16 : checkAllAux 48 cellWitnesses_3_8_to_9_16 = true := by decide
+lemma checkAllAux_9_16_to_3_4 : checkAllAux 72 cellWitnesses_9_16_to_3_4 = true := by decide
 
-lemma cellWitnesses0_length : cellWitnesses0.length = 24 := by decide
-lemma cellWitnesses1_length : cellWitnesses1.length = 24 := by decide
-lemma cellWitnesses2_length : cellWitnesses2.length = 24 := by decide
-lemma cellWitnesses3_length : cellWitnesses3.length = 24 := by decide
+lemma cellWitnesses_0_to_3_16_length : cellWitnesses_0_to_3_16.length = 24 := by decide
+lemma cellWitnesses_3_16_to_3_8_length : cellWitnesses_3_16_to_3_8.length = 24 := by decide
+lemma cellWitnesses_3_8_to_9_16_length : cellWitnesses_3_8_to_9_16.length = 24 := by decide
+lemma cellWitnesses_9_16_to_3_4_length : cellWitnesses_9_16_to_3_4.length = 24 := by decide
 
 lemma checkAllAux_true : checkAllAux 0 cellWitnesses = true := by
   simp only [cellWitnesses, checkAllAux_append, List.length_append,
-    cellWitnesses0_length, cellWitnesses1_length, cellWitnesses2_length]
+    cellWitnesses_0_to_3_16_length, cellWitnesses_3_16_to_3_8_length, cellWitnesses_3_8_to_9_16_length]
   norm_num only
-  rw [checkAllAux0_true, checkAllAux1_true, checkAllAux2_true, checkAllAux3_true]
+  rw [checkAllAux_0_to_3_16, checkAllAux_3_16_to_3_8, checkAllAux_3_8_to_9_16, checkAllAux_9_16_to_3_4]
   rfl
 
 lemma cellWitnesses_length : cellWitnesses.length = 96 := by
   simp only [cellWitnesses, List.length_append,
-    cellWitnesses0_length, cellWitnesses1_length, cellWitnesses2_length, cellWitnesses3_length]
+    cellWitnesses_0_to_3_16_length, cellWitnesses_3_16_to_3_8_length,
+    cellWitnesses_3_8_to_9_16_length, cellWitnesses_9_16_to_3_4_length]
 
-lemma cellWitnesses0_sum : (cellWitnesses0.map (fun w ↦ w.2.2)).sum = 12982 := by decide
-lemma cellWitnesses1_sum : (cellWitnesses1.map (fun w ↦ w.2.2)).sum = -13664 := by decide
-lemma cellWitnesses2_sum : (cellWitnesses2.map (fun w ↦ w.2.2)).sum = -2651 := by decide
-lemma cellWitnesses3_sum : (cellWitnesses3.map (fun w ↦ w.2.2)).sum = 570 := by decide
+lemma cellWitnesses_0_to_3_16_sum : (cellWitnesses_0_to_3_16.map (fun w ↦ w.2.2)).sum = 12982 := by decide
+lemma cellWitnesses_3_16_to_3_8_sum : (cellWitnesses_3_16_to_3_8.map (fun w ↦ w.2.2)).sum = -13664 := by decide
+lemma cellWitnesses_3_8_to_9_16_sum : (cellWitnesses_3_8_to_9_16.map (fun w ↦ w.2.2)).sum = -2651 := by decide
+lemma cellWitnesses_9_16_to_3_4_sum : (cellWitnesses_9_16_to_3_4.map (fun w ↦ w.2.2)).sum = 570 := by decide
 
 lemma cellWitnesses_sum_eq : (cellWitnesses.map (fun w ↦ w.2.2)).sum = -2763 := by
   simp only [cellWitnesses, List.map_append, List.sum_append,
-    cellWitnesses0_sum, cellWitnesses1_sum, cellWitnesses2_sum, cellWitnesses3_sum]
+    cellWitnesses_0_to_3_16_sum, cellWitnesses_3_16_to_3_8_sum,
+    cellWitnesses_3_8_to_9_16_sum, cellWitnesses_9_16_to_3_4_sum]
   norm_num
 
 lemma checkCell_of_checkAllAux {j k : ℕ} {l : List (ℕ × ℕ × ℤ)}

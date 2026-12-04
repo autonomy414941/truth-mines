@@ -7,7 +7,7 @@ import Mathlib.Analysis.Normed.Module.Convex
 # Bergman Space, Bergman Kernel, and the Boas Problem 5 Domain Family `D_{a,e}`
 
 This module gives the core definitions and foundational statements for the formalization of
-Theorem 1.1(a) from `papers/lu-qi-keng-bergman-kernel-zeros/main.tex` (resolving Boas 2000
+Theorem 1.2(a) from `papers/lu-qi-keng-bergman-kernel-zeros/main.tex` (resolving Boas 2000
 Problem 5):
 
 * `bergmanSubspace Ω`: the Bergman space $A^2(\Omega)$ of square-integrable holomorphic functions
@@ -24,7 +24,7 @@ Problem 5):
 * `bergmanDomain a e` and `boasDomain e`: the family of bounded open connected convex domains
   $D_{a,e} = \{(z, w) \in \mathbb{C}^2 : |z| + |w| < 1 \land (1 - e)|\operatorname{Im} z| + |w| < 1 - ae\}$
   and $D_e = D_{3/4, e}$, together with their basic geometric properties.
-* `Theorem1_1a_Statement` and `BoasProblem5Statement`: the exact target statements proved in
+* `BoasDomainZeroFamilyStatement` and `BoasProblem5Statement`: the exact target statements proved in
   `Main.lean`.
 -/
 
@@ -562,12 +562,12 @@ lemma bergmanDomain_conj_inv {a e : ℝ} {z w : ℂ} (h : (z, w) ∈ bergmanDoma
 
 /-! ### Target Theorem Statements (proved in `Main.lean`) -/
 
-/-- Statement of Theorem 1.1(a) from `papers/lu-qi-keng-bergman-kernel-zeros/main.tex`:
+/-- Statement of Theorem 1.2(a) from `papers/lu-qi-keng-bergman-kernel-zeros/main.tex`:
 for every `0 < e ≤ 2⁻¹ ^ 256`, `D_e = boasDomain e` is a bounded open connected convex domain
 in `ℂ²` containing `(-1, 1) × {0}`, its Bergman kernel is real and strictly negative at
 `((1 - e^2, 0), (-(1 - e^2), 0))`, and there exists `x ∈ (0, 1 - e^2)` with
 `bergmanKernel (boasDomain e) (x, 0) (-x, 0) = 0`. -/
-def Theorem1_1a_Statement : Prop :=
+def BoasDomainZeroFamilyStatement : Prop :=
   ∀ e : ℝ, 0 < e → e ≤ (2 : ℝ)⁻¹ ^ (256 : ℕ) →
     IsOpen (boasDomain e) ∧
     Bornology.IsBounded (boasDomain e) ∧
