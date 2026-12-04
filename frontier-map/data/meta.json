@@ -840,6 +840,29 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "lu-qi-keng-bergman-kernel-zeros": {
+        "checked_results": [
+          {
+            "case": "lu-qi-keng-bergman-kernel-zeros",
+            "check": "certificate:experiments/lu-qi-keng-bergman-kernel-zeros/verify.py@976d3183a9baa81e9bc72dc06b301f96adfe421c#5d907bf3127039b52a2a81491243049e0016cbf2567ae3231666522a5fcb3eba",
+            "checked": true,
+            "claim": "construction",
+            "direction": "=",
+            "id": "lu-qi-keng-bergman-kernel-zeros:boas-problem-5-convex-c2",
+            "locator": "Opening Theorem (lines 3-8) and Strongly convex smoothing section (lines 87-99), verified by verify.py and independent.py",
+            "quantity": "complex dimension of bounded convex (and real-analytic strongly convex) domain with interior Bergman kernel zero",
+            "quote": "**Theorem.** Put $a=3/4$. For every $0<e\\le 2^{-256}$, the bounded domain\n$$\n D_e=\\{(z,w)\\in\\mathbb C^2:\\ |z|+|w|<1,\\quad\n                 (1-e)|\\operatorname{Im}z|+|w|<1-ae\\}\n$$\nhas an interior Bergman kernel zero.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/976d3183a9baa81e9bc72dc06b301f96adfe421c/experiments/lu-qi-keng-bergman-kernel-zeros/README.md",
+            "type": "result",
+            "value": 2
+          }
+        ],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "neighbourly-four-simplices-s4:s4-at-most-21": {
         "checked_results": [],
         "grounded": [],
@@ -1168,7 +1191,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T00:05:07Z",
+  "generated_at": "2026-12-04T00:15:44Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -5973,10 +5996,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1121,
+      "active": 1120,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 208,
+      "ours": 209,
       "quiet": 3538
     },
     "coverage_tier": {
@@ -5985,15 +6008,15 @@
     },
     "curated": 544,
     "curated_status": {
-      "bounded": 153,
+      "bounded": 154,
       "claimed": 88,
-      "open": 228,
+      "open": 227,
       "settled": 75
     },
     "drift": {
       "current": 1077,
-      "moved": 397,
-      "unchecked": 3437
+      "moved": 396,
+      "unchecked": 3438
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -6009,21 +6032,21 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 235,
+      "truth_mines": 236,
       "wikipedia": 375
     },
     "own_mentions": 1506,
     "problems": 4911,
     "status": {
-      "bounded": 154,
+      "bounded": 155,
       "claimed": 195,
-      "open": 3575,
+      "open": 3574,
       "settled": 987
     },
     "tier": {
       "catalog": 4367,
-      "frontier": 289,
-      "landmark": 212,
+      "frontier": 288,
+      "landmark": 213,
       "millennium": 6,
       "watch": 37
     },
@@ -6031,10 +6054,10 @@
     "truth_mines_questions": 174,
     "truth_mines_settled": 120,
     "verification": {
-      "certificate": 107,
+      "certificate": 108,
       "lean": 447,
       "none": 3460,
-      "paper": 885,
+      "paper": 884,
       "unverified": 12
     }
   }
