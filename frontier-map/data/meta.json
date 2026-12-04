@@ -1227,6 +1227,20 @@
             "source": "https://github.com/tomato414941/truth-mines/blob/db9e530a6f1edb7e684da30067361be1df3cc1b2/experiments/repeated-frame-minimizers/README.md",
             "type": "result",
             "value": 32768
+          },
+          {
+            "case": "repeated-frame-minimizers",
+            "check": "certificate:TruthMines/RepeatedFrameMinimizers/Main.lean@9bf745d1cff84ddba90939c3255ece1888cb0370#7c0cc6357323bc050b0e9704f73e17bb50fa939f660caa45dbf493a4f85c22bb",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "repeated-frame-minimizers:transition-rate-and-uniqueness-lean4",
+            "locator": "repeated_frame_minimizers_full in TruthMines/RepeatedFrameMinimizers/Main.lean (registered in Questions.lean as RepeatedFrameTransitionRateAndUniqueness)",
+            "quantity": "two-sided Theta(1/N) transition rate (d-r)/(4d(d+1)N) < 2 - p_*^F(d, N) <= 32768 d^4 / N and strict uniqueness on (0, p_*^F) over both R and C (end-to-end Lean 4 formalization in TruthMines/RepeatedFrameMinimizers, 7 modules, 92 declarations, standard axioms only)",
+            "quote": "All definitions and proofs are carried out directly over `EuclideanSpace 𝕜 (Fin d)` for `[RCLike 𝕜]` using Mathlib's inner-product space and Hermitian spectral theory, depending only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) with no `native_decide` and no broad `import Mathlib`.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/9bf745d1cff84ddba90939c3255ece1888cb0370/TruthMines/RepeatedFrameMinimizers/README.md",
+            "type": "result",
+            "value": 32768
           }
         ],
         "grounded": [],
@@ -1465,7 +1479,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T12:52:47Z",
+  "generated_at": "2026-12-04T13:17:41Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6273,7 +6287,7 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 223,
+      "ours": 224,
       "quiet": 3538
     },
     "coverage_tier": {
@@ -6288,7 +6302,7 @@
       "settled": 79
     },
     "drift": {
-      "current": 1084,
+      "current": 1085,
       "moved": 395,
       "unchecked": 3445
     },
@@ -6306,30 +6320,30 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 250,
+      "truth_mines": 251,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4924,
+    "problems": 4925,
     "status": {
       "bounded": 161,
       "claimed": 195,
       "open": 3573,
-      "settled": 995
+      "settled": 996
     },
     "tier": {
-      "catalog": 4371,
+      "catalog": 4372,
       "frontier": 296,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 54,
-    "truth_mines_questions": 178,
-    "truth_mines_settled": 124,
+    "truth_mines_questions": 179,
+    "truth_mines_settled": 125,
     "verification": {
-      "certificate": 115,
-      "lean": 454,
+      "certificate": 114,
+      "lean": 456,
       "none": 3460,
       "paper": 883,
       "unverified": 12
