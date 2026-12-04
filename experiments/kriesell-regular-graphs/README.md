@@ -1,11 +1,12 @@
 # Kriesell's conjecture for cubic and 4-regular graphs, and atoms of regular 1-tough graphs
 
 Kriesell's conjecture says that every minimally 1-tough graph has a vertex of degree 2.
-This directory proves it for regular graphs of degree at most 4: no cubic graph and no
-4-regular graph is minimally 1-tough. The proof rests on a theorem about *atoms* of regular
-1-tough graphs, which also restricts the shape of any regular counterexample of higher
-degree. A computer search with a test that looks at one side of a small edge cut shows that
-a 5-regular counterexample has at least 28 vertices and a 6-regular one at least 27.
+This directory proves it for regular graphs of degree at most 4 with at least three
+vertices: no cubic graph and no 4-regular graph is minimally 1-tough. The proof rests on a
+theorem about *atoms* of regular 1-tough graphs, which also restricts the shape of any
+regular counterexample of higher degree. A computer search with a test that looks at one
+side of a small edge cut shows that a 5-regular counterexample has at least 28 vertices and
+a 6-regular one at least 27.
 
 The conjecture itself stays open, also for regular graphs of degree 5 or more. See
 [Limits](#limits).
@@ -21,7 +22,9 @@ This is the convention of `TruthMines/KriesellMinimallyTough/Defs.lean` (`IsUnit
 `IsMinimallyUnitTough`). The papers define a minimally 1-tough graph as a graph of toughness
 exactly 1 in which every edge deletion lowers the toughness. Such a graph is 1-tough and all
 its edges are critical, so a graph that is not minimally 1-tough in the sense used here is
-not minimally 1-tough in the sense of the papers either.
+not minimally 1-tough in the sense of the papers either. In the sense used here the complete
+graphs with one and with two vertices are minimally 1-tough. They have no vertex of degree
+2, so the statements about Kriesell's conjecture below ask for at least three vertices.
 
 For a vertex set `X`, `d(X)` is the number of edges with exactly one end in `X`, and
 `e(X, Y)` is the number of edges between disjoint sets `X` and `Y`.
@@ -591,9 +594,11 @@ inside edges critical:
 ### Atom theorem, three implementations
 
 In every stage of the cross mode `check_atom_theorem`, `verify_atom_theorem.py` and
-`independent_check.py` read the same graphs, and `compare_summaries.py` found the same
-counts in all outputs that report them. The columns are as above; the last one counts the
-atoms whose complement is an atom.
+`independent_check.py` read the same graphs. Each of the three programs reports the six
+counts of the table and the number of checked graphs without a small set, and
+`compare_summaries.py` found these seven counts equal in the three outputs of every stage.
+It compares the counts of a stage, not the result for each graph. The columns are as above;
+the last one counts the atoms whose complement is an atom.
 
 | stage | checked | atoms | covered | critical | inside | complement is an atom |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -702,9 +707,10 @@ a 1-tough graph and such a vertex set with a critical edge inside it.
 `lake build TruthMines.KriesellMinimallyTough.RegularGraphs` ended with status 0 and without
 an error (1117 jobs). Its log has eight warnings from Lake about Mathlib imports, seven for
 `Defs.lean` and one for `RegularGraphs.lean`, and no warning about the Lean code.
-`tools/verify_lean.py --compiled` passed for `RegularGraphs.lean`: it reports 37 theorems,
-and none of them uses `sorry` or an axiom other than `propext`, `Classical.choice` and
-`Quot.sound`.
+`tools/verify_lean.py --compiled` passed for `RegularGraphs.lean`: it lists 37 statements,
+the 33 theorems and lemmas of the file and the four fields of the structure
+`IsClosedFamily`, and none of them uses `sorry` or an axiom other than `propext`,
+`Classical.choice` and `Quot.sound`.
 
 `python3 -m unittest discover -p "test_*.py"` in this directory ran 47 tests, and all of
 them passed.
@@ -744,14 +750,17 @@ them passed.
   side test is a necessary condition only: an atom side whose edges all pass would not have
   to occur in a counterexample. No such side was found, so the line of `check_atom_sides`
   that reports one was never printed in a real run; a test with a replaced edge test
-  exercises the corresponding line of `verify_atom_sides.py`. The search covers the degrees
-  5 and 6 and atom sides with at most 12 vertices, and nothing beyond.
+  exercises the corresponding line of `verify_atom_sides.py`. The search covers atom sides
+  with at most 12 vertices and three or four ports for the degree 5, or four ports for the
+  degree 6, and nothing beyond. The sides with 12 vertices were tested by `check_atom_sides`
+  alone; the three implementations were compared on sides with at most 10 vertices.
 - The comparison of Proposition G with brute force on whole graphs met critical edges
   inside atoms only in cubic graphs, where an atom has two boundary edges. For more ports
   the comparison rests on the mode `cuts`, on graphs with at most 7 vertices.
-- Nothing is proved for graphs that are not regular. The definition of an atom refers to the
-  degree `r`, and the counts in Step 1, Step 3, Lemma E and Theorem B use that every vertex
-  has degree `r`.
+- Nothing is proved about Kriesell's conjecture for graphs that are not regular. The
+  definition of an atom refers to the degree `r`, and the counts in Step 1, Step 3, Lemma E
+  and Theorem B use that every vertex has degree `r`. Only the side test of Proposition G
+  holds without regularity, as the remark after its proof says.
 - The computer checks of Propositions C and F, of Corollary 6 and of Lemmas D and E cover
   small graphs only, and on these graphs critical edges inside atoms with three or more
   boundary edges are rare or absent. The checks of Steps 0 to 4 run over all vertex sets and
