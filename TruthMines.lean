@@ -59,3 +59,4 @@ import TruthMines.LuQiKengBergmanZeros.Main
 import TruthMines.LuQiKengBergmanZeros.Questions
 import TruthMines.RepeatedFrameMinimizers.Main
 import TruthMines.RepeatedFrameMinimizers.Questions
+import TruthMines.PermanentalStars.Questions
