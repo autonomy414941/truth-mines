@@ -899,6 +899,20 @@
             "source": "https://github.com/tomato414941/truth-mines/blob/976d3183a9baa81e9bc72dc06b301f96adfe421c/experiments/lu-qi-keng-bergman-kernel-zeros/README.md",
             "type": "result",
             "value": 2
+          },
+          {
+            "case": "lu-qi-keng-bergman-kernel-zeros",
+            "check": "certificate:TruthMines/LuQiKengBergmanZeros/Main.lean@c1f37702618eb78e60f71ff4b92293d9ced1a1b7#54397fd8ccd0920534a8db6a3c13db6fef64523c4864c2a1b5ae8309bfdf0015",
+            "checked": true,
+            "claim": "construction",
+            "direction": "=",
+            "id": "lu-qi-keng-bergman-kernel-zeros:boas-problem-5-lean4",
+            "locator": "boasDomain_bergmanKernel_zero_family and boas_problem_5 in TruthMines/LuQiKengBergmanZeros/Main.lean (registered in Questions.lean)",
+            "quantity": "complex dimension of bounded convex domain in C^n with interior Bergman kernel zero (end-to-end Lean 4 formalization of Theorem 1.2(a) and Boas 2000 Problem 5)",
+            "quote": "Every analytic ingredient—from the two-variable polydisc Cauchy integral formula and closedness of the Bergman space `A²(Ω)` to the Riesz-representation definition of `bergmanKernel Ω`, Hartogs reduction, radial kernel computation, Neumann-series perturbation, polar asymptotic comparison, and the 96-cell pure-integer interval enclosure—is proved directly from Mathlib (`DifferentiableOn ℂ` and `MeasureTheory.Lp ℂ 2`), depending only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) with no `native_decide` and no broad `import Mathlib`.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/c1f37702618eb78e60f71ff4b92293d9ced1a1b7/TruthMines/LuQiKengBergmanZeros/README.md",
+            "type": "result",
+            "value": 2
           }
         ],
         "grounded": [
@@ -1365,7 +1379,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T11:15:56Z",
+  "generated_at": "2026-12-04T11:38:25Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6173,7 +6187,7 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 217,
+      "ours": 219,
       "quiet": 3538
     },
     "coverage_tier": {
@@ -6188,7 +6202,7 @@
       "settled": 78
     },
     "drift": {
-      "current": 1080,
+      "current": 1082,
       "moved": 395,
       "unchecked": 3443
     },
@@ -6206,30 +6220,30 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 244,
+      "truth_mines": 246,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4918,
+    "problems": 4920,
     "status": {
       "bounded": 160,
       "claimed": 195,
       "open": 3573,
-      "settled": 990
+      "settled": 992
     },
     "tier": {
-      "catalog": 4367,
+      "catalog": 4369,
       "frontier": 294,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 54,
-    "truth_mines_questions": 174,
-    "truth_mines_settled": 120,
+    "truth_mines_questions": 176,
+    "truth_mines_settled": 122,
     "verification": {
-      "certificate": 114,
-      "lean": 449,
+      "certificate": 113,
+      "lean": 452,
       "none": 3460,
       "paper": 883,
       "unverified": 12
