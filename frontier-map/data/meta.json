@@ -404,6 +404,29 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "angular-gaussian-modes": {
+        "checked_results": [
+          {
+            "case": "angular-gaussian-modes",
+            "check": "certificate:experiments/angular-gaussian-modes/verify.py@ef068a62a0587600f4a81b0214700ae8de5ed681#dcf2ff0c3857b4397865dbbd70cc9fb30bb44c2f2992639620a01394ad9c2d7d",
+            "checked": true,
+            "claim": "proof",
+            "direction": "=",
+            "id": "angular-gaussian-modes:full-classification-and-prop1-correction",
+            "locator": "Theorem table, meridian monotonicity (eqs. 1-3), pole curvature (eq. 4), and exact d=3,4 examples (lines 9-105), verified by rational enclosures in verify.py and 56/56 independent checks in independent.py",
+            "quantity": "minimum dimension d >= 2 at which an ESAG distribution (Ve = e, det V = 1, alpha > 0) can exceed the modality threshold rho_max > H_d(alpha) (with north pole always a saddle, refuting Paine et al. 2018 Prop. 1(ii), and full classification of all modes, minima, stationary spheres, and Hessian signatures for all d >= 2)",
+            "quote": "**Theorem.** Every local maximum of $f$ is global, and every local minimum is global. Their locations are as follows.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/ef068a62a0587600f4a81b0214700ae8de5ed681/experiments/angular-gaussian-modes/README.md",
+            "type": "result",
+            "value": 3
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "based-simplices-r4-realization:ten-member-based-neighbourly-family": {
         "checked_results": [
           {
@@ -1275,6 +1298,29 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "reciprocal-gamma-log-concavity": {
+        "checked_results": [
+          {
+            "case": "reciprocal-gamma-log-concavity",
+            "check": "certificate:experiments/reciprocal-gamma-log-concavity/verify.py@59d9b1ecf4d74215251d7257216c4cba226688a0#d48e0a1a0809cc84054019c51dacbfa3d708692438f5a44ad333b10d9ba0072d",
+            "checked": true,
+            "claim": "proof",
+            "direction": "=",
+            "id": "reciprocal-gamma-log-concavity:sharp-positive-parameter-threshold",
+            "locator": "Theorem, Comparing central beta integrals, Failure below the boundary, and Sharp half-line for log-concavity (lines 10-87), verified by verify.py and 1,460 rational gamma-enclosure checks in independent.py",
+            "quantity": "sharp threshold d_0 = 1 on d = a + alpha + beta for universal coefficient and function nonnegativity of the reciprocal gamma Turánian F_{a+alpha} F_{a+beta} - F_a F_{a+alpha+beta} over all positive a, alpha, beta and admissible log-concave sequences h (equivalently the sharp universal log-concavity half-line [1, infty), complementing Liu's Zenodo 22729164 necessity on d < 1)",
+            "quote": "**Theorem.** Fix \\(a,\\alpha,\\beta>0\\), put \\(b=a+\\alpha,\\ c=a+\\beta,\\ d=a+\\alpha+\\beta\\), and set\n\\[\n D_h(x)=F_b(x)F_c(x)-F_a(x)F_d(x).\n\\]\nThe following are equivalent.\n\n1. \\(d\\ge1\\).\n2. Every admissible \\(h\\) has \\([x^m]D_h\\ge0\\) for every \\(m\\ge0\\).\n3. Every admissible \\(h\\) has \\(D_h(x)\\ge0\\) for every real \\(x\\ge0\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/59d9b1ecf4d74215251d7257216c4cba226688a0/experiments/reciprocal-gamma-log-concavity/README.md",
+            "type": "result",
+            "value": 1
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "repeated-frame-minimizers": {
         "checked_results": [
           {
@@ -1346,10 +1392,25 @@
             "source": "https://github.com/tomato414941/truth-mines/blob/37e2cc403c57d6e5cd09a18cd925e548f751c003/experiments/smallest-disconnected-realization-space/README.md",
             "type": "result",
             "value": 12
+          },
+          {
+            "case": "smallest-disconnected-realization-space",
+            "check": "certificate:TruthMines/DisconnectedRealizationSpace/Questions.lean@8eedce719693b44547726702b43b91a6d834b6ff#398bbe2a7bc87af2aad6c88cbbf6e527e8435cfb3fc0fa1cef1e2ffd7fa9429e",
+            "checked": true,
+            "claim": "proof",
+            "direction": "<=",
+            "id": "smallest-disconnected-realization-space:rank3-12-elements-lean4",
+            "locator": "twelve_point_disconnected_realization_space and exists_twelve_point_disconnected_realization_space in TruthMines/DisconnectedRealizationSpace/Questions.lean (registered in #frontier as TwelvePointDisconnectedRealizationSpace)",
+            "quantity": "end-to-end Lean 4 formalization of the 12-element rank-3 oriented matroid with disconnected Tsukamoto realization space R(chi), homeomorphic R+(chi), unquotiented sets, trivial signed automorphism group, and disconnected relabeling quotient (lowering Tsukamoto 2013's 13-element record to 12)",
+            "quote": "All proofs depend only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`, no `native_decide`, and no broad `import Mathlib`.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/8eedce719693b44547726702b43b91a6d834b6ff/TruthMines/DisconnectedRealizationSpace/README.md",
+            "type": "result",
+            "value": 12
           }
         ],
         "grounded": [
-          "construction"
+          "construction",
+          "proof"
         ],
         "incoming_implications": [],
         "outgoing_implications": []
@@ -1565,7 +1626,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T14:37:29Z",
+  "generated_at": "2026-12-04T16:14:48Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6373,22 +6434,22 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 228,
+      "ours": 231,
       "quiet": 3537
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 555,
+    "curated": 557,
     "curated_status": {
       "bounded": 161,
       "claimed": 88,
       "open": 225,
-      "settled": 81
+      "settled": 83
     },
     "drift": {
-      "current": 1088,
+      "current": 1091,
       "moved": 394,
       "unchecked": 3446
     },
@@ -6397,7 +6458,7 @@
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 555,
+      "curated": 557,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -6406,32 +6467,32 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 255,
+      "truth_mines": 258,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4928,
+    "problems": 4931,
     "status": {
       "bounded": 162,
       "claimed": 195,
       "open": 3572,
-      "settled": 999
+      "settled": 1002
     },
     "tier": {
-      "catalog": 4373,
-      "frontier": 298,
+      "catalog": 4374,
+      "frontier": 300,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 54,
-    "truth_mines_questions": 180,
-    "truth_mines_settled": 126,
+    "truth_mines_questions": 181,
+    "truth_mines_settled": 127,
     "verification": {
-      "certificate": 114,
-      "lean": 458,
+      "certificate": 113,
+      "lean": 460,
       "none": 3460,
-      "paper": 884,
+      "paper": 886,
       "unverified": 12
     }
   }

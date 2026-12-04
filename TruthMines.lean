@@ -60,4 +60,5 @@ import TruthMines.LuQiKengBergmanZeros.Questions
 import TruthMines.RepeatedFrameMinimizers.Main
 import TruthMines.RepeatedFrameMinimizers.Questions
 import TruthMines.PermanentalStars.Questions
+import TruthMines.DisconnectedRealizationSpace.Questions
 import TruthMines.OpenlyDisjointCycles.Main
