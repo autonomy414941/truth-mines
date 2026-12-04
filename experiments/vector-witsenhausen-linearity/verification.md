@@ -34,3 +34,41 @@ at equality, optimization over all affine maps, and the strict tail
 competitor. The first report requested clearer attribution of the scalar
 theorem and narrower wording about the result below threshold. A fresh
 read-only review accepted the revised manuscript.
+
+## Independent rederivation
+
+An additional blind session recovered the boundary parametrization, the
+tail exponent test and the reduction of vector necessity to a largest
+eigenmode. It flagged the degeneracy at zero effort weight. Indeed, at
+`k = 0` every constant encoder paired with the matching constant decoder
+has zero cost. The theorem assumes `k > 0`. The session did not reconstruct
+sufficiency or prove boundary uniqueness. It asked whether the time split
+can be chosen jointly in the anisotropic case. Equation (2) of the manuscript
+holds for a single scalar split applied to the entire vector. The minimum
+of its weights occurs at the largest reference variance. At equality,
+equation (3) forces zero output relative entropy, and (1) then forces the
+encoder itself to agree with the reference almost surely.
+
+The session supplied [symbolic.py](symbolic.py). Its eleven groups include
+two rational boundary instances, 38 smaller-mode multiplier checks, and
+controls for an incorrect critical curve. The replay used SymPy 1.14.0.
+
+```sh
+python3 -B -O symbolic.py
+```
+
+The original expand-then-simplify implementation reached the replay CPU
+limit. Combining the rational terms and factoring tests the same
+identities exactly. The distributed script also keeps every check active
+under Python optimization.
+
+A focused blind review independently obtained equation (1), the ordering of
+the admissible stationary scales, and the singular-value proof of necessity.
+It reduced sufficiency to a bound on the joint posterior-mean discrepancy
+and left that bound open. In the manuscript's notation its squared
+discrepancy is precisely the sum of the directional Fisher informations.
+Inequality (2) bounds this sum by
+`(1 + r)^2 E||U - V||^2 - 2H/c_*`. This gives the requested bound and
+retains the entropy term that determines equality. The read-only manuscript
+audit checked this step directly. Neither blind derivation independently
+established the entire theorem.
