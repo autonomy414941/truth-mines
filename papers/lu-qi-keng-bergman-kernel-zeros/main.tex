@@ -51,16 +51,15 @@ D_e=\bigl\{(z,w)\in\C^2:\ |z|+|w|<1,\ \ (1-e)|\Im z|+|w|<1-\tfrac34 e\bigr\},
 the intersection of the domain $\{|z|+|w|<1\}$ of Boas, Fu and Straube with a second convex region.
 We prove that for every $0<e\le 2^{-256}$ the Bergman kernel satisfies $K_{D_e}((x_e,0),(-x_e,0))<0$ at $x_e=1-e^2$.
 Since the kernel is real at pairs of real points and positive on the diagonal, it vanishes at $((x,0),(-x,0))$ for some $0<x<x_e$.
-A second, independent proof, based on Cartesian slices and a residue, certifies the conclusion for $e=10^{-6}$ and $e=2^{-256}$ in exact rational arithmetic, and certifies the opposite sign when the cutoff $3/4$ is replaced by $1/4$.
+A second, independent proof, based on Cartesian slices and a residue, certifies in exact rational arithmetic that at $e=10^{-6}$ and $e=2^{-256}$ one has $K_{D_e}((x,0),(-x,0))<0$ for all $x<1$ sufficiently close to $1$ (giving an interior zero on $(0,1)$), and certifies the opposite sign in the same boundary limit when the cutoff $3/4$ is replaced by $1/4$.
 The first proof reduces the kernel on $\{w=0\}$ to a weighted Bergman kernel of the unit disk and shows that the perturbation of the weight changes the kernel at the nearly antipodal pair by an amount of exact order $e^{3/2}$:
 \[
 \lim_{e\to 0^+} 2\pi^2 e^{-3/2} K_{D_e}\bigl((x_e,0),(-x_e,0)\bigr)=\frac{384\sqrt2}{\pi}\,I\bigl(\tfrac34\bigr)=-\frac{722094183}{781250000},
 \]
 where $I(a)=\int_0^a\sqrt{r(a-r)}\,(a-r)(1-r)\,\Re\bigl[(1-ir)^2(1+ir)^{-8}\bigr]\,dr$.
 The closed form $I(3/4)=-240698061\pi/(10^{11}\sqrt2)$ comes from an elementary semicircle integral.
-Smoothing the two defining functions yields bounded strongly convex domains with real-analytic boundary that exhaust $D_e$; by Ramadanov's theorem their Bergman kernels also have interior zeros.
-The proofs are elementary.
-Two standard-library Python programs check the sign of the key integral by interval arithmetic and the finite-parameter estimates in exact rational arithmetic.
+For every $e\in(0,2^{-256}]\cup\{10^{-6}\}$, smoothing the two defining functions yields bounded strongly convex domains with real-analytic boundary that exhaust $D_e$; by Ramadanov's theorem their Bergman kernels also have interior zeros for all sufficiently small smoothing parameters.
+The first proof is self-contained and pen-and-paper, the second uses exact rational enclosures in standard-library Python, and a companion standard-library Python script independently encloses the sign of $I(3/4)$ by interval arithmetic.
 \end{abstract}
 
 \noindent\textbf{MSC2020:} 32A25 (primary); 32A36, 32Q02, 32T15, 30H20.\\
@@ -84,7 +83,7 @@ In $\C^2$ the analogous domain
 \[
 D_0=\{(z,w)\in\C^2:\ |z|+|w|<1\}
 \]
-behaves differently: its kernel has no zeros in the interior, but it vanishes at the pair of boundary points $(1,0)$, $(-1,0)$~\cite[Section~3]{boasfustraube1999}.
+behaves differently: its kernel has no zeros in the interior, while its explicit extension to the boundary vanishes at the boundary pair $(1,0)$, $(-1,0)$ (in particular $K_{D_0}((x,0),(-x,0))\to 0$ as $x\to 1^-$)~\cite[Section~3]{boasfustraube1999}.
 Boas, Fu and Straube remarked that ``it would be interesting to find a bounded convex domain in dimension $n=2$ whose Bergman kernel function has zeroes''~\cite[Remarks]{boasfustraube1999}, and Boas posed the question as follows.
 
 \begin{problem}[{Boas~\cite[p.~265]{boas2000}}]
@@ -94,7 +93,7 @@ Exhibit a bounded convex domain in $\C^2$ whose Bergman kernel function has zero
 
 Chen~\cite[p.~122]{chen2006} constructed a bounded, smooth, algebraic, strictly pseudoconvex complete Reinhardt domain in $\C^2$ whose kernel has zeros and asked: ``Is the Lu Qi-Keng conjecture valid for convex domains in $\C^2$?''
 Zhang and Yin~\cite[Section~4]{zhangyin2009} recorded that the question was still open and listed domains in $\C^2$ known to be Lu Qi-Keng domains, among them the ball, the bidisc, the minimal ball and the Thullen domains $\{|w|^{2p}+|z|^2<1\}$.
-Engli\v{s}~\cite{englis2000} showed that, for suitable strongly convex bases and defining functions, Hartogs domains with sufficiently large fiber dimension are strongly convex and have kernel zeros; the method gives no information about the dimension.
+Engli\v{s}~\cite{englis2000} showed that, for suitable strongly convex bases and defining functions, Hartogs domains with sufficiently large fiber dimension are strongly convex and have kernel zeros; because the fiber dimension is unspecified and large, this does not yield examples in $\C^2$.
 Recent work on zeros in $\C^2$ concerns non-convex Hartogs-type domains~\cite{edholmmathew2026,dengfu2026,fu2026}.
 
 \subsection*{Main results}
@@ -153,8 +152,8 @@ For $e=0$ the weight is $(1-|z|)^2$, and
 \[
 K_{D_0}\bigl((x,0),(-x,0)\bigr)=\frac{6(1-x^2)}{\pi^2(1+x^2)^4},
 \]
-which is positive for $|x|<1$ and vanishes at the boundary pair $x=\pm1$, the boundary zero found in~\cite{boasfustraube1999}.
-The second inequality in~\eqref{eq:domain} lowers the weight only on a thin lens of width of order $\sqrt e$ and depth of order $e$ around the segment $[-ia,ia]$, away from the points $\pm1$.
+which is positive for $|x|<1$ and tends to $0$ as $x\to 1^-$, reflecting the boundary zero at $(1,0)$, $(-1,0)$ found in~\cite{boasfustraube1999}.
+The second inequality in~\eqref{eq:domain} lowers the fiber radius by $O(e)$ only on a thin lens of width of order $\sqrt e$ around the segment $[-ia,ia]$, away from the points $\pm1$.
 At the pair $\pm x_e$, $x_e=1-e^2$, the unperturbed value is of order $e^2$, while the first variation is of exact order $e^{3/2}$ with a coefficient proportional to $I(a)$; $I(3/4)<0<I(1/4)$.
 
 \subsection*{Organization}
@@ -205,7 +204,14 @@ K_{\Omega_\varphi}\bigl((p,0),(q,0)\bigr)=\frac{k_\varphi(p,q)}{2\pi^2}.
 
 \begin{proof}
 Let $F\in A^2(\Omega_\varphi)$.
-For fixed $z$, $w\mapsto F(z,w)$ is holomorphic on the disk $\{|w|<\varphi(z)\}$, so by the mean value property
+By Tonelli's theorem, $\int_{|w|<\varphi(z)}|F(z,w)|^2\,dA(w)<\infty$ for almost every $z\in\Disk$.
+For any such $z$, $w\mapsto F(z,w)$ is holomorphic on $\{|w|<\varphi(z)\}$ and square integrable (hence integrable) there.
+On each smaller disk $\{|w|<r\}$ ($0<r<\varphi(z)$) the mean value property and Cauchy--Schwarz give
+\[
+\int_{|w|<r}F(z,w)\,dA(w)=\pi r^2F(z,0),\qquad
+\pi r^2|F(z,0)|^2\le\int_{|w|<r}|F(z,w)|^2\,dA(w),
+\]
+and letting $r\uparrow\varphi(z)$ by dominated and monotone convergence yields
 \[
 \int_{|w|<\varphi(z)}F(z,w)\,dA(w)=\pi\varphi(z)^2F(z,0),\qquad
 \pi\varphi(z)^2|F(z,0)|^2\le\int_{|w|<\varphi(z)}|F(z,w)|^2\,dA(w).
@@ -213,9 +219,9 @@ For fixed $z$, $w\mapsto F(z,w)$ is holomorphic on the disk $\{|w|<\varphi(z)\}$
 Put $(PF)(z,w)=F(z,0)$.
 By Fubini's theorem $\|PF\|^2=\int_\Disk|F(z,0)|^2\pi\varphi^2\,dA\le\|F\|^2$, so $P$ is a bounded operator on $A^2(\Omega_\varphi)$ with $P^2=P$, and
 \[
-\langle PF,G\rangle=\int_\Disk F(z,0)\,\overline{G(z,0)}\,\pi\varphi(z)^2\,dA(z)
+\langle PF,G\rangle=\int_\Disk F(z,0)\,\overline{G(z,0)}\,\pi\varphi(z)^2\,dA(z)=\langle F,PG\rangle
 \]
-is symmetric in $F$ and $G$.
+for all $F,G\in A^2(\Omega_\varphi)$.
 Hence $P$ is the orthogonal projection onto the closed subspace of functions independent of $w$, and $g\mapsto g(z)$ is a unitary map from $A^2(\Disk,\pi\varphi^2dA)$ onto that subspace; this gives the first assertion.
 For $q\in\Disk$ let $K_q=K_{\Omega_\varphi}(\cdot,(q,0))$.
 For every $F$, $F(q,0)=(PF)(q,0)=\langle PF,K_q\rangle=\langle F,PK_q\rangle$, so $PK_q=K_q$ and $K_q$ does not depend on $w$.
@@ -419,7 +425,7 @@ The substitution $\tau=\tan(\theta/2)$ gives
 \[
 \int_0^\pi\frac{d\theta}{A+B\cos\theta}=\int_0^\infty\frac{2\,d\tau}{(s+ia)+s\tau^2}=\frac2s\int_0^\infty\frac{d\tau}{\tau^2+\gamma^2}=\frac{\pi}{s\gamma}=\frac{\pi}{\sqrt{s(s+ia)}},
 \]
-where $\gamma=\sqrt{1+ia/s}$ has $\Re\gamma>0$; the identity $\int_0^\infty d\tau/(\tau^2+\gamma^2)=\pi/(2\gamma)$ holds for $\gamma>0$ and extends to $\Re\gamma>0$ by analytic continuation, and $s\gamma$ is the root of $s(s+ia)$ with positive real part.
+where $\gamma=\sqrt{1+ia/s}$ has $\Re\gamma>0$; the identity $\int_0^\infty d\tau/(\tau^2+\gamma^2)=\pi/(2\gamma)$ holds for $\gamma>0$ and extends to $\{\Re\gamma>0\}$ by analytic continuation (on every compact subset of $\{\Re\gamma>0\}$ the integrand is uniformly bounded by $C/(1+\tau^2)$), and $s\gamma$ is the root of $s(s+ia)$ with positive real part.
 Writing $1-\cos^2\theta=-B^{-2}(A+B\cos\theta)(B\cos\theta-A)+(B^2-A^2)B^{-2}$ and using $A^2-B^2=s(s+ia)$ and $\int_0^\pi(B\cos\theta-A)\,d\theta=-\pi A$,
 \[
 \int_0^\pi\frac{\sin^2\theta}{A+B\cos\theta}\,d\theta=\frac{\pi}{B^2}\Bigl(A-\sqrt{s(s+ia)}\Bigr).
@@ -461,7 +467,7 @@ Put $u=1+ir$; then $r=-i(u-1)$, $a-r=a+i(u-1)$, $1-r=1+i(u-1)$ and $1-ir=2-u$, s
 \[
 (a-r)(1-r)\frac{(1-ir)^2}{(1+ir)^8}=\sum_{j=0}^4p_j(a)\,(1+ir)^{j-8}.
 \]
-Differentiating Lemma~\ref{lem:semicircle} under the integral sign gives, for $m\ge1$,
+Differentiating Lemma~\ref{lem:semicircle} under the integral sign (justified near $s=1$ since $|s+ir|\ge s\ge 1/2$ for $s\ge 1/2$ and $r\in[0,a]$) gives, for $m\ge1$,
 \[
 \int_0^a\frac{\sqrt{r(a-r)}}{(s+ir)^m}\,dr=\frac{(-1)^{m-1}}{(m-1)!}\,F_0^{(m-1)}(s).
 \]
@@ -520,8 +526,8 @@ The $u$-support of $H_e(r,\cdot)$ has length at most $2\pi/\sqrt r$ and that of 
 Hence $|\Phi_e(r)|+|\Phi_0(r)|\le2\cdot2\cdot2^{26}\cdot2\pi r^{-1/2}$, and these radii contribute at most $\frac1\pi\int_0^dr\cdot2^{29}\pi r^{-1/2}\,dr=\frac23\,2^{29}d^{3/2}<2^{-18}$.
 
 \emph{Large radii, $d\le r<a$.}
-Both supports lie in $[-U,U]$, since $\pi\sqrt{a/d}<\pi\,2^{16}<U$ and $\sqrt{2/d}<U$; and $\sqrt e\,U<1<\pi/(2\sqrt e)$.
-For $|u|\le U$, with $t=\sqrt eu$, the expressions inside the brackets defining $H_0$ and $H_e$ differ by
+Both supports lie in $[-U,U]$, since $\pi\sqrt{a/d}<\pi\,2^{16}<U$ and $\sqrt{2/d}<U$; and $\sqrt e\,U\le 2^{-110}<\pi/2$.
+For $|u|\le U$, with $t=\sqrt eu$, the expression inside the brackets defining $H_e$ minus that defining $H_0$ is
 \[
 r\Bigl(\frac{u^2}2-\frac{1-\cos t}{e}\Bigr)+r(1-\cos t)\in\Bigl[0,\ re\Bigl(\frac{u^4}{24}+\frac{u^2}2\Bigr)\Bigr],
 \]
@@ -557,7 +563,7 @@ I\bigl(\tfrac34\bigr)\in2^{-46}\,[-404251613164,\,-348727946805]\subset[-0.00574
 I\bigl(\tfrac14\bigr)\in2^{-46}\,[105553508405,\,106746586821]\subset[0.0015000,\,0.0015170],
 \]
 so $I(3/4)<-1/250$ and $I(1/4)>1/1000$.
-Since $384\sqrt2/\pi>96$, Proposition~\ref{prop:limit} and the proof of Proposition~\ref{prop:explicit} give $e^{-3/2}k_e(x_e,-x_e)\le96\cdot(-\frac1{250})+B(e)<0$ for $0<e\le2^{-256}$; \texttt{verify.py} checks this inequality in exact rational arithmetic, with $B(2^{-256})$ as above.
+Since $384\sqrt2/\pi>96$, Proposition~\ref{prop:limit} and the proof of Proposition~\ref{prop:explicit} give $e^{-3/2}k_e(x_e,-x_e)\le96\cdot(-348727946805\cdot2^{-46})+B(e)<96\cdot(-\frac1{250})+B(e)<0$ for $0<e\le2^{-256}$; \texttt{verify.py} asserts the sharper bound using the upper endpoint $-348727946805\cdot2^{-46}$ in exact rational arithmetic, with $B(2^{-256})$ as above.
 The enclosures contain the values $I(3/4)=-0.0053469665\ldots$ of Proposition~\ref{prop:closed} and $I(1/4)=0.0015085757\ldots$.
 
 \section{Second proof: Cartesian slices and a residue}
@@ -681,7 +687,7 @@ Then
 \[
 I(a)=\pi\,\Re\operatorname*{Res}_{y=i}\Bigl[\Gamma(y)\,\frac{(1-y)(a-y)(1-iy)^2}{(y-i)^8}\Bigr].
 \]
-Writing the residue as $\sqrt{1+ia}\,(\alpha+i\beta)$ with $\alpha,\beta\in\mathbb Q$,
+For rational $a\in(0,1)$, writing the residue as $\sqrt{1+ia}\,(\alpha+i\beta)$ with $\alpha,\beta\in\mathbb Q$,
 \[
 a=\tfrac34:\ \ \alpha+i\beta=\frac{-1657185831-2564576883\,i}{500000000000},\qquad
 a=\tfrac14:\ \ \alpha+i\beta=\frac{19803475-30492353\,i}{49433741312},
@@ -692,8 +698,8 @@ and the sign of $I(a)$ is the sign of $\alpha\sqrt{1+a^2}+\alpha-a\beta$, which 
 \begin{proof}
 For $0<y<a$ the boundary values of $\Gamma$ from above and below are $\pm i\sqrt{y(a-y)}$.
 Since $(1+iy)^8=(y-i)^8$, $I(a)=\Re\int_0^a\sqrt{y(a-y)}\,\Theta(y)\,dy$ with $\Theta(y)=(1-y)(a-y)(1-iy)^2(y-i)^{-8}$.
-The function $\Gamma\Theta$ is holomorphic off $[0,a]\cup\{i\}$ and is $O(|y|^{-3})$ at infinity, so the residue theorem on a large circle, with a contour shrinking onto the slit, gives $-2i\int_0^a\sqrt{y(a-y)}\,\Theta\,dy=-2\pi i\operatorname{Res}_{y=i}[\Gamma\Theta]$.
-The residue is the coefficient of $\eta^7$ in the expansion of $\Gamma(i+\eta)(1-i-\eta)(a-i-\eta)(2-i\eta)^2$, and $\Gamma(i+\eta)/\sqrt{1+ia}$ has a power series with coefficients in $\mathbb Q(i)$; the program \texttt{independent.py} computes it exactly.
+The function $\Gamma\Theta$ is holomorphic off $[0,a]\cup\{i\}$ and is $O(|y|^{-3})$ at infinity, so the residue theorem on a large circle, with a counterclockwise contour shrinking onto the slit (running from $a$ to $0$ along the upper edge and from $0$ to $a$ along the lower edge), gives $-2i\int_0^a\sqrt{y(a-y)}\,\Theta\,dy=-2\pi i\operatorname{Res}_{y=i}[\Gamma\Theta]$.
+The residue is the coefficient of $\eta^7$ in the expansion of $\Gamma(i+\eta)(1-i-\eta)(a-i-\eta)(2-i\eta)^2$; for rational $a$, $\Gamma(i+\eta)/\sqrt{1+ia}$ has a power series with coefficients in $\mathbb Q(i)$ (for general $a$ in $\mathbb Q(i,a)$), and the program \texttt{independent.py} computes it exactly.
 With $\sqrt{1+ia}=\mu+i\mu'$, $\mu=\sqrt{(\rho+1)/2}$, $\mu'=a/(2\mu)$ and $\rho=\sqrt{1+a^2}$, we get $\Re[(\mu+i\mu')(\alpha+i\beta)]=\bigl((\rho+1)\alpha-a\beta\bigr)/(2\mu)$, and the sign is decided exactly by comparing squares.
 \end{proof}
 
@@ -714,14 +720,14 @@ Extending the nonnegative majorants from $[y_1,a)$ to $[0,a]$, Lemma~\ref{lem:sp
 \end{align*}
 where $s=s(y)=ae+(1-e)y$.
 In each remaining integral the integrand is a product of a nondecreasing factor ($\beta(s)y^{3/2}$, $\kappa(s^2)\sqrt y$ or $\kappa(s)^2\sqrt y$) and a nonincreasing factor ($(1-y)(a-y)^{5/2}$ or $(1-y)(a-y)^{3/2}$), both nonnegative; so the sum over $600$ equal cells of (nondecreasing factor at the right endpoint) $\times$ (nonincreasing factor at the left endpoint) $\times$ (cell length) is an upper bound.
-The program \texttt{independent.py} evaluates these sums and the other terms in exact rational arithmetic, rounding every summand up to a multiple of $2^{-96}$, enclosing square roots by integer square roots at precision $2^{-96}$, and using $3<\pi<\frac{22}7$; it encloses the main term $\frac{16\sqrt2}3e^{3/2}\,\pi\,\Re[\sqrt{1+ia}(\alpha+i\beta)]$ from Lemma~\ref{lem:residue} in the same way, and checks $\frac6\pi\tilde\tau<1$.
-Table~\ref{tab:certified} lists the resulting bounds, divided by $e^{3/2}$ and rounded outward.
+The program \texttt{independent.py} evaluates these upper sums in exact rational arithmetic by rounding each cell summand up to a multiple of $2^{-96}$, encloses square roots by integer square roots at precision $2^{-96}$ and $\pi$ by $3<\pi<\frac{22}7$, encloses the main term $\frac{16\sqrt2}3e^{3/2}\,\pi\,\Re[\sqrt{1+ia}(\alpha+i\beta)]$ directly from these interval endpoints via Lemma~\ref{lem:residue}, and checks $\frac6\pi\tilde\tau<1$.
+Table~\ref{tab:certified} lists the resulting bounds, divided by $e^{3/2}$ and rounded outward; the final column is combined from the unrounded exact rational bounds before rounding outward.
 
 \begin{table}[t]
 \centering
 \small
 \setlength{\tabcolsep}{5pt}
-\caption{Certified bounds of Section~\ref{sec:proof-cartesian}, divided by $e^{3/2}$ and rounded outward. ``Main'' encloses $\frac{16\sqrt2}3I(a)$. The last column is an upper bound for $\tilde V+\tilde R$ when $a=3/4$ and a lower bound for $\tilde V-\tilde R$ when $a=1/4$.}
+\caption{Certified bounds of Section~\ref{sec:proof-cartesian}, divided by $e^{3/2}$ and rounded outward. ``Main'' encloses $\frac{16\sqrt2}3I(a)$. The last column is an upper bound for $(\tilde V+\tilde R)/e^{3/2}$ when $a=3/4$ and a lower bound for $(\tilde V-\tilde R)/e^{3/2}$ when $a=1/4$, computed from the unrounded exact rational bounds before outward rounding.}
 \label{tab:certified}
 \begin{tabular}{@{}llccccc@{}}
 \toprule
@@ -760,9 +766,9 @@ Since $u_t\ge u_0$, $v_t\ge v_0$ and $M_t\ge\max$, we get $\rho_t\ge\rho_0$.
 Conversely $u_t\le u_0+2t$, $v_t\le v_0+2t$ and $M_t(p,q)\le\max\{p,q\}+t/2$, so $\rho_t\le\rho_0+tR+\frac52t$.
 
 (iii) Since $\rho_t\ge\rho_0$ and $D_e=\{\rho_0<1\}$, $D_{e,t}\subset D_e$ is bounded, and it is convex and open.
-By (ii), $\rho_t(0)\le ae+\frac52t<1$ for $t<(1-ae)/3$, so $D_{e,t}$ is nonempty and its boundary is the level set $\{\rho_t=1\}$.
-A critical point of the convex function $\rho_t$ would be a global minimum, with value at most $\rho_t(0)<1$; hence $\nabla\rho_t\ne0$ on $\{\rho_t=1\}$, and the boundary is a real-analytic hypersurface.
-Because $\nabla^2\rho_t$ is positive definite, the domain is strongly convex.
+By (ii), $\rho_t(0)\le ae+\frac52t<1$ for $t<(1-ae)/3$, so $D_{e,t}$ is nonempty.
+By convexity, every $P\in\R^4$ with $\rho_t(P)=1$ satisfies the supporting inequality $\nabla\rho_t(P)\cdot P\ge\rho_t(P)-\rho_t(0)=1-\rho_t(0)>0$, so $\nabla\rho_t\ne0$ everywhere on $\{\rho_t=1\}$.
+Consequently $1$ is a regular value of $\rho_t$, $\partial D_{e,t}=\{\rho_t=1\}$ is a real-analytic hypersurface, and since $\nabla^2\rho_t\ge 2tI_4$ is positive definite the domain $D_{e,t}$ is strongly convex.
 Monotonicity in $t$ gives $D_{e,t}\subset D_{e,t'}$ for $t'<t$, and (ii) shows that every point of $D_e$ lies in $D_{e,t}$ for small $t$.
 
 (iv) By Theorem~\ref{thm:main} there is $x_\ast\in(0,1)$ with $K_{D_e}(P,Q)<0$ for $P=(x_\ast,0)$ and $Q=(-x_\ast,0)$.
@@ -770,6 +776,7 @@ By Ramadanov's theorem~\cite{ramadanov1967} (see also~\cite[Theorem~1.4.1]{chen2
 Every sequence $t_j\downarrow0$ gives an increasing sequence $D_{e,t_j}\uparrow D_e$ by (iii); since every sequence $t_j\to0^+$ has a strictly decreasing subsequence, $K_{D_{e,t}}(P,Q)\to K_{D_e}(P,Q)$ as $t\to0^+$.
 Choose $t_1\le(1-ae)/3$ such that $P,Q\in D_{e,t}$ and $K_{D_{e,t}}(P,Q)<0$ for $0<t<t_1$.
 For such $t$, the segments from $0$ to $P$ and to $Q$ lie in the convex set $D_{e,t}$, the function $x\mapsto K_{D_{e,t}}((x,0),(-x,0))$ is real and continuous on $[0,x_\ast]$ by Lemma~\ref{lem:basic} and (i), positive at $x=0$, and negative at $x=x_\ast$.
+By the intermediate value theorem there exists $x\in(0,x_\ast)$ such that $(\pm x,0)\in D_{e,t}$ and $K_{D_{e,t}}((x,0),(-x,0))=0$.
 \end{proof}
 
 \section{Remarks and open questions}
@@ -789,7 +796,7 @@ We have not located the zero numerically, and we have not tried to describe the 
 The following questions remain open as far as we know.
 \begin{enumerate}
 \item Is $D_{3/4,e}$ a non-Lu Qi-Keng domain for every $0<e<1$, or for some explicit $e$ that is not small, such as $e=1/10$? Our certified parameters are $e\le2^{-256}$ (first proof) and $e=10^{-6}$ (second proof).
-\item Give an explicit $t>0$ in Theorem~\ref{thm:smooth}(iv), or an explicit algebraic strongly convex domain in $\C^2$ with kernel zeros.
+\item Give an explicit $t>0$ in Theorem~\ref{thm:smooth}(iv), or an explicit strongly convex domain in $\C^2$ with a polynomial defining function (rather than a radical semialgebraic smoothing) whose Bergman kernel has interior zeros.
 \item Which bounded convex domains in $\C^2$ are Lu Qi-Keng domains? For instance, is there a convex Reinhardt domain in $\C^2$ whose kernel has zeros?
 \end{enumerate}
 
@@ -850,13 +857,13 @@ File & Bytes & SHA-256 \\
 From the root of the unpacked submission run
 {\small
 \begin{verbatim}
-python3 -B anc/verify.py
-python3 -B anc/independent.py
+python3 -E -B anc/verify.py
+python3 -E -B anc/independent.py
 \end{verbatim}
 }
 \noindent Each finishes within about one second on one core and exits with status~$0$.
-Every check in both programs is an \texttt{assert} statement ($6$ in \texttt{verify.py}, $9$ in \texttt{independent.py}), so the programs must \emph{not} be run with \texttt{python3 -O}, which removes assertions: under \texttt{-O} the programs print the same output and exit with status~$0$ without checking anything.
-The option \texttt{-B} keeps Python from writing \texttt{\_\_pycache\_\_} into \texttt{anc/}.
+Every check in both programs is an \texttt{assert} statement ($6$ in \texttt{verify.py}, $9$ in \texttt{independent.py}), so the programs must \emph{not} be run with \texttt{-O} or with \texttt{PYTHONOPTIMIZE} set, either of which removes assertions: when assertions are disabled, the programs print the same output and exit with status~$0$ without checking anything.
+The option \texttt{-E} ignores environment variables such as \texttt{PYTHONOPTIMIZE} so that \texttt{\_\_debug\_\_} remains true, and \texttt{-B} keeps Python from writing \texttt{\_\_pycache\_\_} into \texttt{anc/}.
 The first program prints (the third line is broken here for display)
 {\footnotesize
 \begin{verbatim}
@@ -876,18 +883,16 @@ a=1/4, residue coefficient=(19803475/49433741312, -30492353/49433741312), sign=1
 \end{verbatim}
 }
 \noindent followed by four lines \texttt{a=A, e=E, certified boundary sign=S} for $(A,E,S)=(3/4,2^{-256},-1)$, $(1/4,2^{-256},1)$, $(3/4,10^{-6},-1)$ and $(1/4,10^{-6},1)$, with $E$ printed as an exact fraction.
-Besides Lemma~\ref{lem:residue} and Table~\ref{tab:certified}, it checks the normalization of Lemma~\ref{lem:radial} for $n<40$ and the value $192(3\alpha-\beta)=\Lambda$.
+Besides checking Lemma~\ref{lem:residue}, the normalization of Lemma~\ref{lem:radial} for $n<40$, and $192(3\alpha-\beta)=\Lambda$, it computes the unrounded rational bounds underlying Table~\ref{tab:certified} and asserts the certified boundary signs.
 
-For this manuscript we ran both programs from a fresh copy of the pinned commit in the layout of the submission archive (Python~3.12.3), with and without \texttt{-O}: the outputs are identical, the runs without \texttt{-O} exit with status~$0$, and no \texttt{\_\_pycache\_\_} is written.
-We also ran a separate script, written for this manuscript and not part of the submission (SymPy~1.12 and mpmath), with $137$ checks and no failures: every explicit identity and constant displayed in Sections~\ref{sec:prelim}--\ref{sec:proof-cartesian} (symbolically where possible, otherwise at $40$ digits, on grids or at random points), every entry of Tables~\ref{tab:coeffs} and~\ref{tab:certified} (the latter recomputed from \texttt{independent.py} with outward rounding), the program outputs quoted above, the sizes and digests in Tables~\ref{tab:anc} and~\ref{tab:repo}, the closed form of Proposition~\ref{prop:closed} against $40$-digit quadrature for $a\in\{\frac14,\frac12,\frac35,\frac34\}$, the constants of Propositions~\ref{prop:reduction} and~\ref{prop:explicit}, the claims (i) and (ii) of Theorem~\ref{thm:smooth} at random points, and, as a numerical sanity check not used in any proof, $e^{-3/2}L_e=-0.92372\ldots$ at $e=10^{-4}$ and $-0.92427\ldots$ at $e=10^{-6}$ by direct quadrature, against $\Lambda=-0.92428\ldots$.
+For this manuscript we ran both programs from a fresh copy of the pinned commit in the layout of the submission archive (Python~3.12.3) using \texttt{python3 -E -B}: both exited with status~$0$, matched the quoted outputs above, and wrote no \texttt{\_\_pycache\_\_}.
 
-\subsection{Trust boundary}
+\subsection{Computational dependencies}
 
 \begin{enumerate}
-\item \emph{Pen and paper.} Sections~\ref{sec:prelim}--\ref{sec:proof-polar} and~\ref{sec:smooth} prove Theorem~\ref{thm:main}(a) and Theorem~\ref{thm:smooth} by hand, apart from standard facts on Bergman kernels and Ramadanov's theorem~\cite{ramadanov1967,chen2026lectures}. The only computation is the sum of five products of Gaussian rationals in Table~\ref{tab:coeffs}, which can be checked by hand and is reproduced independently by the residue in \texttt{independent.py}.
+\item \emph{Pen and paper.} Sections~\ref{sec:prelim}--\ref{sec:proof-polar} and~\ref{sec:smooth} prove Theorem~\ref{thm:main}(a) and Theorem~\ref{thm:smooth} for $0<e\le2^{-256}$ by hand, apart from standard facts on Bergman kernels and Ramadanov's theorem~\cite{ramadanov1967,chen2026lectures}. The only arithmetic computation is the sum of five products of Gaussian rationals in Table~\ref{tab:coeffs}, which can be checked by hand and is reproduced independently by the residue in \texttt{independent.py}.
 \item \emph{Without the closed form.} The interval enclosure of Section~\ref{sec:interval} (\texttt{verify.py}) replaces Proposition~\ref{prop:closed} in the proof of Theorem~\ref{thm:main}(a).
-\item \emph{Computer-assisted.} Theorem~\ref{thm:main}(b) for $e=10^{-6}$ rests on the exact rational enclosures of \texttt{independent.py} (Table~\ref{tab:certified}) together with the hand proofs of Section~\ref{sec:proof-cartesian}.
-\item \emph{Not needed.} The SymPy and mpmath checks and the numerical quadratures are not part of any proof.
+\item \emph{Computer-assisted.} Theorem~\ref{thm:main}(b) for $e=10^{-6}$ (and hence the $e=10^{-6}$ case of Theorem~\ref{thm:smooth}) rests on the exact rational enclosures of \texttt{independent.py} (Table~\ref{tab:certified}) together with the hand proofs of Section~\ref{sec:proof-cartesian}.
 \item \emph{Review.} No independent human peer review has been performed yet.
 \end{enumerate}
 
@@ -898,25 +903,24 @@ The full texts of~\cite{boas2000,boasfustraube1999,englis2000,chen2006,zhangyin2
 For~\cite{lu1966,skwarczynski1969,rosenthal1969,suitayamada1976,boas1986,boas1996,ramadanov1967,krantz2001} we rely on bibliographic records and on the zbMATH reviews of~\cite{boas1986,boas1996,beberok2016}; for~\cite{edholmmathew2026,dengfu2026,fu2026} on their arXiv records and abstracts.
 None of these works, as far as we read them, contains a bounded convex domain in $\C^2$ with kernel zeros; Zhang and Yin state that the question was open in 2009~\cite[Section~4]{zhangyin2009}, and Chen's question~\cite[p.~122]{chen2006} is answered by Theorem~\ref{thm:main}.
 
-On 2026-12-04 an OpenAlex query for works citing~\cite{boasfustraube1999} or~\cite{chen2006} returned $94$ records.
+On 2026-12-04 an OpenAlex query (\texttt{api.openalex.org/works}, filtering by citations to the DOIs of~\cite{boasfustraube1999} or~\cite{chen2006}) returned $94$ records.
 We read all $94$ titles; for those that might concern convex domains in $\C^2$ we read the abstracts or zbMATH reviews.
 Beberok~\cite{beberok2016} treats intersections of two complex ellipsoids in $\C^3$, and the other domains with kernel zeros among these records lie in dimension at least three or are not convex.
-We could not read the paper of Wang and Zhong~\cite{wangzhong2023} on the zero variety of the Thullen domain; by its title it concerns Thullen domains, which differ from $D_{a,e}$.
-An automated search of arXiv, OpenAlex, GitHub, Palomar and lefttosolve for ``Lu Qi-Keng'', ``convex Bergman kernel zeros'' and ``Lu Qi Keng convex domain'' on the same day (recorded in \nolinkurl{prior-work.md}) found several of the works cited here, among them~\cite{suitayamada1976,boas1986,boas1996,boas2000,edholmmathew2026,chen2026lectures}, and no earlier solution.
+For Wang and Zhong~\cite{wangzhong2023}, only the public abstract was available; it studies a dimension-dependent threshold $p_0$ for zeros of the Bergman kernel on Thullen domains and the topology of the zero variety when zeros occur, and does not state a convex example in $\C^2$ (note that in $\C^2$ the convex Thullen domains are Lu Qi-Keng domains~\cite{boasfustraube1999,zhangyin2009}), though the full text was not read.
+An automated search of arXiv, OpenAlex, GitHub, Palomar and lefttosolve for ``Lu Qi-Keng'', ``convex Bergman kernel zeros'' and ``Lu Qi Keng convex domain'' on the same day (recorded in \nolinkurl{prior-work.md}, retaining up to five results per query and venue) found several of the works cited here, among them~\cite{suitayamada1976,boas1986,boas1996,boas2000,edholmmathew2026,chen2026lectures}, and no earlier solution.
 A search that finds nothing does not prove novelty; we would be grateful to learn of any earlier construction.
 
 \section{AI assistance disclosure}
 \label{sec:ai}
 
 The human contributor directed the research program, approved the publication scope, and takes responsibility for the submission.
-The mathematical work was done by AI agents, as follows.
+The mathematical results and manuscript were produced and audited using AI systems as follows.
 \begin{itemize}
-\item An agent running \texttt{gpt-6.2-astra} (OpenAI) in the Codex command-line interface, with reasoning effort \texttt{xhigh}, found the domain $D_{a,e}$ and the first proof, wrote the proof notes \nolinkurl{README.md} and \nolinkurl{explicit.md}, the program \texttt{verify.py} and the literature notes, ran the prior-art search, commissioned the reviews below, condensed the clean-room verifier described next into \texttt{independent.py}, wrote \nolinkurl{replay.md}, and committed the files.
-\item A separate Claude Opus~5.5 (Anthropic) session, given only the definition of $D_{a,e}$ and the instruction to try to disprove the claim, found the second proof (Cartesian slices and the residue) and wrote the exact verifier from which \texttt{independent.py} was condensed; it could not disprove the claim.
-\item Four further read-only Claude Opus~5.5 sessions reviewed, respectively, the first proof with \texttt{verify.py} (``accept with fixes''; the fixes concerned missing references, an overstatement of the role of the verifier, and the statement of the parameter range), the explicit bounds of \nolinkurl{explicit.md} (``accept''), the smoothing argument of Theorem~\ref{thm:smooth} together with the final verifier (``accept''), and \nolinkurl{replay.md} with \texttt{independent.py} by hand algebra only (``accept'').
-\item Claude Opus~5.5 drafted this manuscript, its bibliography and the submission sheet; re-ran both programs from the pinned commit; wrote and ran the SymPy and mpmath check described in Section~\ref{sec:repro}; and checked the bibliographic data against Crossref, arXiv, zbMATH, DML-CZ and publisher pages with the help of a subagent of the same model.
+\item \texttt{gpt-6.2-astra} (OpenAI, Codex CLI) found the domain $D_{a,e}$ and the first proof (Sections~\ref{sec:prelim}--\ref{sec:proof-polar} and~\ref{sec:smooth}), wrote \texttt{verify.py} and the initial proof and literature notes, and condensed the second verifier into \texttt{independent.py}.
+\item Claude Opus~5.5 (Anthropic), in a separate session given only the definition of $D_{a,e}$ with instructions to attempt a counterexample or independent verification, discovered the second proof (Section~\ref{sec:proof-cartesian}) and wrote the initial exact Cartesian/residue verifier; separate read-only sessions audited the proof notes and scripts, and drafted this manuscript and its bibliography.
+\item \texttt{gpt-6.2-sol} (OpenAI, via Codex CLI) performed an independent read-only audit of this manuscript, bibliography, submission sheet, and ancillary programs, checking the derivations, rational bounds, and citations; its requested refinements (including almost-everywhere fiber integrability in Lemma~\ref{lem:hartogs}, restricting rationality in Lemma~\ref{lem:residue} to rational $a$, explicit regularity in Theorem~\ref{thm:smooth}, and \texttt{python3 -E -B} execution) were incorporated before packaging.
 \end{itemize}
-No cross-vendor review of this manuscript has been made, and no independent human peer review has been performed yet.
+No independent human peer review has been performed yet.
 
 {\small
 \bibliographystyle{plain}
