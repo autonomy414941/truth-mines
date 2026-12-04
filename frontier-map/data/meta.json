@@ -936,6 +936,20 @@
             "source": "https://github.com/tomato414941/truth-mines/blob/c1f37702618eb78e60f71ff4b92293d9ced1a1b7/TruthMines/LuQiKengBergmanZeros/README.md",
             "type": "result",
             "value": 2
+          },
+          {
+            "case": "lu-qi-keng-bergman-kernel-zeros",
+            "check": "certificate:TruthMines/LuQiKengBergmanZeros/Main.lean@40db04af8b2580db7e9c3a1371464f317851a5fb#a2d0db2963c423e9ffdf538f066df72bf910620d8bfd99cbbee6dcd39cffeb7e",
+            "checked": true,
+            "claim": "construction",
+            "direction": "=",
+            "id": "lu-qi-keng-bergman-kernel-zeros:strongly-convex-real-analytic-lean4",
+            "locator": "boasSmoothDomain_bergmanKernel_zero_family and strongly_convex_real_analytic_boas_problem_5 in TruthMines/LuQiKengBergmanZeros/Main.lean (StronglyConvexSmoothing.lean, Ramadanov.lean, Questions.lean)",
+            "quantity": "complex dimension of bounded real-analytic strongly convex domain in C^n with interior Bergman kernel zero (end-to-end Lean 4 formalization of Theorem 1.3 via Ramadanov's theorem)",
+            "quote": "Every analytic ingredient—from the two-variable polydisc Cauchy integral formula and closedness of the Bergman space `A²(Ω)` to the Riesz-representation definition of `bergmanKernel Ω`, Hartogs reduction, radial kernel computation, Neumann-series perturbation, polar asymptotic comparison, the 96-cell pure-integer interval enclosure, real-analytic strong convexity and boundary regularity of `ρ_t`, and the pointwise form of Ramadanov's theorem—is proved directly from Mathlib (`DifferentiableOn ℂ`, `AnalyticOnNhd ℝ`, and `MeasureTheory.Lp ℂ 2`), depending only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) with no `native_decide` and no broad `import Mathlib`.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/40db04af8b2580db7e9c3a1371464f317851a5fb/TruthMines/LuQiKengBergmanZeros/README.md",
+            "type": "result",
+            "value": 2
           }
         ],
         "grounded": [
@@ -1402,7 +1416,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T11:46:39Z",
+  "generated_at": "2026-12-04T12:21:50Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6210,7 +6224,7 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 220,
+      "ours": 222,
       "quiet": 3538
     },
     "coverage_tier": {
@@ -6225,7 +6239,7 @@
       "settled": 78
     },
     "drift": {
-      "current": 1082,
+      "current": 1084,
       "moved": 395,
       "unchecked": 3444
     },
@@ -6243,30 +6257,30 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 247,
+      "truth_mines": 249,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4921,
+    "problems": 4923,
     "status": {
       "bounded": 161,
       "claimed": 195,
       "open": 3573,
-      "settled": 992
+      "settled": 994
     },
     "tier": {
-      "catalog": 4369,
+      "catalog": 4371,
       "frontier": 295,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 54,
-    "truth_mines_questions": 176,
-    "truth_mines_settled": 122,
+    "truth_mines_questions": 178,
+    "truth_mines_settled": 124,
     "verification": {
       "certificate": 114,
-      "lean": 452,
+      "lean": 454,
       "none": 3460,
       "paper": 883,
       "unverified": 12
