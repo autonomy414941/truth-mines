@@ -9,8 +9,8 @@ read. Statements in quotation marks are copied from the text that was read.
 products", arXiv:1703.08716 (Graphs and Combinatorics 34(6) (2018), 1259–1268,
 DOI 10.1007/s00373-018-1943-3).** Read in the ar5iv HTML version of the arXiv text.
 The journal version was not compared. The proof of Theorem 3.9 is cut short in the
-text that was read (the HTML conversion lost part of a formula), so Proposition 12 of
-the README gives its own proof of that step.
+text that was read: it breaks off in its second sentence. So Proposition 12 of the README
+gives its own proof of that step.
 
 - Section 2: "A vertex w in an arbitrary graph H is isolatable in H if there exists an
   independent set M in H such that {w} is a (isolated) component in H−N[M].
@@ -21,9 +21,10 @@ the README gives its own proof of that step.
   to a set `S` such that the graph minus `N[S]` has two leaves at one vertex. Lemma 1
   of the README is this argument.
 - "Theorem 2.3 ([3]). Let G be a graph with g(G)≥4. If no vertex in G is isolatable,
-  then G is well-covered." The paper gives a proof. Step 1 of Proposition 12 of the
-  README follows it. Reference [3] of the paper is Finbow and Hartnell, "On
-  1-well-covered graphs" (2010).
+  then G is well-covered." The paper gives a proof, which could be read except for the
+  end of one displayed formula. Step 1 of Proposition 12 of the README follows it.
+  Reference [3] of the paper is Finbow and Hartnell, "On 1-well-covered graphs"
+  (2010).
 - "Theorem 2.4 ([9]). If G is a nontrivial, connected well-covered graph of girth at
   least 5 that has no isolatable vertex, then G≅K_2 or G≅C_5."
 - "Lemma 3.2. Let G and H be connected graphs, both of which have order at least 3 and

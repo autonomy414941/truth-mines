@@ -17,7 +17,7 @@ that contains a cycle of order 4. If G□K_2 is well-covered, then G has no isol
 vertex." The cycle of order 4 is not needed.
 
 The same paper proves the converse for graphs without isolatable vertices (its
-Theorems 2.3 and 3.9). Proposition 12 below repeats that proof and allows isolated
+Theorems 2.3 and 3.9). Proposition 12 below proves this again and allows isolated
 vertices. Together with Theorem A it gives a characterisation.
 
 **Theorem C.** Let `G` be a triangle-free graph. Then `G □ K_2` is well-covered if and
@@ -319,7 +319,8 @@ vertex. ∎
 vertices allowed). Let `G` be a triangle-free graph in which every isolatable vertex is
 isolated. Then `G □ K_2` is well-covered.
 
-*Proof.* *Step 1: `G` is well-covered.* This is the proof of Theorem 2.3 of the paper.
+*Proof.* *Step 1: `G` is well-covered.* This follows the proof of Theorem 2.3 in the
+paper.
 Let `L` be an independent set of maximum size, `u` a vertex of `L` and `v` a neighbour
 of `u`. The vertex `u` is outside `N[L - {u}]`. It is not isolated, so it is not
 isolatable, and some vertex `x ≠ u` is outside `N[L - {u}]`. The vertex `x` is not in
@@ -338,7 +339,9 @@ is not in `L`, so `L ∪ {v}` is a larger independent set. This is impossible. H
 `K ⊆ L`, and `K = L` because `K` is maximal. So every maximal independent set of `G`
 has maximum size, `α`.
 
-*Step 2: the prism.* This follows the proof of Theorem 3.9 of the paper. Let `Z` be
+*Step 2: the prism.* The statement is Theorem 3.9 of the paper with isolated vertices
+allowed. Only the first lines of the paper's proof could be read (see
+[literature-notes.md](literature-notes.md)), so this step was written without it. Let `Z` be
 the set of the isolated vertices of `G`, and let `I = A^1 ∪ B^2` be a maximal
 independent set of `P`. Let `v` be a vertex outside `Z`. We show that `v` is in
 `N[A]`. Suppose not, and let `U = V - N[A]`. For `u` in `U`, the vertex `u^1` is not
@@ -405,7 +408,8 @@ python3 tools/verify_lean.py --compiled TruthMines/WellCoveredPrisms/Classificat
 ## Computer checks
 
 These checks are not part of the proof. They test the proof and the statement on
-small graphs. The graphs come from `geng` of nauty 2.8.9.
+small graphs. The graphs come from `geng` of nauty 2.8.9 (`geng --version` prints
+2.8090).
 
 [`strong_support_certificate.py`](strong_support_certificate.py) follows the proof.
 For a triangle-free graph, an isolatable vertex `x` with a neighbour, and every
@@ -447,8 +451,8 @@ tests of the three programs.
 
 ### Results of the runs
 
-The runs in this section used the program files and the Lean file as they are in this
-directory, on one machine, at low priority. Where a run used other files, the text
+The runs in this section used the program files of this directory and the Lean file
+named above, on one machine, at low priority. Where a run used other files, the text
 says so.
 
 **The proof-following program.** `strong_support_certificate.py` on all triangle-free
@@ -520,12 +524,12 @@ isolatable vertex.
 | 5 | 6 | 1 | 0 | `DUW` | 0.03 |
 | 6 | 19 | 0 | 0 |  | 0.03 |
 | 7 | 59 | 0 | 0 |  | 0.02 |
-| 8 | 267 | 1 | 0 | `GCQb`o` | 0.04 |
+| 8 | 267 | 1 | 0 | ``GCQb`o`` | 0.04 |
 | 9 | 1380 | 0 | 0 |  | 0.05 |
 | 10 | 9832 | 0 | 0 |  | 0.23 |
-| 11 | 90842 | 2 | 0 | `J?`@C`WN?{?`, `J?`D@POd?{?` | 2.41 |
-| 12 | 1144061 | 1 | 0 | `K?`DA`gd?{Dg` | 30.51 |
-| 13 | 19425052 | 1 | 0 | `L?`DE`gl@YJODg` | 542.79 |
+| 11 | 90842 | 2 | 0 | ``J?`@C`WN?{?``, ``J?`D@POd?{?`` | 2.41 |
+| 12 | 1144061 | 1 | 0 | ``K?`DA`gd?{Dg`` | 30.51 |
+| 13 | 19425052 | 1 | 0 | ``L?`DE`gl@YJODg`` | 542.79 |
 
 For 14 vertices the program ran on the connected triangle-free graphs with minimum
 degree at least 2 (`geng -tc -d2`), in two parts. Corollary 3.7 of the 2018 paper
@@ -538,7 +542,8 @@ Five of them have a well-covered prism, and none of the five has an isolatable v
 **Tests and the Lean file.** `python3 -m pytest -q` in this directory: 37 passed.
 `lake build TruthMines.WellCoveredPrisms.Classification`: completed without errors or
 warnings from the file. `tools/verify_lean.py --compiled`: passed, 50 theorems, no
-`sorry`, axioms `propext`, `Classical.choice` and `Quot.sound` only.
+`sorry`, axioms `propext`, `Classical.choice` and `Quot.sound` only. The build and the
+audit were repeated after a last change to two docstrings of the Lean file.
 `tools/check_records.py`: the prior-work records are complete.
 
 ## Review
@@ -555,7 +560,7 @@ and the audit above are the check of the Lean file.
   definitions and the five Lean theorems state the same as the text. It found that a
   sentence of the section "Formal proof" about the Lean form of Lemma 1 was false when
   `p` is in `S`; the sentence is corrected. It wrote `independent_check.py` from that
-  text alone. The file is here unchanged. "PROOF.md" in its first line is the name
+  text alone. The file is here unchanged. "PROOF.md" in its docstring is the name
   under which the text was given.
 - Gemini (Gemini 4 Neon, Medium) read this file up to the commands of the section
   "Computer checks", the Lean files, `strong_support_certificate.py`,
@@ -567,8 +572,8 @@ and the audit above are the check of the Lean file.
   Lemma 10 states, and asserted one fact that Lemmas 6 to 10 do not state. The program
   now asserts both claims of Lemma 6 and not the extra fact, and the section "Computer
   checks" says in which form it asserts Lemma 10. Gemini also found the false sentence
-  about Lemma 1, and asked for the limits of the search and for the convention on
-  girth to be stated in this file. Both are now stated.
+  about Lemma 1. It noted that this file gave the limits of the search only by a
+  pointer and did not repeat the convention on girth. Both are now stated here.
 
 Before the proof was found, GPT (same model and effort) was asked for a proof of the
 conjecture. It returned partial results and no proof. Facts kept from that stage were

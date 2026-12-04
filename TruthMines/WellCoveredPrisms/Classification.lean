@@ -19,8 +19,8 @@ vertex type, this file proves:
   at least two vertices, then `G` has no isolatable vertex. This is Conjecture 4.1 of Hartnell,
   Rall, and Wash, "On well-covered Cartesian products", Graphs and Combinatorics 34 (2018),
   without its hypothesis that `G` contains a cycle of order 4;
-* `isWellCovered_prism_of_isolatable_imp_isolated` (Proposition 12): the converse, which follows
-  the proofs of Theorems 2.3 and 3.9 of that paper;
+* `isWellCovered_prism_of_isolatable_imp_isolated` (Proposition 12): the converse, which is
+  Theorems 2.3 and 3.9 of that paper with isolated vertices allowed;
 * `isWellCovered_prism_iff` (Theorem C): the prism of `G` is well-covered if and only if every
   isolatable vertex of `G` has no neighbour.
 
@@ -1172,7 +1172,8 @@ theorem card_add_card_isolated (h : ∀ x J, Isolates G x J → ∀ y, ¬G.Adj x
     (Finset.univ.filter fun v : V => ∀ u, ¬G.Adj v u)
   omega
 
-/-- The converse of Theorem A, following Theorems 2.3 and 3.9 of Hartnell, Rall, and Wash. -/
+/-- The converse of Theorem A: Theorems 2.3 and 3.9 of Hartnell, Rall, and Wash, with isolated
+vertices allowed. -/
 theorem isWellCovered_prism_of_forall_isolates
     (hG : ∀ ⦃a b c⦄, G.Adj a b → G.Adj b c → ¬G.Adj a c)
     (h : ∀ x J, Isolates G x J → ∀ y, ¬G.Adj x y) : IsWellCovered (prism G) := by
