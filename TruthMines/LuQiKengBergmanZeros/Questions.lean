@@ -10,7 +10,8 @@ p. 265) asked specifically whether there exists a bounded convex domain in `ℂ�
 kernel has an interior zero.
 
 This module registers our end-to-end formal resolution of Boas (2000) Problem 5, Theorem 1.2(a),
-and Theorem 1.3 (`thm:smooth`) of `papers/lu-qi-keng-bergman-kernel-zeros/main.tex`:
+and Theorem 1.3 (`thm:smooth`, for all `0 < e ≤ 2⁻²⁵⁶`; the separate `e = 10⁻⁶` case depends on
+Theorem 1.2(b) and is not formalized here) of `papers/lu-qi-keng-bergman-kernel-zeros/main.tex`:
 
 * `BoasProblem5ConvexBergmanZero`: existence of a bounded open connected convex domain `Ω ⊂ ℂ²`
   and interior points `ζ, η ∈ Ω` with `bergmanKernel Ω ζ η = 0`.

@@ -5,8 +5,9 @@ import TruthMines.LuQiKengBergmanZeros.Ramadanov
 /-!
 # End-to-End Proof of Theorems 1.2(a) and 1.3 and Boas (2000) Problem 5
 
-This module assembles the complete proofs of Theorem 1.2(a) and Theorem 1.3 (`thm:smooth`) from
-`papers/lu-qi-keng-bergman-kernel-zeros/main.tex`, resolving Problem 5 of
+This module assembles the complete proofs of Theorem 1.2(a) and Theorem 1.3 (`thm:smooth`, for all
+`0 < e ≤ 2⁻²⁵⁶`; the separate `e = 10⁻⁶` case depends on Theorem 1.2(b) and is not formalized here)
+from `papers/lu-qi-keng-bergman-kernel-zeros/main.tex`, resolving Problem 5 of
 Boas (*J. Korean Math. Soc.* 37, 2000, no. 2, pp. 253–267, p. 265) both for the explicit convex
 Hartogs family `D_e` and for its real-analytic strongly convex smoothing `D_{e,t}`:
 

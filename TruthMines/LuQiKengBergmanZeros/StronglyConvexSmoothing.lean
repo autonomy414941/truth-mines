@@ -8,9 +8,9 @@ import Mathlib.Analysis.Calculus.ContDiff.Basic
 /-!
 # Real-Analytic Strongly Convex Smoothing `D_{e,t}` of `D_e` (Theorem 1.3(i)–(iii))
 
-This module defines the real-analytic strongly convex smoothing family `D_{a,e,t} = {ρ_t < 1}` from
-Section 6 (`thm:smooth`) of `papers/lu-qi-keng-bergman-kernel-zeros/main.tex` and proves parts
-(i)–(iii) of Theorem 1.3:
+This module defines the real-analytic strongly convex smoothing family `D_{a,e,t} = {ρ_t < 1}`
+stated in Section 1 (`thm:smooth`) and proved in Section 6 of
+`papers/lu-qi-keng-bergman-kernel-zeros/main.tex`, and proves parts (i)–(iii) of Theorem 1.3:
 
 * `euclidSq (z, w) := ‖z‖² + ‖w‖²`,
 * `smoothU t (z, w) := √(‖z‖² + t²) + √(‖w‖² + t²)`,

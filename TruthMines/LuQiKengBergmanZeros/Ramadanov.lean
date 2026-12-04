@@ -3,8 +3,8 @@ import TruthMines.LuQiKengBergmanZeros.BergmanProps
 /-!
 # Ramadanov's Theorem for Increasing Exhaustions of Open Sets in `ℂ²`
 
-This module proves Ramadanov's theorem (Ramadanov 1967; Chen 2026, Theorem 1.4.1) for the
-Bergman kernel `bergmanKernel` on `ℂ × ℂ`:
+This module proves the pointwise form of Ramadanov's theorem (Ramadanov 1967; cf. Chen 2026,
+Theorem 1.4.1) for the Bergman kernel `bergmanKernel` on arbitrary open sets in `ℂ × ℂ`:
 
 * `bergmanKernel_diag_re_antitone`: domain monotonicity `K_V(η, η).re ≤ K_U(η, η).re` for
   open sets `U ⊆ V ⊆ ℂ²` and `η ∈ U`.
