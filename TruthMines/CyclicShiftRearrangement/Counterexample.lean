@@ -875,16 +875,11 @@ private lemma exists_rat_btwn_not_mem_finset :
       exact hnot (Finset.mem_erase.mpr ⟨hne, hqS⟩)
     · exact ⟨q₀, haq₀, hq₀b, hmem⟩
 
-/-- For every `n ≥ 6` and every `r > 0`, there exists a pairwise distinct positive rational weight
-vector `q : Fin n → ℚ` within `ℓ∞`-distance `r` of `1` whose weighted cyclic shift admits no least
-numerical range rearrangement. -/
-theorem exists_distinct_positive_rational_counterexample {n : ℕ} (hn : 6 ≤ n) {r : ℝ} (hr : 0 < r) :
-    ∃ q : Fin n → ℚ,
-      Function.Injective q ∧
-      (∀ i, 0 < q i) ∧
-      (∀ i, |(q i : ℝ) - 1| < r) ∧
-      ¬ HasLeastRearrangement (fun i ↦ (q i : ℝ)) := by
-  obtain ⟨B, hB_open, ⟨w₀, hw₀⟩, hB_bounds, hB_no⟩ := exists_open_counterexample_set hn hr
+/-- Every nonempty open subset `B ⊆ (Fin n → ℝ)` contains an injective rational vector. -/
+lemma exists_distinct_rat_mem_of_isOpen_nonempty {n : ℕ} {B : Set (Fin n → ℝ)}
+    (hB_open : IsOpen B) (hB_ne : B.Nonempty) :
+    ∃ q : Fin n → ℚ, Function.Injective q ∧ (fun i ↦ (q i : ℝ)) ∈ B := by
+  obtain ⟨w₀, hw₀⟩ := hB_ne
   -- Extract a coordinate-box radius `δ > 0` around `w₀` contained in `B`
   have hball : ∃ δ > 0, ∀ v : Fin n → ℝ, (∀ i, |v i - w₀ i| < δ) → v ∈ B := by
     rw [Metric.isOpen_iff] at hB_open
@@ -933,7 +928,19 @@ theorem exists_distinct_positive_rational_counterexample {n : ℕ} (hn : 6 ≤ n
           rw [hi_eq, abs_lt]
           exact ⟨by linarith, by linarith⟩
   obtain ⟨q, hq_inj, hq_dist⟩ := hprefix n le_rfl
-  have hq_mem : (fun i : Fin n ↦ (q i : ℝ)) ∈ B := hδ_sub _ (fun i ↦ hq_dist i)
+  exact ⟨q, hq_inj, hδ_sub _ (fun i ↦ hq_dist i)⟩
+
+/-- For every `n ≥ 6` and every `r > 0`, there exists a pairwise distinct positive rational weight
+vector `q : Fin n → ℚ` within `ℓ∞`-distance `r` of `1` whose weighted cyclic shift admits no least
+numerical range rearrangement. -/
+theorem exists_distinct_positive_rational_counterexample {n : ℕ} (hn : 6 ≤ n) {r : ℝ} (hr : 0 < r) :
+    ∃ q : Fin n → ℚ,
+      Function.Injective q ∧
+      (∀ i, 0 < q i) ∧
+      (∀ i, |(q i : ℝ) - 1| < r) ∧
+      ¬ HasLeastRearrangement (fun i ↦ (q i : ℝ)) := by
+  obtain ⟨B, hB_open, hB_ne, hB_bounds, hB_no⟩ := exists_open_counterexample_set hn hr
+  obtain ⟨q, hq_inj, hq_mem⟩ := exists_distinct_rat_mem_of_isOpen_nonempty hB_open hB_ne
   have hbounds := hB_bounds _ hq_mem
   refine ⟨q, hq_inj, fun i ↦ ?_, hbounds.2, hB_no _ hq_mem⟩
   exact_mod_cast hbounds.1 i

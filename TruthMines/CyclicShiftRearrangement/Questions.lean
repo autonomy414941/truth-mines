@@ -33,10 +33,10 @@ Literature and scope note (matching `experiments/cyclic-shift-rearrangement/sour
   dimension `n = 6` via a numerical example; our contribution formalized here is the uniform proof
   for every `n ≥ 6`, establishing nonempty open sets of counterexamples and pairwise distinct
   positive rational counterexamples arbitrarily close to constant weights.
-- Gau's greatest numerical range theorem (LAA 2023, Theorem 2.1), the classification of
-  numerical-radius minimizing dihedral classes in higher dimensions, and the explicit integer-multiset
-  numerical controls in `experiments/cyclic-shift-rearrangement/` are separate and not formalized
-  here.
+- Gau's greatest numerical range theorem (Theorem 2.1, doi:10.1016/j.laa.2023.11.017), the
+  classification of numerical-radius minimizing dihedral classes in higher dimensions, and the
+  explicit integer-multiset numerical controls in `experiments/cyclic-shift-rearrangement/` are
+  separate and not formalized here.
 -/
 
 namespace TruthMines.CyclicShiftRearrangement
@@ -63,7 +63,8 @@ def CyclicShiftLeastNumericalRangeRearrangementStatement : Prop :=
     ∃ B : Set (Fin n → ℝ),
       IsOpen B ∧ B.Nonempty ∧
       (∀ v ∈ B, (∀ i, 0 < v i) ∧ (∀ i, |v i - 1| < r)) ∧
-      (∀ v ∈ B, ¬ HasLeastRearrangement v)) ∧
+      (∀ v ∈ B, ¬ HasLeastRearrangement v) ∧
+      (∃ q : Fin n → ℚ, Function.Injective q ∧ (fun i ↦ (q i : ℝ)) ∈ B)) ∧
   (∀ n : ℕ, 6 ≤ n → ∀ r : ℝ, 0 < r →
     ∃ q : Fin n → ℚ,
       Function.Injective q ∧
@@ -73,23 +74,26 @@ def CyclicShiftLeastNumericalRangeRearrangementStatement : Prop :=
 
 /-- Bundled proof of `CyclicShiftLeastNumericalRangeRearrangementStatement`. -/
 theorem cyclic_shift_least_numerical_range_rearrangement :
-    CyclicShiftLeastNumericalRangeRearrangementStatement :=
-  ⟨forall_nonneg_hasLeastRearrangement_iff,
-   fun _ hn _ hr ↦ exists_open_counterexample_set hn hr,
-   fun _ hn _ hr ↦ exists_distinct_positive_rational_counterexample hn hr⟩
+    CyclicShiftLeastNumericalRangeRearrangementStatement := by
+  refine ⟨forall_nonneg_hasLeastRearrangement_iff, ?_, fun _ hn _ hr ↦
+    exists_distinct_positive_rational_counterexample hn hr⟩
+  intro n hn r hr
+  obtain ⟨B, hB_open, hB_ne, hB_bounds, hB_no⟩ := exists_open_counterexample_set hn hr
+  exact ⟨B, hB_open, hB_ne, hB_bounds, hB_no,
+    exists_distinct_rat_mem_of_isOpen_nonempty hB_open hB_ne⟩
 
 /-! ## Settled questions -/
 
 /-- **Complete Dimensional Classification of Least Numerical Range Rearrangements for Weighted
-Cyclic Shifts** (Chien–Kirkland–Li–Nakazato, LAA 2023, §7): every nonnegative weight vector
-`w : Fin n → ℝ` admits a rearrangement minimizing the true numerical range `W(S(w ∘ σ))` under set
-inclusion if and only if `n ≤ 5`; for every `n ≥ 6` and every `r > 0`, there is a nonempty open set
-of positive weight vectors inside `{v | ∀ i, |v i - 1| < r}` admitting no least rearrangement, and
-it contains a pairwise distinct positive rational counterexample. Attributes `n = 4, 5` existence to
-Chien–Kirkland–Li–Nakazato (2023, Theorems 4.4 and 5.3) and the numerical `n = 6` failure
-observation to Marionnet (2026, Remark 4.1); Gau's greatest-range theorem and higher-order
-numerical-radius minimizer classifications are separate. Settled by
-`cyclic_shift_least_numerical_range_rearrangement`. -/
+Cyclic Shifts** (question posed in Chien–Kirkland–Li–Nakazato, LAA 2023, §7): every nonnegative
+weight vector `w : Fin n → ℝ` admits a rearrangement minimizing the true numerical range
+`W(S(w ∘ σ))` under set inclusion if and only if `n ≤ 5`; for every `n ≥ 6` and every `r > 0`,
+there is a nonempty open set `B` of positive weight vectors inside `{v | ∀ i, |v i - 1| < r}`
+admitting no least rearrangement, and `B` contains a pairwise distinct positive rational
+counterexample. Attributes `n = 4, 5` existence to Chien–Kirkland–Li–Nakazato (2023, Theorems 4.4
+and 5.3) and the numerical `n = 6` failure observation to Marionnet (2026, Remark 4.1); Gau's
+greatest-range theorem and higher-order numerical-radius minimizer classifications are separate.
+Settled by `cyclic_shift_least_numerical_range_rearrangement`. -/
 @[open_question, search_keys "numerical range" "weighted cyclic shift" "rearrangement" "Chien Kirkland Li Nakazato" "Toeplitz Hausdorff" "dihedral stabilizer" "Fourier perturbation"]
 def CyclicShiftLeastNumericalRangeRearrangement : Prop :=
   CyclicShiftLeastNumericalRangeRearrangementStatement

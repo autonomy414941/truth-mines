@@ -15,8 +15,9 @@ For every dimension `n ≤ 5` and every weight vector `w : Fin n → ℝ`, the w
   Choosing a permutation `σ` maximizing the cyclic degree-2 matching sum `M_2(w ∘ σ)` minimizes
   `λ_θ(w ∘ σ)` simultaneously for every `θ ∈ ℝ`, including zero and repeated weights.
 
-This formalizes the positive half of the classification (extending Chien–Kirkland–Li–Nakazato,
-LAA 2023, Theorems 4.4 and 5.3 uniformly to all real/nonnegative weight vectors).
+This formalizes the positive half of the classification, recovering existence in orders `n = 4, 5`
+(already established by Chien–Kirkland–Li–Nakazato, LAA 2023, Theorems 4.4 and 5.3); the short
+matching-polynomial proof formalized here holds uniformly for all real weight vectors `w : Fin n → ℝ`.
 -/
 
 open scoped BigOperators Matrix

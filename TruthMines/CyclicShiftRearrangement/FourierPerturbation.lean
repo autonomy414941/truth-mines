@@ -698,7 +698,7 @@ lemma shiftHermitian_perturbation {n : ℕ} (θ : ℝ) (ε : ℝ) (c : Fin n →
   rw [hw, shiftHermitian, weightedCyclicShift_add, weightedCyclicShift_smul,
     hermitianPart_add, hermitianPart_smul_real]
 
-/-! ### Part 1: First-order perturbation at `θ = π / n` (Equation (1)) -/
+/-! ### First-order perturbation at `θ = π / n` (Equation (1)) -/
 
 private lemma unperturbedEig_pi_div_n_zero {n : ℕ} (hn : 4 ≤ n) :
     unperturbedEig n (Real.pi / (n : ℝ)) ⟨0, by omega⟩ = 2 * Real.cos (Real.pi / (n : ℝ)) := by
@@ -1252,7 +1252,7 @@ theorem shiftSupport_pi_div_n_le {n : ℕ} (hn : 4 ≤ n) (c : Fin n → ℝ) (M
       ε * (rayleigh (shiftHermitian θ c) z).re by ring,
     show (ε * (2 * M + |A₁|)) * ‖z‖ ^ 2 = 2 * ε * M * ‖z‖ ^ 2 + ε * |A₁| * ‖z‖ ^ 2 by ring]
 
-/-! ### Part 2: Second-order perturbation at `θ = 0` (Equation (2)) -/
+/-! ### Second-order perturbation at `θ = 0` (Equation (2)) -/
 
 private lemma unperturbedEig_zero_zero {n : ℕ} (hn : 0 < n) :
     unperturbedEig n 0 ⟨0, hn⟩ = 2 := by
