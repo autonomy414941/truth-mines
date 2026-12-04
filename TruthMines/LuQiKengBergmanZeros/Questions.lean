@@ -9,8 +9,8 @@ can vanish, and Harold P. Boas (*J. Korean Math. Soc.* 37, 2000, no. 2, pp. 253�
 p. 265) asked specifically whether there exists a bounded convex domain in `ℂ²` whose Bergman
 kernel has an interior zero.
 
-This module registers our end-to-end formal resolution of Boas (2000) Problem 5 and Theorem 1.2(a)
-of `papers/lu-qi-keng-bergman-kernel-zeros/main.tex`:
+This module registers our end-to-end formal resolution of Boas (2000) Problem 5, Theorem 1.2(a),
+and Theorem 1.3 (`thm:smooth`) of `papers/lu-qi-keng-bergman-kernel-zeros/main.tex`:
 
 * `BoasProblem5ConvexBergmanZero`: existence of a bounded open connected convex domain `Ω ⊂ ℂ²`
   and interior points `ζ, η ∈ Ω` with `bergmanKernel Ω ζ η = 0`.
@@ -18,6 +18,13 @@ of `papers/lu-qi-keng-bergman-kernel-zeros/main.tex`:
   `D_e = {(z, w) ∈ ℂ² : |z| + |w| < 1 ∧ (1 - e)|Im z| + |w| < 1 - (3/4)e}` has real strictly
   negative Bergman kernel at `((1 - e^2, 0), (-(1 - e^2), 0))` and an interior zero
   `((x, 0), (-x, 0))` with `0 < x < 1 - e^2`.
+* `StronglyConvexRealAnalyticBergmanZero`: existence of a bounded open connected strongly convex
+  domain `Ω = {ρ < 1} ⊂ ℂ²` with a globally real-analytic regular defining function `ρ`
+  (`∇² ρ ≥ c I₄`, `c > 0`, `∂ Ω = {ρ = 1}`, `D ρ ≠ 0` on `∂ Ω`) whose Bergman kernel has an
+  interior zero.
+* `LuQiKengStronglyConvexFamilyZeros`: for every `0 < e ≤ 2⁻²⁵⁶`, the real-analytic strongly
+  convex smoothing `D_{e,t} = {ρ_t < 1}` satisfies Theorem 1.3(i)–(iii) and has an interior
+  Bergman kernel zero `((x, 0), (-x, 0))` for every sufficiently small `t > 0`.
 -/
 
 namespace TruthMines.LuQiKengBergmanZeros
@@ -45,5 +52,33 @@ def LuQiKengConvexFamilyZeros : Prop := BoasDomainZeroFamilyStatement
 /-- Proof of `LuQiKengConvexFamilyZeros` from `boasDomain_bergmanKernel_zero_family`. -/
 theorem luQiKengConvexFamilyZeros_proved : LuQiKengConvexFamilyZeros :=
   boasDomain_bergmanKernel_zero_family
+
+/-- **Strongly Convex Real-Analytic Bergman Kernel Zero in `ℂ²` (Corollary of Theorem 1.3)**:
+Does there exist a bounded open connected strongly convex domain `Ω = {ρ < 1} ⊂ ℂ²` with a
+globally real-analytic regular defining function `ρ` (`∇² ρ ≥ c I₄`, `c > 0`, `∂ Ω = {ρ = 1}`,
+`D ρ ≠ 0` on `∂ Ω`) whose Bergman kernel vanishes at an interior pair `(ζ, η) ∈ Ω × Ω`?
+Settled affirmatively by `strongly_convex_real_analytic_boas_problem_5`. -/
+@[open_question, search_keys "Lu Qi-Keng" "Boas 2000" "strongly convex" "real-analytic boundary" "Bergman kernel zero" "C^2"]
+def StronglyConvexRealAnalyticBergmanZero : Prop :=
+  StronglyConvexRealAnalyticBoasProblem5Statement
+
+/-- Proof of `StronglyConvexRealAnalyticBergmanZero` from
+`strongly_convex_real_analytic_boas_problem_5`. -/
+theorem stronglyConvexRealAnalyticBergmanZero_proved : StronglyConvexRealAnalyticBergmanZero :=
+  strongly_convex_real_analytic_boas_problem_5
+
+/-- **Explicit Real-Analytic Strongly Convex Family `D_{e,t}` with Bergman Kernel Zeros
+(Theorem 1.3)**: For every `0 < e ≤ 2⁻²⁵⁶`, the smoothed family `D_{e,t} = {ρ_t < 1}` satisfies
+real analyticity, uniform real Hessian lower bound `∇² ρ_t ≥ 2 t I₄`, regular real-analytic
+boundary `∂ D_{e,t} = {ρ_t = 1}`, monotone exhaustion `D_{e,t} ↑ D_e`, and has an interior
+Bergman kernel zero `((x, 0), (-x, 0))` for every sufficiently small `t > 0`. -/
+@[open_question, search_keys "Lu Qi-Keng" "Ramadanov" "strongly convex smoothing" "real-analytic boundary" "Theorem 1.3"]
+def LuQiKengStronglyConvexFamilyZeros : Prop :=
+  StronglyConvexRealAnalyticZeroFamilyStatement
+
+/-- Proof of `LuQiKengStronglyConvexFamilyZeros` from
+`boasSmoothDomain_bergmanKernel_zero_family`. -/
+theorem luQiKengStronglyConvexFamilyZeros_proved : LuQiKengStronglyConvexFamilyZeros :=
+  boasSmoothDomain_bergmanKernel_zero_family
 
 end TruthMines.LuQiKengBergmanZeros
