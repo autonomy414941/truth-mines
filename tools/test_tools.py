@@ -2798,6 +2798,61 @@ class CheckPriorArtTests(unittest.TestCase):
                 [h.url for h in next(v for v in third.venues if v.venue == "zenodo").hits],
             )
 
+    def test_zenodo_quotes_lucene_hyphens_and_retries_multiword_zero_hits_with_and(self) -> None:
+        zenodo_queries: list[str] = []
+
+        def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "zenodo.org/api/records" in url:
+                q = parse_qs(urlsplit(url).query)["q"][0]
+                zenodo_queries.append(q)
+                if q == '"log-concave" AND "Renyi" AND "entropy"':
+                    return prior_art.HttpResponse(
+                        200,
+                        json.dumps(
+                            {
+                                "hits": {
+                                    "hits": [
+                                        {
+                                            "id": 24810702,
+                                            "conceptrecid": "23885147",
+                                            "doi": "10.5281/zenodo.24810702",
+                                            "doi_url": "https://doi.org/10.5281/zenodo.24810702",
+                                            "metadata": {
+                                                "title": "Minimum Renyi Entropy of a Log-Concave Random Variable",
+                                                "publication_date": "2026-12-04",
+                                                "creators": [{"name": "Kang, Sungwoo"}],
+                                            },
+                                        }
+                                    ]
+                                }
+                            }
+                        ),
+                    )
+                return prior_art.HttpResponse(200, json.dumps({"hits": {"hits": []}}))
+            if method == "HEAD":
+                return prior_art.HttpResponse(404, "")
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": [], "works": []}))
+
+        report = prior_art.run_prior_art_check(
+            queries=["log-concave Renyi entropy", "renyi-uniform-threshold"],
+            token="fake-token",
+            transport=transport,
+            checked_at="2026-12-04T10:50:00Z",
+        )
+        zenodo = next(v for v in report.venues if v.venue == "zenodo")
+        self.assertEqual(zenodo.status, "ok")
+        self.assertEqual(
+            zenodo_queries,
+            [
+                '"log-concave Renyi entropy"',
+                '"log-concave" AND "Renyi" AND "entropy"',
+                '"renyi-uniform-threshold"',
+            ],
+        )
+        self.assertEqual([h.url for h in zenodo.hits], ["https://doi.org/10.5281/zenodo.24810702"])
+
         for label, bad_resp in (
             ("http_500", prior_art.HttpResponse(500, "secret 203.0.113.88")),
             ("bad_json", prior_art.HttpResponse(200, "{broken 203.0.113.88")),

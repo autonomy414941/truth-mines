@@ -1377,6 +1377,24 @@ def _parse_zenodo_records(
     return hits
 
 
+_ZENODO_LUCENE_SPECIAL_RE = re.compile(r"[\s\-+&|!(){}\[\]^~*?:\\/]")
+
+
+def _format_zenodo_phrase_query(term: str) -> str:
+    escaped = term.replace("\\", "\\\\").replace('"', '\\"')
+    if _ZENODO_LUCENE_SPECIAL_RE.search(term):
+        return f'"{escaped}"'
+    return escaped
+
+
+def _format_zenodo_and_query(term: str) -> str | None:
+    tokens = [tok for tok in term.split() if tok]
+    if len(tokens) < 2:
+        return None
+    escaped_tokens = [tok.replace("\\", "\\\\").replace('"', '\\"') for tok in tokens]
+    return " AND ".join(f'"{tok}"' for tok in escaped_tokens)
+
+
 def _check_zenodo(
     terms: list[str],
     *,
@@ -1402,10 +1420,9 @@ def _check_zenodo(
     zenodo_block_status: int | None = None
 
     for term in terms:
-        escaped = term.replace("\\", "\\\\").replace('"', '\\"')
-        search_q = f'"{escaped}"' if any(ch.isspace() for ch in term) else escaped
+        search_q = _format_zenodo_phrase_query(term)
         queries_run.append(search_q)
-        cache_key = f"{limit}:{excluded_key}:{search_q}"
+        cache_key = f"v2:{limit}:{excluded_key}:{search_q}"
 
         term_hits = _read_cached_hits(
             cache_dir, "zenodo", "zenodo", ZENODO_CACHE_TTL_SECONDS, cache_key, search_q
@@ -1429,7 +1446,33 @@ def _check_zenodo(
                     except (json.JSONDecodeError, ValueError) as exc:
                         errors.append(f"JSON parse error for {search_q}: {exc}")
                         continue
-                    _write_cached_hits(cache_dir, "zenodo", cache_key, "zenodo", term_hits)
+                    and_q = _format_zenodo_and_query(term) if not term_hits else None
+                    if and_q is not None:
+                        if delay_seconds > 0:
+                            sleep(delay_seconds)
+                        and_url = f"{ZENODO_API_URL}?q={quote_plus(and_q)}&sort=mostrecent&size={fetch_size}"
+                        try:
+                            and_resp = transport("GET", and_url, headers, timeout)
+                        except RuntimeError as exc:
+                            errors.append(str(exc))
+                            continue
+                        if and_resp.status == 200:
+                            try:
+                                term_hits = _parse_zenodo_records(
+                                    and_resp.body, and_q, limit, excluded_repos=norm_excluded
+                                )
+                            except (json.JSONDecodeError, ValueError) as exc:
+                                errors.append(f"JSON parse error for {and_q}: {exc}")
+                                continue
+                        elif and_resp.status in (403, 429):
+                            zenodo_blocked = True
+                            zenodo_block_status = and_resp.status
+                            term_hits = None
+                        else:
+                            errors.append(_format_http_error(and_resp.status, and_q))
+                            continue
+                    if term_hits is not None:
+                        _write_cached_hits(cache_dir, "zenodo", cache_key, "zenodo", term_hits)
                 elif resp.status in (403, 429):
                     zenodo_blocked = True
                     zenodo_block_status = resp.status
