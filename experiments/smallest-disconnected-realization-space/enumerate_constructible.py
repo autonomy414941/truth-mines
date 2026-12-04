@@ -94,7 +94,10 @@ def main():
     workers = int(sys.argv[4]) if len(sys.argv) > 4 else 1
     os.makedirs(out, exist_ok=True)
     level = [([], 0)]
-    with multiprocessing.Pool(workers) as pool, open(os.path.join(out, "certificates.jsonl"), "w") as certs:
+    # Worker memory grows by tens of kilobytes per analysis inside the libraries, so each worker is replaced after
+    # a bounded number of tasks.
+    with multiprocessing.Pool(workers, maxtasksperchild=100) as pool, \
+            open(os.path.join(out, "certificates.jsonl"), "w") as certs:
         for n in range(5, max_points + 1):
             last = n == max_points
             stats = {"n": n, "children": 0, "classes": 0, "by_params": {}, "kernel_nonzero": 0, "disconnected": 0}
