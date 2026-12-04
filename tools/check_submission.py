@@ -232,6 +232,17 @@ def _blank_preserving_newlines(chunk: str) -> str:
     return _NON_NEWLINE_RE.sub(" ", chunk)
 
 
+def _lean_char_literal_length(text: str, start: int) -> int:
+    if start > 0 and _is_lean_id_char(text[start - 1]):
+        return 0
+    n = len(text)
+    if start + 3 < n and text[start + 1] == "\\" and text[start + 3] == "'":
+        return 4
+    if start + 2 < n and text[start + 1] not in {"\\", "\n", "'"} and text[start + 2] == "'":
+        return 3
+    return 0
+
+
 def strip_lean_comments_and_strings(text: str) -> str:
     """Strip Lean comments and string literals while preserving line numbers."""
     out: list[str] = []
@@ -300,25 +311,20 @@ def strip_lean_comments_and_strings(text: str) -> str:
             i = pos
             continue
 
-        # Single quote: only treat as char literal when not continuing an identifier.
-        if start == 0 or not _is_lean_id_char(text[start - 1]):
-            if start + 3 < n and text[start + 1] == "\\" and text[start + 3] == "'":
-                out.append("    ")
-                i = start + 4
-                continue
-            if start + 2 < n and text[start + 1] not in {"\\", "\n", "'"} and text[start + 2] == "'":
-                out.append("   ")
-                i = start + 3
+        if tok == "'":
+            char_len = _lean_char_literal_length(text, start)
+            if char_len:
+                out.append(" " * char_len)
+                i = start + char_len
                 continue
 
-        out.append("'")
+        out.append(tok)
         i = end
 
     return "".join(out)
 
 
 def _scan_raw_lean_directives(text: str, rel_path: str) -> list[Finding]:
-    """Scan raw Lean source for suppression directives regardless of strings or comments."""
     if "guard_msgs" not in text and "skipKernelTC" not in text and "sorry" not in text:
         return []
 

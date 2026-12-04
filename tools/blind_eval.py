@@ -466,42 +466,16 @@ class _UnitBuilder:
     )
 
 
-def collect_portfolio(root: Path) -> list[ResultUnit]:
-    """Discover and link all result units across experiments/, TruthMines/, papers/, and curated.csv."""
-    resolved_root = root.resolve()
-
-    exp_root = resolved_root / "experiments"
-    exp_names = (
-        sorted(p.name for p in exp_root.iterdir() if p.is_dir() and not p.name.startswith("."))
-        if exp_root.is_dir()
-        else []
-    )
-    exp_set = set(exp_names)
-
-    lean_root = resolved_root / "TruthMines"
-    lean_topics = (
-        sorted(p.name for p in lean_root.iterdir() if p.is_dir() and not p.name.startswith("."))
-        if lean_root.is_dir()
-        else []
-    )
-    lean_set = set(lean_topics)
-
-    papers_root = resolved_root / "papers"
-    paper_names = (
-        sorted(p.name for p in papers_root.iterdir() if p.is_dir() and not p.name.startswith("."))
-        if papers_root.is_dir()
-        else []
-    )
-
-    curated_rows = _load_curated_rows(resolved_root)
-
-    units: dict[str, _UnitBuilder] = {}
-    exp_by_norm: dict[str, str] = {}
-    for exp_name in exp_names:
-        units[exp_name] = _UnitBuilder(slug=exp_name, experiment_path=f"experiments/{exp_name}")
-        exp_by_norm[_norm_slug(exp_name)] = exp_name
-
-    # Link TruthMines topics to experiments via explicit README refs, curated.csv co-refs, and exact norm match.
+def _link_lean_topics(
+    exp_root: Path,
+    exp_names: Sequence[str],
+    exp_set: set[str],
+    exp_by_norm: dict[str, str],
+    lean_topics: Sequence[str],
+    lean_set: set[str],
+    curated_rows: Sequence[dict[str, str]],
+    units: dict[str, _UnitBuilder],
+) -> tuple[set[str], list[tuple[dict[str, str], set[str], set[str]]]]:
     linked_lean_topics: set[str] = set()
     for exp_name in exp_names:
         readme_text = _read_text_safe(exp_root / exp_name / "README.md")
@@ -527,7 +501,14 @@ def collect_portfolio(root: Path) -> list[ResultUnit]:
             units[matched_exp].lean_topics.add(topic)
             linked_lean_topics.add(topic)
 
-    # Pure-Lean topics become first-class result units.
+    return linked_lean_topics, curated_exp_refs
+
+
+def _promote_pure_lean_units(
+    lean_topics: Sequence[str],
+    linked_lean_topics: set[str],
+    units: dict[str, _UnitBuilder],
+) -> dict[str, set[str]]:
     topic_to_unit_slugs: dict[str, set[str]] = collections.defaultdict(set)
     for unit_slug, builder in units.items():
         for topic in builder.lean_topics:
@@ -541,7 +522,17 @@ def collect_portfolio(root: Path) -> list[ResultUnit]:
         units[unit_slug] = _UnitBuilder(slug=unit_slug, lean_topics={topic})
         topic_to_unit_slugs[topic].add(unit_slug)
 
-    # Link papers via exact normalized slug, explicit path references, or unique normalized prefix.
+    return topic_to_unit_slugs
+
+
+def _link_papers(
+    papers_root: Path,
+    paper_names: Sequence[str],
+    exp_set: set[str],
+    lean_set: set[str],
+    topic_to_unit_slugs: dict[str, set[str]],
+    units: dict[str, _UnitBuilder],
+) -> dict[str, str]:
     unit_by_norm: dict[str, str] = {_norm_slug(slug): slug for slug in sorted(units)}
     for paper_name in paper_names:
         paper_rel = f"papers/{paper_name}"
@@ -591,7 +582,15 @@ def collect_portfolio(root: Path) -> list[ResultUnit]:
         units[standalone_slug] = _UnitBuilder(slug=standalone_slug, paper_path=paper_rel)
         unit_by_norm[_norm_slug(standalone_slug)] = standalone_slug
 
-    # Attach optional frontier-map/curated.csv metadata to units.
+    return unit_by_norm
+
+
+def _attach_curated_metadata(
+    curated_exp_refs: Sequence[tuple[dict[str, str], set[str], set[str]]],
+    topic_to_unit_slugs: dict[str, set[str]],
+    unit_by_norm: dict[str, str],
+    units: dict[str, _UnitBuilder],
+) -> None:
     for row_idx, (row, row_exps, row_leans) in enumerate(curated_exp_refs):
         row_id = row.get("id", "").strip()
         row_norm = _norm_slug(row_id)
@@ -610,6 +609,51 @@ def collect_portfolio(root: Path) -> list[ResultUnit]:
         for slug in matched_slugs:
             exact_bonus = 0 if _norm_slug(slug) == row_norm else 1
             units[slug].catalog_candidates.append((exact_bonus, tier_rank, f"{row_idx:06d}:{row_id}", row))
+
+
+def collect_portfolio(root: Path) -> list[ResultUnit]:
+    """Discover and link all result units across experiments/, TruthMines/, papers/, and curated.csv."""
+    resolved_root = root.resolve()
+
+    exp_root = resolved_root / "experiments"
+    exp_names = (
+        sorted(p.name for p in exp_root.iterdir() if p.is_dir() and not p.name.startswith("."))
+        if exp_root.is_dir()
+        else []
+    )
+    exp_set = set(exp_names)
+
+    lean_root = resolved_root / "TruthMines"
+    lean_topics = (
+        sorted(p.name for p in lean_root.iterdir() if p.is_dir() and not p.name.startswith("."))
+        if lean_root.is_dir()
+        else []
+    )
+    lean_set = set(lean_topics)
+
+    papers_root = resolved_root / "papers"
+    paper_names = (
+        sorted(p.name for p in papers_root.iterdir() if p.is_dir() and not p.name.startswith("."))
+        if papers_root.is_dir()
+        else []
+    )
+
+    curated_rows = _load_curated_rows(resolved_root)
+
+    units: dict[str, _UnitBuilder] = {}
+    exp_by_norm: dict[str, str] = {}
+    for exp_name in exp_names:
+        units[exp_name] = _UnitBuilder(slug=exp_name, experiment_path=f"experiments/{exp_name}")
+        exp_by_norm[_norm_slug(exp_name)] = exp_name
+
+    linked_lean_topics, curated_exp_refs = _link_lean_topics(
+        exp_root, exp_names, exp_set, exp_by_norm, lean_topics, lean_set, curated_rows, units
+    )
+    topic_to_unit_slugs = _promote_pure_lean_units(lean_topics, linked_lean_topics, units)
+    unit_by_norm = _link_papers(
+        papers_root, paper_names, exp_set, lean_set, topic_to_unit_slugs, units
+    )
+    _attach_curated_metadata(curated_exp_refs, topic_to_unit_slugs, unit_by_norm, units)
 
     results: list[ResultUnit] = []
     for slug in sorted(units):

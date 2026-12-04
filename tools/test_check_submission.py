@@ -298,7 +298,6 @@ class PriorWorkAndVerifiersIntegrationTest(unittest.TestCase):
             "print('verified')\n",
             encoding="utf-8",
         )
-        # Non-verifier helper should not be executed.
         helper = self.exp_dir / "helper.py"
         helper.write_text("raise SystemExit(99)\n", encoding="utf-8")
 
@@ -379,7 +378,6 @@ class GitDiffAndCliTest(unittest.TestCase):
         subprocess.run(["git", "commit", "-m", "Initial"], cwd=self.root, check=True, capture_output=True)
 
     def test_diff_resolves_modified_and_untracked_files_and_owning_experiments(self) -> None:
-        # Modify tracked experiment with an assert, and create a new untracked experiment without prior-work.md.
         (self.root / "experiments" / "tracked-exp" / "verify.py").write_text(
             "assert 1 == 1\n", encoding="utf-8"
         )

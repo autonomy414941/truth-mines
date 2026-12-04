@@ -44,7 +44,6 @@ def run_cli(argv: list[str]) -> tuple[int, str, str]:
 
 
 def build_sample_repo(root: Path) -> None:
-    # 1. Exact normalized match across experiments/, TruthMines/, and papers/
     exp_alpha = root / "experiments" / "alpha-bound"
     exp_alpha.mkdir(parents=True)
     (exp_alpha / "README.md").write_text(
@@ -66,14 +65,12 @@ def build_sample_repo(root: Path) -> None:
         "private lemma alpha_helper : True := trivial\n",
         encoding="utf-8",
     )
-    # Non-topic top-level Lean file should be ignored as a unit.
     (root / "TruthMines" / "Frontier.lean").write_text("def frontierMarker := 1\n", encoding="utf-8")
 
     paper_alpha = root / "papers" / "alpha-bound"
     paper_alpha.mkdir(parents=True)
     (paper_alpha / "main.tex").write_text("\\title{Alpha Paper}\n", encoding="utf-8")
 
-    # 2. Explicit README reference to TruthMines/<Topic> + assert line + incomplete prior-work + lean static issue
     exp_beta = root / "experiments" / "beta-search"
     exp_beta.mkdir(parents=True)
     (exp_beta / "README.md").write_text(
@@ -93,7 +90,6 @@ def build_sample_repo(root: Path) -> None:
         encoding="utf-8",
     )
 
-    # 3. Prefix-linked paper: papers/hadwiger-covering-bounds -> experiments/hadwiger-covering
     exp_hadwiger = root / "experiments" / "hadwiger-covering"
     exp_hadwiger.mkdir(parents=True)
     (exp_hadwiger / "README.md").write_text(
@@ -107,7 +103,6 @@ def build_sample_repo(root: Path) -> None:
     paper_hadwiger.mkdir(parents=True)
     (paper_hadwiger / "main.tex").write_text("\\title{Hadwiger Covering Bounds}\n", encoding="utf-8")
 
-    # 4. Pure-Lean topic with no experiments/ folder
     lean_pure = root / "TruthMines" / "KuperbergQuadrilateral"
     lean_pure.mkdir(parents=True)
     (lean_pure / "MainBound.lean").write_text(
@@ -120,7 +115,6 @@ def build_sample_repo(root: Path) -> None:
         encoding="utf-8",
     )
 
-    # 5. Unmatched standalone paper preserved so zero papers are lost
     paper_solo = root / "papers" / "standalone-monograph"
     paper_solo.mkdir(parents=True)
     (paper_solo / "main.tex").write_text(
@@ -129,14 +123,12 @@ def build_sample_repo(root: Path) -> None:
         encoding="utf-8",
     )
 
-    # 6. Additional unformalized experiment for shuffle/limit tests + explicit paper ref + curated co-ref
     exp_delta = root / "experiments" / "delta-certificate"
     exp_delta.mkdir(parents=True)
     (exp_delta / "README.md").write_text(
         "# Delta certificate\n\nCertifies a sharper lower bound for delta.\n",
         encoding="utf-8",
     )
-    # No prior-work.md -> "missing"
 
     exp_eps = root / "experiments" / "epsilon-core"
     exp_eps.mkdir(parents=True)
@@ -156,7 +148,6 @@ def build_sample_repo(root: Path) -> None:
         encoding="utf-8",
     )
 
-    # Optional curated.csv providing field/tier/status metadata and an exp+Lean co-reference
     fm = root / "frontier-map"
     fm.mkdir()
     (fm / "curated.csv").write_text(
@@ -287,7 +278,6 @@ class PortfolioAndPacketTest(unittest.TestCase):
         self.assertIn("rubric", p1)
         self.assertIn("expected_schema", p1)
 
-        # Markdown blind output also hides tier/status labels.
         code_md, out_md, _ = run_cli(["packet", "--root", str(self.root), "--blind", "--seed", "7"])
         self.assertEqual(code_md, 0)
         self.assertNotIn("tier=`landmark`", out_md)
@@ -400,8 +390,6 @@ class AggregateScorecardsTest(unittest.TestCase):
         rows = payload["consensus"]
         self.assertEqual([r["slug"] for r in rows], ["beta", "alpha", "gamma"])
 
-        # pool_size = 3:
-        # beta: ranks (2, 1) -> borda = (4-2) + (4-1) = 5, mean=1.5, spread=1, actions {lean:1, hexagon:1} -> "hexagon"
         beta = rows[0]
         self.assertEqual(beta["borda_points"], 5)
         self.assertAlmostEqual(beta["mean_rank"], 1.5)
@@ -414,13 +402,11 @@ class AggregateScorecardsTest(unittest.TestCase):
         self.assertEqual(beta["judge_ranks"], {"model-a": 2, "model-b": 1})
         self.assertEqual(beta["weaknesses"], ["Not yet in Lean.", "Needs wider prior-art check."])
 
-        # alpha: ranks (1, 3) -> borda = 3 + 1 = 4, spread=2, modal="palomar"
         alpha = rows[1]
         self.assertEqual(alpha["borda_points"], 4)
         self.assertEqual(alpha["rank_spread"], 2)
         self.assertEqual(alpha["modal_next_action"], "palomar")
 
-        # gamma: ranks (3, 2) -> borda = 1 + 2 = 3, optional scores None except stature=3.0
         gamma = rows[2]
         self.assertEqual(gamma["borda_points"], 3)
         self.assertAlmostEqual(gamma["mean_stature"], 3.0)
