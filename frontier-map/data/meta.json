@@ -361,6 +361,10 @@
     "boundary_mismatches": [
       {
         "case": "permanental-stars-direct-sum",
+        "quantity": "end-to-end Lean 4 formalization of direct-sum disproof for all n >= 3 (minimal order 3), J_2 (+) [1] central-block star, sharp Omega_3 transposition-edge classification {0,1} U [1/16,15/16] via kernel-verified 172-leaf integer Bernstein certificate, and permutation isolation / disconnectedness / non-star-shapedness for all n >= 3"
+      },
+      {
+        "case": "permanental-stars-direct-sum",
         "quantity": "minimum order n >= 1 at which a direct sum of permanental star matrices fails to be a star (disproving Karuppan Chetty-Maria Arulraj 1998 Conj. 4.1 & Thm. 2.1 and Cheon-Wanless 2005 Conj. 29' sufficiency for all n >= 3; plus sharp transposition-edge classification {0,1} U [1/16,15/16] and isolation of all n! permutation stars for all n >= 3)"
       }
     ],
@@ -1080,10 +1084,25 @@
             "source": "https://github.com/tomato414941/truth-mines/blob/29c6e21f410ad7df0577028970644c74dd2f5143/experiments/permanental-stars/README.md",
             "type": "result",
             "value": 3
+          },
+          {
+            "case": "permanental-stars-direct-sum",
+            "check": "certificate:TruthMines/PermanentalStars/Questions.lean@8493ec2b6563315b6d4d220788b636127308fe9b#7b5a34cfdffe5198cf45a804e19478e937577ac503c39f50707347cc25ca3243",
+            "checked": true,
+            "claim": "proof",
+            "direction": "=",
+            "id": "permanental-stars-direct-sum:full-lean4-formalization",
+            "locator": "permanental_stars_full in TruthMines/PermanentalStars/Questions.lean (registered in #frontier as PermanentalStarsDirectSumClassificationAndIsolation)",
+            "quantity": "end-to-end Lean 4 formalization of direct-sum disproof for all n >= 3 (minimal order 3), J_2 (+) [1] central-block star, sharp Omega_3 transposition-edge classification {0,1} U [1/16,15/16] via kernel-verified 172-leaf integer Bernstein certificate, and permutation isolation / disconnectedness / non-star-shapedness for all n >= 3",
+            "quote": "All proofs depend only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`, no `native_decide`, and no broad `import Mathlib`.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/8493ec2b6563315b6d4d220788b636127308fe9b/TruthMines/PermanentalStars/README.md",
+            "type": "result",
+            "value": 3
           }
         ],
         "grounded": [
-          "construction"
+          "construction",
+          "proof"
         ],
         "incoming_implications": [],
         "outgoing_implications": []
@@ -1525,7 +1544,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T13:35:47Z",
+  "generated_at": "2026-12-04T14:22:08Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6333,7 +6352,7 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 226,
+      "ours": 227,
       "quiet": 3537
     },
     "coverage_tier": {
@@ -6348,7 +6367,7 @@
       "settled": 80
     },
     "drift": {
-      "current": 1086,
+      "current": 1087,
       "moved": 394,
       "unchecked": 3446
     },
@@ -6366,30 +6385,30 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 253,
+      "truth_mines": 254,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4926,
+    "problems": 4927,
     "status": {
       "bounded": 162,
       "claimed": 195,
       "open": 3572,
-      "settled": 997
+      "settled": 998
     },
     "tier": {
-      "catalog": 4372,
+      "catalog": 4373,
       "frontier": 297,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 54,
-    "truth_mines_questions": 179,
-    "truth_mines_settled": 125,
+    "truth_mines_questions": 180,
+    "truth_mines_settled": 126,
     "verification": {
-      "certificate": 115,
-      "lean": 456,
+      "certificate": 114,
+      "lean": 458,
       "none": 3460,
       "paper": 883,
       "unverified": 12
