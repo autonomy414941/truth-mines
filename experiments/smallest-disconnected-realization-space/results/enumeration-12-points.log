@@ -1,0 +1,22 @@
+{"n": 5, "children": 10, "classes": 3, "by_params": {"1": 1, "2": 1}, "kernel_nonzero": 0, "disconnected": 0}
+{"n": 6, "children": 50, "classes": 7, "by_params": {"1": 2, "2": 3, "3": 1}, "kernel_nonzero": 0, "disconnected": 0}
+{"n": 7, "children": 157, "classes": 16, "by_params": {"2": 6, "3": 6, "1": 3}, "kernel_nonzero": 0, "disconnected": 0}
+{"n": 8, "children": 520, "classes": 37, "by_params": {"3": 16, "2": 14, "1": 6}, "kernel_nonzero": 0, "disconnected": 0}
+{"n": 9, "children": 1969, "classes": 203, "by_params": {"3": 93, "2": 77, "1": 30}, "kernel_nonzero": 0, "disconnected": 0}
+{"n": 10, "children": 18597, "classes": 3027, "by_params": {"3": 1393, "2": 1174, "1": 435}, "kernel_nonzero": 0, "disconnected": 0}
+{"n": 11, "children": 466748, "classes": 135575, "by_params": {"3": 58550, "2": 55738, "1": 20588}, "kernel_nonzero": 0, "disconnected": 0}
+{"n": 12, "children": 103082, "classes": 55364, "by_params": {"3": 55364}, "kernel_nonzero": 0, "disconnected": 0, "parents_done": 500, "parents": 135575}
+{"n": 12, "children": 2542285, "classes": 1168063, "by_params": {"3": 1168063}, "kernel_nonzero": 0, "disconnected": 0, "parents_done": 10500, "parents": 135575}
+{"n": 12, "children": 5183852, "classes": 2243343, "by_params": {"3": 2243343}, "kernel_nonzero": 0, "disconnected": 0, "parents_done": 20500, "parents": 135575}
+{"n": 12, "children": 7889061, "classes": 3218198, "by_params": {"3": 3218198}, "kernel_nonzero": 10, "disconnected": 10, "parents_done": 30500, "parents": 135575}
+{"n": 12, "children": 10570786, "classes": 3988348, "by_params": {"3": 3988348}, "kernel_nonzero": 12, "disconnected": 12, "parents_done": 40500, "parents": 135575}
+{"n": 12, "children": 12876196, "classes": 5047981, "by_params": {"3": 4055615, "2": 992366}, "kernel_nonzero": 12, "disconnected": 12, "parents_done": 50500, "parents": 135575}
+{"n": 12, "children": 15345792, "classes": 6137074, "by_params": {"3": 4097183, "2": 2039891}, "kernel_nonzero": 60, "disconnected": 46, "parents_done": 60500, "parents": 135575}
+{"n": 12, "children": 17902147, "classes": 7231225, "by_params": {"3": 4164142, "2": 3067083}, "kernel_nonzero": 257, "disconnected": 208, "parents_done": 70500, "parents": 135575}
+{"n": 12, "children": 20451835, "classes": 8204072, "by_params": {"3": 4231022, "2": 3973050}, "kernel_nonzero": 388, "disconnected": 306, "parents_done": 80500, "parents": 135575}
+{"n": 12, "children": 23357015, "classes": 9127857, "by_params": {"3": 5094989, "2": 4032868}, "kernel_nonzero": 464, "disconnected": 381, "parents_done": 90500, "parents": 135575}
+{"n": 12, "children": 26204322, "classes": 9982588, "by_params": {"3": 5543114, "2": 4439474}, "kernel_nonzero": 639, "disconnected": 531, "parents_done": 100500, "parents": 135575}
+{"n": 12, "children": 28951331, "classes": 11130191, "by_params": {"3": 5600949, "2": 5529242}, "kernel_nonzero": 1177, "disconnected": 922, "parents_done": 110500, "parents": 135575}
+{"n": 12, "children": 31088104, "classes": 12090686, "by_params": {"3": 5614138, "2": 5779368, "1": 697180}, "kernel_nonzero": 1197, "disconnected": 940, "parents_done": 120500, "parents": 135575}
+{"n": 12, "children": 33229666, "classes": 13161274, "by_params": {"3": 5616804, "2": 5881499, "1": 1662971}, "kernel_nonzero": 1197, "disconnected": 940, "parents_done": 130500, "parents": 135575}
+{"n": 12, "children": 34316427, "classes": 13669003, "by_params": {"3": 5618176, "2": 5929052, "1": 2074757}, "kernel_nonzero": 1197, "disconnected": 940}
