@@ -358,7 +358,12 @@
     "status": "ok"
   },
   "evidence": {
-    "boundary_mismatches": [],
+    "boundary_mismatches": [
+      {
+        "case": "permanental-stars-direct-sum",
+        "quantity": "minimum order n >= 1 at which a direct sum of permanental star matrices fails to be a star (disproving Karuppan Chetty-Maria Arulraj 1998 Conj. 4.1 & Thm. 2.1 and Cheon-Wanless 2005 Conj. 29' sufficiency for all n >= 3; plus sharp transposition-edge classification {0,1} U [1/16,15/16] and isolation of all n! permutation stars for all n >= 3)"
+      }
+    ],
     "cases": {
       "alpern-rendezvous-line": {
         "checked_results": [
@@ -1037,6 +1042,29 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "permanental-stars-direct-sum": {
+        "checked_results": [
+          {
+            "case": "permanental-stars-direct-sum",
+            "check": "certificate:experiments/permanental-stars/verify.py@29c6e21f410ad7df0577028970644c74dd2f5143#ce20f57b2ede1368327efc799c171dd31d73e633b286b3675408b65a82c64e48",
+            "checked": true,
+            "claim": "construction",
+            "direction": "=",
+            "id": "permanental-stars-direct-sum:counterexample-order-3-and-all-n",
+            "locator": "Theorem, sharp classification, isolation statement, and explicit midpoint counterexample (lines 8-30), verified by verify.py, verify_facets.py, and independent.py",
+            "quantity": "minimum order n >= 1 at which a direct sum of permanental star matrices fails to be a star (disproving Karuppan Chetty-Maria Arulraj 1998 Conj. 4.1 & Thm. 2.1 and Cheon-Wanless 2005 Conj. 29' sufficiency for all n >= 3; plus sharp transposition-edge classification {0,1} U [1/16,15/16] and isolation of all n! permutation stars for all n >= 3)",
+            "quote": "**Theorem.** For each $n\\ge3$ there are stars of orders two and $n-2$ whose direct sum is not a star. Order three is the smallest possible order of failure. This disproves Karuppan Chetty–Maria Arulraj's direct-sum conjecture and the sufficiency direction of Conjecture 29′ in the Cheon–Wanless survey. It also gives a counterexample to the order-three sufficiency theorem in the original paper. [Sources and precise statements](sources.md)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/29c6e21f410ad7df0577028970644c74dd2f5143/experiments/permanental-stars/README.md",
+            "type": "result",
+            "value": 3
+          }
+        ],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "planar-buckling-clamped-plate-eigenvalue-ratios:buckling": {
         "checked_results": [
           {
@@ -1437,7 +1465,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T12:46:38Z",
+  "generated_at": "2026-12-04T12:52:47Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6245,22 +6273,22 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 222,
+      "ours": 223,
       "quiet": 3538
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 552,
+    "curated": 553,
     "curated_status": {
       "bounded": 160,
       "claimed": 88,
       "open": 226,
-      "settled": 78
+      "settled": 79
     },
     "drift": {
-      "current": 1083,
+      "current": 1084,
       "moved": 395,
       "unchecked": 3445
     },
@@ -6269,7 +6297,7 @@
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 552,
+      "curated": 553,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -6278,20 +6306,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 249,
+      "truth_mines": 250,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4923,
+    "problems": 4924,
     "status": {
       "bounded": 161,
       "claimed": 195,
       "open": 3573,
-      "settled": 994
+      "settled": 995
     },
     "tier": {
       "catalog": 4371,
-      "frontier": 295,
+      "frontier": 296,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
@@ -6300,7 +6328,7 @@
     "truth_mines_questions": 178,
     "truth_mines_settled": 124,
     "verification": {
-      "certificate": 114,
+      "certificate": 115,
       "lean": 454,
       "none": 3460,
       "paper": 883,
