@@ -1,0 +1,22 @@
+d=11 nodes=28 n=1..4
+l= 0 max abs error 8.46e-17  max rel error 9.66e-17
+l= 1 max abs error 8.46e-17  max rel error 1.59e-15
+l= 2 max abs error 1.61e-16  max rel error 2.18e-15
+l= 3 max abs error 2.46e-16  max rel error 1.18e-14
+l= 4 max abs error 4.26e-16  max rel error 2.52e-14
+l= 5 max abs error 7.55e-16  max rel error 7.64e-14
+l= 6 max abs error 1.35e-15  max rel error 1.36e-13
+l= 7 max abs error 2.52e-15  max rel error 3.09e-13
+l= 8 max abs error 4.19e-15  max rel error 4.97e-13
+l= 9 max abs error 6.43e-15  max rel error 9.41e-13
+l=10 max abs error 9.33e-15  max rel error 1.5e-12
+l=11 max abs error 1.3e-14  max rel error 2.43e-12
+l=12 max abs error 1.75e-14  max rel error 3.7e-12
+l=13 max abs error 2.28e-14  max rel error 5.52e-12
+l=14 max abs error 2.92e-14  max rel error 7.89e-12
+l=15 max abs error 3.67e-14  max rel error 1.11e-11
+l=16 max abs error 4.53e-14  max rel error 1.51e-11
+l=17 max abs error 5.52e-14  max rel error 2.03e-11
+l=18 max abs error 6.63e-14  max rel error 2.66e-11
+l=19 max abs error 7.89e-14  max rel error 3.46e-11
+l=20 max abs error 9.3e-14  max rel error 4.42e-11

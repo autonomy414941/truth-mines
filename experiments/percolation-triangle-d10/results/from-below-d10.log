@@ -1,0 +1,62 @@
+We could use values that have been computed earlier.10
+We could use values that have been computed earlier.
+completed 10 in Thu 3 Dec 2026 23:24:46
+We begin the computation of the SRW-integrals atNoBreak Thu 3 Dec 2026 23:24:46
+ITER 1 x={1., 0.99643355561446265, 0.5, 0.0068970671433765746, 0.056409866420457862, 0.090518643906131529, 0.037077717823592505, 0.024966346711282656, 0.014328972840806759}
+ITER 1 F(x)={1.01746, 1.01383, 1.08908, 0.0103201, 0.056409866420457862, 0.11135, 0.0525182, 0.0377914, 0.0220921}
+ITER 1 F(x)/x={1.01746, 1.01746, 2.17815, 1.4963, 0.99999999999999998, 1.23014, 1.41644, 1.51369, 1.54178}
+ITER 1 margins={0.974287, 0.990508, 0.994702, 0.989912, 0.99643355561446264, 0.947556, 0.907707, 0.908919, 0.91826073178319045, 0.982593, 1.0071, 0.995575, 0.994561, 0.996564, 0.947556, 0.966657, 0.966242, 0.979565} signs={0.00019493, 0.013838721096749733, 0.0000136138, 0.00567577}
+MONO 1 raise P outputs that decrease: {} margins that increase: {}
+MONO 1 raise U outputs that decrease: {} margins that increase: {}
+MONO 1 raise Gamma2 outputs that decrease: {} margins that increase: {}
+MONO 1 raise c1 outputs that decrease: {} margins that increase: {}
+MONO 1 raise c2 outputs that decrease: {} margins that increase: {}
+MONO 1 raise c3 outputs that decrease: {} margins that increase: {}
+MONO 1 raise c4 outputs that decrease: {} margins that increase: {}
+MONO 1 raise c5 outputs that decrease: {} margins that increase: {}
+MONO 1 raise c6 outputs that decrease: {} margins that increase: {}
+ITER 2 x={1.01746, 1.01383, 1.08908, 0.0103201, 0.056409866420457862, 0.11135, 0.0525182, 0.0377914, 0.0220921}
+ITER 2 F(x)={1.02303, 1.01909, 1.14087, 0.0245727, 0.153172, 0.256152, 0.116567, 0.091507, 0.0544997}
+ITER 2 F(x)/x={1.00548, 1.00519, 1.04756, 2.38105, 2.71534, 2.30041, 2.21955, 2.42137, 2.46694}
+ITER 2 margins={0.974181, 0.989462, 0.994696, 0.989912, 0.99643355561446264, 0.946641, 0.907707, 0.908919, 0.91826073178319045, 0.965939, 0.952912, 0.993646, 0.985302, 0.99614, 0.946641, 0.877131, 0.879078, 0.901358} signs={0.00019493, 0.013838721096749733, 0.000478904, 0.0166424}
+MONO 2 raise P outputs that decrease: {} margins that increase: {}
+MONO 2 raise U outputs that decrease: {} margins that increase: {}
+MONO 2 raise Gamma2 outputs that decrease: {} margins that increase: {}
+MONO 2 raise c1 outputs that decrease: {} margins that increase: {}
+MONO 2 raise c2 outputs that decrease: {} margins that increase: {}
+MONO 2 raise c3 outputs that decrease: {} margins that increase: {}
+MONO 2 raise c4 outputs that decrease: {} margins that increase: {}
+MONO 2 raise c5 outputs that decrease: {} margins that increase: {}
+MONO 2 raise c6 outputs that decrease: {} margins that increase: {}
+ITER 3 x={1.02303, 1.01909, 1.14087, 0.0245727, 0.153172, 0.256152, 0.116567, 0.091507, 0.0544997}
+ITER 3 F(x)={1.02612, 1.02205, 1.28789, 0.0528068, 0.402042, 0.662773, 0.280649, 0.197969, 0.118646}
+ITER 3 F(x)/x={1.00301, 1.0029, 1.12887, 2.14901, 2.62478, 2.58742, 2.40762, 2.16343, 2.177}
+ITER 3 margins={0.974149, 0.989146, 0.994695, 0.989912, 0.99643355561446264, 0.946364, 0.907707, 0.908919, 0.91826073178319045, 0.96096, 0.848099, 0.993086, 0.982685, 0.996032, 0.946364, 0.858432, 0.861083, 0.891159} signs={0.00019493, 0.013838721096749733, 0.000741456, 0.0180509}
+MONO 3 raise P outputs that decrease: {} margins that increase: {}
+MONO 3 raise U outputs that decrease: {} margins that increase: {}
+MONO 3 raise Gamma2 outputs that decrease: {} margins that increase: {}
+MONO 3 raise c1 outputs that decrease: {} margins that increase: {}
+MONO 3 raise c2 outputs that decrease: {} margins that increase: {}
+MONO 3 raise c3 outputs that decrease: {} margins that increase: {}
+MONO 3 raise c4 outputs that decrease: {} margins that increase: {}
+MONO 3 raise c5 outputs that decrease: {} margins that increase: {}
+MONO 3 raise c6 outputs that decrease: {} margins that increase: {}
+ITER 4 x={1.02612, 1.02205, 1.28789, 0.0528068, 0.402042, 0.662773, 0.280649, 0.197969, 0.118646}
+ITER 4 F(x)={1.03374, 1.02953, 2.4794, 0.507655, 4.05233, 6.78751, 2.77775, 1.90978, 1.13708}
+ITER 4 F(x)/x={1.00743, 1.00732, 1.92516, 9.61344, 10.0794, 10.2411, 9.89758, 9.64687, 9.58381}
+ITER 4 margins={0.974131, 0.988967, 0.994694, 0.989912, 0.99643355561446264, 0.946208, 0.907707, 0.908919, 0.91826073178319045, 0.947288, 0.446302, 0.991782, 0.976019, 0.995929, 0.946208, 0.804345, 0.809405, 0.880282} signs={0.00019493, 0.013838721096749733, 0.00195327, 0.0207903}
+MONO 4 raise P outputs that decrease: {} margins that increase: {}
+MONO 4 raise U outputs that decrease: {} margins that increase: {}
+MONO 4 raise Gamma2 outputs that decrease: {} margins that increase: {}
+MONO 4 raise c1 outputs that decrease: {} margins that increase: {}
+MONO 4 raise c2 outputs that decrease: {} margins that increase: {}
+MONO 4 raise c3 outputs that decrease: {} margins that increase: {}
+MONO 4 raise c4 outputs that decrease: {} margins that increase: {}
+MONO 4 raise c5 outputs that decrease: {} margins that increase: {}
+MONO 4 raise c6 outputs that decrease: {} margins that increase: {}
+ITER 5 x={1.03374, 1.02953, 2.4794, 0.507655, 4.05233, 6.78751, 2.77775, 1.90978, 1.13708}
+ITER 5 F(x)={1.01746, 1.01383, 1.09135, 0.0068970671433765746, 0.0590605, 0.090518643906131529, 0.037077717823592505, 0.024966346711282656, 0.014328972840806759}
+ITER 5 F(x)/x={0.984249, 0.984748, 0.440168, 0.0135861, 0.0145744, 0.0133361, 0.0133481, 0.0130729, 0.0126015}
+ITER 5 margins={0.974086, 0.988516, 0.994692, 0.989912, 0.99643355561446264, 0.945814, 0.907707, 0.908919, 0.91826073178319045, 2.39041, 376.188, 1.09681, 1.84826, 0.995347, 0.945814, -0.798297, -0.702961, 0.799276} signs={0.00019493, 0.013838721096749733, -1.41469, 0.0771342}
+ITER 5 INVALID {B series(o), Bbar series(o)} negative signs: 1
+LAST x={1.03374, 1.02953, 2.4794, 0.507655, 4.05233, 6.78751, 2.77775, 1.90978, 1.13708}
