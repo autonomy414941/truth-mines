@@ -4,12 +4,12 @@ math.AG,Algebraic Geometry,119,20,6,9,3,2,0,0,2,99,53,23,143,17,high
 math.AP,Analysis of PDEs,50,12,4,3,5,0,1,0,0,36,33,3,15,12,high
 math.AT,Algebraic Topology,36,11,4,0,1,6,0,0,2,24,17,0,13,5,high
 math.CA,Classical Analysis and ODEs,97,13,4,0,7,2,0,0,0,49,20,19,32,11,high
-math.CO,Combinatorics,806,114,46,47,10,11,97,53,140,365,71,16,408,67,high
+math.CO,Combinatorics,807,115,46,47,10,12,98,54,140,365,71,16,408,67,high
 math.CT,Category Theory,26,11,5,1,1,4,0,0,0,16,13,0,17,7,medium
 math.CV,Complex Variables,46,11,1,4,4,2,6,2,3,23,16,1,58,5,high
 math.DG,Differential Geometry,60,15,8,4,2,1,0,0,0,51,39,0,32,13,high
 math.DS,Dynamical Systems,58,20,13,3,4,0,0,0,5,44,26,0,62,17,high
-math.FA,Functional Analysis,48,12,3,1,7,1,0,0,1,31,17,4,36,8,high
+math.FA,Functional Analysis,49,13,3,2,7,1,1,0,1,31,17,4,36,8,high
 math.GN,General Topology,65,11,5,0,0,6,0,0,0,25,13,0,9,5,high
 math.GR,Group Theory,81,13,5,2,1,5,8,6,9,43,22,8,34,8,high
 math.GT,Geometric Topology,57,16,12,1,3,0,0,0,1,45,21,13,25,15,high
@@ -21,7 +21,7 @@ math.MP,Mathematical Physics,51,11,5,1,4,1,1,0,11,21,8,0,140,6,high
 math.NA,Numerical Analysis,21,10,5,2,0,3,0,0,0,14,15,0,9,7,medium
 math.NT,Number Theory,2080,33,22,8,2,1,24,20,1074,613,71,24,605,28,high
 math.OA,Operator Algebras,23,11,2,0,8,1,0,0,0,11,15,0,28,9,medium
-math.OC,Optimization and Control,55,13,10,1,1,1,8,5,7,29,21,0,29,10,high
+math.OC,Optimization and Control,55,13,9,2,1,1,9,5,7,29,21,0,29,9,high
 math.PR,Probability,82,17,4,9,2,2,9,0,0,57,25,13,124,7,high
 math.QA,Quantum Algebra,27,10,3,4,2,1,0,0,0,19,17,0,49,9,medium
 math.RA,Rings and Algebras,137,11,1,4,4,2,8,2,14,74,17,4,45,8,high
