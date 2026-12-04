@@ -10,16 +10,18 @@ both `ℝ` and `ℂ` (polymorphically over `[RCLike 𝕜]` and specialized to `�
 * `repeated_basis_optimality_near_two` (`RepeatedBasisOptimalityNearTwoStatement 𝕜`): for `d ≥ 2`,
   `0 < p < 2`, and `(2 - p) N ≥ 32768 d⁴`, balanced repeated orthonormal bases uniquely minimize
   `F_p` in `𝔽^d`.
-* `simplex_tight_frame_competitor` (`SimplexTightFrameCompetitorStatement`, from `Competitor.lean`):
-  for `0 < r < d`, `r ≤ k`, and `(2 - p) N ≤ (d - r) / (4 d (d + 1))`, there exists a real unit
-  configuration with `F_p(X) ≤ B - Δ / 2`.
+* `simplex_tight_frame_competitor` (`SimplexTightFrameCompetitorStatement`) and
+  `simplex_tight_frame_competitor_over` (`SimplexTightFrameCompetitorOverStatement 𝕜`, both from
+  `Competitor.lean`): for `0 < r < d`, `r ≤ k`, and `(2 - p) N ≤ (d - r) / (4 d (d + 1))`, there
+  exists a real (and hence `[RCLike 𝕜]`) unit configuration with `F_p(X) ≤ B - Δ / 2`.
 * `divisible_repeated_basis_optimality` (`DivisibleRepeatedBasisOptimalityStatement 𝕜`): for
   `d ≥ 2`, `N ≥ d` with `d ∣ N`, balanced repeated orthonormal bases uniquely minimize `F_p` for
   every `0 < p < 2`.
 * `transition_exponent_properties` (`TransitionExponentStatement 𝕜`): for `d ≥ 2` and
-  `N > 16384 d⁴`, `optimalitySet 𝕜 d N = Set.Ioc 0 (transitionExponent 𝕜 d N)`, balanced repeated
-  bases are the strict unique minimizers for every `0 < p < transitionExponent 𝕜 d N`, and whenever
-  `0 < N % d < d`,
+  `N > 16384 d⁴`, `0 < transitionExponent 𝕜 d N ≤ 2`,
+  `optimalitySet 𝕜 d N = Set.Ioc 0 (transitionExponent 𝕜 d N)`, balanced repeated bases are the
+  strict unique minimizers for every `0 < p < transitionExponent 𝕜 d N`,
+  `transitionExponent 𝕜 d N = 2` whenever `N % d = 0`, and whenever `0 < N % d < d`,
   `(d - r) / (4 d (d + 1) N) < 2 - transitionExponent 𝕜 d N ≤ 32768 d⁴ / N`.
 * `complex_le_real_transition` (`ComplexLeRealTransitionStatement`):
   `transitionExponent ℂ d N ≤ transitionExponent ℝ d N`.

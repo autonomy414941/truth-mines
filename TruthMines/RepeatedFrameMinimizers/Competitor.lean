@@ -5,8 +5,9 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Regular Simplex + Orthonormal Basis Tight Competitor (Second Part of the Main Theorem)
 
-This module proves `simplex_tight_frame_competitor : SimplexTightFrameCompetitorStatement`
-(Part 2 of `experiments/repeated-frame-minimizers/README.md`):
+This module proves `simplex_tight_frame_competitor : SimplexTightFrameCompetitorStatement` and its
+polymorphic `[RCLike 𝕜]` corollary `simplex_tight_frame_competitor_over`
+(second part of `experiments/repeated-frame-minimizers/README.md`):
 
 For `d ≥ 2`, `0 < r < d`, `r ≤ k`, `N = k d + r`, `0 < p < 2`, and
 `(2 - p) N ≤ (d - r) / (4 d (d + 1))`, there exists a real unit configuration

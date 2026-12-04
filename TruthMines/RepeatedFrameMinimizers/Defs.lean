@@ -25,9 +25,10 @@ Main definitions:
 * `balancedMinimizes 𝕜 d N p`, `optimalitySet 𝕜 d N`, `transitionExponent 𝕜 d N`: the set of
   exponents in `(0, 2]` where balanced repeated bases minimize `F_p` and its supremum `p_*^𝔽(d, N)`.
 * Target theorem statements (`RepeatedBasisOptimalityNearTwoStatement`,
-  `SimplexTightFrameCompetitorStatement`, `DivisibleRepeatedBasisOptimalityStatement`,
-  `TransitionExponentStatement`, `ComplexLeRealTransitionStatement`,
-  `RepeatedFrameMinimizersFullStatement`) proved in `Main.lean`.
+  `SimplexTightFrameCompetitorStatement`, `SimplexTightFrameCompetitorOverStatement`,
+  `DivisibleRepeatedBasisOptimalityStatement`, `TransitionExponentStatement`,
+  `ComplexLeRealTransitionStatement`, `RepeatedFrameMinimizersFullStatement`), proved in
+  `Competitor.lean` and `Main.lean`.
 -/
 
 open scoped BigOperators RealInnerProductSpace
@@ -583,7 +584,7 @@ lemma framePotential_continuousOn {𝕜 : Type*} [RCLike 𝕜] {d N : ℕ}
     rw [hc, Real.zero_rpow (ne_of_gt hp)]
   · exact (continuousOn_const.rpow continuousOn_id fun p _ ↦ Or.inl hc)
 
-/-! ### Target Theorem Statements (proved in `Main.lean`) -/
+/-! ### Target Theorem Statements (proved in `Competitor.lean` and `Main.lean`) -/
 
 /-- **Repeated-basis optimality near exponent `2`** (first part of the main theorem): for `d ≥ 2`,
 `0 < p < 2`, and `(2 - p) N ≥ 32768 d⁴`, every unit configuration `X` in `𝔽^d` satisfies
