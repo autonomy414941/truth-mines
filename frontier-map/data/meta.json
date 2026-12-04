@@ -632,6 +632,27 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "cyclic-phase-moment-matching": {
+        "checked_results": [
+          {
+            "case": "cyclic-phase-moment-matching",
+            "check": "certificate:experiments/cyclic-phase-moment-matching/verify.py@bac600750753e11d19cbf20060fe4ac30303dd82#55114af1b8098b78df625f38c62864d6876109911d0ffdf748931cf5435aa841",
+            "checked": true,
+            "claim": "bound",
+            "direction": "=",
+            "id": "cyclic-phase-moment-matching:phase-gap-one-all-orders",
+            "locator": "Opening Theorem (lines 5-9), all-order witness (lines 111-126), and mixed-convention boundary (lines 127-142), verified by gate.py, verify.py, independent.py, and rational_example.py",
+            "quantity": "maximum extra phases required by an acyclic phase-type (APH) three-moment match over a minimal cyclic PH representation of order n under a consistent initial-atom convention (attained for every n >= 3)",
+            "quote": "**Theorem.** Let a triple have minimal PH order $n$. Its minimal APH order is $n$ or $n+1$, under either common convention for initial absorption. For every $n\\ge3$ there are atom-free cyclic examples of order $n$ whose moments require $n+1$ acyclic phases even when the competitor may start at absorption. At the smallest separating order, one example has moments $(4,24,200)$. For $n=1,2$ the same-order APH suffices.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/bac600750753e11d19cbf20060fe4ac30303dd82/experiments/cyclic-phase-moment-matching/README.md",
+            "type": "result",
+            "value": 1
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "dixmier-conjecture-weyl-algebras:rank=2": {
         "checked_results": [],
         "grounded": [],
@@ -1258,7 +1279,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T03:45:17Z",
+  "generated_at": "2026-12-04T05:36:28Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6066,22 +6087,22 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 212,
+      "ours": 213,
       "quiet": 3538
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 546,
+    "curated": 547,
     "curated_status": {
       "bounded": 156,
       "claimed": 88,
       "open": 226,
-      "settled": 76
+      "settled": 77
     },
     "drift": {
-      "current": 1078,
+      "current": 1079,
       "moved": 395,
       "unchecked": 3440
     },
@@ -6090,7 +6111,7 @@
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 546,
+      "curated": 547,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -6099,20 +6120,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 239,
+      "truth_mines": 240,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4913,
+    "problems": 4914,
     "status": {
       "bounded": 157,
       "claimed": 195,
       "open": 3573,
-      "settled": 988
+      "settled": 989
     },
     "tier": {
       "catalog": 4367,
-      "frontier": 290,
+      "frontier": 291,
       "landmark": 213,
       "millennium": 6,
       "watch": 37
@@ -6121,7 +6142,7 @@
     "truth_mines_questions": 174,
     "truth_mines_settled": 120,
     "verification": {
-      "certificate": 110,
+      "certificate": 111,
       "lean": 448,
       "none": 3460,
       "paper": 883,
