@@ -1112,6 +1112,27 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "repeated-frame-minimizers": {
+        "checked_results": [
+          {
+            "case": "repeated-frame-minimizers",
+            "check": "certificate:experiments/repeated-frame-minimizers/verify.py@db9e530a6f1edb7e684da30067361be1df3cc1b2#7098375e9f4d1625309ef4b8fab9064516f990edc3d7563baa7af580a54d771b",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "repeated-frame-minimizers:transition-exponent-two-sided-rate",
+            "locator": "Theorem parts 1-3 and transition corollary (lines 14-27), rounding inequality (lines 30-78), and tight-frame competitor (lines 80-86), verified by verify.py",
+            "quantity": "two-sided scaling order of the transition gap 2 - p_*^F(d, N) for repeated orthonormal bases over R and C at fixed dimension d >= 2 and nonzero residue 0 < r < d (N > 16384 d^4)",
+            "quote": "If \\(0<r<d\\), part 2 gives strict loss of optimality at \\(2-(d-r)/(4d(d+1)N)\\). Since the optimality interval includes its endpoint, parts 1 and 2 imply\n\\[\n \\frac{d-r}{4d(d+1)N}\\ <\\ 2-p_*^{\\mathbb F}(d,N)\\ \\le\\ \\frac{32768d^4}{N}.\n\\]",
+            "source": "https://github.com/tomato414941/truth-mines/blob/db9e530a6f1edb7e684da30067361be1df3cc1b2/experiments/repeated-frame-minimizers/README.md",
+            "type": "result",
+            "value": 32768
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "robbins-problem-expected-rank": {
         "checked_results": [
           {
@@ -1344,7 +1365,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T10:40:02Z",
+  "generated_at": "2026-12-04T11:15:56Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6152,16 +6173,16 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 216,
+      "ours": 217,
       "quiet": 3538
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 550,
+    "curated": 551,
     "curated_status": {
-      "bounded": 158,
+      "bounded": 159,
       "claimed": 88,
       "open": 226,
       "settled": 78
@@ -6169,14 +6190,14 @@
     "drift": {
       "current": 1080,
       "moved": 395,
-      "unchecked": 3442
+      "unchecked": 3443
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 550,
+      "curated": 551,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -6185,20 +6206,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 243,
+      "truth_mines": 244,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4917,
+    "problems": 4918,
     "status": {
-      "bounded": 159,
+      "bounded": 160,
       "claimed": 195,
       "open": 3573,
       "settled": 990
     },
     "tier": {
       "catalog": 4367,
-      "frontier": 293,
+      "frontier": 294,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
@@ -6207,7 +6228,7 @@
     "truth_mines_questions": 174,
     "truth_mines_settled": 120,
     "verification": {
-      "certificate": 113,
+      "certificate": 114,
       "lean": 449,
       "none": 3460,
       "paper": 883,
