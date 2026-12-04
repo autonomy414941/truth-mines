@@ -4,8 +4,10 @@ compare_summaries.py."""
 
 from __future__ import annotations
 
+import itertools
 import pathlib
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -223,7 +225,43 @@ class CompareSummariesTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
 
 
+def cut_is_possible(degree: int, sizes: list[int], cut: int) -> bool:
+    """Whether the cut edges can be spread over the pairs of blocks so that every block keeps
+    an even number of edge ends inside it."""
+    pairs = list(itertools.combinations(range(len(sizes)), 2))
+    for split in itertools.product(range(cut + 1), repeat=len(pairs)):
+        if sum(split) != cut:
+            continue
+        ends = [0] * len(sizes)
+        for (a, b), count in zip(pairs, split):
+            ends[a] += count
+            ends[b] += count
+        if all(degree * size >= end and (degree * size - end) % 2 == 0 for size, end in zip(sizes, ends)):
+            return True
+    return False
+
+
+def planted_stages(text: str) -> list[tuple[int, list[int], int]]:
+    """Degree, block sizes and cut of every planted stage of a runner script."""
+    pattern = re.compile(r"\s*(?:planted|cross_planted|graphs_planted) (\d+) ([\d,]+) (\d+) ")
+    return [(int(match[1]), [int(size) for size in match[2].split(",")], int(match[3]))
+            for match in map(pattern.match, text.splitlines()) if match]
+
+
 class PlantedCutTest(unittest.TestCase):
+    def test_runner_scripts_list_only_planted_stages_of_possible_parity(self) -> None:
+        stages = [stage for script in ("run_checks.sh", "run_side_checks.sh")
+                  for stage in planted_stages((HERE / script).read_text())]
+        self.assertGreater(len(stages), 15)
+        for degree, sizes, cut in stages:
+            self.assertTrue(cut_is_possible(degree, sizes, cut), (degree, sizes, cut))
+
+    def test_finds_a_planted_stage_of_impossible_parity(self) -> None:
+        stages = planted_stages("    cross_planted 5 6,6 3 200 22\n    planted 5 7,7,6 5 100 6\n")
+        self.assertEqual(stages, [(5, [6, 6], 3), (5, [7, 7, 6], 5)])
+        self.assertFalse(cut_is_possible(5, [6, 6], 3))
+        self.assertTrue(cut_is_possible(5, [7, 7, 6], 5))
+
     def test_makes_regular_graphs_with_the_requested_cut(self) -> None:
         block = [0] * 7 + [1] * 7
         edges = pc.planted(14, 5, block, 3, random.Random(3), 200, 400000)

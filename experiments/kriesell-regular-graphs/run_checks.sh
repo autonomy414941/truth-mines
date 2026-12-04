@@ -124,7 +124,7 @@ elif [ "$MODE" = cross ]; then
     for n in 7 8 9 10 11; do cross_regular 6 "$n"; done
     for n in 8 10; do cross_regular 7 "$n"; done
     cross_planted 5 6,6 4 200 21
-    cross_planted 5 6,6 3 200 22
+    cross_planted 5 6,8 4 100 22
     cross_planted 5 7,7 3 100 23
     cross_planted 6 7,7 4 100 24
     cross_planted 5 6,6,6 4 5 25

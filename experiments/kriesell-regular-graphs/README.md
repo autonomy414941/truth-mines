@@ -39,9 +39,9 @@ Fix `r`. A *side* is a graph `A` in which every vertex has degree at most `r`. A
 of `A` carries `r - deg(v)` *ports*. Let `k` be the number of ports, and number them
 `1, ..., k`. The side is an *atom side* if `0 < k < r` and every nonempty proper vertex
 subset `X` of `A` has `e(X, A - X) + p(X) >= r`, where `p(X)` is the number of ports at
-vertices of `X`. If `A` is an atom of an `r`-regular graph `G`, then `G[A]` is an atom side:
-the ports are the boundary edges of `A`, each at its end in `A`, and `e(X, A - X) + p(X)` is
-`d(X)`.
+vertices of `X`. If `A` is an atom of a connected `r`-regular graph `G`, then `G[A]` is an
+atom side: the ports are the boundary edges of `A`, each at its end in `A`, and
+`e(X, A - X) + p(X)` is `d(X)`.
 
 A *pattern* on `k` ports marks some ports as *deleted* and partitions the other ports into
 *blocks*. Let `A'` be a side or a side with one edge removed, with the ports of the side,

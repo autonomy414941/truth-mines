@@ -62,6 +62,35 @@ class SummarizeChecksTest(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertIn("| `cross-regular-d3-n8` | 5 | 2 | 8 | 4 | 2 | 2 |", text)
 
+    def test_prints_the_stages_of_the_side_test(self) -> None:
+        (self.out / "status.txt").write_text(
+            "independent-self-test checker=0\n"
+            "sides-r5-k4-a6 generator=0 checker=0 all_edges_pass=0\n"
+            "sides-r5-k4-a12 generator=0 checker=0 all_edges_pass=0\n"
+            "cross-r5-k4-a6 generator=0 cpp=0 python=0 independent=0 different=0\n"
+            "cuts-n5 generator=0 checker=0\n")
+        (self.out / "sides-r5-k4-a6.out").write_text(
+            "sides=2 atoms=2 all_edges_pass=0 edges=26 edges_passing=1\n")
+        (self.out / "sides-r5-k4-a12.out").write_text("sides=7 atoms=6 all_edges_pass=0\n")
+        (self.out / "cross-r5-k4-a6.cpp.out").write_text(
+            "E]~w ports=4 edges=13 passing=1 4-5\nsides=2 atoms=2 all_edges_pass=0 edges=26 edges_passing=1\n")
+        (self.out / "cuts-n5.out").write_text(
+            "graphs=11 checked=8 cuts=80 critical_edges_inside_cuts=135 failures=0\n")
+        status, text = self.run_summary()
+        self.assertEqual(status, 0)
+        self.assertIn("| `sides-r5-k4-a6` | 2 | 2 | 26 | 1 | 0 |", text)
+        self.assertIn("| `sides-r5-k4-a12` | 7 | 6 | not counted | not counted | 0 |", text)
+        self.assertIn("| `cross-r5-k4-a6` | 2 | 2 | 26 | 1 | 0 |", text)
+        self.assertIn("cuts-n5: graphs=11 checked=8 cuts=80 critical_edges_inside_cuts=135 failures=0", text)
+
+    def test_exits_with_status_one_when_all_edges_of_a_side_pass(self) -> None:
+        (self.out / "status.txt").write_text("sides-r5-k4-a6 generator=0 checker=0 all_edges_pass=1\n")
+        (self.out / "sides-r5-k4-a6.out").write_text(
+            "PASS E]~w\nsides=2 atoms=2 all_edges_pass=1 edges=26 edges_passing=14\n")
+        status, text = self.run_summary()
+        self.assertEqual(status, 1)
+        self.assertIn("ALL EDGES PASS sides-r5-k4-a6", text)
+
     def test_exits_with_status_one_for_a_failed_stage_or_a_reported_failure(self) -> None:
         (self.out / "status.txt").write_text("regular-d3-n8 generator=0 checker=1\n")
         (self.out / "regular-d3-n8.out").write_text(checker_output(graphs=5, failures=1))

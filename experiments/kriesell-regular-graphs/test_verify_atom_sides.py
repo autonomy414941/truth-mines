@@ -114,6 +114,18 @@ class SideTest(unittest.TestCase):
         ])
 
 
+    def test_reports_a_side_all_of_whose_edges_pass(self) -> None:
+        original = vs.passing_edges
+        vs.passing_edges = lambda n, adj, ports, edges=None: {edge: True for edge in va.edges_of(n, adj)}
+        try:
+            status, lines = output_of(vs.run_sides, K6_MINUS_MATCHING + "\n", 5, False)
+        finally:
+            vs.passing_edges = original
+        self.assertEqual(status, 0)
+        self.assertEqual(lines, [f"PASS {K6_MINUS_MATCHING}",
+                                 "sides=1 atoms=1 all_edges_pass=1 edges=13 edges_passing=13"])
+
+
 class PropositionGTest(unittest.TestCase):
     def test_passes_the_critical_edges_inside_the_atoms_of_a_cubic_graph(self) -> None:
         status, lines = output_of(vs.run_graphs, DIAMONDS + "\n")
