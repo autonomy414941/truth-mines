@@ -1,0 +1,30 @@
+r	beta	m	options	result	seconds	time_limit
+5	1	6	-	UNSAT	0	60
+5	1	7	-	UNSAT	1	60
+5	2	6	-	UNSAT	0	60
+5	2	7	-	UNSAT	5	120
+5	4	8	-	UNSAT	67	600
+5	2	8	--sym	UNSAT	1	60
+5	4	8	--sym	UNSAT	1	60
+5	4	10	--sym	UNSAT	158	900
+4	1	6	--sym	UNSAT	0	60
+4	1	8	--sym	UNSAT	3	60
+4	2	6	--sym	UNSAT	0	60
+4	2	8	--sym	UNSAT	2	60
+4	3	6	--sym	UNSAT	0	60
+4	3	8	--sym	UNSAT	0	60
+4	3	10	--sym	UNSAT	182	900
+4	1	6	--free	UNSAT	0	60
+4	1	7	--free	UNSAT	30	300
+4	1	6	--sym --free	UNSAT	0	60
+4	1	8	--sym --free	UNSAT	3	60
+5	1	8	--sym --free	UNSAT	1	60
+5	2	8	--sym --free	UNSAT	3	60
+6	2	12	-	SAT	8	120
+6	2	12	--sym	SAT	0	60
+6	2	8	--sym	UNSAT	1	60
+7	2	14	--sym	SAT	1	60
+8	2	12	--sym	SAT	3	60
+6	2	8	--sym --target 4	UNSAT	0	60
+6	2	10	--sym --target 4	UNSAT	15	120
+10	2	20	--sym --target 8	UNKNOWN	900	900
