@@ -865,6 +865,27 @@
         ],
         "outgoing_implications": []
       },
+      "kriesell-minimally-tough": {
+        "checked_results": [
+          {
+            "case": "kriesell-minimally-tough",
+            "check": "certificate:TruthMines/KriesellMinimallyTough/RegularGraphs.lean@4307e400d1b630bd66eeac9205ae7255aa427600#ab547375ed97be44aa62fde78043d865e6d033e39ea17256a1a2b8f89ce389b7",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "kriesell-minimally-tough:regular-degree-le-4-lean4",
+            "locator": "Theorem A, Theorem 1, Corollaries 2-4 (lines 80-100), Lean table (lines 394-408), formalized in TruthMines/KriesellMinimallyTough/RegularGraphs.lean",
+            "quantity": "minimum degree r of a hypothetical r-regular minimally 1-tough counterexample to Kriesell's conjecture on n >= 3 vertices (no cubic or 4-regular minimally 1-tough graph; Lean 4 formalization of Theorem A atom theorem, Theorem 1, Corollaries 2-4, and dichotomy)",
+            "quote": "**Corollary 4.** Kriesell's conjecture holds for regular graphs of degree at most 4: a\nregular minimally 1-tough graph of degree at most 4 with at least three vertices has degree 2.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/4307e400d1b630bd66eeac9205ae7255aa427600/experiments/kriesell-regular-graphs/README.md",
+            "type": "result",
+            "value": 5
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "krzyz-conjecture:uniform-bound-all-indices": {
         "checked_results": [
           {
@@ -1416,7 +1437,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T12:21:50Z",
+  "generated_at": "2026-12-04T12:46:38Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6239,9 +6260,9 @@
       "settled": 78
     },
     "drift": {
-      "current": 1084,
+      "current": 1083,
       "moved": 395,
-      "unchecked": 3444
+      "unchecked": 3445
     },
     "fields_covered": 30,
     "fields_total": 30,
