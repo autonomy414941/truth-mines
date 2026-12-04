@@ -285,7 +285,7 @@ lemma normRealization_0_4_ne_zero {X : Matrix (Fin 3) (Fin 12) ℝ}
     (hX : X ∈ RealizationSet chi12) : normRealization X 0 4 ≠ 0 := by
   rw [normRealization_row0]
   have hnum : bracket X 4 1 2 ≠ 0 := by
-    rw [bracket_cyclic_left]; exact bracket_ne_zero_of_chi12_ne_zero hX chi12_124_ne
+    rw [← bracket_cyclic_left]; exact bracket_ne_zero_of_chi12_ne_zero hX chi12_124_ne
   have hden : bracket X 3 1 2 ≠ 0 := bracket_ne_zero_of_chi12_ne_zero hX (by decide)
   exact div_ne_zero hnum hden
 
@@ -293,7 +293,7 @@ lemma normRealization_0_5_ne_zero {X : Matrix (Fin 3) (Fin 12) ℝ}
     (hX : X ∈ RealizationSet chi12) : normRealization X 0 5 ≠ 0 := by
   rw [normRealization_row0]
   have hnum : bracket X 5 1 2 ≠ 0 := by
-    rw [bracket_cyclic_left]; exact bracket_ne_zero_of_chi12_ne_zero hX chi12_125_ne
+    rw [← bracket_cyclic_left]; exact bracket_ne_zero_of_chi12_ne_zero hX chi12_125_ne
   have hden : bracket X 3 1 2 ≠ 0 := bracket_ne_zero_of_chi12_ne_zero hX (by decide)
   exact div_ne_zero hnum hden
 

@@ -13,10 +13,10 @@ the rank-3 chirotope `chi12` directly from `matX1`, and proves in the Lean kerne
   the `13` lines of size `≥ 3`;
 * all frame, free-point, and line-intersection non-degeneracy signs required by the geometric
   proof hold;
-* the rational polynomial family `paramVec : Fin 12 → ℝ → ℝ → Fin 3 → ℝ` satisfies the exact
-  iterated cross-product identities for points `7..12` (0-indexed `6..11`), factors the bracket
-  `[2, 11, 12]` (0-indexed `[1, 10, 11]`) as `(s - 1)^2 * (s^2 - t + 1) * (s * t - s + 1)`, and
-  matches `matX1` at `(-1, 3/2)` and `matX2` at `(-1, 5/2)` up to positive column scalars.
+* the integer-coefficient polynomial family `paramVec : Fin 12 → ℝ → ℝ → Fin 3 → ℝ` over `ℝ` satisfies
+  the exact iterated cross-product identities for points `7..12` (0-indexed `6..11`), factors the
+  bracket `[2, 11, 12]` (0-indexed `[1, 10, 11]`) as `(s - 1)^2 * (s^2 - t + 1) * (s * t - s + 1)`,
+  and matches `matX1` at `(-1, 3/2)` and `matX2` at `(-1, 5/2)` up to positive column scalars.
 -/
 
 open scoped Matrix

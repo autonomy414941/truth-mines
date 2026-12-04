@@ -176,12 +176,14 @@ def relabelingQuotientHomeomorph :
   continuous_toFun := continuous_id.quotient_lift _
   continuous_invFun := continuous_quotient_mk'
 
-/-- The relabeling quotient of `RealizationSpace chi12` is disconnected and admits no continuous
-path joining the relabeling classes of `matX1` and `matX2`. -/
+/-- The relabeling quotient of `RealizationSpace chi12` is disconnected, separates the relabeling
+classes of `matX1` and `matX2` into distinct connected components, and admits no continuous path
+joining them. -/
 theorem relabelingQuotient_disconnected :
     ¬ IsPreconnected (Set.univ : Set (RelabelingQuotient chi12)) ∧
     ¬ IsConnected (Set.univ : Set (RelabelingQuotient chi12)) ∧
     ¬ ConnectedSpace (RelabelingQuotient chi12) ∧
+    connectedComponent relabelClassX1 ≠ connectedComponent relabelClassX2 ∧
     ¬ Joined relabelClassX1 relabelClassX2 ∧
     IsEmpty (Path relabelClassX1 relabelClassX2) := by
   let f : RelabelingQuotient chi12 → ℝ := fun q ↦ sepOnSpace (relabelingQuotientHomeomorph q)

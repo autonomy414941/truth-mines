@@ -55,33 +55,45 @@ theorem sepOnSpace_classX2 : sepOnSpace classX2 = -1 / 2 := by
   rw [paramOfMatrix_matX2, sepPoly_at_X2]
 
 /-- General topological separation lemma: a continuous nowhere-zero real-valued function taking
-opposite signs at two points `a, b` proves that the space is neither preconnected nor connected
-and that no continuous path connects `a` to `b`. -/
+opposite signs at two points `a, b` proves that the space is neither preconnected nor connected,
+that `a` and `b` lie in distinct connected components, and that no continuous path connects `a`
+to `b`. -/
 theorem disconnected_of_sep {α : Type*} [TopologicalSpace α]
     (f : α → ℝ) (hf : Continuous f) (h0 : ∀ x : α, f x ≠ 0)
     {a b : α} (ha : 0 < f a) (hb : f b < 0) :
     ¬ IsPreconnected (Set.univ : Set α) ∧
     ¬ IsConnected (Set.univ : Set α) ∧
     ¬ ConnectedSpace α ∧
+    connectedComponent a ≠ connectedComponent b ∧
     ¬ Joined a b ∧
     IsEmpty (Path a b) := by
+  let U : Set α := {x | 0 < f x}
+  let V : Set α := {x | f x < 0}
+  have hU_open : IsOpen U := isOpen_lt continuous_const hf
+  have hV_open : IsOpen V := isOpen_lt hf continuous_const
+  have hcov_all : ∀ x : α, x ∈ U ∪ V := fun x ↦ by
+    rcases lt_or_gt_of_ne (h0 x) with hlt | hgt
+    · exact Or.inr hlt
+    · exact Or.inl hgt
   have hnot_pre : ¬ IsPreconnected (Set.univ : Set α) := by
     intro hpre
-    let U : Set α := {x | 0 < f x}
-    let V : Set α := {x | f x < 0}
-    have hU_open : IsOpen U := isOpen_lt continuous_const hf
-    have hV_open : IsOpen V := isOpen_lt hf continuous_const
-    have hcov : (Set.univ : Set α) ⊆ U ∪ V := by
-      intro x _
-      rcases lt_or_gt_of_ne (h0 x) with hlt | hgt
-      · exact Or.inr hlt
-      · exact Or.inl hgt
+    have hcov : (Set.univ : Set α) ⊆ U ∪ V := fun x _ ↦ hcov_all x
     have hneU : (Set.univ ∩ U).Nonempty := ⟨a, trivial, ha⟩
     have hneV : (Set.univ ∩ V).Nonempty := ⟨b, trivial, hb⟩
     obtain ⟨x, _, hxU, hxV⟩ := hpre U V hU_open hV_open hcov hneU hneV
     exact lt_asymm (show 0 < f x from hxU) (show f x < 0 from hxV)
   have hnot_conn : ¬ IsConnected (Set.univ : Set α) := fun h ↦ hnot_pre h.2
   have hnot_cspace : ¬ ConnectedSpace α := fun _ ↦ hnot_pre isPreconnected_univ
+  have hcomp_ne : connectedComponent a ≠ connectedComponent b := by
+    intro heq
+    have hb_mem : b ∈ connectedComponent a := by
+      rw [heq]; exact mem_connectedComponent
+    have hpre : IsPreconnected (connectedComponent a) := isPreconnected_connectedComponent
+    have hcov : connectedComponent a ⊆ U ∪ V := fun x _ ↦ hcov_all x
+    have hneU : (connectedComponent a ∩ U).Nonempty := ⟨a, mem_connectedComponent, ha⟩
+    have hneV : (connectedComponent a ∩ V).Nonempty := ⟨b, hb_mem, hb⟩
+    obtain ⟨x, _, hxU, hxV⟩ := hpre U V hU_open hV_open hcov hneU hneV
+    exact lt_asymm (show 0 < f x from hxU) (show f x < 0 from hxV)
   have hempty : IsEmpty (Path a b) := by
     refine ⟨fun γ ↦ ?_⟩
     let φ : ℝ → ℝ := fun t ↦ f (γ (Set.projIcc 0 1 zero_le_one t))
@@ -103,7 +115,7 @@ theorem disconnected_of_sep {α : Type*} [TopologicalSpace α]
     obtain ⟨t, _, ht0⟩ := hivt
     exact h0 (γ (Set.projIcc 0 1 zero_le_one t)) ht0
   have hnot_joined : ¬ Joined a b := fun h ↦ hempty.false h.some
-  exact ⟨hnot_pre, hnot_conn, hnot_cspace, hnot_joined, hempty⟩
+  exact ⟨hnot_pre, hnot_conn, hnot_cspace, hcomp_ne, hnot_joined, hempty⟩
 
 /-- Main disconnection theorem for Tsukamoto's quotient realization space
 `RealizationSpace chi12 = {X : χ_X = ±χ} / GL(3, ℝ)`. -/
@@ -111,6 +123,7 @@ theorem realizationSpace_disconnected :
     ¬ IsPreconnected (Set.univ : Set (RealizationSpace chi12)) ∧
     ¬ IsConnected (Set.univ : Set (RealizationSpace chi12)) ∧
     ¬ ConnectedSpace (RealizationSpace chi12) ∧
+    connectedComponent classX1 ≠ connectedComponent classX2 ∧
     ¬ Joined classX1 classX2 ∧
     IsEmpty (Path classX1 classX2) :=
   disconnected_of_sep sepOnSpace continuous_sepOnSpace sepOnSpace_ne_zero
@@ -182,6 +195,7 @@ theorem posRealizationSpace_disconnected :
     ¬ IsPreconnected (Set.univ : Set (PosRealizationSpace chi12)) ∧
     ¬ IsConnected (Set.univ : Set (PosRealizationSpace chi12)) ∧
     ¬ ConnectedSpace (PosRealizationSpace chi12) ∧
+    connectedComponent posClassX1 ≠ connectedComponent posClassX2 ∧
     ¬ Joined posClassX1 posClassX2 ∧
     IsEmpty (Path posClassX1 posClassX2) := by
   let f : PosRealizationSpace chi12 → ℝ := fun x ↦ sepOnSpace (realizationSpaceHomeomorphPos.symm x)
@@ -191,11 +205,15 @@ theorem posRealizationSpace_disconnected :
   have h2 : f posClassX2 = -1 / 2 := sepOnSpace_classX2
   exact disconnected_of_sep f hf h0 (by rw [h1]; norm_num) (by rw [h2]; norm_num)
 
-/-- Disconnectedness of the unquotiented realization set `RealizationSet chi12` (both as a subtype
-and as a subset of `Matrix (Fin 3) (Fin 12) ℝ`). -/
+/-- Disconnectedness of the unquotiented realization set `RealizationSet chi12` (both as a subset
+of `Matrix (Fin 3) (Fin 12) ℝ` and as a subspace subtype, including distinct connected components
+and non-existence of paths between `matX1` and `matX2`). -/
 theorem realizationSet_disconnected :
     ¬ IsPreconnected (RealizationSet chi12) ∧
     ¬ IsConnected (RealizationSet chi12) ∧
+    ¬ ConnectedSpace (RealizationSet chi12) ∧
+    connectedComponent (⟨matX1, matX1_mem_realizationSet⟩ : RealizationSet chi12) ≠
+      connectedComponent (⟨matX2, matX2_mem_realizationSet⟩ : RealizationSet chi12) ∧
     ¬ Joined (⟨matX1, matX1_mem_realizationSet⟩ : RealizationSet chi12)
              (⟨matX2, matX2_mem_realizationSet⟩ : RealizationSet chi12) ∧
     IsEmpty (Path (⟨matX1, matX1_mem_realizationSet⟩ : RealizationSet chi12)
@@ -209,15 +227,21 @@ theorem realizationSet_disconnected :
   have hb : f ⟨matX2, matX2_mem_realizationSet⟩ < 0 := by
     change sepPoly (paramOfMatrix matX2) < 0
     rw [paramOfMatrix_matX2, sepPoly_at_X2]; norm_num
-  obtain ⟨hnot_pre_sub, _, _, hnot_joined, hempty⟩ := disconnected_of_sep f hf h0 ha hb
+  obtain ⟨hnot_pre_sub, _, hnot_cspace, hcomp_ne, hnot_joined, hempty⟩ :=
+    disconnected_of_sep f hf h0 ha hb
   have hnot_pre : ¬ IsPreconnected (RealizationSet chi12) := fun h ↦
     hnot_pre_sub (isPreconnected_iff_preconnectedSpace.mp h).isPreconnected_univ
-  exact ⟨hnot_pre, fun h ↦ hnot_pre h.2, hnot_joined, hempty⟩
+  exact ⟨hnot_pre, fun h ↦ hnot_pre h.2, hnot_cspace, hcomp_ne, hnot_joined, hempty⟩
 
-/-- Disconnectedness of the unquotiented positive realization set `PosRealizationSet chi12`. -/
+/-- Disconnectedness of the unquotiented positive realization set `PosRealizationSet chi12` (both as
+a subset of `Matrix (Fin 3) (Fin 12) ℝ` and as a subspace subtype, including distinct connected
+components and non-existence of paths between `matX1` and `matX2`). -/
 theorem posRealizationSet_disconnected :
     ¬ IsPreconnected (PosRealizationSet chi12) ∧
     ¬ IsConnected (PosRealizationSet chi12) ∧
+    ¬ ConnectedSpace (PosRealizationSet chi12) ∧
+    connectedComponent (⟨matX1, matX1_mem_posRealizationSet⟩ : PosRealizationSet chi12) ≠
+      connectedComponent (⟨matX2, matX2_mem_posRealizationSet⟩ : PosRealizationSet chi12) ∧
     ¬ Joined (⟨matX1, matX1_mem_posRealizationSet⟩ : PosRealizationSet chi12)
              (⟨matX2, matX2_mem_posRealizationSet⟩ : PosRealizationSet chi12) ∧
     IsEmpty (Path (⟨matX1, matX1_mem_posRealizationSet⟩ : PosRealizationSet chi12)
@@ -234,9 +258,10 @@ theorem posRealizationSet_disconnected :
   have hb : f ⟨matX2, matX2_mem_posRealizationSet⟩ < 0 := by
     change sepPoly (paramOfMatrix matX2) < 0
     rw [paramOfMatrix_matX2, sepPoly_at_X2]; norm_num
-  obtain ⟨hnot_pre_sub, _, _, hnot_joined, hempty⟩ := disconnected_of_sep f hf h0 ha hb
+  obtain ⟨hnot_pre_sub, _, hnot_cspace, hcomp_ne, hnot_joined, hempty⟩ :=
+    disconnected_of_sep f hf h0 ha hb
   have hnot_pre : ¬ IsPreconnected (PosRealizationSet chi12) := fun h ↦
     hnot_pre_sub (isPreconnected_iff_preconnectedSpace.mp h).isPreconnected_univ
-  exact ⟨hnot_pre, fun h ↦ hnot_pre h.2, hnot_joined, hempty⟩
+  exact ⟨hnot_pre, fun h ↦ hnot_pre h.2, hnot_cspace, hcomp_ne, hnot_joined, hempty⟩
 
 end TruthMines.DisconnectedRealizationSpace
