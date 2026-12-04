@@ -11,12 +11,15 @@ The conjecture itself stays open, also for regular graphs of degree 5 or more. S
 
 ## Definitions
 
-All graphs are finite and simple. For a vertex set `S`, `c(G - S)` is the number of
+All graphs are finite and simple and have at least one vertex. For a vertex set `S`, `c(G - S)` is the number of
 components of `G - S`. A graph `G` is *1-tough* if `c(G - S) <= |S|` for every `S` with
 `c(G - S) >= 2`. An edge `e` of a 1-tough graph is *critical* if `G - e` is not 1-tough,
 and `G` is *minimally 1-tough* if it is 1-tough and every edge is critical. This is the
 convention of `TruthMines/KriesellMinimallyTough/Defs.lean` (`IsUnitTough`,
-`IsMinimallyUnitTough`).
+`IsMinimallyUnitTough`). The papers define a minimally 1-tough graph as a graph of toughness
+exactly 1 in which every edge deletion lowers the toughness. Such a graph is 1-tough and all
+its edges are critical, so a graph that is not minimally 1-tough in the sense used here is
+not minimally 1-tough in the sense of the papers either.
 
 For a vertex set `X`, `d(X)` is the number of edges with exactly one end in `X`, and
 `e(X, Y)` is the number of edges between disjoint sets `X` and `Y`.
@@ -60,6 +63,13 @@ least two components and more than `|S|`. Then one of the following holds.
 1. `S` contains at least two attachment vertices of `A`.
 2. `S` is a subset of `A` without attachment vertices, `G - A` is disconnected, and
    `d(A) >= r - 2`.
+
+Both alternatives occur. In the cubic graph made of two copies of `K_4` minus an edge joined
+by two edges, the middle edge of a copy is critical through the set of its two attachment
+vertices. For the second alternative there is a 6-regular graph on 29 vertices, described in
+`test_verify_atom_theorem.py`, with an atom of four boundary edges whose removal leaves two
+components; one of its inside edges is critical through a single vertex of the atom. So
+Theorem A needs a hypothesis that excludes the second alternative.
 
 **Lemma D.** If `G` has a small set, it has an atom `A` such that `G - A` is connected.
 
@@ -143,7 +153,7 @@ The numbers `a_R` and `a_P` add up to at most 2. Counting the edges at the verti
 | `T_S` empty, `b >= 1` | `(|S_A| + 1) + (|S_B| - 1) = |S|` by Steps 1 and 2 |
 | `T_S` empty, `b = 0`, `S_B` not empty | `|S_A| + 1 <= |S|` by Step 1 |
 | `T_S` empty, `b = 0`, `S_B` empty | `|S_A| = |S|` by Step 3 |
-| `|T_S| = 1` | `|S_A| + |S_B| = |S|` by Steps 1 and 2 |
+| `|T_S| = 1` | `|S_A| + |S_B| = |S|` by Step 1, and by Step 2 or `b = 0` |
 
 In every case `w <= |S|`, a contradiction. ∎
 
@@ -197,8 +207,12 @@ For Corollary 5, let `G` be minimally 1-tough and `r`-regular with `r >= 3`. By 
 2 and 3, `r >= 5`. By Theorem B, `G` has a small set, hence an atom. An atom `A` with two
 boundary edges would give a non-critical edge as in the proof of Theorem 1, so every atom
 has at least three. If `G - A` is connected and `xy` is an edge inside `A`, Theorem A shows
-that at least two attachment vertices lie outside `{x, y}`. For `r = 6`,
-`d(X) = 6|X| - 2 e(X)` is even, and an atom has `2 < d(A) < 6`. ∎
+that at least two attachment vertices lie outside `{x, y}`. Such an atom has an attachment
+vertex `v` by Lemma 0, and by Lemma E `v` has fewer than `r / 2` neighbours outside `A`, so
+it has a neighbour `u` in `A`. The edge `vu` leaves two attachment vertices aside, which
+makes three with `v`. If there are exactly three and two of them were adjacent, the edge
+between them would leave only one aside. For `r = 6`, `d(X) = 6|X| - 2 e(X)` is even, and an
+atom has `2 < d(A) < 6`. ∎
 
 ## Lean
 
