@@ -11,7 +11,9 @@ from unittest import mock
 import numpy as np
 
 import enumerate_constructible
-from separate import Analysis, check, crossing_pairs, interval_pairs, kernel
+import recheck_certificates
+from constructions import build
+from separate import Analysis, check, crossing_pairs, interval_pairs, interval_samples, kernel
 
 TSUKAMOTO = [("line", 2, 0), ("meet", 0, 3, 1, 4), ("line", 2, 1), ("meet", 0, 6, 1, 3), ("line", 0, 1),
              ("meet", 6, 8, 2, 5), ("meet", 3, 4, 7, 8), ("meet", 0, 9, 3, 4), ("meet", 2, 5, 0, 10)]
@@ -42,9 +44,28 @@ class CertificateTests(unittest.TestCase):
         q = [Fraction(1, 5), Fraction(3, 5), Fraction(-1)]
         self.assertEqual(check(a, p, q), [])
 
+    def test_interval_samples_visit_intervals_whose_isolating_intervals_touch(self):
+        # The factors are p0, 2*p0 - 1 and p0 - 1; sympy isolates their roots as [0, 0], [0, 1] and [1, 1].
+        a = Analysis([("line", 0, 1), ("meet", 3, 4, 1, 2), ("meet", 2, 3, 0, 4), ("meet", 0, 3, 1, 5),
+                      ("meet", 0, 2, 4, 5)])
+        samples = interval_samples(a)
+        self.assertEqual([sum(s > r for r in (0, Fraction(1, 2), 1)) for s in samples], [0, 1, 2, 3])
+        self.assertEqual(interval_pairs(a), [])
+
     def test_one_parameter_construction_with_distinct_interval_chirotopes_is_connected(self):
         a = Analysis([("line", 0, 1), ("meet", 0, 2, 1, 3), ("meet", 2, 4, 3, 5)])
         self.assertEqual(interval_pairs(a), [])
+
+
+class ConventionTests(unittest.TestCase):
+    def test_search_and_recheck_build_the_same_vectors_when_a_point_has_integer_content(self):
+        # Point 9 is (-2, 2, 4), with integer content 2, and the line step through it must use it as it is.
+        steps = [("meet", 0, 1, 2, 3), ("meet", 1, 2, 0, 3), ("meet", 0, 2, 4, 5), ("meet", 5, 6, 1, 3),
+                 ("meet", 1, 6, 3, 5), ("meet", 2, 8, 6, 7), ("line", 9, 0)]
+        _, flint_vecs = build(steps)
+        gens, sympy_vecs = recheck_certificates.construct([list(s) for s in steps])
+        self.assertEqual([[str(c.as_expr()).replace("**", "^").replace(" ", "") for c in v] for v in sympy_vecs],
+                         [[str(c).replace(" ", "") for c in v] for v in flint_vecs])
 
 
 class EnumerationTests(unittest.TestCase):

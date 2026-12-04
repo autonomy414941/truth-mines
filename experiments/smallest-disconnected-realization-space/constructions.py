@@ -6,11 +6,12 @@ A construction starts from the frame e1, e2, e3, e1 + e2 + e3 and adds points on
   ("meet", a, b, c, d)  the intersection (a x b) x (c x d) of the lines ab and cd.
 Every vector is a polynomial in the parameters with integer coefficients, divided by the gcd of its coordinates.
 
-For a chirotope chi of the construction (the signs at some parameter value), every realization of chi is linearly
-equivalent, up to positive column scalings and a choice of signs of the columns, to the construction at exactly one
-parameter value: the frame fixes the linear map, a point on a line ab other than b is a + T b for one T, and a
-point on two distinct lines is their intersection.  So the realization space is homeomorphic to the set P(chi) of
-parameter values whose configuration has chirotope chi up to reorientation, times positive scalings.  If a
+For a chirotope chi of the construction (the signs at a parameter value where no bracket vanishes that does not
+vanish identically), every realization of chi is linearly equivalent, up to positive column scalings and a choice
+of signs of the columns, to the construction at exactly one parameter value: the frame fixes the linear map, a point
+on a line ab other than b is a + T b for one T, and a point on two distinct lines is their intersection.  So the
+realization space modulo GL(3, R) is homeomorphic to the set P(chi) of parameter values whose configuration has
+chirotope chi up to reorientation, times one positive scalar for every vector but the fourth (README.md).  If a
 polynomial f divides a bracket that chi does not make zero, f has no zero on P(chi); two values in P(chi) at which
 f has opposite signs lie in different connected components.
 """

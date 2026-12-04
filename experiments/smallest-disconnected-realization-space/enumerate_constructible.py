@@ -55,7 +55,8 @@ def children(item, max_params):
     steps, params = item
     b = Builder(max_params)
     for s in steps:
-        assert b.add(s)
+        if not b.add(s):
+            raise RuntimeError("a stored construction no longer builds: %s" % (steps,))
     n = len(b.vecs)
     zero = {t for t in itertools.combinations(range(n), 3) if det(*(b.vecs[i] for i in t)) == 0}
     spans = list(line_sets(n, zero).items())

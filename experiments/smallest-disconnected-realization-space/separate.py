@@ -18,7 +18,8 @@ Finders:
                      certificates of kind (a) need it to be nonzero.
   crossing_pairs(a)  points on either side of a common real zero of the factors in a small kernel vector.
   sampled_pairs(a)   random rational points grouped by normalized chirotope.
-  interval_pairs(a)  for one parameter, one exact point in every interval of U; this decides connectedness.
+  interval_pairs(a)  for one parameter, one exact point in every interval of U (interval_samples); this decides
+                     connectedness.
 """
 import itertools
 from fractions import Fraction
@@ -268,28 +269,44 @@ def sampled_pairs(a, rng, count=20000, scales=(1, 3, 10), denominator=997):
     return found
 
 
-def interval_pairs(a):
-    """One parameter: an exact point in every interval of U, and the pairs of intervals with equal chirotopes."""
+def interval_samples(a):
+    """One parameter: one rational point in every interval of U, from left to right."""
     x = sympy.Symbol("x")
     polys = [sympy.Poly(str(a.factors[key]).replace("p0", "x"), x) for key in a.keys
              if a.factors[key].total_degree() > 0]
-    cuts = sorted(sympy.intervals(polys), key=lambda item: item[0][0]) if polys else []
+    # Each root gets a closed isolating interval [lo, hi] and the index of its factor (distinct irreducible factors
+    # have no common root). Neighbouring intervals may touch, for instance [0, 0] and [0, 1], so they are refined
+    # until a gap separates every two of them; the midpoint of a gap is then not a root.
+    roots = [[lo, hi, next(iter(owners))] for (lo, hi), owners in sympy.intervals(polys)] if polys else []
+    while True:
+        roots.sort(key=lambda r: (r[0], r[1]))
+        touching = [r for left, right in zip(roots, roots[1:]) if left[1] >= right[0] for r in (left, right)]
+        if not touching:
+            break
+        for r in touching:
+            if r[0] != r[1]:
+                r[0], r[1] = polys[r[2]].refine_root(r[0], r[1], eps=(r[1] - r[0]) / 4)
+    bounds = [(Fraction(int(sympy.fraction(lo)[0]), int(sympy.fraction(lo)[1])),
+               Fraction(int(sympy.fraction(hi)[0]), int(sympy.fraction(hi)[1]))) for lo, hi, _ in roots]
     samples = []
-    if not cuts:
+    if not bounds:
         samples.append(Fraction(0))
     else:
-        bounds = [(Fraction(int(sympy.fraction(lo)[0]), int(sympy.fraction(lo)[1])),
-                   Fraction(int(sympy.fraction(hi)[0]), int(sympy.fraction(hi)[1]))) for (lo, hi), _ in cuts]
         samples.append(bounds[0][0] - 1)
         for (_, hi), (lo, _) in zip(bounds, bounds[1:]):
             samples.append((hi + lo) / 2)
         samples.append(bounds[-1][1] + 1)
+    return samples
+
+
+def interval_pairs(a):
+    """One parameter: the pairs of intervals of U with equal chirotopes, as certificates of kind (b)."""
     seen = {}
     found = []
-    for s in samples:
+    for s in interval_samples(a):
         c = exact_chirotope(a, [s])
         if any(c[t] == 0 for t in a.triples):
-            continue
+            raise RuntimeError("a sample point %s between isolating intervals is a root" % s)
         key = tuple(sorted(c.items()))
         if key in seen:
             reasons = check(a, [seen[key]], [s])
