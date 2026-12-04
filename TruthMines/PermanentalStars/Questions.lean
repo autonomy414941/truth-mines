@@ -25,9 +25,10 @@ This module bundles and registers our end-to-end formal resolution of all four m
      of its points.
 
 Scope note (matching `experiments/permanental-stars/sources.md`): this refutes direct-sum closure
-(Karuppan Chetty–Maria Arulraj 1998 Conjecture 4.1), their order-3 Theorem 2.1, the sufficiency
-direction of Cheon–Wanless (2005) Conjecture 29′, and Wang's (1979) conjecture; it does not test
-the necessity direction of the block-form conjecture (Conjecture 4.2 / necessity of Conjecture 29′).
+(Karuppan Chetty–Maria Arulraj 1998 Conjecture 4.1), their order-3 Theorem 2.1, and the sufficiency
+direction of Cheon–Wanless (2005) Conjecture 29′, and independently recovers the disproof of Wang's
+(1979) conjecture (originally refuted in 1998); it does not test the necessity direction of the
+block-form conjecture (Conjecture 4.2 / necessity of Conjecture 29′).
 -/
 
 namespace TruthMines.PermanentalStars
@@ -44,7 +45,7 @@ theorem permanental_stars_full : PermanentalStarsFullStatement :=
 /-- **Direct-Sum Closure Disproof, Transposition-Edge Classification, and Permutation Isolation for
 Permanental Stars** (disproving Karuppan Chetty–Maria Arulraj 1998 Theorem 2.1 & Conjecture 4.1
 and Cheon–Wanless 2005 Conjecture 29′ sufficiency; independently recovering the disproof of Wang
-1979): for every `n ≥ 3`, direct sums of permanental stars fail (minimally at `n = 3`),
+1979): for every `n ≥ 3`, direct-sum closure of permanental stars fails (minimally at `n = 3`),
 `J_2 ⊕ [1]` is a non-permutation star in `Ω_3`, the transposition edge `S(x) ⊕ [1]` consists of
 stars iff `x ∈ {0, 1} ∪ [1/16, 15/16]`, and all `n!` permutation matrices are isolated stars so
 `starSet n` is disconnected and non-star-shaped. Settled by `permanental_stars_full` (necessity

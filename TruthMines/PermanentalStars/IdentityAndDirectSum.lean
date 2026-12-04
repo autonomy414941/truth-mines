@@ -10,13 +10,13 @@ This module proves:
 * `isPermanentalStar_permMatrix`: every permutation matrix is a permanental star in every order.
 * `isPermanentalStar_of_order_one` and `isPermanentalStar_of_order_two`: every doubly stochastic
   matrix of order `1` or `2` is a permanental star (minimality of order `3`).
-* `witness_gap_eq` and `directSum_disproof : DirectSumDisproofStatement`: for every `n ≥ 3`,
+* `witness_midpoint_excess` and `directSum_disproof : DirectSumDisproofStatement`: for every `n ≥ 3`,
   `S(19/20) ∈ Ω_2` and `I_{n-2} ∈ Ω_{n-2}` are stars whose direct sum fails against
   `cycleEdge (1/25) ⊕ I_{n-3}` at `t = 1/2` with exact excess `1/200000`, disproving Karuppan
   Chetty–Maria Arulraj (1998) Theorem 2.1 and Conjecture 4.1 (and Cheon–Wanless Conjecture 29′
   sufficiency).
-* `transpositionEdge_not_star_of_lt` and `transpositionEdge_not_star_of_gt`: `S(x) ⊕ [1]` is not
-  a star for any `x ∈ (0, 1/16) ∪ (15/16, 1)`.
+* `transpositionEdge_not_star_of_sub_mem_Ioo` and `transpositionEdge_not_star_of_outer`:
+  `S(x) ⊕ [1]` is not a star for any `x ∈ (0, 1/16) ∪ (15/16, 1)`.
 -/
 
 open scoped BigOperators Matrix

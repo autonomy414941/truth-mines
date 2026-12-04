@@ -259,7 +259,8 @@ private lemma centralBlock_endpoint_nonneg {v r s h : ℝ}
       linarith
 
 /-- **Main Theorem (Central Block Star)**: `J_2 ⊕ [1] = transpositionEdge (1/2)` is a
-permanental star in `Ω_3`, and is not a permutation matrix (disproving Wang's 1979 conjecture). -/
+permanental star in `Ω_3`, and is not a permutation matrix (independently recovering the disproof
+of Wang's 1979 conjecture, originally refuted by Karuppan Chetty–Maria Arulraj 1998). -/
 theorem centralBlock_isPermanentalStar : CentralBlockStarStatement := by
   constructor
   · refine ⟨transpositionEdge_mem_doublyStochastic (by norm_num) (by norm_num),
