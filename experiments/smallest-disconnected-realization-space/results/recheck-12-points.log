@@ -1,0 +1,954 @@
+0 ok: p0*p1*p2 - p0*p1 + p0*p2^2 - 3*p0*p2 + p0 - p2^2 + p2 divides bracket (5, 8, 11) and has signs 1, -1
+1 ok: p0*p1*p2 - p0*p1 + p0*p2^2 - 3*p0*p2 + p0 - p2^2 + p2 divides bracket (4, 10, 11) and has signs 1, -1
+2 ok: p0*p1*p2 - p0*p1 + p0*p2^2 - 3*p0*p2 + p0 - p2^2 + p2 divides bracket (3, 6, 11) and has signs 1, -1
+3 ok: p0*p1*p2 - p0*p1 + p0*p2^2 - 3*p0*p2 + p0 - p2^2 + p2 divides bracket (8, 9, 11) and has signs 1, -1
+4 ok: p0*p1*p2 - p0*p1 + p0*p2^2 - 3*p0*p2 + p0 - p2^2 + p2 divides bracket (2, 8, 11) and has signs 1, -1
+5 ok: p0*p1*p2 - p0*p1 + p0*p2^2 - 3*p0*p2 + p0 - p2^2 + p2 divides bracket (3, 9, 11) and has signs 1, -1
+6 ok: p0*p1*p2 - p0*p1 + p0*p2^2 - 3*p0*p2 + p0 - p2^2 + p2 divides bracket (7, 10, 11) and has signs 1, -1
+7 ok: p0*p1*p2 - p0*p1 + p0*p2^2 - 3*p0*p2 + p0 - p2^2 + p2 divides bracket (5, 6, 11) and has signs 1, -1
+8 ok: p0*p1*p2 - p0*p1 + p0*p2^2 - 3*p0*p2 + p0 - p2^2 + p2 divides bracket (5, 9, 11) and has signs 1, -1
+9 ok: p0*p1*p2 - p0*p1 + p0*p2^2 - 3*p0*p2 + p0 - p2^2 + p2 divides bracket (3, 4, 11) and has signs 1, -1
+10 ok: p0*p1*p2^2 - p0*p1*p2 - p0*p2^2 - p1*p2^2 + p1*p2 - p1 + p2^2 divides bracket (8, 10, 11) and has signs 1, -1
+11 ok: p0*p1*p2^2 - p0*p1*p2 - p0*p2^2 - p1*p2^2 + p1*p2 - p1 + p2^2 divides bracket (4, 6, 11) and has signs 1, -1
+12 ok: p0^2 + p0 - p1 - 1 divides bracket (7, 10, 11) and has signs 1, -1
+13 ok: p0^2 + p0 - p1 - 1 divides bracket (5, 9, 11) and has signs 1, -1
+14 ok: p0^2 + p0 - p1 - 1 divides bracket (3, 4, 11) and has signs 1, -1
+15 ok: p0^2 + p0 - p1 - 1 divides bracket (5, 6, 11) and has signs 1, -1
+16 ok: p0^2 + p0 - p1 - 1 divides bracket (1, 9, 11) and has signs 1, -1
+17 ok: p0*p1 - 2*p1 + 1 divides bracket (7, 10, 11) and has signs 1, -1
+18 ok: p0*p1 - 2*p1 + 1 divides bracket (5, 9, 11) and has signs 1, -1
+19 ok: p0*p1 - 2*p1 + 1 divides bracket (2, 3, 11) and has signs 1, -1
+20 ok: p0*p1 - 2*p1 + 1 divides bracket (6, 9, 11) and has signs 1, -1
+21 ok: p0*p1 - 2*p1 + 1 divides bracket (1, 8, 11) and has signs 1, -1
+22 ok: p0*p1 - p0 + 1 divides bracket (4, 9, 11) and has signs 1, -1
+23 ok: p0*p1 - p0 + 1 divides bracket (2, 5, 11) and has signs 1, -1
+24 ok: p0*p1 - p0 + 1 divides bracket (7, 10, 11) and has signs 1, -1
+25 ok: p0*p1 - p0 + 1 divides bracket (5, 9, 11) and has signs 1, -1
+26 ok: p0*p1 - p0 + 1 divides bracket (2, 3, 11) and has signs 1, -1
+27 ok: p0^2 - 3*p0*p1 + 2*p0 + p1^2 - p1 divides bracket (4, 6, 11) and has signs 1, -1
+28 ok: p0^2 - 3*p0*p1 + 2*p0 + p1^2 - p1 divides bracket (8, 10, 11) and has signs 1, -1
+29 ok: p0^2 - 3*p0*p1 + 2*p0 + p1^2 - p1 divides bracket (7, 9, 11) and has signs 1, -1
+30 ok: p0^2 - p0*p1^2 - p0*p1 + p1^2 divides bracket (7, 8, 11) and has signs 1, -1
+31 ok: p0^2 - p0*p1^2 - p0*p1 + p1^2 divides bracket (5, 6, 11) and has signs 1, -1
+32 ok: p0^2 - p0*p1^2 - p0*p1 + p1^2 divides bracket (4, 10, 11) and has signs 1, -1
+33 ok: p0^2 - 3*p0*p1 + 2*p0 + p1^2 - p1 divides bracket (6, 7, 11) and has signs 1, -1
+34 ok: p0^2 - 3*p0*p1 + 2*p0 + p1^2 - p1 divides bracket (1, 9, 11) and has signs 1, -1
+35 ok: p0^2 - p0*p1^2 - p0*p1 + p1^2 divides bracket (6, 7, 11) and has signs 1, -1
+36 ok: p0^2 - p0*p1^2 - p0*p1 + p1^2 divides bracket (3, 9, 11) and has signs 1, -1
+37 ok: p0^2*p1 - 3*p0*p1 + 2*p0 + p1^2 - p1 divides bracket (3, 10, 11) and has signs 1, -1
+38 ok: p0^2*p1 - 3*p0*p1 + 2*p0 + p1^2 - p1 divides bracket (6, 7, 11) and has signs 1, -1
+39 ok: p0^2*p1 - 3*p0*p1 + 2*p0 + p1^2 - p1 divides bracket (4, 9, 11) and has signs 1, -1
+40 ok: p0^2*p1 - 3*p0*p1 + 2*p0 + p1^2 - p1 divides bracket (6, 9, 11) and has signs 1, -1
+41 ok: p0^2*p1 - 3*p0*p1 + 2*p0 + p1^2 - p1 divides bracket (4, 8, 11) and has signs 1, -1
+42 ok: 2*p0^2*p1 - p0*p1^2 - p0*p1 + p0 + p1^2 - p1 divides bracket (5, 7, 11) and has signs 1, -1
+43 ok: 2*p0^2*p1 - p0*p1^2 - p0*p1 + p0 + p1^2 - p1 divides bracket (0, 8, 11) and has signs 1, -1
+44 ok: 2*p0^2*p1 - p0*p1^2 - 2*p0*p1 + p0 + p1^2 - p1 divides bracket (5, 7, 11) and has signs 1, -1
+45 ok: 2*p0^2*p1 - p0*p1^2 - 2*p0*p1 + p0 + p1^2 - p1 divides bracket (3, 4, 11) and has signs 1, -1
+46 ok: p0^2 - p0*p1 + p1 divides bracket (6, 7, 11) and has signs 1, -1
+47 ok: p0^2 - p0*p1 + p1 divides bracket (5, 8, 11) and has signs 1, -1
+48 ok: p0^2 - p0*p1 + p1 divides bracket (4, 10, 11) and has signs 1, -1
+49 ok: p0^2 - p0*p1 + p1 divides bracket (3, 8, 11) and has signs 1, -1
+50 ok: p0^2 - p0*p1 + p1 divides bracket (0, 9, 11) and has signs 1, -1
+51 ok: p0^2 - p0*p1 + p1 divides bracket (6, 7, 11) and has signs 1, -1
+52 ok: p0^2 - p0*p1 + p1 divides bracket (5, 8, 11) and has signs 1, -1
+53 ok: p0^2 - p0*p1 + p1 divides bracket (4, 10, 11) and has signs 1, -1
+54 ok: p0^2 - p0*p1 + p1 divides bracket (6, 9, 11) and has signs 1, -1
+55 ok: p0^2 - p0*p1 + p1 divides bracket (2, 5, 11) and has signs 1, -1
+56 ok: p0 + p1^2 - 2*p1 divides bracket (6, 9, 11) and has signs 1, -1
+57 ok: p0 + p1^2 - 2*p1 divides bracket (3, 5, 11) and has signs 1, -1
+58 ok: p0 + p1^2 - 2*p1 divides bracket (1, 10, 11) and has signs 1, -1
+59 ok: p0 + p1^2 - 2*p1 divides bracket (3, 8, 11) and has signs 1, -1
+60 ok: p0 + p1^2 - 2*p1 divides bracket (2, 5, 11) and has signs 1, -1
+61 ok: p0*p1 + p0 - 2*p1 + 1 divides bracket (5, 6, 11) and has signs 1, -1
+62 ok: p0*p1 + p0 - 2*p1 + 1 divides bracket (8, 10, 11) and has signs 1, -1
+63 ok: p0*p1 + p0 - 2*p1 + 1 divides bracket (7, 9, 11) and has signs 1, -1
+64 ok: p0^2 - p0 + p1 - 1 divides bracket (7, 8, 11) and has signs 1, -1
+65 ok: p0^2 - p0 + p1 - 1 divides bracket (3, 4, 11) and has signs 1, -1
+66 ok: p0^2 - p0*p1 + p0 - p1 + 1 divides bracket (5, 6, 11) and has signs 1, -1
+67 ok: p0^2 - p0*p1 + p0 - p1 + 1 divides bracket (3, 4, 11) and has signs 1, -1
+verified 68 of 68
+68 ok: p0*p1 + p0 - 2*p1 + 1 divides bracket (1, 7, 11) and has signs 1, -1
+69 ok: p0*p1 + p0 - 2*p1 + 1 divides bracket (0, 9, 11) and has signs 1, -1
+70 ok: p0 + p1^2 - 2*p1 divides bracket (5, 7, 11) and has signs 1, -1
+71 ok: p0 + p1^2 - 2*p1 divides bracket (2, 3, 11) and has signs 1, -1
+72 ok: 2*p0 - p1 divides bracket (6, 10, 11) and has signs 1, -1
+73 ok: 2*p0 - p1 divides bracket (5, 8, 11) and has signs 1, -1
+74 ok: 2*p0 - p1 divides bracket (4, 9, 11) and has signs 1, -1
+75 ok: 2*p0 - p1 divides bracket (5, 7, 11) and has signs 1, -1
+76 ok: 2*p0 - p1 divides bracket (1, 9, 11) and has signs 1, -1
+77 ok: p0*p1^2 + p0*p1 + p0 - p1^2 - p1 divides bracket (7, 8, 11) and has signs 1, -1
+78 ok: p0*p1^2 + p0*p1 + p0 - p1^2 - p1 divides bracket (5, 10, 11) and has signs 1, -1
+79 ok: p0*p1^2 + p0*p1 + p0 - p1^2 - p1 divides bracket (3, 9, 11) and has signs 1, -1
+80 ok: p0*p1^2 + p0*p1 + p0 - p1^2 - p1 divides bracket (4, 6, 11) and has signs 1, -1
+81 ok: p0*p1^2 + p0*p1 + p0 - p1^2 - p1 divides bracket (3, 8, 11) and has signs 1, -1
+82 ok: 2*p0 - p1 - 1 divides bracket (7, 10, 11) and has signs 1, -1
+83 ok: 2*p0 - p1 - 1 divides bracket (5, 9, 11) and has signs 1, -1
+84 ok: 2*p0 - p1 - 1 divides bracket (3, 8, 11) and has signs 1, -1
+85 ok: 2*p0 - p1 - 1 divides bracket (2, 5, 11) and has signs 1, -1
+86 ok: 2*p0 - p1 - 1 divides bracket (6, 9, 11) and has signs 1, -1
+87 ok: p0*p1^2 + p0*p1 + p0 - p1^2 - p1 divides bracket (6, 7, 11) and has signs 1, -1
+88 ok: p0*p1^2 + p0*p1 + p0 - p1^2 - p1 divides bracket (0, 8, 11) and has signs 1, -1
+89 ok: p0*p1^2 + p0*p1 - p0 - p1^2 + 1 divides bracket (2, 10, 11) and has signs 1, -1
+90 ok: p0*p1^2 + p0*p1 - p0 - p1^2 + 1 divides bracket (5, 9, 11) and has signs 1, -1
+91 ok: p0*p1^2 + p0*p1 - p0 - p1^2 + 1 divides bracket (4, 8, 11) and has signs 1, -1
+92 ok: p0*p1^2 + p0*p1 - p0 - p1^2 + 1 divides bracket (4, 9, 11) and has signs 1, -1
+93 ok: p0*p1^2 + p0*p1 - p0 - p1^2 + 1 divides bracket (3, 5, 11) and has signs 1, -1
+94 ok: p0^3 + p0^2 - 2*p0*p1 - p0 + p1 divides bracket (5, 9, 11) and has signs 1, -1
+95 ok: p0^3 + p0^2 - 2*p0*p1 - p0 + p1 divides bracket (4, 8, 11) and has signs 1, -1
+96 ok: 2*p0 - p1 divides bracket (5, 9, 11) and has signs 1, -1
+97 ok: 2*p0 - p1 divides bracket (1, 7, 11) and has signs 1, -1
+98 ok: p0^2*p1 + p0^2 - p0*p1 - p0 - p1^2 + p1 divides bracket (4, 9, 11) and has signs 1, -1
+99 ok: p0^2*p1 + p0^2 - p0*p1 - p0 - p1^2 + p1 divides bracket (3, 8, 11) and has signs 1, -1
+100 ok: p0^2*p1 + p0^2 - p0*p1 - p0 - p1^2 + p1 divides bracket (0, 10, 11) and has signs 1, -1
+101 ok: p0^2*p1 + p0^2 - p0*p1 - p0 - p1^2 + p1 divides bracket (7, 9, 11) and has signs 1, -1
+102 ok: p0^2*p1 + p0^2 - p0*p1 - p0 - p1^2 + p1 divides bracket (3, 4, 11) and has signs 1, -1
+103 ok: p0^3 + p0^2 - 2*p0*p1 - p0 + p1 divides bracket (7, 9, 11) and has signs 1, -1
+104 ok: p0^3 + p0^2 - 2*p0*p1 - p0 + p1 divides bracket (4, 8, 11) and has signs 1, -1
+105 ok: p0^3 + p0^2 - 2*p0*p1 - p0 + p1 divides bracket (1, 10, 11) and has signs 1, -1
+106 ok: p0^3 + p0^2 - 2*p0*p1 - p0 + p1 divides bracket (4, 9, 11) and has signs 1, -1
+107 ok: p0^3 + p0^2 - 2*p0*p1 - p0 + p1 divides bracket (3, 8, 11) and has signs 1, -1
+108 ok: 2*p0 - p1 divides bracket (4, 8, 11) and has signs 1, -1
+109 ok: 2*p0 - p1 divides bracket (2, 3, 11) and has signs 1, -1
+110 ok: p0^2*p1 + p0^2 - p1^2 divides bracket (8, 10, 11) and has signs 1, -1
+111 ok: p0^2*p1 + p0^2 - p1^2 divides bracket (7, 9, 11) and has signs 1, -1
+112 ok: p0^2*p1 + p0^2 - p1^2 divides bracket (2, 5, 11) and has signs 1, -1
+113 ok: p0^2*p1 + p0^2 - p1^2 divides bracket (5, 6, 11) and has signs 1, -1
+114 ok: p0^2*p1 + p0^2 - p1^2 divides bracket (0, 9, 11) and has signs 1, -1
+115 ok: p0*p1 + p0 - 2*p1 divides bracket (4, 10, 11) and has signs 1, -1
+116 ok: p0*p1 + p0 - 2*p1 divides bracket (2, 9, 11) and has signs 1, -1
+117 ok: p0*p1 + p0 - 2*p1 divides bracket (1, 7, 11) and has signs 1, -1
+118 ok: p0*p1 + p0 - 2*p1 divides bracket (3, 8, 11) and has signs 1, -1
+119 ok: p0*p1 + p0 - 2*p1 divides bracket (0, 9, 11) and has signs 1, -1
+120 ok: p0*p1 - p0 + 1 divides bracket (5, 8, 11) and has signs 1, -1
+121 ok: p0*p1 - p0 + 1 divides bracket (1, 3, 11) and has signs 1, -1
+122 ok: p0*p1 - p0 + 1 divides bracket (5, 9, 11) and has signs 1, -1
+123 ok: p0*p1 - p0 + 1 divides bracket (3, 8, 11) and has signs 1, -1
+124 ok: p0*p1 - p0 + 1 divides bracket (1, 2, 11) and has signs 1, -1
+125 ok: p0*p1 - p0 + 1 divides bracket (1, 10, 11) and has signs 1, -1
+126 ok: p0*p1 - p0 + 1 divides bracket (5, 8, 11) and has signs 1, -1
+127 ok: p0*p1 - p0 + 1 divides bracket (3, 4, 11) and has signs 1, -1
+128 ok: p0*p1 - p0 + 1 divides bracket (5, 9, 11) and has signs 1, -1
+129 ok: p0*p1 - p0 + 1 divides bracket (3, 4, 11) and has signs 1, -1
+130 ok: p0*p1 - p0 + 1 divides bracket (2, 10, 11) and has signs 1, -1
+131 ok: p0*p1 - p0 + 1 divides bracket (3, 5, 11) and has signs 1, -1
+132 ok: p0*p1 - p0 + 1 divides bracket (1, 9, 11) and has signs 1, -1
+133 ok: p0*p1 - p0 + 1 divides bracket (4, 8, 11) and has signs 1, -1
+134 ok: p0*p1 - p0 + 1 divides bracket (2, 3, 11) and has signs 1, -1
+135 ok: p0^2*p1 + p0^2 - 2*p0*p1 + p1 divides bracket (4, 8, 11) and has signs 1, -1
+verified 68 of 68
+136 ok: p0^2*p1 + p0^2 - 2*p0*p1 + p1 divides bracket (6, 10, 11) and has signs 1, -1
+137 ok: p0^2*p1 + p0^2 - 2*p0*p1 + p1 divides bracket (5, 9, 11) and has signs 1, -1
+138 ok: p0^2*p1 + p0^2 - 2*p0*p1 + p1 divides bracket (5, 8, 11) and has signs 1, -1
+139 ok: p0^2*p1 + p0^2 - 2*p0*p1 + p1 divides bracket (1, 9, 11) and has signs 1, -1
+140 ok: p0*p1 - p0 + 1 divides bracket (7, 10, 11) and has signs 1, -1
+141 ok: p0*p1 - p0 + 1 divides bracket (4, 9, 11) and has signs 1, -1
+142 ok: p0*p1 - p0 + 1 divides bracket (3, 5, 11) and has signs 1, -1
+143 ok: p0*p1 - p0 + 1 divides bracket (3, 4, 11) and has signs 1, -1
+144 ok: p0*p1 - p0 + 1 divides bracket (1, 9, 11) and has signs 1, -1
+145 ok: p0 - p1 + 1 divides bracket (7, 10, 11) and has signs 1, -1
+146 ok: p0 - p1 + 1 divides bracket (4, 8, 11) and has signs 1, -1
+147 ok: p0^2*p1 - p0*p1^2 + p0 + p1^2 - p1 divides bracket (4, 6, 11) and has signs 1, -1
+148 ok: p0^2*p1 - p0*p1^2 + p0 + p1^2 - p1 divides bracket (7, 10, 11) and has signs 1, -1
+149 ok: p0^2*p1 - p0*p1^2 + p0 + p1^2 - p1 divides bracket (5, 9, 11) and has signs 1, -1
+150 ok: p0 - p1 + 1 divides bracket (2, 5, 11) and has signs 1, -1
+151 ok: p0 - p1 + 1 divides bracket (4, 9, 11) and has signs 1, -1
+152 ok: p0 - p1 + 1 divides bracket (1, 8, 11) and has signs 1, -1
+153 ok: p0^2*p1 - p0*p1^2 + p0 + p1^2 - p1 divides bracket (4, 9, 11) and has signs 1, -1
+154 ok: p0^2*p1 - p0*p1^2 + p0 + p1^2 - p1 divides bracket (1, 8, 11) and has signs 1, -1
+155 ok: p0 - p1^2 divides bracket (3, 5, 11) and has signs 1, -1
+156 ok: p0 - p1^2 divides bracket (2, 9, 11) and has signs 1, -1
+157 ok: p0 - p1 + 1 divides bracket (7, 8, 11) and has signs 1, -1
+158 ok: p0 - p1 + 1 divides bracket (5, 9, 11) and has signs 1, -1
+159 ok: p0 - p1 + 1 divides bracket (3, 10, 11) and has signs 1, -1
+160 ok: p0 - p1 + 1 divides bracket (7, 9, 11) and has signs 1, -1
+161 ok: p0 - p1 + 1 divides bracket (4, 6, 11) and has signs 1, -1
+162 ok: p0*p1^2 + p0*p1 - p0 - p1^2 + p1 divides bracket (7, 8, 11) and has signs 1, -1
+163 ok: p0*p1^2 + p0*p1 - p0 - p1^2 + p1 divides bracket (6, 10, 11) and has signs 1, -1
+164 ok: p0*p1^2 + p0*p1 - p0 - p1^2 + p1 divides bracket (5, 9, 11) and has signs 1, -1
+165 ok: p0*p1^2 + p0*p1 - p0 - p1^2 + p1 divides bracket (7, 9, 11) and has signs 1, -1
+166 ok: p0*p1^2 + p0*p1 - p0 - p1^2 + p1 divides bracket (0, 8, 11) and has signs 1, -1
+167 ok: p0^2*p1^2 - p0^2*p1 - p0^2 + 2*p0*p1 - p0 - p1^2 + p1 divides bracket (7, 10, 11) and has signs 1, -1
+168 ok: p0^2*p1^2 - p0^2*p1 - p0^2 + 2*p0*p1 - p0 - p1^2 + p1 divides bracket (2, 9, 11) and has signs 1, -1
+169 ok: p0^2*p1^2 - p0^2*p1 - p0^2 + 2*p0*p1 - p0 - p1^2 + p1 divides bracket (4, 6, 11) and has signs 1, -1
+170 ok: p0 - p1 + 1 divides bracket (5, 10, 11) and has signs 1, -1
+171 ok: p0 - p1 + 1 divides bracket (3, 4, 11) and has signs 1, -1
+172 ok: p0 - p1 + 1 divides bracket (2, 9, 11) and has signs 1, -1
+173 ok: p0 - p1 + 1 divides bracket (4, 9, 11) and has signs 1, -1
+174 ok: p0 - p1 + 1 divides bracket (1, 7, 11) and has signs 1, -1
+175 ok: p0^2*p1^2 - p0^2*p1 - p0^2 + 2*p0*p1 - p0 - p1^2 + p1 divides bracket (3, 9, 11) and has signs 1, -1
+176 ok: p0^2*p1^2 - p0^2*p1 - p0^2 + 2*p0*p1 - p0 - p1^2 + p1 divides bracket (0, 8, 11) and has signs 1, -1
+177 ok: p0 - p1 + 1 divides bracket (0, 3, 11) and has signs -1, 1
+178 ok: p0 - p1^2 divides bracket (3, 4, 11) and has signs 1, -1
+179 ok: p0 - p1^2 divides bracket (1, 7, 11) and has signs 1, -1
+180 ok: p0*p1 + p0 - p1 divides bracket (2, 7, 11) and has signs 1, -1
+181 ok: p0*p1 + p0 - p1 divides bracket (4, 10, 11) and has signs 1, -1
+182 ok: p0*p1 + p0 - p1 divides bracket (3, 5, 11) and has signs 1, -1
+183 ok: p0*p1 + p0 - p1 divides bracket (7, 9, 11) and has signs 1, -1
+184 ok: p0*p1 + p0 - p1 divides bracket (2, 3, 11) and has signs 1, -1
+185 ok: p0 - p1^2 - p1 divides bracket (3, 5, 11) and has signs 1, -1
+186 ok: p0 - p1^2 - p1 divides bracket (0, 8, 11) and has signs 1, -1
+187 ok: p0 - p1 + 1 divides bracket (2, 5, 11) and has signs 1, -1
+188 ok: p0 - p1 + 1 divides bracket (1, 7, 11) and has signs 1, -1
+189 ok: p0*p1 - 1 divides bracket (0, 1, 11) and has signs -1, 1
+190 ok: p0*p1 - p0 + 2*p1 divides bracket (8, 10, 11) and has signs 1, -1
+191 ok: p0*p1 - p0 + 2*p1 divides bracket (6, 9, 11) and has signs 1, -1
+192 ok: p0*p1 - p0 + 2*p1 divides bracket (3, 5, 11) and has signs 1, -1
+193 ok: p0*p1 - p0 + 2*p1 divides bracket (3, 4, 11) and has signs 1, -1
+194 ok: p0*p1 - p0 + 2*p1 divides bracket (5, 6, 11) and has signs 1, -1
+195 ok: p0 - p1 - 1 divides bracket (5, 9, 11) and has signs 1, -1
+196 ok: p0 - p1 - 1 divides bracket (4, 8, 11) and has signs 1, -1
+197 ok: p0 - p1 - 1 divides bracket (0, 10, 11) and has signs 1, -1
+198 ok: p0 - p1 - 1 divides bracket (3, 4, 11) and has signs 1, -1
+199 ok: p0 - p1 - 1 divides bracket (8, 9, 11) and has signs 1, -1
+200 ok: 2*p0^2*p1 - 2*p0^2 - p0*p1^2 + 2*p0*p1 - p1^2 divides bracket (2, 5, 11) and has signs 1, -1
+201 ok: 2*p0^2*p1 - 2*p0^2 - p0*p1^2 + 2*p0*p1 - p1^2 divides bracket (8, 10, 11) and has signs 1, -1
+202 ok: 2*p0^2*p1 - 2*p0^2 - p0*p1^2 + 2*p0*p1 - p1^2 divides bracket (6, 9, 11) and has signs 1, -1
+203 ok: 2*p0^2*p1 - 2*p0^2 - p0*p1^2 + 2*p0*p1 - p1^2 divides bracket (5, 9, 11) and has signs 1, -1
+verified 68 of 68
+204 ok: 2*p0^2*p1 - 2*p0^2 - p0*p1^2 + 2*p0*p1 - p1^2 divides bracket (2, 3, 11) and has signs 1, -1
+205 ok: p0 - p1 + 1 divides bracket (6, 9, 11) and has signs 1, -1
+206 ok: p0 - p1 + 1 divides bracket (5, 10, 11) and has signs 1, -1
+207 ok: p0 - p1 + 1 divides bracket (3, 4, 11) and has signs 1, -1
+208 ok: p0 - p1 + 1 divides bracket (8, 9, 11) and has signs 1, -1
+209 ok: p0 - p1 + 1 divides bracket (2, 3, 11) and has signs 1, -1
+210 ok: p0^2 - p0*p1 - p1 + 1 divides bracket (7, 9, 11) and has signs 1, -1
+211 ok: p0^2 - p0*p1 - p1 + 1 divides bracket (3, 8, 11) and has signs 1, -1
+212 ok: p0^2 - p0*p1 - p1 + 1 divides bracket (1, 10, 11) and has signs 1, -1
+213 ok: p0^2 - p0*p1 - p1 + 1 divides bracket (8, 9, 11) and has signs 1, -1
+214 ok: p0^2 - p0*p1 - p1 + 1 divides bracket (2, 4, 11) and has signs 1, -1
+215 ok: p0 - p1 - 1 divides bracket (4, 8, 11) and has signs 1, -1
+216 ok: p0 - p1 - 1 divides bracket (3, 5, 11) and has signs 1, -1
+217 ok: p0*p1 - p0 + 2*p1 divides bracket (2, 7, 11) and has signs 1, -1
+218 ok: p0*p1 - p0 + 2*p1 divides bracket (0, 8, 11) and has signs 1, -1
+219 ok: p0^2 + p0 - p1 divides bracket (6, 8, 11) and has signs 1, -1
+220 ok: p0^2 + p0 - p1 divides bracket (5, 7, 11) and has signs 1, -1
+221 ok: p0^2 + p0 - p1 divides bracket (4, 10, 11) and has signs 1, -1
+222 ok: p0^2 + p0 - p1 divides bracket (3, 5, 11) and has signs 1, -1
+223 ok: p0*p1 + p0 - p1 divides bracket (5, 6, 11) and has signs 1, -1
+224 ok: p0*p1 + p0 - p1 divides bracket (7, 9, 11) and has signs 1, -1
+225 ok: p0*p1 + p0 - p1 divides bracket (2, 10, 11) and has signs 1, -1
+226 ok: p0*p1 + p0 - p1 divides bracket (3, 4, 11) and has signs 1, -1
+227 ok: p0*p1 + p0 - p1 divides bracket (1, 9, 11) and has signs 1, -1
+228 ok: p0*p1^2 - p0*p1 + p0 - p1 divides bracket (3, 5, 11) and has signs 1, -1
+229 ok: p0*p1^2 - p0*p1 + p0 - p1 divides bracket (2, 4, 11) and has signs 1, -1
+230 ok: p0 - 2*p1 divides bracket (7, 10, 11) and has signs 1, -1
+231 ok: p0 - 2*p1 divides bracket (3, 5, 11) and has signs 1, -1
+232 ok: p0 - 2*p1 divides bracket (2, 8, 11) and has signs 1, -1
+233 ok: p0 - 2*p1 divides bracket (0, 8, 11) and has signs 1, -1
+234 ok: 2*p0^2*p1 - 2*p0^2 - p0*p1^2 + 2*p0*p1 - p1^2 divides bracket (5, 7, 11) and has signs 1, -1
+235 ok: 2*p0^2*p1 - 2*p0^2 - p0*p1^2 + 2*p0*p1 - p1^2 divides bracket (1, 2, 11) and has signs 1, -1
+236 ok: p0 + p1^2 - p1 divides bracket (5, 7, 11) and has signs 1, -1
+237 ok: p0 + p1^2 - p1 divides bracket (4, 8, 11) and has signs 1, -1
+238 ok: p0 + p1^2 - p1 divides bracket (3, 10, 11) and has signs 1, -1
+239 ok: p0 + p1^2 - p1 divides bracket (2, 7, 11) and has signs 1, -1
+240 ok: p0 + p1^2 - p1 divides bracket (5, 9, 11) and has signs 1, -1
+241 ok: p0^2 - p0*p1 - p1 divides bracket (3, 4, 11) and has signs 1, -1
+242 ok: p0^2 - p0*p1 - p1 divides bracket (9, 10, 11) and has signs 1, -1
+243 ok: p0^2 - p0*p1 - p1 divides bracket (6, 8, 11) and has signs 1, -1
+244 ok: p0^2 - p0*p1 - p1 divides bracket (5, 7, 11) and has signs 1, -1
+245 ok: p0^2 - p0*p1 - p1 divides bracket (2, 8, 11) and has signs 1, -1
+246 ok: p0*p1 - p0 - p1^2 divides bracket (5, 6, 11) and has signs 1, -1
+247 ok: p0*p1 - p0 - p1^2 divides bracket (3, 10, 11) and has signs 1, -1
+248 ok: p0*p1 - p0 - p1^2 divides bracket (2, 8, 11) and has signs 1, -1
+249 ok: p0*p1 - p0 - p1^2 divides bracket (5, 9, 11) and has signs 1, -1
+250 ok: p0*p1 - p0 - p1^2 divides bracket (2, 7, 11) and has signs 1, -1
+251 ok: 2*p1 - 1 divides bracket (5, 7, 11) and has signs 1, -1
+252 ok: 2*p1 - 1 divides bracket (3, 10, 11) and has signs 1, -1
+253 ok: 2*p1 - 1 divides bracket (2, 8, 11) and has signs 1, -1
+254 ok: 2*p1 - 1 divides bracket (2, 4, 11) and has signs 1, -1
+255 ok: 2*p1 - 1 divides bracket (1, 9, 11) and has signs 1, -1
+256 ok: p0 - p1 + 1 divides bracket (7, 10, 11) and has signs 1, -1
+257 ok: p0 - p1 + 1 divides bracket (6, 8, 11) and has signs 1, -1
+258 ok: p0 - p1 + 1 divides bracket (3, 4, 11) and has signs 1, -1
+259 ok: p0 - p1 + 1 divides bracket (8, 9, 11) and has signs 1, -1
+260 ok: p0 - p1 + 1 divides bracket (1, 2, 11) and has signs 1, -1
+261 ok: p0*p1 - p0 - p1^2 divides bracket (3, 4, 11) and has signs 1, -1
+262 ok: p0*p1 - p0 - p1^2 divides bracket (0, 8, 11) and has signs 1, -1
+263 ok: 2*p1 - 1 divides bracket (2, 3, 11) and has signs 1, -1
+264 ok: 2*p1 - 1 divides bracket (5, 6, 11) and has signs 1, -1
+265 ok: p0^2 - p0*p1 - p1 divides bracket (2, 4, 11) and has signs 1, -1
+266 ok: p0^2 - p0*p1 - p1 divides bracket (0, 8, 11) and has signs 1, -1
+267 ok: p0*p1 + p0 - p1 divides bracket (2, 7, 11) and has signs 1, -1
+268 ok: p0*p1 + p0 - p1 divides bracket (0, 8, 11) and has signs 1, -1
+269 ok: p0 - p1 + 1 divides bracket (2, 3, 11) and has signs 1, -1
+270 ok: p0 - p1 + 1 divides bracket (5, 7, 11) and has signs 1, -1
+271 ok: p0 - p1 + 1 divides bracket (5, 7, 11) and has signs 1, -1
+verified 68 of 68
+272 ok: p0 - p1 + 1 divides bracket (1, 2, 11) and has signs 1, -1
+273 ok: p0^2 - p0*p1 - p1 divides bracket (1, 9, 11) and has signs 1, -1
+274 ok: p0 + p1^2 - p1 divides bracket (0, 8, 11) and has signs 1, -1
+275 ok: p0*p1 - p0 - p1^2 divides bracket (0, 8, 11) and has signs 1, -1
+276 ok: p0^2*p1 - p0^2 - p0*p1^2 + 2*p0*p1 - p0 + p1 divides bracket (4, 9, 11) and has signs 1, -1
+277 ok: p0^2*p1 - p0^2 - p0*p1^2 + 2*p0*p1 - p0 + p1 divides bracket (5, 7, 11) and has signs 1, -1
+278 ok: p0^3 - 2*p0^2*p1 + p0^2 + p0*p1^2 - 3*p0*p1 + p1^2 divides bracket (4, 10, 11) and has signs 1, -1
+279 ok: p0^3 - 2*p0^2*p1 + p0^2 + p0*p1^2 - 3*p0*p1 + p1^2 divides bracket (3, 8, 11) and has signs 1, -1
+280 ok: p0^3 - 2*p0^2*p1 + p0^2 + p0*p1^2 - 3*p0*p1 + p1^2 divides bracket (2, 9, 11) and has signs 1, -1
+281 ok: p0^3 - 2*p0^2*p1 + p0^2 + p0*p1^2 - 3*p0*p1 + p1^2 divides bracket (5, 7, 11) and has signs 1, -1
+282 ok: p0^3 - 2*p0^2*p1 + p0^2 + p0*p1^2 - 3*p0*p1 + p1^2 divides bracket (2, 8, 11) and has signs 1, -1
+283 ok: p0^2 - p0*p1 + p1 divides bracket (5, 7, 11) and has signs 1, -1
+284 ok: p0^2 - p0*p1 + p1 divides bracket (3, 4, 11) and has signs 1, -1
+285 ok: p0^2 + p0*p1 - p0 - p1^2 + p1 divides bracket (4, 8, 11) and has signs -1, 1
+286 ok: p0^2 + p0*p1 - p0 - p1^2 + p1 divides bracket (3, 5, 11) and has signs -1, 1
+287 ok: p0^2 + p0*p1 - p0 - p1^2 + p1 divides bracket (5, 7, 11) and has signs 1, -1
+288 ok: p0^3 - p0^2*p1 + 2*p0^2 - 2*p0*p1 + p1^2 divides bracket (4, 8, 11) and has signs 1, -1
+289 ok: 2*p0^2 - 2*p0*p1 + p0 + p1^2 - p1 divides bracket (4, 8, 11) and has signs 1, -1
+290 ok: 2*p1 - 1 divides bracket (3, 5, 11) and has signs 1, -1
+291 ok: 2*p1 - 1 divides bracket (1, 7, 11) and has signs 1, -1
+292 ok: 2*p0^2*p1 - p0^2 - p0*p1^2 + 2*p0*p1 - p1^2 divides bracket (2, 4, 11) and has signs 1, -1
+293 ok: 2*p0^2*p1 - p0^2 - p0*p1^2 + 2*p0*p1 - p1^2 divides bracket (1, 7, 11) and has signs 1, -1
+294 ok: p0*p1 - p0 + 2*p1 - 1 divides bracket (0, 10, 11) and has signs 1, -1
+295 ok: p0*p1 - p0 + 2*p1 - 1 divides bracket (5, 9, 11) and has signs 1, -1
+296 ok: p0*p1 - p0 + 2*p1 - 1 divides bracket (3, 4, 11) and has signs 1, -1
+297 ok: p0^2*p1 + p0 - p1 divides bracket (2, 4, 11) and has signs 1, -1
+298 ok: p0^2*p1 + p0 - p1 divides bracket (5, 6, 11) and has signs 1, -1
+299 ok: p0*p1 - p0 + 2*p1 - 1 divides bracket (4, 9, 11) and has signs 1, -1
+300 ok: p0*p1 - p0 + 2*p1 - 1 divides bracket (1, 2, 11) and has signs 1, -1
+301 ok: p0*p1^2 - p0*p1 - p0 + p1^2 + p1 divides bracket (7, 10, 11) and has signs 1, -1
+302 ok: p0*p1^2 - p0*p1 - p0 + p1^2 + p1 divides bracket (5, 9, 11) and has signs 1, -1
+303 ok: p0*p1^2 - p0*p1 - p0 + p1^2 + p1 divides bracket (3, 4, 11) and has signs 1, -1
+304 ok: p0*p1^2 - p0*p1 - p0 + p1^2 + p1 divides bracket (3, 5, 11) and has signs 1, -1
+305 ok: p0*p1^2 - p0*p1 - p0 + p1^2 + p1 divides bracket (1, 9, 11) and has signs 1, -1
+306 ok: p0*p1 - p0*p2 - p0 - p1 + p2 divides bracket (5, 7, 11) and has signs 1, -1
+307 ok: p0*p1 - p0*p2 - p0 - p1 + p2 divides bracket (4, 8, 11) and has signs 1, -1
+308 ok: p0*p1 - p0*p2 - p0 - p1 + p2 divides bracket (3, 10, 11) and has signs 1, -1
+309 ok: p0*p1 - p0*p2 - p0 - p1 + p2 divides bracket (7, 9, 11) and has signs 1, -1
+310 ok: p0*p1 - p0*p2 - p0 - p1 + p2 divides bracket (4, 6, 11) and has signs 1, -1
+311 ok: p0*p1*p2 + p0*p1 - p1*p2 + p2 divides bracket (3, 9, 11) and has signs 1, -1
+312 ok: p0*p1^2 + p0*p1 - p0*p2 - p1^2 divides bracket (4, 8, 11) and has signs 1, -1
+313 ok: p0*p1^2 + p0*p1 - p0*p2 - p1^2 divides bracket (1, 6, 11) and has signs 1, -1
+314 ok: p0*p1 - p0*p2 - p0 - p1 + p2 divides bracket (2, 4, 11) and has signs 1, -1
+315 ok: p0*p1 - p0*p2 - p0 - p1 + p2 divides bracket (1, 6, 11) and has signs 1, -1
+316 ok: 2*p0^2*p1*p2^2 + p0^2*p1*p2 - 2*p0^2*p2^2 - p0*p1*p2^2 + 2*p0*p1*p2 + p0*p1 + p0*p2^2 - p0*p2 - p1*p2 divides bracket (6, 9, 11) and has signs 1, -1
+317 ok: 2*p0^2*p1*p2^2 + p0^2*p1*p2 - 2*p0^2*p2^2 - p0*p1*p2^2 + 2*p0*p1*p2 + p0*p1 + p0*p2^2 - p0*p2 - p1*p2 divides bracket (5, 10, 11) and has signs 1, -1
+318 ok: 2*p0^2*p1*p2^2 + p0^2*p1*p2 - 2*p0^2*p2^2 - p0*p1*p2^2 + 2*p0*p1*p2 + p0*p1 + p0*p2^2 - p0*p2 - p1*p2 divides bracket (4, 8, 11) and has signs 1, -1
+319 ok: 2*p0^2*p1*p2^2 + p0^2*p1*p2 - 2*p0^2*p2^2 - p0*p1*p2^2 + 2*p0*p1*p2 + p0*p1 + p0*p2^2 - p0*p2 - p1*p2 divides bracket (3, 8, 11) and has signs 1, -1
+320 ok: 2*p0^2*p1*p2^2 + p0^2*p1*p2 - 2*p0^2*p2^2 - p0*p1*p2^2 + 2*p0*p1*p2 + p0*p1 + p0*p2^2 - p0*p2 - p1*p2 divides bracket (2, 4, 11) and has signs 1, -1
+321 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0^2*p2^2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 + p0*p2^2 - 2*p0*p2 - p1*p2 + p2 divides bracket (5, 9, 11) and has signs 1, -1
+322 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0^2*p2^2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 + p0*p2^2 - 2*p0*p2 - p1*p2 + p2 divides bracket (3, 10, 11) and has signs 1, -1
+323 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0^2*p2^2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 + p0*p2^2 - 2*p0*p2 - p1*p2 + p2 divides bracket (2, 8, 11) and has signs 1, -1
+324 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (8, 9, 11) and has signs 1, -1
+325 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0^2*p2^2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 + p0*p2^2 - 2*p0*p2 - p1*p2 + p2 divides bracket (5, 8, 11) and has signs 1, -1
+326 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (3, 5, 11) and has signs 1, -1
+327 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (6, 10, 11) and has signs 1, -1
+328 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0^2*p2^2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 + p0*p2^2 - 2*p0*p2 - p1*p2 + p2 divides bracket (1, 9, 11) and has signs 1, -1
+329 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (5, 9, 11) and has signs 1, -1
+330 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (2, 8, 11) and has signs 1, -1
+331 ok: 2*p0^2*p1*p2^2 + p0^2*p1*p2 - 2*p0^2*p2^2 - p0*p1*p2^2 + 2*p0*p1*p2 + p0*p1 + p0*p2^2 - p0*p2 - p1*p2 divides bracket (5, 8, 11) and has signs 1, -1
+332 ok: 2*p0^2*p1*p2^2 + p0^2*p1*p2 - 2*p0^2*p2^2 - p0*p1*p2^2 + 2*p0*p1*p2 + p0*p1 + p0*p2^2 - p0*p2 - p1*p2 divides bracket (1, 3, 11) and has signs 1, -1
+333 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0^2*p2^2 - p0^2*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (2, 9, 11) and has signs 1, -1
+334 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0^2*p2^2 - p0^2*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (5, 8, 11) and has signs 1, -1
+335 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0^2*p2^2 - p0^2*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (4, 10, 11) and has signs 1, -1
+336 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0^2*p2^2 - p0^2*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (5, 8, 11) and has signs 1, -1
+337 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0^2*p2^2 - p0^2*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (3, 10, 11) and has signs 1, -1
+338 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0^2*p2^2 - p0^2*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (2, 9, 11) and has signs 1, -1
+339 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0^2*p2^2 - p0^2*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (8, 9, 11) and has signs 1, -1
+verified 68 of 68
+340 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0^2*p2^2 - p0^2*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (7, 9, 11) and has signs 1, -1
+341 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0^2*p2^2 - p0^2*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (2, 8, 11) and has signs 1, -1
+342 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0^2*p2^2 - p0^2*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (2, 3, 11) and has signs 1, -1
+343 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (6, 9, 11) and has signs 1, -1
+344 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (5, 10, 11) and has signs 1, -1
+345 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (2, 4, 11) and has signs 1, -1
+346 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (1, 9, 11) and has signs 1, -1
+347 ok: p0^2*p1*p2^2 + p0^2*p1*p2 - p0*p1*p2^2 + p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (2, 6, 11) and has signs 1, -1
+348 ok: 2*p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (7, 10, 11) and has signs 1, -1
+349 ok: 2*p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (1, 8, 11) and has signs 1, -1
+350 ok: 2*p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (3, 5, 11) and has signs 1, -1
+351 ok: 2*p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 divides bracket (0, 9, 11) and has signs 1, -1
+352 ok: p0*p1*p2 + p0*p1 - p1*p2 + p2 divides bracket (1, 8, 11) and has signs 1, -1
+353 ok: p0*p1*p2 + p0*p1 - p1*p2 + p2 divides bracket (2, 4, 11) and has signs 1, -1
+354 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 - p1 + p2 divides bracket (6, 9, 11) and has signs 1, -1
+355 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 - p1 + p2 divides bracket (3, 10, 11) and has signs 1, -1
+356 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 - p1 + p2 divides bracket (2, 4, 11) and has signs 1, -1
+357 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 - p1 + p2 divides bracket (5, 6, 11) and has signs 1, -1
+358 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 - p1 + p2 divides bracket (1, 8, 11) and has signs 1, -1
+359 ok: p0*p1 - p1 + p2 divides bracket (2, 10, 11) and has signs 1, -1
+360 ok: p0*p1 - p1 + p2 divides bracket (5, 6, 11) and has signs 1, -1
+361 ok: p0*p1 - p1 + p2 divides bracket (5, 8, 11) and has signs 1, -1
+362 ok: p0^2*p1*p2 + p0^2*p1 - p0^2*p2 - 2*p0*p1*p2 - p0*p1 + 2*p0*p2 + p1*p2 divides bracket (4, 9, 11) and has signs 1, -1
+363 ok: p0^2*p1*p2 + p0^2*p1 - p0^2*p2 - 2*p0*p1*p2 - p0*p1 + 2*p0*p2 + p1*p2 divides bracket (7, 10, 11) and has signs 1, -1
+364 ok: p0^2*p1*p2 + p0^2*p1 - p0^2*p2 - 2*p0*p1*p2 - p0*p1 + 2*p0*p2 + p1*p2 divides bracket (5, 6, 11) and has signs 1, -1
+365 ok: p0^2*p1*p2 + p0^2*p1 - p0^2*p2 - 2*p0*p1*p2 - p0*p1 + 2*p0*p2 + p1*p2 divides bracket (3, 8, 11) and has signs 1, -1
+366 ok: p0^2*p1*p2 + p0^2*p1 - p0^2*p2 - 2*p0*p1*p2 - p0*p1 + 2*p0*p2 + p1*p2 divides bracket (4, 5, 11) and has signs 1, -1
+367 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 - p1 + p2 divides bracket (5, 7, 11) and has signs 1, -1
+368 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 - p1 + p2 divides bracket (1, 3, 11) and has signs 1, -1
+369 ok: p0^2*p1*p2 + p0^2*p1 - p0^2*p2 - 2*p0*p1*p2 - p0*p1 + 2*p0*p2 + p1*p2 divides bracket (5, 8, 11) and has signs 1, -1
+370 ok: p0^2*p1*p2 + p0^2*p1 - p0^2*p2 - 2*p0*p1*p2 - p0*p1 + 2*p0*p2 + p1*p2 divides bracket (1, 6, 11) and has signs 1, -1
+371 ok: p0*p1*p2^2 + 2*p0*p1*p2 + p0*p1 - p0*p2^2 - p0*p2 - p1*p2^2 - p1*p2 - p1 + p2^2 divides bracket (6, 10, 11) and has signs 1, -1
+372 ok: p0*p1*p2^2 + 2*p0*p1*p2 + p0*p1 - p0*p2^2 - p0*p2 - p1*p2^2 - p1*p2 - p1 + p2^2 divides bracket (5, 7, 11) and has signs 1, -1
+373 ok: p0*p1*p2^2 + 2*p0*p1*p2 + p0*p1 - p0*p2^2 - p0*p2 - p1*p2^2 - p1*p2 - p1 + p2^2 divides bracket (1, 9, 11) and has signs 1, -1
+374 ok: p0*p1*p2^2 + 2*p0*p1*p2 + p0*p1 - p0*p2^2 - p0*p2 - p1*p2^2 - p1*p2 - p1 + p2^2 divides bracket (2, 9, 11) and has signs 1, -1
+375 ok: p0*p1*p2^2 + 2*p0*p1*p2 + p0*p1 - p0*p2^2 - p0*p2 - p1*p2^2 - p1*p2 - p1 + p2^2 divides bracket (1, 5, 11) and has signs 1, -1
+376 ok: p0^2*p1^2*p2 + p0^2*p1^2 - 2*p0^2*p1*p2 - p0^2*p1 + p0^2*p2 - 2*p0*p1^2*p2 - p0*p1^2 + p0*p1*p2 + p1^2*p2 divides bracket (9, 10, 11) and has signs 1, -1
+377 ok: p0^2*p1^2*p2 + p0^2*p1^2 - 2*p0^2*p1*p2 - p0^2*p1 + p0^2*p2 - 2*p0*p1^2*p2 - p0*p1^2 + p0*p1*p2 + p1^2*p2 divides bracket (5, 7, 11) and has signs 1, -1
+378 ok: p0^2*p1^2*p2 + p0^2*p1^2 - 2*p0^2*p1*p2 - p0^2*p1 + p0^2*p2 - 2*p0*p1^2*p2 - p0*p1^2 + p0*p1*p2 + p1^2*p2 divides bracket (4, 6, 11) and has signs 1, -1
+379 ok: p0^2*p1^2*p2 + p0^2*p1^2 - 2*p0^2*p1*p2 - p0^2*p1 + p0^2*p2 - 2*p0*p1^2*p2 - p0*p1^2 + p0*p1*p2 + p1^2*p2 divides bracket (4, 5, 11) and has signs 1, -1
+380 ok: p0^2*p1^2*p2 + p0^2*p1^2 - 2*p0^2*p1*p2 - p0^2*p1 + p0^2*p2 - 2*p0*p1^2*p2 - p0*p1^2 + p0*p1*p2 + p1^2*p2 divides bracket (1, 6, 11) and has signs 1, -1
+381 ok: p0*p1 + p0 - p1 divides bracket (2, 4, 11) and has signs 1, -1
+382 ok: p0^2*p1*p2 + p0^2*p1 - p0^2*p2 - p0^2 - 2*p0*p1*p2 - 2*p0*p1 + 2*p0*p2 + 3*p0 + p1*p2 + p1 - p2 - 1 divides bracket (0, 1, 11) and has signs 1, -1
+383 ok: p0^2*p1*p2^2 + 2*p0^2*p1*p2 + p0^2*p1 - p0^2*p2^2 - p0^2*p2 - 2*p0*p1*p2^2 - 4*p0*p1*p2 - 2*p0*p1 + p0*p2^2 + p0*p2 + p1*p2^2 + 2*p1*p2 + p1 - p2 divides bracket (6, 7, 11) and has signs 1, -1
+384 ok: p0*p1*p2 + p0*p1 - p0 - p1*p2 - p1 divides bracket (0, 7, 11) and has signs 1, -1
+385 ok: p0^4*p1^3*p2^2 + 2*p0^4*p1^3*p2 + p0^4*p1^3 - 3*p0^4*p1^2*p2^2 - 6*p0^4*p1^2*p2 - 3*p0^4*p1^2 + 3*p0^4*p1*p2^2 + 6*p0^4*p1*p2 + 3*p0^4*p1 - p0^4*p2^2 - 2*p0^4*p2 - p0^4 - 4*p0^3*p1^3*p2^2 - 7*p0^3*p1^3*p2 - 3*p0^3*p1^3 + 10*p0^3*p1^2*p2^2 + 16*p0^3*p1^2*p2 + 7*p0^3*p1^2 - 8*p0^3*p1*p2^2 - 9*p0^3*p1*p2 - 5*p0^3*p1 + 2*p0^3*p2^2 + 2*p0^3 + 6*p0^2*p1^3*p2^2 + 9*p0^2*p1^3*p2 + 3*p0^2*p1^3 - 12*p0^2*p1^2*p2^2 - 15*p0^2*p1^2*p2 - 5*p0^2*p1^2 + 7*p0^2*p1*p2^2 + 3*p0^2*p1*p2 + 2*p0^2*p1 - p0^2*p2^2 + p0^2*p2 - p0^2 - 4*p0*p1^3*p2^2 - 5*p0*p1^3*p2 - p0*p1^3 + 6*p0*p1^2*p2^2 + 6*p0*p1^2*p2 + p0*p1^2 - 2*p0*p1*p2^2 + p1^3*p2^2 + p1^3*p2 - p1^2*p2^2 - p1^2*p2 divides bracket (3, 9, 11) and has signs 1, -1
+386 ok: p0^4*p1^3*p2^2 + 2*p0^4*p1^3*p2 + p0^4*p1^3 - 3*p0^4*p1^2*p2^2 - 6*p0^4*p1^2*p2 - 3*p0^4*p1^2 + 3*p0^4*p1*p2^2 + 6*p0^4*p1*p2 + 3*p0^4*p1 - p0^4*p2^2 - 2*p0^4*p2 - p0^4 - 4*p0^3*p1^3*p2^2 - 7*p0^3*p1^3*p2 - 3*p0^3*p1^3 + 10*p0^3*p1^2*p2^2 + 16*p0^3*p1^2*p2 + 7*p0^3*p1^2 - 8*p0^3*p1*p2^2 - 9*p0^3*p1*p2 - 5*p0^3*p1 + 2*p0^3*p2^2 + 2*p0^3 + 6*p0^2*p1^3*p2^2 + 9*p0^2*p1^3*p2 + 3*p0^2*p1^3 - 12*p0^2*p1^2*p2^2 - 15*p0^2*p1^2*p2 - 5*p0^2*p1^2 + 7*p0^2*p1*p2^2 + 3*p0^2*p1*p2 + 2*p0^2*p1 - p0^2*p2^2 + p0^2*p2 - p0^2 - 4*p0*p1^3*p2^2 - 5*p0*p1^3*p2 - p0*p1^3 + 6*p0*p1^2*p2^2 + 6*p0*p1^2*p2 + p0*p1^2 - 2*p0*p1*p2^2 + p1^3*p2^2 + p1^3*p2 - p1^2*p2^2 - p1^2*p2 divides bracket (4, 8, 11) and has signs 1, -1
+387 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 - p1 + p2 divides bracket (0, 7, 11) and has signs 1, -1
+388 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 - p1 + p2 divides bracket (2, 6, 11) and has signs 1, -1
+389 ok: p0*p1^2*p2 + p0*p1^2 - 2*p0*p1*p2 - 2*p0*p1 + p0*p2 - p1^2*p2 - p1^2 + p1*p2 + p1 divides bracket (0, 7, 11) and has signs 1, -1
+390 ok: p0^2*p1^2*p2 + p0^2*p1^2 - 2*p0^2*p1*p2 - 2*p0^2*p1 + p0^2*p2 + p0^2 - 2*p0*p1^2*p2 - p0*p1^2 + 3*p0*p1*p2 + p0*p1 - p0*p2 - p0 + p1^2*p2 - p1*p2 divides bracket (4, 9, 11) and has signs 1, -1
+391 ok: p0^2*p1^2*p2 + p0^2*p1^2 - 2*p0^2*p1*p2 - 2*p0^2*p1 + p0^2*p2 + p0^2 - 2*p0*p1^2*p2 - p0*p1^2 + 3*p0*p1*p2 + p0*p1 - p0*p2 - p0 + p1^2*p2 - p1*p2 divides bracket (2, 10, 11) and has signs 1, -1
+392 ok: p0^2*p1^2*p2 + p0^2*p1^2 - 2*p0^2*p1*p2 - 2*p0^2*p1 + p0^2*p2 + p0^2 - 2*p0*p1^2*p2 - p0*p1^2 + 3*p0*p1*p2 + p0*p1 - p0*p2 - p0 + p1^2*p2 - p1*p2 divides bracket (1, 6, 11) and has signs 1, -1
+393 ok: p0^2*p1^2*p2 + p0^2*p1^2 - 2*p0^2*p1*p2 - 2*p0^2*p1 + p0^2*p2 + p0^2 - 2*p0*p1^2*p2 - p0*p1^2 + 3*p0*p1*p2 + p0*p1 - p0*p2 - p0 + p1^2*p2 - p1*p2 divides bracket (4, 6, 11) and has signs 1, -1
+394 ok: p0^2*p1^2*p2 + p0^2*p1^2 - 2*p0^2*p1*p2 - 2*p0^2*p1 + p0^2*p2 + p0^2 - 2*p0*p1^2*p2 - p0*p1^2 + 3*p0*p1*p2 + p0*p1 - p0*p2 - p0 + p1^2*p2 - p1*p2 divides bracket (0, 9, 11) and has signs 1, -1
+395 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 divides bracket (6, 7, 11) and has signs 1, -1
+396 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 divides bracket (3, 10, 11) and has signs 1, -1
+397 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 divides bracket (2, 6, 11) and has signs 1, -1
+398 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 divides bracket (0, 9, 11) and has signs 1, -1
+399 ok: p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 - p1 + 1 divides bracket (4, 6, 11) and has signs 1, -1
+400 ok: p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 - p1 + 1 divides bracket (2, 3, 11) and has signs 1, -1
+401 ok: p0^2*p1*p2 + p0^2*p1 - p0^2*p2 - p0^2 - p0*p1*p2^2 - 3*p0*p1*p2 - p0*p1 + p0*p2^2 + p0*p2 + p1*p2^2 + p1*p2 divides bracket (3, 9, 11) and has signs 1, -1
+402 ok: p0^2*p1*p2 + p0^2*p1 - p0^2*p2 - p0^2 - p0*p1*p2^2 - 3*p0*p1*p2 - p0*p1 + p0*p2^2 + p0*p2 + p1*p2^2 + p1*p2 divides bracket (2, 6, 11) and has signs 1, -1
+403 ok: p0^2*p1*p2 + p0^2*p1 - p0^2*p2 - p0*p1*p2^2 - 3*p0*p1*p2 - p0*p1 + p0*p2 + p1*p2^2 + p1*p2 divides bracket (1, 10, 11) and has signs 1, -1
+404 ok: p0^2*p1*p2 + p0^2*p1 - p0^2*p2 - p0*p1*p2^2 - 3*p0*p1*p2 - p0*p1 + p0*p2 + p1*p2^2 + p1*p2 divides bracket (4, 5, 11) and has signs 1, -1
+405 ok: p0^2*p1*p2 + p0^2*p1 - p0^2*p2 - p0*p1*p2^2 - 3*p0*p1*p2 - p0*p1 + p0*p2 + p1*p2^2 + p1*p2 divides bracket (2, 9, 11) and has signs 1, -1
+406 ok: p0^2*p1*p2 + p0^2*p1 - p0^2*p2 - p0*p1*p2^2 - 3*p0*p1*p2 - p0*p1 + p0*p2^2 + p1*p2^2 + p1*p2 divides bracket (3, 9, 11) and has signs 1, -1
+407 ok: p0^2*p1*p2 + p0^2*p1 - p0^2*p2 - p0*p1*p2^2 - 3*p0*p1*p2 - p0*p1 + p0*p2 + p1*p2^2 + p1*p2 divides bracket (4, 9, 11) and has signs 1, -1
+verified 68 of 68
+408 ok: p0^2*p1*p2 + p0^2*p1 - p0^2*p2 - p0*p1*p2^2 - 3*p0*p1*p2 - p0*p1 + p0*p2 + p1*p2^2 + p1*p2 divides bracket (2, 6, 11) and has signs 1, -1
+409 ok: p0^2*p1*p2 + p0^2*p1 - p0^2*p2 - p0*p1*p2^2 - 3*p0*p1*p2 - p0*p1 + p0*p2^2 + p1*p2^2 + p1*p2 divides bracket (2, 4, 11) and has signs 1, -1
+410 ok: p0*p1*p2 + p0*p1 - p0*p2 - 2*p0 - p1*p2 + p2 + 1 divides bracket (3, 9, 11) and has signs 1, -1
+411 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 divides bracket (4, 6, 11) and has signs 1, -1
+412 ok: p0^2*p1*p2^2 + 2*p0^2*p1*p2 + p0^2*p1 - p0^2*p2^2 - 2*p0^2*p2 - 2*p0*p1*p2^2 - 3*p0*p1*p2 - p0*p1 + p0*p2^2 + p0*p2 + p1*p2^2 + p1*p2 divides bracket (7, 9, 11) and has signs 1, -1
+413 ok: p0*p1*p2 + p0*p1 - p0*p2 - p1*p2 + p2 divides bracket (1, 9, 11) and has signs 1, -1
+414 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 divides bracket (2, 8, 11) and has signs 1, -1
+415 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 divides bracket (1, 2, 11) and has signs 1, -1
+416 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 divides bracket (2, 3, 11) and has signs 1, -1
+417 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 divides bracket (2, 8, 11) and has signs 1, -1
+418 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 divides bracket (1, 9, 11) and has signs 1, -1
+419 ok: p0*p1*p2 + p0*p1 - p0*p2 - p0 - p1*p2 divides bracket (0, 9, 11) and has signs 1, -1
+420 ok: 2*p0*p1*p2 + 2*p0*p1 - 2*p0*p2 - p1*p2 divides bracket (4, 5, 11) and has signs 1, -1
+421 ok: 2*p0*p1 - p0 - p1 divides bracket (4, 7, 11) and has signs 1, -1
+422 ok: p0*p2 - p1 - 2*p2 + 2 divides bracket (2, 3, 11) and has signs -1, 1
+423 ok: p0^2*p1 + p0*p1 - p0 - p1 divides bracket (1, 2, 11) and has signs 1, -1
+424 ok: 2*p0^2*p1 - p0^2 + p0*p1^2 - 4*p0*p1 + p0 + 1 divides bracket (3, 8, 11) and has signs -1, 1
+425 ok: 2*p0*p1 - p0 + p1^2 - p1 divides bracket (8, 10, 11) and has signs 1, -1
+426 ok: 2*p0*p1 - p0 + p1^2 - p1 divides bracket (7, 9, 11) and has signs 1, -1
+427 ok: 2*p0*p1 - p0 + p1^2 - p1 divides bracket (5, 6, 11) and has signs 1, -1
+428 ok: 2*p0*p1 - p0 + p1^2 - p1 divides bracket (4, 6, 11) and has signs 1, -1
+429 ok: 2*p0*p1 - p0 + p1^2 - p1 divides bracket (3, 5, 11) and has signs 1, -1
+430 ok: p0^2*p1^2 + p0*p1^2 - 3*p0*p1 + p0 - p1^2 + p1 divides bracket (8, 10, 11) and has signs 1, -1
+431 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (6, 7, 11) and has signs 1, -1
+432 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (3, 5, 11) and has signs 1, -1
+433 ok: p0^2*p1^2 + p0*p1^2 - 3*p0*p1 + p0 - p1^2 + p1 divides bracket (7, 9, 11) and has signs -1, 1
+434 ok: p0^2*p1^2 + p0*p1^2 - 3*p0*p1 + p0 - p1^2 + p1 divides bracket (5, 6, 11) and has signs -1, 1
+435 ok: p0^2*p1^2 + p0*p1^2 - 3*p0*p1 + p0 - p1^2 + p1 divides bracket (5, 7, 11) and has signs 1, -1
+436 ok: p0^2*p1^2 + p0*p1^2 - 3*p0*p1 + p0 - p1^2 + p1 divides bracket (2, 9, 11) and has signs 1, -1
+437 ok: p0^2*p1 + p0^2 - p0*p1 - p0 + p1 divides bracket (6, 7, 11) and has signs 1, -1
+438 ok: p0^2*p1 + p0^2 - p0*p1 - p0 + p1 divides bracket (2, 10, 11) and has signs 1, -1
+439 ok: p0^2*p1 + p0^2 - p0*p1 - p0 + p1 divides bracket (5, 9, 11) and has signs 1, -1
+440 ok: p0^2*p1 + p0^2 - p0*p1 - p0 + p1 divides bracket (7, 9, 11) and has signs 1, -1
+441 ok: p0^2*p1 + p0^2 - p0*p1 - p0 + p1 divides bracket (4, 5, 11) and has signs 1, -1
+442 ok: p0^2*p1 - 2*p0*p1 - p0 + p1 divides bracket (6, 9, 11) and has signs 1, -1
+443 ok: p0^2*p1 - 2*p0*p1 - p0 + p1 divides bracket (3, 4, 11) and has signs 1, -1
+444 ok: p0^2*p1 - 2*p0*p1 - p0 + p1 divides bracket (2, 10, 11) and has signs 1, -1
+445 ok: p0^2*p1 - 2*p0*p1 - p0 + p1 divides bracket (5, 6, 11) and has signs 1, -1
+446 ok: p0^2*p1 - 2*p0*p1 - p0 + p1 divides bracket (0, 9, 11) and has signs 1, -1
+447 ok: p0*p1 + p0 - 1 divides bracket (2, 10, 11) and has signs 1, -1
+448 ok: p0*p1 + p0 - 1 divides bracket (7, 9, 11) and has signs 1, -1
+449 ok: p0*p1 + p0 - 1 divides bracket (5, 6, 11) and has signs 1, -1
+450 ok: p0*p1 + p0 - 1 divides bracket (6, 7, 11) and has signs 1, -1
+451 ok: p0*p1 + p0 - 1 divides bracket (3, 5, 11) and has signs 1, -1
+452 ok: p0^2 + 2*p0*p1 - 2*p0 - p1 divides bracket (8, 9, 11) and has signs 1, -1
+453 ok: p0^2 + 2*p0*p1 - 2*p0 - p1 divides bracket (0, 1, 11) and has signs 1, -1
+454 ok: 2*p0^2*p1 + p0^2 - 3*p0*p1 + p1 divides bracket (0, 1, 11) and has signs 1, -1
+455 ok: 2*p0^2 + 2*p0*p1 - 2*p0 - p1 divides bracket (6, 7, 11) and has signs 1, -1
+456 ok: 2*p0^2 + 2*p0*p1 - 2*p0 - p1 divides bracket (4, 5, 11) and has signs 1, -1
+457 ok: 2*p0^2 + 2*p0*p1 - 2*p0 - p1 divides bracket (2, 10, 11) and has signs 1, -1
+458 ok: 2*p0^2 + 2*p0*p1 - 2*p0 - p1 divides bracket (6, 9, 11) and has signs 1, -1
+459 ok: 2*p0^2 + 2*p0*p1 - 2*p0 - p1 divides bracket (1, 5, 11) and has signs 1, -1
+460 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (6, 7, 11) and has signs 1, -1
+461 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (3, 4, 11) and has signs 1, -1
+462 ok: 2*p0 + p1 - 1 divides bracket (6, 7, 11) and has signs 1, -1
+463 ok: 2*p0^2*p1 - 3*p0^2 - 3*p0*p1 + 2*p0 + p1 divides bracket (2, 8, 11) and has signs 1, -1
+464 ok: 2*p0^2*p1 - 3*p0^2 - 3*p0*p1 + 2*p0 + p1 divides bracket (1, 3, 11) and has signs 1, -1
+465 ok: 2*p0^2*p1 - p0^2 + 2*p0*p1^2 - 3*p0*p1 + p0 - p1^2 + p1 divides bracket (3, 5, 11) and has signs 1, -1
+466 ok: 2*p0^2*p1 - p0^2 + 2*p0*p1^2 - 3*p0*p1 + p0 - p1^2 + p1 divides bracket (0, 7, 11) and has signs 1, -1
+467 ok: 2*p0*p1 - p0 + p1^2 - p1 divides bracket (5, 6, 11) and has signs 1, -1
+468 ok: 2*p0*p1 - p0 + p1^2 - p1 divides bracket (0, 7, 11) and has signs 1, -1
+469 ok: p0*p1 - p0 + 1 divides bracket (1, 3, 11) and has signs 1, -1
+470 ok: p0*p1 - p0 + 1 divides bracket (3, 4, 11) and has signs 1, -1
+471 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (8, 10, 11) and has signs 1, -1
+472 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (6, 7, 11) and has signs 1, -1
+473 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (4, 5, 11) and has signs 1, -1
+474 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (1, 9, 11) and has signs 1, -1
+475 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (5, 7, 11) and has signs 1, -1
+verified 68 of 68
+476 ok: p0^3 + 2*p0^2*p1 - 4*p0^2 - 3*p0*p1 + 2*p0 + p1 divides bracket (2, 4, 11) and has signs 1, -1
+477 ok: p0^2 + 2*p0*p1 - 2*p0 - p1 + 1 divides bracket (6, 7, 11) and has signs 1, -1
+478 ok: 2*p0 + p1 - 1 divides bracket (6, 7, 11) and has signs 1, -1
+479 ok: p0^2 + 2*p0*p1 - 2*p0 - p1 + 1 divides bracket (4, 6, 11) and has signs 1, -1
+480 ok: p0^2 + 2*p0*p1 - 2*p0 - p1 + 1 divides bracket (2, 8, 11) and has signs 1, -1
+481 ok: 2*p0 + p1 - 1 divides bracket (1, 8, 11) and has signs 1, -1
+482 ok: 2*p0 + p1 - 1 divides bracket (4, 6, 11) and has signs 1, -1
+483 ok: p0*p1 + p0 - 1 divides bracket (0, 2, 11) and has signs 1, -1
+484 ok: p0^3 + 3*p0^2*p1 - 2*p0^2 - 3*p0*p1 + p0 + p1 divides bracket (5, 6, 11) and has signs 1, -1
+485 ok: p0^3 + 3*p0^2*p1 - 2*p0^2 - 3*p0*p1 + p0 + p1 divides bracket (2, 9, 11) and has signs 1, -1
+486 ok: p0^3 + 3*p0^2*p1 - 2*p0^2 - 3*p0*p1 + p0 + p1 divides bracket (0, 10, 11) and has signs 1, -1
+487 ok: p0^3 + 3*p0^2*p1 - 2*p0^2 - 3*p0*p1 + p0 + p1 divides bracket (2, 8, 11) and has signs 1, -1
+488 ok: p0^3 + 3*p0^2*p1 - 2*p0^2 - 3*p0*p1 + p0 + p1 divides bracket (7, 9, 11) and has signs 1, -1
+489 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (5, 8, 11) and has signs 1, -1
+490 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (4, 9, 11) and has signs 1, -1
+491 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (1, 10, 11) and has signs 1, -1
+492 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (3, 5, 11) and has signs 1, -1
+493 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (2, 9, 11) and has signs 1, -1
+494 ok: p0 + p1^2 - 1 divides bracket (9, 10, 11) and has signs 1, -1
+495 ok: p0 + p1^2 - 1 divides bracket (6, 8, 11) and has signs 1, -1
+496 ok: p0 + p1^2 - 1 divides bracket (4, 5, 11) and has signs 1, -1
+497 ok: p0 + p1^2 - 1 divides bracket (5, 6, 11) and has signs 1, -1
+498 ok: p0 + p1^2 - 1 divides bracket (2, 8, 11) and has signs 1, -1
+499 ok: p0^2 - p0 - p1 divides bracket (7, 10, 11) and has signs 1, -1
+500 ok: p0^2 - p0 - p1 divides bracket (5, 6, 11) and has signs 1, -1
+501 ok: p0^2 - p0 - p1 divides bracket (4, 9, 11) and has signs 1, -1
+502 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (3, 10, 11) and has signs 1, -1
+503 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (5, 6, 11) and has signs 1, -1
+504 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (4, 8, 11) and has signs 1, -1
+505 ok: p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (9, 10, 11) and has signs 1, -1
+506 ok: p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (6, 7, 11) and has signs 1, -1
+507 ok: p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (4, 5, 11) and has signs 1, -1
+508 ok: p0^2*p1 - p0^2 - p0*p1^2 - p0*p1 + p0 + p1 divides bracket (2, 10, 11) and has signs 1, -1
+509 ok: p0^2*p1 - p0^2 - p0*p1^2 - p0*p1 + p0 + p1 divides bracket (4, 9, 11) and has signs 1, -1
+510 ok: p0^2*p1 - p0^2 - p0*p1^2 - p0*p1 + p0 + p1 divides bracket (3, 5, 11) and has signs 1, -1
+511 ok: p0^2*p1 - p0^2 - p0*p1^2 - p0*p1 + p0 + p1 divides bracket (4, 6, 11) and has signs 1, -1
+512 ok: p0^2*p1 - p0^2 - p0*p1^2 - p0*p1 + p0 + p1 divides bracket (3, 9, 11) and has signs 1, -1
+513 ok: p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (3, 5, 11) and has signs 1, -1
+514 ok: p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (4, 6, 11) and has signs 1, -1
+515 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (5, 7, 11) and has signs 1, -1
+516 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (2, 9, 11) and has signs 1, -1
+517 ok: p0^2 - p0 - p1 divides bracket (4, 6, 11) and has signs 1, -1
+518 ok: p0^2 - p0 - p1 divides bracket (2, 8, 11) and has signs 1, -1
+519 ok: p0*p1 - 1 divides bracket (0, 7, 11) and has signs 1, -1
+520 ok: p0^2*p1 - p0 - p1 divides bracket (3, 5, 11) and has signs 1, -1
+521 ok: p0^2*p1 - p0 - p1 divides bracket (0, 9, 11) and has signs 1, -1
+522 ok: p0^2*p1^2 - p0^2*p1 - p0 - p1 divides bracket (8, 10, 11) and has signs 1, -1
+523 ok: p0^2*p1^2 - p0^2*p1 - p0 - p1 divides bracket (6, 9, 11) and has signs 1, -1
+524 ok: p0^2*p1^2 - p0^2*p1 - p0 - p1 divides bracket (4, 5, 11) and has signs 1, -1
+525 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (6, 8, 11) and has signs 1, -1
+526 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (1, 3, 11) and has signs 1, -1
+527 ok: p0^2*p1^2 - p0^2*p1 - p0 - p1 divides bracket (5, 6, 11) and has signs 1, -1
+528 ok: p0^2*p1^2 - p0^2*p1 - p0 - p1 divides bracket (1, 9, 11) and has signs 1, -1
+529 ok: p0^2*p1^2 - 2*p0^2*p1 + p0^2 + p0*p1 - p0 - p1 divides bracket (2, 4, 11) and has signs 1, -1
+530 ok: p0^2*p1^2 - 2*p0^2*p1 + p0^2 + p0*p1 - p0 - p1 divides bracket (6, 9, 11) and has signs 1, -1
+531 ok: p0^2*p1^2 - p0^2*p1 + p0^2 + p0*p1 - p0 - p1 divides bracket (4, 9, 11) and has signs 1, -1
+532 ok: p0^2*p1^2 - p0^2*p1 + p0^2 + p0*p1 - p0 - p1 divides bracket (7, 10, 11) and has signs 1, -1
+533 ok: p0^2*p1^2 - p0^2*p1 + p0^2 + p0*p1 - p0 - p1 divides bracket (5, 6, 11) and has signs 1, -1
+534 ok: p0^2*p1^2 - p0^2*p1 + p0^2 + p0*p1 - p0 - p1 divides bracket (5, 9, 11) and has signs 1, -1
+535 ok: p0^2*p1^2 - p0^2*p1 + p0^2 + p0*p1 - p0 - p1 divides bracket (4, 8, 11) and has signs 1, -1
+536 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (5, 7, 11) and has signs 1, -1
+537 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (4, 6, 11) and has signs 1, -1
+538 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (3, 10, 11) and has signs 1, -1
+539 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (7, 9, 11) and has signs 1, -1
+540 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (4, 5, 11) and has signs 1, -1
+541 ok: p0*p1 - 2*p0 - p1 divides bracket (7, 9, 11) and has signs 1, -1
+542 ok: p0*p1 - 2*p0 - p1 divides bracket (4, 8, 11) and has signs 1, -1
+543 ok: p0^2 - p0 - p1 divides bracket (6, 8, 11) and has signs 1, -1
+verified 68 of 68
+544 ok: p0^2 - p0 - p1 divides bracket (5, 9, 11) and has signs 1, -1
+545 ok: p0^2 - p0 - p1 divides bracket (2, 10, 11) and has signs 1, -1
+546 ok: p0^2 - p0 - p1 divides bracket (6, 8, 11) and has signs 1, -1
+547 ok: p0^2 - p0 - p1 divides bracket (1, 5, 11) and has signs 1, -1
+548 ok: p0^2 - p0 - p1 divides bracket (5, 7, 11) and has signs 1, -1
+549 ok: p0^2 - p0 - p1 divides bracket (3, 9, 11) and has signs 1, -1
+550 ok: p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (4, 8, 11) and has signs 1, -1
+551 ok: p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (1, 2, 11) and has signs 1, -1
+552 ok: p0 + p1^2 - 1 divides bracket (6, 7, 11) and has signs 1, -1
+553 ok: p0 + p1^2 - 1 divides bracket (1, 5, 11) and has signs 1, -1
+554 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (5, 7, 11) and has signs 1, -1
+555 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (2, 8, 11) and has signs 1, -1
+556 ok: p0 + p1^2 + p1 divides bracket (7, 10, 11) and has signs 1, -1
+557 ok: p0 + p1^2 + p1 divides bracket (4, 8, 11) and has signs 1, -1
+558 ok: p0 + p1^2 + p1 divides bracket (2, 9, 11) and has signs 1, -1
+559 ok: p0 + p1^2 + p1 divides bracket (2, 8, 11) and has signs 1, -1
+560 ok: p0 + p1^2 + p1 divides bracket (0, 9, 11) and has signs 1, -1
+561 ok: 2*p0*p1 - p0 - p1 divides bracket (2, 3, 11) and has signs 1, -1
+562 ok: 2*p0*p1 - p0 - p1 divides bracket (0, 10, 11) and has signs 1, -1
+563 ok: 2*p0*p1 - p0 - p1 divides bracket (5, 9, 11) and has signs 1, -1
+564 ok: p0^2*p1^2 - 2*p0^2*p1 + p0^2 + p0*p1^3 - 2*p0*p1^2 + 3*p0*p1 - p0 + p1^2 - p1 divides bracket (5, 6, 11) and has signs 1, -1
+565 ok: p0^2*p1^2 - 2*p0^2*p1 + p0^2 + p0*p1^3 - 2*p0*p1^2 + 3*p0*p1 - p0 + p1^2 - p1 divides bracket (8, 10, 11) and has signs 1, -1
+566 ok: p0^2*p1^2 - 2*p0^2*p1 + p0^2 + p0*p1^3 - 2*p0*p1^2 + 3*p0*p1 - p0 + p1^2 - p1 divides bracket (7, 9, 11) and has signs 1, -1
+567 ok: 2*p0*p1 - p0 - p1 divides bracket (2, 9, 11) and has signs -1, 1
+568 ok: 2*p0*p1 - p0 - p1 divides bracket (1, 5, 11) and has signs -1, 1
+569 ok: p0^2*p1^2 - 2*p0^2*p1 + p0^2 + p0*p1^3 - 2*p0*p1^2 + 3*p0*p1 - p0 + p1^2 - p1 divides bracket (5, 7, 11) and has signs 1, -1
+570 ok: p0^2*p1^2 - 2*p0^2*p1 + p0^2 + p0*p1^3 - 2*p0*p1^2 + 3*p0*p1 - p0 + p1^2 - p1 divides bracket (1, 9, 11) and has signs 1, -1
+571 ok: p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (6, 8, 11) and has signs 1, -1
+572 ok: p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (1, 5, 11) and has signs 1, -1
+573 ok: p0^2 - p0 - p1 divides bracket (6, 7, 11) and has signs 1, -1
+574 ok: p0^2 - p0 - p1 divides bracket (4, 10, 11) and has signs 1, -1
+575 ok: p0^2 - p0 - p1 divides bracket (2, 9, 11) and has signs 1, -1
+576 ok: p0^2 + 2*p0*p1 - p0 - p1 divides bracket (6, 7, 11) and has signs 1, -1
+577 ok: p0^2 + 2*p0*p1 - p0 - p1 divides bracket (3, 5, 11) and has signs 1, -1
+578 ok: p0*p1^2 - p0*p1 + p0 + p1 divides bracket (4, 6, 11) and has signs 1, -1
+579 ok: p0*p1^2 - p0*p1 + p0 + p1 divides bracket (0, 2, 11) and has signs 1, -1
+580 ok: p0*p1^2 - p0*p1 + p0 - p1^2 + p1 divides bracket (8, 10, 11) and has signs 1, -1
+581 ok: p0*p1^2 - p0*p1 + p0 - p1^2 + p1 divides bracket (7, 9, 11) and has signs 1, -1
+582 ok: p0*p1^2 - p0*p1 + p0 - p1^2 + p1 divides bracket (2, 3, 11) and has signs 1, -1
+583 ok: p0*p1^2 - p0*p1 + p0 - p1^2 + p1 divides bracket (1, 5, 11) and has signs 1, -1
+584 ok: p0*p1^2 - p0*p1 + p0 - p1^2 + p1 divides bracket (3, 9, 11) and has signs 1, -1
+585 ok: p0^2 - p0 - p1 divides bracket (6, 7, 11) and has signs 1, -1
+586 ok: p0^2 - p0 - p1 divides bracket (0, 1, 11) and has signs 1, -1
+587 ok: 2*p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 - p1^2 + p1 divides bracket (8, 10, 11) and has signs 1, -1
+588 ok: 2*p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 - p1^2 + p1 divides bracket (5, 7, 11) and has signs 1, -1
+589 ok: 2*p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 - p1^2 + p1 divides bracket (4, 6, 11) and has signs 1, -1
+590 ok: p0^2 - p0 - p1 divides bracket (2, 3, 11) and has signs 1, -1
+591 ok: p0^2 - p0 - p1 divides bracket (0, 9, 11) and has signs 1, -1
+592 ok: 2*p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 - p1^2 + p1 divides bracket (5, 6, 11) and has signs 1, -1
+593 ok: 2*p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 - p1^2 + p1 divides bracket (2, 9, 11) and has signs 1, -1
+594 ok: p0^2*p1 - p0^2 - 2*p0*p1 + 2*p0 + p1 divides bracket (2, 8, 11) and has signs 1, -1
+595 ok: p0^2*p1 - p0^2 - 2*p0*p1 + 2*p0 + p1 divides bracket (0, 1, 11) and has signs 1, -1
+596 ok: p0^2*p1 - p0^2 + p0*p1^2 - p0*p1 + p0 - p1^2 + p1 divides bracket (4, 10, 11) and has signs 1, -1
+597 ok: p0^2*p1 - p0^2 + p0*p1^2 - p0*p1 + p0 - p1^2 + p1 divides bracket (3, 9, 11) and has signs 1, -1
+598 ok: p0^2*p1 - p0^2 + p0*p1^2 - p0*p1 + p0 - p1^2 + p1 divides bracket (2, 8, 11) and has signs 1, -1
+599 ok: p0^2*p1 - p0^2 + p0*p1^2 - p0*p1 + p0 - p1^2 + p1 divides bracket (1, 8, 11) and has signs 1, -1
+600 ok: p0^2*p1 - p0^2 + p0*p1^2 - p0*p1 + p0 - p1^2 + p1 divides bracket (3, 10, 11) and has signs 1, -1
+601 ok: p0^2*p1 - p0^2 + p0*p1^2 - p0*p1 + p0 - p1^2 + p1 divides bracket (2, 9, 11) and has signs 1, -1
+602 ok: p0^2*p1 - p0^2 + p0*p1^2 - p0*p1 + p0 - p1^2 + p1 divides bracket (0, 2, 11) and has signs 1, -1
+603 ok: p0^2*p1 - p0^2 + p0*p1^2 - p0*p1 + p0 - p1^2 + p1 divides bracket (8, 9, 11) and has signs -1, 1
+604 ok: p0^2*p1 - p0^2 + p0*p1^2 - p0*p1 + p0 - p1^2 + p1 divides bracket (8, 9, 11) and has signs 1, -1
+605 ok: p0^2*p1 - p0^2 + p0*p1^2 - p0*p1 + p0 - p1^2 + p1 divides bracket (0, 2, 11) and has signs 1, -1
+606 ok: 2*p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 - p1^2 + p1 divides bracket (8, 9, 11) and has signs 1, -1
+607 ok: 2*p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 - p1^2 + p1 divides bracket (6, 10, 11) and has signs 1, -1
+608 ok: 2*p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 - p1^2 + p1 divides bracket (3, 4, 11) and has signs 1, -1
+609 ok: 2*p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 - p1^2 + p1 divides bracket (3, 5, 11) and has signs 1, -1
+610 ok: 2*p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 - p1^2 + p1 divides bracket (2, 9, 11) and has signs 1, -1
+611 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (3, 4, 11) and has signs 1, -1
+verified 68 of 68
+612 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (2, 8, 11) and has signs 1, -1
+613 ok: 2*p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 - p1^2 + p1 divides bracket (6, 8, 11) and has signs 1, -1
+614 ok: 2*p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 - p1^2 + p1 divides bracket (4, 5, 11) and has signs 1, -1
+615 ok: p0*p1 - p0 - 2*p1 divides bracket (3, 9, 11) and has signs 1, -1
+616 ok: p0*p1 - p0 - 2*p1 divides bracket (2, 10, 11) and has signs 1, -1
+617 ok: p0*p1 - p0 - 2*p1 divides bracket (1, 8, 11) and has signs 1, -1
+618 ok: p0*p1 - p0 - 2*p1 divides bracket (4, 5, 11) and has signs 1, -1
+619 ok: p0*p1 - p0 - 2*p1 divides bracket (0, 9, 11) and has signs 1, -1
+620 ok: p0 - p1 - 1 divides bracket (2, 8, 11) and has signs 1, -1
+621 ok: p0 - p1 - 1 divides bracket (0, 3, 11) and has signs 1, -1
+622 ok: p0*p1 + p0 + p1 divides bracket (0, 2, 11) and has signs 1, -1
+623 ok: p0*p1 + p0 + p1 divides bracket (4, 6, 11) and has signs 1, -1
+624 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (6, 8, 11) and has signs 1, -1
+625 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (1, 5, 11) and has signs 1, -1
+626 ok: p0^2*p1 - p0^2 - 2*p0*p1 + 2*p0 + p1 divides bracket (2, 9, 11) and has signs 1, -1
+627 ok: p0^2*p1 - p0^2 - 2*p0*p1 + 2*p0 + p1 divides bracket (8, 10, 11) and has signs 1, -1
+628 ok: p0^2*p1 - p0^2 - 2*p0*p1 + 2*p0 + p1 divides bracket (4, 6, 11) and has signs 1, -1
+629 ok: p0^2*p1 - p0^2 - 2*p0*p1 + 2*p0 + p1 divides bracket (3, 9, 11) and has signs 1, -1
+630 ok: p0^2*p1 - p0^2 - 2*p0*p1 + 2*p0 + p1 divides bracket (1, 5, 11) and has signs 1, -1
+631 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (5, 7, 11) and has signs 1, -1
+632 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (2, 8, 11) and has signs 1, -1
+633 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (5, 6, 11) and has signs 1, -1
+634 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (6, 8, 11) and has signs 1, -1
+635 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (5, 9, 11) and has signs 1, -1
+636 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (1, 3, 11) and has signs 1, -1
+637 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (3, 10, 11) and has signs 1, -1
+638 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (3, 9, 11) and has signs 1, -1
+639 ok: p0^2*p1 - p0^2 + p0*p1^2 - 3*p0*p1 + 2*p0 + 2*p1 - 1 divides bracket (6, 8, 11) and has signs 1, -1
+640 ok: p0^2*p1 - p0^2 - 2*p0*p1 + 2*p0 + p1^2 + p1 - 1 divides bracket (6, 7, 11) and has signs 1, -1
+641 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (5, 7, 11) and has signs 1, -1
+642 ok: p0*p1 - 1 divides bracket (6, 10, 11) and has signs 1, -1
+643 ok: p0*p1 - 1 divides bracket (4, 9, 11) and has signs 1, -1
+644 ok: p0*p1 - 1 divides bracket (1, 5, 11) and has signs 1, -1
+645 ok: p0*p1 - 1 divides bracket (5, 9, 11) and has signs 1, -1
+646 ok: p0*p1 - 1 divides bracket (0, 7, 11) and has signs 1, -1
+647 ok: p0 + 1 divides bracket (2, 4, 11) and has signs 1, -1
+648 ok: p0 + 1 divides bracket (1, 8, 11) and has signs 1, -1
+649 ok: p0*p1 + p0 + p1^2 divides bracket (6, 7, 11) and has signs 1, -1
+650 ok: p0*p1 + p0 + p1^2 divides bracket (4, 10, 11) and has signs 1, -1
+651 ok: p0*p1 + p0 + p1^2 divides bracket (2, 9, 11) and has signs 1, -1
+652 ok: p0*p1 + p0 + p1^2 divides bracket (1, 8, 11) and has signs 1, -1
+653 ok: p0*p1 + p0 + p1^2 divides bracket (0, 9, 11) and has signs 1, -1
+654 ok: p0*p1 - p1 + 1 divides bracket (3, 5, 11) and has signs 1, -1
+655 ok: p0*p1 - p1 + 1 divides bracket (0, 1, 11) and has signs 1, -1
+656 ok: p0*p1 - p0 - 1 divides bracket (7, 9, 11) and has signs 1, -1
+657 ok: p0*p1 - p0 - 1 divides bracket (5, 6, 11) and has signs 1, -1
+658 ok: p0*p1 - p0 - 1 divides bracket (2, 10, 11) and has signs 1, -1
+659 ok: p0*p1 - p0 - 1 divides bracket (3, 5, 11) and has signs 1, -1
+660 ok: p0*p1 - p0 - 1 divides bracket (1, 8, 11) and has signs 1, -1
+661 ok: p0^2 - p0 - p1 + 1 divides bracket (6, 7, 11) and has signs 1, -1
+662 ok: p0^2*p1 - p0^2 - 2*p0*p1 + p0 + 2*p1 divides bracket (1, 8, 11) and has signs 1, -1
+663 ok: p0^2*p1 - p0^2 - p0*p1 + p1 divides bracket (2, 8, 11) and has signs 1, -1
+664 ok: p0^2*p1 - p0^2 - p0*p1 + p1 divides bracket (1, 3, 11) and has signs 1, -1
+665 ok: p0*p1 - p0 - 1 divides bracket (3, 8, 11) and has signs 1, -1
+666 ok: p0*p1 - p0 - 1 divides bracket (0, 2, 11) and has signs 1, -1
+667 ok: p0^2 - p0 - p1 divides bracket (2, 10, 11) and has signs 1, -1
+668 ok: p0^2 - p0 - p1 divides bracket (7, 9, 11) and has signs 1, -1
+669 ok: p0^2 - p0 - p1 divides bracket (5, 6, 11) and has signs 1, -1
+670 ok: p0^2 - p0 - p1 divides bracket (6, 9, 11) and has signs 1, -1
+671 ok: p0^3 + p0^2*p1 - 3*p0^2 - p0*p1 + 3*p0 + p1 - 1 divides bracket (4, 9, 11) and has signs 1, -1
+672 ok: p0^2 - p0 - p1 divides bracket (3, 5, 11) and has signs 1, -1
+673 ok: p0^3 + p0^2*p1 - 3*p0^2 - p0*p1 + 3*p0 + p1 - 1 divides bracket (6, 7, 11) and has signs 1, -1
+674 ok: p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (1, 3, 11) and has signs 1, -1
+675 ok: p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (0, 8, 11) and has signs 1, -1
+676 ok: 2*p0*p1 - p0 + p1^2 - 2*p1 divides bracket (4, 5, 11) and has signs 1, -1
+677 ok: 2*p0*p1 - p0 + p1^2 - 2*p1 divides bracket (8, 10, 11) and has signs 1, -1
+678 ok: 2*p0*p1 - p0 + p1^2 - 2*p1 divides bracket (6, 7, 11) and has signs -1, 1
+679 ok: 2*p0*p1 - p0 + p1^2 - 2*p1 divides bracket (4, 6, 11) and has signs -1, 1
+verified 68 of 68
+680 ok: 2*p0*p1 - p0 + p1^2 - 2*p1 divides bracket (3, 9, 11) and has signs -1, 1
+681 ok: p0^2*p1^2 + p0*p1^2 - 3*p0*p1 + p0 - p1^2 + p1 divides bracket (2, 9, 11) and has signs 1, -1
+682 ok: p0^2*p1^2 + p0*p1^2 - 3*p0*p1 + p0 - p1^2 + p1 divides bracket (6, 7, 11) and has signs 1, -1
+683 ok: p0^2*p1^2 + p0*p1^2 - 3*p0*p1 + p0 - p1^2 + p1 divides bracket (3, 10, 11) and has signs -1, 1
+684 ok: p0^2*p1^2 + p0*p1^2 - 3*p0*p1 + p0 - p1^2 + p1 divides bracket (0, 2, 11) and has signs 1, -1
+685 ok: p0^2*p1^2 + p0*p1^2 - 3*p0*p1 + p0 - p1^2 + p1 divides bracket (6, 9, 11) and has signs -1, 1
+686 ok: 2*p0*p1 - p0 + p1^2 - 2*p1 divides bracket (5, 7, 11) and has signs 1, -1
+687 ok: 2*p0*p1 - p0 + p1^2 - 2*p1 divides bracket (4, 6, 11) and has signs 1, -1
+688 ok: p0 + p1 - 2 divides bracket (5, 9, 11) and has signs 1, -1
+689 ok: p0 + p1 - 2 divides bracket (4, 6, 11) and has signs 1, -1
+690 ok: p0 + p1 - 2 divides bracket (0, 10, 11) and has signs 1, -1
+691 ok: p0 + p1 - 2 divides bracket (4, 9, 11) and has signs 1, -1
+692 ok: p0 + p1 - 2 divides bracket (2, 8, 11) and has signs 1, -1
+693 ok: p0^2*p1 - p0^2 - 2*p0*p1 + p1 divides bracket (7, 8, 11) and has signs 1, -1
+694 ok: p0^2*p1 - p0^2 - 2*p0*p1 + p1 divides bracket (4, 5, 11) and has signs 1, -1
+695 ok: p0 + p1 - 2 divides bracket (6, 8, 11) and has signs 1, -1
+696 ok: p0 + p1 - 2 divides bracket (5, 10, 11) and has signs 1, -1
+697 ok: p0 + p1 - 2 divides bracket (4, 9, 11) and has signs 1, -1
+698 ok: p0 - p1 divides bracket (1, 9, 11) and has signs 1, -1
+699 ok: 2*p0*p1 - p0 + p1^2 - p1 divides bracket (4, 5, 11) and has signs 1, -1
+700 ok: 2*p0*p1 - p0 + p1^2 - p1 divides bracket (1, 9, 11) and has signs 1, -1
+701 ok: p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (7, 8, 11) and has signs 1, -1
+702 ok: p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (5, 9, 11) and has signs 1, -1
+703 ok: p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (3, 10, 11) and has signs 1, -1
+704 ok: p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (6, 9, 11) and has signs 1, -1
+705 ok: p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (5, 7, 11) and has signs 1, -1
+706 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (4, 10, 11) and has signs 1, -1
+707 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (6, 9, 11) and has signs 1, -1
+708 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (5, 7, 11) and has signs 1, -1
+709 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (7, 8, 11) and has signs 1, -1
+710 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (3, 5, 11) and has signs 1, -1
+711 ok: p0^2 - p0*p1^2 + 2*p0*p1 - p0 + p1^2 - p1 divides bracket (6, 9, 11) and has signs 1, -1
+712 ok: p0^2 - p0*p1^2 + 2*p0*p1 - p0 + p1^2 - p1 divides bracket (5, 10, 11) and has signs 1, -1
+713 ok: p0^2 - p0*p1^2 + 2*p0*p1 - p0 + p1^2 - p1 divides bracket (1, 8, 11) and has signs 1, -1
+714 ok: p0^2 - p0*p1^2 + 2*p0*p1 - p0 + p1^2 - p1 divides bracket (1, 9, 11) and has signs 1, -1
+715 ok: p0^2 - p0*p1^2 + 2*p0*p1 - p0 + p1^2 - p1 divides bracket (0, 7, 11) and has signs 1, -1
+716 ok: p0 + 2*p1 - 1 divides bracket (3, 4, 11) and has signs 1, -1
+717 ok: p0 + 2*p1 - 1 divides bracket (6, 9, 11) and has signs 1, -1
+718 ok: p0 + 2*p1 - 1 divides bracket (5, 10, 11) and has signs 1, -1
+719 ok: p0 + 2*p1 - 1 divides bracket (7, 8, 11) and has signs 1, -1
+720 ok: p0 + 2*p1 - 1 divides bracket (1, 9, 11) and has signs 1, -1
+721 ok: p0^2 - p0*p1^2 + 2*p0*p1 - p0 + p1^2 - p1 divides bracket (5, 6, 11) and has signs 1, -1
+722 ok: p0^2 - p0*p1^2 + 2*p0*p1 - p0 + p1^2 - p1 divides bracket (2, 3, 11) and has signs 1, -1
+723 ok: p0^2 + 2*p0*p1 - 2*p0 - p1 divides bracket (5, 7, 11) and has signs 1, -1
+724 ok: p0^2 + 2*p0*p1 - 2*p0 - p1 divides bracket (4, 9, 11) and has signs 1, -1
+725 ok: p0^2 + 2*p0*p1 - 2*p0 - p1 divides bracket (1, 10, 11) and has signs 1, -1
+726 ok: p0^2 + 2*p0*p1 - 2*p0 - p1 divides bracket (2, 4, 11) and has signs 1, -1
+727 ok: p0^2 + 2*p0*p1 - 2*p0 - p1 divides bracket (5, 9, 11) and has signs 1, -1
+728 ok: p0*p1 - p0 + p1^2 - 2*p1 divides bracket (4, 5, 11) and has signs 1, -1
+729 ok: p0*p1 - p0 + p1^2 - 2*p1 divides bracket (0, 8, 11) and has signs 1, -1
+730 ok: p0*p1 - p0 + p1^2 - p1 + 1 divides bracket (6, 9, 11) and has signs 1, -1
+731 ok: p0*p1 - p0 + p1^2 - p1 + 1 divides bracket (5, 7, 11) and has signs 1, -1
+732 ok: p0*p1 - p0 + p1^2 - p1 + 1 divides bracket (2, 10, 11) and has signs 1, -1
+733 ok: p0*p1 - p0 + p1^2 - p1 + 1 divides bracket (7, 8, 11) and has signs 1, -1
+734 ok: p0*p1 - p0 + p1^2 - p1 + 1 divides bracket (3, 5, 11) and has signs 1, -1
+735 ok: p0^2 + 3*p0*p1 - p0 + p1^2 - p1 divides bracket (0, 8, 11) and has signs 1, -1
+736 ok: p0^2 + 3*p0*p1 - p0 + p1^2 - p1 divides bracket (1, 2, 11) and has signs 1, -1
+737 ok: p0*p1^2 + p0*p1 - p0 - p1^2 - p1 divides bracket (5, 10, 11) and has signs 1, -1
+738 ok: p0*p1^2 + p0*p1 - p0 - p1^2 - p1 divides bracket (2, 3, 11) and has signs 1, -1
+739 ok: p0*p1^2 + p0*p1 - p0 - p1^2 - p1 divides bracket (0, 9, 11) and has signs 1, -1
+740 ok: p0^3 + p0^2*p1 - p0^2 - 2*p0*p1 + p0 + p1 divides bracket (4, 6, 11) and has signs -1, 1
+741 ok: p0^3 + p0^2*p1 - p0^2 - 2*p0*p1 + p0 + p1 divides bracket (8, 10, 11) and has signs -1, 1
+742 ok: p0^3 + p0^2*p1 - p0^2 - 2*p0*p1 + p0 + p1 divides bracket (5, 7, 11) and has signs 1, -1
+743 ok: p0*p1^2 + p0*p1 - p0 - p1^2 - p1 divides bracket (3, 9, 11) and has signs 1, -1
+744 ok: p0^2 + p0*p1 - 2*p0 - p1 divides bracket (7, 8, 11) and has signs 1, -1
+745 ok: p0^2 + p0*p1 - 2*p0 - p1 divides bracket (6, 9, 11) and has signs 1, -1
+746 ok: p0^2 + p0*p1 - 2*p0 - p1 divides bracket (5, 10, 11) and has signs 1, -1
+747 ok: p0^3 + p0^2*p1 - p0^2 - 2*p0*p1 + p0 + p1 divides bracket (3, 9, 11) and has signs 1, -1
+verified 68 of 68
+748 ok: p0^3 + p0^2*p1 - p0^2 - 2*p0*p1 + p0 + p1 divides bracket (0, 7, 11) and has signs -1, 1
+749 ok: p0^2 + p0*p1 - 2*p0 - p1 divides bracket (7, 9, 11) and has signs 1, -1
+750 ok: p0^2 + p0*p1 - 2*p0 - p1 divides bracket (1, 8, 11) and has signs 1, -1
+751 ok: 2*p0*p1 - p0 - p1 divides bracket (6, 7, 11) and has signs 1, -1
+752 ok: 2*p0*p1 - p0 - p1 divides bracket (1, 5, 11) and has signs 1, -1
+753 ok: p0*p1 + p0 + p1^2 divides bracket (4, 5, 11) and has signs 1, -1
+754 ok: p0*p1 + p0 + p1^2 divides bracket (0, 7, 11) and has signs 1, -1
+755 ok: p0^2*p1 - 2*p0^2 - 2*p0*p1 + p0 + p1 divides bracket (1, 9, 11) and has signs 1, -1
+756 ok: p0^2*p1 - 2*p0^2 - 2*p0*p1 + p0 + p1 divides bracket (0, 7, 11) and has signs 1, -1
+757 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (6, 7, 11) and has signs 1, -1
+758 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (2, 10, 11) and has signs 1, -1
+759 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (0, 9, 11) and has signs 1, -1
+760 ok: p0 + 2*p1 - 1 divides bracket (2, 8, 11) and has signs 1, -1
+761 ok: p0 + 2*p1 - 1 divides bracket (6, 7, 11) and has signs 1, -1
+762 ok: 2*p0^2*p1 - p0^2 + 2*p0*p1^2 - 4*p0*p1 + p0 - 2*p1^2 + p1 divides bracket (6, 9, 11) and has signs 1, -1
+763 ok: 2*p0^2*p1 - p0^2 + 2*p0*p1^2 - 4*p0*p1 + p0 - 2*p1^2 + p1 divides bracket (4, 5, 11) and has signs 1, -1
+764 ok: 2*p0^2*p1 - p0^2 + 2*p0*p1^2 - 4*p0*p1 + p0 - 2*p1^2 + p1 divides bracket (1, 10, 11) and has signs 1, -1
+765 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (6, 9, 11) and has signs 1, -1
+766 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (0, 1, 11) and has signs 1, -1
+767 ok: p0*p1 - p0 + p1^2 - p1 + 1 divides bracket (3, 5, 11) and has signs 1, -1
+768 ok: p0*p1 - p0 + p1^2 - p1 + 1 divides bracket (1, 8, 11) and has signs 1, -1
+769 ok: 2*p0^2*p1 - p0^2 + 2*p0*p1^2 - 4*p0*p1 + p0 - 2*p1^2 + p1 divides bracket (2, 8, 11) and has signs 1, -1
+770 ok: 2*p0^2*p1 - p0^2 + 2*p0*p1^2 - 4*p0*p1 + p0 - 2*p1^2 + p1 divides bracket (0, 9, 11) and has signs 1, -1
+771 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (3, 5, 11) and has signs 1, -1
+772 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (0, 8, 11) and has signs 1, -1
+773 ok: p0^3 + p0^2*p1 - p0^2 - 2*p0*p1 + p0 + p1 divides bracket (2, 8, 11) and has signs 1, -1
+774 ok: p0^3 + p0^2*p1 - p0^2 - 2*p0*p1 + p0 + p1 divides bracket (4, 5, 11) and has signs -1, 1
+775 ok: p0^2 + p0*p1 - p1 divides bracket (7, 10, 11) and has signs 1, -1
+776 ok: p0^2 + p0*p1 - p1 divides bracket (3, 5, 11) and has signs 1, -1
+777 ok: p0^2 + p0*p1 - p1 divides bracket (2, 9, 11) and has signs 1, -1
+778 ok: p0^2*p1 + p0*p1^2 - 2*p0*p1 + p0 - p1^2 + p1 divides bracket (5, 7, 11) and has signs 1, -1
+779 ok: p0^2*p1 + p0*p1^2 - 2*p0*p1 + p0 - p1^2 + p1 divides bracket (2, 3, 11) and has signs 1, -1
+780 ok: p0^2 + p0*p1 - p1 divides bracket (2, 8, 11) and has signs 1, -1
+781 ok: p0^2 + p0*p1 - p1 divides bracket (0, 9, 11) and has signs 1, -1
+782 ok: p0^2 - p0*p1 - p0 + p1 + 1 divides bracket (0, 1, 11) and has signs 1, -1
+783 ok: p0*p1 - p1 - 1 divides bracket (3, 4, 11) and has signs 1, -1
+784 ok: p0^2 + p0*p1 - p0 + 1 divides bracket (0, 3, 11) and has signs 1, -1
+785 ok: 2*p0*p1 - p0 - p1 divides bracket (1, 8, 11) and has signs 1, -1
+786 ok: 2*p0*p1 - p0 - p1 divides bracket (0, 3, 11) and has signs 1, -1
+787 ok: 2*p0^2*p1 - p0^2 - 2*p0*p1 + p0 + p1 divides bracket (1, 2, 11) and has signs 1, -1
+788 ok: 2*p0^2*p1 - p0^2 - 2*p0*p1 + p0 + p1 divides bracket (0, 7, 11) and has signs 1, -1
+789 ok: p0^2 + p1 divides bracket (3, 4, 11) and has signs 1, -1
+790 ok: p0^2 + p1 divides bracket (6, 7, 11) and has signs 1, -1
+791 ok: p0^2 + p1 divides bracket (0, 2, 11) and has signs 1, -1
+792 ok: p0^2 + p1 divides bracket (5, 6, 11) and has signs 1, -1
+793 ok: p0*p1^2 - p0 - p1 divides bracket (6, 9, 11) and has signs 1, -1
+794 ok: p0*p1^2 - p0 - p1 divides bracket (2, 8, 11) and has signs 1, -1
+795 ok: p0*p1^2 - p0 - p1 divides bracket (1, 10, 11) and has signs 1, -1
+796 ok: p0*p1^2 - p0 - p1 divides bracket (4, 9, 11) and has signs 1, -1
+797 ok: p0*p1^2 - p0 - p1 divides bracket (0, 7, 11) and has signs 1, -1
+798 ok: 2*p0*p1 - p0 + p1^2 - p1 divides bracket (0, 10, 11) and has signs 1, -1
+799 ok: 2*p0*p1 - p0 + p1^2 - p1 divides bracket (2, 9, 11) and has signs 1, -1
+800 ok: 2*p0*p1 - p0 + p1^2 - p1 divides bracket (5, 7, 11) and has signs 1, -1
+801 ok: 2*p0*p1 - p0 + p1^2 - p1 divides bracket (4, 9, 11) and has signs 1, -1
+802 ok: 2*p0*p1 - p0 + p1^2 - p1 divides bracket (2, 3, 11) and has signs 1, -1
+803 ok: p0*p1 - p0 + 1 divides bracket (7, 8, 11) and has signs 1, -1
+804 ok: p0*p1 - p0 + 1 divides bracket (6, 7, 11) and has signs 1, -1
+805 ok: p0*p1 - p0 + 1 divides bracket (4, 9, 11) and has signs 1, -1
+806 ok: p0*p1 - p0 + 1 divides bracket (2, 10, 11) and has signs 1, -1
+807 ok: p0*p1 - p0 + 1 divides bracket (3, 4, 11) and has signs 1, -1
+808 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (7, 8, 11) and has signs -1, 1
+809 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (6, 9, 11) and has signs 1, -1
+810 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (5, 10, 11) and has signs -1, 1
+811 ok: p0^2 - p0 - p1 divides bracket (6, 7, 11) and has signs 1, -1
+812 ok: p0^2 - p0 - p1 divides bracket (4, 5, 11) and has signs 1, -1
+813 ok: p0*p1 - p0 + 1 divides bracket (3, 9, 11) and has signs 1, -1
+814 ok: p0*p1 - p0 + 1 divides bracket (0, 7, 11) and has signs 1, -1
+815 ok: p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 - p1^2 + 2*p1 divides bracket (2, 3, 11) and has signs 1, -1
+verified 68 of 68
+816 ok: p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 + p0 - p1^2 + 2*p1 divides bracket (5, 7, 11) and has signs 1, -1
+817 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (1, 9, 11) and has signs -1, 1
+818 ok: p0*p1 - p0 - 2*p1 + 1 divides bracket (6, 7, 11) and has signs 1, -1
+819 ok: p0*p1^2 - 2*p0*p1 + p0 - p1^2 divides bracket (4, 6, 11) and has signs 1, -1
+820 ok: p0*p1^2 - 2*p0*p1 + p0 - p1^2 divides bracket (0, 7, 11) and has signs 1, -1
+821 ok: p0*p1 - p0 + p1^2 - 2*p1 divides bracket (4, 6, 11) and has signs 1, -1
+822 ok: p0*p1 - p0 + p1^2 - 2*p1 divides bracket (2, 3, 11) and has signs 1, -1
+823 ok: p0*p1 - p0 + p1^2 - 2*p1 divides bracket (7, 10, 11) and has signs 1, -1
+824 ok: p0*p1 - p0 + p1^2 - 2*p1 divides bracket (3, 5, 11) and has signs 1, -1
+825 ok: p0*p1 - p0 + p1^2 - 2*p1 divides bracket (2, 8, 11) and has signs 1, -1
+826 ok: p0*p1 - p0 + p1^2 - 2*p1 divides bracket (5, 6, 11) and has signs 1, -1
+827 ok: p0*p1 - p0 + p1^2 - 2*p1 divides bracket (0, 9, 11) and has signs 1, -1
+828 ok: p0*p1 - p0 + p1^2 - 3*p1 + 1 divides bracket (3, 4, 11) and has signs 1, -1
+829 ok: p0*p1 - p0 + p1^2 - 3*p1 + 1 divides bracket (2, 8, 11) and has signs 1, -1
+830 ok: p0 + p1 - 1 divides bracket (3, 8, 11) and has signs 1, -1
+831 ok: p0 + p1 - 1 divides bracket (5, 10, 11) and has signs 1, -1
+832 ok: p0 + p1 - 1 divides bracket (4, 6, 11) and has signs 1, -1
+833 ok: p0 + p1 - 1 divides bracket (7, 9, 11) and has signs 1, -1
+834 ok: p0 + p1 - 1 divides bracket (1, 2, 11) and has signs 1, -1
+835 ok: p0*p1 - p0 + 1 divides bracket (0, 9, 11) and has signs 1, -1
+836 ok: p0*p1 - p0 + 1 divides bracket (1, 8, 11) and has signs 1, -1
+837 ok: p0*p1^2 - p0*p1 + p0 - p1^2 + p1 divides bracket (3, 5, 11) and has signs 1, -1
+838 ok: p0*p1^2 - p0*p1 + p0 - p1^2 + p1 divides bracket (1, 8, 11) and has signs 1, -1
+839 ok: 2*p0*p1 - p0 + p1^2 - 2*p1 divides bracket (4, 6, 11) and has signs 1, -1
+840 ok: 2*p0*p1 - p0 + p1^2 - 2*p1 divides bracket (2, 3, 11) and has signs 1, -1
+841 ok: 2*p0*p1 - p0 + p1^2 - 2*p1 divides bracket (3, 8, 11) and has signs 1, -1
+842 ok: 2*p0*p1 - p0 + p1^2 - 2*p1 divides bracket (7, 10, 11) and has signs 1, -1
+843 ok: 2*p0*p1 - p0 + p1^2 - 2*p1 divides bracket (6, 9, 11) and has signs 1, -1
+844 ok: 2*p0*p1 - p0 + p1^2 - 2*p1 divides bracket (6, 8, 11) and has signs 1, -1
+845 ok: 2*p0*p1 - p0 + p1^2 - 2*p1 divides bracket (2, 9, 11) and has signs 1, -1
+846 ok: p0^2*p1 - p0^2 + p0*p1^2 - 2*p0*p1 - p1^2 + p1 divides bracket (0, 3, 11) and has signs -1, 1
+847 ok: p0*p1 - p0 - 2*p1 divides bracket (0, 3, 11) and has signs 1, -1
+848 ok: p0^2 + 2*p0*p1 - p0 - p1 divides bracket (1, 10, 11) and has signs -1, 1
+849 ok: p0^2 + 2*p0*p1 - p0 - p1 divides bracket (4, 6, 11) and has signs 1, -1
+850 ok: p0^2 + 2*p0*p1 - p0 - p1 divides bracket (2, 8, 11) and has signs -1, 1
+851 ok: p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (4, 6, 11) and has signs 1, -1
+852 ok: p0*p1^2 - 2*p0*p1 + p0 + p1 divides bracket (3, 5, 11) and has signs 1, -1
+853 ok: p0^2 + 2*p0*p1 - p0 - p1 divides bracket (5, 6, 11) and has signs -1, 1
+854 ok: p0^2 + 2*p0*p1 - p0 - p1 divides bracket (0, 9, 11) and has signs -1, 1
+855 ok: 2*p0^2*p1^2 - 5*p0^2*p1 + 3*p0^2 - 3*p0*p1^2 + 3*p0*p1 + p1^2 divides bracket (5, 8, 11) and has signs 1, -1
+856 ok: 2*p0^2*p1^2 - 5*p0^2*p1 + 3*p0^2 - 3*p0*p1^2 + 3*p0*p1 + p1^2 divides bracket (0, 1, 11) and has signs 1, -1
+857 ok: p0^3*p1 - p0^3 + p0^2*p1^2 - 3*p0^2*p1 + p0^2 - 3*p0*p1^2 + 2*p0*p1 + p1^2 divides bracket (7, 9, 11) and has signs 1, -1
+858 ok: p0^3*p1 - p0^3 + p0^2*p1^2 - 3*p0^2*p1 + p0^2 - 3*p0*p1^2 + 2*p0*p1 + p1^2 divides bracket (5, 10, 11) and has signs 1, -1
+859 ok: p0^3*p1 - p0^3 + p0^2*p1^2 - 3*p0^2*p1 + p0^2 - 3*p0*p1^2 + 2*p0*p1 + p1^2 divides bracket (4, 6, 11) and has signs 1, -1
+860 ok: p0^3*p1 - p0^3 + p0^2*p1^2 - 3*p0^2*p1 + p0^2 - 3*p0*p1^2 + 2*p0*p1 + p1^2 divides bracket (6, 9, 11) and has signs 1, -1
+861 ok: p0^3*p1 - p0^3 + p0^2*p1^2 - 3*p0^2*p1 + p0^2 - 3*p0*p1^2 + 2*p0*p1 + p1^2 divides bracket (2, 8, 11) and has signs 1, -1
+862 ok: p0^2*p1 - p0^2 - p0*p1 + p0 + p1 divides bracket (6, 7, 11) and has signs 1, -1
+863 ok: p0^2*p1 - p0^2 - p0*p1 + p0 + p1 divides bracket (4, 6, 11) and has signs 1, -1
+864 ok: p0^2*p1 - p0^2 - p0*p1 + p0 + p1 divides bracket (1, 3, 11) and has signs 1, -1
+865 ok: p0^2*p1 - p0^2 - p0*p1 + p0 + p1 divides bracket (0, 1, 11) and has signs 1, -1
+866 ok: p0^2*p1 - p0^2 - p0*p1 + p1^2 divides bracket (5, 9, 11) and has signs 1, -1
+867 ok: p0^2*p1 - p0^2 - p0*p1 + p1^2 divides bracket (4, 10, 11) and has signs 1, -1
+868 ok: p0^2*p1 - p0^2 - p0*p1 + p1^2 divides bracket (2, 8, 11) and has signs 1, -1
+869 ok: p0^2*p1 - p0^2 - p0*p1 + p1^2 divides bracket (0, 9, 11) and has signs 1, -1
+870 ok: p0^2*p1 - p0^2 - p0*p1 + p1^2 divides bracket (1, 5, 11) and has signs 1, -1
+871 ok: p0^2*p1 - p0^2 + p0*p1 - p0 - p1 divides bracket (8, 10, 11) and has signs 1, -1
+872 ok: p0^2*p1 - p0^2 + p0*p1 - p0 - p1 divides bracket (6, 7, 11) and has signs 1, -1
+873 ok: p0^2*p1 - p0^2 + p0*p1 - p0 - p1 divides bracket (1, 9, 11) and has signs 1, -1
+874 ok: p0^2*p1 - p0^2 + p0*p1 - p0 - p1 divides bracket (0, 1, 11) and has signs 1, -1
+875 ok: p0^2*p1 - p0^2 + p0*p1^2 - p0*p1 - p1^2 divides bracket (5, 8, 11) and has signs 1, -1
+876 ok: p0^2*p1 - p0^2 + p0*p1^2 - p0*p1 - p1^2 divides bracket (0, 9, 11) and has signs 1, -1
+877 ok: p0^2 + 2*p0*p1 - p0 - p1 divides bracket (6, 8, 11) and has signs -1, 1
+878 ok: p0^2 + 2*p0*p1 - p0 - p1 divides bracket (1, 5, 11) and has signs -1, 1
+879 ok: p0^2 + 2*p0*p1 - p0 - p1 divides bracket (6, 8, 11) and has signs -1, 1
+880 ok: p0^2 + 2*p0*p1 - p0 - p1 divides bracket (1, 9, 11) and has signs -1, 1
+881 ok: p0^2*p1 - p0^2 + p0*p1^2 - p0*p1 - p1^2 divides bracket (3, 5, 11) and has signs 1, -1
+882 ok: p0^2*p1 - p0^2 + p0*p1^2 - p0*p1 - p1^2 divides bracket (2, 8, 11) and has signs 1, -1
+883 ok: p0^2*p1 - p0^2 + p1^2 divides bracket (4, 6, 11) and has signs 1, -1
+verified 68 of 68
+884 ok: p0^2*p1 - p0^2 + p1^2 divides bracket (2, 3, 11) and has signs 1, -1
+885 ok: p0*p1 - p1 - 1 divides bracket (4, 6, 11) and has signs 1, -1
+886 ok: p0*p1 - p1 - 1 divides bracket (1, 8, 11) and has signs 1, -1
+887 ok: p0*p1^2 + p0*p1 - p0 - p1 divides bracket (2, 4, 11) and has signs 1, -1
+888 ok: p0*p1^2 + p0*p1 - p0 - p1 divides bracket (1, 5, 11) and has signs 1, -1
+889 ok: p0*p1 - p0 - 1 divides bracket (7, 10, 11) and has signs 1, -1
+890 ok: p0*p1 - p0 - 1 divides bracket (5, 9, 11) and has signs 1, -1
+891 ok: p0*p1 - p0 - 1 divides bracket (8, 10, 11) and has signs 1, -1
+892 ok: p0*p1 - p0 - 1 divides bracket (3, 9, 11) and has signs 1, -1
+893 ok: p0*p1 - p0 - 1 divides bracket (2, 3, 11) and has signs 1, -1
+894 ok: p0*p1 - p0 - 1 divides bracket (2, 7, 11) and has signs 1, -1
+895 ok: p0*p1 - p0 - 1 divides bracket (2, 7, 11) and has signs 1, -1
+896 ok: p0*p1 - p0 - 1 divides bracket (6, 10, 11) and has signs 1, -1
+897 ok: p0*p1 - p0 - 1 divides bracket (3, 9, 11) and has signs 1, -1
+898 ok: p0*p1 - p0 - 1 divides bracket (6, 9, 11) and has signs 1, -1
+899 ok: p0*p1 - p0 - 1 divides bracket (1, 5, 11) and has signs 1, -1
+900 ok: p0*p1 - p0 - 1 divides bracket (1, 8, 11) and has signs 1, -1
+901 ok: p0*p1 - p0 - 1 divides bracket (6, 9, 11) and has signs 1, -1
+902 ok: p0*p1 - p0 - 1 divides bracket (5, 9, 11) and has signs 1, -1
+903 ok: p0*p1 - p0 - 1 divides bracket (1, 5, 11) and has signs 1, -1
+904 ok: p0*p1^3 + p0*p1^2 - p0 - p1^3 - p1^2 - p1 divides bracket (6, 9, 11) and has signs 1, -1
+905 ok: p0*p1^3 + p0*p1^2 - p0 - p1^3 - p1^2 - p1 divides bracket (4, 8, 11) and has signs 1, -1
+906 ok: p0*p1^3 + p0*p1^2 - p0 - p1^3 - p1^2 - p1 divides bracket (0, 10, 11) and has signs 1, -1
+907 ok: p0*p1^3 + p0*p1^2 - p0 - p1^3 - p1^2 - p1 divides bracket (7, 9, 11) and has signs 1, -1
+908 ok: p0*p1^3 + p0*p1^2 - p0 - p1^3 - p1^2 - p1 divides bracket (1, 5, 11) and has signs 1, -1
+909 ok: p0*p1 - p0 + 1 divides bracket (1, 8, 11) and has signs 1, -1
+910 ok: p0*p1 - p0 + 1 divides bracket (0, 3, 11) and has signs 1, -1
+911 ok: p0^2 + p0*p1^2 - p1^2 divides bracket (2, 7, 11) and has signs 1, -1
+912 ok: p0^2 + p0*p1^2 - p1^2 divides bracket (4, 6, 11) and has signs 1, -1
+913 ok: p0^2 + p0*p1^2 - p1^2 divides bracket (3, 10, 11) and has signs 1, -1
+914 ok: p0^2 + p0*p1^2 - p1^2 divides bracket (4, 9, 11) and has signs 1, -1
+915 ok: p0^2 + p0*p1^2 - p1^2 divides bracket (1, 5, 11) and has signs 1, -1
+916 ok: p0^2 + p0*p1^2 - p1^2 divides bracket (6, 7, 11) and has signs 1, -1
+917 ok: p0^2 + p0*p1^2 - p1^2 divides bracket (0, 8, 11) and has signs 1, -1
+918 ok: p0*p1 - p1 + 1 divides bracket (2, 9, 11) and has signs 1, -1
+919 ok: p0*p1 - p1 + 1 divides bracket (0, 8, 11) and has signs 1, -1
+920 ok: p0*p1 - p1 + 1 divides bracket (6, 8, 11) and has signs 1, -1
+921 ok: p0*p1 - p1 + 1 divides bracket (3, 4, 11) and has signs 1, -1
+922 ok: p0^2 + 3*p0*p1 + p1^2 divides bracket (6, 9, 11) and has signs 1, -1
+923 ok: p0^2 + 3*p0*p1 + p1^2 divides bracket (2, 4, 11) and has signs 1, -1
+924 ok: p0 + p1^2 + p1 divides bracket (2, 4, 11) and has signs 1, -1
+925 ok: p0 + p1^2 + p1 divides bracket (1, 8, 11) and has signs 1, -1
+926 ok: p0^2 + p0*p1^2 - p1^2 divides bracket (2, 4, 11) and has signs 1, -1
+927 ok: p0*p1 - p0 + p1^2 - 2*p1 divides bracket (0, 8, 11) and has signs 1, -1
+928 ok: p0*p1 - p0 + p1^2 - 2*p1 divides bracket (2, 4, 11) and has signs 1, -1
+929 ok: p0*p1 - p0 + 1 divides bracket (3, 5, 11) and has signs 1, -1
+930 ok: p0*p1 - p0 + 1 divides bracket (0, 7, 11) and has signs 1, -1
+931 ok: p0 + 2*p1 - 1 divides bracket (4, 6, 11) and has signs 1, -1
+932 ok: 2*p0*p1 - p0 - 2*p1 divides bracket (8, 10, 11) and has signs 1, -1
+933 ok: 2*p0*p1 - p0 - 2*p1 divides bracket (2, 9, 11) and has signs 1, -1
+934 ok: 2*p0*p1 - p0 - 2*p1 divides bracket (4, 9, 11) and has signs 1, -1
+935 ok: 2*p0*p1 - p0 - 2*p1 divides bracket (2, 3, 11) and has signs 1, -1
+936 ok: p0^3*p1 + p0^2 - p1 divides bracket (6, 9, 11) and has signs 1, -1
+937 ok: p0^3*p1 + p0^2 - p1 divides bracket (2, 4, 11) and has signs 1, -1
+938 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (2, 7, 11) and has signs 1, -1
+939 ok: p0*p1 - 2*p0 - p1 + 1 divides bracket (1, 8, 11) and has signs -1, 1
+verified 56 of 56
