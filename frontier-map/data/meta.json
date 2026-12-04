@@ -736,6 +736,29 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "firsching-f374225-polytopality": {
+        "checked_results": [
+          {
+            "case": "firsching-f374225-polytopality",
+            "check": "certificate:experiments/firsching-polytope-realizability/verify.py@31b9ed0816c1b7bbbd1a08a7cdb6c20f31dbbb99#1e79d1f054fbefb14a7852159cb292a3010a1224155bbea725d8de2bded92a28",
+            "checked": true,
+            "claim": "construction",
+            "direction": "=",
+            "id": "firsching-f374225-polytopality:exact-556062-neighborly-4-polytopes",
+            "locator": "Result, Lemma, and Checks (lines 5-70), verified by stdlib verify.py across all 432 facet inequalities and all 495 four-tuples",
+            "quantity": "exact number of combinatorial types of neighborly 4-polytopes with 12 vertices (settling Firsching 2017 Theorem 21(iv) and Question 4 first half via an explicit integer realization of F374225 in Z^4 with max |coord| <= 70,794)",
+            "quote": "**Theorem.** The simplicial 3-sphere F374225 of Firsching [F, Theorem 21 iv] is the boundary complex of a convex\n4-polytope. The twelve integer points in `certificates/f374225-realization.json`, with coordinates of absolute value\nat most 70,794, are the vertices of such a polytope, and its facets are exactly the 54 tetrahedra of F374225.\n\n**Corollary.** There are exactly 556,062 combinatorial types of neighborly 4-polytopes with 12 vertices.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/31b9ed0816c1b7bbbd1a08a7cdb6c20f31dbbb99/experiments/firsching-polytope-realizability/README.md",
+            "type": "result",
+            "value": 556062
+          }
+        ],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "first-passage-percolation-z2-exp-time-constant": {
         "checked_results": [
           {
@@ -1661,7 +1684,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T20:55:33Z",
+  "generated_at": "2026-12-04T22:48:28Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6469,22 +6492,22 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 233,
+      "ours": 234,
       "quiet": 3536
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 558,
+    "curated": 559,
     "curated_status": {
       "bounded": 162,
       "claimed": 88,
       "open": 225,
-      "settled": 83
+      "settled": 84
     },
     "drift": {
-      "current": 1092,
+      "current": 1093,
       "moved": 394,
       "unchecked": 3446
     },
@@ -6493,7 +6516,7 @@
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 558,
+      "curated": 559,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -6502,20 +6525,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 260,
+      "truth_mines": 261,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4932,
+    "problems": 4933,
     "status": {
       "bounded": 163,
       "claimed": 195,
       "open": 3571,
-      "settled": 1003
+      "settled": 1004
     },
     "tier": {
       "catalog": 4374,
-      "frontier": 301,
+      "frontier": 302,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
@@ -6524,7 +6547,7 @@
     "truth_mines_questions": 182,
     "truth_mines_settled": 128,
     "verification": {
-      "certificate": 113,
+      "certificate": 114,
       "lean": 462,
       "none": 3459,
       "paper": 886,
