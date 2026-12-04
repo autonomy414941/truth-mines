@@ -1233,6 +1233,27 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "random-vandermonde-zero-atom": {
+        "checked_results": [
+          {
+            "case": "random-vandermonde-zero-atom",
+            "check": "certificate:experiments/vandermonde-zero-atom/verify.py@3013447415435a76d4f09e90db0d674bc11e6dc2#bf9395aa3a84a3db7d3435062d6a1ba5efe6d401220849b6836155f551aed906",
+            "checked": true,
+            "claim": "refutation",
+            "direction": "=",
+            "id": "random-vandermonde-zero-atom:square-uniform-zero-and-general-formula",
+            "locator": "Theorem and Square uniform near-zero bound (lines 17-35), verified by finite controls in verify.py and independent.py",
+            "quantity": "zero-atom mass of the limiting empirical eigenvalue distribution of square uniform random Vandermonde Gram matrices V*V (disproving Tucci-Whiting 2011 Sec. IX; general Borel phase law nu = f dx + nu_s at aspect M/N -> c > 0 has column zero mass 1 - (1/c) int min(cf, 1) dx and row zero mass 1 - int min(cf, 1) dx both in expectation and a.s.)",
+            "quote": "**Theorem.** Put $I=\\int_{\\mathbb T}\\min(cf,1)\\,dx$. Every subsequential weak\nlimit of the expected column Gram laws has mass $1-I/c$ at zero. For the row\nGram laws the mass is $1-I$. Almost surely, the same two conclusions hold for\nevery subsequential weak limit of the random laws, under any coupling across\ndimensions.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/3013447415435a76d4f09e90db0d674bc11e6dc2/experiments/vandermonde-zero-atom/README.md",
+            "type": "result",
+            "value": 0
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "rational-clock-concentration": {
         "checked_results": [
           {
@@ -1544,7 +1565,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T14:22:08Z",
+  "generated_at": "2026-12-04T14:37:29Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6352,22 +6373,22 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 227,
+      "ours": 228,
       "quiet": 3537
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 554,
+    "curated": 555,
     "curated_status": {
       "bounded": 161,
       "claimed": 88,
       "open": 225,
-      "settled": 80
+      "settled": 81
     },
     "drift": {
-      "current": 1087,
+      "current": 1088,
       "moved": 394,
       "unchecked": 3446
     },
@@ -6376,7 +6397,7 @@
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 554,
+      "curated": 555,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -6385,20 +6406,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 254,
+      "truth_mines": 255,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4927,
+    "problems": 4928,
     "status": {
       "bounded": 162,
       "claimed": 195,
       "open": 3572,
-      "settled": 998
+      "settled": 999
     },
     "tier": {
       "catalog": 4373,
-      "frontier": 297,
+      "frontier": 298,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
@@ -6410,7 +6431,7 @@
       "certificate": 114,
       "lean": 458,
       "none": 3460,
-      "paper": 883,
+      "paper": 884,
       "unverified": 12
     }
   }
