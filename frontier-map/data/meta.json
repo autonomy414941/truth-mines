@@ -1346,10 +1346,25 @@
             "source": "https://github.com/tomato414941/truth-mines/blob/37e2cc403c57d6e5cd09a18cd925e548f751c003/experiments/smallest-disconnected-realization-space/README.md",
             "type": "result",
             "value": 12
+          },
+          {
+            "case": "smallest-disconnected-realization-space",
+            "check": "certificate:TruthMines/DisconnectedRealizationSpace/Questions.lean@8eedce719693b44547726702b43b91a6d834b6ff#398bbe2a7bc87af2aad6c88cbbf6e527e8435cfb3fc0fa1cef1e2ffd7fa9429e",
+            "checked": true,
+            "claim": "proof",
+            "direction": "<=",
+            "id": "smallest-disconnected-realization-space:rank3-12-elements-lean4",
+            "locator": "twelve_point_disconnected_realization_space and exists_twelve_point_disconnected_realization_space in TruthMines/DisconnectedRealizationSpace/Questions.lean (registered in #frontier as TwelvePointDisconnectedRealizationSpace)",
+            "quantity": "end-to-end Lean 4 formalization of the 12-element rank-3 oriented matroid with disconnected Tsukamoto realization space R(chi), homeomorphic R+(chi), unquotiented sets, trivial signed automorphism group, and disconnected relabeling quotient (lowering Tsukamoto 2013's 13-element record to 12)",
+            "quote": "All proofs depend only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`, no `native_decide`, and no broad `import Mathlib`.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/8eedce719693b44547726702b43b91a6d834b6ff/TruthMines/DisconnectedRealizationSpace/README.md",
+            "type": "result",
+            "value": 12
           }
         ],
         "grounded": [
-          "construction"
+          "construction",
+          "proof"
         ],
         "incoming_implications": [],
         "outgoing_implications": []
@@ -1565,7 +1580,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T14:37:29Z",
+  "generated_at": "2026-12-04T15:06:23Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6373,7 +6388,7 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 228,
+      "ours": 229,
       "quiet": 3537
     },
     "coverage_tier": {
@@ -6388,7 +6403,7 @@
       "settled": 81
     },
     "drift": {
-      "current": 1088,
+      "current": 1089,
       "moved": 394,
       "unchecked": 3446
     },
@@ -6406,30 +6421,30 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 255,
+      "truth_mines": 256,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4928,
+    "problems": 4929,
     "status": {
       "bounded": 162,
       "claimed": 195,
       "open": 3572,
-      "settled": 999
+      "settled": 1000
     },
     "tier": {
-      "catalog": 4373,
+      "catalog": 4374,
       "frontier": 298,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 54,
-    "truth_mines_questions": 180,
-    "truth_mines_settled": 126,
+    "truth_mines_questions": 181,
+    "truth_mines_settled": 127,
     "verification": {
-      "certificate": 114,
-      "lean": 458,
+      "certificate": 113,
+      "lean": 460,
       "none": 3460,
       "paper": 884,
       "unverified": 12
