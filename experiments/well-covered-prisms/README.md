@@ -63,8 +63,8 @@ graphs that contain a cycle of order 4 and have minimum degree at least 2.
 
 The proof below does not use the statements of Theorem 3.8 or Corollary 3.7 of the
 paper, and it covers all triangle-free graphs. Its method is the method of the paper's
-proof of Theorem 3.8, and three of its five certificates have the form of certificates
-in that proof. The section "Relation to the proof of Theorem 3.8" says which.
+proof of Theorem 3.8, and four of its five certificates are built like certificates of
+that proof. The section "Relation to the proof of Theorem 3.8" compares them.
 
 ## Notation
 
@@ -326,8 +326,11 @@ the neighbours of `y_i` other than `x`, and `I` a maximal independent set of
 - the set `I^1 ∪ (∪_i (J ∩ A_i))^2` with support `x^1` and leaves `x^2`, `y_1^1`. The
   certificate of Lemma 2 has this form, with a maximal independent set of
   `G - N[x] - N` in place of `I`;
-- sets `I^1 ∪ {y_2^1, ..., y_k^1, w^2, z^2}` with two leaves at `y_1^1`. The
-  certificates of Lemmas 8 and 11 have this form, with `Q` in place of `I`;
+- sets `I^1 ∪ {y_2^1, ..., y_k^1, w^2, z^2}` for which `a_1^1` and `b_1^1` are leaves,
+  with `a_1`, `b_1` in `A_1`. The only vertex left for them to hang on is `y_1^1`. The
+  certificates of Lemmas 8 and 11 have this support and this first layer, with `Q` in
+  place of `I`, and their leaves are in `R_y^1`. The second layer is two vertices in
+  Lemma 11, as there, and the near part of `J` in Lemma 8;
 - sets `M^1 ∪ {z^2, y_2^2}` with `M` a part of an isolating set, with support `y_1^1`
   and leaves `a_1^1`, `x^1`. The certificate of Lemma 4 has this form.
 
@@ -558,9 +561,9 @@ isolatable vertex.
 For 14 vertices the program ran on the connected triangle-free graphs with minimum
 degree at least 2 (`geng -tc -d2`), in two parts. Corollary 3.7 of the 2018 paper
 covers minimum degree 1. This run was made once, before the other runs, with the same
-program file. It read 136239890 + 127308447 = 263548337 graphs in 4084 s and 3831 s. A later run of
-`geng` that only counts (`-u`) gave the same two numbers, so the program read every
-graph of both parts.
+program file. It read 136239890 + 127308447 = 263548337 graphs in 4084 s and 3831 s. A
+later run of `geng` that only counts (`-u`) gave the same two numbers, so the program
+read every graph of both parts.
 Five of them have a well-covered prism, and none of the five has an isolatable vertex:
 `M?AA@?OaAWDoFoBw?`, `M?AA@AOQ@gAga_Bg?`, `M?AA@AODAOPOJgBw?`, `M?AA@AODAODOaoBw?`,
 `M?AA@AODAOTOBgao?`.
