@@ -222,6 +222,7 @@ class SecondAlternativeTest(unittest.TestCase):
             smallest = min(smallest, va.boundary(adj, subset))
             subset = (subset - 1) & atom
         self.assertEqual(smallest, 6)
+        self.assertEqual(len(va.components(adj, full & ~atom)), 2)
         # Deleting the edge between the two vertices p0 and the vertex z leaves two components.
         reduced = va.delete_edge(adj, name["p0_0"], name["p0_1"])
         self.assertEqual(len(va.components(reduced, full & ~(1 << name["z"]))), 2)

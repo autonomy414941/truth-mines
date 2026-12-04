@@ -631,9 +631,9 @@ atoms whose complement is an atom.
 ### Side test
 
 A stage `sides-rR-kK-aA` runs `check_atom_sides` on all candidates with `A` vertices and `K`
-ports for the degree `R`. The two stages with 12 vertices ran in the mode `first`, which
-stops at the first edge of a side that does not pass and does not count edges. No atom side
-has all its edges passing. This is the computation behind Corollary 7.
+ports for the degree `R`. The two stages with 12 vertices ran in the mode `first`. In this
+mode the program leaves a side at its first edge that does not pass, and it does not count
+edges. No atom side has all its edges passing. This is the computation behind Corollary 7.
 
 | stage | candidates | atom sides | edges | passing edges | sides with all edges passing |
 | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -700,7 +700,7 @@ a 1-tough graph and such a vertex set with a critical edge inside it.
 ### Lean and tests
 
 `lake build TruthMines.KriesellMinimallyTough.RegularGraphs` ended with status 0 and without
-an error (1117 jobs). Its log has eight Lake notices about Mathlib imports, seven for
+an error (1117 jobs). Its log has eight warnings from Lake about Mathlib imports, seven for
 `Defs.lean` and one for `RegularGraphs.lean`, and no warning about the Lean code.
 `tools/verify_lean.py --compiled` passed for `RegularGraphs.lean`: it reports 37 theorems,
 and none of them uses `sorry` or an axiom other than `propext`, `Classical.choice` and
@@ -739,12 +739,13 @@ them passed.
   which all edges inside some atom are critical, and they cover only the orders listed in
   [Results of the checks](#results-of-the-checks).
 - Corollary 7 is computer-assisted. Its bounds rest on the search of `run_side_checks.sh`,
-  on the programs and on the proof of Proposition G, which is not formalized in Lean. The
+  on the programs, and on the proofs of Proposition G and of the claims of Corollary 5
+  about atoms, which use Proposition F. None of these proofs is formalized in Lean. The
   side test is a necessary condition only: an atom side whose edges all pass would not have
   to occur in a counterexample. No such side was found, so the line of `check_atom_sides`
   that reports one was never printed in a real run; a test with a replaced edge test
-  exercises the corresponding line of `verify_atom_sides.py`. Degrees 7 and more, and atom
-  sides with 13 or more vertices, were not searched.
+  exercises the corresponding line of `verify_atom_sides.py`. The search covers the degrees
+  5 and 6 and atom sides with at most 12 vertices, and nothing beyond.
 - The comparison of Proposition G with brute force on whole graphs met critical edges
   inside atoms only in cubic graphs, where an atom has two boundary edges. For more ports
   the comparison rests on the mode `cuts`, on graphs with at most 7 vertices.
