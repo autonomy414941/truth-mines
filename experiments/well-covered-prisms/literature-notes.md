@@ -42,7 +42,19 @@ gives its own proof of that step.
   and has minimum degree 1, then G□K_2 is not well-covered."
 - "Theorem 3.8. If G has girth at least 5 and has an isolatable vertex, then G□K_2 is
   not well-covered." The proof is a case analysis that uses girth 5 to make the sets
-  of second neighbours disjoint.
+  of second neighbours disjoint. It sets up: "Let x be an isolatable vertex of G, let
+  N(x)={y_1,…,y_k}, and let A_i represent the vertices other than x that are adjacent
+  to y_i for i∈[k]. Since G has girth at least 5, N(x) is independent and the sets
+  A_1,…,A_k are independent and pairwise disjoint." and "Let I be a maximal
+  independent set of G−N[{y_1,…,y_k}]." Its certificates, which the section "Relation
+  to the proof of Theorem 3.8" of the README compares with the ones used there:
+  - "Let J be an independent set that isolates x in G−N[J] and let
+    S=I^1∪(∪_{i∈[k]}(J∩A_i))^2. It follows that S is independent in G□K_2, and y_1^1
+    and x^2 are leaves in G□K_2−N[S] both adjacent to x^1."
+  - "choose S=I^1∪{y_2^1,…,y_k^1,w^2,z^2} so that a_1^1 and b_1^1 are leaves in
+    G□K_2−N[S]."
+  - "Let M=(J−{z})−(J∩A_1) and choose S=M^1∪{z^2,y_2^2}." and "We claim that a_1^1
+    and x^1 are leaves in G□K_2−N[S]."
 - "Theorem 3.1. Let G and H be nontrivial, connected graphs, both of which have girth
   at least 5. The Cartesian product G□H is well-covered if and only if G□H≅K_2□K_2
   or G□H≅C_5□K_2."
@@ -59,7 +71,9 @@ gives its own proof of that step.
 
 ## Search for later work on Conjecture 4.1
 
-The search was done on 2026-12-04, before the proof was written.
+The search was done on 2026-12-04. The first run of the tool, the list of citing
+papers and the check of the manager were made before the proof was written. The second
+run of the tool was made after it.
 
 - `tools/check_prior_art.py` with four queries before the proof, and again with six
   queries after it; the second report is [prior-work.md](prior-work.md). Its hits

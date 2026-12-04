@@ -49,8 +49,8 @@ paper is not.
   prism `G □ K_2` is not well-covered when `G` has girth at least 5 and an isolatable
   vertex (Theorem 3.8), and that `G □ K_2` is well-covered when `G` is well-covered
   and has no isolatable vertex (Theorem 3.9). With a theorem of Finbow and Hartnell
-  (their Theorem 2.3) the last statement holds for every triangle-free graph without
-  isolatable vertices (Corollary 3.10 states it for girth 4).
+  (Theorem 2.3 in the 2018 paper) the last statement holds for every triangle-free
+  graph without isolatable vertices (Corollary 3.10 states it for girth 4).
 - They also proved that `G □ K_2` is not well-covered when `G` is connected, has girth
   at least 4, order at least 3 and minimum degree 1 (Corollary 3.7), and stated the
   remaining case as Conjecture 4.1.
@@ -58,10 +58,13 @@ paper is not.
 As far as the search described in [literature-notes.md](literature-notes.md) shows,
 Conjecture 4.1 was open. The search has limits: Google Scholar, MathSciNet and zbMATH
 were not reached, and three of the eight papers that cite the 2018 paper were not read
-in full text. The new part
-is Theorem A for connected graphs that contain a cycle of order 4 and have minimum
-degree at least 2. The proof below does not use Theorem 3.8 or Corollary 3.7 of the
-paper and covers all triangle-free graphs.
+in full text. As far as that search shows, the new part is Theorem A for connected
+graphs that contain a cycle of order 4 and have minimum degree at least 2.
+
+The proof below does not use the statements of Theorem 3.8 or Corollary 3.7 of the
+paper, and it covers all triangle-free graphs. Its method is the method of the paper's
+proof of Theorem 3.8, and three of its five certificates have the form of certificates
+in that proof. The section "Relation to the proof of Theorem 3.8" says which.
 
 ## Notation
 
@@ -313,6 +316,26 @@ Theorem A. ∎
 *Proof of Corollary B.* A connected graph with at least two vertices has no isolated
 vertex. ∎
 
+### Relation to the proof of Theorem 3.8
+
+The paper proves Theorem 3.8 (girth at least 5) with certificates of the same kind.
+[literature-notes.md](literature-notes.md) quotes the passages. With `A_i` the set of
+the neighbours of `y_i` other than `x`, and `I` a maximal independent set of
+`G - N[Y]`, that proof uses:
+
+- the set `I^1 ∪ (∪_i (J ∩ A_i))^2` with support `x^1` and leaves `x^2`, `y_1^1`. The
+  certificate of Lemma 2 has this form, with a maximal independent set of
+  `G - N[x] - N` in place of `I`;
+- sets `I^1 ∪ {y_2^1, ..., y_k^1, w^2, z^2}` with two leaves at `y_1^1`. The
+  certificates of Lemmas 8 and 11 have this form, with `Q` in place of `I`;
+- sets `M^1 ∪ {z^2, y_2^2}` with `M` a part of an isolating set, with support `y_1^1`
+  and leaves `a_1^1`, `x^1`. The certificate of Lemma 4 has this form.
+
+With girth at least 5 the sets `A_i` are independent and pairwise disjoint, and that
+proof uses this throughout. In a graph with 4-cycles they need not be disjoint. The
+steps here that take the place of this are Lemma 3, Corollary 5, the choice of `Q`,
+Lemmas 6 to 10, and the argument with the relation `→` in Lemma 11.
+
 ## The converse
 
 **Proposition 12** (Hartnell, Rall, and Wash, Theorems 2.3 and 3.9, with isolated
@@ -452,8 +475,8 @@ tests of the three programs.
 ### Results of the runs
 
 The runs in this section used the program files of this directory and the Lean file
-named above, on one machine, at low priority. Where a run used other files, the text
-says so.
+named above, on one machine. The Python programs and the Lean build ran at low
+priority. Where a run used other files, the text says so.
 
 **The proof-following program.** `strong_support_certificate.py` on all triangle-free
 graphs with `n` vertices (`geng -t`). A *pair* is a graph with an isolatable vertex
@@ -480,7 +503,8 @@ did not assert the first claim of Lemma 6, and it asserted in addition that ever
 of `Y` has an arrow that points to it. It read 1262180 graphs with 13025829 pairs,
 21888352 choices and 282128519 local certificates. Every certificate passed the check
 and no assertion failed. The certificates came from Lemma 2 (21821748), Lemma 3 (22048),
-Lemma 4 (29013), Lemma 8 (6456) and Lemma 11 (9087). The run took 4869 s.
+Lemma 4 (29013), Lemma 8 (6456) and Lemma 11 (9087). The run took 4869 s. A later
+count with `geng -t -u 12` gave the same number of graphs.
 
 **The independent program.** `independent_check.py` on the same graphs. The run for 11
 vertices was made separately, after the others. It reported no failure. In particular
@@ -534,14 +558,18 @@ isolatable vertex.
 For 14 vertices the program ran on the connected triangle-free graphs with minimum
 degree at least 2 (`geng -tc -d2`), in two parts. Corollary 3.7 of the 2018 paper
 covers minimum degree 1. This run was made once, before the other runs, with the same
-program file. It read 136239890 + 127308447 = 263548337 graphs in 4084 s and 3831 s.
+program file. It read 136239890 + 127308447 = 263548337 graphs in 4084 s and 3831 s. A later run of
+`geng` that only counts (`-u`) gave the same two numbers, so the program read every
+graph of both parts.
 Five of them have a well-covered prism, and none of the five has an isolatable vertex:
 `M?AA@?OaAWDoFoBw?`, `M?AA@AOQ@gAga_Bg?`, `M?AA@AODAOPOJgBw?`, `M?AA@AODAODOaoBw?`,
 `M?AA@AODAOTOBgao?`.
 
 **Tests and the Lean file.** `python3 -m pytest -q` in this directory: 37 passed.
-`lake build TruthMines.WellCoveredPrisms.Classification`: completed without errors or
-warnings from the file. `tools/verify_lean.py --compiled`: passed, 50 theorems, no
+`lake build TruthMines.WellCoveredPrisms.Classification`: exit code 0 and no errors.
+The log holds one notice of Lake for each of the five Mathlib imports of the file
+("designed for use with the module system") and no warning about the Lean code.
+`tools/verify_lean.py --compiled`: passed, 50 theorems, no
 `sorry`, axioms `propext`, `Classical.choice` and `Quot.sound` only. The build and the
 audit were repeated after a last change to two docstrings of the Lean file.
 `tools/check_records.py`: the prior-work records are complete.
@@ -559,9 +587,11 @@ and the audit above are the check of the Lean file.
   independent. That sentence is now in the proof. It reported that the three Lean
   definitions and the five Lean theorems state the same as the text. It found that a
   sentence of the section "Formal proof" about the Lean form of Lemma 1 was false when
-  `p` is in `S`; the sentence is corrected. It wrote `independent_check.py` from that
-  text alone. The file is here unchanged. "PROOF.md" in its docstring is the name
-  under which the text was given.
+  `p` is in `S`; the sentence is corrected. It was asked to write
+  `independent_check.py` from that text alone. Its folder also held the Lean files and
+  lists of small graphs, and none of the Python files of this directory. The file is
+  here unchanged. "PROOF.md" in its docstring is the name under which the text was
+  given.
 - Gemini (Gemini 4 Neon, Medium) read this file up to the commands of the section
   "Computer checks", the Lean files, `strong_support_certificate.py`,
   `enumerate_well_covered_prisms.py` and `literature-notes.md`, and ran nothing. It
@@ -587,5 +617,6 @@ and the audit above are the check of the Lean file.
   changed to match. No other model has read these last corrections.
 
 Before the proof was found, GPT (same model and effort) was asked for a proof of the
-conjecture. It returned partial results and no proof. Facts kept from that stage were
-derived again before they were used.
+conjecture. It returned partial results and no proof. Its answer contains the
+certificate of Lemma 3, with the same set `S` and the same leaves. The record of the
+work does not show whether Lemma 3 was taken from that answer or found apart from it.
