@@ -1091,6 +1091,27 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "rational-clock-concentration": {
+        "checked_results": [
+          {
+            "case": "rational-clock-concentration",
+            "check": "certificate:experiments/rational-clock-concentration/verify.py@27c4820d0d8e2390ade8e5c119777c9cfa3beeb2#c718bcef9ae8bcdb85f4943969915c4e89055ed9aaf44b52f8834c2e24ed86d5",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "rational-clock-concentration:asymptotic-scv-lower-one-third",
+            "locator": "Opening Theorem (lines 3-10), Cosine-Transform Support Measure (lines 34-41), and Zero-Count Transfer Lemma (lines 42-53), verified by verify.py, independent.py, and clock_controls.py",
+            "quantity": "asymptotic lower bound liminf_{N->infty} N^2 v_N for the minimal squared coefficient of variation of arbitrary-pole rational Laplace laws of order at most N",
+            "quote": "$$\n\\frac13\\le\\liminf_{N\\to\\infty} N^2v_N\n\\le\\limsup_{N\\to\\infty} N^2v_N\\le1.\n$$",
+            "source": "https://github.com/tomato414941/truth-mines/blob/27c4820d0d8e2390ade8e5c119777c9cfa3beeb2/experiments/rational-clock-concentration/README.md",
+            "type": "result",
+            "value": "1/3"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "robbins-problem-expected-rank": {
         "checked_results": [
           {
@@ -1323,7 +1344,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T06:56:40Z",
+  "generated_at": "2026-12-04T10:40:02Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6131,16 +6152,16 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 215,
+      "ours": 216,
       "quiet": 3538
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 549,
+    "curated": 550,
     "curated_status": {
-      "bounded": 157,
+      "bounded": 158,
       "claimed": 88,
       "open": 226,
       "settled": 78
@@ -6148,14 +6169,14 @@
     "drift": {
       "current": 1080,
       "moved": 395,
-      "unchecked": 3441
+      "unchecked": 3442
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 549,
+      "curated": 550,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -6164,20 +6185,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 242,
+      "truth_mines": 243,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4916,
+    "problems": 4917,
     "status": {
-      "bounded": 158,
+      "bounded": 159,
       "claimed": 195,
       "open": 3573,
       "settled": 990
     },
     "tier": {
       "catalog": 4367,
-      "frontier": 292,
+      "frontier": 293,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
@@ -6186,7 +6207,7 @@
     "truth_mines_questions": 174,
     "truth_mines_settled": 120,
     "verification": {
-      "certificate": 112,
+      "certificate": 113,
       "lean": 449,
       "none": 3460,
       "paper": 883,
