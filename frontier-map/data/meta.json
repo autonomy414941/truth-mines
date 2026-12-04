@@ -658,6 +658,29 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "cyclic-shift-least-numerical-range": {
+        "checked_results": [
+          {
+            "case": "cyclic-shift-least-numerical-range",
+            "check": "certificate:experiments/cyclic-shift-rearrangement/verify.py@01fe46d55ab710666f41ce7d579b6e225ac65f17#fd1e65ca25d5e340d111f4be29d7b44f9180a1148d7239ff6c220a27a0ae8fab",
+            "checked": true,
+            "claim": "proof",
+            "direction": "=",
+            "id": "cyclic-shift-least-numerical-range:threshold-n-le-5",
+            "locator": "Main Theorem (line 5), low-dimensional M_2 proof (lines 18-25), uniform Fourier perturbation proof for n >= 6 (lines 29-93), and exact rational controls in orders 6 and 8 (lines 95-111)",
+            "quantity": "maximum dimension n in which every nonnegative weight multiset of an n x n weighted cyclic shift admits a rearrangement with minimal numerical range under inclusion (universal existence iff n <= 5; open set of distinct positive rational counterexamples near (1,...,1) for every n >= 6)",
+            "quote": "**Theorem.** Every multiset of \\(n\\) nonnegative weights admits a least rearrangement if and only if \\(n\\le5\\). In every dimension \\(n\\ge6\\), every neighborhood of \\((1,\\ldots,1)\\) contains an open set of positive weight vectors for which no least rearrangement exists. In particular there are counterexamples with pairwise distinct positive rational weights arbitrarily close to \\(1\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/01fe46d55ab710666f41ce7d579b6e225ac65f17/experiments/cyclic-shift-rearrangement/README.md",
+            "type": "result",
+            "value": 5
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "dixmier-conjecture-weyl-algebras:rank=2": {
         "checked_results": [],
         "grounded": [],
@@ -1268,6 +1291,29 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "smallest-disconnected-realization-space": {
+        "checked_results": [
+          {
+            "case": "smallest-disconnected-realization-space",
+            "check": "certificate:experiments/smallest-disconnected-realization-space/verify.py@37e2cc403c57d6e5cd09a18cd925e548f751c003#07484322a9ac64d62cf3224efef18b526c136b3c7a965aafc07743c67a4cfb10",
+            "checked": true,
+            "claim": "construction",
+            "direction": "<=",
+            "id": "smallest-disconnected-realization-space:rank3-12-elements-disconnected",
+            "locator": "Result, explicit 12-point construction and integer matrices X1, X2, and 5-step direct proof (lines 14-84), verified by stdlib verify.py",
+            "quantity": "smallest known number of elements of a rank-3 oriented matroid with a disconnected realization space R(chi) = {chi_X = +-chi}/GL(3, R) (lowering Tsukamoto 2013's 13-element record to 12 elements; trivial Aut(chi) up to sign, 940 certified classes)",
+            "quote": "There are rank-3 oriented matroids on 12 elements whose realization spaces are disconnected. So the smallest\nnumber of points lies between 9 and 12. The search certifies 940 such matroids on 12 points among 13,669,003\nisomorphism classes, and finds no certificate on 11 or fewer points in the family it searches.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/37e2cc403c57d6e5cd09a18cd925e548f751c003/experiments/smallest-disconnected-realization-space/README.md",
+            "type": "result",
+            "value": 12
+          }
+        ],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "square-lattice-site-percolation": {
         "checked_results": [
           {
@@ -1479,7 +1525,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T13:17:41Z",
+  "generated_at": "2026-12-04T13:35:47Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6287,31 +6333,31 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 224,
-      "quiet": 3538
+      "ours": 226,
+      "quiet": 3537
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 553,
+    "curated": 554,
     "curated_status": {
-      "bounded": 160,
+      "bounded": 161,
       "claimed": 88,
-      "open": 226,
-      "settled": 79
+      "open": 225,
+      "settled": 80
     },
     "drift": {
-      "current": 1085,
-      "moved": 395,
-      "unchecked": 3445
+      "current": 1086,
+      "moved": 394,
+      "unchecked": 3446
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 553,
+      "curated": 554,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -6320,20 +6366,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 251,
+      "truth_mines": 253,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4925,
+    "problems": 4926,
     "status": {
-      "bounded": 161,
+      "bounded": 162,
       "claimed": 195,
-      "open": 3573,
-      "settled": 996
+      "open": 3572,
+      "settled": 997
     },
     "tier": {
       "catalog": 4372,
-      "frontier": 296,
+      "frontier": 297,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
@@ -6342,7 +6388,7 @@
     "truth_mines_questions": 179,
     "truth_mines_settled": 125,
     "verification": {
-      "certificate": 114,
+      "certificate": 115,
       "lean": 456,
       "none": 3460,
       "paper": 883,
