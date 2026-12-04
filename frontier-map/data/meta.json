@@ -1149,6 +1149,29 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "well-covered-prisms-triangle-free": {
+        "checked_results": [
+          {
+            "case": "well-covered-prisms-triangle-free",
+            "check": "certificate:TruthMines/WellCoveredPrisms/Classification.lean@38107698cd0f9d5fe60d495aa219cab5dd9ca53c#90b4452fd35a7029d4e87339e73abb29fd90c36c7c882467d8daaa1d1e474087",
+            "checked": true,
+            "claim": "construction",
+            "direction": "=",
+            "id": "well-covered-prisms-triangle-free:classification-lean4",
+            "locator": "Theorems A & C, Corollary B, Proposition 12 (lines 8-42), formalized in TruthMines/WellCoveredPrisms/Classification.lean",
+            "quantity": "clique number excluded from finite graph G for complete isolatable-vertex characterization of well-covered prisms G box K_2 (proving Hartnell-Rall-Wash Conjecture 4.1)",
+            "quote": "**Theorem C.** Let `G` be a triangle-free graph. Then `G □ K_2` is well-covered if and\nonly if every isolatable vertex of `G` is an isolated vertex of `G`. In particular, if\n`G` is connected and has at least two vertices, then `G □ K_2` is well-covered if and\nonly if `G` has no isolatable vertex.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/38107698cd0f9d5fe60d495aa219cab5dd9ca53c/experiments/well-covered-prisms/README.md",
+            "type": "result",
+            "value": 3
+          }
+        ],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "witsenhausen-counterexample-stochastic-control": {
         "checked_results": [
           {
@@ -1279,7 +1302,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T05:36:28Z",
+  "generated_at": "2026-12-04T06:29:35Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6087,22 +6110,22 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 213,
+      "ours": 214,
       "quiet": 3538
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 547,
+    "curated": 548,
     "curated_status": {
       "bounded": 156,
       "claimed": 88,
       "open": 226,
-      "settled": 77
+      "settled": 78
     },
     "drift": {
-      "current": 1079,
+      "current": 1080,
       "moved": 395,
       "unchecked": 3440
     },
@@ -6111,7 +6134,7 @@
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 547,
+      "curated": 548,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -6120,20 +6143,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 240,
+      "truth_mines": 241,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4914,
+    "problems": 4915,
     "status": {
       "bounded": 157,
       "claimed": 195,
       "open": 3573,
-      "settled": 989
+      "settled": 990
     },
     "tier": {
       "catalog": 4367,
-      "frontier": 291,
+      "frontier": 292,
       "landmark": 213,
       "millennium": 6,
       "watch": 37
@@ -6143,7 +6166,7 @@
     "truth_mines_settled": 120,
     "verification": {
       "certificate": 111,
-      "lean": 448,
+      "lean": 449,
       "none": 3460,
       "paper": 883,
       "unverified": 12
