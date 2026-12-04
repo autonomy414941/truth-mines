@@ -51,32 +51,35 @@ the points p(v), and the facets of P are exactly the simplices conv p(F), F ∈ 
 
 So F374225 is polytopal as soon as its facets satisfy the combinatorial hypothesis and the twelve points satisfy
 the 54 · 8 = 432 strict sign conditions det[1 p(F); 1 p(v)] of one sign per facet. `verify.py` checks all of this
-with exact rational arithmetic (`fractions.Fraction`), without floating point. It also checks that the facet graph of F374225 is connected and that all 66 pairs of
-vertices are edges, which the lemma does not need but which F374225 must satisfy.
+with exact rational arithmetic (`fractions.Fraction`), without floating point. It also checks that the facet graph
+of F374225 is connected and that all 66 pairs of vertices are edges, which the lemma does not need but which
+F374225 must satisfy.
 
 ## Checks
 
 `python3 -E -B -O verify.py` uses the Python standard library only and runs in about 6 seconds. It checks:
 
 1. The SHA-256 of each file in `sources/` against the value recorded in `verify.py`.
-2. F374225: the list parses completely (no malformed entry is skipped); 54 facets of 4 distinct vertices, no
-   facet listed twice, vertices 0 to 11, every ridge in exactly two facets, a connected facet graph, 66 edges.
+2. F374225: the list, headed `F 374225`, parses completely (no malformed entry is skipped); 54 facets of 4
+   distinct vertices, no facet listed twice, vertices 0 to 11, every ridge in exactly two facets, a connected
+   facet graph, 66 edges.
 3. The realization: integer points in R^4; for each facet, the four points are affinely independent (rank of the
    differences is 3) and the eight other points give nonzero determinants of one sign. As a direct cross-check,
    of all 495 sets of four points exactly the 54 facets of F374225 span a hyperplane with the other eight points
    strictly on one side.
-4. T2775: the combinatorial checks of step 2 (14 vertices, 49 facets).
+4. T2775: the combinatorial checks of step 2 (heading `T 2775`, 14 vertices, 49 facets).
 5. The thirteen 10-vertex polytopes of Question 2: each source line is a rational realization; `verify.py`
    computes its convex hull facets exactly (all 4-sets whose hyperplane has every other point strictly on one
    side), checks the combinatorial conditions and the realization conditions, so by the lemma each line is a
    simplicial 4-polytope with 10 vertices whose boundary is the computed complex. A backtracking search then
    finds a vertex bijection onto the entry of Lutz's current list named in the table below.
 
-`python3 -m unittest test_verify` runs 17 tests: the shipped files pass; a moved point, an affinely dependent
-facet, a missing facet, a disconnected facet set, a repeated facet, a malformed facet list, a repeated source label,
-a repeated JSON key, a changed source and a non-integer coordinate are rejected; a relabelled sphere is
-found isomorphic and another sphere with as many facets is not; the hull of a simplex with an inner point is the
-simplex.
+`python3 -m unittest test_verify` runs 19 tests: the shipped files pass; a moved point, an affinely dependent
+facet, a missing facet, a disconnected facet set, a repeated facet, a malformed facet list, a facet list under
+another heading, a vertex number split by a line break, a repeated source label, a repeated JSON key, a changed
+source and a non-integer coordinate are rejected; a relabelled sphere, also with shifted vertex numbers and facets
+written in reverse order, is found isomorphic, and another sphere with as many facets is not; the hull of a
+simplex with an inner point is the simplex.
 
 ## Sources
 
@@ -111,8 +114,8 @@ determinant to the sum of the absolute values of its gradient, which bounds, to 
 may move before a sign can change. The best of the five reached 1.5 × 10^−6 for that ratio and 3.1 × 10^−9 for the
 smallest determinant. `search/round_realization.py` multiplies the points by N = 10^(2 + i/40), rounds them, and
 keeps the first N that passes the exact check: N = 70,794. The realization of seed 4 above reached 9.1 × 10^−8 and
-rounds at N = 794,328; the one of seed 2 reached 9.0 × 10^−10 and does not round on this grid. A margin this small may explain why the nonlinear optimization of
-[F] did not find a realization (a guess; we did not run that method).
+rounds at N = 794,328; the one of seed 2 reached 9.0 × 10^−10 and does not round on this grid. Margins this small
+may explain why the nonlinear optimization of [F] did not find a realization (a guess; we did not run that method).
 
 ## Searches that found nothing
 
@@ -129,9 +132,9 @@ These numbers are evidence about the methods, not about the questions.
 - Controls: on a known inscribed neighborly polytope with 10 vertices (the first line of Firsching's
   `neighborly10_4inscribed.txt`), the sphere search found an inscription in its second attempt; on the first known
   inscribed one with 12 vertices (label 0 of `neighborly12_4inscribed.txt.xz`) it found none in 18,455 attempts
-  over 30 minutes, placing 11 vertices once. So the failure on F374225 says nothing about its inscribability, while
-  the failure on the thirteen 10-vertex cases, next to the quick success on the 10-vertex control, agrees with
-  Firsching's expectation that they are not inscribable.
+  over 30 minutes, placing 11 vertices once. So the failure on F374225 says nothing about its inscribability. One
+  success on one 10-vertex polytope does not show how reliably the search finds inscriptions of other types, so
+  the failures on the thirteen 10-vertex cases are no evidence either way.
 
 ## Files
 

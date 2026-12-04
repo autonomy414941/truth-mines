@@ -52,12 +52,13 @@ def source_text(name, data=None, digest=None):
     return data.decode("ascii")
 
 
-def parse_facets(text):
-    """Facets written as bracketed vertex lists, such as [0 1 4 8], optionally inside 'NAME = { ... }'."""
+def parse_facets(text, name=None):
+    """Facets written as bracketed vertex lists, such as [0 1 4 8], or as 'NAME = { ... }' with the given name."""
     body = text
-    named = re.fullmatch(r"\s*[A-Z] [0-9]+ = \{(.*)\}\s*", text, re.S)
-    if named:
-        body = named.group(1)
+    if name is not None:
+        named = re.fullmatch(r"\s*([A-Z] [0-9]+) = \{(.*)\}\s*", text, re.S)
+        require(named is not None and named.group(1) == name, f"the facet list is not headed {name!r}")
+        body = named.group(2)
     require(re.fullmatch(r"\s*(\[[0-9]+(?: [0-9]+)*\]\s*)+", body) is not None, "the facet list is malformed")
     facets = [tuple(sorted(int(x) for x in m.split())) for m in re.findall(r"\[([0-9 ]+)\]", body)]
     require(all(len(F) == 4 and len(set(F)) == 4 for F in facets), "a facet does not have 4 distinct vertices")
@@ -174,26 +175,34 @@ def parse_rational_points(text):
 def parse_lutz_entries(text):
     """Blocks 'manifold_3_10_<k>=[[1,2,3,4],...]' of Lutz's list, with vertices shifted to start at 0."""
     entries = {}
+    facet = r"\[\s*[0-9]+\s*(?:,\s*[0-9]+\s*)*\]"
     for m in re.finditer(r"manifold_3_10_([0-9]+)=(\[[^=]*\])", text):
-        body = re.sub(r"\s+", "", m.group(2))
-        require(re.fullmatch(r"\[\[[0-9]+(?:,[0-9]+)*\](?:,\[[0-9]+(?:,[0-9]+)*\])*\]", body) is not None,
+        body = m.group(2)
+        require(re.fullmatch(rf"\[\s*{facet}(?:\s*,\s*{facet})*\s*\]", body) is not None,
                 f"entry {m.group(1)} is malformed")
         require(int(m.group(1)) not in entries, f"entry {m.group(1)} appears twice")
         entries[int(m.group(1))] = sorted(tuple(sorted(int(x) - 1 for x in f.split(",")))
-                                          for f in re.findall(r"\[([0-9,]+)\]", body))
+                                          for f in re.findall(r"\[([0-9,\s]+)\]", body))
     require(re.sub(r"manifold_3_10_[0-9]+=\[[^=]*\]", "", text).strip() == "", "the list has stray text")
     return entries
 
 
 def isomorphic(A, B):
-    """Whether a bijection of the vertices maps the facets of A onto the facets of B (backtracking search)."""
-    vertices = sorted(set(itertools.chain.from_iterable(A)))
-    if len(A) != len(B) or sorted(set(itertools.chain.from_iterable(B))) != vertices:
+    """Whether a bijection from the vertices of A to those of B maps the facets of A onto the facets of B.
+
+    A and B are collections of facets without repeats, each facet a collection of vertices in any order. Backtracking
+    over all degree-preserving bijections, cut off when a facet whose vertices are all mapped leaves B.
+    """
+    A = [tuple(sorted(F)) for F in A]
+    target = {tuple(sorted(F)) for F in B}
+    vertices_a = sorted(set(itertools.chain.from_iterable(A)))
+    vertices_b = sorted(set(itertools.chain.from_iterable(target)))
+    require(len(set(A)) == len(A) and len(target) == len(B), "a facet is listed twice")
+    if len(A) != len(target) or len(vertices_a) != len(vertices_b):
         return False
-    target = set(B)
-    degree_a = {v: sum(v in F for F in A) for v in vertices}
-    degree_b = {v: sum(v in F for F in B) for v in vertices}
-    order = sorted(vertices, key=lambda v: -degree_a[v])
+    degree_a = {v: sum(v in F for F in A) for v in vertices_a}
+    degree_b = {v: sum(v in F for F in target) for v in vertices_b}
+    order = sorted(vertices_a, key=lambda v: -degree_a[v])
     image = {}
 
     def consistent():
@@ -203,7 +212,7 @@ def isomorphic(A, B):
         if i == len(order):
             return True
         a = order[i]
-        for b in vertices:
+        for b in vertices_b:
             if b not in image.values() and degree_b[b] == degree_a[a]:
                 image[a] = b
                 if consistent() and extend(i + 1):
@@ -244,7 +253,7 @@ def integer_points(path):
 def main():
     try:
         report = []
-        f374225 = parse_facets(source_text("sources/f374225-facets.txt"))
+        f374225 = parse_facets(source_text("sources/f374225-facets.txt"), name="F 374225")
         numbers = sphere_combinatorics(f374225)
         require(numbers == {"vertices": 12, "edges": 66, "ridges": 108, "facets": 54},
                 f"F374225 has unexpected numbers {numbers}")
@@ -259,7 +268,7 @@ def main():
         report.append("F374225 realization: of all 495 sets of 4 points, exactly the 54 facets of F374225 span "
                       "a hyperplane with the other 8 points strictly on one side")
 
-        t2775 = parse_facets(source_text("sources/t2775-facets.txt"))
+        t2775 = parse_facets(source_text("sources/t2775-facets.txt"), name="T 2775")
         numbers = sphere_combinatorics(t2775)
         require(numbers["vertices"] == 14 and numbers["facets"] == 49, f"T2775 has unexpected numbers {numbers}")
         report.append(f"T2775: closed pseudomanifold with connected facet graph, {numbers}")

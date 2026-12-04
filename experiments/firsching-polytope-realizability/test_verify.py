@@ -12,7 +12,7 @@ import verify as V  # noqa: E402
 
 
 def f374225():
-    return V.parse_facets((HERE / "sources/f374225-facets.txt").read_text())
+    return V.parse_facets((HERE / "sources/f374225-facets.txt").read_text(), name="F 374225")
 
 
 def realization():
@@ -83,9 +83,13 @@ class VerifyTest(unittest.TestCase):
             V.integer_points(path)
 
     def test_parse_facets_reads_the_named_form_and_rejects_a_malformed_entry(self):
-        self.assertEqual(V.parse_facets("F 1 = {[0 1 2 3]\n[0 1 2 4]}"), [(0, 1, 2, 3), (0, 1, 2, 4)])
+        self.assertEqual(V.parse_facets("F 1 = {[0 1 2 3]\n[0 1 2 4]}", name="F 1"), [(0, 1, 2, 3), (0, 1, 2, 4)])
         with self.assertRaisesRegex(V.CheckFailed, "malformed"):
-            V.parse_facets("F 1 = {[0 1 2 3] [0 1, 2 4]}")
+            V.parse_facets("F 1 = {[0 1 2 3] [0 1, 2 4]}", name="F 1")
+
+    def test_parse_facets_rejects_another_heading(self):
+        with self.assertRaisesRegex(V.CheckFailed, "not headed"):
+            V.parse_facets("T 9 = {[0 1 2 3]}", name="F 1")
 
     def test_source_realizations_reject_a_repeated_label(self):
         with self.assertRaisesRegex(V.CheckFailed, "twice"):
@@ -102,8 +106,14 @@ class VerifyTest(unittest.TestCase):
         A = lutz[210033]
         perm = [3, 7, 1, 0, 9, 2, 8, 5, 4, 6]
         self.assertTrue(V.isomorphic(A, sorted(tuple(sorted(perm[v] for v in F)) for F in A)))
+        self.assertTrue(V.isomorphic(A, [tuple(reversed([perm[v] + 1 for v in F])) for F in A]))
         self.assertEqual(len(A), len(lutz[210071]))
         self.assertFalse(V.isomorphic(A, lutz[210071]))
+
+    def test_lutz_entries_reject_a_number_split_by_a_line_break(self):
+        self.assertEqual(V.parse_lutz_entries("manifold_3_10_1=[[1,2,3,\n10]]"), {1: [(0, 1, 2, 9)]})
+        with self.assertRaisesRegex(V.CheckFailed, "malformed"):
+            V.parse_lutz_entries("manifold_3_10_1=[[1,2,3,1\n0]]")
 
     def test_source_realizations_are_parsed_with_labels(self):
         found = V.parse_labelled_realizations("r12:  [[1/2, 0, -3, 4], [0, 1, 0, 0]]")
