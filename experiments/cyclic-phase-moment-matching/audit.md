@@ -1,0 +1,38 @@
+# Scope and verification
+
+## Comparison with the literature
+
+The question on p. 526 of Osogami and Harchol-Balter concerns the minimum number of phases for matching three moments. Their Definition 6 explicitly permits an atom at zero when counting acyclic phases. Section 6.3.1 of Horváth and Telek reports equality of the order-three boundaries from a numerical search. The order-three counterexample has an excess of 8/9 in the third raw moment at fixed mean and second moment. [Osogami and Harchol-Balter](https://www.cs.cmu.edu/~harchol/Papers/quasi-minimal-PH.pdf), [Horváth and Telek](https://doi.org/10.1016/j.peva.2008.11.002).
+
+Bobbio, Horváth and Telek characterize both acyclic moment regions. In their notation the pair is `(n2,n3)=(x,rx)`. Their equation (5) agrees with the finite-strip cap, and Theorem 3.2 gives the same cap with an initial atom. The exponential-plus-Erlang structures are also theirs. The manuscript proves the particular upper bound and constructive range it uses. The cyclic ratio inequality appears in independent preprints of Yu, Zhu and Weng and Gottlieb et al. The proof includes the induction, conditioning and equality cases so the phase-count conclusion can be checked directly. The contribution is the cyclic separation at every order at least three and the sharp comparison of optimal state counts. [Bobbio, Horváth and Telek](https://people.unipmn.it/bobbio/ab-bibliography/130-139/131/published-version.pdf), [Yu, Zhu and Weng](https://arxiv.org/abs/2610.37425), [Gottlieb et al.](https://arxiv.org/abs/2611.07981).
+
+He, Horváth, Horváth and Telek additionally bound the third moment using the decay rate as an input. A decay-rate constraint differs from the projection onto the three raw moments compared here. [He et al. (2019)](https://doi.org/10.1017/apr.2019.7).
+
+The automated [search report](prior-work.md) covers eight venues. Primary-source and citation searches also used the canonical-representation and matrix-exponential terminology, including the numerical slice reported by Horváth, Rácz and Telek. No earlier exact separating family or sharp difference of minimal orders was located in those searches. [Horváth, Rácz and Telek](https://doi.org/10.1007/978-3-642-02205-0_13).
+
+## Exact arithmetic
+
+- `gate.py` solves three successive transient-generator systems. It checks the endpoint, an interior point on a published numerical slice, and the gap formula in 59 rational parameter cases. The Erlang and order-two controls have zero gap.
+- `verify.py` checks the polynomial identities for the induction and the upper envelope by exact rational evaluations on degree-determining grids. It also checks the atom-removal crossover, both finite interpolation families, the underlying path moments in 119 dependent or empty-subset mixtures, and the four-phase realizations. The cyclic witness and an excess of just one part in ten to the thirtieth above the cap both violate the acyclic inequality.
+
+Five mutation controls ran with Python optimization enabled. In separate in-memory copies of the two checkers, changing the third raw moment, the cap numerator, the sign of a first-return term, the atom-removal cutoff or the path weights each raised the intended arithmetic error.
+
+## Independent proof review
+
+Two separate read-only Claude Opus 5.5 sessions reviewed the manuscript. The first returned ACCEPT on the first-return proof, interpolation, separation and atom-removal argument. It requested clarification of the compact-strip endpoint and the interpolation at second moment two. The revised proof includes that endpoint in the induction and gives the joining exponential explicitly.
+
+The second session returned ACCEPT after deriving the sharp acyclic cap directly. It checked extraction of a common exponential from arbitrary dependent subset mixtures, the residual strip, the order-two base, the cubic inequality, the initial-atom extension and the exact boundary for removing an atom. The definition of positive holding means and the completion of the induction at its base were clarified following review. The manuscript reviewers checked the mathematics by hand. The author separately checked the primary sources and ran the executable controls.
+
+The repository's Python test suites ran under Python 3.12.3. Of 199 tests, 195 passed and four conditional Lean/Lake tests were skipped. The prior-work record check passed.
+
+A separate blind implementation session received the transition probabilities of the two rational witnesses and the three extremizing holding times. Its independently written `rational_example.py` computes raw moments by Gauss–Jordan elimination on each full transient generator. It checks both moment triples, the attainable cap and two perturbed chains. The replay adds one one-phase control and accumulates the last matrix entry so that a one-state chain retains its diagonal. This changes none of the independent implementation’s three- or four-state matrices.
+
+A supplemental blind calculation recovered the feedback gap and the derivative sign of the extremal ratio, but applied the extremizer outside its compact strip. Its proposed verifier was discarded. A three-phase countercheck uses two mandatory means of 7/16 and an optional mean of 49/32 with continuation probability 4/49. At unit mean its second moment is 7/4 and its third is 21315/4096, above 5, while the continued order-three formula is below 5. The executable check enforces the strip and verifies this counterexample to extrapolation.
+
+The author combined the independently derived geometric-lap formulas with the blind generator implementation in `independent.py`, restricting it to the proved strip and replacing floating-point comparisons by rational atom-bearing controls. The replay passed in all 98 parameter cases under optimized Python.
+
+A second supplemental blind derivation gave an alternative proof when both models permit initial absorption. It mixes an Erlang of order $n$ and unit rate with an exponential of mean $t$, giving the latter weight $K/t^3$. As $t$ tends to infinity the second normalized moment tends to $b_n$ and the ratio tends to $c_n+6K/[n(n+1)^2]$. Bracketing the desired strict ratio with two fixed values of $K$ gives an exact intermediate match at large finite $t$. An initial atom then increases its second normalized moment to the target while preserving the ratio. It proposed a strict lower-ratio condition for all atom-free targets with x above the compact strip, leaving the mixed-convention equality case unresolved. The two-phase input with moments (1, 8/5, 256/75) has a strictly positive atom and the manuscript's rational three-phase atom-free realization. This exact test disproves the proposed strict condition below the crossover.
+
+An unrestricted manuscript-blind rederivation reached the model's output limit before returning a report. That run contributed no audit verdict.
+
+The replacement blind session received the statements of the published moment bounds, the compact-strip extremizer, the Coxian representation and the proposed atom-removal cutoff. It received no manuscript or code. It independently obtained the all-order gap, its closed right endpoint, and the necessity and sufficiency on the mixed-convention boundary for orders at least two. It stopped short of proving the general atom-free interior interpolation. Its endpoint comment using different densities distinguishes laws only. For minimal order of the moment triple at that endpoint, the proof in the manuscript uses the Erlang variance equality together with the strictly positive gap in the third moment. The two manuscript reviews checked the interpolation, this endpoint argument, and order one.
