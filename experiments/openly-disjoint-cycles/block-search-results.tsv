@@ -27,3 +27,4 @@ r	beta	m	options	result	seconds	time_limit
 8	2	12	--sym	SAT	3	60
 6	2	8	--sym --target 4	UNSAT	0	60
 6	2	10	--sym --target 4	UNSAT	15	120
+10	2	20	--sym --target 8	UNKNOWN	900	900

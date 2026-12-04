@@ -11,8 +11,8 @@ This folder defines `r`-regular digraphs `D(b, l)` with small `c` and proves thr
 - `c_r ≤ 8 ⌈r/10⌉`, `c_r ≤ 21 ⌈r/27⌉` and `c_r ≤ 47 ⌈r/61⌉` for every `r`.
 - `limsup c_r / r ≤ 3 − √5 = 0.7639…` as `r → ∞`.
 
-The limit of `c_r / r` exists (Steiner, arXiv:2604.13700, Corollary 18), and to determine it is
-Problem 1.5 of Chen, Wu and Chen (arXiv:2610.41372), who attribute it to Steiner. The smallest
+The limit of `c_r / r` exists (Steiner, arXiv:2604.13700, Corollary 18). To determine it is
+Problem 2 of that paper and Problem 1.5 of Chen, Wu and Chen (arXiv:2610.41372). The smallest
 upper bound for the limit that we found in the literature is `5/6`, from `c_r ≤ 5 ⌈r/6⌉` in
 arXiv:2610.41372 (October 2026). [Prior work](#prior-work) says how far the search went.
 
@@ -69,8 +69,9 @@ and bound `max(27 − 12 + 6, 12) = 21`. `D(7, 28)` has degree 61 and bound
 Theorem 2 and Proposition 3 together give a bound `t₀ ⌈r/r₀⌉` for every degree `r`, where
 `D(b, l)` has degree `r₀` and bound `t₀`. The best of these is smaller than the earlier bounds
 listed in [What the sources give](#what-the-sources-give) for
-`r = 10, 11, 14, 15, 16, 19, 20, 21, 22, 23` and for every `r ≥ 25`. `bounds_by_degree.py`
-computes this for `r ≤ 420`; for `r > 216` it follows from `8 ⌈r/10⌉ < 5r/6`. The table shows
+`r = 10, 11, 14, 15, 16, 19, 20, 21, 22, 23` and for every `r ≥ 25`.
+`bounds_by_degree.py --max-degree 420` computes this for `r ≤ 420`; for `r > 216` it follows
+from `8 ⌈r/10⌉ < 5r/6`. The table shows
 some degrees for which a member of the family has exactly that degree.
 
 | `r` | 10 | 11 | 15 | 16 | 21 | 23 | 27 | 44 | 61 |
@@ -117,8 +118,11 @@ heads point to heads of the partner side and to the joints of their side; in `D(
 member with `k = b`, rule A6 is empty and heads point to no head. Each joint points only to
 chain vertices of the other stage.
 
-`D(1, 3)` has degree 6 and 56 vertices. A SAT solver found a digraph of this shape for degree 6,
-and the family generalizes it by hand.
+`D(1, 3)` has degree 6 and 56 vertices. The family started from a block that a SAT solver found
+for degree 6 with `β = 2` and `m = 12` (see
+[Side results](#side-results-for-degrees-4-and-5)); `D(1, 4)` and then the general definition
+were built by hand from its analysis. That block was not kept. `block-search-results.tsv` records
+only that the instance is satisfiable.
 
 ## Proof of Theorem 2
 
@@ -331,11 +335,13 @@ of vertices that `v` reaches without passing through `S`. A certificate file has
 vertex with four bit masks: the out-neighbours, the in-neighbours, the set `W` and the set `S`.
 `Certificate.check` computes the conditions, and the kernel evaluates it by `decide +kernel`. No
 `native_decide` and no `sorry` occur, and the proofs depend only on `propext`,
-`Classical.choice` and `Quot.sound`.
+`Classical.choice` and `Quot.sound`. On 4 December 2026 a clean build of
+`TruthMines.OpenlyDisjointCycles.Main` with Lean 4.35.0 took 45 seconds and at most 5.1 GB of
+memory, and `tools/verify_lean.py --compiled` passed for the six files with 62 declarations.
 
-`write_lean_certificate.py B L NAME` writes a certificate file. The two files in the repository
-are its output for `1 4 witness10` and `3 12 witness27`; a unit test compares them with a fresh
-output. Lean proves that the digraphs in these files are regular and have the separators. It
+`write_lean_certificate.py B L NAME > File.lean` writes a certificate file. The two files in the
+repository are its output for `1 4 witness10` and `3 12 witness27`; a unit test compares them
+with a fresh output. Lean proves that the digraphs in these files are regular and have the separators. It
 does not state that they are `D(1, 4)` and `D(3, 12)`; that link is the generator. The same
 check for `D(7, 28)` with its 544 vertices needed more than 10 GB of memory and was stopped, so
 that member is not in Lean.
@@ -347,14 +353,14 @@ Run every script with `python3 -E -B -O`.
 | Script | What it checks |
 | --- | --- |
 | `verify_two_sided_digraphs.py` | For every admissible `(b, l)` up to a degree: no loop, no repeated arc, all degrees equal `r`, and the separator of every vertex meets every cycle through it. Up to a number of vertices it also computes `c(D)` by maximum flow. |
-| `independent_check.py` | The same claims for eight members, by a program that another model wrote from `statement.md` alone. |
-| `check_implementations_agree.py` | The two programs produce the same arcs and the same `c(D)`. |
+| `independent_check.py` | For eight members: no loop, no repeated arc, all degrees equal `r`, and `c(D)` by maximum flow is at most the bound. Another model wrote the program from `statement.md` alone. It does not use the separators. |
+| `check_implementations_agree.py` | The two programs produce the same arcs, compared as multisets, and the same `c(D)` for the digraphs up to a number of vertices. |
 | `bounds_by_degree.py` | The table of bounds by degree. Arithmetic only. |
 | `write_lean_certificate.py` | Writes the Lean certificate of one member. |
 | `block_search.py` | Writes the SAT instances of the side results below. |
 | `test_two_sided_digraphs.py`, `test_block_search.py` | Unit tests, including cases where the checks must fail. |
 
-Results of the runs, all on the commit that adds this file:
+Results of the runs, all with the scripts of commit 6668a49:
 
 - `verify_two_sided_digraphs.py --max-degree 70 --exact-up-to 0` passes for all 56 admissible
   pairs with degree at most 70. The largest digraph, `D(1, 11)`, has 1608 vertices.
@@ -368,7 +374,8 @@ Results of the runs, all on the commit that adds this file:
 
 The first statement given to the other model was ambiguous about which indices each rule ranges
 over, and the program written from it reported repeated arcs. `statement.md` is the corrected
-statement; the program in this folder was written from it in a fresh run.
+statement; the program in this folder was written from it in a fresh run. Both files are kept
+as they were, so `statement.md` does not say that a digraph has at least one vertex.
 
 ## What the sources give
 
@@ -394,8 +401,11 @@ literature.
 `literature-notes.md` lists what was read and what was not.
 
 The search found no upper bound for `lim c_r / r` below `5/6` and no bound `c_10 ≤ 8`. This says
-only that the searched sources do not contain one. Google Scholar, MathSciNet and zbMATH were not
-searched, and Mader's two papers on the problem were not read.
+only that none was found in what was read. `literature-notes.md` lists it: statements of the two
+arXiv papers, the verdict files and notes of the public repositories in the report, and only
+the titles of the remaining items. The report keeps at most five results per query and venue.
+Google Scholar, MathSciNet and zbMATH were not searched, and Mader's two papers on the problem
+were not read.
 
 ## Limits
 
@@ -413,15 +423,18 @@ searched, and Mader's two papers on the problem were not read.
 Before the family was found, a SAT search looked for one block of a digraph of this kind with
 degree 4 or 5 and fewer than `r` openly disjoint cycles through each vertex. It found none.
 `block_search.py` writes the instances, and `block-search-results.tsv` lists every instance of
-the final run with its result.
+the final run with its result. The solver ran on one core of a shared machine at low priority,
+so the times are rough.
 
 A block has `m` inner vertices and `β` joints. Its arcs go from inner vertices to inner vertices
 and to joints. Every inner vertex has out-degree `r` and in-degree at most `r`, and every joint
 has in-degree `r`. The test digraph adds an arc from every joint to every inner vertex whose
 in-degree is below `r`. An instance asks for a block in which every inner vertex has a set of
 at most `r − 1` other vertices that meets every cycle through it in the test digraph. With
-`--sym` the block has an automorphism that swaps two halves, with `--free` a joint may have any
-in-degree from 1 to `r`, and with `--target T` the sets have at most `T` vertices.
+`--sym` the number `m` is even and the block has an automorphism that maps the inner vertex `u`
+to `u + m/2` modulo `m` and swaps the joints in pairs; when `β` is odd, one joint stays fixed. Other
+symmetries are not covered. With `--free` a joint may have any in-degree from 1 to `r`, and with
+`--target T` the sets have at most `T` vertices.
 
 Kissat 4.0.4 reported the following instances unsatisfiable, each within its time limit.
 
@@ -449,5 +462,6 @@ These are statements about the listed blocks of one model, not about all 4-regul
 digraphs. No proof of unsatisfiability was recorded or checked; the results rest on the solver's
 answer and on the encoding, which `test_block_search.py` tests against blocks of `D(1, 3)` and
 `D(1, 4)`. Larger instances were tried earlier and ran into the time limit. A time limit
-reached proves nothing: the solver also failed within 900 seconds on a degree 10 instance that
-the block of `D(1, 4)` satisfies.
+reached proves nothing. The last row of the file shows it: the solver did not decide the
+degree 10 instance with `--sym --target 8`, `β = 2` and `m = 20` within 900 seconds, although
+the block of `D(1, 4)` satisfies it (`test_block_search.py` checks that).

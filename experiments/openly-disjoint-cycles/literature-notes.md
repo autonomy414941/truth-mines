@@ -27,6 +27,7 @@ paraphrased only from sources that were opened; the place in the source follows 
 
 - Problem 1 (Seymour 2005): does every `r`-regular digraph `D` satisfy `c(D) ≥ r`? The paper
   notes that `c(D) ≤ r` always holds.
+- Theorem 3: every `r`-regular digraph `D` satisfies `c(D) ≥ ⌈3r/22⌉`.
 - Theorem 4, attributed to Mader: for every `k ≥ 2` there is a `2k²`-regular digraph `D` with
   `c(D) ≤ 2k² − k + 1`.
 - Proposition 1: `c_{rb} ≤ c_r · b` for all `r` and `b`. The proof blows up a digraph and uses a
@@ -35,6 +36,7 @@ paraphrased only from sources that were opened; the place in the source follows 
   `i ≤ j` is easy to see and was observed by Mader.
 - Corollary 18: the limit of `c_r / r` exists and lies between `3/22` and `7/8`. The proof shows
   that the limit equals the infimum of `c_r / r`.
+- Problem 2: determine the limit of `c_r / r`.
 
 ### Public language-model attempts, repository `graph-theory-AI/Graph-Theory-LLM-Proofs`
 
