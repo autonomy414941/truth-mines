@@ -43,7 +43,7 @@ def check(b, l, exact_up_to):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--max-degree", type=int, default=30)
-    parser.add_argument("--exact-up-to", type=int, default=110)
+    parser.add_argument("--exact-up-to", type=int, default=200)
     args = parser.parse_args()
     failed = False
     print("b\tl\tr\tvertices\tbound\tlargest_separator\texact_c\tbound_over_r")

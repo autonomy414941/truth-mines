@@ -28,12 +28,8 @@ Arcs. Write q' for the partner side of q.
     A8  the joint with index (b*q + n) mod G of stage 1 - c -> chain i of side (c, q),
         for D_i <= n < D_i + d_i
 
-In A8 the joint ("O", c, q, g) has index b*q + g, the number d_i is the number of arcs that
-chain vertex i still needs after A1 and A5,
-
-    d_i = l - i + 1 + max(0, min(b - 1, i - (l - b) - 1)),
-
-and D_i = d_1 + ... + d_{i-1}.
+In A8 the joint ("O", c, q, g) has index b*q + g, the number d_i = max(l - i + 1, b) is the
+number of arcs that chain vertex i still needs after A1 and A5, and D_i = d_1 + ... + d_{i-1}.
 """
 from collections import namedtuple
 
@@ -68,7 +64,7 @@ def admissible(max_degree):
 
 def needed(par, i):
     """d_i: the number of arcs from joints that chain vertex i receives."""
-    return par.l - i + 1 + max(0, min(par.b - 1, i - (par.l - par.b) - 1))
+    return max(par.l - i + 1, par.b)
 
 
 def offset(par, i):
