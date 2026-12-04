@@ -1427,6 +1427,20 @@
             "source": "https://github.com/tomato414941/truth-mines/blob/8eedce719693b44547726702b43b91a6d834b6ff/TruthMines/DisconnectedRealizationSpace/README.md",
             "type": "result",
             "value": 12
+          },
+          {
+            "case": "smallest-disconnected-realization-space",
+            "check": "certificate:experiments/eleven-point-realization-spaces/verify.py@7e62e4369ece5517660df2e1607c1d842cba2546#4c0f7f851d40754d38ec87ed6c432edc1a72ee4e2c27f4a86fb5dd5535b0d580",
+            "checked": true,
+            "claim": "proof",
+            "direction": "=",
+            "id": "smallest-disconnected-realization-space:eleven-point-low-dim-connected-classification",
+            "locator": "Result, Theorems A and B, and Checks (lines 19-304), verified by stdlib verify.py (74/74) and results/summary.json",
+            "quantity": "minimum number of elements of a rank-3 oriented matroid with empty 3-lines core and realization dimension <= 2 having a disconnected Tsukamoto realization space R(chi) (all <= 11 dim <= 1 matroids across 26,229 core cases and all 57,013 two-parameter classes on <= 11 points proved connected, establishing minimality of 12 in that class)",
+            "quote": "**Theorem A.** If the realization space of M has dimension at most 1, then R(χ) is connected for every χ with\nunderlying matroid M.\n\n**Theorem B.** If M has an empty 3-lines core and its realization space has dimension 2, then R(χ) is connected for\nevery χ with underlying matroid M. More generally, the same holds for the matroid of every construction with two\nparameters on at most 11 points, in the sense of the earlier experiment.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/7e62e4369ece5517660df2e1607c1d842cba2546/experiments/eleven-point-realization-spaces/README.md",
+            "type": "result",
+            "value": 12
           }
         ],
         "grounded": [
@@ -1647,7 +1661,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T16:57:22Z",
+  "generated_at": "2026-12-04T20:55:33Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
