@@ -575,6 +575,17 @@ and the audit above are the check of the Lean file.
   about Lemma 1. It noted that this file gave the limits of the search only by a
   pointer and did not repeat the convention on girth. Both are now stated here.
 
+- Gemini read this file a second time in its state after these changes, together
+  with the outputs of the runs and the two reports. It reported that every number and
+  graph6 string in the section "Results of the runs" equals the outputs, that the
+  sentences changed after the first reviews hold, and that the greedy test of
+  `enumerate_well_covered_prisms.py` cannot reject a well-covered prism. It listed
+  defects of wording: this file said that Proposition 12 repeats the proofs of the
+  paper although the proof of Theorem 3.9 could not be read in full, it gave a wrong
+  place for the name "PROOF.md", and it wrote graph6 strings that contain backticks
+  in single code spans. These are corrected, and two docstrings of the Lean file were
+  changed to match. No other model has read these last corrections.
+
 Before the proof was found, GPT (same model and effort) was asked for a proof of the
 conjecture. It returned partial results and no proof. Facts kept from that stage were
 derived again before they were used.
