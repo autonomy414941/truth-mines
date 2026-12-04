@@ -449,8 +449,9 @@ lemma two_le_boundaryCard {G : SimpleGraph V} [DecidableRel G.Adj] {r : ℕ} (hr
 /-! ## Atoms -/
 
 /-- `A` is an atom for the degree `r`: a nonempty vertex set with fewer than `r` boundary edges
-all of whose nonempty proper subsets have at least `r` boundary edges. The whole vertex set is an
-atom exactly when no nonempty proper vertex set has fewer than `r` boundary edges. -/
+all of whose nonempty proper subsets have at least `r` boundary edges. For a nonempty vertex type
+and `0 < r`, the whole vertex set is an atom exactly when no nonempty proper vertex set has fewer
+than `r` boundary edges. -/
 def IsAtom (G : SimpleGraph V) [DecidableRel G.Adj] (r : ℕ) (A : Finset V) : Prop :=
   A.Nonempty ∧ boundaryCard G A < r ∧
     ∀ X : Finset V, X.Nonempty → X ⊂ A → r ≤ boundaryCard G X

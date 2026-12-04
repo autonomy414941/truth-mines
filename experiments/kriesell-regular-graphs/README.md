@@ -11,12 +11,12 @@ The conjecture itself stays open, also for regular graphs of degree 5 or more. S
 
 ## Definitions
 
-All graphs are finite and simple and have at least one vertex. For a vertex set `S`, `c(G - S)` is the number of
-components of `G - S`. A graph `G` is *1-tough* if `c(G - S) <= |S|` for every `S` with
-`c(G - S) >= 2`. An edge `e` of a 1-tough graph is *critical* if `G - e` is not 1-tough,
-and `G` is *minimally 1-tough* if it is 1-tough and every edge is critical. This is the
-convention of `TruthMines/KriesellMinimallyTough/Defs.lean` (`IsUnitTough`,
-`IsMinimallyUnitTough`). The papers define a minimally 1-tough graph as a graph of toughness
+All graphs are finite and simple and have at least one vertex. For a vertex set `S`,
+`c(G - S)` is the number of components of `G - S`. A graph `G` is *1-tough* if
+`c(G - S) <= |S|` for every `S` with `c(G - S) >= 2`. An edge `e` of a 1-tough graph is
+*critical* if `G - e` is not 1-tough, and `G` is *minimally 1-tough* if it is 1-tough and
+every edge is critical. This is the convention of
+`TruthMines/KriesellMinimallyTough/Defs.lean` (`IsUnitTough`, `IsMinimallyUnitTough`). The papers define a minimally 1-tough graph as a graph of toughness
 exactly 1 in which every edge deletion lowers the toughness. Such a graph is 1-tough and all
 its edges are critical, so a graph that is not minimally 1-tough in the sense used here is
 not minimally 1-tough in the sense of the papers either.
@@ -29,6 +29,44 @@ An *atom* is a small set none of whose nonempty proper subsets is small; so ever
 proper subset `X` of an atom has `d(X) >= r`. Every small set contains an atom. The
 *attachment vertices* of an atom are its vertices with a neighbour outside it, and its
 *boundary edges* are the `d(A)` edges leaving it.
+
+### Sides and patterns
+
+These notions describe one side of a cut without the rest of the graph. They are used only
+in Proposition G.
+
+Fix `r`. A *side* is a graph `A` in which every vertex has degree at most `r`. A vertex `v`
+of `A` carries `r - deg(v)` *ports*. Let `k` be the number of ports, and number them
+`1, ..., k`. The side is an *atom side* if `0 < k < r` and every nonempty proper vertex
+subset `X` of `A` has `e(X, A - X) + p(X) >= r`, where `p(X)` is the number of ports at
+vertices of `X`. If `A` is an atom of an `r`-regular graph `G`, then `G[A]` is an atom side:
+the ports are the boundary edges of `A`, each at its end in `A`, and `e(X, A - X) + p(X)` is
+`d(X)`.
+
+A *pattern* on `k` ports marks some ports as *deleted* and partitions the other ports into
+*blocks*. Let `A'` be a side or a side with one edge removed, with the ports of the side,
+and let `Z` be a set of its vertices. The pattern `pat(Z)` deletes the ports at vertices of
+`Z` and puts two other ports into the same block when their vertices lie in the same
+component of `A' - Z`. The *value* of `Z` is `val(Z) = q - |Z|`, where `q` is the number of
+components of `A' - Z` without a port.
+
+For two patterns `P` and `K` on the same ports, `join(P, K)` is the number of components of
+the following graph. Its vertices are the blocks of `P` and the blocks of `K`, taken as
+different objects. For every port that is deleted in neither pattern, the block of the port
+in `P` is joined to the block of the port in `K`.
+
+Let `A` be an atom side and `K` a pattern. Then `F(K)` is the maximum of
+`val(Z) + join(pat(Z), K)` over all vertex sets `Z` of `A`, the empty set and the whole
+vertex set included. For an edge `xy` of `A`, `F_xy(K)` is the maximum of
+`val(Z) + join(pat(Z), K)`, with `val` and `pat` taken in `A - xy`, over all vertex sets `Z`
+that contain neither `x` nor `y` and for which `x` and `y` lie in different components of
+`(A - xy) - Z`. If there is no such `Z`, `F_xy(K)` is minus infinity.
+
+The edge `xy` *passes the side test* if one of the following holds.
+
+1. Some pattern `K` has `F_xy(K) > F(K)`.
+2. Some pattern `K` without deleted ports has `F_xy(K) >= 1` and
+   `val(Z) + join(pat(Z), K) <= 0` for every nonempty vertex set `Z` of `A`.
 
 ## Results
 
@@ -95,6 +133,11 @@ three boundary edges, its complement `V - A` is not an atom, and for every edge 
 every atom has at least three attachment vertices, and if it has exactly three, no two of
 them are adjacent. For `r = 6` every atom has exactly four boundary edges.
 
+**Proposition G (side test).** Let `xy` be a critical edge with both ends in an atom `A`.
+Then `xy` passes the side test in the atom side `G[A]`. The test depends only on the graph
+`G[A]`, on `r` and on the vertices at which the boundary edges start, and not on the rest
+of `G`.
+
 ## Proofs
 
 **Lemma 0.** Every nonempty proper vertex set `X` has `d(X) >= 2`.
@@ -116,10 +159,10 @@ set `S` has `w = c(H - S) >= 2` and `w > |S|`.
 is 1-tough. So `xy` is the only edge of `G` that joins two different components of `H - S`.
 
 Put `S_A = S ∩ A`, `S_B = S ∩ B` and `T_S = T ∩ S`. By the hypothesis on `xy`,
-`|T| <= 3` and `|T_S| <= 1`. A component of `H - S` is of *type A* if it meets `A` and of *type B* if it
-lies in `B`. The *piece* of a type A component `C` is `C ∩ A`. Let `m` be the number of
-type A components and `b` the number of type B components, so `w = m + b`. Let `t` be the
-number of boundary edges of `A` whose end in `A` lies in `S`.
+`|T| <= 3` and `|T_S| <= 1`. A component of `H - S` is of *type A* if it meets `A` and of
+*type B* if it lies in `B`. The *piece* of a type A component `C` is `C ∩ A`. Let `m` be the
+number of type A components and `b` the number of type B components, so `w = m + b`. Let `t`
+be the number of boundary edges of `A` whose end in `A` lies in `S`.
 
 **Step 0.** `S_A` is not empty. Suppose it is empty, and let `P` be the piece of the
 component of `x`. Then `y` is in `A - P`, and `A - P` is a union of pieces, so `xy` is the
@@ -146,8 +189,8 @@ type B components. So `c(G - (S_B ∪ T_S)) >= b + 1 >= 2`, and 1-toughness of `
 
 **Step 3.** If `T_S` and `S_B` are empty and `B ∪ T` lies in one component `C_0` of
 `H - S`, then `m <= |S_A|`. Let `R` be the piece of `C_0`, so `T` lies in `R`. Put
-`W = A - R`. Then `W` contains `S_A`
-and misses `T`, so `W` is a nonempty proper subset of `A` and `d(W) >= r`. No boundary edge
+`W = A - R`. Then `W` contains `S_A`, which is not empty by Step 0, and misses `T`. So `W`
+is a nonempty proper subset of `A` and `d(W) >= r`. No boundary edge
 of `A` starts in `W`, so every edge leaving `W` ends in `R`. Such an edge starts in `S_A`,
 or it is `xy`. Hence `e(S_A, R) >= r - a_R`, where `a_R = 1` if `xy` joins `R` to another
 piece and `a_R = 0` otherwise. Let `P` be a piece other than `R`. It has `d(P) >= r` and no
@@ -221,9 +264,53 @@ Proposition C reads `r - k >= r - k + k - 2`, that is, `k <= 2`. ∎
 ### Proof of Corollary 6
 
 Take `S` as in Proposition C and put `S_A = S ∩ A` and `j = |T_S|`. The second alternative
-of Proposition C is excluded by the hypothesis, so `j >= 2`. Step 2 gives `b <= |S_B| + j - 1`, also when `b = 0`. With
-`m + b = w >= |S| + 1` this gives `m >= |S_A| + 2 - j`. Every piece is a union of components
-of `(G[A] - xy) - S_A`, so that graph has at least `m` components. ∎
+of Proposition C is excluded by the hypothesis, so `j >= 2`. Step 2 gives
+`b <= |S_B| + j - 1`, also when `b = 0`. With `m + b = w >= |S| + 1` this gives
+`m >= |S_A| + 2 - j`. Every piece is a union of components of `(G[A] - xy) - S_A`, so that
+graph has at least `m` components. ∎
+
+### Proof of Proposition G
+
+Let `B = V - A`, and let the boundary edges of `A` be `a_i b_i` with `a_i` in `A` and `b_i`
+in `B`, for `i = 1, ..., k`. For a set `Y` of vertices of `B` define `pat_B(Y)` and
+`val_B(Y)` as for `A`, with the vertices `b_i` in place of the vertices `a_i`.
+
+*Gluing.* Let `A'` be `G[A]` or `G[A] - xy`, let `G'` be `G` or `G - xy` accordingly, and
+let `S` be a vertex set with `Z = S ∩ A` and `Y = S ∩ B`. A component of `G' - S` that
+contains no end of a boundary edge is a component of `A' - Z` without a port or a component
+of `G[B] - Y` without a vertex `b_i`. The other components of `G' - S` are unions of
+components of `A' - Z` that contain a port and of components of `G[B] - Y` that contain a
+vertex `b_i`. Two of these are joined by the boundary edge `a_i b_i` when neither end is in
+`S`, and in no other way. So their number is `join(pat(Z), pat_B(Y))`, and
+
+`c(G' - S) - |S| = val(Z) + val_B(Y) + join(pat(Z), pat_B(Y))`.
+
+*The test.* By the Reduction in the proof of Theorem A there is a set `S` that contains
+neither `x` nor `y`, such that `x` and `y` lie in different components of `(G - xy) - S`
+and `c((G - xy) - S) - |S| >= 1`. Put `Z = S ∩ A`, `Y = S ∩ B` and `K = pat_B(Y)`. The
+vertices `x` and `y` lie in different components of `(G[A] - xy) - Z`, so `Z` is one of the
+sets in the definition of `F_xy`, and gluing gives `F_xy(K) >= 1 - val_B(Y)`.
+
+Since `G` is 1-tough, `c(G - S') <= |S'|` for every nonempty vertex set `S'`.
+
+Suppose `Y` is not empty. For every vertex set `Z'` of `A` the set `Z' ∪ Y` is nonempty, so
+gluing gives `val(Z') + join(pat(Z'), K) <= -val_B(Y)`. Hence `F(K) <= -val_B(Y)` and
+`F_xy(K) >= 1 + F(K)`. This is the first alternative of the test.
+
+Suppose `Y` is empty. Then `K` has no deleted port. Every component of `G[B]` contains a
+vertex `b_i`, because `G` is connected, so `val_B(Y) = 0`. For every nonempty vertex set
+`Z'` of `A`, gluing gives `val(Z') + join(pat(Z'), K) <= 0`, and `F_xy(K) >= 1`. This is the
+second alternative. ∎
+
+The proof uses only that `G` is 1-tough. It does not use that `G` is regular or that `A` is
+an atom, so the same statement holds for every nonempty proper vertex set `A` of a 1-tough
+graph, with the edges leaving `A` as ports.
+
+*The empty set.* An atom side is connected and has no bridge. Otherwise a component, or one
+side of a bridge, would be a nonempty proper vertex set `X` with `e(X, A - X) <= 1`, so
+`p(X) >= r - 1` and `p(A - X) >= r - 1`, and `k >= 2r - 2 >= r`. So in an atom side the empty
+set is never one of the sets `Z` in the definition of `F_xy`, and for the empty set in the
+definition of `F` the value is 0 and the pattern has one block.
 
 ### Proof of Lemma E
 
@@ -246,8 +333,9 @@ lie in `C - A'` and be smaller than `C`. So `G - A'` is connected. ∎
 
 If `G` has no small set, Theorem B applies to any edge. Otherwise `G` has an atom `A`. By
 Lemma 0 and the hypothesis, `d(A) = 2`. By Lemma E the two boundary edges start at two
-different vertices `p` and `q` of `A`. The vertex `p` has `r - 1 >= 2` neighbours in `A`; let `u` be one of them. The
-only attachment vertex other than `p` is `q`, so Theorem A applies to the edge `pu`.
+different vertices `p` and `q` of `A`. The vertex `p` has `r - 1 >= 2` neighbours in `A`;
+let `u` be one of them. The only attachment vertex other than `p` is `q`, so Theorem A
+applies to the edge `pu`.
 
 Corollaries 2 and 3 follow as stated. For Corollary 4, degree 3 and 4 are excluded by
 Corollaries 2 and 3.
@@ -255,14 +343,13 @@ Corollaries 2 and 3.
 For Corollary 5, let `G` be minimally 1-tough and `r`-regular with `r >= 3`. By Corollaries
 2 and 3, `r >= 5`. By Theorem B, `G` has a small set, hence an atom. An atom `A` with two
 boundary edges would give a non-critical edge as in the proof of Theorem 1, so every atom
-has at least three. Then `V - A` is not an atom, by Proposition F. If `xy` is an edge inside
-an atom `A`, Theorem A shows that at least two attachment vertices lie outside `{x, y}`. An
-atom has an attachment vertex `v` by Lemma 0, and by Lemma E `v` has fewer than `r / 2`
-neighbours outside `A`, so
-it has a neighbour `u` in `A`. The edge `vu` leaves two attachment vertices aside, which
-makes three with `v`. If there are exactly three and two of them were adjacent, the edge
-between them would leave only one aside. For `r = 6`, `d(X) = 6|X| - 2 e(X)` is even, and an
-atom has `2 < d(A) < 6`. ∎
+has at least three. An atom `A` has an attachment vertex `v` by Lemma 0, and by Lemma E `v`
+has fewer than `r / 2` neighbours outside `A`, so it has a neighbour `u` in `A`. The edge
+`vu` lies inside `A` and is critical, so `V - A` is not an atom, by Proposition F. If `xy`
+is an edge inside an atom `A`, Theorem A shows that at least two attachment vertices lie
+outside `{x, y}`. For the edge `vu` these two make three with `v`. If there are exactly
+three and two of them were adjacent, the edge between them would leave only one aside. For
+`r = 6`, `d(X) = 6|X| - 2 e(X)` is even, and an atom has `2 < d(A) < 6`. ∎
 
 ## Lean
 
@@ -332,6 +419,29 @@ records the exit status of the generator and of the checker for every stage.
 compares their counts with `compare_summaries.py`. Tests are in
 `test_verify_atom_theorem.py`.
 
+`check_atom_sides.cpp` reads graphs in graph6 format as sides for a degree `R`. For every
+atom side it decides for every edge whether it passes the side test of Proposition G, by
+brute force over all vertex sets and all patterns. `verify_atom_sides.py` is a second
+implementation in Python. Its mode `graphs` checks Proposition G against brute force on the
+atoms of regular graphs: every critical edge inside an atom must pass. Its mode `cuts` does
+the same for every vertex set with at most four leaving edges in graphs that need not be
+regular. `independent_side_check.py` is a third implementation. Another model (GPT, through
+the Codex command line tool) wrote it from the subsection
+[Sides and patterns](#sides-and-patterns) alone, together with a description of the output
+format. It was given neither the proof nor the other programs. It is kept as it was
+delivered.
+
+`run_side_checks.sh GENG OUTDIR full` runs `check_atom_sides` on all candidates for atom
+sides with at most 12 vertices for the degrees 5 and 6. The candidates for `k` ports are the
+connected graphs with `(r a - k) / 2` edges on `a` vertices whose degrees lie between
+`r - k / 2` and `r`. It also lets the three implementations list the passing edges of the
+smaller candidates, which must give identical lists, and runs the modes `graphs` and `cuts`.
+It exits with a nonzero status if some atom side has all its edges passing. Tests are in
+`test_verify_atom_sides.py`.
+
+`summarize_checks.py OUTDIR` prints the tables of
+[Results of the checks](#results-of-the-checks) from the outputs of `run_checks.sh`.
+
 Results are in [Results of the checks](#results-of-the-checks).
 
 ## What is taken from other work
@@ -346,10 +456,12 @@ Results are in [Results of the checks](#results-of-the-checks).
 - A referee run with another model (GPT, through the Codex command line tool) pointed out
   that Theorem A does not need `G - A` to be connected, which is Step 4, and supplied the
   graph on 29 vertices for the second alternative of Proposition C.
-- Theorem A, Propositions C and F and Lemmas D and E were found in this project. The sources read
-  for this work do not contain a proof that no cubic graph or no 4-regular graph is
-  minimally 1-tough. `prior-work.md` and `literature-notes.md` say what was searched and
-  what was not. That search is the limit of the novelty claim.
+- Theorem A, Propositions C, F and G and Lemmas D and E were found in this project. The
+  sources read for this work do not contain a proof that no cubic graph or no 4-regular
+  graph is minimally 1-tough. `prior-work.md` and `literature-notes.md` say what was
+  searched and what was not. That search is the limit of the novelty claim. Nothing was
+  searched for Proposition G in particular; describing one side of a small cut by the
+  partitions it induces on the cut edges is a standard device.
 
 ## Limits
 
@@ -360,9 +472,10 @@ Results are in [Results of the checks](#results-of-the-checks).
   They do not exclude one. The computer checks found no regular graph of degree 5 or more in
   which all edges inside some atom are critical, and they cover only the orders listed in
   [Results of the checks](#results-of-the-checks).
-- Nothing is proved for graphs that are not regular. Lemma 0, Lemma E, Steps 0, 1 and 3 and
-  Theorem B use that all vertices have the same degree.
+- Nothing is proved for graphs that are not regular. The definition of an atom refers to the
+  degree `r`, and the counts in Step 1, Step 3, Lemma E and Theorem B use that every vertex
+  has degree `r`.
 - The computer checks of Propositions C and F, of Corollary 6 and of Lemmas D and E cover
   small graphs only, and on these graphs critical edges inside atoms with three or more
-  boundary edges are rare or absent. For such atoms the checks of Steps 0 to 4 over all
-  vertex sets are the stronger evidence.
+  boundary edges are rare or absent. The checks of Steps 0 to 4 run over all vertex sets and
+  do not need a critical edge to be present.
