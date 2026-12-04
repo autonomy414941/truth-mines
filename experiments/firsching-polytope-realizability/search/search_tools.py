@@ -14,7 +14,7 @@ import re
 
 import numpy as np
 from scipy.optimize import linprog
-from scipy.sparse import csr_matrix, vstack
+from scipy.sparse import csr_matrix
 
 
 def read_facets(path):
@@ -319,51 +319,6 @@ class Search:
             if rho < 1e-9:
                 break
         return P
-
-    def to_sphere(self, P, steps=2000, rho=0.02, keep=0.5, floor=0.5):
-        """Deform a realization towards the unit sphere without leaving the realization space.
-
-        Each step solves a linear program in the displacements D: minimize sum_i | |p_i|^2 - 1 + 2 p_i.D_i |
-        subject to every value staying at least `keep` times its current value, and at least `floor` times the
-        starting margin, to first order, within a box trust region. A step is kept only if the true margin stays
-        above half that floor and the true deviation decreases.
-        Returns the configuration and its largest | |p_i| - 1 |.
-        """
-        S, n = self.S, self.S.n
-        C = len(S.idx)
-
-        def deviation(X):
-            return np.abs(np.sum(X * X, axis=1) - 1).sum()
-
-        cur = deviation(P)
-        least = floor * S.values(P).min()
-        rows = np.repeat(np.arange(C), 20)
-        cols = (4 * S.idx[:, :, None] + np.arange(4)).reshape(C, 20).ravel()
-        for _ in range(steps):
-            v, G = S.values(P), S.gradients(P)
-            A_c = csr_matrix((-G.reshape(C, 20).ravel(), (rows, cols)), shape=(C, 5 * n))
-            r = np.sum(P * P, axis=1) - 1
-            # s_i >= +-(r_i + 2 p_i.D_i)
-            er = np.repeat(np.arange(n), 4)
-            lin = csr_matrix((2 * P.ravel(), (er, np.arange(4 * n))), shape=(n, 5 * n))
-            sl = csr_matrix((np.ones(n), (np.arange(n), 4 * n + np.arange(n))), shape=(n, 5 * n))
-            A_ub = vstack([A_c, lin - sl, -lin - sl])
-            b_ub = np.concatenate([v - np.maximum(keep * v, least), -r, r])
-            res = linprog(np.r_[np.zeros(4 * n), np.ones(n)], A_ub=A_ub, b_ub=b_ub,
-                          bounds=[(-rho, rho)] * (4 * n) + [(0, None)] * n, method="highs")
-            if res.status != 0:
-                rho /= 2
-            else:
-                Q = P + res.x[:4 * n].reshape(n, 4)
-                new = deviation(Q)
-                if S.values(Q).min() > least / 2 and new < cur:
-                    P, cur = Q, new
-                    rho = min(rho * 1.5, 0.2)
-                else:
-                    rho /= 2
-            if rho < 1e-10 or cur < 1e-13:
-                break
-        return P, np.abs(np.linalg.norm(P, axis=1) - 1).max()
 
     def improve(self, P, rounds=30, patience=4):
         best = self.S.values(P).min()

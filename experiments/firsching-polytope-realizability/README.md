@@ -99,15 +99,19 @@ The 432 conditions of the lemma, with the signs of a coherent orientation of the
 must satisfy. With all points but one fixed, each condition is affine in the free point, so the room left for a
 vertex is an open polyhedron. `search/search.py free` places a facet and one more vertex at random and then the
 other vertices one at a time, each at a random point with at least half of the largest possible normalized margin
-(a linear program), and starts again when a vertex has no room. On a 16-core machine, 12 such searches ran for 20
-minutes; 5 of them found a realization, after 1,518 to 10,100 attempts each.
+(a linear program), and starts again when a vertex has no room. The certificate comes from an earlier script, not
+shipped, with the same placement in the box [−10, 10]^4 and the first five points near a standard simplex: 12 of its
+searches ran for 20 minutes on a 16-core machine, and 5 found a realization, after 1,518 to 10,100 attempts each.
+`search.py free` itself, with seeds 1 to 4 and at most 30 minutes each, found realizations with seed 4 (after
+2,940 attempts) and seed 2 (after 189,408); seeds 1 and 3 found none in 217,855 and 219,459 attempts.
 
 The realizations are thin. `search.py` with a starting configuration improves the smallest determinant by
 coordinate moves and sequential linear programming in the box [−1, 1]^4, then raises the smallest ratio of a
 determinant to the sum of the absolute values of its gradient, which bounds, to first order, how far a coordinate
-may move before a sign can change. The best of the five reached 1.5 × 10^−6 for that ratio and 3.1 × 10^−9 for the smallest
-determinant. `search/round_realization.py` multiplies the points by N = 10^(2 + i/40), rounds them, and keeps the
-first N that passes the exact check: N = 70,794. A margin this small may explain why the nonlinear optimization of
+may move before a sign can change. The best of the five reached 1.5 × 10^−6 for that ratio and 3.1 × 10^−9 for the
+smallest determinant. `search/round_realization.py` multiplies the points by N = 10^(2 + i/40), rounds them, and
+keeps the first N that passes the exact check: N = 70,794. The realization of seed 4 above reached 9.1 × 10^−8 and
+rounds at N = 794,328; the one of seed 2 reached 9.0 × 10^−10 and does not round on this grid. A margin this small may explain why the nonlinear optimization of
 [F] did not find a realization (a guess; we did not run that method).
 
 ## Searches that found nothing
@@ -116,14 +120,18 @@ These numbers are evidence about the methods, not about the questions.
 
 - Inscription of F374225 (`search.py sphere`): the same placement on the unit sphere, where each vertex goes to a
   point of the sphere found by a local improvement built from linear programs (`best_on_sphere`); it need not be
-  the best point. RESULTS-INSCRIBE
-- T2775 (`search.py free`): RESULTS-T2775
-- Question 2 (`search.py sphere`, five minutes for each of the thirteen): RESULTS-Q2
+  the best point. Eight searches, five of them stopped after 15 to 17 minutes and three after 50, made at least
+  144,600 attempts; one placed 11 of the 12 vertices, none placed all.
+- T2775 (`search.py free`): four searches of 50 minutes made at least 1,008,800 attempts; 34 placed 13 of the
+  14 vertices, none placed all.
+- Question 2 (`search.py sphere`, five minutes for each of the thirteen): between 2,558 and 3,243 attempts each;
+  none placed all 10 vertices, every one placed 9 at best.
 - Controls: on a known inscribed neighborly polytope with 10 vertices (the first line of Firsching's
   `neighborly10_4inscribed.txt`), the sphere search found an inscription in its second attempt; on the first known
-  inscribed one with 12 vertices it RESULTS-CONTROL. So a failure on 12 vertices says little.
-- Deforming a realization of F374225 towards the sphere by linear programming, keeping every condition, stopped at
-  once: the realizations are too thin to move far.
+  inscribed one with 12 vertices (label 0 of `neighborly12_4inscribed.txt.xz`) it found none in 18,455 attempts
+  over 30 minutes, placing 11 vertices once. So the failure on F374225 says nothing about its inscribability, while
+  the failure on the thirteen 10-vertex cases, next to the quick success on the 10-vertex control, agrees with
+  Firsching's expectation that they are not inscribable.
 
 ## Files
 
