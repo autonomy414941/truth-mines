@@ -73,6 +73,31 @@ unit-tough graph `G : SimpleGraph V`:
     universal bound, and registers the settled theorem alongside Kriesell's conjecture and the
     quarter-linear barrier in `#frontier`.
 
+## Regular graphs (`RegularGraphs.lean`)
+
+`RegularGraphs.lean` is independent of the degree bound above and uses only `Defs.lean`. For an
+`r`-regular graph it writes `boundaryCard G X` for the number of edges with exactly one end in
+`X`, and calls a nonempty vertex set an atom (`IsAtom G r A`) if it has fewer than `r` boundary
+edges while each of its nonempty proper subsets has at least `r`. It proves:
+
+- `isUnitTough_deleteEdges_of_no_small_cut`: if `3 ≤ r` and every nonempty proper vertex set
+  has at least `r` boundary edges, deleting any edge leaves a unit-tough graph;
+- `isUnitTough_deleteEdges_of_atom`: if `G` is unit-tough, `A` is an atom and at most one
+  vertex of `A` other than `x`, `y` has a neighbour outside `A`, then deleting the edge `xy`
+  leaves a unit-tough graph;
+- `not_isMinimallyUnitTough_of_isRegularOfDegree_three` and
+  `not_isMinimallyUnitTough_of_isRegularOfDegree_four`: no cubic and no 4-regular graph on a
+  nonempty vertex type is minimally unit-tough;
+- `minDegree_eq_two_of_regular_of_isMinimallyUnitTough`: a minimally unit-tough regular graph of
+  degree at most four on at least three vertices has minimum degree two, which is Kriesell's
+  conjecture for these graphs;
+- `regular_isMinimallyUnitTough_dichotomy`: a minimally unit-tough regular graph on at least
+  three vertices has degree two, or degree `r ≥ 5` and a vertex set `X` with
+  `2 < boundaryCard G X < r`.
+
+Kriesell's conjecture for regular graphs of degree five or more is not settled by this file.
+The paper proofs and the computer checks are in `experiments/kriesell-regular-graphs/`.
+
 ## File inventory
 
 - `Defs.lean`: `compCount`, `IsUnitTough`, `IsMinimallyUnitTough`, `IsCriticalCut`, `compVerts`,
@@ -85,6 +110,14 @@ unit-tough graph `G : SimpleGraph V`:
   `absurd_low_beta_corner`, `absurd_high_beta_corner`.
 - `Main.lean`: `minimally_unit_tough_deg_bound`, `minimally_unit_tough_minDegree_lt`,
   `minimally_unit_tough_minDegree_lt_rat`, `minimally_unit_tough_strictly_improves_ksv`.
+- `RegularGraphs.lean`: `boundaryCard`, `IsClosedFamily`, `IsAtom`,
+  `isUnitTough_deleteEdges_of_no_small_cut`, `isUnitTough_deleteEdges_of_atom`,
+  `exists_edge_deleteEdges_isUnitTough_of_two_edge_atom`,
+  `exists_edge_deleteEdges_isUnitTough_of_regular`, `not_isMinimallyUnitTough_of_regular`,
+  `not_isMinimallyUnitTough_of_isRegularOfDegree_three`,
+  `not_isMinimallyUnitTough_of_isRegularOfDegree_four`,
+  `minDegree_eq_two_of_regular_of_isMinimallyUnitTough`,
+  `regular_isMinimallyUnitTough_dichotomy`.
 - `Questions.lean`: registers `KriesellUniversalSlopeBound` (proved) alongside open follow-up
   questions `KriesellConjecture` and `KriesellQuarterLinearBound`.
 
@@ -93,7 +126,8 @@ unit-tough graph `G : SimpleGraph V`:
 Run these commands from the repository root:
 
 ```bash
-lake build TruthMines.KriesellMinimallyTough.Main TruthMines.KriesellMinimallyTough.Questions
+lake build TruthMines.KriesellMinimallyTough.Main TruthMines.KriesellMinimallyTough.Questions \
+  TruthMines.KriesellMinimallyTough.RegularGraphs
 python3 -B tools/verify_lean.py --compiled --json TruthMines/KriesellMinimallyTough/*.lean
 python3 -B tools/check_records.py
 ```

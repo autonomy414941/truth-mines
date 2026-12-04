@@ -50,6 +50,7 @@ import TruthMines.HigherDimErdosSzekeres.Main
 import TruthMines.HigherDimErdosSzekeres.Questions
 import TruthMines.KriesellMinimallyTough.Main
 import TruthMines.KriesellMinimallyTough.Questions
+import TruthMines.KriesellMinimallyTough.RegularGraphs
 import TruthMines.HypercubeC6Turan.Questions
 import TruthMines.BucklingPlateRatio.AllDimensions
 import TruthMines.WellCoveredCartesianSquares.Classification
