@@ -24,8 +24,9 @@ Main definitions:
   individual unit scalars), proved equivalent in `isBalancedRepeatedBasis_iff_orbit`.
 * `balancedMinimizes 𝕜 d N p`, `optimalitySet 𝕜 d N`, `transitionExponent 𝕜 d N`: the set of
   exponents in `(0, 2]` where balanced repeated bases minimize `F_p` and its supremum `p_*^𝔽(d, N)`.
-* Target theorem statements (`TheoremPart1Statement`, `TheoremPart2Statement`,
-  `TheoremPart3Statement`, `TransitionExponentStatement`, `ComplexLeRealTransitionStatement`,
+* Target theorem statements (`RepeatedBasisOptimalityNearTwoStatement`,
+  `SimplexTightFrameCompetitorStatement`, `DivisibleRepeatedBasisOptimalityStatement`,
+  `TransitionExponentStatement`, `ComplexLeRealTransitionStatement`,
   `RepeatedFrameMinimizersFullStatement`) proved in `Main.lean`.
 -/
 
@@ -584,21 +585,23 @@ lemma framePotential_continuousOn {𝕜 : Type*} [RCLike 𝕜] {d N : ℕ}
 
 /-! ### Target Theorem Statements (proved in `Main.lean`) -/
 
-/-- **Theorem Part 1**: for `d ≥ 2`, `0 < p < 2`, and `(2 - p) N ≥ 32768 d⁴`, every unit
-configuration `X` in `𝔽^d` satisfies `F_p(X) ≥ B`, with equality if and only if `X` is a balanced
-repeated orthonormal basis (equivalently, in the symmetry orbit of `canonicalBalancedBasis` by
+/-- **Repeated-basis optimality near exponent `2`** (first part of the main theorem): for `d ≥ 2`,
+`0 < p < 2`, and `(2 - p) N ≥ 32768 d⁴`, every unit configuration `X` in `𝔽^d` satisfies
+`F_p(X) ≥ B`, with equality if and only if `X` is a balanced repeated orthonormal basis
+(equivalently, in the symmetry orbit of `canonicalBalancedBasis` by
 `isBalancedRepeatedBasis_iff_orbit`). -/
-def TheoremPart1Statement (𝕜 : Type*) [RCLike 𝕜] : Prop :=
+def RepeatedBasisOptimalityNearTwoStatement (𝕜 : Type*) [RCLike 𝕜] : Prop :=
   ∀ {d N : ℕ}, 2 ≤ d → ∀ {p : ℝ}, 0 < p → p < 2 →
     (32768 : ℝ) * (d : ℝ) ^ 4 ≤ (2 - p) * (N : ℝ) →
     ∀ X : Fin N → EuclideanSpace 𝕜 (Fin d), IsUnitConfig X →
       balancedEnergy d N ≤ framePotential p X ∧
       (framePotential p X = balancedEnergy d N ↔ IsBalancedRepeatedBasis X)
 
-/-- **Theorem Part 2**: for `d ≥ 2`, `0 < r < d`, `k ≥ r`, `N = k d + r`, `0 < p < 2`, and
-`(2 - p) N ≤ (d - r) / (4 d (d + 1))`, there exists a real unit configuration `X` in `ℝ^d`
-(hence also in `ℂ^d` via `embedRealConfig`) with `F_p(X) ≤ B - Δ / 2`. -/
-def TheoremPart2Statement : Prop :=
+/-- **Simplex–basis tight-frame competitor** (second part of the main theorem): for `d ≥ 2`,
+`0 < r < d`, `k ≥ r`, `N = k d + r`, `0 < p < 2`, and `(2 - p) N ≤ (d - r) / (4 d (d + 1))`,
+there exists a real unit configuration `X` in `ℝ^d` (hence also in `ℂ^d` via `embedRealConfig`)
+with `F_p(X) ≤ B - Δ / 2`. -/
+def SimplexTightFrameCompetitorStatement : Prop :=
   ∀ {d k r : ℕ}, 2 ≤ d → 0 < r → r < d → r ≤ k →
     ∀ {p : ℝ}, 0 < p → p < 2 →
       let N : ℕ := k * d + r
@@ -606,9 +609,10 @@ def TheoremPart2Statement : Prop :=
       ∃ X : Fin N → EuclideanSpace ℝ (Fin d),
         IsUnitConfig X ∧ framePotential p X ≤ balancedEnergy d N - residueGap d N / 2
 
-/-- **Theorem Part 3**: for `d ≥ 2`, `N ≥ d` with `d ∣ N` (`N % d = 0`), and every `0 < p < 2`,
-balanced repeated orthonormal bases uniquely minimize `F_p` in `𝔽^d`. -/
-def TheoremPart3Statement (𝕜 : Type*) [RCLike 𝕜] : Prop :=
+/-- **Divisible-cardinality optimality** (third part of the main theorem): for `d ≥ 2`, `N ≥ d`
+with `d ∣ N` (`N % d = 0`), and every `0 < p < 2`, balanced repeated orthonormal bases uniquely
+minimize `F_p` in `𝔽^d`. -/
+def DivisibleRepeatedBasisOptimalityStatement (𝕜 : Type*) [RCLike 𝕜] : Prop :=
   ∀ {d N : ℕ}, 2 ≤ d → d ≤ N → N % d = 0 →
     ∀ {p : ℝ}, 0 < p → p < 2 →
     ∀ X : Fin N → EuclideanSpace 𝕜 (Fin d), IsUnitConfig X →
@@ -645,11 +649,11 @@ def ComplexLeRealTransitionStatement : Prop :=
 interval, strict uniqueness strictly below `p_*^𝔽`, field comparison `p_*^ℂ ≤ p_*^ℝ`, and the
 two-sided transition rate. -/
 def RepeatedFrameMinimizersFullStatement : Prop :=
-  TheoremPart1Statement ℝ ∧
-  TheoremPart1Statement ℂ ∧
-  TheoremPart2Statement ∧
-  TheoremPart3Statement ℝ ∧
-  TheoremPart3Statement ℂ ∧
+  RepeatedBasisOptimalityNearTwoStatement ℝ ∧
+  RepeatedBasisOptimalityNearTwoStatement ℂ ∧
+  SimplexTightFrameCompetitorStatement ∧
+  DivisibleRepeatedBasisOptimalityStatement ℝ ∧
+  DivisibleRepeatedBasisOptimalityStatement ℂ ∧
   TransitionExponentStatement ℝ ∧
   TransitionExponentStatement ℂ ∧
   ComplexLeRealTransitionStatement
