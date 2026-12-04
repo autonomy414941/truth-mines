@@ -13,19 +13,19 @@ graph `G` is the Cartesian product `G □ K₂`. A vertex `x` of `G` is isolatab
 independent set `J` of `G` satisfies `V(G) \ N[J] = {x}`. For a triangle-free graph `G` on a finite
 vertex type, this file proves:
 
-* `not_adj_of_isIsolatable_of_isWellCovered_prism`: if the prism of `G` is well-covered, then
-  every isolatable vertex of `G` has no neighbour;
-* `not_isIsolatable_of_isWellCovered_prism`: if moreover `G` is connected and has at least two
-  vertices, then `G` has no isolatable vertex. This is Conjecture 4.1 of Hartnell, Rall, and Wash,
-  "On well-covered Cartesian products", Graphs and Combinatorics 34 (2018), without its
-  hypothesis that `G` contains a cycle of order 4;
-* `isWellCovered_prism_of_isolatable_imp_isolated`: the converse, which follows the proofs of
-  Theorems 2.3 and 3.9 of that paper;
-* `isWellCovered_prism_iff`: the prism of `G` is well-covered if and only if every isolatable
-  vertex of `G` has no neighbour.
+* `not_adj_of_isIsolatable_of_isWellCovered_prism` (Theorem A): if the prism of `G` is
+  well-covered, then every isolatable vertex of `G` has no neighbour;
+* `not_isIsolatable_of_isWellCovered_prism` (Corollary B): if moreover `G` is connected and has
+  at least two vertices, then `G` has no isolatable vertex. This is Conjecture 4.1 of Hartnell,
+  Rall, and Wash, "On well-covered Cartesian products", Graphs and Combinatorics 34 (2018),
+  without its hypothesis that `G` contains a cycle of order 4;
+* `isWellCovered_prism_of_isolatable_imp_isolated` (Proposition 12): the converse, which follows
+  the proofs of Theorems 2.3 and 3.9 of that paper;
+* `isWellCovered_prism_iff` (Theorem C): the prism of `G` is well-covered if and only if every
+  isolatable vertex of `G` has no neighbour.
 
-The proof is the one in `experiments/well-covered-prisms/README.md`, and the lemma numbers below
-are the numbers used there.
+The proof is the one in `experiments/well-covered-prisms/README.md`, and the names of the
+statements and the lemma numbers below are the ones used there.
 -/
 
 namespace TruthMines.WellCoveredPrisms
@@ -825,7 +825,7 @@ theorem false_of_isolates_of_adj (hwc : IsWellCovered (prism G))
   obtain ⟨z, hz⟩ := hser m hm
   exact hmin z hz.2.1 hz
 
-/-- Theorem 1 for an isolating set. -/
+/-- Theorem A for an isolating set. -/
 theorem not_adj_of_isolates (hwc : IsWellCovered (prism G))
     (hG : ∀ ⦃a b c⦄, G.Adj a b → G.Adj b c → ¬G.Adj a c) {x : V} {J : Set V}
     (hJ : Isolates G x J) (y : V) : ¬G.Adj x y := by
@@ -833,7 +833,7 @@ theorem not_adj_of_isolates (hwc : IsWellCovered (prism G))
   obtain ⟨J₀, hJ₀, hmax⟩ := exists_isolates_maximal_far hJ
   exact false_of_isolates_of_adj hwc hG hJ₀ rfl hmax hy
 
-/-- **Theorem 1.** If the prism of a triangle-free graph `G` is well-covered, then an isolatable
+/-- **Theorem A.** If the prism of a triangle-free graph `G` is well-covered, then an isolatable
 vertex of `G` has no neighbour. -/
 theorem not_adj_of_isIsolatable_of_isWellCovered_prism {G : SimpleGraph V} (hG : G.CliqueFree 3)
     (hwc : IsWellCovered (G □ (⊤ : SimpleGraph Bool))) {x : V} (hx : IsIsolatable G x) (y : V) :
@@ -844,7 +844,7 @@ theorem not_adj_of_isIsolatable_of_isWellCovered_prism {G : SimpleGraph V} (hG :
     (fun a b c hab hbc hac => hG {a, b, c} (SimpleGraph.is3Clique_triple_iff.mpr ⟨hab, hac, hbc⟩))
     hJ y
 
-/-- **Corollary 2.** If `G` is a connected triangle-free graph with at least two vertices and the
+/-- **Corollary B.** If `G` is a connected triangle-free graph with at least two vertices and the
 prism of `G` is well-covered, then `G` has no isolatable vertex. This is Conjecture 4.1 of
 Hartnell, Rall, and Wash (2018), without the hypothesis that `G` contains a cycle of order 4. -/
 theorem not_isIsolatable_of_isWellCovered_prism [Nontrivial V] {G : SimpleGraph V}
@@ -1172,7 +1172,7 @@ theorem card_add_card_isolated (h : ∀ x J, Isolates G x J → ∀ y, ¬G.Adj x
     (Finset.univ.filter fun v : V => ∀ u, ¬G.Adj v u)
   omega
 
-/-- The converse of Theorem 1, following Theorems 2.3 and 3.9 of Hartnell, Rall, and Wash. -/
+/-- The converse of Theorem A, following Theorems 2.3 and 3.9 of Hartnell, Rall, and Wash. -/
 theorem isWellCovered_prism_of_forall_isolates
     (hG : ∀ ⦃a b c⦄, G.Adj a b → G.Adj b c → ¬G.Adj a c)
     (h : ∀ x J, Isolates G x J → ∀ y, ¬G.Adj x y) : IsWellCovered (prism G) := by
@@ -1193,14 +1193,14 @@ theorem isWellCovered_prism_of_isolatable_imp_isolated {G : SimpleGraph V} (hG :
     (fun a b c hab hbc hac => hG {a, b, c} (SimpleGraph.is3Clique_triple_iff.mpr ⟨hab, hac, hbc⟩))
     (fun x J hJ => h x (isIsolatable_iff.mpr ⟨J, hJ⟩))
 
-/-- **Theorem 13.** The prism of a triangle-free graph `G` is well-covered if and only if every
+/-- **Theorem C.** The prism of a triangle-free graph `G` is well-covered if and only if every
 isolatable vertex of `G` has no neighbour. -/
 theorem isWellCovered_prism_iff {G : SimpleGraph V} (hG : G.CliqueFree 3) :
     IsWellCovered (G □ (⊤ : SimpleGraph Bool)) ↔ ∀ x, IsIsolatable G x → ∀ y, ¬G.Adj x y :=
   ⟨fun hwc _ hx y => not_adj_of_isIsolatable_of_isWellCovered_prism hG hwc hx y,
     isWellCovered_prism_of_isolatable_imp_isolated hG⟩
 
-/-- **Corollary 14.** The prism of a connected triangle-free graph `G` with at least two vertices
+/-- **Theorem C, second part.** The prism of a connected triangle-free graph `G` with at least two vertices
 is well-covered if and only if `G` has no isolatable vertex. -/
 theorem isWellCovered_prism_iff_of_connected [Nontrivial V] {G : SimpleGraph V}
     (hconn : G.Connected) (hG : G.CliqueFree 3) :
