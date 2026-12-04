@@ -724,6 +724,29 @@
           "kakeya-conjecture-r4:minkowski-dimension-in-r4:implied-by-spherical-restriction"
         ]
       },
+      "gaussian-minimum-zones": {
+        "checked_results": [
+          {
+            "case": "gaussian-minimum-zones",
+            "check": "certificate:experiments/gaussian-minimum-zones/verify.py@cd411369349d0646a8868d2938db8534f638a24d#95c94311ceccd2b1f6b71733e1cf64206dca615857434b4898cfb2ec3d00f5b0",
+            "checked": true,
+            "claim": "construction",
+            "direction": ">=",
+            "id": "gaussian-minimum-zones:high-threshold-moment-and-near-covering-zone",
+            "locator": "Theorem parts 1-3 (lines 5-15), sector residual estimate (lines 17-47), Gaussian and spherical local proofs (lines 49-86), and Jiang-Polyanskii off-orbit separation (lines 88-96), verified by verify.py",
+            "quantity": "minimum dimension d >= 3 for strict global uniqueness of the regular planar cosine orbit in Kunisky Conjecture 4.1 near the covering half-width pi/(2n), together with global large-threshold and large-moment uniqueness in Conjecture 3.1 for all n >= 3",
+            "quote": "1. There is a finite \\(T_n\\) such that for every \\(t\\ge T_n\\),\n   \\(\\Pr(m_U(G)>t)\\ge\\Pr(m_V(G)>t)\\).\n2. There is a finite \\(P_n\\) such that for every real \\(p\\ge P_n\\),\n   \\(\\mathbb E m_U(G)^p\\ge\\mathbb E m_V(G)^p\\).\n3. For each fixed \\(d\\ge3\\) there is \\(\\epsilon_{n,d}>0\\) such that, throughout \\(h/2-\\epsilon_{n,d}<\\alpha<h/2\\), the \\(n\\) zones \\(\\{x\\in S^{d-1}:|\\langle x,u_j\\rangle|\\le\\sin\\alpha\\}\\) cover the greatest surface measure for \\(V\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/cd411369349d0646a8868d2938db8534f638a24d/experiments/gaussian-minimum-zones/README.md",
+            "type": "result",
+            "value": 3
+          }
+        ],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "hadamard-conjecture:order=2396": {
         "checked_results": [
           {
@@ -1379,7 +1402,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T11:38:25Z",
+  "generated_at": "2026-12-04T11:46:39Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6187,16 +6210,16 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 219,
+      "ours": 220,
       "quiet": 3538
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 551,
+    "curated": 552,
     "curated_status": {
-      "bounded": 159,
+      "bounded": 160,
       "claimed": 88,
       "open": 226,
       "settled": 78
@@ -6204,14 +6227,14 @@
     "drift": {
       "current": 1082,
       "moved": 395,
-      "unchecked": 3443
+      "unchecked": 3444
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 551,
+      "curated": 552,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -6220,20 +6243,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 246,
+      "truth_mines": 247,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4920,
+    "problems": 4921,
     "status": {
-      "bounded": 160,
+      "bounded": 161,
       "claimed": 195,
       "open": 3573,
       "settled": 992
     },
     "tier": {
       "catalog": 4369,
-      "frontier": 294,
+      "frontier": 295,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
@@ -6242,7 +6265,7 @@
     "truth_mines_questions": 176,
     "truth_mines_settled": 122,
     "verification": {
-      "certificate": 113,
+      "certificate": 114,
       "lean": 452,
       "none": 3460,
       "paper": 883,
