@@ -10,10 +10,10 @@ longer works in $d=10$ because the improvement of the bootstrap function $f_3$ f
 This directory runs their notebooks in the open-source interpreter Mathics3, reproduces the $d=11$
 computation, and measures how far $d=10$ is from closing. The run found errors in the published notebooks:
 after correcting them the published $d=11$ constants no longer close, but constants at most 6.3% larger do.
-For $d=10$ the result is negative. If the bounds of the corrected notebooks grow with the assumed bounds, no
-choice of constants closes $d=10$ with them; we did not prove that they do, but they did at every point where
-we tested it.
-Counting longer walks explicitly gains little, and in a sensitivity test $d=10$ closes only when every bound
+They still close when four matrix entries that reuse a bound of the wrong kind (one of them provably too
+small; not corrected here) are tripled. For $d=10$ the result is negative. If the bounds of the corrected
+notebooks grow with the assumed bounds, no choice of constants closes $d=10$ with them; we did not prove that
+they do, but a finite-difference test found no violation at any point where we ran it. Counting longer walks explicitly gains little, and in a sensitivity test $d=10$ closes only when every bound
 on a NoBLE coefficient is scaled by about 0.5, while $d=11$ still closes with those bounds scaled by 1.2.
 
 ## The bootstrap
@@ -56,9 +56,11 @@ it closes in the seventh pass, at $\Gamma_1=1.01555$,
 $\Gamma_2=1.08007$, $c_\mu=1.004$, $c=(0.008868,0.07027,0.10962,0.05449,0.04110,0.02237)$: every ratio lies
 between 0.99900 and 0.99979, the technical conditions hold, and the spectral radii of the matrices whose
 series bound the coefficients are at most 0.08
-([results/search-d11-corrected.log](results/search-d11-corrected.log)). The $d=11$ result therefore stands
-after the corrections, with $c_{0,0,\mathbb Z^d\setminus\{0\}}$ 6.3% larger and the other constants at most 1.8%
-larger.
+([results/search-d11-corrected.log](results/search-d11-corrected.log)). The corrections therefore do not
+overturn the $d=11$ result: it closes with $c_{0,0,\mathbb Z^d\setminus\{0\}}$ 6.31% larger and the other
+constants at most 1.82% larger. This is not a verification of the proof. Four blocks of a matrix that bounds
+the lace-expansion series keep the notebook's bounds, which are of the wrong kind and in one case provably too
+small (finding 10); the search still closes with those blocks tripled. The runs also do not control rounding.
 
 ### $d=10$ with the $d=11$ constants
 
@@ -126,9 +128,12 @@ negative bound on a sum of absolute values and an $F(x^{(4)})$ below $x^{(4)}$, 
 conditions alone would take for success.) $B$ and $\bar B$ have nonnegative entries, and the spectral radius
 of a nonnegative matrix does not decrease when its entries grow, so every $x$ above $x^{(4)}$ fails as well
 if the diagram bounds that form the entries grow with $x$. Hence no constants close $d=10$ in this
-analysis. At $x^{(0)},\dots,x^{(3)}$ all 36 perturbations raised no margin and lowered no output, so the
-assumption held wherever we tested it; finite differences at four points do not prove it, and the statement
-concerns the bounds of the notebooks as corrected here, not the NoBLE method with better bounds.
+analysis. At $x^{(0)},\dots,x^{(3)}$ none of the 36 perturbations (each coordinate raised by 1%, compared
+with relative tolerance $10^{-12}$) raised a margin or lowered an output. We did not test the validity of the
+perturbed points, and finite differences at four points do not prove the assumption. The statement concerns
+the bounds of the notebooks as corrected here, not the NoBLE method with better bounds. Four entries of
+$\bar B$ reuse bounds of the wrong kind, one provably too small (finding 10); valid bounds for them would only
+make $\bar B$ larger.
 
 The same iteration in $d=11$ converges in 22 steps to $P=1.0132$, $U=1.0102$, $\Gamma_2=1.07633$,
 $c=(0.008655,0.06731,0.10773,0.05325,0.04010,0.02181)$
@@ -259,13 +264,15 @@ that fails by a factor of 2.
    the closed triangle and square (with $M=$ `RSteps`). The corrected notebook uses $q(q+1)/2$.
 4. **Missing factor $\Gamma_2$ in remainders.** The first remainder term of the open bubble and the 11
    remainder terms of the weighted bubbles (`WeightedBubble` with 3 to 5 explicit steps) bound a two-point
-   function by the SRW Green function without the factor $\Gamma_2(2d-2)/(2d-1)$ that (5.39) requires, and that
-   the notebook's own bound on $G$ includes. On $(p_I,p_c)$ in $d=11$ this factor is 1.024 at the published
-   $\Gamma_2$.
+   function by the SRW Green function without the factor that (5.39)–(5.40) of 1506.07969 require and that
+   the notebook's own bound on $G$ includes (`VarGamma2`: $\Gamma_2(2d-2)/(2d-1)$ on $(p_I,p_c)$, 1.024 in $d=11$
+   at the published $\Gamma_2$; $(2d-2)/(2d-1)$ at $p_I$).
 5. **Non-repulsive blocks.** By (5.5) of 1506.07977 the matrix $\bar B$ combines $A^\iota$ with the non-repulsive
    blocks $A^\ast$. The notebook defines bounds `Bound[ANonRep, ...]` for them but builds `Matrix[ANonRep, s]`
-   from the repulsive bounds `Bound[A, ...]`, which are smaller. The defined entry with three two-point
-   functions, `Bound[ANonRep, 2, 2, s]`, also has $\Gamma_2$-factor squared where (5.39) gives the cube.
+   from the repulsive bounds `Bound[A, ...]`. These coincide with them in the rows $a=0,1$ and are smaller in
+   the row $a=2$, where the repulsive bounds take a minimum with an extraction bound. The defined entry with
+   three two-point functions, `Bound[ANonRep, 2, 2, s]`, also has the factor `VarGamma2` squared where (5.39)
+   of 1506.07969 gives the cube.
 6. **Lower bound on the NoBLE remainder.** The call of `betaRfDeltaLower` passes the odd part of
    $\Delta\Xi^\iota$ at 0 twice; the second argument should be the even part.
 7. **Technical condition II.** The denominator of the bound on $f_2$ is
@@ -277,13 +284,32 @@ that fails by a factor of 2.
 8. **Swapped arguments in the bound on $f_3$.** The notebook passes $\beta_{R_\Phi}$ and $\beta_{R_F}$ to
    `BoundFThree`, whose parameters are in the order $\beta_{R_F},\beta_{R_\Phi}$; only the second is used, in the
    term of (3.64) of 1506.07969 that needs $\beta_{R_\Phi}$. The notebook therefore uses $\beta_{R_F}$ there, which
-   is the larger of the two in our runs, so the error weakens the bound without invalidating it.
+   is the larger of the two in all four coefficient logs, so there the error weakens the bound without
+   invalidating it.
 9. **SRW data.** The tabulated $I_{1,0}(0)=G(0)$ is about $2\times10^{-9}d$ smaller than $1+G(e_1)$ in every
    dimension of the table ($2.0\times10^{-8}$ in $d=10$, $2.2\times10^{-8}$ in $d=11$), which the identity
    $G(0)=1+G(e_1)$ forbids; an Arb quadrature agrees with $1+G(e_1)$ ([results/srw-crosscheck.log](results/srw-crosscheck.log),
    a numerical comparison, not an enclosure). The other values checked agree to $10^{-13}$ or better.
 
-The *corrected* runs apply 1–8; the data correction of 9 is used only in the two runs named *green-identity*.
+10. **Non-repulsive blocks that reuse repulsive bounds (not corrected).** By Table 9 of 1506.07977 the blocks
+    $A_{a,b,\ast}$ with $b\ne0$ are the diagrams of $A_{a,b}$ (Table 8) with the non-repulsive diagrams
+    $B^\ast,T^\ast$ of (4.5)–(4.6) in place of the repulsive ones, and the matrix entry is
+    $(A^\ast)_{a,b}=\sup_v\sum_{x,y}A_{a,b,\ast}(0,v,x,y)$. For $(a,b)=(0,1),(0,2),(1,1),(1,2)$ the notebook's
+    `Bound[ANonRep, a, b, s]` is the repulsive bound, and for $(0,1)$ it is too small. There
+    $(A^\ast)_{0,1}=\sum_{x,y}\tau_{1,p}(x)\tau_{\underline1,p}(y-x)\tau_{1,p}(y)$, where the middle factor is $p$ for a
+    neighbour. The terms in which one of $x,y$ is a neighbour of 0 and the other is at distance 2 alone give
+    $2p^4[2d(2d-2)(2-p^2)+2d]$, using $\tau_p(e)\ge p$, $\tau_p(2e)\ge p^2$ and $\tau_p(e+f)\ge1-(1-p^2)^2$ for
+    orthogonal unit vectors $e,f$. At $p_I$ in $d=11$ this is 0.0092657, while the notebook uses 0.0089220
+    (line `PROBE s=i NonRep01` in [results/nonrep-d11-1.log](results/nonrep-d11-1.log)). The repulsive diagram
+    counts only bond-disjoint loops; the non-repulsive one also counts paths that share bonds. We have no
+    derived bound for these four blocks, so the corrected runs keep the notebook's. As a sensitivity test,
+    `percolation-corrected-nonrep.m` multiplies all four by `NONREP`. With `NONREP` $=1.5$, 2 or 3 the $d=11$
+    search still closes in the seventh pass, with constants within 0.05% of those of the corrected run and
+    $f_3$ ratio at most 0.999806 ([results/nonrep-d11-1.5.log](results/nonrep-d11-1.5.log),
+    [results/nonrep-d11-2.log](results/nonrep-d11-2.log), [results/nonrep-d11-3.log](results/nonrep-d11-3.log)).
+
+The *corrected* runs apply 1–8; the data correction of 9 is used only in the two runs named *green-identity*,
+and 10 only in the sensitivity runs named *nonrep* (`NONREP` $=1$ repeats the corrected search).
 
 ## Running the notebooks in Mathics3
 
@@ -303,11 +329,13 @@ is handled without touching the mathematics.
   the ordered scan of Mathics3 would return the same rule: the rule list is sorted by precedence and has at most
   one such definition per left side (an assignment to `DownValues` can break both), no other rule for `f` (a
   pattern, a conditional definition or a definition with other arguments) has a precedence key at or below the
-  indexed rule's, and `f` is not `Orderless`, `Flat` or `OneIdentity`. Otherwise the full scan and the
-  interpreter's own insertion run. On the edge cases in `patch_mathics_cases.m` (conditional and literal
-  definitions of the same left side, patterns, `Unset`, `Clear`, attributes set later, an `Orderless` head inside
-  a held argument, real-number keys, `DownValues` assigned out of order or with a repeated left side) the
-  patched and unpatched interpreters print the same results. The notebooks never assign `DownValues`. With the index, a run loads the notebooks in
+  indexed rule's, and neither `f` nor `List` is `Orderless`, `Flat` or `OneIdentity` (`List` is `Locked`, but
+  Python code can change its attributes). Otherwise the full scan and the interpreter's own insertion run. On
+  the edge cases in `patch_mathics_cases.m` (conditional and literal definitions of the same left side,
+  patterns, `Unset`, `Clear`, attributes set later, an `Orderless` head inside a held argument, real-number
+  keys, `DownValues` assigned out of order or with a repeated left side) and in `patch_mathics_cases.py`
+  (`List` made `Orderless` from Python) the patched and unpatched interpreters print the same results. The
+  notebooks assign neither `DownValues` nor attributes of `List`. With the index, a run loads the notebooks in
   about a minute and repeats a pass of the percolation notebook in about 25 seconds.
 
 The notebooks also clear variables such as `t`, `m`, `a`, `b` and `v`; the drivers' loop variables avoid those
@@ -325,9 +353,9 @@ We did not propagate either error through the analysis.
 | :--- | :--- |
 | `fetch_notebooks.sh` | download the five notebooks from the authors' site and check `notebooks.sha256` |
 | `linearize_notebook.py` | turn the input cells of a `.nb` file into linear Wolfram Language text |
-| `build_mathics_sources.py` | write `build/` from `notebooks/`: the notebook as published, the corrected version, the $\kappa$ variant, and the data with or without the corrected $G(0)$ |
+| `build_mathics_sources.py` | write `build/` from `notebooks/`: the notebook as published, the corrected version, the $\kappa$ and non-repulsive variants, and the data with or without the corrected $G(0)$ |
 | `patch_mathics.py` | literal-rule index for Mathics3 (speed only) |
-| `patch_mathics_cases.m` | edge cases on which the patched and unpatched Mathics3 must print the same |
+| `patch_mathics_cases.m`, `patch_mathics_cases.py` | edge cases on which the patched and unpatched Mathics3 must print the same |
 | `run_all.sh` | start every run quoted here |
 | `run_mathics.sh` | start one driver at low priority in an output directory |
 | `mathics/load.m` | load the SRW and general notebooks; `STEPS` sets the explicit walk length (default 10), `DATA` the data directory |
@@ -335,7 +363,7 @@ We did not propagate either error through the analysis.
 | `mathics/from_below.m` | iterate the concluded bounds from below in the variables $(P,U,\Gamma_2,c)$; with `MONOTONE`, also test monotonicity at each iterate |
 | `mathics/constant_grid.m` | grid over $\Gamma_2$ and a common scale of the $f_3$ constants |
 | `mathics/coefficient_report.m` | coefficient bounds and the derived quantities $\beta$ at the $d=11$ constants |
-| `mathics/open_diagram_probe.m` | both forms of the open triangle and square bounds |
+| `mathics/open_diagram_probe.m` | both forms of the open triangle and square bounds, and the block $A^\ast_{0,1}$ at $p_I$ against a lower bound on its diagram |
 | `mathics/report.m` | outcome of one pass |
 | `srw_crosscheck.py` | compare tabulated SRW integrals with an Arb quadrature (a numerical check, not an enclosure) |
 | `srw_table_precision.py` | error of the SRW difference tables in double precision against 80 digits |
@@ -350,6 +378,7 @@ python3 build_mathics_sources.py
 python3 -m venv venv && venv/bin/pip install mathics3==10.0.1 python-flint
 venv/bin/python patch_mathics.py venv/lib/python3.12/site-packages
 venv/bin/mathics -q -f patch_mathics_cases.m
+venv/bin/python patch_mathics_cases.py
 MATHICS=$PWD/venv/bin/mathics ./run_all.sh
 venv/bin/python srw_crosscheck.py build/data/SRWIntegralsData.nb 10
 venv/bin/python srw_table_precision.py notebooks 10

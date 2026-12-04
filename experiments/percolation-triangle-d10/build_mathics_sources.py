@@ -11,6 +11,9 @@ Writes
   build/percolation-corrected.m   the same with the corrections in CORRECTIONS
   build/percolation-corrected-kappa.m  the corrected version in which the general analysis reads every bound on
                                   a NoBLE coefficient multiplied by KAPPA (a diagnostic, not a bound)
+  build/percolation-corrected-nonrep.m  the corrected version in which the four non-repulsive blocks A*_{a,b}
+                                  with b != 0 that reuse a repulsive bound, (a, b) = (0, 1), (0, 2), (1, 1),
+                                  (1, 2), are multiplied by NONREP (a sensitivity test, not a bound)
   build/data/*.nb                 the two data notebooks with machine-precision numbers
   build/data-green-identity/*.nb  the same, with the tabulated G(0) = I_{1,0}(0) replaced by 1 + G(e_1)
 A line Print["CELL <file> <k> ", DateString[]] before each input cell reports progress.
@@ -160,6 +163,10 @@ def main():
     # The general analysis starts at cell 42; from there on every coefficient bound is read times KAPPA.
     split = corrected.index('Print["CELL Percolation 42 "')
     (build / "percolation-corrected-kappa.m").write_text(corrected[:split] + scale_coefficients(corrected[split:]))
+    nonrep = corrected
+    for block in ("0,1,s]=", "0,2,s]=", "1,1,s]=", "1,2,s]="):
+        nonrep = replace_once(nonrep, "Bound[ANonRep," + block, "Bound[ANonRep," + block + "NONREP ")
+    (build / "percolation-corrected-nonrep.m").write_text(nonrep)
 
     data = {name: machine_numbers((notebooks / name).read_text(encoding="utf-8"))
             for name in ("SRWIntegralsData.nb", "SRWCountData.nb")}

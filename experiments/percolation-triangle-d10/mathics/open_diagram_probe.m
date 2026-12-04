@@ -19,3 +19,7 @@ restOS=(1/2)(ComputedSteps+1-m)(ComputedSteps+2-m)((2d z[s])^(ComputedSteps+1))(
 Print["PROBE s=",s," m=",m," OpenTriangle K=",kOT," notebook=",expOT*r1OTnb+restOT," corrected=",expOT+r1OT+restOT," used=",Bound[OpenTriangle,m,s]];
 Print["PROBE s=",s," m=",m," OpenSquare   K=",kOS," notebook=",expOS*r1OSnb+restOSnb," corrected=",expOS+r1OS+restOS," used=",Bound[OpenSquare,m,s]];
 ,{m,1,4}],{s,{i,o}}];
+(* The non-repulsive block A*_{0,1} at p_I, and a lower bound on the diagram it bounds, the sum over x, y of
+   tau(x) tau_{=1}(y - x) tau(y): only the terms with one of x, y a neighbour of 0 and the other at distance 2,
+   with tau(e) >= p, tau(2e) >= p^2 and tau(e + f) >= 1 - (1 - p^2)^2 for orthogonal unit vectors e, f. *)
+Print["PROBE s=i NonRep01=",N[Bound[ANonRep,0,1,i]]," lower bound on the diagram=",N[2 z[i]^4 ((2d)(2d-2)(2-z[i]^2)+2d)]];

@@ -24,6 +24,9 @@ done
 for D in 10 11; do for N in 6 8 10; do
   run extraction-length-d$D-$N bootstrap_search "DIM=$D;" "PARAM=4;" 'BODY="percolation-corrected.m";' "STEPS=$N;"
 done; done
+for F in 1 1.5 2 3; do
+  run nonrep-d11-$F bootstrap_search "DIM=11;" "PARAM=4;" 'BODY="percolation-corrected-nonrep.m";' "NONREP=$F;" "NITER=60;"
+done
 for G in 1.06 1.09 1.12 1.15 1.20 1.30; do
   run grid-d10-gamma2-$G constant_grid "DIM=10;" "PARAM=4;" 'BODY="percolation-corrected.m";' "GAMMA2LIST={$G};" \
     "TLIST={0.5,0.75,1,1.25,1.5,2,3};"

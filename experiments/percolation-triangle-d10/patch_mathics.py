@@ -7,13 +7,13 @@ hash index of the literal, unconditional rules of each list and uses it for both
 
 A rule is indexed only if its left side is f[a1, a2, ...] with a user symbol f and arguments built from integers,
 strings, symbols and lists.  Such a pattern matches exactly the identical expression: these atoms match only
-themselves (a real number would also match a nearby real) and List has no attribute that changes matching (a
-nested head such as an Orderless one could).  A lookup returns the indexed rule only when Mathics' ordered scan
+themselves (a real number would also match a nearby real), and no other nested head can carry an attribute that
+changes matching (an Orderless one could).  A lookup returns the indexed rule only when Mathics' ordered scan
 would return the same rule.  Mathics keeps the list sorted by pattern precedence, but an assignment to
 DownValues can store any order, so the index is used only for a list that is sorted and has at most one
 unconditional rule per indexed left side.  It is not used when some other rule (a pattern, or a conditional or
-non-indexed definition) has a precedence key at or below the hit's and could therefore come first, nor when f
-has the attribute Orderless, Flat or OneIdentity.  In every other case the full scan and Mathics' own insertion
+non-indexed definition) has a precedence key at or below the hit's and could therefore come first, nor when f or
+List has the attribute Orderless, Flat or OneIdentity (List is Locked, but Python code can change its attributes).  In every other case the full scan and Mathics' own insertion
 run, so results do not change.
 
 Usage: python3 patch_mathics.py SITE_PACKAGES_DIR   (idempotent)
@@ -144,9 +144,9 @@ if MARK not in text:
                 from mathics.core.attributes import A_FLAT, A_ONE_IDENTITY, A_ORDERLESS
                 from mathics.core.definitions import literal_rule
 
-                if len(downvalues) > 16 and not (
-                    evaluation.definitions.get_attributes(lookup_name) & (A_FLAT | A_ORDERLESS | A_ONE_IDENTITY)
-                ):
+                literal_attributes = evaluation.definitions.get_attributes(lookup_name)
+                literal_attributes |= evaluation.definitions.get_attributes("System`List")
+                if len(downvalues) > 16 and not literal_attributes & (A_FLAT | A_ORDERLESS | A_ONE_IDENTITY):
                     hit = literal_rule(downvalues, new)
                     if hit is not None:
                         yield hit
