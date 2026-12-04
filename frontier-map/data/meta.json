@@ -1168,7 +1168,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-03T23:13:49Z",
+  "generated_at": "2026-12-04T00:05:07Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6009,7 +6009,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 234,
+      "truth_mines": 235,
       "wikipedia": 375
     },
     "own_mentions": 1506,
