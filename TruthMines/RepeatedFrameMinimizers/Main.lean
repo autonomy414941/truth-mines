@@ -263,7 +263,24 @@ theorem transition_exponent_properties (𝕜 : Type*) [RCLike 𝕜] :
       linarith
     have hM0 : overlapDefect X = 0 := (overlapDefect_eq_zero_iff hX).mpr h01
     exact ((zero_defect_energy_ge_balanced_and_eq_iff hd0 hp0 hX hM0).2).mp heq
-  -- Part C: two-sided Θ(1 / N) transition rate whenever 0 < N % d
+  -- Divisible case: N % d = 0 forces pstar = 2
+  have hdiv_eq : N % d = 0 → pstar = 2 := by
+    intro hmod
+    have hd_le_N : d ≤ N :=
+      le_trans (le_trans (Nat.le_self_pow (by decide) d) (Nat.le_mul_of_pos_left _ (by decide))) hN.le
+    have hge : 2 ≤ pstar := by
+      by_contra hlt
+      push Not at hlt
+      set q : ℝ := (pstar + 2) / 2
+      have hq_gt : pstar < q := by dsimp only [q]; linarith
+      have hq0 : 0 < q := lt_trans hpstar_pos hq_gt
+      have hq2 : q < 2 := by dsimp only [q]; linarith
+      have hq_mem : q ∈ optimalitySet 𝕜 d N :=
+        ⟨hq0, hq2.le, fun X hX ↦ (divisible_repeated_basis_optimality 𝕜 hd hd_le_N hmod hq0 hq2 X hX).1⟩
+      have hq_le : q ≤ pstar := le_csSup hbdd hq_mem
+      linarith
+    exact le_antisymm hpstar_le2 hge
+  -- Two-sided Θ(1 / N) transition rate whenever 0 < N % d
   have hrate : 0 < N % d →
       (((d - N % d : ℕ) : ℝ) / (4 * (d : ℝ) * ((d : ℝ) + 1) * (N : ℝ))) < 2 - pstar ∧
       2 - pstar ≤ (32768 : ℝ) * (d : ℝ) ^ 4 / (N : ℝ) := by
@@ -309,16 +326,15 @@ theorem transition_exponent_properties (𝕜 : Type*) [RCLike 𝕜] :
         field_simp [hN_pos.ne', hd_pos.ne', (by linarith : (d : ℝ) + 1 ≠ 0)]
         ring
       exact heq.le
-    have hcomp_eq : ∃ X : Fin (k * d + r) → EuclideanSpace ℝ (Fin d),
+    have hcomp_eq : ∃ X : Fin (k * d + r) → EuclideanSpace 𝕜 (Fin d),
         IsUnitConfig X ∧ framePotential p₀ X ≤ balancedEnergy d (k * d + r) - residueGap d (k * d + r) / 2 :=
-      simplex_tight_frame_competitor hd hr0 hrd hrk hp₀_pos hp₀_lt2 (by simpa [hN_eq] using hδ₀N)
+      simplex_tight_frame_competitor_over 𝕜 hd hr0 hrd hrk hp₀_pos hp₀_lt2 (by simpa [hN_eq] using hδ₀N)
     rw [hN_eq] at hcomp_eq
-    obtain ⟨X_real, hX_real_unit, hX_real_le⟩ := hcomp_eq
+    obtain ⟨X_comp, hX_comp_unit, hX_comp_le⟩ := hcomp_eq
     have hΔ_pos : 0 < residueGap d N := residueGap_pos hd0 hr0
     have hnot_mem : p₀ ∉ optimalitySet 𝕜 d N := by
       intro hp₀_mem
-      have hge := hp₀_mem.2.2 (embedRealConfig 𝕜 X_real) (isUnitConfig_embedRealConfig hX_real_unit)
-      rw [framePotential_embedRealConfig] at hge
+      have hge := hp₀_mem.2.2 X_comp hX_comp_unit
       linarith
     rw [hinterval] at hnot_mem
     have hpstar_lt : pstar < p₀ := by
@@ -326,7 +342,7 @@ theorem transition_exponent_properties (𝕜 : Type*) [RCLike 𝕜] :
       exact hnot_mem ⟨hp₀_pos, not_lt.mp hle⟩
     dsimp only [p₀] at hpstar_lt
     linarith
-  exact ⟨hinterval, huniq, hrate⟩
+  exact ⟨hpstar_pos, hpstar_le2, hinterval, huniq, hdiv_eq, hrate⟩
 
 /-- **Field comparison**: `transitionExponent ℂ d N ≤ transitionExponent ℝ d N` for `d ≥ 2` and
 `N > 16384 d⁴`. -/
@@ -364,6 +380,7 @@ theorem repeated_frame_minimizers_full : RepeatedFrameMinimizersFullStatement :=
   ⟨repeated_basis_optimality_near_two ℝ,
    repeated_basis_optimality_near_two ℂ,
    simplex_tight_frame_competitor,
+   simplex_tight_frame_competitor_over ℂ,
    divisible_repeated_basis_optimality ℝ,
    divisible_repeated_basis_optimality ℂ,
    transition_exponent_properties ℝ,

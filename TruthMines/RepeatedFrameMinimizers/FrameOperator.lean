@@ -13,14 +13,16 @@ used to prove the quadratic rounding inequality:
 * `frobSq A`: squared Frobenius norm `∑ a, ∑ b, ‖A a b‖² = re (trace (Aᴴ * A))`, plus the
   Frobenius triangle inequality `sqrt_frobSq_add_le`.
 * `hermitian_eq_sum_projMatrix`: spectral rank-1 decomposition `A = ∑ j, λ_j P_{e_j}` for any
-  Hermitian matrix `A`, giving `re (trace (A * A)) = ∑ j, λ_j²` and quadratic-form bounds.
-* `welch_bound`: exact centered Frobenius identity `frobSq (S - (N / d) I) = F_2(X) - N² / d ≥ 0`
-  and spectral bound `|re ⟪v, (S - (N / d) I) v⟫| ≤ √(F_2(X) - N² / d)` for unit `v`.
+  Hermitian matrix `A`, giving `re (trace (A * A)) = ∑ j, λ_j²` and the quadratic-form bound
+  `hermitian_abs_quadForm_le_sqrt_frobSq` (`|re ⟪v, A v⟫| ≤ √(frobSq A)` for unit `v`).
+* `frobSq_centered_frameOp` and `welch_bound`: exact centered Frobenius identity
+  `frobSq (S - (N / d) I) = F_2(X) - N² / d` and the quadratic Welch bound `N² / d ≤ F_2(X)`.
 * `sqrt_one_sub_sqOverlap_triangle`: elementary triangle inequality
   `√(1 - s(x, y)) ≤ √(1 - s(x, a)) + √(1 - s(a, y))` from `frobSq (P_x - P_y) = 2 (1 - s(x, y))`.
-* `pairwise_low_card_le_dim` and `sum_sqOverlap_anchors_ge`: off-diagonal quadratic-form bounds
-  proving that at most `d` unit vectors can be pairwise `ζ`-low (for `d ζ < 1`), and that no unit
-  vector can be `ζ`-low to all `d` pairwise-`ζ`-low anchors (when `d ζ² < 1 - (d - 1) ζ`).
+* `linearIndependent_of_pairwise_low` and `sum_sqOverlap_anchors_ge`: off-diagonal quadratic-form
+  bounds proving that pairwise-`ζ`-low unit vectors (with `(m - 1) ζ < 1`) are linearly independent
+  (hence at most `d` in number), and that no unit vector can be `ζ`-low to all `d` pairwise-`ζ`-low
+  anchors (when `d ζ² < 1 - (d - 1) ζ`).
 -/
 
 open scoped BigOperators RealInnerProductSpace Matrix

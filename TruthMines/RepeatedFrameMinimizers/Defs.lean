@@ -597,9 +597,9 @@ def RepeatedBasisOptimalityNearTwoStatement (𝕜 : Type*) [RCLike 𝕜] : Prop 
       balancedEnergy d N ≤ framePotential p X ∧
       (framePotential p X = balancedEnergy d N ↔ IsBalancedRepeatedBasis X)
 
-/-- **Simplex–basis tight-frame competitor** (second part of the main theorem): for `d ≥ 2`,
-`0 < r < d`, `k ≥ r`, `N = k d + r`, `0 < p < 2`, and `(2 - p) N ≤ (d - r) / (4 d (d + 1))`,
-there exists a real unit configuration `X` in `ℝ^d` (hence also in `ℂ^d` via `embedRealConfig`)
+/-- **Simplex–basis tight-frame competitor** (second part of the main theorem, real form): for
+`d ≥ 2`, `0 < r < d`, `k ≥ r`, `N = k d + r`, `0 < p < 2`, and
+`(2 - p) N ≤ (d - r) / (4 d (d + 1))`, there exists a real unit configuration `X` in `ℝ^d`
 with `F_p(X) ≤ B - Δ / 2`. -/
 def SimplexTightFrameCompetitorStatement : Prop :=
   ∀ {d k r : ℕ}, 2 ≤ d → 0 < r → r < d → r ≤ k →
@@ -607,6 +607,16 @@ def SimplexTightFrameCompetitorStatement : Prop :=
       let N : ℕ := k * d + r
       (2 - p) * (N : ℝ) ≤ ((d - r : ℕ) : ℝ) / (4 * (d : ℝ) * ((d : ℝ) + 1)) →
       ∃ X : Fin N → EuclideanSpace ℝ (Fin d),
+        IsUnitConfig X ∧ framePotential p X ≤ balancedEnergy d N - residueGap d N / 2
+
+/-- **Simplex–basis tight-frame competitor over any `[RCLike 𝕜]`** (`ℝ` or `ℂ`): obtained by
+isometric embedding (`embedRealConfig`) of the real competitor into `EuclideanSpace 𝕜 (Fin d)`. -/
+def SimplexTightFrameCompetitorOverStatement (𝕜 : Type*) [RCLike 𝕜] : Prop :=
+  ∀ {d k r : ℕ}, 2 ≤ d → 0 < r → r < d → r ≤ k →
+    ∀ {p : ℝ}, 0 < p → p < 2 →
+      let N : ℕ := k * d + r
+      (2 - p) * (N : ℝ) ≤ ((d - r : ℕ) : ℝ) / (4 * (d : ℝ) * ((d : ℝ) + 1)) →
+      ∃ X : Fin N → EuclideanSpace 𝕜 (Fin d),
         IsUnitConfig X ∧ framePotential p X ≤ balancedEnergy d N - residueGap d N / 2
 
 /-- **Divisible-cardinality optimality** (third part of the main theorem): for `d ≥ 2`, `N ≥ d`
@@ -621,19 +631,23 @@ def DivisibleRepeatedBasisOptimalityStatement (𝕜 : Type*) [RCLike 𝕜] : Pro
 
 /-- **Transition interval, strict uniqueness, and two-sided rate**: for `d ≥ 2` and
 `N > 16384 d⁴`:
-1. The optimality set is the half-open initial interval `(0, p_*^𝔽(d, N)]` containing its positive
-   upper endpoint.
+1. `0 < p_*^𝔽(d, N) ≤ 2`, and the optimality set is the half-open initial interval
+   `(0, p_*^𝔽(d, N)]` containing its positive upper endpoint.
 2. For every `0 < p < p_*^𝔽(d, N)`, balanced repeated orthonormal bases are the unique minimizers
    of `F_p` (up to common isometry, ordering, and individual unit scalars).
-3. Whenever `0 < N % d < d`, the transition exponent satisfies the two-sided `Θ(1 / N)` rate
+3. When `N % d = 0`, `p_*^𝔽(d, N) = 2`.
+4. Whenever `0 < N % d < d`, the transition exponent satisfies the two-sided `Θ(1 / N)` rate
    `(d - r) / (4 d (d + 1) N) < 2 - p_*^𝔽(d, N) ≤ 32768 d⁴ / N`. -/
 def TransitionExponentStatement (𝕜 : Type*) [RCLike 𝕜] : Prop :=
   ∀ {d N : ℕ}, 2 ≤ d → 16384 * d ^ 4 < N →
+    0 < transitionExponent 𝕜 d N ∧
+    transitionExponent 𝕜 d N ≤ 2 ∧
     optimalitySet 𝕜 d N = Set.Ioc 0 (transitionExponent 𝕜 d N) ∧
     (∀ {p : ℝ}, 0 < p → p < transitionExponent 𝕜 d N →
       ∀ X : Fin N → EuclideanSpace 𝕜 (Fin d), IsUnitConfig X →
         balancedEnergy d N ≤ framePotential p X ∧
         (framePotential p X = balancedEnergy d N ↔ IsBalancedRepeatedBasis X)) ∧
+    (N % d = 0 → transitionExponent 𝕜 d N = 2) ∧
     (0 < N % d →
       (((d - N % d : ℕ) : ℝ) / (4 * (d : ℝ) * ((d : ℝ) + 1) * (N : ℝ))) <
         2 - transitionExponent 𝕜 d N ∧
@@ -645,13 +659,15 @@ def ComplexLeRealTransitionStatement : Prop :=
   ∀ {d N : ℕ}, 2 ≤ d → 16384 * d ^ 4 < N →
     transitionExponent ℂ d N ≤ transitionExponent ℝ d N
 
-/-- Complete bundled statement over both `ℝ` and `ℂ` covering Theorem parts 1–3, the optimality
-interval, strict uniqueness strictly below `p_*^𝔽`, field comparison `p_*^ℂ ≤ p_*^ℝ`, and the
-two-sided transition rate. -/
+/-- Complete bundled statement over both `ℝ` and `ℂ` covering near-two optimality, the real and
+complex simplex–basis competitors, divisible-cardinality optimality, the optimality interval,
+strict uniqueness strictly below `p_*^𝔽`, field comparison `p_*^ℂ ≤ p_*^ℝ`, and the two-sided
+transition rate. -/
 def RepeatedFrameMinimizersFullStatement : Prop :=
   RepeatedBasisOptimalityNearTwoStatement ℝ ∧
   RepeatedBasisOptimalityNearTwoStatement ℂ ∧
   SimplexTightFrameCompetitorStatement ∧
+  SimplexTightFrameCompetitorOverStatement ℂ ∧
   DivisibleRepeatedBasisOptimalityStatement ℝ ∧
   DivisibleRepeatedBasisOptimalityStatement ℂ ∧
   TransitionExponentStatement ℝ ∧

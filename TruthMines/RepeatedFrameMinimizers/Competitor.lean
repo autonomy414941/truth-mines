@@ -519,4 +519,16 @@ theorem simplex_tight_frame_competitor : SimplexTightFrameCompetitorStatement :=
     balancedEnergy_eq_div_add_residueGap hd0
   exact ⟨X, hX_unit, by linarith⟩
 
+/-- Polymorphic `[RCLike 𝕜]` corollary of `simplex_tight_frame_competitor`, obtained by embedding
+the real simplex–basis competitor isometrically into `EuclideanSpace 𝕜 (Fin d)` via
+`embedRealConfig`. -/
+theorem simplex_tight_frame_competitor_over (𝕜 : Type*) [RCLike 𝕜] :
+    SimplexTightFrameCompetitorOverStatement 𝕜 := by
+  intro d k r hd hr0 hrd hrk p hp0 hp2
+  dsimp only
+  intro hδN
+  obtain ⟨X, hX_unit, hX_le⟩ := simplex_tight_frame_competitor hd hr0 hrd hrk hp0 hp2 hδN
+  exact ⟨embedRealConfig 𝕜 X, isUnitConfig_embedRealConfig hX_unit,
+    by rwa [framePotential_embedRealConfig]⟩
+
 end TruthMines.RepeatedFrameMinimizers

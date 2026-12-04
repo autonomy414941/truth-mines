@@ -14,11 +14,11 @@ where `M(X) = overlapDefect X = ∑_{a,b} s_{ab} (1 - s_{ab})`.
 Proof structure:
 1. Reduce to `F_2(X) < B(d, N)` and `M(X) ≤ N / (32768 d³)` (the large-`M` case follows from
    `B - F_2 ≤ Δ ≤ d / 4`).
-2. `exists_d_good_anchors`: split into good (`rowM a ≤ η := ζ² / 2`, `ζ := 1 / (64 d)`) and bad
-   indices (`|bad| ≤ N / (4 d)`), select a maximum-cardinality pairwise-low subset `A ⊆ good`,
-   and prove `|A| = d`.
-3. Assign every point (including bad ones) to its unique high anchor via `sum_sqOverlap_anchors_ge`
-   and `sqrt_one_sub_sqOverlap_triangle`, yielding `d` clusters `C_i` with `n_i ≥ N / (2 d)`.
+2. `exists_unique_anchor_clustering`: split into good (`rowM a ≤ η := ζ² / 2`, `ζ := 1 / (64 d)`)
+   and bad indices (`|bad| ≤ N / (4 d)`), select a maximum-cardinality pairwise-low subset
+   `A ⊆ good`, prove `|A| = d`, and assign every point (including bad ones) to its unique high
+   anchor via `sum_sqOverlap_anchors_ge` and `sqrt_one_sub_sqOverlap_triangle`.
+3. Extract `d` clusters `C_i` with `n_i ≥ N / (2 d)` and `M_i` overlap defect per cluster.
 4. Bound each cluster's top eigenvalue residual `T_i = n_i - λ_i ≤ 4 d M_i / N` and total
    transverse mass `T = ∑_i T_i ≤ 4 d M / N < 1`.
 5. Round `S` to `A = ∑_i n_i P_{v_i}` (`D = A - S`, `trace D = 0`, `re trace(S₀ D) ≤ √d T`,
