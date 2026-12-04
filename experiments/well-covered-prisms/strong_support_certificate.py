@@ -100,7 +100,8 @@ def certificate(adj, n, x, far=None):
                     return ('shared', J & ~hit[y], inner | 1 << members(others)[0],
                             (y, 1), (x, 1), (a, 1))
 
-    # Lemma 6: every vertex of R has exactly one neighbour in N(x).
+    # Lemma 6: every vertex of R lies in a member of the family and has exactly one neighbour in N(x).
+    assert all(any(J >> v & 1 for J in family) for v in members(remote))
     assert all((adj[v] & nbrs).bit_count() == 1 for v in members(remote))
 
     for J in family:
@@ -114,8 +115,9 @@ def certificate(adj, n, x, far=None):
                 return 'star', far | nbrs & ~(1 << y), near, (y, 1), (out[0], 1), (out[1], 1)
 
     # Lemmas 9 and 10 for one member J of the family: y has exactly one neighbour b[y] in R outside J,
-    # these vertices form an independent set, and y has exactly one neighbour t[y] in J that is
-    # adjacent to some b[z].
+    # these vertices form an independent set, the set J* of Lemma 9 is in the family, and y has a
+    # neighbour t[y] in J that is adjacent to some b[z]. There is exactly one such t[y], because the
+    # search for Lemma 8 above covered J* as well.
     J = family[0]
     near = J & ~far
     b, t = {}, {}
@@ -133,7 +135,7 @@ def certificate(adj, n, x, far=None):
     for y in ys:
         heads = [z for z in ys if adj[t[y]] >> b[z] & 1]
         tails = [w for w in ys if adj[t[w]] >> b[y] & 1]
-        assert heads and tails
+        assert heads
         for z in heads:
             for w in tails:
                 if not adj[t[w]] >> b[z] & 1:

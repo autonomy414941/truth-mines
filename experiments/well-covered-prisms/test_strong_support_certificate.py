@@ -4,6 +4,7 @@ import itertools
 import pytest
 
 import enumerate_well_covered_prisms
+import independent_check
 import strong_support_certificate
 from enumerate_well_covered_prisms import (
     decode_graph6,
@@ -204,3 +205,17 @@ def test_enumeration_lists_the_five_cycle_and_skips_a_graph_with_an_isolatable_v
     assert lines[0] == 'DUW n=5 m=5 base_well_covered=True four_cycle=False isolatable=[]'
     assert lines[-1] == ('summary: graphs=2 well_covered_prisms=1 with_isolatable_vertex=0 '
                          'base_not_well_covered=0')
+
+
+def test_independent_check_agrees_with_the_certificate_program(monkeypatch, capsys):
+    monkeypatch.setattr('sys.stdin', io.TextIOWrapper(io.BytesIO(b'FCR`o\nDUW\n')))
+    assert independent_check.main() == 0
+    last = capsys.readouterr().out.strip().splitlines()[-1]
+    assert last == ('graphs=2 well_covered_prisms=1 graph_x_pairs=5 graph_x_Q_choices=5 '
+                    'certificates_c=4 endings_d[L2=4 L3=0 L4=0 L8=0 L11=1] failures=0')
+
+
+def test_independent_check_fails_on_a_graph_with_a_triangle(monkeypatch, capsys):
+    monkeypatch.setattr('sys.stdin', io.TextIOWrapper(io.BytesIO(b'Bw\n')))
+    assert independent_check.main() == 1
+    assert 'failures=1' in capsys.readouterr().out

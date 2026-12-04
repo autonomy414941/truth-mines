@@ -34,8 +34,9 @@ the README gives its own proof of that step.
 - "Corollary 3.6. If G and H are nontrivial, connected graphs with girth at least 4
   such that G□H is well-covered, then at least one of G or H is the graph K_2."
   Corollary D of the README uses it. The README reads "girth at least 4" as
-  "triangle-free", so that forests are included; the paper does not state its
-  convention for the girth of a forest.
+  "triangle-free", so that graphs without cycles are included. The paper does not
+  state its convention for the girth of such a graph, but Theorems 2.4 and 3.1, quoted
+  here, count K_2 as a graph of girth at least 5.
 - "Corollary 3.7. If a connected graph G has girth at least 4, has order at least 3
   and has minimum degree 1, then G□K_2 is not well-covered."
 - "Theorem 3.8. If G has girth at least 5 and has an isolatable vertex, then G□K_2 is
