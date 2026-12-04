@@ -1050,6 +1050,27 @@
           "neighbourly-four-simplices-s4:s4-at-most-21:implied-by-triangle-free-five-code-maximum-21"
         ]
       },
+      "openly-disjoint-cycles-regular-digraphs": {
+        "checked_results": [
+          {
+            "case": "openly-disjoint-cycles-regular-digraphs",
+            "check": "certificate:experiments/openly-disjoint-cycles/verify_two_sided_digraphs.py@81af83bff8066a65386bf407ff481826a409834d#2393ff6c4d82011e73443183d7d5bba5d8a2ec15b8ff1f9a5e1d1e6741b2c353",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "openly-disjoint-cycles-regular-digraphs:three-minus-sqrt5-and-lean4-seven-ninths",
+            "locator": "Theorem 2, Proposition 3, Corollary 4, Theorem 5, and Lean Verification (lines 46-348), with Lean certificates in TruthMines/OpenlyDisjointCycles/",
+            "quantity": "asymptotic upper bound on L = lim c_r / r for openly disjoint cycles in r-regular simple digraphs (3 - sqrt(5) = 0.763932... via D(b, l) family, improving Chen-Wu-Chen arXiv:2610.41372's 5/6; with c_10 <= 8, c_27 <= 21, and 9 c_r <= 7 r + 182 kernel-verified in Lean 4)",
+            "quote": "**Theorem 5.** `limsup c_r / r ≤ 3 − √5` as `r → ∞`. No member of the family has\n`max(r − l + 2b, G) / r ≤ 3 − √5`, so `3 − √5` is the best constant that Theorem 2 gives.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/81af83bff8066a65386bf407ff481826a409834d/experiments/openly-disjoint-cycles/README.md",
+            "type": "result",
+            "value": "47/61"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "oriented-percolation-z2-critical-values:bond": {
         "checked_results": [
           {
@@ -1626,7 +1647,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-04T16:14:48Z",
+  "generated_at": "2026-12-04T16:57:22Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6434,22 +6455,22 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 231,
-      "quiet": 3537
+      "ours": 233,
+      "quiet": 3536
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 557,
+    "curated": 558,
     "curated_status": {
-      "bounded": 161,
+      "bounded": 162,
       "claimed": 88,
       "open": 225,
       "settled": 83
     },
     "drift": {
-      "current": 1091,
+      "current": 1092,
       "moved": 394,
       "unchecked": 3446
     },
@@ -6458,7 +6479,7 @@
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 557,
+      "curated": 558,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -6467,31 +6488,31 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 258,
+      "truth_mines": 260,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4931,
+    "problems": 4932,
     "status": {
-      "bounded": 162,
+      "bounded": 163,
       "claimed": 195,
-      "open": 3572,
-      "settled": 1002
+      "open": 3571,
+      "settled": 1003
     },
     "tier": {
       "catalog": 4374,
-      "frontier": 300,
+      "frontier": 301,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 54,
-    "truth_mines_questions": 181,
-    "truth_mines_settled": 127,
+    "truth_mines_questions": 182,
+    "truth_mines_settled": 128,
     "verification": {
       "certificate": 113,
-      "lean": 460,
-      "none": 3460,
+      "lean": 462,
+      "none": 3459,
       "paper": 886,
       "unverified": 12
     }

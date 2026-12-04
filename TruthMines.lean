@@ -62,3 +62,4 @@ import TruthMines.RepeatedFrameMinimizers.Questions
 import TruthMines.PermanentalStars.Questions
 import TruthMines.DisconnectedRealizationSpace.Questions
 import TruthMines.OpenlyDisjointCycles.Main
+import TruthMines.OpenlyDisjointCycles.Questions
