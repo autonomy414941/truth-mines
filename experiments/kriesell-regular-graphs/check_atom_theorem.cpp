@@ -10,19 +10,26 @@
 //     (inclusion-minimal small sets);
 // and checks the statements of README.md:
 //   no-small-cut   a graph without small sets has no critical edge;
-//   atom-edge      an edge xy inside an atom A with connected complement, such that at most one
-//                  vertex of A other than x, y has a neighbour outside A, is not critical;
+//   atom-edge      an edge xy inside an atom A, such that at most one vertex of A other than
+//                  x, y has a neighbour outside A, is not critical;
 //   dichotomy      if an edge inside an atom A is a bridge of G - S for a tight S, then S holds
 //                  two attachment vertices of A, or S lies inside A, avoids its attachment
-//                  vertices, G - A is disconnected and A has at least r - 2 boundary edges;
-//   local          if moreover G - A is connected, then (G[A] - e) - (S ∩ A) has at least
-//                  |S ∩ A| + 2 - j components, where j is the number of attachment vertices in S;
+//                  vertices, G - A is disconnected, A has at least four attachment vertices and
+//                  at least r - 2 boundary edges;
+//   deficiency     in the first case the components C of (G - e) - S outside A have
+//                  sum of (r - d(C)) >= r - d(A) + t - 2, where t counts the boundary edges of A
+//                  that start in S;
+//   local          if G - A is connected or A has at most three attachment vertices, then
+//                  (G[A] - e) - (S ∩ A) has at least |S ∩ A| + 2 - j components, where j is the
+//                  number of attachment vertices in S;
+//   two-atoms      if A and its complement are atoms and A has at least three boundary edges,
+//                  no edge inside A is critical;
 //   connected-atom a graph with an atom has an atom with connected complement;
 //   disjoint, load atoms are pairwise disjoint; no vertex carries more than half of the boundary
 //                  edges of its atom.
 // With the argument "steps" it also checks, for every atom A, every edge xy inside A and every
-// vertex set S avoiding x and y, the inequalities used in the proof (steps 0, 1, 2, 3 and the
-// final count).
+// vertex set S avoiding x and y, the statements used in the proof (steps 0 to 4 and the final
+// count).
 //
 // Output: one line per failure, starting with "BAD", then summary lines. Exit status 1 if any
 // check failed, 0 otherwise.
@@ -116,6 +123,7 @@ struct Atom {
     u32 set, terminals;
     int k;                 // number of boundary edges
     bool complConnected;
+    bool complIsAtom;
 };
 
 int main(int argc, char **argv) {
@@ -123,7 +131,7 @@ int main(int argc, char **argv) {
     long long graphs = 0, skipped = 0, notTough = 0, checked = 0, withoutSmall = 0, withAtoms = 0;
     long long atomsTotal = 0, atomsConn = 0, admissible = 0, critInsideAtoms = 0, caseTwoTerminals = 0;
     long long caseInside = 0, allCritical = 0, failures = 0, stepTriples = 0, criticalTotal = 0;
-    long long minNonCritical = -1, maxCritical = -1, localTests = 0;
+    long long minNonCritical = -1, maxCritical = -1, localTests = 0, atomsComplAtom = 0, admissibleDisc = 0;
     long long atomsByK[32] = {0}, atomsAllInternalCritical[32] = {0};
     std::string line;
     while (std::getline(std::cin, line)) {
@@ -161,6 +169,10 @@ int main(int argc, char **argv) {
             A.complConnected = components(adj, full & ~X, nullptr) == 1;
             atoms.push_back(A);
         }
+        for (Atom &A : atoms) {
+            A.complIsAtom = false;
+            for (const Atom &other : atoms) if (other.set == (full & ~A.set)) A.complIsAtom = true;
+        }
         int atomOf[32];
         for (int v = 0; v < n; v++) atomOf[v] = -1;
         for (size_t i = 0; i < atoms.size(); i++) {
@@ -183,19 +195,29 @@ int main(int argc, char **argv) {
                 int a = atomOf[eu[e]];
                 if (a < 0 || a != atomOf[ev[e]]) continue;
                 const Atom &A = atoms[a];
-                if (A.complConnected) {
-                    u32 h[32];
-                    for (int v = 0; v < n; v++) h[v] = adj[v];
-                    h[eu[e]] &= ~(1u << ev[e]); h[ev[e]] &= ~(1u << eu[e]);
+                u32 h[32], comp[32];
+                for (int v = 0; v < n; v++) h[v] = adj[v];
+                h[eu[e]] &= ~(1u << ev[e]); h[ev[e]] &= ~(1u << eu[e]);
+                if (A.complConnected || pc(A.terminals) <= 3) {
                     localTests++;
                     if (components(h, A.set & ~S, nullptr) < pc(S & A.set) + 2 - pc(A.terminals & S)) {
                         failures++;
                         printf("BAD-local edge=%d-%d S=%x atom=%x %s\n", eu[e], ev[e], S, A.set, line.c_str());
                     }
                 }
-                if (pc(A.terminals & S) >= 2) { caseTwoTerminals++; continue; }
+                if (pc(A.terminals & S) >= 2) {
+                    caseTwoTerminals++;
+                    int w = components(h, full & ~S, comp), deficiency = 0, t = 0;
+                    for (int i = 0; i < w; i++) if (!(comp[i] & A.set)) deficiency += r - boundary(comp[i]);
+                    for (u32 q = S & A.set; q; q &= q - 1) t += pc(adj[lo(q)] & ~A.set);
+                    if (deficiency < r - A.k + t - 2) {
+                        failures++;
+                        printf("BAD-deficiency edge=%d-%d S=%x atom=%x %s\n", eu[e], ev[e], S, A.set, line.c_str());
+                    }
+                    continue;
+                }
                 bool inside = (S & ~A.set) == 0 && (S & A.terminals) == 0;
-                if (inside && A.k >= r - 2 && !A.complConnected) { caseInside++; continue; }
+                if (inside && A.k >= r - 2 && !A.complConnected && pc(A.terminals) >= 4) { caseInside++; continue; }
                 failures++;
                 printf("BAD-dichotomy edge=%d-%d S=%x atom=%x %s\n", eu[e], ev[e], S, A.set, line.c_str());
             }
@@ -220,13 +242,20 @@ int main(int argc, char **argv) {
                 for (int e = 0; e < m; e++) {
                     if (!((A.set >> eu[e]) & 1) || !((A.set >> ev[e]) & 1)) continue;
                     internal++; internalCritical += critical[e];
-                    if (!A.complConnected) continue;
                     if (pc(A.terminals & ~(1u << eu[e]) & ~(1u << ev[e])) > 1) continue;
                     admissible++;
+                    if (!A.complConnected) admissibleDisc++;
                     if (critical[e]) { failures++; printf("BAD-atom-edge edge=%d-%d atom=%x %s\n", eu[e], ev[e], A.set, line.c_str()); }
                 }
                 critInsideAtoms += internalCritical;
                 if (internal == internalCritical) atomsAllInternalCritical[A.k]++;
+                if (A.complIsAtom) {
+                    atomsComplAtom++;
+                    if (A.k >= 3 && internalCritical > 0) {
+                        failures++;
+                        printf("BAD-two-atoms atom=%x %s\n", A.set, line.c_str());
+                    }
+                }
             }
             if (!anyConn) { failures++; printf("BAD-connected-atom %s\n", line.c_str()); }
         }
@@ -240,7 +269,8 @@ int main(int argc, char **argv) {
                 if (!((A.set >> x) & 1) || !((A.set >> y) & 1)) continue;
                 for (int v = 0; v < n; v++) h[v] = adj[v];
                 h[x] &= ~(1u << y); h[y] &= ~(1u << x);
-                bool applies = A.complConnected && pc(A.terminals & ~(1u << x) & ~(1u << y)) <= 1;
+                bool applies = pc(A.terminals & ~(1u << x) & ~(1u << y)) <= 1;
+                u32 outsideAndTerminals = (full & ~A.set) | A.terminals;
                 u32 avoid = (1u << x) | (1u << y);
                 for (u32 S = 0; S <= full; S++) {
                     if (S & avoid) continue;
@@ -248,9 +278,11 @@ int main(int argc, char **argv) {
                     int w = components(h, full & ~S, comp);
                     int pieces = 0, typeB = 0;
                     u32 compOfX = 0;
+                    bool together = false;   // B and all attachment vertices in one component
                     for (int i = 0; i < w; i++) {
                         if (comp[i] & A.set) pieces++; else typeB++;
                         if ((comp[i] >> x) & 1) compOfX = comp[i];
+                        if ((comp[i] & outsideAndTerminals) == outsideAndTerminals) together = true;
                     }
                     u32 SA = S & A.set, SB = S & ~A.set, TS = S & A.terminals;
                     int t = 0;
@@ -259,7 +291,8 @@ int main(int argc, char **argv) {
                     if (!SA && !((compOfX >> y) & 1)) bad = "step0";
                     if (SA && r * pieces > r * pc(SA) + A.k + 2 - 2 * t) bad = "step1";
                     if (typeB >= 1 && typeB + 1 > pc(SB) + pc(TS)) bad = "step2";
-                    if (A.complConnected && SA && !TS && !SB && pieces > pc(SA)) bad = "step3";
+                    if (SA && !TS && !SB && together && pieces > pc(SA)) bad = "step3";
+                    if (!TS && !SB && (A.complConnected || pc(A.terminals) <= 3) && !together) bad = "step4";
                     if (applies && w >= 2 && w > pc(S)) bad = "final";
                     if (bad) {
                         failures++;
@@ -272,13 +305,16 @@ int main(int argc, char **argv) {
     }
     printf("graphs=%lld skipped_not_regular_or_degree_below_3=%lld not_one_tough=%lld checked=%lld "
            "without_small_set=%lld with_atoms=%lld atoms=%lld atoms_connected_complement=%lld "
-           "atom_edges_covered=%lld critical_edges=%lld critical_edges_inside_atoms=%lld "
+           "atom_edges_covered=%lld atom_edges_covered_disconnected_complement=%lld "
+           "critical_edges=%lld critical_edges_inside_atoms=%lld "
            "bridges_with_two_attachment_vertices_in_S=%lld bridges_with_S_inside_atom=%lld "
-           "local_tests=%lld "
+           "local_tests=%lld atoms_with_atom_complement=%lld "
            "graphs_with_all_edges_critical=%lld min_noncritical_edges=%lld max_critical_edges=%lld "
            "step_triples=%lld failures=%lld\n",
            graphs, skipped, notTough, checked, withoutSmall, withAtoms, atomsTotal, atomsConn, admissible,
-           criticalTotal, critInsideAtoms, caseTwoTerminals, caseInside, localTests, allCritical, minNonCritical,
+           admissibleDisc,
+           criticalTotal, critInsideAtoms, caseTwoTerminals, caseInside, localTests, atomsComplAtom, allCritical,
+           minNonCritical,
            maxCritical, stepTriples, failures);
     for (int k = 0; k < 32; k++)
         if (atomsByK[k])

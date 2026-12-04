@@ -111,11 +111,12 @@ elif [ "$MODE" = full ]; then
     planted 5 7,7,6 5 100 6
     planted 6 7,7 4 2000 7 steps
     planted 6 8,8 4 1000 8 steps
-    planted 6 7,7,7 6 100 9
+    planted 6 7,7,7 6 40 9
     planted 7 8,8 4 1000 10 steps
     planted 7 8,8 6 1000 11 steps
-    planted 7 9,9 3 300 12 steps
+    planted 7 9,9 3 60 12 steps
     planted 7 9,9 5 300 13 steps
+    planted 5 6,6,6 4 300 14 steps
 elif [ "$MODE" = cross ]; then
     for n in 4 6 8 10 12 14; do cross_regular 3 "$n"; done
     for n in 5 6 7 8 9 10 11 12; do cross_regular 4 "$n"; done
@@ -126,6 +127,7 @@ elif [ "$MODE" = cross ]; then
     cross_planted 5 6,6 3 200 22
     cross_planted 5 7,7 3 100 23
     cross_planted 6 7,7 4 100 24
+    cross_planted 5 6,6,6 4 5 25
 else
     echo "unknown mode $MODE" >&2
     exit 2

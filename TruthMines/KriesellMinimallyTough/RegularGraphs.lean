@@ -10,11 +10,11 @@ number of edges with exactly one end in `X`. An *atom* is a nonempty vertex set 
 
 * `isUnitTough_deleteEdges_of_no_small_cut`: if every nonempty proper vertex set has at least `r`
   boundary edges, deleting any edge keeps the graph unit-tough;
-* `isUnitTough_deleteEdges_of_atom` (atom theorem): if `A` is an atom whose deletion leaves a
-  connected graph and `x`, `y` are vertices of `A` such that at most one other vertex of `A` has
-  a neighbour outside `A`, then deleting the edge `xy` keeps the graph unit-tough;
+* `isUnitTough_deleteEdges_of_atom` (atom theorem): if `A` is any atom and `x`, `y` are vertices
+  of `A` such that at most one other vertex of `A` has a neighbour outside `A`, then deleting the
+  edge `xy` keeps the graph unit-tough;
 * `exists_edge_deleteEdges_isUnitTough_of_two_edge_atom`: an atom with exactly two boundary edges
-  contains such an edge;
+  contains an edge whose deletion keeps the graph unit-tough;
 * `not_isMinimallyUnitTough_of_regular`: a regular graph of degree `r ≥ 3` without a vertex set
   `X` with `2 < boundaryCard G X < r` is not minimally unit-tough; in particular no cubic and no
   4-regular graph is minimally unit-tough;
@@ -154,47 +154,72 @@ lemma isUnitTough_of_forall_isClosedFamily {G : SimpleGraph V}
   rw [← hCard] at h2 ⊢
   exact h cut fam hFam hCover h2
 
+/-- A nonempty vertex set `D` whose neighbours outside `D` all lie in a set `P` with at most one
+vertex contradicts unit-toughness as soon as some vertex lies outside `D` and `P`. -/
+lemma IsUnitTough.not_separated {G : SimpleGraph V} (hTough : IsUnitTough G) {D P : Finset V}
+    (hD : D.Nonempty) (hDP : Disjoint D P) (hP : P.card ≤ 1) {z : V} (hzD : z ∉ D) (hzP : z ∉ P)
+    (hClosed : ∀ u ∈ D, ∀ v, G.Adj u v → v ∈ D ∨ v ∈ P) : False := by
+  have hR_mem : ∀ v, v ∈ (D ∪ P)ᶜ ↔ v ∉ D ∧ v ∉ P := fun v => by
+    rw [Finset.mem_compl, Finset.mem_union, not_or]
+  have hDisj : Disjoint D (D ∪ P)ᶜ :=
+    Finset.disjoint_left.mpr fun v hv hv' => ((hR_mem v).mp hv').1 hv
+  have hNe : D ≠ (D ∪ P)ᶜ := by
+    intro h
+    obtain ⟨d, hd⟩ := hD
+    exact Finset.disjoint_left.mp hDisj hd (by rw [← h]; exact hd)
+  have hFam : IsClosedFamily G P {D, (D ∪ P)ᶜ} := by
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro K hK
+      rcases Finset.mem_insert.mp hK with hKD | hKR
+      · rw [hKD]
+        exact hD
+      · rw [Finset.mem_singleton.mp hKR]
+        exact ⟨z, (hR_mem z).mpr ⟨hzD, hzP⟩⟩
+    · intro K hK v hv
+      rcases Finset.mem_insert.mp hK with hKD | hKR
+      · rw [hKD] at hv
+        exact Finset.disjoint_left.mp hDP hv
+      · rw [Finset.mem_singleton.mp hKR] at hv
+        exact ((hR_mem v).mp hv).2
+    · intro K hK L hL hKL
+      rcases Finset.mem_insert.mp hK with hKD | hKR <;>
+        rcases Finset.mem_insert.mp hL with hLD | hLR
+      · exact absurd (hKD.trans hLD.symm) hKL
+      · rw [hKD, Finset.mem_singleton.mp hLR]
+        exact hDisj
+      · rw [Finset.mem_singleton.mp hKR, hLD]
+        exact hDisj.symm
+      · exact absurd
+          ((Finset.mem_singleton.mp hKR).trans (Finset.mem_singleton.mp hLR).symm) hKL
+    · intro K hK u hu v hAdj
+      rcases Finset.mem_insert.mp hK with hKD | hKR
+      · rw [hKD] at hu ⊢
+        exact hClosed u hu v hAdj
+      · rw [Finset.mem_singleton.mp hKR] at hu ⊢
+        by_cases hvP : v ∈ P
+        · exact Or.inr hvP
+        · left
+          refine (hR_mem v).mpr ⟨fun hvD => ?_, hvP⟩
+          rcases hClosed v hvD u hAdj.symm with h | h
+          · exact ((hR_mem u).mp hu).1 h
+          · exact ((hR_mem u).mp hu).2 h
+  have hCard : ({D, (D ∪ P)ᶜ} : Finset (Finset V)).card = 2 := by
+    rw [Finset.card_insert_of_notMem fun h => hNe (Finset.mem_singleton.mp h),
+      Finset.card_singleton]
+  have hle := hTough.card_le_of_isClosedFamily hFam (le_of_eq hCard.symm)
+  rw [hCard] at hle
+  omega
+
 /-- A nonempty vertex set with nonempty complement that is closed under adjacency contradicts
 unit-toughness. -/
 lemma IsUnitTough.not_closed {G : SimpleGraph V} (hTough : IsUnitTough G) {X : Finset V}
     (hX : X.Nonempty) (hXc : Xᶜ.Nonempty) (hClosed : ∀ x ∈ X, ∀ y, G.Adj x y → y ∈ X) :
     False := by
-  have hNe : X ≠ Xᶜ := by
-    intro h
-    obtain ⟨x, hx⟩ := hX
-    have hx' : x ∈ Xᶜ := by rw [← h]; exact hx
-    exact Finset.mem_compl.mp hx' hx
-  have hFam : IsClosedFamily G ∅ {X, Xᶜ} := by
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · intro K hK
-      rcases Finset.mem_insert.mp hK with rfl | hK
-      · exact hX
-      · rw [Finset.mem_singleton.mp hK]
-        exact hXc
-    · intro K _ x _
-      exact Finset.notMem_empty x
-    · intro K hK L hL hKL
-      rcases Finset.mem_insert.mp hK with rfl | hK <;>
-        rcases Finset.mem_insert.mp hL with rfl | hL
-      · exact absurd rfl hKL
-      · rw [Finset.mem_singleton.mp hL]
-        exact disjoint_compl_right
-      · rw [Finset.mem_singleton.mp hK]
-        exact disjoint_compl_left
-      · rw [Finset.mem_singleton.mp hK, Finset.mem_singleton.mp hL] at hKL
-        exact absurd rfl hKL
-    · intro K hK x hx y hAdj
-      left
-      rcases Finset.mem_insert.mp hK with rfl | hK
-      · exact hClosed x hx y hAdj
-      · rw [Finset.mem_singleton.mp hK] at hx ⊢
-        rw [Finset.mem_compl] at hx ⊢
-        exact fun hy => hx (hClosed y hy x hAdj.symm)
-  have hCard : ({X, Xᶜ} : Finset (Finset V)).card = 2 := by
-    rw [Finset.card_insert_of_notMem (by simpa using hNe), Finset.card_singleton]
-  have hle := hTough.card_le_of_isClosedFamily hFam (le_of_eq hCard.symm)
-  rw [hCard, Finset.card_empty] at hle
-  omega
+  obtain ⟨z, hz⟩ := hXc
+  exact hTough.not_separated (P := ∅) hX
+    (Finset.disjoint_left.mpr fun v _ h => absurd h (Finset.notMem_empty v)) (by simp)
+    (Finset.mem_compl.mp hz) (Finset.notMem_empty z) fun u hu v hAdj =>
+      Or.inl (hClosed u hu v hAdj)
 
 /-! ## Counting tools -/
 
@@ -408,58 +433,18 @@ lemma two_le_boundaryCard {G : SimpleGraph V} [DecidableRel G.Adj] {r : ℕ} (hr
       rw [Finset.card_singleton] at hle
       have hdeg : (G.neighborFinset x).card = r := hReg.degree_eq x
       omega
-    have hDisj : Disjoint (X.erase x) Xᶜ :=
-      Finset.disjoint_left.mpr fun z hz hzc =>
-        Finset.mem_compl.mp hzc (Finset.mem_of_mem_erase hz)
-    have hNe : X.erase x ≠ Xᶜ := by
-      intro h
-      obtain ⟨z, hz⟩ := hErase
-      have hz' : z ∈ Xᶜ := by rw [← h]; exact hz
-      exact Finset.disjoint_left.mp hDisj hz hz'
-    have hFam : IsClosedFamily G {x} {X.erase x, Xᶜ} := by
-      refine ⟨?_, ?_, ?_, ?_⟩
-      · intro K hK
-        rcases Finset.mem_insert.mp hK with rfl | hK
-        · exact hErase
-        · rw [Finset.mem_singleton.mp hK]
-          exact hXc
-      · intro K hK z hz
-        rw [Finset.mem_singleton]
-        rcases Finset.mem_insert.mp hK with rfl | hK
-        · exact Finset.ne_of_mem_erase hz
-        · rw [Finset.mem_singleton.mp hK] at hz
-          intro hzx
-          rw [hzx] at hz
-          exact Finset.mem_compl.mp hz hxX
-      · intro K hK L hL hKL
-        rcases Finset.mem_insert.mp hK with rfl | hK <;>
-          rcases Finset.mem_insert.mp hL with rfl | hL
-        · exact absurd rfl hKL
-        · rw [Finset.mem_singleton.mp hL]
-          exact hDisj
-        · rw [Finset.mem_singleton.mp hK]
-          exact hDisj.symm
-        · rw [Finset.mem_singleton.mp hK, Finset.mem_singleton.mp hL] at hKL
-          exact absurd rfl hKL
-      · intro K hK a ha b hAdj
-        rcases Finset.mem_insert.mp hK with rfl | hK
-        · have haX := Finset.mem_of_mem_erase ha
-          have hax := Finset.ne_of_mem_erase ha
-          by_cases hbX : b ∈ X
-          · by_cases hbx : b = x
-            · exact Or.inr (Finset.mem_singleton.mpr hbx)
-            · exact Or.inl (Finset.mem_erase.mpr ⟨hbx, hbX⟩)
-          · exact absurd (hOnly a haX b hAdj hbX).1 hax
-        · rw [Finset.mem_singleton.mp hK] at ha ⊢
-          by_cases hbX : b ∈ X
-          · exact Or.inr (Finset.mem_singleton.mpr
-              (hOnly b hbX a hAdj.symm (Finset.mem_compl.mp ha)).1)
-          · exact Or.inl (Finset.mem_compl.mpr hbX)
-    have hCard : ({X.erase x, Xᶜ} : Finset (Finset V)).card = 2 := by
-      rw [Finset.card_insert_of_notMem (by simpa using hNe), Finset.card_singleton]
-    have hle := hTough.card_le_of_isClosedFamily hFam (le_of_eq hCard.symm)
-    rw [hCard, Finset.card_singleton] at hle
-    omega
+    obtain ⟨z, hz⟩ := hErase
+    refine hTough.not_separated (D := Xᶜ) (P := {x}) hXc ?_
+      (le_of_eq (Finset.card_singleton x)) (z := z)
+      (fun h => Finset.mem_compl.mp h (Finset.mem_of_mem_erase hz))
+      (fun h => Finset.ne_of_mem_erase hz (Finset.mem_singleton.mp h)) ?_
+    · exact Finset.disjoint_left.mpr fun v hv hv' =>
+        Finset.mem_compl.mp hv (by rw [Finset.mem_singleton.mp hv']; exact hxX)
+    · intro a ha b hAdj
+      by_cases hbX : b ∈ X
+      · exact Or.inr (Finset.mem_singleton.mpr
+          (hOnly b hbX a hAdj.symm (Finset.mem_compl.mp ha)).1)
+      · exact Or.inl (Finset.mem_compl.mpr hbX)
 
 /-! ## Atoms -/
 
@@ -470,39 +455,46 @@ def IsAtom (G : SimpleGraph V) [DecidableRel G.Adj] (r : ℕ) (A : Finset V) : P
   A.Nonempty ∧ boundaryCard G A < r ∧
     ∀ X : Finset V, X.Nonempty → X ⊂ A → r ≤ boundaryCard G X
 
-/-- Deleting `A` leaves a connected graph, in cut form: every nonempty proper subset of the
-complement of `A` is joined by an edge to the rest of the complement. -/
-def ComplConnected (G : SimpleGraph V) (A : Finset V) : Prop :=
-  ∀ Y : Finset V, Y.Nonempty → Y ⊂ Aᶜ → ∃ a ∈ Y, ∃ b ∈ Aᶜ \ Y, G.Adj a b
-
-/-- If the graph induced on the complement of `A` is preconnected, then `ComplConnected G A`
-holds. -/
-lemma complConnected_of_preconnected {G : SimpleGraph V} {A : Finset V}
-    (h : (G.induce {v : V | v ∉ A}).Preconnected) : ComplConnected G A := by
-  intro Y hYne hYss
-  by_contra hno
-  obtain ⟨a, ha⟩ := hYne
-  obtain ⟨z, hzA, hzY⟩ := Finset.exists_of_ssubset hYss
-  have haA : a ∉ A := Finset.mem_compl.mp (hYss.1 ha)
-  have hzA' : z ∉ A := Finset.mem_compl.mp hzA
-  have hClosed : ∀ x ∈ Y, ∀ y, G.Adj x y → y ∈ Y ∨ y ∈ A := by
-    intro x hx y hAdj
-    by_cases hyA : y ∈ A
-    · exact Or.inr hyA
-    · by_cases hyY : y ∈ Y
-      · exact Or.inl hyY
-      · exact absurd ⟨x, hx, y, Finset.mem_sdiff.mpr ⟨Finset.mem_compl.mpr hyA, hyY⟩, hAdj⟩ hno
-  exact hzY (mem_of_reachable_of_closed hClosed (h ⟨a, haA⟩ ⟨z, hzA'⟩) ha)
-
-/-- In an atom with at least two vertices, no vertex is an end of more than half of the boundary
-edges. -/
+/-- In an atom, no vertex is an end of more than half of the boundary edges. -/
 lemma two_mul_card_neighborFinset_sdiff_le_of_isAtom {G : SimpleGraph V} [DecidableRel G.Adj]
     {r : ℕ} (hReg : G.IsRegularOfDegree r) {A : Finset V} (hAtom : IsAtom G r A) {a : V}
-    (ha : a ∈ A) (hCard : 2 ≤ A.card) :
+    (ha : a ∈ A) :
     2 * (G.neighborFinset a \ A).card ≤ boundaryCard G A := by
-  obtain ⟨-, -, hAmin⟩ := hAtom
+  obtain ⟨-, hAk, hAmin⟩ := hAtom
+  have hj : (G.neighborFinset a \ A).card
+      ≤ ((G.interedges A Aᶜ).filter fun pr => pr.1 = a).card := by
+    have hSub : ((G.neighborFinset a \ A).image fun b => (a, b)) ⊆
+        (G.interedges A Aᶜ).filter fun pr => pr.1 = a := by
+      intro pr hpr
+      obtain ⟨b, hb, hpb⟩ := Finset.mem_image.mp hpr
+      obtain ⟨hb1, hb2⟩ := Finset.mem_sdiff.mp hb
+      rw [← hpb]
+      exact Finset.mem_filter.mpr ⟨G.mk_mem_interedges_iff.mpr
+        ⟨ha, Finset.mem_compl.mpr hb2, (G.mem_neighborFinset a b).mp hb1⟩, rfl⟩
+    calc (G.neighborFinset a \ A).card
+        = ((G.neighborFinset a \ A).image fun b => (a, b)).card :=
+          (Finset.card_image_of_injective _ (Prod.mk_right_injective a)).symm
+      _ ≤ _ := Finset.card_le_card hSub
+  have hSplit : ((G.interedges A Aᶜ).filter fun pr => pr.1 = a).card
+      + ((G.interedges A Aᶜ).filter fun pr => ¬ pr.1 = a).card
+      = (G.interedges A Aᶜ).card := Finset.card_filter_add_card_filter_not _
+  have hDeg : (G.neighborFinset a \ A).card + (G.neighborFinset a ∩ A).card = r := by
+    rw [Finset.card_sdiff_add_card_inter]
+    exact hReg.degree_eq a
+  have hk : boundaryCard G A = (G.interedges A Aᶜ).card := rfl
+  -- a single vertex has `r` boundary edges, so an atom has at least two vertices
   have hXne : (A.erase a).Nonempty := by
-    rw [← Finset.card_pos, Finset.card_erase_of_mem ha]
+    by_contra hE
+    rw [Finset.not_nonempty_iff_eq_empty] at hE
+    have hInter : G.neighborFinset a ∩ A = ∅ := by
+      rw [← Finset.not_nonempty_iff_eq_empty]
+      rintro ⟨b, hb⟩
+      obtain ⟨hbN, hbA⟩ := Finset.mem_inter.mp hb
+      have hmem : b ∈ A.erase a :=
+        Finset.mem_erase.mpr ⟨((G.mem_neighborFinset a b).mp hbN).ne', hbA⟩
+      rw [hE] at hmem
+      exact Finset.notMem_empty _ hmem
+    rw [hInter, Finset.card_empty] at hDeg
     omega
   have hge := hAmin _ hXne (Finset.erase_ssubset ha)
   have hle : boundaryCard G (A.erase a)
@@ -526,34 +518,12 @@ lemma two_mul_card_neighborFinset_sdiff_le_of_isAtom {G : SimpleGraph V} [Decida
           ⟨G.mk_mem_interedges_iff.mpr ⟨huA, Finset.mem_compl.mpr hvA, hAdj⟩, hua⟩)
     exact (Finset.card_le_card hSub).trans ((Finset.card_union_le _ _).trans
       (Nat.add_le_add le_rfl Finset.card_image_le))
-  have hj : (G.neighborFinset a \ A).card
-      ≤ ((G.interedges A Aᶜ).filter fun pr => pr.1 = a).card := by
-    have hSub : ((G.neighborFinset a \ A).image fun b => (a, b)) ⊆
-        (G.interedges A Aᶜ).filter fun pr => pr.1 = a := by
-      intro pr hpr
-      obtain ⟨b, hb, hpb⟩ := Finset.mem_image.mp hpr
-      obtain ⟨hb1, hb2⟩ := Finset.mem_sdiff.mp hb
-      rw [← hpb]
-      exact Finset.mem_filter.mpr ⟨G.mk_mem_interedges_iff.mpr
-        ⟨ha, Finset.mem_compl.mpr hb2, (G.mem_neighborFinset a b).mp hb1⟩, rfl⟩
-    calc (G.neighborFinset a \ A).card
-        = ((G.neighborFinset a \ A).image fun b => (a, b)).card :=
-          (Finset.card_image_of_injective _ (Prod.mk_right_injective a)).symm
-      _ ≤ _ := Finset.card_le_card hSub
-  have hSplit : ((G.interedges A Aᶜ).filter fun pr => pr.1 = a).card
-      + ((G.interedges A Aᶜ).filter fun pr => ¬ pr.1 = a).card
-      = (G.interedges A Aᶜ).card := Finset.card_filter_add_card_filter_not _
-  have hDeg : (G.neighborFinset a \ A).card + (G.neighborFinset a ∩ A).card = r := by
-    rw [Finset.card_sdiff_add_card_inter]
-    exact hReg.degree_eq a
-  have hk : boundaryCard G A = (G.interedges A Aᶜ).card := rfl
   omega
 
 /-- The counting core of the atom theorem, stated for closed families of `G - xy`. -/
 lemma closedFamily_card_le_of_atom {G : SimpleGraph V} [DecidableRel G.Adj] {r : ℕ}
     (hr : 3 ≤ r) (hReg : G.IsRegularOfDegree r) (hTough : IsUnitTough G)
-    {A : Finset V} (hAtom : IsAtom G r A) (hConn : ComplConnected G A)
-    {x y : V} (hxA : x ∈ A) (hyA : y ∈ A)
+    {A : Finset V} (hAtom : IsAtom G r A) {x y : V} (hxA : x ∈ A) (hyA : y ∈ A)
     (hTerm : ((A \ {x, y}).filter fun a => ∃ b, b ∉ A ∧ G.Adj a b).card ≤ 1)
     {cut : Finset V} {fam : Finset (Finset V)}
     (hFam : IsClosedFamily (G.deleteEdges {s(x, y)}) cut fam)
@@ -916,23 +886,69 @@ lemma closedFamily_card_le_of_atom {G : SimpleGraph V} [DecidableRel G.Adj] {r :
         rw [Finset.mem_compl] at hb₀A
         have hb₀Cut : b₀ ∉ cut := fun h => hb₀A (hCutA b₀ h)
         obtain ⟨C₀, hC₀, hb₀C₀⟩ := hCover b₀ hb₀Cut
+        -- the neighbours of a vertex outside `A` lie in its member
+        have hOutNbr : ∀ K ∈ fam, ∀ d ∈ K, d ∉ A → ∀ v, G.Adj d v → v ∈ K := by
+          intro K hK d hd hdA v hAdj
+          rcases hCross K hK d hd v hAdj with h | h | ⟨h1, -⟩ | ⟨h1, -⟩
+          · exact h
+          · have hmem : v ∈ TS := (hTS_mem v).mpr ⟨h, hCutA v h, d, hdA, hAdj.symm⟩
+            rw [hTSe] at hmem
+            exact absurd hmem (Finset.notMem_empty _)
+          · exact absurd (by rw [h1]; exact hxA) hdA
+          · exact absurd (by rw [h1]; exact hyA) hdA
+        -- the vertices of `A` with a neighbour outside `A`: at most three
+        obtain ⟨T, hTdef⟩ : ∃ F : Finset V,
+            F = A.filter fun a => ∃ b, b ∉ A ∧ G.Adj a b := ⟨_, rfl⟩
+        have hT_mem : ∀ a, a ∈ T ↔ a ∈ A ∧ ∃ b, b ∉ A ∧ G.Adj a b := fun a => by
+          rw [hTdef, Finset.mem_filter]
+        have hTcard : T.card ≤ 2 + 1 := by
+          refine (Finset.card_le_card (t := ({x, y} : Finset V) ∪ _) ?_).trans
+            ((Finset.card_union_le _ _).trans (Nat.add_le_add Finset.card_le_two hTerm))
+          intro a ha
+          obtain ⟨haA, hEx⟩ := (hT_mem a).mp ha
+          by_cases hxy : a ∈ ({x, y} : Finset V)
+          · exact Finset.mem_union_left _ hxy
+          · exact Finset.mem_union_right _
+              (Finset.mem_filter.mpr ⟨Finset.mem_sdiff.mpr ⟨haA, hxy⟩, hEx⟩)
+        -- by toughness, a member that meets the complement of `A` and misses some vertex
+        -- contains at least two of them
+        have hTwo : ∀ K ∈ fam, ∀ d ∈ K, d ∉ A → ∀ z, z ∉ K →
+            ¬ (T.filter fun a => a ∈ K).card ≤ 1 := by
+          intro K hK d hd hdA z hzK hP
+          refine hTough.not_separated (D := K \ A) (P := T.filter fun a => a ∈ K)
+            ⟨d, Finset.mem_sdiff.mpr ⟨hd, hdA⟩⟩ ?_ hP (z := z)
+            (fun h => hzK (Finset.mem_sdiff.mp h).1)
+            (fun h => hzK (Finset.mem_filter.mp h).2) ?_
+          · exact Finset.disjoint_left.mpr fun v hv hv' =>
+              (Finset.mem_sdiff.mp hv).2 ((hT_mem v).mp (Finset.mem_filter.mp hv').1).1
+          · intro u hu v hAdj
+            obtain ⟨huK, huA⟩ := Finset.mem_sdiff.mp hu
+            have hvK := hOutNbr K hK u huK huA v hAdj
+            by_cases hvA : v ∈ A
+            · exact Or.inr (Finset.mem_filter.mpr
+                ⟨(hT_mem v).mpr ⟨hvA, u, huA, hAdj.symm⟩, hvK⟩)
+            · exact Or.inl (Finset.mem_sdiff.mpr ⟨hvK, hvA⟩)
         -- the whole complement of `A` lies in one member
         have hOutside : ∀ b, b ∉ A → b ∈ C₀ := by
           intro b₁ hb₁A
           by_contra hb₁C
-          have hYne : (C₀ \ A).Nonempty := ⟨b₀, Finset.mem_sdiff.mpr ⟨hb₀C₀, hb₀A⟩⟩
-          have hYss : C₀ \ A ⊂ Aᶜ :=
-            ⟨fun v hv => Finset.mem_compl.mpr (Finset.mem_sdiff.mp hv).2, fun h =>
-              hb₁C (Finset.mem_sdiff.mp (h (Finset.mem_compl.mpr hb₁A))).1⟩
-          obtain ⟨a, ha, b, hb, hAdj⟩ := hConn _ hYne hYss
-          obtain ⟨haC, haA⟩ := Finset.mem_sdiff.mp ha
-          obtain ⟨hbA, hbY⟩ := Finset.mem_sdiff.mp hb
-          rw [Finset.mem_compl] at hbA
-          rcases hCross C₀ hC₀ a haC b hAdj with h | h | ⟨h1, -⟩ | ⟨h1, -⟩
-          · exact hbY (Finset.mem_sdiff.mpr ⟨h, hbA⟩)
-          · exact hbA (hCutA b h)
-          · exact haA (by rw [h1]; exact hxA)
-          · exact haA (by rw [h1]; exact hyA)
+          obtain ⟨L, hL, hb₁L⟩ := hCover b₁ fun h => hb₁A (hCutA b₁ h)
+          have hDisj : Disjoint C₀ L :=
+            hFam.disjoint C₀ hC₀ L hL fun h => hb₁C (by rw [h]; exact hb₁L)
+          have hb₀L : b₀ ∉ L := fun h => Finset.disjoint_left.mp hDisj hb₀C₀ h
+          have hSplit : (T.filter fun a => a ∈ C₀).card
+              + (T.filter fun a => ¬ a ∈ C₀).card = T.card :=
+            Finset.card_filter_add_card_filter_not _
+          have hLle : (T.filter fun a => a ∈ L).card
+              ≤ (T.filter fun a => ¬ a ∈ C₀).card := by
+            apply Finset.card_le_card
+            intro a ha
+            obtain ⟨haT, haL⟩ := Finset.mem_filter.mp ha
+            exact Finset.mem_filter.mpr
+              ⟨haT, fun haC => Finset.disjoint_left.mp hDisj haC haL⟩
+          have hC₀two := hTwo C₀ hC₀ b₀ hb₀C₀ hb₀A b₁ hb₁C
+          have hLtwo := hTwo L hL b₁ hb₁L hb₁A b₀ hb₀L
+          omega
         have ha₀C₀ : a₀ ∈ C₀ := by
           have ha₀Cut : a₀ ∉ cut := by
             intro h
@@ -1032,29 +1048,28 @@ lemma closedFamily_card_le_of_atom {G : SimpleGraph V} [DecidableRel G.Adj] {r :
         omega
       · omega
 
-/-- **Atom theorem.** Let `G` be `r`-regular with `r ≥ 3` and unit-tough, let `A` be an atom
-whose deletion leaves a connected graph, and let `x`, `y` be vertices of `A` such that at most
-one other vertex of `A` has a neighbour outside `A`. Then deleting the edge `xy` leaves a
-unit-tough graph. -/
+/-- **Atom theorem.** Let `G` be `r`-regular with `r ≥ 3` and unit-tough, let `A` be any atom,
+and let `x`, `y` be vertices of `A` such that at most one other vertex of `A` has a neighbour
+outside `A`. Then deleting the edge `xy` leaves a unit-tough graph. -/
 theorem isUnitTough_deleteEdges_of_atom {G : SimpleGraph V} [DecidableRel G.Adj] {r : ℕ}
     (hr : 3 ≤ r) (hReg : G.IsRegularOfDegree r) (hTough : IsUnitTough G) {A : Finset V}
-    (hAtom : IsAtom G r A) (hConn : ComplConnected G A) {x y : V} (hx : x ∈ A) (hy : y ∈ A)
+    (hAtom : IsAtom G r A) {x y : V} (hx : x ∈ A) (hy : y ∈ A)
     (hTerm : ((A \ {x, y}).filter fun a => ∃ b, b ∉ A ∧ G.Adj a b).card ≤ 1) :
     IsUnitTough (G.deleteEdges {s(x, y)}) := by
   apply isUnitTough_of_forall_isClosedFamily
   intro cut fam hFam hCover h2
-  exact closedFamily_card_le_of_atom hr hReg hTough hAtom hConn hx hy hTerm hFam hCover h2
+  exact closedFamily_card_le_of_atom hr hReg hTough hAtom hx hy hTerm hFam hCover h2
 
 /-! ## Atoms with two boundary edges -/
 
 /-- **Case 2.** If a vertex set `A` of a unit-tough `r`-regular graph, `r ≥ 3`, has exactly two
-boundary edges while each of its nonempty proper subsets has at least `r`, then some edge can be
-deleted without destroying unit-toughness. -/
+boundary edges while each of its nonempty proper subsets has at least `r`, then some edge with
+both ends in `A` can be deleted without destroying unit-toughness. -/
 theorem exists_edge_deleteEdges_isUnitTough_of_two_edge_atom {G : SimpleGraph V}
     [DecidableRel G.Adj] {r : ℕ} (hr : 3 ≤ r) (hReg : G.IsRegularOfDegree r)
     (hTough : IsUnitTough G) {A : Finset V} (hA : A.Nonempty) (hBd : boundaryCard G A = 2)
     (hAtom : ∀ X : Finset V, X.Nonempty → X ⊂ A → r ≤ boundaryCard G X) :
-    ∃ e ∈ G.edgeSet, IsUnitTough (G.deleteEdges {e}) := by
+    ∃ x ∈ A, ∃ y ∈ A, G.Adj x y ∧ IsUnitTough (G.deleteEdges {s(x, y)}) := by
   obtain ⟨⟨p, p'⟩, ⟨q, q'⟩, -, hEq⟩ := Finset.card_eq_two.mp hBd
   have hpp : (p, p') ∈ G.interedges A Aᶜ := by
     rw [hEq]
@@ -1077,61 +1092,6 @@ theorem exists_edge_deleteEdges_isUnitTough_of_two_edge_atom {G : SimpleGraph V}
     have hdeg : (G.neighborFinset p).card = r := hReg.degree_eq p
     omega
   have hIsAtom : IsAtom G r A := ⟨hA, by omega, hAtom⟩
-  -- deleting `A` leaves a connected graph
-  have hConn : ComplConnected G A := by
-    intro Y hYne hYss
-    by_contra hno
-    have hNoEdge : ∀ a ∈ Y, ∀ b ∈ Aᶜ \ Y, ¬ G.Adj a b := fun a ha b hb hAdj =>
-      hno ⟨a, ha, b, hb, hAdj⟩
-    have hYuniv : Y ≠ Finset.univ := by
-      intro h
-      rw [h] at hYss
-      exact hYss.2 (Finset.subset_univ _)
-    obtain ⟨z, hzA, hzY⟩ := Finset.exists_of_ssubset hYss
-    have hZne : (Aᶜ \ Y).Nonempty := ⟨z, Finset.mem_sdiff.mpr ⟨hzA, hzY⟩⟩
-    have hZuniv : Aᶜ \ Y ≠ Finset.univ := by
-      intro h
-      have hpZ : p ∈ Aᶜ \ Y := by
-        rw [h]
-        exact Finset.mem_univ p
-      exact Finset.mem_compl.mp (Finset.mem_sdiff.mp hpZ).1 hpA
-    have h1 := two_le_boundaryCard hr hReg hTough hYne hYuniv
-    have h2 := two_le_boundaryCard hr hReg hTough hZne hZuniv
-    have hY : boundaryCard G Y ≤ ((G.interedges A Aᶜ).filter fun pr => pr.2 ∈ Y).card := by
-      have hSub : G.interedges Y Yᶜ ⊆
-          ((G.interedges A Aᶜ).filter fun pr => pr.2 ∈ Y).image Prod.swap := by
-        rintro ⟨a, b⟩ hab
-        obtain ⟨ha, hb, hAdj⟩ := G.mk_mem_interedges_iff.mp hab
-        rw [Finset.mem_compl] at hb
-        have haA : a ∉ A := Finset.mem_compl.mp (hYss.1 ha)
-        have hbA : b ∈ A := by
-          by_contra hbA
-          exact hNoEdge a ha b (Finset.mem_sdiff.mpr ⟨Finset.mem_compl.mpr hbA, hb⟩) hAdj
-        exact Finset.mem_image.mpr ⟨(b, a), Finset.mem_filter.mpr
-          ⟨G.mk_mem_interedges_iff.mpr ⟨hbA, Finset.mem_compl.mpr haA, hAdj.symm⟩, ha⟩, rfl⟩
-      exact (Finset.card_le_card hSub).trans Finset.card_image_le
-    have hZ : boundaryCard G (Aᶜ \ Y)
-        ≤ ((G.interedges A Aᶜ).filter fun pr => ¬ pr.2 ∈ Y).card := by
-      have hSub : G.interedges (Aᶜ \ Y) (Aᶜ \ Y)ᶜ ⊆
-          ((G.interedges A Aᶜ).filter fun pr => ¬ pr.2 ∈ Y).image Prod.swap := by
-        rintro ⟨a, b⟩ hab
-        obtain ⟨ha, hb, hAdj⟩ := G.mk_mem_interedges_iff.mp hab
-        obtain ⟨haA, haY⟩ := Finset.mem_sdiff.mp ha
-        rw [Finset.mem_compl] at hb haA
-        have hbA : b ∈ A := by
-          by_contra hbA
-          have hbY : b ∈ Y := by
-            by_contra h
-            exact hb (Finset.mem_sdiff.mpr ⟨Finset.mem_compl.mpr hbA, h⟩)
-          exact hNoEdge b hbY a ha hAdj.symm
-        exact Finset.mem_image.mpr ⟨(b, a), Finset.mem_filter.mpr
-          ⟨G.mk_mem_interedges_iff.mpr ⟨hbA, Finset.mem_compl.mpr haA, hAdj.symm⟩, haY⟩, rfl⟩
-      exact (Finset.card_le_card hSub).trans Finset.card_image_le
-    have hSplit : ((G.interedges A Aᶜ).filter fun pr => pr.2 ∈ Y).card
-        + ((G.interedges A Aᶜ).filter fun pr => ¬ pr.2 ∈ Y).card
-        = (G.interedges A Aᶜ).card := Finset.card_filter_add_card_filter_not _
-    have hk : boundaryCard G A = (G.interedges A Aᶜ).card := rfl
-    omega
   -- besides `p`, only `q` can have a neighbour outside `A`
   have hTerm : ((A \ {p, u}).filter fun a => ∃ b, b ∉ A ∧ G.Adj a b).card ≤ 1 := by
     refine (Finset.card_le_card (t := {q}) ?_).trans (le_of_eq (Finset.card_singleton q))
@@ -1144,8 +1104,8 @@ theorem exists_edge_deleteEdges_isUnitTough_of_two_edge_atom {G : SimpleGraph V}
     rcases hmem with h | h
     · exact absurd (Finset.mem_insert.mpr (Or.inl (Prod.mk.inj h).1)) haNot
     · exact Finset.mem_singleton.mpr (Prod.mk.inj h).1
-  exact ⟨s(p, u), G.mem_edgeSet.mpr hpu,
-    isUnitTough_deleteEdges_of_atom hr hReg hTough hIsAtom hConn hpA huA hTerm⟩
+  exact ⟨p, hpA, u, huA, hpu,
+    isUnitTough_deleteEdges_of_atom hr hReg hTough hIsAtom hpA huA hTerm⟩
 
 /-! ## Regular graphs without edge cuts of intermediate size -/
 
@@ -1174,19 +1134,22 @@ theorem exists_edge_deleteEdges_isUnitTough_of_regular {G : SimpleGraph V} [Deci
     have hAeq : boundaryCard G A = 2 := by
       have hMid := hNoMid A
       omega
-    refine exists_edge_deleteEdges_isUnitTough_of_two_edge_atom hr hReg hTough hAne hAeq ?_
-    intro X hXne hXss
-    by_contra hlt
-    have hXuniv : X ≠ Finset.univ := by
-      intro h
-      rw [h] at hXss
-      exact hXss.2 (Finset.subset_univ A)
-    have hXmem : X ∈ (Finset.univ : Finset (Finset V)).filter fun X =>
-        X.Nonempty ∧ X ≠ Finset.univ ∧ boundaryCard G X < r :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ _, hXne, hXuniv, Nat.lt_of_not_le hlt⟩
-    have hle := hAmin X hXmem
-    have hlt' := Finset.card_lt_card hXss
-    omega
+    have hAtomA : ∀ X : Finset V, X.Nonempty → X ⊂ A → r ≤ boundaryCard G X := by
+      intro X hXne hXss
+      by_contra hlt
+      have hXuniv : X ≠ Finset.univ := by
+        intro h
+        rw [h] at hXss
+        exact hXss.2 (Finset.subset_univ A)
+      have hXmem : X ∈ (Finset.univ : Finset (Finset V)).filter fun X =>
+          X.Nonempty ∧ X ≠ Finset.univ ∧ boundaryCard G X < r :=
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hXne, hXuniv, Nat.lt_of_not_le hlt⟩
+      have hle := hAmin X hXmem
+      have hlt' := Finset.card_lt_card hXss
+      omega
+    obtain ⟨x, -, y, -, hAdj, hT⟩ :=
+      exists_edge_deleteEdges_isUnitTough_of_two_edge_atom hr hReg hTough hAne hAeq hAtomA
+    exact ⟨s(x, y), G.mem_edgeSet.mpr hAdj, hT⟩
 
 /-- A regular graph of degree `r ≥ 3` without a vertex set with more than two and fewer than `r`
 boundary edges is not minimally unit-tough. -/

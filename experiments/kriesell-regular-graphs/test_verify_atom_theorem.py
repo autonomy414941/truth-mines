@@ -147,6 +147,20 @@ def two_block_graph() -> tuple[int, list[tuple[int, int]], dict[str, int]]:
     return 29, edges, name
 
 
+def three_block_graph() -> str:
+    """A 5-regular graph on 18 vertices with an atom whose removal leaves two components.
+
+    The atom is K6 on 0..5 minus the edges 0-1 and 0-2. Each of the other two blocks is K6
+    minus an edge. The ends of the missing edge of the first block are joined to 1 and 0,
+    those of the second block to 0 and 2. The attachment vertices of the atom are 0, 1, 2.
+    """
+    edges = [(a, b) for a in range(6) for b in range(a + 1, 6) if (a, b) not in {(0, 1), (0, 2)}]
+    for base in (6, 12):
+        edges += [(a, b) for a in range(base, base + 6) for b in range(a + 1, base + 6) if (a, b) != (base, base + 1)]
+    edges += [(6, 1), (7, 0), (12, 0), (13, 2)]
+    return graph6(18, edges)
+
+
 class SecondAlternativeTest(unittest.TestCase):
     def test_shows_a_critical_edge_through_a_set_inside_the_atom(self) -> None:
         n, edges, name = two_block_graph()
@@ -178,6 +192,7 @@ class SecondAlternativeTest(unittest.TestCase):
         self.assertEqual(len(va.components(reduced, full & ~(1 << name["z"]))), 2)
         attachment = sum(1 << v for v in atom_vertices if adj[v] & ~atom)
         self.assertEqual(attachment & (1 << name["z"]), 0)
+        self.assertEqual(va.popcount(attachment), 4)
 
 
 class CompareSummariesTest(unittest.TestCase):
@@ -256,6 +271,28 @@ class CompiledCheckerTest(unittest.TestCase):
         self.assertEqual(summary["atom_edges_covered"], report.atom_edges_covered)
         self.assertEqual(summary["skipped_not_regular_or_degree_below_3"], report.skipped)
         self.assertEqual(summary["not_one_tough"], report.not_one_tough)
+
+    def test_covers_an_edge_of_an_atom_with_disconnected_complement(self) -> None:
+        status, summary = self.run_checker([three_block_graph()], "steps")
+        self.assertEqual(status, 0)
+        self.assertEqual(summary["checked"], 1)
+        self.assertEqual(summary["atoms"], 3)
+        self.assertEqual(summary["atoms_connected_complement"], 2)
+        self.assertEqual(summary["atom_edges_covered_disconnected_complement"], 1)
+        self.assertEqual(summary["failures"], 0)
+
+    def test_finds_no_critical_edge_inside_two_complementary_atoms(self) -> None:
+        rng = random.Random(3)
+        block = [0] * 7 + [1] * 7
+        graphs = []
+        while len(graphs) < 4:
+            edges = pc.planted(14, 5, block, 3, rng, 400, 400000)
+            if edges is not None:
+                graphs.append(pc.to_graph6(14, edges))
+        status, summary = self.run_checker(graphs)
+        self.assertEqual(status, 0)
+        self.assertGreaterEqual(summary["atoms_with_atom_complement"], 2)
+        self.assertEqual(summary["failures"], 0)
 
     def test_counts_tight_sets_with_both_attachment_vertices(self) -> None:
         status, summary = self.run_checker([DIAMONDS])

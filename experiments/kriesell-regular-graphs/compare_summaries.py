@@ -12,7 +12,7 @@ from __future__ import annotations
 import sys
 
 COMPARED = ("checked", "without_small_set", "atoms", "atom_edges_covered", "critical_edges",
-            "critical_edges_inside_atoms")
+            "critical_edges_inside_atoms", "atoms_with_atom_complement")
 
 
 def summary_of(path: str) -> dict[str, str]:

@@ -103,7 +103,7 @@ def main() -> int:
     parser.add_argument("--count", type=int, default=10)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--mix", type=int, default=400, help="swaps that keep the cut, after reaching it")
-    parser.add_argument("--limit", type=int, default=400000, help="swap attempts per graph")
+    parser.add_argument("--limit", type=int, default=6000000, help="swap attempts per graph")
     args = parser.parse_args()
     sizes = [int(part) for part in args.parts.split(",")]
     n = sum(sizes)

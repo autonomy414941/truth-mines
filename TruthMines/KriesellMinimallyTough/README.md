@@ -82,9 +82,9 @@ edges while each of its nonempty proper subsets has at least `r`. It proves:
 
 - `isUnitTough_deleteEdges_of_no_small_cut`: if `3 ≤ r` and every nonempty proper vertex set
   has at least `r` boundary edges, deleting any edge leaves a unit-tough graph;
-- `isUnitTough_deleteEdges_of_atom`: if `G` is unit-tough, `A` is an atom, the graph outside `A`
-  is connected (`ComplConnected G A`) and at most one vertex of `A` other than `x`, `y` has a
-  neighbour outside `A`, then deleting the edge `xy` leaves a unit-tough graph;
+- `isUnitTough_deleteEdges_of_atom`: if `G` is unit-tough, `A` is an atom and at most one
+  vertex of `A` other than `x`, `y` has a neighbour outside `A`, then deleting the edge `xy`
+  leaves a unit-tough graph;
 - `not_isMinimallyUnitTough_of_isRegularOfDegree_three` and
   `not_isMinimallyUnitTough_of_isRegularOfDegree_four`: no cubic and no 4-regular graph on a
   nonempty vertex type is minimally unit-tough;
@@ -110,7 +110,7 @@ The paper proofs and the computer checks are in `experiments/kriesell-regular-gr
   `absurd_low_beta_corner`, `absurd_high_beta_corner`.
 - `Main.lean`: `minimally_unit_tough_deg_bound`, `minimally_unit_tough_minDegree_lt`,
   `minimally_unit_tough_minDegree_lt_rat`, `minimally_unit_tough_strictly_improves_ksv`.
-- `RegularGraphs.lean`: `boundaryCard`, `IsClosedFamily`, `IsAtom`, `ComplConnected`,
+- `RegularGraphs.lean`: `boundaryCard`, `IsClosedFamily`, `IsAtom`,
   `isUnitTough_deleteEdges_of_no_small_cut`, `isUnitTough_deleteEdges_of_atom`,
   `exists_edge_deleteEdges_isUnitTough_of_two_edge_atom`,
   `exists_edge_deleteEdges_isUnitTough_of_regular`, `not_isMinimallyUnitTough_of_regular`,
