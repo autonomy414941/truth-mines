@@ -3,8 +3,9 @@
 For a member D(b, l) of degree r0 with separators of at most t0 vertices, blow-up and deletion
 of perfect matchings give c_r <= t0 * ceil(r / r0) for every r (README.md, Proposition 3). The
 script takes the minimum over the members of degree at most max(3, 2N), where N is --max-degree,
-and prints it next to the smallest of four earlier bounds. A member of larger degree has
-separators of more than 1.5 N vertices and cannot give the minimum.
+and prints it next to the smallest of four earlier bounds. A member of larger degree r0 cannot
+give the minimum: its bound t0 is more than 0.76 * r0 (README.md, Theorem 5), and that is more
+than the bound 3 * ceil(r / 3) from D(1, 2) for every r <= N.
 
     r - 1                              for r >= 6 (Mader for r >= 8, Chen, Wu and Chen for 6, 7)
     5 * ceil(r / 6)                    (Chen, Wu and Chen)

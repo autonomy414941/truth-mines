@@ -10,8 +10,8 @@ digraph.
 
 Options:
 
-    --sym       the block has an automorphism that maps inner vertex u to u + m/2 (m even) and
-                swaps the joints in pairs; one joint stays fixed when beta is odd
+    --sym       the block has an automorphism that maps inner vertex u to u + m/2 modulo m
+                (m even) and swaps the joints in pairs; one joint stays fixed when beta is odd
     --free      a joint may have any in-degree from 1 to r
     --target T  the sets have at most T vertices instead of r - 1
 
@@ -160,12 +160,15 @@ def true_variables(solver_output):
 
     Raises ValueError when the output does not report a satisfying assignment.
     """
-    if "s SATISFIABLE" not in solver_output.splitlines():
+    lines = solver_output.splitlines()
+    if "s SATISFIABLE" not in lines:
         raise ValueError("the solver output has no line 's SATISFIABLE'")
+    values = [line for line in lines if line.startswith("v ")]
+    if not values:
+        raise ValueError("the solver output has no line with values")
     true = set()
-    for line in solver_output.splitlines():
-        if line.startswith("v "):
-            true.update(int(token) for token in line.split()[1:] if int(token) > 0)
+    for line in values:
+        true.update(int(token) for token in line.split()[1:] if int(token) > 0)
     return true
 
 

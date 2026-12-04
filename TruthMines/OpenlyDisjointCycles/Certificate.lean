@@ -13,7 +13,8 @@ conditions on these numbers, and `Certificate.check` computes them
 is `r`-regular (`Certificate.toDigraph_isRegular`), and the pair `(W, S)` is a separator of size
 at most `t` at `v` (`Certificate.toDigraph_hasSeparator`).
 
-Bits at the positions `n` and above are ignored. A certificate with `n = 0` is valid;
+`Certificate.toDigraph` and the counts read only the bits below position `n`; the two theorems
+hold whatever the higher bits are. A certificate with `n = 0` and no rows is valid;
 `Certificate.good` in `Main.lean` asks for `0 < n`.
 -/
 

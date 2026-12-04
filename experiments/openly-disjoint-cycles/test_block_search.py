@@ -138,6 +138,10 @@ class HelpersTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             block_search.true_variables("s UNSATISFIABLE\n")
 
+    def test_refuses_a_solver_output_without_values(self):
+        with self.assertRaises(ValueError):
+            block_search.true_variables("s SATISFIABLE\n")
+
     def test_adds_arcs_from_joints_to_deficient_vertices(self):
         block = {0: {1, 2}, 1: {0, 2}}
         test = block_search.test_digraph(block, 2, 2, 1)
