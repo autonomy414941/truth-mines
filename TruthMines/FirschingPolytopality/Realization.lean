@@ -369,6 +369,44 @@ theorem f374225_extremePoints_eq_range :
 
 /-! ### Requirement (c), part 2: Every nontrivial supporting hyperplane with ≥ 4 vertices is a unique facet -/
 
+/-- Every nontrivial supporting hyperplane `H = {x | φ x = c}` of `f374225Polytope` cuts out the
+exact convex hull `convexHull ℝ (f374225Point '' S_H)` of the vertex set `S_H` lying on `H`, with
+`S_H.card ≤ 4`. -/
+theorem f374225_supportingHyperplane_face_eq_convexHull
+    (φ : (Fin 4 → ℝ) →ₗ[ℝ] ℝ) (c : ℝ)
+    (hsup : IsSupportingHyperplane f374225Polytope φ c) :
+    let S := Finset.univ.filter (fun i : Fin 12 ↦ φ (f374225Point i) = c)
+    S.card ≤ 4 ∧
+    hyperplane φ c ∩ Set.range f374225Point = f374225Point '' (S : Set (Fin 12)) ∧
+    f374225Polytope ∩ hyperplane φ c = convexHull ℝ (f374225Point '' (S : Set (Fin 12))) := by
+  obtain ⟨hφ, _, hhalf⟩ := hsup
+  let S : Finset (Fin 12) := Finset.univ.filter (fun i : Fin 12 ↦ φ (f374225Point i) = c)
+  have hle4 : S.card ≤ 4 := f374225_hyperplane_card_le_four φ c hφ
+  have hEq : ∀ u ∈ S, φ (f374225Point u) = c := fun u hu ↦ (Finset.mem_filter.mp hu).2
+  have hNe : ∀ v ∉ S, φ (f374225Point v) ≠ c := fun v hv heq ↦
+    hv (Finset.mem_filter.mpr ⟨Finset.mem_univ v, heq⟩)
+  have hSide : (∀ v ∉ S, φ (f374225Point v) < c) ∨ (∀ v ∉ S, c < φ (f374225Point v)) := by
+    rcases hhalf with hleP | hgeP
+    · left
+      intro v hv
+      exact lt_of_le_of_ne (hleP (f374225Point v) (subset_convexHull ℝ _ ⟨v, rfl⟩)) (hNe v hv)
+    · right
+      intro v hv
+      exact lt_of_le_of_ne (hgeP (f374225Point v) (subset_convexHull ℝ _ ⟨v, rfl⟩)) (Ne.symm (hNe v hv))
+  have hInterPts : hyperplane φ c ∩ Set.range f374225Point = f374225Point '' (S : Set (Fin 12)) := by
+    ext x
+    constructor
+    · rintro ⟨hxH, ⟨i, rfl⟩⟩
+      exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hxH⟩, rfl⟩
+    · rintro ⟨i, hiS, rfl⟩
+      exact ⟨hEq i hiS, ⟨i, rfl⟩⟩
+  have hInterP : f374225Polytope ∩ hyperplane φ c =
+      convexHull ℝ (f374225Point '' (S : Set (Fin 12))) := by
+    rcases hSide with hLt | hGt
+    · exact convexHull_inter_hyperplane_eq_of_lt hEq hLt
+    · exact convexHull_inter_hyperplane_eq_of_gt hEq hGt
+  exact ⟨hle4, hInterPts, hInterP⟩
+
 /-- Every nontrivial supporting hyperplane `H = {x | φ x = c}` of `f374225Polytope` that contains at
 least `4` vertices meets `Set.range f374225Point` in `f374225Point '' F` and meets
 `f374225Polytope` in `convexHull ℝ (f374225Point '' F)` for a **unique** `F ∈ f374225Facets`. -/
@@ -380,9 +418,9 @@ theorem f374225_supportingHyperplane_four_vertices_unique_facet
       F ∈ f374225Facets ∧
       hyperplane φ c ∩ Set.range f374225Point = f374225Point '' (F : Set (Fin 12)) ∧
       f374225Polytope ∩ hyperplane φ c = convexHull ℝ (f374225Point '' (F : Set (Fin 12))) := by
+  obtain ⟨hle4, hInterPts, hInterP⟩ := f374225_supportingHyperplane_face_eq_convexHull φ c hsup
   obtain ⟨hφ, _, hhalf⟩ := hsup
   let F : Finset (Fin 12) := Finset.univ.filter (fun i : Fin 12 ↦ φ (f374225Point i) = c)
-  have hle4 : F.card ≤ 4 := f374225_hyperplane_card_le_four φ c hφ
   have hF_card : F.card = 4 := le_antisymm hle4 hge4
   have hEq : ∀ u ∈ F, φ (f374225Point u) = c := fun u hu ↦ (Finset.mem_filter.mp hu).2
   have hNe : ∀ v ∉ F, φ (f374225Point v) ≠ c := fun v hv heq ↦
@@ -397,18 +435,6 @@ theorem f374225_supportingHyperplane_four_vertices_unique_facet
       exact lt_of_le_of_ne (hgeP (f374225Point v) (subset_convexHull ℝ _ ⟨v, rfl⟩)) (Ne.symm (hNe v hv))
   have hF_mem : F ∈ f374225Facets :=
     (f374225_fourSubset_oneSided_iff F hF_card).mp ⟨φ, c, hφ, hEq, hSide⟩
-  have hInterPts : hyperplane φ c ∩ Set.range f374225Point = f374225Point '' (F : Set (Fin 12)) := by
-    ext x
-    constructor
-    · rintro ⟨hxH, ⟨i, rfl⟩⟩
-      exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hxH⟩, rfl⟩
-    · rintro ⟨i, hiF, rfl⟩
-      exact ⟨hEq i hiF, ⟨i, rfl⟩⟩
-  have hInterP : f374225Polytope ∩ hyperplane φ c =
-      convexHull ℝ (f374225Point '' (F : Set (Fin 12))) := by
-    rcases hSide with hLt | hGt
-    · exact convexHull_inter_hyperplane_eq_of_lt hEq hLt
-    · exact convexHull_inter_hyperplane_eq_of_gt hEq hGt
   refine ⟨F, ⟨hF_mem, hInterPts, hInterP⟩, ?_⟩
   rintro F' ⟨_, hInterPts', _⟩
   have hImg : f374225Point '' (F' : Set (Fin 12)) = f374225Point '' (F : Set (Fin 12)) :=

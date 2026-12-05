@@ -56,7 +56,7 @@ Build and audit all five modules from the repository root:
 
 ```bash
 lake build TruthMines.FirschingPolytopality.Questions
-python3 tools/verify_lean.py --compiled --allow-no-theorems --json TruthMines/FirschingPolytopality/*.lean
+python3 tools/verify_lean.py --compiled --jobs 2 --allow-no-theorems --timeout 900 --json TruthMines/FirschingPolytopality/*.lean
 python3 -E -B -O experiments/firsching-polytope-realizability/verify.py
 python3 -m unittest discover -s experiments/firsching-polytope-realizability -p "test_verify.py"
 ```

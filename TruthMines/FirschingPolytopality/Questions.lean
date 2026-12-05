@@ -48,11 +48,12 @@ namespace TruthMines.FirschingPolytopality
 `F374225`, directly over Mathlib's `convexHull ℝ`, `Set.extremePoints ℝ`, `AffineIndependent ℝ`,
 `affineSpan ℝ`, and supporting hyperplanes in `ℝ^4`. -/
 def FirschingF374225PolytopalityStatement : Prop :=
-  -- (a) Explicit integer bounds, strict general position (all 792 five-tuples non-coplanar),
-  -- injectivity, hyperplane capacity <= 4, and full 4-dimensionality
+  -- (a) Explicit integer bounds, strict general position (all 792 five-tuples and all 495
+  -- four-tuples affinely independent), injectivity, hyperplane capacity <= 4, full 4-dimensionality
   ((∀ i : Fin 12, ∀ k : Fin 4, |f374225IntPoint i k| ≤ 70794) ∧
    Function.Injective f374225Point ∧
    (∀ S : Finset (Fin 12), S.card = 5 → AffineIndependent ℝ (fun i : S ↦ f374225Point i)) ∧
+   (∀ F : Finset (Fin 12), F.card = 4 → AffineIndependent ℝ (fun i : F ↦ f374225Point i)) ∧
    (∀ (φ : (Fin 4 → ℝ) →ₗ[ℝ] ℝ) (c : ℝ), φ ≠ 0 →
      (Finset.univ.filter (fun i : Fin 12 ↦ φ (f374225Point i) = c)).card ≤ 4) ∧
    affineSpan ℝ f374225Polytope = ⊤) ∧
@@ -64,13 +65,20 @@ def FirschingF374225PolytopalityStatement : Prop :=
        f374225Polytope ∩ hyperplane φ c = convexHull ℝ (f374225Point '' (F : Set (Fin 12))) ∧
        AffineIndependent ℝ (fun i : F ↦ f374225Point i)) ∧
    Set.extremePoints ℝ f374225Polytope = Set.range f374225Point) ∧
-  -- (c) Exact 4-subset one-sidedness iff membership in f374225Facets, and unique facet
-  -- identification for every nontrivial supporting hyperplane containing at least 4 vertices
+  -- (c) Exact 4-subset one-sidedness iff membership in f374225Facets, exposed face = convex hull
+  -- of its on-hyperplane vertices (<= 4) for every supporting hyperplane, and unique facet
+  -- identification whenever a supporting hyperplane contains at least 4 vertices
   ((∀ F : Finset (Fin 12), F.card = 4 →
      ((∃ (φ : (Fin 4 → ℝ) →ₗ[ℝ] ℝ) (c : ℝ),
        φ ≠ 0 ∧ (∀ u ∈ F, φ (f374225Point u) = c) ∧
        ((∀ v ∉ F, φ (f374225Point v) < c) ∨ (∀ v ∉ F, c < φ (f374225Point v)))) ↔
      F ∈ f374225Facets)) ∧
+   (∀ (φ : (Fin 4 → ℝ) →ₗ[ℝ] ℝ) (c : ℝ),
+     IsSupportingHyperplane f374225Polytope φ c →
+     let S := Finset.univ.filter (fun i : Fin 12 ↦ φ (f374225Point i) = c)
+     S.card ≤ 4 ∧
+     hyperplane φ c ∩ Set.range f374225Point = f374225Point '' (S : Set (Fin 12)) ∧
+     f374225Polytope ∩ hyperplane φ c = convexHull ℝ (f374225Point '' (S : Set (Fin 12)))) ∧
    (∀ (φ : (Fin 4 → ℝ) →ₗ[ℝ] ℝ) (c : ℝ),
      IsSupportingHyperplane f374225Polytope φ c →
      4 ≤ (Finset.univ.filter (fun i : Fin 12 ↦ φ (f374225Point i) = c)).card →
@@ -91,9 +99,10 @@ def FirschingF374225PolytopalityStatement : Prop :=
 /-- Complete proof of `FirschingF374225PolytopalityStatement`. -/
 theorem firsching_f374225_polytopality : FirschingF374225PolytopalityStatement := by
   refine ⟨⟨f374225IntPoint_abs_le, f374225Point_injective, f374225_affineIndependent_five,
-      f374225_hyperplane_card_le_four, f374225_full_dimensional⟩,
+      f374225_affineIndependent_four, f374225_hyperplane_card_le_four, f374225_full_dimensional⟩,
     ⟨fun F hF ↦ ?_, f374225_extremePoints_eq_range⟩,
-    ⟨f374225_fourSubset_oneSided_iff, f374225_supportingHyperplane_four_vertices_unique_facet⟩,
+    ⟨f374225_fourSubset_oneSided_iff, f374225_supportingHyperplane_face_eq_convexHull,
+      f374225_supportingHyperplane_four_vertices_unique_facet⟩,
     ⟨f374225Facets_card, fun _ hF ↦ card_eq_four_of_mem_f374225Facets hF,
       f374225_two_neighborly, f374225Edges_card, ridge_in_exactly_two_facets,
       f374225Ridges_card, f374225_facet_graph_connected⟩⟩
@@ -102,17 +111,18 @@ theorem firsching_f374225_polytopality : FirschingF374225PolytopalityStatement :
 
 /-! ## Settled questions -/
 
-/-- **Polytopality of Firsching's Neighborly 3-Sphere `F374225`** (question posed in M. Firsching,
-*Math. Program.* 166 (2017), Theorem 21(iv) and first half of Question 4): the 12-vertex
-2-neighborly simplicial 3-sphere `F374225` (54 facets, 108 ridges, 66 edges, connected dual
-facet-ridge graph) is realized as the exact boundary complex of the 4-dimensional convex polytope
-`convexHull ℝ (Set.range f374225Point)` spanned by 12 explicit integer points in `[-70794, 70794]^4`
-in strict general position, with exact facet characterization over all 4-element subsets and all
-nontrivial supporting hyperplanes containing at least 4 vertices. Combined externally with the
-Miyata–Padrol (2015) / Firsching (2017) census of the remaining 556,143 cases, this settles the
-number of combinatorial types of neighborly 4-polytopes on 12 vertices as 556,062; inscribability
-(second half of Question 4), `T2775` (Question 5), and the thirteen 10-vertex spheres (Question 2)
-are separate and not formalized here. Settled by `firsching_f374225_polytopality`. -/
+/-- **Polytopality of Firsching's Neighborly 3-Sphere `F374225`** (settling the open case of
+M. Firsching, *Math. Program.* 166 (2017), Theorem 21(iv) and answering the first half of
+Question 4): the 12-vertex 2-neighborly simplicial 3-sphere `F374225` (54 facets, 108 ridges, 66
+edges, connected dual facet-ridge graph) is realized as the exact boundary complex of the
+4-dimensional convex polytope `convexHull ℝ (Set.range f374225Point)` spanned by 12 explicit
+integer points in `[-70794, 70794]^4` in strict general position, where every exposed face is the
+convex hull of at most 4 on-hyperplane vertices and the 4-vertex exposed faces are uniquely the 54
+facets of `F374225`. Combined externally with the Miyata–Padrol (2015) / Firsching (2017) census of
+the remaining 556,143 cases, this settles the number of combinatorial types of neighborly
+4-polytopes on 12 vertices as 556,062; inscribability (second half of Question 4), `T2775`
+(Question 5), and the thirteen 10-vertex spheres (Question 2) are separate and not formalized here.
+Settled by `firsching_f374225_polytopality`. -/
 @[open_question, search_keys "Firsching" "F374225" "neighborly 4-polytope" "simplicial 3-sphere" "polytopality" "realizability" "convex hull" "supporting hyperplane"]
 def FirschingF374225Polytopality : Prop :=
   FirschingF374225PolytopalityStatement
