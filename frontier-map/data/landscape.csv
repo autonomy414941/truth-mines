@@ -8,7 +8,7 @@ math.CO,Combinatorics,818,119,45,48,10,16,112,63,139,364,71,16,408,59,high
 math.CT,Category Theory,26,11,5,1,1,4,0,0,0,16,13,0,17,4,medium
 math.CV,Complex Variables,46,11,0,5,4,2,7,2,3,23,16,1,58,3,high
 math.DG,Differential Geometry,60,15,8,4,2,1,0,0,0,51,39,0,32,10,high
-math.DS,Dynamical Systems,58,20,13,3,4,0,0,0,5,44,26,0,62,11,high
+math.DS,Dynamical Systems,58,20,12,4,4,0,1,0,5,43,26,0,62,10,high
 math.FA,Functional Analysis,52,16,3,3,7,3,4,2,1,31,17,4,36,5,high
 math.GN,General Topology,65,11,5,0,0,6,0,0,0,25,13,0,9,3,high
 math.GR,Group Theory,82,14,4,3,1,6,10,7,9,43,22,8,34,5,high
