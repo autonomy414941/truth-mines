@@ -459,6 +459,70 @@
   "evidence": {
     "boundary_mismatches": [],
     "cases": {
+      "alon-jaeger-tarsi:p79-fourier-arrowhead": {
+        "checked_results": [
+          {
+            "case": "alon-jaeger-tarsi:p79-fourier-arrowhead",
+            "check": "review:mining/prior-work/alon-jaeger-tarsi.md@348aaa7a2f6cb27a4c8f533815a22d7f1a04ceca",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "alon-jaeger-tarsi:p79-fourier-arrowhead:weight-three-triangle-inequality",
+            "locator": "Verified obstructions for first-pass approaches, first bullet (Fourier expansion at p = 79)",
+            "quote": "Without a lower bound on low-weight pairs, however, a triangle\n  inequality against the constant term $1$ fails: even for an invertible matrix\n  admitting the all-ones solution (an arrowhead matrix), the negative terms of\n  weight $3$ alone already have absolute sum $79/78 > 1$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/348aaa7a2f6cb27a4c8f533815a22d7f1a04ceca/mining/prior-work/alon-jaeger-tarsi.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "alon-jaeger-tarsi:p79-fourier-arrowhead",
+            "check": "review:mining/prior-work/alon-jaeger-tarsi.md@348aaa7a2f6cb27a4c8f533815a22d7f1a04ceca",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "alon-jaeger-tarsi:p79-fourier-arrowhead:weight-three-triangle-inequality",
+            "locator": "Verified obstructions for first-pass approaches, first bullet (Fourier expansion at p = 79)",
+            "quote": "Without a lower bound on low-weight pairs, however, a triangle\n  inequality against the constant term $1$ fails: even for an invertible matrix\n  admitting the all-ones solution (an arrowhead matrix), the negative terms of\n  weight $3$ alone already have absolute sum $79/78 > 1$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/348aaa7a2f6cb27a4c8f533815a22d7f1a04ceca/mining/prior-work/alon-jaeger-tarsi.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "alon-jaeger-tarsi:p79-nine-point-adaptive-box": {
+        "checked_results": [
+          {
+            "case": "alon-jaeger-tarsi:p79-nine-point-adaptive-box",
+            "check": "review:mining/prior-work/alon-jaeger-tarsi.md@348aaa7a2f6cb27a4c8f533815a22d7f1a04ceca",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "alon-jaeger-tarsi:p79-nine-point-adaptive-box:doron-counterexample",
+            "locator": "Verified obstructions for first-pass approaches, third bullet (9-point adaptive coordinate-box lemma at p = 79)",
+            "quote": "The all-matrix lemma left open in Section B of the November 2026 walk audit\n  (`CarbonKryptonide/ajt79-walk-audit`, Zenodo `10.5281/zenodo.24574057`) — choosing\n  a 9-element subset per coordinate depending on $M \\in \\mathrm{GL}_n(\\mathbb{F}_{79})$\n  to obtain a disjoint scaling — has counterexamples.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/348aaa7a2f6cb27a4c8f533815a22d7f1a04ceca/mining/prior-work/alon-jaeger-tarsi.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "alon-jaeger-tarsi:p79-nine-point-adaptive-box",
+            "check": "review:mining/prior-work/alon-jaeger-tarsi.md@348aaa7a2f6cb27a4c8f533815a22d7f1a04ceca",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "alon-jaeger-tarsi:p79-nine-point-adaptive-box:doron-counterexample",
+            "locator": "Verified obstructions for first-pass approaches, third bullet (9-point adaptive coordinate-box lemma at p = 79)",
+            "quote": "The all-matrix lemma left open in Section B of the November 2026 walk audit\n  (`CarbonKryptonide/ajt79-walk-audit`, Zenodo `10.5281/zenodo.24574057`) — choosing\n  a 9-element subset per coordinate depending on $M \\in \\mathrm{GL}_n(\\mathbb{F}_{79})$\n  to obtain a disjoint scaling — has counterexamples.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/348aaa7a2f6cb27a4c8f533815a22d7f1a04ceca/mining/prior-work/alon-jaeger-tarsi.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
       "alpern-rendezvous-line": {
         "checked_results": [
           {
@@ -490,8 +554,10 @@
             "value": "425452/100000"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "angular-gaussian-modes": {
@@ -511,10 +577,12 @@
             "value": 3
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "based-simplices-r4-realization:ten-member-based-neighbourly-family": {
@@ -531,8 +599,10 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "brehm-leopold-n4-minimal-vertices": {
@@ -552,10 +622,12 @@
             "value": 10
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "buckling-plate-eigenvalue-ratios-all-dimensions:buckling-d3": {
@@ -575,8 +647,10 @@
             "value": "1873/1000"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "buckling-plate-eigenvalue-ratios-all-dimensions:plate-d3": {
@@ -596,8 +670,10 @@
             "value": "427/107"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "chromatic-number-of-r4:unit-distance-avoiding-density": {
@@ -617,8 +693,10 @@
             "value": "44721/500000"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "complex-almost-hadamard-tensor-characterization": {
@@ -638,10 +716,12 @@
             "value": 4
           }
         ],
+        "flaws": [],
         "grounded": [
           "construction"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "contact-process-z-critical-value": {
@@ -661,8 +741,10 @@
             "value": "159/100"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "contact-process-z2-critical-value": {
@@ -682,8 +764,10 @@
             "value": "48625017/125000000"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "critical-percolation-z3-bounds:bond": {
@@ -717,8 +801,10 @@
             "value": "347294526489/1000000000000"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "critical-percolation-z3-bounds:site": {
@@ -752,8 +838,10 @@
             "value": "43650/100000"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "cubic-lattice-animal-growth-constant": {
@@ -773,8 +861,10 @@
             "value": "73500037/10000000"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "cyclic-phase-moment-matching": {
@@ -794,8 +884,10 @@
             "value": 1
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "cyclic-shift-least-numerical-range": {
@@ -815,10 +907,12 @@
             "value": 5
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "dimer-entropy-z3": {
@@ -866,8 +960,10 @@
             "value": "452010/1000000"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "dimer-entropy-z3:v843-sector-12": {
@@ -887,14 +983,18 @@
             "value": "452021/1000000"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "dixmier-conjecture-weyl-algebras:rank=2": {
         "checked_results": [],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": [
           "jacobian-conjecture:dimension=2:implied-by-dixmier-rank-two"
         ]
@@ -913,8 +1013,10 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "evasiveness-akr-conjecture:n10-types-1-3-7-9": {
@@ -931,10 +1033,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "evasiveness-akr-conjecture:n10-types-2-4-6-8": {
@@ -962,10 +1066,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "farrell-jones-conjecture:fj-admissible-vertex-pairs": {
@@ -982,10 +1088,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "fejes-toth-sausage:dimensions=33-through-41": {
@@ -1002,10 +1110,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "firsching-f374225-polytopality": {
@@ -1025,10 +1135,12 @@
             "value": 556062
           }
         ],
+        "flaws": [],
         "grounded": [
           "construction"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "first-passage-percolation-z2-exp-time-constant": {
@@ -1062,14 +1174,18 @@
             "value": "452086/1000000"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "fourier-restriction-conjecture:sphere-in-r4": {
         "checked_results": [],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": [
           "kakeya-conjecture-r4:minkowski-dimension-in-r4:implied-by-spherical-restriction"
         ]
@@ -1091,10 +1207,12 @@
             "value": 3
           }
         ],
+        "flaws": [],
         "grounded": [
           "construction"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "global-alignment-kernel-psd": {
@@ -1114,10 +1232,12 @@
             "value": 2
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "goldbach-conjecture:zenodo-circle-method-lean-claim": {
@@ -1134,8 +1254,10 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "hadamard-conjecture:order=2396": {
@@ -1155,10 +1277,12 @@
             "value": 2396
           }
         ],
+        "flaws": [],
         "grounded": [
           "construction"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "hard-core-entropy-z3-z4:dimension=4": {
@@ -1178,24 +1302,30 @@
             "value": "14232804269/10000000000"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "hard-core-entropy-z3-z4:dimension=4:upper-14232804269/10000000000": {
         "checked_results": [],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": [
           "hard-core-entropy-z3-z4:every-dimension-at-least-4-upper-14232804269/10000000000:implied-by-dimension-four-bound"
         ]
       },
       "hard-core-entropy-z3-z4:every-dimension-at-least-4-upper-14232804269/10000000000": {
         "checked_results": [],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [
           "hard-core-entropy-z3-z4:every-dimension-at-least-4-upper-14232804269/10000000000:implied-by-dimension-four-bound"
         ],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "hard-square-phase-coexistence-z2": {
@@ -1215,8 +1345,10 @@
             "value": "949/200"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "hypercube-c6-turan-density": {
@@ -1236,8 +1368,10 @@
             "value": "36037459/100663296"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "isospectral-smooth-convex-domains:near-elliptic-dihedral-billiard-deformation": {
@@ -1254,18 +1388,22 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "jacobian-conjecture:dimension=2": {
         "checked_results": [],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [
           "jacobian-conjecture:dimension=2:implied-by-dixmier-rank-two"
         ],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "jensen-renyi-joint-convexity": {
@@ -1285,18 +1423,22 @@
             "value": 1
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "kakeya-conjecture-r4:minkowski-dimension-in-r4": {
         "checked_results": [],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [
           "kakeya-conjecture-r4:minkowski-dimension-in-r4:implied-by-spherical-restriction"
         ],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "komalovics-molnar-automatic-surjectivity": {
@@ -1316,10 +1458,12 @@
             "value": 1
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "kriesell-minimally-tough": {
@@ -1339,8 +1483,10 @@
             "value": 5
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "krzyz-conjecture:uniform-bound-all-indices": {
@@ -1360,8 +1506,10 @@
             "value": "86587/100000"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "kuperberg-quadrilateral-conjecture": {
@@ -1381,8 +1529,10 @@
             "value": "141/100"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "leopold-n7-minimal-vertices": {
@@ -1402,8 +1552,10 @@
             "value": 11
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "lu-qi-keng-bergman-kernel-zeros": {
@@ -1451,24 +1603,94 @@
             "value": 2
           }
         ],
+        "flaws": [],
         "grounded": [
           "construction"
         ],
         "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "marcus-de-oliveira-five-by-five:compound-birkhoff-inclusion": {
+        "checked_results": [
+          {
+            "case": "marcus-de-oliveira-five-by-five:compound-birkhoff-inclusion",
+            "check": "review:mining/prior-work/marcus-de-oliveira-five-by-five.md@b7f625342f88ac791f6f1b62508b8c6f1fde400c",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "marcus-de-oliveira-five-by-five:compound-birkhoff-inclusion:o5-failure",
+            "locator": "Verified obstructions for first-pass approaches, item 2 (Compound-matrix Birkhoff convexity fails at n = 5)",
+            "quote": "The inclusion $O_5^{(1,2)} \\subset B_5^{(1,2)}$ (which underlies eigenvalue-independent convex-combination arguments) fails on 24/25 random $O(5)$ matrices, with gap up to $0.509$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b7f625342f88ac791f6f1b62508b8c6f1fde400c/mining/prior-work/marcus-de-oliveira-five-by-five.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "marcus-de-oliveira-five-by-five:compound-birkhoff-inclusion",
+            "check": "review:mining/prior-work/marcus-de-oliveira-five-by-five.md@b7f625342f88ac791f6f1b62508b8c6f1fde400c",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "marcus-de-oliveira-five-by-five:compound-birkhoff-inclusion:o5-failure",
+            "locator": "Verified obstructions for first-pass approaches, item 2 (Compound-matrix Birkhoff convexity fails at n = 5)",
+            "quote": "The inclusion $O_5^{(1,2)} \\subset B_5^{(1,2)}$ (which underlies eigenvalue-independent convex-combination arguments) fails on 24/25 random $O(5)$ matrices, with gap up to $0.509$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b7f625342f88ac791f6f1b62508b8c6f1fde400c/mining/prior-work/marcus-de-oliveira-five-by-five.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "marcus-de-oliveira-five-by-five:variational-unimodality": {
+        "checked_results": [
+          {
+            "case": "marcus-de-oliveira-five-by-five:variational-unimodality",
+            "check": "review:mining/prior-work/marcus-de-oliveira-five-by-five.md@b7f625342f88ac791f6f1b62508b8c6f1fde400c",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "marcus-de-oliveira-five-by-five:variational-unimodality:interior-local-maxima",
+            "locator": "Verified obstructions for first-pass approaches, item 3 (Variational unimodality fails at n = 5)",
+            "quote": "Across 300 generic runs, 27 converged to non-commuting strict interior local maxima inside the polygon $P(a, b)$ (consistent with Mulero-Martínez 2026), ruling out naive global gradient-flow proofs that expect all critical points to be commuting permutations.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b7f625342f88ac791f6f1b62508b8c6f1fde400c/mining/prior-work/marcus-de-oliveira-five-by-five.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "marcus-de-oliveira-five-by-five:variational-unimodality",
+            "check": "review:mining/prior-work/marcus-de-oliveira-five-by-five.md@b7f625342f88ac791f6f1b62508b8c6f1fde400c",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "marcus-de-oliveira-five-by-five:variational-unimodality:interior-local-maxima",
+            "locator": "Verified obstructions for first-pass approaches, item 3 (Variational unimodality fails at n = 5)",
+            "quote": "Across 300 generic runs, 27 converged to non-commuting strict interior local maxima inside the polygon $P(a, b)$ (consistent with Mulero-Martínez 2026), ruling out naive global gradient-flow proofs that expect all critical points to be commuting permutations.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b7f625342f88ac791f6f1b62508b8c6f1fde400c/mining/prior-work/marcus-de-oliveira-five-by-five.md",
+            "type": "result"
+          }
+        ],
         "outgoing_implications": []
       },
       "neighbourly-four-simplices-s4:s4-at-most-21": {
         "checked_results": [],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [
           "neighbourly-four-simplices-s4:s4-at-most-21:implied-by-triangle-free-five-code-maximum-21"
         ],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "neighbourly-four-simplices-s4:triangle-free-five-code-maximum-equals-21": {
         "checked_results": [],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": [
           "neighbourly-four-simplices-s4:s4-at-most-21:implied-by-triangle-free-five-code-maximum-21"
         ]
@@ -1490,8 +1712,10 @@
             "value": "47/61"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "oriented-percolation-z2-critical-values:bond": {
@@ -1511,8 +1735,10 @@
             "value": "5247/8192"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "oriented-percolation-z2-critical-values:site": {
@@ -1532,8 +1758,42 @@
             "value": "1751/2500"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "payne-nodal-line-conjecture:reentrant-three-pi-over-two-sector": {
+        "checked_results": [
+          {
+            "case": "payne-nodal-line-conjecture:reentrant-three-pi-over-two-sector",
+            "check": "review:mining/prior-work/payne-nodal-line-conjecture.md@b7f625342f88ac791f6f1b62508b8c6f1fde400c",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "payne-nodal-line-conjecture:reentrant-three-pi-over-two-sector:hessian-barrier",
+            "locator": "Verified obstructions for first-pass approaches, item 3 (Reentrant 3pi/2 sector Hessian barrier)",
+            "quote": "On a reentrant $3\\pi/2$ corner sector, the local log-concavity / Hessian obstruction satisfies $r^2 \\operatorname{Hess}(\\log \\phi) \\ge 100/693$ in the radial-angular barrier direction, blocking naive Melas–Alessandrini convexity-style continuation across reentrant corners.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b7f625342f88ac791f6f1b62508b8c6f1fde400c/mining/prior-work/payne-nodal-line-conjecture.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "payne-nodal-line-conjecture:reentrant-three-pi-over-two-sector",
+            "check": "review:mining/prior-work/payne-nodal-line-conjecture.md@b7f625342f88ac791f6f1b62508b8c6f1fde400c",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "payne-nodal-line-conjecture:reentrant-three-pi-over-two-sector:hessian-barrier",
+            "locator": "Verified obstructions for first-pass approaches, item 3 (Reentrant 3pi/2 sector Hessian barrier)",
+            "quote": "On a reentrant $3\\pi/2$ corner sector, the local log-concavity / Hessian obstruction satisfies $r^2 \\operatorname{Hess}(\\log \\phi) \\ge 100/693$ in the radial-angular barrier direction, blocking naive Melas–Alessandrini convexity-style continuation across reentrant corners.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b7f625342f88ac791f6f1b62508b8c6f1fde400c/mining/prior-work/payne-nodal-line-conjecture.md",
+            "type": "result"
+          }
+        ],
         "outgoing_implications": []
       },
       "payne-nodal-line-conjecture:second-eigenfunction-at-least-one-hole": {
@@ -1550,8 +1810,10 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "payne-nodal-line-conjecture:second-eigenfunction-five-or-six-holes": {
@@ -1568,8 +1830,10 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "payne-nodal-line-conjecture:simple-third-eigenvalue-connected-planar-domain": {
@@ -1586,8 +1850,42 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "payne-nodal-line-conjecture:simply-connected-slit-recovery": {
+        "checked_results": [
+          {
+            "case": "payne-nodal-line-conjecture:simply-connected-slit-recovery",
+            "check": "review:mining/prior-work/payne-nodal-line-conjecture.md@b7f625342f88ac791f6f1b62508b8c6f1fde400c",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "payne-nodal-line-conjecture:simply-connected-slit-recovery:uniform-spectral-gap",
+            "locator": "Verified obstructions for first-pass approaches, item 1 (No slit-recovery of a fixed smooth 1-hole counterexample)",
+            "quote": "a uniform positive spectral gap obstructs slit recovery of any fixed smooth 1-hole configuration without a genuinely distinct geometry or degenerate limit.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b7f625342f88ac791f6f1b62508b8c6f1fde400c/mining/prior-work/payne-nodal-line-conjecture.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "payne-nodal-line-conjecture:simply-connected-slit-recovery",
+            "check": "review:mining/prior-work/payne-nodal-line-conjecture.md@b7f625342f88ac791f6f1b62508b8c6f1fde400c",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "payne-nodal-line-conjecture:simply-connected-slit-recovery:uniform-spectral-gap",
+            "locator": "Verified obstructions for first-pass approaches, item 1 (No slit-recovery of a fixed smooth 1-hole counterexample)",
+            "quote": "a uniform positive spectral gap obstructs slit recovery of any fixed smooth 1-hole configuration without a genuinely distinct geometry or degenerate limit.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b7f625342f88ac791f6f1b62508b8c6f1fde400c/mining/prior-work/payne-nodal-line-conjecture.md",
+            "type": "result"
+          }
+        ],
         "outgoing_implications": []
       },
       "permanental-stars-direct-sum": {
@@ -1621,11 +1919,13 @@
             "value": 3
           }
         ],
+        "flaws": [],
         "grounded": [
           "construction",
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "planar-buckling-clamped-plate-eigenvalue-ratios:buckling": {
@@ -1645,8 +1945,10 @@
             "value": "991/500"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "planar-buckling-clamped-plate-eigenvalue-ratios:plate": {
@@ -1666,8 +1968,10 @@
             "value": "2501/500"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "planar-continuum-disk-percolation": {
@@ -1687,8 +1991,10 @@
             "value": "9/4"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "planar-dirichlet-eigenvalue-ratios:lambda3-over-lambda1": {
@@ -1708,8 +2014,10 @@
             "value": "3775663/1024000"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "planar-dirichlet-eigenvalue-ratios:sum-lambda2-lambda3-over-lambda1": {
@@ -1729,8 +2037,10 @@
             "value": "5400747/1024000"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "rado-unit-disk-covering:dimension=2": {
@@ -1750,8 +2060,10 @@
             "value": "571/2500"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "random-vandermonde-zero-atom": {
@@ -1771,8 +2083,10 @@
             "value": 0
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "rational-clock-concentration": {
@@ -1792,8 +2106,10 @@
             "value": "1/3"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "reciprocal-gamma-log-concavity": {
@@ -1813,10 +2129,12 @@
             "value": 1
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "repeated-frame-minimizers": {
@@ -1850,8 +2168,10 @@
             "value": 32768
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "riemann-hypothesis-grh:all-dirichlet-characters": {
@@ -1868,10 +2188,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "riemann-hypothesis-grh:riemann-zeta": {
@@ -1888,10 +2210,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "robbins-problem-expected-rank": {
@@ -1911,8 +2235,42 @@
             "value": "2317776/1000000"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "ruskey-savage-hypercube:q8-raw-matching-census": {
+        "checked_results": [
+          {
+            "case": "ruskey-savage-hypercube:q8-raw-matching-census",
+            "check": "review:mining/prior-work/ruskey-savage-hypercube.md@b7f625342f88ac791f6f1b62508b8c6f1fde400c",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "ruskey-savage-hypercube:q8-raw-matching-census:orbit-lower-bound",
+            "locator": "Verified obstructions for naive approaches, first bullet (Raw Q_8 matching census)",
+            "quote": "these occupy at least $\\lceil 2^{56} / (2 \\cdot 7!) \\rceil = 7{,}148{,}570{,}837{,}097$ orbits. Any viable attack at $d \\ge 8$ (or $P_7$) must operate on structural/cut-connectivity reductions rather than raw matching enumeration.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b7f625342f88ac791f6f1b62508b8c6f1fde400c/mining/prior-work/ruskey-savage-hypercube.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "ruskey-savage-hypercube:q8-raw-matching-census",
+            "check": "review:mining/prior-work/ruskey-savage-hypercube.md@b7f625342f88ac791f6f1b62508b8c6f1fde400c",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "ruskey-savage-hypercube:q8-raw-matching-census:orbit-lower-bound",
+            "locator": "Verified obstructions for naive approaches, first bullet (Raw Q_8 matching census)",
+            "quote": "these occupy at least $\\lceil 2^{56} / (2 \\cdot 7!) \\rceil = 7{,}148{,}570{,}837{,}097$ orbits. Any viable attack at $d \\ge 8$ (or $P_7$) must operate on structural/cut-connectivity reductions rather than raw matching enumeration.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b7f625342f88ac791f6f1b62508b8c6f1fde400c/mining/prior-work/ruskey-savage-hypercube.md",
+            "type": "result"
+          }
+        ],
         "outgoing_implications": []
       },
       "smallest-disconnected-realization-space": {
@@ -1960,11 +2318,13 @@
             "value": 12
           }
         ],
+        "flaws": [],
         "grounded": [
           "construction",
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "soliton-resolution-nlw:fixed-profile-energy-critical-d5": {
@@ -1981,8 +2341,10 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "soliton-resolution-nlw:one-nondegenerate-conformal-core-d5": {
@@ -1999,10 +2361,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "square-lattice-site-percolation": {
@@ -2036,16 +2400,20 @@
             "value": "63330001/100000000"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "stanley-tree-isomorphism": {
         "checked_results": [],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [
           "stanley-tree-isomorphism:fixed-k-weighted-proper-trees-imply-general"
         ],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "stanley-tree-isomorphism:anchor-or-peeling-proper-core": {
@@ -2062,10 +2430,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "stanley-tree-isomorphism:diameter-at-most-five": {
@@ -2082,10 +2452,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "stanley-tree-isomorphism:diameter-six": {
@@ -2102,16 +2474,20 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "stanley-tree-isomorphism:fixed-k-weighted-proper-trees": {
         "checked_results": [],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": [
           "stanley-tree-isomorphism:fixed-k-weighted-proper-trees-imply-general"
         ]
@@ -2130,10 +2506,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "stanley-tree-isomorphism:multiplicity-isolated-proper-core": {
@@ -2150,10 +2528,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "stanley-tree-isomorphism:multiplicity-isolated-proper-core-first-derivative": {
@@ -2170,10 +2550,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "stanley-tree-isomorphism:truncated-spanning-forest-data": {
@@ -2190,8 +2572,10 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "stanley-tree-isomorphism:two-branch-vertices": {
@@ -2208,10 +2592,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "total-coloring-conjecture:maximum-degree-at-most-six": {
@@ -2228,8 +2614,10 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "tree-independence-polynomial-unimodality": {
@@ -2257,10 +2645,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "tree-independence-polynomial-unimodality:log-concavity-n26": {
@@ -2277,8 +2667,10 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "twin-prime-conjecture:zenodo-spectral-lean-closure-unconditional": {
@@ -2295,22 +2687,28 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "weight-monodromy-conjecture": {
         "checked_results": [],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [
           "weight-monodromy-conjecture:log-tate-with-semisimplicity-implies-weight-monodromy"
         ],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "weight-monodromy-conjecture:frobenius-semisimplicity-on-monodromy-kernel": {
         "checked_results": [],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": [
           "weight-monodromy-conjecture:log-tate-with-semisimplicity-implies-weight-monodromy"
         ]
@@ -2329,22 +2727,28 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "weight-monodromy-conjecture:logarithmic-tate": {
         "checked_results": [],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": [
           "weight-monodromy-conjecture:log-tate-with-semisimplicity-implies-weight-monodromy"
         ]
       },
       "weight-monodromy-conjecture:nondegenerate-compatible-pairing": {
         "checked_results": [],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": [
           "weight-monodromy-conjecture:log-tate-with-semisimplicity-implies-weight-monodromy"
         ]
@@ -2366,10 +2770,12 @@
             "value": 2
           }
         ],
+        "flaws": [],
         "grounded": [
           "construction"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "well-covered-prisms-triangle-free": {
@@ -2389,10 +2795,12 @@
             "value": 3
           }
         ],
+        "flaws": [],
         "grounded": [
           "construction"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "wilf-numerical-semigroup:divisible-conductor-and-four-times-embedding-dimension-at-least-multiplicity": {
@@ -2409,10 +2817,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "wilf-numerical-semigroup:embedding-dimension-four": {
@@ -2429,10 +2839,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "wilf-numerical-semigroup:multiplicity-at-most-23": {
@@ -2449,10 +2861,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "witsenhausen-counterexample-stochastic-control": {
@@ -2472,8 +2886,10 @@
             "value": "1/2"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "zarankiewicz-problem-k33-k22:dimensions=23x24,k=3,3": {
@@ -2507,8 +2923,10 @@
             "value": 232
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "zarankiewicz-problem-k33-k22:dimensions=23x24,k=3,3:13-rows-fixed-from-the-Davies-matrix": {
@@ -2528,8 +2946,10 @@
             "value": 230
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "zariski-cancellation-problem:affine-plane-any-field": {
@@ -2546,10 +2966,12 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "zariski-cancellation-problem:complex-affine-fourfold": {
@@ -2566,12 +2988,15 @@
             "type": "result"
           }
         ],
+        "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       }
     },
     "contradictions": [],
+    "flawed_records": [],
     "implications": [
       {
         "conclusion": "jacobian-conjecture:dimension=2",
@@ -2649,7 +3074,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-05T12:38:26Z",
+  "generated_at": "2026-12-05T12:49:57Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -7457,16 +7882,16 @@
       "active": 1121,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 258,
-      "quiet": 3534
+      "ours": 259,
+      "quiet": 3533
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 575,
+    "curated": 576,
     "curated_status": {
-      "bounded": 164,
+      "bounded": 165,
       "claimed": 89,
       "open": 224,
       "settled": 98
@@ -7481,7 +7906,7 @@
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 575,
+      "curated": 576,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -7490,20 +7915,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 286,
+      "truth_mines": 287,
       "wikipedia": 375
     },
     "own_mentions": 1506,
     "problems": 4957,
     "status": {
-      "bounded": 165,
+      "bounded": 166,
       "claimed": 196,
-      "open": 3572,
+      "open": 3571,
       "settled": 1024
     },
     "tier": {
-      "catalog": 4382,
-      "frontier": 318,
+      "catalog": 4381,
+      "frontier": 319,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
@@ -7512,9 +7937,9 @@
     "truth_mines_questions": 191,
     "truth_mines_settled": 135,
     "verification": {
-      "certificate": 114,
+      "certificate": 115,
       "lean": 480,
-      "none": 3461,
+      "none": 3460,
       "paper": 890,
       "unverified": 12
     }

@@ -9,8 +9,9 @@ The map shows where to look and what moved recently. It does not prove that a pr
 | Path | Role |
 | --- | --- |
 | `curated.csv` | Hand-curated source of truth for landmark, Millennium, frontier, and watched problems (`id`, `title`, `field`, `tier`, `status`, `verification`, `attention`, `boundary`, `evidence`, `evidence_date`, `verified_at`, `source_url`, `watch_query`, `aliases`). |
-| `evidence.jsonl` | Scoped results and reviewed implications for curated problem cases. |
+| `evidence.jsonl` | Scoped results (`proof`, `refutation`, `construction`, `bound`, `obstruction`, `flaw`) and reviewed implications for curated problem cases, including checked flaw supersession and pinned GATE HOLD obstructions from `mining/prior-work/`. |
 | `evidence-sources.json` | Verbatim excerpts from versioned sources for checking quotes in offline builds. |
+| `preflight.py` | Zero-network worker pre-flight check matching candidate slugs/phrases against `curated.csv`, `data/problems.csv`, `evidence.jsonl`, `experiments/`, `TruthMines/`, and `mining/prior-work/`. |
 | `data/problems.csv` | Unified, deduplicated 1-row-per-problem catalog combining `curated.csv`, `TruthMines/` Lean questions, `google-deepmind/formal-conjectures`, and external registries with provenance (`origin`) and drift state. |
 | `data/landscape.csv` | Coverage and status counts across all 30 canonical arXiv `math.*` fields (`math.AC` through `math.ST`), each assigned a deterministic `coverage_tier` (`high`, `medium`, `low`, or `blind_spot`). |
 | `data/mentions.csv` | Outside venue links matching Truth Mines `search_keys`, read directly by `mining/`. |
@@ -45,6 +46,10 @@ python3 frontier-map/refresh.py --mode full
 
 # Validate in staging without modifying files
 python3 frontier-map/refresh.py --mode ours-only --dry-run
+
+# Zero-network pre-flight check before starting a new research turn
+python3 -B frontier-map/preflight.py alon-jaeger-tarsi
+python3 -B frontier-map/preflight.py bipartite-strong-self-permanent --json --fail-on-settled
 ```
 
 `refresh.py` builds into a temporary staging directory, validates CSV headers, enum invariants, 30-field landscape coverage, `meta.json` consistency, and `atlas.html`, and atomically replaces only files whose contents changed.
@@ -56,7 +61,7 @@ python3 frontier-map/refresh.py --mode ours-only --dry-run
 `venues.py` owns external HTTP access, typed status reporting (`VenueFetchResult`), and local JSON caching under `~/.cache/truth-mines/frontier-map-venues/` (24-hour TTL for drift and API queries, 7-day TTL for AIM Problem Lists):
 
 - **arXiv wide ingestion**: OAI-PMH (`export.arxiv.org/oai2`, capped at 8 pages) across all 30 canonical `math.*` categories, falling back to DataCite `10.48550`.
-- **Drift venues**: OpenAlex Works API (with Crossref fallback), DataCite `10.48550` (with arXiv Atom fallback), DataCite `10.5281` for Zenodo registrations, HexagonMath JSON API, Palomar Registry, and open `google-deepmind/formal-conjectures` PRs (GitHub GraphQL, 24h cache), alongside local `mentions.csv` and `formal-conjectures` flips.
+- **Drift venues**: OpenAlex Works API (with Crossref fallback), DataCite `10.48550` (with arXiv Atom fallback), DataCite `10.5281` for Zenodo registrations, HexagonMath JSON API, Palomar Registry, open `google-deepmind/formal-conjectures` PRs (GitHub GraphQL, 24h cache), and a bounded feed-style GitHub repository search (`drift_github_repos`, 24h cache, self/fork/archived excluded), alongside local `mentions.csv` and `formal-conjectures` flips.
 - **Zenodo registration feed**: Reads six-hour DataCite chunks with a per-pass cap, rechecks 48 hours behind the checkpoint, and advances `datacite_feed.covered_until` through completed chunks. Other drift searches cache only nonempty results.
 - **Explicit venue health**: Every queried venue reports `ok`, `fallback`, or `degraded` in `data/meta.json` under `sources.venue_health`.
 - **Erdős problems fallback**: Falls back from raw GitHub to `gh api` on HTTP 429 or network error.

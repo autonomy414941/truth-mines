@@ -1,9 +1,8 @@
-- [doing] Monitor Hexagon submission `hexagon:2612.00507` (draft `948282e4-a364-4140-b648-10f9aeeb8393`, `papers/lu-qi-keng-bergman-kernel-zeros/`, linked to `PALOMAR-2026-12-05-000038`) until published, then record it in `frontier-map/curated.csv`
+- [waiting] Hexagon submission `hexagon:2612.00507` (draft `948282e4-a364-4140-b648-10f9aeeb8393`, `papers/lu-qi-keng-bergman-kernel-zeros/`, linked to `PALOMAR-2026-12-05-000038`) hit `status=compilation_hold` (`compile:2612.00507v1` failed 5/5 attempts with `retry_exhausted`: `"there is no container instance that can be provided to this durable object"`, server-side Hexagon/Cloudflare container pool outage; `screen` passed) — decide whether to wait for Hexagon support/ops retry or check the Hexagon dashboard
 - [doing] Investigate Wilf's conjecture on numerical semigroups beyond $e = 4$ and $m \le 23$ (`wilf-numerical-semigroup`)
 - [doing] Investigate Lieb's permanental dominance conjecture beyond $n \le 15$ ordinary immanants and $n \le 6$ general subgroups (`lieb-permanental-dominance`)
-- [doing] Investigate Weak Tiling Problem 4.2 (Kolountzakis–Lev–Matolcsi `arXiv:2506.23631`): complete final $N \le 60$ run and 8-point exploration
+- [doing] Investigate dimension-free weak-type $(1,1)$ bound for the centered Euclidean ball Hardy–Littlewood maximal operator (`centered-ball-maximal-dimension-free-endpoint`, Stein–Strömberg 1983 / Spector–Stockdale `arXiv:2609.05377v2`)
 - [doing] Finalize 10-vertex evasiveness / Engström Lemma T4 correction, 8-pattern relaxation-barrier witnesses, and Lean 4 formalization (`evasiveness-ten-vertices`) after cross-vendor blind audit
-- [doing] Ship internal `frontier-map/` structural upgrades (obstruction/flaw claim types in `evidence.py` + persistent GATE HOLD archive, worker pre-flight frontier-map check, GitHub repo drift detection in `venues.py`)
 - [todo] Decide the modular analogue of Rado's three-variable boundedness conjecture (Fox–Kleitman Conjecture 5, `experiments/rado-modular-analogue` and `TruthMines/RadoModular`)
 - [todo] Determine $T_5 \in [21, 24]$ and whether every 24-word neighbourly 5-code is $G_5$ (`experiments/neighbourly-simplices`, `arXiv:2611.35194` Problem 1)
 - [todo] Extend strict negative edge correlation in uniform forests beyond the cube and its subdivisions (`experiments/uniform-connected-subgraphs`)

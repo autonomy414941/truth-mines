@@ -497,6 +497,18 @@ class CliAndGateTests(unittest.TestCase):
             rendered = format_markdown(report)
             self.assertEqual(rendered.strip(), md_ajt.strip())
 
+            code_payne, json_payne = self._run_cli(["payne-nodal-line-conjecture", "--json"])
+            self.assertEqual(code_payne, 0)
+            payne_data = json.loads(json_payne)
+            payne_prior = [
+                art for art in payne_data["local_artifacts"]
+                if art["path"] == "mining/prior-work/payne-nodal-line-conjecture.md"
+            ]
+            self.assertEqual(len(payne_prior), 1)
+            self.assertEqual(len(payne_prior[0]["obstructions"]), 3)
+            self.assertIn("has_prior_work_note", payne_data["warnings"])
+            self.assertIn("has_obstructions", payne_data["warnings"])
+
 
 if __name__ == "__main__":
     unittest.main()

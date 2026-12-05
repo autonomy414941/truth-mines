@@ -284,8 +284,11 @@ def _parse_markdown_heading(path: Path) -> str:
     return ""
 
 
+_ORDERED_ITEM_RE = re.compile(r"^\d+\.\s+(.*)$")
+
+
 def parse_prior_work_note(path: Path) -> tuple[str, tuple[str, ...]]:
-    """Extract the first level-1 heading and any `## Verified obstructions` bullet items."""
+    """Extract the first level-1 heading and any `## Verified obstructions` list items."""
     if not path.is_file():
         return "", ()
     lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -307,8 +310,11 @@ def parse_prior_work_note(path: Path) -> tuple[str, tuple[str, ...]]:
             continue
         if not in_obstructions:
             continue
+        ordered = _ORDERED_ITEM_RE.match(line)
         if line.startswith(("- ", "* ")):
             bullets.append([line[2:].strip()])
+        elif ordered is not None:
+            bullets.append([ordered.group(1).strip()])
         elif stripped and bullets and (line.startswith(" ") or line.startswith("\t")):
             bullets[-1].append(stripped)
 
