@@ -2,7 +2,16 @@
 
 `frontier-map/` tracks the open mathematical frontier across curated landmark problems, Truth Mines' own Lean 4 questions and results, and external problem registries. It produces a minimal five-file dataset and a self-contained interactive atlas (`atlas.html`).
 
-The map shows where to look and what moved recently. It does not prove that a problem is still open. Always run `tools/check_prior_art.py` before starting work and again before announcing a result.
+The map shows where to look and what moved recently. It does not prove that a problem is still open. Run `python3 -B frontier-map/preflight.py <slug>` and `tools/check_prior_art.py` before starting work, and run `tools/check_prior_art.py` again before announcing a result.
+
+## Responsibilities of the map
+
+The frontier map maintains four records across the curated catalog and its evidence index.
+
+- **Truth and verification boundary.** Record whether each problem is `open`, `bounded`, `claimed`, or `settled`, what verification backs it, and when a primary source was last checked. Flag moved non-settled rows, claimed or unverified entries, and stale open or bounded Millennium and landmark rows.
+- **Negative knowledge.** Record verified obstructions, flaws in published claims, and `GATE HOLD` findings so later workers do not repeat closed approaches. Promote `mining/prior-work/<slug>.md` notes and prose-only hold notes into structured `obstruction` or `flaw` records in `evidence.jsonl` with pinned quotes in `evidence-sources.json`.
+- **Logical implications.** Record reviewed `implication` edges in `evidence.jsonl` that link established premises to conclusions across problem cases. Expand edges for modeled `ours`, Millennium, and landmark problems that have `result` records but no implication links.
+- **Coverage and editorial consistency.** Maintain coverage across all 30 canonical arXiv `math.*` fields with at least 10 curated rows and 3 Millennium or landmark rows per field. Keep `attention = ours` rows aligned between `curated.csv` and `evidence.jsonl`, with `verified_at` on or after `evidence_date` and a non-empty `source_url`.
 
 ## Files
 
@@ -11,7 +20,9 @@ The map shows where to look and what moved recently. It does not prove that a pr
 | `curated.csv` | Hand-curated source of truth for landmark, Millennium, frontier, and watched problems (`id`, `title`, `field`, `tier`, `status`, `verification`, `attention`, `boundary`, `evidence`, `evidence_date`, `verified_at`, `source_url`, `watch_query`, `aliases`). |
 | `evidence.jsonl` | Scoped results (`proof`, `refutation`, `construction`, `bound`, `obstruction`, `flaw`) and reviewed implications for curated problem cases, including checked flaw supersession and pinned GATE HOLD obstructions from `mining/prior-work/`. |
 | `evidence-sources.json` | Verbatim excerpts from versioned sources for checking quotes in offline builds. |
-| `preflight.py` | Zero-network worker pre-flight check matching candidate slugs/phrases against `curated.csv`, `data/problems.csv`, `evidence.jsonl`, `experiments/`, `TruthMines/`, and `mining/prior-work/`. |
+| `cartographer_queue.py` | Read-only work queue generator that audits `curated.csv`, `data/problems.csv`, `data/landscape.csv`, `evidence.jsonl`, and `mining/prior-work/` across the four map responsibilities. |
+| `preflight.py` | Zero-network worker pre-flight check matching candidate slugs and phrases against `curated.csv`, `data/problems.csv`, `evidence.jsonl`, `experiments/`, `TruthMines/`, and `mining/prior-work/`. |
+| `shortlist.py` | Read-only shortlister that filters and ranks curated frontier problems by tier, status, attention, drift, field, and evidence year. |
 | `data/problems.csv` | Unified, deduplicated 1-row-per-problem catalog combining `curated.csv`, `TruthMines/` Lean questions, `google-deepmind/formal-conjectures`, and external registries with provenance (`origin`) and drift state. |
 | `data/landscape.csv` | Coverage and status counts across all 30 canonical arXiv `math.*` fields (`math.AC` through `math.ST`), each assigned a deterministic `coverage_tier` (`high`, `medium`, `low`, or `blind_spot`). |
 | `data/mentions.csv` | Outside venue links matching Truth Mines `search_keys`, read directly by `mining/`. |
@@ -55,6 +66,39 @@ python3 -B frontier-map/preflight.py bipartite-strong-self-permanent --json --fa
 `refresh.py` builds into a temporary staging directory, validates CSV headers, enum invariants, 30-field landscape coverage, `meta.json` consistency, and `atlas.html`, and atomically replaces only files whose contents changed.
 
 `.github/workflows/refresh-frontier-map.yml` runs `refresh.py` on `workflow_dispatch` with `mode`, `dry_run`, and `mentions_limit` inputs, runs the unit tests, and commits changes only when `frontier-map/data/` or `frontier-map/atlas.html` differs.
+
+## Cartographer workflow and division of labor
+
+Research updates and Cartographer editorial passes divide maintenance into fast landing and structured promotion.
+
+### Fast landing
+
+Before starting a research turn, run `python3 -B frontier-map/preflight.py <slug>` to check local catalog rows, structured obstructions, and `mining/prior-work/` notes. When a Truth Mines result or a `GATE HOLD` lands, update `curated.csv` and write verified obstruction notes under `mining/prior-work/<slug>.md`. Run `python3 frontier-map/refresh.py --mode ours-only` to rebuild the local dataset and `atlas.html`.
+
+### Cartographer editorial passes
+
+Run drift detection and build the prioritized queue across all four responsibilities:
+
+```sh
+# Refresh local layers and check live drift venues
+python3 frontier-map/refresh.py --mode drift-only
+
+# Print the top 10 prioritized items per responsibility
+python3 -B frontier-map/cartographer_queue.py
+
+# Filter to one responsibility or emit JSON
+python3 -B frontier-map/cartographer_queue.py --responsibility negative_knowledge --limit 0
+python3 -B frontier-map/cartographer_queue.py --json --limit 5
+```
+
+Work through the queued items in each pass:
+
+- Audit primary sources for moved, claimed, unverified, and stale rows, then update `curated.csv` and `evidence.jsonl`.
+- Promote `mining/prior-work/<slug>.md` notes and prose-only obstructions or flaws into `obstruction` or `flaw` records in `evidence.jsonl` with pinned quotes in `evidence-sources.json`.
+- Promote fast-landed `attention = ours` rows from `curated.csv` into `evidence.jsonl` and `evidence-sources.json`, and fix `verified_at` or `source_url` mismatches.
+- Add reviewed `implication` edges in `evidence.jsonl` for modeled `ours`, Millennium, and landmark problems.
+- Add curated rows for any field in `blind_spot` or `low` coverage, or below 10 curated rows or 3 Millennium or landmark rows.
+- Verify the pass with `python3 -B frontier-map/audit_curated.py --strict` and `python3 -B -m unittest discover -s frontier-map -v`.
 
 ## External Venues and Caching
 
