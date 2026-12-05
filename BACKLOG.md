@@ -4,5 +4,4 @@
 - [doing] Investigate dimension-free weak-type $(1,1)$ bound for the centered Euclidean ball Hardy–Littlewood maximal operator (`centered-ball-maximal-dimension-free-endpoint`, Stein–Strömberg 1983 and Spector–Stockdale `arXiv:2609.05377v2`)
 - [todo] Run Cartographer Pass 2 on `frontier-map/` using `frontier-map/cartographer_queue.py` to promote unlinked `mining/prior-work/` obstructions, fast-landed `attention=ours` rows, and missing `implication` edges
 - [todo] Audit recent `TruthMines/` Lean 4 formalizations against Palomar Registry standards to select the next submission candidate after `PALOMAR-2026-12-05-000052`
-- [todo] Audit and clean up stale git worktrees and held experiment branches (`cc-tolerant-radon`, `cc-mcmullen-symmetric`, `cc-triangle-free-five-codes`, and idle older worktrees)
 - [todo] Decide whether to release `tools/check_prior_art.py` and `tools/verify_lean.py` as standalone utilities
