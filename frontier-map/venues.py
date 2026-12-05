@@ -110,6 +110,14 @@ STACKEXCHANGE_QUESTIONS_URL = "https://api.stackexchange.com/2.3/questions"
 KOUROVKA_DOI = "10.48550/arxiv.1401.0300"
 ERDOS_PROBLEMS_RAW_URL = "https://raw.githubusercontent.com/teorth/erdosproblems/main/data/problems.yaml"
 ERDOS_PROBLEMS_GH_PATH = "repos/teorth/erdosproblems/contents/data/problems.yaml"
+GITHUB_SEARCH_REPOS_URL = "https://api.github.com/search/repositories"
+GITHUB_SEARCH_REPOS_GH_PATH = "search/repositories"
+GITHUB_REPO_DRIFT_WINDOW_DAYS = 30
+DEFAULT_GITHUB_REPO_DRIFT_QUERIES: tuple[str, ...] = (
+    "topic:lean4",
+    "conjecture lean4 in:name,description,readme",
+    "proof mathlib in:name,description",
+)
 
 ARXIV_COLLECTION = "arXiv recent open problems"
 ARXIV_SOURCE_REGISTRY = "arxiv.org"
@@ -2616,3 +2624,391 @@ def fetch_formal_conjectures_open_prs(
         {"status": "ok", "backend": "github_graphql", "items": items, "error": ""},
     )
     return VenueFetchResult(status="ok", backend="github_graphql", items=items, error="")
+
+
+def _redact_secret(text: str, secret: str) -> str:
+    return text.replace(secret, "[redacted]") if secret else text
+
+
+def _is_self_github_repo(full_name: str, url: str = "") -> bool:
+    norm = _clean_text(full_name).lower()
+    if norm:
+        owner = norm.split("/", 1)[0]
+        if owner == "truth-mines" or norm.startswith(TRUTH_MINES_REPO_SLUG.lower()):
+            return True
+    if url and _SELF_REPO_SLUG_RE.search(url):
+        return True
+    return False
+
+
+def parse_github_repo_search_items(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Parse a GitHub /search/repositories JSON payload into normalized repo metadata dicts."""
+    raw_items = payload.get("items") if isinstance(payload, Mapping) else None
+    if not isinstance(raw_items, list):
+        return []
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for item in raw_items:
+        if not isinstance(item, Mapping):
+            continue
+        if bool(item.get("fork")) or bool(item.get("archived")):
+            continue
+        name = _clean_text(item.get("name"))
+        full_name = _clean_text(item.get("full_name"))
+        if not full_name:
+            owner_obj = item.get("owner")
+            owner_login = _clean_text(owner_obj.get("login")) if isinstance(owner_obj, Mapping) else ""
+            if owner_login and name:
+                full_name = f"{owner_login}/{name}"
+        if not full_name:
+            continue
+        if not name:
+            name = full_name.rsplit("/", 1)[-1]
+        url = _clean_text(item.get("html_url")) or (f"https://github.com/{full_name}" if "/" in full_name else "")
+        if not url:
+            continue
+        if _is_self_github_repo(full_name, url):
+            continue
+        key = full_name.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        description = _clean_text(item.get("description"))
+        raw_topics = item.get("topics")
+        topics = (
+            [_clean_text(t) for t in raw_topics if _clean_text(t)]
+            if isinstance(raw_topics, (list, tuple))
+            else []
+        )
+        date = _valid_iso_date_prefix(item.get("pushed_at")) or _valid_iso_date_prefix(item.get("updated_at"))
+        raw_stars = item.get("stargazers_count")
+        if raw_stars is None:
+            raw_stars = item.get("stars")
+        try:
+            stars = max(0, int(raw_stars or 0))
+        except (TypeError, ValueError):
+            stars = 0
+        out.append(
+            {
+                "full_name": full_name,
+                "name": name,
+                "url": url,
+                "description": description,
+                "topics": topics,
+                "date": date,
+                "stars": stars,
+            }
+        )
+    return out
+
+
+def _match_github_repos_to_queries(
+    repos: Sequence[Mapping[str, Any]],
+    queries: Sequence[tuple[str, str]],
+    *,
+    checked_at: str,
+) -> list[dict[str, Any]]:
+    compiled = [(problem_id, _compile_local_query(query)) for problem_id, query in dict.fromkeys(queries) if query]
+    if not compiled or not repos:
+        return []
+    items: list[dict[str, Any]] = []
+    for repo in repos:
+        if not isinstance(repo, Mapping):
+            continue
+        full_name = _clean_text(repo.get("full_name"))
+        name = _clean_text(repo.get("name"))
+        url = _clean_text(repo.get("url"))
+        if not full_name or not url:
+            continue
+        description = _clean_text(repo.get("description"))
+        raw_topics = repo.get("topics")
+        topics = (
+            [_clean_text(t) for t in raw_topics if _clean_text(t)]
+            if isinstance(raw_topics, (list, tuple))
+            else []
+        )
+        topic_text = " ".join(topics)
+        slug_words = re.sub(r"[-_/]+", " ", full_name)
+        topic_words = re.sub(r"[-_]+", " ", topic_text)
+        haystack = _fold_title_text(
+            " ".join(part for part in (full_name, name, slug_words, description, topic_text, topic_words) if part)
+        )
+        title = f"{full_name}: {description}" if description else full_name
+        date = _valid_iso_date_prefix(repo.get("date"))
+        for problem_id in dict.fromkeys(pid for pid, query in compiled if query.matches_text(haystack)):
+            items.append(
+                {
+                    "problem_id": problem_id,
+                    "venue": "github_repo",
+                    "title": title,
+                    "url": url,
+                    "date": date,
+                    "checked_at": checked_at,
+                }
+            )
+    return items
+
+
+def _github_http_status(resp: HttpResponse) -> VenueStatus:
+    remaining = next(
+        (str(v).strip() for k, v in resp.headers.items() if k.lower() == "x-ratelimit-remaining"),
+        "",
+    )
+    if resp.status == 403 and (remaining == "0" or "rate limit" in resp.body.lower()):
+        return "rate_limited"
+    return _status_for_http(resp.status)
+
+
+def _github_http_get(
+    url: str,
+    headers: Mapping[str, str],
+    *,
+    token: str,
+    http_get: HttpCallable | None,
+    timeout: int,
+) -> HttpResponse:
+    if http_get is not None:
+        req_headers = dict(headers)
+        if token:
+            req_headers["Authorization"] = f"Bearer {token}"
+        return _call_http(http_get, url, req_headers, timeout)
+
+    req = urllib.request.Request(url, headers=dict(headers))
+    if token:
+        req.add_unredirected_header("Authorization", f"Bearer {token}")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read()
+            raw_headers = getattr(resp, "headers", None)
+            resp_headers = {k.lower(): v for k, v in raw_headers.items()} if raw_headers is not None else {}
+            if resp_headers.get("content-encoding", "").lower() == "gzip" or raw[:2] == b"\x1f\x8b":
+                raw = gzip.decompress(raw)
+            return HttpResponse(
+                status=int(getattr(resp, "status", 200)),
+                body=raw.decode("utf-8", errors="replace"),
+                headers=resp_headers,
+            )
+    except urllib.error.HTTPError as exc:
+        resp_headers = {k.lower(): v for k, v in (exc.headers.items() if exc.headers else ())}
+        body = ""
+        try:
+            raw = exc.read()
+            if raw:
+                if resp_headers.get("content-encoding", "").lower() == "gzip" or raw[:2] == b"\x1f\x8b":
+                    raw = gzip.decompress(raw)
+                body = raw.decode("utf-8", errors="replace")
+        except Exception:
+            body = ""
+        return HttpResponse(status=int(exc.code), body=body, headers=resp_headers)
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise RuntimeError(f"network error ({type(exc).__name__}): {exc}") from exc
+
+
+def _fetch_github_search_page(
+    params: Mapping[str, str],
+    *,
+    github_token: str,
+    http_get: HttpCallable | None,
+    gh_runner: Callable[..., Any] | None,
+    timeout: int,
+) -> tuple[dict[str, Any] | None, VenueStatus, str]:
+    query_string = urllib.parse.urlencode(params)
+    use_http = http_get is not None or (gh_runner is None and bool(github_token))
+    if use_http:
+        url = f"{GITHUB_SEARCH_REPOS_URL}?{query_string}"
+        headers = {
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": USER_AGENT,
+        }
+        try:
+            resp = _github_http_get(url, headers, token=github_token, http_get=http_get, timeout=timeout)
+        except Exception as exc:
+            err = _redact_secret(str(exc), github_token)
+            return None, "error", f"GitHub repo drift fetch error: {err}"
+        if resp.status != 200:
+            return None, _github_http_status(resp), f"GitHub repo drift fetch error: GitHub HTTP {resp.status}"
+        try:
+            payload = json.loads(resp.body)
+        except json.JSONDecodeError as exc:
+            return None, "error", f"GitHub repo drift fetch error: JSON decode error ({exc})"
+    else:
+        runner = gh_runner if gh_runner is not None else subprocess.run
+        cmd = [
+            "gh",
+            "api",
+            f"{GITHUB_SEARCH_REPOS_GH_PATH}?{query_string}",
+            "-H",
+            "Accept: application/vnd.github+json",
+            "-H",
+            "X-GitHub-Api-Version: 2022-11-28",
+        ]
+        try:
+            proc = runner(cmd, check=True, capture_output=True, text=True, timeout=timeout)
+        except FileNotFoundError:
+            return (
+                None,
+                "error",
+                "GitHub repo drift fetch error: gh CLI not installed and GITHUB_TOKEN/GH_TOKEN not set",
+            )
+        except subprocess.CalledProcessError as exc:
+            detail = _clean_text(exc.stderr or exc.stdout or str(exc))
+            redacted = _redact_secret(detail, github_token)
+            lowered = redacted.lower()
+            status: VenueStatus = "rate_limited" if ("429" in lowered or "rate limit" in lowered) else "error"
+            return None, status, f"GitHub repo drift fetch error: {redacted}"
+        except Exception as exc:
+            err = _redact_secret(str(exc), github_token)
+            return None, "error", f"GitHub repo drift fetch error: {err}"
+        try:
+            payload = json.loads(str(proc.stdout or "{}"))
+        except json.JSONDecodeError as exc:
+            return None, "error", f"GitHub repo drift fetch error: JSON decode error ({exc})"
+
+    if not isinstance(payload, dict) or not isinstance(payload.get("items"), list):
+        return None, "error", "GitHub repo drift fetch error: response missing items list"
+    return payload, "ok", ""
+
+
+def fetch_github_repo_drift_feed(
+    queries: Sequence[tuple[str, str]],
+    *,
+    since_date: str = "",
+    search_queries: Sequence[str] = DEFAULT_GITHUB_REPO_DRIFT_QUERIES,
+    http_get: HttpCallable | None = None,
+    gh_runner: Callable[..., Any] | None = None,
+    token: str | None = None,
+    cache_dir: Path | None | object = _DEFAULT_CACHE,
+    max_pages: int = 2,
+    per_page: int = 100,
+    timeout: int = 20,
+) -> VenueFetchResult:
+    """Fetch recent math/formalization GitHub repos once, cache 24h, and match all curated watch queries locally."""
+    deduped_queries = tuple((pid, q) for pid, q in dict.fromkeys(queries) if _clean_text(pid) and _clean_text(q))
+    if not deduped_queries:
+        return VenueFetchResult(status="ok", backend="github_search", items=[], error="", complete=True)
+
+    active_search_queries = tuple(dict.fromkeys(_clean_text(q) for q in search_queries if _clean_text(q)))
+    if not active_search_queries:
+        return VenueFetchResult(
+            status="ok",
+            backend="github_search",
+            items=[],
+            error="",
+            fetched_at=_utc_now_iso(),
+            complete=True,
+        )
+
+    effective_since = _valid_iso_date_prefix(since_date)
+    if not effective_since:
+        effective_since = (
+            datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=GITHUB_REPO_DRIFT_WINDOW_DAYS)
+        ).date().isoformat()
+    bounded_max_pages = max(1, int(max_pages))
+    bounded_per_page = max(1, min(int(per_page), 100))
+
+    resolved_cache = _resolve_cache_dir(cache_dir, http_get or gh_runner)
+    cache_key = (
+        f"github_repo_drift:{effective_since}:{bounded_max_pages}:{bounded_per_page}:"
+        f"{'|'.join(active_search_queries)}"
+    )
+    cached = read_venue_cache(resolved_cache, "github_repo_drift", cache_key, CACHE_TTL_24H)
+    if isinstance(cached, dict):
+        cached_repos = cached.get("repos")
+        if isinstance(cached_repos, list) and cached_repos and bool(cached.get("complete", True)):
+            fetched_at = str(cached.get("_fetched_at") or "")
+            matched = _match_github_repos_to_queries(cached_repos, deduped_queries, checked_at=fetched_at)
+            return VenueFetchResult(
+                status=cached.get("status", "ok"),
+                backend=str(cached.get("backend") or "github_search"),
+                items=matched,
+                error=str(cached.get("error") or ""),
+                fetched_at=fetched_at,
+                complete=True,
+            )
+
+    if token is not None:
+        github_token = token.strip()
+    else:
+        github_token = (
+            os.environ.get("GITHUB_TOKEN", "").strip()
+            or os.environ.get("GH_TOKEN", "").strip()
+        )
+
+    repos_by_key: dict[str, dict[str, Any]] = {}
+    fetched_at = ""
+    for base_query in active_search_queries:
+        scoped_query = (
+            f"{base_query} pushed:>={effective_since}"
+            if effective_since and "pushed:" not in base_query.lower()
+            else base_query
+        )
+        for page in range(1, bounded_max_pages + 1):
+            params = {
+                "q": scoped_query,
+                "sort": "updated",
+                "order": "desc",
+                "per_page": str(bounded_per_page),
+                "page": str(page),
+            }
+            payload, page_status, page_error = _fetch_github_search_page(
+                params,
+                github_token=github_token,
+                http_get=http_get,
+                gh_runner=gh_runner,
+                timeout=timeout,
+            )
+            if payload is None or page_status != "ok":
+                matched_so_far = _match_github_repos_to_queries(
+                    list(repos_by_key.values()),
+                    deduped_queries,
+                    checked_at=fetched_at,
+                )
+                return VenueFetchResult(
+                    status=page_status,
+                    backend="github_search",
+                    items=matched_so_far,
+                    error=page_error,
+                    fetched_at=fetched_at,
+                    complete=False,
+                )
+
+            fetched_at = fetched_at or _utc_now_iso()
+            for repo in parse_github_repo_search_items(payload):
+                key = repo["full_name"].lower()
+                existing = repos_by_key.get(key)
+                if existing is None or repo["date"] > existing["date"]:
+                    repos_by_key[key] = repo
+
+            raw_items = payload.get("items") or []
+            total_count = payload.get("total_count")
+            if len(raw_items) < bounded_per_page:
+                break
+            if isinstance(total_count, int) and page * bounded_per_page >= total_count:
+                break
+
+    repos = list(repos_by_key.values())
+    fetched_at = fetched_at or _utc_now_iso()
+    if repos:
+        write_venue_cache(
+            resolved_cache,
+            "github_repo_drift",
+            cache_key,
+            {
+                "status": "ok",
+                "backend": "github_search",
+                "repos": repos,
+                "error": "",
+                "complete": True,
+                "_fetched_at": fetched_at,
+            },
+        )
+    matched = _match_github_repos_to_queries(repos, deduped_queries, checked_at=fetched_at)
+    return VenueFetchResult(
+        status="ok",
+        backend="github_search",
+        items=matched,
+        error="",
+        fetched_at=fetched_at,
+        complete=True,
+    )

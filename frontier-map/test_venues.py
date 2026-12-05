@@ -1592,5 +1592,559 @@ class OmaExpansionAndLandscapeTests(unittest.TestCase):
         self.assertIn(" OR ", qs["query"][0])
 
 
+class GitHubRepoDriftFeedTests(unittest.TestCase):
+    def test_parse_github_repo_search_items_filters_forks_archived_self_repos_and_normalizes(self):
+        payload = {
+            "items": [
+                {
+                    "full_name": "nil-commits/hypercube-c6-turan-lean4",
+                    "name": "hypercube-c6-turan-lean4",
+                    "html_url": "https://github.com/nil-commits/hypercube-c6-turan-lean4",
+                    "description": "Lean 4 verification of hypercube C6 Turan density bounds",
+                    "topics": ["lean4", "combinatorics", ""],
+                    "pushed_at": "2026-12-03T18:45:00Z",
+                    "updated_at": "2026-12-01T00:00:00Z",
+                    "stargazers_count": 42,
+                    "fork": False,
+                    "archived": False,
+                },
+                {
+                    "full_name": "NIL-COMMITS/HYPERCUBE-C6-TURAN-LEAN4",
+                    "name": "hypercube-c6-turan-lean4",
+                    "html_url": "https://github.com/nil-commits/hypercube-c6-turan-lean4",
+                    "description": "Duplicate case variation",
+                    "pushed_at": "2026-12-02T00:00:00Z",
+                    "stargazers_count": 10,
+                    "fork": False,
+                    "archived": False,
+                },
+                {
+                    "full_name": "alice/updated-fallback-repo",
+                    "name": "updated-fallback-repo",
+                    "html_url": "https://github.com/alice/updated-fallback-repo",
+                    "description": None,
+                    "topics": None,
+                    "pushed_at": None,
+                    "updated_at": "2026-11-29T09:30:00Z",
+                    "stargazers_count": None,
+                    "fork": False,
+                    "archived": False,
+                },
+                {
+                    "full_name": "bob/forked-lean-proof",
+                    "name": "forked-lean-proof",
+                    "html_url": "https://github.com/bob/forked-lean-proof",
+                    "description": "Fork should be skipped",
+                    "pushed_at": "2026-12-03T00:00:00Z",
+                    "fork": True,
+                    "archived": False,
+                },
+                {
+                    "full_name": "carol/archived-lean-proof",
+                    "name": "archived-lean-proof",
+                    "html_url": "https://github.com/carol/archived-lean-proof",
+                    "description": "Archived should be skipped",
+                    "pushed_at": "2026-12-03T00:00:00Z",
+                    "fork": False,
+                    "archived": True,
+                },
+                {
+                    "full_name": "tomato414941/truth-mines",
+                    "name": "truth-mines",
+                    "html_url": "https://github.com/tomato414941/truth-mines",
+                    "description": "Self repo must be skipped",
+                    "pushed_at": "2026-12-04T00:00:00Z",
+                    "fork": False,
+                    "archived": False,
+                },
+                {
+                    "full_name": "Tomato414941/truth-mines-mirror",
+                    "name": "truth-mines-mirror",
+                    "html_url": "https://github.com/Tomato414941/truth-mines-mirror",
+                    "description": "Self prefix repo must be skipped",
+                    "pushed_at": "2026-12-04T00:00:00Z",
+                    "fork": False,
+                    "archived": False,
+                },
+                {
+                    "full_name": "truth-mines/lean-formalizations",
+                    "name": "lean-formalizations",
+                    "html_url": "https://github.com/truth-mines/lean-formalizations",
+                    "description": "Self org repo must be skipped",
+                    "pushed_at": "2026-12-04T00:00:00Z",
+                    "fork": False,
+                    "archived": False,
+                },
+            ]
+        }
+        parsed = venues.parse_github_repo_search_items(payload)
+        self.assertEqual(
+            parsed,
+            [
+                {
+                    "full_name": "nil-commits/hypercube-c6-turan-lean4",
+                    "name": "hypercube-c6-turan-lean4",
+                    "url": "https://github.com/nil-commits/hypercube-c6-turan-lean4",
+                    "description": "Lean 4 verification of hypercube C6 Turan density bounds",
+                    "topics": ["lean4", "combinatorics"],
+                    "date": "2026-12-03",
+                    "stars": 42,
+                },
+                {
+                    "full_name": "alice/updated-fallback-repo",
+                    "name": "updated-fallback-repo",
+                    "url": "https://github.com/alice/updated-fallback-repo",
+                    "description": "",
+                    "topics": [],
+                    "date": "2026-11-29",
+                    "stars": 0,
+                },
+            ],
+        )
+
+    def test_github_repo_drift_feed_matches_name_description_topics_paginates_and_dedupes(self):
+        queries = [
+            ("szekeres", '"Szekeres conjecture"'),
+            ("szekeres", '"Szekeres" lean4'),
+            ("wilf", '"Wilf\'s conjecture"'),
+            ("polya", '"Polya inequality"'),
+        ]
+        seen_calls: list[tuple[str, str]] = []
+
+        def fake_http(url, _headers, _timeout):
+            params = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+            q_val = params["q"][0]
+            page_val = params["page"][0]
+            self.assertIn("pushed:>=2026-11-05", q_val)
+            self.assertEqual(params["sort"], ["updated"])
+            self.assertEqual(params["order"], ["desc"])
+            seen_calls.append((q_val, page_val))
+            if q_val.startswith("topic:lean4") and page_val == "1":
+                return venues.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "total_count": 3,
+                            "items": [
+                                {
+                                    "full_name": "alice/szekeres-conjecture-lean4",
+                                    "name": "szekeres-conjecture-lean4",
+                                    "html_url": "https://github.com/alice/szekeres-conjecture-lean4",
+                                    "description": "",
+                                    "topics": ["lean4"],
+                                    "pushed_at": "2026-12-02T10:00:00Z",
+                                    "stargazers_count": 7,
+                                    "fork": False,
+                                    "archived": False,
+                                },
+                                {
+                                    "full_name": "bob/semigroup-proofs",
+                                    "name": "semigroup-proofs",
+                                    "html_url": "https://github.com/bob/semigroup-proofs",
+                                    "description": "A Lean 4 proof of Wilf’s conjecture for embedding dimension four",
+                                    "topics": ["lean4", "mathlib"],
+                                    "pushed_at": "2026-12-03T12:00:00Z",
+                                    "stargazers_count": 15,
+                                    "fork": False,
+                                    "archived": False,
+                                },
+                            ],
+                        }
+                    ),
+                )
+            if q_val.startswith("topic:lean4") and page_val == "2":
+                return venues.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "total_count": 3,
+                            "items": [
+                                {
+                                    "full_name": "carol/spectral-domains",
+                                    "name": "spectral-domains",
+                                    "html_url": "https://github.com/carol/spectral-domains",
+                                    "description": "Laplacian eigenvalue estimates",
+                                    "topics": ["lean4", "polya-inequality"],
+                                    "pushed_at": "2026-12-01T08:00:00Z",
+                                    "stargazers_count": 5,
+                                    "fork": False,
+                                    "archived": False,
+                                }
+                            ],
+                        }
+                    ),
+                )
+            return venues.HttpResponse(
+                200,
+                json.dumps(
+                    {
+                        "total_count": 2,
+                        "items": [
+                            {
+                                "full_name": "alice/szekeres-conjecture-lean4",
+                                "name": "szekeres-conjecture-lean4",
+                                "html_url": "https://github.com/alice/szekeres-conjecture-lean4",
+                                "description": "",
+                                "topics": ["lean4"],
+                                "pushed_at": "2026-12-02T10:00:00Z",
+                                "stargazers_count": 7,
+                                "fork": False,
+                                "archived": False,
+                            },
+                            {
+                                "full_name": "dave/unrelated-json-tools",
+                                "name": "unrelated-json-tools",
+                                "html_url": "https://github.com/dave/unrelated-json-tools",
+                                "description": "JSON utilities",
+                                "topics": ["lean4"],
+                                "pushed_at": "2026-12-03T00:00:00Z",
+                                "stargazers_count": 1,
+                                "fork": False,
+                                "archived": False,
+                            },
+                        ],
+                    }
+                ),
+            )
+
+        res = venues.fetch_github_repo_drift_feed(
+            queries,
+            since_date="2026-11-05",
+            search_queries=("topic:lean4", "proof mathlib in:name,description"),
+            http_get=fake_http,
+            max_pages=2,
+            per_page=2,
+        )
+        self.assertEqual(res.status, "ok")
+        self.assertEqual(res.backend, "github_search")
+        self.assertTrue(res.complete)
+        self.assertTrue(res.fetched_at)
+        self.assertEqual(len(seen_calls), 3)
+        self.assertEqual(
+            [(item["problem_id"], item["venue"], item["title"], item["url"], item["date"]) for item in res.items],
+            [
+                (
+                    "szekeres",
+                    "github_repo",
+                    "alice/szekeres-conjecture-lean4",
+                    "https://github.com/alice/szekeres-conjecture-lean4",
+                    "2026-12-02",
+                ),
+                (
+                    "wilf",
+                    "github_repo",
+                    "bob/semigroup-proofs: A Lean 4 proof of Wilf’s conjecture for embedding dimension four",
+                    "https://github.com/bob/semigroup-proofs",
+                    "2026-12-03",
+                ),
+                (
+                    "polya",
+                    "github_repo",
+                    "carol/spectral-domains: Laplacian eigenvalue estimates",
+                    "https://github.com/carol/spectral-domains",
+                    "2026-12-01",
+                ),
+            ],
+        )
+        self.assertTrue(all(item["checked_at"] == res.fetched_at for item in res.items))
+
+    def test_github_repo_drift_feed_caches_24h_and_retries_empty_catalog(self):
+        repo_payload = {
+            "total_count": 1,
+            "items": [
+                {
+                    "full_name": "alice/cerny-automata-lean4",
+                    "name": "cerny-automata-lean4",
+                    "html_url": "https://github.com/alice/cerny-automata-lean4",
+                    "description": "Formal verification of Černý conjecture bounds",
+                    "topics": ["lean4", "automata"],
+                    "pushed_at": "2026-12-03T04:00:00Z",
+                    "stargazers_count": 12,
+                    "fork": False,
+                    "archived": False,
+                }
+            ],
+        }
+        calls = 0
+
+        def empty_http(_url, _headers, _timeout):
+            nonlocal calls
+            calls += 1
+            return venues.HttpResponse(200, json.dumps({"total_count": 0, "items": []}))
+
+        def populated_http(_url, _headers, _timeout):
+            nonlocal calls
+            calls += 1
+            return venues.HttpResponse(200, json.dumps(repo_payload))
+
+        with TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            first_empty = venues.fetch_github_repo_drift_feed(
+                [("cerny", '"Cerny conjecture"')],
+                since_date="2026-11-05",
+                search_queries=("topic:lean4",),
+                http_get=empty_http,
+                cache_dir=cache,
+                max_pages=1,
+            )
+            self.assertEqual(first_empty.status, "ok")
+            self.assertTrue(first_empty.complete)
+            self.assertEqual(first_empty.items, [])
+            self.assertEqual(list(cache.rglob("*.json")), [])
+
+            key = "github_repo_drift:2026-11-05:1:100:topic:lean4"
+            venues.write_venue_cache(
+                cache,
+                "github_repo_drift",
+                key,
+                {"status": "ok", "backend": "github_search", "repos": [], "error": "", "complete": True},
+            )
+            populated = venues.fetch_github_repo_drift_feed(
+                [("cerny", '"Cerny conjecture"')],
+                since_date="2026-11-05",
+                search_queries=("topic:lean4",),
+                http_get=populated_http,
+                cache_dir=cache,
+                max_pages=1,
+            )
+            self.assertEqual(calls, 2)
+            self.assertEqual(len(populated.items), 1)
+            self.assertEqual(populated.items[0]["problem_id"], "cerny")
+
+            from_cache = venues.fetch_github_repo_drift_feed(
+                [("automata-q", "automata lean4")],
+                since_date="2026-11-05",
+                search_queries=("topic:lean4",),
+                http_get=lambda *_args: (_ for _ in ()).throw(AssertionError("cache should satisfy lookup")),
+                cache_dir=cache,
+                max_pages=1,
+            )
+            self.assertEqual(from_cache.status, "ok")
+            self.assertTrue(from_cache.complete)
+            self.assertEqual(from_cache.fetched_at, populated.fetched_at)
+            self.assertEqual([item["problem_id"] for item in from_cache.items], ["automata-q"])
+
+    def test_github_repo_drift_feed_uses_env_token_or_gh_cli_fallback(self):
+        sample_payload = {
+            "total_count": 1,
+            "items": [
+                {
+                    "full_name": "math/hadamard-2396-lean",
+                    "name": "hadamard-2396-lean",
+                    "html_url": "https://github.com/math/hadamard-2396-lean",
+                    "description": "Lean 4 certificate for Hadamard matrix order 2396",
+                    "topics": ["lean4"],
+                    "pushed_at": "2026-12-03T01:00:00Z",
+                    "stargazers_count": 9,
+                    "fork": False,
+                    "archived": False,
+                }
+            ],
+        }
+        for env_name in ("GITHUB_TOKEN", "GH_TOKEN"):
+            with self.subTest(env_name=env_name):
+                with (
+                    mock.patch.dict("os.environ", {env_name: " example-gh-token "}, clear=True),
+                    mock.patch.object(venues.subprocess, "run") as gh,
+                    mock.patch.object(
+                        venues.urllib.request,
+                        "urlopen",
+                        return_value=BytesIO(json.dumps(sample_payload).encode("utf-8")),
+                    ) as urlopen,
+                ):
+                    res = venues.fetch_github_repo_drift_feed(
+                        [("hadamard", '"Hadamard matrix" 2396')],
+                        since_date="2026-11-05",
+                        search_queries=("topic:lean4",),
+                        cache_dir=None,
+                        timeout=9,
+                    )
+                self.assertEqual(res.status, "ok", res.error)
+                self.assertTrue(res.complete)
+                self.assertEqual([item["problem_id"] for item in res.items], ["hadamard"])
+                gh.assert_not_called()
+                req = urlopen.call_args.args[0]
+                self.assertTrue(req.full_url.startswith("https://api.github.com/search/repositories?"))
+                self.assertEqual(req.get_header("Authorization"), "Bearer example-gh-token")
+                self.assertEqual(req.get_header("Accept"), "application/vnd.github+json")
+                self.assertEqual(urlopen.call_args.kwargs["timeout"], 9)
+
+        gh_cmds: list[list[str]] = []
+
+        def fake_gh(cmd, **_kwargs):
+            gh_cmds.append(list(cmd))
+            return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(sample_payload), stderr="")
+
+        with mock.patch.dict("os.environ", {}, clear=True):
+            gh_res = venues.fetch_github_repo_drift_feed(
+                [("hadamard", '"Hadamard matrix" 2396')],
+                since_date="2026-11-05",
+                search_queries=("topic:lean4",),
+                gh_runner=fake_gh,
+                cache_dir=None,
+            )
+        self.assertEqual(gh_res.status, "ok")
+        self.assertTrue(gh_res.complete)
+        self.assertEqual(len(gh_cmds), 1)
+        self.assertEqual(gh_cmds[0][:2], ["gh", "api"])
+        self.assertTrue(gh_cmds[0][2].startswith("search/repositories?"))
+        self.assertEqual([item["problem_id"] for item in gh_res.items], ["hadamard"])
+
+        with (
+            mock.patch.dict("os.environ", {}, clear=True),
+            mock.patch.object(venues.subprocess, "run", side_effect=FileNotFoundError("gh")),
+        ):
+            missing_gh = venues.fetch_github_repo_drift_feed(
+                [("hadamard", '"Hadamard matrix" 2396')],
+                since_date="2026-11-05",
+                search_queries=("topic:lean4",),
+                cache_dir=None,
+            )
+        self.assertEqual(missing_gh.status, "error")
+        self.assertFalse(missing_gh.complete)
+        self.assertIn("gh CLI not installed", missing_gh.error)
+
+    def test_github_repo_drift_feed_redacts_token_and_handles_403_and_429_gracefully(self):
+        secret = "example-secret-token"
+
+        def failing_http(_url, headers, _timeout):
+            self.assertEqual(headers.get("Authorization"), f"Bearer {secret}")
+            raise RuntimeError(f"upstream failed with token {secret}")
+
+        redacted = venues.fetch_github_repo_drift_feed(
+            [("hadamard", '"Hadamard matrix"')],
+            since_date="2026-11-05",
+            search_queries=("topic:lean4",),
+            http_get=failing_http,
+            token=secret,
+        )
+        self.assertEqual(redacted.status, "error")
+        self.assertFalse(redacted.complete)
+        self.assertNotIn(secret, redacted.error)
+        self.assertIn("[redacted]", redacted.error)
+
+        first_hit_payload = {
+            "total_count": 1,
+            "items": [
+                {
+                    "full_name": "alice/rado-boundedness-lean",
+                    "name": "rado-boundedness-lean",
+                    "html_url": "https://github.com/alice/rado-boundedness-lean",
+                    "description": "Rado boundedness conjecture proof",
+                    "topics": ["lean4"],
+                    "pushed_at": "2026-12-03T00:00:00Z",
+                    "stargazers_count": 4,
+                    "fork": False,
+                    "archived": False,
+                }
+            ],
+        }
+        cases = (
+            (venues.HttpResponse(429, "Too Many Requests"), "rate_limited", "429"),
+            (
+                venues.HttpResponse(
+                    403,
+                    '{"message": "API rate limit exceeded"}',
+                    {"X-RateLimit-Remaining": "0"},
+                ),
+                "rate_limited",
+                "403",
+            ),
+            (venues.HttpResponse(403, "Forbidden"), "error", "403"),
+        )
+        for second_resp, expected_status, expected_code in cases:
+            with self.subTest(expected_status=expected_status, expected_code=expected_code):
+                call_num = 0
+
+                def flaky_http(_url, _headers, _timeout):
+                    nonlocal call_num
+                    call_num += 1
+                    if call_num == 1:
+                        return venues.HttpResponse(200, json.dumps(first_hit_payload))
+                    return second_resp
+
+                partial = venues.fetch_github_repo_drift_feed(
+                    [("rado", '"Rado boundedness"')],
+                    since_date="2026-11-05",
+                    search_queries=("topic:lean4", "proof mathlib in:name,description"),
+                    http_get=flaky_http,
+                    max_pages=1,
+                )
+                self.assertEqual(partial.status, expected_status)
+                self.assertEqual(partial.backend, "github_search")
+                self.assertFalse(partial.complete)
+                self.assertIn(expected_code, partial.error)
+                self.assertEqual([item["problem_id"] for item in partial.items], ["rado"])
+
+        def gh_rate_limited(cmd, **_kwargs):
+            raise subprocess.CalledProcessError(
+                1, cmd, stderr=f"HTTP 429: API rate limit exceeded for {secret}"
+            )
+
+        gh_err = venues.fetch_github_repo_drift_feed(
+            [("rado", '"Rado boundedness"')],
+            since_date="2026-11-05",
+            search_queries=("topic:lean4",),
+            gh_runner=gh_rate_limited,
+            token=secret,
+        )
+        self.assertEqual(gh_err.status, "rate_limited")
+        self.assertFalse(gh_err.complete)
+        self.assertNotIn(secret, gh_err.error)
+        self.assertIn("[redacted]", gh_err.error)
+
+    def test_github_repo_drift_feed_defaults_since_date_and_bounds_request_budget(self):
+        empty_res = venues.fetch_github_repo_drift_feed(
+            [],
+            http_get=lambda *_args: (_ for _ in ()).throw(AssertionError("empty queries must not hit network")),
+        )
+        self.assertEqual(empty_res.status, "ok")
+        self.assertTrue(empty_res.complete)
+        self.assertEqual(empty_res.items, [])
+
+        expected_since = (
+            datetime.datetime.now(datetime.timezone.utc)
+            - datetime.timedelta(days=venues.GITHUB_REPO_DRIFT_WINDOW_DAYS)
+        ).date().isoformat()
+        seen_queries: list[str] = []
+
+        def full_page_http(url, _headers, _timeout):
+            q_val = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["q"][0]
+            seen_queries.append(q_val)
+            self.assertIn(f"pushed:>={expected_since}", q_val)
+            return venues.HttpResponse(
+                200,
+                json.dumps(
+                    {
+                        "total_count": 500,
+                        "items": [
+                            {
+                                "full_name": f"user/repo-{len(seen_queries)}",
+                                "name": f"repo-{len(seen_queries)}",
+                                "html_url": f"https://github.com/user/repo-{len(seen_queries)}",
+                                "description": "Unrelated repository",
+                                "topics": ["lean4"],
+                                "pushed_at": "2026-12-03T00:00:00Z",
+                                "stargazers_count": 1,
+                                "fork": False,
+                                "archived": False,
+                            }
+                        ],
+                    }
+                ),
+            )
+
+        res = venues.fetch_github_repo_drift_feed(
+            [("demo", '"Nonexistent Conjecture"')],
+            http_get=full_page_http,
+            max_pages=2,
+            per_page=1,
+        )
+        self.assertEqual(res.status, "ok")
+        self.assertTrue(res.complete)
+        self.assertEqual(len(seen_queries), len(venues.DEFAULT_GITHUB_REPO_DRIFT_QUERIES) * 2)
+        self.assertLessEqual(len(seen_queries), 6)
+
+
 if __name__ == "__main__":
     unittest.main()
