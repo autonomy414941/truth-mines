@@ -20,6 +20,18 @@ All claims below are computer-assisted and certified, except the census marked a
 
 In the sources consulted (see `prior-work.md` and `mining/prior-work/list-edge-coloring-conjecture.md`), no graph was known with $\chi'_P > \chi'$. Zhu separated on-line and ordinary choosability for vertex colouring (some $K_{6,q}$ are 3-choosable but not on-line 3-choosable); we found no such separation for a line graph.
 
+## Lean formalization
+
+[`TruthMines/OnlineListEdgeColouring/`](../../TruthMines/OnlineListEdgeColouring/) proves the claims about $G_8$ in Lean 4 from Mathlib's `SimpleGraph`, with no `sorry`, no `native_decide` and no axioms beyond `propext`, `Classical.choice` and `Quot.sound`.
+
+- `Defs.lean` defines choosability, the paint game (an inductive predicate: Painter has an answer to every move of Lister), $\chi'$, $\chi'_\ell$, $\chi'_P$, the conjecture and $G_8$.
+- `Main.lean` proves `G8_separation` ($G_8$ is cubic, $\chi' = \chi'_\ell = 3$, $\chi'_P = 4$) and `not_onlineListEdgeColouringConjecture`.
+- `ListerCertificate.lean` and `Choosability.lean` hold the data of `lister-strategy.txt` and `nullstellensatz-witnesses.txt`, and the kernel checks them; the witnesses are used through Mathlib's Combinatorial Nullstellensatz.
+- `KernelOrientation.lean` proves 4-paintability by the kernel method. It uses an orientation of $L(G_8)$ with out-degrees at most 3 in which every induced subgraph has a kernel. With out-degrees at most 2 no such orientation exists (see below).
+- `Game.lean` also proves that a $k$-paintable graph is $k$-choosable.
+
+`check_lean_data.py` checks that the data in the Lean files are those of the certificate files.
+
 ## Definitions
 
 **The paint game.** It is played on a graph $H$, each vertex $v$ holding $t(v)$ tokens.
@@ -203,6 +215,7 @@ Reproduce with `paintability_census.py` (`max-degree-3 8` and `cubic 4 6 8 10 12
 - `verify_clique_orientations.py` (about 10 s): the kernel method cannot reach $G_8$, $K_4$, $K_6$, $K_8$.
 - `lister-strategy.txt`, `cubic-lister-strategies.txt`, `nullstellensatz-witnesses.txt`, `cubic-choosability-witnesses.txt`: certificates.
 - `paint_game.c`, `choosability_witnesses.c`, `nullstellensatz_witnesses.py`, `small_cubic_certificates.py`, `paintability_census.py`: generators.
+- `check_lean_data.py` (under a second): the Lean data are the certificates above.
 - `prior-work.md`: prior-art check.
 
 Run each verifier with `python3 -E -B -O <file>`.
