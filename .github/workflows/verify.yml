@@ -38,6 +38,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -60,6 +62,32 @@ jobs:
 
       - name: Check prior-work records and search keys
         run: python3 -B tools/check_records.py
+
+      - name: Run strict frontier-map audit
+        run: python3 -E -B -O frontier-map/audit_curated.py --strict
+
+      - name: Run submission gate on changed files
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          diff_base=""
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$PR_BASE_SHA" ] && [ -n "$PR_HEAD_SHA" ]; then
+            diff_base="$(git merge-base "$PR_BASE_SHA" "$PR_HEAD_SHA" 2>/dev/null || true)"
+          elif [ "$EVENT_NAME" = "push" ] && [ -n "$PUSH_BEFORE" ] && [ -n "${PUSH_BEFORE//0/}" ] && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+            diff_base="$PUSH_BEFORE"
+          fi
+          if [ -z "$diff_base" ] && git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            diff_base="HEAD~1"
+          fi
+          if [ -n "$diff_base" ]; then
+            python3 -B tools/check_submission.py --diff "$diff_base" --check-frontier-map
+          else
+            python3 -B tools/check_submission.py frontier-map tools mining --check-frontier-map
+          fi
 
   lean-verify:
     needs: detect-changes
