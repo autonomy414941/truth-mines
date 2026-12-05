@@ -9,9 +9,10 @@ This module completes the classification of all local and global extrema of the 
 `esagDensity α e V` on the unit sphere `unitSphere d` (`S^{d-1} ⊂ EuclideanSpace ℝ (Fin d)`) under
 `IsESAGParams α e V`:
 
-* **Pointwise envelopes**: `esagDensity_on_latitude`, `meridianProfile_lt_of_lt_a`, and
-  `meridianProfile_le_of_le_a` establish `C * F_{1/ρ_min}(t) ≤ f(y) ≤ C * F_{1/ρ_max}(t)` with
-  strict inequality on `|t| < 1` away from the extremal eigenspaces `E_{ρ_max}` / `E_{ρ_min}`;
+* **Meridian reduction and Rayleigh-quotient monotonicity**: `esagDensity_on_latitude`,
+  `meridianProfile_lt_of_lt_a`, and `meridianProfile_le_of_le_a` reduce `esagDensity` to
+  `C * F_a(t)` along latitudes and establish strict antitonicity in `a = u^T V⁻¹ u` on `|t| < 1`,
+  providing the upper and lower meridian envelopes used throughout the classification;
 * **Theorem part (b)** (`isMaxOn_of_isLocalMaxOn`, `isMinOn_of_isLocalMinOn`): every local maximum
   on `unitSphere d` is a global maximum, and every local minimum on `unitSphere d` is a global
   minimum (proved directly via explicit continuous ascent/descent curves on `unitSphere d`);
@@ -1156,5 +1157,147 @@ theorem minimizers_eq_latitudeSphere_of_lt {d : ℕ} {α : ℝ} {e : EuclideanSp
   rintro t' ⟨_, ht'_eq⟩
   exact latitudeSphere_inj hp.axis_unit (minTransverseEigval_isLeast hp).1
     (ht'_eq.symm.trans hset)
+
+/-! ### Explicit non-vacuity and supercritical witness construction (`d ≥ 3`) -/
+
+private lemma norm_toLp_single {d : ℕ} (k : Fin d) :
+    ‖(WithLp.toLp 2 (Pi.single k (1 : ℝ)) : EuclideanSpace ℝ (Fin d))‖ = 1 := by
+  have hsq : ‖(WithLp.toLp 2 (Pi.single k (1 : ℝ)) : EuclideanSpace ℝ (Fin d))‖ ^ 2 = 1 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    have hterm : ∀ i : Fin d, ‖(Pi.single k (1 : ℝ) : Fin d → ℝ) i‖ ^ 2 =
+        if i = k then (1 : ℝ) else 0 := by
+      intro i
+      by_cases hik : i = k
+      · subst hik; simp
+      · simp [hik]
+    change ∑ i : Fin d, ‖(Pi.single k (1 : ℝ) : Fin d → ℝ) i‖ ^ 2 = 1
+    simp_rw [hterm]
+    simp
+  nlinarith [norm_nonneg (WithLp.toLp 2 (Pi.single k (1 : ℝ)) : EuclideanSpace ℝ (Fin d))]
+
+private lemma posDef_diagonal_of_pos {d : ℕ} {lam : Fin d → ℝ} (hpos : ∀ i, 0 < lam i) :
+    (Matrix.diagonal lam).PosDef := by
+  refine ⟨?_, ?_⟩
+  · ext i j
+    by_cases hij : i = j
+    · subst hij; simp [Matrix.conjTranspose, Matrix.diagonal]
+    · simp [Matrix.conjTranspose, Matrix.diagonal, hij, Ne.symm hij]
+  · intro x hx
+    have hsum : (x.sum fun i xi ↦ x.sum fun j xj ↦ star xi * Matrix.diagonal lam i j * xj) =
+        ∑ i : Fin d, lam i * (x i) ^ 2 := by
+      rw [Finsupp.sum_fintype _ _ (fun _ ↦ by simp)]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [Finsupp.sum_fintype _ _ (fun _ ↦ by simp)]
+      have hterm : ∀ j : Fin d,
+          star (x i) * Matrix.diagonal lam i j * x j = if j = i then lam i * (x i) ^ 2 else 0 := by
+        intro j
+        by_cases hji : j = i
+        · subst hji; simp [Matrix.diagonal, star_trivial]; ring
+        · simp [Matrix.diagonal, hji, Ne.symm hji]
+      simp_rw [hterm]
+      simp
+    rw [hsum]
+    have hex : ∃ i0 : Fin d, x i0 ≠ 0 := by
+      by_contra hall
+      push Not at hall
+      apply hx
+      ext i
+      exact hall i
+    obtain ⟨i0, hi0⟩ := hex
+    rw [← Finset.add_sum_erase Finset.univ (fun i ↦ lam i * (x i) ^ 2) (Finset.mem_univ i0)]
+    have hterm_pos : 0 < lam i0 * (x i0) ^ 2 := mul_pos (hpos i0) (sq_pos_of_ne_zero hi0)
+    have hrest_nn : 0 ≤ ∑ i ∈ Finset.univ.erase i0, lam i * (x i) ^ 2 :=
+      Finset.sum_nonneg fun i _ ↦ mul_nonneg (le_of_lt (hpos i)) (sq_nonneg _)
+    linarith
+
+/-- **Explicit non-vacuity**: for every dimension `d ≥ 2` and `α > 0`, there exist unit axis `e`
+and covariance `V` satisfying `IsESAGParams α e V` (taking `V = 1` and `e = e_0`). -/
+theorem exists_esagParams {d : ℕ} (hd : 2 ≤ d) {α : ℝ} (hα : 0 < α) :
+    ∃ (e : EuclideanSpace ℝ (Fin d)) (V : Matrix (Fin d) (Fin d) ℝ), IsESAGParams α e V := by
+  let i0 : Fin d := ⟨0, by omega⟩
+  let e : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 (Pi.single i0 (1 : ℝ))
+  refine ⟨e, 1, ⟨hd, hα, norm_toLp_single i0, ?_, by simp, Matrix.det_one⟩⟩
+  simpa using posDef_diagonal_of_pos (d := d) (lam := fun _ ↦ (1 : ℝ)) (fun _ ↦ zero_lt_one)
+
+/-- **Supercritical regime non-vacuity and explicit counterexample witness**: for every dimension
+`d ≥ 3` and every `α > 0`, taking `e = e_0` and `V = diag(1, R, R⁻¹, 1, …, 1)` with
+`R = H_d(α) + 1 > H_d(α)` yields valid ESAG parameters (`IsESAGParams α e V`) in the supercritical
+regime `criticalThreshold d α < maxTransverseEigval V e`, at which `e` is a saddle point
+(refuting Paine–Preston–Tsagris–Wood 2018 Proposition 1(ii) non-vacuously in every dimension
+`d ≥ 3` and for every `α > 0`). -/
+theorem exists_supercritical_esagParams {d : ℕ} (hd : 3 ≤ d) {α : ℝ} (hα : 0 < α) :
+    ∃ (e : EuclideanSpace ℝ (Fin d)) (V : Matrix (Fin d) (Fin d) ℝ),
+      IsESAGParams α e V ∧ criticalThreshold d α < maxTransverseEigval V e := by
+  let i0 : Fin d := ⟨0, by omega⟩
+  let i1 : Fin d := ⟨1, by omega⟩
+  let i2 : Fin d := ⟨2, by omega⟩
+  have h01 : i0 ≠ i1 := by intro h; have := congrArg Fin.val h; simp [i0, i1] at this
+  have h02 : i0 ≠ i2 := by intro h; have := congrArg Fin.val h; simp [i0, i2] at this
+  have h12 : i1 ≠ i2 := by intro h; have := congrArg Fin.val h; simp [i1, i2] at this
+  let R : ℝ := criticalThreshold d α + 1
+  have hH_gt : 1 < criticalThreshold d α := (criticalThreshold_bounds (by omega) hα).2.2
+  have hR_pos : 0 < R := by dsimp only [R]; linarith
+  have hR_gt : criticalThreshold d α < R := by dsimp only [R]; linarith
+  let lam : Fin d → ℝ := fun i ↦ if i = i1 then R else if i = i2 then R⁻¹ else 1
+  have hlam_pos : ∀ i : Fin d, 0 < lam i := by
+    intro i
+    dsimp only [lam]
+    split_ifs
+    · exact hR_pos
+    · exact inv_pos.mpr hR_pos
+    · exact zero_lt_one
+  let e : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 (Pi.single i0 (1 : ℝ))
+  let V : Matrix (Fin d) (Fin d) ℝ := Matrix.diagonal lam
+  have hV_axis : V.mulVec e.ofLp = e.ofLp := by
+    ext k
+    change (Matrix.diagonal lam).mulVec (Pi.single i0 (1 : ℝ)) k =
+      (Pi.single i0 (1 : ℝ) : Fin d → ℝ) k
+    rw [Matrix.mulVec_diagonal]
+    by_cases hk : k = i0
+    · subst hk; simp [lam, h01, h02]
+    · simp [Pi.single_eq_of_ne hk]
+  have hV_det : V.det = 1 := by
+    dsimp only [V]
+    rw [Matrix.det_diagonal]
+    rw [← Finset.mul_prod_erase Finset.univ lam (Finset.mem_univ i1)]
+    have hi2_mem : i2 ∈ Finset.univ.erase i1 := Finset.mem_erase.mpr ⟨h12.symm, Finset.mem_univ i2⟩
+    rw [← Finset.mul_prod_erase (Finset.univ.erase i1) lam hi2_mem]
+    have hrest : ∏ i ∈ (Finset.univ.erase i1).erase i2, lam i = 1 := by
+      refine Finset.prod_eq_one fun i hi ↦ ?_
+      have hi2 : i ≠ i2 := (Finset.mem_erase.mp hi).1
+      have hi1 : i ≠ i1 := (Finset.mem_erase.mp (Finset.mem_erase.mp hi).2).1
+      simp [lam, hi1, hi2]
+    have hlam1 : lam i1 = R := by simp [lam]
+    have hlam2 : lam i2 = R⁻¹ := by simp [lam, h12.symm]
+    rw [hrest, hlam1, hlam2, mul_one, mul_inv_cancel₀ (ne_of_gt hR_pos)]
+  have hp : IsESAGParams α e V :=
+    ⟨by omega, hα, norm_toLp_single i0, posDef_diagonal_of_pos hlam_pos, hV_axis, hV_det⟩
+  -- Witness `R` as a transverse eigenvalue via `u1 = e_1`.
+  let u1 : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 (Pi.single i1 (1 : ℝ))
+  have hu1_ne : u1 ≠ 0 := by
+    intro h0
+    have h1 := norm_toLp_single i1
+    change ‖u1‖ = 1 at h1
+    rw [h0, norm_zero] at h1
+    norm_num at h1
+  have hu1_perp : ⟪e, u1⟫ = 0 := by
+    rw [← dotProduct_eq_inner]
+    change dotProduct (Pi.single i0 (1 : ℝ)) (Pi.single i1 (1 : ℝ)) = 0
+    unfold dotProduct
+    refine Finset.sum_eq_zero fun k _ ↦ ?_
+    by_cases hk : k = i0
+    · subst hk; simp [Pi.single_eq_of_ne h01]
+    · simp [Pi.single_eq_of_ne hk]
+  have hu1_eig : V.mulVec u1.ofLp = R • u1.ofLp := by
+    ext k
+    change (Matrix.diagonal lam).mulVec (Pi.single i1 (1 : ℝ)) k =
+      R * (Pi.single i1 (1 : ℝ) : Fin d → ℝ) k
+    rw [Matrix.mulVec_diagonal]
+    by_cases hk : k = i1
+    · subst hk; simp [lam]
+    · simp [Pi.single_eq_of_ne hk]
+  have hR_eig : IsTransverseEigenvalue V e R := ⟨u1, hu1_ne, hu1_perp, hu1_eig⟩
+  have hR_le : R ≤ maxTransverseEigval V e := (maxTransverseEigval_isGreatest hp).2 hR_eig
+  exact ⟨e, V, hp, lt_of_lt_of_le hR_gt hR_le⟩
 
 end TruthMines.AngularGaussianModes

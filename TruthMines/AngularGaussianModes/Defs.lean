@@ -78,8 +78,9 @@ lemma esagNormConst_pos {d : ℕ} (α : ℝ) {V : Matrix (Fin d) (Fin d) ℝ} (h
   exact mul_pos (mul_pos (Real.rpow_pos_of_pos h2pi _) (Real.rpow_pos_of_pos hdet _))
     (Real.exp_pos _)
 
-/-- Exact ESAG surface density on `ℝ^d` (evaluated on `unitSphere d`) given directly by the radial
-Gaussian integral `C ∫_{r > 0} r^(d-1) exp(-(y^T V⁻¹ y) r^2 / 2 + α ⟨e, y⟩ r) dr`. -/
+/-- Exact ESAG surface density (valid as the angular density on `unitSphere d` under
+`IsESAGParams α e V`), defined directly by the radial Gaussian integral
+`C ∫_{r > 0} r^(d-1) exp(-(y^T V⁻¹ y) r^2 / 2 + α ⟨e, y⟩ r) dr`. -/
 noncomputable def esagDensity {d : ℕ} (α : ℝ) (e : EuclideanSpace ℝ (Fin d))
     (V : Matrix (Fin d) (Fin d) ℝ) (y : EuclideanSpace ℝ (Fin d)) : ℝ :=
   esagNormConst d α V *

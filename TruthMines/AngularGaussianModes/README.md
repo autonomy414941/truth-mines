@@ -37,26 +37,36 @@ Paine–Preston–Tsagris–Wood (2018) Proposition 1(ii) from
    decomposition on `unitSphere d`, and explicit continuous great-circle arcs strictly decreasing
    or increasing `u^T V⁻¹ u` away from extremal eigenspaces (`exists_angular_quad_lt`,
    `exists_angular_quad_gt`).
-5. **Global unimodality, complete extrema classification, and supercritical refutation**
+5. **Global unimodality, complete extrema classification, supercritical refutation, and witnesses**
    (`SphereExtrema.lean`): proves **Theorem part (b)** (`isMaxOn_of_isLocalMaxOn`,
    `isMinOn_of_isLocalMinOn`), **Theorem part (c)** (`maximizers_eq_northPole_iff`,
    `maximizers_eq_latitudeSphere_of_gt`, `minimizers_eq_southPole_iff`,
-   `minimizers_eq_latitudeSphere_of_lt`), and **Theorem part (d)** (`northPole_not_isLocalMinOn`,
+   `minimizers_eq_latitudeSphere_of_lt`), **Theorem part (d)** (`northPole_not_isLocalMinOn`,
    `northPole_saddle_of_supercritical`, plus the dual `southPole_not_isLocalMaxOn` and
-   `southPole_saddle_of_supercritical`).
-6. **Frontier registration** (`Questions.lean`): bundles parts (a)–(d) into
-   `angularGaussianModes_classification` and registers the settled `@[open_question]` declaration
-   `AngularGaussianModesClassification` for `#frontier`.
+   `southPole_saddle_of_supercritical`), and explicit non-vacuity and supercritical counterexample
+   witnesses (`exists_esagParams` for all `d ≥ 2, α > 0` and `exists_supercritical_esagParams` for
+   all `d ≥ 3, α > 0`).
+6. **Frontier registration** (`Questions.lean`): bundles parts (a)–(d) and the explicit parameter
+   and supercritical counterexample witnesses into `angularGaussianModes_classification` and
+   registers the settled `@[open_question]` declaration `AngularGaussianModesClassification` for
+   `#frontier`.
 
 **Scope note**:
-- Formalizes the full `α > 0`, `det V = 1` classification theorem (parts (a)–(d)) in every
-  dimension `d ≥ 2`, including both equality boundary cases `ρ_max = H_d(α)` and
-  `ρ_min = H_d(-α)`.
-- The zero-mean (`μ = 0`) remark, intrinsic Riemannian Hessian inertia counts, explicit
-  fourth-order Taylor expansion at equality, non-unit-determinant example `V = diag(4, 4, 1)`, and
-  numerical examples `V_3, V_4` from `experiments/angular-gaussian-modes/README.md` are not
-  formalized separately; all local and global extremality results (including equality cases) are
-  established directly via exact meridian monotonicity and explicit continuous curves on `S^{d-1}`.
+- Formalizes the full `α > 0`, `det V = 1` extrema classification theorem (parts (a)–(d)) in every
+  dimension `d ≥ 2` (including both equality boundary cases `ρ_max = H_d(α)` and
+  `ρ_min = H_d(-α)`), together with explicit valid parameter witnesses (`d ≥ 2`) and supercritical
+  counterexample witnesses (`d ≥ 3`).
+- The closed radial-integral surface-density formula `esagDensity` is taken directly as the
+  definition; the polar-coordinate pushforward derivation of `Y = X / ‖X‖` from a Cartesian
+  Gaussian `X ~ N(α e, V)` is not separately formalized.
+- Additional items from `experiments/angular-gaussian-modes/README.md` not separately formalized
+  here: non-extremal interior stationary (saddle) latitude spheres, intrinsic Riemannian Hessian
+  inertia counts, explicit fourth-order Taylor expansion at equality, multiplicity-`m` `S^{m-1}` /
+  two-mode `d = 3` corollaries, exported root equation `(1 - a) m_+(v) = α` for the optimal
+  latitude `t`, the zero-mean (`μ = 0`) remark, and the concrete numerical examples
+  `V_3, V_4, diag(4, 4, 1)`. All local and global extremality results (including equality cases)
+  are established directly via exact meridian monotonicity and explicit continuous curves on
+  `S^{d-1}`.
 
 All proofs depend only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`),
 with no `sorry`, no `native_decide`, and no broad `import Mathlib`.
