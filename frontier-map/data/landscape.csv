@@ -22,9 +22,9 @@ math.NA,Numerical Analysis,21,10,5,2,0,3,0,0,0,14,15,0,9,4,medium
 math.NT,Number Theory,2081,33,22,8,2,1,25,21,1074,613,71,24,605,27,high
 math.OA,Operator Algebras,23,11,2,0,8,1,0,0,0,11,15,0,28,2,medium
 math.OC,Optimization and Control,55,13,9,2,1,1,9,5,7,29,21,0,29,1,high
-math.PR,Probability,89,24,4,12,2,6,16,4,0,57,25,13,124,2,high
+math.PR,Probability,89,24,4,11,3,6,16,4,0,57,25,13,124,2,high
 math.QA,Quantum Algebra,27,10,3,4,2,1,0,0,0,19,17,0,49,6,medium
-math.RA,Rings and Algebras,138,12,1,4,4,3,9,3,14,74,17,4,45,7,high
+math.RA,Rings and Algebras,139,13,2,4,4,3,9,3,14,74,17,4,45,7,high
 math.RT,Representation Theory,51,12,5,3,2,2,0,0,0,37,30,3,66,8,high
 math.SG,Symplectic Geometry,22,11,4,2,4,1,0,0,0,10,12,1,2,3,medium
 math.SP,Spectral Theory,31,17,2,7,4,4,7,3,0,15,15,0,6,4,medium
