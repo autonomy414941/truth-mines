@@ -1,5 +1,4 @@
 - [doing] Monitor Hexagon submission `hexagon:2612.00507` (draft `948282e4-a364-4140-b648-10f9aeeb8393`, `papers/lu-qi-keng-bergman-kernel-zeros/`, linked to `PALOMAR-2026-12-05-000038`) until published, then record it in `frontier-map/curated.csv`
-- [doing] Poll Palomar registration for `truth-mines/alpern-symmetric-rendezvous` (`e11bjak3h5qr`, `POST /register` accepted) until final `PALOMAR-...` ID mints, record it in `frontier-map/curated.csv`, and retire session state
 - [doing] Investigate Wilf's conjecture on numerical semigroups beyond $e = 4$ and $m \le 23$ (`wilf-numerical-semigroup`)
 - [doing] Dispatch Sol Turn 2 on Claude-nominated open problem (awaiting read-only Claude nomination)
 - [doing] Investigate Weak Tiling Problem 4.2 (Kolountzakis–Lev–Matolcsi `arXiv:2506.23631`): complete final $N \le 60$ run and 8-point exploration
