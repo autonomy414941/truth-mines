@@ -24,6 +24,7 @@ from venues import (
     fetch_arxiv_drift as _venues_fetch_arxiv_drift,
     fetch_datacite_registered_window as _venues_fetch_datacite_registered_window,
     fetch_formal_conjectures_open_prs as _venues_fetch_fc_open_prs,
+    fetch_github_repo_drift_feed as _venues_fetch_github_repo_drift_feed,
     fetch_hexagon_drift as _venues_fetch_hexagon_drift,
     fetch_hexagon_drift_feed as _venues_fetch_hexagon_drift_feed,
     fetch_openalex_or_crossref_drift as _venues_fetch_openalex_or_crossref_drift,
@@ -1146,6 +1147,7 @@ def check_curated_drift(
     hexagon_feed_fetcher: Callable[[Sequence[tuple[str, str]]], VenueFetchResult] | None = None,
     palomar_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
     fc_prs_fetcher: Callable[[], Sequence[Mapping[str, object]] | VenueFetchResult] | None = None,
+    github_repo_feed_fetcher: Callable[[Sequence[tuple[str, str]]], VenueFetchResult] | None = None,
     venue_health_out: dict[str, dict[str, str]] | None = None,
     sleep: Callable[[float], None] | None = None,
     arxiv_pause: float = ARXIV_REQUEST_PAUSE,
@@ -1165,7 +1167,7 @@ def check_curated_drift(
         f is not None
         for f in (
             openalex_fetcher, arxiv_fetcher, zenodo_fetcher, hexagon_fetcher, hexagon_feed_fetcher,
-            palomar_fetcher, fc_prs_fetcher,
+            palomar_fetcher, fc_prs_fetcher, github_repo_feed_fetcher,
         )
     )
     if any_custom:
@@ -1396,23 +1398,49 @@ def check_curated_drift(
             for status, backend, err in vhealth:
                 _record_venue_health(venue_health_out, f"drift_{vname}", status, backend, err)
 
-        if live_tasks and hexagon_fetcher is None and (not any_custom or hexagon_feed_fetcher is not None):
-            hexagon_queries = [(entry_id, phrase) for entry_id, phrase, _ in live_tasks]
-            hexagon_feed = hexagon_feed_fetcher or _venues_fetch_hexagon_drift_feed
+        def _run_feed_venue(
+            venue_key: str,
+            default_backend: str,
+            error_prefix: str,
+            feed_fn: Callable[[Sequence[tuple[str, str]]], VenueFetchResult],
+            feed_queries: Sequence[tuple[str, str]],
+        ) -> None:
             try:
-                hexagon = hexagon_feed(hexagon_queries)
+                res = feed_fn(feed_queries)
             except Exception as exc:
-                hexagon = VenueFetchResult("error", "hexagon", [], f"HexagonMath feed error: {exc}", complete=False)
-            hexagon_status = "error" if hexagon.status == "ok" and not hexagon.complete else hexagon.status
-            _record_venue_health(venue_health_out, "drift_hexagon", hexagon_status, hexagon.backend, hexagon.error)
-            for item in hexagon.items:
+                res = VenueFetchResult("error", default_backend, [], f"{error_prefix}: {exc}", complete=False)
+            status = "error" if res.status in ("ok", "fallback_ok") and not res.complete else res.status
+            _record_venue_health(venue_health_out, venue_key, status, res.backend, res.error)
+            for item in res.items:
+                if not isinstance(item, Mapping):
+                    continue
                 entry_id = _clean_text(item.get("problem_id"))
-                merged_hits.setdefault(entry_id, []).extend(_items_to_drift_hits((item,)))
-            for entry_id in dict.fromkeys(entry_id for entry_id, _ in hexagon_queries):
-                if hexagon.fetched_at:
-                    checked_by_entry.setdefault(entry_id, []).append(hexagon.fetched_at)
-                if not hexagon.complete or hexagon.status not in ("ok", "fallback_ok"):
+                if entry_id:
+                    merged_hits.setdefault(entry_id, []).extend(_items_to_drift_hits((item,)))
+            for entry_id in dict.fromkeys(entry_id for entry_id, _ in feed_queries):
+                if res.fetched_at:
+                    checked_by_entry.setdefault(entry_id, []).append(res.fetched_at)
+                if not res.complete or res.status not in ("ok", "fallback_ok"):
                     failed_by_entry.add(entry_id)
+
+        if live_tasks:
+            feed_queries = [(entry_id, phrase) for entry_id, phrase, _ in live_tasks]
+            if hexagon_fetcher is None and (not any_custom or hexagon_feed_fetcher is not None):
+                _run_feed_venue(
+                    "drift_hexagon",
+                    "hexagon",
+                    "HexagonMath feed error",
+                    hexagon_feed_fetcher or _venues_fetch_hexagon_drift_feed,
+                    feed_queries,
+                )
+            if not any_custom or github_repo_feed_fetcher is not None:
+                _run_feed_venue(
+                    "drift_github_repos",
+                    "github_search",
+                    "GitHub repo drift feed error",
+                    github_repo_feed_fetcher or _venues_fetch_github_repo_drift_feed,
+                    feed_queries,
+                )
 
         feed_by_id: dict[str, list[DriftHit]] = {}
         concepts_by_doi: dict[str, str] = {}

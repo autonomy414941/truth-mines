@@ -408,6 +408,7 @@ class UnifiedProblemsAndDriftTests(unittest.TestCase):
         health = {}
         with (
             mock.patch.object(frontiers, "_venues_fetch_hexagon_drift_feed", return_value=hexagon) as feed,
+            mock.patch.object(frontiers, "_venues_fetch_github_repo_drift_feed", return_value=recent),
             mock.patch.object(frontiers, "_venues_fetch_openalex_or_crossref_drift", return_value=recent),
             mock.patch.object(frontiers, "_venues_fetch_arxiv_drift", return_value=recent),
             mock.patch.object(frontiers, "_venues_fetch_palomar_drift", return_value=recent),
@@ -426,6 +427,7 @@ class UnifiedProblemsAndDriftTests(unittest.TestCase):
         self.assertEqual(drift["already-known"]["drift"], "current")
         self.assertEqual(drift["already-known"]["drift_checked_at"], fetched_at)
         self.assertEqual(health["drift_hexagon"], {"status": "ok", "backend": "hexagon", "error": ""})
+        self.assertEqual(health["drift_github_repos"], {"status": "ok", "backend": "fixture", "error": ""})
 
         limited_feed = dataclasses.replace(hexagon, complete=False, error="Catalog limit reached")
         partial = frontiers.check_curated_drift(
@@ -1000,6 +1002,150 @@ class UnifiedProblemsAndDriftTests(unittest.TestCase):
             self.assertIn("pull/8984", drift["erdos-530-sidon-subset"]["drift_note"])
             self.assertEqual(drift["borsuk-conjecture-low-dimension"]["drift"], "moved")
             self.assertIn("pull/9060", drift["borsuk-conjecture-low-dimension"]["drift_note"])
+
+    def test_live_drift_github_repo_feed_respects_evidence_date_records_health_and_suppresses_fanout(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "curated.csv"
+            _write_curated(
+                path,
+                [
+                    _sample_curated_row(
+                        id="fresh-match",
+                        evidence_date="2026-11-10",
+                        watch_query='"Hypercube Turan"',
+                    ),
+                    _sample_curated_row(
+                        id="stale-match",
+                        evidence_date="2026-12-02",
+                        watch_query='"Hypercube Turan"',
+                    ),
+                    _sample_curated_row(
+                        id="fanout-one",
+                        evidence_date="2026-01-01",
+                        watch_query='"Alpha Fanout"',
+                    ),
+                    _sample_curated_row(
+                        id="fanout-two",
+                        evidence_date="2026-01-01",
+                        watch_query='"Beta Fanout"',
+                    ),
+                    _sample_curated_row(
+                        id="fanout-three",
+                        evidence_date="2026-01-01",
+                        watch_query='"Gamma Fanout"',
+                    ),
+                    _sample_curated_row(
+                        id="settled-skip",
+                        status="settled",
+                        evidence_date="2026-01-01",
+                        watch_query='"Settled Topic"',
+                    ),
+                ],
+            )
+            entries = frontiers.load_curated_problems(path)
+
+        now = datetime.datetime(2026, 12, 4, 12, 0, tzinfo=datetime.timezone.utc)
+        received_queries: list[list[tuple[str, str]]] = []
+        search_payload = {
+            "total_count": 2,
+            "items": [
+                {
+                    "full_name": "alice/hypercube-turan-lean4",
+                    "name": "hypercube-turan-lean4",
+                    "html_url": "https://github.com/alice/hypercube-turan-lean4",
+                    "description": "Improved hypercube Turan density bound in Lean 4",
+                    "topics": ["lean4", "combinatorics"],
+                    "pushed_at": "2026-12-01T15:00:00Z",
+                    "stargazers_count": 11,
+                    "fork": False,
+                    "archived": False,
+                },
+                {
+                    "full_name": "spammer/all-conjectures-mega-repo",
+                    "name": "all-conjectures-mega-repo",
+                    "html_url": "https://github.com/spammer/all-conjectures-mega-repo",
+                    "description": "Claims Alpha Fanout, Beta Fanout, and Gamma Fanout together",
+                    "topics": ["lean4"],
+                    "pushed_at": "2026-12-02T15:00:00Z",
+                    "stargazers_count": 0,
+                    "fork": False,
+                    "archived": False,
+                },
+            ],
+        }
+
+        def repo_feed(queries):
+            received_queries.append(list(queries))
+            return venues.fetch_github_repo_drift_feed(
+                queries,
+                since_date="2026-11-05",
+                search_queries=("topic:lean4",),
+                http_get=lambda *_args: venues.HttpResponse(200, json.dumps(search_payload)),
+                max_pages=1,
+            )
+
+        health: dict[str, dict[str, str]] = {}
+        drift = frontiers.check_curated_drift(
+            entries,
+            run_live=True,
+            github_repo_feed_fetcher=repo_feed,
+            venue_health_out=health,
+            now=now,
+        )
+        self.assertEqual(len(received_queries), 1)
+        self.assertNotIn("settled-skip", {pid for pid, _ in received_queries[0]})
+        self.assertEqual(health["drift_github_repos"], {"status": "ok", "backend": "github_search", "error": ""})
+        self.assertEqual(drift["fresh-match"]["drift"], "moved")
+        self.assertEqual(drift["fresh-match"]["drift_hits"], "1")
+        self.assertIn("https://github.com/alice/hypercube-turan-lean4", drift["fresh-match"]["drift_note"])
+        self.assertTrue(drift["fresh-match"]["drift_checked_at"])
+        self.assertEqual(drift["stale-match"]["drift"], "current")
+        self.assertEqual(drift["stale-match"]["drift_hits"], "0")
+        for pid in ("fanout-one", "fanout-two", "fanout-three"):
+            self.assertEqual(drift[pid]["drift"], "current")
+            self.assertEqual(drift[pid]["drift_hits"], "0")
+            self.assertEqual(drift[pid]["drift_note"], "")
+
+        degraded_health: dict[str, dict[str, str]] = {}
+        degraded_result = venues.VenueFetchResult(
+            status="rate_limited",
+            backend="github_search",
+            items=[
+                {
+                    "problem_id": "fresh-match",
+                    "venue": "github_repo",
+                    "title": "alice/hypercube-turan-lean4: Improved hypercube Turan density bound in Lean 4",
+                    "url": "https://github.com/alice/hypercube-turan-lean4",
+                    "date": "2026-12-01",
+                    "checked_at": "2026-12-04T11:00:00Z",
+                }
+            ],
+            error="GitHub repo drift fetch error: GitHub HTTP 429",
+            fetched_at="2026-12-04T11:00:00Z",
+            complete=False,
+        )
+        prior_rows = [
+            {
+                "id": "fanout-one",
+                "drift": "moved",
+                "drift_hits": "1",
+                "drift_checked_at": "2026-12-02T00:00:00Z",
+                "drift_note": "2026-11-28: Prior paper [https://arxiv.org/abs/2611.99991]",
+            }
+        ]
+        degraded = frontiers.check_curated_drift(
+            entries,
+            run_live=True,
+            previous_problems=prior_rows,
+            github_repo_feed_fetcher=lambda _queries: degraded_result,
+            venue_health_out=degraded_health,
+            now=now,
+        )
+        self.assertEqual(degraded_health["drift_github_repos"]["status"], "rate_limited")
+        self.assertEqual(degraded["fresh-match"]["drift"], "moved")
+        self.assertEqual(degraded["stale-match"]["drift"], "unchecked")
+        self.assertEqual(degraded["fanout-one"]["drift"], "moved")
+        self.assertIn("2611.99991", degraded["fanout-one"]["drift_note"])
 
     def test_drift_palomar_venue_self_dedupe_and_accented_local_mentions(self):
         with TemporaryDirectory() as tmp:
