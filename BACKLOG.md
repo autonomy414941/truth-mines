@@ -1,6 +1,6 @@
 - [doing] Monitor Hexagon submission `hexagon:2612.00507` (draft `948282e4-a364-4140-b648-10f9aeeb8393`, `papers/lu-qi-keng-bergman-kernel-zeros/`, linked to `PALOMAR-2026-12-05-000038`) until published, then record it in `frontier-map/curated.csv`
 - [doing] Poll Palomar registration for `truth-mines/alpern-symmetric-rendezvous` (`e11bjak3h5qr`, `POST /register` accepted) until final `PALOMAR-...` ID mints, record it in `frontier-map/curated.csv`, and retire session state
-- [doing] Complete strong self-permanent inequality on all bipartite supports (`chollet-bipartite-correlations`, GATE GO approved)
+- [doing] Investigate Payne's nodal line conjecture for simply-connected non-convex planar domains (`payne-nodal-line-simply-connected`)
 - [doing] Investigate Ruskey–Savage hypercube matching extension conjecture beyond $Q_5$ / 5 directions (`ruskey-savage-hypercube`)
 - [doing] Investigate Marcus–de Oliveira determinantal conjecture for general $5 \times 5$ complex normal matrices (`marcus-de-oliveira-five-by-five`)
 - [doing] Investigate Weak Tiling Problem 4.2 (Kolountzakis–Lev–Matolcsi `arXiv:2506.23631`): complete final $N \le 60$ run and 8-point exploration
