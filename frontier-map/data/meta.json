@@ -222,8 +222,8 @@
     }
   ],
   "datacite_feed": {
-    "checked_at": "2026-12-05T11:24:16Z",
-    "covered_until": "2026-12-05T11:23:21Z",
+    "checked_at": "2026-12-05T14:05:35Z",
+    "covered_until": "2026-12-05T14:04:12Z",
     "error": "",
     "matched_dois": [
       "10.5281/zenodo.23605770",
@@ -368,6 +368,7 @@
       "10.5281/zenodo.24792814",
       "10.5281/zenodo.24793690",
       "10.5281/zenodo.24796103",
+      "10.5281/zenodo.24797713",
       "10.5281/zenodo.24798490",
       "10.5281/zenodo.24798737",
       "10.5281/zenodo.24801520",
@@ -452,13 +453,41 @@
       "10.5281/zenodo.24858152",
       "10.5281/zenodo.24858352",
       "10.5281/zenodo.24859829",
-      "10.5281/zenodo.24860435"
+      "10.5281/zenodo.24860428",
+      "10.5281/zenodo.24860435",
+      "10.5281/zenodo.24861952",
+      "10.5281/zenodo.24862158",
+      "10.5281/zenodo.24862346",
+      "10.5281/zenodo.24862778",
+      "10.5281/zenodo.24862892",
+      "10.5281/zenodo.24863694",
+      "10.5281/zenodo.24864092"
     ],
     "status": "ok"
   },
   "evidence": {
     "boundary_mismatches": [],
     "cases": {
+      "abc-conjecture:rational-integers": {
+        "checked_results": [
+          {
+            "case": "abc-conjecture:rational-integers",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "abc-conjecture:rational-integers:joshi-arithmetic-teichmuller-claim",
+            "locator": "Joshi §§7.1–7.2, Theorems 7.1.1 and 7.2.1; asserted scope of the revised argument",
+            "quote": "to a proof of the $abc$-conjecture (as asserted by Mochizuki).",
+            "source": "https://arxiv.org/abs/2403.10430v2",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "alon-jaeger-tarsi:p79-fourier-arrowhead": {
         "checked_results": [
           {
@@ -523,6 +552,71 @@
         ],
         "outgoing_implications": []
       },
+      "alperin-mckay-conjecture": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "alperin-mckay-conjecture:implied-by-inductive-condition"
+        ],
+        "obstructions": [],
+        "outgoing_implications": [
+          "mckay-conjecture:implied-by-alperin-mckay-at-every-prime"
+        ]
+      },
+      "alperin-mckay-conjecture:inductive-condition-all-nonabelian-simple-groups-every-prime": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "alperin-mckay-conjecture:implied-by-inductive-condition",
+          "brauer-height-zero-conjecture:all-heights-zero-implies-abelian-defect:implied-by-inductive-alperin-mckay"
+        ]
+      },
+      "alperin-mckay-conjecture:prime-2": {
+        "checked_results": [
+          {
+            "case": "alperin-mckay-conjecture:prime-2",
+            "check": "review:published Theorem A at doi:10.4007/annals.2025.201.2.2",
+            "checked": true,
+            "claim": "proof",
+            "id": "alperin-mckay-conjecture:prime-2:all-finite-groups",
+            "locator": "Ruhstorfer Theorem A and following paragraph; all finite simple groups satisfy iAM at 2",
+            "quote": "The Alperin–McKay conjecture holds for the prime $\\ell=2$.",
+            "source": "https://arxiv.org/abs/2204.06373v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "alperin-weight-conjecture:numerical-all-blocks-all-primes": {
+        "checked_results": [
+          {
+            "case": "alperin-weight-conjecture:numerical-all-blocks-all-primes",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "alperin-weight-conjecture:numerical-all-blocks-all-primes:openai-paper-claim",
+            "locator": "Abstract and Theorem 1.1; equality of blockwise counts for every finite group and prime",
+            "quote": "We prove the numerical blockwise Alperin weight conjecture for every finite group and every\nprime p.",
+            "source": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "alpern-rendezvous-line": {
         "checked_results": [
           {
@@ -560,6 +654,26 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "andrews-curtis-ak3-trivialization:unstabilized-peak-total-length-at-most-38": {
+        "checked_results": [
+          {
+            "case": "andrews-curtis-ak3-trivialization:unstabilized-peak-total-length-at-most-38",
+            "check": "none",
+            "checked": false,
+            "claim": "bound",
+            "id": "andrews-curtis-ak3-trivialization:unstabilized-peak-total-length-at-most-38:reported-search-no-route",
+            "locator": "v1.1 archive, README Claim and Known gaps; run/out.json and run/levels.tsv report 234422248588 visited quotient classes over 360 levels",
+            "quote": "presentation on the way has total relator length at most 38, found **no route to the trivial presentation**.",
+            "source": "https://doi.org/10.5281/zenodo.24765709",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "angular-gaussian-modes": {
         "checked_results": [
           {
@@ -575,6 +689,28 @@
             "source": "https://github.com/tomato414941/truth-mines/blob/ef068a62a0587600f4a81b0214700ae8de5ed681/experiments/angular-gaussian-modes/README.md",
             "type": "result",
             "value": 3
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "banach-mazur-rotation-problem:reflexive-almost-transitive-bounded-overlap": {
+        "checked_results": [
+          {
+            "case": "banach-mazur-rotation-problem:reflexive-almost-transitive-bounded-overlap",
+            "check": "review:rederived weak-operator finite-list avoidance, local maximum of finitely many limiting forms and global uniqueness",
+            "checked": true,
+            "claim": "proof",
+            "id": "banach-mazur-rotation-problem:reflexive-almost-transitive-bounded-overlap:hilbert-norm",
+            "locator": "Yi Yu, Theorem 1; arbitrarily accurate quadratic-supremum approximations on finite-codimensional subspaces with fixed overlap threshold and bound",
+            "quote": "with a uniform bound on how many forms exceed a fixed\nfraction of the squared norm at any point.",
+            "source": "https://doi.org/10.5281/zenodo.24752506",
+            "type": "result"
           }
         ],
         "flaws": [],
@@ -605,6 +741,232 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "bass-quillen-conjecture:excellent-henselian-ramified-regular-local-base": {
+        "checked_results": [
+          {
+            "case": "bass-quillen-conjecture:excellent-henselian-ramified-regular-local-base",
+            "check": "review:Popescu 1989 proves approximation for excellent Henselian bases, while the descent corollary requires regular reductions modulo nonunit primes",
+            "checked": true,
+            "claim": "flaw",
+            "id": "bass-quillen-conjecture:excellent-henselian-ramified-regular-local-base:popescu-1989-does-not-give-descent",
+            "locator": "Česnavičius §2.1.2(7); compare Popescu 1989 Theorem 3.1(iii) with its Bass–Quillen Corollary 4.3",
+            "quote": "the case when $R$ is local, Henselian, and excellent (for instance, complete) follows from results of [Pop89].",
+            "source": "https://arxiv.org/abs/2201.06424v4",
+            "type": "result"
+          }
+        ],
+        "flaws": [
+          {
+            "case": "bass-quillen-conjecture:excellent-henselian-ramified-regular-local-base",
+            "check": "review:Popescu 1989 proves approximation for excellent Henselian bases, while the descent corollary requires regular reductions modulo nonunit primes",
+            "checked": true,
+            "claim": "flaw",
+            "id": "bass-quillen-conjecture:excellent-henselian-ramified-regular-local-base:popescu-1989-does-not-give-descent",
+            "locator": "Česnavičius §2.1.2(7); compare Popescu 1989 Theorem 3.1(iii) with its Bass–Quillen Corollary 4.3",
+            "quote": "the case when $R$ is local, Henselian, and excellent (for instance, complete) follows from results of [Pop89].",
+            "source": "https://arxiv.org/abs/2201.06424v4",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "bass-quillen-conjecture:ind-smooth-over-prufer-ring": {
+        "checked_results": [
+          {
+            "case": "bass-quillen-conjecture:ind-smooth-over-prufer-ring",
+            "check": "review:the pullback bijection for GL_n gives descent of vector bundles",
+            "checked": true,
+            "claim": "proof",
+            "id": "bass-quillen-conjecture:ind-smooth-over-prufer-ring:vector-bundle-descent",
+            "locator": "Guo–Liu Theorems 1.9 and 4.1 specialized to GL_n over R",
+            "quote": "Let $A$ be a ring that is ind-smooth over a Prüfer ring $R$",
+            "source": "https://arxiv.org/abs/2503.10163v2",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "behrens-fisher-problem:nagananda-kim-null-distribution-formulas": {
+        "checked_results": [
+          {
+            "case": "behrens-fisher-problem:nagananda-kim-null-distribution-formulas",
+            "check": "review:the normal mean contrast is centered and the denominator is positive almost surely, so the cdf at zero is 1/2",
+            "checked": true,
+            "claim": "flaw",
+            "id": "behrens-fisher-problem:nagananda-kim-null-distribution-formulas:incomplete-beta-cdf-fails-at-zero",
+            "locator": "Equations (4) and (33) give I_1((D-1)/2, 1/2) = 1 at t = 0; compare the paper's equation (43)",
+            "quote": "\\displaystyle I_{\\frac{1}{\\left(1+t^{2}\\right)}}\\left(\\frac{D-1}{2},\\frac{1}{2}\\right).",
+            "source": "https://arxiv.org/abs/2606.19726v1",
+            "type": "result"
+          },
+          {
+            "case": "behrens-fisher-problem:nagananda-kim-null-distribution-formulas",
+            "check": "review:couple the two denominators with the same independent standard normals X,Y and the same numerator sqrt(5)Z; the absolute statistics are strictly ordered almost surely",
+            "checked": true,
+            "claim": "flaw",
+            "id": "behrens-fisher-problem:nagananda-kim-null-distribution-formulas:anisotropic-rescaling-changes-the-law",
+            "locator": "Equations (11), (43) and (45); with n1=n2=2 and variance ratio 4, the actual squared denominator after normalization is 4X^2+Y^2, versus X^2+Y^2 in the proposed Student law",
+            "quote": "\\displaystyle\\frac{1}{c_{\\kappa}B\\left(\\frac{1}{2},\\frac{D-1}{2}\\right)}\\left(1+\\frac{t^{2}}{c_{\\kappa}^{2}}\\right)^{-\\frac{D}{2}},\\quad D=n_{1}+n_{2}-1.",
+            "source": "https://arxiv.org/abs/2606.19726v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [
+          {
+            "case": "behrens-fisher-problem:nagananda-kim-null-distribution-formulas",
+            "check": "review:the normal mean contrast is centered and the denominator is positive almost surely, so the cdf at zero is 1/2",
+            "checked": true,
+            "claim": "flaw",
+            "id": "behrens-fisher-problem:nagananda-kim-null-distribution-formulas:incomplete-beta-cdf-fails-at-zero",
+            "locator": "Equations (4) and (33) give I_1((D-1)/2, 1/2) = 1 at t = 0; compare the paper's equation (43)",
+            "quote": "\\displaystyle I_{\\frac{1}{\\left(1+t^{2}\\right)}}\\left(\\frac{D-1}{2},\\frac{1}{2}\\right).",
+            "source": "https://arxiv.org/abs/2606.19726v1",
+            "type": "result"
+          },
+          {
+            "case": "behrens-fisher-problem:nagananda-kim-null-distribution-formulas",
+            "check": "review:couple the two denominators with the same independent standard normals X,Y and the same numerator sqrt(5)Z; the absolute statistics are strictly ordered almost surely",
+            "checked": true,
+            "claim": "flaw",
+            "id": "behrens-fisher-problem:nagananda-kim-null-distribution-formulas:anisotropic-rescaling-changes-the-law",
+            "locator": "Equations (11), (43) and (45); with n1=n2=2 and variance ratio 4, the actual squared denominator after normalization is 4X^2+Y^2, versus X^2+Y^2 in the proposed Student law",
+            "quote": "\\displaystyle\\frac{1}{c_{\\kappa}B\\left(\\frac{1}{2},\\frac{D-1}{2}\\right)}\\left(1+\\frac{t^{2}}{c_{\\kappa}^{2}}\\right)^{-\\frac{D}{2}},\\quad D=n_{1}+n_{2}-1.",
+            "source": "https://arxiv.org/abs/2606.19726v1",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "bipartite-strong-self-permanent": {
+        "checked_results": [
+          {
+            "case": "bipartite-strong-self-permanent",
+            "check": "review:manuscript theorem and proof; verify.py reran the moment identities, scalar inequalities and equality checks",
+            "checked": true,
+            "claim": "proof",
+            "id": "bipartite-strong-self-permanent:all-sizes-stability-and-equality",
+            "locator": "Theorem and (1); complex PSD bipartite support, 1/648 stability, equality for normalized isolated vertices and rank-one edge blocks",
+            "quote": "Both parts of the support graph can have arbitrary size. We classify equality and bound the logarithmic gap from below by a sum over the edges, with a constant independent of dimension.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/fd156f77d855496ee56cd63e024e6d25adfebe74/experiments/chollet-bipartite-correlations/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "bochner-riesz-conjecture:uniform-in-radius-full-strict-range": {
+        "checked_results": [
+          {
+            "case": "bochner-riesz-conjecture:uniform-in-radius-full-strict-range",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "bochner-riesz-conjecture:uniform-in-radius-full-strict-range:upstream-lean-claim",
+            "locator": "Comparator declaration for uniform Bochner–Riesz; n >= 2, 1 <= p <= infinity, order alpha > max(0, n|1/p - 1/2| - 1/2)",
+            "quote": "/-- Uniform Bochner–Riesz bounds in the full strict range, including `p = ∞`. -/",
+            "source": "https://github.com/openai/math/blob/42907c9e999cc00d6abe7a50bfc1023250edd1b9/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "bochner-riesz-conjecture:uniform-in-radius-full-strict-range:implied-by-euclidean-local-smoothing"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "boettcher-grudsky-toeplitz-spectral-value-jumps:analytic-polynomial-symbols": {
+        "checked_results": [
+          {
+            "case": "boettcher-grudsky-toeplitz-spectral-value-jumps:analytic-polynomial-symbols",
+            "check": "review:reviewed the analytic polynomial theorem and its connected-resolvent converse",
+            "checked": true,
+            "claim": "proof",
+            "id": "boettcher-grudsky-toeplitz-spectral-value-jumps:analytic-polynomial-symbols:hole-criterion-and-selection",
+            "locator": "Theorem on analytic polynomial symbols; rank-one channels may select each bounded component individually",
+            "quote": "For every analytic polynomial symbol we give a criterion: compact channels can produce a positive locally constant transfer norm exactly when the spectrum has a hole. Each hole can be selected individually.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/6aef083f95dbe82af5694200add02739ccdd3b26/experiments/toeplitz-spectral-value-jumps/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "boettcher-grudsky-toeplitz-spectral-value-jumps:scalar-half-line-compact-channels": {
+        "checked_results": [
+          {
+            "case": "boettcher-grudsky-toeplitz-spectral-value-jumps:scalar-half-line-compact-channels",
+            "check": "review:verify.py replayed cubic path, closed primitives, rational resolvent and negative controls",
+            "checked": true,
+            "claim": "refutation",
+            "id": "boettcher-grudsky-toeplitz-spectral-value-jumps:scalar-half-line-compact-channels:cubic-rank-one-counterexample",
+            "locator": "Opening and cubic construction; jump of the structured spectral value set across a whole bounded resolvent component",
+            "quote": "A cubic polynomial in the unilateral shift, with rank-one input and output, disproves Böttcher and Grudsky's Conjecture 2.3.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/6aef083f95dbe82af5694200add02739ccdd3b26/experiments/toeplitz-spectral-value-jumps/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "boettcher-grudsky-toeplitz-spectral-value-jumps:scalar-half-line-minimal-laurent-span": {
+        "checked_results": [
+          {
+            "case": "boettcher-grudsky-toeplitz-spectral-value-jumps:scalar-half-line-minimal-laurent-span",
+            "check": "review:connected-resolvent argument for every span at most two, and cubic witness",
+            "checked": true,
+            "claim": "proof",
+            "id": "boettcher-grudsky-toeplitz-spectral-value-jumps:scalar-half-line-minimal-laurent-span:span-three-is-sharp",
+            "locator": "Why band span three is sharp; analytic quadratic, adjoint and tridiagonal cases give connected resolvent",
+            "quote": "The least possible Laurent band span is three.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/6aef083f95dbe82af5694200add02739ccdd3b26/experiments/toeplitz-spectral-value-jumps/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "brauer-height-zero-conjecture:all-heights-zero-implies-abelian-defect": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "brauer-height-zero-conjecture:all-heights-zero-implies-abelian-defect:implied-by-inductive-alperin-mckay"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "brehm-leopold-n4-minimal-vertices": {
         "checked_results": [
           {
@@ -628,6 +990,60 @@
         ],
         "incoming_implications": [],
         "obstructions": [],
+        "outgoing_implications": []
+      },
+      "broue-abelian-defect-group-conjecture:prime-2-prime-order-inertial-quotient": {
+        "checked_results": [
+          {
+            "case": "broue-abelian-defect-group-conjecture:prime-2-prime-order-inertial-quotient",
+            "check": "review:section 3.6 combines the classification from Theorem 1.1 with the derived equivalences cited there",
+            "checked": true,
+            "claim": "proof",
+            "id": "broue-abelian-defect-group-conjecture:prime-2-prime-order-inertial-quotient:derived-equivalence",
+            "locator": "Zhou–Zhang Theorem 1.1, Corollary 1.2 and section 3.6; abelian defect, prime-order inertial quotient, splitting 2-modular system",
+            "quote": "Broué’s abelian defect group conjecture is true for the blocks considered in Theorem 1.1.",
+            "source": "https://arxiv.org/abs/2604.09974v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "buchsbaum-eisenbud-horrocks-conjecture:mod-2-fixed-factor-comparison": {
+        "checked_results": [
+          {
+            "case": "buchsbaum-eisenbud-horrocks-conjecture:mod-2-fixed-factor-comparison",
+            "check": "review:rederived the Vandermonde pairing, annihilator dimension estimate and Koszul resolution for every s >= 1",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "buchsbaum-eisenbud-horrocks-conjecture:mod-2-fixed-factor-comparison:unbounded-gap-over-fixed-four-dimensional-ring",
+            "locator": "Unbounded gap for a fixed regular local ring; Koszul total Betti number 16 over R and third Betti number at least 2s+3 after reduction",
+            "quote": "There is no absolute constant bounding the total Betti number of `M/2M` over `S` by that of `M` over `R`",
+            "source": "https://github.com/tomato414941/truth-mines/blob/e0db5dcac9d9a704cab96864621d185f4d9488e7/mining/prior-work/buchsbaum-eisenbud-horrocks-conjecture.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "buchsbaum-eisenbud-horrocks-conjecture:mod-2-fixed-factor-comparison",
+            "check": "review:rederived the Vandermonde pairing, annihilator dimension estimate and Koszul resolution for every s >= 1",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "buchsbaum-eisenbud-horrocks-conjecture:mod-2-fixed-factor-comparison:unbounded-gap-over-fixed-four-dimensional-ring",
+            "locator": "Unbounded gap for a fixed regular local ring; Koszul total Betti number 16 over R and third Betti number at least 2s+3 after reduction",
+            "quote": "There is no absolute constant bounding the total Betti number of `M/2M` over `S` by that of `M` over `R`",
+            "source": "https://github.com/tomato414941/truth-mines/blob/e0db5dcac9d9a704cab96864621d185f4d9488e7/mining/prior-work/buchsbaum-eisenbud-horrocks-conjecture.md",
+            "type": "result"
+          }
+        ],
         "outgoing_implications": []
       },
       "buckling-plate-eigenvalue-ratios-all-dimensions:buckling-d3": {
@@ -672,6 +1088,70 @@
         ],
         "flaws": [],
         "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "chowdhury-arc-matrix-rank-separation:odd-q-ge-7-k5-e1-m8": {
+        "checked_results": [
+          {
+            "case": "chowdhury-arc-matrix-rank-separation:odd-q-ge-7-k5-e1-m8",
+            "check": "review:reviewed the inclusion inverse and the characteristic-three NRC obstruction; check_obstructions.py passed",
+            "checked": true,
+            "claim": "proof",
+            "id": "chowdhury-arc-matrix-rank-separation:odd-q-ge-7-k5-e1-m8:odd-field-classification",
+            "locator": "Theorem B; F_9 is the only admissible odd field separating the two universal conditions",
+            "quote": "Fix \\(k=5,e=1,m=8\\). Among admissible odd prime powers \\(q\\ge7\\), every arc\nsatisfies \\(R\\) exactly when its field has characteristic \\(p\\ge5\\). Every\narc satisfies \\(W\\) exactly when \\(p\\ge5\\) or \\(q=9\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/84c5cdce034e6837e73eeea0093162223baeded9/experiments/chowdhury-arc-matrix-rank-separation/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "chowdhury-arc-matrix-rank-separation:q9-k5-e1-m8": {
+        "checked_results": [
+          {
+            "case": "chowdhury-arc-matrix-rank-separation:q9-k5-e1-m8",
+            "check": "review:verify.py replayed the exhaustive 315-arc census and both rank profiles",
+            "checked": true,
+            "claim": "refutation",
+            "id": "chowdhury-arc-matrix-rank-separation:q9-k5-e1-m8:fixed-field-universal-implication-fails",
+            "locator": "Theorem A; both rank profiles 69/70 and 70/70 have a coordinate unit in the column space",
+            "quote": "Here \\(8=2k-3+e\\) and \\(e=1\\le q-2k+4=3\\). This disproves the implication\nwithin its stated parameter range.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/84c5cdce034e6837e73eeea0093162223baeded9/experiments/chowdhury-arc-matrix-rank-separation/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "chowdhury-arc-matrix-rank-separation:universal-over-finite-extensions-of-fixed-odd-characteristic": {
+        "checked_results": [
+          {
+            "case": "chowdhury-arc-matrix-rank-separation:universal-over-finite-extensions-of-fixed-odd-characteristic",
+            "check": "review:Fan Theorem 4.4 and NRC converse; check_obstructions.py passed the boundary evaluations",
+            "checked": true,
+            "claim": "proof",
+            "id": "chowdhury-arc-matrix-rank-separation:universal-over-finite-extensions-of-fixed-odd-characteristic:exact-fan-interval",
+            "locator": "Theorem C; m_0 = k - 1 + e and m_1 = m_0 + min(k - 2, (e + 1)(p - 2)); both properties quantified over all finite extensions",
+            "quote": "Consequently, each of the following properties holds exactly for\n\\(m_0\\le m\\le m_1\\): full row rank for all arcs over all finite extensions\nof \\(\\mathbb F_p\\), and the existence of a coordinate unit for all such arcs.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/84c5cdce034e6837e73eeea0093162223baeded9/experiments/chowdhury-arc-matrix-rank-separation/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
@@ -999,6 +1479,122 @@
           "jacobian-conjecture:dimension=2:implied-by-dixmier-rank-two"
         ]
       },
+      "erdos-86-hypercube-c4:q8-single-vertex-star-flips-of-odd-face-template": {
+        "checked_results": [
+          {
+            "case": "erdos-86-hypercube-c4:q8-single-vertex-star-flips-of-odd-face-template",
+            "check": "review:integer minimization of the note's degree-cost bounds for the stated template",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "erdos-86-hypercube-c4:q8-single-vertex-star-flips-of-odd-face-template:opposite-side-degree-cost",
+            "locator": "Single-vertex star flips from template O; opposite-side degree cost comparison for 1 <= a <= u <= t <= 4",
+            "quote": "for $a = 1, 2, 3, 4$ are $4, 10, 18, 28 > 3a - 1$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/907bf2c04e63bbb9e86155f4e253491cb6d36c2a/mining/prior-work/erdos-86-hypercube-c4.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "erdos-86-hypercube-c4:q8-single-vertex-star-flips-of-odd-face-template",
+            "check": "review:integer minimization of the note's degree-cost bounds for the stated template",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "erdos-86-hypercube-c4:q8-single-vertex-star-flips-of-odd-face-template:opposite-side-degree-cost",
+            "locator": "Single-vertex star flips from template O; opposite-side degree cost comparison for 1 <= a <= u <= t <= 4",
+            "quote": "for $a = 1, 2, 3, 4$ are $4, 10, 18, 28 > 3a - 1$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/907bf2c04e63bbb9e86155f4e253491cb6d36c2a/mining/prior-work/erdos-86-hypercube-c4.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "evasiveness-akr-conjecture:n10-engstrom-lemma-t4-printed-orbit-proof": {
+        "checked_results": [
+          {
+            "case": "evasiveness-akr-conjecture:n10-engstrom-lemma-t4-printed-orbit-proof",
+            "check": "review:arXiv:math/0512421v1 Lemma T4 and independent_check.py replay of the corrected orbit equations",
+            "checked": true,
+            "claim": "flaw",
+            "id": "evasiveness-akr-conjecture:n10-engstrom-lemma-t4-printed-orbit-proof:generator-crosses-claimed-orbits",
+            "locator": "Verified obstructions, Engström Lemma T4; second generator sends 1 to 2 and 3 to 6",
+            "quote": "the second generator maps $\\{1,3\\} \\in G_2$ to $\\{2,6\\} \\in G_4$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/c989408a37d8d1bad6d1b94ec44e980b60cfab31/mining/prior-work/evasiveness-akr-conjecture.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [
+          {
+            "case": "evasiveness-akr-conjecture:n10-engstrom-lemma-t4-printed-orbit-proof",
+            "check": "review:arXiv:math/0512421v1 Lemma T4 and independent_check.py replay of the corrected orbit equations",
+            "checked": true,
+            "claim": "flaw",
+            "id": "evasiveness-akr-conjecture:n10-engstrom-lemma-t4-printed-orbit-proof:generator-crosses-claimed-orbits",
+            "locator": "Verified obstructions, Engström Lemma T4; second generator sends 1 to 2 and 3 to 6",
+            "quote": "the second generator maps $\\{1,3\\} \\in G_2$ to $\\{2,6\\} \\in G_4$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/c989408a37d8d1bad6d1b94ec44e980b60cfab31/mining/prior-work/evasiveness-akr-conjecture.md",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "evasiveness-akr-conjecture:n10-type-5-depth-four-fixed-point-homology-relaxation": {
+        "checked_results": [
+          {
+            "case": "evasiveness-akr-conjecture:n10-type-5-depth-four-fixed-point-homology-relaxation",
+            "check": "review:solver-free replay of all eight profiles on rebuilt systems, with 4131 Euler constraints and 12256 homology tests per pattern",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "evasiveness-akr-conjecture:n10-type-5-depth-four-fixed-point-homology-relaxation:all-eight-patterns-remain-feasible",
+            "locator": "Verified obstructions, depth-four Oliver/Smith and mod-p homology systems; 1111 subgroup classes with at most 12 edge orbits",
+            "quote": "for every one of Marshall's 8 patterns, verified without a solver by `evaluate_relaxation_values.py`.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/c989408a37d8d1bad6d1b94ec44e980b60cfab31/mining/prior-work/evasiveness-akr-conjecture.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "evasiveness-akr-conjecture:n10-type-5-depth-four-fixed-point-homology-relaxation",
+            "check": "review:solver-free replay of all eight profiles on rebuilt systems, with 4131 Euler constraints and 12256 homology tests per pattern",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "evasiveness-akr-conjecture:n10-type-5-depth-four-fixed-point-homology-relaxation:all-eight-patterns-remain-feasible",
+            "locator": "Verified obstructions, depth-four Oliver/Smith and mod-p homology systems; 1111 subgroup classes with at most 12 edge orbits",
+            "quote": "for every one of Marshall's 8 patterns, verified without a solver by `evaluate_relaxation_values.py`.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/c989408a37d8d1bad6d1b94ec44e980b60cfab31/mining/prior-work/evasiveness-akr-conjecture.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "evasiveness-akr-conjecture:n10-type-5-forced-values": {
+        "checked_results": [
+          {
+            "case": "evasiveness-akr-conjecture:n10-type-5-forced-values",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "evasiveness-akr-conjecture:n10-type-5-forced-values:group-evolution-reduction",
+            "locator": "Appendix B, Evasiveness paragraph on increasing properties; reported scope",
+            "quote": "a counterexample property must hold on K_{5,5} and fail on 2K_{5}",
+            "source": "https://arxiv.org/abs/2612.00750v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "evasiveness-akr-conjecture:n10-type-5-library-tests": {
         "checked_results": [
           {
@@ -1052,17 +1648,6 @@
             "locator": "Section 1.1 and explicit finite-field group certificates",
             "quote": "Types 1, 2, 3, 4, 6, 7, 8, 9 are impossible.",
             "source": "https://github.com/LeeMarshall1113/ai-math-results/blob/0c082dcd4fe1b66c38bbdcffa4c7e58c2ed0a164/results/karp10-partial/PARTIAL-THEOREM.md",
-            "type": "result"
-          },
-          {
-            "case": "evasiveness-akr-conjecture:n10-types-2-4-6-8",
-            "check": "review:the reported reduction has the same scope as the cited explicit certificates",
-            "checked": true,
-            "claim": "proof",
-            "id": "evasiveness-akr-conjecture:n10-types-2-4-6-8:group-evolution-reduction",
-            "locator": "Appendix B, Evasiveness paragraph on increasing properties",
-            "quote": "a counterexample property must hold on K_{5,5} and fail on 2K_{5}",
-            "source": "https://arxiv.org/abs/2612.00750v1",
             "type": "result"
           }
         ],
@@ -1248,9 +1833,9 @@
             "checked": false,
             "claim": "proof",
             "id": "goldbach-conjecture:zenodo-circle-method-lean-claim:untranslated-estimate-axioms",
-            "locator": "Deposit description, Lean formalization paragraph",
-            "quote": "the remaining axioms (based on external unconditional theorems and standard estimates) will be continuously fully formalized in Lean",
-            "source": "https://doi.org/10.5281/zenodo.24836745",
+            "locator": "Dec 5 deposit description, analytic inputs; manuscript Theorems 21.3–21.4 give an ineffective eventual threshold",
+            "quote": "the remaining 7 fundamental results",
+            "source": "https://doi.org/10.5281/zenodo.24852553",
             "type": "result"
           }
         ],
@@ -1558,6 +2143,50 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "lieb-permanental-dominance:ordinary-order-16": {
+        "checked_results": [
+          {
+            "case": "lieb-permanental-dominance:ordinary-order-16",
+            "check": "certificate:experiments/lieb-permanental-dominance/certificate.json@204076ecb40e11026a1b2f7c9fde2a04ee48633f#8f36a94f50ba9a1fd2740714b6fb0d786610be8e66a9fb14b6163cf586cb62f7",
+            "checked": true,
+            "claim": "proof",
+            "id": "lieb-permanental-dominance:ordinary-order-16:all-231-partitions",
+            "locator": "Opening and certificate coverage at order 16; Pate-Li closure plus four residual identities; all Gram ranks",
+            "quote": "for all 231 partitions at order 16 and for 384 of the 385 partitions at\norder 18. The order-18 exception to this proof is $(3,3,3,3,3,3)$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/204076ecb40e11026a1b2f7c9fde2a04ee48633f/experiments/lieb-permanental-dominance/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "lieb-permanental-dominance:ordinary-order-18": {
+        "checked_results": [
+          {
+            "case": "lieb-permanental-dominance:ordinary-order-18",
+            "check": "certificate:experiments/lieb-permanental-dominance/order-eighteen.json@204076ecb40e11026a1b2f7c9fde2a04ee48633f#83d010f1ede7480e25c265b331660ed4bd7bd084008fef1df1d680c00be89a4f",
+            "checked": true,
+            "claim": "proof",
+            "id": "lieb-permanental-dominance:ordinary-order-18:all-partitions-except-six-threes",
+            "locator": "Opening and certificate coverage at order 18; Pate-Li closure plus seventeen residual identities; all Gram ranks",
+            "quote": "for all 231 partitions at order 16 and for 384 of the 385 partitions at\norder 18. The order-18 exception to this proof is $(3,3,3,3,3,3)$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/204076ecb40e11026a1b2f7c9fde2a04ee48633f/experiments/lieb-permanental-dominance/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "lu-qi-keng-bergman-kernel-zeros": {
         "checked_results": [
           {
@@ -1675,6 +2304,106 @@
         ],
         "outgoing_implications": []
       },
+      "mckay-conjecture": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "mckay-conjecture:implied-by-alperin-mckay-at-every-prime"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "modular-isomorphism-problem-odd-p:p5-d6-trivial": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "modular-isomorphism-problem-odd-p:p5-d6-trivial:implied-by-truncation-reconstruction"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "modular-isomorphism-problem-odd-p:p5-degree-five-power-projector": {
+        "checked_results": [
+          {
+            "case": "modular-isomorphism-problem-odd-p:p5-degree-five-power-projector",
+            "check": "review:verify.py replayed the exact eigenspace and restricted Lie ranks over F_5",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "modular-isomorphism-problem-odd-p:p5-degree-five-power-projector:restricted-lie-image-fails",
+            "locator": "Exact checks; the free two-letter degree-five projector image has dimension 12 and the restricted Lie space has dimension 8",
+            "quote": "In degree five their dimensions are $12$ and $8$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/1080c8353f58d30f801f01b565b779b76cada872/experiments/odd-prime-group-bases/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "modular-isomorphism-problem-odd-p:p5-degree-five-power-projector",
+            "check": "review:verify.py replayed the exact eigenspace and restricted Lie ranks over F_5",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "modular-isomorphism-problem-odd-p:p5-degree-five-power-projector:restricted-lie-image-fails",
+            "locator": "Exact checks; the free two-letter degree-five projector image has dimension 12 and the restricted Lie space has dimension 8",
+            "quote": "In degree five their dimensions are $12$ and $8$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/1080c8353f58d30f801f01b565b779b76cada872/experiments/odd-prime-group-bases/README.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "modular-isomorphism-problem-odd-p:p5-sixth-augmentation-quotient": {
+        "checked_results": [
+          {
+            "case": "modular-isomorphism-problem-odd-p:p5-sixth-augmentation-quotient",
+            "check": "review:checked inversion alignment, weighted symmetrization, relative derivative and graded orders; verify.py and independent.py passed",
+            "checked": true,
+            "claim": "proof",
+            "id": "modular-isomorphism-problem-odd-p:p5-sixth-augmentation-quotient:all-finite-five-groups",
+            "locator": "Corollary; a minimal presentation always has k = 2; preserve the Frattini tangent map",
+            "quote": "For $p=5$, $A_6(G)$ determines $G/D_6(G)$ for every $G$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/1080c8353f58d30f801f01b565b779b76cada872/experiments/odd-prime-group-bases/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "modular-isomorphism-problem-odd-p:p5-d6-trivial:implied-by-truncation-reconstruction"
+        ]
+      },
+      "modular-isomorphism-problem-odd-p:relations-from-jennings-degree-k": {
+        "checked_results": [
+          {
+            "case": "modular-isomorphism-problem-odd-p:relations-from-jennings-degree-k",
+            "check": "review:checked inversion alignment, weighted symmetrization, relative derivative and graded orders; verify.py and independent.py passed",
+            "checked": true,
+            "claim": "proof",
+            "id": "modular-isomorphism-problem-odd-p:relations-from-jennings-degree-k:truncation-reconstruction-with-tangent",
+            "locator": "Reconstruction theorem; t = k+2 at p = 3 and t = k+4 at p >= 5; only the source presentation needs the depth hypothesis",
+            "quote": "with the same tangent map as $f$. Only $G$ needs the hypothesis on its presentation.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/1080c8353f58d30f801f01b565b779b76cada872/experiments/odd-prime-group-bases/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "neighbourly-four-simplices-s4:s4-at-most-21": {
         "checked_results": [],
         "flaws": [],
@@ -1762,6 +2491,60 @@
         "grounded": [],
         "incoming_implications": [],
         "obstructions": [],
+        "outgoing_implications": []
+      },
+      "orthoplex-soft-packing:k-equals-n-minus-one": {
+        "checked_results": [
+          {
+            "case": "orthoplex-soft-packing:k-equals-n-minus-one",
+            "check": "review:rederived the rank count, projector continuity and weighted balance lower bound from Zeng's manuscript and Zlatanov's upper bound",
+            "checked": true,
+            "claim": "proof",
+            "id": "orthoplex-soft-packing:k-equals-n-minus-one:sharp-energy-limit",
+            "locator": "Scope of the affine kernel argument; at M = 2k + 1 exactly k singular components force rank n, and each unordered component pair contributes at least 4 before doubling",
+            "quote": "lower limit at least $8\\binom{k}{2}=4k(k-1)$, matching the known upper\nbound. This extends the argument to every $k=n-1$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/0f64da011c004099e14dd7eaec769dd1ac3a90da/mining/prior-work/orthoplex-soft-packing.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "orthoplex-soft-packing:n5-k3-bounded-energy-limits": {
+        "checked_results": [
+          {
+            "case": "orthoplex-soft-packing:n5-k3-bounded-energy-limits",
+            "check": "review:the 56 ordered off-diagonal pairs have eight inner products -1 and 48 inner products 0",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "orthoplex-soft-packing:n5-k3-bounded-energy-limits:full-row-rank-assumption-fails",
+            "locator": "Scope of the affine kernel argument, final paragraph; four antipodal pairs give rank 4 in R^5 and energy 48 + 8 exp(-t) as t tends to infinity",
+            "quote": "the four antipodal pairs $\\{\\pm e_1,\\dots,\\pm e_4\\}$ have bounded energy\nand span only four dimensions.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/0f64da011c004099e14dd7eaec769dd1ac3a90da/mining/prior-work/orthoplex-soft-packing.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "orthoplex-soft-packing:n5-k3-bounded-energy-limits",
+            "check": "review:the 56 ordered off-diagonal pairs have eight inner products -1 and 48 inner products 0",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "orthoplex-soft-packing:n5-k3-bounded-energy-limits:full-row-rank-assumption-fails",
+            "locator": "Scope of the affine kernel argument, final paragraph; four antipodal pairs give rank 4 in R^5 and energy 48 + 8 exp(-t) as t tends to infinity",
+            "quote": "the four antipodal pairs $\\{\\pm e_1,\\dots,\\pm e_4\\}$ have bounded energy\nand span only four dimensions.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/0f64da011c004099e14dd7eaec769dd1ac3a90da/mining/prior-work/orthoplex-soft-packing.md",
+            "type": "result"
+          }
+        ],
         "outgoing_implications": []
       },
       "payne-nodal-line-conjecture:reentrant-three-pi-over-two-sector": {
@@ -2273,6 +3056,116 @@
         ],
         "outgoing_implications": []
       },
+      "ryser-latin-square-transversal:odd-integer-weights": {
+        "checked_results": [
+          {
+            "case": "ryser-latin-square-transversal:odd-integer-weights",
+            "check": "review:rederived the group sum and projection to the cyclic 2-primary factor; checked the converse by summing the margins",
+            "checked": true,
+            "claim": "proof",
+            "id": "ryser-latin-square-transversal:odd-integer-weights:even-cyclic-odd-block-obstruction-criterion",
+            "locator": "Odd weights and block patterns; Pula §5(i)",
+            "quote": "A Latin square has no odd integer weight exactly when its rows,\ncolumns and symbols can be grouped into odd-sized blocks whose pattern is\nthe addition table of an even cyclic group.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/ff834e1413bbde05455632032cde1efd84737888/experiments/ryser-latin-square-transversal/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "ryser-latin-square-transversal:orders-eleven-thirteen-prime-seven-autotopisms": {
+        "checked_results": [
+          {
+            "case": "ryser-latin-square-transversal:orders-eleven-thirteen-prime-seven-autotopisms",
+            "check": "review:checked profile normalization and replayed 48960 order-11 profile and filling combinations and 8000 order-13 complementary label choices; negative control rejected 210 complements",
+            "checked": true,
+            "claim": "proof",
+            "id": "ryser-latin-square-transversal:orders-eleven-thirteen-prime-seven-autotopisms:one-moving-cycle-censuses",
+            "locator": "One moving cycle per coordinate; (p,f)=(7,4) and (7,6) in the verification table",
+            "quote": "The single moving cycle cases below use an\nexhaustive finite check.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/ff834e1413bbde05455632032cde1efd84737888/experiments/ryser-latin-square-transversal/AUTOTOPISMS.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "ryser-latin-square-transversal:prescribed-row-and-column-near-integer-one-weight": {
+        "checked_results": [
+          {
+            "case": "ryser-latin-square-transversal:prescribed-row-and-column-near-integer-one-weight",
+            "check": "review:rederived the integer cokernel and every-hole condition; verify.py and its wrong-hole control passed",
+            "checked": true,
+            "claim": "proof",
+            "id": "ryser-latin-square-transversal:prescribed-row-and-column-near-integer-one-weight:integer-margin-criterion",
+            "locator": "Integer margin criterion and prescribed holes; Pula §5(ii)",
+            "quote": "Every Latin square admits a near 1-weight with any prescribed missing row\nand column.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/ff834e1413bbde05455632032cde1efd84737888/experiments/ryser-latin-square-transversal/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "ryser-latin-square-transversal:prime-cyclic-hamming-neighborhood": {
+        "checked_results": [
+          {
+            "case": "ryser-latin-square-transversal:prime-cyclic-hamming-neighborhood",
+            "check": "review:checked the three exceptional directions, nontriviality via two changed entries per affected row or column, and Blokhuis's bound",
+            "checked": true,
+            "claim": "proof",
+            "id": "ryser-latin-square-transversal:prime-cyclic-hamming-neighborhood:blocking-set-transversal",
+            "locator": "A neighborhood of prime cyclic squares; Blokhuis's nontrivial blocking-set bound",
+            "quote": "it has a transversal consisting entirely of unchanged cells.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/ff834e1413bbde05455632032cde1efd84737888/experiments/ryser-latin-square-transversal/AUTOTOPISMS.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "ryser-latin-square-transversal:two-moving-cycles-with-odd-fixed-order": {
+        "checked_results": [
+          {
+            "case": "ryser-latin-square-transversal:two-moving-cycles-with-odd-fixed-order",
+            "check": "review:rederived the degree count, complementary triples in the positive odd regular 2-by-2-by-2 orbit system, and lifting",
+            "checked": true,
+            "claim": "proof",
+            "id": "ryser-latin-square-transversal:two-moving-cycles-with-odd-fixed-order:odd-regular-orbit-matching",
+            "locator": "Two moving cycles per coordinate; prime-order p symmetry at order 2p+f with f odd and 1 <= f < p",
+            "quote": "with an autotopism of order $p$ has a transversal whenever its fixed\nsubsquare does.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/ff834e1413bbde05455632032cde1efd84737888/experiments/ryser-latin-square-transversal/AUTOTOPISMS.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "smallest-disconnected-realization-space": {
         "checked_results": [
           {
@@ -2326,6 +3219,16 @@
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
+      },
+      "sogge-local-smoothing-conjecture:euclidean-half-wave-n-ge-2-with-arbitrarily-small-loss": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "bochner-riesz-conjecture:uniform-in-radius-full-strict-range:implied-by-euclidean-local-smoothing"
+        ]
       },
       "soliton-resolution-nlw:fixed-profile-energy-critical-d5": {
         "checked_results": [
@@ -2673,6 +3576,38 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "tutte-five-flow-conjecture:cycle-boundary-partition-incidence-span": {
+        "checked_results": [
+          {
+            "case": "tutte-five-flow-conjecture:cycle-boundary-partition-incidence-span",
+            "check": "review:rederived the Fourier rank from the S5 character and the extendible-row upper bound from omitted-color cycle colorings; checked the threshold inequality at n=12 and its induction",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "tutte-five-flow-conjecture:cycle-boundary-partition-incidence-span:full-unaveraged-span-fails-from-twelve",
+            "locator": "Theorems 1 and 2; Q-row span, n >= 12, with one nonzero incoming boundary value per cycle vertex",
+            "quote": "extending to a nowhere-zero\nZ5-flow on the n-cycle with one incoming terminal at each vertex in cyclic order span a proper\nsubspace of the full row space.",
+            "source": "https://doi.org/10.5281/zenodo.24862778",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "tutte-five-flow-conjecture:cycle-boundary-partition-incidence-span",
+            "check": "review:rederived the Fourier rank from the S5 character and the extendible-row upper bound from omitted-color cycle colorings; checked the threshold inequality at n=12 and its induction",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "tutte-five-flow-conjecture:cycle-boundary-partition-incidence-span:full-unaveraged-span-fails-from-twelve",
+            "locator": "Theorems 1 and 2; Q-row span, n >= 12, with one nonzero incoming boundary value per cycle vertex",
+            "quote": "extending to a nowhere-zero\nZ5-flow on the n-cycle with one incoming terminal at each vertex in cyclic order span a proper\nsubspace of the full row space.",
+            "source": "https://doi.org/10.5281/zenodo.24862778",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
       "twin-prime-conjecture:zenodo-spectral-lean-closure-unconditional": {
         "checked_results": [
           {
@@ -2691,6 +3626,70 @@
         "grounded": [],
         "incoming_implications": [],
         "obstructions": [],
+        "outgoing_implications": []
+      },
+      "waring-six-positive-cubes:fixed-integer-cube-subtraction": {
+        "checked_results": [
+          {
+            "case": "waring-six-positive-cubes:fixed-integer-cube-subtraction",
+            "check": "review:arXiv:1502.01944v1 Theorem 1.3 and exact exponent comparisons",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "waring-six-positive-cubes:fixed-integer-cube-subtraction:exception-counts-too-large",
+            "locator": "Verified obstructions, item 1; subtract one or two cubes and compare Wooley's Theorem 1.3",
+            "quote": "exceed $1/3$ and $2/3$ respectively, so counting bounds alone cannot guarantee an exception-free residual.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/ceb470e0ccfbda3d1062bfe7c1b9cdfe5046d19f/mining/prior-work/waring-six-positive-cubes.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "waring-six-positive-cubes:fixed-integer-cube-subtraction",
+            "check": "review:arXiv:1502.01944v1 Theorem 1.3 and exact exponent comparisons",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "waring-six-positive-cubes:fixed-integer-cube-subtraction:exception-counts-too-large",
+            "locator": "Verified obstructions, item 1; subtract one or two cubes and compare Wooley's Theorem 1.3",
+            "quote": "exceed $1/3$ and $2/3$ respectively, so counting bounds alone cannot guarantee an exception-free residual.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/ceb470e0ccfbda3d1062bfe7c1b9cdfe5046d19f/mining/prior-work/waring-six-positive-cubes.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "waring-six-positive-cubes:siksek-zero-auxiliary-cube": {
+        "checked_results": [
+          {
+            "case": "waring-six-positive-cubes:siksek-zero-auxiliary-cube",
+            "check": "review:arXiv:1505.00647v2 section 2; m is divisible by 3 and 1 < m < N for large N",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "waring-six-positive-cubes:siksek-zero-auxiliary-cube:large-prime-obstruction",
+            "locator": "Verified obstructions, item 2; setting t = 0 in Siksek's choice of m and t",
+            "quote": "Setting $t = 0$ imposes $m \\mid N$, which fails for large primes and cannot cover all sufficiently large integers.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/ceb470e0ccfbda3d1062bfe7c1b9cdfe5046d19f/mining/prior-work/waring-six-positive-cubes.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "waring-six-positive-cubes:siksek-zero-auxiliary-cube",
+            "check": "review:arXiv:1505.00647v2 section 2; m is divisible by 3 and 1 < m < N for large N",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "waring-six-positive-cubes:siksek-zero-auxiliary-cube:large-prime-obstruction",
+            "locator": "Verified obstructions, item 2; setting t = 0 in Siksek's choice of m and t",
+            "quote": "Setting $t = 0$ imposes $m \\mid N$, which fails for large primes and cannot cover all sufficiently large integers.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/ceb470e0ccfbda3d1062bfe7c1b9cdfe5046d19f/mining/prior-work/waring-six-positive-cubes.md",
+            "type": "result"
+          }
+        ],
         "outgoing_implications": []
       },
       "weight-monodromy-conjecture": {
@@ -3071,10 +4070,70 @@
         "reviewed_by": "primary-source review of Theorem 2.3 and both auxiliary hypotheses",
         "source": "https://arxiv.org/abs/2502.16974v1",
         "type": "implication"
+      },
+      {
+        "conclusion": "mckay-conjecture",
+        "id": "mckay-conjecture:implied-by-alperin-mckay-at-every-prime",
+        "locator": "Kessar–Malle §2, after Conjecture 2.5; sum the equalities of height-zero counts over blocks of full defect at each fixed prime",
+        "premises": [
+          "alperin-mckay-conjecture"
+        ],
+        "quote": "the Alperin–McKay conjecture implies the McKay conjecture, by just summing over all blocks of full defect.",
+        "reviewed_by": "primary-source review of the full-defect height formula and Brauer correspondence",
+        "source": "https://arxiv.org/abs/1804.06954v1",
+        "type": "implication"
+      },
+      {
+        "conclusion": "bochner-riesz-conjecture:uniform-in-radius-full-strict-range",
+        "id": "bochner-riesz-conjecture:uniform-in-radius-full-strict-range:implied-by-euclidean-local-smoothing",
+        "locator": "Section 10, Theorem 10.1 and proof; rescale the half-wave estimate at the critical exponent, sum dyadic shells, then use duality and the integrable-kernel endpoints",
+        "premises": [
+          "sogge-local-smoothing-conjecture:euclidean-half-wave-n-ge-2-with-arbitrarily-small-loss"
+        ],
+        "quote": "Local smoothing controls these means because a smooth cutoff to a shell of relative width δ can\nbe written as an average of waves for times of order δ−1.",
+        "reviewed_by": "primary-source review of the conditional argument, including the strict order threshold",
+        "source": "https://github.com/openai/math/blob/42907c9e999cc00d6abe7a50bfc1023250edd1b9/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf",
+        "type": "implication"
+      },
+      {
+        "conclusion": "alperin-mckay-conjecture",
+        "id": "alperin-mckay-conjecture:implied-by-inductive-condition",
+        "locator": "Ruhstorfer, Introduction after Theorem A, citing Späth Theorem C (doi:10.1515/crelle.2012.035); apply the reduction at each fixed prime",
+        "premises": [
+          "alperin-mckay-conjecture:inductive-condition-all-nonabelian-simple-groups-every-prime"
+        ],
+        "quote": "inductive Alperin–McKay (iAM) condition holds for all finite simple groups",
+        "reviewed_by": "primary-source review of the fixed-prime reduction",
+        "source": "https://arxiv.org/abs/2204.06373v1",
+        "type": "implication"
+      },
+      {
+        "conclusion": "brauer-height-zero-conjecture:all-heights-zero-implies-abelian-defect",
+        "id": "brauer-height-zero-conjecture:all-heights-zero-implies-abelian-defect:implied-by-inductive-alperin-mckay",
+        "locator": "Navarro–Späth Theorem 7.8 proof; the all-heights-zero direction uses Theorem B, generalized Gluck–Wolf and the quasisimple cases",
+        "premises": [
+          "alperin-mckay-conjecture:inductive-condition-all-nonabelian-simple-groups-every-prime"
+        ],
+        "quote": "Brauer’s Height Zero Conjecture holds for G and the prime p.",
+        "reviewed_by": "primary-source review of the inductive condition and the generalized Gluck–Wolf and quasisimple inputs to Theorem 7.8",
+        "source": "10.4171/jems/444",
+        "type": "implication"
+      },
+      {
+        "conclusion": "modular-isomorphism-problem-odd-p:p5-d6-trivial",
+        "id": "modular-isomorphism-problem-odd-p:p5-d6-trivial:implied-by-truncation-reconstruction",
+        "locator": "Corollary; for full algebras the dimensions give the two group orders, and the tangent lift yields the automorphism factorization",
+        "premises": [
+          "modular-isomorphism-problem-odd-p:p5-sixth-augmentation-quotient"
+        ],
+        "quote": "If $D_6(G)=1$, then $KG\\cong KH$ implies $G\\cong H$, and",
+        "reviewed_by": "primary-source review of the dimension and automorphism deductions; applies to the p=5 case of Tuzzolo Problem 7.1",
+        "source": "https://github.com/tomato414941/truth-mines/blob/1080c8353f58d30f801f01b565b779b76cada872/experiments/odd-prime-group-bases/README.md",
+        "type": "implication"
       }
     ]
   },
-  "generated_at": "2026-12-05T15:03:55Z",
+  "generated_at": "2026-12-05T15:18:05Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -7822,6 +8881,12 @@
         "detail": "",
         "status": "ok"
       },
+      "drift_github_repos": {
+        "backend": "github_search",
+        "checked_at": "2026-12-05",
+        "detail": "",
+        "status": "ok"
+      },
       "drift_hexagon": {
         "backend": "hexagon",
         "checked_at": "2026-12-05",
@@ -7874,7 +8939,7 @@
     "venue_health_summary": {
       "degraded": 0,
       "fallback": 1,
-      "ok": 11
+      "ok": 12
     }
   },
   "totals": {
@@ -7882,31 +8947,31 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 264,
+      "ours": 265,
       "quiet": 3532
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 578,
+    "curated": 579,
     "curated_status": {
-      "bounded": 168,
-      "claimed": 89,
-      "open": 223,
+      "bounded": 170,
+      "claimed": 91,
+      "open": 220,
       "settled": 98
     },
     "drift": {
-      "current": 1245,
-      "moved": 278,
-      "unchecked": 3436
+      "current": 1254,
+      "moved": 275,
+      "unchecked": 3431
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 578,
+      "curated": 579,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -7915,20 +8980,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 292,
+      "truth_mines": 293,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4959,
+    "problems": 4960,
     "status": {
-      "bounded": 169,
-      "claimed": 196,
-      "open": 3570,
+      "bounded": 171,
+      "claimed": 198,
+      "open": 3567,
       "settled": 1024
     },
     "tier": {
       "catalog": 4381,
-      "frontier": 320,
+      "frontier": 321,
       "landmark": 215,
       "millennium": 6,
       "watch": 37
@@ -7938,7 +9003,7 @@
     "truth_mines_settled": 135,
     "verification": {
       "certificate": 117,
-      "lean": 480,
+      "lean": 481,
       "none": 3460,
       "paper": 890,
       "unverified": 12
