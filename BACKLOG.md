@@ -5,5 +5,5 @@
 - [doing] Investigate dimension-free weak-type $(1,1)$ bound for the centered Euclidean ball Hardy–Littlewood maximal operator (`centered-ball-maximal-dimension-free-endpoint`, Stein–Strömberg 1983 and Spector–Stockdale `arXiv:2609.05377v2`)
 - [doing] Package and preflight `TruthMines/BondyLongestCycle` (Bondy 1980 $k = 4$ all $n$, matches `FormalConjectures/Arxiv/2606.03696/BondyLongestCycles.lean`, 0 Palomar entries / 0 PRs) as Palomar #10 in parallel, then open upstream `formal-conjectures` linking PRs for #9 and #10 once registered
 - [doing] Attack Ben Green Open Problem 21 (`green-21-rado-below-twelve`): strictly beat `minColours a ≤ 12` (`≤ 11` or exact sharp resolution in `[5, 12]`) with a new colouring/aggregation mechanism beyond the `M = 12` 3-fold circular `p`-adic barrier
-- [doing] Draft unified Hexagon paper `papers/rado-three-variable-bounds/` covering `[5, 12]` (`minColours a ≤ 12`, first 4-regular equation `3x + 6y = 11z` with exact `R_4 = 2662` and `minColours = 5`, and Lean 4 `|a_i| ≤ 8 ⇒ ≤ 4`)
+- [todo] Deposit completed unified Rado `[5, 12]` paper (`papers/rado-three-variable-bounds/`) to Hexagon once platform `compilation_hold` clears (or fold in `≤ 11` first if `cx:truth-mines-rado` breaks 12)
 - [todo] Decide whether to release `tools/check_prior_art.py` and `tools/verify_lean.py` as standalone utilities
