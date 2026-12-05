@@ -4133,7 +4133,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-05T23:18:13Z",
+  "generated_at": "2026-12-05T23:33:03Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -8944,10 +8944,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1108,
+      "active": 1107,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 285,
+      "ours": 286,
       "quiet": 3524
     },
     "coverage_tier": {
@@ -8980,7 +8980,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 313,
+      "truth_mines": 314,
       "wikipedia": 375
     },
     "own_mentions": 1506,
