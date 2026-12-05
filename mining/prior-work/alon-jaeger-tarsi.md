@@ -32,3 +32,21 @@ or the remaining prime fields.
   over independent nonzero scalar rescalings of each factor vanishes identically
   modulo $p$ for every matrix, including the identity matrix, so naive scalar
   averaging cannot extract a nonzero coefficient.
+- **No universal 9-point adaptive coordinate-box lemma at $p = 79$ (checked 2026-12-05).**
+  The all-matrix lemma left open in Section B of the November 2026 walk audit
+  (`CarbonKryptonide/ajt79-walk-audit`, Zenodo `10.5281/zenodo.24574057`) — choosing
+  a 9-element subset per coordinate depending on $M \in \mathrm{GL}_n(\mathbb{F}_{79})$
+  to obtain a disjoint scaling — has counterexamples. Applying Doron et al.
+  (`arXiv:2606.24471v3`, Theorem 2.12(ii)) to a random rate-$1/2$ linear code of
+  length $2n$ over $\mathbb{F}_{79}$ with list width $9$ (where
+  $\gamma = \log_{79}(9) - 1/2$ lies in the admissible range since $9^2 > 79$ and
+  $9^3 < 79^2$), the upper and lower blocks $U, V$ are both invertible with
+  probability at least $(1 - 1/78)^2$, conditioning the code to the graph of a
+  uniform $M = V U^{-1} \in \mathrm{GL}_n(\mathbb{F}_{79})$. Thus with probability
+  $1 - o(1)$, simultaneously for all coordinatewise 9-point product sets $B, D$,
+  $|M B \cap D| = (1 \pm o(1))(81/79)^n > 0$. By contrast, 8-point nonzero boxes
+  have expectation $(64/78)^n < 1$ and can always be separated, whereas 9 is the
+  minimum size for every element to admit a nontrivial midpoint pair. Separately,
+  in finite dimension over $\mathbb{F}_5$, public MathRSI Lean artifacts cover
+  $n \le 12$ unconditionally (with $n \le 13$ reported in manuscript). All-dimension
+  AJT remains open for all 17 primes $p \in \{5, 7, \dots, 61, 79\}$.
