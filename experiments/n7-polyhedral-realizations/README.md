@@ -111,21 +111,24 @@ negates every determinant. The clauses come in four groups.
 **Lemma 5.** Up to isomorphism there are exactly 14 triangulations of closed surfaces with 10 vertices and Euler
 characteristic −5, and all are non-orientable.
 
-*Proof (carried out by `verify.py`).* Such a triangulation has 3(10 + 5) = 45 edges, so its edge graph is K10,
-every vertex has degree 9, and the link of every vertex is one cycle through the other nine. Relabeling the vertices
-1, …, 9 along the link of 0 makes that link the cycle 1, 2, …, 9, so every isomorphism class has a member that
-contains the ten triangles {0, i, i + 1} (i = 1, …, 8) and {0, 1, 9}. `closed_surfaces_on_graph(10, (), STAR_OF_ZERO)`
-lists every set of triangles on K10 that contains these ten, in which every edge lies in exactly two triangles and
-every vertex link is one cycle. It is a complete backtracking search: it branches on an edge with the fewest
-admissible triangles, and in the i-th branch the triangles of the earlier branches are excluded, so the branches
-split the solutions without loss; it prunes only triangle sets in which an edge lies in three triangles or a vertex
-link closes a cycle on fewer than all neighbours of the vertex, which no solution contains. `canonical_form` labels
-the vertices from each flag (an ordered triangle) by a rule that uses only incidences and takes the least result, so
-two triangulations have the same form exactly when they are isomorphic. The 18 relabelings of 1, …, 9 that keep the
-cycle (rotations and reflections) map the list onto itself and do not change forms, so `verify.py` computes the form
-once for each of their orbits. It finds 14 forms. Each is a connected closed surface (its graph is K10) with Euler
-characteristic 10 − 45 + 30 = −5, odd, so it is non-orientable (`verify.py` also checks this directly), and it is a
-triangulation of N7. ∎
+*Proof (carried out by `verify.py`).* Such a triangulation has 3(10 + 5) = 45 edges, so its edge graph is K10, every
+vertex has degree 9, and the link of every vertex is one cycle through the other nine. Relabeling the vertices 1, …,
+9 along the link of 0 makes that link the cycle 1, 2, …, 9, so every isomorphism class has a member that contains
+the nine triangles {0, i, i + 1} (i = 1, …, 8) and {0, 1, 9}. `closed_surfaces_on_graph(10, (), STAR_OF_ZERO)` lists
+every set of triangles on K10 that contains these nine, in which every edge lies in exactly two triangles and every
+vertex link is one cycle. It is a complete backtracking search: it branches on an edge with the fewest admissible
+triangles, and in the i-th branch the triangles of the earlier branches are excluded, so the branches split the
+solutions without loss; it prunes only triangle sets in which an edge lies in three triangles or a vertex link
+closes a cycle on fewer than all neighbours of the vertex, which no solution contains. `canonical_form` labels the
+vertices from each flag (an ordered triangle) by a rule that uses only incidences and takes the least result, so two
+triangulations have the same form exactly when they are isomorphic. The rule always finds a next vertex: while some
+vertex is unlabeled, the triangles are not all fully labeled, and since any two triangles are joined by a chain of
+triangles that share edges (each link is one cycle and the surface is connected), some edge lies in a fully labeled
+triangle and in one with an unlabeled vertex. The 18 relabelings of 1, …, 9 that keep the cycle (rotations and
+reflections) map the list onto itself and do not change forms, so `verify.py` computes the form once for each of
+their orbits. It finds 14 forms. Each is a connected closed surface (its graph is K10) with Euler characteristic 10
+− 45 + 30 = −5, odd, so it is non-orientable (`verify.py` also checks this directly), and it is a triangulation of
+N7. ∎
 
 **Proof of the theorem.** Suppose a 10-vertex triangulation of N7 has a polyhedral realization. A relabeled copy
 has one too, so by Lemma 5 one of the 14 canonical representatives has a realization, by Lemma 3 one in general
@@ -152,13 +155,13 @@ theorem. The full run takes about 50 seconds.
 
 `python3 -m unittest test_verify` runs the tests: the shipped files pass; a run without the refutations ends with
 status 2; a changed line of a shipped refutation, a hint that is not unit, hints after the conflict, a RAT hint, a
-deleted clause used as a hint, a deletion of a negative id, `-0` as a terminator, a triangulation line without
-triangles and a proof without the empty clause are rejected; the determinant matches the Laplace expansion; the
-signed minors give the affine dependency of five points; the three-term relation holds; the Radon signs agree with
-an exact segment–triangle test; for Császár's torus and random points, the signs satisfy the CNF exactly when the
-points give an immersion, and a moved vertex is rejected; canonical forms ignore relabeling and separate Lutz's 14
-entries; with a fixed star the search finds the one labeled 6-vertex projective plane and the two labeled 7-vertex
-tori that contain it.
+deleted clause used as a hint, a deletion of a negative id, `-0` as a terminator, numbers such as `1_0` or `+1`, a
+triangulation line without triangles and a proof without the empty clause are rejected; the determinant matches the
+Laplace expansion; the signed minors give the affine dependency of five points; the three-term relation holds; the
+Radon signs agree with an exact segment–triangle test; for Császár's torus and random points, the signs satisfy the
+CNF exactly when the points give an immersion, and a moved vertex is rejected; canonical forms ignore relabeling and
+separate Lutz's 14 entries; with a fixed star the search finds the one labeled 6-vertex projective plane and the two
+labeled 7-vertex tori that contain it.
 
 ## How the refutations were made
 
@@ -169,6 +172,19 @@ from drat-trim. Each CNF is refuted in 3 to 11 seconds. The 14 refutations hold 
 173 MB as text); a full run of `verify.py`, enumeration included, takes about 50 seconds. The encoding is the one
 of `experiments/nonorientable-surface-immersions`, whose controls on surfaces with known answers (spheres, tori,
 projective planes, Klein bottles, N3, N5) agree with the literature.
+
+## Audits
+
+Two models from other vendors audited the proof and the code, read-only, with the brief to find any error that would
+make the claim false or the check unsound:
+
+- GPT (gpt-6.2-sol, reasoning effort high) judged it sound. It ran `verify.py --skip-refutations` and its own checks,
+  and reported a wrong count in Lemma 5 ("ten" fixed triangles for nine), a missing step in the argument that the
+  canonical labeling always finds a next vertex, and number parsing that let Python's `int` accept forms such as
+  `1_0`. All three are fixed; proof and triangulation lines are now matched against a strict pattern. It also noted
+  that `closed_surfaces_on_graph` assumes its fixed triangles lie on the graph, which holds for K10, and that bytes
+  after the xz stream are ignored; neither changes which clauses are checked.
+- Gemini (gemini-4-neon-medium) read every lemma and function and judged it sound, reporting the same wrong count.
 
 ## Files
 

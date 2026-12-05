@@ -18,6 +18,7 @@ import hashlib
 import itertools
 import lzma
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -319,6 +320,11 @@ def immersion_cnf(triangles):
 # ---------------------------------------------------------------------------------------------------------------
 # LRAT (RUP steps only).
 
+# A proof line: a positive id, "d" for a deletion, then signed integers without leading zeros, "+" or "-0".
+PROOF_LINE = re.compile(r"[1-9][0-9]*(?:[ \t]+d)?(?:[ \t]+(?:-?[1-9][0-9]*|0))*")
+TRIANGULATION_LINE = re.compile(r"t(?:[ \t]+(?:0|[1-9][0-9]*))+")
+
+
 class LratChecker:
     def __init__(self, clauses):
         self.db = {k + 1: list(c) for k, c in enumerate(clauses)}
@@ -333,22 +339,17 @@ class LratChecker:
             return None
         if self.refuted:
             return "line after the empty clause"
-        if any(x.startswith(("-0", "+", "0")) and x != "0" for x in parts):
-            return f"malformed number in the line starting {parts[0]}"
-        try:
-            ident = int(parts[0])
-            if ident <= 0:
-                return f"line id {ident} is not positive"
-            if len(parts) > 1 and parts[1] == "d":
-                ids = [int(x) for x in parts[2:]]
-                if not ids or ids[-1] != 0 or any(k <= 0 for k in ids[:-1]):
-                    return f"deletion line {ident} must list positive clause ids ended by a single 0"
-                for k in ids[:-1]:
-                    self.db.pop(k, None)
-                return None
-            numbers = [int(x) for x in parts[1:]]
-        except ValueError:
+        if not PROOF_LINE.fullmatch(line.strip()):
             return f"malformed line starting {parts[0]}"
+        ident = int(parts[0])
+        if len(parts) > 1 and parts[1] == "d":
+            ids = [int(x) for x in parts[2:]]
+            if not ids or ids[-1] != 0 or any(k <= 0 for k in ids[:-1]):
+                return f"deletion line {ident} must list positive clause ids ended by a single 0"
+            for k in ids[:-1]:
+                self.db.pop(k, None)
+            return None
+        numbers = [int(x) for x in parts[1:]]
         if numbers.count(0) != 2 or numbers[-1] != 0:
             return f"lemma {ident} needs a literal list and a hint list, each ended by 0"
         z = numbers.index(0)
@@ -395,8 +396,10 @@ def read_refutations(path):
             if line.startswith("t "):
                 if triangles is not None:
                     yield triangles, lines
+                if not TRIANGULATION_LINE.fullmatch(line.strip()):
+                    raise ValueError("a triangulation line must list vertex numbers")
                 numbers = [int(x) for x in line.split()[1:]]
-                if not numbers or len(numbers) % 3:
+                if len(numbers) % 3:
                     raise ValueError("a triangulation line must list a positive multiple of 3 vertices")
                 triangles = tuple(tuple(numbers[i:i + 3]) for i in range(0, len(numbers), 3))
                 lines = []
