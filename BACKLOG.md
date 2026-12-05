@@ -1,14 +1,10 @@
-- [doing] Passively monitor Hexagon submission `hexagon:2612.00507` (draft `948282e4-a364-4140-b648-10f9aeeb8393`, `papers/lu-qi-keng-bergman-kernel-zeros/`, linked to `PALOMAR-2026-12-05-000038`) on the 12h cycle while it recovers from platform-side `compilation_hold`, then record it in `frontier-map/curated.csv` once published
+- [waiting] Decide repository boundary for local ops state (untracked `.agents/skills/truth-mines-manager/` and `.audit/`): move them outside the repository, or track a public lab-ops design?
+- [doing] Passively monitor Hexagon submission `hexagon:2612.00507` (`papers/lu-qi-keng-bergman-kernel-zeros/`, linked to `PALOMAR-2026-12-05-000038`) on the 12h cycle while it recovers from platform-side `compilation_hold`, then record it in `frontier-map/curated.csv` once published
+- [doing] Audit and merge 10-vertex evasiveness and Engström Lemma T4 correction (`evasiveness-ten-vertices`, Lean 4 formalization and relaxation-barrier witnesses)
 - [doing] Investigate Wilf's conjecture on numerical semigroups beyond $e = 4$ and $m \le 23$ (`wilf-numerical-semigroup`)
 - [doing] Investigate Lieb's permanental dominance conjecture beyond $n \le 15$ ordinary immanants and $n \le 6$ general subgroups (`lieb-permanental-dominance`)
-- [doing] Investigate dimension-free weak-type $(1,1)$ bound for the centered Euclidean ball Hardy–Littlewood maximal operator (`centered-ball-maximal-dimension-free-endpoint`, Stein–Strömberg 1983 / Spector–Stockdale `arXiv:2609.05377v2`)
-- [doing] Finalize 10-vertex evasiveness / Engström Lemma T4 correction, 8-pattern relaxation-barrier witnesses, and Lean 4 formalization (`evasiveness-ten-vertices`) after cross-vendor blind audit
-- [todo] Decide the modular analogue of Rado's three-variable boundedness conjecture (Fox–Kleitman Conjecture 5, `experiments/rado-modular-analogue` and `TruthMines/RadoModular`)
-- [todo] Determine $T_5 \in [21, 24]$ and whether every 24-word neighbourly 5-code is $G_5$ (`experiments/neighbourly-simplices`, `arXiv:2611.35194` Problem 1)
-- [todo] Extend strict negative edge correlation in uniform forests beyond the cube and its subdivisions (`experiments/uniform-connected-subgraphs`)
-- [todo] Advance Sheehan's conjecture at order 22 on the remaining triangle and low-chord quadrilateral cases (`experiments/sheehan-cycle-exchanges`)
-- [todo] Advance McMullen's projective convex-position problem in dimensions 5 and 6 ($\nu(5) \in \{11, 12\}$, real matrix realization for $\nu(6) \le 14$; `experiments/mcmullen-complete-cells`)
-- [todo] Extend real-rooted domination polynomial proofs (Oboudi's conjecture) to lone leafless vertices of degree $\ge 4$ and multi-vertex clusters (`experiments/domination-real-roots`)
-- [todo] Decide whether separating multiplicative complexity from quadratic multiplicative complexity needs at least three gates of degree $\ge 3$, and formalize the five-gate six-input bounds in Lean 4
-- [todo] Investigate Das `arXiv:2611.36043v1` Problems 7.2 and 7.3 (solvable property-$D$ classification and non-semisimple perfect groups)
-- [todo] Package remaining independently audited computational datasets and consider releasing `tools/check_prior_art.py` and `tools/verify_lean.py` as standalone utilities
+- [doing] Investigate dimension-free weak-type $(1,1)$ bound for the centered Euclidean ball Hardy–Littlewood maximal operator (`centered-ball-maximal-dimension-free-endpoint`, Stein–Strömberg 1983 and Spector–Stockdale `arXiv:2609.05377v2`)
+- [todo] Run Cartographer Pass 2 on `frontier-map/` using `frontier-map/cartographer_queue.py` to promote unlinked `mining/prior-work/` obstructions, fast-landed `attention=ours` rows, and missing `implication` edges
+- [todo] Audit recent `TruthMines/` Lean 4 formalizations against Palomar Registry standards to select the next submission candidate after `PALOMAR-2026-12-05-000052`
+- [todo] Audit and clean up stale git worktrees and held experiment branches (`cc-tolerant-radon`, `cc-mcmullen-symmetric`, `cc-triangle-free-five-codes`, and idle older worktrees)
+- [todo] Decide whether to release `tools/check_prior_art.py` and `tools/verify_lean.py` as standalone utilities
