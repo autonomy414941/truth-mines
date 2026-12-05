@@ -191,9 +191,10 @@ entry 2 and one each from entries 5, 7, 9 and 13). The 19 are in `search/eleven-
 `experiments/nonorientable-surface-immersions`) on them for 20 minutes, 21 runs of 2,000,000 steps per split, and no
 run ended with a realization.
 
-No proofs were kept for the UNSAT answers, so those splits are not shown to be unrealizable, and a failed annealing
-run proves nothing. Not searched: splits at adjacent link vertices (which subdivide a triangle of the 10-vertex
-triangulation) and the 11-vertex triangulations of N7 that are not vertex splits of a 10-vertex one.
+These counts and times are those the run reported; besides the 19 SAT splits, nothing of it is kept. No proofs were
+kept for the UNSAT answers, so those splits are not shown to be unrealizable, and a failed annealing run proves
+nothing. Not searched: splits at adjacent link vertices (which subdivide a triangle of the 10-vertex triangulation)
+and the 11-vertex triangulations of N7 that are not vertex splits of a 10-vertex one.
 
 ## Audits
 
@@ -204,9 +205,11 @@ make the claim false or the check unsound:
   and reported a wrong count in Lemma 5 ("ten" fixed triangles for nine), a missing step in the argument that the
   canonical labeling always finds a next vertex, and number parsing that let Python's `int` accept forms such as
   `1_0`. All three are fixed; proof and triangulation lines are now matched against a strict pattern. It also noted
-  that `closed_surfaces_on_graph` assumes its fixed triangles lie on the graph, which holds for K10, and that bytes
-  after the xz stream are ignored; neither changes which clauses are checked.
-- Gemini (gemini-4-neon-medium) read every lemma and function and judged it sound, reporting the same wrong count.
+  that `closed_surfaces_on_graph` assumes its fixed triangles lie on the graph, which holds for K10, and that invalid
+  data after the xz stream is ignored; neither changes which clauses are checked. A second pass judged the fixes
+  sound; Unicode spaces at the end of a line, which it found still accepted, are now rejected.
+- Gemini (gemini-4-neon-medium) went through the five lemmas and the four parts of the code named in the brief and
+  judged it sound, reporting the same wrong count.
 
 ## Files
 

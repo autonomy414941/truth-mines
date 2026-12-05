@@ -204,7 +204,8 @@ class LratTest(unittest.TestCase):
         self.assertIsNotNone(self.run_proof(["4 d 1 -0", "5 1 0 1 2 0", "6 0 5 3 4 0"]))
 
     def test_rejects_numbers_that_python_reads_but_lrat_does_not_allow(self):
-        for bad in ("5 1 0 1_0 2 0", "5 +1 0 1 2 0", "5 1 0 01 2 0", "5 1 0 \uff11 2 0", "0 1 0 1 2 0"):
+        for bad in ("5 1 0 1_0 2 0", "5 +1 0 1 2 0", "5 1 0 01 2 0", "5 1 0 \uff11 2 0", "0 1 0 1 2 0",
+                    "5 1 0 1 2 0\u2003"):
             self.assertIsNotNone(self.run_proof([bad, "6 0 5 3 4 0"]), bad)
 
     def test_rejects_a_deletion_line_with_a_negative_id(self):

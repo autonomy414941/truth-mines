@@ -339,7 +339,7 @@ class LratChecker:
             return None
         if self.refuted:
             return "line after the empty clause"
-        if not PROOF_LINE.fullmatch(line.strip()):
+        if not PROOF_LINE.fullmatch(line.strip(" \t\r\n")):
             return f"malformed line starting {parts[0]}"
         ident = int(parts[0])
         if len(parts) > 1 and parts[1] == "d":
@@ -396,7 +396,7 @@ def read_refutations(path):
             if line.startswith("t "):
                 if triangles is not None:
                     yield triangles, lines
-                if not TRIANGULATION_LINE.fullmatch(line.strip()):
+                if not TRIANGULATION_LINE.fullmatch(line.strip(" \t\r\n")):
                     raise ValueError("a triangulation line must list vertex numbers")
                 numbers = [int(x) for x in line.split()[1:]]
                 if len(numbers) % 3:
