@@ -1,0 +1,1177 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Npos}{\Z_{>0}}
+\newcommand{\vp}{v_p}
+\newcommand{\dor}{\operatorname{dor}}
+\newcommand{\mincol}{\operatorname{minColours}}
+\newcommand{\logCol}{\operatorname{logCol}}
+\newcommand{\prodLogCol}{\operatorname{prodLogCol}}
+
+\title{Three-Variable Rado Boundedness: A Uniform 12-Colour Upper Bound and a 4-Regular Non-Regular Equation}
+
+\author{Toru Tanaka\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $a = (a_0, a_1, a_2) \in \Z^3$ be a triple of integers failing Rado's columns condition, so that no nonempty subset of $\{a_0, a_1, a_2\}$ sums to zero, and let $c(a)$ denote the least number of colours required to colour $\Npos$ without a monochromatic solution to $a_0 x_0 + a_1 x_1 + a_2 x_2 = 0$.
+In 2006, Fox and Kleitman proved that $c(a) \le 24$ for every non-regular triple $a \in \Z^3$, while $x + 2y = 5z$ gave $c(1, 2, -5) \ge 4$, placing the sharp uniform threshold $K_3^{\mathrm{hom}} := \max_a c(a)$ (Ben Green's Open Problem~21) in $[4, 24]$.
+We narrow $K_3^{\mathrm{hom}}$ from both sides to $[5, 12]$ and extend the exhaustive small-coefficient classification of 4-colourable equations.
+
+From above, we prove that $c(a) \le 12$ for every non-Rado triple $a \in \Z^3$, halving the Fox--Kleitman bound.
+The proof combines 3-fold circular strengthenings of the $p$-adic colouring lemmas of Fox and Kleitman (yielding three prime-product inequalities $Q_{\mathrm{sym}}$, $Q_{S_{12}}$, and $Q_{\mathrm{hi23}}$) with two-base product logarithmic 12-colourings ($3 \times 4$ and $4 \times 3$) and single-base logarithmic 12-colourings (including a two-sided $k = 1$ estimate), closing all five sign and size regimes without small-case enumeration.
+We also show that $M = 12$ is the exact degree-balance barrier for linear prime-by-prime inequalities deduced from these 3-fold circular $p$-adic lemmas alone ($12/9 + 9/6 = 17/6 < 3$ at $M = 12$, whereas $12/8 + 8/5 = 31/10 > 3$ at $M = 11$).
+
+From below, we prove that the non-regular equation $3x + 6y = 11z$ is 4-regular with exact 4-colour Rado number $R_4(3x + 6y = 11z) = 2662$, answering the open question noted by Chang, De Loera, and Wesley (2022) of whether any non-regular homogeneous three-variable linear equation is 4-regular.
+The upper bound $R_4(3x + 6y = 11z) \le 2662$ is established by a 4,243-leaf cube-and-conquer SAT computation whose split tree is verified by an independent C unit-propagation checker and whose 4,243 leaves each carry an LRAT proof verified by \texttt{lrat-check}; the lower bound $R_4(3x + 6y = 11z) \ge 2662$ is witnessed by an explicit 31-class 11-adic 4-colouring of $\{1, \dots, 2661\}$.
+A 5-colouring of $\Npos$ by 11-adic unit residues up to sign yields $c(3, 6, -11) = 5$.
+
+Finally, we prove that $c(a) \le 4$ for every non-Rado triple with $0 < |a_i| \le 8$ (187 normalized equations, extending Chang, De Loera, and Wesley's range $1 \le a, b, c \le 5$), and report Python-checked 4-colouring certificates covering 3,153 of the 3,181 normalized non-regular equations with $1 \le a \le b \le 20$ and $1 \le c \le 20$, leaving $7x + 8y = 9z$ as the sole undecided equation with coefficients at most $10$.
+The upper bound $c(a) \le 12$, the small-coefficient bound $c(a) \le 4$ for $|a_i| \le 8$, and the upper bound $c(3, 6, -11) \le 5$ are formally verified in Lean~4 (\texttt{v4.35.0}) using only standard axioms; the SAT/LRAT proof of $R_4(3x + 6y = 11z) \le 2662$ and the 4-colourings for coefficients in $[9, 20]$ are checked outside Lean.
+\end{abstract}
+
+\noindent\textbf{MSC2020:} 05D10 (primary); 11B75, 11D04, 68V15, 68V20.\\
+\textbf{Keywords:} Ramsey theory; Rado's boundedness conjecture; partition regularity; Rado numbers; $p$-adic colourings; SAT solving; Lean~4 formalization.
+
+\section{Introduction and main results}
+\label{sec:intro}
+
+A homogeneous linear equation
+\begin{equation}
+\label{eq:hom}
+a_0 x_0 + a_1 x_1 + \dots + a_{k-1} x_{k-1} = 0
+\end{equation}
+with nonzero integer coefficients is \emph{$r$-regular} if every $r$-colouring of the positive integers $\Npos$ contains a monochromatic solution $(x_0, \dots, x_{k-1}) \in \Npos^k$ (the variables need not be distinct), and \emph{partition regular} (or simply \emph{regular}) if it is $r$-regular for every positive integer $r$.
+By Rado's theorem~\cite{rado1933}, equation~\eqref{eq:hom} is regular if and only if its coefficients satisfy \emph{Rado's condition}: there exists a nonempty subset $I \subseteq \{0, \dots, k-1\}$ with $\sum_{i \in I} a_i = 0$.
+When Rado's condition fails, the \emph{degree of regularity} $\dor(a)$ is the largest $r \ge 0$ for which~\eqref{eq:hom} is $r$-regular, and the minimum avoiding colour count is
+\begin{align*}
+c(a) := \mincol(a) &:= \min\Bigl\{r \in \Npos : \exists\, \chi : \Npos \to \{0, \dots, r-1\} \\
+&\qquad\qquad\qquad \text{avoiding monochromatic solutions of~\eqref{eq:hom}}\Bigr\} = \dor(a) + 1.
+\end{align*}
+For any $r \ge 1$, the \emph{$r$-colour Rado number} $R_r(a)$ is the least $N \in \Npos$ such that every $r$-colouring of $\{1, \dots, N\}$ contains a monochromatic solution of~\eqref{eq:hom}, or $\infty$ if no such $N$ exists.
+By compactness, equation~\eqref{eq:hom} is $r$-regular if and only if $R_r(a) < \infty$.
+
+Rado's boundedness conjecture~\cite{rado1933,rado1943} asserts that for every $k \ge 1$ there exists a finite bound $B(k)$ such that every non-regular $k$-variable homogeneous linear equation satisfies $c(a) \le B(k)$.
+The cases $k = 1$ and $k = 2$ are elementary ($B(1) = 1$, $B(2) = 2$), whereas the conjecture remains open for every $k \ge 4$.
+In the first nontrivial case $k = 3$, Fox and Kleitman~\cite[Theorem~2]{foxkleitman2006} proved that every non-regular homogeneous three-variable linear equation satisfies $c(a) \le 24$, and deduced that the general three-variable threshold $k(1, 3)$ allowing inhomogeneous equations satisfies $k(1, 3) \le 36$~\cite[Theorem~3(1)]{foxkleitman2006}.
+From below, $x + 2y = 5z$ is 3-regular~\cite[Problem~E14]{guy1994} (cited in~\cite[Section~1]{foxkleitman2006}), giving $c(1, 2, -5) \ge 4$.
+Ben Green highlighted the problem of determining the sharp homogeneous three-variable threshold
+\[
+K_3^{\mathrm{hom}} := \max\bigl\{c(a) : a \in \Z^3,\ \text{$a$ fails Rado's condition}\bigr\}
+\]
+as Open Problem~21~\cite{green2024}.
+Prior to December 2026, the known interval was $4 \le K_3^{\mathrm{hom}} \le 24$.
+In a systematic SAT and combinatorial study, Chang, De Loera, and Wesley~\cite{changdeloerawesley2022issac,changdeloerawesley2022arxiv} determined $\dor(ax + by = cz)$ for all $1 \le a, b, c \le 5$, showing that none of these non-regular equations is 4-regular, and remarked that no non-regular homogeneous linear equation in three variables was known to be 4-regular~\cite[Section~1]{changdeloerawesley2022arxiv}.
+
+In this paper we unite three results that narrow $K_3^{\mathrm{hom}}$ from both sides to $[5, 12]$ and extend the small-coefficient boundary of 4-colourability.
+
+\begin{theorem}[Uniform 12-colour upper bound]
+\label{thm:upper12}
+Every triple $a = (a_0, a_1, a_2) \in \Z^3$ failing Rado's condition admits a $12$-colouring of $\Npos$ without a monochromatic solution to $a_0 x_0 + a_1 x_1 + a_2 x_2 = 0$.
+In particular, $c(a) \le 12$.
+\end{theorem}
+
+\begin{theorem}[First 4-regular non-regular three-variable equation]
+\label{thm:3611}
+The non-regular equation $3x + 6y = 11z$ is $4$-regular with exact $4$-colour Rado number
+\[
+R_4(3x + 6y = 11z) = 2662.
+\]
+Moreover, $\Npos$ admits a $5$-colouring without a monochromatic solution of $3x + 6y = 11z$, so
+\[
+c(3, 6, -11) = 5 \qquad \text{and} \qquad \dor(3x + 6y = 11z) = 4.
+\]
+\end{theorem}
+
+\begin{corollary}
+\label{cor:range}
+The sharp homogeneous three-variable Rado threshold satisfies $5 \le K_3^{\mathrm{hom}} \le 12$.
+\end{corollary}
+
+Note that Fox and Kleitman's general three-variable bound $k(1, 3) \le 36$~\cite[Theorem~3(1)]{foxkleitman2006} for equations including an inhomogeneous constant term is not affected by Theorem~\ref{thm:upper12}; Theorem~\ref{thm:3611} raises its lower end to $k(1, 3) \ge 5$ as well.
+
+\begin{theorem}[Small-coefficient 4-colourability]
+\label{thm:small}
+\begin{enumerate}
+\item[\textup{(a)}] Every triple $a = (a_0, a_1, a_2) \in \Z^3$ failing Rado's condition with $0 < |a_i| \le 8$ for $i \in \{0, 1, 2\}$ satisfies $c(a) \le 4$.
+In particular, no non-regular homogeneous three-variable equation with coefficients of absolute value at most $8$ is $4$-regular.
+\item[\textup{(b)}] Among the $3{,}181$ normalized non-regular equations $ax + by = cz$ with $1 \le a \le b \le 20$, $1 \le c \le 20$, and $\gcd(a, b, c) = 1$, explicit $p$-adic or logarithmic $4$-colourings establish $c(a, b, -c) \le 4$ for $3{,}153$ equations.
+In particular, for $\max(a, b, c) \le 10$ ($373$ equations), every non-regular equation except possibly $7x + 8y = 9z$ satisfies $c(a, b, -c) \le 4$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Priority, concurrent work, and verification boundary}
+\label{sec:priority}
+
+The results in this paper were first archived as two companion software releases on Zenodo and GitHub before being unified here.
+On December~1, 2026, we released a standalone Lean~4 formalization of Theorem~\ref{thm:upper12} and Theorem~\ref{thm:small}(a) (version~\texttt{v2.0.0}, superseding an earlier 16-colour release \texttt{v1.0.0} from the same day)~\cite{tanaka2026bound}.
+On December~2, 2026, we released the SAT/LRAT proof, 4-colouring of $\{1, \dots, 2661\}$, Lean~4 5-colouring upper bound for Theorem~\ref{thm:3611}, and the 3,153-equation certificate archive for Theorem~\ref{thm:small}(b)~\cite{tanaka2026threesixeleven}.
+
+Two independent contemporaneous works also established the uniform 12-colour upper bound $c(a) \le 12$ in Lean~4.
+On December~2, 2026, Sai Smaran S~B posted a Hexagon preprint~\cite{saisb2026} (\texttt{2612.00228v1}), independently proving $c(a) \le 12$ for all non-regular three-variable homogeneous equations in Lean~4, and additionally establishing the sharper bound $c(a, b, -c) \le 9$ when the normalized positive coefficients $a, b, c$ are pairwise coprime.
+On December~4, 2026, Chris Wiseman registered an independent Lean~4 formalization of $c(a) \le 12$ against the \texttt{FormalConjectures} specification of Ben Green's Open Problem~21 in the Palomar Registry (\texttt{PALOMAR-2026-12-04-000031})~\cite{wiseman2026}.
+We also note that the related modular prime-power conjecture of Fox and Kleitman~\cite[Conjecture~5]{foxkleitman2006} and Mili\'cevi\'c's 2-adic variant were recently refuted at $k = 3$ by independent works of Wiseman~\cite{wiseman2026milicevic} and Wu and Peng~\cite{wupeng2026}; those modular statements are distinct from the integer threshold $K_3^{\mathrm{hom}}$ studied here.
+
+Because our results combine purely formal kernel-checked proofs with SAT/LRAT and Python-checked certificates, Table~\ref{tab:trust} records the exact verification boundary for every claim in this paper.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Verification boundary across the theorems of this paper. Lean~4 proofs use toolchain \texttt{v4.35.0} with Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, and only the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.}
+\label{tab:trust}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result & Verification method & Trusted components \\
+\midrule
+Theorem~\ref{thm:upper12} ($c(a) \le 12$) & Pen-and-paper + Lean~4 & Lean~4 kernel (3 std.\ axioms) \\
+Theorem~\ref{thm:3611}, $c(3, 6, -11) \le 5$ & Pen-and-paper + Lean~4 & Lean~4 kernel (3 std.\ axioms) \\
+Theorem~\ref{thm:3611}, $R_4 \ge 2662$ & 31-class table + Python scan & \texttt{check\_colouring.py} (643,721 triples) \\
+Theorem~\ref{thm:3611}, $R_4 \le 2662$ & Cube-and-conquer + LRAT & \texttt{cnf.py}/\texttt{cnf2.py}, \texttt{treecheck.c}, \texttt{lrat-check} \\
+Theorem~\ref{thm:small}(a) ($|a_i| \le 8$) & Lean~4 (\texttt{decide +kernel}) & Lean~4 kernel (3 std.\ axioms) \\
+Theorem~\ref{thm:small}(b) ($9 \le \max \le 20$) & Independent Python checkers & \texttt{verify\_padic.py}, \texttt{verify\_log.py} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Organization}
+
+Section~\ref{sec:padic} proves the 3-fold circular $p$-adic colouring lemmas, aggregates them at $M = 12$ into the three prime-product inequalities $Q_{\mathrm{sym}}$, $Q_{S_{12}}$, and $Q_{\mathrm{hi23}}$, and proves the degree-balance cutoff at $M = 12$.
+Section~\ref{sec:arch} develops the two-base product and single-base logarithmic 12-colouring lemmas.
+Section~\ref{sec:mainproof} combines Sections~\ref{sec:padic} and~\ref{sec:arch} across all five sign and size configurations to prove Theorem~\ref{thm:upper12}.
+Section~\ref{sec:3611} proves Theorem~\ref{thm:3611}, giving the 5-colouring, the complete 31-class 4-colouring of $\{1, \dots, 2661\}$, and the cube-and-conquer SAT/LRAT proof of $R_4(3x + 6y = 11z) \le 2662$.
+Section~\ref{sec:small} proves Theorem~\ref{thm:small} and summarizes the 27 remaining undecided equations with coefficients at most $20$.
+Section~\ref{sec:repro} documents artifacts, checksums, and reproduction commands; Section~\ref{sec:open} lists open problems; and Section~\ref{sec:ai} gives the AI assistance disclosure.
+
+\section{Three-fold circular \texorpdfstring{$p$}{p}-adic colourings and prime-product inequalities}
+\label{sec:padic}
+
+For a prime $p$ and a nonzero integer $m$, let $\vp(m) \in \N$ denote the $p$-adic valuation of $m$, and for $n \in \Npos$ write $n = p^{\vp(n)} u_p(n)$ with $p \nmid u_p(n)$.
+Throughout this paper we write $\mathrm{AvoidsThree}(a_1, a_2, a_3; r)$ to mean that there exists $\chi : \Npos \to \{0, \dots, r-1\}$ with no monochromatic positive solution to $a_1 x + a_2 y + a_3 z = 0$.
+This predicate is invariant under negating all coefficients, scaling all coefficients by a nonzero integer, and permuting $(a_1, a_2, a_3)$, and it is monotone in $r$.
+
+We begin with two standard combinatorial colouring primitives used inside the $p$-adic constructions (formalized in \texttt{PadicColoring.lean}).
+
+\begin{lemma}[Cayley 3-colouring]
+\label{lem:cayley}
+Let $G$ be a finite group and let $g \in G$ satisfy $g \ne 1$.
+Then there exists $C_1 : G \to \{0, 1, 2\}$ such that $C_1(gu) \ne C_1(u)$ for every $u \in G$.
+\end{lemma}
+
+\begin{proof}
+Let $d = \operatorname{ord}(g) \ge 2$.
+Partition $G$ into right cosets of the cyclic subgroup $\langle g \rangle$, and choose one representative $r_O$ in each coset $O$.
+Every $u \in O$ has a unique representation $u = g^j r_O$ with $0 \le j < d$.
+Set $C_1(g^j r_O) := 2$ if $j = d - 1$ and $d$ is odd, and $C_1(g^j r_O) := j \bmod 2$ otherwise.
+Multiplication by $g$ maps $j \mapsto (j + 1) \bmod d$, which always changes $C_1$.
+\end{proof}
+
+\begin{lemma}[Distinct valuations, Fox--Kleitman Lemma~4]
+\label{lem:distinct-vp}
+Let $p$ be a prime and let $a, b, c \in \Z \setminus \{0\}$ satisfy $0 = \vp(a) < \vp(b) < \vp(c)$.
+Then $\mathrm{AvoidsThree}(a, b, c; 4)$ holds.
+\end{lemma}
+
+\begin{proof}
+Set $d_1 = \vp(b)$, $d_2 = \vp(c)$, and $d_3 = \vp(c) - \vp(b)$, all positive.
+Colour $\N$ greedily in increasing order with four colours $C' : \N \to \{0, 1, 2, 3\}$ so that $C'(n) \notin \{C'(n - d_i) : i \in \{1, 2, 3\},\ n \ge d_i\}$ for every $n \in \N$.
+Define $\chi(n) := C'(\vp(n))$.
+If $ax + by + cz = 0$ is a monochromatic positive solution, then the three valuations $\vp(ax) = \vp(x)$, $\vp(by) = \vp(b) + \vp(y)$, and $\vp(cz) = \vp(c) + \vp(z)$ must be pairwise distinct, because any equality forces two of $\vp(x), \vp(y), \vp(z)$ to differ by $d_1$, $d_2$, or $d_3$.
+Hence the minimum valuation among $ax, by, cz$ is uniquely attained, contradicting $ax + by + cz = 0$.
+\end{proof}
+
+Our improvement over the $p$-adic bounds of~\cite[Lemmas~5 and~6]{foxkleitman2006} replaces a product colouring on $\N \times \{0, 1, 2\}$ by an additive shift on $\Z / M\Z$, saving a factor of $3$ in the valuation window.
+
+\begin{lemma}[Circular 3-fold modular gap]
+\label{lem:circgap}
+Let $A, B, M, v_1, v_2, c_1, c_2 \in \N$ satisfy $A > 0$, $M \ge 6$, $3B \le (M - 3)A$, $v_1 + A \le v_2 \le v_1 + B$, and $c_1, c_2 \in \{0, 1, 2\}$.
+Then
+\[
+\left(\left\lfloor \frac{3 v_1}{A} \right\rfloor + c_1\right) \not\equiv \left(\left\lfloor \frac{3 v_2}{A} \right\rfloor + c_2\right) \pmod M.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $q_i := \lfloor 3 v_i / A \rfloor$ for $i = 1, 2$.
+From $q_1 A \le 3 v_1$ and $v_2 \ge v_1 + A$ we get $(q_1 + 3)A \le 3 v_2$, so $q_2 \ge q_1 + 3$.
+From $3 v_1 < (q_1 + 1)A$ and $3 v_2 \le 3 v_1 + 3B \le 3 v_1 + (M - 3)A$ we get $3 v_2 < (q_1 + M - 2)A$, so $q_2 \le q_1 + M - 3$.
+Since $0 \le c_1, c_2 \le 2$, the integer $\Delta := (q_2 + c_2) - (q_1 + c_1)$ satisfies
+\[
+1 = 3 - 2 \le \Delta \le (M - 3) + 2 = M - 1,
+\]
+so $M \nmid \Delta$.
+\end{proof}
+
+\begin{proposition}[3-fold circular Lemma~5]
+\label{prop:two-eq-vp}
+Let $p$ be a prime, $M \ge 6$, and $a, b, c \in \Z \setminus \{0\}$ with $a + b \ne 0$.
+Suppose $0 = \vp(c) < d := \vp(a) = \vp(b)$ and
+\[
+3\,\vp(a + b) \le (M - 3)\,d.
+\]
+Then $\mathrm{AvoidsThree}(a, b, c; M)$ holds.
+\end{proposition}
+
+\begin{proof}
+Set $e := \vp(a + b) - d \ge 0$, $a_0 := a / p^d$, $b_0 := b / p^d$, and $Q := p^{e+1}$.
+Then $p \nmid a_0$, $p \nmid b_0$, and $\vp(a_0 + b_0) = e$, so in the unit group $(\Z/Q\Z)^\times$ the element $g := -a_0 b_0^{-1}$ satisfies $g \ne 1$ (otherwise $p^{e+1} \mid a_0 + b_0$).
+By Lemma~\ref{lem:cayley}, there exists $C_1 : (\Z/Q\Z)^\times \to \{0, 1, 2\}$ with $C_1(gu) \ne C_1(u)$ for all $u$.
+Define $\chi : \Npos \to \{0, \dots, M - 1\}$ by
+\[
+\chi(n) := \left(\left\lfloor \frac{3\,\vp(n)}{d} \right\rfloor + C_1\bigl(u_p(n) \bmod Q\bigr)\right) \bmod M.
+\]
+Suppose $ax + by + cz = 0$ with $x, y, z \in \Npos$ all of the same colour, and write $v_x = \vp(x)$, $v_y = \vp(y)$, $v_z = \vp(z)$.
+Then $\vp(ax) = d + v_x$, $\vp(by) = d + v_y$, and $\vp(cz) = v_z = \vp(ax + by)$.
+\begin{itemize}
+\item If $v_x < v_y$, then $v_z = d + v_x$, so $v_x + d \le v_z \le v_x + \vp(a + b)$, and Lemma~\ref{lem:circgap} with $A = d$ and $B = \vp(a + b)$ gives $\chi(x) \ne \chi(z)$.
+\item Symmetrically, if $v_y < v_x$, then $v_z = d + v_y$ and Lemma~\ref{lem:circgap} gives $\chi(y) \ne \chi(z)$.
+\item If $v_x = v_y$, then $v_z \ge d + v_x$.
+If $v_z \le v_x + \vp(a + b)$, then Lemma~\ref{lem:circgap} again gives $\chi(x) \ne \chi(z)$.
+Otherwise $v_z \ge v_x + \vp(a + b) + 1 = d + v_x + e + 1$, so $p^{e+1} \mid (a_0 u_p(x) + b_0 u_p(y))$.
+Thus $u_p(y) \equiv g\, u_p(x) \pmod Q$, whence $C_1(u_p(y)) \ne C_1(u_p(x))$.
+Because $v_x = v_y$ and $M \ge 3$, adding the same quotient $\lfloor 3 v_x / d \rfloor$ modulo $M$ preserves inequality, giving $\chi(x) \ne \chi(y)$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[3-fold circular Lemma~6]
+\label{prop:one-pos-vp}
+Let $p$ be a prime, $M \ge 6$, and $a, b, c \in \Z \setminus \{0\}$ with $a + b \ne 0$.
+Suppose $0 = \vp(a) = \vp(b) < C := \vp(c)$ and
+\[
+(M - 3)\,\vp(a + b) \le (M - 6)\,C.
+\]
+Then $\mathrm{AvoidsThree}(a, b, c; M)$ holds.
+\end{proposition}
+
+\begin{proof}
+Write $e := \vp(a + b)$.
+Since $C > 0$ and $(M - 3)e \le (M - 6)C < (M - 3)C$, we have $e < C$.
+Set $A := C - e > 0$ and $Q := p^{e+1}$.
+Then
+\[
+3C = (M - 3)C - (M - 6)C \le (M - 3)C - (M - 3)e = (M - 3)A.
+\]
+As in Proposition~\ref{prop:two-eq-vp}, $g := -a b^{-1} \in (\Z/Q\Z)^\times$ satisfies $g \ne 1$, so Lemma~\ref{lem:cayley} gives $C_1 : (\Z/Q\Z)^\times \to \{0, 1, 2\}$ with $C_1(gu) \ne C_1(u)$.
+Define
+\[
+\chi(n) := \left(\left\lfloor \frac{3\,\vp(n)}{A} \right\rfloor + C_1\bigl(u_p(n) \bmod Q\bigr)\right) \bmod M.
+\]
+Let $ax + by + cz = 0$ be a monochromatic positive solution with $v_x = \vp(x)$, $v_y = \vp(y)$, $v_z = \vp(z)$.
+Then $\vp(ax) = v_x$, $\vp(by) = v_y$, and $\vp(ax + by) = \vp(cz) = C + v_z$.
+\begin{itemize}
+\item If $v_x < v_y$, then $v_x = C + v_z$, so $v_z + A \le v_x \le v_z + C$, and Lemma~\ref{lem:circgap} with $(A, B) = (A, C)$ gives $\chi(z) \ne \chi(x)$.
+\item Symmetrically, if $v_y < v_x$, then $v_y = C + v_z$ and Lemma~\ref{lem:circgap} gives $\chi(z) \ne \chi(y)$.
+\item If $v_x = v_y$, then $v_x \le C + v_z$.
+If $v_z + A \le v_x$, then Lemma~\ref{lem:circgap} gives $\chi(z) \ne \chi(x)$.
+Otherwise $v_x < v_z + A = v_z + C - e$, so $C + v_z \ge v_x + e + 1$.
+Dividing $ax + by = -cz$ by $p^{v_x}$ shows $p^{e+1} \mid (a u_p(x) + b u_p(y))$, hence $u_p(y) \equiv g\, u_p(x) \pmod Q$, whence $C_1(u_p(y)) \ne C_1(u_p(x))$ and therefore $\chi(x) \ne \chi(y)$. \qedhere
+\end{itemize}
+\end{proof}
+
+We now specialize to $M = 12$ and aggregate across all primes (\texttt{three\_\allowbreak inequalities\_\allowbreak of\_\allowbreak not\_\allowbreak avoids\_\allowbreak twelve} in \texttt{PadicColoring.lean}).
+
+\begin{proposition}[Three $M = 12$ prime-product inequalities]
+\label{prop:three-ineq}
+Let $(a_1, a_2, a_3) \in \Z^3$ fail Rado's condition, satisfy $\gcd(|a_1|, |a_2|, |a_3|) = 1$, and satisfy $\neg\mathrm{AvoidsThree}(a_1, a_2, a_3; 12)$.
+Write $A_i = |a_i|$, $S_{ij} = |a_i + a_j|$, and $S_{123} = |a_1 + a_2 + a_3|$.
+Then
+\begin{align}
+A_1^6 A_2^6 A_3^6 &\le S_{12}^4 S_{13}^4 S_{23}^4 S_{123}^5, \tag{$Q_{\mathrm{sym}}$}\label{eq:Qsym}\\
+A_1^{14} A_2^{14} A_3^{16} &\le S_{12}^{13} S_{13}^{10} S_{23}^{10} S_{123}^{11}, \tag{$Q_{S_{12}}$}\label{eq:QS12}\\
+A_1^9 A_2^{12} A_3^{12} &\le S_{12}^7 S_{13}^7 S_{23}^8 S_{123}^{11}. \tag{$Q_{\mathrm{hi23}}$}\label{eq:Qhi23}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Since all seven integers $A_i, S_{ij}, S_{123}$ are positive, it suffices to prove that the $p$-adic valuation of each left-hand side does not exceed that of the corresponding right-hand side for every prime $p$.
+Fix a prime $p$ and write $e_i = \vp(a_i)$, $s_{ij} = \vp(a_i + a_j)$, and $s_{123} = \vp(a_1 + a_2 + a_3)$.
+Because $\gcd(A_1, A_2, A_3) = 1$, at least one $e_i$ is zero.
+If $e_1 = e_2 = e_3 = 0$, all three inequalities hold trivially.
+By Lemma~\ref{lem:distinct-vp} (and monotonicity from $4$ to $12$ colours), the three valuations cannot be pairwise distinct.
+Therefore every prime dividing $A_1 A_2 A_3$ falls into one of six active patterns:
+\begin{itemize}
+\item \emph{Two equal positive valuations} ($e_i = e_j = d > 0$, $e_k = 0$): failure of Proposition~\ref{prop:two-eq-vp} at $M = 12$ forces $3 s_{ij} > 9 d$, i.e., $s_{ij} > 3d$ (in particular $s_{ij} \ge 3d$).
+\item \emph{One positive valuation} ($e_i = e_j = 0$, $e_k = C > 0$): failure of Proposition~\ref{prop:one-pos-vp} at $M = 12$ forces $9 s_{ij} > 6 C$, i.e., $3 s_{ij} > 2 C$.
+Moreover, $s_{123} = \vp((a_i + a_j) + a_k) \ge \min(s_{ij}, C)$, so $3 s_{123} \ge 2 C$ in both cases $s_{ij} \le C$ and $s_{ij} > C$.
+\end{itemize}
+Table~\ref{tab:padic-patterns} verifies the linear valuation inequality in all six patterns for~\eqref{eq:Qsym}, \eqref{eq:QS12}, and~\eqref{eq:Qhi23}.
+Multiplying over all primes yields divisibility, and hence the claimed inequalities.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Prime-by-prime verification of~\eqref{eq:Qsym}, \eqref{eq:QS12}, and~\eqref{eq:Qhi23} at $M = 12$. Each entry shows the coefficient of $d$ (in the two-equal-valuation rows, using $s_{ij} \ge 3d$) or of $C/3$ (in the one-positive-valuation rows, using $3 s_{ij} \ge 2C$ and $3 s_{123} \ge 2C$) on the LHS and RHS.}
+\label{tab:padic-patterns}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Valuation pattern & \eqref{eq:Qsym}: LHS $\le$ RHS & \eqref{eq:QS12}: LHS $\le$ RHS & \eqref{eq:Qhi23}: LHS $\le$ RHS \\
+\midrule
+$(d, d, 0)$: $s_{12} \ge 3d$ & $12d \le 12d$ & $28d \le 39d$ & $21d \le 21d$ \\
+$(d, 0, d)$: $s_{13} \ge 3d$ & $12d \le 12d$ & $30d \le 30d$ & $21d \le 21d$ \\
+$(0, d, d)$: $s_{23} \ge 3d$ & $12d \le 12d$ & $30d \le 30d$ & $24d \le 24d$ \\
+$(0, 0, C)$: $3s_{12}, 3s_{123} \ge 2C$ & $18 \le 18$ & $48 \le 48$ & $36 \le 36$ \\
+$(0, C, 0)$: $3s_{13}, 3s_{123} \ge 2C$ & $18 \le 18$ & $42 \le 42$ & $36 \le 36$ \\
+$(C, 0, 0)$: $3s_{23}, 3s_{123} \ge 2C$ & $18 \le 18$ & $42 \le 42$ & $27 \le 38$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Exact degree-balance barrier at $M = 12$]
+\label{rem:cutoff}
+Observe that~\eqref{eq:Qsym} is \emph{super-homogeneous}: $\deg(\mathrm{LHS}) = 18 > 17 = \deg(\mathrm{RHS})$.
+This phenomenon stops abruptly at $M = 12$.
+Consider any prime-product inequality
+\[
+A_1^{\alpha_1} A_2^{\alpha_2} A_3^{\alpha_3} \le S_{12}^{\beta_{12}} S_{13}^{\beta_{13}} S_{23}^{\beta_{23}} S_{123}^\gamma
+\]
+with nonnegative exponents $\alpha_i, \beta_{ij}, \gamma \ge 0$ and $L := \alpha_1 + \alpha_2 + \alpha_3 > 0$, deduced prime-by-prime from the asymptotic large-valuation failure of Propositions~\ref{prop:two-eq-vp} and~\ref{prop:one-pos-vp} at palette size $M \ge 7$.
+At the three two-equal-valuation patterns, letting $d \to \infty$ with $s_{ij} = \lfloor (M - 3)d / 3 \rfloor + 1$ and all other subset-sum valuations zero forces
+\[
+\frac{M - 3}{3}\,\beta_{ij} \ge \alpha_i + \alpha_j \qquad (1 \le i < j \le 3),
+\]
+and summing over the three pairs gives
+\[
+\beta_{12} + \beta_{13} + \beta_{23} \ge \frac{6}{M - 3}\,L.
+\]
+At the three one-positive-valuation patterns, letting $C \to \infty$ with $s_{ij} = s_{123} = \lfloor (M - 6)C / (M - 3) \rfloor + 1$ and the other two pair valuations zero forces
+\[
+\frac{M - 6}{M - 3}\,(\beta_{ij} + \gamma) \ge \alpha_k \qquad (\{i, j, k\} = \{1, 2, 3\}),
+\]
+and summing over $k = 1, 2, 3$ gives
+\[
+(\beta_{12} + \beta_{13} + \beta_{23}) + 3\gamma \ge \frac{M - 3}{M - 6}\,L.
+\]
+Adding twice the first sum to the second sum yields
+\[
+3\,R = 3(\beta_{12} + \beta_{13} + \beta_{23} + \gamma) \ge \left(\frac{12}{M - 3} + \frac{M - 3}{M - 6}\right) L,
+\]
+where $R := \beta_{12} + \beta_{13} + \beta_{23} + \gamma = \deg(\mathrm{RHS})$.
+At $M = 12$ we have $\frac{12}{9} + \frac{9}{6} = \frac{17}{6} < 3$, matching the ratio $17/18$ achieved by~\eqref{eq:Qsym}.
+At $M = 11$ we have $\frac{12}{8} + \frac{8}{5} = \frac{31}{10} > 3$, forcing $\deg(\mathrm{RHS}) > \deg(\mathrm{LHS})$.
+Consequently, no homogeneous or super-homogeneous prime-product inequality can be obtained prime-by-prime from Propositions~\ref{prop:two-eq-vp} and~\ref{prop:one-pos-vp} at $M = 11$.
+\end{remark}
+
+\section{Two-base product and logarithmic 12-colourings}
+\label{sec:arch}
+
+For a real base $R > 1$ and an integer $M \ge 1$, define the logarithmic bucket $b_R(n) := \lfloor \log_R n \rfloor \in \Z$ and the $M$-colouring
+\[
+\logCol_M(R)(n) := b_R(n) \bmod M \in \{0, \dots, M - 1\} \qquad (n \in \Npos).
+\]
+For $M_1, M_2 \ge 1$ and bases $R_1, R_2 > 1$, define the two-base product $(M_1 M_2)$-colouring
+\[
+\prodLogCol_{M_1, M_2}(R_1, R_2)(n) := \bigl(\logCol_{M_1}(R_1)(n),\; \logCol_{M_2}(R_2)(n)\bigr).
+\]
+For every $n \in \Npos$ we have $R^{b_R(n)} \le n < R^{b_R(n)+1}$.
+Hence, if $b_R(x) - b_R(y) \le t$ then $x < R^{t+1} y$, and if $b_R(x) - b_R(y) \ge t$ then $x > R^{t-1} y$.
+When $\logCol_M(R)(x) = \logCol_M(R)(y)$, the difference $b_R(x) - b_R(y)$ is a multiple of $M$, which immediately gives the two gap-amplification implications (\texttt{step\_ratio\_lt}, \texttt{step\_ratio\_gt} in \texttt{ArchimedeanColoring.lean}):
+\begin{equation}
+\label{eq:log-steps}
+x < R^{M-1} y \implies x < R y, \qquad\text{and}\qquad x > R y \implies x > R^{M-1} y.
+\end{equation}
+
+The following engine captures all six two-base product colourings at $M_1 M_2 = 12$.
+
+\begin{lemma}[Two-base product engine]
+\label{lem:prod-engine}
+Let $c_1, c_2, c_3 \in \Npos$, let $M_1 M_2 = 12$ with $M_1, M_2 \ge 2$, and set $B := c_3 / c_1$ and $A := c_3 / c_2$.
+Suppose there exist $R_1, R_2 > 1$ and $\delta \in \R$ such that:
+\begin{enumerate}
+\item[\textup{(i)}] for all $x_2, x_3 \in \Npos$ with $\logCol_{M_1}(R_1)(x_2) = \logCol_{M_1}(R_1)(x_3)$ and $x_2 < A x_3$, one has $x_2 / A < \delta x_3$;
+\item[\textup{(ii)}] no $x_1, x_3 \in \Npos$ with $\logCol_{M_2}(R_2)(x_1) = \logCol_{M_2}(R_2)(x_3)$ satisfies $B(1 - \delta) x_3 < x_1 < B x_3$.
+\end{enumerate}
+Then $\mathrm{AvoidsThree}(c_1, c_2, -c_3; 12)$ holds via $\prodLogCol_{M_1, M_2}(R_1, R_2)$.
+\end{lemma}
+
+\begin{proof}
+Suppose $c_1 x_1 + c_2 x_2 = c_3 x_3$ is monochromatic under $\prodLogCol_{M_1, M_2}(R_1, R_2)$.
+Dividing by $c_3$ gives $x_3 = x_1 / B + x_2 / A$, so $x_2 < A x_3$ and $x_1 < B x_3$.
+By~(i), $x_2 / A < \delta x_3$, whence $x_1 / B = x_3 - x_2 / A > (1 - \delta) x_3$, contradicting~(ii).
+\end{proof}
+
+By~\eqref{eq:log-steps}, hypothesis~(i) of Lemma~\ref{lem:prod-engine} holds with:
+\begin{itemize}
+\item $R_1 = A^{-1}$ and $\delta = A^{M_1 - 2}$ whenever $0 < A < 1$ (since $x_3 > A^{-1} x_2 \implies x_3 > A^{-(M_1 - 1)} x_2$);
+\item $M_1 = 3$, $R_1 = \sqrt{A}$, and $\delta = A^{-1/2}$ whenever $A > 1$ (since $x_2 < (\sqrt{A})^2 x_3 \implies x_2 < \sqrt{A}\,x_3$).
+\end{itemize}
+Similarly, hypothesis~(ii) forbidding $L x_3 < x_1 < U x_3$ holds with:
+\begin{itemize}
+\item $R_2 = L$ whenever $1 < L$ and $U \le L^{M_2 - 1}$;
+\item $R_2 = U^{-1}$ whenever $0 < U < 1$ and $U^{M_2 - 1} \le L$.
+\end{itemize}
+
+Applying Lemma~\ref{lem:prod-engine} with these four choices and $(M_1, M_2) \in \{(3, 4), (4, 3)\}$ yields six closed-form 12-colourings directly (\texttt{ArchimedeanColoring.lean}).
+
+\begin{proposition}[Six two-base product 12-colourings]
+\label{prop:prod6}
+Let $a_1, a_2, a_3 \in \Npos$.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{One positive, two negative ($a_1 x_1 = a_2 x_2 + a_3 x_3$, $a_1 < a_2$, $a_1 < a_3$).}
+Set $B = a_1 / a_2 < 1$ and $A = a_1 / a_3 < 1$.
+Then $\mathrm{AvoidsThree}(a_1, -a_2, -a_3; 12)$ holds whenever either
+\begin{align*}
+a_1^2 a_3 + a_1 a_2^2 &\le a_2^2 a_3 \quad\text{(i.e.\ $B^2 + A \le 1$, via $3 \times 4$ with $B^3 \le B^2 \le 1 - A$)}, \quad \text{or}\\
+a_1 a_3^2 + a_1^2 a_2 &\le a_2 a_3^2 \quad\text{(i.e.\ $B + A^2 \le 1$, via $4 \times 3$ with $B^2 \le B \le 1 - A^2$)}.
+\end{align*}
+\item[\textup{(b)}] \emph{Two positive, one negative ($a_1 x_1 + a_2 x_2 = c x_3$, $a_1, a_2 < c$).}
+Then $\mathrm{AvoidsThree}(a_1, a_2, -c; 12)$ holds whenever
+\begin{equation}
+\label{eq:prod34-twopos}
+\left(\frac{c}{a_1}\right)^2 \left(1 - \left(\frac{c}{a_2}\right)^{-1/2}\right)^3 \ge 1
+\end{equation}
+\textup{(via $3 \times 4$ with $R_1 = \sqrt{c/a_2}$, $\delta = (c/a_2)^{-1/2}$, $L = (c/a_1)(1 - \delta) > 1$, $L^3 \ge c/a_1$)}.
+\item[\textup{(c)}] \emph{Alternating signs ($a_1 x_1 + a_3 x_3 = a_2 x_2$, $a_1 < a_2 < a_3$).}
+Then $\mathrm{AvoidsThree}(a_1, -a_2, a_3; 12)$ holds whenever any of the following holds:
+\begin{align}
+a_1^2 a_3^3 &\le a_2^2 (a_3 - a_2)^3 &&\text{($3 \times 4$ with $B = a_2/a_1$, $A = a_2/a_3$)}, \label{eq:alt-P1}\\
+a_1 a_3^4 &\le a_2 (a_3^2 - a_2^2)^2 &&\text{($4 \times 3$ with $B = a_2/a_1$, $A = a_2/a_3$)}, \label{eq:alt-P2}\\
+\left(\frac{a_2}{a_3}\right)^2 + \left(\frac{a_2}{a_1}\right)^{-1/2} &\le 1 &&\text{(swapped $3 \times 4$ with $B = a_2/a_3$, $A = a_2/a_1$)}. \label{eq:alt-P3}
+\end{align}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Each item follows immediately from Lemma~\ref{lem:prod-engine} after permuting or negating coordinates to put the single opposite-sign coefficient in the third position.
+In~(b) and in~\eqref{eq:alt-P1}, the hypothesis $B^2 (1 - \delta)^3 \ge 1$ with $0 < 1 - \delta < 1$ implies $(B(1-\delta))^2 = B^2 (1 - \delta)^2 > B^2 (1 - \delta)^3 \ge 1$, so $L = B(1-\delta) > 1$ and $L^3 = B \cdot B^2 (1-\delta)^3 \ge B$.
+In~\eqref{eq:alt-P2}, $B(1 - A^2)^2 \ge 1$ similarly gives $L = B(1 - A^2) > 1$ and $L^2 = B \cdot B(1 - A^2)^2 \ge B$.
+In~\eqref{eq:alt-P3}, $B < 1$ gives $B^3 < B^2 \le 1 - A^{-1/2}$.
+\end{proof}
+
+Next we close the two unbounded Archimedean quadrants using single-base $\logCol_{12}(R)$ colourings in combination with Proposition~\ref{prop:prod6}.
+
+\begin{proposition}[Alternating-sign Archimedean quadrant]
+\label{prop:arch-alt}
+Let $a_1, a_2, a_3 \in \Npos$ satisfy $a_2 / a_1 \ge 31/20$ and $a_3 / a_2 \ge 3/2$.
+Then $\mathrm{AvoidsThree}(a_1, -a_2, a_3; 12)$ holds.
+\end{proposition}
+
+\begin{proof}
+Set $A := a_2 / a_1 \ge 31/20$ and $B := a_3 / a_2 \ge 3/2$.
+If~\eqref{eq:alt-P2} or~\eqref{eq:alt-P3} holds, we are done by Proposition~\ref{prop:prod6}(c).
+Assume both fail.
+From the failure of~\eqref{eq:alt-P2}, namely $A(1 - B^{-2})^2 < 1$, and $B \ge 3/2$, we get $1 - B^{-2} \ge 5/9$, hence $A < 81/25$.
+From the failure of~\eqref{eq:alt-P3}, namely $B^{-2} + A^{-1/2} > 1$, and $A \ge 31/20 > (200/161)^2$, we get $A^{-1/2} \le 161/200$, hence $B^{-2} > 39/200$ and $B < \sqrt{200/39} < 23/10$.
+
+Now apply $\logCol_{12}(R)$ with the single constant base $R := 34/25 = 1.36$.
+Suppose $a_1 x + a_3 z = a_2 y$ is monochromatic, so $y = x / A + B z$.
+Because $R \le 3/2 \le B$, we have $y > B z \ge R z$, so~\eqref{eq:log-steps} yields $y > R^{11} z$, i.e., $z < R^{-11} y$.
+Because $A \le 81/25 < (34/25)^{11}$, we have $x < A y \le R^{11} y$, so~\eqref{eq:log-steps} yields $x < R y$.
+Therefore
+\[
+y = \frac{x}{A} + B z < \left(\frac{R}{A} + \frac{B}{R^{11}}\right) y \le \left(\frac{34/25}{31/20} + \frac{23/10}{(34/25)^{11}}\right) y < y,
+\]
+since $(34/25)/(31/20) + (23/10)/(34/25)^{11} = 136/155 + (23/10)(25/34)^{11} \approx 0.956 < 1$, a contradiction.
+\end{proof}
+
+\begin{proposition}[Two-positive superadditive Archimedean threshold]
+\label{prop:arch-twopos}
+Let $a_1, a_2, c \in \Npos$ satisfy $a_1 \le a_2$ and $D := c / (a_1 + a_2) \ge 5/4$.
+Then $\mathrm{AvoidsThree}(a_1, a_2, -c; 12)$ holds.
+\end{proposition}
+
+\begin{proof}
+Write $A := c / a_2$ and $B := c / a_1$.
+Since $a_1 \le a_2$, we have $D < A \le 2D$, $1/A = 1/D - 1/B$, and $D \ge 5/4$ implies $2 \le (5/4)^{10} \le D^{10}$, so $A \le 2D \le D^{11}$.
+
+\emph{Case 1: $B \le D^{11}$.}
+Use $\logCol_{12}(D)$.
+In a monochromatic solution $a_1 x + a_2 y = c z$ we have $z = x/B + y/A$, so $x < B z \le D^{11} z$ and $y < A z \le D^{11} z$.
+By~\eqref{eq:log-steps}, $x < D z$ and $y < D z$, giving $z = x/B + y/A < (1/B + 1/A) D z = (1/D) D z = z$, contradiction.
+
+\emph{Case 2: $B > D^{11}$ and $D > 7/5$.}
+Then $A > D > 7/5 > (1000/846)^2$, so $1 - A^{-1/2} \ge 154/1000$, while $B > (7/5)^{11}$.
+Direct arithmetic gives $((7/5)^{11})^2 (154/1000)^3 > 5.9 > 1$, so~\eqref{eq:prod34-twopos} holds and Proposition~\ref{prop:prod6}(b) applies.
+
+\emph{Case 3: $B > D^{11}$ and $D \in [5/4, 7/5]$.}
+If~\eqref{eq:prod34-twopos} holds, Proposition~\ref{prop:prod6}(b) finishes the proof; assume therefore $B^2(1 - A^{-1/2})^3 < 1$.
+We claim that any single-base $\logCol_{12}(R)$ with $1 < R \le D$, $A \le R^{11}$, $B \le R^{23}$, and
+\begin{equation}
+\label{eq:twosided-k1}
+\frac{R^{11}}{B} + \frac{1}{R A} \ge 1, \qquad\qquad \frac{R^{13}}{B} + \frac{1}{R^{11} A} \le 1
+\end{equation}
+avoids monochromatic solutions of $a_1 x + a_2 y = c z$.
+Indeed, in a monochromatic solution write $b_R(x) - b_R(z) = 12 p$ and $b_R(y) - b_R(z) = 12 q$ with $p, q \in \Z$.
+Since $y < A z \le R^{11} z$, we have $q \le 0$; since $x < B z \le R^{23} z$, we have $p \le 1$.
+If $p \le 0$ and $q \le 0$, then $x < R z$ and $y < R z$, giving $z < (R/D) z \le z$, impossible.
+Hence $p = 1$.
+If $q = 0$, then $x > R^{11} z$ and $y > R^{-1} z$, giving $z = x/B + y/A > (R^{11}/B + (RA)^{-1})z \ge z$, contradicting the first inequality of~\eqref{eq:twosided-k1}.
+If $q \le -1$, then $x < R^{13} z$ and $y < R^{-11} z$, giving $z = x/B + y/A < (R^{13}/B + (R^{11} A)^{-1})z \le z$, contradicting the second inequality of~\eqref{eq:twosided-k1}.
+
+It remains to exhibit $R$ satisfying~\eqref{eq:twosided-k1} on each of the two subintervals $D \in [d_{\mathrm{lo}}, d_{\mathrm{hi}}]$ in Table~\ref{tab:k1-intervals}.
+On each interval, $(1 - q_{\mathrm{lo}})^2 d_{\mathrm{lo}} \ge 1$ implies $1 - A^{-1/2} \ge q_{\mathrm{lo}}$ (since $A > D \ge d_{\mathrm{lo}}$), and $b_{\mathrm{hi}}^2 q_{\mathrm{lo}}^3 \ge 1$ together with $B^2(1 - A^{-1/2})^3 < 1$ forces $B < b_{\mathrm{hi}}$.
+Set $R := \min\bigl(D,\, (\frac{4}{5} B)^{1/13}\bigr)$.
+\begin{itemize}
+\item If $D^{13} \le \frac{4}{5} B$, then $R = D \ge r_{\mathrm{lo}}$.
+Here $A \le 2 d_{\mathrm{hi}} \le r_{\mathrm{lo}}^{11} \le D^{11}$ and $B < b_{\mathrm{hi}} \le r_{\mathrm{lo}}^{23} \le D^{23}$.
+Moreover,
+\[
+\frac{D^{11}}{B} + \frac{1}{D A} = \frac{D^{11}}{B} + \frac{1}{D}\left(\frac{1}{D} - \frac{1}{B}\right) = \frac{D^{13} - D + B}{B D^2} \ge 1
+\]
+because $B(D^2 - 1) \le b_{\mathrm{hi}}(D^2 - 1) \le D(D^{10} + D^8 + D^6 + D^4 + D^2 + 1)(D^2 - 1) = D^{13} - D$, while $D^{13}/B + (D^{11} A)^{-1} \le \frac{4}{5} + d_{\mathrm{lo}}^{-12} \le 1$.
+\item If $\frac{4}{5} B < D^{13}$, then $R = (\frac{4}{5} B)^{1/13} < D$.
+From $r_{\mathrm{lo}}^{13} \le \frac{4}{5} d_{\mathrm{lo}}^{11} < \frac{4}{5} B < \frac{4}{5} b_{\mathrm{hi}} \le r_{\mathrm{hi}}^{13}$ we have $r_{\mathrm{lo}} \le R \le r_{\mathrm{hi}}$, giving $A \le R^{11}$ and $B \le R^{23}$.
+Finally, using $R^{13} = \frac{4}{5} B$ and $1/A = 1/D - 1/B$,
+\[
+\frac{R^{11}}{B} + \frac{1}{R A} = \frac{4/5}{R^2} + \frac{1}{R D} - \frac{1}{R B} \ge \frac{4/5}{r_{\mathrm{hi}}^2} + \frac{1}{r_{\mathrm{hi}} d_{\mathrm{hi}}} - \frac{1}{r_{\mathrm{lo}} d_{\mathrm{lo}}^{11}} \ge 1
+\]
+and
+\[
+\frac{R^{13}}{B} + \frac{1}{R^{11} A} = \frac{4}{5} + \frac{1}{R^{11} A} \le \frac{4}{5} + \frac{1}{r_{\mathrm{lo}}^{11} d_{\mathrm{lo}}} \le 1.
+\]
+\end{itemize}
+All rational inequalities are checked directly for both parameter rows of Table~\ref{tab:k1-intervals}.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Rational parameters closing $D \in [5/4, 7/5]$ in Proposition~\ref{prop:arch-twopos} (Section~\ref{sec:arch}). Every required inequality holds with strict rational margin.}
+\label{tab:k1-intervals}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$d_{\mathrm{lo}}$ & $d_{\mathrm{hi}}$ & $q_{\mathrm{lo}}$ & $b_{\mathrm{hi}}$ & $r_{\mathrm{lo}}$ & $r_{\mathrm{hi}}$ \\
+\midrule
+$5/4$ & $13/10$ & $21/200$ & $30$ & $59/50$ & $32/25$ \\
+$13/10$ & $7/5$ & $61/500$ & $24$ & $61/50$ & $63/50$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Proof of Theorem~\ref{thm:upper12}}
+\label{sec:mainproof}
+
+Let $a = (a_0, a_1, a_2) \in \Z^3$ fail Rado's condition.
+By invariance under nonzero scaling, coordinate permutation, and negation, we may divide out $\gcd(|a_0|, |a_1|, |a_2|)$, sort by absolute value, and negate if necessary to obtain a coprime non-Rado triple $(a_1, a_2, a_3)$ with $a_1 > 0$ and $0 < u_1 \le u_2 \le u_3$, where $u_i := |a_i|$.
+Write $S_{ij} := |a_i + a_j|$ and $S_{123} := |a_1 + a_2 + a_3|$.
+Because $a$ fails Rado's condition, all seven quantities $u_i, S_{ij}, S_{123}$ are positive.
+There are five exhaustive sign and size configurations (\texttt{MainBound.lean}).
+
+\subsection{Regime 1: All positive (\texorpdfstring{$a_1, a_2, a_3 > 0$}{a1, a2, a3 > 0})}
+
+The equation $u_1 x_1 + u_2 x_2 + u_3 x_3 = 0$ has no solution in $\Npos^3$, so a single colour suffices.
+
+\subsection{Regime 2: Two positive, subadditive negative (\texorpdfstring{$u_1 \le u_2 < u_3 < u_1 + u_2$}{u1 <= u2 < u3 < u1 + u2})}
+
+Here $(a_1, a_2, a_3) = (u_1, u_2, -u_3)$ with $S_{12} = u_1 + u_2 \le 2 u_2$, $S_{13} = u_3 - u_1 \le u_2$, $S_{23} = u_3 - u_2 \le u_1$, and $S_{123} = u_1 + u_2 - u_3 > 0$.
+Since $S_{23} + S_{123} = u_1$ and $S_{13} + S_{123} = u_2$, AM--GM gives $4 S_{23} S_{123} \le u_1^2$ and $4 S_{13} S_{123} \le u_2^2$.
+If $\neg\mathrm{AvoidsThree}(a_1, a_2, a_3; 12)$, squaring~\eqref{eq:Qsym} gives
+\begin{align*}
+2^{20} u_1^{12} u_2^{12} u_3^{12}
+&\le 2^{20} S_{12}^8 S_{13}^8 S_{23}^8 S_{123}^{10}
+ = S_{12}^8 S_{13}^3 S_{23}^3 (4 S_{23} S_{123})^5 (4 S_{13} S_{123})^5 \\
+&\le (2 u_2)^8 u_2^3 u_1^3 (u_1^2)^5 (u_2^2)^5
+ = 2^8 u_1^{12} u_2^{12} (u_1 u_2^9) \le 2^8 u_1^{12} u_2^{12} u_3^{12},
+\end{align*}
+where the last step uses $u_1 \le u_3$, $u_2 \le u_3$, and $1 \le u_3^2$.
+This contradicts $2^{20} > 2^8$.
+
+\subsection{Regime 3: One positive, two negative (\texorpdfstring{$u_1 x_1 = u_2 x_2 + u_3 x_3$}{u1 x1 = u2 x2 + u3 x3}, \texorpdfstring{$u_1 < u_2 \le u_3$}{u1 < u2 <= u3})}
+
+Here $(a_1, a_2, a_3) = (u_1, -u_2, -u_3)$ with $S_{12} = u_2 - u_1$, $S_{13} = u_3 - u_1$, $S_{23} = u_2 + u_3$, and $S_{123} = u_2 + u_3 - u_1$.
+Assume $\neg\mathrm{AvoidsThree}(a_1, a_2, a_3; 12)$.
+Then both conditions of Proposition~\ref{prop:prod6}(a) fail:
+\[
+u_2^2 u_3 < u_1^2 u_3 + u_1 u_2^2 \qquad\text{and}\qquad u_2 u_3^2 < u_1 u_3^2 + u_1^2 u_2.
+\]
+The first inequality with $u_2 \le u_3$ gives $u_2^2 < u_1^2 + u_1 u_2$, hence $8 u_2 < 13 u_1$ (since $(13/8)^2 = 169/64 > 1 + 13/8 = 168/64$).
+The second inequality is equivalent to $S_{12} u_3^2 < u_1^2 u_2$.
+Multiplying~\eqref{eq:QS12} by $u_3^{26}$, substituting $S_{12} u_3^2 \le u_1^2 u_2$, and cancelling $u_1^{14} u_2^{13}$ yields
+\begin{equation}
+\label{eq:reg3-red}
+u_2 u_3^{42} \le u_1^{12} S_{13}^{10} S_{23}^{10} S_{123}^{11}.
+\end{equation}
+We split on $u_3 / u_1$:
+\begin{itemize}
+\item \emph{$4 u_3 \le 7 u_1$}: from $8 u_2 < 13 u_1$ and $u_2 \le u_3$, we have $13 S_{12} \le 5 u_2$, $7 S_{13} \le 3 u_3$, $S_{23} \le 2 u_3$, and $8 S_{123} \le 13 u_3$.
+Substituting into~\eqref{eq:QS12} gives
+\[
+13^{13} \cdot 7^{10} \cdot 8^{11} \cdot 4^{15} u_1^{14} u_2^{14} u_3^{16}
+\le 5^{13} \cdot 3^{10} \cdot 2^{10} \cdot 13^{11} u_2^{13} (4 u_3)^{15} u_3^{16}
+\le 5^{13} \cdot 3^{10} \cdot 2^{10} \cdot 13^{11} \cdot 7^{15} u_1^{14} u_2^{14} u_3^{16},
+\]
+contradicting $5^{13} 3^{10} 2^{10} 13^{11} 7^{15} < 13^{13} 7^{10} 8^{11} 4^{15}$.
+\item \emph{$7 u_1 < 4 u_3$ and $2 u_3 \le 5 u_1$}: we have $5 S_{13} \le 3 u_3$, $14 S_{23} \le 27 u_3$ (as $u_2 < \frac{13}{8} u_1 < \frac{13}{14} u_3$), and $14 S_{123} \le 19 u_3$ (as $u_2 - u_1 < \frac{5}{8} u_1 < \frac{5}{14} u_3$).
+With $7 u_1 \le 4 u_3$ and $u_1 \le u_2$, inequality~\eqref{eq:reg3-red} yields
+\[
+5^{10} 14^{21} 7^{11} u_1^{12} u_3^{31}
+\le 5^{10} 14^{21} 4^{11} u_2 u_3^{42}
+\le 4^{11} 3^{10} 27^{10} 19^{11} u_1^{12} u_3^{31},
+\]
+contradicting $3^{10} 27^{10} 19^{11} 4^{11} < 5^{10} 14^{21} 7^{11}$.
+\item \emph{$5 u_1 < 2 u_3$}: we have $S_{13} \le u_3$, $20 S_{23} \le 33 u_3$ (as $u_2 < \frac{13}{8} u_1 < \frac{13}{20} u_3$), and $4 S_{123} \le 5 u_3$ (as $u_2 - u_1 < \frac{5}{8} u_1 < \frac{1}{4} u_3$).
+Then~\eqref{eq:reg3-red} yields
+\[
+20^{10} 4^{11} 5^{11} u_1^{12} u_3^{31}
+\le 20^{10} 4^{11} 2^{11} u_2 u_3^{42}
+\le 2^{11} 33^{10} 5^{11} u_1^{12} u_3^{31},
+\]
+contradicting $33^{10} 5^{11} 2^{11} < 20^{10} 4^{11} 5^{11}$.
+\end{itemize}
+
+\subsection{Regime 4: Two positive, superadditive negative (\texorpdfstring{$u_1 x_1 + u_2 x_2 = u_3 x_3$}{u1 x1 + u2 x2 = u3 x3}, \texorpdfstring{$u_1 + u_2 < u_3$}{u1 + u2 < u3})}
+
+Here $(a_1, a_2, a_3) = (u_1, u_2, -u_3)$ with $S_{12} = u_1 + u_2$, $S_{13} = u_3 - u_1$, $S_{23} = u_3 - u_2$, and $S_{123} = u_3 - (u_1 + u_2) > 0$.
+If $4 u_3 \ge 5(u_1 + u_2)$, Proposition~\ref{prop:arch-twopos} applies directly.
+Assume $4 u_3 < 5(u_1 + u_2)$, that~\eqref{eq:prod34-twopos} fails, and that~\eqref{eq:Qhi23} holds.
+Set $t := u_2 / u_1 \ge 1$ and $A := u_3 / u_2 > 1$.
+
+\paragraph{Subcase 4a: $1 \le t \le 31/2$.}
+Because $4 S_{123} \le S_{12}$ and $S_{12} + S_{123} = u_3$, the identity
+\[
+4(S_{12} + S_{123})^2 - 25 S_{123} S_{12} = (S_{12} - 4 S_{123})(4 S_{12} - S_{123}) \ge 0
+\]
+together with $5 S_{123} \le u_3$ yields $5^{18} S_{12}^7 S_{123}^{11} = (25 S_{123} S_{12})^7 (5 S_{123})^4 \le 4^7 u_3^{18}$.
+Substituting into~\eqref{eq:Qhi23} and cancelling $u_3^{12}$ gives $5^{18} u_1^9 u_2^{12} \le 4^7 u_3^6 S_{13}^7 S_{23}^8$.
+Using $4 u_3 \le 5(u_2 + u_1)$, $4 S_{13} \le 5 u_2 + u_1$, and $4 S_{23} \le u_2 + 5 u_1$, then cancelling $4^7 5^6$ and dividing by $u_1^9 u_2^{12}$, we obtain
+\[
+4^{14} 5^{12} \le \left(\frac{(t + 1)^2}{t}\right)^3 (5t + 1)\left(5 + \frac{1}{t}\right)^6 \frac{(t + 5)^8}{t^3}.
+\]
+Because $t \mapsto (t + c)^2 / t$ is increasing on $[c, \infty)$, the right-hand side is bounded above on $[1, 5]$ by $(36/5)^3 \cdot 26 \cdot 6^6 \cdot 10^8$, on $[5, 10]$ (writing $(t+5)^8 / t^3 = ((t+5)^2 / t)^3 (t+5)^2$) by $(121/10)^3 \cdot 51 (26/5)^6 (225/10)^3 \cdot 15^2$, and on $[10, 31/2]$ by $(33^2 / 62)^3 \cdot (157/2) (51/10)^6 (41^2 / 62)^3 (41/2)^2$.
+Each bound is strictly smaller than $4^{14} 5^{12} = 6.5536 \times 10^{16}$.
+
+\paragraph{Subcase 4b: $t \ge 40$.}
+Rewriting the failure of~\eqref{eq:prod34-twopos} gives
+\begin{equation}
+\label{eq:notP-twopos}
+t^2 \sqrt{A}\,(\sqrt{A} - 1)^3 < 1.
+\end{equation}
+For $t \ge 40$ and $M := 271/250$, we have $40^2 M (M - 1)^3 > 1$, so $\sqrt{A} < 271/250$ and $A < (271/250)^2$.
+Moreover, $S_{23} / u_2 = A - 1 = (\sqrt{A} - 1)(\sqrt{A} + 1) < (521/250)(\sqrt{A} - 1)$, so~\eqref{eq:notP-twopos} with $\sqrt{A} > 1$ yields $S_{23}^3 < (521/250)^3 u_1^2 u_2$.
+Combining this with the exact weighted AM--GM inequality $8^8 S_{12}^7 S_{123} \le 7^7 (S_{12} + S_{123})^8 = 7^7 u_3^8$ (verified algebraically via $7^7(a+b)^8 - 8^8 a^7 b = (a - 7b)^2 P_6(a, b)$ with positive polynomial $P_6$), $S_{13} \le u_3$, and $S_{123} \le S_{23}$ inside~\eqref{eq:Qhi23} gives
+\begin{align*}
+8^8 u_1^9 u_2^{12} u_3^{12}
+&\le (8^8 S_{12}^7 S_{123})\, S_{13}^7\, S_{23}^8 S_{123}^{10}
+ \le 7^7 u_3^{15} (S_{23}^3)^6 \\
+&< 7^7 (521/250)^{18} u_1^{12} u_2^6 u_3^{15}
+ \le 7^7 (521/250)^{18} (271/250)^6 u_1^{12} u_2^9 u_3^{12}.
+\end{align*}
+Since $u_2^3 \ge 40^3 u_1^3$, this implies $8^8 \cdot 40^3 < 7^7 (521/250)^{18} (271/250)^6$, false ($1.0737 \times 10^{12}$ vs.\ $7.3455 \times 10^{11}$).
+
+\paragraph{Subcase 4c: $31/2 < t < 40$.}
+Rewriting~\eqref{eq:Qhi23} as
+\[
+1 \le \left(1 + \frac{1}{t}\right)^7 \left(1 - \frac{1}{At}\right)^7 \left(1 - \frac{1}{A}\right)^5 (A - 1)^3 \left(A - 1 - \frac{1}{t}\right)^{11} t^9,
+\]
+every factor is monotone in $(t, A)$ on any box $t \in [t_{\mathrm{lo}}, t_{\mathrm{hi}}]$, $1 < A \le A_{\mathrm{hi}}$, yielding
+\begin{equation}
+\label{eq:box-twopos}
+\left(1 + \frac{1}{t_{\mathrm{lo}}}\right)^7 \left(1 - \frac{1}{A_{\mathrm{hi}} t_{\mathrm{hi}}}\right)^7 \left(1 - \frac{1}{A_{\mathrm{hi}}}\right)^5 (A_{\mathrm{hi}} - 1)^3 \left(A_{\mathrm{hi}} - 1 - \frac{1}{t_{\mathrm{hi}}}\right)^{11} t_{\mathrm{hi}}^9 \ge 1.
+\end{equation}
+On each of the 24 intervals in Table~\ref{tab:boxes-2pos}, either~\eqref{eq:notP-twopos} (when $t_{\mathrm{lo}}^2 M (M - 1)^3 \ge 1$) forces $A \le M^2 =: A_{\mathrm{hi}}$, or $4 u_3 < 5(u_1 + u_2)$ forces $A \le \frac{5}{4}(1 + 1/t_{\mathrm{lo}}) =: A_{\mathrm{hi}}$ (box~2); in every box the left-hand side of~\eqref{eq:box-twopos} is strictly less than $1$.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{The 24 monotone intervals covering $t = u_2/u_1 \in [31/2, 40]$ in Subcase~4c (\texttt{MainBound.lean}). Box~2 uses $A_{\mathrm{hi}} = \frac{5}{4}(1 + 1/t_{\mathrm{lo}})$; every other box uses $A_{\mathrm{hi}} = M^2$ from~\eqref{eq:notP-twopos}. In all 24 boxes,~\eqref{eq:box-twopos} evaluates strictly below $1$.}
+\label{tab:boxes-2pos}
+\begin{tabular}{@{}rlll@{\qquad}rlll@{\qquad}rlll@{}}
+\toprule
+\# & $t_{\mathrm{lo}}$ & $t_{\mathrm{hi}}$ & $M$ (or cap) &
+\# & $t_{\mathrm{lo}}$ & $t_{\mathrm{hi}}$ & $M$ &
+\# & $t_{\mathrm{lo}}$ & $t_{\mathrm{hi}}$ & $M$ \\
+\midrule
+ 1 & $31/2$   & $311/20$ & $2307/2000$ &  9 & $323/20$ & $327/20$ & $2299/2000$ & 17 & $193/10$ & $81/4$   & $2267/2000$ \\
+ 2 & $311/20$ & $623/40$ & $D$-cap     & 10 & $327/20$ & $331/20$ & $2297/2000$ & 18 & $81/4$   & $429/20$ & $2259/2000$ \\
+ 3 & $623/40$ & $313/20$ & $1153/1000$ & 11 & $331/20$ & $67/4$   & $459/400$   & 19 & $429/20$ & $459/20$ & $9/8$       \\
+ 4 & $313/20$ & $63/4$   & $461/400$   & 12 & $67/4$   & $171/10$ & $573/500$   & 20 & $459/20$ & $501/20$ & $2239/2000$ \\
+ 5 & $63/4$   & $317/20$ & $144/125$   & 13 & $171/10$ & $87/5$   & $2289/2000$ & 21 & $501/20$ & $279/10$ & $1113/1000$ \\
+ 6 & $317/20$ & $319/20$ & $2303/2000$ & 14 & $87/5$   & $179/10$ & $457/400$   & 22 & $279/10$ & $637/20$ & $2211/2000$ \\
+ 7 & $319/20$ & $321/20$ & $1151/1000$ & 15 & $179/10$ & $37/2$   & $57/50$     & 23 & $637/20$ & $75/2$   & $1097/1000$ \\
+ 8 & $321/20$ & $323/20$ & $2301/2000$ & 16 & $37/2$   & $193/10$ & $1137/1000$ & 24 & $75/2$   & $40$     & $1087/1000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Regime 5: Alternating signs (\texorpdfstring{$u_1 x_1 + u_3 x_3 = u_2 x_2$}{u1 x1 + u3 x3 = u2 x2}, \texorpdfstring{$u_1 < u_2 < u_3$}{u1 < u2 < u3})}
+
+Here $(a_1, a_2, a_3) = (u_1, -u_2, u_3)$ with $S_{12} = u_2 - u_1$, $S_{13} = u_3 + u_1$, $S_{23} = u_3 - u_2$, and $S_{123} = u_3 + u_1 - u_2$.
+Write $a := u_2 / u_1 > 1$ and $b := u_3 / u_2 > 1$.
+Assume that $\neg\mathrm{AvoidsThree}(a_1, a_2, a_3; 12)$, so~\eqref{eq:alt-P1} and~\eqref{eq:alt-P2} both fail, i.e.,
+\begin{equation}
+\label{eq:alt-notP}
+u_2^2 S_{23}^3 < u_1^2 u_3^3 \qquad\text{and}\qquad u_2 (u_3^2 - u_2^2)^2 < u_1 u_3^4,
+\end{equation}
+and by Proposition~\ref{prop:arch-alt}, either $a < 31/20$ or $b < 3/2$.
+Note two reusable monotonicity facts:
+\begin{enumerate}
+\item[(i)] Whenever $1 \le a_{\mathrm{lo}} \le a$ and $1 < b \le b_{\mathrm{hi}}$, writing $(1 + 1/(a_{\mathrm{lo}} b))(1 - 1/b) = 1 - (1 - 1/a_{\mathrm{lo}})/b - 1/(a_{\mathrm{lo}} b^2)$ shows that
+\[
+\left(1 + \frac{1}{ab}\right)\left(1 - \frac{1}{b}\right) \le \left(1 + \frac{1}{a_{\mathrm{lo}} b_{\mathrm{hi}}}\right)\left(1 - \frac{1}{b_{\mathrm{hi}}}\right).
+\]
+\item[(ii)] From the second inequality of~\eqref{eq:alt-notP}, namely $a(1 - b^{-2})^2 < 1$, if $a \ge a_{\mathrm{lo}}$ and $b_{\mathrm{hi}}^4 \le a_{\mathrm{lo}}(b_{\mathrm{hi}}^2 - 1)^2$ ($b_{\mathrm{hi}} > 1$), then $b \le b_{\mathrm{hi}}$.
+\end{enumerate}
+
+\paragraph{Subcase 5a: Small lower ratio ($a < 31/20$).}
+If $b \ge 7/2$ (i.e., $7 u_2 \le 2 u_3$), the second inequality of~\eqref{eq:alt-notP} expands to $(u_2 - u_1) u_3^4 + u_2^5 < 2 u_2^3 u_3^2$, forcing $S_{12} u_3^2 < 2 u_2^3$.
+Together with $49 u_2^2 \le 4 u_3^2$, this gives $49 S_{12} < 8 u_2$, hence $41 u_2 < 49 u_1$.
+Also $S_{13} S_{23} = (u_3 + u_1)(u_3 - u_2) \le u_3^2$ (as $u_1 < u_2$) and $S_{123} \le u_3$.
+Applying~\eqref{eq:QS12} gives
+\begin{align*}
+7^{11} 41^{14} u_1^{14} u_2^{25} u_3^{31}
+&\le 41^{14} 2^{11} u_3^{26} (u_1^{14} u_2^{14} u_3^{16})
+ \le 41^{14} 2^{11} (S_{12} u_3^2)^{13} (S_{13} S_{23})^{10} S_{123}^{11} \\
+&\le 41^{14} 2^{11} (2 u_2^3)^{13} u_3^{31}
+ = 2^{24} (41 u_2)^{14} u_2^{25} u_3^{31}
+ \le 2^{24} 49^{14} u_1^{14} u_2^{25} u_3^{31},
+\end{align*}
+contradicting $2^{24} 49^{14} < 7^{11} 41^{14}$.
+
+If $b < 7/2$, rewriting~\eqref{eq:QS12} on any box $a \in [a_{\mathrm{lo}}, a_{\mathrm{hi}}]$, $b \le b_{\mathrm{hi}}$ and using monotonicity~(i) forces
+\begin{equation}
+\label{eq:box-alt-lo}
+\left(1 - \frac{1}{a_{\mathrm{hi}}}\right)^{13} a_{\mathrm{hi}}^{14}
+\left[\left(1 + \frac{1}{a_{\mathrm{lo}} b_{\mathrm{hi}}}\right)\left(1 - \frac{1}{b_{\mathrm{hi}}}\right)\right]^{10}
+\left(1 - \frac{1 - 1/a_{\mathrm{lo}}}{b_{\mathrm{hi}}}\right)^{11} b_{\mathrm{hi}}^{15} \ge 1.
+\end{equation}
+This fails on all 10 intervals covering $(1, 31/20)$ in Table~\ref{tab:boxes-alt} (left), using $b_{\mathrm{hi}} = 7/2$ on the first box and monotonicity~(ii) on boxes~2--10.
+
+\paragraph{Subcase 5b: Small upper ratio ($b < 3/2$).}
+If $a \ge 10$, then monotonicity~(ii) with $a_{\mathrm{lo}} = 10$ and $b_{\mathrm{hi}} = 61/50$ yields $50 u_3 \le 61 u_2$, while $S_{12} \le u_2$ and $10 S_{13} \le 11 u_3$.
+\begin{itemize}
+\item If $S_{23} \le 2 u_1$, then $S_{123} \le 3 u_1$, and~\eqref{eq:Qhi23} gives
+\[
+10^{17} u_1^{19} u_2^7 u_3^7
+\le 10^7 u_1^9 u_2^{12} u_3^{12}
+\le S_{12}^7 (10 S_{13})^7 S_{23}^8 S_{123}^{11}
+\le 11^7 \cdot 2^8 \cdot 3^{11} u_1^{19} u_2^7 u_3^7,
+\]
+contradicting $11^7 2^8 3^{11} < 10^{17}$.
+\item If $S_{23} > 2 u_1$, then $2 S_{123} \le 3 S_{23}$ and $50 S_{23} \le 11 u_2$.
+Applying~\eqref{eq:Qhi23} together with six copies of $u_2^2 S_{23}^3 \le u_1^2 u_3^3$ from~\eqref{eq:alt-notP} gives
+\begin{align*}
+10^{10} 2^{11} 50^{14} u_1^{12} u_2^{21} u_3^{12}
+&\le 10^7 2^{11} 50^{14} u_2^{12} (u_1^9 u_2^{12} u_3^{12}) \\
+&\le 11^7 3^{11} 50^{13} u_2^7 u_3^7 (u_2^2 S_{23}^3)^6 (50 S_{23}) \\
+&\le 11^8 3^{11} u_1^{12} u_2^8 u_3^{12} (50 u_3)^{13}
+ \le 11^8 3^{11} 61^{13} u_1^{12} u_2^{21} u_3^{12},
+\end{align*}
+contradicting $11^8 3^{11} 61^{13} < 10^{10} 2^{11} 50^{14}$.
+\end{itemize}
+Finally, if $a < 10$, rewriting~\eqref{eq:Qhi23} on any box $a \in [a_{\mathrm{lo}}, a_{\mathrm{hi}}]$, $b \le b_{\mathrm{hi}}$ and using monotonicity~(i) forces
+\begin{equation}
+\label{eq:box-alt-hi}
+\left(1 - \frac{1}{a_{\mathrm{hi}}}\right)^7
+\left[\left(1 + \frac{1}{a_{\mathrm{lo}} b_{\mathrm{hi}}}\right)\left(1 - \frac{1}{b_{\mathrm{hi}}}\right)\right]^6
+\left(b_{\mathrm{hi}} + \frac{1}{a_{\mathrm{lo}}}\right) (b_{\mathrm{hi}} - 1)^2 \left(b_{\mathrm{hi}} - 1 + \frac{1}{a_{\mathrm{lo}}}\right)^{11} a_{\mathrm{hi}}^9 \ge 1.
+\end{equation}
+This fails on all 12 intervals covering $(1, 10)$ in Table~\ref{tab:boxes-alt} (right), using $b_{\mathrm{hi}} = 3/2$ on boxes~1--5 and monotonicity~(ii) on boxes~6--12.
+This completes the proof of Theorem~\ref{thm:upper12}. \qed
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Monotone intervals for Regime~5 (\texttt{MainBound.lean}). Left: 10 boxes closing Subcase~5a ($a < 31/20$) via~\eqref{eq:box-alt-lo}. Right: 12 boxes closing Subcase~5b ($b < 3/2$) via~\eqref{eq:box-alt-hi}.}
+\label{tab:boxes-alt}
+\begin{tabular}{@{}rlll@{\qquad\qquad}rlll@{}}
+\toprule
+\multicolumn{4}{@{}l}{Subcase~5a ($a \in (1, 31/20)$, $b < 7/2$)} &
+\multicolumn{4}{@{}l}{Subcase~5b ($a \in (1, 10)$, $b < 3/2$)} \\
+\# & $a_{\mathrm{lo}}$ & $a_{\mathrm{hi}}$ & $b_{\mathrm{hi}}$ &
+\# & $a_{\mathrm{lo}}$ & $a_{\mathrm{hi}}$ & $b_{\mathrm{hi}}$ \\
+\midrule
+ 1 & $1$        & $249/200$ & $7/2$       &  1 & $1$       & $7/4$     & $3/2$     \\
+ 2 & $249/200$  & $131/100$ & $1553/500$  &  2 & $7/4$     & $49/20$   & $3/2$     \\
+ 3 & $131/100$  & $273/200$ & $1407/500$  &  3 & $49/20$   & $59/20$   & $3/2$     \\
+ 4 & $273/200$  & $141/100$ & $659/250$   &  4 & $59/20$   & $16/5$    & $3/2$     \\
+ 5 & $141/100$  & $29/20$   & $1259/500$  &  5 & $16/5$    & $67/20$   & $3/2$     \\
+ 6 & $29/20$    & $37/25$   & $243/100$   &  6 & $67/20$   & $7/2$     & $149/100$ \\
+ 7 & $37/25$    & $301/200$ & $593/250$   &  7 & $7/2$     & $37/10$   & $147/100$ \\
+ 8 & $301/200$  & $61/40$   & $1163/500$  &  8 & $37/10$   & $4$       & $29/20$   \\
+ 9 & $61/40$    & $77/50$   & $1147/500$  &  9 & $4$       & $9/2$     & $71/50$   \\
+10 & $77/50$    & $31/20$   & $227/100$   & 10 & $9/2$     & $27/5$    & $69/50$   \\
+   &            &           &             & 11 & $27/5$    & $141/20$  & $133/100$ \\
+   &            &           &             & 12 & $141/20$  & $10$      & $127/100$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The first 4-regular non-regular equation: \texorpdfstring{$3x + 6y = 11z$}{3x + 6y = 11z}}
+\label{sec:3611}
+
+The triple $(3, 6, -11)$ fails Rado's condition because $3, 6, -11$, $3 + 6 = 9$, $3 - 11 = -8$, $6 - 11 = -5$, and $3 + 6 - 11 = -2$ are all nonzero.
+We prove Theorem~\ref{thm:3611} in three parts: the 5-colouring upper bound on $\Npos$, the explicit 4-colouring of $\{1, \dots, 2661\}$, and the cube-and-conquer SAT/LRAT proof that no 4-colouring of $\{1, \dots, 2662\}$ exists.
+
+\subsection{Five colours suffice on \texorpdfstring{$\Npos$}{Z>0}}
+\label{sec:3611-upper}
+
+\begin{proposition}
+\label{prop:3611-five}
+There exists a $5$-colouring of $\Npos$ without a monochromatic solution of $3x + 6y = 11z$.
+In particular, $c(3, 6, -11) \le 5$.
+\end{proposition}
+
+\begin{proof}
+Write every $n \in \Npos$ uniquely as $n = 11^v u$ with $11 \nmid u$, and assign $n$ the colour corresponding to the unsigned residue class $\{\pm u \bmod 11\}$ among the five pairs $\{1, 10\}$, $\{5, 6\}$, $\{4, 7\}$, $\{3, 8\}$, and $\{2, 9\}$.
+Suppose $3x + 6y = 11z$ is a monochromatic positive solution, with $x = 11^{v_x} u_1$, $y = 11^{v_y} u_2$, and $z = 11^{v_z} u_3$.
+Then $v_{11}(3x) = v_x$, $v_{11}(6y) = v_y$, and $v_{11}(11z) = v_z + 1$, and the least of these three valuations is attained at least twice.
+Dividing by that power of $11$ and reducing modulo $11$ leaves one of four congruences:
+\[
+3 u_1 + 6 u_2 \equiv u_3, \qquad 3 u_1 + 6 u_2 \equiv 0, \qquad 3 u_1 \equiv u_3, \qquad\text{or}\qquad 6 u_2 \equiv u_3 \pmod{11}.
+\]
+Because $x, y, z$ share a colour, there exist $u \not\equiv 0 \pmod{11}$ and signs $\varepsilon_1, \varepsilon_2, \varepsilon_3 \in \{\pm 1\}$ with $u_i \equiv \varepsilon_i u \pmod{11}$.
+Cancelling $u$ forces $11$ to divide one of
+\begin{align*}
+3\varepsilon_1 + 6\varepsilon_2 - \varepsilon_3 &\in \{\pm 2, \pm 4, \pm 8, \pm 10\}, &
+3\varepsilon_1 + 6\varepsilon_2 &\in \{\pm 3, \pm 9\}, \\
+3\varepsilon_1 - \varepsilon_3 &\in \{\pm 2, \pm 4\}, &
+6\varepsilon_2 - \varepsilon_3 &\in \{\pm 5, \pm 7\},
+\end{align*}
+none of which is a multiple of $11$.
+\end{proof}
+
+Proposition~\ref{prop:3611-five} is formalized in Lean~4 (module \nolinkurl{FiveColours/ThreeSixEleven.lean}) as \texttt{avoidsThree\_\allowbreak three\_\allowbreak six\_\allowbreak eleven} and \texttt{minColours\_\allowbreak three\_\allowbreak six\_\allowbreak eleven\_\allowbreak le\_\allowbreak five}.
+
+\subsection{Explicit 4-colouring of \texorpdfstring{$\{1, \dots, 2661\}$}{\{1, ..., 2661\}}}
+\label{sec:3611-lower}
+
+\begin{proposition}
+\label{prop:3611-2661}
+The interval $\{1, \dots, 2661\}$ admits a $4$-colouring without a monochromatic solution of $3x + 6y = 11z$.
+Hence $R_4(3x + 6y = 11z) \ge 2662$.
+\end{proposition}
+
+\begin{proof}
+For each $n \in \{1, \dots, 2661\}$, write $n = 11^v u$ with $11 \nmid u$.
+Because $2661 < 2 \cdot 11^3 = 2662$, the only integer in $\{1, \dots, 2661\}$ with $v \ge 3$ is $n = 11^3 = 1331$ (which has $v = 3$ and $u = 1$).
+Assign $n$ the colour $\chi(v, u \bmod 11) \in \{0, 1, 2, 3\}$ specified by the 31 entries of Table~\ref{tab:col2661}.
+The colour classes have sizes $92$, $1{,}018$, $775$, and $776$ for colours $0, 1, 2, 3$, respectively.
+Direct enumeration of all $643{,}721$ positive solutions $(x, y, z) \in \{1, \dots, 2661\}^3$ of $3x + 6y = 11z$ (checked by \texttt{cnc/check\_colouring.py} against \texttt{cnc/3-6-11-2662/colouring\_2661.txt}) confirms zero monochromatic solutions.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Complete 31-class 11-adic 4-colouring of $\{1, \dots, 2661\}$ avoiding monochromatic solutions of $3x + 6y = 11z$. Here $n = 11^v u$ with $11 \nmid u$; row $v = 3$ applies solely to $n = 1331$. The colouring fails to extend as a $(v_{11}, u \bmod 11)$-class colouring at $n = 2662 = 2 \cdot 11^3$.}
+\label{tab:col2661}
+\begin{tabular}{@{}c*{10}{c}@{}}
+\toprule
+$v_{11}(n)$ & $u \equiv 1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ & $10 \pmod{11}$ \\
+\midrule
+$0$ & $3$ & $1$ & $3$ & $2$ & $1$ & $1$ & $3$ & $2$ & $1$ & $2$ \\
+$1$ & $2$ & $0$ & $0$ & $2$ & $1$ & $1$ & $3$ & $0$ & $0$ & $3$ \\
+$2$ & $2$ & $1$ & $3$ & $1$ & $0$ & $0$ & $1$ & $3$ & $3$ & $2$ \\
+$3$ & $2$ & --  & --  & --  & --  & --  & --  & --  & --  & --  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:col2661} also explains the origin of the threshold $2662 = 2 \cdot 11^3$: among colourings constant on the 11-adic classes $(v_{11}(n), u \bmod 11)$, valid 4-colourings exist up to $2661$ and stop at $2662$, where the second unit residue at valuation $v = 3$ enters.
+
+\subsection{Cube-and-conquer SAT/LRAT proof of \texorpdfstring{$R_4(3x + 6y = 11z) \le 2662$}{R\_4(3x + 6y = 11z) <= 2662}}
+\label{sec:3611-sat}
+
+We apply the cube-and-conquer methodology of Heule, Kullmann, Wieringa, and Biere~\cite{heule2012cnc} (as used for the Boolean Pythagorean triples problem~\cite{heule2016pythagorean}) together with certified LRAT proof checking~\cite{wetzler2014drattrim,cruzfilipe2017lrat}.
+
+\paragraph{1. Propositional encoding.}
+Fix $N = 2662$ and $K = 4$.
+Introduce $4N = 10{,}648$ Boolean variables $x_{n, k}$ (numbered $4(n - 1) + k + 1$ for $1 \le n \le 2662$ and $0 \le k \le 3$) representing the proposition ``integer $n$ receives colour $k$.''
+The CNF formula $F$ consists of three groups of clauses:
+\begin{itemize}
+\item \emph{At-least-one-colour clauses} ($2{,}662$ clauses): $\bigvee_{k=0}^{3} x_{n, k}$ for every $1 \le n \le 2662$.
+\item \emph{Symmetry-breaking clauses} ($12$ clauses): along the fixed four-element sequence $(s_1, s_2, s_3, s_4) = (3, 4, 5, 9)$, for each $1 \le i \le 4$ and each $1 \le k \le 3$, include the clause
+\[
+\neg x_{s_i, k} \vee \bigvee_{j = 1}^{i - 1} x_{s_j, k - 1}.
+\]
+(For $i = 1$, this gives the three unit clauses $\neg x_{3, 1}, \neg x_{3, 2}, \neg x_{3, 3}$, forcing $s_1 = 3$ to have colour $0$.)
+To see soundness, take any valid 4-colouring $\chi : \{1, \dots, 2662\} \to \{0, 1, 2, 3\}$ and assign to each $n$ the single true variable $x_{n, \pi(\chi(n))}$, where $\pi \in S_4$ renames colours in order of first appearance along $(s_1, s_2, s_3, s_4)$.
+Because the equation constraints are invariant under colour permutations, the renamed colouring remains valid and satisfies all $12$ symmetry clauses.
+\item \emph{Forbidden monochromatic solutions} ($4 \times 644{,}204 = 2{,}576{,}816$ clauses): for every positive solution $(x, y, z) \in \{1, \dots, 2662\}^3$ of $3x + 6y = 11z$ and every $k \in \{0, 1, 2, 3\}$, include $\neg x_{x, k} \vee \neg x_{y, k} \vee \neg x_{z, k}$ (merging repeated literals if any variables coincide).
+\end{itemize}
+In total, $F$ has $10{,}648$ variables and $2{,}579{,}490$ clauses.
+Two independently written generators, \texttt{gen.py} + \texttt{cnf.py} and the standalone definition-level writer \texttt{cnf2.py}, produce byte-identical DIMACS files with digests
+\begin{center}
+\small
+MD5: \texttt{f06e4db9ccc4ce746bbddd1743c55fb7},\\
+SHA-256: \texttt{a11adc1a90a72c4ebb927257525697b877b0e913aec43f24e489c7c6e6111eb1}.
+\end{center}
+
+\paragraph{2. Splitting tree and independent cover verification.}
+The driver \texttt{cnc.py} partitions the search space by branching on the colour of one integer at a time, yielding a splitting tree (\texttt{tree.txt}) with $2{,}760$ internal split nodes and $4{,}243$ leaf cubes (\texttt{leaves.txt}), all at depth~$8$.
+The search phase took $266$ CPU-hours ($89$ CPU-hours with a $500{,}000$-conflict split limit, followed by $177$ CPU-hours solving depth-8 cubes directly up to $20{,}000{,}000$ conflicts; the hardest leaf required $2.7 \times 10^6$ conflicts).
+
+To prove that the $4{,}243$ leaves cover every satisfying assignment of $F$, an independent C program (\texttt{treecheck.c}, $84$ lines, sharing no code with \texttt{cnc.py}) parses $F$, \texttt{tree.txt}, and \texttt{leaves.txt}, verifies that the first $2{,}662$ clauses are the at-least-one-colour clauses, and performs its own unit propagation at every split node.
+Specifically, at each split node $(C, n)$ branching on integer $n$, for every colour $k \in \{0, 1, 2, 3\}$ not kept as a child, \texttt{treecheck} verifies that $F \cup C \cup \{x_{n, k}\}$ derives a contradiction by unit propagation alone ($4{,}038$ pruned colours across the tree).
+It then verifies by literal-by-literal sorting and binary search that the empty root is present and that every one of the $7{,}002$ kept children is either another split node ($2{,}759$ non-root nodes) or one of the $4{,}243$ listed leaves ($2{,}760 + 4{,}243 - 1 = 7{,}002$ and $7{,}002 + 4{,}038 = 4 \times 2{,}760$).
+Compiled with \texttt{-O2 -Wall -Wextra -Werror} and also with AddressSanitizer and UndefinedBehaviorSanitizer (\texttt{-fsanitize=address,undefined -fno-sanitize-recover=all}), \texttt{treecheck} exits with status~$0$ and prints \texttt{TREE COVERS}.
+
+\paragraph{3. Certified LRAT refutations of all 4,243 leaves.}
+For every leaf cube $L$ in \texttt{leaves.txt}, \texttt{certify.py} appends the $8$ unit clauses of $L$ to $F$, invokes CaDiCaL~3.1.0~\cite{biere2024cadical} with \texttt{--lrat=true --binary=false}, and pipes the resulting LRAT proof directly into \texttt{lrat-check} from \texttt{drat-trim}~\cite{wetzler2014drattrim,cruzfilipe2017lrat}.
+Every single one of the $4{,}243$ leaves returned CaDiCaL exit code~$20$ (\texttt{UNSATISFIABLE}) and received \texttt{c VERIFIED} from \texttt{lrat-check}, recorded in \texttt{cert.jsonl} and audited by \texttt{cert\_summary.py} ($4{,}243$ verified, $0$ missing, $0$ failed).
+Summed over parallel workers, the certification pass took $795{,}090.1$ CPU-seconds ($\approx 221$ CPU-hours; minimum $10.7$\,s, median $91.0$\,s, maximum $1{,}246.4$\,s per leaf).
+Because the LRAT proofs were streamed through named pipes rather than stored on disk, independently re-checking all leaves requires re-running \texttt{certify.py}.
+
+\paragraph{4. Independent audits.}
+Two independent cross-vendor audits (by OpenAI \texttt{gpt-6.2-sol} and Google Gemini~4 Neon, recorded in~\cite{tanaka2026threesixeleven}) each wrote a fresh CNF generator from the mathematical definition (reproducing $F$ byte-for-byte), wrote an independent tree-cover checker (confirming the cover), and re-certified $23$ and $25$ leaves respectively, including the hardest leaves.
+The \texttt{gpt-6.2-sol} audit caught two defects in an earlier version of \texttt{treecheck.c} (matching cubes by a 64-bit hash rather than verbatim literal sequences, and calling \texttt{memcpy}/\texttt{memcmp} on a null pool pointer for an empty depth-0 cube); both were fixed and covered by sanitizer-tested unit tests in \texttt{test\_checkers.py}, and \texttt{certify.py} was tightened to require \texttt{lrat-check} exit status~$0$ in addition to \texttt{c VERIFIED} (which \texttt{lrat-check} emits precisely upon returning~$0$).
+Combining Propositions~\ref{prop:3611-five} and~\ref{prop:3611-2661} with this refutation proves Theorem~\ref{thm:3611}.
+
+\section{Small-coefficient 4-colourability and undecided candidates}
+\label{sec:small}
+
+\subsection{Lean~4 proof for \texorpdfstring{$0 < |a_i| \le 8$}{0 < |a\_i| <= 8}}
+\label{sec:small-lean}
+
+Every non-Rado triple $(a_0, a_1, a_2) \in \Z^3$ with $0 < |a_i| \le 8$ either has all coefficients of the same sign (1-colourable) or, after negation, permutation, and dividing out the greatest common divisor, reduces to an equation
+\[
+a x + b y = c z, \qquad 1 \le a \le b \le 8,\quad 1 \le c \le 8,\quad \gcd(a, b, c) = 1,\quad a \ne c,\quad b \ne c,\quad a + b \ne c.
+\]
+There are exactly $187$ such normalized equations.
+In \nolinkurl{TruthMines/RadoBoundedness/FourColours/Main.lean}, the kernel-evaluated Boolean check \texttt{coverCheck\_eq\_true} verifies that every non-regular triple in $\{1, \dots, 8\}^3$ normalizes into the $187$-element list \texttt{certTriples}.
+Each of the $187$ equations is proved 4-colourable by one of two methods:
+
+\paragraph{1. $p$-adic class certificates (183 equations).}
+Fix a prime $p$, a valuation period $m \ge 1$, a unit precision $k \ge 1$, and a table assigning a colour in $\{0, 1, 2, 3\}$ to every class
+\[
+\bigl(\vp(n) \bmod m,\; u_p(n) \bmod p^k\bigr) \in (\Z/m\Z) \times (\Z/p^k\Z)^\times.
+\]
+Write $a = p^{v_a} a'$, $b = p^{v_b} b'$, $c = p^{v_c} c'$ with $p \nmid a' b' c'$.
+In any positive solution $a x + b y = c z$, the minimum of $v_a + \vp(x)$, $v_b + \vp(y)$, and $v_c + \vp(z)$ is attained at least twice.
+Dividing by that minimal power $p^t$ leaves one of
+\[
+a' u_x + b' u_y = p^d c' u_z, \qquad a' u_x + p^d b' u_y = c' u_z, \qquad\text{or}\qquad p^d a' u_x + b' u_y = c' u_z
+\]
+for some gap $d \ge 0$.
+Because $p^d \bmod p^k$ vanishes for all $d \ge k$ while $d \bmod m$ is periodic of period $m$, every gap $d \ge 0$ shares both $(d \bmod m)$ and $(p^d \bmod p^k)$ with some representative $d' \in \{0, \dots, k + m - 1\}$.
+Modulo $p^k$, specifying two of the three unit parts determines the third uniquely.
+Thus the finite Boolean procedure \texttt{padicCheck} in \texttt{PadicClass.lean} tests all $r \in \{0, \dots, m - 1\}$, $d \in \{0, \dots, k + m - 1\}$, and residue pairs $(u, w) \in \{0, \dots, p^k - 1\}^2$; theorem \texttt{padicColour\_not\_monochromatic} proves that passing \texttt{padicCheck} guarantees no monochromatic positive solution over all of $\Npos$.
+Table~\ref{tab:padic-le8} records the distribution of $(p, m, k)$ across the $183$ equations, each verified inside Lean's kernel via \texttt{decide +kernel} in \texttt{Certificates.lean}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Distribution of the $183$ Lean-checked $p$-adic 4-colourings for $1 \le a \le b \le 8$, $1 \le c \le 8$ (\texttt{Certificates.lean}), together with the $4$ integer-base logarithmic 4-colourings (\texttt{LogClass.lean}).}
+\label{tab:padic-le8}
+\begin{tabular}{@{}rr@{\qquad}rr@{\qquad}rr@{\qquad}rr@{}}
+\toprule
+$(p, m, k)$ & Count & $(p, m, k)$ & Count & $(p, m, k)$ & Count & $(p, m, k)$ & Count \\
+\midrule
+$(5, 1, 1)$ & $62$ & $(2, 1, 3)$ & $12$ & $(7, 2, 1)$ & $3$ & $(7, 1, 1)$ & $1$ \\
+$(3, 2, 1)$ & $33$ & $(2, 2, 2)$ & $10$ & $(2, 4, 2)$ & $2$ & $(13, 1, 1)$ & $1$ \\
+$(2, 4, 1)$ & $23$ & $(2, 3, 1)$ & $17$ & $(2, 2, 3)$ & $1$ & \emph{Logarithmic} & $4$ \\
+$(5, 2, 1)$ & $17$ & $(3, 2, 2)$ & $1$  & \textbf{Total} & \textbf{187} & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{2. Integer-base digit-count colourings (4 equations).}
+The remaining four equations are coloured by $\chi(n) = \lfloor \log_R n \rfloor \bmod M$ with $M \le 4$ (\texttt{LogClass.lean}):
+\begin{itemize}
+\item $3x + 6y = z$ ($R = 3, M = 3$): setting $w := \max(x, y)$ gives $3w \le z \le 9w$, so $\lfloor \log_3 z \rfloor - \lfloor \log_3 w \rfloor \in \{1, 2\}$, contradicting congruence modulo~$3$.
+\item $7x + 8y = z$ ($R = 7, M = 3$): setting $w := \max(x, y)$ gives $7w \le z \le 15w < 49w$, so $\lfloor \log_7 z \rfloor - \lfloor \log_7 w \rfloor \in \{1, 2\}$, contradicting congruence modulo~$3$.
+\item $x + 2y = 6z$ ($R = 2, M = 4$): setting $w := \max(x, y)$ gives $2z \le w < 6z < 8z$, so $\lfloor \log_2 w \rfloor - \lfloor \log_2 z \rfloor \in \{1, 2, 3\}$, contradicting congruence modulo~$4$.
+\item $x + 8y = 3z$ ($R = 2, M = 4$): since $3z > 8y > 6y$, we have $z > 2y$, hence $\lfloor \log_2 z \rfloor \ge \lfloor \log_2 y \rfloor + 1$.
+Equal colour modulo~$4$ forces $\lfloor \log_2 z \rfloor \ge \lfloor \log_2 y \rfloor + 4$, so $z > 8y$, whence $2z < 3z - 8y = x < 3z < 4z$ and $\lfloor \log_2 x \rfloor - \lfloor \log_2 z \rfloor \in \{1, 2\}$, contradiction.
+\end{itemize}
+This proves Theorem~\ref{thm:small}(a).
+
+\subsection{Certificates up to coefficient 20 and remaining candidates}
+\label{sec:small-20}
+
+For $1 \le a \le b \le 20$, $1 \le c \le 20$ with $\gcd(a, b, c) = 1$, there are $3{,}181$ non-regular equations $ax + by = cz$.
+A SAT-guided search over $p$-adic class systems and rational-base logarithmic class systems $\lfloor \log_R n \rfloor \bmod M$ ($R = \mathrm{num}/\mathrm{den} > 1$) produced $3{,}153$ explicit 4-colouring certificates stored in \texttt{certificates.jsonl}: $3{,}063$ $p$-adic and $90$ logarithmic.
+
+Two checkers written separately from the search verify every certificate over all of $\Npos$:
+\begin{itemize}
+\item \texttt{verify\_padic.py} enumerates every reachable $p$-adic class triple across one period modulo $m$ and gaps $1 \le d < k + m$ (together with $d = 0$ where all three terms share the minimal valuation), refusing any monochromatic triple or malformed input.
+\item \texttt{verify\_log.py} works in exact rational arithmetic (\texttt{fractions.Fraction}): writing $i = b_R(x)$ and $j = b_R(y) = i + D$, any solution satisfies $b_R(z) - i \in \{L(D), L(D) + 1\}$ with $L(D) = \lfloor \log_R((a + b R^D)/c) \rfloor$.
+It computes exact thresholds $W_+, W_-$ beyond which $L(D) = D + \lfloor \log_R(b/c) \rfloor$ (for $D \ge W_+$) and $L(D) = \lfloor \log_R(a/c) \rfloor$ (for $D \le -W_-$), and checks the finite central window $[-W, W]$ plus one period $M$ in each tail.
+\end{itemize}
+Running \texttt{check.py 400} verifies all $3{,}153$ certificates rigorously and additionally scans all solutions up to $N = 400$ by brute force with zero failures (a brute-force scan up to $N = 1{,}500$ also passed with zero failures).
+Table~\ref{tab:cert-bounds} summarizes coverage as a function of the coefficient bound $B = \max(a, b, c)$.
+
+\begin{table}[t]
+\centering
+\small
+\caption{4-colouring certificate coverage across normalized coprime non-regular equations $ax + by = cz$ with $\max(a, b, c) \le B$. Among the 28 uncertified equations at $B = 20$, $(3, 6, 11)$ is proved 4-regular by Theorem~\ref{thm:3611}; the other 27 remain undecided.}
+\label{tab:cert-bounds}
+\begin{tabular}{@{}rrrrrl@{}}
+\toprule
+$B$ & Total & $p$-adic & Log & Uncertified & Uncertified triples $(a, b, c)$ \\
+\midrule
+$5$  & $43$    & $43$    & $0$  & $0$  & (none; matches~\cite{changdeloerawesley2022arxiv}) \\
+$8$  & $187$   & $183$   & $4$  & $0$  & (none; Lean-verified in Theorem~\ref{thm:small}(a)) \\
+$9$  & $277$   & $270$   & $6$  & $1$  & $(7, 8, 9)$ \\
+$10$ & $373$   & $365$   & $7$  & $1$  & $(7, 8, 9)$ \\
+$11$ & $523$   & $503$   & $15$ & $5$  & $(7, 8, 9)$, $(7, 11, 8)$, $(1, 7, 11)$, $(1, 8, 11)$, $(3, 6, 11)$ \\
+$12$ & $655$   & $633$   & $16$ & $6$  & the five above plus $(4, 12, 7)$ \\
+$16$ & $1{,}597$ & $1{,}540$ & $42$ & $15$ & the six above plus nine others \\
+$20$ & $3{,}181$ & $3{,}063$ & $90$ & $28$ & $(3, 6, 11)$ (4-regular) plus 27 undecided \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 27 undecided equations with $\max(a, b, c) \le 20$ are $(7, 8, 9)$, $(7, 11, 8)$, $(1, 7, 11)$, $(1, 8, 11)$, $(4, 12, 7)$, $(1, 14, 2)$, $(2, 13, 5)$, $(6, 14, 5)$, $(11, 13, 8)$, $(1, 14, 9)$, $(2, 14, 11)$, $(2, 7, 14)$, $(1, 7, 16)$, $(1, 11, 16)$, $(5, 20, 4)$, $(5, 19, 4)$, $(2, 18, 5)$, $(11, 19, 7)$, $(1, 19, 11)$, $(16, 19, 11)$, $(5, 20, 13)$, $(8, 19, 13)$, $(1, 19, 16)$, $(2, 13, 18)$, $(1, 14, 18)$, $(9, 18, 19)$, and $(4, 11, 20)$.
+An exploratory SAT campaign (single-run values, except where noted) investigated four of the smallest candidates; see Table~\ref{tab:sat-four}.
+In particular, $2x + 7y = 14z$ illustrates how long a finite $p$-adic pattern can persist: every solution has $(x, y, z) = (7s, 2t, s + t)$, and colouring multiples of $7$ by $v_7(n) \in \{1, 2, 3, 4\}$ and non-multiples by $\{\pm n \bmod 7\} \mapsto \{2, 3, 4\}$ avoids monochromatic solutions on $\{1, \dots, 16{,}806\}$ (verified by \texttt{check\_2\_7\_14.py}), stopping only at $7^5 = 16{,}807$.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Exploratory SAT data for four small uncertified equations (recorded in \nolinkurl{experiments/rado-three-variable-lower/README.md}). The four values of $R_3$ were checked with DRAT proofs via \texttt{drat-trim}; $R_4(3x + 6y = 11z) = 2662$ is certified by Theorem~\ref{thm:3611}; the other $R_2$ and $p$-adic barrier entries are single-run observations.}
+\label{tab:sat-four}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Equation & $R_2$ & $R_3$ (DRAT) & Largest 4-colourable $N$ found & $p$-adic class barrier \\
+\midrule
+$7x + 8y = 9z$  & $36$ & $196$ & $1{,}407$ & $1{,}408 = 2^7 \cdot 11$ \\
+$x + 7y = 11z$  & $16$ & $143$ & $1{,}209$ & $1{,}210 = 10 \cdot 11^2$ \\
+$3x + 6y = 11z$ & $16$ & $110$ & $2{,}661$ (sharp: $R_4 = 2{,}662$) & $2{,}662 = 2 \cdot 11^3$ \\
+$x + 8y = 11z$  & $26$ & $180$ & $1{,}088$ & $1{,}089 = 9 \cdot 11^2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Verification and reproducibility}
+\label{sec:repro}
+
+\subsection{Repositories, Zenodo archives, and checksums}
+
+All Lean~4 proofs, SAT/LRAT generators, checkers, and certificate files are publicly archived in three locations:
+\begin{itemize}
+\item \emph{Lean~4 upper bound and $|a_i| \le 8$ standalone release}~\cite{tanaka2026bound}: \url{https://github.com/truth-mines/rado-three-variable-bound}, tag \texttt{v2.0.0}, DOI \href{https://doi.org/10.5281/zenodo.24713080}{\nolinkurl{10.5281/zenodo.24713080}}, commit\\
+\texttt{0afde0fad400010c6d601fa13450d7553cc00916}.
+\item \emph{$3x + 6y = 11z$ SAT/LRAT certificate, Lean~4 5-colouring, and $B \le 20$ archive}~\cite{tanaka2026threesixeleven}: \url{https://github.com/truth-mines/rado-three-six-eleven}, tag \texttt{v1.0.0}, DOI \href{https://doi.org/10.5281/zenodo.24748314}{\nolinkurl{10.5281/zenodo.24748314}}, commit\\
+\texttt{8e233d6c18adca9bd7f4dd179e99a8d7c609fc98}.
+\item \emph{Monorepo source tree}: \url{https://github.com/tomato414941/truth-mines}, at commit\\
+\texttt{489e0173d5dd29e0aa7de82e3d56f1ca0f5e0a47}, containing \nolinkurl{TruthMines/RadoBoundedness/} ($11$ Lean files, $5{,}573$ lines total) and \nolinkurl{experiments/rado-three-variable-lower/}.
+\end{itemize}
+The Lean~4 formalization targets toolchain \texttt{leanprover/lean4:v4.35.0}~\cite{moura2021lean4} with Mathlib.
+The four Python and JSONL certificate-checking files (\nolinkurl{check.py}, \nolinkurl{verify_padic.py}, \nolinkurl{verify_log.py}, and \nolinkurl{certificates.jsonl}) are packaged in \texttt{anc/} of the Hexagon source bundle; the C tree checker, plain-text tree, leaf, and colouring artifacts, and Lean~4 files remain in the public repositories and Zenodo archives.
+Table~\ref{tab:sha} gives exact byte sizes and SHA-256 digests of the primary non-Lean verification artifacts at commit \texttt{489e0173d5dd29e0aa7de82e3d56f1ca0f5e0a47}.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Primary verification programs and data files under \nolinkurl{experiments/rado-three-variable-lower/} at commit \texttt{489e0173d5dd29e0aa7de82e3d56f1ca0f5e0a47}, with sizes in bytes and SHA-256 digests. Files marked with $\ast$ are also included in \texttt{anc/} of the Hexagon source archive.}
+\label{tab:sha}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+File & Bytes & SHA-256 \\
+\midrule
+\nolinkurl{check.py}$^\ast$ & $2{,}113$ & \texttt{bb3b0216c4b99d06a6b812e1aed264808e24472b882c126ae85563bd94096fa2} \\
+\nolinkurl{verify\_padic.py}$^\ast$ & $6{,}431$ & \texttt{894ef1773b89b771072b9842db6e661ef3219f26e59e76131e69100792202c60} \\
+\nolinkurl{verify\_log.py}$^\ast$ & $2{,}788$ & \texttt{e2de984d3e57ae0803535e9339686a01f20d351696657bbd486d9921e432c2df} \\
+\nolinkurl{certificates.jsonl}$^\ast$ & $192{,}892$ & \texttt{f0109767d8f3fb9773af499e9ba531a0656259913e0f07a1fbdfb362ea059ad7} \\
+\nolinkurl{cnc/gen.py} & $728$ & \texttt{791b8524db1353838a4753dc92210456148a85592aef2b7174a034420d91bd31} \\
+\nolinkurl{cnc/cnf.py} & $1{,}743$ & \texttt{7a3e3b9263057329634228e46d8a75c03327f19a5044419a588c8e77179f88c3} \\
+\nolinkurl{cnc/cnf2.py} & $1{,}331$ & \texttt{9206d23270b90a62b0a4e833775126be7731f2a0794c335eea4db258343944ec} \\
+\nolinkurl{cnc/treecheck.c} & $6{,}975$ & \texttt{ab575c36a7a644aaf6d8357b05c2a044254d064d6145d6a8b338cc831e3c5c77} \\
+\nolinkurl{cnc/certify.py} & $2{,}290$ & \texttt{a3db08672814aaab0016de43860b5bbf8f34b1302e2c64110834897244835a25} \\
+\nolinkurl{cnc/cert\_summary.py} & $1{,}464$ & \texttt{c3ba026a8eacd012e0af05af8a4c6b89995de4e47b0e38a0ea12eecf2f48b0b5} \\
+\nolinkurl{cnc/check\_colouring.py} & $686$ & \texttt{8b0ac3d3ef942653de48be2884b434cfef27a9d481e6fb1d0330b68e0793be23} \\
+\nolinkurl{cnc/3-6-11-2662/tree.txt} & $126{,}113$ & \texttt{0d6f0c358891e0bbb18ca642e740caaf0f9bd0e6cadd7b708b8afffc24f1b08c} \\
+\nolinkurl{cnc/3-6-11-2662/leaves.txt} & $178{,}206$ & \texttt{20c0d19c055ba01333d6a73b5bd1efd16f9fbae49ea400fe0f0ab7943e111762} \\
+\nolinkurl{cnc/3-6-11-2662/cert.jsonl} & $443{,}282$ & \texttt{5152c291b27a9976700ad7b8acff65f113c3cfeb2b7fdad3893fb2c31d7fb04c} \\
+\nolinkurl{cnc/3-6-11-2662/colouring\_2661.txt} & $2{,}661$ & \texttt{0c1124863c1262cf762628d3f420602377b0e913aec43f24e489c7c6e6111eb1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reproduction commands}
+
+From the unpacked Hexagon bundle (Python~3 standard library only; omit \texttt{-O} and use \texttt{-E -B} so the completeness assertions in \texttt{check.py} remain enabled and no bytecode cache is written):
+{\small
+\begin{verbatim}
+python3 -E -B anc/check.py 400
+\end{verbatim}
+}
+\noindent This checks all $3{,}153$ 4-colouring certificates in under one minute and prints
+{\scriptsize
+\begin{verbatim}
+3181 equations, 3063 p-adic and 90 logarithmic certificates, 28 open, 0 failures (brute force up to 400)
+\end{verbatim}
+}
+
+From the \texttt{cnc/} directory of~\cite{tanaka2026threesixeleven} (requiring only Python~3 and a C compiler, under one minute):
+{\small
+\begin{verbatim}
+python3 -E -B gen.py 3 6 11 2662 > t.txt
+python3 -E -B cnf.py 3 6 11 4 2662 t.txt f.cnf 3,4,5,9
+python3 -E -B cnf2.py 3 6 11 4 2662 3,4,5,9 | cmp - f.cnf
+cc -O2 -Wall -Wextra -Werror -o treecheck treecheck.c
+./treecheck f.cnf 4 3-6-11-2662/leaves.txt < 3-6-11-2662/tree.txt
+python3 -E -B check_colouring.py 3 6 11 3-6-11-2662/colouring_2661.txt
+python3 -E -B cert_summary.py 3-6-11-2662/leaves.txt 3-6-11-2662/cert.jsonl
+\end{verbatim}
+}
+\noindent Re-generating and re-verifying all $4{,}243$ LRAT proofs from scratch requires CaDiCaL~3.1.0 and \texttt{lrat-check} (about $221$ CPU-hours):
+{\footnotesize
+\begin{verbatim}
+python3 -E -B certify.py f.cnf 3-6-11-2662/leaves.txt new.jsonl <workers> cadical lrat-check
+\end{verbatim}
+}
+\noindent Re-checking the Lean~4 theorems from scratch requires \texttt{elan} with toolchain \texttt{v4.35.0} and running \texttt{lake build} followed by \texttt{\#print axioms} in either standalone repository~\cite{tanaka2026bound,tanaka2026threesixeleven}.
+
+\section{Open problems}
+\label{sec:open}
+
+\begin{enumerate}
+\item \emph{Sharp homogeneous three-variable threshold.}
+Determine the exact value of $K_3^{\mathrm{hom}} \in [5, 12]$ (Ben Green's Open Problem~21~\cite{green2024}).
+In particular, does $c(a) \le 11$ hold for every non-Rado triple $a \in \Z^3$?
+By Remark~\ref{rem:cutoff}, lowering $12$ to $11$ requires either a $p$-adic colouring mechanism stronger than Propositions~\ref{prop:two-eq-vp} and~\ref{prop:one-pos-vp} or a non-linear or cross-prime aggregation argument.
+\item \emph{Smallest undecided equation.}
+Determine whether $7x + 8y = 9z$ is 4-regular or admits a 4-colouring of $\Npos$ outside the single-system $p$-adic and logarithmic families tested in Section~\ref{sec:small-20}.
+More generally, settle the remaining 27 undecided equations with coefficients at most $20$.
+\item \emph{5-regular non-regular three-variable equations.}
+Does there exist a non-regular homogeneous three-variable linear equation with $c(a) \ge 6$?
+\item \emph{Formal verification of the lower bound.}
+Verify the unsatisfiability certificate of $R_4(3x + 6y = 11z) \le 2662$ inside Lean~4 (for instance, by checking the splitting tree and LRAT proofs with a verified Lean~4 LRAT checker) so that $K_3^{\mathrm{hom}} \ge 5$ rests on the same formal kernel as Theorem~\ref{thm:upper12}.
+\item \emph{Inhomogeneous three-variable equations.}
+Does the 12-colour method of Theorem~\ref{thm:upper12} combine with Fox and Kleitman's reduction~\cite[Theorem~3(1)]{foxkleitman2006} to improve $k(1, 3) \le 36$?
+\end{enumerate}
+
+\section{AI assistance disclosure}
+\label{sec:ai}
+
+The human contributor directed the research program, approved the publication scope, and takes responsibility for the submission.
+AI coding and reasoning agents assisted in developing, formalizing, auditing, and writing up the results as follows:
+\begin{itemize}
+\item AI coding and reasoning agents assisted in discovering the 3-fold circular $p$-adic strengthenings, the two-base product and two-sided logarithmic 12-colourings, and the Lean~4 formalization of Theorem~\ref{thm:upper12} (\texttt{TruthMines/RadoBoundedness/}, commits \texttt{22a9a8fc} and \texttt{e6d7badb}).
+\item Claude Fable~5.2 (Anthropic) developed the 4-colouring certificate search and independent checkers for coefficients up to $20$, the Lean~4 formalizations of Theorem~\ref{thm:small}(a) and Proposition~\ref{prop:3611-five}, and the cube-and-conquer SAT/LRAT pipeline establishing Theorem~\ref{thm:3611}.
+\item OpenAI \texttt{gpt-6.2-sol} (via Codex CLI) and Google Gemini~4 Neon performed independent cross-vendor audits of the $3x + 6y = 11z$ SAT/LRAT proof, writing independent CNF generators and tree-cover checkers and re-certifying $23$ and $25$ leaves respectively; the \texttt{gpt-6.2-sol} audit identified two bugs in an earlier version of \texttt{treecheck.c} that were fixed and regression-tested before release.
+\item Google Gemini~4 Neon drafted this unified LaTeX manuscript, bibliography, and submission intake sheet from the primary Lean~4 sources, checkers, and certificate files, verified all rational box inequalities and bibliography records, and audited the bundle.
+\end{itemize}
+No independent human peer review has been performed yet.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
