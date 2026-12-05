@@ -4133,7 +4133,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-05T16:01:37Z",
+  "generated_at": "2026-12-05T16:14:24Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -8944,19 +8944,19 @@
   },
   "totals": {
     "attention": {
-      "active": 1119,
+      "active": 1118,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 267,
+      "ours": 269,
       "quiet": 3530
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 579,
+    "curated": 580,
     "curated_status": {
-      "bounded": 172,
+      "bounded": 173,
       "claimed": 91,
       "open": 218,
       "settled": 98
@@ -8964,14 +8964,14 @@
     "drift": {
       "current": 1255,
       "moved": 274,
-      "unchecked": 3431
+      "unchecked": 3432
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 579,
+      "curated": 580,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -8980,13 +8980,13 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 295,
+      "truth_mines": 296,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4960,
+    "problems": 4961,
     "status": {
-      "bounded": 173,
+      "bounded": 174,
       "claimed": 198,
       "open": 3565,
       "settled": 1024
@@ -8994,7 +8994,7 @@
     "tier": {
       "catalog": 4381,
       "frontier": 321,
-      "landmark": 215,
+      "landmark": 216,
       "millennium": 6,
       "watch": 37
     },
@@ -9005,7 +9005,7 @@
       "certificate": 117,
       "lean": 481,
       "none": 3460,
-      "paper": 890,
+      "paper": 891,
       "unverified": 12
     }
   }
