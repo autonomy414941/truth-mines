@@ -17,7 +17,10 @@ _ARXIV = re.compile(r"(?:arxiv:|arxiv\.org/(?:abs|pdf)/|10\.48550/arxiv\.)([^\s?
 _DOI = re.compile(r"10\.\d{4,9}/[^\s?#]+", re.I)
 _SHA = re.compile(r"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])", re.I)
 _CHECK = re.compile(r"(?:none|review:\s*\S.*|certificate:[^@#]+@[0-9a-f]{7,40}#[0-9a-f]{64})", re.I)
-_INTERVAL = r"\[\s*(-?\d+(?:/\d+)?)\s*,\s*(-?\d+(?:/\d+)?)\s*\]"
+_INTERVAL = r"\[\s*(-?\d+(?:/[1-9]\d*)?)\s*,\s*(-?\d+(?:/[1-9]\d*)?)\s*\]"
+_INTERVAL_RE = re.compile(_INTERVAL)
+_NON_BOUND_INTERVAL_PREFIX = re.compile(r"(?:[\w}](?:\(\s*)?|(?:(?<!\w)U|\u222a|\\cup)\s*)$")
+_SET_UNION_SUFFIX = re.compile(r"^\s*(?:\u222a|\\cup(?![a-zA-Z])|U(?!\w))")
 
 
 def _catalog_rows(catalog: Any) -> Mapping[str, Any]:
@@ -204,21 +207,50 @@ def validate(
     return errors
 
 
-def _boundary_interval(case: str, quantity: str, catalog_rows: Mapping[str, Any]) -> re.Match[str] | None:
+def _interval_endpoints(match: re.Match[str] | None) -> tuple[Fraction, Fraction] | None:
+    if match is None:
+        return None
+    lower, upper = map(Fraction, match.groups())
+    return lower, upper
+
+
+def _is_bound_interval(boundary: str, match: re.Match[str]) -> bool:
+    prefix = boundary[:match.start()]
+    suffix = boundary[match.end():]
+    return not (_NON_BOUND_INTERVAL_PREFIX.search(prefix) or _SET_UNION_SUFFIX.match(suffix))
+
+
+def _boundary_interval(
+    case: str,
+    quantity: str,
+    catalog_rows: Mapping[str, Any],
+) -> tuple[Fraction, Fraction] | None:
     base = _base_case(case, catalog_rows)
     row = catalog_rows.get(base)
-    boundary = str(row.get("boundary", "")) if isinstance(row, Mapping) else ""
+    if not isinstance(row, Mapping):
+        return None
+    status = row.get("status")
+    if isinstance(status, str) and status.strip().lower() == "settled":
+        return None
+    boundary = str(row.get("boundary") or "")
     scope = case.removeprefix(base).removeprefix(":")
     if scope and ":" in scope:
         return None
     if zarankiewicz := re.fullmatch(r"z\(\s*(\d+)\s*,\s*(\d+)\s*;\s*(\d+)\s*,\s*(\d+)\s*\)", quantity, re.I):
         m, n, s, t = zarankiewicz.groups()
         if not scope or scope == f"dimensions={m}x{n},k={s},{t}":
-            return re.search(
+            match = re.search(
                 rf"z\s*\(\s*{m}\s*,\s*{n}\s*;\s*{s}\s*,\s*{t}\s*\)\s*(?:in|=)?\s*{_INTERVAL}",
                 boundary, re.I,
             )
-    return re.search(_INTERVAL, boundary) if case == base and "z(" not in quantity else None
+            return _interval_endpoints(match)
+        return None
+    if case != base or "z(" in quantity.lower():
+        return None
+    for match in _INTERVAL_RE.finditer(boundary):
+        if _is_bound_interval(boundary, match):
+            return _interval_endpoints(match)
+    return None
 
 
 def project(catalog: Any, records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
@@ -268,9 +300,9 @@ def project(catalog: Any, records: Sequence[Mapping[str, Any]]) -> dict[str, Any
         if case in blocked_cases:
             continue
         interval = _boundary_interval(case, quantity, catalog_rows)
-        if not interval:
+        if interval is None:
             continue
-        stated_lower, stated_upper = map(Fraction, interval.groups())
+        stated_lower, stated_upper = interval
         if (
             (bounds.lower is not None and bounds.lower > stated_upper)
             or (bounds.upper is not None and bounds.upper < stated_lower)

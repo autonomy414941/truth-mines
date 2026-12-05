@@ -44,7 +44,10 @@ class EvidenceTests(unittest.TestCase):
 
     def test_pilot_quotes_match_pinned_sources_and_projection_contains_populated_cases(self):
         self.assertEqual(evidence.validate(self.catalog, self.records, self.sources), [])
-        cases = evidence.project(self.catalog, self.records)["cases"]
+        projection = evidence.project(self.catalog, self.records)
+        self.assertEqual(projection["boundary_mismatches"], [])
+        self.assertEqual(projection["contradictions"], [])
+        cases = projection["cases"]
         expected_cases = set()
         for row in self.records:
             if row["type"] == "result":
@@ -109,6 +112,96 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(blocked["contradictions"], [{"case": "a", "quantity": ""}])
         self.assertEqual(blocked["cases"]["b"]["grounded"], [])
         self.assertEqual(blocked["boundary_mismatches"], [])
+
+    def test_settled_problems_ignore_prose_intervals_in_boundary_checks(self):
+        settled_cases = (
+            (
+                "permanental-stars-direct-sum",
+                "None for direct-sum closure; star iff x in {0, 1} U [1/16, 15/16]",
+                "min_order",
+                "=",
+                3,
+            ),
+            (
+                "settled-historical-bracket",
+                "None (historical bracket was [1, 3])",
+                "n",
+                ">=",
+                9,
+            ),
+            (
+                "settled-zarankiewicz",
+                "None (resolved from z(23, 24; 3, 3) in [230, 232])",
+                "z(23,24;3,3)",
+                "=",
+                235,
+            ),
+        )
+        for case, boundary, quantity, direction, value in settled_cases:
+            with self.subTest(case=case):
+                catalog = {case: {"status": "settled", "boundary": boundary}}
+                record = result(case, "exact", "construction", quantity=quantity, direction=direction, value=value)
+                self.assertEqual(evidence.project(catalog, [record])["boundary_mismatches"], [])
+
+    def test_non_bound_mathematical_intervals_are_skipped_while_real_bounds_match(self):
+        non_bound_boundaries = (
+            ("function-space-compact", "Complemented subspaces of L_1[0,1]"),
+            ("function-space-spaced", "Continuous functions on C[0, 1]"),
+            ("function-argument-domain", "0.4222286000 <= t_Z([0,1]) <= 0.4226846976"),
+            ("ascii-set-union", "star iff x in {0, 1} U [1/16, 15/16]"),
+            ("unicode-set-union", "star iff x in {0, 1} \u222a [1/16, 15/16]"),
+            ("disjoint-union-left-and-right", "x in [0, 1] U [2, 3]"),
+        )
+        for label, boundary in non_bound_boundaries:
+            with self.subTest(non_bound=label):
+                catalog = {"demo": {"status": "open", "boundary": boundary}}
+                record = result("demo", "exact", "bound", quantity="x", direction="=", value=3)
+                self.assertEqual(evidence.project(catalog, [record])["boundary_mismatches"], [])
+
+        skipped_then_bound = {"demo": {"status": "bounded", "boundary": "On L_1[0,1], sharp constant c in [4, 5]"}}
+        in_range = result("demo", "inside", "bound", quantity="c", direction="=", value="9/2")
+        out_of_range = result("demo", "outside", "bound", quantity="c", direction=">=", value=9)
+        self.assertEqual(evidence.project(skipped_then_bound, [in_range])["boundary_mismatches"], [])
+        self.assertEqual(
+            evidence.project(skipped_then_bound, [out_of_range])["boundary_mismatches"],
+            [{"case": "demo", "quantity": "c"}],
+        )
+
+        genuine_bounds = (
+            ("status-omitted-bare", {"boundary": "[1, 3]"}, "n", 2, 9),
+            ("open-bound", {"status": "open", "boundary": "R^s in [4, 5]"}, "R^s", "9/2", 9),
+            (
+                "rational-bound",
+                {"status": "bounded", "boundary": "R^s in [4199/1000, 425452/100000] = [4.199, 4.25452]"},
+                "R^s",
+                "4199/1000",
+                5,
+            ),
+            (
+                "function-value-bound",
+                {"status": "bounded", "boundary": "f(B^2) in [571/2500, 1/4] = [0.2284, 0.25]"},
+                "f(B^2)",
+                "571/2500",
+                1,
+            ),
+            (
+                "zarankiewicz-bound",
+                {"status": "open", "boundary": "z(23, 24; 3, 3) in [230, 232]"},
+                "z(23,24;3,3)",
+                231,
+                240,
+            ),
+        )
+        for label, row, quantity, valid_value, mismatch_value in genuine_bounds:
+            with self.subTest(genuine_bound=label):
+                catalog = {"demo": row}
+                matching = result("demo", "within", "bound", quantity=quantity, direction=">=", value=valid_value)
+                mismatching = result("demo", "above", "bound", quantity=quantity, direction=">=", value=mismatch_value)
+                self.assertEqual(evidence.project(catalog, [matching])["boundary_mismatches"], [])
+                self.assertEqual(
+                    evidence.project(catalog, [mismatching])["boundary_mismatches"],
+                    [{"case": "demo", "quantity": quantity}],
+                )
 
     def test_implication_cycles_need_grounding(self):
         edges = [implication(["a"], "b"), implication(["b"], "a")]
