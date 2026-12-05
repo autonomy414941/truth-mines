@@ -4133,7 +4133,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-05T22:17:36Z",
+  "generated_at": "2026-12-05T22:34:21Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -8944,10 +8944,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1111,
+      "active": 1110,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 282,
+      "ours": 283,
       "quiet": 3524
     },
     "coverage_tier": {
@@ -8962,8 +8962,8 @@
       "settled": 98
     },
     "drift": {
-      "current": 1264,
-      "moved": 265,
+      "current": 1265,
+      "moved": 264,
       "unchecked": 3432
     },
     "fields_covered": 30,
@@ -8980,7 +8980,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 310,
+      "truth_mines": 311,
       "wikipedia": 375
     },
     "own_mentions": 1506,
