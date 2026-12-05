@@ -1,0 +1,10 @@
+# Verification and independent review
+
+The theorem uses the polynomial density argument in the manuscript. The two standard-library programs check finite identities and examples with exact arithmetic.
+
+- `verify.py` computes alignment weights by dynamic programming. It checks the stated interval for the Gaussian quadratic form, all six two-word principal determinants, and two positive controls. In 100 constant-word tests it sums the series in (2) exactly by expanding a product of binomial polynomials in the Newton basis. The tests include zero similarity and similarity greater than one.
+- `independent.py` enumerates paths and counts squared-distance exponents. It obtains the Gaussian quadratic form as a polynomial in `q` with integer coefficients and certifies the interval after multiplication by `16^82`. It checks 36 Delannoy counts and 375 stretch-count identities. Exact elimination supplies further positive controls. For a two-letter alphabet with local matrix `[[1, 3], [3, 9]]`, the constant words `a, aa, b` with coefficients `(3, 1, -1)` give quadratic form `-9`.
+
+A blind Claude Opus 5.5 session received the definitions, proposed equivalence, Gaussian inputs and coefficient vector. It had no manuscript or verifier and no tool access. It rederived all three implications, the Fourier formula, and the finite witness, and supplied the path enumeration implementation. Its original program passed on replay. The version in this directory retains the exact checks and tests the full rational interval.
+
+A separate Claude Opus 5.5 manuscript review accepted the mathematics and requested clearer Gaussian priority wording and verification of the original conjecture and optimized-Python checks. The manuscript now quotes Appendix B.5 directly and explicitly disclaims Gaussian priority. A fresh Claude Opus 5.5 session reviewed the revised manuscript and primary verifier and returned **ACCEPT**, with no required changes. The source and repository checks were performed separately from these offline reviews.
