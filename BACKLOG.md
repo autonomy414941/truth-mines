@@ -4,4 +4,6 @@
 - [doing] Investigate dimension-free weak-type $(1,1)$ bound for the centered Euclidean ball Hardy–Littlewood maximal operator (`centered-ball-maximal-dimension-free-endpoint`, Stein–Strömberg 1983 and Spector–Stockdale `arXiv:2609.05377v2`)
 - [doing] Run Cartographer Pass 2 on `frontier-map/` using `frontier-map/cartographer_queue.py` to promote unlinked `mining/prior-work/` obstructions, fast-landed `attention=ours` rows, and missing `implication` edges
 - [doing] Package and preflight `TruthMines/DisconnectedRealizationSpace` (12-element rank-3 oriented matroid beating Tsukamoto 2013) as Palomar #7 (`truth-mines/disconnected-realization-space`, stop before Gate 2 `POST /api/submit`)
+- [doing] Package and preflight `TruthMines/OpaqueSets` (`truth-mines/planar-opaque-set-bounds`) and `TruthMines/GallaiPathDecomposition` (`truth-mines/gallai-path-decomposition`, Erdős #583) in parallel for immediate Palomar submission right after #7
+- [doing] Attack Ben Green Open Problem 21 (`green-21-rado-below-twelve`): strictly beat `minColours a ≤ 12` (`≤ 11` or exact sharp resolution in `[5, 12]`) with a new colouring/aggregation mechanism beyond the `M = 12` 3-fold circular `p`-adic barrier
 - [todo] Decide whether to release `tools/check_prior_art.py` and `tools/verify_lean.py` as standalone utilities
