@@ -68,3 +68,5 @@ import TruthMines.FirschingPolytopality.Questions
 import TruthMines.GlobalAlignmentKernel.Questions
 import TruthMines.AngularGaussianModes.Questions
 import TruthMines.ReciprocalGammaLogConcavity.Questions
+import TruthMines.GallaiPathDecomposition.Main
+import TruthMines.GallaiPathDecomposition.Questions
