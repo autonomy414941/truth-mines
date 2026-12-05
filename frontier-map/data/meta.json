@@ -3074,7 +3074,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-05T14:34:52Z",
+  "generated_at": "2026-12-05T15:03:55Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -7879,10 +7879,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1120,
+      "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 263,
+      "ours": 264,
       "quiet": 3532
     },
     "coverage_tier": {
@@ -7897,8 +7897,8 @@
       "settled": 98
     },
     "drift": {
-      "current": 1244,
-      "moved": 279,
+      "current": 1245,
+      "moved": 278,
       "unchecked": 3436
     },
     "fields_covered": 30,
@@ -7915,7 +7915,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 291,
+      "truth_mines": 292,
       "wikipedia": 375
     },
     "own_mentions": 1506,
@@ -7937,10 +7937,10 @@
     "truth_mines_questions": 191,
     "truth_mines_settled": 135,
     "verification": {
-      "certificate": 116,
+      "certificate": 117,
       "lean": 480,
       "none": 3460,
-      "paper": 891,
+      "paper": 890,
       "unverified": 12
     }
   }
