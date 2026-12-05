@@ -2,6 +2,20 @@
 
 Truth Mines is the canonical living repository for machine-checked Lean 4 proofs, independently verified computational certificates, and a frontier map of open problems across mathematics.
 
+## Selected results
+
+| Area | Result | Verification | Entry |
+| --- | --- | --- | --- |
+| Complex analysis | Bergman kernel zeros on convex and strongly convex real-analytic domains in $\mathbb{C}^2$ (Boas 2000 Problem 5) | Lean 4 | [TruthMines/LuQiKengBergmanZeros](TruthMines/LuQiKengBergmanZeros/README.md) |
+| Discrete geometry | Kuperberg's quadrilateral conjecture: explicit $\mathrm{Area}(Q) \le \frac{141}{100}\,\mathrm{Area}(K)$ for every planar convex body | Lean 4 | [TruthMines/KuperbergQuadrilateral](TruthMines/KuperbergQuadrilateral/README.md) |
+| Extremal combinatorics | Hypercube $C_6$ edge Turán density $\pi_e(C_6) \le \frac{36{,}037{,}459}{100{,}663{,}296} < \frac{179}{500}$ | Lean 4 | [TruthMines/HypercubeC6Turan](TruthMines/HypercubeC6Turan/README.md) |
+| Discrete geometry | Radó's unit-ball covering problem: universal non-sharpness of Blichfeldt's lattice bound for all $d \ge 2$, plus records in $d = 2, 3, 4, 8$ | Lean 4 | [TruthMines/RadoLatticeCovering](TruthMines/RadoLatticeCovering/README.md) |
+| Operations research | Alpern's symmetric rendezvous value on the line: $4.199 \le R^s \le 4.25452$, cutting 47.3% of the 2008 benchmark interval | Lean 4 | [TruthMines/AlpernRendezvous](TruthMines/AlpernRendezvous/README.md) |
+| Oriented matroids | 12-point rank-3 point configuration with a disconnected realization space (improving Tsukamoto's 2013 record of 13) | Exact rational certificate | [experiments/smallest-disconnected-realization-space](experiments/smallest-disconnected-realization-space/README.md) |
+| Spectral theory | Sharp Hausdorff convergence criterion ($\operatorname{int}\sigma(A) = \varnothing$) and resolution of Böttcher–Embree–Lindner (2002) Conjectures 7.1–7.4 | Proof + rational verifiers | [experiments/laurent-local-perturbations](experiments/laurent-local-perturbations/README.md) |
+| Spectral theory | Disproof of Böttcher–Grudsky (2002) Conjecture 2.3 at minimal band span $p + q = 3$ and iff hole-selection criterion for analytic Toeplitz symbols | Proof + rational verifiers | [experiments/toeplitz-spectral-value-jumps](experiments/toeplitz-spectral-value-jumps/README.md) |
+| Spectral PDE | Universal upper bounds in every dimension $n \ge 2$ on the first-two-eigenvalue ratios $\Lambda_2/\Lambda_1$ (buckling) and $\Gamma_2/\Gamma_1$ (clamped plate) | Proof + exact verifiers | [experiments/buckling-plate-ratio-all-dimensions](experiments/buckling-plate-ratio-all-dimensions/README.md) |
+
 ## Repository layout
 
 | Path | Contents |
