@@ -14,6 +14,10 @@ non-orientable surfaces up to N6 except N4 [BL, Section 7]; `experiments/nonorie
 that N4 needs 10 vertices, one more than its triangulations. N7 is the next surface, and it needs at least one more
 vertex than its triangulations as well.
 
+Whether 11 vertices suffice is open. A search over the 11-vertex triangulations made by splitting a vertex of one of
+the fourteen found 19 that pass the sign conditions of Lemma 4 but no realization of any of them (see "The search for
+an 11-vertex realization").
+
 **What "realization" means.** As in [BL, Section 2] and [L, Section 1]: for a triangulation Δ (a simplicial complex
 whose underlying space is the surface) and a map ψ from its vertices to R^3, ψ is a polyhedral realization when the
 simplex-wise linear map φ_ψ: |Δ| → R^3 it induces is locally injective, that is, a simplex-wise linear immersion.
@@ -173,6 +177,24 @@ from drat-trim. Each CNF is refuted in 3 to 11 seconds. The 14 refutations hold 
 of `experiments/nonorientable-surface-immersions`, whose controls on surfaces with known answers (spheres, tori,
 projective planes, Klein bottles, N3, N5) agree with the literature.
 
+## The search for an 11-vertex realization
+
+Splitting a vertex v of a 10-vertex triangulation at two vertices a, b of its link replaces v by two vertices joined
+by an edge, each taking the triangles of the star of v on one side of a and b, and adds the triangles {v, v′, a} and
+{v, v′, b}. The result has 11 vertices, 48 edges and 32 triangles and is again a triangulation of N7.
+`search/split_sweep.py` takes every vertex of the 14 classes and every pair a, b that is not adjacent on its 9-cycle
+link (14 × 10 × 27 = 3,780 splits), keeps one split per orbit of the automorphism group of the class (orders 2, 1,
+5, 1, 6, 2, 1, 2, 1, 2, 3, 9, 12 and 60 for Lutz's entries 1 to 14), which leaves 1,884, and runs CaDiCaL on the CNF
+of each with a 300-second limit. Every instance was answered within 28 seconds: 1,865 UNSAT and 19 SAT (15 from
+entry 2 and one each from entries 5, 7, 9 and 13). The 19 are in `search/eleven-vertex-sat-splits.jsonl`.
+`search/realize_splits.py` then ran the annealing of `search/anneal.c` (from
+`experiments/nonorientable-surface-immersions`) on them for 20 minutes, 21 runs of 2,000,000 steps per split, and no
+run ended with a realization.
+
+No proofs were kept for the UNSAT answers, so those splits are not shown to be unrealizable, and a failed annealing
+run proves nothing. Not searched: splits at adjacent link vertices (which subdivide a triangle of the 10-vertex
+triangulation) and the 11-vertex triangulations of N7 that are not vertex splits of a 10-vertex one.
+
 ## Audits
 
 Two models from other vendors audited the proof and the code, read-only, with the brief to find any error that would
@@ -193,6 +215,10 @@ make the claim false or the check unsound:
   canonical form, then the LRAT refutation of its CNF.
 - `sources/manifolds_lex_d2_n10_o0_g7.txt`: Lutz's list of the 14 triangulations, for the agreement check.
 - `search/make_refutations.py`: writes the refutation file (needs cadical, drat-trim and lrat-check).
+- `search/split_sweep.py`, `search/realize_splits.py`, `search/anneal.c`: the search for an 11-vertex realization;
+  nothing in them is trusted.
+- `search/eleven-vertex-sat-splits.jsonl`: the 19 splits whose CNF is satisfiable, each with its Lutz entry, the
+  vertex split, the two link vertices and its 32 triangles.
 - `search/surfaces.py`, `search/handle_cuts.py`, `search/vertex_splits.py`: the probes of other questions recorded
   in `prior-work.md`.
 - `prior-work.md`: the sources, the probes and the prior-art searches.
@@ -203,6 +229,8 @@ make the claim false or the check unsound:
 python3 -E -B -O verify.py
 python3 -m unittest test_verify
 python3 search/make_refutations.py WORKDIR certificates/ten-vertex-refutations.lrat.xz --jobs 14
+python3 search/split_sweep.py --jobs 14 > splits.jsonl
+cc -O2 -o anneal search/anneal.c -lm && python3 search/realize_splits.py splits.jsonl ./anneal --jobs 14 --minutes 20
 ```
 
 ## References
