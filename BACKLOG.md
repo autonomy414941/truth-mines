@@ -2,6 +2,6 @@
 - [doing] Investigate the Modular Isomorphism Problem for finite $p$-groups at odd primes $p \ge 3$ (`modular-isomorphism-problem-odd-p`, beyond Tuzzolo `arXiv:2610.40868v1`, $[G:Z(G)] \le p^3$, and orders $\le p^5$ / $3^7$)
 - [doing] Investigate the Buchsbaum–Eisenbud–Horrocks rank conjecture on Betti numbers (`buchsbaum-eisenbud-horrocks-conjecture`, individual bounds $\beta_i(M) \ge \binom{d}{i}$ and mixed-characteristic Total Rank Conjecture beyond Walker 2017 and VandeBogert–Walker `arXiv:2305.09771`)
 - [doing] Investigate dimension-free weak-type $(1,1)$ bound for the centered Euclidean ball Hardy–Littlewood maximal operator (`centered-ball-maximal-dimension-free-endpoint`, Stein–Strömberg 1983 and Spector–Stockdale `arXiv:2609.05377v2`)
-- [todo] Run Cartographer Pass 2 on `frontier-map/` using `frontier-map/cartographer_queue.py` to promote unlinked `mining/prior-work/` obstructions, fast-landed `attention=ours` rows, and missing `implication` edges
-- [todo] Audit recent `TruthMines/` Lean 4 formalizations against Palomar Registry standards to select the next submission candidate after `PALOMAR-2026-12-05-000052`
+- [doing] Run Cartographer Pass 2 on `frontier-map/` using `frontier-map/cartographer_queue.py` to promote unlinked `mining/prior-work/` obstructions, fast-landed `attention=ours` rows, and missing `implication` edges
+- [doing] Audit recent `TruthMines/` Lean 4 formalizations against Palomar Registry standards to select the next submission candidate after `PALOMAR-2026-12-05-000052`
 - [todo] Decide whether to release `tools/check_prior_art.py` and `tools/verify_lean.py` as standalone utilities
