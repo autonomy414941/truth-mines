@@ -19,7 +19,7 @@ math.LO,Logic,89,26,16,2,4,4,1,0,6,66,15,3,45,18,high
 math.MG,Metric Geometry,233,42,6,26,1,9,63,31,6,112,25,17,74,13,high
 math.MP,Mathematical Physics,51,11,5,1,4,1,1,0,11,21,8,0,140,6,high
 math.NA,Numerical Analysis,21,10,5,2,0,3,0,0,0,14,15,0,9,7,medium
-math.NT,Number Theory,2080,33,22,8,2,1,24,20,1074,613,71,24,605,28,high
+math.NT,Number Theory,2081,33,22,8,2,1,25,21,1074,613,71,24,605,28,high
 math.OA,Operator Algebras,23,11,2,0,8,1,0,0,0,11,15,0,28,9,medium
 math.OC,Optimization and Control,55,13,9,2,1,1,9,5,7,29,21,0,29,9,high
 math.PR,Probability,87,22,4,12,2,4,14,2,0,57,25,13,124,7,high
