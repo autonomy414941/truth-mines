@@ -481,7 +481,8 @@ def main(argv):
     for name in classes.values():
         by_graph[name] = by_graph.get(name, 0) + 1
     for name in MISSING_EDGE_GRAPHS:
-        print(f"     missing edges form {name}: {by_graph.get(name, 0)} classes")
+        count = by_graph.get(name, 0)
+        print(f"     missing edges form {name}: {count} class{'' if count == 1 else 'es'}")
     check(len(classes) == 37, f"there are {len(classes)} classes of 9-vertex triangulations with Euler characteristic -2")
     check(all(surface_problem(t) is None and euler_characteristic(t) == -2 for t in classes),
           "every class is a connected closed surface with Euler characteristic -2")

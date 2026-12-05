@@ -173,6 +173,17 @@ has drat-trim check the proof backwards and write the lemmas it used as LRAT, an
 from drat-trim. Each CNF is refuted in about one second. The 37 refutations hold 389,048 lemmas (14.1 MB with xz,
 61 MB as text); the standard-library checker in `verify.py` checks them in about 15 seconds.
 
+## How the 10-vertex realization was found
+
+`search/ten_vertex_sat.py` solved the CNF for the 13,657 triangulations of N4 with 10 vertices in Lutz's list
+`manifolds_lex_d2_n10_o0_g4.txt.gz` (results below). `search/realize.py` with the compiled `search/anneal.c` then ran
+simulated annealing on SAT entries, moving one point at a time and lowering, for every forbidden partition that is
+present, the smallest |λ_i| relative to the sum of all |λ_j| (how far the five points are from leaving the
+partition); it rounds a configuration without crossings to integers and keeps it only if `verify.immersion_problem`
+accepts it. Entry #3244 gave the realization in `certificates/ten-vertex-immersion.json`, with coordinates of
+absolute value at most 95. As a control the same search found an integer realization of entry #42 of the 9-vertex
+projective planes (`manifolds_lex_d2_n9_o0_g1.txt`), and none of the 6-vertex projective plane, which has none.
+
 ## Controls
 
 The same encoding, run on surfaces whose answer is known (CaDiCaL, 300 s limit per instance, each solved in under
@@ -202,7 +213,8 @@ which is equivalent given acyclicity.
 - `sources/manifolds_lex_d2_n9_o0_g4.txt`: Lutz's list of the 37 triangulations, for the agreement check.
 - `search/make_refutations.py`: writes the refutation file (needs cadical, drat-trim and lrat-check).
 - `search/ten_vertex_sat.py`: the SAT answers for a whole Lutz list.
-- `search/realize.py`: the annealing search for integer realizations; nothing in it is trusted.
+- `search/realize.py`, `search/anneal.c`: the annealing search for integer realizations; nothing in them is
+  trusted.
 - `search/immersion_cnf.py`: the probe encoding used for the first rows of the controls.
 - `prior-work.md`: the sources and the prior-art searches.
 
