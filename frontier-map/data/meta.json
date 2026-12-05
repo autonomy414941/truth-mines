@@ -222,9 +222,9 @@
     }
   ],
   "datacite_feed": {
-    "checked_at": "2026-12-03T16:07:09Z",
-    "covered_until": "2026-12-03T16:05:55Z",
-    "error": "",
+    "checked_at": "2026-12-05T07:20:46Z",
+    "covered_until": "2026-12-04T16:05:55Z",
+    "error": "DataCite chunk limit reached before completing window",
     "matched_dois": [
       "10.5281/zenodo.23605770",
       "10.5281/zenodo.24701225",
@@ -317,6 +317,7 @@
       "10.5281/zenodo.24760716",
       "10.5281/zenodo.24761030",
       "10.5281/zenodo.24761934",
+      "10.5281/zenodo.24763240",
       "10.5281/zenodo.24763886",
       "10.5281/zenodo.24763892",
       "10.5281/zenodo.24764802",
@@ -353,21 +354,72 @@
       "10.5281/zenodo.24785019",
       "10.5281/zenodo.24785155",
       "10.5281/zenodo.24786148",
-      "10.5281/zenodo.24788158"
+      "10.5281/zenodo.24788158",
+      "10.5281/zenodo.24789458",
+      "10.5281/zenodo.24789504",
+      "10.5281/zenodo.24789535",
+      "10.5281/zenodo.24789868",
+      "10.5281/zenodo.24790322",
+      "10.5281/zenodo.24790574",
+      "10.5281/zenodo.24791337",
+      "10.5281/zenodo.24792315",
+      "10.5281/zenodo.24792731",
+      "10.5281/zenodo.24792751",
+      "10.5281/zenodo.24792814",
+      "10.5281/zenodo.24793690",
+      "10.5281/zenodo.24796103",
+      "10.5281/zenodo.24798490",
+      "10.5281/zenodo.24798737",
+      "10.5281/zenodo.24801520",
+      "10.5281/zenodo.24801604",
+      "10.5281/zenodo.24801684",
+      "10.5281/zenodo.24801705",
+      "10.5281/zenodo.24801759",
+      "10.5281/zenodo.24802333",
+      "10.5281/zenodo.24802388",
+      "10.5281/zenodo.24802389",
+      "10.5281/zenodo.24803196",
+      "10.5281/zenodo.24803198",
+      "10.5281/zenodo.24803833",
+      "10.5281/zenodo.24803838",
+      "10.5281/zenodo.24803858",
+      "10.5281/zenodo.24803860",
+      "10.5281/zenodo.24803909",
+      "10.5281/zenodo.24804270",
+      "10.5281/zenodo.24804280",
+      "10.5281/zenodo.24804284",
+      "10.5281/zenodo.24804505",
+      "10.5281/zenodo.24804816",
+      "10.5281/zenodo.24807502",
+      "10.5281/zenodo.24808317",
+      "10.5281/zenodo.24809167",
+      "10.5281/zenodo.24810470",
+      "10.5281/zenodo.24811289",
+      "10.5281/zenodo.24811423",
+      "10.5281/zenodo.24811425",
+      "10.5281/zenodo.24811442",
+      "10.5281/zenodo.24811757",
+      "10.5281/zenodo.24811992",
+      "10.5281/zenodo.24812457",
+      "10.5281/zenodo.24815425",
+      "10.5281/zenodo.24816202",
+      "10.5281/zenodo.24819086",
+      "10.5281/zenodo.24822723",
+      "10.5281/zenodo.24822932",
+      "10.5281/zenodo.24827789",
+      "10.5281/zenodo.24827889",
+      "10.5281/zenodo.24829602",
+      "10.5281/zenodo.24832927",
+      "10.5281/zenodo.24833494",
+      "10.5281/zenodo.24833833",
+      "10.5281/zenodo.24835233",
+      "10.5281/zenodo.24836232",
+      "10.5281/zenodo.24837223"
     ],
-    "status": "ok"
+    "status": "partial"
   },
   "evidence": {
-    "boundary_mismatches": [
-      {
-        "case": "permanental-stars-direct-sum",
-        "quantity": "end-to-end Lean 4 formalization of direct-sum disproof for all n >= 3 (minimal order 3), J_2 (+) [1] central-block star, sharp Omega_3 transposition-edge classification {0,1} U [1/16,15/16] via kernel-verified 172-leaf integer Bernstein certificate, and permutation isolation / disconnectedness / non-star-shapedness for all n >= 3"
-      },
-      {
-        "case": "permanental-stars-direct-sum",
-        "quantity": "minimum order n >= 1 at which a direct sum of permanental star matrices fails to be a star (disproving Karuppan Chetty-Maria Arulraj 1998 Conj. 4.1 & Thm. 2.1 and Cheon-Wanless 2005 Conj. 29' sufficiency for all n >= 3; plus sharp transposition-edge classification {0,1} U [1/16,15/16] and isolation of all n! permutation stars for all n >= 3)"
-      }
-    ],
+    "boundary_mismatches": [],
     "cases": {
       "alpern-rendezvous-line": {
         "checked_results": [
@@ -1797,7 +1849,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-05T06:54:43Z",
+  "generated_at": "2026-12-05T08:28:25Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6534,40 +6586,40 @@
         "status": "ok"
       },
       "drift_arxiv": {
-        "backend": "arxiv_atom",
-        "checked_at": "2026-12-03",
-        "detail": "DataCite error: network error (TimeoutError): The read operation timed out",
-        "status": "fallback"
+        "backend": "datacite",
+        "checked_at": "2026-12-05",
+        "detail": "",
+        "status": "ok"
       },
       "drift_fc_prs": {
         "backend": "github_graphql",
-        "checked_at": "2026-12-03",
+        "checked_at": "2026-12-05",
         "detail": "",
         "status": "ok"
       },
       "drift_hexagon": {
         "backend": "hexagon",
-        "checked_at": "2026-12-03",
+        "checked_at": "2026-12-05",
         "detail": "",
         "status": "ok"
       },
       "drift_openalex": {
         "backend": "crossref",
-        "checked_at": "2026-12-03",
+        "checked_at": "2026-12-05",
         "detail": "OpenAlex HTTP 429 (backoff)",
         "status": "fallback"
       },
       "drift_palomar": {
         "backend": "palomar",
-        "checked_at": "2026-12-03",
+        "checked_at": "2026-12-05",
         "detail": "",
         "status": "ok"
       },
       "drift_zenodo": {
         "backend": "datacite",
-        "checked_at": "2026-12-03",
-        "detail": "",
-        "status": "ok"
+        "checked_at": "2026-12-05",
+        "detail": "DataCite chunk limit reached before completing window",
+        "status": "degraded"
       },
       "erdosproblems": {
         "backend": "raw_github",
@@ -6595,8 +6647,8 @@
       }
     },
     "venue_health_summary": {
-      "degraded": 0,
-      "fallback": 2,
+      "degraded": 1,
+      "fallback": 1,
       "ok": 10
     }
   },
@@ -6605,31 +6657,31 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 247,
-      "quiet": 3536
+      "ours": 249,
+      "quiet": 3535
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 567,
+    "curated": 569,
     "curated_status": {
       "bounded": 163,
       "claimed": 88,
       "open": 225,
-      "settled": 91
+      "settled": 93
     },
     "drift": {
-      "current": 1105,
-      "moved": 394,
-      "unchecked": 3447
+      "current": 1017,
+      "moved": 402,
+      "unchecked": 3528
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 567,
+      "curated": 569,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -6638,20 +6690,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 274,
+      "truth_mines": 276,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4946,
+    "problems": 4947,
     "status": {
       "bounded": 164,
       "claimed": 195,
       "open": 3571,
-      "settled": 1016
+      "settled": 1017
     },
     "tier": {
-      "catalog": 4379,
-      "frontier": 310,
+      "catalog": 4378,
+      "frontier": 312,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
@@ -6663,7 +6715,7 @@
       "certificate": 114,
       "lean": 472,
       "none": 3459,
-      "paper": 889,
+      "paper": 890,
       "unverified": 12
     }
   }
