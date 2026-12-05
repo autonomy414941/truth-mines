@@ -848,6 +848,29 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "global-alignment-kernel-psd": {
+        "checked_results": [
+          {
+            "case": "global-alignment-kernel-psd",
+            "check": "certificate:experiments/global-alignment-kernel/verify.py@05a15676a2dccec16999b14f1855f19f1b980e0c#964d5f05c7639bfe5c5cf699c6bf8cbd7b3a7f5abeed64a3270d85c9063f3908",
+            "checked": true,
+            "claim": "proof",
+            "direction": "=",
+            "id": "global-alignment-kernel-psd:geometric-divisibility-equivalence",
+            "locator": "Theorem, Stretching a word, Recovering the local kernel from constant words, and A Gaussian counterexample of length two (lines 9-86), verified by verify.py and independent.py",
+            "quantity": "exact equivalence characterizing positive semidefiniteness of global alignment kernels K for arbitrary finite-valued symmetric nonnegative local kernels k (PSD on X^+ <=> PSD on mixed-length constant words <=> k/(1+k) PSD), with explicit length-2 four-word Gaussian counterexample (-21/1000 < v^T G v < -1/50)",
+            "quote": "**Theorem.** Put \\(h(x,y)=k(x,y)/(1+k(x,y))\\). The following are equivalent.\n\n1. \\(K\\) is PSD on \\(X^+\\).\n2. \\(K\\) is PSD on the set of all constant words \\(x^m\\), with \\(x\\in X\\) and \\(m\\ge1\\). A Gram matrix may mix different lengths.\n3. \\(h\\) is PSD on \\(X\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/05a15676a2dccec16999b14f1855f19f1b980e0c/experiments/global-alignment-kernel/README.md",
+            "type": "result",
+            "value": 2
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "hadamard-conjecture:order=2396": {
         "checked_results": [
           {
@@ -1707,7 +1730,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-05T01:59:39Z",
+  "generated_at": "2026-12-05T02:09:28Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6515,22 +6538,22 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 236,
+      "ours": 237,
       "quiet": 3536
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 560,
+    "curated": 561,
     "curated_status": {
       "bounded": 162,
       "claimed": 88,
       "open": 225,
-      "settled": 85
+      "settled": 86
     },
     "drift": {
-      "current": 1095,
+      "current": 1096,
       "moved": 394,
       "unchecked": 3446
     },
@@ -6539,7 +6562,7 @@
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 560,
+      "curated": 561,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -6548,20 +6571,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 263,
+      "truth_mines": 264,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4935,
+    "problems": 4936,
     "status": {
       "bounded": 163,
       "claimed": 195,
       "open": 3571,
-      "settled": 1006
+      "settled": 1007
     },
     "tier": {
       "catalog": 4375,
-      "frontier": 303,
+      "frontier": 304,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
@@ -6573,7 +6596,7 @@
       "certificate": 114,
       "lean": 464,
       "none": 3459,
-      "paper": 886,
+      "paper": 887,
       "unverified": 12
     }
   }
