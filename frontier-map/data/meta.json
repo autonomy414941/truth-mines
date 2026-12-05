@@ -4133,7 +4133,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-05T18:24:54Z",
+  "generated_at": "2026-12-05T18:42:00Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -8944,11 +8944,11 @@
   },
   "totals": {
     "attention": {
-      "active": 1115,
+      "active": 1116,
       "crowded": 42,
       "dead_end": 2,
       "ours": 274,
-      "quiet": 3528
+      "quiet": 3527
     },
     "coverage_tier": {
       "high": 21,
@@ -8957,13 +8957,13 @@
     "curated": 580,
     "curated_status": {
       "bounded": 177,
-      "claimed": 91,
-      "open": 214,
+      "claimed": 92,
+      "open": 213,
       "settled": 98
     },
     "drift": {
-      "current": 1258,
-      "moved": 271,
+      "current": 1259,
+      "moved": 270,
       "unchecked": 3432
     },
     "fields_covered": 30,
@@ -8987,8 +8987,8 @@
     "problems": 4961,
     "status": {
       "bounded": 178,
-      "claimed": 198,
-      "open": 3561,
+      "claimed": 199,
+      "open": 3560,
       "settled": 1024
     },
     "tier": {
