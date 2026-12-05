@@ -1,4 +1,4 @@
-"""Exact feasibility checks for the equilibrium gamma divisibility problem."""
+"""Exact certificates for convolution powers of equilibrium lifetimes."""
 
 from fractions import Fraction
 from math import comb, prod
@@ -37,6 +37,37 @@ def log_derivative_coefficients(shape, count):
                        for j in range(1, min(k + 1, len(denominator))))
         inverse.append((Fraction(int(k == 0)) - previous) / denominator[0])
     return [Fraction(1, 2 ** (k + 1)) - shape * term for k, term in enumerate(inverse)]
+
+
+def check_five_distinct_rates():
+    rates = (5, 6, 7, 8, 9)
+    coefficients = (1, 15, 110, 600, 3024)
+
+    def evaluate(x):
+        value = 0
+        for coefficient in coefficients:
+            value = x * value + coefficient
+        return value
+
+    # Both sides are polynomials of degree at most five in z = s + 5.
+    for z in range(6):
+        s = z - min(rates)
+        require(s * evaluate(z) == prod(s + rate for rate in rates) - prod(rates),
+                "translated numerator of the five-rate transform")
+
+    def evaluate_on_curve(x):
+        v = Fraction(4*x**3 + 45*x**2 + 220*x + 600, 4*x + 15)
+        real, imaginary_factor = 0, 0
+        # Each pair denotes real + i*sqrt(v)*imaginary_factor.
+        for coefficient in coefficients:
+            real, imaginary_factor = (x*real - v*imaginary_factor + coefficient,
+                                      real + x*imaginary_factor)
+        require(v > 0 and imaginary_factor == 0, "imaginary part on the witness curve")
+        return real
+
+    require(evaluate_on_curve(0) == 224, "positive endpoint of zero bracket")
+    require(evaluate_on_curve(1) == Fraction(-549360, 361), "negative endpoint of zero bracket")
+    print("Rates 5,6,7,8,9: opposite real-part signs 224 and -549360/361 on the curve.")
 
 
 def main():
@@ -82,6 +113,7 @@ def main():
             numerator = prod(s + rate for rate in rates) - prod(rates)
             require(numerator == s * (s + h) * (s * s + h * s + d), "four unequal rates")
     print("Passed both four-rate root patterns and their exact polynomial identities.")
+    check_five_distinct_rates()
 
 
 if __name__ == "__main__":
