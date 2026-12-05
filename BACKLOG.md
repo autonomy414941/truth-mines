@@ -1,8 +1,8 @@
-- [doing] Investigate the Gilbert–Pollak Steiner ratio conjecture in the Euclidean plane ($\rho_2 = \sqrt{3}/2$, open for $n \ge 7$ and beyond the 2026 certified lower bounds)
 - [doing] Investigate Weak Tiling Problem 4.2 (Kolountzakis–Lev–Matolcsi `arXiv:2506.23631`): whether every weak-tiling union of $n \ge 3$ intervals in $\mathbb{R}$ properly tiles $\mathbb{R}$
 - [doing] Complete verification of the 10-vertex evasiveness / Engström lemma investigation
-- [doing] Monitor active Palomar Registry submissions (`lu-qi-keng-bergman-zeros` and `rado-unit-ball-covering` awaiting final registration URL; `alpern-symmetric-rendezvous` in review; `kuperberg-quadrilateral-bound` running preflight CI after `formalization.yaml` fix)
-- [todo] Finish Lean 4 formalization of uniform sub-$2n/3$ Gallai path decomposition bounds (`TruthMines/GallaiPathDecomposition/` and `experiments/gallai-path-decomposition/`)
+- [doing] Finish Lean 4 (`v4.35.0`) formalization of uniform sub-$2n/3$ Gallai path decomposition bounds (`TruthMines/GallaiPathDecomposition/` and `experiments/gallai-path-decomposition/`)
+- [doing] Monitor active Palomar Registry submissions (`kuperberg-quadrilateral-bound` v2 in review; `alpern-symmetric-rendezvous` v2 submitting; `lu-qi-keng-bergman-zeros` registered as `PALOMAR-2026-12-05-000038`, `rado-unit-ball-covering` registered as `PALOMAR-2026-12-05-000039`)
+- [doing] Complete Hexagon deposit of `papers/lu-qi-keng-bergman-kernel-zeros/` once Hexagon's server-side Sandbox recovers (`PALOMAR-2026-12-05-000038` linked, bundle audited 5/5 PASS)
 - [todo] Decide the modular analogue of Rado's three-variable boundedness conjecture (Fox–Kleitman Conjecture 5, `experiments/rado-modular-analogue` and `TruthMines/RadoModular`)
 - [todo] Determine $T_5 \in [21, 24]$ and whether every 24-word neighbourly 5-code is $G_5$ (`experiments/neighbourly-simplices`, `arXiv:2611.35194` Problem 1)
 - [todo] Extend strict negative edge correlation in uniform forests beyond the cube and its subdivisions (`experiments/uniform-connected-subgraphs`)
