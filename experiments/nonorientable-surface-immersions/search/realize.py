@@ -114,7 +114,8 @@ def main():
     rng = random.Random(args.seed)
     for restart in range(args.restarts):
         if args.binary:
-            text = f"{verify.vertex_count(triangles)} {len(triangles)}\n" + "".join(f"{a} {b} {c}\n" for a, b, c in triangles)
+            text = f"{verify.vertex_count(triangles)} {len(triangles)}\n"
+            text += "".join(f"{a} {b} {c}\n" for a, b, c in triangles)
             run = subprocess.run([args.binary, str(args.seed * 1000 + restart), "1", str(args.steps)], input=text,
                                  capture_output=True, text=True)
             numbers = [float(x) for x in run.stdout.split()] if run.returncode == 0 else []

@@ -150,9 +150,9 @@ position, and after a reflection, by Lemma 4, its signs satisfy `immersion_cnf` 
 3. Agreement: the 37 classes are exactly the 37 entries of Lutz's list in `sources/` (the proof does not use the
    list).
 4. For each of the 37 canonical representatives, it builds the CNF and checks the LRAT refutation: lemma ids
-   increase, every hint is present and is unit under the negated lemma and the literals the earlier hints forced,
-   the last hint and only the last is falsified, RAT steps and malformed deletion lines are rejected, and the last
-   lemma is the empty clause. Each block of the refutation file must be in canonical form and the blocks must cover
+   increase, every hint is present, every hint but the last is unit under the negated lemma and the literals the
+   earlier hints forced, the last hint is falsified, RAT steps and malformed lines are rejected, and the last lemma
+   is the empty clause. Each block of the refutation file must be in canonical form and the blocks must cover
    the 37 classes once each.
 5. The 10-vertex realization: the triangulation is a connected closed surface with Euler characteristic −2 and is
    non-orientable; no four of the integer points are coplanar; no star pair has a crossing (Lemma 2). By Lemmas 1
@@ -182,18 +182,19 @@ from drat-trim. Each CNF is refuted in about one second. The 37 refutations hold
 ## How the 10-vertex realization was found
 
 `search/ten_vertex_sat.py` solved the CNF for the 13,657 triangulations of N4 with 10 vertices in Lutz's list
-`manifolds_lex_d2_n10_o0_g4.txt.gz` (results below). `search/realize.py` with the compiled `search/anneal.c` then ran
-simulated annealing on SAT entries, moving one point at a time and lowering, for every forbidden partition that is
-present, the smallest |λ_i| relative to the sum of all |λ_j| (how far the five points are from leaving the
-partition); it rounds a configuration without crossings to integers and keeps it only if `verify.immersion_problem`
-accepts it. Entry #3244 gave the realization in `certificates/ten-vertex-immersion.json`, with coordinates of
-absolute value at most 95. As a control the same search found an integer realization of entry #42 of the 9-vertex
-projective planes (`manifolds_lex_d2_n9_o0_g1.txt`), and none of the 6-vertex projective plane, which has none.
+`manifolds_lex_d2_n10_o0_g4.txt.gz` (SAT for 7,773 of them; see the controls below). `search/realize.py` with the
+compiled `search/anneal.c` then ran simulated annealing on SAT entries, moving one point at a time and lowering, for
+every forbidden partition that is present, the smallest |λ_i| relative to the sum of all |λ_j| (how far the five
+points are from leaving the partition); it rounds a configuration without crossings to integers and keeps it only if
+`verify.immersion_problem` accepts it. Entry #3244 gave the realization in `certificates/ten-vertex-immersion.json`,
+with coordinates of absolute value at most 95. As a control the same search found an integer realization of entry #42
+of the 9-vertex projective planes (`manifolds_lex_d2_n9_o0_g1.txt`), and none of the 6-vertex projective plane, which
+has none.
 
 ## Controls
 
-The same encoding, run on surfaces whose answer is known (CaDiCaL, 300 s limit per instance, each solved in under
-one second):
+The encoding, run on surfaces whose answer is known or partly known (CaDiCaL; for the 9-vertex and smaller rows a 300 s
+limit per instance, each solved in under one second):
 
 | Surface, vertices | Known | SAT | UNSAT |
 | :--- | :--- | ---: | ---: |
@@ -205,10 +206,25 @@ one second):
 | N3, 9 | at least 4 of 133 realizable [BL, Theorem 5.4] | 5 | 128 |
 | N5, 9 | 0 of 2 [L, Theorem 1] | 0 | 2 |
 | N4, 9 | open | 0 | 37 |
+| N4, 10 | at least 112 of 13,657 realizable [BL, Theorem 5.5] | 7,773 | 5,884 |
 
-A SAT answer means only that the sign conditions can be met; it does not give a realization. The first five rows
-used an earlier form of the crossing clauses (all four sign patterns per crossing instead of the two partitions),
-which is equivalent given acyclicity.
+A SAT answer means only that the sign conditions can be met; it does not give a realization. The 10-vertex row (600 s
+limit, no instance ran out) comes from `search/ten_vertex_sat.py`; its UNSAT answers would show 5,884 of the 13,657
+triangulations not realizable, but no proofs were kept for them, so that count is not claimed here. All rows but the
+last used the probe encoding `search/immersion_cnf.py` (four sign patterns per crossing instead of the two
+partitions, and no orientation clause), which has the same models up to mirror images; the 9-vertex N4 row also holds
+for the encoding of `verify.py`, whose 37 refutations are checked.
+
+## Audits
+
+Two models from other vendors audited the proof and the code, read-only, with the brief to find any error that would
+make the claim false or the check unsound:
+
+- GPT (gpt-6.2-sol, reasoning effort high) judged it sound. It ran the verifier and its own tests, and reported a
+  run with `--skip-refutations` that still printed the theorem, hints after the conflict that the LRAT checker
+  skipped, lenient parsing of deletion lines and block headers, and a wrong section number for the quote. All are
+  fixed; a second GPT pass judged the fixes sound and noted `-0` accepted as a terminator, now rejected.
+- Gemini (gemini-4-neon-medium) read every lemma and function and judged it sound, with no problems found.
 
 ## Files
 

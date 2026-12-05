@@ -194,6 +194,9 @@ class LratTest(unittest.TestCase):
     def test_rejects_hints_after_the_conflict(self):
         self.assertIsNotNone(self.run_proof(["5 1 0 1 2 3 0", "6 0 5 3 4 0"]))
 
+    def test_rejects_minus_zero_as_a_terminator(self):
+        self.assertIsNotNone(self.run_proof(["4 d 1 -0", "5 1 0 1 2 0", "6 0 5 3 4 0"]))
+
     def test_rejects_a_deletion_line_with_a_negative_id(self):
         self.assertIsNotNone(self.run_proof(["4 d -1 0", "5 1 0 1 2 0", "6 0 5 3 4 0"]))
 

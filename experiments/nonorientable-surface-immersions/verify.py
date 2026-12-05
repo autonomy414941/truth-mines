@@ -349,6 +349,8 @@ class LratChecker:
             return None
         if self.refuted:
             return "line after the empty clause"
+        if any(x.startswith(("-0", "+", "0")) and x != "0" for x in parts):
+            return f"malformed number in the line starting {parts[0]}"
         try:
             ident = int(parts[0])
             if ident <= 0:
@@ -490,7 +492,8 @@ def main(argv):
     for name in MISSING_EDGE_GRAPHS:
         count = by_graph.get(name, 0)
         print(f"     missing edges form {name}: {count} class{'' if count == 1 else 'es'}")
-    check(len(classes) == 37, f"there are {len(classes)} classes of 9-vertex triangulations with Euler characteristic -2")
+    check(len(classes) == 37,
+          f"there are {len(classes)} classes of 9-vertex triangulations with Euler characteristic -2")
     check(all(surface_problem(t) is None and euler_characteristic(t) == -2 for t in classes),
           "every class is a connected closed surface with Euler characteristic -2")
     check(not any(is_orientable(t) for t in classes), "every class is non-orientable, so it is a triangulation of N4")
