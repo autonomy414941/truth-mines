@@ -1,6 +1,6 @@
-"""Unit tests for frontier-map/audit_curated.py."""
 from __future__ import annotations
 
+import ast
 import csv
 import datetime
 import io
@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from audit_curated import audit_curated, main as audit_main
+from audit_curated import audit_curated, has_hard_hygiene_failures, main as audit_main
 from frontiers import CURATED_FIELDS, PROBLEM_FIELDS
 
 
@@ -55,34 +55,96 @@ class TestAuditCurated(unittest.TestCase):
             curated_p = Path(tmp) / "curated.csv"
             _write_csv(curated_p, CURATED_FIELDS, [_valid_row(verified_at="2026-12-03")])
             res = audit_curated(curated_p, problems_path=None, today=datetime.date(2026, 12, 3))
+            self.assertEqual(set(res.keys()), {"hard_errors", "warnings", "metrics"})
             self.assertEqual(res["hard_errors"], [])
+            self.assertFalse(has_hard_hygiene_failures(res))
             self.assertEqual(res["metrics"]["total_rows"], 1)
             self.assertEqual(res["metrics"]["covered_fields"], 1)
-            self.assertEqual(res["scorecard"]["axes"]["freshness_and_grounding"]["ml_active_fresh_30d"], 1)
+            self.assertEqual(res["metrics"]["total_fields"], 30)
+            self.assertEqual(res["metrics"]["ml_active_fresh_30d_count"], 1)
+            self.assertAlmostEqual(res["metrics"]["ml_active_fresh_30d_rate"], 1.0)
 
-    def test_detects_invalid_and_preceding_verified_at(self) -> None:
+    def test_detects_header_mismatch_and_malformed_rows(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bad_header = root / "bad_header.csv"
+            bad_header.write_text("id,title\np1,Demo\n", encoding="utf-8")
+            res = audit_curated(bad_header, problems_path=None)
+            self.assertEqual(set(res.keys()), {"hard_errors", "warnings", "metrics"})
+            self.assertTrue(has_hard_hygiene_failures(res))
+            self.assertIn("Header mismatch", "\n".join(res["hard_errors"]))
+
+            malformed = root / "malformed.csv"
+            malformed.write_text(
+                ",".join(CURATED_FIELDS) + "\nonly-one-column\n",
+                encoding="utf-8",
+            )
+            res_malformed = audit_curated(malformed, problems_path=None)
+            self.assertTrue(has_hard_hygiene_failures(res_malformed))
+            self.assertIn("malformed column count", "\n".join(res_malformed["hard_errors"]))
+
+    def test_detects_invalid_enums_dates_empty_fields_and_duplicates(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             curated_p = Path(tmp) / "curated.csv"
             rows = [
-                _valid_row(id="bad-order", aliases="Alias A", evidence_date="2026-10-05", verified_at="2026-10-04"),
-                _valid_row(id="bad-date", aliases="Alias B", evidence_date="2026-10-05", verified_at="2026-02-30"),
+                _valid_row(
+                    id="bad-order",
+                    aliases="Alias A",
+                    evidence_date="2026-10-05",
+                    verified_at="2026-10-04",
+                    source_url="ftp://example.org/paper.pdf",
+                ),
+                _valid_row(
+                    id="bad-order",
+                    title="",
+                    field="math.INVALID",
+                    tier="unknown",
+                    status="unknown",
+                    verification="unknown",
+                    attention="unknown",
+                    boundary="",
+                    evidence="",
+                    evidence_date="2026-02-30",
+                    verified_at="2026-02-30",
+                    aliases="Alias B",
+                ),
+                _valid_row(id="", aliases="Alias C"),
             ]
             _write_csv(curated_p, CURATED_FIELDS, rows)
             res = audit_curated(curated_p, problems_path=None, today=datetime.date(2026, 12, 3))
             joined = "\n".join(res["hard_errors"])
             self.assertIn("precedes evidence_date", joined)
+            self.assertIn("non-http source_url", joined)
+            self.assertIn("duplicate id 'bad-order'", joined)
+            self.assertIn("empty title", joined)
+            self.assertIn("invalid field", joined)
+            self.assertIn("invalid tier", joined)
+            self.assertIn("invalid status", joined)
+            self.assertIn("invalid verification", joined)
+            self.assertIn("invalid attention", joined)
+            self.assertIn("empty boundary", joined)
+            self.assertIn("empty evidence", joined)
+            self.assertIn("invalid evidence_date", joined)
             self.assertIn("invalid verified_at", joined)
+            self.assertIn("empty id", joined)
 
-    def test_detects_missing_source_url_alias_collision_and_private_path(self) -> None:
+    def test_detects_missing_source_url_alias_collision_private_path_and_watch_query(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             curated_p = Path(tmp) / "curated.csv"
+            private_sample = "Saved at " + "/" + "home" + "/alice/secret/file.txt"
             rows = [
                 _valid_row(id="prob-a", aliases="Shared Alias", source_url=""),
                 _valid_row(
                     id="prob-b",
                     aliases="shared alias",
-                    evidence="Saved at /home/alice/secret/file.txt",
+                    evidence=private_sample,
                     watch_query="",
+                ),
+                _valid_row(
+                    id="prob-settled",
+                    status="settled",
+                    watch_query="",
+                    aliases="Settled Alias",
                 ),
             ]
             _write_csv(curated_p, CURATED_FIELDS, rows)
@@ -91,7 +153,8 @@ class TestAuditCurated(unittest.TestCase):
             self.assertIn("empty source_url", joined)
             self.assertIn("collides with 'prob-a'", joined)
             self.assertIn("private path", joined)
-            self.assertIn("empty watch_query", joined)
+            self.assertIn("prob-b): empty watch_query", joined)
+            self.assertNotIn("prob-settled", joined)
 
     def test_detects_attention_mismatch_and_drift_metrics(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -129,15 +192,15 @@ class TestAuditCurated(unittest.TestCase):
             self.assertEqual(m["active_famous_unchecked_count"], 1)
             self.assertEqual(m["ml_active_fresh_30d_count"], 0)
             self.assertEqual(m["ml_active_stale_30d"], ["ours-mismatch"])
+            self.assertTrue(has_hard_hygiene_failures(res))
 
-    def test_five_axis_scorecard_metrics_and_json_cli(self) -> None:
+    def test_descriptive_metrics_recall_venue_health_and_cli_outputs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             curated_p = root / "curated.csv"
             problems_p = root / "problems.csv"
             meta_p = root / "meta.json"
 
-            # 10 rows in math.CO (3 landmarks + 7 frontiers, including 1 bundle and 1 recall case)
             curated_rows: list[dict[str, str]] = [
                 _valid_row(
                     id="cerny-conjecture",
@@ -171,36 +234,23 @@ class TestAuditCurated(unittest.TestCase):
                     aliases="Fresh Millennium",
                 ),
                 _valid_row(
-                    id="demo-bundle",
-                    title="Demo Bundle",
+                    id="co-frontier",
+                    title="CO Frontier",
                     field="math.CO",
                     tier="frontier",
                     status="open",
-                    evidence_date="2026-11-10",
+                    evidence_date="2026-11-15",
                     verified_at="2026-12-01",
-                    aliases="Demo Bundle",
+                    aliases="CO Frontier",
                 ),
             ]
-            for i in range(6):
-                curated_rows.append(
-                    _valid_row(
-                        id=f"co-frontier-{i}",
-                        title=f"CO Frontier {i}",
-                        field="math.CO",
-                        tier="frontier",
-                        status="open",
-                        evidence_date="2026-11-15",
-                        verified_at="2026-12-01",
-                        aliases=f"CO Frontier {i}",
-                    )
-                )
             _write_csv(curated_p, CURATED_FIELDS, curated_rows)
 
             problems_rows = [
                 {
                     "id": "cerny-conjecture",
                     "tier": "landmark",
-                    "origin": "curated; wikipedia",
+                    "origin": "curated",
                     "drift": "moved",
                     "drift_hits": "12",
                     "drift_checked_at": "2026-12-03T08:00:00Z",
@@ -218,43 +268,22 @@ class TestAuditCurated(unittest.TestCase):
                 {
                     "id": "fresh-millennium",
                     "tier": "millennium",
-                    "origin": "curated; wikipedia",
+                    "origin": "curated",
                     "drift": "current",
                     "drift_hits": "0",
                     "drift_checked_at": "2026-12-03T09:00:00Z",
                     "truth_mines_path": "",
                 },
                 {
-                    "id": "wp-only-1",
-                    "tier": "catalog",
-                    "origin": "wikipedia",
-                    "drift": "unchecked",
+                    "id": "co-frontier",
+                    "tier": "frontier",
+                    "origin": "curated",
+                    "drift": "current",
                     "drift_hits": "0",
-                    "drift_checked_at": "",
-                    "truth_mines_path": "",
-                },
-                {
-                    "id": "wp-only-2",
-                    "tier": "catalog",
-                    "origin": "wikipedia",
-                    "drift": "unchecked",
-                    "drift_hits": "0",
-                    "drift_checked_at": "",
+                    "drift_checked_at": "2026-12-03T08:30:00Z",
                     "truth_mines_path": "",
                 },
             ]
-            for row in curated_rows[3:]:
-                problems_rows.append(
-                    {
-                        "id": row["id"],
-                        "tier": row["tier"],
-                        "origin": "curated",
-                        "drift": "current",
-                        "drift_hits": "0",
-                        "drift_checked_at": "2026-12-03T08:30:00Z",
-                        "truth_mines_path": "",
-                    }
-                )
             _write_csv(problems_p, PROBLEM_FIELDS, problems_rows)
 
             meta_p.write_text(
@@ -275,62 +304,76 @@ class TestAuditCurated(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                rc = audit_main(
-                    [
-                        "--curated",
-                        str(curated_p),
-                        "--problems",
-                        str(problems_p),
-                        "--meta",
-                        str(meta_p),
-                        "--today",
-                        "2026-12-03",
-                        "--json",
-                        "--strict",
-                    ]
-                )
-            # Aspirational Direction B targets are unmet, but hard hygiene is clean -> --strict exits 0
-            self.assertEqual(rc, 0)
-            payload = json.loads(buf.getvalue())
-            axes = payload["scorecard"]["axes"]
+            common_args = [
+                "--curated",
+                str(curated_p),
+                "--problems",
+                str(problems_p),
+                "--meta",
+                str(meta_p),
+                "--today",
+                "2026-12-03",
+            ]
 
-            # 1. Recall
-            self.assertEqual(axes["recall"]["catalog_caught"], 7)
-            self.assertEqual(axes["recall"]["catalog_total"], 7)
-            self.assertEqual(axes["recall"]["curated_cases_applicable"], 1)
-            self.assertEqual(axes["recall"]["curated_cases_caught"], 1)
-            self.assertTrue(axes["recall"]["meets_target"])
+            json_buf = io.StringIO()
+            with redirect_stdout(json_buf):
+                rc_json = audit_main([*common_args, "--json", "--strict"])
+            self.assertEqual(rc_json, 0)
+            payload = json.loads(json_buf.getvalue())
+            self.assertEqual(set(payload.keys()), {"hard_errors", "warnings", "metrics"})
+            self.assertEqual(payload["hard_errors"], [])
 
-            # 2. Precision
-            self.assertEqual(axes["precision"]["high_noise_moved_count"], 1)
-            self.assertFalse(axes["precision"]["meets_target"])
+            m = payload["metrics"]
+            self.assertEqual(m["total_rows"], 4)
+            self.assertEqual(m["by_tier"], {"landmark": 2, "millennium": 1, "frontier": 1})
+            self.assertEqual(m["covered_fields"], 1)
+            self.assertEqual(m["total_fields"], 30)
+            self.assertEqual(len(m["zero_coverage_fields"]), 29)
+            self.assertEqual(m["top_field"], "math.CO")
+            self.assertEqual(m["top_field_count"], 4)
+            self.assertAlmostEqual(m["top_field_share"], 1.0)
 
-            # 3. Coverage & Volume
-            self.assertEqual(axes["coverage_and_volume"]["curated_rows"], 10)
-            self.assertEqual(axes["coverage_and_volume"]["wikipedia_curated"], 2)
-            self.assertEqual(axes["coverage_and_volume"]["wikipedia_total"], 4)
-            self.assertAlmostEqual(axes["coverage_and_volume"]["wikipedia_coverage"], 0.5)
-            self.assertEqual(axes["coverage_and_volume"]["fields_meeting_depth"], 1)
-            self.assertEqual(axes["coverage_and_volume"]["fields_meeting_depth_codes"], ["math.CO"])
-            self.assertEqual(axes["coverage_and_volume"]["bundles_count"], 1)
-            self.assertFalse(axes["coverage_and_volume"]["meets_target"])
+            self.assertEqual(m["recall"]["catalog_caught"], 7)
+            self.assertEqual(m["recall"]["catalog_total"], 7)
+            self.assertAlmostEqual(m["recall"]["catalog_rate"], 1.0)
+            self.assertEqual(m["recall"]["curated_cases_applicable"], 1)
+            self.assertEqual(m["recall"]["curated_cases_caught"], 1)
+            self.assertEqual(m["recall"]["curated_missed"], [])
 
-            # 4. Freshness & Grounding
-            self.assertEqual(axes["freshness_and_grounding"]["ml_active_total"], 3)
-            self.assertEqual(axes["freshness_and_grounding"]["ml_active_fresh_30d"], 2)
-            self.assertEqual(axes["freshness_and_grounding"]["ml_active_stale_30d"], ["stale-landmark"])
-            self.assertEqual(axes["freshness_and_grounding"]["unchecked_famous_count"], 0)
-            self.assertTrue(axes["freshness_and_grounding"]["hygiene_clean"])
-            self.assertFalse(axes["freshness_and_grounding"]["meets_target"])
+            self.assertEqual(m["ml_active_total"], 3)
+            self.assertEqual(m["ml_active_fresh_30d_count"], 2)
+            self.assertEqual(m["ml_active_stale_30d"], ["stale-landmark"])
+            self.assertEqual(m["famous_active_total"], 4)
+            self.assertEqual(m["famous_active_fresh_30d_count"], 3)
+            self.assertEqual(m["active_famous_unchecked_count"], 0)
+            self.assertEqual(m["active_famous_moved_count"], 1)
+            self.assertEqual(m["active_famous_high_noise_moved_count"], 1)
+            self.assertEqual(
+                m["active_famous_high_noise_moved"],
+                [{"id": "cerny-conjecture", "hits": 12}],
+            )
+            self.assertEqual(m["curated_non_settled_total"], 4)
+            self.assertEqual(m["curated_non_settled_unchecked"], 0)
+            self.assertEqual(m["last_drift_checked_at"], "2026-12-03T09:00:00Z")
 
-            # 5. Scalability & Health
-            self.assertEqual(axes["scalability_and_health"]["venue_health_summary"], {"ok": 1, "fallback": 1, "degraded": 1})
-            self.assertEqual(axes["scalability_and_health"]["degraded_venues"], ["drift_hexagon"])
-            self.assertEqual(axes["scalability_and_health"]["last_drift_checked_at"], "2026-12-03T09:00:00Z")
-            self.assertEqual(axes["scalability_and_health"]["curated_non_settled_unchecked"], 0)
-            self.assertFalse(axes["scalability_and_health"]["meets_target"])
+            self.assertEqual(m["venue_health_summary"], {"ok": 1, "fallback": 1, "degraded": 1})
+            self.assertEqual(m["degraded_venues"], ["drift_hexagon"])
+            self.assertEqual(m["fallback_venues"], ["drift_openalex"])
+            self.assertEqual(m["meta_generated_at"], "2026-12-03T09:10:00Z")
+
+            text_buf = io.StringIO()
+            with redirect_stdout(text_buf):
+                rc_text = audit_main([*common_args, "--strict"])
+            self.assertEqual(rc_text, 0)
+            rendered = text_buf.getvalue()
+            self.assertIn("curated.csv rows: 4", rendered)
+            self.assertIn("field coverage: 1/30", rendered)
+            self.assertIn("recall: catalog=7/7 (100.0%)", rendered)
+            self.assertIn("venues: ok=1 fallback=1 degraded=1 (degraded: drift_hexagon)", rendered)
+            self.assertIn("hygiene: hard_errors=0, attention_mismatches=0, missing_famous_aliases=0", rendered)
+            self.assertNotIn("[PASS]", rendered)
+            self.assertNotIn("[GAP]", rendered)
+            self.assertNotIn("Direction B", rendered)
 
     def test_strict_exits_nonzero_on_hard_hygiene_failures_only(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -338,14 +381,12 @@ class TestAuditCurated(unittest.TestCase):
             curated_p = root / "curated.csv"
             problems_p = root / "problems.csv"
 
-            # Missing alias on a landmark triggers strict failure
             _write_csv(curated_p, CURATED_FIELDS, [_valid_row(aliases="", verified_at="2026-12-03")])
             _write_csv(problems_p, PROBLEM_FIELDS, [])
             with redirect_stdout(io.StringIO()):
                 rc_alias = audit_main(["--curated", str(curated_p), "--problems", str(problems_p), "--strict"])
             self.assertEqual(rc_alias, 1)
 
-            # Attention mismatch triggers strict failure
             _write_csv(
                 curated_p,
                 CURATED_FIELDS,
@@ -360,7 +401,6 @@ class TestAuditCurated(unittest.TestCase):
                 rc_attn = audit_main(["--curated", str(curated_p), "--problems", str(problems_p), "--strict"])
             self.assertEqual(rc_attn, 1)
 
-            # verified_at < evidence_date triggers strict failure
             _write_csv(
                 curated_p,
                 CURATED_FIELDS,
@@ -369,6 +409,17 @@ class TestAuditCurated(unittest.TestCase):
             with redirect_stdout(io.StringIO()):
                 rc_date = audit_main(["--curated", str(curated_p), "--problems", str(problems_p), "--strict"])
             self.assertEqual(rc_date, 1)
+
+            curated_p.write_text("id,title\np1,Bad header\n", encoding="utf-8")
+            with redirect_stdout(io.StringIO()):
+                rc_hdr = audit_main(["--curated", str(curated_p), "--problems", str(problems_p), "--strict"])
+            self.assertEqual(rc_hdr, 1)
+
+    def test_audit_curated_module_has_no_bare_asserts(self) -> None:
+        source = (HERE / "audit_curated.py").read_text(encoding="utf-8")
+        tree = ast.parse(source, filename="audit_curated.py")
+        assert_lines = [node.lineno for node in ast.walk(tree) if isinstance(node, ast.Assert)]
+        self.assertEqual(assert_lines, [])
 
 
 if __name__ == "__main__":

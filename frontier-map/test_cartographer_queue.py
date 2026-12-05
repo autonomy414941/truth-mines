@@ -135,33 +135,6 @@ def _implication_record(
     }
 
 
-def _healthy_field_rows(field_code: str, prefix: str) -> list[dict[str, str]]:
-    rows: list[dict[str, str]] = []
-    for idx in range(3):
-        rows.append(
-            _curated_row(
-                id=f"{prefix}-landmark-{idx}",
-                field=field_code,
-                tier="landmark",
-                status="open",
-                attention="quiet",
-                verified_at="2026-12-04",
-            )
-        )
-    for idx in range(7):
-        rows.append(
-            _curated_row(
-                id=f"{prefix}-frontier-{idx}",
-                field=field_code,
-                tier="frontier",
-                status="open",
-                attention="quiet",
-                verified_at="2026-12-04",
-            )
-        )
-    return rows
-
-
 class TruthBoundaryQueueTests(unittest.TestCase):
     def test_surfaces_moved_claimed_unverified_and_stale_with_priority_order(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -520,7 +493,7 @@ class ImplicationGraphQueueTests(unittest.TestCase):
 
 
 class EditorialConsistencyQueueTests(unittest.TestCase):
-    def test_surfaces_unpromoted_ours_low_coverage_fields_and_metadata_inconsistencies_and_resolves(
+    def test_surfaces_unpromoted_ours_blind_spots_and_metadata_inconsistencies_and_skips_low_tier_padding(
         self,
     ) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -529,8 +502,7 @@ class EditorialConsistencyQueueTests(unittest.TestCase):
             landscape_path = root / "frontier-map" / "data" / "landscape.csv"
             evidence_path = root / "frontier-map" / "evidence.jsonl"
 
-            base_rows = _healthy_field_rows("math.CO", "co")
-            extra_rows = [
+            initial_rows = [
                 _curated_row(
                     id="ours-fast-landed",
                     field="math.CO",
@@ -549,13 +521,19 @@ class EditorialConsistencyQueueTests(unittest.TestCase):
                     verified_at="2026-12-03",
                 ),
                 _curated_row(
-                    id="thin-field-row",
+                    id="low-tier-row-1",
+                    field="math.KT",
+                    tier="frontier",
+                    attention="quiet",
+                ),
+                _curated_row(
+                    id="low-tier-row-2",
                     field="math.KT",
                     tier="frontier",
                     attention="quiet",
                 ),
             ]
-            _write_csv(curated_path, CURATED_HEADER, [*base_rows, *extra_rows])
+            _write_csv(curated_path, CURATED_HEADER, initial_rows)
             _write_csv(
                 landscape_path,
                 LANDSCAPE_HEADER,
@@ -564,14 +542,14 @@ class EditorialConsistencyQueueTests(unittest.TestCase):
                         "field_code": "math.CO",
                         "field_name": "Combinatorics",
                         "total_problems": "20",
-                        "curated_count": "12",
+                        "curated_count": "2",
                         "coverage_tier": "high",
                     },
                     {
                         "field_code": "math.KT",
                         "field_name": "K-Theory",
-                        "total_problems": "1",
-                        "curated_count": "1",
+                        "total_problems": "2",
+                        "curated_count": "2",
                         "coverage_tier": "low",
                     },
                     {
@@ -580,6 +558,13 @@ class EditorialConsistencyQueueTests(unittest.TestCase):
                         "total_problems": "0",
                         "curated_count": "0",
                         "coverage_tier": "blind_spot",
+                    },
+                    {
+                        "field_code": "math.ST",
+                        "field_name": "Statistics Theory",
+                        "total_problems": "5",
+                        "curated_count": "0",
+                        "coverage_tier": "medium",
                     },
                 ],
             )
@@ -594,20 +579,38 @@ class EditorialConsistencyQueueTests(unittest.TestCase):
                 [(item.priority, item.target_id) for item in items],
                 [
                     (1, "ours-fast-landed"),
-                    (2, "math.KT"),
                     (2, "math.QA"),
+                    (2, "math.ST"),
                     (3, "ours-fast-landed"),
                 ],
             )
-            self.assertIn("coverage_tier=low", items[1].reason)
-            self.assertIn("coverage_tier=blind_spot", items[2].reason)
+            self.assertNotIn("math.KT", {item.target_id for item in items})
+            self.assertIn("coverage_tier=blind_spot", items[1].reason)
+            self.assertIn("curated_count=0", items[1].reason)
+            self.assertIn("curated_count=0", items[2].reason)
             self.assertIn("older than evidence_date", items[3].reason)
             self.assertIn("missing source_url", items[3].reason)
 
+            with_qa_row = [
+                *initial_rows,
+                _curated_row(
+                    id="qa-first-row",
+                    field="math.QA",
+                    tier="frontier",
+                    attention="quiet",
+                ),
+            ]
+            _write_csv(curated_path, CURATED_HEADER, with_qa_row)
+            mid = build_cartographer_agenda(repo_root=root, today=FIXED_TODAY)
+            mid_p2 = {
+                item.target_id: item
+                for item in mid.items_by_responsibility["editorial_consistency"]
+                if item.priority == 2
+            }
+            self.assertIn("math.QA", mid_p2)
+            self.assertEqual(mid_p2["math.QA"].reason, "landscape coverage_tier=blind_spot")
+
             resolved_rows = [
-                *_healthy_field_rows("math.CO", "co"),
-                *_healthy_field_rows("math.KT", "kt"),
-                *_healthy_field_rows("math.QA", "qa"),
                 _curated_row(
                     id="ours-fast-landed",
                     field="math.CO",
@@ -625,6 +628,30 @@ class EditorialConsistencyQueueTests(unittest.TestCase):
                     evidence_date="2026-12-01",
                     verified_at="2026-12-03",
                 ),
+                _curated_row(
+                    id="low-tier-row-1",
+                    field="math.KT",
+                    tier="frontier",
+                    attention="quiet",
+                ),
+                _curated_row(
+                    id="low-tier-row-2",
+                    field="math.KT",
+                    tier="frontier",
+                    attention="quiet",
+                ),
+                _curated_row(
+                    id="qa-first-row",
+                    field="math.QA",
+                    tier="frontier",
+                    attention="quiet",
+                ),
+                _curated_row(
+                    id="st-first-row",
+                    field="math.ST",
+                    tier="frontier",
+                    attention="quiet",
+                ),
             ]
             _write_csv(curated_path, CURATED_HEADER, resolved_rows)
             _write_csv(
@@ -634,11 +661,11 @@ class EditorialConsistencyQueueTests(unittest.TestCase):
                     {
                         "field_code": code,
                         "field_name": code,
-                        "total_problems": "10",
-                        "curated_count": "10",
-                        "coverage_tier": "medium",
+                        "total_problems": "2",
+                        "curated_count": "1",
+                        "coverage_tier": "low",
                     }
-                    for code in ("math.CO", "math.KT", "math.QA")
+                    for code in ("math.CO", "math.KT", "math.QA", "math.ST")
                 ],
             )
             _write_jsonl(
@@ -661,7 +688,7 @@ class BoundaryAndCliTests(unittest.TestCase):
             _write_csv(
                 root / "frontier-map" / "curated.csv",
                 CURATED_HEADER,
-                _healthy_field_rows("math.CO", "co"),
+                [_curated_row(id="co-frontier", field="math.CO", tier="frontier")],
             )
             agenda = build_cartographer_agenda(repo_root=root, today=FIXED_TODAY)
             self.assertIsInstance(agenda, CartographerAgenda)

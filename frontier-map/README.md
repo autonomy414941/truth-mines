@@ -11,7 +11,7 @@ The frontier map maintains four records across the curated catalog and its evide
 - **Truth and verification boundary.** Record whether each problem is `open`, `bounded`, `claimed`, or `settled`, what verification backs it, and when a primary source was last checked. Flag moved non-settled rows, claimed or unverified entries, and stale open or bounded Millennium and landmark rows.
 - **Negative knowledge.** Record verified obstructions, flaws in published claims, and `GATE HOLD` findings so later workers do not repeat closed approaches. Promote `mining/prior-work/<slug>.md` notes and prose-only hold notes into structured `obstruction` or `flaw` records in `evidence.jsonl` with pinned quotes in `evidence-sources.json`.
 - **Logical implications.** Record reviewed `implication` edges in `evidence.jsonl` that link established premises to conclusions across problem cases. Expand edges for modeled `ours`, Millennium, and landmark problems that have `result` records but no implication links.
-- **Coverage and editorial consistency.** Maintain coverage across all 30 canonical arXiv `math.*` fields with at least 10 curated rows and 3 Millennium or landmark rows per field. Keep `attention = ours` rows aligned between `curated.csv` and `evidence.jsonl`, with `verified_at` on or after `evidence_date` and a non-empty `source_url`.
+- **Coverage and editorial consistency.** Maintain curated coverage across all 30 canonical arXiv `math.*` fields with no zero-coverage blind spots. Keep `attention = ours` rows aligned between `curated.csv` and `evidence.jsonl`, with `verified_at` on or after `evidence_date` and a non-empty `source_url`.
 
 ## Files
 
@@ -97,7 +97,7 @@ Work through the queued items in each pass:
 - Promote `mining/prior-work/<slug>.md` notes and prose-only obstructions or flaws into `obstruction` or `flaw` records in `evidence.jsonl` with pinned quotes in `evidence-sources.json`.
 - Promote fast-landed `attention = ours` rows from `curated.csv` into `evidence.jsonl` and `evidence-sources.json`, and fix `verified_at` or `source_url` mismatches.
 - Add reviewed `implication` edges in `evidence.jsonl` for modeled `ours`, Millennium, and landmark problems.
-- Add curated rows for any field in `blind_spot` or `low` coverage, or below 10 curated rows or 3 Millennium or landmark rows.
+- Add curated rows for any of the 30 canonical arXiv `math.*` fields with `blind_spot` coverage or 0 curated rows.
 - Verify the pass with `python3 -B frontier-map/audit_curated.py --strict` and `python3 -B -m unittest discover -s frontier-map -v`.
 
 ## External Venues and Caching

@@ -40,10 +40,7 @@ RESPONSIBILITY_TITLES: dict[str, str] = {
 HIGH_PRIORITY_TIERS: frozenset[str] = frozenset({"millennium", "landmark"})
 OPEN_OR_BOUNDED_STATUSES: frozenset[str] = frozenset({"open", "bounded"})
 NEGATIVE_CLAIMS: frozenset[str] = frozenset({"obstruction", "flaw"})
-LOW_COVERAGE_TIERS: frozenset[str] = frozenset({"blind_spot", "low"})
 
-MIN_CURATED_PER_FIELD = 10
-MIN_LANDMARKS_PER_FIELD = 3
 DEFAULT_FRESHNESS_DAYS = 30
 DEFAULT_LIMIT = 10
 
@@ -570,38 +567,22 @@ def _build_editorial_consistency_queue(
                 )
             )
 
-    curated_by_field: Counter[str] = Counter()
-    landmarks_by_field: Counter[str] = Counter()
-    for row in curated_rows:
-        if not row.field:
-            continue
-        curated_by_field[row.field] += 1
-        if row.tier in HIGH_PRIORITY_TIERS:
-            landmarks_by_field[row.field] += 1
+    curated_by_field: Counter[str] = Counter(
+        row.field for row in curated_rows if row.field
+    )
 
-    all_fields = sorted(set(landscape_by_code.keys()) | set(curated_by_field.keys()))
-    for field_code in all_fields:
-        landscape_field = landscape_by_code.get(field_code)
+    for field_code in sorted(landscape_by_code):
+        landscape_field = landscape_by_code[field_code]
         curated_count = curated_by_field.get(field_code, 0)
-        landmark_count = landmarks_by_field.get(field_code, 0)
 
         reasons: list[str] = []
-        if landscape_field is not None and landscape_field.coverage_tier in LOW_COVERAGE_TIERS:
-            reasons.append(f"landscape coverage_tier={landscape_field.coverage_tier}")
-        if curated_count < MIN_CURATED_PER_FIELD:
-            reasons.append(f"curated_count={curated_count} (< {MIN_CURATED_PER_FIELD})")
-        if landmark_count < MIN_LANDMARKS_PER_FIELD:
-            reasons.append(
-                f"millennium/landmark count={landmark_count} (< {MIN_LANDMARKS_PER_FIELD})"
-            )
+        if landscape_field.coverage_tier == "blind_spot":
+            reasons.append("landscape coverage_tier=blind_spot")
+        if curated_count == 0:
+            reasons.append("curated_count=0")
         if not reasons:
             continue
 
-        source_path = (
-            "frontier-map/data/landscape.csv"
-            if landscape_field is not None
-            else "frontier-map/curated.csv"
-        )
         items.append(
             QueueItem(
                 responsibility="editorial_consistency",
@@ -609,12 +590,10 @@ def _build_editorial_consistency_queue(
                 target_id=field_code,
                 reason="; ".join(reasons),
                 action=(
-                    f"Add curated landmark and frontier rows for {field_code} in "
-                    "frontier-map/curated.csv until the field reaches at least "
-                    f"{MIN_CURATED_PER_FIELD} curated rows and {MIN_LANDMARKS_PER_FIELD} "
-                    "millennium/landmark rows, then refresh data/landscape.csv."
+                    f"Add curated coverage for {field_code} in frontier-map/curated.csv "
+                    "and refresh data/landscape.csv."
                 ),
-                source_path=source_path,
+                source_path="frontier-map/data/landscape.csv",
             )
         )
 
