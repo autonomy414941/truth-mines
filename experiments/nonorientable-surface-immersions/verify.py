@@ -495,7 +495,7 @@ def main(argv):
     else:
         refuted = set()
         for triangles, lines in read_refutations(REFUTATIONS):
-            if canonical_form(triangles) != triangles or triangles not in classes:
+            if surface_problem(triangles) or canonical_form(triangles) != triangles or triangles not in classes:
                 check(False, f"refutation for {triangles}: not a canonical 9-vertex class")
                 continue
             if triangles in refuted:
