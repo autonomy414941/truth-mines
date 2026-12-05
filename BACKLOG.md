@@ -1,4 +1,4 @@
-- [waiting] Confirm Palomar #9 `truth-mines/gallai-path-decomposition` clean resubmit (`1b36fbf0ad31a5e9db1d01496f8999b07c3fd400`, Preflight CI `#47539064595` GREEN 0 warnings) for Gate 2 `POST /api/submit`
+- [doing] Track Palomar #9 `truth-mines/gallai-path-decomposition` clean resubmit (`bew1h7bb4itz`, `1b36fbf`) until `review-ready` -> Gate 3 approval
 - [waiting] Decide whether to open upstream `google-deepmind/formal-conjectures` PR for `Arxiv/2606.03696/BondyLongestCycles.lean` linking `PALOMAR-2026-12-05-000066` (or wait for #9 `ErdosProblems/583.lean` to register too)
 - [doing] Passively monitor Hexagon submission `hexagon:2612.00507` (`papers/lu-qi-keng-bergman-kernel-zeros/`, linked to `PALOMAR-2026-12-05-000038`) on the 12h cycle while it recovers from platform-side `compilation_hold`, then record it in `frontier-map/curated.csv` once published
 - [doing] Investigate the Corona Problem on the polydisc $\mathbb{D}^n$ and unit ball $\mathbb{B}^n$ ($n \ge 2$) (`corona-problem-polydisc-unit-ball`, beyond Carleson 1962, Varopoulos 1977, Trent–Wick `arXiv:0806.3428`, Costea–Sawyer–Wick `arXiv:0811.0627`, and Sawyer–Wick `arXiv:1410.8862`)
