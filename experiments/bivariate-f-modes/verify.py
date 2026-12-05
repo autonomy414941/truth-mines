@@ -66,9 +66,32 @@ def conditional_witness():
     tests = (16, 24, 36, 50)
     require([at(q, y) > 0 for y in tests] == [True, False, True, False]
             and all(at(q, y) != 0 for y in tests), "three sign changes")
-    require(variations(q) == 3, "Descartes upper bound")
+    coefficients = weights(u, e, b)
+    p_coefficients = [sum(v*x**j*comb(b-j, i) for j, v in enumerate(coefficients)
+                          if i <= b-j) for i in range(b+1)]
+    scale = product([1+x, 2+x, 1], p_coefficients)
+    floors = [24000, 8659, 4786, 3028, 2028, 1387, 945,
+              625, 385, 203, 62, -46, -128, -186,
+              -224, -243, -241, -216, -164, -76, 61,
+              279, 644, 1307, 2445, 3355, -106, -41500]
+    require(len(q) == len(scale) == len(floors) == 28, "coefficient table size")
+    require(all(d > 0 and k*d <= 1000*v < (k+1)*d
+                for v, d, k in zip(q, scale, floors)), "normalized coefficient enclosures")
+    for y, floor in zip(tests, (12054, -3516, 1504, -18794)):
+        w = 1 + y
+        p = sum(v * x**j * w**(b-j) for j, v in enumerate(coefficients))
+        scaled_score = 10**6 * at(q, y) / (y * w * (w+x) * p)
+        require(floor < scaled_score < floor + 1, "log derivative interval")
     signs = "".join("+" if k > 0 else "-" if k < 0 else "0" for k in q)
+    require(signs == "+" * 11 + "-" * 9 + "+" * 6 + "-" * 2,
+            "coefficient sign runs")
+    require(variations(q) == 3, "Descartes upper bound")
+    for left, expected in ((19744, 1), (31395, -1), (39327, 1)):
+        require(expected * at(q, F(left, 1000)) > 0
+                and expected * at(q, F(left + 1, 1000)) < 0,
+                "stationary point isolating interval")
     print(f"Conditional score at {tests}: + - + -; coefficients ascending: {signs}")
+    print("Two modes and the intervening minimum isolated to width 1/1000")
 
 
 def ode_controls():
@@ -105,11 +128,26 @@ def minor(u, e, b, x1, x2, y1, y2):
     return h(x1, y1)*h(x2, y2) - h(x1, y2)*h(x2, y1)
 
 
+def elasticity_derivative(u, e, b, z):
+    # h(z) = A(z)/(1+z)^(u+b); differentiate R = -z h'/h.
+    coefficients = weights(F(u), e, b)
+    first = derivative(coefficients)
+    value = at(coefficients, z)
+    slope = at(first, z) / value
+    curvature = at(derivative(first), z) / value - slope**2
+    return (u+b)/(1+z)**2 - slope - z*curvature
+
+
 def shape_controls():
     # All deleted row and column factors are positive.
     for e in (F(0), F(1), F(3, 2)):
         require(minor(3, e, 2, 100, 200, 1, 3) > 0, "positive TP2 control")
     require(minor(3, F(1, 2), 2, 100, 200, 1, 3) < 0, "failed TP2 rectangle")
+    for z in (F(1, 20), F(1), F(5), F(100)):
+        for e in (F(0), F(1), F(3, 2)):
+            require(elasticity_derivative(3, e, 2, z) > 0, "strict mixed derivative")
+    require(elasticity_derivative(3, F(1, 2), 2, F(100)) < 0,
+            "reversed mixed derivative")
     # Shared denominator: a=3,b=2,c=1. Its unnormalised joint is x^2 y/(1+x+y)^6.
     def classical(x, y):
         return x*x*y/(1+x+y)**6
@@ -122,6 +160,12 @@ def shape_controls():
             require(0 < value < previous, "strict radial descent")
             previous = value
     print("All four TP2 rectangle signs and 36 strict radial descent comparisons passed")
+
+    # At a=1, b=3, c=2, e=1 the x=0 trace is proportional to y^2/(1+y)^7.
+    peak = F(2, 5)
+    for y in (F(0), F(1, 3), F(1), F(4)):
+        require(y**2/(1+y)**7 < peak**2/(1+peak)**7, "unique boundary mode control")
+    print("Thirteen pointwise mixed derivative signs and four boundary comparisons passed")
 
 
 if __name__ == "__main__":
