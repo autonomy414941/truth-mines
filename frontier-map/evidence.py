@@ -10,9 +10,10 @@ from typing import Any, Mapping, Sequence
 RESULT_REQUIRED = {"type", "id", "case", "claim", "source", "locator", "quote", "check"}
 RESULT_KEYS = RESULT_REQUIRED | {"quantity", "direction", "value", "supersedes"}
 IMPLICATION_REQUIRED = {"type", "id", "premises", "conclusion", "source", "locator", "quote", "reviewed_by"}
-CLAIMS = ("proof", "refutation", "construction", "bound")
+CLAIMS = ("proof", "refutation", "construction", "bound", "obstruction", "flaw")
 DIRECTIONS = ("<=", ">=", "=")
 POSITIVE_CLAIMS = {"proof", "construction"}
+NON_BOUND_CLAIMS = {"obstruction", "flaw"}
 _ARXIV = re.compile(r"(?:arxiv:|arxiv\.org/(?:abs|pdf)/|10\.48550/arxiv\.)([^\s?#]+v\d+)(?:\.pdf)?", re.I)
 _DOI = re.compile(r"10\.\d{4,9}/[^\s?#]+", re.I)
 _SHA = re.compile(r"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])", re.I)
@@ -91,10 +92,34 @@ class _Bounds:
         )
 
 
-def _group_bounds(records: Sequence[Mapping[str, Any]]) -> dict[tuple[str, str], _Bounds]:
+def _flawed_record_ids(records: Sequence[Mapping[str, Any]]) -> set[str]:
+    flawed: set[str] = set()
+    for record in records:
+        if not isinstance(record, Mapping):
+            continue
+        if record.get("type") != "result" or record.get("claim") != "flaw":
+            continue
+        if not _checked(record):
+            continue
+        target = record.get("supersedes")
+        if isinstance(target, str) and target and target != record.get("id"):
+            flawed.add(target)
+    return flawed
+
+
+def _group_bounds(
+    records: Sequence[Mapping[str, Any]],
+    *,
+    excluded_ids: set[str] | frozenset[str] = frozenset(),
+) -> dict[tuple[str, str], _Bounds]:
     grouped: dict[tuple[str, str], _Bounds] = defaultdict(_Bounds)
     for row in records:
         if not isinstance(row, Mapping) or row.get("type") != "result":
+            continue
+        rec_id = row.get("id")
+        if isinstance(rec_id, str) and rec_id in excluded_ids:
+            continue
+        if row.get("claim") in NON_BOUND_CLAIMS:
             continue
         case, quantity, direction = row.get("case"), row.get("quantity"), row.get("direction")
         value = _fraction(row.get("value"))
@@ -201,7 +226,8 @@ def validate(
     for index, ref in supersedes:
         if ref not in ids:
             errors.append(f"record[{index}] has dangling supersedes reference {ref!r}")
-    for (case, quantity), bounds in sorted(_group_bounds(records).items()):
+    flawed_ids = _flawed_record_ids(records)
+    for (case, quantity), bounds in sorted(_group_bounds(records, excluded_ids=flawed_ids).items()):
         if bounds.inconsistent():
             errors.append(f"inconsistent bounds for {case!r}, {quantity!r}")
     return errors
@@ -258,8 +284,16 @@ def project(catalog: Any, records: Sequence[Mapping[str, Any]]) -> dict[str, Any
     catalog_rows = _catalog_rows(catalog)
 
     def new_case() -> dict[str, Any]:
-        return {"checked_results": [], "incoming_implications": [], "outgoing_implications": [], "grounded": []}
+        return {
+            "checked_results": [],
+            "obstructions": [],
+            "flaws": [],
+            "incoming_implications": [],
+            "outgoing_implications": [],
+            "grounded": [],
+        }
 
+    flawed_ids = _flawed_record_ids(records)
     cases = defaultdict(new_case)
     outcomes: dict[str, set[str]] = defaultdict(set)
     refuted: set[str] = set()
@@ -269,20 +303,36 @@ def project(catalog: Any, records: Sequence[Mapping[str, Any]]) -> dict[str, Any
         if record["type"] == "result":
             case = record["case"]
             is_checked = _checked(record)
-            cases[case]["checked_results"].append(dict(record, checked=is_checked))
-            if is_checked:
+            is_flawed = record["id"] in flawed_ids
+            entry = dict(record, checked=is_checked)
+            if is_flawed:
+                entry["flawed"] = True
+            cases[case]["checked_results"].append(entry)
+            if is_checked and not is_flawed:
                 checked.append(record)
-                if record["claim"] in POSITIVE_CLAIMS:
-                    outcomes[case].add(record["claim"])
-                elif record["claim"] == "refutation":
+                claim = record["claim"]
+                if claim in POSITIVE_CLAIMS:
+                    outcomes[case].add(claim)
+                elif claim == "refutation":
                     refuted.add(case)
+                elif claim == "obstruction":
+                    cases[case]["obstructions"].append(dict(entry))
+                elif claim == "flaw":
+                    cases[case]["flaws"].append(dict(entry))
         else:
-            implications.append(dict(record))
+            implication_entry = dict(record)
+            if record["id"] in flawed_ids:
+                implication_entry["flawed"] = True
+            implications.append(implication_entry)
             cases[record["conclusion"]]["incoming_implications"].append(record["id"])
             for premise in record["premises"]:
                 cases[premise]["outgoing_implications"].append(record["id"])
 
-    contradictions = {(case, quantity) for (case, quantity), bounds in _group_bounds(records).items() if bounds.inconsistent()}
+    contradictions = {
+        (case, quantity)
+        for (case, quantity), bounds in _group_bounds(records, excluded_ids=flawed_ids).items()
+        if bounds.inconsistent()
+    }
     contradictions.update((case, "") for case in refuted & outcomes.keys())
     blocked_cases = refuted | {case for case, _ in contradictions}
     for case in blocked_cases:
@@ -290,13 +340,15 @@ def project(catalog: Any, records: Sequence[Mapping[str, Any]]) -> dict[str, Any
 
     checked_premises = set(outcomes)
     for implication in implications:
+        if implication["id"] in flawed_ids:
+            continue
         conclusion = implication["conclusion"]
         premises = implication["premises"]
         if conclusion not in blocked_cases and premises and checked_premises.issuperset(premises):
             outcomes[conclusion].add("implication")
 
     boundary_mismatches = []
-    for (case, quantity), bounds in sorted(_group_bounds(checked).items()):
+    for (case, quantity), bounds in sorted(_group_bounds(checked, excluded_ids=flawed_ids).items()):
         if case in blocked_cases:
             continue
         interval = _boundary_interval(case, quantity, catalog_rows)
@@ -318,5 +370,6 @@ def project(catalog: Any, records: Sequence[Mapping[str, Any]]) -> dict[str, Any
         "boundary_mismatches": boundary_mismatches,
         "cases": dict(sorted(cases.items())),
         "contradictions": [{"case": case, "quantity": quantity} for case, quantity in sorted(contradictions)],
+        "flawed_records": sorted(flawed_ids),
         "implications": implications,
     }
