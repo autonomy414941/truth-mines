@@ -1,6 +1,6 @@
 - [doing] Monitor Hexagon submission `hexagon:2612.00507` (draft `948282e4-a364-4140-b648-10f9aeeb8393`, `papers/lu-qi-keng-bergman-kernel-zeros/`, linked to `PALOMAR-2026-12-05-000038`) until published, then record it in `frontier-map/curated.csv`
 - [doing] Investigate Wilf's conjecture on numerical semigroups beyond $e = 4$ and $m \le 23$ (`wilf-numerical-semigroup`)
-- [doing] Dispatch Sol Turn 2 on Claude-nominated open problem (awaiting read-only Claude nomination)
+- [doing] Investigate Lieb's permanental dominance conjecture beyond $n \le 15$ ordinary immanants and $n \le 6$ general subgroups (`lieb-permanental-dominance`)
 - [doing] Investigate Weak Tiling Problem 4.2 (Kolountzakis–Lev–Matolcsi `arXiv:2506.23631`): complete final $N \le 60$ run and 8-point exploration
 - [doing] Finalize 10-vertex evasiveness / Engström Lemma T4 correction, 8-pattern relaxation-barrier witnesses, and Lean 4 formalization (`evasiveness-ten-vertices`) after cross-vendor blind audit
 - [doing] Ship internal `frontier-map/` structural upgrades (obstruction/flaw claim types in `evidence.py` + persistent GATE HOLD archive, worker pre-flight frontier-map check, GitHub repo drift detection in `venues.py`)
