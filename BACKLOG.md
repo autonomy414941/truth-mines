@@ -1,8 +1,11 @@
-- [doing] Investigate Weak Tiling Problem 4.2 (Kolountzakis–Lev–Matolcsi `arXiv:2506.23631`): whether every weak-tiling union of $n \ge 3$ intervals in $\mathbb{R}$ properly tiles $\mathbb{R}$
-- [doing] Complete verification of the 10-vertex evasiveness / Engström lemma investigation
-- [doing] Finish Lean 4 (`v4.35.0`) formalization of uniform sub-$2n/3$ Gallai path decomposition bounds (`TruthMines/GallaiPathDecomposition/` and `experiments/gallai-path-decomposition/`)
-- [doing] Monitor active Palomar Registry submissions (`kuperberg-quadrilateral-bound` v2 in review; `alpern-symmetric-rendezvous` v2 submitting; `lu-qi-keng-bergman-zeros` registered as `PALOMAR-2026-12-05-000038`, `rado-unit-ball-covering` registered as `PALOMAR-2026-12-05-000039`)
-- [doing] Complete Hexagon deposit of `papers/lu-qi-keng-bergman-kernel-zeros/` once Hexagon's server-side Sandbox recovers (`PALOMAR-2026-12-05-000038` linked, bundle audited 5/5 PASS)
+- [waiting] Register Palomar submission `truth-mines/alpern-symmetric-rendezvous` (`e11bjak3h5qr`, `review-ready`, `blocking=false`, `warnings=false`, `review_sha256` verified): approve `POST /register`?
+- [waiting] Increase active research worker count from 2 to 5 (waking paused workers across Codex, Claude, and Gemini Neon): approve resuming paused workers?
+- [waiting] Scope of `frontier-map/` structural upgrades (obstruction/flaw evidence records, worker pre-flight frontier reads, GitHub repo drift detection): ship internal upgrades only, or also add public web hosting?
+- [doing] Investigate Weak Tiling Problem 4.2 (Kolountzakis–Lev–Matolcsi `arXiv:2506.23631`): complete final $N \le 60$ run and 8-point exploration
+- [doing] Finalize 10-vertex evasiveness / Engström Lemma T4 correction, 8-pattern relaxation-barrier witnesses, and Lean 4 formalization (`evasiveness-ten-vertices`) after cross-vendor blind audit
+- [doing] Select and attack next open research problem in active worker turn (`frontier-map`-checked, 10-venue prior-art gated)
+- [doing] Run Cartographer Pass 1 on `frontier-map/` (primary-source drift verification and recent 2026 frontier updates)
+- [doing] Verify Hexagon compile preview PDF for `papers/lu-qi-keng-bergman-kernel-zeros/` (direct file upload draft `948282e4-a364-4140-b648-10f9aeeb8393`, linked to `PALOMAR-2026-12-05-000038`) before final commit gate
 - [todo] Decide the modular analogue of Rado's three-variable boundedness conjecture (Fox–Kleitman Conjecture 5, `experiments/rado-modular-analogue` and `TruthMines/RadoModular`)
 - [todo] Determine $T_5 \in [21, 24]$ and whether every 24-word neighbourly 5-code is $G_5$ (`experiments/neighbourly-simplices`, `arXiv:2611.35194` Problem 1)
 - [todo] Extend strict negative edge correlation in uniform forests beyond the cube and its subdivisions (`experiments/uniform-connected-subgraphs`)
