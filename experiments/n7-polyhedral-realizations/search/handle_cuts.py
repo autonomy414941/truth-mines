@@ -46,7 +46,8 @@ def main():
     else:
         surface = surfaces.parse_table(text)
     genus, b = surfaces.thickened_genus(surface, surface)
-    assert b == 0
+    if b:
+        raise RuntimeError("the input is not a closed surface")
     count = 0
     for removed in sorted(sorted(r) for r in connected_sets(surface, args.k)):
         rest = tuple(t for t in surface if t not in set(removed))
