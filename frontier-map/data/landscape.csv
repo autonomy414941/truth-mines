@@ -11,7 +11,7 @@ math.DG,Differential Geometry,60,15,8,4,2,1,0,0,0,51,39,0,32,10,high
 math.DS,Dynamical Systems,58,20,13,3,4,0,0,0,5,44,26,0,62,11,high
 math.FA,Functional Analysis,52,16,3,3,7,3,4,2,1,31,17,4,36,6,high
 math.GN,General Topology,65,11,5,0,0,6,0,0,0,25,13,0,9,3,high
-math.GR,Group Theory,82,14,5,2,1,6,9,7,9,43,22,8,34,5,high
+math.GR,Group Theory,82,14,4,3,1,6,10,7,9,43,22,8,34,5,high
 math.GT,Geometric Topology,57,16,12,1,3,0,0,0,1,45,21,13,25,6,high
 math.IT,Information Theory,30,15,8,5,1,1,5,3,0,17,11,0,13,10,medium
 math.KT,K-Theory and Homology,14,11,6,2,0,3,0,0,0,8,3,0,7,6,medium
