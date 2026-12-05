@@ -5,16 +5,20 @@ import csv
 from io import StringIO
 import json
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
 
 import build
 import evidence
 import frontiers
 
 
-HERE = Path(__file__).resolve().parent
 SOURCE = "10.1234/example"
 QUOTE = "Exact source quote."
 SOURCES = {SOURCE: "Before. Exact source quote. After."}
@@ -287,6 +291,101 @@ class EvidenceTests(unittest.TestCase):
                 self.assertEqual(bool(meta["evidence"]["cases"]), bool(contents))
             self.assertIn("hadamard-conjecture", ids_by_run[0])
             self.assertEqual(ids_by_run[0], ids_by_run[1])
+
+    def test_obstruction_and_flaw_claims_populate_case_buckets_without_grounding_or_contradicting(self):
+        catalog = {"a": {"boundary": "[1, 3]"}, "b": {}}
+        proof = result("a", "proof", "proof")
+        checked_obs = result("a", "approach-obstruction", "obstruction")
+        unchecked_obs = result("a", "unverified-obstruction", "obstruction", check="none")
+        checked_flaw = result("a", "standalone-flaw", "flaw")
+        unchecked_flaw = result("a", "unverified-flaw", "flaw", check="none")
+        edge = implication(["a"], "b")
+
+        self.assertEqual(
+            evidence.validate(catalog, [checked_obs, unchecked_obs, checked_flaw, unchecked_flaw], SOURCES),
+            [],
+        )
+        obs_only = evidence.project(catalog, [checked_obs, unchecked_obs, checked_flaw, unchecked_flaw, edge])
+        self.assertEqual(obs_only["contradictions"], [])
+        self.assertEqual(obs_only["flawed_records"], [])
+        self.assertEqual(obs_only["cases"]["a"]["grounded"], [])
+        self.assertEqual(obs_only["cases"]["b"]["grounded"], [])
+        self.assertEqual([r["id"] for r in obs_only["cases"]["a"]["obstructions"]], ["a:approach-obstruction"])
+        self.assertEqual([r["id"] for r in obs_only["cases"]["a"]["flaws"]], ["a:standalone-flaw"])
+
+        with_proof = evidence.project(catalog, [proof, checked_obs, checked_flaw, edge])
+        self.assertEqual(with_proof["contradictions"], [])
+        self.assertEqual(with_proof["cases"]["a"]["grounded"], ["proof"])
+        self.assertEqual(with_proof["cases"]["b"]["grounded"], ["implication"])
+
+    def test_checked_flaw_supersedes_invalidates_grounding_implications_bounds_and_contradictions(self):
+        catalog = {"a": {"boundary": "[1, 3]"}, "b": {}}
+        bad_proof = result("a", "bad-proof", "proof", quantity="n", direction=">=", value=9)
+        good_bound = result("a", "good-upper", "bound", quantity="n", direction="<=", value=3)
+        edge = implication(["a"], "b")
+        unchecked_flaw = result("a", "draft-flaw", "flaw", check="none", supersedes=bad_proof["id"])
+        checked_flaw = result("a", "verified-flaw", "flaw", supersedes=bad_proof["id"])
+
+        # Without a checked flaw, the inconsistent bounds fail validation and trigger a contradiction.
+        self.assertEqual(
+            evidence.validate(catalog, [bad_proof, good_bound, unchecked_flaw], SOURCES),
+            ["inconsistent bounds for 'a', 'n'"],
+        )
+        draft_proj = evidence.project(catalog, [bad_proof, unchecked_flaw, edge])
+        self.assertEqual(draft_proj["flawed_records"], [])
+        self.assertEqual(draft_proj["cases"]["a"]["grounded"], ["proof"])
+        self.assertEqual(draft_proj["cases"]["b"]["grounded"], ["implication"])
+        self.assertEqual(draft_proj["boundary_mismatches"], [{"case": "a", "quantity": "n"}])
+
+        # With a checked flaw superseding bad_proof, validation succeeds and bad_proof is excluded from
+        # grounding, implication premises, bound grouping, contradictions, and boundary mismatches,
+        # while remaining visible in checked_results with flawed=True.
+        self.assertEqual(
+            evidence.validate(catalog, [bad_proof, good_bound, checked_flaw], SOURCES),
+            [],
+        )
+        proj = evidence.project(catalog, [bad_proof, good_bound, checked_flaw, edge])
+        self.assertEqual(proj["flawed_records"], [bad_proof["id"]])
+        self.assertEqual(proj["contradictions"], [])
+        self.assertEqual(proj["boundary_mismatches"], [])
+        self.assertEqual(proj["cases"]["a"]["grounded"], [])
+        self.assertEqual(proj["cases"]["b"]["grounded"], [])
+        self.assertEqual([r["id"] for r in proj["cases"]["a"]["flaws"]], [checked_flaw["id"]])
+        by_id = {r["id"]: r for r in proj["cases"]["a"]["checked_results"]}
+        self.assertTrue(by_id[bad_proof["id"]].get("flawed"))
+        self.assertNotIn("flawed", by_id[good_bound["id"]])
+        self.assertNotIn("flawed", by_id[checked_flaw["id"]])
+
+        # A separate non-flawed proof still grounds the case and satisfies implications.
+        good_proof = result("a", "good-proof", "proof")
+        recovered = evidence.project(catalog, [bad_proof, good_proof, good_bound, checked_flaw, edge])
+        self.assertEqual(recovered["contradictions"], [])
+        self.assertEqual(recovered["cases"]["a"]["grounded"], ["proof"])
+        self.assertEqual(recovered["cases"]["b"]["grounded"], ["implication"])
+
+        # A checked flaw superseding a refutation clears the refutation contradiction,
+        # and a checked flaw superseding an implication blocks that implication.
+        bad_ref = result("a", "bad-refutation", "refutation")
+        flaw_ref = result("a", "flaw-refutation", "flaw", supersedes=bad_ref["id"])
+        flaw_edge = result("b", "flaw-implication", "flaw", supersedes=edge["id"])
+        cleared = evidence.project(catalog, [good_proof, bad_ref, flaw_ref, edge, flaw_edge])
+        self.assertEqual(cleared["flawed_records"], sorted([bad_ref["id"], edge["id"]]))
+        self.assertEqual(cleared["contradictions"], [])
+        self.assertEqual(cleared["cases"]["a"]["grounded"], ["proof"])
+        self.assertEqual(cleared["cases"]["b"]["grounded"], [])
+
+    def test_seeded_alon_jaeger_tarsi_obstructions_are_projected(self):
+        projection = evidence.project(self.catalog, self.records)
+        cases = projection["cases"]
+        for case_id in (
+            "alon-jaeger-tarsi:p79-nine-point-adaptive-box",
+            "alon-jaeger-tarsi:p79-fourier-arrowhead",
+        ):
+            with self.subTest(case=case_id):
+                self.assertIn(case_id, cases)
+                self.assertEqual(cases[case_id]["grounded"], [])
+                self.assertEqual(len(cases[case_id]["obstructions"]), 1)
+                self.assertEqual(cases[case_id]["obstructions"][0]["claim"], "obstruction")
 
 
 if __name__ == "__main__":
