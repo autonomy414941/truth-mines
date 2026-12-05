@@ -3,5 +3,5 @@
 - [doing] Investigate Ryser's conjecture on full transversals in odd-order Latin squares (`ryser-latin-square-transversal`, open for odd $n \ge 13$ beyond Montgomery `arXiv:2310.19779`, Luria `arXiv:2609.08624`, and Tang–Zhao `arXiv:2609.11006`)
 - [doing] Investigate dimension-free weak-type $(1,1)$ bound for the centered Euclidean ball Hardy–Littlewood maximal operator (`centered-ball-maximal-dimension-free-endpoint`, Stein–Strömberg 1983 and Spector–Stockdale `arXiv:2609.05377v2`)
 - [doing] Run Cartographer Pass 2 on `frontier-map/` using `frontier-map/cartographer_queue.py` to promote unlinked `mining/prior-work/` obstructions, fast-landed `attention=ours` rows, and missing `implication` edges
-- [waiting] Package and preflight `TruthMines/DisconnectedRealizationSpace` (12-element rank-3 oriented matroid beating Tsukamoto 2013) as Palomar #7: proceed with packaging and preflight CI?
+- [doing] Package and preflight `TruthMines/DisconnectedRealizationSpace` (12-element rank-3 oriented matroid beating Tsukamoto 2013) as Palomar #7 (`truth-mines/disconnected-realization-space`, stop before Gate 2 `POST /api/submit`)
 - [todo] Decide whether to release `tools/check_prior_art.py` and `tools/verify_lean.py` as standalone utilities
