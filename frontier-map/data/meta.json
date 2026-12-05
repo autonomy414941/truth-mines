@@ -4133,7 +4133,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-05T23:44:00Z",
+  "generated_at": "2026-12-05T23:50:23Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -8947,8 +8947,8 @@
       "active": 1107,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 288,
-      "quiet": 3524
+      "ours": 289,
+      "quiet": 3523
     },
     "coverage_tier": {
       "high": 21,
