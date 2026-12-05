@@ -1,3 +1,4 @@
+- [waiting] Hexagon compile preview for `papers/lu-qi-keng-bergman-kernel-zeros/` (draft `948282e4-a364-4140-b648-10f9aeeb8393`, linked to `PALOMAR-2026-12-05-000038`, `/preview/check` warnings=0, `audit_bundle` 4/4 PASS, `rightsConfirmed=false`, expires `2026-12-06T11:54Z`) failed twice with server-side `retry_exhausted` (`hasLog=false`, soft gate `allowed=true`): wait and retry preview later, or confirm `rightsConfirmed=true` and `POST /commit` without Hexagon preview PDF?
 - [doing] Poll Palomar registration for `truth-mines/alpern-symmetric-rendezvous` (`e11bjak3h5qr`, `POST /register` accepted) until final `PALOMAR-...` ID mints, record it in `frontier-map/curated.csv`, and retire session state
 - [doing] Complete strong self-permanent inequality on all bipartite supports (`chollet-bipartite-correlations`, GATE GO approved)
 - [doing] Investigate Ruskey–Savage hypercube matching extension conjecture beyond $Q_5$ / 5 directions (`ruskey-savage-hypercube`)
@@ -5,7 +6,6 @@
 - [doing] Investigate Weak Tiling Problem 4.2 (Kolountzakis–Lev–Matolcsi `arXiv:2506.23631`): complete final $N \le 60$ run and 8-point exploration
 - [doing] Finalize 10-vertex evasiveness / Engström Lemma T4 correction, 8-pattern relaxation-barrier witnesses, and Lean 4 formalization (`evasiveness-ten-vertices`) after cross-vendor blind audit
 - [doing] Run Cartographer Pass 1 on `frontier-map/` (primary-source drift verification and recent 2026 frontier updates)
-- [doing] Verify Hexagon compile preview PDF for `papers/lu-qi-keng-bergman-kernel-zeros/` (direct file upload draft `948282e4-a364-4140-b648-10f9aeeb8393`, retry `64102428582e49ecabfe4a73c796e2fd`, linked to `PALOMAR-2026-12-05-000038`) before final commit gate
 - [todo] Ship internal `frontier-map/` structural upgrades after Cartographer Pass 1 lands (obstruction/flaw claim types in `evidence.py` + persistent GATE HOLD archive, worker pre-flight frontier-map check, GitHub repo drift detection in `venues.py`)
 - [todo] Decide the modular analogue of Rado's three-variable boundedness conjecture (Fox–Kleitman Conjecture 5, `experiments/rado-modular-analogue` and `TruthMines/RadoModular`)
 - [todo] Determine $T_5 \in [21, 24]$ and whether every 24-word neighbourly 5-code is $G_5$ (`experiments/neighbourly-simplices`, `arXiv:2611.35194` Problem 1)
