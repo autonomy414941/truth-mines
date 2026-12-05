@@ -1,6 +1,7 @@
 - [waiting] Register Palomar submission `truth-mines/alpern-symmetric-rendezvous` (`e11bjak3h5qr`, `review-ready`, `blocking=false`, `warnings=false`, `review_sha256` verified): approve `POST /register`?
-- [waiting] Increase active research worker count from 2 to 5 (waking paused workers across Codex, Claude, and Gemini Neon): approve resuming paused workers?
-- [waiting] Scope of `frontier-map/` structural upgrades (obstruction/flaw evidence records, worker pre-flight frontier reads, GitHub repo drift detection): ship internal upgrades only, or also add public web hosting?
+- [doing] Scale active research workers from 2 to 5 (`sol`, `high`, and `fable` continuous after Turn 10) under `ag:truth-mines-ops`
+- [doing] Ship internal `frontier-map/` structural upgrades (obstruction/flaw evidence records, worker pre-flight frontier reads, GitHub repo drift detection)
+- [doing] Review Turn 51 GATE GO request for `chollet-bipartite-correlations` (`cx-chollet-bipartite-correlations @ a5e2bce`)
 - [doing] Investigate Weak Tiling Problem 4.2 (Kolountzakis–Lev–Matolcsi `arXiv:2506.23631`): complete final $N \le 60$ run and 8-point exploration
 - [doing] Finalize 10-vertex evasiveness / Engström Lemma T4 correction, 8-pattern relaxation-barrier witnesses, and Lean 4 formalization (`evasiveness-ten-vertices`) after cross-vendor blind audit
 - [doing] Select and attack next open research problem in active worker turn (`frontier-map`-checked, 10-venue prior-art gated)
