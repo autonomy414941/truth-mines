@@ -1,0 +1,9 @@
+column	values on the 20 transitive graphs	level-one solutions	excluded by	larger system (CP-SAT, 2 workers; a missing solution is not certified)
+A	10101010000010000000	0	level-one system	not run
+A*	11111110110111001011	0	level-one system	not run
+B	11110001100000100010	81	nothing	solutions with the patterns 1 to 4 (pattern-outcomes.tsv)
+B*	11110111101001100010	81	nothing	solutions with the patterns 5 to 8 (pattern-outcomes.tsv)
+C	11100011100000100010	159	refutation-column-c.json	no solution with i_12 = 0 and i_13 = 0 (370 s)
+C*	11110111100101100010	159	refutation-column-c-star.json	search with i_125 = 1 forced: no verdict within 900 s
+not in the table of Engstrom	11111111110101000010	85	refutation-g13-face.json	no solution with i_13 = 1 and i_123 = 1 (3 s)
+not in the table of Engstrom	11101011000000000010	85	refutation-g13-face.json	no solution with i_13 = 1 and i_25 = 0 (4 s)

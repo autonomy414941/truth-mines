@@ -1,0 +1,9 @@
+pattern	pattern classes with value 1	column	faces among the 7900 classes	how the solution was found (CP-SAT, 2 workers)	check of the stored solution with relaxation_solver.py
+1	9	B	2383	search with i_12 = 1, i_15 = 0, i_13 = 0 forced: solution in round 8 after 676 s	all conditions hold, 1.9 s
+2	11	B	2357	first search: no verdict within 1500 s (42 rounds); second search with the stored clauses of the earlier runs: solution in round 1 after 21 s	all conditions hold, 1.8 s
+3	11	B	4529	dual of the solution of pattern 6; the direct search gave no verdict within 1500 s (21 rounds)	all conditions hold, 3.6 s
+4	13	B	2579	search: solution in round 7 after 472 s	all conditions hold, 1.7 s
+5	19	B*	5321	dual of the solution of pattern 4; no direct search	all conditions hold, 3.3 s
+6	21	B*	3371	search: solution in round 12 after 307 s	all conditions hold, 2.6 s
+7	21	B*	5543	dual of the solution of pattern 2; the direct search was stopped after 469 s (3 rounds) when the dual was at hand	all conditions hold, 2.9 s
+8	23	B*	5517	dual of the solution of pattern 1; the direct search with i_124 = 1 forced gave no verdict within 900 s	all conditions hold, 2.8 s

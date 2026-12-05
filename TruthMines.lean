@@ -70,3 +70,5 @@ import TruthMines.AngularGaussianModes.Questions
 import TruthMines.ReciprocalGammaLogConcavity.Questions
 import TruthMines.GallaiPathDecomposition.Main
 import TruthMines.GallaiPathDecomposition.Questions
+import TruthMines.EvasivenessTenVertices.EngstromOrbits
+import TruthMines.EvasivenessTenVertices.FixedPointValues
