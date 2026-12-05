@@ -1012,6 +1012,29 @@
         ],
         "outgoing_implications": []
       },
+      "komalovics-molnar-automatic-surjectivity": {
+        "checked_results": [
+          {
+            "case": "komalovics-molnar-automatic-surjectivity",
+            "check": "review:experiments/bures-isometry-rigidity/README.md@3e26ff5572b4a9d1ce8bf4356fe309a30c8e5fb7;verify.py#32f509466e36f4886a7e91bc9c1f7a27458c0b8e55a1153b5275069d8deb4a3b",
+            "checked": true,
+            "claim": "proof",
+            "direction": "=",
+            "id": "komalovics-molnar-automatic-surjectivity:all-finite-p-ne-1",
+            "locator": "Theorem and four-section proof (lines 13-86), corroborated by blind non-Riemannian rederivation in audit.md and 312+81 exact/interval finite checks",
+            "quantity": "automatic surjectivity and unitary/anti-unitary conjugation rigidity of d_p-preserving self-maps on P_n for all n >= 2 and all finite p >= 0, p != 1 (novel range [0, inf) \\ {1, 2}; p = 2 priority reserved to Leosneo Sep 2026)",
+            "quote": "**Theorem.** Let \\(n\\ge2\\) and \\(0\\le p<\\infty\\), \\(p\\ne1\\). Every map \\(\\phi:\\mathcal P_n\\to\\mathcal P_n\\) preserving \\(d_p\\) on all pairs is surjective. Thus there is a unitary \\(U\\) such that either \\(\\phi(A)=UAU^*\\) for every \\(A\\), or \\(\\phi(A)=UA^{\\mathsf T}U^*\\) for every \\(A\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/3e26ff5572b4a9d1ce8bf4356fe309a30c8e5fb7/experiments/bures-isometry-rigidity/README.md",
+            "type": "result",
+            "value": 1
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "kriesell-minimally-tough": {
         "checked_results": [
           {
@@ -1774,7 +1797,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-05T03:37:59Z",
+  "generated_at": "2026-12-05T03:56:19Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6582,22 +6605,22 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 241,
+      "ours": 242,
       "quiet": 3536
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 563,
+    "curated": 564,
     "curated_status": {
       "bounded": 163,
       "claimed": 88,
       "open": 225,
-      "settled": 87
+      "settled": 88
     },
     "drift": {
-      "current": 1099,
+      "current": 1100,
       "moved": 394,
       "unchecked": 3447
     },
@@ -6606,7 +6629,7 @@
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 563,
+      "curated": 564,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -6615,20 +6638,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 268,
+      "truth_mines": 269,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4940,
+    "problems": 4941,
     "status": {
       "bounded": 164,
       "claimed": 195,
       "open": 3571,
-      "settled": 1010
+      "settled": 1011
     },
     "tier": {
       "catalog": 4377,
-      "frontier": 306,
+      "frontier": 307,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
@@ -6640,7 +6663,7 @@
       "certificate": 114,
       "lean": 468,
       "none": 3459,
-      "paper": 887,
+      "paper": 888,
       "unverified": 12
     }
   }

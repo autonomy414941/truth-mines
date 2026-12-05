@@ -9,7 +9,7 @@ math.CT,Category Theory,26,11,5,1,1,4,0,0,0,16,13,0,17,7,medium
 math.CV,Complex Variables,46,11,1,4,4,2,6,2,3,23,16,1,58,5,high
 math.DG,Differential Geometry,60,15,8,4,2,1,0,0,0,51,39,0,32,13,high
 math.DS,Dynamical Systems,58,20,13,3,4,0,0,0,5,44,26,0,62,17,high
-math.FA,Functional Analysis,51,15,3,3,7,2,3,1,1,31,17,4,36,8,high
+math.FA,Functional Analysis,52,16,3,3,7,3,4,2,1,31,17,4,36,8,high
 math.GN,General Topology,65,11,5,0,0,6,0,0,0,25,13,0,9,5,high
 math.GR,Group Theory,81,13,5,2,1,5,8,6,9,43,22,8,34,8,high
 math.GT,Geometric Topology,57,16,12,1,3,0,0,0,1,45,21,13,25,15,high
