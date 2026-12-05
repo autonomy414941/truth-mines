@@ -1698,15 +1698,17 @@ class AtlasAndLiveDataTests(unittest.TestCase):
 
     def test_live_dataset_files_meta_and_atlas_pass_all_invariants(self):
         data_dir = HERE / "data"
-        atlas_path = HERE / "atlas.html"
 
         # Exactly the 4 unified data files exist in data/
         actual_data_files = sorted(p.name for p in data_dir.iterdir() if p.is_file())
         self.assertEqual(actual_data_files, ["landscape.csv", "mentions.csv", "meta.json", "problems.csv"])
 
-        # Staging validator passes cleanly on live data + atlas.html
-        errors = refresh.validate_staging(data_dir, "ours-only", atlas_path=atlas_path)
-        self.assertEqual(errors, [])
+        # Staging validator passes cleanly on live data and freshly generated atlas.html
+        with TemporaryDirectory() as tmp:
+            atlas_path = Path(tmp) / "atlas.html"
+            atlas.build_atlas(curated_path=HERE / "curated.csv", data_dir=data_dir, out_path=atlas_path)
+            errors = refresh.validate_staging(data_dir, "ours-only", atlas_path=atlas_path)
+            self.assertEqual(errors, [])
 
         meta = json.loads((data_dir / "meta.json").read_text(encoding="utf-8"))
         self.assertEqual(len(meta["collections"]), 22)
