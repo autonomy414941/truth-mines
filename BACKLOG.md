@@ -1,12 +1,12 @@
-- [waiting] Register Palomar submission `truth-mines/alpern-symmetric-rendezvous` (`e11bjak3h5qr`, `review-ready`, `blocking=false`, `warnings=false`, `review_sha256` verified): approve `POST /register`?
-- [doing] Scale active research workers from 2 to 5 (`sol`, `high`, and `fable` continuous after Turn 10) under `ag:truth-mines-ops`
-- [doing] Ship internal `frontier-map/` structural upgrades (obstruction/flaw evidence records, worker pre-flight frontier reads, GitHub repo drift detection)
-- [doing] Review Turn 51 GATE GO request for `chollet-bipartite-correlations` (`cx-chollet-bipartite-correlations @ a5e2bce`)
+- [doing] Poll Palomar registration for `truth-mines/alpern-symmetric-rendezvous` (`e11bjak3h5qr`, `POST /register` accepted) until final `PALOMAR-...` ID mints, record it in `frontier-map/curated.csv`, and retire session state
+- [doing] Complete strong self-permanent inequality on all bipartite supports (`chollet-bipartite-correlations`, GATE GO approved)
+- [doing] Investigate Ruskey–Savage hypercube matching extension conjecture beyond $Q_5$ / 5 directions (`ruskey-savage-hypercube`)
+- [doing] Investigate Marcus–de Oliveira determinantal conjecture for general $5 \times 5$ complex normal matrices (`marcus-de-oliveira-five-by-five`)
 - [doing] Investigate Weak Tiling Problem 4.2 (Kolountzakis–Lev–Matolcsi `arXiv:2506.23631`): complete final $N \le 60$ run and 8-point exploration
 - [doing] Finalize 10-vertex evasiveness / Engström Lemma T4 correction, 8-pattern relaxation-barrier witnesses, and Lean 4 formalization (`evasiveness-ten-vertices`) after cross-vendor blind audit
-- [doing] Select and attack next open research problem in active worker turn (`frontier-map`-checked, 10-venue prior-art gated)
 - [doing] Run Cartographer Pass 1 on `frontier-map/` (primary-source drift verification and recent 2026 frontier updates)
-- [doing] Verify Hexagon compile preview PDF for `papers/lu-qi-keng-bergman-kernel-zeros/` (direct file upload draft `948282e4-a364-4140-b648-10f9aeeb8393`, linked to `PALOMAR-2026-12-05-000038`) before final commit gate
+- [doing] Verify Hexagon compile preview PDF for `papers/lu-qi-keng-bergman-kernel-zeros/` (direct file upload draft `948282e4-a364-4140-b648-10f9aeeb8393`, retry `64102428582e49ecabfe4a73c796e2fd`, linked to `PALOMAR-2026-12-05-000038`) before final commit gate
+- [todo] Ship internal `frontier-map/` structural upgrades after Cartographer Pass 1 lands (obstruction/flaw claim types in `evidence.py` + persistent GATE HOLD archive, worker pre-flight frontier-map check, GitHub repo drift detection in `venues.py`)
 - [todo] Decide the modular analogue of Rado's three-variable boundedness conjecture (Fox–Kleitman Conjecture 5, `experiments/rado-modular-analogue` and `TruthMines/RadoModular`)
 - [todo] Determine $T_5 \in [21, 24]$ and whether every 24-word neighbourly 5-code is $G_5$ (`experiments/neighbourly-simplices`, `arXiv:2611.35194` Problem 1)
 - [todo] Extend strict negative edge correlation in uniform forests beyond the cube and its subdivisions (`experiments/uniform-connected-subgraphs`)
