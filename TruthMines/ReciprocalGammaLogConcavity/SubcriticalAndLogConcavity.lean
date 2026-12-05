@@ -9,19 +9,22 @@ This module completes the classification from `experiments/reciprocal-gamma-log-
 
 * **Subcritical `d < 1` domination** (`diffKernel_neg_near_one`): for unit weights and
   `0 < a < b, c < d < 1`, `L(1 + s) ≤ -c₀ s^(a - 1) < 0` for all sufficiently small `s > 0`;
-* **Eventual negativity** (`exists_turanCoeff_unit_neg_of_d_lt_one`,
+* **Eventual negativity** (`eventually_turanCoeff_unit_neg_of_d_lt_one`,
   `eventually_turanian_unit_neg_of_d_lt_one`): `[x^m] D < 0` for all sufficiently large `m`, and
   `D(x) < 0` for all sufficiently large `x > 0` (confirming Liu's `d < 1` refutation);
 * **3-way equivalence** (`turanian_three_way_equiv`):
   `d ≥ 1 ↔ (∀ admissible h, ∀ m, [x^m] D_h ≥ 0) ↔ (∀ admissible h, ∀ x ≥ 0, D_h(x) ≥ 0)`;
 * **Unique crossing, single sign change, and unique simple positive zero for `d < 1`**
-  (`turanCoeff_unit_singleSignChange_of_d_lt_one`, `turanian_unit_unique_simple_pos_zero`):
-  `[x^m] D` has exactly one sign change (zeros omitted) from positive to negative, and `D(x)` has
-  a unique positive real zero `x₀ > 0`, which is simple (`deriv D x₀ < 0`);
+  (`exists_diffKernel_crossing`, `turanCoeff_unit_singleSignChange_of_d_lt_one`,
+  `turanian_unit_unique_simple_pos_zero`): `[x^m] D` has a single sign change from positive to
+  negative (at most one zero, at the pivot `m₀ > 0`), and `D(x)` has a unique positive real zero
+  `x₀ > 0`, which is simple (`deriv D x₀ < 0`);
 * **Sharp log-concavity half-line `u₀ ≥ 1`** (`reciprocalGammaSeries_strictLogConcave_of_one_le`,
   `reciprocalGammaSeries_mulLogConcave_of_one_le`, `not_logConcave_of_lt_one`,
-  `logConcavity_halfline_iff`): `u ↦ F_u(x)` is log-concave on `[u₀, ∞)` for every admissible `h`
-  and `x ≥ 0` (and strictly log-concave for `x > 0`) iff `u₀ ≥ 1`.
+  `logConcavity_halfline_iff`): for `u₀ > 0`, `u₀ ≥ 1` iff `u ↦ Real.log (F_u(x))` is concave
+  (equivalently, strictly concave) on `[u₀, ∞)` for every admissible `h` and `x > 0`; moreover, for
+  `u₀ ≥ 1`, multiplicative log-concavity holds on `[u₀, ∞)` for every admissible `h` and `x ≥ 0`
+  (including `x = 0` even when `h 0 = 0`).
 -/
 
 open scoped BigOperators
@@ -624,7 +627,7 @@ theorem turanian_three_way_equiv {a α β : ℝ} (ha : 0 < a) (hα : 0 < α) (h�
 
 /-- When `d < 1`, `L(z) = diffKernel a α β z` has a unique sign change on `(1, 2)` at some
 `z₀ ∈ (1, 2)`: strictly negative on `(1, z₀)` and strictly positive on `(z₀, 2)`. -/
-private lemma exists_diffKernel_crossing {a α β : ℝ} (ha : 0 < a) (hα : 0 < α) (hβ : 0 < β)
+lemma exists_diffKernel_crossing {a α β : ℝ} (ha : 0 < a) (hα : 0 < α) (hβ : 0 < β)
     (hd : a + α + β < 1) :
     ∃ z₀ ∈ Set.Ioo (1 : ℝ) 2,
       (∀ z ∈ Set.Ioo (1 : ℝ) z₀, diffKernel a α β z < 0) ∧
@@ -752,7 +755,7 @@ theorem turanCoeff_unit_singleSignChange_of_d_lt_one {a α β : ℝ} (ha : 0 < a
   obtain ⟨z₀, hz₀, hL_neg, hL_pos⟩ := exists_diffKernel_crossing ha hα hβ hd
   let t₀ : ℝ := 2 - z₀
   have ht₀_pos : 0 < t₀ := by dsimp only [t₀]; linarith [hz₀.2]
-  -- Rescaled sequence `c m = m! * [x^m] D / t₀^m` is strictly decreasing in `m`!
+  -- The rescaled sequence `c m = m! * [x^m] D / t₀^m` is strictly decreasing in `m`.
   let c : ℕ → ℝ := fun m ↦ (m.factorial : ℝ) * turanCoeff a α β unitSeq m / t₀ ^ m
   have hc_anti : StrictAnti c := by
     refine strictAnti_nat_of_succ_lt fun m ↦ ?_

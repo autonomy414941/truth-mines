@@ -4,7 +4,8 @@ This directory contains a zero-`sorry`, zero-`native_decide` Lean 4 formalizatio
 classification theorem, exact coefficient-positivity support criterion, subcritical sign-change
 and unique simple positive zero theorem, and sharp log-concavity half-line from
 `experiments/reciprocal-gamma-log-concavity/README.md`, settling the positive-parameter (`a > 0`)
-region of **Kalmykov–Karp (2012, Conjecture 1)** together with **Liu's `d < 1` refutation**:
+region of **Kalmykov–Karp (arXiv:1206.4814, 2012, Conjecture 1)** together with **Liu's `d < 1`
+refutation**:
 
 1. **Core definitions and gamma convexity** (`Defs.lean`): defines admissible weight sequences
    `IsAdmissibleSeq h` (nonzero, nonnegative, interval positive support, log-concave), unit weights
@@ -15,9 +16,10 @@ region of **Kalmykov–Karp (2012, Conjecture 1)** together with **Liu's `d < 1`
    `HasSinglePosToNegSignChange`, strict convexity of `Real.log ∘ Real.Gamma` on `(0, ∞)`
    (`strictConvexOn_log_Gamma`), and `turanCoeff_unit_zero_pos`.
 2. **Entire convergence and Cauchy-product link** (`Series.lean`): proves exponential growth bounds
-   for admissible sequences (`admissible_exp_bound`), absolute summability of `reciprocalGammaSeries`
-   for all `u > 0` and `x : ℝ` (`summable_norm_reciprocalGammaSeries`), continuity in the parameter
-   `u > 0` (`continuousOn_reciprocalGammaSeries_param`), and the exact Taylor-series identity
+   for admissible sequences (`IsAdmissibleSeq.exists_exp_bound`), absolute summability of
+   `reciprocalGammaSeries` for all `u > 0` and `x : ℝ` (`summable_norm_reciprocalGammaTerm`),
+   continuity in the parameter `u > 0` (`continuousOn_reciprocalGammaSeries_param`), and the exact
+   Taylor-series identity
    `hasSum_turanCoeff : HasSum (fun m ↦ turanCoeff a α β h m * x ^ m) (turanian a α β h x)`.
 3. **Equation (1): purely real triangle-integral representation** (`TriangleIntegral.lean`): proves
    the real Beta integral identity (`real_betaIntegral_eq`), universal `L¹` integrability of
@@ -55,12 +57,12 @@ region of **Kalmykov–Karp (2012, Conjecture 1)** together with **Liu's `d < 1`
    declaration `ReciprocalGammaTuranianClassification` for `#frontier`.
 
 **Attribution and scope note**:
-- Kalmykov and Karp (2012, Theorem 2) proved the discrete-shift inequality and conjectured
-  arbitrary positive shifts in Conjecture 1; Liu refuted the unrestricted coefficient and function
-  assertions for unit weights throughout `d < 1`. This formalization establishes the matching
-  sufficiency theorem across all `d ≥ 1` (including `0 < a < 1 ≤ d`), the exact coefficient support
-  criterion, the `d < 1` single sign-change and unique simple positive real zero theorem, and the
-  sharp `u₀ ≥ 1` log-concavity half-line.
+- Kalmykov and Karp (arXiv:1206.4814, 2012, Theorem 2) proved the discrete-shift inequality and
+  conjectured arbitrary positive shifts in Conjecture 1; Liu refuted the unrestricted coefficient and
+  function assertions for unit weights throughout `d < 1`. This formalization establishes the
+  matching sufficiency theorem across all `d ≥ 1` (including `0 < a < 1 ≤ d`), the exact coefficient
+  support criterion, the `d < 1` single sign-change and unique simple positive real zero theorem, and
+  the sharp `u₀ ≥ 1` log-concavity half-line.
 - As noted in `experiments/reciprocal-gamma-log-concavity/README.md`, Kalmykov–Karp's originally
   printed coefficient clause also permitted negative base parameters; this classification addresses
   the positive-parameter regime `a > 0`.

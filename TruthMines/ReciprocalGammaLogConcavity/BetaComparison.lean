@@ -13,7 +13,7 @@ This module proves:
 * `continuousOn_kernelRatio` and `strictAntiOn_kernelRatio`: the ratio
   `R(z) = |K_{a,d}(z)| / |K_{b,c}(z)|` is continuous and strictly decreasing on `(1, 2)` whenever
   `a, b, c, d ≠ 1`;
-* `tendsto_kernelRatio_one_of_one_lt`: `R(z) → 1` as `z → 1⁺` when `a > 1`;
+* `kernelRatio_lt_one_of_one_lt`: `R(z) < 1` on `(1, 2)` when `a > 1` (via `R(z) → 1` as `z → 1⁺`);
 * `turanCoeff_unit_pos_of_one_le_d`: strict positivity of every unit-weight degree-`m` coefficient
   whenever `d = a + α + β ≥ 1` (covering `a > 1`, `a = 1`, `d = 1`, and `a < 1 < d` with both
   constant-sign and crossing subcases);
@@ -440,7 +440,7 @@ theorem continuousOn_kernelRatio {a α β : ℝ} (ha : 0 < a) (hα : 0 < α) (h�
     linarith
   exact ne_of_gt (integral_foldedIntegrand_pos _ _ h1m_pos h1m_lt)
 
-/-- **Strict decrease of `R(z) = |K_{a,d}(z)| / |K_{b,c}(z)|` on `(1, 2)`** (proved in a few lines
+/-- **Strict decrease of `R(z) = |K_{a,d}(z)| / |K_{b,c}(z)|` on `(1, 2)`** (proved directly
 via integral splitting and the purely algebraic monotonicity of the folded density ratio). -/
 theorem strictAntiOn_kernelRatio {a α β : ℝ} (ha : 0 < a) (hα : 0 < α) (hβ : 0 < β)
     (ha1 : a ≠ 1) (hb1 : a + α ≠ 1) (hc1 : a + β ≠ 1) (hd1 : a + α + β ≠ 1) :
@@ -981,7 +981,7 @@ private lemma admissible_symm_weights_mono {h : ℕ → ℝ} (hh : IsAdmissibleS
       have hp1 := hall_pos (j + 1) (by omega) (by omega)
       rw [div_le_div_iff₀ hp1 hp0]
       nlinarith [hh.log_concave j]
-    -- By induction on `d`, `h (k + d + 1) / h (k + d) ≤ h (k + 1) / h k` for `k + d + 1 ≤ m - k`.
+    -- By induction on `r`, `h (k + r + 1) / h (k + r) ≤ h (k + 1) / h k` for `k + r + 1 ≤ m - k`.
     have hratio_le : ∀ r : ℕ, k + r + 1 ≤ m - k →
         h (k + r + 1) / h (k + r) ≤ h (k + 1) / h k := by
       intro r hr

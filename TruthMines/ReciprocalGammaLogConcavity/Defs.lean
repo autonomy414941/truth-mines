@@ -21,15 +21,16 @@ This module defines the exact objects studied in
 * `triangleKernel u v z` and `diffKernel a α β z`: the triangle integral kernels
   `K_{u,v}(z) = (Γ(u-1) Γ(v-1))⁻¹ ∫_{z-1}^1 t^(u-2) (z-t)^(v-2) dt` and
   `L(z) = K_{b,c}(z) - K_{a,d}(z)`;
-* `HasSinglePosToNegSignChange c`: exact single sign change (zeros omitted) from positive to
-  negative;
+* `HasSinglePosToNegSignChange c`: a strengthening of "one sign change (zeros omitted) from
+  positive to negative" that admits at most one zero (only at the pivot `m₀ > 0`), with strict
+  positivity for `m < m₀` and strict negativity for `m > m₀`;
 * Basic Gamma utilities, including `strictConvexOn_log_Gamma` (strict log-convexity of
   `Real.Gamma` on `(0, ∞)`), `Gamma_mul_lt_Gamma_mul`, `div_Gamma_add_one_eq_inv_Gamma`, and
   `Gamma_add_nat_ge_factorial`.
 
-Attribution: Kalmykov and Karp (2012, Conjecture 1) asked about arbitrary positive shifts of
-reciprocal-gamma Turánians, and Liu proved failure of both the function and coefficient inequalities
-throughout `d < 1` for unit weights.
+Attribution: Kalmykov and Karp (arXiv:1206.4814, 2012, Conjecture 1) asked about arbitrary positive
+shifts of reciprocal-gamma Turánians, and Liu proved failure of both the function and coefficient
+inequalities throughout `d < 1` for unit weights.
 -/
 
 open scoped BigOperators
@@ -87,7 +88,7 @@ def HasSinglePosToNegSignChange (c : ℕ → ℝ) : Prop :=
 
 /-! ### Gamma function utilities -/
 
-/-- Strict log-convexity of `Real.Gamma` on `(0, ∞)`, proved in six lines from `convexOn_log_Gamma`,
+/-- Strict log-convexity of `Real.Gamma` on `(0, ∞)`, proved from `Real.convexOn_log_Gamma`,
 `Real.Gamma_add_one`, and `Real.strictConcaveOn_log_Ioi`. -/
 theorem strictConvexOn_log_Gamma : StrictConvexOn ℝ (Set.Ioi (0 : ℝ)) (Real.log ∘ Real.Gamma) := by
   refine ⟨convex_Ioi 0, ?_⟩

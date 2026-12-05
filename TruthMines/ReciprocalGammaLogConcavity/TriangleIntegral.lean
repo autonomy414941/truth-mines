@@ -18,8 +18,6 @@ avoiding complex analytic continuation altogether):
 * `real_betaIntegral_eq`: `∫ s in Ioo 0 1, s^(u-1) (1-s)^(v-1) = Γ(u) Γ(v) / Γ(u+v)`;
 * `integrableOn_triangleKernel`, `integrableOn_diffKernel`: `K_{u,v}` and `L` are in `L¹(1, 2)`
   for all `u, v > 0`;
-* `integral_triangleKernel_eq_S`: exact evaluation of `∫ z in Ioo 1 2, (2 - z)^m K_{u,v}(z)` for
-  all `u, v > 0` and all `m : ℕ`;
 * **Equation (1)** (`turanCoeff_unit_eq_integral`, `turanian_unit_eq_integral`):
   - `m! * [x^m] D = ∫ z in Ioo 1 2, (2 - z)^m L(z)` for all `m : ℕ`;
   - `D(x) = ∫ z in Ioo 1 2, exp ((2 - z) * x) * L(z)` for all `x : ℝ`.
@@ -1263,7 +1261,7 @@ private lemma inner_ibp_t {u : ℝ} (hu1 : u ≠ 1) {s : ℝ} (hs : s ∈ Set.Io
 
 /-- Master real evaluation of `∫_1^2 (2 - z)^m K_{u,v}(z) dz` for ALL `u, v > 0` and ALL `m : ℕ`
 by induction on `m` using only real IBP (zero complex analytic continuation!). -/
-theorem integral_triangleKernel_eq_triangleSum :
+private theorem integral_triangleKernel_eq_triangleSum :
     ∀ (m : ℕ) {u v : ℝ}, 0 < u → 0 < v →
       (∫ z in Set.Ioo (1 : ℝ) 2, (2 - z) ^ m * triangleKernel u v z) = triangleSum u v m := by
   intro m

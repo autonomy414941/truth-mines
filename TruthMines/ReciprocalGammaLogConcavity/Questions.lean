@@ -7,7 +7,8 @@ import TruthMines.ReciprocalGammaLogConcavity.SubcriticalAndLogConcavity
 This module bundles and registers the Lean 4 formalization of the sharp positive-parameter
 classification for reciprocal gamma Turánians and sharp log-concavity half-line from
 `experiments/reciprocal-gamma-log-concavity/README.md`, addressing the positive-parameter
-(`a > 0`) case of **Kalmykov–Karp (2012, Conjecture 1)** and **Liu's `d < 1` refutation**:
+(`a > 0`) case of **Kalmykov–Karp (arXiv:1206.4814, 2012, Conjecture 1)** and **Liu's `d < 1`
+refutation**:
 
 * `ReciprocalGammaTuranianClassification`:
   1. **Exact series and Cauchy-product link** (`hasSum_turanCoeff`): for all `a, α, β > 0`, every
@@ -22,14 +23,14 @@ classification for reciprocal gamma Turánians and sharp log-concavity half-line
      - every admissible `h` has `0 ≤ D_h(x)` for all real `x ≥ 0`.
   3. **Exact strict-positivity support criterion for `d ≥ 1`** (`turanCoeff_pos_iff_of_one_le_d`,
      `turanian_pos_of_one_le_d`): when `1 ≤ a + α + β`, every admissible `h` has
-     `0 < [x^m] D_h ↔ ∃ k ≤ m, 0 < h k * h (m - k)` (and `= 0` otherwise), and `0 < D_h(x)` for
-     every `x > 0`.
+     `0 < [x^m] D_h ↔ ∃ k ≤ m, 0 < h k * h (m - k)` (and `[x^m] D_h = 0` otherwise), and
+     `0 < D_h(x)` for every `x > 0`.
   4. **Subcritical (`d < 1`) unit-weight single sign change and unique simple positive zero**
      (`turanCoeff_unit_singleSignChange_of_d_lt_one`, `turanian_unit_unique_simple_pos_zero`):
-     when `a + α + β < 1` and `h = unitSeq` (`h k = 1`), the Taylor coefficients `[x^m] D` have
-     exactly one sign change (zeros omitted), from positive to negative
-     (`HasSinglePosToNegSignChange`), and `D(x)` has a unique positive real zero `x₀ > 0`, which is
-     simple (`deriv D x₀ < 0`).
+     when `a + α + β < 1` and `h = unitSeq` (`h k = 1`), the Taylor coefficients `[x^m] D` satisfy
+     `HasSinglePosToNegSignChange` (strictly positive for `m < m₀`, nonpositive at `m₀ > 0`,
+     strictly negative for `m > m₀`, strengthening "exactly one sign change with zeros omitted"),
+     and `D(x)` has a unique positive real zero `x₀ > 0`, which is simple (`deriv D x₀ < 0`).
   5. **Sharp log-concavity half-line `u₀ ≥ 1`** (`logConcavity_halfline_iff`,
      `reciprocalGammaSeries_mulLogConcave_of_one_le`): for `u₀ > 0`, `1 ≤ u₀` iff `u ↦ log F_u(x)`
      is concave (equivalently, strictly concave) on `[u₀, ∞)` for every admissible `h` and `x > 0`;
@@ -38,10 +39,10 @@ classification for reciprocal gamma Turánians and sharp log-concavity half-line
      (including `x = 0` even when `h 0 = 0`).
 
 Attribution & scope note:
-- Kalmykov and Karp (2012, Theorem 2) proved the discrete-shift inequality and posed arbitrary
-  positive shifts in Conjecture 1; Liu refuted both the unrestricted function and coefficient
-  assertions throughout `d < 1` for unit weights. The matching sufficiency theorem for all
-  `d ≥ 1` (including the mixed region `0 < a < 1 ≤ d`), the exact coefficient support criterion,
+- Kalmykov and Karp (arXiv:1206.4814, 2012, Theorem 2) proved the discrete-shift inequality and
+  posed arbitrary positive shifts in Conjecture 1; Liu refuted both the unrestricted function and
+  coefficient assertions throughout `d < 1` for unit weights. The matching sufficiency theorem for
+  all `d ≥ 1` (including the mixed region `0 < a < 1 ≤ d`), the exact coefficient support criterion,
   the `d < 1` single sign-change / unique simple positive zero theorem, and the sharp `u₀ ≥ 1`
   log-concavity half-line are formalized here.
 - As noted in `experiments/reciprocal-gamma-log-concavity/README.md`, Kalmykov–Karp's originally
@@ -57,10 +58,10 @@ Attribution & scope note:
 namespace TruthMines.ReciprocalGammaLogConcavity
 
 /-- Complete bundled statement of the sharp positive-parameter (`a > 0`) classification of
-reciprocal gamma Turánians (Kalmykov–Karp 2012 Conjecture 1 and Liu's `d < 1` refutation),
-including the exact `HasSum` Taylor expansion, three-way equivalence at `d ≥ 1`, exact support
-criterion for strict positivity, `d < 1` unit-weight single sign change and unique simple positive
-real zero, and the sharp log-concavity half-line `u₀ ≥ 1`. -/
+reciprocal gamma Turánians (Kalmykov–Karp, arXiv:1206.4814, 2012, Conjecture 1, and Liu's `d < 1`
+refutation), including the exact `HasSum` Taylor expansion, three-way equivalence at `d ≥ 1`, exact
+support criterion for strict positivity, `d < 1` unit-weight single sign change and unique simple
+positive real zero, and the sharp log-concavity half-line `u₀ ≥ 1`. -/
 def ReciprocalGammaTuranianClassificationStatement : Prop :=
   -- (1) Exact Taylor series expansion of the Turánian
   (∀ (a α β : ℝ), 0 < a → 0 < α → 0 < β →
@@ -72,10 +73,11 @@ def ReciprocalGammaTuranianClassificationStatement : Prop :=
       ∀ h : ℕ → ℝ, IsAdmissibleSeq h → ∀ m : ℕ, 0 ≤ turanCoeff a α β h m) ∧
     ((∀ h : ℕ → ℝ, IsAdmissibleSeq h → ∀ m : ℕ, 0 ≤ turanCoeff a α β h m) ↔
       ∀ h : ℕ → ℝ, IsAdmissibleSeq h → ∀ x : ℝ, 0 ≤ x → 0 ≤ turanian a α β h x)) ∧
-  -- (3) Exact strict-positivity support criterion and strict function positivity for d ≥ 1
+  -- (3) Exact strict-positivity support criterion (and zero off support) and strict function positivity for d ≥ 1
   (∀ (a α β : ℝ), 0 < a → 0 < α → 0 < β → 1 ≤ a + α + β →
     ∀ (h : ℕ → ℝ), IsAdmissibleSeq h →
       (∀ m : ℕ, 0 < turanCoeff a α β h m ↔ ∃ k ≤ m, 0 < h k * h (m - k)) ∧
+      (∀ m : ℕ, (¬ ∃ k ≤ m, 0 < h k * h (m - k)) → turanCoeff a α β h m = 0) ∧
       (∀ x : ℝ, 0 < x → 0 < turanian a α β h x)) ∧
   -- (4) Subcritical (d < 1) unit-weight single sign change and unique simple positive real zero
   (∀ (a α β : ℝ), 0 < a → 0 < α → 0 < β → a + α + β < 1 →
@@ -106,8 +108,11 @@ theorem reciprocalGammaTuranian_classification :
   · intro a α β ha hα hβ
     exact turanian_three_way_equiv ha hα hβ
   · intro a α β ha hα hβ hd h hh
-    exact ⟨fun m ↦ turanCoeff_pos_iff_of_one_le_d ha hα hβ hd hh m,
+    refine ⟨fun m ↦ turanCoeff_pos_iff_of_one_le_d ha hα hβ hd hh m, fun m hnone ↦ ?_,
       fun x hx ↦ turanian_pos_of_one_le_d ha hα hβ hd hh hx⟩
+    exact le_antisymm
+      (not_lt.mp (mt (turanCoeff_pos_iff_of_one_le_d ha hα hβ hd hh m).mp hnone))
+      (turanCoeff_nonneg_of_one_le_d ha hα hβ hd hh m)
   · intro a α β ha hα hβ hd
     have hz := turanian_unit_unique_simple_pos_zero ha hα hβ hd
     exact ⟨turanCoeff_unit_singleSignChange_of_d_lt_one ha hα hβ hd, hz.1, hz.2⟩
@@ -119,14 +124,16 @@ theorem reciprocalGammaTuranian_classification :
 /-! ## Settled questions -/
 
 /-- **Sharp Positive-Parameter Classification of Reciprocal Gamma Turánians and Log-Concavity
-Half-Line (Kalmykov–Karp 2012 Conjecture 1, `a > 0`, and Liu's `d < 1` Refutation)**:
+Half-Line (Kalmykov–Karp, arXiv:1206.4814, 2012, Conjecture 1, `a > 0`, and Liu's `d < 1`
+Refutation)**:
 for positive parameters `a, α, β > 0` (`d = a + α + β`), `d ≥ 1` is equivalent both to
 nonnegativity of all Taylor coefficients `[x^m] D_h` and to nonnegativity of `D_h(x)` on `x ≥ 0`
 across all admissible log-concave interval-supported weight sequences `h`; when `d ≥ 1`,
-`[x^m] D_h > 0` iff `h k * h (m - k) > 0` for some `k ≤ m`; when `d < 1`, unit weights give a
-single positive-to-negative coefficient sign change (zeros omitted) and a unique simple positive
-real zero of `D(x)`; and `u₀ ≥ 1` is the sharp half-line on which `u ↦ F_u(x)` is log-concave
-(strictly on `x > 0`, multiplicatively on all `x ≥ 0`) for all admissible `h`.
+`[x^m] D_h > 0` iff `h k * h (m - k) > 0` for some `k ≤ m` (and `[x^m] D_h = 0` otherwise); when
+`d < 1`, unit weights give a single positive-to-negative coefficient sign change (at most one zero,
+at the pivot) and a unique simple positive real zero of `D(x)`; and `u₀ ≥ 1` is the sharp half-line
+on which `u ↦ F_u(x)` is log-concave (strictly on `x > 0`, multiplicatively on all `x ≥ 0`) for all
+admissible `h`.
 Settled by `reciprocalGammaTuranian_classification`. -/
 @[open_question, search_keys "reciprocal gamma" "Turanian" "Kalmykov Karp" "log-concavity" "Mittag-Leffler" "hypergeometric" "sign change" "gamma function"]
 def ReciprocalGammaTuranianClassification : Prop :=
