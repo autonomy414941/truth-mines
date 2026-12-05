@@ -5,7 +5,8 @@ import TruthMines.GlobalAlignmentKernel.GaussianCounterexample
 /-!
 # Named Question and Frontier for the Global Alignment Kernel PSD Characterization
 
-This module bundles and registers the end-to-end formal proof from
+This module bundles and registers the Lean 4 formalization of the main PSD equivalence theorem and
+the explicit four-word Gaussian rational certificate from
 `experiments/global-alignment-kernel/README.md`:
 
 * `GlobalAlignmentKernelPSDCharacterization`:
@@ -31,8 +32,9 @@ This module bundles and registers the end-to-end formal proof from
      six two-word principal determinants of this 4-word witness remain strictly positive.
 
 Priority and scope note (matching `experiments/global-alignment-kernel/README.md`):
-- Cuturi, Vert, Birkenes, and Matsui (2007, Theorem 1) and Cuturi (2011, §3.2) proved sufficiency
-  of geometric divisibility (`3 → 1`).
+- Cuturi, Vert, Birkenes, and Matsui (2007, Theorem 1) proved sufficiency (`3 → 1`) by word
+  stretching. Cuturi (2011, §3.2) named condition 3 *geometric divisibility* and showed that
+  positive semidefiniteness of `k` alone can fail to give a PSD alignment kernel.
 - Blondel, Mensch, and Vert (2021, Appendix B.5) conjectured positive definiteness of the
   squared-Euclidean global alignment kernel while already establishing failure of geometric
   divisibility for the Gaussian. A public repository description created on July 31, 2026 announced
@@ -40,7 +42,11 @@ Priority and scope note (matching `experiments/global-alignment-kernel/README.md
   when checked on December 5, 2026), which would already imply Gaussian indefiniteness. We make no
   priority claim for Gaussian indefiniteness itself; the contributions formalized here are the
   general converse criterion (`2 → 3`) and the explicit four-word rational certificate (whose six
-  two-word principal determinants are all positive, leaving the general divergence sign separate).
+  two-word principal determinants are all positive, leaving the sign of the divergence for general
+  pairs unresolved).
+- The remarks in `experiments/global-alignment-kernel/README.md` on one-letter minimality and the
+  Fourier/Bochner analysis of general nonconstant two-letter translate families are not formalized
+  here.
 -/
 
 open scoped BigOperators
@@ -89,17 +95,17 @@ theorem globalAlignmentKernel_psd_characterization :
 
 /-! ## Settled questions -/
 
-/-- **Complete PSD Characterization of the Global Alignment Kernel and All-Bandwidth Gaussian
-Counterexample** (settling the converse to Cuturi–Vert–Birkenes–Matsui 2007 Theorem 1 and giving an
-explicit 4-word length-2 rational refutation of the Blondel–Mensch–Vert 2021 Appendix B.5
-squared-Euclidean Gaussian conjecture for every `γ > 0`): for any symmetric nonnegative local
-kernel `k : α → α → ℝ`, the path-sum global alignment kernel `K` is PSD on all nonempty words iff
-`K` is PSD on all constant words (mixing lengths) iff `h = k / (1 + k)` is PSD on `α`; and for
-every `γ > 0`, the Gaussian local kernel `k_γ(x, y) = exp(-(x - y)^2 / (2 γ))` admits 4 length-2
-words `(s i, s (i + 5))` (`s = sqrt(2 γ log(16 / 15))`) with third-difference weights
-`(1, -3, 3, -1)` whose Gram quadratic form lies strictly in `(-21 / 1000, -1 / 50)` while all six
-two-word principal determinants remain strictly positive. No priority claim is made for Gaussian
-indefiniteness itself (see the priority and scope note above).
+/-- **PSD Characterization of the Global Alignment Kernel and All-Bandwidth Four-Word Gaussian
+Certificate** (proving the general converse to Cuturi–Vert–Birkenes–Matsui 2007 Theorem 1 and
+verifying an explicit 4-word length-2 rational certificate for the non-PSDness of the
+squared-Euclidean Gaussian global alignment kernel at every `γ > 0`, without claiming priority for
+Gaussian indefiniteness itself): for any symmetric nonnegative local kernel `k : α → α → ℝ`, the
+path-sum global alignment kernel `K` is PSD on all nonempty words iff `K` is PSD on all constant
+words (mixing lengths) iff `h = k / (1 + k)` is PSD on `α`; and for every `γ > 0`, the Gaussian
+local kernel `k_γ(x, y) = exp(-(x - y)^2 / (2 γ))` admits 4 length-2 words `(s i, s (i + 5))`
+(`s = sqrt(2 γ log(16 / 15))`) with third-difference weights `(1, -3, 3, -1)` whose Gram quadratic
+form lies strictly in `(-21 / 1000, -1 / 50)` while all six two-word principal determinants remain
+strictly positive. See the priority and scope note above for exact attribution and bounds.
 Settled by `globalAlignmentKernel_psd_characterization`. -/
 @[open_question, search_keys "global alignment kernel" "positive semidefinite" "geometric divisibility" "Cuturi" "Blondel Mensch Vert" "soft-DTW" "Gaussian counterexample"]
 def GlobalAlignmentKernelPSDCharacterization : Prop :=

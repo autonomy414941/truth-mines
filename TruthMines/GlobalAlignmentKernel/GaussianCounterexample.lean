@@ -20,10 +20,13 @@ Specifically, setting `s = Real.sqrt (2 * γ * Real.log (16 / 15))`, the four le
   positive (`i ≠ j`).
 
 **Priority and scope note**: As recorded in `experiments/global-alignment-kernel/README.md`, we
-make no priority claim for Gaussian indefiniteness itself (a public repository description created
-on July 31, 2026 announced a negative squared-Euclidean soft-DTW divergence, and Blondel–Mensch–Vert
-Appendix B.5 already proved failure of geometric divisibility for the Gaussian). The contributions
-formalized here are the general converse criterion and this explicit four-word rational certificate.
+make no priority claim for Gaussian indefiniteness itself (the description of a public repository
+created on July 31, 2026 announced a negative squared-Euclidean soft-DTW divergence — its public
+Git tree was empty and it had no releases when checked on December 5, 2026 — and
+Blondel–Mensch–Vert Appendix B.5 already established failure of geometric divisibility for the
+Gaussian). The contributions formalized here are the general converse criterion and this explicit
+four-word rational certificate. All six two-word principal determinants in this certificate are
+positive, so it leaves the sign of the soft-DTW divergence for general pairs unresolved.
 -/
 
 open scoped BigOperators

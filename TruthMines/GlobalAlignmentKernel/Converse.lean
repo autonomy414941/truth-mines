@@ -13,13 +13,14 @@ three-way equivalence theorem `globalAlignmentKernel_psd_equiv`.
 The proof of **(2 → 3)** is completely elementary and avoids complex analysis or Hilbert-space
 abstractions:
 1. Using the discrete-derivative / hockey-stick algebra of binomial coefficients, finite linear
-   combinations of `ℓ ↦ Nat.choose ℓ a` (`IsBinomComb`) form a ring containing `1` and the
-   truncated binomial expansion `truncBinom δ D ℓ = ∑_{j ≤ D} (-δ)^j C(ℓ, j)`.
+   combinations of `ℓ ↦ Nat.choose ℓ a` (`IsBinomComb`) are closed under pointwise multiplication
+   and contain `1` and the truncated binomial expansion
+   `truncBinom δ D ℓ = ∑_{j ≤ D} (-δ)^j C(ℓ, j)`.
 2. Hypothesis (2) combined with Equation (2) (`hasSum_constWord`) yields Equation (3):
    `0 ≤ ∑' ℓ, (f ℓ)^2 * B ℓ` for every `IsBinomComb f`, where
    `B ℓ = ∑ i, ∑ j, c i * c j * h(x i, x j)^(ℓ + 1)`.
-3. Choosing `δ = min (1 / 2) ((1 - r) / (4 * r))`, `α = 1 - δ`, so `(1 + δ)^2 * r < 1`, we prove
-   by induction on `m : ℕ` that `0 ≤ ∑' ℓ, (f ℓ)^2 * α^(2 * m * ℓ) * B ℓ` for every `IsBinomComb f`,
+3. Choosing `δ = min (1 / 2) ((1 - r) / (4 * r))`, `β = 1 - δ`, so `(1 + δ)^2 * r < 1`, we prove
+   by induction on `m : ℕ` that `0 ≤ ∑' ℓ, (f ℓ)^2 * β^(2 * m * ℓ) * B ℓ` for every `IsBinomComb f`,
    passing to the limit `D → ∞` on `f * truncBinom δ D` via dominated tail bounds.
 4. Taking `f = 1` and sending `m → ∞` kills all `ℓ ≥ 1` terms and yields `0 ≤ B 0`.
 -/
@@ -347,7 +348,7 @@ theorem isKernelPSD_geomTransform_of_constWord
     let h := geomTransform k
     let B : ℕ → ℝ := fun ℓ ↦
       ∑ i : Fin (N + 1), ∑ j : Fin (N + 1), c i * c j * (h (x i) (x j)) ^ (ℓ + 1)
-    -- Uniform spectral radius `r = (1 + max_{i,j} h(x_i, x_j)) / 2 ∈ [1/2, 1)`.
+    -- Uniform entrywise upper bound `r = (1 + max_{i,j} h(x_i, x_j)) / 2 ∈ [1/2, 1)`.
     let pairs : Finset (Fin (N + 1) × Fin (N + 1)) := Finset.univ
     have hpairs_ne : pairs.Nonempty := ⟨(0, 0), Finset.mem_univ _⟩
     let M : ℝ := pairs.sup' hpairs_ne (fun p ↦ h (x p.1) (x p.2))
@@ -468,7 +469,7 @@ theorem isKernelPSD_geomTransform_of_constWord
         hhas.congr_fun fun ℓ ↦ (hterm_eq ℓ).symm
       rw [hhas'.tsum_eq]
       exact hquad_nn
-    -- Step 2: Geometric damping parameter `δ`, `α = 1 - δ`, and contracted radius `ρ = (1+δ)^2 r < 1`.
+    -- Step 2: Geometric damping parameter `δ`, `β = 1 - δ`, and contracted radius `ρ = (1+δ)^2 r < 1`.
     let δ : ℝ := min (1 / 2) ((1 - r) / (4 * r))
     have hδ_pos : 0 < δ := lt_min (by linarith) (div_pos (by linarith) (by linarith))
     have hδ_le_half : δ ≤ 1 / 2 := min_le_left _ _

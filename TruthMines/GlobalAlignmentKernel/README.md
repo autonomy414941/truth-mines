@@ -1,7 +1,8 @@
 # Global Alignment Kernel PSD Characterization and Gaussian Counterexample
 
-This directory contains a complete, zero-`sorry`, zero-`native_decide` Lean 4 formalization of the
-results in `experiments/global-alignment-kernel/README.md`:
+This directory contains a zero-`sorry`, zero-`native_decide` Lean 4 formalization of the main PSD
+equivalence theorem and the explicit four-word Gaussian rational certificate from
+`experiments/global-alignment-kernel/README.md`:
 
 1. **Core definitions and alignment path DP** (`Defs.lean`): defines nonempty words
    `NonemptyWord α` (length `≥ 1`), explicit alignment paths `AlignmentPath m n` on the discrete
@@ -39,8 +40,9 @@ results in `experiments/global-alignment-kernel/README.md`:
    for `#frontier`.
 
 **Priority and scope note** (matching `experiments/global-alignment-kernel/README.md`):
-- Sufficiency (`3 → 1`) is due to Cuturi, Vert, Birkenes, and Matsui (2007, Theorem 1) and
-  Cuturi (2011, §3.2).
+- Sufficiency (`3 → 1`) by word stretching is due to Cuturi, Vert, Birkenes, and Matsui (2007,
+  Theorem 1). Cuturi (2011, §3.2) named condition 3 *geometric divisibility* and showed that
+  positive semidefiniteness of `k` alone can fail to give a PSD alignment kernel.
 - Blondel, Mensch, and Vert (2021, Appendix B.5) conjectured positive definiteness of the
   squared-Euclidean global alignment kernel while already establishing failure of geometric
   divisibility for the Gaussian. The description of a public repository created on July 31, 2026
@@ -50,6 +52,9 @@ results in `experiments/global-alignment-kernel/README.md`:
   formalized here are the general converse criterion (`2 → 3`) and the explicit four-word rational
   certificate. All six two-word principal determinants in this certificate are positive, leaving the
   sign of the divergence for general pairs unresolved.
+- The remarks in `experiments/global-alignment-kernel/README.md` on one-letter minimality and the
+  Fourier/Bochner analysis of general nonconstant two-letter translate families are not formalized
+  here.
 
 All proofs depend only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`),
 with no `sorry`, no `native_decide`, and no broad `import Mathlib`.
