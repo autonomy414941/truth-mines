@@ -1,6 +1,5 @@
 - [waiting] Decide repository boundary for local ops state (untracked `.agents/skills/truth-mines-manager/` and `.audit/`): move them outside the repository, or track a public lab-ops design?
 - [doing] Passively monitor Hexagon submission `hexagon:2612.00507` (`papers/lu-qi-keng-bergman-kernel-zeros/`, linked to `PALOMAR-2026-12-05-000038`) on the 12h cycle while it recovers from platform-side `compilation_hold`, then record it in `frontier-map/curated.csv` once published
-- [doing] Audit and merge 10-vertex evasiveness and Engström Lemma T4 correction (`evasiveness-ten-vertices`, Lean 4 formalization and relaxation-barrier witnesses)
 - [doing] Investigate Wilf's conjecture on numerical semigroups beyond $e = 4$ and $m \le 23$ (`wilf-numerical-semigroup`)
 - [doing] Investigate Lieb's permanental dominance conjecture beyond $n \le 15$ ordinary immanants and $n \le 6$ general subgroups (`lieb-permanental-dominance`)
 - [doing] Investigate dimension-free weak-type $(1,1)$ bound for the centered Euclidean ball Hardy–Littlewood maximal operator (`centered-ball-maximal-dimension-free-endpoint`, Stein–Strömberg 1983 and Spector–Stockdale `arXiv:2609.05377v2`)
