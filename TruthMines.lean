@@ -67,3 +67,4 @@ import TruthMines.CyclicShiftRearrangement.Questions
 import TruthMines.FirschingPolytopality.Questions
 import TruthMines.GlobalAlignmentKernel.Questions
 import TruthMines.AngularGaussianModes.Questions
+import TruthMines.ReciprocalGammaLogConcavity.Questions
