@@ -981,6 +981,29 @@
         ],
         "outgoing_implications": []
       },
+      "jensen-renyi-joint-convexity": {
+        "checked_results": [
+          {
+            "case": "jensen-renyi-joint-convexity",
+            "check": "certificate:experiments/jensen-renyi-convexity/verify.py@c113546bb7705c692e0893fb0ca2417ee485af63#de92127b3682332b98391fcb3412f7a8d529d45bdd2db211ddd7d70cfc7da510",
+            "checked": true,
+            "claim": "proof",
+            "direction": "=",
+            "id": "jensen-renyi-joint-convexity:singleton-order-one-and-half-log-d-defect",
+            "locator": "Theorem 1, Theorem 2, and Earlier statements and scope (lines 14-84), verified by verify.py (241 exact checks) and independent.py (76 exact checks)",
+            "quantity": "unique positive Renyi order alpha at which the equal-weight quantum or classical Jensen-Renyi entropy difference J_alpha is jointly convex in any fixed dimension d >= 3 (jointly convex iff alpha = 1; maximal finite-mixture convexity defect D_alpha(d) = (1/2) log d + O_alpha(1) for every fixed alpha != 1)",
+            "quote": "**Theorem 1.** Fix \\(d\\ge3\\). On all pairs of states, or on all pairs of classical distributions, \\(J_\\alpha\\) is jointly convex if and only if \\(\\alpha=1\\). The classification also holds on strictly positive states and in the interior of the simplex.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/c113546bb7705c692e0893fb0ca2417ee485af63/experiments/jensen-renyi-convexity/README.md",
+            "type": "result",
+            "value": 1
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "kakeya-conjecture-r4:minkowski-dimension-in-r4": {
         "checked_results": [],
         "grounded": [],
@@ -1730,7 +1753,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-05T02:31:19Z",
+  "generated_at": "2026-12-05T03:05:06Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6538,22 +6561,22 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 238,
+      "ours": 239,
       "quiet": 3536
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 561,
+    "curated": 562,
     "curated_status": {
       "bounded": 162,
       "claimed": 88,
       "open": 225,
-      "settled": 86
+      "settled": 87
     },
     "drift": {
-      "current": 1097,
+      "current": 1098,
       "moved": 394,
       "unchecked": 3446
     },
@@ -6562,7 +6585,7 @@
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 561,
+      "curated": 562,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -6571,20 +6594,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 265,
+      "truth_mines": 266,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4937,
+    "problems": 4938,
     "status": {
       "bounded": 163,
       "claimed": 195,
       "open": 3571,
-      "settled": 1008
+      "settled": 1009
     },
     "tier": {
       "catalog": 4376,
-      "frontier": 304,
+      "frontier": 305,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
@@ -6596,7 +6619,7 @@
       "certificate": 113,
       "lean": 466,
       "none": 3459,
-      "paper": 887,
+      "paper": 888,
       "unverified": 12
     }
   }
