@@ -16,8 +16,6 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 from shortlist import (
-    DRIFT_RANK,
-    TIER_RANK,
     FrontierCandidate,
     filter_and_rank,
     load_candidates,
@@ -292,6 +290,20 @@ class FilterAndRankTests(unittest.TestCase):
         )
         self.assertEqual([c.id for c in filtered], ["keep-old", "keep-prior-work-only", "keep-exact-year"])
 
+        with_default_moved = filter_and_rank(
+            candidates,
+            tiers=["frontier"],
+            statuses=["open", "bounded"],
+            attentions=["quiet"],
+            fields=["math.PR"],
+            max_evidence_year=2022,
+            limit=None,
+        )
+        self.assertEqual(
+            [c.id for c in with_default_moved],
+            ["keep-old", "keep-prior-work-only", "drop-moved"],
+        )
+
         with_moved_and_local = filter_and_rank(
             candidates,
             tiers=["frontier"],
@@ -308,29 +320,33 @@ class FilterAndRankTests(unittest.TestCase):
             ["keep-old", "drop-local", "keep-prior-work-only", "drop-moved"],
         )
 
-    def test_deterministic_ranking_across_drift_tier_date_and_id(self) -> None:
+    def test_deterministic_ranking_across_tier_drift_date_and_id(self) -> None:
         pool = [
-            _candidate(id="m-moved", drift="moved", tier="frontier", evidence_date="1990-01-01"),
-            _candidate(id="u-unchecked", drift="unchecked", tier="frontier", evidence_date="1990-01-01"),
-            _candidate(id="c-millennium", drift="current", tier="millennium", evidence_date="1990-01-01"),
+            _candidate(id="m-frontier-moved", drift="moved", tier="frontier", evidence_date="1990-01-01"),
             _candidate(id="c-watch", drift="current", tier="watch", evidence_date="1990-01-01"),
-            _candidate(id="c-landmark", drift="current", tier="landmark", evidence_date="1990-01-01"),
-            _candidate(id="c-frontier-new", drift="current", tier="frontier", evidence_date="2024-03-01"),
-            _candidate(id="c-frontier-nodate", drift="current", tier="frontier", evidence_date=""),
-            _candidate(id="c-frontier-old-b", drift="current", tier="frontier", evidence_date="2018-01-01"),
-            _candidate(id="c-frontier-old-a", drift="current", tier="frontier", evidence_date="2018-01-01"),
+            _candidate(id="c-frontier", drift="current", tier="frontier", evidence_date="1990-01-01"),
+            _candidate(id="m-landmark-moved", drift="moved", tier="landmark", evidence_date="1990-01-01"),
+            _candidate(id="u-landmark-unchecked", drift="unchecked", tier="landmark", evidence_date="1990-01-01"),
+            _candidate(id="c-landmark-new", drift="current", tier="landmark", evidence_date="2024-03-01"),
+            _candidate(id="c-landmark-nodate", drift="current", tier="landmark", evidence_date=""),
+            _candidate(id="c-landmark-old-b", drift="current", tier="landmark", evidence_date="2018-01-01"),
+            _candidate(id="c-landmark-old-a", drift="current", tier="landmark", evidence_date="2018-01-01"),
+            _candidate(id="m-millennium-moved", drift="moved", tier="millennium", evidence_date="2024-01-01"),
+            _candidate(id="c-millennium", drift="current", tier="millennium", evidence_date="2020-01-01"),
         ]
 
         expected_ids = [
-            "c-frontier-old-a",
-            "c-frontier-old-b",
-            "c-frontier-new",
-            "c-frontier-nodate",
-            "c-landmark",
-            "c-watch",
             "c-millennium",
-            "u-unchecked",
-            "m-moved",
+            "m-millennium-moved",
+            "c-landmark-old-a",
+            "c-landmark-old-b",
+            "c-landmark-new",
+            "c-landmark-nodate",
+            "u-landmark-unchecked",
+            "m-landmark-moved",
+            "c-frontier",
+            "m-frontier-moved",
+            "c-watch",
         ]
 
         forward = filter_and_rank(
@@ -338,7 +354,6 @@ class FilterAndRankTests(unittest.TestCase):
             tiers=["frontier", "landmark", "watch", "millennium"],
             statuses=["open"],
             attentions=["quiet"],
-            exclude_moved=False,
             exclude_local=False,
             limit=None,
         )
@@ -347,7 +362,6 @@ class FilterAndRankTests(unittest.TestCase):
             tiers=["frontier", "landmark", "watch", "millennium"],
             statuses=["open"],
             attentions=["quiet"],
-            exclude_moved=False,
             exclude_local=False,
             limit=None,
         )
@@ -359,7 +373,6 @@ class FilterAndRankTests(unittest.TestCase):
             tiers=["frontier", "landmark", "watch", "millennium"],
             statuses=["open"],
             attentions=["quiet"],
-            exclude_moved=False,
             exclude_local=False,
             limit=3,
         )
@@ -393,25 +406,57 @@ class CliTests(unittest.TestCase):
                         id="pipe-prob",
                         title="Norm |x| <= 1\nSecond line",
                         field="math.FA",
+                        tier="frontier",
+                        attention="quiet",
                         evidence_date="2021-04-01",
                     ),
                     _curated_row(
                         id="older-prob",
                         title="Older Problem",
                         field="math.PR",
+                        tier="frontier",
+                        attention="quiet",
                         evidence_date="2019-02-01",
+                    ),
+                    _curated_row(
+                        id="moved-frontier-prob",
+                        title="Moved Frontier Problem",
+                        field="math.PR",
+                        tier="frontier",
+                        attention="quiet",
+                        evidence_date="2010-01-01",
+                    ),
+                    _curated_row(
+                        id="landmark-active",
+                        title="Famous Active Landmark",
+                        field="math.NT",
+                        tier="landmark",
+                        attention="active",
+                        evidence_date="2022-05-01",
+                    ),
+                    _curated_row(
+                        id="landmark-crowded-moved",
+                        title="Famous Crowded Moved Landmark",
+                        field="math.CO",
+                        tier="landmark",
+                        attention="crowded",
+                        evidence_date="2018-07-01",
                     ),
                     _curated_row(
                         id="local-prob",
                         title="Already Explored",
                         field="math.PR",
+                        tier="landmark",
+                        attention="active",
                         evidence_date="2015-01-01",
                     ),
                     _curated_row(
-                        id="moved-prob",
-                        title="Moved Problem",
-                        field="math.PR",
-                        evidence_date="2010-01-01",
+                        id="dead-end-landmark",
+                        title="Dead End Landmark",
+                        field="math.CO",
+                        tier="landmark",
+                        attention="dead_end",
+                        evidence_date="2012-01-01",
                     ),
                 ],
             )
@@ -421,8 +466,11 @@ class CliTests(unittest.TestCase):
                 [
                     {"id": "pipe-prob", "drift": "current", "drift_hits": "0"},
                     {"id": "older-prob", "drift": "current", "drift_hits": "0"},
+                    {"id": "moved-frontier-prob", "drift": "moved", "drift_hits": "4"},
+                    {"id": "landmark-active", "drift": "current", "drift_hits": "0"},
+                    {"id": "landmark-crowded-moved", "drift": "moved", "drift_hits": "3"},
                     {"id": "local-prob", "drift": "current", "drift_hits": "0"},
-                    {"id": "moved-prob", "drift": "moved", "drift_hits": "4"},
+                    {"id": "dead-end-landmark", "drift": "current", "drift_hits": "0"},
                 ],
             )
 
@@ -440,18 +488,51 @@ class CliTests(unittest.TestCase):
             lines = md_out.strip().splitlines()
             self.assertEqual(lines[0], "| id | field | tier | status | drift | evidence_date | title |")
             self.assertEqual(lines[1], "| --- | --- | --- | --- | --- | --- | --- |")
-            self.assertEqual(len(lines), 4)
-            self.assertIn("| older-prob | math.PR | frontier | open | current | 2019-02-01 | Older Problem |", lines[2])
-            self.assertIn(r"Norm \|x\| <= 1 Second line", lines[3])
+            self.assertEqual(len(lines), 7)
+            self.assertIn(
+                "| landmark-active | math.NT | landmark | open | current | 2022-05-01 | Famous Active Landmark |",
+                lines[2],
+            )
+            self.assertIn(
+                "| landmark-crowded-moved | math.CO | landmark | open | moved | 2018-07-01 | Famous Crowded Moved Landmark |",
+                lines[3],
+            )
+            self.assertIn(
+                "| older-prob | math.PR | frontier | open | current | 2019-02-01 | Older Problem |",
+                lines[4],
+            )
+            self.assertIn(r"Norm \|x\| <= 1 Second line", lines[5])
+            self.assertIn(
+                "| moved-frontier-prob | math.PR | frontier | open | moved | 2010-01-01 | Moved Frontier Problem |",
+                lines[6],
+            )
 
-            code, json_out = self._run_cli([*base_args, "--include-moved", "--include-local", "--limit", "0", "--json"])
+            code, only_current_json = self._run_cli([*base_args, "--only-current", "--json"])
+            self.assertEqual(code, 0)
+            self.assertEqual(
+                [item["id"] for item in json.loads(only_current_json)],
+                ["landmark-active", "older-prob", "pipe-prob"],
+            )
+
+            code, json_out = self._run_cli([*base_args, "--include-local", "--limit", "0", "--json"])
             self.assertEqual(code, 0)
             payload = json.loads(json_out)
-            self.assertEqual([item["id"] for item in payload], ["local-prob", "older-prob", "pipe-prob", "moved-prob"])
+            self.assertEqual(
+                [item["id"] for item in payload],
+                [
+                    "local-prob",
+                    "landmark-active",
+                    "landmark-crowded-moved",
+                    "older-prob",
+                    "pipe-prob",
+                    "moved-frontier-prob",
+                ],
+            )
             self.assertIs(payload[0]["has_local_experiment"], True)
-            self.assertEqual(payload[3]["drift_hits"], 4)
+            self.assertEqual(payload[2]["drift_hits"], 3)
+            self.assertEqual(payload[5]["drift_hits"], 4)
 
-            code, empty_json = self._run_cli([*base_args, "--fields", "math.NT", "--json"])
+            code, empty_json = self._run_cli([*base_args, "--fields", "math.AG", "--json"])
             self.assertEqual(code, 0)
             self.assertEqual(json.loads(empty_json), [])
 
@@ -461,27 +542,40 @@ class CliTests(unittest.TestCase):
         self.assertTrue(any(c.has_local_experiment for c in candidates))
         self.assertTrue(any(c.has_prior_work_note for c in candidates))
 
+        expected_tier_order = {"millennium": 0, "landmark": 1, "frontier": 2, "watch": 3}
+        expected_drift_order = {"current": 0, "unchecked": 1, "moved": 2}
+
         code, out_default = self._run_cli(["--limit", "10", "--json"])
         self.assertEqual(code, 0)
         default_items = json.loads(out_default)
         self.assertIsInstance(default_items, list)
+        self.assertGreater(len(default_items), 0)
         self.assertLessEqual(len(default_items), 10)
+        self.assertEqual(default_items[0]["tier"], "landmark")
         for item in default_items:
-            self.assertEqual(item["tier"], "frontier")
+            self.assertIn(item["tier"], {"landmark", "frontier"})
             self.assertIn(item["status"], {"open", "bounded"})
-            self.assertEqual(item["attention"], "quiet")
+            self.assertIn(item["attention"], {"quiet", "active", "crowded"})
+            self.assertFalse(item["has_local_experiment"])
+
+        code, out_only_current = self._run_cli(["--only-current", "--limit", "10", "--json"])
+        self.assertEqual(code, 0)
+        current_items = json.loads(out_only_current)
+        self.assertGreater(len(current_items), 0)
+        self.assertLessEqual(len(current_items), 10)
+        for item in current_items:
             self.assertNotEqual(item["drift"], "moved")
             self.assertFalse(item["has_local_experiment"])
 
-        code, out_2022 = self._run_cli(["--max-evidence-year", "2022", "--include-moved", "--limit", "10", "--json"])
+        code, out_2022 = self._run_cli(["--max-evidence-year", "2022", "--limit", "10", "--json"])
         self.assertEqual(code, 0)
         items_2022 = json.loads(out_2022)
         self.assertGreater(len(items_2022), 0)
         self.assertLessEqual(len(items_2022), 10)
         keys = [
             (
-                DRIFT_RANK.get(item["drift"], len(DRIFT_RANK)),
-                TIER_RANK.get(item["tier"], len(TIER_RANK)),
+                expected_tier_order.get(item["tier"], len(expected_tier_order)),
+                expected_drift_order.get(item["drift"], len(expected_drift_order)),
                 item["evidence_date"],
                 item["id"],
             )

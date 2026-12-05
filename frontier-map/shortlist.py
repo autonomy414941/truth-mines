@@ -4,7 +4,7 @@ Usage from the repository root:
 
     python3 frontier-map/shortlist.py
     python3 frontier-map/shortlist.py --max-evidence-year 2022 --limit 10
-    python3 frontier-map/shortlist.py --fields math.PR,math.FA --include-moved --json
+    python3 frontier-map/shortlist.py --fields math.PR,math.FA --only-current --json
 """
 from __future__ import annotations
 
@@ -28,10 +28,10 @@ DRIFT_RANK: dict[str, int] = {
 }
 
 TIER_RANK: dict[str, int] = {
-    "frontier": 0,
+    "millennium": 0,
     "landmark": 1,
-    "watch": 2,
-    "millennium": 3,
+    "frontier": 2,
+    "watch": 3,
 }
 
 MARKDOWN_COLUMNS: tuple[str, ...] = (
@@ -162,14 +162,14 @@ def load_candidates(
 
 
 def _rank_key(candidate: FrontierCandidate) -> tuple[int, int, tuple[int, str], str]:
-    drift_rank = DRIFT_RANK.get(candidate.drift.lower(), len(DRIFT_RANK))
     tier_rank = TIER_RANK.get(candidate.tier.lower(), len(TIER_RANK))
+    drift_rank = DRIFT_RANK.get(candidate.drift.lower(), len(DRIFT_RANK))
     date_sort = (
         (0, candidate.evidence_date)
         if _parse_evidence_year(candidate.evidence_date) is not None
         else (1, candidate.evidence_date)
     )
-    return (drift_rank, tier_rank, date_sort, candidate.id)
+    return (tier_rank, drift_rank, date_sort, candidate.id)
 
 
 def filter_and_rank(
@@ -180,7 +180,7 @@ def filter_and_rank(
     attentions: Collection[str],
     fields: Collection[str] | None = None,
     max_evidence_year: int | None = None,
-    exclude_moved: bool = True,
+    exclude_moved: bool = False,
     exclude_local: bool = True,
     limit: int | None = 20,
 ) -> list[FrontierCandidate]:
@@ -260,12 +260,12 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--curated", type=Path, default=DEFAULT_CURATED)
     parser.add_argument("--problems", type=Path, default=DEFAULT_PROBLEMS)
     parser.add_argument("--repo-root", type=Path, default=DEFAULT_REPO_ROOT)
-    parser.add_argument("--tiers", type=str, default="frontier")
+    parser.add_argument("--tiers", type=str, default="landmark,frontier")
     parser.add_argument("--statuses", type=str, default="open,bounded")
-    parser.add_argument("--attentions", type=str, default="quiet")
+    parser.add_argument("--attentions", type=str, default="quiet,active,crowded")
     parser.add_argument("--fields", type=str, default=None)
     parser.add_argument("--max-evidence-year", type=int, default=None)
-    parser.add_argument("--include-moved", action="store_true")
+    parser.add_argument("--only-current", action="store_true")
     parser.add_argument("--include-local", action="store_true")
     parser.add_argument("--limit", type=_non_negative_int, default=20)
     parser.add_argument("--json", action="store_true", dest="as_json")
@@ -286,7 +286,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         attentions=_split_csv_tokens(args.attentions),
         fields=_split_csv_tokens(args.fields) if args.fields is not None else None,
         max_evidence_year=args.max_evidence_year,
-        exclude_moved=not args.include_moved,
+        exclude_moved=args.only_current,
         exclude_local=not args.include_local,
         limit=None if args.limit == 0 else args.limit,
     )
