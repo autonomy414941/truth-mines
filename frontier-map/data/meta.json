@@ -1075,6 +1075,27 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "leopold-n7-minimal-vertices": {
+        "checked_results": [
+          {
+            "case": "leopold-n7-minimal-vertices",
+            "check": "certificate:experiments/n7-polyhedral-realizations/verify.py@25682964270cc767170e8a1014743743e7f732d9#804f271789dfa037f5375b5805bc3bdf003d46eede860f46b9db24d41a478414",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "leopold-n7-minimal-vertices:lower-bound-11",
+            "locator": "Result, Lemmas 1-5, and Checks (lines 5-169), verified by stdlib verify.py across self-contained 14-class K10 enumeration and 14 RUP-only LRAT refutations (820,594 lemmas)",
+            "quantity": "minimal number of vertices for a triangulated polyhedral realization (simplex-wise linear immersion in R^3) of the non-orientable surface N7 of genus 7 (answering Leopold arXiv:1606.04848 Section 4 via from-scratch 14-class K10 enumeration and 14 checked RUP-only LRAT refutations)",
+            "quote": "**Theorem.** No triangulation of the non-orientable surface N7 of genus 7 (Euler characteristic −5) with 10\nvertices has a polyhedral realization in R^3. Hence every polyhedral realization of N7 has at least 11 vertices.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/25682964270cc767170e8a1014743743e7f732d9/experiments/n7-polyhedral-realizations/README.md",
+            "type": "result",
+            "value": 11
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "lu-qi-keng-bergman-kernel-zeros": {
         "checked_results": [
           {
@@ -1753,7 +1774,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-05T03:13:22Z",
+  "generated_at": "2026-12-05T03:37:59Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6561,16 +6582,16 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 240,
+      "ours": 241,
       "quiet": 3536
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 562,
+    "curated": 563,
     "curated_status": {
-      "bounded": 162,
+      "bounded": 163,
       "claimed": 88,
       "open": 225,
       "settled": 87
@@ -6578,14 +6599,14 @@
     "drift": {
       "current": 1099,
       "moved": 394,
-      "unchecked": 3446
+      "unchecked": 3447
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 562,
+      "curated": 563,
       "erdos": 116,
       "formal_conjectures": 1857,
       "github": 10,
@@ -6594,20 +6615,20 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 267,
+      "truth_mines": 268,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4939,
+    "problems": 4940,
     "status": {
-      "bounded": 163,
+      "bounded": 164,
       "claimed": 195,
       "open": 3571,
       "settled": 1010
     },
     "tier": {
       "catalog": 4377,
-      "frontier": 305,
+      "frontier": 306,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
@@ -6616,7 +6637,7 @@
     "truth_mines_questions": 185,
     "truth_mines_settled": 131,
     "verification": {
-      "certificate": 113,
+      "certificate": 114,
       "lean": 468,
       "none": 3459,
       "paper": 887,
