@@ -222,9 +222,9 @@
     }
   ],
   "datacite_feed": {
-    "checked_at": "2026-12-05T07:20:46Z",
-    "covered_until": "2026-12-04T16:05:55Z",
-    "error": "DataCite chunk limit reached before completing window",
+    "checked_at": "2026-12-05T11:24:16Z",
+    "covered_until": "2026-12-05T11:23:21Z",
+    "error": "",
     "matched_dois": [
       "10.5281/zenodo.23605770",
       "10.5281/zenodo.24701225",
@@ -414,9 +414,47 @@
       "10.5281/zenodo.24833833",
       "10.5281/zenodo.24835233",
       "10.5281/zenodo.24836232",
-      "10.5281/zenodo.24837223"
+      "10.5281/zenodo.24836745",
+      "10.5281/zenodo.24837223",
+      "10.5281/zenodo.24839609",
+      "10.5281/zenodo.24839744",
+      "10.5281/zenodo.24839927",
+      "10.5281/zenodo.24840621",
+      "10.5281/zenodo.24841262",
+      "10.5281/zenodo.24844055",
+      "10.5281/zenodo.24845509",
+      "10.5281/zenodo.24845910",
+      "10.5281/zenodo.24848333",
+      "10.5281/zenodo.24848403",
+      "10.5281/zenodo.24848505",
+      "10.5281/zenodo.24849441",
+      "10.5281/zenodo.24850477",
+      "10.5281/zenodo.24851236",
+      "10.5281/zenodo.24851265",
+      "10.5281/zenodo.24852056",
+      "10.5281/zenodo.24852139",
+      "10.5281/zenodo.24852143",
+      "10.5281/zenodo.24852145",
+      "10.5281/zenodo.24852152",
+      "10.5281/zenodo.24852553",
+      "10.5281/zenodo.24852599",
+      "10.5281/zenodo.24852998",
+      "10.5281/zenodo.24853237",
+      "10.5281/zenodo.24853406",
+      "10.5281/zenodo.24854168",
+      "10.5281/zenodo.24855444",
+      "10.5281/zenodo.24855501",
+      "10.5281/zenodo.24855655",
+      "10.5281/zenodo.24856286",
+      "10.5281/zenodo.24856502",
+      "10.5281/zenodo.24856717",
+      "10.5281/zenodo.24857613",
+      "10.5281/zenodo.24858152",
+      "10.5281/zenodo.24858352",
+      "10.5281/zenodo.24859829",
+      "10.5281/zenodo.24860435"
     ],
-    "status": "partial"
+    "status": "ok"
   },
   "evidence": {
     "boundary_mismatches": [],
@@ -783,6 +821,76 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "dimer-entropy-z3": {
+        "checked_results": [
+          {
+            "case": "dimer-entropy-z3",
+            "check": "review:preprint theorem and rational lower rounding",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "dimer-entropy-z3:lavi-analytic-lower",
+            "locator": "Theorem 1.1 and equations (16)-(17)",
+            "quantity": "l_3",
+            "quote": "ℓ3 ≥ B0 + 47 10000 = 0.444775842629",
+            "source": "10.5281/zenodo.23192272",
+            "type": "result",
+            "value": "444775842629/1000000000000"
+          },
+          {
+            "case": "dimer-entropy-z3",
+            "check": "review:public independent all-sector replay report, transfer reduction and rational upper rounding",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "dimer-entropy-z3:transfer-certificate-upper",
+            "locator": "Sections 2-4, independent recomputation of all 13 sectors",
+            "quantity": "l_3",
+            "quote": "Rounding: exact value 0.452009597554481; rounded up to ten places 0.4520095976, to six places 0.452010.",
+            "source": "https://github.com/elder-plinius/V3R1T4S/blob/2bc4d504ec92fa3d18c8c9b13a17832e72aad212/known-knowns/dimer-constant-cubic-lattice-rigorous-bounds/2026-10-19-calgulbenkian-8d619812/panel/reproduce.md",
+            "type": "result",
+            "value": "4520095976/10000000000"
+          },
+          {
+            "case": "dimer-entropy-z3",
+            "check": "none",
+            "checked": false,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "dimer-entropy-z3:v843-upper-claim",
+            "locator": "Opening claim, with panel/reproduce.md and verify-it-yourself/check_dimer.py in this revision",
+            "quantity": "l_3",
+            "quote": "cubic lattice dimer constant lambda_3 <= 0.452010",
+            "source": "https://github.com/elder-plinius/V3R1T4S/blob/c1d4953735644818bc4cf9fcf77d20b54e1856c5/known-knowns/dimer-constant-cubic-lattice-rigorous-bounds/2026-10-29-zerbytheboss-f9f9592f/README.md",
+            "type": "result",
+            "value": "452010/1000000"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "dimer-entropy-z3:v843-sector-12": {
+        "checked_results": [
+          {
+            "case": "dimer-entropy-z3:v843-sector-12",
+            "check": "none",
+            "checked": false,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "dimer-entropy-z3:v843-sector-12:panel-upper-claim",
+            "locator": "Section 1, 35,070-coordinate restricted transfer matrix",
+            "quantity": "l_3",
+            "quote": "certifying $\\lambda_3 \\le 0.452021 < 0.452130$",
+            "source": "https://github.com/elder-plinius/V3R1T4S/blob/c1d4953735644818bc4cf9fcf77d20b54e1856c5/known-knowns/dimer-constant-cubic-lattice-rigorous-bounds/2026-10-29-zerbytheboss-f9f9592f/panel/reproduce.md",
+            "type": "result",
+            "value": "452021/1000000"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "dixmier-conjecture-weyl-algebras:rank=2": {
         "checked_results": [],
         "grounded": [],
@@ -790,6 +898,95 @@
         "outgoing_implications": [
           "jacobian-conjecture:dimension=2:implied-by-dixmier-rank-two"
         ]
+      },
+      "evasiveness-akr-conjecture:n10-type-5-library-tests": {
+        "checked_results": [
+          {
+            "case": "evasiveness-akr-conjecture:n10-type-5-library-tests",
+            "check": "none",
+            "checked": false,
+            "claim": "construction",
+            "id": "evasiveness-akr-conjecture:n10-type-5-library-tests:reported-models-for-necessary-conditions",
+            "locator": "Section 3, library with 1,524 group classes and pattern 4 witness",
+            "quote": "pattern 4, all 727 Euler/link/deletion equations of the library",
+            "source": "https://github.com/LeeMarshall1113/ai-math-results/blob/0c082dcd4fe1b66c38bbdcffa4c7e58c2ed0a164/results/karp10-partial/PARTIAL-THEOREM.md",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "evasiveness-akr-conjecture:n10-types-1-3-7-9": {
+        "checked_results": [
+          {
+            "case": "evasiveness-akr-conjecture:n10-types-1-3-7-9",
+            "check": "review:primary-source statement and scope audit",
+            "checked": true,
+            "claim": "proof",
+            "id": "evasiveness-akr-conjecture:n10-types-1-3-7-9:evasive",
+            "locator": "Section 5, Remark 5.2 and preceding exclusions",
+            "quote": "in order to discard the 5 remaining possible types",
+            "source": "https://arxiv.org/abs/1603.04412v1",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "evasiveness-akr-conjecture:n10-types-2-4-6-8": {
+        "checked_results": [
+          {
+            "case": "evasiveness-akr-conjecture:n10-types-2-4-6-8",
+            "check": "certificate:results/karp10-partial/note/check_explicit.py@0c082dcd4fe1b66c38bbdcffa4c7e58c2ed0a164#e8d8278a14789a67523a726a3f696a8953e385dff0157eb4c6718dd4694d8178",
+            "checked": true,
+            "claim": "proof",
+            "id": "evasiveness-akr-conjecture:n10-types-2-4-6-8:evasive",
+            "locator": "Section 1.1 and explicit finite-field group certificates",
+            "quote": "Types 1, 2, 3, 4, 6, 7, 8, 9 are impossible.",
+            "source": "https://github.com/LeeMarshall1113/ai-math-results/blob/0c082dcd4fe1b66c38bbdcffa4c7e58c2ed0a164/results/karp10-partial/PARTIAL-THEOREM.md",
+            "type": "result"
+          },
+          {
+            "case": "evasiveness-akr-conjecture:n10-types-2-4-6-8",
+            "check": "review:the reported reduction has the same scope as the cited explicit certificates",
+            "checked": true,
+            "claim": "proof",
+            "id": "evasiveness-akr-conjecture:n10-types-2-4-6-8:group-evolution-reduction",
+            "locator": "Appendix B, Evasiveness paragraph on increasing properties",
+            "quote": "a counterexample property must hold on K_{5,5} and fail on 2K_{5}",
+            "source": "https://arxiv.org/abs/2612.00750v1",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "farrell-jones-conjecture:fj-admissible-vertex-pairs": {
+        "checked_results": [
+          {
+            "case": "farrell-jones-conjecture:fj-admissible-vertex-pairs",
+            "check": "review:primary-source theorem and hypothesis audit",
+            "checked": true,
+            "claim": "proof",
+            "id": "farrell-jones-conjecture:fj-admissible-vertex-pairs:graph-product-combination",
+            "locator": "Theorem 7.14, finite simplicial graph and FJ-admissibility at every vertex",
+            "quote": "the graph product of pairs satisfies the Farrell–Jones conjecture.",
+            "source": "https://arxiv.org/abs/2611.03847v1",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
       },
       "fejes-toth-sausage:dimensions=33-through-41": {
         "checked_results": [
@@ -923,6 +1120,24 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "goldbach-conjecture:zenodo-circle-method-lean-claim": {
+        "checked_results": [
+          {
+            "case": "goldbach-conjecture:zenodo-circle-method-lean-claim",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "goldbach-conjecture:zenodo-circle-method-lean-claim:untranslated-estimate-axioms",
+            "locator": "Deposit description, Lean formalization paragraph",
+            "quote": "the remaining axioms (based on external unconditional theorems and standard estimates) will be continuously fully formalized in Lean",
+            "source": "https://doi.org/10.5281/zenodo.24836745",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "hadamard-conjecture:order=2396": {
         "checked_results": [
           {
@@ -1022,6 +1237,26 @@
           }
         ],
         "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "isospectral-smooth-convex-domains:near-elliptic-dihedral-billiard-deformation": {
+        "checked_results": [
+          {
+            "case": "isospectral-smooth-convex-domains:near-elliptic-dihedral-billiard-deformation",
+            "check": "review:primary-source statement and scope audit",
+            "checked": true,
+            "claim": "proof",
+            "id": "isospectral-smooth-convex-domains:near-elliptic-dihedral-billiard-deformation:length-spectrum-rigidity",
+            "locator": "Abstract and main theorem, smooth symmetry-preserving one-parameter family",
+            "quote": "must consist only of rigid motions of the initial domain.",
+            "source": "10.1007/s00039-026-00760-2",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
         "incoming_implications": [],
         "outgoing_implications": []
       },
@@ -1301,6 +1536,60 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "payne-nodal-line-conjecture:second-eigenfunction-at-least-one-hole": {
+        "checked_results": [
+          {
+            "case": "payne-nodal-line-conjecture:second-eigenfunction-at-least-one-hole",
+            "check": "review:primary-source statement and scope audit",
+            "checked": true,
+            "claim": "refutation",
+            "id": "payne-nodal-line-conjecture:second-eigenfunction-at-least-one-hole:analytic-refutation",
+            "locator": "Corollary 1.2, N >= 2 boundary components",
+            "quote": "with a second eigenfunction whose nodal line is closed and does not touch the boundary.",
+            "source": "https://arxiv.org/abs/2510.24436v1",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "payne-nodal-line-conjecture:second-eigenfunction-five-or-six-holes": {
+        "checked_results": [
+          {
+            "case": "payne-nodal-line-conjecture:second-eigenfunction-five-or-six-holes",
+            "check": "none",
+            "checked": false,
+            "claim": "construction",
+            "id": "payne-nodal-line-conjecture:second-eigenfunction-five-or-six-holes:numerical-examples",
+            "locator": "Section 3, boundary element calculations for five and six holes",
+            "quote": "we were successful in numerically finding counterexamples with six and five holes.",
+            "source": "https://arxiv.org/abs/2611.12542v1",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "payne-nodal-line-conjecture:simple-third-eigenvalue-connected-planar-domain": {
+        "checked_results": [
+          {
+            "case": "payne-nodal-line-conjecture:simple-third-eigenvalue-connected-planar-domain",
+            "check": "review:primary-source statement and scope audit",
+            "checked": true,
+            "claim": "refutation",
+            "id": "payne-nodal-line-conjecture:simple-third-eigenvalue-connected-planar-domain:levitin-yagudin-refutation",
+            "locator": "Theorem 1.1, on the Levitin–Yagudin conjecture for a simple third eigenvalue",
+            "quote": "this nodal set consists of exactly two disjoint real-analytic simple closed curves.",
+            "source": "https://arxiv.org/abs/2608.27535v1",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "permanental-stars-direct-sum": {
         "checked_results": [
           {
@@ -1565,6 +1854,46 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "riemann-hypothesis-grh:all-dirichlet-characters": {
+        "checked_results": [
+          {
+            "case": "riemann-hypothesis-grh:all-dirichlet-characters",
+            "check": "review:checked the quantified statement and Sutherland's independent kernel and statement reports",
+            "checked": true,
+            "claim": "proof",
+            "id": "riemann-hypothesis-grh:all-dirichlet-characters:critical-strip-zeros",
+            "locator": "LFunction_eq_zero_re and DirichletLZerosOnLine in Statements.lean",
+            "quote": "theorem LFunction_eq_zero_re : DirichletLZerosOnLine",
+            "source": "https://github.com/leanprover-community/riemann-hypothesis/blob/16060ea57d596c8b108042e975c53bd3f4cb740a/src/Main.lean",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "riemann-hypothesis-grh:riemann-zeta": {
+        "checked_results": [
+          {
+            "case": "riemann-hypothesis-grh:riemann-zeta",
+            "check": "review:Sutherland's public kernel and statement checks of the Lean release",
+            "checked": true,
+            "claim": "proof",
+            "id": "riemann-hypothesis-grh:riemann-zeta:lean-proof",
+            "locator": "riemannHypothesis and riemannZeta_eq_zero_re",
+            "quote": "theorem riemannHypothesis : RiemannHypothesis",
+            "source": "https://github.com/leanprover-community/riemann-hypothesis/blob/16060ea57d596c8b108042e975c53bd3f4cb740a/src/Main.lean",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "robbins-problem-expected-rank": {
         "checked_results": [
           {
@@ -1638,6 +1967,44 @@
         "incoming_implications": [],
         "outgoing_implications": []
       },
+      "soliton-resolution-nlw:fixed-profile-energy-critical-d5": {
+        "checked_results": [
+          {
+            "case": "soliton-resolution-nlw:fixed-profile-energy-critical-d5",
+            "check": "review:preprint theorem, fixed-profile obstruction, and scope",
+            "checked": true,
+            "claim": "refutation",
+            "id": "soliton-resolution-nlw:fixed-profile-energy-critical-d5:continuous-core-shape-counterexample",
+            "locator": "Theorem 1.1 and Proposition 9.1",
+            "quote": "and contains a continuum of distinct similarity classes.",
+            "source": "https://arxiv.org/abs/2611.17243v2",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "soliton-resolution-nlw:one-nondegenerate-conformal-core-d5": {
+        "checked_results": [
+          {
+            "case": "soliton-resolution-nlw:one-nondegenerate-conformal-core-d5",
+            "check": "review:preprint theorem, hypotheses, and scope",
+            "checked": true,
+            "claim": "proof",
+            "id": "soliton-resolution-nlw:one-nondegenerate-conformal-core-d5:late-time-resolution",
+            "locator": "Theorem 1.4 and Section 10, assuming subsequential convergence modulo the conformal family and radiation",
+            "quote": "\\|\\vec{u}(t)-\\vec{v}(t)-\\mathcal{T}_{\\lambda(t),a(t)}\\mathbf{Q}_{\\ell}(q(t))\\|_{\\mathcal{H}}\\longrightarrow 0",
+            "source": "https://arxiv.org/abs/2611.17243v2",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
       "square-lattice-site-percolation": {
         "checked_results": [
           {
@@ -1672,6 +2039,315 @@
         "grounded": [],
         "incoming_implications": [],
         "outgoing_implications": []
+      },
+      "stanley-tree-isomorphism": {
+        "checked_results": [],
+        "grounded": [],
+        "incoming_implications": [
+          "stanley-tree-isomorphism:fixed-k-weighted-proper-trees-imply-general"
+        ],
+        "outgoing_implications": []
+      },
+      "stanley-tree-isomorphism:anchor-or-peeling-proper-core": {
+        "checked_results": [
+          {
+            "case": "stanley-tree-isomorphism:anchor-or-peeling-proper-core",
+            "check": "review:primary-source statement and scope audit",
+            "checked": true,
+            "claim": "proof",
+            "id": "stanley-tree-isomorphism:anchor-or-peeling-proper-core:reconstruction",
+            "locator": "Anchor and peeling family theorems, each requiring its own weight hypotheses",
+            "quote": "Then every finite tree $T'$ with $X_{T'}=X_T$ is isomorphic to $T$.",
+            "source": "https://github.com/Horace-Maxwell/ai4math-results/blob/cd35cb3d172ebdbc1d4a501dc6739ea4ce001a3d/papers/stanley-chromatic-trees/note.tex",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "stanley-tree-isomorphism:diameter-at-most-five": {
+        "checked_results": [
+          {
+            "case": "stanley-tree-isomorphism:diameter-at-most-five",
+            "check": "review:primary-source statement and scope audit",
+            "checked": true,
+            "claim": "proof",
+            "id": "stanley-tree-isomorphism:diameter-at-most-five:reconstruction",
+            "locator": "Section 5, introduction",
+            "quote": "trees of diameter at most five can be reconstructed from their CSF.",
+            "source": "https://arxiv.org/abs/2507.15986v1",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "stanley-tree-isomorphism:diameter-six": {
+        "checked_results": [
+          {
+            "case": "stanley-tree-isomorphism:diameter-six",
+            "check": "review:theorem declaration and author-published three-axiom inventory",
+            "checked": true,
+            "claim": "proof",
+            "id": "stanley-tree-isomorphism:diameter-six:reconstruction",
+            "locator": "Opening theorem and Lean verification inventory",
+            "quote": "The comparison tree may have any diameter.",
+            "source": "https://github.com/Kyf-eng/diameter-six-chromatic-trees/blob/2f6dc0b04f3ce33c1e4c7e4ee3843f832499426a/README.md",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "stanley-tree-isomorphism:fixed-k-weighted-proper-trees": {
+        "checked_results": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": [
+          "stanley-tree-isomorphism:fixed-k-weighted-proper-trees-imply-general"
+        ]
+      },
+      "stanley-tree-isomorphism:leaf-observed-repeated-proper-core": {
+        "checked_results": [
+          {
+            "case": "stanley-tree-isomorphism:leaf-observed-repeated-proper-core",
+            "check": "review:primary-source statement and scope audit",
+            "checked": true,
+            "claim": "proof",
+            "id": "stanley-tree-isomorphism:leaf-observed-repeated-proper-core:reconstruction",
+            "locator": "Theorem 2.1 with conditions (C1)-(C3) and (C4')",
+            "quote": "If G is any finite simple graph with XG = XT,",
+            "source": "10.5281/zenodo.24163712",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "stanley-tree-isomorphism:multiplicity-isolated-proper-core": {
+        "checked_results": [
+          {
+            "case": "stanley-tree-isomorphism:multiplicity-isolated-proper-core",
+            "check": "review:primary-source statement and scope audit",
+            "checked": true,
+            "claim": "proof",
+            "id": "stanley-tree-isomorphism:multiplicity-isolated-proper-core:reconstruction",
+            "locator": "Introduction, Theorem 1.1",
+            "quote": "the order of every component whose center is a nonleaf of the internal core occurs exactly once.",
+            "source": "https://arxiv.org/abs/2608.18179v1",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "stanley-tree-isomorphism:multiplicity-isolated-proper-core-first-derivative": {
+        "checked_results": [
+          {
+            "case": "stanley-tree-isomorphism:multiplicity-isolated-proper-core-first-derivative",
+            "check": "review:primary-source statement and scope audit",
+            "checked": true,
+            "claim": "proof",
+            "id": "stanley-tree-isomorphism:multiplicity-isolated-proper-core-first-derivative:reconstruction",
+            "locator": "Theorem 1 and the paragraph following it",
+            "quote": "the same class of proper trees can be distinguished, among proper trees",
+            "source": "https://arxiv.org/abs/2609.13464v2",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "stanley-tree-isomorphism:truncated-spanning-forest-data": {
+        "checked_results": [
+          {
+            "case": "stanley-tree-isomorphism:truncated-spanning-forest-data",
+            "check": "review:primary-source statement and scope audit",
+            "checked": true,
+            "claim": "bound",
+            "id": "stanley-tree-isomorphism:truncated-spanning-forest-data:required-edge-layers",
+            "locator": "Theorem 3, k >= 4",
+            "quote": "\\tau(k)\\geq\\left\\lfloor\\frac{k}{2}\\right\\rfloor",
+            "source": "https://arxiv.org/abs/2609.13464v2",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "stanley-tree-isomorphism:two-branch-vertices": {
+        "checked_results": [
+          {
+            "case": "stanley-tree-isomorphism:two-branch-vertices",
+            "check": "review:primary-source theorem and hypothesis audit",
+            "checked": true,
+            "claim": "proof",
+            "id": "stanley-tree-isomorphism:two-branch-vertices:reconstruction",
+            "locator": "Theorem 1.2, with an arbitrary comparison graph",
+            "quote": "Suppose $T$ is a tree with exactly two vertices of degree at least 3.",
+            "source": "https://arxiv.org/abs/2308.03980v3",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "total-coloring-conjecture:maximum-degree-at-most-six": {
+        "checked_results": [
+          {
+            "case": "total-coloring-conjecture:maximum-degree-at-most-six",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "total-coloring-conjecture:maximum-degree-at-most-six:total-eight-colorability-preprint",
+            "locator": "Archive README, Theorem 1.1, and manuscript verification section",
+            "quote": "Every finite simple graph $G$ with $\\Delta(G)\\le 6$ satisfies $\\chi''(G)\\le 8$.",
+            "source": "https://doi.org/10.5281/zenodo.24853237",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "tree-independence-polynomial-unimodality": {
+        "checked_results": [
+          {
+            "case": "tree-independence-polynomial-unimodality",
+            "check": "review:Palomar v1 kernel receipt and exact Solution.lean hash",
+            "checked": true,
+            "claim": "proof",
+            "id": "tree-independence-polynomial-unimodality:finite-forest-lean-proof",
+            "locator": "Erdos993.erdos_993_forest and Erdos993.erdos_993",
+            "quote": "G.IsAcyclic → UnimodalSeq (indepSeq G)",
+            "source": "https://github.com/selfreferencing/erdos993-palomar/blob/c020ce114a4b21ee164946547093e40452af898a/Solution.lean",
+            "type": "result"
+          },
+          {
+            "case": "tree-independence-polynomial-unimodality",
+            "check": "review:primary-source statement and scope audit",
+            "checked": true,
+            "claim": "proof",
+            "id": "tree-independence-polynomial-unimodality:li-vallier-zhang-paper-proof",
+            "locator": "Abstract and Theorem 1.1",
+            "quote": "We give a second proof.",
+            "source": "https://arxiv.org/abs/2610.07943v1",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "tree-independence-polynomial-unimodality:log-concavity-n26": {
+        "checked_results": [
+          {
+            "case": "tree-independence-polynomial-unimodality:log-concavity-n26",
+            "check": "review:checked both coefficient sequences and index 13 inequalities",
+            "checked": true,
+            "claim": "refutation",
+            "id": "tree-independence-polynomial-unimodality:log-concavity-n26:two-counterexamples",
+            "locator": "Section 5, Figure 1 and equations (9)-(10)",
+            "quote": "polynomials unimodal but not log-concave.",
+            "source": "10.5772/intechopen.1001130",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "twin-prime-conjecture:zenodo-spectral-lean-closure-unconditional": {
+        "checked_results": [
+          {
+            "case": "twin-prime-conjecture:zenodo-spectral-lean-closure-unconditional",
+            "check": "review:Lean signature assumes the limit identity and leaves prime finitude abstract",
+            "checked": true,
+            "claim": "refutation",
+            "id": "twin-prime-conjecture:zenodo-spectral-lean-closure-unconditional:assumed-trace-limit",
+            "locator": "Lean attachment, Eq05_BilinearTrace, Eq07_OffDiagonalCancellation and main_theorem_article_III",
+            "quote": "limit_eq_twoC2       : e5.traceLimit = e1.twoC2",
+            "source": "10.5281/zenodo.24833494",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "weight-monodromy-conjecture": {
+        "checked_results": [],
+        "grounded": [],
+        "incoming_implications": [
+          "weight-monodromy-conjecture:log-tate-with-semisimplicity-implies-weight-monodromy"
+        ],
+        "outgoing_implications": []
+      },
+      "weight-monodromy-conjecture:frobenius-semisimplicity-on-monodromy-kernel": {
+        "checked_results": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": [
+          "weight-monodromy-conjecture:log-tate-with-semisimplicity-implies-weight-monodromy"
+        ]
+      },
+      "weight-monodromy-conjecture:log-special-fibre-and-strata-cycle-surjectivity": {
+        "checked_results": [
+          {
+            "case": "weight-monodromy-conjecture:log-special-fibre-and-strata-cycle-surjectivity",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "weight-monodromy-conjecture:log-special-fibre-and-strata-cycle-surjectivity:draft-reduction",
+            "locator": "Abstract and Theorem 1",
+            "quote": "Assume (1) is onto in positive excess for Y = S ×s Z",
+            "source": "https://doi.org/10.5281/zenodo.24493909",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "weight-monodromy-conjecture:logarithmic-tate": {
+        "checked_results": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": [
+          "weight-monodromy-conjecture:log-tate-with-semisimplicity-implies-weight-monodromy"
+        ]
+      },
+      "weight-monodromy-conjecture:nondegenerate-compatible-pairing": {
+        "checked_results": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": [
+          "weight-monodromy-conjecture:log-tate-with-semisimplicity-implies-weight-monodromy"
+        ]
       },
       "well-covered-cartesian-squares": {
         "checked_results": [
@@ -1715,6 +2391,66 @@
         ],
         "grounded": [
           "construction"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "wilf-numerical-semigroup:divisible-conductor-and-four-times-embedding-dimension-at-least-multiplicity": {
+        "checked_results": [
+          {
+            "case": "wilf-numerical-semigroup:divisible-conductor-and-four-times-embedding-dimension-at-least-multiplicity",
+            "check": "review:primary-source theorem and hypothesis audit",
+            "checked": true,
+            "claim": "proof",
+            "id": "wilf-numerical-semigroup:divisible-conductor-and-four-times-embedding-dimension-at-least-multiplicity:wilf-inequality",
+            "locator": "Abstract, main theorem",
+            "quote": "Wilf’s conjecture holds in case \\left|P\\right|\\ge m/4 when m divides c.",
+            "source": "10.1080/00927872.2024.2428807",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "wilf-numerical-semigroup:embedding-dimension-four": {
+        "checked_results": [
+          {
+            "case": "wilf-numerical-semigroup:embedding-dimension-four",
+            "check": "review:Palomar v1 kernel receipt with matching Challenge.lean and Solution.lean hashes",
+            "checked": true,
+            "claim": "proof",
+            "id": "wilf-numerical-semigroup:embedding-dimension-four:wilf-inequality",
+            "locator": "Wilf.wilf_four_plain statement",
+            "quote": "c ≤ 4 * ((Finset.range c).filter fun x => x ∈ AddSubmonoid.closure (A : Set ℕ)).card",
+            "source": "https://github.com/LckyLke/wilf-four/blob/0566191b81ccbfe851b21a0706d9224ff54cf76f/Challenge.lean",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "wilf-numerical-semigroup:multiplicity-at-most-23": {
+        "checked_results": [
+          {
+            "case": "wilf-numerical-semigroup:multiplicity-at-most-23",
+            "check": "review:ran the default supplement verifier on saved census outputs and exceptional tile certificates",
+            "checked": true,
+            "claim": "proof",
+            "id": "wilf-numerical-semigroup:multiplicity-at-most-23:wilf-inequality",
+            "locator": "Theorem 1.1 and Section 6",
+            "quote": "Every numerical semigroup of multiplicity m ≤ 23 satisﬁes\nWilf’s conjecture.",
+            "source": "10.5281/zenodo.23252921",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
         ],
         "incoming_implications": [],
         "outgoing_implications": []
@@ -1795,6 +2531,44 @@
         "grounded": [],
         "incoming_implications": [],
         "outgoing_implications": []
+      },
+      "zariski-cancellation-problem:affine-plane-any-field": {
+        "checked_results": [
+          {
+            "case": "zariski-cancellation-problem:affine-plane-any-field",
+            "check": "review:Palomar v1 kernel receipt and exact Challenge.lean hash",
+            "checked": true,
+            "claim": "proof",
+            "id": "zariski-cancellation-problem:affine-plane-any-field:cancellation",
+            "locator": "Registered theorem zariski_cancellation_problem.variants.dim_two",
+            "quote": "IsCancellative k (MvPolynomial (Fin 2) k)",
+            "source": "https://github.com/yooeonwoo/zariski-cancellation-dim2-lean/blob/73d81cc635bcd90f2ab799f903154b3c2d18b6a4/Challenge.lean",
+            "type": "result"
+          }
+        ],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "outgoing_implications": []
+      },
+      "zariski-cancellation-problem:complex-affine-fourfold": {
+        "checked_results": [
+          {
+            "case": "zariski-cancellation-problem:complex-affine-fourfold",
+            "check": "none",
+            "checked": false,
+            "claim": "refutation",
+            "id": "zariski-cancellation-problem:complex-affine-fourfold:cancellation",
+            "locator": "Theorem 1.1, complex affine fourfold with cylinder isomorphic to affine 5-space",
+            "quote": "This gives a negative answer to Zariski’s affine-space cancellation problem over\nC in dimension four.",
+            "source": "https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/An-explicit-failure-of-complex-affine-space-cancellation-September-23-2026/paper.pdf",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "outgoing_implications": []
       }
     },
     "contradictions": [],
@@ -1846,10 +2620,36 @@
         "reviewed_by": "gpt-6.1-terra cross-vendor audit",
         "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/experiments/hard-core-entropy/README.md",
         "type": "implication"
+      },
+      {
+        "conclusion": "stanley-tree-isomorphism",
+        "id": "stanley-tree-isomorphism:fixed-k-weighted-proper-trees-imply-general",
+        "locator": "Corollary 4.12, class P_k of constant core weight k for any fixed k >= 2",
+        "premises": [
+          "stanley-tree-isomorphism:fixed-k-weighted-proper-trees"
+        ],
+        "quote": "Fix any integer k\\geq 2 . Then, it suffices to check Stanley’s conjecture for trees T\\in\\mathcal{P}_{k} .",
+        "reviewed_by": "primary-source review of Corollary 4.12 and its rooted-star reduction",
+        "source": "https://arxiv.org/abs/2611.18940v1",
+        "type": "implication"
+      },
+      {
+        "conclusion": "weight-monodromy-conjecture",
+        "id": "weight-monodromy-conjecture:log-tate-with-semisimplicity-implies-weight-monodromy",
+        "locator": "Theorem 2.3, including assumptions (i) and (ii)",
+        "premises": [
+          "weight-monodromy-conjecture:logarithmic-tate",
+          "weight-monodromy-conjecture:frobenius-semisimplicity-on-monodromy-kernel",
+          "weight-monodromy-conjecture:nondegenerate-compatible-pairing"
+        ],
+        "quote": "Then the weight-monodromy conjecture for X is true.",
+        "reviewed_by": "primary-source review of Theorem 2.3 and both auxiliary hypotheses",
+        "source": "https://arxiv.org/abs/2502.16974v1",
+        "type": "implication"
       }
     ]
   },
-  "generated_at": "2026-12-05T12:25:56Z",
+  "generated_at": "2026-12-05T12:28:27Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6618,8 +7418,8 @@
       "drift_zenodo": {
         "backend": "datacite",
         "checked_at": "2026-12-05",
-        "detail": "DataCite chunk limit reached before completing window",
-        "status": "degraded"
+        "detail": "",
+        "status": "ok"
       },
       "erdosproblems": {
         "backend": "raw_github",
@@ -6647,9 +7447,9 @@
       }
     },
     "venue_health_summary": {
-      "degraded": 1,
+      "degraded": 0,
       "fallback": 1,
-      "ok": 10
+      "ok": 11
     }
   },
   "totals": {
@@ -6666,15 +7466,15 @@
     },
     "curated": 574,
     "curated_status": {
-      "bounded": 166,
+      "bounded": 165,
       "claimed": 88,
       "open": 223,
-      "settled": 97
+      "settled": 98
     },
     "drift": {
-      "current": 1025,
-      "moved": 400,
-      "unchecked": 3531
+      "current": 1242,
+      "moved": 281,
+      "unchecked": 3433
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -6696,10 +7496,10 @@
     "own_mentions": 1506,
     "problems": 4956,
     "status": {
-      "bounded": 167,
+      "bounded": 166,
       "claimed": 195,
       "open": 3571,
-      "settled": 1023
+      "settled": 1024
     },
     "tier": {
       "catalog": 4382,
@@ -6713,9 +7513,9 @@
     "truth_mines_settled": 135,
     "verification": {
       "certificate": 114,
-      "lean": 477,
+      "lean": 480,
       "none": 3461,
-      "paper": 892,
+      "paper": 889,
       "unverified": 12
     }
   }
