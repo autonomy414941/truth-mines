@@ -18,7 +18,7 @@ math.KT,K-Theory and Homology,14,11,6,2,0,3,0,0,0,8,3,0,7,6,medium
 math.LO,Logic,89,26,16,2,4,4,2,0,6,66,15,3,45,14,high
 math.MG,Metric Geometry,235,44,5,29,1,9,64,31,6,111,25,17,74,13,high
 math.MP,Mathematical Physics,51,11,5,1,4,1,1,0,11,21,8,0,140,3,high
-math.NA,Numerical Analysis,21,10,5,2,0,3,0,0,0,14,15,0,9,4,medium
+math.NA,Numerical Analysis,21,10,4,3,0,3,1,0,0,13,15,0,9,4,medium
 math.NT,Number Theory,2082,34,21,9,3,1,26,21,1072,613,71,24,605,26,high
 math.OA,Operator Algebras,23,11,2,0,8,1,0,0,0,11,15,0,28,2,medium
 math.OC,Optimization and Control,55,13,9,2,1,1,9,5,7,29,21,0,29,1,high
