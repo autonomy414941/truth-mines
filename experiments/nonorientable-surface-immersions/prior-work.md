@@ -3,12 +3,12 @@
 ## The question
 
 Brehm and Leopold, "Polyhedral Embeddings and Immersions of Many Triangulated 2-Manifolds with Few Vertices",
-arXiv:1603.04877v1 (15 March 2016), Section 6:
+arXiv:1603.04877v1 (15 March 2016), Section 7 ("Final Remarks"):
 
 > The main open problem concerning the minimal number of vertices for polyhedral realizations of surfaces of small
 > genus is the case N4, where it still remains unclear if the minimal number of vertices for a realization is 9 or 10.
 
-Section 5, before Theorem 5.5:
+Section 5 ("New Results for Non-Orientable Surfaces"), before Theorem 5.5:
 
 > For N4, processing the vertex-minimal triangulations, i.e. triangulations with 9 vertices, terminated without
 > results. [...] Still, no results were found and thus it remains an open problem whether N4 can be realized with

@@ -6,7 +6,7 @@
 vertices has a polyhedral realization in R^3. Hence the least number of vertices of a polyhedral realization of N4
 is 10.
 
-Brehm and Leopold [BL, Section 6] call this the main open case for small genus: "The main open problem concerning
+Brehm and Leopold [BL, Section 7] call this the main open case for small genus: "The main open problem concerning
 the minimal number of vertices for polyhedral realizations of surfaces of small genus is the case N4, where it still
 remains unclear if the minimal number of vertices for a realization is 9 or 10." Their Table 1 lists N4 with 9
 vertices as "?(37)": none of the 37 triangulations was realized and none was shown non-realizable. Their heuristic
@@ -150,15 +150,21 @@ position, and after a reflection, by Lemma 4, its signs satisfy `immersion_cnf` 
 3. Agreement: the 37 classes are exactly the 37 entries of Lutz's list in `sources/` (the proof does not use the
    list).
 4. For each of the 37 canonical representatives, it builds the CNF and checks the LRAT refutation: lemma ids
-   increase, every hint is present and is unit or falsified under the negated lemma, the last hint is falsified,
-   RAT steps are rejected, and the last lemma is the empty clause. Each block of the refutation file must be in
-   canonical form and the blocks must cover the 37 classes once each.
+   increase, every hint is present and is unit under the negated lemma and the literals the earlier hints forced,
+   the last hint and only the last is falsified, RAT steps and malformed deletion lines are rejected, and the last
+   lemma is the empty clause. Each block of the refutation file must be in canonical form and the blocks must cover
+   the 37 classes once each.
 5. The 10-vertex realization: the triangulation is a connected closed surface with Euler characteristic −2 and is
    non-orientable; no four of the integer points are coplanar; no star pair has a crossing (Lemma 2). By Lemmas 1
    and 2 the points give a polyhedral realization.
 
-`python3 -m unittest test_verify` runs the tests: the shipped files pass; a changed line of a shipped refutation, a
-hint that is not unit, a RAT hint, a deleted clause used as a hint and a proof without the empty clause are rejected;
+`--skip-refutations` leaves out step 4 for a quick run; such a run ends with exit status 2 and does not claim the
+theorem. The full run takes about 35 seconds.
+
+`python3 -m unittest test_verify` runs the tests: the shipped files pass; a run without the refutations ends with
+status 2; a changed line of a shipped refutation, a hint that is not unit, hints after the conflict, a RAT hint, a
+deleted clause used as a hint, a deletion of a negative id, a triangulation line without triangles and a proof
+without the empty clause are rejected;
 a moved vertex of the 10-vertex realization is rejected; the determinant matches the Laplace expansion; the signed
 minors give the affine dependency of five points; the three-term relation holds; the Radon signs agree with an exact
 segment–triangle test; the signs of a point configuration satisfy the CNF exactly when the configuration is a

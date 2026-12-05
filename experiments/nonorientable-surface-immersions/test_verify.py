@@ -1,8 +1,10 @@
 import itertools
 import json
+import lzma
 import random
 import subprocess
 import sys
+import tempfile
 import unittest
 from fractions import Fraction
 from pathlib import Path
@@ -189,6 +191,20 @@ class LratTest(unittest.TestCase):
     def test_rejects_a_deleted_clause_used_as_a_hint(self):
         self.assertIsNotNone(self.run_proof(["4 d 1 0", "5 1 0 1 2 0", "6 0 5 3 4 0"]))
 
+    def test_rejects_hints_after_the_conflict(self):
+        self.assertIsNotNone(self.run_proof(["5 1 0 1 2 3 0", "6 0 5 3 4 0"]))
+
+    def test_rejects_a_deletion_line_with_a_negative_id(self):
+        self.assertIsNotNone(self.run_proof(["4 d -1 0", "5 1 0 1 2 0", "6 0 5 3 4 0"]))
+
+    def test_rejects_a_triangulation_line_without_triangles(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bad.lrat.xz"
+            with lzma.open(path, "wt") as f:
+                f.write("t \n5 0 1 0\n")
+            with self.assertRaises(ValueError):
+                list(V.read_refutations(path))
+
     def test_rejects_a_changed_line_of_a_shipped_refutation(self):
         triangles, lines = next(V.read_refutations(V.REFUTATIONS))
         _, clauses = V.immersion_cnf(triangles)
@@ -213,6 +229,13 @@ class VerifyTest(unittest.TestCase):
                              text=True, timeout=1200)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn("All checks passed", run.stdout)
+
+    def test_verify_without_refutations_ends_with_status_2_and_claims_nothing(self):
+        run = subprocess.run([sys.executable, "-E", "-B", "-O", str(HERE / "verify.py"), "--skip-refutations"],
+                             capture_output=True, text=True, timeout=1200)
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        self.assertIn("does not prove the theorem", run.stdout)
+        self.assertNotIn("All checks passed", run.stdout)
 
 
 if __name__ == "__main__":

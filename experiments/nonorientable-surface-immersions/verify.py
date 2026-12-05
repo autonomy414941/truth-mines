@@ -13,7 +13,8 @@ Usage: python3 -E -B -O verify.py [--skip-refutations]
 4. Check that the integer points in certificates/ten-vertex-immersion.json give a polyhedral immersion of a
    10-vertex triangulation of N4.
 
-Exit status 0 means every check passed.
+Exit status 0 means every check passed. With --skip-refutations step 3 is left out and a run without failures ends
+with exit status 2, as it does not prove the theorem.
 """
 import hashlib
 import itertools
@@ -350,10 +351,12 @@ class LratChecker:
             return "line after the empty clause"
         try:
             ident = int(parts[0])
+            if ident <= 0:
+                return f"line id {ident} is not positive"
             if len(parts) > 1 and parts[1] == "d":
                 ids = [int(x) for x in parts[2:]]
-                if not ids or ids[-1] != 0:
-                    return f"deletion line {ident} is not terminated by 0"
+                if not ids or ids[-1] != 0 or any(k <= 0 for k in ids[:-1]):
+                    return f"deletion line {ident} must list positive clause ids ended by a single 0"
                 for k in ids[:-1]:
                     self.db.pop(k, None)
                 return None
@@ -369,7 +372,7 @@ class LratChecker:
         true = {-x for x in lits}
         if any(-x in true for x in true):
             return f"lemma {ident} is a tautology"
-        for h in hints:
+        for position, h in enumerate(hints):
             if h <= 0:
                 return f"lemma {ident} uses a RAT hint, which this checker does not accept"
             clause = self.db.get(h)
@@ -382,6 +385,8 @@ class LratChecker:
                 if -x not in true:
                     free.add(x)
             if not free:
+                if position != len(hints) - 1:
+                    return f"lemma {ident}: hints follow the conflict"
                 break
             if len(free) > 1:
                 return f"lemma {ident}: hint {h} is not unit"
@@ -405,6 +410,8 @@ def read_refutations(path):
                 if triangles is not None:
                     yield triangles, lines
                 numbers = [int(x) for x in line.split()[1:]]
+                if not numbers or len(numbers) % 3:
+                    raise ValueError("a triangulation line must list a positive multiple of 3 vertices")
                 triangles = tuple(tuple(numbers[i:i + 3]) for i in range(0, len(numbers), 3))
                 lines = []
             elif triangles is None:
@@ -495,27 +502,30 @@ def main(argv):
         print("SKIP the LRAT refutations")
     else:
         refuted = set()
-        for triangles, lines in read_refutations(REFUTATIONS):
-            if surface_problem(triangles) or canonical_form(triangles) != triangles or triangles not in classes:
-                check(False, f"refutation for {triangles}: not a canonical 9-vertex class")
-                continue
-            if triangles in refuted:
-                check(False, f"refutation for {triangles}: repeated")
-                continue
-            _, clauses = immersion_cnf(triangles)
-            checker = LratChecker(clauses)
-            problem = None
-            for line in lines:
-                problem = checker.step(line)
-                if problem:
-                    break
-            if problem is None and not checker.refuted:
-                problem = "the proof does not derive the empty clause"
-            if problem is None:
-                refuted.add(triangles)
-                print(f"     refuted {len(refuted)}/37: {len(clauses)} clauses, {checker.lemmas} lemmas")
-            else:
-                check(False, f"refutation for {triangles}: {problem}")
+        try:
+            for triangles, lines in read_refutations(REFUTATIONS):
+                if surface_problem(triangles) or canonical_form(triangles) != triangles or triangles not in classes:
+                    check(False, f"refutation for {triangles}: not a canonical 9-vertex class")
+                    continue
+                if triangles in refuted:
+                    check(False, f"refutation for {triangles}: repeated")
+                    continue
+                _, clauses = immersion_cnf(triangles)
+                checker = LratChecker(clauses)
+                problem = None
+                for line in lines:
+                    problem = checker.step(line)
+                    if problem:
+                        break
+                if problem is None and not checker.refuted:
+                    problem = "the proof does not derive the empty clause"
+                if problem is None:
+                    refuted.add(triangles)
+                    print(f"     refuted {len(refuted)}/37: {len(clauses)} clauses, {checker.lemmas} lemmas")
+                else:
+                    check(False, f"refutation for {triangles}: {problem}")
+        except (OSError, EOFError, ValueError, lzma.LZMAError) as exc:
+            check(False, f"the refutation file cannot be read: {exc}")
         check(refuted == set(classes), f"all 37 classes have a checked refutation ({len(refuted)} found)")
 
     with open(TEN_VERTEX) as f:
@@ -530,6 +540,9 @@ def main(argv):
     if failures:
         print(f"{len(failures)} checks failed")
         return 1
+    if skip_refutations:
+        print("The other checks passed. The LRAT refutations were skipped, so this run does not prove the theorem.")
+        return 2
     print("All checks passed: N4 has no polyhedral realization with 9 vertices and has one with 10.")
     return 0
 
