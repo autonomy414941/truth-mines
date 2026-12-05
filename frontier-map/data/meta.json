@@ -1730,7 +1730,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-05T02:09:28Z",
+  "generated_at": "2026-12-05T02:31:19Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -6538,7 +6538,7 @@
       "active": 1119,
       "crowded": 42,
       "dead_end": 2,
-      "ours": 237,
+      "ours": 238,
       "quiet": 3536
     },
     "coverage_tier": {
@@ -6553,7 +6553,7 @@
       "settled": 86
     },
     "drift": {
-      "current": 1096,
+      "current": 1097,
       "moved": 394,
       "unchecked": 3446
     },
@@ -6571,30 +6571,30 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 264,
+      "truth_mines": 265,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4936,
+    "problems": 4937,
     "status": {
       "bounded": 163,
       "claimed": 195,
       "open": 3571,
-      "settled": 1007
+      "settled": 1008
     },
     "tier": {
-      "catalog": 4375,
+      "catalog": 4376,
       "frontier": 304,
       "landmark": 214,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 54,
-    "truth_mines_questions": 183,
-    "truth_mines_settled": 129,
+    "truth_mines_questions": 184,
+    "truth_mines_settled": 130,
     "verification": {
-      "certificate": 114,
-      "lean": 464,
+      "certificate": 113,
+      "lean": 466,
       "none": 3459,
       "paper": 887,
       "unverified": 12
