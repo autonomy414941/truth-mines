@@ -1,0 +1,13 @@
+# Independent checks
+
+A Claude Opus 5.5 referee reviewed the proof of the two theorems, including the radial form domain at the origin, the sign and price of the boundary term, the zero at an interval endpoint, the allocation of disjoint wells, both angular multiplicities, and the angular entropy estimate. The verdict was **ACCEPT**. The referee treated the cited annular estimate and one-particle asymptotics as inputs. We checked their hypotheses and normalizations against Shargorodsky, Lemma 7.8, and Baur, Theorem 1.1. The final comparison uses the referee's exact integral for the trial mass, which gives the factor $(e^6/4)^\gamma$ in (1).
+
+A separate Claude Opus 5.5 session checked the potential-norm approximation corollary given the two theorems and Baur's uniform upper bound. The verdict was **ACCEPT**. It checked the intersection of nonnegative spectral subspaces, both rescaled potentials, the zero approximant, and the order of choices of the four small parameters.
+
+A separate blind derivation recovered the common zero-energy crossings, a threshold count using a smooth partition in the logarithmic radial variable, and integration of that count against the moment weight. Its argument also distinguished the order of the radii from the order of the eigenvalues. The returned text starts partway through its per-well estimate, so we count this as an independent check of the counting mechanism. It did not derive the integrated angular entropy estimate. The full proofs of both theorems received the manuscript review above.
+
+The independent verifier session received a finite verification specification without the manuscript or the original verification program. Its standard-library implementation in `independent.py` compares transfer solutions with the inertia obtained from the full rational characteristic polynomial. All 864 cases agreed, including 141 with an interior node zero and 40 with a Dirichlet endpoint zero. Five subdivisions give the same trace price of one half and all five reject the erroneous price of one quarter.
+
+The author's `verify.py` checks the shifted trial state for 81 atomic and 27 regular wells, the angular layer estimate for 63 laws, index subadditivity for 729 pairs of finite forms, and the signed multiplicity count at 21 thresholds. Its four negative controls cover the unshifted trial, deletion of the additive entropy normalization, loss of one sign of angular momentum, and an invalid Jensen bound for a square-root moment.
+
+Both programs run with `python3 -E -B -O` and use only the standard library. Their finite checks supplement the uniform proofs. The four prior-work reports preserve the broad and targeted ten-venue searches.
