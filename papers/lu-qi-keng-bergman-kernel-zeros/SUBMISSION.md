@@ -1,7 +1,7 @@
 # Hexagon submission metadata sheet
 
 Use this intake sheet when uploading the source bundle to Hexagon (`https://hexagonmath.org`).
-It follows the public Hexagon OpenAPI document, version `1.13.0-beta` (`components.schemas.SubmissionMetadata` and `UploadRequest`), as served at `https://hexagonmath.org/api/v1/openapi.json` on 2026-12-04.
+It follows the public Hexagon OpenAPI document, version `1.13.0-beta` (`components.schemas.SubmissionMetadata` and `UploadRequest`), as served at `https://hexagonmath.org/api/v1/openapi.json` on 2026-12-05.
 Fields marked `[HUMAN SUBMITTER REQUIRED AT UPLOAD: ...]` must be filled by the human submitter at upload time.
 Nothing has been uploaded or submitted.
 
@@ -12,7 +12,7 @@ Fields marked "required" are in the `required` list of the schema.
 | Field | Value |
 | :--- | :--- |
 | `title` (required, at most 240 characters) | Bounded convex domains in C^2 whose Bergman kernels have interior zeros (if the form renders MathJax in titles: `Bounded convex domains in $\mathbb{C}^2$ whose Bergman kernels have interior zeros`, as in `main.tex`) |
-| `abstract` (required, at most 8000 characters) | The text of the section "Abstract" below (2,125 characters) |
+| `abstract` (required, at most 8000 characters) | The text of the section "Abstract" below (2,296 characters) |
 | `subject` (required) | `"math.CV"` (Complex Variables) |
 | `crossListSubjects` | `[]` |
 | `mscCodes` (required, 1 to 5 five-character MSC2020 codes) | `["32A25", "32A36", "32Q02", "32T15", "30H20"]` (all five assignable in Hexagon's catalogue; see below) |
@@ -28,10 +28,10 @@ Fields marked "required" are in the `required` list of the schema.
 | `communityInterestConfirmed` (required, must be `true`) | `[HUMAN SUBMITTER REQUIRED AT UPLOAD: personally affirm]` |
 | `citationsConfirmed` (required, must be `true`) | `[HUMAN SUBMITTER REQUIRED AT UPLOAD: personally affirm]` |
 | `rightsConfirmed` (required; may be `false` for a private draft, must be `true` for final submission) | `[HUMAN SUBMITTER REQUIRED AT UPLOAD: personally affirm]` |
-| `formalizations` | `[]` (no formalization exists) |
-| `palomarUrl`, `prove2Url` | Omit (optional; no formalization URLs) |
+| `formalizations` | `[{"platform": "Palomar", "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000038&version=1"}]` |
+| `palomarUrl`, `prove2Url` | `palomarUrl`: `"https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000038&version=1"`; omit `prove2Url` |
 | `arxivId` | Omit (optional; no arXiv version) |
-| `comments` (optional, at most 2000 characters) | The text of the section "Comments" below (1,055 characters) |
+| `comments` (optional, at most 2000 characters) | The text of the section "Comments" below (1,494 characters) |
 
 ### `aiSystems` entries
 
@@ -41,11 +41,12 @@ For `POST /api/v1/submissions` under Hexagon OpenAPI `1.13.0-beta`, each entry u
 [
   {"provider": "OpenAI", "model": "gpt-6.2-astra", "version": "6.2"},
   {"provider": "Anthropic", "model": "Claude Opus", "version": "5.5"},
-  {"provider": "OpenAI", "model": "gpt-6.2-sol", "version": "6.2"}
+  {"provider": "OpenAI", "model": "gpt-6.2-sol", "version": "6.2"},
+  {"provider": "Google", "model": "Gemini", "version": "4 Neon"}
 ]
 ```
 
-The roles of the three systems are in "AI disclosure and provenance notes" below.
+The roles of the four systems are in "AI disclosure and provenance notes" below.
 
 ### Standalone verification repository
 
@@ -78,11 +79,11 @@ Selecting `"all"` means the submitter has followed parts 1 to 4. If the submitte
 
 ## Abstract (plain text and MathJax ready)
 
-We exhibit explicit bounded convex domains in $\mathbb{C}^2$ whose Bergman kernels vanish at pairs of interior points, answering Problem 5 of H. P. Boas's survey on Lu Qi-Keng's problem (2000). For $0<e<1$ let $$D_e=\bigl\{(z,w)\in\mathbb{C}^2:\ |z|+|w|<1,\ \ (1-e)|\operatorname{Im} z|+|w|<1-\tfrac34 e\bigr\},$$ the intersection of the domain $\{|z|+|w|<1\}$ of Boas, Fu and Straube with a second convex region. We prove that for every $0<e\le 2^{-256}$ the Bergman kernel satisfies $K_{D_e}((x_e,0),(-x_e,0))<0$ at $x_e=1-e^2$. Since the kernel is real at pairs of real points and positive on the diagonal, it vanishes at $((x,0),(-x,0))$ for some $0<x<x_e$. A second, independent proof, based on Cartesian slices and a residue, certifies in exact rational arithmetic that at $e=10^{-6}$ and $e=2^{-256}$ one has $K_{D_e}((x,0),(-x,0))<0$ for all $x<1$ sufficiently close to $1$ (giving an interior zero on $(0,1)$), and certifies the opposite sign in the same boundary limit when the cutoff $3/4$ is replaced by $1/4$. The first proof reduces the kernel on $\{w=0\}$ to a weighted Bergman kernel of the unit disk and shows that the perturbation of the weight changes the kernel at the nearly antipodal pair by an amount of exact order $e^{3/2}$: $$\lim_{e\to 0^+} 2\pi^2 e^{-3/2} K_{D_e}\bigl((x_e,0),(-x_e,0)\bigr)=\frac{384\sqrt2}{\pi}\,I\bigl(\tfrac34\bigr)=-\frac{722094183}{781250000},$$ where $I(a)=\int_0^a\sqrt{r(a-r)}\,(a-r)(1-r)\,\operatorname{Re}\bigl[(1-ir)^2(1+ir)^{-8}\bigr]\,dr$. The closed form $I(3/4)=-240698061\pi/(10^{11}\sqrt2)$ comes from an elementary semicircle integral. For every $e\in(0,2^{-256}]\cup\{10^{-6}\}$, smoothing the two defining functions yields bounded strongly convex domains with real-analytic boundary that exhaust $D_e$; by Ramadanov's theorem their Bergman kernels also have interior zeros for all sufficiently small smoothing parameters. The first proof is self-contained and pen-and-paper, the second uses exact rational enclosures in standard-library Python, and a companion standard-library Python script independently encloses the sign of $I(3/4)$ by interval arithmetic.
+We exhibit explicit bounded convex domains in $\mathbb{C}^2$ whose Bergman kernels vanish at pairs of interior points, answering Problem 5 of H. P. Boas's survey on Lu Qi-Keng's problem (2000). For $0<e<1$ let $$D_e=\bigl\{(z,w)\in\mathbb{C}^2:\ |z|+|w|<1,\ \ (1-e)|\operatorname{Im} z|+|w|<1-\tfrac34 e\bigr\},$$ the intersection of the domain $\{|z|+|w|<1\}$ of Boas, Fu and Straube with a second convex region. We prove that for every $0<e\le 2^{-256}$ the Bergman kernel satisfies $K_{D_e}((x_e,0),(-x_e,0))<0$ at $x_e=1-e^2$. Since the kernel is real at pairs of real points and positive on the diagonal, it vanishes at $((x,0),(-x,0))$ for some $0<x<x_e$. A second, independent proof, based on Cartesian slices and a residue, certifies in exact rational arithmetic that at $e=10^{-6}$ and $e=2^{-256}$ one has $K_{D_e}((x,0),(-x,0))<0$ for all $x<1$ sufficiently close to $1$ (giving an interior zero on $(0,1)$), and certifies the opposite sign in the same boundary limit when the cutoff $3/4$ is replaced by $1/4$. The first proof reduces the kernel on $\{w=0\}$ to a weighted Bergman kernel of the unit disk and shows that the perturbation of the weight changes the kernel at the nearly antipodal pair by an amount of exact order $e^{3/2}$: $$\lim_{e\to 0^+} 2\pi^2 e^{-3/2} K_{D_e}\bigl((x_e,0),(-x_e,0)\bigr)=\frac{384\sqrt2}{\pi}\,I\bigl(\tfrac34\bigr)=-\frac{722094183}{781250000},$$ where $I(a)=\int_0^a\sqrt{r(a-r)}\,(a-r)(1-r)\,\operatorname{Re}\bigl[(1-ir)^2(1+ir)^{-8}\bigr]\,dr$. The closed form $I(3/4)=-240698061\pi/(10^{11}\sqrt2)$ comes from an elementary semicircle integral. For every $e\in(0,2^{-256}]\cup\{10^{-6}\}$, smoothing the two defining functions yields bounded strongly convex domains with real-analytic boundary that exhaust $D_e$; by Ramadanov's theorem their Bergman kernels also have interior zeros for all sufficiently small smoothing parameters. The first proof is self-contained and pen-and-paper, the second uses exact rational enclosures in standard-library Python, and a companion standard-library Python script independently encloses the sign of $I(3/4)$ by interval arithmetic. Theorem 1.2(a) and Theorem 1.3 for $0<e\le 2^{-256}$ are also formally verified from first principles in Lean 4 with Mathlib (Palomar Registry PALOMAR-2026-12-05-000038).
 
 ## Comments
 
-Answers Problem 5 of H. P. Boas, Lu Qi-Keng's problem, J. Korean Math. Soc. 37 (2000) 253-267: a bounded convex domain in C^2 whose Bergman kernel has zeros in the interior. Two independent proofs: a pen-and-paper proof through a closed-form integral (Sections 2-4, all 0 < e <= 2^-256), and a computer-assisted proof through Cartesian slices and a residue with exact rational enclosures (Section 5, e = 10^-6 and 2^-256). Section 6 gives strongly convex examples with real-analytic boundary. The ancillary programs anc/verify.py and anc/independent.py use only the Python standard library; run them as python3 -E -B anc/verify.py and python3 -E -B anc/independent.py (not with -O or PYTHONOPTIMIZE, because every check is an assert statement). Proof notes and the same programs: https://github.com/tomato414941/truth-mines/tree/976d3183a9baa81e9bc72dc06b301f96adfe421c/experiments/lu-qi-keng-bergman-kernel-zeros. The mathematics was found, drafted, and cross-vendor audited using AI systems (gpt-6.2-astra, Claude Opus 5.5, gpt-6.2-sol); see Section 10.
+Answers Problem 5 of H. P. Boas, Lu Qi-Keng's problem, J. Korean Math. Soc. 37 (2000) 253-267: a bounded convex domain in C^2 whose Bergman kernel has zeros in the interior. Two independent proofs: a pen-and-paper proof through a closed-form integral (Sections 2-4, all 0 < e <= 2^-256), and a computer-assisted proof through Cartesian slices and a residue with exact rational enclosures (Section 5, e = 10^-6 and 2^-256). Section 6 gives strongly convex examples with real-analytic boundary. Theorem 1.2(a) and Theorem 1.3 for 0 < e <= 2^-256 are also formally verified in Lean 4 (v4.35.0) with Mathlib and registered on Palomar as PALOMAR-2026-12-05-000038 (https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000038&version=1; standalone repo https://github.com/truth-mines/lu-qi-keng-bergman-zeros at commit e1d3111cee2b9716dc1c6b2ac40889e870ff870c; e = 10^-6 is outside Lean scope). The ancillary programs anc/verify.py and anc/independent.py use only the Python standard library; run them as python3 -E -B anc/verify.py and python3 -E -B anc/independent.py (not with -O or PYTHONOPTIMIZE, because every check is an assert statement). Proof notes and the same programs: https://github.com/tomato414941/truth-mines/tree/976d3183a9baa81e9bc72dc06b301f96adfe421c/experiments/lu-qi-keng-bergman-kernel-zeros. The mathematics and formalization were found, drafted, and cross-vendor audited using AI systems (gpt-6.2-astra, Claude Opus 5.5, gpt-6.2-sol, Gemini 4 Neon); see Section 10.
 
 ## AI disclosure and provenance notes
 
@@ -97,6 +98,7 @@ Original mathematical research: a solution of Problem 5 of H. P. Boas's survey "
 - **`gpt-6.2-astra`** (OpenAI, via Codex CLI) found the domain $D_{a,e}$ and the first proof (Sections 2 to 4 and 6), wrote `verify.py` and the initial proof and literature notes, and condensed the second verifier into `independent.py`.
 - **Claude Opus 5.5** (Anthropic), in a separate session given only the definition of $D_{a,e}$ with instructions to attempt a counterexample or independent verification, discovered the second proof (Cartesian slices and a residue) and wrote the initial exact verifier; separate read-only sessions audited the proof notes and scripts, and drafted `main.tex`, `references.bib`, and this sheet.
 - **`gpt-6.2-sol`** (OpenAI, via Codex CLI) performed an independent read-only audit of `main.tex`, `references.bib`, this sheet, and both `anc/` programs, re-deriving the formulas, checking the rational bounds and citations, and verifying the ZIP integrity; all requested fixes (almost-everywhere fiber integrability in Lemma 2.2, restricting rationality in Lemma 5.4 to rational `a`, explicit regularity in Theorem 1.3, BibTeX author formatting for Lu, and `python3 -E -B` execution) were applied before packaging.
+- **Gemini 4 Neon** (Google) developed the standalone Lean 4 (`v4.35.0`) formalization of Theorem 1.2(a) and Theorem 1.3 for `0 < e <= 2^-256` (`PALOMAR-2026-12-05-000038`), audited across vendors for statement fidelity before Palomar registration.
 
 ### Role of human contributor
 
@@ -111,7 +113,7 @@ Re-run for this manuscript on 2026-12-04 from a fresh copy of the pinned commit 
 - Computational dependencies: Theorem 1.2(a) and Theorem 1.3 for `0 < e <= 2^-256` are proved by hand (Sections 2 to 4 and 6); `verify.py` provides an independent interval enclosure of `I(3/4)` without Proposition 4.4. Theorem 1.2(b) (and Theorem 1.3) for `e = 10^-6` rests on the exact rational enclosures of `independent.py` together with the hand proofs of Section 5.
 - Bibliography: on 2026-12-04 the 12 entries with a DOI were compared with Crossref records, the 6 arXiv identifiers with the arXiv API, Lu (1966), Ramadanov (1967) and Boas (2000) with zbMATH, and Englis (2000) with DML-CZ. The full text of Wang and Zhong (2023) was not read (only the public abstract was checked; Section 9 of `main.tex`).
 - Prior-art search: on 2026-12-04 an OpenAlex query for works citing Boas-Fu-Straube (1999) or Chen (2006) returned 94 records, all of whose titles were read (Section 9 of `main.tex`).
-- Formalization status: none.
+- Formalization status: Theorem 1.2(a) and Theorem 1.3 for `0 < e <= 2^-256` are formally verified in Lean 4 (`v4.35.0`) with Mathlib (three standard axioms only, zero `sorry`, zero `native_decide`, 96-cell integer enclosure of `I(3/4) < -1/500`), registered in the Palomar Registry as `PALOMAR-2026-12-05-000038` (`https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000038&version=1`; standalone repository `https://github.com/truth-mines/lu-qi-keng-bergman-zeros` at commit `e1d3111cee2b9716dc1c6b2ac40889e870ff870c`). The separate `e = 10^-6` case is outside Lean scope and rests on Section 5 and `anc/independent.py`.
 
 ## Source archive for Hexagon upload (ZIP-only)
 

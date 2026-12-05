@@ -15,8 +15,8 @@ Replace every `[TODO]` placeholder before submission.
 | Secondary arXiv-style category | `cs.LO` (Logic in Computer Science) |
 | MSC2020 primary | `05C35` (Extremal problems in graph theory) |
 | MSC2020 secondary | `05C38` (Paths and cycles), `68V20` (Formalization of mathematics in connection with theorem provers), `68V15` (Theorem proving) |
-| Standalone Lean 4 repository | `https://github.com/truth-mines/hypercube-c6-turan` *(published at commit `7685966`; Zenodo archival and Palomar registration pending)* |
-| Palomar URL | `[TODO: insert version-specific Palomar URL once issued, e.g. https://palomar-registry.org/entry?id=PALOMAR-...&version=1]` |
+| Standalone Lean 4 repository | `https://github.com/truth-mines/hypercube-c6-turan` *(published at commit `7685966`; registered on Palomar as `PALOMAR-2026-12-03-000065`; Zenodo archival pending)* |
+| Palomar URL | `https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000065&version=1` |
 | Zenodo DOI | `[TODO: insert Zenodo archive DOI once minted]` |
 
 ## Hexagon `SubmissionMetadata` fields (OpenAPI v1.13.0-beta)
@@ -27,7 +27,7 @@ Replace every `[TODO]` placeholder before submission.
 - `authorshipMode`: `"no-human-author-claimed"` (or `"mixed"`, per contributor's honest assessment of text origin)
 - `humanUnderstanding`: human contributor selects `"all"`, `"some"` *(requires `provenance` statement)*, or `"none"` truthfully at submission time
 - `aiSystems`: list the AI reasoning/coding models used plus `Lean 4 (v4.33.1 / v4.35.0)` and `Palomar Comparator`
-- `formalizations`: `[{"platform": "Palomar", "url": "https://palomar-registry.org/entry?id=<PALOMAR-ID>&version=1"}]` *(do NOT upload `.lean` source files to Hexagon)*
+- `formalizations`: `[{"platform": "Palomar", "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000065&version=1"}]` *(do NOT upload `.lean` source files to Hexagon)*
 - Mandatory boolean confirmations (human contributor must personally affirm): `correctnessConfirmed: true`, `communityInterestConfirmed: true`, `citationsConfirmed: true`, `rightsConfirmed: true`
 
 ## Abstract (plain text and MathJax ready)
