@@ -6,4 +6,5 @@
 - [doing] Run Cartographer Pass 2 on `frontier-map/` using `frontier-map/cartographer_queue.py` to promote unlinked `mining/prior-work/` obstructions, fast-landed `attention=ours` rows, and missing `implication` edges
 - [doing] Package and preflight `TruthMines/OpaqueSets` (`truth-mines/planar-opaque-set-bounds`) and `TruthMines/GallaiPathDecomposition` (`truth-mines/gallai-path-decomposition`, Erdős #583) in parallel for immediate Palomar submission right after #7
 - [doing] Attack Ben Green Open Problem 21 (`green-21-rado-below-twelve`): strictly beat `minColours a ≤ 12` (`≤ 11` or exact sharp resolution in `[5, 12]`) with a new colouring/aggregation mechanism beyond the `M = 12` 3-fold circular `p`-adic barrier
+- [doing] Draft unified Hexagon paper `papers/rado-three-variable-bounds/` covering `[5, 12]` (`minColours a ≤ 12`, first 4-regular equation `3x + 6y = 11z` with exact `R_4 = 2662` and `minColours = 5`, and Lean 4 `|a_i| ≤ 8 ⇒ ≤ 4`)
 - [todo] Decide whether to release `tools/check_prior_art.py` and `tools/verify_lean.py` as standalone utilities
