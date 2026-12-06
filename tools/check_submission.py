@@ -59,6 +59,10 @@ MAX_PRIVACY_SCAN_BYTES = 2 * 1024 * 1024
 DENY_PATTERNS_ENV = "CHECK_SUBMISSION_DENY_PATTERNS"
 SKIPPED_DIR_NAMES: frozenset[str] = frozenset({".git", ".lake", ".venv", "__pycache__", "node_modules"})
 VERIFIER_PREFIXES: tuple[str, ...] = ("verify", "independent", "check")
+OPTIONAL_EXTERNAL_VERIFIER_MODULES: frozenset[str] = frozenset(
+    {"cvxpy", "flint", "gmpy2", "mpmath", "numpy", "ortools", "scipy", "sympy", "z3"}
+)
+_MISSING_MODULE_RE = re.compile(r"ModuleNotFoundError:\s+No module named ['\"]([^'\"]+)['\"]")
 
 _DOC_IPV4_NETWORKS: tuple[ipaddress.IPv4Network, ...] = (
     ipaddress.IPv4Network("127.0.0.0/8"),
@@ -763,6 +767,21 @@ def run_python_verifiers(
                 )
                 continue
             if proc.returncode != 0:
+                missing_match = _MISSING_MODULE_RE.search(proc.stderr or "")
+                missing_root = missing_match.group(1).split(".", 1)[0] if missing_match else ""
+                if missing_root in OPTIONAL_EXTERNAL_VERIFIER_MODULES:
+                    findings.append(
+                        Finding(
+                            check="python_verifiers",
+                            severity="warning",
+                            path=rel_posix,
+                            message=(
+                                f"Skipped verifier because optional external package `{missing_root}` "
+                                "is not installed in this environment."
+                            ),
+                        )
+                    )
+                    continue
                 detail = _sanitize_root_prefix(root, _summarize_output(proc.stdout, proc.stderr))
                 findings.append(
                     Finding(

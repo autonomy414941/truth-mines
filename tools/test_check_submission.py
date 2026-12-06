@@ -403,5 +403,34 @@ class GitDiffAndCliTest(unittest.TestCase):
         self.assertEqual(code_missing, 2)
 
 
+class OptionalVerifierDependencyTest(unittest.TestCase):
+    def test_optional_missing_package_warns_while_broken_local_import_errors(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            exp = root / "experiments" / "sample-opt"
+            exp.mkdir(parents=True)
+            (exp / "README.md").write_text("# Sample\n", encoding="utf-8")
+            (exp / "prior-work.md").write_text(make_prior_work_markdown(), encoding="utf-8")
+            verifier = exp / "verify_sample.py"
+            verifier.write_text("import flint\n", encoding="utf-8")
+
+            code_opt, out_opt, err_opt = run_cli(
+                ["--root", str(root), "--run-verifiers", "--json", "experiments/sample-opt"]
+            )
+            self.assertEqual(code_opt, 0, err_opt + out_opt)
+            payload_opt = json.loads(out_opt)
+            self.assertEqual(payload_opt["error_count"], 0)
+            self.assertEqual(payload_opt["warning_count"], 1)
+            self.assertEqual(payload_opt["findings"][0]["check"], "python_verifiers")
+
+            verifier.write_text("import nonexistent_local_helper_xyz\n", encoding="utf-8")
+            code_bad, out_bad, _ = run_cli(
+                ["--root", str(root), "--run-verifiers", "--json", "experiments/sample-opt"]
+            )
+            self.assertEqual(code_bad, 1)
+            payload_bad = json.loads(out_bad)
+            self.assertEqual(payload_bad["error_count"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

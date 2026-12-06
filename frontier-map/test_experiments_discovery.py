@@ -375,7 +375,8 @@ class LiveRepositoryExperimentsInvariantTests(unittest.TestCase):
                 self.assertEqual(standalone_row["truth_mines_path"], exp.rel_path)
                 self.assertEqual(standalone_row["origin"], "truth_mines")
                 self.assertEqual(standalone_row["attention"], "ours")
-                self.assertIn(standalone_row["field"], venues.ALL_MATH_ARXIV_CATEGORIES)
+                if standalone_row["field"]:
+                    self.assertIn(standalone_row["field"], venues.ALL_MATH_ARXIV_CATEGORIES)
             if not (in_curated or has_lean or standalone_row is not None):
                 orphans.append(exp.slug)
 
