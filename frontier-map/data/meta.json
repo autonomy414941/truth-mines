@@ -4311,6 +4311,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "modular-tensor-category-rank-classification:abelian-gauge-modular-data-fibers": {
+        "checked_results": [
+          {
+            "case": "modular-tensor-category-rank-classification:abelian-gauge-modular-data-fibers",
+            "check": "review: audited right-center cocycle conventions and Huang-Wan-Ye normal form, odd-order polarization cochain t_a(x)=(L_x(a,a)-L_a(x,x))/2 Theorem 1, DGNO Tannakian reconstruction and K-line radical factorization through det_K, semilinear isometry classification B^T B=I and primeness Theorem 2, two-component subgroup-restriction link formula and Borromean braid commutator recognition Theorem 3, 2-primary cyclic kernel valuation analysis, and rank-22 Fano/odd-p quadratic-form orbit counts; verified 14/14 arXiv URLs HTTP 200; replayed verify.py and clean-room independent.py under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "modular-tensor-category-rank-classification:abelian-gauge-modular-data-fibers:odd-order-fibers-and-rank-22-minimum",
+            "locator": "README.md, Theorems 1-3, 2-primary cyclic kernel, and smallest nonpointed ranks with pointed Tannakian Lagrangian (complete odd-order marked modular-data fiber invariant; full classification of prime positive ribbon realizations of trace-determinant modular data on F_q^3 by F_q^x/{+/- Frobenius} including unbounded fibers at p=3 and 3 classes at rank 7281 for q=9; 2-component link invariance and Borromean recognition; exact minimum nonpointed rank 22 with 5 S,T-recognizable classes and odd-p stratum)",
+            "quote": "Fix an odd prime \\(p\\), let \\(K=\\mathbb F_{q}\\), \\(q=p^m\\), and regard \\(A=K^3\\) as an **additive** gauge group. We exhibit a single pair of modular matrices of rank \\(q^3+q(q^3-1)\\) and determine **all** its complex positive ribbon realizations, up to equivalence. They are prime modular categories indexed by\n\\[\n K^\\times/\\{u\\mapsto\\pm u^{p^j}:0\\le j<m\\}.\n\\]",
+            "source": "https://github.com/tomato414941/truth-mines/blob/c68880a3c6cde26c2fdc00da6c0509eb51e2f697/experiments/abelian-gauge-modular-data-fibers/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "neighbourly-four-simplices-s4:s4-at-most-21": {
         "checked_results": [],
         "flaws": [],
@@ -6894,7 +6916,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T12:02:53Z",
+  "generated_at": "2026-12-06T12:34:52Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11724,8 +11746,8 @@
     },
     "drift": {
       "current": 1258,
-      "moved": 256,
-      "unchecked": 3459
+      "moved": 255,
+      "unchecked": 3460
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11741,7 +11763,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 351,
+      "truth_mines": 352,
       "wikipedia": 375
     },
     "own_mentions": 1506,
