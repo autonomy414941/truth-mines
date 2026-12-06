@@ -48,7 +48,7 @@ python3 tools/index_formal_conjectures.py --root /path/to/formal-conjectures --c
 - `hexagon` for Hexagon Math preprints (`hexagonmath.org/api/v1/works`).
 - `zenodo` for Zenodo records, with DataCite `10.5281` fallback on HTTP 403 or 429.
 - `isitsolved` for the [isitsolved.com](https://isitsolved.com/) search API (2-hour cache TTL).
-- `live_miners` for watched fast-moving AI-math and Lean repositories (`kolinhuang0427/open-math-results`, `kolinhuang0427/open-conjectures`, `LuminaBench/solved-conjectures`, `openai/math`, `jaakkokulhia/game-theory-pack`; cached 2 hours per index).
+- `live_miners` for watched fast-moving AI-math and Lean repositories (`kolinhuang0427/open-math-results`, `kolinhuang0427/open-conjectures`, `LuminaBench/solved-conjectures`, `openai/math`, `jaakkokulhia/game-theory-pack`, `DanielZagaynov/lean-open-problems`; cached 2 hours per index).
 
 Pass `--json` for JSON output or `--markdown` for Markdown output. GitHub code search requires a token from `GH_TOKEN`, `GITHUB_TOKEN`, or `gh auth token`. Without a token, `github_code` reports `skipped` and the command exits with code 2 by default.
 

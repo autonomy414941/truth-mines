@@ -3380,6 +3380,11 @@ class CheckPriorArtTests(unittest.TestCase):
                 "*Solutions to Twenty-Eight Problems on von\n"
                 "Neumann Poker*, by Jaakko Kulhia.\n"
             ),
+            "DanielZagaynov/lean-open-problems": (
+                "| Problem | Posed by | Result | Status |\n"
+                "|---|---|---|---|\n"
+                "| [`arxiv-2609.01562`](proofs/arxiv-2609.01562.lean): where the most lattice paths pass on a grid with an obstruction | Gil, Liang, Odetola and Weiner, Conjecture 7.4 of arXiv:2609.01562 | Proof | Filed |\n"
+            ),
         }
 
         def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
@@ -3402,6 +3407,7 @@ class CheckPriorArtTests(unittest.TestCase):
                     "Mahler conjecture",
                     "Polya eigenvalue",
                     "Stanley sequence",
+                    "2609.01562",
                     "alpha beta",
                     "ring",
                 ],
@@ -3425,6 +3431,7 @@ class CheckPriorArtTests(unittest.TestCase):
                     "https://github.com/openai/math/blob/main/reasoning_traces/mahler.pdf",
                     "https://github.com/kolinhuang0427/open-conjectures/blob/main/README.md",
                     "https://github.com/LuminaBench/solved-conjectures/blob/main/solves/stanley-beta/paper.pdf",
+                    "https://github.com/DanielZagaynov/lean-open-problems/blob/main/proofs/arxiv-2609.01562.lean",
                 },
             )
             matched_queries = {h.query for h in lm.hits}

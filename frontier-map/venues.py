@@ -105,6 +105,7 @@ WATCHED_MINER_REPOS: tuple[tuple[str, str], ...] = (
     ("LuminaBench/solved-conjectures", "README.md"),
     ("openai/math", "README.md"),
     ("jaakkokulhia/game-theory-pack", "README.md"),
+    ("DanielZagaynov/lean-open-problems", "README.md"),
 )
 
 ARXIV_OAI_URL = "https://export.arxiv.org/oai2"
