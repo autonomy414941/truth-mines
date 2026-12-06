@@ -5344,6 +5344,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "one-way-functions-existence:random-map-inversion-with-advice": {
+        "checked_results": [
+          {
+            "case": "one-way-functions-existence:random-map-inversion-with-advice",
+            "check": "review: audited conditional fiber-size hit identity Eq. (2), log-moment bounds Eqs. (3)-(5), occupancy tail Eq. (6), all four regimes of Theorem 1 (random decoders, F_Q polynomial interpolation, truncated conditional log-moment bound, and Poisson tail duality), Latin-square negative conditional covariance in Theorem 2, and waiting-time CLT + martingale fluctuation + Poisson-Bernoulli coupling in Theorem 3; independently verified exact N=3, M=2 optima (22/27, 14/27, 17/27), L(r) saturation at 1-1/e, a_N asymptotic error at N=5000, and 10/10 primary-source URLs HTTP 200; replayed verify.py and independent.py (105/105 checks, 13 negative controls) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "one-way-functions-existence:random-map-inversion-with-advice:zero-query-advice-optima-latin-square-and-gaussian-window",
+            "locator": "README.md, Theorem 1 (first-order optimal planted-challenge inversion rate across all four growing advice regimes, with Poisson saturation curve L(r) reaching 1 at r = 1 - 1/e), Theorem 2 (every fixed Latin square attains the one-word optimum (1+o(1)) log N / (N log log log N) in probability and mean), and Theorem 3 (exact finite sandwich E[1-(1-q)^M] <= A_N(M) <= E[min(1, Mq)] and Gaussian transition window of width sqrt((e-2)N)/e * log N nats around a_N for simultaneous full-image inversion)",
+            "quote": "Let $F:[N]\\to[N]$ have independent uniform entries. An encoder sees the entire map and sends one of $M$ messages before the challenge arrives. Given the message and $Y=F(X)$ for an independent uniform input $X$, the decoder names one preimage without querying $F$. We determine the optimal probability of success to first order throughout the range of growing advice. With one word ($M=N$), even the $N$ ordinary cyclic shifts attain the optimum",
+            "source": "https://github.com/tomato414941/truth-mines/blob/31d0b8ad417f11956cc1be7fb39a730076d92d5f/experiments/random-map-inversion-with-advice/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "online-list-edge-coloring-conjecture": {
         "checked_results": [
           {
@@ -8206,7 +8228,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T16:44:14Z",
+  "generated_at": "2026-12-06T17:02:24Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -13026,8 +13048,8 @@
       "active": 1095,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 324,
-      "quiet": 3506
+      "ours": 325,
+      "quiet": 3505
     },
     "coverage_tier": {
       "high": 21,
@@ -13041,8 +13063,8 @@
       "settled": 102
     },
     "drift": {
-      "current": 1050,
-      "moved": 243,
+      "current": 1051,
+      "moved": 242,
       "unchecked": 3680
     },
     "fields_covered": 30,
@@ -13059,7 +13081,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 366,
+      "truth_mines": 367,
       "wikipedia": 375
     },
     "own_mentions": 1506,
