@@ -192,6 +192,71 @@ class VerifierAssertTest(unittest.TestCase):
         self.assertEqual(findings[0].path, "experiments/sample-exp/verify_broken.py")
 
 
+class LratCheckerPolicyTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.exp_dir = self.root / "experiments" / "sat-exp"
+        self.exp_dir.mkdir(parents=True)
+
+    def test_rejects_unsound_lrat_check_and_allows_comments_docstrings_and_cake_lpr(self) -> None:
+        bad_sh = self.exp_dir / "certify_bad.sh"
+        bad_sh.write_text(
+            "#!/bin/bash\n"
+            "# Replaces lrat-check and c VERIFIED\n"
+            '"$LRAT_CHECK" a.cnf a.lrat > out.log\n'
+            "grep -c '^c VERIFIED' out.log\n",
+            encoding="utf-8",
+        )
+        good_sh = self.exp_dir / "certify_good.sh"
+        good_sh.write_text(
+            "#!/bin/bash\n"
+            "# Replaced drat-trim lrat-check (c VERIFIED) with cake_lpr\n"
+            '"$CAKE_LPR" a.cnf a.lrat > out.log  # replaces lrat-check\n'
+            "grep -cx 's VERIFIED UNSAT' out.log\n",
+            encoding="utf-8",
+        )
+        bad_py = self.exp_dir / "certify_bad.py"
+        bad_py.write_text(
+            '"""Historical note: formerly called lrat-check and checked c VERIFIED."""\n'
+            "import subprocess\n"
+            "# comment mentioning lrat-check and LRAT_CHECK\n"
+            'proc = subprocess.run(["lrat-check", "a.cnf", "a.lrat"], text=True)\n'
+            'ok = "c VERIFIED" in proc.stdout\n',
+            encoding="utf-8",
+        )
+        good_py = self.exp_dir / "certify_good.py"
+        good_py.write_text(
+            '"""Uses cake_lpr instead of lrat-check."""\n'
+            "import subprocess\n"
+            'proc = subprocess.run(["cake_lpr", "a.cnf", "a.lrat"], text=True)\n'
+            'ok = "s VERIFIED UNSAT" in proc.stdout.splitlines()\n',
+            encoding="utf-8",
+        )
+        test_py = self.exp_dir / "test_lrat.py"
+        test_py.write_text('CMD = "lrat-check"\n', encoding="utf-8")
+        tool_py = self.root / "tools" / "helper.py"
+        tool_py.parent.mkdir()
+        tool_py.write_text('CMD = "lrat-check"\n', encoding="utf-8")
+
+        findings = cs.check_lrat_checker(
+            self.root, [bad_sh, good_sh, bad_py, good_py, test_py, tool_py]
+        )
+        observed = [(f.path, f.line) for f in findings]
+        self.assertEqual(
+            observed,
+            [
+                ("experiments/sat-exp/certify_bad.sh", 3),
+                ("experiments/sat-exp/certify_bad.sh", 4),
+                ("experiments/sat-exp/certify_bad.py", 4),
+                ("experiments/sat-exp/certify_bad.py", 5),
+            ],
+        )
+        self.assertTrue(all(f.check == "lrat_checker" and f.severity == "error" for f in findings))
+        self.assertIn("cake_lpr", findings[0].message)
+        self.assertIn("s VERIFIED UNSAT", findings[0].message)
+        self.assertIn("drat-trim#42", findings[0].message)
+
+
 class LeanStaticCheckTest(unittest.TestCase):
     def test_strips_nested_comments_strings_and_char_literals_preserving_lines(self) -> None:
         source = (

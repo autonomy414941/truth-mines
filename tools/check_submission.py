@@ -4,6 +4,7 @@
 Runs deterministic local checks over explicit targets or a git diff:
 - Privacy and public-repository leak scan (generic rules plus optional operator deny rules)
 - Experiment Python verifier AST check (blocks bare `assert` that `-O` would strip)
+- Unsound LRAT checker scan (blocks `drat-trim` `lrat-check` / `c VERIFIED` in experiment scripts)
 - Prior-work record completeness and Lean `@[open_question]` search-key checks
 - Lean static hygiene scan (broad imports, suppression directives, `sorry`, `native_decide`, `axiom`)
 - Optional execution of experiment verifiers under `python3 -E -B -O`
@@ -18,12 +19,14 @@ from __future__ import annotations
 import argparse
 import ast
 import dataclasses
+import io
 import ipaddress
 import json
 import os
 import re
 import subprocess
 import sys
+import tokenize
 from collections.abc import Collection, Sequence
 from pathlib import Path
 from typing import Literal
@@ -130,6 +133,7 @@ _SSH_CMD_IPV4_RE = re.compile(
 _BROAD_IMPORT_RE = re.compile(
     rf"^\s*(?:(?:public|private|meta)\s+)*import\s+({'|'.join(re.escape(name) for name in sorted(verify_lean.BROAD_IMPORTS))})(?:\s|$)"
 )
+_UNSOUND_LRAT_CHECK_RE = re.compile(r"(?:\blrat[-_]check\b|\bLRAT_CHECK\b|\bc VERIFIED\b)")
 _SORRY_RE = re.compile(r"(?<![A-Za-z0-9_'])sorry(?![A-Za-z0-9_'])")
 _NATIVE_DECIDE_RE = re.compile(r"(?<![A-Za-z0-9_'])native_decide(?![A-Za-z0-9_'])")
 _AXIOM_DECL_RE = re.compile(r"^\s*(?:(?:private|protected|noncomputable|unsafe)\s+)*axiom\b")
@@ -637,6 +641,111 @@ def check_verifier_asserts(root: Path, files: Sequence[Path]) -> list[Finding]:
     return findings
 
 
+def _strip_shell_comment(line: str) -> str:
+    """Return shell code portion before an unquoted `#` comment."""
+    in_single = False
+    in_double = False
+    escaped = False
+    for idx, ch in enumerate(line):
+        if escaped:
+            escaped = False
+            continue
+        if ch == "\\" and not in_single:
+            escaped = True
+            continue
+        if ch == "'" and not in_double:
+            in_single = not in_single
+            continue
+        if ch == '"' and not in_single:
+            in_double = not in_double
+            continue
+        if ch == "#" and not in_single and not in_double:
+            if idx == 0 or line[idx - 1].isspace() or line[idx - 1] in ";|&(":
+                return line[:idx]
+    return line
+
+
+def _python_docstring_positions(source: str, path: Path) -> set[tuple[int, int]]:
+    """Return `(lineno, col_offset)` starts of module/class/function docstrings."""
+    try:
+        tree = ast.parse(source, filename=str(path))
+    except SyntaxError:
+        return set()
+    positions: set[tuple[int, int]] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            if not node.body:
+                continue
+            first = node.body[0]
+            if (
+                isinstance(first, ast.Expr)
+                and isinstance(first.value, ast.Constant)
+                and isinstance(first.value.value, str)
+            ):
+                positions.add((first.value.lineno, first.value.col_offset))
+    return positions
+
+
+def _find_unsound_lrat_lines(path: Path) -> list[int]:
+    """Return sorted 1-based line numbers referencing unsound `drat-trim` `lrat-check` in code."""
+    text = path.read_text(encoding="utf-8")
+    hit_lines: set[int] = set()
+    if path.suffix == ".sh":
+        for lineno, raw_line in enumerate(text.splitlines(), start=1):
+            code = _strip_shell_comment(raw_line)
+            if _UNSOUND_LRAT_CHECK_RE.search(code):
+                hit_lines.add(lineno)
+        return sorted(hit_lines)
+
+    if path.suffix == ".py":
+        doc_positions = _python_docstring_positions(text, path)
+        try:
+            tokens = list(tokenize.generate_tokens(io.StringIO(text).readline))
+        except tokenize.TokenError:
+            return []
+        for tok in tokens:
+            if tok.type not in (tokenize.NAME, tokenize.STRING):
+                continue
+            if tok.type == tokenize.STRING and tok.start in doc_positions:
+                continue
+            if _UNSOUND_LRAT_CHECK_RE.search(tok.string):
+                hit_lines.add(tok.start[0])
+        return sorted(hit_lines)
+
+    return []
+
+
+def check_lrat_checker(root: Path, files: Sequence[Path]) -> list[Finding]:
+    """Reject unsound `drat-trim` `lrat-check` usage in experiment or paper scripts."""
+    findings: list[Finding] = []
+    for path in files:
+        if path.suffix not in {".py", ".sh"} or is_python_test_file(path) or not path.is_file():
+            continue
+        if not (_is_under_dir(root, path, "experiments") or _is_under_dir(root, path, "papers")):
+            continue
+        rel_posix = _rel_posix(root, path)
+        try:
+            hit_lines = _find_unsound_lrat_lines(path)
+        except (OSError, UnicodeDecodeError):
+            continue
+        for lineno in hit_lines:
+            findings.append(
+                Finding(
+                    check="lrat_checker",
+                    severity="error",
+                    path=rel_posix,
+                    line=lineno,
+                    message=(
+                        "Unsound `drat-trim` `lrat-check` or `c VERIFIED` usage detected "
+                        "(marijnheule/drat-trim#42: `lrat-check` can accept an unverified empty clause). "
+                        "Use formally verified `cake_lpr` (or an independent sound LRAT checker) and "
+                        "verify the exact `s VERIFIED UNSAT` stdout line rather than exit status alone."
+                    ),
+                )
+            )
+    return findings
+
+
 def _sanitize_root_prefix(root: Path, message: str) -> str:
     prefix = root.resolve().as_posix().rstrip("/") + "/"
     return message.replace(prefix, "")
@@ -1051,6 +1160,11 @@ def run_submission_checks(
             "verifier_asserts",
             True,
             lambda: check_verifier_asserts(resolved_root, resolved.files),
+        ),
+        (
+            "lrat_checker",
+            True,
+            lambda: check_lrat_checker(resolved_root, resolved.files),
         ),
         (
             "prior_work",
