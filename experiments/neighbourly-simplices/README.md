@@ -230,7 +230,7 @@ contact and Grassmann–Plücker conditions. It adds the Grassmann–Plücker
 relations in rounds. It solves, adds the relations that the model violates,
 and solves again, because all of them at once would be millions of clauses.
 For both codes the second round is unsatisfiable, and CaDiCaL refutes the
-clauses of that round again with an LRAT proof that `lrat-check` verifies.
+clauses of that round again with an LRAT proof that `cake_lpr` verifies.
 
 The obstruction is already in four words of $C_5$,
 [four-word-obstruction-code.txt](four-word-obstruction-code.txt): the leaves
@@ -283,11 +283,18 @@ experiment does not list.
 
 ## Certificates
 
-CaDiCaL writes an LRAT proof for each unsatisfiable cube, and `lrat-check`
-from the drat-trim repository checks it while CaDiCaL writes it. No proof file
-is stored: CaDiCaL is deterministic, so [certify.sh](certify.sh) regenerates
-and rechecks every proof in a few seconds. The runs used CaDiCaL 3.1.0
-(commit `e4d9bd93`), drat-trim commit `2e3b2dc0` and python-sat 1.9.dev25.
+CaDiCaL writes an LRAT proof for each unsatisfiable cube, and the formally
+verified CakeML proof checker `cake_lpr` (commit `033aad5`) verifies the proof
+file before removing it; every script checks for the exact stdout line
+`s VERIFIED UNSAT` (not merely exit status 0). No proof file is stored:
+CaDiCaL is deterministic, so [certify.sh](certify.sh) regenerates and rechecks
+every proof in a few seconds. The re-certification runs (2026-12-06) used
+CaDiCaL 3.1.0 (commit `e4d9bd93`), `cake_lpr` (commit `033aad5`), and
+python-sat, verifying all 78 unsatisfiable formulas (9 cubes in `certify.sh`,
+66 based-family chirotope formulas in `certify_based.sh`, and 3 family
+chirotope formulas in `certify_families.sh`). This replaces the initial
+`drat-trim` `lrat-check` (commit `2e3b2dc0`) runs after `drat-trim` issue #42
+showed that `lrat-check` can accept an unverified empty clause.
 
 The LRAT check covers the solver step only. The claims also rest on the
 reductions above and on the encoding in `largest_column_cubes.py`.
@@ -315,18 +322,18 @@ encoding in `based_family_chirotope.py`.
 ```sh
 python3 tree_code.py 5 | python3 check_code.py 5 -
 python3 cube_bounds.py 4 11 5
-CADICAL=/path/to/cadical LRAT_CHECK=/path/to/lrat-check ./certify.sh
+CADICAL=/path/to/cadical CAKE_LPR=/path/to/cake_lpr ./certify.sh
 python3 classify_largest.py 4 10 5
 python3 paper_chirotope_check.py
-CADICAL=/path/to/cadical LRAT_CHECK=/path/to/lrat-check ./certify_based.sh
+CADICAL=/path/to/cadical CAKE_LPR=/path/to/cake_lpr ./certify_based.sh
 python3 paper_family_chirotope_check.py
-CADICAL=/path/to/cadical LRAT_CHECK=/path/to/lrat-check ./certify_families.sh
+CADICAL=/path/to/cadical CAKE_LPR=/path/to/cake_lpr ./certify_families.sh
 python3 classify_largest.py 4 11 6 --triangles > k4-11.out
 python3 rainbow_transversals.py 4 k4-11.out
 ```
 
 `certify.sh`, `certify_based.sh` and `certify_families.sh` need python-sat,
-CaDiCaL with LRAT output and `lrat-check`. `classify_largest.py` also needs
+CaDiCaL with LRAT output and `cake_lpr`. `classify_largest.py` also needs
 pynauty, and the family scripts need numpy.
 
 [gkp]: https://arxiv.org/abs/2611.35194
