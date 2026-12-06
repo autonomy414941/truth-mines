@@ -4982,6 +4982,28 @@
         ],
         "outgoing_implications": []
       },
+      "margulis-measure-classification:cartan-cusp-flag-balance": {
+        "checked_results": [
+          {
+            "case": "margulis-measure-classification:cartan-cusp-flag-balance",
+            "check": "review: audited stationary-minor null-Lagrangian mollification and bounded-Borel pushforward (4), Plucker flow integral (5) with projection nesting threshold 1/4 and segment transport T=R/(8||b||_inf), orbitwise log-minima derivative (6)-(7), d=3 pair+parity system (2), all-d characteristic polynomial determinants det(I +/- P_sigma^{-1} P_Pi|_H), irreducibility and root scales of X(X-1)(X-M)(X-2M)-1, and independently verified all 24 exact probabilities 7/192, 8/192, 9/192 from the 5-line (a+1,b,c) box reduction; verified 5/5 source URLs HTTP 200; replayed verify.py, independent.py, and independent_quartic.py under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "margulis-measure-classification:cartan-cusp-flag-balance:weyl-exterior-balance-3d-uniformity-and-4d-quartic-orbit",
+            "locator": "README.md, Theorems 1-3 and Corollary (quantitative flag alignment and exterior-power vanishing on all positive exterior powers of the Weyl reflection representation; universal 1/6 flag equidistribution in d=3; radially resolved O_d(1/R) parity total-variation balance Theorem 2; translated d-cycle mass 1/d and atom bound <= 2^{1-d} Corollary; explicit d=4 compact diagonal orbit family from X(X-1)(X-M)(X-2M)-1 realizing nonuniform limiting flag probabilities 7/192, 8/192, 9/192 across 192 simplices Theorem 3)",
+            "quote": "Consider a random unimodular lattice whose law is invariant under all positive determinant-one diagonal matrices. In dimension three, if its three successive minima separate in probability along a sequence of such laws, its shortest line and shortest plane converge jointly in distribution to the **uniform law on the six coordinate flags**. Even a sequence of single compact diagonal orbits has to satisfy this conclusion.\n\nIn dimension four we construct a sequence of single compact diagonal orbits for which the corresponding law is **nonuniform**. The 24 individual probabilities are 7/192, 8/192, and 9/192, each occurring eight times.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/e77a9ed4f6094c260c091e438237085db3b20063/experiments/cartan-cusp-flag-balance/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "mckay-conjecture": {
         "checked_results": [],
         "flaws": [],
@@ -7920,7 +7942,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T13:07:09Z",
+  "generated_at": "2026-12-06T13:23:52Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -12773,7 +12795,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 354,
+      "truth_mines": 355,
       "wikipedia": 375
     },
     "own_mentions": 1506,
