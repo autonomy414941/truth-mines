@@ -3,6 +3,7 @@ import datetime
 from io import BytesIO
 import json
 import subprocess
+import time
 import urllib.parse
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -2144,6 +2145,199 @@ class GitHubRepoDriftFeedTests(unittest.TestCase):
         self.assertTrue(res.complete)
         self.assertEqual(len(seen_queries), len(venues.DEFAULT_GITHUB_REPO_DRIFT_QUERIES) * 2)
         self.assertLessEqual(len(seen_queries), 6)
+
+
+class LiveMinersDriftFeedTests(unittest.TestCase):
+    def test_parse_isitsolved_status_md_keeps_active_statuses_and_skips_open_and_partial(self):
+        status_md = (
+            "# Is it solved? · status\n\n"
+            "| Problem | Solved? | Status | Checked |\n"
+            "|---|---|---|---|\n"
+            "| [VP versus VNP (Valiant's conjecture)](https://isitsolved.com/vp-vs-vnp) | CLAIMED | claimed | 2026-12-02 |\n"
+            "| [The Jacobian conjecture](/jacobian-conjecture) | YES | disproved | 2026-11-24 |\n"
+            "| [Goldbach's conjecture](https://isitsolved.com/goldbach) | NO | open | 2026-12-01 |\n"
+            "| [Yang–Mills existence and mass gap](https://isitsolved.com/yang-mills) | NO | partial | 2026-11-24 |\n"
+            "| [The abc conjecture](https://isitsolved.com/abc) | DISPUTED | disputed | 2026-11-25 |\n"
+        )
+        entries = venues.parse_isitsolved_status_md(status_md)
+        self.assertEqual(
+            [(e["source"], e["url"], e["date"]) for e in entries],
+            [
+                ("isitsolved.com", "https://isitsolved.com/vp-vs-vnp", "2026-12-02"),
+                ("isitsolved.com", "https://isitsolved.com/jacobian-conjecture", "2026-11-24"),
+                ("isitsolved.com", "https://isitsolved.com/abc", "2026-11-25"),
+            ],
+        )
+        self.assertIn("claimed", entries[0]["title"])
+        self.assertIn("VP versus VNP", entries[0]["title"])
+
+    def test_parse_live_miner_index_handles_tables_html_paragraphs_dates_and_excludes_self(self):
+        self.assertEqual(
+            venues.parse_live_miner_index("# Self\n- Some proof\n", "tomato414941/truth-mines"),
+            [],
+        )
+        md = (
+            "# Demo Miner\n\n"
+            "| # | Target | Conjecture | Verdict |\n"
+            "|---|---|---|---|\n"
+            "| 1 | [`ferrero-conj`](targets/ferrero/COUNTEREXAMPLE.md) | Ferrero–Hall Conjecture 1.8 (2026-12-01) | **False** (`Lean 4`) |\n\n"
+            '<table><tr><td><a href="solves/stanley/paper.pdf"><img src="assets/c.png"></a><br>'
+            "<strong>Regular Stanley sequence</strong><br>Proof</td></tr></table>\n\n"
+            "This repo holds [`von_neumann`](von_neumann): Solutions on von\n"
+            "Neumann Poker with [elan](https://github.com/leanprover/elan).\n\n"
+            "Install [elan](https://github.com/leanprover/elan) for Lean proofs.\n"
+        )
+        entries = venues.parse_live_miner_index(md, "alice/demo-miner", "README.md")
+        by_url = {e["url"]: e for e in entries}
+        self.assertIn("https://github.com/alice/demo-miner/blob/main/targets/ferrero/COUNTEREXAMPLE.md", by_url)
+        self.assertEqual(
+            by_url["https://github.com/alice/demo-miner/blob/main/targets/ferrero/COUNTEREXAMPLE.md"]["date"],
+            "2026-12-01",
+        )
+        self.assertIn("https://github.com/alice/demo-miner/blob/main/solves/stanley/paper.pdf", by_url)
+        self.assertEqual(
+            by_url["https://github.com/alice/demo-miner/blob/main/solves/stanley/paper.pdf"]["title"],
+            "alice/demo-miner: Regular Stanley sequence",
+        )
+        self.assertIn("https://github.com/alice/demo-miner/tree/main/von_neumann", by_url)
+        self.assertIn(
+            "von Neumann Poker",
+            by_url["https://github.com/alice/demo-miner/tree/main/von_neumann"]["text"],
+        )
+        self.assertFalse(any("leanprover/elan" in e["url"] for e in entries))
+
+    def test_live_miners_drift_feed_fetches_once_matches_strictly_and_caches_2h(self):
+        empty = venues.fetch_live_miners_drift_feed(
+            [],
+            http_get=lambda *_args: (_ for _ in ()).throw(AssertionError("empty queries must not hit network")),
+        )
+        self.assertEqual(empty.status, "ok")
+        self.assertTrue(empty.complete)
+        self.assertEqual(empty.items, [])
+
+        calls: list[str] = []
+        status_body = (
+            "| Problem | Solved? | Status | Checked |\n"
+            "|---|---|---|---|\n"
+            "| [VP versus VNP (Valiant's conjecture)](https://isitsolved.com/vp-vs-vnp) | CLAIMED | claimed | 2026-12-02 |\n"
+            "| [Goldbach's conjecture](https://isitsolved.com/goldbach) | NO | open | 2026-12-01 |\n"
+        )
+        miner_a_body = (
+            "| # | Target | Conjecture |\n"
+            "|---|---|---|\n"
+            "| 1 | [`ferrero`](targets/ferrero/COUNTEREXAMPLE.md) | Ferrero–Hall Conjecture 1.8 (2026-12-03) |\n"
+            "| 2 | [`row-a`](targets/a/PROOF.md) | Alpha property |\n"
+            "| 3 | [`row-b`](targets/b/PROOF.md) | Beta property |\n"
+        )
+        miner_b_body = (
+            "| Family | Subject |\n"
+            "|---|---|\n"
+            "| 287 | [Isomorphism of free group factors](reasoning_traces/free-group-factor-isomorphism.pdf) |\n"
+        )
+
+        def fake_http(url, _headers, _timeout):
+            calls.append(url)
+            if url == venues.ISITSOLVED_STATUS_URL:
+                return venues.HttpResponse(200, status_body)
+            if "alice/miner-a/main/README.md" in url:
+                return venues.HttpResponse(200, miner_a_body)
+            if "bob/miner-b/main/README.md" in url:
+                return venues.HttpResponse(200, miner_b_body)
+            return venues.HttpResponse(404, "")
+
+        watched = (("alice/miner-a", "README.md"), ("bob/miner-b", "README.md"))
+        queries = [
+            ("vp-vs-vnp", '"VP versus VNP"'),
+            ("vp-vs-vnp", '"Valiant\'s conjecture"'),
+            ("goldbach", '"Goldbach\'s conjecture"'),
+            ("ferrero", '"Ferrero-Hall"'),
+            ("free-group", '"free group factors" isomorphism'),
+            ("cross-row-nope", '"Alpha" "Beta"'),
+        ]
+
+        with TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            first = venues.fetch_live_miners_drift_feed(
+                queries,
+                http_get=fake_http,
+                cache_dir=cache,
+                watched_repos=watched,
+            )
+            self.assertEqual(first.status, "ok")
+            self.assertEqual(first.backend, "live_miners")
+            self.assertTrue(first.complete)
+            self.assertEqual(len(calls), 3)
+            by_pid = {item["problem_id"]: item for item in first.items}
+            self.assertEqual(set(by_pid), {"vp-vs-vnp", "ferrero", "free-group"})
+            self.assertEqual(sum(1 for item in first.items if item["problem_id"] == "vp-vs-vnp"), 1)
+            self.assertEqual(by_pid["vp-vs-vnp"]["date"], "2026-12-02")
+            self.assertEqual(by_pid["ferrero"]["date"], "2026-12-03")
+            self.assertEqual(by_pid["free-group"]["date"], first.fetched_at[:10])
+            self.assertEqual(
+                by_pid["free-group"]["url"],
+                "https://github.com/bob/miner-b/blob/main/reasoning_traces/free-group-factor-isomorphism.pdf",
+            )
+
+            cached = venues.fetch_live_miners_drift_feed(
+                [("free-group-2", '"free group factors"')],
+                http_get=lambda *_args: (_ for _ in ()).throw(AssertionError("cache should satisfy lookup")),
+                cache_dir=cache,
+                watched_repos=watched,
+            )
+            self.assertEqual(cached.status, "ok")
+            self.assertTrue(cached.complete)
+            self.assertEqual(cached.fetched_at, first.fetched_at)
+            self.assertEqual([item["problem_id"] for item in cached.items], ["free-group-2"])
+
+            for cache_file in (cache / "live_miners_drift").glob("*.json"):
+                obj = json.loads(cache_file.read_text(encoding="utf-8"))
+                obj["fetched_at"] = time.time() - venues.CACHE_TTL_2H - 30
+                cache_file.write_text(json.dumps(obj), encoding="utf-8")
+            calls.clear()
+            refetched = venues.fetch_live_miners_drift_feed(
+                [("ferrero", '"Ferrero-Hall"')],
+                http_get=fake_http,
+                cache_dir=cache,
+                watched_repos=watched,
+            )
+            self.assertEqual(refetched.status, "ok")
+            self.assertEqual(len(calls), 3)
+
+    def test_live_miners_drift_feed_preserves_healthy_hits_on_partial_failure_without_caching(self):
+        status_body = (
+            "| Problem | Solved? | Status | Checked |\n"
+            "|---|---|---|---|\n"
+            "| [VP versus VNP](https://isitsolved.com/vp-vs-vnp) | CLAIMED | claimed | 2026-12-02 |\n"
+        )
+
+        for label, bad_status, expected_status in (
+            ("http_404", 404, "error"),
+            ("http_429", 429, "rate_limited"),
+        ):
+            with self.subTest(case=label):
+                def flaky_http(url, _headers, _timeout):
+                    if url == venues.ISITSOLVED_STATUS_URL:
+                        return venues.HttpResponse(200, status_body)
+                    if "alice/down/main/README.md" in url:
+                        return venues.HttpResponse(bad_status, "unavailable")
+                    return venues.HttpResponse(
+                        200,
+                        "| 1 | [`ok`](targets/ok/PROOF.md) | Surviving Proof Conjecture (2026-12-04) |\n",
+                    )
+
+                with TemporaryDirectory() as tmp:
+                    cache = Path(tmp)
+                    res = venues.fetch_live_miners_drift_feed(
+                        [("vp", '"VP versus VNP"'), ("surviving", '"Surviving Proof Conjecture"')],
+                        http_get=flaky_http,
+                        cache_dir=cache,
+                        watched_repos=(("alice/down", "README.md"), ("bob/up", "README.md")),
+                    )
+                    self.assertEqual(res.status, expected_status)
+                    self.assertFalse(res.complete)
+                    self.assertIn(str(bad_status), res.error)
+                    self.assertEqual({item["problem_id"] for item in res.items}, {"vp", "surviving"})
+                    self.assertEqual(list(cache.rglob("*.json")), [])
 
 
 if __name__ == "__main__":

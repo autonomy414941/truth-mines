@@ -27,6 +27,7 @@ from venues import (
     fetch_github_repo_drift_feed as _venues_fetch_github_repo_drift_feed,
     fetch_hexagon_drift as _venues_fetch_hexagon_drift,
     fetch_hexagon_drift_feed as _venues_fetch_hexagon_drift_feed,
+    fetch_live_miners_drift_feed as _venues_fetch_live_miners_drift_feed,
     fetch_openalex_or_crossref_drift as _venues_fetch_openalex_or_crossref_drift,
     fetch_palomar_drift as _venues_fetch_palomar_drift,
     fetch_zenodo_drift as _venues_fetch_zenodo_drift,
@@ -1148,6 +1149,7 @@ def check_curated_drift(
     palomar_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
     fc_prs_fetcher: Callable[[], Sequence[Mapping[str, object]] | VenueFetchResult] | None = None,
     github_repo_feed_fetcher: Callable[[Sequence[tuple[str, str]]], VenueFetchResult] | None = None,
+    live_miners_feed_fetcher: Callable[[Sequence[tuple[str, str]]], VenueFetchResult] | None = None,
     venue_health_out: dict[str, dict[str, str]] | None = None,
     sleep: Callable[[float], None] | None = None,
     arxiv_pause: float = ARXIV_REQUEST_PAUSE,
@@ -1167,7 +1169,7 @@ def check_curated_drift(
         f is not None
         for f in (
             openalex_fetcher, arxiv_fetcher, zenodo_fetcher, hexagon_fetcher, hexagon_feed_fetcher,
-            palomar_fetcher, fc_prs_fetcher, github_repo_feed_fetcher,
+            palomar_fetcher, fc_prs_fetcher, github_repo_feed_fetcher, live_miners_feed_fetcher,
         )
     )
     if any_custom:
@@ -1439,6 +1441,14 @@ def check_curated_drift(
                     "github_search",
                     "GitHub repo drift feed error",
                     github_repo_feed_fetcher or _venues_fetch_github_repo_drift_feed,
+                    feed_queries,
+                )
+            if not any_custom or live_miners_feed_fetcher is not None:
+                _run_feed_venue(
+                    "drift_live_miners",
+                    "live_miners",
+                    "Live miners drift feed error",
+                    live_miners_feed_fetcher or _venues_fetch_live_miners_drift_feed,
                     feed_queries,
                 )
 

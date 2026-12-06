@@ -12,6 +12,7 @@ import html
 from html.parser import HTMLParser
 import json
 import os
+import posixpath
 import re
 import subprocess
 import time
@@ -93,8 +94,18 @@ USER_AGENT = "truth-mines-frontier-map/2.0"
 TRUTH_MINES_ZENODO_CONCEPT_ID = "24754230"
 TRUTH_MINES_REPO_SLUG = "tomato414941/truth-mines"
 DEFAULT_VENUE_CACHE_DIR = Path.home() / ".cache" / "truth-mines" / "frontier-map-venues"
+CACHE_TTL_2H = 2 * 60 * 60
 CACHE_TTL_24H = 24 * 60 * 60
 CACHE_TTL_7D = 7 * 24 * 60 * 60
+
+ISITSOLVED_STATUS_URL = "https://isitsolved.com/status.md"
+WATCHED_MINER_REPOS: tuple[tuple[str, str], ...] = (
+    ("kolinhuang0427/open-math-results", "README.md"),
+    ("kolinhuang0427/open-conjectures", "README.md"),
+    ("LuminaBench/solved-conjectures", "README.md"),
+    ("openai/math", "README.md"),
+    ("jaakkokulhia/game-theory-pack", "README.md"),
+)
 
 ARXIV_OAI_URL = "https://export.arxiv.org/oai2"
 ARXIV_API_URL = "https://export.arxiv.org/api/query"
@@ -3007,6 +3018,436 @@ def fetch_github_repo_drift_feed(
     return VenueFetchResult(
         status="ok",
         backend="github_search",
+        items=matched,
+        error="",
+        fetched_at=fetched_at,
+        complete=True,
+    )
+
+
+_ISITSOLVED_BASE_URL = "https://isitsolved.com"
+_ISITSOLVED_ACTIVE_STATUSES = frozenset({"verified", "proved", "disproved", "claimed", "disputed"})
+_ISITSOLVED_ACTIVE_SOLVED = frozenset({"YES", "CLAIMED", "DISPUTED"})
+_MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+_MD_IMAGE_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+_HTML_ANCHOR_HREF_RE = re.compile(r"<a\b[^>]*\bhref=[\"']([^\"']+)[\"']", re.I)
+_HTML_STRONG_RE = re.compile(r"<strong\b[^>]*>(.*?)</strong>", re.I | re.S)
+_HTML_TAG_RE = re.compile(r"<[^>]+>")
+_HTML_TD_BLOCK_RE = re.compile(r"<td\b[^>]*>.*?</td>", re.I | re.S)
+_MD_TABLE_SEP_RE = re.compile(r"^\|?(?:\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?$")
+_MD_LIST_ITEM_RE = re.compile(r"^\s*(?:[-*+]|\d+\.)\s+")
+_INLINE_ISO_DATE_RE = re.compile(r"\b(20\d{2}-\d{2}-\d{2})\b")
+_MINER_ASSET_EXTENSIONS = (".png", ".svg", ".jpg", ".jpeg", ".gif", ".webp", ".ico")
+
+
+def _clean_miner_markdown(raw: str) -> str:
+    text = _MD_IMAGE_RE.sub(" ", raw)
+    text = _HTML_TAG_RE.sub(" ", text)
+    text = html.unescape(text)
+    text = _MD_LINK_RE.sub(r"\1", text)
+    text = re.sub(r"^\s*#+\s*", "", text)
+    text = _MD_LIST_ITEM_RE.sub("", text)
+    text = text.replace("**", "").replace("__", "").replace("`", "")
+    text = re.sub(r"(?<!\w)\*|\*(?!\w)", "", text)
+    text = text.strip().strip("|")
+    return _clean_text(text)
+
+
+def _split_miner_markdown_entries(markdown_text: str) -> list[str]:
+    lines = str(markdown_text or "").splitlines()
+    blocks: list[str] = []
+    para_buf: list[str] = []
+    list_buf: list[str] = []
+    td_buf: list[str] | None = None
+    in_fence = False
+    fence_marker = ""
+
+    def flush() -> None:
+        if para_buf:
+            blocks.append(" ".join(para_buf))
+            para_buf.clear()
+        if list_buf:
+            blocks.append(" ".join(list_buf))
+            list_buf.clear()
+
+    idx = 0
+    total = len(lines)
+    while idx < total:
+        line = lines[idx]
+        stripped = line.strip()
+
+        if in_fence:
+            if stripped.startswith(fence_marker):
+                in_fence = False
+                fence_marker = ""
+            idx += 1
+            continue
+
+        if stripped.startswith(("```", "~~~")):
+            flush()
+            in_fence = True
+            fence_marker = stripped[:3]
+            idx += 1
+            continue
+
+        if td_buf is not None:
+            td_buf.append(line)
+            if "</td>" in stripped.lower():
+                blocks.append("\n".join(td_buf))
+                td_buf = None
+            idx += 1
+            continue
+
+        lower_stripped = stripped.lower()
+        if "<td" in lower_stripped:
+            flush()
+            matches = _HTML_TD_BLOCK_RE.findall(line)
+            if matches:
+                blocks.extend(matches)
+            else:
+                td_buf = [line]
+            idx += 1
+            continue
+
+        if re.fullmatch(r"</?(?:table|thead|tbody|tr|th|p|div|picture|br)\b[^>]*>", lower_stripped):
+            flush()
+            idx += 1
+            continue
+
+        if not stripped:
+            flush()
+            idx += 1
+            continue
+
+        if stripped.startswith("|"):
+            flush()
+            if _MD_TABLE_SEP_RE.match(stripped):
+                idx += 1
+                continue
+            if idx + 1 < total and _MD_TABLE_SEP_RE.match(lines[idx + 1].strip()):
+                idx += 2
+                continue
+            blocks.append(stripped)
+            idx += 1
+            continue
+
+        if stripped.startswith("#"):
+            flush()
+            blocks.append(stripped)
+            idx += 1
+            continue
+
+        if _MD_LIST_ITEM_RE.match(line):
+            flush()
+            list_buf.append(stripped)
+            idx += 1
+            continue
+
+        if list_buf:
+            list_buf.append(stripped)
+        else:
+            para_buf.append(stripped)
+        idx += 1
+
+    flush()
+    if td_buf:
+        blocks.append("\n".join(td_buf))
+    return blocks
+
+
+def _resolve_miner_repo_url(raw_entry: str, repo: str, index_path: str) -> str:
+    clean_index = index_path.lstrip("/")
+    fallback = f"https://github.com/{repo}/blob/main/{urllib.parse.quote(clean_index, safe='/._-~')}"
+    candidates: list[tuple[int, str]] = []
+    for match in _MD_LINK_RE.finditer(raw_entry):
+        candidates.append((match.start(), match.group(2).strip()))
+    for match in _HTML_ANCHOR_HREF_RE.finditer(raw_entry):
+        candidates.append((match.start(), html.unescape(match.group(1)).strip()))
+    candidates.sort(key=lambda pair: pair[0])
+
+    own_prefix = f"https://github.com/{repo.lower()}/"
+    base_dir = posixpath.dirname(clean_index)
+    for _, href in candidates:
+        if not href or href.startswith(("#", "mailto:", "javascript:")):
+            continue
+        clean_href = href.split("#", 1)[0].split("?", 1)[0].lower()
+        if clean_href.endswith(_MINER_ASSET_EXTENSIONS):
+            continue
+        if href.startswith(("http://", "https://")):
+            if href.lower().startswith(own_prefix):
+                return href
+            continue
+        suffix = ""
+        path_part = href
+        for sep in ("#", "?"):
+            if sep in path_part:
+                pos = path_part.index(sep)
+                suffix = path_part[pos:] + suffix
+                path_part = path_part[:pos]
+        path_part = path_part.strip()
+        if not path_part:
+            continue
+        joined = posixpath.normpath(posixpath.join(base_dir, path_part) if base_dir else path_part).lstrip("/")
+        if not joined or joined == "." or joined.startswith(".."):
+            continue
+        kind = "blob" if "." in posixpath.basename(joined) else "tree"
+        return f"https://github.com/{repo}/{kind}/main/{urllib.parse.quote(joined, safe='/._-~')}{suffix}"
+    return fallback
+
+
+def _extract_miner_entry_title(raw_entry: str, clean_text: str) -> str:
+    strong = _HTML_STRONG_RE.search(raw_entry)
+    if strong:
+        strong_clean = _clean_miner_markdown(strong.group(1))
+        if strong_clean:
+            return strong_clean[:140]
+
+    stripped = raw_entry.lstrip()
+    if stripped.startswith("|"):
+        raw_cells = [cell.strip() for cell in stripped.strip("|").split("|")]
+        cells: list[str] = []
+        for raw_cell in raw_cells:
+            cleaned_cell = _clean_miner_markdown(raw_cell)
+            if not cleaned_cell or cleaned_cell in ("—", "-", "–"):
+                continue
+            if not cells and re.fullmatch(r"\d+", cleaned_cell):
+                continue
+            cells.append(cleaned_cell)
+        if len(cells) >= 2 and " " not in cells[0] and len(cells[0]) <= 60:
+            return f"{cells[0]}: {cells[1]}"[:140]
+        if cells:
+            return cells[0][:140]
+    return clean_text[:140]
+
+
+def parse_isitsolved_status_md(markdown_text: str) -> list[dict[str, str]]:
+    """Parse isitsolved.com/status.md registry rows that carry active solved/claimed/disputed status."""
+    entries: list[dict[str, str]] = []
+    seen_urls: set[str] = set()
+    for raw_line in str(markdown_text or "").splitlines():
+        line = raw_line.strip()
+        if not line.startswith("|") or _MD_TABLE_SEP_RE.match(line):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) < 4:
+            continue
+        link_match = _MD_LINK_RE.search(cells[0])
+        if not link_match:
+            continue
+        problem_title = _clean_miner_markdown(link_match.group(1))
+        href = link_match.group(2).strip()
+        if href.startswith("/"):
+            href = f"{_ISITSOLVED_BASE_URL}{href}"
+        if not problem_title or not href.startswith(("http://", "https://")) or href in seen_urls:
+            continue
+        solved_val = _clean_text(cells[1]).upper()
+        status_val = _clean_text(cells[2]).lower()
+        if status_val not in _ISITSOLVED_ACTIVE_STATUSES and solved_val not in _ISITSOLVED_ACTIVE_SOLVED:
+            continue
+        checked_date = _valid_iso_date_prefix(cells[3])
+        status_label = status_val or solved_val.lower()
+        seen_urls.add(href)
+        entries.append(
+            {
+                "source": "isitsolved.com",
+                "title": f"isitsolved ({status_label}): {problem_title}",
+                "url": href,
+                "date": checked_date,
+                "text": f"{problem_title} {status_label}",
+            }
+        )
+    return entries
+
+
+def parse_live_miner_index(
+    markdown_text: str,
+    repo: str,
+    index_path: str = "README.md",
+) -> list[dict[str, str]]:
+    """Parse a watched live-miner repository markdown index into structured drift candidate entries."""
+    clean_repo = _clean_text(repo)
+    clean_path = _clean_text(index_path).lstrip("/") or "README.md"
+    if not clean_repo or _is_self_github_repo(clean_repo):
+        return []
+    entries: list[dict[str, str]] = []
+    for raw_block in _split_miner_markdown_entries(markdown_text):
+        clean_text = _clean_miner_markdown(raw_block)
+        if not clean_text:
+            continue
+        url = _resolve_miner_repo_url(raw_block, clean_repo, clean_path)
+        entry_title = _extract_miner_entry_title(raw_block, clean_text)
+        date_match = _INLINE_ISO_DATE_RE.search(clean_text)
+        explicit_date = _valid_iso_date_prefix(date_match.group(1)) if date_match else ""
+        entries.append(
+            {
+                "source": clean_repo,
+                "title": f"{clean_repo}: {entry_title}",
+                "url": url,
+                "date": explicit_date,
+                "text": clean_text,
+            }
+        )
+    return entries
+
+
+def _match_live_miner_entries_to_queries(
+    entries: Sequence[Mapping[str, Any]],
+    queries: Sequence[tuple[str, str]],
+    *,
+    checked_at: str,
+) -> list[dict[str, Any]]:
+    compiled = [(problem_id, _compile_local_query(query)) for problem_id, query in dict.fromkeys(queries) if query]
+    if not compiled or not entries:
+        return []
+    fallback_date = _valid_iso_date_prefix(checked_at)
+    items: list[dict[str, Any]] = []
+    seen_pairs: set[tuple[str, str, str]] = set()
+    for entry in entries:
+        if not isinstance(entry, Mapping):
+            continue
+        url = _clean_text(entry.get("url"))
+        title = _clean_text(entry.get("title")) or url
+        text = _clean_text(entry.get("text"))
+        if not url or not text:
+            continue
+        folded_text = _fold_title_text(text)
+        entry_date = _valid_iso_date_prefix(entry.get("date")) or fallback_date
+        for problem_id in dict.fromkeys(pid for pid, query in compiled if query.matches_text(folded_text)):
+            dedupe = (problem_id, url, title)
+            if dedupe in seen_pairs:
+                continue
+            seen_pairs.add(dedupe)
+            items.append(
+                {
+                    "problem_id": problem_id,
+                    "venue": "live_miners",
+                    "title": title,
+                    "url": url,
+                    "date": entry_date,
+                    "checked_at": checked_at,
+                }
+            )
+    return items
+
+
+def fetch_live_miners_drift_feed(
+    queries: Sequence[tuple[str, str]],
+    *,
+    http_get: HttpCallable | None = None,
+    cache_dir: Path | None | object = _DEFAULT_CACHE,
+    watched_repos: Sequence[tuple[str, str]] = WATCHED_MINER_REPOS,
+    status_url: str = ISITSOLVED_STATUS_URL,
+    timeout: int = 20,
+) -> VenueFetchResult:
+    """Fetch watched live-miner indexes and isitsolved.com/status.md once (2h cache) and match watch queries locally."""
+    deduped_queries = tuple((pid, q) for pid, q in dict.fromkeys(queries) if _clean_text(pid) and _clean_text(q))
+    if not deduped_queries:
+        return VenueFetchResult(status="ok", backend="live_miners", items=[], error="", complete=True)
+
+    active_repos = tuple(
+        dict.fromkeys(
+            (_clean_text(repo), _clean_text(path).lstrip("/"))
+            for repo, path in watched_repos
+            if _clean_text(repo) and _clean_text(path) and not _is_self_github_repo(_clean_text(repo))
+        )
+    )
+    clean_status_url = _clean_text(status_url)
+    if not active_repos and not clean_status_url:
+        return VenueFetchResult(
+            status="ok",
+            backend="live_miners",
+            items=[],
+            error="",
+            fetched_at=_utc_now_iso(),
+            complete=True,
+        )
+
+    resolved_cache = _resolve_cache_dir(cache_dir, http_get)
+    cache_key = (
+        f"live_miners:{clean_status_url}|"
+        f"{'|'.join(f'{repo}/{path}' for repo, path in active_repos)}"
+    )
+    cached = read_venue_cache(resolved_cache, "live_miners_drift", cache_key, CACHE_TTL_2H)
+    if isinstance(cached, dict):
+        cached_entries = cached.get("entries")
+        if isinstance(cached_entries, list) and cached_entries and bool(cached.get("complete", True)):
+            fetched_at = str(cached.get("_fetched_at") or "")
+            matched = _match_live_miner_entries_to_queries(cached_entries, deduped_queries, checked_at=fetched_at)
+            return VenueFetchResult(
+                status=cached.get("status", "ok"),
+                backend=str(cached.get("backend") or "live_miners"),
+                items=matched,
+                error=str(cached.get("error") or ""),
+                fetched_at=fetched_at,
+                complete=True,
+            )
+
+    headers = {"User-Agent": USER_AGENT}
+    entries: list[dict[str, str]] = []
+    errors: list[str] = []
+    any_rate_limited = False
+    fetched_at = ""
+
+    if clean_status_url:
+        try:
+            resp = _call_http(http_get, clean_status_url, headers, timeout)
+        except Exception as exc:
+            errors.append(f"isitsolved status error: {exc}")
+        else:
+            if resp.status == 200:
+                fetched_at = fetched_at or _utc_now_iso()
+                entries.extend(parse_isitsolved_status_md(resp.body))
+            else:
+                if resp.status == 429:
+                    any_rate_limited = True
+                errors.append(f"isitsolved status HTTP {resp.status}")
+
+    for repo, index_path in active_repos:
+        raw_url = f"https://raw.githubusercontent.com/{repo}/main/{urllib.parse.quote(index_path, safe='/._-~')}"
+        try:
+            resp = _call_http(http_get, raw_url, headers, timeout)
+        except Exception as exc:
+            errors.append(f"{repo}/{index_path} error: {exc}")
+            continue
+        if resp.status != 200:
+            if resp.status == 429:
+                any_rate_limited = True
+            errors.append(f"{repo}/{index_path} HTTP {resp.status}")
+            continue
+        fetched_at = fetched_at or _utc_now_iso()
+        entries.extend(parse_live_miner_index(resp.body, repo, index_path))
+
+    if errors:
+        matched_so_far = _match_live_miner_entries_to_queries(entries, deduped_queries, checked_at=fetched_at)
+        status: VenueStatus = "rate_limited" if any_rate_limited else "error"
+        return VenueFetchResult(
+            status=status,
+            backend="live_miners",
+            items=matched_so_far,
+            error="; ".join(errors),
+            fetched_at=fetched_at,
+            complete=False,
+        )
+
+    fetched_at = fetched_at or _utc_now_iso()
+    if entries:
+        write_venue_cache(
+            resolved_cache,
+            "live_miners_drift",
+            cache_key,
+            {
+                "status": "ok",
+                "backend": "live_miners",
+                "entries": entries,
+                "error": "",
+                "complete": True,
+                "_fetched_at": fetched_at,
+            },
+        )
+    matched = _match_live_miner_entries_to_queries(entries, deduped_queries, checked_at=fetched_at)
+    return VenueFetchResult(
+        status="ok",
+        backend="live_miners",
         items=matched,
         error="",
         fetched_at=fetched_at,

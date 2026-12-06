@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check external registries, code search, and literature APIs for prior work on a mathematical problem.
 
-Queries eight public external surfaces (ten venues) before committing serious effort to a conjecture:
+Queries ten public external surfaces (twelve venues) before committing serious effort to a conjecture:
 1. Upstream repository PRs, issues, and external proof/paper links in their comments
    (default: google-deepmind/formal-conjectures).
 2. GitHub-wide repository, code, and issue/PR search across declarations, terms, and constants.
@@ -11,6 +11,8 @@ Queries eight public external surfaces (ten venues) before committing serious ef
 6. OpenAlex Works API (api.openalex.org) for published non-arXiv mathematics literature.
 7. Hexagon Math API (hexagonmath.org/api/v1/works) for AI-assisted and open-math preprints.
 8. Zenodo API (zenodo.org/api/records, with DataCite 10.5281 DOI registry fallback on HTTP 403/429).
+9. Is It Solved? search API (isitsolved.com/api/search) for real-time claims and status tracking.
+10. Watched live AI-math / Lean miner repositories (cached raw markdown indexes).
 
 Zero hits means nothing matched the queried surfaces on the recorded date; it does not
 prove a result is new.
@@ -22,16 +24,19 @@ import argparse
 import dataclasses
 import datetime as dt
 import hashlib
+import html
 import json
 import os
+import posixpath
 import re
 import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Sequence
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, quote_plus
 from urllib.request import Request, urlopen
@@ -51,6 +56,16 @@ HEXAGON_SEARCH_MAX_BYTES = 45
 ZENODO_API_URL = "https://zenodo.org/api/records"
 ZENODO_DOI_PREFIX = "10.5281"
 GITHUB_API_BASE = "https://api.github.com"
+ISITSOLVED_API_URL = "https://isitsolved.com/api/search"
+ISITSOLVED_BASE_URL = "https://isitsolved.com"
+
+WATCHED_MINER_REPOS: tuple[tuple[str, str], ...] = (
+    ("kolinhuang0427/open-math-results", "README.md"),
+    ("kolinhuang0427/open-conjectures", "README.md"),
+    ("LuminaBench/solved-conjectures", "README.md"),
+    ("openai/math", "README.md"),
+    ("jaakkokulhia/game-theory-pack", "README.md"),
+)
 
 ALL_VENUES: tuple[str, ...] = (
     "upstream_prs_issues",
@@ -63,6 +78,8 @@ ALL_VENUES: tuple[str, ...] = (
     "openalex",
     "hexagon",
     "zenodo",
+    "isitsolved",
+    "live_miners",
 )
 
 ARXIV_CACHE_TTL_SECONDS = 24 * 60 * 60
@@ -72,6 +89,8 @@ HEXAGON_CACHE_TTL_SECONDS = 24 * 60 * 60
 ZENODO_CACHE_TTL_SECONDS = 24 * 60 * 60
 ZENODO_REQUEST_DELAY_SECONDS = 2.0
 LEFTTOSOLVE_OVERRIDES_CACHE_TTL_SECONDS = 60 * 60
+ISITSOLVED_CACHE_TTL_SECONDS = 2 * 60 * 60
+LIVE_MINERS_CACHE_TTL_SECONDS = 2 * 60 * 60
 
 ATOM_NS = {"atom": "http://www.w3.org/2005/Atom"}
 URL_RE = re.compile(r"https?://[^\s<>\"'\)\]]+")
@@ -1525,6 +1544,490 @@ def _check_zenodo(
     return VenueResult(venue="zenodo", status="ok", queries_run=tuple(queries_run), hits=hits)
 
 
+_MINER_FOLD_CHAR_MAP = str.maketrans(
+    {
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u02bc": "'",
+        "\u201c": '"',
+        "\u201d": '"',
+        "\u0142": "l",
+        "\u0141": "l",
+        "\u00f8": "o",
+        "\u00d8": "o",
+        "\u00df": "ss",
+        "\u0111": "d",
+        "\u0110": "d",
+        "\u00e6": "ae",
+        "\u00c6": "ae",
+        "\u0153": "oe",
+        "\u0152": "oe",
+    }
+)
+_MINER_DASH_RE = re.compile(r"[\u2010-\u2015\u2212]|--+")
+_MINER_STOPWORDS = frozenset(
+    {
+        "the", "and", "for", "with", "from", "into", "that", "this",
+        "over", "under", "are", "was", "not",
+    }
+)
+_MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+_MD_IMAGE_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+_HTML_ANCHOR_HREF_RE = re.compile(r"<a\b[^>]*\bhref=[\"']([^\"']+)[\"']", re.IGNORECASE)
+_HTML_STRONG_RE = re.compile(r"<strong\b[^>]*>(.*?)</strong>", re.IGNORECASE | re.DOTALL)
+_HTML_TAG_RE = re.compile(r"<[^>]+>")
+_HTML_TD_BLOCK_RE = re.compile(r"<td\b[^>]*>.*?</td>", re.IGNORECASE | re.DOTALL)
+_MD_TABLE_SEP_RE = re.compile(r"^\|?(?:\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?$")
+_MD_LIST_ITEM_RE = re.compile(r"^\s*(?:[-*+]|\d+\.)\s+")
+_ASSET_EXTENSIONS = (".png", ".svg", ".jpg", ".jpeg", ".gif", ".webp", ".ico")
+
+
+@dataclasses.dataclass(frozen=True)
+class _MinerIndexEntry:
+    repo: str
+    title: str
+    url: str
+    summary: str
+    folded: str
+
+
+def _fold_match_text(text: str) -> str:
+    translated = " ".join(str(text or "").split()).translate(_MINER_FOLD_CHAR_MAP)
+    nfkd = unicodedata.normalize("NFKD", translated)
+    stripped = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
+    return _MINER_DASH_RE.sub("-", stripped).lower()
+
+
+def _clean_isitsolved_snippet(raw: str) -> str:
+    cleaned = raw.replace("**", "").replace("__", "").replace("`", "")
+    return " ".join(cleaned.split())[:200]
+
+
+def _parse_isitsolved_results(body: str, term: str, limit: int) -> list[PriorArtHit]:
+    data = json.loads(body)
+    if not isinstance(data, dict):
+        raise ValueError("isitsolved response must be a JSON object")
+    if limit <= 0:
+        return []
+    raw_results = data.get("results")
+    if not isinstance(raw_results, list):
+        return []
+    hits: list[PriorArtHit] = []
+    seen_urls: set[str] = set()
+    for item in raw_results:
+        if len(hits) >= limit:
+            break
+        if not isinstance(item, dict):
+            continue
+        raw_url = str(item.get("url") or "").strip()
+        if raw_url.startswith("/"):
+            raw_url = f"{ISITSOLVED_BASE_URL}{raw_url}"
+        if not raw_url or raw_url in seen_urls:
+            continue
+        seen_urls.add(raw_url)
+        kind = " ".join(str(item.get("kind") or "").split())
+        item_id = " ".join(str(item.get("id") or "").split())
+        title = " ".join(str(item.get("title") or "").split()) or item_id or raw_url
+        clean_snippet = _clean_isitsolved_snippet(str(item.get("snippet") or ""))
+        if kind and item_id:
+            tag = f"[{kind} {item_id}]"
+        elif kind or item_id:
+            tag = f"[{kind or item_id}]"
+        else:
+            tag = ""
+        summary = f"{tag} {clean_snippet}".strip()
+        hits.append(
+            PriorArtHit(
+                venue="isitsolved",
+                query=term,
+                title=title,
+                url=raw_url,
+                date=None,
+                summary=summary,
+            )
+        )
+    return hits
+
+
+def _check_isitsolved(
+    terms: list[str],
+    *,
+    limit: int,
+    timeout: int,
+    transport: Transport,
+    cache_dir: Path | None = None,
+) -> VenueResult:
+    if not terms:
+        return VenueResult(venue="isitsolved", status="skipped", queries_run=(), hits=())
+    headers = {"Accept": "application/json", "User-Agent": "truth-mines-prior-art-checker"}
+    queries_run: list[str] = []
+    hits_by_url: dict[str, PriorArtHit] = {}
+    errors: list[str] = []
+
+    for term in terms:
+        queries_run.append(term)
+        cache_key = f"{limit}:{term}"
+        term_hits = _read_cached_hits(
+            cache_dir, "isitsolved", "isitsolved", ISITSOLVED_CACHE_TTL_SECONDS, cache_key, term
+        )
+        if term_hits is None:
+            url = f"{ISITSOLVED_API_URL}?q={quote_plus(term)}"
+            try:
+                resp = transport("GET", url, headers, timeout)
+            except RuntimeError as exc:
+                errors.append(str(exc))
+                continue
+            if resp.status != 200:
+                errors.append(_format_http_error(resp.status, term))
+                continue
+            try:
+                term_hits = _parse_isitsolved_results(resp.body, term, limit)
+            except (json.JSONDecodeError, ValueError) as exc:
+                errors.append(f"JSON parse error for {term}: {type(exc).__name__}")
+                continue
+            _write_cached_hits(cache_dir, "isitsolved", cache_key, "isitsolved", term_hits)
+
+        for hit in term_hits:
+            if hit.url not in hits_by_url:
+                hits_by_url[hit.url] = hit
+
+    hits = tuple(hits_by_url.values())
+    if errors:
+        return VenueResult(
+            venue="isitsolved",
+            status="error",
+            queries_run=tuple(queries_run),
+            hits=hits,
+            error="; ".join(errors),
+        )
+    return VenueResult(venue="isitsolved", status="ok", queries_run=tuple(queries_run), hits=hits)
+
+
+def _clean_markdown_fragment(raw: str) -> str:
+    text = _MD_IMAGE_RE.sub(" ", raw)
+    text = _HTML_TAG_RE.sub(" ", text)
+    text = html.unescape(text)
+    text = _MD_LINK_RE.sub(r"\1", text)
+    text = re.sub(r"^\s*#+\s*", "", text)
+    text = _MD_LIST_ITEM_RE.sub("", text)
+    text = text.replace("**", "").replace("__", "").replace("`", "")
+    text = re.sub(r"(?<!\w)\*|\*(?!\w)", "", text)
+    text = text.strip().strip("|")
+    return " ".join(text.split())
+
+
+def _is_asset_href(href: str) -> bool:
+    clean = href.split("#", 1)[0].split("?", 1)[0].lower()
+    return clean.endswith(_ASSET_EXTENSIONS)
+
+
+def _resolve_repo_relative_url(repo: str, index_path: str, href: str) -> str | None:
+    suffix = ""
+    path_part = href
+    for sep in ("#", "?"):
+        if sep in path_part:
+            idx = path_part.index(sep)
+            suffix = path_part[idx:] + suffix
+            path_part = path_part[:idx]
+    path_part = path_part.strip()
+    if not path_part:
+        return None
+    base_dir = posixpath.dirname(index_path)
+    joined = posixpath.normpath(posixpath.join(base_dir, path_part) if base_dir else path_part)
+    joined = joined.lstrip("/")
+    if not joined or joined == "." or joined.startswith(".."):
+        return None
+    last_seg = posixpath.basename(joined)
+    kind = "blob" if "." in last_seg else "tree"
+    return f"https://github.com/{repo}/{kind}/main/{quote(joined, safe='/._-~')}{suffix}"
+
+
+def _extract_markdown_entry_url(raw_entry: str, repo: str, index_path: str) -> str:
+    fallback = f"https://github.com/{repo}/blob/main/{quote(index_path.lstrip('/'), safe='/._-~')}"
+    candidates: list[tuple[int, str]] = []
+    for match in _MD_LINK_RE.finditer(raw_entry):
+        candidates.append((match.start(), match.group(2).strip()))
+    for match in _HTML_ANCHOR_HREF_RE.finditer(raw_entry):
+        candidates.append((match.start(), html.unescape(match.group(1)).strip()))
+    candidates.sort(key=lambda pair: pair[0])
+
+    own_repo_prefix = f"https://github.com/{repo.lower()}/"
+    for _, href in candidates:
+        if not href or href.startswith(("#", "mailto:", "javascript:")) or _is_asset_href(href):
+            continue
+        if href.startswith(("http://", "https://")):
+            if href.lower().startswith(own_repo_prefix):
+                return href
+            continue
+        resolved = _resolve_repo_relative_url(repo, index_path, href)
+        if resolved:
+            return resolved
+    return fallback
+
+
+def _extract_miner_entry_title(raw_entry: str, clean_text: str) -> str:
+    strong = _HTML_STRONG_RE.search(raw_entry)
+    if strong:
+        strong_clean = _clean_markdown_fragment(strong.group(1))
+        if strong_clean:
+            return strong_clean.replace("[", "(").replace("]", ")")[:140]
+
+    stripped = raw_entry.lstrip()
+    if stripped.startswith("|"):
+        raw_cells = [cell.strip() for cell in stripped.strip("|").split("|")]
+        cells: list[str] = []
+        for raw_cell in raw_cells:
+            cleaned_cell = _clean_markdown_fragment(raw_cell)
+            if not cleaned_cell or cleaned_cell in ("—", "-", "–"):
+                continue
+            if not cells and re.fullmatch(r"\d+", cleaned_cell):
+                continue
+            cells.append(cleaned_cell)
+        if len(cells) >= 2 and " " not in cells[0] and len(cells[0]) <= 60:
+            title = f"{cells[0]}: {cells[1]}"
+        elif cells:
+            title = cells[0]
+        else:
+            title = clean_text
+        return title.replace("|", "·").replace("[", "(").replace("]", ")")[:140]
+
+    return clean_text.replace("|", "·").replace("[", "(").replace("]", ")")[:140]
+
+
+def _split_markdown_entries(markdown_text: str) -> list[str]:
+    lines = markdown_text.splitlines()
+    blocks: list[str] = []
+    para_buf: list[str] = []
+    list_buf: list[str] = []
+    td_buf: list[str] | None = None
+    in_fence = False
+    fence_marker = ""
+
+    def flush_buffers() -> None:
+        if para_buf:
+            blocks.append(" ".join(para_buf))
+            para_buf.clear()
+        if list_buf:
+            blocks.append(" ".join(list_buf))
+            list_buf.clear()
+
+    idx = 0
+    total = len(lines)
+    while idx < total:
+        line = lines[idx]
+        stripped = line.strip()
+
+        if in_fence:
+            if stripped.startswith(fence_marker):
+                in_fence = False
+                fence_marker = ""
+            idx += 1
+            continue
+
+        if stripped.startswith(("```", "~~~")):
+            flush_buffers()
+            in_fence = True
+            fence_marker = stripped[:3]
+            idx += 1
+            continue
+
+        if td_buf is not None:
+            td_buf.append(line)
+            if "</td>" in stripped.lower():
+                blocks.append("\n".join(td_buf))
+                td_buf = None
+            idx += 1
+            continue
+
+        lower_stripped = stripped.lower()
+        if "<td" in lower_stripped:
+            flush_buffers()
+            matches = _HTML_TD_BLOCK_RE.findall(line)
+            if matches:
+                blocks.extend(matches)
+            else:
+                td_buf = [line]
+            idx += 1
+            continue
+
+        if re.fullmatch(r"</?(?:table|thead|tbody|tr|th|p|div|picture|br)\b[^>]*>", lower_stripped):
+            flush_buffers()
+            idx += 1
+            continue
+
+        if not stripped:
+            flush_buffers()
+            idx += 1
+            continue
+
+        if stripped.startswith("|"):
+            flush_buffers()
+            if _MD_TABLE_SEP_RE.match(stripped):
+                idx += 1
+                continue
+            if idx + 1 < total and _MD_TABLE_SEP_RE.match(lines[idx + 1].strip()):
+                idx += 2
+                continue
+            blocks.append(stripped)
+            idx += 1
+            continue
+
+        if stripped.startswith("#"):
+            flush_buffers()
+            blocks.append(stripped)
+            idx += 1
+            continue
+
+        if _MD_LIST_ITEM_RE.match(line):
+            flush_buffers()
+            list_buf.append(stripped)
+            idx += 1
+            continue
+
+        if list_buf:
+            list_buf.append(stripped)
+        else:
+            para_buf.append(stripped)
+        idx += 1
+
+    flush_buffers()
+    if td_buf:
+        blocks.append("\n".join(td_buf))
+    return blocks
+
+
+def _parse_miner_index(markdown_text: str, repo: str, index_path: str) -> list[_MinerIndexEntry]:
+    entries: list[_MinerIndexEntry] = []
+    for raw_block in _split_markdown_entries(markdown_text):
+        clean_text = _clean_markdown_fragment(raw_block)
+        if not clean_text:
+            continue
+        url = _extract_markdown_entry_url(raw_block, repo, index_path)
+        title = _extract_miner_entry_title(raw_block, clean_text)
+        summary = clean_text.replace("|", "·")[:240]
+        folded = _fold_match_text(clean_text)
+        entries.append(
+            _MinerIndexEntry(
+                repo=repo,
+                title=f"{repo}: {title}",
+                url=url,
+                summary=summary,
+                folded=folded,
+            )
+        )
+    return entries
+
+
+def _term_matches_miner_entry(term: str, folded_text: str) -> bool:
+    folded_term = _fold_match_text(term)
+    if not folded_term or not folded_text:
+        return False
+    if re.fullmatch(r"\d+", folded_term):
+        return bool(re.search(rf"(?<!\d){re.escape(folded_term)}(?!\d)", folded_text))
+    prefix = r"(?<![a-z0-9])" if folded_term[0].isalnum() else ""
+    suffix = r"(?![a-z0-9])" if folded_term[-1].isalnum() else ""
+    if re.search(rf"{prefix}{re.escape(folded_term)}{suffix}", folded_text):
+        return True
+    raw_tokens = [tok for tok in re.findall(r"[a-z0-9]+", folded_term) if len(tok) >= 3]
+    if not raw_tokens:
+        return False
+    non_stop = [tok for tok in raw_tokens if tok not in _MINER_STOPWORDS]
+    tokens = non_stop or raw_tokens
+    for tok in tokens:
+        if tok.isdigit():
+            if not re.search(rf"(?<!\d){re.escape(tok)}(?!\d)", folded_text):
+                return False
+        else:
+            plural = "s?" if len(tok) >= 4 else ""
+            if not re.search(rf"(?<![a-z0-9]){re.escape(tok)}{plural}(?![a-z0-9])", folded_text):
+                return False
+    return True
+
+
+def _check_live_miners(
+    terms: list[str],
+    *,
+    excluded_repos: set[str],
+    limit: int,
+    timeout: int,
+    transport: Transport,
+    cache_dir: Path | None = None,
+    watched_repos: Sequence[tuple[str, str]] = WATCHED_MINER_REPOS,
+) -> VenueResult:
+    active_repos = [
+        (repo.strip(), path.strip().lstrip("/"))
+        for repo, path in watched_repos
+        if repo.strip() and path.strip() and repo.strip().lower() not in excluded_repos
+    ]
+    if not terms or not active_repos:
+        return VenueResult(venue="live_miners", status="skipped", queries_run=(), hits=())
+
+    headers = {"User-Agent": "truth-mines-prior-art-checker"}
+    queries_run: list[str] = []
+    parsed_entries: list[_MinerIndexEntry] = []
+    errors: list[str] = []
+    fetched_ok = 0
+
+    for repo, index_path in active_repos:
+        repo_label = f"{repo}/{index_path}"
+        queries_run.append(repo_label)
+        cache_key = f"{repo}/main/{index_path}"
+        body = _cache_read(cache_dir, "live_miners_index", cache_key, LIVE_MINERS_CACHE_TTL_SECONDS)
+        if body is None:
+            raw_url = f"https://raw.githubusercontent.com/{repo}/main/{quote(index_path, safe='/._-~')}"
+            try:
+                resp = transport("GET", raw_url, headers, timeout)
+            except RuntimeError as exc:
+                errors.append(f"{repo_label}: {exc}")
+                continue
+            if resp.status != 200:
+                errors.append(_format_http_error(resp.status, repo_label))
+                continue
+            body = resp.body
+            _cache_write(cache_dir, "live_miners_index", cache_key, body)
+        fetched_ok += 1
+        parsed_entries.extend(_parse_miner_index(body, repo, index_path))
+
+    if fetched_ok == 0:
+        return VenueResult(
+            venue="live_miners",
+            status="error",
+            queries_run=tuple(queries_run),
+            hits=(),
+            error="; ".join(errors) or "all watched miner repositories failed",
+        )
+
+    hits_by_key: dict[tuple[str, str], PriorArtHit] = {}
+    if limit > 0:
+        for term in terms:
+            term_count = 0
+            for entry in parsed_entries:
+                if term_count >= limit:
+                    break
+                if not _term_matches_miner_entry(term, entry.folded):
+                    continue
+                term_count += 1
+                dedupe_key = (entry.url, entry.title)
+                if dedupe_key not in hits_by_key:
+                    hits_by_key[dedupe_key] = PriorArtHit(
+                        venue="live_miners",
+                        query=term,
+                        title=entry.title,
+                        url=entry.url,
+                        date=None,
+                        summary=entry.summary,
+                    )
+
+    error_note = "; ".join(errors).replace("|", ";") if errors else None
+    return VenueResult(
+        venue="live_miners",
+        status="ok",
+        queries_run=tuple(queries_run),
+        hits=tuple(hits_by_key.values()),
+        error=error_note,
+    )
+
+
 def run_prior_art_check(
     *,
     queries: list[str] | None = None,
@@ -1540,6 +2043,10 @@ def run_prior_art_check(
     include_openalex: bool = True,
     include_hexagon: bool = True,
     include_zenodo: bool = True,
+    include_isitsolved: bool = True,
+    include_live_miners: bool = True,
+    skip_isitsolved: bool = False,
+    skip_live_miners: bool = False,
     use_cache: bool | None = None,
     cache_dir: Path | None = None,
     arxiv_delay: float | None = None,
@@ -1676,6 +2183,27 @@ def run_prior_art_check(
                 sleep=sleep,
             )
         )
+    if include_isitsolved and not skip_isitsolved:
+        venues.append(
+            _check_isitsolved(
+                all_terms,
+                limit=limit,
+                timeout=timeout,
+                transport=transport,
+                cache_dir=active_cache_dir,
+            )
+        )
+    if include_live_miners and not skip_live_miners:
+        venues.append(
+            _check_live_miners(
+                all_terms,
+                excluded_repos=excluded_set,
+                limit=limit,
+                timeout=timeout,
+                transport=transport,
+                cache_dir=active_cache_dir,
+            )
+        )
 
     total_hits = sum(len(v.hits) for v in venues)
     any_incomplete = any(v.status != "ok" for v in venues)
@@ -1742,7 +2270,13 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--skip-openalex", action="store_true", help="Skip OpenAlex Works API query.")
     parser.add_argument("--skip-hexagon", action="store_true", help="Skip Hexagon Math API query.")
     parser.add_argument("--skip-zenodo", action="store_true", help="Skip Zenodo API query.")
-    parser.add_argument("--no-cache", action="store_true", help="Bypass the local cache for arXiv, OpenAlex, Hexagon, Zenodo, and lefttosolve.")
+    parser.add_argument("--skip-isitsolved", action="store_true", help="Skip isitsolved.com search API query.")
+    parser.add_argument("--skip-live-miners", action="store_true", help="Skip watched live-miner repository index checks.")
+    parser.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="Bypass the local cache for arXiv, OpenAlex, Hexagon, Zenodo, lefttosolve, isitsolved, and live_miners.",
+    )
     parser.add_argument("--json", action="store_true", help="Print JSON output.")
     parser.add_argument("--markdown", action="store_true", help="Print a Markdown Prior-art check section.")
     parser.add_argument("--fail-on-hits", action="store_true", help="Exit with code 1 when any external hit is found.")
@@ -1777,6 +2311,8 @@ def main(argv: list[str] | None = None) -> int:
         include_openalex=not args.skip_openalex,
         include_hexagon=not args.skip_hexagon,
         include_zenodo=not args.skip_zenodo,
+        skip_isitsolved=args.skip_isitsolved,
+        skip_live_miners=args.skip_live_miners,
         use_cache=False if args.no_cache else None,
     )
 

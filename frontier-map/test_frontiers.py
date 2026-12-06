@@ -409,6 +409,7 @@ class UnifiedProblemsAndDriftTests(unittest.TestCase):
         with (
             mock.patch.object(frontiers, "_venues_fetch_hexagon_drift_feed", return_value=hexagon) as feed,
             mock.patch.object(frontiers, "_venues_fetch_github_repo_drift_feed", return_value=recent),
+            mock.patch.object(frontiers, "_venues_fetch_live_miners_drift_feed", return_value=recent),
             mock.patch.object(frontiers, "_venues_fetch_openalex_or_crossref_drift", return_value=recent),
             mock.patch.object(frontiers, "_venues_fetch_arxiv_drift", return_value=recent),
             mock.patch.object(frontiers, "_venues_fetch_palomar_drift", return_value=recent),
@@ -428,6 +429,7 @@ class UnifiedProblemsAndDriftTests(unittest.TestCase):
         self.assertEqual(drift["already-known"]["drift_checked_at"], fetched_at)
         self.assertEqual(health["drift_hexagon"], {"status": "ok", "backend": "hexagon", "error": ""})
         self.assertEqual(health["drift_github_repos"], {"status": "ok", "backend": "fixture", "error": ""})
+        self.assertEqual(health["drift_live_miners"], {"status": "ok", "backend": "fixture", "error": ""})
 
         limited_feed = dataclasses.replace(hexagon, complete=False, error="Catalog limit reached")
         partial = frontiers.check_curated_drift(
@@ -1146,6 +1148,134 @@ class UnifiedProblemsAndDriftTests(unittest.TestCase):
         self.assertEqual(degraded["stale-match"]["drift"], "unchecked")
         self.assertEqual(degraded["fanout-one"]["drift"], "moved")
         self.assertIn("2611.99991", degraded["fanout-one"]["drift_note"])
+
+    def test_live_drift_live_miners_feed_respects_evidence_date_records_health_and_suppresses_fanout(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "curated.csv"
+            _write_curated(
+                path,
+                [
+                    _sample_curated_row(
+                        id="fresh-claim",
+                        evidence_date="2026-11-24",
+                        watch_query='"VP versus VNP"',
+                    ),
+                    _sample_curated_row(
+                        id="stale-claim",
+                        evidence_date="2026-12-03",
+                        watch_query='"VP versus VNP"',
+                    ),
+                    _sample_curated_row(
+                        id="fanout-a",
+                        evidence_date="2026-01-01",
+                        watch_query='"Alpha Fanout"',
+                    ),
+                    _sample_curated_row(
+                        id="fanout-b",
+                        evidence_date="2026-01-01",
+                        watch_query='"Beta Fanout"',
+                    ),
+                    _sample_curated_row(
+                        id="fanout-c",
+                        evidence_date="2026-01-01",
+                        watch_query='"Gamma Fanout"',
+                    ),
+                    _sample_curated_row(
+                        id="settled-skip",
+                        status="settled",
+                        evidence_date="2026-01-01",
+                        watch_query='"Settled Topic"',
+                    ),
+                ],
+            )
+            entries = frontiers.load_curated_problems(path)
+
+        now = datetime.datetime(2026, 12, 6, 1, 0, tzinfo=datetime.timezone.utc)
+        received_queries: list[list[tuple[str, str]]] = []
+        status_md = (
+            "| Problem | Solved? | Status | Checked |\n"
+            "|---|---|---|---|\n"
+            "| [VP versus VNP](https://isitsolved.com/vp-vs-vnp) | CLAIMED | claimed | 2026-12-02 |\n"
+        )
+        miner_md = (
+            "| # | Target | Conjecture |\n"
+            "|---|---|---|\n"
+            "| 1 | [`mega`](targets/mega/README.md) | Omnibus Alpha Fanout, Beta Fanout, and Gamma Fanout (2026-12-04) |\n"
+        )
+
+        def fake_http(url, _headers, _timeout):
+            if url == venues.ISITSOLVED_STATUS_URL:
+                return venues.HttpResponse(200, status_md)
+            return venues.HttpResponse(200, miner_md)
+
+        def miners_feed(queries):
+            received_queries.append(list(queries))
+            return venues.fetch_live_miners_drift_feed(
+                queries,
+                http_get=fake_http,
+                watched_repos=(("spammer/mega-miner", "README.md"),),
+            )
+
+        health: dict[str, dict[str, str]] = {}
+        drift = frontiers.check_curated_drift(
+            entries,
+            run_live=True,
+            live_miners_feed_fetcher=miners_feed,
+            venue_health_out=health,
+            now=now,
+        )
+        self.assertEqual(len(received_queries), 1)
+        self.assertNotIn("settled-skip", {pid for pid, _ in received_queries[0]})
+        self.assertEqual(health["drift_live_miners"], {"status": "ok", "backend": "live_miners", "error": ""})
+        self.assertEqual(drift["fresh-claim"]["drift"], "moved")
+        self.assertEqual(drift["fresh-claim"]["drift_hits"], "1")
+        self.assertIn("https://isitsolved.com/vp-vs-vnp", drift["fresh-claim"]["drift_note"])
+        self.assertEqual(drift["stale-claim"]["drift"], "current")
+        self.assertEqual(drift["stale-claim"]["drift_hits"], "0")
+        for pid in ("fanout-a", "fanout-b", "fanout-c"):
+            self.assertEqual(drift[pid]["drift"], "current")
+            self.assertEqual(drift[pid]["drift_hits"], "0")
+
+        degraded_health: dict[str, dict[str, str]] = {}
+        degraded_result = venues.VenueFetchResult(
+            status="error",
+            backend="live_miners",
+            items=[
+                {
+                    "problem_id": "fresh-claim",
+                    "venue": "live_miners",
+                    "title": "isitsolved (claimed): VP versus VNP",
+                    "url": "https://isitsolved.com/vp-vs-vnp",
+                    "date": "2026-12-02",
+                    "checked_at": "2026-12-06T00:50:00Z",
+                }
+            ],
+            error="openai/math/README.md HTTP 503",
+            fetched_at="2026-12-06T00:50:00Z",
+            complete=False,
+        )
+        prior_rows = [
+            {
+                "id": "fanout-a",
+                "drift": "moved",
+                "drift_hits": "1",
+                "drift_checked_at": "2026-12-02T00:00:00Z",
+                "drift_note": "2026-11-28: Prior paper [https://arxiv.org/abs/2611.99991]",
+            }
+        ]
+        degraded = frontiers.check_curated_drift(
+            entries,
+            run_live=True,
+            previous_problems=prior_rows,
+            live_miners_feed_fetcher=lambda _queries: degraded_result,
+            venue_health_out=degraded_health,
+            now=now,
+        )
+        self.assertEqual(degraded_health["drift_live_miners"]["status"], "error")
+        self.assertEqual(degraded["fresh-claim"]["drift"], "moved")
+        self.assertEqual(degraded["stale-claim"]["drift"], "unchecked")
+        self.assertEqual(degraded["fanout-a"]["drift"], "moved")
+        self.assertIn("2611.99991", degraded["fanout-a"]["drift_note"])
 
     def test_drift_palomar_venue_self_dedupe_and_accented_local_mentions(self):
         with TemporaryDirectory() as tmp:

@@ -1741,6 +1741,32 @@ class CheckPriorArtTests(unittest.TestCase):
                         }
                     ),
                 )
+            if "isitsolved.com/api/search" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "results": [
+                                {
+                                    "kind": "outclaim",
+                                    "id": "IIS-C-2517",
+                                    "title": "OEIS A251758 Conjecture: disproved",
+                                    "snippet": "Counterexample at **35336848261** verified in Lean 4.",
+                                    "url": "https://isitsolved.com/claims/2517",
+                                }
+                            ]
+                        }
+                    ),
+                )
+            if "raw.githubusercontent.com/kolinhuang0427/open-math-results/main/README.md" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    "| # | Target | Conjecture |\n"
+                    "|---|---|---|\n"
+                    "| 1 | [`oeis-A251758`](targets/oeis-A251758/COUNTEREXAMPLE.md) | OEIS A251758 counterexample at 35336848261 |\n",
+                )
+            if "raw.githubusercontent.com/" in url and url.endswith("/README.md"):
+                return prior_art.HttpResponse(200, "# Empty Miner Index\n")
             return prior_art.HttpResponse(404, "")
 
         report = prior_art.run_prior_art_check(
@@ -1774,6 +1800,17 @@ class CheckPriorArtTests(unittest.TestCase):
         self.assertEqual(by_venue["hexagon"].hits[0].url, "https://hexagonmath.org/abs/hex.2611.00042")
         self.assertEqual(len(by_venue["zenodo"].hits), 1)
         self.assertEqual(by_venue["zenodo"].hits[0].url, "https://doi.org/10.5281/zenodo.9002")
+        self.assertEqual(len(by_venue["isitsolved"].hits), 1)
+        self.assertEqual(by_venue["isitsolved"].hits[0].url, "https://isitsolved.com/claims/2517")
+        self.assertEqual(
+            by_venue["isitsolved"].hits[0].summary,
+            "[outclaim IIS-C-2517] Counterexample at 35336848261 verified in Lean 4.",
+        )
+        self.assertEqual(len(by_venue["live_miners"].hits), 1)
+        self.assertEqual(
+            by_venue["live_miners"].hits[0].url,
+            "https://github.com/kolinhuang0427/open-math-results/blob/main/targets/oeis-A251758/COUNTEREXAMPLE.md",
+        )
 
         md = prior_art.format_markdown(report)
         self.assertIn("## Prior-art check", md)
@@ -3133,6 +3170,353 @@ class CheckPriorArtTests(unittest.TestCase):
                 self.assertEqual(tuple(all_venues), prior_art.ALL_VENUES)
                 self.assertTrue(any("hexagonmath.org" in u for u in requested_urls))
                 self.assertTrue(any("zenodo.org/api/records" in u for u in requested_urls))
+                self.assertTrue(any("isitsolved.com/api/search" in u for u in requested_urls))
+                self.assertTrue(
+                    any("raw.githubusercontent.com/kolinhuang0427/open-math-results/main/README.md" in u for u in requested_urls)
+                )
+
+    def test_isitsolved_parses_caches_handles_errors_and_skips(self) -> None:
+        isitsolved_queries: list[str] = []
+
+        def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "isitsolved.com/api/search" in url:
+                q = parse_qs(urlsplit(url).query)["q"][0]
+                isitsolved_queries.append(q)
+                if q == "Ferrero":
+                    return prior_art.HttpResponse(
+                        200,
+                        json.dumps(
+                            {
+                                "results": [
+                                    {
+                                        "kind": "outclaim",
+                                        "id": "IIS-C-1935",
+                                        "title": "  Ferrero–Hall–Hogben–Hunnell–Small   Conjecture 1.8: disproved ",
+                                        "snippet": "**Ferrero**–Hall–Hogben–Hunnell–Small Conjecture 1.8. Verdict: `False`.",
+                                        "url": "https://isitsolved.com/claims/1935",
+                                    },
+                                    {
+                                        "kind": "open",
+                                        "id": "IIS-O-2000",
+                                        "title": "",
+                                        "snippet": "Relative URL entry for **Ferrero**",
+                                        "url": "/open/IIS-O-2000",
+                                    },
+                                    {
+                                        "kind": "report",
+                                        "id": "IIS-R-9999",
+                                        "title": "Should be cut by limit",
+                                        "snippet": "Extra result",
+                                        "url": "https://isitsolved.com/journal/9999",
+                                    },
+                                ]
+                            }
+                        ),
+                    )
+                return prior_art.HttpResponse(200, json.dumps({"results": []}))
+            if method == "HEAD":
+                return prior_art.HttpResponse(404, "")
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": [], "works": []}))
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_dir = pathlib.Path(tmpdir)
+            first = prior_art.run_prior_art_check(
+                queries=["Ferrero"],
+                limit=2,
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                transport=transport,
+                checked_at="2026-12-06T00:50:00Z",
+            )
+            iis = next(v for v in first.venues if v.venue == "isitsolved")
+            self.assertEqual(iis.status, "ok")
+            self.assertEqual(isitsolved_queries, ["Ferrero"])
+            self.assertEqual(
+                [(h.url, h.title, h.date, h.summary) for h in iis.hits],
+                [
+                    (
+                        "https://isitsolved.com/claims/1935",
+                        "Ferrero–Hall–Hogben–Hunnell–Small Conjecture 1.8: disproved",
+                        None,
+                        "[outclaim IIS-C-1935] Ferrero–Hall–Hogben–Hunnell–Small Conjecture 1.8. Verdict: False.",
+                    ),
+                    (
+                        "https://isitsolved.com/open/IIS-O-2000",
+                        "IIS-O-2000",
+                        None,
+                        "[open IIS-O-2000] Relative URL entry for Ferrero",
+                    ),
+                ],
+            )
+
+            isitsolved_queries.clear()
+            cached = prior_art.run_prior_art_check(
+                queries=["Ferrero"],
+                limit=2,
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                transport=transport,
+                checked_at="2026-12-06T01:30:00Z",
+            )
+            self.assertEqual(isitsolved_queries, [])
+            self.assertEqual(len(next(v for v in cached.venues if v.venue == "isitsolved").hits), 2)
+
+            expired = time.time() - prior_art.ISITSOLVED_CACHE_TTL_SECONDS - 10
+            for path in (cache_dir / "isitsolved").glob("*.json"):
+                os.utime(path, (expired, expired))
+            prior_art.run_prior_art_check(
+                queries=["Ferrero"],
+                limit=2,
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                transport=transport,
+                checked_at="2026-12-06T03:00:00Z",
+            )
+            self.assertEqual(isitsolved_queries, ["Ferrero"])
+
+            isitsolved_queries.clear()
+            skipped = prior_art.run_prior_art_check(
+                queries=["Ferrero"],
+                token="fake-token",
+                skip_isitsolved=True,
+                use_cache=False,
+                transport=transport,
+                checked_at="2026-12-06T03:05:00Z",
+            )
+            self.assertNotIn("isitsolved", [v.venue for v in skipped.venues])
+            self.assertEqual(isitsolved_queries, [])
+
+        for label, bad_resp in (
+            ("http_503", prior_art.HttpResponse(503, "secret backend 203.0.113.55")),
+            ("bad_json", prior_art.HttpResponse(200, "not-json 203.0.113.55")),
+            ("non_dict", prior_art.HttpResponse(200, '["list"]')),
+        ):
+            with self.subTest(case=label):
+                def failing_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+                    if "isitsolved.com" in url:
+                        return bad_resp
+                    return transport(method, url, headers, timeout)
+
+                with tempfile.TemporaryDirectory() as err_tmp:
+                    err_cache = pathlib.Path(err_tmp)
+                    err_report = prior_art.run_prior_art_check(
+                        queries=["Ferrero"],
+                        token="fake-token",
+                        use_cache=True,
+                        cache_dir=err_cache,
+                        transport=failing_transport,
+                        checked_at="2026-12-06T03:10:00Z",
+                    )
+                    self.assertEqual(err_report.status, "incomplete")
+                    iis_err = next(v for v in err_report.venues if v.venue == "isitsolved")
+                    self.assertEqual(iis_err.status, "error")
+                    self.assertIsNotNone(iis_err.error)
+                    assert iis_err.error is not None
+                    self.assertNotIn("203.0.113.55", iis_err.error)
+                    self.assertFalse((err_cache / "isitsolved").exists() and list((err_cache / "isitsolved").glob("*.json")))
+
+    def test_live_miners_fetches_once_matches_entries_caches_handles_partial_failure_and_skips(self) -> None:
+        miner_fetches: list[str] = []
+        fixtures = {
+            "kolinhuang0427/open-math-results": (
+                "| # | Target | Conjecture / Problem | Verdict |\n"
+                "|---|---|---|---|\n"
+                "| 1 | [`ferrero-2511.16335-conj1.8`](targets/ferrero-2511.16335-conj1.8/COUNTEREXAMPLE.md) | Ferrero–Hall–Hogben–Hunnell–Small Conjecture 1.8 | **False** (`Lean 4`) |\n"
+                "| 2 | [`row-alpha`](targets/alpha/PROOF.md) | Alpha property on graphs | **Proved** |\n"
+                "| 3 | [`row-beta`](targets/beta/PROOF.md) | Beta constant 210945 in covering spaces | **Proved** |\n"
+            ),
+            "kolinhuang0427/open-conjectures": (
+                "# Open Conjectures\n"
+                "- Pólya eigenvalue conjecture note mentioning [elan](https://github.com/leanprover/elan)\n"
+            ),
+            "LuminaBench/solved-conjectures": (
+                '<table><tr><td width="50%"><a href="solves/stanley-beta/paper.pdf">'
+                '<picture><img src="assets/card.png" alt="Card"></picture></a><br>'
+                '<strong>The secondary coefficient of a regular Stanley sequence</strong><br>'
+                '<a href="https://arxiv.org/abs/1408.1940v1">arXiv:1408.1940</a> · Proof</td></tr></table>\n'
+            ),
+            "openai/math": (
+                "| Family | Subject |\n"
+                "|---|---|\n"
+                "| 087 | [Symmetric and general Mahler conjectures](reasoning_traces/mahler.pdf) |\n"
+            ),
+            "jaakkokulhia/game-theory-pack": (
+                "# Game Theory Pack\n\n"
+                "At present the repository holds one paper, in the folder [`von_neumann`](von_neumann):\n"
+                "*Solutions to Twenty-Eight Problems on von\n"
+                "Neumann Poker*, by Jaakko Kulhia.\n"
+            ),
+        }
+
+        def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            for repo, body in fixtures.items():
+                if f"raw.githubusercontent.com/{repo}/main/README.md" in url:
+                    miner_fetches.append(repo)
+                    return prior_art.HttpResponse(200, body)
+            if method == "HEAD":
+                return prior_art.HttpResponse(404, "")
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": [], "works": []}))
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_dir = pathlib.Path(tmpdir)
+            report = prior_art.run_prior_art_check(
+                queries=[
+                    "Ferrero",
+                    "von Neumann",
+                    "Mahler conjecture",
+                    "Polya eigenvalue",
+                    "Stanley sequence",
+                    "alpha beta",
+                    "ring",
+                ],
+                constants=["1094"],
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                transport=transport,
+                checked_at="2026-12-06T00:55:00Z",
+            )
+            lm = next(v for v in report.venues if v.venue == "live_miners")
+            self.assertEqual(lm.status, "ok")
+            self.assertIsNone(lm.error)
+            self.assertEqual(len(miner_fetches), len(prior_art.WATCHED_MINER_REPOS))
+            hit_urls = {h.url for h in lm.hits}
+            self.assertEqual(
+                hit_urls,
+                {
+                    "https://github.com/kolinhuang0427/open-math-results/blob/main/targets/ferrero-2511.16335-conj1.8/COUNTEREXAMPLE.md",
+                    "https://github.com/jaakkokulhia/game-theory-pack/tree/main/von_neumann",
+                    "https://github.com/openai/math/blob/main/reasoning_traces/mahler.pdf",
+                    "https://github.com/kolinhuang0427/open-conjectures/blob/main/README.md",
+                    "https://github.com/LuminaBench/solved-conjectures/blob/main/solves/stanley-beta/paper.pdf",
+                },
+            )
+            matched_queries = {h.query for h in lm.hits}
+            self.assertNotIn("alpha beta", matched_queries)
+            self.assertNotIn("ring", matched_queries)
+            self.assertNotIn("1094", matched_queries)
+
+            miner_fetches.clear()
+            cached = prior_art.run_prior_art_check(
+                queries=["Ferrero", "von Neumann"],
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                transport=transport,
+                checked_at="2026-12-06T01:10:00Z",
+            )
+            self.assertEqual(miner_fetches, [])
+            self.assertEqual(len(next(v for v in cached.venues if v.venue == "live_miners").hits), 2)
+
+            expired = time.time() - prior_art.LIVE_MINERS_CACHE_TTL_SECONDS - 10
+            for path in (cache_dir / "live_miners_index").glob("*.json"):
+                os.utime(path, (expired, expired))
+            prior_art.run_prior_art_check(
+                queries=["Ferrero"],
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                transport=transport,
+                checked_at="2026-12-06T04:00:00Z",
+            )
+            self.assertEqual(len(miner_fetches), len(prior_art.WATCHED_MINER_REPOS))
+
+            def partial_fail_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+                if "openai/math/main/README.md" in url:
+                    return prior_art.HttpResponse(404, "missing")
+                if "kolinhuang0427/open-conjectures/main/README.md" in url:
+                    raise RuntimeError("network error (URLError)")
+                return transport(method, url, headers, timeout)
+
+            partial = prior_art.run_prior_art_check(
+                queries=["Ferrero"],
+                token="fake-token",
+                use_cache=False,
+                transport=partial_fail_transport,
+                checked_at="2026-12-06T04:05:00Z",
+            )
+            lm_partial = next(v for v in partial.venues if v.venue == "live_miners")
+            self.assertEqual(lm_partial.status, "ok")
+            self.assertIsNotNone(lm_partial.error)
+            assert lm_partial.error is not None
+            self.assertIn("404", lm_partial.error)
+            self.assertIn("network error", lm_partial.error)
+            self.assertEqual(len(lm_partial.hits), 1)
+            exp_dir = pathlib.Path(tmpdir) / "exp_partial"
+            exp_dir.mkdir()
+            (exp_dir / "prior-work.md").write_text(prior_art.format_markdown(partial), encoding="utf-8")
+            self.assertEqual(check_records.record_problems(exp_dir, required_venues=prior_art.ALL_VENUES), [])
+
+            def all_miners_fail(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+                if "raw.githubusercontent.com/" in url and url.endswith("/README.md"):
+                    return prior_art.HttpResponse(503, "secret 203.0.113.44")
+                return transport(method, url, headers, timeout)
+
+            failed = prior_art.run_prior_art_check(
+                queries=["Ferrero"],
+                token="fake-token",
+                use_cache=False,
+                transport=all_miners_fail,
+                checked_at="2026-12-06T04:10:00Z",
+            )
+            self.assertEqual(failed.status, "incomplete")
+            lm_failed = next(v for v in failed.venues if v.venue == "live_miners")
+            self.assertEqual(lm_failed.status, "error")
+            self.assertEqual(lm_failed.hits, ())
+            assert lm_failed.error is not None
+            self.assertNotIn("203.0.113.44", lm_failed.error)
+
+            miner_fetches.clear()
+            skipped = prior_art.run_prior_art_check(
+                queries=["Ferrero"],
+                token="fake-token",
+                skip_live_miners=True,
+                use_cache=False,
+                transport=transport,
+                checked_at="2026-12-06T04:15:00Z",
+            )
+            self.assertNotIn("live_miners", [v.venue for v in skipped.venues])
+            self.assertEqual(miner_fetches, [])
+
+    def test_cli_skip_isitsolved_and_skip_live_miners_flags_control_venues(self) -> None:
+        requested_urls: list[str] = []
+
+        def open_request(request, *, timeout):
+            requested_urls.append(request.full_url)
+            response = mock.MagicMock()
+            response.__enter__.return_value = response
+            response.status = 200
+            if "export.arxiv.org" in request.full_url:
+                response.read.return_value = b'<feed xmlns="http://www.w3.org/2005/Atom"/>'
+            else:
+                response.read.return_value = b'{"items": [], "entries": [], "results": [], "works": [], "hits": {"hits": []}}'
+            return response
+
+        with mock.patch.dict("os.environ", {"GH_TOKEN": "fake-token"}, clear=True):
+            with mock.patch.object(prior_art, "urlopen", side_effect=open_request):
+                buf_skip = io.StringIO()
+                with contextlib.redirect_stdout(buf_skip):
+                    rc_skip = prior_art.main(
+                        [
+                            "--query", "cli-radar-check", "--no-cache",
+                            "--skip-isitsolved", "--skip-live-miners", "--json",
+                        ]
+                    )
+                self.assertEqual(rc_skip, 0)
+                skipped_venues = [v["venue"] for v in json.loads(buf_skip.getvalue())["venues"]]
+                self.assertNotIn("isitsolved", skipped_venues)
+                self.assertNotIn("live_miners", skipped_venues)
+                self.assertFalse(any("isitsolved.com" in u for u in requested_urls))
+                self.assertFalse(
+                    any("raw.githubusercontent.com/kolinhuang0427/open-math-results" in u for u in requested_urls)
+                )
 
 
 class CiChangesTests(unittest.TestCase):
