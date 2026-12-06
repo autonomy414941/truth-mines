@@ -6372,7 +6372,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T01:38:28Z",
+  "generated_at": "2026-12-06T01:44:53Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11201,9 +11201,9 @@
       "settled": 99
     },
     "drift": {
-      "current": 1262,
+      "current": 1261,
       "moved": 269,
-      "unchecked": 3439
+      "unchecked": 3440
     },
     "fields_covered": 30,
     "fields_total": 30,
