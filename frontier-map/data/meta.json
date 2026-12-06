@@ -3026,6 +3026,28 @@
           "kakeya-conjecture-r4:minkowski-dimension-in-r4:implied-by-spherical-restriction"
         ]
       },
+      "freyd-generating-hypothesis:chromatic-ghost-ideal-nonnilpotence": {
+        "checked_results": [
+          {
+            "case": "freyd-generating-hypothesis:chromatic-ghost-ideal-nonnilpotence",
+            "check": "review: audited K(h)-locality Lemma 2.1, convention-independent central stabilizer action and Lubin-Tate rigidity/Kronecker duality Lemma 3.1, uniform Pic_h trivialization via R_F^x and p-adic log Lemma 4.1, Behrens-Davis discrete-model continuous cobar comparison Prop 5.1, explicit central bar homotopy Prop 5.2, Mathew descendability and finite-stage Adams exact-couple filtration-shift killing Prop 5.3 and Cor 5.4, Honda p-series LTE detection and regular-sequence lifting Prop 6.1, Pirashvili-Redondo splitting and finite Hom-cardinality Theorem B, Perf(R) full faithfulness and Hovey-Lockridge/Christensen bounds Theorem C, and Section 8 barriers; verified LMSXZ26/MX26/Bar17 verbatim from live arXiv TeX; replayed verify.py and independent.py under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "freyd-generating-hypothesis:chromatic-ghost-ideal-nonnilpotence:all-heights-primes-theorems-a-b-c",
+            "locator": "README.md, Theorems A, B, C and Section 8 (non-nilpotence p^{r-1} I^k != 0 and infinite composition index for all four topological chromatic ghost ideals at every prime p and height h >= 1; non-classification and non-fullness of H_{P_h} and pi_* on Sp_{K(h)}^omega and Sp_{E_h}^omega; ghdim = gldim = w.gl.dim_gr = gl.dim_gr = inf for L_h S^0 and L_{K(h)} S^0; category-wide E_h-descendability failure in Sp_{T(h)} for h >= 2 and Observation 8.1)",
+            "quote": "1. **Infinite chromatic composition index (Theorem A):** At every prime $p$ and every height $h \\ge 1$, all four topological chromatic ghost ideals — $\\mathbb{Z}$-graded and $\\mathrm{Pic}_h$-graded in $\\mathrm{Sp}_{K(h)}^\\omega$, and $\\mathbb{Z}$-graded and $\\mathrm{Pic}(\\mathrm{Sp}_{E_h})$-graded in $\\mathrm{Sp}_{E_h}^\\omega$ — satisfy $p^{r-1} \\mathcal{I}^k \\neq 0$ for all $r, k \\ge 1$ and hence have infinite composition index. When $p \\nmid h$ and $(p-1) \\nmid h$ (in particular, for all $p > h + 1$), the explicit exponent $d_{\\mathrm{eff}} = h^2 + 1$ already suffices to produce a $\\mathrm{Pic}_h$-graded ghost; at height $h = 1$ and odd $p$, $d_{\\mathrm{eff}} = 2$ with $u = 1 + p^r$ yields ghosts whose powers $\\psi_{u, m}, \\dots, \\psi_{u, m}^k$ all have the **same exact** additive order $p^r$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/17df86f92c3b3e25dcbe57d90778eca54e91d8c2/experiments/chromatic-ghost-ideal-nonnilpotence/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "fujita-conjecture:grassmann-bundle-adjoints": {
         "checked_results": [
           {
@@ -6850,7 +6872,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T11:40:27Z",
+  "generated_at": "2026-12-06T11:48:59Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11680,8 +11702,8 @@
     },
     "drift": {
       "current": 1258,
-      "moved": 258,
-      "unchecked": 3457
+      "moved": 257,
+      "unchecked": 3458
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11697,7 +11719,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 349,
+      "truth_mines": 350,
       "wikipedia": 375
     },
     "own_mentions": 1506,
