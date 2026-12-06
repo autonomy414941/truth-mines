@@ -33,7 +33,7 @@ Standalone Lean 4 packages prepared for independent kernel verification live und
 | `papers/` | Standalone LaTeX manuscripts and submission bundles built from verified results in this repository. |
 | `frontier-map/` | Unified open-problem catalog across all 30 arXiv `math.*` subjects, with a local visual atlas built by `python3 -B frontier-map/atlas.py`. See [frontier-map/README.md](frontier-map/README.md). |
 | `mining/` | Lean frontier inspection and investigation ranking. See [mining/README.md](mining/README.md). |
-| `tools/` | Kernel-level Lean axiom auditor (`verify_lean.py`), ten-venue prior-art checker (`check_prior_art.py`), prior-work gate (`check_records.py`), pre-merge submission gate (`check_submission.py`), blind portfolio evaluator (`blind_eval.py`), and Formal Conjectures indexer (`index_formal_conjectures.py`). See [tools/README.md](tools/README.md). |
+| `tools/` | Kernel-level Lean axiom auditor (`verify_lean.py`), cross-vendor blind specification auditor (`audit_spec.py`), reusable Lean/verifier arsenal search (`search_arsenal.py`), external prior-art checker (`check_prior_art.py`), prior-work gate (`check_records.py`), pre-merge submission gate (`check_submission.py`), blind portfolio evaluator (`blind_eval.py`), and Formal Conjectures indexer (`index_formal_conjectures.py`). See [tools/README.md](tools/README.md). |
 
 ## Verification
 

@@ -959,8 +959,8 @@ def _extract_lean_declarations(
             raw_name = match.group("name") or match.group("cls_name") or match.group("inst_name")
             if raw_kind == "instance" and not raw_name:
                 raw_name = f"instance@L{lineno}"
-            assert raw_kind in VALID_DECL_KINDS
-            assert raw_name is not None
+            if raw_kind not in VALID_DECL_KINDS or raw_name is None:
+                continue
             prefix = _active_namespace_prefix(scope_stack)
             full_name = _qualify_name(prefix, raw_name)
             is_private = bool(_PRIVATE_MOD_RE.search(mods))

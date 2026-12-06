@@ -65,12 +65,13 @@ a free key allows about 1,000 searches a day. The key is never written to the re
 
 ## Run the pre-merge submission gate
 
-`check_submission.py` audits explicit file or directory targets, a git diff (`--diff BASE`, including untracked files), or both. It runs six checks:
+`check_submission.py` audits explicit file or directory targets, a git diff (`--diff BASE`, including untracked files), or both. It runs seven checks:
 
 - Privacy scan across text files up to 2 MiB for personal home directory paths, private key headers, standard token prefixes, inline credential assignments, and raw non-documentation IPv4 addresses in SSH or URL contexts. Pass `--extra-deny-file PATH` or set `CHECK_SUBMISSION_DENY_PATTERNS` to enforce operator-local regex rules at runtime.
 - AST check for bare `assert` statements in non-test Python files under `experiments/`, because `python3 -E -B -O` skips bare assertions.
-- Prior-work record completeness for every touched `experiments/<slug>` directory and `search_keys` coverage on Lean `@[open_question]` declarations. The gate requires all ten venues of `check_prior_art.py` by default. Pass `--allow-legacy-venues` to accept older reports that predate `hexagon` and `zenodo`.
+- Prior-work record completeness for every touched `experiments/<slug>` directory and `search_keys` coverage on Lean `@[open_question]` declarations. The gate requires all venues of `check_prior_art.py` by default. Pass `--allow-legacy-venues` to accept older reports that predate newer venues.
 - Static Lean hygiene check on in-scope `.lean` files outside `tools/`, blocking raw suppression directives (`warn.sorry`, `guard_msgs`, `skipKernelTC`) and comment-stripped broad imports, bare `sorry`, `native_decide`, and local `axiom` declarations.
+- Blind specification audit verification for any committed `spec-audit.json` or `audit-verdict.json`, checking schema consistency, `status == "PASS"`, and zero SHA-256 drift against the referenced repository-relative Lean file (warning when translator and referee share a vendor).
 - Optional execution of discovered experiment verifiers (`verify*.py`, `independent*.py`, `check*.py`, excluding test files) under `python3 -E -B -O` when you pass `--run-verifiers`. Control the per-script limit with `--verifier-timeout SEC`.
 - Automatic `frontier-map/` verification (`audit_curated.py --strict` and `test_evidence.py`) whenever a target touches `frontier-map/` or you pass `--check-frontier-map`. Pass `--skip-frontier-map` to disable it.
 
@@ -94,6 +95,36 @@ python3 -E -B tools/check_submission.py --diff main --json --extra-deny-file loc
 python3 -E -B tools/blind_eval.py inventory
 python3 -E -B tools/blind_eval.py packet --blind --seed 42 --limit 10
 python3 -E -B tools/blind_eval.py aggregate judge_a.json judge_b.json --format markdown
+```
+
+## Audit Lean 4 specifications blindly across vendors
+
+`audit_spec.py` performs a two-pass blind specification alignment check against a verbatim mathematical source statement, catching definition drift, quantifier swaps, boundary truncation, and vacuous hypotheses before external submission:
+
+- **Pass 1 (strictly blind back-translation)**: strips all Lean comments and docstrings (preserving string literals) and asks `--translator` (`claude`, `codex`, or `gemini`) in a fresh empty temporary directory to translate only the Lean specification into plain mathematics without seeing the source statement.
+- **Pass 2 (independent alignment referee)**: asks `--referee` (defaulting to a different vendor) in a separate empty temporary directory to compare the Lean specification, Pass 1 back-translation, and verbatim source statement across six required dimensions (`quantifiers`, `domains`, `boundary_cases`, `inequality_direction`, `non_vacuity`, `faithfulness`). Any `fail` item, `unclear` item, or `blocker` issue mechanically rejects `PASS`.
+- **`packet`** emits a deterministic offline audit packet (`json` or `markdown`) with raw and comment-stripped SHA-256 digests.
+- **`verify`** re-checks a saved verdict JSON against the current Lean file's SHA-256 and consistency rules without calling any model.
+
+```sh
+python3 -B tools/audit_spec.py packet TruthMines/EarIntersectingTriangulations/Challenge.lean --format json
+python3 -B tools/audit_spec.py run Challenge.lean --source-file statement.txt --translator claude --referee gemini --write-json spec-audit.json
+python3 -B tools/audit_spec.py verify spec-audit.json --lean Challenge.lean --format markdown
+```
+
+## Search reusable Lean libraries and verifiers
+
+`search_arsenal.py` indexes `TruthMines/**/*.lean` (module exports and public declarations), `experiments/**/{verify,independent,check}*.py` (excluding `test_*.py`), and optional external `PaperLib/` checkouts (`--paperlib PATH`). Any Lean file flagged with `@[megatheorem]`, `@[megatheorem_corollary]`, raw `axiom`, bare `sorry`, or `native_decide` is marked `axiom_clean=False` and excluded by default unless `--include-axiomatic` is passed.
+
+- **`search`** performs deterministic multi-term camelCase/snake_case search with filters (`--kind`, `--tag`, `--package`, `--source`, `--include-private`, `--limit`, `--format text|markdown|json`).
+- **`catalog`** summarizes reusable modules, theorems, definitions, verifiers, and technique tags per package (`--format markdown|json`).
+- **`tags`** lists counts across all 16 inferred technique tags (`decide-kernel`, `nullstellensatz`, `convex-hull`, `interval-arithmetic`, `sdp-flag-algebra`, `oriented-matroid`, `p-adic`, `graph-theory`, `game-strategy`, `spectral`, `exact-rational`, `polynomial`, `number-theory`, `geometry`, `probability`, `combinatorics`).
+
+```sh
+python3 -B tools/search_arsenal.py tags
+python3 -B tools/search_arsenal.py search nullstellensatz --limit 10
+python3 -B tools/search_arsenal.py search --tag convex-hull --kind lean-decl --format markdown
+python3 -B tools/search_arsenal.py catalog --format markdown
 ```
 
 ## Run unit tests
