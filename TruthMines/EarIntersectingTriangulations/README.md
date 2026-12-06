@@ -1,5 +1,7 @@
 # Exact Ear-Intersecting Kalai–Meagher Conjecture for Polygon Triangulations
 
+Registered in the Palomar Registry as [`PALOMAR-2026-12-06-000008`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000008&version=1) (standalone package [`truth-mines/ear-intersecting-triangulations`](https://github.com/truth-mines/ear-intersecting-triangulations)).
+
 This directory unconditionally proves the **Exact Ear-Intersecting Kalai–Meagher Conjecture** with full star uniqueness for every convex `sides`-gon with `sides ≥ 4`, completely resolving the main open problem of Imre Leader and Ta Sheng Tan, *Some results on intersecting families of triangulations* (`arXiv:2610.39116v1`), and tightening their Theorem 3 finite upper bound `T_{n-1} + T_{n-3} = (17/16 + o(1)) T_{n-1}` to the exact extremal bound `T_{n-1} = C_{n-3}` for all `n ≥ 4`. Every proof uses standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`, no custom axioms, and no `native_decide`.
 
 ## Theorem statement
