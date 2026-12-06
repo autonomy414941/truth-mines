@@ -2920,8 +2920,8 @@ class CheckPriorArtTests(unittest.TestCase):
                     self.assertNotIn("203.0.113.88", z_err.error)
                     self.assertFalse((err_cache / "zenodo").exists() and list((err_cache / "zenodo").glob("*.json")))
 
-    def test_zenodo_falls_back_to_datacite_on_403_and_429_with_exclusion_and_dedup(self) -> None:
-        for blocked_status in (403, 429):
+    def test_zenodo_uses_doi_registry_during_http_blocks_and_gateway_failures(self) -> None:
+        for blocked_status in (403, 429, 502, 503, 504):
             with self.subTest(blocked_status=blocked_status):
                 zenodo_calls: list[str] = []
                 datacite_calls: list[str] = []

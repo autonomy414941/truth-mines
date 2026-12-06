@@ -10,7 +10,7 @@ Queries ten public external surfaces (twelve venues) before committing serious e
 5. arXiv API (export.arxiv.org, with DataCite 10.48550 DOI registry fallback on HTTP 403/429).
 6. OpenAlex Works API (api.openalex.org) for published non-arXiv mathematics literature.
 7. Hexagon Math API (hexagonmath.org/api/v1/works) for AI-assisted and open-math preprints.
-8. Zenodo API (zenodo.org/api/records, with DataCite 10.5281 DOI registry fallback on HTTP 403/429).
+8. Zenodo API (zenodo.org/api/records, with DataCite 10.5281 DOI registry fallback on HTTP 403/429/502/503/504).
 9. Is It Solved? search API (isitsolved.com/api/search) for real-time claims and status tracking.
 10. Watched live AI-math / Lean miner repositories (cached raw markdown indexes).
 
@@ -1483,7 +1483,7 @@ def _check_zenodo(
                             except (json.JSONDecodeError, ValueError) as exc:
                                 errors.append(f"JSON parse error for {and_q}: {exc}")
                                 continue
-                        elif and_resp.status in (403, 429):
+                        elif and_resp.status in (403, 429, 502, 503, 504):
                             zenodo_blocked = True
                             zenodo_block_status = and_resp.status
                             term_hits = None
@@ -1492,7 +1492,7 @@ def _check_zenodo(
                             continue
                     if term_hits is not None:
                         _write_cached_hits(cache_dir, "zenodo", cache_key, "zenodo", term_hits)
-                elif resp.status in (403, 429):
+                elif resp.status in (403, 429, 502, 503, 504):
                     zenodo_blocked = True
                     zenodo_block_status = resp.status
                 else:
