@@ -1,0 +1,30 @@
+formula	variant	seconds	finished	note
+d5-n10-k6 type 1	encode_path.py	0.06	yes	CaDiCaL 3.1.0 without proof output
+d5-n10-k6 type 2	encode_path.py	0.04	yes	CaDiCaL 3.1.0 without proof output
+d5-n10-k6 type 3	encode_path.py	0.04	yes	CaDiCaL 3.1.0 without proof output
+d5-n10-k6 type 4	encode_path.py	0.19	yes	CaDiCaL 3.1.0 without proof output
+d6-n12-k7 type 1	encode_path.py	579	yes	without proof output, second machine
+d6-n12-k7 type 1	encode_path.py	672	yes	with LRAT streamed to a checker
+d6-n12-k7 type 1	random cube 1 of 8 drawn from 2^8 (speedup-attempts/sample_cubes.py m=8 samples=8 seed=1)	260	yes	without proof output
+d6-n12-k7 type 1	random cube 2 of 8 drawn from 2^8 (speedup-attempts/sample_cubes.py m=8 samples=8 seed=1)	157	yes	without proof output
+d6-n12-k7 type 1	random cube 3 of 8 drawn from 2^8 (speedup-attempts/sample_cubes.py m=8 samples=8 seed=1)	177	yes	without proof output
+d6-n12-k7 type 1	random cube 4 of 8 drawn from 2^8 (speedup-attempts/sample_cubes.py m=8 samples=8 seed=1)	115	yes	without proof output
+d6-n12-k7 type 1	random cube 5 of 8 drawn from 2^8 (speedup-attempts/sample_cubes.py m=8 samples=8 seed=1)	96	yes	without proof output
+d6-n12-k7 type 1	random cube 6 of 8 drawn from 2^8 (speedup-attempts/sample_cubes.py m=8 samples=8 seed=1)	88	yes	without proof output
+d6-n12-k7 type 1	random cube 7 of 8 drawn from 2^8 (speedup-attempts/sample_cubes.py m=8 samples=8 seed=1)	74	yes	without proof output
+d6-n12-k7 type 1	random cube 8 of 8 drawn from 2^8 (speedup-attempts/sample_cubes.py m=8 samples=8 seed=1)	126	yes	without proof output
+d6-n12-k7 type 1	plus link-diameter clauses (speedup-attempts/encode_link_lemmas.py)	663	no	stopped
+d6-n12-k7 type 1	encode_path.py ridges	451	yes	without proof output; written by an earlier prototype that gave the same clauses in another order
+d6-n13-k8 type 1	plus link-diameter clauses (speedup-attempts/encode_link_lemmas.py)	663	no	stopped
+d7-n14-k8 types 1-8	encode_path.py	8700	no	stopped; eight at once, each with about 80% of a core
+d7-n14-k8 type 20	encode_path.py	3800	no	stopped
+d6-n13-k8 type 60	encode_path.py	2341	yes	without proof output, run beside the next row
+d6-n13-k8 type 60	encode_path.py ridges	1156	yes	without proof output, run beside the previous row
+d6-n12-k7 type 1	encode_path.py, CaDiCaL default	672	yes	without proof output, run beside the next row
+d6-n12-k7 type 1	encode_path.py, CaDiCaL --unsat	658	yes	without proof output, run beside the previous row
+d6-n13-k8 type 485	encode_path.py ridges	8675	no	stopped; run beside the next row, without proof output, on a machine shared with other jobs
+d6-n13-k8 type 393	encode_path.py ridges	8675	no	stopped; run beside the previous row, without proof output, on a machine shared with other jobs
+d6-n13-k8 type 60	encode_path.py ridges	300	no	stopped; the LRAT proof written in 300 seconds was 331 MB, 83 MB after zstd -1
+d6-n13-k8 type 3	encode_path.py ridges	281	yes	proof compressed with zstd -1 (56 MB), then checked by cake_lpr in 47 seconds with a 3 GiB heap
+d6-n12-k7 type 1	encode_path.py ridges, 241 cubes from march_cu -d 8 (speedup-attempts/time_lookahead_cubes.sh)	4004	yes	total over the cubes, solved 100 at a time beside other jobs, without proof output; the longest took 59 seconds; making the cubes took 24 seconds
+d6-n12-k7 type 1	encode_path.py ridges plus the negation of each of the 241 cubes	0.9	yes	without proof output

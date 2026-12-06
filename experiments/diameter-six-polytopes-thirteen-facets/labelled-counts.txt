@@ -1,0 +1,9 @@
+Brute-force counts of labelled paths with P_0 = {0..d-1} (count_labelled_paths.c, gcc -O2).
+"fixed" runs count the paths whose first pivot removes 0 and adds d, times d(n-d); the (6,12,7)
+lines check that factor against a run without it.
+
+d=6 n=12 k=7 labelled=10368000 (first pivot fixed)
+d=6 n=12 k=7 labelled=10368000
+d=5 n=12 k=8 labelled=3395952000 (first pivot fixed)
+d=6 n=13 k=8 labelled=3458246400 (first pivot fixed)
+d=7 n=14 k=8 labelled=1016064000 (first pivot fixed)
