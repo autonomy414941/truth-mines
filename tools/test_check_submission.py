@@ -460,7 +460,6 @@ class SpecAuditGateTest(unittest.TestCase):
         self.assertEqual(payload_ok["error_count"], 0)
         self.assertEqual(payload_ok["warning_count"], 0)
 
-        # Same-vendor verdict passes with a warning.
         verdict_path.write_text(
             json.dumps(self._make_verdict(translator="claude", referee="claude"), indent=2),
             encoding="utf-8",
@@ -471,7 +470,6 @@ class SpecAuditGateTest(unittest.TestCase):
         self.assertEqual(payload_warn["warning_count"], 1)
         self.assertEqual(payload_warn["findings"][0]["check"], "spec_audit")
 
-        # Non-PASS status fails the gate.
         verdict_path.write_text(
             json.dumps(
                 self._make_verdict(
@@ -486,7 +484,6 @@ class SpecAuditGateTest(unittest.TestCase):
         self.assertEqual(code_nr, 1)
         self.assertIn("NEEDS_REVIEW", out_nr)
 
-        # Mutating the Lean file triggers SHA-256 drift failure.
         verdict_path.write_text(json.dumps(self._make_verdict(), indent=2), encoding="utf-8")
         self.lean.write_text("theorem sample : 1 + 1 = 3 := by sorry\n", encoding="utf-8")
         code_drift, out_drift, _ = run_cli(["--root", str(self.root), "--json", "TruthMines/SampleSpec"])

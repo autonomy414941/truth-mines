@@ -60,6 +60,24 @@ VALID_DECL_KINDS: tuple[DeclKind, ...] = (
     "class",
     "instance",
 )
+_DECL_KIND_MAP: dict[str, DeclKind] = {kind: kind for kind in VALID_DECL_KINDS}
+_LEADING_TRIVIA_TOKENS: frozenset[int] = frozenset(
+    {tokenize.ENCODING, tokenize.NL, tokenize.NEWLINE, tokenize.COMMENT}
+)
+_STATEMENT_TERMINATOR_TOKENS: frozenset[int] = frozenset(
+    {tokenize.NEWLINE, tokenize.NL, tokenize.COMMENT, tokenize.ENDMARKER}
+)
+
+_SCORE_EXACT_NAME = 1000.0
+_SCORE_EXACT_BASENAME = 400.0
+_SCORE_NAME_MATCH = 150.0
+_SCORE_PACKAGE_MATCH = 120.0
+_SCORE_EXACT_TAG = 60.0
+_SCORE_TAG_MATCH = 45.0
+_SCORE_SIGNATURE_MATCH = 20.0
+_SCORE_SUMMARY_MATCH = 8.0
+_BONUS_FULL_QUERY_EXACT_NAME = 10000.0
+_BONUS_FULL_QUERY_EXACT_BASENAME = 4000.0
 
 SKIPPED_DIR_NAMES: frozenset[str] = frozenset(
     {".git", ".lake", ".venv", "__pycache__", "node_modules"}
@@ -519,7 +537,6 @@ def _truncate(text: str, max_chars: int) -> str:
 
 
 def _clean_doc_summary(raw: str, max_chars: int = MAX_SUMMARY_CHARS) -> str:
-    """Turn a Lean doc comment or Python docstring into a compact single-line summary."""
     lines = [line.strip() for line in raw.strip().splitlines()]
     paragraphs: list[str] = []
     current: list[str] = []
@@ -559,13 +576,7 @@ def _readme_first_line(readme_path: Path) -> str:
     return ""
 
 
-def scan_lean_source(text: str) -> _ScannedLean:
-    """Strip Lean comments and strings while extracting module docs and `/--` doc comments.
-
-    Line numbers are preserved identically to `text`. Each `_DocComment` records its
-    `start_offset` and `end_offset` in the returned `stripped` string so callers can
-    inspect intervening attributes/whitespace directly in `stripped`.
-    """
+def _scan_lean_source(text: str) -> _ScannedLean:
     rx = _LEAN_SCAN_RAW_RE if "r#" in text else _LEAN_SCAN_SIMPLE_RE
     out: list[str] = []
     module_docs: list[str] = []
@@ -725,7 +736,6 @@ def _has_decide_kernel_proof(stripped_text: str) -> bool:
 
 
 def _extract_leading_imports(stripped: str) -> str:
-    """Collect `import ...` lines from the top header of a Lean file without splitting the whole file."""
     imports: list[str] = []
     pos = 0
     n = len(stripped)
@@ -832,29 +842,35 @@ _BRACKET_DELTA: dict[str, tuple[int, int]] = {
 }
 
 
+def _try_balanced_assign_signature(window: str) -> str | None:
+    eq = window.find(":=")
+    if eq == -1:
+        return None
+    head = window[:eq]
+    if (
+        head.count("(") == head.count(")")
+        and head.count("[") == head.count("]")
+        and head.count("{") == head.count("}")
+        and "⟨" not in head
+        and "where" not in head
+        and " by" not in head
+        and "\n|" not in head
+        and "\n  |" not in head
+        and "\n\t|" not in head
+    ):
+        raw_sig = head.lstrip()
+        if raw_sig.startswith("@["):
+            raw_sig = _LEADING_ATTRS_RE.sub("", raw_sig)
+        return _truncate(raw_sig, MAX_SIGNATURE_CHARS)
+    return None
+
+
 def _extract_lean_signature(stripped: str, char_start: int, max_end: int) -> str:
-    """Extract normalized single-line signature up to depth-0 `:=`, `where`, `by`, or arm `|`."""
     window = stripped[char_start : min(max_end, char_start + 1200)]
 
-    # Fast path: balanced `:=` without earlier `where`, `by`, or equation-arm `|`.
-    eq = window.find(":=")
-    if eq != -1:
-        head = window[:eq]
-        if (
-            head.count("(") == head.count(")")
-            and head.count("[") == head.count("]")
-            and head.count("{") == head.count("}")
-            and "⟨" not in head
-            and "where" not in head
-            and " by" not in head
-            and "\n|" not in head
-            and "\n  |" not in head
-            and "\n\t|" not in head
-        ):
-            raw_sig = head.lstrip()
-            if raw_sig.startswith("@["):
-                raw_sig = _LEADING_ATTRS_RE.sub("", raw_sig)
-            return _truncate(raw_sig, MAX_SIGNATURE_CHARS)
+    fast_sig = _try_balanced_assign_signature(window)
+    if fast_sig is not None:
+        return fast_sig
 
     depths = [0, 0, 0, 0]
     cut = len(window)
@@ -900,7 +916,6 @@ _INDENTED_DECL_PROBE_RE = re.compile(
 def _extract_lean_declarations(
     stripped: str,
 ) -> tuple[list[_RawLeanDecl], list[int]]:
-    """Parse declarations and top-level boundary offsets in a single regex-accelerated pass."""
     decls: list[_RawLeanDecl] = []
     boundaries: list[int] = []
     scope_stack: list[tuple[str, list[str]]] = []
@@ -959,7 +974,8 @@ def _extract_lean_declarations(
             raw_name = match.group("name") or match.group("cls_name") or match.group("inst_name")
             if raw_kind == "instance" and not raw_name:
                 raw_name = f"instance@L{lineno}"
-            if raw_kind not in VALID_DECL_KINDS or raw_name is None:
+            decl_kind = _DECL_KIND_MAP.get(raw_kind) if raw_kind is not None else None
+            if decl_kind is None or raw_name is None:
                 continue
             prefix = _active_namespace_prefix(scope_stack)
             full_name = _qualify_name(prefix, raw_name)
@@ -969,7 +985,7 @@ def _extract_lean_declarations(
                     line=lineno,
                     char_start=offset,
                     char_end=end_offset,
-                    kind=raw_kind,  # type: ignore[arg-type]
+                    kind=decl_kind,
                     name=full_name,
                     is_private=is_private,
                     mods_text=mods,
@@ -999,7 +1015,6 @@ def _match_preceding_doc(
     decl_start: int,
     doc_cursor: int,
 ) -> tuple[str, int]:
-    """Attach the immediately preceding `/-- ... -/` doc comment when only attributes/space intervene."""
     candidate: _DocComment | None = None
     idx = doc_cursor
     while idx < len(doc_comments) and doc_comments[idx].end_offset <= decl_start:
@@ -1037,7 +1052,7 @@ def index_lean_file(
 ) -> tuple[ArsenalItem, ...]:
     """Index one Lean 4 file into its module item and declaration items."""
     text = file_path.read_text(encoding="utf-8", errors="replace")
-    scanned = scan_lean_source(text)
+    scanned = _scan_lean_source(text)
     stripped = scanned.stripped
     file_flags = detect_axiom_flags(stripped)
     axiom_clean = len(file_flags) == 0
@@ -1186,14 +1201,13 @@ def _is_verifier_script(path: Path) -> bool:
 
 
 def _extract_python_module_docstring(text: str) -> str:
-    """Extract a Python module docstring lazily without parsing large data tables."""
     parts: list[str] = []
     started = False
     try:
         for tok in tokenize.generate_tokens(io.StringIO(text).readline):
             tt = tok.type
             if not started:
-                if tt in (tokenize.ENCODING, tokenize.NL, tokenize.NEWLINE, tokenize.COMMENT):
+                if tt in _LEADING_TRIVIA_TOKENS:
                     continue
                 if tt == tokenize.STRING:
                     val = ast.literal_eval(tok.string)
@@ -1208,9 +1222,8 @@ def _extract_python_module_docstring(text: str) -> str:
                     if isinstance(val, str):
                         parts.append(val)
                         continue
-                if tt in (tokenize.NEWLINE, tokenize.NL, tokenize.COMMENT, tokenize.ENDMARKER):
+                if tt in _STATEMENT_TERMINATOR_TOKENS:
                     break
-                # Followed by an operator/attribute (e.g. "foo".strip()), not a docstring statement.
                 return ""
     except (tokenize.TokenError, SyntaxError, ValueError):
         return ""
@@ -1224,7 +1237,6 @@ def index_verifier_file(
     experiments_dir: Path,
     readme_cache: dict[Path, str] | None = None,
 ) -> ArsenalItem:
-    """Index one Python verification script under `experiments/`."""
     text = file_path.read_text(encoding="utf-8", errors="replace")
     rel_path = file_path.relative_to(repo_root).as_posix()
     rel_exp = file_path.relative_to(experiments_dir)
@@ -1562,39 +1574,35 @@ def _score_item(
     for term, t_compact, t_subtokens in term_specs:
         t_score = 0.0
 
-        # Name hierarchy: exact full name > symbol basename > name substring / package
         if term == name_lower:
-            t_score += 1000.0
+            t_score += _SCORE_EXACT_NAME
         elif (
             term == basename_lower
             or term == basename_stem_lower
             or (t_compact and len(t_compact) >= 2 and t_compact == basename_compact)
         ):
-            t_score += 400.0
+            t_score += _SCORE_EXACT_BASENAME
         elif _term_matches_field(
             term, t_compact, t_subtokens, name_lower, name_compact, name_tokens
         ):
-            t_score += 150.0
+            t_score += _SCORE_NAME_MATCH
         elif _term_matches_field(
             term, t_compact, t_subtokens, package_lower, package_compact, package_tokens
         ):
-            t_score += 120.0
+            t_score += _SCORE_PACKAGE_MATCH
 
-        # Tag match
         if term in tags_lower:
-            t_score += 60.0
+            t_score += _SCORE_EXACT_TAG
         elif _term_matches_field(
             term, t_compact, t_subtokens, tags_joined, tags_compact, tags_tokens
         ):
-            t_score += 45.0
+            t_score += _SCORE_TAG_MATCH
 
-        # Signature match
         if _term_matches_field(term, t_compact, t_subtokens, sig_lower, sig_compact, sig_tokens):
-            t_score += 20.0
+            t_score += _SCORE_SIGNATURE_MATCH
 
-        # Summary match
         if _term_matches_field(term, t_compact, t_subtokens, sum_lower, sum_compact, sum_tokens):
-            t_score += 8.0
+            t_score += _SCORE_SUMMARY_MATCH
 
         if t_score <= 0.0:
             return None
@@ -1602,24 +1610,42 @@ def _score_item(
         matched_terms.append(term)
         term_score_sum += t_score
 
-    score = term_score_sum / len(term_specs)
+    score = (term_score_sum / len(term_specs)) + _full_query_bonus(
+        full_query_lower=full_query_lower,
+        full_query_compact=full_query_compact,
+        term_count=len(term_specs),
+        name_lower=name_lower,
+        basename_lower=basename_lower,
+        basename_stem_lower=basename_stem_lower,
+        basename_compact=basename_compact,
+    )
+    return round(score, 4), tuple(matched_terms)
 
-    # Full-query bonus guarantees exact full name > exact symbol basename over multi-term noise.
+
+def _full_query_bonus(
+    *,
+    full_query_lower: str,
+    full_query_compact: str,
+    term_count: int,
+    name_lower: str,
+    basename_lower: str,
+    basename_stem_lower: str,
+    basename_compact: str,
+) -> float:
     if full_query_lower == name_lower:
-        score += 10000.0
-    elif (
+        return _BONUS_FULL_QUERY_EXACT_NAME
+    if (
         full_query_lower == basename_lower
         or full_query_lower == basename_stem_lower
         or (
-            len(term_specs) == 1
+            term_count == 1
             and full_query_compact
             and len(full_query_compact) >= 2
             and full_query_compact == basename_compact
         )
     ):
-        score += 4000.0
-
-    return round(score, 4), tuple(matched_terms)
+        return _BONUS_FULL_QUERY_EXACT_BASENAME
+    return 0.0
 
 
 def _passes_filters(

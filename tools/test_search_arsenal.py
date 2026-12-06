@@ -19,7 +19,6 @@ def run_cli(argv: list[str]) -> tuple[int, str, str]:
 
 
 def build_synthetic_repo(root: Path) -> None:
-    # 1. Clean Lean package with nested comments, strings, all declaration kinds, and docstrings
     null_pkg = root / "TruthMines" / "NullstellensatzLab"
     null_pkg.mkdir(parents=True)
     (null_pkg / "Basic.lean").write_text(
@@ -67,7 +66,6 @@ def build_synthetic_repo(root: Path) -> None:
         encoding="utf-8",
     )
 
-    # 2. Clean Lean package relying on README.md fallback (no /-! module doc)
     sdp_pkg = root / "TruthMines" / "KroneckerCert"
     sdp_pkg.mkdir(parents=True)
     (sdp_pkg / "README.md").write_text(
@@ -83,7 +81,6 @@ def build_synthetic_repo(root: Path) -> None:
         encoding="utf-8",
     )
 
-    # 3. Axiomatic / incomplete Lean files covering all 5 hygiene flags
     bad_pkg = root / "TruthMines" / "FlaggedExamples"
     bad_pkg.mkdir(parents=True)
     (bad_pkg / "Challenge.lean").write_text(
@@ -116,7 +113,6 @@ def build_synthetic_repo(root: Path) -> None:
         encoding="utf-8",
     )
 
-    # 4. Experiment verifiers (including nested verifier, README fallback, excluded test_ and helper)
     exp_null = root / "experiments" / "online-colouring"
     exp_null.mkdir(parents=True)
     (exp_null / "verify_colouring.py").write_text(
@@ -201,7 +197,6 @@ class SearchArsenalLeanExtractionTests(unittest.TestCase):
             ]
             by_name = {it.name: it for it in basic_items}
 
-            # Module item uses /-! doc and is axiom-clean despite comment/string mentions
             mod = by_name["TruthMines.NullstellensatzLab.Basic"]
             self.assertEqual(mod.kind, "lean-module")
             self.assertIsNone(mod.decl_kind)
@@ -212,7 +207,6 @@ class SearchArsenalLeanExtractionTests(unittest.TestCase):
             self.assertIn("exact-rational", mod.tags)
             self.assertIn("decide-kernel", mod.tags)
 
-            # Comments and strings must NOT leak declarations
             for forbidden in (
                 "comment_only_decl",
                 "nested_ignored",
@@ -222,7 +216,6 @@ class SearchArsenalLeanExtractionTests(unittest.TestCase):
             ):
                 self.assertNotIn(forbidden, by_name)
 
-            # All 8 public DeclKinds extracted with namespace qualification
             expected_kinds = {
                 "TruthMines.NullstellensatzLab.coeffRec": "def",
                 "TruthMines.NullstellensatzLab.exists_ne_of_coeffRec": "theorem",
@@ -240,7 +233,6 @@ class SearchArsenalLeanExtractionTests(unittest.TestCase):
                 self.assertEqual(item.decl_kind, decl_kind)
                 self.assertTrue(item.axiom_clean)
 
-            # Anonymous instance gets synthesized line-stamped name
             anon_instances = [
                 it
                 for it in basic_items
@@ -248,7 +240,6 @@ class SearchArsenalLeanExtractionTests(unittest.TestCase):
             ]
             self.assertEqual(len(anon_instances), 1)
 
-            # Preceding /-- docstrings attach across @[simp] and multi-line comments
             coeff_item = by_name["TruthMines.NullstellensatzLab.coeffRec"]
             self.assertEqual(
                 coeff_item.summary, "Recursively computes graph polynomial coefficients."
@@ -263,7 +254,6 @@ class SearchArsenalLeanExtractionTests(unittest.TestCase):
             )
             self.assertIn("decide-kernel", thm_item.tags)
 
-            # README.md fallback summary when module has no /-! doc
             sdp_mod = next(
                 it
                 for it in index.items
@@ -285,12 +275,10 @@ class SearchArsenalLeanExtractionTests(unittest.TestCase):
             )
 
             idx_all = sa.build_arsenal_index(root, include_private=True, workers=1)
-            # Hidden when search_arsenal uses default include_private=False
             self.assertEqual(
                 sa.search_arsenal(idx_all, "internal_helper", include_private=False),
                 (),
             )
-            # Visible when include_private=True
             hits = sa.search_arsenal(idx_all, "internal_helper", include_private=True)
             self.assertEqual(len(hits), 1)
             self.assertEqual(hits[0].item.name, "TruthMines.NullstellensatzLab.internal_helper")
@@ -354,11 +342,9 @@ class SearchArsenalAxiomHygieneTests(unittest.TestCase):
             }
 
             for symbol, flags in expected_flags.items():
-                # Blocked by default
                 default_hits = sa.search_arsenal(index, symbol)
                 self.assertEqual(default_hits, (), f"{symbol} should be excluded by default")
 
-                # Re-included with include_axiomatic=True and exact flags recorded on decl and module
                 inc_hits = sa.search_arsenal(index, symbol, include_axiomatic=True)
                 self.assertGreaterEqual(len(inc_hits), 1)
                 self.assertTrue(all(not h.item.axiom_clean for h in inc_hits))
@@ -387,7 +373,6 @@ class SearchArsenalAxiomHygieneTests(unittest.TestCase):
                     )
                     self.assertEqual(index.paperlib_files, 3)
 
-                    # Clean PaperLib lemma is searchable by default under source="paper-lib"
                     clean_hits = sa.search_arsenal(
                         index, "clean_convex_lemma", kind="lean-decl", source="paper-lib"
                     )
@@ -396,7 +381,6 @@ class SearchArsenalAxiomHygieneTests(unittest.TestCase):
                     self.assertEqual(clean_hits[0].item.package, "ConvexPapers")
                     self.assertIn("convex-hull", clean_hits[0].item.tags)
 
-                    # Megatheorem & megatheorem_corollary are excluded by default
                     self.assertEqual(
                         sa.search_arsenal(index, "paper_megatheorem", source="paper-lib"),
                         (),
@@ -406,7 +390,6 @@ class SearchArsenalAxiomHygieneTests(unittest.TestCase):
                         (),
                     )
 
-                    # Re-included with include_axiomatic=True
                     mega_hits = sa.search_arsenal(
                         index,
                         "paper_megatheorem",
@@ -455,7 +438,6 @@ class SearchArsenalVerifierTests(unittest.TestCase):
             self.assertIn("exact-rational", v_null.tags)
             self.assertTrue(v_null.axiom_clean)
 
-            # Nested verifier falls back to experiment README.md for summary
             v_matroid = verifiers[1]
             self.assertEqual(v_matroid.package, "oriented-chirotope")
             self.assertEqual(v_matroid.signature, "def verify_chirotope_signs")
@@ -497,7 +479,6 @@ class SearchArsenalRankingTests(unittest.TestCase):
             make_item("Ns.spectral_helper"),
             make_item("Ns.spectral"),
             make_item("spectral"),
-            # Tie-breaking pair with identical match tier
             make_item("Ns.tie_b", path="TruthMines/Pkg/B.lean", line=20, summary="unique_needle"),
             make_item("Ns.tie_a", path="TruthMines/Pkg/A.lean", line=5, summary="unique_needle"),
         )
@@ -508,18 +489,17 @@ class SearchArsenalRankingTests(unittest.TestCase):
         self.assertEqual(
             ranked_names,
             [
-                "spectral",  # exact full name
-                "Ns.spectral",  # exact symbol basename
-                "Ns.spectral_helper",  # name substring
-                "Ns.x_tag",  # tag match
-                "Ns.y_sig",  # signature match
-                "Ns.z_summary",  # summary match
+                "spectral",
+                "Ns.spectral",
+                "Ns.spectral_helper",
+                "Ns.x_tag",
+                "Ns.y_sig",
+                "Ns.z_summary",
             ],
         )
         for earlier, later in zip(hits, hits[1:]):
             self.assertGreater(earlier.score, later.score)
 
-        # Deterministic tie-breaking by (source, package, path, line, name)
         tie_hits = sa.search_arsenal(index, "unique_needle")
         self.assertEqual([h.item.name for h in tie_hits], ["Ns.tie_a", "Ns.tie_b"])
         self.assertEqual(tie_hits[0].score, tie_hits[1].score)
@@ -539,16 +519,13 @@ class SearchArsenalRankingTests(unittest.TestCase):
                 snake_hits[0].item.name, "TruthMines.NullstellensatzLab.coeffRec"
             )
 
-            # Multi-term AND query matches items containing all terms
             multi_hits = sa.search_arsenal(index, "nullstellensatz, rational")
             self.assertTrue(len(multi_hits) >= 2)
             for hit in multi_hits:
                 self.assertEqual(hit.matched_terms, ("nullstellensatz", "rational"))
 
-            # Non-matching second term yields no hits
             self.assertEqual(sa.search_arsenal(index, "nullstellensatz nonexistent_xyz"), ())
 
-            # Empty query with filters returns all matching items deterministically
             filtered = sa.search_arsenal(
                 index,
                 "",
@@ -570,7 +547,6 @@ class SearchArsenalCliTests(unittest.TestCase):
             build_synthetic_repo(repo_root)
             build_synthetic_paperlib(paperlib_root, nested_paperlib_dir=True)
 
-            # search --format json
             rc, out, err = run_cli(
                 [
                     "search",
@@ -590,7 +566,6 @@ class SearchArsenalCliTests(unittest.TestCase):
             self.assertTrue(all(h["item"]["axiom_clean"] for h in payload["hits"]))
             self.assertEqual(payload["index_stats"]["paperlib_files"], 3)
 
-            # search --format text and --format markdown
             rc_txt, out_txt, _ = run_cli(
                 ["search", "coeffRec", "--repo-root", str(repo_root), "--format", "text"]
             )
@@ -612,7 +587,6 @@ class SearchArsenalCliTests(unittest.TestCase):
             self.assertIn("`@[megatheorem]`", out_md)
             self.assertIn("mega_result", out_md)
 
-            # catalog --format markdown & json (axiomatic excluded unless requested)
             rc_cat_md, out_cat_md, _ = run_cli(
                 [
                     "catalog",
@@ -644,7 +618,6 @@ class SearchArsenalCliTests(unittest.TestCase):
             pkg_names = {entry["package"] for entry in cat_data["packages"]}
             self.assertIn("FlaggedExamples", pkg_names)
 
-            # tags --format text & json
             rc_tags_txt, out_tags_txt, _ = run_cli(
                 ["tags", "--repo-root", str(repo_root), "--format", "text"]
             )

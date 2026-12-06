@@ -477,7 +477,6 @@ class CliPacketVerifyAndRunTest(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertEqual(json.loads(out)["status"], "PASS")
 
-        # Valid FAIL verdict exits 1.
         fail_verdict = mod.parse_and_validate_verdict(
             make_verdict_json(
                 status="FAIL",
@@ -493,7 +492,6 @@ class CliPacketVerifyAndRunTest(unittest.TestCase):
         code_fail, _, err_fail = run_cli(["verify", str(fail_path), "--lean", str(self.lean_file)])
         self.assertEqual(code_fail, 1, err_fail)
 
-        # Inconsistent saved PASS with failed checklist item exits 2.
         bad_pass_checklist = mod.verdict_to_dict(pass_verdict)
         bad_pass_checklist["checklist"] = make_checklist(
             overrides={"quantifiers": ("fail", "Quantifier order inverted.")}
@@ -506,7 +504,6 @@ class CliPacketVerifyAndRunTest(unittest.TestCase):
         self.assertEqual(code_bad_cl, 2)
         self.assertIn("Inconsistent PASS", err_bad_cl)
 
-        # Inconsistent saved PASS with blocker issue exits 2.
         bad_pass_blocker = mod.verdict_to_dict(pass_verdict)
         bad_pass_blocker["issues"] = [
             {
@@ -523,7 +520,6 @@ class CliPacketVerifyAndRunTest(unittest.TestCase):
         self.assertEqual(code_bad_bl, 2)
         self.assertIn("Inconsistent PASS", err_bad_bl)
 
-        # Drifted Lean file changes SHA-256 -> verify MUST reject with exit 2.
         self.lean_file.write_text(
             SAMPLE_LEAN_WITH_COMMENTS + "\n-- harmless drift\n",
             encoding="utf-8",
@@ -595,7 +591,6 @@ class CliPacketVerifyAndRunTest(unittest.TestCase):
         self.assertEqual(len(recorded_calls), 2)
 
         call1, call2 = recorded_calls
-        # Both passes must run in separate, completely empty temporary directories outside the repo/Lean dir.
         self.assertTrue(call1["cwd_exists"])
         self.assertTrue(call2["cwd_exists"])
         self.assertEqual(call1["cwd_entries"], [])
@@ -606,7 +601,6 @@ class CliPacketVerifyAndRunTest(unittest.TestCase):
         self.assertEqual(call1["timeout"], 45)
         self.assertEqual(call2["timeout"], 45)
 
-        # Default cross-vendor pair: claude -> codex.
         self.assertEqual(
             call1["cmd"],
             ["claude", "-p", "--permission-mode", "dontAsk", "--allowedTools", ""],
@@ -626,19 +620,16 @@ class CliPacketVerifyAndRunTest(unittest.TestCase):
             ],
         )
 
-        # Pass 1 prompt is strictly blind.
         pass1_prompt = str(call1["stdin_text"])
         self.assertNotIn(SAMPLE_SOURCE_STATEMENT, pass1_prompt)
         self.assertNotIn("Secret Problem Conjecture Title", pass1_prompt)
         self.assertIn("theorem sample_bound", pass1_prompt)
 
-        # Pass 2 prompt sees source, Pass 1 back-translation, and Lean spec.
         pass2_prompt = str(call2["stdin_text"])
         self.assertIn(SAMPLE_SOURCE_STATEMENT, pass2_prompt)
         self.assertIn("Theorem sample_bound: for every natural number", pass2_prompt)
         self.assertIn("theorem sample_bound", pass2_prompt)
 
-        # Artifacts written and accepted by `verify`.
         self.assertTrue(out_json.is_file())
         self.assertTrue(out_md.is_file())
         parsed = json.loads(stdout)
@@ -649,7 +640,6 @@ class CliPacketVerifyAndRunTest(unittest.TestCase):
         )
         self.assertEqual(verify_code, 0, verify_err)
 
-        # Exit 1 on FAIL verdict and exit 1 on NEEDS_REVIEW verdict.
         fail_code, _, _ = run_cli(
             [
                 "run",
@@ -703,13 +693,11 @@ class CliPacketVerifyAndRunTest(unittest.TestCase):
         )
         self.assertEqual(review_code, 1)
         self.assertFalse(json.loads(review_stdout)["cross_vendor"])
-        # Round-trip `--keep-comments` verdict through `verify`.
         verify_keep_code, _, verify_keep_err = run_cli(
             ["verify", str(review_json_out), "--lean", str(self.lean_file)]
         )
         self.assertEqual(verify_keep_code, 1, verify_keep_err)
 
-        # Exit 2 on inconsistent PASS verdict, and do not write invalid artifact.
         invalid_out = self.tmp / "should_not_exist.json"
         inconsistent_code, _, inconsistent_err = run_cli(
             [
@@ -737,7 +725,6 @@ class CliPacketVerifyAndRunTest(unittest.TestCase):
         self.assertIn("Inconsistent PASS", inconsistent_err)
         self.assertFalse(invalid_out.exists())
 
-        # Exit 2 on vendor CLI failure.
         cli_fail_code, _, cli_fail_err = run_cli(
             ["run", str(self.lean_file), "--source", SAMPLE_SOURCE_STATEMENT],
             runner=make_fake_runner(make_verdict_json(status="PASS"), fail_pass1=True),
@@ -830,6 +817,14 @@ class CliPacketVerifyAndRunTest(unittest.TestCase):
             mod.invoke_vendor("gemini", pass1, runner=empty_runner)
         self.assertIn("produced empty output", str(ctx.exception))
         self.assertIn("headless tool permission auto-denied", str(ctx.exception))
+
+        for bad_flag in ("--model", "-m", "--model=foo"):
+            with self.assertRaises(ValueError):
+                mod.VendorAdapter(
+                    name="claude",
+                    argv_template=("claude", "-p", bad_flag),
+                    prompt_via_stdin=True,
+                )
 
 
 if __name__ == "__main__":

@@ -103,6 +103,13 @@ class VendorAdapter:
     argv_template: tuple[str, ...]
     prompt_via_stdin: bool
 
+    def __post_init__(self) -> None:
+        for token in self.argv_template:
+            if token in ("--model", "-m") or token.startswith("--model="):
+                raise ValueError(
+                    f"VendorAdapter {self.name!r} must leave the model flag unset (found {token!r})."
+                )
+
     def build_command(self, *, cwd: Path, prompt: str) -> tuple[list[str], str | None]:
         """Render the argv list and optional stdin payload without recursive interpolation."""
         replacements = {"cwd": str(cwd), "prompt": prompt}
@@ -128,7 +135,6 @@ class VendorRunError(RuntimeError):
     """Raised when a vendor CLI invocation fails, times out, or returns empty output."""
 
 
-# Leave model unset in every adapter so each vendor CLI uses its configured default.
 VENDOR_ADAPTERS: dict[VendorName, VendorAdapter] = {
     "claude": VendorAdapter(
         name="claude",
@@ -188,8 +194,24 @@ def _is_lean_id_char(ch: str) -> bool:
     return ch.isalnum() or ch in {"_", "'"}
 
 
+_VERDICT_STATUS_MAP: dict[str, VerdictStatus] = {
+    "PASS": "PASS",
+    "FAIL": "FAIL",
+    "NEEDS_REVIEW": "NEEDS_REVIEW",
+}
+_CHECKLIST_STATUS_MAP: dict[str, ChecklistStatus] = {
+    "pass": "pass",
+    "fail": "fail",
+    "unclear": "unclear",
+}
+_ISSUE_SEVERITY_MAP: dict[str, IssueSeverity] = {
+    "blocker": "blocker",
+    "major": "major",
+    "minor": "minor",
+}
+
+
 def _lean_char_literal_length(text: str, start: int) -> int:
-    """Return length of a Lean 4 char literal at `start`, or 0 if `'` is a prime/other."""
     if start > 0 and _is_lean_id_char(text[start - 1]):
         return 0
     n = len(text)
@@ -220,7 +242,6 @@ def _lean_char_literal_length(text: str, start: int) -> int:
 
 
 def _tokenize_lean(source: str) -> list[tuple[str, str]]:
-    """Lex Lean 4 source into `(kind, text)` chunks for accurate comment stripping."""
     tokens: list[tuple[str, str]] = []
     n = len(source)
     i = 0
@@ -383,7 +404,6 @@ def strip_lean_comments(source: str) -> str:
             rendered = rendered.rstrip(" \t")
         kept_lines.append(rendered)
 
-    # Collapse runs of consecutive blank lines and trim outer blank lines.
     compacted: list[str] = []
     for line in kept_lines:
         if line == "":
@@ -401,7 +421,6 @@ def strip_lean_comments(source: str) -> str:
 
 
 def _blank_comments_and_strings(source: str) -> str:
-    """Replace comments and string/char literals with spaces while keeping line breaks."""
     out: list[str] = []
     for kind, text in _tokenize_lean(source.replace("\r\n", "\n")):
         if kind in {"line_comment", "block_comment", "literal"}:
@@ -475,7 +494,6 @@ def build_referee_prompt(
     back_translation: str,
     source_statement: str,
 ) -> str:
-    """Build the Pass 2 referee prompt comparing Lean code, back-translation, and source."""
     lean_fence = _markdown_fence(spec.lean_code)
     bt_fence = _markdown_fence(back_translation)
     src_fence = _markdown_fence(source_statement)
@@ -540,7 +558,6 @@ def build_referee_prompt(
 
 
 def _extract_json_object(raw_text: str) -> dict[str, object]:
-    """Extract a single JSON object from raw or markdown-fenced referee output."""
     text = raw_text.strip()
     if not text:
         raise ValueError("Empty referee response; expected a JSON object.")
@@ -608,11 +625,11 @@ def _validate_verdict_dict(
         raise ValueError("referee must be a non-empty string.")
 
     status_raw = data.get("status")
-    if not isinstance(status_raw, str) or status_raw not in VALID_VERDICT_STATUSES:
+    status = _VERDICT_STATUS_MAP.get(status_raw) if isinstance(status_raw, str) else None
+    if status is None:
         raise ValueError(
             f"Invalid verdict status {status_raw!r}; expected one of {sorted(VALID_VERDICT_STATUSES)}."
         )
-    status: VerdictStatus = status_raw  # type: ignore[assignment]
 
     summary_raw = data.get("summary")
     if not isinstance(summary_raw, str) or not summary_raw.strip():
@@ -645,7 +662,10 @@ def _validate_verdict_dict(
             )
         if name in by_name:
             raise ValueError(f"Duplicate checklist dimension: {name!r}.")
-        if not isinstance(item_status, str) or item_status not in VALID_CHECKLIST_STATUSES:
+        parsed_item_status = (
+            _CHECKLIST_STATUS_MAP.get(item_status) if isinstance(item_status, str) else None
+        )
+        if parsed_item_status is None:
             raise ValueError(
                 f"Checklist dimension {name!r} has invalid status {item_status!r}; "
                 f"expected one of {sorted(VALID_CHECKLIST_STATUSES)}."
@@ -654,7 +674,7 @@ def _validate_verdict_dict(
             raise ValueError(f"Checklist dimension {name!r} must have a string 'note'.")
         by_name[name] = ChecklistItem(
             name=name,
-            status=item_status,  # type: ignore[arg-type]
+            status=parsed_item_status,
             note=note.strip(),
         )
 
@@ -678,7 +698,10 @@ def _validate_verdict_dict(
         message = entry.get("message")
         if not isinstance(category, str) or not category.strip():
             raise ValueError(f"Issue entry #{idx} must have a non-empty string 'category'.")
-        if not isinstance(severity, str) or severity not in VALID_ISSUE_SEVERITIES:
+        parsed_severity = (
+            _ISSUE_SEVERITY_MAP.get(severity) if isinstance(severity, str) else None
+        )
+        if parsed_severity is None:
             raise ValueError(
                 f"Issue entry #{idx} has invalid severity {severity!r}; "
                 f"expected one of {sorted(VALID_ISSUE_SEVERITIES)}."
@@ -688,13 +711,12 @@ def _validate_verdict_dict(
         issues.append(
             SpecIssue(
                 category=category.strip(),
-                severity=severity,  # type: ignore[arg-type]
+                severity=parsed_severity,
                 message=message.strip(),
             )
         )
     issues_tuple = tuple(issues)
 
-    # Structural consistency checks: disallow PASS when defects or unresolved items exist.
     failed_dims = [item.name for item in checklist if item.status == "fail"]
     unclear_dims = [item.name for item in checklist if item.status == "unclear"]
     blockers = [issue for issue in issues_tuple if issue.severity == "blocker"]
