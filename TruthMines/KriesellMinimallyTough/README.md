@@ -12,6 +12,8 @@ this strictly improves the Katona–Soltész–Varga universal upper bound $\del
 Every proof is self-contained, uses standard Lean axioms only (`propext`, `Classical.choice`,
 `Quot.sound`), and has no `sorry`, no custom axioms, and no `native_decide`.
 
+Registered in the Palomar Registry as [`PALOMAR-2026-12-06-000009`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000009&version=1) (standalone repository: [`truth-mines/kriesell-minimally-tough`](https://github.com/truth-mines/kriesell-minimally-tough)).
+
 ## Theorem statement
 
 A finite simple graph `G : SimpleGraph V` is **unit-tough** (`IsUnitTough G`) if every vertex cut
