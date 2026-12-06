@@ -4199,6 +4199,28 @@
           "neighbourly-four-simplices-s4:s4-at-most-21:implied-by-triangle-free-five-code-maximum-21"
         ]
       },
+      "non-separating-plane-continuum-fixed-point:prime-end-displacement": {
+        "checked_results": [
+          {
+            "case": "non-separating-plane-continuum-fixed-point:prime-end-displacement",
+            "check": "review: audited area-tube eq. (1), discrete centered maximal inequality (constant 24) & hyperbolic right-triangle shell count, dyadic regular minorant, spiral Jacobian/quasiconformality/global homeomorphism H, quasiconformal annulus modulus eq. (5), Stoilow reflection gluing, Schwarz-Pick inversion dist(z,A) <= 4 Im(w)|psi'(w)|, and infinite-energy radial cover; live-verified Blokh-Oversteegen 0904.2944 Lemma 3.1, Theorem 5.2, and Sec 5 prime-end extension verbatim from arXiv TeX; replayed verify_displacement.py (1817 finite cases + 8 negative controls) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "non-separating-plane-continuum-fixed-point:prime-end-displacement:sharp-integral-criterion-and-degree-minus-two-distortion",
+            "locator": "README.md, Theorem 1 (sharp reciprocal-square integral test for hyperbolic displacement along a prime-end geodesic ray + spiral sphere-homeomorphism converse), Theorem 2 and eq. (6) (fixed points for degree -2 planar branched covers under weighted distortion energy or logarithmic distribution tail)",
+            "quote": "**Theorem 1.** The following are equivalent for a gauge $b$.\n\n1. $\\int_1^\\infty b(t)^{-2}\\,dt=\\infty$.\n2. Whenever $d_U(\\gamma(t),F\\gamma(t))=O(b(t))$ in the setting\n   above, $P$ contains a fixed point of $F$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/0f29698de2e77376840c76d027e443e92d701aea/experiments/prime-end-displacement/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "online-list-edge-coloring-conjecture": {
         "checked_results": [
           {
@@ -6718,7 +6740,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T09:24:22Z",
+  "generated_at": "2026-12-06T09:32:20Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11532,8 +11554,8 @@
       "active": 1097,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 317,
-      "quiet": 3510
+      "ours": 318,
+      "quiet": 3509
     },
     "coverage_tier": {
       "high": 21,
@@ -11548,8 +11570,8 @@
     },
     "drift": {
       "current": 1258,
-      "moved": 264,
-      "unchecked": 3451
+      "moved": 263,
+      "unchecked": 3452
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11565,7 +11587,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 343,
+      "truth_mines": 344,
       "wikipedia": 375
     },
     "own_mentions": 1506,
