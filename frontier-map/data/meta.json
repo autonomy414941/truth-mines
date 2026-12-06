@@ -1039,6 +1039,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "behrens-fisher-problem:experiment-comparison": {
+        "checked_results": [
+          {
+            "case": "behrens-fisher-problem:experiment-comparison",
+            "check": "review: audited Theorems 1-4 and Corollary line by line (Scheffe Helmert extraction, boundary simulator eq. (1) exact L1 chi-square score constant sqrt((k+1)/2)/2, weak-* compactness & TV lower semicontinuity, Torgersen log-chi superlevel interval & high-noncentrality location limit eq. (2), bounded completeness + R2 -> -R2 reflection independence at v1=v2, dyadic digit splitting with cell-flattening bound h||g'||_1, Neyman-Pearson tilting LR & monotone prefix level correction); verified all 18 URLs/DOIs via live HTTP & Crossref; replayed verify.py and independent.py (30-digit TV enclosures + 46656 cyclic maps) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "behrens-fisher-problem:experiment-comparison:exact-student-deficiency-and-maximin-power",
+            "locator": "README.md, Theorems 1-4 and Corollary (variance-boundary simulator B_L eq. (1), weak-* kernel compactness, exact degree-change deficiency TV(D_k,D_ell) & Gaussian deficiency 1 via eq. (2), full-power deterministic rigidity to {0,1,1_{D>0},1_{D<0}}, digit-splitting deterministic approximation, and exact one-/two-sided maximin power)",
+            "quote": "**Theorem 1.** \\(\\delta(E,Q)=\\delta(T_k,Q)\\), and a kernel from \\(T_k\\) attaining this error exists. In particular every exactly obtainable law depending only on \\(\\eta\\) is obtainable from \\(T_k\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/329fae20145551e480e863c4e9b80f87716a046a/experiments/behrens-fisher-experiment-comparison/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "behrens-fisher-problem:nagananda-kim-null-distribution-formulas": {
         "checked_results": [
           {
@@ -6608,7 +6630,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T08:00:19Z",
+  "generated_at": "2026-12-06T08:33:28Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11422,8 +11444,8 @@
       "active": 1100,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 312,
-      "quiet": 3512
+      "ours": 313,
+      "quiet": 3511
     },
     "coverage_tier": {
       "high": 21,
@@ -11431,9 +11453,9 @@
     },
     "curated": 597,
     "curated_status": {
-      "bounded": 179,
+      "bounded": 180,
       "claimed": 96,
-      "open": 223,
+      "open": 222,
       "settled": 99
     },
     "drift": {
@@ -11455,15 +11477,15 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 338,
+      "truth_mines": 339,
       "wikipedia": 375
     },
     "own_mentions": 1506,
     "problems": 4973,
     "status": {
-      "bounded": 180,
+      "bounded": 181,
       "claimed": 203,
-      "open": 3559,
+      "open": 3558,
       "settled": 1031
     },
     "tier": {
