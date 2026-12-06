@@ -1410,6 +1410,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "boltzmann-equation-global-regularity:boltzmann-dissipation-directional-collapse": {
+        "checked_results": [
+          {
+            "case": "boltzmann-equation-global-regularity:boltzmann-dissipation-directional-collapse",
+            "check": "review: audited Theorem 1 chordal-annulus area 3*pi*H^2, azimuth-third escape |v'-d| > 5*delta/3, involution reversal u <= 2q (and u <= q^2), log-sum inequality, and exact constant c_s; audited Corollary 2 scaling D_B(rho g)=rho^2 D_B(g) and Proposition 3 log^2(1+r*theta/eps) angular/2D-disk integrability for gamma+2s > -2; audited Theorem 4 localized cancellation remainder c^{-3}psi(r/c)-psi(r) and Sobolev/Holder interpolation, and Corollary 5 measurability/Vitali/Fatou proof; verified Gressman-Strain 1007.1276 eqs (6),(8),(9),(11),(13) & Sec 4 and Imbert-Silvestre 1909.12729 Ass 1.1 & Thm 1.2 verbatim from live arXiv TeX, 13/15 URLs HTTP 200 plus Crossref 10.1002/cpa.10012; replayed verify.py and check_cancellation.py under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "boltzmann-equation-global-regularity:boltzmann-dissipation-directional-collapse:directional-collapse-and-moment-free-compactness",
+            "locator": "README.md, Theorems 1 and 4, Corollaries 2 and 5, and Proposition 3 (shell-to-slab entropy-production lower bound c_s b_0 Phi_* H^{-2s} eta log(eta/(8q)) and directional covariance cost K lambda^{-s} with space-time integral bound; matching compressed smooth family attaining lambda^{-s} for -3 < gamma <= 1 and gamma + 2s > -2; moment-free and entropy-free L^1_v strong compactness for narrowly convergent sequences away from single Dirac masses via localized cancellation (4) and Gressman-Strain (9),(11),(13); space-time L^1 strong convergence off monokinetic fibers from integral dissipation budget)",
+            "quote": "For the three-dimensional elastic Boltzmann collision operator with a non-cutoff angular kernel, squeezing a velocity distribution towards a plane costs at least order $\\lambda^{-s}$ in entropy production, where $\\lambda$ is its smallest covariance eigenvalue and $s$ is the angular singularity exponent. The constant requires a positive fraction of velocity pairs separated at a fixed finite scale. The estimate uses no upper bound on the entropy of the distribution. A family of smooth positive densities attains the power when $-3<\\gamma\\le1$ and $\\gamma+2s>-2$, including Maxwell molecules and hard potentials. Applied at each space-time point, the estimate bounds the space-time cost of directional collapse by the global entropy budget.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/64220c117c34a86ade35226399ddd3e8d497391f/experiments/boltzmann-dissipation-directional-collapse/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "bondy-longest-cycle:global-minimum-degree-k4-all-orders": {
         "checked_results": [],
         "flaws": [],
@@ -6916,7 +6938,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T12:34:52Z",
+  "generated_at": "2026-12-06T12:48:54Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11745,9 +11767,9 @@
       "settled": 99
     },
     "drift": {
-      "current": 1258,
+      "current": 1257,
       "moved": 255,
-      "unchecked": 3460
+      "unchecked": 3461
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11763,7 +11785,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 352,
+      "truth_mines": 353,
       "wikipedia": 375
     },
     "own_mentions": 1506,
