@@ -5372,6 +5372,26 @@
           "abc-conjecture:exponent-six-fifths:implied-by-szpiro"
         ]
       },
+      "szpiro-conjecture:atkin-lehner-quotient": {
+        "checked_results": [
+          {
+            "case": "szpiro-conjecture:atkin-lehner-quotient",
+            "check": "review: audited full proof (Lemmas 1.4, 2.1, Theorem 1, Prop 3.1, Lemma 4.2, Remark 6.2, Thms 2-3, Corollaries 4-5), verified Petrow arXiv:1710.09869v3 Thm 1.1 and Pasten arXiv:1705.09251 / 2609.17390v1 verbatim from live arXiv TeX, replayed verify_degree_divisibility.py (93 curves + Cremona ecdata + controls), verify_multiplicity_kernel.py (180 cases + 119 control fails), and 22 unit tests under -E -B -O",
+            "checked": true,
+            "claim": "bound",
+            "id": "szpiro-conjecture:atkin-lehner-quotient:unconditional-linear-height-and-omega-saving",
+            "locator": "statement.md and proof.md, Theorem 1 (Atkin-Lehner quotient divisibility), Lemma 4.2 + Remark 6.2 (4-prime Fejer multiplicity via Petrow Thm 1.1), Theorem 3, and Corollary 4",
+            "quote": "**Corollary 4.** There is an absolute constant `C` with\n\n```\nh(E) ≤ C N (3/4)^{ω(N)} log(ω(N) + 2)      for every elliptic curve E over Q.\n```\n\nHence `h(E) ≪ N` and `log |Δ_E| ≪ N` for all `E` over `Q`, without the factor\n`log log N` and without a semistability condition, and `h(E) = o(N)`,\n`log |Δ_E| = o(N)` along every sequence of curves with `ω(N) → ∞`.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/89cfd566f82e69eafec5178004ddef5d97949121/experiments/szpiro-atkin-lehner-quotient/statement.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "szpiro-conjecture:modified": {
         "checked_results": [],
         "flaws": [],
@@ -6500,7 +6520,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T05:11:19Z",
+  "generated_at": "2026-12-06T05:23:57Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11311,10 +11331,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1104,
+      "active": 1103,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 307,
+      "ours": 308,
       "quiet": 3513
     },
     "coverage_tier": {
@@ -11347,7 +11367,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 333,
+      "truth_mines": 334,
       "wikipedia": 375
     },
     "own_mentions": 1506,
