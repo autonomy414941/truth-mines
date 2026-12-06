@@ -74,3 +74,15 @@ Black's Theorem 1.2 constructs simple polytopes with a pair of vertices at expon
 ## Exact verification
 
 Run `python3 -E -B -O verify.py` and `python3 -E -B -O independent.py` in this directory. The main verifier compares every vertex score at each exact crossing time. One negative control uses the quadrilateral with vertices $(0,0),(5,5),(5,20),(0,25)$, the target $c=(0,1)$, and the auxiliary $w=(1,-2)$. The two endpoints are adjacent, but this choice of $w$ takes the other three edges, with switches at $t=1,2,3$. This checks that the verifier distinguishes a particular long shadow from the existence of a shortest one. The independent verifier searches for auxiliary objectives directly, computes the upper envelope of the resulting score lines at rational crossing times, and compares its length with breadth-first graph distance. Its fixtures include flat objectives and positive-dimensional optimal faces. The arguments above establish the results in all dimensions.
+
+### Lean formalization
+
+The Lean theorems `TruthMines.shortestCubeShadow` and `TruthMines.cubeShadowCatalogs`
+prove Theorems 1 and 2 for every finite dimension. A realization is the convex hull
+of real points whose exposed faces have the cube's face lattice. The [geometric
+identifications](../../TruthMines/ShortestShadowPathsOnCubes/RealizedFaces.lean)
+recover Mathlib's extreme points, exposed faces and edge segments from the labelling.
+The formalization identifies graph distance in the exposed-edge graph with Hamming distance and checks
+the complete maximizing vertex set at every parameter value, including each tie and
+the terminal ray. The [challenge statements](../../TruthMines/Questions.lean) can be
+imported independently of the [proofs](../../TruthMines/ShortestShadowPathsOnCubes/Results.lean).

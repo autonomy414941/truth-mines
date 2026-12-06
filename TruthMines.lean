@@ -74,3 +74,5 @@ import TruthMines.GallaiPathDecomposition.Main
 import TruthMines.GallaiPathDecomposition.Questions
 import TruthMines.EvasivenessTenVertices.EngstromOrbits
 import TruthMines.EvasivenessTenVertices.FixedPointValues
+import TruthMines.Questions
+import TruthMines.ShortestShadowPathsOnCubes.Results
