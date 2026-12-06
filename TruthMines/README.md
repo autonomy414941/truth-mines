@@ -11,7 +11,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (59)
+## All packages (60)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -30,6 +30,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [EvasivenessTenVertices](EvasivenessTenVertices/EngstromOrbits.lean) | Engström orbits and fixed-point values for 10-vertex evasiveness | |
 | [FirschingPolytopality](FirschingPolytopality/README.md) | 4-dimensional polytope realizability of Firsching's 12-vertex neighborly 3-sphere $F_{374225}$ | [`PALOMAR-2026-12-05-000095`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000095&version=1) |
 | [FlatCoEulerianGraphs](FlatCoEulerianGraphs/README.md) | Flat co-Eulerian graphs over $\mathbb{F}_2$ | |
+| [FusionSystemDadeCancellation](FusionSystemDadeCancellation/Main.lean) | Master alternating-sum cancellation for saturated fusion systems (abstract KLLS Conjectures 2.11 & 2.12 schemas) | |
 | [GallaiPathDecomposition](GallaiPathDecomposition/README.md) | Sub-$\frac{2}{3}n$ path decomposition bounds for regular ($d \ge 4$) and bounded-ratio graphs | [`PALOMAR-2026-12-05-000070`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000070&version=1) |
 | [GaussGroupFunction](GaussGroupFunction/README.md) | Group-theoretical Gauss function below three | |
 | [GlobalAlignmentKernel](GlobalAlignmentKernel/README.md) | Global alignment kernel PSD characterization and Gaussian counterexample | |
