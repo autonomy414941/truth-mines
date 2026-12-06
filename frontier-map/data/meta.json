@@ -2542,6 +2542,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "erdos-hajnal-conjecture:bull-free-ramsey-numbers": {
+        "checked_results": [
+          {
+            "case": "erdos-hajnal-conjecture:bull-free-ramsey-numbers",
+            "check": "review: audited full proof (replication, Lemma 1 quadratic slack, Lemma 2 dyadic Davies arXiv:2609.04654v1 Thm 4 + Lemma 13 shell sum 176, heavy-vertex repair 354*eta=1/2, substitution closure, Kim two-scale lower bound), verified Davies verbatim and 79 OpenAlex CS2008 citations, replayed verify.py and independent.py (66/66 checks, 4496 substitutions, 976 weight pairs) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "erdos-hajnal-conjecture:bull-free-ramsey-numbers:sharp-two-log-order",
+            "locator": "README.md, Theorem 1 (M(s,t) = Theta(s^2 t^2 / ((1+log s)(1+log t)))), Theorem 2 (constant-one weighted inequality with eta = 1/708 on substitution closure of N-perfect graphs)",
+            "quote": "**Theorem 1.** Uniformly for integers $s,t\\ge2$,\n$$\n M(s,t)=\\Theta\\!\\left(\\frac{s^2t^2}{(1+\\log s)(1+\\log t)}\\right).\n$$\nConsequently the minimum, over all $n$-vertex bull-free graphs, of the largest clique or independent set has order $n^{1/4}\\sqrt{1+\\log n}$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/6f084b7aa83139d9da5af9c2fbbb7fddb1325d70/experiments/bull-free-ramsey-numbers/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "evasiveness-akr-conjecture:n10-engstrom-lemma-t4-printed-orbit-proof": {
         "checked_results": [
           {
@@ -6478,7 +6500,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T04:41:04Z",
+  "generated_at": "2026-12-06T05:11:19Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11289,10 +11311,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1105,
+      "active": 1104,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 306,
+      "ours": 307,
       "quiet": 3513
     },
     "coverage_tier": {
@@ -11308,8 +11330,8 @@
     },
     "drift": {
       "current": 1261,
-      "moved": 268,
-      "unchecked": 3444
+      "moved": 267,
+      "unchecked": 3445
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11325,7 +11347,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 332,
+      "truth_mines": 333,
       "wikipedia": 375
     },
     "own_mentions": 1506,
