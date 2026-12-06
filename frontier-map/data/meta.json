@@ -2958,6 +2958,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "effective-roth-theorem:cubic-belyi-roth-loss": {
+        "checked_results": [
+          {
+            "case": "effective-roth-theorem:cubic-belyi-roth-loss",
+            "check": "review: audited Riemann-Hurwitz passport exhaustion through degree 5 (norm obstruction at d=4,5, quintics P_1, P_2, purity of G_2 -> Q(cbrt(10)), universal J-invariant sextic), rational fourth-mark stabilizer/Hessian classification, primitive triple gcd | 256 and exact radical bound 2*9*4*8*32 = 18432 for theta, Wewers prime-to-monodromy good reduction + Galois-quotient smoothness + cross-ratio collision bound m(S union {r}) >= p, and Heath-Brown-Moroz fixed-divisor e in {1,2} cubic growth c_F B^3 <= M_S(B) <= C_S B^{m(S)}; checked 5/5 primary URLs HTTP 200 and replayed verify_cubic_fibers.py under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "effective-roth-theorem:cubic-belyi-roth-loss:cubic-belyi-degree-classification-and-pole-height-growth",
+            "locator": "README.md, Theorem (unconditional classification of m(S) in {3, 5, 6} for every cubic orbit with unique nonpure degree-5 field Q(theta), theta^3+5theta-10=0; exact fixed-precision one-map reduced-fiber exponent min(3, 2+m(S)t) and explicit conditional Roth/Ridout constant 18432 for theta), complete table of rational fourth marks through degree 5, and extremal pole-height bounds c_F B^3 <= M_S(B) <= C_S B^{m(S)} (exact order B^3 for pure fields and uniform smooth-denominator ABC precision threshold delta < 1/(M_S(B)-1))",
+            "quote": "Fix a real cubic irrational $\\alpha$, let $S$ be its three conjugates on the projective line, and write $K=\\mathbb Q(\\alpha)$. For a finite set $T\\subset\\mathbb P^1(\\overline{\\mathbb Q})$ define $m(T)$ to be the least degree of a nonconstant $f\\in\\mathbb Q(x)$ with all critical values in $V=\\{0,1,\\infty\\}$ and $T\\subset f^{-1}V$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/e6c4fbc5d76866e5276d027562bab56252594f70/experiments/cubic-belyi-roth-loss/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "el-bassiouny-jones-bivariate-f-modes": {
         "checked_results": [
           {
@@ -8228,7 +8250,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T17:02:24Z",
+  "generated_at": "2026-12-06T17:07:46Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -13045,10 +13067,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1095,
+      "active": 1094,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 325,
+      "ours": 326,
       "quiet": 3505
     },
     "coverage_tier": {
@@ -13081,7 +13103,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 367,
+      "truth_mines": 368,
       "wikipedia": 375
     },
     "own_mentions": 1506,
