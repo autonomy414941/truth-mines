@@ -3401,6 +3401,28 @@
         ],
         "outgoing_implications": []
       },
+      "hopf-euler-characteristic-positive-curvature:finite-jet-euler-densities": {
+        "checked_results": [
+          {
+            "case": "hopf-euler-characteristic-positive-curvature:finite-jet-euler-densities",
+            "check": "review: audited logarithmic cutoff jet realization, localized single-wave affinity and descent q -> 2, multiaffine polynomial extension and real-analytic continuation to all S^n metrics, flat-patch resonance and pair-grouped frequency dependence with O(n) reflection Gram-determinant uniqueness, and 6D strongly positive witness 15r^3+54r^2+99r-24 (-48/25 at r=1/5); replayed verify.py (1296 tuples) and clean-room independent.py (64/64 exact checks across 3 Pfaffian routes + negative controls) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "hopf-euler-characteristic-positive-curvature:finite-jet-euler-densities:pointwise-rigidity-dichotomy",
+            "locator": "README.md, Theorem (pointwise rigidity dichotomy for continuous O(n)-natural finite-jet calibrated Euler densities on open convex curvature domains) and Corollary (nonexistence of nonnegative finite-jet replacements in all even n >= 6 under positive sectional, strongly positive, and 6D strict 1/16-pinched curvature)",
+            "quote": "**Theorem.** Suppose \\(n\\ge2\\) is even and \\(\\int_{S^n} S(g)\\,dv_g=2\\) for every smooth admissible metric on \\(S^n\\). Exactly one of the following holds.\n\n1. \\(S(g)(x)=E(g)(x)\\) on every admissible jet.\n2. In a fixed chart at one point of \\(S^n\\), there is one two-jet such that the range of \\(S(g)(x)\\) among admissible sphere metrics with this two-jet is \\(\\mathbb R\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/d6edd204d819f244cd2f48d666e01ba3e914c1fe/experiments/finite-jet-euler-densities/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "hypercube-c6-turan-density": {
         "checked_results": [
           {
@@ -6740,7 +6762,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T09:32:20Z",
+  "generated_at": "2026-12-06T10:10:53Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11551,10 +11573,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1097,
+      "active": 1096,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 318,
+      "ours": 319,
       "quiet": 3509
     },
     "coverage_tier": {
@@ -11570,8 +11592,8 @@
     },
     "drift": {
       "current": 1258,
-      "moved": 263,
-      "unchecked": 3452
+      "moved": 262,
+      "unchecked": 3453
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11587,7 +11609,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 344,
+      "truth_mines": 345,
       "wikipedia": 375
     },
     "own_mentions": 1506,
