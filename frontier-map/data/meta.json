@@ -2474,6 +2474,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "degenerate-arnold-conjecture:hamiltonian-fixed-points-near-coadjoint-actions": {
+        "checked_results": [
+          {
+            "case": "degenerate-arnold-conjecture:hamiltonian-fixed-points-near-coadjoint-actions",
+            "check": "review: audited compact coadjoint fixed-component decomposition K_x y, Pozniak conormal chart C^1-nearby closed-1-form lower bound and H^1(F;R)=0 Hamiltonian realization, dual proofs of alcove-face specialization S(v) <= S(x) (Morse-Bott height Hamiltonian and continuity), Type C three-regime nonnegative polynomial excess certificates and central-edge flag bundle excess, exceptional flag table vs Gong 2507.04191v8 Thm 1.6 Chern numbers, and (G_2/P_2)^k product formula; verified Blakey-Krutowski 2611.09694v1 Remark 2.10 and Gong 2507.04191v8 verbatim from live arXiv TeX and 4/4 URLs HTTP 200; replayed verify.py and clean-room independent.py under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "degenerate-arnold-conjecture:hamiltonian-fixed-points-near-coadjoint-actions:alcove-vertex-minimum-and-type-c-proof",
+            "locator": "README.md, Theorems 1-2, exceptional flag table, and (G_2/P_2)^k product consequence (sharp C^1-neighborhood minimum fixed-point count near compact coadjoint actions via Weyl alcove vertices; proof of Blakey-Krutowski Remark 2.10 for all nonmaximal IG(k, 2n) with central-minimizer classification; 9 exceptional flag varieties and 3k+1 vs 5k+1 product separation)",
+            "quote": "Let \\(X\\) be any compact coadjoint orbit of a compact connected Lie group, with its orbit symplectic form. We compute the **sharp minimum number of distinct fixed points in a sufficiently small \\(C^1\\) neighborhood of the entire group action**. For a simple group of rank \\(r\\), the formula has \\(r+1\\) candidates, including the identity. It gives Hamiltonian maps with four fixed points on the five-dimensional complex contact variety \\(G_2/P_2\\), fifteen on the complex Cayley plane \\(E_6/P_1\\), and twenty-six on \\(E_7/P_7\\). For every nonmaximal symplectic isotropic Grassmannian the minimum equals the critical number. This proves the group-action prediction in Blakey–Krutowski, Remark 2.10, and gives its \\(C^1\\)-neighborhood version.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/546dec18acec0e12823c6131bfa0730065fcc126/experiments/hamiltonian-fixed-points-near-coadjoint-actions/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "dimer-entropy-z3": {
         "checked_results": [
           {
@@ -6828,7 +6850,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T11:18:05Z",
+  "generated_at": "2026-12-06T11:40:27Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11658,8 +11680,8 @@
     },
     "drift": {
       "current": 1258,
-      "moved": 259,
-      "unchecked": 3456
+      "moved": 258,
+      "unchecked": 3457
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11675,7 +11697,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 348,
+      "truth_mines": 349,
       "wikipedia": 375
     },
     "own_mentions": 1506,
