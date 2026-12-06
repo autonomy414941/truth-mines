@@ -2969,6 +2969,26 @@
           "pillai-conjecture:implied-by-halls-conjecture"
         ]
       },
+      "halls-conjecture:mordell-tame-discriminant-height": {
+        "checked_results": [
+          {
+            "case": "halls-conjecture:mordell-tame-discriminant-height",
+            "check": "review: audited Newton polygon tame discriminant proof (2)-(3), Pasten Thm 1.7 + Bugeaud-Gyory Thm 3 regime split (4), and integral-j stable Faltings height proof (5); replayed verify.py (2089 exponents) and both exit-3 negative controls",
+            "checked": true,
+            "claim": "bound",
+            "id": "halls-conjecture:mordell-tame-discriminant-height:effective-bound",
+            "locator": "README.md, Theorem (1), curve-only Q_0, and stable Faltings height (5)",
+            "quote": "\\log\\max\\{2,|x|,|y|\\}\\ll \\sqrt Q\\,(\\log(2Q))^3\\log(2|k|).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/079e02830f715c96e5720fd7a6bddbadf9299423/experiments/mordell-heights-tame-discriminant/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "halperin-conjecture-rational-homotopy:artinian-complete-intersections-with-small-relation-degree-spread": {
         "checked_results": [
           {
@@ -6372,7 +6392,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T01:44:53Z",
+  "generated_at": "2026-12-06T02:10:45Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11183,10 +11203,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1111,
+      "active": 1110,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 297,
+      "ours": 298,
       "quiet": 3513
     },
     "coverage_tier": {
@@ -11219,7 +11239,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 324,
+      "truth_mines": 325,
       "wikipedia": 375
     },
     "own_mentions": 1506,
