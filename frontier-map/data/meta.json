@@ -5034,6 +5034,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "smale-17th-real-polynomial-systems:kostlan-discriminant-crossings": {
+        "checked_results": [
+          {
+            "case": "smale-17th-real-polynomial-systems:kostlan-discriminant-crossings",
+            "check": "review: independently rederived Theorems 1-4 and birth/time-rooted continuation identities (all constants, Legendre duplication, Kneser tube squeeze, CKMW 0909.4101 Lemma 3.2 & Neretin math/0005059 Theorem A verified verbatim from live arXiv TeX, all 15 URLs live, replayed verify.py and independent.py under -E -B -O)",
+            "checked": true,
+            "claim": "proof",
+            "id": "smale-17th-real-polynomial-systems:kostlan-discriminant-crossings:exact-real-discriminant-volume-and-row-mixing",
+            "locator": "README.md, Theorems 1-4 (fold intensity, real discriminant volume & CKMW tail, optimal equal-degree Gaussian row mixing & quarter-turn rigidity, sharp sqrt(delta_C) comparison) and birth-rooted/time-rooted continuation identities",
+            "quote": "**Theorem 4.** Let $\\delta_{\\mathbb C}$ be the algebraic degree of the complex discriminant hypersurface of square systems of the prescribed degrees. Then\n\\[\n      \\frac{2\\sqrt2}{\\pi}\\sqrt{\\delta_{\\mathbb C}}\\ \\le\\ V\n                   \\ \\le\\ \\sqrt{2}\\sqrt{\\delta_{\\mathbb C}}.             \\tag{5}\n\\]\nBoth constants are best possible uniformly in dimension and degrees, even when every equation is nonlinear. For equal degrees $p\\ge2$ the ratio is $\\sqrt{2n/(n+1)}$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/6a33a439a638c5ed72aac89c984cd0968526c0b6/experiments/kostlan-discriminant-crossings/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "smallest-disconnected-realization-space": {
         "checked_results": [
           {
@@ -6542,7 +6564,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T06:02:04Z",
+  "generated_at": "2026-12-06T06:47:10Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11356,8 +11378,8 @@
       "active": 1102,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 309,
-      "quiet": 3513
+      "ours": 310,
+      "quiet": 3512
     },
     "coverage_tier": {
       "high": 21,
@@ -11372,8 +11394,8 @@
     },
     "drift": {
       "current": 1261,
-      "moved": 266,
-      "unchecked": 3446
+      "moved": 265,
+      "unchecked": 3447
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11389,7 +11411,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 335,
+      "truth_mines": 336,
       "wikipedia": 375
     },
     "own_mentions": 1506,
