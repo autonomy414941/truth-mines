@@ -222,9 +222,9 @@
     }
   ],
   "datacite_feed": {
-    "checked_at": "2026-12-06T00:04:48Z",
+    "checked_at": "2026-12-06T12:07:15Z",
     "covered_until": "2026-12-06T00:03:38Z",
-    "error": "",
+    "error": "DataCite error: network error (TimeoutError): The read operation timed out",
     "matched_dois": [
       "10.5281/zenodo.23605770",
       "10.5281/zenodo.24701225",
@@ -395,6 +395,7 @@
       "10.5281/zenodo.24808317",
       "10.5281/zenodo.24809167",
       "10.5281/zenodo.24810470",
+      "10.5281/zenodo.24810702",
       "10.5281/zenodo.24811289",
       "10.5281/zenodo.24811423",
       "10.5281/zenodo.24811425",
@@ -423,6 +424,7 @@
       "10.5281/zenodo.24839927",
       "10.5281/zenodo.24840621",
       "10.5281/zenodo.24841262",
+      "10.5281/zenodo.24841455",
       "10.5281/zenodo.24844055",
       "10.5281/zenodo.24845509",
       "10.5281/zenodo.24845910",
@@ -491,7 +493,7 @@
       "10.5281/zenodo.24877803",
       "10.5281/zenodo.24877836"
     ],
-    "status": "ok"
+    "status": "error"
   },
   "evidence": {
     "boundary_mismatches": [],
@@ -873,6 +875,54 @@
         ],
         "incoming_implications": [],
         "obstructions": [],
+        "outgoing_implications": [
+          "angular-gaussian-modes:dimension-3-supercritical-exactly-two-modes:from-full-classification"
+        ]
+      },
+      "angular-gaussian-modes:dimension-3-supercritical-exactly-two-modes": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "angular-gaussian-modes:dimension-3-supercritical-exactly-two-modes:from-full-classification"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "angular-gaussian-modes:paine-proposition-1-ii": {
+        "checked_results": [
+          {
+            "case": "angular-gaussian-modes:paine-proposition-1-ii",
+            "check": "review:determinant-one transverse product and H_d(alpha)>1 force a direction with each curvature sign above threshold",
+            "checked": true,
+            "claim": "flaw",
+            "id": "angular-gaussian-modes:paine-proposition-1-ii:supercritical-north-pole-saddle",
+            "locator": "Introduction; Hessians, equality and the determinant constraint, equation (4)",
+            "quantity": "claim that the north pole is a local minimum above the ESAG modality threshold",
+            "quote": "Throughout that regime the pole is a saddle.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/fadcafb54886daa14c83dc7d0a197c598d508961/experiments/angular-gaussian-modes/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [
+          {
+            "case": "angular-gaussian-modes:paine-proposition-1-ii",
+            "check": "review:determinant-one transverse product and H_d(alpha)>1 force a direction with each curvature sign above threshold",
+            "checked": true,
+            "claim": "flaw",
+            "id": "angular-gaussian-modes:paine-proposition-1-ii:supercritical-north-pole-saddle",
+            "locator": "Introduction; Hessians, equality and the determinant constraint, equation (4)",
+            "quantity": "claim that the north pole is a local minimum above the ESAG modality threshold",
+            "quote": "Throughout that regime the pole is a saddle.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/fadcafb54886daa14c83dc7d0a197c598d508961/experiments/angular-gaussian-modes/README.md",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "banach-mazur-rotation-problem:reflexive-almost-transitive-bounded-overlap": {
@@ -1051,6 +1101,29 @@
           "bass-quillen-conjecture:projective-modules-over-bases-of-dimension-at-most-two:frame-torsors-give-projective-module-descent"
         ]
       },
+      "beal-conjecture:asymptotic-r-r-p-even-z": {
+        "checked_results": [
+          {
+            "case": "beal-conjecture:asymptotic-r-r-p-even-z",
+            "check": "review:reviewed the cyclic signature matrix rank as polynomial multiplication modulo X^((r−1)/2)−1, and the equivalence with inertness and odd narrow class number in the corrected modular criterion",
+            "checked": true,
+            "claim": "proof",
+            "id": "beal-conjecture:asymptotic-r-r-p-even-z:cyclotomic-signature-criterion",
+            "locator": "Companion README, item 1; Hexagon 2612.00133v1, Theorem 1.4 and Lemma 2.1",
+            "quantity": "for fixed prime r≥5 with 2 a primitive root modulo r and gcd(S_{r,2}, X^((r−1)/2)−1)=1 over F₂, primitive nonzero integer solutions of x^r+y^r=z^p with even z are excluded for sufficiently large primes p depending on r",
+            "quote": "checks the assumptions of Theorem 1.4 for primes 5<=r<=100000.",
+            "source": "https://github.com/dianamocanu97/A-remark-on-signature-r-r-p-with-even-z/blob/5d58951078cb457be9fcc29b071c126fa9c59c92/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "beal-conjecture:fermat-catalan-finiteness": {
         "checked_results": [],
         "flaws": [],
@@ -1170,6 +1243,29 @@
             "locator": "Theorem and (1); complex PSD bipartite support, 1/648 stability, equality for normalized isolated vertices and rank-one edge blocks",
             "quote": "Both parts of the support graph can have arbitrary size. We classify equality and bound the logarithmic gap from below by a sum over the edges, with a constant independent of dimension.",
             "source": "https://github.com/tomato414941/truth-mines/blob/fd156f77d855496ee56cd63e024e6d25adfebe74/experiments/chollet-bipartite-correlations/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "birch-swinnerton-dyer:conductor-27-anticyclotomic-2-tower": {
+        "checked_results": [
+          {
+            "case": "birch-swinnerton-dyer:conductor-27-anticyclotomic-2-tower",
+            "check": "review:traced the minus signed Selmer vanishing to the equivariant injection and rank corollary",
+            "checked": true,
+            "claim": "proof",
+            "id": "birch-swinnerton-dyer:conductor-27-anticyclotomic-2-tower:mordell-weil-rank-upper-bound",
+            "locator": "Burungale–Kezuka, §7, Theorems 7.3–7.4 and Corollary 7.5",
+            "quantity": "rank of E(K_n) at most (2/3)(4^ceil(n/2)-1) for the conductor-27 curve in the anticyclotomic Z_2 tower over Q(sqrt(-3)); no growth at even n ≥ 2",
+            "quote": "bound of Corollary 7.5 is the rank predicted by the conjecture of Birch and Swinnerton-Dyer",
+            "source": "https://arxiv.org/abs/2612.05177v1",
             "type": "result"
           }
         ],
@@ -1877,6 +1973,41 @@
           "burau-representation-n4-faithfulness:generic-reduced-burau:brunnian-restriction-suffices"
         ]
       },
+      "caccetta-haggkvist-conjecture:directed-triangle-density": {
+        "checked_results": [
+          {
+            "case": "caccetta-haggkvist-conjecture:directed-triangle-density",
+            "check": "certificate:verify_f6_exact.py@9e7d378a9abc53816c71663adf40506f0a810d36#770efdfb207457b45c9924a1325b7fd24e27c8b090e7c1420b0c08d89d9ed454",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "caccetta-haggkvist-conjecture:directed-triangle-density:xiang-order-six-ckls-threshold",
+            "locator": "Xiang, Hexagon 2612.00396v1, Theorem 1.1; repository Theorem 1 and CKLS certificate",
+            "quantity": "sufficient minimum out-degree fraction for a directed triangle",
+            "quote": "If $\\delta^+(D) \\ge \\frac{677}{2000}\\,n = \\mathbf{0.3385}\\,n$, then $D$ contains a directed triangle $C_3$.",
+            "source": "https://github.com/xccElephant/caccetta-haggkvist-f6/blob/9e7d378a9abc53816c71663adf40506f0a810d36/README.md",
+            "type": "result",
+            "value": "677/2000"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "caccetta-haggkvist-conjecture:triangle-rounding-classes:from-ckls-density-threshold"
+        ]
+      },
+      "caccetta-haggkvist-conjecture:triangle-rounding-classes": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "caccetta-haggkvist-conjecture:triangle-rounding-classes:from-ckls-density-threshold"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "caratheodory-conjecture:quasianalytic-umbilic-threshold": {
         "checked_results": [
           {
@@ -1966,6 +2097,52 @@
         "outgoing_implications": [
           "centered-ball-maximal-dimension-free-endpoint:maximal-function-on-proper-affine-subspaces:potential-bound-controls-maximal-function"
         ]
+      },
+      "cerny-conjecture:all-n-explicit-cubic-bound": {
+        "checked_results": [
+          {
+            "case": "cerny-conjecture:all-n-explicit-cubic-bound",
+            "check": "review:matched the declaration to the three size and sink cases. The all-n Lean bridge takes the published Frankl subset compression theorem as an explicit premise",
+            "checked": true,
+            "claim": "proof",
+            "id": "cerny-conjecture:all-n-explicit-cubic-bound:frankl-subset-compression-premise",
+            "locator": "as24_dfa_bound_all_n, lines 1022–1047; BARRIERS.md, explicit cubic bound",
+            "quantity": "conditional all-n bound floor((8257/49923)n^3 + n^2/5) for synchronizing n-state automata assuming the Frankl subset compression property",
+            "quote": "(hFrankl : FranklSubsetCompBound A) :\n    HasResetThresholdAtMost A (as24ClosedPoly (Fintype.card Q)) := by",
+            "source": "https://github.com/mathdiscoveries/cerny-synchronizing-automata/blob/b377a26bf97529aeb226bd524437fac469644225/CernyAutomata/SinkFreeDFABridge.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "cerny-conjecture:binary-five-state-sink": {
+        "checked_results": [
+          {
+            "case": "cerny-conjecture:binary-five-state-sink",
+            "check": "review:matched the quantified Lean statement and independently enumerated 390625 fixed-sink transition pairs by shortest paths in the subset automaton",
+            "checked": true,
+            "claim": "proof",
+            "id": "cerny-conjecture:binary-five-state-sink:exact-maximum-reset-threshold-nine",
+            "locator": "binary_sink5_max_reset_threshold_eq_9, lines 599–604",
+            "quantity": "maximum reset threshold is 9 among synchronizing binary five-state automata with a sink",
+            "quote": "IsSinkState A z → IsSynchronizing A → HasResetThresholdAtMost A 9) ∧\n    (∃ (A : DFA (Fin 5) Bool) (z : Fin 5),\n      IsSinkState A z ∧ HasExactResetThreshold A 9)",
+            "source": "https://github.com/mathdiscoveries/cerny-synchronizing-automata/blob/b377a26bf97529aeb226bd524437fac469644225/CernyAutomata/Sink5Bound.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
       },
       "chowdhury-arc-matrix-rank-separation:odd-q-ge-7-k5-e1-m8": {
         "checked_results": [
@@ -2195,6 +2372,77 @@
         "grounded": [],
         "incoming_implications": [],
         "obstructions": [],
+        "outgoing_implications": []
+      },
+      "corona-problem-polydisc-unit-ball:hyperbolic-translation-dimension-reduction": {
+        "checked_results": [
+          {
+            "case": "corona-problem-polydisc-unit-ball:hyperbolic-translation-dimension-reduction",
+            "check": "review:checked the slice characterization and distinction between lower-dimensional uniformity and individual restricted solvability",
+            "checked": true,
+            "claim": "proof",
+            "id": "corona-problem-polydisc-unit-ball:hyperbolic-translation-dimension-reduction:lower-dimensional-uniform-property",
+            "locator": "Statements (Dimension reduction), Characters of the product strip algebra, and The ball and its central slices",
+            "quantity": "dense evaluations for translation algebras on B^n and S^r x D^d iff the lower-dimensional unrestricted uniform corona property holds",
+            "quote": "has dense point evaluations in its maximal ideal space exactly when $B^{n-1}$ has the uniform corona property.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/adeac6551035d145252905c08da06b548f6196ca/experiments/corona-boundary-regularity/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "corona-problem-polydisc-unit-ball:restricted-ball-2-and-polydisc-corona:from-dimension-reduction-and-carleson"
+        ]
+      },
+      "corona-problem-polydisc-unit-ball:restricted-ball-2-and-polydisc-corona": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "corona-problem-polydisc-unit-ball:restricted-ball-2-and-polydisc-corona:from-dimension-reduction-and-carleson"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "corona-problem-polydisc-unit-ball:sub-lipschitz-boundary-regularity": {
+        "checked_results": [
+          {
+            "case": "corona-problem-polydisc-unit-ball:sub-lipschitz-boundary-regularity",
+            "check": "review:the row-preserving substitution keeps separation and inverse cost, so hypothetical unrestricted counterexamples transfer",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "corona-problem-polydisc-unit-ball:sub-lipschitz-boundary-regularity:norm-preserving-obstruction",
+            "locator": "Statements (Sharp reduction below the endpoint), A substitution for an arbitrarily prescribed modulus, and Scope and verification",
+            "quantity": "weakening the weighted Lipschitz endpoint to any concave modulus with mu(h)/h tending to infinity as a route around the unrestricted corona problem",
+            "quote": "its Bézout inverses, including the value $+\\infty$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/adeac6551035d145252905c08da06b548f6196ca/experiments/corona-boundary-regularity/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "corona-problem-polydisc-unit-ball:sub-lipschitz-boundary-regularity",
+            "check": "review:the row-preserving substitution keeps separation and inverse cost, so hypothetical unrestricted counterexamples transfer",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "corona-problem-polydisc-unit-ball:sub-lipschitz-boundary-regularity:norm-preserving-obstruction",
+            "locator": "Statements (Sharp reduction below the endpoint), A substitution for an arbitrarily prescribed modulus, and Scope and verification",
+            "quantity": "weakening the weighted Lipschitz endpoint to any concave modulus with mu(h)/h tending to infinity as a route around the unrestricted corona problem",
+            "quote": "its Bézout inverses, including the value $+\\infty$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/adeac6551035d145252905c08da06b548f6196ca/experiments/corona-boundary-regularity/README.md",
+            "type": "result"
+          }
+        ],
         "outgoing_implications": []
       },
       "critical-percolation-z3-bounds:bond": {
@@ -2643,6 +2891,138 @@
         ],
         "obstructions": [],
         "outgoing_implications": []
+      },
+      "el-bassiouny-jones-bivariate-f-modes": {
+        "checked_results": [
+          {
+            "case": "el-bassiouny-jones-bivariate-f-modes",
+            "check": "review:one-crossing argument and boundary modes. The mixed log-derivative criterion includes the zero-gap endpoint",
+            "checked": true,
+            "claim": "proof",
+            "id": "el-bassiouny-jones-bivariate-f-modes:joint-mode-and-tp2-classification",
+            "locator": "Theorem items 1 and 3; One crossing for every exponent; Joint and boundary modes; The sharp TP2 boundary",
+            "quantity": "unique finite joint mode iff both numerator degrees are at least two; strict interior TP2 iff denominator gap is zero or at least two",
+            "quote": "When either numerator degree is less than two, the density is unbounded and has no finite-valued maximizer.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/9e19773c74bf48774e1b9932db092f40341eef0a/experiments/bivariate-f-modes/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "el-bassiouny-jones-bivariate-f-modes:conditional-f2-given-f1": {
+        "checked_results": [
+          {
+            "case": "el-bassiouny-jones-bivariate-f-modes:conditional-f2-given-f1",
+            "check": "review:exact Descartes and point signs for (n1,n2,nu1,nu2)=(40,50,40,41), F1=100. Independently replayed original-integral derivative enclosures",
+            "checked": true,
+            "claim": "refutation",
+            "id": "el-bassiouny-jones-bivariate-f-modes:conditional-f2-given-f1:two-strict-modes-counterexample",
+            "locator": "Theorem item 2; equation (7) of the original paper; polynomial sign changes and independent beta-integral enclosures",
+            "quantity": "universal conditional unimodality or monotonicity of F2 given F1",
+            "quote": "has exactly two strict modes separated by a strict local minimum.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/9e19773c74bf48774e1b9932db092f40341eef0a/experiments/bivariate-f-modes/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "eno-pivotal-structure-fusion-categories:psu2-all-levels": {
+        "checked_results": [
+          {
+            "case": "eno-pivotal-structure-fusion-categories:psu2-all-levels",
+            "check": "review:checked path tensor rule, loopless level two, and B = A for levels at least three",
+            "checked": true,
+            "claim": "proof",
+            "id": "eno-pivotal-structure-fusion-categories:psu2-all-levels:sphericality-all-levels",
+            "locator": "Opening statement and Application in A tree criterion and the even-level classification",
+            "quantity": "sphericality of every PSU(2)_k categorification over an algebraically closed field of characteristic zero",
+            "quote": "Every fusion category with the fusion rules of $\\mathrm{PSU}(2)_k$ is\nspherical.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/9a55a93eb0075e1088e79591e86722bd9e74f5aa/experiments/eno-pivotal-structure-fusion-categories/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "implication",
+          "proof"
+        ],
+        "incoming_implications": [
+          "eno-pivotal-structure-fusion-categories:psu2-all-levels:tree-criterion-applies"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "eno-pivotal-structure-fusion-categories:tree-fusion-graph": {
+        "checked_results": [
+          {
+            "case": "eno-pivotal-structure-fusion-categories:tree-fusion-graph",
+            "check": "review:traced the lifted square, rigidity of reverse edges, and closure of the chosen lifts under powers of the generator",
+            "checked": true,
+            "claim": "proof",
+            "id": "eno-pivotal-structure-fusion-categories:tree-fusion-graph:spherical-tree-criterion",
+            "locator": "A tree criterion and the even-level classification, Theorem; Choosing lifts in the sphericalization",
+            "quantity": "sphericality in characteristic zero for a self-dual multiplicity-free generator with tree graph, with loops allowed when A is in B tensor B* and B* tensor Y is multiplicity-free for every simple Y",
+            "quote": "Assume that deleting\nthe loops leaves a tree. If there is a loop, assume also that some simple\n$B$ satisfies the hypotheses of the preceding argument for $A$.\nThen $\\mathcal C$ is spherical.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/9a55a93eb0075e1088e79591e86722bd9e74f5aa/experiments/eno-pivotal-structure-fusion-categories/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "eno-pivotal-structure-fusion-categories:psu2-all-levels:tree-criterion-applies"
+        ]
+      },
+      "entropy-region-four-variables:maxe-output-not-determined-by-input-entropies": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "entropy-region-four-variables:maxe-output-not-determined-by-input-entropies:from-quaternary-witness"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "entropy-region-four-variables:triple-marginal-equal-entropy-input-witness": {
+        "checked_results": [
+          {
+            "case": "entropy-region-four-variables:triple-marginal-equal-entropy-input-witness",
+            "check": "review:replayed exact finite-law enumeration. Inputs agree on every subset entropy and completion is constrained by each input’s actual triple marginals",
+            "checked": true,
+            "claim": "construction",
+            "id": "entropy-region-four-variables:triple-marginal-equal-entropy-input-witness:quaternary-five-and-six-bit-fits",
+            "locator": "The classification, explicit quaternary triple-face witness; Sources and verification",
+            "quantity": "equal four-variable input entropy profiles whose triple-marginal maximum-entropy completions have different joint entropies",
+            "quote": "Explicit quaternary inputs of total entropy 5 fit to total entropies 5 and 6 bits.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/d49f6da6da0e0ddcb8a037c6f64b08cdfa23ab87/experiments/maximum-entropy-profile-ambiguity/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "entropy-region-four-variables:maxe-output-not-determined-by-input-entropies:from-quaternary-witness"
+        ]
       },
       "erdos-86-hypercube-c4:q8-single-vertex-star-flips-of-odd-face-template": {
         "checked_results": [
@@ -3139,6 +3519,43 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "gepp-average-case-growth-factor:iid-gaussian-exponential-threshold": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "gepp-average-case-growth-factor:iid-gaussian-exponential-threshold:exponential-threshold-substitution"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "gepp-average-case-growth-factor:iid-gaussian-upper-tail": {
+        "checked_results": [
+          {
+            "case": "gepp-average-case-growth-factor:iid-gaussian-upper-tail",
+            "check": "review:checked pivot survival and the dimension-uniform exponent from the localized block and variable-confidence estimate",
+            "checked": true,
+            "claim": "proof",
+            "id": "gepp-average-case-growth-factor:iid-gaussian-upper-tail:two-sided-log-squared-rate",
+            "locator": "Theorem 1; (3) in A localized growing pivot block; variable-confidence spectral recursion",
+            "quantity": "negative log tail comparable to log^2(t/sqrt(n)) for both full growth and final U max over input max, real and circular complex iid standard Gaussian, n^(1/2+δ) ≤ t ≤ 2^(n-2), fixed δ > 0",
+            "quote": "-\\log\\mathbb P\\{\\rho(G)\\ge t\\}\\asymp_\\delta \\log^2(t/\\sqrt n).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/c95b369ccd97c3cdfb4b04aa3d07ec553aa940a1/experiments/gaussian-elimination-growth-tails/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "gepp-average-case-growth-factor:iid-gaussian-exponential-threshold:exponential-threshold-substitution"
+        ]
+      },
       "global-alignment-kernel-psd": {
         "checked_results": [
           {
@@ -3183,6 +3600,197 @@
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
+      },
+      "gottschalk-surjunctivity-conjecture": {
+        "checked_results": [
+          {
+            "case": "gottschalk-surjunctivity-conjecture",
+            "check": "review:primary construction, finite-support transport on all configurations, and precise finite-presentation scope",
+            "checked": true,
+            "claim": "refutation",
+            "id": "gottschalk-surjunctivity-conjecture:characteristic-two-refutation",
+            "locator": "Abstract; Theorem 1.1; Proposition 7.2 and Corollary 7.3 (p. 26)",
+            "quantity": "universal surjunctivity, already for finitely presented groups over a finite field of characteristic two",
+            "quote": "injective but not surjective, disproving Gottschalk’s surjunctivity conjecture.",
+            "source": "https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-Counterexample-to-Kaplanskys-Direct-Finiteness-Conjecture-in-Characteristic-Two-September-23-2026/paper.pdf",
+            "type": "result"
+          },
+          {
+            "case": "gottschalk-surjunctivity-conjecture",
+            "check": "review:merged catalog declarations are placeholders. The linked odd Lean endpoint proves the configuration-map properties",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "gottschalk-surjunctivity-conjecture:formal-conjectures-catalog-scope",
+            "locator": "counter_gottschalk_surjunctivity docstring and sorry declaration after PR #7440",
+            "quantity": "using the merged catalog declaration alone as a formalized end-to-end refutation",
+            "quote": "continuous and shift-equivariant, as `IsSurjunctive` requires",
+            "source": "https://github.com/google-deepmind/formal-conjectures/blob/5922bfcbaf0b3e479cbf989d81510c30aa647742/FormalConjectures/Wikipedia/SurjunctiveGroup.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "gottschalk-surjunctivity-conjecture",
+            "check": "review:merged catalog declarations are placeholders. The linked odd Lean endpoint proves the configuration-map properties",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "gottschalk-surjunctivity-conjecture:formal-conjectures-catalog-scope",
+            "locator": "counter_gottschalk_surjunctivity docstring and sorry declaration after PR #7440",
+            "quantity": "using the merged catalog declaration alone as a formalized end-to-end refutation",
+            "quote": "continuous and shift-equivariant, as `IsSurjunctive` requires",
+            "source": "https://github.com/google-deepmind/formal-conjectures/blob/5922bfcbaf0b3e479cbf989d81510c30aa647742/FormalConjectures/Wikipedia/SurjunctiveGroup.lean",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "gottschalk-surjunctivity-conjecture:finitely-generated-nonsurjunctive-witness": {
+        "checked_results": [
+          {
+            "case": "gottschalk-surjunctivity-conjecture:finitely-generated-nonsurjunctive-witness",
+            "check": "review:finite support gives continuity and shift equivariance. Faithful composition and nonzero reverse-product defect give a missing point indicator",
+            "checked": true,
+            "claim": "construction",
+            "id": "gottschalk-surjunctivity-conjecture:finitely-generated-nonsurjunctive-witness:odd-characteristic-cellular-counterexample",
+            "locator": "Section 8, Proposition 8.1 and its application (p. 23)",
+            "quantity": "finitely generated group with an injective nonsurjective cellular automaton",
+            "quote": "gives a negative answer to Gottschalk’s surjunctivity conjecture.",
+            "source": "https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-Counterexample-to-Kaplanskys-Direct-Finiteness-Conjecture-in-Odd-Characteristic-September-26-2026/paper.pdf",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction",
+          "implication"
+        ],
+        "incoming_implications": [
+          "gottschalk-surjunctivity-conjecture:finitely-generated-nonsurjunctive-witness:from-odd-characteristic-one-sided-inverse"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "gottschalk-surjunctivity-conjecture:finitely-generated-surjunctive-nonsofic-witness": {
+        "checked_results": [
+          {
+            "case": "gottschalk-surjunctivity-conjecture:finitely-generated-surjunctive-nonsofic-witness",
+            "check": "review:Palomar registered theorem and pinned solution statement. Counterexample to the converse of sofic implies surjunctive",
+            "checked": true,
+            "claim": "construction",
+            "id": "gottschalk-surjunctivity-conjecture:finitely-generated-surjunctive-nonsofic-witness:palomar-finitely-generated-witness",
+            "locator": "Palomar solution, exists_finitelyGenerated_surjunctive_not_sofic; PALOMAR-2026-09-14-000002 v1",
+            "quantity": "finitely generated surjunctive group that is not sofic",
+            "quote": "IsSurjunctive G ∧ ¬ IsSoficGroup G :=",
+            "source": "https://github.com/SauersML/group-approximation/blob/232c77f169ec66b27fd480d5c19474f519d359b7/Palomar/SurjunctiveNonsoficSolution.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "gottschalk-surjunctivity-conjecture:nonsoficity-alone": {
+        "checked_results": [
+          {
+            "case": "gottschalk-surjunctivity-conjecture:nonsoficity-alone",
+            "check": "review:finitely generated witness shows nonsoficity alone cannot establish nonsurjunctivity",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "gottschalk-surjunctivity-conjecture:nonsoficity-alone:converse-obstruction",
+            "locator": "not_all_surjunctive_groups_sofic and exists_finitelyGenerated_surjunctive_not_sofic",
+            "quantity": "deducing nonsurjunctivity just from nonsoficity",
+            "quote": "¬ ∀ (G : Type) [Group G], IsSurjunctive G → IsSoficGroup G :=",
+            "source": "https://github.com/SauersML/group-approximation/blob/232c77f169ec66b27fd480d5c19474f519d359b7/Palomar/SurjunctiveNonsoficSolution.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "gottschalk-surjunctivity-conjecture:nonsoficity-alone",
+            "check": "review:finitely generated witness shows nonsoficity alone cannot establish nonsurjunctivity",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "gottschalk-surjunctivity-conjecture:nonsoficity-alone:converse-obstruction",
+            "locator": "not_all_surjunctive_groups_sofic and exists_finitelyGenerated_surjunctive_not_sofic",
+            "quantity": "deducing nonsurjunctivity just from nonsoficity",
+            "quote": "¬ ∀ (G : Type) [Group G], IsSurjunctive G → IsSoficGroup G :=",
+            "source": "https://github.com/SauersML/group-approximation/blob/232c77f169ec66b27fd480d5c19474f519d359b7/Palomar/SurjunctiveNonsoficSolution.lean",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "gottschalk-surjunctivity-conjecture:odd-characteristic-one-sided-inverse": {
+        "checked_results": [
+          {
+            "case": "gottschalk-surjunctivity-conjecture:odd-characteristic-one-sided-inverse",
+            "check": "review:pinned Lean endpoint matches the independently accepted MathVet Comparator source. The scope is a finite field of order p^4 for the specified odd prime, finitely generated group with torsion",
+            "checked": true,
+            "claim": "construction",
+            "id": "gottschalk-surjunctivity-conjecture:odd-characteristic-one-sided-inverse:lean-main-theorem",
+            "locator": "OddKaplansky.MainClaim and main_theorem, lines 71–90",
+            "quantity": "scalar one-sided inverse in the specified finite-field group algebra",
+            "quote": "a * b = 1 ∧ b * a ≠ 1 ∧",
+            "source": "https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/Algebra/OddKaplansky/Main.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "gottschalk-surjunctivity-conjecture:finitely-generated-nonsurjunctive-witness:from-odd-characteristic-one-sided-inverse"
+        ]
+      },
+      "gottschalk-surjunctivity-conjecture:torsion-free-hyperbolic-nonsurjunctive-witness": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "gottschalk-surjunctivity-conjecture:torsion-free-hyperbolic-nonsurjunctive-witness:from-prime-field-group-ring-defect"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "gottschalk-surjunctivity-conjecture:torsion-free-hyperbolic-prime-field-witness": {
+        "checked_results": [
+          {
+            "case": "gottschalk-surjunctivity-conjecture:torsion-free-hyperbolic-prime-field-witness",
+            "check": "review:checked exact Main Theorem and separation of prime-field algebraic witnesses from the surjunctivity transfer in Appendix C",
+            "checked": true,
+            "claim": "construction",
+            "id": "gottschalk-surjunctivity-conjecture:torsion-free-hyperbolic-prime-field-witness:one-sided-inverse-in-every-prime-characteristic",
+            "locator": "Mghirbi–Douglas, Main Theorem; Corollary 5.2 (p=2); Theorem C (odd p); Appendix C on formalization scope",
+            "quantity": "finitely presented torsion-free hyperbolic group with a finite 2-dimensional classifying space and a scalar one-sided inverse over F_p, for every prime p",
+            "quote": "with a finite two-dimensional classifying space",
+            "source": "https://arxiv.org/abs/2611.04599v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "gottschalk-surjunctivity-conjecture:torsion-free-hyperbolic-nonsurjunctive-witness:from-prime-field-group-ring-defect"
+        ]
       },
       "grothendieck-katz-p-curvature-conjecture:fixed-four-singularity-rank-two-family": {
         "checked_results": [
@@ -3631,6 +4239,113 @@
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
+      },
+      "invariant-subspace-reflexive-banach": {
+        "checked_results": [
+          {
+            "case": "invariant-subspace-reflexive-banach",
+            "check": "review:complex ℓ² is separable and infinite dimensional, and its uniformly convex Hilbert norm makes it superreflexive. OnL2 excludes closed invariant subspaces",
+            "checked": true,
+            "claim": "refutation",
+            "id": "invariant-subspace-reflexive-banach:hilbert-witness-refutes-universal-assertion",
+            "locator": "Statement.L2 and Statement.OnL2; Solution.onL2",
+            "quantity": "universal invariant-subspace assertion even on separable complex superreflexive Banach spaces",
+            "quote": "abbrev L2 : Type := ↥(lp (fun _ : ℕ => ℂ) 2)",
+            "source": "https://github.com/lua-vr/invariant-subsets/blob/878d080521badc354244d03cf5a2959fcb11b9ae/lean/Challenge.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "invariant-subspace-reflexive-banach:complex-superreflexive-counterexample": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "invariant-subspace-reflexive-banach:complex-superreflexive-counterexample:hilbert-example-is-superreflexive"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "invariant-subspace-separable-hilbert": {
+        "checked_results": [
+          {
+            "case": "invariant-subspace-separable-hilbert",
+            "check": "review:the independently kernel-checked OnL2 statement excludes proper nonzero closed invariant subspaces as a special case",
+            "checked": true,
+            "claim": "refutation",
+            "id": "invariant-subspace-separable-hilbert:palomar-closed-subset-implies-subspace-refutation",
+            "locator": "Statement.OnL2 and Solution.onL2",
+            "quantity": "universal bounded-operator invariant-subspace assertion on complex separable infinite-dimensional Hilbert spaces",
+            "quote": "C = ∅ ∨ C = {0} ∨ C = Set.univ",
+            "source": "https://github.com/lua-vr/invariant-subsets/blob/878d080521badc354244d03cf5a2959fcb11b9ae/lean/Challenge.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "invariant-subspace-separable-hilbert:all-nonzero-orbits-dense": {
+        "checked_results": [
+          {
+            "case": "invariant-subspace-separable-hilbert:all-nonzero-orbits-dense",
+            "check": "review:Palomar PALOMAR-2026-12-05-000022-v1 registered with nanoda and con-ron. successful workflow 47454311393 and pinned Challenge and Solution hashes matched",
+            "checked": true,
+            "claim": "construction",
+            "id": "invariant-subspace-separable-hilbert:all-nonzero-orbits-dense:palomar-lean-endpoint",
+            "locator": "Solution.allHypercyclic; Palomar verification run 47454311393",
+            "quantity": "bounded complex-linear operator on ℓ² with every nonzero forward orbit dense",
+            "quote": "theorem allHypercyclic : AllHypercyclic :=\n  Hyp.exists_all_hypercyclic",
+            "source": "https://github.com/lua-vr/invariant-subsets/blob/878d080521badc354244d03cf5a2959fcb11b9ae/lean/Solution.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "invariant-subspace-separable-hilbert:no-nontrivial-closed-invariant-subset:closed-set-contains-forward-orbit"
+        ]
+      },
+      "invariant-subspace-separable-hilbert:no-nontrivial-closed-invariant-subset": {
+        "checked_results": [
+          {
+            "case": "invariant-subspace-separable-hilbert:no-nontrivial-closed-invariant-subset",
+            "check": "review:Palomar PALOMAR-2026-12-05-000022-v1 registered with nanoda and con-ron. successful workflow 47454311393 and pinned Challenge and Solution hashes matched",
+            "checked": true,
+            "claim": "construction",
+            "id": "invariant-subspace-separable-hilbert:no-nontrivial-closed-invariant-subset:palomar-lean-endpoint",
+            "locator": "Solution.onL2; Palomar verification run 47454311393",
+            "quantity": "bounded complex-linear operator on ℓ² whose only closed invariant subsets are ∅, {0}, and the whole space",
+            "quote": "theorem onL2 : OnL2 :=\n  Hyp.exists_no_invariant_subset",
+            "source": "https://github.com/lua-vr/invariant-subsets/blob/878d080521badc354244d03cf5a2959fcb11b9ae/lean/Solution.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction",
+          "implication"
+        ],
+        "incoming_implications": [
+          "invariant-subspace-separable-hilbert:no-nontrivial-closed-invariant-subset:closed-set-contains-forward-orbit"
+        ],
+        "obstructions": [],
+        "outgoing_implications": [
+          "invariant-subspace-reflexive-banach:complex-superreflexive-counterexample:hilbert-example-is-superreflexive"
+        ]
       },
       "inviscid-sqg-global-regularity:sqg-critical-scale-oscillation": {
         "checked_results": [
@@ -4111,6 +4826,40 @@
             "locator": "Verified obstructions, item 1; multiplication on Z+Z√2+Z√3 inside Q(√2,√3)",
             "quote": "Only the units $\\pm 1$ preserve $M$.",
             "source": "https://github.com/tomato414941/truth-mines/blob/a0cf5313ff51c241c8b4b36ac436ab29eb6a4101/mining/prior-work/littlewood-conjecture.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "lonely-runner-conjecture:k-at-least-nine-at-or-below-conjectured-threshold": {
+        "checked_results": [
+          {
+            "case": "lonely-runner-conjecture:k-at-least-nine-at-or-below-conjectured-threshold",
+            "check": "review:checked the Riesz-product coefficient signs and the rational trigonometric threshold bound at k=9",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "lonely-runner-conjecture:k-at-least-nine-at-or-below-conjectured-threshold:odd-signed-relation-necessary",
+            "locator": "Yi–Gill–Bu, Theorem 1.14 and Lemmas 16.1, 16.2, 17.1",
+            "quantity": "for at least nine positive integer moving speeds with maximum loneliness at most 1/(k+1), two disjoint speed subsets have the same sum and odd total cardinality",
+            "quote": "has an odd signed relation:",
+            "source": "https://arxiv.org/abs/2610.40694v2",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "lonely-runner-conjecture:k-at-least-nine-at-or-below-conjectured-threshold",
+            "check": "review:checked the Riesz-product coefficient signs and the rational trigonometric threshold bound at k=9",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "lonely-runner-conjecture:k-at-least-nine-at-or-below-conjectured-threshold:odd-signed-relation-necessary",
+            "locator": "Yi–Gill–Bu, Theorem 1.14 and Lemmas 16.1, 16.2, 17.1",
+            "quantity": "for at least nine positive integer moving speeds with maximum loneliness at most 1/(k+1), two disjoint speed subsets have the same sum and odd total cardinality",
+            "quote": "has an odd signed relation:",
+            "source": "https://arxiv.org/abs/2610.40694v2",
             "type": "result"
           }
         ],
@@ -4683,6 +5432,40 @@
             "locator": "Verified obstructions for first-pass approaches, item 1 (No slit-recovery of a fixed smooth 1-hole counterexample)",
             "quote": "a uniform positive spectral gap obstructs slit recovery of any fixed smooth 1-hole configuration without a genuinely distinct geometry or degenerate limit.",
             "source": "https://github.com/tomato414941/truth-mines/blob/b7f625342f88ac791f6f1b62508b8c6f1fde400c/mining/prior-work/payne-nodal-line-conjecture.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "pemantle-kahn-winkler-forests:cube-skew-pair-prescribed-cycle-squares": {
+        "checked_results": [
+          {
+            "case": "pemantle-kahn-winkler-forests:cube-skew-pair-prescribed-cycle-squares",
+            "check": "review:replayed verify_sign_obstruction.py. Exact linear contradiction for the required sign products, with arbitrary positive background activities in the polynomial identity",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "pemantle-kahn-winkler-forests:cube-skew-pair-prescribed-cycle-squares:coefficient-equations-incompatible",
+            "locator": "A coefficient obstruction on the cube, marked edges 03 and 14",
+            "quantity": "Erickson prescribed cycle-square identity on a skew pair of Q_3",
+            "quote": "The weighted sum of these equations has zero coefficient for every unknown and target four.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/4af6c4871e692cfa155aa1a41a437710bfc1058f/experiments/uniform-connected-subgraphs/FOREST-SQUARES.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "pemantle-kahn-winkler-forests:cube-skew-pair-prescribed-cycle-squares",
+            "check": "review:replayed verify_sign_obstruction.py. Exact linear contradiction for the required sign products, with arbitrary positive background activities in the polynomial identity",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "pemantle-kahn-winkler-forests:cube-skew-pair-prescribed-cycle-squares:coefficient-equations-incompatible",
+            "locator": "A coefficient obstruction on the cube, marked edges 03 and 14",
+            "quantity": "Erickson prescribed cycle-square identity on a skew pair of Q_3",
+            "quote": "The weighted sum of these equations has zero coefficient for every unknown and target four.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/4af6c4871e692cfa155aa1a41a437710bfc1058f/experiments/uniform-connected-subgraphs/FOREST-SQUARES.md",
             "type": "result"
           }
         ],
@@ -5290,6 +6073,40 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "sarnak-mobius-disjointness-conjecture:arbitrary-sign-weights-analytic-skew-rotations": {
+        "checked_results": [
+          {
+            "case": "sarnak-mobius-disjointness-conjecture:arbitrary-sign-weights-analytic-skew-rotations",
+            "check": "review:reviewed resonant window and cube estimates with finite normalization and lifting checks for arbitrary sign weights",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "sarnak-mobius-disjointness-conjecture:arbitrary-sign-weights-analytic-skew-rotations:gowers-only-obstruction",
+            "locator": "Theorem items 1–2; Interval norms; Uniformity throughout each resonant window; From resonances to one sign sequence",
+            "quantity": "deducing analytic skew-rotation disjointness for arbitrary signs from growing-window power-decaying U^s at each fixed s",
+            "quote": "separates growing-window Gowers uniformity at every fixed order from\ndisjointness for a single analytic, distal system.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/99881b015d5a331040f864bcc67009d5e9e39b56/experiments/analytic-skew-gowers-obstruction/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "sarnak-mobius-disjointness-conjecture:arbitrary-sign-weights-analytic-skew-rotations",
+            "check": "review:reviewed resonant window and cube estimates with finite normalization and lifting checks for arbitrary sign weights",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "sarnak-mobius-disjointness-conjecture:arbitrary-sign-weights-analytic-skew-rotations:gowers-only-obstruction",
+            "locator": "Theorem items 1–2; Interval norms; Uniformity throughout each resonant window; From resonances to one sign sequence",
+            "quantity": "deducing analytic skew-rotation disjointness for arbitrary signs from growing-window power-decaying U^s at each fixed s",
+            "quote": "separates growing-window Gowers uniformity at every fixed order from\ndisjointness for a single analytic, distal system.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/99881b015d5a331040f864bcc67009d5e9e39b56/experiments/analytic-skew-gowers-obstruction/README.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
       "selberg-quarter-eigenvalue-conjecture:selberg-eigenvalue-atkin-lehner-sieve": {
         "checked_results": [
           {
@@ -5857,6 +6674,29 @@
           }
         ],
         "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "tate-conjecture:one-cycles-on-geometric-src-fibrations-over-curves": {
+        "checked_results": [
+          {
+            "case": "tate-conjecture:one-cycles-on-geometric-src-fibrations-over-curves",
+            "check": "review:reviewed the geometric fibration hypotheses and the reduction through the Weil-restriction correspondence, coniveau, and Frobenius coinvariants in the preliminary preprint",
+            "checked": true,
+            "claim": "proof",
+            "id": "tate-conjecture:one-cycles-on-geometric-src-fibrations-over-curves:prime-to-characteristic-integral-surjectivity",
+            "locator": "Tian–Xu, Theorem 1.3 and sections 7–8.2",
+            "quantity": "integral étale cycle-class surjectivity for one-cycles and each ℓ invertible in the finite field on the stated geometric fibrations",
+            "quote": "separably rationally connected fibration over a curve.",
+            "source": "https://arxiv.org/abs/2612.03876v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
@@ -6957,10 +7797,130 @@
         "reviewed_by": "primary-source review and independent verification: 1/p + 1/q + 1/r < 1 forces 1/p + 1/q + 1/r <= 41/42, so abc applied to coprime x^p + y^q = z^r with epsilon < 1/41 bounds z^r uniformly and proves finiteness of Fermat-Catalan solutions",
         "source": "https://arxiv.org/abs/2410.21552v1",
         "type": "implication"
+      },
+      {
+        "conclusion": "gottschalk-surjunctivity-conjecture:finitely-generated-nonsurjunctive-witness",
+        "id": "gottschalk-surjunctivity-conjecture:finitely-generated-nonsurjunctive-witness:from-odd-characteristic-one-sided-inverse",
+        "locator": "Open PR #7720, continuous_cellular, isShiftEquivariant_cellular and conditional counter_gottschalk_surjunctivity_of_odd_kaplansky; compare paper Proposition 8.1",
+        "premises": [
+          "gottschalk-surjunctivity-conjecture:odd-characteristic-one-sided-inverse"
+        ],
+        "quote": "The statement of [OAI26b] implies `counter_gottschalk_surjunctivity`.",
+        "reviewed_by": "Truth Mines Cartographer",
+        "source": "https://github.com/Sanexxxx777/formal-conjectures/blob/6f4b6615870c2e4753f9bef620e27e00beaf7c59/FormalConjectures/Wikipedia/SurjunctiveGroup.lean",
+        "type": "implication"
+      },
+      {
+        "conclusion": "angular-gaussian-modes:dimension-3-supercritical-exactly-two-modes",
+        "id": "angular-gaussian-modes:dimension-3-supercritical-exactly-two-modes:from-full-classification",
+        "locator": "Theorem, modal sphere and dimension-three determinant argument",
+        "premises": [
+          "angular-gaussian-modes"
+        ],
+        "quote": "In dimension three the two transverse variances have product one, so a supercritical top eigenvalue is simple and gives exactly two modes.",
+        "reviewed_by": "Truth Mines Cartographer",
+        "source": "https://github.com/tomato414941/truth-mines/blob/fadcafb54886daa14c83dc7d0a197c598d508961/experiments/angular-gaussian-modes/README.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "corona-problem-polydisc-unit-ball:restricted-ball-2-and-polydisc-corona",
+        "id": "corona-problem-polydisc-unit-ball:restricted-ball-2-and-polydisc-corona:from-dimension-reduction-and-carleson",
+        "locator": "Statements (Dimension reduction), applying the classical uniform disc corona theorem",
+        "premises": [
+          "corona-problem-polydisc-unit-ball:hyperbolic-translation-dimension-reduction"
+        ],
+        "quote": "gives Bézout solutions *in the translation algebra itself* on $B^2$ with one flow, and on $D^n$ with flows in any $n-1$ coordinates.",
+        "reviewed_by": "Truth Mines Cartographer",
+        "source": "https://github.com/tomato414941/truth-mines/blob/adeac6551035d145252905c08da06b548f6196ca/experiments/corona-boundary-regularity/README.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "entropy-region-four-variables:maxe-output-not-determined-by-input-entropies",
+        "id": "entropy-region-four-variables:maxe-output-not-determined-by-input-entropies:from-quaternary-witness",
+        "locator": "Introduction and The classification; identical full input entropy profiles, distinct fitted profiles",
+        "premises": [
+          "entropy-region-four-variables:triple-marginal-equal-entropy-input-witness"
+        ],
+        "quote": "Two finite distributions can have the same entropy for every marginal, including the full joint law, yet yield different entropy profiles after maximum-entropy completion.",
+        "reviewed_by": "Truth Mines Cartographer",
+        "source": "https://github.com/tomato414941/truth-mines/blob/d49f6da6da0e0ddcb8a037c6f64b08cdfa23ab87/experiments/maximum-entropy-profile-ambiguity/README.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "gottschalk-surjunctivity-conjecture:torsion-free-hyperbolic-nonsurjunctive-witness",
+        "id": "gottschalk-surjunctivity-conjecture:torsion-free-hyperbolic-nonsurjunctive-witness:from-prime-field-group-ring-defect",
+        "locator": "Lemma 2.4 and its applications following Corollary 5.2 and Theorem C",
+        "premises": [
+          "gottschalk-surjunctivity-conjecture:torsion-free-hyperbolic-prime-field-witness"
+        ],
+        "quote": "is neither sofic nor surjunctive.",
+        "reviewed_by": "Truth Mines Cartographer",
+        "source": "https://arxiv.org/abs/2611.04599v1",
+        "type": "implication"
+      },
+      {
+        "conclusion": "caccetta-haggkvist-conjecture:triangle-rounding-classes",
+        "id": "caccetta-haggkvist-conjecture:triangle-rounding-classes:from-ckls-density-threshold",
+        "locator": "Corollary 1.3(a), using ceil(n/3) >= (677/2000)n",
+        "premises": [
+          "caccetta-haggkvist-conjecture:directed-triangle-density"
+        ],
+        "quote": "with **$n \\le 127$** and all $n \\equiv 2 \\pmod 3$ with **$n \\le 62$**.",
+        "reviewed_by": "Truth Mines Cartographer",
+        "source": "https://github.com/xccElephant/caccetta-haggkvist-f6/blob/9e7d378a9abc53816c71663adf40506f0a810d36/README.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "eno-pivotal-structure-fusion-categories:psu2-all-levels",
+        "id": "eno-pivotal-structure-fusion-categories:psu2-all-levels:tree-criterion-applies",
+        "locator": "Application of the tree criterion, k = 2 and k ≥ 3; levels 0 and 1 are trivial",
+        "premises": [
+          "eno-pivotal-structure-fusion-categories:tree-fusion-graph"
+        ],
+        "quote": "path. At $k=2$ there are no loops. At $k\\ge3$ one has\n$2\\subset 2\\otimes 2$, so take $B=A$.",
+        "reviewed_by": "Truth Mines Cartographer",
+        "source": "https://github.com/tomato414941/truth-mines/blob/9a55a93eb0075e1088e79591e86722bd9e74f5aa/experiments/eno-pivotal-structure-fusion-categories/README.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "gepp-average-case-growth-factor:iid-gaussian-exponential-threshold",
+        "id": "gepp-average-case-growth-factor:iid-gaussian-exponential-threshold:exponential-threshold-substitution",
+        "locator": "Theorem 1 specialization to t = exp(an) with fixed a between 0 and log 2",
+        "premises": [
+          "gepp-average-case-growth-factor:iid-gaussian-upper-tail"
+        ],
+        "quote": "Exponential growth \\(t=e^{an}\\), \\(0<a<\\log 2\\), has probability \\(\\exp[-\\Theta_a(n^2)]\\).",
+        "reviewed_by": "Truth Mines Cartographer",
+        "source": "https://github.com/tomato414941/truth-mines/blob/c95b369ccd97c3cdfb4b04aa3d07ec553aa940a1/experiments/gaussian-elimination-growth-tails/README.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "invariant-subspace-separable-hilbert:no-nontrivial-closed-invariant-subset",
+        "id": "invariant-subspace-separable-hilbert:no-nontrivial-closed-invariant-subset:closed-set-contains-forward-orbit",
+        "locator": "Hyp.exists_no_invariant_subset, lines 30–34",
+        "premises": [
+          "invariant-subspace-separable-hilbert:all-nonzero-orbits-dense"
+        ],
+        "quote": "obtain ⟨T, hT⟩ := exists_all_hypercyclic\n  exact ⟨T, fun C hC hinv => no_invariant_subset_of T hT C hC hinv⟩",
+        "reviewed_by": "Truth Mines Cartographer",
+        "source": "https://github.com/lua-vr/invariant-subsets/blob/878d080521badc354244d03cf5a2959fcb11b9ae/lean/Hyp/Main.lean",
+        "type": "implication"
+      },
+      {
+        "conclusion": "invariant-subspace-reflexive-banach:complex-superreflexive-counterexample",
+        "id": "invariant-subspace-reflexive-banach:complex-superreflexive-counterexample:hilbert-example-is-superreflexive",
+        "locator": "Statement.L2 and Statement.OnL2, lines 21–30",
+        "premises": [
+          "invariant-subspace-separable-hilbert:no-nontrivial-closed-invariant-subset"
+        ],
+        "quote": "abbrev L2 : Type := ↥(lp (fun _ : ℕ => ℂ) 2)",
+        "reviewed_by": "Truth Mines Cartographer",
+        "source": "https://github.com/lua-vr/invariant-subsets/blob/878d080521badc354244d03cf5a2959fcb11b9ae/lean/Challenge.lean",
+        "type": "implication"
       }
     ]
   },
-  "generated_at": "2026-12-06T13:05:16Z",
+  "generated_at": "2026-12-06T13:07:09Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11697,10 +12657,10 @@
         "status": "ok"
       },
       "drift_arxiv": {
-        "backend": "datacite",
+        "backend": "arxiv_atom",
         "checked_at": "2026-12-06",
-        "detail": "",
-        "status": "ok"
+        "detail": "DataCite error: network error (TimeoutError): The read operation timed out",
+        "status": "fallback"
       },
       "drift_fc_prs": {
         "backend": "github_graphql",
@@ -11720,6 +12680,12 @@
         "detail": "",
         "status": "ok"
       },
+      "drift_live_miners": {
+        "backend": "live_miners",
+        "checked_at": "2026-12-06",
+        "detail": "",
+        "status": "ok"
+      },
       "drift_openalex": {
         "backend": "crossref",
         "checked_at": "2026-12-06",
@@ -11735,8 +12701,8 @@
       "drift_zenodo": {
         "backend": "datacite",
         "checked_at": "2026-12-06",
-        "detail": "",
-        "status": "ok"
+        "detail": "DataCite error: network error (TimeoutError): The read operation timed out",
+        "status": "degraded"
       },
       "erdosproblems": {
         "backend": "raw_github",
@@ -11764,18 +12730,18 @@
       }
     },
     "venue_health_summary": {
-      "degraded": 0,
-      "fallback": 1,
-      "ok": 12
+      "degraded": 1,
+      "fallback": 2,
+      "ok": 11
     }
   },
   "totals": {
     "attention": {
-      "active": 1095,
-      "crowded": 47,
+      "active": 1097,
+      "crowded": 46,
       "dead_end": 2,
       "ours": 320,
-      "quiet": 3509
+      "quiet": 3508
     },
     "coverage_tier": {
       "high": 21,
@@ -11784,14 +12750,14 @@
     "curated": 597,
     "curated_status": {
       "bounded": 180,
-      "claimed": 96,
-      "open": 222,
-      "settled": 99
+      "claimed": 95,
+      "open": 220,
+      "settled": 102
     },
     "drift": {
-      "current": 1257,
-      "moved": 254,
-      "unchecked": 3462
+      "current": 1040,
+      "moved": 252,
+      "unchecked": 3681
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11814,9 +12780,9 @@
     "problems": 4973,
     "status": {
       "bounded": 181,
-      "claimed": 203,
-      "open": 3558,
-      "settled": 1031
+      "claimed": 202,
+      "open": 3556,
+      "settled": 1034
     },
     "tier": {
       "catalog": 4376,
@@ -11829,10 +12795,10 @@
     "truth_mines_questions": 198,
     "truth_mines_settled": 142,
     "verification": {
-      "certificate": 119,
+      "certificate": 120,
       "lean": 491,
       "none": 3449,
-      "paper": 898,
+      "paper": 897,
       "unverified": 16
     }
   }
