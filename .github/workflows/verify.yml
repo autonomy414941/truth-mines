@@ -126,6 +126,16 @@ jobs:
             .lake/packages/six-vs-seven
           key: lake-deps-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lakefile.lean', 'lake-manifest.json') }}
 
+      - name: Cache compiled TruthMines Lake build artifacts
+        if: hashFiles('lakefile.toml', 'lakefile.lean') != ''
+        uses: actions/cache@v4
+        with:
+          path: |
+            .lake/build
+          key: lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lakefile.lean', 'lake-manifest.json') }}-
+
       - name: Build Lake project if present
         run: |
           set -euo pipefail
@@ -135,14 +145,13 @@ jobs:
               git ls-files -- .lake
               exit 1
             fi
-            rm -rf .lake/build
             if grep -qi 'mathlib' lakefile.toml lakefile.lean 2>/dev/null; then
               lake exe cache get
               rm -rf "$HOME/.cache/mathlib"
             fi
             if grep -qi 'six-vs-seven' lakefile.toml lakefile.lean 2>/dev/null; then
               for b in 0 1 2 3; do
-                lake build "SixVsSeven.Check$b"
+                taskset -c 0,1 lake build "SixVsSeven.Check$b"
               done
             fi
             mapfile -t build_targets < <(
@@ -164,10 +173,11 @@ jobs:
               print(mod)
           PY
             )
+            # Cap Lake worker concurrency to 2 CPUs to stay within the 16 GiB runner RAM limit.
             if [ "${#build_targets[@]}" -gt 0 ]; then
-              lake build "${build_targets[@]}" 2>&1 | tee lake_build.log
+              taskset -c 0,1 lake build "${build_targets[@]}" 2>&1 | tee lake_build.log
             else
-              lake build 2>&1 | tee lake_build.log
+              taskset -c 0,1 lake build 2>&1 | tee lake_build.log
             fi
             if grep -Fq -e "uses 'sorry'" -e 'uses `sorry`' lake_build.log; then
               echo "ERROR: lake build emitted a sorry warning (including unnamed examples)."
@@ -223,7 +233,7 @@ jobs:
           mode_summary = ", ".join(f"{k}={v}" for k, v in sorted(mode_counts.items()))
           print(f"Verified {total_theorems} theorem(s) across {len(results)} file(s) ({mode_summary}).")
           if non_compiled_truth_mines:
-              print(f"Expected all TruthMines files to verify in lake-compiled mode after cold build, got: {non_compiled_truth_mines}")
+              print(f"Expected all TruthMines files to verify in lake-compiled mode after Lake build, got: {non_compiled_truth_mines}")
               sys.exit(1)
           if total_theorems == 0:
               print("Expected at least one verified Lean theorem in the repository.")
