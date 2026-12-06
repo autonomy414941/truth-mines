@@ -37,7 +37,7 @@ python3 tools/index_formal_conjectures.py --root /path/to/formal-conjectures --c
 
 ## Check external prior art before investing effort
 
-`check_prior_art.py` queries eight public external surfaces across ten venues:
+`check_prior_art.py` queries ten public external surfaces across twelve venues:
 
 - `upstream_prs_issues` for upstream PRs, issues, and external links posted in their comments (default `google-deepmind/formal-conjectures`).
 - `github_issues`, `github_repositories`, and `github_code` for GitHub-wide issues, repositories (names, descriptions, and README files), and code.
@@ -47,6 +47,8 @@ python3 tools/index_formal_conjectures.py --root /path/to/formal-conjectures --c
 - `openalex` for published non-arXiv mathematics literature.
 - `hexagon` for Hexagon Math preprints (`hexagonmath.org/api/v1/works`).
 - `zenodo` for Zenodo records, with DataCite `10.5281` fallback on HTTP 403 or 429.
+- `isitsolved` for the [isitsolved.com](https://isitsolved.com/) search API (2-hour cache TTL).
+- `live_miners` for watched fast-moving AI-math and Lean repositories (`kolinhuang0427/open-math-results`, `kolinhuang0427/open-conjectures`, `LuminaBench/solved-conjectures`, `openai/math`, `jaakkokulhia/game-theory-pack`; cached 2 hours per index).
 
 Pass `--json` for JSON output or `--markdown` for Markdown output. GitHub code search requires a token from `GH_TOKEN`, `GITHUB_TOKEN`, or `gh auth token`. Without a token, `github_code` reports `skipped` and the command exits with code 2 by default.
 
