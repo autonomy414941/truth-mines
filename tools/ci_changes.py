@@ -22,12 +22,17 @@ EXACT_TRIGGER_PATHS: frozenset[str] = frozenset(
         "lean-toolchain",
         ".github/workflows/verify.yml",
         ".lake",
+        "tools/verify_lean.py",
+        "tools/ci_changes.py",
+        "tools/test_tools.py",
+        "mining/__main__.py",
+        "mining/frontier.py",
+        "mining/lean_frontier.py",
+        "mining/test_frontier.py",
+        "mining/test_lean_frontier.py",
     }
 )
 TRIGGER_PREFIXES: tuple[str, ...] = (
-    "TruthMines/",
-    "tools/",
-    "mining/",
     ".lake/",
 )
 LEAN_SUFFIX = ".lean"
