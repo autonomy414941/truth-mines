@@ -1232,6 +1232,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "beilinson-soule-vanishing-conjecture:beilinson-soule-singular-lci-dichotomy": {
+        "checked_results": [
+          {
+            "case": "beilinson-soule-vanishing-conjecture:beilinson-soule-singular-lci-dichotomy",
+            "check": "review: audited Theorems A-D, Corollary A.1, and Lemmas C.1-C.2 line-by-line; verified 11/11 arXiv primary sources HTTP 200 and spot-checked exact statements in Bou26 (arXiv:2608.05220v1), Her80/BI25 (arXiv:2502.14159), EM26 (arXiv:2309.08463v2), and Spi10 (arXiv:1005.2670v2); independently checked Witt-Lyndon deviations eps_m(d) and D_n(A_d) closed forms for d=1..4; replayed verify.py and independent.py under -E -B -O; 4/4 cross-vendor audits ACCEPT (0C/0M)",
+            "checked": true,
+            "claim": "proof",
+            "id": "beilinson-soule-vanishing-conjecture:beilinson-soule-singular-lci-dichotomy:theorems-a-d-singular-lci-dichotomy",
+            "locator": "README.md, Theorems A-D and Corollary A.1 (char-0 finite-type defect injectivity, LCI preservation, linearized deformation motivic translation of single-degree LCI rigidity; exact equivalence with Herzog's (C3), rational-Poincare localizations, square-zero A_d Witt-Lyndon exact dimensions and twisted cubic cone H^{-2}_mot = K; char-p quasisyntomic weak integral preservation, elementary logarithmic connectivity, graded free delta-ring exact orbit-product splitting with F_2^6 Cartier kernel, and unconditional p^2-torsion integral BS failure at every prime p>=2; fat-point C_infty-formality / shuffle Hopf Galois group and weight-2 bar non-coconnectivity / t-structure obstructions)",
+            "quote": "This note analyzes the **Beilinson–Soulé vanishing conjecture** for singular schemes in the non-$\\mathbb{A}^1$-invariant equicharacteristic motivic cohomology theory $\\mathbb{Z}(j)^{\\mathrm{mot}}(X)$ of Elmanto–Morrow [EM26], compared against the $\\mathbb{A}^1$-invariant (cdh-sheafified) theory $\\mathbb{Z}(j)^{\\mathbb{A}}(X)$ of Bachmann–Elmanto–Morrow [BEM25].",
+            "source": "https://github.com/tomato414941/truth-mines/blob/f6ed507ca2e809f94a795f6d9212890a0d6785b9/experiments/beilinson-soule-singular-lci-dichotomy/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "beilinson-soule-vanishing-conjecture:rational-function-field-in-one-variable-over-a-number-field": {
         "checked_results": [
           {
@@ -8096,7 +8118,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T15:36:08Z",
+  "generated_at": "2026-12-06T15:41:24Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -12916,8 +12938,8 @@
       "active": 1097,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 320,
-      "quiet": 3508
+      "ours": 321,
+      "quiet": 3507
     },
     "coverage_tier": {
       "high": 21,
@@ -12949,7 +12971,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 362,
+      "truth_mines": 363,
       "wikipedia": 375
     },
     "own_mentions": 1506,
