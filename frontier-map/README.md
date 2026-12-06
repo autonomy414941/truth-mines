@@ -22,7 +22,6 @@ The frontier map maintains four records across the curated catalog and its evide
 | `evidence-sources.json` | Verbatim excerpts from versioned sources for checking quotes in offline builds. |
 | `cartographer_queue.py` | Read-only work queue generator that audits `curated.csv`, `data/problems.csv`, `data/landscape.csv`, `evidence.jsonl`, and `mining/prior-work/` across the four map responsibilities. |
 | `preflight.py` | Zero-network worker pre-flight check matching candidate slugs and phrases against `curated.csv`, `data/problems.csv`, `evidence.jsonl`, `experiments/`, `TruthMines/`, and `mining/prior-work/`. |
-| `shortlist.py` | Read-only shortlister that filters and ranks curated frontier problems by tier, status, attention, drift, field, and evidence year. |
 | `data/problems.csv` | Unified, deduplicated 1-row-per-problem catalog combining `curated.csv`, `TruthMines/` Lean questions, `google-deepmind/formal-conjectures`, and external registries with provenance (`origin`) and drift state. |
 | `data/landscape.csv` | Coverage and status counts across all 30 canonical arXiv `math.*` fields (`math.AC` through `math.ST`), each assigned a deterministic `coverage_tier` (`high`, `medium`, `low`, or `blind_spot`). |
 | `data/mentions.csv` | Outside venue links matching Truth Mines `search_keys`, read directly by `mining/`. |
