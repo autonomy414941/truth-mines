@@ -151,33 +151,58 @@ jobs:
             fi
             if grep -qi 'six-vs-seven' lakefile.toml lakefile.lean 2>/dev/null; then
               for b in 0 1 2 3; do
-                taskset -c 0,1 lake build "SixVsSeven.Check$b"
+                lake build "SixVsSeven.Check$b"
               done
             fi
-            mapfile -t build_targets < <(
+            rm -f lake_build.log
+            mapfile -t build_groups < <(
               python3 - <<'PY'
-          import pathlib, subprocess
+          import collections, pathlib, subprocess
           out = subprocess.check_output(["git", "ls-files", "*.lean"], text=True)
-          mods = []
+          groups = collections.defaultdict(list)
           seen = set()
           for line in out.splitlines():
               p = pathlib.Path(line)
-              if p == pathlib.Path("TruthMines.lean") or (p.parts and p.parts[0] == "TruthMines"):
-                  parts = p.with_suffix("").parts
-                  if all(part and not part.startswith(".") and " " not in part for part in parts):
-                      mod = ".".join(parts)
-                      if mod not in seen:
-                          seen.add(mod)
-                          mods.append(mod)
-          for mod in mods:
-              print(mod)
+              if p == pathlib.Path("TruthMines/Frontier.lean"):
+                  group = "__frontier__"
+              elif p == pathlib.Path("TruthMines.lean") or (len(p.parts) == 2 and p.parts[0] == "TruthMines"):
+                  group = "__root__"
+              elif len(p.parts) >= 3 and p.parts[0] == "TruthMines":
+                  group = p.parts[1]
+              else:
+                  continue
+              parts = p.with_suffix("").parts
+              if all(part and not part.startswith(".") and " " not in part for part in parts):
+                  mod = ".".join(parts)
+                  if mod not in seen:
+                      seen.add(mod)
+                      groups[group].append(mod)
+          ordered = []
+          if "__frontier__" in groups:
+              ordered.append(("TruthMines.Frontier", groups.pop("__frontier__")))
+          root_mods = groups.pop("__root__", [])
+          for name in sorted(groups):
+              ordered.append((f"TruthMines/{name}", groups[name]))
+          if root_mods:
+              ordered.append(("TruthMines (root)", root_mods))
+          for label, mods in ordered:
+              print(f"{label}\t{' '.join(mods)}")
           PY
             )
-            # Cap Lake worker concurrency to 2 CPUs to stay within the 16 GiB runner RAM limit.
-            if [ "${#build_targets[@]}" -gt 0 ]; then
-              taskset -c 0,1 lake build "${build_targets[@]}" 2>&1 | tee lake_build.log
+            # Build one TruthMines package at a time so heavy kernel-reduction
+            # modules across different packages do not overlap in 16 GiB runner RAM.
+            if [ "${#build_groups[@]}" -gt 0 ]; then
+              total="${#build_groups[@]}"
+              idx=0
+              for entry in "${build_groups[@]}"; do
+                idx=$((idx + 1))
+                IFS=$'\t' read -r label mods_str <<< "$entry"
+                read -r -a pkg_mods <<< "$mods_str"
+                echo "=== [$idx/$total] Building $label (${#pkg_mods[@]} module(s)) ==="
+                lake build "${pkg_mods[@]}" 2>&1 | tee -a lake_build.log
+              done
             else
-              taskset -c 0,1 lake build 2>&1 | tee lake_build.log
+              lake build 2>&1 | tee lake_build.log
             fi
             if grep -Fq -e "uses 'sorry'" -e 'uses `sorry`' lake_build.log; then
               echo "ERROR: lake build emitted a sorry warning (including unnamed examples)."
