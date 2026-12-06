@@ -1435,8 +1435,19 @@ def _check_zenodo(
     hits_by_url: dict[str, PriorArtHit] = {}
     errors: list[str] = []
     made_zenodo_request = False
-    zenodo_blocked = False
-    zenodo_block_status: int | None = None
+    block_reason: str | None = None
+
+    def request_index(url: str) -> HttpResponse | None:
+        nonlocal block_reason
+        try:
+            response = transport("GET", url, headers, timeout)
+        except RuntimeError as exc:
+            block_reason = f"Zenodo {exc}"
+            return None
+        if response.status in (403, 429, 502, 503, 504):
+            block_reason = f"Zenodo HTTP {response.status}"
+            return None
+        return response
 
     for term in terms:
         search_q = _format_zenodo_phrase_query(term)
@@ -1447,17 +1458,13 @@ def _check_zenodo(
             cache_dir, "zenodo", "zenodo", ZENODO_CACHE_TTL_SECONDS, cache_key, search_q
         )
         if term_hits is None:
-            if not zenodo_blocked:
+            if block_reason is None:
                 if made_zenodo_request and delay_seconds > 0:
                     sleep(delay_seconds)
                 made_zenodo_request = True
                 url = f"{ZENODO_API_URL}?q={quote_plus(search_q)}&sort=mostrecent&size={fetch_size}"
-                try:
-                    resp = transport("GET", url, headers, timeout)
-                except RuntimeError as exc:
-                    errors.append(str(exc))
-                    continue
-                if resp.status == 200:
+                resp = request_index(url)
+                if resp is not None and resp.status == 200:
                     try:
                         term_hits = _parse_zenodo_records(
                             resp.body, search_q, limit, excluded_repos=norm_excluded
@@ -1470,12 +1477,10 @@ def _check_zenodo(
                         if delay_seconds > 0:
                             sleep(delay_seconds)
                         and_url = f"{ZENODO_API_URL}?q={quote_plus(and_q)}&sort=mostrecent&size={fetch_size}"
-                        try:
-                            and_resp = transport("GET", and_url, headers, timeout)
-                        except RuntimeError as exc:
-                            errors.append(str(exc))
-                            continue
-                        if and_resp.status == 200:
+                        and_resp = request_index(and_url)
+                        if and_resp is None:
+                            term_hits = None
+                        elif and_resp.status == 200:
                             try:
                                 term_hits = _parse_zenodo_records(
                                     and_resp.body, and_q, limit, excluded_repos=norm_excluded
@@ -1483,19 +1488,12 @@ def _check_zenodo(
                             except (json.JSONDecodeError, ValueError) as exc:
                                 errors.append(f"JSON parse error for {and_q}: {exc}")
                                 continue
-                        elif and_resp.status in (403, 429, 502, 503, 504):
-                            zenodo_blocked = True
-                            zenodo_block_status = and_resp.status
-                            term_hits = None
                         else:
                             errors.append(_format_http_error(and_resp.status, and_q))
                             continue
                     if term_hits is not None:
                         _write_cached_hits(cache_dir, "zenodo", cache_key, "zenodo", term_hits)
-                elif resp.status in (403, 429, 502, 503, 504):
-                    zenodo_blocked = True
-                    zenodo_block_status = resp.status
-                else:
+                elif resp is not None:
                     errors.append(_format_http_error(resp.status, search_q))
                     continue
 
@@ -1505,7 +1503,7 @@ def _check_zenodo(
                     f"{DATACITE_API_URL}?prefix={ZENODO_DOI_PREFIX}"
                     f"&query={quote_plus(dc_query)}&page%5Bsize%5D={fetch_size}&sort=-created"
                 )
-                error_prefix = f"Zenodo HTTP {zenodo_block_status}; " if zenodo_block_status is not None else ""
+                error_prefix = f"{block_reason}; " if block_reason else ""
                 try:
                     dc_resp = transport("GET", dc_url, headers, timeout)
                 except RuntimeError as exc:

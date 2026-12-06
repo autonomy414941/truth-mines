@@ -2921,7 +2921,7 @@ class CheckPriorArtTests(unittest.TestCase):
                     self.assertFalse((err_cache / "zenodo").exists() and list((err_cache / "zenodo").glob("*.json")))
 
     def test_zenodo_uses_doi_registry_during_http_blocks_and_gateway_failures(self) -> None:
-        for blocked_status in (403, 429, 502, 503, 504):
+        for blocked_status in (403, 429, 502, 503, 504, None):
             with self.subTest(blocked_status=blocked_status):
                 zenodo_calls: list[str] = []
                 datacite_calls: list[str] = []
@@ -2930,6 +2930,8 @@ class CheckPriorArtTests(unittest.TestCase):
                 def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
                     if "zenodo.org/api/records" in url:
                         zenodo_calls.append(url)
+                        if blocked_status is None:
+                            raise RuntimeError("network error (TimeoutError)")
                         return prior_art.HttpResponse(blocked_status, "")
                     if "api.datacite.org/dois" in url:
                         datacite_calls.append(url)
@@ -3097,6 +3099,31 @@ class CheckPriorArtTests(unittest.TestCase):
                     self.assertEqual(zenodo_calls, [])
                     self.assertEqual(datacite_calls, [])
                     self.assertEqual(len(next(v for v in cached.venues if v.venue == "zenodo").hits), 2)
+
+    def test_zenodo_token_query_timeout_preserves_registry_result_or_error(self) -> None:
+        for status, expected in ((200, "ok"), (503, "error")):
+            with self.subTest(status=status):
+                calls = []
+
+                def transport(method, url, headers, timeout):
+                    calls.append(url)
+                    if "zenodo.org/api/records" in url:
+                        query = parse_qs(urlsplit(url).query)["q"][0]
+                        if " AND " in query:
+                            raise RuntimeError("network error (TimeoutError)")
+                        return prior_art.HttpResponse(200, '{"hits":{"hits":[]}}')
+                    self.assertEqual(parse_qs(urlsplit(url).query)["prefix"], ["10.5281"])
+                    return prior_art.HttpResponse(status, '{"data":[]}')
+
+                result = prior_art._check_zenodo(
+                    ["curvature integral"], excluded_repos=set(), limit=1, timeout=1,
+                    transport=transport, delay_seconds=0,
+                )
+                self.assertEqual(result.status, expected)
+                self.assertEqual(len(calls), 3)
+                if expected == "error":
+                    self.assertIn("TimeoutError", result.error or "")
+                    self.assertIn("503", result.error or "")
 
     def test_zenodo_reports_error_when_both_zenodo_and_datacite_fail(self) -> None:
         calls: list[str] = []
