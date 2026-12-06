@@ -54,7 +54,16 @@ and test the count one below the threshold. These are checks of the
 numerical steps. The arguments about arbitrary curves, schemes and
 vector bundles are in the [proof](README.md).
 
-## Independent manuscript reviews
+## Blind derivations and manuscript reviews
+
+A Claude run received the Grassmann-bundle question at fixed ranks and
+a suggestion to examine coprimality. It was given neither a threshold
+nor a proof. For length at least two it predicted the exact formula
+in the theorem and independently derived both sharpness constructions.
+It left the elliptic quotient existence for interior ranks open and
+proved only restricted upper bounds. Its calculation agrees with the
+formula; the colength lemma in the manuscript supplies the missing
+uniform upper bound.
 
 A Claude reviewer received the proof and reconstructed the colength
 inequality, both slope bounds and both sharpness examples. It recovered
@@ -77,6 +86,13 @@ the quadratic slope inequality might hold at length one. For
 $\ell=1$ its left side is $2v+1$, which is at least $2v+2/r$ for
 $r\ge2$. The borderline criterion above uses $\ell\ge2$.
 
+A Claude run given only the broad Fujita problem independently recovered
+very ampleness and the elliptic sharpness example for projective bundles
+and repeated summands. Its polar-map argument also located length-two
+failures at $k=r+1$ on sections of $L$-degree one. The projective-bundle
+upper bound is already in Dao; the run did not derive the full
+Grassmann-bundle or mixed-summand theorem.
+
 In a blind construction task, Claude correctly obtained the elliptic
 section obstruction at $k=r-s+\ell$ by taking both bundle degrees equal
 to one. It missed the optimization over $\deg E$ and the base twist.
@@ -85,6 +101,12 @@ of degree $\ell-1$ does separate length $\ell$. A fresh blind run was
 then given the three integer constraints, with all degrees free and no
 claimed optimum. It derived $-r<s\deg E-r\deg F<0$, minimized this
 integer at $1-r$ using coprimality, and recovered $k=r+\ell-1$.
+
+A blind attempt at the colength lemma identified degree-one evaluation
+but took its image for $U$. That image is torsion on the curve and
+cannot supply a positive-rank quotient. In the proof, $U$ instead
+comes from the radical of the generic symmetric form. The evaluation
+kernel controls the degree of the full-rank subsheaf $U'$ of $U$.
 
 Two in-memory mutations of the arithmetic verifier tested its ability
 to distinguish the thresholds. Removing the coprime correction failed
