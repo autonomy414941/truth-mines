@@ -2264,6 +2264,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "dade-conjecture:klls-fusion-system-conjectures-2-11-and-2-12": {
+        "checked_results": [
+          {
+            "case": "dade-conjecture:klls-fusion-system-conjectures-2-11-and-2-12",
+            "check": "review: verified KLLS 2019 arXiv:1810.01453v2 verbatim TeX and 21 OpenAlex citations, independently built all 4 Lean 4.35.0 modules (1589 jobs) with verify_lean.py --compiled (standard 3 axioms only), replayed verify.py all 5 suites under -E -B -O (68.3s, 8 finite groups, M_11, non-trivial 2-cocycles, exotic RV_1/RV_2/RV_2:2, 5 negative controls)",
+            "checked": true,
+            "claim": "proof",
+            "id": "dade-conjecture:klls-fusion-system-conjectures-2-11-and-2-12:alternating-sum-cancellation",
+            "locator": "README.md, Theorem 1 (Master Alternating-Sum Cancellation), Theorem 2 (Centric-Chain Refinement), Corollary 2 (KLLS Conj. 2.12), Corollary 3 (KLLS Conj. 2.11), and Lean 4 core TruthMines/FusionSystemDadeCancellation/",
+            "quote": "Let $\\mathcal{F}$ be a saturated fusion system on a non-trivial finite $p$-group $S \\neq 1$, let $\\alpha$ be an $\\mathcal{F}$-compatible family, and let $\\Psi$ be any radical-vanishing local invariant with values in an abelian group $A$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/edd7399d9825847be2cb6f5f0fff04614106cd79/experiments/fusion-system-dade-cancellation/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "danzer-problem:logarithmic-convex-dispersion-with-fixed-positive-spacing": {
         "checked_results": [
           {
@@ -6434,7 +6456,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T02:58:56Z",
+  "generated_at": "2026-12-06T03:13:57Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11245,10 +11267,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1108,
+      "active": 1106,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 300,
+      "ours": 305,
       "quiet": 3513
     },
     "coverage_tier": {
@@ -11263,9 +11285,9 @@
       "settled": 99
     },
     "drift": {
-      "current": 1261,
+      "current": 1262,
       "moved": 268,
-      "unchecked": 3441
+      "unchecked": 3443
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11281,30 +11303,30 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 327,
+      "truth_mines": 331,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4970,
+    "problems": 4973,
     "status": {
       "bounded": 180,
       "claimed": 203,
       "open": 3559,
-      "settled": 1028
+      "settled": 1031
     },
     "tier": {
-      "catalog": 4373,
+      "catalog": 4376,
       "frontier": 329,
       "landmark": 225,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 56,
-    "truth_mines_questions": 195,
-    "truth_mines_settled": 139,
+    "truth_mines_questions": 198,
+    "truth_mines_settled": 142,
     "verification": {
       "certificate": 119,
-      "lean": 488,
+      "lean": 491,
       "none": 3449,
       "paper": 898,
       "unverified": 16
