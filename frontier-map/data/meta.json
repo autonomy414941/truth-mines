@@ -578,6 +578,26 @@
         ],
         "outgoing_implications": []
       },
+      "abc-conjecture:pasten-subexponential-bound": {
+        "checked_results": [
+          {
+            "case": "abc-conjecture:pasten-subexponential-bound",
+            "check": "review: audited audit.md (7 local repairs on arXiv:2612.02284v1) and all 556 lines of proof.md (Lemmas H/F/P, Theorems 1/2/4, Corollaries 3/5); replayed verify_injectivity.py, verify_height_determinant.py, verify_explicit_bounds.py, and 24/24 unit tests",
+            "checked": true,
+            "claim": "bound",
+            "id": "abc-conjecture:pasten-subexponential-bound:audit-and-explicit-forms",
+            "locator": "statement.md, Section A (audit), Corollary 3 (zero outside input), and Corollary 5 (explicit limsup constant <= 11 log 2 < 7.63)",
+            "quote": "log log c ≤ ω(abc) log m + 25 (log R)/m ≤ (2 log log log R + 26) (log R)/(log log R).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/c909dc0a11fe947481c6ccc6bd8997036b4322f3/experiments/pasten-abc-subexponential/statement.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "abc-conjecture:rational-integers": {
         "checked_results": [
           {
@@ -6392,7 +6412,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T02:10:45Z",
+  "generated_at": "2026-12-06T02:33:02Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11203,10 +11223,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1110,
+      "active": 1109,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 298,
+      "ours": 299,
       "quiet": 3513
     },
     "coverage_tier": {
@@ -11221,8 +11241,8 @@
       "settled": 99
     },
     "drift": {
-      "current": 1261,
-      "moved": 269,
+      "current": 1262,
+      "moved": 268,
       "unchecked": 3440
     },
     "fields_covered": 30,
@@ -11239,7 +11259,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 325,
+      "truth_mines": 326,
       "wikipedia": 375
     },
     "own_mentions": 1506,
