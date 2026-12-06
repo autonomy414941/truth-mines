@@ -14,7 +14,7 @@ math.GN,General Topology,65,11,5,0,0,6,0,0,0,25,13,0,9,3,high
 math.GR,Group Theory,85,14,4,3,1,6,14,10,9,43,22,8,34,6,high
 math.GT,Geometric Topology,57,16,11,1,4,0,1,0,0,44,21,13,25,4,high
 math.IT,Information Theory,30,15,8,5,1,1,7,3,0,17,11,0,13,8,medium
-math.KT,K-Theory and Homology,14,11,6,2,0,3,0,0,0,8,3,0,7,5,medium
+math.KT,K-Theory and Homology,14,11,6,2,0,3,1,0,0,8,3,0,7,5,medium
 math.LO,Logic,89,26,16,2,4,4,3,0,6,66,15,3,45,14,high
 math.MG,Metric Geometry,235,44,5,29,1,9,64,31,6,111,25,17,74,15,high
 math.MP,Mathematical Physics,51,11,5,1,4,1,1,0,11,21,8,0,140,3,high

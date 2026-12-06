@@ -2756,6 +2756,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "farrell-jones-conjecture:relative-graph-products": {
+        "checked_results": [
+          {
+            "case": "farrell-jones-conjecture:relative-graph-products",
+            "check": "review: audited all 4 steps of Theorem 1 (pullback cyclic reduction, weak-CW product local contractibility & directed colimit, strip-and-whisker CAT(0) cubical model, join-decomposed flag links & lifting pullback isomorphism), Theorems 2-5, and Ex 6.3 M^17; verified Davis 1102.4670v2 Thm 2.18, Luck 2507.11337v1 Thm 8.10, and GP 2611.03847v1 Prop 7.19 verbatim from live arXiv TeX; replayed verify.py and independent.py under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "farrell-jones-conjecture:relative-graph-products:unconditional-full-fjc-and-prop-7-19-refutation",
+            "locator": "README.md, Theorem 1 (Unconditional Full FJC for all Davis relative graph products), Corollary 1.1 (polyhedral products & Borel Conjecture in dim >= 5), Theorem 2 (refutation of arXiv:2611.03847v1 Prop 7.19(2) for every proper pair + double dichotomy), Theorems 3-5, Example 6.3",
+            "quote": "Let $L$ be any finite simplicial complex with nonempty vertex set $I = \\{1, \\dots, n\\}$, and let $(\\underline{G}, \\underline{E}) = \\{(G_i, E_i)\\}_{i \\in I}$ be **any** family of discrete groups $G_i \\in \\mathcal{C}_{\\mathrm{FJ}}$ acting on **any** nonempty sets $E_i$ (with no transitivity, faithfulness, malnormality, normality, finiteness, free-factor, retract, or countability assumptions). Then the Davis relative graph product satisfies\n$$Z_{L^1}(\\underline{G}, \\underline{E}) \\;\\in\\; \\mathcal{C}_{\\mathrm{FJ}}.$$",
+            "source": "https://github.com/tomato414941/truth-mines/blob/6bd43eb5e8f1090a45d07a2ccd9c3c7f1bb2a965/experiments/farrell-jones-relative-graph-products/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "fejes-toth-sausage:dimensions=33-through-41": {
         "checked_results": [
           {
@@ -6564,7 +6586,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T06:47:10Z",
+  "generated_at": "2026-12-06T06:55:31Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11375,10 +11397,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1102,
+      "active": 1101,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 310,
+      "ours": 311,
       "quiet": 3512
     },
     "coverage_tier": {
@@ -11393,9 +11415,9 @@
       "settled": 99
     },
     "drift": {
-      "current": 1261,
+      "current": 1260,
       "moved": 265,
-      "unchecked": 3447
+      "unchecked": 3448
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11411,7 +11433,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 336,
+      "truth_mines": 337,
       "wikipedia": 375
     },
     "own_mentions": 1506,
