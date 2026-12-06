@@ -6020,6 +6020,28 @@
           "weight-monodromy-conjecture:log-tate-with-semisimplicity-implies-weight-monodromy"
         ]
       },
+      "weinstein-conjecture-higher-dim:primitive-reeb-torus-counts": {
+        "checked_results": [
+          {
+            "case": "weinstein-conjecture-higher-dim:primitive-reeb-torus-counts",
+            "check": "review: audited moment-hypersurface Reeb velocity v=N/s, Möbius primitive counting & Barroero-Widmer O_S(T^(n-1)) remainder, Chern-Lashof convexity rigidity, flat-face tilt-and-bump construction, exact section return map P*lambda - lambda = d tau, weighted Fréchet Baire perturbation fixing aperiodic torus L, Cayley real-Legendrian embedding & half-period endpoint transversality, and G(t)=F(t^2) fixed-volume rescaling; verified Côté §2 p. 5 verbatim from PDF and 22/22 URLs/DOIs; replayed verify_primitive_actions.py under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "weinstein-conjecture-higher-dim:primitive-reeb-torus-counts:legendrian-chord-growth-and-primitive-fiber-law",
+            "locator": "README.md, Theorems 1-5 and Fixed-Volume/Lower-Bound Corollary (curvature-weighted primitive fiber law & Chern-Lashof convexity rigidity in dim >= 5; zero-entropy invariant & bumpy marked-window crowding; Darboux-ball localization; Cayley real-Legendrian half-period transverse chord growth answering Côté §2, p. 5)",
+            "quote": "5. **Legendrian chord growth.** In Theorem 4 fix also a nonempty closed embedded Legendrian \\(\\Lambda\\) and take \\(B\\) about any specified point of \\(\\Lambda\\). The same form can be chosen so that all positive-time self-chords of \\(\\Lambda\\) are nondegenerate. For every \\(j\\) a window of width at most \\(\\eta_j\\) below \\(2|k_j|\\) contains more than \\(F(4|k_{j+1}|)\\) distinct chord actions, realized by embedded arcs in \\(B\\) with distinct endpoints on \\(\\Lambda\\) and interior disjoint from \\(\\Lambda\\). The resulting chord spectrum is locally finite, and the number of distinct such chord actions below \\(T\\) exceeds \\(F(T)\\) for every sufficiently large \\(T\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/ab9a8ca5d7ca5bbf606b81418ae80848b6b369c1/experiments/primitive-reeb-torus-counts/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "well-covered-cartesian-squares": {
         "checked_results": [
           {
@@ -6762,7 +6784,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T10:10:53Z",
+  "generated_at": "2026-12-06T10:32:48Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11573,10 +11595,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1096,
+      "active": 1095,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 319,
+      "ours": 320,
       "quiet": 3509
     },
     "coverage_tier": {
@@ -11592,8 +11614,8 @@
     },
     "drift": {
       "current": 1258,
-      "moved": 262,
-      "unchecked": 3453
+      "moved": 261,
+      "unchecked": 3454
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11609,7 +11631,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 345,
+      "truth_mines": 346,
       "wikipedia": 375
     },
     "own_mentions": 1506,
