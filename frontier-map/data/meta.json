@@ -2368,6 +2368,26 @@
         ],
         "outgoing_implications": []
       },
+      "erdos-881-minimal-asymptotic-basis": {
+        "checked_results": [
+          {
+            "case": "erdos-881-minimal-asymptotic-basis",
+            "check": "none",
+            "checked": false,
+            "claim": "refutation",
+            "id": "erdos-881-minimal-asymptotic-basis:order-17-lean-disproof-claim",
+            "locator": "Challenge.lean, Erdos881.erdos_881_disproof and erdos_881_counterexample",
+            "quote": "theorem erdos_881_counterexample :\n    ∃ A : Set ℕ, 0 ∈ A ∧ IsMinimalAsymptoticAddBasisOfOrder 17 A ∧\n      ∀ B ⊆ A, B.Infinite → ¬ IsAsymptoticAddBasisOfOrder (A \\ B) 18 := by",
+            "source": "https://github.com/max-otc/crx-erdos-881/blob/67e128c4b1e5a76d56a3d59e3d599451f6d07fd6/Challenge.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "evasiveness-akr-conjecture:n10-engstrom-lemma-t4-printed-orbit-proof": {
         "checked_results": [
           {
@@ -5919,7 +5939,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T00:54:25Z",
+  "generated_at": "2026-12-06T00:57:22Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -10730,8 +10750,8 @@
   },
   "totals": {
     "attention": {
-      "active": 1114,
-      "crowded": 46,
+      "active": 1113,
+      "crowded": 47,
       "dead_end": 2,
       "ours": 293,
       "quiet": 3513
@@ -10740,10 +10760,10 @@
       "high": 21,
       "medium": 9
     },
-    "curated": 596,
+    "curated": 597,
     "curated_status": {
       "bounded": 179,
-      "claimed": 96,
+      "claimed": 97,
       "open": 222,
       "settled": 99
     },
@@ -10757,7 +10777,7 @@
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 596,
+      "curated": 597,
       "erdos": 116,
       "formal_conjectures": 1854,
       "github": 10,
@@ -10773,13 +10793,13 @@
     "problems": 4968,
     "status": {
       "bounded": 180,
-      "claimed": 203,
-      "open": 3559,
+      "claimed": 204,
+      "open": 3558,
       "settled": 1026
     },
     "tier": {
-      "catalog": 4372,
-      "frontier": 328,
+      "catalog": 4371,
+      "frontier": 329,
       "landmark": 225,
       "millennium": 6,
       "watch": 37
@@ -10790,9 +10810,9 @@
     "verification": {
       "certificate": 119,
       "lean": 485,
-      "none": 3450,
+      "none": 3449,
       "paper": 898,
-      "unverified": 16
+      "unverified": 17
     }
   }
 }
