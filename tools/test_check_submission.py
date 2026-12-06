@@ -403,5 +403,96 @@ class GitDiffAndCliTest(unittest.TestCase):
         self.assertEqual(code_missing, 2)
 
 
+class SpecAuditGateTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.pkg = self.root / "TruthMines" / "SampleSpec"
+        self.pkg.mkdir(parents=True)
+        self.lean = self.pkg / "Challenge.lean"
+        self.lean.write_text("theorem sample : 1 + 1 = 2 := by decide\n", encoding="utf-8")
+
+    def _make_verdict(
+        self,
+        *,
+        status: str = "PASS",
+        translator: str = "claude",
+        referee: str = "gemini",
+        path: str = "TruthMines/SampleSpec/Challenge.lean",
+        checklist_override: dict[str, str] | None = None,
+    ) -> dict[str, object]:
+        import audit_spec
+
+        spec = audit_spec.extract_blind_spec(
+            self.lean.read_text(encoding="utf-8"),
+            path_label=path,
+        )
+        checklist = [
+            {
+                "name": dim,
+                "status": (checklist_override or {}).get(dim, "pass"),
+                "note": "checked",
+            }
+            for dim in audit_spec.CHECKLIST_DIMENSIONS
+        ]
+        return {
+            "status": status,
+            "translator": translator,
+            "referee": referee,
+            "cross_vendor": translator != referee,
+            "raw_sha256": spec.raw_sha256,
+            "blind_sha256": spec.blind_sha256,
+            "back_translation": "1 + 1 = 2.",
+            "checklist": checklist,
+            "issues": [],
+            "summary": "Matches source.",
+            "path": path,
+            "stripped_comments": True,
+        }
+
+    def test_accepts_valid_pass_verdict_and_rejects_drift_or_non_pass(self) -> None:
+        verdict_path = self.pkg / "spec-audit.json"
+        verdict_path.write_text(json.dumps(self._make_verdict(), indent=2), encoding="utf-8")
+
+        code_ok, out_ok, err_ok = run_cli(["--root", str(self.root), "--json", "TruthMines/SampleSpec"])
+        self.assertEqual(code_ok, 0, err_ok + out_ok)
+        payload_ok = json.loads(out_ok)
+        self.assertIn("spec_audit", payload_ok["checks_run"])
+        self.assertEqual(payload_ok["error_count"], 0)
+        self.assertEqual(payload_ok["warning_count"], 0)
+
+        # Same-vendor verdict passes with a warning.
+        verdict_path.write_text(
+            json.dumps(self._make_verdict(translator="claude", referee="claude"), indent=2),
+            encoding="utf-8",
+        )
+        code_warn, out_warn, _ = run_cli(["--root", str(self.root), "--json", "TruthMines/SampleSpec"])
+        self.assertEqual(code_warn, 0, out_warn)
+        payload_warn = json.loads(out_warn)
+        self.assertEqual(payload_warn["warning_count"], 1)
+        self.assertEqual(payload_warn["findings"][0]["check"], "spec_audit")
+
+        # Non-PASS status fails the gate.
+        verdict_path.write_text(
+            json.dumps(
+                self._make_verdict(
+                    status="NEEDS_REVIEW",
+                    checklist_override={"boundary_cases": "unclear"},
+                ),
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        code_nr, out_nr, _ = run_cli(["--root", str(self.root), "--json", "TruthMines/SampleSpec"])
+        self.assertEqual(code_nr, 1)
+        self.assertIn("NEEDS_REVIEW", out_nr)
+
+        # Mutating the Lean file triggers SHA-256 drift failure.
+        verdict_path.write_text(json.dumps(self._make_verdict(), indent=2), encoding="utf-8")
+        self.lean.write_text("theorem sample : 1 + 1 = 3 := by sorry\n", encoding="utf-8")
+        code_drift, out_drift, _ = run_cli(["--root", str(self.root), "--json", "TruthMines/SampleSpec"])
+        self.assertEqual(code_drift, 1)
+        self.assertIn("SHA-256 drift", out_drift)
+
+
 if __name__ == "__main__":
     unittest.main()

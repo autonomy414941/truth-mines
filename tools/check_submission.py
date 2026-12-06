@@ -6,6 +6,7 @@ Runs deterministic local checks over explicit targets or a git diff:
 - Experiment Python verifier AST check (blocks bare `assert` that `-O` would strip)
 - Prior-work record completeness and Lean `@[open_question]` search-key checks
 - Lean static hygiene scan (broad imports, suppression directives, `sorry`, `native_decide`, `axiom`)
+- Blind specification audit verdict verification (`spec-audit.json` / `audit-verdict.json`) against current Lean SHA-256
 - Optional execution of experiment verifiers under `python3 -E -B -O`
 - Optional or automatic `frontier-map/` audit when `frontier-map/` is touched
 
@@ -29,9 +30,10 @@ from pathlib import Path
 from typing import Literal
 
 if __package__:
-    from . import check_prior_art, check_records, verify_lean
+    from . import audit_spec, check_prior_art, check_records, verify_lean
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import audit_spec  # noqa: E402
     import check_prior_art  # noqa: E402
     import check_records  # noqa: E402
     import verify_lean  # noqa: E402
@@ -59,6 +61,7 @@ MAX_PRIVACY_SCAN_BYTES = 2 * 1024 * 1024
 DENY_PATTERNS_ENV = "CHECK_SUBMISSION_DENY_PATTERNS"
 SKIPPED_DIR_NAMES: frozenset[str] = frozenset({".git", ".lake", ".venv", "__pycache__", "node_modules"})
 VERIFIER_PREFIXES: tuple[str, ...] = ("verify", "independent", "check")
+SPEC_AUDIT_FILENAMES: frozenset[str] = frozenset({"spec-audit.json", "audit-verdict.json"})
 
 _DOC_IPV4_NETWORKS: tuple[ipaddress.IPv4Network, ...] = (
     ipaddress.IPv4Network("127.0.0.0/8"),
@@ -709,6 +712,115 @@ def check_lean_static(root: Path, lean_files: Sequence[Path]) -> list[Finding]:
     return findings
 
 
+def _resolve_spec_audit_lean_path(
+    root: Path,
+    verdict_file: Path,
+    payload: dict[str, object],
+) -> tuple[Path | None, str | None]:
+    resolved_root = root.resolve()
+    raw_path = payload.get("path")
+    if isinstance(raw_path, str) and raw_path.strip():
+        declared = Path(raw_path.strip())
+        if declared.is_absolute():
+            return None, "Verdict 'path' must be repository-relative, not an absolute path."
+        for base in (resolved_root, verdict_file.parent.resolve()):
+            candidate = (base / declared).resolve()
+            if _rel_path(resolved_root, candidate) is None:
+                continue
+            if candidate.is_file():
+                return candidate, None
+        return None, f"Lean file referenced by verdict 'path' does not exist inside repository: {raw_path.strip()}"
+
+    sibling = (verdict_file.parent / "Challenge.lean").resolve()
+    if _rel_path(resolved_root, sibling) is not None and sibling.is_file():
+        return sibling, None
+    return None, "Could not locate Lean file for verdict (set repository-relative 'path' or place sibling Challenge.lean)."
+
+
+def check_spec_audits(root: Path, files: Sequence[Path]) -> list[Finding]:
+    """Verify committed blind Lean spec audit verdict JSON files against current Lean sources."""
+    findings: list[Finding] = []
+    for path in files:
+        if path.name not in SPEC_AUDIT_FILENAMES or not path.is_file():
+            continue
+        rel_posix = _rel_posix(root, path)
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            findings.append(
+                Finding(
+                    check="spec_audit",
+                    severity="error",
+                    path=rel_posix,
+                    message=f"Could not parse blind spec audit JSON: {exc}",
+                )
+            )
+            continue
+        if not isinstance(payload, dict):
+            findings.append(
+                Finding(
+                    check="spec_audit",
+                    severity="error",
+                    path=rel_posix,
+                    message="Blind spec audit JSON must be an object.",
+                )
+            )
+            continue
+
+        lean_path, resolve_error = _resolve_spec_audit_lean_path(root, path, payload)
+        if lean_path is None:
+            findings.append(
+                Finding(
+                    check="spec_audit",
+                    severity="error",
+                    path=rel_posix,
+                    message=resolve_error or "Could not resolve Lean file for blind spec audit.",
+                )
+            )
+            continue
+
+        try:
+            lean_source = lean_path.read_text(encoding="utf-8")
+            verdict = audit_spec.verify_verdict_payload(
+                payload,
+                lean_source=lean_source,
+                path_label=_rel_posix(root, lean_path),
+            )
+        except (OSError, UnicodeDecodeError, ValueError) as exc:
+            findings.append(
+                Finding(
+                    check="spec_audit",
+                    severity="error",
+                    path=rel_posix,
+                    message=_sanitize_root_prefix(root, str(exc)),
+                )
+            )
+            continue
+
+        if verdict.status != "PASS":
+            findings.append(
+                Finding(
+                    check="spec_audit",
+                    severity="error",
+                    path=rel_posix,
+                    message=f"Blind spec audit verdict status is `{verdict.status}` (must be `PASS`).",
+                )
+            )
+        if verdict.translator == verdict.referee:
+            findings.append(
+                Finding(
+                    check="spec_audit",
+                    severity="warning",
+                    path=rel_posix,
+                    message=(
+                        f"Blind spec audit used the same vendor `{verdict.translator}` for both passes; "
+                        "prefer cross-vendor translator and referee."
+                    ),
+                )
+            )
+    return findings
+
+
 def _summarize_output(stdout: str, stderr: str, *, max_chars: int = 400) -> str:
     combined = "\n".join(part.strip() for part in (stderr, stdout) if part.strip()).strip()
     if not combined:
@@ -1047,6 +1159,11 @@ def run_submission_checks(
             "lean_static",
             True,
             lambda: check_lean_static(resolved_root, resolved.lean_files),
+        ),
+        (
+            "spec_audit",
+            True,
+            lambda: check_spec_audits(resolved_root, resolved.files),
         ),
         (
             "python_verifiers",
