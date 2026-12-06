@@ -3544,6 +3544,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "inviscid-sqg-global-regularity:sqg-critical-scale-oscillation": {
+        "checked_results": [
+          {
+            "case": "inviscid-sqg-global-regularity:sqg-critical-scale-oscillation",
+            "check": "review: audited 2D annular Poincare-Sobolev telescoping, stopped-particle BMO/John-Nirenberg displacement tail and moment-optimized exponential localization, Riesz log-Lipschitz increment and supercritical fractional diffusion defect, variable-time div-2 circle-diffeomorphism angular Jacobian and C^1 trace rigidity, global Littlewood-Paley/Bernstein free-center bound, radial sharpness family, and three-region Riesz stretching/Gronwall H^k continuation under rescaled gradient Holder bound; verified primary sources and 21/21 URLs/DOIs; replayed verify_oscillation.py (729 dyadic models, 255 subsets, 27 angular flux cases, 243 frequency models, radial shells, diffusion defects, negative controls) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "inviscid-sqg-global-regularity:sqg-critical-scale-oscillation:logarithmic-dirichlet-breakdown-and-critical-oscillation",
+            "locator": "README.md, Theorems 1, 2, 4, 5, 6 and Corollary 3 (multi-time critical-scale oscillation square-sum bound with exponential localization, sharp radial exponent 2, Type I supercritical diffusion bound, stationary similarity C^1 angular trace and exact logarithmic Dirichlet coefficient, free-center Littlewood-Paley bound, and all-late-times logarithmic Dirichlet growth at breakdown under rescaled gradient Holder bound)",
+            "quote": "Any finite-time breakdown of smooth planar SQG with a uniform Hölder bound of positive exponent on the rescaled scalar gradient forces at least logarithmic growth of the squared $L^2$ norm of the scalar gradient. This covers both inviscid SQG and supercritical fractional dissipation. The estimate permits the point of largest gradient to move freely between scales. Smooth radial solutions show that the square-sum exponent in the underlying inviscid oscillation estimate is optimal.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/405001a7471212327ccb01f248148493124279b8/experiments/sqg-critical-scale-oscillation/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "isospectral-smooth-convex-domains:near-elliptic-dihedral-billiard-deformation": {
         "checked_results": [
           {
@@ -6806,7 +6828,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T10:56:05Z",
+  "generated_at": "2026-12-06T11:18:05Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11636,8 +11658,8 @@
     },
     "drift": {
       "current": 1258,
-      "moved": 260,
-      "unchecked": 3455
+      "moved": 259,
+      "unchecked": 3456
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11653,7 +11675,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 347,
+      "truth_mines": 348,
       "wikipedia": 375
     },
     "own_mentions": 1506,
