@@ -185,5 +185,6 @@
   "https://github.com/valenvenk/solved-problems/blob/3f08bf673175f8b8c99de0d647678e62ed915da6/preprints/A-counterexample-to-the-Hirsch-conjecture-in-dimension-14-November-28-2026/README.md": "Its vertices e_14 and -e_14 are exactly 15 edges apart. The Hirsch bound is 14.",
   "https://github.com/xccElephant/conway-thrackle-5-4/blob/7f8fa5bc6ce0afe2195d76ed61b7673caba00902/README.md": "Every thrackleable graph on $n \\le 14$ vertices satisfies $m \\le n$.\n\n$$m \\le \\left\\lfloor \\frac{5(n - 1)}{4} \\right\\rfloor = 1.25\\,(n - 1).$$\n\nwith no connected bicyclic subgraph on $\\le 16$ vertices and $m/n \\to \\frac{5}{4}$.",
   "https://github.com/yiwchen233/Prismatoid-certificates/blob/99dbe2a8ebd345a64b2df87392460d4b143c4daf/Results/n14/SUMMARY.txt": "n14: 4 exact certificates",
-  "https://github.com/yooeonwoo/zariski-cancellation-dim2-lean/blob/73d81cc635bcd90f2ab799f903154b3c2d18b6a4/Challenge.lean": "IsCancellative k (MvPolynomial (Fin 2) k)"
+  "https://github.com/yooeonwoo/zariski-cancellation-dim2-lean/blob/73d81cc635bcd90f2ab799f903154b3c2d18b6a4/Challenge.lean": "IsCancellative k (MvPolynomial (Fin 2) k)",
+  "https://github.com/tomato414941/truth-mines/blob/7fde8b1086c56c19fa312260d412a508f02fb613/TruthMines/ShortestShadowPathsOnCubes/Results.lean": "theorem shortestCubeShadow : ShortestCubeShadow :=\n  ShortestShadowPathsOnCubes.shortestShadowPaths\n\ntheorem cubeShadowCatalogs : CubeShadowCatalogs :=\n  ShortestShadowPathsOnCubes.endpointCatalog"
 }

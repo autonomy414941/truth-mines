@@ -4876,6 +4876,26 @@
         ],
         "outgoing_implications": []
       },
+      "simplex-polynomial-pivot-rule:combinatorial-cubes-shortest-shadow": {
+        "checked_results": [
+          {
+            "case": "simplex-polynomial-pivot-rule:combinatorial-cubes-shortest-shadow",
+            "check": "review: audited Challenge/Questions/RealizedFaces/GraphDistance/FixedObjective/EndpointCatalog, independently built 2376 jobs with zero warnings and compiled axiom audit on all 17 files (standard 3 axioms only)",
+            "checked": true,
+            "claim": "refutation",
+            "id": "simplex-polynomial-pivot-rule:combinatorial-cubes-shortest-shadow:lean-proof",
+            "locator": "TruthMines/ShortestShadowPathsOnCubes/Results.lean, shortestCubeShadow and cubeShadowCatalogs",
+            "quote": "theorem shortestCubeShadow : ShortestCubeShadow :=\n  ShortestShadowPathsOnCubes.shortestShadowPaths",
+            "source": "https://github.com/tomato414941/truth-mines/blob/7fde8b1086c56c19fa312260d412a508f02fb613/TruthMines/ShortestShadowPathsOnCubes/Results.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "smallest-disconnected-realization-space": {
         "checked_results": [
           {
@@ -6320,7 +6340,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T01:12:44Z",
+  "generated_at": "2026-12-06T01:35:27Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11134,7 +11154,7 @@
       "active": 1112,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 294,
+      "ours": 296,
       "quiet": 3513
     },
     "coverage_tier": {
@@ -11149,7 +11169,7 @@
       "settled": 99
     },
     "drift": {
-      "current": 1260,
+      "current": 1262,
       "moved": 270,
       "unchecked": 3438
     },
@@ -11167,32 +11187,32 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 321,
+      "truth_mines": 323,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4968,
+    "problems": 4970,
     "status": {
       "bounded": 180,
       "claimed": 204,
       "open": 3558,
-      "settled": 1026
+      "settled": 1028
     },
     "tier": {
-      "catalog": 4371,
+      "catalog": 4373,
       "frontier": 329,
       "landmark": 225,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 56,
-    "truth_mines_questions": 193,
-    "truth_mines_settled": 137,
+    "truth_mines_questions": 195,
+    "truth_mines_settled": 139,
     "verification": {
       "certificate": 119,
-      "lean": 485,
+      "lean": 488,
       "none": 3449,
-      "paper": 898,
+      "paper": 897,
       "unverified": 17
     }
   }
