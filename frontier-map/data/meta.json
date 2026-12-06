@@ -5423,6 +5423,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "total-coloring-conjecture:independent-blowups": {
+        "checked_results": [
+          {
+            "case": "total-coloring-conjecture:independent-blowups",
+            "check": "review: audited full Galvin+Konig+detachment transfer, Euler-subtrail reversal + half-integral Euler correction, two-lobe odd-cut obstruction with base perfect matching, irregular-base doubling, live DOI/URL checks, and replayed verify.py (280 constructive instances + 4 corruptions) and independent.py (246 direct CSP + 4 palette controls + 21 obstructions + 42 controls) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "total-coloring-conjecture:independent-blowups:precoloring-and-one-factorization-threshold",
+            "locator": "README.md, Theorem 1 (even multiplicities), Theorem 2 (sharp regular threshold), and Truszczynski (1983, p. 759) consequences",
+            "quote": "**Theorem 1 (even multiplicities).** If every \\(b_v\\) is even, every block-list assignment of size at least \\(D\\) admits a proper edge coloring of \\(G[\\mathbf b]\\). Every proper precoloring of \\(G\\) from a palette of \\(D+2\\) colors extends to a total coloring of the blowup using that palette, with each fiber retaining its base vertex's color.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/ac2b737f418ca7c62c48a3921ec7d7d511487ff7/experiments/total-coloring-independent-blowups/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "total-coloring-conjecture:maximum-degree-at-most-six": {
         "checked_results": [
           {
@@ -6456,7 +6478,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T03:13:57Z",
+  "generated_at": "2026-12-06T04:41:04Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11267,10 +11289,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1106,
+      "active": 1105,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 305,
+      "ours": 306,
       "quiet": 3513
     },
     "coverage_tier": {
@@ -11285,9 +11307,9 @@
       "settled": 99
     },
     "drift": {
-      "current": 1262,
+      "current": 1261,
       "moved": 268,
-      "unchecked": 3443
+      "unchecked": 3444
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11303,7 +11325,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 331,
+      "truth_mines": 332,
       "wikipedia": 375
     },
     "own_mentions": 1506,
