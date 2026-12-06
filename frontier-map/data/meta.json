@@ -1569,6 +1569,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "broadcast-channel-capacity-region:marton-output-dependent-labels": {
+        "checked_results": [
+          {
+            "case": "broadcast-channel-capacity-region:marton-output-dependent-labels",
+            "check": "review: audited full proofs of Theorems 1-2, eq. (3) supporting-normal + operational capacity converse, boundary separation, and planar zonotope KL=70 minimality; live-verified HLL arXiv:2608.19869v1 HTML and cc_certificate_bundle.json SHA-256 0756b37c... exact T_Y/T_Z/p_*/alpha/d/target_B and Dec 3 note; replayed verify.py (including pure-rational atanh cross-check of 51 seed masses) and independent.py (312 label pairs + 2400 region checks + negative controls) under -E -B -O",
+            "checked": true,
+            "claim": "construction",
+            "id": "broadcast-channel-capacity-region:marton-output-dependent-labels:210-input-separation",
+            "locator": "README.md, Theorem 1 (private-label sum & full rate-region rectangle identity, eqs. 2-3), Theorem 2 (output-marginal supremum characterization, eq. 4), Section 3 (210-input rational counterexample & KL=70 zonotope minimality)",
+            "quote": "A broadcast channel with **210 inputs and receiver alphabets of 16 and 30 symbols** has\n$M(S^{\\otimes 2})-2M(S)>2.82\\times10^{-6}$ nats, where $M$ is the private-message Marton sum rate. All channel probabilities are rational. Thus its operational sum capacity exceeds its single-letter Marton sum rate by more than $1.41\\times10^{-6}$ nats per use.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/9425d4178f5ccc514c605e92a58fd2108c8d66ca/experiments/marton-output-dependent-labels/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "broue-abelian-defect-group-conjecture:descent-of-specified-splendid-rickard-complexes": {
         "checked_results": [
           {
@@ -6520,7 +6542,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T05:23:57Z",
+  "generated_at": "2026-12-06T06:02:04Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11331,10 +11353,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1103,
+      "active": 1102,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 308,
+      "ours": 309,
       "quiet": 3513
     },
     "coverage_tier": {
@@ -11350,8 +11372,8 @@
     },
     "drift": {
       "current": 1261,
-      "moved": 267,
-      "unchecked": 3445
+      "moved": 266,
+      "unchecked": 3446
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11367,7 +11389,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 334,
+      "truth_mines": 335,
       "wikipedia": 375
     },
     "own_mentions": 1506,
