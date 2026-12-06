@@ -23,22 +23,22 @@ Truth Mines is the canonical living repository for machine-checked Lean 4 proofs
 | Spectral theory | Disproof of Böttcher and Grudsky (2002) Conjecture 2.3 at minimal band span $p + q = 3$ and iff hole-selection criterion for analytic Toeplitz symbols | Proof + rational verifiers | [experiments/toeplitz-spectral-value-jumps](experiments/toeplitz-spectral-value-jumps/README.md) |
 | Spectral PDE | Universal upper bounds in every dimension $n \ge 2$ on the first-two-eigenvalue ratios $\Lambda_2/\Lambda_1$ (buckling) and $\Gamma_2/\Gamma_1$ (clamped plate) | Proof + exact verifiers | [experiments/buckling-plate-ratio-all-dimensions](experiments/buckling-plate-ratio-all-dimensions/README.md) |
 
-Standalone Lean 4 packages prepared for independent kernel verification live under [github.com/truth-mines](https://github.com/truth-mines).
+Browse all 59 Lean 4 packages in [TruthMines/README.md](TruthMines/README.md) and all 18 LaTeX manuscripts in [papers/README.md](papers/README.md). Standalone Lean 4 packages prepared for independent kernel verification live under [github.com/truth-mines](https://github.com/truth-mines).
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| `TruthMines/` and `TruthMines.lean` | Lean 4 formalizations built on Mathlib (`lean-toolchain`), including `@[open_question]` declarations, proofs, and refutations. |
+| `TruthMines/` and `TruthMines.lean` | Lean 4 formalizations built on Mathlib (`lean-toolchain`), including shared foundations (`KroneckerSDP`), `@[open_question]` declarations, proofs, and refutations. See [TruthMines/README.md](TruthMines/README.md). |
 | `experiments/` | Computational certificates, standalone verifiers, unit tests, and unedited `prior-work.md` search records. |
-| `papers/` | Standalone LaTeX manuscripts and submission bundles built from verified results in this repository. |
+| `papers/` | Standalone LaTeX manuscripts built from verified results in this repository. See [papers/README.md](papers/README.md). |
 | `frontier-map/` | Unified open-problem catalog across all 30 arXiv `math.*` subjects, with a local visual atlas built by `python3 -B frontier-map/atlas.py`. See [frontier-map/README.md](frontier-map/README.md). |
 | `mining/` | Lean frontier inspection and investigation ranking. See [mining/README.md](mining/README.md). |
 | `tools/` | Kernel-level Lean axiom auditor (`verify_lean.py`), external prior-art checker (`check_prior_art.py`), prior-work gate (`check_records.py`), pre-merge submission gate (`check_submission.py`), and Formal Conjectures indexer (`index_formal_conjectures.py`). See [tools/README.md](tools/README.md). |
 
 ## Verification
 
-Every Lean file in `TruthMines/` is audited in CI (`.github/workflows/verify.yml`) for zero `sorry` warnings and standard axioms only (`propext`, `Classical.choice`, and `Quot.sound`).
+Every Lean file in `TruthMines/` is audited in CI (`.github/workflows/verify.yml`) for zero `sorry` warnings and standard axioms only (`propext`, `Classical.choice`, and `Quot.sound`). Changed `experiments/` Python verifiers also run in CI under `python3 -E -B -O`.
 
 Run the local checks from the repository root:
 

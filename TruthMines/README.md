@@ -1,0 +1,76 @@
+# TruthMines Lean 4 Formalizations
+
+Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines.lean) and audited in CI by `tools/verify_lean.py` for zero `sorry` warnings, zero `native_decide`, and standard axioms only (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Shared theory foundations
+
+| Package | Role | Consumers |
+| --- | --- | --- |
+| [KroneckerSDP](KroneckerSDP/README.md) | Rational Kronecker-product PSD certificate engine | `AlpernRendezvous`, `HypercubeC6Turan` |
+| [Frontier.lean](Frontier.lean) | Kernel-checked `@[open_question]` and `#frontier` metadata | All registered question modules |
+
+New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
+
+## All packages (59)
+
+| Package | Summary | Palomar Registry |
+| --- | --- | --- |
+| [AdjacentDivisors](AdjacentDivisors/README.md) | Least preimages of OEIS A251758 (`adjacentDivisorRatio`) | |
+| [AlpernRendezvous](AlpernRendezvous/README.md) | Alpern's symmetric rendezvous value on the line ($4.199 \le R^s \le 4.25452$) | [`PALOMAR-2026-12-05-000052`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000052&version=1) |
+| [AngularGaussianModes](AngularGaussianModes/README.md) | Modes and extrema classification of the elliptically symmetric angular Gaussian distribution | |
+| [BiTwistedConjugacyUpperBound](BiTwistedConjugacyUpperBound/README.md) | Bi-twisted conjugacy upper bounds in finite groups | |
+| [BondyLongestCycle](BondyLongestCycle/README.md) | Bondy's 1980 longest-cycle conjecture (minimum-degree version, $k = 4$, all $n$) | [`PALOMAR-2026-12-05-000066`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000066&version=1) |
+| [BoundedLatticeComplementGraphs](BoundedLatticeComplementGraphs/README.md) | Complement graphs of bounded lattices | |
+| [BucklingPlateRatio](BucklingPlateRatio/README.md) | Universal upper bounds on buckling and clamped-plate eigenvalue ratios in all dimensions | |
+| [CirculantEvenCycles](CirculantEvenCycles/README.md) | Circulant even cycle decompositions | |
+| [CyclicShiftRearrangement](CyclicShiftRearrangement/README.md) | Weighted cyclic shift least numerical range rearrangements | |
+| [DisconnectedRealizationSpace](DisconnectedRealizationSpace/README.md) | 12-point rank-3 oriented matroid with a disconnected realization space | [`PALOMAR-2026-12-05-000064`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000064&version=1) |
+| [DoubleBroomWeakSaturation](DoubleBroomWeakSaturation/README.md) | Minimum weakly saturated double brooms | |
+| [EarIntersectingTriangulations](EarIntersectingTriangulations/README.md) | Exact ear-intersecting Kalai–Meagher conjecture for convex $n$-gon triangulations ($n \ge 4$) | [`PALOMAR-2026-12-06-000008`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000008&version=1) |
+| [EvasivenessTenVertices](EvasivenessTenVertices/EngstromOrbits.lean) | Engström orbits and fixed-point values for 10-vertex evasiveness | |
+| [FirschingPolytopality](FirschingPolytopality/README.md) | 4-dimensional polytope realizability of Firsching's 12-vertex neighborly 3-sphere $F_{374225}$ | [`PALOMAR-2026-12-05-000095`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000095&version=1) |
+| [FlatCoEulerianGraphs](FlatCoEulerianGraphs/README.md) | Flat co-Eulerian graphs over $\mathbb{F}_2$ | |
+| [GallaiPathDecomposition](GallaiPathDecomposition/README.md) | Sub-$\frac{2}{3}n$ path decomposition bounds for regular ($d \ge 4$) and bounded-ratio graphs | [`PALOMAR-2026-12-05-000070`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000070&version=1) |
+| [GaussGroupFunction](GaussGroupFunction/README.md) | Group-theoretical Gauss function below three | |
+| [GlobalAlignmentKernel](GlobalAlignmentKernel/README.md) | Global alignment kernel PSD characterization and Gaussian counterexample | |
+| [HigherDimErdosSzekeres](HigherDimErdosSzekeres/README.md) | Higher-dimensional Erdős–Szekeres and convex-hole lower bounds ($g^{(5)}(9), h^{(5)}(9), g^{(4)}(8), h^{(4)}(8) \ge 13$) | [`PALOMAR-2026-12-05-000096`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000096&version=1) |
+| [HypercubeC6Turan](HypercubeC6Turan/README.md) | Hypercube $C_6$ edge Turán density upper bound ($\pi_e(C_6) \le \frac{36{,}037{,}459}{100{,}663{,}296}$) | [`PALOMAR-2026-12-03-000065`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000065&version=1) |
+| [KaryLegendrePairs](KaryLegendrePairs/README.md) | Composite $k$-ary Legendre pairs | |
+| [KriesellMinimallyTough](KriesellMinimallyTough/README.md) | Universal minimum-degree bound for minimally unit-tough graphs | |
+| [KroneckerSDP](KroneckerSDP/README.md) | Reusable rational Kronecker-product PSD certificate engine | |
+| [KrzyzUniformBound](KrzyzUniformBound/README.md) | Uniform all-$n$ coefficient bound $|a_n| < \frac{86587}{100000}$ for Krzyż's conjecture | [`PALOMAR-2026-12-03-000074`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000074&version=1) |
+| [KuperbergQuadrilateral](KuperbergQuadrilateral/README.md) | Kuperberg's quadrilateral conjecture bound $\mathrm{Area}(Q) \le \frac{141}{100}\mathrm{Area}(K)$ | [`PALOMAR-2026-12-05-000045`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000045&version=1) |
+| [LefschetzMatrixDeterminantDegree](LefschetzMatrixDeterminantDegree/README.md) | Determinant degree of the weak Lefschetz matrix family | |
+| [LuQiKengBergmanZeros](LuQiKengBergmanZeros/README.md) | Bergman kernel zeros on convex and strongly convex real-analytic domains in $\mathbb{C}^2$ | [`PALOMAR-2026-12-05-000038`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000038&version=1) |
+| [MatrixGeneralizedCommutator](MatrixGeneralizedCommutator/README.md) | Generalized commutators on matrix algebras $M_n(F)$ | |
+| [MetacyclicGroupDeterminants](MetacyclicGroupDeterminants/README.md) | Integer group determinants for $C_{p^2} \rtimes C_p$ | |
+| [ModularIsomorphismVarieties](ModularIsomorphismVarieties/README.md) | Modular isomorphism varieties in characteristic two | |
+| [MultiplicativeComplexity](MultiplicativeComplexity/Basic.lean) | Multiplicative complexity separations and output projections | |
+| [OddNearMdsPglCodes](OddNearMdsPglCodes/README.md) | Odd-characteristic $\mathrm{PGL}(2, q)$-invariant near-MDS codes | |
+| [OnlineListEdgeColouring](OnlineListEdgeColouring/Main.lean) | Disproof of Schauz's online list edge colouring conjecture via $G_8$ separation | |
+| [OpaqueSets](OpaqueSets/README.md) | Planar opaque set lower bounds for the square, disk, and equilateral triangle | [`PALOMAR-2026-12-05-000065`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000065&version=1) |
+| [OpenlyDisjointCycles](OpenlyDisjointCycles/Main.lean) | Openly disjoint cycles in regular digraphs | |
+| [ParitySeparatedPartitions](ParitySeparatedPartitions/README.md) | Parity-separated integer partitions | |
+| [PartialPetrial](PartialPetrial/PathExtension.lean) | Partial Petrial path extension and Schur corank | |
+| [PermRootParity](PermRootParity/README.md) | Parity of $k$-th roots of permutations | |
+| [PermanentalStars](PermanentalStars/README.md) | Permanental stars direct-sum disproof and edge classification | |
+| [PolytopeInvariants](PolytopeInvariants/README.md) | Free-sum rank of centered convex polytopes | |
+| [PostnikovStanley](PostnikovStanley/README.md) | Single-chain Newton polytopes of Postnikov–Stanley polynomials | |
+| [PropertyD](PropertyD/README.md) | Property $\mathcal{D}$ in finite groups | |
+| [QuadraticPermutationEquivalence](QuadraticPermutationEquivalence/README.md) | Quadratic permutation equivalence and fiberwise-linear shears | |
+| [RadoBallCovering](RadoBallCovering/README.md) | Radó's congruent unit-ball covering bounds in $\mathbb{R}^3$ and general dimensions | [`PALOMAR-2026-12-05-000039`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000039&version=1) |
+| [RadoBoundedness](RadoBoundedness/README.md) | Three-variable Rado boundedness ($\mathrm{minColours}(a) \le 12$) | |
+| [RadoDiskCovering](RadoDiskCovering/README.md) | Radó's unit-disk covering lower bound $f(B^2) \ge 571/2500$ | [`PALOMAR-2026-12-05-000039`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000039&version=1) |
+| [RadoLatticeCovering](RadoLatticeCovering/README.md) | Universal non-sharpness of Blichfeldt's bound for all $d \ge 2$ and $D_4$/$E_8$ records | [`PALOMAR-2026-12-05-000039`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000039&version=1) |
+| [RadoModular](RadoModular/README.md) | Rado boundedness modulo a prime in fixed characteristic | |
+| [ReciprocalGammaLogConcavity](ReciprocalGammaLogConcavity/README.md) | Sharp positive-parameter classification for reciprocal Gamma Turánians | |
+| [RepeatedFrameMinimizers](RepeatedFrameMinimizers/README.md) | Transition exponent for balanced repetitions of an orthonormal basis | |
+| [ShortestShadowPathsOnCubes](ShortestShadowPathsOnCubes/Challenge.lean) | Shortest shadow paths on realized combinatorial $d$-cubes (Black Open Problem 3.5) | |
+| [SphericalSoftPacking](SphericalSoftPacking/README.md) | Spherical soft-packing energy in the orthoplex-bound range | |
+| [StochasticVotingAcyclicity](StochasticVotingAcyclicity/README.md) | Acyclicity of strictly beneficial structural transitions under simple voting | |
+| [TolerantTverberg](TolerantTverberg/README.md) | Universal lower bound for tolerant Tverberg numbers | |
+| [TransferKrullPositiveSemirings](TransferKrullPositiveSemirings/README.md) | Transfer Krull positive semirings | |
+| [VossCycles](VossCycles/README.md) | Disproof at $k = 5$ of Voss's 1991 cycle conjecture | |
+| [WeaklyZeroDivisorConnectivity](WeaklyZeroDivisorConnectivity/README.md) | Vertex connectivity of weakly zero-divisor graphs of commutative rings | |
+| [WellCoveredCartesianSquares](WellCoveredCartesianSquares/README.md) | Characterization of well-covered Cartesian squares | |
+| [WellCoveredPrisms](WellCoveredPrisms/Classification.lean) | Classification of triangle-free well-covered prisms | |
