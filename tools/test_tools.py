@@ -1534,7 +1534,9 @@ class CheckPriorArtTests(unittest.TestCase):
             return response
 
         with mock.patch.object(prior_art, "urlopen", side_effect=open_request):
-            report = prior_art.run_prior_art_check(queries=["test term"], token="fake-token")
+            report = prior_art.run_prior_art_check(
+                queries=["test term"], token="fake-token", use_cache=False
+            )
         venues = {venue.venue: venue for venue in report.venues}
         self.assertEqual(report.status, "incomplete")
         self.assertEqual(venues["palomar"].status, "error")
