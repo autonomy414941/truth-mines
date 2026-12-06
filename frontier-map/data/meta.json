@@ -6129,6 +6129,28 @@
         ],
         "outgoing_implications": []
       },
+      "saw-2d-sle-8-3-convergence:restriction-bridge-endpoint-law": {
+        "checked_results": [
+          {
+            "case": "saw-2d-sle-8-3-convergence:restriction-bridge-endpoint-law",
+            "check": "review: audited Schwarz-Christoffel slit map g_tau derivative, bounded-hull harmonic-measure truncation 4/(pi*a), Poisson window compensation (2) and Fatou/DCT identification of U, reciprocal transform (3) boundary limit L(x)=E(S-x)_+^d, Abel inversion J(x)=E(S-x)_+, variance ratio (1+d)/(1-d)=7, exact tail constant C and unweighted slope (5), square-lattice two-marginal J_1 tightness and UI of T_R^{-d}, sharpness 3-column irreducible construction, and marked-bridge padding inequality (8)-(9); verified 5/5 primary-source URLs HTTP 200; replayed verify_endpoint_transform.py, verify_square_lattice_bridges.py, and verify_window_compensation.py under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "saw-2d-sle-8-3-convergence:restriction-bridge-endpoint-law:restriction-levy-measure-square-criterion-and-honeycomb-padding",
+            "locator": "README.md, Continuum Endpoint Theorem (exact occupation measure U and irreducible-bridge Levy measure Pi_{S,H} for 5/8 <= alpha < 1, sharp SLE_{8/3} tail C x^{3/2} exp(-5 pi x/8), unweighted slope (5), variance ratio (1+d)/(1-d) = 7, explicit slit map correcting Prop. 3.9 pi/16 -> pi^2/16), Square-Lattice Two-Marginal Theorem and One-Piece Test (6)-(7) with planar irreducible sharpness construction, and Marked-Bridge Padding Inequality (8) with Honeycomb Corollary (9)",
+            "quote": "Consider the first irreducible bridge of chordal $\\mathrm{SLE}_{8/3}$ in the upper half-plane whose height exceeds one. Write $S$ for its horizontal displacement divided by its height. We determine its law, including the leading constant in its right tail. In particular,\n\\[\n  \\mathbb P(S>x)\\sim C x^{3/2}e^{-5\\pi x/8}.\n\\]\nHere $C=2^{5/4}c_{5/8}\\Gamma(1/4)(5\\pi/8)^{1/2}/\\Gamma(7/4)$, with $c_\\alpha$ defined below.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/8a27a25d184ff156b59b698a2b6413e2d420bd01/experiments/restriction-bridge-endpoint-law/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "selberg-quarter-eigenvalue-conjecture:selberg-eigenvalue-atkin-lehner-sieve": {
         "checked_results": [
           {
@@ -7942,7 +7964,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T13:23:52Z",
+  "generated_at": "2026-12-06T13:34:42Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -12795,7 +12817,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 355,
+      "truth_mines": 356,
       "wikipedia": 375
     },
     "own_mentions": 1506,
