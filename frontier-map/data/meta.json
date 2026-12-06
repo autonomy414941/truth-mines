@@ -3026,6 +3026,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "furstenberg-x2-x3-conjecture:toral-endomorphism-non-equidistribution": {
+        "checked_results": [
+          {
+            "case": "furstenberg-x2-x3-conjecture:toral-endomorphism-non-equidistribution",
+            "check": "review: audited canonical subtorus decomposition E/U/K/Y/Z, enlarged solenoid L=R^s^hat PID flag and Yaari 2507.14113v2 Cor 5.11/Prop 5.7/Prop 4.5 excluded-prime partial specification, unipotent penultimate-difference visit bound 2||N^(j-1)||_inf + ||N^j||_inf and reverse Fatou, generic torsion-coset full mass, Baire factorial-time return condition (3), atomlessness in both cyclotomic and noncyclotomic cases, and scalar non-return on Z[b]; verified Badea-Grivaux 2303.01089v3 Q5.8 and Yaari 2507.14113v2 exact numbering verbatim from live arXiv TeX and 6/6 URLs HTTP 200; replayed verify.py and clean-room independent.py under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "furstenberg-x2-x3-conjecture:toral-endomorphism-non-equidistribution:generic-non-equidistribution-all-pairs",
+            "locator": "README.md, Theorems 1-3 (generic atomless simultaneous non-equidistribution for all nonsingular integer matrix pairs A, B answering Badea-Grivaux Question 5.8 in every dimension d >= 1; common factorial-time pointwise returns on canonical subtorus Y; atomic torsion quotient obstruction on unipotent blocks)",
+            "quote": "**Theorem 1.** Fix any nonsingular integer matrix $A$. Generically in $M_A$, the measure $\\mu$ is atomless and, simultaneously for every nonsingular integer matrix $B$, $B^n_*\\mu$ fails to converge to $m$. This answers Badea and Grivaux's Question 5.8 affirmatively, including noncommuting pairs. For $A=2$, almost every point for a generic $\\times2$-invariant measure returns to itself along the same subsequence of $\\times3$ iterates. The subsequence works for all nonzero integer multipliers simultaneously. The theorem concerns dynamics on the space of *singly* invariant measures. The classification of ergodic *jointly* invariant measures in Furstenberg's conjecture remains open.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/3c68a000f5ea90d7c4dd1987162882dc38040523/experiments/toral-endomorphism-non-equidistribution/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "gaussian-minimum-zones": {
         "checked_results": [
           {
@@ -6784,7 +6806,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T10:32:48Z",
+  "generated_at": "2026-12-06T10:56:05Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11614,8 +11636,8 @@
     },
     "drift": {
       "current": 1258,
-      "moved": 261,
-      "unchecked": 3454
+      "moved": 260,
+      "unchecked": 3455
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11631,7 +11653,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 346,
+      "truth_mines": 347,
       "wikipedia": 375
     },
     "own_mentions": 1506,
