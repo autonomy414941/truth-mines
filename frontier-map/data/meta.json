@@ -3512,6 +3512,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "inscribed-square-problem:four-point-inscriptions-on-spirals": {
+        "checked_results": [
+          {
+            "case": "inscribed-square-problem:four-point-inscriptions-on-spirals",
+            "check": "review: audited 7D/8D Brouwer perturbation charts, noncollinear affine-dependence and collinear Vandermonde/Taylor rank proofs for b != 0,2, elliptical B_theta harmonic rank proof, four-window non-profile criterion, nowhere-rectifiable Weierstrass spiral and Asano-Ike coil application, Fermat 4-branch hyperbola algebraicity/Rolle multiplicity bound, index-2 parity lattice, Jordan-measurable area leading constant, and explicit diag(1,1/2) square certificate; verified 20/20 URLs/DOIs (incl. Crossref Jerrard & StackExchange MO 398072); replayed all 3 exact verifiers under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "inscribed-square-problem:four-point-inscriptions-on-spirals:all-template-spiral-counts-and-fermat-asymptotic",
+            "locator": "README.md, Annular Theorem (circular Omega(L^3) for all 4-point templates including collinear and elliptical Omega(L^4) for noncollinear templates under uniform perturbations), Fermat Spiral Arm Rectangle Spectrum Theorem (exact asymptotic N_theta(h) = (sum |D_sigma| / (4(2pi)^2)) h^4 + o_theta(h^4) across all sizes), reciprocal-derivative rank criterion, and explicit 1,632,240,801-square certificate",
+            "quote": "Fix four distinct points in the plane. Every sufficiently small annulus of the spiral $r\\exp(i r^{-p})$, $p>0$, contains at least $c h^{-3p}$ directly similar copies of these four points, where $h$ is the inner radius and the outer radius is $2h$. Each copy has diameter comparable to $h$. After any fixed linear deformation with unequal singular values the bound is $c h^{-4p}$ for every noncollinear template. The vertices all lie on the same arc. This gives a local quantitative square and rectangle theorem on the spiral singularities in Asano and Ike’s examples, including their non-Liouville-regular range.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/2787acef2f5f456aee903520efbb9b9a2ee84181/experiments/four-point-inscriptions-on-spirals/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "instanes-circle-polynomial-evaluation": {
         "checked_results": [
           {
@@ -6872,7 +6894,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T11:48:59Z",
+  "generated_at": "2026-12-06T12:02:53Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11702,8 +11724,8 @@
     },
     "drift": {
       "current": 1258,
-      "moved": 257,
-      "unchecked": 3458
+      "moved": 256,
+      "unchecked": 3459
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11719,7 +11741,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 350,
+      "truth_mines": 351,
       "wikipedia": 375
     },
     "own_mentions": 1506,
