@@ -5124,6 +5124,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "mlc-mandelbrot-locally-connected:satellite-tuning-angle-gauges": {
+        "checked_results": [
+          {
+            "case": "mlc-mandelbrot-locally-connected:satellite-tuning-angle-gauges",
+            "check": "review: audited Douady tuning coding, separation gap > 2^{-2PQ}, cusp prefix clustering P(L-2), Interval Lemma, full-alphabet zero critical measure via marked cusp saving O(1/L), coprime rectangle density > 0, finite logarithmic energy at beta=0 + Beurling landing theorem, and last-denominator potential V_s(P,q)=(Pq^a)^{-s}; independently verified sigma = 2.478750785734 and 4/4 arXiv primary sources HTTP 200 (1205.2544, 2112.08446, 2512.24171, 2606.27272v1); replayed verify_satellite_angles.py under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "mlc-mandelbrot-locally-connected:satellite-tuning-angle-gauges:logarithmic-hausdorff-measures-of-infinite-satellite-angles",
+            "locator": "README.md, Theorem (satellite angle measures, 6 rows: full alphabet sigma ~ 2.47875 with zero critical measure, bounded q_n<=B with positive finite critical measure, limsup q_n=inf, escaping bounded numerators p_n<=q_n^beta with D=1+beta and infinite critical measure on landing rays, signed cusp growth q_{n+1}>=P_n^tau with D=1/(1+tau), and q_{n+1}>=q_n^a with D=1/a and a=2 Cheraghi-Shishikura one-entry subclass D=1/2 with zero logarithmic capacity), Interval Lemma, and Cusp Clustering",
+            "quote": "For the quadratic Mandelbrot set, take an infinite chain of immediate satellite bifurcations starting at the main cardioid. We measure the limits of the two characteristic **external angles** in turns, with the usual angular distance. The union of these angles has ordinary Hausdorff dimension zero, as follows also from Bruin–Schleicher’s Proposition 2.10. The finer gauges $h_s(r)=(\\log_2(1/r))^{-s}$ distinguish the following sets.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/8272c5a0b035ba2f39063271492ed9677b901531/experiments/satellite-tuning-angle-gauges/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "modular-isomorphism-problem-odd-p:p5-d6-trivial": {
         "checked_results": [],
         "flaws": [],
@@ -8140,7 +8162,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T15:55:27Z",
+  "generated_at": "2026-12-06T16:19:21Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -12957,10 +12979,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1096,
+      "active": 1095,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 322,
+      "ours": 323,
       "quiet": 3507
     },
     "coverage_tier": {
@@ -12975,8 +12997,8 @@
       "settled": 102
     },
     "drift": {
-      "current": 1046,
-      "moved": 246,
+      "current": 1047,
+      "moved": 245,
       "unchecked": 3681
     },
     "fields_covered": 30,
@@ -12993,7 +13015,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 364,
+      "truth_mines": 365,
       "wikipedia": 375
     },
     "own_mentions": 1506,
