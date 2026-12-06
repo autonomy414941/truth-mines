@@ -3902,6 +3902,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "green-21-rado-three-variable:rado-boundedness": {
+        "checked_results": [
+          {
+            "case": "green-21-rado-three-variable:rado-boundedness",
+            "check": "review: audited FourteenLower/{Bound,Replay,Window,WindowReplay}.lean, CuspQuality.lean, StrictSharedPairs.lean, Questions.lean (zero sorry/native_decide/axioms); verified both certificates replayed as kernel proof terms; check_submission.py --diff HEAD~1 --run-verifiers PASS (0 errors/0 warnings); verified zero remote rado processes/scratch via SSH",
+            "checked": true,
+            "claim": "proof",
+            "id": "green-21-rado-three-variable:rado-boundedness:eleven-colour-abc-obstruction-and-kernel-checked-fourteen-lower",
+            "locator": "TruthMines/RadoBoundedness/{CuspQuality,StrictSharedPairs,Questions,FourteenLower/{Bound,Window,DyadicSix}}.lean and experiments/rado-three-variable-lower/one-fourteen-two/README.md (11 colours through height 10^126 and fourth-power-free pair gcd, abc quality > 17/5 obstruction, Lean-kernel-verified 5 <= minColours ![1,14,-2] <= 6 and sharp 5-term ratio-7/2 progression theorem with 34,696 RUP steps)",
+            "quote": "The signed coefficients $(1,14,-2)$ have no nonempty zero-sum subset.\nNevertheless, every four-colouring of the positive integers contains a\nmonochromatic solution to $x+14y=2z$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/f7e3e99d5a6c21b07b7503a9ab92c988dc60923a/experiments/rado-three-variable-lower/one-fourteen-two/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "grothendieck-katz-p-curvature-conjecture:fixed-four-singularity-rank-two-family": {
         "checked_results": [
           {
@@ -8184,7 +8206,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T16:21:50Z",
+  "generated_at": "2026-12-06T16:44:14Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -13019,9 +13041,9 @@
       "settled": 102
     },
     "drift": {
-      "current": 1048,
-      "moved": 244,
-      "unchecked": 3681
+      "current": 1050,
+      "moved": 243,
+      "unchecked": 3680
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -13045,8 +13067,8 @@
     "status": {
       "bounded": 181,
       "claimed": 202,
-      "open": 3556,
-      "settled": 1034
+      "open": 3555,
+      "settled": 1035
     },
     "tier": {
       "catalog": 4376,
@@ -13055,13 +13077,13 @@
       "millennium": 6,
       "watch": 37
     },
-    "truth_mines_open": 56,
+    "truth_mines_open": 55,
     "truth_mines_questions": 198,
-    "truth_mines_settled": 142,
+    "truth_mines_settled": 143,
     "verification": {
       "certificate": 120,
-      "lean": 491,
-      "none": 3448,
+      "lean": 492,
+      "none": 3447,
       "paper": 898,
       "unverified": 16
     }
