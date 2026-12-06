@@ -1,0 +1,1927 @@
+import TruthMines.RadoBoundedness.AuxiliaryDigitCertificate
+
+/-! First-digit certificates for the auxiliary prime 59. -/
+
+set_option autoImplicit false
+set_option maxRecDepth 131072
+set_option maxHeartbeats 0
+
+namespace TruthMines.RadoBoundedness.AuxiliaryDigitCertificate
+
+private def digitRow0 : CheckedRow 59 :=
+  ⟨⟨1,1,0x960030a009731692768641469404670100100306265489a619a9552714⟩, by decide +kernel⟩
+
+private def digitRow1 : CheckedRow 59 :=
+  ⟨⟨1,2,0x7aa151231705240483702784a4149329106060694301872312859a6032⟩, by decide +kernel⟩
+
+private def digitRow2 : CheckedRow 59 :=
+  ⟨⟨1,3,0x28090591219276213975a631507029711634443a812452a50663370721⟩, by decide +kernel⟩
+
+private def digitRow3 : CheckedRow 59 :=
+  ⟨⟨1,4,0x9a002376417a0802685394039a3641118602271254571132344861565⟩, by decide +kernel⟩
+
+private def digitRow4 : CheckedRow 59 :=
+  ⟨⟨1,5,0x26505410704016a1272a761004919027781886399a435932a142586286⟩, by decide +kernel⟩
+
+private def digitRow5 : CheckedRow 59 :=
+  ⟨⟨1,6,0x53226a4425a170538002382904617043840039121a1725a38151434776⟩, by decide +kernel⟩
+
+private def digitRow6 : CheckedRow 59 :=
+  ⟨⟨1,7,0x654573a152617686aa00427139128382160180a7350920711402640932⟩, by decide +kernel⟩
+
+private def digitRow7 : CheckedRow 59 :=
+  ⟨⟨1,8,0x32a20466a361293342a015173072600072884a90919583214615a74415⟩, by decide +kernel⟩
+
+private def digitRow8 : CheckedRow 59 :=
+  ⟨⟨1,9,0x1a1951621514903382a151a407643557253433988200810a7387727406⟩, by decide +kernel⟩
+
+private def digitRow9 : CheckedRow 59 :=
+  ⟨⟨1,10,0x7093456617768912032629047435a9012263218a713300284804435011⟩, by decide +kernel⟩
+
+private def digitRow10 : CheckedRow 59 :=
+  ⟨⟨1,11,0xa6aa220204685337368a33710115a004660280298a1851972707141774⟩, by decide +kernel⟩
+
+private def digitRow11 : CheckedRow 59 :=
+  ⟨⟨1,12,0xa182074376084299825391417118a22903a105a65960a2993511668072⟩, by decide +kernel⟩
+
+private def digitRow12 : CheckedRow 59 :=
+  ⟨⟨1,13,0x9820502601495021321361734a3a34402874250304614a485185916326⟩, by decide +kernel⟩
+
+private def digitRow13 : CheckedRow 59 :=
+  ⟨⟨1,14,0x1754051460109722457a2077251821621606844a33a5339a8300135a53⟩, by decide +kernel⟩
+
+private def digitRow14 : CheckedRow 59 :=
+  ⟨⟨1,15,0x6851a218a982549772113352630932a612374006432581610447603000⟩, by decide +kernel⟩
+
+private def digitRow15 : CheckedRow 59 :=
+  ⟨⟨1,16,0x7a58941300190aa333854214316a1905472702a168634a192450302284⟩, by decide +kernel⟩
+
+private def digitRow16 : CheckedRow 59 :=
+  ⟨⟨1,17,0x9043916017732330a58117472545301629650a3142aa21936247080560⟩, by decide +kernel⟩
+
+private def digitRow17 : CheckedRow 59 :=
+  ⟨⟨1,18,0x269aa2857a223916660000193491094338301665745021348314a39274⟩, by decide +kernel⟩
+
+private def digitRow18 : CheckedRow 59 :=
+  ⟨⟨1,19,0x43735046911163722443a200aa508213054609111832682450137002a5⟩, by decide +kernel⟩
+
+private def digitRow19 : CheckedRow 59 :=
+  ⟨⟨1,20,0x9222516849601378014674a272330257a045045606131963870a619535⟩, by decide +kernel⟩
+
+private def digitRow20 : CheckedRow 59 :=
+  ⟨⟨1,21,0x2717736941950353464a428a6919212518029631480866a4a1705a0530⟩, by decide +kernel⟩
+
+private def digitRow21 : CheckedRow 59 :=
+  ⟨⟨1,22,0x342508aa964451157922458431815867306a93690a9374865206310701⟩, by decide +kernel⟩
+
+private def digitRow22 : CheckedRow 59 :=
+  ⟨⟨1,23,0x5316472655a973413120104a10684729524063103468506590a4278082⟩, by decide +kernel⟩
+
+private def digitRow23 : CheckedRow 59 :=
+  ⟨⟨1,24,0x742122301452839040941531650a17083152053819576606251468263a⟩, by decide +kernel⟩
+
+private def digitRow24 : CheckedRow 59 :=
+  ⟨⟨1,25,0x24169169931848067375a403a243200997524a11020154635a0376262⟩, by decide +kernel⟩
+
+private def digitRow25 : CheckedRow 59 :=
+  ⟨⟨1,26,0x977311a8021629441932a80545321202034a15462390048a03294045a1⟩, by decide +kernel⟩
+
+private def digitRow26 : CheckedRow 59 :=
+  ⟨⟨1,27,0x7120389043325915a011954101314365476a82876705522504836a82⟩, by decide +kernel⟩
+
+private def digitRow27 : CheckedRow 59 :=
+  ⟨⟨1,28,0xa256200269533267177111a5171312682390004940a786545399744296⟩, by decide +kernel⟩
+
+private def digitRow28 : CheckedRow 59 :=
+  ⟨⟨1,29,0x14057200a8214a912062367313a4825523a108154a2175680248339906⟩, by decide +kernel⟩
+
+private def digitRow29 : CheckedRow 59 :=
+  ⟨⟨1,30,0x8360765542a38991997242611a4010632303401a512362a10564982015⟩, by decide +kernel⟩
+
+private def digitRow30 : CheckedRow 59 :=
+  ⟨⟨1,31,0x7106a42377662211030261401638543152a543a241980157327009a585⟩, by decide +kernel⟩
+
+private def digitRow31 : CheckedRow 59 :=
+  ⟨⟨1,32,0x62422455465a900259964035531796021036683a13077691488a201733⟩, by decide +kernel⟩
+
+private def digitRow32 : CheckedRow 59 :=
+  ⟨⟨1,33,0x29015805855392446368702100603735943142a782a001801132194266⟩, by decide +kernel⟩
+
+private def digitRow33 : CheckedRow 59 :=
+  ⟨⟨1,34,0x66203040172a008491a90818432a277515204856511476643320352a3a⟩, by decide +kernel⟩
+
+private def digitRow34 : CheckedRow 59 :=
+  ⟨⟨1,35,0x643998030651776387681a52209927563a15304345410226124107845⟩, by decide +kernel⟩
+
+private def digitRow35 : CheckedRow 59 :=
+  ⟨⟨1,36,0x4183a1357aa14036596346a9a210242778a69397125040582a08019082⟩, by decide +kernel⟩
+
+private def digitRow36 : CheckedRow 59 :=
+  ⟨⟨1,37,0x2075aa1651044256631091397893a54068250324089350a37907127541⟩, by decide +kernel⟩
+
+private def digitRow37 : CheckedRow 59 :=
+  ⟨⟨1,38,0x662035a4390a7609800220a35a2046a95874441111139a718125756722⟩, by decide +kernel⟩
+
+private def digitRow38 : CheckedRow 59 :=
+  ⟨⟨1,39,0x32a130093883002257716237530206a1011a4585564372454901789896⟩, by decide +kernel⟩
+
+private def digitRow39 : CheckedRow 59 :=
+  ⟨⟨1,40,0x5431963996904527a02777850a341022318a1643a36103801419362221⟩, by decide +kernel⟩
+
+private def digitRow40 : CheckedRow 59 :=
+  ⟨⟨1,41,0x17119a310810005289943704385468330a549162364a1228725645a02a⟩, by decide +kernel⟩
+
+private def digitRow41 : CheckedRow 59 :=
+  ⟨⟨1,42,0xa3829832184388548aa2019293602430253651754651a1970717050371⟩, by decide +kernel⟩
+
+private def digitRow42 : CheckedRow 59 :=
+  ⟨⟨1,43,0x330834201178874063596959729302140264a918108564212a65507370⟩, by decide +kernel⟩
+
+private def digitRow43 : CheckedRow 59 :=
+  ⟨⟨1,44,0x2425723006062967157278345194045a0012563712388213503533186⟩, by decide +kernel⟩
+
+private def digitRow44 : CheckedRow 59 :=
+  ⟨⟨1,45,0x920658080a470a73650416873164512759923527026331261243281314⟩, by decide +kernel⟩
+
+private def digitRow45 : CheckedRow 59 :=
+  ⟨⟨1,46,0x602609201124587373021434524608239134800996a25458331816157a⟩, by decide +kernel⟩
+
+private def digitRow46 : CheckedRow 59 :=
+  ⟨⟨1,47,0x325085a24470112007065a17063849a521325416541599743312035742⟩, by decide +kernel⟩
+
+private def digitRow47 : CheckedRow 59 :=
+  ⟨⟨1,48,0x3a153412002431372a2279380714521526066049794088508543961814⟩, by decide +kernel⟩
+
+private def digitRow48 : CheckedRow 59 :=
+  ⟨⟨1,49,0x1a7827a20563012316768720883059a6423153251721a7137895844069⟩, by decide +kernel⟩
+
+private def digitRow49 : CheckedRow 59 :=
+  ⟨⟨1,50,0x953175233102221754429130630546492537658231084167a000a67a17⟩, by decide +kernel⟩
+
+private def digitRow50 : CheckedRow 59 :=
+  ⟨⟨1,51,0x161628240278570353a186a75574451361574a0094269a220163043012⟩, by decide +kernel⟩
+
+private def digitRow51 : CheckedRow 59 :=
+  ⟨⟨1,52,0x49559951418a843217910a43202a160118705972083407262032561636⟩, by decide +kernel⟩
+
+private def digitRow52 : CheckedRow 59 :=
+  ⟨⟨1,53,0x3013119901083480027470a66a2516738126a102762179228254434536⟩, by decide +kernel⟩
+
+private def digitRow53 : CheckedRow 59 :=
+  ⟨⟨1,54,0x183530a324a9579425102823806a603457216507a10a4924438179126⟩, by decide +kernel⟩
+
+private def digitRow54 : CheckedRow 59 :=
+  ⟨⟨1,55,0x85268173920424110514a29720a614001181635607835325754442199a⟩, by decide +kernel⟩
+
+private def digitRow55 : CheckedRow 59 :=
+  ⟨⟨1,56,0x59310a036043623470a4481175401672052a358527981947021130861⟩, by decide +kernel⟩
+
+private def digitRow56 : CheckedRow 59 :=
+  ⟨⟨2,3,0x5150593a607131782964587532186a50564aa214071607692490463372⟩, by decide +kernel⟩
+
+private def digitRow57 : CheckedRow 59 :=
+  ⟨⟨2,4,0x605041680879524480a76a9550322504a17081a9341947211230363323⟩, by decide +kernel⟩
+
+private def digitRow58 : CheckedRow 59 :=
+  ⟨⟨2,5,0xa944482557162a777621a25616355974a0806603488073513920124193⟩, by decide +kernel⟩
+
+private def digitRow59 : CheckedRow 59 :=
+  ⟨⟨2,6,0x992881624670306581459a51a513716624783430360029730a28a55277⟩, by decide +kernel⟩
+
+private def digitRow60 : CheckedRow 59 :=
+  ⟨⟨2,7,0x1109925340852336015664753053618844420a75027265790a7a1981a2⟩, by decide +kernel⟩
+
+private def digitRow61 : CheckedRow 59 :=
+  ⟨⟨2,8,0x59728937950a4811014320512a0665270464943152139508063732a36a⟩, by decide +kernel⟩
+
+private def digitRow62 : CheckedRow 59 :=
+  ⟨⟨2,9,0x6819029135030722a75483212a309a8067601a3811772452944164a545⟩, by decide +kernel⟩
+
+private def digitRow63 : CheckedRow 59 :=
+  ⟨⟨2,10,0x344353812470378367a897505a097451722a16946320a153912869a061⟩, by decide +kernel⟩
+
+private def digitRow64 : CheckedRow 59 :=
+  ⟨⟨2,11,0x283758617328644080327636642aa57110000517148a41299353995a0a⟩, by decide +kernel⟩
+
+private def digitRow65 : CheckedRow 59 :=
+  ⟨⟨2,12,0x2709296071290a158425583a523a860557644241a18311670329349343⟩, by decide +kernel⟩
+
+private def digitRow66 : CheckedRow 59 :=
+  ⟨⟨2,13,0x5a661695044a116708056739322498758521840322a467a17310509297⟩, by decide +kernel⟩
+
+private def digitRow67 : CheckedRow 59 :=
+  ⟨⟨2,14,0x2a2025600964367933878a11338914784267129a840628155a791505a⟩, by decide +kernel⟩
+
+private def digitRow68 : CheckedRow 59 :=
+  ⟨⟨2,15,0x7a0170458a4019064715323a662868382511315394297a502a40601522⟩, by decide +kernel⟩
+
+private def digitRow69 : CheckedRow 59 :=
+  ⟨⟨2,16,0x7956631337143a21a258804013a65177702021055696957a3a9829844⟩, by decide +kernel⟩
+
+private def digitRow70 : CheckedRow 59 :=
+  ⟨⟨2,17,0x832969417332aa417425168a116203039978864672556087a55045042⟩, by decide +kernel⟩
+
+private def digitRow71 : CheckedRow 59 :=
+  ⟨⟨2,18,0x2903477a793a40162846085142a2609a238560a7329100817454126593⟩, by decide +kernel⟩
+
+private def digitRow72 : CheckedRow 59 :=
+  ⟨⟨2,19,0x59827173241094971a328200694a69633a146450975087a485381850a2⟩, by decide +kernel⟩
+
+private def digitRow73 : CheckedRow 59 :=
+  ⟨⟨2,20,0x14463934810694019a531720012a5277421853780435506aa7a268626⟩, by decide +kernel⟩
+
+private def digitRow74 : CheckedRow 59 :=
+  ⟨⟨2,21,0x4144849765714120742861a233607093169a59a5510922830362578008⟩, by decide +kernel⟩
+
+private def digitRow75 : CheckedRow 59 :=
+  ⟨⟨2,22,0x372a6952890655163a5484271694294220858410a7a610002703713383⟩, by decide +kernel⟩
+
+private def digitRow76 : CheckedRow 59 :=
+  ⟨⟨2,23,0x1021636467004a9868729262a7900139332817617435a28314905554a2⟩, by decide +kernel⟩
+
+private def digitRow77 : CheckedRow 59 :=
+  ⟨⟨2,24,0x710219a195245aa367a25835344592876303418a80512724061514960⟩, by decide +kernel⟩
+
+private def digitRow78 : CheckedRow 59 :=
+  ⟨⟨2,25,0x1364a543908086315762077a1159073765194425386a402a885a29192⟩, by decide +kernel⟩
+
+private def digitRow79 : CheckedRow 59 :=
+  ⟨⟨2,26,0x32360951728a6280a49161762917080104544534219336774a56835a75⟩, by decide +kernel⟩
+
+private def digitRow80 : CheckedRow 59 :=
+  ⟨⟨2,27,0x814753314067220a75872419260396307a419613534a49102608539825⟩, by decide +kernel⟩
+
+private def digitRow81 : CheckedRow 59 :=
+  ⟨⟨2,28,0x85a6572861646a322547121091400447835927a30a25374a0689136831⟩, by decide +kernel⟩
+
+private def digitRow82 : CheckedRow 59 :=
+  ⟨⟨2,29,0x5839a2308321a28672105136999140a7665173745258274260402a3081⟩, by decide +kernel⟩
+
+private def digitRow83 : CheckedRow 59 :=
+  ⟨⟨2,31,0x605a0727567235343338052584aa98606114149032107869a597841243⟩, by decide +kernel⟩
+
+private def digitRow84 : CheckedRow 59 :=
+  ⟨⟨2,32,0x82223255489a3721418a91761470063793045673971816a5405460980a⟩, by decide +kernel⟩
+
+private def digitRow85 : CheckedRow 59 :=
+  ⟨⟨2,33,0x713a43a215a02a6977508719496207063332984a023261782668914504⟩, by decide +kernel⟩
+
+private def digitRow86 : CheckedRow 59 :=
+  ⟨⟨2,34,0x4a488492a071a381677146525050091275a687833a0157093928936624⟩, by decide +kernel⟩
+
+private def digitRow87 : CheckedRow 59 :=
+  ⟨⟨2,35,0x3673a26031370842802a752599566665759a4993287a14a44371041301⟩, by decide +kernel⟩
+
+private def digitRow88 : CheckedRow 59 :=
+  ⟨⟨2,36,0x6227a8042a984483427981055581369664a16229535a40a07940131637⟩, by decide +kernel⟩
+
+private def digitRow89 : CheckedRow 59 :=
+  ⟨⟨2,37,0x25290664748423a6a0a1488717a527136435309213779a98711650683⟩, by decide +kernel⟩
+
+private def digitRow90 : CheckedRow 59 :=
+  ⟨⟨2,38,0xa576373582104864027034a932a54a75965206609a1718471021138189⟩, by decide +kernel⟩
+
+private def digitRow91 : CheckedRow 59 :=
+  ⟨⟨2,39,0x634054372a51294a8a472a334171268793550907051824808665230199⟩, by decide +kernel⟩
+
+private def digitRow92 : CheckedRow 59 :=
+  ⟨⟨2,40,0x367214581016923a5912a0494726855203097340787240769038351a6a⟩, by decide +kernel⟩
+
+private def digitRow93 : CheckedRow 59 :=
+  ⟨⟨2,41,0x85497274561212706148a97038110280203440a78316a6a5985933a526⟩, by decide +kernel⟩
+
+private def digitRow94 : CheckedRow 59 :=
+  ⟨⟨2,42,0x98756602a042400a05925821424376431a07318965078155743a126324⟩, by decide +kernel⟩
+
+private def digitRow95 : CheckedRow 59 :=
+  ⟨⟨2,43,0x344630620a55579994605406857348a314007716930211a68252881289⟩, by decide +kernel⟩
+
+private def digitRow96 : CheckedRow 59 :=
+  ⟨⟨2,44,0xa9681546724145231039812806495120aa3206a9583a07375427841760⟩, by decide +kernel⟩
+
+private def digitRow97 : CheckedRow 59 :=
+  ⟨⟨2,45,0x9950a71596084639415a85380202705722266320312365a73a81031147⟩, by decide +kernel⟩
+
+private def digitRow98 : CheckedRow 59 :=
+  ⟨⟨2,46,0x1914752928870408367099a39a56221123371568a34873a0a64548064⟩, by decide +kernel⟩
+
+private def digitRow99 : CheckedRow 59 :=
+  ⟨⟨2,47,0x88a5070395216731524a7404322151a92993816a752538661360740943⟩, by decide +kernel⟩
+
+private def digitRow100 : CheckedRow 59 :=
+  ⟨⟨2,48,0x20001891577aa4216532947173a6819a308532438402470938a5669652⟩, by decide +kernel⟩
+
+private def digitRow101 : CheckedRow 59 :=
+  ⟨⟨2,49,0xa6697771256762514798a3248a8a153014a0082072963850195a384004⟩, by decide +kernel⟩
+
+private def digitRow102 : CheckedRow 59 :=
+  ⟨⟨2,50,0x7453351a63111796802063835790a515665067407294422a4402920813⟩, by decide +kernel⟩
+
+private def digitRow103 : CheckedRow 59 :=
+  ⟨⟨2,51,0x421669400214a900a8103a32157537770958363845908a41a422266813⟩, by decide +kernel⟩
+
+private def digitRow104 : CheckedRow 59 :=
+  ⟨⟨2,52,0x265808950269376112254394564a140115167802243889a7a046337a71⟩, by decide +kernel⟩
+
+private def digitRow105 : CheckedRow 59 :=
+  ⟨⟨2,53,0x34215960a07050a79878516234387136114296498a4a5388672295a502⟩, by decide +kernel⟩
+
+private def digitRow106 : CheckedRow 59 :=
+  ⟨⟨2,54,0x39607071981a7a3034951408a48342365625a624287319951962800145⟩, by decide +kernel⟩
+
+private def digitRow107 : CheckedRow 59 :=
+  ⟨⟨2,55,0x24574608204494a031a25208685310a1777015734203139605862a5098⟩, by decide +kernel⟩
+
+private def digitRow108 : CheckedRow 59 :=
+  ⟨⟨3,4,0x6177382304479465aa322639205698a250661411528597910304583174⟩, by decide +kernel⟩
+
+private def digitRow109 : CheckedRow 59 :=
+  ⟨⟨3,5,0x41848545a0039837994650067350219371236314662950812a5941272a⟩, by decide +kernel⟩
+
+private def digitRow110 : CheckedRow 59 :=
+  ⟨⟨3,7,0x111a95427a932478a16987664302007649045895040135325356321362⟩, by decide +kernel⟩
+
+private def digitRow111 : CheckedRow 59 :=
+  ⟨⟨3,8,0x61a36286889070705339754661a5508aaa21524305394274a816294197⟩, by decide +kernel⟩
+
+private def digitRow112 : CheckedRow 59 :=
+  ⟨⟨3,9,0xa968827a70946026307a9919004381451a152557137413340743538162⟩, by decide +kernel⟩
+
+private def digitRow113 : CheckedRow 59 :=
+  ⟨⟨3,10,0x720a240486746579a935a673a52a35046099a110297585329861132081⟩, by decide +kernel⟩
+
+private def digitRow114 : CheckedRow 59 :=
+  ⟨⟨3,11,0xa35022007674a4a293a88784413359658410797661569a730261151242⟩, by decide +kernel⟩
+
+private def digitRow115 : CheckedRow 59 :=
+  ⟨⟨3,12,0x1799337415396020151857032100a51058842408aa654268629aa37526⟩, by decide +kernel⟩
+
+private def digitRow116 : CheckedRow 59 :=
+  ⟨⟨3,13,0x32a860149646557aa3318379470356181024532280751702915946aa94⟩, by decide +kernel⟩
+
+private def digitRow117 : CheckedRow 59 :=
+  ⟨⟨3,14,0x1581a72044a01a24aa344382521530109895450787933127676998626⟩, by decide +kernel⟩
+
+private def digitRow118 : CheckedRow 59 :=
+  ⟨⟨3,15,0x468142347628065102a341124003599860519766a6253528a778107237⟩, by decide +kernel⟩
+
+private def digitRow119 : CheckedRow 59 :=
+  ⟨⟨3,16,0x64088461322945468400352159358a47818953a1961a70239707072a02⟩, by decide +kernel⟩
+
+private def digitRow120 : CheckedRow 59 :=
+  ⟨⟨3,17,0x184a2961034655467836294571321a978008a33a065a21229740461380⟩, by decide +kernel⟩
+
+private def digitRow121 : CheckedRow 59 :=
+  ⟨⟨3,18,0x4255163439538259671413169379aa8583a80aa121604700762704022a⟩, by decide +kernel⟩
+
+private def digitRow122 : CheckedRow 59 :=
+  ⟨⟨3,19,0x356346a03954904857232a7920083067146a75780273121521a1689144⟩, by decide +kernel⟩
+
+private def digitRow123 : CheckedRow 59 :=
+  ⟨⟨3,21,0x506725227956a2011a3902a1786659444a8a0319804153012088963473⟩, by decide +kernel⟩
+
+private def digitRow124 : CheckedRow 59 :=
+  ⟨⟨3,22,0x58877100259a6821a03449572823401694974393a0a085126166213745⟩, by decide +kernel⟩
+
+private def digitRow125 : CheckedRow 59 :=
+  ⟨⟨3,23,0x4526827394674052133518696089a402708162073117a2983a55019847⟩, by decide +kernel⟩
+
+private def digitRow126 : CheckedRow 59 :=
+  ⟨⟨3,24,0x11013455169627249106a7788530a75032834260153264649173881579⟩, by decide +kernel⟩
+
+private def digitRow127 : CheckedRow 59 :=
+  ⟨⟨3,25,0x4230094a825092821670732718306355a584913589960a7806a1314675⟩, by decide +kernel⟩
+
+private def digitRow128 : CheckedRow 59 :=
+  ⟨⟨3,26,0xa35007521809429346634152a799126272558308434691168005a784a2⟩, by decide +kernel⟩
+
+private def digitRow129 : CheckedRow 59 :=
+  ⟨⟨3,27,0x85a80265262a58a3a80430758059069927627112094134712164947138⟩, by decide +kernel⟩
+
+private def digitRow130 : CheckedRow 59 :=
+  ⟨⟨3,28,0x7092631342a9364215617138702552a8369178895430978614059a83a0⟩, by decide +kernel⟩
+
+private def digitRow131 : CheckedRow 59 :=
+  ⟨⟨3,29,0x34990112a66640a07861812592747634a11a800736a953205544780238⟩, by decide +kernel⟩
+
+private def digitRow132 : CheckedRow 59 :=
+  ⟨⟨3,32,0x363955a24823a94482059a7846251062910386531473604261707a5709⟩, by decide +kernel⟩
+
+private def digitRow133 : CheckedRow 59 :=
+  ⟨⟨3,33,0x928059904479aa6086a48330a10a157122635432422677814365190165⟩, by decide +kernel⟩
+
+private def digitRow134 : CheckedRow 59 :=
+  ⟨⟨3,34,0xaa4a0a32a11723156a774505668524540174922896839106378103097a⟩, by decide +kernel⟩
+
+private def digitRow135 : CheckedRow 59 :=
+  ⟨⟨3,35,0x8903670050737a161a8316a21412590045294265972703788a142a9435⟩, by decide +kernel⟩
+
+private def digitRow136 : CheckedRow 59 :=
+  ⟨⟨3,36,0x25631230791150a45899a9a437515a2267626080344891186782674035⟩, by decide +kernel⟩
+
+private def digitRow137 : CheckedRow 59 :=
+  ⟨⟨3,37,0x491282940971a4391928533241a6a3845270451566010462765077a17a⟩, by decide +kernel⟩
+
+private def digitRow138 : CheckedRow 59 :=
+  ⟨⟨3,38,0x55906249314117968818252a2068904621a30326137400a96347338045⟩, by decide +kernel⟩
+
+private def digitRow139 : CheckedRow 59 :=
+  ⟨⟨3,39,0x5310112186032452a24640278647134799385738205379310268665054⟩, by decide +kernel⟩
+
+private def digitRow140 : CheckedRow 59 :=
+  ⟨⟨3,40,0x46094401712a4937150269a3328835016565274101470838779368a52⟩, by decide +kernel⟩
+
+private def digitRow141 : CheckedRow 59 :=
+  ⟨⟨3,41,0x5a1a125633067603500912839844895571978624a738a729a324195460⟩, by decide +kernel⟩
+
+private def digitRow142 : CheckedRow 59 :=
+  ⟨⟨3,42,0x321a507533062859a99270962718a89140691052886736a613444347⟩, by decide +kernel⟩
+
+private def digitRow143 : CheckedRow 59 :=
+  ⟨⟨3,43,0xa954581743540a912167681541500126336a3905a73622288497387020⟩, by decide +kernel⟩
+
+private def digitRow144 : CheckedRow 59 :=
+  ⟨⟨3,44,0x278460501a2981695427002990894836326413a3348a5761a031241075⟩, by decide +kernel⟩
+
+private def digitRow145 : CheckedRow 59 :=
+  ⟨⟨3,45,0x48a9534343090822901666725105438280562103a877a6195817a71354⟩, by decide +kernel⟩
+
+private def digitRow146 : CheckedRow 59 :=
+  ⟨⟨3,46,0xa3140179476698411204a08205a35296583081824927363756056741a2⟩, by decide +kernel⟩
+
+private def digitRow147 : CheckedRow 59 :=
+  ⟨⟨3,47,0x9146a3a26893341703764a754660211040551a7892785264212195598⟩, by decide +kernel⟩
+
+private def digitRow148 : CheckedRow 59 :=
+  ⟨⟨3,48,0x460692057a5243107aa5088427731062949182583463a125386719a274⟩, by decide +kernel⟩
+
+private def digitRow149 : CheckedRow 59 :=
+  ⟨⟨3,49,0x22a8446a67545a2667070251137465a8a5999211399303401343085072⟩, by decide +kernel⟩
+
+private def digitRow150 : CheckedRow 59 :=
+  ⟨⟨3,50,0x821823145599a08618052a41a57407213a673290156904096a77923360⟩, by decide +kernel⟩
+
+private def digitRow151 : CheckedRow 59 :=
+  ⟨⟨3,51,0x3a795600a45071823146825992851038216596674720271873a4053194⟩, by decide +kernel⟩
+
+private def digitRow152 : CheckedRow 59 :=
+  ⟨⟨3,52,0xa810a5811327a01720302589859163006a740479a14434525267985623⟩, by decide +kernel⟩
+
+private def digitRow153 : CheckedRow 59 :=
+  ⟨⟨3,53,0x12541a52092047533435986a619213a946a22868781a70370406965318⟩, by decide +kernel⟩
+
+private def digitRow154 : CheckedRow 59 :=
+  ⟨⟨3,54,0x3758927a305106a900a47232366324815a9716106893442a7845842181⟩, by decide +kernel⟩
+
+private def digitRow155 : CheckedRow 59 :=
+  ⟨⟨3,57,0x4574a82303220879a1113005669768158467465a20334411189a057a29⟩, by decide +kernel⟩
+
+private def digitRow156 : CheckedRow 59 :=
+  ⟨⟨4,5,0x6a5a27112a4724a10754a6371008035836617984395493412305080299⟩, by decide +kernel⟩
+
+private def digitRow157 : CheckedRow 59 :=
+  ⟨⟨4,6,0x32604995122103524660082a7a0716035413948687256873a75451893a⟩, by decide +kernel⟩
+
+private def digitRow158 : CheckedRow 59 :=
+  ⟨⟨4,7,0x44158509921950a696081217287065260016737435423a4553328a7a13⟩, by decide +kernel⟩
+
+private def digitRow159 : CheckedRow 59 :=
+  ⟨⟨4,9,0x342721729459667028863545a8a09a741a13127a5615a739801096483⟩, by decide +kernel⟩
+
+private def digitRow160 : CheckedRow 59 :=
+  ⟨⟨4,10,0x9080533a912141157a47a21420306698868573652a2553191069738047⟩, by decide +kernel⟩
+
+private def digitRow161 : CheckedRow 59 :=
+  ⟨⟨4,11,0x269579943027a30100a36a981563752020178446258589064521389a21⟩, by decide +kernel⟩
+
+private def digitRow162 : CheckedRow 59 :=
+  ⟨⟨4,13,0x903092570015a57861842326519547931912874a6436aa237566a04838⟩, by decide +kernel⟩
+
+private def digitRow163 : CheckedRow 59 :=
+  ⟨⟨4,14,0x6045063165a9747323862485a51930142123144a019a3206095231286⟩, by decide +kernel⟩
+
+private def digitRow164 : CheckedRow 59 :=
+  ⟨⟨4,15,0x9701a634426a538554a1002275301209367785623305684a1487991212⟩, by decide +kernel⟩
+
+private def digitRow165 : CheckedRow 59 :=
+  ⟨⟨4,17,0x851641724969344a02719452431990353060a285a28a1850736672531a⟩, by decide +kernel⟩
+
+private def digitRow166 : CheckedRow 59 :=
+  ⟨⟨4,18,0x736885a130940525a296614401724353087aa231a246605787691a8389⟩, by decide +kernel⟩
+
+private def digitRow167 : CheckedRow 59 :=
+  ⟨⟨4,19,0x344880939181a4886400713005a5119435575a22696276573a2829a23⟩, by decide +kernel⟩
+
+private def digitRow168 : CheckedRow 59 :=
+  ⟨⟨4,22,0x5976051120170467926080a1466973491072a74a85a9a6523528881343⟩, by decide +kernel⟩
+
+private def digitRow169 : CheckedRow 59 :=
+  ⟨⟨4,23,0x9500775854592636812a044a6110980a2431731956175879243265372a⟩, by decide +kernel⟩
+
+private def digitRow170 : CheckedRow 59 :=
+  ⟨⟨4,24,0x52a065248a49394371285a0591270208737446a409360817536199183⟩, by decide +kernel⟩
+
+private def digitRow171 : CheckedRow 59 :=
+  ⟨⟨4,25,0x7973248518939576620703260007691124078568524a56340a53a92171⟩, by decide +kernel⟩
+
+private def digitRow172 : CheckedRow 59 :=
+  ⟨⟨4,26,0x490541528325227487136415380aa9a08086069119977a258427163030⟩, by decide +kernel⟩
+
+private def digitRow173 : CheckedRow 59 :=
+  ⟨⟨4,27,0x95538642a103311726295907a25740643695a34347168a085820438170⟩, by decide +kernel⟩
+
+private def digitRow174 : CheckedRow 59 :=
+  ⟨⟨4,28,0x1594a14381475660954280524129833362aa00539767406292a7867318⟩, by decide +kernel⟩
+
+private def digitRow175 : CheckedRow 59 :=
+  ⟨⟨4,29,0x78510338768a983450a0214263252a0a614a141925a075846329356190⟩, by decide +kernel⟩
+
+private def digitRow176 : CheckedRow 59 :=
+  ⟨⟨4,31,0x30aa647a6573433579888a7540099620511042995116278a4922138416⟩, by decide +kernel⟩
+
+private def digitRow177 : CheckedRow 59 :=
+  ⟨⟨4,32,0x90214464352140056837486aa32a44359765887410a5099203216172a2⟩, by decide +kernel⟩
+
+private def digitRow178 : CheckedRow 59 :=
+  ⟨⟨4,33,0x6921710a49701317a1868762502532570303839446853a0256a4489592⟩, by decide +kernel⟩
+
+private def digitRow179 : CheckedRow 59 :=
+  ⟨⟨4,34,0x11146a23731568476793a560592054930733170085a369894482104292⟩, by decide +kernel⟩
+
+private def digitRow180 : CheckedRow 59 :=
+  ⟨⟨4,35,0x7a026865638125037a72704a217a289995028381429136106164385a44⟩, by decide +kernel⟩
+
+private def digitRow181 : CheckedRow 59 :=
+  ⟨⟨4,36,0x53a08580a61340539128a3768923594019a7044068277231612425a168⟩, by decide +kernel⟩
+
+private def digitRow182 : CheckedRow 59 :=
+  ⟨⟨4,37,0x90620729a21989787564530725801732061845131043a28946614aa235⟩, by decide +kernel⟩
+
+private def digitRow183 : CheckedRow 59 :=
+  ⟨⟨4,38,0x205101450618a79a7240378433a09875245926139a366607812a085412⟩, by decide +kernel⟩
+
+private def digitRow184 : CheckedRow 59 :=
+  ⟨⟨4,39,0x129739290a16542833145a3698664511025571748863776a2600002a34⟩, by decide +kernel⟩
+
+private def digitRow185 : CheckedRow 59 :=
+  ⟨⟨4,40,0x253366631a2954962212a980089a448767545038a241877597116531⟩, by decide +kernel⟩
+
+private def digitRow186 : CheckedRow 59 :=
+  ⟨⟨4,41,0x323466078956351798a0a09804a8532a26236797749267510014121185⟩, by decide +kernel⟩
+
+private def digitRow187 : CheckedRow 59 :=
+  ⟨⟨4,42,0x85a12824419507407aa91385747066135769a43095a220286213317808⟩, by decide +kernel⟩
+
+private def digitRow188 : CheckedRow 59 :=
+  ⟨⟨4,43,0x80325a65174682965124150998936348a52010220467545a03177191a3⟩, by decide +kernel⟩
+
+private def digitRow189 : CheckedRow 59 :=
+  ⟨⟨4,44,0x77a90029108548a155653863003156939a4224261431172377a80a6415⟩, by decide +kernel⟩
+
+private def digitRow190 : CheckedRow 59 :=
+  ⟨⟨4,45,0x3478389a17a62059a08a966045076333192427351175825568146a201⟩, by decide +kernel⟩
+
+private def digitRow191 : CheckedRow 59 :=
+  ⟨⟨4,46,0x7129450104928660a81417202556962838244a54a31195560573738392⟩, by decide +kernel⟩
+
+private def digitRow192 : CheckedRow 59 :=
+  ⟨⟨4,47,0x15687825895a94343aa21600521725190562036147a8273a4049609731⟩, by decide +kernel⟩
+
+private def digitRow193 : CheckedRow 59 :=
+  ⟨⟨4,48,0x703921576a16582489a716233a49821a44887a0165535692630714005⟩, by decide +kernel⟩
+
+private def digitRow194 : CheckedRow 59 :=
+  ⟨⟨4,49,0x5967a285a0374000246311601125684823953799733a9a02a648148225⟩, by decide +kernel⟩
+
+private def digitRow195 : CheckedRow 59 :=
+  ⟨⟨4,50,0x871070a36104143649595a3588516903022392070a855a612647112762⟩, by decide +kernel⟩
+
+private def digitRow196 : CheckedRow 59 :=
+  ⟨⟨4,51,0x7538549a9981070112765a18466023506493630750232429a891a50487⟩, by decide +kernel⟩
+
+private def digitRow197 : CheckedRow 59 :=
+  ⟨⟨4,52,0x34504213a83aa70771a928140673152070652385399865724196005294⟩, by decide +kernel⟩
+
+private def digitRow198 : CheckedRow 59 :=
+  ⟨⟨4,53,0x163a39747550688231202a47396705903182177839248a6a5045295a04⟩, by decide +kernel⟩
+
+private def digitRow199 : CheckedRow 59 :=
+  ⟨⟨4,56,0x39826043517a803228221685759467030647a33476a48520a109351061⟩, by decide +kernel⟩
+
+private def digitRow200 : CheckedRow 59 :=
+  ⟨⟨4,57,0x1122793267862460047855a1044934a0331585a095672521631932047⟩, by decide +kernel⟩
+
+private def digitRow201 : CheckedRow 59 :=
+  ⟨⟨5,6,0x11aa435867315778041569490921262749875a240a39523841a2086062⟩, by decide +kernel⟩
+
+private def digitRow202 : CheckedRow 59 :=
+  ⟨⟨5,7,0x78a6274536984503110290106084a7190028591773544239286823a5a3⟩, by decide +kernel⟩
+
+private def digitRow203 : CheckedRow 59 :=
+  ⟨⟨5,8,0x199a7933524828a1209a1a5110843280764205786a079367a168046935⟩, by decide +kernel⟩
+
+private def digitRow204 : CheckedRow 59 :=
+  ⟨⟨5,9,0x6402a5a37341822446081873812845610631a79355a75285020a692978⟩, by decide +kernel⟩
+
+private def digitRow205 : CheckedRow 59 :=
+  ⟨⟨5,11,0xa2a755403255541158a043201243991176a8498723324a021866807690⟩, by decide +kernel⟩
+
+private def digitRow206 : CheckedRow 59 :=
+  ⟨⟨5,12,0x663795905000791160a49428a80644115783103241722a3775925584a3⟩, by decide +kernel⟩
+
+private def digitRow207 : CheckedRow 59 :=
+  ⟨⟨5,13,0x9a644718135a1296450242760a325183725a6793280016490204838753⟩, by decide +kernel⟩
+
+private def digitRow208 : CheckedRow 59 :=
+  ⟨⟨5,14,0x165125364a3372157940401a702366892a83598437568648a92a889021⟩, by decide +kernel⟩
+
+private def digitRow209 : CheckedRow 59 :=
+  ⟨⟨5,17,0x94069014305a1231592055652700343818593745761761482418a09a32⟩, by decide +kernel⟩
+
+private def digitRow210 : CheckedRow 59 :=
+  ⟨⟨5,18,0xa7780a112672305a35a7a4927661370506214454691323252105189401⟩, by decide +kernel⟩
+
+private def digitRow211 : CheckedRow 59 :=
+  ⟨⟨5,19,0x90310a37534541173611608a501466a4726039489791202825a8842759⟩, by decide +kernel⟩
+
+private def digitRow212 : CheckedRow 59 :=
+  ⟨⟨5,21,0xa7591a93573540283110689a195858786627a70436812003543422401a⟩, by decide +kernel⟩
+
+private def digitRow213 : CheckedRow 59 :=
+  ⟨⟨5,22,0x22614aa6697a3280591372398160684a10187547352804407524061539⟩, by decide +kernel⟩
+
+private def digitRow214 : CheckedRow 59 :=
+  ⟨⟨5,23,0x62a097842a18317946a106832a934535a1305035025426270849716854⟩, by decide +kernel⟩
+
+private def digitRow215 : CheckedRow 59 :=
+  ⟨⟨5,24,0x4a73650652308aa614235570a429347a0943825712187801361297610⟩, by decide +kernel⟩
+
+private def digitRow216 : CheckedRow 59 :=
+  ⟨⟨5,26,0x87829197655a75383004019703a902a161018286469395616324a17524⟩, by decide +kernel⟩
+
+private def digitRow217 : CheckedRow 59 :=
+  ⟨⟨5,27,0x9a563a4551998347a8091765624a12a586471333956920721703084202⟩, by decide +kernel⟩
+
+private def digitRow218 : CheckedRow 59 :=
+  ⟨⟨5,28,0x38786934a15a6440088590271a76522832623535792496111a07449085⟩, by decide +kernel⟩
+
+private def digitRow219 : CheckedRow 59 :=
+  ⟨⟨5,29,0x258a35911756a0652a74922415987734aa609348125070833a19609302⟩, by decide +kernel⟩
+
+private def digitRow220 : CheckedRow 59 :=
+  ⟨⟨5,31,0x2428644a354197a0130a83a969857058702398a5473161600224618762⟩, by decide +kernel⟩
+
+private def digitRow221 : CheckedRow 59 :=
+  ⟨⟨5,33,0x832a5495045357a40a48309026418166aa1770923263710246a5711869⟩, by decide +kernel⟩
+
+private def digitRow222 : CheckedRow 59 :=
+  ⟨⟨5,34,0x27687633520457418a557a849020a10935681766143223769140911a80⟩, by decide +kernel⟩
+
+private def digitRow223 : CheckedRow 59 :=
+  ⟨⟨5,35,0x6859a290064a724413471707431595528662471a3452217091033a8983⟩, by decide +kernel⟩
+
+private def digitRow224 : CheckedRow 59 :=
+  ⟨⟨5,36,0x42aa054a422741928011749598a7851193636569221304360650803a8a⟩, by decide +kernel⟩
+
+private def digitRow225 : CheckedRow 59 :=
+  ⟨⟨5,37,0x2372393245aa281879548567361113a06706019250010536984a942467⟩, by decide +kernel⟩
+
+private def digitRow226 : CheckedRow 59 :=
+  ⟨⟨5,38,0x29313156318120065a9973702922035830a16847158257474a86674a46⟩, by decide +kernel⟩
+
+private def digitRow227 : CheckedRow 59 :=
+  ⟨⟨5,39,0xa9801452a675255200486908157320672218a5a043361316a494792033⟩, by decide +kernel⟩
+
+private def digitRow228 : CheckedRow 59 :=
+  ⟨⟨5,40,0x882427a82460912906084a69832119775341736810a59504a459035a36⟩, by decide +kernel⟩
+
+private def digitRow229 : CheckedRow 59 :=
+  ⟨⟨5,42,0x1043643952a2236a9658020270aa167574765844683011282573499191⟩, by decide +kernel⟩
+
+private def digitRow230 : CheckedRow 59 :=
+  ⟨⟨5,43,0x41a6423025521a510a160799395636381741702073887a20458825a449⟩, by decide +kernel⟩
+
+private def digitRow231 : CheckedRow 59 :=
+  ⟨⟨5,44,0x27031a58a0883270827044a7116984166436221a49613105379084a355⟩, by decide +kernel⟩
+
+private def digitRow232 : CheckedRow 59 :=
+  ⟨⟨5,45,0x1769325592466406a4832452558016a08a9217168310730738a248941a⟩, by decide +kernel⟩
+
+private def digitRow233 : CheckedRow 59 :=
+  ⟨⟨5,46,0x870573910132149a91a4472a40120231735774490386696a1568525025⟩, by decide +kernel⟩
+
+private def digitRow234 : CheckedRow 59 :=
+  ⟨⟨5,47,0x402403973615221a9269684173034a453264008801a107872815565687⟩, by decide +kernel⟩
+
+private def digitRow235 : CheckedRow 59 :=
+  ⟨⟨5,48,0x104761a455a63913a8719402122565460703973298368a8831a57a620⟩, by decide +kernel⟩
+
+private def digitRow236 : CheckedRow 59 :=
+  ⟨⟨5,49,0x78a486184264709a5800531750622027223463233980171917a4a915a0⟩, by decide +kernel⟩
+
+private def digitRow237 : CheckedRow 59 :=
+  ⟨⟨5,50,0xa743231157853610154290897080136246529265199441a283a4728a6⟩, by decide +kernel⟩
+
+private def digitRow238 : CheckedRow 59 :=
+  ⟨⟨5,51,0x375385465313108a1a929162927410389076a10265445321035a67892⟩, by decide +kernel⟩
+
+private def digitRow239 : CheckedRow 59 :=
+  ⟨⟨5,52,0x93343987241511802326545368000294674616748a2a81102759a7a358⟩, by decide +kernel⟩
+
+private def digitRow240 : CheckedRow 59 :=
+  ⟨⟨5,55,0x3059729519875a41a9234213600262918872625a778a64608343041075⟩, by decide +kernel⟩
+
+private def digitRow241 : CheckedRow 59 :=
+  ⟨⟨5,56,0x7199053606474641619025a992383284a58360152a78546a7a01102254⟩, by decide +kernel⟩
+
+private def digitRow242 : CheckedRow 59 :=
+  ⟨⟨5,57,0x30a366327a52210608569176893017449a601115274298552580474938⟩, by decide +kernel⟩
+
+private def digitRow243 : CheckedRow 59 :=
+  ⟨⟨6,7,0x71124030a48a73368910317985a534666075742a2638002a9511223576⟩, by decide +kernel⟩
+
+private def digitRow244 : CheckedRow 59 :=
+  ⟨⟨6,8,0x2846a60a5491052a29399808731411163703874356aa64760287159072⟩, by decide +kernel⟩
+
+private def digitRow245 : CheckedRow 59 :=
+  ⟨⟨6,9,0xa00580542860132539179612550944344aa2713629a1886771870a3554⟩, by decide +kernel⟩
+
+private def digitRow246 : CheckedRow 59 :=
+  ⟨⟨6,10,0x27627a606113751282495648167a7053a83590519149480462a853304⟩, by decide +kernel⟩
+
+private def digitRow247 : CheckedRow 59 :=
+  ⟨⟨6,11,0x353379560930674710a135189921811a04462132a2452802054587a6a7⟩, by decide +kernel⟩
+
+private def digitRow248 : CheckedRow 59 :=
+  ⟨⟨6,14,0x566079548282290724a339133265175264794a853710804a4a51710380⟩, by decide +kernel⟩
+
+private def digitRow249 : CheckedRow 59 :=
+  ⟨⟨6,16,0x19763158815447529aa2672075322018349661105342306729a0847408⟩, by decide +kernel⟩
+
+private def digitRow250 : CheckedRow 59 :=
+  ⟨⟨6,17,0xa0a603598243684718522a925971139174316857504210860813564497⟩, by decide +kernel⟩
+
+private def digitRow251 : CheckedRow 59 :=
+  ⟨⟨6,19,0x81883a664079911246260581a129239a70336474530275286035740925⟩, by decide +kernel⟩
+
+private def digitRow252 : CheckedRow 59 :=
+  ⟨⟨6,21,0x16857000186329105301a4102732a143944924a62686a9436249205757⟩, by decide +kernel⟩
+
+private def digitRow253 : CheckedRow 59 :=
+  ⟨⟨6,22,0x413653911aa0852872097927601580956471245a143453026298063387⟩, by decide +kernel⟩
+
+private def digitRow254 : CheckedRow 59 :=
+  ⟨⟨6,23,0xa7a65505968141614373a2040712398278092210543042677346526a81⟩, by decide +kernel⟩
+
+private def digitRow255 : CheckedRow 59 :=
+  ⟨⟨6,25,0x3825685371038121309a1759a85a46227067344971a925790142046585⟩, by decide +kernel⟩
+
+private def digitRow256 : CheckedRow 59 :=
+  ⟨⟨6,26,0x208a402078158302117013763645752314924a9a6025193a8748790935⟩, by decide +kernel⟩
+
+private def digitRow257 : CheckedRow 59 :=
+  ⟨⟨6,27,0xa7a3427903254a5629296377355483380056164028a1886a124101157⟩, by decide +kernel⟩
+
+private def digitRow258 : CheckedRow 59 :=
+  ⟨⟨6,28,0x3498642227619a813a24503202495865775a150661411307053083796a⟩, by decide +kernel⟩
+
+private def digitRow259 : CheckedRow 59 :=
+  ⟨⟨6,29,0x4736196a027725101a14832a04880557829645517291861363059a2703⟩, by decide +kernel⟩
+
+private def digitRow260 : CheckedRow 59 :=
+  ⟨⟨6,32,0x37a55146093933a08019619475248a215717402576346420085762a91a⟩, by decide +kernel⟩
+
+private def digitRow261 : CheckedRow 59 :=
+  ⟨⟨6,33,0x97322249417615010514587068a21066540910241689a73983482aa153⟩, by decide +kernel⟩
+
+private def digitRow262 : CheckedRow 59 :=
+  ⟨⟨6,34,0x4a681096261715234718a782692590a951458a0054513322369a03a36⟩, by decide +kernel⟩
+
+private def digitRow263 : CheckedRow 59 :=
+  ⟨⟨6,35,0x254000102116691a995735684104a328776955321477320748630a9828⟩, by decide +kernel⟩
+
+private def digitRow264 : CheckedRow 59 :=
+  ⟨⟨6,37,0x14092796a3926387050a30218257357844159a32605016548598314a41⟩, by decide +kernel⟩
+
+private def digitRow265 : CheckedRow 59 :=
+  ⟨⟨6,38,0x4a39853260011828a4641369130751825073a9842965a2694945870a3⟩, by decide +kernel⟩
+
+private def digitRow266 : CheckedRow 59 :=
+  ⟨⟨6,39,0xa38105a34618779471224520a58869a423302000517164678105921369⟩, by decide +kernel⟩
+
+private def digitRow267 : CheckedRow 59 :=
+  ⟨⟨6,40,0x103023a375944919368651490949046722504813820a41207a66a21578⟩, by decide +kernel⟩
+
+private def digitRow268 : CheckedRow 59 :=
+  ⟨⟨6,41,0xa2718365084302a850745964501297a4569191180856309423234a6152⟩, by decide +kernel⟩
+
+private def digitRow269 : CheckedRow 59 :=
+  ⟨⟨6,42,0x36949860325341a0191972300a224397621a4856310a45887540287565⟩, by decide +kernel⟩
+
+private def digitRow270 : CheckedRow 59 :=
+  ⟨⟨6,43,0x612a947aa36974516700879329144417086865380a225390a3151295a5⟩, by decide +kernel⟩
+
+private def digitRow271 : CheckedRow 59 :=
+  ⟨⟨6,44,0x9a33324059a7575476541678a58670172220131194032a830808439466⟩, by decide +kernel⟩
+
+private def digitRow272 : CheckedRow 59 :=
+  ⟨⟨6,45,0x364407716261312539879aa3968395a84052694810a14521702876a098⟩, by decide +kernel⟩
+
+private def digitRow273 : CheckedRow 59 :=
+  ⟨⟨6,46,0x372685252a84197310927195a63410a74a0748583325016712a9066180⟩, by decide +kernel⟩
+
+private def digitRow274 : CheckedRow 59 :=
+  ⟨⟨6,47,0x2a68055218412819843277677403297839aaa001a12965145583076136⟩, by decide +kernel⟩
+
+private def digitRow275 : CheckedRow 59 :=
+  ⟨⟨6,48,0x957031048a2423256862a871a279604150849823330661a11159594472⟩, by decide +kernel⟩
+
+private def digitRow276 : CheckedRow 59 :=
+  ⟨⟨6,49,0x4042217779a89720400511494850865603aa113a2601a3857923325366⟩, by decide +kernel⟩
+
+private def digitRow277 : CheckedRow 59 :=
+  ⟨⟨6,50,0x71622473749024194a95855432204836aa41293010013875065534768⟩, by decide +kernel⟩
+
+private def digitRow278 : CheckedRow 59 :=
+  ⟨⟨6,51,0x6456130949362450851811921a666137394035a0a790857a2809248312⟩, by decide +kernel⟩
+
+private def digitRow279 : CheckedRow 59 :=
+  ⟨⟨6,54,0x487453a6a3a29729068606a599748230212011175106054882239a3406⟩, by decide +kernel⟩
+
+private def digitRow280 : CheckedRow 59 :=
+  ⟨⟨6,55,0x93752204591607192231a073615a88019644682407835aa7854a031526⟩, by decide +kernel⟩
+
+private def digitRow281 : CheckedRow 59 :=
+  ⟨⟨6,56,0x1a04141347a8a835609872273502501769245a5372647108a840366901⟩, by decide +kernel⟩
+
+private def digitRow282 : CheckedRow 59 :=
+  ⟨⟨6,57,0x1a56733800516031a2949987826102a9448725283a34501a4566690431⟩, by decide +kernel⟩
+
+private def digitRow283 : CheckedRow 59 :=
+  ⟨⟨7,8,0x647029a49217923382a1731516852460a3826041705275904338801465⟩, by decide +kernel⟩
+
+private def digitRow284 : CheckedRow 59 :=
+  ⟨⟨7,9,0x590312897143127632658a9a04420554378742305414166830807697a9⟩, by decide +kernel⟩
+
+private def digitRow285 : CheckedRow 59 :=
+  ⟨⟨7,13,0x94243666755702195938231a32110088762a914094475308687a6a0a31⟩, by decide +kernel⟩
+
+private def digitRow286 : CheckedRow 59 :=
+  ⟨⟨7,16,0x8160872161926558a53969712a03397643090507014a5464a462847213⟩, by decide +kernel⟩
+
+private def digitRow287 : CheckedRow 59 :=
+  ⟨⟨7,17,0x7165105188a374a1616a273a0402572264a95900308a859923782374a3⟩, by decide +kernel⟩
+
+private def digitRow288 : CheckedRow 59 :=
+  ⟨⟨7,18,0x67378564413a043476323352981aa19304659428201a96041572715800⟩, by decide +kernel⟩
+
+private def digitRow289 : CheckedRow 59 :=
+  ⟨⟨7,19,0x472479105393a0810576212a6a158534aa085367774026288243923914⟩, by decide +kernel⟩
+
+private def digitRow290 : CheckedRow 59 :=
+  ⟨⟨7,23,0x658449813093572130a36832053282773247421911a0284701a6a5695⟩, by decide +kernel⟩
+
+private def digitRow291 : CheckedRow 59 :=
+  ⟨⟨7,24,0x230995a97460913a74801214410582a13613676027835256a2570a8486⟩, by decide +kernel⟩
+
+private def digitRow292 : CheckedRow 59 :=
+  ⟨⟨7,26,0x251a2a0723060769004901373864a4653421a338955612465790235a85⟩, by decide +kernel⟩
+
+private def digitRow293 : CheckedRow 59 :=
+  ⟨⟨7,27,0x83015121277479680322095442801aaa76836a31839480955426251603⟩, by decide +kernel⟩
+
+private def digitRow294 : CheckedRow 59 :=
+  ⟨⟨7,29,0x57385a145810a347220265889799334321051175946aa6196684220770⟩, by decide +kernel⟩
+
+private def digitRow295 : CheckedRow 59 :=
+  ⟨⟨7,31,0x13421465944201471680571a9998a65867847200198220a5307aa30633⟩, by decide +kernel⟩
+
+private def digitRow296 : CheckedRow 59 :=
+  ⟨⟨7,32,0x2141a0775076693594374072a0368285913a0152840a2691488752334a⟩, by decide +kernel⟩
+
+private def digitRow297 : CheckedRow 59 :=
+  ⟨⟨7,34,0xa9654998a2a101a058a63127646475303004a193788526941328422758⟩, by decide +kernel⟩
+
+private def digitRow298 : CheckedRow 59 :=
+  ⟨⟨7,36,0x1129834963671958185a287064a295351a162a507674433084a0170320⟩, by decide +kernel⟩
+
+private def digitRow299 : CheckedRow 59 :=
+  ⟨⟨7,37,0x3128436004402a796092581a061a795a279146032897a5258587618033⟩, by decide +kernel⟩
+
+private def digitRow300 : CheckedRow 59 :=
+  ⟨⟨7,38,0xa217930739a1331208089a76a751625059421364884486960315002544⟩, by decide +kernel⟩
+
+private def digitRow301 : CheckedRow 59 :=
+  ⟨⟨7,39,0x9925a1a932a66240934363706503012837a4158638801511647a249207⟩, by decide +kernel⟩
+
+private def digitRow302 : CheckedRow 59 :=
+  ⟨⟨7,40,0x996301090a184626477135063302752a228a418441856418a091257673⟩, by decide +kernel⟩
+
+private def digitRow303 : CheckedRow 59 :=
+  ⟨⟨7,41,0x40365454a605a263aa05285398321919433132688a0477291715900712⟩, by decide +kernel⟩
+
+private def digitRow304 : CheckedRow 59 :=
+  ⟨⟨7,43,0x2405220293a06471a31a1531388666a9a5701748542957052410668739⟩, by decide +kernel⟩
+
+private def digitRow305 : CheckedRow 59 :=
+  ⟨⟨7,44,0x87240046521681a81399a2340535527720020464751a16a988596a7336⟩, by decide +kernel⟩
+
+private def digitRow306 : CheckedRow 59 :=
+  ⟨⟨7,45,0x787338029a61130397690860055062101459a324714a631436a2a25785⟩, by decide +kernel⟩
+
+private def digitRow307 : CheckedRow 59 :=
+  ⟨⟨7,47,0x20444532945a94597131538a723467039206557a012066188674482132⟩, by decide +kernel⟩
+
+private def digitRow308 : CheckedRow 59 :=
+  ⟨⟨7,48,0x8033006a125286aa3429142473601770559534646711992018896a3a75⟩, by decide +kernel⟩
+
+private def digitRow309 : CheckedRow 59 :=
+  ⟨⟨7,50,0x388152a451316521406682a9654630039a195759803170240784973721⟩, by decide +kernel⟩
+
+private def digitRow310 : CheckedRow 59 :=
+  ⟨⟨7,53,0x94628a112439321819108541686249357740a12502433077756650a33a⟩, by decide +kernel⟩
+
+private def digitRow311 : CheckedRow 59 :=
+  ⟨⟨7,54,0x1a45a596a2832a0828a698137707640132479812104332905369505867⟩, by decide +kernel⟩
+
+private def digitRow312 : CheckedRow 59 :=
+  ⟨⟨7,55,0x213a08497a12136246a2360450518a65550396397192817748372a8010⟩, by decide +kernel⟩
+
+private def digitRow313 : CheckedRow 59 :=
+  ⟨⟨7,56,0x1476296a08239018135720259a45a74270a064a9873851351303026647⟩, by decide +kernel⟩
+
+private def digitRow314 : CheckedRow 59 :=
+  ⟨⟨7,57,0x329a501743280729731015467364a5210a02942855741894a206a93689⟩, by decide +kernel⟩
+
+private def digitRow315 : CheckedRow 59 :=
+  ⟨⟨8,9,0x13634071a4a861a37189972506aa419977735286490102305530252469⟩, by decide +kernel⟩
+
+private def digitRow316 : CheckedRow 59 :=
+  ⟨⟨8,11,0x271974213aa04535496891a7a4593696506002143383172a0685487602⟩, by decide +kernel⟩
+
+private def digitRow317 : CheckedRow 59 :=
+  ⟨⟨8,13,0x83564236168a198a2204034315725514009047771a908383567a156042⟩, by decide +kernel⟩
+
+private def digitRow318 : CheckedRow 59 :=
+  ⟨⟨8,14,0x38859204670143a414639996766a23a46a420835019557771280131702⟩, by decide +kernel⟩
+
+private def digitRow319 : CheckedRow 59 :=
+  ⟨⟨8,19,0x1916035a9167214790a4603374250159a908252607324887403252a186⟩, by decide +kernel⟩
+
+private def digitRow320 : CheckedRow 59 :=
+  ⟨⟨8,22,0x174a8a560a12721852703303961926370300586a14142a44a696688952⟩, by decide +kernel⟩
+
+private def digitRow321 : CheckedRow 59 :=
+  ⟨⟨8,23,0xa512a27699234a426187a493031450525086878918424a56061710339⟩, by decide +kernel⟩
+
+private def digitRow322 : CheckedRow 59 :=
+  ⟨⟨8,25,0x82a73202654434552599770165800a0a35891678a3036194292916148a⟩, by decide +kernel⟩
+
+private def digitRow323 : CheckedRow 59 :=
+  ⟨⟨8,26,0x30603726a14234540747468484157a2051916a9225857616a2018a9083⟩, by decide +kernel⟩
+
+private def digitRow324 : CheckedRow 59 :=
+  ⟨⟨8,27,0x6684845a971919028717300103121565245133707642a3957248928aa6⟩, by decide +kernel⟩
+
+private def digitRow325 : CheckedRow 59 :=
+  ⟨⟨8,28,0x6710227450970466295a11845833329336584a709852a48411372115a⟩, by decide +kernel⟩
+
+private def digitRow326 : CheckedRow 59 :=
+  ⟨⟨8,29,0x43a6808104637a753918480a389945075231676167215429a204106220⟩, by decide +kernel⟩
+
+private def digitRow327 : CheckedRow 59 :=
+  ⟨⟨8,31,0x248076746014933144579a236851a52266a90203119a7853008459a221⟩, by decide +kernel⟩
+
+private def digitRow328 : CheckedRow 59 :=
+  ⟨⟨8,33,0x8a2564588992a5070571733334604512885281091110462763a9247726⟩, by decide +kernel⟩
+
+private def digitRow329 : CheckedRow 59 :=
+  ⟨⟨8,34,0x7264312a9485181a894650201917079431070034523aa267962a385765⟩, by decide +kernel⟩
+
+private def digitRow330 : CheckedRow 59 :=
+  ⟨⟨8,35,0x22557588121a873a39a544941406193600827a24257110485304663826⟩, by decide +kernel⟩
+
+private def digitRow331 : CheckedRow 59 :=
+  ⟨⟨8,36,0x816701506961653922a41290518860aa044817539742833004572a7286⟩, by decide +kernel⟩
+
+private def digitRow332 : CheckedRow 59 :=
+  ⟨⟨8,38,0x7561904a73598291972866a447503a42213328486a8151900102348769⟩, by decide +kernel⟩
+
+private def digitRow333 : CheckedRow 59 :=
+  ⟨⟨8,39,0x87682888143976713900442992a6721a63073060741425535358921061⟩, by decide +kernel⟩
+
+private def digitRow334 : CheckedRow 59 :=
+  ⟨⟨8,41,0xa0424034615909403714170a727661a188782046856572538125a50939⟩, by decide +kernel⟩
+
+private def digitRow335 : CheckedRow 59 :=
+  ⟨⟨8,43,0x75310702a666523180343a855251500a964149721910966228a4564379⟩, by decide +kernel⟩
+
+private def digitRow336 : CheckedRow 59 :=
+  ⟨⟨8,44,0x210161787026464a067495281084688533137494805996135aa12a9273⟩, by decide +kernel⟩
+
+private def digitRow337 : CheckedRow 59 :=
+  ⟨⟨8,45,0x5092610242525343779aa9597671923053832a57186483086041164aa9⟩, by decide +kernel⟩
+
+private def digitRow338 : CheckedRow 59 :=
+  ⟨⟨8,46,0x7a554069a04a8146787628900119623308130541522913497492268735⟩, by decide +kernel⟩
+
+private def digitRow339 : CheckedRow 59 :=
+  ⟨⟨8,47,0x1743a1390226239755706233821583a86909676014146945a185274a20⟩, by decide +kernel⟩
+
+private def digitRow340 : CheckedRow 59 :=
+  ⟨⟨8,49,0x8365a2528588706351629133aa7261213150197704493649a404053a87⟩, by decide +kernel⟩
+
+private def digitRow341 : CheckedRow 59 :=
+  ⟨⟨8,52,0x721861426439362240385412a507a1599698775789a0184501300a3a04⟩, by decide +kernel⟩
+
+private def digitRow342 : CheckedRow 59 :=
+  ⟨⟨8,53,0x3756a227701638128075446a37839444630642519a11920565407a1570⟩, by decide +kernel⟩
+
+private def digitRow343 : CheckedRow 59 :=
+  ⟨⟨8,54,0x52747a612441353a23689324465a902998258a05017863118600076102⟩, by decide +kernel⟩
+
+private def digitRow344 : CheckedRow 59 :=
+  ⟨⟨8,55,0x23251a84123807173960869426a120164a9539a4536152470177855039⟩, by decide +kernel⟩
+
+private def digitRow345 : CheckedRow 59 :=
+  ⟨⟨8,57,0x358176342911342057a6a2a5783a5a0319619624202740887956080941⟩, by decide +kernel⟩
+
+private def digitRow346 : CheckedRow 59 :=
+  ⟨⟨9,11,0x823612325135a2953076a59a402a681030367745802479145741969081⟩, by decide +kernel⟩
+
+private def digitRow347 : CheckedRow 59 :=
+  ⟨⟨9,14,0x371050822375664396262415234077a41105417913435a869508820a39⟩, by decide +kernel⟩
+
+private def digitRow348 : CheckedRow 59 :=
+  ⟨⟨9,16,0x765068010014292aa720aa82322a395a39675774311124408515384646⟩, by decide +kernel⟩
+
+private def digitRow349 : CheckedRow 59 :=
+  ⟨⟨9,19,0x8a66940897751730083593220793121aa96514851722042451378a460a⟩, by decide +kernel⟩
+
+private def digitRow350 : CheckedRow 59 :=
+  ⟨⟨9,21,0xa2105983234048190872a25384167513782089a6107625004673949654⟩, by decide +kernel⟩
+
+private def digitRow351 : CheckedRow 59 :=
+  ⟨⟨9,22,0x821542011a857a5309a30527a03994766885902714a438201386617172⟩, by decide +kernel⟩
+
+private def digitRow352 : CheckedRow 59 :=
+  ⟨⟨9,23,0x31485259a802a76928386600369679535a12710168445157a730529496⟩, by decide +kernel⟩
+
+private def digitRow353 : CheckedRow 59 :=
+  ⟨⟨9,24,0x3257278605408439622a09216181a716141a5577623480583503a934a8⟩, by decide +kernel⟩
+
+private def digitRow354 : CheckedRow 59 :=
+  ⟨⟨9,25,0x30724a35689095131a27040a826076190572736955183a234741a99481⟩, by decide +kernel⟩
+
+private def digitRow355 : CheckedRow 59 :=
+  ⟨⟨9,26,0x60393a68422312444a9511783169307a07a40528117756895a55278060⟩, by decide +kernel⟩
+
+private def digitRow356 : CheckedRow 59 :=
+  ⟨⟨9,28,0x1034078092073687248485559623073a61964345901a247619511a33a2⟩, by decide +kernel⟩
+
+private def digitRow357 : CheckedRow 59 :=
+  ⟨⟨9,29,0xa437990760072947a132255a2634396219254586788a4438561215a01⟩, by decide +kernel⟩
+
+private def digitRow358 : CheckedRow 59 :=
+  ⟨⟨9,32,0x61043249517526a7609005214a23470637147a88631102457985298a63⟩, by decide +kernel⟩
+
+private def digitRow359 : CheckedRow 59 :=
+  ⟨⟨9,33,0xa3a67916589135858374061576a974821a01803a750502332042974228⟩, by decide +kernel⟩
+
+private def digitRow360 : CheckedRow 59 :=
+  ⟨⟨9,39,0x63347231124615550670257a69a84901795703a84928a43180a7a56237⟩, by decide +kernel⟩
+
+private def digitRow361 : CheckedRow 59 :=
+  ⟨⟨9,40,0x32301554a28a74998866055378013600712013aa932626785614648497⟩, by decide +kernel⟩
+
+private def digitRow362 : CheckedRow 59 :=
+  ⟨⟨9,41,0x3530583aa094978241672873736520911526670a402308a1214a7a9405⟩, by decide +kernel⟩
+
+private def digitRow363 : CheckedRow 59 :=
+  ⟨⟨9,42,0x62113a8153274659899a247357a293400371a849421660827505086031⟩, by decide +kernel⟩
+
+private def digitRow364 : CheckedRow 59 :=
+  ⟨⟨9,43,0x124072024724053337a05487657591a8430660913135110829a9638826⟩, by decide +kernel⟩
+
+private def digitRow365 : CheckedRow 59 :=
+  ⟨⟨9,44,0xa15973a8497a281887104366526479961225094803a31495a247103208⟩, by decide +kernel⟩
+
+private def digitRow366 : CheckedRow 59 :=
+  ⟨⟨9,47,0x8876536635504332940208751a641409a28a11229794413162103a7570⟩, by decide +kernel⟩
+
+private def digitRow367 : CheckedRow 59 :=
+  ⟨⟨9,48,0x79762a5971a963a84844211824823390aa473006605007117a43518656⟩, by decide +kernel⟩
+
+private def digitRow368 : CheckedRow 59 :=
+  ⟨⟨9,51,0x98223a552459753221712889704301aa1347756940896a600468213054⟩, by decide +kernel⟩
+
+private def digitRow369 : CheckedRow 59 :=
+  ⟨⟨9,52,0xa82465102753026004146088107548952549395862747129a310a16a3a⟩, by decide +kernel⟩
+
+private def digitRow370 : CheckedRow 59 :=
+  ⟨⟨9,53,0x99863887605a80531720a559488216011433736740a621522a79174a43⟩, by decide +kernel⟩
+
+private def digitRow371 : CheckedRow 59 :=
+  ⟨⟨9,55,0x49a31536985777075a73624814109240a5361341282619862a02897540⟩, by decide +kernel⟩
+
+private def digitRow372 : CheckedRow 59 :=
+  ⟨⟨9,56,0x35826741933188397641520620179842079467430491029125a5a3a038⟩, by decide +kernel⟩
+
+private def digitRow373 : CheckedRow 59 :=
+  ⟨⟨9,57,0x25a81265098007176a441328a29a701584319509744233716467284309⟩, by decide +kernel⟩
+
+private def digitRow374 : CheckedRow 59 :=
+  ⟨⟨11,13,0x4144221587663a58946206936a39761305317105889073227960851845⟩, by decide +kernel⟩
+
+private def digitRow375 : CheckedRow 59 :=
+  ⟨⟨11,16,0x2aa39306394001445525a64381575180546970126376a19703828422a9⟩, by decide +kernel⟩
+
+private def digitRow376 : CheckedRow 59 :=
+  ⟨⟨11,19,0x4143016105a15364595082387aaa483a9952a68750022846737421198⟩, by decide +kernel⟩
+
+private def digitRow377 : CheckedRow 59 :=
+  ⟨⟨11,21,0x24302317a830316a888699724667160a0644545900213285142a279915⟩, by decide +kernel⟩
+
+private def digitRow378 : CheckedRow 59 :=
+  ⟨⟨11,23,0x945516249269947a80a44533304915839622154600170686a27233a017⟩, by decide +kernel⟩
+
+private def digitRow379 : CheckedRow 59 :=
+  ⟨⟨11,24,0x62116050121a414250791972863a3387707691939aa844632472284550⟩, by decide +kernel⟩
+
+private def digitRow380 : CheckedRow 59 :=
+  ⟨⟨11,25,0x6758193001aa752a158074862624039098696413470a31338447512538⟩, by decide +kernel⟩
+
+private def digitRow381 : CheckedRow 59 :=
+  ⟨⟨11,26,0x30667411268309094897851530a9a0a2524a8431557471286a25903142⟩, by decide +kernel⟩
+
+private def digitRow382 : CheckedRow 59 :=
+  ⟨⟨11,27,0x76431a1066002194595352985718aa117404009265382022642343716a⟩, by decide +kernel⟩
+
+private def digitRow383 : CheckedRow 59 :=
+  ⟨⟨11,28,0x97631a032289704653044135a468570a98265404361913a10872583129⟩, by decide +kernel⟩
+
+private def digitRow384 : CheckedRow 59 :=
+  ⟨⟨11,31,0x64087956302a98393384689352047511a1523102421781a207810069aa⟩, by decide +kernel⟩
+
+private def digitRow385 : CheckedRow 59 :=
+  ⟨⟨11,32,0x91a96220879695871151854a232109743436087673a524367129403508⟩, by decide +kernel⟩
+
+private def digitRow386 : CheckedRow 59 :=
+  ⟨⟨11,36,0x105891540a33787503434457083a7948921962a7617628aa3260191260⟩, by decide +kernel⟩
+
+private def digitRow387 : CheckedRow 59 :=
+  ⟨⟨11,38,0x820a8a916504946a758162902558327414683155013700a73920721746⟩, by decide +kernel⟩
+
+private def digitRow388 : CheckedRow 59 :=
+  ⟨⟨11,39,0x6451a07903aa389165585400398411913870321682272a443947915267⟩, by decide +kernel⟩
+
+private def digitRow389 : CheckedRow 59 :=
+  ⟨⟨11,41,0x55a94673469556111123242aa10399728202380465a047703048258671⟩, by decide +kernel⟩
+
+private def digitRow390 : CheckedRow 59 :=
+  ⟨⟨11,42,0x549544813043474002075289a8a31261a857109067610238662938a715⟩, by decide +kernel⟩
+
+private def digitRow391 : CheckedRow 59 :=
+  ⟨⟨11,45,0x18348a552a02197a06031062273964724905908141783a058695376162⟩, by decide +kernel⟩
+
+private def digitRow392 : CheckedRow 59 :=
+  ⟨⟨11,49,0x5186514a2403a3a0949891135622846010737812263526a97747568304⟩, by decide +kernel⟩
+
+private def digitRow393 : CheckedRow 59 :=
+  ⟨⟨11,50,0x483940a509862740647117558296143061a819712492303230a2556aa6⟩, by decide +kernel⟩
+
+private def digitRow394 : CheckedRow 59 :=
+  ⟨⟨11,52,0x36407a8a1234792a016425687557804579539a1a109086824594391036⟩, by decide +kernel⟩
+
+private def digitRow395 : CheckedRow 59 :=
+  ⟨⟨11,54,0x20007138079a554549112a4656856732181a40539a8978463273094623⟩, by decide +kernel⟩
+
+private def digitRow396 : CheckedRow 59 :=
+  ⟨⟨11,56,0x25871a34951439393100a917646100412a626787803205571a82564045⟩, by decide +kernel⟩
+
+private def digitRow397 : CheckedRow 59 :=
+  ⟨⟨11,57,0x94272a195809576598425664133910930421103a2710034658a182745a⟩, by decide +kernel⟩
+
+private def digitRow398 : CheckedRow 59 :=
+  ⟨⟨13,14,0x841733019837a5514938926444302960aa75906802740151527a288351⟩, by decide +kernel⟩
+
+private def digitRow399 : CheckedRow 59 :=
+  ⟨⟨13,16,0x84a62984a4577573568540a36169936a5923171858a110070022330241⟩, by decide +kernel⟩
+
+private def digitRow400 : CheckedRow 59 :=
+  ⟨⟨13,21,0x1173227970841742a5009629050413a7aa6a2015758644483318593986⟩, by decide +kernel⟩
+
+private def digitRow401 : CheckedRow 59 :=
+  ⟨⟨13,22,0x79124463890940283a603156a09153610573a7729582533724125578a6⟩, by decide +kernel⟩
+
+private def digitRow402 : CheckedRow 59 :=
+  ⟨⟨13,23,0x8779628354195596222a04a6a268162013400a377748358303015a4119⟩, by decide +kernel⟩
+
+private def digitRow403 : CheckedRow 59 :=
+  ⟨⟨13,27,0x706794401941546a4a594021722387636675980055a7092a23368311a8⟩, by decide +kernel⟩
+
+private def digitRow404 : CheckedRow 59 :=
+  ⟨⟨13,29,0xa085476985623207414493393191280a75086a324550617042a9318876⟩, by decide +kernel⟩
+
+private def digitRow405 : CheckedRow 59 :=
+  ⟨⟨13,31,0x348249311a538206461913757409253752a0154866670a2920417320a5⟩, by decide +kernel⟩
+
+private def digitRow406 : CheckedRow 59 :=
+  ⟨⟨13,33,0x2956573588808977502360044162a5994701263023a921a1167734a862⟩, by decide +kernel⟩
+
+private def digitRow407 : CheckedRow 59 :=
+  ⟨⟨13,34,0x11313292292753261a8680a44353a6507704909041a249356678701754⟩, by decide +kernel⟩
+
+private def digitRow408 : CheckedRow 59 :=
+  ⟨⟨13,35,0x2141740490973853a5a0869117560a44a11386670a8629828972923530⟩, by decide +kernel⟩
+
+private def digitRow409 : CheckedRow 59 :=
+  ⟨⟨13,40,0x107432012845798a35540a0967820242567135364103a264a619873581⟩, by decide +kernel⟩
+
+private def digitRow410 : CheckedRow 59 :=
+  ⟨⟨13,41,0x3780a76823a12348041609122313306152a9105586409a854a74992767⟩, by decide +kernel⟩
+
+private def digitRow411 : CheckedRow 59 :=
+  ⟨⟨13,42,0x81047a5423542a513803840104165227931970961013aa267865489527⟩, by decide +kernel⟩
+
+private def digitRow412 : CheckedRow 59 :=
+  ⟨⟨13,47,0x21519860841025322936675704739024753a381410a2135471a04a6886⟩, by decide +kernel⟩
+
+private def digitRow413 : CheckedRow 59 :=
+  ⟨⟨13,48,0x142783812390570a22607a3a9756499aa5605614144106843188926003⟩, by decide +kernel⟩
+
+private def digitRow414 : CheckedRow 59 :=
+  ⟨⟨13,49,0x697463535368124103a869a63744109288a92aa5645274121054007093⟩, by decide +kernel⟩
+
+private def digitRow415 : CheckedRow 59 :=
+  ⟨⟨13,50,0x123aa350075a97765a2952109062491644498388633218501037802346⟩, by decide +kernel⟩
+
+private def digitRow416 : CheckedRow 59 :=
+  ⟨⟨13,53,0x89801033a2949aa43a0481634155179371172052625860653747862971⟩, by decide +kernel⟩
+
+private def digitRow417 : CheckedRow 59 :=
+  ⟨⟨13,54,0x42360195243397401152a0567aa7049679086576958379324a61102984⟩, by decide +kernel⟩
+
+private def digitRow418 : CheckedRow 59 :=
+  ⟨⟨13,55,0x5a0702941529a2a5780a30890377124619364156958a27436668915174⟩, by decide +kernel⟩
+
+private def digitRow419 : CheckedRow 59 :=
+  ⟨⟨13,56,0x5485a97521219a34650361822747623809170901414098a53526887367⟩, by decide +kernel⟩
+
+private def digitRow420 : CheckedRow 59 :=
+  ⟨⟨13,57,0x37719042943593aa8140a16626a0188294503081275a34691508243772⟩, by decide +kernel⟩
+
+private def digitRow421 : CheckedRow 59 :=
+  ⟨⟨14,16,0x880592474117180547623195373498a1a59560a662a123326002a94324⟩, by decide +kernel⟩
+
+private def digitRow422 : CheckedRow 59 :=
+  ⟨⟨14,18,0x513285730954a29a2a0605416489560823a6128046777417051a548339⟩, by decide +kernel⟩
+
+private def digitRow423 : CheckedRow 59 :=
+  ⟨⟨14,19,0x7715801594a1462456908763313aa20769567524682716430085a03972⟩, by decide +kernel⟩
+
+private def digitRow424 : CheckedRow 59 :=
+  ⟨⟨14,21,0x889166296870744a033399455179297342615030068847225aa13751a⟩, by decide +kernel⟩
+
+private def digitRow425 : CheckedRow 59 :=
+  ⟨⟨14,23,0x1847172015655aa894a6564028233216929419430a91608037a3740773⟩, by decide +kernel⟩
+
+private def digitRow426 : CheckedRow 59 :=
+  ⟨⟨14,24,0x4759a470171365512a23a73750146698067622a2490130418890233506⟩, by decide +kernel⟩
+
+private def digitRow427 : CheckedRow 59 :=
+  ⟨⟨14,26,0xa72743a54471995580585a9862036121748606202a613533105324069a⟩, by decide +kernel⟩
+
+private def digitRow428 : CheckedRow 59 :=
+  ⟨⟨14,27,0x17198a63255a6150a2524897007004a289307986934385166a17431248⟩, by decide +kernel⟩
+
+private def digitRow429 : CheckedRow 59 :=
+  ⟨⟨14,29,0x5721790a463024915538885a451aa0643890a276393592231761547048⟩, by decide +kernel⟩
+
+private def digitRow430 : CheckedRow 59 :=
+  ⟨⟨14,31,0x712078490a496061651580564319354a836093727321534245a0801271⟩, by decide +kernel⟩
+
+private def digitRow431 : CheckedRow 59 :=
+  ⟨⟨14,32,0x132044167a31462953134176228888235a9006760357803a7054919a5⟩, by decide +kernel⟩
+
+private def digitRow432 : CheckedRow 59 :=
+  ⟨⟨14,34,0x64630a4130213563235047390197880258109586aa1249265a93272417⟩, by decide +kernel⟩
+
+private def digitRow433 : CheckedRow 59 :=
+  ⟨⟨14,35,0x25246a456a903664598893a124332380755075851261497900a1874027⟩, by decide +kernel⟩
+
+private def digitRow434 : CheckedRow 59 :=
+  ⟨⟨14,40,0x418282a08575995433172a3834706594730382642301509a116215a661⟩, by decide +kernel⟩
+
+private def digitRow435 : CheckedRow 59 :=
+  ⟨⟨14,41,0x334439a11447168230858a637a07a0769668178204511329241250519⟩, by decide +kernel⟩
+
+private def digitRow436 : CheckedRow 59 :=
+  ⟨⟨14,47,0xa0285964823715519514814821307779a0406a7636235a0903a1941226⟩, by decide +kernel⟩
+
+private def digitRow437 : CheckedRow 59 :=
+  ⟨⟨14,48,0x2a38079a13161890035042244513798a9627465394917152660857788a⟩, by decide +kernel⟩
+
+private def digitRow438 : CheckedRow 59 :=
+  ⟨⟨14,49,0x5a02704136351983623072858643157a3877818a09a245460291094294⟩, by decide +kernel⟩
+
+private def digitRow439 : CheckedRow 59 :=
+  ⟨⟨14,52,0x366a307826a1349a141a102a3642427609084a5538598120219777a550⟩, by decide +kernel⟩
+
+private def digitRow440 : CheckedRow 59 :=
+  ⟨⟨14,55,0x355737226571aaa27915954033807a199521448418a026846604706038⟩, by decide +kernel⟩
+
+private def digitRow441 : CheckedRow 59 :=
+  ⟨⟨14,57,0x90457a824645a7398a01375142699212a358862a754639001830172004⟩, by decide +kernel⟩
+
+private def digitRow442 : CheckedRow 59 :=
+  ⟨⟨16,19,0x521735326396a5a00a8307990a581876263361784492408997114165a2⟩, by decide +kernel⟩
+
+private def digitRow443 : CheckedRow 59 :=
+  ⟨⟨16,22,0x3536618549a608a44193040533aa2a2210098151625949676882777973⟩, by decide +kernel⟩
+
+private def digitRow444 : CheckedRow 59 :=
+  ⟨⟨16,23,0x44215693076a81470010322a99328245876317a708906581a342569543⟩, by decide +kernel⟩
+
+private def digitRow445 : CheckedRow 59 :=
+  ⟨⟨16,24,0x485010541972a070823774946121320a75351395129686a43413a68096⟩, by decide +kernel⟩
+
+private def digitRow446 : CheckedRow 59 :=
+  ⟨⟨16,27,0xa970a4a73196081662634522864333125409511175080a90a929456878⟩, by decide +kernel⟩
+
+private def digitRow447 : CheckedRow 59 :=
+  ⟨⟨16,29,0x5360449203763a59142508a482915028796590aa173104386387652701⟩, by decide +kernel⟩
+
+private def digitRow448 : CheckedRow 59 :=
+  ⟨⟨16,34,0x5a8706a69665227282163238145a0830570a877114a0419a9539714933⟩, by decide +kernel⟩
+
+private def digitRow449 : CheckedRow 59 :=
+  ⟨⟨16,35,0x544014503218a642302168168aa475719686277935364520913037089⟩, by decide +kernel⟩
+
+private def digitRow450 : CheckedRow 59 :=
+  ⟨⟨16,40,0x320717951a71085236740824616a3633a2047045a78945840691419586⟩, by decide +kernel⟩
+
+private def digitRow451 : CheckedRow 59 :=
+  ⟨⟨16,41,0x677471328056128162373a42a410a002616975241095659942838a0a85⟩, by decide +kernel⟩
+
+private def digitRow452 : CheckedRow 59 :=
+  ⟨⟨16,44,0x9277759634aa43a26141613a34059163083081420775278682950210a3⟩, by decide +kernel⟩
+
+private def digitRow453 : CheckedRow 59 :=
+  ⟨⟨16,45,0x8700068963385316290474a63a427a972a18a603126955a97358142112⟩, by decide +kernel⟩
+
+private def digitRow454 : CheckedRow 59 :=
+  ⟨⟨16,49,0x3241081940283743230365421188190a01745a6692892564725a67550a⟩, by decide +kernel⟩
+
+private def digitRow455 : CheckedRow 59 :=
+  ⟨⟨16,51,0x50478289258584a2076607964a8012031a3274137a9413843546a29113⟩, by decide +kernel⟩
+
+private def digitRow456 : CheckedRow 59 :=
+  ⟨⟨16,52,0x2780324528043563773110655421a9974964a71815968806a7236a002a⟩, by decide +kernel⟩
+
+private def digitRow457 : CheckedRow 59 :=
+  ⟨⟨16,54,0x5a306010632a1687803487a731485648922913922487504695139150a9⟩, by decide +kernel⟩
+
+private def digitRow458 : CheckedRow 59 :=
+  ⟨⟨16,55,0x26171423200a69635340aa030877122749400813497256118359855a96⟩, by decide +kernel⟩
+
+private def digitRow459 : CheckedRow 59 :=
+  ⟨⟨16,56,0x713112686428105914622090a3445893a47354773602a630100a958583⟩, by decide +kernel⟩
+
+private def digitRow460 : CheckedRow 59 :=
+  ⟨⟨16,57,0x51045a362187a603708a991307085a4699922641479167a68503156232⟩, by decide +kernel⟩
+
+private def digitRow461 : CheckedRow 59 :=
+  ⟨⟨18,19,0x393498a213a04523821277270168a310040586399541765280669865a4⟩, by decide +kernel⟩
+
+private def digitRow462 : CheckedRow 59 :=
+  ⟨⟨18,22,0xa4524a7523538431052a031066823629634086119712706423a8100597⟩, by decide +kernel⟩
+
+private def digitRow463 : CheckedRow 59 :=
+  ⟨⟨18,23,0x20a1153a5924718083365318000a242506a44913776142267671394508⟩, by decide +kernel⟩
+
+private def digitRow464 : CheckedRow 59 :=
+  ⟨⟨18,24,0x3541a720934849000712179462534321a226063685a93a578061615782⟩, by decide +kernel⟩
+
+private def digitRow465 : CheckedRow 59 :=
+  ⟨⟨18,25,0x5111326956359a281594190932018468320804647a06a8502774732734⟩, by decide +kernel⟩
+
+private def digitRow466 : CheckedRow 59 :=
+  ⟨⟨18,27,0x5488771613a71253204486370a1939967951a36082154625462a00913a⟩, by decide +kernel⟩
+
+private def digitRow467 : CheckedRow 59 :=
+  ⟨⟨18,28,0x6988a03a56117946263739487001297054a41049336875614522a20587⟩, by decide +kernel⟩
+
+private def digitRow468 : CheckedRow 59 :=
+  ⟨⟨18,32,0x112067125085069957274a70419113280502414a358aa7796284396343⟩, by decide +kernel⟩
+
+private def digitRow469 : CheckedRow 59 :=
+  ⟨⟨18,33,0x142078920961185630773660894614527a4331955a95a20a79882a3012⟩, by decide +kernel⟩
+
+private def digitRow470 : CheckedRow 59 :=
+  ⟨⟨18,42,0x64711140585690a7a43233620792620439604a3550834200113a895211⟩, by decide +kernel⟩
+
+private def digitRow471 : CheckedRow 59 :=
+  ⟨⟨18,45,0x22441423805a5316018657a165485012529370643068161932990a8973⟩, by decide +kernel⟩
+
+private def digitRow472 : CheckedRow 59 :=
+  ⟨⟨18,47,0x34706113220aa88a072311734435044726882939165069886157205574⟩, by decide +kernel⟩
+
+private def digitRow473 : CheckedRow 59 :=
+  ⟨⟨18,51,0x7311410a670640448904264a17a38025925aa769365729879558331132⟩, by decide +kernel⟩
+
+private def digitRow474 : CheckedRow 59 :=
+  ⟨⟨18,53,0x877852781a3219724166515245524350a926440160a3693009a7829044⟩, by decide +kernel⟩
+
+private def digitRow475 : CheckedRow 59 :=
+  ⟨⟨18,55,0x439910a68285116510a309a8442a82557699952137014842716334907⟩, by decide +kernel⟩
+
+private def digitRow476 : CheckedRow 59 :=
+  ⟨⟨18,56,0x776253670141552862039366042187a403261515098044323a0314a399⟩, by decide +kernel⟩
+
+private def digitRow477 : CheckedRow 59 :=
+  ⟨⟨19,21,0x1270a263a0283a92617166348867400345955019932a374800122a5191⟩, by decide +kernel⟩
+
+private def digitRow478 : CheckedRow 59 :=
+  ⟨⟨19,22,0x335246492860440a4a3806912272995118a41637a51877007629091535⟩, by decide +kernel⟩
+
+private def digitRow479 : CheckedRow 59 :=
+  ⟨⟨19,25,0x569743272a05a323685250703496500614111028590617874123a43a48⟩, by decide +kernel⟩
+
+private def digitRow480 : CheckedRow 59 :=
+  ⟨⟨19,29,0x6507218076a8aaa5949799393103432432110465765274078240856a51⟩, by decide +kernel⟩
+
+private def digitRow481 : CheckedRow 59 :=
+  ⟨⟨19,31,0x9129237a738952843566606a5a38472a3005781144900170203714a21a⟩, by decide +kernel⟩
+
+private def digitRow482 : CheckedRow 59 :=
+  ⟨⟨19,33,0x315295a34074183269620818a467559a0480243800a279836317557511⟩, by decide +kernel⟩
+
+private def digitRow483 : CheckedRow 59 :=
+  ⟨⟨19,35,0x4234877808919409195181103667aaa585549070834236013262322763⟩, by decide +kernel⟩
+
+private def digitRow484 : CheckedRow 59 :=
+  ⟨⟨19,41,0x485695427131226110510613949283a38a498520572876794a60035a03⟩, by decide +kernel⟩
+
+private def digitRow485 : CheckedRow 59 :=
+  ⟨⟨19,42,0x9016940a908926700416a57274158a213801547523839a635138267056⟩, by decide +kernel⟩
+
+private def digitRow486 : CheckedRow 59 :=
+  ⟨⟨19,44,0x84812841a483a50675979532a707aa156091156336004614207233298a⟩, by decide +kernel⟩
+
+private def digitRow487 : CheckedRow 59 :=
+  ⟨⟨19,45,0x6123680458502730330661383004994129672581774a4319057288a032⟩, by decide +kernel⟩
+
+private def digitRow488 : CheckedRow 59 :=
+  ⟨⟨19,52,0xa18182593157703638005164423231429492a858a70466358792081679⟩, by decide +kernel⟩
+
+private def digitRow489 : CheckedRow 59 :=
+  ⟨⟨19,56,0x4a16859267596a23817930019925630837583aa037824210a006544524⟩, by decide +kernel⟩
+
+private def digitRow490 : CheckedRow 59 :=
+  ⟨⟨21,26,0x32641592a8497906136036497a0068254713558a170641818a35302292⟩, by decide +kernel⟩
+
+private def digitRow491 : CheckedRow 59 :=
+  ⟨⟨21,27,0x2395a70072397152a30286319548533384a5811a546826171604140901⟩, by decide +kernel⟩
+
+private def digitRow492 : CheckedRow 59 :=
+  ⟨⟨21,32,0x875a8471403100123771635651096108a92aa323247669804499421835⟩, by decide +kernel⟩
+
+private def digitRow493 : CheckedRow 59 :=
+  ⟨⟨21,34,0x8a9623674184097a75082849548792451363840a31217220a6015635a9⟩, by decide +kernel⟩
+
+private def digitRow494 : CheckedRow 59 :=
+  ⟨⟨21,35,0xa27079035293a3465084359286049181225041875a496614370a18216a⟩, by decide +kernel⟩
+
+private def digitRow495 : CheckedRow 59 :=
+  ⟨⟨21,36,0x250138363a72504a1973a254677120600684539511a88610aa79224839⟩, by decide +kernel⟩
+
+private def digitRow496 : CheckedRow 59 :=
+  ⟨⟨21,39,0x790003368916369460135a2818351a2a7657347335507200542014a946⟩, by decide +kernel⟩
+
+private def digitRow497 : CheckedRow 59 :=
+  ⟨⟨21,44,0x31557497110a1951083062a325464a8a64994028613238a85722054760⟩, by decide +kernel⟩
+
+private def digitRow498 : CheckedRow 59 :=
+  ⟨⟨21,49,0x63002181237a4075741a49725690235215594a46591481a96833308a20⟩, by decide +kernel⟩
+
+private def digitRow499 : CheckedRow 59 :=
+  ⟨⟨21,51,0x23026956221198813a705062a934a135267325741649774810848a53⟩, by decide +kernel⟩
+
+private def digitRow500 : CheckedRow 59 :=
+  ⟨⟨21,52,0x85417a65602a431114007932764a3965a7288402398146020985931332⟩, by decide +kernel⟩
+
+private def digitRow501 : CheckedRow 59 :=
+  ⟨⟨21,53,0x5299a4a70a1692211448536051381668862903327504773863925405a4⟩, by decide +kernel⟩
+
+private def digitRow502 : CheckedRow 59 :=
+  ⟨⟨21,55,0xa096927256381657481048406879a9a5744232a2a56432130315010a21⟩, by decide +kernel⟩
+
+private def digitRow503 : CheckedRow 59 :=
+  ⟨⟨21,56,0x785871a133a4a18910700645769629654aa12151035934683024228658⟩, by decide +kernel⟩
+
+private def digitRow504 : CheckedRow 59 :=
+  ⟨⟨22,24,0x6484167327721613a780375946054a92a2a70355063951102a7501838a⟩, by decide +kernel⟩
+
+private def digitRow505 : CheckedRow 59 :=
+  ⟨⟨22,25,0x106552929aa6a63469471872373140a34047858a927a42310991751860⟩, by decide +kernel⟩
+
+private def digitRow506 : CheckedRow 59 :=
+  ⟨⟨22,31,0x5561a141a2944392487522703aa3361176289882a5963708016700a45⟩, by decide +kernel⟩
+
+private def digitRow507 : CheckedRow 59 :=
+  ⟨⟨22,32,0x2441886406337523361700a1098703450372a1954692a1157a59687832⟩, by decide +kernel⟩
+
+private def digitRow508 : CheckedRow 59 :=
+  ⟨⟨22,33,0x61599905611a88338a48a240902a367417184402453265670736320975⟩, by decide +kernel⟩
+
+private def digitRow509 : CheckedRow 59 :=
+  ⟨⟨22,39,0x90a806636296354305835711845014207912a54312471a48787329670a⟩, by decide +kernel⟩
+
+private def digitRow510 : CheckedRow 59 :=
+  ⟨⟨22,40,0x6661617194447201942a233185a7382780255a31079964855004098a57⟩, by decide +kernel⟩
+
+private def digitRow511 : CheckedRow 59 :=
+  ⟨⟨22,41,0x633669715a372144254a5398702418537a8902803621045450a0699171⟩, by decide +kernel⟩
+
+private def digitRow512 : CheckedRow 59 :=
+  ⟨⟨22,52,0x23939246a5a88092139081147109511a705376862633a540892482107⟩, by decide +kernel⟩
+
+private def digitRow513 : CheckedRow 59 :=
+  ⟨⟨22,54,0x69128072301822619120aa903557387724453464a513549a0778a12096⟩, by decide +kernel⟩
+
+private def digitRow514 : CheckedRow 59 :=
+  ⟨⟨22,55,0xa0589134035161213928075096452120765284874048396a36a7479a12⟩, by decide +kernel⟩
+
+private def digitRow515 : CheckedRow 59 :=
+  ⟨⟨22,56,0x2685a251760293103145270736508391101646447289aa9445828a0a36⟩, by decide +kernel⟩
+
+private def digitRow516 : CheckedRow 59 :=
+  ⟨⟨24,25,0x8979a5267461490a88565185a21343871246504023037599203379aa6⟩, by decide +kernel⟩
+
+private def digitRow517 : CheckedRow 59 :=
+  ⟨⟨24,33,0xa36aa77104150542214502879860692131229557638300143739247165⟩, by decide +kernel⟩
+
+private def digitRow518 : CheckedRow 59 :=
+  ⟨⟨24,36,0xa15579615a6219a81572031248300257327853a0604287846391346094⟩, by decide +kernel⟩
+
+private def digitRow519 : CheckedRow 59 :=
+  ⟨⟨24,40,0xa75aa0a217442a66695538606320231584811492001379774591096843⟩, by decide +kernel⟩
+
+private def digitRow520 : CheckedRow 59 :=
+  ⟨⟨24,47,0x3a046528a4018352213713954aa8766040963773532148178997465a19⟩, by decide +kernel⟩
+
+private def digitRow521 : CheckedRow 59 :=
+  ⟨⟨24,49,0x196889481712486aaa53234930aa330701735161627704552204580996⟩, by decide +kernel⟩
+
+private def digitRow522 : CheckedRow 59 :=
+  ⟨⟨24,53,0x87534a121126937611054981475a264793a130635732058a499698420⟩, by decide +kernel⟩
+
+private def digitRow523 : CheckedRow 59 :=
+  ⟨⟨24,55,0x566a6271930510a2a25063219839a23874aa4121144509137074480882⟩, by decide +kernel⟩
+
+private def digitRow524 : CheckedRow 59 :=
+  ⟨⟨24,57,0x5301a676a25a86940768770881a1223035224912a18955693447490a41⟩, by decide +kernel⟩
+
+private def digitRow525 : CheckedRow 59 :=
+  ⟨⟨25,26,0x73a2199917255022564326800aa347642601469317842780517058815⟩, by decide +kernel⟩
+
+private def digitRow526 : CheckedRow 59 :=
+  ⟨⟨25,27,0x69778926a93a5a38258840612402607177155105311604024396049215⟩, by decide +kernel⟩
+
+private def digitRow527 : CheckedRow 59 :=
+  ⟨⟨25,31,0x9135498a672a400513067117483305a4136183927658282aa02a078425⟩, by decide +kernel⟩
+
+private def digitRow528 : CheckedRow 59 :=
+  ⟨⟨25,47,0x459237a1112767288490a3015240336711648955648957043589a23608⟩, by decide +kernel⟩
+
+private def digitRow529 : CheckedRow 59 :=
+  ⟨⟨25,49,0x198582828734aa1827245307646130277204a209096938a41510665747⟩, by decide +kernel⟩
+
+private def digitRow530 : CheckedRow 59 :=
+  ⟨⟨25,52,0x7543a51896551958a4846979202133144203a60280a578725161706249⟩, by decide +kernel⟩
+
+private def digitRow531 : CheckedRow 59 :=
+  ⟨⟨25,54,0x52132a70004620a0683032931898155663444063972947154aa7512126⟩, by decide +kernel⟩
+
+private def digitRow532 : CheckedRow 59 :=
+  ⟨⟨25,56,0xaa1952138a701485455078704791a23824013056a6266326542859790a⟩, by decide +kernel⟩
+
+private def digitRow533 : CheckedRow 59 :=
+  ⟨⟨27,33,0x355406159014170275615a42196229814562333a014638647690048372⟩, by decide +kernel⟩
+
+private def digitRow534 : CheckedRow 59 :=
+  ⟨⟨27,42,0x20a662325628173641550043a14400966584736328383a9877a121519⟩, by decide +kernel⟩
+
+private def digitRow535 : CheckedRow 59 :=
+  ⟨⟨27,47,0x28016776023036121a5753459a9241902751758893a694651843a048a4⟩, by decide +kernel⟩
+
+private def digitRow536 : CheckedRow 59 :=
+  ⟨⟨29,31,0x71050a071818696942511765409025937a84533a3a0a82937626714564⟩, by decide +kernel⟩
+
+private def digitRow537 : CheckedRow 59 :=
+  ⟨⟨29,33,0x1632950aa121452168005405082a4376283367899a6147435807703421⟩, by decide +kernel⟩
+
+private def digitRow538 : CheckedRow 59 :=
+  ⟨⟨29,39,0x7217940a0835622121aa56649450403a29473134816a877802a9328645⟩, by decide +kernel⟩
+
+private def digitRow539 : CheckedRow 59 :=
+  ⟨⟨29,41,0x1463a3577569204924309886a85290354057502761a320834101191861⟩, by decide +kernel⟩
+
+private def digitRow540 : CheckedRow 59 :=
+  ⟨⟨29,42,0xa667775616007a2a180954387145355932311432299880449aa0310824⟩, by decide +kernel⟩
+
+private def digitRow541 : CheckedRow 59 :=
+  ⟨⟨31,41,0xa8969191066540534304a8356915a50174722360838a24a99416172723⟩, by decide +kernel⟩
+
+private def digitRow542 : CheckedRow 59 :=
+  ⟨⟨31,44,0xa04660137135a471665a7a28944830379255742919621898503828121⟩, by decide +kernel⟩
+
+private def digitRow543 : CheckedRow 59 :=
+  ⟨⟨31,53,0x84a7a235a59109a86940433104a2228316277709452605846647151053⟩, by decide +kernel⟩
+
+private def digitRow544 : CheckedRow 59 :=
+  ⟨⟨31,54,0x5a06960a157701a340a355948226871133a359288617361a9240449267⟩, by decide +kernel⟩
+
+private def digitRow545 : CheckedRow 59 :=
+  ⟨⟨33,36,0x784a312129288002a189656a00636082373545319609715144412756a2⟩, by decide +kernel⟩
+
+private def digitRow546 : CheckedRow 59 :=
+  ⟨⟨33,55,0x79246182840970173050721340aa43885a16a066651390264291533728⟩, by decide +kernel⟩
+
+private def digitRow547 : CheckedRow 59 :=
+  ⟨⟨36,47,0x8a26003a0627109719228925a5715139a5730403478463431456809561⟩, by decide +kernel⟩
+
+private def digitRow548 : CheckedRow 59 :=
+  ⟨⟨36,53,0x5833764116251992818a987660400237204277128153145003a7a59404⟩, by decide +kernel⟩
+
+private def digitRow549 : CheckedRow 59 :=
+  ⟨⟨36,56,0x1008247696a06386109213758a85759200227038481264353971a69541⟩, by decide +kernel⟩
+
+private def digitRow550 : CheckedRow 59 :=
+  ⟨⟨42,52,0x105310046764628a482530691811720a6532758535103962a349987247⟩, by decide +kernel⟩
+
+private def rows : Array (CheckedRow 59) := #[
+  digitRow0, digitRow1, digitRow2, digitRow3, digitRow4, digitRow5, digitRow6, digitRow7,
+  digitRow8, digitRow9, digitRow10, digitRow11, digitRow12, digitRow13, digitRow14, digitRow15,
+  digitRow16, digitRow17, digitRow18, digitRow19, digitRow20, digitRow21, digitRow22, digitRow23,
+  digitRow24, digitRow25, digitRow26, digitRow27, digitRow28, digitRow29, digitRow30, digitRow31,
+  digitRow32, digitRow33, digitRow34, digitRow35, digitRow36, digitRow37, digitRow38, digitRow39,
+  digitRow40, digitRow41, digitRow42, digitRow43, digitRow44, digitRow45, digitRow46, digitRow47,
+  digitRow48, digitRow49, digitRow50, digitRow51, digitRow52, digitRow53, digitRow54, digitRow55,
+  digitRow56, digitRow57, digitRow58, digitRow59, digitRow60, digitRow61, digitRow62, digitRow63,
+  digitRow64, digitRow65, digitRow66, digitRow67, digitRow68, digitRow69, digitRow70, digitRow71,
+  digitRow72, digitRow73, digitRow74, digitRow75, digitRow76, digitRow77, digitRow78, digitRow79,
+  digitRow80, digitRow81, digitRow82, digitRow83, digitRow84, digitRow85, digitRow86, digitRow87,
+  digitRow88, digitRow89, digitRow90, digitRow91, digitRow92, digitRow93, digitRow94, digitRow95,
+  digitRow96, digitRow97, digitRow98, digitRow99, digitRow100, digitRow101, digitRow102, digitRow103,
+  digitRow104, digitRow105, digitRow106, digitRow107, digitRow108, digitRow109, digitRow110, digitRow111,
+  digitRow112, digitRow113, digitRow114, digitRow115, digitRow116, digitRow117, digitRow118, digitRow119,
+  digitRow120, digitRow121, digitRow122, digitRow123, digitRow124, digitRow125, digitRow126, digitRow127,
+  digitRow128, digitRow129, digitRow130, digitRow131, digitRow132, digitRow133, digitRow134, digitRow135,
+  digitRow136, digitRow137, digitRow138, digitRow139, digitRow140, digitRow141, digitRow142, digitRow143,
+  digitRow144, digitRow145, digitRow146, digitRow147, digitRow148, digitRow149, digitRow150, digitRow151,
+  digitRow152, digitRow153, digitRow154, digitRow155, digitRow156, digitRow157, digitRow158, digitRow159,
+  digitRow160, digitRow161, digitRow162, digitRow163, digitRow164, digitRow165, digitRow166, digitRow167,
+  digitRow168, digitRow169, digitRow170, digitRow171, digitRow172, digitRow173, digitRow174, digitRow175,
+  digitRow176, digitRow177, digitRow178, digitRow179, digitRow180, digitRow181, digitRow182, digitRow183,
+  digitRow184, digitRow185, digitRow186, digitRow187, digitRow188, digitRow189, digitRow190, digitRow191,
+  digitRow192, digitRow193, digitRow194, digitRow195, digitRow196, digitRow197, digitRow198, digitRow199,
+  digitRow200, digitRow201, digitRow202, digitRow203, digitRow204, digitRow205, digitRow206, digitRow207,
+  digitRow208, digitRow209, digitRow210, digitRow211, digitRow212, digitRow213, digitRow214, digitRow215,
+  digitRow216, digitRow217, digitRow218, digitRow219, digitRow220, digitRow221, digitRow222, digitRow223,
+  digitRow224, digitRow225, digitRow226, digitRow227, digitRow228, digitRow229, digitRow230, digitRow231,
+  digitRow232, digitRow233, digitRow234, digitRow235, digitRow236, digitRow237, digitRow238, digitRow239,
+  digitRow240, digitRow241, digitRow242, digitRow243, digitRow244, digitRow245, digitRow246, digitRow247,
+  digitRow248, digitRow249, digitRow250, digitRow251, digitRow252, digitRow253, digitRow254, digitRow255,
+  digitRow256, digitRow257, digitRow258, digitRow259, digitRow260, digitRow261, digitRow262, digitRow263,
+  digitRow264, digitRow265, digitRow266, digitRow267, digitRow268, digitRow269, digitRow270, digitRow271,
+  digitRow272, digitRow273, digitRow274, digitRow275, digitRow276, digitRow277, digitRow278, digitRow279,
+  digitRow280, digitRow281, digitRow282, digitRow283, digitRow284, digitRow285, digitRow286, digitRow287,
+  digitRow288, digitRow289, digitRow290, digitRow291, digitRow292, digitRow293, digitRow294, digitRow295,
+  digitRow296, digitRow297, digitRow298, digitRow299, digitRow300, digitRow301, digitRow302, digitRow303,
+  digitRow304, digitRow305, digitRow306, digitRow307, digitRow308, digitRow309, digitRow310, digitRow311,
+  digitRow312, digitRow313, digitRow314, digitRow315, digitRow316, digitRow317, digitRow318, digitRow319,
+  digitRow320, digitRow321, digitRow322, digitRow323, digitRow324, digitRow325, digitRow326, digitRow327,
+  digitRow328, digitRow329, digitRow330, digitRow331, digitRow332, digitRow333, digitRow334, digitRow335,
+  digitRow336, digitRow337, digitRow338, digitRow339, digitRow340, digitRow341, digitRow342, digitRow343,
+  digitRow344, digitRow345, digitRow346, digitRow347, digitRow348, digitRow349, digitRow350, digitRow351,
+  digitRow352, digitRow353, digitRow354, digitRow355, digitRow356, digitRow357, digitRow358, digitRow359,
+  digitRow360, digitRow361, digitRow362, digitRow363, digitRow364, digitRow365, digitRow366, digitRow367,
+  digitRow368, digitRow369, digitRow370, digitRow371, digitRow372, digitRow373, digitRow374, digitRow375,
+  digitRow376, digitRow377, digitRow378, digitRow379, digitRow380, digitRow381, digitRow382, digitRow383,
+  digitRow384, digitRow385, digitRow386, digitRow387, digitRow388, digitRow389, digitRow390, digitRow391,
+  digitRow392, digitRow393, digitRow394, digitRow395, digitRow396, digitRow397, digitRow398, digitRow399,
+  digitRow400, digitRow401, digitRow402, digitRow403, digitRow404, digitRow405, digitRow406, digitRow407,
+  digitRow408, digitRow409, digitRow410, digitRow411, digitRow412, digitRow413, digitRow414, digitRow415,
+  digitRow416, digitRow417, digitRow418, digitRow419, digitRow420, digitRow421, digitRow422, digitRow423,
+  digitRow424, digitRow425, digitRow426, digitRow427, digitRow428, digitRow429, digitRow430, digitRow431,
+  digitRow432, digitRow433, digitRow434, digitRow435, digitRow436, digitRow437, digitRow438, digitRow439,
+  digitRow440, digitRow441, digitRow442, digitRow443, digitRow444, digitRow445, digitRow446, digitRow447,
+  digitRow448, digitRow449, digitRow450, digitRow451, digitRow452, digitRow453, digitRow454, digitRow455,
+  digitRow456, digitRow457, digitRow458, digitRow459, digitRow460, digitRow461, digitRow462, digitRow463,
+  digitRow464, digitRow465, digitRow466, digitRow467, digitRow468, digitRow469, digitRow470, digitRow471,
+  digitRow472, digitRow473, digitRow474, digitRow475, digitRow476, digitRow477, digitRow478, digitRow479,
+  digitRow480, digitRow481, digitRow482, digitRow483, digitRow484, digitRow485, digitRow486, digitRow487,
+  digitRow488, digitRow489, digitRow490, digitRow491, digitRow492, digitRow493, digitRow494, digitRow495,
+  digitRow496, digitRow497, digitRow498, digitRow499, digitRow500, digitRow501, digitRow502, digitRow503,
+  digitRow504, digitRow505, digitRow506, digitRow507, digitRow508, digitRow509, digitRow510, digitRow511,
+  digitRow512, digitRow513, digitRow514, digitRow515, digitRow516, digitRow517, digitRow518, digitRow519,
+  digitRow520, digitRow521, digitRow522, digitRow523, digitRow524, digitRow525, digitRow526, digitRow527,
+  digitRow528, digitRow529, digitRow530, digitRow531, digitRow532, digitRow533, digitRow534, digitRow535,
+  digitRow536, digitRow537, digitRow538, digitRow539, digitRow540, digitRow541, digitRow542, digitRow543,
+  digitRow544, digitRow545, digitRow546, digitRow547, digitRow548, digitRow549, digitRow550]
+
+private def hints : Array ℕ := #[
+  0x0,
+  0x3706c0d41a0330640c41802f05c0b41602b0540a41402704c094120230440841001f03c0740e01b0340640c01702c0540a0130240440800f01c0340600b0140240400700c0140200300400400000,
+  0xd61a8348680ce198328640c6188308600be1782e85c0b61682c8580ae1582a8540a60e4290510a013c2704d09812c2504909011c2304508810c210410800fc1f03d0780ec1d03907007400800,
+  0x4d8000002684c89812e2584a8941262484889011e2384688c1162284488810e218428840b80ec418821022003f87e0fa1f03d8700f41e43c0770ec1d43a0730e41c43806f0dc1243686c0260e001000,
+  0x640c7000000630c518830c610c11802fc5f0bd1782ec5d0b91702dc5b0b51682cc590b11600f4578ae15a2b0558aa1522a04887314e298528a414828c510761422804f84413c2744e00e0d80e401800,
+  0x790f11e0000000ef1dc3b4760eb1d43a4740e71cc394440e41c6388708e01be3786e84d1b80fc6d8da1b2360670d71ac3546a0761a6348688c10e6340678ce19a104660cb1943240589c0da0e802000,
+  0x8d11923045c0000022c4548a1132244448810f21c4348610b214424840f620e41882904172104819022024007f8a01fc3f47e0791f61c47d0f91543e07683f1ee3d87a8f41e60246489d0920ec02800,
+  0x9d1392704dc9b0000004d48f93426627c991312603e89792e25a4b09592a1a24a42b12824e10c930a524a4906c12324425c3c07b2424808f91e15c1188e8df21c4348e11b0203cc6509e0dc0f003000,
+  0xac92b2b055cab155000000aa1082a6548a895029e260a70e129a5306594b294524a40b628e114a314528850ca10892825008807e27e4889c8591624f89e8e427844c9d8242363d0658440de0f403800,
+  0xba9742e6444b91712e00000016f2dc57c7496d2d85acb51692d04f89e8bf24a154b396621611cb296412458cb11612c057caf0812ba1884f15c16a56ca90e82b445c1693b2383d46609f0e00f804000,
+  0x8910c20e40c7f0fa1ee3240000022242c831021fa3e47b09d2344588810a20a4047e0aa1ea1248c91521e424821000f23e07a03b230450871081723fc7d8ed1e60148b91321a3d8208a00e20fc04800,
+  0xc698c1cc62caa18a1fa624c40000005a4c38bc0e4618c296c30860ca31820a059c4798130012ca797f2fc5f4be17b2f417cbc8852f04c09017717a388bb0f00543ccad13c21c3dc668a10e410005000,
+  0x760e71c63786d8d71a63406609c000000758e61c43746d0d61a433c6586d1e43bc750e51c21346c8d51a23386503a1e23b8748881c03706c0d4182334648041e03b4740e41be0fc670760e610405800,
+  0xd21a3344684d00c333e67ccf19d338000001382f866ccd19912c340a885d33065ccb13532a13cca178326198c4884324644c808b22a2a49418f18a638188c92ec3eca913d23a3b4678a20e810806000,
+  0xdc8b73705b8a61b732233cdb1b53684ec00000304228d99b225869cab1833626c0599af35c144d685a3586ac849aa352458d408e34e698969a518e094c70cd1c43fcad93e08c3e0680a30ea10c06800,
+  0x620c01782e05a0b015a2a4538a41422783600000030c5f8bb16e2cc1e8ac150298518a013a0e4640c61842f85d0b61642bc5589114a2884f89c00631c628c117a2e45a8b115c2a8398a40ec11007000,
+  0xe61cb3947249a1c838e654e309436a58ce29c4000000e19c23186d08992f382700cb86433a150df95d37c5bc401bd3786ec758943746a49b02f138694c78d42ee420ae05923c3e4608a40ee11407800,
+  0x9912c24e48c8f90d0dc4e09a12f2524943d91d1e60000013125610c9111e2380f09b93325c158921211be3289d1352604a89309715c46c0313613e4b4940d82404384f13923e3e8688a50f011808000,
+  0xc91dc3b61f4ed1bc3b26907f1c83b05b4eb9602f2758000001e2694a184c3582c8ea9d41ac160e79d33a4504e89d039e738bd09a39a0588d9a9144698548dc260450311222401c4690a60f211c08800,
+  0x411e920454cb21e81aa5d86315c3a65c8f39e6302794f2000000144a48da3c6514f117f3c2168f01213821fcef9d43b0778ee89b036734571ba14a69c8a8e02f0460ae93f2423ec698a70f412009000,
+  0x4c8961262404688a10e210418800fa1c03c0750e41bc368380000004c09512423c4608910c1704107f0f81e83b8740e21b8360021362684b8941222384588810a0ec4087e0f61e43b0730e012409800,
+  0xf01f73ec61cfa9f43e6544f91c33423a0f39f1316184e28533e0000001ef3dc7b4831ec364178991e73d67a85f1d73a05c01606c3ba5e8930eb1566a0c80e92f23d0af1100f03f06a0910f61280a000,
+  0xe3a03404804e32001dc67cf99cc2ae578f90671ee764ff9fe3fa6380000015a754fe1fb3f4180620d310e77cfc9f83ac0c8b806e3bc738951bb15e458c88ee0be3e0af94012e3f46a8a80f812c0a800,
+  0xe78d22da74c8a1d93aa288ee1a513411cbc9d12407202c0dc3b46b08d800000738531d73a4188d21d434c76ca19cd022758e80713b073c981bc1646a4c90f12f41e4b01412443f86b0a90fa1300b000,
+  0x1061fb4164cd050e54064a1048544105a0f62022fe5c4d7a072cc6cc58a06000001029ec384190c69813624110201f39a7e0eb8743a87409a9bd16c6a84203a2f6400b08892462806b8aa0fc1340b800,
+  0x9221435684cf52123bc13d089634205bcfa9db3081a0561472fa6e0a09ff41a0000010041e198ba87a41c8340ca042867e45f0773be7449d080174424c48ca2f8410b11421b03fc670ab0fe1380c000,
+  0xb11843a28490704e3fe5f0fa8774265d4559b8312840fca1441e3fca38ba422810000002841a09d1de41a061069043b677cf507a0fe5046516f17c6ac330ce2fa424b19432484006c0ac10013c0c800,
+  0xdf9982a015d0899b15068c5a1ba42e470f7907080858f19802946a8a69ee3d64150a8000001a8791e4044835071b134c21cf587c3827486f9be1846b0c98d12fc43c4914424a4046c8ad1021400d000,
+  0xee8483ca760539e63be3ecb91c127e570f01182ec784701e83c469ca99e33747a4a49cd0000004d8123c87783d1813a834cf387f24274c9095d18c168bc0d52fe454b214514a4086d0ae1041440d800,
+  0x6411a2b2448761b93986484c9c7418588ee86b2f68710d9ae4346dcac16a37c6590ca084300000009b1e44e8ba98d348310990823c073c921bf1906b4ca0d929e464b294624c40c6d8af1061480e000,
+  0x358690ce194318610be1742d8590ae154298520a01382604a090118220420800f81e03a070004000000d41a0330640c41802f05c0b41602b0540721442784d096124238450861041f83d0760e40e800,
+  0xd6a1a2628810f8bb3f8678cc9bd4025b02521e2d27a10e92e4286a0722072fc230ff20604e0e10c000000509079c23a47e8d90863c23589719d13a6b8ca8e13003d48594724e2e46e0b00b814c0f000,
+  0xbd9683f0831029614041d1059c22465c4e820a31a35d039bd4066c43f1b33548250201740c0e9041cd000000801ec3ae7ecf60892fe750998641406bc9a8e53022a8b30b6250410268b11081500f800,
+  0xca1c04444a504a1c39c63cd81cb1bc0f8f89ed2b43bca58863d26d8a2a2120285410a043fc0f10c94942a0000020514c7f08308c3c47549b9971462cccb0ea11e3f0b39480ac4146e8b210a15410000,
+  0x10e1e23e23a8db0dd3fc6510298f26e5687e22110a865111fc39628ca594842a0810aa091180f8cb1e920a8100000039c754f688f28a2c81e1c014c6c0cb8ef2ce4042a9492524186f0b310c15810800,
+  0x6c94d21e858612170f866d071bf0d4204f594430064cf79d2346698a81e4034854809aa2fc100df1ba3d6845068000002b4f70923c66b08e1c11506c4cc0f20a04149294a1a241c6f8b410e15c11000,
+  0x10da253348751214e3f2688469c5446594e1a2230c6150da202186bcaa8283c8521109b340e108b51e33dc2e8ffa06000000f78951b41308f12f15860c2e86d3044285f94b2543d8700b511016011800,
+  0xa794a2884fc9e06f2ae548a60452804f87a1592a8538a41422724ec039552a052ca287e1c8110ac15329a51ca08b12360000009829250c9111307a558a88cb28c4409e8cb256420708b611216412000,
+  0xd712d0ea6d4d808e1f0644ab1a92b65b8d91ab19a6e4c11ad18e0349d9af34c28cdb1b1350118db9a73543fcdc1b3358638000000a2694219b416669c680cf3064589f14c258424710b711416812800,
+  0x8c9741ce300ee1f73f6660349c044a5d0fa1f62ee80111a1806e31c9c90c34672cf4a034281210d1e229483cbe9663b47f4f80000003c49598c16e4b04b0d2308468b414d25a428718b811616c13000,
+  0x10d20f43e7e8cf1e14026750f19543a3d4d41272fc2c10301e4306b4a12203a47f0431bd25c128d71e8300850a3a071b87f829838000000989c21766c8cc8d62d8274b48e125c42c720b911817013800,
+  0xb290a4428944a9862541091211e4402d4f71a230655411a06446608a421b3de888a5a0743a1310d8e03c67e4561af0b07fce286d3c8000001c317e6cccd0da30a3d8b514e25e430440ba11a17414000,
+  0xdb9f43cc85d132263fa314c51bc424584fb9733100ccaa8b04006e4a7185326864778d73d01390e1e142c840341713907643086f3ca75800000186228cd8dd30c3e4b58981f4434728bb11c17814800,
+  0xa317d17a284c51850965e09e18c30e59cbd0f0014620c197e2ee334aa186300214ad18d2d2140bd976080624c217f2403dcc58723025e479800000608be0e20e43f4b614f260438730bc11e17c15000,
+  0xac0e339424d059e53f06690f9ca3925acf80361e05ccd11273ec6acaca22288884f6a0a43c1483591820e6e0eda023a219cf88753cc5808e9c40000009c0e6178408b695026243c738bd12018015800,
+  0x931f63da640f985e2bc684f50d43165c00a1f02f47dcf71a83e86c87a1c33d63f0f89d009414cee9e03de2acfa9ec2f27c8f38783ce75c3d9c50d8000000eb30e41874951264440740be12218416000,
+  0xb51662c056c661732be4f4b215d22e020b816b2ce5845a8f52e85b89f1651025681f1712d8154b115c2385d4b796808e578740702e45b49296313c4ec000002d242caf95213e444748bf12418816800,
+  0x818b812084c32a163f4640d01c406a45cc59c930e8491021d44a56ca02230d44dc6f12340215d0613f42e84d0820813455cd087d3a6760949b51426d0ce000000444b7153266448750c012618c17000,
+  0xdf1773926d0dd8f938c65c9b00f3885746a1ca3186f08f1953806a4229c537e63ce59c237a164e39c13741dcb185434a730e18802b8720978941486d4ce89c000000b790826844c758c112819017800,
+  0x6d9da41418d122263766701a136340590f521f2786291221e0d2558a608d41c814d820b33216c4c9721687d508a093b87ccf908318c3f89a1c614e6d8cf0cc3100000015423e450760c212a19418000,
+  0xcb08b23a680cc99331c030ce1973204f4d099a2f03142119d330644a91a2336650c787433c174c90fb3465f02792814467ca88842ec6909c19515233ccf8d03123240000026a454768c312c19818800,
+  0x57a000c0500f91d602a638dd9c63f457caf1f80967f4952013f63e0ab9f90f87f8e72023f817ce61df1507fcef2033aa3b8f98871aa764371c715a644cf8d31fa3dcb8000000458770c412e19c19000,
+  0x10c9fd2d6840c40293ac64d130f942c5cc2f1e530a898c31e13ee2383794e42e3750e161176184dc9e6336139090e53b2800fa08a3d06f0869c81606dc618d73143e8b8955000000778c51301a019800,
+  0x4185b43c670181883e4665121bb0ca330f9a0b3148984a99e3b86c09e2241846d904a0543e18c760a7422838f520a228718fa88d2c87688f934168530d00db2a83f8b915626c000000c61321a41a000,
+  0x1042233880b8ce210280680319b442656cc809314285d129fa1806d49fa1d42c3a894a0c440194891d80ae849099333a6804c38902a61f4919c91705b8d08de31640c8895726e45c000001341a81a800,
+  0x291f00567110f16b0c0475051c9120580f69ca17a79910a1f1ce1d4a219a21e7c5111f826219cac9e52a0744d5a0b2da808fb09320476c939ca1786e0d10e31cc41cb9958270460780000001ac1b000,
+  0x10c0263e088c2d9fd40022ced177170598fb0e32fa7d08520f2e84b4a522529a788e01684341a48d0483306110a1fb1a480cfb8963d2770961cb1802dcd18e7318430ba12b272464788c70000001b800,
+  0xe2180a482041a1915e6586d9be2065a89315828c6dcb2a1a2326b8a7a1b1b2870ca17b35a1ac641dd37e5889220c39e71cf0099104648991cc1886e4d20ec31a448ba959274468790c813600000000,
+  0x0]
+
+private theorem rows_nonempty : 0<rows.size := by decide
+
+private theorem covers_0 : coversAt 59 rows rows_nonempty hints 0 = true := by decide +kernel
+private theorem covers_1 : coversAt 59 rows rows_nonempty hints 1 = true := by decide +kernel
+private theorem covers_2 : coversAt 59 rows rows_nonempty hints 2 = true := by decide +kernel
+private theorem covers_3 : coversAt 59 rows rows_nonempty hints 3 = true := by decide +kernel
+private theorem covers_4 : coversAt 59 rows rows_nonempty hints 4 = true := by decide +kernel
+private theorem covers_5 : coversAt 59 rows rows_nonempty hints 5 = true := by decide +kernel
+private theorem covers_6 : coversAt 59 rows rows_nonempty hints 6 = true := by decide +kernel
+private theorem covers_7 : coversAt 59 rows rows_nonempty hints 7 = true := by decide +kernel
+private theorem covers_8 : coversAt 59 rows rows_nonempty hints 8 = true := by decide +kernel
+private theorem covers_9 : coversAt 59 rows rows_nonempty hints 9 = true := by decide +kernel
+private theorem covers_10 : coversAt 59 rows rows_nonempty hints 10 = true := by decide +kernel
+private theorem covers_11 : coversAt 59 rows rows_nonempty hints 11 = true := by decide +kernel
+private theorem covers_12 : coversAt 59 rows rows_nonempty hints 12 = true := by decide +kernel
+private theorem covers_13 : coversAt 59 rows rows_nonempty hints 13 = true := by decide +kernel
+private theorem covers_14 : coversAt 59 rows rows_nonempty hints 14 = true := by decide +kernel
+private theorem covers_15 : coversAt 59 rows rows_nonempty hints 15 = true := by decide +kernel
+private theorem covers_16 : coversAt 59 rows rows_nonempty hints 16 = true := by decide +kernel
+private theorem covers_17 : coversAt 59 rows rows_nonempty hints 17 = true := by decide +kernel
+private theorem covers_18 : coversAt 59 rows rows_nonempty hints 18 = true := by decide +kernel
+private theorem covers_19 : coversAt 59 rows rows_nonempty hints 19 = true := by decide +kernel
+private theorem covers_20 : coversAt 59 rows rows_nonempty hints 20 = true := by decide +kernel
+private theorem covers_21 : coversAt 59 rows rows_nonempty hints 21 = true := by decide +kernel
+private theorem covers_22 : coversAt 59 rows rows_nonempty hints 22 = true := by decide +kernel
+private theorem covers_23 : coversAt 59 rows rows_nonempty hints 23 = true := by decide +kernel
+private theorem covers_24 : coversAt 59 rows rows_nonempty hints 24 = true := by decide +kernel
+private theorem covers_25 : coversAt 59 rows rows_nonempty hints 25 = true := by decide +kernel
+private theorem covers_26 : coversAt 59 rows rows_nonempty hints 26 = true := by decide +kernel
+private theorem covers_27 : coversAt 59 rows rows_nonempty hints 27 = true := by decide +kernel
+private theorem covers_28 : coversAt 59 rows rows_nonempty hints 28 = true := by decide +kernel
+private theorem covers_29 : coversAt 59 rows rows_nonempty hints 29 = true := by decide +kernel
+private theorem covers_30 : coversAt 59 rows rows_nonempty hints 30 = true := by decide +kernel
+private theorem covers_31 : coversAt 59 rows rows_nonempty hints 31 = true := by decide +kernel
+private theorem covers_32 : coversAt 59 rows rows_nonempty hints 32 = true := by decide +kernel
+private theorem covers_33 : coversAt 59 rows rows_nonempty hints 33 = true := by decide +kernel
+private theorem covers_34 : coversAt 59 rows rows_nonempty hints 34 = true := by decide +kernel
+private theorem covers_35 : coversAt 59 rows rows_nonempty hints 35 = true := by decide +kernel
+private theorem covers_36 : coversAt 59 rows rows_nonempty hints 36 = true := by decide +kernel
+private theorem covers_37 : coversAt 59 rows rows_nonempty hints 37 = true := by decide +kernel
+private theorem covers_38 : coversAt 59 rows rows_nonempty hints 38 = true := by decide +kernel
+private theorem covers_39 : coversAt 59 rows rows_nonempty hints 39 = true := by decide +kernel
+private theorem covers_40 : coversAt 59 rows rows_nonempty hints 40 = true := by decide +kernel
+private theorem covers_41 : coversAt 59 rows rows_nonempty hints 41 = true := by decide +kernel
+private theorem covers_42 : coversAt 59 rows rows_nonempty hints 42 = true := by decide +kernel
+private theorem covers_43 : coversAt 59 rows rows_nonempty hints 43 = true := by decide +kernel
+private theorem covers_44 : coversAt 59 rows rows_nonempty hints 44 = true := by decide +kernel
+private theorem covers_45 : coversAt 59 rows rows_nonempty hints 45 = true := by decide +kernel
+private theorem covers_46 : coversAt 59 rows rows_nonempty hints 46 = true := by decide +kernel
+private theorem covers_47 : coversAt 59 rows rows_nonempty hints 47 = true := by decide +kernel
+private theorem covers_48 : coversAt 59 rows rows_nonempty hints 48 = true := by decide +kernel
+private theorem covers_49 : coversAt 59 rows rows_nonempty hints 49 = true := by decide +kernel
+private theorem covers_50 : coversAt 59 rows rows_nonempty hints 50 = true := by decide +kernel
+private theorem covers_51 : coversAt 59 rows rows_nonempty hints 51 = true := by decide +kernel
+private theorem covers_52 : coversAt 59 rows rows_nonempty hints 52 = true := by decide +kernel
+private theorem covers_53 : coversAt 59 rows rows_nonempty hints 53 = true := by decide +kernel
+private theorem covers_54 : coversAt 59 rows rows_nonempty hints 54 = true := by decide +kernel
+private theorem covers_55 : coversAt 59 rows rows_nonempty hints 55 = true := by decide +kernel
+private theorem covers_56 : coversAt 59 rows rows_nonempty hints 56 = true := by decide +kernel
+private theorem covers_57 : coversAt 59 rows rows_nonempty hints 57 = true := by decide +kernel
+private theorem covers_58 : coversAt 59 rows rows_nonempty hints 58 = true := by decide +kernel
+
+private theorem coverage : covers 59 rows rows_nonempty hints = true := by
+  apply covers_of_each
+  intro b
+  fin_cases b
+  · exact covers_0
+  · exact covers_1
+  · exact covers_2
+  · exact covers_3
+  · exact covers_4
+  · exact covers_5
+  · exact covers_6
+  · exact covers_7
+  · exact covers_8
+  · exact covers_9
+  · exact covers_10
+  · exact covers_11
+  · exact covers_12
+  · exact covers_13
+  · exact covers_14
+  · exact covers_15
+  · exact covers_16
+  · exact covers_17
+  · exact covers_18
+  · exact covers_19
+  · exact covers_20
+  · exact covers_21
+  · exact covers_22
+  · exact covers_23
+  · exact covers_24
+  · exact covers_25
+  · exact covers_26
+  · exact covers_27
+  · exact covers_28
+  · exact covers_29
+  · exact covers_30
+  · exact covers_31
+  · exact covers_32
+  · exact covers_33
+  · exact covers_34
+  · exact covers_35
+  · exact covers_36
+  · exact covers_37
+  · exact covers_38
+  · exact covers_39
+  · exact covers_40
+  · exact covers_41
+  · exact covers_42
+  · exact covers_43
+  · exact covers_44
+  · exact covers_45
+  · exact covers_46
+  · exact covers_47
+  · exact covers_48
+  · exact covers_49
+  · exact covers_50
+  · exact covers_51
+  · exact covers_52
+  · exact covers_53
+  · exact covers_54
+  · exact covers_55
+  · exact covers_56
+  · exact covers_57
+  · exact covers_58
+
+/-- A prime 59 dividing none of the seven subset sums gives an eleven-colouring. -/
+theorem avoids_eleven_of_auxiliary_59 {a b c : ℤ}
+    (h : ¬(59 : ℤ) ∣ a*b*c*(a+b)*(a+c)*(b+c)*(a+b+c)) : AvoidsThree a b c 11 :=
+  avoids_of_tables (by decide : Nat.Prime 59) rows rows_nonempty hints coverage h
+
+end TruthMines.RadoBoundedness.AuxiliaryDigitCertificate

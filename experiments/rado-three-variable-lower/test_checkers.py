@@ -7,6 +7,21 @@ from verify_padic import brute_ok, p_class_fn, padic_ok
 
 
 class CheckerTests(unittest.TestCase):
+    def test_optimized_commands_reject_a_monochromatic_certificate(self):
+        directory = Path(__file__).parent
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "certificate.jsonl"
+            for script, system, args, witness in (
+                ("verify_log.py", ["r", 41, 20, 1, 4], [], "LOG FAIL"),
+                ("verify_padic.py", ["p", 5, 1, 1], ["32", "0", "1"], "PADIC FAIL"),
+                ("search/check_cert.py", ["p", 5, 1, 1], ["32"], "Monochromatic class triple"),
+            ):
+                with self.subTest(script=script):
+                    path.write_text(json.dumps({"abc": [1, 8, 3], "systems": [system], "col": [0, 0, 0, 0]}))
+                    result = run(sys.executable, "-E", "-B", "-O", directory / script, path, *args)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn(witness, result.stdout + result.stderr)
+
     def test_padic_check_accepts_the_last_base_five_digit_for_2x_plus_7y_equals_z(self):
         self.assertEqual(padic_ok((2, 7, 1), 5, 1, 1, [0, 1, 2, 3]), (True, None))
 

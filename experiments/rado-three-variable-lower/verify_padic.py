@@ -17,6 +17,7 @@ col[class] is the colour.
 """
 import sys, json, itertools
 from fractions import Fraction
+from pathlib import Path
 
 def vp(n, p):
     n = abs(n); v = 0
@@ -110,22 +111,39 @@ def brute_ok(abc, cls, col, N):
     return True, None
 
 if __name__ == "__main__":
-    path, N, part, parts = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
+    if len(sys.argv) == 1:
+        path = Path(__file__).with_name("certificates.jsonl")
+        N, part, parts = 32, 0, 1
+    elif len(sys.argv) == 5:
+        path = Path(sys.argv[1])
+        N, part, parts = map(int, sys.argv[2:])
+    else:
+        sys.exit("Usage: verify_padic.py [CERTFILE N PART PARTS]")
+    if N < 1 or not 0 <= part < parts:
+        sys.exit("Expected N >= 1 and 0 <= PART < PARTS")
     n = bad = pcount = rcount = 0
     for idx, line in enumerate(open(path)):
         if idx % parts != part: continue
         d = json.loads(line)
         if not d.get("systems"): continue
-        assert len(d["systems"]) == 1, d["abc"]
+        if len(d["systems"]) != 1:
+            raise ValueError(f"Expected a single class system for {d['abc']}")
         S = d["systems"][0]; abc = tuple(d["abc"]); col = d["col"]
-        assert set(col) <= {0, 1, 2, 3}
+        if not set(col) <= {0, 1, 2, 3}:
+            raise ValueError(f"Invalid four-colour table for {abc}")
         if S[0] == "p":
             ok, w = padic_ok(abc, S[1], S[2], S[3], col); pcount += 1
             if not ok: bad += 1; print("PADIC FAIL", abc, S, w, flush=True)
             cls = p_class_fn(*S[1:])
+        elif S[0] == "r":
+            _, num, den, q, period = S
+            if not num > den >= 1 or q < 1 or period < 1 or len(col) != period:
+                raise ValueError(f"Invalid logarithmic class system or colour table for {abc}")
+            cls = r_class_fn(num, den, q, period); rcount += 1
         else:
-            cls = r_class_fn(*S[1:]); rcount += 1
+            raise ValueError(f"Unknown class system {S[0]!r} for {abc}")
         ok, w = brute_ok(abc, cls, col, N)
         if not ok: bad += 1; print("BRUTE FAIL", abc, S, w, flush=True)
         n += 1
     print(f"part {part}: {n} certificates ({pcount} p-adic, {rcount} logarithmic), failures {bad}", flush=True)
+    sys.exit(1 if bad else 0)

@@ -12,8 +12,9 @@ equation needs 4 colours. Chang, De Loera and Wesley ([arXiv:2210.03262][cdw],
 2022) write that no non-regular equation in three variables is known to be
 4-regular, and they show that none with $1\le a,b,c\le 5$ is.
 
-This folder gives one: **$3x+6y=11z$ is 4-regular.** It needs exactly five
-colours, so the number of colours that suffices for every non-regular equation
+This folder gives two 4-regular equations, **$3x+6y=11z$** and
+**$x+14y=2z$**. The first needs exactly five colours, so the number
+of colours that suffices for every non-regular equation
 in three variables lies between 5 and 12. The folder also extends the range of
 equations known not to be 4-regular and lists the ones that are undecided.
 
@@ -39,6 +40,20 @@ equations known not to be 4-regular and lists the ones that are undecided.
 The lower bound is not proved in Lean. It rests on the programs and checkers
 named in the section below.
 
+### A second 4-regular equation
+
+Every four-colouring of the positive integers contains a monochromatic
+solution to $x+14y=2z$. A single LRAT certificate refutes four colours on
+145 vertices for an augmented equation. Golowich’s colour-focusing lemma
+transfers this result to positive solutions. Lean reconstructs the clauses from
+the certificate and checks the transfer.
+[Lean theorem](../../TruthMines/RadoBoundedness/FourteenLower/Bound.lean)
+
+The same finite support admits
+a five-colouring. The existence of a five-colouring of all positive integers
+avoiding this equation remains open here.
+[Proof, certificate and reproduction commands](one-fourteen-two/README.md)
+
 ### Equations that are not 4-regular
 
 Take all equations $ax+by=cz$ with $1\le a\le b\le 20$, $1\le c\le 20$,
@@ -50,8 +65,8 @@ $\gcd(a,b,c)=1$ that are not regular. There are 3,181.
 - **No non-regular equation with coefficients at most 8 is 4-regular** (187
   equations). With coefficients at most 10, the only equation without a
   certificate is $7x+8y=9z$.
-- 28 equations have no certificate. One of them, $3x+6y=11z$, is 4-regular.
-  The other 27 are undecided: each may be 4-regular, or have a colouring of a
+- 28 equations have no avoidance certificate. Two of them, $3x+6y=11z$ and
+  $x+14y=2z$, are 4-regular. The other 26 are undecided: each may be 4-regular, or have a colouring of a
   kind not tried here. The five with coefficients at most 12 are $7x+8y=9z$,
   $x+7y=11z$, $x+8y=11z$, $7x+11y=8z$ and $4x+12y=7z$.
 
@@ -91,8 +106,11 @@ integers:
   $\lfloor\log_R(a/c)\rfloor$, from a bound the program computes, so one
   period of $D$ covers each tail.
 
-Both programs also test each colouring by brute force on all solutions up to a
-bound.
+With no arguments, `verify_padic.py` and `search/check_cert.py` read all
+entries of `certificates.jsonl` and test positive solutions up to 32 as a
+cross-check. Their exhaustive class tests are independent of this bound.
+`verify_log.py` checks the logarithmic entries in the same file.
+To increase the bound for the combined checker, run
 
 ```sh
 python3 -B experiments/rado-three-variable-lower/check.py 400
@@ -148,7 +166,8 @@ other two.
 For the 28 equations without a certificate the search found no colouring among:
 classes at one prime, units modulo every prime up to 241, logarithmic classes
 with up to 48 cells, digit classes in composite bases, and pairs of such
-systems. For $3x+6y=11z$ no colouring exists; the other 27 are open. A SAT
+systems. For $3x+6y=11z$ and $x+14y=2z$ no four-colouring exists
+on all positive integers. The other 26 are open. A SAT
 solver still colours an initial segment with four colours for each of them
 ([search/sweep.py](search/sweep.py): at least $\{1,\dots,400\}$ for every
 equation with coefficients at most 12, and $\{1,\dots,1600\}$ for 623 of the 655).

@@ -16,6 +16,8 @@ Usage: check_cert.py CERTFILE [N]
 import sys, json
 from fractions import Fraction
 from itertools import product
+from pathlib import Path
+from math import isqrt
 
 
 def val(n, p):
@@ -88,10 +90,8 @@ def real_realised(a, b, c, R, M):
     out = set()
     for D in range(D1 - M, D0 + M + 1):
         e = flog((a + b * R ** D) / c, R)
-        if D >= D0:
-            assert e == D + fb
-        if D <= D1:
-            assert e == fa
+        if (D >= D0 and e != D + fb) or (D <= D1 and e != fa):
+            raise RuntimeError(f"Logarithmic tail has the wrong index at D={D}")
         for i in range(M):
             out.add((i, (i + D) % M, (i + e) % M))
             out.add((i, (i + D) % M, (i + e + 1) % M))
@@ -112,19 +112,28 @@ def cls_r(n, R, M):
 
 def check(cert, N):
     a, b, c = cert["abc"]
-    assert a > 0 and b > 0 and c > 0 and a != c and b != c and a + b != c
+    if min(a, b, c) < 1 or c in (a, b, a + b):
+        raise ValueError(f"Expected a positive non-Rado equation, got {(a, b, c)}")
     systems, col = cert["systems"], cert["col"]
     parts = []
     for S in systems:
         if S[0] == "p":
-            parts.append(padic_realised((a, b, -c), S[1], S[2], S[3]))
+            _, p, m, k = S
+            if p < 2 or any(p % d == 0 for d in range(2, isqrt(p) + 1)) or min(m, k) < 1:
+                raise ValueError(f"Invalid p-adic class system {S}")
+            parts.append(padic_realised((a, b, -c), p, m, k))
+        elif S[0] == "r":
+            _, num, den, q, period = S
+            if q != 1 or not num > den >= 1 or period < 1:
+                raise ValueError(f"Invalid logarithmic class system {S}")
+            parts.append(real_realised(a, b, c, Fraction(num, den), period))
         else:
-            assert S[3] == 1 and S[1] > S[2]
-            parts.append(real_realised(a, b, c, Fraction(S[1], S[2]), S[4]))
+            raise ValueError(f"Unknown class system {S[0]!r}")
     size = 1
     for s, _ in parts:
         size *= s
-    assert len(col) == size and all(x in (0, 1, 2, 3) for x in col)
+    if len(col) != size or not set(col) <= {0, 1, 2, 3}:
+        raise ValueError(f"Invalid four-colour table for {size} classes")
     # joint triples: product over systems (a superset of what integers realise is enough)
     ntr = 1
     cur = [(0, 0, 0)]
@@ -132,7 +141,8 @@ def check(cert, N):
         ntr *= len(T)
         cur = [(x * s + t[0], y * s + t[1], z * s + t[2]) for (x, y, z) in cur for t in T]
     for x, y, z in cur:
-        assert not (col[x] == col[y] == col[z]), ("monochromatic class triple", cert["abc"], x, y, z)
+        if col[x] == col[y] == col[z]:
+            raise RuntimeError(f"Monochromatic class triple {(x, y, z)} for {(a, b, c)}")
 
     def cls(n):
         cid = 0
@@ -153,15 +163,26 @@ def check(cert, N):
                 z = s // c
                 nsol += 1
                 tr = (cl[x], cl[y], cl[z])
-                assert tr in seen, ("class triple not in T", cert["abc"], x, y, z)
-                assert not (col[tr[0]] == col[tr[1]] == col[tr[2]]), ("monochromatic", cert["abc"], x, y, z)
+                if tr not in seen:
+                    raise RuntimeError(f"Missing class triple for solution {(x, y, z)} of {(a, b, c)}")
+                if col[tr[0]] == col[tr[1]] == col[tr[2]]:
+                    raise RuntimeError(f"Monochromatic solution {(x, y, z)} of {(a, b, c)}")
     return size, ntr, nsol
 
 
 if __name__ == "__main__":
-    N = int(sys.argv[2]) if len(sys.argv) > 2 else 2000
+    if len(sys.argv) == 1:
+        path = Path(__file__).resolve().parents[1] / "certificates.jsonl"
+        N = 32
+    elif len(sys.argv) in (2, 3):
+        path = Path(sys.argv[1])
+        N = int(sys.argv[2]) if len(sys.argv) == 3 else 2000
+    else:
+        sys.exit("Usage: check_cert.py [CERTFILE [N]]")
+    if N < 1:
+        sys.exit("Expected N >= 1")
     ok = 0
-    for line in open(sys.argv[1]):
+    for line in open(path):
         cert = json.loads(line)
         if not cert.get("systems"):
             continue

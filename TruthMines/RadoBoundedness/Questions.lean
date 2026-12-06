@@ -1,6 +1,10 @@
 import TruthMines.Frontier
 import TruthMines.RadoBoundedness.MainBound
 import TruthMines.RadoBoundedness.FourColours.Main
+import TruthMines.RadoBoundedness.FourteenLower.Bound
+import TruthMines.RadoBoundedness.FourteenLower.DyadicSix
+import TruthMines.RadoBoundedness.FourteenLower.Rainbow
+import TruthMines.RadoBoundedness.FourteenLower.Window
 
 /-!
 # Named Questions and Frontier for Three-Variable Rado Boundedness
@@ -62,22 +66,20 @@ def RadoThreeVariableFourColoursCoeffEight : Prop :=
 theorem radoThreeVariableFourColoursCoeffEight_proved : RadoThreeVariableFourColoursCoeffEight :=
   minColours_le_four_of_coeff_le_eight
 
-/-! ## Open next questions in the vein -/
-
 /-- **Existence of a 4-Regular Non-Rado Three-Variable Equation**
 (Fox–Kleitman 2006, Section 6.3; Chang–De Loera–Wesley 2022, Introduction; Ben Green's Open
 Problem 21):
-Does there exist a non-Rado triple `a : Fin 3 → ℤ` with `minColours a ≥ 5` (equivalently, a
-non-regular homogeneous 3-variable linear equation that is 4-regular over `ℕ_{>0}`)?
-Fox and Kleitman (2006, Section 1, citing Guy 1994, E14) note that `x + 2y - 5z = 0` is 3-regular
-(not formalized here), while `radoThreeVariableBoundTwelve_proved` gives `minColours a ≤ 12` for
-all non-Rado triples and `radoThreeVariableFourColoursCoeffEight_proved` gives `minColours a ≤ 4`
-when every coefficient has absolute value at most 8. A cube-and-conquer computation with LRAT
-certificates (`experiments/rado-three-variable-lower`, December 2026) answers yes for
-`![3, 6, -11]`; that answer is not proved in Lean, so the statement stays registered as open. -/
+The signed triple `![1, 14, -2]` has no nonempty zero-sum subset, and every four-colouring
+of the positive integers has a monochromatic solution to `x + 14y = 2z`. The finite
+refutation and the transfer to positive solutions are both checked by Lean's kernel. -/
 @[open_question, search_keys "fox_kleitman_sharp" "Green 21" "Rado boundedness"]
 def RadoThreeVariableFourRegularExists : Prop :=
   ∃ a : Fin 3 → ℤ, ¬ RadoCondition a ∧ 5 ≤ minColours a
+
+theorem radoThreeVariableFourRegularExists_proved : RadoThreeVariableFourRegularExists :=
+  ⟨![1, 14, -2], not_rado_one_fourteen_neg_two, minColours_one_fourteen_neg_two_ge_five⟩
+
+/-! ## Open next question -/
 
 /-- **Eleven-Colour Upper Bound for Three-Variable Rado Boundedness**:
 Does every homogeneous 3-variable linear equation `a₀ x₀ + a₁ x₁ + a₂ x₂ = 0` whose coefficients

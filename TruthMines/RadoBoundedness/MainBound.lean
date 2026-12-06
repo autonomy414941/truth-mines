@@ -32,7 +32,8 @@ namespace TruthMines.RadoBoundedness
 
 /-! ## Normalization helpers: coprimality and gcd permutations -/
 
-private lemma natAbs_ediv_gcd_coprime {a₁ a₂ a₃ : ℤ} (h₁ : a₁ ≠ 0) :
+/-- Dividing three coefficients by their common gcd yields a primitive representative. -/
+lemma natAbs_ediv_gcd_coprime {a₁ a₂ a₃ : ℤ} (h₁ : a₁ ≠ 0) :
     let g := Nat.gcd (Nat.gcd a₁.natAbs a₂.natAbs) a₃.natAbs
     0 < g ∧
     a₁ = (g : ℤ) * (a₁ / (g : ℤ)) ∧

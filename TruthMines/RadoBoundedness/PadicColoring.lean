@@ -128,10 +128,39 @@ lemma isUnit_intCast_zmod_of_vp_zero {p k : ℕ} (hp : p.Prime) {a : ℤ} (ha : 
 
 /-! ## 3-colouring of a cyclic-generator Cayley graph on a finite group -/
 
-/-- Any finite group `G` with a non-identity element `g ≠ 1` admits a 3-colouring with
-`C (g * u) ≠ C u` for every `u : G`. -/
-lemma cayley_three_coloring {G : Type*} [Group G] [Fintype G] {g : G} (hg : g ≠ 1) :
-    ∃ C : G → Fin 3, ∀ u : G, C (g * u) ≠ C u := by
+private lemma cayley_orbit_coordinates {G : Type*} [Group G] [Fintype G] (g : G)
+    (rep : G → G) (hrep_rel : ∀ x, ∃ n : ℕ, g ^ n * rep x = x)
+    (hrep_mul : ∀ x, rep (g*x) = rep x) :
+    ∃ idx : G → ℕ, (∀ x, idx x < orderOf g) ∧ (∀ x, g ^ idx x * rep x = x) ∧
+      ∀ x, idx (g*x) = (idx x + 1) % orderOf g := by
+  classical
+  let d := orderOf g
+  have hd_pos : 0 < d := orderOf_pos g
+  have hex_lt : ∀ x : G, ∃ j : ℕ, j < d ∧ g ^ j * rep x = x := by
+    intro x
+    rcases hrep_rel x with ⟨n, hn⟩
+    refine ⟨n % d, Nat.mod_lt n hd_pos, ?_⟩
+    rw [pow_mod_orderOf, hn]
+  let idx : G → ℕ := fun x => Classical.choose (hex_lt x)
+  have hidx_lt : ∀ x : G, idx x < d := fun x => (Classical.choose_spec (hex_lt x)).1
+  have hidx_eq : ∀ x : G, g ^ idx x * rep x = x := fun x => (Classical.choose_spec (hex_lt x)).2
+  have hidx_uniq : ∀ (x : G) (j : ℕ), j < d → g ^ j * rep x = x → j = idx x := by
+    intro x j hj hgx
+    have heq : g ^ j = g ^ idx x := mul_right_cancel (hgx.trans (hidx_eq x).symm)
+    exact pow_injOn_Iio_orderOf hj (hidx_lt x) heq
+  have hidx_mul : ∀ x : G, idx (g * x) = (idx x + 1) % d := by
+    intro x
+    symm
+    apply hidx_uniq (g * x) ((idx x + 1) % d) (Nat.mod_lt _ hd_pos)
+    rw [hrep_mul x, pow_mod_orderOf, pow_succ', mul_assoc, hidx_eq x]
+  exact ⟨idx, hidx_lt, hidx_eq, hidx_mul⟩
+
+/-- A chosen representative of each orbit receives tag two. All other vertices
+receive alternating tags along the orbit. -/
+lemma cayley_three_coloring_of_rep {G : Type*} [Group G] [Fintype G] {g : G} (hg : g ≠ 1)
+    (rep : G → G) (hrep_rel : ∀ x, ∃ n : ℕ, g ^ n * rep x = x)
+    (hrep_mul : ∀ x, rep (g*x) = rep x) :
+    ∃ C : G → Fin 3, (∀ u, C (g*u) ≠ C u) ∧ ∀ u, C u = 2 → u = rep u := by
   classical
   let d := orderOf g
   have hd_pos : 0 < d := orderOf_pos g
@@ -139,6 +168,35 @@ lemma cayley_three_coloring {G : Type*} [Group G] [Fintype G] {g : G} (hg : g �
     by_contra hlt
     have hd1 : d = 1 := by omega
     exact hg (orderOf_eq_one_iff.mp hd1)
+  obtain ⟨idx, hidx_lt, hidx_eq, hidx_mul⟩ := cayley_orbit_coordinates g rep hrep_rel hrep_mul
+  let f (j : ℕ) : Fin 3 := if j = 0 then 2 else ⟨j % 2, by omega⟩
+  refine ⟨fun x => f (idx x), ?_, ?_⟩
+  · intro x hc
+    change f (idx (g*x)) = f (idx x) at hc
+    have hv := congrArg Fin.val hc
+    rw [hidx_mul] at hv
+    have hlt := hidx_lt x
+    by_cases hlast : idx x + 1 = d
+    · rw [hlast, Nat.mod_self] at hv
+      simp [f, show idx x ≠ 0 by omega] at hv
+      omega
+    · rw [Nat.mod_eq_of_lt (show idx x + 1 < d by omega)] at hv
+      simp only [f] at hv
+      split_ifs at hv <;> dsimp at hv <;> omega
+  · intro x hc
+    change f (idx x) = 2 at hc
+    have hi : idx x = 0 := by
+      by_contra hn
+      have h := congrArg Fin.val hc
+      simp [f, hn] at h
+      omega
+    simpa [hi] using (hidx_eq x).symm
+
+private lemma cayley_orbit_representatives {G : Type*} [Group G] [Fintype G] (g : G) :
+    ∃ rep : G → G, (∀ x, ∃ n : ℕ, g^n * rep x = x) ∧ (∀ x, rep (g*x) = rep x) := by
+  classical
+  let d := orderOf g
+  have hd_pos : 0 < d := orderOf_pos g
   let r : G → G → Prop := fun x y => ∃ n : ℕ, g ^ n * x = y
   have hr_refl : ∀ x, r x x := fun x => ⟨0, by simp⟩
   have hr_symm : ∀ {x y}, r x y → r y x := by
@@ -164,44 +222,27 @@ lemma cayley_three_coloring {G : Type*} [Group G] [Fintype G] {g : G} (hg : g �
     change @Quotient.out G s (Quotient.mk s (g * x)) = @Quotient.out G s (Quotient.mk s x)
     congr 1
     exact Quotient.sound (hr_symm ⟨1, by simp⟩)
-  have hex_lt : ∀ x : G, ∃ j : ℕ, j < d ∧ g ^ j * rep x = x := by
-    intro x
-    rcases hrep_rel x with ⟨n, hn⟩
-    refine ⟨n % d, Nat.mod_lt n hd_pos, ?_⟩
-    rw [pow_mod_orderOf, hn]
-  let idx : G → ℕ := fun x => Classical.choose (hex_lt x)
-  have hidx_lt : ∀ x : G, idx x < d := fun x => (Classical.choose_spec (hex_lt x)).1
-  have hidx_eq : ∀ x : G, g ^ idx x * rep x = x := fun x => (Classical.choose_spec (hex_lt x)).2
-  have hidx_uniq : ∀ (x : G) (j : ℕ), j < d → g ^ j * rep x = x → j = idx x := by
-    intro x j hj hgx
-    have heq : g ^ j = g ^ idx x := mul_right_cancel (hgx.trans (hidx_eq x).symm)
-    exact pow_injOn_Iio_orderOf hj (hidx_lt x) heq
-  have hidx_mul : ∀ x : G, idx (g * x) = (idx x + 1) % d := by
-    intro x
-    symm
-    apply hidx_uniq (g * x) ((idx x + 1) % d) (Nat.mod_lt _ hd_pos)
-    rw [hrep_mul x, pow_mod_orderOf, pow_succ', mul_assoc, hidx_eq x]
-  let f : ℕ → Fin 3 := fun j =>
-    if j + 1 = d ∧ d % 2 = 1 then ⟨2, by omega⟩ else ⟨j % 2, by omega⟩
-  let C : G → Fin 3 := fun x => f (idx x)
-  refine ⟨C, fun x hcol => ?_⟩
-  have hcol' : f (idx (g * x)) = f (idx x) := hcol
-  have hstep := hidx_mul x
-  have hlt := hidx_lt x
-  by_cases hlast : idx x + 1 = d
-  · have hmod0 : (idx x + 1) % d = 0 := by rw [hlast, Nat.mod_self]
-    rw [hmod0] at hstep
-    rw [hstep] at hcol'
-    have hval := congrArg Fin.val hcol'
-    dsimp only [f] at hval
-    split_ifs at hval <;> dsimp only at hval <;> omega
-  · have hlt2 : idx x + 1 < d := by omega
-    have hmod : (idx x + 1) % d = idx x + 1 := Nat.mod_eq_of_lt hlt2
-    rw [hmod] at hstep
-    rw [hstep] at hcol'
-    have hval := congrArg Fin.val hcol'
-    dsimp only [f] at hval
-    split_ifs at hval <;> dsimp only at hval <;> omega
+  exact ⟨rep, hrep_rel, hrep_mul⟩
+
+/-- The parity of the orbit index properly colours each cycle of even length. -/
+lemma cayley_two_coloring_of_even_order {G : Type*} [Group G] [Fintype G] {g : G}
+    (hg : 2 ∣ orderOf g) : ∃ C : G → Fin 2, ∀ u, C (g*u) ≠ C u := by
+  obtain ⟨rep, hrep, hmul⟩ := cayley_orbit_representatives g
+  obtain ⟨idx, _, _, hstep⟩ := cayley_orbit_coordinates g rep hrep hmul
+  refine ⟨fun x => ⟨idx x % 2, by omega⟩, ?_⟩
+  intro x hc
+  have hv := congrArg Fin.val hc
+  change idx (g*x) % 2 = idx x % 2 at hv
+  rw [hstep, Nat.mod_mod_of_dvd _ hg] at hv
+  omega
+
+/-- Any finite group `G` with a non-identity element `g ≠ 1` admits a 3-colouring with
+`C (g * u) ≠ C u` for every `u : G`. -/
+lemma cayley_three_coloring {G : Type*} [Group G] [Fintype G] {g : G} (hg : g ≠ 1) :
+    ∃ C : G → Fin 3, ∀ u : G, C (g * u) ≠ C u := by
+  obtain ⟨rep, hrep_rel, hrep_mul⟩ := cayley_orbit_representatives g
+  obtain ⟨C, hC, _⟩ := cayley_three_coloring_of_rep hg rep hrep_rel hrep_mul
+  exact ⟨C,hC⟩
 
 /-! ## Greedy 4-colouring of a 3-generator difference graph on `ℕ` -/
 
@@ -259,7 +300,7 @@ lemma diff_graph_four_coloring {d₁ d₂ d₃ : ℕ} :
   · have hm_eq : m = n - d₃ := by omega
     rw [hm_eq]; exact hspec.2.2.symm
 
-/-! ## Circular 3-fold modular gap lemma -/
+/-! ## Circular modular gap lemma -/
 
 private lemma add_mod_eq_imp_zero {a d M : ℕ} (hM : 0 < M) (hd : d < M)
     (h : (a + d) % M = a % M) : d = 0 := by
@@ -272,7 +313,7 @@ private lemma add_mod_eq_imp_zero {a d M : ℕ} (hM : 0 < M) (hd : d < M)
     rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt hsub] at h1
     omega
 
-private lemma eq_of_add_mod_eq {base c₁ c₂ M : ℕ} (hM : 3 ≤ M) (hc₁ : c₁ < 3) (hc₂ : c₂ < 3)
+private lemma eq_of_add_mod_eq {base c₁ c₂ M k : ℕ} (hM : k ≤ M) (hc₁ : c₁ < k) (hc₂ : c₂ < k)
     (h : (base + c₁) % M = (base + c₂) % M) : c₁ = c₂ := by
   rcases le_total c₁ c₂ with hle | hle
   · have hd : c₂ - c₁ = 0 :=
@@ -286,8 +327,8 @@ private lemma eq_of_add_mod_eq {base c₁ c₂ M : ℕ} (hM : 3 ≤ M) (hc₁ : 
         rw [heq, h.symm])
     omega
 
-private lemma mod_ne_of_between {q₁ q₂ c₁ c₂ M : ℕ} (hM : 6 ≤ M)
-    (hc₁ : c₁ < 3) (hc₂ : c₂ < 3) (hlo : q₁ + 3 ≤ q₂) (hhi : q₂ ≤ q₁ + (M - 3)) :
+private lemma mod_ne_of_between {q₁ q₂ c₁ c₂ M k : ℕ} (hM : 2*k ≤ M)
+    (hc₁ : c₁ < k) (hc₂ : c₂ < k) (hlo : q₁ + k ≤ q₂) (hhi : q₂ ≤ q₁ + (M - k)) :
     (q₁ + c₁) % M ≠ (q₂ + c₂) % M := by
   intro hmod
   have hd_pos : 0 < (q₂ + c₂) - (q₁ + c₁) := by omega
@@ -297,32 +338,28 @@ private lemma mod_ne_of_between {q₁ q₂ c₁ c₂ M : ℕ} (hM : 6 ≤ M)
     (by omega) hd_lt (by rw [hsum, hmod.symm])
   omega
 
-private lemma circular_gap_ne {A B M v₁ v₂ c₁ c₂ : ℕ}
-    (hA : 0 < A) (hM : 6 ≤ M) (hAB : 3 * B ≤ (M - 3) * A)
-    (hlo : v₁ + A ≤ v₂) (hhi : v₂ ≤ v₁ + B) (hc₁ : c₁ < 3) (hc₂ : c₂ < 3) :
-    ((3 * v₁) / A + c₁) % M ≠ ((3 * v₂) / A + c₂) % M := by
-  set q₁ := (3 * v₁) / A
-  set q₂ := (3 * v₂) / A
-  have hq₁_mul : q₁ * A ≤ 3 * v₁ := Nat.div_mul_le_self _ _
-  have hq₁_lt : 3 * v₁ < (q₁ + 1) * A := by
-    have h := Nat.lt_mul_div_succ (3 * v₁) hA
-    rw [mul_comm A] at h
-    exact h
-  have hq₂_ge : q₁ + 3 ≤ q₂ := by
-    have h1 : (q₁ + 3) * A ≤ 3 * v₂ := by nlinarith
-    exact (Nat.le_div_iff_mul_le hA).mpr h1
-  have hq₂_le : q₂ ≤ q₁ + (M - 3) := by
-    have h4 : (q₁ + 1) * A + (M - 3) * A = (q₁ + (M - 2)) * A := by
-      rw [← add_mul]
-      congr 1
-      have h13 : 1 + (M - 3) = M - 2 := by omega
-      rw [add_assoc, h13]
-    have h3 : 3 * v₂ ≤ 3 * v₁ + 3 * B := by omega
-    have h2 : 3 * v₂ < (q₁ + (M - 2)) * A := by omega
-    have hdiv : q₂ < q₁ + (M - 2) := (Nat.div_lt_iff_lt_mul hA).mpr h2
-    have hm23 : M - 2 = (M - 3) + 1 := by omega
-    rw [hm23] at hdiv
-    exact Nat.lt_succ_iff.mp hdiv
+private lemma circular_gap_ne {k A B M v₁ v₂ c₁ c₂ : ℕ}
+    (hA : 0 < A) (hM : 2*k ≤ M) (hAB : k * B ≤ (M - k) * A)
+    (hlo : v₁ + A ≤ v₂) (hhi : v₂ ≤ v₁ + B) (hc₁ : c₁ < k) (hc₂ : c₂ < k) :
+    ((k * v₁) / A + c₁) % M ≠ ((k * v₂) / A + c₂) % M := by
+  set q₁ := (k * v₁) / A
+  set q₂ := (k * v₂) / A
+  have hq₁_mul : q₁ * A ≤ k * v₁ := Nat.div_mul_le_self _ _
+  have hq₁_lt : k * v₁ < (q₁ + 1) * A := by
+    rw [mul_comm (q₁ + 1)]
+    exact Nat.lt_mul_div_succ _ hA
+  have hq₂_ge : q₁ + k ≤ q₂ := by
+    apply (Nat.le_div_iff_mul_le hA).mpr
+    calc (q₁ + k)*A = q₁*A + k*A := add_mul _ _ _
+         _ ≤ k*(v₁ + A) := by rw [mul_add]; omega
+         _ ≤ k*v₂ := Nat.mul_le_mul_left k hlo
+  have hq₂_le : q₂ ≤ q₁ + (M - k) := by
+    apply Nat.lt_succ_iff.mp
+    apply (Nat.div_lt_iff_lt_mul hA).mpr
+    calc k*v₂ ≤ k*(v₁+B) := Nat.mul_le_mul_left k hhi
+         _ = k*v₁ + k*B := mul_add _ _ _
+         _ < (q₁+1)*A + (M-k)*A := by omega
+         _ = (q₁ + (M-k) + 1)*A := by ring
   exact mod_ne_of_between hM hc₁ hc₂ hq₂_ge hq₂_le
 
 /-! ## Fox–Kleitman Lemma 4: distinct `p`-adic valuations give a 4-colouring -/
@@ -415,7 +452,8 @@ private lemma neg_mul_inv_ne_one {p e : ℕ} (hp : p.Prime) {a₀ b₀ : ℤ} (h
   have hle : e + 1 ≤ vp p (a₀ + b₀) := (pow_dvd_iff_le_vp hp hab₀ (e + 1)).mp hdvd
   omega
 
-private noncomputable def natUnitPart {p k : ℕ} (hp : p.Prime) (n : ℕ) : (ZMod (p ^ k))ˣ :=
+/-- The unit part of a natural number modulo a prime power, with value one at zero. -/
+noncomputable def natUnitPart {p k : ℕ} (hp : p.Prime) (n : ℕ) : (ZMod (p ^ k))ˣ :=
   if hn : n = 0 then 1 else
     let v := n.factorization p
     let u : ℕ := n / p ^ v
@@ -429,7 +467,7 @@ private noncomputable def natUnitPart {p k : ℕ} (hp : p.Prime) (n : ℕ) : (ZM
       exact Nat.factorization_eq_zero_of_not_dvd (hp.coprime_iff_not_dvd.mp hcop)
     (isUnit_intCast_zmod_of_vp_zero hp hu_ne hvu).unit
 
-private lemma natUnitPart_val {p k : ℕ} (hp : p.Prime) {n : ℕ} (hn : 0 < n) :
+lemma natUnitPart_val {p k : ℕ} (hp : p.Prime) {n : ℕ} (hn : 0 < n) :
     ((natUnitPart (k := k) hp n : (ZMod (p ^ k))ˣ) : ZMod (p ^ k)) =
       ((n / p ^ n.factorization p : ℕ) : ZMod (p ^ k)) := by
   simp only [natUnitPart, Nat.pos_iff_ne_zero.mp hn, ↓reduceDIte, IsUnit.unit_spec,
@@ -437,13 +475,13 @@ private lemma natUnitPart_val {p k : ℕ} (hp : p.Prime) {n : ℕ} (hn : 0 < n) 
 
 /-! ## Circular strengthening of Fox–Kleitman Lemma 5 (`0 = v_p(c) < v_p(a) = v_p(b)`) -/
 
-/-- 3-fold circular strengthening of Fox–Kleitman Lemma 5:
-if `0 = v_p(c) < d = v_p(a) = v_p(b)` and `3 * v_p(a + b) ≤ (M - 3) * d` with `M ≥ 6`,
-then `a x + b y + c z = 0` admits an `M`-colouring without monochromatic positive solutions. -/
-theorem avoidsThree_of_two_equal_vp {p M : ℕ} (hp : p.Prime) (hM : 6 ≤ M)
+/-- Circular valuation colouring with a palette of `k` angular tags. -/
+theorem avoidsThree_of_two_equal_vp_with_tags {p M k : ℕ} (hp : p.Prime) (hk : 0 < k) (hM : 2*k ≤ M)
+    (tags : ∀ (e : ℕ) (g : (ZMod (p^(e+1)))ˣ), g ≠ 1 →
+      ∃ col : (ZMod (p^(e+1)))ˣ → Fin k, ∀ u, col (g*u) ≠ col u)
     {a b c : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) (hab : a + b ≠ 0)
     (hvc : vp p c = 0) (hd : 0 < vp p a) (hvab_eq : vp p a = vp p b)
-    (hbound : 3 * vp p (a + b) ≤ (M - 3) * vp p a) :
+    (hbound : k * vp p (a + b) ≤ (M - k) * vp p a) :
     AvoidsThree a b c M := by
   set d := vp p a
   have hvb : vp p b = d := hvab_eq.symm
@@ -475,9 +513,9 @@ theorem avoidsThree_of_two_equal_vp {p M : ℕ} (hp : p.Prime) (hM : 6 ≤ M)
   let ub₀ : (ZMod Q)ˣ := (isUnit_intCast_zmod_of_vp_zero hp hb₀_ne hvb₀).unit
   have hg_ne : -ua₀ * ub₀⁻¹ ≠ 1 :=
     neg_mul_inv_ne_one hp hab₀_ne hvab₀ ua₀ ub₀ rfl rfl
-  obtain ⟨C₁, hC₁⟩ := cayley_three_coloring hg_ne
+  obtain ⟨C₁, hC₁⟩ := tags e _ hg_ne
   let col : ℕ → Fin M := fun n =>
-    ⟨((3 * n.factorization p) / d + (C₁ (natUnitPart (k := e + 1) hp n)).val) % M,
+    ⟨((k * n.factorization p) / d + (C₁ (natUnitPart (k := e + 1) hp n)).val) % M,
       Nat.mod_lt _ (by omega)⟩
   refine ⟨col, fun x y z hx hy hz hxy hyz heq => ?_⟩
   have hx0 : (x : ℤ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp hx)
@@ -533,8 +571,8 @@ theorem avoidsThree_of_two_equal_vp {p M : ℕ} (hp : p.Prime) (hM : 6 ≤ M)
         unit_mul_eq_of_sum_zero ua₀ ub₀ rfl rfl _ _ (natUnitPart_val hp hx) (natUnitPart_val hp hy) hzmod0
       have hC_ne : C₁ (natUnitPart (k := e + 1) hp y) ≠ C₁ (natUnitPart (k := e + 1) hp x) := by
         rw [huy_eq]; exact hC₁ _
-      have hcol_xy' : ((3 * vy) / d + (C₁ (natUnitPart (k := e + 1) hp x)).val) % M =
-          ((3 * vy) / d + (C₁ (natUnitPart (k := e + 1) hp y)).val) % M := by
+      have hcol_xy' : ((k * vy) / d + (C₁ (natUnitPart (k := e + 1) hp x)).val) % M =
+          ((k * vy) / d + (C₁ (natUnitPart (k := e + 1) hp y)).val) % M := by
         simpa [col, vx, vy, heqv] using hcol_xy
       have hval_eq := eq_of_add_mod_eq (by omega) (C₁ _).isLt (C₁ _).isLt hcol_xy'
       exact hC_ne (Fin.ext hval_eq.symm)
@@ -542,29 +580,41 @@ theorem avoidsThree_of_two_equal_vp {p M : ℕ} (hp : p.Prime) (hM : 6 ≤ M)
     rw [add_comm, hv_ab_eq_vz, hvby] at hv
     exact circular_gap_ne hd hM hbound (by omega) (by omega) (C₁ _).isLt (C₁ _).isLt hcol_yz
 
+/-- 3-fold circular strengthening of Fox–Kleitman Lemma 5:
+if `0 = v_p(c) < d = v_p(a) = v_p(b)` and `3 * v_p(a + b) ≤ (M - 3) * d` with `M ≥ 6`,
+then `a x + b y + c z = 0` admits an `M`-colouring without monochromatic positive solutions. -/
+theorem avoidsThree_of_two_equal_vp {p M : ℕ} (hp : p.Prime) (hM : 6 ≤ M)
+    {a b c : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) (hab : a + b ≠ 0)
+    (hvc : vp p c = 0) (hd : 0 < vp p a) (hvab_eq : vp p a = vp p b)
+    (hbound : 3 * vp p (a + b) ≤ (M - 3) * vp p a) :
+    AvoidsThree a b c M := by
+  let : NeZero p := ⟨hp.ne_zero⟩
+  exact avoidsThree_of_two_equal_vp_with_tags hp (by decide : 0 < 3) hM
+    (fun _ _ hg => cayley_three_coloring hg) ha hb hc hab hvc hd hvab_eq hbound
+
 /-! ## Circular strengthening of Fox–Kleitman Lemma 6 (`0 = v_p(a) = v_p(b) < v_p(c)`) -/
 
-/-- 3-fold circular strengthening of Fox–Kleitman Lemma 6:
-if `0 = v_p(a) = v_p(b) ≤ v_p(a + b) < C = v_p(c)` and `(M - 3) * v_p(a + b) ≤ (M - 6) * C`
-with `M ≥ 6`, then `a x + b y + c z = 0` admits an `M`-colouring without monochromatic positive
-solutions. -/
-theorem avoidsThree_of_one_pos_vp {p M : ℕ} (hp : p.Prime) (hM : 6 ≤ M)
+/-- Circular valuation colouring with a palette of `k` angular tags. -/
+theorem avoidsThree_of_one_pos_vp_with_tags {p M k : ℕ} (hp : p.Prime) (hk : 0 < k) (hM : 2*k ≤ M)
+    (tags : ∀ (e : ℕ) (g : (ZMod (p^(e+1)))ˣ), g ≠ 1 →
+      ∃ col : (ZMod (p^(e+1)))ˣ → Fin k, ∀ u, col (g*u) ≠ col u)
     {a b c : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) (hab : a + b ≠ 0)
     (hva : vp p a = 0) (hvb : vp p b = 0) (hvc : 0 < vp p c)
-    (hbound : (M - 3) * vp p (a + b) ≤ (M - 6) * vp p c) :
+    (hbound : (M - k) * vp p (a + b) ≤ (M - 2*k) * vp p c) :
     AvoidsThree a b c M := by
   set C := vp p c
   set e := vp p (a + b)
-  have hM36 : (M - 6) * C + 3 * C = (M - 3) * C := by
+  have hM36 : (M - 2*k) * C + k * C = (M - k) * C := by
     rw [← add_mul]; congr 1; omega
+  have hkC : 0 < k*C := Nat.mul_pos hk hvc
   have he_lt_C : e < C := by
     by_contra hge
-    have h1 : (M - 3) * C ≤ (M - 3) * e := Nat.mul_le_mul_left _ (by omega)
+    have h1 : (M - k) * C ≤ (M - k) * e := Nat.mul_le_mul_left _ (by omega)
     omega
   set A := C - e
   have hA : 0 < A := by omega
-  have hAC : 3 * C ≤ (M - 3) * A := by
-    have h1 : (M - 3) * A + (M - 3) * e = (M - 3) * C := by
+  have hAC : k * C ≤ (M - k) * A := by
+    have h1 : (M - k) * A + (M - k) * e = (M - k) * C := by
       rw [← mul_add, Nat.sub_add_cancel (Nat.le_of_lt he_lt_C)]
     omega
   set Q := p ^ (e + 1)
@@ -572,9 +622,9 @@ theorem avoidsThree_of_one_pos_vp {p M : ℕ} (hp : p.Prime) (hM : 6 ≤ M)
   let ua : (ZMod Q)ˣ := (isUnit_intCast_zmod_of_vp_zero hp ha hva).unit
   let ub : (ZMod Q)ˣ := (isUnit_intCast_zmod_of_vp_zero hp hb hvb).unit
   have hg_ne : -ua * ub⁻¹ ≠ 1 := neg_mul_inv_ne_one hp hab rfl ua ub rfl rfl
-  obtain ⟨C₁, hC₁⟩ := cayley_three_coloring hg_ne
+  obtain ⟨C₁, hC₁⟩ := tags e _ hg_ne
   let col : ℕ → Fin M := fun n =>
-    ⟨((3 * n.factorization p) / A + (C₁ (natUnitPart (k := e + 1) hp n)).val) % M,
+    ⟨((k * n.factorization p) / A + (C₁ (natUnitPart (k := e + 1) hp n)).val) % M,
       Nat.mod_lt _ (by omega)⟩
   refine ⟨col, fun x y z hx hy hz hxy hyz heq => ?_⟩
   have hx0 : (x : ℤ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp hx)
@@ -629,14 +679,27 @@ theorem avoidsThree_of_one_pos_vp {p M : ℕ} (hp : p.Prime) (hM : 6 ≤ M)
         unit_mul_eq_of_sum_zero ua ub rfl rfl _ _ (natUnitPart_val hp hx) (natUnitPart_val hp hy) hzmod0
       have hC_ne : C₁ (natUnitPart (k := e + 1) hp y) ≠ C₁ (natUnitPart (k := e + 1) hp x) := by
         rw [huy_eq]; exact hC₁ _
-      have hcol_xy' : ((3 * vy) / A + (C₁ (natUnitPart (k := e + 1) hp x)).val) % M =
-          ((3 * vy) / A + (C₁ (natUnitPart (k := e + 1) hp y)).val) % M := by
+      have hcol_xy' : ((k * vy) / A + (C₁ (natUnitPart (k := e + 1) hp x)).val) % M =
+          ((k * vy) / A + (C₁ (natUnitPart (k := e + 1) hp y)).val) % M := by
         simpa [col, vx, vy, heqv] using hcol_xy
       have hval_eq := eq_of_add_mod_eq (by omega) (C₁ _).isLt (C₁ _).isLt hcol_xy'
       exact hC_ne (Fin.ext hval_eq.symm)
   · have hv := vp_add_eq_left hp hby0 hax0 (by omega)
     rw [add_comm, hv_ab_eq_cz, hvby] at hv
     exact circular_gap_ne hA hM hAC (by omega) (by omega) (C₁ _).isLt (C₁ _).isLt hcol_zy
+
+/-- 3-fold circular strengthening of Fox–Kleitman Lemma 6:
+if `0 = v_p(a) = v_p(b) ≤ v_p(a + b) < C = v_p(c)` and `(M - 3) * v_p(a + b) ≤ (M - 6) * C`
+with `M ≥ 6`, then `a x + b y + c z = 0` admits an `M`-colouring without monochromatic positive
+solutions. -/
+theorem avoidsThree_of_one_pos_vp {p M : ℕ} (hp : p.Prime) (hM : 6 ≤ M)
+    {a b c : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) (hab : a + b ≠ 0)
+    (hva : vp p a = 0) (hvb : vp p b = 0) (hvc : 0 < vp p c)
+    (hbound : (M - 3) * vp p (a + b) ≤ (M - 6) * vp p c) :
+    AvoidsThree a b c M := by
+  let : NeZero p := ⟨hp.ne_zero⟩
+  exact avoidsThree_of_one_pos_vp_with_tags hp (by decide : 0 < 3) hM
+    (fun _ _ hg => cayley_three_coloring hg) ha hb hc hab hva hvb hvc hbound
 
 /-! ## Prime-by-prime valuation and product inequalities at `M = 12` -/
 

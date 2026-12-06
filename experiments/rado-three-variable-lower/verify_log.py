@@ -8,6 +8,7 @@ For D >= W the value L - D equals lam = floor(log_R(b / c)), and for D <= -W the
 mu = floor(log_R(a / c)), where W is computed exactly; the tails are checked over one period of D."""
 import sys, json
 from fractions import Fraction
+from pathlib import Path
 
 def flog(t, R):
     e = 0
@@ -46,13 +47,18 @@ def log_ok(abc, num, den, q, M, col):
 
 if __name__ == "__main__":
     n = bad = 0; small = []
-    for line in open(sys.argv[1]):
+    if len(sys.argv) > 2:
+        sys.exit("Usage: verify_log.py [CERTFILE]")
+    path = Path(sys.argv[1]) if len(sys.argv) == 2 else Path(__file__).with_name("certificates.jsonl")
+    for line in open(path):
         d = json.loads(line)
         if not d.get("systems"): continue
-        assert len(d["systems"]) == 1
+        if len(d["systems"]) != 1:
+            raise ValueError(f"Expected a single class system for {d['abc']}")
         if d["systems"][0][0] != "r": continue
         S = d["systems"][0]; abc = tuple(d["abc"])
         ok, w = log_ok(abc, S[1], S[2], S[3], S[4], d["col"]); n += 1
         if not ok: bad += 1; print("LOG FAIL", abc, S, w)
         if max(abc) <= 8: small.append((abc, S))
     print(n, "logarithmic certificates, failures", bad); print("with max <= 8:", small)
+    sys.exit(1 if bad else 0)

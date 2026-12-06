@@ -142,7 +142,8 @@ private lemma ratio_gt_of_bucket_ge {R : ℝ} (hR : 1 < R) {x y : ℕ} (hx : 0 <
     _ ≤ R ^ (logBucket R x : ℝ) := Real.rpow_le_rpow_of_exponent_le hR.le hexp
     _ ≤ (x : ℝ) := hx_le
 
-private lemma step_ratio_lt {M : ℕ} {hM : 0 < M} {R : ℝ} (hR : 1 < R)
+/-- A monochromatic ratio below the next logarithmic band lies below the base. -/
+lemma step_ratio_lt {M : ℕ} {hM : 0 < M} {R : ℝ} (hR : 1 < R)
     {x y : ℕ} (hx : 0 < x) (hy : 0 < y) (hcol : logCol M hM R x = logCol M hM R y)
     (hlt : (x : ℝ) < R ^ (M - 1) * (y : ℝ)) : (x : ℝ) < R * (y : ℝ) := by
   have hle : logBucket R x - logBucket R y ≤ 0 := by
@@ -160,7 +161,8 @@ private lemma step_ratio_lt {M : ℕ} {hM : 0 < M} {R : ℝ} (hR : 1 < R)
     linarith
   simpa using ratio_lt_of_bucket_le hR hx hy hle
 
-private lemma step_ratio_gt {M : ℕ} {hM : 0 < M} {R : ℝ} (hR : 1 < R)
+/-- A monochromatic ratio above the base lies above the next logarithmic band. -/
+lemma step_ratio_gt {M : ℕ} {hM : 0 < M} {R : ℝ} (hR : 1 < R)
     {x y : ℕ} (hx : 0 < x) (hy : 0 < y) (hcol : logCol M hM R x = logCol M hM R y)
     (hgt : R * (y : ℝ) < (x : ℝ)) : R ^ (M - 1) * (y : ℝ) < (x : ℝ) := by
   have hgeM : (M : ℤ) ≤ logBucket R x - logBucket R y := by

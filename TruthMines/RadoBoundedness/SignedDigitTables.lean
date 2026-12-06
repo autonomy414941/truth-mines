@@ -1,0 +1,112 @@
+import TruthMines.RadoBoundedness.AngularBlockSections
+
+/-!
+# Signed angular-digit tables
+
+These finite conditions are evaluated by the kernel. Each successful pair
+of tables applies to all singleton exponents in the stated range.
+-/
+
+set_option autoImplicit false
+set_option maxSynthPendingDepth 128
+set_option maxRecDepth 8192
+set_option maxHeartbeats 1600000
+
+namespace TruthMines.RadoBoundedness.SingletonTransversals
+
+private def entry (row : List ℤ) (i : ℤ) := row.getD i.toNat 0
+
+private def Checked (p : ℕ) (F G : List ℤ) : Prop :=
+  let f := entry F
+  let g := entry G
+  (∀ i : Fin p, 0 ≤ g i.val+g (p-1-(i.val : ℤ)) ∧ g i.val+g (p-1-(i.val : ℤ)) < p) ∧
+  (∀ i : Fin p, i.val ≠ 0 → 0 ≤ f i.val+f (p-(i.val : ℤ)) ∧ f i.val+f (p-(i.val : ℤ)) ≤ p-2) ∧
+  (∀ x y z : Fin p, ∀ c : Fin 2, x.val ≠ 0 → y.val ≠ 0 → z.val ≠ 0 →
+    (p : ℤ) ∣ (x.val : ℤ)+z.val-y.val → ¬ (p : ℤ) ∣ (y.val : ℤ)+f x.val+f z.val-f y.val+c.val) ∧
+  (∀ x y z : Fin p, z.val ≠ 0 → (p : ℤ) ∣ (x.val : ℤ)+z.val-y.val →
+    ¬ (p : ℤ) ∣ 1+(y.val : ℤ)+g x.val+f z.val-g y.val) ∧
+  (∀ x y z : Fin p, y.val ≠ 0 → (p : ℤ) ∣ (x.val : ℤ)+z.val+1-y.val →
+    ¬ (p : ℤ) ∣ (y.val : ℤ)+g x.val+g z.val-f y.val)
+
+private def rules {p : ℕ} {F G : List ℤ} (hp : 0 < p) (h : Checked p F G) : DigitRules (p : ℤ) := by
+  let rep (x : ℤ) (hx : x < p) : Fin p := ⟨x.toNat, by omega⟩
+  have val (x : ℤ) (hx : x<p) (hx₀ : 0≤x) : (((rep x hx).val : ℕ) : ℤ)=x := by
+    exact Int.toNat_of_nonneg hx₀
+  obtain ⟨sym,opp,tri,summand,sum⟩ := h
+  refine ⟨entry F,entry G,?_,?_,?_,?_,?_⟩
+  · intro i hi hp
+    simpa only [val i hp hi] using sym (rep i hp)
+  · intro i hi hp
+    simpa only [val i hp hi.le] using opp (rep i hp) (by dsimp [rep]; omega)
+  · intro x y z δ h₁ h₂ h₃ h₄ h₅ h₆ hsum hδ hδ'
+    let c : Fin 2 := ⟨δ.toNat,by omega⟩
+    have hc : (c.val : ℤ)=δ := Int.toNat_of_nonneg hδ
+    have H := tri (rep x h₂) (rep y h₄) (rep z h₆) c (by dsimp [rep]; omega)
+      (by dsimp [rep]; omega) (by dsimp [rep]; omega)
+    simpa only [val x h₂ h₁.le,val y h₄ h₃.le,val z h₆ h₅.le,hc,hsum, true_implies] using H
+  · intro x y z h₁ h₂ h₃ h₄ h₅ h₆ hsum
+    have H := summand (rep x h₂) (rep y h₄) (rep z h₆) (by dsimp [rep]; omega)
+    simpa only [val x h₂ h₁,val y h₄ h₃,val z h₆ h₅.le,hsum, true_implies] using H
+  · intro x y z h₁ h₂ h₃ h₄ h₅ h₆ hsum
+    have H := sum (rep x h₂) (rep y h₄) (rep z h₆) (by dsimp [rep]; omega)
+    simpa only [val x h₂ h₁,val y h₄ h₃.le,val z h₆ h₅,hsum, true_implies] using H
+
+private def f7 : List ℤ := [0, 0, 0, 0, 0, 3, 1]
+private def g7 : List ℤ := [0, 0, 0, 0, 4, 1, 2]
+
+private theorem check7 : Checked 7 f7 g7 := by
+  dsimp only [Checked]
+  refine ⟨?_,?_,?_,?_,?_⟩ <;> decide +kernel
+
+/-- Angular digit tables at seven for every singleton exponent. -/
+def digitRules_seven : DigitRules 7 := rules (p := 7) (by decide) check7
+
+private def f11 : List ℤ := [0, 2, 5, 8, 5, 4, 3, 4, 0, 2, -2]
+private def g11 : List ℤ := [3, 1, 4, 1, 1, 0, -1, -1, -4, -1, -3]
+
+private theorem check11 : Checked 11 f11 g11 := by
+  dsimp only [Checked]
+  refine ⟨?_,?_,?_,?_,?_⟩ <;> decide +kernel
+
+private def f13 : List ℤ := [0, 4, 4, 0, 6, 7, 8, -2, -4, 0, 0, -1, -4]
+private def g13 : List ℤ := [10, 10, 2, 11, 10, 11, 0, -11, -10, -11, -2, -10, -10]
+
+private theorem check13 : Checked 13 f13 g13 := by
+  dsimp only [Checked]
+  refine ⟨?_,?_,?_,?_,?_⟩ <;> decide +kernel
+
+private def f17 : List ℤ := [0, 6, 2, 7, 2, 8, 2, 9, 1, 13, 0, 11, 5, 1, -7, 4, -1]
+private def g17 : List ℤ := [15, 14, 5, 11, 4, 7, 9, 16, 0, -16, -9, -7, -4, -11, -5, -14, -15]
+
+private theorem check17 : Checked 17 f17 g17 := by
+  dsimp only [Checked]
+  refine ⟨?_,?_,?_,?_,?_⟩ <;> decide +kernel
+
+private def f19 : List ℤ := [0, 7, 14, 1, 18, 10, 12, 0, 17, 13, -10, -15, 6, -10, -9, -7, 15, -3, -3]
+private def g19 : List ℤ := [12, 1, 18, 12, 8, 12, 11, 11, 18, 0, -18, -11, -11, -12, -8, -12, -18, -1, -12]
+
+private theorem check19 : Checked 19 f19 g19 := by
+  dsimp only [Checked]
+  refine ⟨?_,?_,?_,?_,?_⟩ <;> decide +kernel
+
+/-- The digit restrictions at eleven, thirteen, seventeen and nineteen. -/
+theorem digitRules_of_small_prime {p : ℕ} (hp : p=11 ∨ p=13 ∨ p=17 ∨ p=19) :
+    Nonempty (DigitRules (p : ℤ)) := by
+  rcases hp with rfl | rfl | rfl | rfl
+  · exact ⟨rules (by decide) check11⟩
+  · exact ⟨rules (by decide) check13⟩
+  · exact ⟨rules (by decide) check17⟩
+  · exact ⟨rules (by decide) check19⟩
+
+/-- Eleven colours suffice for every singleton exponent at these four primes
+whenever three times the pair-sum valuation is at most twice that exponent. -/
+theorem minColours_le_eleven_of_singleton_two_thirds {p : ℕ} (hp : p=11 ∨ p=13 ∨ p=17 ∨ p=19)
+    {a b c : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) (hab : a+b ≠ 0)
+    (hva : vp p a = 0) (hvb : vp p b = 0) (hvc : 0 < vp p c)
+    (hscale : 3 * vp p (a+b) ≤ 2 * vp p c) : minColours ![a,b,c] ≤ 11 := by
+  obtain ⟨D⟩ := digitRules_of_small_prime hp
+  have prime : p.Prime := by rcases hp with rfl | rfl | rfl | rfl <;> decide
+  exact minColours_le_of_avoids ((avoidsColoring_iff_avoidsThree a b c 11).mpr
+    (avoids_of_digit_rules prime D ha hb hc hab hva hvb hvc hscale))
+
+end TruthMines.RadoBoundedness.SingletonTransversals
