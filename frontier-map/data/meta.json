@@ -6125,6 +6125,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "witten-wrt-asymptotic-expansion-conjecture:seifert-polar-residue-support": {
+        "checked_results": [
+          {
+            "case": "witten-wrt-asymptotic-expansion-conjecture:seifert-polar-residue-support",
+            "check": "review: audited eqs. (1)-(5), empty-chamber odd-vertex lift, submersion regular-value proof, SU(2) Poisson kernel and periodic Bernoulli Fourier match, and worked examples by hand; live-verified Hansen math/0510549 (eq:Zpolarsing, Thm 4.4, Conj 4.9, §5 p. 57 drop) and Jeffrey-Mare math/0211424 Thm 2.2 verbatim from arXiv TeX; replayed verify.py and independent.py (638 off-wall labels + 6 negative controls) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "witten-wrt-asymptotic-expansion-conjecture:seifert-polar-residue-support:hansen-conjecture-4-9-and-phase-support",
+            "locator": "README.md, Residue Theorem and Phase Theorem (kernel split eq. (2), Jeffrey-Mare odd-vertex common lift on empty chambers, exact degree m-3 and SU(2) Poisson-kernel orbital density eqs. (3)-(5), Hansen §5 p. 57 missing l*beta_0/2 isolation)",
+            "quote": "**Residue theorem.** For an off-wall label the genus-zero polar polynomial \\(Z_1^{(l,\\mathbf n')}(r)\\) vanishes identically if \\(I\\notin C_1\\cdots C_n\\). If \\(I\\in C_1\\cdots C_n\\), then \\(m\\ge3\\) and its degree is exactly \\(m-3\\). Here \\(r=k+2\\) is the shifted level. The proof below gives its leading coefficient including central factors.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/7531c7703cd73a5588547718c9074ca91c13cb5f/experiments/seifert-polar-residue-support/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "zarankiewicz-problem-k33-k22:dimensions=23x24,k=3,3": {
         "checked_results": [
           {
@@ -6696,7 +6718,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T09:16:13Z",
+  "generated_at": "2026-12-06T09:24:22Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11507,10 +11529,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1098,
+      "active": 1097,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 316,
+      "ours": 317,
       "quiet": 3510
     },
     "coverage_tier": {
@@ -11525,9 +11547,9 @@
       "settled": 99
     },
     "drift": {
-      "current": 1259,
+      "current": 1258,
       "moved": 264,
-      "unchecked": 3450
+      "unchecked": 3451
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11543,7 +11565,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 342,
+      "truth_mines": 343,
       "wikipedia": 375
     },
     "own_mentions": 1506,
