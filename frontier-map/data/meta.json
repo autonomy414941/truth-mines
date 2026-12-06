@@ -2960,6 +2960,28 @@
           "kakeya-conjecture-r4:minkowski-dimension-in-r4:implied-by-spherical-restriction"
         ]
       },
+      "fujita-conjecture:grassmann-bundle-adjoints": {
+        "checked_results": [
+          {
+            "case": "fujita-conjecture:grassmann-bundle-adjoints",
+            "check": "review: audited every algebraic-geometric step (finite-morphism affine base change + Nakayama for arbitrary nonreduced Z, generic symmetric m-form radical U & elementary modification colength U', characteristic-0 Sym^{m-1} slope rule, canonical bundle omega_X, Plucker HN slope denominator d <= r & d=r => gcd(r,s)=1, two-slope interpolation eq. (2), Plucker line & Atiyah-Chirvasitu elliptic section sharpness, borderline t=h=1 collapse & semistable Plucker quadratic relations direct summand R -> U^2(-D) vanishing for ell >= 2, fixed-bundle degree arithmetic); verified Dao 2611.09532v2, Chirvasitu 2407.07344v1 Thm 2.7(1), Biswas-Parameswaran 1302.2390 Prop 4.1 live; replayed verify_threshold.py (52311 slope configs + 2610 sharpness checks) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "fujita-conjecture:grassmann-bundle-adjoints:sharp-mixed-length-ell-threshold",
+            "locator": "README.md, Main Theorem (N(r,s,ell)=r+ell-1+1_{gcd(r,s)=1} for all Grassmann bundles Gr_s(E) over curves), Colength Lemma (eq. (1)), Plucker-slope interpolation (eq. (2)), sharpness constructions, and borderline obstruction classification + fixed-bundle Corollary for ell >= 2",
+            "quote": "**Theorem.** The least uniform threshold, over all such $C,E$ with the\ngiven ranks, is\n$$\nN(r,s,\\ell)=r+\\ell-1+\\mathbf 1_{\\gcd(r,s)=1}.\n$$\nFor all $k\\ge N(r,s,\\ell)$ and all ample $L_1,\\ldots,L_k$ on $X$,\nthe restriction of global sections of $K_X+\\sum_i L_i$ to any\nlength-$\\ell$ subscheme is surjective. At $k=N-1$ the assertion can\nfail even when all the $L_i$ coincide.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/2e47946cd59495513be69334303b480ba6ebabb4/experiments/grassmann-bundle-adjoints/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "gaussian-minimum-zones": {
         "checked_results": [
           {
@@ -6630,7 +6652,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T08:33:28Z",
+  "generated_at": "2026-12-06T08:38:52Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11441,10 +11463,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1100,
+      "active": 1099,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 313,
+      "ours": 314,
       "quiet": 3511
     },
     "coverage_tier": {
@@ -11460,8 +11482,8 @@
     },
     "drift": {
       "current": 1259,
-      "moved": 265,
-      "unchecked": 3449
+      "moved": 264,
+      "unchecked": 3450
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11477,7 +11499,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 339,
+      "truth_mines": 340,
       "wikipedia": 375
     },
     "own_mentions": 1506,
