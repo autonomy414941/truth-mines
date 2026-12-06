@@ -2017,6 +2017,28 @@
           "burau-representation-n4-faithfulness:generic-reduced-burau:brunnian-restriction-suffices"
         ]
       },
+      "burnside-group-b25:primitive-fifth-power-representations": {
+        "checked_results": [
+          {
+            "case": "burnside-group-b25:primitive-fifth-power-representations",
+            "check": "review: audited SL_2 trace obstruction, reducible 3D splitting, 7-letter SL_3 fifth-torsion trace alphabet and Nielsen sieve (2401->347->119 mod 101 and 2401->279->119 in Z[zeta_5], 117 diagonal + 2 constant profiles), Vandermonde diagonal recovery and principal-minor cycle elimination forcing exactly 4 irreducible classes, signature-(2,1) Hermitian form H=diag(1,1,-1/s) and null-line ping-pong on W^k=(A^2 B_s^2)^k and A^j W^k A^{-j}, and residual finiteness; independently checked matrices, Hermitian invariance, and tr(W)=2s^2 in Python plus 2/2 arXiv sources HTTP 200 (2308.14302, 2607.13316); replayed verify.py and independent.py (68/68 checks) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "burnside-group-b25:primitive-fifth-power-representations:degree-three-classification-and-kernel-free-subgroup",
+            "locator": "README.md, Classification (all complex representations of G = F_2/<primitive 5th powers> through dimension 3: character direct sums plus exactly 4 irreducible classes (A, B_s) and (A, B_s^T) up to character twist and conjugacy; single relation (a^2 b^2)^5 = 1 kills all 4 while all length <= 3 words already have 5th power 1) and Theorem (explicit rank-2 free subgroup in ker(G -> B(2, 5)) via null-line ping-pong on signature-(2,1) Hermitian form, giving explicit negative answer to Bou-Rabee-Hooper Question 1(c))",
+            "quote": "**Classification.** Every complex representation of \\(G\\) of dimension at most two is a direct sum of characters. In dimension three there are direct sums of characters and, up to a character twist and conjugacy, exactly four further representations. They are irreducible and all have a free subgroup in their image.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/6f6eba6e0715c39cf7ab7cf0eb701b992883f83a/experiments/primitive-fifth-power-representations/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "caccetta-haggkvist-conjecture:directed-triangle-density": {
         "checked_results": [
           {
@@ -8162,7 +8184,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T16:19:21Z",
+  "generated_at": "2026-12-06T16:21:50Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -12982,8 +13004,8 @@
       "active": 1095,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 323,
-      "quiet": 3507
+      "ours": 324,
+      "quiet": 3506
     },
     "coverage_tier": {
       "high": 21,
@@ -12997,8 +13019,8 @@
       "settled": 102
     },
     "drift": {
-      "current": 1047,
-      "moved": 245,
+      "current": 1048,
+      "moved": 244,
       "unchecked": 3681
     },
     "fields_covered": 30,
@@ -13015,7 +13037,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 365,
+      "truth_mines": 366,
       "wikipedia": 375
     },
     "own_mentions": 1506,
@@ -13039,8 +13061,8 @@
     "verification": {
       "certificate": 120,
       "lean": 491,
-      "none": 3449,
-      "paper": 897,
+      "none": 3448,
+      "paper": 898,
       "unverified": 16
     }
   }
