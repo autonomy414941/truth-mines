@@ -2,6 +2,8 @@
 
 Every realization of a combinatorial cube admits a shortest shadow path between every pair of vertices. In fact, for any fixed target linear objective and any starting vertex, a single auxiliary objective makes the shadow reach a closest optimizer in exactly the graph distance to the optimal face. This answers Alexander Black's Open Problem 3.5 in the negative. With both objectives free, every prescribed shortest path is realizable. A common formula for an entire cube routes all ordered vertex pairs simultaneously in any specified coordinate order. [Black, §3](https://arxiv.org/pdf/2403.04886v2)
 
+The complete Lean 4 formalization (`TruthMines/ShortestShadowPathsOnCubes/`) is registered in the Palomar Registry as [`PALOMAR-2026-12-06-000010`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000010&version=1) (standalone repository: [`truth-mines/shortest-shadow-paths-on-cubes`](https://github.com/truth-mines/shortest-shadow-paths-on-cubes)).
+
 ## Shadow paths and facet slacks
 
 Let $P$ be a full-dimensional bounded polytope in its ambient Euclidean space. For two covectors $w,c$ consider the linear programs with objectives
