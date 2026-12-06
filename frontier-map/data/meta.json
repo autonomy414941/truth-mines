@@ -1811,6 +1811,28 @@
           "burau-representation-n4-faithfulness:generic-reduced-burau:brunnian-restriction-suffices"
         ]
       },
+      "caratheodory-conjecture:quasianalytic-umbilic-threshold": {
+        "checked_results": [
+          {
+            "case": "caratheodory-conjecture:quasianalytic-umbilic-threshold",
+            "check": "review: audited every analytic step (Denjoy-Carleman equivalence (1), ray gap 1/2048, complex radius & bidisk estimate Re[B(sigma)cosh(u-sigma)] >= (1/2)B(s)cosh(u-s), Cauchy bound (6) on both derivative ranges n >= floor(e^(s/4)) and n < floor(e^(s/4)), half-integer winding -(k+2), pole-chart cancellation (|z|^2 h(1/z))_{zz} = zbar z^-3 h_{WW}(1/z), great-circle global support convexity, and quasianalytic Taylor reduction); verified Bierstone-Milman math/0108204 secs 2-4 & Thm 6.2(III) and Ando-Umehara 2610.34036v2 verbatim live; replayed verify.py and independent.py under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "caratheodory-conjecture:quasianalytic-umbilic-threshold:denjoy-carleman-equivalence",
+            "locator": "README.md, Main Theorem (1 <=> 2 <=> 3 for normalized log-convex derivation-stable Roumieu classes C_m), frequency-doubling periodic homotopy with ray gap 1/2048, Denjoy-Carleman radius budget (1), analytic scale-averaging (3)-(5), inversion & Cauchy bounds (6), global support convexity, and quasianalytic converse via Bierstone-Milman Thm 6.2(III) + Ivanov (2002)",
+            "quote": "**Theorem.** Let \\(m_0=1,\\ m_n>0\\) be log-convex, with \\(m_{n+1}/m_n\\le C^{n+1}\\). Write \\(\\mathcal C_m\\) for the Roumieu class with local derivative bounds \\(C_K^{n+1}n!m_n\\) on compact subsets. A surface of this class admits regular local parametrizations in the class, or equivalently local graph charts by the inverse function theorem. Within these classes the following are equivalent.\n\n1. \\(\\mathcal C_m\\) is nonquasianalytic.\n2. Some positively curved closed \\(\\mathcal C_m\\) surface in \\(\\mathbb R^3\\) has exactly one umbilic.\n3. Some immersed \\(\\mathcal C_m\\) surface has an isolated umbilic of index greater than one.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/59e873b85bdd2294881e1c8a6d9432ddad440481/experiments/quasianalytic-umbilic-threshold/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "centered-ball-maximal-dimension-free-endpoint:maximal-function-on-proper-affine-subspaces": {
         "checked_results": [],
         "flaws": [],
@@ -6586,7 +6608,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T06:55:31Z",
+  "generated_at": "2026-12-06T08:00:19Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11397,10 +11419,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1101,
+      "active": 1100,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 311,
+      "ours": 312,
       "quiet": 3512
     },
     "coverage_tier": {
@@ -11415,9 +11437,9 @@
       "settled": 99
     },
     "drift": {
-      "current": 1260,
+      "current": 1259,
       "moved": 265,
-      "unchecked": 3448
+      "unchecked": 3449
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11433,7 +11455,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 337,
+      "truth_mines": 338,
       "wikipedia": 375
     },
     "own_mentions": 1506,
