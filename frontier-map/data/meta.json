@@ -1703,6 +1703,38 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "burau-representation-n4-faithfulness:brunnian-parity-argument": {
+        "checked_results": [
+          {
+            "case": "burau-representation-n4-faithfulness:brunnian-parity-argument",
+            "check": "review: audited Moody parity identity |M(-1)|=iota, verified W=[(sigma1 sigma2)^6,[[A14,A24],A34]] via verify.py (all 4 deletions trivial, t=-1 identity, t=2 first entry 61021/4096) and 3 negative controls, checked arXiv:2607.05283v2 Prop 6.7/Thm 6.9 and Fuglede README",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "burau-representation-n4-faithfulness:brunnian-parity-argument:specialized-kernel-obstruction",
+            "locator": "README.md, An explicit witness in the Brunnian subgroup and The contradiction in Section 6",
+            "quote": "For an explicit nontrivial Brunnian four-braid $, take any conjugate\n$ and add any number of fixed strands.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/ba4aa4442f4c6739fc5e293a4b42382573b6ae75/experiments/brunnian-burau-parity-obstruction/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "burau-representation-n4-faithfulness:brunnian-parity-argument",
+            "check": "review: audited Moody parity identity |M(-1)|=iota, verified W=[(sigma1 sigma2)^6,[[A14,A24],A34]] via verify.py (all 4 deletions trivial, t=-1 identity, t=2 first entry 61021/4096) and 3 negative controls, checked arXiv:2607.05283v2 Prop 6.7/Thm 6.9 and Fuglede README",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "burau-representation-n4-faithfulness:brunnian-parity-argument:specialized-kernel-obstruction",
+            "locator": "README.md, An explicit witness in the Brunnian subgroup and The contradiction in Section 6",
+            "quote": "For an explicit nontrivial Brunnian four-braid $, take any conjugate\n$ and add any number of fixed strands.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/ba4aa4442f4c6739fc5e293a4b42382573b6ae75/experiments/brunnian-burau-parity-obstruction/README.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
       "burau-representation-n4-faithfulness:generic-reduced-burau": {
         "checked_results": [
           {
@@ -6340,7 +6372,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T01:35:27Z",
+  "generated_at": "2026-12-06T01:38:28Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -11151,10 +11183,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1112,
+      "active": 1111,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 296,
+      "ours": 297,
       "quiet": 3513
     },
     "coverage_tier": {
@@ -11164,14 +11196,14 @@
     "curated": 597,
     "curated_status": {
       "bounded": 179,
-      "claimed": 97,
-      "open": 222,
+      "claimed": 96,
+      "open": 223,
       "settled": 99
     },
     "drift": {
       "current": 1262,
-      "moved": 270,
-      "unchecked": 3438
+      "moved": 269,
+      "unchecked": 3439
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -11187,15 +11219,15 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 323,
+      "truth_mines": 324,
       "wikipedia": 375
     },
     "own_mentions": 1506,
     "problems": 4970,
     "status": {
       "bounded": 180,
-      "claimed": 204,
-      "open": 3558,
+      "claimed": 203,
+      "open": 3559,
       "settled": 1028
     },
     "tier": {
@@ -11212,8 +11244,8 @@
       "certificate": 119,
       "lean": 488,
       "none": 3449,
-      "paper": 897,
-      "unverified": 17
+      "paper": 898,
+      "unverified": 16
     }
   }
 }
