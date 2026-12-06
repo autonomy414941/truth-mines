@@ -222,9 +222,9 @@
     }
   ],
   "datacite_feed": {
-    "checked_at": "2026-12-06T12:07:15Z",
-    "covered_until": "2026-12-06T00:03:38Z",
-    "error": "DataCite error: network error (TimeoutError): The read operation timed out",
+    "checked_at": "2026-12-06T16:00:43Z",
+    "covered_until": "2026-12-06T15:59:23Z",
+    "error": "",
     "matched_dois": [
       "10.5281/zenodo.23605770",
       "10.5281/zenodo.24701225",
@@ -394,6 +394,7 @@
       "10.5281/zenodo.24807502",
       "10.5281/zenodo.24808317",
       "10.5281/zenodo.24809167",
+      "10.5281/zenodo.24810362",
       "10.5281/zenodo.24810470",
       "10.5281/zenodo.24810702",
       "10.5281/zenodo.24811289",
@@ -439,7 +440,9 @@
       "10.5281/zenodo.24852139",
       "10.5281/zenodo.24852143",
       "10.5281/zenodo.24852145",
+      "10.5281/zenodo.24852147",
       "10.5281/zenodo.24852152",
+      "10.5281/zenodo.24852153",
       "10.5281/zenodo.24852553",
       "10.5281/zenodo.24852599",
       "10.5281/zenodo.24852998",
@@ -491,9 +494,38 @@
       "10.5281/zenodo.24875324",
       "10.5281/zenodo.24876640",
       "10.5281/zenodo.24877803",
-      "10.5281/zenodo.24877836"
+      "10.5281/zenodo.24877836",
+      "10.5281/zenodo.24879538",
+      "10.5281/zenodo.24880616",
+      "10.5281/zenodo.24881465",
+      "10.5281/zenodo.24881557",
+      "10.5281/zenodo.24881674",
+      "10.5281/zenodo.24883482",
+      "10.5281/zenodo.24883599",
+      "10.5281/zenodo.24884591",
+      "10.5281/zenodo.24885263",
+      "10.5281/zenodo.24885322",
+      "10.5281/zenodo.24885484",
+      "10.5281/zenodo.24885495",
+      "10.5281/zenodo.24885676",
+      "10.5281/zenodo.24886152",
+      "10.5281/zenodo.24886245",
+      "10.5281/zenodo.24886472",
+      "10.5281/zenodo.24887229",
+      "10.5281/zenodo.24887247",
+      "10.5281/zenodo.24888792",
+      "10.5281/zenodo.24888816",
+      "10.5281/zenodo.24889147",
+      "10.5281/zenodo.24889574",
+      "10.5281/zenodo.24889971",
+      "10.5281/zenodo.24890726",
+      "10.5281/zenodo.24890768",
+      "10.5281/zenodo.24892209",
+      "10.5281/zenodo.24893686",
+      "10.5281/zenodo.24894731",
+      "10.5281/zenodo.24895381"
     ],
-    "status": "error"
+    "status": "ok"
   },
   "evidence": {
     "boundary_mismatches": [],
@@ -728,6 +760,38 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "alon-tarsi-short-cycle-cover:fixed-weight-cycle-space-estimate": {
+        "checked_results": [
+          {
+            "case": "alon-tarsi-short-cycle-cover:fixed-weight-cycle-space-estimate",
+            "check": "review: At lengths 5 and 20 the 7/9 and 2/9 weighted per-component coefficients in Claims 5 and 6 equal 8i/15 exactly. A uniform improvement to Claim 7's component coefficient therefore requires new information beyond these two fixed estimates. This checks the coefficient obstruction, without assuming the cover bound is attained by any graph.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "alon-tarsi-short-cycle-cover:fixed-weight-cycle-space-estimate:kompisova-lukotka-tight-lengths-five-and-twenty",
+            "locator": "Claims 5–7 and proof of Theorem 2",
+            "quote": "bound is tight for i = 5 and i = 20.",
+            "source": "https://doi.org/10.37236/9284",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "alon-tarsi-short-cycle-cover:fixed-weight-cycle-space-estimate",
+            "check": "review: At lengths 5 and 20 the 7/9 and 2/9 weighted per-component coefficients in Claims 5 and 6 equal 8i/15 exactly. A uniform improvement to Claim 7's component coefficient therefore requires new information beyond these two fixed estimates. This checks the coefficient obstruction, without assuming the cover bound is attained by any graph.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "alon-tarsi-short-cycle-cover:fixed-weight-cycle-space-estimate:kompisova-lukotka-tight-lengths-five-and-twenty",
+            "locator": "Claims 5–7 and proof of Theorem 2",
+            "quote": "bound is tight for i = 5 and i = 20.",
+            "source": "https://doi.org/10.37236/9284",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
       "alperin-mckay-conjecture": {
         "checked_results": [],
         "flaws": [],
@@ -762,6 +826,28 @@
             "locator": "Ruhstorfer Theorem A and following paragraph; all finite simple groups satisfy iAM at 2",
             "quote": "The Alperin–McKay conjecture holds for the prime $\\ell=2$.",
             "source": "https://arxiv.org/abs/2204.06373v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "alperin-weight-conjecture:inductive-blockwise-prime-two-selected-lie-types": {
+        "checked_results": [
+          {
+            "case": "alperin-weight-conjecture:inductive-blockwise-prime-two-selected-lie-types",
+            "check": "review: Checked the two theorem statements and their roles in Section 5; the spin family excludes exceptional Schur multipliers, and the F4(q) result covers odd q at prime 2.",
+            "checked": true,
+            "claim": "proof",
+            "id": "alperin-weight-conjecture:inductive-blockwise-prime-two-selected-lie-types:feng-yu-zhang-two-blocks",
+            "locator": "Theorems 1 and 2",
+            "quote": "The inductive blockwise Alperin weight condition holds for every 2-block of every simple",
+            "source": "https://arxiv.org/abs/2401.00156v5",
             "type": "result"
           }
         ],
@@ -1365,6 +1451,38 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "bloch-and-landau-constants:round-two-universal-inverse-disk-lean-transfer": {
+        "checked_results": [
+          {
+            "case": "bloch-and-landau-constants:round-two-universal-inverse-disk-lean-transfer",
+            "check": "review: The release lists moment-row linkage, source-window validity, replay over 7,501,824 profile choices, and maximal radial-lift escape as remaining Lean obligations. The Zenodo version contains the manuscript only. The standalone verifier was not replayed in this audit.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "bloch-and-landau-constants:round-two-universal-inverse-disk-lean-transfer:finite-certificate-transfer-outside-lean",
+            "locator": "Abstract; Section 8, Remaining obligations to close the Lean proof",
+            "quote": "the end-to-end universal inverse-disk certificate transfer remains open in Lean.",
+            "source": "https://doi.org/10.5281/zenodo.24852147",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "bloch-and-landau-constants:round-two-universal-inverse-disk-lean-transfer",
+            "check": "review: The release lists moment-row linkage, source-window validity, replay over 7,501,824 profile choices, and maximal radial-lift escape as remaining Lean obligations. The Zenodo version contains the manuscript only. The standalone verifier was not replayed in this audit.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "bloch-and-landau-constants:round-two-universal-inverse-disk-lean-transfer:finite-certificate-transfer-outside-lean",
+            "locator": "Abstract; Section 8, Remaining obligations to close the Lean proof",
+            "quote": "the end-to-end universal inverse-disk certificate transfer remains open in Lean.",
+            "source": "https://doi.org/10.5281/zenodo.24852147",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
       "bochner-riesz-conjecture:four-dimensional-moreira-range": {
         "checked_results": [
           {
@@ -1626,6 +1744,29 @@
         "grounded": [
           "proof"
         ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "borsuk-conjecture-low-dimension:complex-three-space-rank-one-projectors": {
+        "checked_results": [
+          {
+            "case": "borsuk-conjecture-low-dimension:complex-three-space-rank-one-projectors",
+            "check": "review: Checked the nine-cap and Borsuk–Ulam bounds in Theorem 1.1; the author's paper reports a Lean kernel check of the projector equality and Euclidean realization.",
+            "checked": true,
+            "claim": "bound",
+            "direction": "=",
+            "id": "borsuk-conjecture-low-dimension:complex-three-space-rank-one-projectors:li-exact-borsuk-number-nine",
+            "locator": "Theorem 1.1; Corollary 3.6; Proposition 4.4; Section 6.2",
+            "quantity": "Borsuk number of the compact CP^2 projector set",
+            "quote": "has Frobenius diameter √ 2 and satisfies b(X) = 9.",
+            "source": "https://doi.org/10.5281/zenodo.24791487",
+            "type": "result",
+            "value": 9
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
@@ -2074,6 +2215,48 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "cannon-conjecture-hyperbolic-groups:cocompact-kleinian-for-faithful-orientation-preserving-sphere-action": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "cannon-conjecture-hyperbolic-groups:cocompact-kleinian-for-faithful-orientation-preserving-sphere-action:cubulation-implies-kleinian-realization"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "cannon-conjecture-hyperbolic-groups:cubulation-with-faithful-orientation-preserving-sphere-action": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "cannon-conjecture-hyperbolic-groups:cocompact-kleinian-for-faithful-orientation-preserving-sphere-action:cubulation-implies-kleinian-realization"
+        ]
+      },
+      "cannon-conjecture-hyperbolic-groups:lean-cayley-graph-formulation": {
+        "checked_results": [
+          {
+            "case": "cannon-conjecture-hyperbolic-groups:lean-cayley-graph-formulation",
+            "check": "review: Matched the challenge signature to the solution and checked MathVet's comparator receipt (https://github.com/mathvet/mathvet/blob/899d421729f1e4c5f08d302773762b141c52b845/reviews/openai-math/evidence/cloud/CannonGeometricAction.comparator.txt) against the same upstream commit. The comparator accepts the encoded statement with the three standard Lean axioms. Review of the translation and the expository manuscript remains open.",
+            "checked": true,
+            "claim": "proof",
+            "id": "cannon-conjecture-hyperbolic-groups:lean-cayley-graph-formulation:kernel-accepted-proper-cocompact-action",
+            "locator": "OAI.CannonRelease.cannon; versioned MathVet comparator run on 2026-10-08",
+            "quote": "∃ ρ : G →* H3Isom, ProperAction ρ ∧ CocompactAction ρ ∧\n      (ρ.ker : Set G).Finite",
+            "source": "https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/Geometry/Cannon/Main.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "caratheodory-conjecture:quasianalytic-umbilic-threshold": {
         "checked_results": [
           {
@@ -2092,6 +2275,26 @@
         "grounded": [
           "proof"
         ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "cartan-hadamard-conjecture:all-dimensions-nonpositive-space-form-comparison": {
+        "checked_results": [
+          {
+            "case": "cartan-hadamard-conjecture:all-dimensions-nonpositive-space-form-comparison",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "cartan-hadamard-conjecture:all-dimensions-nonpositive-space-form-comparison:agnoletto-da-silva-nardulli-resende-claim",
+            "locator": "Theorem 1.1; Theorem 3.1",
+            "quote": "obtaining the generalized conjecture, including its equality case, in every dimension.",
+            "source": "https://arxiv.org/abs/2610.37817v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
@@ -2210,6 +2413,48 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "cherlin-zilber-conjecture:counterexample-exists": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "cherlin-zilber-conjecture:counterexample-exists:nonsplit-sharp-two-transitivity-refutes-algebraicity"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "cherlin-zilber-conjecture:nonsplit-sharply-two-transitive-finite-morley-rank": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "cherlin-zilber-conjecture:counterexample-exists:nonsplit-sharp-two-transitivity-refutes-algebraicity"
+        ]
+      },
+      "cherlin-zilber-conjecture:split-bn-pair-rank-at-least-two": {
+        "checked_results": [
+          {
+            "case": "cherlin-zilber-conjecture:split-bn-pair-rank-at-least-two",
+            "check": "review: The classification in Theorem 3.10 supplies an algebraic group over an interpretable field. The field has finite Morley rank and is algebraically closed by Theorem 2.3.",
+            "checked": true,
+            "claim": "proof",
+            "id": "cherlin-zilber-conjecture:split-bn-pair-rank-at-least-two:split-bn-pair-algebraicity",
+            "locator": "Corollary 3.11",
+            "quote": "with a split BN-pair of rank at least 2",
+            "source": "https://arxiv.org/abs/2606.18207v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "chowdhury-arc-matrix-rank-separation:odd-q-ge-7-k5-e1-m8": {
         "checked_results": [
           {
@@ -2297,6 +2542,51 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "chromatic-number-of-the-plane:open-disk-radius-twenty-three-twentieths": {
+        "checked_results": [
+          {
+            "case": "chromatic-number-of-the-plane:open-disk-radius-twenty-three-twentieths",
+            "check": "review: Checked the induced-subgraph scope and exact-coordinate and colouring procedures described in the paper. The two LRAT checks are author-reported; the proof files were not retained.",
+            "checked": true,
+            "claim": "construction",
+            "id": "chromatic-number-of-the-plane:open-disk-radius-twenty-three-twentieths:varadarajan-3676-vertex-example",
+            "locator": "Theorem 1; Sections 2–4",
+            "quote": "There is a 5-chromatic unit-distance graph with 3676 vertices and 18134 edges in the open disk of radius 23/20",
+            "source": "https://doi.org/10.5281/zenodo.24791269",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "collatz-conjecture:contiguous-convergence-range": {
+        "checked_results": [
+          {
+            "case": "collatz-conjecture:contiguous-convergence-range",
+            "check": "review: Checked the limit against Section 6 and Table 10, and reviewed work-unit coverage and the smaller-iterate stopping criterion in Sections 3–4. The original distributed computation was not rerun. The endpoint 2^71 reaches 1 by repeated halving.",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "collatz-conjecture:contiguous-convergence-range:published-distributed-verification",
+            "locator": "Section 6 and Table 10",
+            "quantity": "largest covered starting value",
+            "quote": "we have managed to verify the convergence of the Collatz conjecture for all numbers up to the limit of",
+            "source": "https://doi.org/10.1007/s11227-025-07337-0",
+            "type": "result",
+            "value": "2361183241434822606848"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "complex-almost-hadamard-tensor-characterization": {
         "checked_results": [
           {
@@ -2366,6 +2656,70 @@
         "grounded": [],
         "incoming_implications": [],
         "obstructions": [],
+        "outgoing_implications": []
+      },
+      "conway-99-graph:order-eight-projected-gegenbauer-relaxation": {
+        "checked_results": [
+          {
+            "case": "conway-99-graph:order-eight-projected-gegenbauer-relaxation",
+            "check": "review: Replayed the full exact check of all 1,079 positive-semidefinite blocks and 2,465 integer-cut families for the feasible integer vector with P=142.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "conway-99-graph:order-eight-projected-gegenbauer-relaxation:healy-gardner-integer-witness",
+            "locator": "Theorem 3.2(ii); Appendix A",
+            "quote": "satisfies all 1,079 blocks and all 2,465 integer-cut families.",
+            "source": "https://doi.org/10.5281/zenodo.24763240",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "conway-99-graph:order-eight-projected-gegenbauer-relaxation",
+            "check": "review: Replayed the full exact check of all 1,079 positive-semidefinite blocks and 2,465 integer-cut families for the feasible integer vector with P=142.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "conway-99-graph:order-eight-projected-gegenbauer-relaxation:healy-gardner-integer-witness",
+            "locator": "Theorem 3.2(ii); Appendix A",
+            "quote": "satisfies all 1,079 blocks and all 2,465 integer-cut families.",
+            "source": "https://doi.org/10.5281/zenodo.24763240",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "conway-99-graph:order-nine-projected-gegenbauer-relaxation": {
+        "checked_results": [
+          {
+            "case": "conway-99-graph:order-nine-projected-gegenbauer-relaxation",
+            "check": "review: Replayed the full exact check: all 41,761 SRG equations vanish, all 13,315 integer-cut families hold, and all 3,510 positive-semidefinite blocks pass (2,160 positive definite and 1,350 singular). This witness uses q=56, harmonic degrees 1–6 and cuts at anchor orders 6 and 7, with g=12 and P=196.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "conway-99-graph:order-nine-projected-gegenbauer-relaxation:healy-gardner-integer-witness",
+            "locator": "Theorem 3.5(i)–(iv); Corollary 3.6",
+            "quote": "all 3,510/3,510 PSD blocks are positive semidefinite over Q",
+            "source": "https://doi.org/10.5281/zenodo.24763240",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "conway-99-graph:order-nine-projected-gegenbauer-relaxation",
+            "check": "review: Replayed the full exact check: all 41,761 SRG equations vanish, all 13,315 integer-cut families hold, and all 3,510 positive-semidefinite blocks pass (2,160 positive definite and 1,350 singular). This witness uses q=56, harmonic degrees 1–6 and cuts at anchor orders 6 and 7, with g=12 and P=196.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "conway-99-graph:order-nine-projected-gegenbauer-relaxation:healy-gardner-integer-witness",
+            "locator": "Theorem 3.5(i)–(iv); Corollary 3.6",
+            "quote": "all 3,510/3,510 PSD blocks are positive semidefinite over Q",
+            "source": "https://doi.org/10.5281/zenodo.24763240",
+            "type": "result"
+          }
+        ],
         "outgoing_implications": []
       },
       "conway-thrackle-edge-constant:bipartite-planar-girth-ten-and-bicycles-through-order-sixteen": {
@@ -2832,6 +3186,29 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "densest-packing-regular-tetrahedra": {
+        "checked_results": [
+          {
+            "case": "densest-packing-regular-tetrahedra",
+            "check": "review: Replayed the 128-bit Arb certificate with python-flint 0.9.0. The verified deficit exceeds 10^−12 and the proof permits arbitrary rotations.",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "densest-packing-regular-tetrahedra:arb-certified-upper-density-gap",
+            "locator": "Opening theorem statement and Global density bound",
+            "quantity": "upper packing density",
+            "quote": "The upper density of every packing of congruent regular tetrahedra in three dimensions is at most $1-10^{-12}$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/4638b9c92823a2dc7837a01040c77f06ed62c4da/experiments/tetrahedron-packing-density/README.md",
+            "type": "result",
+            "value": "999999999999/1000000000000"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "dimer-entropy-z3": {
         "checked_results": [
           {
@@ -3185,6 +3562,114 @@
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
+      },
+      "erdos-szekeres-higher-dim-holes:dimension-4-size-8-convex-hole": {
+        "checked_results": [
+          {
+            "case": "erdos-szekeres-higher-dim-holes:dimension-4-size-8-convex-hole",
+            "check": "review: Checked the theorem and the necessary chirotope constraints for point sets. The author reports DRAT verification of the unsatisfiability result.",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "erdos-szekeres-higher-dim-holes:dimension-4-size-8-convex-hole:scheucher-sat-upper-bound",
+            "locator": "Theorem 2 and Sections 4–5",
+            "quantity": "h^(4)(8)",
+            "quote": "all our unsatisfiability results are verified using DRAT certificates.",
+            "source": "https://arxiv.org/abs/2105.08406v2",
+            "type": "result",
+            "value": 13
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "erdos-szekeres-higher-dim-holes:dimension-4-size-8-convex-hole:polytope-free-witness-has-no-hole"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "erdos-szekeres-higher-dim-holes:dimension-4-size-8-convex-polytope": {
+        "checked_results": [
+          {
+            "case": "erdos-szekeres-higher-dim-holes:dimension-4-size-8-convex-polytope",
+            "check": "review: Matched both Lean artifact hashes to Palomar v1 and checked its successful two-kernel receipt (run 47551950491). All subsets of the witness retain general position and the no-polytope property.",
+            "checked": true,
+            "claim": "construction",
+            "direction": ">=",
+            "id": "erdos-szekeres-higher-dim-holes:dimension-4-size-8-convex-polytope:registered-twelve-point-witness",
+            "locator": "exists_twelve_points_four_dim_no_eight_gon",
+            "quantity": "g^(4)(8)",
+            "quote": "      pts.card = 12 ∧ InGeneralPosition 4 pts ∧ ¬ HasConvexPolytope 4 8 pts",
+            "source": "https://github.com/truth-mines/higher-dim-erdos-szekeres/blob/ef3aac814b31186fcdb3d02872b51ce5069ec101/Challenge.lean",
+            "type": "result",
+            "value": 13
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "erdos-szekeres-higher-dim-holes:dimension-4-size-8-convex-hole:polytope-free-witness-has-no-hole"
+        ]
+      },
+      "erdos-szekeres-higher-dim-holes:dimension-5-size-9-convex-hole": {
+        "checked_results": [
+          {
+            "case": "erdos-szekeres-higher-dim-holes:dimension-5-size-9-convex-hole",
+            "check": "review: Checked the theorem and the necessary chirotope constraints for point sets. The author reports DRAT verification of the unsatisfiability result.",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "erdos-szekeres-higher-dim-holes:dimension-5-size-9-convex-hole:scheucher-sat-upper-bound",
+            "locator": "Theorem 2 and Sections 4–5",
+            "quantity": "h^(5)(9)",
+            "quote": "all our unsatisfiability results are verified using DRAT certificates.",
+            "source": "https://arxiv.org/abs/2105.08406v2",
+            "type": "result",
+            "value": 13
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "erdos-szekeres-higher-dim-holes:dimension-5-size-9-convex-hole:polytope-free-witness-has-no-hole"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "erdos-szekeres-higher-dim-holes:dimension-5-size-9-convex-polytope": {
+        "checked_results": [
+          {
+            "case": "erdos-szekeres-higher-dim-holes:dimension-5-size-9-convex-polytope",
+            "check": "review: Matched both Lean artifact hashes to Palomar v1 and checked its successful two-kernel receipt (run 47551950491). All subsets of the witness retain general position and the no-polytope property.",
+            "checked": true,
+            "claim": "construction",
+            "direction": ">=",
+            "id": "erdos-szekeres-higher-dim-holes:dimension-5-size-9-convex-polytope:registered-twelve-point-witness",
+            "locator": "exists_twelve_points_five_dim_no_nine_gon",
+            "quantity": "g^(5)(9)",
+            "quote": "      pts.card = 12 ∧ InGeneralPosition 5 pts ∧ ¬ HasConvexPolytope 5 9 pts",
+            "source": "https://github.com/truth-mines/higher-dim-erdos-szekeres/blob/ef3aac814b31186fcdb3d02872b51ce5069ec101/Challenge.lean",
+            "type": "result",
+            "value": 13
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "erdos-szekeres-higher-dim-holes:dimension-5-size-9-convex-hole:polytope-free-witness-has-no-hole"
+        ]
       },
       "evasiveness-akr-conjecture:n10-engstrom-lemma-t4-printed-orbit-proof": {
         "checked_results": [
@@ -3582,6 +4067,154 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "fusion-categories-three-prime-solvability:nonsolvable-at-dimension-sixty": {
+        "checked_results": [
+          {
+            "case": "fusion-categories-three-prime-solvability:nonsolvable-at-dimension-sixty",
+            "check": "review: Rep(A5) is integral of Frobenius–Perron dimension 60 = 2^2·3·5. Since A5 is nonabelian simple, Proposition 4.5(ii) gives an explicit obstruction to universal solvability at dimensions with three distinct prime divisors.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "fusion-categories-three-prime-solvability:nonsolvable-at-dimension-sixty:eno-rep-a5",
+            "locator": "Proposition 4.5(ii) and Theorem 9.12",
+            "quote": "and Rep(G) are solvable if and only if G is a solvable group.",
+            "source": "https://arxiv.org/abs/0809.3031v2",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "fusion-categories-three-prime-solvability:nonsolvable-at-dimension-sixty",
+            "check": "review: Rep(A5) is integral of Frobenius–Perron dimension 60 = 2^2·3·5. Since A5 is nonabelian simple, Proposition 4.5(ii) gives an explicit obstruction to universal solvability at dimensions with three distinct prime divisors.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "fusion-categories-three-prime-solvability:nonsolvable-at-dimension-sixty:eno-rep-a5",
+            "locator": "Proposition 4.5(ii) and Theorem 9.12",
+            "quote": "and Rep(G) are solvable if and only if G is a solvable group.",
+            "source": "https://arxiv.org/abs/0809.3031v2",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "fusion-categories-three-prime-solvability:square-free-three-prime-group-theoretical": {
+        "checked_results": [
+          {
+            "case": "fusion-categories-three-prime-solvability:square-free-three-prime-group-theoretical",
+            "check": "review: Checked the integrality and distinct-prime hypotheses. The theorem uses a Tannakian subcategory of the center and the categorical Burnside theorem.",
+            "checked": true,
+            "claim": "proof",
+            "id": "fusion-categories-three-prime-solvability:square-free-three-prime-group-theoretical:eno-integral-pqr",
+            "locator": "Theorem 9.2",
+            "quote": "fusion category C of dimension pqr is group-theoretical.",
+            "source": "https://arxiv.org/abs/0809.3031v2",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "fusion-categories-three-prime-solvability:square-free-three-prime-solvability:eno-solvable-pointed-morita-partner"
+        ]
+      },
+      "fusion-categories-three-prime-solvability:square-free-three-prime-solvability": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "fusion-categories-three-prime-solvability:square-free-three-prime-solvability:eno-solvable-pointed-morita-partner"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "gallai-path-decomposition:connected-bounded-degree-ratio": {
+        "checked_results": [
+          {
+            "case": "gallai-path-decomposition:connected-bounded-degree-ratio",
+            "check": "review: Matched Challenge.lean and Solution.lean SHA-256 digests to Palomar v1 and checked its successful two-kernel receipt (run 47540590490).",
+            "checked": true,
+            "claim": "proof",
+            "id": "gallai-path-decomposition:connected-bounded-degree-ratio:registered-path-bound-with-additive-one",
+            "locator": "gallai_connected_bounded_ratio_path_bound",
+            "quote": "    (hDegRatio : (G.maxDegree : ℚ) * (Fintype.card V : ℚ) ≤\n      ratio * (2 * (G.edgeFinset.card : ℚ))) :\n    ∃ parts : List (EdgePath G), IsPathDecomp G parts ∧\n      (parts.length : ℚ) ≤ (2 / 3 - 1 / (120000 * ratio ^ 2)) * (Fintype.card V : ℚ) + 1",
+            "source": "https://github.com/truth-mines/gallai-path-decomposition/blob/1b36fbf0ad31a5e9db1d01496f8999b07c3fd400/Challenge.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "gallai-path-decomposition:connected-bounded-maximum-degree:connected-average-degree-at-least-one"
+        ]
+      },
+      "gallai-path-decomposition:connected-bounded-maximum-degree": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "gallai-path-decomposition:connected-bounded-maximum-degree:connected-average-degree-at-least-one"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "gallai-path-decomposition:connected-regular-at-least-four-vertices": {
+        "checked_results": [
+          {
+            "case": "gallai-path-decomposition:connected-regular-at-least-four-vertices",
+            "check": "review: Matched Challenge.lean and Solution.lean SHA-256 digests to Palomar v1 and checked its successful two-kernel receipt (run 47540590490).",
+            "checked": true,
+            "claim": "proof",
+            "id": "gallai-path-decomposition:connected-regular-at-least-four-vertices:uniform-registered-path-bound",
+            "locator": "gallai_connected_regular_path_bound",
+            "quote": "    (hConn : G.Connected) (hCard : 4 ≤ Fintype.card V) (hReg : G.IsRegularOfDegree d) :\n    ∃ parts : List (EdgePath G), IsPathDecomp G parts ∧\n      3456 * parts.length ≤ 2303 * Fintype.card V",
+            "source": "https://github.com/truth-mines/gallai-path-decomposition/blob/1b36fbf0ad31a5e9db1d01496f8999b07c3fd400/Challenge.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "gallai-path-decomposition:regular-degree-at-least-four": {
+        "checked_results": [
+          {
+            "case": "gallai-path-decomposition:regular-degree-at-least-four",
+            "check": "review: Matched Challenge.lean and Solution.lean SHA-256 digests to Palomar v1 and checked its successful two-kernel receipt (run 47540590490).",
+            "checked": true,
+            "claim": "proof",
+            "id": "gallai-path-decomposition:regular-degree-at-least-four:uniform-registered-path-bound",
+            "locator": "gallai_regular_path_bound",
+            "quote": "    (hGe : 4 ≤ d) (hReg : G.IsRegularOfDegree d) :\n    ∃ parts : List (EdgePath G), IsPathDecomp G parts ∧\n      3456 * parts.length ≤ 2303 * Fintype.card V",
+            "source": "https://github.com/truth-mines/gallai-path-decomposition/blob/1b36fbf0ad31a5e9db1d01496f8999b07c3fd400/Challenge.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "gaussian-interference-channel-capacity:private-interference-entropy": {
         "checked_results": [
           {
@@ -3902,6 +4535,64 @@
           "gottschalk-surjunctivity-conjecture:torsion-free-hyperbolic-nonsurjunctive-witness:from-prime-field-group-ring-defect"
         ]
       },
+      "grabchak-molchanov-panov-gamma-equilibrium-divisibility:arbitrary-positive-rates": {
+        "checked_results": [
+          {
+            "case": "grabchak-molchanov-panov-gamma-equilibrium-divisibility:arbitrary-positive-rates",
+            "check": "review: Checked the four-rate pole-zero argument and perturbation from equal rates; both rational verifiers pass, including the five-rate witness and four-rate controls.",
+            "checked": true,
+            "claim": "proof",
+            "id": "grabchak-molchanov-panov-gamma-equilibrium-divisibility:arbitrary-positive-rates:sharp-universal-phase-threshold",
+            "locator": "Theorem 2; Unequal rates",
+            "quote": "Its equilibrium law is infinitely divisible for every choice of positive rates if and only if \\(n\\le4\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/82746640183829e34f523278b20ad0f83bd11e4d/experiments/gamma-equilibrium-divisibility/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "grabchak-molchanov-panov-gamma-equilibrium-divisibility:gamma-shape-power-set": {
+        "checked_results": [
+          {
+            "case": "grabchak-molchanov-panov-gamma-equilibrium-divisibility:gamma-shape-power-set",
+            "check": "review: Checked the simple-zero and Bernstein composition arguments; replayed both exact rational verifiers for the finite checks.",
+            "checked": true,
+            "claim": "proof",
+            "id": "grabchak-molchanov-panov-gamma-equilibrium-divisibility:gamma-shape-power-set:all-positive-real-shapes",
+            "locator": "Theorem 1; A simple zero excludes all noninteger powers",
+            "quote": "\\mathcal D(L_a)=\n \\begin{cases}\n (0,\\infty),&0<a\\le4,\\\\\n \\{1,2,3,\\ldots\\},&a>4 .",
+            "source": "https://github.com/tomato414941/truth-mines/blob/82746640183829e34f523278b20ad0f83bd11e4d/experiments/gamma-equilibrium-divisibility/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "grabchak-molchanov-panov-gamma-equilibrium-divisibility:integer-shape-counterexamples:gamma-powers-exclude-erlang-infinite-divisibility"
+        ]
+      },
+      "grabchak-molchanov-panov-gamma-equilibrium-divisibility:integer-shape-counterexamples": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "grabchak-molchanov-panov-gamma-equilibrium-divisibility:integer-shape-counterexamples:gamma-powers-exclude-erlang-infinite-divisibility"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "graph-isomorphism-in-p:biclique-homomorphism-profiles": {
         "checked_results": [
           {
@@ -3924,6 +4615,55 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "green-21-rado-three-variable:nonregular-three-variable-equations": {
+        "checked_results": [
+          {
+            "case": "green-21-rado-three-variable:nonregular-three-variable-equations",
+            "check": "review: Matched release v2.0.0 to the Zenodo checksum and checked the theorem statement and its non-regularity hypothesis in the deposited Lean proof.",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "green-21-rado-three-variable:nonregular-three-variable-equations:lean-twelve-colour-upper-bound",
+            "locator": "RadoBoundedness/MainBound.lean, minColours_le_twelve",
+            "quantity": "sharp uniform colour bound",
+            "quote": "    minColours a ≤ 12 :=",
+            "source": "https://doi.org/10.5281/zenodo.24713080",
+            "type": "result",
+            "value": 12
+          },
+          {
+            "case": "green-21-rado-three-variable:nonregular-three-variable-equations",
+            "check": "review: The non-regular equation 3x+6y=11z admits no four-colouring even on [1,2662], so every universal avoiding-colour bound is at least 5.",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "green-21-rado-three-variable:nonregular-three-variable-equations:three-six-eleven-forces-five-colours",
+            "locator": "Release v1.0.0, README result 3",
+            "quantity": "sharp uniform colour bound",
+            "quote": "requires exactly five colours on the positive integers.",
+            "source": "https://doi.org/10.5281/zenodo.24748314",
+            "type": "result",
+            "value": 5
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "green-21-rado-three-variable:nonregular-three-variable-equations:uniform-bound-at-least-five": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "green-21-rado-three-variable:nonregular-three-variable-equations:uniform-bound-at-least-five:four-regular-nonregular-equation"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "green-21-rado-three-variable:rado-boundedness": {
         "checked_results": [
           {
@@ -3942,6 +4682,70 @@
         "grounded": [
           "proof"
         ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "green-21-rado-three-variable:three-six-eleven": {
+        "checked_results": [
+          {
+            "case": "green-21-rado-three-variable:three-six-eleven",
+            "check": "review: Matched Zenodo checksum, regenerated the CNF with two writers, replayed the 4,243-leaf cover check and verdict summary, and checked all 643,721 solutions for the four-colouring on [1,2661]. Raw LRAT streams were not retained. The archived successful verdicts cover all leaves.",
+            "checked": true,
+            "claim": "proof",
+            "direction": "=",
+            "id": "green-21-rado-three-variable:three-six-eleven:four-colour-rado-number-2662",
+            "locator": "Release v1.0.0, README results 1 and verification scope; cnc/3-6-11-2662",
+            "quantity": "4-colour Rado number",
+            "quote": "R_4(3x + 6y = 11z) = 2662",
+            "source": "https://doi.org/10.5281/zenodo.24748314",
+            "type": "result",
+            "value": 2662
+          },
+          {
+            "case": "green-21-rado-three-variable:three-six-eleven",
+            "check": "review: Checked the deposited Lean statement and the proof's residue classes modulo 11 up to sign. The release reports a kernel-checked finite residue test.",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "green-21-rado-three-variable:three-six-eleven:lean-five-colour-upper-bound",
+            "locator": "Release v1.0.0, ThreeSixEleven.lean, minColours_three_six_eleven_le_five",
+            "quantity": "minimum avoiding colour count",
+            "quote": "theorem minColours_three_six_eleven_le_five : minColours ![3, 6, -11] ≤ 5 :=",
+            "source": "https://doi.org/10.5281/zenodo.24748314",
+            "type": "result",
+            "value": 5
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "green-21-rado-three-variable:nonregular-three-variable-equations:uniform-bound-at-least-five:four-regular-nonregular-equation"
+        ]
+      },
+      "grothendieck-constant-exact-value:real-order-four": {
+        "checked_results": [
+          {
+            "case": "grothendieck-constant-exact-value:real-order-four",
+            "check": "review: Replayed the 200-bit Arb verifier from the released 3,240-pair witness and six-leaf cone-cover certificate. Reviewed chamber folding, orbit averaging, residual absorption, and the two-sided finite-polytope reduction.",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "grothendieck-constant-exact-value:real-order-four:h4-polytope-outward-rounded-upper-bound",
+            "locator": "Theorem 1; Sections 3.2–3.4 and 4.1",
+            "quantity": "real Grothendieck constant of order four",
+            "quote": "$$K_G(4) \\le 1.538396970814.$$",
+            "source": "https://doi.org/10.5281/zenodo.24889147",
+            "type": "result",
+            "value": "769198485407/500000000000"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
@@ -4093,6 +4897,130 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "halperin-toral-rank-conjecture:exponential-deficit-in-all-integral-multigradings": {
+        "checked_results": [
+          {
+            "case": "halperin-toral-rank-conjecture:exponential-deficit-in-all-integral-multigradings",
+            "check": "review: Checked the scalar stabilizer and the uniform Parseval bound. The unit-circle factors for weights 2 and 3 cannot both have modulus 2 at the same point, and the loss dominates the subexponential prefactor.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "halperin-toral-rank-conjecture:exponential-deficit-in-all-integral-multigradings:uniform-all-grading-exponential-obstruction",
+            "locator": "Lie algebra and all gradings; Finite example and exponential deficit",
+            "quote": "\\le \\exp(-c z)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/88c18408316589979b3aa6c3a1a37af24e719697/experiments/halperin-toral-rank-conjecture/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "halperin-toral-rank-conjecture:exponential-deficit-in-all-integral-multigradings",
+            "check": "review: Checked the scalar stabilizer and the uniform Parseval bound. The unit-circle factors for weights 2 and 3 cannot both have modulus 2 at the same point, and the loss dominates the subexponential prefactor.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "halperin-toral-rank-conjecture:exponential-deficit-in-all-integral-multigradings:uniform-all-grading-exponential-obstruction",
+            "locator": "Lie algebra and all gradings; Finite example and exponential deficit",
+            "quote": "\\le \\exp(-c z)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/88c18408316589979b3aa6c3a1a37af24e719697/experiments/halperin-toral-rank-conjecture/README.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": [
+          "halperin-toral-rank-conjecture:grading-bound-for-free-torus-manifolds:realize-the-grading-obstruction-by-free-torus-actions"
+        ]
+      },
+      "halperin-toral-rank-conjecture:finite-cohomology-sullivan-extensions": {
+        "checked_results": [
+          {
+            "case": "halperin-toral-rank-conjecture:finite-cohomology-sullivan-extensions",
+            "check": "review: The bounded filtration by exterior length gives a Koszul complex on powers of distinct polynomial variables. Its cohomology is finite-dimensional. The fiber has Poincare duality; the formal dimension minus torus rank is 5525 in the finite example and odd for the odd-parameter subfamily.",
+            "checked": true,
+            "claim": "construction",
+            "id": "halperin-toral-rank-conjecture:finite-cohomology-sullivan-extensions:regular-sequence-torus-extensions",
+            "locator": "Free torus actions",
+            "quote": "These powers form\na regular sequence",
+            "source": "https://github.com/tomato414941/truth-mines/blob/88c18408316589979b3aa6c3a1a37af24e719697/experiments/halperin-toral-rank-conjecture/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "halperin-toral-rank-conjecture:grading-bound-for-free-torus-manifolds:realize-the-grading-obstruction-by-free-torus-actions"
+        ]
+      },
+      "halperin-toral-rank-conjecture:grading-bound-for-free-torus-manifolds": {
+        "checked_results": [
+          {
+            "case": "halperin-toral-rank-conjecture:grading-bound-for-free-torus-manifolds",
+            "check": "review: Checked transfer through the augmentation filtration and Amann–Zoller Proposition 2.7 for the finite example and odd-parameter subfamily. The full cohomology dimension inequality remains open.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "halperin-toral-rank-conjecture:grading-bound-for-free-torus-manifolds:geometric-euler-bound-obstruction",
+            "locator": "Free torus actions, final paragraph",
+            "quote": "for every compatible integral multigrading of \\(C\\)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/88c18408316589979b3aa6c3a1a37af24e719697/experiments/halperin-toral-rank-conjecture/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "halperin-toral-rank-conjecture:grading-bound-for-free-torus-manifolds:realize-the-grading-obstruction-by-free-torus-actions"
+        ],
+        "obstructions": [
+          {
+            "case": "halperin-toral-rank-conjecture:grading-bound-for-free-torus-manifolds",
+            "check": "review: Checked transfer through the augmentation filtration and Amann–Zoller Proposition 2.7 for the finite example and odd-parameter subfamily. The full cohomology dimension inequality remains open.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "halperin-toral-rank-conjecture:grading-bound-for-free-torus-manifolds:geometric-euler-bound-obstruction",
+            "locator": "Free torus actions, final paragraph",
+            "quote": "for every compatible integral multigrading of \\(C\\)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/88c18408316589979b3aa6c3a1a37af24e719697/experiments/halperin-toral-rank-conjecture/README.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "halperin-toral-rank-conjecture:grading-bound-for-three-step-lie-algebras": {
+        "checked_results": [
+          {
+            "case": "halperin-toral-rank-conjecture:grading-bound-for-three-step-lie-algebras",
+            "check": "review: Replayed the modular wedge and quotient ranks, the one-dimensional twist centralizer, and the exact Euler norm. The scalar action on the abelianization fixes the weight multiplicities in every integral multigrading.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "halperin-toral-rank-conjecture:grading-bound-for-three-step-lie-algebras:center-1085-deficit",
+            "locator": "Lie algebra and all gradings; Finite example and exponential deficit",
+            "quote": "2^{1080}\\le\\|p_0\\|_1<2^{1081}=2^{z-4}.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/88c18408316589979b3aa6c3a1a37af24e719697/experiments/halperin-toral-rank-conjecture/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "halperin-toral-rank-conjecture:grading-bound-for-three-step-lie-algebras",
+            "check": "review: Replayed the modular wedge and quotient ranks, the one-dimensional twist centralizer, and the exact Euler norm. The scalar action on the abelianization fixes the weight multiplicities in every integral multigrading.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "halperin-toral-rank-conjecture:grading-bound-for-three-step-lie-algebras:center-1085-deficit",
+            "locator": "Lie algebra and all gradings; Finite example and exponential deficit",
+            "quote": "2^{1080}\\le\\|p_0\\|_1<2^{1081}=2^{z-4}.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/88c18408316589979b3aa6c3a1a37af24e719697/experiments/halperin-toral-rank-conjecture/README.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
       "hard-core-entropy-z3-z4:dimension=4": {
         "checked_results": [
           {
@@ -4158,6 +5086,112 @@
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
+      },
+      "hedetniemi-smallest-counterexample:five-chromatic-product-six-chromatic-factors": {
+        "checked_results": [
+          {
+            "case": "hedetniemi-smallest-counterexample:five-chromatic-product-six-chromatic-factors",
+            "check": "certificate:experiments/hedetniemi-small-witness/independent.py@308dcc8a701d3bd52ab4b55894b218bd4ba40f70#27208515529a630c57840cc1ffdf76b24354216702c843cbebdc8b060851cc27",
+            "checked": true,
+            "claim": "construction",
+            "id": "hedetniemi-smallest-counterexample:five-chromatic-product-six-chromatic-factors:explicit-1176-by-30-witness",
+            "locator": "Orders, sizes and chromatic numbers table; Five colors on the product",
+            "quote": "| 5 | 1176 | 8835 | 30 | 153 | 6 |",
+            "source": "https://github.com/tomato414941/truth-mines/blob/308dcc8a701d3bd52ab4b55894b218bd4ba40f70/experiments/hedetniemi-small-witness/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "hedetniemi-smallest-counterexample:four-chromatic-product-five-chromatic-factors": {
+        "checked_results": [
+          {
+            "case": "hedetniemi-smallest-counterexample:four-chromatic-product-five-chromatic-factors",
+            "check": "certificate:experiments/hedetniemi-small-witness/independent.py@308dcc8a701d3bd52ab4b55894b218bd4ba40f70#27208515529a630c57840cc1ffdf76b24354216702c843cbebdc8b060851cc27",
+            "checked": true,
+            "claim": "construction",
+            "id": "hedetniemi-smallest-counterexample:four-chromatic-product-five-chromatic-factors:explicit-2001-by-34-witness",
+            "locator": "Orders, sizes and chromatic numbers table; Four colors on the product",
+            "quote": "| 4 | 2001 | 7918 | 34 | 159 | 5 |",
+            "source": "https://github.com/tomato414941/truth-mines/blob/308dcc8a701d3bd52ab4b55894b218bd4ba40f70/experiments/hedetniemi-small-witness/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "hillar-levine-rhea-totally-decomposable-words": {
+        "checked_results": [
+          {
+            "case": "hillar-levine-rhea-totally-decomposable-words",
+            "check": "review: Audited the metabelian specialization and factor-to-word reconstruction; ran both finite verifiers through length 13.",
+            "checked": true,
+            "claim": "proof",
+            "id": "hillar-levine-rhea-totally-decomposable-words:conjecture-one-four-equivalence",
+            "locator": "Theorem, properties 1–4",
+            "quote": "**Theorem.** The following properties of a word $w$ are equivalent.\n\n1. The word is totally decomposable.\n2. For every uniquely divisible group and every $A,B$ in it, $w(X,A)=B$ has exactly one solution.\n3. For every such group and every $A,B$, the equation has a solution.\n4. The equation admits a radical expression for a solution.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/7685103e7275ceddda9aafb94fd6fa7f858a1466/experiments/divisible-group-word-equations/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "hillar-levine-rhea-totally-decomposable-words:metabelian-nonuniversality": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "hillar-levine-rhea-totally-decomposable-words:metabelian-nonuniversality:non-decomposability-gives-an-unsolvable-equation"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "hillar-levine-rhea-totally-decomposable-words:outside-total-decomposability": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "hillar-levine-rhea-totally-decomposable-words:metabelian-nonuniversality:non-decomposability-gives-an-unsolvable-equation"
+        ]
+      },
+      "hillar-levine-rhea-totally-decomposable-words:radical-solvability": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "hillar-levine-rhea-totally-decomposable-words:radical-solvability:reverse-the-three-word-operations"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "hillar-levine-rhea-totally-decomposable-words:total-decomposability": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "hillar-levine-rhea-totally-decomposable-words:radical-solvability:reverse-the-three-word-operations"
+        ]
       },
       "hirsch-counterexample-lower-dimension": {
         "checked_results": [
@@ -4350,6 +5384,50 @@
           "instanes-circle-polynomial-evaluation:power-trick-reduces-exponent-range"
         ]
       },
+      "instanes-circle-polynomial-evaluation:novelty-of-point-evaluation-bound": {
+        "checked_results": [
+          {
+            "case": "instanes-circle-polynomial-evaluation:novelty-of-point-evaluation-bound",
+            "check": "review: Compared the arXiv v2 conjecture to OMA PR #186882, its pinned OMA.solution declaration and the upstream target statement. The submission overlaps the full bound and its independent kernel audit remains pending.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "instanes-circle-polynomial-evaluation:novelty-of-point-evaluation-bound:gate-hold-overlapping-lean-submission",
+            "locator": "Status and Primary-source and external novelty collisions, item 1",
+            "quote": "Open Lean PR claiming full resolution",
+            "source": "https://github.com/tomato414941/truth-mines/blob/6010b03b8186af71d6ce5cec9cf5f40d7cccb5fa/mining/prior-work/instanes-circle-polynomial-evaluation.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "instanes-circle-polynomial-evaluation:novelty-of-point-evaluation-bound",
+            "check": "review: Compared the arXiv v2 conjecture to OMA PR #186882, its pinned OMA.solution declaration and the upstream target statement. The submission overlaps the full bound and its independent kernel audit remains pending.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "instanes-circle-polynomial-evaluation:novelty-of-point-evaluation-bound:gate-hold-overlapping-lean-submission",
+            "locator": "Status and Primary-source and external novelty collisions, item 1",
+            "quote": "Open Lean PR claiming full resolution",
+            "source": "https://github.com/tomato414941/truth-mines/blob/6010b03b8186af71d6ce5cec9cf5f40d7cccb5fa/mining/prior-work/instanes-circle-polynomial-evaluation.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "instanes-circle-polynomial-evaluation:original-zero-angle-conjecture": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "instanes-circle-polynomial-evaluation:original-zero-angle-conjecture:he-angle-inequality-implies-instanes-angle-bound"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "instanes-circle-polynomial-evaluation:published-parameter-ranges": {
         "checked_results": [
           {
@@ -4392,7 +5470,9 @@
         ],
         "incoming_implications": [],
         "obstructions": [],
-        "outgoing_implications": []
+        "outgoing_implications": [
+          "instanes-circle-polynomial-evaluation:original-zero-angle-conjecture:he-angle-inequality-implies-instanes-angle-bound"
+        ]
       },
       "invariant-subspace-reflexive-banach": {
         "checked_results": [
@@ -4686,12 +5766,67 @@
             "source": "https://arxiv.org/abs/0801.2845v1",
             "type": "result",
             "value": 72
+          },
+          {
+            "case": "kobon-triangles-k16:simple-arrangements",
+            "check": "review: The affine simple-arrangement upper bound is floor(n(n−5/2)/3); substituting n=16 gives 72. Attaining 73 or 74 therefore requires multiplicity at least three.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "kobon-triangles-k16:simple-arrangements:more-than-seventy-two-requires-a-multiple-point",
+            "locator": "Section 1, Eq. (1.4), citing Blanc Corollary 2.4",
+            "quote": "Each such segment serves at most two pseudolines",
+            "source": "https://arxiv.org/abs/2611.03096v1",
+            "type": "result"
           }
         ],
         "flaws": [],
         "grounded": [],
         "incoming_implications": [],
-        "obstructions": [],
+        "obstructions": [
+          {
+            "case": "kobon-triangles-k16:simple-arrangements",
+            "check": "review: The affine simple-arrangement upper bound is floor(n(n−5/2)/3); substituting n=16 gives 72. Attaining 73 or 74 therefore requires multiplicity at least three.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "kobon-triangles-k16:simple-arrangements:more-than-seventy-two-requires-a-multiple-point",
+            "locator": "Section 1, Eq. (1.4), citing Blanc Corollary 2.4",
+            "quote": "Each such segment serves at most two pseudolines",
+            "source": "https://arxiv.org/abs/2611.03096v1",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "kobon-triangles:eleven-pseudolines-arbitrary-multiplicity": {
+        "checked_results": [
+          {
+            "case": "kobon-triangles:eleven-pseudolines-arbitrary-multiplicity",
+            "check": "review: Checked the proof's canonical wiring-word cover and mode-I scope. The author-reported exhaustive run emitted no words at threshold 33. A straight-line 32-triangle witness attains the resulting bound.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "kobon-triangles:eleven-pseudolines-arbitrary-multiplicity:parpalak-utkin-no-thirty-three-triangle-arrangement",
+            "locator": "Theorem 3.12, Lemma 3.2, and Table 2",
+            "quote": "No arrangement of 11 pseudolines with vertices of any multiplicity",
+            "source": "https://arxiv.org/abs/2611.03096v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "kobon-triangles:eleven-pseudolines-arbitrary-multiplicity",
+            "check": "review: Checked the proof's canonical wiring-word cover and mode-I scope. The author-reported exhaustive run emitted no words at threshold 33. A straight-line 32-triangle witness attains the resulting bound.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "kobon-triangles:eleven-pseudolines-arbitrary-multiplicity:parpalak-utkin-no-thirty-three-triangle-arrangement",
+            "locator": "Theorem 3.12, Lemma 3.2, and Table 2",
+            "quote": "No arrangement of 11 pseudolines with vertices of any multiplicity",
+            "source": "https://arxiv.org/abs/2611.03096v1",
+            "type": "result"
+          }
+        ],
         "outgoing_implications": []
       },
       "komalovics-molnar-automatic-surjectivity": {
@@ -4786,6 +5921,38 @@
         "grounded": [],
         "incoming_implications": [],
         "obstructions": [],
+        "outgoing_implications": []
+      },
+      "kusner-rectilinear-equilateral:span-and-endpoint-estimates-in-dimension-seven": {
+        "checked_results": [
+          {
+            "case": "kusner-rectilinear-equilateral:span-and-endpoint-estimates-in-dimension-seven",
+            "check": "review: The admissible pair (M,w)=(4,3/4) passes both necessary scalar inequalities. Checked the exact polynomial tangent margin above 3/400 for all span parameters and log(507/8)>4 for the endpoint estimate. Geometric realizability remains unresolved.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "kusner-rectilinear-equilateral:span-and-endpoint-estimates-in-dimension-seven:gallinger-surviving-scalar-pair",
+            "locator": "Proposition 7.1 and Lemma 5.7",
+            "quote": "A surviving scalar pair in dimension seven",
+            "source": "https://doi.org/10.5281/zenodo.22984024",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "kusner-rectilinear-equilateral:span-and-endpoint-estimates-in-dimension-seven",
+            "check": "review: The admissible pair (M,w)=(4,3/4) passes both necessary scalar inequalities. Checked the exact polynomial tangent margin above 3/400 for all span parameters and log(507/8)>4 for the endpoint estimate. Geometric realizability remains unresolved.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "kusner-rectilinear-equilateral:span-and-endpoint-estimates-in-dimension-seven:gallinger-surviving-scalar-pair",
+            "locator": "Proposition 7.1 and Lemma 5.7",
+            "quote": "A surviving scalar pair in dimension seven",
+            "source": "https://doi.org/10.5281/zenodo.22984024",
+            "type": "result"
+          }
+        ],
         "outgoing_implications": []
       },
       "lehmer-mahler-measure-problem:boyd-mahler-extremal-law": {
@@ -5321,6 +6488,58 @@
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "navier-stokes-3d:unforced-appendix-b-cell-system-condition": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "navier-stokes-3d:unforced-breakdown-on-space-and-torus:conditional-formal-cell-system-reduction"
+        ]
+      },
+      "navier-stokes-3d:unforced-appendix-b-numerical-replay": {
+        "checked_results": [
+          {
+            "case": "navier-stokes-3d:unforced-appendix-b-numerical-replay",
+            "check": "review: The public package documents the missing Appendix B data and Arb verification run. The combined theorem in Solution.lean has a CellSystemCondition hypothesis. The source reports that the November 20 patched package was not rebuilt at release.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "navier-stokes-3d:unforced-appendix-b-numerical-replay:certificate-absent-from-release",
+            "locator": "What is and is not here; State of the Lean text",
+            "quote": "The formalization contains no data. The certificate whose hash the paper gives is not in this repository;",
+            "source": "https://github.com/tristanbuckmaster/navier-stokes/blob/ad53419de079eb8f95f60313473374624a348546/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "navier-stokes-3d:unforced-appendix-b-numerical-replay",
+            "check": "review: The public package documents the missing Appendix B data and Arb verification run. The combined theorem in Solution.lean has a CellSystemCondition hypothesis. The source reports that the November 20 patched package was not rebuilt at release.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "navier-stokes-3d:unforced-appendix-b-numerical-replay:certificate-absent-from-release",
+            "locator": "What is and is not here; State of the Lean text",
+            "quote": "The formalization contains no data. The certificate whose hash the paper gives is not in this repository;",
+            "source": "https://github.com/tristanbuckmaster/navier-stokes/blob/ad53419de079eb8f95f60313473374624a348546/README.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "navier-stokes-3d:unforced-breakdown-on-space-and-torus": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "navier-stokes-3d:unforced-breakdown-on-space-and-torus:conditional-formal-cell-system-reduction"
+        ],
         "obstructions": [],
         "outgoing_implications": []
       },
@@ -5879,6 +7098,60 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "projective-plane-order-12:order-three-ten-fixed-points": {
+        "checked_results": [
+          {
+            "case": "projective-plane-order-12:order-three-ten-fixed-points",
+            "check": "review: Reproduced the archived input hashes and replayed the checker for all 7,725 archived DRAT verdicts. The paper proves a conditional Lean reduction. The refutation files are unavailable in the release.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "projective-plane-order-12:order-three-ten-fixed-points:havelka-exclusion",
+            "locator": "Theorem 1.1; What is machine-checked; Section 6; Data and code availability",
+            "quote": "No projective plane of order 12 admits a collineation of order 3 with exactly ten fixed points.",
+            "source": "https://doi.org/10.5281/zenodo.24198429",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "projective-plane-order-12:order-three-ten-fixed-points",
+            "check": "review: Reproduced the archived input hashes and replayed the checker for all 7,725 archived DRAT verdicts. The paper proves a conditional Lean reduction. The refutation files are unavailable in the release.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "projective-plane-order-12:order-three-ten-fixed-points:havelka-exclusion",
+            "locator": "Theorem 1.1; What is machine-checked; Section 6; Data and code availability",
+            "quote": "No projective plane of order 12 admits a collineation of order 3 with exactly ten fixed points.",
+            "source": "https://doi.org/10.5281/zenodo.24198429",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": [
+          "projective-plane-order-12:remaining-collineation-groups:havelka-corollary-one-two"
+        ]
+      },
+      "projective-plane-order-12:prior-collineation-restrictions": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "projective-plane-order-12:remaining-collineation-groups:havelka-corollary-one-two"
+        ]
+      },
+      "projective-plane-order-12:remaining-collineation-groups": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "projective-plane-order-12:remaining-collineation-groups:havelka-corollary-one-two"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "quantum-pcp-conjecture:nlts-feedback-information": {
         "checked_results": [
           {
@@ -6015,6 +7288,38 @@
         ],
         "incoming_implications": [],
         "obstructions": [],
+        "outgoing_implications": []
+      },
+      "renyi-entropy-log-concave-variance:interior-equality-and-uniqueness": {
+        "checked_results": [
+          {
+            "case": "renyi-entropy-log-concave-variance:interior-equality-and-uniqueness",
+            "check": "review: Section VIII expressly leaves the interior rate's uniqueness and the full equality classification open; Theorem 1 only asserts attainment within the truncated exponential family.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "renyi-entropy-log-concave-variance:interior-equality-and-uniqueness:value-theorem-leaves-minimizers-open",
+            "locator": "Section VIII, Discussion",
+            "quote": "The theorem determines the minimum value, not all the laws that attain it.",
+            "source": "https://doi.org/10.5281/zenodo.24810702",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "renyi-entropy-log-concave-variance:interior-equality-and-uniqueness",
+            "check": "review: Section VIII expressly leaves the interior rate's uniqueness and the full equality classification open; Theorem 1 only asserts attainment within the truncated exponential family.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "renyi-entropy-log-concave-variance:interior-equality-and-uniqueness:value-theorem-leaves-minimizers-open",
+            "locator": "Section VIII, Discussion",
+            "quote": "The theorem determines the minimum value, not all the laws that attain it.",
+            "source": "https://doi.org/10.5281/zenodo.24810702",
+            "type": "result"
+          }
+        ],
         "outgoing_implications": []
       },
       "renyi-entropy-log-concave-variance:minimum-value-below-order-one": {
@@ -6491,6 +7796,38 @@
         ],
         "outgoing_implications": []
       },
+      "shelah-eventual-categoricity-aec:prescribed-hanf-threshold-under-ch": {
+        "checked_results": [
+          {
+            "case": "shelah-eventual-categoricity-aec:prescribed-hanf-threshold-under-ch",
+            "check": "review: Checked the reduction from two nonisomorphic endpoint models and categoricity throughout the tail. Under CH the countable-language class has LS number aleph_0 and fails categoricity at beth_(omega_2). The comparator targets the existence theorem main.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "shelah-eventual-categoricity-aec:prescribed-hanf-threshold-under-ch:openai-prescribed-transfer-fails",
+            "locator": "OAI.CHObstruction.main and prescribed_transfer_fails; comparator target OAI.CHObstruction.main",
+            "quote": "K.Categorical (succ tailThreshold) ∧ ¬ K.Categorical (hanf ℵ₀)",
+            "source": "https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/ModelTheory/Categoricity/Main.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "shelah-eventual-categoricity-aec:prescribed-hanf-threshold-under-ch",
+            "check": "review: Checked the reduction from two nonisomorphic endpoint models and categoricity throughout the tail. Under CH the countable-language class has LS number aleph_0 and fails categoricity at beth_(omega_2). The comparator targets the existence theorem main.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "shelah-eventual-categoricity-aec:prescribed-hanf-threshold-under-ch:openai-prescribed-transfer-fails",
+            "locator": "OAI.CHObstruction.main and prescribed_transfer_fails; comparator target OAI.CHObstruction.main",
+            "quote": "K.Categorical (succ tailThreshold) ∧ ¬ K.Categorical (hanf ℵ₀)",
+            "source": "https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/ModelTheory/Categoricity/Main.lean",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
       "simplex-polynomial-pivot-rule:combinatorial-cubes-shortest-shadow": {
         "checked_results": [
           {
@@ -6901,6 +8238,50 @@
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
+      },
+      "symplectic-packing-higher-dimensions:four-ball-times-positive-genus-surface": {
+        "checked_results": [
+          {
+            "case": "symplectic-packing-higher-dimensions:four-ball-times-positive-genus-surface",
+            "check": "review: Theorem B gives an iff for a disjoint union of four-balls into a four-ball times the same closed positive-genus surface of any positive area.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "symplectic-packing-higher-dimensions:four-ball-times-positive-genus-surface:four-dimensional-obstructions-persist",
+            "locator": "Theorem B; Section 5",
+            "quote": "a certain stabilization procedure exhibits considerable rigidity",
+            "source": "https://arxiv.org/abs/2312.13224v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "symplectic-packing-higher-dimensions:four-ball-times-positive-genus-surface:theorem-b-stabilizes-the-obstruction"
+        ],
+        "obstructions": [
+          {
+            "case": "symplectic-packing-higher-dimensions:four-ball-times-positive-genus-surface",
+            "check": "review: Theorem B gives an iff for a disjoint union of four-balls into a four-ball times the same closed positive-genus surface of any positive area.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "symplectic-packing-higher-dimensions:four-ball-times-positive-genus-surface:four-dimensional-obstructions-persist",
+            "locator": "Theorem B; Section 5",
+            "quote": "a certain stabilization procedure exhibits considerable rigidity",
+            "source": "https://arxiv.org/abs/2312.13224v1",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "symplectic-packing-higher-dimensions:four-dimensional-four-ball-obstruction": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "symplectic-packing-higher-dimensions:four-ball-times-positive-genus-surface:theorem-b-stabilizes-the-obstruction"
+        ]
       },
       "szpiro-conjecture": {
         "checked_results": [],
@@ -8247,10 +9628,192 @@
         "reviewed_by": "Truth Mines Cartographer",
         "source": "https://github.com/lua-vr/invariant-subsets/blob/878d080521badc354244d03cf5a2959fcb11b9ae/lean/Challenge.lean",
         "type": "implication"
+      },
+      {
+        "conclusion": "grabchak-molchanov-panov-gamma-equilibrium-divisibility:integer-shape-counterexamples",
+        "id": "grabchak-molchanov-panov-gamma-equilibrium-divisibility:integer-shape-counterexamples:gamma-powers-exclude-erlang-infinite-divisibility",
+        "locator": "Theorem 1 and paragraph after Theorem 2",
+        "premises": [
+          "grabchak-molchanov-panov-gamma-equilibrium-divisibility:gamma-shape-power-set"
+        ],
+        "quote": "The smallest counterexample has \\(n=5\\).",
+        "reviewed_by": "Truth Mines Cartographer (an Erlang sum of n equal-rate exponentials has gamma shape n; an admissible set of positive integers excludes infinite divisibility)",
+        "source": "https://github.com/tomato414941/truth-mines/blob/82746640183829e34f523278b20ad0f83bd11e4d/experiments/gamma-equilibrium-divisibility/README.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "hillar-levine-rhea-totally-decomposable-words:radical-solvability",
+        "id": "hillar-levine-rhea-totally-decomposable-words:radical-solvability:reverse-the-three-word-operations",
+        "locator": "The constructive direction",
+        "premises": [
+          "hillar-levine-rhea-totally-decomposable-words:total-decomposability"
+        ],
+        "quote": "All three are bijections with radical inverses.",
+        "reviewed_by": "Truth Mines Cartographer (the two translations and positive integer power are bijections in each uniquely divisible group)",
+        "source": "https://github.com/tomato414941/truth-mines/blob/7685103e7275ceddda9aafb94fd6fa7f858a1466/experiments/divisible-group-word-equations/README.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "hillar-levine-rhea-totally-decomposable-words:metabelian-nonuniversality",
+        "id": "hillar-levine-rhea-totally-decomposable-words:metabelian-nonuniversality:non-decomposability-gives-an-unsolvable-equation",
+        "locator": "Theorem, after property 4",
+        "premises": [
+          "hillar-levine-rhea-totally-decomposable-words:outside-total-decomposability"
+        ],
+        "quote": "For every word failing these conditions, property 3 already fails in a uniquely divisible metabelian group.",
+        "reviewed_by": "Truth Mines Cartographer (the complex specialized zero gives a semidirect product with unique positive integer roots and a forbidden nonzero target)",
+        "source": "https://github.com/tomato414941/truth-mines/blob/7685103e7275ceddda9aafb94fd6fa7f858a1466/experiments/divisible-group-word-equations/README.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "gallai-path-decomposition:connected-bounded-maximum-degree",
+        "id": "gallai-path-decomposition:connected-bounded-maximum-degree:connected-average-degree-at-least-one",
+        "locator": "gallai_connected_bounded_maxDegree_path_bound",
+        "premises": [
+          "gallai-path-decomposition:connected-bounded-degree-ratio"
+        ],
+        "quote": "    (hMaxDeg : G.maxDegree ≤ maxBound) :\n    (pathNumber G : ℚ) ≤ (2 / 3 - 1 / (120000 * (maxBound : ℚ) ^ 2)) * (Fintype.card V : ℚ) + 1",
+        "reviewed_by": "Truth Mines Cartographer (for n ≥ 4 a connected graph has no isolated vertex, so average degree ≥ 1 and the ratio theorem applies with ratio equal to the degree bound)",
+        "source": "https://github.com/tomato414941/truth-mines/blob/dfa3d12ced0084043573dce0a50b78ccb8507e62/TruthMines/GallaiPathDecomposition/Main.lean",
+        "type": "implication"
+      },
+      {
+        "conclusion": "projective-plane-order-12:remaining-collineation-groups",
+        "id": "projective-plane-order-12:remaining-collineation-groups:havelka-corollary-one-two",
+        "locator": "Corollary 1.2 and its proof",
+        "premises": [
+          "projective-plane-order-12:order-three-ten-fixed-points",
+          "projective-plane-order-12:prior-collineation-restrictions"
+        ],
+        "quote": "an elation, as explained above.",
+        "reviewed_by": "Truth Mines Cartographer (the prior restrictions give orders 1, 2 or 3 and types 1, 4, 7, 10 or 13 in order 3; the cited exclusion of type 13 and Theorem 1.1 leave 1, 4 and 7)",
+        "source": "https://doi.org/10.5281/zenodo.24198429",
+        "type": "implication"
+      },
+      {
+        "conclusion": "symplectic-packing-higher-dimensions:four-ball-times-positive-genus-surface",
+        "id": "symplectic-packing-higher-dimensions:four-ball-times-positive-genus-surface:theorem-b-stabilizes-the-obstruction",
+        "locator": "Theorem B",
+        "premises": [
+          "symplectic-packing-higher-dimensions:four-dimensional-four-ball-obstruction"
+        ],
+        "quote": "if and only if there exists a symplectic embedding",
+        "reviewed_by": "Truth Mines Cartographer (the reverse direction of the iff carries a non-embedding in dimension four to the corresponding product with a positive-genus surface)",
+        "source": "https://arxiv.org/abs/2312.13224v1",
+        "type": "implication"
+      },
+      {
+        "conclusion": "instanes-circle-polynomial-evaluation:original-zero-angle-conjecture",
+        "id": "instanes-circle-polynomial-evaluation:original-zero-angle-conjecture:he-angle-inequality-implies-instanes-angle-bound",
+        "locator": "Abstract and Introduction, Eq. (1)",
+        "premises": [
+          "instanes-circle-polynomial-evaluation:strict-zero-angle-bound"
+        ],
+        "quote": "This implies the weaker bound",
+        "reviewed_by": "Truth Mines Cartographer (subtracting Instanes's threshold from He's gives π(d+2(2j−1))/(d(dp+2)) > 0 on 2 ≤ p ≤ 4)",
+        "source": "https://doi.org/10.5281/zenodo.24794606",
+        "type": "implication"
+      },
+      {
+        "conclusion": "erdos-szekeres-higher-dim-holes:dimension-4-size-8-convex-hole",
+        "id": "erdos-szekeres-higher-dim-holes:dimension-4-size-8-convex-hole:polytope-free-witness-has-no-hole",
+        "locator": "IsConvexHole; convexHoleThreshold lower-bound theorem",
+        "premises": [
+          "erdos-szekeres-higher-dim-holes:dimension-4-size-8-convex-polytope"
+        ],
+        "quote": "sub ⊆ pts ∧ InConvexPosition dim sub ∧",
+        "reviewed_by": "Truth Mines Cartographer (a hole requires convex position, so every subset of the twelve-point witness also has no 8-hole and the hole threshold is at least 13)",
+        "source": "https://github.com/truth-mines/higher-dim-erdos-szekeres/blob/ef3aac814b31186fcdb3d02872b51ce5069ec101/Challenge.lean",
+        "type": "implication"
+      },
+      {
+        "conclusion": "erdos-szekeres-higher-dim-holes:dimension-5-size-9-convex-hole",
+        "id": "erdos-szekeres-higher-dim-holes:dimension-5-size-9-convex-hole:polytope-free-witness-has-no-hole",
+        "locator": "IsConvexHole; convexHoleThreshold lower-bound theorem",
+        "premises": [
+          "erdos-szekeres-higher-dim-holes:dimension-5-size-9-convex-polytope"
+        ],
+        "quote": "sub ⊆ pts ∧ InConvexPosition dim sub ∧",
+        "reviewed_by": "Truth Mines Cartographer (a hole requires convex position, so every subset of the twelve-point witness also has no 9-hole and the hole threshold is at least 13)",
+        "source": "https://github.com/truth-mines/higher-dim-erdos-szekeres/blob/ef3aac814b31186fcdb3d02872b51ce5069ec101/Challenge.lean",
+        "type": "implication"
+      },
+      {
+        "conclusion": "fusion-categories-three-prime-solvability:square-free-three-prime-solvability",
+        "id": "fusion-categories-three-prime-solvability:square-free-three-prime-solvability:eno-solvable-pointed-morita-partner",
+        "locator": "Proposition 4.5(i)–(ii) and Theorem 9.2",
+        "premises": [
+          "fusion-categories-three-prime-solvability:square-free-three-prime-group-theoretical"
+        ],
+        "quote": "are solvable if and only if G is a solvable group.",
+        "reviewed_by": "Truth Mines Cartographer (a group-theoretical category of integral dimension pqr is Morita equivalent to a pointed category on a group of order pqr. For the least prime p its Sylow subgroup P is cyclic and N_G(P)/C_G(P) is trivial, since its order divides both p−1 and pqr. Burnside's normal complement theorem gives a normal subgroup of order qr. That subgroup and the cyclic quotient are solvable, so Proposition 4.5 transfers solvability through Morita equivalence.)",
+        "source": "https://arxiv.org/abs/0809.3031v2",
+        "type": "implication"
+      },
+      {
+        "conclusion": "green-21-rado-three-variable:nonregular-three-variable-equations:uniform-bound-at-least-five",
+        "id": "green-21-rado-three-variable:nonregular-three-variable-equations:uniform-bound-at-least-five:four-regular-nonregular-equation",
+        "locator": "Release v1.0.0, README results 1 and 3",
+        "premises": [
+          "green-21-rado-three-variable:three-six-eleven"
+        ],
+        "quote": "requires exactly five colours on the positive integers.",
+        "reviewed_by": "Truth Mines Cartographer (non-regularity follows from Rado's criterion, and 4-regularity forces any bound uniform over non-regular three-variable equations to be at least five)",
+        "source": "https://doi.org/10.5281/zenodo.24748314",
+        "type": "implication"
+      },
+      {
+        "conclusion": "halperin-toral-rank-conjecture:grading-bound-for-free-torus-manifolds",
+        "id": "halperin-toral-rank-conjecture:grading-bound-for-free-torus-manifolds:realize-the-grading-obstruction-by-free-torus-actions",
+        "locator": "Proposition 2.7",
+        "premises": [
+          "halperin-toral-rank-conjecture:exponential-deficit-in-all-integral-multigradings",
+          "halperin-toral-rank-conjecture:finite-cohomology-sullivan-extensions"
+        ],
+        "quote": "then we can take X to be a compact simply-connected manifold.",
+        "reviewed_by": "Truth Mines Cartographer (apply the finite-cohomology realization to the odd-parameter subfamily with Poincare-dual fiber and odd dimension minus rank; the augmentation filtration preserves its Euler polynomial)",
+        "source": "https://arxiv.org/abs/1910.04746v2",
+        "type": "implication"
+      },
+      {
+        "conclusion": "cannon-conjecture-hyperbolic-groups:cocompact-kleinian-for-faithful-orientation-preserving-sphere-action",
+        "id": "cannon-conjecture-hyperbolic-groups:cocompact-kleinian-for-faithful-orientation-preserving-sphere-action:cubulation-implies-kleinian-realization",
+        "locator": "Corollary 1.11",
+        "premises": [
+          "cannon-conjecture-hyperbolic-groups:cubulation-with-faithful-orientation-preserving-sphere-action"
+        ],
+        "quote": "isomorphic to a cocompact Kleinian group if and only if G acts geometrically and cellularly on a CAT(0) cube complex.",
+        "reviewed_by": "Truth Mines Cartographer (apply the forward transfer from the cubical-action condition with the source's S^2 boundary and faithful orientation-preserving action hypotheses)",
+        "source": "https://arxiv.org/abs/1302.2219v2",
+        "type": "implication"
+      },
+      {
+        "conclusion": "cherlin-zilber-conjecture:counterexample-exists",
+        "id": "cherlin-zilber-conjecture:counterexample-exists:nonsplit-sharp-two-transitivity-refutes-algebraicity",
+        "locator": "Remark 5.4 and Section 7, question 1",
+        "premises": [
+          "cherlin-zilber-conjecture:nonsplit-sharply-two-transitive-finite-morley-rank"
+        ],
+        "quote": "would refute the Cherlin-Zilber Conjecture even if the groups are not simple",
+        "reviewed_by": "Truth Mines Cartographer (the conjecture forces infinite sharply 2-transitive groups of finite Morley rank to be standard; the affine group of an algebraically closed field has an abelian regular normal subgroup)",
+        "source": "https://arxiv.org/abs/2606.18207v1",
+        "type": "implication"
+      },
+      {
+        "conclusion": "navier-stokes-3d:unforced-breakdown-on-space-and-torus",
+        "id": "navier-stokes-3d:unforced-breakdown-on-space-and-torus:conditional-formal-cell-system-reduction",
+        "locator": "Breakdown.breakdownOnSpaceAndTorus_of_cell_system_condition",
+        "premises": [
+          "navier-stokes-3d:unforced-appendix-b-cell-system-condition"
+        ],
+        "quote": "(h : CellSystemCondition D X R T Y N B) :\n    BreakdownOnSpace ∧ BreakdownOnTorus :=",
+        "reviewed_by": "Truth Mines Cartographer (read the combined Lean signature and the authors' Appendix B correspondence; this edge states the conditional reduction in the released text, whose patched build and numerical premise remain to be checked)",
+        "source": "https://github.com/tristanbuckmaster/navier-stokes/blob/ad53419de079eb8f95f60313473374624a348546/lean/Solution.lean",
+        "type": "implication"
       }
     ]
   },
-  "generated_at": "2026-12-06T17:07:46Z",
+  "generated_at": "2026-12-06T17:10:34Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -13031,8 +14594,8 @@
       "drift_zenodo": {
         "backend": "datacite",
         "checked_at": "2026-12-06",
-        "detail": "DataCite error: network error (TimeoutError): The read operation timed out",
-        "status": "degraded"
+        "detail": "",
+        "status": "ok"
       },
       "erdosproblems": {
         "backend": "raw_github",
@@ -13060,9 +14623,9 @@
       }
     },
     "venue_health_summary": {
-      "degraded": 1,
+      "degraded": 0,
       "fallback": 2,
-      "ok": 11
+      "ok": 12
     }
   },
   "totals": {
@@ -13070,7 +14633,7 @@
       "active": 1094,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 326,
+      "ours": 327,
       "quiet": 3505
     },
     "coverage_tier": {
@@ -13085,9 +14648,9 @@
       "settled": 102
     },
     "drift": {
-      "current": 1051,
-      "moved": 242,
-      "unchecked": 3680
+      "current": 1316,
+      "moved": 239,
+      "unchecked": 3419
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -13103,19 +14666,19 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 368,
+      "truth_mines": 369,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4973,
+    "problems": 4974,
     "status": {
-      "bounded": 181,
+      "bounded": 182,
       "claimed": 202,
       "open": 3555,
       "settled": 1035
     },
     "tier": {
-      "catalog": 4376,
+      "catalog": 4377,
       "frontier": 329,
       "landmark": 225,
       "millennium": 6,
@@ -13125,7 +14688,7 @@
     "truth_mines_questions": 198,
     "truth_mines_settled": 143,
     "verification": {
-      "certificate": 120,
+      "certificate": 121,
       "lean": 492,
       "none": 3447,
       "paper": 898,
