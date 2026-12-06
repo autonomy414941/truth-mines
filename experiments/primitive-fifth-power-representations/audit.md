@@ -1,0 +1,17 @@
+# Verification and review
+
+The proof uses a finite computation only to filter the four traces of irreducible determinant-one representations. Two independent implementations enumerate the same alphabet in different rings.
+
+| Check | Result |
+| --- | --- |
+| Necessary trace conditions modulo 101 | 2,401 initial profiles, 347 after one round, 119 after two, then stable |
+| Necessary trace conditions over the fifth cyclotomic integers | 2,401 initial profiles, 279 after one round, 119 after two, then stable |
+| Diagonal comparison in both implementations | 625 ordered pairs of exponent triples yield 117 profiles. The two remaining profiles are constant and have distinct traces. |
+| Published Burau matrices and four normal forms | In all six pairs the twelve primitive relators hold, every word of length at most three has trivial fifth power, and the fifth power of the length-four witness is nonidentity. |
+| Independent controls | Mismatching the two roots in the generators preserves their individual fifth powers but violates a primitive relation. Perturbing a single matrix entry breaks determinant one. A generic pair distinguishes inverse traces from conjugate traces. |
+
+Claude Opus supplied the independent implementation from a specification of the group, trace coordinates and candidate matrices, without the primary verifier. It works directly with four integral coefficients in the fifth cyclotomic ring, compares four- and eight-trace formulas on 9,604 move evaluations, and checks matrix Nielsen walks. Reduction modulo 101 admits additional tuples on the first pass. Both computations have the same terminal profiles. We replaced a floating-point embedding check in the replay with its exact certificate: the trace offset from three squares to five, and its other real conjugate has the opposite offset. Both optimized-mode verifiers passed. A separate Gemini implementation also recovered 119 survivors and 117 diagonal profiles. As negative controls, removing the swap move left 14 residual profiles, removing the shear left 2,284, and omitting trace conjugation discarded 104 genuine diagonal profiles. Its commutator traces also distinguished the two orientations of each exceptional spectrum.
+
+In a blind mathematical rederivation, Claude recovered the complex degree-two classification by the trace identity in degree two. It also obtained a non-virtually-solvable degree-three image from the braid group using a different expanding element. This exercise addressed the existence of an exceptional image and the lower-dimensional obstruction. The classification of all degree-three pairs was checked by the manuscript review and the independent trace enumerations.
+
+A separate Claude Opus 5.5 manuscript review checked the two-dimensional obstruction, splitting of reducible representations, support reconstruction, invariant Hermitian form, null-line dynamics and the kernel argument. The reviewer requested explicit credit for the Burau specialization, more precise wording for complementary principal minors, and an explanation of optimized-mode checks. The revised manuscript includes those changes and attributes the alternative geometric consequence to Dlugie. After checking the added proof of invariance of the specialized kernel, the manuscript reviewer returned **ACCEPT**. Literature priority was checked against the primary sources separately from the proof review.
