@@ -6441,6 +6441,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "sparse-pca-computational-statistical-gap:batch-sign-invariant-sparse-pca": {
+        "checked_results": [
+          {
+            "case": "sparse-pca-computational-statistical-gap:batch-sign-invariant-sparse-pca",
+            "check": "review: audited chi-square truncation exp(-b delta^2/8) on (0,1], truncated Wishart cross-moment identity (2) and spherical-direction/Gaussian-Hubbard-Stratonovich bound (3), factorial-moment hypergeometric bound (4) and mutual-information Fano-DPI bound (5), diagonal chi-square detection/recovery tests, critical quartic bound (6) with sup(ay/2-y^2/12)=3a_+^2/4, Gaussian concentration Lipschitz constant sqrt((1+beta)/n), variational lower bound and leave-one-out Gaussian regression conditional mean/variance, signed full-data converse at n<<k log(d/k), overlap-shell entropy bound and supercritical bit-packing achievability, and predictable remasking simulator budget ceil(n/(L-m+1)); verified 16/16 primary-source URLs HTTP 200; replayed verify_overlap_kernel.py and verify_adaptive_masks.py under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "sparse-pca-computational-statistical-gap:batch-sign-invariant-sparse-pca:batch-size-phase-transition-adaptive-resets-and-signed-bits",
+            "locator": "README.md, Main Sample-Order Phase-Transition Theorem (beta^2 c < 1 vs beta^2 c > 1 detection and exact support recovery thresholds), Critical One-Sided Boundary (1) via quartic Rademacher rate bound (6), Supercritical Spectral Scan (7) and Leave-One-Out Fresh-Batch Exact Support Refinement, Signed-Side-Information Partial-Recovery Corollary (exact first-order rate alpha), and Adaptive Predictable-Reset Routing Theorem (budget ceil(n/(L-m+1)))",
+            "quote": "How many consecutive samples must retain their relative coordinate signs to detect a sparse covariance spike? For a real flat spike of strength $\\beta>0$ on $k$ coordinates, the threshold in the sparse PCA sample gap $k\\log(d/k)\\ll n\\ll k^2$ is **$k/\\beta^2$ samples per batch**. Below any fixed fraction of this threshold, even unlimited computation on the batchwise sign orbits loses the signal. Above it by a fixed fraction, an exhaustive scan over coordinate sets detects the spike, and scoring individual coordinates on fresh batches recovers the entire support. The impossibility extends through the threshold and into a shrinking interval above it. This is a restriction on observations or statistics. General polynomial-time sparse PCA on fully observed samples remains open.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/e57232f9ed155f5fe35ac0a9582e1dfcccabc2b2/experiments/batch-sign-invariant-sparse-pca/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "square-lattice-site-percolation": {
         "checked_results": [
           {
@@ -8030,7 +8052,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-06T14:40:47Z",
+  "generated_at": "2026-12-06T14:51:57Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -12865,8 +12887,8 @@
       "settled": 102
     },
     "drift": {
-      "current": 1042,
-      "moved": 250,
+      "current": 1043,
+      "moved": 249,
       "unchecked": 3681
     },
     "fields_covered": 30,
@@ -12883,7 +12905,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 359,
+      "truth_mines": 360,
       "wikipedia": 375
     },
     "own_mentions": 1506,
