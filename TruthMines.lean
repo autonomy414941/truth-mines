@@ -1,4 +1,5 @@
 import TruthMines.Frontier
+import TruthMines.Core.Permanent
 import TruthMines.KroneckerSDP.Sound
 import TruthMines.MultiplicativeComplexity.Basic
 import TruthMines.MultiplicativeComplexity.OutputProjections
@@ -101,3 +102,4 @@ import TruthMines.FusionSystemDadeCancellation.Main
 import TruthMines.FusionSystemDadeCancellation.Questions
 import TruthMines.JensenRenyiConvexity.Questions
 import TruthMines.JacobiCubePartialSums.Questions
+import TruthMines.CholletBipartiteCorrelations.Questions
