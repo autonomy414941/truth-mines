@@ -9353,6 +9353,29 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "rendezvous-search-problem:rendezvous-deadline-survival": {
+        "checked_results": [
+          {
+            "case": "rendezvous-search-problem:rendezvous-deadline-survival",
+            "check": "review: verified external comparators directly from primary sources (Hsuan-Tu Zenodo 21922495 paper_lower §§2-6, 10, App. C: I_0+11254877/10^8 = 0.715332187826...; DHMR arXiv:1609.01582 Def. 4, Lem. 2, Thm. 2: Omega(delta^4); Bonamy-Pilipczuk-Sereni-Weber MOR 2023; Cembrano-Fischer-Klimm arXiv:2604.02058v3); audited Eq. (1) distinct-start 1/n TV shift and word-uniform permanent interface, Theorem 1 delta^{5/2} lower bound and mask-relaxation upper construction (without overclaiming schedule realizability), Lemma 2 exponential tilt and convex G_0/G_1 minorants, Lemma 3 finite-time cofactor localization f(k) <= (1-k/n)_+ with uniform (2-a)^2/2 truncation charge, Theorem 4 disjoint 228-block liminf summation and composite-midpoint I_0 error 11/(144*2048^2); replayed verify.py and check_submission.py --diff main --run-verifiers under python3 -E -B -O (PASS, pure Fraction arithmetic, all controls non-vacuous) plus clean-room checks on I_0, Theorem 1, all 228 deadline floors, and toy n=7,8 permutation boards; hygiene clean and Gemini referee ACCEPT recorded in audit.md",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "rendezvous-search-problem:rendezvous-deadline-survival:symmetric-kn-lower-0-733664",
+            "locator": "README.md, Theorems 1 & 4, Lemmas 2 & 3, and verify.py (liminf V_n/n > 366832087/500000000 > 0.733664 via 228-interval rational survival sum on [63/32, 15/4] with 2048-cell I_0 quadrature and universal (4-delta)n failure bound >= delta^{5/2}/(64 e^4 (1+pi/2)))",
+            "quantity": "liminf V_n/n",
+            "quote": "Two players start in distinct rooms of an unlabelled complete graph. They use the same policy with independent private randomness, have perfect recall and can move to any room or stay. Let \\(T\\) be the first positive meeting time and \\(V_n=\\inf\\mathbb E T\\) for \\(n\\) rooms. We prove\n\\[\n                 \\liminf_{n\\to\\infty} V_n/n > 0.733664 .\n\\]\nThe improvement over Hsuan and Tu's \\(0.7153321878\\ldots\\) lower bound is greater than \\(0.018332\\) in the leading coefficient. We also improve the universal failure-probability bound at \\((4-\\delta)n\\) steps from order \\(\\delta^4\\) to order \\(\\delta^{5/2}\\). The latter exponent is exact for the rare-label mask relaxation of Dani, Hayes, Moore and Russell (DHMR). [Hsuan–Tu, lower manuscript, §§5–10](https://doi.org/10.5281/zenodo.21922495) · [DHMR, Lemma 2 and Theorem 2](https://arxiv.org/abs/1609.01582)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/1f11df843f32ec3336b076098bfcf99b2128b26f/experiments/rendezvous-deadline-survival/README.md",
+            "type": "result",
+            "value": "366832087/500000000"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "renyi-entropy-log-concave-variance:interior-equality-and-uniqueness": {
         "checked_results": [
           {
@@ -13004,7 +13027,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T11:10:37Z",
+  "generated_at": "2026-12-07T11:23:58Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -17824,8 +17847,8 @@
       "active": 1077,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 362,
-      "quiet": 3487
+      "ours": 363,
+      "quiet": 3486
     },
     "coverage_tier": {
       "high": 21,
@@ -17833,15 +17856,15 @@
     },
     "curated": 597,
     "curated_status": {
-      "bounded": 180,
+      "bounded": 181,
       "claimed": 93,
-      "open": 219,
+      "open": 218,
       "settled": 105
     },
     "drift": {
-      "current": 1311,
+      "current": 1310,
       "moved": 218,
-      "unchecked": 3445
+      "unchecked": 3446
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -17857,15 +17880,15 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 402,
+      "truth_mines": 403,
       "wikipedia": 375
     },
     "own_mentions": 1506,
     "problems": 4974,
     "status": {
-      "bounded": 182,
+      "bounded": 183,
       "claimed": 200,
-      "open": 3554,
+      "open": 3553,
       "settled": 1038
     },
     "tier": {
