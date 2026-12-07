@@ -1,0 +1,9 @@
+# Primary source and scope
+
+Erman Çineli, Viktor L. Ginzburg and Başak Z. Gürel, *On the Hofer–Zehnder conjecture for Reeb flows without symmetry*, arXiv:2611.17542v1 (12 November 2026). The theorem numbering and formulas below were checked in the authors' text. [Version record](https://arxiv.org/abs/2611.17542v1)
+
+* Definition 5.1 specifies the multiset at each target, the irrational-ratio condition, and disjointness of the matched pairs. The paper uses $m+1$ non-alternating labels, which we denote by $n$. Theorem 5.2 gives the converse from normalized numerical data to formal symplectic paths. [Section 5.1](https://arxiv.org/html/2611.17542v1#S5.SS1)
+* Theorem 5.4 gives $q\le\max(0,n-3)$. Theorem 5.5 constructs $q=1$ for all $n\ge4$ and examples for unbounded $q$. For $q\ge3$ the grid in Section 6.3.2 has $2((q+1)^q-1)$ non-alternating labels. Remark 6.4 asks for the minimum size at fixed $q$. We bound that minimum above by $11q+4$, matching the linear order of the lower bound, and construct examples for every larger $n$. [Theorems 5.4–5.5](https://arxiv.org/html/2611.17542v1#S5.ThmTheorem4) · [Construction and remark](https://arxiv.org/html/2611.17542v1#S6.SS3.SSS2)
+* Theorem A concerns non-degenerate dynamically convex Reeb pseudo-rotations of spheres. Its upper bound on the number of prime closed orbits uses the implication from genuine systems to formal systems. The converse in Theorem 5.2 concerns only the two formal models. [Theorem A](https://arxiv.org/html/2611.17542v1#S1.SS2.SSS1) · [Theorem 5.2](https://arxiv.org/html/2611.17542v1#S5.ThmTheorem2)
+
+The [opening search](prior-work-opening.md) and [final search](prior-work.md) preserve the venue reports. Direct searches also used the terminology of alternating counts and ultra-formal pseudo-rotations. We found no earlier linear-size construction.
