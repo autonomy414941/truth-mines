@@ -9038,6 +9038,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "slice-ribbon-conjecture:dyadic-cabling-kernels": {
+        "checked_results": [
+          {
+            "case": "slice-ribbon-conjecture:dyadic-cabling-kernels",
+            "check": "review: audited Eisenstein irreducibility of h_j(T) at split prime P over p | (2^{M/2}+1) (M=max(4,N)), identities h_j(xi)=1 and T^{2N}h_j(-1/T)=bar(h_j)(T) giving unique inverse embedding tau(gamma)=-1/gamma, separation via val_P(bar(A)/A)=+1 and T^{2N-1} coeff (incl. doubling at N=2), resultant Delta_j(S) degree/primitivity/reciprocity/Delta_j(1)=1, exact orbit factorization at m|N with tau(beta_xi)=(-1)^{N/m}beta_xi^{-1}, odd-degree field-norm Fox-Milnor obstruction over Q for N nmid w, rational Blanchfield Witt-group vanishing for N|w and exact order-2 metabolizer {(x,gamma x)} in B oplus B, split Z/2 character section via Q_j|Delta_j(t^{N/2}), and primary sources Cha-Livingston-Ruberman math/0612419 Thm 6, CFHH 1102.5730 Props 4.5-4.6, and Stoimenow aparb.pdf Thm 3.1; verified 13/13 URLs HTTP 200, 2x 12/12 prior-work checks, and replayed verify_cabling_orbits.py (N=2,4,8, j=1,2, Bareiss resultant determinant evaluations, threshold-4 table, 3 rejected mutations, even-degree counterexample) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "slice-ribbon-conjecture:dyadic-cabling-kernels:split-dyadic-cabling-kernels-and-rational-slice-complexity",
+            "locator": "README.md, Theorem parts 1-4 and kernel inclusion criterion ker(C_a) <= ker(C_b) iff v_2(a) <= v_2(b) (split countable direct sum of Z/2 in ker(C_N)/ker(C_{N/2}) with hyperbolic arborescent unknotting-number-1 representatives, exact winding equivalence N | w, and rational slice disk complexity divisibility N/gcd(N,w) | c)",
+            "quote": "**Theorem.** For each $N=2^s\\ge2$ put $M=\\max(4,N)$ and $D=2N\\varphi(M)$. There are infinitely many distinct primitive, reciprocal, irreducible $\\Delta_j\\in\\mathbb Z[t]$ of degree $D$ with $\\Delta_j(1)=1$. Choose any $K_j$ realizing each polynomial. Then",
+            "source": "https://github.com/tomato414941/truth-mines/blob/abca5a0315115025333666b80a4a2b04f6432d0e/experiments/dyadic-cabling-kernels/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "smale-17th-real-polynomial-systems:kostlan-discriminant-crossings": {
         "checked_results": [
           {
@@ -11468,7 +11490,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T03:20:58Z",
+  "generated_at": "2026-12-07T03:48:01Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16285,10 +16307,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1086,
+      "active": 1085,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 343,
+      "ours": 344,
       "quiet": 3497
     },
     "coverage_tier": {
@@ -16303,9 +16325,9 @@
       "settled": 102
     },
     "drift": {
-      "current": 1316,
+      "current": 1315,
       "moved": 229,
-      "unchecked": 3429
+      "unchecked": 3430
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -16321,7 +16343,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 385,
+      "truth_mines": 386,
       "wikipedia": 375
     },
     "own_mentions": 1506,
