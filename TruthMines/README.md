@@ -7,13 +7,13 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 | Package | Role | Consumers |
 | --- | --- | --- |
 | [Core/Permanent.lean](Core/Permanent.lean) | Shared `Matrix.permanent` identities (permutation invariance, conjugation, scaling, block-diagonal multiplicativity) | `CholletBipartiteCorrelations` |
-| [Core/Resolvent.lean](Core/Resolvent.lean) | Shared bounded-operator resolvent, isometric conjugation, finite-dimensional invariant restriction, and analytic inverse lemmas | `QuadraticKreissPowerBounds`, `LaurentLocalPerturbations` |
+| [Core/Resolvent.lean](Core/Resolvent.lean) | Shared bounded-operator resolvent, isometric conjugation, finite-dimensional invariant restriction, and analytic inverse lemmas | `QuadraticKreissPowerBounds`, `LaurentLocalPerturbations`, `ToeplitzSpectralValueJumps` |
 | [KroneckerSDP](KroneckerSDP/README.md) | Rational Kronecker-product PSD certificate engine | `AlpernRendezvous`, `HypercubeC6Turan` |
 | [Frontier.lean](Frontier.lean) | Kernel-checked `@[open_question]` and `#frontier` metadata | All registered question modules |
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (64)
+## All packages (65)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -75,6 +75,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [ShortestShadowPathsOnCubes](ShortestShadowPathsOnCubes/Challenge.lean) | Shortest shadow paths on realized combinatorial $d$-cubes (Black Open Problem 3.5) | [`PALOMAR-2026-12-06-000010`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000010&version=1) |
 | [SphericalSoftPacking](SphericalSoftPacking/README.md) | Spherical soft-packing energy in the orthoplex-bound range | |
 | [StochasticVotingAcyclicity](StochasticVotingAcyclicity/README.md) | Acyclicity of strictly beneficial structural transitions under simple voting | |
+| [ToeplitzSpectralValueJumps](ToeplitzSpectralValueJumps/README.md) | Disproof of Böttcher–Grudsky Conjecture 2.3, sharp Laurent band span 3 threshold, and exact hole-selection criterion for analytic polynomial Toeplitz operators | |
 | [TolerantTverberg](TolerantTverberg/README.md) | Universal lower bound for tolerant Tverberg numbers | |
 | [TransferKrullPositiveSemirings](TransferKrullPositiveSemirings/README.md) | Transfer Krull positive semirings | |
 | [VossCycles](VossCycles/README.md) | Disproof at $k = 5$ of Voss's 1991 cycle conjecture | |
