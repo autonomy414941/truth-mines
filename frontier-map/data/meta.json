@@ -6952,6 +6952,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "jensen-renyi-joint-convexity:classical-joint-convexity-and-defect-bounds": {
+        "checked_results": [
+          {
+            "case": "jensen-renyi-joint-convexity:classical-joint-convexity-and-defect-bounds",
+            "check": "review: lean: off-box lake build TruthMines.JensenRenyiConvexity.Questions (Lean v4.35.0, 2305 jobs, 0 errors, 0 sorry) and tools/verify_lean.py --compiled PASS across all 6 files (79 decls, 0 disallowed axioms, 0 broad imports); #frontier settled all 4 @[open_question] props with #print axioms strictly [propext, Classical.choice, Quot.sound]; faithfully formalizes the classical half of experiments/jensen-renyi-convexity",
+            "checked": true,
+            "claim": "proof",
+            "id": "jensen-renyi-joint-convexity:classical-joint-convexity-and-defect-bounds:lean-proof",
+            "locator": "TruthMines/JensenRenyiConvexity/Questions.lean (lines 36-97): jensenRenyiJointConvexityClassification_proved, benHamzaKrimConvexityRefuted_proved, jensenRenyiConvexityDefectBounds_proved, jensenRenyiConvexityDefectAsymptotics_proved",
+            "quote": "(ConvexOn ℝ (ProbVec ι ×ˢ ProbVec ι) (fun x => jensenRenyi α x.1 x.2) ↔ α = 1)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/d656843faa03829177cf8895a691ab9791148d0a/TruthMines/JensenRenyiConvexity/Questions.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "jones-polynomial-unknot-detection:carmi-cohen-residual-cube": {
         "checked_results": [
           {
@@ -13179,7 +13201,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T15:18:05Z",
+  "generated_at": "2026-12-07T16:35:29Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -17999,7 +18021,7 @@
       "active": 1084,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 370,
+      "ours": 374,
       "quiet": 3484
     },
     "coverage_tier": {
@@ -18014,7 +18036,7 @@
       "settled": 105
     },
     "drift": {
-      "current": 1313,
+      "current": 1317,
       "moved": 213,
       "unchecked": 3461
     },
@@ -18032,30 +18054,30 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 410,
+      "truth_mines": 414,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4987,
+    "problems": 4991,
     "status": {
       "bounded": 190,
       "claimed": 210,
       "open": 3549,
-      "settled": 1038
+      "settled": 1042
     },
     "tier": {
-      "catalog": 4377,
+      "catalog": 4381,
       "frontier": 339,
       "landmark": 228,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 55,
-    "truth_mines_questions": 198,
-    "truth_mines_settled": 143,
+    "truth_mines_questions": 202,
+    "truth_mines_settled": 147,
     "verification": {
       "certificate": 124,
-      "lean": 504,
+      "lean": 508,
       "none": 3447,
       "paper": 897,
       "unverified": 15
