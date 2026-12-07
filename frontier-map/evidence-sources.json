@@ -395,5 +395,22 @@
   "https://github.com/tomato414941/truth-mines/blob/d656843faa03829177cf8895a691ab9791148d0a/TruthMines/JensenRenyiConvexity/Questions.lean": "(ConvexOn ℝ (ProbVec ι ×ˢ ProbVec ι) (fun x => jensenRenyi α x.1 x.2) ↔ α = 1)",
   "https://github.com/tomato414941/truth-mines/blob/b3e4de124fd5584c5e32c444dc46f8141b381ba6/TruthMines/CholletBipartiteCorrelations/Questions.lean": "((A ⊙ A.map star).permanent ≤ A.permanent * ∏ i, A i i) ∧",
   "https://github.com/tomato414941/truth-mines/blob/2cb8be4b89e05992465c4c765a786b92c0447ba9/TruthMines/QuadraticKreissPowerBounds/Questions.lean": "euclideanFixedKEnvelope K = ENNReal.ofReal (sharpKreissBound K) ∧",
-  "https://github.com/tomato414941/truth-mines/blob/61e98521dbdb9540e7edbaf811bff62bbd55792c/TruthMines/LaurentLocalPerturbations/Questions.lean": "((realSegment ∪ {9 / 8}) ∪ frontier (connectedComponentIn (symbolCurve ellipseSymbol)ᶜ 0)) ∧"
+  "https://github.com/tomato414941/truth-mines/blob/61e98521dbdb9540e7edbaf811bff62bbd55792c/TruthMines/LaurentLocalPerturbations/Questions.lean": "((realSegment ∪ {9 / 8}) ∪ frontier (connectedComponentIn (symbolCurve ellipseSymbol)ᶜ 0)) ∧",
+  "https://arxiv.org/abs/2206.05597v2": "confirms the results obtained in previous work.",
+  "https://arxiv.org/abs/2505.12941v5": "the destination peg’s top must undergo a sequence of top-decrease events.",
+  "https://arxiv.org/abs/2611.34855v1": "N(18)=57\n\nN(19)=72\n\nN(20)=90",
+  "https://arxiv.org/abs/2612.07668v1": "This disproves the multiplier conjecture.",
+  "https://doi.org/10.5281/zenodo.24803196": "thus S(14) is 50 or 51 and S(15) is 55 or 56.\n\nWe prove that S(13) = 45 and S(16) = 60",
+  "https://doi.org/10.5281/zenodo.24897969": "W(17,3) > 3886 and W(7,4) > 10874\n\nW(16,3) > 3250.\n\nW(24,3) > 9750 (q = 3 palette product of the 3250-point 16-colouring)",
+  "https://github.com/Vlado-V/froberg-four-variables/blob/c5663dcb4f7f6300b3cf008fee97031957bddd8f/Solution.lean": "principal open parametrizes tuples with the predicted Hilbert series.",
+  "https://github.com/agolkjaoi/no-three-in-line-lean/blob/da6e096827279219443ab771e2ad5797cf796a08/docs/paper/triangle-155045/README.md": "Assuming Theorem 1.1 of the unrefereed 481-phase manuscript",
+  "https://github.com/agolkjaoi/no-three-in-line-lean/blob/da6e096827279219443ab771e2ad5797cf796a08/docs/paper/warped-wavefront/README.md": "the manuscript's Theorem 1.1 gives at least",
+  "https://github.com/alexanderlvdi/baku-verified-results/blob/c46e51b3626e2715a30a9e473239b3e1e921883b/16-no-three-in-line-2d-c98/README.md": "$C_{98} \\ge 22100911/14400000 = 1.534785486111\\dots$",
+  "https://github.com/innov8ion/mols-lower-bounds/blob/abb3451614c488029811a966c95174667be94c9f/MolsBounds/Data/N022.lean": "theorem le_maxMOLS_22 : 4 ≤ Erdos724.maxMOLS 22",
+  "https://github.com/miraleung/formal-conjectures-proofs/blob/e9d5fe02a609187db84fd7e2d27c0199b09d4fd0/reed-omega-delta-chi-6-2/Solution.lean": "G.emaxDegree = 6 ∧ G.cliqueNum = 2 → G.chromaticNumber ≤ 5",
+  "https://github.com/robinarelliott/gromov-filling-area-lean/blob/7125c395d135aa86b8dd447774d25e5e0c7c681e/README.md": "The manuscript's Python/C++ replay verifies the full 96-pair bound.\n\nThe 24-pair area theorem is fully verified in Lean.",
+  "https://github.com/tomato414941/truth-mines/blob/eec889f60fec2f25d5b2c118fa050e1da9fb3653/experiments/planar-lieb-thirring-endpoint/README.md": "counting every eigenvalue with multiplicity.",
+  "https://github.com/vatskishan03/Hadamard/blob/d885022144ba6bf4efa8315e14871a3736947527/search/conference118/README.md": "conference matrix C of order 118 (zero diagonal, ±1 elsewhere, C² = 117I)",
+  "https://github.com/vatskishan03/Hadamard/blob/d885022144ba6bf4efa8315e14871a3736947527/symmetric/README.md": "The 103 include 260, the census's smallest value v = 65.",
+  "https://github.com/kei825/open-questions-2026/blob/d40fc3a3ac538e08e1bc31cf45b5d1204a2c34c8/space/difference-set-243/README.md": "There is no (243, 121, 60) difference set in Z₃ × Z₉ × Z₉."
 }

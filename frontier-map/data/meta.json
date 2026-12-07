@@ -3404,6 +3404,26 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "cyclic-abelian-difference-sets:hall-ryser-abelian-multiplier": {
+        "checked_results": [
+          {
+            "case": "cyclic-abelian-difference-sets:hall-ryser-abelian-multiplier",
+            "check": "review: checked the quantifiers of Conjecture 3, the use of Theorem 11 and the coprimality and divisibility in the first example",
+            "checked": true,
+            "claim": "refutation",
+            "id": "cyclic-abelian-difference-sets:hall-ryser-abelian-multiplier:noncyclic-counterexamples",
+            "locator": "Conjecture 3, Theorem 12 and Section 5. First example (765,192,48) in C3 x C3 x C85, with prime 2.",
+            "quote": "This disproves the multiplier conjecture.",
+            "source": "https://arxiv.org/abs/2612.07668v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "cyclic-abelian-difference-sets:miller-table-two-groups": {
         "checked_results": [
           {
@@ -3434,6 +3454,26 @@
             "type": "result"
           }
         ],
+        "outgoing_implications": []
+      },
+      "cyclic-abelian-difference-sets:parameters-243-121-60-in-c3-c9-c9": {
+        "checked_results": [
+          {
+            "case": "cyclic-abelian-difference-sets:parameters-243-121-60-in-c3-c9-c9",
+            "check": "review: matched the exact group and parameters to Baba’s reduction and the independent reduction and search in Graham v5",
+            "checked": true,
+            "claim": "refutation",
+            "id": "cyclic-abelian-difference-sets:parameters-243-121-60-in-c3-c9-c9:lrat-nonexistence",
+            "locator": "Solution and Steps 1–8. Formal checking covers the LRAT certificate. Peter Graham independently confirms the result in DOI 10.5281/zenodo.24432580, Theorem 1.",
+            "quote": "There is no (243, 121, 60) difference set in Z₃ × Z₉ × Z₉.",
+            "source": "https://github.com/kei825/open-questions-2026/blob/d40fc3a3ac538e08e1bc31cf45b5d1204a2c34c8/space/difference-set-243/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "cyclic-phase-moment-matching": {
@@ -4168,6 +4208,75 @@
           "entropy-region-four-variables:maxe-output-not-determined-by-input-entropies:from-quaternary-witness"
         ]
       },
+      "equiangular-lines-18-19-20:dimension-18": {
+        "checked_results": [
+          {
+            "case": "equiangular-lines-18-19-20:dimension-18",
+            "check": "review: matched the exact statement to the author proof and checked the scope of the independent replay",
+            "checked": true,
+            "claim": "bound",
+            "direction": "=",
+            "id": "equiangular-lines-18-19-20:dimension-18:exact-maximum",
+            "locator": "Theorem 1.1(a), N(18). Independent partial replay and limitations: DOI 10.5281/zenodo.24877836.",
+            "quantity": "N(18)",
+            "quote": "N(18)=57",
+            "source": "https://arxiv.org/abs/2611.34855v1",
+            "type": "result",
+            "value": 57
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "equiangular-lines-18-19-20:dimension-19": {
+        "checked_results": [
+          {
+            "case": "equiangular-lines-18-19-20:dimension-19",
+            "check": "review: matched the exact statement to the author proof and checked the scope of the independent replay",
+            "checked": true,
+            "claim": "bound",
+            "direction": "=",
+            "id": "equiangular-lines-18-19-20:dimension-19:exact-maximum",
+            "locator": "Theorem 1.1(a), N(19). Independent partial replay and limitations: DOI 10.5281/zenodo.24877836.",
+            "quantity": "N(19)",
+            "quote": "N(19)=72",
+            "source": "https://arxiv.org/abs/2611.34855v1",
+            "type": "result",
+            "value": 72
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "equiangular-lines-18-19-20:dimension-20": {
+        "checked_results": [
+          {
+            "case": "equiangular-lines-18-19-20:dimension-20",
+            "check": "review: matched the exact statement to the author proof and checked the scope of the independent replay",
+            "checked": true,
+            "claim": "bound",
+            "direction": "=",
+            "id": "equiangular-lines-18-19-20:dimension-20:exact-maximum",
+            "locator": "Theorem 1.1(a), N(20). Independent partial replay and limitations: DOI 10.5281/zenodo.24877836.",
+            "quantity": "N(20)",
+            "quote": "N(20)=90",
+            "source": "https://arxiv.org/abs/2611.34855v1",
+            "type": "result",
+            "value": 90
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "erdos-86-hypercube-c4:q8-single-vertex-star-flips-of-odd-face-template": {
         "checked_results": [
           {
@@ -4857,6 +4966,38 @@
           "kakeya-conjecture-r4:minkowski-dimension-in-r4:implied-by-spherical-restriction"
         ]
       },
+      "frame-stewart-hanoi:menon-second-regime-charging": {
+        "checked_results": [
+          {
+            "case": "frame-stewart-hanoi:menon-second-regime-charging",
+            "check": "review: replayed the legal 111-move schedule and matched the empty interval to the charging premise; the example does not refute the n=20 lower bound",
+            "checked": true,
+            "claim": "flaw",
+            "id": "frame-stewart-hanoi:menon-second-regime-charging:empty-placement-interval",
+            "locator": "Definition 7, Lemmas 15–16 and their use in Theorem 17. On five pegs a legal 20-disk run has demolition heights 10, 6, 3 in 55 moves. Permanent placements 9 and 10 at moves 30 and 31 leave an empty interval, where Definition 7 counts eight decreases. Reproduction: mining/prior-work/frame-stewart-hanoi.md and companion replay.",
+            "quote": "the destination peg’s top must undergo a sequence of top-decrease events.",
+            "source": "https://arxiv.org/abs/2505.12941v5",
+            "type": "result"
+          }
+        ],
+        "flaws": [
+          {
+            "case": "frame-stewart-hanoi:menon-second-regime-charging",
+            "check": "review: replayed the legal 111-move schedule and matched the empty interval to the charging premise; the example does not refute the n=20 lower bound",
+            "checked": true,
+            "claim": "flaw",
+            "id": "frame-stewart-hanoi:menon-second-regime-charging:empty-placement-interval",
+            "locator": "Definition 7, Lemmas 15–16 and their use in Theorem 17. On five pegs a legal 20-disk run has demolition heights 10, 6, 3 in 55 moves. Permanent placements 9 and 10 at moves 30 and 31 leave an empty interval, where Definition 7 counts eight decreases. Reproduction: mining/prior-work/frame-stewart-hanoi.md and companion replay.",
+            "quote": "the destination peg’s top must undergo a sequence of top-decrease events.",
+            "source": "https://arxiv.org/abs/2505.12941v5",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "free-group-factor-isomorphism": {
         "checked_results": [
           {
@@ -4926,6 +5067,28 @@
             "locator": "README.md, Theorems A, B, C and Section 8 (non-nilpotence p^{r-1} I^k != 0 and infinite composition index for all four topological chromatic ghost ideals at every prime p and height h >= 1; non-classification and non-fullness of H_{P_h} and pi_* on Sp_{K(h)}^omega and Sp_{E_h}^omega; ghdim = gldim = w.gl.dim_gr = gl.dim_gr = inf for L_h S^0 and L_{K(h)} S^0; category-wide E_h-descendability failure in Sp_{T(h)} for h >= 2 and Observation 8.1)",
             "quote": "1. **Infinite chromatic composition index (Theorem A):** At every prime $p$ and every height $h \\ge 1$, all four topological chromatic ghost ideals — $\\mathbb{Z}$-graded and $\\mathrm{Pic}_h$-graded in $\\mathrm{Sp}_{K(h)}^\\omega$, and $\\mathbb{Z}$-graded and $\\mathrm{Pic}(\\mathrm{Sp}_{E_h})$-graded in $\\mathrm{Sp}_{E_h}^\\omega$ — satisfy $p^{r-1} \\mathcal{I}^k \\neq 0$ for all $r, k \\ge 1$ and hence have infinite composition index. When $p \\nmid h$ and $(p-1) \\nmid h$ (in particular, for all $p > h + 1$), the explicit exponent $d_{\\mathrm{eff}} = h^2 + 1$ already suffices to produce a $\\mathrm{Pic}_h$-graded ghost; at height $h = 1$ and odd $p$, $d_{\\mathrm{eff}} = 2$ with $u = 1 + p^r$ yields ghosts whose powers $\\psi_{u, m}, \\dots, \\psi_{u, m}^k$ all have the **same exact** additive order $p^r$.",
             "source": "https://github.com/tomato414941/truth-mines/blob/17df86f92c3b3e25dcbe57d90778eca54e91d8c2/experiments/chromatic-ghost-ideal-nonnilpotence/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "froberg-conjecture-hilbert-functions:four-variables-characteristic-zero": {
+        "checked_results": [
+          {
+            "case": "froberg-conjecture-hilbert-functions:four-variables-characteristic-zero",
+            "check": "review: matched the quantified statement against the pinned proof and the high-trust Palomar entry",
+            "checked": true,
+            "claim": "proof",
+            "id": "froberg-conjecture-hilbert-functions:four-variables-characteristic-zero:generic-hilbert-series",
+            "locator": "FrobergFourChallenge.main_result, Theorem 1.1. Palomar PALOMAR-2026-12-06-000004 v2.",
+            "quote": "principal open parametrizes tuples with the predicted Hilbert series.",
+            "source": "https://github.com/Vlado-V/froberg-four-variables/blob/c5663dcb4f7f6300b3cf008fee97031957bddd8f/Solution.lean",
             "type": "result"
           }
         ],
@@ -5725,6 +5888,52 @@
         "outgoing_implications": [
           "green-21-rado-three-variable:nonregular-three-variable-equations:uniform-bound-at-least-five:four-regular-nonregular-equation"
         ]
+      },
+      "gromov-filling-area-conjecture:ninety-six-antipodal-pairs": {
+        "checked_results": [
+          {
+            "case": "gromov-filling-area-conjecture:ninety-six-antipodal-pairs",
+            "check": "review: matched the certificate and conditional Lean scope in the pinned supplement to the statement and coefficient in Theorem 1",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "gromov-filling-area-conjecture:ninety-six-antipodal-pairs:normalized-area-lower-bound",
+            "locator": "Filling-area supplement. Exact coefficient from hexagon:2611.01488v1, Theorem 1. Lean proof assumes the interior norm bound.",
+            "quantity": "area/pi^2",
+            "quote": "The manuscript's Python/C++ replay verifies the full 96-pair bound.",
+            "source": "https://github.com/robinarelliott/gromov-filling-area-lean/blob/7125c395d135aa86b8dd447774d25e5e0c7c681e/README.md",
+            "type": "result",
+            "value": "2395288871/3855931392"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "gromov-filling-area-conjecture:twenty-four-antipodal-pairs": {
+        "checked_results": [
+          {
+            "case": "gromov-filling-area-conjecture:twenty-four-antipodal-pairs",
+            "check": "review: matched the full Lean scope in the pinned supplement and the exact coefficient in Theorem 1",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "gromov-filling-area-conjecture:twenty-four-antipodal-pairs:normalized-area-lower-bound",
+            "locator": "Filling-area supplement. Exact coefficient from hexagon:2611.01488v1, Theorem 1.",
+            "quantity": "area/pi^2",
+            "quote": "The 24-pair area theorem is fully verified in Lean.",
+            "source": "https://github.com/robinarelliott/gromov-filling-area-lean/blob/7125c395d135aa86b8dd447774d25e5e0c7c681e/README.md",
+            "type": "result",
+            "value": "587145653/955302768"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
       },
       "grothendieck-constant-exact-value:real-order-four": {
         "checked_results": [
@@ -7868,6 +8077,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "lieb-thirring-optimal-constants:radial-planar-endpoint": {
+        "checked_results": [
+          {
+            "case": "lieb-thirring-optimal-constants:radial-planar-endpoint",
+            "check": "review: checked the scope of the pinned analytical proof and its use of the one-particle asymptotic",
+            "checked": true,
+            "claim": "proof",
+            "id": "lieb-thirring-optimal-constants:radial-planar-endpoint:full-spectrum-two-term-asymptotic",
+            "locator": "Theorem 1, equation (2), and proof. Sharp radial planar constant as gamma tends to zero. The lower bound uses Baur arXiv:2611.21347v1.",
+            "quote": "counting every eigenvalue with multiplicity.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/eec889f60fec2f25d5b2c118fa050e1da9fb3653/experiments/planar-lieb-thirring-endpoint/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "list-edge-coloring-conjecture:bipartite-multigraphs": {
         "checked_results": [],
         "flaws": [],
@@ -8257,6 +8488,29 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "minimum-comparisons-sort-19-elements:nineteen-elements": {
+        "checked_results": [
+          {
+            "case": "minimum-comparisons-sort-19-elements:nineteen-elements",
+            "check": "review: read the exact value in Table 7 and the original Cheng et al. abstract",
+            "checked": true,
+            "claim": "bound",
+            "direction": "=",
+            "id": "minimum-comparisons-sort-19-elements:nineteen-elements:exact-comparison-count",
+            "locator": "Table 7, row n = 19. Section 6 records the independent recomputation of the 2007 result.",
+            "quantity": "S(19)",
+            "quote": "confirms the results obtained in previous work.",
+            "source": "https://arxiv.org/abs/2206.05597v2",
+            "type": "result",
+            "value": 58
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "mlc-mandelbrot-locally-connected:satellite-tuning-angle-gauges": {
         "checked_results": [
           {
@@ -8387,6 +8641,29 @@
         "grounded": [
           "proof"
         ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "mols-table-small-orders:order-22": {
+        "checked_results": [
+          {
+            "case": "mols-table-small-orders:order-22",
+            "check": "review: matched the order-22 declaration to Rosin’s construction and Palomar’s kernel verification of all 33 lower bounds",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "mols-table-small-orders:order-22:four-orthogonal-squares",
+            "locator": "MolsBounds.le_maxMOLS_22. Rosin Table 1 and Palomar PALOMAR-2026-11-29-000033 v1.",
+            "quantity": "N(22)",
+            "quote": "theorem le_maxMOLS_22 : 4 ≤ Erdos724.maxMOLS 22",
+            "source": "https://github.com/innov8ion/mols-lower-bounds/blob/abb3451614c488029811a966c95174667be94c9f/MolsBounds/Data/N022.lean",
+            "type": "result",
+            "value": 4
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
@@ -8559,6 +8836,66 @@
             "type": "result"
           }
         ],
+        "outgoing_implications": []
+      },
+      "no-three-in-line:conditional-agolkjaoi-liminf": {
+        "checked_results": [
+          {
+            "case": "no-three-in-line:conditional-agolkjaoi-liminf",
+            "check": "none",
+            "checked": false,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "no-three-in-line:conditional-agolkjaoi-liminf:two-stage-lower-claim",
+            "locator": "Two-stage README opening paragraph. Conditional on Theorem 1.1 of the unrefereed 481-phase manuscript.",
+            "quantity": "liminf D(n)/n",
+            "quote": "Assuming Theorem 1.1 of the unrefereed 481-phase manuscript",
+            "source": "https://github.com/agolkjaoi/no-three-in-line-lean/blob/da6e096827279219443ab771e2ad5797cf796a08/docs/paper/triangle-155045/README.md",
+            "type": "result",
+            "value": "31009/20000"
+          },
+          {
+            "case": "no-three-in-line:conditional-agolkjaoi-liminf",
+            "check": "none",
+            "checked": false,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "no-three-in-line:conditional-agolkjaoi-liminf:warped-wavefront-lower-claim",
+            "locator": "README, Current corollary and scope in the next paragraph.",
+            "quantity": "liminf D(n)/n",
+            "quote": "the manuscript's Theorem 1.1 gives at least",
+            "source": "https://github.com/agolkjaoi/no-three-in-line-lean/blob/da6e096827279219443ab771e2ad5797cf796a08/docs/paper/warped-wavefront/README.md",
+            "type": "result",
+            "value": "154509/100000"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "no-three-in-line:conditional-quadratic-wavefront-liminf": {
+        "checked_results": [
+          {
+            "case": "no-three-in-line:conditional-quadratic-wavefront-liminf",
+            "check": "none",
+            "checked": false,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "no-three-in-line:conditional-quadratic-wavefront-liminf:laverdi-lower-claim",
+            "locator": "README, certificate summary and verification, applying the underlying quadratic-wavefront lifting theorem.",
+            "quantity": "liminf D(n)/n",
+            "quote": "$C_{98} \\ge 22100911/14400000 = 1.534785486111\\dots$",
+            "source": "https://github.com/alexanderlvdi/baku-verified-results/blob/c46e51b3626e2715a30a9e473239b3e1e921883b/16-no-three-in-line-2d-c98/README.md",
+            "type": "result",
+            "value": "22100911/14400000"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "non-separating-plane-continuum-fixed-point:prime-end-displacement": {
@@ -8856,6 +9193,103 @@
             "source": "https://github.com/tomato414941/truth-mines/blob/81af83bff8066a65386bf407ff481826a409834d/experiments/openly-disjoint-cycles/README.md",
             "type": "result",
             "value": "47/61"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "optimal-sorting-network-sizes:inputs-14": {
+        "checked_results": [
+          {
+            "case": "optimal-sorting-network-sizes:inputs-14",
+            "check": "review: checked the stated interval against the paper and the author-maintained comparator list",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "optimal-sorting-network-sizes:inputs-14:lower-bound",
+            "locator": "Version 6 abstract and published comparator network on 14 inputs.",
+            "quantity": "S(14)",
+            "quote": "thus S(14) is 50 or 51 and S(15) is 55 or 56.",
+            "source": "https://doi.org/10.5281/zenodo.24803196",
+            "type": "result",
+            "value": 50
+          },
+          {
+            "case": "optimal-sorting-network-sizes:inputs-14",
+            "check": "review: checked the stated interval against the paper and the author-maintained comparator list",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "optimal-sorting-network-sizes:inputs-14:upper-bound",
+            "locator": "Version 6 abstract and published comparator network on 14 inputs.",
+            "quantity": "S(14)",
+            "quote": "thus S(14) is 50 or 51 and S(15) is 55 or 56.",
+            "source": "https://doi.org/10.5281/zenodo.24803196",
+            "type": "result",
+            "value": 51
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "optimal-sorting-network-sizes:inputs-15": {
+        "checked_results": [
+          {
+            "case": "optimal-sorting-network-sizes:inputs-15",
+            "check": "review: checked the stated interval against the paper and the author-maintained comparator list",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "optimal-sorting-network-sizes:inputs-15:lower-bound",
+            "locator": "Version 6 abstract and published comparator network on 15 inputs.",
+            "quantity": "S(15)",
+            "quote": "thus S(14) is 50 or 51 and S(15) is 55 or 56.",
+            "source": "https://doi.org/10.5281/zenodo.24803196",
+            "type": "result",
+            "value": 55
+          },
+          {
+            "case": "optimal-sorting-network-sizes:inputs-15",
+            "check": "review: checked the stated interval against the paper and the author-maintained comparator list",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "optimal-sorting-network-sizes:inputs-15:upper-bound",
+            "locator": "Version 6 abstract and published comparator network on 15 inputs.",
+            "quantity": "S(15)",
+            "quote": "thus S(14) is 50 or 51 and S(15) is 55 or 56.",
+            "source": "https://doi.org/10.5281/zenodo.24803196",
+            "type": "result",
+            "value": 56
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "optimal-sorting-network-sizes:inputs-16": {
+        "checked_results": [
+          {
+            "case": "optimal-sorting-network-sizes:inputs-16",
+            "check": "review: scoped the equality to network size and checked the external-table disclosure",
+            "checked": true,
+            "claim": "bound",
+            "direction": "=",
+            "id": "optimal-sorting-network-sizes:inputs-16:exact-size",
+            "locator": "Version 6 abstract.",
+            "quantity": "S(16)",
+            "quote": "We prove that S(13) = 45 and S(16) = 60",
+            "source": "https://doi.org/10.5281/zenodo.24803196",
+            "type": "result",
+            "value": 60
           }
         ],
         "flaws": [],
@@ -9550,6 +9984,28 @@
             "source": "https://github.com/tomato414941/truth-mines/blob/59d9b1ecf4d74215251d7257216c4cba226688a0/experiments/reciprocal-gamma-log-concavity/README.md",
             "type": "result",
             "value": 1
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "reed-conjecture-delta6-omega2": {
+        "checked_results": [
+          {
+            "case": "reed-conjecture-delta6-omega2",
+            "check": "review: compared the pinned statement with Formal Conjectures and verified the public comparator result for the same commit",
+            "checked": true,
+            "claim": "proof",
+            "id": "reed-conjecture-delta6-omega2:five-colour-bound",
+            "locator": "Solution.lean, ReedOmegaDeltaChi.reed_conjecture_Δ_6_ω_2. GitHub Actions job 142950409667.",
+            "quote": "G.emaxDegree = 6 ∧ G.cliqueNum = 2 → G.chromaticNumber ≤ 5",
+            "source": "https://github.com/miraleung/formal-conjectures-proofs/blob/e9d5fe02a609187db84fd7e2d27c0199b09d4fd0/reed-omega-delta-chi-6-2/Solution.lean",
+            "type": "result"
           }
         ],
         "flaws": [],
@@ -10384,6 +10840,50 @@
         ],
         "flaws": [],
         "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "skew-and-symmetric-hadamard-open-orders:symmetric-conference-order-118": {
+        "checked_results": [
+          {
+            "case": "skew-and-symmetric-hadamard-open-orders:symmetric-conference-order-118",
+            "check": "review: replayed the published matrix and checked its entries, symmetry and square over the integers",
+            "checked": true,
+            "claim": "construction",
+            "id": "skew-and-symmetric-hadamard-open-orders:symmetric-conference-order-118:exact-cover-witness",
+            "locator": "Opening paragraph and search/data/conference118_5fe566972f21790b.txt.",
+            "quote": "conference matrix C of order 118 (zero diagonal, ±1 elsewhere, C² = 117I)",
+            "source": "https://github.com/vatskishan03/Hadamard/blob/d885022144ba6bf4efa8315e14871a3736947527/search/conference118/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "skew-and-symmetric-hadamard-open-orders:symmetric-order-260": {
+        "checked_results": [
+          {
+            "case": "skew-and-symmetric-hadamard-open-orders:symmetric-order-260",
+            "check": "review: replayed the 260 by 260 matrix and checked symmetry and orthogonality in exact integer arithmetic",
+            "checked": true,
+            "claim": "construction",
+            "id": "skew-and-symmetric-hadamard-open-orders:symmetric-order-260:bordered-propus-witness",
+            "locator": "First paragraph and order-260 table row. Matrix at symmetric/260/H260.csv.gz.",
+            "quote": "The 103 include 260, the census's smallest value v = 65.",
+            "source": "https://github.com/vatskishan03/Hadamard/blob/d885022144ba6bf4efa8315e14871a3736947527/symmetric/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
@@ -11358,6 +11858,79 @@
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "van-der-waerden-numbers-w2-7:seven-colours-length-four": {
+        "checked_results": [
+          {
+            "case": "van-der-waerden-numbers-w2-7:seven-colours-length-four",
+            "check": "review: exhaustively checked the pinned colouring for valid labels and absence of monochromatic progressions",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "van-der-waerden-numbers-w2-7:seven-colours-length-four:colouring-lower-bound",
+            "locator": "Edition 8 archive README and W_7_4_10874.txt. A colouring of n points gives the integer bound W >= n+1.",
+            "quantity": "W(7,4)",
+            "quote": "W(17,3) > 3886 and W(7,4) > 10874",
+            "source": "https://doi.org/10.5281/zenodo.24897969",
+            "type": "result",
+            "value": 10875
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "van-der-waerden-numbers-w2-7:sixteen-colours-length-three": {
+        "checked_results": [
+          {
+            "case": "van-der-waerden-numbers-w2-7:sixteen-colours-length-three",
+            "check": "review: exhaustively checked the pinned colouring for valid labels and absence of monochromatic progressions",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "van-der-waerden-numbers-w2-7:sixteen-colours-length-three:colouring-lower-bound",
+            "locator": "Edition 8 archive README and W_16_3_3250.txt. A colouring of n points gives the integer bound W >= n+1.",
+            "quantity": "W(16,3)",
+            "quote": "W(16,3) > 3250.",
+            "source": "https://doi.org/10.5281/zenodo.24897969",
+            "type": "result",
+            "value": 3251
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "van-der-waerden-numbers-w2-7:twenty-four-colours-length-three:palette-tripling"
+        ]
+      },
+      "van-der-waerden-numbers-w2-7:twenty-four-colours-length-three": {
+        "checked_results": [
+          {
+            "case": "van-der-waerden-numbers-w2-7:twenty-four-colours-length-three",
+            "check": "review: exhaustively checked the pinned colouring for valid labels and absence of monochromatic progressions",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "van-der-waerden-numbers-w2-7:twenty-four-colours-length-three:colouring-lower-bound",
+            "locator": "Edition 8 archive README and W_24_3_9750.txt. A colouring of n points gives the integer bound W >= n+1.",
+            "quantity": "W(24,3)",
+            "quote": "W(24,3) > 9750 (q = 3 palette product of the 3250-point 16-colouring)",
+            "source": "https://doi.org/10.5281/zenodo.24897969",
+            "type": "result",
+            "value": 9751
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "van-der-waerden-numbers-w2-7:twenty-four-colours-length-three:palette-tripling"
+        ],
         "obstructions": [],
         "outgoing_implications": []
       },
@@ -13231,10 +13804,22 @@
         "reviewed_by": "Truth Mines Cartographer (the paper supplies the case exclusions used by the Lean deduction. For each putative primitive Beal equality the powered terms are pairwise coprime with radical greater than two. The paper's pointwise lower bound conflicts with Baker's universal strict upper bound)",
         "source": "https://github.com/develancer/beal-baker-supplement/blob/eee8d355982199c5beea923d13b667d1a64f927f/formal/BakerBeal.lean",
         "type": "implication"
+      },
+      {
+        "conclusion": "van-der-waerden-numbers-w2-7:twenty-four-colours-length-three",
+        "id": "van-der-waerden-numbers-w2-7:twenty-four-colours-length-three:palette-tripling",
+        "locator": "Edition 8 archive README, Corollary 1.5 and build_derived.py, triple24. Each colour occupies two residues mod 3. For d divisible by 3 the seed excludes a monochromatic progression. Otherwise the progression visits all three residues.",
+        "premises": [
+          "van-der-waerden-numbers-w2-7:sixteen-colours-length-three"
+        ],
+        "quote": "q = 3 palette product of the 3250-point 16-colouring",
+        "reviewed_by": "Cartographer: reviewed the residue argument and independently rebuilt the exact 9750-point certificate from the 3250-point seed",
+        "source": "https://doi.org/10.5281/zenodo.24897969",
+        "type": "implication"
       }
     ]
   },
-  "generated_at": "2026-12-07T22:04:23Z",
+  "generated_at": "2026-12-07T23:05:38Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -18065,12 +18650,12 @@
     "curated_status": {
       "bounded": 188,
       "claimed": 103,
-      "open": 214,
-      "settled": 105
+      "open": 212,
+      "settled": 107
     },
     "drift": {
-      "current": 1326,
-      "moved": 212,
+      "current": 1332,
+      "moved": 206,
       "unchecked": 3462
     },
     "fields_covered": 30,
@@ -18095,8 +18680,8 @@
     "status": {
       "bounded": 191,
       "claimed": 210,
-      "open": 3549,
-      "settled": 1050
+      "open": 3547,
+      "settled": 1052
     },
     "tier": {
       "catalog": 4390,
@@ -18109,10 +18694,10 @@
     "truth_mines_questions": 210,
     "truth_mines_settled": 155,
     "verification": {
-      "certificate": 125,
-      "lean": 519,
+      "certificate": 127,
+      "lean": 520,
       "none": 3447,
-      "paper": 894,
+      "paper": 891,
       "unverified": 15
     }
   }
