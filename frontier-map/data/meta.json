@@ -6672,6 +6672,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "kreiss-matrix-theorem-sharp-constant:quadratic-kreiss-power-bounds": {
+        "checked_results": [
+          {
+            "case": "kreiss-matrix-theorem-sharp-constant:quadratic-kreiss-power-bounds",
+            "check": "review: verified Chalmoukis-Tsikalas-Yakubovich arXiv:2512.10025v2 eq. (1.3), LeVeque-Trefethen 1984 / Spijker 1991 / Wegert-Trefethen 1994 bounds; audited line-by-line Mobius-Schwarz k=1 proof ||A||<=2(K+sqrt(K^2-1)) in arbitrary Hilbert dimension, square-zero extremizer J_b via Eq. (1), radial factorization Eq. (2), divided-difference crossover Eq. (3), affine-in-ell endpoint inequalities Eq. (4) at ell=0,1, cyclic-space restriction to arbitrary quadratic operators, and Banach-space polynomial identity + v-substitution yielding C(2) <= 128599/25920 < 5 and k=1 Cauchy-integral ||A|| <= 4K; replayed verify.py (0.25s, Bernstein certificates, radial polynomial identity, nilpotent contact checks, triangular/conjugate controls) and check_submission.py PASS (0 errors/0 warnings); single read-only referee confirmed theorems and minor degree-3 outlook note was incorporated",
+            "checked": true,
+            "claim": "proof",
+            "id": "kreiss-matrix-theorem-sharp-constant:quadratic-kreiss-power-bounds:exact-c2-2-equals-4-and-banach-under-5",
+            "locator": "README.md, Opening Theorem, Eqs. (1)-(4), Arbitrary induced norms, and verify.py (P_2(2,K) = 2(K+sqrt(K^2-1)) for all K >= 1 and all quadratic Hilbert operators; exact C_2(2) = 4; arbitrary induced complex norm 4 <= C(2) <= 128599/25920 < 5 < 2e)",
+            "quote": "For a complex Hilbert space let \\(P_2(2,K)\\) be the largest power norm of a two-dimensional operator with discrete-time Kreiss constant at most \\(K\\). For every \\(1\\le K<\\infty\\),\n\\[\n                    P_2(2,K)=2(K+\\sqrt{K^2-1}).\n\\]\nA square-zero matrix attains the maximum at its first power for each \\(K\\). Consequently the sharp Euclidean Kreiss multiplier in dimension two is \\(C_2(2)=4\\), a supremum approached as \\(K\\to\\infty\\). The same fixed-\\(K\\) bound holds in arbitrary Hilbert dimension for every operator annihilated by a quadratic polynomial. With arbitrary induced complex norms we obtain \\(4\\le C(2)\\le 5<2e\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/8dbda3cb69199bf591e8b43cdc17ea746e285caf/experiments/quadratic-kreiss-power-bounds/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "kriesell-minimally-tough": {
         "checked_results": [
           {
@@ -11793,7 +11815,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T08:33:45Z",
+  "generated_at": "2026-12-07T08:59:39Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16613,8 +16635,8 @@
       "active": 1080,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 358,
-      "quiet": 3488
+      "ours": 359,
+      "quiet": 3487
     },
     "coverage_tier": {
       "high": 21,
@@ -16629,8 +16651,8 @@
     },
     "drift": {
       "current": 1309,
-      "moved": 225,
-      "unchecked": 3440
+      "moved": 224,
+      "unchecked": 3441
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -16646,7 +16668,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 399,
+      "truth_mines": 400,
       "wikipedia": 375
     },
     "own_mentions": 1506,
