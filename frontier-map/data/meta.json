@@ -8266,6 +8266,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "puig-finiteness-conjecture:punctured-brauer-quotients": {
+        "checked_results": [
+          {
+            "case": "puig-finiteness-conjecture:punctured-brauer-quotients",
+            "check": "review: audited permutation-basis Brauer quotient B_alpha=oplus_{h in H} R u_h, intrinsic intertwiner lines modulo IB_alpha via faithfulness of E on P and locality of R=kP, Baer-difference normal-splitting equivalence with im(inf_{N/H}^N) (verified verbatim against Dekimpe-Hartl-Wauters 1103.4052 Lemma 5.8), block/source-idempotent realization via local (A_alpha)^P and Br_P(e_chi)=e_chi, single-subgroup corollary via cyclic E/C_E(Q) on irreducible F_p E-submodules of Omega_1(P), two-coordinate torus family P=(F_{p^d}^+)^2, E=(F_{p^d}^x)^2 with trivial axis cocycles, iterated T/Q Brauer maps, normal Brauer-pair inclusion Br_P^{kC_G(Q)}(e_chi)e_chi=e_chi giving common fusion system, explicit centralizing basic algebra D_c with X_i Y_j = zeta^{c s_i s_j} Y_j X_i, radical-grading spectrum Lambda(D_c) in both odd p and p=2 (with square-zero separation), orbit count phi(m)/|<p,-1>| >= sqrt((p^d-1)/2)/(2d), and theorem-level primary source verification (1103.4052, 1808.07317, 2006.13837, 2411.19739, Benson-Kessar); checked 12/12 URLs HTTP 200, 2x 12/12 prior-work runs, and replayed verify_brauer_twists.py (73 nontrivial subgroups, (C_2)^3 inflation kernels, dihedral control, F_4/F_11 spectra, F_16 square-zero control, Morita counts [1,3,2,4,2,4]) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "puig-finiteness-conjecture:punctured-brauer-quotients:transport-inflation-criterion-and-punctured-fiber-count",
+            "locator": "README.md, Theorem (local detection: N_E(Q)-equivariant marked Brauer quotient isomorphism iff res^E_N[alpha/beta] in im(inf_{N/H}^N), with single-subgroup corollary for abelian E) and Theorem (punctured data and Morita classes: m=p^d-1>1 marked twists of one finite group sharing all nontrivial Brauer quotients, iterated T/Q Brauer maps, P x P-permutation bases, and block fusion systems, with phi(m)/|<p,-1>| one-simple Morita classes)",
+            "quote": "**Theorem (local detection).** For $1\\ne Q\\leq P$, put $H=C_E(Q)$, $N=N_E(Q)$, and $B_\\alpha=A_\\alpha(Q)$. The following are equivalent for two twists $\\alpha,\\beta$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/7b949933302bb98ebea12d9b5613f7e8706d504d/experiments/punctured-brauer-quotients/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "quantum-pcp-conjecture:nlts-feedback-information": {
         "checked_results": [
           {
@@ -11512,7 +11534,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T03:54:10Z",
+  "generated_at": "2026-12-07T04:11:52Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16332,8 +16354,8 @@
       "active": 1085,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 345,
-      "quiet": 3496
+      "ours": 346,
+      "quiet": 3495
     },
     "coverage_tier": {
       "high": 21,
@@ -16348,8 +16370,8 @@
     },
     "drift": {
       "current": 1314,
-      "moved": 229,
-      "unchecked": 3431
+      "moved": 228,
+      "unchecked": 3432
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -16365,7 +16387,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 387,
+      "truth_mines": 388,
       "wikipedia": 375
     },
     "own_mentions": 1506,
