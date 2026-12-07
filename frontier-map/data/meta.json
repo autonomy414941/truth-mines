@@ -6530,6 +6530,26 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "klarner-polyomino-constant:polyomino-contact-cuts": {
+        "checked_results": [
+          {
+            "case": "klarner-polyomino-constant:polyomino-contact-cuts",
+            "check": "review: verified prior art including open-math-agents PRs #147584 (4.29434), #218053 (4.29445), #219414 (4.51119), #219870 (4.29569) and Truth Mines 4.258; audited Eq. (1) increment-decomposition inequality, ordered seed-reservation partition injectivity and exhaustiveness for 2- and 3-child cuts, closed-neighborhood exclusion Q(p) = ({p} U N(p)) \\ (G_j U T_j), lexicographic (M, w_s) induction for zero-shift and positive-shift unary terms, coordinate bit-mask translation bounds in factor()/translate(), and exact integer scaling in verify_contacts.py; independently replayed verify_contacts.py under -E -B -O (2m03s, exact slack 85062577753135995555357130237179499/1736129780000000000000000000000000000000000, all 3 negative controls rejected) plus clean-room exhaustive enumeration of 3,306 ordered decompositions and 3,598 contact implications across 2- and 3-child cuts; hygiene clean",
+            "checked": true,
+            "claim": "bound",
+            "id": "klarner-polyomino-constant:polyomino-contact-cuts:upper-bound-847-over-200",
+            "locator": "README.md, Eq. (1), The lattice cut, From finite rows to all areas, and verify_contacts.py (lambda_2 < 847/200 = 4.235 via 289,881 strict rows, 6,403,277 monomials, 2,175,518 contact-coupled terms, 5,363,232 pivot tests, 10,726,464 restricted placements)",
+            "quote": "Let $a_n$ count edge-connected sets of $n$ square-lattice cells up to translation. Rotations and reflections are distinct whenever they give different translation classes. The certificate proves\n\n$$\n                 \\lambda_2=\\lim_{n\\to\\infty} a_n^{1/n}<\\boxed{\\frac{847}{200}=4.235}.\n$$\n\nThis improves the previous certified upper bound $4.258$ by **0.023**. The lower-bound calculation of Barequet, Rote and Shalah reports a width-27 numerical eigenvalue estimate of $4.002537727$ and a certified value of $4.00253176$. [Previous upper certificate](../klarner-polyomino-constant/README.md) · [2016 paper](https://geometry.stanford.edu/lgl_2024/papers/brs-lg4iubgcp-16/brs-lg4iubgcp-16.pdf) · [Authors' numerical and certified values](https://barequet.cs.technion.ac.il/lambda.html)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/5b2a1dd850bc196bc73bb9c5a59844c8e9491a80/experiments/polyomino-contact-cuts/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "kobon-triangles-k16": {
         "checked_results": [
           {
@@ -11815,7 +11835,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T08:59:39Z",
+  "generated_at": "2026-12-07T09:25:51Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16632,10 +16652,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1080,
+      "active": 1079,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 359,
+      "ours": 360,
       "quiet": 3487
     },
     "coverage_tier": {
@@ -16651,8 +16671,8 @@
     },
     "drift": {
       "current": 1309,
-      "moved": 224,
-      "unchecked": 3441
+      "moved": 223,
+      "unchecked": 3442
     },
     "fields_covered": 30,
     "fields_total": 30,
