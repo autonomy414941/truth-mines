@@ -1601,6 +1601,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "blackadar-kirchberg-quasidiagonality:faithful-trace-lifts": {
+        "checked_results": [
+          {
+            "case": "blackadar-kirchberg-quasidiagonality:faithful-trace-lifts",
+            "check": "review: audited upper-family necessity convex combination, simple AF fibers D_k via B_n^k=P_k+(1+1/n)(I-P_k) and rational row-stochastic embeddings D_k->D_l, balanced incidence matrix N=2r*2^r with nonnegative deficits N+m-a_j, mapping-star pullback ASH algebra A homotopy-equivalent to D_r with full projections and Prim(A) homeomorphic to Y, Bauer simplex T(A)=M_1^+(Z) of r identical 2N-armed stars with invariant pairing, arm-measure full-support faithfulness criterion, Schafhauser 1807.07381 Cor. 5.4(1) UHF embeddings & signed-class convex-hull annihilation, and equivalence of Moutzouris 2112.03224 Prop. 5.6 semigroup condition via H_1={0}, H_2={0}U{s>0} and partial-trace conditional expectations on A otimes Q; verified Moutzouris Lemma 2.12 + Prop. 5.6 remark and Schafhauser Cor. 5.4(1) verbatim in arXiv TeX, 4/4 URLs HTTP 200, 2x 12/12 prior-work checks, 1 Gemini referee ACCEPT, and replayed verify.py (189 upper families [1,4,18,166], 2629 support decisions, 13971 signed-class decisions, 96 AF intertwining squares, controls) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "blackadar-kirchberg-quasidiagonality:faithful-trace-lifts:upper-family-range-and-semigroup-equivalence",
+            "locator": "README.md, Range Theorem (nonempty upper-family classification of faithful-lift K_0-states on Delta_{r-1} realized at fixed Elliott invariant, Prim(A), and simple AF fibers), Prescribed embeddings into Q & signed-class annihilation criterion (via Schafhauser Cor. 5.4(1)), and Semigroup separation equivalence (Moutzouris Prop. 5.6 proposed weakening iff all states lift faithfully)",
+            "quote": "**Theorem.** Suppose $\\pi_A$ is onto, its target is affinely identified with $\\Delta_{r-1}$, and $A$ has a faithful tracial state. The states with faithful lifts have the form",
+            "source": "https://github.com/tomato414941/truth-mines/blob/aae3a603e0194f1784ccb58c8416be19aaa87139/experiments/faithful-trace-lifts/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "bloch-and-landau-constants:round-two-universal-inverse-disk-lean-transfer": {
         "checked_results": [
           {
@@ -11490,7 +11512,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T03:48:01Z",
+  "generated_at": "2026-12-07T03:54:10Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16310,8 +16332,8 @@
       "active": 1085,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 344,
-      "quiet": 3497
+      "ours": 345,
+      "quiet": 3496
     },
     "coverage_tier": {
       "high": 21,
@@ -16325,9 +16347,9 @@
       "settled": 102
     },
     "drift": {
-      "current": 1315,
+      "current": 1314,
       "moved": 229,
-      "unchecked": 3430
+      "unchecked": 3431
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -16343,7 +16365,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 386,
+      "truth_mines": 387,
       "wikipedia": 375
     },
     "own_mentions": 1506,
