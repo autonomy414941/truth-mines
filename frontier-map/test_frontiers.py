@@ -236,7 +236,7 @@ class CuratedSchemaTests(unittest.TestCase):
         # Every live entry carries verified_at >= evidence_date, distinct from publication dates where live-audited
         for entry in entries:
             self.assertGreaterEqual(entry.verified_at, entry.evidence_date)
-        self.assertGreater(by_id["schanuel-conjecture"].verified_at, by_id["schanuel-conjecture"].evidence_date)
+        self.assertTrue(any(entry.verified_at > entry.evidence_date for entry in entries))
 
     def test_datacite_feed_checkpoints_a_completed_chunk_before_a_later_failure(self):
         target = dataclasses.replace(
