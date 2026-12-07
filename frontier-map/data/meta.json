@@ -9147,6 +9147,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "squarefree-values-polynomials-degree-four:quartic-squarefree-primes-in-progressions": {
+        "checked_results": [
+          {
+            "case": "squarefree-values-polynomials-degree-four:quartic-squarefree-primes-in-progressions",
+            "check": "review: audited local unit-fiber probabilities b_l(q,a) and CRT product identity t(d;q,a)/phi([q,d^2]) = prod b_l(q,a)/phi(q), inclusion-exclusion truncation (3)-(4) and fourth moment (5) with 15^{omega(h)} lcm multiplicity, Holder power-saving integer count (6) at D=x^{1/20}, exact operator norm K(N,Q)^2 = sum ceil(N/lcm(q,r)) attained at common reduced class 1 and divisor asymptotic (log Q)^3/(3 zeta(2)) (7), maximal BV reduction (8) and main-term tail sum (9) via phi(q)>=phi(h)phi(q/h); verified arXiv:2608.10335v2 withdrawal live, 12/13 URLs HTTP 200 (+ Zenodo 23329267), and replayed verify_determinant_cell.py (margins 1941/100000 and 15319/120000), verify_progression_norm.py (5,080 class systems), and verify_sieve_fibers.py (708 reduced fibers) under -E -B -O; noted explicit external-preprint dependency on Sept 24, 2026 quartic determinant bound",
+            "checked": true,
+            "claim": "proof",
+            "id": "squarefree-values-polynomials-degree-four:quartic-squarefree-primes-in-progressions:sharp-transfer-and-maximal-bv-for-quartics",
+            "locator": "README.md, Theorem Eq. (1) (maximal Bombieri-Vinogradov up to sqrt(x)/(log x)^B with class-dependent unit-fiber Euler factors C(q,a) and O_{F,A}(x/(log x)^A) error for finite families of irreducible quartics, importing the unrefereed Sept 24, 2026 quartic determinant preprint for Lemma Eq. (2)), power-saving joint integer count Eq. (6), and unconditional sharp progression-norm identity Eq. (7) K(N,Q)^2 = sum_{q,r<=Q} ceil(N/lcm(q,r))",
+            "quote": "**Theorem.** For every $A>0$ there is $B>0$ such that for $x\\ge3$,",
+            "source": "https://github.com/tomato414941/truth-mines/blob/092639dc3d002eb11bc2d876de986455f66722d2/experiments/quartic-squarefree-primes-in-progressions/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "stanley-tree-isomorphism": {
         "checked_results": [],
         "flaws": [],
@@ -11358,7 +11380,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T01:43:07Z",
+  "generated_at": "2026-12-07T01:54:14Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16175,10 +16197,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1088,
+      "active": 1087,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 338,
+      "ours": 339,
       "quiet": 3500
     },
     "coverage_tier": {
@@ -16211,7 +16233,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 380,
+      "truth_mines": 381,
       "wikipedia": 375
     },
     "own_mentions": 1506,
