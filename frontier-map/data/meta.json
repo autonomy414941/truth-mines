@@ -10256,6 +10256,29 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "snake-in-the-box-d9:hypercube-face-certificates": {
+        "checked_results": [
+          {
+            "case": "snake-in-the-box-d9:hypercube-face-certificates",
+            "check": "review: verified Hashimoto Dec 7 comparator in daniel-munro/leaps-in-bounds#329 (doi:10.5281/zenodo.24916160: 248/246, 495/494, 991/990, 1986/1984, 3980/3978); re-derived Eqs. (1)-(3) from scratch (10 directed 4-face facets per 5-face, endpoint probability 16/2^n with 4/n internal incidence, forest rank sum L_j(S) <= k-1 across disjoint parallel layers for |T| > 16(n-3), 3-face square kernel x^2+2(n-4)xy+y^2 over 40 3-faces, exact stabilizer expansion in Weights.__init__ and simultaneous Q_3 orbit invariance in moment()); independently replayed verify_faces.py under -E -B -O (16s, PASS, all 10 targets and negative controls passed) plus clean-room orbit-stabilizer proof confirming the 20,594 orbits partition all 64,233,113 labeled Q_5 linear forests with zero omissions; hygiene clean",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "snake-in-the-box-d9:hypercube-face-certificates:q9-to-q13-upper-bounds",
+            "locator": "README.md, Eqs. (1)-(3), Table of upper bounds, and verify_faces.py (s(9)<=225, c(9)<=222, s(10..13)<=456,917,1844,3706, c(10..13)<=452,912,1838,3698 across all 20,594 Q_5 linear-forest orbits)",
+            "quantity": "s(9)",
+            "quote": "A snake is an induced path in the binary hypercube $Q_n$. A coil is an induced cycle. Write $s(n)$ and $c(n)$ for their maximum lengths in **edges**. In the first open dimension we obtain **$191\\le s(9)\\le 225$ and $192\\le c(9)\\le 222$**. The new contributions are the upper endpoints. The same face calculation improves the upper bounds in dimensions 10 through 13.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/f11bf230d4bdc7756450e76e529a83f7962a04ab/experiments/hypercube-face-certificates/README.md",
+            "type": "result",
+            "value": "225"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "sogge-local-smoothing-conjecture:euclidean-half-wave-n-ge-2-with-arbitrarily-small-loss": {
         "checked_results": [
           {
@@ -12981,7 +13004,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T10:34:57Z",
+  "generated_at": "2026-12-07T11:10:37Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -17798,10 +17821,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1078,
+      "active": 1077,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 361,
+      "ours": 362,
       "quiet": 3487
     },
     "coverage_tier": {
@@ -17810,15 +17833,15 @@
     },
     "curated": 597,
     "curated_status": {
-      "bounded": 179,
+      "bounded": 180,
       "claimed": 93,
-      "open": 220,
+      "open": 219,
       "settled": 105
     },
     "drift": {
       "current": 1311,
-      "moved": 219,
-      "unchecked": 3444
+      "moved": 218,
+      "unchecked": 3445
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -17834,15 +17857,15 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 401,
+      "truth_mines": 402,
       "wikipedia": 375
     },
     "own_mentions": 1506,
     "problems": 4974,
     "status": {
-      "bounded": 181,
+      "bounded": 182,
       "claimed": 200,
-      "open": 3555,
+      "open": 3554,
       "settled": 1038
     },
     "tier": {
