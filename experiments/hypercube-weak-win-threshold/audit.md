@@ -1,0 +1,7 @@
+# Verification
+
+One independent read-only manuscript referee returned **ACCEPT**. The referee checked the orbit degrees, the extra orientations at the odd geometric midpoint, the two strict inequalities in Beck's criteria, and the transfer of strategies between the restricted and full boards. The review confirms that the ordinary draw implication uses only the Breaker side. No correction to the proof was requested.
+
+The standard-library replay enumerates lines by their actual endpoint pairs on nine complete boards. It checks the total line counts, linearity, every balanced-slice degree on the designated slices, and the injectivity of the truncated-edge description at every surviving incidence. Negative controls detect the failure of unique orientation at the odd midpoint, a failed density bound immediately below each finite Maker witness, and a failed finite Breaker certificate when its dimension is increased.
+
+The geometric Maker witness at $n=16,d=65$ has minimum degree 142506, while the combinatorial witness at $n=16,d=104$ has minimum degree 135751. Both exceed the required 131072, and the full-board density test fails for both. For $n=2^{24}$ and $d=1172812402961$ the integer upper estimates on the binary logarithm of the left side of (1) leave 1667534 units of slack. These finite checks supplement the asymptotic argument and can be replayed with **python3 -E -B -O verify.py**.
