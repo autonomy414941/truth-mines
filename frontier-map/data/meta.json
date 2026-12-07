@@ -8405,6 +8405,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "resolution-of-singularities-positive-char:persistent-nonhyperplanar-equimultiple-curves": {
+        "checked_results": [
+          {
+            "case": "resolution-of-singularities-positive-char:persistent-nonhyperplanar-equimultiple-curves",
+            "check": "review: audited Hasse-derivative coprime hyperplanarity, prime-product semigroup S=<M/l_i> (l_i>dp) and symmetric Frobenius gap b=(d-1)M-sum a_i (>2 max a_i), F_p-hyperplane interpolation sum giving G(1+U)=1 mod (U)^p for d>=3, stretch x->x^s (s=1 mod m, s>(2V+2)(L+1)) and char-p jet perturbation f^h + sum (mu_i + sum lambda_{ij} w_j) H_i^Q removing singularities off C + Serre R_1+S_2 normality, monomial survival x^j e_i notin I^2 in B_j and Artin square-zero socle rank-nullity forcing edim(A)>=d+1 for every intermediate ring B_0<=A<=B_j (including nonmonomial), and four-part induction forcing every smooth equimultiple center through a into {x=0} and preserving order n on the x-chart; checked 9/13 URLs HTTP 200 + 3 AMS DOIs + Zenodo 24811289 and replayed verify.py (69 Taylor, 94 tails, 120 polar) and independent.py (106/106 checks including 23 F_2 intermediate rings) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "resolution-of-singularities-positive-char:persistent-nonhyperplanar-equimultiple-curves:arbitrary-center-persistence-all-d-ge-3",
+            "locator": "README.md, Theorem (dichotomy p nmid n hyperplanar vs p | n uniform m=m(d,p) normal d-dimensional hypersurface germ with tangent z^n=0 retaining multiplicity n and curve embedding dimension d+1 under every sequence of <= L ordinary smooth equimultiple blowups, even against fresh smooth formal hypersurfaces)",
+            "quote": "**Theorem.** Fix \\(d\\ge3\\) and \\(n\\ge2\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/6656e3e773008895b96b944b6ad6eaf183082250/experiments/persistent-nonhyperplanar-equimultiple-curves/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "riemann-hypothesis-grh:all-dirichlet-characters": {
         "checked_results": [
           {
@@ -11336,7 +11358,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T01:21:00Z",
+  "generated_at": "2026-12-07T01:43:07Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16153,10 +16175,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1089,
+      "active": 1088,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 337,
+      "ours": 338,
       "quiet": 3500
     },
     "coverage_tier": {
@@ -16172,8 +16194,8 @@
     },
     "drift": {
       "current": 1316,
-      "moved": 233,
-      "unchecked": 3425
+      "moved": 232,
+      "unchecked": 3426
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -16189,7 +16211,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 379,
+      "truth_mines": 380,
       "wikipedia": 375
     },
     "own_mentions": 1506,
@@ -16214,8 +16236,8 @@
       "certificate": 121,
       "lean": 492,
       "none": 3447,
-      "paper": 898,
-      "unverified": 16
+      "paper": 899,
+      "unverified": 15
     }
   }
 }
