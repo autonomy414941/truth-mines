@@ -1534,6 +1534,29 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "binary-deletion-channel-capacity:deletion-channel-hidden-run-boundaries": {
+        "checked_results": [
+          {
+            "case": "binary-deletion-channel-capacity:deletion-channel-hidden-run-boundaries",
+            "check": "review: verified upstream Papailiopoulos (arXiv:2609.19412v1 / anadim@f1ed8bcf) exact source pA=65398801/134217728, M=195607537583/26843545600, JIGSAW/ANCHOR/HISTOGRAM floors (121723746703900/3042070979003/384752418263 in 10^-15), AVERAGE_ERROR.json (<=0.006521572012), cells.csv rows 4930-4931, and ANCHOR/HISTOGRAM mark definitions matching S_i bit-for-bit; verified Aghajan-Duman arXiv:2611.36585v1 Cor. 4/6 and KFD arXiv:2609.24908v2 Table IV; audited reverse-chain-rule conditioning, rate conversion, Eq. (2) three-cell masses, Psi monotonicity/homogeneity, Eq. (3) suffix-mark cut factorization, and every directed integer rounding step in verify_boundary_entropy.py; replayed verify_boundary_entropy.py under -E -B -O (4.3s) plus clean-room float64 Eq. (3) and exact brute-force 4-run/5-run toy suffix-cut verification; checked hygiene clean and submission gate PASS",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "binary-deletion-channel-capacity:deletion-channel-hidden-run-boundaries:high-deletion-coeff-126898827318/10^12",
+            "locator": "README.md, Opening Theorem, Eqs. (1)-(4), and verify_boundary_entropy.py (reverse block entropy, hidden guard count, suffix-mark cut across 3-run and >=4-run blocks; C(d) > 0.126898827318(1-d), C(0.90) > 0.013302194575, C(0.95) > 0.006496826659, mean midpoint radius <= 0.006492125777 bits)",
+            "quantity": "inf_{0<=d<1} C(d)/(1-d)",
+            "quote": "Let $C(d)$ denote the capacity of the binary i.i.d. deletion channel in bits per input bit. For every $0\\le d<1$,\n\n$$\n C(d)> 0.126898827318(1-d).\n$$\n\nIn particular this raises the certified lower bound on the high-deletion coefficient $\\lim_{d\\uparrow1} C(d)/(1-d)$ from $0.125150570101$. Two finite-parameter consequences are $C(0.90)>0.013302194575$ and $C(0.95)>0.006496826659$. Replacing the lower endpoint on just two cells of the published continuum enclosure gives a midpoint estimate with **uniformly weighted mean absolute error at most $0.006492125777$** bits per input bit. Its published predecessor had certified mean radius at most $0.006521572012$. The exact capacity, its limiting coefficient and a sharper worst-case error guarantee remain open. [Published enclosure, §9 and §11](https://arxiv.org/html/2609.19412v1) · [Mean radius data](https://github.com/anadim/binary-deletion-channel-capacity/blob/f1ed8bcfb7219f45b4b56768794c537b46a4bdec/data/AVERAGE_ERROR.json)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/9b183d26a15e8bf7f9063f8cadc5295d506c9a0e/experiments/deletion-channel-hidden-run-boundaries/README.md",
+            "type": "result",
+            "value": "126898827318/1000000000000"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "bipartite-strong-self-permanent": {
         "checked_results": [
           {
@@ -11748,7 +11771,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T07:28:54Z",
+  "generated_at": "2026-12-07T07:57:48Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16565,10 +16588,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1081,
+      "active": 1080,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 356,
+      "ours": 357,
       "quiet": 3489
     },
     "coverage_tier": {
@@ -16584,8 +16607,8 @@
     },
     "drift": {
       "current": 1310,
-      "moved": 226,
-      "unchecked": 3438
+      "moved": 225,
+      "unchecked": 3439
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -16601,7 +16624,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 398,
+      "truth_mines": 399,
       "wikipedia": 375
     },
     "own_mentions": 1506,
