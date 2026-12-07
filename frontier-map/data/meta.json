@@ -7449,6 +7449,17 @@
             "quote": "For a complex Hilbert space let \\(P_2(2,K)\\) be the largest power norm of a two-dimensional operator with discrete-time Kreiss constant at most \\(K\\). For every \\(1\\le K<\\infty\\),\n\\[\n                    P_2(2,K)=2(K+\\sqrt{K^2-1}).\n\\]\nA square-zero matrix attains the maximum at its first power for each \\(K\\). Consequently the sharp Euclidean Kreiss multiplier in dimension two is \\(C_2(2)=4\\), a supremum approached as \\(K\\to\\infty\\). The same fixed-\\(K\\) bound holds in arbitrary Hilbert dimension for every operator annihilated by a quadratic polynomial. With arbitrary induced complex norms we obtain \\(4\\le C(2)\\le 5<2e\\).",
             "source": "https://github.com/tomato414941/truth-mines/blob/8dbda3cb69199bf591e8b43cdc17ea746e285caf/experiments/quadratic-kreiss-power-bounds/README.md",
             "type": "result"
+          },
+          {
+            "case": "kreiss-matrix-theorem-sharp-constant:quadratic-kreiss-power-bounds",
+            "check": "review: off-box Lean 4.35.0 build of TruthMines.Core.Resolvent and TruthMines.QuadraticKreissPowerBounds.Questions PASS (3027/3027 jobs, 0 errors, 0 sorry); tools/verify_lean.py --compiled PASS across all 7 files (90 non-private theorems, 0 disallowed axioms, 0 broad imports); #frontier settles all 3 questions and #print axioms on all 16 headline/_proved theorems strictly [propext, Classical.choice, Quot.sound]; 100% faithful to experiments/quadratic-kreiss-power-bounds",
+            "checked": true,
+            "claim": "proof",
+            "id": "kreiss-matrix-theorem-sharp-constant:quadratic-kreiss-power-bounds:lean-proof",
+            "locator": "TruthMines/QuadraticKreissPowerBounds/Questions.lean (lines 43-110): sharpQuadraticKreissEuclideanEnvelope_proved, sharpQuadraticKreissHilbertOperators_proved, quadraticKreissArbitraryNormBound_proved; Main.lean & FirstPower.lean headline theorems",
+            "quote": "euclideanFixedKEnvelope K = ENNReal.ofReal (sharpKreissBound K) ∧",
+            "source": "https://github.com/tomato414941/truth-mines/blob/2cb8be4b89e05992465c4c765a786b92c0447ba9/TruthMines/QuadraticKreissPowerBounds/Questions.lean",
+            "type": "result"
           }
         ],
         "flaws": [],
@@ -13212,7 +13223,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T19:46:43Z",
+  "generated_at": "2026-12-07T20:38:40Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -18032,7 +18043,7 @@
       "active": 1084,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 379,
+      "ours": 382,
       "quiet": 3484
     },
     "coverage_tier": {
@@ -18047,7 +18058,7 @@
       "settled": 105
     },
     "drift": {
-      "current": 1322,
+      "current": 1325,
       "moved": 212,
       "unchecked": 3462
     },
@@ -18065,32 +18076,32 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 418,
+      "truth_mines": 421,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4996,
+    "problems": 4999,
     "status": {
       "bounded": 191,
       "claimed": 210,
       "open": 3549,
-      "settled": 1046
+      "settled": 1049
     },
     "tier": {
-      "catalog": 4386,
+      "catalog": 4389,
       "frontier": 339,
       "landmark": 228,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 55,
-    "truth_mines_questions": 206,
-    "truth_mines_settled": 151,
+    "truth_mines_questions": 209,
+    "truth_mines_settled": 154,
     "verification": {
       "certificate": 125,
-      "lean": 514,
+      "lean": 518,
       "none": 3447,
-      "paper": 895,
+      "paper": 894,
       "unverified": 15
     }
   }
