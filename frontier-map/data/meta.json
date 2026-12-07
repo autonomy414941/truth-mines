@@ -222,8 +222,8 @@
     }
   ],
   "datacite_feed": {
-    "checked_at": "2026-12-06T16:00:43Z",
-    "covered_until": "2026-12-06T15:59:23Z",
+    "checked_at": "2026-12-07T00:03:18Z",
+    "covered_until": "2026-12-07T00:02:21Z",
     "error": "",
     "matched_dois": [
       "10.5281/zenodo.23605770",
@@ -522,8 +522,27 @@
       "10.5281/zenodo.24890768",
       "10.5281/zenodo.24892209",
       "10.5281/zenodo.24893686",
+      "10.5281/zenodo.24894183",
       "10.5281/zenodo.24894731",
-      "10.5281/zenodo.24895381"
+      "10.5281/zenodo.24895381",
+      "10.5281/zenodo.24897426",
+      "10.5281/zenodo.24897969",
+      "10.5281/zenodo.24898157",
+      "10.5281/zenodo.24899743",
+      "10.5281/zenodo.24900319",
+      "10.5281/zenodo.24900658",
+      "10.5281/zenodo.24901189",
+      "10.5281/zenodo.24901878",
+      "10.5281/zenodo.24903095",
+      "10.5281/zenodo.24904156",
+      "10.5281/zenodo.24905279",
+      "10.5281/zenodo.24907059",
+      "10.5281/zenodo.24907364",
+      "10.5281/zenodo.24907387",
+      "10.5281/zenodo.24907764",
+      "10.5281/zenodo.24908225",
+      "10.5281/zenodo.24908808",
+      "10.5281/zenodo.24909156"
     ],
     "status": "ok"
   },
@@ -1075,6 +1094,29 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "bass-conjecture-finite-generation-k-groups:coherent-finite-algebras-over-finite-field-curves": {
+        "checked_results": [
+          {
+            "case": "bass-conjecture-finite-generation-k-groups:coherent-finite-algebras-over-finite-field-curves",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "bass-conjecture-finite-generation-k-groups:coherent-finite-algebras-over-finite-field-curves:integral-coefficient-theorem",
+            "locator": "Coefficient theorem; coherent right modules for a module-finite algebra on a separated finite-type base over a finite field of dimension <= 1",
+            "quote": "Then \\(G_i(B,\\mathcal A)\\) has the finiteness properties in the theorem.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/115ca51283a30a10d27457225c7ca6fea2b60241/experiments/integral-bass-finiteness-for-quadric-fibrations/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "bass-conjecture-finite-generation-k-groups:quadric-hypersurface-families-over-finite-field-curves:from-coherent-coefficient-theorem",
+          "bass-conjecture-finite-generation-k-groups:sextic-du-val-del-pezzo-families-over-finite-field-curves-away-from-2-and-3:from-coherent-coefficient-theorem"
+        ]
+      },
       "bass-conjecture-finite-generation-k-groups:integral-bass-finiteness-for-quadric-fibrations": {
         "checked_results": [
           {
@@ -1097,6 +1139,50 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "bass-conjecture-finite-generation-k-groups:perfect-k-theory-extension-to-singular-schemes": {
+        "checked_results": [
+          {
+            "case": "bass-conjecture-finite-generation-k-groups:perfect-k-theory-extension-to-singular-schemes",
+            "check": "review: the infinite subgroup of units 1 + e k[t] has prime exponent and embeds in K_1 through the determinant section, ruling out finite generation",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "bass-conjecture-finite-generation-k-groups:perfect-k-theory-extension-to-singular-schemes:dual-number-affine-line-k1",
+            "locator": "Reusable core & next barrier",
+            "quote": "by the determinant splitting",
+            "source": "https://github.com/tomato414941/truth-mines/blob/115ca51283a30a10d27457225c7ca6fea2b60241/experiments/integral-bass-finiteness-for-quadric-fibrations/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "bass-conjecture-finite-generation-k-groups:perfect-k-theory-extension-to-singular-schemes",
+            "check": "review: the infinite subgroup of units 1 + e k[t] has prime exponent and embeds in K_1 through the determinant section, ruling out finite generation",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "bass-conjecture-finite-generation-k-groups:perfect-k-theory-extension-to-singular-schemes:dual-number-affine-line-k1",
+            "locator": "Reusable core & next barrier",
+            "quote": "by the determinant splitting",
+            "source": "https://github.com/tomato414941/truth-mines/blob/115ca51283a30a10d27457225c7ca6fea2b60241/experiments/integral-bass-finiteness-for-quadric-fibrations/README.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "bass-conjecture-finite-generation-k-groups:quadric-hypersurface-families-over-finite-field-curves": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "bass-conjecture-finite-generation-k-groups:quadric-hypersurface-families-over-finite-field-curves:from-coherent-coefficient-theorem"
+        ],
+        "obstructions": [],
+        "outgoing_implications": [
+          "bass-conjecture-finite-generation-k-groups:scheme-theoretic-complete-intersections-of-two-quadrics-over-finite-fields:from-quadric-pencil"
+        ]
+      },
       "bass-conjecture-finite-generation-k-groups:rings-of-integers-in-number-fields": {
         "checked_results": [
           {
@@ -1116,6 +1202,26 @@
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "bass-conjecture-finite-generation-k-groups:scheme-theoretic-complete-intersections-of-two-quadrics-over-finite-fields": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "bass-conjecture-finite-generation-k-groups:scheme-theoretic-complete-intersections-of-two-quadrics-over-finite-fields:from-quadric-pencil"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "bass-conjecture-finite-generation-k-groups:sextic-du-val-del-pezzo-families-over-finite-field-curves-away-from-2-and-3": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "bass-conjecture-finite-generation-k-groups:sextic-du-val-del-pezzo-families-over-finite-field-curves-away-from-2-and-3:from-coherent-coefficient-theorem"
+        ],
         "obstructions": [],
         "outgoing_implications": []
       },
@@ -2983,6 +3089,42 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "crouzeix-conjecture:complete-constant-two-dimension-at-most-three": {
+        "checked_results": [
+          {
+            "case": "crouzeix-conjecture:complete-constant-two-dimension-at-most-three",
+            "check": "review: followed the extremizer variation through orthogonal component spans, a one-dimensional span, and reduction to the column-function estimate",
+            "checked": true,
+            "claim": "proof",
+            "id": "crouzeix-conjecture:complete-constant-two-dimension-at-most-three:looi-dimension-three-theorem",
+            "locator": "Theorem 1.1 and proof, complex matrices of dimensions 1 through 3",
+            "quote": "for matrices of dimension at most three.",
+            "source": "https://arxiv.org/abs/2611.01416v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "crouzeix-conjecture:scalar-constant-two-dimension-at-most-three:from-complete-inequality"
+        ]
+      },
+      "crouzeix-conjecture:scalar-constant-two-dimension-at-most-three": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "crouzeix-conjecture:scalar-constant-two-dimension-at-most-three:from-complete-inequality"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "cubic-lattice-animal-growth-constant": {
         "checked_results": [
           {
@@ -3230,6 +3372,26 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "deligne-drinfeld-grothendieck-teichmuller:normalized-level-two-associators": {
+        "checked_results": [
+          {
+            "case": "deligne-drinfeld-grothendieck-teichmuller:normalized-level-two-associators",
+            "check": "none",
+            "checked": false,
+            "claim": "construction",
+            "id": "deligne-drinfeld-grothendieck-teichmuller:normalized-level-two-associators:geometric-projection-remark",
+            "locator": "Abstract, geometric projection and reconstruction on the image",
+            "quote": "a morphism on normalized level-two associators with an explicit inverse on its image",
+            "source": "https://arxiv.org/abs/2611.01745v2",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "densest-packing-regular-tetrahedra": {
         "checked_results": [
           {
@@ -3327,6 +3489,48 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "dixmier-conjecture-weyl-algebras:general-kontsevich-lagrangian-lifting": {
+        "checked_results": [
+          {
+            "case": "dixmier-conjecture-weyl-algebras:general-kontsevich-lagrangian-lifting",
+            "check": "review: traced the residue-theorem obstruction through the Lagrangian plane and its higher-dimensional products",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "dixmier-conjecture-weyl-algebras:general-kontsevich-lagrangian-lifting:orders-two-and-three-obstruction",
+            "locator": "Theorem 1.4 and Section 6, Lemma 6.1; general lifting in cotangent dimension n >= 2",
+            "quote": "operators of orders two and three",
+            "source": "https://arxiv.org/abs/2610.33919v2",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "dixmier-conjecture-weyl-algebras:general-kontsevich-lagrangian-lifting",
+            "check": "review: traced the residue-theorem obstruction through the Lagrangian plane and its higher-dimensional products",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "dixmier-conjecture-weyl-algebras:general-kontsevich-lagrangian-lifting:orders-two-and-three-obstruction",
+            "locator": "Theorem 1.4 and Section 6, Lemma 6.1; general lifting in cotangent dimension n >= 2",
+            "quote": "operators of orders two and three",
+            "source": "https://arxiv.org/abs/2610.33919v2",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "dixmier-conjecture-weyl-algebras:rank=1": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "dixmier-conjecture-weyl-algebras:rank=1:from-two-by-two-matrices"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "dixmier-conjecture-weyl-algebras:rank=2": {
         "checked_results": [],
         "flaws": [],
@@ -3335,6 +3539,19 @@
         "obstructions": [],
         "outgoing_implications": [
           "jacobian-conjecture:dimension=2:implied-by-dixmier-rank-two"
+        ]
+      },
+      "dixmier-conjecture-weyl-algebras:two-by-two-matrices-over-a1": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "dixmier-conjecture-weyl-algebras:two-by-two-matrices-over-a1:from-planar-jacobian"
+        ],
+        "obstructions": [],
+        "outgoing_implications": [
+          "dixmier-conjecture-weyl-algebras:rank=1:from-two-by-two-matrices",
+          "jacobian-conjecture:dimension=2:from-matrix-dixmier-and-planar-lifting"
         ]
       },
       "effective-mordell-conjecture": {
@@ -3605,6 +3822,38 @@
         ],
         "incoming_implications": [],
         "obstructions": [],
+        "outgoing_implications": []
+      },
+      "erdos-straus-conjecture:type-ii-congruence-cover-of-perfect-squares": {
+        "checked_results": [
+          {
+            "case": "erdos-straus-conjecture:type-ii-congruence-cover-of-perfect-squares",
+            "check": "review: quadratic reciprocity gives Jacobi symbol (-ac/u) = -1 for odd u, including composite u; if ac is even then u is 7 mod 8",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "erdos-straus-conjecture:type-ii-congruence-cover-of-perfect-squares:jacobi-symbol-obstruction",
+            "locator": "v5.0.1 Paper 1, Square-Zero Identity proposition; u = 4acd - 1, a,c,d positive",
+            "quote": "$m^2 \\not\\equiv -ac^{-1} \\pmod{u}$",
+            "source": "10.5281/zenodo.24670670",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "erdos-straus-conjecture:type-ii-congruence-cover-of-perfect-squares",
+            "check": "review: quadratic reciprocity gives Jacobi symbol (-ac/u) = -1 for odd u, including composite u; if ac is even then u is 7 mod 8",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "erdos-straus-conjecture:type-ii-congruence-cover-of-perfect-squares:jacobi-symbol-obstruction",
+            "locator": "v5.0.1 Paper 1, Square-Zero Identity proposition; u = 4acd - 1, a,c,d positive",
+            "quote": "$m^2 \\not\\equiv -ac^{-1} \\pmod{u}$",
+            "source": "10.5281/zenodo.24670670",
+            "type": "result"
+          }
+        ],
         "outgoing_implications": []
       },
       "erdos-szekeres-higher-dim-holes:dimension-4-size-8-convex-hole": {
@@ -3951,6 +4200,85 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "finitely-presented-periodic-group:characteristic-zero-unsigned-word-nil-algebra-route": {
+        "checked_results": [
+          {
+            "case": "finitely-presented-periodic-group:characteristic-zero-unsigned-word-nil-algebra-route",
+            "check": "review: the sum of the finitely many generators has positive integer coefficients on each surviving word class, so nilness forces every word of some fixed length to vanish",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "finitely-presented-periodic-group:characteristic-zero-unsigned-word-nil-algebra-route:nil-implies-nilpotent",
+            "locator": "Version 1.0.1, Theorem C and Unsigned relations in characteristic zero",
+            "quote": "If $A$ is nil, then $A$ is nilpotent.",
+            "source": "10.5281/zenodo.23791059",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "finitely-presented-periodic-group:characteristic-zero-unsigned-word-nil-algebra-route",
+            "check": "review: the sum of the finitely many generators has positive integer coefficients on each surviving word class, so nilness forces every word of some fixed length to vanish",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "finitely-presented-periodic-group:characteristic-zero-unsigned-word-nil-algebra-route:nil-implies-nilpotent",
+            "locator": "Version 1.0.1, Theorem C and Unsigned relations in characteristic zero",
+            "quote": "If $A$ is nil, then $A$ is nilpotent.",
+            "source": "10.5281/zenodo.23791059",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "finitely-presented-periodic-group:infinite-finitely-presented-residually-finite-p-group-for-each-prime": {
+        "checked_results": [
+          {
+            "case": "finitely-presented-periodic-group:infinite-finitely-presented-residually-finite-p-group-for-each-prime",
+            "check": "none",
+            "checked": false,
+            "claim": "construction",
+            "id": "finitely-presented-periodic-group:infinite-finitely-presented-residually-finite-p-group-for-each-prime:douglas-mghirbi-rank-twelve-reduction-kernel",
+            "locator": "Version 1.0.1, Theorem B(ii); the rank-12 Steinberg reduction kernel over F_p",
+            "quote": "group in which every element has finite $p$-power order.",
+            "source": "10.5281/zenodo.23791059",
+            "type": "result"
+          },
+          {
+            "case": "finitely-presented-periodic-group:infinite-finitely-presented-residually-finite-p-group-for-each-prime",
+            "check": "review: checked statement and proof link at the exact SHA of public GitHub Actions run 38865696145; comparator, axiom audit and fresh kernel replay passed there",
+            "checked": true,
+            "claim": "proof",
+            "id": "finitely-presented-periodic-group:infinite-finitely-presented-residually-finite-p-group-for-each-prime:kitamura-lean-all-prime-construction",
+            "locator": "Statement; proof in AllPrimeGroupsFC.variants.finitely_presented_burnside_problem_all_primes",
+            "quote": "@Group.ResiduallyFinite G inst ∧ @IsPGroup p G inst",
+            "source": "https://github.com/KitaKen1/all-prime-residually-finite-p-groups/blob/c1ce611712e5a7804ed5056ad60600ffc941186a/lean/Challenge.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "finitely-presented-periodic-group:infinite-finitely-presented-residually-finite-periodic-example:from-all-primes-at-two"
+        ]
+      },
+      "finitely-presented-periodic-group:infinite-finitely-presented-residually-finite-periodic-example": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "finitely-presented-periodic-group:infinite-finitely-presented-residually-finite-periodic-example:from-all-primes-at-two"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "firsching-f374225-polytopality": {
         "checked_results": [
           {
@@ -4085,6 +4413,46 @@
         "grounded": [
           "proof"
         ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "fuglede-conjecture-1d:positive-definite-weak-complement-implies-coven-meyerowitz-t1": {
+        "checked_results": [
+          {
+            "case": "fuglede-conjecture-1d:positive-definite-weak-complement-implies-coven-meyerowitz-t1",
+            "check": "review: replayed convolution and nonnegative Fourier values in exact rationals; checked the prime-power signatures of the set and mask polynomial",
+            "checked": true,
+            "claim": "refutation",
+            "id": "fuglede-conjecture-1d:positive-definite-weak-complement-implies-coven-meyerowitz-t1:cyclic-order-1800-counterexample",
+            "locator": "Corollary 2 and Section 4.3, Kiss–Londner–Matolcsi–Somlai Problems 1.1 and 1.2",
+            "quote": "Both $A_0$ and the mask polynomial $P_W(X) := \\sum_{z=0}^{1799} W(z) X^z$ fail the Coven–Meyerowitz condition",
+            "source": "https://doi.org/10.5281/zenodo.24881465",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "fuglede-conjecture-1d:weak-complement-implies-proper-tiling-for-separated-intervals": {
+        "checked_results": [
+          {
+            "case": "fuglede-conjecture-1d:weak-complement-implies-proper-tiling-for-separated-intervals",
+            "check": "review: replayed exact rational convolution and residue counts; checked the reduction from real translates to a periodic integer complement and the 5-adic divisibility contradiction",
+            "checked": true,
+            "claim": "refutation",
+            "id": "fuglede-conjecture-1d:weak-complement-implies-proper-tiling-for-separated-intervals:sixty-interval-counterexample",
+            "locator": "Theorem 1 and Section 4.2, Kolountzakis–Lev–Matolcsi Problem 4.2",
+            "quote": "In particular, `WeakTiling.problem_4_2` is false.",
+            "source": "https://doi.org/10.5281/zenodo.24881465",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
@@ -5197,6 +5565,121 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "hilbert-13th-algebraic-resolvent:degree=16": {
+        "checked_results": [
+          {
+            "case": "hilbert-13th-algebraic-resolvent:degree=16",
+            "check": "review: checked the finite gap against Reichstein–Scavia Theorem 1.2 and ran verify.py",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "hilbert-13th-algebraic-resolvent:degree=16:fano-upper-bound",
+            "locator": "Opening table and maximal gap argument, n = 16",
+            "quantity": "resolvent degree",
+            "quote": "$\\mathrm{RD}(16)\\le10$",
+            "source": "https://github.com/tomato414941/truth-mines/blob/28bc6c2d4cff9e4ec839e13f631c37dd23bdfedb/experiments/hilbert-13th-algebraic-resolvent/README.md",
+            "type": "result",
+            "value": 10
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "hilbert-13th-algebraic-resolvent:degree=22": {
+        "checked_results": [
+          {
+            "case": "hilbert-13th-algebraic-resolvent:degree=22",
+            "check": "review: checked the finite gap against Reichstein–Scavia Theorem 1.2 and ran verify.py",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "hilbert-13th-algebraic-resolvent:degree=22:fano-upper-bound",
+            "locator": "Opening table and maximal gap argument, n = 22",
+            "quantity": "resolvent degree",
+            "quote": "$\\mathrm{RD}(22)\\le15$",
+            "source": "https://github.com/tomato414941/truth-mines/blob/28bc6c2d4cff9e4ec839e13f631c37dd23bdfedb/experiments/hilbert-13th-algebraic-resolvent/README.md",
+            "type": "result",
+            "value": 15
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "hilbert-13th-algebraic-resolvent:dixmier-threshold-r=6": {
+        "checked_results": [
+          {
+            "case": "hilbert-13th-algebraic-resolvent:dixmier-threshold-r=6",
+            "check": "review: the displayed degree bound witnesses n-r in the threshold definition",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "hilbert-13th-algebraic-resolvent:dixmier-threshold-r=6:fano-threshold-upper-bound",
+            "locator": "Opening table, r = 6",
+            "quantity": "Dixmier threshold",
+            "quote": "$\\mathcal H(6)\\le16$",
+            "source": "https://github.com/tomato414941/truth-mines/blob/28bc6c2d4cff9e4ec839e13f631c37dd23bdfedb/experiments/hilbert-13th-algebraic-resolvent/README.md",
+            "type": "result",
+            "value": 16
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "hilbert-13th-algebraic-resolvent:dixmier-threshold-r=7": {
+        "checked_results": [
+          {
+            "case": "hilbert-13th-algebraic-resolvent:dixmier-threshold-r=7",
+            "check": "review: the displayed degree bound witnesses n-r in the threshold definition",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "hilbert-13th-algebraic-resolvent:dixmier-threshold-r=7:fano-threshold-upper-bound",
+            "locator": "Opening table, r = 7",
+            "quantity": "Dixmier threshold",
+            "quote": "$\\mathcal H(7)\\le22$",
+            "source": "https://github.com/tomato414941/truth-mines/blob/28bc6c2d4cff9e4ec839e13f631c37dd23bdfedb/experiments/hilbert-13th-algebraic-resolvent/README.md",
+            "type": "result",
+            "value": 22
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "hilbert-16th-part2:planar-cubic-polynomial-vector-fields": {
+        "checked_results": [
+          {
+            "case": "hilbert-16th-part2:planar-cubic-polynomial-vector-fields",
+            "check": "review: compared all 20 exact dyadic coefficients to witness.json; checked the pinned verifier's Krawczyk, Floquet and disjointness gates and successful public CI at this SHA",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "hilbert-16th-part2:planar-cubic-polynomial-vector-fields:dyadic-sixteen-cycle-bound",
+            "locator": "Opening bound and verification section; author CI run 47694542260, 16 interval jobs and 120-pair audit",
+            "quantity": "maximal number of limit cycles for planar cubic polynomial vector fields",
+            "quote": "$$H(3) \\ge 16$$",
+            "source": "https://github.com/ivan-fr/hilbert16-cubic-16/blob/b992f9ecfb15f0190b7df130f155cd250ad4d7e7/README.md",
+            "type": "result",
+            "value": 16
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "hillar-levine-rhea-totally-decomposable-words": {
         "checked_results": [
           {
@@ -5716,10 +6199,23 @@
         "flaws": [],
         "grounded": [],
         "incoming_implications": [
+          "jacobian-conjecture:dimension=2:from-matrix-dixmier-and-planar-lifting",
           "jacobian-conjecture:dimension=2:implied-by-dixmier-rank-two"
         ],
         "obstructions": [],
-        "outgoing_implications": []
+        "outgoing_implications": [
+          "dixmier-conjecture-weyl-algebras:two-by-two-matrices-over-a1:from-planar-jacobian"
+        ]
+      },
+      "jacobian-conjecture:multiplicity-one-lifts-of-planar-jacobian-one-graphs": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "jacobian-conjecture:dimension=2:from-matrix-dixmier-and-planar-lifting"
+        ]
       },
       "jensen-renyi-joint-convexity": {
         "checked_results": [
@@ -5963,6 +6459,42 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "kronecker-coefficients-combinatorial-interpretation:prescribed-argument-matching-algebras": {
+        "checked_results": [
+          {
+            "case": "kronecker-coefficients-combinatorial-interpretation:prescribed-argument-matching-algebras",
+            "check": "review: checked the highest-weight-space and grading formulation; verify.py passed four examples and two negative controls",
+            "checked": true,
+            "claim": "proof",
+            "id": "kronecker-coefficients-combinatorial-interpretation:prescribed-argument-matching-algebras:balanced-hypergraph-realization",
+            "locator": "Main theorem, m >= 1 and at least 8m(6n+3+4m) distinct positive parts; deg(t,x)=t",
+            "quote": "\\(\\mathcal K_{\\alpha,\\beta,\\rho}\\cong\\mathbb C[S_E]\\) as graded algebras.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/1a0005bcf7d943928dec49b5b4186d2df4e564b3/experiments/prescribed-kronecker-matching-algebras/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "kronecker-coefficients-combinatorial-interpretation:prescribed-argument-normal-projective-toric-realization:from-matching-algebra-realization"
+        ]
+      },
+      "kronecker-coefficients-combinatorial-interpretation:prescribed-argument-normal-projective-toric-realization": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "kronecker-coefficients-combinatorial-interpretation:prescribed-argument-normal-projective-toric-realization:from-matching-algebra-realization"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "krzyz-conjecture:uniform-bound-all-indices": {
         "checked_results": [
           {
@@ -6061,6 +6593,48 @@
             "type": "result"
           }
         ],
+        "outgoing_implications": []
+      },
+      "lefschetz-matrix-determinant-degree:booth-vraciu-conjecture-3-7": {
+        "checked_results": [
+          {
+            "case": "lefschetz-matrix-determinant-degree:booth-vraciu-conjecture-3-7",
+            "check": "review: matched repository Lean theorem and its hypotheses to the 83 versus 82 discrepancy",
+            "checked": true,
+            "claim": "refutation",
+            "id": "lefschetz-matrix-determinant-degree:booth-vraciu-conjecture-3-7:smallest-lean-counterexample",
+            "locator": "boothVraciuConjecture_counterexample_smallest, arbitrary parity and characteristic-zero field",
+            "quote": "(lefschetzMatrix F 5 10 5 parity).det.natDegree = 83 ∧",
+            "source": "https://github.com/tomato414941/truth-mines/blob/05113d3cb8d2c8d48529db9e3211bb6759e76c98/TruthMines/LefschetzMatrixDeterminantDegree/Main.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "lefschetz-matrix-determinant-degree:valid-triples-iff-classification": {
+        "checked_results": [
+          {
+            "case": "lefschetz-matrix-determinant-degree:valid-triples-iff-classification",
+            "check": "review: matched repository Lean theorem to the classification and checked both parities are covered",
+            "checked": true,
+            "claim": "proof",
+            "id": "lefschetz-matrix-determinant-degree:valid-triples-iff-classification:lean-exact-linear-cutoff",
+            "locator": "boothVraciuConjecture_holds_iff, positive K and a_3, K + a_3 <= L <= 2K",
+            "quote": "(boundL : ℤ) - 2 * (boundK : ℤ) + 2 * (tailCount : ℤ) ≤ 9",
+            "source": "https://github.com/tomato414941/truth-mines/blob/05113d3cb8d2c8d48529db9e3211bb6759e76c98/TruthMines/LefschetzMatrixDeterminantDegree/Main.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "lehmer-mahler-measure-problem:boyd-mahler-extremal-law": {
@@ -6282,6 +6856,60 @@
         ],
         "outgoing_implications": []
       },
+      "log-rank-conjecture:bias-uniform-boolean-first-resampling-exponent": {
+        "checked_results": [
+          {
+            "case": "log-rank-conjecture:bias-uniform-boolean-first-resampling-exponent",
+            "check": "review: checked growth 6^t against log(L_0) of order 3^t in the Boolean examples; exact arithmetic replay passed",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "log-rank-conjecture:bias-uniform-boolean-first-resampling-exponent:below-log3-six-obstruction",
+            "locator": "Boolean separation, t >= 1 and q >= 16*6^t",
+            "quote": "fails for every \\(\\alpha<\\log_3 6\\)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/86aa257c10553f0b8879a5e976bf2445d3db9afc/experiments/sparse-resampling-trace-norm-barriers/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "log-rank-conjecture:bias-uniform-boolean-first-resampling-exponent",
+            "check": "review: checked growth 6^t against log(L_0) of order 3^t in the Boolean examples; exact arithmetic replay passed",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "log-rank-conjecture:bias-uniform-boolean-first-resampling-exponent:below-log3-six-obstruction",
+            "locator": "Boolean separation, t >= 1 and q >= 16*6^t",
+            "quote": "fails for every \\(\\alpha<\\log_3 6\\)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/86aa257c10553f0b8879a5e976bf2445d3db9afc/experiments/sparse-resampling-trace-norm-barriers/README.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "log-rank-conjecture:first-resampling-coefficient-real-matrices": {
+        "checked_results": [
+          {
+            "case": "log-rank-conjecture:first-resampling-coefficient-real-matrices",
+            "check": "review: read the upper and lower scaling and replayed exact sparse real examples",
+            "checked": true,
+            "claim": "proof",
+            "id": "log-rank-conjecture:first-resampling-coefficient-real-matrices:sharp-bias-dependent-order",
+            "locator": "Main theorem and Real matrices, 0 < p <= 1/2",
+            "quote": "|c_1|=O\\!\\left(M\\min\\{K^2,K/\\sqrt p\\}\\right).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/86aa257c10553f0b8879a5e976bf2445d3db9afc/experiments/sparse-resampling-trace-norm-barriers/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "lonely-runner-conjecture:k-at-least-nine-at-or-below-conjectured-threshold": {
         "checked_results": [
           {
@@ -6359,6 +6987,28 @@
             "source": "https://github.com/tomato414941/truth-mines/blob/40db04af8b2580db7e9c3a1371464f317851a5fb/TruthMines/LuQiKengBergmanZeros/README.md",
             "type": "result",
             "value": 2
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "lu-qi-keng-bergman-kernel-zeros:boas-c2-cutoff-three-fourths-e=1/1000000": {
+        "checked_results": [
+          {
+            "case": "lu-qi-keng-bergman-kernel-zeros:boas-c2-cutoff-three-fourths-e=1/1000000",
+            "check": "review: ran the byte-identical independent.py in the Hexagon v1 source archive and checked the boundary sign and continuity argument; the a=1/4 control has the opposite sign",
+            "checked": true,
+            "claim": "construction",
+            "id": "lu-qi-keng-bergman-kernel-zeros:boas-c2-cutoff-three-fourths-e=1/1000000:cartesian-residue-construction",
+            "locator": "Opening statement and exact bounds for the Cartesian slice first variation and resolvent remainder",
+            "quote": "The following bounds give another proof of the interior zero for $a=3/4$ at either $e=10^{-6}$ or $e=2^{-256}$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/976d3183a9baa81e9bc72dc06b301f96adfe421c/experiments/lu-qi-keng-bergman-kernel-zeros/replay.md",
+            "type": "result"
           }
         ],
         "flaws": [],
@@ -6683,6 +7333,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "neighbourly-four-simplices-s4:triangle-free-five-code-maximum-at-least-21": {
+        "checked_results": [
+          {
+            "case": "neighbourly-four-simplices-s4:triangle-free-five-code-maximum-at-least-21",
+            "check": "review: checked the path and attached-word recurrence; tree_code.py 5 and check_code.py independently confirm 21 words and no triangles",
+            "checked": true,
+            "claim": "construction",
+            "id": "neighbourly-four-simplices-s4:triangle-free-five-code-maximum-at-least-21:tree-code-lower-bound",
+            "locator": "Codes with floor(2^(k+1)/3) words; k=5",
+            "quote": "$|C_k|=2^{k-1}+|C_{k-2}|$",
+            "source": "https://github.com/tomato414941/truth-mines/blob/e6794acc24e2b4c835c528396ea11d69b6665f51/experiments/neighbourly-simplices/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "neighbourly-four-simplices-s4:triangle-free-five-code-maximum-equals-21": {
         "checked_results": [],
         "flaws": [],
@@ -6692,6 +7364,38 @@
         "outgoing_implications": [
           "neighbourly-four-simplices-s4:s4-at-most-21:implied-by-triangle-free-five-code-maximum-21"
         ]
+      },
+      "neighbourly-four-simplices-s4:upper-bounds-using-only-triangle-free-neighbourly-code": {
+        "checked_results": [
+          {
+            "case": "neighbourly-four-simplices-s4:upper-bounds-using-only-triangle-free-neighbourly-code",
+            "check": "review: the abstract 21-word code satisfies both combinatorial conditions, so reducing this code maximum below 21 requires additional conditions for geometric realization",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "neighbourly-four-simplices-s4:upper-bounds-using-only-triangle-free-neighbourly-code:barrier-at-21",
+            "locator": "Opening summary and From simplices to triangle-free codes",
+            "quote": "For $S_4$ it cannot go below 21.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/e6794acc24e2b4c835c528396ea11d69b6665f51/experiments/neighbourly-simplices/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "neighbourly-four-simplices-s4:upper-bounds-using-only-triangle-free-neighbourly-code",
+            "check": "review: the abstract 21-word code satisfies both combinatorial conditions, so reducing this code maximum below 21 requires additional conditions for geometric realization",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "neighbourly-four-simplices-s4:upper-bounds-using-only-triangle-free-neighbourly-code:barrier-at-21",
+            "locator": "Opening summary and From simplices to triangle-free codes",
+            "quote": "For $S_4$ it cannot go below 21.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/e6794acc24e2b4c835c528396ea11d69b6665f51/experiments/neighbourly-simplices/README.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
       },
       "non-separating-plane-continuum-fixed-point:prime-end-displacement": {
         "checked_results": [
@@ -6704,6 +7408,84 @@
             "locator": "README.md, Theorem 1 (sharp reciprocal-square integral test for hyperbolic displacement along a prime-end geodesic ray + spiral sphere-homeomorphism converse), Theorem 2 and eq. (6) (fixed points for degree -2 planar branched covers under weighted distortion energy or logarithmic distribution tail)",
             "quote": "**Theorem 1.** The following are equivalent for a gauge $b$.\n\n1. $\\int_1^\\infty b(t)^{-2}\\,dt=\\infty$.\n2. Whenever $d_U(\\gamma(t),F\\gamma(t))=O(b(t))$ in the setting\n   above, $P$ contains a fixed point of $F$.",
             "source": "https://github.com/tomato414941/truth-mines/blob/0f29698de2e77376840c76d027e443e92d701aea/experiments/prime-end-displacement/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "nosratinia-self-characteristic-square-root:no-universal-noninteger-power-preservation": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "nosratinia-self-characteristic-square-root:no-universal-noninteger-power-preservation:from-one-quartic-density"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "nosratinia-self-characteristic-square-root:positive-definite-square-root": {
+        "checked_results": [
+          {
+            "case": "nosratinia-self-characteristic-square-root:positive-definite-square-root",
+            "check": "review: verified Fourier identities and explicit negative Gram forms with verify.py and independent.py",
+            "checked": true,
+            "claim": "refutation",
+            "id": "nosratinia-self-characteristic-square-root:positive-definite-square-root:strictly-positive-quartic-counterexample",
+            "locator": "Introduction and A negative quadratic form for the square root; c = 1/3",
+            "quote": "p(x)=e^{-y^2/2}(1-y^2+y^4/3)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/67d87ee0f12129908a7a8ea3969df60629c5d78d/experiments/self-characteristic-powers/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "nosratinia-self-characteristic-square-root:quartic-density-one-third-noninteger-powers": {
+        "checked_results": [
+          {
+            "case": "nosratinia-self-characteristic-square-root:quartic-density-one-third-noninteger-powers",
+            "check": "review: read the positive-integer closure and the entire characteristic function argument for noninteger powers",
+            "checked": true,
+            "claim": "proof",
+            "id": "nosratinia-self-characteristic-square-root:quartic-density-one-third-noninteger-powers:quartic-power-classification",
+            "locator": "Classification in the quartic family, Theorem 2; specialize c = 1/3",
+            "quote": "is positive definite exactly when \\(\\alpha\\) is an integer.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/67d87ee0f12129908a7a8ea3969df60629c5d78d/experiments/self-characteristic-powers/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "nosratinia-self-characteristic-square-root:no-universal-noninteger-power-preservation:from-one-quartic-density"
+        ]
+      },
+      "nosratinia-self-characteristic-square-root:quartic-positive-definite-generators": {
+        "checked_results": [
+          {
+            "case": "nosratinia-self-characteristic-square-root:quartic-positive-definite-generators",
+            "check": "review: checked generator image classification and both verifiers' cutoff controls",
+            "checked": true,
+            "claim": "proof",
+            "id": "nosratinia-self-characteristic-square-root:quartic-positive-definite-generators:classified-cutoff",
+            "locator": "Classification in the quartic family, Theorem 1; same cutoff for real and complex generators",
+            "quote": "and \\(0\\le c\\le2/7\\)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/67d87ee0f12129908a7a8ea3969df60629c5d78d/experiments/self-characteristic-powers/README.md",
             "type": "result"
           }
         ],
@@ -6780,6 +7562,98 @@
         "outgoing_implications": [
           "list-edge-coloring-conjecture:bipartite-multigraphs:paintability-implies-list-edge-colorability"
         ]
+      },
+      "opaque-forest-problem:unit-disk-rectifiable": {
+        "checked_results": [
+          {
+            "case": "opaque-forest-problem:unit-disk-rectifiable",
+            "check": "review: matched the Lean theorem type, including the interior subset requirement where applicable",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "opaque-forest-problem:unit-disk-rectifiable:lean-arc-length-lower-bound",
+            "locator": "unitDisk_opaque_lower_bound; parametrized arc length above pi",
+            "quantity": "length excess above pi",
+            "quote": "ENNReal.ofReal (Real.pi + 894 / 10 ^ 7) ≤ B.length",
+            "source": "https://github.com/tomato414941/truth-mines/blob/96c36dcc4e7f9d3e8a1670d3d4197c159723642f/TruthMines/OpaqueSets/UnitDisk.lean",
+            "type": "result",
+            "value": "447/5000000"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "opaque-forest-problem:unit-equilateral-triangle-rectifiable": {
+        "checked_results": [
+          {
+            "case": "opaque-forest-problem:unit-equilateral-triangle-rectifiable",
+            "check": "review: matched the Lean theorem type, including the interior subset requirement where applicable",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "opaque-forest-problem:unit-equilateral-triangle-rectifiable:lean-arc-length-lower-bound",
+            "locator": "equilateralTriangle_opaque_lower_bound; parametrized arc length",
+            "quantity": "length",
+            "quote": "ENNReal.ofReal (3 / 2 + 166 / 10 ^ 6) ≤ B.length",
+            "source": "https://github.com/tomato414941/truth-mines/blob/96c36dcc4e7f9d3e8a1670d3d4197c159723642f/TruthMines/OpaqueSets/EquilateralTriangle.lean",
+            "type": "result",
+            "value": "750083/500000"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "opaque-forest-problem:unit-square-interior-rectifiable": {
+        "checked_results": [
+          {
+            "case": "opaque-forest-problem:unit-square-interior-rectifiable",
+            "check": "review: matched the Lean theorem type, including the interior subset requirement where applicable",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "opaque-forest-problem:unit-square-interior-rectifiable:lean-arc-length-lower-bound",
+            "locator": "unitSquare_interior_opaque_lower_bound; parametrized arc length",
+            "quantity": "length",
+            "quote": "ENNReal.ofReal (2 + 331 / 10 ^ 5) ≤ B.length",
+            "source": "https://github.com/tomato414941/truth-mines/blob/96c36dcc4e7f9d3e8a1670d3d4197c159723642f/TruthMines/OpaqueSets/UnitSquare.lean",
+            "type": "result",
+            "value": "200331/100000"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "opaque-forest-problem:unit-square-rectifiable": {
+        "checked_results": [
+          {
+            "case": "opaque-forest-problem:unit-square-rectifiable",
+            "check": "review: matched the Lean theorem type, including the interior subset requirement where applicable",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "opaque-forest-problem:unit-square-rectifiable:lean-arc-length-lower-bound",
+            "locator": "unitSquare_opaque_lower_bound; parametrized arc length",
+            "quantity": "length",
+            "quote": "ENNReal.ofReal (2 + 1472 / 10 ^ 6) ≤ B.length",
+            "source": "https://github.com/tomato414941/truth-mines/blob/96c36dcc4e7f9d3e8a1670d3d4197c159723642f/TruthMines/OpaqueSets/UnitSquare.lean",
+            "type": "result",
+            "value": "125092/62500"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
       },
       "openly-disjoint-cycles-regular-digraphs": {
         "checked_results": [
@@ -7926,6 +8800,60 @@
         ],
         "outgoing_implications": []
       },
+      "sheehan-uniquely-hamiltonian:fixed-size-exchanges-from-specified-cycle": {
+        "checked_results": [
+          {
+            "case": "sheehan-uniquely-hamiltonian:fixed-size-exchanges-from-specified-cycle",
+            "check": "review: checked the construction and symmetric-difference advance bounds; the graph has a Hamiltonian decomposition",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "sheehan-uniquely-hamiltonian:fixed-size-exchanges-from-specified-cycle:linear-distance-with-triangle",
+            "locator": "Linear exchange distance with exactly one triangle, theorem for m >= 9",
+            "quote": "alternate is $\\lceil(m-1)/4\\rceil$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/28742450a3417696b3fb830aacc875b0beaee716/experiments/sheehan-cycle-exchanges/SHORT-CYCLES.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "sheehan-uniquely-hamiltonian:fixed-size-exchanges-from-specified-cycle",
+            "check": "review: checked the construction and symmetric-difference advance bounds; the graph has a Hamiltonian decomposition",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "sheehan-uniquely-hamiltonian:fixed-size-exchanges-from-specified-cycle:linear-distance-with-triangle",
+            "locator": "Linear exchange distance with exactly one triangle, theorem for m >= 9",
+            "quote": "alternate is $\\lceil(m-1)/4\\rceil$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/28742450a3417696b3fb830aacc875b0beaee716/experiments/sheehan-cycle-exchanges/SHORT-CYCLES.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "sheehan-uniquely-hamiltonian:regular-degree-at-least-17": {
+        "checked_results": [
+          {
+            "case": "sheehan-uniquely-hamiltonian:regular-degree-at-least-17",
+            "check": "review: checked degree scope in Theorem 1.3 and its proof",
+            "checked": true,
+            "claim": "proof",
+            "id": "sheehan-uniquely-hamiltonian:regular-degree-at-least-17:liu-liu-ning-second-cycle",
+            "locator": "Theorem 1.3; r=17 by odd-degree parity and r>=18 by the transversal argument",
+            "quote": "regular graph containing a Hamilton cycle contains a second Hamilton cycle.",
+            "source": "https://arxiv.org/abs/2611.06985v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "shelah-eventual-categoricity-aec:prescribed-hanf-threshold-under-ch": {
         "checked_results": [
           {
@@ -8849,6 +9777,48 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "weight-monodromy-conjecture:abstract-equivariant-e-infinity-formality": {
+        "checked_results": [
+          {
+            "case": "weight-monodromy-conjecture:abstract-equivariant-e-infinity-formality",
+            "check": "review: checked the Tot_N triple Massey product and formal negative control using both exact rational replays; scope is abstract WD_K-cdgas",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "weight-monodromy-conjecture:abstract-equivariant-e-infinity-formality:a8-massey-obstruction",
+            "locator": "Theorem 4B(3)(a)–(d), eight-dimensional A_8 with the specified cohomology type",
+            "quote": "$\\Theta_N(H^*(A_8)) = 0$",
+            "source": "https://github.com/tomato414941/truth-mines/blob/846216f0523c7ce98075e17e478e1942f4a69ca9/experiments/weight-monodromy-determinantal-lifting-formality/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "weight-monodromy-conjecture:abstract-equivariant-e-infinity-formality",
+            "check": "review: checked the Tot_N triple Massey product and formal negative control using both exact rational replays; scope is abstract WD_K-cdgas",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "weight-monodromy-conjecture:abstract-equivariant-e-infinity-formality:a8-massey-obstruction",
+            "locator": "Theorem 4B(3)(a)–(d), eight-dimensional A_8 with the specified cohomology type",
+            "quote": "$\\Theta_N(H^*(A_8)) = 0$",
+            "source": "https://github.com/tomato414941/truth-mines/blob/846216f0523c7ce98075e17e478e1942f4a69ca9/experiments/weight-monodromy-determinantal-lifting-formality/README.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "weight-monodromy-conjecture:determinantal-steinberg-lifting-on-both": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "weight-monodromy-conjecture:spectrally-dual-pair-purity:from-determinantal-steinberg-lifting-on-both"
+        ]
+      },
       "weight-monodromy-conjecture:frobenius-semisimplicity-on-monodromy-kernel": {
         "checked_results": [],
         "flaws": [],
@@ -8879,6 +9849,16 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "weight-monodromy-conjecture:log-tate-for-one-single-stratum-product-per-eigenvalue-in-both-degrees": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "weight-monodromy-conjecture:strictly-semistable-projective-complementary-degree-purity:from-localized-log-tate"
+        ]
+      },
       "weight-monodromy-conjecture:logarithmic-tate": {
         "checked_results": [],
         "flaws": [],
@@ -8898,6 +9878,130 @@
         "outgoing_implications": [
           "weight-monodromy-conjecture:log-tate-with-semisimplicity-implies-weight-monodromy"
         ]
+      },
+      "weight-monodromy-conjecture:purity-transfer-under-spectral-duality-alone": {
+        "checked_results": [
+          {
+            "case": "weight-monodromy-conjecture:purity-transfer-under-spectral-duality-alone",
+            "check": "review: checked common Frobenius spectrum (1,q), one length-two monodromy chain versus two length-one chains; both rational replay scripts passed",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "weight-monodromy-conjecture:purity-transfer-under-spectral-duality-alone:two-dimensional-counterexample",
+            "locator": "Theorem 1(3), remark with m = n = 1",
+            "quote": "$N_V e_1 = e_0$, $N_W = 0$ has $V$ pure of weight $1$",
+            "source": "https://github.com/tomato414941/truth-mines/blob/846216f0523c7ce98075e17e478e1942f4a69ca9/experiments/weight-monodromy-determinantal-lifting-formality/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "weight-monodromy-conjecture:purity-transfer-under-spectral-duality-alone",
+            "check": "review: checked common Frobenius spectrum (1,q), one length-two monodromy chain versus two length-one chains; both rational replay scripts passed",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "weight-monodromy-conjecture:purity-transfer-under-spectral-duality-alone:two-dimensional-counterexample",
+            "locator": "Theorem 1(3), remark with m = n = 1",
+            "quote": "$N_V e_1 = e_0$, $N_W = 0$ has $V$ pure of weight $1$",
+            "source": "https://github.com/tomato414941/truth-mines/blob/846216f0523c7ce98075e17e478e1942f4a69ca9/experiments/weight-monodromy-determinantal-lifting-formality/README.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "weight-monodromy-conjecture:spectral-duality": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "weight-monodromy-conjecture:spectrally-dual-pair-purity:from-determinantal-steinberg-lifting-on-both"
+        ]
+      },
+      "weight-monodromy-conjecture:spectrally-dual-pair-purity": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "weight-monodromy-conjecture:spectrally-dual-pair-purity:from-determinantal-steinberg-lifting-on-both"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "weight-monodromy-conjecture:strictly-semistable-projective-complementary-degree-purity": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "weight-monodromy-conjecture:strictly-semistable-projective-complementary-degree-purity:from-localized-log-tate"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "weight-monodromy-conjecture:strong-steinberg-lifting-on-both": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "weight-monodromy-conjecture:wd-dual-pair-purity:from-strong-steinberg-lifting-on-both"
+        ]
+      },
+      "weight-monodromy-conjecture:wd-compatible-perfect-pairing": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "weight-monodromy-conjecture:wd-dual-pair-purity:from-strong-steinberg-lifting-on-both"
+        ]
+      },
+      "weight-monodromy-conjecture:wd-dual-pair-purity": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "weight-monodromy-conjecture:wd-dual-pair-purity:from-strong-steinberg-lifting-on-both"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "weight-monodromy-conjecture:weak-lifting-under-polarization": {
+        "checked_results": [
+          {
+            "case": "weight-monodromy-conjecture:weak-lifting-under-polarization",
+            "check": "review: weak lifting checks actual bottom eigenvectors; the five-dimensional example misses a generalized bottom vector, even with a compatible polarization; both replay scripts passed",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "weight-monodromy-conjecture:weak-lifting-under-polarization:five-dimensional-counterexample",
+            "locator": "Theorem 3A, m = 2 and w = 0; see (3.1) for the parity-dependent minimum",
+            "quote": "$V_w \\cap \\ker(N) \\not\\subseteq \\operatorname{im}(N^k)$",
+            "source": "https://github.com/tomato414941/truth-mines/blob/846216f0523c7ce98075e17e478e1942f4a69ca9/experiments/weight-monodromy-determinantal-lifting-formality/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "weight-monodromy-conjecture:weak-lifting-under-polarization",
+            "check": "review: weak lifting checks actual bottom eigenvectors; the five-dimensional example misses a generalized bottom vector, even with a compatible polarization; both replay scripts passed",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "weight-monodromy-conjecture:weak-lifting-under-polarization:five-dimensional-counterexample",
+            "locator": "Theorem 3A, m = 2 and w = 0; see (3.1) for the parity-dependent minimum",
+            "quote": "$V_w \\cap \\ker(N) \\not\\subseteq \\operatorname{im}(N^k)$",
+            "source": "https://github.com/tomato414941/truth-mines/blob/846216f0523c7ce98075e17e478e1942f4a69ca9/experiments/weight-monodromy-determinantal-lifting-formality/README.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
       },
       "weinstein-conjecture-higher-dim:primitive-reeb-torus-counts": {
         "checked_results": [
@@ -9088,6 +10192,70 @@
         "grounded": [
           "proof"
         ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "yang-mills-mass-gap:imscribing-unconditional-su-n-master-discharge": {
+        "checked_results": [
+          {
+            "case": "yang-mills-mass-gap:imscribing-unconditional-su-n-master-discharge",
+            "check": "review: checked the master theorem's input types and the canonical reduction; the latter still takes h_inputs producing MagneticAnalyticInputs with uniform clustering, finite-volume convergence and symmetry, and a variance witness",
+            "checked": true,
+            "claim": "flaw",
+            "id": "yang-mills-mass-gap:imscribing-unconditional-su-n-master-discharge:analytic-inputs-still-hypotheses",
+            "locator": "Source archive, BalabanRGToClayMaster.lean (clay_yang_mills_master_discharge) and BalabanCoreReduction.lean (clayYangMills_canonical_unconditional)",
+            "quote": "(B : BalabanWeakCouplingCore N hN)\n    (C_core : OSAnalyticCore (toConcreteBalabanTarget B))",
+            "source": "https://doi.org/10.5281/zenodo.24907764",
+            "type": "result"
+          }
+        ],
+        "flaws": [
+          {
+            "case": "yang-mills-mass-gap:imscribing-unconditional-su-n-master-discharge",
+            "check": "review: checked the master theorem's input types and the canonical reduction; the latter still takes h_inputs producing MagneticAnalyticInputs with uniform clustering, finite-volume convergence and symmetry, and a variance witness",
+            "checked": true,
+            "claim": "flaw",
+            "id": "yang-mills-mass-gap:imscribing-unconditional-su-n-master-discharge:analytic-inputs-still-hypotheses",
+            "locator": "Source archive, BalabanRGToClayMaster.lean (clay_yang_mills_master_discharge) and BalabanCoreReduction.lean (clayYangMills_canonical_unconditional)",
+            "quote": "(B : BalabanWeakCouplingCore N hN)\n    (C_core : OSAnalyticCore (toConcreteBalabanTarget B))",
+            "source": "https://doi.org/10.5281/zenodo.24907764",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "yang-mills-mass-gap:imscribing-uv-identification-with-wilson-lattice-limit": {
+        "checked_results": [
+          {
+            "case": "yang-mills-mass-gap:imscribing-uv-identification-with-wilson-lattice-limit",
+            "check": "review: checked all conjuncts of HasYangMillsUVScaling; positivity and convergence concern only the scale and coupling sequences, with Q entering only through separated QFT nontriviality",
+            "checked": true,
+            "claim": "flaw",
+            "id": "yang-mills-mass-gap:imscribing-uv-identification-with-wilson-lattice-limit:uv-predicate-omits-correlation-limit",
+            "locator": "Source archive, ClayStatement.lean, full definitions of HasYangMillsUVScaling and IsNonTrivialSeparatedQFT",
+            "quote": "(∃ (G : Type), Nonempty (G ≃ Matrix.specialUnitaryGroup (Fin N) ℂ)) ∧\n    IsNonTrivialSeparatedQFT Q",
+            "source": "https://doi.org/10.5281/zenodo.24907764",
+            "type": "result"
+          }
+        ],
+        "flaws": [
+          {
+            "case": "yang-mills-mass-gap:imscribing-uv-identification-with-wilson-lattice-limit",
+            "check": "review: checked all conjuncts of HasYangMillsUVScaling; positivity and convergence concern only the scale and coupling sequences, with Q entering only through separated QFT nontriviality",
+            "checked": true,
+            "claim": "flaw",
+            "id": "yang-mills-mass-gap:imscribing-uv-identification-with-wilson-lattice-limit:uv-predicate-omits-correlation-limit",
+            "locator": "Source archive, ClayStatement.lean, full definitions of HasYangMillsUVScaling and IsNonTrivialSeparatedQFT",
+            "quote": "(∃ (G : Type), Nonempty (G ≃ Matrix.specialUnitaryGroup (Fin N) ℂ)) ∧\n    IsNonTrivialSeparatedQFT Q",
+            "source": "https://doi.org/10.5281/zenodo.24907764",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
@@ -9962,10 +11130,169 @@
         "reviewed_by": "Truth Mines Cartographer (read the combined Lean signature and the authors' Appendix B correspondence; this edge states the conditional reduction in the released text, whose patched build and numerical premise remain to be checked)",
         "source": "https://github.com/tristanbuckmaster/navier-stokes/blob/ad53419de079eb8f95f60313473374624a348546/lean/Solution.lean",
         "type": "implication"
+      },
+      {
+        "conclusion": "dixmier-conjecture-weyl-algebras:two-by-two-matrices-over-a1",
+        "id": "dixmier-conjecture-weyl-algebras:two-by-two-matrices-over-a1:from-planar-jacobian",
+        "locator": "Theorem 1.6(i), Theorem 2.3 and Proposition 4.3",
+        "premises": [
+          "jacobian-conjecture:dimension=2"
+        ],
+        "quote": "The two-dimensional Jacobian conjecture implies",
+        "reviewed_by": "Cartographer primary-source review: the positive-characteristic center map is a plane Jacobian-one map; filtered reduction returns the matrix automorphism",
+        "source": "https://arxiv.org/abs/2610.33919v2",
+        "type": "implication"
+      },
+      {
+        "conclusion": "dixmier-conjecture-weyl-algebras:rank=1",
+        "id": "dixmier-conjecture-weyl-algebras:rank=1:from-two-by-two-matrices",
+        "locator": "Theorem 2.3, last assertion and proof",
+        "premises": [
+          "dixmier-conjecture-weyl-algebras:two-by-two-matrices-over-a1"
+        ],
+        "quote": "An entrywise matrix map is an isomorphism",
+        "reviewed_by": "Cartographer primary-source review: a nonsurjective endomorphism of A_1 gives a nonsurjective endomorphism entry by entry",
+        "source": "https://arxiv.org/abs/2610.33919v2",
+        "type": "implication"
+      },
+      {
+        "conclusion": "jacobian-conjecture:dimension=2",
+        "id": "jacobian-conjecture:dimension=2:from-matrix-dixmier-and-planar-lifting",
+        "locator": "Theorem 1.6(ii), Conjecture 1.5 and Section 4.2",
+        "premises": [
+          "dixmier-conjecture-weyl-algebras:two-by-two-matrices-over-a1",
+          "jacobian-conjecture:multiplicity-one-lifts-of-planar-jacobian-one-graphs"
+        ],
+        "quote": "Assuming Conjecture",
+        "reviewed_by": "Cartographer primary-source review: rank-one lift gives a Morita bimodule over A_1 using the generalized conjecture, and Lemma 4.2 recovers the inverse",
+        "source": "https://arxiv.org/abs/2610.33919v2",
+        "type": "implication"
+      },
+      {
+        "conclusion": "weight-monodromy-conjecture:spectrally-dual-pair-purity",
+        "id": "weight-monodromy-conjecture:spectrally-dual-pair-purity:from-determinantal-steinberg-lifting-on-both",
+        "locator": "Theorem 1(2)–(3), weight-excess identity (1.1)",
+        "premises": [
+          "weight-monodromy-conjecture:spectral-duality",
+          "weight-monodromy-conjecture:determinantal-steinberg-lifting-on-both"
+        ],
+        "quote": "(b) $V$ satisfies $\\mathrm{DSL}(m)$ **and** $W$ satisfies $\\mathrm{DSL}(2n - m)$.",
+        "reviewed_by": "Cartographer primary-source review: spectral duality makes the weight excesses sum to zero, and each lifting condition forces nonnegative excess",
+        "source": "https://github.com/tomato414941/truth-mines/blob/846216f0523c7ce98075e17e478e1942f4a69ca9/experiments/weight-monodromy-determinantal-lifting-formality/README.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "weight-monodromy-conjecture:strictly-semistable-projective-complementary-degree-purity",
+        "id": "weight-monodromy-conjecture:strictly-semistable-projective-complementary-degree-purity:from-localized-log-tate",
+        "locator": "Theorem 2A, strictly semistable projective fs log schemes; both complementary degrees",
+        "premises": [
+          "weight-monodromy-conjecture:log-tate-for-one-single-stratum-product-per-eigenvalue-in-both-degrees"
+        ],
+        "quote": "with neither Hypothesis (i) nor Hypothesis (ii)",
+        "reviewed_by": "Cartographer primary-source review: single-stratum logarithmic cycle surjectivity gives the requisite exterior-power lift for each low eigenvalue; E2 duality supplies weight balance",
+        "source": "https://github.com/tomato414941/truth-mines/blob/846216f0523c7ce98075e17e478e1942f4a69ca9/experiments/weight-monodromy-determinantal-lifting-formality/README.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "weight-monodromy-conjecture:wd-dual-pair-purity",
+        "id": "weight-monodromy-conjecture:wd-dual-pair-purity:from-strong-steinberg-lifting-on-both",
+        "locator": "Theorem 3B and Lemma 3.1",
+        "premises": [
+          "weight-monodromy-conjecture:wd-compatible-perfect-pairing",
+          "weight-monodromy-conjecture:strong-steinberg-lifting-on-both"
+        ],
+        "quote": "then **both** $V$ is monodromy-pure of weight $m$ **and** $W$ is monodromy-pure of weight $2n - m$.",
+        "reviewed_by": "Cartographer primary-source review: the two actual-eigenvector lifts give the socle conditions on transpose top-to-bottom maps; split off the paired pure extreme-weight blocks",
+        "source": "https://github.com/tomato414941/truth-mines/blob/846216f0523c7ce98075e17e478e1942f4a69ca9/experiments/weight-monodromy-determinantal-lifting-formality/README.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "kronecker-coefficients-combinatorial-interpretation:prescribed-argument-normal-projective-toric-realization",
+        "id": "kronecker-coefficients-combinatorial-interpretation:prescribed-argument-normal-projective-toric-realization:from-matching-algebra-realization",
+        "locator": "Consequences, second paragraph and cited Veronese reduction",
+        "premises": [
+          "kronecker-coefficients-combinatorial-interpretation:prescribed-argument-matching-algebras"
+        ],
+        "quote": "Every normal projective toric variety also occurs as",
+        "reviewed_by": "Cartographer primary-source review: the Veronese used in the reduction preserves Proj, then the graded matching realization transfers it to a stretching algebra",
+        "source": "https://github.com/tomato414941/truth-mines/blob/1a0005bcf7d943928dec49b5b4186d2df4e564b3/experiments/prescribed-kronecker-matching-algebras/README.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "nosratinia-self-characteristic-square-root:no-universal-noninteger-power-preservation",
+        "id": "nosratinia-self-characteristic-square-root:no-universal-noninteger-power-preservation:from-one-quartic-density",
+        "locator": "Classification in the quartic family, paragraph after Theorem",
+        "premises": [
+          "nosratinia-self-characteristic-square-root:quartic-density-one-third-noninteger-powers"
+        ],
+        "quote": "The single strictly positive density \\(p_{1/3}\\) excludes all other exponents.",
+        "reviewed_by": "Cartographer primary-source review: c = 1/3 satisfies the positivity and self-characteristic assumptions and is a witness for every positive noninteger",
+        "source": "https://github.com/tomato414941/truth-mines/blob/67d87ee0f12129908a7a8ea3969df60629c5d78d/experiments/self-characteristic-powers/README.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "finitely-presented-periodic-group:infinite-finitely-presented-residually-finite-periodic-example",
+        "id": "finitely-presented-periodic-group:infinite-finitely-presented-residually-finite-periodic-example:from-all-primes-at-two",
+        "locator": "AllPrimeGroupsFC.variants.finitely_presented_burnside_problem_residually_finite",
+        "premises": [
+          "finitely-presented-periodic-group:infinite-finitely-presented-residually-finite-p-group-for-each-prime"
+        ],
+        "quote": "exact ⟨2 ^ k, pow_pos (by decide : 0 < (2 : ℕ)) k, hk⟩",
+        "reviewed_by": "Cartographer primary-source review: specialization at 2 provides a witness with positive element orders and preserves residual finiteness",
+        "source": "https://github.com/KitaKen1/all-prime-residually-finite-p-groups/blob/c1ce611712e5a7804ed5056ad60600ffc941186a/lean/FCSolution.lean",
+        "type": "implication"
+      },
+      {
+        "conclusion": "crouzeix-conjecture:scalar-constant-two-dimension-at-most-three",
+        "id": "crouzeix-conjecture:scalar-constant-two-dimension-at-most-three:from-complete-inequality",
+        "locator": "Theorem 1.1, with one-by-one holomorphic F",
+        "premises": [
+          "crouzeix-conjecture:complete-constant-two-dimension-at-most-three"
+        ],
+        "quote": "for matrices of dimension at most three.",
+        "reviewed_by": "Cartographer primary-source review: a scalar polynomial is a one-by-one matrix-valued holomorphic function",
+        "source": "https://arxiv.org/abs/2611.01416v1",
+        "type": "implication"
+      },
+      {
+        "conclusion": "bass-conjecture-finite-generation-k-groups:quadric-hypersurface-families-over-finite-field-curves",
+        "id": "bass-conjecture-finite-generation-k-groups:quadric-hypersurface-families-over-finite-field-curves:from-coherent-coefficient-theorem",
+        "locator": "Theorem (1); Geometric applications, Quadrics",
+        "premises": [
+          "bass-conjecture-finite-generation-k-groups:coherent-finite-algebras-over-finite-field-curves"
+        ],
+        "quote": "The algebra \\(\\mathcal C_0\\) is finite locally free",
+        "reviewed_by": "Cartographer primary-source review: stratification gives zero fibers handled by the projective bundle formula and flat nonzero fibers handled by finite locally free Clifford coefficients; coherent localization glues the strata",
+        "source": "https://github.com/tomato414941/truth-mines/blob/115ca51283a30a10d27457225c7ca6fea2b60241/experiments/integral-bass-finiteness-for-quadric-fibrations/README.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "bass-conjecture-finite-generation-k-groups:scheme-theoretic-complete-intersections-of-two-quadrics-over-finite-fields",
+        "id": "bass-conjecture-finite-generation-k-groups:scheme-theoretic-complete-intersections-of-two-quadrics-over-finite-fields:from-quadric-pencil",
+        "locator": "Theorem (2); Geometric applications, Two quadrics",
+        "premises": [
+          "bass-conjecture-finite-generation-k-groups:quadric-hypersurface-families-over-finite-field-curves"
+        ],
+        "quote": "A split inclusion on coherent groups in every degree",
+        "reviewed_by": "Cartographer primary-source review: the pencil over P^1 has integral coherent G-groups in the specified ranges, and the Cartier self-intersection and projective bundle formulas split off the coherent G-groups of the base locus",
+        "source": "https://github.com/tomato414941/truth-mines/blob/115ca51283a30a10d27457225c7ca6fea2b60241/experiments/integral-bass-finiteness-for-quadric-fibrations/README.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "bass-conjecture-finite-generation-k-groups:sextic-du-val-del-pezzo-families-over-finite-field-curves-away-from-2-and-3",
+        "id": "bass-conjecture-finite-generation-k-groups:sextic-du-val-del-pezzo-families-over-finite-field-curves-away-from-2-and-3:from-coherent-coefficient-theorem",
+        "locator": "Theorem (3); Geometric applications, Sextic del Pezzo families",
+        "premises": [
+          "bass-conjecture-finite-generation-k-groups:coherent-finite-algebras-over-finite-field-curves"
+        ],
+        "quote": "one Brauer-twisted factor on each of two finite flat covers",
+        "reviewed_by": "Cartographer primary-source review: the characteristic and fiber hypotheses give finite flat covers, whose Brauer classes have Azumaya representatives supplying the module-finite coefficients on each smooth stratum",
+        "source": "https://github.com/tomato414941/truth-mines/blob/115ca51283a30a10d27457225c7ca6fea2b60241/experiments/integral-bass-finiteness-for-quadric-fibrations/README.md",
+        "type": "implication"
       }
     ]
   },
-  "generated_at": "2026-12-07T00:52:29Z",
+  "generated_at": "2026-12-07T00:54:36Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -14703,49 +16030,49 @@
       },
       "drift_arxiv": {
         "backend": "arxiv_atom",
-        "checked_at": "2026-12-06",
+        "checked_at": "2026-12-07",
         "detail": "DataCite error: network error (TimeoutError): The read operation timed out",
         "status": "fallback"
       },
       "drift_fc_prs": {
         "backend": "github_graphql",
-        "checked_at": "2026-12-06",
+        "checked_at": "2026-12-07",
         "detail": "",
         "status": "ok"
       },
       "drift_github_repos": {
         "backend": "github_search",
-        "checked_at": "2026-12-06",
+        "checked_at": "2026-12-07",
         "detail": "",
         "status": "ok"
       },
       "drift_hexagon": {
         "backend": "hexagon",
-        "checked_at": "2026-12-06",
+        "checked_at": "2026-12-07",
         "detail": "",
         "status": "ok"
       },
       "drift_live_miners": {
         "backend": "live_miners",
-        "checked_at": "2026-12-06",
+        "checked_at": "2026-12-07",
         "detail": "",
         "status": "ok"
       },
       "drift_openalex": {
         "backend": "crossref",
-        "checked_at": "2026-12-06",
+        "checked_at": "2026-12-07",
         "detail": "OpenAlex HTTP 429 (backoff)",
         "status": "fallback"
       },
       "drift_palomar": {
         "backend": "palomar",
-        "checked_at": "2026-12-06",
+        "checked_at": "2026-12-07",
         "detail": "",
         "status": "ok"
       },
       "drift_zenodo": {
         "backend": "datacite",
-        "checked_at": "2026-12-06",
+        "checked_at": "2026-12-07",
         "detail": "",
         "status": "ok"
       },
@@ -14800,9 +16127,9 @@
       "settled": 102
     },
     "drift": {
-      "current": 1316,
-      "moved": 236,
-      "unchecked": 3422
+      "current": 1317,
+      "moved": 234,
+      "unchecked": 3423
     },
     "fields_covered": 30,
     "fields_total": 30,
