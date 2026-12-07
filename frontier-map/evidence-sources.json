@@ -412,5 +412,6 @@
   "https://github.com/tomato414941/truth-mines/blob/eec889f60fec2f25d5b2c118fa050e1da9fb3653/experiments/planar-lieb-thirring-endpoint/README.md": "counting every eigenvalue with multiplicity.",
   "https://github.com/vatskishan03/Hadamard/blob/d885022144ba6bf4efa8315e14871a3736947527/search/conference118/README.md": "conference matrix C of order 118 (zero diagonal, ±1 elsewhere, C² = 117I)",
   "https://github.com/vatskishan03/Hadamard/blob/d885022144ba6bf4efa8315e14871a3736947527/symmetric/README.md": "The 103 include 260, the census's smallest value v = 65.",
-  "https://github.com/kei825/open-questions-2026/blob/d40fc3a3ac538e08e1bc31cf45b5d1204a2c34c8/space/difference-set-243/README.md": "There is no (243, 121, 60) difference set in Z₃ × Z₉ × Z₉."
+  "https://github.com/kei825/open-questions-2026/blob/d40fc3a3ac538e08e1bc31cf45b5d1204a2c34c8/space/difference-set-243/README.md": "There is no (243, 121, 60) difference set in Z₃ × Z₉ × Z₉.",
+  "https://github.com/tomato414941/truth-mines/blob/6c4835585ed20660bf24d07743428c4167e582fb/TruthMines/ToeplitzSpectralValueJumps/Questions.lean": "¬ SatisfiesBGConjecture23 (toeplitzPolyOp cubicPoly) cubicB cubicC ∧\n...\n(∀ (a : ℤ →₀ ℂ) (p q : ℕ), laurentBandBound a p q → p + q ≤ 2 →\n...\n¬ IsConnected (spectrum ℂ (toeplitzPolyOp a))ᶜ)"
 }

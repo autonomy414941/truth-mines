@@ -24,7 +24,7 @@ math.OA,Operator Algebras,23,11,2,0,7,2,2,0,0,11,15,0,28,2,medium
 math.OC,Optimization and Control,55,13,7,4,1,1,12,5,7,27,21,0,29,1,high
 math.PR,Probability,90,25,4,11,4,6,18,4,0,57,25,13,124,2,high
 math.QA,Quantum Algebra,28,11,4,4,2,1,4,0,0,19,17,0,49,4,medium
-math.RA,Rings and Algebras,144,15,2,5,5,3,13,6,14,74,17,4,45,5,high
+math.RA,Rings and Algebras,146,15,2,5,5,3,15,8,14,74,17,4,45,5,high
 math.RT,Representation Theory,51,12,3,3,4,2,3,0,0,37,30,3,66,3,high
 math.SG,Symplectic Geometry,22,11,3,3,4,1,5,0,0,10,12,1,2,0,medium
 math.SP,Spectral Theory,31,17,2,7,4,4,9,3,0,15,15,0,6,3,medium
