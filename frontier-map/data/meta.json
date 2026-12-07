@@ -6238,6 +6238,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "isometric-immersion-hyperbolic-plane-r4:hyperbolic-disk-mean-curvature": {
+        "checked_results": [
+          {
+            "case": "isometric-immersion-hyperbolic-plane-r4:hyperbolic-disk-mean-curvature",
+            "check": "review: audited Chebyshev U_N L^1 extremum 4^{-N}, Rodrigues moment tests L_{k,a} and AM-GM Cauchy-Schwarz tail control T_k=O(s^k) recovering rank-N Gram diagonal, Poincare-disk Cauchy-transform reduction (5)-(6) with exact constants, null-quadric obstruction delta(G)>=c s^7 via T_4=o(s^{7/2}) -> v_4=o(s^4) and 5-line sign contradiction on symmetric unitary S_{ij}=e_i.e_j, explicit rational Gram matrix 3 B D_0^{-1} B = D_0 + implicit null curve V(z) with |V|^2=2/(1-|z|^2)^2+O(|z|^7), C^2 Gauss identity |II|^2=4|H|^2+2 + constant tangent-plane projection P yielding s*(1/s) cancellation in all three terms of delta(G)<=C(1+M)E -> (1+M)E>=cR^7 -> M>=cR^5, projected Gauss-Codazzi Cauchy-Kovalevskaya analytic isometric germ preserving 6-jet of h -> 4-jet of K_h det(h) -> 4-jet of (A,B_1,C) -> 5-jet of frame -> 6-jet of X -> H=O(|z|^5), and spatial average + Rolle/area-formula 4k*rho length bound; checked 8/10 URLs HTTP 200 (2 publisher 403s), 2x 12/12 prior-work runs, and replayed verify_disk_moments.py (3780 moments, 24 mode projections, quartic dual, controls) + verify_null_contact.py (Gram residual, degree-12 null series, jet loss, controls) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "isometric-immersion-hyperbolic-plane-r4:hyperbolic-disk-mean-curvature:sharp-order-five-and-disk-mean-curvature-bounds",
+            "locator": "README.md, Finite-rank L^1 theorem D_N(s;b)=(4^{-N}b_N+o(1))s^{2N}, Null-quadric obstruction delta(G)>=c s^7 with matching rational Gram germ, Sharp disk bounds E>=cR^8, (1+M)E>=cR^7, M>=cR^5, Projected Gauss-Codazzi analytic isometric germ attaining M=O(R^5) and E=O(R^7) (exact maximal vanishing order 5), Spatial averaging and locally finite 1D Hausdorff length of {H=0}",
+            "quote": "Let \\(B_R(p)\\) be a disk in the hyperbolic plane of curvature \\(-1\\). For a \\(C^2\\) isometric immersion into \\(\\mathbb R^4\\), let \\(H=\\tfrac12\\operatorname{tr}_g\\mathrm{II}\\), \\(M=\\sup_{B_R(p)}|H|\\) and \\(E=\\int_{B_R(p)}|H|\\,dA_g\\). There are absolute constants \\(c,R_0>0\\) such that for \\(0<R<R_0\\),",
+            "source": "https://github.com/tomato414941/truth-mines/blob/3c36a0067b366f89018b054c92f55c27c66f0f69/experiments/hyperbolic-disk-mean-curvature/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "isospectral-smooth-convex-domains:near-elliptic-dihedral-billiard-deformation": {
         "checked_results": [
           {
@@ -11578,7 +11600,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T04:31:26Z",
+  "generated_at": "2026-12-07T04:50:10Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16398,8 +16420,8 @@
       "active": 1085,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 348,
-      "quiet": 3493
+      "ours": 349,
+      "quiet": 3492
     },
     "coverage_tier": {
       "high": 21,
@@ -16431,7 +16453,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 390,
+      "truth_mines": 391,
       "wikipedia": 375
     },
     "own_mentions": 1506,
