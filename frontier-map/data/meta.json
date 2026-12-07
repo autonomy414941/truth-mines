@@ -9123,6 +9123,29 @@
         ],
         "outgoing_implications": []
       },
+      "shannon-capacity-c7": {
+        "checked_results": [
+          {
+            "case": "shannon-capacity-c7",
+            "check": "review: audited verify_rectangle_code.py inductive separation invariant (letter/product/mixed/disjoint_unions including empty rows and reflexivity/symmetry), independently verified boolean_images against naive bit-by-bit OR, verified all 37 physical shapes reflexive/symmetric and byte-identical to upstream mustafa-sec/shannon-capacity-c7 @ 312ee77f, ran clean-room pure-set independent checker on all 15 new terminal shapes (37..51) + expanded all 97,772 distinct 12-block rectangles verifying exact sum == M_new and strict 700th-power inequality, checked 7/7 URLs HTTP 200, source-notices.zip hygiene, and replayed verify_rectangle_code.py under -E -B -O",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "shannon-capacity-c7:seven-cycle-rectangle-repacking:lower-3258840763059353409471577589461/10^30",
+            "locator": "README.md, Opening Theorem and Proof/certificate format (97,772-rectangle packing in C_7^{x 700} over (40,80,55)^4, exact 360-digit M with strict 30-decimal enclosure q^700 < 10^21000 M < (q+1)^700)",
+            "quantity": "Theta(C_7)",
+            "quote": "An explicit independent set of size $M$ in $C_7^{\\boxtimes 700}$ gives\n\n$$\n\\Theta(C_7)\\ \\ge M^{1/700}\\ >\\ 3.258840763059353409471577589461.\n$$",
+            "source": "https://github.com/tomato414941/truth-mines/blob/57f02717fe239679be8f31ffaca5f30c6e261f1e/experiments/seven-cycle-rectangle-repacking/README.md",
+            "type": "result",
+            "value": "3258840763059353409471577589461/1000000000000000000000000000000"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "sheehan-uniquely-hamiltonian:fixed-size-exchanges-from-specified-cycle": {
         "checked_results": [
           {
@@ -11703,7 +11726,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T06:36:14Z",
+  "generated_at": "2026-12-07T07:16:59Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16520,10 +16543,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1082,
+      "active": 1081,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 354,
+      "ours": 355,
       "quiet": 3490
     },
     "coverage_tier": {
@@ -16539,8 +16562,8 @@
     },
     "drift": {
       "current": 1310,
-      "moved": 227,
-      "unchecked": 3437
+      "moved": 226,
+      "unchecked": 3438
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -16556,7 +16579,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 396,
+      "truth_mines": 397,
       "wikipedia": 375
     },
     "own_mentions": 1506,
@@ -16578,8 +16601,8 @@
     "truth_mines_questions": 198,
     "truth_mines_settled": 143,
     "verification": {
-      "certificate": 122,
-      "lean": 492,
+      "certificate": 123,
+      "lean": 491,
       "none": 3447,
       "paper": 898,
       "unverified": 15
