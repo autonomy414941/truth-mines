@@ -71,7 +71,7 @@ python3 -B tools/verify_lean.py --compiled --allow-no-theorems --json TruthMines
 ## Archival, timestamping, and citation
 
 - **Citation.** Cite this repository using [CITATION.cff](CITATION.cff) or the Zenodo metadata in [.zenodo.json](.zenodo.json).
-- **Releases.** Tagged GitHub releases are archived on Zenodo with persistent DOIs.
+- **Releases.** Weekly dated GitHub releases (`.github/workflows/weekly-release.yml`, created when `main` advances with passing `Verify` CI) are archived on Zenodo with persistent DOIs.
 - **Automated timestamping.** After `Verify` succeeds on `main`, `.github/workflows/timestamp.yml` builds a deterministic `SHA256SUMS` manifest of tracked `TruthMines.lean`, `TruthMines/`, and `experiments/` files, signs a Sigstore-backed GitHub build provenance attestation for that manifest, and submits a best-effort Software Heritage Save-Code-Now archival request.
 
 To verify a checkout against the Sigstore provenance attestation:
