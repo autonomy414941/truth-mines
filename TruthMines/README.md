@@ -7,12 +7,13 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 | Package | Role | Consumers |
 | --- | --- | --- |
 | [Core/Permanent.lean](Core/Permanent.lean) | Shared `Matrix.permanent` identities (permutation invariance, conjugation, scaling, block-diagonal multiplicativity) | `CholletBipartiteCorrelations` |
+| [Core/Resolvent.lean](Core/Resolvent.lean) | Shared bounded-operator resolvent, isometric conjugation, finite-dimensional invariant restriction, and analytic inverse lemmas | `QuadraticKreissPowerBounds` |
 | [KroneckerSDP](KroneckerSDP/README.md) | Rational Kronecker-product PSD certificate engine | `AlpernRendezvous`, `HypercubeC6Turan` |
 | [Frontier.lean](Frontier.lean) | Kernel-checked `@[open_question]` and `#frontier` metadata | All registered question modules |
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (62)
+## All packages (63)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -61,6 +62,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [PolytopeInvariants](PolytopeInvariants/README.md) | Free-sum rank of centered convex polytopes | |
 | [PostnikovStanley](PostnikovStanley/README.md) | Single-chain Newton polytopes of Postnikov–Stanley polynomials | |
 | [PropertyD](PropertyD/README.md) | Property $\mathcal{D}$ in finite groups | |
+| [QuadraticKreissPowerBounds](QuadraticKreissPowerBounds/README.md) | Sharp fixed-$K$ quadratic Kreiss power bound $P_2(2, K) = 2(K + \sqrt{K^2 - 1})$, $C_2(2) = 4$, and $C(2) \le \frac{128599}{25920} < 5$ | |
 | [QuadraticPermutationEquivalence](QuadraticPermutationEquivalence/README.md) | Quadratic permutation equivalence and fiberwise-linear shears | |
 | [RadoBallCovering](RadoBallCovering/README.md) | Radó's congruent unit-ball covering bounds in $\mathbb{R}^3$ and general dimensions | [`PALOMAR-2026-12-05-000039`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000039&version=1) |
 | [RadoBoundedness](RadoBoundedness/README.md) | Three-variable Rado boundedness ($\mathrm{minColours}(a) \le 12$) | |
