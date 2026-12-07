@@ -105,3 +105,4 @@ import TruthMines.JensenRenyiConvexity.Questions
 import TruthMines.JacobiCubePartialSums.Questions
 import TruthMines.CholletBipartiteCorrelations.Questions
 import TruthMines.QuadraticKreissPowerBounds.Questions
+import TruthMines.LaurentLocalPerturbations.Questions

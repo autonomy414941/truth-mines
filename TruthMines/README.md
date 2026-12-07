@@ -7,13 +7,13 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 | Package | Role | Consumers |
 | --- | --- | --- |
 | [Core/Permanent.lean](Core/Permanent.lean) | Shared `Matrix.permanent` identities (permutation invariance, conjugation, scaling, block-diagonal multiplicativity) | `CholletBipartiteCorrelations` |
-| [Core/Resolvent.lean](Core/Resolvent.lean) | Shared bounded-operator resolvent, isometric conjugation, finite-dimensional invariant restriction, and analytic inverse lemmas | `QuadraticKreissPowerBounds` |
+| [Core/Resolvent.lean](Core/Resolvent.lean) | Shared bounded-operator resolvent, isometric conjugation, finite-dimensional invariant restriction, and analytic inverse lemmas | `QuadraticKreissPowerBounds`, `LaurentLocalPerturbations` |
 | [KroneckerSDP](KroneckerSDP/README.md) | Rational Kronecker-product PSD certificate engine | `AlpernRendezvous`, `HypercubeC6Turan` |
 | [Frontier.lean](Frontier.lean) | Kernel-checked `@[open_question]` and `#frontier` metadata | All registered question modules |
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (63)
+## All packages (64)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -45,6 +45,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [KroneckerSDP](KroneckerSDP/README.md) | Reusable rational Kronecker-product PSD certificate engine | |
 | [KrzyzUniformBound](KrzyzUniformBound/README.md) | Uniform all-$n$ coefficient bound $|a_n| < \frac{86587}{100000}$ for Krzyż's conjecture | [`PALOMAR-2026-12-03-000074`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000074&version=1) |
 | [KuperbergQuadrilateral](KuperbergQuadrilateral/README.md) | Kuperberg's quadrilateral conjecture bound $\mathrm{Area}(Q) \le \frac{141}{100}\mathrm{Area}(K)$ | [`PALOMAR-2026-12-05-000045`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000045&version=1) |
+| [LaurentLocalPerturbations](LaurentLocalPerturbations/README.md) | Counterexample to the first equality of Böttcher–Embree–Lindner Conjecture 7.4 for locally perturbed Laurent operators | |
 | [LefschetzMatrixDeterminantDegree](LefschetzMatrixDeterminantDegree/README.md) | Determinant degree of the weak Lefschetz matrix family | |
 | [LuQiKengBergmanZeros](LuQiKengBergmanZeros/README.md) | Bergman kernel zeros on convex and strongly convex real-analytic domains in $\mathbb{C}^2$ | [`PALOMAR-2026-12-05-000038`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000038&version=1) |
 | [MatrixGeneralizedCommutator](MatrixGeneralizedCommutator/README.md) | Generalized commutators on matrix algebras $M_n(F)$ | |
