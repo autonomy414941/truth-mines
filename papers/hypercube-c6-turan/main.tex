@@ -58,7 +58,7 @@ We prove that every $C_6$-free subgraph $G \subseteq Q_n$ with $n \ge 4$ satisfi
 In particular, $\pi_e(C_6) \le 36{,}037{,}459 / 100{,}663{,}296 < 179/500 = 0.358$.
 This bound improves both Baber's 2012 flag-algebra upper bound of $0.36577$ (at every finite dimension $n \ge 29{,}347$) and the November 2026 Lean 4 bound of $0.3649$ by \texttt{nil-commits} (at every $n \ge 33{,}047$).
 Our proof combines an exact pigeonhole zero-density bound for $2$-faces with at least three edges, a $Q_1$- and $Q_2$-rooted exact integer flag-algebra semidefinite programming certificate on $Q_4$, and an averaging argument over oriented $4$-subcubes of $Q_n$.
-The entire proof, including every finite certificate check via Kronecker-packed integer inner products, is formally verified inside the Lean 4 kernel (\texttt{decide +kernel}) using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with no \texttt{sorry} and no \texttt{native\_decide}.
+The entire proof, including every finite certificate check via Kronecker-packed integer inner products, is formally verified inside the Lean 4 kernel (\texttt{decide +kernel}) using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with no \texttt{sorry} and no \texttt{native\_decide}, and is registered in the Palomar Registry (\nolinkurl{PALOMAR-2026-12-03-000065}).
 \end{abstract}
 
 \section{Introduction and main results}
@@ -617,8 +617,8 @@ The simplified bound~\eqref{eq:clean-finite} follows immediately as shown in Cor
 \section{Formal verification and reproducibility}
 \label{sec:verification}
 
-The complete proof is formalized in Lean 4 (\texttt{v4.33.1}) in the source repository \nolinkurl{tomato414941/truth-mines}\footnote{\url{https://github.com/tomato414941/truth-mines/tree/8f2f695d2c5503e36113bd5a21274e0b3bfe324a}} at commit \texttt{8f2f695} (\texttt{TruthMines.\allowbreak HypercubeC6Turan} and \texttt{TruthMines.\allowbreak KroneckerSDP}) and packaged for standalone Lean \texttt{v4.35.0} Palomar verification at \nolinkurl{truth-mines/hypercube-c6-turan}.\footnote{\url{https://github.com/truth-mines/hypercube-c6-turan}}
-% TODO: insert Zenodo DOI and Palomar ID once public release and registration complete.
+The complete proof is formalized in Lean 4 (\texttt{v4.33.1}) in the source repository \nolinkurl{tomato414941/truth-mines}\footnote{\raggedright\url{https://github.com/tomato414941/truth-mines/tree/8f2f695d2c5503e36113bd5a21274e0b3bfe324a}; archived on Zenodo under concept DOI \href{https://doi.org/10.5281/zenodo.24754230}{\nolinkurl{10.5281/zenodo.24754230}} (version \texttt{v2026.12.07}: \href{https://doi.org/10.5281/zenodo.24910521}{\nolinkurl{10.5281/zenodo.24910521}}).} at commit \texttt{8f2f695} (\texttt{TruthMines.\allowbreak HypercubeC6Turan} and \texttt{TruthMines.\allowbreak KroneckerSDP}), packaged as a standalone Lean \texttt{v4.35.0} repository at \nolinkurl{truth-mines/hypercube-c6-turan} (commit \texttt{0d3ceb8}),\footnote{\raggedright\url{https://github.com/truth-mines/hypercube-c6-turan/tree/0d3ceb8a3b4a3a001beb85155d19d7c20c18a2dd}} and registered after Comparator verification in the Palomar Registry as \nolinkurl{PALOMAR-2026-12-03-000065}.\footnote{\raggedright\url{https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000065&version=1}}
+In \texttt{Challenge.lean}, the Palomar Comparator checks the master theorem \texttt{HypercubeC6Turan.\allowbreak hypercube\_c6\_\allowbreak edge\_density\_exact}, from which all eight explicit finite-$n$ threshold and asymptotic corollaries follow directly in \texttt{HypercubeC6Turan/\allowbreak Main.lean}.
 
 \subsection{Trust boundary and module organization}
 
