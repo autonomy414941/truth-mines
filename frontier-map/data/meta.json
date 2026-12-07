@@ -1052,6 +1052,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "arhangelskii-lindelof-points-g-delta:lindelof-tree-refinements": {
+        "checked_results": [
+          {
+            "case": "arhangelskii-lindelof-points-g-delta:lindelof-tree-refinements",
+            "check": "review: audited Usuba 1803.06181v3 Prop 3.1, Claim 3.2, and Remarks 3.3 & 3.8 verbatim from arXiv TeX, verified Theorem 1 necessity intersection identity Z = bigsqcup C(u_f) and Kurepa binary-coding graft preserving all Prop 3.1 size hypotheses while omitting 2^{<omega_1}, Theorem 2 CH-free selection of c missing endpoints per equal-height skeleton (including singular c), disagreement-cut sibling-cone shells, bad-cone induction at both cofinalities, tagged fiber replacement O(y,eta,V) clopenness/G_delta/tube-lemma Lindelofness and exact join preservation (proper and improper), Theorem 3 independent-family realization of arbitrary simplicial complexes of size <= c and bipartite crown sharpness bound, and Corollary equivalence with no perfect set of old reals + proper-forcing countable covering via master condition + Groszek-Slaman Thm 2.4; checked 8/8 URLs HTTP 200, 3 uncached 12/12 prior-work runs, and replayed verify.py (27 tree diagrams, 218 ladder profiles, 114 complexes, 6400 tagged intersections, 49 crown incidences, controls) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "arhangelskii-lindelof-points-g-delta:lindelof-tree-refinements:cantor-obstruction-filter-joins-and-forcing-criterion",
+            "locator": "README.md, Theorem 1 (ZFC iff characterization of Lindelofness of Usuba's X(T) via omitting 2^{<=omega}, disproving arXiv:1803.06181v3 Remark 3.3 and answering Remark 3.8 negatively via 2^{<(omega+omega)} and CH Kurepa graft), Theorem 2 (CH-free synchronized filter-indexed G_delta-point Lindelof topologies preserving all nonempty joins), Theorem 3 (realization of all simplicial complexes on <= c vertices as Lindelof product diagonals with sharp bipartite crown bound), and Corollary (perfect-set equivalence for (2^{<omega_1})^V and proper real-adding forcing pair-product extent)",
+            "quote": "**Theorem 1.** $X(T)$ is Lindelöf if and only if $2^{\\leq\\omega}$ does not order-embed into $T$. In the failure case $X(T)$ contains a closed subspace partitioned into $\\mathfrak c$ relatively clopen nonempty cones. The conclusion about closed discrete sets holds for every finer topology.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b8b225c3c0808e86851396db3c34f196b353d883/experiments/lindelof-tree-refinements/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "banach-mazur-rotation-problem:reflexive-almost-transitive-bounded-overlap": {
         "checked_results": [
           {
@@ -11424,7 +11446,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T02:43:13Z",
+  "generated_at": "2026-12-07T03:14:52Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16244,8 +16266,8 @@
       "active": 1086,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 341,
-      "quiet": 3499
+      "ours": 342,
+      "quiet": 3498
     },
     "coverage_tier": {
       "high": 21,
@@ -16277,7 +16299,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 383,
+      "truth_mines": 384,
       "wikipedia": 375
     },
     "own_mentions": 1506,
