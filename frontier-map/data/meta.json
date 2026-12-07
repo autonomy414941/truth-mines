@@ -1824,6 +1824,17 @@
             "quote": "\\(\\lim_n\\sigma(A_n)=[-1,1]\\cup\\{9/8\\}\\).",
             "source": "https://github.com/tomato414941/truth-mines/blob/2fa2bc149a09e87ee6e57c81fc47b110f2b64132/experiments/laurent-local-perturbations/README.md",
             "type": "result"
+          },
+          {
+            "case": "boettcher-embree-lindner-laurent-local-perturbations:bel-7-4-toeplitz-limit",
+            "check": "review: clean off-box Lean v4.35.0 build of TruthMines.Frontier, TruthMines.Core.Resolvent, and TruthMines.LaurentLocalPerturbations.Questions PASS (3023/3023 jobs, 0 errors, 0 sorry); tools/verify_lean.py --compiled PASS (7 files, 86 decls, 0 disallowed axioms, 0 broad imports); #frontier settles BEL74FirstEqualityCounterexample and all 11 headline theorems depend strictly on [propext, Classical.choice, Quot.sound]; 100% faithful to BEL (2002) Conjecture 7.4 and experiments/laurent-local-perturbations over Mathlib lp 2 (Z -> C) and NonemptyCompacts C",
+            "checked": true,
+            "claim": "refutation",
+            "id": "boettcher-embree-lindner-laurent-local-perturbations:bel-7-4-toeplitz-limit:lean-refutation",
+            "locator": "TruthMines/LaurentLocalPerturbations/Questions.lean (lines 30-52): bel74FirstEqualityCounterexample_proved; Main.lean (lines 137-162): bel74_firstEquality_counterexample",
+            "quote": "((realSegment ∪ {9 / 8}) ∪ frontier (connectedComponentIn (symbolCurve ellipseSymbol)ᶜ 0)) ∧",
+            "source": "https://github.com/tomato414941/truth-mines/blob/61e98521dbdb9540e7edbaf811bff62bbd55792c/TruthMines/LaurentLocalPerturbations/Questions.lean",
+            "type": "result"
           }
         ],
         "flaws": [],
@@ -13223,7 +13234,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T20:38:40Z",
+  "generated_at": "2026-12-07T22:04:23Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -18043,7 +18054,7 @@
       "active": 1084,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 382,
+      "ours": 383,
       "quiet": 3484
     },
     "coverage_tier": {
@@ -18058,7 +18069,7 @@
       "settled": 105
     },
     "drift": {
-      "current": 1325,
+      "current": 1326,
       "moved": 212,
       "unchecked": 3462
     },
@@ -18076,30 +18087,30 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 421,
+      "truth_mines": 422,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4999,
+    "problems": 5000,
     "status": {
       "bounded": 191,
       "claimed": 210,
       "open": 3549,
-      "settled": 1049
+      "settled": 1050
     },
     "tier": {
-      "catalog": 4389,
+      "catalog": 4390,
       "frontier": 339,
       "landmark": 228,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 55,
-    "truth_mines_questions": 209,
-    "truth_mines_settled": 154,
+    "truth_mines_questions": 210,
+    "truth_mines_settled": 155,
     "verification": {
       "certificate": 125,
-      "lean": 518,
+      "lean": 519,
       "none": 3447,
       "paper": 894,
       "unverified": 15
