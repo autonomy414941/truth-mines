@@ -1,0 +1,7 @@
+# Proof review and exact checks
+
+One external referee (Gemini) reviewed the full manuscript in a fresh session. The verdict was **ACCEPT**. The review checked the Gaussian likelihood normalization and moment matching, directional separation, the Walsh multiplier and even-moment contraction, coupling of adaptive randomized transcripts, and the nonadaptive upper bound. It also checked the scope of the sample/oracle separation.
+
+The referee requested that the main statements specify that the sub-Gaussian assumption is on the uncentered projections and that the implicit constant can depend on the fixed polynomial query budget. Both are explicit in the manuscript. The comparison with the sample cumulant now gives the full separation window implied by the two estimates. The original class was checked directly in Tang, Han and Zhang's Conjecture 2.
+
+Run the finite checks with `python3 -E -B -O verify.py`. These use exact rational arithmetic. They compare the Walsh spectrum with direct likelihood multiplication, sum the directional cumulants in a finite sign model, and check the even-moment coefficient inequalities and the dyadic clipping identity. The oracle check enumerates all 256 events on three signs and checks the VSTAT tolerance in both directions of the perturbation. Negative controls include querying parity at higher precision, repeating a block, dropping a multinomial factor and omitting the block-count loss. The proof supplies the Gaussian moment argument and the bounds in arbitrary dimensions.
