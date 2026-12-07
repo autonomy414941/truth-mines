@@ -8366,6 +8366,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "nd-tic-tac-toe-smallest-winning-dimension:hypercube-weak-win-threshold": {
+        "checked_results": [
+          {
+            "case": "nd-tic-tac-toe-smallest-winning-dimension:hypercube-weak-win-threshold",
+            "check": "review: verified Beck (2008) Theorem 12.5, Open Problem 12.2 (pp. 186-187, 133, 720), Theorem 1.2, and Theorem 37.5 against primary PDFs; live 2008-2026 prior-art check confirmed no prior O(n^2/ln n) upper bound or doubled draw coefficient; audited balanced-orbit subboard degrees (including odd geometric midpoint 2^{v-1}B), truncation injectivity, and Theorem 37.5 asymptotics; replayed verify.py and clean-room verifier (PASS)",
+            "checked": true,
+            "claim": "proof",
+            "id": "nd-tic-tac-toe-smallest-winning-dimension:hypercube-weak-win-threshold:order-n2-over-ln-n",
+            "locator": "README.md, Theorem, Eqs. (1)-(3), and verify.py (settles Beck 2008 Open Problem 12.2: determines w_s(n) = Theta(n^2/ln n) with (ln 2)/(4s) <= liminf w_s(n) ln(n)/n^2 <= limsup w_s(n) ln(n)/n^2 <= (ln 2)/s for geometric s=2 and combinatorial s=1 lines, refutes Beck quadratic prediction, and doubles ordinary-play draw lower-bound coefficient to (ln 2)/8 geometric and (ln 2)/4 combinatorial)",
+            "quote": "**Theorem.** For each $s\\in\\{1,2\\}$,\n\\[\n \\frac{\\ln 2}{4s}\n \\le \\liminf_{n\\to\\infty}\\frac{w_s(n)\\ln n}{n^2}\n \\le \\limsup_{n\\to\\infty}\\frac{w_s(n)\\ln n}{n^2}\n \\le \\frac{\\ln 2}{s}.\n\\]\nFor geometric lines, ordinary tic-tac-toe is a draw for all sufficiently large $n$ and all $d\\le c n^2/\\ln n$ whenever $0<c<(\\ln2)/8$. Beck's Theorem 12.5 gave the coefficient $(\\ln2)/16$ on this side and a weak-win upper bound of order $n^2$. For combinatorial lines the corresponding draw coefficient increases from $(\\ln2)/8$ to $(\\ln2)/4$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/505c2ea568343570c13db93af1340f0fd7d43b49/experiments/hypercube-weak-win-threshold/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "neighbourly-four-simplices-s4:s4-at-most-21": {
         "checked_results": [],
         "flaws": [],
@@ -13113,7 +13135,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T14:17:40Z",
+  "generated_at": "2026-12-07T14:36:34Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -17933,8 +17955,8 @@
       "active": 1077,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 367,
-      "quiet": 3485
+      "ours": 368,
+      "quiet": 3484
     },
     "coverage_tier": {
       "high": 21,
@@ -17942,9 +17964,9 @@
     },
     "curated": 600,
     "curated_status": {
-      "bounded": 182,
+      "bounded": 183,
       "claimed": 97,
-      "open": 216,
+      "open": 215,
       "settled": 105
     },
     "drift": {
@@ -17966,15 +17988,15 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 407,
+      "truth_mines": 408,
       "wikipedia": 375
     },
     "own_mentions": 1506,
     "problems": 4977,
     "status": {
-      "bounded": 184,
+      "bounded": 185,
       "claimed": 204,
-      "open": 3551,
+      "open": 3550,
       "settled": 1038
     },
     "tier": {
