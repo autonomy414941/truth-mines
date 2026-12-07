@@ -3524,6 +3524,20 @@
             "source": "https://github.com/elder-plinius/V3R1T4S/blob/c1d4953735644818bc4cf9fcf77d20b54e1856c5/known-knowns/dimer-constant-cubic-lattice-rigorous-bounds/2026-10-29-zerbytheboss-f9f9592f/README.md",
             "type": "result",
             "value": "452010/1000000"
+          },
+          {
+            "case": "dimer-entropy-z3",
+            "check": "review: audited transfer symmetry K=D^{1/2}HD^{-1/2}, even-L trace and even-k spectral quotients (k=2 for Z_4/Z_2, k=4 for R_5/R_4), k>=2 face-weight absorption and sqrt(d_I) cancellation, all 5 rational weights (31,17,23,41,21)/128 across corners/faces/interiors, bit-rotation DP apply_transfer, Rayleigh/Collatz-Wielandt tests, and 64-term exponential tail; independently verified exact 3D rational partition identities from all three orthogonal transfer directions (z-transfer u^T T^2 u == y-transfer tr(U_2^3) == x-transfer tr(H_{2,o3}^3) on 2x3x3 torus, and y-transfer v^T U_3^3 v == x-transfer tr(H_{3,3}^3) on 3x3x3 tube with corners and all 5 weights); checked 7/7 URLs HTTP 200 and replayed verify_slab_quotients.py under -E -B -O",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "dimer-entropy-z3:cubic-dimer-slab-quotients:lower-44970195/100000000",
+            "locator": "README.md, Opening Theorem, Two slab quotients (Eqs. (1)-(5)), and Integer certificate (4x5 Rayleigh > 23348.35, 4x4 Collatz-Wielandt < 3439.13, cyclic 2x10 Collatz-Wielandt < 25823.46, 64-term exact rational exponential tail)",
+            "quantity": "l_3",
+            "quote": "**Theorem.** The close-packed dimer entropy per site of the simple cubic lattice, with natural logarithms, satisfies\n$$\n\\boxed{\\ell_3>0.44970195.}\n$$\nThe strongest earlier public certificate we located gives $0.44786048$ from a law on $4\\times4\\times4$ blocks. Its trial value is below $0.44786048456281$, so the improvement exceeds $0.00184146$ per site. Combining the theorem with the published upper certificate gives $0.44970195<\\ell_3\\le 0.4520095976$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/465bde5a17b9017303de5510175c93362b104fe9/experiments/cubic-dimer-slab-quotients/README.md",
+            "type": "result",
+            "value": "44970195/100000000"
           }
         ],
         "flaws": [],
@@ -11689,7 +11703,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T06:29:14Z",
+  "generated_at": "2026-12-07T06:36:14Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16509,8 +16523,8 @@
       "active": 1082,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 353,
-      "quiet": 3491
+      "ours": 354,
+      "quiet": 3490
     },
     "coverage_tier": {
       "high": 21,
@@ -16525,8 +16539,8 @@
     },
     "drift": {
       "current": 1310,
-      "moved": 228,
-      "unchecked": 3436
+      "moved": 227,
+      "unchecked": 3437
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -16542,7 +16556,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 395,
+      "truth_mines": 396,
       "wikipedia": 375
     },
     "own_mentions": 1506,
