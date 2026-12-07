@@ -591,6 +591,16 @@
           "wieferich-and-non-wieferich-primes:non-wieferich-primes:implied-by-abc"
         ]
       },
+      "abc-conjecture:baker-explicit-positive-coprime-sums-radical-gt-two": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "beal-conjecture:common-prime:from-baker-explicit-abc"
+        ]
+      },
       "abc-conjecture:effective": {
         "checked_results": [],
         "flaws": [],
@@ -1381,6 +1391,16 @@
           "bass-quillen-conjecture:projective-modules-over-bases-of-dimension-at-most-two:frame-torsors-give-projective-module-descent"
         ]
       },
+      "beal-conjecture": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "beal-conjecture:common-prime:from-baker-explicit-abc"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "beal-conjecture:asymptotic-r-r-p-even-z": {
         "checked_results": [
           {
@@ -1772,7 +1792,9 @@
           }
         ],
         "flaws": [],
-        "grounded": [],
+        "grounded": [
+          "implication"
+        ],
         "incoming_implications": [
           "bochner-riesz-conjecture:uniform-in-radius-full-strict-range:implied-by-euclidean-local-smoothing"
         ],
@@ -2474,6 +2496,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "cannon-conjecture-hyperbolic-groups:s3-boundary-locally-flat-separating-spheres": {
+        "checked_results": [
+          {
+            "case": "cannon-conjecture-hyperbolic-groups:s3-boundary-locally-flat-separating-spheres",
+            "check": "review: checked the hypothesis of quasi-convex codimension-one subgroups with locally flat sphere limit sets whose translates separate pairs in the S^3 boundary. The conclusion is a finite-index torsion-free subgroup isomorphic to the fundamental group of a closed orientable 4-manifold with universal cover R^4. This theorem concerns the S^3-boundary case.",
+            "checked": true,
+            "claim": "proof",
+            "id": "cannon-conjecture-hyperbolic-groups:s3-boundary-locally-flat-separating-spheres:virtual-closed-topological-four-manifold",
+            "locator": "Bregman–Incerti-Medici (published 2026-09-24), Theorem 1.1 and §5",
+            "quote": "where M is a closed, orientable 4-manifold covered by",
+            "source": "https://doi.org/10.1007/s00208-026-03529-y",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "caratheodory-conjecture:quasianalytic-umbilic-threshold": {
         "checked_results": [
           {
@@ -2773,6 +2817,43 @@
             "source": "https://github.com/tomato414941/truth-mines/blob/da3e63dbb333ff3229b27d24412ab51b986e2666/experiments/four-d-unit-distance-density/README.md",
             "type": "result",
             "value": "44721/500000"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "chromatic-number-of-the-plane:minimum-order-fractional-chromatic-above-seven-halves": {
+        "checked_results": [
+          {
+            "case": "chromatic-number-of-the-plane:minimum-order-fractional-chromatic-above-seven-halves",
+            "check": "review: matched the specification to the two declarations covered by comparator.json and checked that the public comparator and challenge-provenance step succeeded in Palomar preflight run 47764944495 on 2026-12-07. The theorem ranges over all finite graphs with an injective planar unit-distance embedding and at most nine vertices.",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "chromatic-number-of-the-plane:minimum-order-fractional-chromatic-above-seven-halves:at-least-ten",
+            "locator": "planar_udg_chi_f_le_seven_halves_of_le_nine",
+            "quantity": "minimum order with chi_f > 7/2",
+            "quote": "∃ fc : FractionalColoring G, fc.totalWeight = 7 / 2",
+            "source": "https://github.com/mathdiscoveries/hadwiger-nelson-fractional/blob/ca37fd7b46b3776365b5312380ed0cf2e18569f5/Challenge.lean",
+            "type": "result",
+            "value": "10"
+          },
+          {
+            "case": "chromatic-number-of-the-plane:minimum-order-fractional-chromatic-above-seven-halves",
+            "check": "review: matched the specification to the two declarations covered by comparator.json and checked that the public comparator and challenge-provenance step succeeded in Palomar preflight run 47764944495 on 2026-12-07. The explicit 23-vertex induced unit-distance graph has fractional chromatic number 25/7 > 7/2.",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "chromatic-number-of-the-plane:minimum-order-fractional-chromatic-above-seven-halves:at-most-twenty-three",
+            "locator": "g23_induced_and_chi_f_exact",
+            "quantity": "minimum order with chi_f > 7/2",
+            "quote": "IsInducedUnitDistanceEmbedding G23Spec pts) ∧ HasFractionalChromaticNumber G23Spec (25 / 7)",
+            "source": "https://github.com/mathdiscoveries/hadwiger-nelson-fractional/blob/ca37fd7b46b3776365b5312380ed0cf2e18569f5/Challenge.lean",
+            "type": "result",
+            "value": "23"
           }
         ],
         "flaws": [],
@@ -3461,6 +3542,30 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "deligne-drinfeld-grothendieck-teichmuller:characteristic-two-freeness": {
+        "checked_results": [
+          {
+            "case": "deligne-drinfeld-grothendieck-teichmuller:characteristic-two-freeness",
+            "check": "review: matched the characteristic-two theorem and its constructive generators of weights 3, 5, 7, ... under the Ihara bracket; the characteristic-two generators differ from the rational ones. Checked the injective projection, free Lie image and generator recursion as stated.",
+            "checked": true,
+            "claim": "proof",
+            "id": "deligne-drinfeld-grothendieck-teichmuller:characteristic-two-freeness:willwacher-all-weights",
+            "locator": "Thomas Willwacher, Theorem 1.3, Sections 2–4, v4 of 2026-10-28.",
+            "quote": "We provide a simplified and more human-friendly version of the proof of the Deligne--Drinfeld conjecture recently given by OpenAI.",
+            "source": "https://arxiv.org/abs/2610.15592v4",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "deligne-drinfeld-grothendieck-teichmuller:rational-freeness:from-characteristic-two-freeness"
+        ]
+      },
       "deligne-drinfeld-grothendieck-teichmuller:normalized-level-two-associators": {
         "checked_results": [
           {
@@ -3478,6 +3583,54 @@
         "flaws": [],
         "grounded": [],
         "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "deligne-drinfeld-grothendieck-teichmuller:odd-graded-lie-algebra": {
+        "checked_results": [
+          {
+            "case": "deligne-drinfeld-grothendieck-teichmuller:odd-graded-lie-algebra",
+            "check": "review: Theorem 1.3 identifies the odd graded Lie algebra with the free graded Lie algebra on one odd weight-3 generator. The generator and its self-bracket span weights 3 and 6 respectively, with all other weight components zero.",
+            "checked": true,
+            "claim": "proof",
+            "id": "deligne-drinfeld-grothendieck-teichmuller:odd-graded-lie-algebra:naef-willwacher-two-nonzero-weights",
+            "locator": "Naef and Willwacher, Theorem 1.3, Equations (6)–(7), v1 of 2026-10-30.",
+            "quote": "the odd Grothendieck--Teichmüller Lie algebra is isomorphic to a free graded Lie algebra in one odd generator of weight 3.",
+            "source": "https://arxiv.org/abs/2610.41766v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "deligne-drinfeld-grothendieck-teichmuller:odd-graph-cohomology-degree-equals-loop-order:from-odd-graded-lie-algebra"
+        ]
+      },
+      "deligne-drinfeld-grothendieck-teichmuller:odd-graph-cohomology-degree-equals-loop-order": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "deligne-drinfeld-grothendieck-teichmuller:odd-graph-cohomology-degree-equals-loop-order:from-odd-graded-lie-algebra"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "deligne-drinfeld-grothendieck-teichmuller:rational-freeness": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "deligne-drinfeld-grothendieck-teichmuller:rational-freeness:from-characteristic-two-freeness"
+        ],
         "obstructions": [],
         "outgoing_implications": []
       },
@@ -3657,6 +3810,28 @@
           "jacobian-conjecture:dimension=2:from-matrix-dixmier-and-planar-lifting"
         ]
       },
+      "dixmier-unitarizability-problem": {
+        "checked_results": [
+          {
+            "case": "dixmier-unitarizability-problem",
+            "check": "review: the discrete topology makes the bounded continuous function space the full bounded function space for the invariant mean. The group homomorphism makes each conjugated norm-preserving operator invertible, hence unitary. The statement includes a 1+epsilon witness with separability when G is countable. The pinned challenge and configuration Git blob IDs match the accepted 2026-10-26 Comparator run: https://github.com/mathcommunity/oai-math-revised/blob/e257182a114c268898c89d221ec491cb2d9cd7fa/checks/comparator-2026-10-26/logs/DixmierAllDiscrete.log",
+            "checked": true,
+            "claim": "proof",
+            "id": "dixmier-unitarizability-problem:all-discrete-and-lean-small-norm-witnesses",
+            "locator": "OAI.Dixmier.current_main_theorem and CurrentMainTheorem; paper Theorem 1.1.",
+            "quote": "(Amenable G ↔ Unitarizable.{u, max u v} G) ∧\n    ∀ (ε : ℝ), 0 < ε → ¬ Amenable G →",
+            "source": "https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/DixmierAllDiscrete.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "effective-mordell-conjecture": {
         "checked_results": [],
         "flaws": [],
@@ -3719,6 +3894,60 @@
         ],
         "incoming_implications": [],
         "obstructions": [],
+        "outgoing_implications": []
+      },
+      "efimov-problem-compact-hausdorff:jensen-diamond": {
+        "checked_results": [
+          {
+            "case": "efimov-problem-compact-hausdorff:jensen-diamond",
+            "check": "review: traced the conclusion to the absence of infinite-dimensional metrisable pointwise quotients in Theorem A. A nontrivial convergent sequence or a copy of beta N would give such a quotient. The inverse-limit construction uses Jensen's diamond on omega_1.",
+            "checked": true,
+            "claim": "construction",
+            "id": "efimov-problem-compact-hausdorff:jensen-diamond:kania-kakol-efimov-compactum",
+            "locator": "Theorem A and §7, v2 (2026-10-17)",
+            "quote": "In particular, $K$ is an Efimov space.",
+            "source": "https://arxiv.org/abs/2609.19351v2",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "efimov-problem-compact-hausdorff:one-double-fibre-measure-lifting": {
+        "checked_results": [
+          {
+            "case": "efimov-problem-compact-hausdorff:one-double-fibre-measure-lifting",
+            "check": "review: for the proposition's disjoint supports converging to the same Bernoulli law, the exceptional fibre lies over a null singleton. Every lift of each sequence has the same weak-star limit by uniqueness of the probability lift, so their normalized differences still form a weak-star null sequence of norm one. Hence a single double fibre cannot destroy this witness in the successor step.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "efimov-problem-compact-hausdorff:one-double-fibre-measure-lifting:weak-star-null-lifts-obstruction",
+            "locator": "Proposition 9.1 and its proof",
+            "quote": "In particular, $Y$ admits a finitely supported Josefson–Nissenzweig sequence.",
+            "source": "https://arxiv.org/abs/2609.19351v2",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "efimov-problem-compact-hausdorff:one-double-fibre-measure-lifting",
+            "check": "review: for the proposition's disjoint supports converging to the same Bernoulli law, the exceptional fibre lies over a null singleton. Every lift of each sequence has the same weak-star limit by uniqueness of the probability lift, so their normalized differences still form a weak-star null sequence of norm one. Hence a single double fibre cannot destroy this witness in the successor step.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "efimov-problem-compact-hausdorff:one-double-fibre-measure-lifting:weak-star-null-lifts-obstruction",
+            "locator": "Proposition 9.1 and its proof",
+            "quote": "In particular, $Y$ admits a finitely supported Josefson–Nissenzweig sequence.",
+            "source": "https://arxiv.org/abs/2609.19351v2",
+            "type": "result"
+          }
+        ],
         "outgoing_implications": []
       },
       "el-bassiouny-jones-bivariate-f-modes": {
@@ -4488,6 +4717,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "fourier-restriction-conjecture:biradial-spherical-data": {
+        "checked_results": [
+          {
+            "case": "fourier-restriction-conjecture:biradial-spherical-data",
+            "check": "review: in dimensions d >= 4 with 2 <= k <= d-2, put m = min(k,d-k) and x = 1/p, y = 1/q for dual extension exponents. The sharp range is y < (m-1)/(2m) and x+y <= 1, or equality in the first constraint with x+y < 1, or (m-1)/(2m) < y < (d-1)/(2d) and (d-m)x+(d+m)y <= d-1. The new boundary segment follows from Theorem 2.1 via the weighted two-variable Bessel decomposition and interpolation. The statement assumes invariance under O(d-k) x O(k).",
+            "checked": true,
+            "claim": "proof",
+            "id": "fourier-restriction-conjecture:biradial-spherical-data:sharp-strong-type-range",
+            "locator": "Kinoshita–Lee–Oliveira e Silva–Shiraki (2026-10-20), Theorem 1.1 and Theorem 2.1.",
+            "quote": "We determine the exact strong-type Fourier restriction range for the unit sphere",
+            "source": "https://arxiv.org/abs/2610.27967v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "fourier-restriction-conjecture:sphere-in-r4": {
         "checked_results": [],
         "flaws": [],
@@ -4496,6 +4747,64 @@
         "obstructions": [],
         "outgoing_implications": [
           "kakeya-conjecture-r4:minkowski-dimension-in-r4:implied-by-spherical-restriction"
+        ]
+      },
+      "free-group-factor-isomorphism": {
+        "checked_results": [
+          {
+            "case": "free-group-factor-isomorphism",
+            "check": "review: the integer and infinite branches are group von Neumann algebras with canonical trace, and the continuous branch uses a stabilized rank-two corner of trace (r-1)^(-1/2). NormalTracialEquiv is a trace-preserving star algebra isomorphism with both directions ultraweakly continuous. The pinned challenge and configuration Git blob IDs match the accepted 2026-10-26 Comparator run: https://github.com/mathcommunity/oai-math-revised/blob/e257182a114c268898c89d221ec491cb2d9cd7fa/checks/comparator-2026-10-26/logs/InterpolatedFactors.log",
+            "checked": true,
+            "claim": "proof",
+            "id": "free-group-factor-isomorphism:all-interpolated-isomorphic",
+            "locator": "OAI.FreeGroupFactorMain.Interpolation.allInterpolatedIsomorphic; Model.Algebra, trace, and topology.",
+            "quote": "theorem allInterpolatedIsomorphic (r s : ℝ≥0∞) (hr : 1<r) (hs : 1<s) :\n    Nonempty (NormalTracialEquiv (interpolatedTrace r) (interpolatedTrace s)",
+            "source": "https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/InterpolatedFactors.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "free-group-factor-isomorphism:integer-and-infinite-rank": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "free-group-factor-isomorphism:integer-and-infinite-rank:pass-to-tracial-von-neumann-closures"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "free-group-factor-isomorphism:semicircular-cstar-algebras": {
+        "checked_results": [
+          {
+            "case": "free-group-factor-isomorphism:semicircular-cstar-algebras",
+            "check": "review: Theorem 5.2 absorbs a finite or countable free semicircular family into a reduced free product of two tracial algebras with Haar unitaries, by a trace-preserving surjective isomorphism. Apply it to the algebras of the first two semicircular variables. The paper has a self-contained proof based on the same strategy as OpenAI's work.",
+            "checked": true,
+            "claim": "proof",
+            "id": "free-group-factor-isomorphism:semicircular-cstar-algebras:free-semicircular-rank-invariance",
+            "locator": "Shlyakhtenko, introduction and Theorem 5.2 / Corollary 5.3.",
+            "quote": "$C^{*}(S_{1},\\dots,S_{n})\\cong C^{*}(S_{1},S_{2})$, for any $n\\in\\{2,3,\\dots,+\\infty\\}$",
+            "source": "https://arxiv.org/abs/2610.19590v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "free-group-factor-isomorphism:integer-and-infinite-rank:pass-to-tracial-von-neumann-closures"
         ]
       },
       "freyd-generating-hypothesis:chromatic-ghost-ideal-nonnilpotence": {
@@ -5386,6 +5695,61 @@
         ],
         "incoming_implications": [],
         "obstructions": [],
+        "outgoing_implications": []
+      },
+      "hadwiger-covering-d4:four-dimensional-general-bodies": {
+        "checked_results": [
+          {
+            "case": "hadwiger-covering-d4:four-dimensional-general-bodies",
+            "check": "review: matched the compact, convex, nonempty-interior hypotheses and the common strictly contracting positive ratio to the archived four-dimensional theorem. Section 4 reports an author-side Lean kernel replay. The conjectured extremal number is 16.",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "hadwiger-covering-d4:four-dimensional-general-bodies:uyar-ninety-two-smaller-homothets",
+            "locator": "hadwiger_four_homothet_le_92 and hadwiger_four_illumination_le_92; Theorem 1.1(1) and §4 of doi:10.5281/zenodo.24852143 (2026-12-05)",
+            "quantity": "H_4",
+            "quote": "∃ lam : ℝ, 0 < lam ∧ lam < 1 ∧ ∃ v : Fin 92 → (Fin 4 → ℝ),\n      K ⊆ ⋃ i, (fun x => lam • x + v i) '' K",
+            "source": "https://github.com/aliuyar1234/verified-math-bounds/blob/85971c2db244a4109f904b40114bf547c58917c4/141-hadwiger-covering-4d/lean/Hadwiger.lean",
+            "type": "result",
+            "value": "92"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "hadwiger-covering-d4:one-direction-for-two-sharp-tips": {
+        "checked_results": [
+          {
+            "case": "hadwiger-covering-d4:one-direction-for-two-sharp-tips",
+            "check": "review: computed the ranges of x_i - x_j on the 36 listed rational vertices for all six pairs. The sharp tips realize opposite extrema, so their difference lies on the boundary of K-K. A common illuminating direction would move both tips into the interior at a common small positive distance and put their difference in the interior of K-K. The example obstructs sharing a direction between cap tips in this width frame.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "hadwiger-covering-d4:one-direction-for-two-sharp-tips:rational-width-witness",
+            "locator": "Ali Uyar, Remark 2.3 (2026-12-05)",
+            "quote": "no pair of the four tips shares an illuminating direction",
+            "source": "10.5281/zenodo.24852143",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "hadwiger-covering-d4:one-direction-for-two-sharp-tips",
+            "check": "review: computed the ranges of x_i - x_j on the 36 listed rational vertices for all six pairs. The sharp tips realize opposite extrema, so their difference lies on the boundary of K-K. A common illuminating direction would move both tips into the interior at a common small positive distance and put their difference in the interior of K-K. The example obstructs sharing a direction between cap tips in this width frame.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "hadwiger-covering-d4:one-direction-for-two-sharp-tips:rational-width-witness",
+            "locator": "Ali Uyar, Remark 2.3 (2026-12-05)",
+            "quote": "no pair of the four tips shares an illuminating direction",
+            "source": "10.5281/zenodo.24852143",
+            "type": "result"
+          }
+        ],
         "outgoing_implications": []
       },
       "halls-conjecture": {
@@ -6409,6 +6773,29 @@
           "jacobian-conjecture:dimension=2:from-matrix-dixmier-and-planar-lifting"
         ]
       },
+      "jacobian-conjecture:plane-characteristic-zero": {
+        "checked_results": [
+          {
+            "case": "jacobian-conjecture:plane-characteristic-zero",
+            "check": "review: Theorem 2.1 uses total degrees of the two components. In characteristic zero, every planar counterexample of maximum degree below 125 has degree pair (72,108) or its transpose. Section 5 distinguishes the two support configurations at that pair.",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "jacobian-conjecture:plane-characteristic-zero:degree-at-least-108",
+            "locator": "Guccione–Guccione–Horruitiner–Valqui, abstract and Theorem 2.1 (2022-04-29)",
+            "quantity": "maximum_component_degree_of_counterexample",
+            "quote": "except the pair $(72,108)$ (and the symmetric pair $(108,72)$)",
+            "source": "https://arxiv.org/abs/2204.14178v1",
+            "type": "result",
+            "value": 108
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "jensen-renyi-joint-convexity": {
         "checked_results": [
           {
@@ -6486,6 +6873,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "kalai-meagher-triangulations:ear-intersecting": {
+        "checked_results": [
+          {
+            "case": "kalai-meagher-triangulations:ear-intersecting",
+            "check": "review: the statement file SHA-256 matches the registered challenge and both declarations are covered by Palomar run 47584889412. The bound and equality characterization apply to every ear-intersecting family on a polygon with at least four sides.",
+            "checked": true,
+            "claim": "proof",
+            "id": "kalai-meagher-triangulations:ear-intersecting:sharp-bound-and-full-star-uniqueness",
+            "locator": "earIntersecting_card_le and earIntersecting_card_eq_iff; Palomar PALOMAR-2026-12-06-000008 v1",
+            "quote": "fam.card = catalan (sides - 3) ↔\n      ∃ ear : Chord sides, IsEar ear ∧ IsEarStar ear fam",
+            "source": "https://github.com/truth-mines/ear-intersecting-triangulations/blob/5bae80a8218b2efc8a67aebf4c325e53d099900e/Challenge.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "kaplansky-sixth-conjecture-fusion-categories:frobenius-denominators-of-cubic-fusion-rings": {
         "checked_results": [
           {
@@ -6497,6 +6906,77 @@
             "locator": "README.md, Theorem 1 (trace-dual local derivative sandwich e_p(f'(alpha)/alpha) <= e_p(chi(Delta)/alpha) <= e_p(f'(alpha)/alpha)+v_p(exp(R/Z[x]))), Theorem 2 (exact least O_K and based-order R Frobenius denominators in every cubic-field K(k,l,m,n)), Theorem 3 (uniqueness of K(1,1,1,0) up to swap under d-number + virtual-object quotients or squarefree kl O_K integrality), Theorem 4 (quartic exchange family with O_K-integral Frobenius quotients and q_R(y)->infinity), and Theorem 5 (rank-six sharpness attaining every odd denominator L)",
             "quote": "**Theorem 3.** Up to interchanging $x$ and $y$, the only cubic field ring in this presentation with $\\Delta$ a $d$-number and $\\Delta/x,\\Delta/y\\in R$ is $K(1,1,1,0)$. If $k\\ell$ is squarefree, the same classification holds with $\\mathcal O_K$ in place of $R$.",
             "source": "https://github.com/tomato414941/truth-mines/blob/369cb2a7140f3a70ee9dfa7196d7e29666fde130/experiments/frobenius-denominators-of-cubic-fusion-rings/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "kaplansky-zero-divisor-idempotent-char0:char-zero-idempotent": {
+        "checked_results": [
+          {
+            "case": "kaplansky-zero-divisor-idempotent-char0:char-zero-idempotent",
+            "check": "review: matched the public challenge byte for byte with the accepted 2026-10-26 Comparator run: https://github.com/mathcommunity/oai-math-revised/blob/e257182a114c268898c89d221ec491cb2d9cd7fa/checks/comparator-2026-10-26/logs/BassTorsionFree.log",
+            "checked": true,
+            "claim": "proof",
+            "id": "kaplansky-zero-divisor-idempotent-char0:char-zero-idempotent:verified",
+            "locator": "OpenAI Family 207, OAI.TorsionFreeBass.torsion_free_corollary, second conjunct.",
+            "quote": "(∀ (R : Type*) [CommRing R] [IsDomain R] [CharZero R]\n      (e : MonoidAlgebra R G), e ^ 2 = e → e = 0 ∨ e = 1)",
+            "source": "https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/BassTorsionFree.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "implication",
+          "proof"
+        ],
+        "incoming_implications": [
+          "kaplansky-zero-divisor-idempotent-char0:char-zero-idempotent:from-complex-bass-trace"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "kaplansky-zero-divisor-idempotent-char0:complex-bass-trace": {
+        "checked_results": [
+          {
+            "case": "kaplansky-zero-divisor-idempotent-char0:complex-bass-trace",
+            "check": "review: matched the public challenge byte for byte with the accepted 2026-10-26 Comparator run: https://github.com/mathcommunity/oai-math-revised/blob/e257182a114c268898c89d221ec491cb2d9cd7fa/checks/comparator-2026-10-26/logs/BassTrace.log",
+            "checked": true,
+            "claim": "proof",
+            "id": "kaplansky-zero-divisor-idempotent-char0:complex-bass-trace:verified",
+            "locator": "OpenAI Family 207, OAI.BassTrace.RightProjective.bassTraceModules_vanishing_and_support.",
+            "quote": "(∀ g : G, ¬IsOfFinOrder g → HattoriStallings x (ConjClasses.mk g) = 0) ∧\n      ↑(HattoriStallings x).support ⊆",
+            "source": "https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/BassTrace.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "kaplansky-zero-divisor-idempotent-char0:char-zero-idempotent:from-complex-bass-trace"
+        ]
+      },
+      "kashaev-murakami-volume-conjecture:cables-of-figure-eight-sums": {
+        "checked_results": [
+          {
+            "case": "kashaev-murakami-volume-conjecture:cables-of-figure-eight-sums",
+            "check": "review: for coprime cabling parameters p,w with w >= 2 and d >= 2 figure-eight summands, the exact distinct limits obstruct the full-sequence volume formula for these satellites. Local replay checked the signed derivatives and phase nonvanishing controls including an independent trace calculation. The analytic limit uses the Gaussian saddle estimate in the proof.",
+            "checked": true,
+            "claim": "proof",
+            "id": "kashaev-murakami-volume-conjecture:cables-of-figure-eight-sums:distinct-coprime-and-noncoprime-limits",
+            "locator": "Opening Theorem, Eq. (6) and the phase nonvanishing argument; compare Hang arXiv:2611.09063v1, Theorem 1",
+            "quote": "along the colors with \\(\\gcd(N,w)=1\\) and with \\(\\gcd(N,w)>1\\) are \\(dV\\) and \\(V\\), respectively.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/a03874d0ef827edb7242db6dece8735ca21edb64/experiments/colored-jones-cable-growth-rates/README.md",
             "type": "result"
           }
         ],
@@ -6526,6 +7006,107 @@
         "grounded": [
           "proof"
         ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "kissing-numbers:dimension-5": {
+        "checked_results": [
+          {
+            "case": "kissing-numbers:dimension-5",
+            "check": "review: matched the exact certificate bound and the published Lean theorem statement. The author reports replay with the original certificate verification program; the Lean implementations assume the positivity of the specified zonal kernels.",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "kissing-numbers:dimension-5:tomar-rational-lasserre-upper-43",
+            "locator": "Tomar (v3, 2026-11-12), abstract, exact second-level Lasserre certificate and Lean Cos13.A5half_le_43_v2.",
+            "quantity": "tau_5",
+            "quote": "We prove τ5 ≤ 43, τ6 ≤ 76 and τ7 ≤ 132.",
+            "source": "https://doi.org/10.5281/zenodo.24093811",
+            "type": "result",
+            "value": "43"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "kissing-numbers:dimension-5-at-least-six-exact-antipodal-pairs": {
+        "checked_results": [
+          {
+            "case": "kissing-numbers:dimension-5-at-least-six-exact-antipodal-pairs",
+            "check": "review: matched the deposited Lean theorem PC.paircap5R and its axiom log. The theorem takes a negation-closed subset of at least 12 points and concludes a 42-point bound. The published build log lists only propext, Classical.choice and Quot.sound.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "kissing-numbers:dimension-5-at-least-six-exact-antipodal-pairs:maximum-42",
+            "locator": "Uchral Nyam-Osor, Zenodo v13 dated 2026-11-20, author description and supplement theorem PC.paircap5R.",
+            "quote": "Every kissing configuration in R^5 with at least 6 antipodal pairs has at most 42 points",
+            "source": "https://doi.org/10.5281/zenodo.24383942",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "kissing-numbers:dimension-5-at-least-six-exact-antipodal-pairs",
+            "check": "review: matched the deposited Lean theorem PC.paircap5R and its axiom log. The theorem takes a negation-closed subset of at least 12 points and concludes a 42-point bound. The published build log lists only propext, Classical.choice and Quot.sound.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "kissing-numbers:dimension-5-at-least-six-exact-antipodal-pairs:maximum-42",
+            "locator": "Uchral Nyam-Osor, Zenodo v13 dated 2026-11-20, author description and supplement theorem PC.paircap5R.",
+            "quote": "Every kissing configuration in R^5 with at least 6 antipodal pairs has at most 42 points",
+            "source": "https://doi.org/10.5281/zenodo.24383942",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "kissing-numbers:dimension-6": {
+        "checked_results": [
+          {
+            "case": "kissing-numbers:dimension-6",
+            "check": "review: matched the exact certificate bound and the published Lean theorem statement. The author reports replay with the original certificate verification program; the Lean implementations assume the positivity of the specified zonal kernels.",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "kissing-numbers:dimension-6:tomar-rational-lasserre-upper-76",
+            "locator": "Tomar (v3, 2026-11-12), abstract, exact second-level Lasserre certificate and Lean Cos13.A6half_le_76_v2.",
+            "quantity": "tau_6",
+            "quote": "We prove τ5 ≤ 43, τ6 ≤ 76 and τ7 ≤ 132.",
+            "source": "https://doi.org/10.5281/zenodo.24093811",
+            "type": "result",
+            "value": "76"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "kissing-numbers:dimension-7": {
+        "checked_results": [
+          {
+            "case": "kissing-numbers:dimension-7",
+            "check": "review: matched the exact certificate bound and the published Lean theorem statement. The author reports replay with the original certificate verification program; the Lean implementations assume the positivity of the specified zonal kernels.",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "kissing-numbers:dimension-7:tomar-rational-lasserre-upper-132",
+            "locator": "Tomar (v3, 2026-11-12), abstract, exact second-level Lasserre certificate and Lean Cos13.A7half_le_132_v2.",
+            "quantity": "tau_7",
+            "quote": "We prove τ5 ≤ 43, τ6 ≤ 76 and τ7 ≤ 132.",
+            "source": "https://doi.org/10.5281/zenodo.24093811",
+            "type": "result",
+            "value": "132"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
@@ -6773,6 +7354,26 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "krzyz-conjecture:conditional-two-interval-inequalities": {
+        "checked_results": [
+          {
+            "case": "krzyz-conjecture:conditional-two-interval-inequalities",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "krzyz-conjecture:conditional-two-interval-inequalities:chan-restricted-supplement",
+            "locator": "Ian Chan, Zenodo record 24894183 description (2026-12-06). The attached Lean and Python files are access-restricted; only the reported conditional theorem and the two inequalities assumed by the Lean theorem are described publicly.",
+            "quote": "The Lean theorem derives Krzyż’s conjecture conditional on the two inequalities checked in Python.",
+            "source": "https://doi.org/10.5281/zenodo.24894183",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "krzyz-conjecture:uniform-bound-all-indices": {
         "checked_results": [
           {
@@ -6807,6 +7408,28 @@
             "locator": "README.md, Principal-prime distribution Eq. (2) (exponents d_chi = min(s_chi+1, b_chi) vs s_chi unrestricted), Maximal unramified subfield Eq. (3) U_m(B)=K((D_m(B) cap V)^{1/p}) and character-index inversion Eq. (4) s_chi = min(b_chi, tau_chi - 1), Ordinary-unit kernel Eq. (5) p^{m-1}E_loc, Sharp nilpotent-splitting bound p^a A (over K vs full A over k), and p=37 explicit principal witness q=1,385,429 and indistinguishable-law pair (u, eta^37)",
             "quote": "**Principal-prime distribution.** Condition on $P\\cap K$ being principal. Then $x(P)$ is uniform on the product",
             "source": "https://github.com/tomato414941/truth-mines/blob/47b7c5ca2d752203dcbb1795967fc1cbf2c4eece/experiments/hilbert-split-circular-unit-symbols/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "kummer-vandiver-conjecture:odd-primes-below-2-to-31": {
+        "checked_results": [
+          {
+            "case": "kummer-vandiver-conjecture:odd-primes-below-2-to-31",
+            "check": "review: §1 specifies all 105,097,564 odd primes below 2^31. The computation and coverage are reported by the authors.",
+            "checked": true,
+            "claim": "proof",
+            "id": "kummer-vandiver-conjecture:odd-primes-below-2-to-31:hart-harvey-ong-exhaustive-verification",
+            "locator": "Hart–Harvey–Ong, abstract and §1, item (2) (2016-05-09)",
+            "quote": "We verify the Kummer-Vandiver conjecture for each of these primes",
+            "source": "https://arxiv.org/abs/1605.02398v1",
             "type": "result"
           }
         ],
@@ -6868,6 +7491,61 @@
             "locator": "Proposition 7.1 and Lemma 5.7",
             "quote": "A surviving scalar pair in dimension seven",
             "source": "https://doi.org/10.5281/zenodo.22984024",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "lebesgue-universal-covering:allowing-reflections": {
+        "checked_results": [
+          {
+            "case": "lebesgue-universal-covering:allowing-reflections",
+            "check": "certificate:137-lebesgue-universal-cover/r3_cert.py@85971c2db244a4109f904b40114bf547c58917c4#e1715c502ce13c1eb81ca8c4fd43989efafd12f73d17f88729ce77b085b89ad3",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "lebesgue-universal-covering:allowing-reflections:uyar-two-stage-cut",
+            "locator": "Certified results, first item; Theorem 1.1 and §6 of doi:10.5281/zenodo.24852139 (2026-12-05). Local replay checked both universality trees, including 49,891 nodes in the second tree, and the strict area enclosure.",
+            "quantity": "universal_cover_area",
+            "quote": "Area < 0.844087886357655",
+            "source": "https://github.com/aliuyar1234/verified-math-bounds/blob/85971c2db244a4109f904b40114bf547c58917c4/137-lebesgue-universal-cover/README.md",
+            "type": "result",
+            "value": "168817577271531/200000000000000"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "lebesgue-universal-covering:symmetric-straight-chord": {
+        "checked_results": [
+          {
+            "case": "lebesgue-universal-covering:symmetric-straight-chord",
+            "check": "certificate:137-lebesgue-universal-cover/r3_cert.py@85971c2db244a4109f904b40114bf547c58917c4#e1715c502ce13c1eb81ca8c4fd43989efafd12f73d17f88729ce77b085b89ad3",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "lebesgue-universal-covering:symmetric-straight-chord:reuleaux-pentagon-obstruction",
+            "locator": "Ali Uyar, Theorem 5.1 and §6 (2026-12-05). At slant 1.57 degrees with t = 427/1000, a unit-width Reuleaux pentagon obstructs this single symmetric chord cut, with all rotations and reflections covered. Local replay reproduced all 189 exclusion cells. The shallower t = 0.3643 chord contains the certified cover.",
+            "quote": "cover; consequently the deeper straight chords at 0.43 and 0.44 also fail.",
+            "source": "10.5281/zenodo.24852139",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "lebesgue-universal-covering:symmetric-straight-chord",
+            "check": "certificate:137-lebesgue-universal-cover/r3_cert.py@85971c2db244a4109f904b40114bf547c58917c4#e1715c502ce13c1eb81ca8c4fd43989efafd12f73d17f88729ce77b085b89ad3",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "lebesgue-universal-covering:symmetric-straight-chord:reuleaux-pentagon-obstruction",
+            "locator": "Ali Uyar, Theorem 5.1 and §6 (2026-12-05). At slant 1.57 degrees with t = 427/1000, a unit-width Reuleaux pentagon obstructs this single symmetric chord cut, with all rotations and reflections covered. Local replay reproduced all 189 exclusion cells. The shallower t = 0.3643 chord contains the certified cover.",
+            "quote": "cover; consequently the deeper straight chords at 0.43 and 0.44 also fail.",
+            "source": "10.5281/zenodo.24852139",
             "type": "result"
           }
         ],
@@ -8024,6 +8702,42 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "orthoplex-soft-packing": {
+        "checked_results": [
+          {
+            "case": "orthoplex-soft-packing",
+            "check": "review: matched the archived Lean statement and the range and ordered-pair convention in Defs.lean to the pinned GitHub source. The public comparator and challenge-provenance step succeeded on that SHA in Palomar mechanical preflight run 46562201814. The formal limit includes rank-deficient configurations. The error-probability transfer is Zlatanov's paper Theorem 2.",
+            "checked": true,
+            "claim": "proof",
+            "id": "orthoplex-soft-packing:full-orthoplex-range-sharp-limit",
+            "locator": "orthoplex_soft_packing_limit and zlatanov_conjecture_1; v1.0.0 archive doi:10.5281/zenodo.24704708 (2026-12-01)",
+            "quote": "theorem orthoplex_soft_packing_limit (n k : ℕ) (hk2 : 2 ≤ k) (hkn : k ≤ n) :\n    Filter.Tendsto (fun t => minSoftPackingEnergy (n + k) n t) Filter.atTop\n      (nhds (4 * (k : ℝ) * ((k : ℝ) - 1))) := by",
+            "source": "https://github.com/truth-mines/zlatanov-spherical-soft-packing/blob/636cb8199b9cc5d589bd40755aee5e563dd2efc6/SphericalSoftPacking/Main.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "orthoplex-soft-packing:awgn-high-snr-leading-coefficient:transfer-from-ordered-gaussian-energy"
+        ]
+      },
+      "orthoplex-soft-packing:awgn-high-snr-leading-coefficient": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "orthoplex-soft-packing:awgn-high-snr-leading-coefficient:transfer-from-ordered-gaussian-energy"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "orthoplex-soft-packing:k-equals-n-minus-one": {
         "checked_results": [
           {
@@ -8705,6 +9419,26 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "resolution-of-singularities-positive-char:ias-lean-perfect-field-intrinsic-resolution": {
+        "checked_results": [
+          {
+            "case": "resolution-of-singularities-positive-char:ias-lean-perfect-field-intrinsic-resolution",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "resolution-of-singularities-positive-char:ias-lean-perfect-field-intrinsic-resolution:reported-build",
+            "locator": "Desingularization.ResolutionOverPerfectField; supplied theorem Desingularization.resolutionOverPerfectField in Desingularization/SemistableReduction/LocalRefinement/ResolutionOverPerfectFields.lean; Bhatt and Kollár report compiling the archive in their 2026-12-06 IAS release. The end-to-end Formal Conjectures comparison was pending (Comparator/README.md at this revision).",
+            "quote": "IsIntegral W ∧ (∀ w : W, IsRegularLocalRing (W.presheaf.stalk w)) ∧ IsProper π ∧\n      (U : Set X).Nonempty ∧ IsIso (π ∣_ U) ∧ ∀ x : X, x ∈ U ↔ IsRegularLocalRing (X.presheaf.stalk x)",
+            "source": "https://github.com/CBirkbeck/resolutionOfSingularities/blob/6658b17c23c2751d3e9affd7ec9cafe98db6a798/Desingularization/ResolutionOverPerfectFields.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "resolution-of-singularities-positive-char:persistent-nonhyperplanar-equimultiple-curves": {
         "checked_results": [
           {
@@ -8747,6 +9481,32 @@
         ],
         "incoming_implications": [],
         "obstructions": [],
+        "outgoing_implications": [
+          "riemann-hypothesis-grh:cyclotomic-corrected-ideal-robin:from-all-dirichlet-characters"
+        ]
+      },
+      "riemann-hypothesis-grh:cyclotomic-corrected-ideal-robin": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "riemann-hypothesis-grh:cyclotomic-corrected-ideal-robin:from-all-dirichlet-characters"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "riemann-hypothesis-grh:lagarias-divisor-sum": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "riemann-hypothesis-grh:lagarias-divisor-sum:from-riemann-zeta"
+        ],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "riemann-hypothesis-grh:riemann-zeta": {
@@ -8768,6 +9528,21 @@
           "proof"
         ],
         "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "riemann-hypothesis-grh:lagarias-divisor-sum:from-riemann-zeta",
+          "riemann-hypothesis-grh:robin-divisor-sum:from-riemann-zeta"
+        ]
+      },
+      "riemann-hypothesis-grh:robin-divisor-sum": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "riemann-hypothesis-grh:robin-divisor-sum:from-riemann-zeta"
+        ],
         "obstructions": [],
         "outgoing_implications": []
       },
@@ -9090,6 +9865,16 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "schanuel-conjecture": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "schanuel-conjecture:shapiro-polynomial-coefficients:exact-common-zero-set"
+        ]
+      },
       "schanuel-conjecture:galois-descent-for-exponential-quotients": {
         "checked_results": [
           {
@@ -9112,6 +9897,16 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "schanuel-conjecture:shapiro-polynomial-coefficients": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [
+          "schanuel-conjecture:shapiro-polynomial-coefficients:exact-common-zero-set"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "selberg-quarter-eigenvalue-conjecture:selberg-eigenvalue-atkin-lehner-sieve": {
         "checked_results": [
           {
@@ -9130,6 +9925,29 @@
         "grounded": [
           "proof"
         ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "self-avoiding-walk-connective-constant:square-lattice": {
+        "checked_results": [
+          {
+            "case": "self-avoiding-walk-connective-constant:square-lattice",
+            "check": "review: matched the exact ratio to the archived theorem and verified its improvement over Couronné's upper bound by rational arithmetic. The paper applies Hammersley–Welsh to count square-lattice bridges and bounds their growth using a positive order-30 automaton certificate. The 24,887,440,008-state replay and the Lean proofs, including a kernel-only proof, are author-reported.",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "self-avoiding-walk-connective-constant:square-lattice:tomar-order-30-bridge-upper",
+            "locator": "README opening theorem (repository v8); Theorem 1.1 and §§7–8 of doi:10.5281/zenodo.24644908 (Zenodo v9, 2026-11-28)",
+            "quantity": "mu(Z^2)",
+            "quote": "mu <= 105432502045487/39656386815908 = 2.65865124160008384... < 2.6586513.",
+            "source": "https://github.com/tejasvi/connective-constant-bound/blob/9a451bfefdf405ff3dcaefdfbd98262ce3ae540e/README.md",
+            "type": "result",
+            "value": "105432502045487/39656386815908"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
@@ -9416,14 +10234,41 @@
         "outgoing_implications": []
       },
       "sogge-local-smoothing-conjecture:euclidean-half-wave-n-ge-2-with-arbitrarily-small-loss": {
-        "checked_results": [],
+        "checked_results": [
+          {
+            "case": "sogge-local-smoothing-conjecture:euclidean-half-wave-n-ge-2-with-arbitrarily-small-loss",
+            "check": "review: matched the stated Euclidean half-wave theorem for n >= 2, 2 <= p < infinity with Sobolev exponent max(0, (n-1)/2 - n/p) + epsilon for every epsilon > 0, and exponent 0 at p = 2. Section 3.6 explains interpolation and annular summation, starting from the critical Euclidean annular estimate. This is exposition of OpenAI's argument, with the full peer-review boundary retained.",
+            "checked": true,
+            "claim": "proof",
+            "id": "sogge-local-smoothing-conjecture:euclidean-half-wave-n-ge-2-with-arbitrarily-small-loss:wang-exposition",
+            "locator": "Xiangyu Wang, abstract, Theorems 1.1–1.2 and §3.6 (v2, 2026-11-24)",
+            "quote": "This note presents OpenAI's proof of the local smoothing conjecture.",
+            "source": "https://arxiv.org/abs/2611.30274v2",
+            "type": "result"
+          }
+        ],
         "flaws": [],
-        "grounded": [],
+        "grounded": [
+          "proof"
+        ],
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": [
-          "bochner-riesz-conjecture:uniform-in-radius-full-strict-range:implied-by-euclidean-local-smoothing"
+          "bochner-riesz-conjecture:uniform-in-radius-full-strict-range:implied-by-euclidean-local-smoothing",
+          "sogge-local-smoothing-conjecture:hyperbolic-shifted-wave-critical-exponent:from-euclidean"
         ]
+      },
+      "sogge-local-smoothing-conjecture:hyperbolic-shifted-wave-critical-exponent": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "sogge-local-smoothing-conjecture:hyperbolic-shifted-wave-critical-exponent:from-euclidean"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
       },
       "soliton-resolution-nlw:fixed-profile-energy-critical-d5": {
         "checked_results": [
@@ -9818,6 +10663,40 @@
           "symplectic-packing-higher-dimensions:four-ball-times-positive-genus-surface:theorem-b-stabilizes-the-obstruction"
         ]
       },
+      "syz-conjecture:hyperkahler-nef-isotropic": {
+        "checked_results": [
+          {
+            "case": "syz-conjecture:hyperkahler-nef-isotropic",
+            "check": "review: on a compact irreducible hyperkähler manifold a nontrivial nef line bundle L of Beauville–Bogomolov–Fujiki square zero has a power pulled back from an ample line bundle under a holomorphic Lagrangian fibration. The argument selects a special Lagrangian vanishing torus that becomes holomorphic under hyperkähler rotation and transports semiampleness in the deformation. Corollary 1.4 gives a global real analytic special Lagrangian fibration for polarized maximal hyperkähler degenerations with b_2 >= 5 and sufficiently small nonzero parameter.",
+            "checked": true,
+            "claim": "proof",
+            "id": "syz-conjecture:hyperkahler-nef-isotropic:engel-mauri-semiampleness-and-fibration",
+            "locator": "Engel–Mauri, version 2 (2026-12-02), Theorems 1.1–1.2 and Corollary 1.4.",
+            "quote": "We prove the hyperkähler SYZ conjecture: the sections of some power of a non-trivial nef isotropic line bundle define a Lagrangian fibration.",
+            "source": "https://arxiv.org/abs/2610.12277v2",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "syz-conjecture:metric-maximal-degeneration": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "syz-conjecture:metric-maximal-degeneration:valuative-bases-imply-metric-syz"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "syz-conjecture:syz-period-lattice-rigidity": {
         "checked_results": [
           {
@@ -9839,6 +10718,30 @@
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
+      },
+      "syz-conjecture:valuative-independent-bases": {
+        "checked_results": [
+          {
+            "case": "syz-conjecture:valuative-independent-bases",
+            "check": "review: the hypothesis is a projective log canonical Calabi–Yau pair over k((t)) and a metrized ample line bundle. The valuation of a linear combination of basis sections equals the minimum of the individual term valuations for every valuation on the essential skeleton. Sufficient divisibility permits one fixed tensor power and all its positive powers for Li's application.",
+            "checked": true,
+            "claim": "proof",
+            "id": "syz-conjecture:valuative-independent-bases:blum-liu-divisible-powers",
+            "locator": "Blum–Liu, version 2 (2026-11-25), Theorem 1.3 and Section 1.3.",
+            "quote": "for every sufficiently divisible positive integer $m$, there exists a $K$-vector space basis",
+            "source": "https://arxiv.org/abs/2604.27890v2",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "syz-conjecture:metric-maximal-degeneration:valuative-bases-imply-metric-syz"
+        ]
       },
       "szpiro-conjecture": {
         "checked_results": [],
@@ -10618,6 +11521,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "whitehead-asphericity-conjecture:ivanov-wall-d2-torsion-covers": {
+        "checked_results": [
+          {
+            "case": "whitehead-asphericity-conjecture:ivanov-wall-d2-torsion-covers",
+            "check": "review: matched the example to Ivanov's torsion-cover question and the sufficient criterion of trivial Bass–Serre edge stabilizers. The relative plus-construction argument supplies the finite 2-complex. Local replay checked the 16-sheet action, eight edge orbits, the integral boundary for h^6, and three negative controls. The cover group C_3 * F_8 contains torsion.",
+            "checked": true,
+            "claim": "construction",
+            "id": "whitehead-asphericity-conjecture:ivanov-wall-d2-torsion-covers:sixteen-sheeted-finite-two-complex-model",
+            "locator": "Opening statement, criterion from edge stabilizers, and examples; Ivanov arXiv:2612.00660v1, §7(5)",
+            "quote": "connected 16-sheeted cover homotopy equivalent to a finite 2-complex.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/47b06b553e5a6ea06448d264746f2d82f9b512f2/experiments/ivanov-d2-torsion-covers/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "wieferich-and-non-wieferich-primes:non-wieferich-primes": {
         "checked_results": [],
         "flaws": [],
@@ -10625,6 +11550,28 @@
         "incoming_implications": [
           "wieferich-and-non-wieferich-primes:non-wieferich-primes:implied-by-abc"
         ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "wilf-numerical-semigroup:at-most-twelve-left-elements": {
+        "checked_results": [
+          {
+            "case": "wilf-numerical-semigroup:at-most-twelve-left-elements",
+            "check": "review: verified that the count is of elements strictly below the conductor, including zero if the conductor is positive. Their theorem proves W0 >= 0 and hence W = e|L| - c >= 0. The December 2026 claim for at most 15 has a Lean assembly conditional on the paper's main case analyses, as shown by the hypotheses of wilf_of_card_L_le_15 in Assembly.lean of doi:10.5281/zenodo.24885676.",
+            "checked": true,
+            "claim": "proof",
+            "id": "wilf-numerical-semigroup:at-most-twelve-left-elements:eliahou-marin-aragon",
+            "locator": "Eliahou–Marín-Aragón, abstract and Main Theorem, §4 (v1, 2020-06-02; Comm. Algebra 49, 2021)",
+            "quote": "thereby settling Wilf's conjecture in this case.",
+            "source": "https://arxiv.org/abs/2006.01480v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
       },
@@ -10692,6 +11639,38 @@
         ],
         "incoming_implications": [],
         "obstructions": [],
+        "outgoing_implications": []
+      },
+      "wilf-numerical-semigroup:w0-nonnegativity-at-thirteen-left-elements": {
+        "checked_results": [
+          {
+            "case": "wilf-numerical-semigroup:w0-nonnegativity-at-thirteen-left-elements",
+            "check": "review: enumerated the left elements and minimal generators of <14,22,23> union [56,infinity). With m = 14, c = 56, q = 4, three primitive left elements and ten decomposable elements in [56,70), the auxiliary W0 equals 39 - 40 = -1. The actual Wilf number is 7*13 - 56 = 35. This obstructs extending the W0 >= 0 argument to all semigroups with thirteen left elements.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "wilf-numerical-semigroup:w0-nonnegativity-at-thirteen-left-elements:genus-43-obstruction",
+            "locator": "Eliahou–Marín-Aragón, abstract and §2.2, first genus-43 example (2020-06-02)",
+            "quote": "cases are known where |L| = 13 and W 0 (S) = --1.",
+            "source": "https://arxiv.org/abs/2006.01480v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "wilf-numerical-semigroup:w0-nonnegativity-at-thirteen-left-elements",
+            "check": "review: enumerated the left elements and minimal generators of <14,22,23> union [56,infinity). With m = 14, c = 56, q = 4, three primitive left elements and ten decomposable elements in [56,70), the auxiliary W0 equals 39 - 40 = -1. The actual Wilf number is 7*13 - 56 = 35. This obstructs extending the W0 >= 0 argument to all semigroups with thirteen left elements.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "wilf-numerical-semigroup:w0-nonnegativity-at-thirteen-left-elements:genus-43-obstruction",
+            "locator": "Eliahou–Marín-Aragón, abstract and §2.2, first genus-43 example (2020-06-02)",
+            "quote": "cases are known where |L| = 13 and W 0 (S) = --1.",
+            "source": "https://arxiv.org/abs/2006.01480v1",
+            "type": "result"
+          }
+        ],
         "outgoing_implications": []
       },
       "witsenhausen-counterexample-stochastic-control": {
@@ -11832,10 +12811,154 @@
         "reviewed_by": "Cartographer primary-source review: the characteristic and fiber hypotheses give finite flat covers, whose Brauer classes have Azumaya representatives supplying the module-finite coefficients on each smooth stratum",
         "source": "https://github.com/tomato414941/truth-mines/blob/115ca51283a30a10d27457225c7ca6fea2b60241/experiments/integral-bass-finiteness-for-quadric-fibrations/README.md",
         "type": "implication"
+      },
+      {
+        "conclusion": "orthoplex-soft-packing:awgn-high-snr-leading-coefficient",
+        "id": "orthoplex-soft-packing:awgn-high-snr-leading-coefficient:transfer-from-ordered-gaussian-energy",
+        "locator": "Theorem 2, Eq. (35) and following paragraph; Eq. (27) and the orthoplex regime in §VII",
+        "premises": [
+          "orthoplex-soft-packing"
+        ],
+        "quote": "both $P_{\\mathrm{e}}^{\\ast}(M,n;\\gamma)/B_{\\gamma}^{\\ast}$ and $V_{\\gamma}(M,n)$ converge to $K^{\\ast}_{M,n}$",
+        "reviewed_by": "Truth Mines Cartographer (for M = n + k and 2 <= k <= n, orthoplex optimal correlation is zero and Eq. (27) matches the ordered Lean energy under t = n gamma / 4; Theorem 2 transfers its limit to the normalized ML error)",
+        "source": "https://arxiv.org/abs/2608.25805v1",
+        "type": "implication"
+      },
+      {
+        "conclusion": "free-group-factor-isomorphism:integer-and-infinite-rank",
+        "id": "free-group-factor-isomorphism:integer-and-infinite-rank:pass-to-tracial-von-neumann-closures",
+        "locator": "Shlyakhtenko, introduction, first item; Theorem 5.2 and Corollary 5.3.",
+        "premises": [
+          "free-group-factor-isomorphism:semicircular-cstar-algebras"
+        ],
+        "quote": "this implies $L(\\mathbb{F}_{n})\\cong L(\\mathbb{F}_{2})$.",
+        "reviewed_by": "Truth Mines Cartographer (a trace-preserving isomorphism induces a unitary of the tracial GNS Hilbert spaces, so the von Neumann closures are normally trace-preservingly isomorphic)",
+        "source": "https://arxiv.org/abs/2610.19590v1",
+        "type": "implication"
+      },
+      {
+        "conclusion": "syz-conjecture:metric-maximal-degeneration",
+        "id": "syz-conjecture:metric-maximal-degeneration:valuative-bases-imply-metric-syz",
+        "locator": "Li, 2026-05-01, Theorems 1.4 and 1.8 and the paragraph following Theorem 1.8.",
+        "premises": [
+          "syz-conjecture:valuative-independent-bases"
+        ],
+        "quote": "Together with Thm. 1.4 and the exciting upcoming work of Blum-Liu applied to $m_{0}L$ instead of $L$",
+        "reviewed_by": "Truth Mines Cartographer (Blum–Liu Theorem 1.3 supplies valuative independence at all positive powers after replacing the polarization by a sufficiently divisible tensor power. Li Theorem 1.8 gives weak comparison, and Theorem 1.4 yields the special Lagrangian torus fibration on a region asymptotically of full measure as the degeneration parameter tends to zero.)",
+        "source": "https://arxiv.org/abs/2605.00516v1",
+        "type": "implication"
+      },
+      {
+        "conclusion": "riemann-hypothesis-grh:robin-divisor-sum",
+        "id": "riemann-hypothesis-grh:robin-divisor-sum:from-riemann-zeta",
+        "locator": "Robin1984 Challenge.lean, robin_inequality_iff_riemannHypothesis; Sutherland's matched ArithChallenge and ArithSolution.",
+        "premises": [
+          "riemann-hypothesis-grh:riemann-zeta"
+        ],
+        "quote": "theorem robin_inequality_iff_riemannHypothesis :\n    (forall n : Nat, 5040 < n -> robinInequality n) <->",
+        "reviewed_by": "Truth Mines Cartographer (RH gives sigma(n) < exp(gamma) n log log n for every integer n > 5040. Compared the pinned equivalence and Sutherland's combined Lean solution and independent statement/axiom checks on 2026-11-24: https://math.mit.edu/~drew/grh/)",
+        "source": "https://github.com/kimihiro64/Robin1984/blob/5ce18bf3487c68d9353276ef5811057f60d17808/Challenge.lean",
+        "type": "implication"
+      },
+      {
+        "conclusion": "riemann-hypothesis-grh:lagarias-divisor-sum",
+        "id": "riemann-hypothesis-grh:lagarias-divisor-sum:from-riemann-zeta",
+        "locator": "Robin1984 Challenge.lean, riemann_hypothesis_iff_lagarias_elementary_criterion; Sutherland's matched ArithChallenge and ArithSolution.",
+        "premises": [
+          "riemann-hypothesis-grh:riemann-zeta"
+        ],
+        "quote": "theorem riemann_hypothesis_iff_lagarias_elementary_criterion :\n    RiemannHypothesis <-> LagariasElementaryCriterion",
+        "reviewed_by": "Truth Mines Cartographer (RH gives sigma(n) <= H_n + exp(H_n) log H_n for all integers n >= 1. Compared the pinned equivalence and Sutherland's combined Lean solution and independent statement/axiom checks on 2026-11-24: https://math.mit.edu/~drew/grh/)",
+        "source": "https://github.com/kimihiro64/Robin1984/blob/5ce18bf3487c68d9353276ef5811057f60d17808/Challenge.lean",
+        "type": "implication"
+      },
+      {
+        "conclusion": "riemann-hypothesis-grh:cyclotomic-corrected-ideal-robin",
+        "id": "riemann-hypothesis-grh:cyclotomic-corrected-ideal-robin:from-all-dirichlet-characters",
+        "locator": "Robin1984 Challenge.lean, dirichletGRH_iff_cyclotomicCorrectedIdealRobin; Sutherland's matched ArithChallenge and ArithSolution.",
+        "premises": [
+          "riemann-hypothesis-grh:all-dirichlet-characters"
+        ],
+        "quote": "(forall (modulus : Nat) [NeZero modulus],\n      CorrectedIdealRobin (CyclotomicField modulus Rat))",
+        "reviewed_by": "Truth Mines Cartographer (The all-character critical-strip statement gives the stated corrected ideal-norm divisor-sum inequality in every cyclotomic field above a field-dependent cutoff. Compared the pinned equivalence and Sutherland's combined Lean solution and independent statement/axiom checks on 2026-11-24: https://math.mit.edu/~drew/grh/)",
+        "source": "https://github.com/kimihiro64/Robin1984/blob/5ce18bf3487c68d9353276ef5811057f60d17808/Challenge.lean",
+        "type": "implication"
+      },
+      {
+        "conclusion": "schanuel-conjecture:shapiro-polynomial-coefficients",
+        "id": "schanuel-conjecture:shapiro-polynomial-coefficients:exact-common-zero-set",
+        "locator": "D'Aquino–Eterović, 2026-11-08, abstract and Theorem 1.4, specialized from Theorem 6.7.",
+        "premises": [
+          "schanuel-conjecture"
+        ],
+        "quote": "Schanuel's conjecture implies that there is an exponential polynomial $h$ vanishing precisely at all the common zeros of $f$ and $g$.",
+        "reviewed_by": "Truth Mines Cartographer (over C with its usual exponential, the two nonzero exponential polynomials may have arbitrary complex polynomial coefficients. If they have infinitely many common zeros, Schanuel implies a third exponential polynomial of that class with exactly the common zero set. The theorem concerns the zero set, and does not require equality of zero multiplicities.)",
+        "source": "https://arxiv.org/abs/2611.11404v1",
+        "type": "implication"
+      },
+      {
+        "conclusion": "deligne-drinfeld-grothendieck-teichmuller:rational-freeness",
+        "id": "deligne-drinfeld-grothendieck-teichmuller:rational-freeness:from-characteristic-two-freeness",
+        "locator": "Equation (7), Theorems 1.1 and 1.3, Section 1.1 and Section 4.4.",
+        "premises": [
+          "deligne-drinfeld-grothendieck-teichmuller:characteristic-two-freeness"
+        ],
+        "quote": "We provide a simplified and more human-friendly version of the proof of the Deligne--Drinfeld conjecture recently given by OpenAI.",
+        "reviewed_by": "Truth Mines Cartographer (rank of the integer coefficient matrix cannot rise mod 2, so the rational dimension is bounded by the characteristic-two dimension. The latter equals the free Lie dimension in each weight. Brown's injectivity for a choice of rational generators gives equality and surjectivity; Section 4.4 also supplies an independent rational injectivity argument.)",
+        "source": "https://arxiv.org/abs/2610.15592v4",
+        "type": "implication"
+      },
+      {
+        "conclusion": "deligne-drinfeld-grothendieck-teichmuller:odd-graph-cohomology-degree-equals-loop-order",
+        "id": "deligne-drinfeld-grothendieck-teichmuller:odd-graph-cohomology-degree-equals-loop-order:from-odd-graded-lie-algebra",
+        "locator": "Theorem 1.4, Section 3.3, and Remark 3.5.",
+        "premises": [
+          "deligne-drinfeld-grothendieck-teichmuller:odd-graded-lie-algebra"
+        ],
+        "quote": "the odd Grothendieck--Teichmüller Lie algebra is isomorphic to a free graded Lie algebra in one odd generator of weight 3.",
+        "reviewed_by": "Truth Mines Cartographer (the comparison map in Theorem 1.4 is an isomorphism in degree k and loop order k. With the dimensions from Theorem 1.3 this yields one-dimensional cohomology there for k = 3 and k = 6 and zero in every other such degree.)",
+        "source": "https://arxiv.org/abs/2610.41766v1",
+        "type": "implication"
+      },
+      {
+        "conclusion": "kaplansky-zero-divisor-idempotent-char0:char-zero-idempotent",
+        "id": "kaplansky-zero-divisor-idempotent-char0:char-zero-idempotent:from-complex-bass-trace",
+        "locator": "OpenAI, Theorem 1.1 and its torsion-free corollary, part (ii), with the argument in the trace-rank section.",
+        "premises": [
+          "kaplansky-zero-divisor-idempotent-char0:complex-bass-trace"
+        ],
+        "quote": "Section~\\ref{sec:torsion-free} derives both parts from the trace theorem.",
+        "reviewed_by": "Truth Mines Cartographer (identity-only Bass support equates the canonical trace with augmentation rank; the scalar case gives rank zero or one, and the faithful-trace argument plus finite-coefficient embedding over the complex numbers extends it to characteristic-zero domains)",
+        "source": "https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/preprints/The-Bass-trace-conjecture-for-complex-group-rings-September-24-2026/build/sections/01-introduction.tex",
+        "type": "implication"
+      },
+      {
+        "conclusion": "sogge-local-smoothing-conjecture:hyperbolic-shifted-wave-critical-exponent",
+        "id": "sogge-local-smoothing-conjecture:hyperbolic-shifted-wave-critical-exponent:from-euclidean",
+        "locator": "Yunxiang Wang and Lixin Yan, Theorem 1.2 and equation (1.3), under Hypothesis 1.1.",
+        "premises": [
+          "sogge-local-smoothing-conjecture:euclidean-half-wave-n-ge-2-with-arbitrarily-small-loss"
+        ],
+        "quote": "we show that the Euclidean local smoothing estimate at $p=p_n$ with an arbitrarily small Sobolev loss implies the corresponding estimate",
+        "reviewed_by": "Truth Mines Cartographer (the Euclidean Sobolev threshold is zero at p_n = 2n/(n-1). The theorem transfers the arbitrarily small loss to the shifted hyperbolic wave on [T,T+1], with optimal e^(T/p_n) growth; the established Euclidean n=2 case supplies an unconditional H^2 estimate)",
+        "source": "https://arxiv.org/abs/2612.07316v1",
+        "type": "implication"
+      },
+      {
+        "conclusion": "beal-conjecture",
+        "id": "beal-conjecture:common-prime:from-baker-explicit-abc",
+        "locator": "BakerBeal.lean, PublishedExplicitBaker and common_prime_of_signed_septic; Różański, Hexagon 2612.00637v1, Theorem 1.1 and Corollary 1.2.",
+        "premises": [
+          "abc-conjecture:baker-explicit-positive-coprime-sums-radical-gt-two"
+        ],
+        "quote": "theorem common_prime_of_signed_septic (hbaker : PublishedExplicitBaker) :\n    ∀ A B C x y z : ℕ, Admissible A B C x y z → ∃ p : ℕ, p.Prime ∧ p ∣ A ∧ p ∣ B ∧ p ∣ C",
+        "reviewed_by": "Truth Mines Cartographer (the paper supplies the case exclusions used by the Lean deduction. For each putative primitive Beal equality the powered terms are pairwise coprime with radical greater than two. The paper's pointwise lower bound conflicts with Baker's universal strict upper bound)",
+        "source": "https://github.com/develancer/beal-baker-supplement/blob/eee8d355982199c5beea923d13b667d1a64f927f/formal/BakerBeal.lean",
+        "type": "implication"
       }
     ]
   },
-  "generated_at": "2026-12-07T09:25:51Z",
+  "generated_at": "2026-12-07T09:35:41Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16664,15 +17787,15 @@
     },
     "curated": 597,
     "curated_status": {
-      "bounded": 180,
-      "claimed": 95,
+      "bounded": 179,
+      "claimed": 93,
       "open": 220,
-      "settled": 102
+      "settled": 105
     },
     "drift": {
-      "current": 1309,
-      "moved": 223,
-      "unchecked": 3442
+      "current": 1311,
+      "moved": 220,
+      "unchecked": 3443
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -16694,10 +17817,10 @@
     "own_mentions": 1506,
     "problems": 4974,
     "status": {
-      "bounded": 182,
-      "claimed": 202,
+      "bounded": 181,
+      "claimed": 200,
       "open": 3555,
-      "settled": 1035
+      "settled": 1038
     },
     "tier": {
       "catalog": 4377,
@@ -16711,9 +17834,9 @@
     "truth_mines_settled": 143,
     "verification": {
       "certificate": 123,
-      "lean": 490,
+      "lean": 492,
       "none": 3447,
-      "paper": 899,
+      "paper": 897,
       "unverified": 15
     }
   }
