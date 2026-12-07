@@ -11,7 +11,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (60)
+## All packages (61)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -36,6 +36,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [GlobalAlignmentKernel](GlobalAlignmentKernel/README.md) | Global alignment kernel PSD characterization and Gaussian counterexample | |
 | [HigherDimErdosSzekeres](HigherDimErdosSzekeres/README.md) | Higher-dimensional Erdős–Szekeres and convex-hole lower bounds ($g^{(5)}(9), h^{(5)}(9), g^{(4)}(8), h^{(4)}(8) \ge 13$) | [`PALOMAR-2026-12-05-000096`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000096&version=1) |
 | [HypercubeC6Turan](HypercubeC6Turan/README.md) | Hypercube $C_6$ edge Turán density upper bound ($\pi_e(C_6) \le \frac{36{,}037{,}459}{100{,}663{,}296}$) | [`PALOMAR-2026-12-03-000065`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000065&version=1) |
+| [JacobiCubePartialSums](JacobiCubePartialSums/README.md) | Real zeros of the partial sums of Jacobi's cube identity (Vishnyakova's AimPL Conjecture 8.1) | |
 | [KaryLegendrePairs](KaryLegendrePairs/README.md) | Composite $k$-ary Legendre pairs | |
 | [KriesellMinimallyTough](KriesellMinimallyTough/README.md) | Universal minimum-degree bound for minimally unit-tough graphs | [`PALOMAR-2026-12-06-000009`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000009&version=1) |
 | [KroneckerSDP](KroneckerSDP/README.md) | Reusable rational Kronecker-product PSD certificate engine | |
