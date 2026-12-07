@@ -3318,6 +3318,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "cumulant-tensor-inference-stat-comp-gap:statistical-query-cumulant-estimation": {
+        "checked_results": [
+          {
+            "case": "cumulant-tensor-inference-stat-comp-gap:statistical-query-cumulant-estimation",
+            "check": "review: verified F_p definition, Theorem 3 sample-cumulant rate max(p^{d/2}/n, sqrt(p/n)), and Sec. 5.1-5.2 Conjectures 2-3 against Tang-Han-Zhang arXiv:2603.26029v4; independently audited d-block odd Gaussian-sign perturbation, Bonami-Beckner hypercontractivity, adaptive randomized VSTAT(n) transcript coupling, and deterministic nonadaptive dyadic-VSTAT block-covering upper bound; replayed verify.py (0.50s PASS) plus clean-room FWHT and adversarial dyadic checks",
+            "checked": true,
+            "claim": "proof",
+            "id": "cumulant-tensor-inference-stat-comp-gap:statistical-query-cumulant-estimation:sharp-vstat-rate",
+            "locator": "README.md, Eqs. (1)-(5), and verify.py (sharp polynomial-query unary VSTAT(n) minimax spectral-norm rate 1 ^ (p/log(2p))^{d/2}/sqrt(n) over THZ sub-Gaussian class F_p for all fixed d >= 3, p >= d, and polynomially bounded n, with d-block odd Gaussian-sign likelihood lower bound and matching deterministic nonadaptive block-covering upper bound; separates unary VSTAT(n) from the sample cumulant across p^{d/2} << n << (p/log(2p))^d)",
+            "quote": "For fixed \\(d\\ge3\\), the polynomial-query minimax error for estimating the order-\\(d\\) cumulant of a sub-Gaussian vector in \\(\\mathbb R^p\\), at unary \\(\\mathrm{VSTAT}(n)\\) precision and polynomially bounded \\(n\\), has order\n\\[\n             1\\ \\wedge\\ \\frac{(p/\\log(2p))^{d/2}}{\\sqrt n}.\n\\]\nOne deterministic nonadaptive estimator attains this rate on the whole class. Every polynomial-query estimator obeys the lower bound, even with randomization, adaptive queries and unrestricted computation. The constants in the lower bound can depend on the polynomial bound on the query budget. The hard distributions have densities within a factor \\(1\\pm1/4\\) of the standard Gaussian and have exactly its moments through degree \\(d-1\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/4c86d2c5e56a0c55b6ac8c1d0e12ba38c11bc258/experiments/statistical-query-cumulant-estimation/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "cyclic-abelian-difference-sets:miller-table-two-groups": {
         "checked_results": [
           {
@@ -13071,7 +13093,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T12:42:39Z",
+  "generated_at": "2026-12-07T13:15:56Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -17888,10 +17910,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1075,
+      "active": 1074,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 365,
+      "ours": 366,
       "quiet": 3486
     },
     "coverage_tier": {
@@ -17924,7 +17946,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 405,
+      "truth_mines": 406,
       "wikipedia": 375
     },
     "own_mentions": 1506,
