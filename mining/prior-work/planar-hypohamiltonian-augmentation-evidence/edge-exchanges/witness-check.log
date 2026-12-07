@@ -1,0 +1,6 @@
+n=31 exceptional=24 cofacial=90 safe=0 union_cures=False subsets_excluded=1
+n=33 exceptional=24 cofacial=94 safe=0 union_cures=False subsets_excluded=1
+n=35 exceptional=28 cofacial=108 safe=6 union_cures=False subsets_excluded=64
+n=35 exceptional=29 cofacial=110 safe=5 union_cures=False subsets_excluded=32
+n=35 exceptional=28 cofacial=110 safe=5 union_cures=False subsets_excluded=32
+Tsai order-34 positive control: planar, non-Hamiltonian, 34/34 deletions

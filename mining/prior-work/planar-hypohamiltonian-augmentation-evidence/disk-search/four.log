@@ -1,0 +1,9 @@
+./plantri -P4c2m2a 8 
+88 disk triangulations written to stdout; cpu=0.00 sec
+empty 88 disks 704 framed 26 signatures 17936 search nodes
+./plantri -P4c2m2a 7 
+18 disk triangulations written to stdout; cpu=0.00 sec
+empty 18 disks 144 framed 26 signatures 2464 search nodes
+./plantri -P4c2m2a 9 
+489 disk triangulations written to stdout; cpu=0.00 sec
+empty 489 disks 3912 framed 26 signatures 186520 search nodes

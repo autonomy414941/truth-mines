@@ -1,0 +1,20 @@
+./plantri -P5c2m2a 8 
+69 disk triangulations written to stdout; cpu=0.00 sec
+./plantri -P5c2m2a 10 
+2503 disk triangulations written to stdout; cpu=0.00 sec
+empty 69 disks 690 framed 100 signatures 5906 search nodes
+empty 2503 disks 25030 framed 100 signatures 690642 search nodes
+empty 69 disks 690 framed 100 signatures 5906 search nodes
+empty 2503 disks 25030 framed 100 signatures 690642 search nodes
+empty 69 disks 690 framed 100 signatures 5906 search nodes
+empty 2503 disks 25030 framed 100 signatures 690642 search nodes
+empty 69 disks 690 framed 100 signatures 5906 search nodes
+empty 2503 disks 25030 framed 100 signatures 690642 search nodes
+empty 69 disks 690 framed 100 signatures 5906 search nodes
+empty 2503 disks 25030 framed 100 signatures 690642 search nodes
+empty 69 disks 690 framed 100 signatures 5906 search nodes
+empty 2503 disks 25030 framed 100 signatures 690642 search nodes
+empty 69 disks 690 framed 100 signatures 5906 search nodes
+empty 2503 disks 25030 framed 100 signatures 690642 search nodes
+empty 69 disks 690 framed 100 signatures 5906 search nodes
+empty 2503 disks 25030 framed 100 signatures 690642 search nodes

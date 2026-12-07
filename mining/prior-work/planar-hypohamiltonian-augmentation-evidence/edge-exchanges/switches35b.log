@@ -1,0 +1,11 @@
+processed 1 reached 5 pending 4 tested 3417 planar 307
+processed 6 reached 17 pending 11 tested 20396 planar 1817
+processed 11 reached 22 pending 11 tested 37390 planar 3315
+processed 16 reached 28 pending 12 tested 54177 planar 4791
+processed 21 reached 32 pending 11 tested 70948 planar 6304
+processed 26 reached 34 pending 8 tested 87844 planar 7768
+processed 31 reached 42 pending 11 tested 104626 planar 9235
+processed 36 reached 44 pending 8 tested 121211 planar 10669
+processed 41 reached 45 pending 4 tested 137892 planar 12080
+processed 45 reached 45 pending 0 tested 151160 planar 13247
+end reached 45 pending 0 tested 151160 planar 13247 near hits 379

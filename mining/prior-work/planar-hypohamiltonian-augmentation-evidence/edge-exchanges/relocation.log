@@ -1,0 +1,18 @@
+min defects 3 host 4
+min defects 1 host 9
+hosts 500 removed 2623 augmentation 48
+hosts 1000 removed 5118 augmentation 72
+hosts 1500 removed 7524 augmentation 148
+hosts 2000 removed 9483 augmentation 320
+hosts 2500 removed 11396 augmentation 372
+hosts 3000 removed 13226 augmentation 428
+hosts 3500 removed 15195 augmentation 455
+hosts 4000 removed 17113 augmentation 500
+hosts 4500 removed 19065 augmentation 546
+hosts 5000 removed 20815 augmentation 618
+hosts 5500 removed 22695 augmentation 728
+hosts 6000 removed 24635 augmentation 746
+hosts 6500 removed 26432 augmentation 1134
+hosts 7000 removed 28204 augmentation 1232
+hosts 7500 removed 29743 augmentation 1880
+complete hosts 7925 removed 31228 augmentation 2971 unreachable 2446 best 1
