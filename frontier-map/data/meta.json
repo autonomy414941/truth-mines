@@ -6153,6 +6153,29 @@
           "instanes-circle-polynomial-evaluation:original-zero-angle-conjecture:he-angle-inequality-implies-instanes-angle-bound"
         ]
       },
+      "integer-chebyshev-constant": {
+        "checked_results": [
+          {
+            "case": "integer-chebyshev-constant",
+            "check": "review: audited every rounding step of verify_product.py (alternating-series log table, log_integer enclosure verified against 80-digit Decimal across 516 edge integers, block_models shift verified against exact binomial expansion up to degree 38, signed-Taylor slope/remainder rounding, dyadic cover), independently evaluated product.json with exact integer+100-digit Decimal (0.42263464358... at data['point'], max 0.42263464198... on 257 dyadic nodes) and verified the 213-atom dual at 250-digit exact integer evaluation (min mean 0.42264094675328... > 0.42264094674), verified Nov 6 sfbmtud candidate.json SHA-256 and 143/93 overlap, checked 6/6 URLs HTTP 200, and replayed verify_product.py under -E -B -O",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "integer-chebyshev-constant:upper-42263465/100000000",
+            "locator": "README.md, Opening Theorem and Exact interval certificate (236-factor polynomial of x-degree 2,000,000,000,000,052 certified over 3,937 dyadic leaves at depth 19, plus 213-atom dual separating the Nov 213-factor library above 0.42264094674)",
+            "quantity": "t_Z([0,1])",
+            "quote": "**Theorem.** The integer Chebyshev constant of the unit interval satisfies\n$$\n                   t_{\\mathbb Z}([0,1]) < 0.42263465.\n$$\nThe witness is a single integer polynomial of degree 2,000,000,000,000,052. Compared with the November 2026 public certificate $0.422640947$, the upper endpoint decreases by 0.000006297. Compared with the bound $0.422684697505$ in Theorem 1 of Niedbala Giraudin, it decreases by 0.000050047505.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/86097d1d1b66bfa3e49eae05c9f3dd6e009dec5c/experiments/integer-chebyshev-factor-products/README.md",
+            "type": "result",
+            "value": "42263465/100000000"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "invariant-subspace-reflexive-banach": {
         "checked_results": [
           {
@@ -11644,7 +11667,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T05:10:46Z",
+  "generated_at": "2026-12-07T06:03:36Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16461,10 +16484,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1084,
+      "active": 1083,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 351,
+      "ours": 352,
       "quiet": 3491
     },
     "coverage_tier": {
@@ -16479,9 +16502,9 @@
       "settled": 102
     },
     "drift": {
-      "current": 1312,
+      "current": 1311,
       "moved": 228,
-      "unchecked": 3434
+      "unchecked": 3435
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -16497,7 +16520,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 393,
+      "truth_mines": 394,
       "wikipedia": 375
     },
     "own_mentions": 1506,
@@ -16519,10 +16542,10 @@
     "truth_mines_questions": 198,
     "truth_mines_settled": 143,
     "verification": {
-      "certificate": 121,
+      "certificate": 122,
       "lean": 492,
       "none": 3447,
-      "paper": 899,
+      "paper": 898,
       "unverified": 15
     }
   }
