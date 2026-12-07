@@ -1052,6 +1052,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "approximation-property-h-infinity:rank-of-singular-inner-interpolation": {
+        "checked_results": [
+          {
+            "case": "approximation-property-h-infinity:rank-of-singular-inner-interpolation",
+            "check": "review: audited weak-star continuous contractive transfer left inverse D_b of J_b proving exact measure-independence and reduction to half-plane exponentials u_t(s)=e^{-ts}, Kronecker dense flow isometric embedding into C(G), Hahn-Banach representing measures nu_x = sigma |nu_x| canceling unknown polar phase via anchor subtraction to ||chi_{h_j}/chi_{h_j}(x)-1||_{L^2(|nu_x|)} <= 2 sqrt(2 rho_j), telescoping estimate (4) giving error < 1/2 on half-set S = (a+P(l)) cap [0,infty), finite root-of-unity grid orthonormality + Bessel inequality rank T >= 3|S|/4 and (32d+5)^d box covering, product squared-tent pushforward kernel with fiber Cauchy-Schwarz surviving collisions (1-c_{h_j} <= rho_j/d), band-limited Fejer window w(y) contour shift y->y-iX killing p<-delta frequencies on all of H^infty(C_+), contractive operator T_0 + rank-d correction within norm budget 1+eta, and exact triple crossover formula; checked README sha256 6da56321..., 5/8 URLs HTTP 200 (3 bot-gated publisher 403s), 2x 12/12 prior-work runs, 1 Codex referee ACCEPT, and replayed verify_frequency_interpolation.py (64 tent identities, 4 fiber laws, window/norm/polar-phase controls, 504 crossovers, grid aliasing) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "approximation-property-h-infinity:rank-of-singular-inner-interpolation:finite-scale-singular-inner-rank-law",
+            "locator": "README.md, Theorem (c_d |P(L)| <= r <= r_* <= C_d |P(L)| uniformly in singular measure mu, parameters, spacings, and budgets, with exact measure-independence of r and r_*, sharp exact-interpolation exponent q/2, and finite-scale triple crossover |P(L)|=(2L+1)+2L min(N, 2L+1))",
+            "quote": "For a fixed list of at least two distinct parameters, as \\(\\eta\\downarrow0\\) the answer is of order **\\(\\eta^{-q/2}\\)**, where \\(q\\) is the rational rank of their pairwise differences. This holds for arbitrary complex linear approximants and can be attained up to constants by weak-star continuous ones. The finite-scale theorem below also resolves unequal error tolerances and integer relations with large coefficients. Even the exact minimum rank at a given budget is independent of the choice of \\(\\mu\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/50983685c8fa2757307c1cf0026480fdf5f8a947/experiments/rank-of-singular-inner-interpolation/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "arhangelskii-lindelof-points-g-delta:lindelof-tree-refinements": {
         "checked_results": [
           {
@@ -11600,7 +11622,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T04:50:10Z",
+  "generated_at": "2026-12-07T05:07:11Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16420,8 +16442,8 @@
       "active": 1085,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 349,
-      "quiet": 3492
+      "ours": 350,
+      "quiet": 3491
     },
     "coverage_tier": {
       "high": 21,
@@ -16453,7 +16475,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 391,
+      "truth_mines": 392,
       "wikipedia": 375
     },
     "own_mentions": 1506,
