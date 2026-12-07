@@ -5986,6 +5986,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "kummer-vandiver-conjecture:hilbert-split-circular-unit-symbols": {
+        "checked_results": [
+          {
+            "case": "kummer-vandiver-conjecture:hilbert-split-circular-unit-symbols",
+            "check": "review: audited Kummer injectivity E cap F_m^{*p^m} = E^{p^m}, complex-conjugation-fixed left-multiplied complement a^{1/2}g of Gamma in Gal(T_m(B)/K), inertia normal-closure killing [g,a]=pa and fixed field F_m K(D_m(B)^{1/p}), j-eigenspace splitting and Frob_lambda^2=1 characterization of unramifiedness, Chebotarev centrality for Gal(T_m(E)/F_m U_m(E)), ordinary-unit kernel p^{m-1}E_loc via p-power index, lower central series gamma_{j+1}=p^j A vs [j,A]=A over k, and p=37 valuations (68, 2, 2, 38) + Bernoulli controls B_1184, B_74 + principal prime (zeta^3-zeta^2-1) of norm 1,385,429; checked 8/8 primary URLs HTTP 200 and replayed verify_local_depth.py and verify_principal_witness.py under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "kummer-vandiver-conjecture:hilbert-split-circular-unit-symbols:principal-prime-higher-symbol-distribution-and-kernel",
+            "locator": "README.md, Principal-prime distribution Eq. (2) (exponents d_chi = min(s_chi+1, b_chi) vs s_chi unrestricted), Maximal unramified subfield Eq. (3) U_m(B)=K((D_m(B) cap V)^{1/p}) and character-index inversion Eq. (4) s_chi = min(b_chi, tau_chi - 1), Ordinary-unit kernel Eq. (5) p^{m-1}E_loc, Sharp nilpotent-splitting bound p^a A (over K vs full A over k), and p=37 explicit principal witness q=1,385,429 and indistinguishable-law pair (u, eta^37)",
+            "quote": "**Principal-prime distribution.** Condition on $P\\cap K$ being principal. Then $x(P)$ is uniform on the product",
+            "source": "https://github.com/tomato414941/truth-mines/blob/47b7c5ca2d752203dcbb1795967fc1cbf2c4eece/experiments/hilbert-split-circular-unit-symbols/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "kuperberg-quadrilateral-conjecture": {
         "checked_results": [
           {
@@ -9921,7 +9943,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T00:23:43Z",
+  "generated_at": "2026-12-07T00:30:47Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -14741,8 +14763,8 @@
       "active": 1092,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 333,
-      "quiet": 3501
+      "ours": 334,
+      "quiet": 3500
     },
     "coverage_tier": {
       "high": 21,
@@ -14757,8 +14779,8 @@
     },
     "drift": {
       "current": 1317,
-      "moved": 237,
-      "unchecked": 3420
+      "moved": 236,
+      "unchecked": 3421
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -14774,7 +14796,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 375,
+      "truth_mines": 376,
       "wikipedia": 375
     },
     "own_mentions": 1506,
