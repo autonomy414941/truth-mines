@@ -3205,6 +3205,28 @@
         ],
         "outgoing_implications": []
       },
+      "covering-design-numbers:thirteen-block-triple-coverings": {
+        "checked_results": [
+          {
+            "case": "covering-design-numbers:thirteen-block-triple-coverings",
+            "check": "review: live prior-art check (2026-12-07) verified strict advance over Gardiner (k>=25c, offset-3 k>=59) and distinguished CarbonKryptonide Dec 2026 offsets 1-2 (Zenodo 24812655/24888077); clean-room DFS reproduced all 26,880 ordinary + 60 exceptional leaves (and 35,280 + 6,510 unpruned leaves) with 0 survivors, verified strict 27v < 52k, AG(3,2) 14-block lift, C(79,41,3)=14 (79,079 triples), and verify_density.py PASS",
+            "checked": true,
+            "claim": "proof",
+            "id": "covering-design-numbers:thirteen-block-triple-coverings:strict-density-52-over-27",
+            "locator": "README.md (Fractional obstruction, Column exclusion, Fourteen-block attainment) and verify_density.py (proves 27v < 52k for all <=13-block (v,k,3) coverings via 26,880 ordinary + 60 exceptional leaves, yielding C(2k-c,k,3)=14 for c>=2, 2k>=27c and C(79,41,3)=14)",
+            "quote": "Let \\(C(v,k,3)\\) be the least number of \\(k\\)-subsets of a \\(v\\)-set that cover every triple, where \\(v\\ge k\\ge3\\). **Every covering with at most thirteen blocks satisfies \\(27v<52k\\).** Consequently\n\\[\n C(2k-c,k,3)=14\\qquad(c\\ge2,\\quad 2k\\ge27c).\n\\]\nAt offset three the sufficient condition falls from \\(k\\ge59\\) to \\(k\\ge41\\), giving **\\(C(79,41,3)=14\\)** at the new endpoint. For arbitrary offsets \\(c\\ge3\\), Gardiner’s published uniform sufficient condition was \\(k\\ge25c\\). The upper bound uses the affine-plane construction in his proof. [Gardiner, Theorem 1 and §8](https://github.com/renidrag/covering/blob/26628d5f9a21b4262aa6b540163e37c87041d97f/coverings/2k-minus-c-k-3/proof.md) · [Prior results and scope](sources.md)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/349482b675fddc8dfe60bac7997f3183312a8166/experiments/thirteen-block-triple-coverings/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "critical-percolation-z3-bounds:bond": {
         "checked_results": [
           {
@@ -13157,7 +13179,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T15:00:08Z",
+  "generated_at": "2026-12-07T15:18:05Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -17974,10 +17996,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1085,
+      "active": 1084,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 369,
+      "ours": 370,
       "quiet": 3484
     },
     "coverage_tier": {
@@ -17992,8 +18014,8 @@
       "settled": 105
     },
     "drift": {
-      "current": 1312,
-      "moved": 214,
+      "current": 1313,
+      "moved": 213,
       "unchecked": 3461
     },
     "fields_covered": 30,
@@ -18010,7 +18032,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 409,
+      "truth_mines": 410,
       "wikipedia": 375
     },
     "own_mentions": 1506,
