@@ -151,26 +151,33 @@ jobs:
           retention-days: 90
 
       - name: Submit Software Heritage Save-Code-Now request
-        continue-on-error: true
         env:
           REPO_URL: https://github.com/${{ github.repository }}
         run: |
           set -euo pipefail
           endpoint="https://archive.softwareheritage.org/api/1/origin/save/git/url/${REPO_URL}/"
+          set +e
           http_code="$(
             curl --silent --show-error --max-time 30 \
               -X POST \
               -H "Accept: application/json" \
+              -d "" \
               -o swh_response.json \
               -w '%{http_code}' \
               "$endpoint"
           )"
-          echo "Software Heritage HTTP status: ${http_code}"
+          curl_rc=$?
+          set -e
+          echo "Software Heritage HTTP status: ${http_code:-none} (curl_rc=${curl_rc})"
           cat swh_response.json || true
           echo ""
-          if [ "$http_code" != "200" ] && [ "$http_code" != "202" ]; then
-            echo "::warning::Software Heritage Save-Code-Now returned HTTP ${http_code}; continuing without failing CI."
+          if [ "$curl_rc" -ne 0 ] || [ "${http_code:-0}" = "429" ] || [ "${http_code:-0}" -ge 500 ]; then
+            echo "::warning::Software Heritage Save-Code-Now transient failure (curl_rc=${curl_rc}, HTTP ${http_code:-none}); continuing without failing CI."
             exit 0
+          fi
+          if [ "${http_code:-0}" != "200" ] && [ "${http_code:-0}" != "202" ]; then
+            echo "::error::Software Heritage Save-Code-Now rejected request with HTTP ${http_code:-none}."
+            exit 1
           fi
           python3 -B - <<'PY'
           import json
