@@ -9539,6 +9539,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "symplectic-isotopy-curves-cp2:maximal-contact-symplectic-cusps": {
+        "checked_results": [
+          {
+            "case": "symplectic-isotopy-curves-cp2:maximal-contact-symplectic-cusps",
+            "check": "review: audited maximal-contact smooth symplectic perturbation B={f-eps*s=0} via normalization winding-number obstruction ab-sum(m_j)=0, nested-ball tube gluing preserving s|_T, and Milnor-fiber smoothing; audited 8-step Cremona blow-up/blow-down of Tevelev D_19 rational sextic giving L=17H-6*sum(E_i), local chart beta(x,t)=(x,x^8 t), and cusp germ (eps*t^{6b}, eps^8*t^{48b+1}); audited base-locus-{o} regularized Kahler form omega_eta=i ddbar log(sum|F_j|^2+eta(|Z|^2)^d), avoidance of beta(E_8)\\{o}, local Kahler-potential flattening O(r) to flat Darboux chart, and Moser transport to standard omega_FS; audited algebraic contraction of D=K+3L for arbitrary bL forcing unique S=6H-3E_1-2*sum_{i>=2}E_i and D_18/D_19 sextic T with eta_q^b=1, AND independently verified Tevelev 2608.25031v1 Remark 7.9 for ALL torsion orders b>=1 (exact algebraic ratios c1_diff/P1=6/w^9, c2_diff*(k+1)/3=-P2/w^21 independent of zeta^12=1, gcds (w-1)^3 and w+1, zero cyclotomic divisors of Q_8, plus Evans 2605.27574v3 Remark 7.3.5 verbatim); verified 8/8 URLs HTTP 200, 3x 12/12 prior-work runs, Gemini ACCEPT WITH FIXES (all incorporated), and replayed verify.py (17-jet, both contractions, 127-point Sylvester resultant identity, cyclotomic check, 4 controls) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "symplectic-isotopy-curves-cp2:maximal-contact-symplectic-cusps:infinite-unicuspidal-symplectic-non-algebraic-family",
+            "locator": "README.md, Theorem (connected degree-17b, genus-(b-1)(b-2)/2 symplectic curve in standard symplectic CP^2 with single (6b,48b+1) cusp for every b>=6, symplectically realizing Evans Remark 7.3.5 at b=6, with no integral complex plane curve realizing these data via Cremona contraction to D_18/D_19 sextics and Tevelev Remark 7.9 non-torsion)",
+            "quote": "**Theorem.** For every integer $b\\ge6$, the standard symplectic projective plane contains a connected degree-$17b$ curve of geometric genus $(b-1)(b-2)/2$ whose only singularity is a cusp with Puiseux pair $(6b,48b+1)$. No integral complex plane curve has these data. In particular, the degree-$102$, genus-$10$, $(36,289)$ curve at the last exceptional slope in Evans's Remark 7.3.5 exists symplectically. Tevelev proved its algebraic nonexistence.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/95abf3ce9417275706240efa66b9ffc5fa3c53bf/experiments/maximal-contact-symplectic-cusps/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "symplectic-packing-higher-dimensions:four-ball-times-positive-genus-surface": {
         "checked_results": [
           {
@@ -11556,7 +11578,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T04:24:24Z",
+  "generated_at": "2026-12-07T04:31:26Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16376,8 +16398,8 @@
       "active": 1085,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 347,
-      "quiet": 3494
+      "ours": 348,
+      "quiet": 3493
     },
     "coverage_tier": {
       "high": 21,
@@ -16391,9 +16413,9 @@
       "settled": 102
     },
     "drift": {
-      "current": 1313,
+      "current": 1312,
       "moved": 228,
-      "unchecked": 3433
+      "unchecked": 3434
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -16409,7 +16431,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 389,
+      "truth_mines": 390,
       "wikipedia": 375
     },
     "own_mentions": 1506,
