@@ -5461,6 +5461,29 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "graham-pebbling:lemke-fiber-exchange": {
+        "checked_results": [
+          {
+            "case": "graham-pebbling:lemke-fiber-exchange",
+            "check": "review: matched L_1 edges verbatim against Pulaj-Wood-Yerger pebbling_number_bilevel.py and verified Uyar root_bounds.tsv (73, 72, 78, 76, 74 on orbits (1,2),(1,5),(2,2),(2,5),(5,5)); audited |Aut(L_1)|=6 twin-stabilizer orbit reduction to 21 roots and 2,145 canonical budget pairs, mixed-radix Residues carry-free shift algebra, bid_table(root, port) packet extraction and signed 8-pebble surplus export, native_price maximal-residue pricing, small-core and K_2 x H_0 prism weight-function proofs, Formula (1) hub-exchange validity and dual aggregation, and floor-division box completion; independently replayed verify_exchange.py under -E -B -O (17s, PASS, all negative controls rejected) plus clean-room verification of L_1 automorphisms, Residues shifts, and direct legal-move replay of bid_table across (root, port, m, t); hygiene clean",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "graham-pebbling:lemke-fiber-exchange:lemke-square-upper-71",
+            "locator": "README.md, Theorem, Formula (1), verify_exchange.py, factor.py, cores.py, exchange.py (64 <= pi(L_1 square L_1) <= 71 across all 64 labelled roots / 21 orbits, 2,145 budget pairs, 7,643 exact leaves)",
+            "quantity": "pi(L_1 square L_1)",
+            "quote": "**Theorem.** Let $L_1$ be the original eight-vertex Lemke graph. Every placement of **71 pebbles** on $L_1\\square L_1$ can reach any specified vertex. Consequently\n$$\n                    64\\leq\\pi(L_1\\square L_1)\\leq 71 .\n$$\nThe upper bound applies to all 64 roots and all support sizes. For the lower bound, put one pebble at every vertex except the root. No move is possible. Graham's conjecture predicts equality at 64.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/3d65ce95ed583d181e57f87472cb80dc9cc8ab1d/experiments/lemke-fiber-exchange/README.md",
+            "type": "result",
+            "value": "71"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "graph-isomorphism-in-p:biclique-homomorphism-profiles": {
         "checked_results": [
           {
@@ -12958,7 +12981,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T09:35:41Z",
+  "generated_at": "2026-12-07T10:34:57Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -17775,10 +17798,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1079,
+      "active": 1078,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 360,
+      "ours": 361,
       "quiet": 3487
     },
     "coverage_tier": {
@@ -17794,8 +17817,8 @@
     },
     "drift": {
       "current": 1311,
-      "moved": 220,
-      "unchecked": 3443
+      "moved": 219,
+      "unchecked": 3444
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -17811,7 +17834,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 400,
+      "truth_mines": 401,
       "wikipedia": 375
     },
     "own_mentions": 1506,
@@ -17833,8 +17856,8 @@
     "truth_mines_questions": 198,
     "truth_mines_settled": 143,
     "verification": {
-      "certificate": 123,
-      "lean": 492,
+      "certificate": 124,
+      "lean": 491,
       "none": 3447,
       "paper": 897,
       "unverified": 15
