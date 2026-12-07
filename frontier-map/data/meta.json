@@ -5854,6 +5854,28 @@
         ],
         "outgoing_implications": []
       },
+      "homological-mirror-symmetry:fourier-mukai-orbits-on-abelian-blowups": {
+        "checked_results": [
+          {
+            "case": "homological-mirror-symmetry:fourier-mukai-orbits-on-abelian-blowups",
+            "check": "review: audited blowdown Albanese/Pic^0/Aut^0=B_X identification and flat-base-change quotient X/C = Bl_{Z/C}(A/C), Rouquier isomorphism + Popa-Schnell isogeny (0912.4040 Thm A, Lem 3.1) + determinant trick on projective resolution giving torsion pullback of omega_X and K <= Pic^0(A) + negative degree of omega_X|_{P^{c-1}} = O(1-c) killing fibers, Mukai convolution realization on non-split torsors via ample inverse transform + Kodaira vanishing + Riemann-Roch, derived Nakayama + perfect duality + finite bijective projection reconstructing X/I = Y/J and (A/B_X, Z/B_X), arbitrary partner closure via Orlov canonical-ring invariance + Chen-Hacon (math/9903184) + Poincare complete reducibility Cartesian torsor descent + birational negativity lemma (R = K_V - g*K_T, E_0 = g*(g_*D_0) - D_0, max ratio r_j/e_j), Hille-Van den Bergh Cor 4.3 (math/0402043v2) rigidity, and Seidel-Thomas spherical object exclusion via H_{T_Q}=0; verified 17/17 sources HTTP 200 and primary TeX theorem numbers, and replayed verify.py (20,160 GL_4(F_2) maps, 125 blowup histories, 26,698 effective vectors, 3 controls) and independent.py (31/31 checks) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "homological-mirror-symmetry:fourier-mukai-orbits-on-abelian-blowups:point-supports-quotient-reconstruction-and-partner-closure",
+            "locator": "README.md, Theorem (point images and realization), Theorem (reconstruction of quotients), Theorem (closure under derived partners), and Consequences (standardness iff B_X=0 and nonexistence of Seidel-Thomas spherical objects for all B_X)",
+            "quote": "**Theorem (point images and realization).** Let $U$ be any connected smooth projective complex variety and let $F:D(U)\\simeq D(X)$. There is an abelian subvariety $H_F\\subseteq B_X$ such that $\\mathrm{Supp}\\,F(k_u)$ is exactly one $H_F$-orbit for every closed $u\\in U$. Explicitly, $H_F$ is the projection to $\\mathrm{Aut}^0(X)$ of the Rouquier image of $\\mathrm{Pic}^0(U)$. Conversely every $H\\subseteq B_X$ occurs for an autoequivalence of $D(X)$.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/a4967d4ee5d7d10b41b8d605b25dbd2ca1654153/experiments/fourier-mukai-orbits-on-abelian-blowups/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "hopf-euler-characteristic-positive-curvature:finite-jet-euler-densities": {
         "checked_results": [
           {
@@ -11380,7 +11402,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T01:54:14Z",
+  "generated_at": "2026-12-07T02:36:44Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16200,8 +16222,8 @@
       "active": 1087,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 339,
-      "quiet": 3500
+      "ours": 340,
+      "quiet": 3499
     },
     "coverage_tier": {
       "high": 21,
@@ -16216,8 +16238,8 @@
     },
     "drift": {
       "current": 1316,
-      "moved": 232,
-      "unchecked": 3426
+      "moved": 231,
+      "unchecked": 3427
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -16233,7 +16255,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 381,
+      "truth_mines": 382,
       "wikipedia": 375
     },
     "own_mentions": 1506,
