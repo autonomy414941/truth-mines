@@ -4824,6 +4824,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "gluck-twist-conjecture:families-of-gluck-boundary-maps": {
+        "checked_results": [
+          {
+            "case": "gluck-twist-conjecture:families-of-gluck-boundary-maps",
+            "check": "review: audited Hatcher SO(3)-equivariant weak equivalence Diff_Gluck(S^1 x S^2) <- structured model, equivariant convolution/polar-factor/left-normalization loop smoothing, Bauer-Crabb-Spreafico north-to-south path model F and Freudenthal lifting to B^{(3)} + K(Z,2) extension across 4-cells giving U(2) lift W, unitary clutching equivalence to rank-2 V -> B x S^2 with c_1(V)=a+u, Wu formula Sq^2(c_2)=c_1 c_2 + integral Bockstein exactness surviving torsion, virtual K-theory realization D=W+(H-1)(L+Q-2) with c_3(D)=0 and 6-complex Euler-class section splitting down to rank 2, Spin(5)=Sp(2) diagonal stabilizer giving fixed-S^4 condition 2b=0, mapping torus of quaternion conjugation (H^2=0, H^4=Z/2, spherical pullbacks trivial via S^3 x R cover), Whitney smoothing into V_2(R^5), and spherical clutching obstruction eta_3 o Sigma g = eta_3 eta_4 != 0 in pi_5(S^3) (Hatcher AT Sec 4.J); checked 9/9 URLs HTTP 200, 2x 12/12 prior-work runs, 1 Gemini REVISE (all revisions verified in place), and replayed verify.py (81 Chern, 81 lift, 64 cyclic torsion, 15 mapping tori, controls) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "gluck-twist-conjecture:families-of-gluck-boundary-maps:four-complex-criterion-and-sharp-great-sphere-dimensions",
+            "locator": "README.md, Theorem 1 (necessary and sufficient integral criterion E=su(W) and c_2(W)-c_1(W)x+x^2 in 2H^4(B;Z) for continuous family Gluck maps over dim B <= 4 including torsion) and Theorem 2 (sharp minimum dimensions 4 over finite CW complexes via quaternion-conjugation mapping torus invisible to all spherical pullbacks, and 5 over spheres via S^5 realizing eta_3 eta_4 != 0, for normally framed great 2-spheres in a fixed standard S^4)",
+            "quote": "There is a smooth family of normally framed great two-spheres in a fixed standard four-sphere, over a closed four-manifold, for which the Gluck boundary diffeomorphism cannot be chosen continuously. Pullback along **every map from a sphere** admits such a choice. For normally framed great two-spheres in a fixed standard four-sphere, four is the least dimension of a finite CW parameter space supporting failure, and five is the least dimension of a spherical parameter space supporting failure. We give an existence criterion over every finite complex of dimension at most four, including bases with torsion.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/798ac8ffcb920d0933118f337a8500a07c5c6a8d/experiments/families-of-gluck-boundary-maps/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "goldbach-conjecture:zenodo-circle-method-lean-claim": {
         "checked_results": [
           {
@@ -11622,7 +11644,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T05:07:11Z",
+  "generated_at": "2026-12-07T05:10:46Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16439,10 +16461,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1085,
+      "active": 1084,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 350,
+      "ours": 351,
       "quiet": 3491
     },
     "coverage_tier": {
@@ -16475,7 +16497,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 392,
+      "truth_mines": 393,
       "wikipedia": 375
     },
     "own_mentions": 1506,
