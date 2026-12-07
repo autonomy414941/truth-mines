@@ -6382,6 +6382,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "keller-dirac-eigenvalue-problem:weak-coupling-scalar-dirac-keller": {
+        "checked_results": [
+          {
+            "case": "keller-dirac-eigenvalue-problem:weak-coupling-scalar-dirac-keller",
+            "check": "review: audited trial spinor F=(u,haTu) residual (0,h^3 a(E+W_*)Tu) and Rayleigh quotient upper bound m-Eh^2+Ch^4+O(h^6), H^1 squared-energy expansion (lambda^2-m^2)/h^2 with Gagliardo-Nirenberg exponent theta=d/p<1 giving uniform X=||grad Psi|| bound and scalar minimizing sequence |Psi|->Q in H^1 (Carlen-Frank-Lieb 1301.5032 Thm 4.1/Lemma 4.2), Rellich + tightness + modulus equality giving strong H^1 limit (Q xi,0), Euler-Lagrange L^p convergence via signed-power Nemytskii continuity (0<b=1/(p-1)<1), rescaled resolvent identity Psi=(hD+m beta+lambda)(-Delta+k_h^2)^(-1)(W beta Psi) with uniform W^{2,t} bootstrap step delta/2=(1/d-1/p)/2 to W^{1,p} and uniform convergence W->W_*, exact lower-component Schur elimination giving -e_h >= -E + h^2 a^2 int (e_h+W)|TU|^2 + O(h^4) matching C, and 1D calibration mC/E^2=(4p+1)/(2(2p-1)(2p+1)) against Gontier-Van Den Bosch 2610.36240 Thm A.1; verified 2610.36240 theorems/remarks verbatim from arXiv TeX/HTML, 5/5 URLs HTTP 200, 2x 12/12 prior-work runs, 1 Codex referee ACCEPT, and replayed verify_edge_correction.py (20 1D calibrations + 12 block charpoly/trial/Schur models + controls) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "keller-dirac-eigenvalue-problem:weak-coupling-scalar-dirac-keller:fourth-order-edge-and-uniform-profile-convergence",
+            "locator": "README.md, Theorem (Lambda(alpha) = m - E h^2 + C h^4 + o(h^4) with C = (2m)^(-2) int (E+W_*)|grad Q|^2 > 0 and centered rescaled convergence h^(-2) V_alpha(x_alpha + ./h) -> W_* in L^p and L^infinity for all d>=2, finite p>d, m>0, establishing ||V_alpha||_infinity < m for small alpha)",
+            "quote": "For every dimension $d\\ge2$, every finite $p>d$ and every mass $m>0$, we compute the first two nonconstant terms of the globally optimized Dirac gap edge as the potential budget tends to zero. The correction to the Schrödinger prediction is strictly positive. We also determine the asymptotic peak height and profile of **every** optimizing potential, allowing signed potentials and imposing no symmetry.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/8a83f8f18819e97f12db364e95b7b527fbcd1fc6/experiments/weak-coupling-scalar-dirac-keller/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "kobon-triangles-k16": {
         "checked_results": [
           {
@@ -11534,7 +11556,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T04:11:52Z",
+  "generated_at": "2026-12-07T04:24:24Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16354,8 +16376,8 @@
       "active": 1085,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 346,
-      "quiet": 3495
+      "ours": 347,
+      "quiet": 3494
     },
     "coverage_tier": {
       "high": 21,
@@ -16369,9 +16391,9 @@
       "settled": 102
     },
     "drift": {
-      "current": 1314,
+      "current": 1313,
       "moved": 228,
-      "unchecked": 3432
+      "unchecked": 3433
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -16387,7 +16409,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 388,
+      "truth_mines": 389,
       "wikipedia": 375
     },
     "own_mentions": 1506,
