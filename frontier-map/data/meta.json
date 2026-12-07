@@ -9927,6 +9927,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "tolerant-radon-tverberg-small:tolerant-radon-and-neighborly-reorientations": {
+        "checked_results": [
+          {
+            "case": "tolerant-radon-tverberg-small:tolerant-radon-and-neighborly-reorientations",
+            "check": "review: verified arXiv:2306.00414 TeX verbatim (Question 1.5, k-neighborly definition, Remarks 1.3/1.6/2.2, Propositions 3.1/3.3), arXiv:2609.24775 (Lopez-Soberon Thms 1 & 9), arXiv:2002.09660 (Bereg-Haghpanah Thm 5), and arXiv:1303.3675 (section 3.2 Lemmas 3-4); audited Theorems 1-3 line-by-line (affine separation/Cover count, dual-tope partition Eq. (2), Hamming-ball union bound Eq. (1), Chernoff/ball-volume asymptotics & Lawrence dual lower bound, fixed-corank primal-shatter Matousek upper bound and perturbed-grid Chazelle-Matousek-Sharir lower bound Eq. (3), D(T) parity, realizable rank-r column extension, and early-crossing exclusion on 2<=k<=(r-1)/3); fresh read-only Codex adversarial manuscript referee confirmed all theorems sound and 3 minor wording/citation points were incorporated; replayed verify.py under -E -B -O (0.3s, 4 finite bounds, 2 McMullen comparisons, 608 deletion/circuit/distance checks, negative controls) and hygiene clean",
+            "checked": true,
+            "claim": "proof",
+            "id": "tolerant-radon-tverberg-small:tolerant-radon-and-neighborly-reorientations:disprove-hkm-question-1-5-and-tolerant-radon-upper",
+            "locator": "README.md, Theorems 1-3 and verify.py (2 V(n-1,d) V(n,t) < 2^n => N(d,2,t) <= n and nu(r,t) >= n; N(38,2,2) <= 117, N(15,2,3) <= 64, N(1000,2,5) <= 2387; nu(48,3) >= 64 > 63 and nu(78,2) >= 117 > 116 disproving arXiv:2306.00414 Question 1.5; N(d,2,t) = (2+o(1))d for 2 <= t = o(d); sharp transition r/2 - K(r) = Theta(r^{1/4}))",
+            "quote": "Every set of 117 points in affine 38-space admits a bipartition whose two convex hulls still meet after any two points are removed. More generally, the tolerant Radon number satisfies $N(d,2,t)=(2+o(1))d$ whenever $2\\le t=o(d)$. The same counting argument disproves the formula in Hernández-Ortiz, Knauer and Montejano's Question 1.5 for uniform oriented matroids. At rank 78 and neighborliness 2 their proposed value is 116, whereas 117 is guaranteed even without realizability. At large rank we locate the entire interval of neighborliness degrees $k\\ge2$ on which their formula holds. [Original question, §1.1](https://arxiv.org/pdf/2306.00414)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/985dbd43bf5127ff8898cabc7b7504a9ef1e1b7b/experiments/tolerant-radon-and-neighborly-reorientations/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "total-coloring-conjecture:independent-blowups": {
         "checked_results": [
           {
@@ -11771,7 +11793,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T07:57:48Z",
+  "generated_at": "2026-12-07T08:33:45Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16591,8 +16613,8 @@
       "active": 1080,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 357,
-      "quiet": 3489
+      "ours": 358,
+      "quiet": 3488
     },
     "coverage_tier": {
       "high": 21,
@@ -16606,9 +16628,9 @@
       "settled": 102
     },
     "drift": {
-      "current": 1310,
+      "current": 1309,
       "moved": 225,
-      "unchecked": 3439
+      "unchecked": 3440
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -16647,9 +16669,9 @@
     "truth_mines_settled": 143,
     "verification": {
       "certificate": 123,
-      "lean": 491,
+      "lean": 490,
       "none": 3447,
-      "paper": 898,
+      "paper": 899,
       "unverified": 15
     }
   }
