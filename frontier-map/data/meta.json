@@ -1589,6 +1589,17 @@
             "quote": "Both parts of the support graph can have arbitrary size. We classify equality and bound the logarithmic gap from below by a sum over the edges, with a constant independent of dimension.",
             "source": "https://github.com/tomato414941/truth-mines/blob/fd156f77d855496ee56cd63e024e6d25adfebe74/experiments/chollet-bipartite-correlations/README.md",
             "type": "result"
+          },
+          {
+            "case": "bipartite-strong-self-permanent",
+            "check": "review: off-box lake build TruthMines.Frontier TruthMines.Core.Permanent TruthMines.CholletBipartiteCorrelations.Questions PASS (Lean v4.35.0, 2815/2815 jobs, 0 errors, 0 sorry); tools/verify_lean.py --compiled PASS across all 7 files (111 decls, 0 disallowed axioms, 0 broad imports); #frontier settles both questions and all 10 headline theorems depend strictly on [propext, Classical.choice, Quot.sound]; 100% faithful to experiments/chollet-bipartite-correlations over Mathlib Matrix.permanent, Matrix.PosSemidef, Matrix.hadamard, SimpleGraph.IsBipartite",
+            "checked": true,
+            "claim": "proof",
+            "id": "bipartite-strong-self-permanent:all-sizes-stability-and-equality:lean-proof",
+            "locator": "TruthMines/CholletBipartiteCorrelations/Questions.lean (lines 52-92): strongSelfConjugatePermanentBipartite_proved, cholletSelfConjugatePermanentBipartite_proved; Main.lean: strong_self_conjugate_permanent_ineq, bipartite_correlation_log_gap, strong_self_conjugate_permanent_eq_iff, chollet_self_conjugate_permanent_ineq",
+            "quote": "((A ⊙ A.map star).permanent ≤ A.permanent * ∏ i, A i i) ∧",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b3e4de124fd5584c5e32c444dc46f8141b381ba6/TruthMines/CholletBipartiteCorrelations/Questions.lean",
+            "type": "result"
           }
         ],
         "flaws": [],
@@ -13201,7 +13212,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T16:35:29Z",
+  "generated_at": "2026-12-07T19:46:43Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -18021,7 +18032,7 @@
       "active": 1084,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 374,
+      "ours": 379,
       "quiet": 3484
     },
     "coverage_tier": {
@@ -18036,9 +18047,9 @@
       "settled": 105
     },
     "drift": {
-      "current": 1317,
-      "moved": 213,
-      "unchecked": 3461
+      "current": 1322,
+      "moved": 212,
+      "unchecked": 3462
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -18054,32 +18065,32 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 414,
+      "truth_mines": 418,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 4991,
+    "problems": 4996,
     "status": {
-      "bounded": 190,
+      "bounded": 191,
       "claimed": 210,
       "open": 3549,
-      "settled": 1042
+      "settled": 1046
     },
     "tier": {
-      "catalog": 4381,
+      "catalog": 4386,
       "frontier": 339,
       "landmark": 228,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 55,
-    "truth_mines_questions": 202,
-    "truth_mines_settled": 147,
+    "truth_mines_questions": 206,
+    "truth_mines_settled": 151,
     "verification": {
-      "certificate": 124,
-      "lean": 508,
+      "certificate": 125,
+      "lean": 514,
       "none": 3447,
-      "paper": 897,
+      "paper": 895,
       "unverified": 15
     }
   }
