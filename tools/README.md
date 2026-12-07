@@ -48,7 +48,7 @@ python3 tools/index_formal_conjectures.py --root /path/to/formal-conjectures --c
 - `hexagon` for Hexagon Math preprints (`hexagonmath.org/api/v1/works`).
 - `zenodo` for Zenodo records, with DataCite `10.5281` fallback on HTTP 403 or 429.
 - `isitsolved` for the [isitsolved.com](https://isitsolved.com/) search API (2-hour cache TTL).
-- `live_miners` for watched fast-moving AI-math and Lean repositories (`kolinhuang0427/open-math-results`, `kolinhuang0427/open-conjectures`, `LuminaBench/solved-conjectures`, `openai/math`, `jaakkokulhia/game-theory-pack`, `DanielZagaynov/lean-open-problems`; cached 2 hours per index).
+- `live_miners` for watched fast-moving AI-math and Lean repositories (`WATCHED_MINER_REPOS`, including `kolinhuang0427/open-math-results`, `kolinhuang0427/open-conjectures`, `LuminaBench/solved-conjectures`, `openai/math`, `jaakkokulhia/game-theory-pack`, `DanielZagaynov/lean-open-problems`, `ObuchiYuki/small-open-problems`, `xennygrimmato/math`, `mxym/math`, `anthropics/formal-math`, `aliuyar1234/verified-math-bounds`, `aliuyar1234/verified-combinatorics`, `gokhanmergen/agentic-information-theory`, `LeeMarshall1113/ai-math-results`, `valenvenk/solved-problems`, `lisresearchgroup/math-rsi`, `1337isnot1337/solved-conjectures`, `Argus-AiTeam/argus-mathematics`, `elder-plinius/V3R1T4S`, `ProgramComputer/open-math-research`, and `Aafimalek/novel-discoveries`; cached 2 hours per index).
 
 Pass `--json` for JSON output or `--markdown` for Markdown output. GitHub code search requires a token from `GH_TOKEN`, `GITHUB_TOKEN`, or `gh auth token`. Without a token, `github_code` reports `skipped` and the command exits with code 2 by default.
 

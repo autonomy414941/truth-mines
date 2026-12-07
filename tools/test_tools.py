@@ -1767,7 +1767,7 @@ class CheckPriorArtTests(unittest.TestCase):
                     "|---|---|---|\n"
                     "| 1 | [`oeis-A251758`](targets/oeis-A251758/COUNTEREXAMPLE.md) | OEIS A251758 counterexample at 35336848261 |\n",
                 )
-            if "raw.githubusercontent.com/" in url and url.endswith("/README.md"):
+            if "raw.githubusercontent.com/" in url and url.endswith(".md"):
                 return prior_art.HttpResponse(200, "# Empty Miner Index\n")
             return prior_art.HttpResponse(404, "")
 
@@ -3352,46 +3352,62 @@ class CheckPriorArtTests(unittest.TestCase):
     def test_live_miners_fetches_once_matches_entries_caches_handles_partial_failure_and_skips(self) -> None:
         miner_fetches: list[str] = []
         fixtures = {
-            "kolinhuang0427/open-math-results": (
+            ("kolinhuang0427/open-math-results", "README.md"): (
                 "| # | Target | Conjecture / Problem | Verdict |\n"
                 "|---|---|---|---|\n"
                 "| 1 | [`ferrero-2511.16335-conj1.8`](targets/ferrero-2511.16335-conj1.8/COUNTEREXAMPLE.md) | Ferrero–Hall–Hogben–Hunnell–Small Conjecture 1.8 | **False** (`Lean 4`) |\n"
                 "| 2 | [`row-alpha`](targets/alpha/PROOF.md) | Alpha property on graphs | **Proved** |\n"
                 "| 3 | [`row-beta`](targets/beta/PROOF.md) | Beta constant 210945 in covering spaces | **Proved** |\n"
             ),
-            "kolinhuang0427/open-conjectures": (
+            ("kolinhuang0427/open-conjectures", "README.md"): (
                 "# Open Conjectures\n"
                 "- Pólya eigenvalue conjecture note mentioning [elan](https://github.com/leanprover/elan)\n"
             ),
-            "LuminaBench/solved-conjectures": (
+            ("LuminaBench/solved-conjectures", "README.md"): (
                 '<table><tr><td width="50%"><a href="solves/stanley-beta/paper.pdf">'
                 '<picture><img src="assets/card.png" alt="Card"></picture></a><br>'
                 '<strong>The secondary coefficient of a regular Stanley sequence</strong><br>'
                 '<a href="https://arxiv.org/abs/1408.1940v1">arXiv:1408.1940</a> · Proof</td></tr></table>\n'
             ),
-            "openai/math": (
+            ("openai/math", "README.md"): (
                 "| Family | Subject |\n"
                 "|---|---|\n"
                 "| 087 | [Symmetric and general Mahler conjectures](reasoning_traces/mahler.pdf) |\n"
             ),
-            "jaakkokulhia/game-theory-pack": (
+            ("jaakkokulhia/game-theory-pack", "README.md"): (
                 "# Game Theory Pack\n\n"
                 "At present the repository holds one paper, in the folder [`von_neumann`](von_neumann):\n"
                 "*Solutions to Twenty-Eight Problems on von\n"
                 "Neumann Poker*, by Jaakko Kulhia.\n"
             ),
-            "DanielZagaynov/lean-open-problems": (
+            ("DanielZagaynov/lean-open-problems", "README.md"): (
                 "| Problem | Posed by | Result | Status |\n"
                 "|---|---|---|---|\n"
                 "| [`arxiv-2609.01562`](proofs/arxiv-2609.01562.lean): where the most lattice paths pass on a grid with an obstruction | Gil, Liang, Odetola and Weiner, Conjecture 7.4 of arXiv:2609.01562 | Proof | Filed |\n"
             ),
+            ("ObuchiYuki/small-open-problems", "README.md"): (
+                "| Entry | Result | Question |\n"
+                "|---|---|---|\n"
+                "| [minrank-conjecture-false](problems/minrank-conjecture-false/) | The Jukna–Schnitger Min-Rank Conjecture is false as stated | Tensor rank |\n"
+            ),
+            ("mxym/math", "README.en.md"): (
+                "| Question | What was proved? | Evidence |\n"
+                "|---|---|---|\n"
+                "| **Bapat’s q-permanent conjecture** | Explicit 200x200 counterexample | [Lean proof](submissions/bapat-q-permanent/) |\n"
+            ),
+            ("Argus-AiTeam/argus-mathematics", "open-problems/README.md"): (
+                "| # | Result |\n"
+                "|---|---|\n"
+                "| 3167 | [Sheehan uniquely Hamiltonian proof](3167/) |\n"
+            ),
         }
 
         def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
-            for repo, body in fixtures.items():
-                if f"raw.githubusercontent.com/{repo}/main/README.md" in url:
-                    miner_fetches.append(repo)
-                    return prior_art.HttpResponse(200, body)
+            for repo, index_path in prior_art.WATCHED_MINER_REPOS:
+                expected_suffix = f"raw.githubusercontent.com/{repo}/main/{index_path}"
+                if expected_suffix in url:
+                    miner_fetches.append(f"{repo}/{index_path}")
+                    return prior_art.HttpResponse(200, fixtures.get((repo, index_path), "# Empty Miner Index\n"))
             if method == "HEAD":
                 return prior_art.HttpResponse(404, "")
             if "export.arxiv.org" in url:
@@ -3408,6 +3424,9 @@ class CheckPriorArtTests(unittest.TestCase):
                     "Polya eigenvalue",
                     "Stanley sequence",
                     "2609.01562",
+                    "Jukna-Schnitger Min-Rank",
+                    "Bapat's q-permanent",
+                    "Sheehan uniquely Hamiltonian",
                     "alpha beta",
                     "ring",
                 ],
@@ -3432,6 +3451,9 @@ class CheckPriorArtTests(unittest.TestCase):
                     "https://github.com/kolinhuang0427/open-conjectures/blob/main/README.md",
                     "https://github.com/LuminaBench/solved-conjectures/blob/main/solves/stanley-beta/paper.pdf",
                     "https://github.com/DanielZagaynov/lean-open-problems/blob/main/proofs/arxiv-2609.01562.lean",
+                    "https://github.com/ObuchiYuki/small-open-problems/tree/main/problems/minrank-conjecture-false",
+                    "https://github.com/mxym/math/tree/main/submissions/bapat-q-permanent",
+                    "https://github.com/Argus-AiTeam/argus-mathematics/tree/main/open-problems/3167",
                 },
             )
             matched_queries = {h.query for h in lm.hits}
@@ -3491,7 +3513,7 @@ class CheckPriorArtTests(unittest.TestCase):
             self.assertEqual(check_records.record_problems(exp_dir, required_venues=prior_art.ALL_VENUES), [])
 
             def all_miners_fail(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
-                if "raw.githubusercontent.com/" in url and url.endswith("/README.md"):
+                if "raw.githubusercontent.com/" in url and url.endswith(".md"):
                     return prior_art.HttpResponse(503, "secret 203.0.113.44")
                 return transport(method, url, headers, timeout)
 

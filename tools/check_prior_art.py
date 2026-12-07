@@ -66,6 +66,21 @@ WATCHED_MINER_REPOS: tuple[tuple[str, str], ...] = (
     ("openai/math", "README.md"),
     ("jaakkokulhia/game-theory-pack", "README.md"),
     ("DanielZagaynov/lean-open-problems", "README.md"),
+    ("ObuchiYuki/small-open-problems", "README.md"),
+    ("xennygrimmato/math", "README.md"),
+    ("mxym/math", "README.en.md"),
+    ("anthropics/formal-math", "README.md"),
+    ("aliuyar1234/verified-math-bounds", "README.md"),
+    ("aliuyar1234/verified-combinatorics", "README.md"),
+    ("gokhanmergen/agentic-information-theory", "README.md"),
+    ("LeeMarshall1113/ai-math-results", "README.md"),
+    ("valenvenk/solved-problems", "README.md"),
+    ("lisresearchgroup/math-rsi", "README.md"),
+    ("1337isnot1337/solved-conjectures", "CONTENTS.md"),
+    ("Argus-AiTeam/argus-mathematics", "open-problems/README.md"),
+    ("elder-plinius/V3R1T4S", "TROPHY_CASE.md"),
+    ("ProgramComputer/open-math-research", "README.md"),
+    ("Aafimalek/novel-discoveries", "README.md"),
 )
 
 ALL_VENUES: tuple[str, ...] = (

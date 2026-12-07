@@ -2144,7 +2144,15 @@ class GitHubRepoDriftFeedTests(unittest.TestCase):
         self.assertEqual(res.status, "ok")
         self.assertTrue(res.complete)
         self.assertEqual(len(seen_queries), len(venues.DEFAULT_GITHUB_REPO_DRIFT_QUERIES) * 2)
-        self.assertLessEqual(len(seen_queries), 6)
+        self.assertLessEqual(len(seen_queries), 16)
+        self.assertIn("user:ObuchiYuki language:Lean", venues.DEFAULT_GITHUB_REPO_DRIFT_QUERIES)
+        self.assertIn("user:mathdiscoveries language:Lean", venues.DEFAULT_GITHUB_REPO_DRIFT_QUERIES)
+        self.assertTrue(
+            any("language:Lean" in q and "counterexample" in q for q in venues.DEFAULT_GITHUB_REPO_DRIFT_QUERIES)
+        )
+        self.assertTrue(
+            any("language:Lean" in q and "open problem" in q for q in venues.DEFAULT_GITHUB_REPO_DRIFT_QUERIES)
+        )
 
 
 class LiveMinersDriftFeedTests(unittest.TestCase):
@@ -2338,6 +2346,56 @@ class LiveMinersDriftFeedTests(unittest.TestCase):
                     self.assertIn(str(bad_status), res.error)
                     self.assertEqual({item["problem_id"] for item in res.items}, {"vp", "surviving"})
                     self.assertEqual(list(cache.rglob("*.json")), [])
+
+    def test_watched_miner_repos_aligned_with_prior_art_and_handles_nested_and_custom_index_paths(self):
+        import importlib.util
+        import sys
+
+        prior_art_path = Path(__file__).resolve().parent.parent / "tools" / "check_prior_art.py"
+        spec = importlib.util.spec_from_file_location("_test_check_prior_art_sync", prior_art_path)
+        assert spec is not None and spec.loader is not None
+        prior_art_mod = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = prior_art_mod
+        try:
+            spec.loader.exec_module(prior_art_mod)
+        finally:
+            sys.modules.pop(spec.name, None)
+
+        self.assertEqual(venues.WATCHED_MINER_REPOS, prior_art_mod.WATCHED_MINER_REPOS)
+        self.assertEqual(len(venues.WATCHED_MINER_REPOS), len(set(venues.WATCHED_MINER_REPOS)))
+        self.assertFalse(any(venues._is_self_github_repo(repo) for repo, _ in venues.WATCHED_MINER_REPOS))
+
+        watched_map = dict(venues.WATCHED_MINER_REPOS)
+        self.assertEqual(watched_map["ObuchiYuki/small-open-problems"], "README.md")
+        self.assertEqual(watched_map["xennygrimmato/math"], "README.md")
+        self.assertEqual(watched_map["mxym/math"], "README.en.md")
+        self.assertEqual(watched_map["anthropics/formal-math"], "README.md")
+        self.assertEqual(watched_map["aliuyar1234/verified-math-bounds"], "README.md")
+        self.assertEqual(watched_map["aliuyar1234/verified-combinatorics"], "README.md")
+        self.assertEqual(watched_map["gokhanmergen/agentic-information-theory"], "README.md")
+        self.assertEqual(watched_map["Argus-AiTeam/argus-mathematics"], "open-problems/README.md")
+        self.assertEqual(watched_map["1337isnot1337/solved-conjectures"], "CONTENTS.md")
+        self.assertEqual(watched_map["elder-plinius/V3R1T4S"], "TROPHY_CASE.md")
+
+        nested_md = "| # | Result |\n|---|---|\n| 1 | [Alon-Jaeger-Tarsi Conjecture in dim 8](3059/) |\n"
+        nested_entries = venues.parse_live_miner_index(
+            nested_md,
+            "Argus-AiTeam/argus-mathematics",
+            "open-problems/README.md",
+        )
+        self.assertEqual(len(nested_entries), 1)
+        self.assertEqual(
+            nested_entries[0]["url"],
+            "https://github.com/Argus-AiTeam/argus-mathematics/tree/main/open-problems/3059",
+        )
+
+        custom_en_md = "| Question | What |\n|---|---|\n| Bapat's q-permanent conjecture | [Proof](submissions/bapat/) |\n"
+        en_entries = venues.parse_live_miner_index(custom_en_md, "mxym/math", "README.en.md")
+        self.assertEqual(len(en_entries), 1)
+        self.assertEqual(
+            en_entries[0]["url"],
+            "https://github.com/mxym/math/tree/main/submissions/bapat",
+        )
 
 
 if __name__ == "__main__":
