@@ -8791,6 +8791,28 @@
           "robertson-graph:degree-exclusion-implies-uniqueness"
         ]
       },
+      "roudneff-complete-cells-d5:cyclic-complete-cell-maximizers": {
+        "checked_results": [
+          {
+            "case": "roudneff-complete-cells-d5:cyclic-complete-cell-maximizers",
+            "check": "review: audited arXiv:2303.14212 TeX verbatim (Thms 4.1-4.3, Conj 4.4, closing n<=2d+1 question), Karp 1503.05622 Prop 3.12 uniform perturbation, HKM 2306.00414 sec 3.3, and 2509.20255v2; verified line-by-line nonsimple facet/flip equivalence, deletion-contraction inequality, inseparability circle (m>=r+2) and overlap orientation gluing (n>=r+4), basis-exchange cocycle b_ij=t_i t_j, short-circuit sign-variation strict loss, and all base cases d=2..4; replayed verify.py --catalog (9 cyclic arrangements, 4 gluing reconstructions, 8 strict controls, 4064 sign words + 8 controls, and live Finschi uniform catalogs 4/11/135 in ranks 3/4/5) under -E -B -O",
+            "checked": true,
+            "claim": "proof",
+            "id": "roudneff-complete-cells-d5:cyclic-complete-cell-maximizers:conjecture-4-4-dims-2-to-4-and-finite-reduction",
+            "locator": "README.md, Opening Theorem (Conjecture 4.4 of Hernandez-Ortiz-Knauer-Montejano-Scheucher Exp. Math. 2025 proved for d=2,3,4 and all n>=d+1 including nonsimple and nonrealizable arrangements), Recognition Lemma (r>=3, n>=r+4), Strict-Loss Lemma (short signed circuit + sign-variation cover), and Finite Reduction (answering closing question for all D>=3 and reducing d=5, n>=11 to simple n=11)",
+            "quote": "Let $C_d(n)$ be the number of full-dimensional cells having a facet on every pseudohyperplane in the cyclic arrangement of $n$ pseudohyperplanes in real projective $d$-space. For $2\\le d\\le4$ and every $n\\ge d+1$, the cyclic arrangement is the **unique maximizer up to combinatorial isomorphism**, among all essential arrangements of $n$ distinct pseudohyperplanes. This proves Conjecture 4.4 of Hernández-Ortiz, Knauer, Montejano and Scheucher in these dimensions.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/fc1b45f8567b89a3dd5a01c45c8bcc6f0e6e559e/experiments/cyclic-complete-cell-maximizers/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "ruskey-savage-hypercube:q8-raw-matching-census": {
         "checked_results": [
           {
@@ -11667,7 +11689,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T06:03:36Z",
+  "generated_at": "2026-12-07T06:29:14Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -16484,10 +16506,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1083,
+      "active": 1082,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 352,
+      "ours": 353,
       "quiet": 3491
     },
     "coverage_tier": {
@@ -16502,9 +16524,9 @@
       "settled": 102
     },
     "drift": {
-      "current": 1311,
+      "current": 1310,
       "moved": 228,
-      "unchecked": 3435
+      "unchecked": 3436
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -16520,7 +16542,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 394,
+      "truth_mines": 395,
       "wikipedia": 375
     },
     "own_mentions": 1506,
