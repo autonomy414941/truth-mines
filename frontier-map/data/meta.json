@@ -2884,6 +2884,26 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "classical-ramsey-numbers-small:four-colour-ramsey-star-weights": {
+        "checked_results": [
+          {
+            "case": "classical-ramsey-numbers-small:four-colour-ramsey-star-weights",
+            "check": "review: live prior-art check (2026-12-07) across DS1 Rev. 18, ramseygraphs.org, Dauth (5770baac74), Mouhib v1.1.0/v1.3.0 (432/433, 1485/1495, 5938/5978), V3R1T4S, arXiv, and Zenodo confirmed strict record; clean-room verifier confirmed B(3,4,4)=77, B(3,3,3,4)=154, 36 caps, 24 squares, 5456 degree profiles (min -J = 19093316627606128), 3624 valid K_4 patterns in 72 orbits (min orbit sum 8822081759 at n=429, -14256112181807 at n=428), and empirical expectation signs on Paley(17) and a 4-colour K_12; replayed verify_weights.py (1.07s PASS)",
+            "checked": true,
+            "claim": "bound",
+            "id": "classical-ramsey-numbers-small:four-colour-ramsey-star-weights:r3344-le-429",
+            "locator": "README.md, Theorem, weights.json, and verify_weights.py (exact-integer 4-vertex cap/edge-square/star certificate proving R(3,3,4,4) <= 429 from published R(3,3,4) <= 30 alone across 5,456 degree profiles and 72 orbits of 3,624 valid labelled K_4 colourings; standard four-colour recurrence with Dauth R(4,4,4) <= 198 gives R(3,4,4,4) <= 1483 and R(4,4,4,4) <= 5930)",
+            "quote": "**Theorem.** Every four-colouring of the edges of \\(K_{429}\\) contains a triangle in one of the first two colours or a \\(K_4\\) in one of the last two. Thus \\(R(3,3,4,4)\\le429\\). The sole non-elementary input to this certificate is the published \\(R(3,3,4)\\le30\\). Two further bounds follow by the ordinary neighbourhood recurrence using Dauth's separate computer-assisted \\(R(4,4,4)\\le198\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/e72820f559630d5226ca3794f7cb5cd09ff12eed/experiments/four-colour-ramsey-star-weights/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "collatz-conjecture:contiguous-convergence-range": {
         "checked_results": [
           {
@@ -13093,7 +13113,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T13:15:56Z",
+  "generated_at": "2026-12-07T13:43:25Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -17910,10 +17930,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1074,
+      "active": 1073,
       "crowded": 46,
       "dead_end": 2,
-      "ours": 366,
+      "ours": 367,
       "quiet": 3486
     },
     "coverage_tier": {
@@ -17946,7 +17966,7 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 406,
+      "truth_mines": 407,
       "wikipedia": 375
     },
     "own_mentions": 1506,
