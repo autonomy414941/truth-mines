@@ -6803,6 +6803,17 @@
             "quote": "**Theorem.** The following properties of a word $w$ are equivalent.\n\n1. The word is totally decomposable.\n2. For every uniquely divisible group and every $A,B$ in it, $w(X,A)=B$ has exactly one solution.\n3. For every such group and every $A,B$, the equation has a solution.\n4. The equation admits a radical expression for a solution.",
             "source": "https://github.com/tomato414941/truth-mines/blob/7685103e7275ceddda9aafb94fd6fa7f858a1466/experiments/divisible-group-word-equations/README.md",
             "type": "result"
+          },
+          {
+            "case": "hillar-levine-rhea-totally-decomposable-words",
+            "check": "review: off-box Lean v4.35.0 build PASS (3328/3328 jobs, 0 errors); tools/verify_lean.py --compiled PASS (162 theorems, 0 disallowed axioms, 0 broad imports); #frontier settles HillarLevineRheaConjecture and NonDecomposableMetabelianObstruction; #print axioms strictly [propext, Classical.choice, Quot.sound]; 100% faithful to HLR BLMS 2013 Conjecture 1.4",
+            "checked": true,
+            "claim": "proof",
+            "id": "hillar-levine-rhea-totally-decomposable-words:conjecture-one-four-equivalence:lean-proof",
+            "locator": "TruthMines/DivisibleGroupWordEquations/Questions.lean (lines 15-38): hillarLevineRheaConjecture_proved, nonDecomposableMetabelianObstruction_proved; Main.lean: hillar_levine_rhea_tfae",
+            "quote": "  ∀ w : Word,\n    [IsTotallyDecomposable w,\n      ∀ (G : Type) [Group G], IsUniquelyDivisible G → ∀ a b : G, ∃! x : G, w.eval x a = b,\n      ∀ (G : Type) [Group G], IsUniquelyDivisible G → ∀ a b : G, ∃ x : G, w.eval x a = b,\n      ∀ (G : Type) [Group G], IsUniquelyDivisible G → derivedSeries G 2 = ⊥ →\n        ∀ a b : G, ∃ x : G, w.eval x a = b,\n      AdmitsRadicalSolution.{0} w,\n      ∃ x : FreeUniquelyDivisibleGroup,\n        w.eval x FreeUniquelyDivisibleGroup.genA = FreeUniquelyDivisibleGroup.genB].TFAE",
+            "source": "https://github.com/tomato414941/truth-mines/blob/8553a42c5c1361a9639ac7de42adb760176890a0/TruthMines/DivisibleGroupWordEquations/Questions.lean",
+            "type": "result"
           }
         ],
         "flaws": [],
@@ -8171,6 +8182,28 @@
             "type": "result"
           }
         ],
+        "outgoing_implications": []
+      },
+      "latin-tableau-conjecture:two-part-sizes": {
+        "checked_results": [
+          {
+            "case": "latin-tableau-conjecture:two-part-sizes",
+            "check": "review: off-box Lean v4.35.0 build PASS (3328/3328 jobs, 0 errors); tools/verify_lean.py --compiled PASS (61 theorems, 0 disallowed axioms, 0 broad imports); #frontier settles LatinTableauConjectureTwoPartSizes and LatinTableauTwoPartTypes (keeping LatinTableauConjectureAll open); #print axioms strictly [propext, Classical.choice, Quot.sound]; 100% faithful to Chow-Fan-Goemans-Vondrak Latin Tableau Conjecture for <= 2 distinct row lengths",
+            "checked": true,
+            "claim": "proof",
+            "id": "latin-tableau-conjecture:two-part-sizes:lean-proof",
+            "locator": "TruthMines/LatinTableauConjecture/Questions.lean (lines 20-34): latinTableauConjectureTwoPartSizes_proved, latinTableauTwoPartTypes_proved; Main.lean: theoremA_at_most_two_part_sizes, theoremB_twoPart_iff",
+            "quote": "def LatinTableauConjectureTwoPartSizes : Prop :=\n  ∀ yd : YoungDiagram, yd.rowLens.toFinset.card ≤ 2 → LatinTableauConjectureFor yd\n\ntheorem latinTableauConjectureTwoPartSizes_proved : LatinTableauConjectureTwoPartSizes :=\n  theoremA_at_most_two_part_sizes",
+            "source": "https://github.com/tomato414941/truth-mines/blob/8553a42c5c1361a9639ac7de42adb760176890a0/TruthMines/LatinTableauConjecture/Questions.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "lebesgue-universal-covering:allowing-reflections": {
@@ -14411,7 +14444,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-08T14:50:30Z",
+  "generated_at": "2026-12-08T17:59:46Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -19228,10 +19261,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1086,
+      "active": 1085,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 395,
+      "ours": 402,
       "quiet": 3486
     },
     "coverage_tier": {
@@ -19246,9 +19279,9 @@
       "settled": 107
     },
     "drift": {
-      "current": 1345,
+      "current": 1349,
       "moved": 205,
-      "unchecked": 3466
+      "unchecked": 3468
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -19264,32 +19297,32 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 434,
+      "truth_mines": 440,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 5016,
+    "problems": 5022,
     "status": {
       "bounded": 191,
       "claimed": 212,
-      "open": 3549,
-      "settled": 1064
+      "open": 3550,
+      "settled": 1069
     },
     "tier": {
-      "catalog": 4402,
+      "catalog": 4408,
       "frontier": 340,
       "landmark": 231,
       "millennium": 6,
       "watch": 37
     },
-    "truth_mines_open": 55,
-    "truth_mines_questions": 222,
-    "truth_mines_settled": 167,
+    "truth_mines_open": 56,
+    "truth_mines_questions": 228,
+    "truth_mines_settled": 172,
     "verification": {
       "certificate": 127,
-      "lean": 536,
-      "none": 3447,
-      "paper": 891,
+      "lean": 543,
+      "none": 3448,
+      "paper": 889,
       "unverified": 15
     }
   }
