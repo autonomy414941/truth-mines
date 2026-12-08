@@ -8,16 +8,18 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 | --- | --- | --- |
 | [Core/Permanent.lean](Core/Permanent.lean) | Shared `Matrix.permanent` identities (permutation invariance, conjugation, scaling, block-diagonal multiplicativity) | `CholletBipartiteCorrelations` |
 | [Core/Resolvent.lean](Core/Resolvent.lean) | Shared bounded-operator resolvent, isometric conjugation, finite-dimensional invariant restriction, and analytic inverse lemmas | `QuadraticKreissPowerBounds`, `LaurentLocalPerturbations`, `ToeplitzSpectralValueJumps` |
+| [Core/Unitary.lean](Core/Unitary.lean) | Shared complex Hilbert–Schmidt inner product, orthonormal Hermitian basis, commuting real-symmetric eigenbasis, and smooth unitary exponential curves | `AlmostHadamardAmplification` |
 | [KroneckerSDP](KroneckerSDP/README.md) | Rational Kronecker-product PSD certificate engine | `AlpernRendezvous`, `HypercubeC6Turan` |
 | [Frontier.lean](Frontier.lean) | Kernel-checked `@[open_question]` and `#frontier` metadata | All registered question modules |
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (65)
+## All packages (66)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
 | [AdjacentDivisors](AdjacentDivisors/README.md) | Least preimages of OEIS A251758 (`adjacentDivisorRatio`) | |
+| [AlmostHadamardAmplification](AlmostHadamardAmplification/README.md) | Universal order-four Hadamard and cyclic Fourier characterizations of flat unitaries for $E_p$, phase-selection minimality, explicit order-16 cutoff, and real flat orthogonal Hessian splitting | |
 | [AlpernRendezvous](AlpernRendezvous/README.md) | Alpern's symmetric rendezvous value on the line ($4.199 \le R^s \le 4.25452$) | [`PALOMAR-2026-12-05-000052`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000052&version=1) |
 | [AngularGaussianModes](AngularGaussianModes/README.md) | Modes and extrema classification of the elliptically symmetric angular Gaussian distribution | |
 | [BiTwistedConjugacyUpperBound](BiTwistedConjugacyUpperBound/README.md) | Bi-twisted conjugacy upper bounds in finite groups | |

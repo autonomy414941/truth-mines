@@ -1,6 +1,7 @@
 import TruthMines.Frontier
 import TruthMines.Core.Permanent
 import TruthMines.Core.Resolvent
+import TruthMines.Core.Unitary
 import TruthMines.KroneckerSDP.Sound
 import TruthMines.MultiplicativeComplexity.Basic
 import TruthMines.MultiplicativeComplexity.OutputProjections
@@ -107,3 +108,4 @@ import TruthMines.CholletBipartiteCorrelations.Questions
 import TruthMines.QuadraticKreissPowerBounds.Questions
 import TruthMines.LaurentLocalPerturbations.Questions
 import TruthMines.ToeplitzSpectralValueJumps.Questions
+import TruthMines.AlmostHadamardAmplification.Questions
