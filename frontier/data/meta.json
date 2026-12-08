@@ -11000,6 +11000,17 @@
             "quote": "A Latin square has no odd integer weight exactly when its rows,\ncolumns and symbols can be grouped into odd-sized blocks whose pattern is\nthe addition table of an even cyclic group.",
             "source": "https://github.com/tomato414941/truth-mines/blob/ff834e1413bbde05455632032cde1efd84737888/experiments/ryser-latin-square-transversal/README.md",
             "type": "result"
+          },
+          {
+            "case": "ryser-latin-square-transversal:odd-integer-weights",
+            "check": "review: off-box Lean 4.35.0 build PASS (1357/1357 jobs); tools/verify_lean.py --compiled PASS (94 theorems, 0 disallowed axioms, 0 broad imports); #frontier settles 5 Ryser/Pula questions; #print axioms strictly [propext, Classical.choice, Quot.sound]",
+            "checked": true,
+            "claim": "proof",
+            "id": "ryser-latin-square-transversal:odd-integer-weights:lean-proof",
+            "locator": "TruthMines/RyserLatinSquareTransversal/Questions.lean (lines 58-69)",
+            "quote": "def PulaOddWeightBlockCharacterization : Prop :=\n  ∀ (n : ℕ) (L : Fin n → Fin n → Fin n),\n    IsLatinSquare L →\n      (¬ HasOddWeight L ↔ ¬ HasKWeight L 1) ∧\n      (¬ HasOddWeight L ↔ ∃ m q : ℕ, 1 ≤ m ∧ Odd q ∧ HasCyclicBlockPattern L (2 * m) q) ∧\n      (¬ HasOddWeight L ↔\n        ∃ a q : ℕ, 1 ≤ a ∧ Odd q ∧ n = 2 ^ a * q ∧ HasCyclicBlockPattern L (2 ^ a) q)\n\n/-- Unconditional formal proof of `PulaOddWeightBlockCharacterization`. -/\ntheorem pulaOddWeightBlockCharacterization_proved : PulaOddWeightBlockCharacterization :=\n  fun _ _ hL => no_odd_weight_iff_odd_cyclic_block_pattern hL",
+            "source": "https://github.com/tomato414941/truth-mines/blob/3c8bf74f306019af9116f8125ea05de5caf9dd23/TruthMines/RyserLatinSquareTransversal/Questions.lean",
+            "type": "result"
           }
         ],
         "flaws": [],
@@ -11044,6 +11055,17 @@
             "quote": "Every Latin square admits a near 1-weight with any prescribed missing row\nand column.",
             "source": "https://github.com/tomato414941/truth-mines/blob/ff834e1413bbde05455632032cde1efd84737888/experiments/ryser-latin-square-transversal/README.md",
             "type": "result"
+          },
+          {
+            "case": "ryser-latin-square-transversal:prescribed-row-and-column-near-integer-one-weight",
+            "check": "review: off-box Lean 4.35.0 build PASS (1357/1357 jobs); tools/verify_lean.py --compiled PASS (94 theorems, 0 disallowed axioms, 0 broad imports); #frontier settles 5 Ryser/Pula questions; #print axioms strictly [propext, Classical.choice, Quot.sound]",
+            "checked": true,
+            "claim": "proof",
+            "id": "ryser-latin-square-transversal:prescribed-row-and-column-near-integer-one-weight:lean-proof",
+            "locator": "TruthMines/RyserLatinSquareTransversal/Questions.lean (lines 44-51)",
+            "quote": "def PulaNearOneWeightQuestion : Prop :=\n  ∀ (n : ℕ) (L : Fin n → Fin n → Fin n),\n    IsLatinSquare L → ∀ i₀ j₀ : Fin n, HasNearOneWeight L i₀ j₀\n\n/-- Unconditional formal proof of `PulaNearOneWeightQuestion`. -/\ntheorem pulaNearOneWeightQuestion_proved : PulaNearOneWeightQuestion :=\n  fun _ _ hL i₀ j₀ => every_latin_square_has_near_one_weight hL i₀ j₀",
+            "source": "https://github.com/tomato414941/truth-mines/blob/3c8bf74f306019af9116f8125ea05de5caf9dd23/TruthMines/RyserLatinSquareTransversal/Questions.lean",
+            "type": "result"
           }
         ],
         "flaws": [],
@@ -11087,6 +11109,17 @@
             "locator": "Two moving cycles per coordinate; prime-order p symmetry at order 2p+f with f odd and 1 <= f < p",
             "quote": "with an autotopism of order $p$ has a transversal whenever its fixed\nsubsquare does.",
             "source": "https://github.com/tomato414941/truth-mines/blob/ff834e1413bbde05455632032cde1efd84737888/experiments/ryser-latin-square-transversal/AUTOTOPISMS.md",
+            "type": "result"
+          },
+          {
+            "case": "ryser-latin-square-transversal:two-moving-cycles-with-odd-fixed-order",
+            "check": "review: off-box Lean 4.35.0 build PASS (1357/1357 jobs); tools/verify_lean.py --compiled PASS (94 theorems, 0 disallowed axioms, 0 broad imports); #frontier settles 5 Ryser/Pula questions; #print axioms strictly [propext, Classical.choice, Quot.sound]",
+            "checked": true,
+            "claim": "proof",
+            "id": "ryser-latin-square-transversal:two-moving-cycles-with-odd-fixed-order:lean-proof",
+            "locator": "TruthMines/RyserLatinSquareTransversal/Questions.lean (lines 104-118)",
+            "quote": "def PrimeAutotopismTwoMovingCyclesTransversalExtension : Prop :=\n  ∀ (n p f : ℕ) (L : Fin n → Fin n → Fin n) (α β γ : Equiv.Perm (Fin n)),\n    IsLatinSquare L → Nat.Prime p → Odd f → f < p → n = 2 * p + f →\n      IsAutotopism L α β γ → α ^ p = 1 → β ^ p = 1 → γ ^ p = 1 →\n      (α ≠ 1 ∨ β ≠ 1 ∨ γ ≠ 1) →\n      SubsquareHasTransversal L (fixSet α) (fixSet β) (fixSet γ) →\n      HasTransversal L\n\n/-- Unconditional formal proof of `PrimeAutotopismTwoMovingCyclesTransversalExtension`. -/\ntheorem primeAutotopismTwoMovingCyclesTransversalExtension_proved :\n    PrimeAutotopismTwoMovingCyclesTransversalExtension :=\n  fun _ _ _ _ _ _ _ hL hp hOddF hf_lt hn hAuto hα hβ hγ hNontriv hSubT =>\n    transversal_of_prime_autotopism_two_moving_cycles hL hp hOddF hf_lt hn hAuto hα hβ hγ hNontriv\n      hSubT",
+            "source": "https://github.com/tomato414941/truth-mines/blob/3c8bf74f306019af9116f8125ea05de5caf9dd23/TruthMines/RyserLatinSquareTransversal/Questions.lean",
             "type": "result"
           }
         ],
@@ -12348,6 +12381,17 @@
             "locator": "README.md, Theorem 1 (even multiplicities), Theorem 2 (sharp regular threshold), and Truszczynski (1983, p. 759) consequences",
             "quote": "**Theorem 1 (even multiplicities).** If every \\(b_v\\) is even, every block-list assignment of size at least \\(D\\) admits a proper edge coloring of \\(G[\\mathbf b]\\). Every proper precoloring of \\(G\\) from a palette of \\(D+2\\) colors extends to a total coloring of the blowup using that palette, with each fiber retaining its base vertex's color.",
             "source": "https://github.com/tomato414941/truth-mines/blob/ac2b737f418ca7c62c48a3921ec7d7d511487ff7/experiments/total-coloring-independent-blowups/README.md",
+            "type": "result"
+          },
+          {
+            "case": "total-coloring-conjecture:independent-blowups",
+            "check": "review: off-box Lean 4.35.0 build PASS (1357/1357 jobs incl. LatinTableauConjecture regression); tools/verify_lean.py --compiled PASS (75 theorems, 0 disallowed axioms, 0 broad imports); #frontier settles 5 total-coloring blowup questions; #print axioms strictly [propext, Classical.choice, Quot.sound]",
+            "checked": true,
+            "claim": "proof",
+            "id": "total-coloring-conjecture:independent-blowups:lean-proof",
+            "locator": "TruthMines/TotalColoringIndependentBlowups/Questions.lean (lines 21-106)",
+            "quote": "def EvenBlowupBlockListAndPrescribedTotalColoring : Prop :=\n  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]\n    (b : V → ℕ),\n    (∀ v : V, 0 < b v) → (∀ v : V, Even (b v)) →\n    HasBlockListEdgeColoring G b (maxWeightedDeg G b) ∧\n    HasPrescribedBaseTotalExtension G b (maxWeightedDeg G b + 2)\n\ntheorem evenBlowupBlockListAndPrescribedTotalColoring_proved :\n    EvenBlowupBlockListAndPrescribedTotalColoring :=\n  fun _ _ _ G _ b hb_pos hb_ev =>\n    ⟨even_multiplicities_hasBlockListEdgeColoring G b hb_pos hb_ev,\n     even_multiplicities_hasPrescribedBaseTotalExtension G b hb_pos hb_ev⟩",
+            "source": "https://github.com/tomato414941/truth-mines/blob/2c8f5cfa27e297325c706b18584b7d658826e560/TruthMines/TotalColoringIndependentBlowups/Questions.lean",
             "type": "result"
           }
         ],
@@ -14578,7 +14622,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-08T19:32:18Z",
+  "generated_at": "2026-12-08T20:00:33Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -19398,7 +19442,7 @@
       "active": 1086,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 419,
+      "ours": 432,
       "quiet": 3486
     },
     "coverage_tier": {
@@ -19413,9 +19457,9 @@
       "settled": 107
     },
     "drift": {
-      "current": 1364,
+      "current": 1372,
       "moved": 203,
-      "unchecked": 3473
+      "unchecked": 3478
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -19431,32 +19475,32 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 457,
+      "truth_mines": 470,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 5040,
+    "problems": 5053,
     "status": {
       "bounded": 192,
       "claimed": 212,
-      "open": 3550,
-      "settled": 1086
+      "open": 3553,
+      "settled": 1096
     },
     "tier": {
-      "catalog": 4425,
+      "catalog": 4438,
       "frontier": 340,
       "landmark": 232,
       "millennium": 6,
       "watch": 37
     },
-    "truth_mines_open": 56,
-    "truth_mines_questions": 245,
-    "truth_mines_settled": 189,
+    "truth_mines_open": 59,
+    "truth_mines_questions": 258,
+    "truth_mines_settled": 199,
     "verification": {
-      "certificate": 124,
-      "lean": 565,
-      "none": 3448,
-      "paper": 888,
+      "certificate": 123,
+      "lean": 577,
+      "none": 3451,
+      "paper": 887,
       "unverified": 15
     }
   }
