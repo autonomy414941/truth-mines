@@ -82,6 +82,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [RadoModular](RadoModular/README.md) | Rado boundedness modulo a prime in fixed characteristic | |
 | [ReciprocalGammaLogConcavity](ReciprocalGammaLogConcavity/README.md) | Sharp positive-parameter classification for reciprocal Gamma Turánians | |
 | [RepeatedFrameMinimizers](RepeatedFrameMinimizers/README.md) | Transition exponent for balanced repetitions of an orthonormal basis | |
+| [RyserLatinSquareTransversal](RyserLatinSquareTransversal/README.md) | Integer weights on Latin squares and transversal extensions under prime-order autotopisms | |
 | [ShortestShadowPathsOnCubes](ShortestShadowPathsOnCubes/Challenge.lean) | Shortest shadow paths on realized combinatorial $d$-cubes (Black Open Problem 3.5) | [`PALOMAR-2026-12-06-000010`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000010&version=1) |
 | [SphericalSoftPacking](SphericalSoftPacking/README.md) | Spherical soft-packing energy in the orthoplex-bound range | |
 | [StochasticVotingAcyclicity](StochasticVotingAcyclicity/README.md) | Acyclicity of strictly beneficial structural transitions under simple voting | |
