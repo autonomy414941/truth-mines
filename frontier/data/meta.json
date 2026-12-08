@@ -4316,6 +4316,17 @@
             "quote": "When either numerator degree is less than two, the density is unbounded and has no finite-valued maximizer.",
             "source": "https://github.com/tomato414941/truth-mines/blob/9e19773c74bf48774e1b9932db092f40341eef0a/experiments/bivariate-f-modes/README.md",
             "type": "result"
+          },
+          {
+            "case": "el-bassiouny-jones-bivariate-f-modes",
+            "check": "review: off-box Lean 4.35.0 build PASS (3449 jobs + ReciprocalGammaLogConcavity regression 2914 jobs); tools/verify_lean.py --compiled PASS (111 theorems, 0 disallowed axioms); #frontier settles joint/boundary mode classification and sharp TP2 boundary; #print axioms strictly standard",
+            "checked": true,
+            "claim": "proof",
+            "id": "el-bassiouny-jones-bivariate-f-modes:joint-mode-and-tp2-classification:lean-proof",
+            "locator": "TruthMines/BivariateFModes/Questions.lean (lines 14-68) and TruthMines/Core/BetaIntegral.lean",
+            "quote": "  (∀ ⦃n₁ n₂ ν₁ ν₂ : ℝ⦄, 0 < n₁ → 0 < n₂ → 0 < ν₁ → ν₁ ≤ ν₂ →\n    (IsTP2OnOpenQuadrant (bivariateFDensity n₁ n₂ ν₁ ν₂) ↔\n      (ν₂ - ν₁ = 0 ∨ 2 ≤ ν₂ - ν₁)) ∧\n    ((ν₂ - ν₁ = 0 ∨ 2 ≤ ν₂ - ν₁) →\n      (∀ F₁ > 0, ∀ F₂ > 0,\n        0 < deriv (fun u₁ ↦ deriv (fun u₂ ↦ Real.log (bivariateFDensity n₁ n₂ ν₁ ν₂ u₁ u₂)) F₂) F₁) ∧\n      (∀ ⦃F₁ F₁' F₂ F₂' : ℝ⦄, 0 < F₁ → F₁ < F₁' → 0 < F₂ → F₂ < F₂' →\n        0 < bivariateFDensity n₁ n₂ ν₁ ν₂ F₁ F₂ * bivariateFDensity n₁ n₂ ν₁ ν₂ F₁' F₂' -\n          bivariateFDensity n₁ n₂ ν₁ ν₂ F₁ F₂' * bivariateFDensity n₁ n₂ ν₁ ν₂ F₁' F₂)) ∧\n    (0 < ν₂ - ν₁ ∧ ν₂ - ν₁ < 2 →\n      ∃ F₁ F₁' F₂ F₂' : ℝ, 0 < F₁ ∧ F₁ < F₁' ∧ 0 < F₂ ∧ F₂ < F₂' ∧\n        bivariateFDensity n₁ n₂ ν₁ ν₂ F₁ F₂ * bivariateFDensity n₁ n₂ ν₁ ν₂ F₁' F₂' -\n          bivariateFDensity n₁ n₂ ν₁ ν₂ F₁ F₂' * bivariateFDensity n₁ n₂ ν₁ ν₂ F₁' F₂ < 0))",
+            "source": "https://github.com/tomato414941/truth-mines/blob/3b535965f88aaaa2dfe43f75eae24dff79212e6f/TruthMines/BivariateFModes/Questions.lean",
+            "type": "result"
           }
         ],
         "flaws": [],
@@ -4338,6 +4349,17 @@
             "quantity": "universal conditional unimodality or monotonicity of F2 given F1",
             "quote": "has exactly two strict modes separated by a strict local minimum.",
             "source": "https://github.com/tomato414941/truth-mines/blob/9e19773c74bf48774e1b9932db092f40341eef0a/experiments/bivariate-f-modes/README.md",
+            "type": "result"
+          },
+          {
+            "case": "el-bassiouny-jones-bivariate-f-modes:conditional-f2-given-f1",
+            "check": "review: off-box Lean 4.35.0 build PASS (3449 jobs); tools/verify_lean.py --compiled PASS (0 disallowed axioms); #frontier settles bimodal counterexample refuting F2|F1 conditional unimodality (El-Bassiouny-Jones 2009 Sec. 2.6 Eq. 7); #print axioms strictly standard",
+            "checked": true,
+            "claim": "refutation",
+            "id": "el-bassiouny-jones-bivariate-f-modes:conditional-f2-given-f1:lean-refutation",
+            "locator": "TruthMines/BivariateFModes/Questions.lean (lines 75-89)",
+            "quote": "def BivariateFConditionalBimodality : Prop :=\n  HasTwoStrictModesSeparatedByStrictMin (condDensityF2GivenF1 40 50 40 41 100) ∧\n  (∃ m₁ u m₂ : ℝ,\n    50 * m₁ / 41 ∈ Ioo (19744 / 1000 : ℝ) (19745 / 1000 : ℝ) ∧\n    50 * u / 41 ∈ Ioo (31395 / 1000 : ℝ) (31396 / 1000 : ℝ) ∧\n    50 * m₂ / 41 ∈ Ioo (39327 / 1000 : ℝ) (39328 / 1000 : ℝ) ∧\n    StrictMonoOn (condDensityF2GivenF1 40 50 40 41 100) (Ioc 0 m₁) ∧\n    StrictAntiOn (condDensityF2GivenF1 40 50 40 41 100) (Icc m₁ u) ∧\n    StrictMonoOn (condDensityF2GivenF1 40 50 40 41 100) (Icc u m₂) ∧\n    StrictAntiOn (condDensityF2GivenF1 40 50 40 41 100) (Ici m₂)) ∧\n  (∃ δ > 0, ∀ f₁ ∈ Ioo (100 - δ) (100 + δ),\n    HasTwoStrictModesSeparatedByStrictMin (condDensityF2GivenF1 40 50 40 41 f₁))\n\ntheorem bivariateFConditionalBimodality_proved : BivariateFConditionalBimodality :=\n  condDensityF2GivenF1_bimodal_counterexample",
+            "source": "https://github.com/tomato414941/truth-mines/blob/3b535965f88aaaa2dfe43f75eae24dff79212e6f/TruthMines/BivariateFModes/Questions.lean",
             "type": "result"
           }
         ],
@@ -11972,6 +11994,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "sunflower-numbers-small-parameters:rank-3-bounds": {
+        "checked_results": [
+          {
+            "case": "sunflower-numbers-small-parameters:rank-3-bounds",
+            "check": "review: off-box Lean 4.35.0 build PASS (3449 jobs); tools/verify_lean.py --compiled PASS (36 theorems, 0 disallowed axioms, 0 broad imports); #frontier settles all SunflowerBounds questions; #print axioms strictly standard; certifies 86<=f(3,5)<=132, f(3,6)<=232, 266<=f(3,7)<=417 & Chvatal-Hanson",
+            "checked": true,
+            "claim": "proof",
+            "id": "sunflower-numbers-small-parameters:rank-3-bounds:lean-proof",
+            "locator": "TruthMines/SunflowerBounds/Questions.lean (lines 12-37), Main.lean, and TruthMines/Core/ChvatalHanson.lean",
+            "quote": "def RankThreeFivePetalSunflowerBounds : Prop :=\n  (∃ F : Finset (Finset (Fin 22)), IsThreeUniform F ∧ IsSunflowerFree 5 F ∧ F.card = 86) ∧\n  (∀ (α : Type) [DecidableEq α] (F : Finset (Finset α)),\n    IsThreeUniform F → IsSunflowerFree 5 F → F.card ≤ 132)\n\ntheorem rankThreeFivePetalSunflowerBounds_proved : RankThreeFivePetalSunflowerBounds :=\n  ⟨five_petal_witness_exists, fun _ _ _ h3 hSF => five_petal_upper_bound h3 hSF⟩",
+            "source": "https://github.com/tomato414941/truth-mines/blob/8774f22a684d14e056a66ce01c60b9c3d92531e7/TruthMines/SunflowerBounds/Questions.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "symplectic-isotopy-curves-cp2:maximal-contact-symplectic-cusps": {
         "checked_results": [
           {
@@ -12670,6 +12714,28 @@
             "type": "result"
           }
         ],
+        "outgoing_implications": []
+      },
+      "weak-tiling-small-integer-sets:cyclic-le-seven-and-prime-power-moduli": {
+        "checked_results": [
+          {
+            "case": "weak-tiling-small-integer-sets:cyclic-le-seven-and-prime-power-moduli",
+            "check": "review: off-box Lean 4.35.0 build PASS (3449 jobs); tools/verify_lean.py --compiled PASS (115 theorems, 0 disallowed axioms, 0 broad imports); #frontier settles cyclic |A|<=7 tiling, anchored-divisor tiling, and all ZMod(p^m) weak tiles without positive definiteness; #print axioms strictly standard",
+            "checked": true,
+            "claim": "proof",
+            "id": "weak-tiling-small-integer-sets:cyclic-le-seven-and-prime-power-moduli:lean-proof",
+            "locator": "TruthMines/WeakTilingSmallIntegerSets/Questions.lean (lines 13-44)",
+            "quote": "def CyclicWeakTilesAtMostSeven : Prop :=\n  ∀ (N : ℕ) [NeZero N] (A : Finset (ZMod N)),\n    A.Nonempty → A.card ≤ 7 → WeaklyTiles N A → Tiles N A\n\ntheorem cyclicWeakTilesAtMostSeven_proved : CyclicWeakTilesAtMostSeven :=\n  fun _ _ _ _ hcard hw => tiles_of_weaklyTiles_card_le_seven hcard hw",
+            "source": "https://github.com/tomato414941/truth-mines/blob/998eec900ba92dc0d8a6ffde6a59ef9d50b5bf94/TruthMines/WeakTilingSmallIntegerSets/Questions.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
         "outgoing_implications": []
       },
       "weight-monodromy-conjecture": {
@@ -14499,7 +14565,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-08T18:30:05Z",
+  "generated_at": "2026-12-08T18:55:08Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -19319,7 +19385,7 @@
       "active": 1086,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 408,
+      "ours": 416,
       "quiet": 3486
     },
     "coverage_tier": {
@@ -19334,9 +19400,9 @@
       "settled": 107
     },
     "drift": {
-      "current": 1354,
-      "moved": 204,
-      "unchecked": 3471
+      "current": 1361,
+      "moved": 203,
+      "unchecked": 3473
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -19352,32 +19418,32 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 446,
+      "truth_mines": 454,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 5029,
+    "problems": 5037,
     "status": {
       "bounded": 192,
       "claimed": 212,
       "open": 3550,
-      "settled": 1075
+      "settled": 1083
     },
     "tier": {
-      "catalog": 4414,
+      "catalog": 4422,
       "frontier": 340,
       "landmark": 232,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 56,
-    "truth_mines_questions": 234,
-    "truth_mines_settled": 178,
+    "truth_mines_questions": 242,
+    "truth_mines_settled": 186,
     "verification": {
-      "certificate": 126,
-      "lean": 551,
+      "certificate": 125,
+      "lean": 561,
       "none": 3448,
-      "paper": 889,
+      "paper": 888,
       "unverified": 15
     }
   }
