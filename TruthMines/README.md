@@ -14,7 +14,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (70)
+## All packages (71)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -51,6 +51,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [LatinTableauConjecture](LatinTableauConjecture/README.md) | Latin Tableau Conjecture for Young diagrams with at most two part sizes | |
 | [LaurentLocalPerturbations](LaurentLocalPerturbations/README.md) | Counterexample to the first equality of Böttcher–Embree–Lindner Conjecture 7.4 for locally perturbed Laurent operators | |
 | [LefschetzMatrixDeterminantDegree](LefschetzMatrixDeterminantDegree/README.md) | Determinant degree of the weak Lefschetz matrix family | |
+| [LinearAlternatingPseudoRotations](LinearAlternatingPseudoRotations/README.md) | Two-sided linear bounds on alternating labels in ultra-formal pseudo-rotations, answering the order-of-growth part of Çineli–Ginzburg–Gürel Remark 6.4 | |
 | [LuQiKengBergmanZeros](LuQiKengBergmanZeros/README.md) | Bergman kernel zeros on convex and strongly convex real-analytic domains in $\mathbb{C}^2$ | [`PALOMAR-2026-12-05-000038`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000038&version=1) |
 | [MatrixGeneralizedCommutator](MatrixGeneralizedCommutator/README.md) | Generalized commutators on matrix algebras $M_n(F)$ | |
 | [MetacyclicGroupDeterminants](MetacyclicGroupDeterminants/README.md) | Integer group determinants for $C_{p^2} \rtimes C_p$ | |
