@@ -2997,11 +2997,23 @@
             "source": "https://github.com/tomato414941/truth-mines/blob/40bdb56bda4d140688a9e75bafe1c53421129383/experiments/almost-hadamard-amplification/README.md",
             "type": "result",
             "value": 4
+          },
+          {
+            "case": "complex-almost-hadamard-tensor-characterization",
+            "check": "review: fresh off-box Lean v4.35.0 build of TruthMines.Frontier, TruthMines.Core.Unitary, and TruthMines.AlmostHadamardAmplification.Questions PASS (2792/2792 jobs, 0 errors, 0 sorry); tools/verify_lean.py --compiled PASS across all 7 files (147 public decls, 0 disallowed axioms, 0 broad imports); #frontier settles all 4 @[open_question] theorems and #print axioms on all 25 headline theorems strictly [propext, Classical.choice, Quot.sound]; 100% faithful to experiments/almost-hadamard-amplification over Mathlib Matrix.unitaryGroup and Matrix.kronecker",
+            "checked": true,
+            "claim": "proof",
+            "id": "complex-almost-hadamard-tensor-characterization:order-4-characterization:lean-proof",
+            "locator": "TruthMines/AlmostHadamardAmplification/Questions.lean (lines 50-201): universalOrderFourAmplification_proved, orderFourPhaseSelectionMinimality_proved, cyclicFourierAmplificationAndCutoff_proved, realFlatOrthogonalHessianSplitting_proved; Main.lean: isFlat_iff_forall_hadamard4_isLocalMax, isFlat_iff_forall_hadamard4_isLocalMin, isFlat_iff_eventually_fourier_isLocalMax, isFlat_iff_eventually_fourier_isLocalMin",
+            "quote": "(IsFlat U ↔ ∀ z : ℂ, ‖z‖ = 1 → IsLocalMaxOnUnitary p (U ⊗ₖ hadamard4 z))) ∧",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b221a69ad1df127f02b704bf7004fb3ea74b4e4c/TruthMines/AlmostHadamardAmplification/Questions.lean",
+            "type": "result"
           }
         ],
         "flaws": [],
         "grounded": [
-          "construction"
+          "construction",
+          "proof"
         ],
         "incoming_implications": [],
         "obstructions": [],
@@ -13852,7 +13864,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-07T23:33:31Z",
+  "generated_at": "2026-12-08T01:35:34Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -18672,7 +18684,7 @@
       "active": 1084,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 386,
+      "ours": 390,
       "quiet": 3484
     },
     "coverage_tier": {
@@ -18687,7 +18699,7 @@
       "settled": 107
     },
     "drift": {
-      "current": 1335,
+      "current": 1339,
       "moved": 206,
       "unchecked": 3462
     },
@@ -18705,30 +18717,30 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 425,
+      "truth_mines": 429,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 5003,
+    "problems": 5007,
     "status": {
       "bounded": 191,
       "claimed": 210,
       "open": 3547,
-      "settled": 1055
+      "settled": 1059
     },
     "tier": {
-      "catalog": 4393,
+      "catalog": 4397,
       "frontier": 339,
       "landmark": 228,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 55,
-    "truth_mines_questions": 213,
-    "truth_mines_settled": 158,
+    "truth_mines_questions": 217,
+    "truth_mines_settled": 162,
     "verification": {
-      "certificate": 127,
-      "lean": 524,
+      "certificate": 126,
+      "lean": 529,
       "none": 3447,
       "paper": 890,
       "unverified": 15
