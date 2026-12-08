@@ -16,7 +16,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (74)
+## All packages (75)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -90,6 +90,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [TolerantTverberg](TolerantTverberg/README.md) | Universal lower bound for tolerant Tverberg numbers | |
 | [TransferKrullPositiveSemirings](TransferKrullPositiveSemirings/README.md) | Transfer Krull positive semirings | |
 | [VossCycles](VossCycles/README.md) | Disproof at $k = 5$ of Voss's 1991 cycle conjecture | |
+| [WeakTilingSmallIntegerSets](WeakTilingSmallIntegerSets/README.md) | Cyclic weak tiles of at most seven elements, anchored cyclotomic divisors, and prime-power cyclic groups | |
 | [WeaklyZeroDivisorConnectivity](WeaklyZeroDivisorConnectivity/README.md) | Vertex connectivity of weakly zero-divisor graphs of commutative rings | |
 | [WellCoveredCartesianSquares](WellCoveredCartesianSquares/README.md) | Characterization of well-covered Cartesian squares | |
 | [WellCoveredPrisms](WellCoveredPrisms/Classification.lean) | Classification of triangle-free well-covered prisms | |

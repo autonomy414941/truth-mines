@@ -120,3 +120,4 @@ import TruthMines.LinearAlternatingPseudoRotations.Questions
 import TruthMines.ErdosMatchingNearPerfect.Questions
 import TruthMines.SunflowerBounds
 import TruthMines.BivariateFModes.Questions
+import TruthMines.WeakTilingSmallIntegerSets
