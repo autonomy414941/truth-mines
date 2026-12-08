@@ -14444,7 +14444,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-08T18:04:57Z",
+  "generated_at": "2026-12-08T18:10:52Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -19261,7 +19261,7 @@
   },
   "totals": {
     "attention": {
-      "active": 1085,
+      "active": 1086,
       "crowded": 47,
       "dead_end": 2,
       "ours": 402,
@@ -19271,9 +19271,9 @@
       "high": 21,
       "medium": 9
     },
-    "curated": 614,
+    "curated": 615,
     "curated_status": {
-      "bounded": 188,
+      "bounded": 189,
       "claimed": 105,
       "open": 214,
       "settled": 107
@@ -19281,14 +19281,14 @@
     "drift": {
       "current": 1349,
       "moved": 205,
-      "unchecked": 3468
+      "unchecked": 3469
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 614,
+      "curated": 615,
       "erdos": 116,
       "formal_conjectures": 1854,
       "github": 10,
@@ -19301,9 +19301,9 @@
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 5022,
+    "problems": 5023,
     "status": {
-      "bounded": 191,
+      "bounded": 192,
       "claimed": 212,
       "open": 3550,
       "settled": 1069
@@ -19311,7 +19311,7 @@
     "tier": {
       "catalog": 4408,
       "frontier": 340,
-      "landmark": 231,
+      "landmark": 232,
       "millennium": 6,
       "watch": 37
     },
@@ -19322,7 +19322,7 @@
       "certificate": 127,
       "lean": 543,
       "none": 3448,
-      "paper": 889,
+      "paper": 890,
       "unverified": 15
     }
   }
