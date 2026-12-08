@@ -111,3 +111,4 @@ import TruthMines.ToeplitzSpectralValueJumps.Questions
 import TruthMines.AlmostHadamardAmplification.Questions
 import TruthMines.TolerantRadon.Questions
 import TruthMines.BorsukEightDimensionalCover.Questions
+import TruthMines.PostHocOraclePowerLoss.Questions
