@@ -14,7 +14,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (66)
+## All packages (70)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -87,3 +87,4 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [WeaklyZeroDivisorConnectivity](WeaklyZeroDivisorConnectivity/README.md) | Vertex connectivity of weakly zero-divisor graphs of commutative rings | |
 | [WellCoveredCartesianSquares](WellCoveredCartesianSquares/README.md) | Characterization of well-covered Cartesian squares | |
 | [WellCoveredPrisms](WellCoveredPrisms/Classification.lean) | Classification of triangle-free well-covered prisms | |
+| [WilfKunzCertificates](WilfKunzCertificates/README.md) | Strict asymptotic Wilf density gap, finiteness of Wilf counterexamples at every fixed embedding dimension, and negative answer to Zhai's limiting density equality question | |
