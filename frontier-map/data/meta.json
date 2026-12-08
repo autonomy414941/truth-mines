@@ -11705,6 +11705,17 @@
             "quote": "Every set of 117 points in affine 38-space admits a bipartition whose two convex hulls still meet after any two points are removed. More generally, the tolerant Radon number satisfies $N(d,2,t)=(2+o(1))d$ whenever $2\\le t=o(d)$. The same counting argument disproves the formula in Hernández-Ortiz, Knauer and Montejano's Question 1.5 for uniform oriented matroids. At rank 78 and neighborliness 2 their proposed value is 116, whereas 117 is guaranteed even without realizability. At large rank we locate the entire interval of neighborliness degrees $k\\ge2$ on which their formula holds. [Original question, §1.1](https://arxiv.org/pdf/2306.00414)",
             "source": "https://github.com/tomato414941/truth-mines/blob/985dbd43bf5127ff8898cabc7b7504a9ef1e1b7b/experiments/tolerant-radon-and-neighborly-reorientations/README.md",
             "type": "result"
+          },
+          {
+            "case": "tolerant-radon-tverberg-small:tolerant-radon-and-neighborly-reorientations",
+            "check": "review: off-box Lean v4.35.0 build PASS (0 warnings across all new/modified modules including TolerantTverberg.{Main,Questions}); tools/verify_lean.py --compiled --json PASS on all 8 touched .lean files; #frontier settles FiniteTolerantRadonBounds and GeneralizedMcMullenFormula; #print axioms strictly [propext, Classical.choice, Quot.sound] on all 14 headline theorems; exact match to experiments/tolerant-radon-and-neighborly-reorientations Theorem 1 and HKM Question 1.5 (arXiv:2306.00414)",
+            "checked": true,
+            "claim": "proof",
+            "id": "tolerant-radon-tverberg-small:tolerant-radon-and-neighborly-reorientations:lean-refutation-hkm-q1-5-and-finite-bounds",
+            "locator": "TruthMines/TolerantRadon/Questions.lean (lines 13-37): finiteTolerantRadonBounds_proved, not_generalizedMcMullenFormula; FiniteBounds.lean (lines 59-82): tolerant_radon_117, finite_radon_bounds, finite_neighborliness_bounds",
+            "quote": "theorem not_generalizedMcMullenFormula : ¬ GeneralizedMcMullenFormula := by",
+            "source": "https://github.com/tomato414941/truth-mines/blob/36e95aaa6135eb5833196d69f5e7dda41d075009/TruthMines/TolerantRadon/Questions.lean",
+            "type": "result"
           }
         ],
         "flaws": [],
@@ -13864,7 +13875,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-08T01:35:34Z",
+  "generated_at": "2026-12-08T06:47:01Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -18684,7 +18695,7 @@
       "active": 1084,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 390,
+      "ours": 392,
       "quiet": 3484
     },
     "coverage_tier": {
@@ -18699,7 +18710,7 @@
       "settled": 107
     },
     "drift": {
-      "current": 1339,
+      "current": 1341,
       "moved": 206,
       "unchecked": 3462
     },
@@ -18717,30 +18728,30 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 429,
+      "truth_mines": 431,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 5007,
+    "problems": 5009,
     "status": {
       "bounded": 191,
       "claimed": 210,
       "open": 3547,
-      "settled": 1059
+      "settled": 1061
     },
     "tier": {
-      "catalog": 4397,
+      "catalog": 4399,
       "frontier": 339,
       "landmark": 228,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 55,
-    "truth_mines_questions": 217,
-    "truth_mines_settled": 162,
+    "truth_mines_questions": 219,
+    "truth_mines_settled": 164,
     "verification": {
       "certificate": 126,
-      "lean": 529,
+      "lean": 531,
       "none": 3447,
       "paper": 890,
       "unverified": 15
