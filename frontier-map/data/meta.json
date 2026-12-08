@@ -10110,6 +10110,17 @@
             "quote": "**Theorem.** Put $a=\\inf A$, $b=\\sup A$, $r=a/b$. Then\n$$\n\\sup_{P\\sim Q}\\ \\inf_{E\\geq0,\\ \\mathbb E_PE\\leq1}\\\n\\sup_{\\alpha\\in A}\\{\\beta(\\alpha)-\\pi_E(\\alpha)\\}=\\frac{1-r}{4}.\n\\tag{1}\n$$\nThe outer supremum ranges over simple experiments. Restricting it to experiments on at most three observations, or instead to uniform nulls on $[0,1]$ with smooth strictly decreasing positive alternative densities, gives the same value. For each experiment the construction below gives one $E$ satisfying, simultaneously for $a\\leq\\alpha\\leq b$, $\\alpha>0$,\n$$\n0\\leq \\beta(\\alpha)-\\pi_E(\\alpha)\n\\leq \\frac{\\beta(b)}4\\max\\{1-\\alpha/b,\\ 1-a/\\alpha\\}.\n\\tag{2}\n$$\nWhenever $a=0,b=1$, the construction gives $E=dQ/dP$ almost surely.",
             "source": "https://github.com/tomato414941/truth-mines/blob/f4ea8ff64fd20fe4b4a47ae2718ce35bc6eb8851/experiments/post-hoc-oracle-power-loss/README.md",
             "type": "result"
+          },
+          {
+            "case": "post-hoc-e-value-admissibility:post-hoc-oracle-power-loss",
+            "check": "review: clean staged off-box Lean v4.35.0 build PASS (3491/3491 jobs, 0 errors/warnings); tools/verify_lean.py --compiled PASS (13 files including Core/NeymanPearson.lean, 68 theorems, 0 disallowed axioms, 0 broad imports); #frontier settles PostHocMinimaxPowerLoss and PostHocSimultaneousPowerBound; #print axioms strictly [propext, Classical.choice, Quot.sound] across all 18 audited headline/core theorems; 100% faithful to experiments/post-hoc-oracle-power-loss Eqs. (1)-(2)",
+            "checked": true,
+            "claim": "proof",
+            "id": "post-hoc-e-value-admissibility:post-hoc-oracle-power-loss:lean-proof",
+            "locator": "TruthMines/PostHocOraclePowerLoss/Questions.lean (lines 15-38): postHocMinimaxPowerLoss_proved, postHocSimultaneousPowerBound_proved; Minimax.lean: minimax_eq; PowerBound.lean: simultaneous_score",
+            "quote": "  ∀ A : Set ℝ, A.Nonempty → A ⊆ Ioc 0 1 →\n    sSup (experimentLosses A) = (1 - sInf A / sSup A) / 4 ∧\n    sSup (threePointLosses A) = (1 - sInf A / sSup A) / 4 ∧\n    sSup (smoothLosses A) = (1 - sInf A / sSup A) / 4",
+            "source": "https://github.com/tomato414941/truth-mines/blob/7b959a7e388700116424d62349ae7e6ebb0eacf8/TruthMines/PostHocOraclePowerLoss/Questions.lean",
+            "type": "result"
           }
         ],
         "flaws": [],
@@ -14400,7 +14411,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-08T13:38:19Z",
+  "generated_at": "2026-12-08T14:50:30Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -19220,7 +19231,7 @@
       "active": 1086,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 393,
+      "ours": 395,
       "quiet": 3486
     },
     "coverage_tier": {
@@ -19235,7 +19246,7 @@
       "settled": 107
     },
     "drift": {
-      "current": 1343,
+      "current": 1345,
       "moved": 205,
       "unchecked": 3466
     },
@@ -19253,32 +19264,32 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 432,
+      "truth_mines": 434,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 5014,
+    "problems": 5016,
     "status": {
       "bounded": 191,
       "claimed": 212,
       "open": 3549,
-      "settled": 1062
+      "settled": 1064
     },
     "tier": {
-      "catalog": 4400,
+      "catalog": 4402,
       "frontier": 340,
       "landmark": 231,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 55,
-    "truth_mines_questions": 220,
-    "truth_mines_settled": 165,
+    "truth_mines_questions": 222,
+    "truth_mines_settled": 167,
     "verification": {
       "certificate": 127,
-      "lean": 533,
+      "lean": 536,
       "none": 3447,
-      "paper": 892,
+      "paper": 891,
       "unverified": 15
     }
   }

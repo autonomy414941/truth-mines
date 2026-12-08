@@ -428,5 +428,6 @@
   "https://arxiv.org/abs/2102.01942v4": "the graph reconstruction conjecture for graphs with up to 13 vertices and some limited classes on larger sizes.",
   "https://github.com/aliuyar1234/verified-combinatorics/blob/119cd44bb8ee8a8909150754136c0ff10288afb2/46-folkman-fe334/lean/Folkman/Solution.lean": "theorem fe334_record : FolkmanUpper 652 := RoundTwo.Record.certified_upper",
   "https://github.com/tomato414941/truth-mines/blob/8e549bd8aa48af6ac9fb61eb7f5e78a3951f8d44/experiments/gaussian-posterior-regret-moduli/README.md": "$W\\asymp_{d,s}\\epsilon^2 L(\\log L)^2$",
-  "https://github.com/tomato414941/truth-mines/blob/d3df3db339fa5780ffffb75f4f5c36ca43af22b0/experiments/spherical-logarithmic-ring-energy/README.md": "\\left|E(X_N)-B_N\\right|\\le C N^{2/3}"
+  "https://github.com/tomato414941/truth-mines/blob/d3df3db339fa5780ffffb75f4f5c36ca43af22b0/experiments/spherical-logarithmic-ring-energy/README.md": "\\left|E(X_N)-B_N\\right|\\le C N^{2/3}",
+  "https://github.com/tomato414941/truth-mines/blob/7b959a7e388700116424d62349ae7e6ebb0eacf8/TruthMines/PostHocOraclePowerLoss/Questions.lean": "  ∀ A : Set ℝ, A.Nonempty → A ⊆ Ioc 0 1 →\n    sSup (experimentLosses A) = (1 - sInf A / sSup A) / 4 ∧\n    sSup (threePointLosses A) = (1 - sInf A / sSup A) / 4 ∧\n    sSup (smoothLosses A) = (1 - sInf A / sSup A) / 4"
 }
