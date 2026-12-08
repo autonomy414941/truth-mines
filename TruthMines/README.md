@@ -14,7 +14,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (71)
+## All packages (72)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -33,6 +33,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [DivisibleGroupWordEquations](DivisibleGroupWordEquations/README.md) | Hillar–Levine–Rhea Conjecture 1.4: universal word equations in uniquely divisible groups | |
 | [DoubleBroomWeakSaturation](DoubleBroomWeakSaturation/README.md) | Minimum weakly saturated double brooms | |
 | [EarIntersectingTriangulations](EarIntersectingTriangulations/README.md) | Exact ear-intersecting Kalai–Meagher conjecture for convex $n$-gon triangulations ($n \ge 4$) | [`PALOMAR-2026-12-06-000008`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000008&version=1) |
+| [ErdosMatchingNearPerfect](ErdosMatchingNearPerfect/README.md) | Explicit quadratic near-perfect clique range for the Erdős matching conjecture ($k \ge 5$ and $5$-uniform $s \ge 138$) | |
 | [EvasivenessTenVertices](EvasivenessTenVertices/EngstromOrbits.lean) | Engström orbits and fixed-point values for 10-vertex evasiveness | |
 | [FirschingPolytopality](FirschingPolytopality/README.md) | 4-dimensional polytope realizability of Firsching's 12-vertex neighborly 3-sphere $F_{374225}$ | [`PALOMAR-2026-12-05-000095`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000095&version=1) |
 | [FlatCoEulerianGraphs](FlatCoEulerianGraphs/README.md) | Flat co-Eulerian graphs over $\mathbb{F}_2$ | |
