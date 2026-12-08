@@ -6,6 +6,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 | Package | Role | Consumers |
 | --- | --- | --- |
+| [Core/BetaIntegral.lean](Core/BetaIntegral.lean) | Real beta integrals and the fundamental theorem of calculus on open intervals | `BivariateFModes`, `ReciprocalGammaLogConcavity` |
 | [Core/ChvatalHanson.lean](Core/ChvatalHanson.lean) | Edge bound for a graph with bounded maximum degree and matching number | `SunflowerBounds` |
 | [Core/Permanent.lean](Core/Permanent.lean) | Shared `Matrix.permanent` identities (permutation invariance, conjugation, scaling, block-diagonal multiplicativity) | `CholletBipartiteCorrelations` |
 | [Core/Resolvent.lean](Core/Resolvent.lean) | Shared bounded-operator resolvent, isometric conjugation, finite-dimensional invariant restriction, and analytic inverse lemmas | `QuadraticKreissPowerBounds`, `LaurentLocalPerturbations`, `ToeplitzSpectralValueJumps` |
@@ -15,7 +16,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (73)
+## All packages (74)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -24,6 +25,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [AlpernRendezvous](AlpernRendezvous/README.md) | Alpern's symmetric rendezvous value on the line ($4.199 \le R^s \le 4.25452$) | [`PALOMAR-2026-12-05-000052`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000052&version=1) |
 | [AngularGaussianModes](AngularGaussianModes/README.md) | Modes and extrema classification of the elliptically symmetric angular Gaussian distribution | |
 | [BiTwistedConjugacyUpperBound](BiTwistedConjugacyUpperBound/README.md) | Bi-twisted conjugacy upper bounds in finite groups | |
+| [BivariateFModes](BivariateFModes/README.md) | Joint and conditional modes, conditional bimodality counterexample, and sharp $\mathrm{TP}_2$ boundary of the El-Bassiouny–Jones bivariate $F$ distribution | |
 | [BondyLongestCycle](BondyLongestCycle/README.md) | Bondy's 1980 longest-cycle conjecture (minimum-degree version, $k = 4$, all $n$) | [`PALOMAR-2026-12-05-000066`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000066&version=1) |
 | [BoundedLatticeComplementGraphs](BoundedLatticeComplementGraphs/README.md) | Complement graphs of bounded lattices | |
 | [BucklingPlateRatio](BucklingPlateRatio/README.md) | Universal upper bounds on buckling and clamped-plate eigenvalue ratios in all dimensions | |
