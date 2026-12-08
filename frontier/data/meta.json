@@ -4504,6 +4504,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "erdos-1020-matching:near-perfect-clique-windows": {
+        "checked_results": [
+          {
+            "case": "erdos-1020-matching:near-perfect-clique-windows",
+            "check": "review: off-box Lean 4.35.0 build PASS (2290/2290 jobs, 73s, 0 errors/warnings); tools/verify_lean.py --compiled PASS (8 files, 104 theorems, 0 disallowed axioms, 0 broad imports); #frontier settles all 3 ErdosMatchingNearPerfect questions; #print axioms strictly [propext, Classical.choice, Quot.sound]; 100% faithful to experiments/erdos-matching-near-perfect",
+            "checked": true,
+            "claim": "proof",
+            "id": "erdos-1020-matching:near-perfect-clique-windows:lean-proof",
+            "locator": "TruthMines/ErdosMatchingNearPerfect/Questions.lean (lines 16-60): erdosMatchingNearPerfectExponential_proved, erdosMatchingQuadraticWindow_proved, erdosMatchingFiveUniformWindow_proved; ExponentialWindow.lean: erdos_matching_near_perfect, erdos_matching_quadratic_window; FiveUniform.lean: erdos_matching_five_uniform",
+            "quote": "def ErdosMatchingQuadraticWindow : Prop :=\n  ∀ k s n : ℕ,\n    5 ≤ k →\n    2 * k ^ 2 + k - 1 ≤ s →\n    k * (s + 1) ≤ n →\n    n - (k * (s + 1) - 1) ≤ (s - k + 1) / (2 * k) →\n    erdosMatchingNum k n s = (k * (s + 1) - 1).choose k\n\ntheorem erdosMatchingQuadraticWindow_proved :\n    ErdosMatchingQuadraticWindow :=\n  erdos_matching_quadratic_window",
+            "source": "https://github.com/tomato414941/truth-mines/blob/57351f1b67a7ceee11dfa79eb88bc96cfe0bad1b/TruthMines/ErdosMatchingNearPerfect/Questions.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "erdos-86-hypercube-c4:q8-single-vertex-star-flips-of-odd-face-template": {
         "checked_results": [
           {
@@ -6987,6 +7009,17 @@
             "locator": "README.md (The two rows, Matchings, Extremal and dynamical consequences) and verify.py (two-row rational-rank-2 lattice construction realizing all q >= 1, n >= 11q + 4 for CGG Definition 5.1 ultra-formal pseudo-rotations, proving floor((n-4)/11) <= Q(n) <= n - 3 and q + 3 <= n_min(q) <= 11q + 4)",
             "quote": "Let $Q(n)$ be the largest number of alternating labels in an ultra-formal pseudo-rotation with $n$ non-alternating labels. We prove that every pair of integers $q\\ge1$, $n\\ge11q+4$ occurs, already in rational rank two. In particular,\n\\[\n \\left\\lfloor\\frac{n-4}{11}\\right\\rfloor \\le Q(n)\\le n-3\\qquad(n\\ge4).\n\\]\nThe upper bound is due to Çineli, Ginzburg and Gürel. Their construction for $q\\ge3$ uses $n=2((q+1)^q-1)$, and they ask how small $n$ can be for prescribed $q$. The construction below determines the order of growth in both directions. [Theorems 5.4–5.5](https://arxiv.org/html/2611.17542v1#S5.SS1) · [Remark 6.4](https://arxiv.org/html/2611.17542v1#S6.ThmTheorem4)",
             "source": "https://github.com/tomato414941/truth-mines/blob/18dd956f0a4a4aa8ee639c369bb0284919c2f000/experiments/linear-alternating-counts-in-formal-pseudo-rotations/README.md",
+            "type": "result"
+          },
+          {
+            "case": "hofer-zehnder-reeb-orbits-conjecture:linear-alternating-counts-in-formal-pseudo-rotations",
+            "check": "review: off-box Lean 4.35.0 build PASS (1973/1973 jobs, 0 errors/warnings); tools/verify_lean.py --compiled PASS (19 theorems, 0 disallowed axioms, 0 broad imports); #frontier settles LinearlyManyNonAlternatingLabelsSuffice with C = 15 alongside CGG Thm. 5.4; #print axioms strictly [propext, Classical.choice, Quot.sound]",
+            "checked": true,
+            "claim": "proof",
+            "id": "hofer-zehnder-reeb-orbits-conjecture:linear-alternating-counts-in-formal-pseudo-rotations:lean-proof",
+            "locator": "TruthMines/LinearAlternatingPseudoRotations/Questions.lean (lines 11-28): linearlyManyNonAlternatingLabelsSuffice_proved; Main.lean: maxAlternatingCount_bounds, exists_normalized_rankTwo_ultraFormalPseudoRotation, ultraFormalPseudoRotation_add_three_le",
+            "quote": "def LinearlyManyNonAlternatingLabelsSuffice : Prop :=\n  ∃ C : ℕ, ∀ q : ℕ, ∃ X Y : Finset ℝ,\n    IsUltraFormalPseudoRotation X Y ∧ IsNormalized X Y ∧ Y.card = q ∧ X.card ≤ C * (q + 1)\n\ntheorem linearlyManyNonAlternatingLabelsSuffice_proved :\n    LinearlyManyNonAlternatingLabelsSuffice := by\n  refine ⟨15, fun q => ?_⟩",
+            "source": "https://github.com/tomato414941/truth-mines/blob/05eaa7f758ab8ab6adff0e66fdda723e3259a182/TruthMines/LinearAlternatingPseudoRotations/Questions.lean",
             "type": "result"
           }
         ],
@@ -13045,6 +13078,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "wilf-numerical-semigroup:fixed-embedding-dim-strict-density-gap": {
+        "checked_results": [
+          {
+            "case": "wilf-numerical-semigroup:fixed-embedding-dim-strict-density-gap",
+            "check": "review: off-box Lean 4.35.0 build PASS (1973/1973 jobs, 0 errors/warnings); tools/verify_lean.py --compiled PASS (152 theorems, 0 disallowed axioms, 0 broad imports); #frontier settles FiniteWilfCounterexamplesAtFixedEmbeddingDim and refutes ZhaiLimitingDensityEqualsInverseEmbeddingDim; #print axioms strictly [propext, Classical.choice, Quot.sound]",
+            "checked": true,
+            "claim": "proof",
+            "id": "wilf-numerical-semigroup:fixed-embedding-dim-strict-density-gap:lean-proof",
+            "locator": "TruthMines/WilfKunzCertificates/Questions.lean (lines 10-30): finiteWilfCounterexamplesAtFixedEmbeddingDim_proved, zhaiLimitingDensityEqualsInverseEmbeddingDim_refuted; Main.lean: strict_wilf_density_gap, finite_wilf_counterexamples_fixed_embedding_dim, zhai_limit_exists_and_ge, zhai_limit_ne_inv",
+            "quote": "def FiniteWilfCounterexamplesAtFixedEmbeddingDim : Prop :=\n  ∀ e : ℕ, ({S : AddSubmonoid ℕ | ∃ hS : IsNumericalSemigroup S,\n    embeddingDim S hS = e ∧ e * leftCount S hS < conductor S hS}).Finite\n\ntheorem finiteWilfCounterexamplesAtFixedEmbeddingDim_proved :\n    FiniteWilfCounterexamplesAtFixedEmbeddingDim :=\n  finite_wilf_counterexamples_fixed_embedding_dim",
+            "source": "https://github.com/tomato414941/truth-mines/blob/ead713a2c333b0c38818f03fb1580a6fa5cd4a22/TruthMines/WilfKunzCertificates/Questions.lean",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "wilf-numerical-semigroup:multiplicity-at-most-23": {
         "checked_results": [
           {
@@ -14444,7 +14499,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-08T18:13:58Z",
+  "generated_at": "2026-12-08T18:30:05Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -19264,7 +19319,7 @@
       "active": 1086,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 402,
+      "ours": 408,
       "quiet": 3486
     },
     "coverage_tier": {
@@ -19279,9 +19334,9 @@
       "settled": 107
     },
     "drift": {
-      "current": 1349,
-      "moved": 205,
-      "unchecked": 3469
+      "current": 1354,
+      "moved": 204,
+      "unchecked": 3471
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -19297,32 +19352,32 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 440,
+      "truth_mines": 446,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 5023,
+    "problems": 5029,
     "status": {
       "bounded": 192,
       "claimed": 212,
       "open": 3550,
-      "settled": 1069
+      "settled": 1075
     },
     "tier": {
-      "catalog": 4408,
+      "catalog": 4414,
       "frontier": 340,
       "landmark": 232,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 56,
-    "truth_mines_questions": 228,
-    "truth_mines_settled": 172,
+    "truth_mines_questions": 234,
+    "truth_mines_settled": 178,
     "verification": {
-      "certificate": 127,
-      "lean": 543,
+      "certificate": 126,
+      "lean": 551,
       "none": 3448,
-      "paper": 890,
+      "paper": 889,
       "unverified": 15
     }
   }
