@@ -1,4 +1,5 @@
 import TruthMines.Frontier
+import TruthMines.HeilbronnTriangle
 import TruthMines.Core.Permanent
 import TruthMines.Core.Resolvent
 import TruthMines.Core.Unitary
