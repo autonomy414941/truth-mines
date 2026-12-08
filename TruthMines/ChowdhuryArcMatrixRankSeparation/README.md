@@ -1,8 +1,10 @@
 # Chowdhury arc matrices
 
 For an arc of `m` points in dimension `b + 1`, Chowdhury's matrix has one row
-per `b`-subset and one column per disjoint pair of sizes `e` and `b − 1`.
-Its entries are signed products of determinants. A coordinate unit is a standard
+per `b`-subset `C` and one column per disjoint pair `(U,S)` of sizes
+`e` and `b − 1`. If `S ⊆ C` and `C ∩ U = ∅`, the entry is the product of
+`det(vᵤ,v_C)` over `u ∈ U`, with the labels of `C` in increasing order.
+All other entries are zero. A coordinate unit is a standard
 basis vector in the matrix's column space. [Shared definitions](../Core/ArcMatrix.lean) · [Experiment and references](../../experiments/chowdhury-arc-matrix-rank-separation/README.md)
 
 ## Eight points in dimension five
@@ -13,6 +15,20 @@ fixed-field implication by counterexample. The proof normalizes each point
 matrix, enumerates its possible tails, and checks an explicit projectivity
 from each of the 315 tails to one of two representatives. Sparse column
 certificates produce a coordinate unit for both representatives. [Finite census](CensusCoverage.lean) · [Representative certificates](NineUnitWitnesses.lean) · [Theorem A](NineSeparation.lean)
+
+The two projective classes have different ranks. The table counts unordered eight-point plane arcs through the three
+coordinate points and `(1,1,1)`. The five-dimensional representative is
+their Gale dual.
+
+| Framed plane arcs | Row rank | Coordinate units |
+| ---: | ---: | ---: |
+| 210 | 70 | 70 |
+| 105 | 69 | 10 |
+
+Two sparse LU factorizations give the rank lower bounds. In the deficient
+class, the column space is the hyperplane defined by a left null vector with
+exactly ten zero coordinates. Both pairs occur over every field of order nine.
+[Rank certificates](RepresentativeRanks.lean) · [Left null vector](DeficientKernel.lean) · [Rank and unit counts](Profiles.lean) · [Plane census](PlaneFrames.lean) · [Gale duality and table](PlaneTable.lean)
 
 For any odd finite field of order `q ≥ 7` and characteristic `p`, every such
 arc has full row rank exactly when `p ≥ 5`. Every such arc generates a
@@ -31,5 +47,5 @@ the projective line. Fan's Theorem 4.4 supplies the positive result inside
 the interval. [Theorem C](Converse.lean) · [Projective rank obstruction](Projective.lean)
 
 Build with `lake build TruthMines.ChowdhuryArcMatrixRankSeparation.Questions`.
-The [frontier registrations](Questions.lean) include both eight-point tests
-and both conclusions outside Fan's interval.
+The [frontier registrations](Questions.lean) expose the eight-point classification,
+the exceptional rank and unit counts, and both conclusions outside Fan's interval.

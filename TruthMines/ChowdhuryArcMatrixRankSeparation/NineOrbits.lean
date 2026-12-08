@@ -50,14 +50,10 @@ private theorem nonsingular_ambient (d : NineOrbit) (he : orbitTransform d = orb
   intro h
   simp [h] at hdet
 
-/-- A verified projectivity preserves the rank and matches its coordinate
-units bijectively by the induced permutation of four-subsets. -/
-theorem orbitPasses_signature (d : NineOrbit) (h : orbitPasses d) :
-    (chowdhury (orbitFrame d.key) 1).rank =
-      (chowdhury (orbitFrame (orbitRep d.representative)) 1).rank ∧
-    ∃ r : Equiv.Perm (Row 8 4), ∀ C : Row 8 4,
-      Pi.single C 1 ∈ Set.range (chowdhury (orbitFrame d.key) 1).mulVec ↔
-      Pi.single (r C) 1 ∈ Set.range (chowdhury (orbitFrame (orbitRep d.representative)) 1).mulVec := by
+/-- The point permutation, row scalars, and ambient matrix in a checked
+record give a projective equivalence with the named representative. -/
+theorem orbitPasses_equivalent (d : NineOrbit) (h : orbitPasses d) :
+    ProjectivelyEquivalent (orbitFrame (orbitRep d.representative)) (orbitFrame d.key) := by
   classical
   simp only [orbitPasses, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨hinj, hs, he⟩ := h
@@ -67,12 +63,18 @@ theorem orbitPasses_signature (d : NineOrbit) (h : orbitPasses d) :
   let M := orbitFrame (orbitRep d.representative)
   have hT := nonsingular_ambient d heq
   rw [← heq]
-  constructor
-  · exact (rank_changeRepresentatives (M.submatrix σ id) (orbitAmbient d) (orbitScalar d)
-      hT hs).trans (rank_reindex_points M σ 1)
-  · refine ⟨rowPerm σ, fun C => ?_⟩
-    exact (coordinateUnit_change_iff (M.submatrix σ id) (orbitAmbient d) (orbitScalar d)
-      hT hs C).trans (coordinateUnit_reindex_iff M σ 1 C)
+  exact (ProjectivelyEquivalent.reindex M σ).trans
+    (ProjectivelyEquivalent.change (M.submatrix σ id) (orbitAmbient d) (orbitScalar d) hT hs)
+
+/-- A verified projectivity preserves the rank and matches its coordinate
+units bijectively by the induced permutation of four-subsets. -/
+theorem orbitPasses_signature (d : NineOrbit) (h : orbitPasses d) :
+    (chowdhury (orbitFrame d.key) 1).rank =
+      (chowdhury (orbitFrame (orbitRep d.representative)) 1).rank ∧
+    ∃ r : Equiv.Perm (Row 8 4), ∀ C : Row 8 4,
+      Pi.single C 1 ∈ Set.range (chowdhury (orbitFrame d.key) 1).mulVec ↔
+      Pi.single (r C) 1 ∈ Set.range (chowdhury (orbitFrame (orbitRep d.representative)) 1).mulVec := by
+  exact (orbitPasses_equivalent d h).symm.signature 1
 
 /-- A verified orbit record transports a coordinate unit from its representative. -/
 theorem orbitPasses_sound (d : NineOrbit) (h : orbitPasses d)

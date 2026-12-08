@@ -1,12 +1,23 @@
 import TruthMines.Frontier
 import TruthMines.ChowdhuryArcMatrixRankSeparation.Converse
 import TruthMines.ChowdhuryArcMatrixRankSeparation.EightPointQuestions
+import TruthMines.ChowdhuryArcMatrixRankSeparation.PlaneTable
 
 /-! # The scope of the full-row-rank and coordinate-unit tests for arc matrices -/
 
 open Matrix TruthMines.ArcMatrix
 
 namespace TruthMines.ChowdhuryArcMatrixRankSeparation
+
+/-- The complete rank and coordinate-unit table at the exceptional field order. -/
+@[open_question, search_keys "Chowdhury arc matrix" "order nine" "rank 69" "projective eight-arcs"]
+def OrderNineRankAndUnitCounts : Prop :=
+  ∀ (F : Type) [Field F] [Finite F], Nat.card F = 9 → ∀ s : ℕ × ℕ,
+    (∃ v : Matrix (Fin 8) (Fin 5) F, IsArc v ∧ rankAndUnits (chowdhury v 1) = s) ↔
+      s = (70,70) ∨ s = (69,10)
+
+theorem orderNineRankAndUnitCounts_proved : OrderNineRankAndUnitCounts :=
+  fun F _ _ ↦ exact_nine_field_profiles F
 
 /-- Theorem C. Every parameter choice outside Fan's interval fails even the
 coordinate-unit test over some finite extension of the prime field. -/

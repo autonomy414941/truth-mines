@@ -45,39 +45,24 @@ private theorem sorted_frame_change {F : Type*} [Field F] (a b : Fin 5 → F) (�
   · simp [systematicArc, frontPermutation, permuteFront, hi, (π _).isLt, Matrix.one_apply]
   · simp [systematicArc, frontPermutation, permuteFront, hi, Function.comp_apply]
 
-/-- Each eight-point arc has a frame in the exhaustive census, with the same rank
-and a bijection preserving every coordinate-unit test. -/
+/-- Each eight-point arc is projectively equivalent to an entry in the census. -/
 theorem exists_census_frame (v : Matrix (Fin 8) (Fin 5) K9) (hv : IsArc v) :
-    ∃ L ∈ nineCensus, (chowdhury (orbitFrame L) 1).rank = (chowdhury v 1).rank ∧
-      ∃ σ : Equiv.Perm (Row 8 4), ∀ C, Pi.single C 1 ∈ Set.range (chowdhury (orbitFrame L) 1).mulVec ↔
-        Pi.single (σ C) 1 ∈ Set.range (chowdhury v 1).mulVec := by
+    ∃ L ∈ nineCensus, ProjectivelyEquivalent v (orbitFrame L) := by
   classical
-  obtain ⟨a,b,ha,hb,hai,hbi,han,hbn,hs,hu,hr⟩ := exists_systematic_frame v hv
+  obtain ⟨a,b,ha,hb,hai,hbi,han,hbn,hs,he⟩ := exists_projective_systematic_frame v hv
   obtain ⟨π,hπ,hmono⟩ := exists_sorted_tail a ha hai han
-  let M := (systematicArc a b).submatrix (frontPermutation π) id
-  have hM : IsArc M := ⟨hs.1, fun i ↦ hs.2 (i.trans (frontPermutation π).toEmbedding)⟩
-  have hsorted : IsArc (systematicArc (a ∘ π) (b ∘ π)) := by
+  have hsort : ProjectivelyEquivalent (systematicArc a b) (systematicArc (a ∘ π) (b ∘ π)) := by
     rw [sorted_frame_change]
-    refine ⟨hs.1, fun i ↦ ?_⟩
-    have he : (changeRepresentatives M (permMatrixRight π) 1).submatrix i id =
-        M.submatrix i id * permMatrixRight π := by
-          apply Matrix.ext
-          intro r s
-          simp [changeRepresentatives, Matrix.mul_apply]
-    rw [he, det_mul]
-    exact mul_ne_zero (hM.2 i) (permMatrixRight_det π)
+    exact (ProjectivelyEquivalent.reindex _ (frontPermutation π)).trans
+      (.change _ (permMatrixRight π) 1 (permMatrixRight_det π) (fun _ ↦ one_ne_zero))
+  have hsorted := hsort.isArc_iff.mp hs
   let L := List.ofFn (fun i => (nineCode (a (π i)), nineCode (b (π i))))
   have hkey : orbitFrame L = systematicArc (a ∘ π) (b ∘ π) := by
     unfold orbitFrame L
     congr 1 <;> funext i <;> fin_cases i <;> exact nine_nineCode _
   refine ⟨L, sortedCensus (a ∘ π) (b ∘ π) (by simp [hπ, ha]) (by simp [hπ, hb])
     (hai.comp π.injective) (hbi.comp π.injective) (fun _ ↦ han _) (fun _ ↦ hbn _) hmono hsorted, ?_⟩
-  rw [hkey, sorted_frame_change]
-  have hd := permMatrixRight_det (F := K9) π
-  have hone : ∀ i : Fin 8, (1 : Fin 8 → K9) i ≠ 0 := fun _ ↦ one_ne_zero
-  refine ⟨(rank_changeRepresentatives M (permMatrixRight π) 1 hd hone).trans
-    ((rank_reindex_points _ _ _).trans hr), rowPerm (frontPermutation π), fun C ↦ ?_⟩
-  exact (coordinateUnit_change_iff M (permMatrixRight π) 1 hd hone C).trans
-    ((coordinateUnit_reindex_iff _ _ _ C).trans (hu _))
+  rw [hkey]
+  exact he.trans hsort
 
 end TruthMines.ChowdhuryArcMatrixRankSeparation
