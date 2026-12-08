@@ -30,6 +30,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [CirculantEvenCycles](CirculantEvenCycles/README.md) | Circulant even cycle decompositions | |
 | [CyclicShiftRearrangement](CyclicShiftRearrangement/README.md) | Weighted cyclic shift least numerical range rearrangements | |
 | [DisconnectedRealizationSpace](DisconnectedRealizationSpace/README.md) | 12-point rank-3 oriented matroid with a disconnected realization space | [`PALOMAR-2026-12-05-000064`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000064&version=1) |
+| [DivisibleGroupWordEquations](DivisibleGroupWordEquations/README.md) | Hillar–Levine–Rhea Conjecture 1.4: universal word equations in uniquely divisible groups | |
 | [DoubleBroomWeakSaturation](DoubleBroomWeakSaturation/README.md) | Minimum weakly saturated double brooms | |
 | [EarIntersectingTriangulations](EarIntersectingTriangulations/README.md) | Exact ear-intersecting Kalai–Meagher conjecture for convex $n$-gon triangulations ($n \ge 4$) | [`PALOMAR-2026-12-06-000008`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000008&version=1) |
 | [EvasivenessTenVertices](EvasivenessTenVertices/EngstromOrbits.lean) | Engström orbits and fixed-point values for 10-vertex evasiveness | |
@@ -47,6 +48,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [KroneckerSDP](KroneckerSDP/README.md) | Reusable rational Kronecker-product PSD certificate engine | |
 | [KrzyzUniformBound](KrzyzUniformBound/README.md) | Uniform all-$n$ coefficient bound $|a_n| < \frac{86587}{100000}$ for Krzyż's conjecture | [`PALOMAR-2026-12-03-000074`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000074&version=1) |
 | [KuperbergQuadrilateral](KuperbergQuadrilateral/README.md) | Kuperberg's quadrilateral conjecture bound $\mathrm{Area}(Q) \le \frac{141}{100}\mathrm{Area}(K)$ | [`PALOMAR-2026-12-05-000045`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000045&version=1) |
+| [LatinTableauConjecture](LatinTableauConjecture/README.md) | Latin Tableau Conjecture for Young diagrams with at most two part sizes | |
 | [LaurentLocalPerturbations](LaurentLocalPerturbations/README.md) | Counterexample to the first equality of Böttcher–Embree–Lindner Conjecture 7.4 for locally perturbed Laurent operators | |
 | [LefschetzMatrixDeterminantDegree](LefschetzMatrixDeterminantDegree/README.md) | Determinant degree of the weak Lefschetz matrix family | |
 | [LuQiKengBergmanZeros](LuQiKengBergmanZeros/README.md) | Bergman kernel zeros on convex and strongly convex real-analytic domains in $\mathbb{C}^2$ | [`PALOMAR-2026-12-05-000038`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000038&version=1) |
