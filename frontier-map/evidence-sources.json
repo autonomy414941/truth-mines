@@ -415,5 +415,6 @@
   "https://github.com/kei825/open-questions-2026/blob/d40fc3a3ac538e08e1bc31cf45b5d1204a2c34c8/space/difference-set-243/README.md": "There is no (243, 121, 60) difference set in Z₃ × Z₉ × Z₉.",
   "https://github.com/tomato414941/truth-mines/blob/6c4835585ed20660bf24d07743428c4167e582fb/TruthMines/ToeplitzSpectralValueJumps/Questions.lean": "¬ SatisfiesBGConjecture23 (toeplitzPolyOp cubicPoly) cubicB cubicC ∧\n...\n(∀ (a : ℤ →₀ ℂ) (p q : ℕ), laurentBandBound a p q → p + q ≤ 2 →\n...\n¬ IsConnected (spectrum ℂ (toeplitzPolyOp a))ᶜ)",
   "https://github.com/tomato414941/truth-mines/blob/b221a69ad1df127f02b704bf7004fb3ea74b4e4c/TruthMines/AlmostHadamardAmplification/Questions.lean": "(IsFlat U ↔ ∀ z : ℂ, ‖z‖ = 1 → IsLocalMaxOnUnitary p (U ⊗ₖ hadamard4 z))) ∧",
-  "https://github.com/tomato414941/truth-mines/blob/36e95aaa6135eb5833196d69f5e7dda41d075009/TruthMines/TolerantRadon/Questions.lean": "theorem not_generalizedMcMullenFormula : ¬ GeneralizedMcMullenFormula := by"
+  "https://github.com/tomato414941/truth-mines/blob/36e95aaa6135eb5833196d69f5e7dda41d075009/TruthMines/TolerantRadon/Questions.lean": "theorem not_generalizedMcMullenFormula : ¬ GeneralizedMcMullenFormula := by",
+  "https://github.com/tomato414941/truth-mines/blob/78dc518848de9c5d49a2870b2d6c38ce0eb4cf79/TruthMines/BorsukEightDimensionalCover/Questions.lean": "∀ i, Metric.diam (P i) ^ 2 ≤ (599677 / 600000 : ℝ) * Metric.diam A ^ 2"
 }

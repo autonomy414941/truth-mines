@@ -2065,6 +2065,29 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "borsuk-conjecture-low-dimension:dimension-eight-upper-bound": {
+        "checked_results": [
+          {
+            "case": "borsuk-conjecture-low-dimension:dimension-eight-upper-bound",
+            "check": "review: clean off-box Lean v4.35.0 build PASS (2506/2506 jobs, 0 errors/warnings); tools/verify_lean.py --compiled PASS (13 files including Core/Jung.lean, 20 public theorems, 0 disallowed axioms, 0 broad imports); #frontier settles EightDimensionalBorsukBound and #print axioms strictly [propext, Classical.choice, Quot.sound] on all 17 headline/core theorems; exact match to experiments/borsuk-eight-dimensional-cover (b(8) <= 86, squared-diameter factor 599677/600000)",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "borsuk-conjecture-low-dimension:dimension-eight-upper-bound:lean-proof-b8-le-86",
+            "locator": "TruthMines/BorsukEightDimensionalCover/Questions.lean (lines 11-18): EightDimensionalBorsukBound, eightDimensionalBorsukBound_proved; Partition.lean (lines 17-22): borsuk_partition",
+            "quantity": "b(8)",
+            "quote": "∀ i, Metric.diam (P i) ^ 2 ≤ (599677 / 600000 : ℝ) * Metric.diam A ^ 2",
+            "source": "https://github.com/tomato414941/truth-mines/blob/78dc518848de9c5d49a2870b2d6c38ce0eb4cf79/TruthMines/BorsukEightDimensionalCover/Questions.lean",
+            "type": "result",
+            "value": "86"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "brauer-height-zero-conjecture:all-heights-zero-implies-abelian-defect": {
         "checked_results": [],
         "flaws": [],
@@ -13875,7 +13898,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-08T06:47:01Z",
+  "generated_at": "2026-12-08T10:52:11Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -18695,7 +18718,7 @@
       "active": 1084,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 392,
+      "ours": 393,
       "quiet": 3484
     },
     "coverage_tier": {
@@ -18710,7 +18733,7 @@
       "settled": 107
     },
     "drift": {
-      "current": 1341,
+      "current": 1342,
       "moved": 206,
       "unchecked": 3462
     },
@@ -18728,30 +18751,30 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 431,
+      "truth_mines": 432,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 5009,
+    "problems": 5010,
     "status": {
       "bounded": 191,
       "claimed": 210,
       "open": 3547,
-      "settled": 1061
+      "settled": 1062
     },
     "tier": {
-      "catalog": 4399,
+      "catalog": 4400,
       "frontier": 339,
       "landmark": 228,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 55,
-    "truth_mines_questions": 219,
-    "truth_mines_settled": 164,
+    "truth_mines_questions": 220,
+    "truth_mines_settled": 165,
     "verification": {
       "certificate": 126,
-      "lean": 531,
+      "lean": 532,
       "none": 3447,
       "paper": 890,
       "unverified": 15
