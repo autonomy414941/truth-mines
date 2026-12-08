@@ -123,3 +123,4 @@ import TruthMines.BivariateFModes.Questions
 import TruthMines.WeakTilingSmallIntegerSets
 import TruthMines.CyclicPhaseMomentMatching.Questions
 import TruthMines.RyserLatinSquareTransversal.Questions
+import TruthMines.TotalColoringIndependentBlowups

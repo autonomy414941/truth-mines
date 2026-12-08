@@ -7,8 +7,11 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 | Package | Role | Consumers |
 | --- | --- | --- |
 | [Core/BetaIntegral.lean](Core/BetaIntegral.lean) | Real beta integrals and the fundamental theorem of calculus on open intervals | `BivariateFModes`, `ReciprocalGammaLogConcavity` |
+| [Core/BipartiteListColoring.lean](Core/BipartiteListColoring.lean) | König edge coloring and Galvin list edge coloring for finite bipartite multigraphs | `TotalColoringIndependentBlowups` |
 | [Core/ChvatalHanson.lean](Core/ChvatalHanson.lean) | Edge bound for a graph with bounded maximum degree and matching number | `SunflowerBounds` |
+| [Core/FiniteAbelianTwoTorsion.lean](Core/FiniteAbelianTwoTorsion.lean) | Two-torsion and the sum of all elements in finite abelian groups | `RyserLatinSquareTransversal` |
 | [Core/Permanent.lean](Core/Permanent.lean) | Shared `Matrix.permanent` identities (permutation invariance, conjugation, scaling, block-diagonal multiplicativity) | `CholletBipartiteCorrelations` |
+| [Core/RegularMatrixDecomposition.lean](Core/RegularMatrixDecomposition.lean) | Regular nonnegative integer matrices as sums of permutation matrices | `LatinTableauConjecture`, `Core/BipartiteListColoring` |
 | [Core/Resolvent.lean](Core/Resolvent.lean) | Shared bounded-operator resolvent, isometric conjugation, finite-dimensional invariant restriction, and analytic inverse lemmas | `QuadraticKreissPowerBounds`, `LaurentLocalPerturbations`, `ToeplitzSpectralValueJumps` |
 | [Core/Unitary.lean](Core/Unitary.lean) | Shared complex Hilbert–Schmidt inner product, orthonormal Hermitian basis, commuting real-symmetric eigenbasis, and smooth unitary exponential curves | `AlmostHadamardAmplification` |
 | [KroneckerSDP](KroneckerSDP/README.md) | Rational Kronecker-product PSD certificate engine | `AlpernRendezvous`, `HypercubeC6Turan` |
@@ -16,7 +19,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (76)
+## All packages (78)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -90,6 +93,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [ToeplitzSpectralValueJumps](ToeplitzSpectralValueJumps/README.md) | Disproof of Böttcher–Grudsky Conjecture 2.3, sharp Laurent band span 3 threshold, and exact hole-selection criterion for analytic polynomial Toeplitz operators | |
 | [TolerantRadon](TolerantRadon/README.md) | Finite tolerant Radon bounds and counterexamples to the generalized McMullen formula | |
 | [TolerantTverberg](TolerantTverberg/README.md) | Universal lower bound for tolerant Tverberg numbers | |
+| [TotalColoringIndependentBlowups](TotalColoringIndependentBlowups/README.md) | Block-list edge coloring, prescribed-base total coloring, and sharp one-factorization threshold of independent blowups | |
 | [TransferKrullPositiveSemirings](TransferKrullPositiveSemirings/README.md) | Transfer Krull positive semirings | |
 | [VossCycles](VossCycles/README.md) | Disproof at $k = 5$ of Voss's 1991 cycle conjecture | |
 | [WeakTilingSmallIntegerSets](WeakTilingSmallIntegerSets/README.md) | Cyclic weak tiles of at most seven elements, anchored cyclotomic divisors, and prime-power cyclic groups | |
