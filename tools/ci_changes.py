@@ -25,11 +25,11 @@ EXACT_TRIGGER_PATHS: frozenset[str] = frozenset(
         "tools/verify_lean.py",
         "tools/ci_changes.py",
         "tools/test_tools.py",
-        "mining/__main__.py",
-        "mining/frontier.py",
-        "mining/lean_frontier.py",
-        "mining/test_frontier.py",
-        "mining/test_lean_frontier.py",
+        "frontier/__main__.py",
+        "frontier/ranker.py",
+        "frontier/lean_frontier.py",
+        "frontier/test_ranker.py",
+        "frontier/test_lean_frontier.py",
     }
 )
 TRIGGER_PREFIXES: tuple[str, ...] = (

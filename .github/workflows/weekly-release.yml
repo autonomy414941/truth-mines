@@ -114,7 +114,7 @@ jobs:
           verify_id = verify_run["id"]
           verify_url = verify_run["html_url"]
 
-          meta_path = Path("frontier-map/data/meta.json")
+          meta_path = Path("frontier/data/meta.json")
           meta_line = None
           if meta_path.is_file():
               totals = json.loads(meta_path.read_text(encoding="utf-8")).get("totals", {})

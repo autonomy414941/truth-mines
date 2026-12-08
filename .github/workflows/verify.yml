@@ -49,7 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           ran=0
-          for dir in tools mining frontier-map; do
+          for dir in tools frontier; do
             if [ -d "$dir" ] && find "$dir" -maxdepth 2 -name 'test_*.py' | grep -q .; then
               python3 -B -m unittest discover -s "$dir" -p 'test_*.py' -v
               ran=1
@@ -63,8 +63,8 @@ jobs:
       - name: Check prior-work records and search keys
         run: python3 -B tools/check_records.py
 
-      - name: Run strict frontier-map audit
-        run: python3 -E -B -O frontier-map/audit_curated.py --strict
+      - name: Run strict frontier audit
+        run: python3 -E -B -O frontier/audit_curated.py --strict
 
       - name: Run submission gate on changed files
         env:
@@ -84,9 +84,9 @@ jobs:
             diff_base="HEAD~1"
           fi
           if [ -n "$diff_base" ]; then
-            python3 -E -B -O tools/check_submission.py --diff "$diff_base" --check-frontier-map --run-verifiers --verifier-timeout 60
+            python3 -E -B -O tools/check_submission.py --diff "$diff_base" --check-frontier --run-verifiers --verifier-timeout 60
           else
-            python3 -E -B -O tools/check_submission.py frontier-map tools mining --check-frontier-map
+            python3 -E -B -O tools/check_submission.py frontier tools --check-frontier
           fi
 
   lean-verify:
@@ -212,10 +212,10 @@ jobs:
             rm -f lake_build.log
           fi
 
-      - name: Check the mining frontier against Lean
+      - name: Check the Lean frontier
         run: |
-          python3 -B -m unittest discover -s mining -p 'test_*.py' -v
-          python3 -B -m mining
+          python3 -B -m unittest frontier/test_ranker.py frontier/test_lean_frontier.py -v
+          python3 -B -m frontier --lean
 
       - name: Run real-Lean verifier negative and positive tests
         run: |

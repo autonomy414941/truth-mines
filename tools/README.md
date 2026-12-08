@@ -74,7 +74,7 @@ a free key allows about 1,000 searches a day. The key is never written to the re
 - Prior-work record completeness for every touched `experiments/<slug>` directory and `search_keys` coverage on Lean `@[open_question]` declarations. The gate requires all venues of `check_prior_art.py` by default. Pass `--allow-legacy-venues` to accept older reports that predate newer venues.
 - Static Lean hygiene check on in-scope `.lean` files outside `tools/`, blocking raw suppression directives (`warn.sorry`, `guard_msgs`, `skipKernelTC`) and comment-stripped broad imports, bare `sorry`, `native_decide`, and local `axiom` declarations.
 - Optional execution of discovered experiment verifiers (`verify*.py`, `independent*.py`, `check*.py`, excluding test files) under `python3 -E -B -O` when you pass `--run-verifiers`. Control the per-script limit with `--verifier-timeout SEC`.
-- Automatic `frontier-map/` verification (`audit_curated.py --strict` and `test_evidence.py`) whenever a target touches `frontier-map/` or you pass `--check-frontier-map`. Pass `--skip-frontier-map` to disable it.
+- Automatic `frontier/` verification (`audit_curated.py --strict` and `test_evidence.py`) whenever a target touches `frontier/` or you pass `--check-frontier`. Pass `--skip-frontier` to disable it.
 
 The command exits with code 0 when every check passes, code 1 when any check reports an error, and code 2 when arguments are invalid or no targets resolve. Pass `--json` for machine-readable output.
 

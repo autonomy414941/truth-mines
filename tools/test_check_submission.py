@@ -400,8 +400,8 @@ class PriorWorkAndVerifiersIntegrationTest(unittest.TestCase):
         self.assertEqual(code_to, 1)
         self.assertIn("timed out", json.loads(out_to)["findings"][0]["message"])
 
-    def test_frontier_map_auto_runs_and_respects_skip_flag(self) -> None:
-        fm = self.root / "frontier-map"
+    def test_frontier_auto_runs_and_respects_skip_flag(self) -> None:
+        fm = self.root / "frontier"
         fm.mkdir()
         (fm / "curated.csv").write_text("id,title\nx,Example\n", encoding="utf-8")
         (fm / "audit_curated.py").write_text("import sys\nsys.exit(1)\n", encoding="utf-8")
@@ -410,22 +410,22 @@ class PriorWorkAndVerifiersIntegrationTest(unittest.TestCase):
             encoding="utf-8",
         )
 
-        code_fail, out_fail, _ = run_cli(["--root", str(self.root), "--json", "frontier-map/curated.csv"])
+        code_fail, out_fail, _ = run_cli(["--root", str(self.root), "--json", "frontier/curated.csv"])
         self.assertEqual(code_fail, 1)
         payload = json.loads(out_fail)
-        self.assertIn("frontier_map", payload["checks_run"])
-        self.assertEqual(payload["findings"][0]["check"], "frontier_map")
+        self.assertIn("frontier", payload["checks_run"])
+        self.assertEqual(payload["findings"][0]["check"], "frontier")
 
         code_skip, out_skip, _ = run_cli(
-            ["--root", str(self.root), "--skip-frontier-map", "--json", "frontier-map/curated.csv"]
+            ["--root", str(self.root), "--skip-frontier", "--json", "frontier/curated.csv"]
         )
         self.assertEqual(code_skip, 0)
-        self.assertNotIn("frontier_map", json.loads(out_skip)["checks_run"])
+        self.assertNotIn("frontier", json.loads(out_skip)["checks_run"])
 
         (fm / "audit_curated.py").write_text("import sys\nsys.exit(0)\n", encoding="utf-8")
-        code_ok, out_ok, _ = run_cli(["--root", str(self.root), "--json", "frontier-map/curated.csv"])
+        code_ok, out_ok, _ = run_cli(["--root", str(self.root), "--json", "frontier/curated.csv"])
         self.assertEqual(code_ok, 0, out_ok)
-        self.assertIn("frontier_map", json.loads(out_ok)["checks_run"])
+        self.assertIn("frontier", json.loads(out_ok)["checks_run"])
 
 
 class GitDiffAndCliTest(unittest.TestCase):

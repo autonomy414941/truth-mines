@@ -41,11 +41,10 @@ Browse all 59 Lean 4 packages in [TruthMines/README.md](TruthMines/README.md) an
 
 | Path | Contents |
 | --- | --- |
-| `TruthMines/` and `TruthMines.lean` | Lean 4 formalizations built on Mathlib (`lean-toolchain`), including shared foundations (`KroneckerSDP`), `@[open_question]` declarations, proofs, and refutations. See [TruthMines/README.md](TruthMines/README.md). |
+| `TruthMines/` and `TruthMines.lean` | Lean 4 formalizations built on Mathlib (`lean-toolchain`), including shared foundations (`Core/`, `KroneckerSDP`), `@[open_question]` declarations, proofs, and refutations. See [TruthMines/README.md](TruthMines/README.md). |
 | `experiments/` | Computational certificates, standalone verifiers, unit tests, and unedited `prior-work.md` search records. |
 | `papers/` | Standalone LaTeX manuscripts built from verified results in this repository. See [papers/README.md](papers/README.md). |
-| `frontier-map/` | Unified open-problem catalog across all 30 arXiv `math.*` subjects, with a local visual atlas built by `python3 -B frontier-map/atlas.py`. See [frontier-map/README.md](frontier-map/README.md). |
-| `mining/` | Lean frontier inspection and investigation ranking. See [mining/README.md](mining/README.md). |
+| `frontier/` | Unified open-problem frontier: curated catalog across all 30 arXiv `math.*` subjects, structured evidence ledger, living research notes and testable hypotheses (`notes/`), pre-flight checks, and Lean `@[open_question]` inspection (`python3 -B -m frontier`). See [frontier/README.md](frontier/README.md). |
 | `tools/` | Kernel-level Lean axiom auditor (`verify_lean.py`), external prior-art checker (`check_prior_art.py`), prior-work gate (`check_records.py`), pre-merge submission gate (`check_submission.py`), and Formal Conjectures indexer (`index_formal_conjectures.py`). See [tools/README.md](tools/README.md). |
 
 ## Verification
@@ -56,11 +55,11 @@ Run the local checks from the repository root:
 
 ```sh
 lake build
-python3 -B -m mining
+python3 -B -m frontier
+python3 -B -m frontier --lean
 python3 -B tools/check_records.py
 python3 -B -m unittest discover -s tools -p 'test_*.py' -v
-python3 -B -m unittest discover -s mining -p 'test_*.py' -v
-python3 -B -m unittest discover -s frontier-map -p 'test_*.py' -v
+python3 -B -m unittest discover -s frontier -p 'test_*.py' -v
 ```
 
 To run the pre-merge submission gate on a branch or directory:

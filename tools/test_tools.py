@@ -1456,7 +1456,7 @@ class IndexFormalConjecturesTests(unittest.TestCase):
 
 class CheckPriorArtTests(unittest.TestCase):
     def test_finds_repositories_from_the_frontier_map_missed_cases(self) -> None:
-        # Cases from frontier-map/missed-cases.csv. The terms matched GitHub's public
+        # Cases from frontier/missed-cases.csv. The terms matched GitHub's public
         # repository search, including README matches in the generically named math repo.
         matches = {
             "Extended Riemann Hypothesis": ("AxiomMath/erh-totally-real", "2026-11-29"),
@@ -3614,10 +3614,10 @@ class CiChangesTests(unittest.TestCase):
             "tools/README.md",
             "tools/check_prior_art.py",
             "tools/check_submission.py",
-            "mining/README.md",
-            "mining/prior-work/robertson-graph.md",
+            "frontier/README.md",
+            "frontier/notes/robertson-graph.md",
             "experiments/foo/README.md",
-            "frontier-map/curated.csv",
+            "frontier/curated.csv",
             "AGENTS.md",
             "docs/tools/notes.md",
             "experiments/mining_notes.md",
@@ -3641,8 +3641,8 @@ class CiChangesTests(unittest.TestCase):
             "lean-toolchain",
             "tools/verify_lean.py",
             "tools/test_tools.py",
-            "mining/__main__.py",
-            "mining/lean_frontier.py",
+            "frontier/__main__.py",
+            "frontier/lean_frontier.py",
             ".github/workflows/verify.yml",
             ".lake/build/foo.olean",
             "./tools/ci_changes.py",

@@ -1,0 +1,88 @@
+name: Refresh Frontier
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Refresh mode"
+        type: choice
+        default: full
+        options:
+          - full
+          - fast
+          - mentions-only
+          - ours-only
+          - drift-only
+      dry_run:
+        description: "Build and validate without committing or pushing"
+        type: boolean
+        default: false
+      mentions_limit:
+        description: "Optional cap on search keys refreshed during full or mentions-only runs (leave blank for all)"
+        type: string
+        default: ""
+
+concurrency:
+  group: refresh-frontier
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+      MODE: ${{ inputs.mode || 'full' }}
+      DRY_RUN: ${{ inputs.dry_run || false }}
+      MENTIONS_LIMIT: ${{ inputs.mentions_limit || '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache upstream collection clones
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/truth-mines
+          key: frontier-map-cache-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            frontier-map-cache-${{ runner.os }}-
+
+      - name: Run staged frontier refresh
+        run: |
+          set -euo pipefail
+          extra_args=()
+          if [ "$DRY_RUN" = "true" ]; then
+            extra_args+=(--dry-run)
+          fi
+          if [ -n "$MENTIONS_LIMIT" ]; then
+            extra_args+=(--mentions-limit "$MENTIONS_LIMIT")
+          fi
+          python3 -B frontier/refresh.py --mode "$MODE" "${extra_args[@]}"
+
+      - name: Run frontier unit tests
+        run: python3 -B -m unittest discover -s frontier -v
+
+      - name: Commit and push updated data
+        if: env.DRY_RUN != 'true'
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain frontier/data)" ]; then
+            echo "No changes in frontier/data/."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontier/data
+          git commit -m "Refresh frontier data (${MODE})"
+          git pull --rebase origin main
+          git push origin HEAD:main
