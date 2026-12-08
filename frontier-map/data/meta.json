@@ -3544,6 +3544,142 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "cyclic-orbits-in-strongly-regular-graphs:order-111-cyclic-construction": {
+        "checked_results": [
+          {
+            "case": "cyclic-orbits-in-strongly-regular-graphs:order-111-cyclic-construction",
+            "check": "review: The exact orbit enumeration excludes every order-37 automorphism at order 111. Unrestricted existence remains open.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "cyclic-orbits-in-strongly-regular-graphs:order-111-cyclic-construction:order-37-orbit-obstruction",
+            "locator": "mining/prior-work/cyclic-orbits-in-strongly-regular-graphs.md, Orbit reduction and Integer enumeration",
+            "quote": "An integer enumeration rules out an automorphism of order 37 in either graph.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b4bf14647044b4aba2cd54ba24af99e4169b55bc/mining/prior-work/cyclic-orbits-in-strongly-regular-graphs.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "cyclic-orbits-in-strongly-regular-graphs:order-111-cyclic-construction",
+            "check": "review: The exact orbit enumeration excludes every order-37 automorphism at order 111. Unrestricted existence remains open.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "cyclic-orbits-in-strongly-regular-graphs:order-111-cyclic-construction:order-37-orbit-obstruction",
+            "locator": "mining/prior-work/cyclic-orbits-in-strongly-regular-graphs.md, Orbit reduction and Integer enumeration",
+            "quote": "An integer enumeration rules out an automorphism of order 37 in either graph.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b4bf14647044b4aba2cd54ba24af99e4169b55bc/mining/prior-work/cyclic-orbits-in-strongly-regular-graphs.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "cyclic-orbits-in-strongly-regular-graphs:order-111-excludes-automorphism-of-order-37": {
+        "checked_results": [
+          {
+            "case": "cyclic-orbits-in-strongly-regular-graphs:order-111-excludes-automorphism-of-order-37",
+            "check": "review: Reviewed the rational eigenspace and the rank-one Fourier reduction. Replayed verify_orbit_blocks.py with controls: 75 candidate diagonals, one diagonal partition and no admissible nine-point cross-block difference profile.",
+            "checked": true,
+            "claim": "proof",
+            "id": "cyclic-orbits-in-strongly-regular-graphs:order-111-excludes-automorphism-of-order-37:integer-orbit-enumeration",
+            "locator": "mining/prior-work/cyclic-orbits-in-strongly-regular-graphs.md, Orbit reduction and Integer enumeration",
+            "quote": "An integer enumeration rules out an automorphism of order 37 in either graph.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b4bf14647044b4aba2cd54ba24af99e4169b55bc/mining/prior-work/cyclic-orbits-in-strongly-regular-graphs.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "cyclic-orbits-in-strongly-regular-graphs:order-111-excludes-vertex-transitivity:by-orbit-stabilizer-and-cauchy"
+        ]
+      },
+      "cyclic-orbits-in-strongly-regular-graphs:order-111-excludes-vertex-transitivity": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "cyclic-orbits-in-strongly-regular-graphs:order-111-excludes-vertex-transitivity:by-orbit-stabilizer-and-cauchy"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "cyclic-orbits-in-strongly-regular-graphs:order-148-cyclic-construction": {
+        "checked_results": [
+          {
+            "case": "cyclic-orbits-in-strongly-regular-graphs:order-148-cyclic-construction",
+            "check": "review: The exact orbit enumeration excludes every order-37 automorphism at order 148. Unrestricted existence remains open.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "cyclic-orbits-in-strongly-regular-graphs:order-148-cyclic-construction:order-37-orbit-obstruction",
+            "locator": "mining/prior-work/cyclic-orbits-in-strongly-regular-graphs.md, Orbit reduction and Integer enumeration",
+            "quote": "An integer enumeration rules out an automorphism of order 37 in either graph.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b4bf14647044b4aba2cd54ba24af99e4169b55bc/mining/prior-work/cyclic-orbits-in-strongly-regular-graphs.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "cyclic-orbits-in-strongly-regular-graphs:order-148-cyclic-construction",
+            "check": "review: The exact orbit enumeration excludes every order-37 automorphism at order 148. Unrestricted existence remains open.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "cyclic-orbits-in-strongly-regular-graphs:order-148-cyclic-construction:order-37-orbit-obstruction",
+            "locator": "mining/prior-work/cyclic-orbits-in-strongly-regular-graphs.md, Orbit reduction and Integer enumeration",
+            "quote": "An integer enumeration rules out an automorphism of order 37 in either graph.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b4bf14647044b4aba2cd54ba24af99e4169b55bc/mining/prior-work/cyclic-orbits-in-strongly-regular-graphs.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
+      "cyclic-orbits-in-strongly-regular-graphs:order-148-excludes-automorphism-of-order-37": {
+        "checked_results": [
+          {
+            "case": "cyclic-orbits-in-strongly-regular-graphs:order-148-excludes-automorphism-of-order-37",
+            "check": "review: Reviewed the rational eigenspace and the rank-one Fourier reduction. Replayed verify_orbit_blocks.py with controls: 272 candidate diagonals, no compatible quadruple of diagonals.",
+            "checked": true,
+            "claim": "proof",
+            "id": "cyclic-orbits-in-strongly-regular-graphs:order-148-excludes-automorphism-of-order-37:integer-orbit-enumeration",
+            "locator": "mining/prior-work/cyclic-orbits-in-strongly-regular-graphs.md, Orbit reduction and Integer enumeration",
+            "quote": "An integer enumeration rules out an automorphism of order 37 in either graph.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/b4bf14647044b4aba2cd54ba24af99e4169b55bc/mining/prior-work/cyclic-orbits-in-strongly-regular-graphs.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "cyclic-orbits-in-strongly-regular-graphs:order-148-excludes-vertex-transitivity:by-orbit-stabilizer-and-cauchy"
+        ]
+      },
+      "cyclic-orbits-in-strongly-regular-graphs:order-148-excludes-vertex-transitivity": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "cyclic-orbits-in-strongly-regular-graphs:order-148-excludes-vertex-transitivity:by-orbit-stabilizer-and-cauchy"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "cyclic-phase-moment-matching": {
         "checked_results": [
           {
@@ -4022,6 +4158,29 @@
         "grounded": [
           "proof"
         ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "edge-folkman-fe334:upper-bound-lean-witness": {
+        "checked_results": [
+          {
+            "case": "edge-folkman-fe334:upper-bound-lean-witness",
+            "check": "review: Checked the pinned Lean declaration and graph, K4-free, and edge-coloring predicates against the author deposit. The v2 Lean build and leanchecker results are author-reported. The exact integer certificate for v1 was independently rechecked by the Erdos Problem a Day team.",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "edge-folkman-fe334:upper-bound-lean-witness:uyar-652",
+            "locator": "fe334_record; Folkman/Defs.lean defines FolkmanUpper",
+            "quantity": "F_e(3,3;4)",
+            "quote": "theorem fe334_record : FolkmanUpper 652 := RoundTwo.Record.certified_upper",
+            "source": "https://github.com/aliuyar1234/verified-combinatorics/blob/119cd44bb8ee8a8909150754136c0ff10288afb2/46-folkman-fe334/lean/Folkman/Solution.lean",
+            "type": "result",
+            "value": "652"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
@@ -5447,6 +5606,38 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "generalized-star-height-problem:proper-subalphabet-summaries": {
+        "checked_results": [
+          {
+            "case": "generalized-star-height-problem:proper-subalphabet-summaries",
+            "check": "review: Reviewed subgroup injectivity under Boolean operations and concatenation and the iterated commutator that vanishes in each erasure monitor but has nonidentity image in S3. Replayed finite controls. The example has generalized star height at most one and only obstructs that erasure procedure.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "generalized-star-height-problem:proper-subalphabet-summaries:s3-identity-fiber",
+            "locator": "mining/prior-work/generalized-star-height-problem.md, Finite summaries after erasing exceptional episodes",
+            "quote": "No such expression defines \\(L\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/78ba111fc69ca8469dbc41bf70c08f2f1f360e96/mining/prior-work/generalized-star-height-problem.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "generalized-star-height-problem:proper-subalphabet-summaries",
+            "check": "review: Reviewed subgroup injectivity under Boolean operations and concatenation and the iterated commutator that vanishes in each erasure monitor but has nonidentity image in S3. Replayed finite controls. The example has generalized star height at most one and only obstructs that erasure procedure.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "generalized-star-height-problem:proper-subalphabet-summaries:s3-identity-fiber",
+            "locator": "mining/prior-work/generalized-star-height-problem.md, Finite summaries after erasing exceptional episodes",
+            "quote": "No such expression defines \\(L\\).",
+            "source": "https://github.com/tomato414941/truth-mines/blob/78ba111fc69ca8469dbc41bf70c08f2f1f360e96/mining/prior-work/generalized-star-height-problem.md",
+            "type": "result"
+          }
+        ],
+        "outgoing_implications": []
+      },
       "gepp-average-case-growth-factor:iid-gaussian-exponential-threshold": {
         "checked_results": [],
         "flaws": [],
@@ -5841,6 +6032,29 @@
         "grounded": [
           "proof"
         ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "graph-reconstruction-14-vertices:all-graphs-through-thirteen": {
+        "checked_results": [
+          {
+            "case": "graph-reconstruction-14-vertices:all-graphs-through-thirteen",
+            "check": "review: Checked the publication's computational search scope: undirected simple graphs, reduced vertex decks, and all graphs of orders 4 through 13. At order 14 the paper checks only listed subclasses.",
+            "checked": true,
+            "claim": "bound",
+            "direction": ">=",
+            "id": "graph-reconstruction-14-vertices:all-graphs-through-thirteen:mckay-reduced-deck-census",
+            "locator": "Theorem 3.1(a), (h) and abstract",
+            "quantity": "largest order checked for all simple graphs",
+            "quote": "the graph reconstruction conjecture for graphs with up to 13 vertices and some limited classes on larger sizes.",
+            "source": "https://arxiv.org/abs/2102.01942v4",
+            "type": "result",
+            "value": "13"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
@@ -8556,6 +8770,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "mcmullen-projective-convex:uniform-oriented-matroid-rank-seven": {
+        "checked_results": [
+          {
+            "case": "mcmullen-projective-convex:uniform-oriented-matroid-rank-seven",
+            "check": "review: Replayed all four chirotopes: each satisfied Grassmann-Pluecker, gave 12,952 topes with agreement of circuit and cocircuit checks, and had zero complete cells. Replayed all four final-polynomial certificates of non-realizability. Scope is uniform oriented matroids.",
+            "checked": true,
+            "claim": "construction",
+            "id": "mcmullen-projective-convex:uniform-oriented-matroid-rank-seven:complete-cell-counterexample",
+            "locator": "Statement of result and Certificates table; seeds 12, 14, 31, and 32",
+            "quote": "There is a uniform oriented matroid of rank 7 on 15 elements with no complete cell.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/81697af7015512fbcc19b2c49afcbb2e3a1abb64/experiments/mcmullen-complete-cells/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "minimum-comparisons-sort-19-elements:nineteen-elements": {
         "checked_results": [
           {
@@ -8735,6 +8971,42 @@
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
+      },
+      "morton-silverman-uniform-boundedness:degree-bound-with-root-free-completion": {
+        "checked_results": [],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "morton-silverman-uniform-boundedness:degree-bound-with-root-free-completion:via-completion-inclusion"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "morton-silverman-uniform-boundedness:local-unicritical-root-free-boundedness": {
+        "checked_results": [
+          {
+            "case": "morton-silverman-uniform-boundedness:local-unicritical-root-free-boundedness",
+            "check": "review: Reviewed the characteristic-zero unicritical scope, including arbitrary nonzero leading coefficient, and the local root-of-unity criterion. Replayed the 40,095 binomial identities, 651 ramified checks and three negative controls supporting the paper proof.",
+            "checked": true,
+            "claim": "proof",
+            "id": "morton-silverman-uniform-boundedness:local-unicritical-root-free-boundedness:local-criterion",
+            "locator": "Opening theorem; local return times and period bounds; inverse branches when roots of unity exist",
+            "quote": "**if and only if** $F$ contains no nontrivial $d$-th root of unity.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/8dbb5f2be855243d6b2c3d8ed5e5535fcae8a950/experiments/unicritical-local-root-of-unity-bounds/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "morton-silverman-uniform-boundedness:degree-bound-with-root-free-completion:via-completion-inclusion"
+        ]
       },
       "mumford-tate-conjecture:mumford-fourfold-frobenius-spectra": {
         "checked_results": [
@@ -9924,6 +10196,112 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "q-analogue-fano-plane:at-most-42-alpha-points": {
+        "checked_results": [
+          {
+            "case": "q-analogue-fano-plane:at-most-42-alpha-points",
+            "check": "review: Checked the binary code on the columns indexed by alpha-points. With n non-alpha-points the code has length 127-n and minimum distance at least 105-n. The seven-dimensional Griesmer bound fails for n=84 and all smaller n.",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "q-analogue-fano-plane:at-most-42-alpha-points:kurz-griesmer-bound",
+            "locator": "Lemma 6.11 and Corollary 6.12",
+            "quantity": "alpha-points in a binary q-Fano plane",
+            "quote": "at most $42$ $\\alpha$-points",
+            "source": "https://arxiv.org/abs/2611.30333v1",
+            "type": "result",
+            "value": "42"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "implication"
+        ],
+        "incoming_implications": [
+          "q-analogue-fano-plane:at-most-42-alpha-points:griesmer-from-uniform-hyperplane-bound"
+        ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "q-analogue-fano-plane:automorphism-group-order": {
+        "checked_results": [
+          {
+            "case": "q-analogue-fano-plane:automorphism-group-order",
+            "check": "review: Checked scope over GF(2). The proof reduces the group to a 2-group with no element of order four and excludes a Klein four subgroup by exact cover.",
+            "checked": true,
+            "claim": "bound",
+            "direction": "<=",
+            "id": "q-analogue-fano-plane:automorphism-group-order:kiermaier-kurz-wassermann",
+            "locator": "Theorem 1 and abstract; published version DOI 10.1007/s10623-017-0360-6",
+            "quantity": "order of the automorphism group of a binary q-Fano plane",
+            "quote": "is either trivial or of order $2$.",
+            "source": "https://arxiv.org/abs/1605.03853v1",
+            "type": "result",
+            "value": "2"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "q-analogue-fano-plane:every-hyperplane-has-at-most-22-alpha-points": {
+        "checked_results": [
+          {
+            "case": "q-analogue-fano-plane:every-hyperplane-has-at-most-22-alpha-points",
+            "check": "review: Checked the local restriction: alpha-points in a hyperplane must be focal points of beta-flats in that hyperplane, and Theorem 6.10 limits focal points to 22. An alpha-point is a point with Desarguesian derived spread.",
+            "checked": true,
+            "claim": "proof",
+            "id": "q-analogue-fano-plane:every-hyperplane-has-at-most-22-alpha-points:kurz-per-hyperplane",
+            "locator": "Theorem 6.10, Lemma 2.2(c), and Corollary 6.12",
+            "quote": "at most $22$ $\\alpha$-points in every hyperplane.",
+            "source": "https://arxiv.org/abs/2611.30333v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": [
+          "q-analogue-fano-plane:at-most-42-alpha-points:griesmer-from-uniform-hyperplane-bound"
+        ]
+      },
+      "q-analogue-fano-plane:trivial-automorphism-group-claim": {
+        "checked_results": [
+          {
+            "case": "q-analogue-fano-plane:trivial-automorphism-group-claim",
+            "check": "review: Verified the authors withdrew the computational exclusion of order two. The notice does not identify the faulty step. The order-two case remains possible under the published restriction.",
+            "checked": true,
+            "claim": "flaw",
+            "id": "q-analogue-fano-plane:trivial-automorphism-group-claim:bamberg-et-al-withdrawal",
+            "locator": "arXiv v2 comments and withdrawal notice",
+            "quote": "A crucial mistake in the computations was pointed out to us",
+            "source": "https://arxiv.org/abs/1709.05145v2",
+            "type": "result"
+          }
+        ],
+        "flaws": [
+          {
+            "case": "q-analogue-fano-plane:trivial-automorphism-group-claim",
+            "check": "review: Verified the authors withdrew the computational exclusion of order two. The notice does not identify the faulty step. The order-two case remains possible under the published restriction.",
+            "checked": true,
+            "claim": "flaw",
+            "id": "q-analogue-fano-plane:trivial-automorphism-group-claim:bamberg-et-al-withdrawal",
+            "locator": "arXiv v2 comments and withdrawal notice",
+            "quote": "A crucial mistake in the computations was pointed out to us",
+            "source": "https://arxiv.org/abs/1709.05145v2",
+            "type": "result"
+          }
+        ],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "quantum-pcp-conjecture:nlts-feedback-information": {
         "checked_results": [
           {
@@ -10320,6 +10698,28 @@
         "incoming_implications": [
           "riemann-hypothesis-grh:robin-divisor-sum:from-riemann-zeta"
         ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "robbins-empirical-bayes-regret:deterministic-sub-gaussian-regret-hellinger-modulus": {
+        "checked_results": [
+          {
+            "case": "robbins-empirical-bayes-regret:deterministic-sub-gaussian-regret-hellinger-modulus",
+            "check": "review: Checked that the upper and lower rates match for fixed dimension and tail scale with L=log(1/eps^2), under unit Gaussian noise. Replayed the two arithmetic verifiers including crossing and moment controls. The conclusion concerns the deterministic modulus over prior pairs.",
+            "checked": true,
+            "claim": "proof",
+            "id": "robbins-empirical-bayes-regret:deterministic-sub-gaussian-regret-hellinger-modulus:sharp-threshold-order",
+            "locator": "Theorem, exponential-moment table at alpha=2; The sub-Gaussian lower bound",
+            "quote": "$W\\asymp_{d,s}\\epsilon^2 L(\\log L)^2$",
+            "source": "https://github.com/tomato414941/truth-mines/blob/8e549bd8aa48af6ac9fb61eb7f5e78a3951f8d44/experiments/gaussian-posterior-regret-moduli/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
       },
@@ -11000,6 +11400,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "smale-7th-logarithmic-energy-sphere:uniform-rational-construction-relative-to-bhs-benchmark": {
+        "checked_results": [
+          {
+            "case": "smale-7th-logarithmic-energy-sphere:uniform-rational-construction-relative-to-bhs-benchmark",
+            "check": "review: Checked that the two-sided all-cardinality error is relative to the explicit triangular benchmark B_N. Replayed exact chord products and the independent cyclotomic checks. The argument gives an unconditional upper bound for the global minimum; the claimed excess over that minimum requires a finite lower bound.",
+            "checked": true,
+            "claim": "construction",
+            "id": "smale-7th-logarithmic-energy-sphere:uniform-rational-construction-relative-to-bhs-benchmark:terraced-rational-points",
+            "locator": "Equation (1), Integer construction, Uniform estimate, and Rational output and complexity",
+            "quote": "\\left|E(X_N)-B_N\\right|\\le C N^{2/3}",
+            "source": "https://github.com/tomato414941/truth-mines/blob/d3df3db339fa5780ffffb75f4f5c36ca43af22b0/experiments/spherical-logarithmic-ring-energy/README.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "construction"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "smallest-disconnected-realization-space": {
         "checked_results": [
           {
@@ -11052,6 +11474,38 @@
         ],
         "incoming_implications": [],
         "obstructions": [],
+        "outgoing_implications": []
+      },
+      "smallest-planar-hypohamiltonian-graph:five-fixed-spanning-seed-inputs": {
+        "checked_results": [
+          {
+            "case": "smallest-planar-hypohamiltonian-graph:five-fixed-spanning-seed-inputs",
+            "check": "review: Replayed the five input graphs and the order-34 positive control. In each 3-connected seed, a non-cofacial edge violates planarity, a forbidden cofacial edge closes a certified Hamiltonian path, and the union of all other chords still has no Hamiltonian cycle after deleting the exceptional vertex.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "smallest-planar-hypohamiltonian-graph:five-fixed-spanning-seed-inputs:cofacial-edge-augmentation",
+            "locator": "mining/prior-work/smallest-planar-hypohamiltonian-graph.md, certificate table and Whitney embedding argument",
+            "quote": "Here is why this excludes every planar spanning supergraph for these five inputs.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/cedb2f9fb6294066832c13b0dff883e5128ac997/mining/prior-work/smallest-planar-hypohamiltonian-graph.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [
+          {
+            "case": "smallest-planar-hypohamiltonian-graph:five-fixed-spanning-seed-inputs",
+            "check": "review: Replayed the five input graphs and the order-34 positive control. In each 3-connected seed, a non-cofacial edge violates planarity, a forbidden cofacial edge closes a certified Hamiltonian path, and the union of all other chords still has no Hamiltonian cycle after deleting the exceptional vertex.",
+            "checked": true,
+            "claim": "obstruction",
+            "id": "smallest-planar-hypohamiltonian-graph:five-fixed-spanning-seed-inputs:cofacial-edge-augmentation",
+            "locator": "mining/prior-work/smallest-planar-hypohamiltonian-graph.md, certificate table and Whitney embedding argument",
+            "quote": "Here is why this excludes every planar spanning supergraph for these five inputs.",
+            "source": "https://github.com/tomato414941/truth-mines/blob/cedb2f9fb6294066832c13b0dff883e5128ac997/mining/prior-work/smallest-planar-hypohamiltonian-graph.md",
+            "type": "result"
+          }
+        ],
         "outgoing_implications": []
       },
       "snake-in-the-box-d9:hypercube-face-certificates": {
@@ -13895,10 +14349,58 @@
         "reviewed_by": "Cartographer: reviewed the residue argument and independently rebuilt the exact 9750-point certificate from the 3250-point seed",
         "source": "https://doi.org/10.5281/zenodo.24897969",
         "type": "implication"
+      },
+      {
+        "conclusion": "q-analogue-fano-plane:at-most-42-alpha-points",
+        "id": "q-analogue-fano-plane:at-most-42-alpha-points:griesmer-from-uniform-hyperplane-bound",
+        "locator": "Lemma 6.11 at t=41 and Corollary 6.12. A hyperplane has 63 points, so at most 22 alpha-points gives at least 41 non-alpha-points in every hyperplane.",
+        "premises": [
+          "q-analogue-fano-plane:every-hyperplane-has-at-most-22-alpha-points"
+        ],
+        "quote": "at most $42$ $\\alpha$-points",
+        "reviewed_by": "Truth Mines Cartographer",
+        "source": "https://arxiv.org/abs/2611.30333v1",
+        "type": "implication"
+      },
+      {
+        "conclusion": "cyclic-orbits-in-strongly-regular-graphs:order-111-excludes-vertex-transitivity",
+        "id": "cyclic-orbits-in-strongly-regular-graphs:order-111-excludes-vertex-transitivity:by-orbit-stabilizer-and-cauchy",
+        "locator": "HOLD, opening paragraph. Transitivity implies divisibility of the group order by the vertex count, and Cauchy's theorem gives an element of order 37.",
+        "premises": [
+          "cyclic-orbits-in-strongly-regular-graphs:order-111-excludes-automorphism-of-order-37"
+        ],
+        "quote": "A transitive group would have order divisible by 37 and hence contain an element of that order.",
+        "reviewed_by": "Truth Mines Cartographer",
+        "source": "https://github.com/tomato414941/truth-mines/blob/b4bf14647044b4aba2cd54ba24af99e4169b55bc/mining/prior-work/cyclic-orbits-in-strongly-regular-graphs.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "cyclic-orbits-in-strongly-regular-graphs:order-148-excludes-vertex-transitivity",
+        "id": "cyclic-orbits-in-strongly-regular-graphs:order-148-excludes-vertex-transitivity:by-orbit-stabilizer-and-cauchy",
+        "locator": "HOLD, opening paragraph. Transitivity implies divisibility of the group order by the vertex count, and Cauchy's theorem gives an element of order 37.",
+        "premises": [
+          "cyclic-orbits-in-strongly-regular-graphs:order-148-excludes-automorphism-of-order-37"
+        ],
+        "quote": "A transitive group would have order divisible by 37 and hence contain an element of that order.",
+        "reviewed_by": "Truth Mines Cartographer",
+        "source": "https://github.com/tomato414941/truth-mines/blob/b4bf14647044b4aba2cd54ba24af99e4169b55bc/mining/prior-work/cyclic-orbits-in-strongly-regular-graphs.md",
+        "type": "implication"
+      },
+      {
+        "conclusion": "morton-silverman-uniform-boundedness:degree-bound-with-root-free-completion",
+        "id": "morton-silverman-uniform-boundedness:degree-bound-with-root-free-completion:via-completion-inclusion",
+        "locator": "Opening corollary and number-field bound. The injection P^1(K) into P^1(K_v) preserves preperiodicity and the local bound depends on d, q, and e. With fixed p and degree bound D, q <= p^D and e <= D.",
+        "premises": [
+          "morton-silverman-uniform-boundedness:local-unicritical-root-free-boundedness"
+        ],
+        "quote": "at most $D$ with at least one completion at $p$ lacking nontrivial $d$-th roots of unity.",
+        "reviewed_by": "Truth Mines Cartographer",
+        "source": "https://github.com/tomato414941/truth-mines/blob/8dbb5f2be855243d6b2c3d8ed5e5535fcae8a950/experiments/unicritical-local-root-of-unity-bounds/README.md",
+        "type": "implication"
       }
     ]
   },
-  "generated_at": "2026-12-08T10:52:11Z",
+  "generated_at": "2026-12-08T11:00:35Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -18719,30 +19221,30 @@
       "crowded": 47,
       "dead_end": 2,
       "ours": 393,
-      "quiet": 3484
+      "quiet": 3485
     },
     "coverage_tier": {
       "high": 21,
       "medium": 9
     },
-    "curated": 610,
+    "curated": 611,
     "curated_status": {
       "bounded": 188,
       "claimed": 103,
-      "open": 212,
+      "open": 213,
       "settled": 107
     },
     "drift": {
-      "current": 1342,
-      "moved": 206,
-      "unchecked": 3462
+      "current": 1343,
+      "moved": 205,
+      "unchecked": 3463
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
       "arxiv": 699,
-      "curated": 610,
+      "curated": 611,
       "erdos": 116,
       "formal_conjectures": 1854,
       "github": 10,
@@ -18755,16 +19257,16 @@
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 5010,
+    "problems": 5011,
     "status": {
       "bounded": 191,
       "claimed": 210,
-      "open": 3547,
+      "open": 3548,
       "settled": 1062
     },
     "tier": {
       "catalog": 4400,
-      "frontier": 339,
+      "frontier": 340,
       "landmark": 228,
       "millennium": 6,
       "watch": 37
@@ -18773,7 +19275,7 @@
     "truth_mines_questions": 220,
     "truth_mines_settled": 165,
     "verification": {
-      "certificate": 126,
+      "certificate": 127,
       "lean": 532,
       "none": 3447,
       "paper": 890,

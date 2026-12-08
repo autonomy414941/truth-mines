@@ -416,5 +416,17 @@
   "https://github.com/tomato414941/truth-mines/blob/6c4835585ed20660bf24d07743428c4167e582fb/TruthMines/ToeplitzSpectralValueJumps/Questions.lean": "¬ SatisfiesBGConjecture23 (toeplitzPolyOp cubicPoly) cubicB cubicC ∧\n...\n(∀ (a : ℤ →₀ ℂ) (p q : ℕ), laurentBandBound a p q → p + q ≤ 2 →\n...\n¬ IsConnected (spectrum ℂ (toeplitzPolyOp a))ᶜ)",
   "https://github.com/tomato414941/truth-mines/blob/b221a69ad1df127f02b704bf7004fb3ea74b4e4c/TruthMines/AlmostHadamardAmplification/Questions.lean": "(IsFlat U ↔ ∀ z : ℂ, ‖z‖ = 1 → IsLocalMaxOnUnitary p (U ⊗ₖ hadamard4 z))) ∧",
   "https://github.com/tomato414941/truth-mines/blob/36e95aaa6135eb5833196d69f5e7dda41d075009/TruthMines/TolerantRadon/Questions.lean": "theorem not_generalizedMcMullenFormula : ¬ GeneralizedMcMullenFormula := by",
-  "https://github.com/tomato414941/truth-mines/blob/78dc518848de9c5d49a2870b2d6c38ce0eb4cf79/TruthMines/BorsukEightDimensionalCover/Questions.lean": "∀ i, Metric.diam (P i) ^ 2 ≤ (599677 / 600000 : ℝ) * Metric.diam A ^ 2"
+  "https://github.com/tomato414941/truth-mines/blob/78dc518848de9c5d49a2870b2d6c38ce0eb4cf79/TruthMines/BorsukEightDimensionalCover/Questions.lean": "∀ i, Metric.diam (P i) ^ 2 ≤ (599677 / 600000 : ℝ) * Metric.diam A ^ 2",
+  "https://arxiv.org/abs/1709.05145v2": "A crucial mistake in the computations was pointed out to us",
+  "https://arxiv.org/abs/1605.03853v1": "is either trivial or of order $2$.",
+  "https://arxiv.org/abs/2611.30333v1": "at most $42$ $\\alpha$-points\n\nat most $22$ $\\alpha$-points in every hyperplane.",
+  "https://github.com/tomato414941/truth-mines/blob/b4bf14647044b4aba2cd54ba24af99e4169b55bc/mining/prior-work/cyclic-orbits-in-strongly-regular-graphs.md": "An integer enumeration rules out an automorphism of order 37 in either graph.\n\nA transitive group would have order divisible by 37 and hence contain an element of that order.",
+  "https://github.com/tomato414941/truth-mines/blob/cedb2f9fb6294066832c13b0dff883e5128ac997/mining/prior-work/smallest-planar-hypohamiltonian-graph.md": "Here is why this excludes every planar spanning supergraph for these five inputs.",
+  "https://github.com/tomato414941/truth-mines/blob/78ba111fc69ca8469dbc41bf70c08f2f1f360e96/mining/prior-work/generalized-star-height-problem.md": "No such expression defines \\(L\\).",
+  "https://github.com/tomato414941/truth-mines/blob/81697af7015512fbcc19b2c49afcbb2e3a1abb64/experiments/mcmullen-complete-cells/README.md": "There is a uniform oriented matroid of rank 7 on 15 elements with no complete cell.",
+  "https://github.com/tomato414941/truth-mines/blob/8dbb5f2be855243d6b2c3d8ed5e5535fcae8a950/experiments/unicritical-local-root-of-unity-bounds/README.md": "**if and only if** $F$ contains no nontrivial $d$-th root of unity.\n\nat most $D$ with at least one completion at $p$ lacking nontrivial $d$-th roots of unity.",
+  "https://arxiv.org/abs/2102.01942v4": "the graph reconstruction conjecture for graphs with up to 13 vertices and some limited classes on larger sizes.",
+  "https://github.com/aliuyar1234/verified-combinatorics/blob/119cd44bb8ee8a8909150754136c0ff10288afb2/46-folkman-fe334/lean/Folkman/Solution.lean": "theorem fe334_record : FolkmanUpper 652 := RoundTwo.Record.certified_upper",
+  "https://github.com/tomato414941/truth-mines/blob/8e549bd8aa48af6ac9fb61eb7f5e78a3951f8d44/experiments/gaussian-posterior-regret-moduli/README.md": "$W\\asymp_{d,s}\\epsilon^2 L(\\log L)^2$",
+  "https://github.com/tomato414941/truth-mines/blob/d3df3db339fa5780ffffb75f4f5c36ca43af22b0/experiments/spherical-logarithmic-ring-energy/README.md": "\\left|E(X_N)-B_N\\right|\\le C N^{2/3}"
 }
