@@ -1,16 +1,24 @@
 ---
 status: hypothesis
-related: [abc-conjecture, beal-conjecture, szpiro-conjecture, vojta-conjecture]
-summary: Structural hypothesis on finding a non-degenerate derivation analogue over number fields that unlocks multiple Diophantine conjectures at once.
+related: [abc-conjecture, beal-conjecture, szpiro-conjecture, vojta-conjecture, effective-roth-theorem, effective-mordell-conjecture, riemann-hypothesis-grh]
+summary: Structural hypothesis on discovering the right intermediate definition (such as an absolute shtuka or derivation analogue over Spec(Z)) to unlock multiple Diophantine conjectures at once, with primary-source notes on Gestalten.pdf and Dec 2026 statements_only.tar.gz.
 ---
 
-# Number-Field Analogue of Function-Field Derivation
+# Number-Field Analogue of Function-Field Derivation and Definition Discovery
 
 ## Motivation and scope (testable hypothesis, not an order)
 
-Across function fields $\mathbb{F}_q(t)$ or $\mathbb{C}(t)$, deep Diophantine theorems such as Mason–Stothers (the polynomial $abc$ theorem) and function-field Fermat/Beal bounds admit short proofs because polynomial differentiation is an additive derivation satisfying the Leibniz rule and lowering degree. Over $\mathbb{Z}$ and algebraic number fields, no analogous additive derivation exists, and the corresponding conjectures ($abc$, Beal / generalized Fermat, Szpiro, Vojta) remain open.
+Across function fields $\mathbb{F}_q(t)$ or $\mathbb{C}(t)$, deep Diophantine theorems such as Mason–Stothers (the polynomial $abc$ theorem) and function-field Fermat/Beal/Mordell/Vojta bounds follow cleanly because polynomial differentiation and geometric shtukas provide structural machinery over curves. Over $\mathbb{Z}$ and algebraic number fields, no analogous additive derivation exists, and the corresponding conjectures ($abc$, Szpiro, effective Roth, effective Mordell, Vojta, Beal / generalized Fermat) remain open.
 
-This note records a structural research hypothesis: rather than attacking individual Diophantine signatures by isolated case work, discovering or formalizing a genuinely non-degenerate structural analogue of differentiation (or a unifying invariant playing its role in arithmetic geometry) could cut across multiple conjectures simultaneously. Under Mission Command, this is a **testable lead, not a directive to stay locked onto one approach**: investigate concrete mechanisms against primary literature and exact tests, deepen what survives, and record verified obstructions and pivot whenever a candidate collapses.
+This note records a cross-problem structural hypothesis: on genuinely hard frontiers, searching for **the right intermediate definition or geometric structure** — rather than only brute-forcing inside fixed definitions — can cut across many conjectures at once. Under Mission Command, this is a **testable lead, not a directive to stay locked onto one approach**: verify primary sources directly, test concrete candidate definitions against exact examples and Lean 4 formalizations, deepen what survives, and record verified obstructions and pivot whenever a candidate collapses.
+
+## Primary external context (checked 2026-12-08; facts separated from speculation)
+
+- **Verified primary documents:**
+  - Peter Scholze, *Geometry and Higher Category Theory* (`https://people.mpim-bonn.mpg.de/scholze/Gestalten.pdf`, updated 2026-10-14; Winter 2025/26 lecture notes on joint work with Germán Stefanich). Lectures VI–XIII develop Stefanich rings, Gestalten, six functors on Gestalten, Cartier duality, and the Gestalt of Berkovich motives.
+  - Levent Alpöge's public statements archive (`http://alpo.ge/statements_only.tar.gz`, 69,913 bytes, checked 2026-12-08) contains 41 Lean 4 statement-only files (each ending in `:= sorry`; no proofs released) covering `AbcInequalityRationals.lean`, `AbcInequalityFields.lean`, `AbcInequalityRelative.lean`, `SzpiroConjecture.lean`, `SzpiroConjectureSharp.lean`, `EffectiveRoth.lean`, `EffectiveRidout.lean`, `EffectiveSubspace.lean`, `EffectiveMordell.lean`, `EffectiveFaltings.lean`, `UniformMordellCount.lean`, `VojtaConjecture.lean`, `BombieriLangConjecture.lean`, `ZilberPinkConjecture.lean`, `ExtendedRiemannHypothesis.lean` (Dedekind zeta functions), `ArtinHolomorphy.lean`, `DedekindConjecture.lean`, `SkolemProblem.lean`, `SkolemPositivity.lean`, `FueterPolyaConjecture.lean`, `ErdosSzemeredi.lean`, `BogomolovMiyaokaYau.lean`, `TorsionConjecture.lean`, and `SerreUniformityQuestion.lean`.
+- **Unverified claims:** On 2026-12-08, Levent Alpöge and an anonymous collaborator announced Claude-assisted proofs of the above statements together with a candidate notion of absolute shtuki and a Stepanov-based route to ERH/Artin/Dedekind. Because the proofs are unpublished and not independently kernel-checked, all mathematical claims remain unverified.
+- **Third-party speculation (not verified fact):** Public commentary (Przemek Chojecki, 2026-12-08) speculated that the underlying definition extends or simplifies Scholze's *Gestalten* framework to define an absolute shtuka over $\operatorname{Spec}(\mathbb{Z})$. Treat this strictly as an unverified clue, not an established provenance.
 
 ## Verified obstructions
 
@@ -23,6 +31,7 @@ First-pass arithmetic-derivative and low-order jet routes have already been audi
 
 ## Open hypotheses
 
+- **Candidate definitions of absolute shtuki and *Gestalten* / Berkovich-motive formalisms.** Study Scholze–Stefanich's *Gestalten* framework and Borger $\Lambda$-ring / $\mathbb{F}_1$ candidates to test whether a clean, finite-data or Lean-formalizable intermediate definition captures arithmetic Frobenius/derivation structure beyond prime-by-prime $p$-derivations.
+- **Stepanov auxiliary-polynomial methods across number fields and finite fields.** Test Stepanov-style multiplicity constructions (both for ERH/analytic settings and for finite-field MDS / Kakeya / combinatorics) and crystallize reusable multiplicity/Hasse-derivative machinery in `TruthMines/Core/`.
 - **Higher-order arithmetic jet spaces and differential modular forms.** Test whether order $\ge 2$ nonlinear Buium jet invariants (beyond the cancelling order-1 Wronskian) produce genuinely non-elementary Diophantine constraints on $S$-unit or Frey-curve families.
-- **$\Lambda$-rings, Borger's $\mathbb{F}_1$-geometry, and global Frobenius-lift obstructions.** Identify concrete finite-data or Lean-formalizable obstructions separating global Frobenius lifts from naive prime-by-prime $p$-derivations.
-- **Formalizable No-Go theorems in Lean 4.** Where a broad natural class of additive/multiplicative "arithmetic derivation" operators provably cannot yield sub-exponential $abc$ bounds, a sharp machine-checked obstruction theorem in `TruthMines/` clarifies the exact axioms any genuine substitute must break.
+- **Formalizable No-Go theorems in Lean 4.** Where a broad natural class of arithmetic-derivation operators provably cannot yield sub-exponential $abc$ bounds, a sharp machine-checked obstruction theorem in `TruthMines/` clarifies the exact axioms any genuine substitute must break.
