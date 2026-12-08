@@ -1,24 +1,35 @@
-# Chowdhury arc matrices and Fan's rank interval
+# Chowdhury arc matrices
 
 For an arc of `m` points in dimension `b + 1`, Chowdhury's matrix has one row
 per `b`-subset and one column per disjoint pair of sizes `e` and `b − 1`.
-Each nonzero entry is a product of ordered determinants. The definitions of the
-arc and matrix are in [Core/ArcMatrix.lean](../Core/ArcMatrix.lean).
+Its entries are signed products of determinants. A coordinate unit is a standard
+basis vector in the matrix's column space. [Shared definitions](../Core/ArcMatrix.lean) · [Experiment and references](../../experiments/chowdhury-arc-matrix-rank-separation/README.md)
 
-Theorem C of the [experiment](../../experiments/chowdhury-arc-matrix-rank-separation/README.md)
-gives the converse to Fan's Theorem 4.4. Assume `1 ≤ b < m` and let `p` be
-prime. Outside the closed interval with endpoints
-`b + e` and `b + e + min (b − 1) ((e + 1)(p − 2))`, some normal rational
-subarc over a finite extension of the prime field has **no coordinate unit**
-in the column space. Above the upper endpoint, every normal rational subarc
-in characteristic `p` has deficient rank, including projective parameter sets
-that exhaust the parameter line. Fan's sufficiency theorem inside the interval
-is a separate result.
+## Eight points in dimension five
 
-- [Converse.lean](Converse.lean) proves the finite-extension statement at both endpoints of the complement.
-- [Projective.lean](Projective.lean) proves rank deficiency in every projective frame.
-- [Obstruction.lean](Obstruction.lean) transfers the interpolation and Frobenius moment identities to the original determinant matrix.
-- [Specialization.lean](Specialization.lean) moves a generic kernel witness to each row by permutation and specializes all witnesses simultaneously.
-- [Questions.lean](Questions.lean) registers the results with `#frontier`.
+For `e = 1` over the field of order nine, every eight-point arc generates a
+coordinate unit, and some have deficient rank. This resolves Chowdhury's proposed
+fixed-field implication by counterexample. The proof normalizes each point
+matrix, enumerates its possible tails, and checks an explicit projectivity
+from each of the 315 tails to one of two representatives. Sparse column
+certificates produce a coordinate unit for both representatives. [Finite census](CensusCoverage.lean) · [Representative certificates](NineUnitWitnesses.lean) · [Theorem A](NineSeparation.lean)
 
-Build the package with `lake build TruthMines.ChowdhuryArcMatrixRankSeparation.Questions`.
+For any odd finite field of order `q ≥ 7` and characteristic `p`, every such
+arc has full row rank exactly when `p ≥ 5`. Every such arc generates a
+coordinate unit exactly when `p ≥ 5` or `q = 9`. In larger fields of
+characteristic three an explicit eight-point arc has a left kernel vector
+with full support. [Theorem B](Classification.lean) · [Grid construction](EightPointGrid.lean)
+
+## Converse to Fan's rank interval
+
+Let `p` be prime and `1 ≤ b < m`. Outside the closed interval with endpoints
+`b + e` and `b + e + min (b − 1) ((e + 1)(p − 2))`, there is a normal rational
+subarc over a finite extension of the prime field with no coordinate unit in
+the column space. Above the upper endpoint, every normal rational subarc in
+characteristic `p` has deficient rank, including parameter sets that exhaust
+the projective line. Fan's Theorem 4.4 supplies the positive result inside
+the interval. [Theorem C](Converse.lean) · [Projective rank obstruction](Projective.lean)
+
+Build with `lake build TruthMines.ChowdhuryArcMatrixRankSeparation.Questions`.
+The [frontier registrations](Questions.lean) include both eight-point tests
+and both conclusions outside Fan's interval.

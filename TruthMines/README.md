@@ -6,6 +6,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 | Package | Role | Consumers |
 | --- | --- | --- |
+| [Core/ArcMatrix.lean](Core/ArcMatrix.lean) | Finite arcs, Chowdhury’s determinant matrix, and the projective Vandermonde formula | `ChowdhuryArcMatrixRankSeparation` |
 | [Core/BetaIntegral.lean](Core/BetaIntegral.lean) | Real beta integrals and the fundamental theorem of calculus on open intervals | `BivariateFModes`, `ReciprocalGammaLogConcavity` |
 | [Core/BipartiteListColoring.lean](Core/BipartiteListColoring.lean) | König edge coloring and Galvin list edge coloring for finite bipartite multigraphs | `TotalColoringIndependentBlowups` |
 | [Core/ChvatalHanson.lean](Core/ChvatalHanson.lean) | Edge bound for a graph with bounded maximum degree and matching number | `SunflowerBounds` |
@@ -19,7 +20,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (78)
+## All packages (79)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -33,6 +34,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [BoundedLatticeComplementGraphs](BoundedLatticeComplementGraphs/README.md) | Complement graphs of bounded lattices | |
 | [BucklingPlateRatio](BucklingPlateRatio/README.md) | Universal upper bounds on buckling and clamped-plate eigenvalue ratios in all dimensions | |
 | [CholletBipartiteCorrelations](CholletBipartiteCorrelations/README.md) | Strong self-conjugate permanent inequality, quantitative logarithmic edge gap, and equality classification for bipartite PSD supports | |
+| [ChowdhuryArcMatrixRankSeparation](ChowdhuryArcMatrixRankSeparation/README.md) | Fixed-field separation over the field of order nine, classification for odd fields, and the converse to Fan’s rank interval | |
 | [CirculantEvenCycles](CirculantEvenCycles/README.md) | Circulant even cycle decompositions | |
 | [CyclicPhaseMomentMatching](CyclicPhaseMomentMatching/README.md) | Exact acyclic order cost ($n$ or $n + 1$), sharp Bobbio–Horváth–Telek compact-strip cap, cyclic feedback witnesses ($n \ge 3$), and initial-atom removal crossover $x_* = (n + 5) / (n + 2)$ for three-moment phase-type matching | |
 | [CyclicShiftRearrangement](CyclicShiftRearrangement/README.md) | Weighted cyclic shift least numerical range rearrangements | |

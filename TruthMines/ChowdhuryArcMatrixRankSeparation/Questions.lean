@@ -1,5 +1,6 @@
 import TruthMines.Frontier
 import TruthMines.ChowdhuryArcMatrixRankSeparation.Converse
+import TruthMines.ChowdhuryArcMatrixRankSeparation.EightPointQuestions
 
 /-! # The scope of the full-row-rank and coordinate-unit tests for arc matrices -/
 
