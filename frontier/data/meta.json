@@ -3695,10 +3695,23 @@
             "source": "https://github.com/tomato414941/truth-mines/blob/bac600750753e11d19cbf20060fe4ac30303dd82/experiments/cyclic-phase-moment-matching/README.md",
             "type": "result",
             "value": 1
+          },
+          {
+            "case": "cyclic-phase-moment-matching",
+            "check": "review: off-box Lean 4.35.0 build PASS (2033 jobs, 1m16s); tools/verify_lean.py --compiled PASS (6 files, 154 theorems, 0 disallowed axioms, 0 broad imports); #frontier settles CyclicPhaseThreeMomentOrderGap, AcyclicPhaseCompactStripUpperBound, and PhaseTypeAtomRemovalOrderCrossover; #print axioms strictly [propext, Classical.choice, Quot.sound]; 100% faithful to experiments/cyclic-phase-moment-matching",
+            "checked": true,
+            "claim": "proof",
+            "id": "cyclic-phase-moment-matching:lean-proof",
+            "locator": "TruthMines/CyclicPhaseMomentMatching/Questions.lean (lines 15-87), Representation.lean, FirstReturnBounds.lean, SubsetMixtures.lean, Realizations.lean, and TruthMines/Core/WeightedVariance.lean",
+            "quote": "def CyclicPhaseThreeMomentOrderGap : Prop :=\n  (∀ (allowAtom : Bool) (n : ℕ), 1 ≤ n → ∀ μ₁ μ₂ μ₃ : ℝ,\n    IsMinPHOrder allowAtom n μ₁ μ₂ μ₃ →\n      IsMinAPHOrder allowAtom n μ₁ μ₂ μ₃ ∨ IsMinAPHOrder allowAtom (n + 1) μ₁ μ₂ μ₃) ∧\n  (∀ (allowAtom : Bool) (μ₁ μ₂ μ₃ : ℝ),\n    (MatchesAPH allowAtom 1 μ₁ μ₂ μ₃ ↔ MatchesPH allowAtom 1 μ₁ μ₂ μ₃) ∧\n    (MatchesAPH allowAtom 2 μ₁ μ₂ μ₃ ↔ MatchesPH allowAtom 2 μ₁ μ₂ μ₃)) ∧\n  (∀ n : ℕ, 3 ≤ n → ∃ μ₁ μ₂ μ₃ : ℝ,\n    IsMinPHOrder false n μ₁ μ₂ μ₃ ∧\n    IsMinPHOrder true n μ₁ μ₂ μ₃ ∧\n    IsMinAPHOrder false (n + 1) μ₁ μ₂ μ₃ ∧\n    IsMinAPHOrder true (n + 1) μ₁ μ₂ μ₃) ∧\n  (IsMinPHOrder false 3 4 24 200 ∧\n    IsMinPHOrder true 3 4 24 200 ∧\n    IsMinAPHOrder false 4 4 24 200 ∧\n    IsMinAPHOrder true 4 4 24 200)",
+            "source": "https://github.com/tomato414941/truth-mines/blob/4475e4d599c34db8dc5cddd72877dbf040dcc6d3/TruthMines/CyclicPhaseMomentMatching/Questions.lean",
+            "type": "result"
           }
         ],
         "flaws": [],
-        "grounded": [],
+        "grounded": [
+          "proof"
+        ],
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
@@ -14565,7 +14578,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-08T18:55:08Z",
+  "generated_at": "2026-12-08T19:32:18Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -19385,7 +19398,7 @@
       "active": 1086,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 416,
+      "ours": 419,
       "quiet": 3486
     },
     "coverage_tier": {
@@ -19400,7 +19413,7 @@
       "settled": 107
     },
     "drift": {
-      "current": 1361,
+      "current": 1364,
       "moved": 203,
       "unchecked": 3473
     },
@@ -19418,30 +19431,30 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 454,
+      "truth_mines": 457,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 5037,
+    "problems": 5040,
     "status": {
       "bounded": 192,
       "claimed": 212,
       "open": 3550,
-      "settled": 1083
+      "settled": 1086
     },
     "tier": {
-      "catalog": 4422,
+      "catalog": 4425,
       "frontier": 340,
       "landmark": 232,
       "millennium": 6,
       "watch": 37
     },
     "truth_mines_open": 56,
-    "truth_mines_questions": 242,
-    "truth_mines_settled": 186,
+    "truth_mines_questions": 245,
+    "truth_mines_settled": 189,
     "verification": {
-      "certificate": 125,
-      "lean": 561,
+      "certificate": 124,
+      "lean": 565,
       "none": 3448,
       "paper": 888,
       "unverified": 15
