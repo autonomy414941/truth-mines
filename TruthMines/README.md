@@ -6,6 +6,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 | Package | Role | Consumers |
 | --- | --- | --- |
+| [Core/ChvatalHanson.lean](Core/ChvatalHanson.lean) | Edge bound for a graph with bounded maximum degree and matching number | `SunflowerBounds` |
 | [Core/Permanent.lean](Core/Permanent.lean) | Shared `Matrix.permanent` identities (permutation invariance, conjugation, scaling, block-diagonal multiplicativity) | `CholletBipartiteCorrelations` |
 | [Core/Resolvent.lean](Core/Resolvent.lean) | Shared bounded-operator resolvent, isometric conjugation, finite-dimensional invariant restriction, and analytic inverse lemmas | `QuadraticKreissPowerBounds`, `LaurentLocalPerturbations`, `ToeplitzSpectralValueJumps` |
 | [Core/Unitary.lean](Core/Unitary.lean) | Shared complex Hilbert–Schmidt inner product, orthonormal Hermitian basis, commuting real-symmetric eigenbasis, and smooth unitary exponential curves | `AlmostHadamardAmplification` |
@@ -14,7 +15,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (72)
+## All packages (73)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -81,6 +82,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [ShortestShadowPathsOnCubes](ShortestShadowPathsOnCubes/Challenge.lean) | Shortest shadow paths on realized combinatorial $d$-cubes (Black Open Problem 3.5) | [`PALOMAR-2026-12-06-000010`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000010&version=1) |
 | [SphericalSoftPacking](SphericalSoftPacking/README.md) | Spherical soft-packing energy in the orthoplex-bound range | |
 | [StochasticVotingAcyclicity](StochasticVotingAcyclicity/README.md) | Acyclicity of strictly beneficial structural transitions under simple voting | |
+| [SunflowerBounds](SunflowerBounds/README.md) | Upper and lower bounds for rank-3 sunflower-free families ($86 \le f(3, 5) \le 132$, $f(3, 6) \le 232$, $266 \le f(3, 7) \le 417$) | |
 | [ToeplitzSpectralValueJumps](ToeplitzSpectralValueJumps/README.md) | Disproof of Böttcher–Grudsky Conjecture 2.3, sharp Laurent band span 3 threshold, and exact hole-selection criterion for analytic polynomial Toeplitz operators | |
 | [TolerantRadon](TolerantRadon/README.md) | Finite tolerant Radon bounds and counterexamples to the generalized McMullen formula | |
 | [TolerantTverberg](TolerantTverberg/README.md) | Universal lower bound for tolerant Tverberg numbers | |
