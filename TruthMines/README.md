@@ -78,6 +78,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [SphericalSoftPacking](SphericalSoftPacking/README.md) | Spherical soft-packing energy in the orthoplex-bound range | |
 | [StochasticVotingAcyclicity](StochasticVotingAcyclicity/README.md) | Acyclicity of strictly beneficial structural transitions under simple voting | |
 | [ToeplitzSpectralValueJumps](ToeplitzSpectralValueJumps/README.md) | Disproof of Böttcher–Grudsky Conjecture 2.3, sharp Laurent band span 3 threshold, and exact hole-selection criterion for analytic polynomial Toeplitz operators | |
+| [TolerantRadon](TolerantRadon/README.md) | Finite tolerant Radon bounds and counterexamples to the generalized McMullen formula | |
 | [TolerantTverberg](TolerantTverberg/README.md) | Universal lower bound for tolerant Tverberg numbers | |
 | [TransferKrullPositiveSemirings](TransferKrullPositiveSemirings/README.md) | Transfer Krull positive semirings | |
 | [VossCycles](VossCycles/README.md) | Disproof at $k = 5$ of Voss's 1991 cycle conjecture | |

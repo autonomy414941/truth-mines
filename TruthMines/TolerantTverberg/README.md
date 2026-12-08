@@ -29,7 +29,7 @@ This strictly improves:
 ## Proof architecture
 
 1. **Definitions and Monotonicity (`Defs.lean`)**:
-   - Defines `HasTolerantTverbergPartition` and `tolerantTverbergThreshold`.
+   - Imports the shared definitions of `HasTolerantTverbergPartition` and `tolerantTverbergThreshold`. [Tolerant partitions](../Core/TolerantPartition.lean)
    - Proves subset monotonicity (`hasTolerantTverbergPartition_mono`) and the witness-to-threshold bridge (`card_gt_of_no_tolerant_tverberg_partition`, `tolerantTverbergThreshold_ge_of_witness`).
 2. **Farkas Separation and Perturbation Stability (`FarkasSeparation.lean`)**:
    - Defines `AffineFunctional`, `FarkasSeparation`, and `IndexedMultisetBlocked`, proving `not_nonempty_iInter_convexHull_of_farkas`.

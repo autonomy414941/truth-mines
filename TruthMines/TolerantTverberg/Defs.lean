@@ -1,40 +1,15 @@
-import Mathlib.Analysis.Convex.Hull
-import Mathlib.Data.ENat.Lattice
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
+module
 
-/-!
-# Definitions for Tolerant Tverberg Numbers
+public import TruthMines.Core.TolerantPartition
+public import Mathlib.Tactic.Linarith
 
-This module defines the `tol`-tolerant `parts`-part Tverberg partition property for finite point
-configurations in `ℝ^dim`, together with the exact threshold `tolerantTverbergThreshold dim parts tol`
-as an `ENat`, and establishes subset monotonicity and the witness-to-threshold lower-bound bridge.
--/
+/-! # Monotonicity and lower bounds for the tolerant Tverberg threshold -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace TruthMines.TolerantTverberg
-
-/-- A finite point configuration `pts` in `ℝ^dim` admits a `tol`-tolerant `parts`-part Tverberg
-partition if there is a `parts`-coloring of `pts` such that after deleting any subset of at most
-`tol` points from `pts`, the convex hulls of the surviving color classes still share a common point. -/
-def HasTolerantTverbergPartition (dim parts tol : ℕ) (pts : Finset (Fin dim → ℝ)) : Prop :=
-  ∃ color : (Fin dim → ℝ) → Fin parts,
-    ∀ deleted : Finset (Fin dim → ℝ), deleted ⊆ pts → deleted.card ≤ tol →
-      (⋂ part : Fin parts,
-        convexHull ℝ
-          ((pts.filter fun pt => pt ∉ deleted ∧ color pt = part : Finset (Fin dim → ℝ)) :
-            Set (Fin dim → ℝ))).Nonempty
-
-/-- The exact tolerant Tverberg number `N(dim, parts, tol)` as an `ENat`: the least cardinality `n`
-such that every `n`-point finite subset of `ℝ^dim` admits a `tol`-tolerant `parts`-part Tverberg
-partition. -/
-noncomputable def tolerantTverbergThreshold (dim parts tol : ℕ) : ENat :=
-  sInf {bound : ENat |
-    ∃ cardBound : ℕ, bound = (cardBound : ENat) ∧
-      ∀ pts : Finset (Fin dim → ℝ), pts.card = cardBound →
-        HasTolerantTverbergPartition dim parts tol pts}
 
 /-- Tolerant Tverberg partitionability is upward-monotone under inclusion of point sets. -/
 theorem hasTolerantTverbergPartition_mono {dim parts tol : ℕ}
