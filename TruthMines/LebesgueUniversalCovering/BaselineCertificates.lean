@@ -1,5 +1,4 @@
 import TruthMines.LebesgueUniversalCovering.TreeCutHelpers
-import TruthMines.LebesgueUniversalCovering.FinalPolygonArea
 
 /-!
 # Baseline Automatic Arc Certificates, Proposition 10 Certificate, and Outer Star Polygon

@@ -16,16 +16,10 @@ namespace TruthMines.LebesgueUniversalCovering
 open Set
 open scoped RealInnerProductSpace
 
-/-- Fixed integer grid scale `S = 10^10`. -/
-def gridS : ℤ := 10000000000
 
 lemma gridS_pos : (0 : ℤ) < gridS := by decide
 lemma gridS_real_pos : (0 : ℝ) < (gridS : ℝ) := by exact_mod_cast gridS_pos
 
-/-- Floor division `⌊a / b⌋` matching Python's `a // b` for both `b > 0` and `b < 0`,
-and ceiling division `⌈a / b⌉` for `b > 0`. -/
-def floorDiv (a b : ℤ) : ℤ := if 0 ≤ b then a / b else (-a) / (-b)
-def ceilDiv (a b : ℤ) : ℤ := -((-a) / b)
 
 lemma mul_floorDiv_le {a b : ℤ} (hb : 0 < b) : b * floorDiv a b ≤ a := by
   unfold floorDiv
@@ -137,14 +131,6 @@ theorem validIntPlane_dichotomy {K : Set Plane} (hK : IsConstantWidthOne K)
         exact mul_le_mul_of_nonneg_left hu_le gridS_real_pos.le
       push_cast; linarith
 
-/-- Specification of one rounded contact segment `m` parameterized by variable `varId : Fin 5`. -/
-structure SegSpec where
-  varId : Fin 5
-  x : ℤ
-  y : ℤ
-  dx : ℤ
-  dy : ℤ
-  deriving DecidableEq, Repr
 
 /-- Real witness semantics for 8 contact points `w : Fin 8 → Plane` of `K` controlled by scalar
 parameters `σ : Fin 5 → ℝ`: each `w m ∈ K` lies within `2 / S` in each coordinate of the linear
@@ -156,59 +142,13 @@ def ValidContactSystem (segs : Fin 8 → SegSpec) (K : Set Plane)
     |(gridS : ℝ) * (w m 0) - ((segs m).x + (segs m).dx * (σ (segs m).varId / (gridS : ℝ)))| ≤ 2 ∧
     |(gridS : ℝ) * (w m 1) - ((segs m).y + (segs m).dy * (σ (segs m).varId / (gridS : ℝ)))| ≤ 2)
 
-/-- Integer box `[(lo_j, hi_j)]` for the 5 scalar parameters `σ : Fin 5 → ℝ`. -/
-abbrev Box5 : Type := Fin 5 → ℤ × ℤ
 
 def InBox5 (σ : Fin 5 → ℝ) (b : Box5) : Prop :=
   ∀ j : Fin 5, ((b j).1 : ℝ) ≤ σ j ∧ σ j ≤ ((b j).2 : ℝ)
 
 /-! ## Soundness of Witnessed Linear Contraction Steps -/
 
-/-- A single witnessed linear inequality source on `σ`:
-- `pairDiam m k ux uy N`: diameter `≤ 1` between contact `m` and contact `k` in direction `(ux, uy)`
-  with `0 ≤ N` and `ux^2 + uy^2 ≤ N^2`.
-- `basePlane idx m`: `idx`-th base plane applied to contact `m`.
-- `activePlane idx m`: `idx`-th active branch plane applied to contact `m`. -/
-inductive RuleWitness where
-  | pairDiam (m k : Fin 8) (ux uy N : ℤ)
-  | basePlane (idx : Nat) (m : Fin 8)
-  | activePlane (idx : Nat) (m : Fin 8)
-  deriving DecidableEq, Repr
 
-/-- Derive `(i, j, e, f, c)` for `e * σ_i + f * σ_j ≤ c` from a `RuleWitness`, returning `none` if
-any side condition fails. -/
-def evalRuleWitness (segs : Fin 8 → SegSpec)
-    (basePlanes activePlanes : Array (ℤ × ℤ × ℤ))
-    (rw : RuleWitness) : Option (Fin 5 × Fin 5 × ℤ × ℤ × ℤ) :=
-  match rw with
-  | .pairDiam m k ux uy N =>
-    if (0 ≤ N) && (ux * ux + uy * uy ≤ N * N) then
-      let sm := segs m
-      let sk := segs k
-      let e := ux * sm.dx + uy * sm.dy
-      let f := -ux * sk.dx - uy * sk.dy
-      let c := (gridS * N - ux * (sm.x - sk.x) - uy * (sm.y - sk.y) +
-                4 * (Int.natAbs ux + Int.natAbs uy)) * gridS
-      some (sm.varId, sk.varId, e, f, c)
-    else none
-  | .basePlane idx m =>
-    match basePlanes[idx]? with
-    | none => none
-    | some (ux, uy, h) =>
-      let sm := segs m
-      let e := ux * sm.dx + uy * sm.dy
-      let c := (h - sm.x * ux - sm.y * uy + 2 * (Int.natAbs ux + Int.natAbs uy)) * gridS
-      some (sm.varId, sm.varId, e, 0, c)
-  | .activePlane idx m =>
-    match activePlanes[idx]? with
-    | none => none
-    | some (ux, uy, h) =>
-      let sm := segs m
-      let e := ux * sm.dx + uy * sm.dy
-      let c := (h - sm.x * ux - sm.y * uy + 2 * (Int.natAbs ux + Int.natAbs uy)) * gridS
-      some (sm.varId, sm.varId, e, 0, c)
-
--- abs_int_cast unused
 private lemma _abs_int_cast (z : ℤ) : ((Int.natAbs z : ℤ) : ℝ) = |(z : ℝ)| := by
   rcases le_or_gt 0 z with hz | hz
   · have h1 : (Int.natAbs z : ℤ) = z := Int.natAbs_of_nonneg hz
@@ -341,32 +281,6 @@ lemma evalRuleWitness_sound
         field_simp [hSne]
       linarith
 
-/-- Apply one contraction rule `(i, j, e, f, c)` to box `b : Box5`, returning `some b'` or `none`
-when the box is proved empty (`lo > hi`). -/
-def applyOneRule (b : Box5) (r : Fin 5 × Fin 5 × ℤ × ℤ × ℤ) : Option Box5 :=
-  let (i, j, e, f, c) := r
-  let A := c - f * (if 0 ≤ f then (b j).1 else (b j).2)
-  let b1 : Option Box5 :=
-    if 0 < e then
-      let nhi := min (b i).2 (ceilDiv A e)
-      if (b i).1 > nhi then none else some (Function.update b i ((b i).1, nhi))
-    else if e < 0 then
-      let nlo := max (b i).1 (floorDiv A e)
-      if nlo > (b i).2 then none else some (Function.update b i (nlo, (b i).2))
-    else
-      if A < 0 then none else some b
-  match b1 with
-  | none => none
-  | some b' =>
-    let B := c - e * (if 0 ≤ e then (b' i).1 else (b' i).2)
-    if 0 < f then
-      let nhi := min (b' j).2 (ceilDiv B f)
-      if (b' j).1 > nhi then none else some (Function.update b' j ((b' j).1, nhi))
-    else if f < 0 then
-      let nlo := max (b' j).1 (floorDiv B f)
-      if nlo > (b' j).2 then none else some (Function.update b' j (nlo, (b' j).2))
-    else
-      if B < 0 then none else some b'
 
 private lemma half_step_sound {σ : Fin 5 → ℝ} {b : Box5} (hb : InBox5 σ b)
     (i : Fin 5) (e A : ℤ) (hineq : (e : ℝ) * σ i ≤ (A : ℝ)) :
@@ -451,20 +365,6 @@ lemma applyOneRule_sound {σ : Fin 5 → ℝ} {b : Box5} (hb : InBox5 σ b)
   rcases half_step_sound hb1 j f B hB with ⟨b2, hstep2, hb2⟩
   exact ⟨b2, hstep2, hb2⟩
 
-/-- Contract box `b` along a list of witnessed rules; an invalid rule witness acts as a no-op so
-returning `none` rigorously certifies infeasibility. -/
-def contractWithSteps (segs : Fin 8 → SegSpec)
-    (basePlanes activePlanes : Array (ℤ × ℤ × ℤ))
-    (b : Box5) (steps : List RuleWitness) : Option Box5 :=
-  match steps with
-  | [] => some b
-  | rw :: rest =>
-    match evalRuleWitness segs basePlanes activePlanes rw with
-    | none => contractWithSteps segs basePlanes activePlanes b rest
-    | some r =>
-      match applyOneRule b r with
-      | none => none
-      | some b' => contractWithSteps segs basePlanes activePlanes b' rest
 
 theorem contractWithSteps_sound
     {segs : Fin 8 → SegSpec} {K : Set Plane} (hK_diam : IsDiameterAtMostOne K)
@@ -488,13 +388,6 @@ theorem contractWithSteps_sound
 
 /-! ## Witnessed Unit-Disk Support Planes and Farkas 2-Ray Polar Cones -/
 
-/-- Upper bound on `ux * (S * w_m 0) + uy * (S * w_m 1)` over parameter interval `[lo, hi]`. -/
-def projSeg (sm : SegSpec) (iv : ℤ × ℤ) (ux uy : ℤ) : ℤ :=
-  let p0 := sm.x + floorDiv (sm.dx * iv.1) gridS
-  let p1 := sm.y + floorDiv (sm.dy * iv.1) gridS
-  let q0 := sm.x + floorDiv (sm.dx * iv.2) gridS
-  let q1 := sm.y + floorDiv (sm.dy * iv.2) gridS
-  max (p0 * ux + p1 * uy) (q0 * ux + q1 * uy) + 3 * (Int.natAbs ux + Int.natAbs uy)
 
 lemma projSeg_sound {segs : Fin 8 → SegSpec} {K : Set Plane}
     {σ : Fin 5 → ℝ} {w : Fin 8 → Plane} (hsys : ValidContactSystem segs K σ w)
@@ -625,23 +518,7 @@ lemma projSeg_sound {segs : Fin 8 → SegSpec} {K : Set Plane}
     dsimp [projSeg, M_int, p0, p1, q0, q1, sm, iv]; push_cast; ring
   rw [hcast_goal]; exact hfinal
 
-/-- Witnessed source for a valid scaled integer half-plane on `K`. -/
-inductive PlaneSource where
-  | disk (m : Fin 8) (ux uy N : ℤ)
-  | base (idx : Nat)
-  | active (idx : Nat)
-  deriving DecidableEq, Repr
 
-def evalPlaneSource (segs : Fin 8 → SegSpec) (b : Box5)
-    (basePlanes activePlanes : Array (ℤ × ℤ × ℤ))
-    (src : PlaneSource) : Option (ℤ × ℤ × ℤ) :=
-  match src with
-  | .disk m ux uy N =>
-    if (0 ≤ N) && (ux * ux + uy * uy ≤ N * N) then
-      some (ux, uy, N * gridS + projSeg (segs m) (b (segs m).varId) ux uy)
-    else none
-  | .base idx => basePlanes[idx]?
-  | .active idx => activePlanes[idx]?
 
 lemma evalPlaneSource_sound
     {segs : Fin 8 → SegSpec} {K : Set Plane} (hK_diam : IsDiameterAtMostOne K)
@@ -695,29 +572,7 @@ lemma evalPlaneSource_sound
       rw [← heq]; exact Array.getElem_mem_toList hlt
     exact hact (ux, uy, h) hmem
 
-/-- Witness for an upper bound on `S * supportFun K n` along a rounded unit query `(vx, vy)`. -/
-inductive SupportWitness where
-  | directDisk (m : Fin 8)
-  | polarCone (srcA srcB : PlaneSource)
-  deriving DecidableEq, Repr
 
-def evalSupportUpper (segs : Fin 8 → SegSpec) (b : Box5)
-    (basePlanes activePlanes : Array (ℤ × ℤ × ℤ))
-    (vx vy : ℤ) (wit : SupportWitness) : Option ℤ :=
-  match wit with
-  | .directDisk m =>
-    some (gridS + 6 + ceilDiv (projSeg (segs m) (b (segs m).varId) vx vy) gridS)
-  | .polarCone srcA srcB =>
-    match evalPlaneSource segs b basePlanes activePlanes srcA,
-          evalPlaneSource segs b basePlanes activePlanes srcB with
-    | some (ax, ay, ha), some (bx, by_, hb) =>
-      let d := ax * by_ - ay * bx
-      let la := vx * by_ - vy * bx
-      let lb := ax * vy - ay * vx
-      if (0 < d) && (0 ≤ la) && (0 ≤ lb) then
-        some (ceilDiv (la * ha + lb * hb) (d * gridS) + 6)
-      else none
-    | _, _ => none
 
 /-- **Farkas Polar-Cone & Direct-Disk Support Upper-Bound Soundness**:
 Assume `K` is non-empty, compact, of diameter `≤ 1`, and contained in `[-1, 1]^2` (which holds

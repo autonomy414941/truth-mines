@@ -155,19 +155,11 @@ lemma rhoMotion_inscribed_regularHexagon {K : Set Plane} (hK : IsConstantWidthOn
 
 /-! ## Rational Interval Dual-Farkas Point and Unit-Disk Bound Checker -/
 
-/-- Exact rational slant half-angle parameter `k = 137 / 10000`. -/
-def kSlantQ : ℚ := 137 / 10000
 
 /-- Real slant half-angle parameter `k = 137 / 10000`. -/
 noncomputable def kSlant : ℝ := (kSlantQ : ℝ)
 
-def slantCosQ (negK : Bool) : ℚ :=
-  let k : ℚ := if negK then -kSlantQ else kSlantQ
-  (1 - k * k) / (1 + k * k)
 
-def slantSinQ (negK : Bool) : ℚ :=
-  let k : ℚ := if negK then -kSlantQ else kSlantQ
-  (2 * k) / (1 + k * k)
 
 lemma slantCosQ_eq (negK : Bool) :
     (slantCosQ negK : ℝ) = slantCos (if negK then -kSlant else kSlant) := by
@@ -177,13 +169,6 @@ lemma slantSinQ_eq (negK : Bool) :
     (slantSinQ negK : ℝ) = slantSin (if negK then -kSlant else kSlant) := by
   cases negK <;> (unfold slantSinQ slantSin kSlant; simp; ring)
 
-/-- Symbolic planar direction expression evaluated in `ℚ(√3)`. -/
-inductive VecExpr where
-  | hex (m : Fin 6) (neg : Bool)
-  | slash (negK : Bool) (m : Fin 6) (neg : Bool)
-  | rat (nx ny : ℚ)
-  | rhoRat (nx ny : ℚ)
-  deriving DecidableEq, Repr
 
 noncomputable def evalVecExpr : VecExpr → Plane
   | .hex m neg => if neg then -hexNorm m else hexNorm m
@@ -195,27 +180,10 @@ noncomputable def evalVecExpr : VecExpr → Plane
     mkPt ((-1 / 2) * (nx : ℝ) + (Real.sqrt 3 / 2) * (ny : ℝ))
          ((Real.sqrt 3 / 2) * (nx : ℝ) + (1 / 2) * (ny : ℝ))
 
-def ivNeg (a : ℚ × ℚ) : ℚ × ℚ := (-a.2, -a.1)
 
 lemma ivNeg_sound {x : ℝ} {a : ℚ × ℚ} (hx : InRatIv x a) : InRatIv (-x) (ivNeg a) := by
   unfold InRatIv ivNeg at *; push_cast; constructor <;> linarith
 
-def vecExprIv : VecExpr → (ℚ × ℚ) × (ℚ × ℚ)
-  | .hex m neg =>
-    let hv := hexNormIv m
-    if neg then (ivNeg hv.1, ivNeg hv.2) else hv
-  | .slash negK m neg =>
-    let hv := hexNormIv m
-    let sc := slantCosQ negK
-    let ss := slantSinQ negK
-    let xIv := ivAdd (ivScale ss hv.1) (ivScale sc hv.2)
-    let yIv := ivSub (ivScale ss hv.2) (ivScale sc hv.1)
-    if neg then (ivNeg xIv, ivNeg yIv) else (xIv, yIv)
-  | .rat nx ny => ((nx, nx), (ny, ny))
-  | .rhoRat nx ny =>
-    let xIv := ivAdd ((-1 / 2) * nx, (-1 / 2) * nx) (s3MulIv (ny / 2, ny / 2))
-    let yIv := ivAdd (s3MulIv (nx / 2, nx / 2)) ((1 / 2) * ny, (1 / 2) * ny)
-    (xIv, yIv)
 
 lemma vecExprIv_sound (ve : VecExpr) :
     InRatIv ((evalVecExpr ve) 0) (vecExprIv ve).1 ∧
@@ -261,14 +229,13 @@ lemma vecExprIv_sound (ve : VecExpr) :
     · rw [h0]; exact ivAdd_sound ⟨le_rfl, le_rfl⟩ (s3MulIv_sound ⟨le_rfl, le_rfl⟩)
     · rw [h1]; exact ivAdd_sound (s3MulIv_sound ⟨le_rfl, le_rfl⟩) ⟨le_rfl, le_rfl⟩
 
-def ratAbsMaxDiff (a b : ℚ × ℚ) : ℚ :=
-  max (|a.1 - b.2|) (|a.2 - b.1|)
 
 lemma abs_sub_le_ratAbsMaxDiff {x y : ℝ} {a b : ℚ × ℚ}
     (hx : InRatIv x a) (hy : InRatIv y b) :
     |x - y| ≤ (ratAbsMaxDiff a b : ℝ) := by
   unfold InRatIv at hx hy
   unfold ratAbsMaxDiff
+  change |x - y| ≤ ((max |a.1 - b.2| |a.2 - b.1| : ℚ) : ℝ)
   rw [Rat.cast_max, Rat.cast_abs, Rat.cast_abs, Rat.cast_sub, Rat.cast_sub, abs_le]
   have h1 : (a.1 : ℝ) - (b.2 : ℝ) ≤ x - y := by linarith
   have h2 : x - y ≤ (a.2 : ℝ) - (b.1 : ℝ) := by linarith
@@ -280,17 +247,6 @@ lemma abs_sub_le_ratAbsMaxDiff {x y : ℝ} {a b : ℚ × ℚ}
     le_max_right _ _
   exact ⟨by linarith, by linarith⟩
 
-def sumWeightedVecIv : List (VecExpr × ℚ) → List ℚ → Option ((ℚ × ℚ) × (ℚ × ℚ) × ℚ)
-  | [], [] => some ((0, 0), (0, 0), 0)
-  | (ve, ci) :: cs, lam :: lams =>
-    if lam < 0 then none
-    else
-      match sumWeightedVecIv cs lams with
-      | none => none
-      | some (sx, sy, srhs) =>
-        let viv := vecExprIv ve
-        some (ivAdd (ivScale lam viv.1) sx, ivAdd (ivScale lam viv.2) sy, lam * ci + srhs)
-  | _, _ => none
 
 lemma sumWeightedVecIv_sound {w : Plane} :
     ∀ (cs : List (VecExpr × ℚ)) (lams : List ℚ) (sx sy : ℚ × ℚ) (srhs : ℚ),
@@ -330,24 +286,6 @@ lemma sumWeightedVecIv_sound {w : Plane} :
           push_cast
           linarith [mul_le_mul_of_nonneg_left hhead hlamR]
 
-/-- Decidable Dual-Farkas verifier:
-- If `diskNormHi = none`, certifies `⟪w, evalVecExpr target⟫ ≤ targetRhs` (or `<` when `strict`).
-- If `diskNormHi = some nHi`, certifies `‖evalVecExpr target‖ ≤ nHi` and hence
-  `∀ p ∈ K, ⟪p, evalVecExpr target⟫ ≤ targetRhs` (or `<` when `strict`) from `w ∈ K` and `diam(K) ≤ 1`. -/
-def verifyFarkasBound (cs : List (VecExpr × ℚ)) (lams : List ℚ)
-    (target : VecExpr) (targetRhs : ℚ) (diskNormHi : Option ℚ) (strict : Bool) : Bool :=
-  match sumWeightedVecIv cs lams with
-  | none => false
-  | some (sx, sy, srhs) =>
-    let tiv := vecExprIv target
-    let err := ratAbsMaxDiff tiv.1 sx + ratAbsMaxDiff tiv.2 sy
-    match diskNormHi with
-    | none =>
-      if strict then decide (srhs + err < targetRhs) else decide (srhs + err ≤ targetRhs)
-    | some nHi =>
-      let tsq := ivAdd (ivSq tiv.1) (ivSq tiv.2)
-      let normOk := (0 ≤ nHi) && (tsq.2 ≤ nHi * nHi)
-      normOk && (if strict then decide (nHi + srhs + err < targetRhs) else decide (nHi + srhs + err ≤ targetRhs))
 
 theorem verifyFarkasPoint_sound {w : Plane} (hw_box : |w 0| ≤ 1 ∧ |w 1| ≤ 1)
     (cs : List (VecExpr × ℚ)) (hcs : ∀ pair ∈ cs, ⟪w, evalVecExpr pair.1⟫ ≤ (pair.2 : ℝ))
@@ -479,36 +417,6 @@ private lemma exists_sector_in_wedge :
         with ⟨u, v, ⟨l, r, heq⟩, hu, hv⟩
       exact ⟨u, v, ⟨a0 :: l, r, by simp [heq]⟩, hu, hv⟩
 
-/-- Decidable convex chain crossing checker certifying that any convex set `K` containing `0`,
-contained in `[-1, 1]^2 ∩ polyOfHalfPlanes commonPlanes`, and failing `newPlanes` intersects one of
-the consecutive segments of `chainVerts`. -/
-def verifyChainCrossing (commonPlanes newPlanes : List RatHalfPlane)
-    (chainVerts : List (ℚ × ℚ))
-    (leftWits rightWits : List (Nat × ℚ × ℚ)) : Bool :=
-  match chainVerts, chainVerts.getLast? with
-  | a0 :: vTail, some bLast =>
-    if !(vTail.length == newPlanes.length && leftWits.length == newPlanes.length &&
-         rightWits.length == newPlanes.length) then false
-    else
-      let pairs := List.zip (a0 :: vTail) vTail
-      let pairsOk := (List.zip pairs newPlanes).all fun ((u, v), h) =>
-        (0 < ratDet2 u v) && (0 < h.rhs)
-      let allVertsOk := newPlanes.all fun h =>
-        chainVerts.all fun v => h.nx * v.1 + h.ny * v.2 ≤ h.rhs
-      let leftOk := (List.zip newPlanes leftWits).all fun (hk, (cIdx, α, β)) =>
-        match commonPlanes[cIdx]? with
-        | none => false
-        | some hc =>
-          verifyFarkasBound [(.rat (-hk.nx) (-hk.ny), -hk.rhs), (.rat hc.nx hc.ny, hc.rhs)]
-            [α, β] (.rat a0.2 (-a0.1)) 0 none false
-      let rightOk := (List.zip newPlanes rightWits).all fun (hk, (cIdx, α, β)) =>
-        match commonPlanes[cIdx]? with
-        | none => false
-        | some hc =>
-          verifyFarkasBound [(.rat (-hk.nx) (-hk.ny), -hk.rhs), (.rat hc.nx hc.ny, hc.rhs)]
-            [α, β] (.rat (-bLast.2) bLast.1) 0 none false
-      pairsOk && allVertsOk && leftOk && rightOk
-  | _, _ => false
 
 theorem verifyChainCrossing_sound
     {K : Set Plane} (hconv : Convex ℝ K) (h0 : (0 : Plane) ∈ K)
@@ -738,50 +646,6 @@ theorem verifyChainCrossing_sound
 
 /-! ## Symmetric Diagonal Tree Verifier (`σ 3 ≤ σ 0`) -/
 
-/-- Recursive branch-and-bound verifier identical to `verifyCertNode`, except `applyOneRule b (3, 0, 1, -1, 0)`
-is applied before `contractWithSteps` when `useSym = true`. -/
-def verifyCertNodeOptSym {α : Type}
-    (useSym : Bool)
-    (segs : Fin 8 → SegSpec)
-    (basePlanes : Array (ℤ × ℤ × ℤ))
-    (leafOk : Box5 → Array (ℤ × ℤ × ℤ) → α → Bool)
-    (b : Box5) (activePlanes : Array (ℤ × ℤ × ℤ))
-    (node : CertNode α) : Bool :=
-  let bPre : Option Box5 := if useSym then applyOneRule b (3, 0, 1, -1, 0) else some b
-  let contractOpt : List RuleWitness → Option Box5 := fun steps =>
-    match bPre with
-    | none => none
-    | some b1 =>
-      match contractWithSteps segs basePlanes activePlanes b1 steps with
-      | none => none
-      | some b2 => if useSym then applyOneRule b2 (3, 0, 1, -1, 0) else some b2
-  match node with
-  | .empty steps =>
-    match contractOpt steps with
-    | none => true
-    | some _ => false
-  | .leaf steps cert =>
-    match contractOpt steps with
-    | none => true
-    | some b' => leafOk b' activePlanes cert
-  | .splitVar steps j left right =>
-    match contractOpt steps with
-    | none => true
-    | some b' =>
-      let a := (b' j).1
-      let hi := (b' j).2
-      let mid := floorDiv (a + hi) 2
-      (a < mid) && (mid < hi) &&
-      verifyCertNodeOptSym useSym segs basePlanes leafOk (Function.update b' j (a, mid)) activePlanes left &&
-      verifyCertNodeOptSym useSym segs basePlanes leafOk (Function.update b' j (mid, hi)) activePlanes right
-  | .splitPlane steps ux uy N M left right =>
-    match contractOpt steps with
-    | none => true
-    | some b' =>
-      let limit := gridS * N
-      (0 ≤ N) && (ux * ux + uy * uy ≤ N * N) && (0 < M) && (M < limit) &&
-      verifyCertNodeOptSym useSym segs basePlanes leafOk b' (activePlanes.push (ux, uy, M)) left &&
-      verifyCertNodeOptSym useSym segs basePlanes leafOk b' (activePlanes.push (-ux, -uy, limit - M)) right
 
 theorem verifyCertNodeOptSym_sound {α : Type} {GoalProp : Prop}
     {useSym : Bool}
@@ -800,17 +664,18 @@ theorem verifyCertNodeOptSym_sound {α : Type} {GoalProp : Prop}
     (hact : ∀ p ∈ activePlanes.toList, ValidIntPlane K p.1 p.2.1 p.2.2)
     (hok : verifyCertNodeOptSym useSym segs basePlanes leafOk b activePlanes node = true) :
     GoalProp := by
+  let runC (b0 : Box5) (act : Array (ℤ × ℤ × ℤ)) (steps : List RuleWitness) : Option Box5 :=
+    match (if useSym then applyOneRule b0 (3, 0, 1, -1, 0) else some b0) with
+    | none => none
+    | some b1 =>
+      match contractWithSteps segs basePlanes act b1 steps with
+      | none => none
+      | some b2 => if useSym then applyOneRule b2 (3, 0, 1, -1, 0) else some b2
   have hcontract_sound : ∀ (b0 : Box5) (hb0 : InBox5 σ b0) (act : Array (ℤ × ℤ × ℤ))
       (hact0 : ∀ p ∈ act.toList, ValidIntPlane K p.1 p.2.1 p.2.2) (steps : List RuleWitness),
-      ∃ bFinal : Box5,
-        (match (if useSym then applyOneRule b0 (3, 0, 1, -1, 0) else some b0) with
-         | none => none
-         | some b1 =>
-           match contractWithSteps segs basePlanes act b1 steps with
-           | none => none
-           | some b2 => if useSym then applyOneRule b2 (3, 0, 1, -1, 0) else some b2) = some bFinal ∧
-        InBox5 σ bFinal := by
+      ∃ bFinal : Box5, runC b0 act steps = some bFinal ∧ InBox5 σ bFinal := by
     intro b0 hb0 act hact0 steps
+    dsimp only [runC]
     cases hsym_b : useSym
     · simp only [Bool.false_eq_true, ↓reduceIte]
       rcases contractWithSteps_sound hK.diam_le_one hsys hbase hact0 b0 hb0 steps with ⟨b2, hc2, hb2⟩
@@ -826,17 +691,20 @@ theorem verifyCertNodeOptSym_sound {α : Type} {GoalProp : Prop}
   induction node generalizing b activePlanes with
   | empty steps =>
     unfold verifyCertNodeOptSym at hok
+    change (match runC b activePlanes steps with | none => true | some _ => false) = true at hok
     rcases hcontract_sound b hb activePlanes hact steps with ⟨b', hEq, _⟩
-    dsimp only at hok; rw [hEq] at hok; simp at hok
+    rw [hEq] at hok; simp at hok
   | leaf steps cert =>
     unfold verifyCertNodeOptSym at hok
+    change (match runC b activePlanes steps with | none => true | some b' => leafOk b' activePlanes cert) = true at hok
     rcases hcontract_sound b hb activePlanes hact steps with ⟨b', hEq, hb'⟩
-    dsimp only at hok; rw [hEq] at hok
+    rw [hEq] at hok
     exact hleaf_sound b' activePlanes cert hb' hact hok
   | splitVar steps j left right ihL ihR =>
     unfold verifyCertNodeOptSym at hok
+    change (match runC b activePlanes steps with | none => true | some b' => _) = true at hok
     rcases hcontract_sound b hb activePlanes hact steps with ⟨b', hEq, hb'⟩
-    dsimp only at hok; rw [hEq] at hok; dsimp only at hok
+    rw [hEq] at hok; dsimp only at hok
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hok
     rcases hok with ⟨⟨⟨_, _⟩, hokL⟩, hokR⟩
     set a := (b' j).1; set hi := (b' j).2; set mid := floorDiv (a + hi) 2
@@ -852,8 +720,9 @@ theorem verifyCertNodeOptSym_sound {α : Type} {GoalProp : Prop}
       · rw [Function.update_of_ne hkj]; exact hb' k
   | splitPlane steps ux uy N M left right ihL ihR =>
     unfold verifyCertNodeOptSym at hok
+    change (match runC b activePlanes steps with | none => true | some b' => _) = true at hok
     rcases hcontract_sound b hb activePlanes hact steps with ⟨b', hEq, hb'⟩
-    dsimp only at hok; rw [hEq] at hok; dsimp only at hok
+    rw [hEq] at hok; dsimp only at hok
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hok
     rcases hok with ⟨⟨⟨⟨⟨hN0, hNsq⟩, _⟩, _⟩, hokL⟩, hokR⟩
     rcases validIntPlane_dichotomy hK ux uy N M hN0 hNsq with hpl1 | hpl2

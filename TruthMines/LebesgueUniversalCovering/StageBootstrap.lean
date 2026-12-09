@@ -45,13 +45,6 @@ lemma polyOfHalfPlanes_append (p1 p2 : List RatHalfPlane) :
   exact ⟨fun h => ⟨fun x hx => h x (Or.inl hx), fun x hx => h x (Or.inr hx)⟩,
          fun ⟨h1, h2⟩ x hx => hx.elim (h1 x) (h2 x)⟩
 
-/-- Extract a sparse sublist of `(VecExpr × ℚ)` constraints and weights from an indexed pool. -/
-def selectPool (pool : List (VecExpr × ℚ)) : List (Nat × ℚ) → Option (List (VecExpr × ℚ) × List ℚ)
-  | [] => some ([], [])
-  | (idx, lam) :: rest =>
-    match pool[idx]?, selectPool pool rest with
-    | some c, some (cs, lams) => some (c :: cs, lam :: lams)
-    | _, _ => none
 
 lemma selectPool_sound {w : Plane} {pool : List (VecExpr × ℚ)}
     (hpool : ∀ pair ∈ pool, ⟪w, evalVecExpr pair.1⟫ ≤ (pair.2 : ℝ)) :
@@ -80,11 +73,6 @@ lemma selectPool_sound {w : Plane} {pool : List (VecExpr × ℚ)}
         · exact hpool pair (List.mem_of_getElem? hc)
         · exact selectPool_sound hpool rest cs' lams' hr pair htail
 
-def verifySparseFarkas (pool : List (VecExpr × ℚ)) (wl : List (Nat × ℚ))
-    (target : VecExpr) (targetRhs : ℚ) (diskNormHi : Option ℚ) (strict : Bool) : Bool :=
-  match selectPool pool wl with
-  | none => false
-  | some (cs, lams) => verifyFarkasBound cs lams target targetRhs diskNormHi strict
 
 lemma verifySparseFarkasPoint_sound {w : Plane} (hw_box : |w 0| ≤ 1 ∧ |w 1| ≤ 1)
     {pool : List (VecExpr × ℚ)} (hpool : ∀ pair ∈ pool, ⟪w, evalVecExpr pair.1⟫ ≤ (pair.2 : ℝ))
@@ -120,8 +108,6 @@ lemma verifySparseFarkasDisk_sound {K : Set Plane} (hK_diam : IsDiameterAtMostOn
 
 /-! ## Decidable Polygon Subset and Base-Plane Checkers -/
 
-def ratPlanesToPool (planes : List RatHalfPlane) : List (VecExpr × ℚ) :=
-  planes.map fun h => (.rat h.nx h.ny, h.rhs)
 
 lemma ratPlanesToPool_sound {p : Plane} {planes : List RatHalfPlane}
     (hp : p ∈ polyOfHalfPlanes planes) :
@@ -134,12 +120,6 @@ lemma ratPlanesToPool_sound {p : Plane} {planes : List RatHalfPlane}
   rw [inner_eq_coords]; unfold evalHalfPlane at hle
   simpa [evalVecExpr, mkPt] using (show p 0 * (h.nx : ℝ) + p 1 * (h.ny : ℝ) ≤ (h.rhs : ℝ) by linarith)
 
-def verifyPolySubset (src : List RatHalfPlane) : List RatHalfPlane → List (List (Nat × ℚ)) → Bool
-  | [], [] => true
-  | h :: hs, wl :: wls =>
-    verifySparseFarkas (ratPlanesToPool src) wl (.rat h.nx h.ny) h.rhs none false &&
-    verifyPolySubset src hs wls
-  | _, _ => false
 
 theorem verifyPolySubset_sound {K : Set Plane}
     (hK_box : ∀ p ∈ K, |p 0| ≤ 1 ∧ |p 1| ≤ 1)
@@ -166,22 +146,6 @@ theorem verifyPolySubset_sound {K : Set Plane}
       unfold evalHalfPlane; linarith
     · exact hrest hp h' hin
 
-def verifyBasePlanes (unPlanes rhoPlanes : List RatHalfPlane) :
-    List (ℤ × ℤ × ℤ) → List (Bool × Nat × ℚ) → Bool
-  | [], [] => true
-  | (ux, uy, hInt) :: ps, (isRho, idx, lam) :: ws =>
-    let target := VecExpr.rat ((gridS * ux : ℤ) : ℚ) ((gridS * uy : ℤ) : ℚ)
-    let headOk : Bool :=
-      if isRho then
-        match rhoPlanes[idx]? with
-        | none => false
-        | some hp => verifyFarkasBound [(.rhoRat hp.nx hp.ny, hp.rhs)] [lam] target (hInt : ℚ) none false
-      else
-        match unPlanes[idx]? with
-        | none => false
-        | some hp => verifyFarkasBound [(.rat hp.nx hp.ny, hp.rhs)] [lam] target (hInt : ℚ) none false
-    headOk && verifyBasePlanes unPlanes rhoPlanes ps ws
-  | _, _ => false
 
 theorem verifyBasePlanes_sound {K' : Set Plane}
     (hK'_box : ∀ p ∈ K', |p 0| ≤ 1 ∧ |p 1| ≤ 1)
@@ -300,47 +264,10 @@ lemma exists_opp_rat_contact {K : Set Plane} (hK : IsConstantWidthOne K)
   rw [inner_neg_right] at hw_eq
   push_cast; linarith
 
-/-- Base pool of 8 inequalities holding on every point of `K` when `hexNorm m = 1/2` and `h_sl5, h_sl1` hold. -/
-def baseCorePool (h_sl5 h_sl1 : RatHalfPlane) : List (VecExpr × ℚ) :=
-  [(.hex 0 false, 1 / 2), (.hex 1 false, 1 / 2), (.hex 2 false, 1 / 2),
-   (.hex 3 false, 1 / 2), (.hex 4 false, 1 / 2), (.hex 5 false, 1 / 2),
-   (.rat h_sl5.nx h_sl5.ny, h_sl5.rhs), (.rat h_sl1.nx h_sl1.ny, h_sl1.rhs)]
 
-def anchorExtraConstraint (h_sl5 h_sl1 : RatHalfPlane) (n5Lo n1Lo : ℚ) (aid : Fin 8) : VecExpr × ℚ :=
-  if hlt : aid.val < 6 then
-    (.hex ⟨aid.val, hlt⟩ true, -1 / 2)
-  else if aid.val == 6 then
-    (.rat h_sl5.nx h_sl5.ny, h_sl5.rhs - n5Lo)
-  else
-    (.rat h_sl1.nx h_sl1.ny, h_sl1.rhs - n1Lo)
 
-/-- Witness for one plane in `autoPlanes`: either a direct point bound (`anchor = none`) or a unit-disk
-bound from anchor `aid : Fin 8` (`anchor = some (aid, nHi)`). -/
-structure AutoPlaneWit where
-  anchor : Option (Fin 8 × ℚ)
-  wl : List (Nat × ℚ)
-  deriving DecidableEq, Repr
 
-def verifyAutoWave (basePool : List (VecExpr × ℚ))
-    (h_sl5 h_sl1 : RatHalfPlane) (n5Lo n1Lo : ℚ) :
-    List RatHalfPlane → List AutoPlaneWit → Bool
-  | [], [] => true
-  | h :: hs, w :: ws =>
-    let okHead : Bool :=
-      match w.anchor with
-      | none => verifySparseFarkas basePool w.wl (.rat h.nx h.ny) h.rhs none false
-      | some (aid, nHi) =>
-        let pool := anchorExtraConstraint h_sl5 h_sl1 n5Lo n1Lo aid :: basePool
-        verifySparseFarkas pool w.wl (.rat h.nx h.ny) h.rhs (some nHi) false
-    okHead && verifyAutoWave basePool h_sl5 h_sl1 n5Lo n1Lo hs ws
-  | _, _ => false
 
-def verifyAutoPlanes (h_sl5 h_sl1 : RatHalfPlane) (n5Lo n1Lo : ℚ)
-    (wave1 wave2 : List RatHalfPlane) (wits1 wits2 : List AutoPlaneWit) : Bool :=
-  (0 < n5Lo) && (n5Lo * n5Lo ≤ h_sl5.nx * h_sl5.nx + h_sl5.ny * h_sl5.ny) &&
-  (0 < n1Lo) && (n1Lo * n1Lo ≤ h_sl1.nx * h_sl1.nx + h_sl1.ny * h_sl1.ny) &&
-  verifyAutoWave (baseCorePool h_sl5 h_sl1) h_sl5 h_sl1 n5Lo n1Lo wave1 wits1 &&
-  verifyAutoWave (baseCorePool h_sl5 h_sl1 ++ ratPlanesToPool wave1) h_sl5 h_sl1 n5Lo n1Lo wave2 wits2
 
 private lemma verifyAutoWave_sound {K : Set Plane} (hK : IsConstantWidthOne K)
     (hK_box : ∀ p ∈ K, |p 0| ≤ 1 ∧ |p 1| ≤ 1)
@@ -467,55 +394,8 @@ lemma norm_rhoRat_zero_neg_one : ‖evalVecExpr (.rhoRat 0 (-1))‖ = 1 := by
     linear_combination (1 / 4 : ℝ) * sq_sqrt_three
   exact (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp hsq
 
-/-- Certificate bundle for Gibbs Proposition 10 (`SlantedOctagon` -> `InStageCover [h_ut, h_sl5, h_sl1]`). -/
-structure Prop10Cert where
-  sl5FromSlash : ℚ
-  sl1FromSlash : ℚ
-  lem5Wl : List (Nat × ℚ)
-  caseAFwdWl : List (Nat × ℚ)
-  caseABwdWl : List (Nat × ℚ)
-  u1 : ℚ × ℚ
-  c1 : ℚ
-  n1Hi : ℚ
-  step1Wl : List (Nat × ℚ)
-  u2 : ℚ × ℚ
-  c2 : ℚ
-  n2Hi : ℚ
-  step2Wl : List (Nat × ℚ)
-  lem4Wl : List (Nat × ℚ)
-  c2Prime : ℚ
-  n2PrimeHi : ℚ
-  step4aWl : List (Nat × ℚ)
-  c1Prime : ℚ
-  n1PrimeHi : ℚ
-  step4bWl : List (Nat × ℚ)
-  step4cWl : List (Nat × ℚ)
-  deriving DecidableEq, Repr
 
-def octSlashPool (autoPlanes : List RatHalfPlane) : List (VecExpr × ℚ) :=
-  [(.hex 0 false, 1 / 2), (.hex 1 false, 1 / 2), (.hex 2 false, 1 / 2),
-   (.hex 3 false, 1 / 2), (.hex 4 false, 1 / 2), (.hex 5 false, 1 / 2),
-   (.slash false 5 false, 1 / 2), (.slash false 1 false, 1 / 2)] ++
-  ratPlanesToPool autoPlanes
 
-def verifyProp10 (h_ut h_sl5 h_sl1 : RatHalfPlane) (autoPlanes : List RatHalfPlane)
-    (c : Prop10Cert) : Bool :=
-  let octP := octSlashPool autoPlanes
-  let qP := (.rat (-h_ut.nx) (-h_ut.ny), -h_ut.rhs) :: octP
-  let w0P := (.hex 0 true, -1 / 2) :: (.rat c.u1.1 c.u1.2, c.c1) :: octP
-  let wFP := (.slash false 1 false, -1 / 2) :: (.rat c.u2.1 c.u2.2, c.c2) :: octP
-  let w0PrimeP := (.hex 0 true, -1 / 2) :: (.rat (-c.u2.1) (-c.u2.2), c.c2Prime) :: octP
-  verifyFarkasBound [(.slash false 5 false, 1 / 2)] [c.sl5FromSlash] (.rat h_sl5.nx h_sl5.ny) h_sl5.rhs none false &&
-  verifyFarkasBound [(.slash false 1 false, 1 / 2)] [c.sl1FromSlash] (.rat h_sl1.nx h_sl1.ny) h_sl1.rhs none false &&
-  verifySparseFarkas qP c.lem5Wl (.slash true 2 false) (-1 / 2) none false &&
-  verifySparseFarkas qP c.caseAFwdWl (.rhoRat 0 1) (-1 / 2) none false &&
-  verifySparseFarkas ((.rhoRat 0 (-1), 1 / 2) :: octP) c.caseABwdWl (.rat h_ut.nx h_ut.ny) h_ut.rhs none false &&
-  verifySparseFarkas qP c.step1Wl (.rat c.u1.1 c.u1.2) c.c1 (some c.n1Hi) false &&
-  verifySparseFarkas w0P c.step2Wl (.rat c.u2.1 c.u2.2) c.c2 (some c.n2Hi) false &&
-  verifySparseFarkas wFP c.lem4Wl (.slash true 1 false) (-1 / 2) none false &&
-  verifySparseFarkas wFP c.step4aWl (.rhoRat c.u2.1 c.u2.2) c.c2Prime (some c.n2PrimeHi) false &&
-  verifySparseFarkas w0PrimeP c.step4bWl (.rat (-c.u1.1) (-c.u1.2)) c.c1Prime (some c.n1PrimeHi) false &&
-  verifySparseFarkas ((.rat (-c.u1.1) (-c.u1.2), c.c1Prime) :: octP) c.step4cWl (.rat h_ut.nx h_ut.ny) h_ut.rhs none false
 
 theorem verifyProp10_sound
     {h_ut h_sl5 h_sl1 : RatHalfPlane}
@@ -738,8 +618,6 @@ theorem verifyProp10_sound
 
 /-! ## Segment-Wise `rhoMotion` First-Failure Verifier -/
 
-def exactPtPool (pt : ℚ × ℚ) : List (VecExpr × ℚ) :=
-  [(.rat 1 0, pt.1), (.rat (-1) 0, -pt.1), (.rat 0 1, pt.2), (.rat 0 (-1), -pt.2)]
 
 lemma exactPtPool_sound (pt : ℚ × ℚ) :
     ∀ pair ∈ exactPtPool pt, ⟪mkPt (pt.1 : ℝ) (pt.2 : ℝ), evalVecExpr pair.1⟫ ≤ (pair.2 : ℝ) := by
@@ -749,43 +627,8 @@ lemma exactPtPool_sound (pt : ℚ × ℚ) :
   rcases hm with rfl | rfl | rfl | rfl <;>
   · rw [inner_eq_coords]; simp [evalVecExpr, mkPt]
 
-structure FirstFailureSegWit where
-  sl5U : List ℚ
-  sl5V : List ℚ
-  nUtHi : ℚ
-  utU : List ℚ
-  utV : List ℚ
-  uSep : ℚ × ℚ
-  cSep : ℚ
-  nSepHi : ℚ
-  sepU : List ℚ
-  sepV : List ℚ
-  w3Wl : List (Nat × ℚ)
-  deriving DecidableEq, Repr
 
-def verifyFirstFailureSeg (h_ut : RatHalfPlane) (u v : ℚ × ℚ) (w : FirstFailureSegWit) : Bool :=
-  (|u.1| ≤ 1) && (|u.2| ≤ 1) && (|v.1| ≤ 1) && (|v.2| ≤ 1) &&
-  (0 ≤ w.nUtHi) && (h_ut.nx * h_ut.nx + h_ut.ny * h_ut.ny ≤ w.nUtHi * w.nUtHi) &&
-  (0 ≤ w.nSepHi) && (w.uSep.1 * w.uSep.1 + w.uSep.2 * w.uSep.2 ≤ w.nSepHi * w.nSepHi) &&
-  verifyFarkasBound (exactPtPool u) w.sl5U (.slash true 0 false) (-1 / 2) none false &&
-  verifyFarkasBound (exactPtPool v) w.sl5V (.slash true 0 false) (-1 / 2) none false &&
-  verifyFarkasBound (exactPtPool u) w.utU (.rhoRat h_ut.nx h_ut.ny) (h_ut.rhs - w.nUtHi) none false &&
-  verifyFarkasBound (exactPtPool v) w.utV (.rhoRat h_ut.nx h_ut.ny) (h_ut.rhs - w.nUtHi) none false &&
-  verifyFarkasBound (exactPtPool u) w.sepU (.rhoRat w.uSep.1 w.uSep.2) (w.cSep - w.nSepHi) none false &&
-  verifyFarkasBound (exactPtPool v) w.sepV (.rhoRat w.uSep.1 w.uSep.2) (w.cSep - w.nSepHi) none false &&
-  verifySparseFarkas
-    [(.hex 3 true, -1 / 2), (.rat w.uSep.1 w.uSep.2, w.cSep),
-     (.hex 0 false, 1 / 2), (.hex 1 false, 1 / 2), (.hex 2 false, 1 / 2),
-     (.hex 3 false, 1 / 2), (.hex 4 false, 1 / 2), (.hex 5 false, 1 / 2)]
-    w.w3Wl (.slash false 1 false) (-1 / 2) none false
 
-def verifyFirstFailureChain (h_ut h_sl5 h_sl1 : RatHalfPlane)
-    (sl5FromSlash sl1FromSlash : ℚ)
-    (chainVerts : List (ℚ × ℚ)) (wits : List FirstFailureSegWit) : Bool :=
-  verifyFarkasBound [(.slash false 5 false, 1 / 2)] [sl5FromSlash] (.rat h_sl5.nx h_sl5.ny) h_sl5.rhs none false &&
-  verifyFarkasBound [(.slash false 1 false, 1 / 2)] [sl1FromSlash] (.rat h_sl1.nx h_sl1.ny) h_sl1.rhs none false &&
-  ((List.zip chainVerts chainVerts.tail).length == wits.length) &&
-  (List.zip (List.zip chainVerts chainVerts.tail) wits).all fun ((u, v), w) => verifyFirstFailureSeg h_ut u v w
 
 theorem verifyFirstFailureChain_sound
     {h_ut h_sl5 h_sl1 : RatHalfPlane} {sl5FromSlash sl1FromSlash : ℚ}
@@ -822,12 +665,14 @@ theorem verifyFirstFailureChain_sound
   set p : Plane := (1 - t) • pU + t • pV
   have hubox : |pU 0| ≤ 1 ∧ |pU 1| ≤ 1 := by
     rw [show pU 0 = (u.1 : ℝ) from mkPt_zero _ _, show pU 1 = (u.2 : ℝ) from mkPt_one _ _]
-    exact ⟨by simpa only [← Rat.cast_abs] using (by exact_mod_cast hu1 : (|u.1| : ℝ) ≤ 1),
-           by simpa only [← Rat.cast_abs] using (by exact_mod_cast hu2 : (|u.2| : ℝ) ≤ 1)⟩
+    have hu1' : |u.1| ≤ 1 := hu1; have hu2' : |u.2| ≤ 1 := hu2
+    exact ⟨by simpa only [← Rat.cast_abs] using (by exact_mod_cast hu1' : ((|u.1| : ℚ) : ℝ) ≤ 1),
+           by simpa only [← Rat.cast_abs] using (by exact_mod_cast hu2' : ((|u.2| : ℚ) : ℝ) ≤ 1)⟩
   have hvbox : |pV 0| ≤ 1 ∧ |pV 1| ≤ 1 := by
     rw [show pV 0 = (v.1 : ℝ) from mkPt_zero _ _, show pV 1 = (v.2 : ℝ) from mkPt_one _ _]
-    exact ⟨by simpa only [← Rat.cast_abs] using (by exact_mod_cast hv1 : (|v.1| : ℝ) ≤ 1),
-           by simpa only [← Rat.cast_abs] using (by exact_mod_cast hv2 : (|v.2| : ℝ) ≤ 1)⟩
+    have hv1' : |v.1| ≤ 1 := hv1; have hv2' : |v.2| ≤ 1 := hv2
+    exact ⟨by simpa only [← Rat.cast_abs] using (by exact_mod_cast hv1' : ((|v.1| : ℚ) : ℝ) ≤ 1),
+           by simpa only [← Rat.cast_abs] using (by exact_mod_cast hv2' : ((|v.2| : ℚ) : ℝ) ≤ 1)⟩
   have hconv_inner : ∀ (ve : VecExpr) (rhs : ℚ) (lU lV : List ℚ),
       verifyFarkasBound (exactPtPool u) lU ve rhs none false = true →
       verifyFarkasBound (exactPtPool v) lV ve rhs none false = true →
@@ -932,8 +777,6 @@ theorem verifyFirstFailureChain_sound
 
 /-! ## Contact-Segment Specification Verifier and `exists_validContactSystem` -/
 
-def invS3Iv : ℚ × ℚ :=
-  ivDivPos (1, 1) ((s3Lo19 : ℚ) / (scale19 : ℚ)) ((s3Hi19 : ℚ) / (scale19 : ℚ))
 
 lemma invS3Iv_sound : InRatIv (1 / Real.sqrt 3) invS3Iv := by
   rcases s3_bounds19 with ⟨hlo, hhi⟩
@@ -945,46 +788,10 @@ lemma invS3Iv_sound : InRatIv (1 / Real.sqrt 3) invS3Iv := by
   have hlo_pos : (0 : ℚ) < (s3Lo19 : ℚ) / (scale19 : ℚ) := by unfold s3Lo19 scale19; norm_num
   exact ivDivPos_sound (by unfold InRatIv; norm_num) hlo_pos ⟨h1, h2⟩
 
-def ptIvAdd (a b : (ℚ × ℚ) × (ℚ × ℚ)) : (ℚ × ℚ) × (ℚ × ℚ) :=
-  (ivAdd a.1 b.1, ivAdd a.2 b.2)
 
-def expectedVarId (m : Fin 8) : Fin 5 :=
-  match m with
-  | ⟨0, _⟩ => 0
-  | ⟨1, _⟩ => 1
-  | ⟨2, _⟩ => 2
-  | ⟨3, _⟩ => 3
-  | ⟨4, _⟩ => 4
-  | ⟨5, _⟩ => 2
-  | ⟨6, _⟩ => 4
-  | ⟨7, _⟩ => 1
 
-def segEndpointIvs (ymA ymB qiA qiB : ℚ × ℚ) (m : Fin 8) :
-    ((ℚ × ℚ) × (ℚ × ℚ)) × ((ℚ × ℚ) × (ℚ × ℚ)) :=
-  let v0Iv := ((-1 / 2, -1 / 2), ivScale (1 / 2) invS3Iv)
-  let v1Iv := ((-1 / 2, -1 / 2), ivScale (-1 / 2) invS3Iv)
-  let v2Iv := ((0, 0), ivScale (-1) invS3Iv)
-  let v3Iv := ((1 / 2, 1 / 2), ivScale (-1 / 2) invS3Iv)
-  match m with
-  | ⟨0, _⟩ => (((qiA.1, qiA.1), (qiA.2, qiA.2)), ((qiB.1, qiB.1), (qiB.2, qiB.2)))
-  | ⟨1, _⟩ => (v2Iv, v3Iv)
-  | ⟨2, _⟩ => (v1Iv, v0Iv)
-  | ⟨3, _⟩ => (vecExprIv (.rhoRat ymA.1 ymA.2), vecExprIv (.rhoRat ymB.1 ymB.2))
-  | ⟨4, _⟩ => (v1Iv, v2Iv)
-  | ⟨5, _⟩ => (ptIvAdd v1Iv (hexNormIv 0), ptIvAdd v0Iv (hexNormIv 0))
-  | ⟨6, _⟩ => (ptIvAdd v1Iv (hexNormIv 1), ptIvAdd v2Iv (hexNormIv 1))
-  | ⟨7, _⟩ => (ptIvAdd v2Iv (hexNormIv 2), ptIvAdd v3Iv (hexNormIv 2))
 
-def verifyOneSegSpec (ymA ymB qiA qiB : ℚ × ℚ) (m : Fin 8) (s : SegSpec) : Bool :=
-  let (aIv, bIv) := segEndpointIvs ymA ymB qiA qiB m
-  (s.varId == expectedVarId m) &&
-  (ratAbsMaxDiff (ivScale (gridS : ℚ) aIv.1) (s.x, s.x) ≤ 2) &&
-  (ratAbsMaxDiff (ivScale (gridS : ℚ) aIv.2) (s.y, s.y) ≤ 2) &&
-  (ratAbsMaxDiff (ivScale (gridS : ℚ) bIv.1) (((s.x + s.dx : ℤ) : ℚ), ((s.x + s.dx : ℤ) : ℚ)) ≤ 2) &&
-  (ratAbsMaxDiff (ivScale (gridS : ℚ) bIv.2) (((s.y + s.dy : ℤ) : ℚ), ((s.y + s.dy : ℤ) : ℚ)) ≤ 2)
 
-def verifySegSpecs (ymA ymB qiA qiB : ℚ × ℚ) (segs : Fin 8 → SegSpec) : Bool :=
-  (List.finRange 8).all fun m => verifyOneSegSpec ymA ymB qiA qiB m (segs m)
 
 private lemma seg_interp_approx {a b t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1)
     {aIv bIv : ℚ × ℚ} (ha : InRatIv a aIv) (hb : InRatIv b bIv)
@@ -1297,28 +1104,8 @@ lemma inStageCover_extend_auto
   · exact hauto hp h ha
   · exact hsub hp h he
 
-structure PairJobCert (α : Type) where
-  segs : Fin 8 → SegSpec
-  tree : CertNode α
 
-def verifyOnePairJob {α : Type}
-    (ym qi : (ℚ × ℚ) × (ℚ × ℚ)) (useSym : Bool)
-    (basePlanes : Array (ℤ × ℤ × ℤ))
-    (leafBuilder : (Fin 8 → SegSpec) → Box5 → Array (ℤ × ℤ × ℤ) → α → Bool)
-    (job : PairJobCert α) : Bool :=
-  verifySegSpecs ym.1 ym.2 qi.1 qi.2 job.segs &&
-  verifyCertNodeOptSym useSym job.segs basePlanes (leafBuilder job.segs) initBox5 #[] job.tree
 
-def verifyRowJobs {α : Type}
-    (ym : (ℚ × ℚ) × (ℚ × ℚ)) (useSymFirst : Bool)
-    (basePlanes : Array (ℤ × ℤ × ℤ))
-    (leafBuilder : (Fin 8 → SegSpec) → Box5 → Array (ℤ × ℤ × ℤ) → α → Bool) :
-    List ((ℚ × ℚ) × (ℚ × ℚ)) → List (PairJobCert α) → Bool
-  | [], [] => true
-  | qi :: qis, job :: jobs =>
-    verifyOnePairJob ym qi useSymFirst basePlanes leafBuilder job &&
-    verifyRowJobs ym false basePlanes leafBuilder qis jobs
-  | _, _ => false
 
 lemma verifyRowJobs_nosym_sound {α : Type} {GoalProp : Prop}
     {K' : Set Plane} (hK' : IsConstantWidthOne K')
@@ -1356,16 +1143,6 @@ lemma verifyRowJobs_nosym_sound {α : Type} {GoalProp : Prop}
         (hleaf job.segs σ w hsys) job.tree initBox5 hbox #[] (by intro _ h; cases h) htreeOk
     · exact verifyRowJobs_nosym_sound hK' hhex' hbase hleaf hty htq hy_mem hq_mem hin htail
 
-def verifyRectGrid {α : Type}
-    (basePlanes : Array (ℤ × ℤ × ℤ))
-    (leafBuilder : (Fin 8 → SegSpec) → Box5 → Array (ℤ × ℤ × ℤ) → α → Bool)
-    (qiSegs : List ((ℚ × ℚ) × (ℚ × ℚ))) :
-    List ((ℚ × ℚ) × (ℚ × ℚ)) → List (List (PairJobCert α)) → Bool
-  | [], [] => true
-  | ym :: yms, row :: rows =>
-    verifyRowJobs ym false basePlanes leafBuilder qiSegs row &&
-    verifyRectGrid basePlanes leafBuilder qiSegs yms rows
-  | _, _ => false
 
 lemma verifyRectGrid_sound {α : Type} {GoalProp : Prop}
     {K' : Set Plane} (hK' : IsConstantWidthOne K')
@@ -1398,15 +1175,6 @@ lemma verifyRectGrid_sound {α : Type} {GoalProp : Prop}
     rcases hmem with rfl | hin
     · exact verifyRowJobs_nosym_sound hK' hhex' hbase hleaf hty htq hy_mem hq_mem hqi hhead
     · exact verifyRectGrid_sound hK' hhex' hbase hleaf hqi hty htq hy_mem hq_mem hin htail
-def verifyUpperTriGrid {α : Type}
-    (basePlanes : Array (ℤ × ℤ × ℤ))
-    (leafBuilder : (Fin 8 → SegSpec) → Box5 → Array (ℤ × ℤ × ℤ) → α → Bool) :
-    List ((ℚ × ℚ) × (ℚ × ℚ)) → List (List (PairJobCert α)) → Bool
-  | [], [] => true
-  | s :: ss, row :: rows =>
-    verifyRowJobs s true basePlanes leafBuilder (s :: ss) row &&
-    verifyUpperTriGrid basePlanes leafBuilder ss rows
-  | _, _ => false
 
 lemma verifyUpperTriGrid_sound {α : Type} {GoalProp : Prop}
     {K : Set Plane} (hK : IsConstantWidthOne K)
@@ -1479,21 +1247,7 @@ lemma verifyUpperTriGrid_sound {α : Type} {GoalProp : Prop}
 
 /-! ## Stage-0 Pure Exclusion Bootstrap and Single-Step Nested Stage Verifier -/
 
-structure Stage0Cert where
-  chain0 : List (ℚ × ℚ)
-  crossL0 : List (Nat × ℚ × ℚ)
-  crossR0 : List (Nat × ℚ × ℚ)
-  sl5S : ℚ
-  sl1S : ℚ
-  ffWits0 : List FirstFailureSegWit
-  rows : List (List (PairJobCert Unit))
 
-def verifyStage0 (h_ut h_sl5 h_sl1 : RatHalfPlane) (autoPlanes fan0 : List RatHalfPlane)
-    (cert : Stage0Cert) : Bool :=
-  let p0 := autoPlanes ++ [h_ut, h_sl5, h_sl1]
-  verifyChainCrossing p0 fan0 cert.chain0 cert.crossL0 cert.crossR0 &&
-  verifyFirstFailureChain h_ut h_sl5 h_sl1 cert.sl5S cert.sl1S cert.chain0 cert.ffWits0 &&
-  verifyUpperTriGrid #[] (fun _ _ _ _ => false) (List.zip cert.chain0 cert.chain0.tail) cert.rows
 
 theorem verifyStage0_sound
     {h_ut h_sl5 h_sl1 : RatHalfPlane}
@@ -1535,47 +1289,7 @@ theorem verifyStage0_sound
         hK_p0.1 hK_p0.2.1 (by intro _ h; cases h) (by intro _ h; cases h)
         (by intro _ _ _ _ _ _ _ _ _ h; simp at h) (by intro _ _ _ _ _ _ _ _ _ h; simp at h)
         ht1 ht2 hp1 hp2 huv1 huv2 hgridOk)
-structure NestedStageCert where
-  cutPlanes : List RatHalfPlane
-  kFailVerts : List (ℚ × ℚ)
-  kCrossL : List (Nat × ℚ × ℚ)
-  kCrossR : List (Nat × ℚ × ℚ)
-  sl5S : ℚ
-  sl1S : ℚ
-  ffWits : List FirstFailureSegWit
-  prevFullVerts : List (ℚ × ℚ)
-  pCrossL : List (Nat × ℚ × ℚ)
-  pCrossR : List (Nat × ℚ × ℚ)
-  sideWits : List SideChoicesWitness
-  sideTable : List SideChoices
-  baseIntB0 : Array (ℤ × ℤ × ℤ)
-  baseWitsB0 : List (Bool × Nat × ℚ)
-  baseIntB1 : Array (ℤ × ℤ × ℤ)
-  baseWitsB1 : List (Bool × Nat × ℚ)
-  rowsB0 : List (List (PairJobCert PlacementCert))
-  rowsB1 : List (List (PairJobCert PlacementCert))
 
-def verifyNestedStage (h_ut h_sl5 h_sl1 : RatHalfPlane)
-    (autoPlanes prevFan curFan : List RatHalfPlane) (cert : NestedStageCert) : Bool :=
-  let p0 := autoPlanes ++ [h_ut, h_sl5, h_sl1]
-  let pPrev := p0 ++ prevFan
-  let stageTarget := [h_ut, h_sl5, h_sl1] ++ curFan
-  curFan.all (fun h => decide (h ∈ prevFan) || decide (h ∈ cert.cutPlanes)) &&
-  verifySideChoicesTable stageTarget cert.sideWits cert.sideTable &&
-  verifyChainCrossing pPrev cert.cutPlanes cert.kFailVerts cert.kCrossL cert.kCrossR &&
-  verifyFirstFailureChain h_ut h_sl5 h_sl1 cert.sl5S cert.sl1S cert.kFailVerts cert.ffWits &&
-  verifyChainCrossing p0 prevFan cert.prevFullVerts cert.pCrossL cert.pCrossR &&
-  verifyBasePlanes p0 pPrev cert.baseIntB0.toList cert.baseWitsB0 &&
-  verifyBasePlanes pPrev pPrev cert.baseIntB1.toList cert.baseWitsB1 &&
-  verifyRectGrid cert.baseIntB0
-    (fun segs b act c => verifyPlacementLeaf segs cert.sideTable cert.baseIntB0 b act c)
-    (List.zip cert.prevFullVerts cert.prevFullVerts.tail)
-    (List.zip cert.kFailVerts cert.kFailVerts.tail)
-    cert.rowsB0 &&
-  verifyUpperTriGrid cert.baseIntB1
-    (fun segs b act c => verifyPlacementLeaf segs cert.sideTable cert.baseIntB1 b act c)
-    (List.zip cert.kFailVerts cert.kFailVerts.tail)
-    cert.rowsB1
 
 theorem verifyNestedStage_sound
     {h_ut h_sl5 h_sl1 : RatHalfPlane}
@@ -1668,34 +1382,8 @@ theorem verifyNestedStage_sound
 
 /-! ## Telescoped Multi-Layer Stage Verifier -/
 
-structure TelescopedB0Layer where
-  newPlanes : List RatHalfPlane
-  failVerts : List (ℚ × ℚ)
-  crossL : List (Nat × ℚ × ℚ)
-  crossR : List (Nat × ℚ × ℚ)
-  baseInt : Array (ℤ × ℤ × ℤ)
-  baseWits : List (Bool × Nat × ℚ)
-  rows : List (List (PairJobCert PlacementCert))
 
-def collectB0Planes : List RatHalfPlane → List TelescopedB0Layer → List RatHalfPlane
-  | pCur, [] => pCur
-  | pCur, L :: Ls => collectB0Planes (pCur ++ L.newPlanes) Ls
 
-def verifyTelescopedB0
-    (pPrev : List RatHalfPlane)
-    (kFailSegs : List ((ℚ × ℚ) × (ℚ × ℚ)))
-    (sideTable : List SideChoices) :
-    List RatHalfPlane → List TelescopedB0Layer → Bool
-  | _, [] => true
-  | pCur, L :: Ls =>
-    verifyChainCrossing pCur L.newPlanes L.failVerts L.crossL L.crossR &&
-    verifyBasePlanes pCur pPrev L.baseInt.toList L.baseWits &&
-    verifyRectGrid L.baseInt
-      (fun segs b act c => verifyPlacementLeaf segs sideTable L.baseInt b act c)
-      (List.zip L.failVerts L.failVerts.tail)
-      kFailSegs
-      L.rows &&
-    verifyTelescopedB0 pPrev kFailSegs sideTable (pCur ++ L.newPlanes) Ls
 
 private lemma verifyTelescopedB0_sound {GoalProp : Prop}
     {K' : Set Plane} (hK' : IsConstantWidthOne K')
@@ -1736,39 +1424,7 @@ private lemma verifyTelescopedB0_sound {GoalProp : Prop}
           exact hplaced M hCW_M hhex_M hsub_M)
         huv2 ht1 ht2 hy_in_K' hp2 huv1 hgridOk)
 
-structure TelescopedStageCert where
-  cutPlanes : List RatHalfPlane
-  subsetWits : List (List (Nat × ℚ))
-  kFailVerts : List (ℚ × ℚ)
-  kCrossL : List (Nat × ℚ × ℚ)
-  kCrossR : List (Nat × ℚ × ℚ)
-  sl5S : ℚ
-  sl1S : ℚ
-  ffWits : List FirstFailureSegWit
-  sideWits : List SideChoicesWitness
-  sideTable : List SideChoices
-  b0Layers : List TelescopedB0Layer
-  baseIntB1 : Array (ℤ × ℤ × ℤ)
-  baseWitsB1 : List (Bool × Nat × ℚ)
-  rowsB1 : List (List (PairJobCert PlacementCert))
 
-def verifyTelescopedStage (h_ut h_sl5 h_sl1 : RatHalfPlane)
-    (autoPlanes curFan : List RatHalfPlane) (cert : TelescopedStageCert) : Bool :=
-  let p0 := autoPlanes ++ [h_ut, h_sl5, h_sl1]
-  let pPrev := collectB0Planes p0 cert.b0Layers
-  let pNext := pPrev ++ cert.cutPlanes
-  let stageTarget := [h_ut, h_sl5, h_sl1] ++ curFan
-  let kFailSegs := List.zip cert.kFailVerts cert.kFailVerts.tail
-  verifyPolySubset (p0 ++ curFan) pNext cert.subsetWits &&
-  verifySideChoicesTable stageTarget cert.sideWits cert.sideTable &&
-  verifyChainCrossing pPrev cert.cutPlanes cert.kFailVerts cert.kCrossL cert.kCrossR &&
-  verifyFirstFailureChain h_ut h_sl5 h_sl1 cert.sl5S cert.sl1S cert.kFailVerts cert.ffWits &&
-  verifyTelescopedB0 pPrev kFailSegs cert.sideTable p0 cert.b0Layers &&
-  verifyBasePlanes pPrev pPrev cert.baseIntB1.toList cert.baseWitsB1 &&
-  verifyUpperTriGrid cert.baseIntB1
-    (fun segs b act c => verifyPlacementLeaf segs cert.sideTable cert.baseIntB1 b act c)
-    kFailSegs
-    cert.rowsB1
 
 theorem verifyTelescopedStage_sound
     {h_ut h_sl5 h_sl1 : RatHalfPlane}
@@ -1840,4 +1496,15 @@ theorem verifyTelescopedStage_sound
             exact isoStageCover_trans rhoMotion ⟨M, hupgrade hCW_M hhex_M hsub_M⟩)
           ht1 ht2 hp1 hp2 huv1 huv2 hgridB1
 
+lemma isoStageCover_drop_middle {base mid last : List RatHalfPlane} {K : Set Plane}
+    (h : IsoStageCover ((base ++ mid) ++ last) K) :
+    IsoStageCover (base ++ last) K := by
+  rcases h with ⟨M, hCW, hhex, hsub⟩
+  refine ⟨M, hCW, hhex, fun p hp x hx => hsub hp x ?_⟩
+  simp only [List.mem_append] at hx ⊢
+  rcases hx with hb | hl
+  · exact Or.inl (Or.inl hb)
+  · exact Or.inr hl
+
 end TruthMines.LebesgueUniversalCovering
+

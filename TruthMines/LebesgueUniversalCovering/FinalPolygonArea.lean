@@ -13,36 +13,7 @@ namespace TruthMines.LebesgueUniversalCovering
 
 open MeasureTheory
 
-def checkLoopEdges (vFirst : ℚ × ℚ) : List (ℚ × ℚ) → List RatHalfPlane → Option ℚ
-  | [vLast], [h] =>
-    let d := ratDet2 vLast vFirst
-    if (0 < d) && (0 < h.rhs) &&
-       (h.nx * vLast.1 + h.ny * vLast.2 == h.rhs) &&
-       (h.nx * vFirst.1 + h.ny * vFirst.2 == h.rhs) then
-      some d
-    else none
-  | vi :: vj :: vs, h :: hs =>
-    let d := ratDet2 vi vj
-    if (0 < d) && (0 < h.rhs) &&
-       (h.nx * vi.1 + h.ny * vi.2 == h.rhs) &&
-       (h.nx * vj.1 + h.ny * vj.2 == h.rhs) then
-      match checkLoopEdges vFirst (vj :: vs) hs with
-      | none => none
-      | some restArea => some (d + restArea)
-    else none
-  | _, _ => none
 
-def verifyLoopStar (hs : List RatHalfPlane) (verts : List (ℚ × ℚ))
-    (ia ib ic : Nat) (wa wb wc areaBound : ℚ) : Bool :=
-  match verts, verts[ia]?, verts[ib]?, verts[ic]? with
-  | v0 :: _ :: _ :: _, some va, some vb, some vc =>
-    (0 < wa) && (0 < wb) && (0 < wc) &&
-    (wa * va.1 + wb * vb.1 + wc * vc.1 == 0) &&
-    (wa * va.2 + wb * vb.2 + wc * vc.2 == 0) &&
-    match checkLoopEdges v0 verts hs with
-    | none => false
-    | some twoArea => twoArea < 2 * areaBound
-  | _, _, _, _ => false
 
 private lemma foldl_add_eq_sum {α : Type*} (l : List α) (f : α → ℚ) (init : ℚ) :
     l.foldl (fun acc x => acc + f x) init = init + (l.map f).sum := by

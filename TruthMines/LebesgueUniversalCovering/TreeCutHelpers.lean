@@ -1,4 +1,4 @@
-import TruthMines.LebesgueUniversalCovering.StageBootstrap
+import TruthMines.LebesgueUniversalCovering.KernelTypes
 
 /-!
 # Compositional Kernel Reduction Helpers for Large Branch-and-Bound Certificate Trees
@@ -42,17 +42,18 @@ def mkBox5 (l0 h0 l1 h1 l2 h2 l3 h3 l4 h4 : ℤ) : Box5 := fun k =>
 def box5Eq (b1 b2 : Box5) : Bool :=
   (b1 0 == b2 0) && (b1 1 == b2 1) && (b1 2 == b2 2) && (b1 3 == b2 3) && (b1 4 == b2 4)
 
-lemma box5Eq_sound {b1 b2 : Box5} (h : box5Eq b1 b2 = true) : b1 = b2 := by
+theorem box5Eq_sound {b1 b2 : Box5} (h : box5Eq b1 b2 = true) : b1 = b2 := by
   unfold box5Eq at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   rcases h with ⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩
   funext k
-  fin_cases k
-  · exact h0
-  · exact h1
-  · exact h2
-  · exact h3
-  · exact h4
+  match k with
+  | ⟨0, _⟩ => exact h0
+  | ⟨1, _⟩ => exact h1
+  | ⟨2, _⟩ => exact h2
+  | ⟨3, _⟩ => exact h3
+  | ⟨4, _⟩ => exact h4
+  | ⟨_ + 5, hk⟩ => omega
 
 def evalContractSym (useSym : Bool) (segs : Fin 8 → SegSpec)
     (basePlanes : Array (ℤ × ℤ × ℤ)) (b : Box5) (act : Array (ℤ × ℤ × ℤ))
@@ -77,7 +78,7 @@ def checkSplitVarStep (useSym : Bool) (segs : Fin 8 → SegSpec)
     box5Eq (Function.update b' j (a, mid)) bL &&
     box5Eq (Function.update b' j (mid, hi)) bR
 
-lemma certNode_splitVar_cut {α : Type}
+theorem certNode_splitVar_cut {α : Type}
     {useSym : Bool} {segs : Fin 8 → SegSpec} {basePlanes : Array (ℤ × ℤ × ℤ)}
     {leafOk : Box5 → Array (ℤ × ℤ × ℤ) → α → Bool}
     {b bL bR : Box5} {act : Array (ℤ × ℤ × ℤ)}
@@ -114,7 +115,7 @@ def checkSplitPlaneStep (useSym : Bool) (segs : Fin 8 → SegSpec)
     (act.push (ux, uy, M) == actL) &&
     (act.push (-ux, -uy, limit - M) == actR)
 
-lemma certNode_splitPlane_cut {α : Type}
+theorem certNode_splitPlane_cut {α : Type}
     {useSym : Bool} {segs : Fin 8 → SegSpec} {basePlanes : Array (ℤ × ℤ × ℤ)}
     {leafOk : Box5 → Array (ℤ × ℤ × ℤ) → α → Bool}
     {b bMid : Box5} {act actL actR : Array (ℤ × ℤ × ℤ)}
@@ -138,7 +139,7 @@ lemma certNode_splitPlane_cut {α : Type}
     rw [box5Eq_sound hbEq, haL, haR]
     exact ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, hL⟩, hR⟩
 
-lemma pairJob_intro {α : Type}
+theorem pairJob_intro {α : Type}
     {ym qi : (ℚ × ℚ) × (ℚ × ℚ)} {useSym : Bool}
     {basePlanes : Array (ℤ × ℤ × ℤ)}
     {leafBuilder : (Fin 8 → SegSpec) → Box5 → Array (ℤ × ℤ × ℤ) → α → Bool}
@@ -171,7 +172,7 @@ def checkQiSeg (qi : (ℚ × ℚ) × (ℚ × ℚ)) (sQi : SegSpec) : Bool :=
 def checkYmSeg (ym : (ℚ × ℚ) × (ℚ × ℚ)) (sYm : SegSpec) : Bool :=
   verifyOneSegSpec ym.1 ym.2 (0, 0) (0, 0) 3 sYm
 
-private lemma fixedHexSegs_valid :
+private theorem fixedHexSegs_valid :
     (verifyOneSegSpec (0, 0) (0, 0) (0, 0) (0, 0) 1 (fixedHexSeg 1) &&
      verifyOneSegSpec (0, 0) (0, 0) (0, 0) (0, 0) 2 (fixedHexSeg 2) &&
      verifyOneSegSpec (0, 0) (0, 0) (0, 0) (0, 0) 4 (fixedHexSeg 4) &&
@@ -180,7 +181,7 @@ private lemma fixedHexSegs_valid :
      verifyOneSegSpec (0, 0) (0, 0) (0, 0) (0, 0) 7 (fixedHexSeg 7)) = true := by
   decide +kernel
 
-lemma mkPairSegs_valid {ym qi : (ℚ × ℚ) × (ℚ × ℚ)} {sQi sYm : SegSpec}
+theorem mkPairSegs_valid {ym qi : (ℚ × ℚ) × (ℚ × ℚ)} {sQi sYm : SegSpec}
     (hQi : checkQiSeg qi sQi = true) (hYm : checkYmSeg ym sYm = true) :
     verifySegSpecs ym.1 ym.2 qi.1 qi.2 (mkPairSegs sQi sYm) = true := by
   have hFix := fixedHexSegs_valid
@@ -192,14 +193,58 @@ lemma mkPairSegs_valid {ym qi : (ℚ × ℚ) × (ℚ × ℚ)} {sQi sYm : SegSpec
   simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
   exact ⟨hQi, h1, h2, hYm, h4, h5, h6, h7⟩
 
-lemma isoStageCover_drop_middle {base mid last : List RatHalfPlane} {K : Set Plane}
-    (h : IsoStageCover ((base ++ mid) ++ last) K) :
-    IsoStageCover (base ++ last) K := by
-  rcases h with ⟨M, hCW, hhex, hsub⟩
-  refine ⟨M, hCW, hhex, fun p hp x hx => hsub hp x ?_⟩
-  simp only [List.mem_append] at hx ⊢
-  rcases hx with hb | hl
-  · exact Or.inl (Or.inl hb)
-  · exact Or.inr hl
+theorem rowJobs_nil_ok {α : Type}
+    (ym : (ℚ × ℚ) × (ℚ × ℚ)) (useSymFirst : Bool)
+    (basePlanes : Array (ℤ × ℤ × ℤ))
+    (leafBuilder : (Fin 8 → SegSpec) → Box5 → Array (ℤ × ℤ × ℤ) → α → Bool) :
+    verifyRowJobs ym useSymFirst basePlanes leafBuilder [] [] = true := rfl
+
+theorem upperTriGrid_nil_ok {α : Type}
+    (basePlanes : Array (ℤ × ℤ × ℤ))
+    (leafBuilder : (Fin 8 → SegSpec) → Box5 → Array (ℤ × ℤ × ℤ) → α → Bool) :
+    verifyUpperTriGrid basePlanes leafBuilder [] [] = true := rfl
+
+theorem rectGrid_nil_ok {α : Type}
+    (basePlanes : Array (ℤ × ℤ × ℤ))
+    (leafBuilder : (Fin 8 → SegSpec) → Box5 → Array (ℤ × ℤ × ℤ) → α → Bool)
+    (qiSegs : List ((ℚ × ℚ) × (ℚ × ℚ))) :
+    verifyRectGrid basePlanes leafBuilder qiSegs [] [] = true := rfl
+
+theorem rowJobs_cons_ok {α : Type}
+    {ym q : (ℚ × ℚ) × (ℚ × ℚ)} {useSymFirst : Bool}
+    {basePlanes : Array (ℤ × ℤ × ℤ)}
+    {leafBuilder : (Fin 8 → SegSpec) → Box5 → Array (ℤ × ℤ × ℤ) → α → Bool}
+    {qs : List ((ℚ × ℚ) × (ℚ × ℚ))} {j : PairJobCert α} {js : List (PairJobCert α)}
+    (h1 : verifyOnePairJob ym q useSymFirst basePlanes leafBuilder j = true)
+    (h2 : verifyRowJobs ym false basePlanes leafBuilder qs js = true) :
+    verifyRowJobs ym useSymFirst basePlanes leafBuilder (q :: qs) (j :: js) = true := by
+  unfold verifyRowJobs
+  rw [h1, h2]
+  rfl
+
+theorem upperTriGrid_cons_ok {α : Type}
+    {basePlanes : Array (ℤ × ℤ × ℤ)}
+    {leafBuilder : (Fin 8 → SegSpec) → Box5 → Array (ℤ × ℤ × ℤ) → α → Bool}
+    {s : (ℚ × ℚ) × (ℚ × ℚ)} {ss : List ((ℚ × ℚ) × (ℚ × ℚ))}
+    {row : List (PairJobCert α)} {rows : List (List (PairJobCert α))}
+    (h1 : verifyRowJobs s true basePlanes leafBuilder (s :: ss) row = true)
+    (h2 : verifyUpperTriGrid basePlanes leafBuilder ss rows = true) :
+    verifyUpperTriGrid basePlanes leafBuilder (s :: ss) (row :: rows) = true := by
+  unfold verifyUpperTriGrid
+  rw [h1, h2]
+  rfl
+
+theorem rectGrid_cons_ok {α : Type}
+    {basePlanes : Array (ℤ × ℤ × ℤ)}
+    {leafBuilder : (Fin 8 → SegSpec) → Box5 → Array (ℤ × ℤ × ℤ) → α → Bool}
+    {qiSegs : List ((ℚ × ℚ) × (ℚ × ℚ))}
+    {y : (ℚ × ℚ) × (ℚ × ℚ)} {ys : List ((ℚ × ℚ) × (ℚ × ℚ))}
+    {row : List (PairJobCert α)} {rows : List (List (PairJobCert α))}
+    (h1 : verifyRowJobs y false basePlanes leafBuilder qiSegs row = true)
+    (h2 : verifyRectGrid basePlanes leafBuilder qiSegs ys rows = true) :
+    verifyRectGrid basePlanes leafBuilder qiSegs (y :: ys) (row :: rows) = true := by
+  unfold verifyRectGrid
+  rw [h1, h2]
+  rfl
 
 end TruthMines.LebesgueUniversalCovering

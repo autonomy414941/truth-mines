@@ -20,38 +20,12 @@ open scoped RealInnerProductSpace
 def InRatIv (x : ℝ) (iv : ℚ × ℚ) : Prop :=
   (iv.1 : ℝ) ≤ x ∧ x ≤ (iv.2 : ℝ)
 
-def ivAdd (a b : ℚ × ℚ) : ℚ × ℚ := (a.1 + b.1, a.2 + b.2)
-def ivSub (a b : ℚ × ℚ) : ℚ × ℚ := (a.1 - b.2, a.2 - b.1)
 
-def ivScale (c : ℚ) (a : ℚ × ℚ) : ℚ × ℚ :=
-  if 0 ≤ c then (c * a.1, c * a.2) else (c * a.2, c * a.1)
 
-def ivDivPos (a : ℚ × ℚ) (dLo dHi : ℚ) : ℚ × ℚ :=
-  let lo := if 0 ≤ a.1 then a.1 / dHi else a.1 / dLo
-  let hi := if 0 ≤ a.2 then a.2 / dLo else a.2 / dHi
-  (lo, hi)
 
-def ivSq (a : ℚ × ℚ) : ℚ × ℚ :=
-  if 0 ≤ a.1 then (a.1 * a.1, a.2 * a.2)
-  else if a.2 ≤ 0 then (a.2 * a.2, a.1 * a.1)
-  else (0, max (a.1 * a.1) (a.2 * a.2))
 
-def s3LoQ : ℚ := (s3Lo19 : ℚ) / (scale19 : ℚ)
-def s3HiQ : ℚ := (s3Hi19 : ℚ) / (scale19 : ℚ)
 
-def s3MulIv (a : ℚ × ℚ) : ℚ × ℚ :=
-  let lo := if 0 ≤ a.1 then s3LoQ * a.1 else s3HiQ * a.1
-  let hi := if 0 ≤ a.2 then s3HiQ * a.2 else s3LoQ * a.2
-  (lo, hi)
 
-def hexNormIv (m : Fin 6) : (ℚ × ℚ) × (ℚ × ℚ) :=
-  match m.val with
-  | 0 => ((1, 1), (0, 0))
-  | 1 => ((1 / 2, 1 / 2), (s3LoQ / 2, s3HiQ / 2))
-  | 2 => ((-1 / 2, -1 / 2), (s3LoQ / 2, s3HiQ / 2))
-  | 3 => ((-1, -1), (0, 0))
-  | 4 => ((-1 / 2, -1 / 2), (-s3HiQ / 2, -s3LoQ / 2))
-  | _ => ((1 / 2, 1 / 2), (-s3HiQ / 2, -s3LoQ / 2))
 
 lemma ivAdd_sound {x y : ℝ} {a b : ℚ × ℚ} (hx : InRatIv x a) (hy : InRatIv y b) :
     InRatIv (x + y) (ivAdd a b) := by
@@ -164,64 +138,9 @@ lemma hexNormIv_sound (m : Fin 6) :
   · unfold hexNormIv InRatIv; simp [hexNorm, mkPt]; constructor <;> linarith
   · unfold hexNormIv InRatIv; simp [hexNorm, mkPt]; constructor <;> linarith
 
-/-- Rational norm-bracket witness certifying one `(side, choice)` `QuerySpec`. -/
-structure QueryWitness where
-  factor : ℤ
-  mHex : Fin 6
-  lhLo : ℚ
-  lhHi : ℚ
-  lrLo : ℚ
-  lrHi : ℚ
-  deriving DecidableEq, Repr
 
-/-- Four `QueryWitness` certificates (`choice = 0..3`) for a single target half-plane `h`. -/
-structure SideChoicesWitness where
-  w0 : QueryWitness
-  w1 : QueryWitness
-  w2 : QueryWitness
-  w3 : QueryWitness
-  deriving DecidableEq, Repr
 
-def SideChoicesWitness.get (sw : SideChoicesWitness) (c : Fin 4) : QueryWitness :=
-  match c.val with
-  | 0 => sw.w0
-  | 1 => sw.w1
-  | 2 => sw.w2
-  | _ => sw.w3
 
-def verifyQuerySpecRow (h : RatHalfPlane) (qw : QueryWitness) (qs : QuerySpec) : Bool :=
-  let nsq : ℚ := h.nx * h.nx + h.ny * h.ny
-  if !((1 ≤ qw.factor) && (0 < qw.lhLo) && (qw.lhLo ≤ qw.lhHi) &&
-       (0 < qw.lrLo) && (qw.lrLo ≤ qw.lrHi) &&
-       (qw.lhLo * qw.lhLo ≤ nsq) && (nsq ≤ qw.lhHi * qw.lhHi)) then
-    false
-  else
-    let nh0 := ivDivPos (h.nx, h.nx) qw.lhLo qw.lhHi
-    let nh1 := ivDivPos (h.ny, h.ny) qw.lhLo qw.lhHi
-    let hx := hexNormIv qw.mHex
-    let r0 := ivSub (ivScale (qw.factor : ℚ) nh0) (ivScale ((qw.factor - 1 : ℤ) : ℚ) hx.1)
-    let r1 := ivSub (ivScale (qw.factor : ℚ) nh1) (ivScale ((qw.factor - 1 : ℤ) : ℚ) hx.2)
-    let rsq := ivAdd (ivSq r0) (ivSq r1)
-    if !((qw.lrLo * qw.lrLo ≤ rsq.1) && (rsq.2 ≤ qw.lrHi * qw.lrHi)) then
-      false
-    else
-      let q0 := ivDivPos r0 qw.lrLo qw.lrHi
-      let q1 := ivDivPos r1 qw.lrLo qw.lrHi
-      let s19Q : ℚ := (scale19 : ℚ)
-      let gSQ : ℚ := (gridS : ℚ)
-      let c0Iv := ivScale (-2 / 3) q0
-      let c1Iv := ivAdd (ivScale (1 / 3) q0) (ivScale (-1 / 3) (s3MulIv q1))
-      let c2Iv := ivAdd (ivScale (1 / 3) q0) (ivScale (1 / 3) (s3MulIv q1))
-      let bh := ivDivPos (h.rhs, h.rhs) qw.lhLo qw.lhHi
-      let fSub : ℚ := ((qw.factor - 1 : ℤ) : ℚ) / 2
-      let numBeta := ivSub (ivScale (qw.factor : ℚ) bh) (fSub, fSub)
-      let betaIv := ivDivPos numBeta qw.lrLo qw.lrHi
-      ((qs.qx19 - 12 : ℚ) ≤ s19Q * q0.1) && (s19Q * q0.2 ≤ (qs.qx19 + 12 : ℚ)) &&
-      ((qs.qy19 - 12 : ℚ) ≤ s19Q * q1.1) && (s19Q * q1.2 ≤ (qs.qy19 + 12 : ℚ)) &&
-      ((qs.c0Lo : ℚ) ≤ gSQ * c0Iv.1) && (gSQ * c0Iv.2 ≤ (qs.c0Hi : ℚ)) &&
-      ((qs.c1Lo : ℚ) ≤ gSQ * c1Iv.1) && (gSQ * c1Iv.2 ≤ (qs.c1Hi : ℚ)) &&
-      ((qs.c2Lo : ℚ) ≤ gSQ * c2Iv.1) && (gSQ * c2Iv.2 ≤ (qs.c2Hi : ℚ)) &&
-      ((qs.offLo : ℚ) ≤ gSQ * betaIv.1)
 
 theorem verifyQuerySpecRow_sound (h : RatHalfPlane) (qw : QueryWitness) (qs : QuerySpec)
     (hok : verifyQuerySpecRow h qw qs = true) :
@@ -411,17 +330,7 @@ theorem verifyQuerySpecRow_sound (h : RatHalfPlane) (qw : QueryWitness) (qs : Qu
       Bool.eq_false_iff.mpr hg1
     simp [hf] at hok
 
-def verifySideChoicesRow (h : RatHalfPlane) (sw : SideChoicesWitness) (sc : SideChoices) : Bool :=
-  verifyQuerySpecRow h sw.w0 sc.ch0 &&
-  verifyQuerySpecRow h sw.w1 sc.ch1 &&
-  verifyQuerySpecRow h sw.w2 sc.ch2 &&
-  verifyQuerySpecRow h sw.w3 sc.ch3
 
-def verifySideChoicesTable : List RatHalfPlane → List SideChoicesWitness → List SideChoices → Bool
-  | [], [], [] => true
-  | h :: hs, sw :: sws, sc :: scs =>
-    verifySideChoicesRow h sw sc && verifySideChoicesTable hs sws scs
-  | _, _, _ => false
 
 theorem verifySideChoicesTable_sound
     (planes : List RatHalfPlane) (wits : List SideChoicesWitness) (table : List SideChoices)

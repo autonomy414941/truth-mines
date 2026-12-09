@@ -18,48 +18,7 @@ set_option autoImplicit false
 
 namespace TruthMines.LebesgueUniversalCovering
 
-/-- Recursive branch-and-bound certificate tree parameterized by leaf certificate type `α`. -/
-inductive CertNode (α : Type) where
-  | empty (steps : List RuleWitness)
-  | leaf (steps : List RuleWitness) (cert : α)
-  | splitVar (steps : List RuleWitness) (varIdx : Fin 5) (left right : CertNode α)
-  | splitPlane (steps : List RuleWitness) (ux uy N M : ℤ) (left right : CertNode α)
-  deriving Repr
 
-/-- Decidable verifier for `CertNode α` given a leaf verifier `leafOk`. -/
-def verifyCertNode {α : Type}
-    (segs : Fin 8 → SegSpec)
-    (basePlanes : Array (ℤ × ℤ × ℤ))
-    (leafOk : Box5 → Array (ℤ × ℤ × ℤ) → α → Bool)
-    (b : Box5) (activePlanes : Array (ℤ × ℤ × ℤ))
-    (node : CertNode α) : Bool :=
-  match node with
-  | .empty steps =>
-    match contractWithSteps segs basePlanes activePlanes b steps with
-    | none => true
-    | some _ => false
-  | .leaf steps cert =>
-    match contractWithSteps segs basePlanes activePlanes b steps with
-    | none => true
-    | some b' => leafOk b' activePlanes cert
-  | .splitVar steps j left right =>
-    match contractWithSteps segs basePlanes activePlanes b steps with
-    | none => true
-    | some b' =>
-      let a := (b' j).1
-      let hi := (b' j).2
-      let mid := floorDiv (a + hi) 2
-      (a < mid) && (mid < hi) &&
-      verifyCertNode segs basePlanes leafOk (Function.update b' j (a, mid)) activePlanes left &&
-      verifyCertNode segs basePlanes leafOk (Function.update b' j (mid, hi)) activePlanes right
-  | .splitPlane steps ux uy N M left right =>
-    match contractWithSteps segs basePlanes activePlanes b steps with
-    | none => true
-    | some b' =>
-      let limit := gridS * N
-      (0 ≤ N) && (ux * ux + uy * uy ≤ N * N) && (0 < M) && (M < limit) &&
-      verifyCertNode segs basePlanes leafOk b' (activePlanes.push (ux, uy, M)) left &&
-      verifyCertNode segs basePlanes leafOk b' (activePlanes.push (-ux, -uy, limit - M)) right
 
 /-- **Master Soundness Theorem for `CertNode α`**:
 If `verifyCertNode` returns `true` and every accepted leaf implies `GoalProp`, then any constant-
@@ -134,8 +93,6 @@ theorem verifyCertNode_sound {α : Type} {GoalProp : Prop}
       · exact hact p hp
       · exact hpl2
 
-/-- Standard initial box `[0, S]^5`. -/
-def initBox5 : Box5 := fun _ => (0, gridS)
 
 lemma inInitBox5 {σ : Fin 5 → ℝ} (hσ : ∀ j : Fin 5, 0 ≤ σ j ∧ σ j ≤ (gridS : ℝ)) :
     InBox5 σ initBox5 := by

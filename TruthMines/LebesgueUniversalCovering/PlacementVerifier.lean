@@ -21,21 +21,6 @@ open scoped RealInnerProductSpace
 
 /-! ## Dihedral Hexagon Modes Composed with Half-Angle Rotations -/
 
-/-- The 12 hexagonal symmetry modes `(j, flipNeg)` matching Python's `MODES` ordering. -/
-def modeSpec (mode : Fin 12) : Fin 6 × Bool :=
-  match mode.val with
-  | 0  => (1, false)
-  | 1  => (3, true)
-  | 2  => (0, true)
-  | 3  => (3, false)
-  | 4  => (1, true)
-  | 5  => (4, false)
-  | 6  => (4, true)
-  | 7  => (2, false)
-  | 8  => (2, true)
-  | 9  => (0, false)
-  | 10 => (5, false)
-  | _  => (5, true)
 
 /-- Dihedral action `(j, flipNeg)` on a query normal `n` at `τ = 0`. -/
 noncomputable def baseModeDir (j : Fin 6) (flipNeg : Bool) (n : Plane) : Plane :=
@@ -266,17 +251,9 @@ lemma placementMotion_centered_hexNorm {K : Set Plane} (hK : IsConstantWidthOne 
 
 /-! ## Integer Approximation of Rotated Dihedral Query Directions -/
 
-/-- Fine sub-grid factor `10^9` relating `gridS = 10^10` to `scale19 = 10^19`. -/
-def subGrid : ℤ := 1000000000
 
-/-- High-precision integer scale `10^19 = subGrid * gridS`. -/
-def scale19 : ℤ := 10000000000000000000
 
-/-- Certified lower integer bound on `10^19 * √3`. -/
-def s3Lo19 : ℤ := 17320508075688772935
 
-/-- Certified upper integer bound on `10^19 * √3`. -/
-def s3Hi19 : ℤ := 17320508075688772936
 
 lemma scale19_real_pos : (0 : ℝ) < (scale19 : ℝ) := by unfold scale19; norm_num
 lemma scale19_ge_24 : (24 : ℝ) ≤ (scale19 : ℝ) := by unfold scale19; norm_num
@@ -302,25 +279,7 @@ lemma s3_bounds19 :
   · rw [← sq_le_sq₀ hs3_nn (by unfold s3Hi19; norm_num), hsq]
     unfold s3Hi19 scale19; norm_num
 
-/-- Integer approximation of `2 * 10^19 * cos(j * 60°)` within `± 1`. -/
-def cos2_19 (j : Fin 6) : ℤ :=
-  match j.val with
-  | 0 => 2 * scale19
-  | 1 => scale19
-  | 2 => -scale19
-  | 3 => -2 * scale19
-  | 4 => -scale19
-  | _ => scale19
 
-/-- Integer approximation of `2 * 10^19 * sin(j * 60°)` within `± 1`. -/
-def sin2_19 (j : Fin 6) : ℤ :=
-  match j.val with
-  | 0 => 0
-  | 1 => s3Lo19
-  | 2 => s3Lo19
-  | 3 => 0
-  | 4 => -s3Lo19
-  | _ => -s3Lo19
 
 lemma cos2_sin2_19_approx (j : Fin 6) :
     |2 * (scale19 : ℝ) * cos60 j - (cos2_19 j : ℝ)| ≤ 1 ∧
@@ -336,20 +295,6 @@ lemma cos2_sin2_19_approx (j : Fin 6) :
   · dsimp [cos60, sin60, cos2_19, sin2_19]
     refine ⟨?_, ?_, ?_, ?_⟩ <;> (push_cast; rw [abs_le]; constructor <;> linarith)
 
-/-- Pure-integer `gridS`-scaled rounded vector approximating
-`rotTurnDir (-(tick / 32768)) (baseModeDir j flipNeg q)` within `± 2`. -/
-def rotBaseModeVec (qx19 qy19 : ℤ) (tick : ℤ) (j : Fin 6) (flipNeg : Bool) : ℤ × ℤ :=
-  let qy' := if flipNeg then -qy19 else qy19
-  let c2 := cos2_19 j
-  let s2 := sin2_19 j
-  let bx := c2 * qx19 - s2 * qy'
-  let by_ := s2 * qx19 + c2 * qy'
-  let T : ℤ := 32768
-  let D : ℤ := T * T + tick * tick
-  let Ct : ℤ := T * T - tick * tick
-  let St : ℤ := 2 * T * tick
-  let denom : ℤ := 2 * subGrid * scale19 * D
-  (floorDiv (Ct * bx - St * by_) denom, floorDiv (St * bx + Ct * by_) denom)
 
 lemma rotBaseModeVec_approx {q : Plane} (hq : ‖q‖ = 1) {qx19 qy19 : ℤ}
     (hqx : |(scale19 : ℝ) * q 0 - (qx19 : ℝ)| ≤ 12)
@@ -551,76 +496,12 @@ lemma rotBaseModeVec_approx {q : Plane} (hq : ‖q‖ = 1) {qx19 qy19 : ℤ}
 
 /-! ## Hexagon Support-Offset Rows and Mismatch Bounds -/
 
-/-- Six support-function witnesses at `rotTurnDir (-τ) (hexNorm m)` for `m = 0..5`. -/
-structure HexWits where
-  w0 : SupportWitness
-  w1 : SupportWitness
-  w2 : SupportWitness
-  w3 : SupportWitness
-  w4 : SupportWitness
-  w5 : SupportWitness
-  deriving DecidableEq, Repr
 
-/-- Six `(lo, hi)` integer interval enclosures of `gridS * fHex K τ m` for `m = 0..5`. -/
-structure HexRow where
-  r0 : ℤ × ℤ
-  r1 : ℤ × ℤ
-  r2 : ℤ × ℤ
-  r3 : ℤ × ℤ
-  r4 : ℤ × ℤ
-  r5 : ℤ × ℤ
-  deriving DecidableEq, Repr
 
-def HexWits.get (hw : HexWits) (m : Fin 6) : SupportWitness :=
-  match m.val with
-  | 0 => hw.w0
-  | 1 => hw.w1
-  | 2 => hw.w2
-  | 3 => hw.w3
-  | 4 => hw.w4
-  | _ => hw.w5
 
-def HexRow.get (hr : HexRow) (m : Fin 6) : ℤ × ℤ :=
-  match m.val with
-  | 0 => hr.r0
-  | 1 => hr.r1
-  | 2 => hr.r2
-  | 3 => hr.r3
-  | 4 => hr.r4
-  | _ => hr.r5
 
-/-- Half of `gridS = 10^10`, i.e., `gridS * (1 / 2) = 5 * 10^9`. -/
-def halfGridS : ℤ := 5000000000
 
-/-- Evaluate all six hexagon support-offset intervals at rotation `tick`. -/
-def evalHexRow (segs : Fin 8 → SegSpec) (b : Box5)
-    (basePlanes activePlanes : Array (ℤ × ℤ × ℤ))
-    (tick : ℤ) (hw : HexWits) : Option HexRow :=
-  let v0 := rotBaseModeVec scale19 0 tick 0 false
-  let v1 := rotBaseModeVec scale19 0 tick 1 false
-  let v2 := rotBaseModeVec scale19 0 tick 2 false
-  let v3 := rotBaseModeVec scale19 0 tick 3 false
-  let v4 := rotBaseModeVec scale19 0 tick 4 false
-  let v5 := rotBaseModeVec scale19 0 tick 5 false
-  match evalSupportUpper segs b basePlanes activePlanes v0.1 v0.2 hw.w0,
-        evalSupportUpper segs b basePlanes activePlanes v1.1 v1.2 hw.w1,
-        evalSupportUpper segs b basePlanes activePlanes v2.1 v2.2 hw.w2,
-        evalSupportUpper segs b basePlanes activePlanes v3.1 v3.2 hw.w3,
-        evalSupportUpper segs b basePlanes activePlanes v4.1 v4.2 hw.w4,
-        evalSupportUpper segs b basePlanes activePlanes v5.1 v5.2 hw.w5 with
-  | some u0, some u1, some u2, some u3, some u4, some u5 =>
-    some {
-      r0 := (halfGridS - u3, u0 - halfGridS)
-      r1 := (halfGridS - u4, u1 - halfGridS)
-      r2 := (halfGridS - u5, u2 - halfGridS)
-      r3 := (halfGridS - u0, u3 - halfGridS)
-      r4 := (halfGridS - u1, u4 - halfGridS)
-      r5 := (halfGridS - u2, u5 - halfGridS)
-    }
-  | _, _, _, _, _, _ => none
 
-def mismLo (hr : HexRow) : ℤ := hr.r0.1 + hr.r2.1 + hr.r4.1
-def mismHi (hr : HexRow) : ℤ := hr.r0.2 + hr.r2.2 + hr.r4.2
 
 lemma evalHexRow_sound
     {segs : Fin 8 → SegSpec} {K : Set Plane} (hK : IsConstantWidthOne K)
@@ -724,18 +605,6 @@ lemma evalHexRow_sound
 
 /-! ## Pre-Certified Side Query Specifications and Leaf Placement Certificates -/
 
-/-- Pre-certified integer query parameters for a single `(side, choice)` pair. -/
-structure QuerySpec where
-  qx19 : ℤ
-  qy19 : ℤ
-  c0Lo : ℤ
-  c0Hi : ℤ
-  c1Lo : ℤ
-  c1Hi : ℤ
-  c2Lo : ℤ
-  c2Hi : ℤ
-  offLo : ℤ
-  deriving DecidableEq, Repr
 
 /-- Semantic soundness of `qs : QuerySpec` with respect to a target rational half-plane `h`. -/
 def ValidQuerySpec (h : RatHalfPlane) (qs : QuerySpec) : Prop :=
@@ -755,53 +624,15 @@ def ValidQuerySpec (h : RatHalfPlane) (qs : QuerySpec) : Prop :=
       supportFun K' q ≤ β →
       ∀ p ∈ K', evalHalfPlane h p ≤ (h.rhs : ℝ))
 
-/-- Four `QuerySpec` choices (`choice = 0..3`) for a single target half-plane `h`. -/
-structure SideChoices where
-  ch0 : QuerySpec
-  ch1 : QuerySpec
-  ch2 : QuerySpec
-  ch3 : QuerySpec
-  deriving DecidableEq, Repr
 
-def SideChoices.get (sc : SideChoices) (c : Fin 4) : QuerySpec :=
-  match c.val with
-  | 0 => sc.ch0
-  | 1 => sc.ch1
-  | 2 => sc.ch2
-  | _ => sc.ch3
 
 def ValidSideChoices (h : RatHalfPlane) (sc : SideChoices) : Prop :=
   ∀ c : Fin 4, ValidQuerySpec h (sc.get c)
 
-/-- Witness data for one target side on a placed rotation-bracket cell `[x, y]`. -/
-structure SideCodeCert where
-  choice : Fin 4
-  shiftId : Fin 4
-  witX : SupportWitness
-  witY : SupportWitness
-  deriving DecidableEq, Repr
 
-/-- Certifies a single sub-cell `[x, y]` of a rotation bracket `[a, b]`. -/
-inductive CellKind where
-  | noRoot
-  | placed (mode : Fin 12) (sideCerts : List SideCodeCert)
-  deriving DecidableEq, Repr
 
-/-- Sub-cell `[prevTick, tickRight]` together with hexagon support witnesses at `tickRight`. -/
-structure BracketCell where
-  tickRight : ℤ
-  rightHexWits : HexWits
-  kind : CellKind
-  deriving DecidableEq, Repr
 
-/-- Leaf placement certificate: either a fixed dihedral mode at `tick = 0`, or a multi-cell
-Intermediate-Value-Theorem rotation bracket `[tickStart, ...]`. -/
-inductive PlacementCert where
-  | fixed (mode : Fin 12) (sideWits : List SupportWitness)
-  | bracket (tickStart : ℤ) (startPos : Bool) (startHexWits : HexWits) (cells : List BracketCell)
-  deriving DecidableEq, Repr
 
-def max4Int (a b c d : ℤ) : ℤ := max (max a b) (max c d)
 
 lemma mul_le_max4Int {cLo cHi fLo fHi x y : ℝ}
     (hx1 : cLo ≤ x) (hx2 : x ≤ cHi) (hy1 : fLo ≤ y) (hy2 : y ≤ fHi) :
@@ -820,118 +651,11 @@ lemma mul_le_max4Int {cLo cHi fLo fHi x y : ℝ}
     · exact le_trans (mul_le_mul_of_nonpos_left hy1 hc.le) (le_max_left _ _)
   exact le_trans hxy (max_le_max hcL hcH)
 
-def selectShift (qs : QuerySpec) (shiftId : Fin 4) : ℤ :=
-  match shiftId.val with
-  | 0 => 0
-  | 1 => -qs.c0Lo
-  | 2 => -qs.c1Lo
-  | _ => -qs.c2Lo
 
-def evalShiftedExcess (qs : QuerySpec) (shift : ℤ)
-    (f0 f1 f2 : ℤ × ℤ) (uVal : ℤ) : ℤ :=
-  let t0 := ceilDiv (max4Int ((qs.c0Lo + shift) * f0.1) ((qs.c0Lo + shift) * f0.2)
-                             ((qs.c0Hi + shift) * f0.1) ((qs.c0Hi + shift) * f0.2)) gridS
-  let t1 := ceilDiv (max4Int ((qs.c1Lo + shift) * f1.1) ((qs.c1Lo + shift) * f1.2)
-                             ((qs.c1Hi + shift) * f1.1) ((qs.c1Hi + shift) * f1.2)) gridS
-  let t2 := ceilDiv (max4Int ((qs.c2Lo + shift) * f2.1) ((qs.c2Lo + shift) * f2.2)
-                             ((qs.c2Hi + shift) * f2.1) ((qs.c2Hi + shift) * f2.2)) gridS
-  uVal - qs.offLo + t0 + t1 + t2
 
-def verifyFixedSides (segs : Fin 8 → SegSpec) (b : Box5)
-    (basePlanes activePlanes : Array (ℤ × ℤ × ℤ))
-    (j : Fin 6) (flipNeg : Bool) :
-    List SideChoices → List SupportWitness → Bool
-  | [], [] => true
-  | sc :: scs, wit :: wits =>
-    let qs := sc.ch0
-    let v := rotBaseModeVec qs.qx19 qs.qy19 0 j flipNeg
-    match evalSupportUpper segs b basePlanes activePlanes v.1 v.2 wit with
-    | none => false
-    | some uVal => (uVal ≤ qs.offLo) && verifyFixedSides segs b basePlanes activePlanes j flipNeg scs wits
-  | _, _ => false
 
-def verifyCellSides (segs : Fin 8 → SegSpec) (b : Box5)
-    (basePlanes activePlanes : Array (ℤ × ℤ × ℤ))
-    (x y tol : ℤ) (j : Fin 6) (flipNeg : Bool)
-    (fx0 fx1 fx2 fy0 fy1 fy2 : ℤ × ℤ) :
-    List SideChoices → List SideCodeCert → Bool
-  | [], [] => true
-  | sc :: scs, scc :: sccs =>
-    let qs := sc.get scc.choice
-    let shift := selectShift qs scc.shiftId
-    if (shift < -7000000000) || (shift > 7000000000) then false
-    else
-      let vx := rotBaseModeVec qs.qx19 qs.qy19 x j flipNeg
-      let vy := rotBaseModeVec qs.qx19 qs.qy19 y j flipNeg
-      match evalSupportUpper segs b basePlanes activePlanes vx.1 vx.2 scc.witX,
-            evalSupportUpper segs b basePlanes activePlanes vy.1 vy.2 scc.witY with
-      | some ux, some uy =>
-        let ex := evalShiftedExcess qs shift fx0 fx1 fx2 ux
-        let ey := evalShiftedExcess qs shift fy0 fy1 fy2 uy
-        (ex < -2 * tol) && (ey < -2 * tol) &&
-        verifyCellSides segs b basePlanes activePlanes x y tol j flipNeg fx0 fx1 fx2 fy0 fy1 fy2 scs sccs
-      | _, _ => false
-  | _, _ => false
 
-def verifyBracketCells (segs : Fin 8 → SegSpec) (sideTable : List SideChoices) (b : Box5)
-    (basePlanes activePlanes : Array (ℤ × ℤ × ℤ))
-    (startPos : Bool) (x : ℤ) (hrX : HexRow) :
-    List BracketCell → Bool
-  | [] => false
-  | [cell] =>
-    let y := cell.tickRight
-    if (y ≤ x) || (y - x > 512) then false
-    else
-      match evalHexRow segs b basePlanes activePlanes y cell.rightHexWits with
-      | none => false
-      | some hrY =>
-        let endSignOk : Bool := if startPos then decide (mismHi hrY < 0) else decide (mismLo hrY > 0)
-        if !endSignOk then false
-        else
-          let tol := ceilDiv (gridS * (y - x) * (y - x)) (32768 * 32768)
-          match cell.kind with
-          | .noRoot => (min (mismLo hrX) (mismLo hrY) > tol) || (max (mismHi hrX) (mismHi hrY) < -tol)
-          | .placed mode sccs =>
-            let (j, flipNeg) := modeSpec mode
-            let j2 := if flipNeg then j - 2 else j + 2
-            let j4 := if flipNeg then j - 4 else j + 4
-            verifyCellSides segs b basePlanes activePlanes x y tol j flipNeg
-              (hrX.get j) (hrX.get j2) (hrX.get j4)
-              (hrY.get j) (hrY.get j2) (hrY.get j4) sideTable sccs
-  | cell :: next :: rest =>
-    let y := cell.tickRight
-    if (y ≤ x) || (y - x > 512) then false
-    else
-      match evalHexRow segs b basePlanes activePlanes y cell.rightHexWits with
-      | none => false
-      | some hrY =>
-        let tol := ceilDiv (gridS * (y - x) * (y - x)) (32768 * 32768)
-        let cellOk :=
-          match cell.kind with
-          | .noRoot => (min (mismLo hrX) (mismLo hrY) > tol) || (max (mismHi hrX) (mismHi hrY) < -tol)
-          | .placed mode sccs =>
-            let (j, flipNeg) := modeSpec mode
-            let j2 := if flipNeg then j - 2 else j + 2
-            let j4 := if flipNeg then j - 4 else j + 4
-            verifyCellSides segs b basePlanes activePlanes x y tol j flipNeg
-              (hrX.get j) (hrX.get j2) (hrX.get j4)
-              (hrY.get j) (hrY.get j2) (hrY.get j4) sideTable sccs
-        cellOk && verifyBracketCells segs sideTable b basePlanes activePlanes startPos y hrY (next :: rest)
 
-/-- Master leaf placement verifier for `CertNode PlacementCert`. -/
-def verifyPlacementLeaf (segs : Fin 8 → SegSpec) (sideTable : List SideChoices)
-    (basePlanes : Array (ℤ × ℤ × ℤ))
-    (b : Box5) (activePlanes : Array (ℤ × ℤ × ℤ)) (cert : PlacementCert) : Bool :=
-  match cert with
-  | .fixed mode sideWits =>
-    let (j, flipNeg) := modeSpec mode
-    verifyFixedSides segs b basePlanes activePlanes j flipNeg sideTable sideWits
-  | .bracket tickStart startPos startHexWits cells =>
-    match evalHexRow segs b basePlanes activePlanes tickStart startHexWits with
-    | none => false
-    | some hrStart =>
-      let startSignOk : Bool := if startPos then decide (mismLo hrStart > 0) else decide (mismHi hrStart < 0)
-      startSignOk && verifyBracketCells segs sideTable b basePlanes activePlanes startPos tickStart hrStart cells
 
 /-! ## Soundness of `verifyPlacementLeaf` -/
 

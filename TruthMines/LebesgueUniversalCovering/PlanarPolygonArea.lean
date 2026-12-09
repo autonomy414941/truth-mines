@@ -16,12 +16,6 @@ namespace TruthMines.LebesgueUniversalCovering
 
 open MeasureTheory Set Finset
 
-/-- A closed planar half-plane `nx * x + ny * y ≤ rhs` with rational coefficients. -/
-structure RatHalfPlane where
-  nx : ℚ
-  ny : ℚ
-  rhs : ℚ
-  deriving DecidableEq, Repr
 
 /-- Evaluate the linear functional of `h` at `p : Plane`. -/
 noncomputable def evalHalfPlane (h : RatHalfPlane) (p : Plane) : ℝ :=
@@ -65,9 +59,6 @@ theorem isClosed_polyOfHalfPlanes (hs : List RatHalfPlane) :
 def det2 (u v : ℝ × ℝ) : ℝ :=
   u.1 * v.2 - u.2 * v.1
 
-/-- Rational two-dimensional determinant on `ℚ × ℚ`. -/
-def ratDet2 (u v : ℚ × ℚ) : ℚ :=
-  u.1 * v.2 - u.2 * v.1
 
 lemma cast_ratDet2 (u v : ℚ × ℚ) :
     ((ratDet2 u v : ℚ) : ℝ) = det2 ((u.1 : ℝ), (u.2 : ℝ)) ((v.1 : ℝ), (v.2 : ℝ)) := by
@@ -198,49 +189,7 @@ private lemma exists_cyclic_step_nonpos {n : ℕ} (hn : 0 < n) (s : ℕ → ℝ)
     rwa [hmod]
   · exact hex
 
-/-- Certificate witnessing that a rational half-plane polygon `polyOfHalfPlanes hs` is enclosed
-by a counterclockwise star-fan of rational vertices around the origin with total area `< bound`. -/
-structure StarPolygonCert where
-  verts : Array (ℚ × ℚ)
-  edgePlaneIdx : Array Nat
-  ia : Nat
-  ib : Nat
-  ic : Nat
-  wa : ℚ
-  wb : ℚ
-  wc : ℚ
-  deriving Repr
 
-/-- Decidable rational verifier for `StarPolygonCert`. -/
-def verifyStarPolygon (hs : Array RatHalfPlane) (cert : StarPolygonCert) (areaBound : ℚ) : Bool :=
-  let n := cert.verts.size
-  (3 ≤ n) &&
-  (cert.edgePlaneIdx.size == n) &&
-  (cert.ia < n) && (cert.ib < n) && (cert.ic < n) &&
-  (0 < cert.wa) && (0 < cert.wb) && (0 < cert.wc) &&
-  (let va := cert.verts[cert.ia]?.getD (0, 0)
-   let vb := cert.verts[cert.ib]?.getD (0, 0)
-   let vc := cert.verts[cert.ic]?.getD (0, 0)
-   (cert.wa * va.1 + cert.wb * vb.1 + cert.wc * vc.1 == 0) &&
-   (cert.wa * va.2 + cert.wb * vb.2 + cert.wc * vc.2 == 0)) &&
-  (List.range n).all (fun i =>
-    let j := (i + 1) % n
-    let vi := cert.verts[i]?.getD (0, 0)
-    let vj := cert.verts[j]?.getD (0, 0)
-    let k := cert.edgePlaneIdx[i]?.getD hs.size
-    match hs[k]? with
-    | none => false
-    | some h =>
-      (0 < ratDet2 vi vj) &&
-      (0 < h.rhs) &&
-      (h.nx * vi.1 + h.ny * vi.2 == h.rhs) &&
-      (h.nx * vj.1 + h.ny * vj.2 == h.rhs)) &&
-  (let twoArea := (List.range n).foldl
-      (fun acc i =>
-        let vi := cert.verts[i]?.getD (0, 0)
-        let vj := cert.verts[(i + 1) % n]?.getD (0, 0)
-        acc + ratDet2 vi vj) 0
-   twoArea < 2 * areaBound)
 
 private lemma foldl_add_rat_eq_sum {α : Type*} (l : List α) (f : α → ℚ) (init : ℚ) :
     l.foldl (fun acc x => acc + f x) init = init + (l.map f).sum := by
