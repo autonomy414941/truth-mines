@@ -13,6 +13,7 @@ set_option autoImplicit false
 
 namespace TruthMines.LebesgueUniversalCovering
 
+def qmk (a b : ℤ) : ℚ := Rat.divInt a b
 abbrev rhp (nx ny rhs : ℚ) : RatHalfPlane := ⟨nx, ny, rhs⟩
 abbrev seg5 (v : Fin 5) (x y dx dy : ℤ) : SegSpec := ⟨v, x, y, dx, dy⟩
 abbrev rwD (m k : Fin 8) (ux uy N : ℤ) : RuleWitness := .pairDiam m k ux uy N
@@ -148,5 +149,57 @@ lemma pairJob_intro {α : Type}
   unfold verifyOnePairJob
   rw [hSeg, hTree]
   rfl
+
+def fixedHexSeg (m : Fin 8) : SegSpec :=
+  match m.val with
+  | 1 => seg5 1 (-1) (-5773502692) 5000000000 2886751346
+  | 2 => seg5 2 (-5000000001) (-2886751346) 1 5773502691
+  | 4 => seg5 4 (-5000000001) (-2886751346) 5000000000 (-2886751346)
+  | 5 => seg5 2 4999999999 (-2886751346) 1 5773502691
+  | 6 => seg5 4 (-1) 5773502691 5000000000 (-2886751346)
+  | _ => seg5 1 (-5000000001) 2886751345 5000000000 2886751346
+
+def mkPairSegs (sQi sYm : SegSpec) : Fin 8 → SegSpec := fun m =>
+  match m.val with
+  | 0 => sQi
+  | 3 => sYm
+  | _ => fixedHexSeg m
+
+def checkQiSeg (qi : (ℚ × ℚ) × (ℚ × ℚ)) (sQi : SegSpec) : Bool :=
+  verifyOneSegSpec (0, 0) (0, 0) qi.1 qi.2 0 sQi
+
+def checkYmSeg (ym : (ℚ × ℚ) × (ℚ × ℚ)) (sYm : SegSpec) : Bool :=
+  verifyOneSegSpec ym.1 ym.2 (0, 0) (0, 0) 3 sYm
+
+private lemma fixedHexSegs_valid :
+    (verifyOneSegSpec (0, 0) (0, 0) (0, 0) (0, 0) 1 (fixedHexSeg 1) &&
+     verifyOneSegSpec (0, 0) (0, 0) (0, 0) (0, 0) 2 (fixedHexSeg 2) &&
+     verifyOneSegSpec (0, 0) (0, 0) (0, 0) (0, 0) 4 (fixedHexSeg 4) &&
+     verifyOneSegSpec (0, 0) (0, 0) (0, 0) (0, 0) 5 (fixedHexSeg 5) &&
+     verifyOneSegSpec (0, 0) (0, 0) (0, 0) (0, 0) 6 (fixedHexSeg 6) &&
+     verifyOneSegSpec (0, 0) (0, 0) (0, 0) (0, 0) 7 (fixedHexSeg 7)) = true := by
+  decide +kernel
+
+lemma mkPairSegs_valid {ym qi : (ℚ × ℚ) × (ℚ × ℚ)} {sQi sYm : SegSpec}
+    (hQi : checkQiSeg qi sQi = true) (hYm : checkYmSeg ym sYm = true) :
+    verifySegSpecs ym.1 ym.2 qi.1 qi.2 (mkPairSegs sQi sYm) = true := by
+  have hFix := fixedHexSegs_valid
+  simp only [Bool.and_eq_true] at hFix
+  rcases hFix with ⟨⟨⟨⟨⟨h1, h2⟩, h4⟩, h5⟩, h6⟩, h7⟩
+  have hfin : (List.finRange 8 : List (Fin 8)) = [0, 1, 2, 3, 4, 5, 6, 7] := by decide
+  unfold verifySegSpecs
+  rw [hfin]
+  simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨hQi, h1, h2, hYm, h4, h5, h6, h7⟩
+
+lemma isoStageCover_drop_middle {base mid last : List RatHalfPlane} {K : Set Plane}
+    (h : IsoStageCover ((base ++ mid) ++ last) K) :
+    IsoStageCover (base ++ last) K := by
+  rcases h with ⟨M, hCW, hhex, hsub⟩
+  refine ⟨M, hCW, hhex, fun p hp x hx => hsub hp x ?_⟩
+  simp only [List.mem_append] at hx ⊢
+  rcases hx with hb | hl
+  · exact Or.inl (Or.inl hb)
+  · exact Or.inr hl
 
 end TruthMines.LebesgueUniversalCovering
