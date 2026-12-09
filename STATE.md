@@ -35,3 +35,11 @@ Saved quantized ($2^{-24}$ `int32_t`) SOS factor certificates and dyadic bisecti
 ## Next Steps
 1. Check `PID 1341064` (`N = 6`) completion (`tree_N6.txt`, `sos_N6.bin`), then launch `subdiv_turbo 7 7` in background.
 2. While `N = 7` runs, inspect `tools/check_submission.py` & `TruthMines/HypercubeC6Turan/` / `AlpernRendezvous/` shard patterns to see if compiled `decide +kernel` shards in Lean 4 can verify the integer certificates directly inside the Lean 4 kernel (yielding an unconditional 3-axiom Lean theorem settling `#frontier`!), and implement the analytic modules in `TruthMines/KrzyzEighthExact/`.
+
+
+## Checkpoint: SimpleRootEntropy.lean Complete & N=6 Certified
+- **`TruthMines/KrzyzEighthExact/SimpleRootEntropy.lean`** (2,845 lines, 42 theorems, 0 warnings, standard 3 axioms `[propext, Classical.choice, Quot.sound]`, verified via `check-lean-claim --compiled`):
+  - Complete formal proof of `simple_root_entropy_eight_le_two_div_e`, `jensen_part_ge`, `remainder_part_eight_ge`, `qFun_ne_zero_closedBall`, `norm_rFun_le_norm_closedBall`, `trunc_l2_mul_contraction`, `sNorm8_mul_contraction`, `taylorCoeff_bFun_sq_general`, and `bFun_norm_sq_integral_eq_taylorCoeff`.
+- **SOS Certificates (`/tmp/krzyz_n8/`)**:
+  - `N = 3, 4, 5, 6` complete (`N = 6`: `39,572` splits, `147,496` SOS certificates, `max_ub = 0.73499999 < 0.735`).
+  - `N = 7` streaming solver (`PID 1491493`, `/tmp/krzyz_n8/subdiv_n7 7 7`) actively running and streaming to `/tmp/krzyz_n8/sos_N7.bin`.
