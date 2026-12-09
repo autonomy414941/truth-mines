@@ -43,3 +43,10 @@ Saved quantized ($2^{-24}$ `int32_t`) SOS factor certificates and dyadic bisecti
 - **SOS Certificates (`/tmp/krzyz_n8/`)**:
   - `N = 3, 4, 5, 6` complete (`N = 6`: `39,572` splits, `147,496` SOS certificates, `max_ub = 0.73499999 < 0.735`).
   - `N = 7` streaming solver (`PID 1491493`, `/tmp/krzyz_n8/subdiv_n7 7 7`) actively running and streaming to `/tmp/krzyz_n8/sos_N7.bin`.
+
+
+## Checkpoint: ExtremizerExistence.lean Complete & Verified
+- **`TruthMines/KrzyzEighthExact/ExtremizerExistence.lean`** (1,505 lines, 20 theorems, 0 warnings, standard 3 axioms `[propext, Classical.choice, Quot.sound]`, verified via `check-lean-claim --compiled`):
+  - Elementary rational bounds `163 / 60 ≤ e ≤ 45360 / 16687`, `7357 / 10000 < 2 / e`, and `√(bL2Sq 0 8 8) < 2 / e`.
+  - Extremal function `extremalEight` attaining `taylorCoeff extremalEight 8 = 2 / e`.
+  - Compactness on `[0, 8]^8 × 𝕋^8`, domination of all bounded nonvanishing holomorphic functions via `exists_holomorphic_neg_log` and `exists_atomic_dominating_coeff`, coalescence into `AtomicConfig` (`1 ≤ N ≤ 8`), and KKT first-variation positivity and complementary slackness (`exists_extremal_atomicConfig_or_proved`).
