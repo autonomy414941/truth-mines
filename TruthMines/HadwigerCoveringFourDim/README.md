@@ -1,54 +1,42 @@
-# Four-Dimensional Hadwiger Covering and Illumination (`HadwigerCoveringFourDim`)
+# Four-Dimensional Hadwiger Covering Architecture (`TruthMines/HadwigerCoveringFourDim`)
 
-Clean-room Lean 4.35.0 formalization of structural theorems, explicit 2-skeleton coverings, sharp
-obstructions, the unconditional bound $H_4 \le 92$, and the complete master reduction of
-$H_4 \le 91$ to Subcase-2b Free-Tip Evasion for Hadwiger's covering and Boltjanski's illumination
-problem in $\mathbb{R}^4$.
+Clean-room Lean 4 formalization of the four-dimensional Hadwiger covering problem (`H_4`),
+establishing an unconditional proof of `H_4 <= 92` together with a purely algebraic polar
+determinant reduction and unconditional solutions of major Case-2 Subcase-2b regimes for `H_4 <= 91`.
 
-## Modules
+## Module Overview (7,854 Lines, 9 Kernel-Verified Modules)
 
-- `IlluminationAndHomothets.lean`: Affine invariance of boundary illumination, ray-exit to
-  `frontier K`, Boltjanski's equivalence (`coveredBySmallerHomothets_of_illuminatedBy`) with a
-  uniform contraction ratio $0 < \lambda < 1$, and width-`1` pairwise illumination incompatibility
-  (`no_common_illuminating_direction_of_width_one`).
-- `SymmetricQuarterBoxCover.lean`: Closed-form 64-fold symmetric ($\mathbb{Z}/4 \rtimes (\mathbb{Z}/2)^4$)
-  88-box quarter-grid cover `symmetricQuarterBox : Fin 88 → QBox` of the 2-skeleton of $[0, 1]^4$
-  and any positive orthotope $\prod_{k=0}^3 [0, r_k]$, with side-sum `1` and 3-axis partial-retreat
-  width lower bound $\ge 1/4$ (`symmetricQuarterBox_threeAxis_width_ge_quarter`).
-- `StrictTwoSkeletonCover.lean`: Explicit 89-box dyadic rational cover
-  `strictTwoSkeletonBox : Fin 89 → QBox` of `InUnitTwoSkeleton` with strict side-sum bound
-  `sideSum ≤ 4095 / 4096 < 1` (`strictTwoSkeletonBox_sideSum_le`,
-  `strictTwoSkeletonBox_covers_unitTwoSkeleton`), kernel-certified via 24 binary guillotine
-  (`FaceKdTree`) decompositions without `native_decide`.
-- `TwoSkeletonAreaObstruction.lean`: Sharp 88-box lower bound (`eighty_eight_boxes_area_lower_bound`)
-  for any side-sum-$\le 1$ axis-parallel box cover of the 2-skeleton of $[0, 1]^4$ whose
-  positive-area boxes visit each cube vertex at most once, together with tightness on
-  `symmetricQuarterBox` (`symmetricQuarterBox_unique_vertex_cover`).
-- `MaxDetIncompatibleTipsWitness.lean`: Genuine 30-vertex rational maximum-determinant witness
-  polytope `K_tips` whose difference body `K_tips - K_tips` contains the closed Euclidean unit ball
-  (`unitBall_subset_K_tips_sub_K_tips`), certifying `|det| ≤ 1` on `(K_tips - K_tips)^o` via
-  $4 \times 4$ Hadamard row orthogonalization (`abs_det_le_one_on_polar_K_tips`) while exhibiting
-  four pairwise illumination-incompatible singleton upper facet contacts
-  (`K_tips_no_shared_illuminating_direction`).
-- `SkeletonFacetFilling.lean`: Explicit chord-box illuminating directions (`chordBoxDir_illuminates_box`),
-  orthotope ray-exit (`ray_exit_orthotope`), non-exceptional facet filling via opposite-ray shooting
-  along subsequential unit-sphere tangent limits (`facet_illuminated_of_twoSkeleton_cover`), and
-  full orthotope illumination from boundary coverage (`orthotope_illuminated_of_boundary_cover`).
-- `MaxDetWidthFrame.lean`: Compactness of `DiffPolar K`, existence of an extreme maximum-determinant
-  width frame via sequential cofactor-slice norm maximization (`exists_extreme_maxDet_frame`),
-  opposite-facet non-exceptionality (`not_both_opposite_facets_exceptional`), and invertible affine
-  normalization into $[0, 1]^4$ with four unit chords and four non-exceptional lower facets
-  (`exists_normalized_maxDet_body`).
-- `PartialRetreatAndReductions.lean`:
-  - Exact polar duality characterization of shared tip illumination
-    (`shared_tip_direction_iff_polar_lt_one`, `shared_tip_direction_of_manhattan_lt_one`).
-  - Selective partial-retreat decomposition (`exists_partial_retreat_decomposition`), ensuring
-    retreated facets intersect `interior K ∩ Q_r` in at least two distinct points while preserving
-    compact contact inclusion on all unretreated facets.
-  - Clean-room unconditional 4D Hadwiger covering bound $H_4 \le 92$
-    (`coveredBySmallerHomothets_ninety_two`).
-  - Unconditional Case-1 bound ($\le 3$ exceptional facets $\implies 91$ smaller homothets,
-    `coveredBySmallerHomothets_ninety_one_of_le_three_exceptional`), Case-2 Subcase-2a shared-tip
-    bound (`coveredBySmallerHomothets_ninety_one_of_shared_tip`), Case-2 free-tip bound
-    (`coveredBySmallerHomothets_ninety_one_of_free_tip`), and the complete master reduction theorem
-    (`coveredBySmallerHomothets_ninety_one_master_reduction`).
+1. `IlluminationAndHomothets.lean` — Boltyanski-Hadwiger equivalence between covering by smaller
+   positive homothets and boundary illumination, affine invariance, and width-1 shared-illumination
+   obstructions.
+2. `SymmetricQuarterBoxCover.lean` — Closed-form 64-fold symmetric 88-box cover of the 2-skeleton of
+   `[0, 1]^4` with exact side-sum `1` and 3-axis width-sum `>= 1/4`.
+3. `StrictTwoSkeletonCover.lean` — Explicit 89-box dyadic cover of the 2-skeleton of `[0, 1]^4` on
+   the `2^{-14}` grid with strict side-sum `<= 4095 / 4096 < 1`, certified by 24 `FaceKdTree`
+   guillotine trees.
+4. `TwoSkeletonAreaObstruction.lean` — Area lower bounds obstructing naive sub-88 axis-parallel box
+   covers of the 2-skeleton.
+5. `MaxDetIncompatibleTipsWitness.lean` — Explicit polytopal witnesses realizing pairwise
+   incompatible upper contacts in a maximum-determinant width frame.
+6. `SkeletonFacetFilling.lean` — Convexity and opposite-ray `S^3` tangent-limit promotion of
+   2-skeleton illumination to full orthotope illumination whenever each facet contains at least two
+   interior points.
+7. `MaxDetWidthFrame.lean` — Compactness of `DiffPolar K` and existence of an invertible affine
+   normalization `K subseteq [0, 1]^4` in an extreme maximum-determinant width frame (`|det| <= 1`)
+   with four unit chords `[a_k, a_k + e_k] subseteq K` and non-exceptional lower facets `{x_k = 0}`.
+8. `PartialRetreatAndReductions.lean` — Exact polar duality for shared tip illumination
+   (`shared_tip_direction_iff_polar_lt_one`), selective partial-retreat engine
+   (`exists_partial_retreat_decomposition`), unconditional `H_4 <= 92`
+   (`coveredBySmallerHomothets_ninety_two`), `<= 3`-exceptional-facet `H_4 <= 91`
+   (`coveredBySmallerHomothets_ninety_one_of_le_three_exceptional`), Subcase-2a `H_4 <= 91`,
+   Free-Tip `H_4 <= 91`, and `coveredBySmallerHomothets_ninety_one_master_reduction`.
+9. `SubcaseTwoBAlgebraicObstruction.lean` — Exact chord collapse `a_k = c_k - e_k`, zero-loss
+   open-orthotope interior decomposition of `conv {c_k, c_k - e_k}`, outer-corner contact
+   `H_4 <= 91` (`coveredBySmallerHomothets_ninety_one_of_outer_corner_contact`), elimination of
+   `Illuminates` via width-1 blocking polar outer normals
+   (`exists_blocking_diffPolar_of_not_illuminates` and
+   `coveredBySmallerHomothets_ninety_one_pure_polar_reduction`), unconditional `H_4 <= 91` on the
+   12-dimensional open midpoint hypercube `|c_j(k) - 1/2| < 1 / 16384`
+   (`coveredBySmallerHomothets_ninety_one_near_midpoint`), and complete unconditional `H_4 <= 91`
+   across all symmetric-contact Case-2 bodies (`c_j(k) = t` for all `t in (0, 1)`,
+   `coveredBySmallerHomothets_ninety_one_of_symmetric_contacts`).
