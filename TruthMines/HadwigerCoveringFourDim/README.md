@@ -4,7 +4,7 @@ Clean-room Lean 4 formalization of the four-dimensional Hadwiger covering proble
 establishing an unconditional proof of `H_4 <= 92` together with a purely algebraic polar
 determinant reduction and unconditional solutions of major Case-2 Subcase-2b regimes for `H_4 <= 91`.
 
-## Module Overview (9,885 Lines, 10 Kernel-Verified Modules)
+## Module Overview (12,762 Lines, 11 Kernel-Verified Modules)
 
 1. `IlluminationAndHomothets.lean` — Boltyanski-Hadwiger equivalence between covering by smaller
    positive homothets and boundary illumination, affine invariance, and width-1 shared-illumination
@@ -42,3 +42,23 @@ determinant reduction and unconditional solutions of major Case-2 Subcase-2b reg
    `coveredBySmallerHomothets_ninety_one_of_symmetric_contacts`).
 
 10. `SymmetricGroupAndPinchingObstructions.lean` — Full `S_4` coordinate-permutation invariance (`232` distinct quarter-grid boxes across `16` corners, `96` edges, `24` central diagonal faces, and `96` adjacent half-strip faces), `HasSymmetricGroupPolarCertificate` master reduction (`coveredBySmallerHomothets_ninety_one_symmetricGroup_polar_reduction`), `2 x 2`-minor off-diagonal pinching (`offDiag_mul_abs_le_of_pinching_minors`, `polar_pair_sum_le_one_add_sq_near_midpoint`, `polar_total_offDiag_sum_le_six_near_midpoint`), `Q_K` witness cross-truncation (`polar_witness_cross_truncation`), `S_4`-permuted central diagonal-face illumination (`coveredBySmallerHomothets_ninety_one_of_permuted_central_diagFace`), and unconditional `H_4 <= 91` on the widened 12D open midpoint hypercube `|c_j(k) - 1/2| < 1 / 256` (`coveredBySmallerHomothets_ninety_one_near_midpoint_wide`, `64x` wider per coordinate).
+
+11. `ThreeVsOneConeObstruction.lean` — Pair-sum-`>= 1` and skew-symmetric (`c p q + c q p = 1`)
+    widened 12D midpoint hypercube `|c p q - 1 / 2| <= 1 / 48`
+    (`not_hasSubcaseTwoBPolarCertificate_pair_sum_ge_one_near_midpoint`,
+    `coveredBySmallerHomothets_ninety_one_pair_sum_ge_one_near_midpoint`,
+    `coveredBySmallerHomothets_ninety_one_skew_symmetric_near_midpoint`), global `S_4`-permuted
+    orthotope branch closures on the asymmetric `3`-vs-`1` cone across
+    `(0, 1 / 256) union (1 / 8, 1 / 6) union (1 / 6, 1 / 4) union (1 / 4, 1 / 2)` for all
+    `0 <= alpha <= 1` and across all `0 < eps < 1 / 6` whenever `alpha * (3 - 12 * eps) < 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_global_branches`), exact inner-ring deficit
+    `(1 - w i) + (1 + w j) = (4 * eps) / (1 + 2 * eps)` and zero-round off-diagonal sum pinching
+    `|w p + w q| <= 1 + (4 * eps) / (1 + 2 * eps)` (`threeVsOne_inner_ring_deficit_eq`,
+    `threeVsOne_hub_offDiag_sum_abs_le`), general `corner_3` + hub `6`-pair active-positive cofactor
+    inequality and high-`alpha` closure `0 <= eps <= 1 / 80, 7 / 8 <= alpha <= 1`
+    (`threeVsOne_corner_three_active_positive_sum_le`,
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_high_alpha_small_eps`), and the
+    `S_3`-symmetric tip-`3` `diagFace` triplet average determinant inequality and exact
+    factorization (`threeVsOne_hub_diagFace_avg_det_le_one`,
+    `threeVsOne_symmetric_hub_avg_det_eq`, `threeVsOne_hub_diagFace_active_avg_sum_le`,
+    `threeVsOne_extract_diagFace_triplet_blockers`).
