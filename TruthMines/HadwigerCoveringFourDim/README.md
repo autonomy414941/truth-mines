@@ -4,7 +4,7 @@ Clean-room Lean 4 formalization of the four-dimensional Hadwiger covering proble
 establishing an unconditional proof of `H_4 <= 92` together with a purely algebraic polar
 determinant reduction and unconditional solutions of major Case-2 Subcase-2b regimes for `H_4 <= 91`.
 
-## Module Overview (12,762 Lines, 11 Kernel-Verified Modules)
+## Module Overview (14,483 Lines, 12 Kernel-Verified Modules)
 
 1. `IlluminationAndHomothets.lean` — Boltyanski-Hadwiger equivalence between covering by smaller
    positive homothets and boundary illumination, affine invariance, and width-1 shared-illumination
@@ -62,3 +62,25 @@ determinant reduction and unconditional solutions of major Case-2 Subcase-2b reg
     factorization (`threeVsOne_hub_diagFace_avg_det_le_one`,
     `threeVsOne_symmetric_hub_avg_det_eq`, `threeVsOne_hub_diagFace_active_avg_sum_le`,
     `threeVsOne_extract_diagFace_triplet_blockers`).
+
+12. `ThreeVsOneCriticalAndGlobalPartition.lean` — Sharp quadratic `adjFace` orthotope curve
+    `1 < 6 * eps + 4 * alpha * eps * (1 - 2 * eps)` for `0 < eps < 1 / 6` and complete gluing of
+    `diagFace union sharp adjFace` across `1 / 8 < eps < 1 / 6, 0 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_sharp_adjFace_branch`,
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_eighth_to_sixth`), complete unconditional
+    `H_4 <= 91` across all three critical hyperplanes `eps = 1 / 4`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_quarter_critical`), `eps = 1 / 6` via
+    five-box Farkas-rigid ray uniqueness (`9 / 8 > 1`) plus `alpha = 1` corner illumination
+    (`not_hasSymmetricGroupPolarCertificate_of_threeVsOne_sixth_sub_one`,
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_sixth_critical`), and `eps = 1 / 8`
+    including the double-critical apex `(1 / 8, 2 / 3)` refuted without `S_4` permutations by
+    non-symmetric `3 x 3` + `4 x 4` multilinear determinant coupling (`1024 / 875 > 1` and
+    `58 / 2625 > 0`, `not_hasSubcaseTwoBPolarCertificate_of_threeVsOne_eighth_apex`,
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_eighth_critical`), complete unification of
+    `[1 / 8, 1 / 2) x [0, 1]` and all regimes outside the compact sub-eighth polar triangle
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_ge_eighth`,
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_outside_window`), and general
+    `12`-dimensional parallel-slab trapping, near-midpoint outer-tilted row dichotomy, and four
+    `S_4`-hub-indexed `12`-dimensional open asymmetric corner hypercubes
+    (`polar_pair_parallel_slab_bounds`, `polar_exists_outer_tilted_row_near_midpoint`,
+    `coveredBySmallerHomothets_ninety_one_of_general_corner_cone`).
