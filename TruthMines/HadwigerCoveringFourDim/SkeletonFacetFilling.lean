@@ -1,8 +1,6 @@
-module
-
-public import Mathlib.Topology.Sequences
-public import TruthMines.HadwigerCoveringFourDim.IlluminationAndHomothets
-public import TruthMines.HadwigerCoveringFourDim.SymmetricQuarterBoxCover
+import Mathlib.Topology.Sequences
+import TruthMines.HadwigerCoveringFourDim.IlluminationAndHomothets
+import TruthMines.HadwigerCoveringFourDim.SymmetricQuarterBoxCover
 
 /-!
 # Chord-Box Shadows and 2-Skeleton-to-Frontier Illumination Filling
@@ -25,8 +23,6 @@ chords `[a_k, a_k + e_k] ⊆ K` (`k : Fin 4`):
    point of `∂Q_r` is illuminated and `K ∩ Q_r` touches `{z_0 = 0}`, every point of `Q_r` is
    illuminated.
 -/
-
-@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,12 +1,10 @@
-module
-
-public import Mathlib.Analysis.Convex.Topology
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
-public import Mathlib.Topology.Compactness.Compact
-public import Mathlib.LinearAlgebra.AffineSpace.AffineEquiv
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Convex.Topology
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Topology.Compactness.Compact
+import Mathlib.LinearAlgebra.AffineSpace.AffineEquiv
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
 
 /-!
 # Boltjanski Illumination and Covering by Smaller Positive Homothets
@@ -21,8 +19,6 @@ For any compact convex body `K ⊆ ℝ^d` with nonempty interior:
 4. Two boundary points `x, y ∈ K` cannot share a common illuminating direction whenever
    `x - y` is separated from `interior K - interior K` by a width-`1` linear functional.
 -/
-
-@[expose] public section
 
 set_option autoImplicit false
 

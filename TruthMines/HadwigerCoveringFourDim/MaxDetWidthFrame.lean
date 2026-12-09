@@ -1,9 +1,7 @@
-module
-
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.Topology.MetricSpace.ProperSpace
-public import TruthMines.HadwigerCoveringFourDim.SkeletonFacetFilling
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Topology.MetricSpace.ProperSpace
+import TruthMines.HadwigerCoveringFourDim.SkeletonFacetFilling
 
 /-!
 # Extreme Maximum-Determinant Width Frames in Four Dimensions
@@ -30,8 +28,6 @@ For any compact convex body `K₀ ⊆ ℝ^4` with nonempty interior:
      (`not_both_opposite_facets_exceptional`), and after reflecting coordinates where needed,
      all four lower facets `{x_k = 0}` are non-exceptional!
 -/
-
-@[expose] public section
 
 set_option autoImplicit false
 

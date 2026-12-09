@@ -1,10 +1,8 @@
-module
-
-public import TruthMines.HadwigerCoveringFourDim.IlluminationAndHomothets
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.NormNum
+import TruthMines.HadwigerCoveringFourDim.IlluminationAndHomothets
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
 
 /-!
 # True Maximum-Determinant Width-Frame Witness with Four Pairwise Incompatible Sharp Tips
@@ -27,8 +25,6 @@ and proves:
 4. For all `6` pairs `i ≠ j ∈ Fin 4`, no direction `u ∈ ℝ^4` simultaneously illuminates `c_i`
    and `c_j`.
 -/
-
-@[expose] public section
 
 set_option autoImplicit false
 

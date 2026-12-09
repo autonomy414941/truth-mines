@@ -1,11 +1,9 @@
-module
-
-public import TruthMines.HadwigerCoveringFourDim.SymmetricQuarterBoxCover
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.FinCases
+import TruthMines.HadwigerCoveringFourDim.SymmetricQuarterBoxCover
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FinCases
 
 /-!
 # Sharp 88-Box Area Lower Bound for 2-Skeleton Axis-Box Covers of `[0, 1]^4`
@@ -16,8 +14,6 @@ Any finite family of `N` axis-parallel closed boxes `B_m ⊆ [0, 1]^4` with side
 proves that `88` is the exact minimum number of side-sum-`≤ 1` axis-parallel boxes needed to
 cover the 2-skeleton of the 4-cube.
 -/
-
-@[expose] public section
 
 set_option autoImplicit false
 

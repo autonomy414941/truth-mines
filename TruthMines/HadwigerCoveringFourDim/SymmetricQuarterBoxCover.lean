@@ -1,9 +1,7 @@
-module
-
-public import TruthMines.HadwigerCoveringFourDim.IlluminationAndHomothets
-public import Mathlib.Data.Fintype.Fin
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.FinCases
+import TruthMines.HadwigerCoveringFourDim.IlluminationAndHomothets
+import Mathlib.Data.Fintype.Fin
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.FinCases
 
 /-!
 # Closed-Form 64-Fold Symmetric 88-Box Cover of the 4-Cube 2-Skeleton
@@ -16,8 +14,6 @@ has exact rational side-sum `1` and satisfies `∑_{k ≠ j} width_k ≥ 1/4` fo
 coordinate `j : Fin 4`, enabling both 4-axis and 3-axis partial retreats without an 89-box
 table.
 -/
-
-@[expose] public section
 
 set_option autoImplicit false
 
