@@ -56,7 +56,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [KaryLegendrePairs](KaryLegendrePairs/README.md) | Composite $k$-ary Legendre pairs | |
 | [KriesellMinimallyTough](KriesellMinimallyTough/README.md) | Universal minimum-degree bound for minimally unit-tough graphs | [`PALOMAR-2026-12-06-000009`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000009&version=1) |
 | [KroneckerSDP](KroneckerSDP/README.md) | Reusable rational Kronecker-product PSD certificate engine | |
-| [KrzyzUniformBound](KrzyzUniformBound/README.md) | Uniform all-$n$ coefficient bound $|a_n| < \frac{86587}{100000}$ for Krzyż's conjecture | [`PALOMAR-2026-12-03-000074`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000074&version=1) |
+| [KrzyzUniformBound](KrzyzUniformBound/README.md) | Uniform all-$n$ coefficient bound $|a_n| < \frac{85084}{100000}$ for Krzyż's conjecture | [`PALOMAR-2026-12-03-000074`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000074&version=1) (v1: $<\frac{86587}{100000}$) |
 | [KuperbergQuadrilateral](KuperbergQuadrilateral/README.md) | Kuperberg's quadrilateral conjecture bound $\mathrm{Area}(Q) \le \frac{141}{100}\mathrm{Area}(K)$ | [`PALOMAR-2026-12-05-000045`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000045&version=1) |
 | [LatinTableauConjecture](LatinTableauConjecture/README.md) | Latin Tableau Conjecture for Young diagrams with at most two part sizes | |
 | [LaurentLocalPerturbations](LaurentLocalPerturbations/README.md) | Counterexample to the first equality of Böttcher–Embree–Lindner Conjecture 7.4 for locally perturbed Laurent operators | |

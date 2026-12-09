@@ -25,6 +25,16 @@ class VerifyKrzyzBoundTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             vkb.verify_exact_rational_certificate(target=Fraction(86586, 100000))
 
+    def test_coupled_multiband_certificate_passes(self) -> None:
+        res = vkb.verify_coupled_multiband_certificate()
+        self.assertLess(res["t_half_hi"], Fraction(85084, 100000))
+        self.assertLess(res["t_one_hi"], Fraction(85084, 100000))
+        self.assertLess(res["cert_upper"], Fraction(85084, 100000))
+
+    def test_coupled_multiband_certificate_rejects_invalid_target(self) -> None:
+        with self.assertRaises(AssertionError):
+            vkb.verify_coupled_multiband_certificate(target=Fraction(85083, 100000))
+
     def test_single_point_sublevel_edge_case_hits_exact_equality(self) -> None:
         info = vkb.verify_single_point_sublevel_edge_case()
         self.assertEqual(info["slope_at_pi"], 2.0)
@@ -56,6 +66,7 @@ class VerifyKrzyzBoundTests(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("[exact-rational] PASS", proc.stdout)
+        self.assertIn("[coupled-multiband-rational] PASS", proc.stdout)
         self.assertIn("[numerical-stress] PASS", proc.stdout)
 
     def test_atomic_slope_rejects_atom_collision(self) -> None:

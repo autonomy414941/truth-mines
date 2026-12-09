@@ -1,33 +1,35 @@
-# Uniform all-`n` coefficient bound for Krzyż's conjecture
+# Uniform All-n Coefficient Upper Bound for Krzyż's Conjecture
 
 This directory contains a complete Lean 4 formalization of a uniform upper bound on the Taylor coefficients of bounded nonvanishing holomorphic functions on the open unit disk:
 
-$$|a_n| \le \frac{10}{13}\left(1 - \frac{1}{\pi}\arccos\frac{10}{13}\right) + \frac{\sqrt{69}}{13\pi} + \frac{18}{91\pi} < \frac{86587}{100000}$$
+$$|a_n| \le \text{krzyzMultiBandExact} < \frac{85084}{100000} < \frac{851}{1000}$$
 
-for every `n ≥ 1` and every holomorphic `f : 𝔻 → ℂ` satisfying `f z ≠ 0` and `‖f z‖ ≤ 1` on `Metric.ball 0 1`.
+for every `n ≥ 1` (including the first open fixed index `n = 8`, `krzyz_eighth_coefficient_bound_lt`) and every holomorphic `f : 𝔻 → ℂ` satisfying `f z ≠ 0` and `‖f z‖ ≤ 1` on `Metric.ball 0 1`.
 
-## Background and standing record
+## Mathematical Overview
 
-Jan Krzyż (1968) conjectured that `|a_n| ≤ 2 / e ≈ 0.7357588823` for every `n ≥ 1`, with equality at rotations of `exp(-(1 + z^n)/(1 - z^n))`. Individual indices were proved classically for `n ≤ 5` and recently for `n = 6` (Wikström, `arXiv:2610.15206`) and `n = 7` (Xie, `arXiv:2611.00397`; independently verified in Wikström `arXiv:2610.15206v2`).
+Jan Krzyż (1968) conjectured that `|a_n| ≤ 2 / e ≈ 0.7357588823` for every `n ≥ 1`. Fixed indices are settled through `n = 7` (`n ≤ 5` classical; `n = 6` Wikström, `arXiv:2610.15206v2`; `n = 7` Xie, `arXiv:2611.00397v1`, certificates `doi:10.5281/zenodo.23816750`), while every individual index `n ≥ 8` and the uniform all-`n` problem remain open (structural and local results appear in MacDonald `arXiv:2605.08411v2` and `arXiv:2611.05363v2`, Instanes–Llinares–Vukotić `arXiv:2610.23817v2`, and Stupin–Sheretov `arXiv:2611.39854v1`). Uniform all-`n` bounds in the literature stood at Horowitz (1978, `≈ 0.9998772379`), Ermers (1990, `4/5 + (4/π) sin(π/20) ≈ 0.9991785470`), and our earlier single-cutoff formalization `krzyzBoundExact ≈ 0.8658611630 < 86587 / 100000` (registered in the Palomar Registry as `PALOMAR-2026-12-03-000074` v1).
 
-For uniform upper bounds holding simultaneously for all `n ≥ 1`, Horowitz (*Israel J. Math.* 30, 1978, pp. 285-291) proved `1 - 1/(3π) + (4/π) sin(1/12) ≈ 0.9998772379`, and R. J. P. M. Ermers (Ph.D. thesis, Catholic University of Nijmegen, 1990) proved `4/5 + (4/π) sin(π/20) ≈ 0.9991785470`. S. L. Krushkal published claimed full proofs in *Journal of Mathematical Sciences* (2022, 2023). Wikström (`arXiv:2610.15206v2`) explicitly states that Krushkal's proofs are not generally accepted, and Instanes, Llinares, and Vukotić (`arXiv:2610.23817`) treat the conjecture as open and cite Horowitz (1978) and Ermers (1990) as the standing uniform all-`n` bounds.
+The coupled multi-band bound `krzyzMultiBandExact ≈ 0.8508332193 < 85084 / 100000` strictly sharpens `krzyzBoundExact` (`krzyzMultiBandExact_lt_krzyzBoundExact`), improves the margin `1 - C` over Ermers (1990) by `181.59×`, and closes `56.45%` of the gap from `1` to `2 / e` without computer-assisted branch-and-bound search, using two analytic upgrades on each inter-atom arc `atomOpen cfg j`:
 
-The proved constant `krzyzBoundExact ≈ 0.8658611630 < 86587 / 100000` improves the margin `1 - C` over Ermers (1990) by a factor of `163.29` and closes `50.76%` of the gap from `1` to `2 / e`. The proof uses no computer-assisted search and depends only on Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+1. **Coupled inner-crossing cancellation (`CoupledMultiBandOscillation.lean`)**: keeping the inner `atomicSlope = n` crossing endpoint sines `sin g(c_{L,j})` and `-sin g(c_{R,j})` explicit on the base band `(0, M₀)` (with `c_{L,j} = c_{R,j}` taken at the unique slope minimizer whenever `min atomicSlope ≥ n`) cancels them into `sin g(c_{L,j}) - sin g(c_{R,j}) ≤ oscPsi(Δ_{sub,j})`, halving the base-band boundary penalty from `4 M₀` to `2 M₀` per atom interval and coupling directly with the sublevel interval `(c_{L,j}, c_{R,j})` via `((1 + τ₀) oscH(Δ_{sub,j}) - τ₀ Δ_{sub,j}) / n`.
+2. **Multi-band slope-layer Fubini + Abel subgradient reduction (`CoupledMultiBandOscillation.lean`, `CoupledNumericBound.lean`)**: telescoping `min(1, M_K g')` across `K = 10` higher slope layers (`s = (7/2, 13/4, 3, 14/5, 13/5, 12/5, 11/5, 2, 9/5, 31/20, 27/20)`) and applying an `oscH` convexity subgradient inequality with Abel summation reduces the `(K + 1)`-variable layer program to the extremal square-root profile `I(s_k²) ≥ s_k I(1)`, enclosed rationally via a concave tangent-line certificate at `x₀ = 29753 / 40000`.
 
-## Proof structure
+## Module Structure
 
 1. `Defs.lean`: shared definitions of `AtomicConfig`, `atomicHerglotz`, `atomicInner`, `atomicPhase`, `atomicSlope`, `krzyzBoundExact`, and `krzyzBoundRat`.
-2. `LogRepresentation.lean`: shows that every bounded nonvanishing holomorphic function on `Metric.ball 0 1` is either constant (giving `iteratedDeriv n f 0 = 0` for `n ≥ 1`) or factors as `ζ * exp(-p z)` with `‖ζ‖ = 1`, `(p 0).im = 0`, and `(p z).re > 0`.
-3. `CaratheodoryToeplitz.lean`: builds the `(n + 1) × (n + 1)` Hermitian Toeplitz matrix from the `n + 1` Taylor coefficients of orders `0` through `n` of `p(ρ z)` and subtracts its minimum eigenvalue `lamMin > 0`. If the residual matrix has rank `0`, then `iteratedDeriv n (exp(-p(ρ z))) 0 = 0`. Otherwise the residual matrix has rank `1 ≤ N ≤ n`, a unitary shift on `EuclideanSpace ℂ (Fin N)` extracts `N` distinct atoms on the circle, and Leibniz induction up to order `n` yields `|a_n(f_ρ)| ≤ |a_n(atomicInner cfg)|`.
-4. `AtomicBoundaryIntegral.lean`: applies Cauchy's integral formula on circles `|z| = r_k → 1⁻` with dominated convergence and `2π`-periodicity to represent `|a_n(atomicInner cfg)|` as `(1 / (2π)) ∫ cos(atomicPhase cfg θ - n θ - θ₀) dθ` on `[cfg.firstAngle, cfg.firstAngle + 2π]`, then takes `ρ → 1⁻` in `krzyz_reduction_to_atomic_cos_integral`.
-5. `SlopeDistribution.lean`: proves strict convexity of `atomicSlope` on each atom-free arc, the cotangent-Cauchy-Schwarz inequality (`cotangent_cauchy_schwarz`, shifting the periodic circle to avoid wrap-around arcs), continuity of `slopeTail`, and the layer-cake inequality `I(γ) ≥ I(1) √γ` (`slopeCumul_ge_sqrt`).
-6. `OscillatoryBounds.lean`: bounds the oscillation loss on `{φ' < n}` by the fundamental theorem of calculus and Jensen over `N ≤ n` pieces, bounds the oscillation loss on `{φ' > n}` by compact-rectangle Fubini and Jensen in `θ` coordinates over `2N ≤ 2n` monotone pieces, and maximizes the combined bound over `x = I(1) ∈ [0, 1]` at `γ = 100 / 9`.
-7. `NumericBound.lean`: proves `0 ≤ krzyzBoundExact`, `1 / 2 + 1 / π ≤ krzyzBoundExact` (`half_add_inv_pi_le_krzyzBoundExact`), and `krzyzBoundExact < 86587 / 100000` (`krzyzBoundExact_lt_rat`) using `Real.pi_gt_d6`, the 6th-order alternating cosine Taylor lower bound `cos(69315 / 100000) > 10 / 13`, the 4th-order alternating cosine Taylor upper bound `cos(7 / 10) < 10 / 13`, and `8 < √69 < 830663 / 100000`.
-8. `KrzyzUniformBound.lean` and `Questions.lean`: assemble `krzyz_uniform_bound_exact`, `krzyz_uniform_bound_lt`, `krzyz_uniform_bound`, and the `#frontier` declarations.
+2. `LogRepresentation.lean`: holomorphic logarithm representation `f = ζ exp(-p)` with `|ζ| = 1`, `Re p > 0`, and `Im p(0) = 0` on `Metric.ball 0 1` (for nonconstant `f`).
+3. `CaratheodoryToeplitz.lean`: Carathéodory–Toeplitz reduction of radially rescaled `exp(-p(ρ z))` to `N`-atomic singular inner functions (`1 ≤ N ≤ n`) dominating `|a_n|`.
+4. `AtomicBoundaryIntegral.lean`: radial `L¹` convergence (`r → 1⁻`) of `atomicInner` to `exp(i · atomicPhase)` on `∂𝔻`.
+5. `SlopeDistribution.lean`: strict convexity of `atomicSlope`, level crossings, cotangent–Cauchy–Schwarz, and `I(γ) ≥ I(1) √γ`.
+6. `OscillatoryBounds.lean` and `NumericBound.lean`: original single-cutoff (`γ = 100 / 9`) bound `krzyzBoundExact < 86587 / 100000`.
+7. `CoupledMultiBandOscillation.lean`: coupled inner-crossing + `K`-band Fubini oscillation lower bound, Abel-summation subgradient reduction, and concave tangent-line inequality.
+8. `CoupledNumericBound.lean`: 11-cutoff rational schedule validation, degree-9/8/6 alternating trigonometric enclosures, and proofs of `0 ≤ krzyzMultiBandExact`, `krzyzMultiBandExact < 85084 / 100000`, `krzyzMultiBandExact < 851 / 1000`, and `krzyzMultiBandExact < krzyzBoundExact`.
+9. `KrzyzUniformBound.lean` and `Questions.lean`: top-level theorems (`krzyz_uniform_bound_multiband_exact`, `krzyz_uniform_bound_multiband_lt`, `krzyz_uniform_bound_lt_three_digit`, `krzyz_eighth_coefficient_bound_lt`, plus backward-compatible `krzyz_uniform_bound_*`) and `#frontier` declarations.
 
 ## Verification
 
-Build and audit all nine modules from the repository root:
+Build and audit all eleven modules from the repository root:
 
 ```bash
 lake build TruthMines.KrzyzUniformBound.Questions

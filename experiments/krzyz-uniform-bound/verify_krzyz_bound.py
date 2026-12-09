@@ -133,6 +133,132 @@ def verify_exact_rational_certificate(
     }
 
 
+def verify_coupled_multiband_certificate(
+    target: Fraction = Fraction(85084, 100000),
+) -> dict[str, Fraction]:
+    """Verify the 11-cutoff coupled multi-band certificate from ``CoupledNumericBound.lean``."""
+    pi_lo = Fraction(3141592, 1000000)
+    pi_hi = Fraction(3141593, 1000000)
+
+    cutoffs = [
+        Fraction(7, 2),
+        Fraction(13, 4),
+        Fraction(3, 1),
+        Fraction(14, 5),
+        Fraction(13, 5),
+        Fraction(12, 5),
+        Fraction(11, 5),
+        Fraction(2, 1),
+        Fraction(9, 5),
+        Fraction(31, 20),
+        Fraction(27, 20),
+    ]
+    for i in range(len(cutoffs) - 1):
+        require(cutoffs[i + 1] < cutoffs[i], "cutoffs must be strictly decreasing")
+    require(cutoffs[-1] > 1, "last cutoff must exceed 1")
+
+    taus = [Fraction(1, 1) / (s * s - 1) for s in cutoffs]
+    dtau = [taus[k] - taus[k - 1] for k in range(1, len(cutoffs))]
+    freqs = [
+        (cutoffs[k - 1] - 1) * (cutoffs[k] - 1) / (cutoffs[k - 1] + cutoffs[k])
+        for k in range(1, len(cutoffs))
+    ]
+    for c in freqs:
+        require(c <= 1, f"band frequency exceeds 1: {c}")
+
+    x0 = Fraction(29753, 40000)
+    require(Fraction(1, 2) <= x0 <= 1, "basepoint x0 must lie in [1/2, 1]")
+
+    def trig_bracket(alpha: Fraction) -> tuple[Fraction, Fraction, Fraction]:
+        u_lo = pi_lo * alpha
+        u_hi = pi_hi * alpha
+        require(0 < alpha and 0 <= u_lo and u_hi <= Fraction(3, 2), f"out-of-range alpha={alpha}")
+        s_hi = u_hi - u_hi**3 / 6 + u_hi**5 / 120 - u_hi**7 / 5040 + u_hi**9 / 362880
+        c_lo = 1 - u_hi**2 / 2 + u_hi**4 / 24 - u_hi**6 / 720
+        c_hi = 1 - u_lo**2 / 2 + u_lo**4 / 24 - u_lo**6 / 720 + u_lo**8 / 40320
+        return s_hi, c_lo, c_hi
+
+    # Base term uses y0 = 1 - x0 so sin(pi*x0) = sin(pi*y0) and cos(pi*x0) = -cos(pi*y0).
+    s0_hi, c0_lo, c0_hi = trig_bracket(1 - x0)
+    band_brackets = [trig_bracket(c * x0 / 2) for c in freqs]
+
+    linear_coeff = cutoffs[-1] / (cutoffs[-1] + 1)
+    require(linear_coeff == Fraction(27, 47), f"unexpected linear coeff {linear_coeff}")
+
+    # Upper bound on F(x0): all sine coefficients are positive, so divide by pi_lo.
+    pi_num_hi = (
+        taus[0]
+        + (1 + taus[0]) * s0_hi
+        + sum(2 * dt * s_hi for dt, (s_hi, _, _) in zip(dtau, band_brackets))
+    )
+    require(pi_num_hi > 0, "expected positive 1/pi numerator in F(x0)")
+    f_x0_hi = linear_coeff * x0 + pi_num_hi / pi_lo
+
+    # Derivative enclosure F'(x0) in [d_lo, d_hi]:
+    #   F'(x0) = 27/47 - (1 + tau_0) * cos(pi*(1 - x0)) + sum_k dtau_k * c_k * cos(pi * c_k * x0 / 2).
+    d_lo = (
+        linear_coeff
+        - (1 + taus[0]) * c0_hi
+        + sum(dt * c * c_lo for dt, c, (_, c_lo, _) in zip(dtau, freqs, band_brackets))
+    )
+    d_hi = (
+        linear_coeff
+        - (1 + taus[0]) * c0_lo
+        + sum(dt * c * c_hi for dt, c, (_, _, c_hi) in zip(dtau, freqs, band_brackets))
+    )
+    require(d_lo <= d_hi, "derivative bracket inverted")
+
+    # Tangent endpoint upper bounds on [1/2, 1]:
+    #   T(1/2) <= f_x0_hi + d_lo * (1/2 - x0)   since 1/2 - x0 < 0
+    #   T(1)   <= f_x0_hi + d_hi * (1 - x0)     since 1 - x0 > 0
+    t_half_hi = f_x0_hi + d_lo * (Fraction(1, 2) - x0)
+    t_one_hi = f_x0_hi + d_hi * (1 - x0)
+    cert_upper = max(t_half_hi, t_one_hi)
+    require(
+        cert_upper < target,
+        f"coupled multi-band upper bound failed: {float(cert_upper)} >= {float(target)}",
+    )
+
+    # Floating-point check of F(x0), F'(x0), T(1/2), T(1), and historical comparisons.
+    x0_f = float(x0)
+    f_x0_f = (
+        float(linear_coeff) * x0_f
+        + float(taus[0]) / math.pi
+        + float(1 + taus[0]) * math.sin(math.pi * x0_f) / math.pi
+        + sum(
+            2.0 * float(dt) * math.sin(0.5 * math.pi * float(c) * x0_f) / math.pi
+            for dt, c in zip(dtau, freqs)
+        )
+    )
+    fp_x0_f = (
+        float(linear_coeff)
+        + float(1 + taus[0]) * math.cos(math.pi * x0_f)
+        + sum(
+            float(dt) * float(c) * math.cos(0.5 * math.pi * float(c) * x0_f)
+            for dt, c in zip(dtau, freqs)
+        )
+    )
+    exact_val = f_x0_f + max(fp_x0_f * (0.5 - x0_f), fp_x0_f * (1.0 - x0_f))
+    ermers = 4.0 / 5.0 + (4.0 / math.pi) * math.sin(math.pi / 20.0)
+    krzyz = 2.0 / math.e
+
+    print("[coupled-multiband-rational] PASS")
+    print(f"  Exact rational upper T(1/2)          : {float(t_half_hi):.12f} < {target}")
+    print(f"  Exact rational upper T(1)            : {float(t_one_hi):.12f} < {target}")
+    print(f"  Closed-form bound (K=10 multi-band)  : {exact_val:.12f}")
+    print(f"  Improvement ratio in (1 - C) / Ermers: {(1.0 - exact_val) / (1.0 - ermers):.2f}x")
+    print(f"  Fraction of (1 - 2/e) gap closed     : {100.0 * (1.0 - exact_val) / (1.0 - krzyz):.2f}%")
+
+    return {
+        "f_x0_hi": f_x0_hi,
+        "d_lo": d_lo,
+        "d_hi": d_hi,
+        "t_half_hi": t_half_hi,
+        "t_one_hi": t_one_hi,
+        "cert_upper": cert_upper,
+    }
+
+
 def atomic_taylor_coeff(masses: list[float], angles: list[float], n: int) -> complex:
     """Compute floating-point Taylor coefficient a_n via the exact ODE recurrence."""
     c0 = sum(masses)
@@ -350,6 +476,7 @@ def verify_numerical_stress(
 
 def main() -> None:
     verify_exact_rational_certificate()
+    verify_coupled_multiband_certificate()
     verify_numerical_stress()
 
 
