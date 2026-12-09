@@ -1,8 +1,8 @@
 # Real Grothendieck Constant Campaign State (`wip/grothendieck-constant-exact-value`)
 
-## Machine-Checked Lean 4 Inventory (14 Modules, 12,994 Lines, `0 sorry`, `0 native_decide`, `-DwarningAsError=true`)
+## Machine-Checked Lean 4 Inventory (15 Modules, 13,772 Lines, `0 sorry`, `0 native_decide`, `-DwarningAsError=true`)
 
-All fourteen modules compile cleanly with `-DwarningAsError=true` (cached `.olean`s in `/tmp/groth_build/`) and pass `check-lean-claim --standalone` (standard 3 axioms `[propext, Classical.choice, Quot.sound]` only) and `tools/check_submission.py`:
+All fifteen modules compile cleanly with `-DwarningAsError=true` (cached `.olean`s in `/tmp/groth_build/`) and pass `check-lean-claim --standalone` (standard 3 axioms `[propext, Classical.choice, Quot.sound]` only) and `tools/check_submission.py`:
 
 1. `Definitions.lean` (429 lines): `signValues`, `signOpt`, `vectorValues`, `vectorOpt`, `IsRealGrothendieckBound`, `realGrothendieckConstant`, multilinear box-to-sign extremality `abs_sum_le_signOpt_of_abs_le_one`, witness lower-bound transfer `div_le_realGrothendieckConstant`, and base lower bounds `1 <= K_G^R`, `sqrt 2 <= K_G^R`.
 2. `TensorFeatureTransfer.lean` (600 lines): `k`-fold Euclidean tensor powers `tensorPowerVec`, Schur contraction `abs_sum_inner_pow_le_vectorOpt`, direct-sum unit feature maps `leftFeatureVec` / `rightFeatureVec`, `IsSignRealizableKernel`, soft-rounding realization `isSignRealizableKernel_of_softRounding`, polynomial preprocessor closure `isSignRealizableKernel_comp_preprocessor`, convex mixture closure `isSignRealizableKernel_convexCombination`, and odd power-series majorant transfer `realGrothendieckConstant_le_pi_div_two_of_scaledMajorant`.
@@ -20,32 +20,31 @@ All fourteen modules compile cleanly with `-DwarningAsError=true` (cached `.olea
 13. `ComplexGaussianDensityBounds.lean` (2,698 lines): multi-panel `L^2` first-quadrant integration `integral_Icc_norm_sq_le_panels`, near-unit radial-limit fourth-order odd-tail transfer `odd_tail_le_of_near_one_radial_fourth_deriv_bound`, 1D complex Gaussian density `complexGaussian1D` / `complexGaussian1DDeriv` with closed-form `L^1` moment bound `integral_norm_complexGaussian1DDeriv_le`, rotated 2D complex pair density `complexPairDensityDeriv` and real-axis `bivarStdGaussian` match, bivariate analytic continuation `complexMehlerPartial_eq_complexDensityIntegral` across `Metric.ball 0 1 x Metric.ball 0 1`, and `Phi`-independent partial-derivative majorant `norm_complexMehlerPartial_le_densityMajorant`.
 14. `SmoothedMixedEnergyBounds.lean` (1,830 lines): multinomial falling-factorial identity `descFactorial_sum_eq_sum_prod_auxIndexCount`, primary-smoothed sign profile `smoothedSign1D` / `smoothedShiftedSign` with exact tensor-Hermite attenuation `integral_smoothedShiftedSign_tensorHermite`, 1D & multi-coordinate Gaussian Stein lowering `integral_deriv_mul_normHermite_gaussianReal`, `HasPrimaryDerivChain` / `HasAuxDerivChain`, inner-arc mixed-energy Sobolev majorant `norm_complexMehlerPartial_le_smoothedSobolev` on `‖a‖ <= r_0 < 1, ‖b‖ <= 1`, exact derivatives `smoothedSign1DDeriv` / `hasDerivAt_smoothedSign1DDeriv`, rational Gamma-mode envelope `pow_mul_exp_neg_le`, exact `w`-conditional Gaussian square completion `integral_smoothedSign1DDeriv_succ_sq_eq`, and closed-form uniform envelope `integral_smoothedSign1DDeriv_sq_le` (`m <= 4`).
 
+15. `DoublyPeriodicKernel.lean` (778 lines): `ramp8Pi`, `hasDerivAt_ramp8Pi`, `ramp8PiDeriv_eq_poly_cos`, algebraic unit-slope bound `abs_ramp8PiDeriv_le_one` (`1 -+ P_4(c) = (1 -+ c)^4 (5(1 +- c)^3 + 5(1 +- c)^2 + 4(1 +- c) + 2) / 16 >= 0`), `trigPhase`, `sinePolyDeriv`, `hasDerivAt_sinePolyDeriv`, MVT increment bound `abs_sinePolyDeriv_sub_le`, `outerPeriodicShift` (`8*pi`-periodic, odd), `innerPeriodicWave` (`16*pi`-periodic, odd), `doublyPeriodicShift` (`doublyPeriodicShift_neg`, `measurable_doublyPeriodicShift`), `abs_outerPeriodicShiftDeriv_le`, `abs_innerPeriodicWaveDeriv_le` (`m = 0..5`), and `pengPreprocessorPoly` (degree 81) + `cubicHighCompPoly` + `cubicLowCompPoly` with `coeff 0 = 0`, `polyL1Norm <= 1`, and `eulerPolyDerivBound` (`k = 1..4`).
+
 ## Remaining Pure-Lean-4 Roadmap to Close `realGrothendieckConstant < 1779688 / 1000000` Before `review/` Promotion
 
-1. **Doubly-Periodic 5-Variable Kernel Discovery (`Phi(x) = U_per(sum_{i=1}^4 B_16pi(x_i))`)**:
-   - `U_per(s) = g_{4,4}(s) + sum_{k=1}^4 a_k sin(2 k s)` is strictly `8*pi`-periodic (`|g_{4,4}'(s)| <= 1` by `ring + positivity`, `|U_per'(s)| <= 1.988403`, `|U_per''| <= 4.954829`, `|U_per'''| <= 23.82151`, `|U_per''''| <= 141.8628`).
-   - `B_16pi(x) = 2 * ell * g_{4,4}(x / 2) + sum_{i=1}^6 b_i sin((3 * i / 4) * x)` is strictly `16*pi`-periodic (`std(B_16pi(X)) = 0.100790`, `||B_16pi'||_{L^2(gamma)} = 0.176244`), eliminating all spatial Gaussian truncation (`erfc`), complex strip contour shifts, Poisson wrap-around aliasing, and phase binning.
-   - **Verified LP Mixture Head**:
-     - 1-cubic (`P_0(t) = (1811/2000) t - (189/2000) t^3`) + Sheppard hyperplane channels: `LP denom = 0.8826403840` (`margin = +1.583e-5` above `Gamma_0 = pi / (2 * 1.779688) = 0.8826245537`, `K_head = 1.77965608`).
-     - 2-cubic (`1811/2000`, `1840/2000`) + Sheppard hyperplane channels: `LP denom = 0.8826413912` (`margin = +1.684e-5`, `K_head = 1.77965405`).
-   - **Verified Zero-`IntervalBnB` Fourth-Order Tail Bound**:
-     - Single inner arc `[0, 10*pi/64]` at `r_0 = 43/50 = 0.86` (via `SmoothedMixedEnergyBounds.lean` + exact closed-form Gaussian cosine integrals of the 10-term sine polynomial `B_16pi`) + 22 outer panels `[10*pi/64, pi/2]` (via `ComplexGaussianDensityBounds.lean`) gives `B4_in = 90,285,112.7`, `C4_out = 2,307,056.7`, combined `C4 = 50,523,613.3` -> `tail(3071) <= 8.403e-6`, `tail(3583) <= 4.899e-6` (and `sum_{243 <= n} |c_0(n)| = 1.57e-7`).
-2. **Verified Exact Rational Identities & Pure-Kernel Certificate Compression (Ready to Formalize Next)**:
-   - **Exact Rational Formula & Positivity Proof for `g_{4,4}(s)`**:
-     - `g_{4,4}(s) = (1225 / 256) * sin(s / 4) - (245 / 768) * sin(3 * s / 4) + (49 / 1280) * sin(5 * s / 4) - (5 / 1792) * sin(7 * s / 4)`.
-     - Setting `c = cos(s / 4) in [-1, 1]`, `g_{4,4}'(s) = (35/16)*c - (35/16)*c^3 + (21/16)*c^5 - (5/16)*c^7` satisfies the exact algebraic identities
-       `1 - g_{4,4}'(s) = (1 - c)^4 * (5*(c + 1)^3 + 5*(c + 1)^2 + 14*(c + 1) + 2) / 16 >= 0` and
-       `1 + g_{4,4}'(s) = (1 + c)^4 * (5*(1 - c)^3 + 5*(1 - c)^2 + 14*(1 - c) + 2) / 16 >= 0` (`ring + positivity`),
-       and `|U_per'| <= 1.988403`, `|U_per''| <= 4.954829`, `|U_per'''| <= 23.82151`, `|U_per''''| <= 141.8628` hold by direct triangle inequality on the 8 sine/cosine amplitudes.
-   - **Critical `L^2(gamma_1)` Spatial Bandwidth Trap Avoided (`B_16pi` vs `4*pi`-Periodic `E_m`)**:
-     - On all of `[0, 16*pi]`, `B_16pi'(x)` reaches `3.4679` near `x = 8*pi = 25.13`, so global `16*pi`-periodic Fourier expansion of `exp(i*(m/4)*B_16pi(x))` at `m >= 240` would require `M_x > 2200`.
-     - Instead, `sum_sq_normHermite_complex_sub_le` only requires an `L^2(gaussianReal 0 1)` bound `int |F_m(x) - E_m(x)|^2 dgamma(x) <= eta_m^2`: split `R` into `|x| <= R_0` (`R_0 = 6` or `13/2`, where `B_16pi` is flat with `std = 0.10079` and a `4*pi`-periodic Fourier series `E_m(x) = sum_{|nu| <= M_x} e_{m,nu} exp(i*(nu/2)*x)` needs only `M_x ~ 120..160`) plus the Gaussian Chernoff tail `|x| > R_0` (`gamma(|x| > 13/2) < 2 * exp(-169/8) < 1.4e-9`).
-   - **Bilinear Rank-`R` Pre-Contraction (`O(10^5)` Kernel Steps Instead of `O(10^7)`)**:
-     - Define the approximate conditional profile directly in factored rank-`R` trigonometric form `qtilde_j(s) = sum_{r=0}^{R-1} U_{j,r} Psi_r(s)` (`R <= 115` at `N = 3583` gives `delta_SVD = 2.82e-14`; `R = 105` gives `< 1e-6`), so rank-`R` structure is exact by definition and absorbed into `sup_s |condHermiteProfile j (U_per s) - qtilde_j s| <= eps_j`.
-     - Pre-contract the cubic mixture weights across `j` first: `U_mix_{r1,r2}(z) = sum_j U_{j,r1} U_{j,r2} (w_0 P_0(z)^j + w_1 P_1(z)^j) mod z^(N+1)` and `M_mix_{m1,r2}(z) = sum_{r1} V_{r1,m1} U_mix_{r1,r2}(z)`, reducing each Fourier pair `(m_1, m_2)` shard step to a `R`-term dot product + 3 packed GMP `Int.mul` calls (`< 6s` per content-named shard under `decide +kernel`).
-   - **Next Concrete Lean Modules to Write & Compile**:
-     1. `PeriodicKernelTailBounds.lean`: Define `ramp8Pi` (`g_{4,4}`), `outerPeriodicShift` (`U_per`), `innerPeriodicWave` (`B_16pi`), and `doublyPeriodicShift` (`Phi`), prove derivative/moment bounds, combine `SmoothedMixedEnergyBounds` (`[0, 10*pi/64]`, `r_0 = 43/50`) with 22 outer panels from `ComplexGaussianDensityBounds`, and close `(sum' k, |multiGaussianPolyCoeff Phi P (k + 3583 + 2)|) <= tailBound` (`<= 5e-6`) for `P_0, P_1`.
-     2. `PolynomialHeadPropagation.lean`: Prove Peng's zero-constant `l^1` head transfer `sum_{k=0}^N |multiGaussianPolyCoeff Phi P (k+1) - cApprox (k+1)| <= (pi / 2) * delta * (2 + delta)`, Gaussian-core + Chernoff-tail `L^2(gamma_1)` Hermite transform error bound, and packed `Int` polynomial modular convolution soundness.
-     3. Content-named pure-kernel certificate modules + `CubicHyperplaneMixtureUpperBound.lean`: Certify `eps_j`, `eta_m`, and the bilinear packed-polynomial contraction via `decide +kernel`, combine with rational Sheppard hyperplane channels (`hyperplanePolynomialChannel_budgets`) and `realGrothendieckConstant_lt_of_mixtureBudgets` to prove `realGrothendieckConstant < 1779688 / 1000000`.
-3. **Root Integration & `review/` Promotion**:
-   - Remove `experiments/*` and `STATE.md`, wire `RealGrothendieckConstant` into `TruthMines.lean`, `TruthMines/README.md`, and `Questions.lean` (`search_keys`), pass `check-lean-claim` and `tools/check_submission.py --diff main`, and promote to `review/grothendieck-constant-exact-value`.
+1. **Exact Verified Margin & Joint-`s` Tail Budget (`N = 2399` or `N = 2663`)**:
+   - Target `B = 1779688 / 1000000` requires `Gamma >= Gamma_0 = pi / (2 * 1.779688) = 0.8826245537`.
+   - Unaliased 5-variable head on `doublyPeriodicShift`:
+     - `pengPreprocessorPoly` alone: `0.8826316768` (`margin = +7.123e-6` above `Gamma_0`).
+     - `pengPreprocessorPoly` + cubics (`1811/2000`, `92/100`, `88/100`) + Sheppard hyperplane polynomial channels (`hyperplanePolynomialChannel_budgets`): `0.8826323498` (`margin = +7.796e-6` above `Gamma_0`, `K_head = 1.77967228`).
+   - Note: Pure cubics without `pengPreprocessorPoly` give `0.88260680 < Gamma_0`, so `pengPreprocessorPoly` MUST be included as the primary 5-variable channel.
+   - Using joint-`s` Minkowski bounds on `integral_smoothedSign1DDeriv_succ_sq_eq` across inner radii `{0.815..0.95}` + outer panels (`norm_complexMehlerPartial_le_densityMajorant`), `pengPreprocessorPoly` achieves **`C4 = 7,920,098`**, yielding:
+     - **`N = 2,399`** (`1,200` odd slots): **`tail_4(2399) = 3.130e-6`** (leaving `+4.66e-6` budget for `headErr`!).
+     - **`N = 2,663`** (`1,332` odd slots): **`tail_4(2663) = 2.172e-6`** (leaving `+5.62e-6` budget for `headErr`!).
+
+2. **Verified Pure-Kernel Speed & Exact Arithmetic Rules**:
+   - **Global `16*pi`-Periodic Real Fourier Hermite Transform (`Nu_cut = 540`)**:
+     - Because `innerPeriodicWave` is odd and `16*pi`-periodic, all Fourier coefficients `e_{m, nu}` of `F_m(x) = exp(i * (m/4) * B_16pi(x))` are strictly real, and modes `|nu| > 540` (`alpha = nu/8 > 67.5`, Poisson peak `alpha^2 > 4556`) contribute `< 1e-30` to all Hermite degrees `k <= 2663`.
+     - Caution: Do NOT drop rows `240 < j <= N` (`sum_{j=241}^N ||A_j||_2^2 = 0.023`), because the triangle inequality over `j` does not see cross-`j` sign cancellation; instead keep `j = 0..N` (`M_MAX = 520`) and bound row errors row-by-row via `(pi / 2) * sum_{j=0}^N eps_j * (2 * ||A_j||_2 + eps_j)` (`<= 1.5e-6`).
+   - **Never use `Array.getD` inside `decide +kernel`**: In Lean 4's kernel reducer, `Array` is `{ toList : List alpha }`, making `Array.getD` linear-time! Always stream `List Nat` or use a binary dispatch tree.
+   - **Block-`8x8` Stride-1 Bitwise-`&&&` Hadamard + `w = z^2` Single-Pass Contraction (`32.5 ms/pair` at `N = 2663`, `< 26 ms/pair` at `N = 2399`)**:
+     - Pack 64-slot blocks (`C = L = 8`, 4,032-bit `Nat`s): `phi = sum_{r=0}^7 u_{8r+c} B^{9r}`, `psi = sum_{s=0}^7 v_{8s+c} B^{8-s}` (`B = 2^64`), mask diagonal with `maskDiag = sum_{r=0}^7 ((B-1) <<< (64*(8 + 8r)))`, shift by `64*c`, sum `c = 0..7`, and right-shift by `512` to get all 64 Hadamard products at stride 1.
+     - Split `K_{m1,m2}(z) = E(w) + z O(w)` (`w = z^2`), computing both even-`j` (`-4 z E O (E^2 + w O^2)`) and odd-`j` (`E^4 + 6 w E^2 O^2 + w^2 O^4`) in one pass across 8 parallel content-named frequency-band certificate modules (`8` cores).
+
+3. **Remaining Modules & Promotion Gates**:
+   - Module 16 `PeriodicKernelTailBounds.lean`: `trigBall12` + `expNegUpper` + 220-box 1D Gaussian moments + joint-`s` `outerSmoothedJet` + 4-coord `HasPrimaryDerivChain`/`HasAuxDerivChain` + 256-panel `odd_tail_le_of_near_one_radial_fourth_deriv_bound` closing `tail_4(2399) <= 3.3e-6` (or `tail_4(2663) <= 2.3e-6`).
+   - Module 17 `PolynomialHeadPropagation.lean`: Row-wise `l^1` head propagation, 4-fold tensor `l^2` error `(1+eta)^4 - 1`, global `16*pi`-periodic `F_m` error `eta_m`, conditional profile error `eps_j`, and `hadamard8` + `w = z^2` soundness.
+   - Content-named pure-kernel certificate modules + `CubicHyperplaneMixtureUpperBound.lean` proving `realGrothendieckConstant < 1779688 / 1000000`.
+   - Delete `STATE.md` and `experiments/real-grothendieck-constant/`, wire into `TruthMines.lean`, `TruthMines/README.md`, `TruthMines/RealGrothendieckConstant/README.md`, and `Questions.lean` (`@[open_question, search_keys ...]`), pass all 4 verification gates (`-DwarningAsError=true`, `verify_lean.py --compiled`, `#frontier`, `check_submission.py --diff main --run-verifiers`), and promote to `review/grothendieck-constant-exact-value`.
