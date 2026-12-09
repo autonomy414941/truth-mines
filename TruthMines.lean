@@ -125,3 +125,4 @@ import TruthMines.CyclicPhaseMomentMatching.Questions
 import TruthMines.RyserLatinSquareTransversal.Questions
 import TruthMines.TotalColoringIndependentBlowups
 import TruthMines.ChowdhuryArcMatrixRankSeparation.Questions
+import TruthMines.CatalecticantCubicArcRigidity.Questions
