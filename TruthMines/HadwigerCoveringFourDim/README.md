@@ -4,7 +4,7 @@ Clean-room Lean 4 formalization of the four-dimensional Hadwiger covering proble
 establishing an unconditional proof of `H_4 <= 92` together with a purely algebraic polar
 determinant reduction and unconditional solutions of major Case-2 Subcase-2b regimes for `H_4 <= 91`.
 
-## Module Overview (7,854 Lines, 9 Kernel-Verified Modules)
+## Module Overview (9,885 Lines, 10 Kernel-Verified Modules)
 
 1. `IlluminationAndHomothets.lean` — Boltyanski-Hadwiger equivalence between covering by smaller
    positive homothets and boundary illumination, affine invariance, and width-1 shared-illumination
@@ -40,3 +40,5 @@ determinant reduction and unconditional solutions of major Case-2 Subcase-2b reg
    (`coveredBySmallerHomothets_ninety_one_near_midpoint`), and complete unconditional `H_4 <= 91`
    across all symmetric-contact Case-2 bodies (`c_j(k) = t` for all `t in (0, 1)`,
    `coveredBySmallerHomothets_ninety_one_of_symmetric_contacts`).
+
+10. `SymmetricGroupAndPinchingObstructions.lean` — Full `S_4` coordinate-permutation invariance (`232` distinct quarter-grid boxes across `16` corners, `96` edges, `24` central diagonal faces, and `96` adjacent half-strip faces), `HasSymmetricGroupPolarCertificate` master reduction (`coveredBySmallerHomothets_ninety_one_symmetricGroup_polar_reduction`), `2 x 2`-minor off-diagonal pinching (`offDiag_mul_abs_le_of_pinching_minors`, `polar_pair_sum_le_one_add_sq_near_midpoint`, `polar_total_offDiag_sum_le_six_near_midpoint`), `Q_K` witness cross-truncation (`polar_witness_cross_truncation`), `S_4`-permuted central diagonal-face illumination (`coveredBySmallerHomothets_ninety_one_of_permuted_central_diagFace`), and unconditional `H_4 <= 91` on the widened 12D open midpoint hypercube `|c_j(k) - 1/2| < 1 / 256` (`coveredBySmallerHomothets_ninety_one_near_midpoint_wide`, `64x` wider per coordinate).

@@ -11,7 +11,7 @@
 
 ## Verified Lean 4 Theorems on `wip/hadwiger-covering-d4`
 
-All 9 modules in `TruthMines/HadwigerCoveringFourDim/` (7,854 lines; `0 sorry`, `0 native_decide`,
+All 10 modules in `TruthMines/HadwigerCoveringFourDim/` (9,885 lines; `0 sorry`, `0 native_decide`,
 standard axioms `[propext, Classical.choice, Quot.sound]`) establish:
 
 1. **Unconditional `H_4 <= 92`** (`coveredBySmallerHomothets_ninety_two`) and unconditional
@@ -35,3 +35,9 @@ standard axioms `[propext, Classical.choice, Quot.sound]`) establish:
      illumination, `t = 1/4` polar determinant `256/189 > 1`, `(1/4, 1/3)` box-68 orthotope
      illumination, `t = 1/3` polar determinant `27/16 > 1`, `(1/3, 1/2)` box-54 orthotope
      illumination, `t = 1/2` midpoint obstruction `6/5 > 1`, and `(1/2, 1)` Subcase-2a shared tip.
+
+4. **`S_4` 232-Box Master Polar Reduction, `2 x 2`-Minor Pinching & `< 1 / 256` Hypercube** (`SymmetricGroupAndPinchingObstructions.lean`):
+   - `coveredBySmallerHomothets_ninety_one_symmetricGroup_polar_reduction`: lifts the 88-box blocking constraint simultaneously across all `24` coordinate permutations `sigma in S_4` (`232` distinct quarter-grid boxes) inside a single shared `(PointPool, PolarPool)`.
+   - `polar_pair_sum_le_one_add_sq_near_midpoint` & `polar_total_offDiag_sum_le_six_near_midpoint`: `2 x 2` determinant pinching forces `c_{i,j} + c_{j,i} <= 1 + 384 * eps^2` (`24 * eps <= 1`) and `sum_{i != j} c_{i,j} <= 6` (`34 * eps <= 1`).
+   - `coveredBySmallerHomothets_ninety_one_near_midpoint_wide`: combines two-round `2 x 2` pinching, active-positive cofactor selection (`<= -5/6`), and `Q_K` witness cross-truncation to expand the machine-verified 12D open midpoint hypercube from `1 / 16384` to `1 / 256` (`2^{72}` volume gain).
+   - **Exact Hub-Pinching Blueprint for the Asymmetric `3`-vs-`1` Cone**: Numerical LP and adversarial polar diagnostics establish that the `3`-vs-`1` family (`c_{i,j} = 1/2 - eps` for `i in {0,1,2}`, `c_{3,j} = 1/2 + alpha * eps`) ceases to evade the `232` boxes by `eps = 0.125..0.130` (`evading alphas = []`), while across `eps in [1/256, 0.115]` the 6 hub pair vectors `{w^{(i,3)}, w^{(3,i)} : i = 0,1,2}` coupled with the `S_3`-symmetric triple of source-`3` central diagonal-face blockers `(d3_z0, d3_z1, d3_z2)` plus `corner_3` force `max |det| >= 1.027..1.232 > 1` without relying on the loose inner-triangle pairs.
