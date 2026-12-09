@@ -6,7 +6,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 | Package | Role | Consumers |
 | --- | --- | --- |
-| [Core/ArcMatrix.lean](Core/ArcMatrix.lean) | Finite arcs, Chowdhury’s determinant matrix, and the projective Vandermonde formula | `ChowdhuryArcMatrixRankSeparation` |
+| [Core/ArcMatrix.lean](Core/ArcMatrix.lean) | Finite arcs, Chowdhury’s determinant matrix, and the projective Vandermonde formula | `ChowdhuryArcMatrixRankSeparation`, `ArcMatrixKernelRigidity`, `FanSubfieldObstruction` |
 | [Core/BetaIntegral.lean](Core/BetaIntegral.lean) | Real beta integrals and the fundamental theorem of calculus on open intervals | `BivariateFModes`, `ReciprocalGammaLogConcavity` |
 | [Core/BipartiteListColoring.lean](Core/BipartiteListColoring.lean) | König edge coloring and Galvin list edge coloring for finite bipartite multigraphs | `TotalColoringIndependentBlowups` |
 | [Core/ChvatalHanson.lean](Core/ChvatalHanson.lean) | Edge bound for a graph with bounded maximum degree and matching number | `SunflowerBounds` |
@@ -20,7 +20,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (79)
+## All packages (82)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -28,6 +28,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [AlmostHadamardAmplification](AlmostHadamardAmplification/README.md) | Universal order-four Hadamard and cyclic Fourier characterizations of flat unitaries for $E_p$, phase-selection minimality, explicit order-16 cutoff, and real flat orthogonal Hessian splitting | |
 | [AlpernRendezvous](AlpernRendezvous/README.md) | Alpern's symmetric rendezvous value on the line ($4.199 \le R^s \le 4.25452$) | [`PALOMAR-2026-12-05-000052`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000052&version=1) |
 | [AngularGaussianModes](AngularGaussianModes/README.md) | Modes and extrema classification of the elliptically symmetric angular Gaussian distribution | |
+| [ArcMatrixKernelRigidity](ArcMatrixKernelRigidity/README.md) | All-dimension normal-rational-curve gluing, Chowdhury double projection, exact characteristic-3 eight-arc rigidity (`H4*(5)`), Cayley–Bacharach form-relation kernels, and projected-NRC slope barriers | |
 | [BiTwistedConjugacyUpperBound](BiTwistedConjugacyUpperBound/README.md) | Bi-twisted conjugacy upper bounds in finite groups | |
 | [BivariateFModes](BivariateFModes/README.md) | Joint and conditional modes, conditional bimodality counterexample, and sharp $\mathrm{TP}_2$ boundary of the El-Bassiouny–Jones bivariate $F$ distribution | |
 | [BondyLongestCycle](BondyLongestCycle/README.md) | Bondy's 1980 longest-cycle conjecture (minimum-degree version, $k = 4$, all $n$) | [`PALOMAR-2026-12-05-000066`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000066&version=1) |
@@ -44,6 +45,8 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [EarIntersectingTriangulations](EarIntersectingTriangulations/README.md) | Exact ear-intersecting Kalai–Meagher conjecture for convex $n$-gon triangulations ($n \ge 4$) | [`PALOMAR-2026-12-06-000008`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000008&version=1) |
 | [ErdosMatchingNearPerfect](ErdosMatchingNearPerfect/README.md) | Explicit quadratic near-perfect clique range for the Erdős matching conjecture ($k \ge 5$ and $5$-uniform $s \ge 138$) | |
 | [EvasivenessTenVertices](EvasivenessTenVertices/EngstromOrbits.lean) | Engström orbits and fixed-point values for 10-vertex evasiveness | |
+| [FanSubfieldObstruction](FanSubfieldObstruction/README.md) | Complete $\mathbb{F}_{81}$ Chowdhury height rigidity on lifts of both $\mathbb{F}_9$ ten-arcs (`Glynn10` and `NRC10`), refutation of standalone $D_3^{(2)}(9)$ rigidity, and projection vacuity at the MDS lift | |
+| [FanSystemConicRigidity](FanSystemConicRigidity/README.md) | Sharp projective conic rigidity of Fan's reduced matching system $D_2^{(1)}(H)$ on planar six-arcs and all-dimension Cremona linear vanishing | |
 | [FirschingPolytopality](FirschingPolytopality/README.md) | 4-dimensional polytope realizability of Firsching's 12-vertex neighborly 3-sphere $F_{374225}$ | [`PALOMAR-2026-12-05-000095`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000095&version=1) |
 | [FlatCoEulerianGraphs](FlatCoEulerianGraphs/README.md) | Flat co-Eulerian graphs over $\mathbb{F}_2$ | |
 | [FusionSystemDadeCancellation](FusionSystemDadeCancellation/Main.lean) | Master alternating-sum cancellation for saturated fusion systems (abstract KLLS Conjectures 2.11 & 2.12 schemas) | |

@@ -1,0 +1,22 @@
+import TruthMines.FanSubfieldObstruction.GlynnSplit.Checks
+import TruthMines.FanSubfieldObstruction.GlynnSplit.HeightWords
+import TruthMines.FanSubfieldObstruction.GlynnSplit.Data10102
+
+namespace TruthMines.FanSubfieldObstruction.GlynnSplitInputs
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+theorem products10102x01245 : Products row10102 row01245 basis10102x01245
+    combine10102x01245 inverse10102x01245 left10102x01245 right10102x01245 := by
+  constructor <;> check_rows
+
+theorem products10102x01267 : Products row10102 row01267 basis10102x01267
+    combine10102x01267 inverse10102x01267 left10102x01267 right10102x01267 := by
+  constructor <;> check_rows
+
+theorem products10102x01286 : Products row10102 row01286 basis10102x01286
+    combine10102x01286 inverse10102x01286 left10102x01286 right10102x01286 := by
+  constructor <;> check_rows
+
+end TruthMines.FanSubfieldObstruction.GlynnSplitInputs
