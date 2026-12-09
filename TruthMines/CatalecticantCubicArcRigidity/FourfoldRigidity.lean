@@ -5,10 +5,15 @@ set_option autoImplicit false
 /-!
 # Complete Biconditional Catalecticant Cubic Hasse-Jet Rigidity in `PG(4, F)`
 
-Over every field `F` with `(2 : F) ≠ 0` (including characteristic `3`), every projective `m`-arc
-(`m ≥ 7`) in `PG(4, F)` satisfies `Module.finrank F (CubicHasseJetNullspace v) ≤ 1`
-(`cubicHasseJet_fourfold_finrank_le_one`), and for `m ≥ 8` (`m = 2r`, one point below Castelnuovo's
-classical `2r + 1 = 9` quadric-intersection threshold):
+Over every field `F` with `(2 : F) ≠ 0` (uniformly across characteristic `3`, characteristics
+`≥ 5`, and characteristic `0`), every projective `m`-arc (`m ≥ 7`) in `PG(4, F)` (`r = 4`)
+satisfies `Module.finrank F (CubicHasseJetNullspace v) ≤ 1`
+(`cubicHasseJet_fourfold_finrank_le_one`), matching the unique secant-variety cubic `σ₂(C₄)` of
+the rational normal quartic through `r + 3 = 7` points in general linear position (cf. the
+defective `(r = 4, d = 3, m = 7)` case of Alexander–Hirschowitz 1995 / Brambilla–Ottaviani 2008).
+
+For `m ≥ 8` (`m = r + 4 = 2r`, the minimum non-trivial arc size in `PG(4, F)` and three points
+below Castelnuovo's classical `2r + 3 = 11` quadric-intersection threshold):
 `Module.finrank F (CubicHasseJetNullspace v) = 1 ↔ LiesOnProjectiveNRC v`
 (`cubicHasseJet_fourfold_finrank_eq_one_iff`, `cubicHasseJet_fourfold_nrc_rigidity_iff`).
 -/

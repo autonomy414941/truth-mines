@@ -5,7 +5,41 @@ import TruthMines.CatalecticantCubicArcRigidity.FivefoldBoundsAndSharpness
 set_option autoImplicit false
 
 /-!
-# Catalecticant Cubic Hasse-Jet Rigidity and Frobenius-Bidegree Obstructions on Projective Arcs
+# Catalecticant Cubic First-Order Hasse-Jet Rigidity on Projective Arcs
+
+Frontier theorems and open converse for homogeneous cubics vanishing together with all first
+partial derivatives (`CubicHasseJetNullspace v`) along projective `m`-arcs `v` (`IsArc v`, general
+linear position) over arbitrary fields:
+
+* **Relation to Alexander–Hirschowitz double-point interpolation** (Alexander–Hirschowitz,
+  *J. Algebraic Geom.* 4 (1995), 201–222; Brambilla–Ottaviani, *J. Pure Appl. Algebra* 212 (2008),
+  1229–1251, `arXiv:math/0701409`): in characteristic `0`, *Zariski-general* point sets have the
+  expected cubic double-point dimension except at `(r = 4, d = 3, m = 7)` (the secant cubic
+  `σ₂(C₄)` of the unique rational normal quartic through `7` points), vanishing generically for
+  `m ≥ 8` in `PG(4)` and `m ≥ 10` in `PG(5)`. Here we classify *all* projective `m`-arcs (`IsArc`)
+  over arbitrary fields without Zariski-genericity or characteristic-`0` hypotheses: in `PG(4, F)`
+  with `(2 : F) ≠ 0` and `m ≥ 8`, `dim_F = 1 ↔ LiesOnProjectiveNRC v`
+  (`ThreefoldAndFourfoldCubicJetRigidity`); in `PG(5, F)` of arbitrary characteristic and `m ≥ 10`,
+  `dim_F ≤ 4` uniformly with `dim_F = 4` on every normal rational quintic arc
+  (`FivefoldCubicJetExactCapAndNineArcSharpness`).
+* **Relation to Castelnuovo's rational normal curve thresholds and Veronese / Cayley–Bacharach
+  geometry** (Castelnuovo 1889; Griffiths–Harris, *Principles of Algebraic Geometry*, p. 531;
+  Chern–Griffiths 1978, Lemma 1.4; Harris, *Algebraic Geometry: A First Course*, Lectures 1 & 9):
+  in `PG(r, F)`, every `(r + 3)`-arc lies on a unique NRC whereas Castelnuovo's quadric-intersection
+  criterion requires `m ≥ 2r + 3` points (`11` in `PG(4, F)`, `13` in `PG(5, F)`; `2r + 1` is only
+  the degree-`2` Hilbert function `h_{C_r}(2)`). Thus `m = 8 = r + 4 = 2r` in `PG(4, F)` sits right
+  at the minimum non-trivial arc size, three points below Castelnuovo's `2r + 3 = 11` threshold. In
+  `PG(5, F)` at `m = 9 = r + 4`, nine Cayley–Bacharach base points of a plane cubic pencil embedded
+  via the Veronese surface `ν₂(P²) ⊂ P⁵` in general linear position over `ZMod 19` carry a
+  `4`-dimensional space of singular cubics (`Sym²` of the pencil plus the `3 × 3` symmetric secant
+  determinant of `ν₂(P²)`) without lying on a normal rational quintic, proving sharpness of
+  `m ≥ 10 = 2r` (three points below `2r + 3 = 13`).
+* **Relation to MDS conjecture and Chowdhury–Fan arc matrices** (Ball 2012; Chowdhury,
+  *Electron. J. Combin.* 23(4) (2016), #P4.22, `arXiv:1511.03623`; Fan 2026, `arXiv:2610.03740`):
+  at `(b, e, m) = (4, 1, 8)`, Chowdhury's matrix `M_v^{↑1}` loses Fan's full-row-rank property on
+  NRC `8`-arcs in characteristic `3`, while in characteristics `≠ 2, 3` it has full row rank on
+  *every* `8`-arc and thus cannot separate NRC from non-NRC `8`-arcs; `CubicHasseJetNullspace v`
+  separates NRC `m`-arcs (`m ≥ 8`) uniformly across all characteristics `≠ 2`.
 -/
 
 open MvPolynomial TruthMines.ArcMatrix
@@ -14,30 +48,12 @@ namespace TruthMines.CatalecticantCubicArcRigidity
 
 local instance : Fact (Nat.Prime 19) := ⟨by decide⟩
 
-/-- First-order Hasse-jet collapse for Frobenius-bidegree `(1, d₁)` forms in positive
-characteristic together with the universal bidegree-`(2, 2)` Frobenius-curve syzygy. -/
-@[open_question, search_keys "Stepanov method" "Frobenius bidegree" "Hasse derivative" "MDS conjecture"]
-def FrobeniusBidegreeJetCollapseAndCurveSyzygy : Prop :=
-  (∀ (F : Type) [Field F] (k p : ℕ) [CharP F p], 0 < p →
-    ∀ (Q : Fin k → MvPolynomial (Fin k) F) (G : Set (Fin k → F)),
-      (∀ v ∈ G, eval v (frobeniusBidegreeLinearForm p Q) = 0 ∧
-        ∀ i : Fin k, eval v (pderiv i (frobeniusBidegreeLinearForm p Q)) = 0) ↔
-      (∀ i : Fin k, ∀ v ∈ G, eval v (Q i) = 0)) ∧
-  (∀ (R : Type) [CommRing R] (p k : ℕ) (t : R),
-    eval (frobeniusCurvePoint p k t) (frobeniusCurveBidegreeTwoForm (R := R) p k) = 0 ∧
-    ∀ j : Fin (k + 3),
-      eval (frobeniusCurvePoint p k t)
-        (pderiv j (frobeniusCurveBidegreeTwoForm (R := R) p k)) = 0)
-
-theorem frobeniusBidegreeJetCollapseAndCurveSyzygy_proved :
-    FrobeniusBidegreeJetCollapseAndCurveSyzygy :=
-  ⟨fun _ _ _ p _ hp Q G => frobeniusBidegreeLinear_jet_vanish_iff p hp Q G,
-   fun _ _ p k t => frobeniusCurveBidegreeTwo_jet_vanish p k t⟩
-
 /-- Complete Catalecticant cubic first-order Hasse-jet vanishing on projective arcs in `PG(3, F)`
 (`m ≥ 5`, characteristic-free) and biconditional normal rational curve rigidity in `PG(4, F)`
-(`m ≥ 8`, `(2 : F) ≠ 0`, one point below Castelnuovo's nine-point quadric threshold). -/
-@[open_question, search_keys "Catalecticant cubic" "normal rational curve" "Castelnuovo lemma" "projective arc rigidity"]
+(`m ≥ 8`, `(2 : F) ≠ 0`, at the minimum non-trivial arc size `r + 4 = 8` and three points below
+Castelnuovo's eleven-point `2r + 3 = 11` quadric-intersection threshold). -/
+@[open_question, search_keys "Catalecticant cubic" "normal rational curve" "Castelnuovo lemma"
+  "projective arc rigidity"]
 def ThreefoldAndFourfoldCubicJetRigidity : Prop :=
   (∀ (F : Type) [Field F] (m : ℕ), 5 ≤ m →
     ∀ v : Matrix (Fin m) (Fin 4) F, IsArc v →
@@ -60,7 +76,8 @@ theorem threefoldAndFourfoldCubicJetRigidity_proved :
 /-- Characteristic-free `PG(5, F)` Catalecticant cubic first-order Hasse-jet dimension cap
 (`finrank ≤ 4` for `m ≥ 10`), exact normal rational curve nullity (`finrank = 4`), and sharp
 nine-arc Veronese Cayley–Bacharach counterexample over `ZMod 19`. -/
-@[open_question, search_keys "Catalecticant cubic" "Veronese surface" "Cayley-Bacharach" "normal rational quintic"]
+@[open_question, search_keys "Catalecticant cubic" "Veronese surface" "Cayley-Bacharach"
+  "normal rational quintic"]
 def FivefoldCubicJetExactCapAndNineArcSharpness : Prop :=
   (∀ (F : Type) [Field F] (m : ℕ), 10 ≤ m →
     ∀ v : Matrix (Fin m) (Fin 6) F, IsArc v →
@@ -84,7 +101,8 @@ theorem fivefoldCubicJetExactCapAndNineArcSharpness_proved :
 with `(2 : F) ≠ 0`, a nonzero `X_5`-independent cubic in `CubicHasseJetNullspace v` on an
 `(m + 1)`-arc (`m ≥ 8`) normalized at `v_5 = e_5` forces the projected `m`-arc in `PG(4, F)` to
 lie on a normal rational curve. -/
-@[open_question, search_keys "Catalecticant cubic" "projection from a point" "normal rational curve" "PG(5)"]
+@[open_question, search_keys "Catalecticant cubic" "projection from a point"
+  "normal rational curve" "PG(5)"]
 def FivefoldProjectionKernelNrcDescent : Prop :=
   ∀ (F : Type) [Field F], (2 : F) ≠ 0 →
     ∀ (m : ℕ) (hm : 8 ≤ m) (v : Matrix (Fin (m + 1)) (Fin 6) F),
@@ -99,11 +117,12 @@ theorem fivefoldProjectionKernelNrcDescent_proved :
   exact fivefold_finalDeriv_kernel_implies_projected_nrc htwo hm
     ((isProjectiveArc_iff_isArc (by omega) v).mpr hv) hvertex hP hP_nz hpd
 
-/-- Open converse in `PG(5, F)` one point below Castelnuovo's eleven-point quadric threshold:
-over every field `F` with `(2 : F) ≠ 0`, does attaining the maximal Catalecticant cubic
-first-order Hasse-jet nullity `finrank = 4` on a projective `m`-arc (`m ≥ 10`) in `PG(5, F)`
-conversely force the arc to lie on a normal rational curve? -/
-@[open_question, search_keys "Catalecticant cubic" "normal rational quintic" "secant variety of cubics" "projective ten-arc"]
+/-- Open converse in `PG(5, F)` three points below Castelnuovo's thirteen-point (`2r + 3 = 13`)
+quadric-intersection threshold: over every field `F` with `(2 : F) ≠ 0`, does attaining the maximal
+Catalecticant cubic first-order Hasse-jet nullity `finrank = 4` on a projective `m`-arc (`m ≥ 10`)
+in `PG(5, F)` conversely force the arc to lie on a normal rational curve? -/
+@[open_question, search_keys "Catalecticant cubic" "normal rational quintic"
+  "secant variety of cubics" "projective ten-arc"]
 def FivefoldTenArcCubicJetRigidityConverse : Prop :=
   ∀ (F : Type) [Field F], (2 : F) ≠ 0 →
     ∀ (m : ℕ), 10 ≤ m →
