@@ -32,6 +32,7 @@ CROSS_DECOMP_SIZE = int(
 )
 
 EXPECTED_PHYSICAL_SHA256 = "e90e7e3640c53567f1750b5e9e5a5f87df614c417751d5775358fbaccae32b7c"
+EXPECTED_TERMINAL_SHA256 = "3153a67f22a9565253bcda39ae1b6f3d2251e0c91a0ff6c911bf43d470d171b4"
 EXPECTED_CROSS_SHA256 = "21d7ab8fa40d8bcf5667ae13ac00f30be09cd781669b818d7d6a0b5bb61f4db4"
 
 
@@ -128,6 +129,10 @@ def main():
         "unexpected physical-grammar.json.gz SHA-256",
     )
     base.require(
+        sha256_file(HERE / "terminal-grammar.json.gz") == EXPECTED_TERMINAL_SHA256,
+        "unexpected terminal-grammar.json.gz SHA-256",
+    )
+    base.require(
         sha256_file(HERE / "cross-decomposition-grammar.json.gz") == EXPECTED_CROSS_SHA256,
         "unexpected cross-decomposition-grammar.json.gz SHA-256",
     )
@@ -144,6 +149,7 @@ def main():
 
     check_unification_shapes(physical_history, cross_history, start_index)
     merged_rects, atomic_tuples = count_dag_tuples(cross_data, start_index)
+    base.require(merged_rects == 101326, "unexpected merged suffix-DAG rectangle count")
     base.require(atomic_tuples == 177370, "unexpected shattered atomic 12-tuple count")
     base.require(
         cross_size == CROSS_DECOMP_SIZE and cross_size > rect_size > ahmed_size,
