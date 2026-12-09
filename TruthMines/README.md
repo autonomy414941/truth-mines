@@ -20,7 +20,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (79)
+## All packages (80)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -38,6 +38,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [CirculantEvenCycles](CirculantEvenCycles/README.md) | Circulant even cycle decompositions | |
 | [CyclicPhaseMomentMatching](CyclicPhaseMomentMatching/README.md) | Exact acyclic order cost ($n$ or $n + 1$), sharp Bobbio–Horváth–Telek compact-strip cap, cyclic feedback witnesses ($n \ge 3$), and initial-atom removal crossover $x_* = (n + 5) / (n + 2)$ for three-moment phase-type matching | |
 | [CyclicShiftRearrangement](CyclicShiftRearrangement/README.md) | Weighted cyclic shift least numerical range rearrangements | |
+| [DirichletEigenvalueRatioBounds](DirichletEigenvalueRatioBounds/README.md) | Planar Dirichlet Laplacian eigenvalue ratio bounds ($\lambda_3/\lambda_1 < \frac{3775663}{1024000}$, $(\lambda_2+\lambda_3)/\lambda_1 < \frac{5400747}{1024000}$) | |
 | [DisconnectedRealizationSpace](DisconnectedRealizationSpace/README.md) | 12-point rank-3 oriented matroid with a disconnected realization space | [`PALOMAR-2026-12-05-000064`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000064&version=1) |
 | [DivisibleGroupWordEquations](DivisibleGroupWordEquations/README.md) | Hillar–Levine–Rhea Conjecture 1.4: universal word equations in uniquely divisible groups | |
 | [DoubleBroomWeakSaturation](DoubleBroomWeakSaturation/README.md) | Minimum weakly saturated double brooms | |

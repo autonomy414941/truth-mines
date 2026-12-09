@@ -125,3 +125,5 @@ import TruthMines.CyclicPhaseMomentMatching.Questions
 import TruthMines.RyserLatinSquareTransversal.Questions
 import TruthMines.TotalColoringIndependentBlowups
 import TruthMines.ChowdhuryArcMatrixRankSeparation.Questions
+import TruthMines.DirichletEigenvalueRatioBounds.MainBounds
+import TruthMines.DirichletEigenvalueRatioBounds.Questions
