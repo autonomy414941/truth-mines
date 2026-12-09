@@ -1256,6 +1256,11 @@ private lemma verifyCellSides_sound
           · exact hhead p hp
           · exact htail hp h h_in_tail
 
+lemma isConstantWidthOne_placementMotion {K : Set Plane} (hK : IsConstantWidthOne K)
+    (τ : ℝ) (j : Fin 6) (flipNeg : Bool) (c : Plane) :
+    IsConstantWidthOne (placementMotion τ j flipNeg c '' K) := by
+  unfold placementMotion; dsimp only; exact hK.image_planarRigidMotion _ _ _ _ _
+
 private lemma verifyBracketCells_cover_and_endSign
     {segs : Fin 8 → SegSpec} {sideTable : List SideChoices}
     {K : Set Plane} (hK : IsConstantWidthOne K)
@@ -1283,6 +1288,7 @@ private lemma verifyBracketCells_cover_and_endSign
       (∀ τ : ℝ, (x : ℝ) / 32768 ≤ τ ∧ τ ≤ (yEnd : ℝ) / 32768 →
         mismatchReal K τ = 0 →
         ∃ M : Plane ≃ᵢ Plane,
+          IsConstantWidthOne (M '' K) ∧
           (∀ m : Fin 6, supportFun (M '' K) (hexNorm m) = 1 / 2) ∧
           M '' K ⊆ polyOfHalfPlanes stagePlanes) := by
   have hS : (0 : ℝ) < (gridS : ℝ) := gridS_real_pos
@@ -1348,7 +1354,7 @@ private lemma verifyBracketCells_cover_and_endSign
               ⟨(hhrX.1 j).1, (hhrX.1 j).2, (hhrX.1 j2).1, (hhrX.1 j2).2, (hhrX.1 j4).1, (hhrX.1 j4).2⟩
               ⟨(hhrY.1 j).1, (hhrY.1 j).2, (hhrY.1 j2).1, (hhrY.1 j2).2, (hhrY.1 j4).1, (hhrY.1 j4).2⟩
               hτ hmis stagePlanes sideTable hvalid sccs hok
-            exact ⟨_, placementMotion_centered_hexNorm hK hmis j flipNeg, hsub⟩
+            exact ⟨_, isConstantWidthOne_placementMotion hK _ _ _ _, placementMotion_centered_hexNorm hK hmis j flipNeg, hsub⟩
         · have hf : (if startPos then decide (mismHi hrY < 0) else decide (mismLo hrY > 0)) = false :=
             Bool.eq_false_iff.mpr hsign_ok
           simp [hf] at hok
@@ -1386,7 +1392,7 @@ private lemma verifyBracketCells_cover_and_endSign
               ⟨(hhrX.1 j).1, (hhrX.1 j).2, (hhrX.1 j2).1, (hhrX.1 j2).2, (hhrX.1 j4).1, (hhrX.1 j4).2⟩
               ⟨(hhrY.1 j).1, (hhrY.1 j).2, (hhrY.1 j2).1, (hhrY.1 j2).2, (hhrY.1 j4).1, (hhrY.1 j4).2⟩
               ⟨hτ.1, hleft⟩ hmis stagePlanes sideTable hvalid sccs hcellOk
-            exact ⟨_, placementMotion_centered_hexNorm hK hmis j flipNeg, hsub⟩
+            exact ⟨_, isConstantWidthOne_placementMotion hK _ _ _ _, placementMotion_centered_hexNorm hK hmis j flipNeg, hsub⟩
         · push Not at hleft
           exact hcoverRest τ ⟨hleft.le, hτ.2⟩ hmis
 
@@ -1408,6 +1414,7 @@ theorem verifyPlacementLeaf_sound
     (cert : PlacementCert)
     (hok : verifyPlacementLeaf segs sideTable basePlanes b activePlanes cert = true) :
     ∃ M : Plane ≃ᵢ Plane,
+      IsConstantWidthOne (M '' K) ∧
       (∀ m : Fin 6, supportFun (M '' K) (hexNorm m) = 1 / 2) ∧
       M '' K ⊆ polyOfHalfPlanes stagePlanes := by
   have hhex_le : ∀ m : Fin 6, supportFun K (hexNorm m) ≤ 1 / 2 := fun m => (hhex m).le
@@ -1431,7 +1438,7 @@ theorem verifyPlacementLeaf_sound
       exact hhex _
     have hCW_M : IsConstantWidthOne (M '' K) := by
       unfold M placementMotion; dsimp only; exact hK.image_planarRigidMotion _ _ _ _ _
-    refine ⟨M, hhex_M, ?_⟩
+    refine ⟨M, hCW_M, hhex_M, ?_⟩
     induction hvalid generalizing sideWits with
     | nil => intro p _ h hh; simp at hh
     | cons hsc hrest ih =>
