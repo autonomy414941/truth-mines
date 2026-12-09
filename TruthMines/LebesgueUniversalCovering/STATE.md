@@ -1,25 +1,21 @@
-# Lebesgue Universal Covering (< 0.844087) Worktree Handoff State
+# Work-in-Progress State: Lebesgue Universal Covering (`< 0.844087`)
 
-## Verified Lean 4 Modules (16 modules, `-DwarningAsError=true`, 0 warnings, 0 `sorry`, 0 `native_decide`)
-1. `KernelTypes.lean` (pure `Rat`/`Int`/`Fin` kernel certificate types & verifiers; 1,147 MB MAXRSS — decouples certificate checking from `MeasureTheory`'s 3.6 GB RSS overhead)
-2. `TreeCutHelpers.lean` (constructor abbreviations, `mkPairSegs_valid`, explicit-nil grid builders `rowJobs_nil_ok` / `upperTriGrid_nil_ok` / `rectGrid_nil_ok`)
-3. `BaselineCertificates.lean` (174 baseline rational half-planes & witnesses)
-4. `StageBaselineExclusion.lean` (447-node baseline exclusion stage, verified via `decide +kernel` at 1,800 MB MAXRSS)
-5–16. Mathematical soundness engine relinked against `KernelTypes.lean`: `Defs.lean`, `PlanarPolygonArea.lean`, `ConstantWidthCompletion.lean`, `SlantedOctagon.lean`, `SegmentBounds.lean`, `RotationPlacement.lean`, `TreeVerifier.lean`, `PlacementVerifier.lean`, `QuerySpecVerifier.lean`, `GibbsBaseline.lean`, `StageBootstrap.lean`, `FinalPolygonArea.lean`.
+## Verified Lean 4 Modules (16 modules, `0` warnings, `0` `sorry`, `0` `native_decide`)
+All 16 engine and baseline modules compile under `LEAN_PATH=/tmp/leb_olean lean-mathlib -DwarningAsError=true` within the 4,096 MB memory cap:
+- Lightweight pure-rational/integer certificate layer: `KernelTypes.lean` (`1,147 MB` MAXRSS), `TreeCutHelpers.lean`, `BaselineCertificates.lean`, `StageBaselineExclusion.lean`.
+- Mathematical soundness layer: `Defs.lean`, `PlanarPolygonArea.lean`, `ConstantWidthCompletion.lean`, `SlantedOctagon.lean`, `SegmentBounds.lean`, `RotationPlacement.lean`, `TreeVerifier.lean`, `PlacementVerifier.lean`, `QuerySpecVerifier.lean`, `GibbsBaseline.lean`, `StageBootstrap.lean`, `FinalPolygonArea.lean`.
 
-Compiled `.olean` cache is preserved at `/tmp/leb_olean/TruthMines/LebesgueUniversalCovering/`.
+## Completed Breakthroughs in Current Turn
+1. **Upgraded C++17 + GMP Multi-Threaded Solver & Witness Engine (`/tmp/leb_work/fast_cert_engine.cpp`)**:
+   - Added exact `(vx, vy)` memoization (`PairHash` hash map in `WitnessedModel::best_witness`) and `split_depth = 10` parallel work distribution across 7 threads (`3.71s` for `4,821` fully witnessed + backward-step-pruned nodes, ~60–100x faster than Python solve+witness and `26%` smaller trees).
+   - Identified geometric barrier (`tv = 0.435` infeasible; `tv = 0.425` required; `kv = +0.080` pinches right leg while smooth `Δkv ≤ 0.036` steps up to `kv = +0.056, dv = 0.000456` with refined outer fan `lv = 3, ng = 16, eps1 = 3e-9` keep `core_three` unchanged and achieve exact certified star-polygon area `0.844086956096 < 844087 / 1000000` with all Farkas witnesses pre-verified).
+2. **Detached Background Witnessed Ladder Generation (`/tmp/leb_work/run_cpp_ladder.py`)**:
+   - Running detached via `setsid nohup`, logging to `/tmp/leb_work/cpp_ladder_bg.log`, saving incremental checkpoints to `/tmp/leb_work/cpp_witnessed_partial.json` and the complete Lean-mirror-verified witnessed package to `/tmp/leb_work/cpp_witnessed_cert.json`.
+3. **Fast Lean 4 Kernel Evaluator Prototype (`/tmp/leb_work/bench_ep.lean`)**:
+   - `verifyNodeF` (`EndPts8` endpoint precomputation + `withStrictInt` literal forcing + fuelled `PTree.insF 12` / `PTree.findF 12` + direct `Int` ops) ready to merge into `TreeCutHelpers.lean` with `verifyNodeF_sound : verifyNodeF ... = true → verifyCertNodeOptSym ... = true` and `chunk_limit = 20` cut lemmas.
 
-## Fast Call-By-Value Kernel Tree Evaluator (`/tmp/leb_work/bench_strict6.lean`)
-- Identified and solved Lean 4 kernel call-by-name WHNF thunk accumulation inside `Int.ofNat` / `BoxT`:
-  - `withStrictInt` outside `Option.some` and `BoxT.mk` forces `Nat.casesOn` / C++ GMP `reduce_nat` to collapse every box bound and rotated vector coordinate into a 3-node literal.
-  - Fuelled binary trie `PTree.insF 12` / `PTree.findF 12` avoids `WellFounded.fix` and `Array` `USize` FFI opacity in `decide +kernel`.
-  - Precompute `PTree.ofArray baseInt` as a top-level constant (or cut at `chunk_limit = 20`) and prove `verifyNodeF_sound` in `TreeCutHelpers.lean`.
-
-## Certificate Generation Status
-- Stages 0–5 (`StageBaselineExclusion` through `StageGentlePositiveKnot`, area `< 0.84408755`) backed up in `/tmp/leb_work/saved_through_gentle_posknot.json`.
-- Diagnosed why 2-layer `run_final_jump.py` stalled on `r=1`: dropping `StageSlightNegativeKnot` from `b_cur` left `c_gentle` unclipped across a 10x wider chord. Replaced with full telescoped `/tmp/leb_work/run_final_6layer.py` (PID `1298461`, log `/tmp/leb_work/final_6layer.log`, output `/tmp/leb_work/complete_posknot_cert.json`) stepping `StageGentlePositiveKnot (+0.015, 0.000449)` -> `StageModeratePositiveKnot (+0.034, 0.000457)` -> `StageFinalPositiveKnot (+0.052, 0.000465, sh=0)` (pre-verified 184-gon rational star area `0.844086982240 < 844087 / 1000000`).
-
-## Next Turn Checklist
-1. Check `/tmp/leb_work/final_6layer.log` and `/tmp/leb_work/complete_posknot_cert.json`.
-2. Add `verifyNodeF` + `verifyNodeF_sound` to `TreeCutHelpers.lean`, emit and compile all stage modules (splitting large stages into `<= 6,000`-node digit-free compass helper modules), `MainBound.lean`, and `Questions.lean`.
-3. Run `check-lean-claim --standalone`, `check_prior_art.py`, documentation/script cleanup, `check_submission.py --diff main`, and promote `wip/lebesgue-universal-covering` to `review/lebesgue-universal-covering`.
+## Immediate Next Steps on Resume
+1. Check `/tmp/leb_work/cpp_ladder_bg.log` and confirm `/tmp/leb_work/cpp_witnessed_cert.json` completed.
+2. Add `verifyNodeF`, `verifyNodeF_sound`, `certNodeF_splitVar_cut`, and `certNodeF_splitPlane_cut` to `TreeCutHelpers.lean` and recompile `TreeCutHelpers.olean`.
+3. Export `BaselineCertificates.lean`, `StageBaselineExclusion.lean`, and all 5 positive-knot ladder stages (`chunk_limit = 20`, digit-free compass sub-modules `<= 2,500` nodes each) directly from `/tmp/leb_work/cpp_witnessed_cert.json` (already witnessed — zero Python witnessing needed!) and compile in parallel across 4 `lean-mathlib` workers (`< 4,096 MB` MAXRSS each).
+4. Author and compile `MainBound.lean` (`volume C < ENNReal.ofReal (844087 / 1000000 : ℝ)`) and `Questions.lean`, run `check-lean-claim --standalone`, finalize `experiments/lebesgue-universal-covering/` scripts, `README.md`s, `prior-work.md`, delete `STATE.md` and `/tmp/leb_*`, pass `tools/check_submission.py --diff main`, and promote to `review/lebesgue-universal-covering`.
