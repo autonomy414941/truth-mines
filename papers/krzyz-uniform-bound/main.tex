@@ -1,0 +1,1304 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\Cmb}{C_{\mathrm{mb}}}
+\newcommand{\Csb}{C_{\mathrm{sb}}}
+\newcommand{\RE}{\operatorname{Re}}
+\newcommand{\IM}{\operatorname{Im}}
+\newcommand{\coef}[1]{[z^{#1}]}
+\newcommand{\us}{\_\allowbreak}
+
+\setlength{\emergencystretch}{2em}
+
+\title{A Kernel-Verified Uniform Bound of $0.85084$ for the \texorpdfstring{Krzy{\.z}}{Krzyz} Coefficient Problem}
+
+\author{Toru Tanaka\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $f(z) = \sum_{n \ge 0} a_n z^n$ be holomorphic in the unit disk with $0 < |f(z)| \le 1$.
+Krzy{\.z} conjectured in 1968 that $|a_n| \le 2/e \approx 0.7358$ for every $n \ge 1$.
+The conjecture is established in the published literature for $n \le 5$ and in recent computer-assisted preprints for $n = 6$ and $n = 7$, while the bounds valid for all $n$ simultaneously that are cited in the recent literature remain those of Horowitz (1978), $|a_n| \le 0.99988$, and Ermers (1990), $|a_n| \le 0.99918$.
+We prove that $|a_n| \le \Cmb < 0.85084$ for every $n \ge 1$, where $\Cmb \approx 0.8508332193$ is an explicit closed-form constant; in particular $|a_8| < 0.85084$.
+The margin $1 - \Cmb$ is $181.59$ times the margin of Ermers's bound, and the bound closes $56.45\%$ of the gap between the trivial bound $1$ and the conjectured value $2/e$.
+The proof reduces, via the finite Carath{\'e}odory--Toeplitz theorem, to singular inner functions with at most $n$ atoms, whose $n$-th coefficient is an oscillatory integral $\frac{1}{2\pi} \int \cos(\varphi(\theta) - n\theta - \theta_0) \, d\theta$; the distribution of the phase derivative $\varphi'$ is controlled by a cotangent Cauchy--Schwarz inequality.
+The new ingredients are a coupling of the sublevel and superlevel oscillation losses at the inner level crossings of $\varphi'$, which halves the boundary penalty of a direct estimate, and a ten-band Fubini decomposition of the superlevel set, which is combined by Abel summation into an explicit concave profile.
+A single-cutoff version of the argument gives $|a_n| < 0.86587$.
+All results are formalized in Lean~4 and checked by the Lean kernel using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; the single-cutoff bound is registered in the Palomar Registry as \nolinkurl{PALOMAR-2026-12-03-000074}.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Let $\D = \{z \in \mathbb{C} : |z| < 1\}$, and let $\cB$ denote the class of holomorphic functions $f(z) = \sum_{n \ge 0} a_n z^n$ on $\D$ with $0 < |f(z)| \le 1$ for all $z \in \D$.
+In 1968 Krzy{\.z}~\cite{krzyz1968} conjectured that
+\begin{equation}
+\label{eq:conjecture}
+|a_n| \le \frac{2}{e} \approx 0.7357588823 \qquad (f \in \cB,\ n \ge 1),
+\end{equation}
+with equality for the rotations of $\exp(-(1 + z^n)/(1 - z^n))$.
+
+\paragraph{Known cases.}
+The cases $n = 1$ and $n = 2$ are classical, and the cases $n = 3$ (Hummel, Scheinberg, and Zalcman~\cite{hummel1977}), $n = 4$ (Tan~\cite{tan1983} and Brown~\cite{brown1987}), and $n = 5$ (Samaris~\cite{samaris2003}) were settled subsequently; see Mart{\'i}n, Sawyer, Uriarte-Tuero, and Vukoti{\'c}~\cite{martin2015} for a modern account of the problem.
+Computer-assisted proofs have recently been announced for $n = 6$ by Wikstr{\"o}m~\cite{wikstrom2026} and for $n = 7$ by Xie~\cite{xie2026}; the second version of~\cite{wikstrom2026} verifies the case $n = 7$ independently.
+Other approaches and related questions include Szapiel's approach~\cite{szapiel1994}, the analogous coefficient problem for nonvanishing $H^p$ functions studied by Brown~\cite{brown1985}, the connection with an entropy conjecture found by Agler and McCarthy~\cite{agler2021}, structural properties of extremal functions~\cite{macdonald2026a}, a convolution inequality~\cite{macdonald2026b}, related extremal problems~\cite{instanes2026}, and a local form of the conjecture~\cite{stupin2026}.
+
+\paragraph{Uniform bounds.}
+For bounds valid for all $n \ge 1$ simultaneously, Horowitz~\cite{horowitz1978} proved
+\[
+|a_n| \le 1 - \frac{1}{3\pi} + \frac{4}{\pi} \sin \frac{1}{12} \approx 0.9998772379,
+\]
+and Ermers~\cite{ermers1990} improved this to
+\[
+|a_n| \le \frac{4}{5} + \frac{4}{\pi} \sin \frac{\pi}{20} \approx 0.9991785470.
+\]
+Krushkal~\cite{krushkal2022,krushkal2023} has published claimed proofs of the full conjecture.
+Wikstr{\"o}m~\cite{wikstrom2026} notes that these proofs are not generally accepted, and Instanes, Llinares, and Vukoti{\'c}~\cite{instanes2026} treat the conjecture as open and cite the bounds of Horowitz and Ermers as the standing uniform bounds.
+Both of these bounds lie within $10^{-3}$ of the trivial bound $|a_n| \le 1$.
+
+\subsection{Main results}
+
+Let $\delta_1, \dots, \delta_{10}$ and $c_1, \dots, c_{10}$ be the positive rational numbers listed in Table~\ref{tab:schedule} (Section~\ref{sec:schedule}), and define
+\begin{equation}
+\label{eq:profile-intro}
+F(x) = \frac{27}{47}\, x + \frac{4}{45\pi} + \frac{49}{45\pi} \sin(\pi x)
++ \sum_{k=1}^{10} \frac{2\delta_k}{\pi} \sin\Bigl(\frac{c_k \pi x}{2}\Bigr),
+\qquad
+x_0 = \frac{29753}{40000}.
+\end{equation}
+With $F'$ the derivative of $F$, set
+\begin{equation}
+\label{eq:Cmb}
+\Cmb = F(x_0) + \max\Bigl\{ F'(x_0) \Bigl(\frac{1}{2} - x_0\Bigr),\ F'(x_0) (1 - x_0) \Bigr\}.
+\end{equation}
+Numerically, $\Cmb \approx 0.8508332193$.
+
+\begin{theorem}[Uniform coupled multi-band bound]
+\label{thm:main}
+For every $f \in \cB$ and every $n \ge 1$,
+\[
+|a_n| \le \Cmb < \frac{85084}{100000} < \frac{851}{1000}.
+\]
+In particular, $|a_8| < 0.85084$.
+\end{theorem}
+
+In the Lean formalization, $F$ is \texttt{coupledMultiBandProfile krzyzMultiBandCutoffs} and $\Cmb$ is \texttt{krzyzMultiBandExact}.
+The four assertions of Theorem~\ref{thm:main} are the theorems \texttt{krzyz\us uniform\us bound\us multiband\us exact} ($|a_n| \le \Cmb$), \texttt{krzyz\us uniform\us bound\us multiband\us lt} ($|a_n| < 85084/100000$), \texttt{krzyz\us uniform\us bound\us lt\us three\us digit} ($|a_n| < 851/1000$), and \texttt{krzyz\us eighth\us coefficient\us bound\us lt} ($|a_8| < 85084/100000$).
+Each of them is stated for $f \colon \mathbb{C} \to \mathbb{C}$ that is complex differentiable, nonvanishing, and bounded by $1$ in modulus on the open unit ball, with $a_n$ written as \texttt{iteratedDeriv n f 0 / n!}; this is exactly the class $\cB$.
+
+The argument also has a simpler single-cutoff version, which we present as a warm-up in Section~\ref{sec:warmup}.
+
+\begin{theorem}[Uniform single-cutoff bound]
+\label{thm:single}
+For every $f \in \cB$ and every $n \ge 1$,
+\[
+|a_n| \le \Csb := \frac{10}{13} \Bigl(1 - \frac{\arccos(10/13)}{\pi}\Bigr) + \frac{\sqrt{69}}{13\pi} + \frac{18}{91\pi} < \frac{86587}{100000}.
+\]
+Moreover, $\Cmb < \Csb$.
+Numerically, $\Csb \approx 0.8658611630$.
+\end{theorem}
+
+In Lean, these assertions are proved as \texttt{krzyz\us uniform\us bound\us exact} ($|a_n| \le \Csb$, where $\Csb$ is \texttt{krzyzBoundExact}), \texttt{krzyz\us uniform\us bound\us lt} ($|a_n| < 86587/100000$), and \texttt{krzyzMultiBandExact\us lt\us krzyzBoundExact} ($\Cmb < \Csb$).
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{Uniform bounds $|a_n| \le C$ valid for all $n \ge 1$. The column ``$\times$ Ermers'' is $(1 - C)/(1 - C_{\mathrm{E}})$, where $C_{\mathrm{E}} = \frac45 + \frac4\pi \sin\frac{\pi}{20}$ is Ermers's constant, and the last column is $(1 - C)/(1 - 2/e)$. All decimals are rounded floating-point evaluations of the closed forms.}
+\label{tab:comparison}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Bound & $C$ & $1 - C$ & $\times$ Ermers & Gap closed \\
+\midrule
+Horowitz (1978)~\cite{horowitz1978} & $0.9998772379$ & $0.0001227621$ & $0.1494$ & $0.0465\%$ \\
+Ermers (1990)~\cite{ermers1990} & $0.9991785470$ & $0.0008214530$ & $1.0000$ & $0.3109\%$ \\
+Single cutoff, $\Csb$ (Theorem~\ref{thm:single}) & $0.8658611630$ & $0.1341388370$ & $163.2946$ & $50.7638\%$ \\
+Multi-band, $\Cmb$ (Theorem~\ref{thm:main}) & $0.8508332193$ & $0.1491667807$ & $181.5890$ & $56.4510\%$ \\
+Conjectured value $2/e$ & $0.7357588823$ & $0.2642411177$ & $321.6753$ & $100\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:comparison} compares the constants.
+Theorem~\ref{thm:main} does not settle the conjecture for any new index, since $\Cmb$ is still far from $2/e$.
+For $n \le 7$ the sharp bound $2/e$ has been established in the literature or in the recent computer-assisted preprints recalled above.
+The interest of Theorem~\ref{thm:main} is its uniformity in $n$: for every $n \ge 8$ it improves the margin $1 - C$ of the uniform bounds of Horowitz and Ermers by a factor of more than $180$.
+
+\subsection*{Overview of the proof}
+
+\paragraph{Reduction (Section~\ref{sec:reduction}).}
+A function $f \in \cB$ either has $a_n = 0$ for all $n \ge 1$ or can be written $f = \zeta e^{-p}$ with $|\zeta| = 1$ and $\RE p > 0$.
+For $0 < \rho < 1$, the finite Carath{\'e}odory--Toeplitz theorem applied to the Fourier coefficients of $\RE p(\rho e^{i\theta})$ produces a singular inner function $f_\mu = \exp(-\sum_j m_j \frac{e^{it_j} + z}{e^{it_j} - z})$ with at most $n$ atoms whose $n$-th coefficient dominates that of $e^{-p(\rho z)}$.
+On the unit circle, $f_\mu(e^{i\theta}) = e^{i\varphi(\theta)}$ with $\varphi(\theta) = -\sum_j m_j \cot\frac{\theta - t_j}{2}$, so that $|\coef{n} f_\mu| = \frac{1}{2\pi} \int \cos(\varphi(\theta) - n\theta - \theta_0)\, d\theta$ for a suitable $\theta_0$.
+It therefore suffices to bound this oscillatory integral uniformly over atomic configurations with at most $n$ atoms.
+
+\paragraph{Slope geometry (Section~\ref{sec:slope}).}
+The phase derivative $\varphi'(\theta) = \sum_j m_j / (2 \sin^2 \frac{\theta - t_j}{2})$ is strictly convex between consecutive atoms and blows up at the atoms.
+A cotangent Cauchy--Schwarz inequality bounds $\int_{\{\varphi' \le \lambda\}} \varphi'$ by $\lambda \, |\{\varphi' > \lambda\}|$.
+For the normalized cumulative slope distribution $I(t) = \frac{1}{2\pi} \int \min(t, \varphi'/n)$, this yields $I(\gamma) \ge \sqrt{\gamma}\, I(1)$ for $\gamma \ge 1$.
+
+\paragraph{Oscillation losses (Section~\ref{sec:warmup}).}
+Writing $g(\theta) = \varphi(\theta) - n\theta - \theta_0$, the coefficient equals $1 - L$, where $L = \frac{1}{2\pi} \int (1 - \cos g)$.
+On the sublevel set $\{\varphi' < n\}$ the phase $g$ decreases with speed less than $n$, and on the superlevel set $\{\varphi' > n\}$ it increases.
+Whenever $g$ moves monotonically through a total angle $\Delta$, the weighted loss $\int |g'| (1 - \cos g)$ is at least $H(\Delta) = \Delta - 2 \sin(\min(\pi/2, \Delta/2))$.
+A direct estimate with a single slope cutoff $\gamma = 100/9$ gives Theorem~\ref{thm:single}.
+In it, each monotone superlevel piece pays an additive penalty of up to $2M_0$, where $M_0 = \tau/n$ and $\tau = 1/(\gamma - 1) = 9/91$; this is $4M_0$ per atom interval.
+
+\paragraph{Coupling and bands (Section~\ref{sec:coupled}).}
+If the boundary terms of the superlevel estimate are kept, the penalty in each atom interval becomes $2M_0 + M_0 (\sin g(c_L) - \sin g(c_R))$, where $c_L < c_R$ are the two crossings of $\varphi' = n$ when $\min \varphi' < n$, and $c_L = c_R = \theta_s$ (the unique minimizer of $\varphi'$ in the interval) when $\min \varphi' \ge n$.
+When $c_L < c_R$, the sublevel estimate on $(c_L, c_R)$ involves the same difference $\sin g(c_L) - \sin g(c_R)$, while when $c_L = c_R$ that difference vanishes.
+Bounding this common difference once by $\psi(\Delta) = \Delta - H(\Delta)$, where $\Delta$ is the phase drop across $(c_L, c_R)$, absorbs it into the sublevel loss and halves the additive penalty to $2M_0$ per atom interval.
+In addition, the superlevel weight is split into $K$ Fubini bands between the cutoffs $M_0 < M_1 < \dots < M_K$.
+After Jensen's inequality, the band losses are bounded below by Abel summation along the comparison ray $u_k^* = x/(s_k + 1)$ singled out by $I(s^2) \ge s\, I(1)$.
+The result is the explicit profile $F$ of~\eqref{eq:profile-intro}, evaluated at $\max\{1/2, I(1)\}$.
+
+\paragraph{Certification (Section~\ref{sec:schedule}).}
+The profile is concave on $[0, 1]$, so it lies below its tangent line at $x_0$.
+The constant~\eqref{eq:Cmb} is bounded by exact rational arithmetic, using alternating Taylor polynomials of degrees $9$, $8$, and $6$ and the enclosure $3.141592 < \pi < 3.141593$.
+
+\medskip
+\noindent
+The full proof of Theorems~\ref{thm:main} and~\ref{thm:single} is formalized in Lean~4~\cite{moura2021} with Mathlib, in $11$ files and $9{,}385$ lines.
+Section~\ref{sec:verification} describes the formalization, its trust boundary, and an independent Python audit.
+Throughout the paper, formally proved statements are linked to the corresponding Lean declarations, or, when an auxiliary step appears inside a larger proof, to the containing Lean theorem.
+
+\section{Reduction to atomic singular inner functions}
+\label{sec:reduction}
+
+For a function $h$ holomorphic near $0$ we write $\coef{n} h = h^{(n)}(0)/n!$, so that $a_n = \coef{n} f$.
+
+\begin{definition}[Atomic configurations]
+\label{def:atomic}
+An \emph{atomic configuration} $\mu$ consists of an integer $N \ge 1$, masses $m_0, \dots, m_{N-1} > 0$, and angles $t_0 < t_1 < \dots < t_{N-1} < t_0 + 2\pi$.
+Its Herglotz transform, singular inner function, boundary phase, and boundary slope are
+\begin{align*}
+S_\mu(z) &= \sum_{j=0}^{N-1} m_j \, \frac{e^{it_j} + z}{e^{it_j} - z},
+&
+f_\mu(z) &= \exp(-S_\mu(z)),
+\\
+\varphi_\mu(\theta) &= -\sum_{j=0}^{N-1} m_j \cot\frac{\theta - t_j}{2},
+&
+\varphi_\mu'(\theta) &= \sum_{j=0}^{N-1} \frac{m_j}{2 \sin^2 \frac{\theta - t_j}{2}},
+\end{align*}
+where the last two are defined for $\theta \notin \bigcup_j (t_j + 2\pi\mathbb{Z})$.
+In Lean these are \texttt{AtomicConfig}, \texttt{atomicHerglotz}, \texttt{atomicInner}, \texttt{atomicPhase}, and \texttt{atomicSlope}.
+\end{definition}
+
+Since $\RE S_\mu > 0$ on $\D$, we have $f_\mu \in \cB$.
+For $|z| = 1$, $z = e^{i\theta}$, one computes $\frac{e^{it} + e^{i\theta}}{e^{it} - e^{i\theta}} = i \cot\frac{\theta - t}{2}$, so $f_\mu$ has unimodular boundary values $e^{i\varphi_\mu(\theta)}$ away from the atoms.
+The function $\varphi_\mu$ is $2\pi$-periodic, and $\varphi_\mu'$ is its derivative.
+
+\begin{lemma}[Logarithmic representation]
+\label{lem:log}
+Let $f \in \cB$.
+Then either $f^{(n)}(0) = 0$ for all $n \ge 1$, or there exist $\zeta \in \mathbb{C}$ with $|\zeta| = 1$ and a holomorphic function $p$ on $\D$ with $\IM p(0) = 0$, $\RE p > 0$ on $\D$, and $f = \zeta e^{-p}$ on $\D$.
+\end{lemma}
+
+\noindent Lean: \texttt{exists\us holomorphic\us neg\us log}.
+
+\begin{proof}
+If $|f(z_0)| = 1$ for some $z_0 \in \D$, the maximum modulus principle forces $f$ to be constant, so all derivatives of positive order vanish.
+Otherwise $0 < |f| < 1$ on $\D$.
+Since $\D$ is simply connected and $f$ has no zeros, $f/\zeta$ with $\zeta = f(0)/|f(0)|$ has a holomorphic logarithm that is real at $0$.
+Let $p$ be its negative.
+Then $\IM p(0) = 0$, and $\RE p = -\log|f| > 0$.
+\end{proof}
+
+\begin{lemma}[Carath{\'e}odory--Toeplitz domination]
+\label{lem:toeplitz}
+Let $p$ be holomorphic on $\D$ with $\IM p(0) = 0$ and $\RE p > 0$.
+Let $n \ge 1$, let $0 < \rho < 1$, and put $q(z) = p(\rho z)$.
+Then either $\coef{n} e^{-q} = 0$, or there is an atomic configuration $\mu$ with $N \le n$ such that $|\coef{n} e^{-q}| \le |\coef{n} f_\mu|$.
+\end{lemma}
+
+\noindent Lean: \texttt{exists\us atomic\us dominating\us coeff}.
+
+\begin{proof}
+The function $q$ is holomorphic on a neighborhood of the closed disk, so $u(\theta) = \RE q(e^{i\theta})$ is continuous and positive.
+Let $\hat u(k) = \frac{1}{2\pi} \int_0^{2\pi} u(\theta) e^{-ik\theta}\, d\theta$ (Lean: \texttt{circleFourier}).
+Writing $q(z) = \sum_{k \ge 0} b_k z^k$, we have $u(\theta) = \RE b_0 + \frac12 \sum_{k \ge 1} (b_k e^{ik\theta} + \overline{b_k} e^{-ik\theta})$.
+Since $b_0 = q(0)$ is real, this gives $b_0 = \hat u(0)$ and $b_k = 2\hat u(k)$ for $k \ge 1$.
+The Toeplitz matrix $T = (\hat u(k - j))_{0 \le j, k \le n}$ is Hermitian and positive definite, because
+\[
+\xi^* T \xi = \frac{1}{2\pi} \int_0^{2\pi} u(\theta) \Bigl| \sum_{k=0}^n \xi_k e^{-ik\theta} \Bigr|^2 d\theta > 0
+\qquad (\xi \ne 0)
+\]
+(Lean: \texttt{toeplitz\us hermitian\us and\us pos}).
+Let $\lambda > 0$ be the smallest eigenvalue of $T$; then $T - \lambda I$ is Hermitian, positive semidefinite, and singular.
+By the finite Carath{\'e}odory--Toeplitz theorem (in Lean, \texttt{caratheodory\us toeplitz\us representation} asserts the existence of such $\lambda > 0$ by selecting the minimal eigenvalue inside its proof), either $\hat u(k) = 0$ for $1 \le k \le n$, or there is an atomic configuration $\mu$ with $N \le n$ such that
+\[
+\hat u(0) - \lambda = \sum_{j} m_j,
+\qquad
+\hat u(k) = \sum_{j} m_j e^{-ikt_j} \quad (1 \le k \le n).
+\]
+In the first case, $q \equiv b_0 \pmod{z^{n+1}}$, hence $\coef{n} e^{-q} = 0$.
+In the second case, the expansion $\frac{e^{it} + z}{e^{it} - z} = 1 + 2\sum_{k \ge 1} e^{-ikt} z^k$ gives $S_\mu \equiv q - \lambda \pmod{z^{n+1}}$.
+The $n$-th coefficient of $e^{-h}$ depends only on the coefficients of $h$ of order at most $n$, so
+\[
+\coef{n} e^{-q} = e^{-\lambda} \coef{n} e^{-(q - \lambda)} = e^{-\lambda} \coef{n} f_\mu,
+\]
+and $e^{-\lambda} < 1$.
+\end{proof}
+
+\begin{lemma}[Boundary integral]
+\label{lem:boundary}
+For every atomic configuration $\mu$ and every $n \ge 0$ there is $\theta_0 \in \R$ such that
+\[
+|\coef{n} f_\mu| = \frac{1}{2\pi} \int_{t_0}^{t_0 + 2\pi} \cos\bigl(\varphi_\mu(\theta) - n\theta - \theta_0\bigr)\, d\theta.
+\]
+\end{lemma}
+
+\noindent Lean: \texttt{atomicInner\us coeff\us eq\us cos\us integral}.
+
+\begin{proof}
+For $0 < r < 1$, Cauchy's formula gives $\coef{n} f_\mu = \frac{1}{2\pi} \int_{t_0}^{t_0 + 2\pi} f_\mu(re^{i\theta}) r^{-n} e^{-in\theta}\, d\theta$.
+Take $r = r_k = 1 - 1/(k + 2) \ge 1/2$.
+The integrands are bounded by $2^n$ because $|f_\mu| \le 1$ on $\D$.
+For every $\theta$ that is not congruent to an atom, they converge to $e^{i(\varphi_\mu(\theta) - n\theta)}$ as $k \to \infty$.
+By dominated convergence, $\coef{n} f_\mu = \frac{1}{2\pi} \int e^{i(\varphi_\mu(\theta) - n\theta)}\, d\theta$.
+Choosing $\theta_0$ with $\coef{n} f_\mu = |\coef{n} f_\mu| e^{i\theta_0}$ and taking real parts after multiplication by $e^{-i\theta_0}$ gives the claim.
+\end{proof}
+
+\begin{proposition}[Reduction]
+\label{prop:reduction}
+Let $n \ge 1$ and $C \ge 0$.
+Suppose that for every atomic configuration $\mu$ with $N \le n$ and every $\theta_0 \in \R$,
+\[
+\frac{1}{2\pi} \int_{t_0}^{t_0 + 2\pi} \cos\bigl(\varphi_\mu(\theta) - n\theta - \theta_0\bigr)\, d\theta \le C.
+\]
+Then $|a_n| \le C$ for every $f \in \cB$.
+\end{proposition}
+
+\noindent Lean: \texttt{krzyz\us reduction\us to\us atomic\us cos\us integral}.
+
+\begin{proof}
+By Lemma~\ref{lem:log}, either $a_n = 0 \le C$, or $f = \zeta e^{-p}$ and $|a_n| = |\coef{n} e^{-p}|$.
+In the second case, let $0 < \rho < 1$.
+Then $\coef{n} e^{-p(\rho z)} = \rho^n \coef{n} e^{-p}$.
+Lemmas~\ref{lem:toeplitz} and~\ref{lem:boundary} and the hypothesis give $\rho^n |a_n| \le C$; in the first alternative of Lemma~\ref{lem:toeplitz} the left side is $0 \le C$.
+Letting $\rho \to 1$ gives $|a_n| \le C$.
+\end{proof}
+
+\begin{remark}
+Reductions of the extremal problem to singular inner functions with at most $n$ atoms go back to Hummel, Scheinberg, and Zalcman~\cite{hummel1977}.
+We have included a complete argument because it is part of the formalization.
+The hypothesis $C \ge 0$ handles functions with $a_n = 0$.
+\end{remark}
+
+\section{Geometry of the boundary slope}
+\label{sec:slope}
+
+Fix an atomic configuration $\mu$ and write $\varphi = \varphi_\mu$.
+Put $t_N = t_0 + 2\pi$.
+The \emph{atom intervals} are $A_j = (t_j, t_{j+1})$ for $0 \le j < N$ (Lean: \texttt{atomOpen}, with endpoints \texttt{atomPoint}).
+They are pairwise disjoint, and their union is $J = (t_0, t_0 + 2\pi)$ minus the finite set $\{t_1, \dots, t_{N-1}\}$.
+On each $A_j$ the functions $\varphi$ and $\varphi'$ are smooth, and $\varphi'$ is the derivative of $\varphi$.
+
+\begin{lemma}[Shape of the slope]
+\label{lem:shape}
+Let $0 \le j < N$ and $A_j = (a, b)$.
+\begin{enumerate}
+\item[(i)] The function $\varphi'$ is positive, continuous, and strictly convex on $(a, b)$, and $\varphi'(\theta) \to +\infty$ as $\theta \to a^+$ and as $\theta \to b^-$.
+Hence $\varphi'$ has a unique minimizer $\theta_s \in (a, b)$, is strictly decreasing on $(a, \theta_s]$, and is strictly increasing on $[\theta_s, b)$.
+\item[(ii)] For every $\lambda \in \R$ there are $a < c_L \le \theta_s \le c_R < b$ with
+\[
+\{\theta \in (a, b) : \varphi'(\theta) < \lambda\} = (c_L, c_R),
+\qquad
+\varphi' > \lambda \text{ on } (a, c_L) \cup (c_R, b).
+\]
+If $c_L < c_R$, then $\varphi'(c_L) = \varphi'(c_R) = \lambda$.
+If $c_L = c_R$, then $c_L = c_R = \theta_s$ and $\lambda \le \varphi'(\theta_s)$.
+\item[(iii)] For every $\lambda \in \R$ the level set $\{\theta \in J : \varphi'(\theta) = \lambda\}$ is finite, and in particular Lebesgue-null.
+\end{enumerate}
+\end{lemma}
+
+{\raggedright\noindent Lean declarations: \texttt{strictConvexOn\us atomicSlope\us atomOpen}, \texttt{tendsto\us atomicSlope\us left}, \texttt{tendsto\us atomicSlope\us right}, \texttt{exists\us unique\us min\us atomOpen}, \texttt{exists\us levelCrossings\us atomOpen}, \texttt{setOf\us atomicSlope\us eq\us finite}, and \texttt{volume\us atomicSlope\us eq\us zero}.\par}
+
+\begin{proof}
+For $m > 0$, the function $h(v) = m/(2 \sin^2(v/2))$ satisfies $h''(v) = m(2 + \cos v)/(4 \sin^4(v/2)) > 0$ on $(0, 2\pi)$.
+On $A_j$ every summand of $\varphi'$ is a translate of such a function restricted to an interval on which $\sin\frac{\theta - t_i}{2} \ne 0$, so $\varphi'$ is strictly convex there.
+The summands for the atoms at $a$ and at $b$ (the latter is the atom $t_0$ when $j = N - 1$, by periodicity) tend to $+\infty$ at the respective endpoints.
+Parts (ii) and (iii) follow from (i) and the intermediate value theorem; a strictly convex function takes each value at most twice.
+\end{proof}
+
+The following inequality is the analytic core of the slope estimates.
+
+\begin{lemma}[Cotangent Cauchy--Schwarz inequality]
+\label{lem:cotcs}
+For every $\lambda > 0$,
+\[
+\int_{\{\theta \in J : \varphi'(\theta) \le \lambda\}} \varphi'(\theta)\, d\theta
+\le \lambda \, \bigl|\{\theta \in J : \varphi'(\theta) > \lambda\}\bigr|.
+\]
+\end{lemma}
+
+\noindent Lean: \texttt{cotangent\us cauchy\us schwarz} (with the private lemmas \texttt{cot\us outer\us integral\us eq} and \texttt{block\us cotangent\us cs}).
+
+\begin{proof}
+Let $E = \{\varphi' \le \lambda\}$ and $U = \{\varphi' > \lambda\}$, both taken within $J$.
+If $E$ is null there is nothing to prove.
+Otherwise, since $E$ has positive measure while $\{\varphi' = \lambda\}$ is finite by Lemma~\ref{lem:shape}(iii), there exists a base point $\theta_b \in J$ with $\varphi'(\theta_b) < \lambda$.
+By Lemma~\ref{lem:shape}(ii), the set $U$ together with the atoms forms, on the circle $\R / 2\pi\mathbb{Z}$, a finite disjoint union of open arcs that avoid $\theta_b$; each arc contains at least one atom and has endpoints satisfying $\varphi' = \lambda$.
+Relabeling the atoms cyclically starting after $\theta_b$ (Lean: \texttt{AtomicConfig.\allowbreak shiftAfter}) and using the $2\pi$-periodicity of $\varphi'$, each arc is an interval $(a, b)$ with $\theta_b < a < b < \theta_b + 2\pi$ and $\varphi'(a) = \varphi'(b) = \lambda$, and $E$ is disjoint from every arc up to a null set.
+
+Fix an arc $(a, b)$ and an atom $s \in (a, b)$ with mass $m$, and let $\tau_s(\theta) = m/(2 \sin^2 \frac{\theta - s}{2})$.
+The antiderivative $-m \cot\frac{\theta - s}{2}$ gives, since $a < s < b < a + 2\pi$,
+\[
+\int_{\theta_b}^{a} \tau_s + \int_{b}^{\theta_b + 2\pi} \tau_s
+= m \Bigl( \cot\frac{b - s}{2} - \cot\frac{a - s}{2} \Bigr)
+= 2 \sin\frac{b - a}{2} \sqrt{\tau_s(a) \tau_s(b)}.
+\]
+Since $E$ lies outside $(a, b)$, summing over the atoms $s$ in $(a, b)$ and applying the Cauchy--Schwarz inequality gives
+\[
+\sum_{s \in (a, b)} \int_E \tau_s
+\le 2 \sin\frac{b - a}{2} \Bigl( \sum_{s} \tau_s(a) \Bigr)^{1/2} \Bigl( \sum_{s} \tau_s(b) \Bigr)^{1/2}
+\le (b - a) \sqrt{\varphi'(a) \varphi'(b)} = \lambda (b - a).
+\]
+Here we used $2 \sin\frac{b - a}{2} \le b - a$ and $\sum_s \tau_s \le \varphi'$, which holds because all summands are nonnegative.
+Every atom lies in exactly one arc, so summing over the arcs gives $\int_E \varphi' \le \lambda \sum (b - a) = \lambda |U|$.
+\end{proof}
+
+\begin{definition}[Slope distribution]
+\label{def:slope}
+For $n \ge 1$ and $t \in \R$ let
+\[
+S(t) = \frac{1}{2\pi} \bigl|\{\theta \in J : \varphi'(\theta) > tn\}\bigr|,
+\qquad
+I(t) = \int_0^t S(u)\, du.
+\]
+In Lean these are \texttt{slopeTail cfg n t} and \texttt{slopeCumul cfg n t}.
+\end{definition}
+
+\begin{lemma}[Properties of the slope distribution]
+\label{lem:slope}
+Let $n \ge 1$.
+\begin{enumerate}
+\item[(a)] For $t \ge 0$, $I(t) = \frac{1}{2\pi} \int_J \min(t, \varphi'(\theta)/n)\, d\theta$.
+\item[(b)] $0 \le I(1) \le 1$.
+\item[(c)] For $t > 0$, $I(t) \le 2t S(t)$.
+\item[(d)] For $\gamma \ge 1$, $\sqrt{\gamma}\, I(1) \le I(\gamma)$.
+\end{enumerate}
+\end{lemma}
+
+{\raggedright\noindent Lean declarations: \texttt{slopeCumul\us eq\us integral\us min}, \texttt{slopeCumul\us mem\us Icc}, \texttt{slopeCumul\us le\us two\us mul\us slopeTail}, and \texttt{slopeCumul\us ge\us sqrt}.\par}
+
+\begin{proof}
+(a) follows from Tonelli's theorem and the identity $\min(t, \varphi'/n) = \int_0^t \mathbf{1}\{\varphi' > un\}\, du$, and (b) follows from (a).
+For (c), split the integral in (a) according to whether $\varphi' \le tn$ and apply Lemma~\ref{lem:cotcs} with $\lambda = tn$:
+\[
+2\pi I(t) = \frac{1}{n} \int_{\{\varphi' \le tn\}} \varphi' + t \, |\{\varphi' > tn\}|
+\le 2t \, |\{\varphi' > tn\}| = 4\pi t S(t).
+\]
+For (d), $S$ is continuous by Lemma~\ref{lem:shape}(iii) (Lean: \texttt{slopeTail\us continuous}), so $I$ is continuously differentiable with $I' = S$ (Lean: \texttt{hasDerivAt\us slopeCumul}).
+For $t \ge 1$,
+\[
+\frac{d}{dt} \frac{I(t)}{\sqrt{t}} = \frac{2t S(t) - I(t)}{2 t^{3/2}} \ge 0
+\]
+by (c).
+Hence $I(\gamma)/\sqrt{\gamma} \ge I(1)$.
+\end{proof}
+
+Throughout the rest of the paper we write
+\[
+x = I(1) \in [0, 1].
+\]
+Equality in Lemma~\ref{lem:slope}(d) for all $\gamma \ge 1$ corresponds to the \emph{comparison ray} $I(s^2) = s x$; it determines the frequencies of the bands in Section~\ref{sec:coupled}.
+
+\section{Oscillation losses and the single-cutoff bound}
+\label{sec:warmup}
+
+Fix $n \ge 1$, an atomic configuration $\mu$ with $N \le n$, and $\theta_0 \in \R$.
+Let
+\[
+g(\theta) = \varphi(\theta) - n\theta - \theta_0,
+\qquad
+g'(\theta) = \varphi'(\theta) - n
+\]
+on each atom interval.
+Let $E_- = \{\theta \in J : \varphi'(\theta) < n\}$ and $E_+ = \{\theta \in J : \varphi'(\theta) > n\}$.
+By Lemma~\ref{lem:shape}(iii), $J \setminus (E_- \cup E_+)$ is finite, so
+\begin{equation}
+\label{eq:loss-split}
+\frac{1}{2\pi} \int_J \cos g = 1 - L_- - L_+,
+\qquad
+L_\pm = \frac{1}{2\pi} \int_{E_\pm} (1 - \cos g).
+\end{equation}
+Upper bounds for the coefficient thus follow from lower bounds for the losses $L_\pm$.
+On $E_-$ the phase $g$ decreases with $|g'| < n$; on $E_+$ it increases.
+
+\begin{definition}
+\label{def:H}
+For $\Delta \in \R$ let $\psi(\Delta) = 2 \sin(\min\{\pi/2, \Delta/2\})$ and $H(\Delta) = \Delta - \psi(\Delta)$ (Lean: \texttt{oscPsi}, \texttt{oscH}).
+\end{definition}
+
+\begin{lemma}[Properties of $H$]
+\label{lem:H}
+\leavevmode
+\begin{enumerate}
+\item[(i)] $H(\Delta) = \Delta - 2 \sin(\Delta/2)$ for $\Delta \le \pi$, and $H(\Delta) = \Delta - 2$ for $\Delta \ge \pi$.
+\item[(ii)] $H(0) = 0$, and $0 \le H(\Delta) \le \Delta$ for $\Delta \ge 0$; $H$ is nondecreasing and convex on $[0, \infty)$.
+\item[(iii)] If $u_1 \le u_2$, then $\sin u_2 - \sin u_1 \le \psi(u_2 - u_1)$.
+\end{enumerate}
+\end{lemma}
+
+\noindent Lean: \texttt{oscH\us eq\us sub\us two\us sin}, \texttt{oscH\us eq\us sub\us two}, \texttt{oscH\us zero}, \texttt{oscH\us nonneg}, \texttt{oscH\us le\us self}, \texttt{oscH\us monotoneOn}, \texttt{oscH\us convexOn}, and \texttt{sin\us sub\us sin\us le\us oscPsi}.
+
+\begin{proof}
+(i) and (ii) are elementary; on $[0, \pi]$, $H'(\Delta) = 1 - \cos(\Delta/2)$ is nondecreasing, and on $[\pi, \infty)$, $H' = 1$.
+For (iii), if $u_2 - u_1 \ge \pi$ then $\psi(u_2 - u_1) = 2 \ge \sin u_2 - \sin u_1$.
+Otherwise $\sin u_2 - \sin u_1 = 2 \cos\frac{u_1 + u_2}{2} \sin\frac{u_2 - u_1}{2} \le 2 \sin\frac{u_2 - u_1}{2}$.
+\end{proof}
+
+The basic mechanism is the following.
+If $g$ is continuously differentiable and monotone on $[\alpha, \beta]$ and $\Delta = |g(\beta) - g(\alpha)|$, then the substitution $v = g(\theta)$ gives
+\begin{equation}
+\label{eq:monotone-phase}
+\int_\alpha^\beta |g'| (1 - \cos g) = \Delta \mp \bigl(\sin g(\beta) - \sin g(\alpha)\bigr) \ge H(\Delta),
+\end{equation}
+with the sign $-$ if $g$ is nondecreasing and $+$ if $g$ is nonincreasing; the inequality is Lemma~\ref{lem:H}(iii).
+We also use Jensen's inequality in the following padded form: if $H$ is convex on $[0, \infty)$ with $H(0) = 0$, $w_1, \dots, w_N \ge 0$, and $m \ge 1$ is an integer with $N \le m$, then
+\begin{equation}
+\label{eq:jensen-pad}
+\sum_{i=1}^N H(w_i) \ge m \, H\Bigl(\frac{1}{m} \sum_{i=1}^N w_i\Bigr).
+\end{equation}
+This is Jensen's inequality for the $m$ points $w_1, \dots, w_N, 0, \dots, 0$ (Lean: \texttt{jensen\us pad\us fin} and \texttt{jensen\us pad\us two\us fin} in the coupled module).
+
+\begin{proposition}[Sublevel loss]
+\label{prop:sublevel}
+$L_- \ge H(2\pi(1 - x))/(2\pi)$.
+\end{proposition}
+
+\noindent Lean: \texttt{sublevelLoss\us bound}.
+
+\begin{proof}
+By Lemma~\ref{lem:shape}(ii) with $\lambda = n$, $E_- \cap A_j = (c_L, c_R)$ for each $j$.
+If $c_L < c_R$, then $0 < -g' = n - \varphi' < n$ on $(c_L, c_R)$, so $1 - \cos g \ge (|g'|/n)(1 - \cos g)$ there, and~\eqref{eq:monotone-phase} gives
+\[
+\int_{c_L}^{c_R} (1 - \cos g) \ge \frac{1}{n} \bigl(\Delta_j - (\sin g(c_L) - \sin g(c_R))\bigr) \ge \frac{1}{n} H(\Delta_j),
+\qquad
+\Delta_j = \int_{c_L}^{c_R} (n - \varphi').
+\]
+If $c_L = c_R$, set $\Delta_j = 0$.
+By Lemma~\ref{lem:slope}(a), $n - \min(n, \varphi') = (n - \varphi')_+$ integrates to $2\pi n - 2\pi n x$, so
+\begin{equation}
+\label{eq:phase-drop}
+\sum_{j} \Delta_j = \int_{E_-} (n - \varphi') = 2\pi n (1 - x).
+\end{equation}
+Since $N \le n$, \eqref{eq:jensen-pad} gives $\sum_j H(\Delta_j) \ge n H(2\pi(1 - x))$, and dividing by $2\pi n$ proves the claim.
+\end{proof}
+
+\begin{lemma}[Single-band superlevel oscillation]
+\label{lem:single-band}
+Let $\alpha < \beta$ and $M_0 > 0$.
+Let $g$ be differentiable on $[\alpha, \beta]$ with $g'$ continuous, positive, and nonincreasing.
+Then
+\[
+M_0 \, H\Bigl( \frac{1}{M_0} \int_\alpha^\beta \min(1, M_0 g') \Bigr) \le \int_\alpha^\beta (1 - \cos g).
+\]
+\end{lemma}
+
+\noindent Lean: \texttt{osc\us compact\us antitone}.
+
+\begin{proof}
+For $\theta \in [\alpha, \beta]$ we have $\min(1, M_0 g'(\theta)) = \int_0^{M_0} g'(\theta) \mathbf{1}\{v g'(\theta) \le 1\}\, dv$.
+For each $v \in [0, M_0]$, let $S_v = \{\theta \in [\alpha, \beta] : v g'(\theta) \le 1\}$ and $\Delta_v = \int_{S_v} g'(\theta)\, d\theta$.
+Since $g'$ is continuous and nonincreasing, $S_v$ is either empty (in which case $\Delta_v = 0$ and $\int_{S_v} g'(1 - \cos g) = 0 = H(0)$) or a compact terminal subinterval $[\alpha_v, \beta]$ with $\alpha_v = \inf S_v$ (in which case $\Delta_v = g(\beta) - g(\alpha_v)$ and~\eqref{eq:monotone-phase} yields $\int_{S_v} g'(1 - \cos g) \ge H(\Delta_v)$).
+Thus $\int_{S_v} g'(1 - \cos g) \ge H(\Delta_v)$ for every $v \in [0, M_0]$.
+Since $\min(1, M_0 g') \le 1$, Tonelli's theorem gives
+\[
+\int_\alpha^\beta (1 - \cos g) \ge \int_\alpha^\beta \min(1, M_0 g')(1 - \cos g) \ge \int_0^{M_0} H(\Delta_v)\, dv.
+\]
+By Jensen's inequality on $[0, M_0]$, the right side is at least $M_0 H\bigl(\frac{1}{M_0} \int_0^{M_0} \Delta_v\, dv\bigr)$.
+Moreover, Tonelli's theorem gives $\int_0^{M_0} \Delta_v\, dv = \int_\alpha^\beta \min(1, M_0 g')$.
+\end{proof}
+
+By the reflection $\theta \mapsto -\theta$, $g \mapsto -g(-\theta)$, the same bound holds when $g'$ is nondecreasing.
+The Lean development extends both versions to open intervals, on which $g'$ may be unbounded, by exhaustion with compact subintervals and dominated convergence.
+The cutoff $M_0$ is chosen through the following identity.
+
+\begin{lemma}[Superlevel layer identity]
+\label{lem:layer}
+Let $s > 1$ and $\tau = 1/(s^2 - 1)$.
+Then
+\[
+\int_{E_+} \min\Bigl(1, \frac{\tau}{n} g'\Bigr) = 2\pi\tau \bigl(I(s^2) - x\bigr).
+\]
+\end{lemma}
+
+\noindent Lean: \texttt{superlevel\us integral\us min\us eq}.
+
+\begin{proof}
+On $E_+$, $\min(1, \tau(\varphi' - n)/n) = \tau(\min(s^2, \varphi'/n) - 1)$, because $1 + 1/\tau = s^2$.
+On $J \setminus E_+$ we have $\varphi' \le n$, so $\min(s^2, \varphi'/n) = \min(1, \varphi'/n)$ there.
+Hence the integral equals $\tau \int_J (\min(s^2, \varphi'/n) - \min(1, \varphi'/n)) = 2\pi\tau(I(s^2) - I(1))$ by Lemma~\ref{lem:slope}(a).
+\end{proof}
+
+\begin{proposition}[Superlevel loss at $\gamma = 100/9$]
+\label{prop:superlevel}
+If $x \ge 1/2$, then
+\[
+L_+ \ge \frac{3}{13}\, x - \frac{18}{91\pi}.
+\]
+\end{proposition}
+
+\noindent Lean: \texttt{superlevelLoss\us bound}.
+
+\begin{proof}
+Let $\gamma = 100/9$, $s = 10/3$, $\tau = 1/(\gamma - 1) = 9/91$, and $M_0 = \tau/n$.
+By Lemma~\ref{lem:shape}(ii), $E_+ \cap A_j$ is, up to at most one point, the union of a piece $(a, c_L)$ on which $g' > 0$ is nonincreasing and a piece $(c_R, b)$ on which $g' > 0$ is nondecreasing.
+Apply Lemma~\ref{lem:single-band} to each of these $2N$ pieces, let $w_p = \frac{1}{M_0} \int_p \min(1, M_0 g')$ for each piece $p$, and let $W = \sum_p w_p$.
+By Lemma~\ref{lem:layer} and Lemma~\ref{lem:slope}(d),
+\[
+M_0 W = 2\pi\tau\bigl(I(\gamma) - x\bigr) \ge 2\pi\tau(\sqrt{\gamma} - 1) x = 2\pi \cdot \frac{3}{13}\, x,
+\]
+so $W/(2n) \ge \frac{7}{3}\pi x \ge \frac{7}{6}\pi > \pi$.
+Since $2N \le 2n$, \eqref{eq:jensen-pad} and Lemma~\ref{lem:H} give
+\[
+2\pi L_+ \ge M_0 \sum_p H(w_p) \ge 2n M_0 \, H\Bigl(\frac{W}{2n}\Bigr) = 2n M_0 \Bigl( \frac{W}{2n} - 2 \Bigr) = M_0 W - 4\tau.
+\]
+Hence $L_+ \ge \frac{3}{13} x - \frac{2\tau}{\pi} = \frac{3}{13} x - \frac{18}{91\pi}$.
+\end{proof}
+
+\begin{remark}[The $4M_0$ penalty]
+\label{rem:penalty}
+The constant $18/(91\pi) = 2\tau/\pi$ comes from the identity $H(w) = w - 2$ for $w \ge \pi$.
+In effect, each of the two superlevel pieces of an atom interval pays an additive penalty of $2M_0$, for a total of $4M_0$ per atom interval and at most $4nM_0 = 4\tau$ overall.
+This penalty does not use any information about the phase $g$ at the inner endpoints $c_L$ and $c_R$.
+Section~\ref{sec:coupled} recovers half of it.
+\end{remark}
+
+\begin{theorem}[Single-cutoff estimate]
+\label{thm:single-atomic}
+For every atomic configuration $\mu$ with $N \le n$ and every $\theta_0 \in \R$,
+\[
+\frac{1}{2\pi} \int_{t_0}^{t_0 + 2\pi} \cos\bigl(\varphi(\theta) - n\theta - \theta_0\bigr)\, d\theta \le \Csb.
+\]
+\end{theorem}
+
+\noindent Lean: \texttt{atomic\us cos\us integral\us le\us exact}.
+
+\begin{proof}
+If $x \le 1/2$, then $2\pi(1 - x) \ge \pi$, and Proposition~\ref{prop:sublevel} gives $L_- \ge (1 - x) - 1/\pi$.
+Since $L_+ \ge 0$, the integral is at most $x + 1/\pi \le 1/2 + 1/\pi \le \Csb$ (Lean: \texttt{half\us add\us inv\us pi\us le\us krzyzBoundExact}; numerically $1/2 + 1/\pi \approx 0.8183$).
+If $x > 1/2$, then Lemma~\ref{lem:H}(i) gives $H(2\pi(1 - x)) = 2\pi(1 - x) - 2 \sin(\pi x)$.
+Propositions~\ref{prop:sublevel} and~\ref{prop:superlevel} and~\eqref{eq:loss-split} then give
+\[
+\frac{1}{2\pi} \int \cos g \le \frac{10}{13}\, x + \frac{\sin(\pi x)}{\pi} + \frac{18}{91\pi}.
+\]
+On $[1/2, 1]$ the right side is maximized at $x^* = 1 - \arccos(10/13)/\pi \approx 0.7793603487$, where $\cos(\pi x^*) = -10/13$ and $\sin(\pi x^*) = \sqrt{69}/13$.
+Its maximum value is $\Csb$ (Lean: \texttt{exact\us max\us bound}).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:single}, first part]
+We have $\Csb \ge 0$ (Lean: \texttt{krzyzBoundExact\us nonneg}), so Theorem~\ref{thm:single-atomic} and Proposition~\ref{prop:reduction} give $|a_n| \le \Csb$ (Lean: \texttt{krzyz\us uniform\us bound\us exact}).
+The rational bound $\Csb < 86587/100000$ (Lean: \texttt{krzyzBoundExact\us lt\us rat}) follows from three facts:
+\begin{itemize}
+\item $\arccos(10/13) > 0.69315$, which holds because a degree-$6$ alternating Taylor bound gives $\cos(0.69315) > 10/13$;
+\item $\sqrt{69} < 8.30663$;
+\item $3.141592 < \pi < 3.141593$.
+\end{itemize}
+The comparison $\Cmb < \Csb$ is proved in Section~\ref{sec:schedule}.
+\end{proof}
+
+\section{Coupled inner crossings and the multi-band profile}
+\label{sec:coupled}
+
+\subsection{Band schedules and the profile}
+
+\begin{definition}[Band schedule and profile]
+\label{def:schedule}
+For $s > 1$ let $\tau(s) = 1/(s^2 - 1)$, and for $s', s > 1$ let $c(s', s) = (s' - 1)(s - 1)/(s' + s)$ (Lean: \texttt{coupledBandTau}, \texttt{coupledBandFreq}).
+A \emph{valid band schedule} with $K \ge 0$ bands is a sequence $s_0 > s_1 > \dots > s_K > 1$ such that $c_k := c(s_{k-1}, s_k) \le 1$ for $1 \le k \le K$ (Lean: \texttt{ValidBandSchedule K}).
+Put $\tau_k = \tau(s_k)$ and $\delta_k = \tau_k - \tau_{k-1}$.
+The \emph{profile} of the schedule and its derivative are
+\begin{align}
+\label{eq:profile}
+F(x) &= \frac{s_K}{s_K + 1}\, x + \frac{\tau_0}{\pi} + \frac{1 + \tau_0}{\pi} \sin(\pi x)
++ \sum_{k=1}^K \frac{2\delta_k}{\pi} \sin\Bigl(\frac{c_k}{2} \pi x\Bigr),
+\\
+\label{eq:profile-deriv}
+F'(x) &= \frac{s_K}{s_K + 1} + (1 + \tau_0) \cos(\pi x)
++ \sum_{k=1}^K \delta_k c_k \cos\Bigl(\frac{c_k}{2} \pi x\Bigr)
+\end{align}
+(Lean: \texttt{coupledMultiBandProfile}, \texttt{coupledMultiBandProfileDeriv}).
+\end{definition}
+
+The Lean development indexes the bands by $i \in \{0, \dots, K - 1\}$, corresponding to our $k = i + 1$, with $\tau(s_{i+1}) - \tau(s_i)$ in place of $\delta_{i+1}$; we use $1$-based band indices throughout the paper for readability.
+
+\begin{lemma}[Elementary properties]
+\label{lem:schedule}
+For a valid band schedule:
+\begin{enumerate}
+\item[(i)] $0 < \tau_0 < \tau_1 < \dots < \tau_K$, so $\delta_k > 0$ for $1 \le k \le K$;
+\item[(ii)] $0 < c_k \le 1$ for $1 \le k \le K$, and $c_k < c_{k-1}$ for $2 \le k \le K$;
+\item[(iii)] $\tau(s)(s - 1) = 1/(s + 1)$ for $s > 1$, and $\delta_k c_k = \frac{1}{s_k + 1} - \frac{1}{s_{k-1} + 1}$ for $1 \le k \le K$.
+\end{enumerate}
+\end{lemma}
+
+{\raggedright\noindent Lean declarations: \texttt{ValidBandSchedule.\allowbreak one\us lt}, \texttt{coupledBandTau\us pos}, \texttt{coupledBandTau\us lt\us of\us gt}, \texttt{coupledBandFreq\us pos}, and \texttt{coupledBandFreq\us lt\us of\us chain}; the identities in (iii) are used inside \texttt{multiband\us abel\us ray\us bound}.\par}
+
+\begin{proof}
+(i) is immediate.
+For (ii), if $1 < c < b < a$, then $c(b, c) < c(a, b)$ by a direct computation.
+For (iii), $\tau(s)(s - 1) = (s - 1)/(s^2 - 1)$, and
+\[
+\delta_k c_k = \frac{(s_{k-1}^2 - s_k^2)(s_{k-1} - 1)(s_k - 1)}{(s_k^2 - 1)(s_{k-1}^2 - 1)(s_{k-1} + s_k)} = \frac{s_{k-1} - s_k}{(s_k + 1)(s_{k-1} + 1)}. \qedhere
+\]
+\end{proof}
+
+Fix $n \ge 1$, an atomic configuration with $N \le n$, $\theta_0$, and a valid band schedule, and let
+\[
+M_k = \frac{\tau_k}{n} \qquad (0 \le k \le K),
+\]
+so that $0 < M_0 < M_1 < \dots < M_K$.
+
+\subsection{Base band with endpoint penalties and Fubini slices}
+
+The single-band estimate of Lemma~\ref{lem:single-band} discards the boundary term in~\eqref{eq:monotone-phase}.
+The following refinement keeps it at the inner endpoint.
+
+\begin{lemma}[Base band]
+\label{lem:base}
+Let $a < b$, $M_0 > 0$, and let $g$ be differentiable on $(a, b)$ with $g'$ continuous and positive there.
+\begin{enumerate}
+\item[(i)] If $g'$ is nonincreasing on $(a, b)$ and $g$ is continuous on $(a, b]$, then
+\[
+\int_a^b \min(1, M_0 g') - M_0 \bigl(\sin g(b) + 1\bigr) \le \int_a^b \min(1, M_0 g') (1 - \cos g).
+\]
+\item[(ii)] If $g'$ is nondecreasing on $(a, b)$ and $g$ is continuous on $[a, b)$, then the same holds with the penalty $M_0 (1 - \sin g(a))$.
+\end{enumerate}
+\end{lemma}
+
+\noindent Lean: \texttt{osc\us base\us compact\us antitone}, \texttt{osc\us base\us open\us antitone}, and \texttt{osc\us base\us open\us monotone}.
+
+\begin{proof}
+(i) First fix a compact subinterval $[\alpha, \beta] \subset (a, b)$.
+As in Lemma~\ref{lem:single-band}, $\min(1, M_0 g'(\theta)) = \int_0^{M_0} g'(\theta) \mathbf{1}\{v g'(\theta) \le 1\}\, dv$ for $\theta \in [\alpha, \beta]$ (Lean: \texttt{slice\us measure\us mul\us eq}).
+For each $v \in [0, M_0]$, let $S_v = \{\theta \in [\alpha, \beta] : v g'(\theta) \le 1\}$ and $\Delta_v = \int_{S_v} g'(\theta)\, d\theta$.
+If $S_v = \emptyset$, then $\Delta_v = 0$, and since $\sin g(\beta) + 1 \ge 0$ we have
+\[
+\Delta_v - \bigl(\sin g(\beta) + 1\bigr) \le 0 = \int_{S_v} g'(1 - \cos g).
+\]
+If $S_v \ne \emptyset$, then because $g'$ is continuous and nonincreasing on $[\alpha, \beta]$, $S_v = [\alpha_v, \beta]$ with $\alpha_v = \inf S_v \in [\alpha, \beta]$, and~\eqref{eq:monotone-phase} gives
+\[
+\int_{S_v} g'(1 - \cos g) = \Delta_v - \bigl(\sin g(\beta) - \sin g(\alpha_v)\bigr) \ge \Delta_v - \bigl(\sin g(\beta) + 1\bigr).
+\]
+Integrating over $v \in [0, M_0]$ and applying Tonelli's theorem yields
+\[
+\int_\alpha^\beta \min(1, M_0 g') - M_0 \bigl(\sin g(\beta) + 1\bigr) \le \int_\alpha^\beta \min(1, M_0 g')(1 - \cos g).
+\]
+Now choose sequences $\alpha_m \downarrow a$ and $\beta_m \uparrow b$ with $a < \alpha_m < \beta_m < b$.
+Since $0 \le \min(1, M_0 g') \le 1$ and $0 \le 1 - \cos g \le 2$ on $(a, b)$, dominated convergence passes both integrals to $(a, b)$, while continuity of $g$ at $b$ gives $\sin g(\beta_m) \to \sin g(b)$, proving~(i).
+Part~(ii) follows from~(i) by the reflection $\theta \mapsto -\theta$, $g \mapsto -g(-\theta)$, using continuity of $g$ at $a$.
+\end{proof}
+
+\begin{lemma}[Fubini slices]
+\label{lem:slice}
+Let $a < b$ and $0 \le A < B$, and let $g$ be as in Lemma~\ref{lem:base}(i) or~(ii).
+Put $w = \min(1, B g') - \min(1, A g')$.
+Then
+\[
+(B - A) \, H\Bigl( \frac{1}{B - A} \int_a^b w \Bigr) \le \int_a^b w (1 - \cos g).
+\]
+\end{lemma}
+
+{\raggedright\noindent Lean: \texttt{osc\us slice\us compact\us antitone}, \texttt{osc\us slice\us open\us antitone}, and \texttt{osc\us slice\us open\us monotone}.\par}
+
+\begin{proof}
+Fix a compact subinterval $[\alpha, \beta] \subset (a, b)$.
+By \texttt{slice\us measure\us mul\us eq}, for every $u > 0$,
+\[
+\bigl(\max\{A, \min\{B, 1/u\}\} - A\bigr) u = \min(1, Bu) - \min(1, Au),
+\]
+so $w(\theta) = \int_A^B g'(\theta) \mathbf{1}\{v g'(\theta) \le 1\}\, dv$ on $[\alpha, \beta]$.
+For each $v \in [A, B]$, let $S_v = \{\theta \in [\alpha, \beta] : v g'(\theta) \le 1\}$ and $\Delta_v = \int_{S_v} g'$.
+Separating empty slices (where $0 = H(0)$) from nonempty compact subinterval slices (where~\eqref{eq:monotone-phase} applies, either directly or after reflection when $g'$ is nondecreasing) gives $\int_{S_v} g'(1 - \cos g) \ge H(\Delta_v)$.
+Tonelli's theorem and Jensen's inequality on $[A, B]$ then give
+\[
+(B - A) \, H\Bigl( \frac{1}{B - A} \int_\alpha^\beta w \Bigr) \le \int_\alpha^\beta w (1 - \cos g).
+\]
+Exhausting $(a, b)$ by compact subintervals $[\alpha_m, \beta_m] \uparrow (a, b)$ and taking $m \to \infty$ via dominated convergence (since $0 \le w \le 1$) and continuity of $H$ proves the inequality on $(a, b)$.
+\end{proof}
+
+\subsection{The coupled per-arc estimate}
+
+\begin{proposition}[Coupled multi-band loss on one atom interval]
+\label{prop:per-arc}
+Let $0 \le j < N$, let $E_-^j = E_- \cap A_j$ and $E_+^j = E_+ \cap A_j$, and let $\Delta_j = \int_{E_-^j} (n - \varphi')$.
+There are numbers $w_{L,k}, w_{R,k} \ge 0$ ($1 \le k \le K$) with
+\begin{equation}
+\label{eq:per-arc-weights}
+(M_k - M_{k-1})(w_{L,k} + w_{R,k}) = \int_{E_+^j} \bigl( \min(1, M_k g') - \min(1, M_{k-1} g') \bigr)
+\end{equation}
+and
+\begin{multline}
+\label{eq:per-arc}
+\frac{1}{n} \bigl( (1 + \tau_0) H(\Delta_j) - \tau_0 \Delta_j \bigr)
++ \int_{E_+^j} \min(1, M_0 g') - 2M_0
++ \sum_{k=1}^K (M_k - M_{k-1}) \bigl( H(w_{L,k}) + H(w_{R,k}) \bigr)
+\\
+\le \int_{E_-^j} (1 - \cos g) + \int_{E_+^j} (1 - \cos g).
+\end{multline}
+\end{proposition}
+
+\noindent Lean: \texttt{atomOpen\us coupled\us multiband\us loss}.
+
+\begin{proof}
+Write $A_j = (a, b)$, and apply Lemma~\ref{lem:shape}(ii) with $\lambda = n$ to obtain $a < c_L \le \theta_s \le c_R < b$.
+Put $K_L = (a, c_L)$ and $K_R = (c_R, b)$.
+Then $E_-^j = (c_L, c_R)$, and $E_+^j$ coincides with $K_L \cup K_R$ up to at most the point $\theta_s$.
+On $K_L$, $g' > 0$ is nonincreasing; on $K_R$, $g' > 0$ is nondecreasing.
+
+\emph{Superlevel part.}
+On $E_+^j$ the weights telescope to $\min(1, M_K g') \le 1$, so
+\[
+\min(1, M_0 g') + \sum_{k=1}^K \bigl( \min(1, M_k g') - \min(1, M_{k-1} g') \bigr) \le 1
+\]
+(the inequality is \texttt{pointwise\us telescoping\us min}, proved via the telescoping identity).
+Writing $w_k = \min(1, M_k g') - \min(1, M_{k-1} g')$, it follows that $\int_{E_+^j} (1 - \cos g)$ is bounded below by the sum of the base integral $\int_{E_+^j} \min(1, M_0 g')(1 - \cos g)$ and the band integrals $\sum_{k=1}^K \int_{E_+^j} w_k (1 - \cos g)$.
+For each band, set $w_{L,k} = \frac{1}{M_k - M_{k-1}} \int_{K_L} w_k$ and define $w_{R,k}$ analogously on $K_R$; these are nonnegative and satisfy~\eqref{eq:per-arc-weights}.
+Applying Lemma~\ref{lem:slice} on $K_L$ and on $K_R$ bounds the $k$-th band integral below by $(M_k - M_{k-1})(H(w_{L,k}) + H(w_{R,k}))$.
+For the base band, Lemma~\ref{lem:base}(i) on $K_L$ (inner endpoint $c_L$) and Lemma~\ref{lem:base}(ii) on $K_R$ (inner endpoint $c_R$) give
+\begin{equation}
+\label{eq:base-coupled}
+\int_{E_+^j} \min(1, M_0 g') (1 - \cos g)
+\ge \int_{E_+^j} \min(1, M_0 g') - 2M_0 - M_0 \bigl( \sin g(c_L) - \sin g(c_R) \bigr).
+\end{equation}
+
+\emph{Case $c_L < c_R$.}
+On $(c_L, c_R)$ we have $0 < -g' < n$, and~\eqref{eq:monotone-phase} gives
+\begin{equation}
+\label{eq:sub-coupled}
+\int_{E_-^j} (1 - \cos g) \ge \frac{1}{n} \Bigl( \Delta_j - \bigl( \sin g(c_L) - \sin g(c_R) \bigr) \Bigr).
+\end{equation}
+Adding~\eqref{eq:base-coupled} and~\eqref{eq:sub-coupled}, the boundary terms combine to $-\frac{1 + \tau_0}{n} (\sin g(c_L) - \sin g(c_R))$, because $\frac{1}{n} + M_0 = \frac{1 + \tau_0}{n}$.
+Since $g(c_R) \le g(c_L)$ and $g(c_L) - g(c_R) = \Delta_j$, Lemma~\ref{lem:H}(iii) gives $\sin g(c_L) - \sin g(c_R) \le \psi(\Delta_j) = \Delta_j - H(\Delta_j)$.
+Therefore
+\[
+\frac{1}{n} \Delta_j - \frac{1 + \tau_0}{n} \bigl( \sin g(c_L) - \sin g(c_R) \bigr)
+\ge \frac{1}{n} \bigl( (1 + \tau_0) H(\Delta_j) - \tau_0 \Delta_j \bigr),
+\]
+which together with the band bounds proves~\eqref{eq:per-arc}.
+
+\emph{Case $c_L = c_R$.}
+Then $E_-^j = \emptyset$ and $\Delta_j = 0$, the boundary terms in~\eqref{eq:base-coupled} cancel, and~\eqref{eq:per-arc} follows from~\eqref{eq:base-coupled} and the band bounds.
+\end{proof}
+
+\begin{remark}[Halving the penalty]
+\label{rem:halving}
+In Proposition~\ref{prop:superlevel} each of the pieces $K_L$ and $K_R$ pays up to $2M_0$.
+In~\eqref{eq:base-coupled} the two pieces together pay $2M_0$ plus the boundary term $M_0(\sin g(c_L) - \sin g(c_R))$.
+The sublevel identity~\eqref{eq:sub-coupled} contains the same boundary term with weight $1/n$.
+The sublevel estimate of Proposition~\ref{prop:sublevel} already spends $\frac{1}{n} \psi(\Delta_j)$ on this term.
+After coupling, the boundary term costs only an additional $\frac{\tau_0}{n} \psi(\Delta_j)$, which is absorbed by replacing $\frac{1}{n} H(\Delta_j)$ with $\frac{1}{n} ((1 + \tau_0) H(\Delta_j) - \tau_0 \Delta_j)$.
+The additive penalty per atom interval thus drops from $4M_0$ to $2M_0$.
+The price is the factor $1 + \tau_0$ in front of $\sin(\pi x)/\pi$ in the profile; Remark~\ref{rem:K0} shows that the trade is never unfavorable.
+\end{remark}
+
+\subsection{Summation over the atom intervals}
+
+\begin{lemma}[Band masses]
+\label{lem:band-masses}
+Let $u_k = \tau_k (I(s_k^2) - x)$ for $0 \le k \le K$.
+Then:
+\begin{enumerate}
+\item[(i)] $\int_{E_+} \min(1, M_k g') = 2\pi u_k$;
+\item[(ii)] $u_k \ge x/(s_k + 1)$;
+\item[(iii)] $u_0 \le u_1 \le \dots \le u_K$.
+\end{enumerate}
+\end{lemma}
+
+\noindent Lean: steps in the proof of \texttt{atomic\us cos\us integral\us le\us coupledMultiBand}, using \texttt{superlevel\us integral\us min\us eq} and \texttt{slopeCumul\us ge\us sqrt}.
+
+\begin{proof}
+(i) is Lemma~\ref{lem:layer} with $s = s_k$.
+For (ii), Lemma~\ref{lem:slope}(d) with $\gamma = s_k^2$ gives $I(s_k^2) \ge s_k x$, so $u_k \ge \tau_k (s_k - 1) x = x/(s_k + 1)$ by Lemma~\ref{lem:schedule}(iii).
+For (iii), $2\pi(u_k - u_{k-1}) = \int_{E_+} (\min(1, M_k g') - \min(1, M_{k-1} g')) \ge 0$ because $M_k > M_{k-1}$.
+\end{proof}
+
+\begin{proposition}[Aggregate loss]
+\label{prop:aggregate}
+With $u_k$ as in Lemma~\ref{lem:band-masses} and $L = L_- + L_+$,
+\[
+L \ge \frac{(1 + \tau_0) H(2\pi(1 - x))}{2\pi} - \tau_0 (1 - x) - \frac{\tau_0}{\pi}
++ u_0 + \sum_{k=1}^K \frac{\delta_k}{\pi} H\Bigl( \frac{\pi (u_k - u_{k-1})}{\delta_k} \Bigr).
+\]
+\end{proposition}
+
+\noindent Lean: steps in the proof of \texttt{atomic\us cos\us integral\us le\us coupledMultiBand}, using \texttt{atomOpen\us coupled\us multiband\us loss}, \texttt{jensen\us pad\us fin}, and \texttt{jensen\us pad\us two\us fin}.
+
+\begin{proof}
+Sum~\eqref{eq:per-arc} over $0 \le j < N$.
+The right sides add up to $2\pi L$, since the atom intervals cover $J$ up to finitely many points.
+On the left:
+\begin{itemize}
+\item By~\eqref{eq:phase-drop} and~\eqref{eq:jensen-pad} with $N \le n$, $\sum_j \frac{1}{n} ((1 + \tau_0) H(\Delta_j) - \tau_0 \Delta_j) \ge (1 + \tau_0) H(2\pi(1 - x)) - 2\pi\tau_0 (1 - x)$.
+\item By Lemma~\ref{lem:band-masses}(i), $\sum_j \int_{E_+^j} \min(1, M_0 g') = 2\pi u_0$.
+\item The penalties add up to $2NM_0 = 2N\tau_0/n \le 2\tau_0$.
+\item For each band $k$, the $2N$ numbers $w_{L,k}, w_{R,k}$ have sum $W_k$ with $(M_k - M_{k-1}) W_k = 2\pi(u_k - u_{k-1})$ by~\eqref{eq:per-arc-weights} and Lemma~\ref{lem:band-masses}(i).
+Since $2N \le 2n$, \eqref{eq:jensen-pad} gives
+\[
+(M_k - M_{k-1}) \sum_j \bigl( H(w_{L,k}) + H(w_{R,k}) \bigr) \ge \frac{\delta_k}{n} \cdot 2n \, H\Bigl( \frac{W_k}{2n} \Bigr) = 2\delta_k \, H\Bigl( \frac{\pi(u_k - u_{k-1})}{\delta_k} \Bigr),
+\]
+using $M_k - M_{k-1} = \delta_k/n$.
+\end{itemize}
+Dividing by $2\pi$ gives the claim.
+\end{proof}
+
+\subsection{Abel summation onto the comparison ray}
+
+\begin{lemma}[Subgradient of $H$]
+\label{lem:subgradient}
+If $\Delta \ge 0$ and $\Delta_0 \in [0, \pi]$, then $H(\Delta) \ge H(\Delta_0) + (1 - \cos(\Delta_0/2))(\Delta - \Delta_0)$.
+\end{lemma}
+
+\noindent Lean: \texttt{oscH\us subgradient\us of\us le\us pi}.
+
+\begin{proof}
+On $[0, \pi]$, $H$ is differentiable with $H'(\Delta_0) = 1 - \cos(\Delta_0/2)$, and $H$ is convex on $[0, \infty)$ by Lemma~\ref{lem:H}(ii).
+\end{proof}
+
+\begin{lemma}[Abel summation]
+\label{lem:abel}
+Let $K \ge 0$, let $d_0, \dots, d_K \ge 0$, and let $\beta_1, \dots, \beta_K \in [0, 1]$ satisfy $\beta_k \le \beta_{k-1}$ for $2 \le k \le K$.
+Then $d_0 + \sum_{k=1}^K \beta_k (d_k - d_{k-1}) \ge 0$.
+\end{lemma}
+
+\noindent Lean: \texttt{abel\us diff\us nonneg}.
+
+\begin{proof}
+If $K = 0$, the sum reduces to $d_0 \ge 0$.
+If $K \ge 1$, summation by parts rewrites it as $(1 - \beta_1) d_0 + \sum_{k=1}^{K-1} (\beta_k - \beta_{k+1}) d_k + \beta_K d_K$, in which every term is nonnegative.
+\end{proof}
+
+\begin{proposition}[Abel ray bound]
+\label{prop:abel-ray}
+Let $x \in [0, 1]$, and let $u_0 \le u_1 \le \dots \le u_K$ satisfy $u_k \ge u_k^* := x/(s_k + 1)$.
+Then
+\[
+u_0 + \sum_{k=1}^K \frac{\delta_k}{\pi} H\Bigl( \frac{\pi(u_k - u_{k-1})}{\delta_k} \Bigr)
+\ge \frac{x}{s_K + 1} - \sum_{k=1}^K \frac{2\delta_k}{\pi} \sin\Bigl( \frac{c_k}{2} \pi x \Bigr).
+\]
+\end{proposition}
+
+\noindent Lean: \texttt{multiband\us abel\us ray\us bound}.
+
+\begin{proof}
+By Lemma~\ref{lem:schedule}(iii), the ray increments satisfy $u_k^* - u_{k-1}^* = \delta_k c_k x$.
+Put $D_k = \pi(u_k - u_{k-1})/\delta_k \ge 0$ and $D_k^* = \pi c_k x \in [0, \pi]$.
+Lemma~\ref{lem:subgradient} with slope $\beta_k = 1 - \cos(c_k \pi x/2)$ gives
+\[
+\frac{\delta_k}{\pi} H(D_k) \ge \frac{\delta_k}{\pi} H(D_k^*) + \beta_k \bigl( (u_k - u_{k-1}) - (u_k^* - u_{k-1}^*) \bigr).
+\]
+Since $c_k \pi x/2 \in [0, \pi/2]$ and $c_k$ decreases in $k$ (Lemma~\ref{lem:schedule}(ii)), we have $\beta_k \in [0, 1]$ for $1 \le k \le K$ and $\beta_k \le \beta_{k-1}$ for $2 \le k \le K$.
+With $d_k = u_k - u_k^* \ge 0$, Lemma~\ref{lem:abel} yields
+\[
+u_0 + \sum_{k=1}^K \frac{\delta_k}{\pi} H(D_k) \ge u_0^* + \sum_{k=1}^K \frac{\delta_k}{\pi} H(\pi c_k x).
+\]
+Finally, $H(\pi c_k x) = \pi c_k x - 2 \sin(c_k \pi x/2)$ by Lemma~\ref{lem:H}(i), and $u_0^* + x \sum_k \delta_k c_k = x/(s_K + 1)$ by telescoping.
+\end{proof}
+
+\subsection{The main estimate}
+
+\begin{theorem}[Coupled multi-band estimate]
+\label{thm:coupled}
+For every valid band schedule, every atomic configuration $\mu$ with $N \le n$, and every $\theta_0 \in \R$,
+\[
+\frac{1}{2\pi} \int_{t_0}^{t_0 + 2\pi} \cos\bigl(\varphi(\theta) - n\theta - \theta_0\bigr)\, d\theta
+\le F\bigl( \max\{1/2, I(1)\} \bigr).
+\]
+\end{theorem}
+
+\noindent Lean: \texttt{atomic\us cos\us integral\us le\us coupledMultiBand}.
+
+\begin{proof}
+By~\eqref{eq:loss-split}, the integral equals $1 - L$.
+Lemma~\ref{lem:band-masses} shows that the $u_k$ satisfy the hypotheses of Proposition~\ref{prop:abel-ray}, with $x = I(1) \in [0, 1]$ by Lemma~\ref{lem:slope}(b).
+Combining Propositions~\ref{prop:aggregate} and~\ref{prop:abel-ray},
+\begin{multline*}
+1 - L \le 1 - \frac{(1 + \tau_0) H(2\pi(1 - x))}{2\pi} + \tau_0 (1 - x) + \frac{\tau_0}{\pi}
+\\
+- \frac{x}{s_K + 1} + \sum_{k=1}^K \frac{2\delta_k}{\pi} \sin\Bigl( \frac{c_k}{2} \pi x \Bigr).
+\end{multline*}
+If $x \ge 1/2$, then $2\pi(1 - x) \le \pi$ and $H(2\pi(1 - x)) = 2\pi(1 - x) - 2 \sin(\pi x)$.
+The right side then simplifies to exactly $F(x)$, because $1 - (1 - x) - x/(s_K + 1) = \frac{s_K}{s_K + 1} x$.
+If $x < 1/2$, then $H(2\pi(1 - x)) = 2\pi(1 - x) - 2$, and the right side equals
+\[
+\frac{s_K}{s_K + 1}\, x + \frac{\tau_0}{\pi} + \frac{1 + \tau_0}{\pi} + \sum_{k=1}^K \frac{2\delta_k}{\pi} \sin\Bigl( \frac{c_k}{2} \pi x \Bigr).
+\]
+Every term is nondecreasing in $x \in [0, 1/2]$ (all arguments $c_k \pi x/2$ lie in $[0, \pi/4]$).
+Since $\sin(\pi/2) = 1$, the value at $x = 1/2$ is $F(1/2)$.
+\end{proof}
+
+\begin{lemma}[Tangent bound]
+\label{lem:tangent}
+For a valid band schedule and $x, x_0 \in [0, 1]$, $F(x) \le F(x_0) + F'(x_0)(x - x_0)$.
+\end{lemma}
+
+\noindent Lean: \texttt{coupledMultiBandProfile\us le\us tangent} (via \texttt{sin\us le\us tangent\us Icc}).
+
+\begin{proof}
+The linear term is exact.
+The function $\sin$ is concave on $[0, \pi]$, so $\sin\theta \le \sin\theta_0 + \cos\theta_0 (\theta - \theta_0)$ for $\theta, \theta_0 \in [0, \pi]$.
+Apply this to $\pi x$ and to each $c_k \pi x/2 \in [0, \pi/2]$, and use $1 + \tau_0 > 0$ and $\delta_k > 0$.
+\end{proof}
+
+\begin{corollary}[Tangent form]
+\label{cor:tangent}
+For every valid band schedule, every $x_0 \in [1/2, 1]$, every atomic configuration $\mu$ with $N \le n$, and every $\theta_0 \in \R$,
+\[
+\frac{1}{2\pi} \int_{t_0}^{t_0 + 2\pi} \cos\bigl(\varphi(\theta) - n\theta - \theta_0\bigr)\, d\theta
+\le F(x_0) + \max\Bigl\{ F'(x_0) \Bigl(\frac12 - x_0\Bigr),\ F'(x_0)(1 - x_0) \Bigr\}.
+\]
+\end{corollary}
+
+\noindent Lean: \texttt{atomic\us cos\us integral\us le\us coupledMultiBand\us tangent}.
+
+\begin{proof}
+Let $y = \max\{1/2, I(1)\} \in [1/2, 1]$.
+By Theorem~\ref{thm:coupled} and Lemma~\ref{lem:tangent}, the integral is at most $F(x_0) + F'(x_0)(y - x_0)$.
+If $F'(x_0) \ge 0$, then $F'(x_0)(y - x_0) \le F'(x_0)(1 - x_0)$.
+Otherwise $F'(x_0)(y - x_0) \le F'(x_0)(1/2 - x_0)$.
+\end{proof}
+
+\begin{remark}[Comparison with the warm-up]
+\label{rem:K0}
+For $K = 0$ and $s_0 = 10/3$ (so $\tau_0 = 9/91$), the profile is $F(x) = \frac{10}{13} x + \frac{9}{91\pi} + \frac{100}{91\pi} \sin(\pi x)$.
+This lies below the bound $\frac{10}{13} x + \frac{\sin(\pi x)}{\pi} + \frac{18}{91\pi}$ of Theorem~\ref{thm:single-atomic} by $\frac{9}{91\pi}(1 - \sin(\pi x)) \ge 0$.
+Thus, on $[1/2, 1]$, the coupling alone never weakens the single-cutoff estimate.
+The difference vanishes at $x = 1/2$ and is positive on $(1/2, 1]$.
+\end{remark}
+
+\section{The schedule and the certified enclosure}
+\label{sec:schedule}
+
+\subsection{The schedule}
+
+The Lean development uses the eleven cutoffs
+\begin{equation}
+\label{eq:cutoffs}
+(s_0, \dots, s_{10}) = \Bigl( \frac72, \frac{13}{4}, 3, \frac{14}{5}, \frac{13}{5}, \frac{12}{5}, \frac{11}{5}, 2, \frac{9}{5}, \frac{31}{20}, \frac{27}{20} \Bigr)
+\end{equation}
+giving $K = 10$ bands (Lean: \texttt{krzyzMultiBandCutoffs}), together with the basepoint $x_0 = 29753/40000 = 0.743825$ (\texttt{krzyzMultiBandBasepoint}).
+The schedule is strictly decreasing with $s_{10} > 1$, and each $c_k \le 1$ is checked by \texttt{norm\us num}; this is formalized as \texttt{krzyzMultiBandSchedule} of type \texttt{ValidBandSchedule 10}.
+Table~\ref{tab:schedule} lists the derived quantities.
+The linear coefficient of the profile is $s_{10}/(s_{10} + 1) = 27/47$, the coefficient of $\sin(\pi x)/\pi$ is $1 + \tau_0 = 49/45$, and $\sum_k \delta_k c_k = 1/(s_{10} + 1) - 1/(s_0 + 1) = 20/47 - 2/9 = 86/423$.
+With these values,~\eqref{eq:profile} becomes~\eqref{eq:profile-intro}, and the constant $\Cmb$ of~\eqref{eq:Cmb} is \texttt{krzyzMultiBandExact}.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{The band schedule. Here $\tau_k = 1/(s_k^2 - 1)$, $\delta_k = \tau_k - \tau_{k-1}$, $c_k = (s_{k-1} - 1)(s_k - 1)/(s_{k-1} + s_k)$, and the last column lists the arguments $\alpha_k = c_k x_0 / 2$ at which $\sin(\pi\alpha_k)$ and $\cos(\pi\alpha_k)$ are enclosed.}
+\label{tab:schedule}
+\begin{tabular}{@{}rllllll@{}}
+\toprule
+$k$ & $s_k$ & $\tau_k$ & $\delta_k$ & $c_k$ & $\delta_k c_k$ & $\alpha_k = c_k x_0/2$ \\
+\midrule
+$0$ & $7/2$ & $4/45$ & -- & -- & -- & -- \\
+$1$ & $13/4$ & $16/153$ & $4/255$ & $5/6$ & $2/153$ & $29753/96000$ \\
+$2$ & $3$ & $1/8$ & $25/1224$ & $18/25$ & $1/68$ & $267777/1000000$ \\
+$3$ & $14/5$ & $25/171$ & $29/1368$ & $18/29$ & $1/76$ & $267777/1160000$ \\
+$4$ & $13/5$ & $25/144$ & $25/912$ & $8/15$ & $5/342$ & $29753/150000$ \\
+$5$ & $12/5$ & $25/119$ & $625/17136$ & $56/125$ & $5/306$ & $208271/1250000$ \\
+$6$ & $11/5$ & $25/96$ & $575/11424$ & $42/115$ & $5/272$ & $624813/4600000$ \\
+$7$ & $2$ & $1/3$ & $7/96$ & $2/7$ & $1/48$ & $29753/280000$ \\
+$8$ & $9/5$ & $25/56$ & $19/168$ & $4/19$ & $1/42$ & $29753/380000$ \\
+$9$ & $31/20$ & $400/561$ & $8375/31416$ & $44/335$ & $25/714$ & $327283/6700000$ \\
+$10$ & $27/20$ & $400/329$ & $92800/184569$ & $77/1160$ & $80/2397$ & $2290981/92800000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Rational enclosures of sine and cosine}
+
+For $u \ge 0$ the alternating Taylor bounds
+\begin{align*}
+\sin u &\le u - \frac{u^3}{6} + \frac{u^5}{120} - \frac{u^7}{5040} + \frac{u^9}{362880},
+\\
+\cos u &\ge 1 - \frac{u^2}{2} + \frac{u^4}{24} - \frac{u^6}{720},
+\\
+\cos u &\le 1 - \frac{u^2}{2} + \frac{u^4}{24} - \frac{u^6}{720} + \frac{u^8}{40320}
+\end{align*}
+hold (Lean: \texttt{sin\us le\us nonic}, \texttt{cos\us ge\us sextic}, \texttt{cos\us le\us octic}).
+They are proved by repeated integration of nonnegative derivatives.
+Mathlib provides $3.141592 < \pi < 3.141593$ (\texttt{Real.\allowbreak pi\us gt\us d6} and \texttt{Real.\allowbreak pi\us lt\us d6}).
+
+\begin{lemma}[Enclosure of $\sin(\pi\alpha)$ and $\cos(\pi\alpha)$]
+\label{lem:enclosure}
+Let $\alpha > 0$, and let $u_{\mathrm{lo}}, u_{\mathrm{hi}}$ satisfy $0 \le u_{\mathrm{lo}} \le 3.141592\,\alpha$ and $3.141593\,\alpha \le u_{\mathrm{hi}} \le 3/2$.
+Then $\sin(\pi\alpha)$ is at most the degree-$9$ polynomial above evaluated at $u_{\mathrm{hi}}$.
+Moreover, $\cos(\pi\alpha)$ is at least the degree-$6$ polynomial evaluated at $u_{\mathrm{hi}}$ and at most the degree-$8$ polynomial evaluated at $u_{\mathrm{lo}}$.
+\end{lemma}
+
+\noindent Lean: \texttt{sin\us cos\us pi\us mul\us bounds}.
+
+\begin{proof}
+We have $u_{\mathrm{lo}} \le \pi\alpha \le u_{\mathrm{hi}} \le 3/2 < \pi/2$.
+On $[0, \pi/2]$, $\sin$ is increasing and $\cos$ is decreasing.
+\end{proof}
+
+\subsection{Evaluation at the basepoint}
+
+The basepoint term is reflected: $\sin(\pi x_0) = \sin(\pi y_0)$ and $\cos(\pi x_0) = -\cos(\pi y_0)$ with $y_0 = 1 - x_0 = 10247/40000$.
+Substituting Table~\ref{tab:schedule} into~\eqref{eq:profile} and~\eqref{eq:profile-deriv} gives
+\begin{align*}
+F(x_0) &= \frac{27}{47} \cdot \frac{29753}{40000}
++ \frac{1}{\pi} \Bigl( \frac{4}{45} + \frac{49}{45} \sin(\pi y_0) + \sum_{k=1}^{10} 2\delta_k \sin(\pi\alpha_k) \Bigr),
+\\
+F'(x_0) &= \frac{27}{47} - \frac{49}{45} \cos(\pi y_0) + \sum_{k=1}^{10} \delta_k c_k \cos(\pi\alpha_k).
+\end{align*}
+For each of the eleven arguments $y_0, \alpha_1, \dots, \alpha_{10}$, Table~\ref{tab:enclosures} lists the exact terminating-decimal rationals $u_{\mathrm{lo}}, u_{\mathrm{hi}}, s_{\mathrm{hi}}, c_{\mathrm{lo}}, c_{\mathrm{hi}}$ used in \texttt{CoupledNumericBound.lean}: every row satisfies the hypotheses of Lemma~\ref{lem:enclosure} together with $\sin(\pi\alpha) \le s_{\mathrm{hi}}$ and $c_{\mathrm{lo}} \le \cos(\pi\alpha) \le c_{\mathrm{hi}}$ via the outward-rounded Taylor bounds of Lemma~\ref{lem:enclosure}.
+All eleven arguments satisfy $\pi\alpha < 1$, well inside $[0, 3/2]$.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{Exact rational certificate enclosures for the eleven arguments $\alpha \in \{y_0, \alpha_1, \dots, \alpha_{10}\}$ used in \texttt{CoupledNumericBound.lean}. Every entry is an exact terminating decimal rational (equal to the corresponding reduced fraction in Lean, e.g.\ $0.8047973 = 8047973/10^7$ and $0.8047976 = 1005997/1250000$), satisfying $u_{\mathrm{lo}} \le 3.141592\,\alpha < \pi\alpha < 3.141593\,\alpha \le u_{\mathrm{hi}} \le 3/2$, $\sin(\pi\alpha) \le s_{\mathrm{hi}}$, and $c_{\mathrm{lo}} \le \cos(\pi\alpha) \le c_{\mathrm{hi}}$.}
+\label{tab:enclosures}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+$\alpha$ & $u_{\mathrm{lo}}$ & $u_{\mathrm{hi}}$ & $s_{\mathrm{hi}}$ & $c_{\mathrm{lo}}$ & $c_{\mathrm{hi}}$ \\
+\midrule
+$y_0$ & $0.8047973$ & $0.8047976$ & $0.72069035$ & $0.69325278$ & $0.69325737$ \\
+$\alpha_{1}$ & $0.9736644$ & $0.9736648$ & $0.82695190$ & $0.56225287$ & $0.56227325$ \\
+$\alpha_{2}$ & $0.8412460$ & $0.8412464$ & $0.74547448$ & $0.66652801$ & $0.66653454$ \\
+$\alpha_{3}$ & $0.7252121$ & $0.7252124$ & $0.66329441$ & $0.74835666$ & $0.74835877$ \\
+$\alpha_{4}$ & $0.6231452$ & $0.6231455$ & $0.58359234$ & $0.81204622$ & $0.81204697$ \\
+$\alpha_{5}$ & $0.5234420$ & $0.5234422$ & $0.49986440$ & $0.86610354$ & $0.86610379$ \\
+$\alpha_{6}$ & $0.4267190$ & $0.4267192$ & $0.41388643$ & $0.91032849$ & $0.91032861$ \\
+$\alpha_{7}$ & $0.3338278$ & $0.3338280$ & $0.32766210$ & $0.94479497$ & $0.94479505$ \\
+$\alpha_{8}$ & $0.2459783$ & $0.2459785$ & $0.24350549$ & $0.96989951$ & $0.96989957$ \\
+$\alpha_{9}$ & $0.1534611$ & $0.1534612$ & $0.15285957$ & $0.98824792$ & $0.98824794$ \\
+$\alpha_{10}$ & $0.0775574$ & $0.0775575$ & $0.07747977$ & $0.99699392$ & $0.99699394$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Certified enclosure]
+\label{prop:enclosure}
+The following hold:
+\begin{align*}
+F(x_0) &< \frac{1124832045306092803}{1322036325973440000} \approx 0.8508329334,
+\\[6pt]
+-\frac{4658772779}{1912806000000000} &\le F'(x_0) \le \frac{2844674057}{956403000000000},
+\end{align*}
+where the two bounds on $F'(x_0)$ are approximately $-2.4356 \times 10^{-6}$ and $2.9743 \times 10^{-6}$.
+Consequently $\Cmb < 85084/100000 < 851/1000$.
+\end{proposition}
+
+\noindent Lean: \texttt{krzyzMultiBandExact\us lt\us rat} and \texttt{krzyzMultiBandExact\us lt\us three\us digit}.
+
+\begin{proof}
+All coefficients of the sines in $F(x_0)$ are positive.
+Substituting the exact upper bounds $s_{\mathrm{hi}}$ from Table~\ref{tab:enclosures} into the bracketed sum bounds it above by
+\[
+\frac{22396840029678403}{16832692800000000} \approx 1.3305559779.
+\]
+Dividing by $\pi > 3.141592$ gives the bound on $F(x_0)$.
+The lower bound on $F'(x_0)$ substitutes $c_{\mathrm{hi}}$ for $\cos(\pi y_0)$ and $c_{\mathrm{lo}}$ for $\cos(\pi\alpha_k)$ ($1 \le k \le 10$); the upper bound on $F'(x_0)$ uses the reverse choices.
+Since $\frac12 - x_0 = -\frac{9753}{40000}$ and $1 - x_0 = \frac{10247}{40000}$,
+\begin{align*}
+F(x_0) + F'(x_0) \Bigl( \frac12 - x_0 \Bigr)
+&< \frac{1124832045306092803}{1322036325973440000} + \frac{4658772779}{1912806000000000} \cdot \frac{9753}{40000},
+\\[6pt]
+F(x_0) + F'(x_0) (1 - x_0)
+&< \frac{1124832045306092803}{1322036325973440000} + \frac{2844674057}{956403000000000} \cdot \frac{10247}{40000}.
+\end{align*}
+The right sides are approximately $0.8508335273$ and $0.8508336954$.
+Both are below $0.85084$, as verified exactly by \texttt{norm\us num}, so $\Cmb < 85084/100000$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We have $\Cmb \ge 0$ (Lean: \texttt{krzyzMultiBandExact\us nonneg}).
+Corollary~\ref{cor:tangent}, applied with the schedule~\eqref{eq:cutoffs} and $x_0 = 29753/40000 \in [1/2, 1]$, verifies the hypothesis of Proposition~\ref{prop:reduction} with $C = \Cmb$.
+Hence $|a_n| \le \Cmb$ for every $n \ge 1$, and Proposition~\ref{prop:enclosure} gives the rational bounds.
+The case $n = 8$ is a specialization.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:single}, second part]
+The Lean proof of $\Cmb < \Csb$ (\texttt{krzyzMultiBandExact\us lt\us krzyzBoundExact}) combines $\Cmb < 851/1000$ with $\Csb > 86/100$.
+For the latter,
+\[
+91\pi \Csb = 70\pi - 70 \arccos(10/13) + 7\sqrt{69} + 18,
+\]
+and the right side exceeds $91\pi \cdot 0.86$ by the following bounds:
+\begin{itemize}
+\item $\arccos(10/13) < 7/10$, which holds because a degree-$4$ Taylor bound gives $\cos(7/10) < 10/13$;
+\item $\sqrt{69} > 83/10$;
+\item $3.141592 < \pi < 3.141593$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Floating-point values and remarks}
+
+The following values are floating-point evaluations given for orientation; they are not used in the proofs:
+\begin{align*}
+F(x_0) &\approx 0.8508327694, & F'(x_0) &\approx -1.8452 \times 10^{-6},
+\\
+T(1/2) &\approx 0.8508332193, & T(1) &\approx 0.8508322968,
+\\
+F(1/2) &\approx 0.7620023772, & F(1) &\approx 0.7923268688,
+\end{align*}
+where $T(y) = F(x_0) + F'(x_0)(y - x_0)$ is the tangent line.
+Since $F'(x_0) < 0$ numerically, the maximum in~\eqref{eq:Cmb} is attained at $y = 1/2$, and $\Cmb = T(1/2)$; the formal proof does not use the sign of $F'(x_0)$.
+By Lemma~\ref{lem:tangent}, $\max_{[1/2, 1]} F \le \Cmb$.
+Since $\max_{[1/2,1]} F \ge F(x_0)$, the loss caused by passing from $F$ to its tangent line is at most $\Cmb - F(x_0) \approx 4.5 \times 10^{-7}$.
+
+\begin{remark}[Structure of the profile and cubic band-gain ceiling]
+\label{rem:diminishing}
+For $s > 1$ let $F_0(x; s) = \frac{s}{s + 1} x + \frac{\tau(s)}{\pi} + \frac{1 + \tau(s)}{\pi} \sin(\pi x)$ be the profile of the schedule with $K = 0$ and $s_0 = s$.
+Rewriting the linear coefficient of~\eqref{eq:profile} with Lemma~\ref{lem:schedule}(iii) and using $H(y) = y - 2\sin(y/2)$ for $y \in [0, \pi]$, one obtains, for every valid band schedule and $x \in [0, 1]$,
+\[
+F(x) = F_0(x; s_0) - \sum_{k=1}^K \frac{\delta_k}{\pi} H(\pi c_k x).
+\]
+For $K = 0$ the band sum is empty and the gain is $0$.
+Since $\sin v \ge v - v^3/6$ for $v \ge 0$, we have $H(y) \le y^3/24$.
+Hence band $k$ lowers the profile below $F_0(\cdot\,; s_0)$ by at most $\delta_k \pi^2 c_k^3 x^3/24$.
+This gain is cubic in the frequency $c_k$, whereas the first-order quantities $\delta_k c_k$ telescope to $1/(s_K + 1) - 1/(s_0 + 1)$.
+Consequently, for fixed endpoints $s_0 > s_K > 1$ and $K \ge 1$, the total gain below $F_0(x; s_0)$ is bounded by
+\[
+\frac{\pi^2 x^3}{24} \Bigl(\max_{1 \le k \le K} c_k^2\Bigr) \Bigl(\frac{1}{s_K + 1} - \frac{1}{s_0 + 1}\Bigr)
+\le \frac{\pi^2}{24} \Bigl(\frac{1}{s_K + 1} - \frac{1}{s_0 + 1}\Bigr),
+\]
+independently of the number of bands.
+For the schedule of Table~\ref{tab:schedule}, numerically $F_0(x_0; 7/2) - F(x_0) \approx 0.00579$, while the cubic bound gives $\frac{\pi^2 x_0^3}{24} \sum_{k=1}^{10} \delta_k c_k^3 \approx 0.00595$.
+This remark is not formalized and is not used in the proofs.
+We have not attempted to optimize the schedule and make no claim about the best constant attainable by this method.
+\end{remark}
+
+\section{Formal verification and reproducibility}
+\label{sec:verification}
+
+The complete proof is formalized in Lean~4 (\texttt{v4.35.0}) with Mathlib, under the namespace \texttt{TruthMines.\allowbreak KrzyzUniformBound} (top-level theorem module \texttt{TruthMines.\allowbreak KrzyzUniformBound.\allowbreak KrzyzUniformBound}) of the source repository \nolinkurl{tomato414941/truth-mines}\footnote{\raggedright\url{https://github.com/tomato414941/truth-mines/tree/e649778b2eb45d879d1a6654f5ca518d8cf9a4c3}} at commit \texttt{e649778}.
+The single-cutoff bound of Theorem~\ref{thm:single} was previously packaged as a standalone Lean repository \nolinkurl{truth-mines/krzyz-uniform-bound}\footnote{\raggedright\url{https://github.com/truth-mines/krzyz-uniform-bound/tree/5226a3e129c790977812b437ae7e06d0161bdffa}} (commit \texttt{5226a3e}).
+It is registered in the Palomar Registry as \nolinkurl{PALOMAR-2026-12-03-000074} (version~1).\footnote{\raggedright\url{https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000074&version=1}}
+Version~1 of that entry certifies the single-cutoff bound only.
+The coupled multi-band bound of Theorem~\ref{thm:main} is formalized in the source repository at the commit above, and an update of the Palomar entry to version~2 is planned.
+
+\subsection{Trust boundary and module organization}
+
+Every theorem uses only Lean's three standard axioms, namely \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry} and zero \texttt{native\us decide}.
+All numerical facts, including the enclosures of Section~\ref{sec:schedule}, are proved inside Lean from exact rational arithmetic (\texttt{norm\us num} and \texttt{linarith}) together with Mathlib's enclosure of $\pi$; no floating-point computation enters the proof.
+The headline statements quantify over all $f \colon \mathbb{C} \to \mathbb{C}$ that are complex differentiable, nonvanishing, and bounded by $1$ in modulus on \texttt{Metric.ball 0 1}.
+They bound \texttt{iteratedDeriv n f 0 / n!} for all $n \ge 1$, so values of $f$ outside the disk play no role.
+The module \texttt{Questions.lean} packages four frontier propositions together with their proofs (such as \texttt{krzyzUniformBoundMultiBandExact\us proved}):
+\begin{itemize}
+\item \texttt{KrzyzUniformBoundMultiBandExact} and \texttt{KrzyzUniformBoundMultiBandRational} (Theorem~\ref{thm:main});
+\item \texttt{KrzyzUniformBoundExact} and \texttt{KrzyzUniformBoundRational} (Theorem~\ref{thm:single}).
+\end{itemize}
+The module \texttt{KrzyzUniformBound.lean} additionally derives the three-digit and eighth-coefficient corollaries \texttt{krzyz\us uniform\us bound\us lt\us three\us digit} and \texttt{krzyz\us eighth\us coefficient\us bound\us lt}, while \texttt{Questions.lean} also records the open statements \texttt{KrzyzEighthCoefficientConjecture} and \texttt{KrzyzConjecture}.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Structure of the Lean~4 formalization \texttt{TruthMines.KrzyzUniformBound} ($11$ files, $9{,}385$ lines).}
+\label{tab:modules}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Module & Lines & Role in the proof \\
+\midrule
+\texttt{Defs.lean} & $83$ & Atomic configurations, $S_\mu$, $f_\mu$, $\varphi_\mu$, $\varphi_\mu'$, and $\Csb$ \\
+\texttt{LogRepresentation.lean} & $134$ & Lemma~\ref{lem:log} \\
+\texttt{CaratheodoryToeplitz.lean} & $1{,}804$ & Finite Carath{\'e}odory--Toeplitz theorem; Lemma~\ref{lem:toeplitz} \\
+\texttt{AtomicBoundaryIntegral.lean} & $638$ & Lemma~\ref{lem:boundary} and Proposition~\ref{prop:reduction} \\
+\texttt{SlopeDistribution.lean} & $1{,}988$ & Lemmas~\ref{lem:shape}, \ref{lem:cotcs}, and~\ref{lem:slope} \\
+\texttt{OscillatoryBounds.lean} & $1{,}429$ & $\psi$, $H$, Propositions~\ref{prop:sublevel} and~\ref{prop:superlevel}, Theorem~\ref{thm:single-atomic} \\
+\texttt{NumericBound.lean} & $220$ & $\Csb < 86587/100000$ \\
+\texttt{CoupledMultiBandOscillation.lean} & $2{,}214$ & Section~\ref{sec:coupled} \\
+\texttt{CoupledNumericBound.lean} & $595$ & Schedule~\eqref{eq:cutoffs}, Proposition~\ref{prop:enclosure}, $\Cmb < \Csb$ \\
+\texttt{KrzyzUniformBound.lean} & $141$ & Theorems~\ref{thm:main} and~\ref{thm:single} \\
+\texttt{Questions.lean} & $139$ & Named statements and open conjectures \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:modules} maps each part of the argument to its Lean module.
+The three largest modules carry the analytic core: the coupled multi-band argument of Section~\ref{sec:coupled} ($2{,}214$ lines), the slope geometry and cotangent Cauchy--Schwarz inequality ($1{,}988$ lines), and the Carath{\'e}odory--Toeplitz reduction ($1{,}804$ lines).
+
+\subsection{Independent audit and reproduction}
+
+In the source repository (\nolinkurl{tomato414941/truth-mines}, commit \texttt{e649778}), the following commands reproduce:
+\begin{itemize}
+\item the build;
+\item the kernel axiom audit, which reads the axioms and \texttt{sorry} warnings from Lean's kernel environment and allows only the three standard axioms;
+\item a standalone Python audit (standard library only, with every check raising an explicit \texttt{AssertionError}, never an \texttt{assert} statement, so that the checks stay active under \texttt{-O});
+\item the $8$-test unit suite of that audit.
+\end{itemize}
+\begin{verbatim}
+lake build TruthMines.KrzyzUniformBound.Questions
+python3 tools/verify_lean.py --compiled --allow-no-theorems --json \
+  TruthMines/KrzyzUniformBound/*.lean
+python3 -O -B experiments/krzyz-uniform-bound/verify_krzyz_bound.py
+python3 -O -B -m unittest discover -s experiments/krzyz-uniform-bound -v
+\end{verbatim}
+The script \texttt{verify\us krzyz\us bound.py} (also included as an ancillary file with this manuscript) performs three checks.
+\begin{enumerate}
+\item It re-verifies $\Csb < 86587/100000$ in exact rational arithmetic.
+\item It independently re-derives the enclosure of Proposition~\ref{prop:enclosure} in exact rational arithmetic, using the same Taylor polynomials and the endpoints $3.141592\,\alpha$ and $3.141593\,\alpha$ directly.
+It also checks that the schedule is strictly decreasing, that $s_{10} > 1$, that every $c_k \le 1$, and that the linear coefficient is $27/47$.
+\item It runs floating-point stress tests on $30$ atomic configurations: six named cases and $24$ pseudo-random cases.
+The named cases include the Krzy{\.z} extremal configurations for $n = 1, 3, 5$ and a single atom of mass $4$, for which the set $\{\varphi' \le 2\}$ is the single point $\theta = \pi$; an auxiliary check evaluates this edge case on a $4{,}096$-subinterval grid (excluding the atom $\theta = 0$) to exercise Lemma~\ref{lem:cotcs} with a null sublevel set.
+The main $30$-configuration stress suite checks $|a_n| \le \Csb$ (computed by a Taylor-coefficient recurrence) to tolerance $10^{-12}$, and uses a $16{,}384$-point offset grid with tolerance $5 \times 10^{-3}$ to check:
+\begin{itemize}
+\item Lemma~\ref{lem:cotcs} at $\lambda = mn$ for $m \in \{1/2, 1, 2, 100/9\}$;
+\item the inequality $I(100/9) \ge \frac{10}{3} I(1)$;
+\item lower bounds for the sublevel and superlevel losses.
+\end{itemize}
+\end{enumerate}
+The unit tests confirm the following behavior:
+\begin{itemize}
+\item both rational certificates pass at the stated targets and fail at the smaller targets $86586/100000$ and $85083/100000$;
+\item in the single-point case, the computed slope at $\theta = \pi$ equals $2$ exactly;
+\item the check helper raises under \texttt{-O};
+\item the command-line entry point succeeds under \texttt{-O -B};
+\item the slope evaluator rejects configurations with colliding atoms.
+\end{itemize}
+The Python audit is a cross-check and is not part of the trusted base.
+
+\subsection{AI assistance disclosure}
+
+In accordance with Hexagon's transparency norms, we record how AI systems contributed to this work.
+The human contributor directed the research program, approved the publication scope, and takes responsibility for the submission.
+AI coding and reasoning agents formulated the proof strategy, including the coupled inner-crossing estimate, the multi-band decomposition, and the band schedule.
+They also wrote the Lean~4 proof modules and the standalone Python verifier, performed automated statement-fidelity and axiom audits, and drafted this manuscript.
+No independent human peer review has been performed yet.
+Every mathematical claim in Theorems~\ref{thm:main}, \ref{thm:single}, \ref{thm:single-atomic}, and~\ref{thm:coupled} is checked directly by the Lean~4 kernel without unverified external oracles, and every numbered lemma, proposition, and corollary of Sections~\ref{sec:reduction}--\ref{sec:schedule} corresponds to the Lean declaration or proof step cited beneath it.
+Remarks~\ref{rem:K0} and~\ref{rem:diminishing}, the narrative prose, and all floating-point values quoted for orientation are not part of the formal development.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
