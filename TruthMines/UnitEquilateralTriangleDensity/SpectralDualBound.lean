@@ -526,8 +526,6 @@ theorem hasSum_torusSubprob_pair {L : ℝ} (hL : 0 < L) {S : Set Torus2} (hS : M
           (starRingEnd ℂ) (UnitAddTorus.mFourierCoeff fC n)) *
         (UnitAddTorus.mFourier n b * UnitAddTorus.mFourierCoeff fC n)).re = _
       rw [hmul, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-      change (((‖UnitAddTorus.mFourierCoeff fC n‖ ^ 2 : ℝ) : ℂ) *
-        UnitAddTorus.mFourier n (planeToTorus L (orthoAct σ θ q - orthoAct σ θ p))).re = _
       rw [Complex.re_ofReal_mul, re_mFourier_planeToTorus hL_ne]
     have hint_eq :
         Complex.reCLM (∫ t : Torus2, (starRingEnd ℂ) ((Fp : Torus2 → ℂ) t) * (Fq : Torus2 → ℂ) t) =
