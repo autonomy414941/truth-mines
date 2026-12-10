@@ -27,7 +27,7 @@ Problem 1.5 of Chen, Wu, and Chen (`arXiv:2610.41372v1`):
      the unique positive root `w* ≈ 0.5499264735` of `3 w⁴ + 8 w³ - 2 w² - 1 = 0`, enclosed to nine
      decimal digits as `0.761819594 < C* < 0.761819595 < 38091 / 50000 < 3 - √5`;
   4. Exact family optimality `C* < (t*(b, l) : ℝ) / r(b, l)` for every admissible `(b, l)`, showing
-     that `C*` is the sharp constant of `D*(b, l)` and strictly breaks the `3 - √5` lower barrier
+     that `C*` is the infimum of the certified separator ratios for `D*(b, l)` and strictly breaks the `3 - √5` lower barrier
      of the capped family `D(b, l)`.
 * Open next questions in the same line:
   - `SeymourOpenlyDisjointCyclesDegreeFour`: `c_4 = 4`;

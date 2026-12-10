@@ -10,7 +10,7 @@ over $n$ vertices in counterclockwise convex position in $\mathbb{D}$.
 ([Erdős Problem #507](https://www.erdosproblems.com/507))
 
 This package proves the exact all-$n$ convex-position formula, the sharp unit-disk convex polygon
-area bound, unconditional exact values of $h_{\mathbb{D}}(n)$ for $3 \le n \le 6$ and formalizes the geometric bounds used to derive the five- and six-point values.
+area bound, and the unconditional exact values of $h_{\mathbb{D}}(n)$ for $3 \le n \le 6$. It also formalizes the geometric bounds used to derive the five- and six-point values.
 Hendren noted the five-point consequence of Gronchi and Longinetti's ear bound and derived the
 six-point value from Dress–Yang–Zeng's six-point bound and the maximal-area hexagon.
 Stead records both derivations ([five points](https://math.tejstead.com/heilbronn/circle/5/),

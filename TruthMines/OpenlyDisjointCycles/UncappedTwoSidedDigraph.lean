@@ -28,8 +28,8 @@ In `D*(b, l)`, chain rule A1 is the **full transitive tournament** `i < j` on `F
 * Every chain vertex `j ∈ Fin l` receives `j` internal chain arcs and only `l - j` joint arcs from
   the opposite stage, reducing the degree equation to `2 b r = l(l + 1)` (`r = l(l + 1) / (2b)`).
 * For `0 ≤ i < b` (0-indexed), `L(c, q, i)` sends `l - 1 - i` forward chain arcs, `b` joint arcs,
-  `0` arcs to its own side's heads `K(c, q)`, and `k - i` arcs to partner heads `K(c, q')` by
-  omitting `i` consecutive residues modulo `k`.
+  `0` arcs to its own side's heads `K(c, q)`, and `k - (b - 1 - i)` arcs to partner heads `K(c, q')` by
+  omitting `b - 1 - i` consecutive residues modulo `k`.
 * Across `0 ≤ i < b`, partner chains omit `B = b(b - 1) / 2` consecutive residues modulo `k`,
   while across `b ≤ i < l`, own chains cover `A = (l - b)(l - b + 1) / 2` consecutive residues
   modulo `k`. Because `A = B + b k`, the fractional remainders of `A` and `B` modulo `k` cancel

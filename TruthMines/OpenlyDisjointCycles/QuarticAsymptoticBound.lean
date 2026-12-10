@@ -13,7 +13,7 @@ import TruthMines.OpenlyDisjointCycles.UncappedTwoSidedDigraph
 /-!
 # Sharp Quartic Asymptotic Constant for Openly Disjoint Cycles in Regular Digraphs
 
-This module determines the exact asymptotic constant `C* = quarticConstant` of the uncapped
+This module determines the infimum `C* = quarticConstant` of the certified separator ratios of the uncapped
 transitive-chain regular digraph family `D*(b, l)` from `UncappedTwoSidedDigraph.lean` and proves
 that Seymour's openly disjoint cycles number `c_r = seymourNumber r` satisfies:
 
@@ -27,7 +27,7 @@ that Seymour's openly disjoint cycles number `c_r = seymourNumber r` satisfies:
 2. **Exact family optimality (`quarticConstant_lt_uncappedRatio`)**:
    Every admissible member `D*(b, l)` satisfies
    `C* < (uncappedBound b l : ℝ) / (uncappedDegree b l : ℝ)`, so `C*` is the sharp infimum of the
-   uncapped family `D*(b, l)` (strictly below the sharp infimum `3 - √5 ≈ 0.7639320225` of the
+   separator ratios for the uncapped family `D*(b, l)` (strictly below the sharp infimum `3 - √5 ≈ 0.7639320225` of the
    capped family `D(b, l)`).
 3. **Asymptotic upper bound for Seymour's / Steiner's Problem 2 / Chen–Wu–Chen's Problem 1.5
    (`eventually_seymourNumber_div_lt_quarticConstant`)**:

@@ -68,8 +68,8 @@ $3 - \sqrt{5} \approx 0.7639320225$ down to $C^* \approx 0.7618195944$):
      `uncappedRatio_coprime_ray_le`) that for every $\varepsilon > 0$, eventually
      $(c_r : \mathbb{R}) / r < C^* + \varepsilon$ (`eventually_seymourNumber_div_lt_quarticConstant`).
    - Proves exact family optimality $C^* < t^*(b, l) / r(b, l)$ for every admissible pair $(b, l)$
-     (`quarticConstant_lt_uncappedRatio`), establishing that $C^*$ is the exact asymptotic constant
-     of $D^*(b, l)$.
+     (`quarticConstant_lt_uncappedRatio`), which together with the approximating rays identifies $C^*$ as the infimum
+     of the certified separator ratios $t^*(b,l)/r(b,l)$.
 
 ## Module Map
 
