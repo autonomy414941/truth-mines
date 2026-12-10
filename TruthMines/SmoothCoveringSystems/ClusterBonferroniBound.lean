@@ -16,17 +16,20 @@ pairwise-coprime clique.
 
 This module establishes:
 
-1. **Non-Chordal Complete-Multipartite Cluster Bounds (`coveredDensity_le_bonferroni_of_single_heavy_clusters`,
+1. **Non-Chordal Complete-Multipartite Cluster Bounds (`coveredDensity_le_bonferroni_of_pointwise_single_heavy_clusters`,
+   `exists_two_heavy_clusters_of_bonferroni_failure`, `coveredDensity_le_bonferroni_of_single_heavy_clusters`,
    `coveredDensity_le_bonferroni_of_three_clusters`, `nonchordal_single_heavy_cluster_bonferroni`)**:
    for any partition `S = C₀ ⊔ C₁ ⊔ ⋯ ⊔ C_k` into arbitrarily many cross-coprime clusters where
-   each `C_i` is internally pairwise non-coprime (`gcd(m, m') > 1`), if `∑_{i=1}^k S₁(C_i)^2 ≤ 1`
-   (or `k ≤ 2` with `S₁(C₁) ≤ 1` and `S₁(C₂) ≤ 1`) while `S₁(C₀)` is **completely unrestricted**,
-   then `coveredDensity S ≤ coprimeBonferroniBound S`. Whenever `|C₀| ≥ 2` and `|C₁| ≥ 2` (for
-   instance, an even heavy cluster `C₀` joined to multi-element odd-prime-power clusters
-   `{p_i, p_i^2, ...}`), the coprime graph contains induced `4`-cycles (`HasInducedCoprimeFourCycle S`)
-   and is therefore **strictly non-chordal** (outside Majchrzak's §4 chordal theorem): failure on
-   complete multipartite coprime graphs requires **two** heavy clusters (`S₁ > 1`), not
-   non-chordality alone.
+   each `C_i` is internally pairwise non-coprime (`gcd(m, m') > 1`), if `S₁(C_i) ≤ 1` pointwise for
+   every `1 ≤ i ≤ k` while `S₁(C₀)` is **completely unrestricted**, then
+   `coveredDensity S ≤ coprimeBonferroniBound S` (subsuming both the three-cluster theorem and the
+   `ℓ²` condition `∑_{i=1}^k S₁(C_i)^2 ≤ 1`). Consequently (`exists_two_heavy_clusters_of_bonferroni_failure`),
+   any failure `coprimeBonferroniBound S < coveredDensity S` on a complete multipartite coprime
+   graph requires **at least two** clusters in the partition to have reciprocal sum strictly greater
+   than `1`. Whenever `|C₀| ≥ 2` and `|C₁| ≥ 2` (for instance, an even heavy cluster `C₀` joined to
+   multi-element odd-prime-power clusters `{p_i, p_i^2, ...}`), the coprime graph contains induced
+   `4`-cycles (`HasInducedCoprimeFourCycle S`) and is therefore **strictly non-chordal** (outside
+   Majchrzak's §4 chordal theorem).
 2. **Independent Formalizations of Known Special Cases (`coveredDensity_le_bonferroni_of_card_le_three`,
    `coveredDensity_le_bonferroni_of_hub_plus_coprime_tail`)**:
    gives self-contained Lean 4 proofs of Harrington–Klein–Lowrance–Trifonov's `|S| ≤ 3` observation
@@ -559,6 +562,70 @@ theorem forall₂_mem_bounds {ds ss : List ℚ}
     · exact ⟨hab.1, le_trans hab.2 hb1⟩
     · exact iht (by linarith [sq_nonneg b]) x hrest
 
+theorem compProd_nonneg_and_mono {xs ys : List ℚ}
+    (hrel : List.Forall₂ (fun x y => 0 ≤ x ∧ x ≤ y ∧ y ≤ 1) xs ys) :
+    0 ≤ compProd ys ∧ compProd ys ≤ compProd xs := by
+  induction hrel with
+  | nil => simp [compProd]
+  | @cons x y _ _ hxy _ ih =>
+    simp only [compProd]
+    have h1y : 0 ≤ 1 - y := by linarith [hxy.2.2]
+    have hyx : 1 - y ≤ 1 - x := by linarith [hxy.2.1]
+    have h1x : 0 ≤ 1 - x := by linarith [h1y, hyx]
+    exact ⟨mul_nonneg h1y ih.1, mul_le_mul hyx ih.2 ih.1 h1x⟩
+
+/-- Pointwise single-heavy-cluster Bonferroni inequality: if `0 ≤ d₀ ≤ 1`, `d₀ ≤ s₀` (with `s₀`
+arbitrarily large), and `0 ≤ d_i ≤ s_i ≤ 1` pointwise for all tail coordinates, then
+`1 - (1 - d₀) ∏ (1 - d_i) ≤ e₁(s₀ :: ss) - e₂(s₀ :: ss) + e₃(s₀ :: ss)`.
+Proof caps `s₀` at `c₀ = min s₀ 1`, compares `(1 - c₀) ∏ (1 - s_i) ≤ (1 - d₀) ∏ (1 - d_i)`,
+applies `bonferroni_list_bounds` at degree `3` to `c₀ :: ss`, and restores `s₀ ≥ c₀` using
+`0 ≤ compProd ss ≤ 1 - e₁(ss) + e₂(ss)`. -/
+theorem one_sub_compProd_le_bonferroni_pointwise_single_heavy
+    {d₀ s₀ : ℚ} {ds ss : List ℚ}
+    (hd₀0 : 0 ≤ d₀) (hd₀1 : d₀ ≤ 1) (hds₀ : d₀ ≤ s₀)
+    (hrel : List.Forall₂ (fun d s => 0 ≤ d ∧ d ≤ s ∧ s ≤ 1) ds ss) :
+    1 - compProd (d₀ :: ds) ≤
+      elemSym1 (s₀ :: ss) - elemSym2 (s₀ :: ss) + elemSym3 (s₀ :: ss) := by
+  set c₀ : ℚ := min s₀ 1
+  have hc₀0 : 0 ≤ c₀ := le_min (le_trans hd₀0 hds₀) (by norm_num)
+  have hdc₀ : d₀ ≤ c₀ := le_min hds₀ hd₀1
+  have hc₀1 : c₀ ≤ 1 := min_le_right s₀ 1
+  have hc₀s₀ : c₀ ≤ s₀ := min_le_left s₀ 1
+  have hmono : compProd (c₀ :: ss) ≤ compProd (d₀ :: ds) :=
+    (compProd_nonneg_and_mono (List.Forall₂.cons ⟨hd₀0, hdc₀, hc₀1⟩ hrel)).2
+  have hss_bds : ∀ s ∈ ss, 0 ≤ s ∧ s ≤ 1 := by
+    clear hmono
+    induction hrel with
+    | nil => intro s hs; simp at hs
+    | @cons d s _ _ hds _ ih =>
+      intro x hx
+      rcases List.mem_cons.mp hx with rfl | hx'
+      · exact ⟨le_trans hds.1 hds.2.1, hds.2.2⟩
+      · exact ih x hx'
+  have hss0 : ∀ s ∈ ss, 0 ≤ s := fun s hs => (hss_bds s hs).1
+  have hss1 : ∀ s ∈ ss, s ≤ 1 := fun s hs => (hss_bds s hs).2
+  have hcs0 : ∀ x ∈ c₀ :: ss, 0 ≤ x := by
+    intro x hx
+    rcases List.mem_cons.mp hx with rfl | hx'
+    · exact hc₀0
+    · exact hss0 x hx'
+  have hcs1 : ∀ x ∈ c₀ :: ss, x ≤ 1 := by
+    intro x hx
+    rcases List.mem_cons.mp hx with rfl | hx'
+    · exact hc₀1
+    · exact hss1 x hx'
+  have hb3 : 1 - elemSym1 (c₀ :: ss) + elemSym2 (c₀ :: ss) - elemSym3 (c₀ :: ss) ≤
+      compProd (c₀ :: ss) :=
+    (bonferroni_list_bounds hcs0 hcs1).2.2.2
+  have htail_quad : 0 ≤ 1 - elemSym1 ss + elemSym2 ss := by
+    have hb := bonferroni_list_bounds hss0 hss1
+    linarith [hb.1.1, hb.2.2.1]
+  have hrestore : elemSym1 (c₀ :: ss) - elemSym2 (c₀ :: ss) + elemSym3 (c₀ :: ss) ≤
+      elemSym1 (s₀ :: ss) - elemSym2 (s₀ :: ss) + elemSym3 (s₀ :: ss) := by
+    simp only [elemSym1, elemSym2, elemSym3]
+    nlinarith [hc₀s₀, htail_quad]
+  linarith
+
 /-- Two-stage single-heavy-cluster Bonferroni inequality: if `0 ≤ d₀ ≤ 1`, `d₀ ≤ s₀` (with `s₀`
 arbitrarily large), `0 ≤ d_i ≤ s_i` for all tail coordinates, and `∑ s_i^2 ≤ 1`, then
 `1 - (1 - d₀) ∏ (1 - d_i) ≤ e₁(s₀ :: ss) - e₂(s₀ :: ss) + e₃(s₀ :: ss)`. -/
@@ -569,30 +636,16 @@ theorem one_sub_compProd_le_bonferroni_single_heavy
     (hsq : sumSq ss ≤ 1) :
     1 - compProd (d₀ :: ds) ≤
       elemSym1 (s₀ :: ss) - elemSym2 (s₀ :: ss) + elemSym3 (s₀ :: ss) := by
-  have htail_bds := forall₂_mem_bounds hrel hsq
-  have hds0 : ∀ x ∈ d₀ :: ds, 0 ≤ x := by
-    intro x hx
-    rcases List.mem_cons.mp hx with rfl | hx'
-    · exact hd₀0
-    · exact (htail_bds x hx').1
-  have hds1 : ∀ x ∈ d₀ :: ds, x ≤ 1 := by
-    intro x hx
-    rcases List.mem_cons.mp hx with rfl | hx'
-    · exact hd₀1
-    · exact (htail_bds x hx').2
-  have hstage1 : 1 - compProd (d₀ :: ds) ≤
-      elemSym1 (d₀ :: ds) - elemSym2 (d₀ :: ds) + elemSym3 (d₀ :: ds) := by
-    have hb3 := (bonferroni_list_bounds hds0 hds1).2.2.2
-    linarith
-  have hstage2 : elemSym1 (d₀ :: ds) - elemSym2 (d₀ :: ds) + elemSym3 (d₀ :: ds) ≤
-      elemSym1 (d₀ :: ss) - elemSym2 (d₀ :: ss) + elemSym3 (d₀ :: ss) := by
-    simpa using bonferroni_tail_mono_aux d₀ hd₀0 hd₀1 hrel [] (by simp) (by simpa [sumSq] using hsq)
-  have hstage3 : elemSym1 (d₀ :: ss) - elemSym2 (d₀ :: ss) + elemSym3 (d₀ :: ss) ≤
-      elemSym1 (s₀ :: ss) - elemSym2 (s₀ :: ss) + elemSym3 (s₀ :: ss) := by
-    have hpos : 0 ≤ 1 - elemSym1 ss + elemSym2 ss := one_sub_elemSym1_add_elemSym2_nonneg hsq
-    simp only [elemSym1, elemSym2, elemSym3]
-    nlinarith [hds₀, hpos]
-  linarith
+  have hrel' : List.Forall₂ (fun d s => 0 ≤ d ∧ d ≤ s ∧ s ≤ 1) ds ss := by
+    induction hrel with
+    | nil => exact List.Forall₂.nil
+    | @cons d s _ ss' hds _ ih =>
+      simp only [sumSq] at hsq
+      have hrest : 0 ≤ sumSq ss' := sumSq_nonneg ss'
+      have hs2 : s ^ 2 ≤ 1 := by linarith
+      have hs1 : s ≤ 1 := by nlinarith [hds.1, hds.2, hs2]
+      exact List.Forall₂.cons ⟨hds.1, hds.2, hs1⟩ (ih (by linarith [sq_nonneg s]))
+  exact one_sub_compProd_le_bonferroni_pointwise_single_heavy hd₀0 hd₀1 hds₀ hrel'
 
 /-! ## Cross-Coprime Cluster Systems and Hub-Plus-Coprime-Tail Theorem -/
 
@@ -757,17 +810,17 @@ theorem coveredDensity_le_bonferroni_of_three_clusters
       exact mul_nonneg h1d0 h12
     linarith
 
-/-- **Arbitrary-Length Single-Heavy-Cluster Theorem**:
+/-- **Pointwise Arbitrary-Length Single-Heavy-Cluster Theorem**:
 if `C₀` is an internally non-coprime cluster (of unrestricted reciprocal sum) and `tail` is any
 finite list of internally non-coprime clusters such that `C₀ :: tail` is pairwise disjoint and
-cross-coprime and `∑_{C ∈ tail} (reciprocalSum C)^2 ≤ 1`, then
+cross-coprime and `reciprocalSum C ≤ 1` pointwise for every `C ∈ tail`, then
 `coveredDensity (C₀ ∪ clusterUnion tail) ≤ coprimeBonferroniBound (C₀ ∪ clusterUnion tail)`. -/
-theorem coveredDensity_le_bonferroni_of_single_heavy_clusters
+theorem coveredDensity_le_bonferroni_of_pointwise_single_heavy_clusters
     {C₀ : Finset Congruence} {tail : List (Finset Congruence)}
     (h₀ : IsNonCoprimeCluster C₀)
     (htail : ∀ C ∈ tail, IsNonCoprimeCluster C)
     (hpair : PairwiseCrossCoprime (C₀ :: tail))
-    (hsq : sumSq (tail.map reciprocalSum) ≤ 1) :
+    (hpt : ∀ C ∈ tail, reciprocalSum C ≤ 1) :
     coveredDensity (C₀ ∪ clusterUnion tail) ≤
       coprimeBonferroniBound (C₀ ∪ clusterUnion tail) := by
   have hcl : ∀ C ∈ (C₀ :: tail), IsNonCoprimeCluster C := by
@@ -780,15 +833,109 @@ theorem coveredDensity_le_bonferroni_of_single_heavy_clusters
   simp only [clusterUnion, List.map_cons] at hdens he1 he2 he3
   unfold coprimeBonferroniBound
   rw [he1, he2, he3]
-  have hrel : List.Forall₂ (fun d s => 0 ≤ d ∧ d ≤ s)
+  have hrel : List.Forall₂ (fun d s => 0 ≤ d ∧ d ≤ s ∧ s ≤ 1)
       (tail.map coveredDensity) (tail.map reciprocalSum) := by
     rw [List.forall₂_map_right_iff, List.forall₂_map_left_iff]
     refine List.forall₂_same.mpr (fun C hC => ?_)
-    exact ⟨coveredDensity_nonneg C, coveredDensity_le_reciprocalSum (htail C hC).1⟩
-  have hmain := one_sub_compProd_le_bonferroni_single_heavy
+    exact ⟨coveredDensity_nonneg C, coveredDensity_le_reciprocalSum (htail C hC).1, hpt C hC⟩
+  have hmain := one_sub_compProd_le_bonferroni_pointwise_single_heavy
     (coveredDensity_nonneg C₀) (coveredDensity_le_one h₀.1)
-    (coveredDensity_le_reciprocalSum h₀.1) hrel hsq
+    (coveredDensity_le_reciprocalSum h₀.1) hrel
   linarith
+
+theorem disjointCrossCoprime_symm {A B : Finset Congruence} (h : DisjointCrossCoprime A B) :
+    DisjointCrossCoprime B A :=
+  ⟨h.1.symm, fun b hb a ha => (h.2 a ha b hb).symm⟩
+
+theorem clusterUnion_perm {Cs Ds : List (Finset Congruence)} (hp : Cs.Perm Ds) :
+    clusterUnion Cs = clusterUnion Ds := by
+  induction hp with
+  | nil => rfl
+  | cons C _ ih => simp [clusterUnion, ih]
+  | swap A B rest =>
+    simp only [clusterUnion]
+    ext x
+    simp only [Finset.mem_union]
+    tauto
+  | trans _ _ ih1 ih2 => exact ih1.trans ih2
+
+theorem perm_single_heavy_of_no_two_heavy :
+    ∀ (Cs : List (Finset Congruence)),
+      (¬ ∃ pre A mid B post, Cs = pre ++ A :: mid ++ B :: post ∧
+        1 < reciprocalSum A ∧ 1 < reciprocalSum B) →
+      Cs = [] ∨ ∃ C₀ tail, Cs.Perm (C₀ :: tail) ∧ ∀ C ∈ tail, reciprocalSum C ≤ 1
+  | [], _ => Or.inl rfl
+  | C :: rest, hno => by
+    by_cases hC : 1 < reciprocalSum C
+    · refine Or.inr ⟨C, rest, List.Perm.refl _, fun D hD => ?_⟩
+      by_contra hD_gt
+      have hD_lt : 1 < reciprocalSum D := lt_of_not_ge hD_gt
+      rcases List.mem_iff_append.mp hD with ⟨mid, post, rfl⟩
+      exact hno ⟨[], C, mid, D, post, rfl, hC, hD_lt⟩
+    · have hCle : reciprocalSum C ≤ 1 := le_of_not_gt hC
+      have hno_rest : ¬ ∃ pre A mid B post, rest = pre ++ A :: mid ++ B :: post ∧
+          1 < reciprocalSum A ∧ 1 < reciprocalSum B := by
+        rintro ⟨pre, A, mid, B, post, rfl, hA, hB⟩
+        exact hno ⟨C :: pre, A, mid, B, post, rfl, hA, hB⟩
+      rcases perm_single_heavy_of_no_two_heavy rest hno_rest with rfl | ⟨C₀, tail', hp, htail'⟩
+      · exact Or.inr ⟨C, [], List.Perm.refl _, fun _ h => by simp at h⟩
+      · refine Or.inr ⟨C₀, C :: tail',
+          (hp.cons C).trans (List.Perm.swap C₀ C tail'), fun D hD => ?_⟩
+        rcases List.mem_cons.mp hD with rfl | hD'
+        · exact hCle
+        · exact htail' D hD'
+
+/-- **Necessity of Two Heavy Clusters for Bonferroni Failure on Complete Multipartite Coprime Graphs**:
+for any finite list `Cs` of pairwise disjoint cross-coprime internally non-coprime clusters, if
+`coprimeBonferroniBound (clusterUnion Cs) < coveredDensity (clusterUnion Cs)`, then `Cs` contains
+two distinct clusters (`Cs = pre ++ A :: mid ++ B :: post`) each having `1 < reciprocalSum`. -/
+theorem exists_two_heavy_clusters_of_bonferroni_failure
+    {Cs : List (Finset Congruence)}
+    (hcl : ∀ C ∈ Cs, IsNonCoprimeCluster C)
+    (hpair : PairwiseCrossCoprime Cs)
+    (hfail : coprimeBonferroniBound (clusterUnion Cs) < coveredDensity (clusterUnion Cs)) :
+    ∃ pre A mid B post, Cs = pre ++ A :: mid ++ B :: post ∧
+      1 < reciprocalSum A ∧ 1 < reciprocalSum B := by
+  by_contra hno
+  rcases perm_single_heavy_of_no_two_heavy Cs hno with rfl | ⟨C₀, tail, hp, hpt⟩
+  · simp [clusterUnion, coveredDensity, coveredCount, coveredSet, systemLcm,
+      coprimeBonferroniBound_empty] at hfail
+  · have hcl' : ∀ C ∈ (C₀ :: tail), IsNonCoprimeCluster C :=
+      fun C hC => hcl C (hp.symm.subset hC)
+    have hpair' : PairwiseCrossCoprime (C₀ :: tail) :=
+      hp.pairwise hpair (fun h => disjointCrossCoprime_symm h)
+    have hu : clusterUnion Cs = C₀ ∪ clusterUnion tail := by
+      simpa [clusterUnion] using clusterUnion_perm hp
+    have hle := coveredDensity_le_bonferroni_of_pointwise_single_heavy_clusters
+      (hcl' C₀ (by simp)) (fun C hC => hcl' C (by simp [hC])) hpair' hpt
+    rw [← hu] at hle
+    exact not_lt_of_ge hle hfail
+
+/-- **Arbitrary-Length `ℓ²` Single-Heavy-Cluster Corollary**:
+if `C₀` is an internally non-coprime cluster (of unrestricted reciprocal sum) and `tail` is any
+finite list of internally non-coprime clusters such that `C₀ :: tail` is pairwise disjoint and
+cross-coprime and `∑_{C ∈ tail} (reciprocalSum C)^2 ≤ 1`, then
+`coveredDensity (C₀ ∪ clusterUnion tail) ≤ coprimeBonferroniBound (C₀ ∪ clusterUnion tail)`. -/
+theorem coveredDensity_le_bonferroni_of_single_heavy_clusters
+    {C₀ : Finset Congruence} {tail : List (Finset Congruence)}
+    (h₀ : IsNonCoprimeCluster C₀)
+    (htail : ∀ C ∈ tail, IsNonCoprimeCluster C)
+    (hpair : PairwiseCrossCoprime (C₀ :: tail))
+    (hsq : sumSq (tail.map reciprocalSum) ≤ 1) :
+    coveredDensity (C₀ ∪ clusterUnion tail) ≤
+      coprimeBonferroniBound (C₀ ∪ clusterUnion tail) := by
+  refine coveredDensity_le_bonferroni_of_pointwise_single_heavy_clusters h₀ htail hpair (fun C hC => ?_)
+  have hmem : reciprocalSum C ∈ tail.map reciprocalSum := List.mem_map_of_mem hC
+  rcases List.mem_iff_append.mp hmem with ⟨pre, post, heq⟩
+  have hsq' : sumSq (pre ++ reciprocalSum C :: post) ≤ 1 := heq ▸ hsq
+  rw [sumSq_append] at hsq'
+  simp only [sumSq] at hsq'
+  have hpre : 0 ≤ sumSq pre := sumSq_nonneg pre
+  have hpost : 0 ≤ sumSq post := sumSq_nonneg post
+  have hc2 : (reciprocalSum C) ^ 2 ≤ 1 := by linarith
+  have hc0 : 0 ≤ reciprocalSum C :=
+    le_trans (coveredDensity_nonneg C) (coveredDensity_le_reciprocalSum (htail C hC).1)
+  nlinarith
 
 /-- Telescoping bound `∑_{n=2}^M 1 / n^2 ≤ 1` over `ℚ`. -/
 theorem sum_inv_sq_Ico_le_one (M : ℕ) :
@@ -971,11 +1118,12 @@ theorem hasInducedCoprimeFourCycle_of_two_multi_clusters
     h01.2 a₁ ha₁ b₁ hb₁, h01.2 a₁ ha₁ b₂ hb₂,
     h01.2 a₂ ha₂ b₁ hb₁, h01.2 a₂ ha₂ b₂ hb₂⟩
 
-/-- **Non-Chordal Single-Heavy-Cluster Bonferroni Theorem**:
+/-- **Non-Chordal Pointwise Single-Heavy-Cluster Bonferroni Theorem**:
 whenever `C₀` (`|C₀| ≥ 2`, unrestricted `reciprocalSum C₀`) and a non-empty tail `C₁ :: rest`
 with `|C₁| ≥ 2` form pairwise disjoint cross-coprime internally non-coprime clusters satisfying
-`∑_{C ∈ C₁ :: rest} (reciprocalSum C)^2 ≤ 1`, the union `S = C₀ ∪ clusterUnion (C₁ :: rest)` has a
-**non-chordal** coprime graph (`HasInducedCoprimeFourCycle S`) and nevertheless satisfies
+`reciprocalSum C ≤ 1` pointwise for every `C ∈ C₁ :: rest`, the union
+`S = C₀ ∪ clusterUnion (C₁ :: rest)` has a **non-chordal** coprime graph
+(`HasInducedCoprimeFourCycle S`) and nevertheless satisfies
 `coveredDensity S ≤ coprimeBonferroniBound S`. -/
 theorem nonchordal_single_heavy_cluster_bonferroni
     {C₀ C₁ : Finset Congruence} {rest : List (Finset Congruence)}
@@ -983,7 +1131,7 @@ theorem nonchordal_single_heavy_cluster_bonferroni
     (htail : ∀ C ∈ (C₁ :: rest), IsNonCoprimeCluster C)
     (hcard₁ : 2 ≤ C₁.card)
     (hpair : PairwiseCrossCoprime (C₀ :: C₁ :: rest))
-    (hsq : sumSq ((C₁ :: rest).map reciprocalSum) ≤ 1) :
+    (hpt : ∀ C ∈ (C₁ :: rest), reciprocalSum C ≤ 1) :
     HasInducedCoprimeFourCycle (C₀ ∪ clusterUnion (C₁ :: rest)) ∧
       coveredDensity (C₀ ∪ clusterUnion (C₁ :: rest)) ≤
         coprimeBonferroniBound (C₀ ∪ clusterUnion (C₁ :: rest)) := by
@@ -996,7 +1144,7 @@ theorem nonchordal_single_heavy_cluster_bonferroni
     exact Or.inr (Or.inl hx)
   exact ⟨hasInducedCoprimeFourCycle_of_two_multi_clusters h₀ (htail C₁ (by simp)) h01
       hcard₀ hcard₁ Finset.subset_union_left hsub₁,
-    coveredDensity_le_bonferroni_of_single_heavy_clusters h₀ htail hpair hsq⟩
+    coveredDensity_le_bonferroni_of_pointwise_single_heavy_clusters h₀ htail hpair hpt⟩
 
 end TruthMines.SmoothCoveringSystems
 

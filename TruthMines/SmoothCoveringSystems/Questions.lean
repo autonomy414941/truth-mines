@@ -10,10 +10,11 @@ This module registers:
 
 * Our new **all-`a` constant-`52` uncovered-residue upper bound** (`a ≥ 3`) and sharp `a ∈ {0, 1}`
   optima (`36` and `40`) toward Open Problem 2 and Table 2 of Harrington, Klein, Lowrance, and
-  Trifonov (`arXiv:2605.18644v1`, May 18, 2026), together with our **non-chordal square-sum
-  single-heavy-cluster Bonferroni theorem** extending Theorem 1.9 to complete multipartite coprime
-  graphs containing induced `4`-cycles (strictly beyond the chordal coprime-graph theorem of
-  Filip Majchrzak, `doi:10.5281/zenodo.24408596`, November 21, 2026, Section 4).
+  Trifonov (`arXiv:2605.18644v1`, May 18, 2026), together with our **non-chordal pointwise
+  single-heavy-cluster Bonferroni theorem** extending Theorem 1.9 to arbitrary-part complete
+  multipartite coprime graphs containing induced `4`-cycles whenever at most one cluster has
+  reciprocal sum `> 1` (strictly beyond the chordal coprime-graph theorem of Filip Majchrzak,
+  `doi:10.5281/zenodo.24408596`, November 21, 2026, Section 4).
 * Independent Lean 4 formalizations of Majchrzak's triangle-free covering counterexamples with
   arbitrarily negative Bonferroni expression (`doi:10.5281/zenodo.24408596`, Sections 1–3),
   Majchrzak's chordal split-graph hub-plus-coprime-tail corollary (Section 4), and
@@ -51,29 +52,37 @@ theorem smoothMinSixConstantFiftyTwoStabilization_proved :
     fun a ha => ⟨minModSixChainSystem a, isTwoThreeFiveMinSixSystem_chain ha,
       systemLcm_minModSixChainSystem ha, uncoveredCount_minModSixChainSystem_eq_52 ha⟩⟩
 
-/-- **Non-Chordal Single-Heavy-Cluster Coprime Bonferroni Bound (Beyond Chordal Coprime Graphs)**:
+/-- **Non-Chordal Pointwise Single-Heavy-Cluster Coprime Bonferroni Bound (Beyond Chordal Coprime Graphs)**:
 for any heavy internally non-coprime cluster `C₀` with `|C₀| ≥ 2` (of unrestricted reciprocal sum)
 and any non-empty list `C₁ :: rest` of internally non-coprime clusters with `|C₁| ≥ 2` such that
-`C₀ :: C₁ :: rest` is pairwise disjoint and cross-coprime and `∑_{C ∈ C₁ :: rest} S₁(C)^2 ≤ 1`,
-the union `S = C₀ ∪ clusterUnion (C₁ :: rest)` has a non-chordal coprime graph containing an
-induced `4`-cycle (`HasInducedCoprimeFourCycle S`) and satisfies
-`coveredDensity S ≤ coprimeBonferroniBound S`. -/
+`C₀ :: C₁ :: rest` is pairwise disjoint and cross-coprime and `reciprocalSum C ≤ 1` pointwise for
+every `C ∈ C₁ :: rest`, the union `S = C₀ ∪ clusterUnion (C₁ :: rest)` has a non-chordal coprime
+graph containing an induced `4`-cycle (`HasInducedCoprimeFourCycle S`) and satisfies
+`coveredDensity S ≤ coprimeBonferroniBound S` (and any failure on a complete multipartite coprime
+graph requires two distinct clusters with `1 < reciprocalSum`). -/
 @[open_question, search_keys "covering system" "non-chordal coprime graph" "induced 4-cycle" "Bonferroni bound" "2605.18644"]
 def NonChordalSingleHeavyClusterBonferroniBound : Prop :=
-  ∀ (C₀ C₁ : Finset Congruence) (rest : List (Finset Congruence)),
+  (∀ (C₀ C₁ : Finset Congruence) (rest : List (Finset Congruence)),
     IsNonCoprimeCluster C₀ → 2 ≤ C₀.card →
       (∀ C ∈ (C₁ :: rest), IsNonCoprimeCluster C) → 2 ≤ C₁.card →
       PairwiseCrossCoprime (C₀ :: C₁ :: rest) →
-      sumSq ((C₁ :: rest).map reciprocalSum) ≤ 1 →
+      (∀ C ∈ (C₁ :: rest), reciprocalSum C ≤ 1) →
       HasInducedCoprimeFourCycle (C₀ ∪ clusterUnion (C₁ :: rest)) ∧
         coveredDensity (C₀ ∪ clusterUnion (C₁ :: rest)) ≤
-          coprimeBonferroniBound (C₀ ∪ clusterUnion (C₁ :: rest))
+          coprimeBonferroniBound (C₀ ∪ clusterUnion (C₁ :: rest))) ∧
+    (∀ Cs : List (Finset Congruence),
+      (∀ C ∈ Cs, IsNonCoprimeCluster C) → PairwiseCrossCoprime Cs →
+      coprimeBonferroniBound (clusterUnion Cs) < coveredDensity (clusterUnion Cs) →
+      ∃ pre A mid B post, Cs = pre ++ A :: mid ++ B :: post ∧
+        1 < reciprocalSum A ∧ 1 < reciprocalSum B)
 
 /-- Unconditional formal proof of `NonChordalSingleHeavyClusterBonferroniBound`. -/
 theorem nonChordalSingleHeavyClusterBonferroniBound_proved :
     NonChordalSingleHeavyClusterBonferroniBound :=
-  fun _ _ _ h₀ hc₀ htail hc₁ hpair hsq =>
-    nonchordal_single_heavy_cluster_bonferroni h₀ hc₀ htail hc₁ hpair hsq
+  ⟨fun _ _ _ h₀ hc₀ htail hc₁ hpair hpt =>
+    nonchordal_single_heavy_cluster_bonferroni h₀ hc₀ htail hc₁ hpair hpt,
+   fun _ hcl hpair hfail =>
+    exists_two_heavy_clusters_of_bonferroni_failure hcl hpair hfail⟩
 
 /-- **Unrestricted Coprime Bonferroni Question (`arXiv:2605.18644v1`, Open Problem 4, Part 1;
 resolved negatively by Majchrzak, `doi:10.5281/zenodo.24408596`, §§1–3)**:
