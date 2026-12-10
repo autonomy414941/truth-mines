@@ -2107,6 +2107,7 @@ def run_prior_art_check(
     cache_dir: Path | None = None,
     arxiv_delay: float | None = None,
     zenodo_delay: float | None = None,
+    github_delay: float = 0.0,
     sleep: Callable[[float], None] = time.sleep,
     transport: Transport = default_transport,
     git_reader: GitReader | None = None,
@@ -2140,8 +2141,8 @@ def run_prior_art_check(
     arxiv_terms = _dedupe_preserve(norm_queries + norm_consts)
 
     def _run_github_venues() -> list[VenueResult]:
-        return [
-            _check_github_issues_venue(
+        checks: list[Callable[[], VenueResult]] = [
+            lambda: _check_github_issues_venue(
                 "upstream_prs_issues",
                 all_terms,
                 repo_scope=upstream_repo,
@@ -2152,7 +2153,7 @@ def run_prior_art_check(
                 transport=transport,
                 inspect_comments=True,
             ),
-            _check_github_issues_venue(
+            lambda: _check_github_issues_venue(
                 "github_issues",
                 all_terms,
                 repo_scope=None,
@@ -2162,7 +2163,7 @@ def run_prior_art_check(
                 timeout=timeout,
                 transport=transport,
             ),
-            _check_github_repositories(
+            lambda: _check_github_repositories(
                 all_terms,
                 excluded_repos=excluded_set,
                 token=resolved_token,
@@ -2170,7 +2171,7 @@ def run_prior_art_check(
                 timeout=timeout,
                 transport=transport,
             ),
-            _check_github_code(
+            lambda: _check_github_code(
                 code_terms,
                 excluded_repos=excluded_set,
                 token=resolved_token,
@@ -2179,6 +2180,12 @@ def run_prior_art_check(
                 transport=transport,
             ),
         ]
+        results: list[VenueResult] = []
+        for idx, check in enumerate(checks):
+            if idx and github_delay > 0:
+                sleep(github_delay)
+            results.append(check())
+        return results
 
     other_tasks: list[Callable[[], VenueResult]] = [
         lambda: _check_palomar(

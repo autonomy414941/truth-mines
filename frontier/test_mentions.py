@@ -131,6 +131,69 @@ class MentionSearchTests(unittest.TestCase):
             self.assertEqual({row["key"] for row in saved_mentions}, {"k_keep", KEY})
             self.assertEqual(set(saved_cov.keys()), {"k_keep", KEY})
 
+    def test_stops_early_after_consecutive_github_rate_limits(self):
+        keys = ["k1", "k2", "k3", "k4", "k5"]
+        calls = []
+        waits = []
+
+        def fake_check(**kwargs):
+            key = kwargs["queries"][0]
+            calls.append(key)
+            refused = VenueResult("github_code", "error", (key,), (), f"HTTP 403 (forbidden or rate-limited) for {key}")
+            return PriorArtReport(
+                checked_at="2026-12-10T15:00:00Z", upstream_repo="upstream", queries=(key,),
+                declarations=(), constants=(), excluded_repos=(), status="incomplete", venues=(refused,),
+            )
+
+        with patch("tools.check_prior_art.run_prior_art_check", side_effect=fake_check):
+            _, coverage = mentions(keys, sleep=waits.append, max_consecutive_rate_limits=3)
+
+        self.assertEqual(calls, ["k1", "k2", "k3"])
+        self.assertEqual({row["key"] for row in coverage}, {"k1", "k2", "k3"})
+        self.assertEqual(waits.count(RATE_LIMIT_WAIT), 2)
+
+    def test_mentions_budget_preserves_unvisited_keys_in_mentions_and_coverage(self):
+        with TemporaryDirectory() as directory:
+            out = Path(directory)
+            (out / "mentions.csv").write_text(
+                "key,where,title,date,link,venue,checked_at\n"
+                "k_second,example/repo,Kept hit,2026-11-01,https://github.com/example/repo,github_code,2026-11-30T10:00:00Z\n",
+                encoding="utf-8",
+            )
+            prev_coverage = {
+                "k_second": {"github_code": {"status": "ok", "checked_at": "2026-11-30T10:00:00Z"}}
+            }
+            questions_list = [
+                {"question": "Q.first", "statement": "First", "in_library": "Open", "keys": [KEY]},
+                {"question": "Q.second", "statement": "Second", "in_library": "Open", "keys": ["k_second"]},
+            ]
+            called_keys = []
+            ticks = iter([0.0, 0.0, 20.0, 20.0, 20.0])
+
+            def fake_check(**kwargs):
+                key = kwargs["queries"][0]
+                called_keys.append(key)
+                return report(VenueResult("github_code", "ok", (key,), (PriorArtHit("github_code", key, "Witness", WITNESS),)))
+
+            with (
+                patch("build.git", return_value="https://github.com/example/library.git"),
+                patch("build.time.monotonic", side_effect=lambda: next(ticks, 20.0)),
+                patch("tools.check_prior_art.run_prior_art_check", side_effect=fake_check),
+            ):
+                outside, saved_cov = build_mentions_layer(
+                    out,
+                    questions_list,
+                    refresh=True,
+                    mentions_budget=10,
+                    previous_coverage_map=prev_coverage,
+                )
+
+            self.assertEqual(called_keys, [KEY])
+            saved_mentions = read_csv(out / "mentions.csv")
+            self.assertEqual(len(outside), len(saved_mentions))
+            self.assertEqual({row["key"] for row in saved_mentions}, {KEY, "k_second"})
+            self.assertEqual(set(saved_cov.keys()), {KEY, "k_second"})
+
     def test_keeps_previous_and_new_hits_from_a_partially_available_source(self):
         old_hit = PriorArtHit("lefttosolve", KEY, "Earlier result", REGISTRY_LINK)
         partial_hit = PriorArtHit("lefttosolve", KEY, "New result", REGISTRY_LINK + "4")

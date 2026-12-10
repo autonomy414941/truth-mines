@@ -53,6 +53,7 @@ def build_command(
     stackexchange_limit: int = 200,
     mathse_limit: int = 100,
     mentions_limit: int | None = None,
+    mentions_budget: int | None = None,
     drift_limit: int | None = None,
     cache: Path | None = None,
     oma_cache: Path | None = None,
@@ -79,6 +80,8 @@ def build_command(
         cmd.append("--mentions-only")
         if mentions_limit is not None:
             cmd += ["--mentions-limit", str(mentions_limit)]
+        if mentions_budget is not None:
+            cmd += ["--mentions-budget", str(mentions_budget)]
     elif mode == "fast":
         cmd += [
             "--days", str(days),
@@ -105,6 +108,8 @@ def build_command(
         ]
         if mentions_limit is not None:
             cmd += ["--mentions-limit", str(mentions_limit)]
+        if mentions_budget is not None:
+            cmd += ["--mentions-budget", str(mentions_budget)]
         if drift_limit is not None:
             cmd += ["--drift-limit", str(drift_limit)]
     else:
@@ -300,6 +305,7 @@ def refresh(
     stackexchange_limit: int = 200,
     mathse_limit: int = 100,
     mentions_limit: int | None = None,
+    mentions_budget: int | None = None,
     drift_limit: int | None = None,
     cache: Path | None = None,
     oma_cache: Path | None = None,
@@ -331,6 +337,7 @@ def refresh(
             stackexchange_limit=stackexchange_limit,
             mathse_limit=mathse_limit,
             mentions_limit=mentions_limit,
+            mentions_budget=mentions_budget,
             drift_limit=drift_limit,
             cache=cache,
             oma_cache=oma_cache,
@@ -374,6 +381,8 @@ def main() -> int:
                         help="Maximum number of top unaccepted Math.SE questions from stackexchange.json to include.")
     parser.add_argument("--mentions-limit", type=int, default=None, metavar="N",
                         help="Optional cap on search keys refreshed during mentions-only or full runs.")
+    parser.add_argument("--mentions-budget", type=int, default=None, metavar="SEC",
+                        help="Optional wall-clock budget in seconds for mentions-only or full runs.")
     parser.add_argument("--drift-limit", type=int, default=None, metavar="N",
                         help="Optional cap on non-settled curated entries queried per-phrase during drift-only or full runs.")
     parser.add_argument("--cache", type=Path, default=None, help="Cache path for google-deepmind/formal-conjectures.")
@@ -391,6 +400,7 @@ def main() -> int:
         stackexchange_limit=args.stackexchange_limit,
         mathse_limit=args.mathse_limit,
         mentions_limit=args.mentions_limit,
+        mentions_budget=args.mentions_budget,
         drift_limit=args.drift_limit,
         cache=args.cache,
         oma_cache=args.oma_cache,
