@@ -6,7 +6,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 | Package | Role | Consumers |
 | --- | --- | --- |
-| [Core/ArcMatrix.lean](Core/ArcMatrix.lean) | Finite arcs, Chowdhury’s determinant matrix, and the projective Vandermonde formula | `ChowdhuryArcMatrixRankSeparation`, `ArcMatrixKernelRigidity`, `FanSubfieldObstruction` |
+| [Core/ArcMatrix.lean](Core/ArcMatrix.lean) | Finite arcs, Chowdhury’s determinant matrix, and the projective Vandermonde formula | `ChowdhuryArcMatrixRankSeparation`, `ChowdhuryBinaryFormDuality`, `ArcMatrixKernelRigidity`, `FanSubfieldObstruction` |
 | [Core/BetaIntegral.lean](Core/BetaIntegral.lean) | Real beta integrals and the fundamental theorem of calculus on open intervals | `BivariateFModes`, `ReciprocalGammaLogConcavity` |
 | [Core/BipartiteListColoring.lean](Core/BipartiteListColoring.lean) | König edge coloring and Galvin list edge coloring for finite bipartite multigraphs | `TotalColoringIndependentBlowups` |
 | [Core/ChvatalHanson.lean](Core/ChvatalHanson.lean) | Edge bound for a graph with bounded maximum degree and matching number | `SunflowerBounds` |
@@ -21,7 +21,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (115)
+## All packages (117)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -37,12 +37,14 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [BlochAndLandauConstants](BlochAndLandauConstants/README.md) | Certified multi-radius lower bounds for Bloch's and Landau's constants ($\mathcal{B} \ge 44841271/100000000 > \sqrt{3}/4 + 77/5000$, $\mathcal{B} \le \mathcal{B}_\infty \le 1$) | |
 | [BondyLongestCycle](BondyLongestCycle/README.md) | Bondy's 1980 longest-cycle conjecture (minimum-degree version, $k = 4$, all $n$) | [`PALOMAR-2026-12-05-000066`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000066&version=1) |
 | [BorsukEightDimensionalCover](BorsukEightDimensionalCover/README.md) | 8-dimensional Borsuk partition into at most 86 parts with squared diameter $\le \frac{599{,}677}{600{,}000}D^2$ (improving Tolmachev's $b(8) \le 89$) | |
+| [BorsukLowDimension](BorsukLowDimension/README.md) | Four-dimensional Borsuk five-part coverings across the four-contact strip $R^2 \in [93/250, 3/8]$, minimal-circumball Jung–Gram contact stratification, Plane-2 Chebyshev–Jung staircase and polar acute cap, all-angle $SO(2)$-invariant adaptive-frame splitting, and continuous/finite-frame obstructions | |
 | [BoundedLatticeComplementGraphs](BoundedLatticeComplementGraphs/README.md) | Complement graphs of bounded lattices | |
 | [BucklingPlateRatio](BucklingPlateRatio/README.md) | Universal upper bounds on buckling and clamped-plate eigenvalue ratios in the plane ($\Lambda_2/\Lambda_1 < 991/500$, $\Gamma_2/\Gamma_1 < 2501/500$) and in all dimensions | |
 | [CaccettaHaggkvistGirth](CaccettaHaggkvistGirth/README.md) | Harmonic feedback arc bound $\beta(D) \le \frac{2063}{2500}\gamma(D) = 0.8252\gamma(D)$ and minimum out-degree / out-fork nonedge bounds for $3$-free digraphs | |
 | [CernyCubicResetBound](CernyCubicResetBound/README.md) | Unconditional all-$n$ reset bound $\operatorname{rt}(A) \le \frac{41}{250}n^3 + 42n^2$, asymptotic bound $(7/48 - 10^{-13})n^3$, and source-defect / fiber-multiplicity corank-gap bounds for synchronizing automata | |
 | [CholletBipartiteCorrelations](CholletBipartiteCorrelations/README.md) | Strong self-conjugate permanent inequality, quantitative logarithmic edge gap, and equality classification for bipartite PSD supports | |
 | [ChowdhuryArcMatrixRankSeparation](ChowdhuryArcMatrixRankSeparation/README.md) | Fixed-field separation over the field of order nine, classification for odd fields, and the converse to Fan’s rank interval | |
+| [ChowdhuryBinaryFormDuality](ChowdhuryBinaryFormDuality/README.md) | Characteristic-free local GRS binary-form duality for Chowdhury's lifted arc matrix, all-field $b \ge 2, e \ge 0$ rank-deficiency criteria at dual degrees $d = 0$ and $d = 1$ (extending Fan's positive-characteristic full row rank to $\mathrm{char}(F) = 0$, planar conic criterion for $\mathrm{char}(F) \ne 2$, all-dimension $\mathrm{char}(F) = 2$ kernel dimension at least $b+1$ via point minors, and $b \ge 3, e = 0, \mathrm{char}(F) = 3$ constant kernel), individual-arc sub-arc and quotient left-kernel transfers, universal all-field Gale–Plücker left kernel at $m = 2b + 1$, sign-free cubic reciprocity, and Frobenius-socle slack invariants | |
 | [CirculantEvenCycles](CirculantEvenCycles/README.md) | Circulant even cycle decompositions | |
 | [ConwayNinetyNineGraph](ConwayNinetyNineGraph/README.md) | Conway's 99-graph automatic regularity, second-neighborhood bijection, Schläfli pure-triangle embedding, and $p \ge 27$ partial-pair bound for $33$-triangle partitions | |
 | [CyclicPhaseMomentMatching](CyclicPhaseMomentMatching/README.md) | Exact acyclic order cost ($n$ or $n + 1$), sharp Bobbio–Horváth–Telek compact-strip cap, cyclic feedback witnesses ($n \ge 3$), and initial-atom removal crossover $x_* = (n + 5) / (n + 2)$ for three-moment phase-type matching | |
