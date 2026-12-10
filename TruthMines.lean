@@ -67,7 +67,6 @@ import TruthMines.QuadraticPermutationEquivalence.Questions
 import TruthMines.AlpernRendezvous.Questions
 import TruthMines.LefschetzMatrixDeterminantDegree.Questions
 import TruthMines.StochasticVotingAcyclicity.Questions
-import TruthMines.KrzyzEighthExact.Questions
 import TruthMines.KrzyzUniformBound.Questions
 import TruthMines.EarIntersectingTriangulations.Questions
 import TruthMines.TolerantTverberg.Main
