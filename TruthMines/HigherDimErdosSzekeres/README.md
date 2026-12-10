@@ -1,11 +1,12 @@
 # Higher-Dimensional Erdős–Szekeres and Convex Hole Lower Bounds
 
-This directory unconditionally formalizes two higher-dimensional Erdős–Szekeres and convex hole lower bounds in Lean 4 using kernel-checked exact integer arithmetic:
+This directory unconditionally formalizes three higher-dimensional Erdős–Szekeres and convex hole lower bounds in Lean 4 using kernel-checked exact integer arithmetic:
 
 - $g^{(5)}(9) \ge 13$ and $h^{(5)}(9) \ge 13$ (`FiveDimNineGon.lean`),
-- $g^{(4)}(8) \ge 13$ and $h^{(4)}(8) \ge 13$ (`FourDimEightGon.lean`).
+- $g^{(4)}(8) \ge 13$ and $h^{(4)}(8) \ge 13$ (`FourDimEightGon.lean`),
+- $g^{(4)}(9) \ge 15$ and $h^{(4)}(9) \ge 15$ (`FourDimNineGon.lean`).
 
-Combined with Scheucher's upper bounds (`arXiv:2105.08406`), these settle the exact values $g^{(5)}(9) = h^{(5)}(9) = 13$ and $g^{(4)}(8) = h^{(4)}(8) = 13$.
+Combined with Scheucher's upper bounds (`arXiv:2105.08406`), the first four settle the exact values $g^{(5)}(9) = h^{(5)}(9) = 13$ and $g^{(4)}(8) = h^{(4)}(8) = 13$, while `FourDimNineGon.lean` settles the open lower bound `g^(4)(9) ≥ 15` (`FourDimNineGonLowerBound`) and `h^(4)(9) ≥ 15`.
 
 Every proof uses standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`, no custom axioms, and no `native_decide`.
 
