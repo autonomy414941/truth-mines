@@ -55,40 +55,46 @@ lemma exampleFiveProb_zero_tau (x y : ℝ) :
 lemma exampleFiveProb_mem_Icc {τ x y : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1)
     (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) :
     exampleFiveProb τ x y ∈ Icc (0 : ℝ) 1 := by
+  rcases hx with ⟨hx0, hx1⟩
+  rcases hy with ⟨hy0, hy1⟩
   unfold exampleFiveProb
-  have h1mx : 0 ≤ 1 - x := sub_nonneg.mpr hx.2
-  have h1my : 0 ≤ 1 - y := sub_nonneg.mpr hy.2
+  have h1mx : 0 ≤ 1 - x := sub_nonneg.mpr hx1
+  have h1my : 0 ≤ 1 - y := sub_nonneg.mpr hy1
   constructor
   · positivity
-  · have hxy : x * y ≤ 1 := mul_le_one₀ hx.2 hy.1 hy.2
-    have hpert : τ * (x * y) * ((1 - x) * (1 - y)) ≤ 1 * 1 * ((1 - x) * (1 - y)) := by
+  · have hxy : x * y ≤ 1 := FiniteCThreeDecomposition.mul_le_one_of_nonneg hx1 hy0 hy1
+    have hpert : τ * (x * y) * ((1 - x) * (1 - y)) ≤ 1 * ((1 - x) * (1 - y)) := by
       refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg h1mx h1my)
-      exact mul_le_one₀ hτ1 (mul_nonneg hx.1 hy.1) hxy
+      exact FiniteCThreeDecomposition.mul_le_one_of_nonneg hτ1 (mul_nonneg hx0 hy0) hxy
     have hexpand :
         x * y * (1 + τ * (1 - x) * (1 - y)) =
           x * y + τ * (x * y) * ((1 - x) * (1 - y)) := by ring
     rw [hexpand]
-    have hsum_le : x * y + (1 - x) * (1 - y) ≤ 1 := by nlinarith [hx.1, hx.2, hy.1, hy.2]
+    have hsum_le : x * y + (1 - x) * (1 - y) ≤ 1 := by nlinarith
     linarith
 
 lemma exampleFiveProb_mem_Ioo {τ x y : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1)
     (hx : x ∈ Ioo (0 : ℝ) 1) (hy : y ∈ Ioo (0 : ℝ) 1) :
     exampleFiveProb τ x y ∈ Ioo (0 : ℝ) 1 := by
+  rcases hx with ⟨hx0, hx1⟩
+  rcases hy with ⟨hy0, hy1⟩
   unfold exampleFiveProb
-  have h1mx : 0 < 1 - x := sub_pos.mpr hx.2
-  have h1my : 0 < 1 - y := sub_pos.mpr hy.2
+  have h1mx : 0 < 1 - x := sub_pos.mpr hx1
+  have h1my : 0 < 1 - y := sub_pos.mpr hy1
   constructor
   · have hbr : 0 < 1 + τ * (1 - x) * (1 - y) := by positivity
     positivity
-  · have hxy : x * y < 1 := mul_lt_one_of_nonneg_of_lt_one_left (le_of_lt hx.1) hx.2 (le_of_lt hy.2)
+  · have hxy : x * y < 1 := by nlinarith
     have hpert : τ * (x * y) * ((1 - x) * (1 - y)) ≤ (1 - x) * (1 - y) := by
-      have h1 : τ * (x * y) ≤ 1 := mul_le_one₀ hτ1 (le_of_lt (mul_pos hx.1 hy.1)) (le_of_lt hxy)
+      have h1 : τ * (x * y) ≤ 1 :=
+        FiniteCThreeDecomposition.mul_le_one_of_nonneg hτ1 (le_of_lt (mul_pos hx0 hy0))
+          (le_of_lt hxy)
       simpa using mul_le_mul_of_nonneg_right h1 (le_of_lt (mul_pos h1mx h1my))
     have hexpand :
         x * y * (1 + τ * (1 - x) * (1 - y)) =
           x * y + τ * (x * y) * ((1 - x) * (1 - y)) := by ring
     rw [hexpand]
-    have hsum_lt : x * y + (1 - x) * (1 - y) < 1 := by nlinarith [hx.1, hx.2, hy.1, hy.2]
+    have hsum_lt : x * y + (1 - x) * (1 - y) < 1 := by nlinarith
     linarith
 
 /-- Parameterized Example-Five protocol packaged as a `BernoulliProtocol` for any `τ ∈ [0, 1]`. -/
@@ -98,17 +104,23 @@ def exampleFiveProtocol (τ : ℝ) (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1) : Bernoul
   pOneZero := fun s t => s * (1 - t) * (1 - τ * (1 - s) * t)
   pOneOne := fun s t => s * t + τ * s * (1 - s) * t * (1 - t)
   nonneg := fun s hs t ht => by
-    have hs1 : 0 ≤ 1 - s := sub_nonneg.mpr hs.2
-    have ht1 : 0 ≤ 1 - t := sub_nonneg.mpr ht.2
+    rcases hs with ⟨hs0, hs_le1⟩
+    rcases ht with ⟨ht0, ht_le1⟩
+    have hs1 : 0 ≤ 1 - s := sub_nonneg.mpr hs_le1
+    have ht1 : 0 ≤ 1 - t := sub_nonneg.mpr ht_le1
     have hp1 : τ * s * (1 - t) ≤ 1 := by
-      have hts : s * (1 - t) ≤ 1 := mul_le_one₀ hs.2 ht1 (by linarith [ht.1])
-      simpa [mul_assoc] using mul_le_one₀ hτ1 (mul_nonneg hs.1 ht1) hts
+      have hts : s * (1 - t) ≤ 1 :=
+        FiniteCThreeDecomposition.mul_le_one_of_nonneg hs_le1 ht1 (by linarith)
+      simpa [mul_assoc] using
+        FiniteCThreeDecomposition.mul_le_one_of_nonneg hτ1 (mul_nonneg hs0 ht1) hts
     have hp2 : τ * (1 - s) * t ≤ 1 := by
-      have hst : (1 - s) * t ≤ 1 := mul_le_one₀ (by linarith [hs.1]) ht.1 ht.2
-      simpa [mul_assoc] using mul_le_one₀ hτ1 (mul_nonneg hs1 ht.1) hst
+      have hst : (1 - s) * t ≤ 1 :=
+        FiniteCThreeDecomposition.mul_le_one_of_nonneg (by linarith) ht0 ht_le1
+      simpa [mul_assoc] using
+        FiniteCThreeDecomposition.mul_le_one_of_nonneg hτ1 (mul_nonneg hs1 ht0) hst
     refine ⟨by positivity, ?_, ?_, by positivity⟩
-    · exact mul_nonneg (mul_nonneg hs1 ht.1) (sub_nonneg.mpr hp1)
-    · exact mul_nonneg (mul_nonneg hs.1 ht1) (sub_nonneg.mpr hp2)
+    · exact mul_nonneg (mul_nonneg hs1 ht0) (sub_nonneg.mpr hp1)
+    · exact mul_nonneg (mul_nonneg hs0 ht1) (sub_nonneg.mpr hp2)
   first_marginal_one := fun _ _ _ _ => by ring
   second_marginal_one := fun _ _ _ _ => by ring
   total_mass := fun _ _ _ _ => by ring
@@ -184,9 +196,10 @@ private lemma add_sq_lt_exp_of_nonneg {u : ℝ} (hu : 0 ≤ u) : u + u ^ 2 < Rea
 /-- One-variable log-entropy curvature inequality (`Sadhu–Ursin eq. 2.5`) on `(0, 1 / 2)`:
 `z * (-H(z) / (z (1 - z)) - H'(z)^2) + (1 + z) * H'(z) * H(z) ≤ 0`. -/
 private lemma log_binEntropy_curvature_nonpos {z : ℝ} (hz0 : 0 < z) (hzhalf : z < 1 / 2) :
-    let ω := Real.log (1 - z) - Real.log z
-    -(binEntropy z / (1 - z)) - z * ω ^ 2 + (1 + z) * ω * binEntropy z ≤ 0 := by
-  intro ω
+    -(binEntropy z / (1 - z)) - z * (Real.log (1 - z) - Real.log z) ^ 2 +
+      (1 + z) * (Real.log (1 - z) - Real.log z) * binEntropy z ≤ 0 := by
+  let ω := Real.log (1 - z) - Real.log z
+  change -(binEntropy z / (1 - z)) - z * ω ^ 2 + (1 + z) * ω * binEntropy z ≤ 0
   have h1mz : 0 < 1 - z := by linarith
   have hω_pos : 0 < ω := by
     dsimp [ω]
@@ -295,7 +308,7 @@ private lemma exampleFive_abc_ge_tau {τ x y : ℝ} (hτ0 : 0 ≤ τ) (hτhalf :
         linarith
       have hC : 1 - τ ≤ 1 + τ * (1 - x) * (1 - 2 * y) := by
         have h1 : (1 - x) * (2 * y - 1) ≤ 1 :=
-          mul_le_one₀ (by linarith) (by linarith) (by linarith)
+          FiniteCThreeDecomposition.mul_le_one_of_nonneg (by linarith) (by linarith) (by linarith)
         have h2 : τ * ((1 - x) * (2 * y - 1)) ≤ τ := mul_le_of_le_one_right hτ0 h1
         linarith
       have hAB : 1 ≤ (1 + τ * (1 - x) * (1 - y)) * (1 + τ * (1 - y) * (1 - 2 * x)) :=
@@ -307,7 +320,7 @@ private lemma exampleFive_abc_ge_tau {τ x y : ℝ} (hτ0 : 0 ≤ τ) (hτhalf :
   · rcases le_or_gt y (1 / 2) with hyl | hyh
     · have hB : 1 - τ ≤ 1 + τ * (1 - y) * (1 - 2 * x) := by
         have h1 : (1 - y) * (2 * x - 1) ≤ 1 :=
-          mul_le_one₀ (by linarith) (by linarith) (by linarith)
+          FiniteCThreeDecomposition.mul_le_one_of_nonneg (by linarith) (by linarith) (by linarith)
         have h2 : τ * ((1 - y) * (2 * x - 1)) ≤ τ := mul_le_of_le_one_right hτ0 h1
         linarith
       have hC : 1 ≤ 1 + τ * (1 - x) * (1 - 2 * y) := by
@@ -405,12 +418,15 @@ theorem binEntropy_exampleFiveProb_sq_ge {τ x y : ℝ} (hτ0 : 0 ≤ τ) (hτha
     intro u hu v hv
     have hz := exampleFiveProb_mem_Ioo hτ0 hτ1 hu hv
     have hH_pos : 0 < binEntropy (exampleFiveProb τ u v) := binEntropy_pos hz.1 hz.2
-    have hdH := HasDerivAt.comp (f := fun t : ℝ => exampleFiveProb τ u t) v
+    have hdH := HasDerivAt.comp (h := fun t : ℝ => exampleFiveProb τ u t) v
       (hasDerivAt_binEntropy hz.1 hz.2) (hd_Iv_wrt_v u v)
     have hdL := hdH.log (ne_of_gt hH_pos)
     convert hdL using 1
-    dsimp [L₂]
-    ring
+    · ext y; rfl
+    · show ((Real.log (1 - exampleFiveProb τ u v) - Real.log (exampleFiveProb τ u v)) /
+          binEntropy (exampleFiveProb τ u v)) * Iv u v = _
+      simp only [Function.comp_apply]
+      ring
   have hd_L_diag : ∀ v ∈ Ioo (0 : ℝ) 1,
       HasDerivAt (fun t => L t t) (2 * L₂ v v) v := by
     intro v hv
@@ -426,20 +442,28 @@ theorem binEntropy_exampleFiveProb_sq_ge {τ x y : ℝ} (hτ0 : 0 ≤ τ) (hτha
         have ds : HasDerivAt (fun t => 1 - t) (-1) v := by
           have h := (hasDerivAt_const v (1 : ℝ)).sub (hasDerivAt_id' v)
           convert h using 1; ring
-        have dp := (HasDerivAt.comp (f := fun t : ℝ => 1 - t) v
+        have dp := (HasDerivAt.comp (h := fun t : ℝ => 1 - t) v
           (hasDerivAt_pow 2 (1 - v)) ds).const_mul τ
         have da := (hasDerivAt_const v (1 : ℝ)).add dp
-        convert da using 1; ring
+        have hfun2 : (fun t : ℝ => 1 + τ * (1 - t) ^ 2) =
+            ((fun _ : ℝ => (1 : ℝ)) + fun y => τ * ((fun x => x ^ 2) ∘ fun t => 1 - t) y) := rfl
+        rw [hfun2]
+        convert da using 1
+        push_cast
+        ring
       have dm := d1.mul d2
       convert dm using 1
       dsimp [Iv]
       ring
-    have hdH := HasDerivAt.comp (f := fun t : ℝ => exampleFiveProb τ t t) v
+    have hdH := HasDerivAt.comp (h := fun t : ℝ => exampleFiveProb τ t t) v
       (hasDerivAt_binEntropy hz.1 hz.2) hd_diag_prob
     have hdL := hdH.log (ne_of_gt hH_pos)
     convert hdL using 1
-    dsimp [L₂]
-    ring
+    · ext y; rfl
+    · show 2 * (((Real.log (1 - exampleFiveProb τ v v) - Real.log (exampleFiveProb τ v v)) /
+          binEntropy (exampleFiveProb τ v v)) * Iv v v) = _
+      simp only [Function.comp_apply]
+      ring
   -- Key antitone lemma: for fixed `v ∈ Ioo 0 1`, `u ↦ L₂ u v` has derivative `≤ 0` on `Ioo 0 1`!
   have hanti_L₂ : ∀ v ∈ Ioo (0 : ℝ) 1, AntitoneOn (fun u => L₂ u v) (Icc a v) := by
     intro v hv
@@ -458,7 +482,7 @@ theorem binEntropy_exampleFiveProb_sq_ge {τ x y : ℝ} (hτ0 : 0 ≤ τ) (hτha
             have h := (hasDerivAt_const z (1 : ℝ)).sub (hasDerivAt_id' z)
             convert h using 1; ring
           have d1 := dsub.log (ne_of_gt (sub_pos.mpr hz.2))
-          have d2 := Real.hasDerivAt_log (ne_of_gt hz.1)
+          have d2 : HasDerivAt Real.log z⁻¹ z := Real.hasDerivAt_log (ne_of_gt hz.1)
           convert d1.sub d2 using 1
           dsimp [Hpp]
           have hz_ne : z ≠ 0 := ne_of_gt hz.1
@@ -472,7 +496,7 @@ theorem binEntropy_exampleFiveProb_sq_ge {τ x y : ℝ} (hτ0 : 0 ≤ τ) (hτha
           convert hdq using 1
           dsimp [ω]
           ring
-        have hd_quot_u := HasDerivAt.comp (f := fun s : ℝ => exampleFiveProb τ s v) u
+        have hd_quot_u := HasDerivAt.comp (h := fun s : ℝ => exampleFiveProb τ s v) u
           hd_quot_z (hd_Iu_wrt_u u v)
         have hd_Iv_u : HasDerivAt (fun s => Iv s v) Iuv u := by
           have hfun : (fun s => Iv s v) =
@@ -489,15 +513,17 @@ theorem binEntropy_exampleFiveProb_sq_ge {τ x y : ℝ} (hτ0 : 0 ≤ τ) (hτha
         -- Prove the derivative `≤ 0`!
         have hIu_pos : 0 < Iv v u := by
           dsimp [Iv]
-          have h1 : -(1 / 2 : ℝ) < τ * (1 - v) * (1 - 2 * u) := by
-            have habs : (1 - v) * (2 * u - 1) < 1 := by nlinarith [hu.1, hu.2, hv.1, hv.2]
-            nlinarith
+          have h1 : -(1 / 2 : ℝ) ≤ τ * (1 - v) * (1 - 2 * u) := by
+            have habs : (1 - v) * (2 * u - 1) ≤ 1 := by nlinarith [hu.1, hu.2, hv.1, hv.2]
+            have hm := mul_nonneg hτ0 (sub_nonneg.mpr habs)
+            linarith
           exact mul_pos hv.1 (by linarith)
         have hIv_pos : 0 < Iv u v := by
           dsimp [Iv]
-          have h1 : -(1 / 2 : ℝ) < τ * (1 - u) * (1 - 2 * v) := by
-            have habs : (1 - u) * (2 * v - 1) < 1 := by nlinarith [hu.1, hu.2, hv.1, hv.2]
-            nlinarith
+          have h1 : -(1 / 2 : ℝ) ≤ τ * (1 - u) * (1 - 2 * v) := by
+            have habs : (1 - u) * (2 * v - 1) ≤ 1 := by nlinarith [hu.1, hu.2, hv.1, hv.2]
+            have hm := mul_nonneg hτ0 (sub_nonneg.mpr habs)
+            linarith
           exact mul_pos hu.1 (by linarith)
         have hIuv_pos : 0 < Iuv := by
           dsimp [Iuv]
@@ -508,8 +534,11 @@ theorem binEntropy_exampleFiveProb_sq_ge {τ x y : ℝ} (hτ0 : 0 ≤ τ) (hτha
                 ω / binEntropy z * Iuv =
               ((Hpp * binEntropy z - ω ^ 2) * (Iv v u * Iv u v) +
                 ω * binEntropy z * Iuv) / (binEntropy z) ^ 2 := by
-          field_simp [ne_of_gt hH_pos]
-          ring
+          have hne_H : binEntropy z ≠ 0 := ne_of_gt hH_pos
+          field_simp [hne_H]
+        dsimp only [Function.comp_apply]
+        change (Hpp * binEntropy z - ω ^ 2) / binEntropy z ^ 2 * Iv v u * Iv u v +
+            ω / binEntropy z * Iuv ≤ 0
         rw [hrew_d]
         refine div_nonpos_of_nonpos_of_nonneg ?_ (sq_nonneg _)
         rcases lt_or_ge z (1 / 2) with hz_low | hz_high
@@ -533,7 +562,6 @@ theorem binEntropy_exampleFiveProb_sq_ge {τ x y : ℝ} (hτ0 : 0 ≤ τ) (hτha
             rw [hprod_abc] at hm
             linarith
           have hcurv := log_binEntropy_curvature_nonpos hz.1 hz_low
-          dsimp only at hcurv
           have hcurv_eq :
               z * (Hpp * binEntropy z - ω ^ 2) + (1 + z) * ω * binEntropy z =
                 -(binEntropy z / (1 - z)) - z * ω ^ 2 + (1 + z) * ω * binEntropy z := by
@@ -541,13 +569,17 @@ theorem binEntropy_exampleFiveProb_sq_ge {τ x y : ℝ} (hτ0 : 0 ≤ τ) (hτha
             have hz_ne : z ≠ 0 := ne_of_gt hz.1
             have h1mz_ne : 1 - z ≠ 0 := ne_of_gt (sub_pos.mpr hz.2)
             field_simp [hz_ne, h1mz_ne]
-            ring
           have hmul_z :
               z * ((Hpp * binEntropy z - ω ^ 2) * (Iv v u * Iv u v) + ω * binEntropy z * Iuv) ≤
                 (Iv v u * Iv u v) *
                   (z * (Hpp * binEntropy z - ω ^ 2) + (1 + z) * ω * binEntropy z) := by
-            have hωH_pos : 0 < ω * binEntropy z := mul_pos hω_pos hH_pos
-            nlinarith
+            have hdiff_nn : 0 ≤ (ω * binEntropy z) * ((1 + z) * (Iv v u * Iv u v) - z * Iuv) :=
+              mul_nonneg (le_of_lt (mul_pos hω_pos hH_pos)) (sub_nonneg.mpr hIz_le)
+            have hdiff_id :
+                (Iv v u * Iv u v) * (z * (Hpp * binEntropy z - ω ^ 2) + (1 + z) * ω * binEntropy z) -
+                  z * ((Hpp * binEntropy z - ω ^ 2) * (Iv v u * Iv u v) + ω * binEntropy z * Iuv) =
+                (ω * binEntropy z) * ((1 + z) * (Iv v u * Iv u v) - z * Iuv) := by ring
+            linarith
           rw [hcurv_eq] at hmul_z
           have hrhs_np :
               (Iv v u * Iv u v) *
@@ -567,7 +599,11 @@ theorem binEntropy_exampleFiveProb_sq_ge {τ x y : ℝ} (hτ0 : 0 ≤ τ) (hτha
             have hden : 0 < z * (1 - z) := mul_pos hz.1 (sub_pos.mpr hz.2)
             linarith [div_pos one_pos hden]
           have hterm1 : (Hpp * binEntropy z - ω ^ 2) * (Iv v u * Iv u v) ≤ 0 :=
-            mul_nonpos_of_nonpos_of_nonneg (by nlinarith [sq_nonneg ω])
+            mul_nonpos_of_nonpos_of_nonneg
+              (by
+                have h1 : Hpp * binEntropy z ≤ 0 :=
+                  mul_nonpos_of_nonpos_of_nonneg (le_of_lt hHpp_neg) (le_of_lt hH_pos)
+                linarith [sq_nonneg ω])
               (le_of_lt (mul_pos hIu_pos hIv_pos))
           have hterm2 : ω * binEntropy z * Iuv ≤ 0 :=
             mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg hω_np (le_of_lt hH_pos))
@@ -785,6 +821,7 @@ private lemma sum_prefixMass {α : Type*} [DecidableEq α]
       (S.powerset : Set (Finset α)).PairwiseDisjoint
         (fun P => ℱ.filter (fun A => A ∩ S = P)) := by
     intro P₁ _ P₂ _ hneP
+    change Disjoint _ _
     rw [Finset.disjoint_left]
     intro A hA1 hA2
     exact hneP ((Finset.mem_filter.mp hA1).2.symm.trans (Finset.mem_filter.mp hA2).2)
@@ -860,11 +897,12 @@ private lemma prefixMass_insert_split {α : Type*} [DecidableEq α]
     rw [h0, h1, add_comm]
     exact card_filter_add_not FP (fun A => e ∈ A)
   split_ifs with h0
-  · have h0' : FP0.card = 0 := by omega
+  · have hFP0 : FP.card = 0 := h0
+    have h0' : FP0.card = 0 := by omega
     have h1' : FP1.card = 0 := by omega
     change ((FP0.card : ℝ) / (ℱ.card : ℝ) = ((FP.card : ℝ) / (ℱ.card : ℝ)) * 0) ∧
       ((FP1.card : ℝ) / (ℱ.card : ℝ) = ((FP.card : ℝ) / (ℱ.card : ℝ)) * (1 - 0))
-    simp [h0, h0', h1']
+    simp [hFP0, h0', h1']
   · have hFP_ne : (FP.card : ℝ) ≠ 0 := by exact_mod_cast h0
     have h1cast : (FP1.card : ℝ) = (FP.card : ℝ) - (FP0.card : ℝ) := by
       have : (FP0.card : ℝ) + (FP1.card : ℝ) = (FP.card : ℝ) := by exact_mod_cast hpart
@@ -874,12 +912,9 @@ private lemma prefixMass_insert_split {α : Type*} [DecidableEq α]
       ((FP1.card : ℝ) / (ℱ.card : ℝ) =
         ((FP.card : ℝ) / (ℱ.card : ℝ)) * (1 - (FP0.card : ℝ) / (FP.card : ℝ)))
     constructor
-    · rw [div_mul_div_cancel₀' hFP_ne]
+    · field_simp [hFP_ne]
     · rw [h1cast]
-      have hsub : 1 - (FP0.card : ℝ) / (FP.card : ℝ) =
-          ((FP.card : ℝ) - (FP0.card : ℝ)) / (FP.card : ℝ) := by
-        field_simp [hFP_ne]
-      rw [hsub, div_mul_div_cancel₀' hFP_ne]
+      field_simp [hFP_ne]
 
 private lemma sum_prefixMass_mul_condAbsent {α : Type*} [DecidableEq α]
     {ℱ : Finset (Finset α)} (hne : ℱ.Nonempty)
@@ -912,6 +947,7 @@ private lemma sum_prefixMass_mul_condAbsent {α : Type*} [DecidableEq α]
       (S'.powerset : Set (Finset α)).PairwiseDisjoint
         (fun P => ℱ.filter (fun A => A ∩ insert e S' = P)) := by
     intro P₁ _ P₂ _ hneP
+    change Disjoint _ _
     rw [Finset.disjoint_left]
     intro A hA1 hA2
     exact hneP ((Finset.mem_filter.mp hA1).2.symm.trans (Finset.mem_filter.mp hA2).2)
@@ -944,7 +980,7 @@ private noncomputable def stepProbLaw {α : Type*} [DecidableEq α]
   val_mem := fun i => condAbsent_mem_Icc ℱ S' e _
 
 private lemma sum_stepProbLaw_eq {α : Type*} [DecidableEq α]
-    {ℱ : Finset (Finset α)} (hne : ℱ.Nonempty) (S' : Finset α) (e : α)
+    {ℱ : Finset (Finset α)} (_hne : ℱ.Nonempty) (S' : Finset α) (_e : α)
     (g : Finset α → ℝ) :
     ∑ i : Fin (Fintype.card ↥(S'.powerset)),
         g ((Fintype.equivFin ↥(S'.powerset)).symm i).1 =
@@ -980,7 +1016,7 @@ private lemma singlePrefixEntropy_empty {α : Type*} [DecidableEq α]
     singlePrefixEntropy ℱ ∅ = 0 := by
   unfold singlePrefixEntropy prefixMass
   have hF_ne : (ℱ.card : ℝ) ≠ 0 := by exact_mod_cast hne.card_pos.ne'
-  simp [Finset.filter_true_of_mem, div_self hF_ne]
+  simp [div_self hF_ne]
 
 private lemma singlePrefixEntropy_biUnion {α : Type*} [DecidableEq α]
     {ℱ : Finset (Finset α)} (hne : ℱ.Nonempty) :
@@ -1003,7 +1039,7 @@ private lemma singlePrefixEntropy_biUnion {α : Type*} [DecidableEq α]
         ext A
         simp only [Finset.mem_filter, Finset.mem_singleton]
         exact ⟨fun ⟨hA, heq⟩ => by rwa [hinter A hA] at heq,
-          fun rfl => ⟨hP, hinter A hP⟩⟩
+          fun hAP => ⟨hAP ▸ hP, by rw [hAP, hinter P hP]⟩⟩
       unfold prefixMass
       rw [hfilt, Finset.card_singleton, Nat.cast_one, Real.negMulLog, one_div, Real.log_inv]
       ring
@@ -1139,13 +1175,13 @@ private noncomputable def base {α : Type*} [DecidableEq α]
     have hP0 : P = ∅ := Finset.mem_singleton.mp (by simpa using hP)
     subst hP0
     have hF_ne : (ℱ.card : ℝ) ≠ 0 := by exact_mod_cast hne.card_pos.ne'
-    simp [prefixMass, Finset.filter_true_of_mem, div_self hF_ne]
+    simp [prefixMass, div_self hF_ne]
 
 private lemma unionEntropy_base {α : Type*} [DecidableEq α]
     {ℱ : Finset (Finset α)} (hne : ℱ.Nonempty) :
     (base hne).unionEntropy = 0 := by
   unfold unionEntropy uMass W base
-  simp
+  simp [Finset.filter_singleton]
 
 /-- Positive-correlation bound on `PrefixCThree` via `FiniteCThreeDecomposition.sq_expectation_le_integral`. -/
 private lemma sq_expectation_le_step {α : Type*} [DecidableEq α]
@@ -1213,7 +1249,8 @@ private lemma sq_expectation_le_step {α : Type*} [DecidableEq α]
   refine Finset.sum_congr rfl (fun P₁ _ => ?_)
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun P₂ _ => ?_)
-  simp only [div_eq_inv_mul, one_div, Finset.mul_sum, ← Finset.sum_mul, mul_assoc]
+  simp only [div_eq_mul_inv, Finset.sum_mul]
+  exact Finset.sum_congr rfl (fun _ _ => by ring)
 
 /-- One-element fair-sign sequential coupling step `S' ↦ insert e S'` with correlation amplitude
 `ℓ ∈ [0, 1]` (`τ = ℓ^2`). -/
@@ -1239,93 +1276,35 @@ private noncomputable def step {α : Type*} [DecidableEq α]
   Q_nonneg := fun p R => by
     have hxR := condAbsent_mem_Icc ℱ S' e R
     have hxE := condAbsent_mem_Icc ℱ S' e (R.erase e)
-    have h1 : ℓ * condAbsent ℱ S' e (R.erase e) ≤ 1 := mul_le_one₀ hℓ1 hxE.1 hxE.2
+    have h1 : ℓ * condAbsent ℱ S' e (R.erase e) ≤ 1 :=
+      FiniteCThreeDecomposition.mul_le_one_of_nonneg hℓ1 hxE.1 hxE.2
     have h2 : ℓ * (1 - condAbsent ℱ S' e R) ≤ 1 :=
-      mul_le_one₀ hℓ1 (sub_nonneg.mpr hxR.2) (by linarith [hxR.1])
+      FiniteCThreeDecomposition.mul_le_one_of_nonneg hℓ1 (sub_nonneg.mpr hxR.2) (by linarith [hxR.1])
     dsimp only
     split_ifs <;>
       exact mul_nonneg (C.Q_nonneg _ _)
-        (mul_nonneg (by linarith) (by nlinarith [hxR.1, hxR.2, hxE.1, hxE.2]))
+        (mul_nonneg (by linarith [hxR.1, hxR.2, hxE.1, hxE.2])
+          (by nlinarith [hxR.1, hxR.2, hxE.1, hxE.2]))
   sum_Q := fun p => by
     rw [sum_powerset_insert he]
     rcases p with ⟨s, c⟩
     fin_cases s
-    · have hcongr :
-          ∑ P ∈ S'.powerset,
-            ((if (0 : Fin 2) = 0 then
-                if e ∈ P then
-                  C.Q c (P.erase e) * ((1 - condAbsent ℱ S' e (P.erase e)) *
-                    (1 - ℓ * condAbsent ℱ S' e (P.erase e)))
-                else
-                  C.Q c P * (condAbsent ℱ S' e P * (1 + ℓ * (1 - condAbsent ℱ S' e P)))
-              else
-                if e ∈ P then
-                  C.Q c (P.erase e) * ((1 - condAbsent ℱ S' e (P.erase e)) *
-                    (1 + ℓ * condAbsent ℱ S' e (P.erase e)))
-                else
-                  C.Q c P * (condAbsent ℱ S' e P * (1 - ℓ * (1 - condAbsent ℱ S' e P)))) +
-            (if (0 : Fin 2) = 0 then
-                if e ∈ insert e P then
-                  C.Q c ((insert e P).erase e) *
-                    ((1 - condAbsent ℱ S' e ((insert e P).erase e)) *
-                      (1 - ℓ * condAbsent ℱ S' e ((insert e P).erase e)))
-                else
-                  C.Q c (insert e P) * (condAbsent ℱ S' e (insert e P) *
-                    (1 + ℓ * (1 - condAbsent ℱ S' e (insert e P))))
-              else
-                if e ∈ insert e P then
-                  C.Q c ((insert e P).erase e) *
-                    ((1 - condAbsent ℱ S' e ((insert e P).erase e)) *
-                      (1 + ℓ * condAbsent ℱ S' e ((insert e P).erase e)))
-                else
-                  C.Q c (insert e P) * (condAbsent ℱ S' e (insert e P) *
-                    (1 - ℓ * (1 - condAbsent ℱ S' e (insert e P)))))) =
-          ∑ P ∈ S'.powerset, C.Q c P := by
-        refine Finset.sum_congr rfl (fun P hP => ?_)
+    · trans (∑ P ∈ S'.powerset, C.Q c P)
+      · refine Finset.sum_congr rfl (fun P hP => ?_)
         have heP : e ∉ P := fun hm => he (Finset.mem_powerset.mp hP hm)
-        simp only [↓reduceIte, heP, Finset.mem_insert_self, Finset.erase_insert heP]
+        dsimp only
+        simp only [Fin.zero_eta, Fin.isValue, ↓reduceIte, heP, Finset.mem_insert_self,
+          Finset.erase_insert heP]
         ring
-      dsimp only
-      rw [hcongr]
-      exact C.sum_Q c
-    · dsimp only
-      have hcongr :
-          ∑ P ∈ S'.powerset,
-            ((if (1 : Fin 2) = 0 then
-                if e ∈ P then
-                  C.Q c (P.erase e) * ((1 - condAbsent ℱ S' e (P.erase e)) *
-                    (1 - ℓ * condAbsent ℱ S' e (P.erase e)))
-                else
-                  C.Q c P * (condAbsent ℱ S' e P * (1 + ℓ * (1 - condAbsent ℱ S' e P)))
-              else
-                if e ∈ P then
-                  C.Q c (P.erase e) * ((1 - condAbsent ℱ S' e (P.erase e)) *
-                    (1 + ℓ * condAbsent ℱ S' e (P.erase e)))
-                else
-                  C.Q c P * (condAbsent ℱ S' e P * (1 - ℓ * (1 - condAbsent ℱ S' e P)))) +
-            (if (1 : Fin 2) = 0 then
-                if e ∈ insert e P then
-                  C.Q c ((insert e P).erase e) *
-                    ((1 - condAbsent ℱ S' e ((insert e P).erase e)) *
-                      (1 - ℓ * condAbsent ℱ S' e ((insert e P).erase e)))
-                else
-                  C.Q c (insert e P) * (condAbsent ℱ S' e (insert e P) *
-                    (1 + ℓ * (1 - condAbsent ℱ S' e (insert e P))))
-              else
-                if e ∈ insert e P then
-                  C.Q c ((insert e P).erase e) *
-                    ((1 - condAbsent ℱ S' e ((insert e P).erase e)) *
-                      (1 + ℓ * condAbsent ℱ S' e ((insert e P).erase e)))
-                else
-                  C.Q c (insert e P) * (condAbsent ℱ S' e (insert e P) *
-                    (1 - ℓ * (1 - condAbsent ℱ S' e (insert e P)))))) =
-          ∑ P ∈ S'.powerset, C.Q c P := by
-        refine Finset.sum_congr rfl (fun P hP => ?_)
+      · exact C.sum_Q c
+    · trans (∑ P ∈ S'.powerset, C.Q c P)
+      · refine Finset.sum_congr rfl (fun P hP => ?_)
         have heP : e ∉ P := fun hm => he (Finset.mem_powerset.mp hP hm)
-        simp only [one_ne_zero, ↓reduceIte, heP, Finset.mem_insert_self, Finset.erase_insert heP]
+        dsimp only
+        simp only [Fin.mk_one, Fin.isValue, one_ne_zero, ↓reduceIte, heP, Finset.mem_insert_self,
+          Finset.erase_insert heP]
         ring
-      rw [hcongr]
-      exact C.sum_Q c
+      · exact C.sum_Q c
   marginal := fun R hR => by
     have hcard_ne : (Fintype.card C.ι : ℝ) ≠ 0 := by exact_mod_cast C.hcard_pos.ne'
     have hcard_prod : ((Fintype.card (Fin 2 × C.ι) : ℕ) : ℝ) = 2 * (Fintype.card C.ι : ℝ) := by
@@ -1463,8 +1442,7 @@ private lemma step_W_identities {α : Type*} [DecidableEq α]
           2 * ∑ x : C.ι, C.Q x P₁ * C.Q x P₂ := by
         simp only [← Finset.sum_add_distrib, Finset.mul_sum]
         exact Finset.sum_congr rfl (fun _ _ => by ring)
-      field_simp [hcard_ne]
-      linarith
+      rw [← add_div, ← add_div, ← add_div, hnum]
     rw [hrew]
     field_simp [hcard_ne]
 
@@ -1487,16 +1465,13 @@ private lemma step_uMass_identities {α : Type*} [DecidableEq α]
   have hne_10 : ∀ P₁ P₂ : Finset α, insert e P₁ ∪ P₂ ≠ R₀ := by
     intro P₁ P₂ heq
     exact heR₀ (heq ▸ Finset.mem_union_left P₂ (Finset.mem_insert_self e P₁))
-  have hne_11 : ∀ P₁ P₂ : Finset α, insert e P₁ ∪ insert e P₂ ≠ R₀ := by
-    intro P₁ P₂ heq
-    exact heR₀ (heq ▸ Finset.mem_union_left _ (Finset.mem_insert_self e P₁))
   constructor
   · unfold uMass
     rw [sum_powerset_insert he]
     refine Finset.sum_congr rfl (fun P₁ hP₁ => ?_)
     rw [sum_powerset_insert he, sum_powerset_insert he, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun P₂ hP₂ => ?_)
-    simp only [hne_01, hne_10, hne_11, ↓reduceIte, add_zero]
+    simp only [hne_01, hne_10, ↓reduceIte, add_zero]
     rw [(step_W_identities he ℓ hℓ0 hℓ1 C hP₁ hP₂).1]
   · unfold uMass
     rw [sum_powerset_insert he, sum_powerset_insert he, ← Finset.sum_add_distrib]
@@ -1521,16 +1496,15 @@ private lemma step_uMass_identities {α : Type*} [DecidableEq α]
         fun h => by rw [h]⟩
     have hiff_11 : insert e P₁ ∪ insert e P₂ = insert e R₀ ↔ P₁ ∪ P₂ = R₀ := by
       have hun : insert e P₁ ∪ insert e P₂ = insert e (P₁ ∪ P₂) := by
-        ext a; simp [Finset.mem_insert, Finset.mem_union]; tauto
+        ext a; simp [Finset.mem_insert, Finset.mem_union]
       rw [hun]
       exact ⟨fun h => by rw [← Finset.erase_insert he12, ← Finset.erase_insert heR₀, h],
         fun h => by rw [h]⟩
-    simp only [hne_01, hne_10, hne_11, hne_00_ins, hiff_01, hiff_10, hiff_11, ↓reduceIte,
+    simp only [hne_01, hne_10, hne_00_ins, hiff_01, hiff_10, hiff_11, ↓reduceIte,
       add_zero, zero_add]
     by_cases heq : P₁ ∪ P₂ = R₀
     · simp only [heq, ↓reduceIte]
       have htot := (step_W_identities he ℓ hℓ0 hℓ1 C hP₁ hP₂).2
-      dsimp only at htot
       linarith
     · simp [heq]
 
@@ -1547,7 +1521,7 @@ private lemma unionEntropy_step_sub_ge {α : Type*} [DecidableEq α]
   let fib : Finset α → Finset (Finset α × Finset α) := fun R₀ =>
     (S'.powerset ×ˢ S'.powerset).filter (fun p => p.1 ∪ p.2 = R₀)
   have hτ0 : 0 ≤ ℓ ^ 2 := sq_nonneg ℓ
-  have hτ1 : ℓ ^ 2 ≤ 1 := sq_le_one_iff₀ hℓ0 |>.mpr hℓ1
+  have hτ1 : ℓ ^ 2 ≤ 1 := by nlinarith
   -- Group the LHS double sum fiberwise over `R₀ = P₁ ∪ P₂ ∈ S'.powerset`:
   have hlhs_fib :
       (∑ P₁ ∈ S'.powerset, ∑ P₂ ∈ S'.powerset,
@@ -1556,6 +1530,7 @@ private lemma unionEntropy_step_sub_ge {α : Type*} [DecidableEq α]
         ∑ R₀ ∈ S'.powerset, ∑ p ∈ fib R₀,
           C.W p.1 p.2 * binEntropy
             (exampleFiveProb (ℓ ^ 2) (condAbsent ℱ S' e p.1) (condAbsent ℱ S' e p.2)) := by
+    symm
     simp only [fib, Finset.sum_filter, Finset.sum_product]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl (fun P₁ hP₁ => ?_)
@@ -1572,7 +1547,6 @@ private lemma unionEntropy_step_sub_ge {α : Type*} [DecidableEq α]
   rw [sum_powerset_insert he, ← Finset.sum_sub_distrib]
   refine Finset.sum_le_sum (fun R₀ hR₀ => ?_)
   rcases step_uMass_identities he ℓ hℓ0 hℓ1 C hR₀ with ⟨huC'_eq, hu_sum⟩
-  dsimp only at huC'_eq hu_sum
   have huC_fib : C.uMass R₀ = ∑ p ∈ fib R₀, C.W p.1 p.2 := by
     unfold uMass
     simp [fib, Finset.sum_filter, Finset.sum_product]
@@ -1629,11 +1603,11 @@ private lemma unionEntropy_step_sub_ge {α : Type*} [DecidableEq α]
     have hz_mem : ∀ p ∈ fib R₀, z p ∈ Icc (0 : ℝ) 1 :=
       fun p _ => exampleFiveProb_mem_Icc hτ0 hτ1
         (condAbsent_mem_Icc ℱ S' e p.1) (condAbsent_mem_Icc ℱ S' e p.2)
-    have hjensen := strictConcaveOn_binEntropy.concaveOn.le_map_sum hw_nn hw_sum hz_mem
+    have hjensen := concaveOn_binEntropy.le_map_sum hw_nn hw_sum hz_mem
     have hr_eq : ∑ p ∈ fib R₀, w p • z p = r := by
       dsimp [w, z, r]
       rw [huC'_fib]
-      simp only [smul_eq_mul, div_eq_mul_inv]
+      simp only [div_eq_mul_inv]
       rw [Finset.sum_mul]
       exact Finset.sum_congr rfl (fun _ _ => by ring)
     rw [hr_eq] at hjensen
@@ -1642,7 +1616,6 @@ private lemma unionEntropy_step_sub_ge {α : Type*} [DecidableEq α]
     refine le_trans (le_of_eq ?_) hmul
     refine Finset.sum_congr rfl (fun p _ => ?_)
     dsimp [w, z]
-    simp only [smul_eq_mul]
     field_simp [hu_ne]
 
 /-- Invariant satisfied by `PrefixCThree` built with `ℓ = 0` (independent sampling). -/
@@ -1656,7 +1629,7 @@ private lemma base_isIndep {α : Type*} [DecidableEq α]
   have hP0 : P = ∅ := Finset.mem_singleton.mp (by simpa using hP)
   subst hP0
   have hF_ne : (ℱ.card : ℝ) ≠ 0 := by exact_mod_cast hne.card_pos.ne'
-  simp [base, prefixMass, Finset.filter_true_of_mem, div_self hF_ne]
+  simp [base, prefixMass, div_self hF_ne]
 
 private lemma step_zero_isIndep {α : Type*} [DecidableEq α]
     {ℱ : Finset (Finset α)} {S' : Finset α} {e : α} (he : e ∉ S')
@@ -1761,10 +1734,10 @@ private lemma unionEntropy_biUnion_le {α : Type*} [DecidableEq α]
     simp only [Finset.sum_const, nsmul_eq_mul]
     field_simp [hF_ne]
   have hp_mem : ∀ R ∈ ℱ, C.uMass R ∈ Ici (0 : ℝ) := fun R _ => C.uMass_nonneg R
-  have hjensen := Real.strictConcaveOn_negMulLog.concaveOn.le_map_sum hw_nn hw_sum hp_mem
+  have hjensen := Real.concaveOn_negMulLog.le_map_sum hw_nn hw_sum hp_mem
   have havg : ∑ R ∈ ℱ, w R • C.uMass R = 1 / (ℱ.card : ℝ) := by
     dsimp [w]
-    simp only [smul_eq_mul, ← Finset.mul_sum, hsum_F, mul_one]
+    simp only [← Finset.mul_sum, hsum_F, mul_one]
   rw [havg] at hjensen
   have hnml_inv : Real.negMulLog (1 / (ℱ.card : ℝ)) = Real.log (ℱ.card : ℝ) / (ℱ.card : ℝ) := by
     rw [Real.negMulLog, one_div, Real.log_inv]
@@ -1777,7 +1750,6 @@ private lemma unionEntropy_biUnion_le {α : Type*} [DecidableEq α]
         ∑ x ∈ ℱ, Real.negMulLog (C.uMass x) := by
     refine Finset.sum_congr rfl (fun R _ => ?_)
     dsimp [w]
-    simp only [smul_eq_mul]
     field_simp [hF_ne]
   have hrhs_simp : (ℱ.card : ℝ) * (Real.log (ℱ.card : ℝ) / (ℱ.card : ℝ)) =
       Real.log (ℱ.card : ℝ) := mul_div_cancel₀ _ hF_ne
@@ -1897,7 +1869,7 @@ theorem exists_freq_ge_of_protocol_product_criterion
                 (∑ j : Fin N, wProt j * (Cprot' j).unionEntropy) -
                   (∑ j : Fin N, wProt j * (Cprot j).unionEntropy) := by
             simp_rw [mul_sub]
-            exact Finset.sum_sub_distrib _ _
+            rw [Finset.sum_sub_distrib]
           linarith
         have hP_ent_nn : 0 ≤ Pstep.expectedEntropy := by
           unfold FiniteProbLaw.expectedEntropy
@@ -1912,7 +1884,8 @@ theorem exists_freq_ge_of_protocol_product_criterion
             (Finset.prod_nonneg (fun r _ => Pstep.w_nonneg (v r))) ?_)
           exact binEntropy_nonneg
             (Finset.prod_nonneg (fun r _ => (Pstep.val_mem (v r)).1))
-            (Finset.prod_le_one (fun r _ => (Pstep.val_mem (v r)).1)
+            (FiniteCThreeDecomposition.prod_le_one_of_nonneg _ _
+              (fun r _ => (Pstep.val_mem (v r)).1)
               (fun r _ => (Pstep.val_mem (v r)).2))
         rcases eq_or_lt_of_le hP_ent_nn with hent0 | hent_pos
         · constructor
@@ -1955,13 +1928,18 @@ theorem exists_freq_ge_of_protocol_product_criterion
       _ = Real.log (ℱ.card : ℝ) := by rw [hsum_weights, one_mul]
   linarith
 
-/-- **Exact Converse Partner to `costa_sadhu_mean_constrained_product_sharp` (`arXiv:2610.02295v1`,
-eq. 61).**
+/-- **Combined Finite-Family Frequency Bound and Ceiling Bound under a Mean-Constrained
+Example-Five Product Criterion.**
 
-Under the exact mean-constrained product criterion with factor `γ > 1` for Example-Five protocols
-`0 ≤ τ j ≤ 1 / 2`, every finite union-closed set family `ℱ` with `2 ≤ ℱ.card` contains an element
-of frequency at least `1 - m`, while `costa_sadhu_mean_constrained_product_sharp` simultaneously
-forces `1 - m < liuCeilingConst < 38288526 / 100000000`. -/
+If a mean-constrained product criterion with factor `γ > 1` holds for a finite convex combination of
+independent pair sampling and Example-Five protocols (`0 ≤ τ j ≤ 1 / 2`), then:
+1. every finite union-closed set family `ℱ` with `2 ≤ ℱ.card` contains an element of frequency at
+   least `1 - m`, and
+2. any parameter `m` satisfying that protocol criterion obeys
+   `1 - m < liuCeilingConst < 38288526 / 100000000`.
+(Note: both conclusions take the protocol criterion as hypothesis; this theorem neither constructs
+specific protocol parameters approaching `liuCeilingConst` nor derives a protocol criterion from a
+family frequency bound.) -/
 theorem exists_freq_ge_of_mean_constrained_criterion
     (wZero : ℝ) (hwZero : 0 ≤ wZero)
     (N : ℕ) (wProt : Fin N → ℝ) (hwProt : ∀ j : Fin N, 0 ≤ wProt j)
@@ -2084,7 +2062,8 @@ theorem exists_freq_ge_of_bivariate_exampleFive
       rw [mul_add, mul_add, Finset.mul_sum, Finset.mul_sum]
       congr 1
       · ring
-      · exact Finset.sum_congr rfl (fun _ _ => by ring)
+      · rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl (fun _ _ => by ring)
     rw [hsplit]
     have hswap :
         (∑ i : Fin n, ∑ i' : Fin n, ∑ j : Fin N,
@@ -2112,7 +2091,6 @@ theorem exists_freq_ge_of_bivariate_exampleFive
               rw [sq, Finset.sum_mul, Finset.mul_sum]
               refine Finset.sum_congr rfl (fun i _ => ?_)
               rw [Finset.mul_sum, Finset.mul_sum]
-              exact Finset.sum_congr rfl (fun _ _ => by ring)
     rw [hswap]
     ring
   rw [hlhs, hrhs] at hint
@@ -2120,6 +2098,6 @@ theorem exists_freq_ge_of_bivariate_exampleFive
     nlinarith [mul_lt_mul_of_pos_right hmean hent_pos]
   have hlt_tot := lt_of_lt_of_le hstrict_lhs hint
   have h2m_pos : 0 < 2 * m := by positivity
-  exact lt_of_mul_lt_mul_left (by linarith) (le_of_lt h2m_pos)
+  exact lt_of_mul_lt_mul_left hlt_tot (le_of_lt h2m_pos)
 
 end TruthMines.UnionClosedProtocolCeiling

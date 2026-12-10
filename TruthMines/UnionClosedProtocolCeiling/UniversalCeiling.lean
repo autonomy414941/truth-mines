@@ -3,37 +3,50 @@ import Mathlib.Data.Fin.VecNotation
 import TruthMines.UnionClosedProtocolCeiling.CeilingConstant
 
 /-!
-# Universal Ceiling of Liu's Unrelaxed `C_3(P)` Protocol Criterion and Multi-Arity Unions
+# Prescribed-Mean Finite-Mixture Ceiling for Liu's Unrelaxed `C_3(P)` Protocol Criterion
 
 Jingbo Liu (*Improving the lower bound for the union-closed sets conjecture via conditionally IID
-coupling*, IEEE CISS 2024) established a general one-coordinate criterion for Frankl's union-closed
-sets conjecture combining protocols `Π^{(j)}` whose induced laws belong to the symmetric
-conditionally-i.i.d. convex hull `C_3(P) = cl conv {Q ⊗ Q} ∩ Couplings(P, P)`.
+coupling*, IEEE CISS 2024) established a one-coordinate criterion for Frankl's union-closed sets
+conjecture combining protocols `Π^{(j)}` whose induced marginal-preserving laws belong to the
+symmetric product convex hull `C_3(P) = cl conv {Q ⊗ Q} ∩ Couplings(P, P)`.
 
-Prior upper-bound results on this entropy method established the constant
-`liuCeilingConst = 0.38288525996679779...` only under two simplifying restrictions:
-1. **Rank-one product relaxation**: replacing each kernel `H(Π^{(j)}_{1-x, 1-y}(0, 0))` by a
-   product minorant `ψ_j(x) ψ_j(y)` (Jiang `arXiv:2609.08291v1` Proposition 4.1; Sadhu
-   `doi:10.5281/zenodo.22225967` Theorem 1.1; Costa–Sadhu `arXiv:2610.02295v1` Theorem 7.1). As
-   Sadhu explicitly noted (*Zenodo 22225967*, Abstract & p. 2 Remark), *"The ceiling bounds the
-   product relaxation, not Liu's criterion in full generality: the exact infimum `inf_{ρ ∈ K_j(μ)}`
-   ... [is] not covered."*
-2. **Unconstrained mean-weighted right-hand side**: requiring `(m(P) / m) ∫ H dP` on the right-hand
-   side for *all* probability laws `P` on `[0, 1]`. When Costa and Sadhu instead imposed Liu's
-   actual mean constraint `m(P) ≥ m` with constant factor `γ > 1` (*`arXiv:2610.02295v1`*,
-   Section 7.2, Proposition 7.2), their `{1, y}` two-point probe yielded only `w₀ ≥ γ / 2` and
-   bounded `1 - m` only by `1 - x_c = 0.40036117239...`.
+Upper bounds at the constant `liuCeilingConst = 0.38288525996679779...` developed in three stages:
+1. **Product-relaxation and unconstrained mean-weighted ceilings**: Jiang (`arXiv:2609.08291v1`
+   Proposition 4.1), Sadhu (`doi:10.5281/zenodo.22225967` Theorem 1.1), and Costa–Sadhu
+   (`arXiv:2610.02295v1` Theorem 7.1) proved `liuCeilingConst` for rank-one product relaxations
+   `ψ_j(x) ψ_j(y)` tested with mean-weighted right-hand side `(m(P) / m) ∫ H dP` across all laws
+   `P`, while Costa–Sadhu Proposition 7.2 (`arXiv:2610.02295v1`, Section 7.2) bounded mean-constrained
+   `m(P) ≥ m` product inequalities by `1 - x_c = 0.40036117239...`.
+2. **Unrelaxed `C_3(P)` ceiling over all laws of mean at least `m`**: Lluis Eriksson (*The Exact
+   Universal `C_3` Barrier, All-`k`-Copy Symmetric-Marginal Wall, and Non-Degeneracy Escape Phase
+   Transition for Frankl's Union-Closed Sets Conjecture*, AIRR `ARR-2026-2BGYGXV08Q9WW940`, v1,
+   6 Dec 2026, Section 3, Definition 3.1, Lemmas 3.2–3.3, Theorem 3.4) proved the unrelaxed
+   `C_3(P)` ceiling `liuCeilingConst` (including countable mixtures of independent arities `k ≥ 2`)
+   for fixed protocol mixtures tested across **all** Borel laws of mean `m(P) ≥ m`, using a first
+   three-point probe `P₁(t) = m δ₁ + (1 - m)((1 - t) δ₀ + t δ_y)` of strictly larger mean
+   `m + (1 - m) t y > m`.
+3. **Prescribed-mean (`P.mean = m`) obstruction and mean-adaptive schedules (this module)**:
+   In sequential coordinate-reveal reductions on a finite union-closed family `ℱ`, the conditional
+   absence law at step `e` has known mean `μ_e = 1 - elemFreq ℱ e ≥ m` before the step's coupling
+   mixture is chosen. A **mean-adaptive protocol schedule** `M(μ)` can therefore vary its arities,
+   weights, and protocols with `μ = P.mean` — for instance, switching to pure two-copy independent
+   sampling `w₀(μ) = 1` on every strict super-mean slice `μ > m`, which passes every strict
+   super-mean probe `P₁(t)` unconditionally with factor `γ = 2 m > 1` for all `m ∈ (1/2, 1)`
+   (`supermean_probe_evaded_by_adaptive_indep`), regardless of what `M(m)` chooses on the boundary
+   slice `μ = m` (where, e.g., a diagonal-optimal protocol with `w₀(m) = 0` passes all two-point
+   zero-diluted probes past `liuCeilingConst` up to `0.38305135...`). Likewise, protocol criteria
+   restricted to exact-uniform-frequency families test only the single prescribed mean `P.mean = m`.
 
-This module resolves both gaps simultaneously in pure-kernel Lean 4:
-* Even when combining **arbitrary finite mixtures of `k`-tuple independent union protocols** across
-  all arities `k ≥ 2` (`A₁ ∪ ⋯ ∪ A_k ∈ ℱ`) with **arbitrary finite mixtures of Bernoulli coupling
-  protocols** evaluated via Liu's **exact unrelaxed infimum over two-component finite mixtures in
-  `C_3^{fin}(P)`** (with zero product relaxation), and restricting **only** to three-point laws of
-  **exact mean `m(P) = m`**, any certified threshold `c = 1 - m` with `γ ≥ 1` satisfies
-  `c ≤ liuCeilingConst < 38288526 / 100000000`, and strictly `c < liuCeilingConst` whenever `γ > 1`.
-* As an immediate corollary (`costa_sadhu_mean_constrained_product_sharp`), Costa and Sadhu's
-  Proposition 7.2 (`arXiv:2610.02295v1`, eq. 61) sharpens from `0.40036117239...` all the way down
-  to the exact constant `liuCeilingConst = 0.38288525996679779...`.
+Because our three-point probe `threePointProbeLaw m ε = (1 - m - ε/2) δ₀ + ε δ_{1/2} + (m - ε/2) δ₁`
+keeps `P.mean = m` **identically equal to `m`** for all `ε > 0` (`threePointProbeLaw_mean`), we
+prove in pure-kernel Lean 4 (`liu_c_three_multi_arity_ceiling` and
+`mean_adaptive_c_three_protocol_ceiling`) that for explicit **finite mixtures** combining `k`-tuple
+independent union protocols (`arities : Finset ℕ`, `k ≥ 2`) with arbitrary `BernoulliProtocol`
+couplings (`N : ℕ`, without requiring positive-semidefinite / conditionally-i.i.d. kernel form)
+tested **solely on two-point and three-point laws of prescribed mean `P.mean = m`** over
+two-component `C_3^{fin}(P)` decompositions, any valid parameter `m ∈ (0, 1)` with `γ ≥ 1` obeys
+`1 - m ≤ liuCeilingConst < 38288526 / 100000000` (and strictly `1 - m < liuCeilingConst` whenever
+`1 < γ`).
 -/
 
 set_option autoImplicit false
@@ -120,10 +133,27 @@ def selfProduct {n : ℕ} (P : FiniteProbLaw n) : FiniteCThreeDecomposition P wh
   sum_comp := fun _ => P.sum_w
   marginal_eq := fun i => by simp
 
+lemma mul_le_one_of_nonneg {a b : ℝ} (ha1 : a ≤ 1) (hb0 : 0 ≤ b) (hb1 : b ≤ 1) :
+    a * b ≤ 1 := by
+  nlinarith
+
+lemma prod_le_one_of_nonneg {ι : Type*} (s : Finset ι) (f : ι → ℝ)
+    (h0 : ∀ i ∈ s, 0 ≤ f i) (h1 : ∀ i ∈ s, f i ≤ 1) : ∏ i ∈ s, f i ≤ 1 := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s' ha ih =>
+      rw [Finset.prod_insert ha]
+      exact mul_le_one_of_nonneg (h1 a (Finset.mem_insert_self a s'))
+        (Finset.prod_nonneg (fun i hi => h0 i (Finset.mem_insert_of_mem hi)))
+        (ih (fun i hi => h0 i (Finset.mem_insert_of_mem hi))
+          (fun i hi => h1 i (Finset.mem_insert_of_mem hi)))
+
 lemma selfProduct_integral {n : ℕ} (P : FiniteProbLaw n) (K : ℝ → ℝ → ℝ) :
     (selfProduct P).integral K =
       ∑ i : Fin n, ∑ j : Fin n, P.w i * P.w j * K (P.val i) (P.val j) := by
-  simp [integral, selfProduct]
+  unfold integral selfProduct
+  rw [Fin.sum_univ_one, one_mul]
 
 /-- Positive-correlation lemma (Liu 2024; Costa–Sadhu Lemma 2.3): every rank-one product minorant
 `K(x, y) ≥ ψ(x) ψ(y)` integrates to at least `(∫ ψ dP)^2` over every `ρ ∈ C_3^{fin}(P)`. -/
@@ -139,11 +169,24 @@ lemma sq_expectation_le_integral {n : ℕ} {P : FiniteProbLaw n}
   have hjensen :
       (∑ c : Fin ρ.numComp, ρ.lam c * mComp c) ^ 2 ≤
         ∑ c : Fin ρ.numComp, ρ.lam c * (mComp c) ^ 2 := by
-    have hconv : ConvexOn ℝ Set.univ (fun t : ℝ => t ^ 2) :=
-      Even.strictConvexOn_pow (by decide : Even 2) |>.convexOn
-    have h := hconv.map_sum_le (t := Finset.univ) (w := ρ.lam) (p := mComp)
-      (fun c _ => ρ.lam_nonneg c) ρ.sum_lam (fun _ _ => Set.mem_univ _)
-    simpa [smul_eq_mul] using h
+    let μ := ∑ c : Fin ρ.numComp, ρ.lam c * mComp c
+    have hvar_nn : 0 ≤ ∑ c : Fin ρ.numComp, ρ.lam c * (mComp c - μ) ^ 2 :=
+      Finset.sum_nonneg (fun c _ => mul_nonneg (ρ.lam_nonneg c) (sq_nonneg _))
+    have hvar_eq :
+        ∑ c : Fin ρ.numComp, ρ.lam c * (mComp c - μ) ^ 2 =
+          (∑ c : Fin ρ.numComp, ρ.lam c * (mComp c) ^ 2) - μ ^ 2 := by
+      have hexp :
+          ∑ c : Fin ρ.numComp, ρ.lam c * (mComp c - μ) ^ 2 =
+            (∑ c : Fin ρ.numComp, ρ.lam c * (mComp c) ^ 2) -
+              2 * μ * (∑ c : Fin ρ.numComp, ρ.lam c * mComp c) +
+              μ ^ 2 * (∑ c : Fin ρ.numComp, ρ.lam c) := by
+        simp_rw [Finset.mul_sum]
+        rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl (fun _ _ => by ring)
+      rw [hexp, ρ.sum_lam]
+      dsimp [μ]
+      ring
+    linarith
   have hcomp_le : ∀ c : Fin ρ.numComp,
       (mComp c) ^ 2 ≤
         ∑ i : Fin n, ∑ j : Fin n, ρ.comp c i * ρ.comp c j * K (P.val i) (P.val j) := by
@@ -189,64 +232,64 @@ structure BernoulliProtocol where
 namespace BernoulliProtocol
 
 /-- Complemented union-bit entropy kernel `K_Π(x, y) = h(Π_{1-x, 1-y}(0, 0))`. -/
-noncomputable def kernel (Π : BernoulliProtocol) (x y : ℝ) : ℝ :=
-  binEntropy (Π.pZeroZero (1 - x) (1 - y))
+noncomputable def kernel (prot : BernoulliProtocol) (x y : ℝ) : ℝ :=
+  binEntropy (prot.pZeroZero (1 - x) (1 - y))
 
-lemma pZeroZero_mem_Icc (Π : BernoulliProtocol) {x y : ℝ}
+lemma pZeroZero_mem_Icc (prot : BernoulliProtocol) {x y : ℝ}
     (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) :
-    Π.pZeroZero (1 - x) (1 - y) ∈ Icc (0 : ℝ) 1 := by
+    prot.pZeroZero (1 - x) (1 - y) ∈ Icc (0 : ℝ) 1 := by
   have hs : 1 - x ∈ Icc (0 : ℝ) 1 := ⟨by linarith [hx.2], by linarith [hx.1]⟩
   have ht : 1 - y ∈ Icc (0 : ℝ) 1 := ⟨by linarith [hy.2], by linarith [hy.1]⟩
-  have hnn := Π.nonneg (1 - x) hs (1 - y) ht
-  have htot := Π.total_mass (1 - x) hs (1 - y) ht
+  have hnn := prot.nonneg (1 - x) hs (1 - y) ht
+  have htot := prot.total_mass (1 - x) hs (1 - y) ht
   exact ⟨hnn.1, by linarith⟩
 
-lemma kernel_nonneg (Π : BernoulliProtocol) {x y : ℝ}
+lemma kernel_nonneg (prot : BernoulliProtocol) {x y : ℝ}
     (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) :
-    0 ≤ Π.kernel x y := by
-  have hm := Π.pZeroZero_mem_Icc hx hy
+    0 ≤ prot.kernel x y := by
+  have hm := prot.pZeroZero_mem_Icc hx hy
   exact binEntropy_nonneg hm.1 hm.2
 
-lemma kernel_le_log_two (Π : BernoulliProtocol) {x y : ℝ}
+lemma kernel_le_log_two (prot : BernoulliProtocol) {x y : ℝ}
     (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) :
-    Π.kernel x y ≤ Real.log 2 := by
-  have hm := Π.pZeroZero_mem_Icc hx hy
+    prot.kernel x y ≤ Real.log 2 := by
+  have hm := prot.pZeroZero_mem_Icc hx hy
   exact binEntropy_le_log_two hm.1 hm.2
 
 /-- Universal left-boundary vanishing: when `x = 0` (`s = 1`), the first Bernoulli bit is `1` a.s.,
 so the union bit is `1` a.s., forcing `Π_{1, 1-y}(0, 0) = 0` and `K_Π(0, y) = 0`. -/
-lemma kernel_zero_left (Π : BernoulliProtocol) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
-    Π.kernel 0 y = 0 := by
+lemma kernel_zero_left (prot : BernoulliProtocol) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
+    prot.kernel 0 y = 0 := by
   have hs : (1 : ℝ) - 0 ∈ Icc (0 : ℝ) 1 := by norm_num
   have ht : 1 - y ∈ Icc (0 : ℝ) 1 := ⟨by linarith [hy.2], by linarith [hy.1]⟩
-  have hnn := Π.nonneg (1 - 0) hs (1 - y) ht
-  have hm1 := Π.first_marginal_one (1 - 0) hs (1 - y) ht
-  have htot := Π.total_mass (1 - 0) hs (1 - y) ht
-  have hp0 : Π.pZeroZero (1 - 0) (1 - y) = 0 := by linarith
+  have hnn := prot.nonneg (1 - 0) hs (1 - y) ht
+  have hm1 := prot.first_marginal_one (1 - 0) hs (1 - y) ht
+  have htot := prot.total_mass (1 - 0) hs (1 - y) ht
+  have hp0 : prot.pZeroZero (1 - 0) (1 - y) = 0 := by linarith
   unfold kernel
   rw [hp0, binEntropy_zero]
 
 /-- Universal right-boundary vanishing: `K_Π(x, 0) = 0` for all `x ∈ [0, 1]`. -/
-lemma kernel_zero_right (Π : BernoulliProtocol) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
-    Π.kernel x 0 = 0 := by
+lemma kernel_zero_right (prot : BernoulliProtocol) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
+    prot.kernel x 0 = 0 := by
   have hs : 1 - x ∈ Icc (0 : ℝ) 1 := ⟨by linarith [hx.2], by linarith [hx.1]⟩
   have ht : (1 : ℝ) - 0 ∈ Icc (0 : ℝ) 1 := by norm_num
-  have hnn := Π.nonneg (1 - x) hs (1 - 0) ht
-  have hm2 := Π.second_marginal_one (1 - x) hs (1 - 0) ht
-  have htot := Π.total_mass (1 - x) hs (1 - 0) ht
-  have hp0 : Π.pZeroZero (1 - x) (1 - 0) = 0 := by linarith
+  have hnn := prot.nonneg (1 - x) hs (1 - 0) ht
+  have hm2 := prot.second_marginal_one (1 - x) hs (1 - 0) ht
+  have htot := prot.total_mass (1 - x) hs (1 - 0) ht
+  have hp0 : prot.pZeroZero (1 - x) (1 - 0) = 0 := by linarith
   unfold kernel
   rw [hp0, binEntropy_zero]
 
 /-- Universal upper-corner vanishing: `K_Π(1, 1) = h(1) = 0`. -/
-lemma kernel_one_one (Π : BernoulliProtocol) :
-    Π.kernel 1 1 = 0 := by
+lemma kernel_one_one (prot : BernoulliProtocol) :
+    prot.kernel 1 1 = 0 := by
   have hs : (1 : ℝ) - 1 ∈ Icc (0 : ℝ) 1 := by norm_num
-  have hnn := Π.nonneg (1 - 1) hs (1 - 1) hs
-  have hm1 := Π.first_marginal_one (1 - 1) hs (1 - 1) hs
-  have hm2 := Π.second_marginal_one (1 - 1) hs (1 - 1) hs
-  have htot := Π.total_mass (1 - 1) hs (1 - 1) hs
-  have hp1 : Π.pZeroZero (1 - 1) (1 - 1) = 1 := by linarith
+  have hnn := prot.nonneg (1 - 1) hs (1 - 1) hs
+  have hm1 := prot.first_marginal_one (1 - 1) hs (1 - 1) hs
+  have hm2 := prot.second_marginal_one (1 - 1) hs (1 - 1) hs
+  have htot := prot.total_mass (1 - 1) hs (1 - 1) hs
+  have hp1 : prot.pZeroZero (1 - 1) (1 - 1) = 1 := by linarith
   unfold kernel
   rw [hp1, binEntropy_one]
 
@@ -276,7 +319,11 @@ lemma threePointProbeLaw_mean (m ε : ℝ) (hε0 : 0 ≤ ε) (h1 : ε / 2 ≤ m)
 lemma threePointProbeLaw_expectedEntropy (m ε : ℝ)
     (hε0 : 0 ≤ ε) (h1 : ε / 2 ≤ m) (h2 : ε / 2 ≤ 1 - m) :
     (threePointProbeLaw m ε hε0 h1 h2).expectedEntropy = ε * Real.log 2 := by
-  simp [FiniteProbLaw.expectedEntropy, threePointProbeLaw, Fin.sum_univ_three, binEntropy_half]
+  unfold FiniteProbLaw.expectedEntropy threePointProbeLaw
+  rw [Fin.sum_univ_three]
+  dsimp
+  rw [binEntropy_zero, binEntropy_half, binEntropy_one]
+  ring
 
 /-- Explicit two-component `C_3^{fin}(P_ε)` coupling
 `ρ_ε = (m - ε/2) δ_1^{⊗ 2} + (1 - m + ε/2) ((1 - θ_ε) δ_0 + θ_ε δ_{1/2})^{⊗ 2}`,
@@ -292,7 +339,8 @@ noncomputable def threePointAdversaryCThree (m ε : ℝ)
   lam_nonneg := fun c => by
     fin_cases c <;> dsimp <;> linarith
   sum_lam := by
-    simp [Fin.sum_univ_two]
+    rw [Fin.sum_univ_two]
+    dsimp
     ring
   comp_nonneg := fun c i => by
     have hden : 0 < 1 - m + ε / 2 := by linarith
@@ -306,53 +354,59 @@ noncomputable def threePointAdversaryCThree (m ε : ℝ)
   sum_comp := fun c => by
     have hden : 1 - m + ε / 2 ≠ 0 := by linarith
     fin_cases c
-    · simp [Fin.sum_univ_three]
-    · simp only [Fin.mk_one, one_ne_zero, ↓reduceIte, Fin.sum_univ_three,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons]
+    · rw [Fin.sum_univ_three]
+      dsimp
+      ring
+    · rw [Fin.sum_univ_three]
+      dsimp
       field_simp [hden]
       ring
   marginal_eq := fun i => by
     have hden : 1 - m + ε / 2 ≠ 0 := by linarith
     fin_cases i
-    · simp only [Fin.sum_univ_two, Fin.isValue, ↓reduceIte, one_ne_zero,
-        Matrix.cons_val_zero, threePointProbeLaw]
+    · rw [Fin.sum_univ_two]
+      dsimp [threePointProbeLaw]
       field_simp [hden]
       ring
-    · simp only [Fin.sum_univ_two, Fin.isValue, ↓reduceIte, one_ne_zero,
-        Matrix.cons_val_one, Matrix.head_cons, threePointProbeLaw]
+    · rw [Fin.sum_univ_two]
+      dsimp [threePointProbeLaw]
       field_simp [hden]
       ring
-    · simp [Fin.sum_univ_two, threePointProbeLaw]
+    · rw [Fin.sum_univ_two]
+      dsimp [threePointProbeLaw]
+      ring
 
 /-- Every Bernoulli protocol integrates to `O(ε^2)` (at most `ε^2 ln 2 / (1 - m)`) under
 `threePointAdversaryCThree m ε`. -/
-lemma threePointAdversaryCThree_integral_le (Π : BernoulliProtocol) (m ε : ℝ)
+lemma threePointAdversaryCThree_integral_le (prot : BernoulliProtocol) (m ε : ℝ)
     (hε0 : 0 ≤ ε) (h1 : ε / 2 ≤ m) (h2 : ε / 2 ≤ 1 - m) (hm1 : m < 1) :
-    (threePointAdversaryCThree m ε hε0 h1 h2 hm1).integral Π.kernel ≤
+    (threePointAdversaryCThree m ε hε0 h1 h2 hm1).integral prot.kernel ≤
       ε ^ 2 * Real.log 2 / (1 - m) := by
   have hden_pos : 0 < 1 - m + ε / 2 := by linarith
   have hden_ne : 1 - m + ε / 2 ≠ 0 := ne_of_gt hden_pos
   have h1m_pos : 0 < 1 - m := by linarith
-  have hk00 : Π.kernel 0 0 = 0 := Π.kernel_zero_left ⟨by norm_num, by norm_num⟩
-  have hk0h : Π.kernel 0 (1 / 2) = 0 := Π.kernel_zero_left ⟨by norm_num, by norm_num⟩
-  have hkh0 : Π.kernel (1 / 2) 0 = 0 := Π.kernel_zero_right ⟨by norm_num, by norm_num⟩
-  have hk01 : Π.kernel 0 1 = 0 := Π.kernel_zero_left ⟨by norm_num, by norm_num⟩
-  have hk10 : Π.kernel 1 0 = 0 := Π.kernel_zero_right ⟨by norm_num, by norm_num⟩
-  have hk11 : Π.kernel 1 1 = 0 := Π.kernel_one_one
-  have hkhh : Π.kernel (1 / 2) (1 / 2) ≤ Real.log 2 :=
-    Π.kernel_le_log_two ⟨by norm_num, by norm_num⟩ ⟨by norm_num, by norm_num⟩
+  have hk00 : prot.kernel 0 0 = 0 := prot.kernel_zero_left ⟨by norm_num, by norm_num⟩
+  have hk0h : prot.kernel 0 (1 / 2) = 0 := prot.kernel_zero_left ⟨by norm_num, by norm_num⟩
+  have hkh0 : prot.kernel (1 / 2) 0 = 0 := prot.kernel_zero_right ⟨by norm_num, by norm_num⟩
+  have hk01 : prot.kernel 0 1 = 0 := prot.kernel_zero_left ⟨by norm_num, by norm_num⟩
+  have hk10 : prot.kernel 1 0 = 0 := prot.kernel_zero_right ⟨by norm_num, by norm_num⟩
+  have hk11 : prot.kernel 1 1 = 0 := prot.kernel_one_one
+  have hkhh : prot.kernel (1 / 2) (1 / 2) ≤ Real.log 2 :=
+    prot.kernel_le_log_two ⟨by norm_num, by norm_num⟩ ⟨by norm_num, by norm_num⟩
   have heval :
-      (threePointAdversaryCThree m ε hε0 h1 h2 hm1).integral Π.kernel =
-        (ε ^ 2 / (1 - m + ε / 2)) * Π.kernel (1 / 2) (1 / 2) := by
+      (threePointAdversaryCThree m ε hε0 h1 h2 hm1).integral prot.kernel =
+        (ε ^ 2 / (1 - m + ε / 2)) * prot.kernel (1 / 2) (1 / 2) := by
     unfold FiniteCThreeDecomposition.integral threePointAdversaryCThree threePointProbeLaw
-    simp only [Fin.sum_univ_two, Fin.sum_univ_three, Fin.isValue, ↓reduceIte, one_ne_zero,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-      hk00, hk0h, hkh0, hk01, hk10, hk11, mul_zero, zero_mul, add_zero, zero_add]
+    rw [Fin.sum_univ_two]
+    dsimp
+    simp only [Fin.sum_univ_three]
+    dsimp
+    rw [hk00, hk0h, hkh0, hk01, hk10, hk11]
     field_simp [hden_ne]
     ring
   rw [heval]
   have hstep1 :
-      (ε ^ 2 / (1 - m + ε / 2)) * Π.kernel (1 / 2) (1 / 2) ≤
+      (ε ^ 2 / (1 - m + ε / 2)) * prot.kernel (1 / 2) (1 / 2) ≤
         (ε ^ 2 / (1 - m + ε / 2)) * Real.log 2 :=
     mul_le_mul_of_nonneg_left hkhh (div_nonneg (sq_nonneg ε) (le_of_lt hden_pos))
   have hstep2 :
@@ -442,10 +496,10 @@ lemma threePointProbeLaw_indepTupleEntropy_le {k : ℕ} (_hk : 2 ≤ k) (m ε : 
         have h12 : ∀ r : Fin k, v r = 1 ∨ v r = 2 := by
           intro r
           have hne0 := hzero r
-          fin_cases hr : v r
-          · exact absurd hr hne0
-          · exact Or.inl rfl
-          · exact Or.inr rfl
+          match v r, hne0 with
+          | ⟨0, _⟩, h => exact absurd rfl h
+          | ⟨1, _⟩, _ => exact Or.inl rfl
+          | ⟨2, _⟩, _ => exact Or.inr rfl
         rcases Nat.lt_trichotomy ones.card 1 with hlt1 | heq1 | hgt1
         · have hc0 : ones.card = 0 := by omega
           rw [Finset.card_eq_zero] at hc0
@@ -470,9 +524,10 @@ lemma threePointProbeLaw_indepTupleEntropy_le {k : ℕ} (_hk : 2 ≤ k) (m ε : 
             unfold singleHalfTuple
             by_cases hrr : r = r₀
             · subst hrr
+              simp only [↓reduceIte]
               have hmem : r ∈ ones := by rw [hr₀]; exact Finset.mem_singleton_self r
               exact (Finset.mem_filter.mp hmem).2
-            · rw [if_neg hrr]
+            · simp only [hrr, ↓reduceIte]
               rcases h12 r with h1' | h2'
               · have hmem : r ∈ ones := Finset.mem_filter.mpr ⟨Finset.mem_univ r, h1'⟩
                 rw [hr₀, Finset.mem_singleton] at hmem
@@ -490,7 +545,8 @@ lemma threePointProbeLaw_indepTupleEntropy_le {k : ℕ} (_hk : 2 ≤ k) (m ε : 
             rw [← Finset.mul_prod_erase (Finset.univ.erase r₁) _ hr₂_mem]
             have hrest_le :
                 ∏ r ∈ (Finset.univ.erase r₁).erase r₂, P.w (v r) ≤ 1 :=
-              Finset.prod_le_one (fun r _ => P.w_nonneg (v r)) (fun r _ => P.w_le_one (v r))
+              FiniteCThreeDecomposition.prod_le_one_of_nonneg _ _
+                (fun r _ => P.w_nonneg (v r)) (fun r _ => P.w_le_one (v r))
             have hw1 : P.w (v r₁) = ε := by simp [P, threePointProbeLaw, hv1]
             have hw2 : P.w (v r₂) = ε := by simp [P, threePointProbeLaw, hv2]
             rw [hw1, hw2]
@@ -500,7 +556,8 @@ lemma threePointProbeLaw_indepTupleEntropy_le {k : ℕ} (_hk : 2 ≤ k) (m ε : 
           have hval_nn : 0 ≤ ∏ r : Fin k, P.val (v r) :=
             Finset.prod_nonneg (fun r _ => (P.val_mem (v r)).1)
           have hval_le1 : ∏ r : Fin k, P.val (v r) ≤ 1 :=
-            Finset.prod_le_one (fun r _ => (P.val_mem (v r)).1) (fun r _ => (P.val_mem (v r)).2)
+            FiniteCThreeDecomposition.prod_le_one_of_nonneg _ _
+              (fun r _ => (P.val_mem (v r)).1) (fun r _ => (P.val_mem (v r)).2)
           have hent_le : binEntropy (∏ r : Fin k, P.val (v r)) ≤ Real.log 2 :=
             binEntropy_le_log_two hval_nn hval_le1
           have hent_nn : 0 ≤ binEntropy (∏ r : Fin k, P.val (v r)) :=
@@ -542,8 +599,10 @@ noncomputable def twoPointExactMeanLaw (m x : ℝ)
 lemma twoPointExactMeanLaw_mean (m x : ℝ) (hm0 : 0 < m) (hmx : m ≤ x) (hx1 : x ≤ 1) :
     (twoPointExactMeanLaw m x hm0 hmx hx1).mean = m := by
   have hx_ne : x ≠ 0 := ne_of_gt (lt_of_lt_of_le hm0 hmx)
-  simp only [FiniteProbLaw.mean, twoPointExactMeanLaw, Fin.sum_univ_two, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.head_cons, mul_zero, zero_add]
+  unfold FiniteProbLaw.mean twoPointExactMeanLaw
+  rw [Fin.sum_univ_two]
+  dsimp
+  rw [mul_zero, zero_add]
   exact div_mul_cancel₀ m hx_ne
 
 lemma twoPointExactMeanLaw_expectedEntropy (m x : ℝ)
@@ -560,7 +619,7 @@ lemma twoPointExactMeanLaw_indepTupleEntropy {k : ℕ} (_hk : 1 ≤ k) (m x : �
   change ∑ v : Fin k → Fin 2,
     (∏ r : Fin k, P.w (v r)) * binEntropy (∏ r : Fin k, P.val (v r)) = _
   rw [Finset.sum_eq_single (fun _ : Fin k => (1 : Fin 2))]
-  · simp [P, twoPointExactMeanLaw]
+  · simp [P, twoPointExactMeanLaw, div_pow]
   · intro v _ hv
     have hex0 : ∃ r : Fin k, v r = 0 := by
       by_contra hall
@@ -568,9 +627,9 @@ lemma twoPointExactMeanLaw_indepTupleEntropy {k : ℕ} (_hk : 1 ≤ k) (m x : �
       apply hv
       funext r
       have hne := hall r
-      fin_cases hr : v r
-      · exact absurd hr hne
-      · rfl
+      match v r, hne with
+      | ⟨0, _⟩, h => exact absurd rfl h
+      | ⟨1, _⟩, _ => rfl
     rcases hex0 with ⟨r, hr0⟩
     have hp0 : ∏ r' : Fin k, P.val (v r') = 0 :=
       Finset.prod_eq_zero (Finset.mem_univ r) (by simp [P, twoPointExactMeanLaw, hr0])
@@ -578,21 +637,27 @@ lemma twoPointExactMeanLaw_indepTupleEntropy {k : ℕ} (_hk : 1 ≤ k) (m x : �
   · intro hnot
     exact absurd (Finset.mem_univ _) hnot
 
-lemma twoPointExactMeanLaw_selfProduct_integral_le (Π : BernoulliProtocol) (m x : ℝ)
+lemma twoPointExactMeanLaw_selfProduct_integral_le (prot : BernoulliProtocol) (m x : ℝ)
     (hm0 : 0 < m) (hmx : m ≤ x) (hx1 : x ≤ 1) :
     (FiniteCThreeDecomposition.selfProduct (twoPointExactMeanLaw m x hm0 hmx hx1)).integral
-        Π.kernel ≤
+        prot.kernel ≤
       (m / x) ^ 2 * Real.log 2 := by
   rw [FiniteCThreeDecomposition.selfProduct_integral]
   let P := twoPointExactMeanLaw m x hm0 hmx hx1
   have hx0 : 0 ≤ x := le_of_lt (lt_of_lt_of_le hm0 hmx)
-  have hk00 : Π.kernel 0 0 = 0 := Π.kernel_zero_left ⟨le_refl 0, zero_le_one⟩
-  have hk0x : Π.kernel 0 x = 0 := Π.kernel_zero_left ⟨hx0, hx1⟩
-  have hkx0 : Π.kernel x 0 = 0 := Π.kernel_zero_right ⟨hx0, hx1⟩
-  have hkxx : Π.kernel x x ≤ Real.log 2 := Π.kernel_le_log_two ⟨hx0, hx1⟩ ⟨hx0, hx1⟩
-  simp only [P, twoPointExactMeanLaw, Fin.sum_univ_two, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.head_cons, hk00, hk0x, hkx0, mul_zero, add_zero, zero_add]
-  have hrew : (m / x) * (m / x) * Π.kernel x x = (m / x) ^ 2 * Π.kernel x x := by ring
+  have hk00 : prot.kernel 0 0 = 0 := prot.kernel_zero_left ⟨le_refl 0, zero_le_one⟩
+  have hk0x : prot.kernel 0 x = 0 := prot.kernel_zero_left ⟨hx0, hx1⟩
+  have hkx0 : prot.kernel x 0 = 0 := prot.kernel_zero_right ⟨hx0, hx1⟩
+  have hkxx : prot.kernel x x ≤ Real.log 2 := prot.kernel_le_log_two ⟨hx0, hx1⟩ ⟨hx0, hx1⟩
+  rw [Fin.sum_univ_two]
+  dsimp [P, twoPointExactMeanLaw]
+  simp only [Fin.sum_univ_two]
+  dsimp
+  rw [hk00, hk0x, hkx0]
+  have hrew :
+      (1 - m / x) * (1 - m / x) * 0 + (1 - m / x) * (m / x) * 0 +
+          ((m / x) * (1 - m / x) * 0 + (m / x) * (m / x) * prot.kernel x x) =
+        (m / x) ^ 2 * prot.kernel x x := by ring
   rw [hrew]
   exact mul_le_mul_of_nonneg_left hkxx (sq_nonneg _)
 
@@ -671,13 +736,13 @@ theorem liu_c_three_multi_arity_ceiling
     (wInd : ℕ → ℝ) (hwInd : ∀ k ∈ arities, 0 ≤ wInd k)
     (N : ℕ) (wProt : Fin N → ℝ) (hwProt : ∀ j : Fin N, 0 ≤ wProt j)
     (hsum_weights : (∑ k ∈ arities, wInd k) + (∑ j : Fin N, wProt j) = 1)
-    (Π : Fin N → BernoulliProtocol)
+    (prot : Fin N → BernoulliProtocol)
     {m γ : ℝ} (hm0 : 0 < m) (hm1 : m < 1) (hγ1 : 1 ≤ γ)
     (hcrit : ∀ {n : ℕ} (P : FiniteProbLaw n), P.mean = m →
       ∀ (ρ : Fin N → FiniteCThreeDecomposition P),
         γ * P.expectedEntropy ≤
           (∑ k ∈ arities, wInd k * P.indepTupleEntropy k) +
-            (∑ j : Fin N, wProt j * (ρ j).integral (Π j).kernel)) :
+            (∑ j : Fin N, wProt j * (ρ j).integral (prot j).kernel)) :
     (liuCeilingMean ≤ m ∧ 1 - m ≤ liuCeilingConst) ∧
       (1 < γ → liuCeilingMean < m ∧ 1 - m < liuCeilingConst) := by
   -- If `2 / 3 ≤ m`, then `liuCeilingMean < 2 / 3 ≤ m` holds immediately!
@@ -737,14 +802,14 @@ theorem liu_c_three_multi_arity_ceiling
         rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_mul] at hsum
         exact hsum
       have hprot_le :
-          ∑ j : Fin N, wProt j * (ρε j).integral (Π j).kernel ≤
+          ∑ j : Fin N, wProt j * (ρε j).integral (prot j).kernel ≤
             ((∑ j : Fin N, wProt j) / (1 - m)) * (ε ^ 2 * Real.log 2) := by
         have hterm : ∀ j : Fin N,
-            wProt j * (ρε j).integral (Π j).kernel ≤
+            wProt j * (ρε j).integral (prot j).kernel ≤
               wProt j * (ε ^ 2 * Real.log 2 / (1 - m)) := by
           intro j
           exact mul_le_mul_of_nonneg_left
-            (threePointAdversaryCThree_integral_le (Π j) m ε hε0 hε_m hε_1m hm1) (hwProt j)
+            (threePointAdversaryCThree_integral_le (prot j) m ε hε0 hε_m hε_1m hm1) (hwProt j)
         have hsum := Finset.sum_le_sum (s := Finset.univ) (fun j _ => hterm j)
         rw [← Finset.sum_mul] at hsum
         have hrew : (∑ j : Fin N, wProt j) * (ε ^ 2 * Real.log 2 / (1 - m)) =
@@ -795,12 +860,12 @@ theorem liu_c_three_multi_arity_ceiling
       rw [hpow]
       ring
     have hprot2 :
-        ∑ j : Fin N, wProt j * (ρr j).integral (Π j).kernel ≤
+        ∑ j : Fin N, wProt j * (ρr j).integral (prot j).kernel ≤
           (m / r) ^ 2 * ((1 - ∑ k ∈ arities, wInd k) * Real.log 2) := by
       have hterm : ∀ j : Fin N,
-          wProt j * (ρr j).integral (Π j).kernel ≤ wProt j * ((m / r) ^ 2 * Real.log 2) :=
+          wProt j * (ρr j).integral (prot j).kernel ≤ wProt j * ((m / r) ^ 2 * Real.log 2) :=
         fun j => mul_le_mul_of_nonneg_left
-          (twoPointExactMeanLaw_selfProduct_integral_le (Π j) m r hm0 hmr hr1) (hwProt j)
+          (twoPointExactMeanLaw_selfProduct_integral_le (prot j) m r hm0 hmr hr1) (hwProt j)
       have hsum := Finset.sum_le_sum (s := Finset.univ) (fun j _ => hterm j)
       rw [← Finset.sum_mul] at hsum
       have hw_eq : ∑ j : Fin N, wProt j = 1 - ∑ k ∈ arities, wInd k := by linarith
@@ -818,6 +883,7 @@ theorem liu_c_three_multi_arity_ceiling
             (m / r) ^ 2 *
               (Real.log 2 -
                 ∑ k ∈ arities, wInd k * (Real.log 2 - (m / r) ^ (k - 2) * binEntropy (r ^ k))) := by
+        simp_rw [mul_sub]
         rw [Finset.sum_sub_distrib, ← Finset.sum_mul]
         ring
       linarith
@@ -909,10 +975,10 @@ theorem costa_sadhu_mean_constrained_product_sharp
     (wZero : ℝ) (hwZero : 0 ≤ wZero)
     (N : ℕ) (wProt : Fin N → ℝ) (hwProt : ∀ j : Fin N, 0 ≤ wProt j)
     (hsum_weights : wZero + (∑ j : Fin N, wProt j) = 1)
-    (Π : Fin N → BernoulliProtocol)
+    (prot : Fin N → BernoulliProtocol)
     (ψ : Fin N → ℝ → ℝ)
     (hminor : ∀ j : Fin N, ∀ x ∈ Icc (0 : ℝ) 1, ∀ y ∈ Icc (0 : ℝ) 1,
-      ψ j x * ψ j y ≤ (Π j).kernel x y)
+      ψ j x * ψ j y ≤ (prot j).kernel x y)
     {m γ : ℝ} (hm0 : 0 < m) (hm1 : m < 1) (hγ_gt : 1 < γ)
     (hprod_crit : ∀ {n : ℕ} (P : FiniteProbLaw n), m ≤ P.mean →
       γ * P.expectedEntropy ≤
@@ -927,14 +993,119 @@ theorem costa_sadhu_mean_constrained_product_sharp
     (hwInd := fun _ _ => hwZero)
     (N := N) (wProt := wProt) (hwProt := hwProt)
     (hsum_weights := by simpa using hsum_weights)
-    (Π := Π) (hm0 := hm0) (hm1 := hm1) (hγ1 := le_of_lt hγ_gt)
+    (prot := prot) (hm0 := hm0) (hm1 := hm1) (hγ1 := le_of_lt hγ_gt)
     (hcrit := fun P hmean ρ => by
       have hp := hprod_crit P (le_of_eq hmean.symm)
       simp only [Finset.sum_singleton, FiniteProbLaw.indepTupleEntropy_two]
-      refine le_trans hp (add_le_add_left ?_ _)
+      refine le_trans hp (add_le_add (le_refl _) ?_)
       refine Finset.sum_le_sum (fun j _ => mul_le_mul_of_nonneg_left ?_ (hwProt j))
       exact FiniteCThreeDecomposition.sq_expectation_le_integral (ρ j) (hminor j))
   have hlt := (hmain.2 hγ_gt).2
   exact ⟨hlt, lt_trans hlt liuCeilingConst_enclosure.2⟩
+
+/-- **Obstruction for Mean-Adaptive Finite Protocol Schedules.**
+
+Suppose that for a target mean `m ∈ (0, 1)`, an adaptive schedule assigns to each prescribed mean
+slice `μ ∈ [m, 1)` its own finite set of independent arities `arities μ` (`k ≥ 2`), weights
+`wInd μ` and `wProt μ`, `BernoulliProtocol` tuple `prot μ`, and factor `γ μ ≥ 1`, required to hold
+only on finitely supported laws `P` of exact mean `P.mean = μ`. Evaluating at the boundary slice
+`μ = m` rules out `1 - m > liuCeilingConst` (and `1 - m ≥ liuCeilingConst` when `1 < γ m`), even
+though the schedule may use completely different weights and protocols on every strict super-mean
+slice `μ > m`. -/
+theorem mean_adaptive_c_three_protocol_ceiling
+    {m : ℝ} (hm0 : 0 < m) (hm1 : m < 1)
+    (arities : ℝ → Finset ℕ) (harities : ∀ μ ∈ Ico m 1, ∀ k ∈ arities μ, 2 ≤ k)
+    (wInd : ℝ → ℕ → ℝ) (hwInd : ∀ μ ∈ Ico m 1, ∀ k ∈ arities μ, 0 ≤ wInd μ k)
+    (N : ℝ → ℕ) (wProt : (μ : ℝ) → Fin (N μ) → ℝ)
+    (hwProt : ∀ μ ∈ Ico m 1, ∀ j : Fin (N μ), 0 ≤ wProt μ j)
+    (hsum_weights : ∀ μ ∈ Ico m 1,
+      (∑ k ∈ arities μ, wInd μ k) + (∑ j : Fin (N μ), wProt μ j) = 1)
+    (prot : (μ : ℝ) → Fin (N μ) → BernoulliProtocol)
+    (γ : ℝ → ℝ) (hγ1 : ∀ μ ∈ Ico m 1, 1 ≤ γ μ)
+    (hcrit : ∀ μ ∈ Ico m 1, ∀ {n : ℕ} (P : FiniteProbLaw n), P.mean = μ →
+      ∀ (ρ : Fin (N μ) → FiniteCThreeDecomposition P),
+        γ μ * P.expectedEntropy ≤
+          (∑ k ∈ arities μ, wInd μ k * P.indepTupleEntropy k) +
+            (∑ j : Fin (N μ), wProt μ j * (ρ j).integral (prot μ j).kernel)) :
+    (liuCeilingMean ≤ m ∧ 1 - m ≤ liuCeilingConst) ∧
+      (1 < γ m → liuCeilingMean < m ∧ 1 - m < liuCeilingConst) := by
+  have hm_mem : m ∈ Ico m 1 := ⟨le_refl m, hm1⟩
+  exact liu_c_three_multi_arity_ceiling
+    (arities m) (harities m hm_mem) (wInd m) (hwInd m hm_mem)
+    (N m) (wProt m) (hwProt m hm_mem) (hsum_weights m hm_mem)
+    (prot m) hm0 hm1 (hγ1 m hm_mem) (fun P hmean ρ => hcrit m hm_mem P hmean ρ)
+
+/-- Strict-supermean three-point law `P₁(t) = (1 - m)(1 - t) δ₀ + (1 - m) t δ_{1/2} + m δ₁`
+(Eriksson, Lemma 3.2, at `y = 1 / 2`), whose mean `m + (1 - m) t / 2` is strictly larger than `m`
+for every `t ∈ (0, 1]` and `m < 1`. -/
+noncomputable def supermeanThreePointLaw (m t : ℝ)
+    (hm0 : 0 ≤ m) (hm1 : m ≤ 1) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) : FiniteProbLaw 3 where
+  w := ![(1 - m) * (1 - t), (1 - m) * t, m]
+  val := ![0, 1 / 2, 1]
+  w_nonneg := fun i => by
+    have h1m : 0 ≤ 1 - m := sub_nonneg.mpr hm1
+    have h1t : 0 ≤ 1 - t := sub_nonneg.mpr ht1
+    fin_cases i <;> dsimp
+    · exact mul_nonneg h1m h1t
+    · exact mul_nonneg h1m ht0
+    · exact hm0
+  sum_w := by
+    simp [Fin.sum_univ_three]
+    ring
+  val_mem := fun i => by
+    fin_cases i <;> dsimp <;> constructor <;> norm_num
+
+lemma supermeanThreePointLaw_mean (m t : ℝ)
+    (hm0 : 0 ≤ m) (hm1 : m ≤ 1) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    (supermeanThreePointLaw m t hm0 hm1 ht0 ht1).mean = m + (1 - m) * t / 2 := by
+  simp [FiniteProbLaw.mean, supermeanThreePointLaw, Fin.sum_univ_three]
+  ring
+
+/-- **Why Strict-Supermean Probes Alone Cannot Constrain Mean-Adaptive Schedules.**
+
+For **every** `m ∈ (1 / 2, 1)` (even `1 - m` arbitrarily close to `1 / 2`) and **every** `t ∈ (0, 1]`,
+`supermeanThreePointLaw m t` has mean strictly exceeding `m`, and pure two-copy independent sampling
+(`w₀(μ) = 1` on `μ > m`) satisfies the one-coordinate entropy inequality on `supermeanThreePointLaw m t`
+unconditionally with strict factor `γ = 2 m > 1` — completely independent of whatever protocol mixture
+is chosen on the prescribed boundary slice `P.mean = m`. -/
+theorem supermean_probe_evaded_by_adaptive_indep {m t : ℝ}
+    (hm_half : 1 / 2 < m) (hm1 : m < 1) (ht0 : 0 < t) (ht1 : t ≤ 1) :
+    let P := supermeanThreePointLaw m t (by linarith) (le_of_lt hm1) (le_of_lt ht0) ht1
+    m < P.mean ∧ 1 < 2 * m ∧ (2 * m) * P.expectedEntropy ≤ P.indepTupleEntropy 2 := by
+  intro P
+  have hm0 : 0 ≤ m := by linarith
+  have hmean : P.mean = m + (1 - m) * t / 2 :=
+    supermeanThreePointLaw_mean m t hm0 (le_of_lt hm1) (le_of_lt ht0) ht1
+  have hgt_mean : m < P.mean := by
+    rw [hmean]
+    have hpos : 0 < (1 - m) * t / 2 := by
+      have : 0 < 1 - m := sub_pos.mpr hm1
+      positivity
+    linarith
+  have hent : P.expectedEntropy = (1 - m) * t * Real.log 2 := by
+    unfold FiniteProbLaw.expectedEntropy
+    rw [Fin.sum_univ_three]
+    dsimp [P, supermeanThreePointLaw]
+    rw [binEntropy_zero, binEntropy_half, binEntropy_one]
+    ring
+  have hind : P.indepTupleEntropy 2 =
+      (2 * m) * ((1 - m) * t * Real.log 2) +
+        ((1 - m) * t) ^ 2 * binEntropy ((1 : ℝ) / 2 * (1 / 2)) := by
+    rw [FiniteProbLaw.indepTupleEntropy_two, Fin.sum_univ_three]
+    simp only [Fin.sum_univ_three]
+    dsimp [P, supermeanThreePointLaw]
+    have hz : (0 : ℝ) * 0 = 0 := by norm_num
+    have h0h : (0 : ℝ) * (1 / 2) = 0 := by norm_num
+    have hh0 : (1 : ℝ) / 2 * 0 = 0 := by norm_num
+    have h01 : (0 : ℝ) * 1 = 0 := by norm_num
+    have h10 : (1 : ℝ) * 0 = 0 := by norm_num
+    have hh1 : (1 : ℝ) / 2 * 1 = 1 / 2 := by norm_num
+    have h1h : (1 : ℝ) * (1 / 2) = 1 / 2 := by norm_num
+    have h11 : (1 : ℝ) * 1 = 1 := by norm_num
+    rw [hz, h0h, hh0, h01, h10, hh1, h1h, h11, binEntropy_zero, binEntropy_half, binEntropy_one]
+    ring
+  have hquad_nn : 0 ≤ ((1 - m) * t) ^ 2 * binEntropy ((1 : ℝ) / 2 * (1 / 2)) :=
+    mul_nonneg (sq_nonneg _) (binEntropy_nonneg (by norm_num) (by norm_num))
+  exact ⟨hgt_mean, by linarith, by rw [hent, hind]; linarith⟩
 
 end TruthMines.UnionClosedProtocolCeiling

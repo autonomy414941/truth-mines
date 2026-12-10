@@ -452,7 +452,7 @@ lemma hasDerivAt_ceilingProfile {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
     have dp : HasDerivAt (fun t : ℝ => t ^ 2) (2 * x) x := by
       have h := hasDerivAt_pow 2 x
       simpa using h
-    exact HasDerivAt.comp (f := fun t : ℝ => t ^ 2) x (hasDerivAt_binEntropy hx2_0 hx2_1) dp
+    exact HasDerivAt.comp (h := fun t : ℝ => t ^ 2) x (hasDerivAt_binEntropy hx2_0 hx2_1) dp
   have dtot : HasDerivAt ceilingProfile
       ((1 * binEntropy x + x * (Real.log (1 - x) - Real.log x)) -
         (1 / 2 : ℝ) * ((Real.log (1 - x ^ 2) - Real.log (x ^ 2)) * (2 * x))) x :=
