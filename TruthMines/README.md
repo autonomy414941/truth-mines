@@ -20,7 +20,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (82)
+## All packages (83)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -35,6 +35,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [BoundedLatticeComplementGraphs](BoundedLatticeComplementGraphs/README.md) | Complement graphs of bounded lattices | |
 | [BucklingPlateRatio](BucklingPlateRatio/README.md) | Universal upper bounds on buckling and clamped-plate eigenvalue ratios in the plane ($\Lambda_2/\Lambda_1 < 991/500$, $\Gamma_2/\Gamma_1 < 2501/500$) and in all dimensions | |
 | [CaccettaHaggkvistGirth](CaccettaHaggkvistGirth/README.md) | Harmonic feedback arc bound $\beta(D) \le \frac{2063}{2500}\gamma(D) = 0.8252\gamma(D)$ and minimum out-degree / out-fork nonedge bounds for $3$-free digraphs | |
+| [CernyCubicResetBound](CernyCubicResetBound/README.md) | Unconditional all-$n$ reset bound $\operatorname{rt}(A) \le \frac{41}{250}n^3 + 42n^2$, asymptotic bound $(7/48 - 10^{-13})n^3$, and source-defect / fiber-multiplicity corank-gap bounds for synchronizing automata | |
 | [CholletBipartiteCorrelations](CholletBipartiteCorrelations/README.md) | Strong self-conjugate permanent inequality, quantitative logarithmic edge gap, and equality classification for bipartite PSD supports | |
 | [ChowdhuryArcMatrixRankSeparation](ChowdhuryArcMatrixRankSeparation/README.md) | Fixed-field separation over the field of order nine, classification for odd fields, and the converse to Fan’s rank interval | |
 | [CirculantEvenCycles](CirculantEvenCycles/README.md) | Circulant even cycle decompositions | |
