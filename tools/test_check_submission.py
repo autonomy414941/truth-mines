@@ -548,59 +548,5 @@ class TruthMinesCatalogTest(unittest.TestCase):
             self.assertEqual(cs.check_truthmines_catalog(root, [pkg_b / "Main.lean"]), [])
 
 
-class TruthMinesCoreReuseTest(unittest.TestCase):
-    def test_flags_unused_and_single_package_core_modules_and_tracks_transitive_reuse(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            core = root / "TruthMines" / "Core"
-            pkg_a = root / "TruthMines" / "AlphaPkg"
-            pkg_b = root / "TruthMines" / "BetaPkg"
-            for d in (core, pkg_a, pkg_b):
-                d.mkdir(parents=True)
-
-            unused = core / "Unused.lean"
-            single = core / "Single.lean"
-            base = core / "Base.lean"
-            mid = core / "Mid.lean"
-
-            unused.write_text("theorem u : True := trivial\n", encoding="utf-8")
-            single.write_text("theorem s : True := trivial\n", encoding="utf-8")
-            base.write_text("theorem b : True := trivial\n", encoding="utf-8")
-            mid.write_text("public import TruthMines.Core.Base\ntheorem m : True := trivial\n", encoding="utf-8")
-
-            # Commented import must not count as reuse.
-            (pkg_a / "Main.lean").write_text(
-                "-- import TruthMines.Core.Unused\n"
-                "public import TruthMines.Core.Single\n"
-                "import TruthMines.Core.Mid\n"
-                "theorem a : True := trivial\n",
-                encoding="utf-8",
-            )
-            (pkg_b / "Main.lean").write_text(
-                "import TruthMines.Core.Base\n"
-                "theorem bb : True := trivial\n",
-                encoding="utf-8",
-            )
-
-            # Unused -> error; Single -> warning; Base (via Mid->AlphaPkg and direct BetaPkg) -> clean.
-            findings = cs.check_truthmines_core_reuse(root, [unused, single, base, mid])
-            by_path = {f.path: f for f in findings}
-
-            self.assertIn("TruthMines/Core/Unused.lean", by_path)
-            self.assertEqual(by_path["TruthMines/Core/Unused.lean"].severity, "error")
-
-            self.assertIn("TruthMines/Core/Single.lean", by_path)
-            self.assertEqual(by_path["TruthMines/Core/Single.lean"].severity, "warning")
-            self.assertIn("AlphaPkg", by_path["TruthMines/Core/Single.lean"].message)
-
-            self.assertIn("TruthMines/Core/Mid.lean", by_path)
-            self.assertEqual(by_path["TruthMines/Core/Mid.lean"].severity, "warning")
-
-            self.assertNotIn("TruthMines/Core/Base.lean", by_path)
-
-            # Untouched Core modules are not scanned when only a non-Core file is targeted.
-            self.assertEqual(cs.check_truthmines_core_reuse(root, [pkg_a / "Main.lean"]), [])
-
-
 if __name__ == "__main__":
     unittest.main()

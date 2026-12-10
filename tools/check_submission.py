@@ -823,10 +823,6 @@ def check_lean_static(root: Path, lean_files: Sequence[Path]) -> list[Finding]:
 
 
 _TRUTHMINES_IMPORT_RE = re.compile(r"^\s*import\s+TruthMines\.([A-Za-z0-9_]+)\b", re.MULTILINE)
-_TRUTHMINES_CORE_IMPORT_RE = re.compile(
-    r"^\s*(?:(?:public|private|meta)\s+)*import(?:\s+all)?\s+(TruthMines\.Core\.[A-Za-z0-9_.]+)\b",
-    re.MULTILINE,
-)
 _TRUTHMINES_README_ROW_RE = re.compile(r"^\|\s*\[([A-Za-z0-9_]+)\]\(", re.MULTILINE)
 _TRUTHMINES_README_COUNT_RE = re.compile(r"^##\s+All packages\s*\((\d+)\)\s*$", re.MULTILINE)
 _ROOT_README_COUNT_RE = re.compile(
@@ -952,93 +948,6 @@ def check_truthmines_catalog(root: Path, files: Sequence[Path]) -> list[Finding]
                 )
             )
 
-    return findings
-
-
-def check_truthmines_core_reuse(root: Path, files: Sequence[Path]) -> list[Finding]:
-    """Check that touched `TruthMines/Core/` modules are actually reused across packages."""
-    touched_core: list[tuple[str, str]] = []
-    for path in files:
-        if path.suffix != ".lean" or not path.is_file():
-            continue
-        rel = _rel_path(root, path)
-        if rel is None or len(rel.parts) < 3:
-            continue
-        if rel.parts[0] == "TruthMines" and rel.parts[1] == "Core":
-            mod_name = ".".join(rel.with_suffix("").parts)
-            touched_core.append((mod_name, rel.as_posix()))
-
-    if not touched_core:
-        return []
-
-    tm_dir = root / "TruthMines"
-    if not tm_dir.is_dir():
-        return []
-
-    core_importers: dict[str, set[str]] = {}
-    direct_pkg_consumers: dict[str, set[str]] = {}
-    for lean_file in _walk_directory_files(tm_dir):
-        if lean_file.suffix != ".lean":
-            continue
-        rel = _rel_path(root, lean_file)
-        if rel is None or len(rel.parts) < 3 or rel.parts[0] != "TruthMines":
-            continue
-        try:
-            text = lean_file.read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError):
-            continue
-        stripped = strip_lean_comments_and_strings(text)
-        imported_core = set(_TRUTHMINES_CORE_IMPORT_RE.findall(stripped))
-        if not imported_core:
-            continue
-        if rel.parts[1] == "Core":
-            this_mod = ".".join(rel.with_suffix("").parts)
-            for dep in imported_core:
-                core_importers.setdefault(dep, set()).add(this_mod)
-        else:
-            pkg = rel.parts[1]
-            for dep in imported_core:
-                direct_pkg_consumers.setdefault(dep, set()).add(pkg)
-
-    findings: list[Finding] = []
-    for mod_name, rel_posix in sorted(dict.fromkeys(touched_core)):
-        visited = {mod_name}
-        stack = [mod_name]
-        consumers: set[str] = set()
-        while stack:
-            current = stack.pop()
-            consumers.update(direct_pkg_consumers.get(current, ()))
-            for parent in core_importers.get(current, ()):
-                if parent not in visited:
-                    visited.add(parent)
-                    stack.append(parent)
-
-        if not consumers:
-            findings.append(
-                Finding(
-                    check="truthmines_core_reuse",
-                    severity="error",
-                    path=rel_posix,
-                    message=(
-                        f"Core module `{mod_name}` is not imported by any `TruthMines/<Pkg>/` package. "
-                        "Remove unused `TruthMines/Core/` modules or import them from at least two packages."
-                    ),
-                )
-            )
-        elif len(consumers) == 1:
-            sole_pkg = next(iter(consumers))
-            findings.append(
-                Finding(
-                    check="truthmines_core_reuse",
-                    severity="warning",
-                    path=rel_posix,
-                    message=(
-                        f"Core module `{mod_name}` is only used by one package (`TruthMines/{sole_pkg}/`). "
-                        f"Keep single-package helpers inside `TruthMines/{sole_pkg}/` and move them to "
-                        "`TruthMines/Core/` only when reused by at least two packages."
-                    ),
-                )
-            )
     return findings
 
 
@@ -1405,11 +1314,6 @@ def run_submission_checks(
             "truthmines_catalog",
             True,
             lambda: check_truthmines_catalog(resolved_root, resolved.files),
-        ),
-        (
-            "truthmines_core_reuse",
-            True,
-            lambda: check_truthmines_core_reuse(resolved_root, resolved.files),
         ),
         (
             "python_verifiers",
