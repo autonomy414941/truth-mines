@@ -1,0 +1,16 @@
+import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimaryMetaCert
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimarySymmRRLRRL
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimarySymmRRLRRR
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimarySymmRRRLLL
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimarySymmRRRLLR
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem vigesimalPrimary_symmNode_RRRL_ok :
+    ∀ blk ∈ vigesimalPrimarySymmNodeBlocks_RRRL, FastSymmBlockOK 4728 vigesimalPrimarySepByA blk :=
+  (fastSymmOK_append (fastSymmOK_append (checkFastSymmBlockBatch_sound vigesimalPrimary_symm_RRLRRL_ok) (checkFastSymmBlockBatch_sound vigesimalPrimary_symm_RRLRRR_ok)) (fastSymmOK_append (checkFastSymmBlockBatch_sound vigesimalPrimary_symm_RRRLLL_ok) (checkFastSymmBlockBatch_sound vigesimalPrimary_symm_RRRLLR_ok)))
+
+end TruthMines.ShannonCapacitySevenCycle

@@ -1,0 +1,15 @@
+import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossMetaCert
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossSymmLLRRLR
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossSymmLLRRRL
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossSymmLLRRRR
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem vigesimalCross_symmNode_LRLL_ok :
+    ∀ blk ∈ vigesimalCrossSymmNodeBlocks_LRLL, FastSymmBlockOK 5636 vigesimalCrossSepByA blk :=
+  (fastSymmOK_append (checkFastSymmBlockBatch_sound vigesimalCross_symm_LLRRLR_ok) (fastSymmOK_append (checkFastSymmBlockBatch_sound vigesimalCross_symm_LLRRRL_ok) (checkFastSymmBlockBatch_sound vigesimalCross_symm_LLRRRR_ok)))
+
+end TruthMines.ShannonCapacitySevenCycle

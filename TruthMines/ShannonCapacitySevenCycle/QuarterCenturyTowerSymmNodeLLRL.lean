@@ -1,0 +1,14 @@
+import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
+import TruthMines.ShannonCapacitySevenCycle.QuarterCenturyTowerMetaCert
+import TruthMines.ShannonCapacitySevenCycle.QuarterCenturyTowerSymmLLLRR
+import TruthMines.ShannonCapacitySevenCycle.QuarterCenturyTowerSymmLLRLL
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem quarterCenturyTower_symmNode_LLRL_ok :
+    ∀ blk ∈ quarterCenturyTowerSymmNodeBlocks_LLRL, FastSymmBlockOK 3571 quarterCenturyTowerSepByA blk :=
+  (fastSymmOK_append (checkFastSymmBlockBatch_sound quarterCenturyTower_symm_LLLRR_ok) (checkFastSymmBlockBatch_sound quarterCenturyTower_symm_LLRLL_ok))
+
+end TruthMines.ShannonCapacitySevenCycle

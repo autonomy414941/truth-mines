@@ -1,0 +1,25 @@
+import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
+import TruthMines.ShannonCapacitySevenCycle.DecicPrimaryMetaCert
+import TruthMines.ShannonCapacitySevenCycle.QuinticPowerValid
+import TruthMines.ShannonCapacitySevenCycle.DecicPrimarySymmLLL
+import TruthMines.ShannonCapacitySevenCycle.DecicPrimarySymmLLR
+import TruthMines.ShannonCapacitySevenCycle.DecicPrimarySymmLRL
+import TruthMines.ShannonCapacitySevenCycle.DecicPrimarySymmLRR
+import TruthMines.ShannonCapacitySevenCycle.DecicPrimarySymmRLL
+import TruthMines.ShannonCapacitySevenCycle.DecicPrimarySymmRLR
+import TruthMines.ShannonCapacitySevenCycle.DecicPrimarySymmRRL
+import TruthMines.ShannonCapacitySevenCycle.DecicPrimaryTileLL
+import TruthMines.ShannonCapacitySevenCycle.DecicPrimaryTileLR
+import TruthMines.ShannonCapacitySevenCycle.DecicPrimaryTileRL
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem decicPrimary_valid : ValidShape 10 1295 decicPrimarySizes decicPrimarySepByA :=
+  validShape_of_fastShardedProduct (by decide) quinticPower_valid quinticPower_valid
+    decicPrimary_sz_cov_ok decicPrimary_sz_batch_ok decicPrimary_rpacked_ok
+    decicPrimary_symm_cov_ok (fastSymmOK_append (fastSymmOK_append (checkFastSymmBlockBatch_sound decicPrimary_symm_LLL_ok) (fastSymmOK_append (checkFastSymmBlockBatch_sound decicPrimary_symm_LLR_ok) (checkFastSymmBlockBatch_sound decicPrimary_symm_LRL_ok))) (fastSymmOK_append (fastSymmOK_append (checkFastSymmBlockBatch_sound decicPrimary_symm_LRR_ok) (checkFastSymmBlockBatch_sound decicPrimary_symm_RLL_ok)) (fastSymmOK_append (checkFastSymmBlockBatch_sound decicPrimary_symm_RLR_ok) (checkFastSymmBlockBatch_sound decicPrimary_symm_RRL_ok))))
+    decicPrimary_cov_ok (fun hCtx => (tileRectOK_append (tileRectOK_of_batch hCtx rfl decicPrimary_tiles_LL_ok) (tileRectOK_append (tileRectOK_of_batch hCtx rfl decicPrimary_tiles_LR_ok) (tileRectOK_of_batch hCtx rfl decicPrimary_tiles_RL_ok))))
+
+end TruthMines.ShannonCapacitySevenCycle

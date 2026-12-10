@@ -1,0 +1,28 @@
+import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossMetaCert
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossTileRLRRRLLR
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossTileRLRRRLRL
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossTileRLRRRLRR
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossTileRLRRRRLL
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossTileRLRRRRLR
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossTileRLRRRRRL
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossTileRLRRRRRR
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossTileRRLLLLLL
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossTileRRLLLLLR
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossTileRRLLLLRL
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossTileRRLLLLRR
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossTileRRLLLRLL
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossTileRRLLLRLR
+import TruthMines.ShannonCapacitySevenCycle.VigesimalCrossTileRRLLLRRL
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem vigesimalCross_tileNode_RRLR_ok
+    (hCtx : ProductTileCtx 1295 1309 5636 decicSecondarySepRPacked decicSecondarySepByA vigesimalCrossRowsPacked) :
+    ∀ rect ∈ vigesimalCrossRectNode_RRLR,
+      TileRectOK decicPrimarySepByA decicSecondarySepByA vigesimalCrossRowsPacked vigesimalCrossSepByA 5636 rect :=
+  (tileRectOK_append (tileRectOK_append (tileRectOK_append (tileRectOK_of_batch hCtx rfl vigesimalCross_tiles_RLRRRLLR_ok) (tileRectOK_append (tileRectOK_of_batch hCtx rfl vigesimalCross_tiles_RLRRRLRL_ok) (tileRectOK_of_batch hCtx rfl vigesimalCross_tiles_RLRRRLRR_ok))) (tileRectOK_append (tileRectOK_append (tileRectOK_of_batch hCtx rfl vigesimalCross_tiles_RLRRRRLL_ok) (tileRectOK_of_batch hCtx rfl vigesimalCross_tiles_RLRRRRLR_ok)) (tileRectOK_append (tileRectOK_of_batch hCtx rfl vigesimalCross_tiles_RLRRRRRL_ok) (tileRectOK_of_batch hCtx rfl vigesimalCross_tiles_RLRRRRRR_ok)))) (tileRectOK_append (tileRectOK_append (tileRectOK_of_batch hCtx rfl vigesimalCross_tiles_RRLLLLLL_ok) (tileRectOK_append (tileRectOK_of_batch hCtx rfl vigesimalCross_tiles_RRLLLLLR_ok) (tileRectOK_of_batch hCtx rfl vigesimalCross_tiles_RRLLLLRL_ok))) (tileRectOK_append (tileRectOK_append (tileRectOK_of_batch hCtx rfl vigesimalCross_tiles_RRLLLLRR_ok) (tileRectOK_of_batch hCtx rfl vigesimalCross_tiles_RRLLLRLL_ok)) (tileRectOK_append (tileRectOK_of_batch hCtx rfl vigesimalCross_tiles_RRLLLRLR_ok) (tileRectOK_of_batch hCtx rfl vigesimalCross_tiles_RRLLLRRL_ok)))))
+
+end TruthMines.ShannonCapacitySevenCycle

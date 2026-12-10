@@ -1,0 +1,26 @@
+import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveCrossSplitMetaCert
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveCrossSplitTileRLLRRLLR
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveCrossSplitTileRLLRRLRL
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveCrossSplitTileRLLRRLRR
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveCrossSplitTileRLLRRRLL
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveCrossSplitTileRLLRRRLR
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveCrossSplitTileRLLRRRRL
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveCrossSplitTileRLLRRRRR
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveCrossSplitTileRLRLLLLL
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveCrossSplitTileRLRLLLLR
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveCrossSplitTileRLRLLLRL
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveCrossSplitTileRLRLLLRR
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveCrossSplitTileRLRLLRLL
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem fortyFiveCrossSplit_tileNode_RRLL_ok
+    (hCtx : ProductTileCtx 1968 4892 64 pentadecicTowerSepRPacked pentadecicTowerSepByA fortyFiveCrossSplitRowsPacked) :
+    ∀ rect ∈ fortyFiveCrossSplitRectNode_RRLL,
+      TileRectOK trigesimalCrossSepByA pentadecicTowerSepByA fortyFiveCrossSplitRowsPacked fortyFiveCrossSplitSepByA 64 rect :=
+  (tileRectOK_append (tileRectOK_append (tileRectOK_append (tileRectOK_of_batch hCtx rfl fortyFiveCrossSplit_tiles_RLLRRLLR_ok) (tileRectOK_append (tileRectOK_of_batch hCtx rfl fortyFiveCrossSplit_tiles_RLLRRLRL_ok) (tileRectOK_of_batch hCtx rfl fortyFiveCrossSplit_tiles_RLLRRLRR_ok))) (tileRectOK_append (tileRectOK_of_batch hCtx rfl fortyFiveCrossSplit_tiles_RLLRRRLL_ok) (tileRectOK_append (tileRectOK_of_batch hCtx rfl fortyFiveCrossSplit_tiles_RLLRRRLR_ok) (tileRectOK_of_batch hCtx rfl fortyFiveCrossSplit_tiles_RLLRRRRL_ok)))) (tileRectOK_append (tileRectOK_append (tileRectOK_of_batch hCtx rfl fortyFiveCrossSplit_tiles_RLLRRRRR_ok) (tileRectOK_append (tileRectOK_of_batch hCtx rfl fortyFiveCrossSplit_tiles_RLRLLLLL_ok) (tileRectOK_of_batch hCtx rfl fortyFiveCrossSplit_tiles_RLRLLLLR_ok))) (tileRectOK_append (tileRectOK_of_batch hCtx rfl fortyFiveCrossSplit_tiles_RLRLLLRL_ok) (tileRectOK_append (tileRectOK_of_batch hCtx rfl fortyFiveCrossSplit_tiles_RLRLLLRR_ok) (tileRectOK_of_batch hCtx rfl fortyFiveCrossSplit_tiles_RLRLLRLL_ok)))))
+
+end TruthMines.ShannonCapacitySevenCycle

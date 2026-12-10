@@ -1,0 +1,14 @@
+import TruthMines.ShannonCapacitySevenCycle.GrammarSoundness
+import TruthMines.ShannonCapacitySevenCycle.SixHundredSixtyChainCert
+import TruthMines.ShannonCapacitySevenCycle.FiveHundredEightyChainValid
+import TruthMines.ShannonCapacitySevenCycle.OctogesimalMixedValid
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem sixHundredSixtyChain_valid : ValidShape 660 7 sixHundredSixtyChainSizes sixHundredSixtyChainSepByA :=
+  validShape_of_singleBatchProduct (by decide) octogesimalMixed_valid fiveHundredEightyChain_valid
+    sixHundredSixtyChain_meta_ok sixHundredSixtyChain_cov_ok sixHundredSixtyChain_tiles_ok
+
+end TruthMines.ShannonCapacitySevenCycle

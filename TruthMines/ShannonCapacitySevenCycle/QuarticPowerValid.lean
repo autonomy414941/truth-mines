@@ -1,0 +1,22 @@
+import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
+import TruthMines.ShannonCapacitySevenCycle.QuarticPowerMetaCert
+import TruthMines.ShannonCapacitySevenCycle.TriplePowerValid
+import TruthMines.ShannonCapacitySevenCycle.UnitLetterValid
+import TruthMines.ShannonCapacitySevenCycle.QuarticPowerSymmRoot
+import TruthMines.ShannonCapacitySevenCycle.QuarticPowerTileLLL
+import TruthMines.ShannonCapacitySevenCycle.QuarticPowerTileLLR
+import TruthMines.ShannonCapacitySevenCycle.QuarticPowerTileLRL
+import TruthMines.ShannonCapacitySevenCycle.QuarticPowerTileLRR
+import TruthMines.ShannonCapacitySevenCycle.QuarticPowerTileRLL
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem quarticPower_valid : ValidShape 4 257 quarticPowerSizes quarticPowerSepByA :=
+  validShape_of_fastShardedProduct (by decide) triplePower_valid unitLetter_valid
+    quarticPower_sz_cov_ok quarticPower_sz_batch_ok quarticPower_rpacked_ok
+    quarticPower_symm_cov_ok (checkFastSymmBlockBatch_sound quarticPower_symm_Root_ok)
+    quarticPower_cov_ok (fun hCtx => (tileRectOK_append (tileRectOK_append (tileRectOK_of_batch hCtx rfl quarticPower_tiles_LLL_ok) (tileRectOK_of_batch hCtx rfl quarticPower_tiles_LLR_ok)) (tileRectOK_append (tileRectOK_of_batch hCtx rfl quarticPower_tiles_LRL_ok) (tileRectOK_append (tileRectOK_of_batch hCtx rfl quarticPower_tiles_LRR_ok) (tileRectOK_of_batch hCtx rfl quarticPower_tiles_RLL_ok)))))
+
+end TruthMines.ShannonCapacitySevenCycle

@@ -1,0 +1,26 @@
+import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimaryMetaCert
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimaryTileRLLRLRLR
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimaryTileRLLRLRRL
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimaryTileRLLRLRRR
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimaryTileRLLRRLLL
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimaryTileRLLRRLLR
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimaryTileRLLRRLRL
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimaryTileRLLRRLRR
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimaryTileRLLRRRLL
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimaryTileRLLRRRLR
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimaryTileRLLRRRRL
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimaryTileRLLRRRRR
+import TruthMines.ShannonCapacitySevenCycle.VigesimalPrimaryTileRLRLLLLL
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem vigesimalPrimary_tileNode_RRLL_ok
+    (hCtx : ProductTileCtx 4892 107 4728 quinticPowerSepRPacked quinticPowerSepByA vigesimalPrimaryRowsPacked) :
+    ∀ rect ∈ vigesimalPrimaryRectNode_RRLL,
+      TileRectOK pentadecicTowerSepByA quinticPowerSepByA vigesimalPrimaryRowsPacked vigesimalPrimarySepByA 4728 rect :=
+  (tileRectOK_append (tileRectOK_append (tileRectOK_append (tileRectOK_of_batch hCtx rfl vigesimalPrimary_tiles_RLLRLRLR_ok) (tileRectOK_append (tileRectOK_of_batch hCtx rfl vigesimalPrimary_tiles_RLLRLRRL_ok) (tileRectOK_of_batch hCtx rfl vigesimalPrimary_tiles_RLLRLRRR_ok))) (tileRectOK_append (tileRectOK_of_batch hCtx rfl vigesimalPrimary_tiles_RLLRRLLL_ok) (tileRectOK_append (tileRectOK_of_batch hCtx rfl vigesimalPrimary_tiles_RLLRRLLR_ok) (tileRectOK_of_batch hCtx rfl vigesimalPrimary_tiles_RLLRRLRL_ok)))) (tileRectOK_append (tileRectOK_append (tileRectOK_of_batch hCtx rfl vigesimalPrimary_tiles_RLLRRLRR_ok) (tileRectOK_append (tileRectOK_of_batch hCtx rfl vigesimalPrimary_tiles_RLLRRRLL_ok) (tileRectOK_of_batch hCtx rfl vigesimalPrimary_tiles_RLLRRRLR_ok))) (tileRectOK_append (tileRectOK_of_batch hCtx rfl vigesimalPrimary_tiles_RLLRRRRL_ok) (tileRectOK_append (tileRectOK_of_batch hCtx rfl vigesimalPrimary_tiles_RLLRRRRR_ok) (tileRectOK_of_batch hCtx rfl vigesimalPrimary_tiles_RLRLLLLL_ok)))))
+
+end TruthMines.ShannonCapacitySevenCycle

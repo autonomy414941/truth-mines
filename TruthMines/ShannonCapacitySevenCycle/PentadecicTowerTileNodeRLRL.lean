@@ -1,0 +1,20 @@
+import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
+import TruthMines.ShannonCapacitySevenCycle.PentadecicTowerMetaCert
+import TruthMines.ShannonCapacitySevenCycle.PentadecicTowerTileLRRRLLL
+import TruthMines.ShannonCapacitySevenCycle.PentadecicTowerTileLRRRLLR
+import TruthMines.ShannonCapacitySevenCycle.PentadecicTowerTileLRRRLRL
+import TruthMines.ShannonCapacitySevenCycle.PentadecicTowerTileLRRRLRR
+import TruthMines.ShannonCapacitySevenCycle.PentadecicTowerTileLRRRRLL
+import TruthMines.ShannonCapacitySevenCycle.PentadecicTowerTileLRRRRLR
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem pentadecicTower_tileNode_RLRL_ok
+    (hCtx : ProductTileCtx 1295 107 4892 quinticPowerSepRPacked quinticPowerSepByA pentadecicTowerRowsPacked) :
+    ∀ rect ∈ pentadecicTowerRectNode_RLRL,
+      TileRectOK decicPrimarySepByA quinticPowerSepByA pentadecicTowerRowsPacked pentadecicTowerSepByA 4892 rect :=
+  (tileRectOK_append (tileRectOK_append (tileRectOK_of_batch hCtx rfl pentadecicTower_tiles_LRRRLLL_ok) (tileRectOK_append (tileRectOK_of_batch hCtx rfl pentadecicTower_tiles_LRRRLLR_ok) (tileRectOK_of_batch hCtx rfl pentadecicTower_tiles_LRRRLRL_ok))) (tileRectOK_append (tileRectOK_of_batch hCtx rfl pentadecicTower_tiles_LRRRLRR_ok) (tileRectOK_append (tileRectOK_of_batch hCtx rfl pentadecicTower_tiles_LRRRRLL_ok) (tileRectOK_of_batch hCtx rfl pentadecicTower_tiles_LRRRRLR_ok))))
+
+end TruthMines.ShannonCapacitySevenCycle

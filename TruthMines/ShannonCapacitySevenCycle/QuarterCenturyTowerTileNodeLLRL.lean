@@ -1,0 +1,19 @@
+import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
+import TruthMines.ShannonCapacitySevenCycle.QuarterCenturyTowerMetaCert
+import TruthMines.ShannonCapacitySevenCycle.QuarterCenturyTowerTileLLLRLLR
+import TruthMines.ShannonCapacitySevenCycle.QuarterCenturyTowerTileLLLRLRL
+import TruthMines.ShannonCapacitySevenCycle.QuarterCenturyTowerTileLLLRLRR
+import TruthMines.ShannonCapacitySevenCycle.QuarterCenturyTowerTileLLLRRLL
+import TruthMines.ShannonCapacitySevenCycle.QuarterCenturyTowerTileLLLRRLR
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem quarterCenturyTower_tileNode_LLRL_ok
+    (hCtx : ProductTileCtx 4728 107 3571 quinticPowerSepRPacked quinticPowerSepByA quarterCenturyTowerRowsPacked) :
+    ∀ rect ∈ quarterCenturyTowerRectNode_LLRL,
+      TileRectOK vigesimalPrimarySepByA quinticPowerSepByA quarterCenturyTowerRowsPacked quarterCenturyTowerSepByA 3571 rect :=
+  (tileRectOK_append (tileRectOK_append (tileRectOK_of_batch hCtx rfl quarterCenturyTower_tiles_LLLRLLR_ok) (tileRectOK_of_batch hCtx rfl quarterCenturyTower_tiles_LLLRLRL_ok)) (tileRectOK_append (tileRectOK_of_batch hCtx rfl quarterCenturyTower_tiles_LLLRLRR_ok) (tileRectOK_append (tileRectOK_of_batch hCtx rfl quarterCenturyTower_tiles_LLLRRLL_ok) (tileRectOK_of_batch hCtx rfl quarterCenturyTower_tiles_LLLRRLR_ok))))
+
+end TruthMines.ShannonCapacitySevenCycle

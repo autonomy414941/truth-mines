@@ -1,0 +1,26 @@
+import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryMetaCert
+import TruthMines.ShannonCapacitySevenCycle.QuinticPowerValid
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondarySymmLLL
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondarySymmLLR
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondarySymmLRL
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondarySymmLRR
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondarySymmRLL
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondarySymmRLR
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondarySymmRRL
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryTileLL
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryTileLR
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryTileRL
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryTileRR
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem decicSecondary_valid : ValidShape 10 1309 decicSecondarySizes decicSecondarySepByA :=
+  validShape_of_fastShardedProduct (by decide) quinticPower_valid quinticPower_valid
+    decicSecondary_sz_cov_ok decicSecondary_sz_batch_ok decicSecondary_rpacked_ok
+    decicSecondary_symm_cov_ok (fastSymmOK_append (fastSymmOK_append (checkFastSymmBlockBatch_sound decicSecondary_symm_LLL_ok) (fastSymmOK_append (checkFastSymmBlockBatch_sound decicSecondary_symm_LLR_ok) (checkFastSymmBlockBatch_sound decicSecondary_symm_LRL_ok))) (fastSymmOK_append (fastSymmOK_append (checkFastSymmBlockBatch_sound decicSecondary_symm_LRR_ok) (checkFastSymmBlockBatch_sound decicSecondary_symm_RLL_ok)) (fastSymmOK_append (checkFastSymmBlockBatch_sound decicSecondary_symm_RLR_ok) (checkFastSymmBlockBatch_sound decicSecondary_symm_RRL_ok))))
+    decicSecondary_cov_ok (fun hCtx => (tileRectOK_append (tileRectOK_append (tileRectOK_of_batch hCtx rfl decicSecondary_tiles_LL_ok) (tileRectOK_of_batch hCtx rfl decicSecondary_tiles_LR_ok)) (tileRectOK_append (tileRectOK_of_batch hCtx rfl decicSecondary_tiles_RL_ok) (tileRectOK_of_batch hCtx rfl decicSecondary_tiles_RR_ok))))
+
+end TruthMines.ShannonCapacitySevenCycle

@@ -1,0 +1,16 @@
+import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
+import TruthMines.ShannonCapacitySevenCycle.PentadecicTowerMetaCert
+import TruthMines.ShannonCapacitySevenCycle.PentadecicTowerSymmLLRLLLR
+import TruthMines.ShannonCapacitySevenCycle.PentadecicTowerSymmLLRLLRL
+import TruthMines.ShannonCapacitySevenCycle.PentadecicTowerSymmLLRLLRR
+import TruthMines.ShannonCapacitySevenCycle.PentadecicTowerSymmLLRLRLL
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem pentadecicTower_symmNode_LRLL_ok :
+    ∀ blk ∈ pentadecicTowerSymmNodeBlocks_LRLL, FastSymmBlockOK 4892 pentadecicTowerSepByA blk :=
+  (fastSymmOK_append (fastSymmOK_append (checkFastSymmBlockBatch_sound pentadecicTower_symm_LLRLLLR_ok) (checkFastSymmBlockBatch_sound pentadecicTower_symm_LLRLLRL_ok)) (fastSymmOK_append (checkFastSymmBlockBatch_sound pentadecicTower_symm_LLRLLRR_ok) (checkFastSymmBlockBatch_sound pentadecicTower_symm_LLRLRLL_ok)))
+
+end TruthMines.ShannonCapacitySevenCycle

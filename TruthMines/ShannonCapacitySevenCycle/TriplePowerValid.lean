@@ -1,0 +1,21 @@
+import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
+import TruthMines.ShannonCapacitySevenCycle.TriplePowerMetaCert
+import TruthMines.ShannonCapacitySevenCycle.PairPowerValid
+import TruthMines.ShannonCapacitySevenCycle.UnitLetterValid
+import TruthMines.ShannonCapacitySevenCycle.TriplePowerSymmRoot
+import TruthMines.ShannonCapacitySevenCycle.TriplePowerTileLL
+import TruthMines.ShannonCapacitySevenCycle.TriplePowerTileLR
+import TruthMines.ShannonCapacitySevenCycle.TriplePowerTileRL
+import TruthMines.ShannonCapacitySevenCycle.TriplePowerTileRR
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem triplePower_valid : ValidShape 3 479 triplePowerSizes triplePowerSepByA :=
+  validShape_of_fastShardedProduct (by decide) pairPower_valid unitLetter_valid
+    triplePower_sz_cov_ok triplePower_sz_batch_ok triplePower_rpacked_ok
+    triplePower_symm_cov_ok (checkFastSymmBlockBatch_sound triplePower_symm_Root_ok)
+    triplePower_cov_ok (fun hCtx => (tileRectOK_append (tileRectOK_append (tileRectOK_of_batch hCtx rfl triplePower_tiles_LL_ok) (tileRectOK_of_batch hCtx rfl triplePower_tiles_LR_ok)) (tileRectOK_append (tileRectOK_of_batch hCtx rfl triplePower_tiles_RL_ok) (tileRectOK_of_batch hCtx rfl triplePower_tiles_RR_ok))))
+
+end TruthMines.ShannonCapacitySevenCycle
