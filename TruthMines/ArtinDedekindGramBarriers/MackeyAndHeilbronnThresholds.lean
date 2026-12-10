@@ -24,19 +24,24 @@ Section 12 of the 41-statements detective note (`ExtendedRiemannHypothesis.lean`
    `finrank V^{H₁} + finrank V^{H₂} ≤ finrank V^{H₁ ⊓ H₂} + finrank V^{H₁ ⊔ H₂}`
    with exact deficit `finrank (V^{H₁ ⊓ H₂} ⧸ (V^{H₁} + V^{H₂}))`, and zero multiplicity on the
    trivial representation.
-3. **Heilbronn virtual character bounds, ERH critical-line pole confinement, and Stark's simple-zero
-   theorem** (`heilbronn_norm_le_zetaOrder`, `aramata_brauer_quotient_order_nonneg`,
-   `heilbronn_sq_sum_le_zetaOrder_sq`, `heilbronn_all_zero_of_zetaOrder_eq_zero`,
-   `stark_simple_zero_holomorphy`): for any orthonormal system of irreducible characters of a
-   finite group `G` and any integer order vector `n : ι → ℤ` whose restriction to every cyclic
-   subgroup `<g>` decomposes into a non-negative integer combination of unitary 1D characters
-   (the Brauer/Hecke holomorphy input at `s₀ ≠ 1`),
-   - `‖Θ g‖ ≤ ∑ i, d i * n i` for every `g : G`,
-   - `∑ i, (n i)^2 ≤ (∑ i, d i * n i)^2` (Heilbronn's `L²` inequality),
-   - `∑ i, d i * n i = 0 → ∀ i, n i = 0` (confining all poles and zeros of Artin `L`-functions in
-     the critical strip to zeros of `ζ_L` on `Re s = 1/2` under ERH), and
-   - `∑ i, d i * n i = 1 → (∀ i, 0 ≤ n i) ∧ (∃! i₀, n i₀ = 1) ∧ (∀ i, n i = 1 → d i = 1)`
-     (Stark's simple-zero holomorphy theorem and 1-dimensional carrier rigidity).
+3. **Regular-character decomposition, Heilbronn virtual character bounds, and the Stark simple-zero
+   character-order inequality** (`regularChar_eq_sum_degree_mul_irrep`,
+   `ord_regularChar_eq_heilbronnZetaOrder`, `heilbronn_norm_le_zetaOrder`,
+   `aramata_brauer_quotient_order_nonneg`, `heilbronn_sq_sum_le_zetaOrder_sq`,
+   `heilbronn_all_zero_of_zetaOrder_eq_zero`, `stark_simple_zero_holomorphy`):
+   - Under Burnside degree-square completeness `∑ i, (d i)^2 = |G|`, the regular character
+     `regularChar G` decomposes identically as `∑ i, d i * χ i`, so any additive class-function
+     order functional `ord : (G → ℂ) →+ ℤ` maps `ord (regularChar G)` to
+     `heilbronnZetaOrder sys (fun i => ord (χ i)) = ∑ i, d i * ord (χ i)`.
+   - For any integer vector `n : ι → ℤ` satisfying `IsCyclicHeckeNonneg sys n`:
+     * `‖Θ g‖ ≤ ∑ i, d i * n i` for every `g : G`,
+     * `∑ i, (n i)^2 ≤ (∑ i, d i * n i)^2` (Heilbronn's `L²` character-order inequality),
+     * `∑ i, d i * n i = 0 → ∀ i, n i = 0`, and
+     * `∑ i, d i * n i = 1 → (∀ i, 0 ≤ n i) ∧ (∃ i₀, n i₀ = 1 ∧ d i₀ = 1 ∧ ∀ j ≠ i₀, n j = 0)`.
+   (Applied externally to `n_i = ord_{s = s₀} L(s, χ_i)` at `s₀ ≠ 1` using classical meromorphic
+   continuation, the regular-representation Artin factorization `ζ_L(s) = ∏_i L(s, χ_i)^{d_i}`, and
+   Brauer–Hecke holomorphy on cyclic subgroups, these algebraic theorems yield ERH critical-line
+   pole confinement and Stark's simple-zero holomorphy theorem.)
 -/
 
 set_option autoImplicit false
@@ -398,9 +403,129 @@ theorem heilbronn_sq_sum_le_zetaOrder_sq {G ι : Type*} [Group G] [Fintype G] [F
     nlinarith
   exact_mod_cast hineq_real
 
-/-- **ERH critical-line pole confinement**: at any point `s₀ ≠ 1` where `ord_{s = s₀} ζ_L(s) = 0`
-(under ERH, every point in `0 < Re s < 1` off `Re s = 1/2`), every irreducible Artin `L`-function
-has `n_i = 0` (neither zero nor pole). -/
+/-- Character `g ↦ if g = 1 then |G| else 0` of the regular representation `ℂ[G]`. -/
+def regularChar (G : Type*) [Group G] [Fintype G] [DecidableEq G] (g : G) : ℂ :=
+  if g = 1 then (Fintype.card G : ℂ) else 0
+
+/-- **Regular-representation character decomposition**: in any `OrthonormalCharacterSystem G ι`
+satisfying Burnside degree-square completeness `∑ i : ι, (sys.d i) ^ 2 = Fintype.card G`, the
+regular character `regularChar G` equals `∑ i : ι, (sys.d i : ℂ) * sys.χ i` pointwise on `G`. -/
+theorem regularChar_eq_sum_degree_mul_irrep {G ι : Type*} [Group G] [Fintype G] [DecidableEq G]
+    [Fintype ι] [DecidableEq ι] (sys : OrthonormalCharacterSystem G ι)
+    (hburnside : (∑ i : ι, (sys.d i) ^ 2) = Fintype.card G) (g : G) :
+    regularChar G g = ∑ i : ι, (sys.d i : ℂ) * sys.χ i g := by
+  let Δ : G → ℂ := fun x => regularChar G x - ∑ i : ι, (sys.d i : ℂ) * sys.χ i x
+  suffices hzero : Δ g = 0 by
+    exact sub_eq_zero.mp hzero
+  have hsum_reg_sq :
+      (∑ x : G, regularChar G x * starRingEnd ℂ (regularChar G x)) =
+        ((Fintype.card G : ℂ) ^ 2) := by
+    rw [Finset.sum_eq_single (1 : G)]
+    · simp [regularChar, sq]
+    · intro x _ hx; simp [regularChar, hx]
+    · intro habs; exact (habs (Finset.mem_univ 1)).elim
+  have hsum_cross₁ :
+      (∑ x : G, regularChar G x * starRingEnd ℂ (∑ i : ι, (sys.d i : ℂ) * sys.χ i x)) =
+        ((Fintype.card G : ℂ) ^ 2) := by
+    rw [Finset.sum_eq_single (1 : G)]
+    · simp only [regularChar, ↓reduceIte, map_sum, map_mul, map_natCast, sys.hχ_one]
+      have hd : (∑ i : ι, (sys.d i : ℂ) * (sys.d i : ℂ)) = (Fintype.card G : ℂ) := by
+        rw [← hburnside]; push_cast
+        refine Finset.sum_congr rfl fun i _ => by ring
+      rw [hd, sq]
+    · intro x _ hx; simp [regularChar, hx]
+    · intro habs; exact (habs (Finset.mem_univ 1)).elim
+  have hsum_cross₂ :
+      (∑ x : G, (∑ i : ι, (sys.d i : ℂ) * sys.χ i x) * starRingEnd ℂ (regularChar G x)) =
+        ((Fintype.card G : ℂ) ^ 2) := by
+    rw [Finset.sum_eq_single (1 : G)]
+    · simp only [regularChar, ↓reduceIte, map_natCast, sys.hχ_one]
+      have hd : (∑ i : ι, (sys.d i : ℂ) * (sys.d i : ℂ)) = (Fintype.card G : ℂ) := by
+        rw [← hburnside]; push_cast
+        refine Finset.sum_congr rfl fun i _ => by ring
+      rw [hd, sq]
+    · intro x _ hx; simp [regularChar, hx]
+    · intro habs; exact (habs (Finset.mem_univ 1)).elim
+  have hsum_irrep_sq :
+      (∑ x : G, (∑ i : ι, (sys.d i : ℂ) * sys.χ i x) *
+          starRingEnd ℂ (∑ j : ι, (sys.d j : ℂ) * sys.χ j x)) =
+        ((Fintype.card G : ℂ) ^ 2) := by
+    simp_rw [map_sum, Finset.sum_mul, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    have hswap :
+        (∑ i : ι, ∑ x : G, ∑ j : ι,
+            ((sys.d i : ℂ) * sys.χ i x) * starRingEnd ℂ ((sys.d j : ℂ) * sys.χ j x)) =
+          ∑ i : ι, ∑ j : ι, ((sys.d i : ℂ) * (sys.d j : ℂ)) *
+            (∑ x : G, sys.χ i x * starRingEnd ℂ (sys.χ j x)) := by
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun x _ => ?_
+      rw [map_mul, map_natCast]
+      ring
+    rw [hswap]
+    simp_rw [sys.hortho]
+    have hdiag :
+        (∑ i : ι, ∑ j : ι, ((sys.d i : ℂ) * (sys.d j : ℂ)) *
+            (if i = j then (Fintype.card G : ℂ) else 0)) =
+          (Fintype.card G : ℂ) * (∑ i : ι, ((sys.d i : ℂ) ^ 2)) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      simp [sq, mul_comm]
+    rw [hdiag]
+    have hd : (∑ i : ι, ((sys.d i : ℂ) ^ 2)) = (Fintype.card G : ℂ) := by
+      exact_mod_cast hburnside
+    rw [hd, sq]
+  have hΔ_zero_c : (∑ x : G, Δ x * starRingEnd ℂ (Δ x)) = 0 := by
+    have hexp :
+        (∑ x : G, Δ x * starRingEnd ℂ (Δ x)) =
+          (∑ x : G, regularChar G x * starRingEnd ℂ (regularChar G x)) -
+          (∑ x : G, regularChar G x * starRingEnd ℂ (∑ i : ι, (sys.d i : ℂ) * sys.χ i x)) -
+          (∑ x : G, (∑ i : ι, (sys.d i : ℂ) * sys.χ i x) * starRingEnd ℂ (regularChar G x)) +
+          (∑ x : G, (∑ i : ι, (sys.d i : ℂ) * sys.χ i x) *
+            starRingEnd ℂ (∑ j : ι, (sys.d j : ℂ) * sys.χ j x)) := by
+      simp only [Δ, map_sub]
+      rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun x _ => by ring
+    rw [hexp, hsum_reg_sq, hsum_cross₁, hsum_cross₂, hsum_irrep_sq]
+    ring
+  have hΔ_norm : (∑ x : G, ‖Δ x‖ ^ 2) = 0 := by
+    have hre := congrArg Complex.re hΔ_zero_c
+    rw [Complex.zero_re, Complex.re_sum] at hre
+    rw [← hre]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+  have hle : ‖Δ g‖ ^ 2 ≤ ∑ x : G, ‖Δ x‖ ^ 2 :=
+    Finset.single_le_sum (fun x _ => sq_nonneg ‖Δ x‖) (Finset.mem_univ g)
+  have hsq0 : ‖Δ g‖ ^ 2 = 0 := le_antisymm (hle.trans (le_of_eq hΔ_norm)) (sq_nonneg _)
+  exact norm_eq_zero.mp (sq_eq_zero_iff.mp hsq0)
+
+/-- **Additive order-functional bridge (`ord(reg_G) = heilbronnZetaOrder`)**: for any additive
+functional `ord : (G → ℂ) →+ ℤ` on class functions (modeling `χ ↦ ord_{s = s₀} L(s, χ)` under
+Artin direct-sum additivity), Burnside degree-square completeness identifies `ord (regularChar G)`
+(modeling `ord_{s = s₀} ζ_L(s)` via `ζ_L(s) = L(s, reg_{L/K})`) with
+`heilbronnZetaOrder sys (fun i => ord (sys.χ i))`. -/
+theorem ord_regularChar_eq_heilbronnZetaOrder {G ι : Type*} [Group G] [Fintype G] [DecidableEq G]
+    [Fintype ι] [DecidableEq ι] (sys : OrthonormalCharacterSystem G ι)
+    (hburnside : (∑ i : ι, (sys.d i) ^ 2) = Fintype.card G)
+    (ord : (G → ℂ) →+ ℤ) :
+    ord (regularChar G) = heilbronnZetaOrder sys (fun i => ord (sys.χ i)) := by
+  have hfun : regularChar G = ∑ i : ι, sys.d i • sys.χ i := by
+    funext g
+    rw [regularChar_eq_sum_degree_mul_irrep sys hburnside g, Finset.sum_apply]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    simp [nsmul_eq_mul]
+  rw [hfun, map_sum]
+  unfold heilbronnZetaOrder
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [map_nsmul, nsmul_eq_mul]
+
+/-- **Zero-weighted-sum vanishing for cyclic-Hecke-nonnegative integer vectors**: if `n : ι → ℤ`
+satisfies `IsCyclicHeckeNonneg sys n` and `heilbronnZetaOrder sys n = 0`, then `n i = 0` for every
+`i ∈ ι`. (Applied externally to `n_i = ord_{s = s₀} L(s, χ_i)` at `s₀ ≠ 1` via Brauer–Hecke cyclic
+holomorphy and `ζ_L = ∏_i L(s, χ_i)^{d_i}`, this confines poles and zeros of Artin `L`-functions to
+zeros of `ζ_L`.) -/
 theorem heilbronn_all_zero_of_zetaOrder_eq_zero {G ι : Type*} [Group G] [Fintype G] [Fintype ι]
     [DecidableEq ι] (sys : OrthonormalCharacterSystem G ι) (n : ι → ℤ)
     (hcyc : IsCyclicHeckeNonneg sys n) (hzero : heilbronnZetaOrder sys n = 0) :
@@ -414,11 +539,13 @@ theorem heilbronn_all_zero_of_zetaOrder_eq_zero {G ι : Type*} [Group G] [Fintyp
   have heq0 : (n i) ^ 2 = 0 := le_antisymm hi0 (sq_nonneg (n i))
   exact sq_eq_zero_iff.mp heq0
 
-/-- **Stark's simple-zero holomorphy and 1D-carrier theorem** (Stark 1974): if `ζ_L` has a simple
-zero at `s₀ ≠ 1` (`heilbronnZetaOrder = 1`), then no irreducible Artin `L`-function has a pole at
-`s₀` (`∀ i, 0 ≤ n i`), a unique irreducible character `i₀` vanishes at `s₀` (`n i₀ = 1`), and that
-unique carrier is 1-dimensional (`d i₀ = 1`), so all higher-dimensional Artin `L`-functions are
-analytic and non-vanishing at `s₀`. -/
+/-- **Stark's simple-zero character-order inequality and 1D-carrier rigidity** (the algebraic core
+of Stark 1974): for any integer vector `n : ι → ℤ` satisfying `IsCyclicHeckeNonneg sys n` with
+weighted sum `heilbronnZetaOrder sys n = 1`, every entry satisfies `0 ≤ n i`, and there exists a
+unique carrier `i₀ ∈ ι` with `n i₀ = 1`, which moreover satisfies `sys.d i₀ = 1` (while `n j = 0`
+for all `j ≠ i₀`). (Applied externally to `n_i = ord_{s = s₀} L(s, χ_i)` at a simple zero `s₀ ≠ 1`
+of `ζ_L` via Brauer–Hecke cyclic holomorphy, this yields holomorphy of all Artin `L`-functions at
+`s₀` and non-vanishing of all higher-dimensional ones.) -/
 theorem stark_simple_zero_holomorphy {G ι : Type*} [Group G] [Fintype G] [Fintype ι]
     [DecidableEq ι] (sys : OrthonormalCharacterSystem G ι) (n : ι → ℤ)
     (hcyc : IsCyclicHeckeNonneg sys n) (hone : heilbronnZetaOrder sys n = 1) :

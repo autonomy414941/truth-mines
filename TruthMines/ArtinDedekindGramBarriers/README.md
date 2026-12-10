@@ -1,6 +1,6 @@
 # Artin/Dedekind Holomorphy Reductions and Galois Gram Determinant Barriers
 
-This package investigates the `L`-function wing (`ExtendedRiemannHypothesis.lean`, `ArtinHolomorphy.lean`, `DedekindConjecture.lean`) of Levent Alpöge's 7 December 2026 statement archive and Section 12 of the 41-statements detective note. It provides both **non-weakening unconditional reductions** on the exact Lean definitions of those files and **machine-checked threshold and obstruction theorems** for the Galois-projected Stepanov / Gram determinant sign mechanism conjectured in Section 12.
+This package investigates the `L`-function wing (`ExtendedRiemannHypothesis.lean`, `ArtinHolomorphy.lean`, `DedekindConjecture.lean`) of Levent Alpöge's 7 December 2026 statement archive and Section 12 of the 41-statements detective note. It provides **non-weakening unconditional reductions** on the exact Lean definitions of those files together with **machine-checked character-cone classifications, threshold theorems, and product-formula Galois-orbit obstructions** for `ℚ`-norm Gram-determinant sign mechanisms.
 
 ## Main machine-checked results
 
@@ -12,26 +12,33 @@ All theorems compile under pure-kernel Lean 4 (`v4.35.0`, `-DwarningAsError=true
    - `artinConjecture_iff_canonicalHolomorphy`: proves that Alpöge's universally quantified `ArtinConjecture` is unconditionally equivalent to entire continuation of the single canonical Euler product built from `canonicalEulerFactor ρ v`.
    - `isEulerFactor_trivial_one` and `isEulerFactor_prod`: proves `P(z) = 1 - z` for the trivial representation and direct-sum multiplicativity `P₁(z) P₂(z)` at all primes (ramified included).
 
-2. **Mackey compositum multiplicity and Heilbronn–Stark critical-line / simple-zero reductions (`MackeyAndHeilbronnThresholds.lean`)**:
+2. **Mackey compositum multiplicity, regular-character decomposition, and Heilbronn–Stark character-order inequalities (`MackeyAndHeilbronnThresholds.lean`)**:
    - `compositum_invariants_finrank_add_eq`, `compositum_invariants_finrank_le`, and `compositum_invariants_finrank_eq_iff`: proves `V^{H₁ ⊔ H₂} = V^{H₁} ⊓ V^{H₂}`, `V^{H₁} ⊔ V^{H₂} ≤ V^{H₁ ⊓ H₂}`, and the exact dimension identity
      `finrank V^{H₁ ⊓ H₂} + finrank V^{H₁ ⊔ H₂} = finrank V^{H₁} + finrank V^{H₂} + finrank (V^{H₁ ⊓ H₂} / (V^{H₁} + V^{H₂}))`
      underlying `DedekindConjecture.Compositum`, with zero multiplicity on trivial representations (`dedekindQuotient_tower`, `trivial_representation_compositum_and_quotient_cancel`).
-   - `heilbronn_norm_le_zetaOrder`, `aramata_brauer_quotient_order_nonneg`, `heilbronn_sq_sum_le_zetaOrder_sq`: proves `‖Θ(g)‖ ≤ ord ζ_L`, Aramata–Brauer Dedekind-quotient order non-negativity, and Heilbronn's `L²` inequality `∑_i n_i^2 ≤ (ord ζ_L)^2` for any finite group `G`.
-   - `heilbronn_all_zero_of_zetaOrder_eq_zero` and `stark_simple_zero_holomorphy`: proves that `ord ζ_L = 0` forces `n_i = 0` for all `i` (confining all poles and zeros of Artin `L`-functions in `0 < Re s < 1` to zeros of `ζ_L` on `Re s = 1/2` under ERH), and that a simple zero `ord ζ_L = 1` excludes all poles (`n_i ≥ 0`) and forces the zero to lie in a unique 1-dimensional character (`d i₀ = 1`).
+   - `regularChar_eq_sum_degree_mul_irrep` and `ord_regularChar_eq_heilbronnZetaOrder`: under Burnside degree-square completeness `∑_i d_i^2 = |G|`, proves `regularChar G g = ∑_i d_i χ_i(g)` for every `g ∈ G`, so any additive class-function order functional `ord : (G → ℂ) →+ ℤ` maps `ord (regularChar G)` to `heilbronnZetaOrder sys (fun i => ord (sys.χ i)) = ∑_i d_i ord (χ_i)`.
+   - `heilbronn_norm_le_zetaOrder`, `aramata_brauer_quotient_order_nonneg`, `heilbronn_sq_sum_le_zetaOrder_sq`, `heilbronn_all_zero_of_zetaOrder_eq_zero`, and `stark_simple_zero_holomorphy`: for any integer vector `n : ι → ℤ` satisfying `IsCyclicHeckeNonneg sys n`, proves `‖Θ(g)‖ ≤ ∑_i d_i n_i`, `∑_i n_i^2 ≤ (∑_i d_i n_i)^2`, identical vanishing `n_i = 0` when `∑_i d_i n_i = 0`, and `n_i ≥ 0` with a unique 1-dimensional carrier `d i₀ = 1` when `∑_i d_i n_i = 1`.
+   - *External analytic application*: instantiating `n_i = ord_{s = s₀} L(s, χ_i)` at `s₀ ≠ 1` via classical meromorphic continuation, Artin factorization `ζ_L(s) = ∏_i L(s, χ_i)^{d_i}`, and Brauer–Hecke holomorphy of cyclic subgroup `L`-functions recovers ERH critical-line pole confinement and Stark's (1974) simple-zero holomorphy theorem.
 
-3. **Local Frobenius-rank permutation-cone collapse, product-formula Galois averaging, and sharp `A₅` threshold ladder (`GaloisGramAndIcosahedralBarriers.lean`)**:
-   - `frobenius_codim_in_nonneg_permutation_cone` and `quadratic_exact_artin_ramp_match`: proves that local Frobenius non-fixed codimension `∑_j (1 - 1_{e_j ∣ h})` decomposes identically into a non-negative rational combination of cyclic permutation Dedekind ramps (matching `1 - (-1)^h` at `e = 2`), while `prime_order_ge_five_cyclicPermRamp_barrier` and `icosahedral_five_cycle_weight_not_in_cyclicPermRamp_span` prove that for every prime `p ≥ 5` no real linear combination of cyclic permutation or Frobenius-rank ramps can represent any weight with `w(1) ≠ w(2)` (such as `3 - χ_{3a}(g₅^h)` on `A₅`).
-   - `product_formula_cone_factors_through_galois_invariant_weights` and `galois_invariant_cone_nonneg_on_orbit_balanced_poles`: proves that applying the number-field product formula over `ℚ` to isotypic Gram determinants averages equally across `Gal(ℚ(χ_i)/ℚ)`-orbits and cannot detect poles in orbit-balanced configurations.
-   - `a5CharacterSystem` and the 4-stage threshold ladder on `alternatingGroup (Fin 5)`: instantiates a verified `OrthonormalCharacterSystem` on `A₅` (order `60`) and proves:
-     * Stage 1 sharpness (`a5_cyclic_hecke_threshold_one_sharp`): cyclic Hecke non-negativity fails at `ord ζ_L = 2` (`Θ_cyc = χ₅ - χ_{3a}`).
-     * Stage 2 (`a5_monomial_hecke_eliminates_poles_le_two`, `a5_monomial_hecke_threshold_two_sharp`): full subgroup monomial Hecke non-negativity excludes poles up to `ord ζ_L = 2` and fails sharply at `ord ζ_L = 3` (`Θ_mon = 1 + χ_{3a} + χ_{3b} - χ₄`).
-     * Stage 3a (`a5_permutation_cone_blind_to_rational_pole`): every subgroup `H ≤ A₅` satisfies `dim V₅^H ≥ dim V_{3a}^H = dim V_{3b}^H`, so `Θ_perm = -χ_{3a} - χ_{3b} + 2χ₅` (`ord ζ_L = 4`) is invisible to all subgroup permutation characters despite `n_{3a} + n_{3b} = -2 < 0`.
-     * Stage 3b (`a5_monomial_and_rational_orbit_eliminates_poles_le_three`, `a5_galois_dipole_barrier_at_zetaOrder_four`): adding Carbon's `ℚ`-rational Galois-orbit product-formula cone pushes pole exclusion sharply to `ord ζ_L ≤ 3`, and hits an exact barrier at `ord ζ_L = 4` on the conjugate dipole `Θ_blind = -χ_{3a} + χ_{3b} + χ₄` (`n(χ_{3a}) = -1 < 0`).
+3. **Local Frobenius-rank collapse, Galois-covariant `ℚ`-norm orbit factorization, and `A₅` threshold analysis (`GaloisGramAndIcosahedralBarriers.lean`, `IcosahedralMonomialConeClassification.lean`)**:
+   - `frobenius_codim_in_nonneg_permutation_cone`, `quadratic_exact_artin_ramp_match`, `prime_order_ge_five_cyclicPermRamp_barrier`, and `icosahedral_five_cycle_weight_not_in_cyclicPermRamp_span`: proves local Frobenius non-fixed codimension decomposes into non-negative cyclic permutation Dedekind ramps (matching `1 - (-1)^h` at `e = 2`), whereas for every prime `p ≥ 5` no real linear combination of cyclic permutation ramps on `C_p` can represent any prime-power weight with `w(1) ≠ w(2)` (such as `3 - χ_{3a}(g₅^h)` on `A₅`).
+   - `centralIdempotentCoeff_galois_map`, `qNormLogProduct_eq_galoisOrbitOrderSum`, `qNormLogProduct_le_galoisOrbitOrderSum_add_err`, `product_formula_cone_factors_through_galois_invariant_weights`, and `galois_invariant_cone_nonneg_on_orbit_balanced_poles`: proves Galois covariance `σ(e_i) = e_{σ • i}` of central-idempotent projections and proves that for any Galois-covariant positive archimedean Gram family `H i τ = B (τ • i)` whose single-embedding logarithmic valuation has order main term `log B(j) = α n_j` (or `≤ α n_j + err_j`), the logarithmic `ℚ`-norm `log (∏_{τ ∈ Γ} H i τ)` factors through `galoisOrbitOrderSum n i = ∑_{τ ∈ Γ} n(τ • i)`. Thus every non-negative linear combination of arithmetic functionals factoring through these `Gal(ℚ(χ_i)/ℚ)`-orbit sums collapses to a Galois-invariant non-negative weight and is blind to orbit-balanced poles.
+   - **Complete `A₅ = alternatingGroup (Fin 5)` subgroup and monomial-cone classification (`IcosahedralMonomialConeClassification.lean`)**:
+     * `a5_subgroup_conj_eq_canon` and `a5_cyclicSubgroup_conj_eq_canon`: classifies every subgroup `H : Subgroup (alternatingGroup (Fin 5))` up to conjugacy in `A₅` into the 9 canonical subgroups `C₁, C₂, C₃, V₄, C₅, S₃, D₁₀, A₄, A₅` (and every cyclic subgroup into `C₁, C₂, C₃, C₅`).
+     * `a5_frobenius_reciprocity`, `a5_inducedMultiplicity_eq_monomialRow`, and `a5_monomialRow_realized`: proves that as `H` ranges over **all** `Subgroup (alternatingGroup (Fin 5))` and `φ` ranges over **all** `H →* ℂˣ`, the induced-character multiplicity vectors `a5InducedMultiplicity H φ` are **precisely** the 17 rows of `a5MonomialMult` (with both nontrivial linear characters of `A₄` yielding row `15`), while `(H, 1)` and `(Subgroup.zpowers g, φ)` yield precisely `a5PermutationIndices` and `a5CyclicMonomialIndices`.
+     * `a5MonomialMult_eq_booker_sum`, `isA5MonomialNonneg_iff_bookerGenerators`, and `isA5MonomialNonneg_iff_forall_subgroup_linearChar`: proves that every row of `a5MonomialMult` is an explicit non-negative integer combination of Booker's 7 generators (rows `16, 15, 14, 13, 8, 9, 11`; Booker 2006, Prop. 2.3, p. 390), establishing the 3-way equivalence between quantification over all `(H ≤ A₅, φ : H →* ℂˣ)`, `IsA5MonomialNonneg`, and Booker's 7 generators.
+     * `a5_all_subgroups_monomial_eliminates_poles_le_two`, `a5_all_subgroups_monomial_and_orbit_eliminates_poles_le_three`, and `a5_all_subgroups_galois_dipole_barrier_at_zetaOrder_four`: upgrades the sharp `A₅` threshold ladder (`ord ζ_L ≤ 1` cyclic, `ord ζ_L ≤ 2` full monomial, `ord ζ_L ≤ 3` full monomial + `ℚ`-rational Galois-orbit sums, and the `ord ζ_L = 4` conjugate dipole `![0, -1, 1, 1, 0]` carrying `n(χ_{3a}) = -1 < 0`) directly to universal quantification over all `H : Subgroup (alternatingGroup (Fin 5))` and `φ : H →* ℂˣ`.
+
+## References
+
+- E. Artin, *Über eine neue Art von L-Reihen*, Abh. Math. Sem. Univ. Hamburg **3** (1924), 89–108.
+- H. Heilbronn, *On real zeros of Dedekind ζ-functions*, Canad. J. Math. **25** (1973), 870–873.
+- H. M. Stark, *Some effective cases of the Brauer–Siegel theorem*, Invent. Math. **23** (1974), 135–152.
+- A. R. Booker, *Artin's conjecture, Turing's method, and the Riemann hypothesis*, Exp. Math. **15** (2006), no. 4, 385–407 (Proposition 2.3, p. 390).
 
 ## Verification
 
 ```bash
-lake build TruthMines.ArtinDedekindGramBarriers.Questions
-python3 tools/verify_lean.py --standalone TruthMines/ArtinDedekindGramBarriers/*.lean
-python3 tools/check_submission.py TruthMines/ArtinDedekindGramBarriers
+python3 tools/verify_lean.py --compiled TruthMines/ArtinDedekindGramBarriers/*.lean
+python3 tools/check_submission.py --diff 53e1cb866d
 ```

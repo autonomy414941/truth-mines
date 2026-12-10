@@ -2,17 +2,23 @@ import TruthMines.Frontier
 import TruthMines.ArtinDedekindGramBarriers.ArtinEulerFactorWellDefined
 import TruthMines.ArtinDedekindGramBarriers.MackeyAndHeilbronnThresholds
 import TruthMines.ArtinDedekindGramBarriers.GaloisGramAndIcosahedralBarriers
+import TruthMines.ArtinDedekindGramBarriers.IcosahedralMonomialConeClassification
 
 /-!
 # Named Questions and Frontier for Artin/Dedekind Holomorphy and Galois Gram Determinant Barriers
 
 Registers:
-- the settled unconditional reductions and well-definedness theorems for local Artin Euler factors,
-  Mackey compositum multiplicities, and Heilbronn–Stark critical-line / simple-zero pole exclusion,
-- the settled prime-order Frobenius-rank barrier, product-formula Galois-orbit collapse, and the
-  sharp 4-stage Dedekind-zeta multiplicity threshold ladder on `A₅ = alternatingGroup (Fin 5)`
-  (culminating in the `ord ζ_L = 4` conjugate pole–zero dipole barrier `Θ_blind = -χ_{3a} + χ_{3b} + χ₄`
-  against Detective Note §12's Galois-projected Gram determinant hypothesis), and
+- the settled unconditional existence, uniqueness, and canonical-product equivalence for local Artin
+  Euler factors (`ArtinLocalEulerFactorWellDefinedAndCanonical`),
+- the settled Mackey compositum invariant-dimension inequality (`MackeyCompositumInvariantMultiplicity`)
+  and the Heilbronn–Stark character-order bounds together with the regular-character additive
+  order-functional bridge (`HeilbronnStarkCriticalLineAndSimpleZeroReduction`),
+- the settled full subgroup and linear-character classification of the `A₅ = alternatingGroup (Fin 5)`
+  monomial cone (Booker's 7-generator equivalence and exact 17-row induced-character classification
+  over all `H : Subgroup (alternatingGroup (Fin 5))` and `φ : H →* ℂˣ`), the logarithmic `ℚ`-norm
+  product-formula Galois-orbit factorization for Galois-covariant isotypic Gram determinants, and
+  the resulting `ord ζ_L = 4` conjugate pole–zero dipole obstruction
+  `Θ_blind = -χ_{3a} + χ_{3b} + χ₄` (`IcosahedralGaloisGramThresholdAndDipoleBarrier`), and
 - the open global `L`-function conjectures (`ArtinConjecture`, `ExtendedRiemannHypothesisStatement`,
   `DedekindQuotient`, and `DedekindCompositum`) from Alpöge's 7 December 2026 statement archive.
 -/
@@ -77,54 +83,95 @@ theorem mackeyCompositumInvariantMultiplicity_proved : MackeyCompositumInvariant
   fun _ _ _ _ _ _ _ _ ρ H₁ H₂ =>
     ⟨compositum_invariants_finrank_le ρ H₁ H₂, compositum_invariants_finrank_eq_iff ρ H₁ H₂⟩
 
-/-- **Heilbronn `L²` order bound, ERH critical-line pole confinement, and Stark simple-zero
-holomorphy**: for every finite group `G`, cyclic-Hecke-nonnegative Heilbronn order vector `n`
-satisfies `∑_i n_i^2 ≤ (ord ζ_L)^2`, vanishes identically when `ord ζ_L = 0`, and at a simple zero
-`ord ζ_L = 1` excludes all poles (`n_i ≥ 0`) while confining the zero to a unique 1-dimensional
-character. -/
-@[open_question, search_keys "Heilbronn virtual character" "Stark simple zero Artin holomorphy" "heilbronn_sq_sum_le_zetaOrder_sq"]
+/-- **Regular-character order bridge, Heilbronn `L²` inequality, and Stark simple-zero
+character-order rigidity**: for any finite group `G` and `sys : OrthonormalCharacterSystem G ι`,
+Burnside completeness `∑_i d_i^2 = |G|` identifies `ord (regularChar G)` with
+`heilbronnZetaOrder sys (fun i => ord (sys.χ i))` for every additive class-function order functional
+`ord : (G → ℂ) →+ ℤ`, and every integer vector `n : ι → ℤ` satisfying `IsCyclicHeckeNonneg sys n`
+obeys `∑_i n_i^2 ≤ (heilbronnZetaOrder sys n)^2`, vanishes identically when
+`heilbronnZetaOrder sys n = 0`, and satisfies `∀ i, 0 ≤ n i` with a unique 1-dimensional carrier
+when `heilbronnZetaOrder sys n = 1`. (External analytic applications to Artin `L`-functions at
+`s₀ ≠ 1` combine these character-order theorems with meromorphic continuation, Artin factorization
+of `ζ_L`, and Brauer–Hecke cyclic holomorphy.) -/
+@[open_question, search_keys "Heilbronn virtual character" "Stark simple zero character order" "heilbronn_sq_sum_le_zetaOrder_sq"]
 def HeilbronnStarkCriticalLineAndSimpleZeroReduction : Prop :=
-  ∀ (G ι : Type) [Group G] [Fintype G] [Fintype ι] [DecidableEq ι]
+  (∀ (G ι : Type) [Group G] [Fintype G] [DecidableEq G] [Fintype ι] [DecidableEq ι]
+    (sys : OrthonormalCharacterSystem G ι),
+    (∑ i : ι, (sys.d i) ^ 2) = Fintype.card G →
+    ∀ ord : (G → ℂ) →+ ℤ,
+      ord (regularChar G) = heilbronnZetaOrder sys (fun i => ord (sys.χ i))) ∧
+  (∀ (G ι : Type) [Group G] [Fintype G] [Fintype ι] [DecidableEq ι]
     (sys : OrthonormalCharacterSystem G ι) (n : ι → ℤ),
     IsCyclicHeckeNonneg sys n →
     (∑ i : ι, (n i) ^ 2 ≤ (heilbronnZetaOrder sys n) ^ 2) ∧
     (heilbronnZetaOrder sys n = 0 → ∀ i : ι, n i = 0) ∧
     (heilbronnZetaOrder sys n = 1 →
       (∀ i : ι, 0 ≤ n i) ∧
-      ∃ i₀ : ι, n i₀ = 1 ∧ sys.d i₀ = 1 ∧ ∀ j : ι, j ≠ i₀ → n j = 0)
+      ∃ i₀ : ι, n i₀ = 1 ∧ sys.d i₀ = 1 ∧ ∀ j : ι, j ≠ i₀ → n j = 0))
 
 theorem heilbronnStarkCriticalLineAndSimpleZeroReduction_proved :
     HeilbronnStarkCriticalLineAndSimpleZeroReduction :=
-  fun _ _ _ _ _ _ sys n hcyc =>
+  ⟨fun _ _ _ _ _ _ _ sys hburn ord => ord_regularChar_eq_heilbronnZetaOrder sys hburn ord,
+   fun _ _ _ _ _ _ sys n hcyc =>
     ⟨heilbronn_sq_sum_le_zetaOrder_sq sys n hcyc,
      heilbronn_all_zero_of_zetaOrder_eq_zero sys n hcyc,
-     stark_simple_zero_holomorphy sys n hcyc⟩
+     stark_simple_zero_holomorphy sys n hcyc⟩⟩
 
-/-- **Sharp `A₅` threshold ladder and Galois-conjugate dipole obstruction for Detective Note §12's
-Galois-projected Gram determinant mechanism**: on `alternatingGroup (Fin 5)`, full subgroup monomial
-Hecke non-negativity plus `ℚ`-rational Galois-orbit product-formula non-negativity excludes all
-poles for `ord ζ_L ≤ 3`, while at `ord ζ_L = 4` the conjugate pole–zero dipole
-`Θ_blind = -χ_{3a} + χ_{3b} + χ₄` (`![0, -1, 1, 1, 0]`) satisfies all `17` monomial Hecke bounds,
-all subgroup permutation bounds, and all `ℚ`-rational Galois-orbit product-formula bounds yet has
-`n(χ_{3a}) = -1 < 0`. -/
-@[open_question, search_keys "Galois Gram determinant barrier" "Heilbronn virtual character icosahedral" "a5_galois_dipole_barrier_at_zetaOrder_four"]
+/-- **Complete `A₅` subgroup monomial-cone characterization, logarithmic `ℚ`-norm orbit-sum
+factorization, and the `ord ζ_L = 4` conjugate dipole barrier**:
+1. Across all subgroups `H : Subgroup (alternatingGroup (Fin 5))` and linear characters
+   `φ : H →* ℂˣ`, the induced-character multiplicity vectors `a5InducedMultiplicity H φ` coincide
+   exactly with the 17 rows of `a5MonomialMult`, and non-negativity across all `(H, φ)` is
+   equivalent both to `IsA5MonomialNonneg` and to Booker's 7 generators `{16, 15, 14, 13, 8, 9, 11}`.
+2. For any Galois-covariant positive archimedean Gram family `H i τ = B (τ • i)` with order main
+   term `log (B j) = α * n j`, the logarithmic `ℚ`-norm `log (∏_τ H i τ)` equals
+   `α * galoisOrbitOrderSum n i`, so every non-negative combination of such `ℚ`-norm product-formula
+   bounds collapses to a `Γ`-invariant weight.
+3. On `alternatingGroup (Fin 5)`, non-negativity across all `(H, φ)` excludes poles for
+   `heilbronnZetaOrder ≤ 2`, adding `ℚ`-rational Galois-orbit non-negativity excludes poles for
+   `heilbronnZetaOrder ≤ 3`, and at `heilbronnZetaOrder = 4` the conjugate dipole
+   `![0, -1, 1, 1, 0]` (`Θ_blind = -χ_{3a} + χ_{3b} + χ₄`) satisfies non-negativity for every
+   `H : Subgroup (alternatingGroup (Fin 5))` and `φ : H →* ℂˣ` and all `ℚ`-rational Galois-orbit
+   sums while carrying `n_blind 1 = -1 < 0`. -/
+@[open_question, search_keys "Galois Gram determinant barrier" "Booker A5 monomial cone" "a5_all_subgroups_galois_dipole_barrier_at_zetaOrder_four"]
 def IcosahedralGaloisGramThresholdAndDipoleBarrier : Prop :=
-  (∀ n : Fin 5 → ℤ, IsA5MonomialNonneg n →
+  (∀ n : Fin 5 → ℤ,
+    (IsA5MonomialNonneg n ↔
+      ∀ (H : Subgroup (alternatingGroup (Fin 5))) (φ : H →* ℂˣ),
+        0 ≤ (∑ i : Fin 5, a5InducedMultiplicity H φ i * (n i : ℂ)).re) ∧
+    (IsA5MonomialNonneg n ↔
+      ∀ j : Fin 7, 0 ≤ ∑ i : Fin 5, a5MonomialMult (a5BookerGenerators j) i * n i)) ∧
+  (∀ (Γ ι : Type) [Group Γ] [Fintype Γ] [MulAction Γ ι]
+    (H : ι → Γ → ℝ) (B : ι → ℝ), (∀ j : ι, 0 < B j) →
+    (∀ (i : ι) (τ : Γ), H i τ = B (τ • i)) →
+    ∀ (α : ℝ) (n : ι → ℤ), (∀ j : ι, Real.log (B j) = α * (n j : ℝ)) →
+    ∀ i : ι, Real.log (∏ τ : Γ, H i τ) = α * (galoisOrbitOrderSum (Γ := Γ) n i : ℝ)) ∧
+  (∀ n : Fin 5 → ℤ,
+    (∀ (H : Subgroup (alternatingGroup (Fin 5))) (φ : H →* ℂˣ),
+      0 ≤ (∑ i : Fin 5, a5InducedMultiplicity H φ i * (n i : ℂ)).re) →
     heilbronnZetaOrder a5CharacterSystem n ≤ 2 → ∀ i : Fin 5, 0 ≤ n i) ∧
-  (∀ n : Fin 5 → ℤ, IsA5MonomialNonneg n → IsA5RationalOrbitNonneg n →
+  (∀ n : Fin 5 → ℤ,
+    (∀ (H : Subgroup (alternatingGroup (Fin 5))) (φ : H →* ℂˣ),
+      0 ≤ (∑ i : Fin 5, a5InducedMultiplicity H φ i * (n i : ℂ)).re) →
+    IsA5RationalOrbitNonneg n →
     heilbronnZetaOrder a5CharacterSystem n ≤ 3 → ∀ i : Fin 5, 0 ≤ n i) ∧
   (∃ n_blind : Fin 5 → ℤ,
     heilbronnZetaOrder a5CharacterSystem n_blind = 4 ∧
-    IsA5MonomialNonneg n_blind ∧
-    IsA5PermutationNonneg n_blind ∧
+    (∀ (H : Subgroup (alternatingGroup (Fin 5))) (φ : H →* ℂˣ),
+      0 ≤ (∑ i : Fin 5, a5InducedMultiplicity H φ i * (n_blind i : ℂ)).re) ∧
     IsA5RationalOrbitNonneg n_blind ∧
     n_blind 1 = -1)
 
 theorem icosahedralGaloisGramThresholdAndDipoleBarrier_proved :
     IcosahedralGaloisGramThresholdAndDipoleBarrier :=
-  ⟨a5_monomial_hecke_eliminates_poles_le_two,
-   a5_monomial_and_rational_orbit_eliminates_poles_le_three,
-   ⟨![0, -1, 1, 1, 0], a5_galois_dipole_barrier_at_zetaOrder_four⟩⟩
+  ⟨fun n =>
+    ⟨isA5MonomialNonneg_iff_forall_subgroup_linearChar n,
+     isA5MonomialNonneg_iff_bookerGenerators n⟩,
+   fun _ _ _ _ _ H B hB hcov α n hlog i =>
+     qNormLogProduct_eq_galoisOrbitOrderSum H B hB hcov α n hlog i,
+   a5_all_subgroups_monomial_eliminates_poles_le_two,
+   a5_all_subgroups_monomial_and_orbit_eliminates_poles_le_three,
+   ⟨![0, -1, 1, 1, 0], a5_all_subgroups_galois_dipole_barrier_at_zetaOrder_four⟩⟩
 
 /-! ## Open global `L`-function conjectures from Alpöge's 7 December 2026 archive -/
 

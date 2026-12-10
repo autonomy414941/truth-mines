@@ -1,6 +1,7 @@
 import TruthMines.ArtinDedekindGramBarriers.MackeyAndHeilbronnThresholds
 import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Local Frobenius-Rank Cone, Product-Formula Galois Averaging, and Sharp `A₅` Threshold Barriers
@@ -165,12 +166,83 @@ end LocalFrobeniusRankAndPrimeOrderBarrier
 
 section ProductFormulaGaloisOrbitCollapse
 
+/-- Coefficient `e_i(g) = (d_i : E) * χ_i(g⁻¹)` (up to the global factor `|G|⁻¹`) of the central
+idempotent projecting a `G`-module onto its `χ_i`-isotypic block over a character ring `E`. -/
+def centralIdempotentCoeff {G ι E : Type*} [Group G] [Semiring E]
+    (χ : ι → G → E) (d : ι → ℕ) (i : ι) (g : G) : E :=
+  (d i : E) * χ i g⁻¹
+
+/-- **Galois covariance of isotypic central-idempotent projection**: if a Galois group `Γ` acts on
+`ι` compatibly with ring endomorphisms `σ : Γ → (E →+* E)` on the character values
+(`σ γ (χ i g) = χ (γ • i) g`) and preserves degrees (`d (γ • i) = d i`), then applying `σ γ`
+transforms the `i`-th central idempotent coefficient into the `(γ • i)`-th central idempotent
+coefficient. Consequently, applying `σ γ` to an algebraically constructed `i`-isotypic Gram
+determinant `H_i ∈ E` yields the `(γ • i)`-isotypic Gram determinant `H_{γ • i}`. -/
+theorem centralIdempotentCoeff_galois_map {G Γ ι E : Type*} [Group G] [Monoid Γ] [Semiring E]
+    [MulAction Γ ι] (σ : Γ → (E →+* E)) (χ : ι → G → E) (d : ι → ℕ)
+    (hχ : ∀ (γ : Γ) (i : ι) (g : G), σ γ (χ i g) = χ (γ • i) g)
+    (hd : ∀ (γ : Γ) (i : ι), d (γ • i) = d i)
+    (γ : Γ) (i : ι) (g : G) :
+    σ γ (centralIdempotentCoeff χ d i g) = centralIdempotentCoeff χ d (γ • i) g := by
+  unfold centralIdempotentCoeff
+  rw [map_mul, map_natCast, hχ γ i g⁻¹, hd γ i]
+
 /-- Given an action of a finite character-field Galois group `Γ` on the character index set `ι`,
-applying the number-field product formula (`∏_σ |σ(H_i)| ∏_q |H_i|_q = 1`) to an isotypic Gram
-determinant `H_i` sums equally over all `Γ`-conjugates `τ • i`. -/
+the `Γ`-orbit sum `∑_{τ ∈ Γ} n (τ • i)` of an integer order vector `n : ι → ℤ`. -/
 def galoisOrbitOrderSum {Γ ι : Type*} [Group Γ] [Fintype Γ] [MulAction Γ ι]
     (n : ι → ℤ) (i : ι) : ℤ :=
   ∑ τ : Γ, n (τ • i)
+
+/-- **Logarithmic `ℚ`-norm product-formula factorization into Galois-orbit order sums**:
+suppose `H : ι → Γ → ℝ` represents the positive archimedean conjugate magnitudes `|σ(H_i)| > 0` of
+Galois-covariant isotypic Gram determinants (`H i τ = B (τ • i)` for a single-embedding archimedean
+magnitude `B : ι → ℝ` with `0 < B j`).
+1. If `Real.log (B j) = α * (n j : ℝ)` (exact order main term), then
+   `Real.log (∏ τ : Γ, H i τ) = α * (galoisOrbitOrderSum n i : ℝ)`.
+2. More generally, if `Real.log (B j) ≤ α * (n j : ℝ) + err j` (asymptotic upper bound with error
+   term `err j`), then any `ℚ`-norm product-formula lower bound `0 ≤ Real.log (∏ τ : Γ, H i τ)`
+   forces `-(∑ τ : Γ, err (τ • i)) ≤ α * (galoisOrbitOrderSum n i : ℝ)`, so its leading order
+   functional depends on `n` exclusively through `galoisOrbitOrderSum n i`. -/
+theorem qNormLogProduct_eq_galoisOrbitOrderSum
+    {Γ ι : Type*} [Group Γ] [Fintype Γ] [MulAction Γ ι]
+    (H : ι → Γ → ℝ) (B : ι → ℝ) (hB_pos : ∀ j : ι, 0 < B j)
+    (hcov : ∀ (i : ι) (τ : Γ), H i τ = B (τ • i))
+    (α : ℝ) (n : ι → ℤ) (hlog : ∀ j : ι, Real.log (B j) = α * (n j : ℝ))
+    (i : ι) :
+    Real.log (∏ τ : Γ, H i τ) = α * (galoisOrbitOrderSum (Γ := Γ) n i : ℝ) := by
+  have hne : ∀ τ ∈ (Finset.univ : Finset Γ), H i τ ≠ 0 := by
+    intro τ _
+    rw [hcov i τ]
+    exact ne_of_gt (hB_pos (τ • i))
+  rw [Real.log_prod hne]
+  simp_rw [hcov i, hlog]
+  unfold galoisOrbitOrderSum
+  push_cast
+  rw [Finset.mul_sum]
+
+theorem qNormLogProduct_le_galoisOrbitOrderSum_add_err
+    {Γ ι : Type*} [Group Γ] [Fintype Γ] [MulAction Γ ι]
+    (H : ι → Γ → ℝ) (B : ι → ℝ) (hB_pos : ∀ j : ι, 0 < B j)
+    (hcov : ∀ (i : ι) (τ : Γ), H i τ = B (τ • i))
+    (α : ℝ) (n : ι → ℤ) (err : ι → ℝ)
+    (hub : ∀ j : ι, Real.log (B j) ≤ α * (n j : ℝ) + err j)
+    (i : ι) :
+    Real.log (∏ τ : Γ, H i τ) ≤
+      α * (galoisOrbitOrderSum (Γ := Γ) n i : ℝ) + ∑ τ : Γ, err (τ • i) := by
+  have hne : ∀ τ ∈ (Finset.univ : Finset Γ), H i τ ≠ 0 := by
+    intro τ _
+    rw [hcov i τ]
+    exact ne_of_gt (hB_pos (τ • i))
+  rw [Real.log_prod hne]
+  calc ∑ τ : Γ, Real.log (H i τ)
+      = ∑ τ : Γ, Real.log (B (τ • i)) := by simp_rw [hcov i]
+    _ ≤ ∑ τ : Γ, (α * (n (τ • i) : ℝ) + err (τ • i)) :=
+        Finset.sum_le_sum fun τ _ => hub (τ • i)
+    _ = α * (galoisOrbitOrderSum (Γ := Γ) n i : ℝ) + ∑ τ : Γ, err (τ • i) := by
+        rw [Finset.sum_add_distrib, ← Finset.mul_sum]
+        unfold galoisOrbitOrderSum
+        push_cast
+        rfl
 
 /-- Every non-negative linear combination `∑_i w_i * galoisOrbitOrderSum n i` (`w_i ≥ 0`) of
 isotypic product-formula functionals collapses to pairing `n` against a `Γ`-invariant non-negative
