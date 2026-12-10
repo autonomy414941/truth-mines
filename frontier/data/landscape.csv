@@ -1,25 +1,25 @@
 field_code,field_name,total_problems,curated_count,curated_open,curated_bounded,curated_claimed,curated_settled,truth_mines_count,truth_mines_settled,formal_conjectures_open,external_open,arxiv_recent,aimpl_lists,hexagon_works,drift_moved,coverage_tier
 math.AC,Commutative Algebra,48,12,5,1,1,5,13,10,0,20,21,0,33,2,high
-math.AG,Algebraic Geometry,122,23,5,10,6,2,5,0,2,99,53,23,143,8,high
-math.AP,Analysis of PDEs,50,12,4,3,5,0,3,0,0,36,33,3,15,5,high
-math.AT,Algebraic Topology,36,11,3,1,1,6,4,0,2,24,17,0,13,0,high
+math.AG,Algebraic Geometry,126,23,5,10,6,2,9,2,2,99,53,23,143,8,high
+math.AP,Analysis of PDEs,51,12,4,3,5,0,4,1,0,36,33,3,15,5,high
+math.AT,Algebraic Topology,37,11,3,1,1,6,5,1,2,24,17,0,13,0,high
 math.CA,Classical Analysis and ODEs,101,17,2,4,7,4,5,2,0,48,20,19,32,6,high
-math.CO,Combinatorics,854,125,45,51,11,18,153,90,137,363,71,16,408,50,high
+math.CO,Combinatorics,879,125,45,51,11,18,179,101,137,363,71,16,408,49,high
 math.CT,Category Theory,26,11,4,2,1,4,2,0,0,16,13,0,17,2,medium
-math.CV,Complex Variables,47,12,0,5,5,2,7,2,3,23,16,1,58,5,high
+math.CV,Complex Variables,60,12,0,5,5,2,20,11,3,23,16,1,58,4,high
 math.DG,Differential Geometry,61,16,8,4,3,1,4,0,0,51,39,0,32,7,high
 math.DS,Dynamical Systems,58,20,12,4,4,0,9,0,5,43,26,0,62,5,high
 math.FA,Functional Analysis,53,16,2,3,5,6,7,3,1,31,17,4,36,2,high
 math.GN,General Topology,65,11,5,0,0,6,2,0,0,25,13,0,9,2,high
-math.GR,Group Theory,88,14,3,3,1,7,18,13,9,42,22,8,34,3,high
+math.GR,Group Theory,90,14,3,3,1,7,20,15,9,42,22,8,34,3,high
 math.GT,Geometric Topology,57,16,11,1,4,0,3,0,0,44,21,13,25,4,high
-math.IT,Information Theory,32,17,8,5,3,1,10,3,0,17,11,0,13,5,medium
+math.IT,Information Theory,33,17,8,5,3,1,11,4,0,17,11,0,13,5,medium
 math.KT,K-Theory and Homology,14,11,6,2,0,3,4,0,0,8,3,0,7,3,medium
 math.LO,Logic,97,34,17,5,8,4,7,0,6,66,15,3,45,10,high
-math.MG,Metric Geometry,239,44,4,28,1,11,68,35,6,111,25,17,74,9,high
+math.MG,Metric Geometry,267,44,4,28,1,11,96,52,6,111,25,17,74,9,high
 math.MP,Mathematical Physics,51,11,5,1,4,1,3,0,11,21,8,0,140,2,high
 math.NA,Numerical Analysis,21,10,3,4,0,3,4,0,0,12,15,0,9,2,medium
-math.NT,Number Theory,2089,45,31,9,4,1,43,26,1071,614,71,24,605,23,high
+math.NT,Number Theory,2095,45,31,9,4,1,49,29,1071,614,71,24,605,23,high
 math.OA,Operator Algebras,23,11,2,0,7,2,2,0,0,11,15,0,28,2,medium
 math.OC,Optimization and Control,55,13,7,4,1,1,12,5,7,27,21,0,29,1,high
 math.PR,Probability,90,25,4,11,4,6,18,4,0,57,25,13,124,2,high
