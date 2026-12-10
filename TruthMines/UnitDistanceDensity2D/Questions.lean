@@ -15,9 +15,12 @@ Registers:
      and `O(2)` joint moment invariance (`o2TorusExpectation_congruent_eq`).
 2. Headline open conjectures and record-improvement targets in `#frontier`:
    - Sub-`3044 / 12500 = 0.24352` pure-kernel upper bound on `m₁(ℝ²)` (improving Sergi Galán's
-     October 2026 certificate `267758145789 / 1099511627776 ≈ 0.243524615`),
-   - Erdős Problem #232 / Croft tortoise upper bound conjecture (`m₁(ℝ²) ≤ 23 / 100`), and
-   - Six-color measurable Hadwiger–Nelson lower bound conjecture (`χ_m(ℝ²) ≥ 6`).
+     October 2026 certified bound `267758145789 / 1099511627776 ≈ 0.243524615`),
+   - Matching or beating the Rényi group's uncertified December 2023 announcement
+     (`m₁(ℝ²) ≤ 483 / 2000 = 0.2415`),
+   - Erdős Problem #232 toward Croft's 1967 tortoise lower bound `0.229365…` (`m₁(ℝ²) ≤ 23 / 100`),
+   - The seven-color Hadwiger–Nelson chromatic lower bound conjecture (`7 ≤ k` for finite covers of
+     `ℝ²` by unit-distance-avoiding sets, open above the September 2026 six-color lower bound).
 -/
 
 set_option autoImplicit false
@@ -58,14 +61,20 @@ theorem planarUnitDistanceAmbrusBooleanDualReduction_proved :
 
 /-! ## Open targets and landmark conjectures -/
 
-/-- **World-Record Planar Unit-Distance-Avoiding Density Target `m₁(ℝ²) ≤ 3044 / 12500 = 0.24352`**:
+/-- **Certified Planar Unit-Distance-Avoiding Density Target `m₁(ℝ²) ≤ 3044 / 12500 = 0.24352`**:
 Does the supreme centered-square upper density of Lebesgue-measurable unit-distance-avoiding sets in
 `ℝ²` satisfy `m₁(ℝ²) ≤ 3044 / 12500 = 0.24352` (`< 267758145789 / 1099511627776 ≈ 0.243524615`),
-strictly improving the best known planar density bound via `ℚ(√3, √11)` configuration congruences
-combined with external integer Boolean quadric cuts? -/
+strictly improving Sergi Galán's October 2026 published certificate? -/
 @[open_question, search_keys "chromatic-number-of-the-plane" "Erdos Problem 232" "m_1(R^2) <= 3044/12500" "planar unit-distance-avoiding density"]
 def UnitDistanceDensity2DBound3044Div12500 : Prop :=
   unitDistanceSupremeDensity ≤ 3044 / 12500
+
+/-- **Certifying the Announced `0.2415` Planar Density Threshold (`m₁(ℝ²) ≤ 483 / 2000`)**:
+Can a machine-checked certificate establish `m₁(ℝ²) ≤ 483 / 2000 = 0.2415`, matching the uncertified
+value announced by Dániel Varga for the Rényi Institute group in December 2023? -/
+@[open_question, search_keys "Erdos Problem 232" "Renyi 0.2415 planar unit-distance density" "m_1(R^2) <= 483/2000"]
+def Erdos232PlanarDensityAtMost483Div2000 : Prop :=
+  unitDistanceSupremeDensity ≤ 483 / 2000
 
 /-- **Erdős Problem #232 Toward Croft's Tortoise Lower Bound (`m₁(ℝ²) ≤ 23 / 100`)**:
 Croft's 1967 hexagonal tortoise construction achieves a unit-distance-avoiding planar density of
@@ -74,15 +83,14 @@ Croft's 1967 hexagonal tortoise construction achieves a unit-distance-avoiding p
 def Erdos232PlanarDensityAtMost23Div100 : Prop :=
   unitDistanceSupremeDensity ≤ 23 / 100
 
-/-- **Measurable Hadwiger–Nelson Six-Color Conjecture (`χ_m(ℝ²) ≥ 6`)**:
-Does every finite cover of the Euclidean plane `ℝ²` by `k` Lebesgue-measurable
-unit-distance-avoiding sets require at least `6` colors (`6 ≤ k`)? -/
-@[open_question, search_keys "Hadwiger-Nelson problem" "chromatic-number-of-the-plane" "measurable chromatic number of the plane at least 6" "chi_m(R^2) >= 6"]
-def MeasurableChromaticNumberPlaneAtLeastSix : Prop :=
+/-- **Seven-Color Hadwiger–Nelson Conjecture (`χ(ℝ²) = 7`)**:
+Does every finite cover of the Euclidean plane `ℝ²` by `k` unit-distance-avoiding sets require at
+least `7` sets (`7 ≤ k`, matching the `7`-coloring of hexagonal tilings)? -/
+@[open_question, search_keys "Hadwiger-Nelson problem" "chromatic-number-of-the-plane" "chromatic number of the plane equals 7" "chi(R^2) >= 7"]
+def ChromaticNumberPlaneAtLeastSeven : Prop :=
   ∀ (k : ℕ) (C : Fin k → Set Space2),
-    (∀ i : Fin k, MeasureTheory.NullMeasurableSet (C i) MeasureTheory.volume) →
     (∀ i : Fin k, IsUnitDistanceAvoiding (C i)) →
     (⋃ i : Fin k, C i) = Set.univ →
-    6 ≤ k
+    7 ≤ k
 
 end TruthMines.UnitDistanceDensity2D
