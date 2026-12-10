@@ -6,7 +6,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 | Package | Role | Consumers |
 | --- | --- | --- |
-| [Core/ArcMatrix.lean](Core/ArcMatrix.lean) | Finite arcs, Chowdhury’s determinant matrix, and the projective Vandermonde formula | `ChowdhuryArcMatrixRankSeparation`, `ChowdhuryBinaryFormDuality`, `ArcMatrixKernelRigidity`, `FanSubfieldObstruction` |
+| [Core/ArcMatrix.lean](Core/ArcMatrix.lean) | Finite arcs, Chowdhury’s determinant matrix, and the projective Vandermonde formula | `ChowdhuryArcMatrixRankSeparation`, `ChowdhuryBinaryFormDuality` |
 | [Core/BetaIntegral.lean](Core/BetaIntegral.lean) | Real beta integrals and the fundamental theorem of calculus on open intervals | `BivariateFModes`, `ReciprocalGammaLogConcavity` |
 | [Core/BipartiteListColoring.lean](Core/BipartiteListColoring.lean) | König edge coloring and Galvin list edge coloring for finite bipartite multigraphs | `TotalColoringIndependentBlowups` |
 | [Core/ChvatalHanson.lean](Core/ChvatalHanson.lean) | Edge bound for a graph with bounded maximum degree and matching number | `SunflowerBounds` |
@@ -21,7 +21,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (117)
+## All packages (114)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -31,7 +31,6 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [AmbidextrousMovingSofa3dCorridor](AmbidextrousMovingSofa3dCorridor/README.md) | Two-angle $SO(3)$ upper bounds for the 3D snaky-corridor moving sofa ($V^*(K_M) \le \frac{14}{5} < 2\sqrt{2}$ for $M > 2 + \sqrt{2}$, $V^*(K_4) \le \frac{557}{200} < 2\sqrt{2}$) and geodesic swept-block soundness | |
 | [AngularGaussianModes](AngularGaussianModes/README.md) | Modes and extrema classification of the elliptically symmetric angular Gaussian distribution | |
 | [ApproxUnionClosed](ApproxUnionClosed/README.md) | Strictly positive universal frequency constants across all $c \in (0, 1]$ and $k \ge 2$, sharp mean-constrained multivariate entropy theorem, and disjoint-block upper bounds for approximate ($k$-)union-closed set systems | |
-| [ArcMatrixKernelRigidity](ArcMatrixKernelRigidity/README.md) | All-dimension normal-rational-curve gluing, Chowdhury double projection, exact characteristic-3 eight-arc rigidity (`H4*(5)`), Cayley–Bacharach form-relation kernels, and projected-NRC slope barriers | |
 | [BiTwistedConjugacyUpperBound](BiTwistedConjugacyUpperBound/README.md) | Bi-twisted conjugacy upper bounds in finite groups | |
 | [BivariateFModes](BivariateFModes/README.md) | Joint and conditional modes, conditional bimodality counterexample, and sharp $\mathrm{TP}_2$ boundary of the El-Bassiouny–Jones bivariate $F$ distribution | |
 | [BlochAndLandauConstants](BlochAndLandauConstants/README.md) | Certified multi-radius lower bounds for Bloch's and Landau's constants ($\mathcal{B} \ge 44841271/100000000 > \sqrt{3}/4 + 77/5000$, $\mathcal{B} \le \mathcal{B}_\infty \le 1$) | |
@@ -56,8 +55,6 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [EarIntersectingTriangulations](EarIntersectingTriangulations/README.md) | Exact ear-intersecting Kalai–Meagher conjecture for convex $n$-gon triangulations ($n \ge 4$) | [`PALOMAR-2026-12-06-000008`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000008&version=1) |
 | [ErdosMatchingNearPerfect](ErdosMatchingNearPerfect/README.md) | Explicit quadratic near-perfect clique range for the Erdős matching conjecture ($k \ge 5$ and $5$-uniform $s \ge 138$) | |
 | [EvasivenessTenVertices](EvasivenessTenVertices/EngstromOrbits.lean) | Engström orbits and fixed-point values for 10-vertex evasiveness | |
-| [FanSubfieldObstruction](FanSubfieldObstruction/README.md) | Degree-two $\mathbb{F}_{81}$ Chowdhury height rigidity on the eleven-point $\mathbb{F}_9$-subfield ten-arc projection families (`Glynn10` and `NRC10` toward degree-five normal rational curves; general 11-arcs and dimension-30 MDS remain open), refutation of standalone $D_3^{(2)}(9)$ rigidity, and projection vacuity | |
-| [FanSystemConicRigidity](FanSystemConicRigidity/README.md) | Sharp projective conic rigidity of Fan's reduced matching system $D_2^{(1)}(H)$ on planar six-arcs and all-dimension Cremona linear vanishing | |
 | [FiniteDimensionalRotationStability](FiniteDimensionalRotationStability/README.md) | Quartic $\ell_4^3$ two-plane isometry-extension obstruction ($\|T\|^4 \ge 68608/66929$) and tensor-power exponential lower bound ($\|T\|^4 \ge (68608/66929)^h$ over $\mathbb{R}$ and $\mathbb{C}$) | |
 | [FirschingPolytopality](FirschingPolytopality/README.md) | 4-dimensional polytope realizability of Firsching's 12-vertex neighborly 3-sphere $F_{374225}$ | [`PALOMAR-2026-12-05-000095`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000095&version=1) |
 | [FlatCoEulerianGraphs](FlatCoEulerianGraphs/README.md) | Flat co-Eulerian graphs over $\mathbb{F}_2$ | |
@@ -101,8 +98,8 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [OpenlyDisjointCycles](OpenlyDisjointCycles/README.md) | Openly disjoint cycles in regular digraphs: uncapped transitive-chain family $D^*(b, l)$ and sub-$(3 - \sqrt{5})$ quartic asymptotic bound $C^* \approx 0.761819594$ | |
 | [ParitySeparatedPartitions](ParitySeparatedPartitions/README.md) | Parity-separated integer partitions | |
 | [PartialPetrial](PartialPetrial/PathExtension.lean) | Partial Petrial path extension and Schur corank | |
-| [PermanentalStars](PermanentalStars/README.md) | Permanental stars direct-sum disproof and edge classification | |
 | [PermRootParity](PermRootParity/README.md) | Parity of $k$-th roots of permutations | |
+| [PermanentalStars](PermanentalStars/README.md) | Permanental stars direct-sum disproof and edge classification | |
 | [PlanarSignUncertainty](PlanarSignUncertainty/README.md) | Upper bound $A_+(2) \le 3021/4000$ for the planar positive sign uncertainty constant | |
 | [PlanarUnitDistanceFractionalBound](PlanarUnitDistanceFractionalBound/README.md) | Two-fold seven-colorability and fractional chromatic bound $\chi_f(G) \le 7/2$ for all planar unit-distance graphs on $\|V\| \le 11$ vertices ($n^* \ge 12$) | |
 | [PolytopeInvariants](PolytopeInvariants/README.md) | Free-sum rank of centered convex polytopes | |
@@ -136,8 +133,8 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [UnitDistanceDensity4D](UnitDistanceDensity4D/README.md) | Unconditional upper density bound $m_1(\mathbb{R}^4) \le \frac{447209}{5000000} = 0.0894418 < \frac{44721}{500000}$ and measurable chromatic lower bound $\chi_m(\mathbb{R}^4) \ge 12$ | |
 | [UnitDistanceDensity7D](UnitDistanceDensity7D/README.md) | Unconditional upper density bound $m_1(\mathbb{R}^7) \le \frac{1833}{200000} = 0.009165 < \frac{917}{100000}$ and measurable chromatic lower bound $\chi_m(\mathbb{R}^7) \ge 110$ | |
 | [VossCycles](VossCycles/README.md) | Disproof at $k = 5$ of Voss's 1991 cycle conjecture | |
-| [WeaklyZeroDivisorConnectivity](WeaklyZeroDivisorConnectivity/README.md) | Vertex connectivity of weakly zero-divisor graphs of commutative rings | |
 | [WeakTilingSmallIntegerSets](WeakTilingSmallIntegerSets/README.md) | Cyclic weak tiles of at most seven elements, anchored cyclotomic divisors, and prime-power cyclic groups | |
+| [WeaklyZeroDivisorConnectivity](WeaklyZeroDivisorConnectivity/README.md) | Vertex connectivity of weakly zero-divisor graphs of commutative rings | |
 | [WellCoveredCartesianSquares](WellCoveredCartesianSquares/README.md) | Characterization of well-covered Cartesian squares | |
 | [WellCoveredPrisms](WellCoveredPrisms/Classification.lean) | Classification of triangle-free well-covered prisms | |
 | [WilfKunzCertificates](WilfKunzCertificates/README.md) | Strict asymptotic Wilf density gap, finiteness of Wilf counterexamples at every fixed embedding dimension, and negative answer to Zhai's limiting density equality question | |
