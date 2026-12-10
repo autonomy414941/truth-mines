@@ -5066,6 +5066,28 @@
         "obstructions": [],
         "outgoing_implications": []
       },
+      "fejes-toth-sausage": {
+        "checked_results": [
+          {
+            "case": "fejes-toth-sausage",
+            "check": "review:https://github.com/RoryStolzenberg/sausage-conjecture-lean/blob/cac44f89499071cdb4120a0e2fd7826c5823881e/Statement/Solution.lean and the corresponding packing, volume and equality definitions in Statement/Standalone.lean",
+            "checked": true,
+            "claim": "proof",
+            "id": "fejes-toth-sausage:sausage-inequality-and-equality-case",
+            "locator": "Abstract and Theorem 1.1 (inequality and equality case).",
+            "quote": "We prove it in every dimension $d\\geq 5$.",
+            "source": "https://arxiv.org/abs/2612.12173v1",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [
+          "proof"
+        ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "fejes-toth-sausage:dimensions=33-through-41": {
         "checked_results": [
           {
@@ -14677,7 +14699,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-08T23:14:07Z",
+  "generated_at": "2026-12-10T06:14:14Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -19494,10 +19516,10 @@
   },
   "totals": {
     "attention": {
-      "active": 1086,
+      "active": 1085,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 437,
+      "ours": 552,
       "quiet": 3486
     },
     "coverage_tier": {
@@ -19506,15 +19528,15 @@
     },
     "curated": 615,
     "curated_status": {
-      "bounded": 189,
+      "bounded": 188,
       "claimed": 105,
       "open": 214,
-      "settled": 107
+      "settled": 108
     },
     "drift": {
-      "current": 1377,
-      "moved": 203,
-      "unchecked": 3478
+      "current": 1444,
+      "moved": 201,
+      "unchecked": 3527
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -19530,31 +19552,31 @@
       "mathse": 448,
       "oma": 2327,
       "opg": 310,
-      "truth_mines": 475,
+      "truth_mines": 590,
       "wikipedia": 375
     },
     "own_mentions": 1506,
-    "problems": 5058,
+    "problems": 5172,
     "status": {
       "bounded": 192,
       "claimed": 212,
-      "open": 3553,
-      "settled": 1101
+      "open": 3597,
+      "settled": 1171
     },
     "tier": {
-      "catalog": 4443,
+      "catalog": 4557,
       "frontier": 340,
       "landmark": 232,
       "millennium": 6,
       "watch": 37
     },
-    "truth_mines_open": 59,
-    "truth_mines_questions": 263,
-    "truth_mines_settled": 204,
+    "truth_mines_open": 103,
+    "truth_mines_questions": 376,
+    "truth_mines_settled": 273,
     "verification": {
-      "certificate": 123,
-      "lean": 583,
-      "none": 3451,
+      "certificate": 120,
+      "lean": 656,
+      "none": 3495,
       "paper": 886,
       "unverified": 15
     }
