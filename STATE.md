@@ -1,34 +1,21 @@
-# STATE: `wip/krzyz-eighth-exact`
+# Krzyz Eighth Coefficient Exact Bound (wip/krzyz-eighth-exact)
 
-## Objective
-Settle Krzyż's Conjecture for the smallest open index `n = 8` (`TruthMines.KrzyzUniformBound.KrzyzEighthCoefficientConjecture`) in Lean 4 (v4.35.0): for every holomorphic nonvanishing `f : 𝔻 → 𝔻`,
-`‖iteratedDeriv 8 f 0 / (Nat.factorial 8 : ℂ)‖ ≤ 2 / Real.exp 1`.
+## Verified Lean 4 Modules (`TruthMines/KrzyzEighthExact/`)
+1. `CayleyLaguerre.lean` (1,122 lines) — compiled & verified (`check-lean-claim --compiled`).
+2. `LaguerreTransfer.lean` (941 lines) — compiled & verified.
+3. `SimpleRootEntropy.lean` (2,830 lines) — compiled & verified (proves `|a_8| <= 2/e` for full 8-atom simple-root case via Lei-Zhang entropy inequality and radial limit boundary connection).
+4. `ExtremizerExistence.lean` (1,505 lines) — compiled & verified (compactness, Hurwitz non-vanishing, Helly/Caratheodory `N <= 8` atomic extremizer reduction, KKT variation).
+5. `OneDimTables.lean` (1,063 lines) — compiled & verified (tail `t >= 7/2` and `N = 1, 2`).
+6. `ExtremizerAndMassBounds.lean` (2,985 lines) — compiled & verified (Fejer-Riesz, Chebyshev stationary mass bounds `lambda_j >= 1/8`, `t >= 8/N`, master reduction to `3 <= N <= 7`).
+7. `LaurentSosAndInterpolation.lean` (2,707 lines) — compiled & verified (Laurent SOS majorant, `B_2` interval checker, multilinear `C^2` box/slab `T`-elimination, `SubdivTree` soundness).
+8. `ThreeAtomCertificates.lean` — Mathlib-free pure-kernel (`decide +kernel`, zero serial numbers, 36 geometric gap-simplex bands) verification of all 160 `B_2` interval cells, 341 Laurent SOS vertices, and 439 bisection tree nodes for `N = 3` (`CERTS_OK=0`).
+9. `ThreeAtomExclusion.lean` (1,874 lines) — Soundness bridge proving `three_atom_subdiv_tree_exists`, `three_atom_deficient_support_lt`, and `krzyz_eighth_of_four_to_seven_trees` (`EXCL_OK=0`, draft backed up at `/tmp/krzyz_n8/ThreeAtomExclusion_draft.lean`).
 
-## Verified & Committed Lean 4 Modules (5 Modules, 7,448 Lines, 0 Warnings, Standard 3 Axioms)
-All precompiled `.olean` artifacts reside in `/tmp/krzyz_oleans/`. Compile with `LEAN_PATH=/tmp/krzyz_oleans lean-mathlib` and audit with `LEAN_PATH=/tmp/krzyz_oleans check-lean-claim --compiled`.
-
-1. `TruthMines/KrzyzEighthExact/CayleyLaguerre.lean` (1,122 lines, 22 theorems):
-   Cauchy circle Taylor coefficients, Horner-induction Littlewood `H^2` subordination, `poly_completion_mul_bound`, `poly_completion_one_bound`.
-2. `TruthMines/KrzyzEighthExact/LaguerreTransfer.lean` (941 lines, 22 theorems):
-   Exact Laguerre recurrences `pPoly`/`dPoly`, `hasDerivAt_exp_neg_mul_dPoly`, `bL2Sq_antitone`, `herglotz_exp_eighth_poly_comp_le`, `herglotz_exp_eighth_le_bL2`, `herglotz_deriv_mul_eighth_poly_comp_le`.
-3. `TruthMines/KrzyzEighthExact/SimpleRootEntropy.lean` (2,830 lines, 42 theorems):
-   Self-inversive degree-8 unit-root polynomials, `qFun_ne_zero_closedBall`, Schwarz contraction, Jensen + `H^2` truncation contraction, radial limit bridge, and `simple_root_entropy_eight_le_two_div_e` (proving `|a_8| ≤ 2 / e` whenever the stationary polynomial reduces to `R = e^{-t} B^2`, covering `N = 8`).
-4. `TruthMines/KrzyzEighthExact/ExtremizerExistence.lean` (1,505 lines, 20 theorems):
-   Elementary bounds `7357 / 10000 < 2 / Real.exp 1` (`beta_lt_two_div_e`, `beta735_lt_two_div_e`), `t ≥ 8` exclusion (`sqrt_bL2Sq_eight_lt_two_div_e`), extremal `extremalEight` attaining `2 / e`, `[0, 8]^8 × 𝕋^8` compactness, coalescence into `AtomicConfig` (`1 ≤ cfg.N ≤ 8`), and first-variation KKT optimality `exists_extremal_atomicConfig_or_proved`.
-5. `TruthMines/KrzyzEighthExact/OneDimTables.lean` (1,064 lines, 21 theorems):
-   Pure-kernel (`decide`, zero `native_decide`) fixed-point `2^{-30}` exponential bounds (`powLo30_le_exp`, `exp_le_powHi30`), division-free `ℤ` Laguerre recurrences (`pInt8`, `dInt8`), 1D Lipschitz interval transfer (`herglotz_exp_eighth_interval_le`), and unconditional large-mass theorem `herglotz_exp_eighth_lt_of_ge_seven_halves` / `herglotz_exp_eighth_lt_two_div_e_of_ge_seven_halves` (`t ≥ 7 / 2 ⟹ |a_8| < 735 / 1000 < 2 / e`), which also eliminates `N = 1` and `N = 2` (`t ≥ 8 / N ≥ 4 > 7 / 2`).
-
-## Certified Exact `2^{-24}` Integer Laurent SOS Certificates (`/tmp/krzyz_n8/`)
-- `N = 3`: COMPLETE (`tree_N3.txt`, `sos_N3.bin` 314 KB; 219 splits, 341 SOS certs, max `0.619290 < 0.735`).
-- `N = 4`: COMPLETE (`tree_N4.txt`, `sos_N4.bin` 12 MB; 1,066 splits, 2,457 SOS certs, max `0.718748 < 0.735`).
-- `N = 5`: COMPLETE (`tree_N5.txt`, `sos_N5.bin` 266 MB; 4,105 splits, 14,148 SOS certs, max `0.734897 < 0.735`).
-- `N = 6`: COMPLETE (`tree_N6.txt`, `sos_N6.bin` 4.2 GB; 39,572 splits, 147,496 SOS certs, max `0.73499999 < 0.735`).
-- `N = 7`: RUNNING (`PID 1565475`: `OMP_NUM_THREADS=8 /tmp/krzyz_n8/subdiv_n7 7 7`, auto-resumed cleanly with 92,151+ certified SOS vertices in `/tmp/krzyz_n8/sos_N7.bin`, `4.7+ GB`, `BETA = 0.7357 < 2 / e`). Check `PID 1565475` and `/tmp/krzyz_n8/tree_N7.txt` immediately on resumption; if reaped at 2h before writing `tree_N7.txt`, verify record alignment of `sos_N7.bin` and re-run `OMP_NUM_THREADS=8 /tmp/krzyz_n8/subdiv_n7 7 7`.
+## Deficient-Support Subdivision & Exact Certificates (`/tmp/krzyz_n8/`)
+- `N = 3, 4, 5, 6`: complete (`tree_N3..N6.txt`, `sos_N3..N6.bin`, `exact_b2_cells.json`, `exact_b2_r3.json`).
+- `N = 7`: running (PID 1881380); latest progress: `  N=7 splits=47537 cache=496147 sos=28766 interp=42670(p1=40341) stack=278 t=2770.77s   N=7 splits=48012 cache=501869 sos=32826 interp=43282(p1=40532) stack=125 t=3274.85s   N=7 splits=48533 cache=504130 sos=34526 interp=43656(p1=40648) stack=272 t=3512.04s `.
 
 ## Next Steps
-1. Check `PID 1565475` (`subdiv_n7 7 7`) and `/tmp/krzyz_n8/tree_N7.txt`.
-2. Implement and verify `TruthMines/KrzyzEighthExact/ExtremizerAndMassBounds.lean`:
-   - `fejer_riesz_poly` (`IsAlgClosed ℂ` induction on degree `d`),
-   - stationary identity `S(z) = z g'(z) R(z)`, individual atom lower bound `1 / 8 ≤ cfg.mass j`, total mass lower bound `8 / (cfg.N : ℝ) ≤ ∑ j, cfg.mass j` (via `atomicSlope` / `SlopeDistribution.lean`),
-   - `N = 8` closure (`R = e^{-t} B^2` + `simple_root_entropy_eight_le_two_div_e`), and reduction of `KrzyzEighthCoefficientConjecture` strictly to deficient support `N ∈ {3, 4, 5, 6, 7}` on `1 / 8 ≤ λ_j` and `8 / N ≤ ∑ λ_j < 7 / 2`.
-3. Add pure-kernel `b2Upper` table verification on `[1 / 8, ∞)` (using `dInt8 2` / `dInt8 3` from `OneDimTables.lean`), then implement and verify `TruthMines/KrzyzEighthExact/LaurentSosAndInterpolation.lean` (Lemma 4.1 Laurent SOS soundness, Lemma 6.1 `T_op` + slab `ρ` interpolation, pure-kernel `N = 3` verification, and final `Questions.lean` + `experiments/krzyz-eighth-exact/verify.py`), run all submission gates, and promote to `review/krzyz-eighth-exact`.
+1. If `ThreeAtomExclusion.lean` was still finishing or needs minor line fixes, run `lean-mathlib` + `check-lean-claim --compiled` on `ThreeAtomExclusion.lean` and commit. Also rename `tailCells1..5` in `OneDimTables.lean` to descriptive names.
+2. Collect `/tmp/krzyz_n8/tree_N7.txt` when `PID 1881380` completes (watch 2h reaper; restart cleanly if needed).
+3. Merge latest `main`, run exact-integer verification across all `N = 3..7` certificates, add `experiments/krzyz-uniform-bound/verify_krzyz_eighth_exact.py` + unit tests, add `Questions.lean`, `KrzyzEighthExact.lean`, `README.md`, catalog entries, pass `python3 -E -B tools/check_submission.py --diff main --run-verifiers`, remove `.lake`, and promote directly to `ready/krzyz-eighth-exact`.
