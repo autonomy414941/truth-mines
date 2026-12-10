@@ -4,7 +4,7 @@ Clean-room Lean 4 formalization of the four-dimensional Hadwiger covering proble
 establishing an unconditional proof of `H_4 <= 92` together with a purely algebraic polar
 determinant reduction and unconditional solutions of major Case-2 Subcase-2b regimes for `H_4 <= 91`.
 
-## Module Overview (17,974 Lines, 14 Kernel-Verified Modules)
+## Module Overview (20,648 Lines, 16 Kernel-Verified Modules)
 
 1. `IlluminationAndHomothets.lean` — Boltyanski-Hadwiger equivalence between covering by smaller
    positive homothets and boundary illumination, affine invariance, and width-1 shared-illumination
@@ -128,3 +128,34 @@ determinant reduction and unconditional solutions of major Case-2 Subcase-2b reg
     `coveredBySmallerHomothets_ninety_one_of_general_high_pair_cone`) and four `S_4`-hub-indexed
     `12`-dimensional open asymmetric `diagFace` hypercubes around `(3 / 8, 1 / 2)` (radius
     `1 / 1024`, `coveredBySmallerHomothets_ninety_one_of_general_diagFace_cone`).
+
+15. `DoubleCriticalApexBallsAndNearEighthBand.lean` — Explicit `12`-dimensional perturbation of the
+    non-symmetric `(wZero, wOne, wTwo, uDF)` `3 x 3` + `4 x 4` multilinear determinant obstruction
+    across four `S_4`-hub-indexed `12`-dimensional open `l_infty`-balls of radius `1 / 1073741824`
+    (`2^{-30}`) around `(3 / 8, 7 / 12)` (`doubleCriticalApexRefMatrix`,
+    `apex_ideal_det_identities`, `quad_factor_common_ge`,
+    `not_hasSubcaseTwoBPolarCertificate_of_general_double_critical_apex_hub_three`,
+    `not_hasSymmetricGroupPolarCertificate_of_general_double_critical_apex_ball`,
+    `coveredBySmallerHomothets_ninety_one_of_general_double_critical_apex_ball`), and complete
+    elimination of the singular `eps -> 1 / 8` corner across the entire near-eighth band
+    `(1 / 8 - 1 / 2147483648, 1 / 8] x [0, 1]` for all `0 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_near_eighth_band`).
+
+16. `CriticalDiagFaceArcAndCoupledStaircase.lean` — Analytic closure of the continuous critical
+    lower `diagFace` boundary arc `255 / 2048 <= eps <= 1 / 8`, `alpha = 1 / (3 - 12 * eps)` via
+    exact ray rigidity `u 1 = u 0`, `u 2 = u 0`, `u 3 = (3 * alpha - 2) * u 0` on
+    `diagFaceSourceZeroBoxIndex` and `3 x 3` + `4 x 4` multilinear determinant coupling
+    (`not_hasSubcaseTwoBPolarCertificate_of_threeVsOne_critical_diagFace_curve`,
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_critical_diagFace_curve`); and upgraded
+    two-variable `(dP, dQ)` hub pinching (`(1 / 2 + epsLo)` vs `(1 / 2 - aHi * epsMax)` weights),
+    coupled hub-sum `4 x 4` cofactor lower bound
+    `(1 - w 3) - (1 - aLo) / (1 + aLo) <= sum_{k != i, 3} w k`, and `(wOne, u)` `2 x 2` column-`(1, 3)`
+    minor `(1 - dP) * u 1 + (1 - dQ) * u 3 <= 1` closing `0 < eps <= 1 / 45` across **all**
+    `0 <= alpha <= 1` (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_le_forty_fifth`),
+    `0 < eps <= 1 / 36` across `2 / 3 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_upper_third_thirty_sixth`),
+    `0 < eps <= 1 / 32` across `7 / 8 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_high_alpha_thirty_second`),
+    `0 < eps <= 1 / 29` across `15 / 16 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_top_alpha_twenty_ninth`), and the unified
+    `3`-vs-`1` master theorem `coveredBySmallerHomothets_ninety_one_of_threeVsOne_coupled_master`.

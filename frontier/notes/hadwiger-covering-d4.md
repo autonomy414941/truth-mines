@@ -11,7 +11,7 @@
 
 ## Verified Lean 4 Theorems on `wip/hadwiger-covering-d4`
 
-All 14 modules in `TruthMines/HadwigerCoveringFourDim/` (17,974 lines; `0 sorry`, `0 native_decide`,
+All 16 modules in `TruthMines/HadwigerCoveringFourDim/` (20,648 lines; `0 sorry`, `0 native_decide`,
 standard axioms `[propext, Classical.choice, Quot.sound]`) establish:
 
 1. **Unconditional `H_4 <= 92`** (`coveredBySmallerHomothets_ninety_two`) and unconditional
@@ -64,3 +64,11 @@ standard axioms `[propext, Classical.choice, Quot.sound]`) establish:
    - `not_hasSubcaseTwoBPolarCertificate_of_general_quarter_ball`, `coveredBySmallerHomothets_ninety_one_of_general_quarter_ball`, `not_hasSubcaseTwoBPolarCertificate_of_general_third_ball` & `coveredBySmallerHomothets_ninety_one_of_general_third_ball`: perturbs the five-box `256 / 189 > 1` obstruction at `t = 1 / 4` and the six-box `27 / 16 > 1` obstruction at `t = 1 / 3` across explicit `12`-dimensional open `l_infty`-balls `|c_{j,k} - 1 / 4| < 1 / 4194304` and `|c_{j,k} - 1 / 3| < 1 / 4194304` without `S_4` permutations.
    - `fullDiagonalOpenTubeRadius_pos` & `coveredBySmallerHomothets_ninety_one_of_general_full_diagonal_open_tube`: removes both critical exceptions `{1 / 4, 1 / 3}` to establish an unbroken `12`-dimensional open `l_infty`-neighborhood around **every** diagonal parameter `t in (0, 1)`.
    - `coveredBySmallerHomothets_ninety_one_of_general_high_pair_cone` & `coveredBySmallerHomothets_ninety_one_of_general_diagFace_cone`: closes six large `12`-dimensional open high-pair polyhedral cones (`1 < c_{i,j} + c_{j,i} - sum_{r != i, j} |c_{i,r} - c_{j,r}|`) and four `S_4`-hub-indexed `12`-dimensional open asymmetric `diagFace` hypercubes around `(3 / 8, 1 / 2)` (`|c_{i,j} - 3 / 8| < 1 / 1024`, `|c_{h,j} - 1 / 2| < 1 / 1024`).
+
+9. **Four `S_4`-Hub `12`D Open Polar Balls Around `(3 / 8, 7 / 12)` & Universal Near-Eighth Band Closure** (`DoubleCriticalApexBallsAndNearEighthBand.lean`):
+   - `not_hasSubcaseTwoBPolarCertificate_of_general_double_critical_apex_hub_three`, `not_hasSymmetricGroupPolarCertificate_of_general_double_critical_apex_ball` & `coveredBySmallerHomothets_ninety_one_of_general_double_critical_apex_ball`: perturbs the non-symmetric `(wZero, wOne, wTwo, uDF)` determinant contradiction across four `S_4`-hub-indexed `12`-dimensional open `l_infty`-balls (`|c_{i,j} - 3 / 8| < 1 / 1073741824`, `|c_{h,j} - 7 / 12| < 1 / 1073741824`) without `S_3` symmetry.
+   - `coveredBySmallerHomothets_ninety_one_of_threeVsOne_near_eighth_band`: glues `diagFace_branch`, `sharp_adjFace_branch`, and the `12`D apex open ball to close `100%` of `0 <= alpha <= 1` across `1 / 8 - 1 / 2147483648 < eps <= 1 / 8`, eliminating the singular `eps -> 1 / 8` corner of the `3`-vs-`1` window.
+
+10. **Critical `diagFace` Boundary Arc (`255 / 2048 <= eps <= 1 / 8`) & Two-Variable Coupled-Cofactor Staircase (`1 / 45` Universal, `1 / 36`, `1 / 32`, `1 / 29`)** (`CriticalDiagFaceArcAndCoupledStaircase.lean`):
+    - `not_hasSubcaseTwoBPolarCertificate_of_threeVsOne_critical_diagFace_curve` & `coveredBySmallerHomothets_ninety_one_of_threeVsOne_critical_diagFace_curve`: closes the continuous critical lower boundary curve `alpha = 1 / (3 - 12 * eps)` across `255 / 2048 <= eps <= 1 / 8` without `S_4` permutations.
+    - `coveredBySmallerHomothets_ninety_one_of_threeVsOne_le_forty_fifth`, `coveredBySmallerHomothets_ninety_one_of_threeVsOne_upper_third_thirty_sixth`, `coveredBySmallerHomothets_ninety_one_of_threeVsOne_high_alpha_thirty_second`, `coveredBySmallerHomothets_ninety_one_of_threeVsOne_top_alpha_twenty_ninth` & `coveredBySmallerHomothets_ninety_one_of_threeVsOne_coupled_master`: introduces separate `(dP, dQ)` hub/diagonal deficit pinching, coupled hub-sum `4 x 4` cofactors, and the `(wOne, u)` `2 x 2` column-`(1, 3)` minor to close `0 < eps <= 1 / 45` for all `0 <= alpha <= 1`, `0 < eps <= 1 / 36` on `[2 / 3, 1]`, `0 < eps <= 1 / 32` on `[7 / 8, 1]`, and `0 < eps <= 1 / 29` on `[15 / 16, 1]`, compressing the remaining open `3`-vs-`1` region to `1 / 45 < eps <= 1 / 8 - 1 / 2147483648` outside those closed strips and arc.
