@@ -83,6 +83,9 @@ jobs:
       - name: Run frontier unit tests
         run: python3 -B -m unittest discover -s frontier -v
 
+      - name: Run strict frontier audit
+        run: python3 -E -B -O frontier/audit_curated.py --strict
+
       - name: Commit and push updated data
         if: env.DRY_RUN != 'true'
         run: |
@@ -96,4 +99,5 @@ jobs:
           git add frontier/data
           git commit -m "Refresh frontier data (${MODE})"
           git pull --rebase origin main
+          python3 -E -B -O frontier/audit_curated.py --strict
           git push origin HEAD:main

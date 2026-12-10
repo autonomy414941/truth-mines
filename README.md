@@ -49,13 +49,13 @@ Browse Lean 4 packages under [`TruthMines/`](TruthMines/) (shared foundations in
 | `experiments/` | Computational certificates, standalone verifiers, unit tests, and unedited `prior-work.md` search records. |
 | `papers/` | Standalone LaTeX manuscripts built from verified results in this repository. See [papers/README.md](papers/README.md). |
 | `frontier/` | Unified open-problem frontier: curated catalog across all 30 arXiv `math.*` subjects, structured evidence ledger, living research notes and testable hypotheses (`notes/`), pre-flight checks, and Lean `@[open_question]` inspection (`python3 -B -m frontier`). See [frontier/README.md](frontier/README.md). |
-| `tools/` | Kernel-level Lean axiom auditor (`verify_lean.py`), external prior-art checker (`check_prior_art.py`), prior-work gate (`check_records.py`), pre-merge submission gate (`check_submission.py`), and Formal Conjectures indexer (`index_formal_conjectures.py`). See [tools/README.md](tools/README.md). |
+| `tools/` | Kernel-level Lean axiom auditor (`verify_lean.py`), external prior-art checker (`check_prior_art.py`), prior-work gate (`check_records.py`), pre-merge submission gate (`check_submission.py`), clean weekly release auditor (`weekly_release.py`), and Formal Conjectures indexer (`index_formal_conjectures.py`). See [tools/README.md](tools/README.md). |
 
 ## Verification
 
-Every Lean file in `TruthMines/` is audited in CI (`.github/workflows/verify.yml`) for zero `sorry` warnings and standard axioms only (`propext`, `Classical.choice`, and `Quot.sound`). Changed `experiments/` Python verifiers also run in CI under `python3 -E -B -O`.
+Incoming changes are verified on dedicated build servers before merge (`lake build`, `tools/verify_lean.py` for zero `sorry` warnings and standard axioms only: `propext`, `Classical.choice`, and `Quot.sound`, and `tools/check_submission.py --run-verifiers` under `python3 -E -B -O`), rather than on GitHub-hosted CI runners. Weekly releases are cut from a pinned `main` commit only after a clean, cache-free full build and full `tools/verify_lean.py` audit pass (`tools/weekly_release.py`), with the machine-generated `verify_report.json` attached to each GitHub Release. Selected results packaged as standalone repositories under [github.com/truth-mines](https://github.com/truth-mines) also undergo independent third-party Lean 4 kernel verification on [Palomar Registry](https://palomar-registry.org/).
 
-Run the local checks from the repository root:
+Anyone can independently re-verify any commit from the repository root:
 
 ```sh
 lake build
@@ -81,8 +81,8 @@ python3 -B tools/verify_lean.py --compiled --allow-no-theorems --json TruthMines
 ## Archival, timestamping, and citation
 
 - **Citation.** Cite this repository using [CITATION.cff](CITATION.cff) or the Zenodo metadata in [.zenodo.json](.zenodo.json).
-- **Releases.** Weekly dated GitHub releases (`.github/workflows/weekly-release.yml`, created when `main` advances with passing `Verify` CI) are archived on Zenodo with persistent DOIs.
-- **Automated timestamping.** After `Verify` succeeds on `main`, `.github/workflows/timestamp.yml` builds a deterministic `SHA256SUMS` manifest of tracked `TruthMines/` and `experiments/` files, signs a Sigstore-backed GitHub build provenance attestation for that manifest, and submits a best-effort Software Heritage Save-Code-Now archival request.
+- **Releases.** Weekly dated GitHub releases are created by `tools/weekly_release.py` from a pinned `main` commit only after a clean, cache-free full build and full axiom audit pass, attaching `verify_report.json` and archiving to Zenodo with persistent DOIs.
+- **Automated timestamping.** Whenever `TruthMines/` or `experiments/` changes on `main` (or via manual dispatch for a commit in `main` history), `.github/workflows/timestamp.yml` builds a deterministic `SHA256SUMS` manifest of tracked `TruthMines/` and `experiments/` files, signs a Sigstore-backed GitHub build provenance attestation for that manifest, and submits a best-effort Software Heritage Save-Code-Now archival request. Timestamping records existence time only and is independent of proof verification.
 
 To verify a checkout against the Sigstore provenance attestation:
 

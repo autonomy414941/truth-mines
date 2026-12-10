@@ -62,7 +62,7 @@ python3 tools/check_prior_art.py \
 
 OpenAlex gives a client without a key about 100 searches a day, shared by everything that runs
 from the same address. When that budget is used up the `openalex` venue reports `error`, and the
-record does not pass CI. Set `OPENALEX_API_KEY` in the environment of the command to use a key;
+record does not pass `check_records.py`. Set `OPENALEX_API_KEY` in the environment of the command to use a key;
 a free key allows about 1,000 searches a day. The key is never written to the report.
 
 ## Run the pre-merge submission gate
@@ -92,7 +92,7 @@ python3 -m unittest discover -s tools -p 'test_*.py'
 
 ## Prior-work records
 
-`check_records.py` fails CI when the repository holds work without a record of the search for prior work.
+`check_records.py` fails when the repository holds work without a record of the search for prior work.
 
 - Every directory under `experiments/` holds `prior-work.md`, the unedited Markdown report of `check_prior_art.py`. Run the search before the work starts, with the name of the source among the queries:
 
@@ -104,3 +104,17 @@ python3 -m unittest discover -s tools -p 'test_*.py'
 - Every Lean proposition marked `@[open_question]` carries `search_keys`.
 
 The record shows that a search ran and what it returned. It does not show that someone read the results, and no hits never proves novelty. Search again before a result is announced.
+
+## Clean weekly release audit and publication
+
+`weekly_release.py` audits a pinned `main` commit in a clean, cache-free temporary checkout and publishes a dated GitHub Release (`vYYYY.MM.DD`) only when every check passes:
+
+- `audit` checks out `--sha` cleanly (no `.lake/build` reuse), runs Python unit tests (`tools/` and `frontier/`), `tools/check_records.py`, `frontier/audit_curated.py --strict`, `lake exe cache get`, full sequential per-package `lake build` (failing on any `sorry` warning), `python3 -B -m frontier --lean`, and `tools/verify_lean.py --compiled` across every tracked `.lean` file outside `lakefile.lean` and `tools/`, writing a SHA-stamped JSON audit report.
+- `publish` validates that the JSON report passed, matches the exact `commit_sha` and complete tracked `.lean` file set of a commit in `main`, checks tag/new-commit guards, creates and pushes an annotated tag at that exact SHA, and runs `gh release create --verify-tag` attaching `verify_report.json` (pass `--dry-run` to preview release notes and guards without tagging or publishing).
+
+Splitting `audit` and `publish` allows a credential-less build server to run Lean compilation and return `verify_report.json` while a separate host with GitHub credentials validates the report and publishes the release.
+
+```sh
+python3 -B tools/weekly_release.py audit --sha "$(git rev-parse main)" --report-out /tmp/verify_report.json
+python3 -B tools/weekly_release.py publish --report /tmp/verify_report.json --dry-run
+```
