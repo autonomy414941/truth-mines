@@ -1,31 +1,31 @@
 field_code,field_name,total_problems,curated_count,curated_open,curated_bounded,curated_claimed,curated_settled,truth_mines_count,truth_mines_settled,formal_conjectures_open,external_open,arxiv_recent,aimpl_lists,hexagon_works,drift_moved,coverage_tier
-math.AC,Commutative Algebra,48,12,5,1,1,5,13,10,0,20,21,0,33,2,high
-math.AG,Algebraic Geometry,126,23,5,10,6,2,9,2,2,99,53,23,143,8,high
-math.AP,Analysis of PDEs,51,12,4,3,5,0,4,1,0,36,33,3,15,5,high
-math.AT,Algebraic Topology,37,11,3,1,1,6,5,1,2,24,17,0,13,0,high
-math.CA,Classical Analysis and ODEs,101,17,2,4,7,4,5,2,0,48,20,19,32,6,high
-math.CO,Combinatorics,879,125,45,51,11,18,179,101,137,363,71,16,408,49,high
-math.CT,Category Theory,26,11,4,2,1,4,2,0,0,16,13,0,17,2,medium
-math.CV,Complex Variables,60,12,0,5,5,2,20,11,3,23,16,1,58,4,high
-math.DG,Differential Geometry,61,16,8,4,3,1,4,0,0,51,39,0,32,7,high
-math.DS,Dynamical Systems,58,20,12,4,4,0,9,0,5,43,26,0,62,5,high
-math.FA,Functional Analysis,53,16,2,3,5,6,7,3,1,31,17,4,36,2,high
-math.GN,General Topology,65,11,5,0,0,6,2,0,0,25,13,0,9,2,high
-math.GR,Group Theory,90,14,3,3,1,7,20,15,9,42,22,8,34,3,high
-math.GT,Geometric Topology,57,16,11,1,4,0,3,0,0,44,21,13,25,4,high
-math.IT,Information Theory,33,17,8,5,3,1,11,4,0,17,11,0,13,5,medium
-math.KT,K-Theory and Homology,14,11,6,2,0,3,4,0,0,8,3,0,7,3,medium
-math.LO,Logic,97,34,17,5,8,4,7,0,6,66,15,3,45,10,high
-math.MG,Metric Geometry,267,44,4,27,1,12,96,53,6,111,25,17,74,9,high
-math.MP,Mathematical Physics,51,11,5,1,4,1,3,0,11,21,8,0,140,2,high
-math.NA,Numerical Analysis,21,10,3,4,0,3,4,0,0,12,15,0,9,2,medium
-math.NT,Number Theory,2095,45,31,9,4,1,49,29,1071,614,71,24,605,23,high
-math.OA,Operator Algebras,23,11,2,0,7,2,2,0,0,11,15,0,28,2,medium
-math.OC,Optimization and Control,55,13,7,4,1,1,12,5,7,27,21,0,29,1,high
-math.PR,Probability,90,25,4,11,4,6,18,4,0,57,25,13,124,2,high
-math.QA,Quantum Algebra,28,11,4,4,2,1,4,0,0,19,17,0,49,4,medium
-math.RA,Rings and Algebras,146,15,2,5,5,3,15,8,14,74,17,4,45,5,high
-math.RT,Representation Theory,51,12,3,3,4,2,3,0,0,37,30,3,66,3,high
-math.SG,Symplectic Geometry,22,11,3,3,4,1,5,0,0,10,12,1,2,0,medium
-math.SP,Spectral Theory,31,17,2,7,4,4,9,3,0,15,15,0,6,3,medium
-math.ST,Statistics Theory,27,12,4,6,0,2,7,2,0,13,17,0,14,3,medium
+math.AC,Commutative Algebra,46,12,5,1,1,5,13,10,0,19,19,0,27,2,medium
+math.AG,Algebraic Geometry,112,23,5,10,6,2,9,2,2,76,42,23,180,11,high
+math.AP,Analysis of PDEs,51,12,4,3,5,0,4,1,0,33,33,3,26,5,high
+math.AT,Algebraic Topology,35,11,3,1,1,6,5,1,2,15,17,0,17,0,medium
+math.CA,Classical Analysis and ODEs,96,17,2,4,7,4,5,2,0,38,14,19,45,8,high
+math.CO,Combinatorics,969,125,45,51,11,18,239,146,143,364,97,16,488,60,high
+math.CT,Category Theory,27,11,4,2,1,4,2,0,0,14,14,0,21,2,medium
+math.CV,Complex Variables,57,12,0,5,5,2,22,12,2,16,14,1,68,5,medium
+math.DG,Differential Geometry,55,16,8,4,3,1,4,0,0,35,31,0,36,8,high
+math.DS,Dynamical Systems,52,20,12,4,4,0,9,0,5,30,20,0,73,7,high
+math.FA,Functional Analysis,50,16,2,3,5,6,7,3,1,20,15,4,41,3,high
+math.GN,General Topology,64,11,5,0,0,6,2,0,0,18,12,0,7,2,medium
+math.GR,Group Theory,96,14,3,3,1,7,20,15,16,37,20,8,44,3,high
+math.GT,Geometric Topology,61,16,11,1,4,0,3,0,1,38,21,13,32,5,high
+math.IT,Information Theory,34,17,8,5,3,1,11,4,0,17,9,0,24,8,medium
+math.KT,K-Theory and Homology,14,11,6,2,0,3,4,0,0,6,3,0,5,3,medium
+math.LO,Logic,98,34,17,5,8,4,7,0,8,57,14,3,48,15,high
+math.MG,Metric Geometry,269,44,4,27,1,12,107,60,5,94,17,17,83,16,high
+math.MP,Mathematical Physics,49,11,5,1,4,1,3,0,14,16,6,0,148,3,medium
+math.NA,Numerical Analysis,19,10,3,4,0,3,4,0,0,3,13,0,12,2,medium
+math.NT,Number Theory,2087,45,31,9,4,1,64,38,1062,561,68,24,617,29,high
+math.OA,Operator Algebras,22,11,2,0,7,2,2,0,0,5,14,0,31,2,medium
+math.OC,Optimization and Control,53,13,7,4,1,1,12,5,7,18,18,0,32,2,medium
+math.PR,Probability,90,25,4,11,4,6,18,4,0,49,26,13,124,2,high
+math.QA,Quantum Algebra,29,11,4,4,2,1,4,0,0,9,18,0,35,5,medium
+math.RA,Rings and Algebras,153,15,2,5,5,3,21,12,14,60,19,4,42,6,high
+math.RT,Representation Theory,41,12,3,3,4,2,3,0,2,22,19,3,68,4,high
+math.SG,Symplectic Geometry,23,11,3,3,4,1,5,0,0,6,13,1,4,0,medium
+math.SP,Spectral Theory,32,17,2,7,4,4,9,3,0,9,13,0,11,3,medium
+math.ST,Statistics Theory,29,12,4,6,0,2,7,2,0,8,15,0,32,4,medium
