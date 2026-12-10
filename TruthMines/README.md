@@ -20,7 +20,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (85)
+## All packages (86)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -55,6 +55,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [GallaiPathDecomposition](GallaiPathDecomposition/README.md) | Sub-$\frac{2}{3}n$ path decomposition bounds for regular ($d \ge 4$) and bounded-ratio graphs | [`PALOMAR-2026-12-05-000070`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000070&version=1) |
 | [GaussGroupFunction](GaussGroupFunction/README.md) | Group-theoretical Gauss function below three | |
 | [GlobalAlignmentKernel](GlobalAlignmentKernel/README.md) | Global alignment kernel PSD characterization and Gaussian counterexample | |
+| [HalperinToralRank](HalperinToralRank/README.md) | Negative answer to the Ames–Cagliero–Cruz multigrading question at $(5, 15)$ ($\dim Z(\mathfrak{g}) = 1085$), infinite-family exponential Euler-polynomial deficit $\le \exp(-z/800) 2^z$, and minimal-Sullivan Poincaré CDGA multigrading transfer for Halperin's toral rank conjecture | |
 | [HigherDerivativeSendovAsymptotics](HigherDerivativeSendovAsymptotics/README.md) | Asymptotic resolution of Sendov's Conjecture 5 ($\lim_{n \to \infty} \rho_{n, s} = 1$ for all $s \ge 1$) and two-sided quantitative bounds for higher-derivative Sendov radii | |
 | [HigherDimErdosSzekeres](HigherDimErdosSzekeres/README.md) | Higher-dimensional Erdős–Szekeres and convex-hole lower bounds ($g^{(5)}(9), h^{(5)}(9), g^{(4)}(8), h^{(4)}(8) \ge 13$) | [`PALOMAR-2026-12-05-000096`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000096&version=1) |
 | [HypercubeC6Turan](HypercubeC6Turan/README.md) | Hypercube $C_6$ edge Turán density upper bound ($\pi_e(C_6) \le \frac{36{,}037{,}459}{100{,}663{,}296}$) | [`PALOMAR-2026-12-03-000065`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000065&version=1) |
