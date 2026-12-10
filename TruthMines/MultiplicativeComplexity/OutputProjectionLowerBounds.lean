@@ -6,12 +6,13 @@ set_option autoImplicit false
 /-!
 # Five-gate lower bounds for the remaining twenty-eight output projections of Obuchi's map
 
-For every nonzero five-bit output direction `m : Fin 32` other than the three exceptional
-single-coordinate directions `8`, `16`, and `24`, and for every Boolean error function
-`e : (Fin 6 → F) → F`, no XOR–AND circuit with at most five AND gates computes
-`fun x a => Qmap x a + OutputProjections.direction m a * e x`.
+For every nonzero five-bit output direction `m : Fin 32` other than the three exceptional masks
+`8`, `16`, and `24` (the single-coordinate directions `8` and `16` and their two-coordinate sum
+`24`), and for every Boolean error function `e : (Fin 6 → F) → F`, no XOR–AND circuit with at most
+five AND gates computes `fun x a => Qmap x a + OutputProjections.direction m a * e x`.
 
-The proof has two stages:
+This machine-checks in Lean 4 the five-gate lower bounds discovered computationally in
+`experiments/output-projections` and `experiments/few-gate-separations`. The proof has two stages:
 1. Post-composing a five-gate circuit with the four linear functionals annihilating
    `OutputProjections.direction m` via `OutputProjections.pivot m` eliminates the arbitrary error
    function `e` without adding AND gates, yielding a five-gate circuit for the four-output quadratic

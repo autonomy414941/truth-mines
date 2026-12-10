@@ -1,19 +1,28 @@
-import TruthMines.MultiplicativeComplexity.FewGateSeparations
+import TruthMines.MultiplicativeComplexity.FiveGateOptimality
 
 /-!
 # Four-output separation of multiplicative complexity and quadratic multiplicative complexity
 
-We construct an explicit six-input, four-output quadratic map `fourOutputMap` computed by a
-six-gate XOR–AND circuit (`MCLe fourOutputMap 6`), and prove via quotient-coset wedge multiplicity
-and certificate functionals that no six-gate quadratic circuit computes `fourOutputMap`
-(`¬ QMCLe fourOutputMap 6`). This settles `SeparationWithFourOutputs`.
+We formalize the explicit six-input, four-output quadratic map `fourOutputMap` introduced in
+`my-name-is-yu/math` (`research/mul5/four-output-gap`), exhibit its six-gate unrestricted XOR–AND
+circuit (`mcLe_fourOutputMap_six`) and its exact seven-gate quadratic circuit
+(`qmcLe_fourOutputMap_seven`), and prove both matching lower bounds:
+
+* `not_qmcLe_fourOutputMap_six : ¬ QMCLe fourOutputMap 6` via quotient-coset wedge multiplicity and
+  certificate functionals in `𝔽₂¹⁵ / W`, and
+* `not_mcLe_fourOutputMap_five : ¬ MCLe fourOutputMap 5` via `noSeparationUpToFiveGatesOnSixInputs`.
+
+Thus `fourOutputMap` has exact multiplicative complexity `6` and exact quadratic multiplicative
+complexity `7`. This settles `SeparationWithFourOutputs`.
 -/
 
 namespace TruthMines.MultiplicativeComplexity
 
-open SixVsSeven Finset
+open SixVsSeven hiding F
+open Finset
 
-/-- The six-input, four-output quadratic map separating `MC` (`6`) from `qMC` (`7`). -/
+/-- The six-input, four-output quadratic map from `my-name-is-yu/math`
+(`research/mul5/four-output-gap`) separating `MC` (`6`) from `qMC` (`7`). -/
 def fourOutputMap (x : Fin 6 → F) : Fin 4 → F :=
   ![x 0 * x 2 + x 1 * x 3 + x 2 * x 3,
     x 0 * x 1 + x 2 * x 3,
@@ -43,36 +52,30 @@ def sixGateFourOutputCircuit : Circuit (Fin 6) (Fin 4) where
       ⟨0, ![0, 0, 0, 0, 0, 0], ![0, 0, 0, 1, 1, 0]⟩,
       ⟨0, ![0, 0, 0, 0, 0, 0], ![1, 0, 0, 1, 0, 1]⟩]
 
-/-- Ten-gate monomial quadratic circuit witnessing quadratic realizability of `fourOutputMap`. -/
+/-- Seven-gate quadratic circuit computing `fourOutputMap`, establishing `QMCLe fourOutputMap 7`. -/
 def quadraticFourOutputCircuit : Circuit (Fin 6) (Fin 4) where
-  size := 10
+  size := 7
   left :=
     ![⟨0, ![1, 0, 0, 0, 0, 0], 0⟩,
+      ⟨0, ![1, 0, 1, 0, 0, 0], 0⟩,
+      ⟨0, ![1, 1, 1, 0, 0, 0], 0⟩,
       ⟨0, ![1, 0, 0, 0, 0, 0], 0⟩,
-      ⟨0, ![1, 0, 0, 0, 0, 0], 0⟩,
-      ⟨0, ![1, 0, 0, 0, 0, 0], 0⟩,
+      ⟨0, ![0, 0, 0, 1, 0, 0], 0⟩,
       ⟨0, ![0, 1, 0, 0, 0, 0], 0⟩,
-      ⟨0, ![0, 1, 0, 0, 0, 0], 0⟩,
-      ⟨0, ![0, 1, 0, 0, 0, 0], 0⟩,
-      ⟨0, ![0, 0, 1, 0, 0, 0], 0⟩,
-      ⟨0, ![0, 0, 1, 0, 0, 0], 0⟩,
-      ⟨0, ![0, 0, 0, 1, 0, 0], 0⟩]
+      ⟨0, ![0, 0, 1, 0, 0, 0], 0⟩]
   right :=
-    ![⟨0, ![0, 1, 0, 0, 0, 0], 0⟩,
-      ⟨0, ![0, 0, 1, 0, 0, 0], 0⟩,
+    ![⟨0, ![0, 1, 0, 1, 0, 0], 0⟩,
       ⟨0, ![0, 0, 0, 1, 0, 0], 0⟩,
-      ⟨0, ![0, 0, 0, 0, 0, 1], 0⟩,
-      ⟨0, ![0, 0, 1, 0, 0, 0], 0⟩,
-      ⟨0, ![0, 0, 0, 1, 0, 0], 0⟩,
-      ⟨0, ![0, 0, 0, 0, 0, 1], 0⟩,
-      ⟨0, ![0, 0, 0, 1, 0, 0], 0⟩,
+      ⟨0, ![1, 0, 0, 1, 0, 0], 0⟩,
+      ⟨0, ![0, 0, 1, 0, 0, 1], 0⟩,
       ⟨0, ![0, 0, 0, 0, 1, 0], 0⟩,
-      ⟨0, ![0, 0, 0, 0, 1, 0], 0⟩]
+      ⟨0, ![0, 0, 0, 0, 0, 1], 0⟩,
+      ⟨0, ![1, 1, 0, 0, 1, 0], 0⟩]
   out :=
-    ![⟨0, 0, ![0, 1, 0, 0, 0, 1, 0, 1, 0, 0]⟩,
-      ⟨0, 0, ![1, 0, 0, 0, 0, 0, 0, 1, 0, 0]⟩,
-      ⟨0, 0, ![1, 0, 1, 1, 0, 1, 0, 1, 0, 1]⟩,
-      ⟨0, 0, ![0, 1, 1, 0, 1, 0, 1, 1, 1, 0]⟩]
+    ![⟨0, ![1, 0, 0, 0, 0, 0], ![1, 0, 1, 0, 0, 0, 0]⟩,
+      ⟨0, ![0, 0, 0, 0, 0, 0], ![1, 1, 0, 0, 0, 0, 0]⟩,
+      ⟨0, ![1, 0, 0, 0, 0, 0], ![0, 0, 1, 1, 1, 0, 0]⟩,
+      ⟨0, ![0, 0, 0, 0, 0, 0], ![0, 1, 0, 0, 0, 1, 1]⟩]
 
 theorem sixGateFourOutputCircuit_computes : Computes sixGateFourOutputCircuit fourOutputMap := by
   intro x a
@@ -93,9 +96,12 @@ theorem quadraticFourOutputCircuit_computes :
 theorem mcLe_fourOutputMap_six : MCLe fourOutputMap 6 :=
   ⟨sixGateFourOutputCircuit, le_of_eq rfl, sixGateFourOutputCircuit_computes⟩
 
-theorem exists_qmcLe_fourOutputMap : ∃ t, QMCLe fourOutputMap t :=
-  ⟨10, quadraticFourOutputCircuit, quadraticFourOutputCircuit_isQuadratic, le_of_eq rfl,
+theorem qmcLe_fourOutputMap_seven : QMCLe fourOutputMap 7 :=
+  ⟨quadraticFourOutputCircuit, quadraticFourOutputCircuit_isQuadratic, le_of_eq rfl,
     quadraticFourOutputCircuit_computes⟩
+
+theorem exists_qmcLe_fourOutputMap : ∃ t, QMCLe fourOutputMap t :=
+  ⟨7, qmcLe_fourOutputMap_seven⟩
 
 /-! ### Bitmask table of all `652` six-input wedges -/
 
@@ -1021,6 +1027,15 @@ theorem not_qmcLe_fourOutputMap_six : ¬ QMCLe fourOutputMap 6 := by
         · exact Or.inr (Or.inr (Or.inl h))
         · exact Or.inr (Or.inr (Or.inr h))
         · exact Or.inr (Or.inl h)
+
+/-- No unrestricted XOR–AND circuit with at most five AND gates computes `fourOutputMap`. Together
+with `mcLe_fourOutputMap_six`, `qmcLe_fourOutputMap_seven`, and `not_qmcLe_fourOutputMap_six`,
+this establishes the exact values `MC(fourOutputMap) = 6` and `qMC(fourOutputMap) = 7`. -/
+theorem not_mcLe_fourOutputMap_five : ¬ MCLe fourOutputMap 5 := by
+  intro hmc
+  obtain ⟨C, hCq, hCsz, hCcomp⟩ :=
+    noSeparationUpToFiveGatesOnSixInputs 4 fourOutputMap exists_qmcLe_fourOutputMap 5 le_rfl hmc
+  exact not_qmcLe_fourOutputMap_six ⟨C, hCq, le_trans hCsz (by omega), hCcomp⟩
 
 /-- `fourOutputMap` separates multiplicative complexity from quadratic multiplicative complexity. -/
 theorem separates_fourOutputMap : Separates fourOutputMap :=

@@ -1,4 +1,3 @@
-import Mathlib.Data.Fin.Tuple.Basic
 import TruthMines.MultiplicativeComplexity.FewGateSeparations
 import TruthMines.MultiplicativeComplexity.QuadraticWeight
 
@@ -7,9 +6,12 @@ set_option autoImplicit false
 /-!
 # Five-gate optimality of quadratic circuits for quadratic maps
 
-We prove that for every number of inputs `n` and outputs, any map whose coordinates are quadratic
-over `𝔽₂` and that is computed by an XOR–AND circuit with `t ≤ 5` AND gates is also computed by a
-quadratic circuit with at most `t` AND gates (`qmcLe_of_mcLe_le_five`). In particular:
+We prove in Lean 4 that for every number of inputs `n` and outputs, any map whose coordinates are
+quadratic over `𝔽₂` and that is computed by an XOR–AND circuit with `t ≤ 5` AND gates is also
+computed by a quadratic circuit with at most `t` AND gates (`qmcLe_of_mcLe_le_five`). This
+machine-checks the general five-gate optimality theorem first given in written and finite-search
+form in `my-name-is-yu/math` (`research/mul5/small-budget`), using the Walsh-spectrum and
+light-fiber readout bounds from `QuadraticWeight`. In particular:
 
 * `noSeparationUpToFiveGatesOnSixInputs` settles `NoSeparationUpToFiveGatesOnSixInputs`, and
 * `not_separationWithFiveGates` settles `¬ SeparationWithFiveGates`.

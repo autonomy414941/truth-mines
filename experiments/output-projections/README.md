@@ -23,7 +23,7 @@ A subspace of dimension `d` never needs more than `d+2` quadratic gates.
 
 `TruthMines.MultiplicativeComplexity.OutputProjections.qmcLe_six_modulo_direction` states the upper bound in the circuit model of the original Lean development. For every nonzero direction `n`, a quadratic circuit with 6 AND gates computes the five outputs up to a multiple of `n`. The outputs with inner product 0 against `n` are then exact, and they span the projection with normal mask `n`.
 
-Lean does not check the lower bounds. They come from the search alone.
+`TruthMines.MultiplicativeComplexity.OutputProjectionLowerBounds.otherOutputProjectionsNeedSixGates` proves the matching unrestricted five-gate lower bound in Lean for all 28 nonzero directions other than masks `8`, `16`, and `24`, combining quotient-coset functional certificates with `qmcLe_of_mcLe_le_five` from `FiveGateOptimality`.
 
 ## Reproduce
 
@@ -53,4 +53,4 @@ Take a subspace of `d` independent outputs that needs `q` quadratic gates. An un
 - A circuit with `d+1` gates leaves at most one nonquadratic part. For `d` from 2 to 4, [the search for separations with few gates](../few-gate-separations/README.md) shows that `d+1` quadratic gates then suffice. For `d` = 1, a nonquadratic second gate cannot appear in a quadratic output, so the first gate alone computes the output.
 - By the table, no subspace needs more than `d+2` quadratic gates.
 
-Lean has not checked the lower bounds in the table or the search for separations.
+In Lean, `TruthMines/MultiplicativeComplexity/FiveGateOptimality.lean` proves the five-gate optimality step for arbitrary input and output counts, and `TruthMines/MultiplicativeComplexity/OutputProjectionLowerBounds.lean` proves the five-gate unrestricted lower bound for all 28 non-exceptional four-output projections.

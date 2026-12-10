@@ -41,11 +41,11 @@ Together with two known results, the table covers every circuit with at most fiv
 
 ## Scope
 
-The result covers these circuits only.
+The C search in this directory covers these circuits directly:
 
-- The circuit has six input variables. A circuit with five gates can use more than six independent linear forms, so the result says nothing about more inputs.
+- The circuit has six input variables. A circuit with five gates can use more than six independent linear forms, so the C search alone says nothing about more inputs.
 - The circuit has at most five AND gates.
-- The search is a C program. Lean has not checked its result.
+- The C program itself is a standalone search; the Lean library now proves the general result independently for every number of inputs and outputs (`TruthMines/MultiplicativeComplexity/FiveGateOptimality.lean`).
 
 ## How the search works
 
@@ -98,7 +98,14 @@ The same argument covers the projections onto fewer outputs, because a projectio
 
 ## Lean statements
 
-`TruthMines/MultiplicativeComplexity/FewGateSeparations.lean` states the results as propositions and marks them as open: `NoSeparationUpToFiveGatesOnSixInputs` and `OtherOutputProjectionsNeedSixGates`.
+`TruthMines/MultiplicativeComplexity/FewGateSeparations.lean` states the frontier questions, and companion modules in `TruthMines/MultiplicativeComplexity/` settle five of the six in Lean:
+
+- `FiveGateOptimality.lean` proves `noSeparationUpToFiveGatesOnSixInputs` and `not_separationWithFiveGates` (via the arbitrary-input theorem `qmcLe_of_mcLe_le_five`).
+- `FourOutputSeparation.lean` proves `separationWithFourOutputs` with exact bounds `MC = 6` and `qMC = 7`.
+- `OutputProjectionLowerBounds.lean` proves `otherOutputProjectionsNeedSixGates`.
+- `FiveInputOptimality.lean` proves `not_separationOnFiveInputs`.
+
+The remaining question `SeparationWithThreeOutputs` stays open.
 
 ## Next questions
 

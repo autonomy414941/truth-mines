@@ -8,7 +8,9 @@ set_option autoImplicit false
 
 On five inputs over `𝔽₂`, every Boolean map that has a quadratic circuit and an XOR–AND circuit with
 `t` AND gates also has a quadratic circuit with at most `t` AND gates. Consequently, no map on five
-inputs separates multiplicative complexity from quadratic multiplicative complexity.
+inputs separates multiplicative complexity from quadratic multiplicative complexity. This provides a
+machine-checked Lean 4 proof of the five-input optimality result first reported by exhaustive
+computation in `xennygrimmato/math` (`research/mm/quadratic-question.md`, Theorem 5).
 
 The proof partitions the gates of any circuit on `Fin 5 → F` by the number `ρ` of gates failing
 `HasQuadCancel`:
