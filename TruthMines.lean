@@ -162,3 +162,4 @@ import TruthMines.PlanarUnitDistanceFractionalBound.Main
 import TruthMines.PlanarUnitDistanceFractionalBound.Questions
 import TruthMines.FiniteDimensionalRotationStability.Questions
 import TruthMines.MooreGraphDegree57.Questions
+import TruthMines.ProjectivePlaneOrderTwelve.Questions

@@ -21,7 +21,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (102)
+## All packages (103)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -98,6 +98,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [PolytopeInvariants](PolytopeInvariants/README.md) | Free-sum rank of centered convex polytopes | |
 | [PostHocOraclePowerLoss](PostHocOraclePowerLoss/README.md) | Exact minimax power loss $\frac{1 - a/b}{4}$ for post-hoc significance levels on a menu $A \subseteq (0, 1]$ with $a = \inf A$ and $b = \sup A$ | |
 | [PostnikovStanley](PostnikovStanley/README.md) | Single-chain Newton polytopes of Postnikov–Stanley polynomials | |
+| [ProjectivePlaneOrderTwelve](ProjectivePlaneOrderTwelve/README.md) | Sharp $8$/$10$ classification of two-bounded order-$3$ subplane families in $S(2, 4, 40)$ (universal cap $\le 10$, abstract Barlotti $9 \to 10$ extension, Witt–Möbius $S(3, 4, 10)$ rigidity to $\mathrm{PG}(3, 3)$, sharp non-$\mathrm{PG}(3, 3)$ cap $\le 8$), and conditional lift to maximal $(40, 4)$-arcs in projective planes of order $12$ | |
 | [PropertyD](PropertyD/README.md) | Property $\mathcal{D}$ in finite groups | |
 | [QuadraticKreissPowerBounds](QuadraticKreissPowerBounds/README.md) | Sharp fixed-$K$ quadratic Kreiss power bound $P_2(2, K) = 2(K + \sqrt{K^2 - 1})$, $C_2(2) = 4$, and $C(2) \le \frac{128599}{25920} < 5$ | |
 | [QuadraticPermutationEquivalence](QuadraticPermutationEquivalence/README.md) | Quadratic permutation equivalence and fiberwise-linear shears | |
