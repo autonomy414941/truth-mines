@@ -13,65 +13,69 @@ Colliot-Thelene and Skorobogatov, [arXiv:2612.02859v1](https://arxiv.org/abs/261
 Burungale and Kezuka, [arXiv:2612.05177v1](https://arxiv.org/abs/2612.05177v1)). Recent rank-2
 investigations include finite-prime $\Sha[p^\infty] = 0$ checks for $p < 30000$ on $y^2 = x^3 + 39x$
 (Chang and Xiao, [arXiv:2611.38422v1](https://arxiv.org/abs/2611.38422v1)) and the rank-2 CM
-anticyclotomic BDP-regulator equivalence on $E_D : y^2 = x^3 - Dx$ (Calonge Fabregat,
-[arXiv:2611.09192v1](https://arxiv.org/abs/2611.09192v1)).
+two-variable Katz/Rubin height and BDP-regulator theory on $E_D : y^2 = x^3 - Dx$ (Calonge
+Fabregat, [arXiv:2611.09192v1](https://arxiv.org/abs/2611.09192v1)).
 
 ## Verified obstructions in analytic and Selmer rank at least two
 
-- **Symplectic Cassels-Tate radical barrier at $s^\circ \ge 2$ (`TruthMines/BSDHigherRankBarriers/SymplecticSelmerBarrier.lean`).**
+- **Unified symplectic Cassels-Tate radical barrier at $s^\circ \ge 2$ (`TruthMines/BSDHigherRankBarriers/SymplecticSelmerBarrier.lean`).**
   On concrete finite primary symplectic groups $\bigoplus_i (\mathbb{Z}/p^{n_i}\mathbb{Z})^2$
   ($n_i \ge 1$, $p$ prime), the radical of the alternating pairing restricted to $p$-torsion equals
-  $p \cdot (\Sha_{\mathrm{nd}}[p^2])$ (`shaGroupInRadical_iff_pMulP2Torsion`). While $s^\circ :=
-  \dim_{\mathbb{F}_p} \operatorname{Sel}_p(E)^\circ - \dim_{\mathbb{F}_p} E(\mathbb{Q})[p] \le 1$
-  forces $\Sha_{\mathrm{nd}}[p]^\circ = 0$ and $\operatorname{rank} E(\mathbb{Q}) = s^\circ$
-  (`corank_at_most_one_collapses_sha`, matching `arXiv:2612.02859v1` Cor. 1.3), for every $s^\circ
-  \ge 2$ and every threshold $M$, $\lfloor s^\circ / 2 \rfloor + 1$ distinct Mordell-Weil ranks and
-  finite nondegenerate symplectic models with $\#\Sha_{\mathrm{nd}} > M$ share identical
-  $(t, \dim \operatorname{Sel}_p, \dim \operatorname{Sel}_p^\circ, s^\circ)$
-  (`higher_rank_first_descent_indistinguishability`), and neither rational isogenies nor quadratic
-  base-changes can move a curve of rank $\ge 2$ into $s^\circ \le 1$.
-- **Single-step definite anticyclotomic rank-2 level-raising, dihedral $\lambda$-shift, and corank-2 parity barriers (`TruthMines/BSDHigherRankBarriers/AnticyclotomicRankTwoBarriers.lean`).**
+  $p \cdot (\Sha_{\mathrm{nd}}[p^2])$ (`shaGroupInRadical_iff_pMulP2Torsion`). Because the
+  Cassels-Tate pairing vanishes on $\Sha(E)[p^\infty]_{\mathrm{div}}$, $s^\circ \le 1$ without
+  external $\Sha$-finiteness permits $(\operatorname{rank} = 0, \operatorname{corank}\Sha_{\mathrm{div}} = 1)$
+  (`corank_at_most_one_allows_single_divisible_sha`, matching `arXiv:2612.02859v1` Lemma 1.1 and
+  `arXiv:2610.09370v1` Remark 4.2). At every $s^\circ \ge 2$, every threshold $M$, and every
+  sub-maximal rank $s^\circ - 2k$ ($1 \le k \le \lfloor s^\circ / 2 \rfloor$), a single finite-$\Sha$
+  model simultaneously realizes $\operatorname{rank} = s^\circ - 2k$, $\#\Sha_{\mathrm{nd}} > M$,
+  and nonzero $\Sha_{\mathrm{nd}}[p]^\circ$ with identical first-descent invariants
+  (`higher_rank_first_descent_indistinguishability`).
+- **Single-step definite anticyclotomic rank-2 level-raising, dihedral $\lambda$-shift, and three-way corank-2 ambiguity (`TruthMines/BSDHigherRankBarriers/AnticyclotomicRankTwoBarriers.lean`).**
   Starting from an analytic-rank-2 newform $f/K$ ($\varepsilon(f/K) = +1$), raising the level at any
-  single prime $\ell \nmid N$ either flips $\varepsilon(g/K) = -1$ when $\ell$ is $K$-inert
-  (forcing $L(g/K, 1) = 0$) or violates $K \hookrightarrow B'$ when $\ell$ is $K$-split
-  (`definite_single_prime_level_raising_obstruction`), explaining why Bertolini-Darmon (2005, Thm.
-  4.2) requires admissible pairs of $K$-inert primes (`admissible_inert_pair_preserves_definite_regime`).
-  Moreover, in $\mathrm{Gal}(K_\infty^-/\mathbb{Q}) = \Gamma^- \rtimes \{1, \tau\}$, every element
-  $\gamma\tau$ in the $K$-inert Frobenius coset satisfies $(\gamma\tau)^2 = 1$
-  (`dihedral_anticyclotomic_coset_sq_eq_one`), so $\mathrm{Frob}_{\mathfrak{l}/K} = 1$ yields
-  zero mod-$p$ $\lambda$-shift (`inert_frobenius_factor_zero_modPLambda`), while split BDP
-  congruences $\overline{G} = \overline{E}_\ell \overline{F} \ne 0$ with $\lambda(\overline{G}) = 0$
-  force $\lambda(\overline{F}) = 0$ (`split_euler_factor_monotone_modPLambda`). Finally,
-  $\operatorname{corank}_{\mathbb{Z}_p} \operatorname{Sel}_{p^\infty}(E/K) = 2$ combined with
-  Kato's bound $\operatorname{rank} E(\mathbb{Q}) \le 2$, $\operatorname{rank} E^K(\mathbb{Q}) = 0$,
-  $\#\Sha(E^K)[p^\infty] < \infty$, and even divisible-$\Sha$ corank admits the rank-0 model
-  $\Sha(E/\mathbb{Q})[p^\infty]_{\mathrm{div}} \cong (\mathbb{Q}_p/\mathbb{Z}_p)^2$
-  (`corank_two_kato_bound_allows_rank_zero_divisible_sha`), ruling out Xiong Wang's March 2026
-  deduction of $\operatorname{rank} E(\mathbb{Q}) = 2$.
-- **Bilinear vs. sesquilinear CM height sign discrepancy and $2 \times 2$ $p$-adic logarithm degeneracy (`TruthMines/BSDHigherRankBarriers/CMSesquilinearHeightReduction.lean`).**
-  Across any conjugation eigenbasis with minus-eigenspace $S^-$, the sesquilinear and literal
-  bilinear Gram determinants satisfy $\det(G_{\mathrm{sesq}}) = (-1)^{|S^-|} \det(G_{\mathrm{bil}})$
-  (`sesquilinearGram_det_eq_neg_one_pow_mul_bilinearGram_det`), flipping sign whenever $|S^-|$ is
-  odd (such as $(r^+, r^-) = (2, 1)$ on rank-2 $E_D : y^2 = x^3 - Dx$) and refuting the literal
-  bilinear reading $\Xi^2 = -q_p s_F$ modulo $25$ on $(E_{56}, \mathbb{Q}(\sqrt{-31}), 5)$
-  (`calonge_e56_mod25_refutes_bilinear_agboola_castella`, `arXiv:2611.09192v1` §8.7). In addition,
-  unlike rank-1 Baker-Brumer nonvanishing, $2 \times 2$ $p$-adic logarithm matrices admit all four
-  entries nonzero with $\det = 0$ whenever cross-ratios match
+  single prime $\ell \nmid N$ either flips $\varepsilon(g/K) = -1$ when $\ell$ is $K$-inert or
+  violates $K \hookrightarrow B'$ when $\ell$ is $K$-split (`definite_single_prime_level_raising_obstruction`),
+  whereas in $\mathrm{Gal}(K_\infty^-/\mathbb{Q}) = \Gamma^- \rtimes \{1, \tau\}$ every element of
+  the $K$-inert Frobenius coset satisfies $(\gamma\tau)^2 = 1$ (`dihedral_anticyclotomic_coset_sq_eq_one`)
+  and split BDP congruences $\overline{G} = \overline{E}_\ell \overline{F} \ne 0$ satisfy
+  $\lambda(\overline{G}) = \lambda(\overline{E}_\ell) + \lambda(\overline{F})$. Moreover, with
+  unrestricted divisible-$\Sha$ corank, $\operatorname{corank}_{\mathbb{Z}_p} \operatorname{Sel}_{p^\infty}(E/K) = 2$
+  plus Kato's bound $\operatorname{rank} E(\mathbb{Q}) \le 2$ and vanishing twist Selmer corank
+  permits both $(0, 2)$ and $(1, 1)$ alongside $(2, 0)$ (`corank_two_kato_bound_three_way_ambiguity`),
+  so even $1 \le \operatorname{rank} E(\mathbb{Q})$ does not rule out $(1, 1)$ without an
+  independent proof of divisible-$\Sha$ evenness.
+- **Anticyclotomic height rank-asymmetry vanishing, sesquilinear sign flip, and $2 \times 2$ $p$-adic logarithm degeneracy (`TruthMines/BSDHigherRankBarriers/TwoVariablePadicHeightReduction.lean`, `CMSesquilinearHeightReduction.lean`).**
+  Any $\tau$-odd rational anticyclotomic $p$-adic height pairing vanishes on both $M^+ \times M^+$
+  and $M^- \times M^-$ (`odd_pairing_self_eigenspace_vanishing`), and every $(r^+ + r^-) \times (r^+ + r^-)$
+  off-diagonal block matrix has $\det = 0$ whenever $r^+ \ne r^-$
+  (`offDiagonalBlockMatrix_det_eq_zero_of_ne`), with $X^{r^+ - r^-} \mid \det(X G_{\mathrm{cyc}} +
+  \beta G_{\mathrm{anti}})$ in $R[X]$ (`alpha_pow_dvd_two_variable_height_pencil_det`). Across any
+  conjugation eigenbasis, $\det(G_{\mathrm{sesq}}) = (-1)^{|S^-|} \det(G_{\mathrm{bil}})$ flips sign
+  for odd $|S^-|$, making literal bilinear BDP formulas incompatible with $q_p = q_\infty$
+  (`literal_bilinear_bdp_incompatible_with_regulator_equality`), while $2 \times 2$ $p$-adic
+  logarithm matrices admit all four entries nonzero with $\det = 0$
   (`rank_two_padic_log_all_entries_nonzero_yet_singular`, `arXiv:2611.09192v1` §9.1).
 
 ## Surviving hypotheses
 
-- **Corank-2 one-point bootstrap reduction (`rank_two_at_corank_two_iff_positive_rank`).**
-  Whenever $\operatorname{corank}_{\mathbb{Z}_p} \operatorname{Sel}_{p^\infty}(E/\mathbb{Q}) = 2$ is
-  established (for instance via two-prime Bertolini-Darmon admissible inert-pair congruences or
-  BDP Iwasawa main-conjecture divisibilities), symplectic parity of $\Sha(E/\mathbb{Q})[p^\infty]_{\mathrm{div}}$
-  makes $\operatorname{rank} E(\mathbb{Q}) = 2$ and finiteness of $\Sha(E/\mathbb{Q})[p^\infty]$
-  strictly equivalent to constructing a single rational point of infinite order
-  ($1 \le \operatorname{rank} E(\mathbb{Q})$), motivating higher-order $p$-adic Gross-Zagier /
-  Darmon-Rotger diagonal-cycle nonvanishing criteria in analytic rank 2.
-- **Rank-2 CM sesquilinear regulator-ratio equality (`sesquilinear_agboola_castella_iff_regulator_equality`).**
-  For fourth-power-free $D$ with $\operatorname{rank} E_D(\mathbb{Q}) = 2$ and good ordinary split
-  primes $p \equiv 1 \pmod 4$, proving $q_p(E_D) = q_\infty(E_D)$ (Calonge Fabregat,
-  `arXiv:2611.09192v1`, Conjecture 3.8) is strictly equivalent to the sesquilinear Agboola-Castella
-  anticyclotomic BDP formula $\Xi^2 = q_p s_F$, reducing the leading-term compatibility to
-  two-variable $p$-adic Rubin/Gross-Zagier height comparison on $(r^+, r^-) = (2, 1)$.
+- **Unconditional divisible-$\Sha$ evenness over $\mathbb{Q}_p$ at inert CM/RM primes and Bertolini-Darmon two-prime Selmer collapse (`EndomorphismDivisibleShaParity.lean`, `BertoliniDarmonReciprocityReduction.lean`).**
+  Directly over $\mathbb{Q}_p$, quadratic endomorphisms $J^2 = s \cdot I_\delta$ with residue
+  non-square $s$ force $\delta = \operatorname{corank}_{\mathbb{Z}_p} \Sha[p^\infty]_{\mathrm{div}}$
+  to be even independently of Mordell-Weil rank (`even_dim_of_matrix_sq_eq_nonsquare_scalar`,
+  `padic_intCast_nonsquare_of_zmod_nonsquare`), verified unconditionally for Gaussian CM curves
+  $E_\alpha : y^2 = x^3 - \alpha x$ over $\mathbb{Q}(i)$ at every prime $p \equiv 3 \pmod 4$,
+  Eisenstein CM curves $A_\beta : y^2 = x^3 + \beta$ over $\mathbb{Q}(\sqrt{-3})$ at every odd prime
+  $p \equiv 2 \pmod 3$, and $\mathbb{Q}$-rational RM abelian surfaces at inert primes. Paired with
+  two-prime Bertolini-Darmon Poitou-Tate reciprocity (`bertoliniDarmonSelmerLinearEquiv` giving
+  $\operatorname{Sel}(K, E[p^n]) \simeq (\mathbb{Z}/p^n\mathbb{Z})^2$ when
+  $\operatorname{Sel}^{[\ell_1, \ell_2]} = 0$), exhibiting one point of infinite order eliminates
+  the $(1, 1)$ profile and collapses the entire $p$-primary $\Sha$
+  (`inert_endomorphism_corank_two_one_point_collapse`, `selmer_dim_two_even_divSha_complete_collapse`).
+- **Two-variable Katz/Rubin height identities and rank-2 CM sesquilinear regulator equality (`TwoVariablePadicHeightReduction.lean`, `CMSesquilinearHeightReduction.lean`).**
+  Over any ring with $\iota^2 = -1$, the directional height matrix $(a - b)H - (a + b)\iota J$ has
+  determinant $(a - b)^2 \det H - (a + b)^2 j^2$ (`katz_three_direction_height_pencil_det`,
+  `arXiv:2611.09192v1` Theorem A), Rubin's elliptic-unit vector $x^* = \operatorname{adj}(H - \iota J)\ell$
+  satisfies $\ell \cdot x^* = Q_\lambda^{\mathsf{T}} H Q_\lambda = h^+(Q_\lambda)$
+  (`rubin_elliptic_unit_zero_log_height_identity`, Theorem B), and proving $q_p(E_D) = q_\infty(E_D)$
+  (`arXiv:2611.09192v1`, Conjecture 3.8) remains strictly equivalent to the sesquilinear
+  Agboola-Castella formula $\Xi^2 = q_p s_F$ (`sesquilinear_agboola_castella_iff_regulator_equality`,
+  Theorem 7.4).
