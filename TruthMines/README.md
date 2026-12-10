@@ -21,7 +21,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (114)
+## All packages (115)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -63,6 +63,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [GaussGroupFunction](GaussGroupFunction/README.md) | Group-theoretical Gauss function below three | |
 | [GlobalAlignmentKernel](GlobalAlignmentKernel/README.md) | Global alignment kernel PSD characterization and Gaussian counterexample | |
 | [HadamardOpenOrders](HadamardOpenOrders/README.md) | Odd-prime signed automorphism candidate superset at open order $2676$, Paley-quaternion construction of a $12 \times 12$ odd orbit frame ($A A^{\mathsf{T}} = 2676 I_{12}$) with exact block-circulant lift equivalence, unconditional Sylow-normalizer prime obstructions across open Hadamard orders, and sharp $2$-group stabilizer bound $8$ for $4 \times 4$ odd frames at $p \equiv 11 \pmod{12}$ | |
+| [HadwigerCoveringFourDim](HadwigerCoveringFourDim/README.md) | Four-dimensional Hadwiger covering problem: unconditional centrally symmetric bound $H_4^s \le 32$, partial-retreat and max-det width-frame reduction for $H_4 \le 91$ (closing Subcase 1, Subcase 2(a), all two-skeleton / balanced-midpoint cases, the seven-tier total-sum contraction staircase across $3$-vs-$1$ contact matrices, and universal 12D $S_4$-orbit open $\ell_\infty$-ball perturbations), and sharp obstruction witnesses | |
 | [HadwigerK7](HadwigerK7/README.md) | In an 8-contraction-critical graph with no $K_7$ minor, a degree-nine vertex whose open neighborhood is $K_4$-free with minimum degree at least four has a unique possible neighborhood, the 19-edge graph $H_{9,19}$. | |
 | [HalperinToralRank](HalperinToralRank/README.md) | Negative answer to the Ames–Cagliero–Cruz multigrading question at $(5, 15)$ ($\dim Z(\mathfrak{g}) = 1085$), infinite-family exponential Euler-polynomial deficit $\le \exp(-z/800) 2^z$, and minimal-Sullivan Poincaré CDGA multigrading transfer for Halperin's toral rank conjecture | |
 | [HeilbronnTriangle](HeilbronnTriangle/README.md) | Exact unit-disk values for three through six points, the all-orders convex-position formula, and Beyleveld’s fourteen-point square construction ($h(14) > 0.024303979620992486$) | |
