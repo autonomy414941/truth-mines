@@ -68,7 +68,8 @@ theorem projectedNrcDefectStratificationThree_refuted :
 
 /-- Cayley–Bacharach degree-`e` hypersurface form relations induce left-kernel vectors of
 Chowdhury's arc matrix `M_v^{↑e}` in all characteristics and vanish identically on projective
-`m`-arcs whenever `r + 2 ≤ m ≤ e (r + 1) + 1` (in particular at the one-step `H4*` threshold for `r ≥ 4`). -/
+`m`-arcs throughout `r + 2 ≤ m ≤ e (r + 1) + 1` (yielding vanishing at the one-step `H4*`
+threshold `m = 3 r - 1`, `e = r - 2` for `r ≥ 4` as a corollary). -/
 @[open_question, search_keys "Chowdhury arc matrix" "Cayley-Bacharach" "hypersurface form relation" "MDS conjecture"]
 def FormRelationChowdhuryKernelsAndArcVanishing : Prop :=
   (∀ (K : Type) [Field K] {m r e : ℕ} (v : Fin m → Fin (r + 2) → K),
@@ -77,17 +78,22 @@ def FormRelationChowdhuryKernelsAndArcVanishing : Prop :=
   (∀ (K : Type) [Field K] {m r e : ℕ} (v : Fin m → Fin (r + 2) → K),
     Odd e → ∀ {c : Fin (r + 1) → Fin m → K}, (∀ a, IsFormRelation v e (c a)) →
       InChowdhuryLeftKernel v e (relationMinor c)) ∧
+  (∀ (K : Type) [Field K] {m r e : ℕ} (v : Fin m → Fin (r + 2) → K),
+    IsArc v → r + 2 ≤ m → m ≤ e * (r + 1) + 1 →
+      ∀ {c : Fin m → K}, IsFormRelation v e c → c = 0) ∧
   (∀ (K : Type) [Field K] {r : ℕ}, 4 ≤ r →
     ∀ (v : Fin (3 * r - 1) → Fin (r + 2) → K), IsArc v →
       ∀ {c : Fin (3 * r - 1) → K}, IsFormRelation v (r - 2) c → c = 0)
 
 theorem formRelationChowdhuryKernelsAndArcVanishing_proved :
     FormRelationChowdhuryKernelsAndArcVanishing := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro K _ m r e v he he0 c hc
-    exact formRelation_product_mem_chowdhuryLeftKernel v he he0 hc
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro K _ m r e v he hePos c hc
+    exact formRelation_product_mem_chowdhuryLeftKernel v he hePos hc
   · intro K _ m r e v he c hc
     exact formRelation_minor_mem_chowdhuryLeftKernel v he hc
+  · intro K _ m r e v hv hmr hm c hc
+    exact formRelation_eq_zero_of_isArc v hv hmr hm hc
   · intro K _ r hr v hv c hc
     exact formRelation_eq_zero_at_h4star_level hr v hv hc
 
