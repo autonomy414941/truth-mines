@@ -8,7 +8,6 @@ set_option autoImplicit false
 namespace TruthMines.ShannonCapacitySevenCycle
 
 theorem octogesimalCross_valid : ValidShape 80 21 octogesimalCrossSizes octogesimalCrossSepByA :=
-  validShape_of_singleBatchProduct (by decide) fortyFiveCross_valid midThirtyFiveTower_valid
-    octogesimalCross_meta_ok octogesimalCross_cov_ok octogesimalCross_tiles_ok
+  validShape_of_directProduct (by decide) fortyFiveCross_valid midThirtyFiveTower_valid octogesimalCross_direct_ok
 
 end TruthMines.ShannonCapacitySevenCycle

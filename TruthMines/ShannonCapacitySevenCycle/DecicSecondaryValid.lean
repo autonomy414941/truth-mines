@@ -8,19 +8,24 @@ import TruthMines.ShannonCapacitySevenCycle.DecicSecondarySymmLRR
 import TruthMines.ShannonCapacitySevenCycle.DecicSecondarySymmRLL
 import TruthMines.ShannonCapacitySevenCycle.DecicSecondarySymmRLR
 import TruthMines.ShannonCapacitySevenCycle.DecicSecondarySymmRRL
-import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryTileLL
-import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryTileLR
-import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryTileRL
-import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryTileRR
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryTileLLLL
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryTileLLLR
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryTileLLRL
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryTileLLRR
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryTileLRLL
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryTileLRLR
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryTileLRRL
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryTileLRRR
+import TruthMines.ShannonCapacitySevenCycle.DecicSecondaryTileRLLL
 
 set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacitySevenCycle
 
 theorem decicSecondary_valid : ValidShape 10 1309 decicSecondarySizes decicSecondarySepByA :=
-  validShape_of_fastShardedProduct (by decide) quinticPower_valid quinticPower_valid
-    decicSecondary_sz_cov_ok decicSecondary_sz_batch_ok decicSecondary_rpacked_ok
+  validShape_of_localShardedProduct (by decide) quinticPower_valid quinticPower_valid
+    decicSecondary_sz_cov_ok decicSecondary_sz_batch_ok
     decicSecondary_symm_cov_ok (fastSymmOK_append (fastSymmOK_append (checkFastSymmBlockBatch_sound decicSecondary_symm_LLL_ok) (fastSymmOK_append (checkFastSymmBlockBatch_sound decicSecondary_symm_LLR_ok) (checkFastSymmBlockBatch_sound decicSecondary_symm_LRL_ok))) (fastSymmOK_append (fastSymmOK_append (checkFastSymmBlockBatch_sound decicSecondary_symm_LRR_ok) (checkFastSymmBlockBatch_sound decicSecondary_symm_RLL_ok)) (fastSymmOK_append (checkFastSymmBlockBatch_sound decicSecondary_symm_RLR_ok) (checkFastSymmBlockBatch_sound decicSecondary_symm_RRL_ok))))
-    decicSecondary_cov_ok (fun hCtx => (tileRectOK_append (tileRectOK_append (tileRectOK_of_batch hCtx rfl decicSecondary_tiles_LL_ok) (tileRectOK_of_batch hCtx rfl decicSecondary_tiles_LR_ok)) (tileRectOK_append (tileRectOK_of_batch hCtx rfl decicSecondary_tiles_RL_ok) (tileRectOK_of_batch hCtx rfl decicSecondary_tiles_RR_ok))))
+    decicSecondary_cov_ok (fun hRows => (tileRectOK_append (tileRectOK_append (tileRectOK_append (tileRectOK_of_localShard hRows rfl decicSecondary_tiles_LLLL_ok) (tileRectOK_of_localShard hRows rfl decicSecondary_tiles_LLLR_ok)) (tileRectOK_append (tileRectOK_of_localShard hRows rfl decicSecondary_tiles_LLRL_ok) (tileRectOK_of_localShard hRows rfl decicSecondary_tiles_LLRR_ok))) (tileRectOK_append (tileRectOK_append (tileRectOK_of_localShard hRows rfl decicSecondary_tiles_LRLL_ok) (tileRectOK_of_localShard hRows rfl decicSecondary_tiles_LRLR_ok)) (tileRectOK_append (tileRectOK_of_localShard hRows rfl decicSecondary_tiles_LRRL_ok) (tileRectOK_append (tileRectOK_of_localShard hRows rfl decicSecondary_tiles_LRRR_ok) (tileRectOK_of_localShard hRows rfl decicSecondary_tiles_RLLL_ok))))))
 
 end TruthMines.ShannonCapacitySevenCycle

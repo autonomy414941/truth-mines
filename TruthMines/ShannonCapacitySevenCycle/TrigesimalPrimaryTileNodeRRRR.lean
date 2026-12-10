@@ -1,18 +1,21 @@
 import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
 import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryMetaCert
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRRLRRL
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRRLRRR
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRRRLLL
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRRRLLR
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRRLLLLL
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRRLLLLR
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRRLLLRL
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRRLLLRR
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRRLLRLL
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRRLLRLR
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRRLLRRL
 
 set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacitySevenCycle
 
 theorem trigesimalPrimary_tileNode_RRRR_ok
-    (hCtx : ProductTileCtx 3571 107 1229 quinticPowerSepRPacked quinticPowerSepByA trigesimalPrimaryRowsPacked) :
+    (hRows : ProductRowsBound 3571 107 1229 trigesimalPrimaryRowsPacked) :
     ∀ rect ∈ trigesimalPrimaryRectNode_RRRR,
       TileRectOK quarterCenturyTowerSepByA quinticPowerSepByA trigesimalPrimaryRowsPacked trigesimalPrimarySepByA 1229 rect :=
-  (tileRectOK_append (tileRectOK_append (tileRectOK_of_batch hCtx rfl trigesimalPrimary_tiles_RRLRRL_ok) (tileRectOK_of_batch hCtx rfl trigesimalPrimary_tiles_RRLRRR_ok)) (tileRectOK_append (tileRectOK_of_batch hCtx rfl trigesimalPrimary_tiles_RRRLLL_ok) (tileRectOK_of_batch hCtx rfl trigesimalPrimary_tiles_RRRLLR_ok)))
+  (tileRectOK_append (tileRectOK_append (tileRectOK_of_localShard hRows rfl trigesimalPrimary_tiles_RRLLLLL_ok) (tileRectOK_append (tileRectOK_of_localShard hRows rfl trigesimalPrimary_tiles_RRLLLLR_ok) (tileRectOK_of_localShard hRows rfl trigesimalPrimary_tiles_RRLLLRL_ok))) (tileRectOK_append (tileRectOK_append (tileRectOK_of_localShard hRows rfl trigesimalPrimary_tiles_RRLLLRR_ok) (tileRectOK_of_localShard hRows rfl trigesimalPrimary_tiles_RRLLRLL_ok)) (tileRectOK_append (tileRectOK_of_localShard hRows rfl trigesimalPrimary_tiles_RRLLRLR_ok) (tileRectOK_of_localShard hRows rfl trigesimalPrimary_tiles_RRLLRRL_ok))))
 
 end TruthMines.ShannonCapacitySevenCycle

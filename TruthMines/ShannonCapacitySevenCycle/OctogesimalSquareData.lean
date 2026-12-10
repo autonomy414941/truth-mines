@@ -10,4 +10,6 @@ noncomputable def octogesimalSquareSepByA : BST (BST Nat) := (@BST.node (BST Nat
 
 noncomputable def octogesimalSquareRowsPacked : BST (Nat) := (@BST.node (Nat) 1 0x1800200010004 (@BST.node (Nat) 0 0x2800300020002000100050000800600000001 (@BST.empty (Nat)) (@BST.empty (Nat))) (@BST.empty (Nat)))
 
+noncomputable def octogesimalSquareSepUpper : BST (Nat) := (@BST.node (Nat) 0 2 (@BST.empty (Nat)) (@BST.empty (Nat)))
+
 end TruthMines.ShannonCapacitySevenCycle

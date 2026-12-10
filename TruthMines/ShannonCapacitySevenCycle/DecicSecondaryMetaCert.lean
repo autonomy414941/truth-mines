@@ -47,23 +47,53 @@ def decicSecondarySymmNodeBlocks_R : List (Nat × Nat) :=
 def decicSecondaryAllSymmBlocks : List (Nat × Nat) :=
   decicSecondarySymmNodeBlocks_L ++ decicSecondarySymmNodeBlocks_R
 
-def decicSecondaryRects_LL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 64, 0, 64), (0, 128, 64, 64), (0, 192, 128, 64), (0, 256, 192, 64), (0, 320, 256, 64), (0, 384, 320, 64), (0, 448, 384, 64), (0, 512, 448, 64), (0, 576, 512, 64), (0, 640, 576, 64)]
+def decicSecondaryRects_LLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 32, 0, 32), (0, 64, 32, 32), (0, 96, 64, 32), (0, 128, 96, 32), (0, 160, 128, 32), (0, 192, 160, 32), (0, 224, 192, 32), (0, 256, 224, 32), (0, 288, 256, 32), (0, 320, 288, 32)]
 
-def decicSecondaryRects_LR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 704, 640, 64), (0, 768, 704, 64), (0, 832, 768, 64), (0, 896, 832, 64), (0, 960, 896, 64)]
+def decicSecondaryRects_LLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 352, 320, 32), (0, 384, 352, 32), (0, 416, 384, 32), (0, 448, 416, 32), (0, 480, 448, 32), (0, 512, 480, 32)]
 
-def decicSecondaryRects_RL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1024, 960, 64), (0, 1088, 1024, 64), (0, 1152, 1088, 64), (0, 1216, 1152, 64), (0, 1280, 1216, 64)]
+def decicSecondaryRects_LLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 544, 512, 32), (0, 576, 544, 32), (0, 608, 576, 32), (0, 640, 608, 32), (0, 672, 640, 32)]
 
-def decicSecondaryRects_RR : List (Nat × Nat × Nat × Nat) :=
+def decicSecondaryRects_LLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 704, 672, 32), (0, 736, 704, 32), (0, 768, 736, 32), (0, 800, 768, 32), (0, 832, 800, 32), (0, 864, 832, 32)]
+
+def decicSecondaryRects_LRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 896, 864, 32), (0, 928, 896, 32), (0, 960, 928, 32)]
+
+def decicSecondaryRects_LRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 992, 960, 32), (0, 1024, 992, 32), (0, 1056, 1024, 32)]
+
+def decicSecondaryRects_LRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1088, 1056, 32), (0, 1120, 1088, 32), (0, 1152, 1120, 32)]
+
+def decicSecondaryRects_LRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1184, 1152, 32), (0, 1216, 1184, 32), (0, 1248, 1216, 32), (0, 1280, 1248, 32)]
+
+def decicSecondaryRects_RLLL : List (Nat × Nat × Nat × Nat) :=
   [(0, 1309, 1280, 29)]
 
+def decicSecondaryRectNode_LL : List (Nat × Nat × Nat × Nat) :=
+  decicSecondaryRects_LLLL ++ decicSecondaryRects_LLLR
+
+def decicSecondaryRectNode_LR : List (Nat × Nat × Nat × Nat) :=
+  decicSecondaryRects_LLRL ++ decicSecondaryRects_LLRR
+
 def decicSecondaryRectNode_L : List (Nat × Nat × Nat × Nat) :=
-  decicSecondaryRects_LL ++ decicSecondaryRects_LR
+  decicSecondaryRectNode_LL ++ decicSecondaryRectNode_LR
+
+def decicSecondaryRectNode_RL : List (Nat × Nat × Nat × Nat) :=
+  decicSecondaryRects_LRLL ++ decicSecondaryRects_LRLR
+
+def decicSecondaryRectNode_RRR : List (Nat × Nat × Nat × Nat) :=
+  decicSecondaryRects_LRRR ++ decicSecondaryRects_RLLL
+
+def decicSecondaryRectNode_RR : List (Nat × Nat × Nat × Nat) :=
+  decicSecondaryRects_LRRL ++ decicSecondaryRectNode_RRR
 
 def decicSecondaryRectNode_R : List (Nat × Nat × Nat × Nat) :=
-  decicSecondaryRects_RL ++ decicSecondaryRects_RR
+  decicSecondaryRectNode_RL ++ decicSecondaryRectNode_RR
 
 def decicSecondaryAllTileRects : List (Nat × Nat × Nat × Nat) :=
   decicSecondaryRectNode_L ++ decicSecondaryRectNode_R
@@ -75,10 +105,6 @@ theorem decicSecondary_sz_cov_ok :
 theorem decicSecondary_sz_batch_ok :
     checkProductSizesBatch 107 107 1309 quinticPowerSizes quinticPowerSizes
       decicSecondarySizes decicSecondaryRowsPacked decicSecondarySizeChunks = true := by
-  decide +kernel
-
-theorem decicSecondary_rpacked_ok :
-    checkRPackedSound 107 quinticPowerSepRPacked quinticPowerSepByA = true := by
   decide +kernel
 
 theorem decicSecondary_symm_cov_ok :

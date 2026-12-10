@@ -14,23 +14,65 @@ def triplePowerSymmBlocks_Root : List (Nat × Nat) :=
 
 def triplePowerAllSymmBlocks : List (Nat × Nat) := triplePowerSymmBlocks_Root
 
-def triplePowerRects_LL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 64, 0, 64), (0, 128, 64, 64)]
+def triplePowerRects_LLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 32, 0, 32)]
 
-def triplePowerRects_LR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 192, 128, 64), (0, 256, 192, 64)]
+def triplePowerRects_LLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 64, 32, 32)]
 
-def triplePowerRects_RL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 320, 256, 64), (0, 384, 320, 64)]
+def triplePowerRects_LLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 96, 64, 32), (0, 128, 96, 32)]
 
-def triplePowerRects_RR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 448, 384, 64), (0, 479, 448, 31)]
+def triplePowerRects_LLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 160, 128, 32), (0, 192, 160, 32)]
+
+def triplePowerRects_LRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 224, 192, 32), (0, 256, 224, 32)]
+
+def triplePowerRects_LRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 288, 256, 32)]
+
+def triplePowerRects_LRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 320, 288, 32), (0, 352, 320, 32)]
+
+def triplePowerRects_LRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 384, 352, 32)]
+
+def triplePowerRects_RLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 416, 384, 32)]
+
+def triplePowerRects_RLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 448, 416, 32)]
+
+def triplePowerRects_RLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 479, 448, 31)]
+
+def triplePowerRectNode_LL : List (Nat × Nat × Nat × Nat) :=
+  triplePowerRects_LLLL ++ triplePowerRects_LLLR
+
+def triplePowerRectNode_LRR : List (Nat × Nat × Nat × Nat) :=
+  triplePowerRects_LLRR ++ triplePowerRects_LRLL
+
+def triplePowerRectNode_LR : List (Nat × Nat × Nat × Nat) :=
+  triplePowerRects_LLRL ++ triplePowerRectNode_LRR
 
 def triplePowerRectNode_L : List (Nat × Nat × Nat × Nat) :=
-  triplePowerRects_LL ++ triplePowerRects_LR
+  triplePowerRectNode_LL ++ triplePowerRectNode_LR
+
+def triplePowerRectNode_RLR : List (Nat × Nat × Nat × Nat) :=
+  triplePowerRects_LRRL ++ triplePowerRects_LRRR
+
+def triplePowerRectNode_RL : List (Nat × Nat × Nat × Nat) :=
+  triplePowerRects_LRLR ++ triplePowerRectNode_RLR
+
+def triplePowerRectNode_RRR : List (Nat × Nat × Nat × Nat) :=
+  triplePowerRects_RLLR ++ triplePowerRects_RLRL
+
+def triplePowerRectNode_RR : List (Nat × Nat × Nat × Nat) :=
+  triplePowerRects_RLLL ++ triplePowerRectNode_RRR
 
 def triplePowerRectNode_R : List (Nat × Nat × Nat × Nat) :=
-  triplePowerRects_RL ++ triplePowerRects_RR
+  triplePowerRectNode_RL ++ triplePowerRectNode_RR
 
 def triplePowerAllTileRects : List (Nat × Nat × Nat × Nat) :=
   triplePowerRectNode_L ++ triplePowerRectNode_R
@@ -42,10 +84,6 @@ theorem triplePower_sz_cov_ok :
 theorem triplePower_sz_batch_ok :
     checkProductSizesBatch 110 12 479 pairPowerSizes unitLetterSizes
       triplePowerSizes triplePowerRowsPacked triplePowerSizeChunks = true := by
-  decide +kernel
-
-theorem triplePower_rpacked_ok :
-    checkRPackedSound 12 unitLetterSepRPacked unitLetterSepByA = true := by
   decide +kernel
 
 theorem triplePower_symm_cov_ok :

@@ -873,6 +873,284 @@ def ProductTileCtx (nL nR nG : ℕ) (sepRPacked : BST ℕ) (sepRByA : BST (BST �
   RPackedSoundProp nR sepRPacked sepRByA ∧
   (∀ u < nG, ∀ p ∈ unpackPairsFO (rowsPacked.getD 0 u), p.1 < nL ∧ p.2 < nR)
 
+/-! ## Soundness of `checkFastRPackedBatch` -/
+
+def FastRRowOK (nR : ℕ) (sepRPacked : BST ℕ) (sepRByA : BST (BST ℕ)) (b : ℕ) : Prop :=
+  (decodeU16 (sepRPacked.getD 0 b)).Nodup ∧
+  ∀ y ∈ decodeU16 (sepRPacked.getD 0 b), y < nR ∧ sepBit sepRByA b y = true
+
+private def RRowListOK (nR selfB : ℕ) (sepRByA : BST (BST ℕ)) (minB : ℕ) (xs : List ℕ) : Prop :=
+  xs.Pairwise (· < ·) ∧
+  ∀ y ∈ xs, minB ≤ y ∧ y < nR ∧ sepBit sepRByA selfB y = true
+
+private def FastRRowInv (nR selfB : ℕ) (sepRByA : BST (BST ℕ)) (nInit : ℕ) :
+    FastRRowState → Prop
+  | .ok => RRowListOK nR selfB sepRByA 0 (decodeU16 nInit)
+  | .fail => True
+  | .cont n minB curBand bandMask =>
+      bandMask = (sepRByA.getD .empty selfB).getD 0 curBand ∧
+      (RRowListOK nR selfB sepRByA minB (decodeU16 n) →
+       RRowListOK nR selfB sepRByA 0 (decodeU16 nInit))
+
+private theorem fastRRowStep_inv {nR selfB nInit : ℕ} {powBST : BST ℕ}
+    (hPow : ∀ off < 256, powBST.getD 1 off = 2 ^ off)
+    {sepRByA : BST (BST ℕ)} (st : FastRRowState)
+    (hst : FastRRowInv nR selfB sepRByA nInit st) :
+    FastRRowInv nR selfB sepRByA nInit
+      (fastRRowStep nR selfB powBST (sepRByA.getD .empty selfB) st) := by
+  cases st with
+  | ok => exact hst
+  | fail => trivial
+  | cont n minB curBand bandMask =>
+      rcases hst with ⟨hMaskEq, hBack⟩
+      unfold fastRRowStep
+      dsimp only
+      cases hn : Nat.beq n 0
+      · simp only [bcond_eq_ite, Bool.false_eq_true, ↓reduceIte]
+        have hnNe : n ≠ 0 := (nat_beq_eq_false n 0).mp hn
+        cases hr : Nat.beq (Nat.mod n 65536) 0
+        · simp only [Bool.false_eq_true, ↓reduceIte]
+          have hrNe : n % 65536 ≠ 0 := (nat_beq_eq_false (n % 65536) 0).mp hr
+          cases hGuard :
+              Bool.or (Bool.not (Nat.ble minB (Nat.sub (Nat.mod n 65536) 1)))
+                (Bool.or (Bool.not (Nat.ble (Nat.add (Nat.sub (Nat.mod n 65536) 1) 1) nR))
+                         (Nat.beq selfB (Nat.sub (Nat.mod n 65536) 1)))
+          · simp only [Bool.false_eq_true, ↓reduceIte, forceNat_eq,
+              nat_div_eq, nat_mod_eq, nat_sub_eq, nat_add_eq]
+            simp only [Bool.or_eq_false_iff, Bool.not_eq_false', nat_sub_eq, nat_mod_eq,
+              nat_add_eq] at hGuard
+            rcases hGuard with ⟨hMinBle, hLtBle, hNeBeq⟩
+            have hMinLe : minB ≤ n % 65536 - 1 := Nat.le_of_ble_eq_true hMinBle
+            have hLtNR : n % 65536 - 1 < nR := Nat.le_of_ble_eq_true hLtBle
+            have hSelfNe : selfB ≠ n % 65536 - 1 := (nat_beq_eq_false _ _).mp hNeBeq
+            let bVal := n % 65536 - 1
+            let bMask :=
+              if (Nat.beq (bVal / 256) curBand) = true then bandMask
+              else (sepRByA.getD .empty selfB).getD 0 (bVal / 256)
+            have hBMaskEq : bMask = (sepRByA.getD .empty selfB).getD 0 (bVal / 256) := by
+              dsimp only [bMask]
+              cases hEqB : Nat.beq (bVal / 256) curBand
+              · rfl
+              · simp [Nat.eq_of_beq_eq_true hEqB, hMaskEq]
+            cases hBit :
+                Bool.not
+                  (Nat.beq
+                    (((if (Nat.beq (bVal / 256) curBand) = true then bandMask
+                       else (sepRByA.getD .empty selfB).getD 0 (bVal / 256)) /
+                      powBST.getD 1 (bVal % 256)) % 2) 1)
+            · simp only [Bool.false_eq_true, ↓reduceIte]
+              simp only [Bool.not_eq_false'] at hBit
+              change FastRRowInv nR selfB sepRByA nInit
+                (.cont (n / 65536) (bVal + 1) (bVal / 256) bMask)
+              refine ⟨hBMaskEq, fun hTail => hBack ?_⟩
+              rw [decodeU16_step hnNe hrNe]
+              change RRowListOK nR selfB sepRByA minB (bVal :: decodeU16 (n / 65536))
+              have hSep : sepBit sepRByA selfB bVal = true := by
+                unfold sepBit
+                have hSelfBeqF : Nat.beq selfB bVal = false :=
+                  (nat_beq_eq_false selfB bVal).mpr hSelfNe
+                rw [hSelfBeqF, Bool.not_false, Bool.true_and]
+                simp only [nat_div_eq, nat_mod_eq]
+                rw [testBit_eq_div_pow_mod, ← hPow (bVal % 256) (Nat.mod_lt bVal (by decide)),
+                    ← hBMaskEq]
+                exact hBit
+              refine ⟨List.Pairwise.cons (fun y hy => ?_) hTail.1, fun y hy => ?_⟩
+              · exact lt_of_lt_of_le (Nat.lt_succ_self bVal) (hTail.2 y hy).1
+              · rcases List.mem_cons.mp hy with rfl | htl
+                · exact ⟨hMinLe, hLtNR, hSep⟩
+                · rcases hTail.2 y htl with ⟨hy1, hy2, hy3⟩
+                  exact ⟨by omega, hy2, hy3⟩
+            · trivial
+          · trivial
+        · simp only [↓reduceIte, FastRRowInv]
+          have hr0 : n % 65536 = 0 := Nat.eq_of_beq_eq_true hr
+          apply hBack
+          rw [decodeU16_of_mod_zero n hr0]
+          exact ⟨List.Pairwise.nil, fun _ h => nomatch h⟩
+      · simp only [bcond_eq_ite, ↓reduceIte, FastRRowInv]
+        have hn0 : n = 0 := Nat.eq_of_beq_eq_true hn
+        apply hBack
+        rw [hn0, decodeU16_zero]
+        exact ⟨List.Pairwise.nil, fun _ h => nomatch h⟩
+
+private theorem runFastRRow_leaf (step : FastRRowState → FastRRowState) (s : FastRRowState) :
+    runFastRRow step .leaf s = step s := rfl
+
+private theorem runFastRRow_node (step : FastRRowState → FastRRowState)
+    (l r : BLoop) (s : FastRRowState) :
+    runFastRRow step (.node l r) s =
+      match runFastRRow step l s with
+      | .ok => .ok
+      | .fail => .fail
+      | .cont n minB curBand bandMask =>
+          runFastRRow step r (.cont n minB curBand bandMask) := rfl
+
+private theorem runFastRRow_inv (step : FastRRowState → FastRRowState)
+    (P : FastRRowState → Prop) (hStep : ∀ s, P s → P (step s)) :
+    ∀ (t : BLoop) (st : FastRRowState), P st → P (runFastRRow step t st)
+  | .leaf, st, hst => by rw [runFastRRow_leaf]; exact hStep st hst
+  | .node l r, st, hst => by
+      rw [runFastRRow_node]
+      have hL := runFastRRow_inv step P hStep l st hst
+      cases hOut : runFastRRow step l st with
+      | ok => rw [hOut] at hL; exact hL
+      | fail => rw [hOut] at hL; exact hL
+      | cont n minB curBand bandMask =>
+          rw [hOut] at hL
+          exact runFastRRow_inv step P hStep r (.cont n minB curBand bandMask) hL
+
+private theorem checkFastRPackedRow_sound {nR selfB : ℕ} {powBST sepRPacked : BST ℕ}
+    (hPow : ∀ off < 256, powBST.getD 1 off = 2 ^ off)
+    {sepRByA : BST (BST ℕ)}
+    (h : checkFastRPackedRow nR selfB powBST sepRPacked sepRByA = true) :
+    FastRRowOK nR sepRPacked sepRByA selfB := by
+  unfold checkFastRPackedRow at h
+  dsimp only at h
+  cases hn0 : Nat.beq (sepRPacked.getD 0 selfB) 0
+  · rw [hn0] at h
+    simp only [bcond_eq_ite, Bool.false_eq_true, ↓reduceIte, seqBST_eq] at h
+    have hInv := runFastRRow_inv
+      (fastRRowStep nR selfB powBST (sepRByA.getD .empty selfB))
+      (FastRRowInv nR selfB sepRByA (sepRPacked.getD 0 selfB))
+      (fastRRowStep_inv hPow) bLoop13
+      (.cont (sepRPacked.getD 0 selfB) 0 0 ((sepRByA.getD .empty selfB).getD 0 0))
+      ⟨rfl, id⟩
+    cases hRun : runFastRRow
+        (fastRRowStep nR selfB powBST (sepRByA.getD .empty selfB)) bLoop13
+        (.cont (sepRPacked.getD 0 selfB) 0 0 ((sepRByA.getD .empty selfB).getD 0 0)) with
+    | ok =>
+        rw [hRun] at hInv
+        exact ⟨hInv.1.imp (fun hlt => Nat.ne_of_lt hlt),
+          fun y hy => ⟨(hInv.2 y hy).2.1, (hInv.2 y hy).2.2⟩⟩
+    | fail => rw [hRun] at h; simp at h
+    | cont _ _ _ _ => rw [hRun] at h; simp at h
+  · have hZero : sepRPacked.getD 0 selfB = 0 := Nat.eq_of_beq_eq_true hn0
+    unfold FastRRowOK
+    rw [hZero, decodeU16_zero]
+    exact ⟨List.nodup_nil, fun _ hy => nomatch hy⟩
+
+private def FastRRangeInv (nR bLo bEnd : ℕ) (sepRPacked : BST ℕ) (sepRByA : BST (BST ℕ)) :
+    FastRRangeState → Prop
+  | .ok => ∀ b, bLo ≤ b → b < bEnd → FastRRowOK nR sepRPacked sepRByA b
+  | .fail => True
+  | .cont cur =>
+      bLo ≤ cur ∧ ∀ b, bLo ≤ b → b < min cur bEnd → FastRRowOK nR sepRPacked sepRByA b
+
+private theorem runFastRRange_leaf (step : FastRRangeState → FastRRangeState)
+    (s : FastRRangeState) : runFastRRange step .leaf s = step s := rfl
+
+private theorem runFastRRange_node (step : FastRRangeState → FastRRangeState)
+    (l r : BLoop) (s : FastRRangeState) :
+    runFastRRange step (.node l r) s =
+      match runFastRRange step l s with
+      | .ok => .ok
+      | .fail => .fail
+      | .cont b => runFastRRange step r (.cont b) := rfl
+
+private theorem runFastRRange_inv (step : FastRRangeState → FastRRangeState)
+    (P : FastRRangeState → Prop) (hStep : ∀ s, P s → P (step s)) :
+    ∀ (t : BLoop) (st : FastRRangeState), P st → P (runFastRRange step t st)
+  | .leaf, st, hst => by rw [runFastRRange_leaf]; exact hStep st hst
+  | .node l r, st, hst => by
+      rw [runFastRRange_node]
+      have hL := runFastRRange_inv step P hStep l st hst
+      cases hOut : runFastRRange step l st with
+      | ok => rw [hOut] at hL; exact hL
+      | fail => rw [hOut] at hL; exact hL
+      | cont b =>
+          rw [hOut] at hL
+          exact runFastRRange_inv step P hStep r (.cont b) hL
+
+theorem checkFastRPackedRange_sound {nR bLo bCnt : ℕ} {sepRPacked : BST ℕ}
+    {sepRByA : BST (BST ℕ)}
+    (h : checkFastRPackedRange nR bLo bCnt sepRPacked sepRByA = true) :
+    ∀ b, bLo ≤ b → b < min nR (bLo + bCnt) → FastRRowOK nR sepRPacked sepRByA b := by
+  unfold checkFastRPackedRange at h
+  rw [seqBST_eq, capRangeEnd_eq_min] at h
+  generalize min nR (bLo + bCnt) = bEnd at h ⊢
+  have hStep : ∀ s, FastRRangeInv nR bLo bEnd sepRPacked sepRByA s →
+      FastRRangeInv nR bLo bEnd sepRPacked sepRByA
+        (fastRRangeStep nR bEnd pow256BST sepRPacked sepRByA s) := by
+    intro s hs
+    cases s with
+    | ok => exact hs
+    | fail => trivial
+    | cont cur =>
+        rcases hs with ⟨hLoLe, hPrev⟩
+        unfold fastRRangeStep
+        dsimp only
+        cases hDone : Nat.ble bEnd cur
+        · simp only [bcond_eq_ite, Bool.false_eq_true, ↓reduceIte]
+          cases hRow : checkFastRPackedRow nR cur pow256BST sepRPacked sepRByA
+          · simp only [Bool.false_eq_true, ↓reduceIte, FastRRangeInv]
+          · simp only [↓reduceIte, forceNat_eq, nat_add_eq, FastRRangeInv]
+            have hLtEnd : cur < bEnd := (nat_ble_eq_false bEnd cur).mp hDone
+            have hCurOK := checkFastRPackedRow_sound pow256BST_spec hRow
+            refine ⟨by omega, fun b hb1 hb2 => ?_⟩
+            rcases Nat.eq_or_lt_of_le (show b ≤ cur by omega) with rfl | hbLt
+            · exact hCurOK
+            · exact hPrev b hb1 (lt_min hbLt (by omega))
+        · simp only [bcond_eq_ite, ↓reduceIte, FastRRangeInv]
+          have hGe : bEnd ≤ cur := Nat.le_of_ble_eq_true hDone
+          intro b hb1 hb2
+          exact hPrev b hb1 (lt_min (lt_of_lt_of_le hb2 hGe) hb2)
+  have hInv := runFastRRange_inv
+    (fastRRangeStep nR bEnd pow256BST sepRPacked sepRByA)
+    (FastRRangeInv nR bLo bEnd sepRPacked sepRByA)
+    hStep bLoop13 (.cont bLo)
+    ⟨le_refl bLo, fun b hb1 hb2 => by omega⟩
+  cases hRun : runFastRRange (fastRRangeStep nR bEnd pow256BST sepRPacked sepRByA)
+      bLoop13 (.cont bLo) with
+  | ok => rw [hRun] at hInv; exact hInv
+  | fail => rw [hRun] at h; simp at h
+  | cont _ => rw [hRun] at h; simp at h
+
+theorem checkFastRPackedBatch_sound {nR : ℕ} {sepRPacked : BST ℕ}
+    {sepRByA : BST (BST ℕ)} {chunks : List (ℕ × ℕ)}
+    (h : checkFastRPackedBatch nR sepRPacked sepRByA chunks = true) :
+    ∀ p ∈ chunks, ∀ b, p.1 ≤ b → b < min nR (p.1 + p.2) →
+      FastRRowOK nR sepRPacked sepRByA b := by
+  induction chunks with
+  | nil => intro _ hm; nomatch hm
+  | cons hd tl ih =>
+      change bcond (checkFastRPackedRange nR hd.1 hd.2 sepRPacked sepRByA)
+        (checkFastRPackedBatch nR sepRPacked sepRByA tl) false = true at h
+      cases hHd : checkFastRPackedRange nR hd.1 hd.2 sepRPacked sepRByA
+      · rw [hHd] at h; simp [bcond_eq_ite] at h
+      · rw [hHd] at h; simp only [bcond_eq_ite, ↓reduceIte] at h
+        intro p hp
+        rcases List.mem_cons.mp hp with rfl | htl
+        · exact checkFastRPackedRange_sound hHd
+        · exact ih h p htl
+
+theorem fastRPack_append {nR : ℕ} {sepRPacked : BST ℕ} {sepRByA : BST (BST ℕ)}
+    {xs ys : List (ℕ × ℕ)}
+    (hx : ∀ p ∈ xs, ∀ b, p.1 ≤ b → b < min nR (p.1 + p.2) →
+      FastRRowOK nR sepRPacked sepRByA b)
+    (hy : ∀ p ∈ ys, ∀ b, p.1 ≤ b → b < min nR (p.1 + p.2) →
+      FastRRowOK nR sepRPacked sepRByA b) :
+    ∀ p ∈ xs ++ ys, ∀ b, p.1 ≤ b → b < min nR (p.1 + p.2) →
+      FastRRowOK nR sepRPacked sepRByA b := by
+  intro p hp
+  rcases List.mem_append.mp hp with h1 | h2
+  · exact hx p h1
+  · exact hy p h2
+
+theorem rPackedSound_of_fastChunks {nR : ℕ} {sepRPacked : BST ℕ}
+    {sepRByA : BST (BST ℕ)} {chunks : List (ℕ × ℕ)}
+    (hCov : checkRangeCovers nR 0 chunks = true)
+    (hChunks : ∀ p ∈ chunks, ∀ b, p.1 ≤ b → b < min nR (p.1 + p.2) →
+      FastRRowOK nR sepRPacked sepRByA b) :
+    RPackedSoundProp nR sepRPacked sepRByA :=
+  checkRangeCovers_sound 0 chunks hCov (fun _ h => by simp at h) hChunks
+
+theorem rPackedSound_of_fastBatch {nR : ℕ} {sepRPacked : BST ℕ}
+    {sepRByA : BST (BST ℕ)} {chunks : List (ℕ × ℕ)}
+    (hCov : checkRangeCovers nR 0 chunks = true)
+    (hBatch : checkFastRPackedBatch nR sepRPacked sepRByA chunks = true) :
+    RPackedSoundProp nR sepRPacked sepRByA :=
+  rPackedSound_of_fastChunks hCov (checkFastRPackedBatch_sound hBatch)
+
 theorem tileRectOK_of_batch
     {sepLByA sepRByA sepGByA : BST (BST ℕ)} {sepRPacked rowsPacked : BST ℕ}
     {nL nR nG : ℕ} {specs : List TileSpec} {rects : List (ℕ × ℕ × ℕ × ℕ)}
@@ -882,6 +1160,89 @@ theorem tileRectOK_of_batch
     ∀ rect ∈ rects, TileRectOK sepLByA sepRByA rowsPacked sepGByA nG rect := by
   rw [← hEq]
   exact checkProductTileBatch_sound hCtx.1 hCtx.2 hBatch
+
+/-- Row-index bound invariant shared across shard-local tile certificates (no `sepRPacked` field). -/
+def ProductRowsBound (nL nR nG : ℕ) (rowsPacked : BST ℕ) : Prop :=
+  ∀ u < nG, ∀ p ∈ unpackPairsFO (rowsPacked.getD 0 u), p.1 < nL ∧ p.2 < nR
+
+theorem rPackedSound_of_fastAll {nR : ℕ} {locSepR : BST ℕ} {sepRByA : BST (BST ℕ)}
+    (h : checkFastRPackedRange nR 0 nR locSepR sepRByA = true) :
+    RPackedSoundProp nR locSepR sepRByA := by
+  intro b hb
+  exact checkFastRPackedRange_sound h b (Nat.zero_le b) (by simpa using hb)
+
+theorem tileRectOK_of_localShard
+    {sepLByA sepRByA sepGByA : BST (BST ℕ)} {locSepR rowsPacked : BST ℕ}
+    {nL nR nG : ℕ} {specs : List TileSpec} {rects : List (ℕ × ℕ × ℕ × ℕ)}
+    (hRows : ProductRowsBound nL nR nG rowsPacked)
+    (hEq : tileSpecRects specs = rects)
+    (hOk : checkLocalProductTileShard nR nG sepLByA sepRByA locSepR rowsPacked sepGByA specs = true) :
+    ∀ rect ∈ rects, TileRectOK sepLByA sepRByA rowsPacked sepGByA nG rect := by
+  unfold checkLocalProductTileShard at hOk
+  cases hROk : checkFastRPackedRange nR 0 nR locSepR sepRByA
+  · rw [hROk] at hOk; simp [bcond_eq_ite] at hOk
+  · rw [hROk] at hOk
+    simp only [bcond_eq_ite, ↓reduceIte] at hOk
+    rw [← hEq]
+    exact checkProductTileBatch_sound (rPackedSound_of_fastAll hROk) hRows hOk
+
+theorem checkDirectProductBatch_sound {nG : ℕ} {sepLByA sepRByA : BST (BST ℕ)}
+    {rowsPacked sepUpperPacked : BST ℕ} {chunks : List (ℕ × ℕ)}
+    (h : checkDirectProductBatch nG sepLByA sepRByA rowsPacked sepUpperPacked chunks = true) :
+    ∀ c ∈ chunks, ∀ u, c.1 ≤ u → u < min nG (c.1 + c.2) →
+      DirectProdRowOK nG sepLByA sepRByA rowsPacked sepUpperPacked u := by
+  induction chunks with
+  | nil => intro _ hm; nomatch hm
+  | cons hd tl ih =>
+      change bcond (checkDirectProductRange nG hd.1 hd.2 sepLByA sepRByA rowsPacked sepUpperPacked)
+        (checkDirectProductBatch nG sepLByA sepRByA rowsPacked sepUpperPacked tl) false = true at h
+      cases hHd : checkDirectProductRange nG hd.1 hd.2 sepLByA sepRByA rowsPacked sepUpperPacked
+      · rw [hHd] at h; simp [bcond_eq_ite] at h
+      · rw [hHd] at h; simp only [bcond_eq_ite, ↓reduceIte] at h
+        intro c hc
+        rcases List.mem_cons.mp hc with rfl | htl
+        · exact checkDirectProductRange_sound hHd
+        · exact ih h c htl
+
+theorem directProd_append {nG : ℕ} {sepLByA sepRByA : BST (BST ℕ)}
+    {rowsPacked sepUpperPacked : BST ℕ} {xs ys : List (ℕ × ℕ)}
+    (hx : ∀ c ∈ xs, ∀ u, c.1 ≤ u → u < min nG (c.1 + c.2) →
+      DirectProdRowOK nG sepLByA sepRByA rowsPacked sepUpperPacked u)
+    (hy : ∀ c ∈ ys, ∀ u, c.1 ≤ u → u < min nG (c.1 + c.2) →
+      DirectProdRowOK nG sepLByA sepRByA rowsPacked sepUpperPacked u) :
+    ∀ c ∈ xs ++ ys, ∀ u, c.1 ≤ u → u < min nG (c.1 + c.2) →
+      DirectProdRowOK nG sepLByA sepRByA rowsPacked sepUpperPacked u := by
+  intro c hc
+  rcases List.mem_append.mp hc with h1 | h2
+  · exact hx c h1
+  · exact hy c h2
+
+theorem validShape_of_shardedDirectProduct {dL dR d nL nR nG : ℕ}
+    {sizesL sizesR sizesG rowsPacked sepUpperPacked : BST ℕ}
+    {sepLByA sepRByA sepGByA : BST (BST ℕ)}
+    {sizeChunks symmChunks dirChunks : List (ℕ × ℕ)}
+    (hd : dL + dR = d)
+    (hL : ValidShape dL nL sizesL sepLByA)
+    (hR : ValidShape dR nR sizesR sepRByA)
+    (hSzCov : checkRangeCovers nG 0 sizeChunks = true)
+    (hSzBatch : checkProductSizesBatch nL nR nG sizesL sizesR sizesG rowsPacked sizeChunks = true)
+    (hSymmCov : checkRangeCovers nG 0 symmChunks = true)
+    (hSymmBatch : checkBandsMatchUpperBatch nG sepUpperPacked sepGByA symmChunks = true)
+    (hDirCov : checkRangeCovers nG 0 dirChunks = true)
+    (hDir : ∀ c ∈ dirChunks, ∀ u, c.1 ≤ u → u < min nG (c.1 + c.2) →
+      DirectProdRowOK nG sepLByA sepRByA rowsPacked sepUpperPacked u) :
+    ValidShape d nG sizesG sepGByA := by
+  have hSizes : ∀ u < nG, ProdRowSizeOK nL nR sizesL sizesR sizesG rowsPacked u :=
+    checkRangeCovers_sound 0 sizeChunks hSzCov (fun _ h => by simp at h)
+      (checkProductSizesBatch_sound hSzBatch)
+  have hSymm : ∀ u < nG, SymmRowOK nG sepUpperPacked sepGByA u :=
+    checkRangeCovers_sound 0 symmChunks hSymmCov (fun _ h => by simp at h)
+      (checkBandsMatchUpperBatch_sound hSymmBatch)
+  have hDirAll : ∀ u < nG, DirectProdRowOK nG sepLByA sepRByA rowsPacked sepUpperPacked u :=
+    checkRangeCovers_sound 0 dirChunks hDirCov (fun _ h => by simp at h) hDir
+  exact validShape_of_product_core hd hL hR hSizes hSymm
+    (fun u hu => (hDirAll u hu).1)
+    (fun u hu v hv => ((hDirAll u hu).2 v hv).2)
 
 /-- Closed multi-shard product soundness theorem using `FastSymmEvaluator` block symmetry shards
 and binary-tree `TileRectOK` shards. -/
@@ -895,7 +1256,7 @@ theorem validShape_of_fastShardedProduct {dL dR d nL nR nG : ℕ}
     (hR : ValidShape dR nR sizesR sepRByA)
     (hSzCov : checkRangeCovers nG 0 sizeChunks = true)
     (hSzBatch : checkProductSizesBatch nL nR nG sizesL sizesR sizesG rowsPacked sizeChunks = true)
-    (hROk : checkRPackedSound nR sepRPacked sepRByA = true)
+    (hROk : RPackedSoundProp nR sepRPacked sepRByA)
     (hSymmCov : checkSymmBlocksCover nG symmBlocks = true)
     (hSymmBlocks : ∀ blk ∈ symmBlocks, FastSymmBlockOK nG sepGByA blk)
     (hTileCov : checkTileListCovers nG tileRects = true)
@@ -908,7 +1269,7 @@ theorem validShape_of_fastShardedProduct {dL dR d nL nR nG : ℕ}
   have hLowerSymm : ∀ u < nG, LowerSymmRowOK sepGByA u :=
     lowerSymm_of_fastBlocks hSymmCov hSymmBlocks
   have hCtx : ProductTileCtx nL nR nG sepRPacked sepRByA rowsPacked :=
-    ⟨checkRPackedSound_sound hROk, fun u hu => (hSizes u hu).2.1⟩
+    ⟨hROk, fun u hu => (hSizes u hu).2.1⟩
   have hRects := hTiles hCtx
   let PairOK (u v : ℕ) : Prop :=
     (u < v → sepBit sepGByA u v = true →
@@ -990,6 +1351,31 @@ theorem validShape_of_fastShardedProduct {dL dR d nL nR nG : ℕ}
       exact (unionTerms_cross_sep
         (fun p hp q hq => hPairToWordSep (hBndV p hp) (hBndU q hq) (hUP p hp q hq))
         g hg f hf).symm
+
+/-- Closed multi-shard product soundness theorem for shard-local `locSepR` tile certificates
+(completely eliminating global `sepRPacked` and global `checkRPackedSound`). -/
+theorem validShape_of_localShardedProduct {dL dR d nL nR nG : ℕ}
+    {sizesL sizesR sizesG rowsPacked : BST ℕ}
+    {sepLByA sepRByA sepGByA : BST (BST ℕ)}
+    {sizeChunks symmBlocks : List (ℕ × ℕ)}
+    {tileRects : List (ℕ × ℕ × ℕ × ℕ)}
+    (hd : dL + dR = d)
+    (hL : ValidShape dL nL sizesL sepLByA)
+    (hR : ValidShape dR nR sizesR sepRByA)
+    (hSzCov : checkRangeCovers nG 0 sizeChunks = true)
+    (hSzBatch : checkProductSizesBatch nL nR nG sizesL sizesR sizesG rowsPacked sizeChunks = true)
+    (hSymmCov : checkSymmBlocksCover nG symmBlocks = true)
+    (hSymmBlocks : ∀ blk ∈ symmBlocks, FastSymmBlockOK nG sepGByA blk)
+    (hTileCov : checkTileListCovers nG tileRects = true)
+    (hTiles : ProductRowsBound nL nR nG rowsPacked →
+      ∀ rect ∈ tileRects, TileRectOK sepLByA sepRByA rowsPacked sepGByA nG rect) :
+    ValidShape d nG sizesG sepGByA := by
+  have hROkEmpty : RPackedSoundProp nR (@BST.empty ℕ) sepRByA := by
+    intro b _
+    rw [BST.getD_empty, decodeU16_zero]
+    exact ⟨List.nodup_nil, fun _ h => nomatch h⟩
+  exact validShape_of_fastShardedProduct hd hL hR hSzCov hSzBatch hROkEmpty
+    hSymmCov hSymmBlocks hTileCov (fun hCtx => hTiles hCtx.2)
 
 end
 

@@ -8,7 +8,6 @@ set_option autoImplicit false
 namespace TruthMines.ShannonCapacitySevenCycle
 
 theorem quadragesimalSymmetric_valid : ValidShape 40 6 quadragesimalSymmetricSizes quadragesimalSymmetricSepByA :=
-  validShape_of_singleBatchProduct (by decide) trigesimalPrimary_valid decicPrimary_valid
-    quadragesimalSymmetric_meta_ok quadragesimalSymmetric_cov_ok quadragesimalSymmetric_tiles_ok
+  validShape_of_directProduct (by decide) trigesimalPrimary_valid decicPrimary_valid quadragesimalSymmetric_direct_ok
 
 end TruthMines.ShannonCapacitySevenCycle

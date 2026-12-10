@@ -8,7 +8,6 @@ set_option autoImplicit false
 namespace TruthMines.ShannonCapacitySevenCycle
 
 theorem fiftyFiveCross_valid : ValidShape 55 20 fiftyFiveCrossSizes fiftyFiveCrossSepByA :=
-  validShape_of_singleBatchProduct (by decide) fortyFiveBridge_valid decicPrimary_valid
-    fiftyFiveCross_meta_ok fiftyFiveCross_cov_ok fiftyFiveCross_tiles_ok
+  validShape_of_directProduct (by decide) fortyFiveBridge_valid decicPrimary_valid fiftyFiveCross_direct_ok
 
 end TruthMines.ShannonCapacitySevenCycle

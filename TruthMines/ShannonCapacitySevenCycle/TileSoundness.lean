@@ -1759,6 +1759,7 @@ theorem buildPreL64_sound_aux {tLoop : BLoop} {sepLByA : BST (BST ℕ)}
           | cons b0 rBase =>
               rw [hBaseMatch] at hEq
               dsimp only at hEq
+              rw [seqBST_eq] at hEq
               cases hRun : SubLMaskState.toOption
                   (iterateBLoop (subLMaskStep a nCols avBST pow2_256BST powX64BST (sepLByA.getD .empty a))
                     tLoop (.cont ksPacked 0 65536 0 0 b0 rBase [])) with

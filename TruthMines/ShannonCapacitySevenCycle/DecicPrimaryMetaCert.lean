@@ -47,20 +47,50 @@ def decicPrimarySymmNodeBlocks_R : List (Nat × Nat) :=
 def decicPrimaryAllSymmBlocks : List (Nat × Nat) :=
   decicPrimarySymmNodeBlocks_L ++ decicPrimarySymmNodeBlocks_R
 
-def decicPrimaryRects_LL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 64, 0, 64), (0, 128, 64, 64), (0, 192, 128, 64), (0, 256, 192, 64), (0, 320, 256, 64), (0, 384, 320, 64), (0, 448, 384, 64), (0, 512, 448, 64), (0, 576, 512, 64), (0, 640, 576, 64)]
+def decicPrimaryRects_LLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 32, 0, 32), (0, 64, 32, 32), (0, 96, 64, 32), (0, 128, 96, 32), (0, 160, 128, 32), (0, 192, 160, 32), (0, 224, 192, 32), (0, 256, 224, 32), (0, 288, 256, 32)]
 
-def decicPrimaryRects_LR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 704, 640, 64), (0, 768, 704, 64), (0, 832, 768, 64), (0, 896, 832, 64), (0, 960, 896, 64), (0, 1024, 960, 64)]
+def decicPrimaryRects_LLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 320, 288, 32), (0, 352, 320, 32), (0, 384, 352, 32), (0, 416, 384, 32), (0, 448, 416, 32), (0, 480, 448, 32)]
 
-def decicPrimaryRects_RL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1088, 1024, 64), (0, 1152, 1088, 64), (0, 1216, 1152, 64), (0, 1280, 1216, 64), (0, 1295, 1280, 15)]
+def decicPrimaryRects_LRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 512, 480, 32), (0, 544, 512, 32), (0, 576, 544, 32), (0, 608, 576, 32)]
+
+def decicPrimaryRects_LRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 640, 608, 32), (0, 672, 640, 32), (0, 704, 672, 32), (0, 736, 704, 32)]
+
+def decicPrimaryRects_RLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 768, 736, 32), (0, 800, 768, 32), (0, 832, 800, 32), (0, 864, 832, 32)]
+
+def decicPrimaryRects_RLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 896, 864, 32), (0, 928, 896, 32), (0, 960, 928, 32), (0, 992, 960, 32)]
+
+def decicPrimaryRects_RRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1024, 992, 32), (0, 1056, 1024, 32), (0, 1088, 1056, 32), (0, 1120, 1088, 32), (0, 1152, 1120, 32), (0, 1184, 1152, 32)]
+
+def decicPrimaryRects_RRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1216, 1184, 32), (0, 1248, 1216, 32), (0, 1280, 1248, 32), (0, 1295, 1280, 15)]
+
+def decicPrimaryRectNode_LL : List (Nat × Nat × Nat × Nat) :=
+  decicPrimaryRects_LLL ++ decicPrimaryRects_LLR
+
+def decicPrimaryRectNode_LR : List (Nat × Nat × Nat × Nat) :=
+  decicPrimaryRects_LRL ++ decicPrimaryRects_LRR
+
+def decicPrimaryRectNode_L : List (Nat × Nat × Nat × Nat) :=
+  decicPrimaryRectNode_LL ++ decicPrimaryRectNode_LR
+
+def decicPrimaryRectNode_RL : List (Nat × Nat × Nat × Nat) :=
+  decicPrimaryRects_RLL ++ decicPrimaryRects_RLR
+
+def decicPrimaryRectNode_RR : List (Nat × Nat × Nat × Nat) :=
+  decicPrimaryRects_RRL ++ decicPrimaryRects_RRR
 
 def decicPrimaryRectNode_R : List (Nat × Nat × Nat × Nat) :=
-  decicPrimaryRects_LR ++ decicPrimaryRects_RL
+  decicPrimaryRectNode_RL ++ decicPrimaryRectNode_RR
 
 def decicPrimaryAllTileRects : List (Nat × Nat × Nat × Nat) :=
-  decicPrimaryRects_LL ++ decicPrimaryRectNode_R
+  decicPrimaryRectNode_L ++ decicPrimaryRectNode_R
 
 theorem decicPrimary_sz_cov_ok :
     checkRangeCovers 1295 0 decicPrimarySizeChunks = true := by
@@ -69,10 +99,6 @@ theorem decicPrimary_sz_cov_ok :
 theorem decicPrimary_sz_batch_ok :
     checkProductSizesBatch 107 107 1295 quinticPowerSizes quinticPowerSizes
       decicPrimarySizes decicPrimaryRowsPacked decicPrimarySizeChunks = true := by
-  decide +kernel
-
-theorem decicPrimary_rpacked_ok :
-    checkRPackedSound 107 quinticPowerSepRPacked quinticPowerSepByA = true := by
   decide +kernel
 
 theorem decicPrimary_symm_cov_ok :

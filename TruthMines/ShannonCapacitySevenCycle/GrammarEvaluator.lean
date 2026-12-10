@@ -43,11 +43,12 @@ def bcond {α : Type} (b : Bool) (t e : α) : α :=
   | (a, b) => k a b
 
 /-- Strict WHNF `nat_lit` materialization helper for Lean's call-by-name kernel reducer:
-`Nat.casesOn` forces `n` to a kernel `nat_lit` literal and discards its unevaluated AST. -/
+`Nat.add n 1` evaluates to a `nat_lit`, and `Nat.casesOn` extracts `m` directly as a pure
+`nat_lit` without wrapping it in `Nat.succ` while keeping `forceNat n k = k n` by `rfl`. -/
 def forceNat {α : Type} (n : Nat) (k : Nat → α) : α :=
-  match n with
+  match Nat.add n 1 with
   | 0 => k 0
-  | m + 1 => k (Nat.succ m)
+  | m + 1 => k m
 
 /-- Shared binary DAG fuel tree (`2^k` leaves with `k + 1` shared environment constants). -/
 inductive BLoop where
@@ -1062,7 +1063,7 @@ def buildPreL64 (tLoop : BLoop) (nCols : Nat) (baseChunks : List Nat)
           (match baseChunks with
            | [] => none
            | b0 :: rBase =>
-               let aBands := sepLByA.getD .empty a
+               seqBST (sepLByA.getD .empty a) fun aBands =>
                match SubLMaskState.toOption
                    (iterateBLoop (subLMaskStep a nCols avBST pow2_256BST powX64BST aBands)
                      tLoop (.cont ksPacked 0 65536 0 0 b0 rBase [])) with

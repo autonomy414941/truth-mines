@@ -426,302 +426,599 @@ def pentadecicTowerSymmNodeBlocks_R : List (Nat × Nat) :=
 def pentadecicTowerAllSymmBlocks : List (Nat × Nat) :=
   pentadecicTowerSymmNodeBlocks_L ++ pentadecicTowerSymmNodeBlocks_R
 
-def pentadecicTowerRects_LLLLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 64, 0, 64), (0, 128, 64, 64)]
+def pentadecicTowerRects_LLLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 32, 0, 32), (0, 64, 32, 32)]
 
-def pentadecicTowerRects_LLLLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 192, 128, 64), (0, 256, 192, 64)]
+def pentadecicTowerRects_LLLLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 96, 64, 32), (0, 128, 96, 32)]
 
-def pentadecicTowerRects_LLLLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 320, 256, 64)]
+def pentadecicTowerRects_LLLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 160, 128, 32), (0, 192, 160, 32)]
 
-def pentadecicTowerRects_LLLLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 384, 320, 64)]
+def pentadecicTowerRects_LLLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 224, 192, 32)]
 
-def pentadecicTowerRects_LLLLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 448, 384, 64)]
+def pentadecicTowerRects_LLLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 256, 224, 32)]
 
-def pentadecicTowerRects_LLLLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 512, 448, 64)]
+def pentadecicTowerRects_LLLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 288, 256, 32)]
 
-def pentadecicTowerRects_LLLLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 576, 512, 64)]
+def pentadecicTowerRects_LLLLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 304, 288, 16)]
 
-def pentadecicTowerRects_LLLLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 640, 576, 64)]
+def pentadecicTowerRects_LLLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 320, 304, 16)]
 
-def pentadecicTowerRects_LLLRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 704, 640, 64)]
+def pentadecicTowerRects_LLLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 352, 320, 32)]
 
-def pentadecicTowerRects_LLLRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 767, 704, 64)]
+def pentadecicTowerRects_LLLLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 384, 352, 32)]
 
-def pentadecicTowerRects_LLLRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(767, 1, 704, 64), (0, 800, 768, 32)]
+def pentadecicTowerRects_LLLLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 416, 384, 32)]
 
-def pentadecicTowerRects_LLLRLRR : List (Nat × Nat × Nat × Nat) :=
+def pentadecicTowerRects_LLLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 448, 416, 32)]
+
+def pentadecicTowerRects_LLLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 480, 448, 32)]
+
+def pentadecicTowerRects_LLLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 512, 480, 32)]
+
+def pentadecicTowerRects_LLLLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 544, 512, 32)]
+
+def pentadecicTowerRects_LLLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 576, 544, 32)]
+
+def pentadecicTowerRects_LLLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 608, 576, 32)]
+
+def pentadecicTowerRects_LLLRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 640, 608, 32)]
+
+def pentadecicTowerRects_LLLRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 656, 640, 16)]
+
+def pentadecicTowerRects_LLLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 672, 656, 16)]
+
+def pentadecicTowerRects_LLLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 704, 672, 32)]
+
+def pentadecicTowerRects_LLLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 720, 704, 16)]
+
+def pentadecicTowerRects_LLLRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 736, 720, 16)]
+
+def pentadecicTowerRects_LLLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 768, 736, 32)]
+
+def pentadecicTowerRects_LLLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 784, 768, 16)]
+
+def pentadecicTowerRects_LLLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 800, 784, 16)]
+
+def pentadecicTowerRects_LLLRRLRL : List (Nat × Nat × Nat × Nat) :=
   [(0, 832, 800, 32)]
 
-def pentadecicTowerRects_LLLRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 864, 832, 32)]
+def pentadecicTowerRects_LLLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 848, 832, 16)]
 
-def pentadecicTowerRects_LLLRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 896, 864, 32)]
+def pentadecicTowerRects_LLLRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 864, 848, 16)]
 
-def pentadecicTowerRects_LLLRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 928, 896, 32)]
+def pentadecicTowerRects_LLLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 880, 864, 16)]
 
-def pentadecicTowerRects_LLLRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 960, 928, 32)]
+def pentadecicTowerRects_LLLRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 896, 880, 16)]
 
-def pentadecicTowerRects_LLRLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 992, 960, 32)]
+def pentadecicTowerRects_LLLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 912, 896, 16)]
 
-def pentadecicTowerRects_LLRLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1024, 992, 32)]
+def pentadecicTowerRects_LLRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 928, 912, 16)]
 
-def pentadecicTowerRects_LLRLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1088, 1024, 64)]
+def pentadecicTowerRects_LLRLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 944, 928, 16)]
 
-def pentadecicTowerRects_LLRLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1152, 1088, 64)]
+def pentadecicTowerRects_LLRLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 960, 944, 16)]
 
-def pentadecicTowerRects_LLRLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1216, 1152, 64)]
+def pentadecicTowerRects_LLRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 976, 960, 16)]
 
-def pentadecicTowerRects_LLRLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1280, 1216, 64)]
+def pentadecicTowerRects_LLRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 992, 976, 16)]
 
-def pentadecicTowerRects_LLRLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1344, 1280, 64)]
+def pentadecicTowerRects_LLRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1008, 992, 16)]
 
-def pentadecicTowerRects_LLRLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1408, 1344, 64)]
+def pentadecicTowerRects_LLRLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1024, 1008, 16)]
 
-def pentadecicTowerRects_LLRRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1472, 1408, 64)]
+def pentadecicTowerRects_LLRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1040, 1024, 16)]
 
-def pentadecicTowerRects_LLRRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1536, 1472, 64)]
+def pentadecicTowerRects_LLRLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1056, 1040, 16)]
 
-def pentadecicTowerRects_LLRRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1600, 1536, 64)]
+def pentadecicTowerRects_LLRLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1088, 1056, 32)]
 
-def pentadecicTowerRects_LLRRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1664, 1600, 64)]
+def pentadecicTowerRects_LLRLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1120, 1088, 32)]
 
-def pentadecicTowerRects_LLRRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1728, 1664, 64)]
+def pentadecicTowerRects_LLRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1152, 1120, 32)]
 
-def pentadecicTowerRects_LLRRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1792, 1728, 64), (0, 1856, 1792, 64)]
+def pentadecicTowerRects_LLRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1184, 1152, 32)]
 
-def pentadecicTowerRects_LLRRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1920, 1856, 64)]
+def pentadecicTowerRects_LLRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1216, 1184, 32)]
 
-def pentadecicTowerRects_LLRRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1984, 1920, 64)]
+def pentadecicTowerRects_LLRLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1248, 1216, 32)]
 
-def pentadecicTowerRects_LRLLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2048, 1984, 64)]
+def pentadecicTowerRects_LLRLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1280, 1248, 32)]
 
-def pentadecicTowerRects_LRLLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2112, 2048, 64)]
+def pentadecicTowerRects_LLRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1312, 1280, 32)]
 
-def pentadecicTowerRects_LRLLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2176, 2112, 64)]
+def pentadecicTowerRects_LLRRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1344, 1312, 32)]
 
-def pentadecicTowerRects_LRLLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2240, 2176, 64)]
+def pentadecicTowerRects_LLRRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1376, 1344, 32)]
 
-def pentadecicTowerRects_LRLLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2304, 2240, 64)]
+def pentadecicTowerRects_LLRRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1408, 1376, 32)]
 
-def pentadecicTowerRects_LRLLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2336, 2304, 32)]
+def pentadecicTowerRects_LLRRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1440, 1408, 32)]
 
-def pentadecicTowerRects_LRLLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2368, 2336, 32)]
+def pentadecicTowerRects_LLRRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1472, 1440, 32)]
 
-def pentadecicTowerRects_LRLLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2432, 2368, 64)]
+def pentadecicTowerRects_LLRRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1500, 1472, 32)]
 
-def pentadecicTowerRects_LRLRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2496, 2432, 64)]
+def pentadecicTowerRects_LLRRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(1500, 4, 1472, 32)]
 
-def pentadecicTowerRects_LRLRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2560, 2496, 64)]
+def pentadecicTowerRects_LLRRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1536, 1504, 32)]
 
-def pentadecicTowerRects_LRLRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2624, 2560, 64)]
+def pentadecicTowerRects_LLRRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1568, 1536, 32)]
 
-def pentadecicTowerRects_LRLRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2688, 2624, 64)]
+def pentadecicTowerRects_LLRRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1600, 1568, 32)]
 
-def pentadecicTowerRects_LRLRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2752, 2688, 64)]
+def pentadecicTowerRects_LLRRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1632, 1600, 32)]
 
-def pentadecicTowerRects_LRLRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2816, 2752, 64)]
+def pentadecicTowerRects_LLRRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1664, 1632, 32)]
 
-def pentadecicTowerRects_LRLRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2880, 2816, 64)]
+def pentadecicTowerRects_LLRRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1696, 1664, 32)]
 
-def pentadecicTowerRects_LRLRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2944, 2880, 64)]
+def pentadecicTowerRects_LLRRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1728, 1696, 32), (0, 1760, 1728, 32)]
 
-def pentadecicTowerRects_LRRLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3008, 2944, 64), (0, 3072, 3008, 64)]
+def pentadecicTowerRects_LLRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1792, 1760, 32)]
 
-def pentadecicTowerRects_LRRLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3136, 3072, 64)]
+def pentadecicTowerRects_LRLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1824, 1792, 32)]
 
-def pentadecicTowerRects_LRRLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3200, 3136, 64)]
+def pentadecicTowerRects_LRLLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1856, 1824, 32)]
 
-def pentadecicTowerRects_LRRLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3232, 3200, 32)]
+def pentadecicTowerRects_LRLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1888, 1856, 32)]
 
-def pentadecicTowerRects_LRRLRLL : List (Nat × Nat × Nat × Nat) :=
+def pentadecicTowerRects_LRLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1920, 1888, 32)]
+
+def pentadecicTowerRects_LRLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1952, 1920, 32)]
+
+def pentadecicTowerRects_LRLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1984, 1952, 32)]
+
+def pentadecicTowerRects_LRLLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2016, 1984, 32)]
+
+def pentadecicTowerRects_LRLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2048, 2016, 32)]
+
+def pentadecicTowerRects_LRLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2080, 2048, 32)]
+
+def pentadecicTowerRects_LRLLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2112, 2080, 32)]
+
+def pentadecicTowerRects_LRLLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2144, 2112, 32)]
+
+def pentadecicTowerRects_LRLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2176, 2144, 32)]
+
+def pentadecicTowerRects_LRLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2208, 2176, 32)]
+
+def pentadecicTowerRects_LRLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2240, 2208, 32)]
+
+def pentadecicTowerRects_LRLLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2272, 2240, 32)]
+
+def pentadecicTowerRects_LRLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2304, 2272, 32)]
+
+def pentadecicTowerRects_LRLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2320, 2304, 16)]
+
+def pentadecicTowerRects_LRLRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2336, 2320, 16)]
+
+def pentadecicTowerRects_LRLRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2352, 2336, 16)]
+
+def pentadecicTowerRects_LRLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2368, 2352, 16)]
+
+def pentadecicTowerRects_LRLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2400, 2368, 32)]
+
+def pentadecicTowerRects_LRLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2432, 2400, 32)]
+
+def pentadecicTowerRects_LRLRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2464, 2432, 32)]
+
+def pentadecicTowerRects_LRLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2496, 2464, 32)]
+
+def pentadecicTowerRects_LRLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2528, 2496, 32)]
+
+def pentadecicTowerRects_LRLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2560, 2528, 32)]
+
+def pentadecicTowerRects_LRLRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2592, 2560, 32)]
+
+def pentadecicTowerRects_LRLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2608, 2592, 16), (0, 2624, 2608, 16)]
+
+def pentadecicTowerRects_LRLRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2656, 2624, 32), (0, 2688, 2656, 32)]
+
+def pentadecicTowerRects_LRLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2720, 2688, 32)]
+
+def pentadecicTowerRects_LRLRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2752, 2720, 32)]
+
+def pentadecicTowerRects_LRLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2784, 2752, 32)]
+
+def pentadecicTowerRects_LRRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2816, 2784, 32)]
+
+def pentadecicTowerRects_LRRLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2848, 2816, 32)]
+
+def pentadecicTowerRects_LRRLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2880, 2848, 32)]
+
+def pentadecicTowerRects_LRRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2912, 2880, 32)]
+
+def pentadecicTowerRects_LRRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2944, 2912, 32)]
+
+def pentadecicTowerRects_LRRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2976, 2944, 32)]
+
+def pentadecicTowerRects_LRRLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3008, 2976, 32), (0, 3040, 3008, 32)]
+
+def pentadecicTowerRects_LRRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3072, 3040, 32)]
+
+def pentadecicTowerRects_LRRLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3104, 3072, 32)]
+
+def pentadecicTowerRects_LRRLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3136, 3104, 32)]
+
+def pentadecicTowerRects_LRRLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3168, 3136, 32)]
+
+def pentadecicTowerRects_LRRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3200, 3168, 32)]
+
+def pentadecicTowerRects_LRRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3216, 3200, 16)]
+
+def pentadecicTowerRects_LRRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3232, 3216, 16)]
+
+def pentadecicTowerRects_LRRLRRRL : List (Nat × Nat × Nat × Nat) :=
   [(0, 3264, 3232, 32)]
 
-def pentadecicTowerRects_LRRLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3328, 3264, 64)]
+def pentadecicTowerRects_LRRLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3296, 3264, 32)]
 
-def pentadecicTowerRects_LRRLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3392, 3328, 64)]
+def pentadecicTowerRects_LRRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3328, 3296, 32)]
 
-def pentadecicTowerRects_LRRLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3456, 3392, 64)]
+def pentadecicTowerRects_LRRRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3360, 3328, 32)]
 
-def pentadecicTowerRects_LRRRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3520, 3456, 64)]
+def pentadecicTowerRects_LRRRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3392, 3360, 32)]
 
-def pentadecicTowerRects_LRRRLLR : List (Nat × Nat × Nat × Nat) :=
+def pentadecicTowerRects_LRRRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3288, 3392, 32)]
+
+def pentadecicTowerRects_LRRRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(3288, 136, 3392, 32)]
+
+def pentadecicTowerRects_LRRRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3456, 3424, 32)]
+
+def pentadecicTowerRects_LRRRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3472, 3456, 16), (0, 3488, 3472, 16)]
+
+def pentadecicTowerRects_LRRRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3520, 3488, 32)]
+
+def pentadecicTowerRects_LRRRRLLL : List (Nat × Nat × Nat × Nat) :=
   [(0, 3552, 3520, 32)]
 
-def pentadecicTowerRects_LRRRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3584, 3552, 32)]
+def pentadecicTowerRects_LRRRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3568, 3552, 16)]
 
-def pentadecicTowerRects_LRRRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3616, 3584, 32)]
+def pentadecicTowerRects_LRRRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3584, 3568, 16)]
 
-def pentadecicTowerRects_LRRRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3648, 3616, 32)]
+def pentadecicTowerRects_LRRRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3600, 3584, 16)]
 
-def pentadecicTowerRects_LRRRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3680, 3648, 32)]
+def pentadecicTowerRects_LRRRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3616, 3600, 16)]
 
-def pentadecicTowerRects_LRRRRRL : List (Nat × Nat × Nat × Nat) :=
+def pentadecicTowerRects_LRRRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3632, 3616, 16)]
+
+def pentadecicTowerRects_LRRRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3648, 3632, 16)]
+
+def pentadecicTowerRects_LRRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3664, 3648, 16)]
+
+def pentadecicTowerRects_RLLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3680, 3664, 16)]
+
+def pentadecicTowerRects_RLLLLLLR : List (Nat × Nat × Nat × Nat) :=
   [(0, 3712, 3680, 32)]
 
-def pentadecicTowerRects_LRRRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3744, 3712, 32)]
+def pentadecicTowerRects_RLLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3728, 3712, 16)]
 
-def pentadecicTowerRects_RLLLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3776, 3744, 32)]
+def pentadecicTowerRects_RLLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3744, 3728, 16)]
 
-def pentadecicTowerRects_RLLLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3840, 3776, 64)]
+def pentadecicTowerRects_RLLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3760, 3744, 16)]
 
-def pentadecicTowerRects_RLLLLRL : List (Nat × Nat × Nat × Nat) :=
+def pentadecicTowerRects_RLLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3776, 3760, 16)]
+
+def pentadecicTowerRects_RLLLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3808, 3776, 32)]
+
+def pentadecicTowerRects_RLLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3824, 3808, 16)]
+
+def pentadecicTowerRects_RLLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3840, 3824, 16)]
+
+def pentadecicTowerRects_RLLLRLLR : List (Nat × Nat × Nat × Nat) :=
   [(0, 3872, 3840, 32)]
 
-def pentadecicTowerRects_RLLLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3904, 3872, 32)]
+def pentadecicTowerRects_RLLLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3888, 3872, 16)]
 
-def pentadecicTowerRects_RLLLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3968, 3904, 64)]
+def pentadecicTowerRects_RLLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3904, 3888, 16)]
 
-def pentadecicTowerRects_RLLLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4000, 3968, 32)]
+def pentadecicTowerRects_RLLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3936, 3904, 32)]
 
-def pentadecicTowerRects_RLLLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4032, 4000, 32)]
+def pentadecicTowerRects_RLLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3968, 3936, 32)]
 
-def pentadecicTowerRects_RLLLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4064, 4032, 32)]
+def pentadecicTowerRects_RLLLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3984, 3968, 16)]
 
-def pentadecicTowerRects_RLLRLLL : List (Nat × Nat × Nat × Nat) :=
+def pentadecicTowerRects_RLLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4000, 3984, 16)]
+
+def pentadecicTowerRects_RLLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4027, 4000, 32)]
+
+def pentadecicTowerRects_RLLRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(4027, 5, 4000, 32), (0, 4048, 4032, 16)]
+
+def pentadecicTowerRects_RLLRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4064, 4048, 16)]
+
+def pentadecicTowerRects_RLLRLLRR : List (Nat × Nat × Nat × Nat) :=
   [(0, 4096, 4064, 32)]
 
-def pentadecicTowerRects_RLLRLLR : List (Nat × Nat × Nat × Nat) :=
+def pentadecicTowerRects_RLLRLRLL : List (Nat × Nat × Nat × Nat) :=
   [(0, 4128, 4096, 32)]
 
-def pentadecicTowerRects_RLLRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4160, 4128, 32)]
+def pentadecicTowerRects_RLLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4114, 4128, 32)]
 
-def pentadecicTowerRects_RLLRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4218, 4160, 64)]
+def pentadecicTowerRects_RLLRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(4114, 46, 4128, 32)]
 
-def pentadecicTowerRects_RLLRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(4218, 6, 4160, 64)]
+def pentadecicTowerRects_RLLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4179, 4160, 32)]
 
-def pentadecicTowerRects_RLLRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4286, 4224, 64)]
+def pentadecicTowerRects_RLLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(4179, 13, 4160, 32), (0, 4208, 4192, 16)]
 
-def pentadecicTowerRects_RLLRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(4286, 2, 4224, 64), (0, 4352, 4288, 64)]
+def pentadecicTowerRects_RLLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4224, 4208, 16)]
 
-def pentadecicTowerRects_RLLRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4416, 4352, 64)]
+def pentadecicTowerRects_RLLRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4240, 4224, 16)]
 
-def pentadecicTowerRects_RLRLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4480, 4416, 64)]
+def pentadecicTowerRects_RLLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4256, 4240, 16)]
 
-def pentadecicTowerRects_RLRLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4544, 4480, 64)]
+def pentadecicTowerRects_RLLRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4288, 4256, 32)]
 
-def pentadecicTowerRects_RLRLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4576, 4544, 32)]
+def pentadecicTowerRects_RLLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4304, 4288, 16), (0, 4320, 4304, 16)]
 
-def pentadecicTowerRects_RLRLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4608, 4576, 32), (0, 4640, 4608, 32)]
+def pentadecicTowerRects_RLLRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4352, 4320, 32)]
 
-def pentadecicTowerRects_RLRLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4672, 4640, 32)]
+def pentadecicTowerRects_RLLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4384, 4352, 32)]
 
-def pentadecicTowerRects_RLRLRLR : List (Nat × Nat × Nat × Nat) :=
+def pentadecicTowerRects_RLRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4416, 4384, 32)]
+
+def pentadecicTowerRects_RLRLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4448, 4416, 32)]
+
+def pentadecicTowerRects_RLRLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4480, 4448, 32)]
+
+def pentadecicTowerRects_RLRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4512, 4480, 32)]
+
+def pentadecicTowerRects_RLRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4544, 4512, 32)]
+
+def pentadecicTowerRects_RLRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4557, 4544, 32)]
+
+def pentadecicTowerRects_RLRLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(4557, 19, 4544, 32), (0, 4608, 4576, 32)]
+
+def pentadecicTowerRects_RLRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4640, 4608, 32)]
+
+def pentadecicTowerRects_RLRLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4656, 4640, 16)]
+
+def pentadecicTowerRects_RLRLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4672, 4656, 16)]
+
+def pentadecicTowerRects_RLRLRLRL : List (Nat × Nat × Nat × Nat) :=
   [(0, 4704, 4672, 32)]
 
-def pentadecicTowerRects_RLRLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4736, 4704, 32)]
+def pentadecicTowerRects_RLRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4720, 4704, 16)]
 
-def pentadecicTowerRects_RLRLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4800, 4736, 64)]
+def pentadecicTowerRects_RLRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4736, 4720, 16)]
 
-def pentadecicTowerRects_RLRRLLL : List (Nat × Nat × Nat × Nat) :=
+def pentadecicTowerRects_RLRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4768, 4736, 32)]
+
+def pentadecicTowerRects_RLRLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4800, 4768, 32)]
+
+def pentadecicTowerRects_RLRLRRRR : List (Nat × Nat × Nat × Nat) :=
   [(0, 4832, 4800, 32)]
 
-def pentadecicTowerRects_RLRRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4864, 4832, 32)]
+def pentadecicTowerRects_RLRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4848, 4832, 16)]
 
-def pentadecicTowerRects_RLRRLRL : List (Nat × Nat × Nat × Nat) :=
+def pentadecicTowerRects_RLRRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4864, 4848, 16)]
+
+def pentadecicTowerRects_RLRRLLRL : List (Nat × Nat × Nat × Nat) :=
   [(0, 4892, 4864, 28)]
 
+def pentadecicTowerRectNode_LLLLLL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLLLLLLL ++ pentadecicTowerRects_LLLLLLLR
+
+def pentadecicTowerRectNode_LLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLLLLLRR ++ pentadecicTowerRects_LLLLLRLL
+
+def pentadecicTowerRectNode_LLLLLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLLLLLRL ++ pentadecicTowerRectNode_LLLLLRR
+
 def pentadecicTowerRectNode_LLLLL : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLLLLLL ++ pentadecicTowerRects_LLLLLLR
+  pentadecicTowerRectNode_LLLLLL ++ pentadecicTowerRectNode_LLLLLR
+
+def pentadecicTowerRectNode_LLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLLLLRRL ++ pentadecicTowerRects_LLLLLRRR
+
+def pentadecicTowerRectNode_LLLLRL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLLLLRLR ++ pentadecicTowerRectNode_LLLLRLR
+
+def pentadecicTowerRectNode_LLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLLLRLLR ++ pentadecicTowerRects_LLLLRLRL
 
 def pentadecicTowerRectNode_LLLLRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLLLLRR ++ pentadecicTowerRects_LLLLRLL
+  pentadecicTowerRects_LLLLRLLL ++ pentadecicTowerRectNode_LLLLRRR
 
 def pentadecicTowerRectNode_LLLLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLLLLRL ++ pentadecicTowerRectNode_LLLLRR
+  pentadecicTowerRectNode_LLLLRL ++ pentadecicTowerRectNode_LLLLRR
 
 def pentadecicTowerRectNode_LLLL : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_LLLLL ++ pentadecicTowerRectNode_LLLLR
 
+def pentadecicTowerRectNode_LLLRLL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLLLRLRR ++ pentadecicTowerRects_LLLLRRLL
+
+def pentadecicTowerRectNode_LLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLLLRRRL ++ pentadecicTowerRects_LLLLRRRR
+
 def pentadecicTowerRectNode_LLLRLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLLLRRL ++ pentadecicTowerRects_LLLLRRR
+  pentadecicTowerRects_LLLLRRLR ++ pentadecicTowerRectNode_LLLRLRR
 
 def pentadecicTowerRectNode_LLLRL : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLLLRLR ++ pentadecicTowerRectNode_LLLRLR
+  pentadecicTowerRectNode_LLLRLL ++ pentadecicTowerRectNode_LLLRLR
+
+def pentadecicTowerRectNode_LLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLLRLLLR ++ pentadecicTowerRects_LLLRLLRL
+
+def pentadecicTowerRectNode_LLLRRL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLLRLLLL ++ pentadecicTowerRectNode_LLLRRLR
+
+def pentadecicTowerRectNode_LLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLLRLRLL ++ pentadecicTowerRects_LLLRLRLR
 
 def pentadecicTowerRectNode_LLLRRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLLRLLR ++ pentadecicTowerRects_LLLRLRL
+  pentadecicTowerRects_LLLRLLRR ++ pentadecicTowerRectNode_LLLRRRR
 
 def pentadecicTowerRectNode_LLLRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLLRLLL ++ pentadecicTowerRectNode_LLLRRR
+  pentadecicTowerRectNode_LLLRRL ++ pentadecicTowerRectNode_LLLRRR
 
 def pentadecicTowerRectNode_LLLR : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_LLLRL ++ pentadecicTowerRectNode_LLLRR
@@ -729,29 +1026,62 @@ def pentadecicTowerRectNode_LLLR : List (Nat × Nat × Nat × Nat) :=
 def pentadecicTowerRectNode_LLL : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_LLLL ++ pentadecicTowerRectNode_LLLR
 
+def pentadecicTowerRectNode_LLRLLL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLLRLRRL ++ pentadecicTowerRects_LLLRLRRR
+
+def pentadecicTowerRectNode_LLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLLRRLLR ++ pentadecicTowerRects_LLLRRLRL
+
+def pentadecicTowerRectNode_LLRLLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLLRRLLL ++ pentadecicTowerRectNode_LLRLLRR
+
 def pentadecicTowerRectNode_LLRLL : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLLRLRR ++ pentadecicTowerRects_LLLRRLL
+  pentadecicTowerRectNode_LLRLLL ++ pentadecicTowerRectNode_LLRLLR
+
+def pentadecicTowerRectNode_LLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLLRRRLL ++ pentadecicTowerRects_LLLRRRLR
+
+def pentadecicTowerRectNode_LLRLRL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLLRRLRR ++ pentadecicTowerRectNode_LLRLRLR
+
+def pentadecicTowerRectNode_LLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLLRRRRR ++ pentadecicTowerRects_LLRLLLLL
 
 def pentadecicTowerRectNode_LLRLRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLLRRRL ++ pentadecicTowerRects_LLLRRRR
+  pentadecicTowerRects_LLLRRRRL ++ pentadecicTowerRectNode_LLRLRRR
 
 def pentadecicTowerRectNode_LLRLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLLRRLR ++ pentadecicTowerRectNode_LLRLRR
+  pentadecicTowerRectNode_LLRLRL ++ pentadecicTowerRectNode_LLRLRR
 
 def pentadecicTowerRectNode_LLRL : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_LLRLL ++ pentadecicTowerRectNode_LLRLR
 
+def pentadecicTowerRectNode_LLRRLL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLRLLLLR ++ pentadecicTowerRects_LLRLLLRL
+
+def pentadecicTowerRectNode_LLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLRLLRLL ++ pentadecicTowerRects_LLRLLRLR
+
 def pentadecicTowerRectNode_LLRRLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLRLLLR ++ pentadecicTowerRects_LLRLLRL
+  pentadecicTowerRects_LLRLLLRR ++ pentadecicTowerRectNode_LLRRLRR
 
 def pentadecicTowerRectNode_LLRRL : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLRLLLL ++ pentadecicTowerRectNode_LLRRLR
+  pentadecicTowerRectNode_LLRRLL ++ pentadecicTowerRectNode_LLRRLR
+
+def pentadecicTowerRectNode_LLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLRLLRRR ++ pentadecicTowerRects_LLRLRLLL
+
+def pentadecicTowerRectNode_LLRRRL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLRLLRRL ++ pentadecicTowerRectNode_LLRRRLR
+
+def pentadecicTowerRectNode_LLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLRLRLRL ++ pentadecicTowerRects_LLRLRLRR
 
 def pentadecicTowerRectNode_LLRRRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLRLRLL ++ pentadecicTowerRects_LLRLRLR
+  pentadecicTowerRects_LLRLRLLR ++ pentadecicTowerRectNode_LLRRRRR
 
 def pentadecicTowerRectNode_LLRRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLRLLRR ++ pentadecicTowerRectNode_LLRRRR
+  pentadecicTowerRectNode_LLRRRL ++ pentadecicTowerRectNode_LLRRRR
 
 def pentadecicTowerRectNode_LLRR : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_LLRRL ++ pentadecicTowerRectNode_LLRRR
@@ -762,29 +1092,62 @@ def pentadecicTowerRectNode_LLR : List (Nat × Nat × Nat × Nat) :=
 def pentadecicTowerRectNode_LL : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_LLL ++ pentadecicTowerRectNode_LLR
 
+def pentadecicTowerRectNode_LRLLLL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLRLRRLL ++ pentadecicTowerRects_LLRLRRLR
+
+def pentadecicTowerRectNode_LRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLRLRRRR ++ pentadecicTowerRects_LLRRLLLL
+
+def pentadecicTowerRectNode_LRLLLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLRLRRRL ++ pentadecicTowerRectNode_LRLLLRR
+
 def pentadecicTowerRectNode_LRLLL : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLRLRRL ++ pentadecicTowerRects_LLRLRRR
+  pentadecicTowerRectNode_LRLLLL ++ pentadecicTowerRectNode_LRLLLR
+
+def pentadecicTowerRectNode_LRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLRRLLRL ++ pentadecicTowerRects_LLRRLLRR
+
+def pentadecicTowerRectNode_LRLLRL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLRRLLLR ++ pentadecicTowerRectNode_LRLLRLR
+
+def pentadecicTowerRectNode_LRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLRRLRLR ++ pentadecicTowerRects_LLRRLRRL
 
 def pentadecicTowerRectNode_LRLLRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLRRLLR ++ pentadecicTowerRects_LLRRLRL
+  pentadecicTowerRects_LLRRLRLL ++ pentadecicTowerRectNode_LRLLRRR
 
 def pentadecicTowerRectNode_LRLLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLRRLLL ++ pentadecicTowerRectNode_LRLLRR
+  pentadecicTowerRectNode_LRLLRL ++ pentadecicTowerRectNode_LRLLRR
 
 def pentadecicTowerRectNode_LRLL : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_LRLLL ++ pentadecicTowerRectNode_LRLLR
 
+def pentadecicTowerRectNode_LRLRLL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLRRLRRR ++ pentadecicTowerRects_LLRRRLLL
+
+def pentadecicTowerRectNode_LRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLRRRLRL ++ pentadecicTowerRects_LLRRRLRR
+
 def pentadecicTowerRectNode_LRLRLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLRRRLL ++ pentadecicTowerRects_LLRRRLR
+  pentadecicTowerRects_LLRRRLLR ++ pentadecicTowerRectNode_LRLRLRR
 
 def pentadecicTowerRectNode_LRLRL : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLRRLRR ++ pentadecicTowerRectNode_LRLRLR
+  pentadecicTowerRectNode_LRLRLL ++ pentadecicTowerRectNode_LRLRLR
+
+def pentadecicTowerRectNode_LRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLRRRRLR ++ pentadecicTowerRects_LLRRRRRL
+
+def pentadecicTowerRectNode_LRLRRL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LLRRRRLL ++ pentadecicTowerRectNode_LRLRRLR
+
+def pentadecicTowerRectNode_LRLRRRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRLLLLLL ++ pentadecicTowerRects_LRLLLLLR
 
 def pentadecicTowerRectNode_LRLRRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLRRRRR ++ pentadecicTowerRects_LRLLLLL
+  pentadecicTowerRects_LLRRRRRR ++ pentadecicTowerRectNode_LRLRRRR
 
 def pentadecicTowerRectNode_LRLRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LLRRRRL ++ pentadecicTowerRectNode_LRLRRR
+  pentadecicTowerRectNode_LRLRRL ++ pentadecicTowerRectNode_LRLRRR
 
 def pentadecicTowerRectNode_LRLR : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_LRLRL ++ pentadecicTowerRectNode_LRLRR
@@ -792,32 +1155,65 @@ def pentadecicTowerRectNode_LRLR : List (Nat × Nat × Nat × Nat) :=
 def pentadecicTowerRectNode_LRL : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_LRLL ++ pentadecicTowerRectNode_LRLR
 
+def pentadecicTowerRectNode_LRRLLL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRLLLLRL ++ pentadecicTowerRects_LRLLLLRR
+
+def pentadecicTowerRectNode_LRRLLRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRLLLRLR ++ pentadecicTowerRects_LRLLLRRL
+
 def pentadecicTowerRectNode_LRRLLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRLLLRL ++ pentadecicTowerRects_LRLLLRR
+  pentadecicTowerRects_LRLLLRLL ++ pentadecicTowerRectNode_LRRLLRR
 
 def pentadecicTowerRectNode_LRRLL : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRLLLLR ++ pentadecicTowerRectNode_LRRLLR
+  pentadecicTowerRectNode_LRRLLL ++ pentadecicTowerRectNode_LRRLLR
+
+def pentadecicTowerRectNode_LRRLRLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRLLRLLL ++ pentadecicTowerRects_LRLLRLLR
+
+def pentadecicTowerRectNode_LRRLRL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRLLLRRR ++ pentadecicTowerRectNode_LRRLRLR
+
+def pentadecicTowerRectNode_LRRLRRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRLLRLRR ++ pentadecicTowerRects_LRLLRRLL
 
 def pentadecicTowerRectNode_LRRLRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRLLRLR ++ pentadecicTowerRects_LRLLRRL
+  pentadecicTowerRects_LRLLRLRL ++ pentadecicTowerRectNode_LRRLRRR
 
 def pentadecicTowerRectNode_LRRLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRLLRLL ++ pentadecicTowerRectNode_LRRLRR
+  pentadecicTowerRectNode_LRRLRL ++ pentadecicTowerRectNode_LRRLRR
 
 def pentadecicTowerRectNode_LRRL : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_LRRLL ++ pentadecicTowerRectNode_LRRLR
 
+def pentadecicTowerRectNode_LRRRLLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRLLRRRL ++ pentadecicTowerRects_LRLLRRRR
+
+def pentadecicTowerRectNode_LRRRLL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRLLRRLR ++ pentadecicTowerRectNode_LRRRLLR
+
+def pentadecicTowerRectNode_LRRRLRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRLRLLLR ++ pentadecicTowerRects_LRLRLLRL
+
 def pentadecicTowerRectNode_LRRRLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRLRLLL ++ pentadecicTowerRects_LRLRLLR
+  pentadecicTowerRects_LRLRLLLL ++ pentadecicTowerRectNode_LRRRLRR
 
 def pentadecicTowerRectNode_LRRRL : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRLLRRR ++ pentadecicTowerRectNode_LRRRLR
+  pentadecicTowerRectNode_LRRRLL ++ pentadecicTowerRectNode_LRRRLR
+
+def pentadecicTowerRectNode_LRRRRLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRLRLRLL ++ pentadecicTowerRects_LRLRLRLR
+
+def pentadecicTowerRectNode_LRRRRL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRLRLLRR ++ pentadecicTowerRectNode_LRRRRLR
+
+def pentadecicTowerRectNode_LRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRLRLRRR ++ pentadecicTowerRects_LRLRRLLL
 
 def pentadecicTowerRectNode_LRRRRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRLRLRR ++ pentadecicTowerRects_LRLRRLL
+  pentadecicTowerRects_LRLRLRRL ++ pentadecicTowerRectNode_LRRRRRR
 
 def pentadecicTowerRectNode_LRRRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRLRLRL ++ pentadecicTowerRectNode_LRRRRR
+  pentadecicTowerRectNode_LRRRRL ++ pentadecicTowerRectNode_LRRRRR
 
 def pentadecicTowerRectNode_LRRR : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_LRRRL ++ pentadecicTowerRectNode_LRRRR
@@ -831,29 +1227,62 @@ def pentadecicTowerRectNode_LR : List (Nat × Nat × Nat × Nat) :=
 def pentadecicTowerRectNode_L : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_LL ++ pentadecicTowerRectNode_LR
 
+def pentadecicTowerRectNode_RLLLLL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRLRRLLR ++ pentadecicTowerRects_LRLRRLRL
+
+def pentadecicTowerRectNode_RLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRLRRRLL ++ pentadecicTowerRects_LRLRRRLR
+
+def pentadecicTowerRectNode_RLLLLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRLRRLRR ++ pentadecicTowerRectNode_RLLLLRR
+
 def pentadecicTowerRectNode_RLLLL : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRLRRLR ++ pentadecicTowerRects_LRLRRRL
+  pentadecicTowerRectNode_RLLLLL ++ pentadecicTowerRectNode_RLLLLR
+
+def pentadecicTowerRectNode_RLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRLRRRRR ++ pentadecicTowerRects_LRRLLLLL
+
+def pentadecicTowerRectNode_RLLLRL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRLRRRRL ++ pentadecicTowerRectNode_RLLLRLR
+
+def pentadecicTowerRectNode_RLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRRLLLRL ++ pentadecicTowerRects_LRRLLLRR
 
 def pentadecicTowerRectNode_RLLLRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRRLLLL ++ pentadecicTowerRects_LRRLLLR
+  pentadecicTowerRects_LRRLLLLR ++ pentadecicTowerRectNode_RLLLRRR
 
 def pentadecicTowerRectNode_RLLLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRLRRRR ++ pentadecicTowerRectNode_RLLLRR
+  pentadecicTowerRectNode_RLLLRL ++ pentadecicTowerRectNode_RLLLRR
 
 def pentadecicTowerRectNode_RLLL : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_RLLLL ++ pentadecicTowerRectNode_RLLLR
 
+def pentadecicTowerRectNode_RLLRLL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRRLLRLL ++ pentadecicTowerRects_LRRLLRLR
+
+def pentadecicTowerRectNode_RLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRRLLRRR ++ pentadecicTowerRects_LRRLRLLL
+
 def pentadecicTowerRectNode_RLLRLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRRLLRR ++ pentadecicTowerRects_LRRLRLL
+  pentadecicTowerRects_LRRLLRRL ++ pentadecicTowerRectNode_RLLRLRR
 
 def pentadecicTowerRectNode_RLLRL : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRRLLRL ++ pentadecicTowerRectNode_RLLRLR
+  pentadecicTowerRectNode_RLLRLL ++ pentadecicTowerRectNode_RLLRLR
+
+def pentadecicTowerRectNode_RLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRRLRLRL ++ pentadecicTowerRects_LRRLRLRR
+
+def pentadecicTowerRectNode_RLLRRL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRRLRLLR ++ pentadecicTowerRectNode_RLLRRLR
+
+def pentadecicTowerRectNode_RLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRRLRRLR ++ pentadecicTowerRects_LRRLRRRL
 
 def pentadecicTowerRectNode_RLLRRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRRLRRL ++ pentadecicTowerRects_LRRLRRR
+  pentadecicTowerRects_LRRLRRLL ++ pentadecicTowerRectNode_RLLRRRR
 
 def pentadecicTowerRectNode_RLLRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRRLRLR ++ pentadecicTowerRectNode_RLLRRR
+  pentadecicTowerRectNode_RLLRRL ++ pentadecicTowerRectNode_RLLRRR
 
 def pentadecicTowerRectNode_RLLR : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_RLLRL ++ pentadecicTowerRectNode_RLLRR
@@ -861,32 +1290,65 @@ def pentadecicTowerRectNode_RLLR : List (Nat × Nat × Nat × Nat) :=
 def pentadecicTowerRectNode_RLL : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_RLLL ++ pentadecicTowerRectNode_RLLR
 
+def pentadecicTowerRectNode_RLRLLL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRRLRRRR ++ pentadecicTowerRects_LRRRLLLL
+
+def pentadecicTowerRectNode_RLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRRRLLRL ++ pentadecicTowerRects_LRRRLLRR
+
 def pentadecicTowerRectNode_RLRLLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRRRLLR ++ pentadecicTowerRects_LRRRLRL
+  pentadecicTowerRects_LRRRLLLR ++ pentadecicTowerRectNode_RLRLLRR
 
 def pentadecicTowerRectNode_RLRLL : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRRRLLL ++ pentadecicTowerRectNode_RLRLLR
+  pentadecicTowerRectNode_RLRLLL ++ pentadecicTowerRectNode_RLRLLR
+
+def pentadecicTowerRectNode_RLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRRRLRLR ++ pentadecicTowerRects_LRRRLRRL
+
+def pentadecicTowerRectNode_RLRLRL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRRRLRLL ++ pentadecicTowerRectNode_RLRLRLR
+
+def pentadecicTowerRectNode_RLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRRRRLLL ++ pentadecicTowerRects_LRRRRLLR
 
 def pentadecicTowerRectNode_RLRLRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRRRRLL ++ pentadecicTowerRects_LRRRRLR
+  pentadecicTowerRects_LRRRLRRR ++ pentadecicTowerRectNode_RLRLRRR
 
 def pentadecicTowerRectNode_RLRLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRRRLRR ++ pentadecicTowerRectNode_RLRLRR
+  pentadecicTowerRectNode_RLRLRL ++ pentadecicTowerRectNode_RLRLRR
 
 def pentadecicTowerRectNode_RLRL : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_RLRLL ++ pentadecicTowerRectNode_RLRLR
 
+def pentadecicTowerRectNode_RLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRRRRLRR ++ pentadecicTowerRects_LRRRRRLL
+
+def pentadecicTowerRectNode_RLRRLL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRRRRLRL ++ pentadecicTowerRectNode_RLRRLLR
+
+def pentadecicTowerRectNode_RLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_LRRRRRRL ++ pentadecicTowerRects_LRRRRRRR
+
 def pentadecicTowerRectNode_RLRRLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRRRRRR ++ pentadecicTowerRects_RLLLLLL
+  pentadecicTowerRects_LRRRRRLR ++ pentadecicTowerRectNode_RLRRLRR
 
 def pentadecicTowerRectNode_RLRRL : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_LRRRRRL ++ pentadecicTowerRectNode_RLRRLR
+  pentadecicTowerRectNode_RLRRLL ++ pentadecicTowerRectNode_RLRRLR
+
+def pentadecicTowerRectNode_RLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLLLLLLR ++ pentadecicTowerRects_RLLLLLRL
+
+def pentadecicTowerRectNode_RLRRRL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLLLLLLL ++ pentadecicTowerRectNode_RLRRRLR
+
+def pentadecicTowerRectNode_RLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLLLLRLL ++ pentadecicTowerRects_RLLLLRLR
 
 def pentadecicTowerRectNode_RLRRRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_RLLLLRL ++ pentadecicTowerRects_RLLLLRR
+  pentadecicTowerRects_RLLLLLRR ++ pentadecicTowerRectNode_RLRRRRR
 
 def pentadecicTowerRectNode_RLRRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_RLLLLLR ++ pentadecicTowerRectNode_RLRRRR
+  pentadecicTowerRectNode_RLRRRL ++ pentadecicTowerRectNode_RLRRRR
 
 def pentadecicTowerRectNode_RLRR : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_RLRRL ++ pentadecicTowerRectNode_RLRRR
@@ -897,29 +1359,62 @@ def pentadecicTowerRectNode_RLR : List (Nat × Nat × Nat × Nat) :=
 def pentadecicTowerRectNode_RL : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_RLL ++ pentadecicTowerRectNode_RLR
 
+def pentadecicTowerRectNode_RRLLLL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLLLLRRL ++ pentadecicTowerRects_RLLLLRRR
+
+def pentadecicTowerRectNode_RRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLLLRLLR ++ pentadecicTowerRects_RLLLRLRL
+
+def pentadecicTowerRectNode_RRLLLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLLLRLLL ++ pentadecicTowerRectNode_RRLLLRR
+
 def pentadecicTowerRectNode_RRLLL : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_RLLLRLL ++ pentadecicTowerRects_RLLLRLR
+  pentadecicTowerRectNode_RRLLLL ++ pentadecicTowerRectNode_RRLLLR
+
+def pentadecicTowerRectNode_RRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLLLRRLL ++ pentadecicTowerRects_RLLLRRLR
+
+def pentadecicTowerRectNode_RRLLRL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLLLRLRR ++ pentadecicTowerRectNode_RRLLRLR
+
+def pentadecicTowerRectNode_RRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLLLRRRR ++ pentadecicTowerRects_RLLRLLLL
 
 def pentadecicTowerRectNode_RRLLRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_RLLLRRR ++ pentadecicTowerRects_RLLRLLL
+  pentadecicTowerRects_RLLLRRRL ++ pentadecicTowerRectNode_RRLLRRR
 
 def pentadecicTowerRectNode_RRLLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_RLLLRRL ++ pentadecicTowerRectNode_RRLLRR
+  pentadecicTowerRectNode_RRLLRL ++ pentadecicTowerRectNode_RRLLRR
 
 def pentadecicTowerRectNode_RRLL : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_RRLLL ++ pentadecicTowerRectNode_RRLLR
 
+def pentadecicTowerRectNode_RRLRLL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLLRLLLR ++ pentadecicTowerRects_RLLRLLRL
+
+def pentadecicTowerRectNode_RRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLLRLRLL ++ pentadecicTowerRects_RLLRLRLR
+
 def pentadecicTowerRectNode_RRLRLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_RLLRLRL ++ pentadecicTowerRects_RLLRLRR
+  pentadecicTowerRects_RLLRLLRR ++ pentadecicTowerRectNode_RRLRLRR
 
 def pentadecicTowerRectNode_RRLRL : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_RLLRLLR ++ pentadecicTowerRectNode_RRLRLR
+  pentadecicTowerRectNode_RRLRLL ++ pentadecicTowerRectNode_RRLRLR
+
+def pentadecicTowerRectNode_RRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLLRLRRR ++ pentadecicTowerRects_RLLRRLLL
+
+def pentadecicTowerRectNode_RRLRRL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLLRLRRL ++ pentadecicTowerRectNode_RRLRRLR
+
+def pentadecicTowerRectNode_RRLRRRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLLRRLRL ++ pentadecicTowerRects_RLLRRLRR
 
 def pentadecicTowerRectNode_RRLRRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_RLLRRLR ++ pentadecicTowerRects_RLLRRRL
+  pentadecicTowerRects_RLLRRLLR ++ pentadecicTowerRectNode_RRLRRRR
 
 def pentadecicTowerRectNode_RRLRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_RLLRRLL ++ pentadecicTowerRectNode_RRLRRR
+  pentadecicTowerRectNode_RRLRRL ++ pentadecicTowerRectNode_RRLRRR
 
 def pentadecicTowerRectNode_RRLR : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_RRLRL ++ pentadecicTowerRectNode_RRLRR
@@ -927,32 +1422,65 @@ def pentadecicTowerRectNode_RRLR : List (Nat × Nat × Nat × Nat) :=
 def pentadecicTowerRectNode_RRL : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_RRLL ++ pentadecicTowerRectNode_RRLR
 
+def pentadecicTowerRectNode_RRRLLL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLLRRRLL ++ pentadecicTowerRects_RLLRRRLR
+
+def pentadecicTowerRectNode_RRRLLRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLLRRRRR ++ pentadecicTowerRects_RLRLLLLL
+
 def pentadecicTowerRectNode_RRRLLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_RLRLLLL ++ pentadecicTowerRects_RLRLLLR
+  pentadecicTowerRects_RLLRRRRL ++ pentadecicTowerRectNode_RRRLLRR
 
 def pentadecicTowerRectNode_RRRLL : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_RLLRRRR ++ pentadecicTowerRectNode_RRRLLR
+  pentadecicTowerRectNode_RRRLLL ++ pentadecicTowerRectNode_RRRLLR
+
+def pentadecicTowerRectNode_RRRLRLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLRLLLRL ++ pentadecicTowerRects_RLRLLLRR
+
+def pentadecicTowerRectNode_RRRLRL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLRLLLLR ++ pentadecicTowerRectNode_RRRLRLR
+
+def pentadecicTowerRectNode_RRRLRRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLRLLRLR ++ pentadecicTowerRects_RLRLLRRL
 
 def pentadecicTowerRectNode_RRRLRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_RLRLLRR ++ pentadecicTowerRects_RLRLRLL
+  pentadecicTowerRects_RLRLLRLL ++ pentadecicTowerRectNode_RRRLRRR
 
 def pentadecicTowerRectNode_RRRLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_RLRLLRL ++ pentadecicTowerRectNode_RRRLRR
+  pentadecicTowerRectNode_RRRLRL ++ pentadecicTowerRectNode_RRRLRR
 
 def pentadecicTowerRectNode_RRRL : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_RRRLL ++ pentadecicTowerRectNode_RRRLR
 
+def pentadecicTowerRectNode_RRRRLLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLRLRLLL ++ pentadecicTowerRects_RLRLRLLR
+
+def pentadecicTowerRectNode_RRRRLL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLRLLRRR ++ pentadecicTowerRectNode_RRRRLLR
+
+def pentadecicTowerRectNode_RRRRLRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLRLRLRR ++ pentadecicTowerRects_RLRLRRLL
+
 def pentadecicTowerRectNode_RRRRLR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_RLRLRRL ++ pentadecicTowerRects_RLRLRRR
+  pentadecicTowerRects_RLRLRLRL ++ pentadecicTowerRectNode_RRRRLRR
 
 def pentadecicTowerRectNode_RRRRL : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_RLRLRLR ++ pentadecicTowerRectNode_RRRRLR
+  pentadecicTowerRectNode_RRRRLL ++ pentadecicTowerRectNode_RRRRLR
+
+def pentadecicTowerRectNode_RRRRRLR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLRLRRRL ++ pentadecicTowerRects_RLRLRRRR
+
+def pentadecicTowerRectNode_RRRRRL : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLRLRRLR ++ pentadecicTowerRectNode_RRRRRLR
+
+def pentadecicTowerRectNode_RRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  pentadecicTowerRects_RLRRLLLR ++ pentadecicTowerRects_RLRRLLRL
 
 def pentadecicTowerRectNode_RRRRRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_RLRRLLR ++ pentadecicTowerRects_RLRRLRL
+  pentadecicTowerRects_RLRRLLLL ++ pentadecicTowerRectNode_RRRRRRR
 
 def pentadecicTowerRectNode_RRRRR : List (Nat × Nat × Nat × Nat) :=
-  pentadecicTowerRects_RLRRLLL ++ pentadecicTowerRectNode_RRRRRR
+  pentadecicTowerRectNode_RRRRRL ++ pentadecicTowerRectNode_RRRRRR
 
 def pentadecicTowerRectNode_RRRR : List (Nat × Nat × Nat × Nat) :=
   pentadecicTowerRectNode_RRRRL ++ pentadecicTowerRectNode_RRRRR
@@ -976,10 +1504,6 @@ theorem pentadecicTower_sz_cov_ok :
 theorem pentadecicTower_sz_batch_ok :
     checkProductSizesBatch 1295 107 4892 decicPrimarySizes quinticPowerSizes
       pentadecicTowerSizes pentadecicTowerRowsPacked pentadecicTowerSizeChunks = true := by
-  decide +kernel
-
-theorem pentadecicTower_rpacked_ok :
-    checkRPackedSound 107 quinticPowerSepRPacked quinticPowerSepByA = true := by
   decide +kernel
 
 theorem pentadecicTower_symm_cov_ok :

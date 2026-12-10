@@ -6,24 +6,9 @@ set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacitySevenCycle
 
-noncomputable def twoHundredThirtyChainSpecs : List TileSpec := [
-  { uLo := 0, uCnt := 64, vLo := 0, V := 64, wBits := 4, actAvPacked := 0xa000900080007000600050004000300020001, bvGroups := [(0, 0x908000602000506000401000305000207000103000004), (1, 0x60d00050b00040e00030c00020f00010a000009), (2, 0x71b000614000510000413000312000215000111000016), (3, 0x91c00081f00061800041900031a00022100021d00011700001e), (4, 0x92f00062e000429000322000236000233000137000121000120000028), (5, 0x323000124), (6, 0x825), (7, 0x92600062d00043500032700023700023400013600012c00002a), (8, 299), (9, 0x625000332), (10, 0x725), (11, 0x430000231), (12, 0x63d00053a00043c00033800023900013b00003e), (13, 0x93f000140)], auHints := [(0, 0x30002), (1, 0x80006000500040001), (2, 0xa00090008000700040001), (3, 0x7000500030002), (4, 0xa00090008000700040002), (5, 0x70002), (6, 0x6000500040003), (7, 0x9000500030002), (8, 0x800050003), (9, 0x50003)], buGroups := [(0, 0xa0007000600050004000300020001), (1, 0x7000600050004000300020001), (2, 0x80007000600050004000300020001), (3, 0xa0009000700050004000300020001), (4, 0xa000700050004000300020001), (5, 0x40002), (6, 9), (7, 0xa000700050004000300020001), (8, 2), (9, 0x70004), (10, 8), (11, 0x50003), (12, 0x7000600050004000300020001), (13, 0xa0002)] },
-  { uLo := 0, uCnt := 106, vLo := 64, V := 42, wBits := 3, actAvPacked := 0xa000900080007000600050004000300020001, bvGroups := [(12, 0x906000808000707), (13, 0x604000509000403000302000205000001), (14, 0x60e00050b00040c00030f00020d00011000000a), (15, 0x91c00091200061300042000031400022800021d000127000117000011), (16, 0x61800041500031600011900001a), (17, 0x41b00032900022100012a), (18, 0x92200061f00032600022700021e000128000123000024), (19, 805), (20, 796)], auHints := [(0, 0x30002), (1, 0x80006000500040001), (2, 0xa00090008000700040001), (3, 0x7000500030002), (4, 0xa00090008000700040002), (5, 0x70002), (6, 0x6000500040003), (7, 0x9000500030002), (8, 0x800050003), (9, 0x50003)], buGroups := [(0, 0xa0007000600050004000300020001), (1, 0x7000600050004000300020001), (2, 0x800070005000300020001), (3, 0xa00090005000400030002), (4, 0xa000700050004000300020001), (5, 0x40002), (6, 9), (7, 0xa000700050004000300020001), (8, 2), (9, 0x70004), (10, 8), (11, 0x50003), (12, 0xa00090008000700050004000300020001), (13, 0xa0007000600050004000300020001), (14, 0x7000600050004000300020001), (15, 0xa000700050004000300020001), (16, 0x70005000400020001), (17, 0x5000400030002), (18, 0xa00070004000300020001), (19, 4), (20, 4)] }
-]
-
-theorem twoHundredThirtyChain_meta_ok :
-    checkTiledProductMeta 28 21 106 fiftyFiveMixedSizes hundredSeventyFiveChainSizes twoHundredThirtyChainSizes
-      hundredSeventyFiveChainSepRPacked hundredSeventyFiveChainSepByA twoHundredThirtyChainRowsPacked twoHundredThirtyChainSepByA
-      [(0, 106)] [(0, 106)] = true := by
-  decide +kernel
-
-theorem twoHundredThirtyChain_cov_ok :
-    checkTileListCovers 106 (tileSpecRects twoHundredThirtyChainSpecs) = true := by
-  decide +kernel
-
-theorem twoHundredThirtyChain_tiles_ok :
-    checkProductTileBatch fiftyFiveMixedSepByA hundredSeventyFiveChainSepRPacked twoHundredThirtyChainRowsPacked
-      twoHundredThirtyChainSepByA 106 twoHundredThirtyChainSpecs = true := by
+theorem twoHundredThirtyChain_direct_ok :
+    checkDirectProductShape 28 21 106 fiftyFiveMixedSizes hundredSeventyFiveChainSizes twoHundredThirtyChainSizes
+      fiftyFiveMixedSepByA hundredSeventyFiveChainSepByA twoHundredThirtyChainRowsPacked twoHundredThirtyChainSepUpper twoHundredThirtyChainSepByA = true := by
   decide +kernel
 
 end TruthMines.ShannonCapacitySevenCycle

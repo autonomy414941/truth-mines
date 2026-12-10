@@ -36,191 +36,341 @@ def trigesimalPrimarySymmNodeBlocks_R : List (Nat × Nat) :=
 def trigesimalPrimaryAllSymmBlocks : List (Nat × Nat) :=
   trigesimalPrimarySymmNodeBlocks_L ++ trigesimalPrimarySymmNodeBlocks_R
 
-def trigesimalPrimaryRects_LLLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 32, 0, 32)]
+def trigesimalPrimaryRects_LLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 16, 0, 16)]
 
-def trigesimalPrimaryRects_LLLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 64, 32, 32)]
+def trigesimalPrimaryRects_LLLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 32, 16, 16)]
 
-def trigesimalPrimaryRects_LLLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 96, 64, 32)]
+def trigesimalPrimaryRects_LLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 48, 32, 16)]
 
-def trigesimalPrimaryRects_LLLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 112, 96, 16)]
+def trigesimalPrimaryRects_LLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 64, 48, 16), (0, 80, 64, 16)]
 
-def trigesimalPrimaryRects_LLLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 128, 112, 16)]
+def trigesimalPrimaryRects_LLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 96, 80, 16)]
 
-def trigesimalPrimaryRects_LLLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 140, 128, 16)]
+def trigesimalPrimaryRects_LLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 95, 96, 32)]
 
-def trigesimalPrimaryRects_LLLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(140, 4, 128, 16), (0, 160, 144, 16)]
+def trigesimalPrimaryRects_LLLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(95, 33, 96, 32)]
 
-def trigesimalPrimaryRects_LLLRRR : List (Nat × Nat × Nat × Nat) :=
+def trigesimalPrimaryRects_LLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 89, 128, 16)]
+
+def trigesimalPrimaryRects_LLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(89, 51, 128, 16)]
+
+def trigesimalPrimaryRects_LLLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(140, 4, 128, 16)]
+
+def trigesimalPrimaryRects_LLLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 150, 144, 16)]
+
+def trigesimalPrimaryRects_LLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(150, 10, 144, 16)]
+
+def trigesimalPrimaryRects_LLLRRLL : List (Nat × Nat × Nat × Nat) :=
   [(0, 176, 160, 16)]
 
-def trigesimalPrimaryRects_LLRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 192, 176, 16)]
+def trigesimalPrimaryRects_LLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 184, 176, 8)]
 
-def trigesimalPrimaryRects_LLRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 112, 192, 64)]
+def trigesimalPrimaryRects_LLLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 192, 184, 8)]
 
-def trigesimalPrimaryRects_LLRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(112, 102, 192, 64)]
+def trigesimalPrimaryRects_LLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 208, 192, 16)]
 
-def trigesimalPrimaryRects_LLRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(214, 42, 192, 64), (0, 320, 256, 64)]
+def trigesimalPrimaryRects_LLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 177, 208, 16)]
 
-def trigesimalPrimaryRects_LLRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 383, 320, 64)]
+def trigesimalPrimaryRects_LLRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(177, 47, 208, 16)]
 
-def trigesimalPrimaryRects_LLRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(383, 1, 320, 64)]
+def trigesimalPrimaryRects_LLRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 128, 224, 32)]
 
-def trigesimalPrimaryRects_LLRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 430, 384, 64)]
+def trigesimalPrimaryRects_LLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(128, 128, 224, 32)]
 
-def trigesimalPrimaryRects_LLRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(430, 18, 384, 64)]
+def trigesimalPrimaryRects_LLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 288, 256, 32), (0, 320, 288, 32)]
 
-def trigesimalPrimaryRects_LRLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 512, 448, 64)]
+def trigesimalPrimaryRects_LLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 352, 320, 32)]
 
-def trigesimalPrimaryRects_LRLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 544, 512, 32)]
+def trigesimalPrimaryRects_LLRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 375, 352, 32)]
 
-def trigesimalPrimaryRects_LRLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 560, 544, 16)]
+def trigesimalPrimaryRects_LLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(375, 9, 352, 32)]
 
-def trigesimalPrimaryRects_LRLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 576, 560, 16)]
+def trigesimalPrimaryRects_LLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 416, 384, 32)]
 
-def trigesimalPrimaryRects_LRLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 608, 576, 32)]
+def trigesimalPrimaryRects_LLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 432, 416, 16)]
 
-def trigesimalPrimaryRects_LRLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 573, 608, 32)]
+def trigesimalPrimaryRects_LLRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 448, 432, 16), (0, 480, 448, 32)]
 
-def trigesimalPrimaryRects_LRLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(573, 67, 608, 32)]
+def trigesimalPrimaryRects_LLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 510, 480, 32)]
 
-def trigesimalPrimaryRects_LRLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 656, 640, 16)]
+def trigesimalPrimaryRects_LLRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(510, 2, 480, 32)]
 
-def trigesimalPrimaryRects_LRRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 655, 656, 16)]
+def trigesimalPrimaryRects_LLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 488, 512, 32)]
 
-def trigesimalPrimaryRects_LRRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(655, 17, 656, 16)]
+def trigesimalPrimaryRects_LLRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(488, 56, 512, 32)]
 
-def trigesimalPrimaryRects_LRRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 678, 672, 16)]
+def trigesimalPrimaryRects_LLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 473, 544, 32)]
 
-def trigesimalPrimaryRects_LRRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(678, 10, 672, 16), (0, 704, 688, 16)]
+def trigesimalPrimaryRects_LRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(473, 103, 544, 32)]
 
-def trigesimalPrimaryRects_LRRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 428, 704, 64)]
+def trigesimalPrimaryRects_LRLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 526, 576, 32)]
 
-def trigesimalPrimaryRects_LRRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(428, 292, 704, 64)]
+def trigesimalPrimaryRects_LRLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(526, 82, 576, 32)]
 
-def trigesimalPrimaryRects_LRRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(720, 48, 704, 64)]
+def trigesimalPrimaryRects_LRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 486, 608, 32)]
 
-def trigesimalPrimaryRects_LRRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 800, 768, 32)]
+def trigesimalPrimaryRects_LRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(486, 100, 608, 32)]
 
-def trigesimalPrimaryRects_RLLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 816, 800, 16)]
+def trigesimalPrimaryRects_LRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(586, 54, 608, 32)]
 
-def trigesimalPrimaryRects_RLLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 832, 816, 16)]
+def trigesimalPrimaryRects_LRLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 523, 640, 16)]
 
-def trigesimalPrimaryRects_RLLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 864, 832, 32)]
+def trigesimalPrimaryRects_LRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(523, 133, 640, 16)]
 
-def trigesimalPrimaryRects_RLLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 896, 864, 32)]
+def trigesimalPrimaryRects_LRLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 545, 656, 16)]
 
-def trigesimalPrimaryRects_RLLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 912, 896, 16)]
+def trigesimalPrimaryRects_LRLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(545, 115, 656, 16)]
 
-def trigesimalPrimaryRects_RLLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 928, 912, 16)]
+def trigesimalPrimaryRects_LRLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(660, 12, 656, 16)]
 
-def trigesimalPrimaryRects_RLLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 944, 928, 16)]
+def trigesimalPrimaryRects_LRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 541, 672, 16)]
 
-def trigesimalPrimaryRects_RLLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 960, 944, 16)]
+def trigesimalPrimaryRects_LRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(541, 147, 672, 16)]
 
-def trigesimalPrimaryRects_RLRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 869, 960, 32)]
+def trigesimalPrimaryRects_LRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 704, 688, 16)]
 
-def trigesimalPrimaryRects_RLRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(869, 123, 960, 32)]
+def trigesimalPrimaryRects_LRLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 720, 704, 16)]
 
-def trigesimalPrimaryRects_RLRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1000, 992, 8)]
+def trigesimalPrimaryRects_LRLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 736, 720, 16)]
 
-def trigesimalPrimaryRects_RLRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1008, 1000, 8)]
+def trigesimalPrimaryRects_LRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 744, 736, 8)]
 
-def trigesimalPrimaryRects_RLRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 929, 1008, 16)]
+def trigesimalPrimaryRects_LRRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 752, 744, 8)]
 
-def trigesimalPrimaryRects_RLRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(929, 95, 1008, 16)]
+def trigesimalPrimaryRects_LRRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 720, 752, 8)]
 
-def trigesimalPrimaryRects_RLRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 884, 1024, 32)]
+def trigesimalPrimaryRects_LRRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(720, 40, 752, 8)]
 
-def trigesimalPrimaryRects_RLRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(884, 172, 1024, 32)]
+def trigesimalPrimaryRects_LRRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 768, 760, 8)]
 
-def trigesimalPrimaryRects_RRLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 926, 1056, 32)]
+def trigesimalPrimaryRects_LRRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 501, 768, 32)]
 
-def trigesimalPrimaryRects_RRLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(926, 162, 1056, 32)]
+def trigesimalPrimaryRects_LRRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(501, 299, 768, 32)]
 
-def trigesimalPrimaryRects_RRLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 703, 1088, 64)]
+def trigesimalPrimaryRects_LRRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 740, 800, 16)]
 
-def trigesimalPrimaryRects_RRLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(703, 188, 1088, 64)]
+def trigesimalPrimaryRects_LRRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(740, 76, 800, 16)]
 
-def trigesimalPrimaryRects_RRLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(891, 161, 1088, 64)]
+def trigesimalPrimaryRects_LRRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 723, 816, 16)]
 
-def trigesimalPrimaryRects_RRLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(1052, 100, 1088, 64)]
+def trigesimalPrimaryRects_LRRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(723, 109, 816, 16)]
 
-def trigesimalPrimaryRects_RRLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 863, 1152, 32)]
+def trigesimalPrimaryRects_LRRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 848, 832, 16)]
 
-def trigesimalPrimaryRects_RRLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(863, 321, 1152, 32)]
+def trigesimalPrimaryRects_LRRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 864, 848, 16)]
 
-def trigesimalPrimaryRects_RRRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 993, 1184, 32)]
+def trigesimalPrimaryRects_LRRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 864, 864, 32)]
 
-def trigesimalPrimaryRects_RRRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(993, 223, 1184, 32), (0, 1229, 1216, 13)]
+def trigesimalPrimaryRects_LRRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(864, 32, 864, 32)]
+
+def trigesimalPrimaryRects_LRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 887, 896, 16)]
+
+def trigesimalPrimaryRects_RLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(887, 25, 896, 16)]
+
+def trigesimalPrimaryRects_RLLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 832, 912, 16)]
+
+def trigesimalPrimaryRects_RLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(832, 96, 912, 16)]
+
+def trigesimalPrimaryRects_RLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 833, 928, 16)]
+
+def trigesimalPrimaryRects_RLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(833, 111, 928, 16)]
+
+def trigesimalPrimaryRects_RLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 952, 944, 8)]
+
+def trigesimalPrimaryRects_RLLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 960, 952, 8)]
+
+def trigesimalPrimaryRects_RLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 976, 960, 16)]
+
+def trigesimalPrimaryRects_RLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 823, 976, 16)]
+
+def trigesimalPrimaryRects_RLLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(823, 157, 976, 16)]
+
+def trigesimalPrimaryRects_RLLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(980, 12, 976, 16)]
+
+def trigesimalPrimaryRects_RLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 787, 992, 16)]
+
+def trigesimalPrimaryRects_RLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(787, 172, 992, 16)]
+
+def trigesimalPrimaryRects_RLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(959, 49, 992, 16)]
+
+def trigesimalPrimaryRects_RLLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 809, 1008, 16)]
+
+def trigesimalPrimaryRects_RLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(809, 129, 1008, 16)]
+
+def trigesimalPrimaryRects_RLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(938, 86, 1008, 16)]
+
+def trigesimalPrimaryRects_RLRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 936, 1024, 16)]
+
+def trigesimalPrimaryRects_RLRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(936, 104, 1024, 16)]
+
+def trigesimalPrimaryRects_RLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 856, 1040, 16)]
+
+def trigesimalPrimaryRects_RLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(856, 200, 1040, 16)]
+
+def trigesimalPrimaryRects_RLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 693, 1056, 32)]
+
+def trigesimalPrimaryRects_RLRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(693, 272, 1056, 32)]
+
+def trigesimalPrimaryRects_RLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(965, 123, 1056, 32)]
+
+def trigesimalPrimaryRects_RLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 471, 1088, 32)]
+
+def trigesimalPrimaryRects_RLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(471, 361, 1088, 32)]
+
+def trigesimalPrimaryRects_RLRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(832, 217, 1088, 32)]
+
+def trigesimalPrimaryRects_RLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(1049, 71, 1088, 32)]
+
+def trigesimalPrimaryRects_RLRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 707, 1120, 32)]
+
+def trigesimalPrimaryRects_RLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(707, 177, 1120, 32)]
+
+def trigesimalPrimaryRects_RLRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(884, 150, 1120, 32)]
+
+def trigesimalPrimaryRects_RLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(1034, 118, 1120, 32)]
+
+def trigesimalPrimaryRects_RRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 709, 1152, 32)]
+
+def trigesimalPrimaryRects_RRLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(709, 189, 1152, 32)]
+
+def trigesimalPrimaryRects_RRLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(898, 152, 1152, 32)]
+
+def trigesimalPrimaryRects_RRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(1050, 134, 1152, 32)]
+
+def trigesimalPrimaryRects_RRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 685, 1184, 32)]
+
+def trigesimalPrimaryRects_RRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(685, 367, 1184, 32)]
+
+def trigesimalPrimaryRects_RRLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(1052, 164, 1184, 32), (0, 1229, 1216, 13)]
+
+def trigesimalPrimaryRectNode_LLLLLR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LLLLLLR ++ trigesimalPrimaryRects_LLLLLRL
+
+def trigesimalPrimaryRectNode_LLLLL : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LLLLLLL ++ trigesimalPrimaryRectNode_LLLLLR
+
+def trigesimalPrimaryRectNode_LLLLRR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LLLLRLL ++ trigesimalPrimaryRects_LLLLRLR
 
 def trigesimalPrimaryRectNode_LLLLR : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LLLLLR ++ trigesimalPrimaryRects_LLLLRL
+  trigesimalPrimaryRects_LLLLLRR ++ trigesimalPrimaryRectNode_LLLLRR
 
 def trigesimalPrimaryRectNode_LLLL : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LLLLLL ++ trigesimalPrimaryRectNode_LLLLR
+  trigesimalPrimaryRectNode_LLLLL ++ trigesimalPrimaryRectNode_LLLLR
+
+def trigesimalPrimaryRectNode_LLLRLR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LLLLRRR ++ trigesimalPrimaryRects_LLLRLLL
 
 def trigesimalPrimaryRectNode_LLLRL : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LLLLRR ++ trigesimalPrimaryRects_LLLRLL
+  trigesimalPrimaryRects_LLLLRRL ++ trigesimalPrimaryRectNode_LLLRLR
+
+def trigesimalPrimaryRectNode_LLLRRR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LLLRLRL ++ trigesimalPrimaryRects_LLLRLRR
 
 def trigesimalPrimaryRectNode_LLLRR : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LLLRLR ++ trigesimalPrimaryRects_LLLRRL
+  trigesimalPrimaryRects_LLLRLLR ++ trigesimalPrimaryRectNode_LLLRRR
 
 def trigesimalPrimaryRectNode_LLLR : List (Nat × Nat × Nat × Nat) :=
   trigesimalPrimaryRectNode_LLLRL ++ trigesimalPrimaryRectNode_LLLRR
@@ -228,17 +378,35 @@ def trigesimalPrimaryRectNode_LLLR : List (Nat × Nat × Nat × Nat) :=
 def trigesimalPrimaryRectNode_LLL : List (Nat × Nat × Nat × Nat) :=
   trigesimalPrimaryRectNode_LLLL ++ trigesimalPrimaryRectNode_LLLR
 
+def trigesimalPrimaryRectNode_LLRLLR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LLLRRLR ++ trigesimalPrimaryRects_LLLRRRL
+
+def trigesimalPrimaryRectNode_LLRLL : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LLLRRLL ++ trigesimalPrimaryRectNode_LLRLLR
+
+def trigesimalPrimaryRectNode_LLRLRR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LLRLLLL ++ trigesimalPrimaryRects_LLRLLLR
+
 def trigesimalPrimaryRectNode_LLRLR : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LLRLLL ++ trigesimalPrimaryRects_LLRLLR
+  trigesimalPrimaryRects_LLLRRRR ++ trigesimalPrimaryRectNode_LLRLRR
 
 def trigesimalPrimaryRectNode_LLRL : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LLLRRR ++ trigesimalPrimaryRectNode_LLRLR
+  trigesimalPrimaryRectNode_LLRLL ++ trigesimalPrimaryRectNode_LLRLR
+
+def trigesimalPrimaryRectNode_LLRRLR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LLRLLRR ++ trigesimalPrimaryRects_LLRLRLL
 
 def trigesimalPrimaryRectNode_LLRRL : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LLRLRL ++ trigesimalPrimaryRects_LLRLRR
+  trigesimalPrimaryRects_LLRLLRL ++ trigesimalPrimaryRectNode_LLRRLR
+
+def trigesimalPrimaryRectNode_LLRRRL : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LLRLRLR ++ trigesimalPrimaryRects_LLRLRRL
+
+def trigesimalPrimaryRectNode_LLRRRR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LLRLRRR ++ trigesimalPrimaryRects_LLRRLLL
 
 def trigesimalPrimaryRectNode_LLRRR : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LLRRLL ++ trigesimalPrimaryRects_LLRRLR
+  trigesimalPrimaryRectNode_LLRRRL ++ trigesimalPrimaryRectNode_LLRRRR
 
 def trigesimalPrimaryRectNode_LLRR : List (Nat × Nat × Nat × Nat) :=
   trigesimalPrimaryRectNode_LLRRL ++ trigesimalPrimaryRectNode_LLRRR
@@ -249,17 +417,35 @@ def trigesimalPrimaryRectNode_LLR : List (Nat × Nat × Nat × Nat) :=
 def trigesimalPrimaryRectNode_LL : List (Nat × Nat × Nat × Nat) :=
   trigesimalPrimaryRectNode_LLL ++ trigesimalPrimaryRectNode_LLR
 
+def trigesimalPrimaryRectNode_LRLLLR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LLRRLRL ++ trigesimalPrimaryRects_LLRRLRR
+
+def trigesimalPrimaryRectNode_LRLLL : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LLRRLLR ++ trigesimalPrimaryRectNode_LRLLLR
+
+def trigesimalPrimaryRectNode_LRLLRR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LLRRRLR ++ trigesimalPrimaryRects_LLRRRRL
+
 def trigesimalPrimaryRectNode_LRLLR : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LLRRRR ++ trigesimalPrimaryRects_LRLLLL
+  trigesimalPrimaryRects_LLRRRLL ++ trigesimalPrimaryRectNode_LRLLRR
 
 def trigesimalPrimaryRectNode_LRLL : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LLRRRL ++ trigesimalPrimaryRectNode_LRLLR
+  trigesimalPrimaryRectNode_LRLLL ++ trigesimalPrimaryRectNode_LRLLR
+
+def trigesimalPrimaryRectNode_LRLRLR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LRLLLLL ++ trigesimalPrimaryRects_LRLLLLR
 
 def trigesimalPrimaryRectNode_LRLRL : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LRLLLR ++ trigesimalPrimaryRects_LRLLRL
+  trigesimalPrimaryRects_LLRRRRR ++ trigesimalPrimaryRectNode_LRLRLR
+
+def trigesimalPrimaryRectNode_LRLRRL : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LRLLLRL ++ trigesimalPrimaryRects_LRLLLRR
+
+def trigesimalPrimaryRectNode_LRLRRR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LRLLRLL ++ trigesimalPrimaryRects_LRLLRLR
 
 def trigesimalPrimaryRectNode_LRLRR : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LRLLRR ++ trigesimalPrimaryRects_LRLRLL
+  trigesimalPrimaryRectNode_LRLRRL ++ trigesimalPrimaryRectNode_LRLRRR
 
 def trigesimalPrimaryRectNode_LRLR : List (Nat × Nat × Nat × Nat) :=
   trigesimalPrimaryRectNode_LRLRL ++ trigesimalPrimaryRectNode_LRLRR
@@ -267,20 +453,35 @@ def trigesimalPrimaryRectNode_LRLR : List (Nat × Nat × Nat × Nat) :=
 def trigesimalPrimaryRectNode_LRL : List (Nat × Nat × Nat × Nat) :=
   trigesimalPrimaryRectNode_LRLL ++ trigesimalPrimaryRectNode_LRLR
 
+def trigesimalPrimaryRectNode_LRRLLR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LRLLRRR ++ trigesimalPrimaryRects_LRLRLLL
+
 def trigesimalPrimaryRectNode_LRRLL : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LRLRLR ++ trigesimalPrimaryRects_LRLRRL
+  trigesimalPrimaryRects_LRLLRRL ++ trigesimalPrimaryRectNode_LRRLLR
+
+def trigesimalPrimaryRectNode_LRRLRR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LRLRLRL ++ trigesimalPrimaryRects_LRLRLRR
 
 def trigesimalPrimaryRectNode_LRRLR : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LRLRRR ++ trigesimalPrimaryRects_LRRLLL
+  trigesimalPrimaryRects_LRLRLLR ++ trigesimalPrimaryRectNode_LRRLRR
 
 def trigesimalPrimaryRectNode_LRRL : List (Nat × Nat × Nat × Nat) :=
   trigesimalPrimaryRectNode_LRRLL ++ trigesimalPrimaryRectNode_LRRLR
 
+def trigesimalPrimaryRectNode_LRRRLR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LRLRRLR ++ trigesimalPrimaryRects_LRLRRRL
+
 def trigesimalPrimaryRectNode_LRRRL : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LRRLLR ++ trigesimalPrimaryRects_LRRLRL
+  trigesimalPrimaryRects_LRLRRLL ++ trigesimalPrimaryRectNode_LRRRLR
+
+def trigesimalPrimaryRectNode_LRRRRL : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LRLRRRR ++ trigesimalPrimaryRects_LRRLLLL
+
+def trigesimalPrimaryRectNode_LRRRRR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LRRLLLR ++ trigesimalPrimaryRects_LRRLLRL
 
 def trigesimalPrimaryRectNode_LRRRR : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LRRLRR ++ trigesimalPrimaryRects_LRRRLL
+  trigesimalPrimaryRectNode_LRRRRL ++ trigesimalPrimaryRectNode_LRRRRR
 
 def trigesimalPrimaryRectNode_LRRR : List (Nat × Nat × Nat × Nat) :=
   trigesimalPrimaryRectNode_LRRRL ++ trigesimalPrimaryRectNode_LRRRR
@@ -294,17 +495,35 @@ def trigesimalPrimaryRectNode_LR : List (Nat × Nat × Nat × Nat) :=
 def trigesimalPrimaryRectNode_L : List (Nat × Nat × Nat × Nat) :=
   trigesimalPrimaryRectNode_LL ++ trigesimalPrimaryRectNode_LR
 
+def trigesimalPrimaryRectNode_RLLLLR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LRRLRLL ++ trigesimalPrimaryRects_LRRLRLR
+
+def trigesimalPrimaryRectNode_RLLLL : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LRRLLRR ++ trigesimalPrimaryRectNode_RLLLLR
+
+def trigesimalPrimaryRectNode_RLLLRR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LRRLRRR ++ trigesimalPrimaryRects_LRRRLLL
+
 def trigesimalPrimaryRectNode_RLLLR : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LRRRRL ++ trigesimalPrimaryRects_LRRRRR
+  trigesimalPrimaryRects_LRRLRRL ++ trigesimalPrimaryRectNode_RLLLRR
 
 def trigesimalPrimaryRectNode_RLLL : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_LRRRLR ++ trigesimalPrimaryRectNode_RLLLR
+  trigesimalPrimaryRectNode_RLLLL ++ trigesimalPrimaryRectNode_RLLLR
+
+def trigesimalPrimaryRectNode_RLLRLR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LRRRLRL ++ trigesimalPrimaryRects_LRRRLRR
 
 def trigesimalPrimaryRectNode_RLLRL : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_RLLLLL ++ trigesimalPrimaryRects_RLLLLR
+  trigesimalPrimaryRects_LRRRLLR ++ trigesimalPrimaryRectNode_RLLRLR
+
+def trigesimalPrimaryRectNode_RLLRRL : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LRRRRLL ++ trigesimalPrimaryRects_LRRRRLR
+
+def trigesimalPrimaryRectNode_RLLRRR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_LRRRRRL ++ trigesimalPrimaryRects_LRRRRRR
 
 def trigesimalPrimaryRectNode_RLLRR : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_RLLLRL ++ trigesimalPrimaryRects_RLLLRR
+  trigesimalPrimaryRectNode_RLLRRL ++ trigesimalPrimaryRectNode_RLLRRR
 
 def trigesimalPrimaryRectNode_RLLR : List (Nat × Nat × Nat × Nat) :=
   trigesimalPrimaryRectNode_RLLRL ++ trigesimalPrimaryRectNode_RLLRR
@@ -312,17 +531,35 @@ def trigesimalPrimaryRectNode_RLLR : List (Nat × Nat × Nat × Nat) :=
 def trigesimalPrimaryRectNode_RLL : List (Nat × Nat × Nat × Nat) :=
   trigesimalPrimaryRectNode_RLLL ++ trigesimalPrimaryRectNode_RLLR
 
+def trigesimalPrimaryRectNode_RLRLLR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_RLLLLLR ++ trigesimalPrimaryRects_RLLLLRL
+
+def trigesimalPrimaryRectNode_RLRLL : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_RLLLLLL ++ trigesimalPrimaryRectNode_RLRLLR
+
+def trigesimalPrimaryRectNode_RLRLRR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_RLLLRLL ++ trigesimalPrimaryRects_RLLLRLR
+
 def trigesimalPrimaryRectNode_RLRLR : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_RLLRLR ++ trigesimalPrimaryRects_RLLRRL
+  trigesimalPrimaryRects_RLLLLRR ++ trigesimalPrimaryRectNode_RLRLRR
 
 def trigesimalPrimaryRectNode_RLRL : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_RLLRLL ++ trigesimalPrimaryRectNode_RLRLR
+  trigesimalPrimaryRectNode_RLRLL ++ trigesimalPrimaryRectNode_RLRLR
+
+def trigesimalPrimaryRectNode_RLRRLR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_RLLLRRR ++ trigesimalPrimaryRects_RLLRLLL
 
 def trigesimalPrimaryRectNode_RLRRL : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_RLLRRR ++ trigesimalPrimaryRects_RLRLLL
+  trigesimalPrimaryRects_RLLLRRL ++ trigesimalPrimaryRectNode_RLRRLR
+
+def trigesimalPrimaryRectNode_RLRRRL : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_RLLRLLR ++ trigesimalPrimaryRects_RLLRLRL
+
+def trigesimalPrimaryRectNode_RLRRRR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_RLLRLRR ++ trigesimalPrimaryRects_RLLRRLL
 
 def trigesimalPrimaryRectNode_RLRRR : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_RLRLLR ++ trigesimalPrimaryRects_RLRLRL
+  trigesimalPrimaryRectNode_RLRRRL ++ trigesimalPrimaryRectNode_RLRRRR
 
 def trigesimalPrimaryRectNode_RLRR : List (Nat × Nat × Nat × Nat) :=
   trigesimalPrimaryRectNode_RLRRL ++ trigesimalPrimaryRectNode_RLRRR
@@ -333,17 +570,35 @@ def trigesimalPrimaryRectNode_RLR : List (Nat × Nat × Nat × Nat) :=
 def trigesimalPrimaryRectNode_RL : List (Nat × Nat × Nat × Nat) :=
   trigesimalPrimaryRectNode_RLL ++ trigesimalPrimaryRectNode_RLR
 
+def trigesimalPrimaryRectNode_RRLLLR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_RLLRRRL ++ trigesimalPrimaryRects_RLLRRRR
+
+def trigesimalPrimaryRectNode_RRLLL : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_RLLRRLR ++ trigesimalPrimaryRectNode_RRLLLR
+
+def trigesimalPrimaryRectNode_RRLLRR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_RLRLLLR ++ trigesimalPrimaryRects_RLRLLRL
+
 def trigesimalPrimaryRectNode_RRLLR : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_RLRRLL ++ trigesimalPrimaryRects_RLRRLR
+  trigesimalPrimaryRects_RLRLLLL ++ trigesimalPrimaryRectNode_RRLLRR
 
 def trigesimalPrimaryRectNode_RRLL : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_RLRLRR ++ trigesimalPrimaryRectNode_RRLLR
+  trigesimalPrimaryRectNode_RRLLL ++ trigesimalPrimaryRectNode_RRLLR
+
+def trigesimalPrimaryRectNode_RRLRLR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_RLRLRLL ++ trigesimalPrimaryRects_RLRLRLR
 
 def trigesimalPrimaryRectNode_RRLRL : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_RLRRRL ++ trigesimalPrimaryRects_RLRRRR
+  trigesimalPrimaryRects_RLRLLRR ++ trigesimalPrimaryRectNode_RRLRLR
+
+def trigesimalPrimaryRectNode_RRLRRL : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_RLRLRRL ++ trigesimalPrimaryRects_RLRLRRR
+
+def trigesimalPrimaryRectNode_RRLRRR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_RLRRLLL ++ trigesimalPrimaryRects_RLRRLLR
 
 def trigesimalPrimaryRectNode_RRLRR : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_RRLLLL ++ trigesimalPrimaryRects_RRLLLR
+  trigesimalPrimaryRectNode_RRLRRL ++ trigesimalPrimaryRectNode_RRLRRR
 
 def trigesimalPrimaryRectNode_RRLR : List (Nat × Nat × Nat × Nat) :=
   trigesimalPrimaryRectNode_RRLRL ++ trigesimalPrimaryRectNode_RRLRR
@@ -351,20 +606,35 @@ def trigesimalPrimaryRectNode_RRLR : List (Nat × Nat × Nat × Nat) :=
 def trigesimalPrimaryRectNode_RRL : List (Nat × Nat × Nat × Nat) :=
   trigesimalPrimaryRectNode_RRLL ++ trigesimalPrimaryRectNode_RRLR
 
+def trigesimalPrimaryRectNode_RRRLLR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_RLRRLRR ++ trigesimalPrimaryRects_RLRRRLL
+
 def trigesimalPrimaryRectNode_RRRLL : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_RRLLRL ++ trigesimalPrimaryRects_RRLLRR
+  trigesimalPrimaryRects_RLRRLRL ++ trigesimalPrimaryRectNode_RRRLLR
+
+def trigesimalPrimaryRectNode_RRRLRR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_RLRRRRL ++ trigesimalPrimaryRects_RLRRRRR
 
 def trigesimalPrimaryRectNode_RRRLR : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_RRLRLL ++ trigesimalPrimaryRects_RRLRLR
+  trigesimalPrimaryRects_RLRRRLR ++ trigesimalPrimaryRectNode_RRRLRR
 
 def trigesimalPrimaryRectNode_RRRL : List (Nat × Nat × Nat × Nat) :=
   trigesimalPrimaryRectNode_RRRLL ++ trigesimalPrimaryRectNode_RRRLR
 
+def trigesimalPrimaryRectNode_RRRRLR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_RRLLLLR ++ trigesimalPrimaryRects_RRLLLRL
+
 def trigesimalPrimaryRectNode_RRRRL : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_RRLRRL ++ trigesimalPrimaryRects_RRLRRR
+  trigesimalPrimaryRects_RRLLLLL ++ trigesimalPrimaryRectNode_RRRRLR
+
+def trigesimalPrimaryRectNode_RRRRRL : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_RRLLLRR ++ trigesimalPrimaryRects_RRLLRLL
+
+def trigesimalPrimaryRectNode_RRRRRR : List (Nat × Nat × Nat × Nat) :=
+  trigesimalPrimaryRects_RRLLRLR ++ trigesimalPrimaryRects_RRLLRRL
 
 def trigesimalPrimaryRectNode_RRRRR : List (Nat × Nat × Nat × Nat) :=
-  trigesimalPrimaryRects_RRRLLL ++ trigesimalPrimaryRects_RRRLLR
+  trigesimalPrimaryRectNode_RRRRRL ++ trigesimalPrimaryRectNode_RRRRRR
 
 def trigesimalPrimaryRectNode_RRRR : List (Nat × Nat × Nat × Nat) :=
   trigesimalPrimaryRectNode_RRRRL ++ trigesimalPrimaryRectNode_RRRRR
@@ -388,10 +658,6 @@ theorem trigesimalPrimary_sz_cov_ok :
 theorem trigesimalPrimary_sz_batch_ok :
     checkProductSizesBatch 3571 107 1229 quarterCenturyTowerSizes quinticPowerSizes
       trigesimalPrimarySizes trigesimalPrimaryRowsPacked trigesimalPrimarySizeChunks = true := by
-  decide +kernel
-
-theorem trigesimalPrimary_rpacked_ok :
-    checkRPackedSound 107 quinticPowerSepRPacked quinticPowerSepByA = true := by
   decide +kernel
 
 theorem trigesimalPrimary_symm_cov_ok :

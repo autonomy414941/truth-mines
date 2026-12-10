@@ -8,7 +8,6 @@ set_option autoImplicit false
 namespace TruthMines.ShannonCapacitySevenCycle
 
 theorem fourHundredFiveChain_valid : ValidShape 405 164 fourHundredFiveChainSizes fourHundredFiveChainSepByA :=
-  validShape_of_singleBatchProduct (by decide) fiftyFiveMixed_valid threeHundredFiftyChain_valid
-    fourHundredFiveChain_meta_ok fourHundredFiveChain_cov_ok fourHundredFiveChain_tiles_ok
+  validShape_of_directProduct (by decide) fiftyFiveMixed_valid threeHundredFiftyChain_valid fourHundredFiveChain_direct_ok
 
 end TruthMines.ShannonCapacitySevenCycle

@@ -318,701 +318,1592 @@ def vigesimalCrossSymmNodeBlocks_R : List (Nat × Nat) :=
 def vigesimalCrossAllSymmBlocks : List (Nat × Nat) :=
   vigesimalCrossSymmNodeBlocks_L ++ vigesimalCrossSymmNodeBlocks_R
 
-def vigesimalCrossRects_LLLLLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 64, 0, 64)]
+def vigesimalCrossRects_LLLLLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 32, 0, 32)]
 
-def vigesimalCrossRects_LLLLLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 96, 64, 32)]
+def vigesimalCrossRects_LLLLLLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 64, 32, 32)]
 
-def vigesimalCrossRects_LLLLLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 128, 96, 32)]
+def vigesimalCrossRects_LLLLLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 80, 64, 16)]
 
-def vigesimalCrossRects_LLLLLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 192, 128, 64)]
+def vigesimalCrossRects_LLLLLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 96, 80, 16)]
 
-def vigesimalCrossRects_LLLLLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 256, 192, 64), (0, 320, 256, 64)]
+def vigesimalCrossRects_LLLLLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 112, 96, 16)]
 
-def vigesimalCrossRects_LLLLLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 384, 320, 64), (0, 448, 384, 64)]
+def vigesimalCrossRects_LLLLLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 120, 112, 8)]
 
-def vigesimalCrossRects_LLLLLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 512, 448, 64), (0, 576, 512, 64)]
+def vigesimalCrossRects_LLLLLLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 128, 120, 8)]
 
-def vigesimalCrossRects_LLLLLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 640, 576, 64), (0, 672, 640, 32)]
+def vigesimalCrossRects_LLLLLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 160, 128, 32)]
 
-def vigesimalCrossRects_LLLLRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 704, 672, 32)]
+def vigesimalCrossRects_LLLLLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 192, 160, 32)]
 
-def vigesimalCrossRects_LLLLRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 736, 704, 32)]
+def vigesimalCrossRects_LLLLLLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 224, 192, 32), (0, 256, 224, 32)]
 
-def vigesimalCrossRects_LLLLRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 768, 736, 32)]
+def vigesimalCrossRects_LLLLLLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 288, 256, 32), (0, 320, 288, 32)]
 
-def vigesimalCrossRects_LLLLRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 803, 768, 64)]
+def vigesimalCrossRects_LLLLLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 352, 320, 32), (0, 384, 352, 32)]
 
-def vigesimalCrossRects_LLLLRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(803, 29, 768, 64), (0, 864, 832, 32)]
+def vigesimalCrossRects_LLLLLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 416, 384, 32), (0, 448, 416, 32)]
 
-def vigesimalCrossRects_LLLLRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 896, 864, 32)]
+def vigesimalCrossRects_LLLLLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 480, 448, 32)]
 
-def vigesimalCrossRects_LLLLRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 928, 896, 32)]
+def vigesimalCrossRects_LLLLLLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 512, 480, 32), (0, 544, 512, 32)]
 
-def vigesimalCrossRects_LLLLRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 960, 928, 32)]
+def vigesimalCrossRects_LLLLLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 576, 544, 32), (0, 608, 576, 32)]
 
-def vigesimalCrossRects_LLLRLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 856, 960, 64)]
+def vigesimalCrossRects_LLLLLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 640, 608, 32)]
 
-def vigesimalCrossRects_LLLRLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(856, 168, 960, 64)]
+def vigesimalCrossRects_LLLLLRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 672, 640, 32)]
 
-def vigesimalCrossRects_LLLRLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1056, 1024, 32)]
+def vigesimalCrossRects_LLLLLRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 688, 672, 16)]
 
-def vigesimalCrossRects_LLLRLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1088, 1056, 32)]
+def vigesimalCrossRects_LLLLLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 704, 688, 16)]
 
-def vigesimalCrossRects_LLLRLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 775, 1088, 64)]
+def vigesimalCrossRects_LLLLLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 720, 704, 16)]
 
-def vigesimalCrossRects_LLLRLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(775, 321, 1088, 64)]
+def vigesimalCrossRects_LLLLLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 736, 720, 16)]
 
-def vigesimalCrossRects_LLLRLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(1096, 56, 1088, 64)]
+def vigesimalCrossRects_LLLLLRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 752, 736, 16)]
 
-def vigesimalCrossRects_LLLRLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1211, 1152, 64)]
+def vigesimalCrossRects_LLLLLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 768, 752, 16)]
 
-def vigesimalCrossRects_LLLRRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(1211, 5, 1152, 64), (0, 1232, 1216, 16)]
+def vigesimalCrossRects_LLLLLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 784, 768, 16)]
 
-def vigesimalCrossRects_LLLRRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1248, 1232, 16)]
+def vigesimalCrossRects_LLLLLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 800, 784, 16)]
 
-def vigesimalCrossRects_LLLRRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1264, 1248, 16)]
+def vigesimalCrossRects_LLLLLRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 816, 800, 16)]
 
-def vigesimalCrossRects_LLLRRLRR : List (Nat × Nat × Nat × Nat) :=
+def vigesimalCrossRects_LLLLLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 832, 816, 16)]
+
+def vigesimalCrossRects_LLLLLRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 848, 832, 16)]
+
+def vigesimalCrossRects_LLLLLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 864, 848, 16), (0, 872, 864, 8)]
+
+def vigesimalCrossRects_LLLLLRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 880, 872, 8)]
+
+def vigesimalCrossRects_LLLLLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 896, 880, 16)]
+
+def vigesimalCrossRects_LLLLRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 912, 896, 16)]
+
+def vigesimalCrossRects_LLLLRLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 920, 912, 8)]
+
+def vigesimalCrossRects_LLLLRLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 928, 920, 8)]
+
+def vigesimalCrossRects_LLLLRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 933, 928, 32)]
+
+def vigesimalCrossRects_LLLLRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(933, 27, 928, 32), (0, 976, 960, 16)]
+
+def vigesimalCrossRects_LLLLRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 984, 976, 8)]
+
+def vigesimalCrossRects_LLLLRLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 992, 984, 8)]
+
+def vigesimalCrossRects_LLLLRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 725, 992, 32)]
+
+def vigesimalCrossRects_LLLLRLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(725, 257, 992, 32)]
+
+def vigesimalCrossRects_LLLLRLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(982, 42, 992, 32), (0, 1032, 1024, 8)]
+
+def vigesimalCrossRects_LLLLRLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1040, 1032, 8)]
+
+def vigesimalCrossRects_LLLLRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1056, 1040, 16)]
+
+def vigesimalCrossRects_LLLLRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 717, 1056, 32)]
+
+def vigesimalCrossRects_LLLLRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(717, 300, 1056, 32)]
+
+def vigesimalCrossRects_LLLLRLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(1017, 71, 1056, 32)]
+
+def vigesimalCrossRects_LLLLRLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 673, 1088, 32)]
+
+def vigesimalCrossRects_LLLLRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(673, 256, 1088, 32)]
+
+def vigesimalCrossRects_LLLLRRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(929, 189, 1088, 32)]
+
+def vigesimalCrossRects_LLLLRRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(1118, 2, 1088, 32)]
+
+def vigesimalCrossRects_LLLLRRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 914, 1120, 16)]
+
+def vigesimalCrossRects_LLLLRRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(914, 222, 1120, 16), (0, 1140, 1136, 4)]
+
+def vigesimalCrossRects_LLLLRRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1144, 1140, 4)]
+
+def vigesimalCrossRects_LLLLRRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1152, 1144, 8)]
+
+def vigesimalCrossRects_LLLLRRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 857, 1152, 32)]
+
+def vigesimalCrossRects_LLLLRRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(857, 327, 1152, 32)]
+
+def vigesimalCrossRects_LLLLRRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 978, 1184, 32)]
+
+def vigesimalCrossRects_LLLLRRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(978, 238, 1184, 32)]
+
+def vigesimalCrossRects_LLLLRRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1224, 1216, 8)]
+
+def vigesimalCrossRects_LLLLRRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1232, 1224, 8)]
+
+def vigesimalCrossRects_LLLLRRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1240, 1232, 8)]
+
+def vigesimalCrossRects_LLLLRRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1248, 1240, 8)]
+
+def vigesimalCrossRects_LLLLRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1256, 1248, 8)]
+
+def vigesimalCrossRects_LLLRLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1264, 1256, 8)]
+
+def vigesimalCrossRects_LLLRLLLLLR : List (Nat × Nat × Nat × Nat) :=
   [(0, 1280, 1264, 16)]
 
-def vigesimalCrossRects_LLLRRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1312, 1280, 32)]
+def vigesimalCrossRects_LLLRLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1296, 1280, 16)]
 
-def vigesimalCrossRects_LLLRRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1328, 1312, 16)]
+def vigesimalCrossRects_LLLRLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1306, 1296, 16)]
 
-def vigesimalCrossRects_LLLRRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1344, 1328, 16)]
+def vigesimalCrossRects_LLLRLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(1306, 6, 1296, 16)]
 
-def vigesimalCrossRects_LLLRRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1376, 1344, 32)]
+def vigesimalCrossRects_LLLRLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1144, 1312, 16)]
 
-def vigesimalCrossRects_LLRLLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1392, 1376, 16)]
+def vigesimalCrossRects_LLLRLLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(1144, 184, 1312, 16)]
 
-def vigesimalCrossRects_LLRLLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1408, 1392, 16)]
+def vigesimalCrossRects_LLLRLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1331, 1328, 16)]
 
-def vigesimalCrossRects_LLRLLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 978, 1408, 64)]
+def vigesimalCrossRects_LLLRLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(1331, 13, 1328, 16), (0, 1376, 1344, 32)]
 
-def vigesimalCrossRects_LLRLLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(978, 494, 1408, 64)]
+def vigesimalCrossRects_LLLRLLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1384, 1376, 8)]
 
-def vigesimalCrossRects_LLRLLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1016, 1472, 64)]
+def vigesimalCrossRects_LLLRLLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1392, 1384, 8)]
 
-def vigesimalCrossRects_LLRLLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(1016, 348, 1472, 64)]
+def vigesimalCrossRects_LLLRLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1400, 1392, 8)]
 
-def vigesimalCrossRects_LLRLLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(1364, 172, 1472, 64)]
+def vigesimalCrossRects_LLLRLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1408, 1400, 8)]
 
-def vigesimalCrossRects_LLRLLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1111, 1536, 64)]
+def vigesimalCrossRects_LLLRLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1424, 1408, 16)]
 
-def vigesimalCrossRects_LLRLRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(1111, 489, 1536, 64)]
+def vigesimalCrossRects_LLLRLLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1260, 1424, 16)]
 
-def vigesimalCrossRects_LLRLRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1337, 1600, 32)]
+def vigesimalCrossRects_LLLRLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(1260, 180, 1424, 16)]
 
-def vigesimalCrossRects_LLRLRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(1337, 295, 1600, 32)]
+def vigesimalCrossRects_LLLRLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 734, 1440, 32)]
 
-def vigesimalCrossRects_LLRLRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1648, 1632, 16)]
+def vigesimalCrossRects_LLLRLRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(734, 355, 1440, 32)]
 
-def vigesimalCrossRects_LLRLRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1664, 1648, 16)]
+def vigesimalCrossRects_LLLRLRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(1089, 276, 1440, 32)]
 
-def vigesimalCrossRects_LLRLRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1696, 1664, 32)]
+def vigesimalCrossRects_LLLRLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(1365, 107, 1440, 32)]
 
-def vigesimalCrossRects_LLRLRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1728, 1696, 32)]
+def vigesimalCrossRects_LLLRLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1480, 1472, 8)]
 
-def vigesimalCrossRects_LLRLRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1760, 1728, 32)]
+def vigesimalCrossRects_LLLRLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1488, 1480, 8)]
 
-def vigesimalCrossRects_LLRRLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1792, 1760, 32)]
+def vigesimalCrossRects_LLLRLRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1492, 1488, 4)]
 
-def vigesimalCrossRects_LLRRLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1824, 1792, 32)]
+def vigesimalCrossRects_LLLRLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1496, 1492, 4)]
 
-def vigesimalCrossRects_LLRRLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1856, 1824, 32)]
+def vigesimalCrossRects_LLLRLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1504, 1496, 8)]
 
-def vigesimalCrossRects_LLRRLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1872, 1856, 16)]
+def vigesimalCrossRects_LLLRLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1520, 1504, 16)]
 
-def vigesimalCrossRects_LLRRLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1888, 1872, 16)]
+def vigesimalCrossRects_LLLRLRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1136, 1520, 16)]
 
-def vigesimalCrossRects_LLRRLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1920, 1888, 32)]
+def vigesimalCrossRects_LLLRLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(1136, 400, 1520, 16)]
 
-def vigesimalCrossRects_LLRRLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1832, 1920, 32)]
+def vigesimalCrossRects_LLLRLRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1212, 1536, 16)]
 
-def vigesimalCrossRects_LLRRLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(1832, 120, 1920, 32)]
+def vigesimalCrossRects_LLLRLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(1212, 340, 1536, 16)]
 
-def vigesimalCrossRects_LLRRRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1984, 1952, 32)]
+def vigesimalCrossRects_LLLRLRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1264, 1552, 16)]
 
-def vigesimalCrossRects_LLRRRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1992, 1984, 8)]
+def vigesimalCrossRects_LLLRLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(1264, 304, 1552, 16)]
 
-def vigesimalCrossRects_LLRRRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2000, 1992, 8), (0, 2008, 2000, 8)]
+def vigesimalCrossRects_LLLRRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1057, 1568, 32)]
 
-def vigesimalCrossRects_LLRRRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2016, 2008, 8)]
+def vigesimalCrossRects_LLLRRLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(1057, 543, 1568, 32)]
 
-def vigesimalCrossRects_LLRRRRLL : List (Nat × Nat × Nat × Nat) :=
+def vigesimalCrossRects_LLLRRLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 921, 1600, 32)]
+
+def vigesimalCrossRects_LLLRRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(921, 364, 1600, 32)]
+
+def vigesimalCrossRects_LLLRRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(1285, 180, 1600, 32)]
+
+def vigesimalCrossRects_LLLRRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(1465, 167, 1600, 32)]
+
+def vigesimalCrossRects_LLLRRLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1640, 1632, 8)]
+
+def vigesimalCrossRects_LLLRRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1648, 1640, 8)]
+
+def vigesimalCrossRects_LLLRRLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1492, 1648, 16)]
+
+def vigesimalCrossRects_LLLRRLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(1492, 172, 1648, 16)]
+
+def vigesimalCrossRects_LLLRRLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1340, 1664, 32)]
+
+def vigesimalCrossRects_LLLRRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(1340, 356, 1664, 32)]
+
+def vigesimalCrossRects_LLLRRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1708, 1696, 16)]
+
+def vigesimalCrossRects_LLLRRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(1708, 4, 1696, 16), (0, 1720, 1712, 8)]
+
+def vigesimalCrossRects_LLLRRLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1728, 1720, 8)]
+
+def vigesimalCrossRects_LLLRRLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1744, 1728, 16)]
+
+def vigesimalCrossRects_LLLRRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1760, 1744, 16)]
+
+def vigesimalCrossRects_LLLRRRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1240, 1760, 32)]
+
+def vigesimalCrossRects_LLLRRRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(1240, 413, 1760, 32)]
+
+def vigesimalCrossRects_LLLRRRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(1653, 139, 1760, 32)]
+
+def vigesimalCrossRects_LLLRRRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1808, 1792, 16)]
+
+def vigesimalCrossRects_LLLRRRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1816, 1808, 8)]
+
+def vigesimalCrossRects_LLLRRRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1824, 1816, 8)]
+
+def vigesimalCrossRects_LLLRRRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1840, 1824, 16)]
+
+def vigesimalCrossRects_LLLRRRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1856, 1840, 16)]
+
+def vigesimalCrossRects_LLLRRRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1208, 1856, 16)]
+
+def vigesimalCrossRects_LLLRRRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(1208, 664, 1856, 16)]
+
+def vigesimalCrossRects_LLLRRRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1880, 1872, 8)]
+
+def vigesimalCrossRects_LLLRRRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1510, 1880, 8)]
+
+def vigesimalCrossRects_LLLRRRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(1510, 378, 1880, 8)]
+
+def vigesimalCrossRects_LLLRRRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1240, 1888, 32)]
+
+def vigesimalCrossRects_LLLRRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(1240, 472, 1888, 32)]
+
+def vigesimalCrossRects_LLRLLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(1712, 208, 1888, 32)]
+
+def vigesimalCrossRects_LLRLLLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1088, 1920, 32)]
+
+def vigesimalCrossRects_LLRLLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(1088, 395, 1920, 32)]
+
+def vigesimalCrossRects_LLRLLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(1483, 469, 1920, 32)]
+
+def vigesimalCrossRects_LLRLLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1226, 1952, 32)]
+
+def vigesimalCrossRects_LLRLLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(1226, 449, 1952, 32)]
+
+def vigesimalCrossRects_LLRLLLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(1675, 309, 1952, 32)]
+
+def vigesimalCrossRects_LLRLLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1988, 1984, 4)]
+
+def vigesimalCrossRects_LLRLLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1992, 1988, 4)]
+
+def vigesimalCrossRects_LLRLLLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1996, 1992, 4)]
+
+def vigesimalCrossRects_LLRLLLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2000, 1996, 4), (0, 2008, 2000, 8)]
+
+def vigesimalCrossRects_LLRLLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1900, 2008, 8)]
+
+def vigesimalCrossRects_LLRLLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(1900, 116, 2008, 8)]
+
+def vigesimalCrossRects_LLRLLLRRLR : List (Nat × Nat × Nat × Nat) :=
   [(0, 2024, 2016, 8)]
 
-def vigesimalCrossRects_LLRRRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2032, 2024, 8)]
+def vigesimalCrossRects_LLRLLLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2028, 2024, 4)]
 
-def vigesimalCrossRects_LLRRRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2048, 2032, 16)]
+def vigesimalCrossRects_LLRLLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2032, 2028, 4)]
 
-def vigesimalCrossRects_LLRRRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2064, 2048, 16)]
+def vigesimalCrossRects_LLRLLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2040, 2032, 8)]
 
-def vigesimalCrossRects_LRLLLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2080, 2064, 16)]
+def vigesimalCrossRects_LLRLLRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2048, 2040, 8)]
 
-def vigesimalCrossRects_LRLLLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1312, 2080, 32)]
+def vigesimalCrossRects_LLRLLRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2056, 2048, 8)]
 
-def vigesimalCrossRects_LRLLLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(1312, 800, 2080, 32)]
+def vigesimalCrossRects_LLRLLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2064, 2056, 8)]
 
-def vigesimalCrossRects_LRLLLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1155, 2112, 64)]
+def vigesimalCrossRects_LLRLLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2072, 2064, 8)]
 
-def vigesimalCrossRects_LRLLLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(1155, 593, 2112, 64)]
+def vigesimalCrossRects_LLRLLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2080, 2072, 8)]
 
-def vigesimalCrossRects_LRLLLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(1748, 428, 2112, 64)]
+def vigesimalCrossRects_LLRLLRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2084, 2080, 4)]
 
-def vigesimalCrossRects_LRLLLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 924, 2176, 64)]
+def vigesimalCrossRects_LLRLLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2088, 2084, 4)]
 
-def vigesimalCrossRects_LRLLLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(924, 398, 2176, 64)]
+def vigesimalCrossRects_LLRLLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2092, 2088, 4)]
 
-def vigesimalCrossRects_LRLLRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(1322, 445, 2176, 64)]
+def vigesimalCrossRects_LLRLLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2096, 2092, 4)]
 
-def vigesimalCrossRects_LRLLRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(1767, 473, 2176, 64)]
+def vigesimalCrossRects_LLRLLRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2104, 2096, 8)]
 
-def vigesimalCrossRects_LRLLRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2248, 2240, 8)]
+def vigesimalCrossRects_LLRLLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2112, 2104, 8)]
 
-def vigesimalCrossRects_LRLLRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2256, 2248, 8)]
+def vigesimalCrossRects_LLRLLRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2070, 2112, 8)]
 
-def vigesimalCrossRects_LRLLRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2272, 2256, 16)]
+def vigesimalCrossRects_LLRLLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(2070, 50, 2112, 8)]
 
-def vigesimalCrossRects_LRLLRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1292, 2272, 32)]
+def vigesimalCrossRects_LLRLLRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2070, 2120, 8)]
 
-def vigesimalCrossRects_LRLLRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(1292, 957, 2272, 32)]
+def vigesimalCrossRects_LLRLLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(2070, 58, 2120, 8)]
 
-def vigesimalCrossRects_LRLLRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(2249, 55, 2272, 32)]
+def vigesimalCrossRects_LLRLRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2136, 2128, 8)]
 
-def vigesimalCrossRects_LRLRLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1334, 2304, 32)]
+def vigesimalCrossRects_LLRLRLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2140, 2136, 4)]
 
-def vigesimalCrossRects_LRLRLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(1334, 1002, 2304, 32)]
+def vigesimalCrossRects_LLRLRLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2144, 2140, 4)]
 
-def vigesimalCrossRects_LRLRLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2352, 2336, 16)]
+def vigesimalCrossRects_LLRLRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1573, 2144, 16)]
 
-def vigesimalCrossRects_LRLRLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2360, 2352, 8)]
+def vigesimalCrossRects_LLRLRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(1573, 587, 2144, 16)]
 
-def vigesimalCrossRects_LRLRLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2368, 2360, 8)]
+def vigesimalCrossRects_LLRLRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1294, 2160, 16)]
 
-def vigesimalCrossRects_LRLRLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2319, 2368, 32)]
+def vigesimalCrossRects_LLRLRLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(1294, 870, 2160, 16)]
 
-def vigesimalCrossRects_LRLRLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(2319, 81, 2368, 32), (0, 2416, 2400, 16)]
+def vigesimalCrossRects_LLRLRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(2164, 12, 2160, 16)]
 
-def vigesimalCrossRects_LRLRLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2432, 2416, 16)]
+def vigesimalCrossRects_LLRLRLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 802, 2176, 32)]
 
-def vigesimalCrossRects_LRLRRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 876, 2432, 64)]
+def vigesimalCrossRects_LLRLRLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(802, 342, 2176, 32)]
 
-def vigesimalCrossRects_LRLRRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(876, 416, 2432, 64)]
+def vigesimalCrossRects_LLRLRLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(1144, 235, 2176, 32)]
 
-def vigesimalCrossRects_LRLRRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(1292, 332, 2432, 64)]
+def vigesimalCrossRects_LLRLRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(1379, 342, 2176, 32)]
 
-def vigesimalCrossRects_LRLRRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(1624, 481, 2432, 64)]
+def vigesimalCrossRects_LLRLRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(1721, 373, 2176, 32)]
 
-def vigesimalCrossRects_LRLRRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(2105, 391, 2432, 64)]
+def vigesimalCrossRects_LLRLRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(2094, 114, 2176, 32)]
 
-def vigesimalCrossRects_LRLRRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1054, 2496, 64)]
+def vigesimalCrossRects_LLRLRLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2212, 2208, 4)]
 
-def vigesimalCrossRects_LRLRRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(1054, 429, 2496, 64)]
+def vigesimalCrossRects_LLRLRLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2216, 2212, 4)]
 
-def vigesimalCrossRects_LRLRRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(1483, 622, 2496, 64)]
+def vigesimalCrossRects_LLRLRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2224, 2216, 8)]
 
-def vigesimalCrossRects_LRRLLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(2105, 455, 2496, 64)]
+def vigesimalCrossRects_LLRLRRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1401, 2224, 16)]
 
-def vigesimalCrossRects_LRRLLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2499, 2560, 16)]
+def vigesimalCrossRects_LLRLRRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(1401, 839, 2224, 16)]
 
-def vigesimalCrossRects_LRRLLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(2499, 77, 2560, 16)]
+def vigesimalCrossRects_LLRLRRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2244, 2240, 4)]
 
-def vigesimalCrossRects_LRRLLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2085, 2576, 16)]
+def vigesimalCrossRects_LLRLRRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2247, 2244, 4)]
 
-def vigesimalCrossRects_LRRLLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(2085, 507, 2576, 16)]
+def vigesimalCrossRects_LLRLRRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(2247, 1, 2244, 4), (0, 2252, 2248, 4)]
 
-def vigesimalCrossRects_LRRLLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2608, 2592, 16)]
+def vigesimalCrossRects_LLRLRRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2256, 2252, 4)]
 
-def vigesimalCrossRects_LRRLLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2616, 2608, 8)]
+def vigesimalCrossRects_LLRLRRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2264, 2256, 8)]
 
-def vigesimalCrossRects_LRRLLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2624, 2616, 8)]
+def vigesimalCrossRects_LLRLRRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2272, 2264, 8)]
 
-def vigesimalCrossRects_LRRLRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1301, 2624, 32)]
+def vigesimalCrossRects_LLRLRRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 748, 2272, 32)]
 
-def vigesimalCrossRects_LRRLRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(1301, 890, 2624, 32)]
+def vigesimalCrossRects_LLRLRRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(748, 404, 2272, 32)]
 
-def vigesimalCrossRects_LRRLRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(2191, 465, 2624, 32)]
+def vigesimalCrossRects_LLRLRRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(1152, 320, 2272, 32)]
 
-def vigesimalCrossRects_LRRLRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1771, 2656, 32)]
+def vigesimalCrossRects_LLRLRRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(1472, 492, 2272, 32)]
 
-def vigesimalCrossRects_LRRLRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(1771, 917, 2656, 32)]
+def vigesimalCrossRects_LLRLRRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(1964, 313, 2272, 32)]
 
-def vigesimalCrossRects_LRRLRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1318, 2688, 64)]
+def vigesimalCrossRects_LLRLRRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(2277, 27, 2272, 32)]
 
-def vigesimalCrossRects_LRRLRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(1318, 1127, 2688, 64)]
+def vigesimalCrossRects_LLRLRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 838, 2304, 32)]
 
-def vigesimalCrossRects_LRRLRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(2445, 307, 2688, 64)]
+def vigesimalCrossRects_LLRRLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(838, 451, 2304, 32)]
 
-def vigesimalCrossRects_LRRRLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 1295, 2752, 64)]
+def vigesimalCrossRects_LLRRLLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(1289, 348, 2304, 32)]
 
-def vigesimalCrossRects_LRRRLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(1295, 1046, 2752, 64)]
+def vigesimalCrossRects_LLRRLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(1637, 475, 2304, 32)]
 
-def vigesimalCrossRects_LRRRLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(2341, 475, 2752, 64)]
+def vigesimalCrossRects_LLRRLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(2112, 224, 2304, 32)]
 
-def vigesimalCrossRects_LRRRLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2832, 2816, 16), (0, 2848, 2832, 16)]
+def vigesimalCrossRects_LLRRLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1348, 2336, 16)]
 
-def vigesimalCrossRects_LRRRLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2880, 2848, 32), (0, 2912, 2880, 32)]
+def vigesimalCrossRects_LLRRLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(1348, 1004, 2336, 16)]
 
-def vigesimalCrossRects_LRRRLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 2944, 2912, 32)]
+def vigesimalCrossRects_LLRRLLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2356, 2352, 4)]
 
-def vigesimalCrossRects_LRRRLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3008, 2944, 64), (0, 3072, 3008, 64)]
+def vigesimalCrossRects_LLRRLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2360, 2356, 4), (0, 2362, 2360, 2)]
 
-def vigesimalCrossRects_LRRRLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3136, 3072, 64), (0, 3200, 3136, 64), (0, 3264, 3200, 64)]
+def vigesimalCrossRects_LLRRLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2364, 2362, 2)]
 
-def vigesimalCrossRects_LRRRRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3328, 3264, 64)]
+def vigesimalCrossRects_LLRRLLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2368, 2364, 4)]
 
-def vigesimalCrossRects_LRRRRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3392, 3328, 64)]
+def vigesimalCrossRects_LLRRLLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2207, 2368, 16)]
 
-def vigesimalCrossRects_LRRRRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3456, 3392, 64)]
+def vigesimalCrossRects_LLRRLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(2207, 177, 2368, 16)]
 
-def vigesimalCrossRects_LRRRRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3520, 3456, 64)]
+def vigesimalCrossRects_LLRRLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2392, 2384, 8)]
 
-def vigesimalCrossRects_LRRRRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3584, 3520, 64)]
+def vigesimalCrossRects_LLRRLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2400, 2392, 8)]
 
-def vigesimalCrossRects_LRRRRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3626, 3584, 64)]
+def vigesimalCrossRects_LLRRLLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1774, 2400, 16)]
 
-def vigesimalCrossRects_LRRRRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(3626, 22, 3584, 64)]
+def vigesimalCrossRects_LLRRLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(1774, 642, 2400, 16)]
 
-def vigesimalCrossRects_LRRRRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3551, 3648, 64)]
+def vigesimalCrossRects_LLRRLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1399, 2416, 16)]
 
-def vigesimalCrossRects_RLLLLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(3551, 152, 3648, 64)]
+def vigesimalCrossRects_LLRRLRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(1399, 1033, 2416, 16)]
 
-def vigesimalCrossRects_RLLLLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(3703, 9, 3648, 64)]
+def vigesimalCrossRects_LLRRLRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1848, 2432, 8)]
 
-def vigesimalCrossRects_RLLLLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3744, 3712, 32)]
+def vigesimalCrossRects_LLRRLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(1848, 592, 2432, 8)]
 
-def vigesimalCrossRects_RLLLLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3776, 3744, 32)]
+def vigesimalCrossRects_LLRRLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2444, 2440, 4)]
 
-def vigesimalCrossRects_RLLLLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3808, 3776, 32)]
+def vigesimalCrossRects_LLRRLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2446, 2444, 2), (0, 2448, 2446, 2)]
 
-def vigesimalCrossRects_RLLLLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3840, 3808, 32)]
+def vigesimalCrossRects_LLRRLRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2445, 2448, 4)]
 
-def vigesimalCrossRects_RLLLLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3856, 3840, 16)]
+def vigesimalCrossRects_LLRRLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(2445, 7, 2448, 4), (0, 2456, 2452, 4)]
 
-def vigesimalCrossRects_RLLLLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3872, 3856, 16)]
+def vigesimalCrossRects_LLRRLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2464, 2456, 8)]
 
-def vigesimalCrossRects_RLLLRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3904, 3872, 32)]
+def vigesimalCrossRects_LLRRLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2472, 2464, 8)]
 
-def vigesimalCrossRects_RLLLRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3936, 3904, 32)]
+def vigesimalCrossRects_LLRRLRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1871, 2472, 8)]
 
-def vigesimalCrossRects_RLLLRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3968, 3936, 32)]
+def vigesimalCrossRects_LLRRLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(1871, 609, 2472, 8)]
 
-def vigesimalCrossRects_RLLLRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3984, 3968, 16)]
+def vigesimalCrossRects_LLRRLRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2150, 2480, 8)]
 
-def vigesimalCrossRects_RLLLRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4000, 3984, 16)]
+def vigesimalCrossRects_LLRRLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(2150, 338, 2480, 8)]
 
-def vigesimalCrossRects_RLLLRRLR : List (Nat × Nat × Nat × Nat) :=
+def vigesimalCrossRects_LLRRLRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1788, 2488, 8)]
+
+def vigesimalCrossRects_LLRRLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(1788, 708, 2488, 8)]
+
+def vigesimalCrossRects_LLRRRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1379, 2496, 8)]
+
+def vigesimalCrossRects_LLRRRLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(1379, 847, 2496, 8)]
+
+def vigesimalCrossRects_LLRRRLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(2226, 278, 2496, 8)]
+
+def vigesimalCrossRects_LLRRRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2512, 2504, 8)]
+
+def vigesimalCrossRects_LLRRRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1647, 2512, 16)]
+
+def vigesimalCrossRects_LLRRRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(1647, 881, 2512, 16)]
+
+def vigesimalCrossRects_LLRRRLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1122, 2528, 32)]
+
+def vigesimalCrossRects_LLRRRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(1122, 498, 2528, 32)]
+
+def vigesimalCrossRects_LLRRRLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(1620, 524, 2528, 32)]
+
+def vigesimalCrossRects_LLRRRLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(2144, 416, 2528, 32)]
+
+def vigesimalCrossRects_LLRRRLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1293, 2560, 16)]
+
+def vigesimalCrossRects_LLRRRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(1293, 955, 2560, 16)]
+
+def vigesimalCrossRects_LLRRRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(2248, 328, 2560, 16)]
+
+def vigesimalCrossRects_LLRRRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1113, 2576, 16)]
+
+def vigesimalCrossRects_LLRRRLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(1113, 490, 2576, 16)]
+
+def vigesimalCrossRects_LLRRRLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(1603, 724, 2576, 16)]
+
+def vigesimalCrossRects_LLRRRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(2327, 265, 2576, 16)]
+
+def vigesimalCrossRects_LLRRRRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2250, 2592, 16)]
+
+def vigesimalCrossRects_LLRRRRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(2250, 358, 2592, 16)]
+
+def vigesimalCrossRects_LLRRRRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2612, 2608, 4)]
+
+def vigesimalCrossRects_LLRRRRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2616, 2612, 4)]
+
+def vigesimalCrossRects_LLRRRRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2620, 2616, 4)]
+
+def vigesimalCrossRects_LLRRRRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2624, 2620, 4)]
+
+def vigesimalCrossRects_LLRRRRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2632, 2624, 8)]
+
+def vigesimalCrossRects_LLRRRRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2636, 2632, 4)]
+
+def vigesimalCrossRects_LLRRRRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2640, 2636, 4)]
+
+def vigesimalCrossRects_LLRRRRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1166, 2640, 16)]
+
+def vigesimalCrossRects_LLRRRRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(1166, 739, 2640, 16)]
+
+def vigesimalCrossRects_LLRRRRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(1905, 692, 2640, 16)]
+
+def vigesimalCrossRects_LLRRRRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(2597, 59, 2640, 16)]
+
+def vigesimalCrossRects_LLRRRRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 916, 2656, 32)]
+
+def vigesimalCrossRects_LLRRRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(916, 746, 2656, 32)]
+
+def vigesimalCrossRects_LRLLLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(1662, 681, 2656, 32)]
+
+def vigesimalCrossRects_LRLLLLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(2343, 345, 2656, 32)]
+
+def vigesimalCrossRects_LRLLLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1116, 2688, 32)]
+
+def vigesimalCrossRects_LRLLLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(1116, 820, 2688, 32)]
+
+def vigesimalCrossRects_LRLLLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(1936, 659, 2688, 32)]
+
+def vigesimalCrossRects_LRLLLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(2595, 125, 2688, 32)]
+
+def vigesimalCrossRects_LRLLLLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 987, 2720, 32)]
+
+def vigesimalCrossRects_LRLLLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(987, 652, 2720, 32)]
+
+def vigesimalCrossRects_LRLLLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(1639, 688, 2720, 32)]
+
+def vigesimalCrossRects_LRLLLLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(2327, 425, 2720, 32)]
+
+def vigesimalCrossRects_LRLLLLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1609, 2752, 16)]
+
+def vigesimalCrossRects_LRLLLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(1609, 1057, 2752, 16)]
+
+def vigesimalCrossRects_LRLLLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(2666, 102, 2752, 16)]
+
+def vigesimalCrossRects_LRLLLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1896, 2768, 16)]
+
+def vigesimalCrossRects_LRLLLLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(1896, 888, 2768, 16)]
+
+def vigesimalCrossRects_LRLLLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 1087, 2784, 32)]
+
+def vigesimalCrossRects_LRLLLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(1087, 710, 2784, 32)]
+
+def vigesimalCrossRects_LRLLLRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(1797, 803, 2784, 32)]
+
+def vigesimalCrossRects_LRLLLRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(2600, 216, 2784, 32)]
+
+def vigesimalCrossRects_LRLLLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2832, 2816, 16)]
+
+def vigesimalCrossRects_LRLLLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2848, 2832, 16)]
+
+def vigesimalCrossRects_LRLLLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2880, 2848, 32)]
+
+def vigesimalCrossRects_LRLLLRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2896, 2880, 16)]
+
+def vigesimalCrossRects_LRLLLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2912, 2896, 16)]
+
+def vigesimalCrossRects_LRLLLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2928, 2912, 16)]
+
+def vigesimalCrossRects_LRLLLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2944, 2928, 16)]
+
+def vigesimalCrossRects_LRLLLRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2976, 2944, 32)]
+
+def vigesimalCrossRects_LRLLLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 2992, 2976, 16)]
+
+def vigesimalCrossRects_LRLLLRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3008, 2992, 16), (0, 3040, 3008, 32), (0, 3072, 3040, 32)]
+
+def vigesimalCrossRects_LRLLLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3104, 3072, 32), (0, 3136, 3104, 32)]
+
+def vigesimalCrossRects_LRLLLRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3168, 3136, 32), (0, 3200, 3168, 32)]
+
+def vigesimalCrossRects_LRLLLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3232, 3200, 32), (0, 3264, 3232, 32)]
+
+def vigesimalCrossRects_LRLLRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3296, 3264, 32)]
+
+def vigesimalCrossRects_LRLLRLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3328, 3296, 32)]
+
+def vigesimalCrossRects_LRLLRLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3360, 3328, 32)]
+
+def vigesimalCrossRects_LRLLRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3392, 3360, 32)]
+
+def vigesimalCrossRects_LRLLRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3424, 3392, 32)]
+
+def vigesimalCrossRects_LRLLRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3456, 3424, 32)]
+
+def vigesimalCrossRects_LRLLRLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3488, 3456, 32)]
+
+def vigesimalCrossRects_LRLLRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3520, 3488, 32)]
+
+def vigesimalCrossRects_LRLLRLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3536, 3520, 16)]
+
+def vigesimalCrossRects_LRLLRLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3552, 3536, 16)]
+
+def vigesimalCrossRects_LRLLRLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3584, 3552, 32)]
+
+def vigesimalCrossRects_LRLLRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3616, 3584, 32)]
+
+def vigesimalCrossRects_LRLLRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3631, 3616, 16)]
+
+def vigesimalCrossRects_LRLLRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(3631, 1, 3616, 16), (0, 3648, 3632, 16)]
+
+def vigesimalCrossRects_LRLLRLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3613, 3648, 16)]
+
+def vigesimalCrossRects_LRLLRLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(3613, 51, 3648, 16)]
+
+def vigesimalCrossRects_LRLLRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3680, 3664, 16)]
+
+def vigesimalCrossRects_LRLLRRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3696, 3680, 16)]
+
+def vigesimalCrossRects_LRLLRRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3712, 3696, 16)]
+
+def vigesimalCrossRects_LRLLRRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3728, 3712, 16)]
+
+def vigesimalCrossRects_LRLLRRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3736, 3728, 8)]
+
+def vigesimalCrossRects_LRLLRRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3744, 3736, 8)]
+
+def vigesimalCrossRects_LRLLRRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3760, 3744, 16)]
+
+def vigesimalCrossRects_LRLLRRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3776, 3760, 16), (0, 3792, 3776, 16)]
+
+def vigesimalCrossRects_LRLLRRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3808, 3792, 16)]
+
+def vigesimalCrossRects_LRLLRRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3575, 3808, 32)]
+
+def vigesimalCrossRects_LRLLRRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(3575, 245, 3808, 32)]
+
+def vigesimalCrossRects_LRLLRRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(3820, 20, 3808, 32)]
+
+def vigesimalCrossRects_LRLLRRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3809, 3840, 16)]
+
+def vigesimalCrossRects_LRLLRRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(3809, 47, 3840, 16)]
+
+def vigesimalCrossRects_LRLLRRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3864, 3856, 8)]
+
+def vigesimalCrossRects_LRLLRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3872, 3864, 8)]
+
+def vigesimalCrossRects_LRLRLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3867, 3872, 16)]
+
+def vigesimalCrossRects_LRLRLLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(3867, 21, 3872, 16), (0, 3904, 3888, 16)]
+
+def vigesimalCrossRects_LRLRLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3920, 3904, 16)]
+
+def vigesimalCrossRects_LRLRLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3936, 3920, 16)]
+
+def vigesimalCrossRects_LRLRLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3670, 3936, 32)]
+
+def vigesimalCrossRects_LRLRLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(3670, 276, 3936, 32)]
+
+def vigesimalCrossRects_LRLRLLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(3946, 22, 3936, 32)]
+
+def vigesimalCrossRects_LRLRLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3976, 3968, 8)]
+
+def vigesimalCrossRects_LRLRLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3984, 3976, 8)]
+
+def vigesimalCrossRects_LRLRLLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3992, 3984, 8)]
+
+def vigesimalCrossRects_LRLRLLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4000, 3992, 8)]
+
+def vigesimalCrossRects_LRLRLLRLRR : List (Nat × Nat × Nat × Nat) :=
   [(0, 4016, 4000, 16)]
 
-def vigesimalCrossRects_RLLLRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4032, 4016, 16)]
+def vigesimalCrossRects_LRLRLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4024, 4016, 8), (0, 4032, 4024, 8)]
 
-def vigesimalCrossRects_RLLLRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4064, 4032, 32)]
+def vigesimalCrossRects_LRLRLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4048, 4032, 16)]
 
-def vigesimalCrossRects_RLLRLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4080, 4064, 16)]
+def vigesimalCrossRects_LRLRLLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4064, 4048, 16)]
 
-def vigesimalCrossRects_RLLRLLLR : List (Nat × Nat × Nat × Nat) :=
+def vigesimalCrossRects_LRLRLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4072, 4064, 8)]
+
+def vigesimalCrossRects_LRLRLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4080, 4072, 8)]
+
+def vigesimalCrossRects_LRLRLRLLLR : List (Nat × Nat × Nat × Nat) :=
   [(0, 4096, 4080, 16)]
 
-def vigesimalCrossRects_RLLRLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3973, 4096, 32)]
+def vigesimalCrossRects_LRLRLRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3802, 4096, 16)]
 
-def vigesimalCrossRects_RLLRLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(3973, 155, 4096, 32)]
+def vigesimalCrossRects_LRLRLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(3802, 310, 4096, 16)]
 
-def vigesimalCrossRects_RLLRLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3769, 4128, 32)]
+def vigesimalCrossRects_LRLRLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4120, 4112, 8)]
 
-def vigesimalCrossRects_RLLRLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(3769, 391, 4128, 32)]
+def vigesimalCrossRects_LRLRLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4128, 4120, 8)]
 
-def vigesimalCrossRects_RLLRLRRL : List (Nat × Nat × Nat × Nat) :=
+def vigesimalCrossRects_LRLRLRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3590, 4128, 16)]
+
+def vigesimalCrossRects_LRLRLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(3590, 219, 4128, 16)]
+
+def vigesimalCrossRects_LRLRLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(3809, 335, 4128, 16)]
+
+def vigesimalCrossRects_LRLRLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4160, 4144, 16)]
+
+def vigesimalCrossRects_LRLRLRRLRL : List (Nat × Nat × Nat × Nat) :=
   [(0, 4192, 4160, 32)]
 
-def vigesimalCrossRects_RLLRLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4208, 4192, 16)]
+def vigesimalCrossRects_LRLRLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4200, 4192, 8)]
 
-def vigesimalCrossRects_RLLRRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4224, 4208, 16)]
+def vigesimalCrossRects_LRLRLRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4208, 4200, 8)]
 
-def vigesimalCrossRects_RLLRRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4256, 4224, 32)]
+def vigesimalCrossRects_LRLRLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4216, 4208, 8)]
 
-def vigesimalCrossRects_RLLRRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4288, 4256, 32)]
+def vigesimalCrossRects_LRLRLRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4224, 4216, 8)]
 
-def vigesimalCrossRects_RLLRRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4320, 4288, 32)]
+def vigesimalCrossRects_LRLRLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4232, 4224, 8)]
 
-def vigesimalCrossRects_RLLRRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4336, 4320, 16)]
+def vigesimalCrossRects_LRLRRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4240, 4232, 8)]
 
-def vigesimalCrossRects_RLLRRRLR : List (Nat × Nat × Nat × Nat) :=
+def vigesimalCrossRects_LRLRRLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4256, 4240, 16)]
+
+def vigesimalCrossRects_LRLRRLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4272, 4256, 16)]
+
+def vigesimalCrossRects_LRLRRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4288, 4272, 16)]
+
+def vigesimalCrossRects_LRLRRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4304, 4288, 16)]
+
+def vigesimalCrossRects_LRLRRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4312, 4304, 8)]
+
+def vigesimalCrossRects_LRLRRLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4320, 4312, 8), (0, 4328, 4320, 8)]
+
+def vigesimalCrossRects_LRLRRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4336, 4328, 8)]
+
+def vigesimalCrossRects_LRLRRLRLLL : List (Nat × Nat × Nat × Nat) :=
   [(0, 4352, 4336, 16)]
 
-def vigesimalCrossRects_RLLRRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3682, 4352, 64)]
+def vigesimalCrossRects_LRLRRLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4360, 4352, 8)]
 
-def vigesimalCrossRects_RLLRRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(3682, 407, 4352, 64)]
+def vigesimalCrossRects_LRLRRLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4364, 4360, 4)]
 
-def vigesimalCrossRects_RLRLLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(4089, 327, 4352, 64)]
+def vigesimalCrossRects_LRLRRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4368, 4364, 4)]
 
-def vigesimalCrossRects_RLRLLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4448, 4416, 32)]
+def vigesimalCrossRects_LRLRRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4384, 4368, 16)]
 
-def vigesimalCrossRects_RLRLLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4464, 4448, 16)]
+def vigesimalCrossRects_LRLRRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4392, 4384, 8)]
 
-def vigesimalCrossRects_RLRLLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4480, 4464, 16)]
+def vigesimalCrossRects_LRLRRLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4400, 4392, 8)]
 
-def vigesimalCrossRects_RLRLLRLL : List (Nat × Nat × Nat × Nat) :=
+def vigesimalCrossRects_LRLRRLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4219, 4400, 8)]
+
+def vigesimalCrossRects_LRLRRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(4219, 189, 4400, 8), (0, 4416, 4408, 8)]
+
+def vigesimalCrossRects_LRLRRRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4432, 4416, 16)]
+
+def vigesimalCrossRects_LRLRRRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4440, 4432, 8)]
+
+def vigesimalCrossRects_LRLRRRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4448, 4440, 8)]
+
+def vigesimalCrossRects_LRLRRRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4137, 4448, 16)]
+
+def vigesimalCrossRects_LRLRRRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(4137, 327, 4448, 16)]
+
+def vigesimalCrossRects_LRLRRRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4472, 4464, 8)]
+
+def vigesimalCrossRects_LRLRRRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4480, 4472, 8)]
+
+def vigesimalCrossRects_LRLRRRRLLL : List (Nat × Nat × Nat × Nat) :=
   [(0, 4496, 4480, 16)]
 
-def vigesimalCrossRects_RLRLLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4512, 4496, 16)]
+def vigesimalCrossRects_LRLRRRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4500, 4496, 4), (0, 4504, 4500, 4)]
 
-def vigesimalCrossRects_RLRLLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4172, 4512, 32)]
+def vigesimalCrossRects_LRLRRRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4512, 4504, 8)]
 
-def vigesimalCrossRects_RLRLLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(4172, 372, 4512, 32)]
+def vigesimalCrossRects_LRLRRRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4516, 4512, 4)]
 
-def vigesimalCrossRects_RLRLRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3690, 4544, 64)]
+def vigesimalCrossRects_LRLRRRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4520, 4516, 4)]
 
-def vigesimalCrossRects_RLRLRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(3690, 588, 4544, 64)]
+def vigesimalCrossRects_LRLRRRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4528, 4520, 8)]
 
-def vigesimalCrossRects_RLRLRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(4278, 330, 4544, 64)]
+def vigesimalCrossRects_LRLRRRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4023, 4528, 16)]
 
-def vigesimalCrossRects_RLRLRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3785, 4608, 64)]
+def vigesimalCrossRects_LRLRRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(4023, 521, 4528, 16)]
 
-def vigesimalCrossRects_RLRLRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(3785, 675, 4608, 64)]
+def vigesimalCrossRects_LRRLLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4552, 4544, 8)]
 
-def vigesimalCrossRects_RLRLRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(4460, 212, 4608, 64)]
+def vigesimalCrossRects_LRRLLLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4560, 4552, 8)]
 
-def vigesimalCrossRects_RLRLRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3791, 4672, 64)]
+def vigesimalCrossRects_LRRLLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3861, 4560, 16)]
 
-def vigesimalCrossRects_RLRLRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(3791, 885, 4672, 64)]
+def vigesimalCrossRects_LRRLLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(3861, 715, 4560, 16)]
 
-def vigesimalCrossRects_RLRRLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(4676, 60, 4672, 64), (0, 4768, 4736, 32)]
+def vigesimalCrossRects_LRRLLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4231, 4576, 16)]
 
-def vigesimalCrossRects_RLRRLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4764, 4768, 32)]
+def vigesimalCrossRects_LRRLLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(4231, 361, 4576, 16)]
 
-def vigesimalCrossRects_RLRRLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(4764, 36, 4768, 32)]
+def vigesimalCrossRects_LRRLLLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4600, 4592, 8)]
 
-def vigesimalCrossRects_RLRRLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4832, 4800, 32)]
+def vigesimalCrossRects_LRRLLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4604, 4600, 4), (0, 4606, 4604, 2)]
 
-def vigesimalCrossRects_RLRRLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4848, 4832, 16)]
+def vigesimalCrossRects_LRRLLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4608, 4606, 2)]
 
-def vigesimalCrossRects_RLRRLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4864, 4848, 16)]
+def vigesimalCrossRects_LRRLLLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3674, 4608, 32)]
 
-def vigesimalCrossRects_RLRRLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3790, 4864, 64)]
+def vigesimalCrossRects_LRRLLLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(3674, 764, 4608, 32)]
 
-def vigesimalCrossRects_RLRRLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(3790, 713, 4864, 64)]
+def vigesimalCrossRects_LRRLLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(4438, 202, 4608, 32)]
 
-def vigesimalCrossRects_RLRRRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(4503, 425, 4864, 64)]
+def vigesimalCrossRects_LRRLLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4552, 4640, 8)]
 
-def vigesimalCrossRects_RLRRRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3791, 4928, 64)]
+def vigesimalCrossRects_LRRLLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(4552, 96, 4640, 8), (0, 4656, 4648, 8)]
 
-def vigesimalCrossRects_RLRRRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(3791, 816, 4928, 64)]
+def vigesimalCrossRects_LRRLLLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4664, 4656, 8)]
 
-def vigesimalCrossRects_RLRRRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(4607, 385, 4928, 64)]
+def vigesimalCrossRects_LRRLLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4672, 4664, 8)]
 
-def vigesimalCrossRects_RLRRRRLL : List (Nat × Nat × Nat × Nat) :=
+def vigesimalCrossRects_LRRLLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3994, 4672, 32)]
+
+def vigesimalCrossRects_LRRLLRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(3994, 692, 4672, 32)]
+
+def vigesimalCrossRects_LRRLLRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(4686, 18, 4672, 32)]
+
+def vigesimalCrossRects_LRRLLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3793, 4704, 16)]
+
+def vigesimalCrossRects_LRRLLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(3793, 927, 4704, 16)]
+
+def vigesimalCrossRects_LRRLLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4728, 4720, 8)]
+
+def vigesimalCrossRects_LRRLLRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4736, 4728, 8)]
+
+def vigesimalCrossRects_LRRLLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4745, 4736, 32)]
+
+def vigesimalCrossRects_LRRLLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(4745, 23, 4736, 32), (0, 4776, 4768, 8)]
+
+def vigesimalCrossRects_LRRLLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4784, 4776, 8)]
+
+def vigesimalCrossRects_LRRLLRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4527, 4784, 16)]
+
+def vigesimalCrossRects_LRRLLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(4527, 273, 4784, 16)]
+
+def vigesimalCrossRects_LRRLLRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4816, 4800, 16)]
+
+def vigesimalCrossRects_LRRLLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4824, 4816, 8)]
+
+def vigesimalCrossRects_LRRLLRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4832, 4824, 8)]
+
+def vigesimalCrossRects_LRRLLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4840, 4832, 8)]
+
+def vigesimalCrossRects_LRRLRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4842, 4840, 8)]
+
+def vigesimalCrossRects_LRRLRLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(4842, 6, 4840, 8), (0, 4864, 4848, 16)]
+
+def vigesimalCrossRects_LRRLRLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4872, 4864, 8)]
+
+def vigesimalCrossRects_LRRLRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4880, 4872, 8), (0, 4888, 4880, 8)]
+
+def vigesimalCrossRects_LRRLRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4887, 4888, 8)]
+
+def vigesimalCrossRects_LRRLRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(4887, 9, 4888, 8)]
+
+def vigesimalCrossRects_LRRLRLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3676, 4896, 32)]
+
+def vigesimalCrossRects_LRRLRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(3676, 561, 4896, 32)]
+
+def vigesimalCrossRects_LRRLRLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(4237, 664, 4896, 32)]
+
+def vigesimalCrossRects_LRRLRLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(4901, 27, 4896, 32)]
+
+def vigesimalCrossRects_LRRLRLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3688, 4928, 32)]
+
+def vigesimalCrossRects_LRRLRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(3688, 638, 4928, 32)]
+
+def vigesimalCrossRects_LRRLRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(4326, 634, 4928, 32)]
+
+def vigesimalCrossRects_LRRLRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4282, 4960, 8)]
+
+def vigesimalCrossRects_LRRLRLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(4282, 686, 4960, 8)]
+
+def vigesimalCrossRects_LRRLRLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4976, 4968, 8)]
+
+def vigesimalCrossRects_LRRLRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4992, 4976, 16)]
+
+def vigesimalCrossRects_LRRLRRLLLR : List (Nat × Nat × Nat × Nat) :=
   [(0, 5008, 4992, 16)]
 
-def vigesimalCrossRects_RLRRRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 5024, 5008, 16)]
+def vigesimalCrossRects_LRRLRRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5016, 5008, 8)]
 
-def vigesimalCrossRects_RLRRRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 5040, 5024, 16)]
+def vigesimalCrossRects_LRRLRRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5020, 5016, 4)]
 
-def vigesimalCrossRects_RLRRRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 5056, 5040, 16)]
+def vigesimalCrossRects_LRRLRRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5024, 5020, 4)]
 
-def vigesimalCrossRects_RRLLLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4995, 5056, 32)]
+def vigesimalCrossRects_LRRLRRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4873, 5024, 16)]
 
-def vigesimalCrossRects_RRLLLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(4995, 93, 5056, 32)]
+def vigesimalCrossRects_LRRLRRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(4873, 167, 5024, 16), (0, 5048, 5040, 8)]
 
-def vigesimalCrossRects_RRLLLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 5104, 5088, 16)]
+def vigesimalCrossRects_LRRLRRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5052, 5048, 4)]
 
-def vigesimalCrossRects_RRLLLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 5108, 5104, 4), (0, 5112, 5108, 4)]
+def vigesimalCrossRects_LRRLRRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5056, 5052, 4)]
 
-def vigesimalCrossRects_RRLLLRLL : List (Nat × Nat × Nat × Nat) :=
+def vigesimalCrossRects_LRRLRRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4974, 5056, 8)]
+
+def vigesimalCrossRects_LRRLRRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(4974, 90, 5056, 8), (0, 5072, 5064, 8)]
+
+def vigesimalCrossRects_LRRLRRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5088, 5072, 16)]
+
+def vigesimalCrossRects_LRRLRRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5096, 5088, 8)]
+
+def vigesimalCrossRects_LRRLRRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5099, 5096, 8)]
+
+def vigesimalCrossRects_LRRLRRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(5099, 5, 5096, 8), (0, 5108, 5104, 4)]
+
+def vigesimalCrossRects_LRRLRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5112, 5108, 4)]
+
+def vigesimalCrossRects_LRRRLLLLLL : List (Nat × Nat × Nat × Nat) :=
   [(0, 5120, 5112, 8)]
 
-def vigesimalCrossRects_RRLLLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 5136, 5120, 16)]
+def vigesimalCrossRects_LRRRLLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4500, 5120, 16)]
 
-def vigesimalCrossRects_RRLLLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 5152, 5136, 16)]
+def vigesimalCrossRects_LRRRLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(4500, 636, 5120, 16)]
 
-def vigesimalCrossRects_RRLLLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4502, 5152, 32)]
+def vigesimalCrossRects_LRRRLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4791, 5136, 16)]
 
-def vigesimalCrossRects_RRLLRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(4502, 682, 5152, 32)]
+def vigesimalCrossRects_LRRRLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(4791, 361, 5136, 16)]
 
-def vigesimalCrossRects_RRLLRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 5200, 5184, 16)]
+def vigesimalCrossRects_LRRRLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3705, 5152, 32)]
 
-def vigesimalCrossRects_RRLLRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 5208, 5200, 8)]
+def vigesimalCrossRects_LRRRLLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(3705, 514, 5152, 32)]
 
-def vigesimalCrossRects_RRLLRLRR : List (Nat × Nat × Nat × Nat) :=
+def vigesimalCrossRects_LRRRLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(4219, 437, 5152, 32)]
+
+def vigesimalCrossRects_LRRRLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(4656, 387, 5152, 32)]
+
+def vigesimalCrossRects_LRRRLLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(5043, 141, 5152, 32)]
+
+def vigesimalCrossRects_LRRRLLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5192, 5184, 8)]
+
+def vigesimalCrossRects_LRRRLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5200, 5192, 8)]
+
+def vigesimalCrossRects_LRRRLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5204, 5200, 4)]
+
+def vigesimalCrossRects_LRRRLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5208, 5204, 4)]
+
+def vigesimalCrossRects_LRRRLLRRRL : List (Nat × Nat × Nat × Nat) :=
   [(0, 5216, 5208, 8)]
 
-def vigesimalCrossRects_RRLLRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 5081, 5216, 32)]
+def vigesimalCrossRects_LRRRLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4086, 5216, 32)]
 
-def vigesimalCrossRects_RRLLRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(5081, 167, 5216, 32)]
+def vigesimalCrossRects_LRRRLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(4086, 728, 5216, 32)]
 
-def vigesimalCrossRects_RRLLRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4737, 5248, 64)]
+def vigesimalCrossRects_LRRRLRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(4814, 434, 5216, 32)]
 
-def vigesimalCrossRects_RRLLRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(4737, 575, 5248, 64)]
+def vigesimalCrossRects_LRRRLRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4503, 5248, 32)]
 
-def vigesimalCrossRects_RRLRLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4986, 5312, 16)]
+def vigesimalCrossRects_LRRRLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(4503, 777, 5248, 32)]
 
-def vigesimalCrossRects_RRLRLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(4986, 342, 5312, 16), (0, 5336, 5328, 8)]
+def vigesimalCrossRects_LRRRLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5288, 5280, 8)]
 
-def vigesimalCrossRects_RRLRLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 5344, 5336, 8)]
+def vigesimalCrossRects_LRRRLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5296, 5288, 8)]
 
-def vigesimalCrossRects_RRLRLLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 5343, 5344, 32)]
+def vigesimalCrossRects_LRRRLRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5025, 5296, 16)]
 
-def vigesimalCrossRects_RRLRLRLL : List (Nat × Nat × Nat × Nat) :=
-  [(5343, 33, 5344, 32)]
+def vigesimalCrossRects_LRRRLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(5025, 287, 5296, 16)]
 
-def vigesimalCrossRects_RRLRLRLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4430, 5376, 64)]
+def vigesimalCrossRects_LRRRLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5317, 5312, 8)]
 
-def vigesimalCrossRects_RRLRLRRL : List (Nat × Nat × Nat × Nat) :=
-  [(4430, 1001, 5376, 64)]
+def vigesimalCrossRects_LRRRLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(5317, 3, 5312, 8), (0, 5324, 5320, 4)]
 
-def vigesimalCrossRects_RRLRLRRR : List (Nat × Nat × Nat × Nat) :=
-  [(5431, 9, 5376, 64)]
+def vigesimalCrossRects_LRRRLRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5147, 5324, 4)]
 
-def vigesimalCrossRects_RRLRRLLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 4962, 5440, 32)]
+def vigesimalCrossRects_LRRRLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(5147, 181, 5324, 4)]
 
-def vigesimalCrossRects_RRLRRLLR : List (Nat × Nat × Nat × Nat) :=
-  [(4962, 510, 5440, 32)]
+def vigesimalCrossRects_LRRRLRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5330, 5328, 8)]
 
-def vigesimalCrossRects_RRLRRLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 5488, 5472, 16)]
+def vigesimalCrossRects_LRRRLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(5330, 6, 5328, 8), (0, 5340, 5336, 4)]
 
-def vigesimalCrossRects_RRLRRLRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 5504, 5488, 16)]
+def vigesimalCrossRects_LRRRLRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5344, 5340, 4)]
 
-def vigesimalCrossRects_RRLRRRLL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 3969, 5504, 64)]
+def vigesimalCrossRects_LRRRLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4384, 5344, 32)]
 
-def vigesimalCrossRects_RRLRRRLR : List (Nat × Nat × Nat × Nat) :=
-  [(3969, 993, 5504, 64)]
+def vigesimalCrossRects_LRRRRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(4384, 599, 5344, 32)]
 
-def vigesimalCrossRects_RRLRRRRL : List (Nat × Nat × Nat × Nat) :=
-  [(4962, 606, 5504, 64)]
+def vigesimalCrossRects_LRRRRLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(4983, 393, 5344, 32)]
 
-def vigesimalCrossRects_RRLRRRRR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 5048, 5568, 32)]
+def vigesimalCrossRects_LRRRRLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 4840, 5376, 32)]
 
-def vigesimalCrossRects_RRRLLLLL : List (Nat × Nat × Nat × Nat) :=
-  [(5048, 552, 5568, 32), (0, 5608, 5600, 8)]
+def vigesimalCrossRects_LRRRRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(4840, 568, 5376, 32)]
 
-def vigesimalCrossRects_RRRLLLLR : List (Nat × Nat × Nat × Nat) :=
-  [(0, 5616, 5608, 8)]
+def vigesimalCrossRects_LRRRRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5220, 5408, 16)]
 
-def vigesimalCrossRects_RRRLLLRL : List (Nat × Nat × Nat × Nat) :=
-  [(0, 5632, 5616, 16)]
+def vigesimalCrossRects_LRRRRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(5220, 204, 5408, 16)]
 
-def vigesimalCrossRects_RRRLLLRR : List (Nat × Nat × Nat × Nat) :=
+def vigesimalCrossRects_LRRRRLLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5432, 5424, 8)]
+
+def vigesimalCrossRects_LRRRRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5440, 5432, 8)]
+
+def vigesimalCrossRects_LRRRRLRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3947, 5440, 32)]
+
+def vigesimalCrossRects_LRRRRLRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(3947, 533, 5440, 32)]
+
+def vigesimalCrossRects_LRRRRLRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(4480, 613, 5440, 32)]
+
+def vigesimalCrossRects_LRRRRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(5093, 379, 5440, 32)]
+
+def vigesimalCrossRects_LRRRRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5480, 5472, 8)]
+
+def vigesimalCrossRects_LRRRRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5488, 5480, 8)]
+
+def vigesimalCrossRects_LRRRRLRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5496, 5488, 8)]
+
+def vigesimalCrossRects_LRRRRLRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5504, 5496, 8)]
+
+def vigesimalCrossRects_LRRRRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3850, 5504, 16)]
+
+def vigesimalCrossRects_LRRRRRLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(3850, 1104, 5504, 16)]
+
+def vigesimalCrossRects_LRRRRRLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(4954, 566, 5504, 16)]
+
+def vigesimalCrossRects_LRRRRRLLRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3997, 5520, 16)]
+
+def vigesimalCrossRects_LRRRRRLRLL : List (Nat × Nat × Nat × Nat) :=
+  [(3997, 1096, 5520, 16)]
+
+def vigesimalCrossRects_LRRRRRLRLR : List (Nat × Nat × Nat × Nat) :=
+  [(5093, 443, 5520, 16)]
+
+def vigesimalCrossRects_LRRRRRLRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 3690, 5536, 32)]
+
+def vigesimalCrossRects_LRRRRRLRRR : List (Nat × Nat × Nat × Nat) :=
+  [(3690, 643, 5536, 32)]
+
+def vigesimalCrossRects_LRRRRRRLLL : List (Nat × Nat × Nat × Nat) :=
+  [(4333, 736, 5536, 32)]
+
+def vigesimalCrossRects_LRRRRRRLLR : List (Nat × Nat × Nat × Nat) :=
+  [(5069, 499, 5536, 32)]
+
+def vigesimalCrossRects_LRRRRRRLRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5284, 5568, 8)]
+
+def vigesimalCrossRects_LRRRRRRLRR : List (Nat × Nat × Nat × Nat) :=
+  [(5284, 292, 5568, 8)]
+
+def vigesimalCrossRects_LRRRRRRRLL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5584, 5576, 8)]
+
+def vigesimalCrossRects_LRRRRRRRLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5600, 5584, 16)]
+
+def vigesimalCrossRects_LRRRRRRRRL : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5608, 5600, 8)]
+
+def vigesimalCrossRects_LRRRRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5446, 5608, 8)]
+
+def vigesimalCrossRects_RLLLLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  [(5446, 170, 5608, 8)]
+
+def vigesimalCrossRects_RLLLLLLLLR : List (Nat × Nat × Nat × Nat) :=
+  [(0, 5480, 5616, 8)]
+
+def vigesimalCrossRects_RLLLLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  [(5480, 144, 5616, 8), (0, 5632, 5624, 8)]
+
+def vigesimalCrossRects_RLLLLLLLRR : List (Nat × Nat × Nat × Nat) :=
   [(0, 5636, 5632, 4)]
 
+def vigesimalCrossRectNode_LLLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLLLLLLL ++ vigesimalCrossRects_LLLLLLLLLR
+
+def vigesimalCrossRectNode_LLLLLLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLLLLLRL ++ vigesimalCrossRects_LLLLLLLLRR
+
+def vigesimalCrossRectNode_LLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_LLLLLLLL ++ vigesimalCrossRectNode_LLLLLLLR
+
+def vigesimalCrossRectNode_LLLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLLLLRLL ++ vigesimalCrossRects_LLLLLLLRLR
+
+def vigesimalCrossRectNode_LLLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLLLLRRL ++ vigesimalCrossRects_LLLLLLLRRR
+
 def vigesimalCrossRectNode_LLLLLLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLLLLLR ++ vigesimalCrossRects_LLLLLLRL
+  vigesimalCrossRectNode_LLLLLLRL ++ vigesimalCrossRectNode_LLLLLLRR
 
 def vigesimalCrossRectNode_LLLLLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLLLLLL ++ vigesimalCrossRectNode_LLLLLLR
+  vigesimalCrossRectNode_LLLLLLL ++ vigesimalCrossRectNode_LLLLLLR
+
+def vigesimalCrossRectNode_LLLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLLLRLLL ++ vigesimalCrossRects_LLLLLLRLLR
+
+def vigesimalCrossRectNode_LLLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLLLRLRL ++ vigesimalCrossRects_LLLLLLRLRR
 
 def vigesimalCrossRectNode_LLLLLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLLLLRR ++ vigesimalCrossRects_LLLLLRLL
+  vigesimalCrossRectNode_LLLLLRLL ++ vigesimalCrossRectNode_LLLLLRLR
+
+def vigesimalCrossRectNode_LLLLLRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLLLRRLL ++ vigesimalCrossRects_LLLLLLRRLR
+
+def vigesimalCrossRectNode_LLLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLLLRRRL ++ vigesimalCrossRects_LLLLLLRRRR
 
 def vigesimalCrossRectNode_LLLLLRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLLLRLR ++ vigesimalCrossRects_LLLLLRRL
+  vigesimalCrossRectNode_LLLLLRRL ++ vigesimalCrossRectNode_LLLLLRRR
 
 def vigesimalCrossRectNode_LLLLLR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LLLLLRL ++ vigesimalCrossRectNode_LLLLLRR
@@ -1020,17 +1911,44 @@ def vigesimalCrossRectNode_LLLLLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_LLLLL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LLLLLL ++ vigesimalCrossRectNode_LLLLLR
 
+def vigesimalCrossRectNode_LLLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLLRLLLL ++ vigesimalCrossRects_LLLLLRLLLR
+
+def vigesimalCrossRectNode_LLLLRLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLLRLLRL ++ vigesimalCrossRects_LLLLLRLLRR
+
+def vigesimalCrossRectNode_LLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_LLLLRLLL ++ vigesimalCrossRectNode_LLLLRLLR
+
+def vigesimalCrossRectNode_LLLLRLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLLRLRLL ++ vigesimalCrossRects_LLLLLRLRLR
+
+def vigesimalCrossRectNode_LLLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLLRLRRL ++ vigesimalCrossRects_LLLLLRLRRR
+
 def vigesimalCrossRectNode_LLLLRLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLLRLLL ++ vigesimalCrossRects_LLLLRLLR
+  vigesimalCrossRectNode_LLLLRLRL ++ vigesimalCrossRectNode_LLLLRLRR
 
 def vigesimalCrossRectNode_LLLLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLLLRRR ++ vigesimalCrossRectNode_LLLLRLR
+  vigesimalCrossRectNode_LLLLRLL ++ vigesimalCrossRectNode_LLLLRLR
+
+def vigesimalCrossRectNode_LLLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLLRRLLL ++ vigesimalCrossRects_LLLLLRRLLR
+
+def vigesimalCrossRectNode_LLLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLLRRLRL ++ vigesimalCrossRects_LLLLLRRLRR
 
 def vigesimalCrossRectNode_LLLLRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLLRLRL ++ vigesimalCrossRects_LLLLRLRR
+  vigesimalCrossRectNode_LLLLRRLL ++ vigesimalCrossRectNode_LLLLRRLR
+
+def vigesimalCrossRectNode_LLLLRRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLLRRRLL ++ vigesimalCrossRects_LLLLLRRRLR
+
+def vigesimalCrossRectNode_LLLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLLRRRRL ++ vigesimalCrossRects_LLLLLRRRRR
 
 def vigesimalCrossRectNode_LLLLRRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLLRRLL ++ vigesimalCrossRects_LLLLRRLR
+  vigesimalCrossRectNode_LLLLRRRL ++ vigesimalCrossRectNode_LLLLRRRR
 
 def vigesimalCrossRectNode_LLLLRR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LLLLRRL ++ vigesimalCrossRectNode_LLLLRRR
@@ -1041,17 +1959,44 @@ def vigesimalCrossRectNode_LLLLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_LLLL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LLLLL ++ vigesimalCrossRectNode_LLLLR
 
+def vigesimalCrossRectNode_LLLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLRLLLLL ++ vigesimalCrossRects_LLLLRLLLLR
+
+def vigesimalCrossRectNode_LLLRLLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLRLLLRL ++ vigesimalCrossRects_LLLLRLLLRR
+
+def vigesimalCrossRectNode_LLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_LLLRLLLL ++ vigesimalCrossRectNode_LLLRLLLR
+
+def vigesimalCrossRectNode_LLLRLLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLRLLRLL ++ vigesimalCrossRects_LLLLRLLRLR
+
+def vigesimalCrossRectNode_LLLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLRLLRRL ++ vigesimalCrossRects_LLLLRLLRRR
+
 def vigesimalCrossRectNode_LLLRLLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLLRRRR ++ vigesimalCrossRects_LLLRLLLL
+  vigesimalCrossRectNode_LLLRLLRL ++ vigesimalCrossRectNode_LLLRLLRR
 
 def vigesimalCrossRectNode_LLLRLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLLRRRL ++ vigesimalCrossRectNode_LLLRLLR
+  vigesimalCrossRectNode_LLLRLLL ++ vigesimalCrossRectNode_LLLRLLR
+
+def vigesimalCrossRectNode_LLLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLRLRLLL ++ vigesimalCrossRects_LLLLRLRLLR
+
+def vigesimalCrossRectNode_LLLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLRLRLRL ++ vigesimalCrossRects_LLLLRLRLRR
 
 def vigesimalCrossRectNode_LLLRLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLRLLLR ++ vigesimalCrossRects_LLLRLLRL
+  vigesimalCrossRectNode_LLLRLRLL ++ vigesimalCrossRectNode_LLLRLRLR
+
+def vigesimalCrossRectNode_LLLRLRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLRLRRLL ++ vigesimalCrossRects_LLLLRLRRLR
+
+def vigesimalCrossRectNode_LLLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLRLRRRL ++ vigesimalCrossRects_LLLLRLRRRR
 
 def vigesimalCrossRectNode_LLLRLRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLRLLRR ++ vigesimalCrossRects_LLLRLRLL
+  vigesimalCrossRectNode_LLLRLRRL ++ vigesimalCrossRectNode_LLLRLRRR
 
 def vigesimalCrossRectNode_LLLRLR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LLLRLRL ++ vigesimalCrossRectNode_LLLRLRR
@@ -1059,17 +2004,44 @@ def vigesimalCrossRectNode_LLLRLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_LLLRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LLLRLL ++ vigesimalCrossRectNode_LLLRLR
 
+def vigesimalCrossRectNode_LLLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLRRLLLL ++ vigesimalCrossRects_LLLLRRLLLR
+
+def vigesimalCrossRectNode_LLLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLRRLLRL ++ vigesimalCrossRects_LLLLRRLLRR
+
+def vigesimalCrossRectNode_LLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_LLLRRLLL ++ vigesimalCrossRectNode_LLLRRLLR
+
+def vigesimalCrossRectNode_LLLRRLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLRRLRLL ++ vigesimalCrossRects_LLLLRRLRLR
+
+def vigesimalCrossRectNode_LLLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLRRLRRL ++ vigesimalCrossRects_LLLLRRLRRR
+
 def vigesimalCrossRectNode_LLLRRLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLRLRRL ++ vigesimalCrossRects_LLLRLRRR
+  vigesimalCrossRectNode_LLLRRLRL ++ vigesimalCrossRectNode_LLLRRLRR
 
 def vigesimalCrossRectNode_LLLRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLRLRLR ++ vigesimalCrossRectNode_LLLRRLR
+  vigesimalCrossRectNode_LLLRRLL ++ vigesimalCrossRectNode_LLLRRLR
+
+def vigesimalCrossRectNode_LLLRRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLRRRLLL ++ vigesimalCrossRects_LLLLRRRLLR
+
+def vigesimalCrossRectNode_LLLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLRRRLRL ++ vigesimalCrossRects_LLLLRRRLRR
 
 def vigesimalCrossRectNode_LLLRRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLRRLLL ++ vigesimalCrossRects_LLLRRLLR
+  vigesimalCrossRectNode_LLLRRRLL ++ vigesimalCrossRectNode_LLLRRRLR
+
+def vigesimalCrossRectNode_LLLRRRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLRRRRLL ++ vigesimalCrossRects_LLLLRRRRLR
+
+def vigesimalCrossRectNode_LLLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLLRRRRRL ++ vigesimalCrossRects_LLLLRRRRRR
 
 def vigesimalCrossRectNode_LLLRRRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLRRLRL ++ vigesimalCrossRects_LLLRRLRR
+  vigesimalCrossRectNode_LLLRRRRL ++ vigesimalCrossRectNode_LLLRRRRR
 
 def vigesimalCrossRectNode_LLLRRR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LLLRRRL ++ vigesimalCrossRectNode_LLLRRRR
@@ -1083,17 +2055,44 @@ def vigesimalCrossRectNode_LLLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_LLL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LLLL ++ vigesimalCrossRectNode_LLLR
 
+def vigesimalCrossRectNode_LLRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRLLLLLL ++ vigesimalCrossRects_LLLRLLLLLR
+
+def vigesimalCrossRectNode_LLRLLLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRLLLLRL ++ vigesimalCrossRects_LLLRLLLLRR
+
+def vigesimalCrossRectNode_LLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_LLRLLLLL ++ vigesimalCrossRectNode_LLRLLLLR
+
+def vigesimalCrossRectNode_LLRLLLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRLLLRLL ++ vigesimalCrossRects_LLLRLLLRLR
+
+def vigesimalCrossRectNode_LLRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRLLLRRL ++ vigesimalCrossRects_LLLRLLLRRR
+
 def vigesimalCrossRectNode_LLRLLLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLRRRLR ++ vigesimalCrossRects_LLLRRRRL
+  vigesimalCrossRectNode_LLRLLLRL ++ vigesimalCrossRectNode_LLRLLLRR
 
 def vigesimalCrossRectNode_LLRLLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLRRRLL ++ vigesimalCrossRectNode_LLRLLLR
+  vigesimalCrossRectNode_LLRLLLL ++ vigesimalCrossRectNode_LLRLLLR
+
+def vigesimalCrossRectNode_LLRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRLLRLLL ++ vigesimalCrossRects_LLLRLLRLLR
+
+def vigesimalCrossRectNode_LLRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRLLRLRL ++ vigesimalCrossRects_LLLRLLRLRR
 
 def vigesimalCrossRectNode_LLRLLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLLRRRRR ++ vigesimalCrossRects_LLRLLLLL
+  vigesimalCrossRectNode_LLRLLRLL ++ vigesimalCrossRectNode_LLRLLRLR
+
+def vigesimalCrossRectNode_LLRLLRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRLLRRLL ++ vigesimalCrossRects_LLLRLLRRLR
+
+def vigesimalCrossRectNode_LLRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRLLRRRL ++ vigesimalCrossRects_LLLRLLRRRR
 
 def vigesimalCrossRectNode_LLRLLRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLRLLLLR ++ vigesimalCrossRects_LLRLLLRL
+  vigesimalCrossRectNode_LLRLLRRL ++ vigesimalCrossRectNode_LLRLLRRR
 
 def vigesimalCrossRectNode_LLRLLR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LLRLLRL ++ vigesimalCrossRectNode_LLRLLRR
@@ -1101,17 +2100,44 @@ def vigesimalCrossRectNode_LLRLLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_LLRLL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LLRLLL ++ vigesimalCrossRectNode_LLRLLR
 
+def vigesimalCrossRectNode_LLRLRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRLRLLLL ++ vigesimalCrossRects_LLLRLRLLLR
+
+def vigesimalCrossRectNode_LLRLRLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRLRLLRL ++ vigesimalCrossRects_LLLRLRLLRR
+
+def vigesimalCrossRectNode_LLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_LLRLRLLL ++ vigesimalCrossRectNode_LLRLRLLR
+
+def vigesimalCrossRectNode_LLRLRLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRLRLRLL ++ vigesimalCrossRects_LLLRLRLRLR
+
+def vigesimalCrossRectNode_LLRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRLRLRRL ++ vigesimalCrossRects_LLLRLRLRRR
+
 def vigesimalCrossRectNode_LLRLRLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLRLLRLL ++ vigesimalCrossRects_LLRLLRLR
+  vigesimalCrossRectNode_LLRLRLRL ++ vigesimalCrossRectNode_LLRLRLRR
 
 def vigesimalCrossRectNode_LLRLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLRLLLRR ++ vigesimalCrossRectNode_LLRLRLR
+  vigesimalCrossRectNode_LLRLRLL ++ vigesimalCrossRectNode_LLRLRLR
+
+def vigesimalCrossRectNode_LLRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRLRRLLL ++ vigesimalCrossRects_LLLRLRRLLR
+
+def vigesimalCrossRectNode_LLRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRLRRLRL ++ vigesimalCrossRects_LLLRLRRLRR
 
 def vigesimalCrossRectNode_LLRLRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLRLLRRL ++ vigesimalCrossRects_LLRLLRRR
+  vigesimalCrossRectNode_LLRLRRLL ++ vigesimalCrossRectNode_LLRLRRLR
+
+def vigesimalCrossRectNode_LLRLRRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRLRRRLL ++ vigesimalCrossRects_LLLRLRRRLR
+
+def vigesimalCrossRectNode_LLRLRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRLRRRRL ++ vigesimalCrossRects_LLLRLRRRRR
 
 def vigesimalCrossRectNode_LLRLRRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLRLRLLL ++ vigesimalCrossRects_LLRLRLLR
+  vigesimalCrossRectNode_LLRLRRRL ++ vigesimalCrossRectNode_LLRLRRRR
 
 def vigesimalCrossRectNode_LLRLRR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LLRLRRL ++ vigesimalCrossRectNode_LLRLRRR
@@ -1122,17 +2148,44 @@ def vigesimalCrossRectNode_LLRLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_LLRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LLRLL ++ vigesimalCrossRectNode_LLRLR
 
+def vigesimalCrossRectNode_LLRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRRLLLLL ++ vigesimalCrossRects_LLLRRLLLLR
+
+def vigesimalCrossRectNode_LLRRLLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRRLLLRL ++ vigesimalCrossRects_LLLRRLLLRR
+
+def vigesimalCrossRectNode_LLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_LLRRLLLL ++ vigesimalCrossRectNode_LLRRLLLR
+
+def vigesimalCrossRectNode_LLRRLLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRRLLRLL ++ vigesimalCrossRects_LLLRRLLRLR
+
+def vigesimalCrossRectNode_LLRRLLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRRLLRRL ++ vigesimalCrossRects_LLLRRLLRRR
+
 def vigesimalCrossRectNode_LLRRLLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLRLRLRR ++ vigesimalCrossRects_LLRLRRLL
+  vigesimalCrossRectNode_LLRRLLRL ++ vigesimalCrossRectNode_LLRRLLRR
 
 def vigesimalCrossRectNode_LLRRLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLRLRLRL ++ vigesimalCrossRectNode_LLRRLLR
+  vigesimalCrossRectNode_LLRRLLL ++ vigesimalCrossRectNode_LLRRLLR
+
+def vigesimalCrossRectNode_LLRRLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRRLRLLL ++ vigesimalCrossRects_LLLRRLRLLR
+
+def vigesimalCrossRectNode_LLRRLRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRRLRLRL ++ vigesimalCrossRects_LLLRRLRLRR
 
 def vigesimalCrossRectNode_LLRRLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLRLRRLR ++ vigesimalCrossRects_LLRLRRRL
+  vigesimalCrossRectNode_LLRRLRLL ++ vigesimalCrossRectNode_LLRRLRLR
+
+def vigesimalCrossRectNode_LLRRLRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRRLRRLL ++ vigesimalCrossRects_LLLRRLRRLR
+
+def vigesimalCrossRectNode_LLRRLRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRRLRRRL ++ vigesimalCrossRects_LLLRRLRRRR
 
 def vigesimalCrossRectNode_LLRRLRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLRLRRRR ++ vigesimalCrossRects_LLRRLLLL
+  vigesimalCrossRectNode_LLRRLRRL ++ vigesimalCrossRectNode_LLRRLRRR
 
 def vigesimalCrossRectNode_LLRRLR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LLRRLRL ++ vigesimalCrossRectNode_LLRRLRR
@@ -1140,20 +2193,47 @@ def vigesimalCrossRectNode_LLRRLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_LLRRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LLRRLL ++ vigesimalCrossRectNode_LLRRLR
 
+def vigesimalCrossRectNode_LLRRRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRRRLLLL ++ vigesimalCrossRects_LLLRRRLLLR
+
+def vigesimalCrossRectNode_LLRRRLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRRRLLRL ++ vigesimalCrossRects_LLLRRRLLRR
+
 def vigesimalCrossRectNode_LLRRRLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLRRLLLR ++ vigesimalCrossRects_LLRRLLRL
+  vigesimalCrossRectNode_LLRRRLLL ++ vigesimalCrossRectNode_LLRRRLLR
+
+def vigesimalCrossRectNode_LLRRRLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRRRLRLL ++ vigesimalCrossRects_LLLRRRLRLR
+
+def vigesimalCrossRectNode_LLRRRLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRRRLRRL ++ vigesimalCrossRects_LLLRRRLRRR
 
 def vigesimalCrossRectNode_LLRRRLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLRRLLRR ++ vigesimalCrossRects_LLRRLRLL
+  vigesimalCrossRectNode_LLRRRLRL ++ vigesimalCrossRectNode_LLRRRLRR
 
 def vigesimalCrossRectNode_LLRRRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LLRRRLL ++ vigesimalCrossRectNode_LLRRRLR
 
+def vigesimalCrossRectNode_LLRRRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRRRRLLL ++ vigesimalCrossRects_LLLRRRRLLR
+
+def vigesimalCrossRectNode_LLRRRRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRRRRLRL ++ vigesimalCrossRects_LLLRRRRLRR
+
 def vigesimalCrossRectNode_LLRRRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLRRLRLR ++ vigesimalCrossRects_LLRRLRRL
+  vigesimalCrossRectNode_LLRRRRLL ++ vigesimalCrossRectNode_LLRRRRLR
+
+def vigesimalCrossRectNode_LLRRRRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRRRRRLL ++ vigesimalCrossRects_LLLRRRRRLR
+
+def vigesimalCrossRectNode_LLRRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRRRRRRR ++ vigesimalCrossRects_LLRLLLLLLL
+
+def vigesimalCrossRectNode_LLRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLLRRRRRRL ++ vigesimalCrossRectNode_LLRRRRRRR
 
 def vigesimalCrossRectNode_LLRRRRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLRRLRRR ++ vigesimalCrossRects_LLRRRLLL
+  vigesimalCrossRectNode_LLRRRRRL ++ vigesimalCrossRectNode_LLRRRRRR
 
 def vigesimalCrossRectNode_LLRRRR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LLRRRRL ++ vigesimalCrossRectNode_LLRRRRR
@@ -1170,17 +2250,44 @@ def vigesimalCrossRectNode_LLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_LL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LLL ++ vigesimalCrossRectNode_LLR
 
+def vigesimalCrossRectNode_LRLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLLLLLLR ++ vigesimalCrossRects_LLRLLLLLRL
+
+def vigesimalCrossRectNode_LRLLLLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLLLLLRR ++ vigesimalCrossRects_LLRLLLLRLL
+
+def vigesimalCrossRectNode_LRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_LRLLLLLL ++ vigesimalCrossRectNode_LRLLLLLR
+
+def vigesimalCrossRectNode_LRLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLLLLRLR ++ vigesimalCrossRects_LLRLLLLRRL
+
+def vigesimalCrossRectNode_LRLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLLLLRRR ++ vigesimalCrossRects_LLRLLLRLLL
+
 def vigesimalCrossRectNode_LRLLLLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLRRRLRL ++ vigesimalCrossRects_LLRRRLRR
+  vigesimalCrossRectNode_LRLLLLRL ++ vigesimalCrossRectNode_LRLLLLRR
 
 def vigesimalCrossRectNode_LRLLLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLRRRLLR ++ vigesimalCrossRectNode_LRLLLLR
+  vigesimalCrossRectNode_LRLLLLL ++ vigesimalCrossRectNode_LRLLLLR
+
+def vigesimalCrossRectNode_LRLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLLLRLLR ++ vigesimalCrossRects_LLRLLLRLRL
+
+def vigesimalCrossRectNode_LRLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLLLRLRR ++ vigesimalCrossRects_LLRLLLRRLL
 
 def vigesimalCrossRectNode_LRLLLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLRRRRLL ++ vigesimalCrossRects_LLRRRRLR
+  vigesimalCrossRectNode_LRLLLRLL ++ vigesimalCrossRectNode_LRLLLRLR
+
+def vigesimalCrossRectNode_LRLLLRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLLLRRLR ++ vigesimalCrossRects_LLRLLLRRRL
+
+def vigesimalCrossRectNode_LRLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLLLRRRR ++ vigesimalCrossRects_LLRLLRLLLL
 
 def vigesimalCrossRectNode_LRLLLRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LLRRRRRL ++ vigesimalCrossRects_LLRRRRRR
+  vigesimalCrossRectNode_LRLLLRRL ++ vigesimalCrossRectNode_LRLLLRRR
 
 def vigesimalCrossRectNode_LRLLLR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LRLLLRL ++ vigesimalCrossRectNode_LRLLLRR
@@ -1188,17 +2295,44 @@ def vigesimalCrossRectNode_LRLLLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_LRLLL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LRLLLL ++ vigesimalCrossRectNode_LRLLLR
 
+def vigesimalCrossRectNode_LRLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLLRLLLR ++ vigesimalCrossRects_LLRLLRLLRL
+
+def vigesimalCrossRectNode_LRLLRLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLLRLLRR ++ vigesimalCrossRects_LLRLLRLRLL
+
+def vigesimalCrossRectNode_LRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_LRLLRLLL ++ vigesimalCrossRectNode_LRLLRLLR
+
+def vigesimalCrossRectNode_LRLLRLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLLRLRLR ++ vigesimalCrossRects_LLRLLRLRRL
+
+def vigesimalCrossRectNode_LRLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLLRLRRR ++ vigesimalCrossRects_LLRLLRRLLL
+
 def vigesimalCrossRectNode_LRLLRLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLLLLLR ++ vigesimalCrossRects_LRLLLLRL
+  vigesimalCrossRectNode_LRLLRLRL ++ vigesimalCrossRectNode_LRLLRLRR
 
 def vigesimalCrossRectNode_LRLLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLLLLLL ++ vigesimalCrossRectNode_LRLLRLR
+  vigesimalCrossRectNode_LRLLRLL ++ vigesimalCrossRectNode_LRLLRLR
+
+def vigesimalCrossRectNode_LRLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLLRRLLR ++ vigesimalCrossRects_LLRLLRRLRL
+
+def vigesimalCrossRectNode_LRLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLLRRLRR ++ vigesimalCrossRects_LLRLLRRRLL
 
 def vigesimalCrossRectNode_LRLLRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLLLLRR ++ vigesimalCrossRects_LRLLLRLL
+  vigesimalCrossRectNode_LRLLRRLL ++ vigesimalCrossRectNode_LRLLRRLR
+
+def vigesimalCrossRectNode_LRLLRRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLLRRRLR ++ vigesimalCrossRects_LLRLLRRRRL
+
+def vigesimalCrossRectNode_LRLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLLRRRRR ++ vigesimalCrossRects_LLRLRLLLLL
 
 def vigesimalCrossRectNode_LRLLRRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLLLRLR ++ vigesimalCrossRects_LRLLLRRL
+  vigesimalCrossRectNode_LRLLRRRL ++ vigesimalCrossRectNode_LRLLRRRR
 
 def vigesimalCrossRectNode_LRLLRR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LRLLRRL ++ vigesimalCrossRectNode_LRLLRRR
@@ -1209,17 +2343,44 @@ def vigesimalCrossRectNode_LRLLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_LRLL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LRLLL ++ vigesimalCrossRectNode_LRLLR
 
+def vigesimalCrossRectNode_LRLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLRLLLLR ++ vigesimalCrossRects_LLRLRLLLRL
+
+def vigesimalCrossRectNode_LRLRLLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLRLLLRR ++ vigesimalCrossRects_LLRLRLLRLL
+
+def vigesimalCrossRectNode_LRLRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_LRLRLLLL ++ vigesimalCrossRectNode_LRLRLLLR
+
+def vigesimalCrossRectNode_LRLRLLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLRLLRLR ++ vigesimalCrossRects_LLRLRLLRRL
+
+def vigesimalCrossRectNode_LRLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLRLLRRR ++ vigesimalCrossRects_LLRLRLRLLL
+
 def vigesimalCrossRectNode_LRLRLLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLLRLLL ++ vigesimalCrossRects_LRLLRLLR
+  vigesimalCrossRectNode_LRLRLLRL ++ vigesimalCrossRectNode_LRLRLLRR
 
 def vigesimalCrossRectNode_LRLRLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLLLRRR ++ vigesimalCrossRectNode_LRLRLLR
+  vigesimalCrossRectNode_LRLRLLL ++ vigesimalCrossRectNode_LRLRLLR
+
+def vigesimalCrossRectNode_LRLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLRLRLLR ++ vigesimalCrossRects_LLRLRLRLRL
+
+def vigesimalCrossRectNode_LRLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLRLRLRR ++ vigesimalCrossRects_LLRLRLRRLL
 
 def vigesimalCrossRectNode_LRLRLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLLRLRL ++ vigesimalCrossRects_LRLLRLRR
+  vigesimalCrossRectNode_LRLRLRLL ++ vigesimalCrossRectNode_LRLRLRLR
+
+def vigesimalCrossRectNode_LRLRLRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLRLRRLR ++ vigesimalCrossRects_LLRLRLRRRL
+
+def vigesimalCrossRectNode_LRLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLRLRRRR ++ vigesimalCrossRects_LLRLRRLLLL
 
 def vigesimalCrossRectNode_LRLRLRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLLRRLL ++ vigesimalCrossRects_LRLLRRLR
+  vigesimalCrossRectNode_LRLRLRRL ++ vigesimalCrossRectNode_LRLRLRRR
 
 def vigesimalCrossRectNode_LRLRLR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LRLRLRL ++ vigesimalCrossRectNode_LRLRLRR
@@ -1227,17 +2388,44 @@ def vigesimalCrossRectNode_LRLRLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_LRLRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LRLRLL ++ vigesimalCrossRectNode_LRLRLR
 
+def vigesimalCrossRectNode_LRLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLRRLLLR ++ vigesimalCrossRects_LLRLRRLLRL
+
+def vigesimalCrossRectNode_LRLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLRRLLRR ++ vigesimalCrossRects_LLRLRRLRLL
+
+def vigesimalCrossRectNode_LRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_LRLRRLLL ++ vigesimalCrossRectNode_LRLRRLLR
+
+def vigesimalCrossRectNode_LRLRRLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLRRLRLR ++ vigesimalCrossRects_LLRLRRLRRL
+
+def vigesimalCrossRectNode_LRLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLRRLRRR ++ vigesimalCrossRects_LLRLRRRLLL
+
 def vigesimalCrossRectNode_LRLRRLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLLRRRR ++ vigesimalCrossRects_LRLRLLLL
+  vigesimalCrossRectNode_LRLRRLRL ++ vigesimalCrossRectNode_LRLRRLRR
 
 def vigesimalCrossRectNode_LRLRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLLRRRL ++ vigesimalCrossRectNode_LRLRRLR
+  vigesimalCrossRectNode_LRLRRLL ++ vigesimalCrossRectNode_LRLRRLR
+
+def vigesimalCrossRectNode_LRLRRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLRRRLLR ++ vigesimalCrossRects_LLRLRRRLRL
+
+def vigesimalCrossRectNode_LRLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLRRRLRR ++ vigesimalCrossRects_LLRLRRRRLL
 
 def vigesimalCrossRectNode_LRLRRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLRLLLR ++ vigesimalCrossRects_LRLRLLRL
+  vigesimalCrossRectNode_LRLRRRLL ++ vigesimalCrossRectNode_LRLRRRLR
+
+def vigesimalCrossRectNode_LRLRRRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLRRRRLR ++ vigesimalCrossRects_LLRLRRRRRL
+
+def vigesimalCrossRectNode_LRLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRLRRRRRR ++ vigesimalCrossRects_LLRRLLLLLL
 
 def vigesimalCrossRectNode_LRLRRRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLRLLRR ++ vigesimalCrossRects_LRLRLRLL
+  vigesimalCrossRectNode_LRLRRRRL ++ vigesimalCrossRectNode_LRLRRRRR
 
 def vigesimalCrossRectNode_LRLRRR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LRLRRRL ++ vigesimalCrossRectNode_LRLRRRR
@@ -1251,17 +2439,44 @@ def vigesimalCrossRectNode_LRLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_LRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LRLL ++ vigesimalCrossRectNode_LRLR
 
+def vigesimalCrossRectNode_LRRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRLLLLLR ++ vigesimalCrossRects_LLRRLLLLRL
+
+def vigesimalCrossRectNode_LRRLLLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRLLLLRR ++ vigesimalCrossRects_LLRRLLLRLL
+
+def vigesimalCrossRectNode_LRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_LRRLLLLL ++ vigesimalCrossRectNode_LRRLLLLR
+
+def vigesimalCrossRectNode_LRRLLLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRLLLRLR ++ vigesimalCrossRects_LLRRLLLRRL
+
+def vigesimalCrossRectNode_LRRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRLLLRRR ++ vigesimalCrossRects_LLRRLLRLLL
+
 def vigesimalCrossRectNode_LRRLLLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLRLRRL ++ vigesimalCrossRects_LRLRLRRR
+  vigesimalCrossRectNode_LRRLLLRL ++ vigesimalCrossRectNode_LRRLLLRR
 
 def vigesimalCrossRectNode_LRRLLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLRLRLR ++ vigesimalCrossRectNode_LRRLLLR
+  vigesimalCrossRectNode_LRRLLLL ++ vigesimalCrossRectNode_LRRLLLR
+
+def vigesimalCrossRectNode_LRRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRLLRLLR ++ vigesimalCrossRects_LLRRLLRLRL
+
+def vigesimalCrossRectNode_LRRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRLLRLRR ++ vigesimalCrossRects_LLRRLLRRLL
 
 def vigesimalCrossRectNode_LRRLLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLRRLLL ++ vigesimalCrossRects_LRLRRLLR
+  vigesimalCrossRectNode_LRRLLRLL ++ vigesimalCrossRectNode_LRRLLRLR
+
+def vigesimalCrossRectNode_LRRLLRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRLLRRLR ++ vigesimalCrossRects_LLRRLLRRRL
+
+def vigesimalCrossRectNode_LRRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRLLRRRR ++ vigesimalCrossRects_LLRRLRLLLL
 
 def vigesimalCrossRectNode_LRRLLRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLRRLRL ++ vigesimalCrossRects_LRLRRLRR
+  vigesimalCrossRectNode_LRRLLRRL ++ vigesimalCrossRectNode_LRRLLRRR
 
 def vigesimalCrossRectNode_LRRLLR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LRRLLRL ++ vigesimalCrossRectNode_LRRLLRR
@@ -1269,17 +2484,44 @@ def vigesimalCrossRectNode_LRRLLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_LRRLL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LRRLLL ++ vigesimalCrossRectNode_LRRLLR
 
+def vigesimalCrossRectNode_LRRLRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRLRLLLR ++ vigesimalCrossRects_LLRRLRLLRL
+
+def vigesimalCrossRectNode_LRRLRLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRLRLLRR ++ vigesimalCrossRects_LLRRLRLRLL
+
+def vigesimalCrossRectNode_LRRLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_LRRLRLLL ++ vigesimalCrossRectNode_LRRLRLLR
+
+def vigesimalCrossRectNode_LRRLRLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRLRLRLR ++ vigesimalCrossRects_LLRRLRLRRL
+
+def vigesimalCrossRectNode_LRRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRLRLRRR ++ vigesimalCrossRects_LLRRLRRLLL
+
 def vigesimalCrossRectNode_LRRLRLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLRRRLR ++ vigesimalCrossRects_LRLRRRRL
+  vigesimalCrossRectNode_LRRLRLRL ++ vigesimalCrossRectNode_LRRLRLRR
 
 def vigesimalCrossRectNode_LRRLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLRRRLL ++ vigesimalCrossRectNode_LRRLRLR
+  vigesimalCrossRectNode_LRRLRLL ++ vigesimalCrossRectNode_LRRLRLR
+
+def vigesimalCrossRectNode_LRRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRLRRLLR ++ vigesimalCrossRects_LLRRLRRLRL
+
+def vigesimalCrossRectNode_LRRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRLRRLRR ++ vigesimalCrossRects_LLRRLRRRLL
 
 def vigesimalCrossRectNode_LRRLRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRLRRRRR ++ vigesimalCrossRects_LRRLLLLL
+  vigesimalCrossRectNode_LRRLRRLL ++ vigesimalCrossRectNode_LRRLRRLR
+
+def vigesimalCrossRectNode_LRRLRRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRLRRRLR ++ vigesimalCrossRects_LLRRLRRRRL
+
+def vigesimalCrossRectNode_LRRLRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRLRRRRR ++ vigesimalCrossRects_LLRRRLLLLL
 
 def vigesimalCrossRectNode_LRRLRRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRRLLLLR ++ vigesimalCrossRects_LRRLLLRL
+  vigesimalCrossRectNode_LRRLRRRL ++ vigesimalCrossRectNode_LRRLRRRR
 
 def vigesimalCrossRectNode_LRRLRR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LRRLRRL ++ vigesimalCrossRectNode_LRRLRRR
@@ -1290,17 +2532,44 @@ def vigesimalCrossRectNode_LRRLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_LRRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LRRLL ++ vigesimalCrossRectNode_LRRLR
 
+def vigesimalCrossRectNode_LRRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRRLLLLR ++ vigesimalCrossRects_LLRRRLLLRL
+
+def vigesimalCrossRectNode_LRRRLLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRRLLLRR ++ vigesimalCrossRects_LLRRRLLRLL
+
+def vigesimalCrossRectNode_LRRRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_LRRRLLLL ++ vigesimalCrossRectNode_LRRRLLLR
+
+def vigesimalCrossRectNode_LRRRLLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRRLLRLR ++ vigesimalCrossRects_LLRRRLLRRL
+
+def vigesimalCrossRectNode_LRRRLLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRRLLRRR ++ vigesimalCrossRects_LLRRRLRLLL
+
 def vigesimalCrossRectNode_LRRRLLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRRLLRLL ++ vigesimalCrossRects_LRRLLRLR
+  vigesimalCrossRectNode_LRRRLLRL ++ vigesimalCrossRectNode_LRRRLLRR
 
 def vigesimalCrossRectNode_LRRRLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRRLLLRR ++ vigesimalCrossRectNode_LRRRLLR
+  vigesimalCrossRectNode_LRRRLLL ++ vigesimalCrossRectNode_LRRRLLR
+
+def vigesimalCrossRectNode_LRRRLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRRLRLLR ++ vigesimalCrossRects_LLRRRLRLRL
+
+def vigesimalCrossRectNode_LRRRLRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRRLRLRR ++ vigesimalCrossRects_LLRRRLRRLL
 
 def vigesimalCrossRectNode_LRRRLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRRLLRRL ++ vigesimalCrossRects_LRRLLRRR
+  vigesimalCrossRectNode_LRRRLRLL ++ vigesimalCrossRectNode_LRRRLRLR
+
+def vigesimalCrossRectNode_LRRRLRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRRLRRLR ++ vigesimalCrossRects_LLRRRLRRRL
+
+def vigesimalCrossRectNode_LRRRLRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRRLRRRR ++ vigesimalCrossRects_LLRRRRLLLL
 
 def vigesimalCrossRectNode_LRRRLRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRRLRLLL ++ vigesimalCrossRects_LRRLRLLR
+  vigesimalCrossRectNode_LRRRLRRL ++ vigesimalCrossRectNode_LRRRLRRR
 
 def vigesimalCrossRectNode_LRRRLR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LRRRLRL ++ vigesimalCrossRectNode_LRRRLRR
@@ -1308,20 +2577,47 @@ def vigesimalCrossRectNode_LRRRLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_LRRRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LRRRLL ++ vigesimalCrossRectNode_LRRRLR
 
+def vigesimalCrossRectNode_LRRRRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRRRLLLR ++ vigesimalCrossRects_LLRRRRLLRL
+
+def vigesimalCrossRectNode_LRRRRLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRRRLLRR ++ vigesimalCrossRects_LLRRRRLRLL
+
 def vigesimalCrossRectNode_LRRRRLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRRLRLRL ++ vigesimalCrossRects_LRRLRLRR
+  vigesimalCrossRectNode_LRRRRLLL ++ vigesimalCrossRectNode_LRRRRLLR
+
+def vigesimalCrossRectNode_LRRRRLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRRRLRLR ++ vigesimalCrossRects_LLRRRRLRRL
+
+def vigesimalCrossRectNode_LRRRRLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRRRLRRR ++ vigesimalCrossRects_LLRRRRRLLL
 
 def vigesimalCrossRectNode_LRRRRLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRRLRRLL ++ vigesimalCrossRects_LRRLRRLR
+  vigesimalCrossRectNode_LRRRRLRL ++ vigesimalCrossRectNode_LRRRRLRR
 
 def vigesimalCrossRectNode_LRRRRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LRRRRLL ++ vigesimalCrossRectNode_LRRRRLR
 
+def vigesimalCrossRectNode_LRRRRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRRRRLLR ++ vigesimalCrossRects_LLRRRRRLRL
+
+def vigesimalCrossRectNode_LRRRRRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRRRRLRR ++ vigesimalCrossRects_LLRRRRRRLL
+
 def vigesimalCrossRectNode_LRRRRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRRLRRRL ++ vigesimalCrossRects_LRRLRRRR
+  vigesimalCrossRectNode_LRRRRRLL ++ vigesimalCrossRectNode_LRRRRRLR
+
+def vigesimalCrossRectNode_LRRRRRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRRRRRLR ++ vigesimalCrossRects_LLRRRRRRRL
+
+def vigesimalCrossRectNode_LRRRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLLLLLLL ++ vigesimalCrossRects_LRLLLLLLLR
+
+def vigesimalCrossRectNode_LRRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LLRRRRRRRR ++ vigesimalCrossRectNode_LRRRRRRRR
 
 def vigesimalCrossRectNode_LRRRRRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRRRLLLL ++ vigesimalCrossRects_LRRRLLLR
+  vigesimalCrossRectNode_LRRRRRRL ++ vigesimalCrossRectNode_LRRRRRRR
 
 def vigesimalCrossRectNode_LRRRRR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LRRRRRL ++ vigesimalCrossRectNode_LRRRRRR
@@ -1341,17 +2637,44 @@ def vigesimalCrossRectNode_LR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_L : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_LL ++ vigesimalCrossRectNode_LR
 
+def vigesimalCrossRectNode_RLLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLLLLLRL ++ vigesimalCrossRects_LRLLLLLLRR
+
+def vigesimalCrossRectNode_RLLLLLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLLLLRLL ++ vigesimalCrossRects_LRLLLLLRLR
+
+def vigesimalCrossRectNode_RLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_RLLLLLLL ++ vigesimalCrossRectNode_RLLLLLLR
+
+def vigesimalCrossRectNode_RLLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLLLLRRL ++ vigesimalCrossRects_LRLLLLLRRR
+
+def vigesimalCrossRectNode_RLLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLLLRLLL ++ vigesimalCrossRects_LRLLLLRLLR
+
 def vigesimalCrossRectNode_RLLLLLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRRRLLRR ++ vigesimalCrossRects_LRRRLRLL
+  vigesimalCrossRectNode_RLLLLLRL ++ vigesimalCrossRectNode_RLLLLLRR
 
 def vigesimalCrossRectNode_RLLLLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRRRLLRL ++ vigesimalCrossRectNode_RLLLLLR
+  vigesimalCrossRectNode_RLLLLLL ++ vigesimalCrossRectNode_RLLLLLR
+
+def vigesimalCrossRectNode_RLLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLLLRLRL ++ vigesimalCrossRects_LRLLLLRLRR
+
+def vigesimalCrossRectNode_RLLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLLLRRLL ++ vigesimalCrossRects_LRLLLLRRLR
 
 def vigesimalCrossRectNode_RLLLLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRRRLRLR ++ vigesimalCrossRects_LRRRLRRL
+  vigesimalCrossRectNode_RLLLLRLL ++ vigesimalCrossRectNode_RLLLLRLR
+
+def vigesimalCrossRectNode_RLLLLRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLLLRRRL ++ vigesimalCrossRects_LRLLLLRRRR
+
+def vigesimalCrossRectNode_RLLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLLRLLLL ++ vigesimalCrossRects_LRLLLRLLLR
 
 def vigesimalCrossRectNode_RLLLLRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRRRLRRR ++ vigesimalCrossRects_LRRRRLLL
+  vigesimalCrossRectNode_RLLLLRRL ++ vigesimalCrossRectNode_RLLLLRRR
 
 def vigesimalCrossRectNode_RLLLLR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RLLLLRL ++ vigesimalCrossRectNode_RLLLLRR
@@ -1359,17 +2682,44 @@ def vigesimalCrossRectNode_RLLLLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_RLLLL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RLLLLL ++ vigesimalCrossRectNode_RLLLLR
 
+def vigesimalCrossRectNode_RLLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLLRLLRL ++ vigesimalCrossRects_LRLLLRLLRR
+
+def vigesimalCrossRectNode_RLLLRLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLLRLRLL ++ vigesimalCrossRects_LRLLLRLRLR
+
+def vigesimalCrossRectNode_RLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_RLLLRLLL ++ vigesimalCrossRectNode_RLLLRLLR
+
+def vigesimalCrossRectNode_RLLLRLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLLRLRRL ++ vigesimalCrossRects_LRLLLRLRRR
+
+def vigesimalCrossRectNode_RLLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLLRRLLL ++ vigesimalCrossRects_LRLLLRRLLR
+
 def vigesimalCrossRectNode_RLLLRLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRRRRLRL ++ vigesimalCrossRects_LRRRRLRR
+  vigesimalCrossRectNode_RLLLRLRL ++ vigesimalCrossRectNode_RLLLRLRR
 
 def vigesimalCrossRectNode_RLLLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRRRRLLR ++ vigesimalCrossRectNode_RLLLRLR
+  vigesimalCrossRectNode_RLLLRLL ++ vigesimalCrossRectNode_RLLLRLR
+
+def vigesimalCrossRectNode_RLLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLLRRLRL ++ vigesimalCrossRects_LRLLLRRLRR
+
+def vigesimalCrossRectNode_RLLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLLRRRLL ++ vigesimalCrossRects_LRLLLRRRLR
 
 def vigesimalCrossRectNode_RLLLRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRRRRRLL ++ vigesimalCrossRects_LRRRRRLR
+  vigesimalCrossRectNode_RLLLRRLL ++ vigesimalCrossRectNode_RLLLRRLR
+
+def vigesimalCrossRectNode_RLLLRRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLLRRRRL ++ vigesimalCrossRects_LRLLLRRRRR
+
+def vigesimalCrossRectNode_RLLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLRLLLLL ++ vigesimalCrossRects_LRLLRLLLLR
 
 def vigesimalCrossRectNode_RLLLRRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_LRRRRRRL ++ vigesimalCrossRects_LRRRRRRR
+  vigesimalCrossRectNode_RLLLRRRL ++ vigesimalCrossRectNode_RLLLRRRR
 
 def vigesimalCrossRectNode_RLLLRR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RLLLRRL ++ vigesimalCrossRectNode_RLLLRRR
@@ -1380,17 +2730,44 @@ def vigesimalCrossRectNode_RLLLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_RLLL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RLLLL ++ vigesimalCrossRectNode_RLLLR
 
+def vigesimalCrossRectNode_RLLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLRLLLRL ++ vigesimalCrossRects_LRLLRLLLRR
+
+def vigesimalCrossRectNode_RLLRLLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLRLLRLL ++ vigesimalCrossRects_LRLLRLLRLR
+
+def vigesimalCrossRectNode_RLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_RLLRLLLL ++ vigesimalCrossRectNode_RLLRLLLR
+
+def vigesimalCrossRectNode_RLLRLLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLRLLRRL ++ vigesimalCrossRects_LRLLRLLRRR
+
+def vigesimalCrossRectNode_RLLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLRLRLLL ++ vigesimalCrossRects_LRLLRLRLLR
+
 def vigesimalCrossRectNode_RLLRLLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLLLLLR ++ vigesimalCrossRects_RLLLLLRL
+  vigesimalCrossRectNode_RLLRLLRL ++ vigesimalCrossRectNode_RLLRLLRR
 
 def vigesimalCrossRectNode_RLLRLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLLLLLL ++ vigesimalCrossRectNode_RLLRLLR
+  vigesimalCrossRectNode_RLLRLLL ++ vigesimalCrossRectNode_RLLRLLR
+
+def vigesimalCrossRectNode_RLLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLRLRLRL ++ vigesimalCrossRects_LRLLRLRLRR
+
+def vigesimalCrossRectNode_RLLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLRLRRLL ++ vigesimalCrossRects_LRLLRLRRLR
 
 def vigesimalCrossRectNode_RLLRLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLLLLRR ++ vigesimalCrossRects_RLLLLRLL
+  vigesimalCrossRectNode_RLLRLRLL ++ vigesimalCrossRectNode_RLLRLRLR
+
+def vigesimalCrossRectNode_RLLRLRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLRLRRRL ++ vigesimalCrossRects_LRLLRLRRRR
+
+def vigesimalCrossRectNode_RLLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLRRLLLL ++ vigesimalCrossRects_LRLLRRLLLR
 
 def vigesimalCrossRectNode_RLLRLRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLLLRLR ++ vigesimalCrossRects_RLLLLRRL
+  vigesimalCrossRectNode_RLLRLRRL ++ vigesimalCrossRectNode_RLLRLRRR
 
 def vigesimalCrossRectNode_RLLRLR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RLLRLRL ++ vigesimalCrossRectNode_RLLRLRR
@@ -1398,17 +2775,44 @@ def vigesimalCrossRectNode_RLLRLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_RLLRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RLLRLL ++ vigesimalCrossRectNode_RLLRLR
 
+def vigesimalCrossRectNode_RLLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLRRLLRL ++ vigesimalCrossRects_LRLLRRLLRR
+
+def vigesimalCrossRectNode_RLLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLRRLRLL ++ vigesimalCrossRects_LRLLRRLRLR
+
+def vigesimalCrossRectNode_RLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_RLLRRLLL ++ vigesimalCrossRectNode_RLLRRLLR
+
+def vigesimalCrossRectNode_RLLRRLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLRRLRRL ++ vigesimalCrossRects_LRLLRRLRRR
+
+def vigesimalCrossRectNode_RLLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLRRRLLL ++ vigesimalCrossRects_LRLLRRRLLR
+
 def vigesimalCrossRectNode_RLLRRLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLLRLLL ++ vigesimalCrossRects_RLLLRLLR
+  vigesimalCrossRectNode_RLLRRLRL ++ vigesimalCrossRectNode_RLLRRLRR
 
 def vigesimalCrossRectNode_RLLRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLLLRRR ++ vigesimalCrossRectNode_RLLRRLR
+  vigesimalCrossRectNode_RLLRRLL ++ vigesimalCrossRectNode_RLLRRLR
+
+def vigesimalCrossRectNode_RLLRRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLRRRLRL ++ vigesimalCrossRects_LRLLRRRLRR
+
+def vigesimalCrossRectNode_RLLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLRRRRLL ++ vigesimalCrossRects_LRLLRRRRLR
 
 def vigesimalCrossRectNode_RLLRRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLLRLRL ++ vigesimalCrossRects_RLLLRLRR
+  vigesimalCrossRectNode_RLLRRRLL ++ vigesimalCrossRectNode_RLLRRRLR
+
+def vigesimalCrossRectNode_RLLRRRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLLRRRRRL ++ vigesimalCrossRects_LRLLRRRRRR
+
+def vigesimalCrossRectNode_RLLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRLLLLLL ++ vigesimalCrossRects_LRLRLLLLLR
 
 def vigesimalCrossRectNode_RLLRRRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLLRRLL ++ vigesimalCrossRects_RLLLRRLR
+  vigesimalCrossRectNode_RLLRRRRL ++ vigesimalCrossRectNode_RLLRRRRR
 
 def vigesimalCrossRectNode_RLLRRR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RLLRRRL ++ vigesimalCrossRectNode_RLLRRRR
@@ -1422,17 +2826,44 @@ def vigesimalCrossRectNode_RLLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_RLL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RLLL ++ vigesimalCrossRectNode_RLLR
 
+def vigesimalCrossRectNode_RLRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRLLLLRL ++ vigesimalCrossRects_LRLRLLLLRR
+
+def vigesimalCrossRectNode_RLRLLLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRLLLRLL ++ vigesimalCrossRects_LRLRLLLRLR
+
+def vigesimalCrossRectNode_RLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_RLRLLLLL ++ vigesimalCrossRectNode_RLRLLLLR
+
+def vigesimalCrossRectNode_RLRLLLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRLLLRRL ++ vigesimalCrossRects_LRLRLLLRRR
+
+def vigesimalCrossRectNode_RLRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRLLRLLL ++ vigesimalCrossRects_LRLRLLRLLR
+
 def vigesimalCrossRectNode_RLRLLLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLLRRRR ++ vigesimalCrossRects_RLLRLLLL
+  vigesimalCrossRectNode_RLRLLLRL ++ vigesimalCrossRectNode_RLRLLLRR
 
 def vigesimalCrossRectNode_RLRLLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLLRRRL ++ vigesimalCrossRectNode_RLRLLLR
+  vigesimalCrossRectNode_RLRLLLL ++ vigesimalCrossRectNode_RLRLLLR
+
+def vigesimalCrossRectNode_RLRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRLLRLRL ++ vigesimalCrossRects_LRLRLLRLRR
+
+def vigesimalCrossRectNode_RLRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRLLRRLL ++ vigesimalCrossRects_LRLRLLRRLR
 
 def vigesimalCrossRectNode_RLRLLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLRLLLR ++ vigesimalCrossRects_RLLRLLRL
+  vigesimalCrossRectNode_RLRLLRLL ++ vigesimalCrossRectNode_RLRLLRLR
+
+def vigesimalCrossRectNode_RLRLLRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRLLRRRL ++ vigesimalCrossRects_LRLRLLRRRR
+
+def vigesimalCrossRectNode_RLRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRLRLLLL ++ vigesimalCrossRects_LRLRLRLLLR
 
 def vigesimalCrossRectNode_RLRLLRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLRLLRR ++ vigesimalCrossRects_RLLRLRLL
+  vigesimalCrossRectNode_RLRLLRRL ++ vigesimalCrossRectNode_RLRLLRRR
 
 def vigesimalCrossRectNode_RLRLLR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RLRLLRL ++ vigesimalCrossRectNode_RLRLLRR
@@ -1440,17 +2871,44 @@ def vigesimalCrossRectNode_RLRLLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_RLRLL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RLRLLL ++ vigesimalCrossRectNode_RLRLLR
 
+def vigesimalCrossRectNode_RLRLRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRLRLLRL ++ vigesimalCrossRects_LRLRLRLLRR
+
+def vigesimalCrossRectNode_RLRLRLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRLRLRLL ++ vigesimalCrossRects_LRLRLRLRLR
+
+def vigesimalCrossRectNode_RLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_RLRLRLLL ++ vigesimalCrossRectNode_RLRLRLLR
+
+def vigesimalCrossRectNode_RLRLRLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRLRLRRL ++ vigesimalCrossRects_LRLRLRLRRR
+
+def vigesimalCrossRectNode_RLRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRLRRLLL ++ vigesimalCrossRects_LRLRLRRLLR
+
 def vigesimalCrossRectNode_RLRLRLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLRLRRL ++ vigesimalCrossRects_RLLRLRRR
+  vigesimalCrossRectNode_RLRLRLRL ++ vigesimalCrossRectNode_RLRLRLRR
 
 def vigesimalCrossRectNode_RLRLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLRLRLR ++ vigesimalCrossRectNode_RLRLRLR
+  vigesimalCrossRectNode_RLRLRLL ++ vigesimalCrossRectNode_RLRLRLR
+
+def vigesimalCrossRectNode_RLRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRLRRLRL ++ vigesimalCrossRects_LRLRLRRLRR
+
+def vigesimalCrossRectNode_RLRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRLRRRLL ++ vigesimalCrossRects_LRLRLRRRLR
 
 def vigesimalCrossRectNode_RLRLRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLRRLLL ++ vigesimalCrossRects_RLLRRLLR
+  vigesimalCrossRectNode_RLRLRRLL ++ vigesimalCrossRectNode_RLRLRRLR
+
+def vigesimalCrossRectNode_RLRLRRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRLRRRRL ++ vigesimalCrossRects_LRLRLRRRRR
+
+def vigesimalCrossRectNode_RLRLRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRRLLLLL ++ vigesimalCrossRects_LRLRRLLLLR
 
 def vigesimalCrossRectNode_RLRLRRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLRRLRL ++ vigesimalCrossRects_RLLRRLRR
+  vigesimalCrossRectNode_RLRLRRRL ++ vigesimalCrossRectNode_RLRLRRRR
 
 def vigesimalCrossRectNode_RLRLRR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RLRLRRL ++ vigesimalCrossRectNode_RLRLRRR
@@ -1461,17 +2919,44 @@ def vigesimalCrossRectNode_RLRLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_RLRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RLRLL ++ vigesimalCrossRectNode_RLRLR
 
+def vigesimalCrossRectNode_RLRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRRLLLRL ++ vigesimalCrossRects_LRLRRLLLRR
+
+def vigesimalCrossRectNode_RLRRLLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRRLLRLL ++ vigesimalCrossRects_LRLRRLLRLR
+
+def vigesimalCrossRectNode_RLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_RLRRLLLL ++ vigesimalCrossRectNode_RLRRLLLR
+
+def vigesimalCrossRectNode_RLRRLLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRRLLRRL ++ vigesimalCrossRects_LRLRRLLRRR
+
+def vigesimalCrossRectNode_RLRRLLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRRLRLLL ++ vigesimalCrossRects_LRLRRLRLLR
+
 def vigesimalCrossRectNode_RLRRLLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLRRRLR ++ vigesimalCrossRects_RLLRRRRL
+  vigesimalCrossRectNode_RLRRLLRL ++ vigesimalCrossRectNode_RLRRLLRR
 
 def vigesimalCrossRectNode_RLRRLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLRRRLL ++ vigesimalCrossRectNode_RLRRLLR
+  vigesimalCrossRectNode_RLRRLLL ++ vigesimalCrossRectNode_RLRRLLR
+
+def vigesimalCrossRectNode_RLRRLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRRLRLRL ++ vigesimalCrossRects_LRLRRLRLRR
+
+def vigesimalCrossRectNode_RLRRLRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRRLRRLL ++ vigesimalCrossRects_LRLRRLRRLR
 
 def vigesimalCrossRectNode_RLRRLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLLRRRRR ++ vigesimalCrossRects_RLRLLLLL
+  vigesimalCrossRectNode_RLRRLRLL ++ vigesimalCrossRectNode_RLRRLRLR
+
+def vigesimalCrossRectNode_RLRRLRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRRLRRRL ++ vigesimalCrossRects_LRLRRLRRRR
+
+def vigesimalCrossRectNode_RLRRLRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRRRLLLL ++ vigesimalCrossRects_LRLRRRLLLR
 
 def vigesimalCrossRectNode_RLRRLRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLRLLLLR ++ vigesimalCrossRects_RLRLLLRL
+  vigesimalCrossRectNode_RLRRLRRL ++ vigesimalCrossRectNode_RLRRLRRR
 
 def vigesimalCrossRectNode_RLRRLR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RLRRLRL ++ vigesimalCrossRectNode_RLRRLRR
@@ -1479,20 +2964,47 @@ def vigesimalCrossRectNode_RLRRLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_RLRRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RLRRLL ++ vigesimalCrossRectNode_RLRRLR
 
+def vigesimalCrossRectNode_RLRRRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRRRLLRL ++ vigesimalCrossRects_LRLRRRLLRR
+
+def vigesimalCrossRectNode_RLRRRLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRRRLRLL ++ vigesimalCrossRects_LRLRRRLRLR
+
 def vigesimalCrossRectNode_RLRRRLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLRLLLRR ++ vigesimalCrossRects_RLRLLRLL
+  vigesimalCrossRectNode_RLRRRLLL ++ vigesimalCrossRectNode_RLRRRLLR
+
+def vigesimalCrossRectNode_RLRRRLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRRRLRRL ++ vigesimalCrossRects_LRLRRRLRRR
+
+def vigesimalCrossRectNode_RLRRRLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRRRRLLL ++ vigesimalCrossRects_LRLRRRRLLR
 
 def vigesimalCrossRectNode_RLRRRLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLRLLRLR ++ vigesimalCrossRects_RLRLLRRL
+  vigesimalCrossRectNode_RLRRRLRL ++ vigesimalCrossRectNode_RLRRRLRR
 
 def vigesimalCrossRectNode_RLRRRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RLRRRLL ++ vigesimalCrossRectNode_RLRRRLR
 
+def vigesimalCrossRectNode_RLRRRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRRRRLRL ++ vigesimalCrossRects_LRLRRRRLRR
+
+def vigesimalCrossRectNode_RLRRRRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRRRRRLL ++ vigesimalCrossRects_LRLRRRRRLR
+
 def vigesimalCrossRectNode_RLRRRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLRLLRRR ++ vigesimalCrossRects_RLRLRLLL
+  vigesimalCrossRectNode_RLRRRRLL ++ vigesimalCrossRectNode_RLRRRRLR
+
+def vigesimalCrossRectNode_RLRRRRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRLRRRRRRL ++ vigesimalCrossRects_LRLRRRRRRR
+
+def vigesimalCrossRectNode_RLRRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLLLLLLR ++ vigesimalCrossRects_LRRLLLLLRL
+
+def vigesimalCrossRectNode_RLRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLLLLLLL ++ vigesimalCrossRectNode_RLRRRRRRR
 
 def vigesimalCrossRectNode_RLRRRRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLRLRLLR ++ vigesimalCrossRects_RLRLRLRL
+  vigesimalCrossRectNode_RLRRRRRL ++ vigesimalCrossRectNode_RLRRRRRR
 
 def vigesimalCrossRectNode_RLRRRR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RLRRRRL ++ vigesimalCrossRectNode_RLRRRRR
@@ -1509,17 +3021,44 @@ def vigesimalCrossRectNode_RLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_RL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RLL ++ vigesimalCrossRectNode_RLR
 
+def vigesimalCrossRectNode_RRLLLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLLLLLRR ++ vigesimalCrossRects_LRRLLLLRLL
+
+def vigesimalCrossRectNode_RRLLLLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLLLLRLR ++ vigesimalCrossRects_LRRLLLLRRL
+
+def vigesimalCrossRectNode_RRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_RRLLLLLL ++ vigesimalCrossRectNode_RRLLLLLR
+
+def vigesimalCrossRectNode_RRLLLLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLLLLRRR ++ vigesimalCrossRects_LRRLLLRLLL
+
+def vigesimalCrossRectNode_RRLLLLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLLLRLLR ++ vigesimalCrossRects_LRRLLLRLRL
+
 def vigesimalCrossRectNode_RRLLLLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLRLRRLL ++ vigesimalCrossRects_RLRLRRLR
+  vigesimalCrossRectNode_RRLLLLRL ++ vigesimalCrossRectNode_RRLLLLRR
 
 def vigesimalCrossRectNode_RRLLLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLRLRLRR ++ vigesimalCrossRectNode_RRLLLLR
+  vigesimalCrossRectNode_RRLLLLL ++ vigesimalCrossRectNode_RRLLLLR
+
+def vigesimalCrossRectNode_RRLLLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLLLRLRR ++ vigesimalCrossRects_LRRLLLRRLL
+
+def vigesimalCrossRectNode_RRLLLRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLLLRRLR ++ vigesimalCrossRects_LRRLLLRRRL
 
 def vigesimalCrossRectNode_RRLLLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLRLRRRL ++ vigesimalCrossRects_RLRLRRRR
+  vigesimalCrossRectNode_RRLLLRLL ++ vigesimalCrossRectNode_RRLLLRLR
+
+def vigesimalCrossRectNode_RRLLLRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLLLRRRR ++ vigesimalCrossRects_LRRLLRLLLL
+
+def vigesimalCrossRectNode_RRLLLRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLLRLLLR ++ vigesimalCrossRects_LRRLLRLLRL
 
 def vigesimalCrossRectNode_RRLLLRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLRRLLLL ++ vigesimalCrossRects_RLRRLLLR
+  vigesimalCrossRectNode_RRLLLRRL ++ vigesimalCrossRectNode_RRLLLRRR
 
 def vigesimalCrossRectNode_RRLLLR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RRLLLRL ++ vigesimalCrossRectNode_RRLLLRR
@@ -1527,17 +3066,44 @@ def vigesimalCrossRectNode_RRLLLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_RRLLL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RRLLLL ++ vigesimalCrossRectNode_RRLLLR
 
+def vigesimalCrossRectNode_RRLLRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLLRLLRR ++ vigesimalCrossRects_LRRLLRLRLL
+
+def vigesimalCrossRectNode_RRLLRLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLLRLRLR ++ vigesimalCrossRects_LRRLLRLRRL
+
+def vigesimalCrossRectNode_RRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_RRLLRLLL ++ vigesimalCrossRectNode_RRLLRLLR
+
+def vigesimalCrossRectNode_RRLLRLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLLRLRRR ++ vigesimalCrossRects_LRRLLRRLLL
+
+def vigesimalCrossRectNode_RRLLRLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLLRRLLR ++ vigesimalCrossRects_LRRLLRRLRL
+
 def vigesimalCrossRectNode_RRLLRLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLRRLLRR ++ vigesimalCrossRects_RLRRLRLL
+  vigesimalCrossRectNode_RRLLRLRL ++ vigesimalCrossRectNode_RRLLRLRR
 
 def vigesimalCrossRectNode_RRLLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLRRLLRL ++ vigesimalCrossRectNode_RRLLRLR
+  vigesimalCrossRectNode_RRLLRLL ++ vigesimalCrossRectNode_RRLLRLR
+
+def vigesimalCrossRectNode_RRLLRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLLRRLRR ++ vigesimalCrossRects_LRRLLRRRLL
+
+def vigesimalCrossRectNode_RRLLRRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLLRRRLR ++ vigesimalCrossRects_LRRLLRRRRL
 
 def vigesimalCrossRectNode_RRLLRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLRRLRLR ++ vigesimalCrossRects_RLRRLRRL
+  vigesimalCrossRectNode_RRLLRRLL ++ vigesimalCrossRectNode_RRLLRRLR
+
+def vigesimalCrossRectNode_RRLLRRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLLRRRRR ++ vigesimalCrossRects_LRRLRLLLLL
+
+def vigesimalCrossRectNode_RRLLRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLRLLLLR ++ vigesimalCrossRects_LRRLRLLLRL
 
 def vigesimalCrossRectNode_RRLLRRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLRRLRRR ++ vigesimalCrossRects_RLRRRLLL
+  vigesimalCrossRectNode_RRLLRRRL ++ vigesimalCrossRectNode_RRLLRRRR
 
 def vigesimalCrossRectNode_RRLLRR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RRLLRRL ++ vigesimalCrossRectNode_RRLLRRR
@@ -1548,17 +3114,44 @@ def vigesimalCrossRectNode_RRLLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_RRLL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RRLLL ++ vigesimalCrossRectNode_RRLLR
 
+def vigesimalCrossRectNode_RRLRLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLRLLLRR ++ vigesimalCrossRects_LRRLRLLRLL
+
+def vigesimalCrossRectNode_RRLRLLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLRLLRLR ++ vigesimalCrossRects_LRRLRLLRRL
+
+def vigesimalCrossRectNode_RRLRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_RRLRLLLL ++ vigesimalCrossRectNode_RRLRLLLR
+
+def vigesimalCrossRectNode_RRLRLLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLRLLRRR ++ vigesimalCrossRects_LRRLRLRLLL
+
+def vigesimalCrossRectNode_RRLRLLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLRLRLLR ++ vigesimalCrossRects_LRRLRLRLRL
+
 def vigesimalCrossRectNode_RRLRLLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLRRRLRL ++ vigesimalCrossRects_RLRRRLRR
+  vigesimalCrossRectNode_RRLRLLRL ++ vigesimalCrossRectNode_RRLRLLRR
 
 def vigesimalCrossRectNode_RRLRLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLRRRLLR ++ vigesimalCrossRectNode_RRLRLLR
+  vigesimalCrossRectNode_RRLRLLL ++ vigesimalCrossRectNode_RRLRLLR
+
+def vigesimalCrossRectNode_RRLRLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLRLRLRR ++ vigesimalCrossRects_LRRLRLRRLL
+
+def vigesimalCrossRectNode_RRLRLRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLRLRRLR ++ vigesimalCrossRects_LRRLRLRRRL
 
 def vigesimalCrossRectNode_RRLRLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLRRRRLL ++ vigesimalCrossRects_RLRRRRLR
+  vigesimalCrossRectNode_RRLRLRLL ++ vigesimalCrossRectNode_RRLRLRLR
+
+def vigesimalCrossRectNode_RRLRLRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLRLRRRR ++ vigesimalCrossRects_LRRLRRLLLL
+
+def vigesimalCrossRectNode_RRLRLRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLRRLLLR ++ vigesimalCrossRects_LRRLRRLLRL
 
 def vigesimalCrossRectNode_RRLRLRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RLRRRRRL ++ vigesimalCrossRects_RLRRRRRR
+  vigesimalCrossRectNode_RRLRLRRL ++ vigesimalCrossRectNode_RRLRLRRR
 
 def vigesimalCrossRectNode_RRLRLR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RRLRLRL ++ vigesimalCrossRectNode_RRLRLRR
@@ -1566,17 +3159,44 @@ def vigesimalCrossRectNode_RRLRLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_RRLRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RRLRLL ++ vigesimalCrossRectNode_RRLRLR
 
+def vigesimalCrossRectNode_RRLRRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLRRLLRR ++ vigesimalCrossRects_LRRLRRLRLL
+
+def vigesimalCrossRectNode_RRLRRLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLRRLRLR ++ vigesimalCrossRects_LRRLRRLRRL
+
+def vigesimalCrossRectNode_RRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_RRLRRLLL ++ vigesimalCrossRectNode_RRLRRLLR
+
+def vigesimalCrossRectNode_RRLRRLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLRRLRRR ++ vigesimalCrossRects_LRRLRRRLLL
+
+def vigesimalCrossRectNode_RRLRRLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLRRRLLR ++ vigesimalCrossRects_LRRLRRRLRL
+
 def vigesimalCrossRectNode_RRLRRLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLLLLLR ++ vigesimalCrossRects_RRLLLLRL
+  vigesimalCrossRectNode_RRLRRLRL ++ vigesimalCrossRectNode_RRLRRLRR
 
 def vigesimalCrossRectNode_RRLRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLLLLLL ++ vigesimalCrossRectNode_RRLRRLR
+  vigesimalCrossRectNode_RRLRRLL ++ vigesimalCrossRectNode_RRLRRLR
+
+def vigesimalCrossRectNode_RRLRRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLRRRLRR ++ vigesimalCrossRects_LRRLRRRRLL
+
+def vigesimalCrossRectNode_RRLRRRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLRRRRLR ++ vigesimalCrossRects_LRRLRRRRRL
 
 def vigesimalCrossRectNode_RRLRRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLLLLRR ++ vigesimalCrossRects_RRLLLRLL
+  vigesimalCrossRectNode_RRLRRRLL ++ vigesimalCrossRectNode_RRLRRRLR
+
+def vigesimalCrossRectNode_RRLRRRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRLRRRRRR ++ vigesimalCrossRects_LRRRLLLLLL
+
+def vigesimalCrossRectNode_RRLRRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRLLLLLR ++ vigesimalCrossRects_LRRRLLLLRL
 
 def vigesimalCrossRectNode_RRLRRRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLLLRLR ++ vigesimalCrossRects_RRLLLRRL
+  vigesimalCrossRectNode_RRLRRRRL ++ vigesimalCrossRectNode_RRLRRRRR
 
 def vigesimalCrossRectNode_RRLRRR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RRLRRRL ++ vigesimalCrossRectNode_RRLRRRR
@@ -1590,17 +3210,44 @@ def vigesimalCrossRectNode_RRLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_RRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RRLL ++ vigesimalCrossRectNode_RRLR
 
+def vigesimalCrossRectNode_RRRLLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRLLLLRR ++ vigesimalCrossRects_LRRRLLLRLL
+
+def vigesimalCrossRectNode_RRRLLLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRLLLRLR ++ vigesimalCrossRects_LRRRLLLRRL
+
+def vigesimalCrossRectNode_RRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_RRRLLLLL ++ vigesimalCrossRectNode_RRRLLLLR
+
+def vigesimalCrossRectNode_RRRLLLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRLLLRRR ++ vigesimalCrossRects_LRRRLLRLLL
+
+def vigesimalCrossRectNode_RRRLLLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRLLRLLR ++ vigesimalCrossRects_LRRRLLRLRL
+
 def vigesimalCrossRectNode_RRRLLLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLLRLLL ++ vigesimalCrossRects_RRLLRLLR
+  vigesimalCrossRectNode_RRRLLLRL ++ vigesimalCrossRectNode_RRRLLLRR
 
 def vigesimalCrossRectNode_RRRLLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLLLRRR ++ vigesimalCrossRectNode_RRRLLLR
+  vigesimalCrossRectNode_RRRLLLL ++ vigesimalCrossRectNode_RRRLLLR
+
+def vigesimalCrossRectNode_RRRLLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRLLRLRR ++ vigesimalCrossRects_LRRRLLRRLL
+
+def vigesimalCrossRectNode_RRRLLRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRLLRRLR ++ vigesimalCrossRects_LRRRLLRRRL
 
 def vigesimalCrossRectNode_RRRLLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLLRLRL ++ vigesimalCrossRects_RRLLRLRR
+  vigesimalCrossRectNode_RRRLLRLL ++ vigesimalCrossRectNode_RRRLLRLR
+
+def vigesimalCrossRectNode_RRRLLRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRLLRRRR ++ vigesimalCrossRects_LRRRLRLLLL
+
+def vigesimalCrossRectNode_RRRLLRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRLRLLLR ++ vigesimalCrossRects_LRRRLRLLRL
 
 def vigesimalCrossRectNode_RRRLLRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLLRRLL ++ vigesimalCrossRects_RRLLRRLR
+  vigesimalCrossRectNode_RRRLLRRL ++ vigesimalCrossRectNode_RRRLLRRR
 
 def vigesimalCrossRectNode_RRRLLR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RRRLLRL ++ vigesimalCrossRectNode_RRRLLRR
@@ -1608,17 +3255,44 @@ def vigesimalCrossRectNode_RRRLLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_RRRLL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RRRLLL ++ vigesimalCrossRectNode_RRRLLR
 
+def vigesimalCrossRectNode_RRRLRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRLRLLRR ++ vigesimalCrossRects_LRRRLRLRLL
+
+def vigesimalCrossRectNode_RRRLRLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRLRLRLR ++ vigesimalCrossRects_LRRRLRLRRL
+
+def vigesimalCrossRectNode_RRRLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_RRRLRLLL ++ vigesimalCrossRectNode_RRRLRLLR
+
+def vigesimalCrossRectNode_RRRLRLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRLRLRRR ++ vigesimalCrossRects_LRRRLRRLLL
+
+def vigesimalCrossRectNode_RRRLRLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRLRRLLR ++ vigesimalCrossRects_LRRRLRRLRL
+
 def vigesimalCrossRectNode_RRRLRLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLLRRRR ++ vigesimalCrossRects_RRLRLLLL
+  vigesimalCrossRectNode_RRRLRLRL ++ vigesimalCrossRectNode_RRRLRLRR
 
 def vigesimalCrossRectNode_RRRLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLLRRRL ++ vigesimalCrossRectNode_RRRLRLR
+  vigesimalCrossRectNode_RRRLRLL ++ vigesimalCrossRectNode_RRRLRLR
+
+def vigesimalCrossRectNode_RRRLRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRLRRLRR ++ vigesimalCrossRects_LRRRLRRRLL
+
+def vigesimalCrossRectNode_RRRLRRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRLRRRLR ++ vigesimalCrossRects_LRRRLRRRRL
 
 def vigesimalCrossRectNode_RRRLRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLRLLLR ++ vigesimalCrossRects_RRLRLLRL
+  vigesimalCrossRectNode_RRRLRRLL ++ vigesimalCrossRectNode_RRRLRRLR
+
+def vigesimalCrossRectNode_RRRLRRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRLRRRRR ++ vigesimalCrossRects_LRRRRLLLLL
+
+def vigesimalCrossRectNode_RRRLRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRRLLLLR ++ vigesimalCrossRects_LRRRRLLLRL
 
 def vigesimalCrossRectNode_RRRLRRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLRLLRR ++ vigesimalCrossRects_RRLRLRLL
+  vigesimalCrossRectNode_RRRLRRRL ++ vigesimalCrossRectNode_RRRLRRRR
 
 def vigesimalCrossRectNode_RRRLRR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RRRLRRL ++ vigesimalCrossRectNode_RRRLRRR
@@ -1629,17 +3303,44 @@ def vigesimalCrossRectNode_RRRLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_RRRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RRRLL ++ vigesimalCrossRectNode_RRRLR
 
+def vigesimalCrossRectNode_RRRRLLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRRLLLRR ++ vigesimalCrossRects_LRRRRLLRLL
+
+def vigesimalCrossRectNode_RRRRLLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRRLLRLR ++ vigesimalCrossRects_LRRRRLLRRL
+
+def vigesimalCrossRectNode_RRRRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRectNode_RRRRLLLL ++ vigesimalCrossRectNode_RRRRLLLR
+
+def vigesimalCrossRectNode_RRRRLLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRRLLRRR ++ vigesimalCrossRects_LRRRRLRLLL
+
+def vigesimalCrossRectNode_RRRRLLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRRLRLLR ++ vigesimalCrossRects_LRRRRLRLRL
+
 def vigesimalCrossRectNode_RRRRLLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLRLRRL ++ vigesimalCrossRects_RRLRLRRR
+  vigesimalCrossRectNode_RRRRLLRL ++ vigesimalCrossRectNode_RRRRLLRR
 
 def vigesimalCrossRectNode_RRRRLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLRLRLR ++ vigesimalCrossRectNode_RRRRLLR
+  vigesimalCrossRectNode_RRRRLLL ++ vigesimalCrossRectNode_RRRRLLR
+
+def vigesimalCrossRectNode_RRRRLRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRRLRLRR ++ vigesimalCrossRects_LRRRRLRRLL
+
+def vigesimalCrossRectNode_RRRRLRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRRLRRLR ++ vigesimalCrossRects_LRRRRLRRRL
 
 def vigesimalCrossRectNode_RRRRLRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLRRLLL ++ vigesimalCrossRects_RRLRRLLR
+  vigesimalCrossRectNode_RRRRLRLL ++ vigesimalCrossRectNode_RRRRLRLR
+
+def vigesimalCrossRectNode_RRRRLRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRRLRRRR ++ vigesimalCrossRects_LRRRRRLLLL
+
+def vigesimalCrossRectNode_RRRRLRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRRRLLLR ++ vigesimalCrossRects_LRRRRRLLRL
 
 def vigesimalCrossRectNode_RRRRLRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLRRLRL ++ vigesimalCrossRects_RRLRRLRR
+  vigesimalCrossRectNode_RRRRLRRL ++ vigesimalCrossRectNode_RRRRLRRR
 
 def vigesimalCrossRectNode_RRRRLR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RRRRLRL ++ vigesimalCrossRectNode_RRRRLRR
@@ -1647,20 +3348,47 @@ def vigesimalCrossRectNode_RRRRLR : List (Nat × Nat × Nat × Nat) :=
 def vigesimalCrossRectNode_RRRRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RRRRLL ++ vigesimalCrossRectNode_RRRRLR
 
+def vigesimalCrossRectNode_RRRRRLLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRRRLLRR ++ vigesimalCrossRects_LRRRRRLRLL
+
+def vigesimalCrossRectNode_RRRRRLLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRRRLRLR ++ vigesimalCrossRects_LRRRRRLRRL
+
 def vigesimalCrossRectNode_RRRRRLL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLRRRLL ++ vigesimalCrossRects_RRLRRRLR
+  vigesimalCrossRectNode_RRRRRLLL ++ vigesimalCrossRectNode_RRRRRLLR
+
+def vigesimalCrossRectNode_RRRRRLRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRRRLRRR ++ vigesimalCrossRects_LRRRRRRLLL
+
+def vigesimalCrossRectNode_RRRRRLRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRRRRLLR ++ vigesimalCrossRects_LRRRRRRLRL
 
 def vigesimalCrossRectNode_RRRRRLR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRLRRRRL ++ vigesimalCrossRects_RRLRRRRR
+  vigesimalCrossRectNode_RRRRRLRL ++ vigesimalCrossRectNode_RRRRRLRR
 
 def vigesimalCrossRectNode_RRRRRL : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RRRRRLL ++ vigesimalCrossRectNode_RRRRRLR
 
+def vigesimalCrossRectNode_RRRRRRLL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRRRRLRR ++ vigesimalCrossRects_LRRRRRRRLL
+
+def vigesimalCrossRectNode_RRRRRRLR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRRRRRLR ++ vigesimalCrossRects_LRRRRRRRRL
+
 def vigesimalCrossRectNode_RRRRRRL : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRRLLLLL ++ vigesimalCrossRects_RRRLLLLR
+  vigesimalCrossRectNode_RRRRRRLL ++ vigesimalCrossRectNode_RRRRRRLR
+
+def vigesimalCrossRectNode_RRRRRRRL : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_LRRRRRRRRR ++ vigesimalCrossRects_RLLLLLLLLL
+
+def vigesimalCrossRectNode_RRRRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_RLLLLLLLRL ++ vigesimalCrossRects_RLLLLLLLRR
+
+def vigesimalCrossRectNode_RRRRRRRR : List (Nat × Nat × Nat × Nat) :=
+  vigesimalCrossRects_RLLLLLLLLR ++ vigesimalCrossRectNode_RRRRRRRRR
 
 def vigesimalCrossRectNode_RRRRRRR : List (Nat × Nat × Nat × Nat) :=
-  vigesimalCrossRects_RRRLLLRL ++ vigesimalCrossRects_RRRLLLRR
+  vigesimalCrossRectNode_RRRRRRRL ++ vigesimalCrossRectNode_RRRRRRRR
 
 def vigesimalCrossRectNode_RRRRRR : List (Nat × Nat × Nat × Nat) :=
   vigesimalCrossRectNode_RRRRRRL ++ vigesimalCrossRectNode_RRRRRRR
@@ -1690,10 +3418,6 @@ theorem vigesimalCross_sz_cov_ok :
 theorem vigesimalCross_sz_batch_ok :
     checkProductSizesBatch 1295 1309 5636 decicPrimarySizes decicSecondarySizes
       vigesimalCrossSizes vigesimalCrossRowsPacked vigesimalCrossSizeChunks = true := by
-  decide +kernel
-
-theorem vigesimalCross_rpacked_ok :
-    checkRPackedSound 1309 decicSecondarySepRPacked decicSecondarySepByA = true := by
   decide +kernel
 
 theorem vigesimalCross_symm_cov_ok :

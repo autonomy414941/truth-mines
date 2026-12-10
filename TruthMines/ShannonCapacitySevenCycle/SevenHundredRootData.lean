@@ -10,4 +10,6 @@ noncomputable def sevenHundredRootSepByA : BST (BST Nat) := (@BST.empty (BST Nat
 
 noncomputable def sevenHundredRootRowsPacked : BST (Nat) := (@BST.node (Nat) 0 0x30007000280050002000200018003000100010000800400000006 (@BST.empty (Nat)) (@BST.empty (Nat)))
 
+noncomputable def sevenHundredRootSepUpper : BST (Nat) := (@BST.empty (Nat))
+
 end TruthMines.ShannonCapacitySevenCycle

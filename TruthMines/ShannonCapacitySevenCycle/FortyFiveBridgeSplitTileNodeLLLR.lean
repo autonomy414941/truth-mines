@@ -1,16 +1,18 @@
 import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
 import TruthMines.ShannonCapacitySevenCycle.FortyFiveBridgeSplitMetaCert
-import TruthMines.ShannonCapacitySevenCycle.FortyFiveBridgeSplitTileLLLLRL
-import TruthMines.ShannonCapacitySevenCycle.FortyFiveBridgeSplitTileLLLLRR
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveBridgeSplitTileLLLLRLL
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveBridgeSplitTileLLLLRLR
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveBridgeSplitTileLLLLRRL
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveBridgeSplitTileLLLLRRR
 
 set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacitySevenCycle
 
 theorem fortyFiveBridgeSplit_tileNode_LLLR_ok
-    (hCtx : ProductTileCtx 818 107 76 quinticPowerSepRPacked quinticPowerSepByA fortyFiveBridgeSplitRowsPacked) :
+    (hRows : ProductRowsBound 818 107 76 fortyFiveBridgeSplitRowsPacked) :
     ∀ rect ∈ fortyFiveBridgeSplitRectNode_LLLR,
       TileRectOK quadragesimalWideSepByA quinticPowerSepByA fortyFiveBridgeSplitRowsPacked fortyFiveBridgeSplitSepByA 76 rect :=
-  (tileRectOK_append (tileRectOK_of_batch hCtx rfl fortyFiveBridgeSplit_tiles_LLLLRL_ok) (tileRectOK_of_batch hCtx rfl fortyFiveBridgeSplit_tiles_LLLLRR_ok))
+  (tileRectOK_append (tileRectOK_append (tileRectOK_of_localShard hRows rfl fortyFiveBridgeSplit_tiles_LLLLRLL_ok) (tileRectOK_of_localShard hRows rfl fortyFiveBridgeSplit_tiles_LLLLRLR_ok)) (tileRectOK_append (tileRectOK_of_localShard hRows rfl fortyFiveBridgeSplit_tiles_LLLLRRL_ok) (tileRectOK_of_localShard hRows rfl fortyFiveBridgeSplit_tiles_LLLLRRR_ok)))
 
 end TruthMines.ShannonCapacitySevenCycle

@@ -8,7 +8,6 @@ set_option autoImplicit false
 namespace TruthMines.ShannonCapacitySevenCycle
 
 theorem sevenHundredRoot_valid : ValidShape 700 1 sevenHundredRootSizes sevenHundredRootSepByA :=
-  validShape_of_singleBatchProduct (by decide) quadragesimalMixed_valid sixHundredSixtyChain_valid
-    sevenHundredRoot_meta_ok sevenHundredRoot_cov_ok sevenHundredRoot_tiles_ok
+  validShape_of_directProduct (by decide) quadragesimalMixed_valid sixHundredSixtyChain_valid sevenHundredRoot_direct_ok
 
 end TruthMines.ShannonCapacitySevenCycle

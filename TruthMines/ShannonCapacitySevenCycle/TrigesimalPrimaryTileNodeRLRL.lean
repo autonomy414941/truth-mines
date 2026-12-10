@@ -1,17 +1,20 @@
 import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
 import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryMetaCert
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRLLRLL
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRLLRLR
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRLLRRL
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRLLLLLL
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRLLLLLR
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRLLLLRL
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRLLLLRR
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRLLLRLL
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileRLLLRLR
 
 set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacitySevenCycle
 
 theorem trigesimalPrimary_tileNode_RLRL_ok
-    (hCtx : ProductTileCtx 3571 107 1229 quinticPowerSepRPacked quinticPowerSepByA trigesimalPrimaryRowsPacked) :
+    (hRows : ProductRowsBound 3571 107 1229 trigesimalPrimaryRowsPacked) :
     ∀ rect ∈ trigesimalPrimaryRectNode_RLRL,
       TileRectOK quarterCenturyTowerSepByA quinticPowerSepByA trigesimalPrimaryRowsPacked trigesimalPrimarySepByA 1229 rect :=
-  (tileRectOK_append (tileRectOK_of_batch hCtx rfl trigesimalPrimary_tiles_RLLRLL_ok) (tileRectOK_append (tileRectOK_of_batch hCtx rfl trigesimalPrimary_tiles_RLLRLR_ok) (tileRectOK_of_batch hCtx rfl trigesimalPrimary_tiles_RLLRRL_ok)))
+  (tileRectOK_append (tileRectOK_append (tileRectOK_of_localShard hRows rfl trigesimalPrimary_tiles_RLLLLLL_ok) (tileRectOK_append (tileRectOK_of_localShard hRows rfl trigesimalPrimary_tiles_RLLLLLR_ok) (tileRectOK_of_localShard hRows rfl trigesimalPrimary_tiles_RLLLLRL_ok))) (tileRectOK_append (tileRectOK_of_localShard hRows rfl trigesimalPrimary_tiles_RLLLLRR_ok) (tileRectOK_append (tileRectOK_of_localShard hRows rfl trigesimalPrimary_tiles_RLLLRLL_ok) (tileRectOK_of_localShard hRows rfl trigesimalPrimary_tiles_RLLLRLR_ok))))
 
 end TruthMines.ShannonCapacitySevenCycle

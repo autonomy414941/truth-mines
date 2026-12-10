@@ -60,8 +60,7 @@ theorem bcond_eq_ite {α : Type} (b : Bool) (t e : α) :
   cases b <;> rfl
 
 @[simp]
-theorem forceNat_eq {α : Type} (n : ℕ) (k : ℕ → α) : forceNat n k = k n := by
-  cases n <;> rfl
+theorem forceNat_eq {α : Type} (n : ℕ) (k : ℕ → α) : forceNat n k = k n := rfl
 
 @[simp]
 theorem seqList_eq {α β : Type} (xs : List α) (k : List α → β) : seqList xs k = k xs := by
@@ -287,7 +286,7 @@ theorem buildPreL64_cons (tLoop : BLoop) (nCols : ℕ) (baseChunks : List ℕ)
            (match baseChunks with
             | [] => none
             | b0 :: rBase =>
-                let aBands := sepLByA.getD .empty a
+                seqBST (sepLByA.getD .empty a) fun aBands =>
                 match SubLMaskState.toOption
                     (iterateBLoop (subLMaskStep a nCols avBST pow2_256BST powX64BST aBands)
                       tLoop (.cont ksPacked 0 65536 0 0 b0 rBase [])) with
