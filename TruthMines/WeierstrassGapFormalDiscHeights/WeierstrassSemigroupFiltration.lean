@@ -56,10 +56,12 @@ formal-disc Weierstrass-gap interface across all genera `g`:
    `A_{cusp, g} = F[X^{-(g+1)}, ..., X^{-(2g+1)}] ⊂ F⸨X⸩` satisfies `(∀ f ∈ A, f.order ≤ 0)` and
    has exact Weierstrass gap set `{1, ..., g}` of cardinality `g`, yet admits
    `FormalIsDisc g v ((laurentScaleAlgHom hμ).comp A.val) μ` for **every** `μ ∈ E^\times` at
-   **every** place `v`, causing `FormalHeightLe g A_{cusp, g} h` to hold for **every** `h : ℝ`
-   (`¬ BddBelow {h | FormalHeightLe g A_{cusp, g} h}`). Thus `Algebra.Smooth F A` in
-   `SharpMordellConjecture.IsPointedCurve` is strictly indispensable at every positive genus
-   `g ≥ 1` for `Least` (`IsGLB`) and `WeilOfDiscs`.
+   **every** place `v`, causing `FormalHeightLe g A_{cusp, g} h` (`MilnorWood.HeightLe g`) to hold
+   for **every** `h : ℝ` (`¬ BddBelow {h | FormalHeightLe g A_{cusp, g} h}`). Thus
+   `Algebra.Smooth F A` in `MilnorWood.IsPointedCurve` is strictly indispensable at every positive
+   genus `g ≥ 1` for `MilnorWood.HeightLe` to be bounded below (note that `SmoothCurve.Pair.DiscLe`
+   in `Least` and `WeilOfDiscs` operates on smooth curve pairs with additional expansion and
+   divisor-ideal clauses).
 -/
 
 set_option autoImplicit false
@@ -961,8 +963,9 @@ theorem cuspSubalgebra_formalHeightLe_all {F : Type} [Field F] [NumberField F]
     nlinarith
 
 /-- Consequently, at **every** positive genus `g ≥ 1`, `{h : ℝ | FormalHeightLe g (cuspSubalgebra F g) h}`
-is unbounded below (`¬ BddBelow`), proving that `Algebra.Smooth F A` cannot be dropped from
-Alpöge's `IsPointedCurve g A` for `Least` (`IsGLB`) or `WeilOfDiscs`. -/
+(`MilnorWood.HeightLe g`) is unbounded below (`¬ BddBelow`), proving that `Algebra.Smooth F A`
+cannot be dropped from `MilnorWood.IsPointedCurve g A` if `MilnorWood.HeightLe g A` is to admit any
+finite lower bound. -/
 theorem cuspSubalgebra_not_bddBelow_formalHeightLe (F : Type) [Field F] [NumberField F]
     {g : ℕ} (hg : 1 ≤ g) :
     ¬ BddBelow {h : ℝ | FormalHeightLe g (cuspSubalgebra F g) h} := by
