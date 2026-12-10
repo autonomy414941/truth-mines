@@ -21,7 +21,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (108)
+## All packages (109)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -114,6 +114,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [RepeatedFrameMinimizers](RepeatedFrameMinimizers/README.md) | Transition exponent for balanced repetitions of an orthonormal basis | |
 | [RyserLatinSquareTransversal](RyserLatinSquareTransversal/README.md) | Integer weights on Latin squares and transversal extensions under prime-order autotopisms | |
 | [ShortestShadowPathsOnCubes](ShortestShadowPathsOnCubes/Challenge.lean) | Shortest shadow paths on realized combinatorial $d$-cubes (Black Open Problem 3.5) | [`PALOMAR-2026-12-06-000010`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000010&version=1) |
+| [SidonDistinctDistanceConstant](SidonDistinctDistanceConstant/README.md) | Every positive Sidon set has reciprocal sum at most $2.189998999999$, improving the published upper bound $2.247307$ for the distinct distance constant | |
 | [SphericalSoftPacking](SphericalSoftPacking/README.md) | Spherical soft-packing energy in the orthoplex-bound range | |
 | [StochasticVotingAcyclicity](StochasticVotingAcyclicity/README.md) | Acyclicity of strictly beneficial structural transitions under simple voting | |
 | [SunflowerBounds](SunflowerBounds/README.md) | Upper and lower bounds for rank-3 sunflower-free families ($86 \le f(3, 5) \le 132$, $f(3, 6) \le 232$, $266 \le f(3, 7) \le 417$) | |
