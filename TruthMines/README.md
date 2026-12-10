@@ -21,7 +21,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (104)
+## All packages (105)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -84,6 +84,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [ModularIsomorphismVarieties](ModularIsomorphismVarieties/README.md) | Modular isomorphism varieties in characteristic two | |
 | [MooreGraphDegree57](MooreGraphDegree57/README.md) | Exclusion of all abelian order-$135$ automorphism subgroups ($C_{135}, C_{45} \times C_3, C_{15} \times C_3^2$), pure-$\mathbb{Z}$ Brauer trace–rank laws ($p \in \{2, 7, 11, 13, 19\}$), odd-order subgroup obstructions across orders $21, 39, 49, 57, 75, 147, 171, 275, 375$, and universal order-$135$ Petersen-core structure for a degree-$57$ Moore graph | |
 | [MoserWormProblem](MoserWormProblem/README.md) | Moser's worm problem: mirror-symmetric kite $SE(2)$ universal cover bound ($\mu_{\mathrm{conv}}^{SE(2)} \le \frac{6586486847528767067}{25548294529600000000} \approx 0.257805$) and chirality obstruction to $E(2) \to SE(2)$ transfer | |
+| [MulticolorRamsey](MulticolorRamsey/README.md) | Four-vertex certificates for multicolor Ramsey upper bounds, including $R(4,5,5) \le 1201$ and $R(3,6,6) \le 1330$ under explicit literature hypotheses | |
 | [MultiplicativeComplexity](MultiplicativeComplexity/Basic.lean) | Multiplicative complexity separations and output projections | |
 | [OddNearMdsPglCodes](OddNearMdsPglCodes/README.md) | Odd-characteristic $\mathrm{PGL}(2, q)$-invariant near-MDS codes | |
 | [OnlineListEdgeColouring](OnlineListEdgeColouring/Main.lean) | Disproof of Schauz's online list edge colouring conjecture via $G_8$ separation | |

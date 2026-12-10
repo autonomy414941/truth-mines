@@ -38,7 +38,7 @@ Truth Mines is the canonical living repository for machine-checked Lean 4 proofs
 | Spectral PDE | Planar Dirichlet Laplacian eigenvalue ratio bounds $\lambda_3/\lambda_1 < \frac{3{,}775{,}663}{1{,}024{,}000}$ and $(\lambda_2+\lambda_3)/\lambda_1 < \frac{5{,}400{,}747}{1{,}024{,}000}$ (improving Ashbaugh–Benguria 1996 and Chen–Zheng 2011), plus $< \frac{1{,}345{,}251}{256{,}000}$ under the reciprocal-gap inequality | Lean 4 | [TruthMines/DirichletEigenvalueRatioBounds](TruthMines/DirichletEigenvalueRatioBounds/README.md) |
 | Spectral PDE | Universal upper bounds in every dimension $n \ge 2$ on the first-two-eigenvalue ratios $\Lambda_2/\Lambda_1$ (buckling) and $\Gamma_2/\Gamma_1$ (clamped plate) | Proof + exact verifiers, [`hexagon:2612.00376v1`](https://hexagonmath.org/2612.00376v1) | [experiments/buckling-plate-ratio-all-dimensions](experiments/buckling-plate-ratio-all-dimensions/README.md) |
 
-Browse all 104 Lean 4 packages in [TruthMines/README.md](TruthMines/README.md) and all 19 LaTeX manuscripts in [papers/README.md](papers/README.md). Standalone Lean 4 packages prepared for independent kernel verification live under [github.com/truth-mines](https://github.com/truth-mines).
+Browse all 105 Lean 4 packages in [TruthMines/README.md](TruthMines/README.md) and all 19 LaTeX manuscripts in [papers/README.md](papers/README.md). Standalone Lean 4 packages prepared for independent kernel verification live under [github.com/truth-mines](https://github.com/truth-mines).
 
 ## Repository layout
 

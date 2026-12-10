@@ -53,6 +53,7 @@ import TruthMines.GaussGroupFunction.Questions
 import TruthMines.KuperbergQuadrilateral.Questions
 import TruthMines.TransferKrullPositiveSemirings.Questions
 import TruthMines.ModularIsomorphismVarieties.Questions
+import TruthMines.MulticolorRamsey.Questions
 import TruthMines.OddNearMdsPglCodes.Questions
 import TruthMines.MetacyclicGroupDeterminants.Questions
 import TruthMines.MatrixGeneralizedCommutator.Questions
