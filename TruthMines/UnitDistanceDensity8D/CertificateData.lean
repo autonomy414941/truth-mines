@@ -186,4 +186,19 @@ def cert8DGlobal : GlobalCert8D where
 theorem cert8DGlobal_valid : checkGlobalCert8D cert8DGlobal = true := by
   decide +kernel
 
+
+theorem checkBandChain8D_append (cert : GlobalCert8D) (cur mid targetEnd : Nat)
+    (hs1 hs2 : List Nat)
+    (h1 : checkBandChain8D cert cur mid hs1 = true)
+    (h2 : checkBandChain8D cert mid targetEnd hs2 = true) :
+    checkBandChain8D cert cur targetEnd (hs1 ++ hs2) = true := by
+  induction hs1 generalizing cur with
+  | nil =>
+    have hcm : cur = mid := Nat.beq_eq.mp h1
+    subst hcm
+    exact h2
+  | cons h hs ih =>
+    simp only [List.cons_append, checkBandChain8D, Bool.and_eq_true] at h1 ⊢
+    exact ⟨h1.1, ih (Nat.add cur (Nat.mul 2 h)) h1.2⟩
+
 end TruthMines.UnitDistanceDensity8D
