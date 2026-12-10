@@ -176,6 +176,3 @@ import TruthMines.UnitDistanceDensity7D.MainBound
 import TruthMines.UnitDistanceDensity7D.Questions
 import TruthMines.BorsukLowDimension.Questions
 import TruthMines.ChowdhuryBinaryFormDuality.Questions
-import TruthMines.HadwigerCoveringFourDim.HighAlphaTotalSumStaircaseAndMaster
-import TruthMines.HadwigerCoveringFourDim.MaxDetIncompatibleTipsWitness
-import TruthMines.HadwigerCoveringFourDim.TwoSkeletonAreaObstruction
