@@ -152,3 +152,4 @@ import TruthMines.KissingNumberObstructions.Questions
 import TruthMines.ConwayNinetyNineGraph.Questions
 import TruthMines.TetrahedronPackingDensity.GlobalPackingDensity
 import TruthMines.TetrahedronPackingDensity.Questions
+import TruthMines.ThirteenBlockTripleCoverings.Questions

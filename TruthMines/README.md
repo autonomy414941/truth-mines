@@ -21,7 +21,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 | [Core/HarmonicTensors.lean](Core/HarmonicTensors.lean) | Explicit symmetric traceless tensor feature maps and integration-free Gegenbauer spherical harmonic PSD kernels (degrees $1$ to $5$, all $d \ge 1$) | `KissingNumberObstructions` |
 
-## All packages (90)
+## All packages (91)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -103,6 +103,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [StochasticVotingAcyclicity](StochasticVotingAcyclicity/README.md) | Acyclicity of strictly beneficial structural transitions under simple voting | |
 | [SunflowerBounds](SunflowerBounds/README.md) | Upper and lower bounds for rank-3 sunflower-free families ($86 \le f(3, 5) \le 132$, $f(3, 6) \le 232$, $266 \le f(3, 7) \le 417$) | |
 | [TetrahedronPackingDensity](TetrahedronPackingDensity/README.md) | Congruent regular-tetrahedron packing density upper bound in $\mathbb{R}^3$ ($\le 1 - 3 \times 10^{-12}$, arbitrary rotations) | |
+| [ThirteenBlockTripleCoverings](ThirteenBlockTripleCoverings/README.md) | Fractional $52/27$ thirteen-block triple-covering obstruction, infinite exact family $C(2k - c, k, 3) = 14$ ($2k \ge 27c$, $c \ge 2$), and $C(79, 41, 3) = 14$ | |
 | [ToeplitzSpectralValueJumps](ToeplitzSpectralValueJumps/README.md) | Disproof of Böttcher–Grudsky Conjecture 2.3, sharp Laurent band span 3 threshold, and exact hole-selection criterion for analytic polynomial Toeplitz operators | |
 | [TolerantRadon](TolerantRadon/README.md) | Finite tolerant Radon bounds and counterexamples to the generalized McMullen formula | |
 | [TolerantTverberg](TolerantTverberg/README.md) | Universal lower bound for tolerant Tverberg numbers | |
