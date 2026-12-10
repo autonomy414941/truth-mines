@@ -129,3 +129,6 @@ import TruthMines.DirichletEigenvalueRatioBounds.MainBounds
 import TruthMines.DirichletEigenvalueRatioBounds.Questions
 import TruthMines.BlochAndLandauConstants.MainTheorem
 import TruthMines.BlochAndLandauConstants.Questions
+import TruthMines.CaccettaHaggkvistGirth.HarmonicFeedbackArcBound
+import TruthMines.CaccettaHaggkvistGirth.DirectedTriangleThreshold
+import TruthMines.CaccettaHaggkvistGirth.Questions

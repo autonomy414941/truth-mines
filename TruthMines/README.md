@@ -20,7 +20,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (81)
+## All packages (82)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -34,6 +34,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [BondyLongestCycle](BondyLongestCycle/README.md) | Bondy's 1980 longest-cycle conjecture (minimum-degree version, $k = 4$, all $n$) | [`PALOMAR-2026-12-05-000066`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000066&version=1) |
 | [BoundedLatticeComplementGraphs](BoundedLatticeComplementGraphs/README.md) | Complement graphs of bounded lattices | |
 | [BucklingPlateRatio](BucklingPlateRatio/README.md) | Universal upper bounds on buckling and clamped-plate eigenvalue ratios in all dimensions | |
+| [CaccettaHaggkvistGirth](CaccettaHaggkvistGirth/README.md) | Harmonic feedback arc bound $\beta(D) \le \frac{2063}{2500}\gamma(D) = 0.8252\gamma(D)$ and minimum out-degree / out-fork nonedge bounds for $3$-free digraphs | |
 | [CholletBipartiteCorrelations](CholletBipartiteCorrelations/README.md) | Strong self-conjugate permanent inequality, quantitative logarithmic edge gap, and equality classification for bipartite PSD supports | |
 | [ChowdhuryArcMatrixRankSeparation](ChowdhuryArcMatrixRankSeparation/README.md) | Fixed-field separation over the field of order nine, classification for odd fields, and the converse to Fan’s rank interval | |
 | [CirculantEvenCycles](CirculantEvenCycles/README.md) | Circulant even cycle decompositions | |
