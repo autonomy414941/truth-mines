@@ -21,7 +21,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (95)
+## All packages (96)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -89,6 +89,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [PartialPetrial](PartialPetrial/PathExtension.lean) | Partial Petrial path extension and Schur corank | |
 | [PermRootParity](PermRootParity/README.md) | Parity of $k$-th roots of permutations | |
 | [PermanentalStars](PermanentalStars/README.md) | Permanental stars direct-sum disproof and edge classification | |
+| [PlanarUnitDistanceFractionalBound](PlanarUnitDistanceFractionalBound/README.md) | Two-fold seven-colorability and fractional chromatic bound $\chi_f(G) \le 7/2$ for all planar unit-distance graphs on $\|V\| \le 11$ vertices ($n^* \ge 12$) | |
 | [PolytopeInvariants](PolytopeInvariants/README.md) | Free-sum rank of centered convex polytopes | |
 | [PostnikovStanley](PostnikovStanley/README.md) | Single-chain Newton polytopes of Postnikov–Stanley polynomials | |
 | [PropertyD](PropertyD/README.md) | Property $\mathcal{D}$ in finite groups | |
