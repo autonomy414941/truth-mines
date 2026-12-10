@@ -21,7 +21,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 | [Core/HarmonicTensors.lean](Core/HarmonicTensors.lean) | Explicit symmetric traceless tensor feature maps and integration-free Gegenbauer spherical harmonic PSD kernels (degrees $1$ to $5$, all $d \ge 1$) | `KissingNumberObstructions` |
 
-## All packages (91)
+## All packages (92)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -30,6 +30,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [AlpernRendezvous](AlpernRendezvous/README.md) | Alpern's symmetric rendezvous value on the line ($4.199 \le R^s \le 4.25452$) | [`PALOMAR-2026-12-05-000052`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000052&version=1) |
 | [AmbidextrousMovingSofa3dCorridor](AmbidextrousMovingSofa3dCorridor/README.md) | Two-angle $SO(3)$ upper bounds for the 3D snaky-corridor moving sofa ($V^*(K_M) \le \frac{14}{5} < 2\sqrt{2}$ for $M > 2 + \sqrt{2}$, $V^*(K_4) \le \frac{557}{200} < 2\sqrt{2}$) and geodesic swept-block soundness | |
 | [AngularGaussianModes](AngularGaussianModes/README.md) | Modes and extrema classification of the elliptically symmetric angular Gaussian distribution | |
+| [ApproxUnionClosed](ApproxUnionClosed/README.md) | Strictly positive universal frequency constants across all $c \in (0, 1]$ and $k \ge 2$, sharp mean-constrained multivariate entropy theorem, and disjoint-block upper bounds for approximate ($k$-)union-closed set systems | |
 | [BiTwistedConjugacyUpperBound](BiTwistedConjugacyUpperBound/README.md) | Bi-twisted conjugacy upper bounds in finite groups | |
 | [BivariateFModes](BivariateFModes/README.md) | Joint and conditional modes, conditional bimodality counterexample, and sharp $\mathrm{TP}_2$ boundary of the El-Bassiouny–Jones bivariate $F$ distribution | |
 | [BlochAndLandauConstants](BlochAndLandauConstants/README.md) | Certified multi-radius lower bounds for Bloch's and Landau's constants ($\mathcal{B} \ge 44841271/100000000 > \sqrt{3}/4 + 77/5000$, $\mathcal{B} \le \mathcal{B}_\infty \le 1$) | |

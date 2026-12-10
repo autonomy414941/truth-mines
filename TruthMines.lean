@@ -153,3 +153,4 @@ import TruthMines.ConwayNinetyNineGraph.Questions
 import TruthMines.TetrahedronPackingDensity.GlobalPackingDensity
 import TruthMines.TetrahedronPackingDensity.Questions
 import TruthMines.ThirteenBlockTripleCoverings.Questions
+import TruthMines.ApproxUnionClosed.Questions
