@@ -22,16 +22,16 @@ that Krushkal's proofs are not generally accepted, and Instanes, Llinares, and V
 (`arXiv:2610.23817`) treat the conjecture as open and cite Horowitz (1978) and Ermers (1990) as
 the standing uniform all-`n` bounds.
 
-This module registers our formally proved coupled multi-band uniform all-`n` bounds
+This module registers our formally proved eighth-coefficient (`n = 8`) and uniform all-`n` bounds:
 
-* `|a_n| ≤ krzyzMultiBandExact ≈ 0.8508332193`
-* `|a_n| < 85084 / 100000 = 0.85084` (and `< 851 / 1000`)
+* `|a_8| < 19 / 25 = 0.76` globally (`KrzyzEighthCoefficientSubSeventySix`, closing `90.83%` of the
+  gap from `1` to `2 / e` and lowering `< 85084 / 100000` by `0.09084`),
+* `|a_8| < 2 / e` (and `< 147 / 200 = 0.735`) outside the narrow origin-modulus window
+  `(exp(-27 / 8), exp(-181 / 200))` (`KrzyzEighthCoefficientOutsideWindowTwoDivE`),
+* `|a_n| ≤ krzyzMultiBandExact ≈ 0.8508332193 < 85084 / 100000` uniformly for all `n ≥ 1`,
 
-which strictly sharpen the earlier single-cutoff (`γ = 100 / 9`) bound `< 86587 / 100000`,
-improve the margin `1 - C` over Ermers (1990) by `181.59×`, and close `56.45%` of the gap from `1`
-to `2 / e` uniformly across all `n ≥ 1` (including the first open index `n = 8`), together with the
-open `2 / e` upper-bound statements `KrzyzEighthCoefficientConjecture` and `KrzyzConjecture` for
-`#frontier`.
+together with the open `2 / e` upper-bound statements `KrzyzEighthCoefficientConjecture` and
+`KrzyzConjecture` for `#frontier`.
 -/
 
 set_option autoImplicit false
@@ -39,6 +39,44 @@ set_option autoImplicit false
 namespace TruthMines.KrzyzUniformBound
 
 /-! ## Settled questions -/
+
+/-- **Global Eighth-Coefficient Upper Bound for Krzyż's Conjecture (`n = 8`, `< 19 / 25 = 0.76`)**:
+For every holomorphic `f : 𝔻 → ℂ` with `f z ≠ 0` and `‖f z‖ ≤ 1` on `Metric.ball 0 1`,
+`‖iteratedDeriv 8 f 0 / 8!‖ < 19 / 25`, lowering the uniform all-`n` bound `< 85084 / 100000` by
+`0.09084` and closing `90.83%` of the gap from `1` to `2 / e`. -/
+@[open_question, search_keys "Krzyz conjecture n=8" "eighth coefficient" "19/25" "0.76" "Bidisk Harmonic SOS"]
+def KrzyzEighthCoefficientSubSeventySix : Prop :=
+  ∀ (f : ℂ → ℂ),
+    DifferentiableOn ℂ f (Metric.ball 0 1) →
+    (∀ z ∈ Metric.ball 0 1, f z ≠ 0) →
+    (∀ z ∈ Metric.ball 0 1, ‖f z‖ ≤ 1) →
+      ‖iteratedDeriv 8 f 0 / (Nat.factorial 8 : ℂ)‖ < (19 : ℝ) / 25
+
+/-- Proof of `KrzyzEighthCoefficientSubSeventySix` from
+`krzyz_eighth_coefficient_lt_nineteen_twentyfifths`. -/
+theorem krzyzEighthCoefficientSubSeventySix_proved : KrzyzEighthCoefficientSubSeventySix :=
+  fun f hf_diff hf_nz hf_le =>
+    krzyz_eighth_coefficient_lt_nineteen_twentyfifths f hf_diff hf_nz hf_le
+
+/-- **Strict `< 2 / e` Eighth-Coefficient Bound Outside `(exp(-27 / 8), exp(-181 / 200))`**:
+For every holomorphic `f : 𝔻 → ℂ` with `f z ≠ 0` and `‖f z‖ ≤ 1` on `Metric.ball 0 1`,
+whenever `‖f 0‖ ≤ exp(-27 / 8)` or `exp(-181 / 200) ≤ ‖f 0‖`,
+`‖iteratedDeriv 8 f 0 / 8!‖ < 2 / Real.exp 1`. -/
+@[open_question, search_keys "Krzyz conjecture n=8" "eighth coefficient" "2/e" "origin modulus window" "F. Wiener inequality"]
+def KrzyzEighthCoefficientOutsideWindowTwoDivE : Prop :=
+  ∀ (f : ℂ → ℂ),
+    DifferentiableOn ℂ f (Metric.ball 0 1) →
+    (∀ z ∈ Metric.ball 0 1, f z ≠ 0) →
+    (∀ z ∈ Metric.ball 0 1, ‖f z‖ ≤ 1) →
+    (‖f 0‖ ≤ Real.exp (-(27 / 8 : ℝ)) ∨ Real.exp (-(181 / 200 : ℝ)) ≤ ‖f 0‖) →
+      ‖iteratedDeriv 8 f 0 / (Nat.factorial 8 : ℂ)‖ < 2 / Real.exp 1
+
+/-- Proof of `KrzyzEighthCoefficientOutsideWindowTwoDivE` from
+`krzyz_eighth_coefficient_lt_two_div_exp_one_outside_window`. -/
+theorem krzyzEighthCoefficientOutsideWindowTwoDivE_proved :
+    KrzyzEighthCoefficientOutsideWindowTwoDivE :=
+  fun f hf_diff hf_nz hf_le hwin =>
+    krzyz_eighth_coefficient_lt_two_div_exp_one_outside_window f hf_diff hf_nz hf_le hwin
 
 /-- **Coupled Multi-Band Closed-Form Uniform All-`n` Krzyż Bound**:
 For every `n ≥ 1` and every holomorphic `f : 𝔻 → ℂ` with `f z ≠ 0` and `‖f z‖ ≤ 1` on
@@ -113,7 +151,9 @@ theorem krzyzUniformBoundRational_proved : KrzyzUniformBoundRational :=
 Does every holomorphic `f : 𝔻 → ℂ` with `f z ≠ 0` and `‖f z‖ ≤ 1` on `Metric.ball 0 1` satisfy
 `‖iteratedDeriv 8 f 0 / 8!‖ ≤ 2 / e`? (Smallest open fixed coefficient index following `n = 6`
 Wikström `arXiv:2610.15206` and `n = 7` Xie `arXiv:2611.00397`; currently bounded above by
-`< 85084 / 100000` via `krzyz_eighth_coefficient_bound_lt`.) -/
+`< 19 / 25 = 0.76` globally via `krzyz_eighth_coefficient_lt_nineteen_twentyfifths` and settled
+with `< 2 / e` outside `‖f 0‖ ∈ (exp(-27 / 8), exp(-181 / 200))` via
+`krzyz_eighth_coefficient_lt_two_div_exp_one_outside_window`.) -/
 @[open_question, search_keys "Krzyz conjecture n=8" "eighth coefficient" "2/e" "nonvanishing analytic functions"]
 def KrzyzEighthCoefficientConjecture : Prop :=
   ∀ (f : ℂ → ℂ),

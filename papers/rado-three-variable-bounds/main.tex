@@ -32,8 +32,11 @@
 \newcommand{\mincol}{\operatorname{minColours}}
 \newcommand{\logCol}{\operatorname{logCol}}
 \newcommand{\prodLogCol}{\operatorname{prodLogCol}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\us}{\_\allowbreak}
+\setlength{\emergencystretch}{2em}
 
-\title{Three-Variable Rado Boundedness: A Uniform 12-Colour Upper Bound and a 4-Regular Non-Regular Equation}
+\title{Bounds and Structural Obstructions for Three-Variable Rado Boundedness}
 
 \author{Toru Tanaka\\
 \small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
@@ -45,24 +48,24 @@
 \maketitle
 
 \begin{abstract}
-Let $a = (a_0, a_1, a_2) \in \Z^3$ be a triple of integers failing Rado's columns condition, so that no nonempty subset of $\{a_0, a_1, a_2\}$ sums to zero, and let $c(a)$ denote the least number of colours required to colour $\Npos$ without a monochromatic solution to $a_0 x_0 + a_1 x_1 + a_2 x_2 = 0$.
-In 2006, Fox and Kleitman proved that $c(a) \le 24$ for every non-regular triple $a \in \Z^3$, while $x + 2y = 5z$ gave $c(1, 2, -5) \ge 4$, placing the sharp uniform threshold $K_3^{\mathrm{hom}} := \max_a c(a)$ (Ben Green's Open Problem~21) in $[4, 24]$.
-We narrow $K_3^{\mathrm{hom}}$ from both sides to $[5, 12]$ and extend the exhaustive small-coefficient classification of 4-colourable equations.
+Let $a = (a_0, a_1, a_2) \in \Z^3$ fail Rado's columns condition (no nonempty subset sums to zero), and let $c(a)$ be the minimum number of colours needed to colour $\Npos$ without a monochromatic solution to $a_0 x_0 + a_1 x_1 + a_2 x_2 = 0$.
+In 2006, Fox and Kleitman proved $c(a) \le 24$, while $x + 2y = 5z$ gave $c(1, 2, -5) \ge 4$, placing the sharp uniform threshold $K_3^{\mathrm{hom}} := \max_a c(a)$ (posed in the remarks to Ben Green's Open Problem~21) in $[4, 24]$.
+We narrow $K_3^{\mathrm{hom}}$ from both sides to $[5, 12]$ from Lean~4 kernel-checked upper and lower bounds and establish severe arithmetic obstructions on any hypothetical $11$-colour counterexample.
 
-From above, we prove that $c(a) \le 12$ for every non-Rado triple $a \in \Z^3$, halving the Fox--Kleitman bound.
-The proof combines 3-fold circular strengthenings of the $p$-adic colouring lemmas of Fox and Kleitman (yielding three prime-product inequalities $Q_{\mathrm{sym}}$, $Q_{S_{12}}$, and $Q_{\mathrm{hi23}}$) with two-base product logarithmic 12-colourings ($3 \times 4$ and $4 \times 3$) and single-base logarithmic 12-colourings (including a two-sided $k = 1$ estimate), closing all five sign and size regimes without small-case enumeration.
-We also show that $M = 12$ is the exact degree-balance barrier for linear prime-by-prime inequalities deduced from these 3-fold circular $p$-adic lemmas alone ($12/9 + 9/6 = 17/6 < 3$ at $M = 12$, whereas $12/8 + 8/5 = 31/10 > 3$ at $M = 11$).
+From above, we prove $c(a) \le 12$ for every non-Rado triple $a \in \Z^3$, halving the Fox--Kleitman bound.
+The proof combines 3-fold circular $p$-adic strengthenings (yielding three prime-product inequalities $Q_{\mathrm{sym}}$, $Q_{S_{12}}$, and $Q_{\mathrm{hi23}}$) with two-base product ($3 \times 4$, $4 \times 3$) and single-base logarithmic $12$-colourings across five sign and size regimes without small-case enumeration; heuristically, $M = 12$ is the exact linear prime-by-prime degree-balance barrier ($12/9 + 9/6 = 17/6 < 3$ vs.\ $12/8 + 8/5 = 31/10 > 3$ at $M = 11$).
 
-From below, we prove that the non-regular equation $3x + 6y = 11z$ is 4-regular with exact 4-colour Rado number $R_4(3x + 6y = 11z) = 2662$, answering the open question noted by Chang, De Loera, and Wesley (2022) of whether any non-regular homogeneous three-variable linear equation is 4-regular.
-The upper bound $R_4(3x + 6y = 11z) \le 2662$ is established by a 4,243-leaf cube-and-conquer SAT computation whose split tree is verified by an independent C unit-propagation checker and whose 4,243 leaves each carry an LRAT proof verified by \texttt{lrat-check}; the lower bound $R_4(3x + 6y = 11z) \ge 2662$ is witnessed by an explicit 31-class 11-adic 4-colouring of $\{1, \dots, 2661\}$.
-A 5-colouring of $\Npos$ by 11-adic unit residues up to sign yields $c(3, 6, -11) = 5$.
+From below, we prove in Lean~4 that $x + 14y = 2z$ is $4$-regular, resolving the existence question noted by Fox and Kleitman (2006) and Chang, De Loera, and Wesley (2022), and satisfies $5 \le c(1, 14, -2) \le 6$.
+Replaying a $21{,}241$-clause LRAT refutation on $145$ vertices as a kernel proof term yields an augmented obstruction transferred to positive solutions via Hales--Jewett colour focusing, while a dyadic $(v_2 \bmod 3, u_2 \bmod 4)$ colouring gives $c(1, 14, -2) \le 6$.
+For $x + 14y = 2z$ we also prove an exact geometric progression threshold (every avoiding subset misses a $5$-term progression of ratio $7/2$, via a $34{,}696$-clause kernel-replayed RUP proof, whereas $6$-term progressions can always be hit) and a forced $4$-colour rainbow dilate of $\{1, 2, 7, 14\}$ in every avoiding $5$-colouring.
 
-Finally, we prove that $c(a) \le 4$ for every non-Rado triple with $0 < |a_i| \le 8$ (187 normalized equations, extending Chang, De Loera, and Wesley's range $1 \le a, b, c \le 5$), and report Python-checked 4-colouring certificates covering 3,153 of the 3,181 normalized non-regular equations with $1 \le a \le b \le 20$ and $1 \le c \le 20$, leaving $7x + 8y = 9z$ as the sole undecided equation with coefficients at most $10$.
-The upper bound $c(a) \le 12$, the small-coefficient bound $c(a) \le 4$ for $|a_i| \le 8$, and the upper bound $c(3, 6, -11) \le 5$ are formally verified in Lean~4 (\texttt{v4.35.0}) using only standard axioms; the SAT/LRAT proof of $R_4(3x + 6y = 11z) \le 2662$ and the 4-colourings for coefficients in $[9, 20]$ are checked outside Lean.
+For small coefficients, we prove $c(a) \le 4$ for all non-Rado triples with $0 < |a_i| \le 8$ ($187$ normalized equations), extending $\max(|a_i|) \le 5$.
+Finally, any primitive non-Rado triple with $c(a) = 12$ must satisfy $H^{11} \le 40^{11} s^{29}$ with $s \ge 7$, $H > 10^{126}$, every pair $\gcd > 10^{24}$ and divisible by a fourth power (with at least one pair divisible by a seventh power), no largest-magnitude coefficient coprime to either other coefficient, some singleton prime exponent $\ge 9$, and a coprime sum $x + y = K$ of Oesterl\'e--Masser $abc$ quality $> 17/5$ ($\rad(xyK)^{17} < K^5$); conversely, if $K^5 \le \rad(xyK)^{17}$ holds for all coprime positive integers $x, y$ with $K = x + y$, then $c(a) \le 11$ for every non-Rado triple $a \in \Z^3$.
+Every theorem is machine-checked in Lean~4 (\texttt{v4.35.0}) with zero \texttt{sorry} in any proof module, zero \texttt{native\_decide}, zero external proof checkers in the trust base, and only the three standard axioms; thirteen headline theorems are indexed in the Palomar Registry (\texttt{PALOMAR-2026-12-07-000044}).
 \end{abstract}
 
 \noindent\textbf{MSC2020:} 05D10 (primary); 11B75, 11D04, 68V15, 68V20.\\
-\textbf{Keywords:} Ramsey theory; Rado's boundedness conjecture; partition regularity; Rado numbers; $p$-adic colourings; SAT solving; Lean~4 formalization.
+\textbf{Keywords:} Ramsey theory; Rado's boundedness conjecture; partition regularity; $p$-adic colourings; $abc$ conjecture; LRAT kernel replay; Lean~4 formalization.
 
 \section{Introduction and main results}
 \label{sec:intro}
@@ -79,22 +82,20 @@ When Rado's condition fails, the \emph{degree of regularity} $\dor(a)$ is the la
 c(a) := \mincol(a) &:= \min\Bigl\{r \in \Npos : \exists\, \chi : \Npos \to \{0, \dots, r-1\} \\
 &\qquad\qquad\qquad \text{avoiding monochromatic solutions of~\eqref{eq:hom}}\Bigr\} = \dor(a) + 1.
 \end{align*}
-For any $r \ge 1$, the \emph{$r$-colour Rado number} $R_r(a)$ is the least $N \in \Npos$ such that every $r$-colouring of $\{1, \dots, N\}$ contains a monochromatic solution of~\eqref{eq:hom}, or $\infty$ if no such $N$ exists.
-By compactness, equation~\eqref{eq:hom} is $r$-regular if and only if $R_r(a) < \infty$.
+In our Lean~4 formalization (\texttt{Defs.lean}), colourings are represented as maps $\N \to \{0, \dots, r-1\}$ with positive-coordinate solution constraints $x_i > 0$, and $\mincol$ is defined via \texttt{Nat.sInf}, returning $0$ when no finite avoiding colouring exists (such as for Rado triples).
 
 Rado's boundedness conjecture~\cite{rado1933,rado1943} asserts that for every $k \ge 1$ there exists a finite bound $B(k)$ such that every non-regular $k$-variable homogeneous linear equation satisfies $c(a) \le B(k)$.
 The cases $k = 1$ and $k = 2$ are elementary ($B(1) = 1$, $B(2) = 2$), whereas the conjecture remains open for every $k \ge 4$.
-In the first nontrivial case $k = 3$, Fox and Kleitman~\cite[Theorem~2]{foxkleitman2006} proved that every non-regular homogeneous three-variable linear equation satisfies $c(a) \le 24$, and deduced that the general three-variable threshold $k(1, 3)$ allowing inhomogeneous equations satisfies $k(1, 3) \le 36$~\cite[Theorem~3(1)]{foxkleitman2006}.
+In the first nontrivial case $k = 3$, Fox and Kleitman~\cite[Theorem~2]{foxkleitman2006} proved that every non-regular homogeneous three-variable linear equation satisfies $c(a) \le 24$, and combined this with their inhomogeneous analysis~\cite[Theorem~3]{foxkleitman2006} to bound the general three-variable threshold allowing an inhomogeneous constant term by $k(1, 3) \le 36$; they also asked~\cite[Section~6.3]{foxkleitman2006} whether any $4$-regular three-variable homogeneous equation exists.
 From below, $x + 2y = 5z$ is 3-regular~\cite[Problem~E14]{guy1994} (cited in~\cite[Section~1]{foxkleitman2006}), giving $c(1, 2, -5) \ge 4$.
-Ben Green highlighted the problem of determining the sharp homogeneous three-variable threshold
+Ben Green included Rado's boundedness conjecture as Open Problem~21~\cite{green2024} and noted in its remarks the question of determining the sharp homogeneous three-variable threshold
 \[
-K_3^{\mathrm{hom}} := \max\bigl\{c(a) : a \in \Z^3,\ \text{$a$ fails Rado's condition}\bigr\}
+K_3^{\mathrm{hom}} := \max\bigl\{c(a) : a \in \Z^3,\ \text{$a$ fails Rado's condition}\bigr\}.
 \]
-as Open Problem~21~\cite{green2024}.
 Prior to December 2026, the known interval was $4 \le K_3^{\mathrm{hom}} \le 24$.
-In a systematic SAT and combinatorial study, Chang, De Loera, and Wesley~\cite{changdeloerawesley2022issac,changdeloerawesley2022arxiv} determined $\dor(ax + by = cz)$ for all $1 \le a, b, c \le 5$, showing that none of these non-regular equations is 4-regular, and remarked that no non-regular homogeneous linear equation in three variables was known to be 4-regular~\cite[Section~1]{changdeloerawesley2022arxiv}.
+In a systematic SAT and combinatorial study, Chang, De Loera, and Wesley~\cite{changdeloerawesley2022issac,changdeloerawesley2022arxiv} determined $\dor(ax + by = cz)$ for all $1 \le a, b, c \le 5$, showing that none of these non-regular equations is 4-regular, and likewise remarked that no non-regular homogeneous linear equation in three variables was known to be 4-regular~\cite[Section~1]{changdeloerawesley2022arxiv}.
 
-In this paper we unite three results that narrow $K_3^{\mathrm{hom}}$ from both sides to $[5, 12]$ and extend the small-coefficient boundary of 4-colourability.
+In this paper we narrow $K_3^{\mathrm{hom}}$ from both sides to $[5, 12]$ from Lean~4 kernel-checked upper and lower bounds, extend the boundary of universal $4$-colourability to all coefficients up to $8$, and map out the arithmetic obstructions confronting any attempt to separate $11$ from $12$.
 
 \begin{theorem}[Uniform 12-colour upper bound]
 \label{thm:upper12}
@@ -102,16 +103,14 @@ Every triple $a = (a_0, a_1, a_2) \in \Z^3$ failing Rado's condition admits a $1
 In particular, $c(a) \le 12$.
 \end{theorem}
 
-\begin{theorem}[First 4-regular non-regular three-variable equation]
-\label{thm:3611}
-The non-regular equation $3x + 6y = 11z$ is $4$-regular with exact $4$-colour Rado number
-\[
-R_4(3x + 6y = 11z) = 2662.
-\]
-Moreover, $\Npos$ admits a $5$-colouring without a monochromatic solution of $3x + 6y = 11z$, so
-\[
-c(3, 6, -11) = 5 \qquad \text{and} \qquad \dor(3x + 6y = 11z) = 4.
-\]
+\begin{theorem}[Kernel-checked 4-regularity and structure of $x + 14y = 2z$]
+\label{thm:14}
+The non-regular equation $x + 14y = 2z$ satisfies:
+\begin{enumerate}
+\item[\textup{(a)}] $5 \le c(1, 14, -2) \le 6$ (in particular, $x + 14y = 2z$ is $4$-regular);
+\item[\textup{(b)}] every subset $R \subseteq \Npos$ avoiding positive solutions to $x + 14y = 2z$ misses some $5$-term geometric progression $(2^{4-i} 7^i n)_{i=0}^4 = (16n, 56n, 196n, 686n, 2401n)$ with $n \in \Npos$, whereas there exists an avoiding subset meeting every $6$-term progression $(2^{5-i} 7^i n)_{i=0}^5$;
+\item[\textup{(c)}] every $5$-colouring $f : \Npos \to \{0, 1, 2, 3, 4\}$ avoiding positive monochromatic solutions to $x + 14y = 2z$ admits $n \in \Npos$ such that $f(n), f(2n), f(7n), f(14n)$ are four pairwise distinct colours.
+\end{enumerate}
 \end{theorem}
 
 \begin{corollary}
@@ -119,66 +118,86 @@ c(3, 6, -11) = 5 \qquad \text{and} \qquad \dor(3x + 6y = 11z) = 4.
 The sharp homogeneous three-variable Rado threshold satisfies $5 \le K_3^{\mathrm{hom}} \le 12$.
 \end{corollary}
 
-Note that Fox and Kleitman's general three-variable bound $k(1, 3) \le 36$~\cite[Theorem~3(1)]{foxkleitman2006} for equations including an inhomogeneous constant term is not affected by Theorem~\ref{thm:upper12}; Theorem~\ref{thm:3611} raises its lower end to $k(1, 3) \ge 5$ as well.
+Note that while Theorem~\ref{thm:upper12} improves the homogeneous reduction branch~\cite[Theorem~3(3)]{foxkleitman2006} of Fox and Kleitman's general three-variable bound $k(1, 3) \le 36$, the upper bottleneck $36$ comes from the inhomogeneous branch~\cite[Theorem~3(1)]{foxkleitman2006} and is not automatically improved; Theorem~\ref{thm:14}(a) raises the lower end to $k(1, 3) \ge 5$ as well.
 
 \begin{theorem}[Small-coefficient 4-colourability]
 \label{thm:small}
-\begin{enumerate}
-\item[\textup{(a)}] Every triple $a = (a_0, a_1, a_2) \in \Z^3$ failing Rado's condition with $0 < |a_i| \le 8$ for $i \in \{0, 1, 2\}$ satisfies $c(a) \le 4$.
+Every triple $a = (a_0, a_1, a_2) \in \Z^3$ failing Rado's condition with $0 < |a_i| \le 8$ for $i \in \{0, 1, 2\}$ satisfies $c(a) \le 4$.
 In particular, no non-regular homogeneous three-variable equation with coefficients of absolute value at most $8$ is $4$-regular.
-\item[\textup{(b)}] Among the $3{,}181$ normalized non-regular equations $ax + by = cz$ with $1 \le a \le b \le 20$, $1 \le c \le 20$, and $\gcd(a, b, c) = 1$, explicit $p$-adic or logarithmic $4$-colourings establish $c(a, b, -c) \le 4$ for $3{,}153$ equations.
-In particular, for $\max(a, b, c) \le 10$ ($373$ equations), every non-regular equation except possibly $7x + 8y = 9z$ satisfies $c(a, b, -c) \le 4$.
+\end{theorem}
+
+\begin{theorem}[Structural obstructions to an 11-colour counterexample]
+\label{thm:obs11}
+Let $a = (a_0, a_1, a_2) \in \Z^3$ be a primitive ($\gcd(|a_0|, |a_1|, |a_2|) = 1$) non-Rado triple with height $H := \max_i |a_i|$ and minimum $s := \min_i |a_i|$.
+If $c(a) > 11$, then:
+\begin{enumerate}
+\item[\textup{(a)}] \emph{Height, minimum, and aspect ratio:} $H^{11} \le 40^{11} s^{29}$, $s \ge 7$, and $H > 10^{126}$; in fact, in the ordered mixed-sign form $u x + v y = w z$ ($0 < u \le v$, $0 < w$), one has $10^{79} u < w$.
+\item[\textup{(b)}] \emph{High-quality $abc$ triple:} there exist coprime positive integers $x, y$ such that
+\[
+\rad\bigl(xy(x + y)\bigr)^{17} < (x + y)^5
+\]
+(Oesterl\'e--Masser $abc$ quality strictly greater than $17/5 = 3.4$).
+In particular, if $(x + y)^5 \le \rad(xy(x + y))^{17}$ holds for all coprime $x, y \in \Npos$, then $c(a) \le 11$ for every non-Rado triple $a \in \Z^3$.
+\item[\textup{(c)}] \emph{Pair greatest common divisors:} every pair $i \ne j$ satisfies $\gcd(|a_i|, |a_j|) > 10^{24}$ and admits a prime $p$ with $d := \vp(a_i) = \vp(a_j) > 0$ and $8d < 3\,\vp(a_i + a_j) < 9d$ (forcing $p^4 \mid \gcd(|a_i|, |a_j|)$ at all three pairs, with three distinct primes); moreover, at least one pair $i \ne j$ admits a prime $p$ with $d' := \vp(a_i) = \vp(a_j) > 0$, $8d' < 3\,\vp(a_i + a_j)$, and $11\,\vp(a_i + a_j) \le 30d'$ (forcing $p^7 \mid \gcd(|a_i|, |a_j|)$).
+In particular, $c(a) \le 11$ whenever a largest-magnitude coefficient is coprime to either other coefficient, or whenever any single pair greatest common divisor is fourth-power-free, or whenever all three pair greatest common divisors are seventh-power-free.
+\item[\textup{(d)}] \emph{Singleton prime exponents:} there exists a prime $p$ dividing exactly one coefficient $a_k$ with $\vp(a_k) \ge 9$ and $5\,\vp(a_k) > 7\,\vp(a_i + a_j)$ (where $\{i, j, k\} = \{0, 1, 2\}$).
+In particular, $c(a) \le 11$ whenever every singleton prime divides its coefficient to exponent at most $8$.
 \end{enumerate}
 \end{theorem}
 
 \subsection{Priority, concurrent work, and verification boundary}
 \label{sec:priority}
 
-The results in this paper were first archived as two companion software releases on Zenodo and GitHub before being unified here.
-On December~1, 2026, we released a standalone Lean~4 formalization of Theorem~\ref{thm:upper12} and Theorem~\ref{thm:small}(a) (version~\texttt{v2.0.0}, superseding an earlier 16-colour release \texttt{v1.0.0} from the same day)~\cite{tanaka2026bound}.
-On December~2, 2026, we released the SAT/LRAT proof, 4-colouring of $\{1, \dots, 2661\}$, Lean~4 5-colouring upper bound for Theorem~\ref{thm:3611}, and the 3,153-equation certificate archive for Theorem~\ref{thm:small}(b)~\cite{tanaka2026threesixeleven}.
+The components of this work were archived publicly as they were proved before being unified here.
+On December~1, 2026, we released a standalone Lean~4 formalization of Theorem~\ref{thm:upper12} and Theorem~\ref{thm:small} (version~\texttt{v2.0.0}, superseding an earlier 16-colour release \texttt{v1.0.0} from the same day)~\cite{tanaka2026bound}.
+On December~6, 2026, the full 98-module Lean~4 development---adding Theorem~\ref{thm:14}, Theorem~\ref{thm:obs11}, and the auxiliary sub-12-colouring criteria of Section~\ref{sec:obs11}---was committed to the public repository, and on December~7, 2026, thirteen headline theorems were registered in the Palomar Registry as \texttt{PALOMAR-2026-12-07-000044} (version~1)~\cite{tanaka2026palomar}.
 
 Two independent contemporaneous works also established the uniform 12-colour upper bound $c(a) \le 12$ in Lean~4.
-On December~2, 2026, Sai Smaran S~B posted a Hexagon preprint~\cite{saisb2026} (\texttt{2612.00228v1}), independently proving $c(a) \le 12$ for all non-regular three-variable homogeneous equations in Lean~4, and additionally establishing the sharper bound $c(a, b, -c) \le 9$ when the normalized positive coefficients $a, b, c$ are pairwise coprime.
-On December~4, 2026, Chris Wiseman registered an independent Lean~4 formalization of $c(a) \le 12$ against the \texttt{FormalConjectures} specification of Ben Green's Open Problem~21 in the Palomar Registry (\texttt{PALOMAR-2026-12-04-000031})~\cite{wiseman2026}.
-We also note that the related modular prime-power conjecture of Fox and Kleitman~\cite[Conjecture~5]{foxkleitman2006} and Mili\'cevi\'c's 2-adic variant were recently refuted at $k = 3$ by independent works of Wiseman~\cite{wiseman2026milicevic} and Wu and Peng~\cite{wupeng2026}; those modular statements are distinct from the integer threshold $K_3^{\mathrm{hom}}$ studied here.
+On December~2, 2026, Sai Smaran S~B posted a Hexagon preprint~\cite{saisb2026} (\texttt{2612.00228v1}), independently proving $c(a) \le 12$ for all non-regular three-variable homogeneous equations in Lean~4, and additionally establishing the sharper bound $c(a, b, -c) \le 9$ when the positive integers $a, b, c$ are pairwise coprime and satisfy $c \notin \{a, b, a + b\}$.
+(Our largest-coprime-pair theorem in Section~\ref{sec:obs-pairs} yields $c(a) \le 11$ whenever a largest-magnitude coefficient is coprime to even a single other coefficient, allowing arbitrary shared primes in the remaining pairs.)
+On December~4, 2026, Chris Wiseman registered an independent Lean~4 formalization of $c(a) \le 12$ against the \texttt{fox\us kleitman} variant of Ben Green's Open Problem~21 in \texttt{FormalConjectures} in the Palomar Registry (\texttt{PALOMAR-2026-12-04-000031})~\cite{wiseman2026}.
+We also note two recent disproofs of related modular variants at $k = 3$: Wiseman~\cite{wiseman2026milicevic} formalized a $2$-adic refutation of Mili\'cevi\'c's variant in the Palomar Registry, and Wu and Peng~\cite{wupeng2026} refuted Fox and Kleitman's prime-power conjecture~\cite[Conjecture~5]{foxkleitman2006} for odd primes and treated the $2$-adic case (crediting earlier Lean work); those modular statements are distinct from the integer threshold $K_3^{\mathrm{hom}}$ studied here.
 
-Because our results combine purely formal kernel-checked proofs with SAT/LRAT and Python-checked certificates, Table~\ref{tab:trust} records the exact verification boundary for every claim in this paper.
+Every theorem stated in this paper is machine-checked inside the Lean~4 kernel (\texttt{v4.35.0}~\cite{moura2021lean4}) with zero external proof checkers in the trust base and zero \texttt{sorry} in any proof module (Corollary~\ref{cor:range} combines the formal uniform upper and lower bounds in prose, and only Remark~\ref{rem:cutoff} is an unformalized heuristic discussion).
+Table~\ref{tab:trust} records the exact formalization and Palomar coverage for each result.
 
 \begin{table}[t]
 \centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\caption{Verification boundary across the theorems of this paper. Lean~4 proofs use toolchain \texttt{v4.35.0} with Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, and only the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Verification coverage across the results of this paper. Every theorem is checked inside the Lean~4 kernel (\texttt{v4.35.0} with Mathlib) with zero \texttt{sorry} in any proof module, zero \texttt{native\_decide}, zero external proof checkers in the trust base, and only the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. (In the standalone Palomar artifact, \texttt{Challenge.lean} holds intentional benchmark stubs checked against sorry-free \texttt{Solution.lean} by the Palomar comparator.) Entries marked ``Palomar'' are among the 13 theorems indexed in \texttt{PALOMAR-2026-12-07-000044} (version~1)~\cite{tanaka2026palomar}.}
 \label{tab:trust}
 \begin{tabular}{@{}lll@{}}
 \toprule
-Result & Verification method & Trusted components \\
+Result & Verification method & Artifact scope \\
 \midrule
-Theorem~\ref{thm:upper12} ($c(a) \le 12$) & Pen-and-paper + Lean~4 & Lean~4 kernel (3 std.\ axioms) \\
-Theorem~\ref{thm:3611}, $c(3, 6, -11) \le 5$ & Pen-and-paper + Lean~4 & Lean~4 kernel (3 std.\ axioms) \\
-Theorem~\ref{thm:3611}, $R_4 \ge 2662$ & 31-class table + Python scan & \texttt{check\_colouring.py} (643,721 triples) \\
-Theorem~\ref{thm:3611}, $R_4 \le 2662$ & Cube-and-conquer + LRAT & \texttt{cnf.py}/\texttt{cnf2.py}, \texttt{treecheck.c}, \texttt{lrat-check} \\
-Theorem~\ref{thm:small}(a) ($|a_i| \le 8$) & Lean~4 (\texttt{decide +kernel}) & Lean~4 kernel (3 std.\ axioms) \\
-Theorem~\ref{thm:small}(b) ($9 \le \max \le 20$) & Independent Python checkers & \texttt{verify\_padic.py}, \texttt{verify\_log.py} \\
+Theorem~\ref{thm:upper12} ($c(a) \le 12$) & Lean~4 kernel + paper proof & Palomar + \texttt{f7e3e99} \\
+Remark~\ref{rem:cutoff} ($M = 12$ barrier) & Unformalized heuristic remark & Pen-and-paper linear LP check \\
+Theorem~\ref{thm:14}(a) ($5 \le c(1,14,-2) \le 6$) & Lean~4 LRAT replay + 6-colouring & Palomar + \texttt{f7e3e99} \\
+Theorem~\ref{thm:14}(b),(c) (5-term, rainbow) & Lean~4 RUP / search replay & Monorepo \texttt{f7e3e99} \\
+Corollary~\ref{cor:range} ($5 \le K_3^{\mathrm{hom}} \le 12$) & Paper deduction (Thms.~\ref{thm:upper12},~\ref{thm:14}(a)) & From Palomar + \texttt{f7e3e99} \\
+Theorem~\ref{thm:small} ($0 < |a_i| \le 8$) & Lean~4 \texttt{decide +kernel} & Palomar + \texttt{f7e3e99} \\
+Theorem~\ref{thm:obs11}(a)--(d) (core bounds) & Lean~4 kernel + paper proof & 6 in Palomar; all in \texttt{f7e3e99} \\
+Sec.~\ref{sec:obs11} extensions ($p^7$, single pair, etc.) & Lean~4 kernel & Monorepo \texttt{f7e3e99} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection*{Organization}
 
-Section~\ref{sec:padic} proves the 3-fold circular $p$-adic colouring lemmas, aggregates them at $M = 12$ into the three prime-product inequalities $Q_{\mathrm{sym}}$, $Q_{S_{12}}$, and $Q_{\mathrm{hi23}}$, and proves the degree-balance cutoff at $M = 12$.
+Section~\ref{sec:padic} proves the 3-fold circular $p$-adic colouring lemmas, aggregates them at $M = 12$ into the three prime-product inequalities $Q_{\mathrm{sym}}$, $Q_{S_{12}}$, and $Q_{\mathrm{hi23}}$, and states the unformalized degree-balance barrier remark at $M = 12$.
 Section~\ref{sec:arch} develops the two-base product and single-base logarithmic 12-colouring lemmas.
 Section~\ref{sec:mainproof} combines Sections~\ref{sec:padic} and~\ref{sec:arch} across all five sign and size configurations to prove Theorem~\ref{thm:upper12}.
-Section~\ref{sec:3611} proves Theorem~\ref{thm:3611}, giving the 5-colouring, the complete 31-class 4-colouring of $\{1, \dots, 2661\}$, and the cube-and-conquer SAT/LRAT proof of $R_4(3x + 6y = 11z) \le 2662$.
-Section~\ref{sec:small} proves Theorem~\ref{thm:small} and summarizes the 27 remaining undecided equations with coefficients at most $20$.
-Section~\ref{sec:repro} documents artifacts, checksums, and reproduction commands; Section~\ref{sec:open} lists open problems; and Section~\ref{sec:ai} gives the AI assistance disclosure.
+Section~\ref{sec:14} proves Theorem~\ref{thm:14}: the Hales--Jewett colour-focusing dilation theorem, the kernel-checked LRAT proof of $c(1, 14, -2) \ge 5$, the dyadic 6-colouring, the exact 5-term geometric progression theorem, and the 4-colour rainbow diamond.
+Section~\ref{sec:small} proves Theorem~\ref{thm:small} via Lean~4 kernel-checked $p$-adic and integer-base logarithmic 4-colourings across all $187$ normalized equations with $0 < |a_i| \le 8$.
+Section~\ref{sec:obs11} proves Theorem~\ref{thm:obs11} and records the auxiliary sub-12-colouring and 9-colour quadratic residue criteria.
+Section~\ref{sec:repro} documents the Palomar entry, repositories, checksums of the replayed proof inputs, and reproduction commands; Section~\ref{sec:open} lists open problems; and Section~\ref{sec:ai} gives the AI assistance disclosure.
 
 \section{Three-fold circular \texorpdfstring{$p$}{p}-adic colourings and prime-product inequalities}
 \label{sec:padic}
 
 For a prime $p$ and a nonzero integer $m$, let $\vp(m) \in \N$ denote the $p$-adic valuation of $m$, and for $n \in \Npos$ write $n = p^{\vp(n)} u_p(n)$ with $p \nmid u_p(n)$.
-Throughout this paper we write $\mathrm{AvoidsThree}(a_1, a_2, a_3; r)$ to mean that there exists $\chi : \Npos \to \{0, \dots, r-1\}$ with no monochromatic positive solution to $a_1 x + a_2 y + a_3 z = 0$.
+Throughout this paper we write $\mathrm{AvoidsThree}(a_1, a_2, a_3; r)$ to mean that there exists $\chi : \Npos \to \{0, \dots, r-1\}$ with no monochromatic positive solution to $a_1 x + a_2 y + a_3 z = 0$ (in Lean~4, \texttt{AvoidsThree} quantifies over maps $\N \to \{0, \dots, r-1\}$ and constrains solutions to $x, y, z \in \Npos$).
 This predicate is invariant under negating all coefficients, scaling all coefficients by a nonzero integer, and permuting $(a_1, a_2, a_3)$, and it is monotone in $r$.
 
 We begin with two standard combinatorial colouring primitives used inside the $p$-adic constructions (formalized in \texttt{PadicColoring.lean}).
@@ -211,7 +230,7 @@ If $ax + by + cz = 0$ is a monochromatic positive solution, then the three valua
 Hence the minimum valuation among $ax, by, cz$ is uniquely attained, contradicting $ax + by + cz = 0$.
 \end{proof}
 
-Our improvement over the $p$-adic bounds of~\cite[Lemmas~5 and~6]{foxkleitman2006} replaces a product colouring on $\N \times \{0, 1, 2\}$ by an additive shift on $\Z / M\Z$, saving a factor of $3$ in the valuation window.
+Our improvement over the $p$-adic bounds of~\cite[Lemmas~5 and~6]{foxkleitman2006} replaces a product colouring on $\N \times \{0, 1, 2\}$ by an additive shift on $\Z / M\Z$, saving a factor of $3$ in the valuation bucket width (and yielding sharper inclusive thresholds for a fixed palette size $M$).
 
 \begin{lemma}[Circular 3-fold modular gap]
 \label{lem:circgap}
@@ -348,10 +367,10 @@ $(C, 0, 0)$: $3s_{23}, 3s_{123} \ge 2C$ & $18 \le 18$ & $42 \le 42$ & $27 \le 38
 \end{tabular}
 \end{table}
 
-\begin{remark}[Exact degree-balance barrier at $M = 12$]
+\begin{remark}[Unformalized heuristic degree-balance barrier at $M = 12$]
 \label{rem:cutoff}
 Observe that~\eqref{eq:Qsym} is \emph{super-homogeneous}: $\deg(\mathrm{LHS}) = 18 > 17 = \deg(\mathrm{RHS})$.
-This phenomenon stops abruptly at $M = 12$.
+As an unformalized heuristic observation within the linear prime-by-prime large-valuation framework, this phenomenon stops abruptly at $M = 12$ whenever a single inequality must cover all six valuation patterns simultaneously.
 Consider any prime-product inequality
 \[
 A_1^{\alpha_1} A_2^{\alpha_2} A_3^{\alpha_3} \le S_{12}^{\beta_{12}} S_{13}^{\beta_{13}} S_{23}^{\beta_{23}} S_{123}^\gamma
@@ -380,7 +399,8 @@ Adding twice the first sum to the second sum yields
 where $R := \beta_{12} + \beta_{13} + \beta_{23} + \gamma = \deg(\mathrm{RHS})$.
 At $M = 12$ we have $\frac{12}{9} + \frac{9}{6} = \frac{17}{6} < 3$, matching the ratio $17/18$ achieved by~\eqref{eq:Qsym}.
 At $M = 11$ we have $\frac{12}{8} + \frac{8}{5} = \frac{31}{10} > 3$, forcing $\deg(\mathrm{RHS}) > \deg(\mathrm{LHS})$.
-Consequently, no homogeneous or super-homogeneous prime-product inequality can be obtained prime-by-prime from Propositions~\ref{prop:two-eq-vp} and~\ref{prop:one-pos-vp} at $M = 11$.
+Consequently, no homogeneous or super-homogeneous prime-product inequality covering all six valuation patterns simultaneously can be obtained prime-by-prime from Propositions~\ref{prop:two-eq-vp} and~\ref{prop:one-pos-vp} at $M = 11$.
+Coprimality hypotheses (or finer $11$-colour local criteria, as in Section~\ref{sec:obs11}) can exclude or sharpen individual patterns and thereby bypass this barrier; indeed, the largest-coprime-pair theorem and the $abc$ obstructions of Section~\ref{sec:obs11} exploit precisely those escape routes.
 \end{remark}
 
 \section{Two-base product and logarithmic 12-colourings}
@@ -406,7 +426,7 @@ The following engine captures all six two-base product colourings at $M_1 M_2 = 
 
 \begin{lemma}[Two-base product engine]
 \label{lem:prod-engine}
-Let $c_1, c_2, c_3 \in \Npos$, let $M_1 M_2 = 12$ with $M_1, M_2 \ge 2$, and set $B := c_3 / c_1$ and $A := c_3 / c_2$.
+Let $c_1, c_2, c_3 \in \Npos$, let $M_1 M_2 = 12$ with $M_1, M_2 \ge 2$ (in Lean~4, $M_1, M_2 > 0$ suffices for the general engine), and set $B := c_3 / c_1$ and $A := c_3 / c_2$.
 Suppose there exist $R_1, R_2 > 1$ and $\delta \in \R$ such that:
 \begin{enumerate}
 \item[\textup{(i)}] for all $x_2, x_3 \in \Npos$ with $\logCol_{M_1}(R_1)(x_2) = \logCol_{M_1}(R_1)(x_3)$ and $x_2 < A x_3$, one has $x_2 / A < \delta x_3$;
@@ -526,8 +546,8 @@ Indeed, in a monochromatic solution write $b_R(x) - b_R(z) = 12 p$ and $b_R(y) -
 Since $y < A z \le R^{11} z$, we have $q \le 0$; since $x < B z \le R^{23} z$, we have $p \le 1$.
 If $p \le 0$ and $q \le 0$, then $x < R z$ and $y < R z$, giving $z < (R/D) z \le z$, impossible.
 Hence $p = 1$.
-If $q = 0$, then $x > R^{11} z$ and $y > R^{-1} z$, giving $z = x/B + y/A > (R^{11}/B + (RA)^{-1})z \ge z$, contradicting the first inequality of~\eqref{eq:twosided-k1}.
-If $q \le -1$, then $x < R^{13} z$ and $y < R^{-11} z$, giving $z = x/B + y/A < (R^{13}/B + (R^{11} A)^{-1})z \le z$, contradicting the second inequality of~\eqref{eq:twosided-k1}.
+If $q = 0$, then $x > R^{11} z$ and $y > R^{-1} z$, giving $z = x/B + y/A > (R^{11}/B + (RA)^{-1})z \ge z$ by the first inequality of~\eqref{eq:twosided-k1}, a contradiction.
+If $q \le -1$, then $x < R^{13} z$ and $y < R^{-11} z$, giving $z = x/B + y/A < (R^{13}/B + (R^{11} A)^{-1})z \le z$ by the second inequality of~\eqref{eq:twosided-k1}, a contradiction.
 
 It remains to exhibit $R$ satisfying~\eqref{eq:twosided-k1} on each of the two subintervals $D \in [d_{\mathrm{lo}}, d_{\mathrm{hi}}]$ in Table~\ref{tab:k1-intervals}.
 On each interval, $(1 - q_{\mathrm{lo}})^2 d_{\mathrm{lo}} \ge 1$ implies $1 - A^{-1/2} \ge q_{\mathrm{lo}}$ (since $A > D \ge d_{\mathrm{lo}}$), and $b_{\mathrm{hi}}^2 q_{\mathrm{lo}}^3 \ge 1$ together with $B^2(1 - A^{-1/2})^3 < 1$ forces $B < b_{\mathrm{hi}}$.
@@ -573,7 +593,7 @@ $13/10$ & $7/5$ & $61/500$ & $24$ & $61/50$ & $63/50$ \\
 \label{sec:mainproof}
 
 Let $a = (a_0, a_1, a_2) \in \Z^3$ fail Rado's condition.
-By invariance under nonzero scaling, coordinate permutation, and negation, we may divide out $\gcd(|a_0|, |a_1|, |a_2|)$, sort by absolute value, and negate if necessary to obtain a coprime non-Rado triple $(a_1, a_2, a_3)$ with $a_1 > 0$ and $0 < u_1 \le u_2 \le u_3$, where $u_i := |a_i|$.
+By invariance under nonzero scaling, coordinate permutation, and negation, we may divide out $\gcd(|a_0|, |a_1|, |a_2|)$, sort by absolute value, and negate if necessary to obtain a primitive ($\gcd(|a_1|, |a_2|, |a_3|) = 1$) non-Rado triple $(a_1, a_2, a_3)$ with $a_1 > 0$ and $0 < u_1 \le u_2 \le u_3$, where $u_i := |a_i|$.
 Write $S_{ij} := |a_i + a_j|$ and $S_{123} := |a_1 + a_2 + a_3|$.
 Because $a$ fails Rado's condition, all seven quantities $u_i, S_{ij}, S_{123}$ are positive.
 There are five exhaustive sign and size configurations (\texttt{MainBound.lean}).
@@ -667,7 +687,7 @@ Rewriting the failure of~\eqref{eq:prod34-twopos} gives
 \label{eq:notP-twopos}
 t^2 \sqrt{A}\,(\sqrt{A} - 1)^3 < 1.
 \end{equation}
-For $t \ge 40$ and $M := 271/250$, we have $40^2 M (M - 1)^3 > 1$, so $\sqrt{A} < 271/250$ and $A < (271/250)^2$.
+For $t \ge 40$ and $\mu := 271/250$, we have $40^2 \mu (\mu - 1)^3 > 1$, so $\sqrt{A} < 271/250$ and $A < (271/250)^2$.
 Moreover, $S_{23} / u_2 = A - 1 = (\sqrt{A} - 1)(\sqrt{A} + 1) < (521/250)(\sqrt{A} - 1)$, so~\eqref{eq:notP-twopos} with $\sqrt{A} > 1$ yields $S_{23}^3 < (521/250)^3 u_1^2 u_2$.
 Combining this with the exact weighted AM--GM inequality $8^8 S_{12}^7 S_{123} \le 7^7 (S_{12} + S_{123})^8 = 7^7 u_3^8$ (verified algebraically via $7^7(a+b)^8 - 8^8 a^7 b = (a - 7b)^2 P_6(a, b)$ with positive polynomial $P_6$), $S_{13} \le u_3$, and $S_{123} \le S_{23}$ inside~\eqref{eq:Qhi23} gives
 \begin{align*}
@@ -689,19 +709,19 @@ every factor is monotone in $(t, A)$ on any box $t \in [t_{\mathrm{lo}}, t_{\mat
 \label{eq:box-twopos}
 \left(1 + \frac{1}{t_{\mathrm{lo}}}\right)^7 \left(1 - \frac{1}{A_{\mathrm{hi}} t_{\mathrm{hi}}}\right)^7 \left(1 - \frac{1}{A_{\mathrm{hi}}}\right)^5 (A_{\mathrm{hi}} - 1)^3 \left(A_{\mathrm{hi}} - 1 - \frac{1}{t_{\mathrm{hi}}}\right)^{11} t_{\mathrm{hi}}^9 \ge 1.
 \end{equation}
-On each of the 24 intervals in Table~\ref{tab:boxes-2pos}, either~\eqref{eq:notP-twopos} (when $t_{\mathrm{lo}}^2 M (M - 1)^3 \ge 1$) forces $A \le M^2 =: A_{\mathrm{hi}}$, or $4 u_3 < 5(u_1 + u_2)$ forces $A \le \frac{5}{4}(1 + 1/t_{\mathrm{lo}}) =: A_{\mathrm{hi}}$ (box~2); in every box the left-hand side of~\eqref{eq:box-twopos} is strictly less than $1$.
+On each of the 24 intervals in Table~\ref{tab:boxes-2pos}, either~\eqref{eq:notP-twopos} (when $t_{\mathrm{lo}}^2 \mu (\mu - 1)^3 \ge 1$) forces $A \le \mu^2 =: A_{\mathrm{hi}}$, or $4 u_3 < 5(u_1 + u_2)$ forces $A \le \frac{5}{4}(1 + 1/t_{\mathrm{lo}}) =: A_{\mathrm{hi}}$ (box~2); in every box the left-hand side of~\eqref{eq:box-twopos} is strictly less than $1$.
 
 \begin{table}[t]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
-\caption{The 24 monotone intervals covering $t = u_2/u_1 \in [31/2, 40]$ in Subcase~4c (\texttt{MainBound.lean}). Box~2 uses $A_{\mathrm{hi}} = \frac{5}{4}(1 + 1/t_{\mathrm{lo}})$; every other box uses $A_{\mathrm{hi}} = M^2$ from~\eqref{eq:notP-twopos}. In all 24 boxes,~\eqref{eq:box-twopos} evaluates strictly below $1$.}
+\caption{The 24 monotone intervals covering $t = u_2/u_1 \in [31/2, 40]$ in Subcase~4c (\texttt{MainBound.lean}). Box~2 uses $A_{\mathrm{hi}} = \frac{5}{4}(1 + 1/t_{\mathrm{lo}})$; every other box uses $A_{\mathrm{hi}} = \mu^2$ from~\eqref{eq:notP-twopos}. In all 24 boxes,~\eqref{eq:box-twopos} evaluates strictly below $1$.}
 \label{tab:boxes-2pos}
 \begin{tabular}{@{}rlll@{\qquad}rlll@{\qquad}rlll@{}}
 \toprule
-\# & $t_{\mathrm{lo}}$ & $t_{\mathrm{hi}}$ & $M$ (or cap) &
-\# & $t_{\mathrm{lo}}$ & $t_{\mathrm{hi}}$ & $M$ &
-\# & $t_{\mathrm{lo}}$ & $t_{\mathrm{hi}}$ & $M$ \\
+\# & $t_{\mathrm{lo}}$ & $t_{\mathrm{hi}}$ & $\mu$ (or cap) &
+\# & $t_{\mathrm{lo}}$ & $t_{\mathrm{hi}}$ & $\mu$ &
+\# & $t_{\mathrm{lo}}$ & $t_{\mathrm{hi}}$ & $\mu$ \\
 \midrule
  1 & $31/2$   & $311/20$ & $2307/2000$ &  9 & $323/20$ & $327/20$ & $2299/2000$ & 17 & $193/10$ & $81/4$   & $2267/2000$ \\
  2 & $311/20$ & $623/40$ & $D$-cap     & 10 & $327/20$ & $331/20$ & $2297/2000$ & 18 & $81/4$   & $429/20$ & $2259/2000$ \\
@@ -819,137 +839,159 @@ This completes the proof of Theorem~\ref{thm:upper12}. \qed
 \end{tabular}
 \end{table}
 
-\section{The first 4-regular non-regular equation: \texorpdfstring{$3x + 6y = 11z$}{3x + 6y = 11z}}
-\label{sec:3611}
+\section{Kernel-checked 4-regularity and structure of \texorpdfstring{$x + 14y = 2z$}{x + 14y = 2z}}
+\label{sec:14}
 
-The triple $(3, 6, -11)$ fails Rado's condition because $3, 6, -11$, $3 + 6 = 9$, $3 - 11 = -8$, $6 - 11 = -5$, and $3 + 6 - 11 = -2$ are all nonzero.
-We prove Theorem~\ref{thm:3611} in three parts: the 5-colouring upper bound on $\Npos$, the explicit 4-colouring of $\{1, \dots, 2661\}$, and the cube-and-conquer SAT/LRAT proof that no 4-colouring of $\{1, \dots, 2662\}$ exists.
+The non-regular equation $x + 14y = 2z$ admits a compact augmented refutation on just $145$ vertices that replays directly inside Lean's kernel, together with a sharp $5$-term geometric progression threshold and a forced $4$-colour rainbow pattern.
+Note that $(1, 14, -2)$ fails Rado's condition because $1, 14, -2, 15, -1, 12, 13$ are all nonzero (\texttt{not\us rado\us one\us fourteen\us neg\us two}).
 
-\subsection{Five colours suffice on \texorpdfstring{$\Npos$}{Z>0}}
-\label{sec:3611-upper}
+\subsection{Colour-focusing dilation transfer}
+\label{sec:transfer}
 
-\begin{proposition}
-\label{prop:3611-five}
-There exists a $5$-colouring of $\Npos$ without a monochromatic solution of $3x + 6y = 11z$.
-In particular, $c(3, 6, -11) \le 5$.
+Fix positive integers $a, b, c \in \Npos$ and a palette size $r \in \Npos$.
+For a colouring $f : \N \to \{0, \dots, r - 1\}$ and a bound $R \in \N$, an \emph{augmented solution} of $ax + by = cz$ on $[0, R]$ is a triple $(x, y, z) \in \N^3$ with $0 < z$, $\max(x, y, z) \le R$, $ax + by = cz$, and the condition that $f(x) = f(z)$ whenever $x > 0$ and $f(y) = f(z)$ whenever $y > 0$ (\texttt{PositiveTransfer.AugmentedSolution}).
+In other words, either input $x$ or $y$ (but not $z$) is allowed to vanish, and only the positive coordinates are constrained to match the colour of $z$.
+The following transfer theorem---closely related to Golowich's colour-focusing reduction~\cite[Corollary~4]{golowich2014} (Corollary~2.3 in the arXiv version)---reduces positive $r$-regularity and finite dilation patterns to augmented colourings (\texttt{PositiveTransfer.lean}).
+
+\begin{proposition}[Colour-focusing dilation transfer]
+\label{prop:transfer}
+Let $a, b, c, r \in \Npos$.
+\begin{enumerate}
+\item[\textup{(a)}] If $f : \N \to \{0, \dots, r - 1\}$ avoids positive monochromatic solutions to $ax + by = cz$, then for every $R \in \N$ there exists $D \in \Npos$ such that the dilated colouring $n \mapsto f(Dn)$ has no augmented solution of $ax + by = cz$ on $[0, R]$ (\texttt{PositiveTransfer.\allowbreak exists\us dilate\us without\us augmented}).
+\item[\textup{(b)}] For every such avoiding colouring $f$, there exists a colouring $g : \N \to \{0, \dots, r - 1\}$ avoiding augmented solutions of $ax + by = cz$ on $[0, R]$ for all $R \in \N$, such that for every $R \in \N$ there exists $D \in \Npos$ with $f(Di) = g(i)$ for all $0 \le i \le R$ (\texttt{PositiveTransfer.\allowbreak exists\us augmented\us avoiding\us limit}).
+\item[\textup{(c)}] In particular, if there exists $R \in \N$ such that every $r$-colouring of $[0, R]$ admits an augmented solution of $ax + by = cz$, then $\neg\mathrm{AvoidsThree}(a, b, -c; r)$ (\texttt{PositiveTransfer.\allowbreak not\us avoidsThree\us of\us augmented}); consequently, whenever $(a, b, -c)$ admits some finite avoiding colouring, one has $c(a, b, -c) > r$ (\texttt{PositiveTransfer.\allowbreak lt\us minColours\us of\us augmented}).
+\end{enumerate}
 \end{proposition}
 
 \begin{proof}
-Write every $n \in \Npos$ uniquely as $n = 11^v u$ with $11 \nmid u$, and assign $n$ the colour corresponding to the unsigned residue class $\{\pm u \bmod 11\}$ among the five pairs $\{1, 10\}$, $\{5, 6\}$, $\{4, 7\}$, $\{3, 8\}$, and $\{2, 9\}$.
-Suppose $3x + 6y = 11z$ is a monochromatic positive solution, with $x = 11^{v_x} u_1$, $y = 11^{v_y} u_2$, and $z = 11^{v_z} u_3$.
-Then $v_{11}(3x) = v_x$, $v_{11}(6y) = v_y$, and $v_{11}(11z) = v_z + 1$, and the least of these three valuations is attained at least twice.
-Dividing by that power of $11$ and reducing modulo $11$ leaves one of four congruences:
+For~(a), fix $R \in \N$.
+We prove by induction on $k \in \N$ that there exists a uniform bound $T(k) \in \Npos$ (depending only on $a, b, c, r, R, k$) such that for every $r$-colouring $f : \N \to \{0, \dots, r - 1\}$ avoiding positive monochromatic solutions to $ax + by = cz$ whose dilates $n \mapsto f(Dn)$ ($D \in \Npos$) all admit an augmented solution on $[0, R]$, any subset $S \subseteq \{0, \dots, r - 1\}$ containing $\{f(t) : 1 \le t \le T(k)\}$ satisfies $|S| \ge k$.
+
+The base case $k = 0$ holds with $T(0) := 1$.
+For the inductive step $k \to k + 1$, let $T := T(k) \in \Npos$ be given by the induction hypothesis, and set $K := T \max(a, b)\, R!$.
+By the Hales--Jewett theorem in explicit finite-bound form (formalized via Mathlib's \texttt{Combinatorics.Line.\allowbreak exists\us mono\us in\us high\us dimension}), there exists a uniform $N \in \Npos$ (depending only on $r, R, K$) such that every colouring of $\N$ with the finite palette $\{0, \dots, r - 1\}^{R+1}$ admits $A, d \in \Npos$ with $A + Kd \le N$ and constant colour on $\{A + md : 0 \le m \le K\}$.
+Define
 \[
-3 u_1 + 6 u_2 \equiv u_3, \qquad 3 u_1 + 6 u_2 \equiv 0, \qquad 3 u_1 \equiv u_3, \qquad\text{or}\qquad 6 u_2 \equiv u_3 \pmod{11}.
+T(k + 1) := R N + c\, R!\, N T + 1.
 \]
-Because $x, y, z$ share a colour, there exist $u \not\equiv 0 \pmod{11}$ and signs $\varepsilon_1, \varepsilon_2, \varepsilon_3 \in \{\pm 1\}$ with $u_i \equiv \varepsilon_i u \pmod{11}$.
-Cancelling $u$ forces $11$ to divide one of
-\begin{align*}
-3\varepsilon_1 + 6\varepsilon_2 - \varepsilon_3 &\in \{\pm 2, \pm 4, \pm 8, \pm 10\}, &
-3\varepsilon_1 + 6\varepsilon_2 &\in \{\pm 3, \pm 9\}, \\
-3\varepsilon_1 - \varepsilon_3 &\in \{\pm 2, \pm 4\}, &
-6\varepsilon_2 - \varepsilon_3 &\in \{\pm 5, \pm 7\},
-\end{align*}
-none of which is a multiple of $11$.
-\end{proof}
-
-Proposition~\ref{prop:3611-five} is formalized in Lean~4 (module \nolinkurl{FiveColours/ThreeSixEleven.lean}) as \texttt{avoidsThree\_\allowbreak three\_\allowbreak six\_\allowbreak eleven} and \texttt{minColours\_\allowbreak three\_\allowbreak six\_\allowbreak eleven\_\allowbreak le\_\allowbreak five}.
-
-\subsection{Explicit 4-colouring of \texorpdfstring{$\{1, \dots, 2661\}$}{\{1, ..., 2661\}}}
-\label{sec:3611-lower}
-
-\begin{proposition}
-\label{prop:3611-2661}
-The interval $\{1, \dots, 2661\}$ admits a $4$-colouring without a monochromatic solution of $3x + 6y = 11z$.
-Hence $R_4(3x + 6y = 11z) \ge 2662$.
-\end{proposition}
-
-\begin{proof}
-For each $n \in \{1, \dots, 2661\}$, write $n = 11^v u$ with $11 \nmid u$.
-Because $2661 < 2 \cdot 11^3 = 2662$, the only integer in $\{1, \dots, 2661\}$ with $v \ge 3$ is $n = 11^3 = 1331$ (which has $v = 3$ and $u = 1$).
-Assign $n$ the colour $\chi(v, u \bmod 11) \in \{0, 1, 2, 3\}$ specified by the 31 entries of Table~\ref{tab:col2661}.
-The colour classes have sizes $92$, $1{,}018$, $775$, and $776$ for colours $0, 1, 2, 3$, respectively.
-Direct enumeration of all $643{,}721$ positive solutions $(x, y, z) \in \{1, \dots, 2661\}^3$ of $3x + 6y = 11z$ (checked by \texttt{cnc/check\_colouring.py} against \texttt{cnc/3-6-11-2662/colouring\_2661.txt}) confirms zero monochromatic solutions.
-\end{proof}
-
-\begin{table}[t]
-\centering
-\small
-\caption{Complete 31-class 11-adic 4-colouring of $\{1, \dots, 2661\}$ avoiding monochromatic solutions of $3x + 6y = 11z$. Here $n = 11^v u$ with $11 \nmid u$; row $v = 3$ applies solely to $n = 1331$. The colouring fails to extend as a $(v_{11}, u \bmod 11)$-class colouring at $n = 2662 = 2 \cdot 11^3$.}
-\label{tab:col2661}
-\begin{tabular}{@{}c*{10}{c}@{}}
-\toprule
-$v_{11}(n)$ & $u \equiv 1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ & $10 \pmod{11}$ \\
-\midrule
-$0$ & $3$ & $1$ & $3$ & $2$ & $1$ & $1$ & $3$ & $2$ & $1$ & $2$ \\
-$1$ & $2$ & $0$ & $0$ & $2$ & $1$ & $1$ & $3$ & $0$ & $0$ & $3$ \\
-$2$ & $2$ & $1$ & $3$ & $1$ & $0$ & $0$ & $1$ & $3$ & $3$ & $2$ \\
-$3$ & $2$ & --  & --  & --  & --  & --  & --  & --  & --  & --  \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Table~\ref{tab:col2661} also explains the origin of the threshold $2662 = 2 \cdot 11^3$: among colourings constant on the 11-adic classes $(v_{11}(n), u \bmod 11)$, valid 4-colourings exist up to $2661$ and stop at $2662$, where the second unit residue at valuation $v = 3$ enters.
-
-\subsection{Cube-and-conquer SAT/LRAT proof of \texorpdfstring{$R_4(3x + 6y = 11z) \le 2662$}{R\_4(3x + 6y = 11z) <= 2662}}
-\label{sec:3611-sat}
-
-We apply the cube-and-conquer methodology of Heule, Kullmann, Wieringa, and Biere~\cite{heule2012cnc} (as used for the Boolean Pythagorean triples problem~\cite{heule2016pythagorean}) together with certified LRAT proof checking~\cite{wetzler2014drattrim,cruzfilipe2017lrat}.
-
-\paragraph{1. Propositional encoding.}
-Fix $N = 2662$ and $K = 4$.
-Introduce $4N = 10{,}648$ Boolean variables $x_{n, k}$ (numbered $4(n - 1) + k + 1$ for $1 \le n \le 2662$ and $0 \le k \le 3$) representing the proposition ``integer $n$ receives colour $k$.''
-The CNF formula $F$ consists of three groups of clauses:
+Now let $f$ be any colouring satisfying the hypothesis and let $S \subseteq \{0, \dots, r - 1\}$ contain $\{f(m) : 1 \le m \le T(k + 1)\}$.
+Applying the Hales--Jewett bound $N$ to the lifted colouring $n \mapsto (f(in))_{i=0}^R \in \{0, \dots, r - 1\}^{R+1}$ yields $A, d \in \Npos$ with $A + Kd \le N$ (hence $A \le N$ and $d \le N$) such that $f(i(A + md)) = f(iA)$ for all $0 \le i \le R$ and $0 \le m \le K$.
+Put $U := R!\, d \in \Npos$.
+For every $1 \le i \le R$ and every $0 \le \ell \le T \max(a, b)$, writing $m := \ell (R! / i) \le K$ gives
+\[
+f(iA + \ell U) = f\bigl(i(A + md)\bigr) = f(iA).
+\]
+By hypothesis, the dilate $n \mapsto f(An)$ has an augmented solution $(x, y, z)$ on $[0, R]$; set $\mathrm{red} := f(zA)$.
+Since $1 \le zA \le RN < T(k + 1)$, we have $\mathrm{red} \in S$.
+We claim that the dilated colouring $h(t) := f(cUt)$ avoids $\mathrm{red}$ on $\{1, \dots, T\}$.
+Indeed, suppose $f(cUt) = \mathrm{red}$ for some $1 \le t \le T$:
 \begin{itemize}
-\item \emph{At-least-one-colour clauses} ($2{,}662$ clauses): $\bigvee_{k=0}^{3} x_{n, k}$ for every $1 \le n \le 2662$.
-\item \emph{Symmetry-breaking clauses} ($12$ clauses): along the fixed four-element sequence $(s_1, s_2, s_3, s_4) = (3, 4, 5, 9)$, for each $1 \le i \le 4$ and each $1 \le k \le 3$, include the clause
-\[
-\neg x_{s_i, k} \vee \bigvee_{j = 1}^{i - 1} x_{s_j, k - 1}.
-\]
-(For $i = 1$, this gives the three unit clauses $\neg x_{3, 1}, \neg x_{3, 2}, \neg x_{3, 3}$, forcing $s_1 = 3$ to have colour $0$.)
-To see soundness, take any valid 4-colouring $\chi : \{1, \dots, 2662\} \to \{0, 1, 2, 3\}$ and assign to each $n$ the single true variable $x_{n, \pi(\chi(n))}$, where $\pi \in S_4$ renames colours in order of first appearance along $(s_1, s_2, s_3, s_4)$.
-Because the equation constraints are invariant under colour permutations, the renamed colouring remains valid and satisfies all $12$ symmetry clauses.
-\item \emph{Forbidden monochromatic solutions} ($4 \times 644{,}204 = 2{,}576{,}816$ clauses): for every positive solution $(x, y, z) \in \{1, \dots, 2662\}^3$ of $3x + 6y = 11z$ and every $k \in \{0, 1, 2, 3\}$, include $\neg x_{x, k} \vee \neg x_{y, k} \vee \neg x_{z, k}$ (merging repeated literals if any variables coincide).
+\item if $x > 0$ and $y > 0$, then $(xA, yA, zA)$ is already a positive monochromatic solution of $ax + by = cz$ under $f$;
+\item if $x = 0$ and $y > 0$ (so $by = cz$), then $a(cUt) + b(yA) = c(zA + taU)$ and $f(zA + taU) = f(zA) = \mathrm{red}$ (since $ta \le T \max(a, b)$ and $1 \le z \le R$), giving the positive monochromatic solution $(cUt, yA, zA + taU)$;
+\item if $x > 0$ and $y = 0$ (so $ax = cz$), then symmetrically $(xA, cUt, zA + tbU)$ is a positive monochromatic solution;
+\item the case $x = y = 0$ contradicts $cz = 0$ with $c, z > 0$.
 \end{itemize}
-In total, $F$ has $10{,}648$ variables and $2{,}579{,}490$ clauses.
-Two independently written generators, \texttt{gen.py} + \texttt{cnf.py} and the standalone definition-level writer \texttt{cnf2.py}, produce byte-identical DIMACS files with digests
-\begin{center}
-\small
-MD5: \texttt{f06e4db9ccc4ce746bbddd1743c55fb7},\\
-SHA-256: \texttt{a11adc1a90a72c4ebb927257525697b877b0e913aec43f24e489c7c6e6111eb1}.
-\end{center}
+For every $1 \le t \le T$ we have $1 \le cUt = c\, R!\, d t \le c\, R!\, N T < T(k + 1)$, so $h(t) = f(cUt) \in S \setminus \{\mathrm{red}\}$.
+Moreover, every dilate of $h$ is a dilate of $f$ and hence still avoids positive monochromatic solutions and admits augmented solutions on $[0, R]$.
+Applying the induction hypothesis to $h$ and $S \setminus \{\mathrm{red}\}$ yields $|S \setminus \{\mathrm{red}\}| \ge k$, and since $\mathrm{red} \in S$, we conclude $|S| \ge k + 1$.
+This completes the induction.
 
-\paragraph{2. Splitting tree and independent cover verification.}
-The driver \texttt{cnc.py} partitions the search space by branching on the colour of one integer at a time, yielding a splitting tree (\texttt{tree.txt}) with $2{,}760$ internal split nodes and $4{,}243$ leaf cubes (\texttt{leaves.txt}), all at depth~$8$.
-The search phase took $266$ CPU-hours ($89$ CPU-hours with a $500{,}000$-conflict split limit, followed by $177$ CPU-hours solving depth-8 cubes directly up to $20{,}000{,}000$ conflicts; the hardest leaf required $2.7 \times 10^6$ conflicts).
+Setting $k = r + 1$ and $S = \{0, \dots, r - 1\}$ gives $r + 1 \le r$, a contradiction; hence some dilate $n \mapsto f(Dn)$ avoids augmented solutions on $[0, R]$.
 
-To prove that the $4{,}243$ leaves cover every satisfying assignment of $F$, an independent C program (\texttt{treecheck.c}, $84$ lines, sharing no code with \texttt{cnc.py}) parses $F$, \texttt{tree.txt}, and \texttt{leaves.txt}, verifies that the first $2{,}662$ clauses are the at-least-one-colour clauses, and performs its own unit propagation at every split node.
-Specifically, at each split node $(C, n)$ branching on integer $n$, for every colour $k \in \{0, 1, 2, 3\}$ not kept as a child, \texttt{treecheck} verifies that $F \cup C \cup \{x_{n, k}\}$ derives a contradiction by unit propagation alone ($4{,}038$ pruned colours across the tree).
-It then verifies by literal-by-literal sorting and binary search that the empty root is present and that every one of the $7{,}002$ kept children is either another split node ($2{,}759$ non-root nodes) or one of the $4{,}243$ listed leaves ($2{,}760 + 4{,}243 - 1 = 7{,}002$ and $7{,}002 + 4{,}038 = 4 \times 2{,}760$).
-Compiled with \texttt{-O2 -Wall -Wextra -Werror} and also with AddressSanitizer and UndefinedBehaviorSanitizer (\texttt{-fsanitize=address,undefined -fno-sanitize-recover=all}), \texttt{treecheck} exits with status~$0$ and prints \texttt{TREE COVERS}.
+For~(b), apply~(a) for each $R \in \N$ to choose $D_R \in \Npos$ such that $f_R(n) := f(D_R n)$ has no augmented solution on $[0, R]$.
+By sequential compactness of the product space $\{0, \dots, r - 1\}^\N$ (\texttt{CompactSpace.tendsto\us subseq}), a subsequence of $(f_R)$ converges pointwise to a colouring $g : \N \to \{0, \dots, r - 1\}$, which satisfies both assertions of~(b).
+Assertion~(c) follows immediately from~(a) and the definition of $\mincol$ via \texttt{Nat.sInf}.
+\end{proof}
 
-\paragraph{3. Certified LRAT refutations of all 4,243 leaves.}
-For every leaf cube $L$ in \texttt{leaves.txt}, \texttt{certify.py} appends the $8$ unit clauses of $L$ to $F$, invokes CaDiCaL~3.1.0~\cite{biere2024cadical} with \texttt{--lrat=true --binary=false}, and pipes the resulting LRAT proof directly into \texttt{lrat-check} from \texttt{drat-trim}~\cite{wetzler2014drattrim,cruzfilipe2017lrat}.
-Every single one of the $4{,}243$ leaves returned CaDiCaL exit code~$20$ (\texttt{UNSATISFIABLE}) and received \texttt{c VERIFIED} from \texttt{lrat-check}, recorded in \texttt{cert.jsonl} and audited by \texttt{cert\_summary.py} ($4{,}243$ verified, $0$ missing, $0$ failed).
-Summed over parallel workers, the certification pass took $795{,}090.1$ CPU-seconds ($\approx 221$ CPU-hours; minimum $10.7$\,s, median $91.0$\,s, maximum $1{,}246.4$\,s per leaf).
-Because the LRAT proofs were streamed through named pipes rather than stored on disk, independently re-checking all leaves requires re-running \texttt{certify.py}.
+\subsection{Kernel-checked 4-regularity and dyadic 6-colouring}
+\label{sec:14-bounds}
 
-\paragraph{4. Independent audits.}
-Two independent cross-vendor audits (by OpenAI \texttt{gpt-6.2-sol} and Google Gemini~4 Neon, recorded in~\cite{tanaka2026threesixeleven}) each wrote a fresh CNF generator from the mathematical definition (reproducing $F$ byte-for-byte), wrote an independent tree-cover checker (confirming the cover), and re-certified $23$ and $25$ leaves respectively, including the hardest leaves.
-The \texttt{gpt-6.2-sol} audit caught two defects in an earlier version of \texttt{treecheck.c} (matching cubes by a 64-bit hash rather than verbatim literal sequences, and calling \texttt{memcpy}/\texttt{memcmp} on a null pool pointer for an empty depth-0 cube); both were fixed and covered by sanitizer-tested unit tests in \texttt{test\_checkers.py}, and \texttt{certify.py} was tightened to require \texttt{lrat-check} exit status~$0$ in addition to \texttt{c VERIFIED} (which \texttt{lrat-check} emits precisely upon returning~$0$).
-Combining Propositions~\ref{prop:3611-five} and~\ref{prop:3611-2661} with this refutation proves Theorem~\ref{thm:3611}.
+We now establish Theorem~\ref{thm:14}(a) (\texttt{FourteenLower/Bound.lean}, \texttt{FourteenLower/DyadicSix.lean}).
 
-\section{Small-coefficient 4-colourability and undecided candidates}
+\begin{proof}[Proof of Theorem~\ref{thm:14}\textup{(a)}]
+\emph{Lower bound ($c(1, 14, -2) \ge 5$).}
+Consider the $145$-element vertex set
+\[
+V := \bigl\{2^i 3^j 5^k 7^\ell \le 2000 : 0 \le i, j, k, \ell \le 4\bigr\} \subset \{1, \dots, 2000\}.
+\]
+Every augmented solution $(x, y, z) \in (\{0\} \cup V)^2 \times V$ of $x + 14y = 2z$ forbids the nonzero vertices in $\{x, y, z\}$ from sharing a colour.
+There are $1{,}375$ distinct augmented edges on $V$ ($264$ binary pairs and $1{,}111$ triples); omitting the $114$ triples that contain a forbidden pair leaves $1{,}261$ irredundant forbidden edges ($264$ binary pairs and $997$ triples).
+In particular, $\{1, 2, 14\}$ forms a forbidden triangle via the three augmented solutions
+\[
+2 + 14 \cdot 0 = 2 \cdot 1, \qquad 14 + 14 \cdot 1 = 2 \cdot 14, \qquad 0 + 14 \cdot 2 = 2 \cdot 14,
+\]
+so any $4$-colouring of $V$ avoiding augmented solutions can be permuted so that $(1, 2, 14) \mapsto (0, 1, 2)$ (\texttt{FourteenLower.augmented\us of\us no\us model}).
+Encoding $4$-colourability of $V$ with one Boolean variable per $(v, k) \in V \times \{0, 1, 2, 3\}$ gives a propositional clause system with $4 \times 145 = 580$ variables and $145 + 4(264 + 997) + 3 = 5{,}192$ initial clauses: $145$ at-least-one-colour clauses, $4 \times 1{,}261$ forbidden-edge clauses, and $3$ unit symmetry-breaking clauses.
+
+An LRAT refutation~\cite{cruzfilipe2017lrat} (\nolinkurl{one-fourteen-two/four-colour-refutation.lrat}) derives the empty clause (ID $26{,}433$) in $21{,}241$ reverse unit propagation (RUP) steps.
+Rather than trusting any external CNF generator or SAT proof checker, the Lean~4 metaprogram \texttt{replay\us fourteen} (\texttt{FourteenLower/Replay.lean} and \texttt{ClauseReplay.lean}) generates all $5{,}192$ initial clause proof terms directly from the mathematical definition of \texttt{FourteenLower.Model}, reads the LRAT hints at elaboration time, and constructs ordinary Lean kernel proof terms (applications, lambdas, and let-bindings) for every derived clause, culminating in a kernel-checked refutation \texttt{noFourteenModel : FourteenLower.Model -> False} using zero \texttt{native\us decide} and only the three standard axioms.
+Applying Proposition~\ref{prop:transfer}(c) with $R = 2000$ and $r = 4$ (together with Theorem~\ref{thm:upper12} to ensure finiteness of $\mincol$) gives \texttt{minColours\us one\us fourteen\us neg\us two\us ge\us five}: $5 \le c(1, 14, -2)$.
+
+\emph{Upper bound ($c(1, 14, -2) \le 6$).}
+Write every $n \in \Npos$ uniquely as $n = 2^v u$ with $u$ odd, and define the $6$-colouring (\texttt{FourteenLower.dyadicSix})
+\[
+\chi_6(n) := 2\bigl(v \bmod 3\bigr) + \left\lfloor \frac{u \bmod 4}{2} \right\rfloor \in \{0, 1, 2, 3, 4, 5\},
+\]
+which records the pair $(v_2(n) \bmod 3,\; u_2(n) \bmod 4)$.
+Suppose $x + 14y = 2z$ is a monochromatic positive solution, with $x = 2^i u$, $y = 2^j v$, and $z = 2^k w$ ($u, v, w$ odd).
+Then $i \equiv j \equiv k \pmod 3$ and $u \equiv v \equiv w \pmod 4$.
+The minimum of the three $2$-adic valuations $v_2(x) = i$, $v_2(14y) = j + 1$, and $v_2(2z) = k + 1$ must be attained at least twice.
+Because $i \equiv j \equiv k \pmod 3$, neither $i = j + 1$ nor $i = k + 1$ is possible; therefore $j + 1 = k + 1 \le i$, so $j = k$ and $i \ge j + 1$.
+Congruence $i \equiv j \pmod 3$ then forces $i \ge j + 3$, so $d := i - j - 1 \ge 2$.
+Dividing $x + 14y = 2z$ by $2^{j+1}$ gives
+\[
+4 \cdot 2^{d-2} u + 7v = w.
+\]
+Reducing modulo $4$ yields $-v \equiv 7v \equiv w \equiv v \pmod 4$, which is impossible since $v$ is odd.
+Hence $\chi_6$ avoids monochromatic solutions (\texttt{FourteenLower.dyadicSix\us avoids}), proving $c(1, 14, -2) \le 6$ (\texttt{minColours\us one\us fourteen\us neg\us two\us le\us six}).
+\end{proof}
+
+\subsection{Exact 5-term progression threshold and 4-colour rainbow diamond}
+\label{sec:14-structure}
+
+The dilation transfer Proposition~\ref{prop:transfer}(b) also extracts fine structural theorems for $x + 14y = 2z$ (\texttt{WindowModel.lean}, \texttt{Window.lean}, and \texttt{Rainbow.lean} under \nolinkurl{FourteenLower/}).
+
+\begin{proof}[Proof of Theorem~\ref{thm:14}\textup{(b)}]
+Set $(w_0, w_1, w_2, w_3, w_4) := (16, 56, 196, 686, 2401)$, where $w_i = 2^{4-i} 7^i$.
+Suppose toward a contradiction that $R \subseteq \Npos$ avoids positive solutions to $x + 14y = 2z$ yet meets $\{w_i n : 0 \le i \le 4\}$ for every $n \in \Npos$.
+Define a $5$-colouring $f : \N \to \{0, 1, 2, 3, 4\}$ by setting $f(0) := 0$, $f(n) := 0$ whenever $n > 0$ and $16n \in R$, and otherwise choosing an index $i \in \{0, \dots, 4\}$ such that $w_i n \in R$.
+Then $w_{f(n)} n \in R$ for every $n \in \Npos$, so $f$ avoids positive monochromatic solutions to $x + 14y = 2z$: any monochromatic solution $(x, y, z)$ of colour $i$ scales to a solution $(w_i x, w_i y, w_i z) \in R^3$.
+Applying Proposition~\ref{prop:transfer}(b) to $f$ yields a $5$-colouring $g$ avoiding augmented solutions on all $[0, B]$ such that every finite prefix of $g$ occurs as a dilate of $f$.
+Define $R' := \{n \in \Npos : g(n) = 0\}$ (\texttt{FourteenLower.Window.\allowbreak model\us of\us cover} in \texttt{WindowModel.lean}).
+Then $R'$ avoids augmented solutions of $x + 14y = 2z$, and $R'$ still meets $\{w_i n : 0 \le i \le 4\}$ for every $n \in \Npos$: indeed, pick $D \in \Npos$ such that $g(m) = f(Dm)$ for all $m \le 2401 n$; because $R$ meets $\{w_i (16Dn) : 0 \le i \le 4\}$ at some index $i$, we have $16 (D w_i n) \in R$, hence $f(D w_i n) = 0$ by the priority of index~$0$, and therefore $g(w_i n) = 0$.
+
+Now consider the finite propositional refutation encoded in a compact binary varint-encoded RUP format in \nolinkurl{one-fourteen-two/five-window.rup} over $720$ positive integer vertices: $16{,}154$ negative augmented-edge clauses forbidding $R'$ from containing an augmented solution, $432$ positive $5$-term window clauses enforcing $R' \cap \{w_i n : 0 \le i \le 4\} \ne \emptyset$, and $34{,}696$ derived RUP clauses ending in the empty clause.
+The Lean~4 metaprogram \texttt{replay\us five\us window} (\texttt{WindowReplay.lean}) builds a private kernel-checked proof term \texttt{noModel : Model -> False} inside \texttt{FourteenLower.Window}, contradicting the existence of $R'$ and establishing \texttt{FourteenLower.Window.\allowbreak exists\us five\us avoiding\us red} (\texttt{Window.lean}).
+
+For sharpness at length $6$, take $R := \{n \in \Npos : \chi_6(n) = 0\}$ from the dyadic $6$-colouring of Section~\ref{sec:14-bounds} (in Lean~4, subsets are encoded as predicates on $\N$ restricted to positive integers in the theorem hypotheses).
+By \texttt{FourteenLower.dyadicSix\us avoids}, $R$ avoids positive solutions to $x + 14y = 2z$.
+For any $n = 2^v u \in \Npos$ ($u$ odd), the six terms $2^{5-i} 7^i n$ ($0 \le i \le 5$) have $2$-adic valuations $5 - i + v$ cycling modulo $3$ and odd parts $7^i u \equiv (-1)^i u \pmod 4$ alternating modulo $4$; since $\gcd(3, 2) = 1$, they hit all six pairs in $(\Z/3\Z) \times (\Z/4\Z)^\times$ (\texttt{FourteenLower.dyadicSix\us hits}), and in particular hit colour~$0$ (\texttt{FourteenLower.Window.\allowbreak exists\us red\us hitting\us six}).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:14}\textup{(c)}]
+Let $f : \Npos \to \{0, 1, 2, 3, 4\}$ avoid positive monochromatic solutions to $x + 14y = 2z$, and pass via Proposition~\ref{prop:transfer}(b) to an augmented-avoiding limit $g : \N \to \{0, 1, 2, 3, 4\}$.
+For every $n \in \Npos$, the augmented solutions
+\[
+2n + 14 \cdot 0 = 2 \cdot n, \qquad 0 + 14 \cdot n = 2 \cdot (7n), \qquad 14n + 14 \cdot n = 2 \cdot (14n)
+\]
+force $g(n) \ne g(2n)$, $g(n) \ne g(7n)$, and $g(n) \ne g(14n)$, while applying the first two relations to $7n$ and $2n$ forces $g(7n) \ne g(14n)$ and $g(2n) \ne g(14n)$.
+Thus five of the six pairs in $\{n, 2n, 7n, 14n\}$ are already forced distinct.
+Suppose toward a contradiction that $\{g(n), g(2n), g(7n), g(14n)\}$ never has four distinct colours; then the sixth pair must satisfy $g(2n) = g(7n)$ for all $n \in \Npos$.
+By induction on $i \in \{0, 1, 2, 3, 4\}$, this yields $g(7^i 2^{4-i} x) = g(16x)$ for every $x \in \Npos$.
+Setting $h(x) := g(16x)$ therefore gives a $5$-colouring $h$ avoiding every lifted augmented instance $7^i 2^{4-i} x + 14 \cdot 7^j 2^{4-j} y = 2 \cdot 7^k 2^{4-k} z$ with $0 \le i, j, k \le 4$ and $z > 0$.
+In particular, $\{6, 12, 18, 45\}$ forms a $4$-clique of pairwise distinct colours under $h$, which we normalize to $(0, 1, 2, 3)$.
+Over the $37$-element vertex set $\{3, 4, 6, 8, \dots, 204\}$ (\texttt{FourteenLower/Rainbow.lean}), the lifted augmented equations determine a finite hypergraph whose $5$-colourability is refuted by a direct backtracking proof term checked inside Lean's kernel (\texttt{refute\us diamond\us period}).
+Hence some $n \in \Npos$ has $g(n), g(2n), g(7n), g(14n)$ pairwise distinct; pulling back along a dilate $D \in \Npos$ agreeing with $g$ on $\{1, \dots, 14n\}$ gives $f(Dn), f(2Dn), f(7Dn), f(14Dn)$ pairwise distinct (\texttt{FourteenLower.Rainbow.\allowbreak exists\us rainbow\us diamond}).
+\end{proof}
+
+\section{Small-coefficient 4-colourability up to coefficient 8}
 \label{sec:small}
-
-\subsection{Lean~4 proof for \texorpdfstring{$0 < |a_i| \le 8$}{0 < |a\_i| <= 8}}
-\label{sec:small-lean}
 
 Every non-Rado triple $(a_0, a_1, a_2) \in \Z^3$ with $0 < |a_i| \le 8$ either has all coefficients of the same sign (1-colourable) or, after negation, permutation, and dividing out the greatest common divisor, reduces to an equation
 \[
 a x + b y = c z, \qquad 1 \le a \le b \le 8,\quad 1 \le c \le 8,\quad \gcd(a, b, c) = 1,\quad a \ne c,\quad b \ne c,\quad a + b \ne c.
 \]
-There are exactly $187$ such normalized equations.
+There are exactly $187$ such normalized equations (extending the $43$ normalized equations in the range $1 \le a, b, c \le 5$ classified in~\cite{changdeloerawesley2022issac,changdeloerawesley2022arxiv}).
 In \nolinkurl{TruthMines/RadoBoundedness/FourColours/Main.lean}, the kernel-evaluated Boolean check \texttt{coverCheck\_eq\_true} verifies that every non-regular triple in $\{1, \dots, 8\}^3$ normalizes into the $187$-element list \texttt{certTriples}.
 Each of the $187$ equations is proved 4-colourable by one of two methods:
 
@@ -966,7 +1008,7 @@ a' u_x + b' u_y = p^d c' u_z, \qquad a' u_x + p^d b' u_y = c' u_z, \qquad\text{o
 \]
 for some gap $d \ge 0$.
 Because $p^d \bmod p^k$ vanishes for all $d \ge k$ while $d \bmod m$ is periodic of period $m$, every gap $d \ge 0$ shares both $(d \bmod m)$ and $(p^d \bmod p^k)$ with some representative $d' \in \{0, \dots, k + m - 1\}$.
-Modulo $p^k$, specifying two of the three unit parts determines the third uniquely.
+Modulo $p^k$, because $a', b', c'$ are coprime to $p$ and hence invertible modulo $p^k$, specifying the two unit parts other than a minimal-valuation term with unit coefficient determines the remaining unit part uniquely.
 Thus the finite Boolean procedure \texttt{padicCheck} in \texttt{PadicClass.lean} tests all $r \in \{0, \dots, m - 1\}$, $d \in \{0, \dots, k + m - 1\}$, and residue pairs $(u, w) \in \{0, \dots, p^k - 1\}^2$; theorem \texttt{padicColour\_not\_monochromatic} proves that passing \texttt{padicCheck} guarantees no monochromatic positive solution over all of $\Npos$.
 Table~\ref{tab:padic-le8} records the distribution of $(p, m, k)$ across the $183$ equations, each verified inside Lean's kernel via \texttt{decide +kernel} in \texttt{Certificates.lean}.
 
@@ -996,61 +1038,247 @@ The remaining four equations are coloured by $\chi(n) = \lfloor \log_R n \rfloor
 \item $x + 8y = 3z$ ($R = 2, M = 4$): since $3z > 8y > 6y$, we have $z > 2y$, hence $\lfloor \log_2 z \rfloor \ge \lfloor \log_2 y \rfloor + 1$.
 Equal colour modulo~$4$ forces $\lfloor \log_2 z \rfloor \ge \lfloor \log_2 y \rfloor + 4$, so $z > 8y$, whence $2z < 3z - 8y = x < 3z < 4z$ and $\lfloor \log_2 x \rfloor - \lfloor \log_2 z \rfloor \in \{1, 2\}$, contradiction.
 \end{itemize}
-This proves Theorem~\ref{thm:small}(a).
+This proves Theorem~\ref{thm:small}.
 
-\subsection{Certificates up to coefficient 20 and remaining candidates}
-\label{sec:small-20}
+\section{Structural obstructions to an 11-colour counterexample and sub-12-colouring criteria}
+\label{sec:obs11}
 
-For $1 \le a \le b \le 20$, $1 \le c \le 20$ with $\gcd(a, b, c) = 1$, there are $3{,}181$ non-regular equations $ax + by = cz$.
-A SAT-guided search over $p$-adic class systems and rational-base logarithmic class systems $\lfloor \log_R n \rfloor \bmod M$ ($R = \mathrm{num}/\mathrm{den} > 1$) produced $3{,}153$ explicit 4-colouring certificates stored in \texttt{certificates.jsonl}: $3{,}063$ $p$-adic and $90$ logarithmic.
+Remark~\ref{rem:cutoff} shows that the uniform $p$-adic valuation bounds of Section~\ref{sec:padic} stop at $M = 12$.
+Rather than abandoning $M = 11$, we analyze what a primitive counterexample to $c(a) \le 11$ would have to look like by sharpening the local $p$-adic and Archimedean colourings specifically at $M = 11$ and aggregating the resulting divisibility constraints across all primes.
+Every theorem in this section is formalized in Lean~4 under \nolinkurl{TruthMines/RadoBoundedness/} at commit \texttt{f7e3e99}, and six headline corollaries are registered in \texttt{PALOMAR-2026-12-07-000044}~\cite{tanaka2026palomar}.
 
-Two checkers written separately from the search verify every certificate over all of $\Npos$:
+Throughout this section, let $a = (a_0, a_1, a_2) \in \Z^3$ be a primitive ($\gcd(|a_0|, |a_1|, |a_2|) = 1$) non-Rado triple with $c(a) > 11$ (equivalently $\neg\mathrm{AvoidsThree}(a_0, a_1, a_2; 11)$).
+If all three coefficients shared a sign, then $a_0 x_0 + a_1 x_1 + a_2 x_2 = 0$ would have no positive solution and $c(a) = 1 \le 11$.
+Hence, after negating and permuting coefficients if necessary, we may place $a$ in ordered mixed-sign form $(u, v, -w)$ with $0 < u \le v$, $0 < w$, and $\gcd(u, v, w) = 1$ (written $(a, b, -c)$ when no clash with the triple name arises).
+Set
+\begin{align*}
+H &:= \max(|a_0|, |a_1|, |a_2|) = \max(v, w), &
+s &:= \min(|a_0|, |a_1|, |a_2|) = \min(u, w), \\
+Z &:= |a_0 a_1 a_2|, &
+D &:= |(a_0 + a_1)(a_0 + a_2)(a_1 + a_2)|, \\
+T &:= |a_0 + a_1 + a_2|, &
+S &:= DT, \\
+U &:= \prod_{0 \le i < j \le 2} \gcd(|a_i|, |a_j|), &
+g_{\min} &:= \min_{0 \le i < j \le 2} \gcd(|a_i|, |a_j|),
+\end{align*}
+and $R := \rad(ZS)$, where $\rad(n) := \prod_{p \mid n} p$ denotes the radical of a positive integer $n$.
+Because $a$ is non-Rado, all seven subset sums in $ZS$ are nonzero.
+
+\subsection{Height--minimum, small minimum, and two-scale obstructions}
+\label{sec:obs-height}
+
+When $M = 11$, applying the 3-fold circular colouring of Proposition~\ref{prop:two-eq-vp} yields $(M - 3)/3 = 8/3$ in place of $3$: for any prime $p$ dividing two coefficients $a_i, a_j$ and not the third, failure of $11$-colourability forces
+\begin{equation}
+\label{eq:shared11}
+\vp(a_i) = \vp(a_j) \qquad \text{and} \qquad 8\,\vp(a_i) < 3\,\vp(a_i + a_j)
+\end{equation}
+(\texttt{shared\us valuation\us bounds\us of\us not\us avoids\us eleven} in \texttt{PairDivisibility.lean}).
+Aggregating \eqref{eq:shared11} and the corresponding singleton valuation bounds across all primes yields two global divisibility relations (\texttt{PairDivisibility.lean}): for every permutation $(x, y, z)$ of $(a_0, a_1, a_2)$,
+\begin{align}
+(|x|\,|y|)^{20} &\mid |z|^{20}\, |x + y + z|^{32}\, |x + y|^{15}, \label{eq:pair-dvd} \\
+|x|^3 (|y|\,|z|)^5 &\mid \gcd(|y|, |z|)^{10}\, (|x + y|\,|x + z|)^3\, |x + y + z|^5. \label{eq:pair-gcd-dvd}
+\end{align}
+Pairing \eqref{eq:pair-dvd} with the 11-colour Archimedean weight cap $w < \mathrm{cap}(u, w) + \mathrm{cap}(v, w)$ in the ordered form $ux + vy = wz$---where $\mathrm{cap}(x, w) := \sqrt{xw}$ for $x < w$ and $\mathrm{cap}(x, w) := w^2 / x$ for $x \ge w$---forces the polynomial height--minimum inequality
+\begin{equation}
+\label{eq:height-min}
+H^{11} \le 40^{11}\, s^{29}
+\end{equation}
+(\texttt{coefficient\us height\us of\us not\us avoids\us eleven} in \texttt{CoefficientHeight.lean}).
+
+Combined with~\eqref{eq:height-min}, any upper bound on $s$ restricts $(u, v, w)$ to a finite box.
+A kernel-checked sieve (\texttt{minColours\us le\us eleven\us of\us min\us le\us six} in \texttt{SmallMinimum.lean}, \texttt{minColours\us le\us eleven\us of\us small\us coefficient} in \texttt{ElevenColours.lean}) resolves all primitive triples with $s \le 6$, establishing $s \ge 7$ in Theorem~\ref{thm:obs11}(a).
+As an immediate corollary, if the coefficient product divides the pair-sum product ($Z \mid D$), then the divisibility $Z^4 \mid D^3 T (Z / \gcd(Z, D))^4$ (\texttt{pair\us sum\us denominator\us dvd\us of\us not\us avoids\us eleven} in \texttt{SingletonPowers.lean}) and Archimedean bounds force $s^2 \le 48 (Z / \gcd(Z, D))^4 = 48$, hence $s \le 6$ and $c(a) \le 11$ (\texttt{minColours\us le\us eleven\us of\us product\us dvd\us pair\us sums} in \texttt{ElevenColours.lean}).
+
+Separately, a two-scale Archimedean 11-colouring (\texttt{TwoScaleEleven.lean}) eliminates wide coefficient gaps without arithmetic assumptions:
 \begin{itemize}
-\item \texttt{verify\_padic.py} enumerates every reachable $p$-adic class triple across one period modulo $m$ and gaps $1 \le d < k + m$ (together with $d = 0$ where all three terms share the minimal valuation), refusing any monochromatic triple or malformed input.
-\item \texttt{verify\_log.py} works in exact rational arithmetic (\texttt{fractions.Fraction}): writing $i = b_R(x)$ and $j = b_R(y) = i + D$, any solution satisfies $b_R(z) - i \in \{L(D), L(D) + 1\}$ with $L(D) = \lfloor \log_R((a + b R^D)/c) \rfloor$.
-It computes exact thresholds $W_+, W_-$ beyond which $L(D) = D + \lfloor \log_R(b/c) \rfloor$ (for $D \ge W_+$) and $L(D) = \lfloor \log_R(a/c) \rfloor$ (for $D \le -W_-$), and checks the finite central window $[-W, W]$ plus one period $M$ in each tail.
+\item if $0 < u \le v < w$ and $u (w/u)^{3/8} + v \sqrt{w/v} \le w$ (equivalently $(u/w)^{5/8} + (v/w)^{1/2} \le 1$), then $c(u, v, -w) \le 11$;
+\item if $0 < u \le v$, $0 < w \le 2u$, $2w \le v$, and $8 \max(u, w)^3 w^5 \le |u - w|^3 v^5$, then $c(u, v, -w) \le 11$;
+\item if $16u \le w \le 4v$, $v \le 2w$, and $c(u, v, -w) > 11$, then $|v - w|^8 \le 4^8 u^5 w^3$.
 \end{itemize}
-Running \texttt{check.py 400} verifies all $3{,}153$ certificates rigorously and additionally scans all solutions up to $N = 400$ by brute force with zero failures (a brute-force scan up to $N = 1{,}500$ also passed with zero failures).
-Table~\ref{tab:cert-bounds} summarizes coverage as a function of the coefficient bound $B = \max(a, b, c)$.
+In particular, any counterexample with $u \ll w$ must lie in the cusp $|v - w| / w \le 4(u / w)^{5/8}$, where $v$ and $w$ are nearly equal relative to $u$.
+
+\subsection{Terminal angular lifts, height lower bound, and \texorpdfstring{$abc$}{abc} obstructions}
+\label{sec:obs-abc}
+
+To force large height and an $abc$ obstruction, we extract a positive valuation surplus at every prime dividing $ZS$.
+For every prime $p \ge 7$ dividing $ZS$, the $11$-colour local obstructions imply
+\begin{equation}
+\label{eq:prime-surplus}
+4\,\vp(Z) + 1 \le 3\,\vp(S)
+\end{equation}
+(\texttt{SubsetSumDivisibility.\allowbreak prime\us divisor\us surplus}).
+For small singleton primes $p \in \{3, 5\}$, the standard first-digit colourings do not have enough distinct residues to match~\eqref{eq:prime-surplus}; instead, \texttt{TerminalAngularLifts.lean} lifts the modular colouring to $p$-adic angular digits keeping $k = 2$ extra base-$3$ digits at $p = 3$ and $k = 1$ extra base-$5$ digit at $p = 5$ (yielding an $11$-colouring whenever $3(e + k) \le 2d$), while $p = 2$ is treated via dedicated $2$-adic valuation bounds (\texttt{SubsetSumDivisibility.lean}).
+Aggregating across all primes gives, for every squarefree divisor $m \mid ZS$, the two global divisor budgets (\texttt{SubsetSumRadical.lean}):
+\begin{align}
+32\, m^5 Z^{20} &\mid 15\, S^{15} T^2, \label{eq:sqfree-budget} \\
+2\, m\, Z^4 &\mid 3^{11} 5^5 S^3. \label{eq:terminal-budget}
+\end{align}
+
+Next, a collection of kernel-checked finite first-unit-digit colouring certificates---colouring the $p$-adic unit part $u_p(n) = n / p^{\vp(n)} \bmod p$ (\texttt{AuxiliaryUnitTiles.lean} for $p \le 41$, together with \texttt{AuxiliaryDigit\allowbreak Certificate.lean} and \texttt{AuxiliaryPrime43.lean}--\texttt{AuxiliaryPrime97.lean} for $43 \le p \le 97$)---shows that for every prime $p \le 97$, if $p \nmid ZS$ then $a$ admits an $11$-colouring.
+Consequently, every counterexample to $c(a) \le 11$ must satisfy $79\# \mid ZS$ and in fact $97\# \mid ZS$, where
+\begin{align*}
+79\# &= 3{,}217{,}644{,}767{,}340{,}672{,}907{,}899{,}084{,}554{,}130, \\
+97\# &= 2{,}305{,}567{,}963{,}945{,}518{,}424{,}753{,}102{,}147{,}331{,}756{,}070.
+\end{align*}
+
+In the ordered form $ux + vy = wz$, combining~\eqref{eq:terminal-budget} at $m = 41\#$ rules out the compact regime $S^3 \le 59 Z^4$, leaving the cusp estimate $u S^{12} \le 172^4 w Z^{16}$.
+Substituting~\eqref{eq:terminal-budget} once more gives, for every squarefree $m \mid ZS$,
+\begin{equation}
+\label{eq:sqfree-cusp}
+(2m)^4\, u \le (172 \cdot 3^{11} \cdot 5^5)^4\, w
+\end{equation}
+(\texttt{SubsetSumRadical.\allowbreak squarefree\us cusp} in \texttt{TerminalCusp.lean}).
+Setting $m = 79\#$ in~\eqref{eq:sqfree-cusp} immediately gives the aspect-ratio bound
+\begin{equation}
+\label{eq:aspect79}
+10^{79} u < w
+\end{equation}
+(\texttt{QuadraticAbc.\allowbreak aspect\us ratio\us of\us not\us avoids\us eleven} in \texttt{CuspQuality.lean}).
+Since $s = \min(u, w) = u$ and $w \le H$, combining~\eqref{eq:aspect79} with~\eqref{eq:height-min} yields
+\[
+(10^{79})^{29}\, u^{29} < w^{29} \le H^{29} = H^{18} H^{11} \le 40^{11} H^{18} u^{29},
+\]
+so $H^{18} > 10^{2291} / 40^{11} > (10^{126})^{18}$, forcing
+\begin{equation}
+\label{eq:H126}
+H > 10^{126}
+\end{equation}
+(\texttt{minColours\us le\us eleven\us of\us height\us le\us ten\us pow\us 126} in \texttt{CuspQuality.lean}, Palomar).
+This completes the proof of Theorem~\ref{thm:obs11}(a).
+
+Setting $m = R = \rad(ZS)$ in~\eqref{eq:sqfree-cusp} and eliminating $u$ via~\eqref{eq:height-min} in the same way gives
+\begin{equation}
+\label{eq:R-vs-H}
+(2R)^{116} \le 40^{11} (172 \cdot 3^{11} \cdot 5^5)^{116} H^{18} \le 2^{116} \cdot 10^{1260} H^{18},
+\qquad\text{so}\qquad
+R^{116} \le 10^{1260} H^{18}
+\end{equation}
+(\texttt{QuadraticAbc.\allowbreak cusp\us bounds} in \texttt{CuspQuality.lean}).
+To turn~\eqref{eq:R-vs-H} into a standard coprime $abc$ triple, \texttt{QuadraticAbc.\allowbreak exists\us abc\us with\us radical} applies the polynomial identity
+\[
+uv - w(u + v - w) = (u - w)(v - w)
+\]
+across all three opposite-pair partitions, chooses the partition maximizing the reduced sum $K = x + y$, and cancels the common factor $G$ (which satisfies $G^4 \mid D^3 T^5$ and $N \le G K^3$ for the unreduced partition product $N$) from the Archimedean bound $H^{10} D^3 T^5 \le 4^{15} N^4$ to obtain coprime positive integers $x, y$ with $K := x + y$ satisfying
+\begin{equation}
+\label{eq:quad-abc}
+H^{10} \le 4^{15} K^{12} \qquad \text{and} \qquad r := \rad\bigl(xy(x + y)\bigr) \le R.
+\end{equation}
+We now deduce Theorem~\ref{thm:obs11}(b).
+Suppose for contradiction that $K^5 \le r^{17}$.
+Raising~\eqref{eq:quad-abc} to the $145$-th power and substituting $K^5 \le r^{17} \le R^{17}$ together with~\eqref{eq:R-vs-H} yields
+\begin{align*}
+H^{1450}
+&= (H^{10})^{145}
+ \le (4^{15})^{145} (K^5)^{348}
+ \le (4^{15})^{145} (R^{116})^{51} \\
+&\le (4^{15})^{145} (10^{1260})^{51} H^{918}
+ = 4^{2175} \cdot 10^{64260} H^{918}.
+\end{align*}
+Dividing by $H^{918}$ gives $H^{532} \le 4^{2175} \cdot 10^{64260} < 10^{65710}$, contradicting $H^{532} > (10^{126})^{532} = 10^{67032}$ from~\eqref{eq:H126}.
+Hence $\rad(xy(x + y))^{17} < (x + y)^5$, which means the Oesterl\'e--Masser $abc$ quality~\cite{masser1985,oesterle1988} satisfies
+\[
+q(x, y, x + y) := \frac{\log(x + y)}{\log \rad(xy(x + y))} > \frac{17}{5} = 3.4.
+\]
+(For comparison, the largest known $abc$ quality is Reyssat's example $2 + 3^{10} \cdot 109 = 23^5$ with $q \approx 1.62991$.)
+This proves Theorem~\ref{thm:obs11}(b) (\texttt{QuadraticAbc.\allowbreak exists\us abc\us quality\us gt\us seventeen\us fifths} and \texttt{minColours\us le\us eleven\us of\us abc\us seventeen\us fifths} in \texttt{CuspQuality.lean}, both in Palomar).
+
+An alternative, direct linear construction (\texttt{AbcObstruction.lean}) avoids the quadratic identity and exhibits a coefficient pair $(a_i, a_j)$ itself whose reduced triple $(x, y, w') = (|a_i|/g, |a_j|/g, |a_i + a_j|/g)$ ($g = \gcd(|a_i|, |a_j|)$, $K = \max(x, y, w')$, $r = \rad(xyw')$) satisfies
+\[
+H r^{72} \le 2^{9500} K^{72} \qquad \text{and} \qquad r^{72} \le 2^{9501} K^{71}.
+\]
+In particular, even an ineffective $abc$ estimate of the form $(x + y)^{100} \le C \rad(xy(x + y))^{101}$ implies an absolute height bound $B$ on all primitive counterexamples to $c(a) \le 11$ (\texttt{bounded\us obstruction\us height\us of\us abc\us estimate} in \texttt{AbcObstruction.lean}).
+
+\subsection{Pair greatest common divisors and shared-prime cancellation bands}
+\label{sec:obs-pairs}
+
+The divisibility relation~\eqref{eq:pair-gcd-dvd} ties the height $H$ directly to the smallest pair greatest common divisor $g_{\min} = \min_{i < j} \gcd(|a_i|, |a_j|)$.
+In \texttt{PairGcdHeight.lean}, pairing~\eqref{eq:pair-gcd-dvd} with the Archimedean bound $w^2 (|x + y|\,|x + z|)^3 T^5 \le 8192\, |x|^3 (|y|\,|z|)^5$ (for the relevant permutation $(x, y, z)$ of $(u, v, -w)$) and $H \le 3w$ establishes
+\begin{equation}
+\label{eq:pair-gcd-height}
+H^2 \le 73{,}728\, g_{\min}^{10}
+\end{equation}
+(\texttt{PairGcdHeight.\allowbreak height\us le}).
+Combining~\eqref{eq:pair-gcd-height} with $H > 10^{126}$ from~\eqref{eq:H126} forces
+\[
+g_{\min}^{10} \ge \frac{H^2}{73{,}728} > \frac{10^{252}}{10^5} = 10^{247} > (10^{24})^{10},
+\]
+so every pair satisfies $\gcd(|a_i|, |a_j|) > 10^{24}$ (\texttt{minColours\us le\us eleven\us of\us small\us pair\us gcd} in \texttt{PairGcdHeight.lean}, Palomar).
+Notice that this already improves upon pairwise coprimality, and a more direct argument (\texttt{minColours\us le\us eleven\us of\us largest\us coprime\us pair} in \texttt{CoprimePairMinimum.lean}) shows that if a largest-magnitude coefficient is coprime to even one of the other two coefficients, then \texttt{prime\us mul\us coprime\us pair\us dvd\us of\us not\us avoids\us eleven} (\texttt{PairDivisibility.lean}) combines with an Archimedean cap to force $2 s^2 \le p s^2 \le 61$ for a prime $p \mid Z$, hence $s \le 5 < 7$ and $c(a) \le 11$, without requiring any large height lower bound.
+
+More sharply, a prime $p$ shared by two coefficients $a_i, a_j$ (with $d := \vp(a_i) = \vp(a_j) > 0$) already satisfies $8d < 3\vp(a_i + a_j)$ by~\eqref{eq:shared11}; whenever $\vp(a_i + a_j)$ exceeds $11d/4$ (or even $30d/11$, or satisfies $3d \le \vp(a_i + a_j)$ for a single pair), the extra valuation surplus strengthens~\eqref{eq:terminal-budget}.
+Tracking this surplus yields three progressively tighter shared-prime obstructions in Theorem~\ref{thm:obs11}(c):
+\begin{enumerate}
+\item \emph{At least one pair in $(8d/3, 11d/4]$} (\texttt{SharedCancellation.lean}):
+using the cusp aspect bound $w \le 272\, u\, g_{\min}^3$ (\texttt{SharedCancellation.\allowbreak aspect\us le\us minimum}) together with $m = 79\#$, if no prime $p$ and pair $(a_i, a_j)$ satisfies $0 < d = \vp(a_i) = \vp(a_j)$ and $8d < 3\vp(a_i + a_j)$ with $4\vp(a_i + a_j) \le 11d$, then the extra surplus in~\eqref{eq:terminal-budget} contradicts the aspect bound.
+Because $8d < 3e$ and $4e \le 11d$ imply $32d < 12e \le 33d$ and hence $d \ge 4$ (with minimal integer solution $(d, e) = (4, 11)$), all three pair greatest common divisors being fourth-power-free implies $c(a) \le 11$ (\texttt{minColours\us le\us eleven\us of\us fourth\us power\us free\us pair\us gcds}, Palomar).
+\item \emph{Every pair in $(8d/3, 3d)$} (\texttt{StrictSharedPairs.lean}):
+if any single pair $(a_i, a_j)$ lacks a shared prime $p$ with $d := \vp(a_i) = \vp(a_j) > 0$ and $8d < 3\vp(a_i + a_j) < 9d$, then every shared prime of that pair satisfies $\vp(a_i + a_j) \ge 3d$, allowing the entire pair gcd $g = \gcd(|a_i|, |a_j|)$ to be absorbed into the divisor budget together with $97\#$ and contradicting $w \le 272\, u\, g^3$.
+Because $8d < 3e < 9d$ has no integer solution for $d \in \{1, 2, 3\}$ ($8 < 3e < 9$, $16 < 3e < 18$, $24 < 3e < 27$), every pair $(a_i, a_j)$ must carry its own shared prime $p$ with $p^4 \mid \gcd(|a_i|, |a_j|)$; by primitivity $\gcd(|a_0|, |a_1|, |a_2|) = 1$, these three primes are pairwise distinct.
+Hence $c(a) \le 11$ whenever even a single pair gcd is fourth-power-free (\texttt{minColours\us le\us eleven\us of\us one\us fourth\us power\us free\us pair} in \texttt{StrictSharedPairs.lean}).
+\item \emph{Narrow band $(8d/3, 30d/11]$ and seventh-power divisibility} (\texttt{SharedCancellationHeight.lean}, \texttt{SharedCancellationWindow.lean}, \texttt{SeventhPowerPairGcd.lean}):
+in the real cusp, both $|u + v - w|$ and $|v - w|$ are small, yielding the pair-product aspect estimate
+\[
+w^7 \le 10^{16}\, u^7 U^5
+\]
+(\texttt{SharedCancellationHeight.\allowbreak height}).
+If no pair $(a_i, a_j)$ admits a shared prime in the narrow band $8d < 3e$ and $11e \le 30d$, then every shared prime satisfies $229d + 8 + 48 \cdot \mathbf{1}_{p=2} \le 84e$, which promotes the $28$-th power of~\eqref{eq:terminal-budget} at $m = 97\#$ to
+\[
+2^{48} 3^{20} 5^{20}\, (97\#)^8\, U^5 Z^{112} \mid (3^{11} 5^5)^{28}\, S^{84}.
+\]
+Combined with $w^7 \le 10^{16} u^7 U^5$ and the compact/cusp dichotomy ($S^3 \le 59 Z^4$ or $u S^{12} \le 172^4 w Z^{16}$), this contradicts $10^{16} (172 \cdot 3^{11} 5^5)^{28} < 2^{48} 3^{20} 5^{20} (97\#)^8$ (\texttt{SharedCancellation\allowbreak Window.lean}).
+The inequality $88d < 33e \le 90d$ admits no integer solution for $1 \le d \le 6$; its smallest integer solution is $(d, e) = (7, 19)$, forcing $p^7 \mid \gcd(|a_i|, |a_j|)$ for at least one pair (\texttt{minColours\us le\us eleven\us of\us seventh\us power\us free\us pair\us gcds} in \texttt{SeventhPower\allowbreak PairGcd.lean}).
+\end{enumerate}
+Together, these results establish Theorem~\ref{thm:obs11}(c).
+
+\subsection{Singleton prime exponents}
+\label{sec:obs-singletons}
+
+A prime $p$ dividing exactly one coefficient $a_k$ of a primitive triple $(a_0, a_1, a_2)$ (with opposite sum $a_i + a_j$, $\{i, j, k\} = \{0, 1, 2\}$) is called a \emph{singleton prime}.
+Write $d := \vp(a_k) > 0$ and $e := \vp(a_i + a_j)$.
+For every prime $p$, failure of Proposition~\ref{prop:one-pos-vp} at $M = 11$ forces $5d < 8e$, while for $p \ge 7$, \texttt{SingletonTransversals.\allowbreak minColours\us le\us eleven\us of\us large\us prime\us singleton} (\texttt{SparseAngularDigits.lean}) already gives an $11$-colouring whenever $3e \le 2d$.
+Eliminating small singleton exponents requires pushing the ratio $e/d$ above $5/8$ (and $2/3$) without losing small primes $p \in \{2, 3, 5\}$:
+\begin{itemize}
+\item \emph{Fourth-power-free singletons} ($d \le 3$, \texttt{SingletonCubeBound.lean}): the only integer pair with $d \le 3$, $5d < 8e$, and $e < d$ is $(d, e) = (3, 2)$.
+Handling $p = 3$ via the $3$-adic gap lemma, $p \in \{2, 5\}$ via finite residue tables, and $p \ge 7$ via a signed-digit lift proves \texttt{avoidsThree\us of\us singleton\us cube}, eliminating $(3, 2)$ and forcing $e \ge d$ for every singleton prime (yielding $c(a) \le 11$).
+\item \emph{Sixth- and seventh-power-free singletons} ($d \le 5, 6$; \texttt{SingletonFifth\allowbreak Divisibility.lean}, \texttt{SingletonFifth\allowbreak Bound.lean}, \texttt{Singleton\allowbreak Compensation.lean}): because $(d, e) = (4, 3)$ and $(5, 4)$ already satisfy $3d \le 4e$, eliminating $(3, 2)$ immediately forces $3d \le 4e$ whenever $d \le 5$, giving \texttt{minColours\us le\us eleven\us of\us sixth\us power\us free\us singletons}, while the $d \le 6$ bound (\texttt{minColours\us le\us eleven\us of\us seventh\us power\us free\us singletons}) follows as a direct corollary of the ninth-power-free theorem below.
+\item \emph{Ninth-power-free singletons} ($d \le 8$, \texttt{SingletonCompensation.lean}): the general theorem \texttt{minColours\us le\us eleven\us of\us singleton\us five\us sevenths} proves $c(a) \le 11$ whenever every singleton prime satisfies $d \le 8$ or $5d \le 7e$.
+Here the integer points with $d \le 8$ and $5d < 8e$ satisfy $5d \le 7e$ except for the two points $(3, 2)$ (eliminated above) and $(6, 4)$ (which for every $p \ne 3$ is eliminated by $2$-adic bounds at $p = 2$, finite tables at $p \in \{5, 7\}$, and digit transversals for $p \ge 11$, leaving the single prime-exponent exception $(p, d, e) = (3, 6, 4)$).
+That lone exception contributes a bounded $3$-adic slack $E \le 3^{24}$ into a $60$-th-power divisibility bound that is absorbed globally by combining the two or three distinct shared primes from \texttt{avoidsThree\us of\us compact\us and\us cusp} (\texttt{SingletonFifthBound.lean}), the $2$-adic valuation budget, and $T^4 \le 8^4 u^7$: this yields $60 Z^4 \le S^3 \le 59 Z^4$ in the compact regime and $1{,}245{,}351\, Z^{12} < u^2 D^9 T^7 \le 1{,}245{,}351\, Z^{12}$ against the cusp upper bound (\texttt{SingletonFifthArch.lean}).
+\end{itemize}
+Consequently, every counterexample to $c(a) \le 11$ has a singleton prime $p$ with $\vp(a_k) \ge 9$ and $5\,\vp(a_k) > 7\,\vp(a_i + a_j)$ (by the contrapositive of \texttt{minColours\us le\us eleven\us of\us singleton\us five\us sevenths}, with the $\vp(a_k) \ge 9$ corollary registered in Palomar as \texttt{minColours\us le\us eleven\us of\us ninth\us power\us free\us singletons}), proving Theorem~\ref{thm:obs11}(d).
+
+\subsection{Auxiliary congruence criteria and a 9-colour quadratic residue test}
+\label{sec:obs-aux}
+
+Alongside the global obstructions of Theorem~\ref{thm:obs11}, the Lean~4 development proves seven local modular and congruence criteria giving $c(a) \le 8, 9, 10$, or $11$, summarized in Table~\ref{tab:aux-criteria}.
+Two additional results deserve explicit mention:
+\begin{itemize}
+\item \emph{A 4-colourable triple with shared primes at all three pairs and distinct singleton prime cubes} (\texttt{avoidsThree\us four\us shared\us prime\us example} in \texttt{DiagonalResidues.lean}): the primitive non-Rado triple $(22 \cdot 277^3, 33 \cdot 227^3, -6 \cdot 461^3)$ has shared primes $11$, $2$, and $3$ across the three pairs and a distinct singleton prime cube in every coefficient (primitivity and non-Rado follow by direct arithmetic), yet Lean verifies $c(a) \le 4$ by colouring the $13$-adic unit part $u_{13}(n) \bmod 13$ because all three signed coefficients are congruent to $4 \pmod{13}$.
+\item \emph{9-colour quadratic residue obstruction} (\texttt{SharedQuadratic.\allowbreak exists\us square\us residue\us of\us not\us avoids\us nine}): if $a = (a_0, a_1, a_2) \in \Z^3$ is primitive, non-Rado, and satisfies $c(a) > 9$, then there exists an integer $\Delta$ such that
+\[
+-(a_0 a_1 + a_1 a_2 + a_2 a_0) = U^2 \Delta
+\]
+and $\Delta$ is a nonzero square modulo every prime $p \mid a_0 a_1 a_2 (a_0 + a_1)(a_1 + a_2)(a_2 + a_0)$.
+The proof combines the algebraic identity $-(a_0 a_1 + a_1 a_2 + a_2 a_0) = a_0^2 - (a_0 + a_1)(a_0 + a_2)$ with the $9$-colour local obstructions at shared and singleton primes.
+\end{itemize}
 
 \begin{table}[t]
 \centering
-\small
-\caption{4-colouring certificate coverage across normalized coprime non-regular equations $ax + by = cz$ with $\max(a, b, c) \le B$. Among the 28 uncertified equations at $B = 20$, $(3, 6, 11)$ is proved 4-regular by Theorem~\ref{thm:3611}; the other 27 remain undecided.}
-\label{tab:cert-bounds}
-\begin{tabular}{@{}rrrrrl@{}}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Auxiliary local and congruence criteria proved in Lean~4 under \nolinkurl{TruthMines/RadoBoundedness/} for primitive non-Rado triples $a = (a_0, a_1, a_2) \in \Z^3$.}
+\label{tab:aux-criteria}
+\begin{tabular}{@{}lcl@{}}
 \toprule
-$B$ & Total & $p$-adic & Log & Uncertified & Uncertified triples $(a, b, c)$ \\
+Criterion & Bound & Lean~4 module \\
 \midrule
-$5$  & $43$    & $43$    & $0$  & $0$  & (none; matches~\cite{changdeloerawesley2022arxiv}) \\
-$8$  & $187$   & $183$   & $4$  & $0$  & (none; Lean-verified in Theorem~\ref{thm:small}(a)) \\
-$9$  & $277$   & $270$   & $6$  & $1$  & $(7, 8, 9)$ \\
-$10$ & $373$   & $365$   & $7$  & $1$  & $(7, 8, 9)$ \\
-$11$ & $523$   & $503$   & $15$ & $5$  & $(7, 8, 9)$, $(7, 11, 8)$, $(1, 7, 11)$, $(1, 8, 11)$, $(3, 6, 11)$ \\
-$12$ & $655$   & $633$   & $16$ & $6$  & the five above plus $(4, 12, 7)$ \\
-$16$ & $1{,}597$ & $1{,}540$ & $42$ & $15$ & the six above plus nine others \\
-$20$ & $3{,}181$ & $3{,}063$ & $90$ & $28$ & $(3, 6, 11)$ (4-regular) plus 27 undecided \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The 27 undecided equations with $\max(a, b, c) \le 20$ are $(7, 8, 9)$, $(7, 11, 8)$, $(1, 7, 11)$, $(1, 8, 11)$, $(4, 12, 7)$, $(1, 14, 2)$, $(2, 13, 5)$, $(6, 14, 5)$, $(11, 13, 8)$, $(1, 14, 9)$, $(2, 14, 11)$, $(2, 7, 14)$, $(1, 7, 16)$, $(1, 11, 16)$, $(5, 20, 4)$, $(5, 19, 4)$, $(2, 18, 5)$, $(11, 19, 7)$, $(1, 19, 11)$, $(16, 19, 11)$, $(5, 20, 13)$, $(8, 19, 13)$, $(1, 19, 16)$, $(2, 13, 18)$, $(1, 14, 18)$, $(9, 18, 19)$, and $(4, 11, 20)$.
-An exploratory SAT campaign (single-run values, except where noted) investigated four of the smallest candidates; see Table~\ref{tab:sat-four}.
-In particular, $2x + 7y = 14z$ illustrates how long a finite $p$-adic pattern can persist: every solution has $(x, y, z) = (7s, 2t, s + t)$, and colouring multiples of $7$ by $v_7(n) \in \{1, 2, 3, 4\}$ and non-multiples by $\{\pm n \bmod 7\} \mapsto \{2, 3, 4\}$ avoids monochromatic solutions on $\{1, \dots, 16{,}806\}$ (verified by \texttt{check\_2\_7\_14.py}), stopping only at $7^5 = 16{,}807$.
-
-\begin{table}[t]
-\centering
-\small
-\caption{Exploratory SAT data for four small uncertified equations (recorded in \nolinkurl{experiments/rado-three-variable-lower/README.md}). The four values of $R_3$ were checked with DRAT proofs via \texttt{drat-trim}; $R_4(3x + 6y = 11z) = 2662$ is certified by Theorem~\ref{thm:3611}; the other $R_2$ and $p$-adic barrier entries are single-run observations.}
-\label{tab:sat-four}
-\begin{tabular}{@{}lrrrl@{}}
-\toprule
-Equation & $R_2$ & $R_3$ (DRAT) & Largest 4-colourable $N$ found & $p$-adic class barrier \\
-\midrule
-$7x + 8y = 9z$  & $36$ & $196$ & $1{,}407$ & $1{,}408 = 2^7 \cdot 11$ \\
-$x + 7y = 11z$  & $16$ & $143$ & $1{,}209$ & $1{,}210 = 10 \cdot 11^2$ \\
-$3x + 6y = 11z$ & $16$ & $110$ & $2{,}661$ (sharp: $R_4 = 2{,}662$) & $2{,}662 = 2 \cdot 11^3$ \\
-$x + 8y = 11z$  & $26$ & $180$ & $1{,}088$ & $1{,}089 = 9 \cdot 11^2$ \\
+$\gcd(|a_0 - a_1|, |a_0 - a_2|) \nmid 6$ & $c(a) \le 8$ & \texttt{DiagonalResidues.lean} \\
+$g > 1$, $g \mid a_0, a_1$, $\gcd(g, a_2) = 1$, $|a_0 + a_1| < p_{\min}(g)\, g^2$ & $c(a) \le 9$ & \texttt{SharedDivisor.lean} \\
+$p > 7$ prime, $p \nmid a_0$, $p \mid a_0 - a_1$, $p \mid a_2^2 - a_0 a_2 + a_0^2$ & $c(a) \le 9$ & \texttt{CubicRatioColouring.lean} \\
+$p > 7$ prime, $p \nmid a_0$, $p \mid a_0 - a_1$, $p \mid a_2 - 5 a_0$ & $c(a) \le 10$ & \texttt{FiveRatioIntervals.lean} \\
+$a_0, a_1, a_2$ odd in one coset of $R \le (\Z/32\Z)^\times$, $-1 \notin R$ & $c(a) \le 10$ & \texttt{DyadicUnitCosets.lean} \\
+All $a_i \in (\Z/9\Z)^\times$; $a_0 + a_1, a_0 + a_2, a_1 + a_2, a_0 + a_1 + a_2 \not\equiv 0 \pmod 9$ & $c(a) \le 11$ & \texttt{TernarySquareSieve.lean} \\
+$v_3(a_0) = v_3(a_1)$, $v_3(a_0 + a_1) = v_3(a_0) + 2$, $v_3(a_0) \equiv v_3(a_2) + 1 \pmod 4$ & $c(a) \le 11$ & \texttt{TernarySignatureTables.lean} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1058,102 +1286,77 @@ $x + 8y = 11z$  & $26$ & $180$ & $1{,}088$ & $1{,}089 = 9 \cdot 11^2$ \\
 \section{Verification and reproducibility}
 \label{sec:repro}
 
-\subsection{Repositories, Zenodo archives, and checksums}
+\subsection{Palomar Registry, repositories, and replayed proof inputs}
 
-All Lean~4 proofs, SAT/LRAT generators, checkers, and certificate files are publicly archived in three locations:
+All Lean~4 proofs and kernel-replayed proof inputs are publicly archived across three linked records:
 \begin{itemize}
-\item \emph{Lean~4 upper bound and $|a_i| \le 8$ standalone release}~\cite{tanaka2026bound}: \url{https://github.com/truth-mines/rado-three-variable-bound}, tag \texttt{v2.0.0}, DOI \href{https://doi.org/10.5281/zenodo.24713080}{\nolinkurl{10.5281/zenodo.24713080}}, commit\\
-\texttt{0afde0fad400010c6d601fa13450d7553cc00916}.
-\item \emph{$3x + 6y = 11z$ SAT/LRAT certificate, Lean~4 5-colouring, and $B \le 20$ archive}~\cite{tanaka2026threesixeleven}: \url{https://github.com/truth-mines/rado-three-six-eleven}, tag \texttt{v1.0.0}, DOI \href{https://doi.org/10.5281/zenodo.24748314}{\nolinkurl{10.5281/zenodo.24748314}}, commit\\
-\texttt{8e233d6c18adca9bd7f4dd179e99a8d7c609fc98}.
-\item \emph{Monorepo source tree}: \url{https://github.com/tomato414941/truth-mines}, at commit\\
-\texttt{489e0173d5dd29e0aa7de82e3d56f1ca0f5e0a47}, containing \nolinkurl{TruthMines/RadoBoundedness/} ($11$ Lean files, $5{,}573$ lines total) and \nolinkurl{experiments/rado-three-variable-lower/}.
+\item \emph{Palomar Registry entry}~\cite{tanaka2026palomar}: \texttt{PALOMAR-2026-12-07-000044} (version~1), \url{https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-07-000044&version=1}, indexing the standalone Lean~4 repository \url{https://github.com/truth-mines/rado-three-variable-bound} at commit \nolinkurl{b5de80c0075970f6cf16de6038846092a38b24c3}.
+This registered artifact independently kernel-checks thirteen headline theorems in \texttt{leanprover/lean4:v4.35.0} using only \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice} (with intentional stubs in \texttt{Challenge.lean} verified against sorry-free \texttt{Solution.lean} by the Palomar comparator):
+\par\smallskip
+{\footnotesize\raggedright\noindent
+\texttt{avoidsColoring\us twelve}, \texttt{minColours\us le\us twelve}, \texttt{not\us rado\us one\us fourteen\us neg\us two}, \texttt{minColours\us one\us fourteen\us neg\us two\us ge\us five}, \texttt{minColours\us one\us fourteen\us neg\us two\us le\us six}, \texttt{avoidsColoring\us four\us of\us coeff\us le\us eight}, \texttt{minColours\us le\us four\us of\us coeff\us le\us eight}, \texttt{minColours\us le\us eleven\us of\us height\us le\us ten\us pow\us 126}, \texttt{QuadraticAbc.\allowbreak exists\us abc\us quality\us gt\us seventeen\us fifths}, \texttt{minColours\us le\us eleven\us of\us abc\us seventeen\us fifths}, \texttt{minColours\us le\us eleven\us of\us small\us pair\us gcd}, \texttt{minColours\us le\us eleven\us of\us fourth\us power\us free\us pair\us gcds}, and \texttt{minColours\us le\us eleven\us of\us ninth\us power\us free\us singletons}.\par}
+\item \emph{Earlier standalone Zenodo release (upper bound and $|a_i| \le 8$)}~\cite{tanaka2026bound}: \url{https://github.com/truth-mines/rado-three-variable-bound}, tag \texttt{v2.0.0}, DOI \href{https://doi.org/10.5281/zenodo.24713080}{\nolinkurl{10.5281/zenodo.24713080}}, commit \nolinkurl{0afde0fad400010c6d601fa13450d7553cc00916}.
+\item \emph{Complete monorepo source tree}: \url{https://github.com/tomato414941/truth-mines}, at commit \nolinkurl{f7e3e99d5a6c21b07b7503a9ab92c988dc60923a}, containing the full $98$-module Lean~4 development \nolinkurl{TruthMines/RadoBoundedness/} ($52{,}501$ lines total, covering all theorems of this paper---including Theorem~\ref{thm:14}(b)--(c), all extensions in Section~\ref{sec:obs11}, and Table~\ref{tab:aux-criteria}---plus one auxiliary Lean module not relied on here) together with the two untrusted proof-hint files consumed by Lean's kernel-replay metaprograms.
 \end{itemize}
-The Lean~4 formalization targets toolchain \texttt{leanprover/lean4:v4.35.0}~\cite{moura2021lean4} with Mathlib.
-The four Python and JSONL certificate-checking files (\nolinkurl{check.py}, \nolinkurl{verify_padic.py}, \nolinkurl{verify_log.py}, and \nolinkurl{certificates.jsonl}) are packaged in \texttt{anc/} of the Hexagon source bundle; the C tree checker, plain-text tree, leaf, and colouring artifacts, and Lean~4 files remain in the public repositories and Zenodo archives.
-Table~\ref{tab:sha} gives exact byte sizes and SHA-256 digests of the primary non-Lean verification artifacts at commit \texttt{489e0173d5dd29e0aa7de82e3d56f1ca0f5e0a47}.
+All Lean~4 proofs in this paper target toolchain \texttt{leanprover/lean4:v4.35.0}~\cite{moura2021lean4} with Mathlib (the monorepo snapshot also fetches its declared \texttt{six-vs-seven} Lake dependency automatically, whereas the standalone Palomar repository depends solely on Mathlib), with zero \texttt{sorry} in any proof module, zero \texttt{native\_decide}, and zero external proof checkers in the trust base.
+Table~\ref{tab:sha} gives exact byte sizes and SHA-256 digests of the two untrusted hint files replayed into Lean kernel proof terms by \texttt{FourteenLower/Bound.lean} and \texttt{FourteenLower/Window.lean} at commit \texttt{f7e3e99d5a6c21b07b7503a9ab92c988dc60923a}.
 
 \begin{table}[t]
 \centering
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\caption{Primary verification programs and data files under \nolinkurl{experiments/rado-three-variable-lower/} at commit \texttt{489e0173d5dd29e0aa7de82e3d56f1ca0f5e0a47}, with sizes in bytes and SHA-256 digests. Files marked with $\ast$ are also included in \texttt{anc/} of the Hexagon source archive.}
+\fontsize{6.6pt}{8.0pt}\selectfont
+\setlength{\tabcolsep}{3.5pt}
+\caption{Untrusted proof-hint files under \nolinkurl{experiments/rado-three-variable-lower/} at commit \texttt{f7e3e99d5a6c21b07b7503a9ab92c988dc60923a} replayed into ordinary Lean~4 kernel proof terms by \texttt{replay\us fourteen} (standard text LRAT) and \texttt{replay\us five\us window} (compact binary varint-encoded RUP).}
 \label{tab:sha}
 \begin{tabular}{@{}lrl@{}}
 \toprule
 File & Bytes & SHA-256 \\
 \midrule
-\nolinkurl{check.py}$^\ast$ & $2{,}113$ & \texttt{bb3b0216c4b99d06a6b812e1aed264808e24472b882c126ae85563bd94096fa2} \\
-\nolinkurl{verify\_padic.py}$^\ast$ & $6{,}431$ & \texttt{894ef1773b89b771072b9842db6e661ef3219f26e59e76131e69100792202c60} \\
-\nolinkurl{verify\_log.py}$^\ast$ & $2{,}788$ & \texttt{e2de984d3e57ae0803535e9339686a01f20d351696657bbd486d9921e432c2df} \\
-\nolinkurl{certificates.jsonl}$^\ast$ & $192{,}892$ & \texttt{f0109767d8f3fb9773af499e9ba531a0656259913e0f07a1fbdfb362ea059ad7} \\
-\nolinkurl{cnc/gen.py} & $728$ & \texttt{791b8524db1353838a4753dc92210456148a85592aef2b7174a034420d91bd31} \\
-\nolinkurl{cnc/cnf.py} & $1{,}743$ & \texttt{7a3e3b9263057329634228e46d8a75c03327f19a5044419a588c8e77179f88c3} \\
-\nolinkurl{cnc/cnf2.py} & $1{,}331$ & \texttt{9206d23270b90a62b0a4e833775126be7731f2a0794c335eea4db258343944ec} \\
-\nolinkurl{cnc/treecheck.c} & $6{,}975$ & \texttt{ab575c36a7a644aaf6d8357b05c2a044254d064d6145d6a8b338cc831e3c5c77} \\
-\nolinkurl{cnc/certify.py} & $2{,}290$ & \texttt{a3db08672814aaab0016de43860b5bbf8f34b1302e2c64110834897244835a25} \\
-\nolinkurl{cnc/cert\_summary.py} & $1{,}464$ & \texttt{c3ba026a8eacd012e0af05af8a4c6b89995de4e47b0e38a0ea12eecf2f48b0b5} \\
-\nolinkurl{cnc/check\_colouring.py} & $686$ & \texttt{8b0ac3d3ef942653de48be2884b434cfef27a9d481e6fb1d0330b68e0793be23} \\
-\nolinkurl{cnc/3-6-11-2662/tree.txt} & $126{,}113$ & \texttt{0d6f0c358891e0bbb18ca642e740caaf0f9bd0e6cadd7b708b8afffc24f1b08c} \\
-\nolinkurl{cnc/3-6-11-2662/leaves.txt} & $178{,}206$ & \texttt{20c0d19c055ba01333d6a73b5bd1efd16f9fbae49ea400fe0f0ab7943e111762} \\
-\nolinkurl{cnc/3-6-11-2662/cert.jsonl} & $443{,}282$ & \texttt{5152c291b27a9976700ad7b8acff65f113c3cfeb2b7fdad3893fb2c31d7fb04c} \\
-\nolinkurl{cnc/3-6-11-2662/colouring\_2661.txt} & $2{,}661$ & \texttt{0c1124863c1262cf762628d3f420602377b0e913aec43f24e489c7c6e6111eb1} \\
+\nolinkurl{one-fourteen-two/four-colour-refutation.lrat} & $4{,}135{,}482$ & \texttt{f42cf78aef6063fac27ebb6121a7dd63ad6554dbf3e782fb238a3737f718124d} \\
+\nolinkurl{one-fourteen-two/five-window.rup} & $3{,}861{,}992$ & \texttt{7599b15e1957a591517bd1663543d86952d8f999309b601bfb2c5d7d1e2de752} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Reproduction commands}
 
-From the unpacked Hexagon bundle (Python~3 standard library only; omit \texttt{-O} and use \texttt{-E -B} so the completeness assertions in \texttt{check.py} remain enabled and no bytecode cache is written):
+Re-checking every theorem from scratch requires only \texttt{elan} with the \nolinkurl{leanprover/lean4:v4.35.0} toolchain (and Lake dependencies fetched automatically, with Mathlib cache via \texttt{lake exe cache get}).
+For the thirteen Palomar-registered headline theorems:
 {\small
 \begin{verbatim}
-python3 -E -B anc/check.py 400
+git clone https://github.com/truth-mines/rado-three-variable-bound.git
+cd rado-three-variable-bound
+git checkout b5de80c0075970f6cf16de6038846092a38b24c3
+lake build
 \end{verbatim}
 }
-\noindent This checks all $3{,}153$ 4-colouring certificates in under one minute and prints
-{\scriptsize
-\begin{verbatim}
-3181 equations, 3063 p-adic and 90 logarithmic certificates, 28 open, 0 failures (brute force up to 400)
-\end{verbatim}
-}
-
-From the \texttt{cnc/} directory of~\cite{tanaka2026threesixeleven} (requiring only Python~3 and a C compiler, under one minute):
+\noindent For the full $98$-module development (adding Theorem~\ref{thm:14}(b)--(c), all Section~\ref{sec:obs11} extensions, and Table~\ref{tab:aux-criteria}):
 {\small
 \begin{verbatim}
-python3 -E -B gen.py 3 6 11 2662 > t.txt
-python3 -E -B cnf.py 3 6 11 4 2662 t.txt f.cnf 3,4,5,9
-python3 -E -B cnf2.py 3 6 11 4 2662 3,4,5,9 | cmp - f.cnf
-cc -O2 -Wall -Wextra -Werror -o treecheck treecheck.c
-./treecheck f.cnf 4 3-6-11-2662/leaves.txt < 3-6-11-2662/tree.txt
-python3 -E -B check_colouring.py 3 6 11 3-6-11-2662/colouring_2661.txt
-python3 -E -B cert_summary.py 3-6-11-2662/leaves.txt 3-6-11-2662/cert.jsonl
+git clone https://github.com/tomato414941/truth-mines.git
+cd truth-mines
+git checkout f7e3e99d5a6c21b07b7503a9ab92c988dc60923a
+lake build TruthMines
 \end{verbatim}
 }
-\noindent Re-generating and re-verifying all $4{,}243$ LRAT proofs from scratch requires CaDiCaL~3.1.0 and \texttt{lrat-check} (about $221$ CPU-hours):
-{\footnotesize
-\begin{verbatim}
-python3 -E -B certify.py f.cnf 3-6-11-2662/leaves.txt new.jsonl <workers> cadical lrat-check
-\end{verbatim}
-}
-\noindent Re-checking the Lean~4 theorems from scratch requires \texttt{elan} with toolchain \texttt{v4.35.0} and running \texttt{lake build} followed by \texttt{\#print axioms} in either standalone repository~\cite{tanaka2026bound,tanaka2026threesixeleven}.
+\noindent Running \texttt{\#print axioms} on any exported theorem confirms dependence solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
 
 \section{Open problems}
 \label{sec:open}
 
 \begin{enumerate}
 \item \emph{Sharp homogeneous three-variable threshold.}
-Determine the exact value of $K_3^{\mathrm{hom}} \in [5, 12]$ (Ben Green's Open Problem~21~\cite{green2024}).
-In particular, does $c(a) \le 11$ hold for every non-Rado triple $a \in \Z^3$?
-By Remark~\ref{rem:cutoff}, lowering $12$ to $11$ requires either a $p$-adic colouring mechanism stronger than Propositions~\ref{prop:two-eq-vp} and~\ref{prop:one-pos-vp} or a non-linear or cross-prime aggregation argument.
-\item \emph{Smallest undecided equation.}
-Determine whether $7x + 8y = 9z$ is 4-regular or admits a 4-colouring of $\Npos$ outside the single-system $p$-adic and logarithmic families tested in Section~\ref{sec:small-20}.
-More generally, settle the remaining 27 undecided equations with coefficients at most $20$.
+Determine the exact value of $K_3^{\mathrm{hom}} \in [5, 12]$ (raised in the remarks to Ben Green's Open Problem~21~\cite{green2024}).
+In particular, does $c(a) \le 11$ hold unconditionally for every non-Rado triple $a \in \Z^3$?
+By Theorem~\ref{thm:obs11}, any primitive counterexample would require height $H > 10^{126}$, an $abc$ triple of quality greater than $17/5$, fourth-power shared primes at all three pairs (and a seventh-power shared prime at some pair), and a ninth-power singleton prime; yet by Remark~\ref{rem:cutoff}, eliminating $12$ unconditionally must bypass the linear prime-by-prime degree barrier.
+\item \emph{Exact chromatic threshold of $x + 14y = 2z$.}
+Determine whether $c(1, 14, -2)$ equals $5$ or $6$ (closing the gap in Theorem~\ref{thm:14}(a)).
+\item \emph{Minimal height of a 4-regular equation.}
+By Theorem~\ref{thm:small} and Theorem~\ref{thm:14}(a), the least height $H = \max(|a_0|, |a_1|, |a_2|)$ of a $4$-regular non-regular three-variable equation lies in $\{9, 10, 11, 12, 13, 14\}$.
+Determine this exact minimum height, and classify all $4$-regular equations in that range.
 \item \emph{5-regular non-regular three-variable equations.}
 Does there exist a non-regular homogeneous three-variable linear equation with $c(a) \ge 6$?
-\item \emph{Formal verification of the lower bound.}
-Verify the unsatisfiability certificate of $R_4(3x + 6y = 11z) \le 2662$ inside Lean~4 (for instance, by checking the splitting tree and LRAT proofs with a verified Lean~4 LRAT checker) so that $K_3^{\mathrm{hom}} \ge 5$ rests on the same formal kernel as Theorem~\ref{thm:upper12}.
 \item \emph{Inhomogeneous three-variable equations.}
-Does the 12-colour method of Theorem~\ref{thm:upper12} combine with Fox and Kleitman's reduction~\cite[Theorem~3(1)]{foxkleitman2006} to improve $k(1, 3) \le 36$?
+Can the $3$-fold circular $p$-adic and two-base logarithmic colouring methods of Theorem~\ref{thm:upper12} be adapted to the inhomogeneous branch of Fox and Kleitman~\cite[Theorem~3(1)]{foxkleitman2006} to improve $k(1, 3) \le 36$?
 \end{enumerate}
 
 \section{AI assistance disclosure}
@@ -1162,14 +1365,19 @@ Does the 12-colour method of Theorem~\ref{thm:upper12} combine with Fox and Klei
 The human contributor directed the research program, approved the publication scope, and takes responsibility for the submission.
 AI coding and reasoning agents assisted in developing, formalizing, auditing, and writing up the results as follows:
 \begin{itemize}
-\item AI coding and reasoning agents assisted in discovering the 3-fold circular $p$-adic strengthenings, the two-base product and two-sided logarithmic 12-colourings, and the Lean~4 formalization of Theorem~\ref{thm:upper12} (\texttt{TruthMines/RadoBoundedness/}, commits \texttt{22a9a8fc} and \texttt{e6d7badb}).
-\item Claude Fable~5.2 (Anthropic) developed the 4-colouring certificate search and independent checkers for coefficients up to $20$, the Lean~4 formalizations of Theorem~\ref{thm:small}(a) and Proposition~\ref{prop:3611-five}, and the cube-and-conquer SAT/LRAT pipeline establishing Theorem~\ref{thm:3611}.
-\item OpenAI \texttt{gpt-6.2-sol} (via Codex CLI) and Google Gemini~4 Neon performed independent cross-vendor audits of the $3x + 6y = 11z$ SAT/LRAT proof, writing independent CNF generators and tree-cover checkers and re-certifying $23$ and $25$ leaves respectively; the \texttt{gpt-6.2-sol} audit identified two bugs in an earlier version of \texttt{treecheck.c} that were fixed and regression-tested before release.
-\item Google Gemini~4 Neon drafted this unified LaTeX manuscript, bibliography, and submission intake sheet from the primary Lean~4 sources, checkers, and certificate files, verified all rational box inequalities and bibliography records, and audited the bundle.
+\item AI coding and reasoning agents assisted in discovering and formalizing in Lean~4 the 3-fold circular $p$-adic strengthenings, the two-base product and two-sided logarithmic 12-colourings of Theorem~\ref{thm:upper12}, the colour-focusing dilation reduction and kernel-checked LRAT/RUP proofs of Theorem~\ref{thm:14}, the $187$-equation small-coefficient proof of Theorem~\ref{thm:small}, and the 11-colour structural obstructions and auxiliary congruence criteria of Theorem~\ref{thm:obs11} and Section~\ref{sec:obs11}.
+\item Google Gemini~4 Neon drafted and updated this LaTeX manuscript, bibliography, and submission materials from the primary Lean~4 sources, verified all rational box inequalities, checksums, and bibliography records, and audited the bundle.
+\item OpenAI Codex (\texttt{gpt-6.2-sol}) and Anthropic Claude performed independent cross-vendor mathematical and claim-fidelity audits comparing the manuscript and bibliography against the primary Lean~4 sources and replayed proof inputs; all confirmed discrepancies were resolved prior to submission.
 \end{itemize}
-No independent human peer review has been performed yet.
+Every theorem in this paper is independently checked by the Lean~4 kernel (\texttt{v4.35.0}) using only standard axioms; no independent human peer review has been performed yet.
 
 {\small
+\let\oldthebibliography\thebibliography
+\renewcommand{\thebibliography}[1]{%
+  \oldthebibliography{#1}%
+  \setlength{\itemsep}{2pt plus 1pt}%
+  \setlength{\parskip}{0pt}%
+}
 \bibliographystyle{plain}
 \bibliography{references}
 }
