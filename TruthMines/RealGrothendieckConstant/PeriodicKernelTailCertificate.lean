@@ -37,7 +37,7 @@ lemma tailScale_pos : 0 < tailScale := by decide
 lemma tailScale_real_pos : (0 : ℝ) < (tailScale : ℝ) :=
   Nat.cast_pos.mpr tailScale_pos
 
-def tailMulHi (a b : ℕ) : ℕ := (a * b + tailScale - 1) / tailScale
+def tailMulHi (a b : ℕ) : ℕ := (1073741823 + a * b) / tailScale
 
 def tailMulLo (a b : ℕ) : ℕ := (a * b) / tailScale
 
@@ -77,6 +77,8 @@ lemma tailMulHi_sound {x y : ℝ} {a b : ℕ}
       push_cast; ring
     _ ≤ (tailMulHi a b : ℝ) / (tailScale : ℝ) := by
       unfold tailMulHi
+      have hcomm : 1073741823 + a * b = a * b + tailScale - 1 := by unfold tailScale; omega
+      rw [hcomm]
       exact div_le_div_of_nonneg_right (real_div_le_nat_ceil_div tailScale_pos) (le_of_lt hS)
 
 lemma tailMulLo_sound {x : ℝ} {a : ℕ}
@@ -963,7 +965,7 @@ def cMulNatCore (c1 s1 r1 c2 s2 r2 : ℕ) : ℕ :=
   let ac2 := if c2 ≥ csrOff then c2 - csrOff else csrOff - c2
   let as2 := if s2 ≥ csrOff then s2 - csrOff else csrOff - s2
   let err := r1 * (ac2 + as2 + 2 * r2) + r2 * (ac1 + as1)
-  let rn := ((err + 0x3fffffff) >>> 30) + 1
+  let rn := ((0x3fffffff + err) >>> 30) + 1
   packCSR cnOff snOff rn
 
 def cMulNat (b1 b2 : ℕ) : ℕ :=
@@ -984,21 +986,25 @@ def sqIterNatValid : ℕ → ℕ → (Bool × ℕ)
         let next := cMulNat b b
         if next == 0 then sqIterNatValid k 0 else sqIterNatValid k next
 
-def trigNat12 (num den : ℕ) : ℕ :=
+def trigNat12K (k num den : ℕ) : ℕ :=
   let d12 := 4096 * den
   let u2n := num * num
   let u2d := d12 * d12
   let c0Off := csrOff + tailScale - (tailScale * u2n) / (2 * u2d)
   let s0Off := csrOff + (tailScale * num) / d12 - (tailScale * num * u2n) / (6 * d12 * u2d)
-  (sqIterNatValid 12 (packCSR c0Off s0Off 2)).2
+  (sqIterNatValid k (packCSR c0Off s0Off 2)).2
 
-def trigNat12Valid (num den : ℕ) : Bool :=
+def trigNat12ValidK (k num den : ℕ) : Bool :=
   let d12 := 4096 * den
   let u2n := num * num
   let u2d := d12 * d12
   let c0Off := csrOff + tailScale - (tailScale * u2n) / (2 * u2d)
   let s0Off := csrOff + (tailScale * num) / d12 - (tailScale * num * u2n) / (6 * d12 * u2d)
-  (sqIterNatValid 12 (packCSR c0Off s0Off 2)).1
+  (sqIterNatValid k (packCSR c0Off s0Off 2)).1
+
+def trigNat12 (num den : ℕ) : ℕ := trigNat12K 12 num den
+
+def trigNat12Valid (num den : ℕ) : Bool := trigNat12ValidK 12 num den
 
 def withPhaseNat {α : Type} (m b : ℕ) (f : ℕ → ℕ → ℕ → α) : α :=
   let cOff := b &&& mask64
@@ -1293,9 +1299,12 @@ def accumSineNat (m : ℕ) (aSignFn aMagFn : ℕ → ℕ) : List ℕ → ℕ →
         if nPos + nNeg + nErr == 0 then accumSineNat m aSignFn aMagFn bs (idx + 1) 0 0 0
         else accumSineNat m aSignFn aMagFn bs (idx + 1) nPos nNeg nErr
 
+def evalAbsErrNat (m : ℕ) (aSignFn aMagFn : ℕ → ℕ) (zbs : List ℕ) : ℕ × ℕ :=
+  accumSineNat m aSignFn aMagFn zbs 0 0 0 0
+
 def evalUbNat (m mvtHi : ℕ) (aSignFn aMagFn : ℕ → ℕ) (zbs : List ℕ) : ℕ :=
-  let res := accumSineNat m aSignFn aMagFn zbs 0 0 0 0
-  (((res.1 + res.2 + 0x3fffffff) >>> 30) + 1) + mvtHi
+  let res := evalAbsErrNat m aSignFn aMagFn zbs
+  (((0x3fffffff + (res.1 + res.2)) >>> 30) + 1) + mvtHi
 
 def innerDerivBoundS : ℕ → ℕ
   | 0 => 12197707121
@@ -1528,18 +1537,18 @@ def runOuter512 : ℕ → ℕ → ℕ → Bool
       let z24 := cMulNat z16 z8; if !(validCSR z24) then false else
       let z32 := cMulNat z16 z16; if !(validCSR z32) then false else
       let zbs := [z1, z3, z5, z7, z8, z16, z24, z32]
-      let res0 := accumSineNat 0 (outAmpSign 0) (outAmpMag 0) zbs 0 0 0 0
-      let rad0 := ((res0.2 + 0x3fffffff) >>> 30) + 1 +
-        (outerDerivBoundS 1 * 1257 + 102399) / 102400
+      let res0 := evalAbsErrNat 0 (outAmpSign 0) (outAmpMag 0) zbs
+      let rad0 := ((0x3fffffff + res0.2) >>> 30) + 1 +
+        (102399 + outerDerivBoundS 1 * 1257) / 102400
       let lLo := (res0.1 >>> 30) - rad0
-      let lHi := ((res0.1 + 0x3fffffff) >>> 30) + rad0
-      let u1 := evalUbNat 1 ((outerDerivBoundS 2 * 1257 + 102399) / 102400)
+      let lHi := ((0x3fffffff + res0.1) >>> 30) + rad0
+      let u1 := evalUbNat 1 ((102399 + outerDerivBoundS 2 * 1257) / 102400)
         (outAmpSign 1) (outAmpMag 1) zbs
-      let u2 := evalUbNat 2 ((outerDerivBoundS 3 * 1257 + 102399) / 102400)
+      let u2 := evalUbNat 2 ((102399 + outerDerivBoundS 3 * 1257) / 102400)
         (outAmpSign 2) (outAmpMag 2) zbs
-      let u3 := evalUbNat 3 ((outerDerivBoundS 4 * 1257 + 102399) / 102400)
+      let u3 := evalUbNat 3 ((102399 + outerDerivBoundS 4 * 1257) / 102400)
         (outAmpSign 3) (outAmpMag 3) zbs
-      let u4 := evalUbNat 4 ((outerDerivBoundS 5 * 1257 + 102399) / 102400)
+      let u4 := evalUbNat 4 ((102399 + outerDerivBoundS 5 * 1257) / 102400)
         (outAmpSign 4) (outAmpMag 4) zbs
       let zNext := cMulNat z1 zStep
       if !(validCSR zNext) then false else
@@ -1582,6 +1591,14 @@ def evalPengPolyLoop (bases : ℕ → ℕ) : ℕ → ℕ → ℕ → ℕ → ℕ
       else
         evalPengPolyLoop bases rem zNext z2 nrp nrn nip nin nerr
 
+def evalPengPolyK (pLen : ℕ) (bases : ℕ → ℕ) (z1 z2 : ℕ) :
+    Bool × ℕ × ℕ × ℕ × ℕ × ℕ :=
+  evalPengPolyLoop bases pLen z1 z2 0 0 0 0 0
+
+def evalPengPoly41 (bases : ℕ → ℕ) (z1 z2 : ℕ) :
+    Bool × ℕ × ℕ × ℕ × ℕ × ℕ :=
+  evalPengPolyK 41 bases z1 z2
+
 def eulerA1S : ℕ := 1278182268
 def eulerA2S : ℕ := 1932305787
 def eulerA3S : ℕ := 5563378513
@@ -1609,7 +1626,7 @@ def g1dOuterNat (k wc wsAbs wr : ℕ) : (Bool × ℕ) :=
   let n2Lo := reLo * reLo + ayLo * ayLo
   let normLo := fastIsqrtLo n2Lo
   if normLo ≤ 100000 || !(normLo * normLo ≤ n2Lo) then (false, 0) else
-  let n2HiS := (((wc + wr) * (wc + wr) + (wsAbs + wr) * (wsAbs + wr)) + 0x3fffffff) >>> 30
+  let n2HiS := (0x3fffffff + ((wc + wr) * (wc + wr) + (wsAbs + wr) * (wsAbs + wr))) >>> 30
   let normHi := fastSqrtSHi n2HiS
   if !(n2HiS * tailScale ≤ normHi * normHi) then (false, 0) else
   let ratioHi := (normHi * tailScale + reLo - 1) / reLo
@@ -1656,30 +1673,29 @@ def runPanels192 : ℕ → ℕ → ℕ → ℕ → (Bool × ℕ)
       let z81 := cMulNat z16 z65; if !(validCSR z81) then (false, 0) else
       let bases : ℕ → ℕ := fun q =>
         match q with | 0 => z1 | 1 => z17 | 2 => z33 | 3 => z49 | 4 => z65 | _ => z81
-      let (okP, rp, rn, ip, in_, aErr) := evalPengPolyLoop bases 41 z1 z2 0 0 0 0 0
+      let (okP, rp, rn, ip, in_, aErr) := evalPengPoly41 bases z1 z2
       if !okP then (false, 0) else
       let acSign := if rp ≥ rn then 1 else 0
       let acMag := (if rp ≥ rn then rp - rn else rn - rp) >>> 30
       let asMag := (if ip ≥ in_ then ip - in_ else in_ - ip) >>> 30
-      let radA := ((aErr + 0x3fffffff) >>> 30) + 3 +
-        (eulerA1S * dthN + 2 * dTh - 1) / (2 * dTh) + 2000
+      let radA := 2003 + ((0x3fffffff + aErr) >>> 30) +
+        ((2 * dTh - 1) + eulerA1S * dthN) / (2 * dTh)
       let c1Off := z1 &&& mask64
       let s1Off := (z1 >>> 64) &&& mask64
       let r1 := z1 >>> 128
-      let radB := r1 + (tailScale * dthN + 2 * dTh - 1) / (2 * dTh) + 2000
+      let radB := 2000 + r1 + ((2 * dTh - 1) + tailScale * dthN) / (2 * dTh)
       let zNext := if idx < 191 && (idx + 1) % 4 != 0 then cMulNat z1 zStep else z1
       if !(validCSR zNext) then (false, 0) else
       if idx < 65 then
         let rnTarget := if idx < 15 then 164 else 174
-        let na2S := (((acMag + radA) * (acMag + radA) + (asMag + radA) * (asMag + radA)) +
-          0x3fffffff) >>> 30
+        let na2S := (0x3fffffff + ((acMag + radA) * (acMag + radA) + (asMag + radA) * (asMag + radA))) >>> 30
         let normAHi := fastSqrtSHi na2S
         if !(na2S * tailScale ≤ normAHi * normAHi) || !(normAHi * 200 ≤ rnTarget * tailScale) then
           (false, 0)
         else
           let bp := innerFdb4CapS rnTarget
-          let dthS := (dthN * tailScale + dTh - 1) / dTh
-          let nextSq := intSq + dthS * (((bp * bp) + 0x3fffffff) >>> 30)
+          let dthS := ((dTh - 1) + dthN * tailScale) / dTh
+          let nextSq := intSq + dthS * ((0x3fffffff + bp * bp) >>> 30)
           if nextSq == 0 then runPanels192 rem zNext zStep 0
           else runPanels192 rem zNext zStep nextSq
       else
@@ -1741,8 +1757,8 @@ def runPanels192 : ℕ → ℕ → ℕ → ℕ → (Bool × ℕ)
             (mOut pa2 aux0) (mOut pa1 aux1) (mOut pa0 aux2)
             (mOut pa3 aux0) (mOut pa2 aux1) (mOut pa1 aux2) (mOut pa0 aux3)
             (mOut pa4 aux0) (mOut pa3 aux1) (mOut pa2 aux2) (mOut pa1 aux3) (mOut pa0 aux4)
-          let dthS := (dthN * tailScale + dTh - 1) / dTh
-          let nextSq := intSq + dthS * (((bp * bp) + 0x3fffffff) >>> 30)
+          let dthS := ((dTh - 1) + dthN * tailScale) / dTh
+          let nextSq := intSq + dthS * ((0x3fffffff + bp * bp) >>> 30)
           if nextSq == 0 then runPanels192 rem zNext zStep 0
           else runPanels192 rem zNext zStep nextSq
 
@@ -1756,7 +1772,7 @@ def checkPanels192 : Bool :=
   if !(validCSR zStep) then false else
   let res := runPanels192 192 zStep zStep 0
   if !res.1 then false else
-  let c4SqS := tailMulHi twoDivPiHiS ((res.2 + 0x3fffffff) >>> 30)
+  let c4SqS := tailMulHi twoDivPiHiS ((0x3fffffff + res.2) >>> 30)
   c4SqS ≤ certifiedC4Cap * certifiedC4Cap * tailScale
 
 set_option maxRecDepth 20000 in
