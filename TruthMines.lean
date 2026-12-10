@@ -150,3 +150,5 @@ import TruthMines.ZarembaHyperbinaryRadical.Questions
 import TruthMines.Core.HarmonicTensors
 import TruthMines.KissingNumberObstructions.Questions
 import TruthMines.ConwayNinetyNineGraph.Questions
+import TruthMines.TetrahedronPackingDensity.GlobalPackingDensity
+import TruthMines.TetrahedronPackingDensity.Questions
