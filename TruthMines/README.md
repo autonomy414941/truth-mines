@@ -21,7 +21,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (103)
+## All packages (104)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -121,6 +121,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [TolerantTverberg](TolerantTverberg/README.md) | Universal lower bound for tolerant Tverberg numbers | |
 | [TotalColoringIndependentBlowups](TotalColoringIndependentBlowups/README.md) | Block-list edge coloring, prescribed-base total coloring, and sharp one-factorization threshold of independent blowups | |
 | [TransferKrullPositiveSemirings](TransferKrullPositiveSemirings/README.md) | Transfer Krull positive semirings | |
+| [UnitDistanceDensity3D](UnitDistanceDensity3D/README.md) | Unconditional upper density bound $m_1(\mathbb{R}^3) \le \frac{185537}{1250000} = 0.1484296 < \frac{14843}{100000}$ for all Lebesgue-measurable unit-distance-avoiding sets in $\mathbb{R}^3$ | |
 | [VossCycles](VossCycles/README.md) | Disproof at $k = 5$ of Voss's 1991 cycle conjecture | |
 | [WeakTilingSmallIntegerSets](WeakTilingSmallIntegerSets/README.md) | Cyclic weak tiles of at most seven elements, anchored cyclotomic divisors, and prime-power cyclic groups | |
 | [WeaklyZeroDivisorConnectivity](WeaklyZeroDivisorConnectivity/README.md) | Vertex connectivity of weakly zero-divisor graphs of commutative rings | |
