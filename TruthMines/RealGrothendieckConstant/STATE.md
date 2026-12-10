@@ -1,24 +1,28 @@
-# Campaign State: Real Grothendieck Constant (`wip/grothendieck-constant-exact-value`)
+# STATE: Real Grothendieck Constant Upper Bound (`wip/grothendieck-constant-exact-value`)
 
-## Target & Promotion Convention
-- **Target Theorem**: `realGrothendieckConstant < 1779688 / 1000000` (`1.779688`), pure-kernel Lean 4.35.0 (`0 sorry`, `0 native_decide`, standard 3 axioms `[propext, Classical.choice, Quot.sound]` only, `-DwarningAsError=true`), strictly beating Peng 2026 (`< 44496791 / 25000000 = 1.77987164`, `arXiv:2610.24417`) and Uyar Dec 2026 (`< 1.779706143292`, Zenodo `24852153`, unformalized Python/Arb).
-- **Direct Promotion**: Per `/srv/truth-mines/README.md`, once root wiring, `STATE.md` removal, `check-lean-claim`, `#frontier`, and `python3 -E -B tools/check_submission.py --diff main` all pass, rename directly to `ready/grothendieck-constant-exact-value` and remove the worktree and `/tmp/groth_*`.
+## Target & Promotion Policy
+- **Primary Target**: Pure-kernel Lean 4.35.0 proof (`0 sorry`, `0 native_decide`, standard 3 axioms `[propext, Classical.choice, Quot.sound]`, `-DwarningAsError=true`) of
+  `realGrothendieckConstant < 1779688 / 1000000` (`1.779688`),
+  strictly beating Bo Peng (`arXiv:2610.24417`, `< 44496791 / 25000000 = 1.77987164`) and Ali Uyar (`Zenodo 24852153`, `< 1.779706143292` in Python/Arb with no Lean proof).
+- **Direct Promotion**: Upon passing all gates and deleting `STATE.md`, promote directly to `ready/grothendieck-constant-exact-value` per `/srv/truth-mines/README.md`.
 
-## Verified & Warm `.olean` Modules (`/tmp/groth_build/TruthMines/RealGrothendieckConstant/`)
-1. Modules 1–15 (`Definitions.lean` through `DoublyPeriodicKernel.lean`): compiled & verified.
-2. Module 16 (`PeriodicKernelTailCertificate.lean`, `1,787` lines): compiled & verified with exact 4-stream multinomial counts `aux3 = (4, 36, 24)` (`64 = 4^3`), `aux4 = (4, 48, 36, 144, 24)` (`256 = 4^4`), and `certifiedC4Cap = 20390003` (`all_three_tail_certificates_true` via `decide +kernel`).
-3. Module 17 Sections 1–4 (`PeriodicKernelTailBounds.lean`, `3,962` lines): compiled & verified (`0 sorry`, `0 native_decide`, `-DwarningAsError=true`), proving:
-   - Section 1–2: fixed-point `ComplexBallS` / `cMulNat_sound` / `trigNat12_sound`, `expNegHiS_sound`, `accumSineNat_sound`, `evalUbNat_sound`, and 165-box + degree-24 Gaussian Markov inner wave moment bounds (`runInner165_spec`, `integral_innerPeriodicWaveDeriv_pow_le`).
-   - Section 3: exact conditional Gaussian polynomials for `smoothedSign1DDeriv` (`k = 0..4`), `checkOneRadiusAtBox_sound`, `runOuter512_spec`, and `integral_outerSmoothedJet_sq_le`.
-   - Section 4: `HasAuxDerivChain` / `HasPrimaryDerivChain` for `outerSmoothedJet`, `norm_complexMehlerPartial_doublyPeriodic_le`, `fdb4Nat_sound`, `checkInnerFdb4Caps_true`, and `norm_radialCircleDeriv_four_peng_inner_le`.
+## Verified & Kernel-Compiled Modules (`16` modules, warm `.olean`s in `/tmp/groth_build/`)
+1. `Definitions.lean` through `DoublyPeriodicKernel.lean` (Modules 1–14)
+2. `PeriodicKernelTailCertificate.lean` (`1,811` lines): refactored `runPanels192` into `panelBuildBases`, `panelInnerBp`, and `panelOuterBp`; `all_three_tail_certificates_true` proved via `decide +kernel`.
+3. `PeriodicWaveSobolevBounds.lean` (`3,962` lines): Sections 1–4 (`ComplexBallS` soundness, 10-harmonic inner wave Taylor/moment bounds, `norm_complexMehlerPartial_doublyPeriodic_le`, Faà di Bruno fourth-derivative majorants `norm_radialCircleDeriv_four_peng_inner_le`) cleanly extracted and kernel-compiled (`RSS = 4.23 GB`, `0 warnings`).
 
-## Remaining Proof Steps (Ready in `/tmp/groth_work/`)
-1. **Tail Bound Closing (`tail_pengPreprocessorPoly_2943` & `tail_pengPreprocessorPoly_2687`)**:
-   - Complete draft in `/tmp/groth_work/test_sec5.lean` (`2,264` lines, generator `/tmp/groth_work/build_sec5_clean.py`).
-   - `pengAmp_sound`, `evalPengPolyLoop_spec`, `evalPengPoly41_sound` (verified `rc = 0` in `5.59s` in `/tmp/groth_work/t_loop_full.lean`), `g1dOuterNat_sound`, `auxDensityMajorant_four_eq`, `pairDensityMajorant_bounds`, `auxDensityMajorant_four_bounds`, `panel_outer_branch_sound`, `panel_inner_branch_sound`, `panel_perturb_bounds`, `panel_step_accum`, `integral_radialCircleDeriv_four_peng_sq_le`, and `tail_pengPreprocessorPoly_2943` (`≤ 40 / 10000000`) are all written.
-   - Only remaining fix in `test_sec5.lean`: in `panel_perturb_bounds` line 1294 replace `dsimp only [Bool.false_eq_true, ↓reduceIte]` with `ite_eq_right Bool.noConfusion`, in `runPanels192_spec` line 1848 replace `rw [hcond]; rfl` with `rw [hcond, ite_eq_left rfl]`, and rewrite `runPanels192 (rem + 1) ...` directly via `rw [runPanels192.eq_2] at hrun ⊢` (instead of `have hrun_def := rfl`, which hits `maxRecDepth` comparing `have` vs `let` across `tailScale + csrOff - c1Off`). Keep Sections 1–4 in `PeriodicWaveSobolevBounds.lean` and put Section 5 in `PeriodicKernelTailBounds.lean` importing it so each file compiles in `< 55s`.
-2. **Head Propagation & Harmonic-Band Certificates**:
-   - `PolynomialHeadPropagation.lean`: finite unaliased degree support `j + |β| ≤ N = 2943` for odd `n ≤ 2943` (`c_{2944} = 0`), row-wise `ℓ¹` propagation (`polyL1Norm (P^j) ≤ 1`), Bessel `ε_j` bound on `condHermiteProfile`, 4-fold `(1 + η)^4 - 1` tensor bound, rank-96 `W_even`/`W_odd` + degree-`K_D` polynomial basis projection, and block-`8×8` `hadamard8` (`B = 2^64`) contraction soundness (prototyped in `/tmp/groth_work/bench_full28.lean`).
-   - Content-named harmonic-band head certificate modules + `CubicHyperplaneMixtureUpperBound.lean` (`realGrothendieckConstant < 1779688 / 1000000`).
-3. **Final Wiring & Promotion**:
-   - Remove `STATE.md`, add `Questions.lean` (`@[open_question, search_keys ...]`) and `README.md`, wire into `TruthMines.lean` and `TruthMines/README.md`, pass `check-lean-claim`, `python3 -B -m frontier`, and `python3 -E -B tools/check_submission.py --diff main`, then promote to `ready/grothendieck-constant-exact-value` and clean up worktree + `/tmp/groth_*`.
+## Next Immediate Steps
+1. **`PeriodicKernelTailBounds.lean` (Section 5: `tail_pengPreprocessorPoly_2943 ≤ 40 / 10000000`)**:
+   - Patched source staged at `/tmp/groth_work/PeriodicKernelTailBounds_v2.lean` (`2,374` lines) with background build log `/tmp/groth_work/tailbounds_v2.log` and output `/tmp/groth_work/PeriodicKernelTailBounds_v2.olean`.
+   - All 6 diagnostics from `v1` resolved:
+     * Replaced right-associative `x + m - 1` (`m = 3840000000` or `1073741824`) `omega` rewrites with `real_div_le_nat_ceil_div_left` (`predM + x`, stuck in `O(1)` in kernel WHNF without unrolling unary `Nat.add`).
+     *Note*: If `2 * dTh - 1` with `let dTh : ℕ := 1920000000` still triggers unary `Nat.sub` during `hrun_def := rfl`, replace `let dTh` / `let step` in `panel_perturb_bounds` and `runPanels192_spec` with closed literals `1920000000`, `3840000000`, `3839999999`, `1919999999`, `15707960`.
+     * Fixed `panelInnerBp_sound`, `panelOuterBp_sound` (`dsimp only [let_fun]`), `hb191` dependent `ite` rewrites, `omega` numerator rewrites (replacing `congr 2`), and `panel_step_accum` `(dTh := dTh)` unification.
+   - Verify `/tmp/groth_work/tailbounds_v2.log`, move into `TruthMines/RealGrothendieckConstant/PeriodicKernelTailBounds.lean` + `/tmp/groth_build/...`, and audit `#print axioms tail_pengPreprocessorPoly_2943`.
+2. **`PolynomialHeadPropagation.lean` & Frequency-Band Head Certificates**:
+   - Exact finite degree support `(P^j * (-X)^s).coeff n = 0` for `n < j + s` when `P.coeff 0 = 0`, reducing `1 ≤ n ≤ 2943` to `j + |β| ≤ 2943` (`Odd (j + |β|)`).
+   - Row-wise `ℓ¹` head error propagation via `polyL1Norm ≤ 1` + `ConditionalHermiteTransforms.lean` (`sum_sq_hermiteSignCoeff_sub_le`, `sum_sq_normHermite_complex_sub_le`, `integral_normHermite_mul_cexp`) + packed `Nat` base-`2^64` convolution (`bench_full28.lean`).
+   - Certified budget: exact head through `N = 2943` gives `0.8826316768`, minus tail `4.0 × 10⁻⁶` leaves `0.8826276768` (`+3.123 × 10⁻⁶` slack above `Γ₀ > π / (2 · 1.779688) = 0.8826245537...`).
+3. **`CubicHyperplaneMixtureUpperBound.lean`, `Questions.lean`, Root Wiring & Direct Promotion**:
+   - Close `realGrothendieckConstant < 1779688 / 1000000` via `realGrothendieckConstant_lt_of_mixtureBudgets` (`R = 1`).
+   - `git rm -f TruthMines/RealGrothendieckConstant/STATE.md`, add `Questions.lean` + `README.md`, wire `TruthMines.lean` and `TruthMines/README.md`, pass `check-lean-claim --compiled`, `python3 -B -m frontier`, and `check_submission.py --diff main` (`0 errors, 0 warnings`), then promote directly to `ready/grothendieck-constant-exact-value` and remove worktree.
