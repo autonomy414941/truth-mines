@@ -6,6 +6,10 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
+concurrency:
+  group: verify-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   detect-changes:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
@@ -95,6 +99,9 @@ jobs:
   lean-verify:
     needs: detect-changes
     if: needs.detect-changes.outputs.run_lean == 'true'
+    concurrency:
+      group: verify-lean-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -135,9 +142,10 @@ jobs:
         with:
           path: |
             .lake/build
-          key: lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
+          key: lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
           restore-keys: |
-            lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lakefile.lean', 'lake-manifest.json') }}-
+            lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+            lake-build-${{ runner.os }}-
 
       - name: Build Lake project if present
         run: |
@@ -147,6 +155,10 @@ jobs:
               echo "ERROR: tracked files found under .lake/; build artifacts must not be committed."
               git ls-files -- .lake
               exit 1
+            fi
+            if [ -f lean-toolchain ] && [ -f .lake/build/.lean-toolchain ] && ! cmp -s lean-toolchain .lake/build/.lean-toolchain; then
+              echo "Restored .lake/build came from a different lean-toolchain; clearing stale artifacts."
+              rm -rf .lake/build
             fi
             if grep -qi 'mathlib' lakefile.toml lakefile.lean 2>/dev/null; then
               lake exe cache get
@@ -213,6 +225,9 @@ jobs:
               exit 1
             fi
             rm -f lake_build.log
+            if [ -f lean-toolchain ] && [ -d .lake/build ]; then
+              cp lean-toolchain .lake/build/.lean-toolchain
+            fi
           fi
 
       - name: Check the Lean frontier
