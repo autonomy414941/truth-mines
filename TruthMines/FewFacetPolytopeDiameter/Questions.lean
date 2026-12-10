@@ -1,28 +1,34 @@
 import TruthMines.Frontier
-import TruthMines.FewFacetPolytopeDiameter.DiameterReductions
+import TruthMines.FewFacetPolytopeDiameter.PolarityAndPerturbation
 
 /-!
 # Named Questions and Frontier for Few-Facet Polytope Diameter (Hirsch Conjecture)
 
 Registers the formally settled chirotope pseudomanifold, vertex-figure link realizability,
-facet-ridge connectivity, and unconditional `n - d ≤ 5` / `d ≤ 5` Hirsch theorems alongside the two
-lowest-dimensional open Hirsch and `d`-step conjectures, sharply separating three regimes:
+facet-ridge connectivity, two-stage H-polytope perturbation/polarity transfer, and unconditional
+`n - d ≤ 5` / `d ≤ 5` Hirsch theorems alongside the two lowest-dimensional open Hirsch and `d`-step
+conjectures, sharply separating three regimes:
 
 1. **Classical `n - d ≤ 5` and `d ≤ 5` (Klee–Walkup, *Acta Math.* 117, 1967 — proved
-   unconditionally in Lean 4's kernel)**:
+   unconditionally in Lean 4's kernel up to arbitrary bounded convex H-polytopes)**:
    - `ChirotopePseudomanifoldAndEncodingSoundness`: universal pseudomanifold ridge uniqueness in
      every `UniformChirotope m n` (`m + 2 ≤ n`), strict supporting-hyperplane characterization of
      chirotope facets, universal facet-ridge connectivity (`chirotopeOfPoints_facet_connected`),
      central-projection vertex-link realizability (`exists_generalPosition_link_points`),
-     pure-kernel `NatTrie` RUP refutation soundness, and the Bremner–Deza–Hua–Schewe common-vertex
-     reduction.
+     pure-kernel `NatTrie` RUP refutation soundness, the Bremner–Deza–Hua–Schewe common-vertex
+     reduction, and the two-stage perturbation and polarity diameter transfer theorem
+     `hPolytope_edgeReachWithin_of_generalPosition_bound` carrying general-position polar diameter
+     bounds back to the 1-skeleton (`Set.extremePoints ℝ`, `IsPolytopeEdge`, `EdgeReachWithin`) of
+     any bounded convex H-polytope `hPolytope A b`.
    - `KleeWalkupFiveStepTheorem`: exact canonical end-disjoint geodesic path-type counts
      `(0, 0, 1, 4, 10, 20)` for `(d, 2d, d + 1)` (`d = 2 .. 7`), all-dimension geodesic exclusion
      `no_disjoint_geodesic_few_facets_le_five` across `1 ≤ n - d ≤ 5` (`55` trimmed pure-RUP kernel
-     certificates, zero `sorry`, zero `native_decide`), and the **unconditional** realizable
-     facet-ridge diameter bounds `≤ n - d` for all `n ≤ d + 5` (`few_facet_hirsch_points_le_five`)
-     and `≤ d` for `n = 2d, d ≤ 5` (`klee_walkup_five_step_points_unconditional`), with **zero**
-     external link or connectivity hypotheses.
+     certificates, zero `sorry`, zero `native_decide`), unconditional general-position polar
+     diameter bounds (`few_facet_hirsch_points_le_five`, `klee_walkup_five_step_points_unconditional`),
+     and **unconditional 1-skeleton vertex-edge diameter bounds on arbitrary bounded convex
+     H-polytopes** `≤ n - d` for `n ≤ d + 5` (`few_facet_hirsch_hPolytope_le_five`) and `≤ d` for
+     `n = 2d, d ≤ 5` (`klee_walkup_five_step_hPolytope_unconditional`) with **zero** general-
+     position, simplicity, interior, or external link/connectivity hypotheses.
 2. **Known literature results beyond `n - d = 5` (externally re-verified via `cake_lpr`, not
    claimed as open)**:
    - `n - d = 6` (`Δ(d, d + 6) ≤ 6`, in particular **`Δ(6, 12) = 6`**): proved by Bremner–Schewe
@@ -36,7 +42,9 @@ lowest-dimensional open Hirsch and `d`-step conjectures, sharply separating thre
      Bremner–Deza–Hua–Schewe 2013 established `Δ(6, 13) ∈ {7, 8}`, and `414` of `486` canonical
      `(6, 13, 8)` path types are refuted by `cake_lpr` in
      `experiments/diameter-six-polytopes-thirteen-facets/`): every general-position configuration of
-     `13` points in `ℝ^6` has facet-ridge diameter at most `7`.
+     `13` points in `ℝ^6` has facet-ridge diameter at most `7` (which by
+     `six_dim_thirteen_facets_hPolytope_reduction` immediately bounds the 1-skeleton diameter of
+     every bounded `6`-dimensional H-polytope with `13` linear inequalities by `7`).
    - `SevenStepFourteenFacetsConjecture` (**`Δ(7, 14) = 7`**, smallest open `d`-step case,
      `7 ≤ Δ(7, 14) ≤ 9`, `20` canonical `(7, 14, 8)` path types): every general-position
      configuration of `14` points in `ℝ^7` has facet-ridge diameter at most `7`.
@@ -49,14 +57,16 @@ namespace TruthMines.FewFacetPolytopeDiameter
 /-! ## Settled results -/
 
 /-- **Chirotope Pseudomanifold Ridge Uniqueness, Supporting-Hyperplane Realization, Facet-Ridge
-Connectivity, Vertex-Link Projection, and Pure-Kernel Path-Refutation Reduction**:
+Connectivity, Pure-Kernel Path-Refutation Reduction, and Polarity-Perturbation Transfer**:
 In every uniform chirotope `C : UniformChirotope m n` (`m + 2 ≤ n`), every `m`-element ridge of
 every facet lies in a unique second facet; on every general-position point configuration in
 `ℝ^{m + 1}`, chirotope facets are precisely the `(m + 1)`-subsets spanning strict supporting
-hyperplanes, every pair of facets is connected by a finite facet-ridge walk, and every vertex-figure
-contraction at a facet vertex is realized by central projection; and any pure-kernel
-`verifyAllPathRefutations` certificate eliminates all end-disjoint facet geodesics of length `k`. -/
-@[open_question, search_keys "oriented matroid chirotope pseudomanifold" "Grassmann Plucker ridge uniqueness" "vertex figure link connectivity" "polytope diameter SAT encoding soundness"]
+hyperplanes and every pair of facets is connected by a finite facet-ridge walk; any pure-kernel
+`verifyAllPathRefutations` certificate eliminates all end-disjoint facet geodesics of length `k`;
+and via two-stage perturbation and polarity, any general-position polar diameter bound `k` carries
+over unconditionally to the 1-skeleton vertex-edge graph of every bounded convex H-polytope
+`hPolytope A b`. -/
+@[open_question, search_keys "oriented matroid chirotope pseudomanifold" "Grassmann Plucker ridge uniqueness" "polytope polarity perturbation diameter" "polytope diameter SAT encoding soundness"]
 def ChirotopePseudomanifoldAndEncodingSoundness : Prop :=
   (∀ {m n : ℕ} (C : UniformChirotope m n), m + 2 ≤ n →
     ∀ {R : Finset (Fin n)}, R.card = m → ∀ {a : Fin n}, a ∉ R →
@@ -83,7 +93,19 @@ def ChirotopePseudomanifoldAndEncodingSoundness : Prop :=
         C.IsFacet F → C.IsFacet G → (F ∩ G).Nonempty → C.ReachWithin F (k - 1) G) →
       (∀ P : Fin (k + 1) → Finset (Fin n), ¬ C.IsDisjointFacetGeodesic P) →
       ∀ {F : Finset (Fin n)}, C.IsFacet F →
-        ∀ (L : ℕ) {G : Finset (Fin n)}, C.ReachWithin F L G → C.ReachWithin F (k - 1) G)
+        ∀ (L : ℕ) {G : Finset (Fin n)}, C.ReachWithin F L G → C.ReachWithin F (k - 1) G) ∧
+  (∀ {m n k : ℕ},
+    (∀ {p : Fin n → Fin (m + 1) → ℝ} (hgp : InGeneralPosition p)
+      {F G : Finset (Fin n)},
+      (chirotopeOfPoints hgp).IsFacet F →
+      (chirotopeOfPoints hgp).IsFacet G →
+      (chirotopeOfPoints hgp).ReachWithin F k G) →
+    ∀ {A : Fin n → Fin (m + 1) → ℝ} {b : Fin n → ℝ},
+      Bornology.IsBounded (hPolytope A b) →
+      ∀ {u v : Fin (m + 1) → ℝ},
+        u ∈ (hPolytope A b).extremePoints ℝ →
+        v ∈ (hPolytope A b).extremePoints ℝ →
+        EdgeReachWithin (hPolytope A b) u k v)
 
 theorem chirotopePseudomanifoldAndEncodingSoundness_proved :
     ChirotopePseudomanifoldAndEncodingSoundness :=
@@ -92,17 +114,21 @@ theorem chirotopePseudomanifoldAndEncodingSoundness_proved :
     fun hgp _ _ hF hG => chirotopeOfPoints_facet_connected hgp hF hG,
     fun hm _ hver C P => no_disjoint_geodesic_of_all_types_refuted hm hver C P,
     fun hk C hshare hnodisj _ hF L _ hFG =>
-      bremner_deza_hua_schewe_diameter_reduction hk C hshare hnodisj hF L hFG⟩
+      bremner_deza_hua_schewe_diameter_reduction hk C hshare hnodisj hF L hFG,
+    fun hBound _ _ hBdd _ _ hu hv =>
+      hPolytope_edgeReachWithin_of_generalPosition_bound hBound hBdd hu hv⟩
 
 /-- **Unconditional Classical Few-Facet Hirsch (`n - d ≤ 5`) and Klee–Walkup `d`-Step (`d ≤ 5`)
-Theorem (Klee–Walkup, *Acta Math.* 117, 1967)**:
+Theorem on Arbitrary Bounded Convex H-Polytopes (Klee–Walkup, *Acta Math.* 117, 1967)**:
 Canonical end-disjoint geodesic path-type counts for `(d, 2d, d + 1)` (`d = 2 .. 7`) equal
 `(0, 0, 1, 4, 10, 20)`; across every dimension `d = m + 1 ≥ 1` and element count
 `m + 2 ≤ n ≤ m + 6` (`1 ≤ n - d ≤ 5`), no `UniformChirotope m n` admits an end-disjoint facet
-geodesic of length `(n - d) + 1`; and unconditionally — with **zero** external link or connectivity
-assumptions — every general-position configuration of `n ≤ d + 5` points in `ℝ^d` has facet-ridge
-diameter at most `n - d` (and at most `d` when `n = 2d` and `d ≤ 5`). -/
-@[open_question, search_keys "Klee Walkup 1967" "d-step theorem" "five-step conjecture" "unconditional Hirsch bound few facets"]
+geodesic of length `(n - d) + 1`; every general-position configuration of `n ≤ d + 5` points in
+`ℝ^d` has facet-ridge diameter at most `n - d`; and unconditionally — with **zero** general-
+position, simplicity, interior, or external link/connectivity assumptions — **every** bounded convex
+H-polytope `hPolytope A b ⊆ ℝ^d` defined by `n ≤ d + 5` linear inequalities has 1-skeleton
+vertex-edge diameter at most `n - d` (and at most `d` when `n = 2d` and `d ≤ 5`). -/
+@[open_question, search_keys "Klee Walkup 1967" "d-step theorem" "five-step conjecture" "unconditional Hirsch bound convex polytope"]
 def KleeWalkupFiveStepTheorem : Prop :=
   (enumerateTypes 2 4 3 = [] ∧
     enumerateTypes 3 6 4 = [] ∧
@@ -125,14 +151,30 @@ def KleeWalkupFiveStepTheorem : Prop :=
       {F G : Finset (Fin (2 * (m + 1)))},
       (chirotopeOfPoints hgp).IsFacet F →
       (chirotopeOfPoints hgp).IsFacet G →
-      (chirotopeOfPoints hgp).ReachWithin F (m + 1) G)
+      (chirotopeOfPoints hgp).ReachWithin F (m + 1) G) ∧
+  (∀ {m n : ℕ}, n ≤ (m + 1) + 5 →
+    ∀ {A : Fin n → Fin (m + 1) → ℝ} {b : Fin n → ℝ},
+      Bornology.IsBounded (hPolytope A b) →
+      ∀ {u v : Fin (m + 1) → ℝ},
+        u ∈ (hPolytope A b).extremePoints ℝ →
+        v ∈ (hPolytope A b).extremePoints ℝ →
+        EdgeReachWithin (hPolytope A b) u (n - (m + 1)) v) ∧
+  (∀ {m : ℕ}, m ≤ 4 →
+    ∀ {A : Fin (2 * (m + 1)) → Fin (m + 1) → ℝ} {b : Fin (2 * (m + 1)) → ℝ},
+      Bornology.IsBounded (hPolytope A b) →
+      ∀ {u v : Fin (m + 1) → ℝ},
+        u ∈ (hPolytope A b).extremePoints ℝ →
+        v ∈ (hPolytope A b).extremePoints ℝ →
+        EdgeReachWithin (hPolytope A b) u (m + 1) v)
 
 theorem kleeWalkupFiveStepTheorem_proved : KleeWalkupFiveStepTheorem :=
   ⟨⟨enumerateTypes_two, enumerateTypes_three, enumerateTypes_four_length,
       enumerateTypes_five_length, enumerateTypes_six_length, enumerateTypes_seven_length⟩,
     fun hlo hhi C P => no_disjoint_geodesic_few_facets_le_five hlo hhi C P,
     fun hhi _ hgp _ _ hF hG => few_facet_hirsch_points_le_five hhi hgp hF hG,
-    fun hm _ hgp _ _ hF hG => klee_walkup_five_step_points_unconditional hm hgp hF hG⟩
+    fun hm _ hgp _ _ hF hG => klee_walkup_five_step_points_unconditional hm hgp hF hG,
+    fun hhi _ _ hBdd _ _ hu hv => few_facet_hirsch_hPolytope_le_five hhi hBdd hu hv,
+    fun hm _ _ hBdd _ _ hu hv => klee_walkup_five_step_hPolytope_unconditional hm hBdd hu hv⟩
 
 /-! ## Open conjectures at the few-facet Hirsch frontier (beyond known `(6, 12)` and `(5, 12)`) -/
 
@@ -141,8 +183,10 @@ Bremner–Deza–Hua–Schewe, `https://arxiv.org/abs/0911.4982`, 2013)**:
 Whereas `Δ(6, 12) = 6` (`n - d = 6`) was proved by Bremner–Schewe (`https://arxiv.org/abs/0809.0915`,
 2011) and `Δ(5, 12) = 7` was proved by Bremner–Deza–Hua–Schewe (2013), `Δ(6, 13) ∈ {7, 8}` remains
 open. Does every general-position configuration of `13` points in `ℝ^6` have facet-ridge diameter
-at most `7` (by `six_dim_thirteen_facets_points_reduction` and `Δ(5, 12) = 7`, equivalent to
-refuting all `486` canonical `(6, 13, 8)` end-disjoint geodesic path types)? -/
+at most `7` (by `six_dim_thirteen_facets_points_reduction`, `six_dim_thirteen_facets_hPolytope_reduction`,
+and `Δ(5, 12) = 7`, equivalent to refuting all `486` canonical `(6, 13, 8)` end-disjoint geodesic
+path types and implying 1-skeleton diameter `≤ 7` for all bounded `6`-dimensional H-polytopes with
+`13` linear inequalities)? -/
 @[open_question, search_keys "Hirsch conjecture 13 facets" "Delta(6, 13) = 7" "Bremner Deza Hua Schewe" "few-facet polytope diameter"]
 def SixDimThirteenFacetsDiameterSevenConjecture : Prop :=
   ∀ {p : Fin 13 → Fin 6 → ℝ} (hgp : InGeneralPosition p)
