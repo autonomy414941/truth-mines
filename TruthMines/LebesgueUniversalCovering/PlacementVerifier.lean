@@ -1035,10 +1035,10 @@ private lemma verifyBracketCells_cover_and_endSign
     | nil =>
       unfold verifyBracketCells at hok
       dsimp only at hok
-      by_cases hbad : ((cell.tickRight ≤ x) || (cell.tickRight - x > 512)) = true
+      by_cases hbad : decide (cell.tickRight ≤ x) = true
       · simp [hbad] at hok
       simp only [hbad, Bool.false_eq_true, ↓reduceIte] at hok
-      simp only [Bool.or_eq_true, decide_eq_true_eq, not_or] at hbad
+      simp only [decide_eq_true_eq] at hbad
       have hxy : x < cell.tickRight := by omega
       cases hhrY_ev : evalHexRow segs b basePlanes activePlanes cell.tickRight cell.rightHexWits with
       | none => simp [hhrY_ev] at hok
@@ -1085,10 +1085,10 @@ private lemma verifyBracketCells_cover_and_endSign
     | cons next tail =>
       unfold verifyBracketCells at hok
       dsimp only at hok
-      by_cases hbad : ((cell.tickRight ≤ x) || (cell.tickRight - x > 512)) = true
+      by_cases hbad : decide (cell.tickRight ≤ x) = true
       · simp [hbad] at hok
       simp only [hbad, Bool.false_eq_true, ↓reduceIte] at hok
-      simp only [Bool.or_eq_true, decide_eq_true_eq, not_or] at hbad
+      simp only [decide_eq_true_eq] at hbad
       have hxy : x < cell.tickRight := by omega
       cases hhrY_ev : evalHexRow segs b basePlanes activePlanes cell.tickRight cell.rightHexWits with
       | none => simp [hhrY_ev] at hok

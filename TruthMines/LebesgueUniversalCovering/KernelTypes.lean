@@ -539,7 +539,7 @@ def verifyBracketCells (segs : Fin 8 → SegSpec) (sideTable : List SideChoices)
   | [] => false
   | [cell] =>
     let y := cell.tickRight
-    if (y ≤ x) || (y - x > 512) then false
+    if decide (y ≤ x) then false
     else
       match evalHexRow segs b basePlanes activePlanes y cell.rightHexWits with
       | none => false
@@ -559,7 +559,7 @@ def verifyBracketCells (segs : Fin 8 → SegSpec) (sideTable : List SideChoices)
               (hrY.get j) (hrY.get j2) (hrY.get j4) sideTable sccs
   | cell :: next :: rest =>
     let y := cell.tickRight
-    if (y ≤ x) || (y - x > 512) then false
+    if decide (y ≤ x) then false
     else
       match evalHexRow segs b basePlanes activePlanes y cell.rightHexWits with
       | none => false

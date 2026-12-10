@@ -965,7 +965,7 @@ def verifyFastCells (eps : EndPts8) (st : List SideChoices) (ct : PTree ConeVal)
     match cell with
     | .noRoot y w0 w1 w2 w3 w4 w5 =>
       let dx := Int.sub y x
-      if ile y x || ilt z512 dx then false
+      if ile y x then false
       else
         withRotTick y fun rtY =>
         match evalFastHexRowAt eps ct rtY w0 w1 w2 w3 w4 w5 with
@@ -979,7 +979,7 @@ def verifyFastCells (eps : EndPts8) (st : List SideChoices) (ct : PTree ConeVal)
               ilt (imax (mismHiF hrX) (mismHiF hrY)) (Int.neg tol)
     | .placed y w0 w1 w2 w3 w4 w5 mode fscs =>
       let dx := Int.sub y x
-      if ile y x || ilt z512 dx then false
+      if ile y x then false
       else
         withRotTick y fun rtY =>
         match evalFastHexRowAt eps ct rtY w0 w1 w2 w3 w4 w5 with
@@ -1003,7 +1003,7 @@ def verifyFastCells (eps : EndPts8) (st : List SideChoices) (ct : PTree ConeVal)
     match cell with
     | .noRoot y w0 w1 w2 w3 w4 w5 =>
       let dx := Int.sub y x
-      if ile y x || ilt z512 dx then false
+      if ile y x then false
       else
         withRotTick y fun rtY =>
         match evalFastHexRowAt eps ct rtY w0 w1 w2 w3 w4 w5 with
@@ -1015,7 +1015,7 @@ def verifyFastCells (eps : EndPts8) (st : List SideChoices) (ct : PTree ConeVal)
           ok && verifyFastCells eps st ct startPos y rtY hrY none (next :: rest)
     | .placed y w0 w1 w2 w3 w4 w5 mode fscs =>
       let dx := Int.sub y x
-      if ile y x || ilt z512 dx then false
+      if ile y x then false
       else
         withRotTick y fun rtY =>
         match evalFastHexRowAt eps ct rtY w0 w1 w2 w3 w4 w5 with
@@ -1070,7 +1070,7 @@ private theorem verifyFastCells_sound (eps : EndPts8) (bp act : PTree (ℤ × �
     cases cell with
     | noRoot y w0 w1 w2 w3 w4 w5 =>
       dsimp only [verifyFastCells, decodeFastCells, verifyCellsEP] at hok ⊢
-      cases hdx : (ile y x || ilt z512 (Int.sub y x))
+      cases hdx : ile y x
       · simp only [hdx, Bool.false_eq_true, ↓reduceIte] at hok ⊢
         rw [hrt y] at hok
         cases hhrY : evalFastHexRowAt eps ct (withRotTick y id) w0 w1 w2 w3 w4 w5 with
@@ -1083,7 +1083,7 @@ private theorem verifyFastCells_sound (eps : EndPts8) (bp act : PTree (ℤ × �
       · simp [hdx] at hok
     | placed y w0 w1 w2 w3 w4 w5 mode fscs =>
       dsimp only [verifyFastCells, decodeFastCells] at hok ⊢
-      cases hdx : (ile y x || ilt z512 (Int.sub y x))
+      cases hdx : ile y x
       · simp only [hdx, Bool.false_eq_true, ↓reduceIte] at hok
         rw [hrt y] at hok
         cases hhrY : evalFastHexRowAt eps ct (withRotTick y id) w0 w1 w2 w3 w4 w5 with
@@ -1134,7 +1134,7 @@ private theorem verifyFastCells_sound (eps : EndPts8) (bp act : PTree (ℤ × �
       have hne : decodeFastCells srcs cones none (next :: rest) ≠ [] := by
         cases next <;> simp [decodeFastCells]
       dsimp only [verifyFastCells, decodeFastCells] at hok ⊢
-      cases hdx : (ile y x || ilt z512 (Int.sub y x))
+      cases hdx : ile y x
       · simp only [hdx, Bool.false_eq_true, ↓reduceIte] at hok
         rw [hrt y] at hok
         cases hhrY : evalFastHexRowAt eps ct (withRotTick y id) w0 w1 w2 w3 w4 w5 with
@@ -1156,7 +1156,7 @@ private theorem verifyFastCells_sound (eps : EndPts8) (bp act : PTree (ℤ × �
       · simp [hdx] at hok
     | placed y w0 w1 w2 w3 w4 w5 mode fscs =>
       dsimp only [verifyFastCells, decodeFastCells] at hok ⊢
-      cases hdx : (ile y x || ilt z512 (Int.sub y x))
+      cases hdx : ile y x
       · simp only [hdx, Bool.false_eq_true, ↓reduceIte] at hok
         rw [hrt y] at hok
         cases hhrY : evalFastHexRowAt eps ct (withRotTick y id) w0 w1 w2 w3 w4 w5 with

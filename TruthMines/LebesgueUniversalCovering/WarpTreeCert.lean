@@ -564,6 +564,39 @@ def stepWarpFullZeroTgt (lxy : WarpLoopXY) (wyId : Nat) (sc : SideChoices) : Opt
             if !(ilt eyVal lxy.n2t) then none
             else some ⟨nat_lit 0, nat_lit 0, wyId, eyVal⟩
 
+def stepWarpFullTgt (lxy : WarpLoopXY) (ch sh wyId : Nat) (sc : SideChoices) : Option PrevSide :=
+  if Nat.beq sh (nat_lit 0) then
+    match (if Nat.beq ch (nat_lit 0) then sc.ch0 else sideGetB sc ch) with
+    | ⟨qx19, qy19, c0Lo, c0Hi, c1Lo, c1Hi, c2Lo, c2Hi, offLo⟩ =>
+      match evalRotTargetW lxy.rfX lxy.tgtX qx19 qy19 with
+      | none => none
+      | some ux =>
+        if !(ilt (evalExcessZeroW lxy.ex c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo ux) lxy.n2t) then none
+        else
+          match evalRotTargetW lxy.rfY lxy.tgtY qx19 qy19 with
+          | none => none
+          | some uy =>
+            strictIntW (evalExcessZeroW lxy.ey c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo uy) fun eyVal =>
+              if !(ilt eyVal lxy.n2t) then none
+              else some ⟨ch, nat_lit 0, wyId, eyVal⟩
+  else
+    match sideGetB sc ch with
+    | ⟨qx19, qy19, c0Lo, c0Hi, c1Lo, c1Hi, c2Lo, c2Hi, offLo⟩ =>
+      strictIntW (selectShiftRaw sh c0Lo c1Lo c2Lo) fun shift =>
+        if ilt shift uzShiftLo || ilt uzShiftHi shift then none
+        else
+          match evalRotTargetW lxy.rfX lxy.tgtX qx19 qy19 with
+          | none => none
+          | some ux =>
+            if !(ilt (evalExcessShiftW lxy.ex shift c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo ux) lxy.n2t) then none
+            else
+              match evalRotTargetW lxy.rfY lxy.tgtY qx19 qy19 with
+              | none => none
+              | some uy =>
+                strictIntW (evalExcessShiftW lxy.ey shift c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo uy) fun eyVal =>
+                  if !(ilt eyVal lxy.n2t) then none
+                  else some ⟨ch, sh, wyId, eyVal⟩
+
 def stepWarpFull (exy : WarpEnvXY) (sc : SideChoices) (ch sh wx wy : Nat) : Option PrevSide :=
   let wyEnv := exy.wy
   if Nat.beq sh (nat_lit 0) then
@@ -700,6 +733,103 @@ private theorem stepWarpFullZeroTgt_eq (eps : EndPts8) (cp : ConePoolWide)
         evalRotTargetW_eq_of_target_some eps cp rfY qx19 qy19 wy tgtY hY]
     simp only [strictIntW_eq, strictInt_eq, evalExcessZeroW_eq]; rfl
 
+private theorem stepBlitzFull_none_left (eps : EndPts8) (cp : ConePoolWide)
+    (rfX rfY : RotFrame) (n2t : ℤ)
+    (fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b : ℤ)
+    (sc : SideChoices) (ch sh wx wy : Nat)
+    (hNone : resolveSupTarget eps cp wx = none) :
+    stepBlitzFull eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc ch sh wx wy = none := by
+  unfold stepBlitzFull
+  cases Nat.beq sh (nat_lit 0)
+  · simp only [Bool.false_eq_true, ↓reduceIte]
+    cases sideGetB sc ch with
+    | mk qx19 qy19 c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo =>
+      dsimp only; rw [strictInt_eq]
+      cases (ilt (selectShiftRaw sh c0Lo c1Lo c2Lo) uzShiftLo || ilt uzShiftHi (selectShiftRaw sh c0Lo c1Lo c2Lo))
+      · simp only [Bool.false_eq_true, ↓reduceIte, evalRotSupB_none_of_target_none eps cp rfX qx19 qy19 wx hNone]
+      · rfl
+  · simp only [↓reduceIte]
+    cases Nat.beq ch (nat_lit 0)
+    · simp only [Bool.false_eq_true, ↓reduceIte]
+      cases sideGetB sc ch with
+      | mk qx19 qy19 c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo =>
+        simp only [evalRotSupB_none_of_target_none eps cp rfX qx19 qy19 wx hNone]
+    · simp only [↓reduceIte]
+      exact stepBlitzFullZero_none_left eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc wx wy hNone
+
+private theorem stepBlitzFull_none_right (eps : EndPts8) (cp : ConePoolWide)
+    (rfX rfY : RotFrame) (n2t : ℤ)
+    (fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b : ℤ)
+    (sc : SideChoices) (ch sh wx wy : Nat)
+    (hNone : resolveSupTarget eps cp wy = none) :
+    stepBlitzFull eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc ch sh wx wy = none := by
+  unfold stepBlitzFull
+  cases Nat.beq sh (nat_lit 0)
+  · simp only [Bool.false_eq_true, ↓reduceIte]
+    cases sideGetB sc ch with
+    | mk qx19 qy19 c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo =>
+      dsimp only; rw [strictInt_eq]
+      cases (ilt (selectShiftRaw sh c0Lo c1Lo c2Lo) uzShiftLo || ilt uzShiftHi (selectShiftRaw sh c0Lo c1Lo c2Lo))
+      · simp only [Bool.false_eq_true, ↓reduceIte]
+        cases evalRotSupB eps cp rfX qx19 qy19 wx with
+        | none => rfl
+        | some ux =>
+          dsimp only; rw [evalRotSupB_none_of_target_none eps cp rfY qx19 qy19 wy hNone]
+          cases !(ilt _ n2t) <;> rfl
+      · rfl
+  · simp only [↓reduceIte]
+    cases Nat.beq ch (nat_lit 0)
+    · simp only [Bool.false_eq_true, ↓reduceIte]
+      cases sideGetB sc ch with
+      | mk qx19 qy19 c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo =>
+        dsimp only
+        cases evalRotSupB eps cp rfX qx19 qy19 wx with
+        | none => rfl
+        | some ux =>
+          dsimp only; rw [evalRotSupB_none_of_target_none eps cp rfY qx19 qy19 wy hNone]
+          cases !(ilt _ n2t) <;> rfl
+    · simp only [↓reduceIte]
+      exact stepBlitzFullZero_none_right eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc wx wy hNone
+
+private theorem stepWarpFullTgt_eq (eps : EndPts8) (cp : ConePoolWide)
+    (rfX rfY : RotFrame) (n2t : ℤ)
+    (fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b : ℤ)
+    (sc : SideChoices) (ch sh wx wy : Nat) (tgtX tgtY : SupTarget)
+    (hX : resolveSupTarget eps cp wx = some tgtX)
+    (hY : resolveSupTarget eps cp wy = some tgtY) :
+    stepWarpFullTgt ⟨rfX, rfY, tgtX, tgtY, n2t,
+      mkExcessEnv fx0a fx0b fx1a fx1b fx2a fx2b,
+      mkExcessEnv fy0a fy0b fy1a fy1b fy2a fy2b⟩ ch sh wy sc =
+    stepBlitzFull eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc ch sh wx wy := by
+  unfold stepWarpFullTgt stepBlitzFull
+  dsimp only
+  cases Nat.beq sh (nat_lit 0)
+  · simp only [Bool.false_eq_true, ↓reduceIte]
+    cases sideGetB sc ch with
+    | mk qx19 qy19 c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo =>
+      dsimp only
+      rw [evalRotTargetW_eq_of_target_some eps cp rfX qx19 qy19 wx tgtX hX,
+          evalRotTargetW_eq_of_target_some eps cp rfY qx19 qy19 wy tgtY hY]
+      simp only [strictIntW_eq, strictInt_eq, evalExcessShiftW_eq]; rfl
+  · simp only [↓reduceIte]
+    cases hch : Nat.beq ch (nat_lit 0)
+    · simp only [Bool.false_eq_true, ↓reduceIte]
+      cases sideGetB sc ch with
+      | mk qx19 qy19 c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo =>
+        dsimp only
+        rw [evalRotTargetW_eq_of_target_some eps cp rfX qx19 qy19 wx tgtX hX,
+            evalRotTargetW_eq_of_target_some eps cp rfY qx19 qy19 wy tgtY hY]
+        simp only [strictIntW_eq, strictInt_eq, evalExcessZeroW_eq]; rfl
+    · simp only [↓reduceIte]; unfold stepBlitzFullZero
+      have hch0 : ch = 0 := Nat.eq_of_beq_eq_true hch
+      subst hch0
+      cases sc.ch0 with
+      | mk qx19 qy19 c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo =>
+        dsimp only
+        rw [evalRotTargetW_eq_of_target_some eps cp rfX qx19 qy19 wx tgtX hX,
+            evalRotTargetW_eq_of_target_some eps cp rfY qx19 qy19 wy tgtY hY]
+        simp only [strictIntW_eq, strictInt_eq, evalExcessZeroW_eq]; rfl
+
 private theorem stepBlitzSameY_none (eps : EndPts8) (cp : ConePoolWide)
     (rfY : RotFrame) (n2t : ℤ)
     (fy0a fy0b fy1a fy1b fy2a fy2b : ℤ)
@@ -785,6 +915,32 @@ def loopFullZeroW (exy : WarpEnvXY) (wx wy : Nat)
         wy cont (.succ k) (sc :: scs) prev
     | _, _ => none
 
+def loopFullTgtW (lxy : WarpLoopXY) (ch sh wyId : Nat)
+    (cont : List SideChoices → List PrevSide → Option (List PrevSide)) :
+    Nat → List SideChoices → List PrevSide → Option (List PrevSide)
+  | 0, scs, prev => cont scs prev
+  | .succ _, [], _ => none
+  | .succ k, sc :: scs, prev =>
+    let pTail := match prev with | [] => [] | _ :: ps => ps
+    match stepWarpFullTgt lxy ch sh wyId sc with
+    | none => none
+    | some psHead =>
+      match loopFullTgtW lxy ch sh wyId cont k scs pTail with
+      | none => none
+      | some psRest => some (psHead :: psRest)
+
+def loopFullW (exy : WarpEnvXY) (ch sh wx wy : Nat)
+    (cont : List SideChoices → List PrevSide → Option (List PrevSide)) :
+    Nat → List SideChoices → List PrevSide → Option (List PrevSide)
+  | 0, scs, prev => cont scs prev
+  | .succ _, [], _ => none
+  | .succ k, sc :: scs, prev =>
+    match resolveSupTarget exy.wy.eps exy.wy.cp wx, resolveSupTarget exy.wy.eps exy.wy.cp wy with
+    | some tgtX, some tgtY =>
+      loopFullTgtW ⟨exy.rfX, exy.wy.rfY, tgtX, tgtY, exy.wy.n2t, exy.ex, exy.wy.ey⟩
+        ch sh wy cont (.succ k) (sc :: scs) prev
+    | _, _ => none
+
 def loopSameYTgtW (ly : WarpLoopY) (wyId : Nat)
     (cont : List SideChoices → List PrevSide → Option (List PrevSide)) :
     Nat → List SideChoices → List PrevSide → Option (List PrevSide)
@@ -832,6 +988,8 @@ def verifyWarpSides (exy : WarpEnvXY) :
   | .sameY _ :: _, _, _ => none
   | .repFullZero cnt wx wy :: bscs, scs, prev =>
     loopFullZeroW exy wx wy (verifyWarpSides exy bscs) cnt scs prev
+  | .repFull cnt ch sh wx wy :: bscs, scs, prev =>
+    loopFullW exy ch sh wx wy (verifyWarpSides exy bscs) cnt scs prev
   | .repSameY cnt wy :: bscs, scs, prev =>
     loopSameYW exy.wy wy (verifyWarpSides exy bscs) cnt scs prev
 
@@ -884,6 +1042,56 @@ private theorem loopFullZeroW_eq (eps : EndPts8) (cp : ConePoolWide)
         | some tgtY =>
           exact loopFullZeroTgtW_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b
             wx wy tgtX tgtY hX hY contW contB hcont (.succ k) (sc :: scsTail) prev
+
+private theorem loopFullTgtW_eq (eps : EndPts8) (cp : ConePoolWide)
+    (rfX rfY : RotFrame) (n2t : ℤ)
+    (fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b : ℤ)
+    (ch sh wx wy : Nat) (tgtX tgtY : SupTarget)
+    (hX : resolveSupTarget eps cp wx = some tgtX)
+    (hY : resolveSupTarget eps cp wy = some tgtY)
+    (contW contB : List SideChoices → List PrevSide → Option (List PrevSide))
+    (hcont : ∀ scs prev, contW scs prev = contB scs prev) :
+    ∀ (cnt : Nat) (scs : List SideChoices) (prev : List PrevSide),
+      loopFullTgtW ⟨rfX, rfY, tgtX, tgtY, n2t,
+        mkExcessEnv fx0a fx0b fx1a fx1b fx2a fx2b,
+        mkExcessEnv fy0a fy0b fy1a fy1b fy2a fy2b⟩ ch sh wy contW cnt scs prev =
+      loopFull eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy contB cnt scs prev
+  | 0, scs, prev => hcont scs prev
+  | .succ _, [], _ => rfl
+  | .succ k, sc :: scs, prev => by
+    dsimp only [loopFullTgtW, loopFull]
+    rw [stepWarpFullTgt_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc ch sh wx wy tgtX tgtY hX hY,
+        loopFullTgtW_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy tgtX tgtY hX hY contW contB hcont k scs _]; rfl
+
+private theorem loopFullW_eq (eps : EndPts8) (cp : ConePoolWide)
+    (rfX rfY : RotFrame) (n2t : ℤ)
+    (fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b : ℤ)
+    (ch sh wx wy : Nat)
+    (contW contB : List SideChoices → List PrevSide → Option (List PrevSide))
+    (hcont : ∀ scs prev, contW scs prev = contB scs prev)
+    (cnt : Nat) (scs : List SideChoices) (prev : List PrevSide) :
+    loopFullW ⟨rfX, mkExcessEnv fx0a fx0b fx1a fx1b fx2a fx2b,
+      ⟨eps, cp, rfY, n2t, mkExcessEnv fy0a fy0b fy1a fy1b fy2a fy2b⟩⟩ ch sh wx wy contW cnt scs prev =
+    loopFull eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy contB cnt scs prev := by
+  cases cnt with
+  | zero => exact hcont scs prev
+  | succ k =>
+    cases scs with
+    | nil => rfl
+    | cons sc scsTail =>
+      dsimp only [loopFullW]
+      cases hX : resolveSupTarget eps cp wx with
+      | none =>
+        dsimp only [loopFull]
+        rw [stepBlitzFull_none_left eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc ch sh wx wy hX]
+      | some tgtX =>
+        cases hY : resolveSupTarget eps cp wy with
+        | none =>
+          dsimp only [loopFull]
+          rw [stepBlitzFull_none_right eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc ch sh wx wy hY]
+        | some tgtY =>
+          exact loopFullTgtW_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b
+            ch sh wx wy tgtX tgtY hX hY contW contB hcont (.succ k) (sc :: scsTail) prev
 
 private theorem loopSameYTgtW_eq (eps : EndPts8) (cp : ConePoolWide)
     (rfY : RotFrame) (n2t : ℤ)
@@ -953,6 +1161,9 @@ private theorem verifyWarpSides_eq (eps : EndPts8) (cp : ConePoolWide)
   | .repFullZero cnt wx wy :: bscs, scs, prev =>
     loopFullZeroW_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b wx wy _ _
       (verifyWarpSides_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b bscs) cnt scs prev
+  | .repFull cnt ch sh wx wy :: bscs, scs, prev =>
+    loopFullW_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy _ _
+      (verifyWarpSides_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b bscs) cnt scs prev
   | .repSameY cnt wy :: bscs, scs, prev =>
     loopSameYW_eq eps cp rfY n2t fy0a fy0b fy1a fy1b fy2a fy2b wy _ _
       (verifyWarpSides_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b bscs) cnt scs prev
@@ -970,6 +1181,33 @@ def stepWarpFullZeroTgtBool (lxy : WarpLoopXY) (sc : SideChoices) : Bool :=
       | none => false
       | some uy =>
         ilt (evalExcessZeroW lxy.ey c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo uy) lxy.n2t
+
+def stepWarpFullTgtBool (lxy : WarpLoopXY) (ch sh : Nat) (sc : SideChoices) : Bool :=
+  if Nat.beq sh (nat_lit 0) then
+    match (if Nat.beq ch (nat_lit 0) then sc.ch0 else sideGetB sc ch) with
+    | ⟨qx19, qy19, c0Lo, c0Hi, c1Lo, c1Hi, c2Lo, c2Hi, offLo⟩ =>
+      match evalRotTargetW lxy.rfX lxy.tgtX qx19 qy19 with
+      | none => false
+      | some ux =>
+        ilt (evalExcessZeroW lxy.ex c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo ux) lxy.n2t &&
+        match evalRotTargetW lxy.rfY lxy.tgtY qx19 qy19 with
+        | none => false
+        | some uy =>
+          ilt (evalExcessZeroW lxy.ey c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo uy) lxy.n2t
+  else
+    match sideGetB sc ch with
+    | ⟨qx19, qy19, c0Lo, c0Hi, c1Lo, c1Hi, c2Lo, c2Hi, offLo⟩ =>
+      strictIntW (selectShiftRaw sh c0Lo c1Lo c2Lo) fun shift =>
+        if ilt shift uzShiftLo || ilt uzShiftHi shift then false
+        else
+          match evalRotTargetW lxy.rfX lxy.tgtX qx19 qy19 with
+          | none => false
+          | some ux =>
+            ilt (evalExcessShiftW lxy.ex shift c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo ux) lxy.n2t &&
+            match evalRotTargetW lxy.rfY lxy.tgtY qx19 qy19 with
+            | none => false
+            | some uy =>
+              ilt (evalExcessShiftW lxy.ey shift c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo uy) lxy.n2t
 
 def stepWarpFullBool (exy : WarpEnvXY) (sc : SideChoices) (ch sh wx wy : Nat) : Bool :=
   let wyEnv := exy.wy
@@ -1094,6 +1332,101 @@ private theorem stepWarpFullZeroTgtBool_eq (eps : EndPts8) (cp : ConePoolWide)
         evalRotTargetW_eq_of_target_some eps cp rfY qx19 qy19 wy tgtY hY]
     simp only [evalExcessZeroW_eq]; rfl
 
+private theorem stepBlitzFullBool_false_left (eps : EndPts8) (cp : ConePoolWide)
+    (rfX rfY : RotFrame) (n2t : ℤ)
+    (fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b : ℤ)
+    (sc : SideChoices) (ch sh wx wy : Nat)
+    (hNone : resolveSupTarget eps cp wx = none) :
+    stepBlitzFullBool eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc ch sh wx wy = false := by
+  unfold stepBlitzFullBool
+  cases Nat.beq sh (nat_lit 0)
+  · simp only [Bool.false_eq_true, ↓reduceIte]
+    cases sideGetB sc ch with
+    | mk qx19 qy19 c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo =>
+      dsimp only; rw [strictInt_eq]
+      cases (ilt (selectShiftRaw sh c0Lo c1Lo c2Lo) uzShiftLo || ilt uzShiftHi (selectShiftRaw sh c0Lo c1Lo c2Lo))
+      · simp only [Bool.false_eq_true, ↓reduceIte, evalRotSupB_none_of_target_none eps cp rfX qx19 qy19 wx hNone]
+      · rfl
+  · simp only [↓reduceIte]
+    cases Nat.beq ch (nat_lit 0)
+    · simp only [Bool.false_eq_true, ↓reduceIte]
+      cases sideGetB sc ch with
+      | mk qx19 qy19 c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo =>
+        simp only [evalRotSupB_none_of_target_none eps cp rfX qx19 qy19 wx hNone]
+    · simp only [↓reduceIte]
+      exact stepBlitzFullZeroBool_false_left eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc wx wy hNone
+
+private theorem stepBlitzFullBool_false_right (eps : EndPts8) (cp : ConePoolWide)
+    (rfX rfY : RotFrame) (n2t : ℤ)
+    (fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b : ℤ)
+    (sc : SideChoices) (ch sh wx wy : Nat)
+    (hNone : resolveSupTarget eps cp wy = none) :
+    stepBlitzFullBool eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc ch sh wx wy = false := by
+  unfold stepBlitzFullBool
+  cases Nat.beq sh (nat_lit 0)
+  · simp only [Bool.false_eq_true, ↓reduceIte]
+    cases sideGetB sc ch with
+    | mk qx19 qy19 c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo =>
+      dsimp only; rw [strictInt_eq]
+      cases (ilt (selectShiftRaw sh c0Lo c1Lo c2Lo) uzShiftLo || ilt uzShiftHi (selectShiftRaw sh c0Lo c1Lo c2Lo))
+      · simp only [Bool.false_eq_true, ↓reduceIte]
+        cases evalRotSupB eps cp rfX qx19 qy19 wx with
+        | none => rfl
+        | some ux =>
+          dsimp only; rw [evalRotSupB_none_of_target_none eps cp rfY qx19 qy19 wy hNone, Bool.and_false]
+      · rfl
+  · simp only [↓reduceIte]
+    cases Nat.beq ch (nat_lit 0)
+    · simp only [Bool.false_eq_true, ↓reduceIte]
+      cases sideGetB sc ch with
+      | mk qx19 qy19 c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo =>
+        dsimp only
+        cases evalRotSupB eps cp rfX qx19 qy19 wx with
+        | none => rfl
+        | some ux =>
+          dsimp only; rw [evalRotSupB_none_of_target_none eps cp rfY qx19 qy19 wy hNone, Bool.and_false]
+    · simp only [↓reduceIte]
+      exact stepBlitzFullZeroBool_false_right eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc wx wy hNone
+
+private theorem stepWarpFullTgtBool_eq (eps : EndPts8) (cp : ConePoolWide)
+    (rfX rfY : RotFrame) (n2t : ℤ)
+    (fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b : ℤ)
+    (sc : SideChoices) (ch sh wx wy : Nat) (tgtX tgtY : SupTarget)
+    (hX : resolveSupTarget eps cp wx = some tgtX)
+    (hY : resolveSupTarget eps cp wy = some tgtY) :
+    stepWarpFullTgtBool ⟨rfX, rfY, tgtX, tgtY, n2t,
+      mkExcessEnv fx0a fx0b fx1a fx1b fx2a fx2b,
+      mkExcessEnv fy0a fy0b fy1a fy1b fy2a fy2b⟩ ch sh sc =
+    stepBlitzFullBool eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc ch sh wx wy := by
+  unfold stepWarpFullTgtBool stepBlitzFullBool
+  dsimp only
+  cases Nat.beq sh (nat_lit 0)
+  · simp only [Bool.false_eq_true, ↓reduceIte]
+    cases sideGetB sc ch with
+    | mk qx19 qy19 c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo =>
+      dsimp only
+      rw [evalRotTargetW_eq_of_target_some eps cp rfX qx19 qy19 wx tgtX hX,
+          evalRotTargetW_eq_of_target_some eps cp rfY qx19 qy19 wy tgtY hY]
+      simp only [strictIntW_eq, strictInt_eq, evalExcessShiftW_eq]; rfl
+  · simp only [↓reduceIte]
+    cases hch : Nat.beq ch (nat_lit 0)
+    · simp only [Bool.false_eq_true, ↓reduceIte]
+      cases sideGetB sc ch with
+      | mk qx19 qy19 c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo =>
+        dsimp only
+        rw [evalRotTargetW_eq_of_target_some eps cp rfX qx19 qy19 wx tgtX hX,
+            evalRotTargetW_eq_of_target_some eps cp rfY qx19 qy19 wy tgtY hY]
+        simp only [evalExcessZeroW_eq]; rfl
+    · simp only [↓reduceIte]; unfold stepBlitzFullZeroBool
+      have hch0 : ch = 0 := Nat.eq_of_beq_eq_true hch
+      subst hch0
+      cases sc.ch0 with
+      | mk qx19 qy19 c0Lo c0Hi c1Lo c1Hi c2Lo c2Hi offLo =>
+        dsimp only
+        rw [evalRotTargetW_eq_of_target_some eps cp rfX qx19 qy19 wx tgtX hX,
+            evalRotTargetW_eq_of_target_some eps cp rfY qx19 qy19 wy tgtY hY]
+        simp only [evalExcessZeroW_eq]; rfl
+
 private theorem stepBlitzSameYBool_false (eps : EndPts8) (cp : ConePoolWide)
     (rfY : RotFrame) (n2t : ℤ)
     (fy0a fy0b fy1a fy1b fy2a fy2b : ℤ)
@@ -1174,6 +1507,27 @@ def loopFullZeroBoolW (exy : WarpEnvXY) (wx wy : Nat)
         cont (.succ k) (sc :: scs) prev
     | _, _ => false
 
+def loopFullTgtBoolW (lxy : WarpLoopXY) (ch sh : Nat)
+    (cont : List SideChoices → List PrevSide → Bool) :
+    Nat → List SideChoices → List PrevSide → Bool
+  | 0, scs, prev => cont scs prev
+  | .succ _, [], _ => false
+  | .succ k, sc :: scs, prev =>
+    let pTail := match prev with | [] => [] | _ :: ps => ps
+    stepWarpFullTgtBool lxy ch sh sc && loopFullTgtBoolW lxy ch sh cont k scs pTail
+
+def loopFullBoolW (exy : WarpEnvXY) (ch sh wx wy : Nat)
+    (cont : List SideChoices → List PrevSide → Bool) :
+    Nat → List SideChoices → List PrevSide → Bool
+  | 0, scs, prev => cont scs prev
+  | .succ _, [], _ => false
+  | .succ k, sc :: scs, prev =>
+    match resolveSupTarget exy.wy.eps exy.wy.cp wx, resolveSupTarget exy.wy.eps exy.wy.cp wy with
+    | some tgtX, some tgtY =>
+      loopFullTgtBoolW ⟨exy.rfX, exy.wy.rfY, tgtX, tgtY, exy.wy.n2t, exy.ex, exy.wy.ey⟩
+        ch sh cont (.succ k) (sc :: scs) prev
+    | _, _ => false
+
 def loopSameYTgtBoolW (ly : WarpLoopY)
     (cont : List SideChoices → List PrevSide → Bool) :
     Nat → List SideChoices → List PrevSide → Bool
@@ -1206,6 +1560,8 @@ def verifyWarpSidesBool (exy : WarpEnvXY) :
   | .sameY _ :: _, _, _ => false
   | .repFullZero cnt wx wy :: bscs, scs, prev =>
     loopFullZeroBoolW exy wx wy (verifyWarpSidesBool exy bscs) cnt scs prev
+  | .repFull cnt ch sh wx wy :: bscs, scs, prev =>
+    loopFullBoolW exy ch sh wx wy (verifyWarpSidesBool exy bscs) cnt scs prev
   | .repSameY cnt wy :: bscs, scs, prev =>
     loopSameYBoolW exy.wy wy (verifyWarpSidesBool exy bscs) cnt scs prev
 
@@ -1260,6 +1616,58 @@ private theorem loopFullZeroBoolW_eq (eps : EndPts8) (cp : ConePoolWide)
         | some tgtY =>
           exact loopFullZeroTgtBoolW_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b
             wx wy tgtX tgtY hX hY contW contB hcont (.succ k) (sc :: scsTail) prev
+
+private theorem loopFullTgtBoolW_eq (eps : EndPts8) (cp : ConePoolWide)
+    (rfX rfY : RotFrame) (n2t : ℤ)
+    (fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b : ℤ)
+    (ch sh wx wy : Nat) (tgtX tgtY : SupTarget)
+    (hX : resolveSupTarget eps cp wx = some tgtX)
+    (hY : resolveSupTarget eps cp wy = some tgtY)
+    (contW contB : List SideChoices → List PrevSide → Bool)
+    (hcont : ∀ scs prev, contW scs prev = contB scs prev) :
+    ∀ (cnt : Nat) (scs : List SideChoices) (prev : List PrevSide),
+      loopFullTgtBoolW ⟨rfX, rfY, tgtX, tgtY, n2t,
+        mkExcessEnv fx0a fx0b fx1a fx1b fx2a fx2b,
+        mkExcessEnv fy0a fy0b fy1a fy1b fy2a fy2b⟩ ch sh contW cnt scs prev =
+      loopFullBool eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy contB cnt scs prev
+  | 0, scs, prev => hcont scs prev
+  | .succ _, [], _ => rfl
+  | .succ k, sc :: scs, prev => by
+    dsimp only [loopFullTgtBoolW, loopFullBool]
+    rw [stepWarpFullTgtBool_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc ch sh wx wy tgtX tgtY hX hY,
+        loopFullTgtBoolW_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy tgtX tgtY hX hY contW contB hcont k scs _]; rfl
+
+private theorem loopFullBoolW_eq (eps : EndPts8) (cp : ConePoolWide)
+    (rfX rfY : RotFrame) (n2t : ℤ)
+    (fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b : ℤ)
+    (ch sh wx wy : Nat)
+    (contW contB : List SideChoices → List PrevSide → Bool)
+    (hcont : ∀ scs prev, contW scs prev = contB scs prev)
+    (cnt : Nat) (scs : List SideChoices) (prev : List PrevSide) :
+    loopFullBoolW ⟨rfX, mkExcessEnv fx0a fx0b fx1a fx1b fx2a fx2b,
+      ⟨eps, cp, rfY, n2t, mkExcessEnv fy0a fy0b fy1a fy1b fy2a fy2b⟩⟩ ch sh wx wy contW cnt scs prev =
+    loopFullBool eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy contB cnt scs prev := by
+  cases cnt with
+  | zero => exact hcont scs prev
+  | succ k =>
+    cases scs with
+    | nil => rfl
+    | cons sc scsTail =>
+      dsimp only [loopFullBoolW]
+      cases hX : resolveSupTarget eps cp wx with
+      | none =>
+        dsimp only [loopFullBool]
+        rw [stepBlitzFullBool_false_left eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc ch sh wx wy hX,
+            Bool.false_and]
+      | some tgtX =>
+        cases hY : resolveSupTarget eps cp wy with
+        | none =>
+          dsimp only [loopFullBool]
+          rw [stepBlitzFullBool_false_right eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc ch sh wx wy hY,
+              Bool.false_and]
+        | some tgtY =>
+          exact loopFullTgtBoolW_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b
+            ch sh wx wy tgtX tgtY hX hY contW contB hcont (.succ k) (sc :: scsTail) prev
 
 private theorem loopSameYTgtBoolW_eq (eps : EndPts8) (cp : ConePoolWide)
     (rfY : RotFrame) (n2t : ℤ)
@@ -1329,6 +1737,9 @@ private theorem verifyWarpSidesBool_eq (eps : EndPts8) (cp : ConePoolWide)
         verifyWarpSidesBool_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b bscs scs pTail]
   | .repFullZero cnt wx wy :: bscs, scs, prev =>
     loopFullZeroBoolW_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b wx wy _ _
+      (verifyWarpSidesBool_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b bscs) cnt scs prev
+  | .repFull cnt ch sh wx wy :: bscs, scs, prev =>
+    loopFullBoolW_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy _ _
       (verifyWarpSidesBool_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b bscs) cnt scs prev
   | .repSameY cnt wy :: bscs, scs, prev =>
     loopSameYBoolW_eq eps cp rfY n2t fy0a fy0b fy1a fy1b fy2a fy2b wy _ _
@@ -1533,7 +1944,7 @@ def verifyWarpCells (eps : EndPts8) (st : List SideChoices) (cp : ConePoolWide)
     match cell with
     | .noRoot y w0 w1 w2 w3 w4 w5 =>
       strictIntW (isubW y x) fun dx =>
-      if ile y x || ilt uz512 dx then false
+      if ile y x then false
       else
         withRotTickW y fun rtY =>
         match evalWarpHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with
@@ -1547,7 +1958,7 @@ def verifyWarpCells (eps : EndPts8) (st : List SideChoices) (cp : ConePoolWide)
               ilt (imax (mismHiW hrX) (mismHiW hrY)) (inegW tol)
     | .placed y w0 w1 w2 w3 w4 w5 mode bscs =>
       strictIntW (isubW y x) fun dx =>
-      if ile y x || ilt uz512 dx then false
+      if ile y x then false
       else
         withRotTickW y fun rtY =>
         match evalWarpHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with
@@ -1566,7 +1977,7 @@ def verifyWarpCells (eps : EndPts8) (st : List SideChoices) (cp : ConePoolWide)
     match cell with
     | .noRoot y w0 w1 w2 w3 w4 w5 =>
       strictIntW (isubW y x) fun dx =>
-      if ile y x || ilt uz512 dx then false
+      if ile y x then false
       else
         withRotTickW y fun rtY =>
         match evalWarpHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with
@@ -1578,7 +1989,7 @@ def verifyWarpCells (eps : EndPts8) (st : List SideChoices) (cp : ConePoolWide)
           ok && verifyWarpCells eps st cp startPos y rtY hrY none (next :: rest)
     | .placed y w0 w1 w2 w3 w4 w5 mode bscs =>
       strictIntW (isubW y x) fun dx =>
-      if ile y x || ilt uz512 dx then false
+      if ile y x then false
       else
         withRotTickW y fun rtY =>
         match evalWarpHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with

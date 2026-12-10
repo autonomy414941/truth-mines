@@ -24,11 +24,16 @@ inductive BlitzSideCert where
   | full (ch sh wx wy : Nat)
   | sameY (wy : Nat)
   | repFullZero (cnt wx wy : Nat)
+  | repFull (cnt ch sh wx wy : Nat)
   | repSameY (cnt wy : Nat)
 
 def expandRepFullZero : Nat → Nat → Nat → List FastSideCert → List FastSideCert
   | 0, _, _, acc => acc
   | .succ k, wx, wy, acc => .full (nat_lit 0) (nat_lit 0) wx wy :: expandRepFullZero k wx wy acc
+
+def expandRepFull : Nat → Nat → Nat → Nat → Nat → List FastSideCert → List FastSideCert
+  | 0, _, _, _, _, acc => acc
+  | .succ k, ch, sh, wx, wy, acc => .full ch sh wx wy :: expandRepFull k ch sh wx wy acc
 
 def expandRepSameY : Nat → Nat → List FastSideCert → List FastSideCert
   | 0, _, acc => acc
@@ -39,6 +44,7 @@ def expandBlitzSides : List BlitzSideCert → List FastSideCert
   | .full ch sh wx wy :: rest => .full ch sh wx wy :: expandBlitzSides rest
   | .sameY wy :: rest => .sameY wy :: expandBlitzSides rest
   | .repFullZero cnt wx wy :: rest => expandRepFullZero cnt wx wy (expandBlitzSides rest)
+  | .repFull cnt ch sh wx wy :: rest => expandRepFull cnt ch sh wx wy (expandBlitzSides rest)
   | .repSameY cnt wy :: rest => expandRepSameY cnt wy (expandBlitzSides rest)
 
 inductive BlitzCell where
@@ -556,6 +562,22 @@ def loopFullZero (eps : EndPts8) (cp : ConePoolWide) (rfX rfY : RotFrame) (n2t :
       | none => none
       | some psRest => some (psHead :: psRest)
 
+def loopFull (eps : EndPts8) (cp : ConePoolWide) (rfX rfY : RotFrame) (n2t : ℤ)
+    (fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b : ℤ)
+    (ch sh wx wy : Nat)
+    (cont : List SideChoices → List PrevSide → Option (List PrevSide)) :
+    Nat → List SideChoices → List PrevSide → Option (List PrevSide)
+  | 0, scs, prev => cont scs prev
+  | .succ _, [], _ => none
+  | .succ k, sc :: scs, prev =>
+    let pTail := match prev with | [] => [] | _ :: ps => ps
+    match stepBlitzFull eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc ch sh wx wy with
+    | none => none
+    | some psHead =>
+      match loopFull eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy cont k scs pTail with
+      | none => none
+      | some psRest => some (psHead :: psRest)
+
 def loopSameY (eps : EndPts8) (cp : ConePoolWide) (rfY : RotFrame) (n2t : ℤ)
     (fy0a fy0b fy1a fy1b fy2a fy2b : ℤ) (wy : Nat)
     (cont : List SideChoices → List PrevSide → Option (List PrevSide)) :
@@ -597,6 +619,10 @@ def verifyBlitzSides (eps : EndPts8) (cp : ConePoolWide)
     loopFullZero eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b wx wy
       (verifyBlitzSides eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b bscs)
       cnt scs prev
+  | .repFull cnt ch sh wx wy :: bscs, scs, prev =>
+    loopFull eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy
+      (verifyBlitzSides eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b bscs)
+      cnt scs prev
   | .repSameY cnt wy :: bscs, scs, prev =>
     loopSameY eps cp rfY n2t fy0a fy0b fy1a fy1b fy2a fy2b wy
       (verifyBlitzSides eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b bscs)
@@ -622,6 +648,24 @@ private theorem loopFullZero_eq (eps : EndPts8) (cp : ConePoolWide)
     rw [hf0]
     exact stepBlitzFull_cons_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b
       sc scs (nat_lit 0) (nat_lit 0) wx wy (expandRepFullZero k wx wy acc) prev
+
+private theorem loopFull_eq (eps : EndPts8) (cp : ConePoolWide)
+    (rfX rfY : RotFrame) (n2t : ℤ)
+    (fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b : ℤ)
+    (ch sh wx wy : Nat) (acc : List FastSideCert)
+    (cont : List SideChoices → List PrevSide → Option (List PrevSide))
+    (hcont : ∀ scs prev, cont scs prev =
+      verifyTurboSides eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b scs acc prev) :
+    ∀ (cnt : Nat) (scs : List SideChoices) (prev : List PrevSide),
+      loopFull eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy cont cnt scs prev =
+      verifyTurboSides eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b scs (expandRepFull cnt ch sh wx wy acc) prev
+  | 0, scs, prev => hcont scs prev
+  | .succ _, [], _ => rfl
+  | .succ k, sc :: scs, prev => by
+    dsimp only [loopFull, expandRepFull]
+    rw [loopFull_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy acc cont hcont k scs _]
+    exact stepBlitzFull_cons_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b
+      sc scs ch sh wx wy (expandRepFull k ch sh wx wy acc) prev
 
 private theorem loopSameY_eq (eps : EndPts8) (cp : ConePoolWide)
     (rfX rfY : RotFrame) (n2t : ℤ)
@@ -666,6 +710,11 @@ private theorem verifyBlitzSides_eq (eps : EndPts8) (cp : ConePoolWide)
   | .repFullZero cnt wx wy :: bscs, scs, prev => by
     dsimp only [verifyBlitzSides, expandBlitzSides]
     exact loopFullZero_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b wx wy
+      (expandBlitzSides bscs) _ (verifyBlitzSides_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b bscs)
+      cnt scs prev
+  | .repFull cnt ch sh wx wy :: bscs, scs, prev => by
+    dsimp only [verifyBlitzSides, expandBlitzSides]
+    exact loopFull_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy
       (expandBlitzSides bscs) _ (verifyBlitzSides_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b bscs)
       cnt scs prev
   | .repSameY cnt wy :: bscs, scs, prev => by
@@ -855,6 +904,18 @@ def loopFullZeroBool (eps : EndPts8) (cp : ConePoolWide) (rfX rfY : RotFrame) (n
     stepBlitzFullZeroBool eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc wx wy &&
     loopFullZeroBool eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b wx wy cont k scs pTail
 
+def loopFullBool (eps : EndPts8) (cp : ConePoolWide) (rfX rfY : RotFrame) (n2t : ℤ)
+    (fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b : ℤ)
+    (ch sh wx wy : Nat)
+    (cont : List SideChoices → List PrevSide → Bool) :
+    Nat → List SideChoices → List PrevSide → Bool
+  | 0, scs, prev => cont scs prev
+  | .succ _, [], _ => false
+  | .succ k, sc :: scs, prev =>
+    let pTail := match prev with | [] => [] | _ :: ps => ps
+    stepBlitzFullBool eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc ch sh wx wy &&
+    loopFullBool eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy cont k scs pTail
+
 def loopSameYBool (eps : EndPts8) (cp : ConePoolWide) (rfY : RotFrame) (n2t : ℤ)
     (fy0a fy0b fy1a fy1b fy2a fy2b : ℤ) (wy : Nat)
     (cont : List SideChoices → List PrevSide → Bool) :
@@ -884,6 +945,10 @@ def verifyBlitzSidesBool (eps : EndPts8) (cp : ConePoolWide)
     loopFullZeroBool eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b wx wy
       (verifyBlitzSidesBool eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b bscs)
       cnt scs prev
+  | .repFull cnt ch sh wx wy :: bscs, scs, prev =>
+    loopFullBool eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy
+      (verifyBlitzSidesBool eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b bscs)
+      cnt scs prev
   | .repSameY cnt wy :: bscs, scs, prev =>
     loopSameYBool eps cp rfY n2t fy0a fy0b fy1a fy1b fy2a fy2b wy
       (verifyBlitzSidesBool eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b bscs)
@@ -907,6 +972,25 @@ private theorem loopFullZeroBool_eq (eps : EndPts8) (cp : ConePoolWide)
         loopFullZeroBool_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b wx wy contB contO hcont k scs _]
     cases stepBlitzFullZero eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc wx wy <;>
       cases loopFullZero eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b wx wy contO k scs _ <;> rfl
+
+private theorem loopFullBool_eq (eps : EndPts8) (cp : ConePoolWide)
+    (rfX rfY : RotFrame) (n2t : ℤ)
+    (fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b : ℤ)
+    (ch sh wx wy : Nat)
+    (contB : List SideChoices → List PrevSide → Bool)
+    (contO : List SideChoices → List PrevSide → Option (List PrevSide))
+    (hcont : ∀ scs prev, contB scs prev = (contO scs prev).isSome) :
+    ∀ (cnt : Nat) (scs : List SideChoices) (prev : List PrevSide),
+      loopFullBool eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy contB cnt scs prev =
+      (loopFull eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy contO cnt scs prev).isSome
+  | 0, scs, prev => hcont scs prev
+  | .succ _, [], _ => rfl
+  | .succ k, sc :: scs, prev => by
+    dsimp only [loopFullBool, loopFull]
+    rw [stepBlitzFullBool_eq,
+        loopFullBool_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy contB contO hcont k scs _]
+    cases stepBlitzFull eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b sc ch sh wx wy <;>
+      cases loopFull eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy contO k scs _ <;> rfl
 
 private theorem loopSameYBool_eq (eps : EndPts8) (cp : ConePoolWide)
     (rfY : RotFrame) (n2t : ℤ)
@@ -952,6 +1036,9 @@ private theorem verifyBlitzSidesBool_eq (eps : EndPts8) (cp : ConePoolWide)
       cases verifyBlitzSides eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b bscs scs pTail <;> rfl
   | .repFullZero cnt wx wy :: bscs, scs, prev =>
     loopFullZeroBool_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b wx wy _ _
+      (verifyBlitzSidesBool_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b bscs) cnt scs prev
+  | .repFull cnt ch sh wx wy :: bscs, scs, prev =>
+    loopFullBool_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b ch sh wx wy _ _
       (verifyBlitzSidesBool_eq eps cp rfX rfY n2t fx0a fx0b fx1a fx1b fx2a fx2b fy0a fy0b fy1a fy1b fy2a fy2b bscs) cnt scs prev
   | .repSameY cnt wy :: bscs, scs, prev =>
     loopSameYBool_eq eps cp rfY n2t fy0a fy0b fy1a fy1b fy2a fy2b wy _ _
@@ -1048,7 +1135,7 @@ def verifyBlitzCells (eps : EndPts8) (st : List SideChoices) (cp : ConePoolWide)
     match cell with
     | .noRoot y w0 w1 w2 w3 w4 w5 =>
       strictInt (isub y x) fun dx =>
-      if ile y x || ilt uz512 dx then false
+      if ile y x then false
       else
         withRotTickH y fun rtY =>
         match evalBlitzHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with
@@ -1062,7 +1149,7 @@ def verifyBlitzCells (eps : EndPts8) (st : List SideChoices) (cp : ConePoolWide)
               ilt (imax (mismHiH hrX) (mismHiH hrY)) (ineg tol)
     | .placed y w0 w1 w2 w3 w4 w5 mode bscs =>
       strictInt (isub y x) fun dx =>
-      if ile y x || ilt uz512 dx then false
+      if ile y x then false
       else
         withRotTickH y fun rtY =>
         match evalBlitzHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with
@@ -1079,7 +1166,7 @@ def verifyBlitzCells (eps : EndPts8) (st : List SideChoices) (cp : ConePoolWide)
     match cell with
     | .noRoot y w0 w1 w2 w3 w4 w5 =>
       strictInt (isub y x) fun dx =>
-      if ile y x || ilt uz512 dx then false
+      if ile y x then false
       else
         withRotTickH y fun rtY =>
         match evalBlitzHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with
@@ -1091,7 +1178,7 @@ def verifyBlitzCells (eps : EndPts8) (st : List SideChoices) (cp : ConePoolWide)
           ok && verifyBlitzCells eps st cp startPos y rtY hrY none (next :: rest)
     | .placed y w0 w1 w2 w3 w4 w5 mode bscs =>
       strictInt (isub y x) fun dx =>
-      if ile y x || ilt uz512 dx then false
+      if ile y x then false
       else
         withRotTickH y fun rtY =>
         match evalBlitzHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with

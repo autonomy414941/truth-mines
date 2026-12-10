@@ -813,7 +813,7 @@ def verifyUltraCells (eps : EndPts8) (st : List SideChoices) (cp : ConePool)
     match cell with
     | .noRoot y w0 w1 w2 w3 w4 w5 =>
       let dx := isub y x
-      if ile y x || ilt z512 dx then false
+      if ile y x then false
       else
         withRotTickU y fun rtY =>
         match evalUltraHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with
@@ -827,7 +827,7 @@ def verifyUltraCells (eps : EndPts8) (st : List SideChoices) (cp : ConePool)
               ilt (imax (mismHiU hrX) (mismHiU hrY)) (ineg tol)
     | .placed y w0 w1 w2 w3 w4 w5 mode fscs =>
       let dx := isub y x
-      if ile y x || ilt z512 dx then false
+      if ile y x then false
       else
         withRotTickU y fun rtY =>
         match evalUltraHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with
@@ -845,7 +845,7 @@ def verifyUltraCells (eps : EndPts8) (st : List SideChoices) (cp : ConePool)
     match cell with
     | .noRoot y w0 w1 w2 w3 w4 w5 =>
       let dx := isub y x
-      if ile y x || ilt z512 dx then false
+      if ile y x then false
       else
         withRotTickU y fun rtY =>
         match evalUltraHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with
@@ -857,7 +857,7 @@ def verifyUltraCells (eps : EndPts8) (st : List SideChoices) (cp : ConePool)
           ok && verifyUltraCells eps st cp startPos y rtY hrY none (next :: rest)
     | .placed y w0 w1 w2 w3 w4 w5 mode fscs =>
       let dx := isub y x
-      if ile y x || ilt z512 dx then false
+      if ile y x then false
       else
         withRotTickU y fun rtY =>
         match evalUltraHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with

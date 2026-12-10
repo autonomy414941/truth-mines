@@ -834,7 +834,7 @@ def verifyHyperCells (eps : EndPts8) (st : List SideChoices) (cp : ConePool)
     match cell with
     | .noRoot y w0 w1 w2 w3 w4 w5 =>
       strictInt (isub y x) fun dx =>
-      if ile y x || ilt uz512 dx then false
+      if ile y x then false
       else
         withRotTickH y fun rtY =>
         match evalHyperHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with
@@ -848,7 +848,7 @@ def verifyHyperCells (eps : EndPts8) (st : List SideChoices) (cp : ConePool)
               ilt (imax (mismHiH hrX) (mismHiH hrY)) (ineg tol)
     | .placed y w0 w1 w2 w3 w4 w5 mode fscs =>
       strictInt (isub y x) fun dx =>
-      if ile y x || ilt uz512 dx then false
+      if ile y x then false
       else
         withRotTickH y fun rtY =>
         match evalHyperHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with
@@ -866,7 +866,7 @@ def verifyHyperCells (eps : EndPts8) (st : List SideChoices) (cp : ConePool)
     match cell with
     | .noRoot y w0 w1 w2 w3 w4 w5 =>
       strictInt (isub y x) fun dx =>
-      if ile y x || ilt uz512 dx then false
+      if ile y x then false
       else
         withRotTickH y fun rtY =>
         match evalHyperHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with
@@ -878,7 +878,7 @@ def verifyHyperCells (eps : EndPts8) (st : List SideChoices) (cp : ConePool)
           ok && verifyHyperCells eps st cp startPos y rtY hrY none (next :: rest)
     | .placed y w0 w1 w2 w3 w4 w5 mode fscs =>
       strictInt (isub y x) fun dx =>
-      if ile y x || ilt uz512 dx then false
+      if ile y x then false
       else
         withRotTickH y fun rtY =>
         match evalHyperHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with
@@ -906,15 +906,15 @@ private theorem verifyHyperCells_eq (eps : EndPts8) (st : List SideChoices) (cp 
       verifyUltraCells eps st cp startPos x rtX hrX prevState cells
   | [], _, _, _, _ => rfl
   | [cell], x, rtX, hrX, prevState => by
-    have hz0 : uz0 = z0 := rfl; have hz2 : uz2 = z2 := rfl; have hz512 : uz512 = z512 := rfl
+    have hz0 : uz0 = z0 := rfl; have hz2 : uz2 = z2 := rfl
     have hzS : uzS = zS := rfl; have hzT2 : uzT2 = zT2 := rfl
     have hrt : ∀ (t : ℤ) {β : Type} (f : RotTick → β), withRotTickU t f = f (mkRotTickU t) := by
       intro t β f; unfold mkRotTickU withRotTickU; simp only [strictInt_eq]; rfl
     cases cell with
     | noRoot y w0 w1 w2 w3 w4 w5 =>
       dsimp only [verifyHyperCells, verifyUltraCells]
-      rw [strictInt_eq, hz512]
-      cases (ile y x || ilt z512 (isub y x))
+      rw [strictInt_eq]
+      cases ile y x
       · simp only [Bool.false_eq_true, ↓reduceIte]
         rw [withRotTickH_eq, hrt y, hrt y, evalHyperHexRowAt_eq]
         suffices h : ∀ (o : Option HexRow),
@@ -938,8 +938,8 @@ private theorem verifyHyperCells_eq (eps : EndPts8) (st : List SideChoices) (cp 
       · rfl
     | placed y w0 w1 w2 w3 w4 w5 mode fscs =>
       dsimp only [verifyHyperCells, verifyUltraCells]
-      rw [strictInt_eq, hz512]
-      cases (ile y x || ilt z512 (isub y x))
+      rw [strictInt_eq]
+      cases ile y x
       · simp only [Bool.false_eq_true, ↓reduceIte]
         rw [withRotTickH_eq, hrt y, hrt y, evalHyperHexRowAt_eq]
         suffices h : ∀ (o : Option HexRow),
@@ -977,15 +977,15 @@ private theorem verifyHyperCells_eq (eps : EndPts8) (st : List SideChoices) (cp 
               (evalUltraSidesStep eps st cp rtX rfY n2t c2 s2 fn fx0 fx1 fx2 fy0 fy1 fy2 mode fscs prevState).isSome)
       · rfl
   | cell :: next :: rest, x, rtX, hrX, prevState => by
-    have hz2 : uz2 = z2 := rfl; have hz512 : uz512 = z512 := rfl
+    have hz2 : uz2 = z2 := rfl
     have hzS : uzS = zS := rfl; have hzT2 : uzT2 = zT2 := rfl
     have hrt : ∀ (t : ℤ) {β : Type} (f : RotTick → β), withRotTickU t f = f (mkRotTickU t) := by
       intro t β f; unfold mkRotTickU withRotTickU; simp only [strictInt_eq]; rfl
     cases cell with
     | noRoot y w0 w1 w2 w3 w4 w5 =>
       dsimp only [verifyHyperCells, verifyUltraCells]
-      rw [strictInt_eq, hz512]
-      cases (ile y x || ilt z512 (isub y x))
+      rw [strictInt_eq]
+      cases ile y x
       · simp only [Bool.false_eq_true, ↓reduceIte]
         rw [withRotTickH_eq, hrt y, hrt y, evalHyperHexRowAt_eq]
         have ih := fun hrY => verifyHyperCells_eq eps st cp startPos (next :: rest) y (mkRotTickU y) hrY none
@@ -1010,8 +1010,8 @@ private theorem verifyHyperCells_eq (eps : EndPts8) (st : List SideChoices) (cp 
       · rfl
     | placed y w0 w1 w2 w3 w4 w5 mode fscs =>
       dsimp only [verifyHyperCells, verifyUltraCells]
-      rw [strictInt_eq, hz512]
-      cases (ile y x || ilt z512 (isub y x))
+      rw [strictInt_eq]
+      cases ile y x
       · simp only [Bool.false_eq_true, ↓reduceIte]
         rw [withRotTickH_eq, hrt y, hrt y, evalHyperHexRowAt_eq]
         have ih := fun hrY rfY nextPs =>

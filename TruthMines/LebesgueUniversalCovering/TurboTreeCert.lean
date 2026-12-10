@@ -836,7 +836,7 @@ def verifyTurboCells (eps : EndPts8) (st : List SideChoices) (cp : ConePoolWide)
     match cell with
     | .noRoot y w0 w1 w2 w3 w4 w5 =>
       strictInt (isub y x) fun dx =>
-      if ile y x || ilt uz512 dx then false
+      if ile y x then false
       else
         withRotTickH y fun rtY =>
         match evalTurboHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with
@@ -850,7 +850,7 @@ def verifyTurboCells (eps : EndPts8) (st : List SideChoices) (cp : ConePoolWide)
               ilt (imax (mismHiH hrX) (mismHiH hrY)) (ineg tol)
     | .placed y w0 w1 w2 w3 w4 w5 mode fscs =>
       strictInt (isub y x) fun dx =>
-      if ile y x || ilt uz512 dx then false
+      if ile y x then false
       else
         withRotTickH y fun rtY =>
         match evalTurboHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with
@@ -868,7 +868,7 @@ def verifyTurboCells (eps : EndPts8) (st : List SideChoices) (cp : ConePoolWide)
     match cell with
     | .noRoot y w0 w1 w2 w3 w4 w5 =>
       strictInt (isub y x) fun dx =>
-      if ile y x || ilt uz512 dx then false
+      if ile y x then false
       else
         withRotTickH y fun rtY =>
         match evalTurboHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with
@@ -880,7 +880,7 @@ def verifyTurboCells (eps : EndPts8) (st : List SideChoices) (cp : ConePoolWide)
           ok && verifyTurboCells eps st cp startPos y rtY hrY none (next :: rest)
     | .placed y w0 w1 w2 w3 w4 w5 mode fscs =>
       strictInt (isub y x) fun dx =>
-      if ile y x || ilt uz512 dx then false
+      if ile y x then false
       else
         withRotTickH y fun rtY =>
         match evalTurboHexRowAt eps cp rtY w0 w1 w2 w3 w4 w5 with

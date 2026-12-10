@@ -1013,7 +1013,7 @@ def verifyCellsEP (eps : EndPts8) (st : List SideChoices) (bp act : PTree (ℤ �
   | [cell] =>
     let y := cell.tickRight
     let dx := Int.sub y x
-    if ile y x || ilt z512 dx then false
+    if ile y x then false
     else match evalHexRowEP eps bp act y cell.rightHexWits with
       | none => false
       | some hrY =>
@@ -1035,7 +1035,7 @@ def verifyCellsEP (eps : EndPts8) (st : List SideChoices) (bp act : PTree (ℤ �
   | cell :: next :: rest =>
     let y := cell.tickRight
     let dx := Int.sub y x
-    if ile y x || ilt z512 dx then false
+    if ile y x then false
     else match evalHexRowEP eps bp act y cell.rightHexWits with
       | none => false
       | some hrY =>
@@ -1071,10 +1071,9 @@ private theorem verifyCellsEP_eq (s : SegsT) (st : List SideChoices) (b : BoxT)
     have hmL : ∀ hr, mismLoF hr = mismLo hr := fun _ => rfl
     have hmH : ∀ hr, mismHiF hr = mismHi hr := fun _ => rfl
     have hz0 : z0 = 0 := rfl
-    have hz512 : z512 = 512 := rfl
     have hzT2 : zT2 = 32768 * 32768 := rfl
-    rw [hz0, hz512, hzT2, htol]
-    cases (decide (cell.tickRight ≤ x) || decide (512 < cell.tickRight - x))
+    rw [hz0, hzT2, htol]
+    cases decide (cell.tickRight ≤ x)
     · cases evalHexRow s.get b.toBox5 bpArr actArr cell.tickRight cell.rightHexWits with
       | none => rfl
       | some hrY =>
@@ -1101,10 +1100,9 @@ private theorem verifyCellsEP_eq (s : SegsT) (st : List SideChoices) (b : BoxT)
       (Int.mul_assoc gridS (cell.tickRight - x) (cell.tickRight - x)).symm
     have hmL : ∀ hr, mismLoF hr = mismLo hr := fun _ => rfl
     have hmH : ∀ hr, mismHiF hr = mismHi hr := fun _ => rfl
-    have hz512 : z512 = 512 := rfl
     have hzT2 : zT2 = 32768 * 32768 := rfl
-    rw [hz512, hzT2, htol]
-    cases (decide (cell.tickRight ≤ x) || decide (512 < cell.tickRight - x))
+    rw [hzT2, htol]
+    cases decide (cell.tickRight ≤ x)
     · cases evalHexRow s.get b.toBox5 bpArr actArr cell.tickRight cell.rightHexWits with
       | none => rfl
       | some hrY =>
