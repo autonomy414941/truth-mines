@@ -1748,9 +1748,9 @@ def runPanels192 : ℕ → ℕ → ℕ → ℕ → (Bool × ℕ)
           let aux0 := d0_4
           let aux1 := 4 * tailMulHi d1 d0_3
           let aux2 := 4 * tailMulHi d2 d0_3 + 12 * tailMulHi d1_2 d0_2
-          let aux3 := 4 * tailMulHi d3_ d0_3 + 24 * tailMulHi (tailMulHi d2 d1) d0_2 + 24 * tailMulHi d1_3 d0
-          let aux4 := 4 * tailMulHi d4 d0_3 + 24 * tailMulHi (tailMulHi d3_ d1) d0_2 +
-            12 * tailMulHi d2_2 d0_2 + 72 * tailMulHi (tailMulHi d2 d1_2) d0 + 24 * d1_4
+          let aux3 := 4 * tailMulHi d3_ d0_3 + 36 * tailMulHi (tailMulHi d2 d1) d0_2 + 24 * tailMulHi d1_3 d0
+          let aux4 := 4 * tailMulHi d4 d0_3 + 48 * tailMulHi (tailMulHi d3_ d1) d0_2 +
+            36 * tailMulHi d2_2 d0_2 + 144 * tailMulHi (tailMulHi d2 d1_2) d0 + 24 * d1_4
           let mOut (paV auxV : ℕ) := tailMulHi piDivTwoHiS (tailMulHi paV auxV)
           let bp := fdb4Nat
             (mOut pa1 aux0) (mOut pa0 aux1)
@@ -1762,7 +1762,7 @@ def runPanels192 : ℕ → ℕ → ℕ → ℕ → (Bool × ℕ)
           if nextSq == 0 then runPanels192 rem zNext zStep 0
           else runPanels192 rem zNext zStep nextSq
 
-def certifiedC4Cap : ℕ := 18313152
+def certifiedC4Cap : ℕ := 20390003
 
 def checkPanels192 : Bool :=
   let dTh : ℕ := 1920000000
