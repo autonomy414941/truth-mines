@@ -20,13 +20,14 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (83)
+## All packages (84)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
 | [AdjacentDivisors](AdjacentDivisors/README.md) | Least preimages of OEIS A251758 (`adjacentDivisorRatio`) | |
 | [AlmostHadamardAmplification](AlmostHadamardAmplification/README.md) | Universal order-four Hadamard and cyclic Fourier characterizations of flat unitaries for $E_p$, phase-selection minimality, explicit order-16 cutoff, and real flat orthogonal Hessian splitting | |
 | [AlpernRendezvous](AlpernRendezvous/README.md) | Alpern's symmetric rendezvous value on the line ($4.199 \le R^s \le 4.25452$) | [`PALOMAR-2026-12-05-000052`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000052&version=1) |
+| [AmbidextrousMovingSofa3dCorridor](AmbidextrousMovingSofa3dCorridor/README.md) | Two-angle $SO(3)$ upper bounds for the 3D snaky-corridor moving sofa ($V^*(K_M) \le \frac{14}{5} < 2\sqrt{2}$ for $M > 2 + \sqrt{2}$, $V^*(K_4) \le \frac{557}{200} < 2\sqrt{2}$) and geodesic swept-block soundness | |
 | [AngularGaussianModes](AngularGaussianModes/README.md) | Modes and extrema classification of the elliptically symmetric angular Gaussian distribution | |
 | [BiTwistedConjugacyUpperBound](BiTwistedConjugacyUpperBound/README.md) | Bi-twisted conjugacy upper bounds in finite groups | |
 | [BivariateFModes](BivariateFModes/README.md) | Joint and conditional modes, conditional bimodality counterexample, and sharp $\mathrm{TP}_2$ boundary of the El-Bassiouny–Jones bivariate $F$ distribution | |
