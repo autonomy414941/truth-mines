@@ -4,13 +4,14 @@ Clean-room Lean 4 formalization of the four-dimensional Hadwiger covering proble
 establishing an unconditional proof of `H_4 <= 92` together with a purely algebraic polar
 determinant reduction and unconditional solutions of major Case-2 Subcase-2b regimes for `H_4 <= 91`.
 
-## Module Overview (24,074 Lines, 19 Kernel-Verified Modules)
+## Module Overview (27,501 Lines, 20 Kernel-Verified Modules)
 
 1. `IlluminationAndHomothets.lean` — Boltyanski-Hadwiger equivalence between covering by smaller
    positive homothets and boundary illumination, affine invariance, and width-1 shared-illumination
    obstructions.
 2. `SymmetricQuarterBoxCover.lean` — Closed-form 64-fold symmetric 88-box cover of the 2-skeleton of
-   `[0, 1]^4` with exact side-sum `1` and 3-axis width-sum `>= 1/4`.
+   `[0, 1]^4` (and any scaled 4D orthotope) with exact side-sum `1` and 3-axis width-sum `>= 1/4`
+   (`symmetricQuarterBox_covers_unitTwoSkeleton`, `scaled_symmetricQuarterBox_covers_twoSkeleton`).
 3. `StrictTwoSkeletonCover.lean` — Explicit 89-box dyadic cover of the 2-skeleton of `[0, 1]^4` on
    the `2^{-14}` grid with strict side-sum `<= 4095 / 4096 < 1`, certified by 24 `FaceKdTree`
    guillotine trees.
@@ -201,3 +202,36 @@ determinant reduction and unconditional solutions of major Case-2 Subcase-2b reg
     (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_extreme_alpha_fifteenth`), together with
     the unified `3`-vs-`1` master covering theorem
     `coveredBySmallerHomothets_ninety_one_of_threeVsOne_totalSum_master`.
+
+20. `HubLowerSupportStaircaseAndOffConeOrthotopeTubes.lean` — Universal `yMin in PointPool` hub
+    lower-support theorem (`threeVsOne_hub_ymin_lower_support`,
+    `threeVsOne_hub_ymin_width_boost`), Case-A `3 x 3` hub-hub-blocker minors
+    (`tot_caseA_threeMinor_bounds`), and Case-B negative-coordinate minor (`tot_caseB_neg_minor`),
+    expanding the `3`-vs-`1` nine-tier staircase (`26` exact rational box certificates) to
+    `0 < eps <= 1 / 42` across **all** `0 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_le_forty_second`), `0 < eps <= 1 / 36` on
+    `7 / 12 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_seven_twelfths_thirty_sixth`),
+    `0 < eps <= 1 / 31` on `2 / 3 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_upper_third_thirty_first`),
+    `0 < eps <= 1 / 29` on `3 / 4 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_three_quarters_twenty_ninth`),
+    `0 < eps <= 1 / 22` on `7 / 8 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_high_alpha_twenty_second`),
+    `0 < eps <= 1 / 19` on `15 / 16 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_top_alpha_nineteenth`), and
+    `0 < eps <= 1 / 18` on `31 / 32 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_near_top_eighteenth`); `64x` wider
+    `2`-dimensional interior critical `diagFace` strip `127 / 1024 <= eps <= 1 / 8` with
+    `1 <= alpha * (3 - 12 * eps) <= 1 + 1 / 16384` via algebraic linear-sum quadratic lower bounds
+    (`quad_factor_linear_sum_lb`,
+    `not_hasSubcaseTwoBPolarCertificate_of_threeVsOne_extended_diagFace_band`,
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_extended_diagFace_band`); eight explicit
+    `24`-ball `12`-dimensional `S_4`-orbit open `l_infty`-neighborhoods (`orthotopeEntryBallRadius`)
+    around off-cone `(2, 2)` two-cluster contact matrices `twoVsTwoContactMatrix u v` (`(0, 1 / 20)`
+    radius `9 / 3500`, `(1 / 10, 3 / 20)` radius `59 / 3230`, `(1 / 5, 1 / 4)` radius `13 / 590`,
+    `(3 / 10, 1 / 4)` radius `59 / 2244`, `(0, 3 / 20)` radius `2627 / 255360`) and `alpha = 1`
+    upper-curve `3`-vs-`1` boundaries (`eps = 3 / 25` radius `5570497 / 13822128800`,
+    `eps = 27 / 200` radius `436041 / 939560000`, `eps = 83 / 500` radius `343 / 52000`); and the
+    unified nine-tier master theorem
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_hubSupport_master`.

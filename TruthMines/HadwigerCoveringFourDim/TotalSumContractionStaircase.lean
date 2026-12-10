@@ -44,7 +44,7 @@ private lemma tot_val_eq_posPart_sub_negPart (x : ℝ) : x = max x 0 - max (-x) 
   · rw [max_eq_left hx, max_eq_right (by linarith only [hx])]; ring
   · rw [max_eq_right hx, max_eq_left (by linarith only [hx])]; ring
 
-private lemma tot_twoByTwo_minor_abs_le_one
+theorem tot_twoByTwo_minor_abs_le_one
     {PolarPool : Set (Fin 4 → ℝ)}
     (hMaxDet : ∀ wTuple : Fin 4 → (Fin 4 → ℝ), (∀ r, wTuple r ∈ PolarPool) →
       |(Matrix.of wTuple).det| ≤ 1)
@@ -93,7 +93,7 @@ private lemma tot_twoByTwo_minor_abs_le_one
     rw [show u 3 * v 2 - u 2 * v 3 = -(u 2 * v 3 - u 3 * v 2) by ring, abs_neg]; exact h
   · exact False.elim (hpq rfl)
 
-private def totalOffDiagPosSum (w : Fin 4 → (Fin 4 → ℝ)) : ℝ :=
+def totalOffDiagPosSum (w : Fin 4 → (Fin 4 → ℝ)) : ℝ :=
   max (w 0 1) 0 + max (w 0 2) 0 +
   max (w 1 0) 0 + max (w 1 2) 0 +
   max (w 2 0) 0 + max (w 2 1) 0
@@ -111,7 +111,7 @@ def totExactDAll (epsMax aLo aHi sCur : ℝ) : ℝ :=
   (max (3 * (1 - aLo) + (1 + aLo) * sCur) (3 * (1 - aHi) + (1 + aHi) * sCur) * epsMax) /
     (1 / 2 - aHi * epsMax)
 
-private lemma tot_hub_coupled_sum_lower
+theorem tot_hub_coupled_sum_lower
     {PointPool PolarPool : Set (Fin 4 → ℝ)} {c : Fin 4 → (Fin 4 → ℝ)} {eps alpha aLo : ℝ}
     (hc : IsThreeVsOneContactMatrix c eps alpha)
     (hepsPos : 0 < eps) (hepsQuarter : eps ≤ (1 / 4 : ℝ))
@@ -194,7 +194,7 @@ private lemma tot_cofactor_main_three_ge
     mul_nonneg (by linarith only [hyHi]) (by linarith only [hQjPmHi])
   linarith only [hId, hTFirst, hTSecond, hTThird, hTFourth, hTFifth, hTSixth]
 
-private lemma tot_twoVar_coupled_det_bounds
+theorem tot_twoVar_coupled_det_bounds
     {PolarPool : Set (Fin 4 → ℝ)}
     (hMaxDet : ∀ wTuple : Fin 4 → (Fin 4 → ℝ), (∀ r, wTuple r ∈ PolarPool) →
       |(Matrix.of wTuple).det| ≤ 1)
@@ -783,7 +783,7 @@ inductive TotalSumScheduleValid (epsLo epsMax aLo aHi : ℝ) :
       TotalSumScheduleValid epsLo epsMax aLo aHi oCur sCur ((oStep, sStep) :: rest)
         dPFin dQFin oFin sFin
 
-private lemma run_totalSum_schedule
+theorem run_totalSum_schedule
     {PointPool PolarPool : Set (Fin 4 → ℝ)} {c : Fin 4 → (Fin 4 → ℝ)} {eps alpha : ℝ}
     (hc : IsThreeVsOneContactMatrix c eps alpha)
     {epsLo epsMax aLo aHi oCur sCur dPFin dQFin oFin sFin : ℝ} {sched : List (ℝ × ℝ)}
@@ -824,7 +824,7 @@ private lemma run_totalSum_schedule
       hPMin hQMin hMin hSum hChords hPolar hMaxDet hBasis hwMem hwEq hInit hoInit hsInit
     exact ih hoSt hsSt
 
-private lemma tot_polar_posPart_pair_le
+theorem tot_polar_posPart_pair_le
     {PointPool PolarPool : Set (Fin 4 → ℝ)} {c : Fin 4 → (Fin 4 → ℝ)} {eps alpha epsMax : ℝ}
     (hc : IsThreeVsOneContactMatrix c eps alpha)
     (hepsPos : 0 < eps) (hepsHi : eps ≤ epsMax) (hEpsMaxHi : epsMax < (1 / 2 : ℝ))
