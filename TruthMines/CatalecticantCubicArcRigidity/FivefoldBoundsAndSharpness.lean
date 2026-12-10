@@ -5,23 +5,32 @@ import Mathlib.Data.ZMod.Basic
 set_option autoImplicit false
 
 /-!
-# Fivefold (`PG(5, F)`) Exact Dimension Cap, Sharp Nine-Arc Counterexample, and Projection Descent
+# Fivefold (`PG(5, F)`) Sharp Nine-Point Dimension Cap, Certified Exact Nine-Arc Nullity, and Projection Descent
 
 Results for `CubicHasseJetNullspace` on projective arcs in `PG(5, F)` (`k = 6`):
 - Characteristic-free reciprocal `3 × 3` determinant obstruction for `LiesOnProjectiveNRC` in
   simplex frame (`simplexFrame_fivefold_nrc_reciprocal_det_eq_zero`).
-- Explicit Veronese Cayley–Bacharach `9`-arc in `PG(5, ZMod 19)` achieving the full normal rational
-  curve nullity (`4 ≤ finrank`) while not lying on a normal rational curve
-  (`exists_fivefold_nine_arc_finrank_ge_four_not_nrc`), establishing sharpness of `m ≥ 10`.
+- Characteristic-free sharp `m ≥ 9` dimension cap and `m ≤ 8` lower bound: over every field `F`
+  (of any characteristic, including `2` and `3`), `Module.finrank F (CubicHasseJetNullspace v) ≤ 4`
+  holds for every projective `m`-arc with `m ≥ 9` (`cubicHasseJet_fivefold_finrank_le_four_of_nine_le`,
+  and in particular for `m ≥ 10`, `cubicHasseJet_fivefold_finrank_le_four`), with exact equality
+  `= 4` on every normal rational curve arc for `m ≥ 9`
+  (`cubicHasseJet_fivefold_nrc_finrank_eq_four_of_nine_le`), whereas every projective `m`-arc with
+  `6 ≤ m ≤ 8` satisfies `6 ≤ Module.finrank F (CubicHasseJetNullspace v)`
+  (`cubicHasseJet_fivefold_eight_arc_finrank_ge_six`), proving that `m ≥ 9` is the exact threshold
+  for the upper bound `finrank ≤ 4`.
+- Certified exact nullity `= 4` of the Veronese Cayley–Bacharach `9`-arc in `PG(5, ZMod 19)`
+  (`cubicHasseJet_veroneseBaseNineArc_finrank_eq_four`,
+  `exists_fivefold_nine_arc_finrank_eq_four_not_nrc`): at `m = 9` (where Alexander–Hirschowitz /
+  Brambilla–Ottaviani `arXiv:math/0701409` gives generic double-point cubic nullity `56 - 54 = 2`),
+  `veroneseBaseNineArc` has certified exact nullity `4` without lying on a normal rational curve,
+  refuting the `m = 9` analogue of the NRC-rigidity converse `finrank = 4 → LiesOnProjectiveNRC v`
+  (while satisfying `finrank ≤ 4` and remaining distinct from the still-open `m ≥ 10` converse
+  `FivefoldTenArcCubicJetRigidityConverse`).
 - Projection-kernel normal rational curve descent (`fivefold_finalDeriv_kernel_implies_projected_nrc`):
   over any field `F` with `(2 : F) ≠ 0` and `m + 1 ≥ 9`, a nonzero element of
   `ker(∂_5) ∩ CubicHasseJetNullspace v` at `v_5 = e_5` forces the projected `m`-arc in `PG(4, F)` to
   lie on a normal rational curve.
-- Characteristic-free fivefold dimension bounds: over every field `F` (of any characteristic),
-  `Module.finrank F (CubicHasseJetNullspace v) ≤ 4` for every projective `m`-arc with `m ≥ 10`
-  (`cubicHasseJet_fivefold_finrank_le_four`), and `Module.finrank F (CubicHasseJetNullspace v) = 4`
-  whenever `v` lies on a projective normal rational curve
-  (`cubicHasseJet_fivefold_nrc_finrank_eq_four`).
 -/
 
 namespace TruthMines.CatalecticantCubicArcRigidity
@@ -584,80 +593,91 @@ private lemma veroneseBaseCubicOmitSecond_mem : veroneseBaseCubicOmitSecond ∈ 
     all_goals exact veroneseBase_squarefreeCubic_mem_homog _ _ _ _
   · fin_cases i <;> (simp [veroneseBaseCubicOmitSecond, veroneseBaseNineArc]; try decide)
 
-/-- `PG(5, ZMod 19: ` Sharp `9`-Arc Cayley–Bacharach Refutation):
-At `k = 6, m = 9` (over the odd prime field `ZMod 19`), there exists a projective `9`-arc `veroneseBaseNineArc`
-attaining the full NRC Catalecticant cubic Hasse-jet-2 nullity `4 ≤ finrank` while NOT lying on a
-projective normal rational curve (`¬ LiesOnProjectiveNRC veroneseBaseNineArc`), proving `m ≥ 10` is necessary
-for Catalecticant cubic Hasse-jet-2 rigidity in `PG(5, F)`. -/
+theorem veroneseBaseNineArc_finrank_ge_four :
+    4 ≤ Module.finrank (ZMod 19) (CubicHasseJetNullspace veroneseBaseNineArc) := by
+  have hZero := veroneseBaseCubicOmitFifth_mem
+  have hOne := veroneseBaseCubicOmitFourth_mem
+  have hTwo := veroneseBaseCubicOmitThird_mem
+  have hThree := veroneseBaseCubicOmitSecond_mem
+  have hfin : Module.Finite (ZMod 19) (CubicHasseJetNullspace veroneseBaseNineArc) :=
+    Module.Finite.of_injective (fivefoldSquarefreeCoeffMap veroneseBaseNineArc)
+      (fivefoldSquarefreeCoeffMap_injective (by decide : 6 ≤ 9) veroneseBaseNineArc_basis)
+  let B : Fin 4 → CubicHasseJetNullspace veroneseBaseNineArc :=
+    ![⟨veroneseBaseCubicOmitFifth, hZero⟩, ⟨veroneseBaseCubicOmitFourth, hOne⟩,
+      ⟨veroneseBaseCubicOmitThird, hTwo⟩, ⟨veroneseBaseCubicOmitSecond, hThree⟩]
+  let ψ : (Fin 4 → ZMod 19) →ₗ[ZMod 19] CubicHasseJetNullspace veroneseBaseNineArc :=
+    { toFun := fun f => f 0 • B 0 + f 1 • B 1 + f 2 • B 2 + f 3 • B 3
+      map_add' := fun f g => by simp [add_smul]; abel
+      map_smul' := fun r f => by simp [mul_smul, smul_add] }
+  have hψInj : Function.Injective ψ := by
+    intro f g hfg
+    have hdiff : ((f 0 - g 0) • veroneseBaseCubicOmitFifth + (f 1 - g 1) • veroneseBaseCubicOmitFourth +
+                  (f 2 - g 2) • veroneseBaseCubicOmitThird + (f 3 - g 3) • veroneseBaseCubicOmitSecond) = 0 := by
+      have hsub : ψ (f - g) = 0 := by rw [map_sub, hfg, sub_self]
+      simpa [ψ, B, Subtype.ext_iff] using hsub
+    funext r
+    fin_cases r
+    · have hc := congrArg (eval ![0, 0, 1, 1, 1, (0 : ZMod 19)]) hdiff
+      simp only [smul_eq_C_mul, map_add, map_mul, eval_C, map_zero,
+                 show eval ![0, 0, 1, 1, 1, (0 : ZMod 19)] veroneseBaseCubicOmitFifth = 1 by simp [veroneseBaseCubicOmitFifth],
+                 show eval ![0, 0, 1, 1, 1, (0 : ZMod 19)] veroneseBaseCubicOmitFourth = 0 by simp [veroneseBaseCubicOmitFourth],
+                 show eval ![0, 0, 1, 1, 1, (0 : ZMod 19)] veroneseBaseCubicOmitThird = 0 by simp [veroneseBaseCubicOmitThird],
+                 show eval ![0, 0, 1, 1, 1, (0 : ZMod 19)] veroneseBaseCubicOmitSecond = 0 by simp [veroneseBaseCubicOmitSecond]] at hc
+      simpa using sub_eq_zero.mp (by simpa using hc)
+    · have hc := congrArg (eval ![0, 0, 1, 1, 0, (1 : ZMod 19)]) hdiff
+      simp only [smul_eq_C_mul, map_add, map_mul, eval_C, map_zero,
+                 show eval ![0, 0, 1, 1, 0, (1 : ZMod 19)] veroneseBaseCubicOmitFifth = 0 by simp [veroneseBaseCubicOmitFifth],
+                 show eval ![0, 0, 1, 1, 0, (1 : ZMod 19)] veroneseBaseCubicOmitFourth = 1 by simp [veroneseBaseCubicOmitFourth],
+                 show eval ![0, 0, 1, 1, 0, (1 : ZMod 19)] veroneseBaseCubicOmitThird = 0 by simp [veroneseBaseCubicOmitThird],
+                 show eval ![0, 0, 1, 1, 0, (1 : ZMod 19)] veroneseBaseCubicOmitSecond = 0 by simp [veroneseBaseCubicOmitSecond]] at hc
+      simpa using sub_eq_zero.mp (by simpa using hc)
+    · have hc := congrArg (eval ![0, 0, 1, 0, 1, (1 : ZMod 19)]) hdiff
+      simp only [smul_eq_C_mul, map_add, map_mul, eval_C, map_zero,
+                 show eval ![0, 0, 1, 0, 1, (1 : ZMod 19)] veroneseBaseCubicOmitFifth = 0 by simp [veroneseBaseCubicOmitFifth],
+                 show eval ![0, 0, 1, 0, 1, (1 : ZMod 19)] veroneseBaseCubicOmitFourth = 0 by simp [veroneseBaseCubicOmitFourth],
+                 show eval ![0, 0, 1, 0, 1, (1 : ZMod 19)] veroneseBaseCubicOmitThird = 1 by simp [veroneseBaseCubicOmitThird],
+                 show eval ![0, 0, 1, 0, 1, (1 : ZMod 19)] veroneseBaseCubicOmitSecond = 0 by simp [veroneseBaseCubicOmitSecond]] at hc
+      simpa using sub_eq_zero.mp (by simpa using hc)
+    · have hc := congrArg (eval ![0, 0, 0, 1, 1, (1 : ZMod 19)]) hdiff
+      simp only [smul_eq_C_mul, map_add, map_mul, eval_C, map_zero,
+                 show eval ![0, 0, 0, 1, 1, (1 : ZMod 19)] veroneseBaseCubicOmitFifth = 0 by simp [veroneseBaseCubicOmitFifth],
+                 show eval ![0, 0, 0, 1, 1, (1 : ZMod 19)] veroneseBaseCubicOmitFourth = 0 by simp [veroneseBaseCubicOmitFourth],
+                 show eval ![0, 0, 0, 1, 1, (1 : ZMod 19)] veroneseBaseCubicOmitThird = 0 by simp [veroneseBaseCubicOmitThird],
+                 show eval ![0, 0, 0, 1, 1, (1 : ZMod 19)] veroneseBaseCubicOmitSecond = 1 by simp [veroneseBaseCubicOmitSecond]] at hc
+      simpa using sub_eq_zero.mp (by simpa using hc)
+  have hle := @finrank_le_of_injective_finite (ZMod 19) (Fin 4 → ZMod 19)
+    (CubicHasseJetNullspace veroneseBaseNineArc) _ _ _ _ _ hfin ψ hψInj
+  simpa [Module.finrank_fin_fun] using hle
+
+theorem veroneseBaseNineArc_not_liesOnProjectiveNRC :
+    ¬ LiesOnProjectiveNRC veroneseBaseNineArc := by
+  intro hnrc
+  have hdetZero := simplexFrame_fivefold_nrc_reciprocal_det_eq_zero (by decide : 6 ≤ 9) veroneseBaseNineArc_basis
+    6 7 8 (veroneseBaseNineArc_tail_nz 0) (veroneseBaseNineArc_tail_nz 1) (veroneseBaseNineArc_tail_nz 2) 0 1 2 hnrc
+  dsimp only [veroneseBaseNineArc] at hdetZero
+  norm_num at hdetZero
+  have hiSix : (6 : ZMod 19)⁻¹ = 16 := inv_eq_of_mul_eq_one_right (by decide)
+  have hiTen : (10 : ZMod 19)⁻¹ = 2 := inv_eq_of_mul_eq_one_right (by decide)
+  have hiEight : (8 : ZMod 19)⁻¹ = 12 := inv_eq_of_mul_eq_one_right (by decide)
+  have hiFive : (5 : ZMod 19)⁻¹ = 4 := inv_eq_of_mul_eq_one_right (by decide)
+  have hiThirteen : (13 : ZMod 19)⁻¹ = 3 := inv_eq_of_mul_eq_one_right (by decide)
+  have hiThree : (3 : ZMod 19)⁻¹ = 13 := inv_eq_of_mul_eq_one_right (by decide)
+  rw [hiSix, hiTen, hiEight, hiFive, hiThirteen, hiThree] at hdetZero
+  revert hdetZero
+  decide
+
+/-- Lower-bound witness for `veroneseBaseNineArc` at `m = 9` over `ZMod 19` (`4 ≤ finrank` and
+`¬ LiesOnProjectiveNRC`); paired below with `cubicHasseJet_fivefold_finrank_le_four_of_nine_le` in
+`exists_fivefold_nine_arc_finrank_eq_four_not_nrc` to certify exact nullity `finrank = 4` (refuting
+the `m = 9` analogue of the NRC-rigidity converse `finrank = 4 → LiesOnProjectiveNRC v` while still
+satisfying `finrank ≤ 4`). -/
 theorem exists_fivefold_nine_arc_finrank_ge_four_not_nrc :
-      ∃ v : Fin 9 → Fin 6 → ZMod 19,
+    ∃ v : Fin 9 → Fin 6 → ZMod 19,
       IsProjectiveArc v ∧
       4 ≤ Module.finrank (ZMod 19) (CubicHasseJetNullspace v) ∧
-      ¬ LiesOnProjectiveNRC v := by
-  refine ⟨veroneseBaseNineArc, isProjectiveArc_veroneseBaseNineArc, ?_, ?_⟩
-  · have h0 := veroneseBaseCubicOmitFifth_mem; have h1 := veroneseBaseCubicOmitFourth_mem
-    have h2 := veroneseBaseCubicOmitThird_mem; have h3 := veroneseBaseCubicOmitSecond_mem
-    have hfin : Module.Finite (ZMod 19) (CubicHasseJetNullspace veroneseBaseNineArc) :=
-      Module.Finite.of_injective (fivefoldSquarefreeCoeffMap veroneseBaseNineArc)
-        (fivefoldSquarefreeCoeffMap_injective (by decide : 6 ≤ 9) veroneseBaseNineArc_basis)
-    let B : Fin 4 → CubicHasseJetNullspace veroneseBaseNineArc :=
-      ![⟨veroneseBaseCubicOmitFifth, h0⟩, ⟨veroneseBaseCubicOmitFourth, h1⟩, ⟨veroneseBaseCubicOmitThird, h2⟩, ⟨veroneseBaseCubicOmitSecond, h3⟩]
-    let ψ : (Fin 4 → ZMod 19) →ₗ[ZMod 19] CubicHasseJetNullspace veroneseBaseNineArc :=
-      { toFun := fun f => f 0 • B 0 + f 1 • B 1 + f 2 • B 2 + f 3 • B 3
-        map_add' := fun f g => by simp [add_smul]; abel
-        map_smul' := fun r f => by simp [mul_smul, smul_add] }
-    have hψ_inj : Function.Injective ψ := by
-      intro f g hfg
-      have hdiff : ((f 0 - g 0) • veroneseBaseCubicOmitFifth + (f 1 - g 1) • veroneseBaseCubicOmitFourth +
-                    (f 2 - g 2) • veroneseBaseCubicOmitThird + (f 3 - g 3) • veroneseBaseCubicOmitSecond) = 0 := by
-        have hsub : ψ (f - g) = 0 := by rw [map_sub, hfg, sub_self]
-        simpa [ψ, B, Subtype.ext_iff] using hsub
-      funext r
-      fin_cases r
-      · have hc := congrArg (eval ![0, 0, 1, 1, 1, (0 : ZMod 19)]) hdiff
-        simp only [smul_eq_C_mul, map_add, map_mul, eval_C, map_zero,
-                   show eval ![0, 0, 1, 1, 1, (0 : ZMod 19)] veroneseBaseCubicOmitFifth = 1 by simp [veroneseBaseCubicOmitFifth],
-                   show eval ![0, 0, 1, 1, 1, (0 : ZMod 19)] veroneseBaseCubicOmitFourth = 0 by simp [veroneseBaseCubicOmitFourth],
-                   show eval ![0, 0, 1, 1, 1, (0 : ZMod 19)] veroneseBaseCubicOmitThird = 0 by simp [veroneseBaseCubicOmitThird],
-                   show eval ![0, 0, 1, 1, 1, (0 : ZMod 19)] veroneseBaseCubicOmitSecond = 0 by simp [veroneseBaseCubicOmitSecond]] at hc
-        simpa using sub_eq_zero.mp (by simpa using hc)
-      · have hc := congrArg (eval ![0, 0, 1, 1, 0, (1 : ZMod 19)]) hdiff
-        simp only [smul_eq_C_mul, map_add, map_mul, eval_C, map_zero,
-                   show eval ![0, 0, 1, 1, 0, (1 : ZMod 19)] veroneseBaseCubicOmitFifth = 0 by simp [veroneseBaseCubicOmitFifth],
-                   show eval ![0, 0, 1, 1, 0, (1 : ZMod 19)] veroneseBaseCubicOmitFourth = 1 by simp [veroneseBaseCubicOmitFourth],
-                   show eval ![0, 0, 1, 1, 0, (1 : ZMod 19)] veroneseBaseCubicOmitThird = 0 by simp [veroneseBaseCubicOmitThird],
-                   show eval ![0, 0, 1, 1, 0, (1 : ZMod 19)] veroneseBaseCubicOmitSecond = 0 by simp [veroneseBaseCubicOmitSecond]] at hc
-        simpa using sub_eq_zero.mp (by simpa using hc)
-      · have hc := congrArg (eval ![0, 0, 1, 0, 1, (1 : ZMod 19)]) hdiff
-        simp only [smul_eq_C_mul, map_add, map_mul, eval_C, map_zero,
-                   show eval ![0, 0, 1, 0, 1, (1 : ZMod 19)] veroneseBaseCubicOmitFifth = 0 by simp [veroneseBaseCubicOmitFifth],
-                   show eval ![0, 0, 1, 0, 1, (1 : ZMod 19)] veroneseBaseCubicOmitFourth = 0 by simp [veroneseBaseCubicOmitFourth],
-                   show eval ![0, 0, 1, 0, 1, (1 : ZMod 19)] veroneseBaseCubicOmitThird = 1 by simp [veroneseBaseCubicOmitThird],
-                   show eval ![0, 0, 1, 0, 1, (1 : ZMod 19)] veroneseBaseCubicOmitSecond = 0 by simp [veroneseBaseCubicOmitSecond]] at hc
-        simpa using sub_eq_zero.mp (by simpa using hc)
-      · have hc := congrArg (eval ![0, 0, 0, 1, 1, (1 : ZMod 19)]) hdiff
-        simp only [smul_eq_C_mul, map_add, map_mul, eval_C, map_zero,
-                   show eval ![0, 0, 0, 1, 1, (1 : ZMod 19)] veroneseBaseCubicOmitFifth = 0 by simp [veroneseBaseCubicOmitFifth],
-                   show eval ![0, 0, 0, 1, 1, (1 : ZMod 19)] veroneseBaseCubicOmitFourth = 0 by simp [veroneseBaseCubicOmitFourth],
-                   show eval ![0, 0, 0, 1, 1, (1 : ZMod 19)] veroneseBaseCubicOmitThird = 0 by simp [veroneseBaseCubicOmitThird],
-                   show eval ![0, 0, 0, 1, 1, (1 : ZMod 19)] veroneseBaseCubicOmitSecond = 1 by simp [veroneseBaseCubicOmitSecond]] at hc
-        simpa using sub_eq_zero.mp (by simpa using hc)
-    have hle := @finrank_le_of_injective_finite (ZMod 19) (Fin 4 → ZMod 19) (CubicHasseJetNullspace veroneseBaseNineArc) _ _ _ _ _ hfin ψ hψ_inj
-    simpa [Module.finrank_fin_fun] using hle
-  · intro hnrc
-    have hdet0 := simplexFrame_fivefold_nrc_reciprocal_det_eq_zero (by decide : 6 ≤ 9) veroneseBaseNineArc_basis
-      6 7 8 (veroneseBaseNineArc_tail_nz 0) (veroneseBaseNineArc_tail_nz 1) (veroneseBaseNineArc_tail_nz 2) 0 1 2 hnrc
-    dsimp only [veroneseBaseNineArc] at hdet0
-    norm_num at hdet0
-    have hi6 : (6 : ZMod 19)⁻¹ = 16 := inv_eq_of_mul_eq_one_right (by decide)
-    have hi10 : (10 : ZMod 19)⁻¹ = 2 := inv_eq_of_mul_eq_one_right (by decide)
-    have hi8 : (8 : ZMod 19)⁻¹ = 12 := inv_eq_of_mul_eq_one_right (by decide)
-    have hi5 : (5 : ZMod 19)⁻¹ = 4 := inv_eq_of_mul_eq_one_right (by decide)
-    have hi13 : (13 : ZMod 19)⁻¹ = 3 := inv_eq_of_mul_eq_one_right (by decide)
-    have hi3 : (3 : ZMod 19)⁻¹ = 13 := inv_eq_of_mul_eq_one_right (by decide)
-    rw [hi6, hi10, hi8, hi5, hi13, hi3] at hdet0
-    revert hdet0
-    decide
+      ¬ LiesOnProjectiveNRC v :=
+  ⟨veroneseBaseNineArc, isProjectiveArc_veroneseBaseNineArc,
+    veroneseBaseNineArc_finrank_ge_four, veroneseBaseNineArc_not_liesOnProjectiveNRC⟩
 
 /-- Projection of an `(m + 1)`-arc in `PG(5, F)` from index `5` (`e_5`) onto `PG(4, F)`. -/
 def projectedArcFromFinalVertex {F : Type*} {m : ℕ} (v : Fin (m + 1) → Fin 6 → F) (h5 : 5 < m + 1) :
@@ -979,6 +999,52 @@ private lemma sqfreeQuadFourBilin_sum_left {F : Type*} [CommRing F]
   rw [hfun, Fin.sum_univ_four]
   simp only [sqfreeQuadFourBilin_add_left, sqfreeQuadFourBilin_smul_left]
 
+private def sqfreeQuadFourEval {F : Type*} [CommRing F]
+    (qAB qAC qAD qBC qBD qCD : F) (u : Fin 4 → F) : F :=
+  qAB * u 0 * u 1 + qAC * u 0 * u 2 + qAD * u 0 * u 3 +
+  qBC * u 1 * u 2 + qBD * u 1 * u 3 + qCD * u 2 * u 3
+
+private lemma sqfreeQuadFourEval_add {F : Type*} [CommRing F]
+    (qAB qAC qAD qBC qBD qCD : F) (u v : Fin 4 → F) :
+    sqfreeQuadFourEval qAB qAC qAD qBC qBD qCD (u + v) =
+    sqfreeQuadFourEval qAB qAC qAD qBC qBD qCD u +
+    sqfreeQuadFourEval qAB qAC qAD qBC qBD qCD v +
+    sqfreeQuadFourBilin qAB qAC qAD qBC qBD qCD u v := by
+  dsimp [sqfreeQuadFourEval, sqfreeQuadFourBilin]; ring
+
+private lemma sqfreeQuadFourEval_smul {F : Type*} [CommRing F]
+    (qAB qAC qAD qBC qBD qCD : F) (s : F) (u : Fin 4 → F) :
+    sqfreeQuadFourEval qAB qAC qAD qBC qBD qCD (s • u) =
+    s * s * sqfreeQuadFourEval qAB qAC qAD qBC qBD qCD u := by
+  dsimp [sqfreeQuadFourEval]; ring
+
+private lemma sqfreeQuadFourEval_single {F : Type*} [CommRing F]
+    (qAB qAC qAD qBC qBD qCD : F) (a : Fin 4) :
+    sqfreeQuadFourEval qAB qAC qAD qBC qBD qCD (Pi.single a 1) = 0 := by
+  fin_cases a <;> simp [sqfreeQuadFourEval]
+
+private lemma sqfreeQuadFourBilin_single_diag {F : Type*} [CommRing F]
+    (qAB qAC qAD qBC qBD qCD : F) (a : Fin 4) :
+    sqfreeQuadFourBilin qAB qAC qAD qBC qBD qCD (Pi.single a 1) (Pi.single a 1) = 0 := by
+  fin_cases a <;> simp [sqfreeQuadFourBilin]
+
+private lemma sqfreeQuadFourEval_spanThree_eq_zero {F : Type*} [CommRing F]
+    (qAB qAC qAD qBC qBD qCD : F) (g : Fin 3 → Fin 4 → F)
+    (hQ : ∀ r : Fin 3, sqfreeQuadFourEval qAB qAC qAD qBC qBD qCD (g r) = 0)
+    (hB : ∀ s r : Fin 3, r ≠ s → sqfreeQuadFourBilin qAB qAC qAD qBC qBD qCD (g s) (g r) = 0)
+    (γ : Fin 3 → F) :
+    sqfreeQuadFourEval qAB qAC qAD qBC qBD qCD (γ 0 • g 0 + γ 1 • g 1 + γ 2 • g 2) = 0 := by
+  rw [sqfreeQuadFourEval_add, sqfreeQuadFourEval_add]
+  rw [sqfreeQuadFourBilin_add_left]
+  simp only [sqfreeQuadFourEval_smul, sqfreeQuadFourBilin_smul_left]
+  rw [sqfreeQuadFourBilin_symm _ _ _ _ _ _ (g 0) (γ 1 • g 1),
+      sqfreeQuadFourBilin_symm _ _ _ _ _ _ (g 0) (γ 2 • g 2),
+      sqfreeQuadFourBilin_symm _ _ _ _ _ _ (g 1) (γ 2 • g 2)]
+  simp only [sqfreeQuadFourBilin_smul_left]
+  rw [hQ 0, hQ 1, hQ 2,
+      hB 1 0 (by decide), hB 2 0 (by decide), hB 2 1 (by decide)]
+  ring
+
 private noncomputable def fivefoldTripleFinsupp (t : Fin 20) : Fin 6 →₀ ℕ :=
   let (a, b, q) := fivefoldSquarefreeTriple t
   Finsupp.single a 1 + Finsupp.single b 1 + Finsupp.single q 1
@@ -1134,268 +1200,625 @@ private noncomputable def fivefoldTrailCoeffMap {F : Type*} [Field F] {m : ℕ}
   map_add' P Q := by ext r; fin_cases r <;> simp
   map_smul' r P := by ext s; fin_cases s <;> simp
 
-private lemma fivefoldTrailCoeffMap_injective {F : Type*} [Field F] {m : ℕ} (hm : 10 ≤ m)
+private def fivefoldBasisAndTailIndex {m : ℕ} (hm : 9 ≤ m) (bIdx : Fin 4) (s : Fin 6) : Fin m :=
+  match s.1 with
+  | 0 => ⟨0, by omega⟩
+  | 1 => ⟨1, by omega⟩
+  | 2 => ⟨2 + bIdx.1, by omega⟩
+  | 3 => ⟨6, by omega⟩
+  | 4 => ⟨7, by omega⟩
+  | _ => ⟨8, by omega⟩
+
+private lemma fivefoldBasisAndTailIndex_injective {m : ℕ} (hm : 9 ≤ m) (bIdx : Fin 4) :
+    Function.Injective (fivefoldBasisAndTailIndex hm bIdx) := by
+  intro a b hab
+  have hv := congrArg Fin.val hab
+  have hbLt : bIdx.1 < 4 := bIdx.isLt
+  by_cases hEq : a.1 = b.1
+  · exact Fin.ext hEq
+  · unfold fivefoldBasisAndTailIndex at hv
+    rcases (by omega : a.1 = 0 ∨ a.1 = 1 ∨ a.1 = 2 ∨ a.1 = 3 ∨ a.1 = 4 ∨ a.1 = 5) with
+      ha | ha | ha | ha | ha | ha <;>
+    rcases (by omega : b.1 = 0 ∨ b.1 = 1 ∨ b.1 = 2 ∨ b.1 = 3 ∨ b.1 = 4 ∨ b.1 = 5) with
+      hb | hb | hb | hb | hb | hb <;>
+    { rw [ha, hb] at hv
+      simp only at hv
+      omega }
+
+private lemma fivefoldTrailCoeffMap_injective {F : Type*} [Field F] {m : ℕ} (hm : 9 ≤ m)
     {w : Fin m → Fin 6 → F} (hw : IsSimplexFrameArc (by omega : 7 ≤ m) w) :
     Function.Injective (fivefoldTrailCoeffMap w) := by
   let Φ := fivefoldTrailCoeffMap w
-  intro P₁ P₂ hΦeq
-  set P := P₁ - P₂
-  suffices hP0 : P = 0 from sub_eq_zero.mp hP0
-  have hΦ0 : Φ P = 0 := by dsimp [P, Φ]; rw [map_sub, hΦeq, sub_self]
-  have hc16 : fivefoldSquarefreeCoeffMap w P 16 = 0 := congrFun hΦ0 0
-  have hc17 : fivefoldSquarefreeCoeffMap w P 17 = 0 := congrFun hΦ0 1
-  have hc18 : fivefoldSquarefreeCoeffMap w P 18 = 0 := congrFun hΦ0 2
-  have hc19 : fivefoldSquarefreeCoeffMap w P 19 = 0 := congrFun hΦ0 3
+  intro Pfirst Psecond hΦeq
+  set P := Pfirst - Psecond
+  suffices hPZero : P = 0 from sub_eq_zero.mp hPZero
+  have hΦZero : Φ P = 0 := by dsimp [P, Φ]; rw [map_sub, hΦeq, sub_self]
+  have hcSixteen : fivefoldSquarefreeCoeffMap w P 16 = 0 := congrFun hΦZero 0
+  have hcSeventeen : fivefoldSquarefreeCoeffMap w P 17 = 0 := congrFun hΦZero 1
+  have hcEighteen : fivefoldSquarefreeCoeffMap w P 18 = 0 := congrFun hΦZero 2
+  have hcNineteen : fivefoldSquarefreeCoeffMap w P 19 = 0 := congrFun hΦZero 3
   set c := fivefoldSquarefreeCoeffMap w P
-  have hP_eq : P.1 = sixteenTermCubicSix c :=
-    sixteenTermCubicSix_eq_of_trail_zero (by omega) hw.basis_pts P hc16 hc17 hc18 hc19
-  let tailIdx : Fin 4 → Fin m := fun r => ⟨6 + r.1, by omega⟩
-  let vt : Fin 4 → Fin 4 → F := fun r j => w (tailIdx r) ⟨2 + j.1, by omega⟩
-  let Vmat : Matrix (Fin 4) (Fin 4) F := vt
-  have hVdet : Vmat.det ≠ 0 := by
-    intro hdet0
-    rcases (matrix_det_eq_zero_iff_exists_mulVec Vmat).mp hdet0 with ⟨x, hx_nz, hVx⟩
-    let f6 : Fin 6 → Fin m := fun s =>
-      if hs : s.1 < 2 then ⟨s.1, by omega⟩ else tailIdx ⟨s.1 - 2, by omega⟩
-    have hf6 : Function.Injective f6 := by
-      intro a b hab; dsimp [f6, tailIdx] at hab
-      by_cases ha : a.1 < 2 <;> by_cases hb : b.1 < 2 <;> simp only [ha, hb, ↓reduceDIte] at hab
-      · have := congrArg Fin.val hab; dsimp at this; exact Fin.ext this
-      · have := congrArg Fin.val hab; dsimp at this; omega
-      · have := congrArg Fin.val hab; dsimp at this; omega
-      · have := congrArg Fin.val hab; dsimp at this; exact Fin.ext (by omega)
-    let emb6 : Fin 6 ↪ Fin m := ⟨f6, hf6⟩
-    let M6 : Matrix (Fin 6) (Fin 6) F := fun r s => w (emb6 r) s
-    let x6 : Fin 6 → F := fun s => if hs : s.1 < 2 then 0 else x ⟨s.1 - 2, by omega⟩
-    have hx6_nz : x6 ≠ 0 := by
-      intro h0; apply hx_nz; funext j
-      have hval := congrFun h0 ⟨2 + j.1, by omega⟩
-      have himp : 1 < 2 + j.1 → x j = 0 := by simpa [x6] using hval
-      exact himp (by omega)
-    have hM6x : Matrix.mulVec M6 x6 = 0 := by
-      funext r
-      change (∑ s : Fin 6, w (f6 r) s * x6 s) = 0
-      rw [Fin.sum_univ_six]
-      by_cases hr : r.1 < 2
-      · have hfr : w (f6 r) = Pi.single ⟨r.1, by omega⟩ 1 := by
-          dsimp [f6]; simp only [hr, ↓reduceDIte]; exact hw.basis_pts ⟨r.1, by omega⟩
-        rw [hfr]
-        rcases (by omega : r.1 = 0 ∨ r.1 = 1) with hr0 | hr1
-        · have hr_eq : (⟨r.1, by omega⟩ : Fin 6) = 0 := Fin.ext hr0
-          rw [hr_eq]; simp [x6]
-        · have hr_eq : (⟨r.1, by omega⟩ : Fin 6) = 1 := Fin.ext hr1
-          rw [hr_eq]; simp [x6]
-      · have hfr : f6 r = tailIdx ⟨r.1 - 2, by omega⟩ := by dsimp [f6]; simp [hr]
-        rw [hfr]
-        have hrow := congrFun hVx ⟨r.1 - 2, by omega⟩
-        change (∑ j : Fin 4, vt ⟨r.1 - 2, by omega⟩ j * x j) = 0 at hrow
-        rw [Fin.sum_univ_four] at hrow
-        simpa [x6, vt] using hrow
-    exact (hw.arc emb6).ne_zero ((matrix_det_eq_zero_iff_exists_mulVec M6).mpr ⟨x6, hx6_nz, hM6x⟩)
-  have hdet2_nz : ∀ r s : Fin 4, r ≠ s →
-      w (tailIdx r) 0 * w (tailIdx s) 1 - w (tailIdx r) 1 * w (tailIdx s) 0 ≠ 0 := by
-    intro r s hrs h0
-    let f6 : Fin 6 → Fin m := fun u =>
-      if u = 0 then tailIdx r else if u = 1 then tailIdx s else ⟨u.1, by omega⟩
-    have hf6 : Function.Injective f6 := by
+  have hPeq : P.1 = sixteenTermCubicSix c :=
+    sixteenTermCubicSix_eq_of_trail_zero (by omega) hw.basis_pts P
+      hcSixteen hcSeventeen hcEighteen hcNineteen
+  let tailThree : Fin 3 → Fin m := fun r => ⟨6 + r.1, by omega⟩
+  let vtThree : Fin 3 → Fin 4 → F := fun r j => w (tailThree r) ⟨2 + j.1, by omega⟩
+  have hdetTwoNz : ∀ r s : Fin 3, r ≠ s →
+      w (tailThree r) 0 * w (tailThree s) 1 - w (tailThree r) 1 * w (tailThree s) 0 ≠ 0 := by
+    intro r s hrs hZero
+    let fSix : Fin 6 → Fin m := fun u =>
+      if u = 0 then tailThree r else if u = 1 then tailThree s else ⟨u.1, by omega⟩
+    have hfSix : Function.Injective fSix := by
       intro a b hab
       have hv := congrArg Fin.val hab
-      have hrs_val : r.1 ≠ s.1 := fun h => hrs (Fin.ext h)
-      by_cases ha0 : a = 0
-      · subst ha0
-        by_cases hb0 : b = 0
-        · exact hb0.symm
-        · have hb0' : b.1 ≠ 0 := fun h => hb0 (Fin.ext h)
-          by_cases hb1 : b = 1
-          · subst hb1; simp [f6, tailIdx] at hv; omega
-          · have hb1' : b.1 ≠ 1 := fun h => hb1 (Fin.ext h)
-            simp [f6, tailIdx, hb0, hb1] at hv; omega
-      · have ha0' : a.1 ≠ 0 := fun h => ha0 (Fin.ext h)
-        by_cases ha1 : a = 1
-        · subst ha1
-          by_cases hb0 : b = 0
-          · subst hb0; simp [f6, tailIdx] at hv; omega
-          · by_cases hb1 : b = 1
-            · exact hb1.symm
-            · have hb1' : b.1 ≠ 1 := fun h => hb1 (Fin.ext h)
-              simp [f6, tailIdx, hb0, hb1] at hv; omega
-        · have ha1' : a.1 ≠ 1 := fun h => ha1 (Fin.ext h)
-          by_cases hb0 : b = 0
-          · subst hb0; simp [f6, tailIdx, ha0, ha1] at hv; omega
-          · by_cases hb1 : b = 1
-            · subst hb1; simp [f6, tailIdx, ha0, ha1] at hv; omega
-            · simp [f6, tailIdx, ha0, ha1, hb0, hb1] at hv
+      have hrsVal : r.1 ≠ s.1 := fun h => hrs (Fin.ext h)
+      by_cases haZero : a = 0
+      · subst haZero
+        by_cases hbZero : b = 0
+        · exact hbZero.symm
+        · by_cases hbOne : b = 1
+          · subst hbOne; simp [fSix, tailThree] at hv; omega
+          · have hbZeroVal : b.1 ≠ 0 := fun h => hbZero (Fin.ext h)
+            have hbOneVal : b.1 ≠ 1 := fun h => hbOne (Fin.ext h)
+            simp [fSix, tailThree, hbZero, hbOne] at hv; omega
+      · have haZeroVal : a.1 ≠ 0 := fun h => haZero (Fin.ext h)
+        by_cases haOne : a = 1
+        · subst haOne
+          by_cases hbZero : b = 0
+          · subst hbZero; simp [fSix, tailThree] at hv; omega
+          · by_cases hbOne : b = 1
+            · exact hbOne.symm
+            · have hbOneVal : b.1 ≠ 1 := fun h => hbOne (Fin.ext h)
+              simp [fSix, tailThree, hbZero, hbOne] at hv; omega
+        · have haOneVal : a.1 ≠ 1 := fun h => haOne (Fin.ext h)
+          by_cases hbZero : b = 0
+          · subst hbZero; simp [fSix, tailThree, haZero, haOne] at hv; omega
+          · by_cases hbOne : b = 1
+            · subst hbOne; simp [fSix, tailThree, haZero, haOne] at hv; omega
+            · simp [fSix, tailThree, haZero, haOne, hbZero, hbOne] at hv
               exact Fin.ext hv
-    let emb6 : Fin 6 ↪ Fin m := ⟨f6, hf6⟩
-    let M6 : Matrix (Fin 6) (Fin 6) F := fun u q => w (emb6 u) q
-    have hwr0 : w (tailIdx r) 0 ≠ 0 := hw.coord_ne_zero (tailIdx r) (by dsimp [tailIdx]; omega) 0
-    let x6 : Fin 6 → F := ![w (tailIdx r) 1, -w (tailIdx r) 0, 0, 0, 0, 0]
-    have hx6_nz : x6 ≠ 0 := by
-      intro hx0; have := congrFun hx0 1; simp [x6] at this; exact hwr0 this
-    have hM6x : Matrix.mulVec M6 x6 = 0 := by
-      funext u; change (∑ q : Fin 6, w (f6 u) q * x6 q) = 0
+    let embSix : Fin 6 ↪ Fin m := ⟨fSix, hfSix⟩
+    let MSix : Matrix (Fin 6) (Fin 6) F := fun u q => w (embSix u) q
+    have hwrZero : w (tailThree r) 0 ≠ 0 := hw.coord_ne_zero (tailThree r) (by dsimp [tailThree]; omega) 0
+    let xSix : Fin 6 → F := ![w (tailThree r) 1, -w (tailThree r) 0, 0, 0, 0, 0]
+    have hxSixNz : xSix ≠ 0 := by
+      intro hxZero; have := congrFun hxZero 1; simp [xSix] at this; exact hwrZero this
+    have hMSix : Matrix.mulVec MSix xSix = 0 := by
+      funext u; change (∑ q : Fin 6, w (fSix u) q * xSix q) = 0
       rw [Fin.sum_univ_six]
       fin_cases u
-      · dsimp [f6, x6]; ring
-      · dsimp [f6, x6]; linear_combination -h0
-      · have hb2 := hw.basis_pts 2; dsimp at hb2; dsimp [f6]; rw [hb2]; simp [x6]
-      · have hb3 := hw.basis_pts 3; dsimp at hb3; dsimp [f6]; rw [hb3]; simp [x6]
-      · have hb4 := hw.basis_pts 4; dsimp at hb4; dsimp [f6]; rw [hb4]; simp [x6]
-      · have hb5 := hw.basis_pts 5; dsimp at hb5; dsimp [f6]; rw [hb5]; simp [x6]
-    exact (hw.arc emb6).ne_zero ((matrix_det_eq_zero_iff_exists_mulVec M6).mpr ⟨x6, hx6_nz, hM6x⟩)
-  -- Step 1: c 0 = c 1 = c 2 = c 3 = 0
-  let bvec : Fin 4 → F := ![c 0, c 1, c 2, c 3]
-  have hVb : Matrix.mulVec Vmat bvec = 0 := by
-    funext r
-    have hjet := P.2.2 (tailIdx r)
-    have hev := hjet.1; have hp0 := hjet.2 0; have hp1 := hjet.2 1
-    rw [hP_eq] at hev hp0 hp1
+      · dsimp [fSix, xSix]; ring
+      · dsimp [fSix, xSix]; linear_combination -hZero
+      · have hbTwo := hw.basis_pts 2; dsimp at hbTwo; dsimp [fSix]; rw [hbTwo]; simp [xSix]
+      · have hbThree := hw.basis_pts 3; dsimp at hbThree; dsimp [fSix]; rw [hbThree]; simp [xSix]
+      · have hbFour := hw.basis_pts 4; dsimp at hbFour; dsimp [fSix]; rw [hbFour]; simp [xSix]
+      · have hbFive := hw.basis_pts 5; dsimp at hbFive; dsimp [fSix]; rw [hbFive]; simp [xSix]
+    exact (hw.arc embSix).ne_zero ((matrix_det_eq_zero_iff_exists_mulVec MSix).mpr ⟨xSix, hxSixNz, hMSix⟩)
+  -- Step A: The linear form in c 0..3 vanishes on all three tail directions vtThree r
+  let linVal : Fin 3 → F := fun r =>
+    vtThree r 0 * c 0 + vtThree r 1 * c 1 + vtThree r 2 * c 2 + vtThree r 3 * c 3
+  have hLinZero : ∀ r : Fin 3, linVal r = 0 := by
+    intro r
+    have hjet := P.2.2 (tailThree r)
+    have hev := hjet.1; have hpZero := hjet.2 0; have hpOne := hjet.2 1
+    rw [hPeq] at hev hpZero hpOne
     simp only [sixteenTermCubicSix, map_add, map_mul, eval_C, eval_X,
-               Derivation.leibniz, smul_eq_mul, pderiv_C, pderiv_X] at hev hp0 hp1
-    norm_num at hev hp0 hp1
-    have hrel : -(w (tailIdx r) 0 * w (tailIdx r) 1) *
-        (vt r 0 * c 0 + vt r 1 * c 1 + vt r 2 * c 2 + vt r 3 * c 3) = 0 := by
-      dsimp [vt]
-      linear_combination hev - w (tailIdx r) 0 * hp0 - w (tailIdx r) 1 * hp1
-    have hnz0 : w (tailIdx r) 0 ≠ 0 := hw.coord_ne_zero (tailIdx r) (by dsimp [tailIdx]; omega) 0
-    have hnz1 : w (tailIdx r) 1 ≠ 0 := hw.coord_ne_zero (tailIdx r) (by dsimp [tailIdx]; omega) 1
-    have hsum0 := (mul_eq_zero.mp hrel).resolve_left (neg_ne_zero.mpr (mul_ne_zero hnz0 hnz1))
-    change (∑ j : Fin 4, vt r j * bvec j) = 0
-    rw [Fin.sum_univ_four]
-    simpa [bvec] using hsum0
-  have hb0 : bvec = 0 := by
-    by_contra hbnz
-    exact hVdet ((matrix_det_eq_zero_iff_exists_mulVec Vmat).mpr ⟨bvec, hbnz, hVb⟩)
-  have hc0 : c 0 = 0 := congrFun hb0 0
-  have hc1 : c 1 = 0 := congrFun hb0 1
-  have hc2 : c 2 = 0 := congrFun hb0 2
-  have hc3 : c 3 = 0 := congrFun hb0 3
-  -- Step 2: Bilinear symmetry forces c 4..15 = 0
+               Derivation.leibniz, smul_eq_mul, pderiv_C, pderiv_X] at hev hpZero hpOne
+    norm_num at hev hpZero hpOne
+    have hrel : -(w (tailThree r) 0 * w (tailThree r) 1) * linVal r = 0 := by
+      dsimp [linVal, vtThree]
+      linear_combination hev - w (tailThree r) 0 * hpZero - w (tailThree r) 1 * hpOne
+    have hnzZero : w (tailThree r) 0 ≠ 0 := hw.coord_ne_zero (tailThree r) (by dsimp [tailThree]; omega) 0
+    have hnzOne : w (tailThree r) 1 ≠ 0 := hw.coord_ne_zero (tailThree r) (by dsimp [tailThree]; omega) 1
+    exact (mul_eq_zero.mp hrel).resolve_left (neg_ne_zero.mpr (mul_ne_zero hnzZero hnzOne))
+  -- Step B: Characteristic-free quadratic & bilinear vanishing on the 3-space span(vtThree 0, vtThree 1, vtThree 2)
+  let Qfirst := sqfreeQuadFourEval (c 4) (c 5) (c 6) (c 7) (c 8) (c 9)
+  let Qsecond := sqfreeQuadFourEval (c 10) (c 11) (c 12) (c 13) (c 14) (c 15)
   let Bfirst := sqfreeQuadFourBilin (c 4) (c 5) (c 6) (c 7) (c 8) (c 9)
   let Bsecond := sqfreeQuadFourBilin (c 10) (c 11) (c 12) (c 13) (c 14) (c 15)
-  have hBdiag : ∀ r : Fin 4, Bfirst (vt r) (vt r) = 0 ∧ Bsecond (vt r) (vt r) = 0 := by
+  have hQvt : ∀ r : Fin 3, Qfirst (vtThree r) = 0 ∧ Qsecond (vtThree r) = 0 := by
     intro r
-    have hjet := P.2.2 (tailIdx r)
-    have hp0 := hjet.2 0; have hp1 := hjet.2 1
-    rw [hP_eq] at hp0 hp1
-    simp only [sixteenTermCubicSix, hc0, hc1, hc2, hc3, map_add, map_mul, eval_C, eval_X,
-               Derivation.leibniz, smul_eq_mul, pderiv_C, pderiv_X] at hp0 hp1
-    norm_num at hp0 hp1
+    have hjet := P.2.2 (tailThree r)
+    have hpZero := hjet.2 0; have hpOne := hjet.2 1
+    rw [hPeq] at hpZero hpOne
+    simp only [sixteenTermCubicSix, map_add, map_mul, eval_C, eval_X,
+               Derivation.leibniz, smul_eq_mul, pderiv_C, pderiv_X] at hpZero hpOne
+    norm_num at hpZero hpOne
+    have hLr := hLinZero r
+    dsimp [linVal, vtThree] at hLr
     refine ⟨?_, ?_⟩
-    · dsimp [Bfirst, sqfreeQuadFourBilin, vt]; linear_combination (1 + 1 : F) * hp0
-    · dsimp [Bsecond, sqfreeQuadFourBilin, vt]; linear_combination (1 + 1 : F) * hp1
-  have hBlin : ∀ s r : Fin 4,
-      w (tailIdx r) 0 * Bfirst (vt s) (vt r) + w (tailIdx r) 1 * Bsecond (vt s) (vt r) = 0 := by
+    · dsimp [Qfirst, sqfreeQuadFourEval, vtThree]
+      linear_combination hpZero - w (tailThree r) 1 * hLr
+    · dsimp [Qsecond, sqfreeQuadFourEval, vtThree]
+      linear_combination hpOne - w (tailThree r) 0 * hLr
+  have hBlin : ∀ s r : Fin 3,
+      w (tailThree r) 0 * Bfirst (vtThree s) (vtThree r) +
+      w (tailThree r) 1 * Bsecond (vtThree s) (vtThree r) = 0 := by
     intro s r
-    have hjet := P.2.2 (tailIdx r)
-    have hp2 := hjet.2 2; have hp3 := hjet.2 3; have hp4 := hjet.2 4; have hp5 := hjet.2 5
-    rw [hP_eq] at hp2 hp3 hp4 hp5
-    simp only [sixteenTermCubicSix, hc0, hc1, hc2, hc3, map_add, map_mul, eval_C, eval_X,
-               Derivation.leibniz, smul_eq_mul, pderiv_C, pderiv_X] at hp2 hp3 hp4 hp5
-    norm_num at hp2 hp3 hp4 hp5
-    dsimp [Bfirst, Bsecond, sqfreeQuadFourBilin, vt]
-    linear_combination w (tailIdx s) 2 * hp2 + w (tailIdx s) 3 * hp3 +
-                       w (tailIdx s) 4 * hp4 + w (tailIdx s) 5 * hp5
-  have hB_vt_zero : ∀ s r : Fin 4, Bfirst (vt s) (vt r) = 0 ∧ Bsecond (vt s) (vt r) = 0 := by
-    intro s r
-    by_cases hrs : r = s
-    · subst hrs; exact hBdiag r
-    · have h1 := hBlin s r
-      have h2 := hBlin r s
-      dsimp only [Bfirst, Bsecond] at h2
-      rw [sqfreeQuadFourBilin_symm (c 4) (c 5) (c 6) (c 7) (c 8) (c 9) (vt r) (vt s),
-          sqfreeQuadFourBilin_symm (c 10) (c 11) (c 12) (c 13) (c 14) (c 15) (vt r) (vt s)] at h2
-      change w (tailIdx s) 0 * Bfirst (vt s) (vt r) + w (tailIdx s) 1 * Bsecond (vt s) (vt r) = 0 at h2
-      have hd := hdet2_nz r s hrs
-      have hB2_eq : (w (tailIdx r) 0 * w (tailIdx s) 1 - w (tailIdx r) 1 * w (tailIdx s) 0) *
-          Bsecond (vt s) (vt r) = 0 := by
-        linear_combination w (tailIdx r) 0 * h2 - w (tailIdx s) 0 * h1
-      have hB2 := (mul_eq_zero.mp hB2_eq).resolve_left hd
-      have hB1_eq : (w (tailIdx r) 0 * w (tailIdx s) 1 - w (tailIdx r) 1 * w (tailIdx s) 0) *
-          Bfirst (vt s) (vt r) = 0 := by
-        linear_combination w (tailIdx s) 1 * h1 - w (tailIdx r) 1 * h2
-      have hB1 := (mul_eq_zero.mp hB1_eq).resolve_left hd
-      exact ⟨hB1, hB2⟩
-  -- Since Vmatᵀ is nonsingular, vt 0..3 spans Fin 4 → F
-  have hVT_surj : Function.Surjective (Matrix.mulVecLin (Vmatᵀ)) := by
-    have hinj : Function.Injective (Matrix.mulVecLin (Vmatᵀ)) := by
+    have hjet := P.2.2 (tailThree r)
+    have hpTwo := hjet.2 2; have hpThree := hjet.2 3; have hpFour := hjet.2 4; have hpFive := hjet.2 5
+    rw [hPeq] at hpTwo hpThree hpFour hpFive
+    simp only [sixteenTermCubicSix, map_add, map_mul, eval_C, eval_X,
+               Derivation.leibniz, smul_eq_mul, pderiv_C, pderiv_X] at hpTwo hpThree hpFour hpFive
+    norm_num at hpTwo hpThree hpFour hpFive
+    have hLs := hLinZero s
+    dsimp [linVal, vtThree] at hLs
+    dsimp [Bfirst, Bsecond, sqfreeQuadFourBilin, vtThree]
+    linear_combination w (tailThree s) 2 * hpTwo + w (tailThree s) 3 * hpThree +
+                       w (tailThree s) 4 * hpFour + w (tailThree s) 5 * hpFive -
+                       w (tailThree r) 0 * w (tailThree r) 1 * hLs
+  have hBvt : ∀ s r : Fin 3, r ≠ s →
+      Bfirst (vtThree s) (vtThree r) = 0 ∧ Bsecond (vtThree s) (vtThree r) = 0 := by
+    intro s r hrs
+    have hFirst := hBlin s r
+    have hSecond := hBlin r s
+    dsimp only [Bfirst, Bsecond] at hSecond
+    rw [sqfreeQuadFourBilin_symm (c 4) (c 5) (c 6) (c 7) (c 8) (c 9) (vtThree r) (vtThree s),
+        sqfreeQuadFourBilin_symm (c 10) (c 11) (c 12) (c 13) (c 14) (c 15) (vtThree r) (vtThree s)] at hSecond
+    change w (tailThree s) 0 * Bfirst (vtThree s) (vtThree r) +
+           w (tailThree s) 1 * Bsecond (vtThree s) (vtThree r) = 0 at hSecond
+    have hd := hdetTwoNz r s hrs
+    have hBsecondEq : (w (tailThree r) 0 * w (tailThree s) 1 - w (tailThree r) 1 * w (tailThree s) 0) *
+        Bsecond (vtThree s) (vtThree r) = 0 := by
+      linear_combination w (tailThree r) 0 * hSecond - w (tailThree s) 0 * hFirst
+    have hBsecondZero := (mul_eq_zero.mp hBsecondEq).resolve_left hd
+    have hBfirstEq : (w (tailThree r) 0 * w (tailThree s) 1 - w (tailThree r) 1 * w (tailThree s) 0) *
+        Bfirst (vtThree s) (vtThree r) = 0 := by
+      linear_combination w (tailThree s) 1 * hFirst - w (tailThree r) 1 * hSecond
+    have hBfirstZero := (mul_eq_zero.mp hBfirstEq).resolve_left hd
+    exact ⟨hBfirstZero, hBsecondZero⟩
+  -- Step C: Every standard basis vector Pi.single bIdx 1 complements span(vtThree) to Fin 4 → F
+  let MFour : Fin 4 → Matrix (Fin 4) (Fin 4) F := fun bIdx r =>
+    match r.1 with
+    | 0 => (Pi.single bIdx (1 : F) : Fin 4 → F)
+    | 1 => vtThree 0
+    | 2 => vtThree 1
+    | _ => vtThree 2
+  have hMFourDet : ∀ bIdx : Fin 4, (MFour bIdx).det ≠ 0 := by
+    intro bIdx hdetZero
+    rcases (matrix_det_eq_zero_iff_exists_mulVec (MFour bIdx)).mp hdetZero with ⟨x, hxNz, hMx⟩
+    let fSix : Fin 6 → Fin m := fivefoldBasisAndTailIndex hm bIdx
+    let embSix : Fin 6 ↪ Fin m := ⟨fSix, fivefoldBasisAndTailIndex_injective hm bIdx⟩
+    let MSix : Matrix (Fin 6) (Fin 6) F := fun r s => w (embSix r) s
+    let xSix : Fin 6 → F := fun s => if hs : s.1 < 2 then 0 else x ⟨s.1 - 2, by omega⟩
+    have hxSixNz : xSix ≠ 0 := by
+      intro hZero; apply hxNz; funext j
+      have hval := congrFun hZero ⟨2 + j.1, by omega⟩
+      have himp : 1 < 2 + j.1 → x j = 0 := by simpa [xSix] using hval
+      exact himp (by omega)
+    have hMSix : Matrix.mulVec MSix xSix = 0 := by
+      funext r
+      change (∑ s : Fin 6, w (fSix r) s * xSix s) = 0
+      fin_cases r
+      · change (∑ s : Fin 6, w ⟨0, by omega⟩ s * xSix s) = 0
+        have hfr : w ⟨0, by omega⟩ = Pi.single 0 1 := hw.basis_pts 0
+        rw [hfr, Fin.sum_univ_six]; simp [xSix]
+      · change (∑ s : Fin 6, w ⟨1, by omega⟩ s * xSix s) = 0
+        have hfr : w ⟨1, by omega⟩ = Pi.single 1 1 := hw.basis_pts 1
+        rw [hfr, Fin.sum_univ_six]; simp [xSix]
+      · change (∑ s : Fin 6, w ⟨2 + bIdx.1, by omega⟩ s * xSix s) = 0
+        have hfr : w ⟨2 + bIdx.1, by omega⟩ = Pi.single ⟨2 + bIdx.1, by omega⟩ 1 :=
+          hw.basis_pts ⟨2 + bIdx.1, by omega⟩
+        rw [hfr, Finset.sum_eq_single (⟨2 + bIdx.1, by omega⟩ : Fin 6)]
+        · have hRowZero := congrFun hMx 0
+          change (∑ j : Fin 4, (Pi.single bIdx (1 : F) : Fin 4 → F) j * x j) = 0 at hRowZero
+          rw [Finset.sum_eq_single bIdx (fun j _ hj => by rw [pi_single_one_ne hj, zero_mul])
+              (fun hb => absurd (Finset.mem_univ bIdx) hb)] at hRowZero
+          simp only [Pi.single_eq_same, one_mul] at hRowZero
+          have hxSixAt : xSix ⟨2 + bIdx.1, by omega⟩ = x bIdx := by
+            dsimp [xSix]
+            have hnot : ¬ (2 + bIdx.1 < 2) := by omega
+            simp [hnot]
+          rw [Pi.single_eq_same, one_mul, hxSixAt, hRowZero]
+        · intro s _ hsNe; rw [pi_single_one_ne hsNe, zero_mul]
+        · intro hmem; exact absurd (Finset.mem_univ _) hmem
+      · dsimp [fSix, fivefoldBasisAndTailIndex]; rw [Fin.sum_univ_six]
+        have hRow := congrFun hMx 1
+        change (∑ j : Fin 4, vtThree 0 j * x j) = 0 at hRow
+        rw [Fin.sum_univ_four] at hRow; simpa [xSix, vtThree, tailThree] using hRow
+      · dsimp [fSix, fivefoldBasisAndTailIndex]; rw [Fin.sum_univ_six]
+        have hRow := congrFun hMx 2
+        change (∑ j : Fin 4, vtThree 1 j * x j) = 0 at hRow
+        rw [Fin.sum_univ_four] at hRow; simpa [xSix, vtThree, tailThree] using hRow
+      · dsimp [fSix, fivefoldBasisAndTailIndex]; rw [Fin.sum_univ_six]
+        have hRow := congrFun hMx 3
+        change (∑ j : Fin 4, vtThree 2 j * x j) = 0 at hRow
+        rw [Fin.sum_univ_four] at hRow; simpa [xSix, vtThree, tailThree] using hRow
+    exact (hw.arc embSix).ne_zero ((matrix_det_eq_zero_iff_exists_mulVec MSix).mpr ⟨xSix, hxSixNz, hMSix⟩)
+  have hMFourSurj : ∀ bIdx : Fin 4, Function.Surjective (Matrix.mulVecLin ((MFour bIdx)ᵀ)) := by
+    intro bIdx
+    have hinj : Function.Injective (Matrix.mulVecLin ((MFour bIdx)ᵀ)) := by
       intro x y hxy
       by_contra hne
-      have hVT0 : (Vmatᵀ).det = 0 := (matrix_det_eq_zero_iff_exists_mulVec (Vmatᵀ)).mpr
+      have hMTZero : ((MFour bIdx)ᵀ).det = 0 := (matrix_det_eq_zero_iff_exists_mulVec ((MFour bIdx)ᵀ)).mpr
         ⟨x - y, sub_ne_zero.mpr hne, by
           rw [Matrix.mulVec_sub]
           exact sub_eq_zero.mpr hxy⟩
-      rw [Matrix.det_transpose] at hVT0
-      exact hVdet hVT0
-    have htop : LinearMap.range (Matrix.mulVecLin (Vmatᵀ)) = ⊤ :=
+      rw [Matrix.det_transpose] at hMTZero
+      exact hMFourDet bIdx hMTZero
+    have htop : LinearMap.range (Matrix.mulVecLin ((MFour bIdx)ᵀ)) = ⊤ :=
       Submodule.eq_top_of_finrank_eq (LinearMap.finrank_range_of_inj hinj)
     intro y
     exact LinearMap.mem_range.mp (htop ▸ Submodule.mem_top)
-  have hBall : ∀ x y : Fin 4 → F, Bfirst x y = 0 ∧ Bsecond x y = 0 := by
-    intro x y
-    rcases hVT_surj x with ⟨α, hα⟩
-    rcases hVT_surj y with ⟨β, hβ⟩
-    have hx_eq : x = fun j => ∑ r : Fin 4, α r * vt r j := by
-      funext j
-      rw [← hα]
-      change (∑ r : Fin 4, vt r j * α r) = ∑ r : Fin 4, α r * vt r j
-      exact Finset.sum_congr rfl fun r _ => mul_comm (vt r j) (α r)
-    have hy_eq : y = fun j => ∑ s : Fin 4, β s * vt s j := by
+  have hBbasis : ∀ bIdx aIdx : Fin 4, aIdx ≠ bIdx →
+      Bfirst (Pi.single bIdx 1) (Pi.single aIdx 1) = 0 ∧
+      Bsecond (Pi.single bIdx 1) (Pi.single aIdx 1) = 0 := by
+    intro bIdx aIdx _hab
+    rcases hMFourSurj bIdx (Pi.single aIdx 1) with ⟨β, hβ⟩
+    let hVec : Fin 4 → F := β 1 • vtThree 0 + β 2 • vtThree 1 + β 3 • vtThree 2
+    have hDecomp : (Pi.single aIdx (1 : F) : Fin 4 → F) =
+        β 0 • (Pi.single bIdx (1 : F) : Fin 4 → F) + hVec := by
       funext j
       rw [← hβ]
-      change (∑ s : Fin 4, vt s j * β s) = ∑ s : Fin 4, β s * vt s j
-      exact Finset.sum_congr rfl fun s _ => mul_comm (vt s j) (β s)
-    rw [hx_eq, hy_eq]
+      change (∑ r : Fin 4, MFour bIdx r j * β r) = _
+      rw [Fin.sum_univ_four]
+      change (Pi.single bIdx (1 : F) : Fin 4 → F) j * β 0 +
+          vtThree 0 j * β 1 + vtThree 1 j * β 2 + vtThree 2 j * β 3 =
+        β 0 * (Pi.single bIdx (1 : F) : Fin 4 → F) j +
+          (β 1 * vtThree 0 j + β 2 * vtThree 1 j + β 3 * vtThree 2 j)
+      ring
+    have hβZeroNz : β 0 ≠ 0 := by
+      intro hβZero
+      let αVec : Fin 4 → F := ![-1, β 1, β 2, β 3]
+      have hαNz : αVec ≠ 0 := by
+        intro hZero
+        have hNegOne := congrFun hZero 0
+        simp [αVec] at hNegOne
+      have hMα : Matrix.mulVec ((MFour aIdx)ᵀ) αVec = 0 := by
+        funext j
+        have hj := congrFun hDecomp j
+        rw [hβZero, zero_smul, zero_add] at hj
+        change (∑ r : Fin 4, MFour aIdx r j * αVec r) = 0
+        rw [Fin.sum_univ_four]
+        dsimp [MFour, αVec, hVec] at hj ⊢
+        linear_combination -hj
+      have hMTZero : ((MFour aIdx)ᵀ).det = 0 :=
+        (matrix_det_eq_zero_iff_exists_mulVec ((MFour aIdx)ᵀ)).mpr ⟨αVec, hαNz, hMα⟩
+      rw [Matrix.det_transpose] at hMTZero
+      exact hMFourDet aIdx hMTZero
+    have hQhFirst : Qfirst hVec = 0 :=
+      sqfreeQuadFourEval_spanThree_eq_zero (c 4) (c 5) (c 6) (c 7) (c 8) (c 9) vtThree
+        (fun r => (hQvt r).1) (fun s r hrs => (hBvt s r hrs).1) ![β 1, β 2, β 3]
+    have hQhSecond : Qsecond hVec = 0 :=
+      sqfreeQuadFourEval_spanThree_eq_zero (c 10) (c 11) (c 12) (c 13) (c 14) (c 15) vtThree
+        (fun r => (hQvt r).2) (fun s r hrs => (hBvt s r hrs).2) ![β 1, β 2, β 3]
+    have hBhFirst : Bfirst (Pi.single bIdx 1) hVec = 0 := by
+      have hQeq : Qfirst (Pi.single aIdx 1) =
+          Qfirst (β 0 • (Pi.single bIdx 1 : Fin 4 → F) + hVec) := congrArg Qfirst hDecomp
+      dsimp only [Qfirst, Bfirst] at hQeq hQhFirst ⊢
+      rw [sqfreeQuadFourEval_single, sqfreeQuadFourEval_add, sqfreeQuadFourEval_smul,
+          sqfreeQuadFourEval_single, hQhFirst, sqfreeQuadFourBilin_smul_left,
+          mul_zero, add_zero, zero_add] at hQeq
+      exact (mul_eq_zero.mp hQeq.symm).resolve_left hβZeroNz
+    have hBhSecond : Bsecond (Pi.single bIdx 1) hVec = 0 := by
+      have hQeq : Qsecond (Pi.single aIdx 1) =
+          Qsecond (β 0 • (Pi.single bIdx 1 : Fin 4 → F) + hVec) := congrArg Qsecond hDecomp
+      dsimp only [Qsecond, Bsecond] at hQeq hQhSecond ⊢
+      rw [sqfreeQuadFourEval_single, sqfreeQuadFourEval_add, sqfreeQuadFourEval_smul,
+          sqfreeQuadFourEval_single, hQhSecond, sqfreeQuadFourBilin_smul_left,
+          mul_zero, add_zero, zero_add] at hQeq
+      exact (mul_eq_zero.mp hQeq.symm).resolve_left hβZeroNz
     refine ⟨?_, ?_⟩
-    · dsimp only [Bfirst]
-      rw [sqfreeQuadFourBilin_sum_left]
-      apply Finset.sum_eq_zero; intro r _
-      rw [sqfreeQuadFourBilin_symm, sqfreeQuadFourBilin_sum_left]
-      have hs0 : (∑ s : Fin 4, β s * Bfirst (vt s) (vt r)) = 0 :=
-        Finset.sum_eq_zero fun s _ => by rw [(hB_vt_zero s r).1, mul_zero]
-      exact mul_eq_zero_of_right (α r) hs0
-    · dsimp only [Bsecond]
-      rw [sqfreeQuadFourBilin_sum_left]
-      apply Finset.sum_eq_zero; intro r _
-      rw [sqfreeQuadFourBilin_symm, sqfreeQuadFourBilin_sum_left]
-      have hs0 : (∑ s : Fin 4, β s * Bsecond (vt s) (vt r)) = 0 :=
-        Finset.sum_eq_zero fun s _ => by rw [(hB_vt_zero s r).2, mul_zero]
-      exact mul_eq_zero_of_right (α r) hs0
-  have hc4 : c 4 = 0 := by simpa [Bfirst, sqfreeQuadFourBilin] using (hBall ![1,0,0,0] ![0,1,0,0]).1
-  have hc5 : c 5 = 0 := by simpa [Bfirst, sqfreeQuadFourBilin] using (hBall ![1,0,0,0] ![0,0,1,0]).1
-  have hc6 : c 6 = 0 := by simpa [Bfirst, sqfreeQuadFourBilin] using (hBall ![1,0,0,0] ![0,0,0,1]).1
-  have hc7 : c 7 = 0 := by simpa [Bfirst, sqfreeQuadFourBilin] using (hBall ![0,1,0,0] ![0,0,1,0]).1
-  have hc8 : c 8 = 0 := by simpa [Bfirst, sqfreeQuadFourBilin] using (hBall ![0,1,0,0] ![0,0,0,1]).1
-  have hc9 : c 9 = 0 := by simpa [Bfirst, sqfreeQuadFourBilin] using (hBall ![0,0,1,0] ![0,0,0,1]).1
-  have hc10 : c 10 = 0 := by simpa [Bsecond, sqfreeQuadFourBilin] using (hBall ![1,0,0,0] ![0,1,0,0]).2
-  have hc11 : c 11 = 0 := by simpa [Bsecond, sqfreeQuadFourBilin] using (hBall ![1,0,0,0] ![0,0,1,0]).2
-  have hc12 : c 12 = 0 := by simpa [Bsecond, sqfreeQuadFourBilin] using (hBall ![1,0,0,0] ![0,0,0,1]).2
-  have hc13 : c 13 = 0 := by simpa [Bsecond, sqfreeQuadFourBilin] using (hBall ![0,1,0,0] ![0,0,1,0]).2
-  have hc14 : c 14 = 0 := by simpa [Bsecond, sqfreeQuadFourBilin] using (hBall ![0,1,0,0] ![0,0,0,1]).2
-  have hc15 : c 15 = 0 := by simpa [Bsecond, sqfreeQuadFourBilin] using (hBall ![0,0,1,0] ![0,0,0,1]).2
+    · dsimp only [Bfirst] at hBhFirst ⊢
+      rw [sqfreeQuadFourBilin_symm, hDecomp, sqfreeQuadFourBilin_add_left,
+          sqfreeQuadFourBilin_smul_left, sqfreeQuadFourBilin_single_diag,
+          sqfreeQuadFourBilin_symm _ _ _ _ _ _ hVec, hBhFirst, mul_zero, add_zero]
+    · dsimp only [Bsecond] at hBhSecond ⊢
+      rw [sqfreeQuadFourBilin_symm, hDecomp, sqfreeQuadFourBilin_add_left,
+          sqfreeQuadFourBilin_smul_left, sqfreeQuadFourBilin_single_diag,
+          sqfreeQuadFourBilin_symm _ _ _ _ _ _ hVec, hBhSecond, mul_zero, add_zero]
+  have hcFour : c 4 = 0 := by simpa [Bfirst, sqfreeQuadFourBilin] using (hBbasis 0 1 (by decide)).1
+  have hcFive : c 5 = 0 := by simpa [Bfirst, sqfreeQuadFourBilin] using (hBbasis 0 2 (by decide)).1
+  have hcSix : c 6 = 0 := by simpa [Bfirst, sqfreeQuadFourBilin] using (hBbasis 0 3 (by decide)).1
+  have hcSeven : c 7 = 0 := by simpa [Bfirst, sqfreeQuadFourBilin] using (hBbasis 1 2 (by decide)).1
+  have hcEight : c 8 = 0 := by simpa [Bfirst, sqfreeQuadFourBilin] using (hBbasis 1 3 (by decide)).1
+  have hcNine : c 9 = 0 := by simpa [Bfirst, sqfreeQuadFourBilin] using (hBbasis 2 3 (by decide)).1
+  have hcTen : c 10 = 0 := by simpa [Bsecond, sqfreeQuadFourBilin] using (hBbasis 0 1 (by decide)).2
+  have hcEleven : c 11 = 0 := by simpa [Bsecond, sqfreeQuadFourBilin] using (hBbasis 0 2 (by decide)).2
+  have hcTwelve : c 12 = 0 := by simpa [Bsecond, sqfreeQuadFourBilin] using (hBbasis 0 3 (by decide)).2
+  have hcThirteen : c 13 = 0 := by simpa [Bsecond, sqfreeQuadFourBilin] using (hBbasis 1 2 (by decide)).2
+  have hcFourteen : c 14 = 0 := by simpa [Bsecond, sqfreeQuadFourBilin] using (hBbasis 1 3 (by decide)).2
+  have hcFifteen : c 15 = 0 := by simpa [Bsecond, sqfreeQuadFourBilin] using (hBbasis 2 3 (by decide)).2
+  -- Step D: Evaluating pderiv 2..5 at w (tailThree 0) forces c 0..3 = 0
+  have hwZeroNz : w (tailThree 0) 0 ≠ 0 :=
+    hw.coord_ne_zero (tailThree 0) (by dsimp [tailThree]; omega) 0
+  have hwOneNz : w (tailThree 0) 1 ≠ 0 :=
+    hw.coord_ne_zero (tailThree 0) (by dsimp [tailThree]; omega) 1
+  have hjetZero := (P.2.2 (tailThree 0)).2
+  have hpTwoZero := hjetZero 2; have hpThreeZero := hjetZero 3
+  have hpFourZero := hjetZero 4; have hpFiveZero := hjetZero 5
+  rw [hPeq] at hpTwoZero hpThreeZero hpFourZero hpFiveZero
+  simp only [sixteenTermCubicSix, hcFour, hcFive, hcSix, hcSeven, hcEight, hcNine,
+             hcTen, hcEleven, hcTwelve, hcThirteen, hcFourteen, hcFifteen,
+             map_zero, zero_mul, mul_zero, add_zero,
+             map_add, map_mul, eval_C, eval_X,
+             Derivation.leibniz, smul_eq_mul, pderiv_C, pderiv_X] at hpTwoZero hpThreeZero hpFourZero hpFiveZero
+  norm_num at hpTwoZero hpThreeZero hpFourZero hpFiveZero
+  have hcZero : c 0 = 0 := (hpTwoZero.resolve_right hwOneNz).resolve_right hwZeroNz
+  have hcOne : c 1 = 0 := (hpThreeZero.resolve_right hwOneNz).resolve_right hwZeroNz
+  have hcTwo : c 2 = 0 := (hpFourZero.resolve_right hwOneNz).resolve_right hwZeroNz
+  have hcThree : c 3 = 0 := (hpFiveZero.resolve_right hwOneNz).resolve_right hwZeroNz
   apply Subtype.ext
-  rw [hP_eq]
-  simp [sixteenTermCubicSix, hc0, hc1, hc2, hc3, hc4, hc5, hc6, hc7, hc8, hc9,
-        hc10, hc11, hc12, hc13, hc14, hc15]
+  rw [hPeq]
+  simp [sixteenTermCubicSix, hcZero, hcOne, hcTwo, hcThree, hcFour, hcFive, hcSix, hcSeven,
+        hcEight, hcNine, hcTen, hcEleven, hcTwelve, hcThirteen, hcFourteen, hcFifteen]
 
-/-- Characteristic-free `PG(5, F)` Catalecticant cubic Hasse-jet-2 dimension cap (`finrank ≤ 4`):
-Over every field `F` (of any characteristic, including `2` and `3`), every projective `m`-arc
-(`10 ≤ m`) in `PG(5, F)` satisfies `Module.finrank F (CubicHasseJetNullspace v) ≤ 4`. -/
-theorem cubicHasseJet_fivefold_finrank_le_four {F : Type*} [Field F] {m : ℕ} (hm : 10 ≤ m)
-    {v : Fin m → Fin 6 → F} (hv : IsProjectiveArc v) :
+/-- Characteristic-free `PG(5, F)` Catalecticant cubic Hasse-jet-2 dimension cap for `9 ≤ m`
+(`finrank ≤ 4`): Over every field `F` (of any characteristic, including `2` and `3`), every
+projective `m`-arc (`9 ≤ m`) in `PG(5, F)` satisfies
+`Module.finrank F (CubicHasseJetNullspace v) ≤ 4`. -/
+theorem cubicHasseJet_fivefold_finrank_le_four_of_nine_le {F : Type*} [Field F] {m : ℕ}
+    (hm : 9 ≤ m) {v : Fin m → Fin 6 → F} (hv : IsProjectiveArc v) :
     Module.finrank F (CubicHasseJetNullspace v) ≤ 4 := by
   rcases exists_simplexFrameArc (by omega : 7 ≤ m) hv with ⟨g, sc, hw⟩
   rw [← cubicHasseJetNullspace_finrank_projTransform g sc v]
   have hle := LinearMap.finrank_le_finrank_of_injective (fivefoldTrailCoeffMap_injective hm hw)
   simpa [Module.finrank_fin_fun] using hle
 
-/-- Characteristic-free exact `PG(5, F)` Catalecticant cubic Hasse-jet-2 NRC nullity (`finrank = 4`):
-Over every field `F` (of any characteristic), every projective `m`-arc (`10 ≤ m`) lying on a normal
-rational curve in `PG(5, F)` has exact nullity `Module.finrank F (CubicHasseJetNullspace v) = 4`. -/
+/-- Characteristic-free `PG(5, F)` Catalecticant cubic Hasse-jet-2 dimension cap (`finrank ≤ 4`
+for `10 ≤ m`), retained as a corollary of `cubicHasseJet_fivefold_finrank_le_four_of_nine_le`. -/
+theorem cubicHasseJet_fivefold_finrank_le_four {F : Type*} [Field F] {m : ℕ} (hm : 10 ≤ m)
+    {v : Fin m → Fin 6 → F} (hv : IsProjectiveArc v) :
+    Module.finrank F (CubicHasseJetNullspace v) ≤ 4 :=
+  cubicHasseJet_fivefold_finrank_le_four_of_nine_le (by omega) hv
+
+/-- Characteristic-free exact `PG(5, F)` Catalecticant cubic Hasse-jet-2 NRC nullity for `9 ≤ m`
+(`finrank = 4`): Over every field `F` (of any characteristic), every projective `m`-arc (`9 ≤ m`)
+lying on a normal rational curve in `PG(5, F)` has exact nullity
+`Module.finrank F (CubicHasseJetNullspace v) = 4`. -/
+theorem cubicHasseJet_fivefold_nrc_finrank_eq_four_of_nine_le {F : Type*} [Field F] {m : ℕ}
+    (hm : 9 ≤ m) {v : Fin m → Fin 6 → F} (hv : IsProjectiveArc v) (hnrc : LiesOnProjectiveNRC v) :
+    Module.finrank F (CubicHasseJetNullspace v) = 4 :=
+  le_antisymm (cubicHasseJet_fivefold_finrank_le_four_of_nine_le hm hv)
+    (cubicHasseJet_fivefold_nrc_finrank_ge_four (by omega) hv hnrc)
+
+/-- Characteristic-free exact `PG(5, F)` Catalecticant cubic Hasse-jet-2 NRC nullity (`finrank = 4`
+for `10 ≤ m`), retained as a corollary of `cubicHasseJet_fivefold_nrc_finrank_eq_four_of_nine_le`. -/
 theorem cubicHasseJet_fivefold_nrc_finrank_eq_four {F : Type*} [Field F] {m : ℕ} (hm : 10 ≤ m)
     {v : Fin m → Fin 6 → F} (hv : IsProjectiveArc v) (hnrc : LiesOnProjectiveNRC v) :
     Module.finrank F (CubicHasseJetNullspace v) = 4 :=
-  le_antisymm (cubicHasseJet_fivefold_finrank_le_four hm hv)
-    (cubicHasseJet_fivefold_nrc_finrank_ge_four (by omega) hv hnrc)
+  cubicHasseJet_fivefold_nrc_finrank_eq_four_of_nine_le (by omega) hv hnrc
+
+/-- Certified exact nullity (`finrank = 4`, corresponding to rank `52` among the `54` first-order
+Hasse-jet equations on the `56` homogeneous cubic monomials) of the explicit non-NRC Veronese
+Cayley-Bacharach projective `9`-arc `veroneseBaseNineArc` in `PG(5, ZMod 19)`. -/
+theorem cubicHasseJet_veroneseBaseNineArc_finrank_eq_four :
+    Module.finrank (ZMod 19) (CubicHasseJetNullspace veroneseBaseNineArc) = 4 :=
+  le_antisymm
+    (cubicHasseJet_fivefold_finrank_le_four_of_nine_le (by decide : 9 ≤ 9)
+      isProjectiveArc_veroneseBaseNineArc)
+    veroneseBaseNineArc_finrank_ge_four
+
+/-- Endpoint `m = 9` counterexample to the NRC-rigidity converse (`finrank = 4 → LiesOnProjectiveNRC v`):
+There exists an explicit projective `9`-arc in `PG(5, ZMod 19)` (`veroneseBaseNineArc`) with exact
+cubic Hasse-jet-2 nullity `Module.finrank (ZMod 19) (CubicHasseJetNullspace v) = 4` that does not
+lie on any projective normal rational curve.
+
+Because this `9`-arc satisfies `finrank ≤ 4`, it does not witness sharpness of a `10`-point
+threshold for the upper bound `finrank ≤ 4` (which holds for all `9 ≤ m`, with sharpness at
+`6 ≤ m ≤ 8` certified below by `cubicHasseJet_fivefold_eight_arc_finrank_ge_six`), nor does it
+refute the still-open `10`-point converse `FivefoldTenArcCubicJetRigidityConverse` (at `m = 9`,
+generic double-point cubic nullity in `PG(5)` is `56 - 54 = 2`, whereas at `m ≥ 10` generic
+nullity drops to `0` by Alexander-Hirschowitz / Brambilla-Ottaviani). -/
+theorem exists_fivefold_nine_arc_finrank_eq_four_not_nrc :
+    ∃ v : Fin 9 → Fin 6 → ZMod 19,
+      IsProjectiveArc v ∧
+      Module.finrank (ZMod 19) (CubicHasseJetNullspace v) = 4 ∧
+      ¬ LiesOnProjectiveNRC v :=
+  ⟨veroneseBaseNineArc, isProjectiveArc_veroneseBaseNineArc,
+    cubicHasseJet_veroneseBaseNineArc_finrank_eq_four, veroneseBaseNineArc_not_liesOnProjectiveNRC⟩
+
+private lemma fivefoldSquarefreeTriple_distinct :
+    ∀ t : Fin 20,
+      let (a, b, q) := fivefoldSquarefreeTriple t
+      a ≠ b ∧ a ≠ q ∧ b ≠ q := by
+  decide
+
+private lemma pi_single_one_mul_eq_zero {F : Type*} [CommRing F] (j u w : Fin 6) (huw : u ≠ w) :
+    (Pi.single j (1 : F) : Fin 6 → F) u * (Pi.single j (1 : F) : Fin 6 → F) w = 0 := by
+  by_cases hju : j = u
+  · subst hju; rw [pi_single_one_ne huw.symm, mul_zero]
+  · rw [pi_single_one_ne (Ne.symm hju), zero_mul]
+
+private lemma twentyTermCubicSix_isHomogeneous {F : Type*} [CommRing F] (c : Fin 20 → F) :
+    (twentyTermCubicSix c).IsHomogeneous 3 := by
+  rw [← mem_homogeneousSubmodule]
+  unfold twentyTermCubicSix
+  refine Submodule.sum_mem _ fun t _ => ?_
+  rw [mem_homogeneousSubmodule]
+  have hC : (C (c t) : MvPolynomial (Fin 6) F).IsHomogeneous 0 := isHomogeneous_C _ _
+  have hXa : (X (fivefoldSquarefreeTriple t).1 : MvPolynomial (Fin 6) F).IsHomogeneous 1 :=
+    isHomogeneous_X _ _
+  have hXb : (X (fivefoldSquarefreeTriple t).2.1 : MvPolynomial (Fin 6) F).IsHomogeneous 1 :=
+    isHomogeneous_X _ _
+  have hXq : (X (fivefoldSquarefreeTriple t).2.2 : MvPolynomial (Fin 6) F).IsHomogeneous 1 :=
+    isHomogeneous_X _ _
+  simpa using ((hC.mul hXa).mul hXb).mul hXq
+
+private lemma twentyTermCubicSix_coeff_triple {F : Type*} [CommRing F]
+    (c : Fin 20 → F) (t : Fin 20) :
+    (twentyTermCubicSix c).coeff (fivefoldTripleFinsupp t) = c t := by
+  unfold twentyTermCubicSix
+  rw [MvPolynomial.coeff_sum]
+  rw [Finset.sum_eq_single t]
+  · have hc := coeff_C_mul_tripleVar (c t) (fivefoldSquarefreeTriple t).1
+      (fivefoldSquarefreeTriple t).2.1 (fivefoldSquarefreeTriple t).2.2 (fivefoldTripleFinsupp t)
+    change (C (c t) * X (fivefoldSquarefreeTriple t).1 *
+      X (fivefoldSquarefreeTriple t).2.1 * X (fivefoldSquarefreeTriple t).2.2).coeff
+      (fivefoldTripleFinsupp t) = c t
+    rw [hc]
+    change (if fivefoldTripleFinsupp t = fivefoldTripleFinsupp t then c t else 0) = c t
+    simp only [↓reduceIte]
+  · intro s _ hsNe
+    have hc := coeff_C_mul_tripleVar (c s) (fivefoldSquarefreeTriple s).1
+      (fivefoldSquarefreeTriple s).2.1 (fivefoldSquarefreeTriple s).2.2 (fivefoldTripleFinsupp t)
+    have hne : fivefoldTripleFinsupp s ≠ fivefoldTripleFinsupp t :=
+      fun h => hsNe (fivefoldTripleFinsupp_injective h)
+    change (C (c s) * X (fivefoldSquarefreeTriple s).1 *
+      X (fivefoldSquarefreeTriple s).2.1 * X (fivefoldSquarefreeTriple s).2.2).coeff
+      (fivefoldTripleFinsupp t) = 0
+    rw [hc]
+    change (if fivefoldTripleFinsupp s = fivefoldTripleFinsupp t then c s else 0) = 0
+    simp [hne]
+  · intro hmem; exact absurd (Finset.mem_univ t) hmem
+
+private lemma twentyTermCubicSix_jet_at_single {F : Type*} [CommRing F]
+    (c : Fin 20 → F) (j : Fin 6) :
+    eval (Pi.single j 1) (twentyTermCubicSix c) = 0 ∧
+    ∀ k : Fin 6, eval (Pi.single j 1) (pderiv k (twentyTermCubicSix c)) = 0 := by
+  unfold twentyTermCubicSix
+  refine ⟨?_, fun k => ?_⟩
+  · rw [map_sum]
+    refine Finset.sum_eq_zero fun t _ => ?_
+    rcases fivefoldSquarefreeTriple_distinct t with ⟨hab, _, _⟩
+    simp only [map_mul, eval_C, eval_X]
+    have hprod := pi_single_one_mul_eq_zero (F := F) j
+      (fivefoldSquarefreeTriple t).1 (fivefoldSquarefreeTriple t).2.1 hab
+    linear_combination c t * (Pi.single j (1 : F) : Fin 6 → F) (fivefoldSquarefreeTriple t).2.2 * hprod
+  · rw [map_sum, map_sum]
+    refine Finset.sum_eq_zero fun t _ => ?_
+    rcases fivefoldSquarefreeTriple_distinct t with ⟨hab, haq, hbq⟩
+    set a := (fivefoldSquarefreeTriple t).1
+    set b := (fivefoldSquarefreeTriple t).2.1
+    set q := (fivefoldSquarefreeTriple t).2.2
+    change eval (Pi.single j 1) (pderiv k (C (c t) * X a * X b * X q)) = 0
+    simp only [Derivation.leibniz, pderiv_C, smul_eq_mul, map_add, map_mul,
+               eval_C, eval_X, mul_zero, add_zero]
+    have hAB := pi_single_one_mul_eq_zero (F := F) j a b hab
+    have hAQ := pi_single_one_mul_eq_zero (F := F) j a q haq
+    have hBQ := pi_single_one_mul_eq_zero (F := F) j b q hbq
+    linear_combination
+      c t * (eval (Pi.single j 1) ((pderiv k) (X q))) * hAB +
+      c t * (eval (Pi.single j 1) ((pderiv k) (X b))) * hAQ +
+      c t * (eval (Pi.single j 1) ((pderiv k) (X a))) * hBQ
+
+private lemma twentyTermCubicSix_add {F : Type*} [CommRing F] (cFirst cSecond : Fin 20 → F) :
+    twentyTermCubicSix (cFirst + cSecond) =
+    twentyTermCubicSix cFirst + twentyTermCubicSix cSecond := by
+  unfold twentyTermCubicSix
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun t _ => ?_
+  simp only [Pi.add_apply, map_add]
+  ring
+
+private lemma twentyTermCubicSix_smul {F : Type*} [CommRing F] (r : F) (c : Fin 20 → F) :
+    twentyTermCubicSix (r • c) = r • twentyTermCubicSix c := by
+  unfold twentyTermCubicSix
+  rw [Finset.smul_sum]
+  refine Finset.sum_congr rfl fun t _ => ?_
+  simp only [Pi.smul_apply, smul_eq_mul, smul_eq_C_mul, map_mul]
+  ring
+
+/-- Sharpness of the `9 ≤ m` threshold for the characteristic-free `PG(5, F)` dimension cap
+`finrank ≤ 4`: Over every field `F` (of any characteristic), every projective `m`-arc in
+`PG(5, F)` with `6 ≤ m` and `m ≤ 8` satisfies
+`6 ≤ Module.finrank F (CubicHasseJetNullspace v)` (so `finrank ≤ 4` never holds for `6 ≤ m ≤ 8`). -/
+theorem cubicHasseJet_fivefold_eight_arc_finrank_ge_six {F : Type*} [Field F] {m : ℕ}
+    (hmLow : 6 ≤ m) (hmHigh : m ≤ 8) {v : Fin m → Fin 6 → F} (hv : IsProjectiveArc v) :
+    6 ≤ Module.finrank F (CubicHasseJetNullspace v) := by
+  let embSix : Fin 6 ↪ Fin m :=
+    ⟨fun r => ⟨r.1, by omega⟩, fun a b h => Fin.ext (by simpa using congrArg Fin.val h)⟩
+  let MInit : Matrix (Fin 6) (Fin 6) F := fun r s => v (embSix r) s
+  have hMInitT : IsUnit (MInitᵀ).det := by simpa [Matrix.det_transpose] using hv embSix
+  let gInit : Matrix.GeneralLinearGroup (Fin 6) F :=
+    ((Matrix.isUnit_iff_isUnit_det MInitᵀ).mpr hMInitT).unit
+  have hgInitCoe : gInit.1 = MInitᵀ := rfl
+  let u := projTransform gInit⁻¹ (fun _ => 1) v
+  have huBasis : ∀ j : Fin 6, u ⟨j.1, by omega⟩ = Pi.single j 1 := by
+    intro j
+    change (1 : F) • Matrix.mulVec (gInit⁻¹).1 (v (embSix j)) = Pi.single j 1
+    rw [one_smul]
+    have hvj : v (embSix j) = Matrix.mulVec gInit.1 (Pi.single j 1) := by
+      funext s; rw [hgInitCoe]
+      change v (embSix j) s = ∑ x : Fin 6, MInit x s * (Pi.single j (1 : F) : Fin 6 → F) x
+      rw [Finset.sum_eq_single j]
+      · simp [MInit]
+      · intro x _ hxj; rw [pi_single_one_ne hxj, mul_zero]
+      · intro hj; exact absurd (Finset.mem_univ j) hj
+    rw [hvj, Matrix.mulVec_mulVec]
+    have hinv : (gInit⁻¹).1 * gInit.1 = 1 := by simp
+    rw [hinv, Matrix.one_mulVec]
+  have hfinU : Module.Finite F (CubicHasseJetNullspace u) :=
+    Module.Finite.of_injective (fivefoldSquarefreeCoeffMap u)
+      (fivefoldSquarefreeCoeffMap_injective hmLow huBasis)
+  rw [← cubicHasseJetNullspace_finrank_projTransform gInit⁻¹ (fun _ => 1) v]
+  let idxFirst : Fin m := if h : 6 < m then ⟨6, h⟩ else ⟨0, by omega⟩
+  let idxSecond : Fin m := if h : 7 < m then ⟨7, h⟩ else ⟨0, by omega⟩
+  let ptOf : Fin 2 → Fin 6 → F := fun s => if s.1 = 0 then u idxFirst else u idxSecond
+  let tailJetMap : (Fin 20 → F) →ₗ[F] (Fin 2 × Fin 7 → F) :=
+    { toFun := fun c p =>
+        if hq : p.2.1 < 6 then
+          eval (ptOf p.1) (pderiv ⟨p.2.1, hq⟩ (twentyTermCubicSix c))
+        else
+          eval (ptOf p.1) (twentyTermCubicSix c)
+      map_add' := fun cFirst cSecond => by
+        funext p
+        dsimp only [Pi.add_apply]
+        split_ifs with hq
+        · rw [twentyTermCubicSix_add, map_add, map_add]
+        · rw [twentyTermCubicSix_add, map_add]
+      map_smul' := fun r c => by
+        funext p
+        dsimp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
+        split_ifs with hq
+        · rw [twentyTermCubicSix_smul, Derivation.map_smul, smul_eq_C_mul, map_mul, eval_C]
+        · rw [twentyTermCubicSix_smul, smul_eq_C_mul, map_mul, eval_C] }
+  have hrk := LinearMap.finrank_range_add_finrank_ker tailJetMap
+  have hleRange : Module.finrank F (LinearMap.range tailJetMap) ≤
+      Module.finrank F (Fin 2 × Fin 7 → F) := Submodule.finrank_le _
+  have hcardDom : Module.finrank F (Fin 20 → F) = 20 := by simp
+  have hcardCod : Module.finrank F (Fin 2 × Fin 7 → F) = 14 := by
+    rw [Module.finrank_pi_fintype]
+    simp [Finset.sum_const]
+  have hkerGe : 6 ≤ Module.finrank F (LinearMap.ker tailJetMap) := by omega
+  have hmemOfKer : ∀ c ∈ LinearMap.ker tailJetMap,
+      twentyTermCubicSix c ∈ CubicHasseJetNullspace u := by
+    intro c hcKer
+    have hcZero : tailJetMap c = 0 := LinearMap.mem_ker.mp hcKer
+    refine ⟨(mem_homogeneousSubmodule 3 _).mpr (twentyTermCubicSix_isHomogeneous c),
+      fun i => ?_⟩
+    by_cases hiLt : i.1 < 6
+    · have hiEq : i = ⟨(⟨i.1, hiLt⟩ : Fin 6).1, by omega⟩ := Fin.ext rfl
+      rw [hiEq, huBasis ⟨i.1, hiLt⟩]
+      exact twentyTermCubicSix_jet_at_single c ⟨i.1, hiLt⟩
+    · by_cases hiSix : i.1 = 6
+      · have hSixLt : 6 < m := by omega
+        have hiFirst : i = idxFirst := by
+          apply Fin.ext; dsimp [idxFirst]; simp [hSixLt, hiSix]
+        rw [hiFirst]
+        refine ⟨?_, fun k => ?_⟩
+        · have hev := congrFun hcZero ((0 : Fin 2), (⟨6, by decide⟩ : Fin 7))
+          simpa [tailJetMap, ptOf] using hev
+        · have hpd := congrFun hcZero ((0 : Fin 2), (⟨k.1, by omega⟩ : Fin 7))
+          simpa [tailJetMap, ptOf, k.isLt] using hpd
+      · have hiSeven : i.1 = 7 := by omega
+        have hSevenLt : 7 < m := by omega
+        have hiSecond : i = idxSecond := by
+          apply Fin.ext; dsimp [idxSecond]; simp [hSevenLt, hiSeven]
+        rw [hiSecond]
+        refine ⟨?_, fun k => ?_⟩
+        · have hev := congrFun hcZero ((1 : Fin 2), (⟨6, by decide⟩ : Fin 7))
+          simpa [tailJetMap, ptOf] using hev
+        · have hpd := congrFun hcZero ((1 : Fin 2), (⟨k.1, by omega⟩ : Fin 7))
+          simpa [tailJetMap, ptOf, k.isLt] using hpd
+  let embedKer : LinearMap.ker tailJetMap →ₗ[F] CubicHasseJetNullspace u :=
+    { toFun := fun c => ⟨twentyTermCubicSix c.1, hmemOfKer c.1 c.2⟩
+      map_add' := fun cFirst cSecond => by
+        apply Subtype.ext
+        exact twentyTermCubicSix_add cFirst.1 cSecond.1
+      map_smul' := fun r c => by
+        apply Subtype.ext
+        exact twentyTermCubicSix_smul r c.1 }
+  have hembedInj : Function.Injective embedKer := by
+    intro cFirst cSecond hEq
+    apply Subtype.ext
+    funext t
+    have hPolyEq : twentyTermCubicSix cFirst.1 = twentyTermCubicSix cSecond.1 :=
+      congrArg Subtype.val hEq
+    have hCoeffEq := congrArg (fun P => P.coeff (fivefoldTripleFinsupp t)) hPolyEq
+    simpa only [twentyTermCubicSix_coeff_triple] using hCoeffEq
+  have hleKer := @finrank_le_of_injective_finite F (LinearMap.ker tailJetMap)
+    (CubicHasseJetNullspace u) _ _ _ _ _ hfinU embedKer hembedInj
+  exact le_trans hkerGe hleKer
 
 end TruthMines.CatalecticantCubicArcRigidity

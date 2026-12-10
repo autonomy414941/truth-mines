@@ -36,18 +36,29 @@ by the odd-prime-power MDS conjecture program.
     and **three points below** Castelnuovo's classical $2r + 3 = 11$ quadric-intersection threshold
     — $\dim_F \mathrm{CubicHasseJetNullspace}(v) = 1 \iff \mathrm{LiesOnProjectiveNRC}(v)$
     (`cubicHasseJet_fourfold_finrank_eq_one_iff`, `cubicHasseJet_fourfold_nrc_rigidity_iff`).
-- **Fivefold exact dimension cap, sharp nine-arc counterexample, and projection descent ([FivefoldBoundsAndSharpness.lean](FivefoldBoundsAndSharpness.lean)):**
+- **Fivefold sharp nine-arc dimension cap, exact-nullity Veronese `m = 9` endpoint counterexample, and projection descent ([FivefoldBoundsAndSharpness.lean](FivefoldBoundsAndSharpness.lean)):**
   - Over every field $F$ (characteristic-free, including characteristics $2$ and $3$), every
-    projective $m$-arc ($m \ge 10 = 2r$, three points below Castelnuovo's $2r + 3 = 13$
-    quadric-intersection threshold) in $\mathrm{PG}(5, F)$ satisfies
-    $\dim_F \mathrm{CubicHasseJetNullspace}(v) \le 4$ (`cubicHasseJet_fivefold_finrank_le_four`),
-    with exact equality $\dim_F \mathrm{CubicHasseJetNullspace}(v) = 4$ whenever
-    `LiesOnProjectiveNRC v` (`cubicHasseJet_fivefold_nrc_finrank_eq_four`).
-  - At $m = 9 = r + 4$ over $\mathrm{ZMod}\; 19$, an explicit Veronese Cayley–Bacharach $9$-arc
-    attains the full normal rational curve nullity ($4 \le \dim_F$) while violating the reciprocal
-    $3 \times 3$ determinant condition `simplexFrame_fivefold_nrc_reciprocal_det_eq_zero`
-    (`exists_fivefold_nine_arc_finrank_ge_four_not_nrc`), proving that $m \ge 10 = 2r$ is sharp in
-    $\mathrm{PG}(5, F)$.
+    projective $m$-arc with **$m \ge 9$** in $\mathrm{PG}(5, F)$ satisfies
+    $\dim_F \mathrm{CubicHasseJetNullspace}(v) \le 4$ (`cubicHasseJet_fivefold_finrank_le_four_of_nine_le`,
+    with `cubicHasseJet_fivefold_finrank_le_four` retained for $m \ge 10$), and satisfies exact
+    equality $\dim_F \mathrm{CubicHasseJetNullspace}(v) = 4$ whenever `LiesOnProjectiveNRC v`
+    (`cubicHasseJet_fivefold_nrc_finrank_eq_four_of_nine_le`).
+  - Conversely, every projective $m$-arc in $\mathrm{PG}(5, F)$ with $6 \le m \le 8$ satisfies
+    $6 \le \dim_F \mathrm{CubicHasseJetNullspace}(v)$ (`cubicHasseJet_fivefold_eight_arc_finrank_ge_six`),
+    certifying that **$m \ge 9$** (not $m \ge 10$) is the sharp threshold for the upper bound
+    $\dim_F \mathrm{CubicHasseJetNullspace}(v) \le 4$.
+  - At the $m = 9 = r + 4$ endpoint over $\mathrm{ZMod}\; 19$, the explicit Veronese
+    Cayley–Bacharach $9$-arc `veroneseBaseNineArc` (with all $84$ six-point determinants nonzero)
+    imposes rank $52$ among the $54$ first-order Hasse-jet equations on the $56$ cubic monomials,
+    certifying **exact** nullity $\dim_{\mathbb{F}_{19}} \mathrm{CubicHasseJetNullspace}(v) = 4$
+    (`cubicHasseJet_veroneseBaseNineArc_finrank_eq_four`,
+    `exists_fivefold_nine_arc_finrank_eq_four_not_nrc`) while violating the reciprocal $3 \times 3$
+    determinant condition `simplexFrame_fivefold_nrc_reciprocal_det_eq_zero`. Because this $9$-arc
+    still satisfies $\dim \le 4$, it does **not** show sharpness of a $10$-point threshold for the
+    upper bound $\dim \le 4$, nor does it refute the still-open $m \ge 10$ converse
+    `FivefoldTenArcCubicJetRigidityConverse`; rather, it refutes the **$m = 9$ analogue** of the
+    NRC-rigidity converse $\dim = 4 \implies \mathrm{LiesOnProjectiveNRC}(v)$ (explaining why any
+    NRC-characterization converse in $\mathrm{PG}(5, F)$ requires at least $m \ge 10$).
   - Over every field $F$ with $(2 : F) \ne 0$ and $m \ge 8$, any nonzero cubic in
     $\ker(\partial_5) \cap \mathrm{CubicHasseJetNullspace}(v)$ on an $(m + 1)$-arc normalized at
     $v_5 = e_5$ forces the projected $m$-arc in $\mathrm{PG}(4, F)$ to lie on a normal rational
@@ -65,18 +76,21 @@ by the odd-prime-power MDS conjecture program.
 ## Relation to Classical Algebraic Geometry and MDS Prior Work
 
 - **Alexander–Hirschowitz double-point interpolation vs. all-arc (`IsArc`) rigidity:**
-  The Alexander–Hirschowitz theorem (Alexander–Hirschowitz 1995; Brambilla–Ottaviani 2008)
+  The Alexander–Hirschowitz theorem (Alexander–Hirschowitz 1995; Brambilla–Ottaviani 2008, Theorem 5.1)
   determines the Hilbert function of *Zariski-general* double points in $\mathbb{P}^r$ over
   fields of characteristic $0$. For cubics ($d = 3$), its unique defective case is
   $(r = 4, d = 3, m = 7)$ (where $7$ general points lie on a unique rational normal quartic $C_4$,
-  whose secant variety $\sigma_2(C_4)$ is a cubic hypersurface singular along $C_4$), and generic
-  double-point cubic spaces vanish for $m \ge 8$ in $\mathbb{P}^4$ and $m \ge 10$ in $\mathbb{P}^5$.
-  Zariski-general vanishing does not, however, classify *arbitrary* configurations in general linear
-  position (`IsArc`) or positive characteristic: our theorems classify *every* projective $m$-arc
-  over arbitrary fields, showing that in $\mathrm{PG}(4, F)$ ($\mathrm{char}(F) \ne 2$, $m \ge 8$)
-  the normal rational curve arcs form the exact locus where $\dim_F = 1$ rather than $0$, and that
-  in $\mathrm{PG}(5, F)$ (characteristic-free, $m \ge 10$) no projective $m$-arc can ever exceed
-  the NRC dimension $\dim_F = 4$.
+  whose secant variety $\sigma_2(C_4)$ is a cubic hypersurface singular along $C_4$); in $\mathbb{P}^5$,
+  $m = 9$ general double points impose $54$ independent conditions on $56$ cubic monomials (leaving
+  generic residual dimension $\delta_5 = 56 - 54 = 2$), while generic double-point cubic spaces
+  vanish for $m \ge 8$ in $\mathbb{P}^4$ and $m \ge 10$ in $\mathbb{P}^5$. Zariski-general vanishing
+  does not, however, bound *arbitrary* configurations in general linear position (`IsArc`) or
+  positive characteristic: our theorems cover *every* projective $m$-arc over arbitrary fields,
+  showing that in $\mathrm{PG}(4, F)$ ($\mathrm{char}(F) \ne 2$, $m \ge 8$) the normal rational
+  curve arcs form the exact locus where $\dim_F = 1$ rather than $0$, and that in $\mathrm{PG}(5, F)$
+  (characteristic-free) the uniform dimension cap $\dim_F \le 4$ holds at the sharp threshold
+  **$m \ge 9$** (attained with $\dim_F = 4$ on every NRC arc, while $6 \le \dim_F$ on every $m$-arc
+  with $6 \le m \le 8$).
 - **Castelnuovo's rational normal curve thresholds and Veronese / Cayley–Bacharach geometry:**
   In $\mathrm{PG}(r, F)$, every $(r + 3)$-arc lies on a unique normal rational curve $C_r$, so
   $m = r + 4$ ($8$ in $\mathrm{PG}(4, F)$, $9$ in $\mathrm{PG}(5, F)$) is the minimum non-trivial
@@ -92,8 +106,11 @@ by the odd-prime-power MDS conjecture program.
   Veronese embedding $\nu_2(\mathbb{P}^2) \subset \mathbb{P}^5$ (Harris 1992, Lecture 9) carry
   $3 + 1 = 4$ independent cubics singular along the $9$ points ($\mathrm{Sym}^2$ of the two-dimensional
   plane cubic pencil plus the $3 \times 3$ symmetric secant determinant cutting out
-  $\sigma_2(\nu_2(\mathbb{P}^2))$), explaining the sharp $\mathrm{ZMod}\; 19$ counterexample at
-  $m = 9$ and the $m \ge 10 = 2r$ threshold.
+  $\sigma_2(\nu_2(\mathbb{P}^2))$). Combined with our $m \ge 9$ upper bound $\dim \le 4$, this
+  certifies exact nullity $\dim = 4$ on the explicit non-NRC $\mathrm{ZMod}\; 19$ nine-arc
+  `veroneseBaseNineArc`, refuting the $m = 9$ analogue of $\dim = 4 \implies \mathrm{LiesOnProjectiveNRC}(v)$
+  while leaving open the $m \ge 10 = 2r$ converse `FivefoldTenArcCubicJetRigidityConverse` (where
+  generic double-point cubic nullity drops from $2$ to $0$).
 - **MDS conjecture and Chowdhury–Fan arc matrices:**
   In the arc-matrix approach to the MDS conjecture (Ball 2012; Chowdhury 2016; Fan 2026),
   Chowdhury's degree-$1$ matrix $M_v^{\uparrow 1}$ at $(b, e, m) = (4, 1, 8)$ lies outside Fan's
@@ -124,7 +141,7 @@ by the odd-prime-power MDS conjecture program.
 - S.-S. Chern and P. Griffiths (1978), *Abel's theorem and webs*, Jahresber. Deutsch. Math.-Verein.
   80, 13–110 (Lemma 1.4).
 - A. Chowdhury (2016), *Inclusion matrices and the MDS conjecture*, Electron. J. Combin. 23(4),
-  #P4.22 (`arXiv:1511.03623`).
+  #P4.29 (`arXiv:1511.03623`).
 - X. Fan (2026), *Arc matrices and the MDS conjecture*, `arXiv:2610.03740`.
 - P. Griffiths and J. Harris (1978), *Principles of Algebraic Geometry*, Wiley, p. 531.
 - J. Harris (1992), *Algebraic Geometry: A First Course*, Graduate Texts in Mathematics 133,
