@@ -909,17 +909,20 @@ def _write_valid_unified_bundle(directory: Path, atlas_path: Path, problem_id: s
 
 class RefreshScriptTests(unittest.TestCase):
     def test_build_command_modes(self):
-        full_cmd = build_command("full", Path("/tmp/out"))
+        full_cmd = build_command("full", Path("/tmp/out"), drift_limit=120)
+        self.assertIn("-u", full_cmd)
         self.assertIn("--targets", full_cmd)
         self.assertIn("--external-targets", full_cmd)
         self.assertIn("--mentions", full_cmd)
         self.assertIn("--drift", full_cmd)
         self.assertIn("--sources", full_cmd)
+        self.assertEqual(full_cmd[full_cmd.index("--drift-limit") + 1], "120")
 
-        fast_cmd = build_command("fast", Path("/tmp/out"))
+        fast_cmd = build_command("fast", Path("/tmp/out"), drift_limit=50)
         self.assertIn("--external-targets", fast_cmd)
         self.assertNotIn("--mentions", fast_cmd)
         self.assertNotIn("--drift", fast_cmd)
+        self.assertNotIn("--drift-limit", fast_cmd)
 
         mentions_cmd = build_command("mentions-only", Path("/tmp/out"))
         self.assertIn("--mentions-only", mentions_cmd)
@@ -930,10 +933,11 @@ class RefreshScriptTests(unittest.TestCase):
         self.assertNotIn("--drift", ours_cmd)
         self.assertNotIn("--targets", ours_cmd)
 
-        drift_cmd = build_command("drift-only", Path("/tmp/out"))
+        drift_cmd = build_command("drift-only", Path("/tmp/out"), drift_limit=50)
         self.assertIn("--ours-only", drift_cmd)
         self.assertIn("--drift", drift_cmd)
         self.assertNotIn("--targets", drift_cmd)
+        self.assertEqual(drift_cmd[drift_cmd.index("--drift-limit") + 1], "50")
 
         atlas_cmd = build_command("atlas-only", Path("/tmp/out"))
         self.assertIn("--atlas-only", atlas_cmd)

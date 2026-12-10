@@ -21,6 +21,7 @@ prove a result is new.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import dataclasses
 import datetime as dt
 import hashlib
@@ -32,6 +33,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unicodedata
 import xml.etree.ElementTree as ET
@@ -612,11 +614,34 @@ def _cache_write(cache_dir: Path | None, bucket: str, key: str, body: str) -> No
     path = _cache_path(cache_dir, bucket, key)
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(f".{os.getpid()}.tmp")
+        tmp = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
         tmp.write_text(body, encoding="utf-8")
         os.replace(tmp, path)
     except OSError:
         pass
+
+
+_PROCESS_BACKOFF_SECONDS = 300.0
+_BACKOFF_LOCK = threading.Lock()
+_PROCESS_BACKOFF_UNTIL: dict[str, float] = {}
+
+
+def _is_process_backed_off(key: str) -> bool:
+    now = time.monotonic()
+    with _BACKOFF_LOCK:
+        return now < _PROCESS_BACKOFF_UNTIL.get(key, 0.0)
+
+
+def _set_process_backoff(key: str, seconds: float = _PROCESS_BACKOFF_SECONDS) -> None:
+    until = time.monotonic() + max(0.0, seconds)
+    with _BACKOFF_LOCK:
+        if until > _PROCESS_BACKOFF_UNTIL.get(key, 0.0):
+            _PROCESS_BACKOFF_UNTIL[key] = until
+
+
+def _reset_process_backoffs() -> None:
+    with _BACKOFF_LOCK:
+        _PROCESS_BACKOFF_UNTIL.clear()
 
 
 def _resolve_openalex_api_key(explicit_key: str | None) -> str | None:
@@ -1025,7 +1050,8 @@ def _check_arxiv(
     hits_by_url: dict[str, PriorArtHit] = {}
     errors: list[str] = []
     made_arxiv_request = False
-    arxiv_blocked = False
+    use_process_backoff = transport is default_transport
+    arxiv_blocked = use_process_backoff and _is_process_backed_off("arxiv")
 
     for term in terms:
         search_q = f'all:"{term}"'
@@ -1037,6 +1063,8 @@ def _check_arxiv(
         )
         if term_hits is None:
             arxiv_block_status: int | None = None
+            if not arxiv_blocked and use_process_backoff and _is_process_backed_off("arxiv"):
+                arxiv_blocked = True
             if not arxiv_blocked:
                 if made_arxiv_request and delay_seconds > 0:
                     sleep(delay_seconds)
@@ -1060,6 +1088,8 @@ def _check_arxiv(
                 elif resp.status in (403, 429):
                     arxiv_blocked = True
                     arxiv_block_status = resp.status
+                    if use_process_backoff:
+                        _set_process_backoff("arxiv")
                 else:
                     errors.append(_format_http_error(resp.status, search_q))
                     continue
@@ -1123,6 +1153,8 @@ def _check_openalex(
     queries_run: list[str] = []
     hits_by_url: dict[str, PriorArtHit] = {}
     errors: list[str] = []
+    use_process_backoff = transport is default_transport
+    backoff_key = "openalex:keyed" if api_key else "openalex:anon"
 
     for term in terms:
         search_q = f'"{term}"' if " " in term else term
@@ -1130,6 +1162,9 @@ def _check_openalex(
         cache_key = f"{limit}:{search_q}"
         body = _cache_read(cache_dir, "openalex", cache_key, OPENALEX_CACHE_TTL_SECONDS)
         if body is None:
+            if use_process_backoff and _is_process_backed_off(backoff_key):
+                errors.append(f"HTTP 429 for {search_q} (backoff)")
+                continue
             url = (
                 f"{OPENALEX_API_URL}?search={quote_plus(search_q)}&per-page={limit}"
                 "&select=id,doi,display_name,publication_date,authorships,primary_location"
@@ -1142,6 +1177,8 @@ def _check_openalex(
                 errors.append(str(exc))
                 continue
             if resp.status != 200:
+                if resp.status == 429 and use_process_backoff:
+                    _set_process_backoff(backoff_key)
                 errors.append(_format_http_error(resp.status, search_q))
                 continue
             body = resp.body
@@ -1451,7 +1488,10 @@ def _check_zenodo(
     hits_by_url: dict[str, PriorArtHit] = {}
     errors: list[str] = []
     made_zenodo_request = False
-    block_reason: str | None = None
+    use_process_backoff = transport is default_transport
+    block_reason: str | None = (
+        "Zenodo backoff" if (use_process_backoff and _is_process_backed_off("zenodo")) else None
+    )
 
     def request_index(url: str) -> HttpResponse | None:
         nonlocal block_reason
@@ -1462,6 +1502,8 @@ def _check_zenodo(
             return None
         if response.status in (403, 429, 502, 503, 504):
             block_reason = f"Zenodo HTTP {response.status}"
+            if use_process_backoff:
+                _set_process_backoff("zenodo")
             return None
         return response
 
@@ -2097,51 +2139,55 @@ def run_prior_art_check(
     palomar_terms = _dedupe_preserve(norm_decls + norm_queries + norm_consts)
     arxiv_terms = _dedupe_preserve(norm_queries + norm_consts)
 
-    venues: list[VenueResult] = [
-        _check_github_issues_venue(
-            "upstream_prs_issues",
-            all_terms,
-            repo_scope=upstream_repo,
-            excluded_repos=set(),
-            token=resolved_token,
-            limit=limit,
-            timeout=timeout,
-            transport=transport,
-            inspect_comments=True,
-        ),
-        _check_github_issues_venue(
-            "github_issues",
-            all_terms,
-            repo_scope=None,
-            excluded_repos=excluded_set | {upstream_repo.lower()},
-            token=resolved_token,
-            limit=limit,
-            timeout=timeout,
-            transport=transport,
-        ),
-        _check_github_repositories(
-            all_terms,
-            excluded_repos=excluded_set,
-            token=resolved_token,
-            limit=limit,
-            timeout=timeout,
-            transport=transport,
-        ),
-        _check_github_code(
-            code_terms,
-            excluded_repos=excluded_set,
-            token=resolved_token,
-            limit=limit,
-            timeout=timeout,
-            transport=transport,
-        ),
-        _check_palomar(
+    def _run_github_venues() -> list[VenueResult]:
+        return [
+            _check_github_issues_venue(
+                "upstream_prs_issues",
+                all_terms,
+                repo_scope=upstream_repo,
+                excluded_repos=set(),
+                token=resolved_token,
+                limit=limit,
+                timeout=timeout,
+                transport=transport,
+                inspect_comments=True,
+            ),
+            _check_github_issues_venue(
+                "github_issues",
+                all_terms,
+                repo_scope=None,
+                excluded_repos=excluded_set | {upstream_repo.lower()},
+                token=resolved_token,
+                limit=limit,
+                timeout=timeout,
+                transport=transport,
+            ),
+            _check_github_repositories(
+                all_terms,
+                excluded_repos=excluded_set,
+                token=resolved_token,
+                limit=limit,
+                timeout=timeout,
+                transport=transport,
+            ),
+            _check_github_code(
+                code_terms,
+                excluded_repos=excluded_set,
+                token=resolved_token,
+                limit=limit,
+                timeout=timeout,
+                transport=transport,
+            ),
+        ]
+
+    other_tasks: list[Callable[[], VenueResult]] = [
+        lambda: _check_palomar(
             palomar_terms,
             limit=limit,
             timeout=timeout,
             transport=transport,
         ),
-        _check_lefttosolve(
+        lambda: _check_lefttosolve(
             norm_decls,
             all_terms,
             token=resolved_token,
@@ -2152,8 +2198,8 @@ def run_prior_art_check(
         ),
     ]
     if include_arxiv:
-        venues.append(
-            _check_arxiv(
+        other_tasks.append(
+            lambda: _check_arxiv(
                 arxiv_terms,
                 limit=limit,
                 timeout=timeout,
@@ -2164,8 +2210,8 @@ def run_prior_art_check(
             )
         )
     if include_openalex:
-        venues.append(
-            _check_openalex(
+        other_tasks.append(
+            lambda: _check_openalex(
                 arxiv_terms,
                 limit=limit,
                 timeout=timeout,
@@ -2175,8 +2221,8 @@ def run_prior_art_check(
             )
         )
     if include_hexagon:
-        venues.append(
-            _check_hexagon(
+        other_tasks.append(
+            lambda: _check_hexagon(
                 arxiv_terms,
                 limit=limit,
                 timeout=timeout,
@@ -2185,8 +2231,8 @@ def run_prior_art_check(
             )
         )
     if include_zenodo:
-        venues.append(
-            _check_zenodo(
+        other_tasks.append(
+            lambda: _check_zenodo(
                 arxiv_terms,
                 excluded_repos=excluded_set,
                 limit=limit,
@@ -2198,8 +2244,8 @@ def run_prior_art_check(
             )
         )
     if include_isitsolved and not skip_isitsolved:
-        venues.append(
-            _check_isitsolved(
+        other_tasks.append(
+            lambda: _check_isitsolved(
                 all_terms,
                 limit=limit,
                 timeout=timeout,
@@ -2208,8 +2254,8 @@ def run_prior_art_check(
             )
         )
     if include_live_miners and not skip_live_miners:
-        venues.append(
-            _check_live_miners(
+        other_tasks.append(
+            lambda: _check_live_miners(
                 all_terms,
                 excluded_repos=excluded_set,
                 limit=limit,
@@ -2218,6 +2264,18 @@ def run_prior_art_check(
                 cache_dir=active_cache_dir,
             )
         )
+
+    if transport is default_transport and sleep is time.sleep:
+        # Keep the four GitHub API venues sequential on one worker to respect GitHub Search rate limits,
+        # while running independent external venues concurrently.
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+            gh_future = pool.submit(_run_github_venues)
+            other_futures = [pool.submit(task) for task in other_tasks]
+            venues: list[VenueResult] = list(gh_future.result())
+            venues.extend(fut.result() for fut in other_futures)
+    else:
+        venues = _run_github_venues()
+        venues.extend(task() for task in other_tasks)
 
     total_hits = sum(len(v.hits) for v in venues)
     any_incomplete = any(v.status != "ok" for v in venues)

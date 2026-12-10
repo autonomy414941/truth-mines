@@ -2834,6 +2834,12 @@ SEARCH_PAUSE = 7  # seconds between keys: GitHub allows ten code searches a minu
 RATE_LIMIT_WAIT = 65  # seconds before a search that GitHub refused for its rate limit is tried again
 
 
+def _log_progress(message):
+    """Write a flushed progress line to stderr without disturbing JSON stdout output."""
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%H:%M:%SZ")
+    print(f"[frontier {stamp}] {message}", file=sys.stderr, flush=True)
+
+
 def _is_github_rate_limited(venue):
     """Return True only when a GitHub venue reports rate limiting (never OpenAlex/DataCite/Zenodo)."""
     name = str(getattr(venue, "venue", "") or "")
@@ -2874,9 +2880,20 @@ def mentions(keys, previous=(), sleep=time.sleep):
     origin = re.sub(r"^.*github\.com[:/]|\.git$", "", git(ROOT, "remote", "get-url", "origin"))
     rows, coverage = {}, {}
     pending = [(key, 0) for key in keys]
+    t_mentions = time.monotonic()
+    last_start = 0.0
+    total_initial = len(pending)
+    if sleep is time.sleep and total_initial:
+        _log_progress(f"mentions: starting ({total_initial} keys)")
     for count, (key, attempt) in enumerate(pending):
         if count:
-            sleep(SEARCH_PAUSE)
+            if sleep is time.sleep:
+                remaining = SEARCH_PAUSE - (time.monotonic() - last_start)
+                if remaining > 0:
+                    sleep(remaining)
+            else:
+                sleep(SEARCH_PAUSE)
+        last_start = time.monotonic()
         report = run_prior_art_check(queries=[key], excluded_repos=[origin])
         if attempt < 2 and any(_is_github_rate_limited(venue) for venue in report.venues):
             sleep(RATE_LIMIT_WAIT)
@@ -2893,6 +2910,10 @@ def mentions(keys, previous=(), sleep=time.sleep):
                     key=key, where=where, title=re.sub(r"\s+", " ", hit.title).strip(), date=hit.date or "",
                     link=hit.url, venue=venue.venue, checked_at=report.checked_at,
                 )
+        if sleep is time.sleep and (count + 1) % 10 == 0:
+            _log_progress(f"mentions: {count + 1}/{len(pending)} keys ({time.monotonic() - t_mentions:.1f}s)")
+    if sleep is time.sleep and total_initial:
+        _log_progress(f"mentions: done in {time.monotonic() - t_mentions:.1f}s ({len(pending)} checks, {len(rows)} rows)")
 
     incomplete_keys = {key for (key, _), row in coverage.items() if row["status"] != "ok"}
     fresh_links = {(key, link) for key, _, link in rows}
@@ -3388,6 +3409,8 @@ def main(argv=None, *, evidence_path=EVIDENCE_PATH):
                         help="Maximum number of top unaccepted Math.SE questions from stackexchange.json to include.")
     parser.add_argument("--mentions-limit", type=int, default=None, metavar="N",
                         help="Optional cap on search keys refreshed during --mentions / --mentions-only.")
+    parser.add_argument("--drift-limit", type=int, default=None, metavar="N",
+                        help="Optional cap on non-settled curated entries queried per-phrase during --drift (fast feeds still cover all entries).")
     search = parser.add_mutually_exclusive_group()
     search.add_argument("--mentions", action="store_true",
                         help="Search public venues for the search keys of this library's questions.")
@@ -3435,6 +3458,7 @@ def main(argv=None, *, evidence_path=EVIDENCE_PATH):
     evidence_projection = load_evidence_projection([entry.to_curated_dict() for entry in curated_entries], args.evidence)
     library = questions()
 
+    t_run = time.monotonic()
     prev_sources = previous_meta.get("sources") or {}
     venue_health_raw = {}
     hexagon_counts = None
@@ -3455,6 +3479,8 @@ def main(argv=None, *, evidence_path=EVIDENCE_PATH):
         if isinstance(prior_hexagon, dict) and prior_hexagon:
             hexagon_counts = {k: int(v) for k, v in prior_hexagon.items() if k in ALL_MATH_ARXIV_CATEGORIES}
     else:
+        t_stage = time.monotonic()
+        _log_progress("stage: build_collection starting")
         hexagon_counts = {}
         coll = build_collection(
             args,
@@ -3462,6 +3488,7 @@ def main(argv=None, *, evidence_path=EVIDENCE_PATH):
             venue_health_out=venue_health_raw,
             previous_problems=previous_problems,
         )
+        _log_progress(f"stage: build_collection done in {time.monotonic() - t_stage:.1f}s")
         fc_targets = coll["fc_targets"]
         external_targets = coll["external_targets"]
         collections_list = coll["collections"] if coll["collections"] is not None else (previous_meta.get("collections") or [])
@@ -3477,6 +3504,7 @@ def main(argv=None, *, evidence_path=EVIDENCE_PATH):
                 else None
             )
 
+    t_stage = time.monotonic()
     mentions_rows, mention_coverage = build_mentions_layer(
         args.out,
         library,
@@ -3484,10 +3512,13 @@ def main(argv=None, *, evidence_path=EVIDENCE_PATH):
         mentions_limit=args.mentions_limit,
         previous_coverage_map=prev_sources.get("mention_coverage"),
     )
+    if args.mentions or args.mentions_only:
+        _log_progress(f"stage: build_mentions_layer done in {time.monotonic() - t_stage:.1f}s")
 
     snapshot_date = _clean_text((recent_activity.get("snapshot") or {}).get("now_date"))
     feed_checkpoint = dict(previous_meta.get("datacite_feed") or {})
     feed_checkpoint["covered_until"] = feed_checkpoint.get("covered_until") or DATACITE_FEED_BOOTSTRAP_CURSOR
+    t_stage = time.monotonic()
     drift_by_id = check_curated_drift(
         curated_entries,
         run_live=args.drift,
@@ -3498,7 +3529,11 @@ def main(argv=None, *, evidence_path=EVIDENCE_PATH):
         venue_health_out=venue_health_raw if args.drift else None,
         datacite_covered_until=feed_checkpoint["covered_until"],
         datacite_feed_out=feed_checkpoint if args.drift else None,
+        drift_limit=args.drift_limit,
+        progress=_log_progress if args.drift else None,
     )
+    if args.drift:
+        _log_progress(f"stage: check_curated_drift done in {time.monotonic() - t_stage:.1f}s")
 
     problems_rows = assemble_problems(
         curated_entries=curated_entries,
@@ -3580,6 +3615,8 @@ def main(argv=None, *, evidence_path=EVIDENCE_PATH):
             out_path=atlas_out,
         )
 
+    if args.drift or args.mentions or args.mentions_only or not args.ours_only:
+        _log_progress(f"build complete in {time.monotonic() - t_run:.1f}s (mode={meta_payload['mode']})")
     print(json.dumps({"mode": meta_payload["mode"], "totals": meta_payload["totals"], "recall": {"caught": recall["caught"], "total": recall["total"]}}))
 
 

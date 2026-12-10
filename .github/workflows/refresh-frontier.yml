@@ -23,6 +23,10 @@ on:
         description: "Cap on search keys refreshed per full/mentions-only run (0 for all; default 60 rotates within 45m)"
         type: string
         default: "60"
+      drift_limit:
+        description: "Cap on curated entries checked with per-phrase literature queries per full/drift-only run (0 for all; default 120 rotates within 45m while fast feeds cover all entries daily)"
+        type: string
+        default: "120"
 
 concurrency:
   group: refresh-frontier
@@ -42,6 +46,7 @@ jobs:
       MODE: ${{ inputs.mode || 'full' }}
       DRY_RUN: ${{ inputs.dry_run || false }}
       MENTIONS_LIMIT: ${{ inputs.mentions_limit || '60' }}
+      DRIFT_LIMIT: ${{ inputs.drift_limit || '120' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -69,6 +74,9 @@ jobs:
           fi
           if [ -n "$MENTIONS_LIMIT" ] && [ "$MENTIONS_LIMIT" != "0" ]; then
             extra_args+=(--mentions-limit "$MENTIONS_LIMIT")
+          fi
+          if [ -n "$DRIFT_LIMIT" ] && [ "$DRIFT_LIMIT" != "0" ]; then
+            extra_args+=(--drift-limit "$DRIFT_LIMIT")
           fi
           python3 -u -B frontier/refresh.py --mode "$MODE" "${extra_args[@]}"
 

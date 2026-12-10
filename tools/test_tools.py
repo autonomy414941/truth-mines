@@ -3576,6 +3576,60 @@ class CheckPriorArtTests(unittest.TestCase):
                     any("raw.githubusercontent.com/kolinhuang0427/open-math-results" in u for u in requested_urls)
                 )
 
+    def test_process_backoff_short_circuits_default_transport_only(self) -> None:
+        from urllib.error import HTTPError
+
+        urlopen_calls = 0
+
+        def fake_urlopen(request, timeout=20):
+            nonlocal urlopen_calls
+            urlopen_calls += 1
+            raise HTTPError(request.full_url, 429, "Too Many Requests", {}, None)
+
+        custom_calls = 0
+
+        def custom_transport(_method, _url, _headers, _timeout):
+            nonlocal custom_calls
+            custom_calls += 1
+            return prior_art.HttpResponse(200, '{"results": []}')
+
+        prior_art._reset_process_backoffs()
+        try:
+            with mock.patch.object(prior_art, "urlopen", side_effect=fake_urlopen):
+                first = prior_art._check_openalex(
+                    ["demo-term-one"],
+                    limit=5,
+                    timeout=5,
+                    transport=prior_art.default_transport,
+                    api_key=None,
+                    cache_dir=None,
+                )
+                second = prior_art._check_openalex(
+                    ["demo-term-two"],
+                    limit=5,
+                    timeout=5,
+                    transport=prior_art.default_transport,
+                    api_key=None,
+                    cache_dir=None,
+                )
+            self.assertEqual(urlopen_calls, 1)
+            self.assertEqual(first.status, "error")
+            self.assertEqual(second.status, "error")
+            self.assertIn("backoff", second.error or "")
+
+            custom_res = prior_art._check_openalex(
+                ["demo-term-three"],
+                limit=5,
+                timeout=5,
+                transport=custom_transport,
+                api_key=None,
+                cache_dir=None,
+            )
+            self.assertEqual(custom_calls, 1)
+            self.assertEqual(custom_res.status, "ok")
+        finally:
+            prior_art._reset_process_backoffs()
+
 
 class CiChangesTests(unittest.TestCase):
     @staticmethod
