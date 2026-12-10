@@ -19,8 +19,9 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 | [Frontier.lean](Frontier.lean) | Kernel-checked `@[open_question]` and `#frontier` metadata | All registered question modules |
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
+| [Core/HarmonicTensors.lean](Core/HarmonicTensors.lean) | Explicit symmetric traceless tensor feature maps and integration-free Gegenbauer spherical harmonic PSD kernels (degrees $1$ to $5$, all $d \ge 1$) | `KissingNumberObstructions` |
 
-## All packages (87)
+## All packages (88)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -61,6 +62,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [HypercubeC6Turan](HypercubeC6Turan/README.md) | Hypercube $C_6$ edge Turán density upper bound ($\pi_e(C_6) \le \frac{36{,}037{,}459}{100{,}663{,}296}$) | [`PALOMAR-2026-12-03-000065`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000065&version=1) |
 | [JacobiCubePartialSums](JacobiCubePartialSums/README.md) | Real zeros of the partial sums of Jacobi's cube identity (Vishnyakova's AimPL Conjecture 8.1) | |
 | [KaryLegendrePairs](KaryLegendrePairs/README.md) | Composite $k$-ary Legendre pairs | |
+| [KissingNumberObstructions](KissingNumberObstructions/README.md) | Quantitative near-antipodal stability ($5 \le d \le 8$), above-record antipodal pair caps in $\mathbb{R}^6$ and $\mathbb{R}^7$, and integration-free exact antipodal kissing numbers ($\tau_{\mathrm{ant}}(5..8) = 40, 72, 126, 240$) | |
 | [KriesellMinimallyTough](KriesellMinimallyTough/README.md) | Universal minimum-degree bound for minimally unit-tough graphs | [`PALOMAR-2026-12-06-000009`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000009&version=1) |
 | [KroneckerSDP](KroneckerSDP/README.md) | Reusable rational Kronecker-product PSD certificate engine | |
 | [KrzyzUniformBound](KrzyzUniformBound/README.md) | Eighth-coefficient bound $|a_8| < \frac{19}{25}$ globally ($< \frac{2}{e}$ outside $|f(0)| \in (e^{-27/8}, e^{-181/200})$) and uniform all-$n$ bound $|a_n| < \frac{85084}{100000}$ for Krzyż's conjecture | [`PALOMAR-2026-12-03-000074`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000074&version=1) (v1: $<\frac{86587}{100000}$) |
