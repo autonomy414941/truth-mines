@@ -1644,6 +1644,89 @@ def g1dOuterNat (k wc wsAbs wr : ℕ) : (Bool × ℕ) :=
   let odf := match k with | 0 => 1 | 1 => 1 | 2 => 3 | 3 => 15 | _ => 105
   (true, ((odf * tailMulHi sqRatio pw) + ((1 <<< k) - 1)) >>> k)
 
+def panelBuildBases (z1 : ℕ) : Bool × ℕ × (ℕ → ℕ) :=
+  let z2 := cMulNat z1 z1; if !(validCSR z2) then (false, 0, fun _ => 0) else
+  let z4 := cMulNat z2 z2; if !(validCSR z4) then (false, 0, fun _ => 0) else
+  let z8 := cMulNat z4 z4; if !(validCSR z8) then (false, 0, fun _ => 0) else
+  let z16 := cMulNat z8 z8; if !(validCSR z16) then (false, 0, fun _ => 0) else
+  let z17 := cMulNat z16 z1; if !(validCSR z17) then (false, 0, fun _ => 0) else
+  let z33 := cMulNat z16 z17; if !(validCSR z33) then (false, 0, fun _ => 0) else
+  let z49 := cMulNat z16 z33; if !(validCSR z49) then (false, 0, fun _ => 0) else
+  let z65 := cMulNat z16 z49; if !(validCSR z65) then (false, 0, fun _ => 0) else
+  let z81 := cMulNat z16 z65; if !(validCSR z81) then (false, 0, fun _ => 0) else
+  let bases : ℕ → ℕ := fun q =>
+    match q with | 0 => z1 | 1 => z17 | 2 => z33 | 3 => z49 | 4 => z65 | _ => z81
+  (true, z2, bases)
+
+def panelInnerBp (idx acMag asMag radA : ℕ) : Bool × ℕ :=
+  let rnTarget := if idx < 15 then 164 else 174
+  let na2S := (0x3fffffff + ((acMag + radA) * (acMag + radA) + (asMag + radA) * (asMag + radA))) >>> 30
+  let normAHi := fastSqrtSHi na2S
+  if !(na2S * tailScale ≤ normAHi * normAHi) || !(normAHi * 200 ≤ rnTarget * tailScale) then
+    (false, 0)
+  else
+    (true, innerFdb4CapS rnTarget)
+
+def panelOuterBp (acSign acMag asMag radA c1Off s1Off radB : ℕ) : Bool × ℕ :=
+  if acMag ≥ tailScale then (false, 0) else
+  let wcAp := if acSign == 1 then tailScale + acMag else tailScale - acMag
+  let wcAm := if acSign == 1 then tailScale - acMag else tailScale + acMag
+  let wcBp := (tailScale + csrOff) - c1Off
+  let wcBm := (tailScale + c1Off) - csrOff
+  let bsMag := if s1Off ≥ csrOff then s1Off - csrOff else csrOff - s1Off
+  let (ok0, gp0) := g1dOuterNat 0 wcAp asMag radA
+  let (ok1, gp1) := g1dOuterNat 1 wcAp asMag radA
+  let (ok2, gp2) := g1dOuterNat 2 wcAp asMag radA
+  let (ok3, gp3) := g1dOuterNat 3 wcAp asMag radA
+  let (ok4, gp4) := g1dOuterNat 4 wcAp asMag radA
+  let (ok5, gm0) := g1dOuterNat 0 wcAm asMag radA
+  let (ok6, gm1) := g1dOuterNat 1 wcAm asMag radA
+  let (ok7, gm2) := g1dOuterNat 2 wcAm asMag radA
+  let (ok8, gm3) := g1dOuterNat 3 wcAm asMag radA
+  let (ok9, gm4) := g1dOuterNat 4 wcAm asMag radA
+  let (ok10, hp0) := g1dOuterNat 0 wcBp bsMag radB
+  let (ok11, hp1) := g1dOuterNat 1 wcBp bsMag radB
+  let (ok12, hp2) := g1dOuterNat 2 wcBp bsMag radB
+  let (ok13, hp3) := g1dOuterNat 3 wcBp bsMag radB
+  let (ok14, hp4) := g1dOuterNat 4 wcBp bsMag radB
+  let (ok15, hm0) := g1dOuterNat 0 wcBm bsMag radB
+  let (ok16, hm1) := g1dOuterNat 1 wcBm bsMag radB
+  let (ok17, hm2) := g1dOuterNat 2 wcBm bsMag radB
+  let (ok18, hm3) := g1dOuterNat 3 wcBm bsMag radB
+  let (ok19, hm4) := g1dOuterNat 4 wcBm bsMag radB
+  if !(ok0 && ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9 &&
+       ok10 && ok11 && ok12 && ok13 && ok14 && ok15 && ok16 && ok17 && ok18 && ok19) then
+    (false, 0)
+  else
+    let pa0 := tailMulHi gp0 gm0
+    let pa1 := tailMulHi gp0 gm1 + tailMulHi gp1 gm0
+    let pa2 := tailMulHi gp0 gm2 + 2 * tailMulHi gp1 gm1 + tailMulHi gp2 gm0
+    let pa3 := tailMulHi gp0 gm3 + 3 * tailMulHi gp1 gm2 + 3 * tailMulHi gp2 gm1 + tailMulHi gp3 gm0
+    let pa4 := tailMulHi gp0 gm4 + 4 * tailMulHi gp1 gm3 + 6 * tailMulHi gp2 gm2 +
+      4 * tailMulHi gp3 gm1 + tailMulHi gp4 gm0
+    let d0 := tailMulHi hp0 hm0
+    let d1 := tailMulHi hp0 hm1 + tailMulHi hp1 hm0
+    let d2 := tailMulHi hp0 hm2 + 2 * tailMulHi hp1 hm1 + tailMulHi hp2 hm0
+    let d3_ := tailMulHi hp0 hm3 + 3 * tailMulHi hp1 hm2 + 3 * tailMulHi hp2 hm1 + tailMulHi hp3 hm0
+    let d4 := tailMulHi hp0 hm4 + 4 * tailMulHi hp1 hm3 + 6 * tailMulHi hp2 hm2 +
+      4 * tailMulHi hp3 hm1 + tailMulHi hp4 hm0
+    let d0_2 := tailMulHi d0 d0; let d0_3 := tailMulHi d0_2 d0; let d0_4 := tailMulHi d0_2 d0_2
+    let d1_2 := tailMulHi d1 d1; let d1_3 := tailMulHi d1_2 d1; let d1_4 := tailMulHi d1_2 d1_2
+    let d2_2 := tailMulHi d2 d2
+    let aux0 := d0_4
+    let aux1 := 4 * tailMulHi d1 d0_3
+    let aux2 := 4 * tailMulHi d2 d0_3 + 12 * tailMulHi d1_2 d0_2
+    let aux3 := 4 * tailMulHi d3_ d0_3 + 36 * tailMulHi (tailMulHi d2 d1) d0_2 + 24 * tailMulHi d1_3 d0
+    let aux4 := 4 * tailMulHi d4 d0_3 + 48 * tailMulHi (tailMulHi d3_ d1) d0_2 +
+      36 * tailMulHi d2_2 d0_2 + 144 * tailMulHi (tailMulHi d2 d1_2) d0 + 24 * d1_4
+    let mOut (paV auxV : ℕ) := tailMulHi piDivTwoHiS (tailMulHi paV auxV)
+    let bp := fdb4Nat
+      (mOut pa1 aux0) (mOut pa0 aux1)
+      (mOut pa2 aux0) (mOut pa1 aux1) (mOut pa0 aux2)
+      (mOut pa3 aux0) (mOut pa2 aux1) (mOut pa1 aux2) (mOut pa0 aux3)
+      (mOut pa4 aux0) (mOut pa3 aux1) (mOut pa2 aux2) (mOut pa1 aux3) (mOut pa0 aux4)
+    (true, bp)
+
 def runPanels192 : ℕ → ℕ → ℕ → ℕ → (Bool × ℕ)
   | 0, _, _, intSq => (true, intSq)
   | rem + 1, zCur, zStep, intSq =>
@@ -1662,17 +1745,8 @@ def runPanels192 : ℕ → ℕ → ℕ → ℕ → (Bool × ℕ)
         else if idx % 4 == 0 then trigNat12 ((2 * idx + 1) * step) (2 * dTh)
         else zCur
       if !okInit || !(validCSR z1) then (false, 0) else
-      let z2 := cMulNat z1 z1; if !(validCSR z2) then (false, 0) else
-      let z4 := cMulNat z2 z2; if !(validCSR z4) then (false, 0) else
-      let z8 := cMulNat z4 z4; if !(validCSR z8) then (false, 0) else
-      let z16 := cMulNat z8 z8; if !(validCSR z16) then (false, 0) else
-      let z17 := cMulNat z16 z1; if !(validCSR z17) then (false, 0) else
-      let z33 := cMulNat z16 z17; if !(validCSR z33) then (false, 0) else
-      let z49 := cMulNat z16 z33; if !(validCSR z49) then (false, 0) else
-      let z65 := cMulNat z16 z49; if !(validCSR z65) then (false, 0) else
-      let z81 := cMulNat z16 z65; if !(validCSR z81) then (false, 0) else
-      let bases : ℕ → ℕ := fun q =>
-        match q with | 0 => z1 | 1 => z17 | 2 => z33 | 3 => z49 | 4 => z65 | _ => z81
+      let (okB, z2, bases) := panelBuildBases z1
+      if !okB then (false, 0) else
       let (okP, rp, rn, ip, in_, aErr) := evalPengPoly41 bases z1 z2
       if !okP then (false, 0) else
       let acSign := if rp ≥ rn then 1 else 0
@@ -1686,81 +1760,14 @@ def runPanels192 : ℕ → ℕ → ℕ → ℕ → (Bool × ℕ)
       let radB := 2000 + r1 + ((2 * dTh - 1) + tailScale * dthN) / (2 * dTh)
       let zNext := if idx < 191 && (idx + 1) % 4 != 0 then cMulNat z1 zStep else z1
       if !(validCSR zNext) then (false, 0) else
-      if idx < 65 then
-        let rnTarget := if idx < 15 then 164 else 174
-        let na2S := (0x3fffffff + ((acMag + radA) * (acMag + radA) + (asMag + radA) * (asMag + radA))) >>> 30
-        let normAHi := fastSqrtSHi na2S
-        if !(na2S * tailScale ≤ normAHi * normAHi) || !(normAHi * 200 ≤ rnTarget * tailScale) then
-          (false, 0)
-        else
-          let bp := innerFdb4CapS rnTarget
-          let dthS := ((dTh - 1) + dthN * tailScale) / dTh
-          let nextSq := intSq + dthS * ((0x3fffffff + bp * bp) >>> 30)
-          if nextSq == 0 then runPanels192 rem zNext zStep 0
-          else runPanels192 rem zNext zStep nextSq
-      else
-        if acMag ≥ tailScale then (false, 0) else
-        let wcAp := if acSign == 1 then tailScale + acMag else tailScale - acMag
-        let wcAm := if acSign == 1 then tailScale - acMag else tailScale + acMag
-        -- Note b = -z1: Re(1 + b) = S - c1 = S + csrOff - c1Off; Re(1 - b) = S + c1 = S + c1Off - csrOff!
-        let wcBp := (tailScale + csrOff) - c1Off
-        let wcBm := (tailScale + c1Off) - csrOff
-        let bsMag := if s1Off ≥ csrOff then s1Off - csrOff else csrOff - s1Off
-        let (ok0, gp0) := g1dOuterNat 0 wcAp asMag radA
-        let (ok1, gp1) := g1dOuterNat 1 wcAp asMag radA
-        let (ok2, gp2) := g1dOuterNat 2 wcAp asMag radA
-        let (ok3, gp3) := g1dOuterNat 3 wcAp asMag radA
-        let (ok4, gp4) := g1dOuterNat 4 wcAp asMag radA
-        let (ok5, gm0) := g1dOuterNat 0 wcAm asMag radA
-        let (ok6, gm1) := g1dOuterNat 1 wcAm asMag radA
-        let (ok7, gm2) := g1dOuterNat 2 wcAm asMag radA
-        let (ok8, gm3) := g1dOuterNat 3 wcAm asMag radA
-        let (ok9, gm4) := g1dOuterNat 4 wcAm asMag radA
-        let (ok10, hp0) := g1dOuterNat 0 wcBp bsMag radB
-        let (ok11, hp1) := g1dOuterNat 1 wcBp bsMag radB
-        let (ok12, hp2) := g1dOuterNat 2 wcBp bsMag radB
-        let (ok13, hp3) := g1dOuterNat 3 wcBp bsMag radB
-        let (ok14, hp4) := g1dOuterNat 4 wcBp bsMag radB
-        let (ok15, hm0) := g1dOuterNat 0 wcBm bsMag radB
-        let (ok16, hm1) := g1dOuterNat 1 wcBm bsMag radB
-        let (ok17, hm2) := g1dOuterNat 2 wcBm bsMag radB
-        let (ok18, hm3) := g1dOuterNat 3 wcBm bsMag radB
-        let (ok19, hm4) := g1dOuterNat 4 wcBm bsMag radB
-        if !(ok0 && ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9 &&
-             ok10 && ok11 && ok12 && ok13 && ok14 && ok15 && ok16 && ok17 && ok18 && ok19) then
-          (false, 0)
-        else
-          let pa0 := tailMulHi gp0 gm0
-          let pa1 := tailMulHi gp0 gm1 + tailMulHi gp1 gm0
-          let pa2 := tailMulHi gp0 gm2 + 2 * tailMulHi gp1 gm1 + tailMulHi gp2 gm0
-          let pa3 := tailMulHi gp0 gm3 + 3 * tailMulHi gp1 gm2 + 3 * tailMulHi gp2 gm1 + tailMulHi gp3 gm0
-          let pa4 := tailMulHi gp0 gm4 + 4 * tailMulHi gp1 gm3 + 6 * tailMulHi gp2 gm2 +
-            4 * tailMulHi gp3 gm1 + tailMulHi gp4 gm0
-          let d0 := tailMulHi hp0 hm0
-          let d1 := tailMulHi hp0 hm1 + tailMulHi hp1 hm0
-          let d2 := tailMulHi hp0 hm2 + 2 * tailMulHi hp1 hm1 + tailMulHi hp2 hm0
-          let d3_ := tailMulHi hp0 hm3 + 3 * tailMulHi hp1 hm2 + 3 * tailMulHi hp2 hm1 + tailMulHi hp3 hm0
-          let d4 := tailMulHi hp0 hm4 + 4 * tailMulHi hp1 hm3 + 6 * tailMulHi hp2 hm2 +
-            4 * tailMulHi hp3 hm1 + tailMulHi hp4 hm0
-          let d0_2 := tailMulHi d0 d0; let d0_3 := tailMulHi d0_2 d0; let d0_4 := tailMulHi d0_2 d0_2
-          let d1_2 := tailMulHi d1 d1; let d1_3 := tailMulHi d1_2 d1; let d1_4 := tailMulHi d1_2 d1_2
-          let d2_2 := tailMulHi d2 d2
-          let aux0 := d0_4
-          let aux1 := 4 * tailMulHi d1 d0_3
-          let aux2 := 4 * tailMulHi d2 d0_3 + 12 * tailMulHi d1_2 d0_2
-          let aux3 := 4 * tailMulHi d3_ d0_3 + 36 * tailMulHi (tailMulHi d2 d1) d0_2 + 24 * tailMulHi d1_3 d0
-          let aux4 := 4 * tailMulHi d4 d0_3 + 48 * tailMulHi (tailMulHi d3_ d1) d0_2 +
-            36 * tailMulHi d2_2 d0_2 + 144 * tailMulHi (tailMulHi d2 d1_2) d0 + 24 * d1_4
-          let mOut (paV auxV : ℕ) := tailMulHi piDivTwoHiS (tailMulHi paV auxV)
-          let bp := fdb4Nat
-            (mOut pa1 aux0) (mOut pa0 aux1)
-            (mOut pa2 aux0) (mOut pa1 aux1) (mOut pa0 aux2)
-            (mOut pa3 aux0) (mOut pa2 aux1) (mOut pa1 aux2) (mOut pa0 aux3)
-            (mOut pa4 aux0) (mOut pa3 aux1) (mOut pa2 aux2) (mOut pa1 aux3) (mOut pa0 aux4)
-          let dthS := ((dTh - 1) + dthN * tailScale) / dTh
-          let nextSq := intSq + dthS * ((0x3fffffff + bp * bp) >>> 30)
-          if nextSq == 0 then runPanels192 rem zNext zStep 0
-          else runPanels192 rem zNext zStep nextSq
+      let (okBp, bp) :=
+        if idx < 65 then panelInnerBp idx acMag asMag radA
+        else panelOuterBp acSign acMag asMag radA c1Off s1Off radB
+      if !okBp then (false, 0) else
+      let dthS := ((dTh - 1) + dthN * tailScale) / dTh
+      let nextSq := intSq + dthS * ((0x3fffffff + bp * bp) >>> 30)
+      if nextSq == 0 then runPanels192 rem zNext zStep 0
+      else runPanels192 rem zNext zStep nextSq
 
 def certifiedC4Cap : ℕ := 20390003
 
