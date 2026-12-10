@@ -217,7 +217,13 @@ and to cake_lpr (each run works in its own fresh directory) and accepts only whe
 output is exactly `s VERIFIED UNSAT` with nothing on stderr. The rechecked bounds also use the
 path enumeration (cross-checked by the brute-force count) and Reductions 2 and 3;
 $\Delta(6,13)=7$ would also use Reduction 5 and the published value $\Delta(5,12)=7$, and the
-corollaries Reductions 1 and 4. Nothing is verified in Lean.
+corollaries Reductions 1 and 4. In Lean 4
+([`../../TruthMines/FewFacetPolytopeDiameter/`](../../TruthMines/FewFacetPolytopeDiameter/README.md)),
+the three-term Grassmann–Plücker determinant identity, universal uniform-chirotope ridge uniqueness,
+strict supporting-hyperplane realization, CNF encoding soundness (including `ridges`), canonical
+path-type enumeration completeness (with kernel counts for $d=2\dots 7$), Reduction 3, and pure-RUP
+refutations of all $d\le 5$ ($d$-step) types are formally proved; the large LRAT certificates for
+$(6,12,7)$, $(5,12,8)$ and $(6,13,8)$ remain checked externally by `cake_lpr`.
 
 ## What remains
 
@@ -278,6 +284,7 @@ On random real polytopes the true assignment satisfies the link-diameter clauses
 | [speedup-attempts/](speedup-attempts) | the cube sampler, the lookahead-cube timing and the link-diameter clauses timed there, with a soundness control |
 | [citing-works.tsv](citing-works.tsv) | works OpenAlex lists as citing either Bremner paper, 6 December 2026 |
 | [check_certificates.py](check_certificates.py) | every row records an accepted proof, the reproduced cases are complete, and lists the types of $(6,13,8)$ still open (the proofs are not stored) |
+| [verify_trimmed_rup_five_step.py](verify_trimmed_rup_five_step.py) | cross-checks all 12 canonical path-type counts and all 55 trimmed pure-RUP $n-d\le 5$ certificates in [`../../TruthMines/FewFacetPolytopeDiameter/`](../../TruthMines/FewFacetPolytopeDiameter/README.md) against [encode_path.py](encode_path.py) and [enumerate_paths.py](enumerate_paths.py) |
 
 ## Reproducing
 
