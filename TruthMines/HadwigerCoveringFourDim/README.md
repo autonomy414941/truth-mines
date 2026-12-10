@@ -4,7 +4,7 @@ Clean-room Lean 4 formalization of the four-dimensional Hadwiger covering proble
 establishing an unconditional proof of `H_4 <= 92` together with a purely algebraic polar
 determinant reduction and unconditional solutions of major Case-2 Subcase-2b regimes for `H_4 <= 91`.
 
-## Module Overview (20,648 Lines, 16 Kernel-Verified Modules)
+## Module Overview (24,074 Lines, 19 Kernel-Verified Modules)
 
 1. `IlluminationAndHomothets.lean` — Boltyanski-Hadwiger equivalence between covering by smaller
    positive homothets and boundary illumination, affine invariance, and width-1 shared-illumination
@@ -159,3 +159,45 @@ determinant reduction and unconditional solutions of major Case-2 Subcase-2b reg
     `0 < eps <= 1 / 29` across `15 / 16 <= alpha <= 1`
     (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_top_alpha_twenty_ninth`), and the unified
     `3`-vs-`1` master theorem `coveredBySmallerHomothets_ninety_one_of_threeVsOne_coupled_master`.
+
+17. `InnerRingThreeMinorAndGeneralOrthotopeBalls.lean` — Inner-ring self-coordinate pinching
+    (`threeVsOne_inner_ring_self_pinch`), third-coordinate `2 x 2`-minor pinching
+    `|wIn m| <= (1 - r ^ 2) / r` (`r = (1 - 2 * eps) / (1 + 2 * eps)`,
+    `threeVsOne_inner_ring_third_coord_abs_le`), and the three cyclic `u_3`-eliminating inner-ring
+    `3 x 3` determinant inequalities `det ![wInA, wInB, stdBasis 3, u]`
+    (`threeVsOne_inner_ring_three_minor_pivot_bounds`); thickening of the `1`D critical `diagFace`
+    boundary arc into the `2`-dimensional interior lower-boundary strip
+    `255 / 2048 <= eps <= 1 / 8, 1 <= alpha * (3 - 12 * eps) <= 1 + 1 / 1048576`
+    (`not_hasSubcaseTwoBPolarCertificate_of_threeVsOne_critical_diagFace_band`,
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_critical_diagFace_band`); and exact
+    `1`-Lipschitz continuity of `contactQuarterDir`, `permutedQuarterDir`, and `weightedContactSum`
+    yielding the universal `12`-dimensional `S_4`-orbit open `l_infty`-ball perturbation theorem of
+    explicit positive radius `orthotopeEntryBallRadius cRef sigma i m gamma eta =
+    orthotopeEntryMinSlack cRef sigma i m gamma eta / (2 + eta) > 0`
+    (`orthotopeEntryBallRadius_pos`, `contactQuarterDir_lipschitz_one`,
+    `permutedQuarterDir_lipschitz_one`, `weightedContactSum_lipschitz_one`,
+    `not_hasSymmetricGroupPolarCertificate_of_orthotope_entry_ball`,
+    `coveredBySmallerHomothets_ninety_one_of_orthotope_entry_ball`).
+
+18. `TotalSumContractionStaircase.lean` — Three-hub total-sum coupled contraction engine
+    (`(1 - dP) * totalOffDiagPosSum w <= 2 * totExactDAll`, `TotalSumScheduleValid`,
+    `not_hasSubcaseTwoBPolarCertificate_of_threeVsOne_totalSum_box`), coupled lower-bound sharpening
+    `betaNeg = min (1 - rMin * qMin) ((1 - aLo) / (1 + aLo) + oFin)`, and blocker inner-ring `2 x 2`
+    + `3 x 3` `u_3`-free determinant bounds closing `0 < eps <= 1 / 44` across **all**
+    `0 <= alpha <= 1` (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_le_forty_fourth`),
+    `0 < eps <= 1 / 30` across `7 / 8 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_high_alpha_thirtieth`), and
+    `0 < eps <= 1 / 26` across `15 / 16 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_top_alpha_twenty_sixth`).
+
+19. `HighAlphaTotalSumStaircaseAndMaster.lean` — Completes the seven-tier `3`-vs-`1` total-sum
+    staircase across `0 < eps <= 1 / 34` on `2 / 3 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_upper_third_thirty_fourth`),
+    `0 < eps <= 1 / 21` on `31 / 32 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_near_top_twenty_first`),
+    `0 < eps <= 1 / 16` on `63 / 64 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_very_high_alpha_sixteenth`), and
+    `0 < eps <= 1 / 15` on `127 / 128 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_extreme_alpha_fifteenth`), together with
+    the unified `3`-vs-`1` master covering theorem
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_totalSum_master`.
