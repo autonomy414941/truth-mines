@@ -20,7 +20,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (86)
+## All packages (87)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -110,3 +110,4 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [WellCoveredCartesianSquares](WellCoveredCartesianSquares/README.md) | Characterization of well-covered Cartesian squares | |
 | [WellCoveredPrisms](WellCoveredPrisms/Classification.lean) | Classification of triangle-free well-covered prisms | |
 | [WilfKunzCertificates](WilfKunzCertificates/README.md) | Strict asymptotic Wilf density gap, finiteness of Wilf counterexamples at every fixed embedding dimension, and negative answer to Zhai's limiting density equality question | |
+| [ZarembaHyperbinaryRadical](ZarembaHyperbinaryRadical/README.md) | Universal seed-reduced and hyperbinary radical bounds $\operatorname{srad}^*(q) \le \max(\operatorname{hrad}(q) - 1, 3) \le \max(\operatorname{brad}(q) - 1, 3)$ strictly sharpening Shulga's $\operatorname{rad}(q) - 1$ bound for Zaremba's conjecture, with exact hyperbinary thresholds at bounds $3$, $4$, and $5$ | |
