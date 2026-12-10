@@ -155,3 +155,5 @@ import TruthMines.TetrahedronPackingDensity.Questions
 import TruthMines.ThirteenBlockTripleCoverings.Questions
 import TruthMines.ApproxUnionClosed.Questions
 import TruthMines.JacobianConjecture.Questions
+import TruthMines.MoserWormProblem.DirectCoverBound
+import TruthMines.MoserWormProblem.Questions

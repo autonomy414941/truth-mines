@@ -21,7 +21,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 | [Core/HarmonicTensors.lean](Core/HarmonicTensors.lean) | Explicit symmetric traceless tensor feature maps and integration-free Gegenbauer spherical harmonic PSD kernels (degrees $1$ to $5$, all $d \ge 1$) | `KissingNumberObstructions` |
 
-## All packages (93)
+## All packages (94)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -78,6 +78,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [MatrixGeneralizedCommutator](MatrixGeneralizedCommutator/README.md) | Generalized commutators on matrix algebras $M_n(F)$ | |
 | [MetacyclicGroupDeterminants](MetacyclicGroupDeterminants/README.md) | Integer group determinants for $C_{p^2} \rtimes C_p$ | |
 | [ModularIsomorphismVarieties](ModularIsomorphismVarieties/README.md) | Modular isomorphism varieties in characteristic two | |
+| [MoserWormProblem](MoserWormProblem/README.md) | Moser's worm problem: mirror-symmetric kite $SE(2)$ universal cover bound ($\mu_{\mathrm{conv}}^{SE(2)} \le \frac{6586486847528767067}{25548294529600000000} \approx 0.257805$) and chirality obstruction to $E(2) \to SE(2)$ transfer | |
 | [MultiplicativeComplexity](MultiplicativeComplexity/Basic.lean) | Multiplicative complexity separations and output projections | |
 | [OddNearMdsPglCodes](OddNearMdsPglCodes/README.md) | Odd-characteristic $\mathrm{PGL}(2, q)$-invariant near-MDS codes | |
 | [OnlineListEdgeColouring](OnlineListEdgeColouring/Main.lean) | Disproof of Schauz's online list edge colouring conjecture via $G_8$ separation | |
