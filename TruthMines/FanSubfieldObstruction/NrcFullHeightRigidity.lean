@@ -8,9 +8,10 @@ import TruthMines.FanSubfieldObstruction.NrcRepresentativeRigidity
 Every eleven-arc in `PG(5, 81)` projecting from a center onto the ten-point
 `GF(9)`-rational normal quartic in `PG(4, 9)` (one point above Fan's unconditional
 ten-point rank range at `p = 3, k = 6, e = 2`, `arXiv:2610.03740v2` §4.4) satisfies
-degree-two Chowdhury height rigidity (`FullNormalHeightRigidity.Statement`), and
-therefore has a nontrivial degree-two Chowdhury left kernel if and only if all eleven
-points lie on a degree-five normal rational curve in `PG(5, 81)` (`FullNormalH4.Statement`).
+degree-two Chowdhury height rigidity (`FullNormalHeightRigidity.Statement`).
+The forward implication `FullNormalH4.Statement` places every lift with a nontrivial kernel
+on a degree-five normal rational curve. The converse follows from
+`normalLift_nrc_iff_reciprocal` and `full_normal_height_rigidity`.
 This settles `H4*(6)` for this `GF(9)`-subfield projection family; arbitrary eleven-arcs
 in `PG(5, 81)` and the dimension-30 MDS conjecture over `GF(81)` remain open.
 -/
@@ -34,9 +35,8 @@ theorem full_normal_height_rigidity : FullNormalHeightRigidity.Statement := by
     path.rigidOnArcs (nrc_all_reps_rigid j)
   exact hrig φ t ht (((nrcNode i).arc_iff φ t ht).mpr hadm)
 
-/-- `H4*(6)` holds unconditionally on every `GF(81)` eleven-arc lift of the
-ten-point `GF(9)`-rational normal quartic: a nontrivial degree-two Chowdhury
-left kernel exists if and only if the eleven-arc lies on a normal rational curve. -/
+/-- Every `GF(81)` eleven-arc lift of the ten-point `GF(9)`-rational normal quartic
+with a nontrivial degree-two Chowdhury left kernel lies on a degree-five normal rational curve. -/
 theorem full_normal_h4 : FullNormalH4.Statement :=
   fullNormalH4_iff_heightRigidity.mpr full_normal_height_rigidity
 

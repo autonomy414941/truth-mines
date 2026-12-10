@@ -43,15 +43,16 @@ Headline results:
   (`k = 7, e = 1, m = 12`, rank-deficient `M_v^{↑1}`, zero `10`-subarcs on an NRC).
 - `projected_nrc_mds_slope_barrier_theorem` (`projected_nrc_mds_slope_barrier` and
   `projected_nrc_slope_strictly_inside_open_band` in `ProjectedNrcObstruction.lean`):
-  projected-NRC kernel obstructions enter the open odd-characteristic MDS regime strictly below
-  duality midpoint `1 / 2`, at exact slope `(2p - 3) / (4p - 5)` (`7k ≥ 3q + 19` in char `3`,
-  hitting `GF(81)` at `k = 38 ∈ [30, 41]`).
+  at Fan's parameters, the numerical hypotheses for the monomial projected-arc obstruction
+  hold above slope `(2p - 3) / (4p - 5)`. In characteristic three the condition is
+  `7k ≥ 3q + 19`, first met at `k = 38` for `q = 81`. The model requires `q + 2` distinct
+  affine parameters in the ambient field.
 - `formRelation_product_mem_chowdhuryLeftKernel` and
   `formRelation_minor_mem_chowdhuryLeftKernel` (`FormRelationKernel.lean`): over any field, every
   degree-`e` form relation `c` of the points (a Cayley–Bacharach failure to impose independent
   conditions on degree-`e` forms) yields left-kernel vectors of `M_v^{↑e}`: `C ↦ ∏_{j ∈ C} c j`
   for even `e > 0`, and maximal minors of `k - 1` relations for odd `e`.
-  `formRelation_eq_zero_of_isArc`: an `m`-arc in `PG(k - 1, K)` with `m ≤ e (k - 1) + 1` has no
+  `formRelation_eq_zero_of_isArc`: an `m`-arc in `PG(k - 1, K)` with `k ≤ m ≤ e (k - 1) + 1` has no
   such relation, so this mechanism is absent at the `H4*` level `(k, k - 4, 3k - 7)` for `k ≥ 6`
   and one projection below it for `k ≥ 7`.
 -/

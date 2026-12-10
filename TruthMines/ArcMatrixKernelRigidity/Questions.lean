@@ -68,7 +68,7 @@ theorem projectedNrcDefectStratificationThree_refuted :
 
 /-- Cayley–Bacharach degree-`e` hypersurface form relations induce left-kernel vectors of
 Chowdhury's arc matrix `M_v^{↑e}` in all characteristics and vanish identically on projective
-`m`-arcs whenever `m ≤ e (r + 1) + 1` (in particular at the one-step `H4*` threshold for `r ≥ 4`). -/
+`m`-arcs whenever `r + 2 ≤ m ≤ e (r + 1) + 1` (in particular at the one-step `H4*` threshold for `r ≥ 4`). -/
 @[open_question, search_keys "Chowdhury arc matrix" "Cayley-Bacharach" "hypersurface form relation" "MDS conjecture"]
 def FormRelationChowdhuryKernelsAndArcVanishing : Prop :=
   (∀ (K : Type) [Field K] {m r e : ℕ} (v : Fin m → Fin (r + 2) → K),

@@ -50,11 +50,10 @@ and proves three main theorems:
      `PG(6, GaloisField 3 12)` (`k = 7, e = 1, m = 12 = 2k - 3 + e`, `j = 3`) whose Chowdhury
      matrix `M_v^{↑1}` has a nonzero left kernel, yet **no** `10`-subarc lies on an NRC —
      unconditionally refuting the NRC-defect stratification conjecture D(3) (`m - (j - 1) = 10`).
-   - `projected_nrc_mds_slope_barrier`: for every odd prime `p ≥ 3` and every `(q + 2)`-arc in
-     `PG(k - 1, K)` (`e = q + 5 - 2k`), the projected-NRC kernel obstruction enters whenever
-     `(4p - 5) k ≥ (2p - 3) q + 11p - 14`, blocking any field-independent kernel-rigidity attack
-     on `M_G^{↑e}` above slope `(2p - 3) / (4p - 5) < 1 / 2` (in characteristic `3`, `7k ≥ 3q + 19`,
-     entering the open `GF(81)` half-band `[30, 41]` at `k = 38`).
+   - `projected_nrc_mds_slope_barrier`: at `m = q + 2` and `2k + e = q + 5`, the inequality
+     `(4p - 5) k ≥ (2p - 3) q + 11p - 14` implies the two numerical hypotheses of
+     `projCurve_chowdhury_kernel_nonzero`. Applying the kernel theorem also requires an arc
+     of the form `projCurve k t` over a characteristic-`p` field with `q + 2` distinct nodes.
 -/
 
 namespace TruthMines.ArcMatrixKernelRigidity
@@ -1811,7 +1810,7 @@ theorem disproof_of_nrc_defect_stratification_j3 :
 /-- **MDS Slope Barrier for Projected-NRC Obstructions**:
 For any odd prime `p ≥ 3`, field size `q`, dimension `k`, and Fan lift parameter `e` with
 `2 * k + e = q + 5` (so `m = q + 2 = 2k - 3 + e` on a hypothetical `(q + 2)`-arc in `PG(k - 1)`),
-whenever `(2 * p - 3) * q + 11 * p - 14 ≤ (4 * p - 5) * k`, both hypotheses of
+whenever `(2 * p - 3) * q + 11 * p - 14 ≤ (4 * p - 5) * k`, both numerical hypotheses of
 `projCurve_chowdhury_kernel_nonzero` hold at `m = q + 2` (`2 * e + 1 ≤ k` and
 `(k - 1) + (p - 1) * (2 * e + 1) ≤ q + 2`). -/
 theorem projected_nrc_mds_slope_barrier {p q k e : ℕ} (hp : 3 ≤ p) (he : 2 * k + e = q + 5)
@@ -1854,8 +1853,7 @@ theorem projected_nrc_slope_strictly_inside_open_band {p : ℕ} (hp : 3 ≤ p) :
     nlinarith
   · omega
 
-/-- Characteristic-3 specialization (`7 * k ≥ 3 * q + 19`), including the first concrete open
-`GF(81)` instance `q = 81, k = 38, e = 10` (`m₀ = 79 ≤ 83 = q + 2`, strictly inside the open
+/-- Characteristic-3 specialization (`7 * k ≥ 3 * q + 19`), including the numerical instance `q = 81, k = 38, e = 10` (`m₀ = 79 ≤ 83 = q + 2`, strictly inside the open
 half-band `[30, 41]`). -/
 theorem projected_nrc_mds_barrier_char3 {q k e : ℕ} (he : 2 * k + e = q + 5)
     (hslope : 3 * q + 19 ≤ 7 * k) :

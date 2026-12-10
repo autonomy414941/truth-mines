@@ -15,7 +15,7 @@ Machine-checked Lean 4 theorems already established on `campaign/mds-odd-prime-p
 - **First-open excess equals $1$ if and only if $p = 3$ (`FanThresholdGap`).** This rules out the one-step Fan-threshold route for $p \ge 5$ (including $\mathbb{F}_{121}$ and $\mathbb{F}_{125}$).
 - **Standalone $D_3^{(2)}(9)$ rigidity is unconditionally false in characteristic $3$ (`FanSubfieldObstruction`).** Universal subfield-arc left kernels (`subfield_arc_chowdhury_kernel`) and projected Glynn 9-arcs refute standalone $D_3^{(2)}(9)$ rigidity over every field $\mathbb{F}_{3^{2m}}$ containing $\sqrt{-1}$ (including $\mathbb{F}_9$ and $\mathbb{F}_{81}$), and universal 5-set descent fails even on normal rational curves.
 - **1D BBT dual collapse and low-degree NRC shortcuts fail.** Both H1-BBT (1D local dual collapse $= 0$ across all open $k$), subarc Frobenius-bidegree $W(G)$ over $\mathbb{F}_{3^h}$, degree-1 NRC kernels, Frobenius–Segre $(1, t^9) \times (1, t, t^2)$ tests, and 2-pair $P_3$ sufficiency fail on 216 $\mathbb{F}_{27}/\mathbb{F}_{81}$ non-NRC 11-arcs.
-- **MDS slope barrier.** The char-$p$ projected-NRC `assignSum` left-kernel obstruction imposes a slope limit $\frac{2p-3}{4p-5} < \frac{1}{2}$ (in char $3$: $7k \ge 3q + 19$, hitting $\mathbb{F}_{81}$ at $k = 38$).
+- **Projected-NRC parameter bound.** At Fan's parameters the two numerical conditions of the projected-arc kernel theorem hold whenever $(4p-5)k \ge (2p-3)q+11p-14$. For $p=3$ and $q=81$ this begins at $k=38$. Realizing the projected monomial arc requires $q+2$ distinct affine nodes in the ambient field.
 
 ## Open hypotheses
 

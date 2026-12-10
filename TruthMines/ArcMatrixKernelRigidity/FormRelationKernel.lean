@@ -221,7 +221,7 @@ theorem formRelation_minor_mem_chowdhuryLeftKernel {m r e : ℕ}
 section ArcsImposeIndependentConditions
 
 /-- An arc separates each of its points from the others by `e` hyperplanes through points of the
-arc as soon as `m ≤ e (r + 1) + 1`; hence the only degree-`e` form relation of such an arc is
+arc when `r + 2 ≤ m ≤ e (r + 1) + 1`. Thus the only degree-`e` form relation of such an arc is
 zero (the points impose independent conditions on forms of degree `e`). -/
 theorem formRelation_eq_zero_of_isArc {m r e : ℕ} (v : Fin m → Fin (r + 2) → K)
     (hv : IsArc v) (hmr : r + 2 ≤ m) (hm : m ≤ e * (r + 1) + 1) {c : Fin m → K}
