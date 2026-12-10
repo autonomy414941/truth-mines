@@ -8,7 +8,8 @@ Registers the settled theorems resolving all four conjectured inequalities in
 Conjectures 10.1 and 10.3 of A. M. Alanazi, G. Kalita, P. J. Mahanta, and M. P. Saikia,
 *"Inequalities and Parity Biases involving Partitions with Parts Separated by Parity"*
 (`arXiv:2611.38934v1`, November 2026), together with the unified half-weight upper bound
-`q_ed_ou .bw n ≤ partCount (n / 2)` and two open follow-up inequalities from Section 10.
+`q_ed_ou .bw n ≤ partCount (n / 2)` and both Section 10 follow-up inequalities
+(Remarks 10.2 and 10.6).
 -/
 
 set_option autoImplicit false
@@ -67,21 +68,27 @@ def ParitySeparatedUpperHalfBoundBW : Prop :=
 theorem paritySeparatedUpperHalfBoundBW_proved : ParitySeparatedUpperHalfBoundBW :=
   fun _ hn => q_ed_ou_bw_le_partCount_half hn
 
-/-! ## Open next questions in the vein -/
-
 /-- **Odd-`n` Ratio-Five Threshold in Convention (A)**
-(observed for odd `61 ≤ n ≤ 400` with failures for odd `n ≤ 59` in Remark 10.6 of
-`arXiv:2611.38934v1`; eventual validity follows from Proposition 10.5):
-Does `5 * q_od_eu .andrews n < q_eu_od .andrews n` hold for every odd `n ≥ 61`? -/
-@[open_question, search_keys "2611.38934" "partitions with parts separated by parity" "q_eu_od"]
+(Remark 10.6 of `arXiv:2611.38934v1`, observed there for odd `61 ≤ n ≤ 400` with failures
+for odd `n ≤ 59`, and proved unconditionally in `OddRatioFive.lean` together with complete
+reversal `q_eu_od .andrews n ≤ 5 * q_od_eu .andrews n` for every odd `n < 61`):
+`5 * q_od_eu .andrews n < q_eu_od .andrews n` for every odd `n ≥ 61`. -/
+@[open_question, search_keys "2611.38934" "partitions with parts separated by parity" "odd_andrews_five_mul_q_od_eu_lt_q_eu_od"]
 def ParitySeparatedRatioFiveOddAndrews : Prop :=
   ∀ n : ℕ, Odd n → 61 ≤ n → 5 * q_od_eu .andrews n < q_eu_od .andrews n
 
+theorem paritySeparatedRatioFiveOddAndrews_proved : ParitySeparatedRatioFiveOddAndrews :=
+  fun _ hodd hn => odd_andrews_five_mul_q_od_eu_lt_q_eu_od hodd hn
+
 /-- **Even-`n` Comparison in Convention (A)**
-(observed for all even `n ≤ 400` in Remark 10.2 of `arXiv:2611.38934v1`):
-Does `q_od_eu .andrews n < q_ed_ou .andrews n` hold for every even `n ≥ 2`? -/
-@[open_question, search_keys "2611.38934" "partitions with parts separated by parity" "q_ed_ou"]
+(Remark 10.2 of `arXiv:2611.38934v1`, observed there for even `n ≤ 400`, and proved
+unconditionally in `EvenConventionA.lean`):
+`q_od_eu .andrews n < q_ed_ou .andrews n` for every even `n ≥ 2`. -/
+@[open_question, search_keys "2611.38934" "partitions with parts separated by parity" "even_andrews_q_od_eu_lt_q_ed_ou"]
 def ParitySeparatedEvenBiasAndrews : Prop :=
   ∀ n : ℕ, Even n → 2 ≤ n → q_od_eu .andrews n < q_ed_ou .andrews n
+
+theorem paritySeparatedEvenBiasAndrews_proved : ParitySeparatedEvenBiasAndrews :=
+  fun _ heven hn => even_andrews_q_od_eu_lt_q_ed_ou heven hn
 
 end TruthMines.ParitySeparatedPartitions
