@@ -11,7 +11,7 @@
 
 ## Verified Lean 4 Theorems on `wip/hadwiger-covering-d4`
 
-All 13 modules in `TruthMines/HadwigerCoveringFourDim/` (16,638 lines; `0 sorry`, `0 native_decide`,
+All 14 modules in `TruthMines/HadwigerCoveringFourDim/` (17,974 lines; `0 sorry`, `0 native_decide`,
 standard axioms `[propext, Classical.choice, Quot.sound]`) establish:
 
 1. **Unconditional `H_4 <= 92`** (`coveredBySmallerHomothets_ninety_two`) and unconditional
@@ -58,3 +58,9 @@ standard axioms `[propext, Classical.choice, Quot.sound]`) establish:
    - `threeVsOne_hub_inner_ring_linear_pinch`, `threeVsOne_hub_offDiag_sum_init_le` & `threeVsOne_asymmetric_active_positive_det_bounds`: couples zero-round hub-vs-inner-ring linear `2 x 2` pinching `((1 - 2 * eps) / (1 + 2 * eps)) * (-w i) - w k <= 1` with a sign-aware two-branch `4 x 4` / `3 x 3` cofactor determinant obstruction.
    - `coveredBySmallerHomothets_ninety_one_of_threeVsOne_le_forty_eighth`, `coveredBySmallerHomothets_ninety_one_of_threeVsOne_upper_third_fortieth`, `coveredBySmallerHomothets_ninety_one_of_threeVsOne_high_alpha_thirty_sixth`, `coveredBySmallerHomothets_ninety_one_of_threeVsOne_top_alpha_thirty_second` & `coveredBySmallerHomothets_ninety_one_of_threeVsOne_expanded_master`: proves unconditional `H_4 <= 91` across `100%` of `0 < eps <= 1 / 48, 0 <= alpha <= 1` (`5.33x` wider than `< 1 / 256`), `0 < eps <= 1 / 40` on `2 / 3 <= alpha <= 1`, `0 < eps <= 1 / 36` on `7 / 8 <= alpha <= 1`, and `0 < eps <= 1 / 32` on `15 / 16 <= alpha <= 1`, compressing the remaining open `3`-vs-`1` window to `1 / 48 < eps < 1 / 8`.
    - `diagonalOpenTubeRadius_pos`, `coveredBySmallerHomothets_ninety_one_of_general_diagonal_open_tube` & `coveredBySmallerHomothets_ninety_one_of_general_adjFace_cone`: promotes the `1`D symmetric-contact closures to explicit `12`-dimensional open `l_infty`-tubes in `(0, 1)^{12}` around every `t in (0, 1) \ {1 / 4, 1 / 3}`, and closes four `S_4`-hub-indexed `12`-dimensional open asymmetric `adjFace` hypercubes around `(3 / 10, 7 / 10)`.
+
+8. **Critical `12`D Open Balls at `t = 1 / 4` & `t = 1 / 3`, Unbroken `t in (0, 1)` `12`D Open Diagonal Tube & Global `12`D High-Pair / `diagFace` Cones** (`CriticalBallsAndFullDiagonalTube.lean`):
+   - `polar_coord_abs_le_one` & `abs_det_four_sub_le`: proves `|w k| <= 1` for every `w in PolarPool` and a universal `4 x 4` row-telescoping determinant Lipschitz bound `|det(row) - det(ideal)| <= 2592 * eta` for vectors bounded by `3`.
+   - `not_hasSubcaseTwoBPolarCertificate_of_general_quarter_ball`, `coveredBySmallerHomothets_ninety_one_of_general_quarter_ball`, `not_hasSubcaseTwoBPolarCertificate_of_general_third_ball` & `coveredBySmallerHomothets_ninety_one_of_general_third_ball`: perturbs the five-box `256 / 189 > 1` obstruction at `t = 1 / 4` and the six-box `27 / 16 > 1` obstruction at `t = 1 / 3` across explicit `12`-dimensional open `l_infty`-balls `|c_{j,k} - 1 / 4| < 1 / 4194304` and `|c_{j,k} - 1 / 3| < 1 / 4194304` without `S_4` permutations.
+   - `fullDiagonalOpenTubeRadius_pos` & `coveredBySmallerHomothets_ninety_one_of_general_full_diagonal_open_tube`: removes both critical exceptions `{1 / 4, 1 / 3}` to establish an unbroken `12`-dimensional open `l_infty`-neighborhood around **every** diagonal parameter `t in (0, 1)`.
+   - `coveredBySmallerHomothets_ninety_one_of_general_high_pair_cone` & `coveredBySmallerHomothets_ninety_one_of_general_diagFace_cone`: closes six large `12`-dimensional open high-pair polyhedral cones (`1 < c_{i,j} + c_{j,i} - sum_{r != i, j} |c_{i,r} - c_{j,r}|`) and four `S_4`-hub-indexed `12`-dimensional open asymmetric `diagFace` hypercubes around `(3 / 8, 1 / 2)` (`|c_{i,j} - 3 / 8| < 1 / 1024`, `|c_{h,j} - 1 / 2| < 1 / 1024`).

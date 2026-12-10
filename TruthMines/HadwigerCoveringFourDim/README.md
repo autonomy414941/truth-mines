@@ -4,7 +4,7 @@ Clean-room Lean 4 formalization of the four-dimensional Hadwiger covering proble
 establishing an unconditional proof of `H_4 <= 92` together with a purely algebraic polar
 determinant reduction and unconditional solutions of major Case-2 Subcase-2b regimes for `H_4 <= 91`.
 
-## Module Overview (16,638 Lines, 13 Kernel-Verified Modules)
+## Module Overview (17,974 Lines, 14 Kernel-Verified Modules)
 
 1. `IlluminationAndHomothets.lean` — Boltyanski-Hadwiger equivalence between covering by smaller
    positive homothets and boundary illumination, affine invariance, and width-1 shared-illumination
@@ -111,3 +111,20 @@ determinant reduction and unconditional solutions of major Case-2 Subcase-2b reg
     asymmetric `adjFace` hypercubes around `(3 / 10, 7 / 10)` (`diagonalOpenTubeRadius_pos`,
     `coveredBySmallerHomothets_ninety_one_of_general_diagonal_open_tube`,
     `coveredBySmallerHomothets_ninety_one_of_general_adjFace_cone`).
+
+14. `CriticalBallsAndFullDiagonalTube.lean` — Universal `4 x 4` polar determinant Lipschitz bound
+    (`abs_det_four_sub_le`), polar coordinate bound `|w k| <= 1` (`polar_coord_abs_le_one`), and
+    perturbed quarter-box chord/direction/halfspace toolkit; explicit `12`-dimensional open
+    `l_infty`-balls of radius `1 / 4194304` around the critical diagonal parameters `t = 1 / 4`
+    (`256 / 189 > 1`, `not_hasSubcaseTwoBPolarCertificate_of_general_quarter_ball`,
+    `coveredBySmallerHomothets_ninety_one_of_general_quarter_ball`) and `t = 1 / 3` (`27 / 16 > 1`,
+    `not_hasSubcaseTwoBPolarCertificate_of_general_third_ball`,
+    `coveredBySmallerHomothets_ninety_one_of_general_third_ball`), completing an unbroken
+    `12`-dimensional open `l_infty`-neighborhood `fullDiagonalOpenTubeRadius t > 0` around **every**
+    diagonal parameter `t in (0, 1)` (`fullDiagonalOpenTubeRadius_pos`,
+    `coveredBySmallerHomothets_ninety_one_of_general_full_diagonal_open_tube`); and global
+    `12`-dimensional non-midpoint closures across six open high-pair polyhedral cones
+    (`1 < c i j + c j i - sum_{r != i, j} |c i r - c j r|`,
+    `coveredBySmallerHomothets_ninety_one_of_general_high_pair_cone`) and four `S_4`-hub-indexed
+    `12`-dimensional open asymmetric `diagFace` hypercubes around `(3 / 8, 1 / 2)` (radius
+    `1 / 1024`, `coveredBySmallerHomothets_ninety_one_of_general_diagFace_cone`).
