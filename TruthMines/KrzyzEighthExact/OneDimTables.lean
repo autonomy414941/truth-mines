@@ -604,7 +604,7 @@ private lemma checkChain_append :
       simp only [List.cons_append, checkChain, Bool.and_eq_true] at h1 ⊢
       exact ⟨h1.1, checkChain_append xs ys x.kb b c h1.2 h2⟩
 
-def tailCells1 : List TailCell := [
+def tailCellsNearSevenHalves : List TailCell := [
   { ka := 448, kb := 449, L := vec9 4390 (-8526) 3792 (-1098) (-2483) (-1226) 193 1121 (-80), M := vec9 3488 (-2619) (-6099) 2428 3815 982 (-1246) (-805) 73, r1 := 93, r2 := 2912 },
   { ka := 449, kb := 450, L := vec9 4392 (-8502) 3788 (-1133) (-2489) (-1210) 210 1131 (-100), M := vec9 3505 (-2627) (-6088) 2471 3807 944 (-1281) (-804) 84, r1 := 73, r2 := 2905 },
   { ka := 450, kb := 451, L := vec9 4391 (-8478) 3782 (-1167) (-2476) (-1166) 248 1140 (-120), M := vec9 3515 (-2632) (-6091) 2521 3805 925 (-1305) (-798) 94, r1 := 49, r2 := 2897 },
@@ -616,7 +616,7 @@ def tailCells1 : List TailCell := [
   { ka := 459, kb := 461, L := vec9 4410 (-8243) 3744 (-1501) (-2427) (-874) 467 1221 (-253), M := vec9 3651 (-2691) (-6007) 2906 3773 569 (-1602) (-776) 203, r1 := 66, r2 := 5664 }
 ]
 
-def tailCells2 : List TailCell := [
+def tailCellsLowerMid : List TailCell := [
   { ka := 461, kb := 463, L := vec9 4411 (-8203) 3746 (-1553) (-2416) (-825) 494 1230 (-272), M := vec9 3673 (-2712) (-5973) 2970 3761 480 (-1675) (-785) 219, r1 := 107, r2 := 5636 },
   { ka := 463, kb := 465, L := vec9 4395 (-8178) 3749 (-1586) (-2370) (-747) 545 1245 (-301), M := vec9 3670 (-2728) (-5960) 3053 3773 444 (-1682) (-752) 249, r1 := 85, r2 := 5608 },
   { ka := 465, kb := 469, L := vec9 4387 (-8123) 3752 (-1651) (-2367) (-707) 581 1256 (-369), M := vec9 3690 (-2750) (-5921) 3172 3718 342 (-1783) (-731) 283, r1 := 93, r2 := 11161 },
@@ -628,7 +628,7 @@ def tailCells2 : List TailCell := [
   { ka := 489, kb := 493, L := vec9 4296 (-7780) 3781 (-2072) (-1965) 29 943 1277 (-692), M := vec9 3753 (-2986) (-5587) 3924 3544 (-425) (-2231) (-484) 582, r1 := 69, r2 := 10596 }
 ]
 
-def tailCells3 : List TailCell := [
+def tailCellsCentralMid : List TailCell := [
   { ka := 493, kb := 497, L := vec9 4267 (-7750) 3820 (-2071) (-1919) 107 1017 1281 (-754), M := vec9 3738 (-3037) (-5496) 4048 3482 (-505) (-2303) (-475) 607, r1 := 101, r2 := 10523 },
   { ka := 497, kb := 501, L := vec9 4228 (-7726) 3835 (-2084) (-1814) 180 1000 1260 (-761), M := vec9 3706 (-3090) (-5451) 4174 3450 (-619) (-2341) (-416) 679, r1 := 80, r2 := 10456 },
   { ka := 501, kb := 505, L := vec9 4201 (-7679) 3871 (-2133) (-1719) 332 1060 1253 (-815), M := vec9 3698 (-3118) (-5366) 4271 3470 (-738) (-2358) (-389) 687, r1 := 43, r2 := 10395 },
@@ -640,7 +640,7 @@ def tailCells3 : List TailCell := [
   { ka := 545, kb := 553, L := vec9 3670 (-7499) 4421 (-1997) (-906) 1019 1149 970 (-1246), M := vec9 3212 (-3650) (-4443) 5389 2957 (-1696) (-2633) 101 1065, r1 := 81, r2 := 20221 }
 ]
 
-def tailCells4 : List TailCell := [
+def tailCellsUpperMid : List TailCell := [
   { ka := 553, kb := 561, L := vec9 3549 (-7490) 4558 (-1954) (-790) 1162 1202 909 (-1281), M := vec9 3075 (-3749) (-4310) 5477 2808 (-1849) (-2684) 173 1113, r1 := 33, r2 := 20213 },
   { ka := 561, kb := 569, L := vec9 3407 (-7475) 4680 (-1915) (-758) 1186 1239 891 (-1245), M := vec9 2942 (-3829) (-4105) 5566 2695 (-1946) (-2627) 190 1075, r1 := 6853, r2 := 20212 },
   { ka := 569, kb := 577, L := vec9 3209 (-7445) 4866 (-1857) (-845) 1099 1250 846 (-1111), M := vec9 2760 (-3849) (-3828) 5668 2667 (-1892) (-2471) 158 957, r1 := 20836, r2 := 20210 },
@@ -652,7 +652,7 @@ def tailCells4 : List TailCell := [
   { ka := 625, kb := 641, L := vec9 3589 (-6711) 2804 (-3534) 1237 2737 1135 (-573) (-675), M := vec9 4054 (-3611) (-2765) 7041 1038 (-2092) (-368) 1398 762, r1 := 92, r2 := 39314 }
 ]
 
-def tailCells5 : List TailCell := [
+def tailCellsFarSeven : List TailCell := [
   { ka := 641, kb := 657, L := vec9 3650 (-6519) 2474 (-3651) 1713 2799 913 (-873) (-500), M := vec9 4280 (-3562) (-2537) 6979 325 (-2171) 169 1610 584, r1 := 170, r2 := 38503 },
   { ka := 657, kb := 673, L := vec9 (-3647) 6377 (-2340) 3623 (-2104) (-2698) (-645) 1098 330, M := vec9 4334 (-3583) (-2302) 6948 (-234) (-2228) 613 1676 397, r1 := 109, r2 := 37497 },
   { ka := 673, kb := 705, L := vec9 (-3536) 6274 (-2386) 3464 (-2462) (-2422) (-321) 1304 50, M := vec9 4190 (-3710) (-1877) 6976 (-857) (-2276) 1107 1619 67, r1 := 73, r2 := 72711 },
@@ -666,28 +666,28 @@ def tailCells5 : List TailCell := [
 ]
 
 def tailCells : List TailCell :=
-  tailCells1 ++ tailCells2 ++ tailCells3 ++ tailCells4 ++ tailCells5
+  tailCellsNearSevenHalves ++ tailCellsLowerMid ++ tailCellsCentralMid ++ tailCellsUpperMid ++ tailCellsFarSeven
 
 def checkTailEndpointB0 : Bool :=
   let ehiTail : ℤ := (powHi30 (4 * 904) : ℤ)
   let sumSqInt : ℤ := sumRange9 fun k => (pInt8 k 1808) ^ 2
   decide (1000000 * ehiTail * sumSqInt < 735 * 735 * (fpScale30 : ℤ) * pDenom8 ^ 2)
 
-private theorem tailCells1_ok : checkChain tailCells1 448 461 = true := by decide
-private theorem tailCells2_ok : checkChain tailCells2 461 493 = true := by decide
-private theorem tailCells3_ok : checkChain tailCells3 493 553 = true := by decide
-private theorem tailCells4_ok : checkChain tailCells4 553 641 = true := by decide
-private theorem tailCells5_ok : checkChain tailCells5 641 904 = true := by decide
+private theorem tailCellsNearSevenHalves_ok : checkChain tailCellsNearSevenHalves 448 461 = true := by decide
+private theorem tailCellsLowerMid_ok : checkChain tailCellsLowerMid 461 493 = true := by decide
+private theorem tailCellsCentralMid_ok : checkChain tailCellsCentralMid 493 553 = true := by decide
+private theorem tailCellsUpperMid_ok : checkChain tailCellsUpperMid 553 641 = true := by decide
+private theorem tailCellsFarSeven_ok : checkChain tailCellsFarSeven 641 904 = true := by decide
 
 theorem allTailCells_ok : checkChain tailCells 448 904 = true := by
   unfold tailCells
   exact checkChain_append _ _ 448 641 904
     (checkChain_append _ _ 448 553 641
       (checkChain_append _ _ 448 493 553
-        (checkChain_append _ _ 448 461 493 tailCells1_ok tailCells2_ok)
-        tailCells3_ok)
-      tailCells4_ok)
-    tailCells5_ok
+        (checkChain_append _ _ 448 461 493 tailCellsNearSevenHalves_ok tailCellsLowerMid_ok)
+        tailCellsCentralMid_ok)
+      tailCellsUpperMid_ok)
+    tailCellsFarSeven_ok
 
 theorem tailEndpointB0_ok : checkTailEndpointB0 = true := by decide
 
