@@ -1,3 +1,4 @@
+import TruthMines.ShannonCapacitySevenCycle.GrammarEvaluator
 import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -405,13 +406,6 @@ theorem shannonCapacity_gt_of_indepSet {V : Type*} [Fintype V] (G : SimpleGraph 
 end ShannonCapacity
 
 section SevenCycle
-
-/-- Computable Boolean check for strong separation (non-confusability) of two vertices in `C₇`:
-both indices lie in `0..6` and their cyclic distance is at least `2` (`|a - b| ∈ {2, 3, 4, 5}`). -/
-def sevenCycleSepBool (a b : ℕ) : Bool :=
-  Bool.and (Bool.and (Nat.ble (Nat.add a 1) 7) (Nat.ble (Nat.add b 1) 7))
-    (let diff := if Nat.ble b a then Nat.sub a b else Nat.sub b a
-     Bool.and (Nat.ble 2 diff) (Nat.ble diff 5))
 
 theorem sevenCycleSepBool_iff {x y : Fin 7} :
     sevenCycleSepBool x.val y.val = true ↔

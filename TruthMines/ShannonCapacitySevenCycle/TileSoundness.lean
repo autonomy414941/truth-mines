@@ -21,6 +21,8 @@ set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacitySevenCycle
 
+noncomputable section
+
 /-! ## List Sum & Indexing Helpers -/
 
 theorem list_getD_eq_getElem {α : Type} (xs : List α) (d : α) {i : ℕ} (hi : i < xs.length) :
@@ -144,12 +146,7 @@ theorem evalBase_div_pow_mod {Base : ℕ} (hB : 0 < Base) :
 
 private theorem zipAddList_cons_eq (x y : ℕ) (rxs rys : List ℕ) :
     zipAddList (x :: rxs) (y :: rys) = (x + y) :: zipAddList rxs rys := by
-  conv_lhs => unfold zipAddList
-  dsimp only
-  cases h0 : Nat.beq (Nat.add x y) 0
-  · rfl
-  · have hxy0 : x + y = 0 := Nat.eq_of_beq_eq_true h0
-    simp only [↓reduceIte, hxy0]
+  rw [zipAddList_cons_cons, forceNat_eq, seqList_eq, nat_add_eq]
 
 theorem zipAddList_getD :
     ∀ (xs ys : List ℕ) (i : ℕ),
@@ -182,12 +179,7 @@ theorem evalBase_zipAddList (Base : ℕ) :
 
 private theorem zipSubList_cons_eq (x y : ℕ) (rxs rys : List ℕ) :
     zipSubList (x :: rxs) (y :: rys) = (x - y) :: zipSubList rxs rys := by
-  conv_lhs => unfold zipSubList
-  dsimp only
-  cases h0 : Nat.beq (Nat.sub x y) 0
-  · rfl
-  · have hxy0 : x - y = 0 := Nat.eq_of_beq_eq_true h0
-    simp only [↓reduceIte, hxy0]
+  rw [zipSubList_cons_cons, forceNat_eq, seqList_eq, nat_sub_eq]
 
 theorem zipSubList_getD :
     ∀ (xs ys : List ℕ) (i : ℕ),
@@ -486,8 +478,8 @@ theorem extractAddDots_spec (Xprev X Z b : ℕ) (hZ : 0 < Z) :
       have hmul : evalBase Z (r0 :: rrps) * b = r0 * b + Z * (evalBase Z rrps * b) := by
         simp only [evalBase_cons]; ring
       rw [hmul]
-      unfold extractAddDots
-      simp only [nat_mod_eq, nat_div_eq, nat_add_eq]
+      rw [extractAddDots_cons]
+      simp only [forceNat_eq, seqList_eq, nat_mod_eq, nat_div_eq, nat_add_eq]
       have hmod : (r0 * b + Z * (evalBase Z rrps * b)) % Z = r0 * b := by
         rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr0]
       have hdiv : (r0 * b + Z * (evalBase Z rrps * b)) / Z = evalBase Z rrps * b := by
@@ -503,7 +495,7 @@ theorem popPackRows_spec :
       (popPackRows rows).2 = rows.map List.tail
   | [] => ⟨rfl, rfl⟩
   | r :: rs => by
-      unfold popPackRows
+      rw [popPackRows_cons]
       rcases popPackRows_spec rs with ⟨h1, h2⟩
       cases r with
       | nil => simp [h1, h2]
@@ -520,7 +512,7 @@ theorem dotBatch64_spec (Xprev X Z : ℕ) (hZ : 0 < Z) :
             evalBase 1 ((List.range bs.length).map (fun i =>
               (((curRows.getD m []).getD i 0 * bs.getD i 0) / Xprev) % X)))
   | [], curRows, acc, _, haccLen, _ => by
-      unfold dotBatch64
+      rw [dotBatch64_nil]
       apply List.ext_getElem
       · simp [haccLen]
       · intro m hm1 hm2
@@ -529,9 +521,9 @@ theorem dotBatch64_spec (Xprev X Z : ℕ) (hZ : 0 < Z) :
           List.map_nil, evalBase_nil, Nat.add_zero]
         exact (list_getD_eq_getElem acc 0 hm1).symm
   | b :: rbs, curRows, acc, hlen4, haccLen, hlt => by
-      unfold dotBatch64
+      rw [dotBatch64_cons]
+      simp only [seqProd_eq, forceNat_eq, seqList_eq]
       rcases popPackRows_spec curRows with ⟨hRps, hRem⟩
-      dsimp only
       rw [hRps, hRem]
       have hrpsLen : (curRows.map (fun r => r.getD 0 0)).length ≤ 4 := by
         simpa using hlen4
@@ -611,7 +603,7 @@ private theorem buildVRStep_inv (vCnt vLo : ℕ) (rowsPacked : BST ℕ) (st : Bu
   | cont j tot maxLen acc =>
       rcases h with ⟨hjle, hacc, hstrict, htot, hmax⟩
       unfold buildVRStep
-      simp only [nat_ble_eq_true, nat_add_eq]
+      simp only [bcond_eq_ite, seqList_eq, forceNat_eq, nat_ble_eq_true, nat_add_eq]
       by_cases hj : vCnt ≤ j
       · simp only [hj, ↓reduceIte]
         have hjEq : j = vCnt := by omega
@@ -622,7 +614,7 @@ private theorem buildVRStep_inv (vCnt vLo : ℕ) (rowsPacked : BST ℕ) (st : Bu
         have hjLt : j < vCnt := by omega
         set row := unpackPairsFO (rowsPacked.getD 0 (vLo + j))
         by_cases hrow : isStrictPairs row = true
-        · simp only [hrow, Bool.not_true, lenList_eq, Nat.add_zero]
+        · simp only [hrow, Bool.not_true, Bool.false_eq_true, ↓reduceIte, lenList_eq, Nat.add_zero]
           by_cases hle : maxLen ≤ row.length
           · simp only [hle, ↓reduceIte]
             refine ⟨hjLt, ?_, ?_, ?_, ?_⟩
@@ -672,9 +664,9 @@ theorem buildVR_sound {tLoop : BLoop} {vCnt vLo : ℕ} {rowsPacked : BST ℕ}
 theorem finishZeroPad_eq :
     ∀ (k : ℕ) (revAcc : List ℕ),
       finishZeroPad k revAcc = revAcc.reverse ++ List.replicate k 0
-  | 0, revAcc => by simp [finishZeroPad, revList_eq]
+  | 0, revAcc => by rw [finishZeroPad_zero, revList_eq]; simp
   | k + 1, revAcc => by
-      rw [finishZeroPad, finishZeroPad_eq k (0 :: revAcc)]
+      rw [finishZeroPad_succ, finishZeroPad_eq k (0 :: revAcc)]
       simp [List.replicate_succ]
 
 def wCoeff (kjList : List (ℕ × ℕ)) (powBBST : BST ℕ) (c m : ℕ) : ℕ :=
@@ -763,8 +755,8 @@ private theorem evalKJ64Step_inv (b1 nCols nChunks vCnt X cnt0 : ℕ)
   | cont n minCode curC curW cntAcc revChunks =>
       rcases h with ⟨hcurC, hcurCLe, hrevLen, kjList, hpair, hmem, hchunks, hcurW, hgt, hcnt⟩
       unfold evalKJ64Step
-      simp only [nat_beq_eq_true, nat_mod_eq, nat_div_eq, nat_sub_eq, nat_add_eq, nat_ble_eq_true,
-        nat_mul_eq]
+      simp only [bcond_eq_ite, nat_beq_eq_true, nat_mod_eq, nat_div_eq, nat_sub_eq, nat_add_eq,
+        nat_ble_eq_true, nat_mul_eq]
       have finish_ok (hLt : curC < nChunks) :
           EvalKJ64Inv b1 nCols nChunks vCnt X cnt0 avBST powBBST vRowsBST
             (.done (finishZeroPad (nChunks - (curC + 1)) (curW :: revChunks)) cntAcc) := by
@@ -1041,7 +1033,7 @@ theorem buildWPolyChunks64_sound_aux {tLoop : BLoop} {nCols nChunks vCnt X : ℕ
             evalBase X ((List.range 64).map (wCoeffAll (allTriples.filter (fun t => decide (t.1 = b1))) powBBST c)))) := by
   induction bvGroups generalizing minB wTot cnt acc wPolyBST wTot' cnt' with
   | nil =>
-      rw [buildWPolyChunks64.eq_1] at hEq
+      rw [buildWPolyChunks64_nil] at hEq
       injection hEq with hEq1
       injection hEq1 with hbst hEq2
       injection hEq2 with hwTotEq hcntEq
@@ -1060,7 +1052,8 @@ theorem buildWPolyChunks64_sound_aux {tLoop : BLoop} {nCols nChunks vCnt X : ℕ
       exact haccGet b1
   | cons hd rest ih =>
       rcases hd with ⟨b1, kjPacked⟩
-      rw [buildWPolyChunks64.eq_2] at hEq
+      rw [buildWPolyChunks64_cons] at hEq
+      dsimp only at hEq
       by_cases hbad : ¬(minB ≤ b1) ∨ kjPacked = 0
       · have hbadT : Bool.or (Bool.not (Nat.ble minB b1)) (Nat.beq kjPacked 0) = true := by
           simp; omega
@@ -1082,7 +1075,7 @@ theorem buildWPolyChunks64_sound_aux {tLoop : BLoop} {nCols nChunks vCnt X : ℕ
             rcases res with ⟨wChunks, cnt1⟩
             rw [hRun] at hEq
             dsimp only at hEq
-            rw [nat_add_eq] at hEq
+            simp only [seqList_eq, nat_add_eq] at hEq
             rcases evalKJ64_sound hChunks hnChunks hX hRun with
               ⟨kjList, hkjPair, hkjMem, hwcLen, hwcGet, hcnt1⟩
             rcases hPrev with ⟨prevTriples, hpPair, hpMem, hcnt, hwGet, haccGet⟩
@@ -1256,6 +1249,7 @@ private theorem subRStep_inv {selfB nChunks X : ℕ} {powBBST : BST ℕ} {wPolyB
   | cont n acc =>
       rcases hs with ⟨doneBs, hEqDec, hSelfNot, hAccLen, hAccGet⟩
       unfold subRStep
+      simp only [bcond_eq_ite, seqList_eq]
       by_cases hn0 : n = 0
       · subst hn0
         simp only [Nat.beq_refl, ↓reduceIte, SubRInv]
@@ -1358,10 +1352,9 @@ theorem subR_sound {tLoop : BLoop} {selfB nChunks X : ℕ} {powBBST : BST ℕ} {
 
 theorem finishBaseTail_eq :
     ∀ (remBase revAcc : List ℕ), finishBaseTail remBase revAcc = revAcc.reverse ++ remBase
-  | [], revAcc => by simp [finishBaseTail, revList_eq]
+  | [], revAcc => by rw [finishBaseTail_nil, revList_eq]
   | b :: rbs, revAcc => by
-      unfold finishBaseTail
-      rw [finishBaseTail_eq rbs (b :: revAcc)]
+      rw [finishBaseTail_cons, finishBaseTail_eq rbs (b :: revAcc)]
       simp [List.append_assoc]
 
 private theorem list_getD_set_zero :
@@ -1491,6 +1484,7 @@ private theorem subLMaskStep_inv {sepLByA : BST (BST ℕ)} {avBST pow2_256BST po
       have hCurValid : SubLChunkValid sepLByA avBST X selfA curC curP :=
         ⟨curCs, hCsLen, hCs01, hCurPEq, hCsSep⟩
       unfold subLMaskStep
+      simp only [bcond_eq_ite, forceNat_eq]
       by_cases hks0 : ksN = 0
       · subst hks0
         simp only [Nat.beq_refl, ↓reduceIte, SubLMaskInv]
@@ -1709,7 +1703,7 @@ theorem buildPreL64_sound_aux {tLoop : BLoop} {sepLByA : BST (BST ℕ)}
       SubLRowValid sepLByA avBST X nChunks a (preLBST.getD [] a) := by
   induction auHints generalizing minA acc preLBST with
   | nil =>
-      unfold buildPreL64 at hEq
+      rw [buildPreL64_nil] at hEq
       injection hEq with hbst
       have hnodup : acc.reverse.Pairwise (fun x y => x.1 < y.1) := by
         rw [List.pairwise_reverse]; exact haccPair
@@ -1719,7 +1713,8 @@ theorem buildPreL64_sound_aux {tLoop : BLoop} {sepLByA : BST (BST ℕ)}
       exact haccVal a
   | cons hd rest ih =>
       rcases hd with ⟨a, ksPacked⟩
-      unfold buildPreL64 at hEq
+      rw [buildPreL64_cons] at hEq
+      simp only [bcond_eq_ite] at hEq
       by_cases hmin : minA ≤ a
       · have hminF : Bool.not (Nat.ble minA a) = false := by simp [hmin]
         rw [hminF] at hEq
@@ -1771,6 +1766,7 @@ theorem buildPreL64_sound_aux {tLoop : BLoop} {sepLByA : BST (BST ℕ)}
               | some chunks =>
                   rw [hRun] at hEq
                   dsimp only at hEq
+                  rw [seqList_eq] at hEq
                   have hChunksValid := subLMask_sound hOnes (hBaseMatch.symm.trans hBase)
                     havLt hp2 hX hRun
                   rw [← hBaseMatch] at hEq
@@ -1820,10 +1816,10 @@ private theorem lookupBatchRows_spec (preLBST : BST (List ℕ)) :
       subst h
       exact ⟨rfl, fun _ ha => nomatch ha⟩
   | a :: ras, rows, h => by
-      unfold lookupBatchRows at h
+      rw [lookupBatchRows_cons] at h
       by_cases hemp : (preLBST.getD [] a).isEmpty
       · simp [hemp] at h
-      · simp only [hemp, Bool.false_eq_true, ↓reduceIte] at h
+      · simp only [bcond_eq_ite, hemp, Bool.false_eq_true, ↓reduceIte] at h
         cases hRec : lookupBatchRows preLBST ras with
         | none => rw [hRec] at h; simp at h
         | some rs =>
@@ -1842,7 +1838,8 @@ private theorem pushBatchPairs_map_spec (f : ℕ → ℕ) :
         acc.reverse ++ as.map (fun a => (a, f a + 1))
   | [], acc => by simp [pushBatchPairs]
   | a :: ras, acc => by
-      simp only [List.map_cons, pushBatchPairs, nat_add_eq]
+      rw [List.map_cons, pushBatchPairs_cons]
+      simp only [forceNat_eq, nat_add_eq]
       rw [pushBatchPairs_map_spec f ras ((a, f a + 1) :: acc)]
       simp [List.append_assoc]
 
@@ -1876,6 +1873,8 @@ private theorem mul4Step_inv {Xprev X Z : ℕ} {preB : List ℕ} {preLBST : BST 
           subst hAppEq
           exact ⟨hDoneNe, hRevEq⟩
       | cons a0 qRest =>
+          unfold mul4Step
+          simp only [bcond_eq_ite, seqProd_eq, seqList_eq]
           change Mul4Inv Xprev X preB preLBST qAs0
             (let (batchAs, restAs) := takeDrop4 (a0 :: qRest)
              match lookupBatchRows preLBST batchAs with
@@ -1884,7 +1883,7 @@ private theorem mul4Step_inv {Xprev X Z : ℕ} {preB : List ℕ} {preLBST : BST 
                  let initAcc := repVal (lenList batchAs 0) 0
                  let zs := dotBatch64 Xprev X Z batchRows preB initAcc
                  let revPairs' := pushBatchPairs batchAs zs revPairs
-                 if restAs.isEmpty then .done (revList revPairs' [])
+                 if restAs.isEmpty = true then .done (revList revPairs' [])
                  else .cont restAs revPairs')
           rcases htd : takeDrop4 (a0 :: qRest) with ⟨batchAs, restAs⟩
           have htdSpec := takeDrop4_spec (a0 :: qRest)
@@ -1980,7 +1979,8 @@ theorem subR_le_wTot {tLoop : BLoop} {selfB nChunks : ℕ} {wPolyBST : BST (List
       | done _ => exact hs
       | cont n acc =>
           rcases hs with ⟨hLen, hLe⟩
-          dsimp only [subRStep]
+          unfold subRStep
+          simp only [bcond_eq_ite, seqList_eq]
           cases hn0 : Nat.beq n 0
           · simp only [Bool.false_eq_true, ↓reduceIte]
             cases hr0 : Nat.beq (Nat.mod n 65536) 0
@@ -2317,7 +2317,7 @@ theorem evalAllBu64_sound_aux {tUnpack tLoop : BLoop} {sepLByA : BST (BST ℕ)}
         ((zByBBST.getD .empty b).getD 0 a) := by
   induction buGroups generalizing minB acc zByBBST with
   | nil =>
-      unfold evalAllBu64 at hEq
+      rw [evalAllBu64_nil] at hEq
       injection hEq with hbst
       have hnodup : acc.reverse.Pairwise (fun x y => x.1 < y.1) := by
         rw [List.pairwise_reverse]; exact haccPair
@@ -2329,7 +2329,8 @@ theorem evalAllBu64_sound_aux {tUnpack tLoop : BLoop} {sepLByA : BST (BST ℕ)}
       exact haccVal b a hNodupB hNe0
   | cons hd rest ih =>
       rcases hd with ⟨b, qAsPacked⟩
-      unfold evalAllBu64 at hEq
+      rw [evalAllBu64_cons] at hEq
+      simp only [bcond_eq_ite] at hEq
       by_cases hmin : minB ≤ b
       · have hminF : Bool.not (Nat.ble minB b) = false := by simp [hmin]
         rw [hminF] at hEq
@@ -2355,6 +2356,7 @@ theorem evalAllBu64_sound_aux {tUnpack tLoop : BLoop} {sepLByA : BST (BST ℕ)}
               | some preB =>
                   rw [hSubR] at hEq
                   dsimp only at hEq
+                  rw [seqList_eq] at hEq
                   rcases subR_le_wTot hwLen hSubR with ⟨hPreBLen, hPreBLe⟩
                   have hZPos : 0 < Z := by
                     rw [hZ]; positivity
@@ -2494,8 +2496,7 @@ theorem numberList_spec :
       numberList xs i acc = acc.reverse ++ (List.range xs.length).map (fun k => (i + k, xs.getD k 65537))
   | [], _, acc => by simp [numberList, revList_eq]
   | x :: rxs, i, acc => by
-      unfold numberList
-      rw [nat_add_eq, numberList_spec rxs (i + 1) ((i, x) :: acc)]
+      rw [numberList_cons, forceNat_eq, nat_add_eq, numberList_spec rxs (i + 1) ((i, x) :: acc)]
       simp only [List.reverse_cons, List.append_assoc, List.singleton_append, List.length_cons,
         List.range_succ_eq_map, List.map_cons, Nat.add_zero, List.getD_cons_zero, List.map_map]
       congr 2
@@ -2644,60 +2645,70 @@ private theorem allTriples_surj_and_card {nCols vCnt vLo : ℕ}
   simp only [proj, Prod.mk.injEq] at hpEq
   exact ⟨t, htAll, htj', hpEq.1, hpEq.2⟩
 
-private theorem mem_filterSliceSep {vLo vHi x : ℕ} (hLo : vLo ≤ x) (hHi : x < vHi) :
-    ∀ (vs acc : List ℕ), vs.Pairwise (· < ·) →
-      (x ∈ acc ∨ x ∈ vs) → x ∈ filterSliceSep vLo vHi vs acc
-  | [], acc, _, h => by
-      rcases h with hacc | hvs
-      · simp [filterSliceSep, revList_eq, hacc]
-      · nomatch hvs
-  | v :: rvs, acc, hPair, h => by
-      rcases List.pairwise_cons.mp hPair with ⟨hvLt, hrvsPair⟩
-      unfold filterSliceSep
-      by_cases h1 : vHi ≤ v
-      · rw [Nat.ble_eq.mpr h1]
-        simp only [↓reduceIte, revList_eq, List.append_nil, List.mem_reverse]
-        rcases h with hacc | hvs
-        · exact hacc
-        · exfalso
-          rcases List.mem_cons.mp hvs with rfl | htl
-          · omega
-          · have := hvLt x htl; omega
-      · have h1F : Nat.ble vHi v = false := by simp; omega
-        rw [h1F]
-        simp only [Bool.false_eq_true, ↓reduceIte]
-        by_cases h2 : vLo ≤ v
-        · rw [Nat.ble_eq.mpr h2]
-          simp only [↓reduceIte]
-          apply mem_filterSliceSep hLo hHi rvs (v :: acc) hrvsPair
-          rcases h with hacc | hvs
-          · exact Or.inl (List.mem_cons_of_mem v hacc)
-          · rcases List.mem_cons.mp hvs with rfl | htl
-            · exact Or.inl List.mem_cons_self
-            · exact Or.inr htl
-        · have h2F : Nat.ble vLo v = false := by simp; omega
-          rw [h2F]
-          simp only [Bool.false_eq_true, ↓reduceIte]
-          apply mem_filterSliceSep hLo hHi rvs acc hrvsPair
-          rcases h with hacc | hvs
-          · exact Or.inl hacc
-          · rcases List.mem_cons.mp hvs with rfl | htl
-            · omega
-            · exact Or.inr htl
+private theorem checkSliceMaskLanes_sound (Yu uIdx vLo B : ℕ) (powBBST : BST ℕ) :
+    ∀ (fuel j remMask : ℕ),
+      checkSliceMaskLanes fuel Yu uIdx vLo B powBBST j remMask = true →
+      ∀ d < fuel, uIdx < vLo + (j + d) → Nat.testBit remMask d = true →
+        (Yu / powBBST.getD 0 (j + d)) % B = 0
+  | 0, _, _, _, _, hd, _, _ => nomatch hd
+  | fuel + 1, j, remMask, h, d, hd, huLt, hBit => by
+      rw [checkSliceMaskLanes_succ] at h
+      simp only [bcond_eq_ite, forceNat_eq, nat_mod_eq, nat_div_eq, nat_add_eq] at h
+      cases hRem0 : Nat.beq remMask 0
+      · rw [hRem0] at h
+        simp only [Bool.false_eq_true, ↓reduceIte] at h
+        cases d with
+        | zero =>
+            rw [Nat.add_zero] at huLt ⊢
+            rw [Nat.testBit_zero] at hBit
+            have hMod1 : remMask % 2 = 1 := of_decide_eq_true hBit
+            have hSkipF : Bool.or (Nat.beq (remMask % 2) 0) (Nat.ble (vLo + j) uIdx) = false := by
+              rw [hMod1]
+              simp only [Bool.or_eq_false_iff, nat_beq_eq_false, nat_ble_eq_false]
+              exact ⟨by decide, huLt⟩
+            rw [hSkipF] at h
+            simp only [Bool.false_eq_true, ↓reduceIte] at h
+            cases hLane : Nat.beq ((Yu / powBBST.getD 0 j) % B) 0
+            · rw [hLane] at h; simp at h
+            · exact Nat.eq_of_beq_eq_true hLane
+        | succ d' =>
+            rw [Nat.testBit_succ] at hBit
+            have hNext : checkSliceMaskLanes fuel Yu uIdx vLo B powBBST (j + 1) (remMask / 2) = true := by
+              cases hSkip : Bool.or (Nat.beq (remMask % 2) 0) (Nat.ble (vLo + j) uIdx)
+              · rw [hSkip] at h
+                simp only [Bool.false_eq_true, ↓reduceIte] at h
+                cases hLane : Nat.beq ((Yu / powBBST.getD 0 j) % B) 0
+                · rw [hLane] at h; simp at h
+                · rw [hLane] at h; simpa using h
+              · rw [hSkip] at h; simpa using h
+            have hIdxEq : j + 1 + d' = j + (d' + 1) := by omega
+            have huLt' : uIdx < vLo + (j + 1 + d') := by rw [hIdxEq]; exact huLt
+            have hRes := checkSliceMaskLanes_sound Yu uIdx vLo B powBBST fuel (j + 1) (remMask / 2)
+              hNext d' (Nat.lt_of_succ_lt_succ hd) huLt' hBit
+            rwa [hIdxEq] at hRes
+      · have hr0 : remMask = 0 := Nat.eq_of_beq_eq_true hRem0
+        subst hr0
+        simp at hBit
 
-private theorem allLanesZero_spec (Yu vLo B : ℕ) (powBBST : BST ℕ) :
-    ∀ (vs : List ℕ), allLanesZero Yu vLo B powBBST vs = true →
-      ∀ v ∈ vs, (Yu / powBBST.getD 0 (v - vLo)) % B = 0
-  | [], _, _, hv => nomatch hv
-  | v :: rvs, h, x, hx => by
-      dsimp only [allLanesZero] at h
-      cases h0 : Nat.beq (Nat.mod (Nat.div Yu (powBBST.getD 0 (Nat.sub v vLo))) B) 0
-      · rw [h0] at h; simp at h
-      · rw [h0] at h
-        simp only [↓reduceIte] at h
-        rcases List.mem_cons.mp hx with rfl | htl
-        · simpa [nat_beq_eq_true, nat_mod_eq, nat_div_eq, nat_sub_eq] using h0
-        · exact allLanesZero_spec Yu vLo B powBBST rvs h x htl
+private theorem sliceMask_testBit_eq {bandMask vLo vHi v : ℕ}
+    (hSameBand : vLo / 256 = (vHi - 1) / 256)
+    (hvLo : vLo ≤ v) (hvHi : v < vHi) :
+    Nat.testBit ((bandMask / 2 ^ (vLo % 256)) % 2 ^ (vHi - vLo)) (v - vLo) =
+      Nat.testBit bandMask (v % 256) := by
+  have hjLt : v - vLo < vHi - vLo := by omega
+  rw [Nat.testBit_mod_two_pow]
+  simp only [hjLt, decide_true, Bool.true_and]
+  rw [Nat.testBit_div_two_pow]
+  have hvBand : v / 256 = vLo / 256 := by
+    have h1 : vLo / 256 ≤ v / 256 := Nat.div_le_div_right hvLo
+    have h2 : v / 256 ≤ (vHi - 1) / 256 := Nat.div_le_div_right (by omega)
+    omega
+  have hModEq : v - vLo + vLo % 256 = v % 256 := by
+    have hD1 := Nat.div_add_mod v 256
+    have hD2 := Nat.div_add_mod vLo 256
+    rw [hvBand] at hD1
+    omega
+  rw [hModEq]
 
 private theorem sumRowZ_spec (zByBBST : BST (BST ℕ)) :
     ∀ (row : List (ℕ × ℕ)) (acc Yu : ℕ),
@@ -2709,10 +2720,11 @@ private theorem sumRowZ_spec (zByBBST : BST (BST ℕ)) :
       subst h
       exact ⟨(fun _ hp => nomatch hp), by simp⟩
   | (a, b) :: rest, acc, Yu, h => by
-      dsimp only [sumRowZ] at h
+      rw [sumRowZ_cons] at h
+      dsimp only at h
       cases h0 : Nat.beq ((zByBBST.getD .empty b).getD 0 a) 0
       · rw [h0] at h
-        simp only [Bool.false_eq_true, ↓reduceIte, nat_add_eq, nat_sub_eq] at h
+        simp only [bcond_eq_ite, Bool.false_eq_true, ↓reduceIte, forceNat_eq, nat_add_eq, nat_sub_eq] at h
         rcases sumRowZ_spec zByBBST rest
           (acc + ((zByBBST.getD .empty b).getD 0 a - 1)) Yu h with ⟨hRestNe, hYuEq⟩
         have hHeadNe : (zByBBST.getD .empty b).getD 0 a ≠ 0 := by
@@ -2811,10 +2823,10 @@ private theorem nodup_sum_eq_one_other_zero {α : Type} {xs : List α} {wt : α 
         · exact hhd0
         · exact ih htlNodup hx0Tl htl1 y hyTl hyNe
 
-def TilePairChecks (sepLByA sepRByA : BST (BST ℕ)) (rowsPacked sepGPacked : BST ℕ)
-    (uLo uEnd vLo vHi : ℕ) : Prop :=
+def TilePairChecks (sepLByA sepRByA : BST (BST ℕ)) (rowsPacked : BST ℕ)
+    (sepGByA : BST (BST ℕ)) (uLo uEnd vLo vHi : ℕ) : Prop :=
   ∀ u, uLo ≤ u → u < uEnd →
-    (∀ v, vLo ≤ v → v < vHi → v ∈ decodeU16 (sepGPacked.getD 0 u) →
+    (∀ v, vLo ≤ v → v < vHi → u < v → sepBit sepGByA u v = true →
       ∀ p ∈ unpackPairsFO (rowsPacked.getD 0 u),
       ∀ q ∈ unpackPairsFO (rowsPacked.getD 0 v),
         sepBit sepLByA p.1 q.1 = true ∨ sepBit sepRByA p.2 q.2 = true) ∧
@@ -2823,19 +2835,24 @@ def TilePairChecks (sepLByA sepRByA : BST (BST ℕ)) (rowsPacked sepGPacked : BS
       ∀ q ∈ unpackPairsFO (rowsPacked.getD 0 u),
         p ≠ q → sepBit sepLByA p.1 q.1 = true ∨ sepBit sepRByA p.2 q.2 = true)
 
-private def VerifyUInv (sepLByA sepRByA : BST (BST ℕ)) (rowsPacked sepGPacked : BST ℕ)
-    (uLo uEnd vLo vHi : ℕ) : VerifyUState → Prop
+private def VerifyUInv (sepLByA sepRByA : BST (BST ℕ)) (rowsPacked : BST ℕ)
+    (sepGByA : BST (BST ℕ)) (uLo uEnd vLo vHi : ℕ) : VerifyUState → Prop
   | .fail => True
-  | .ok => TilePairChecks sepLByA sepRByA rowsPacked sepGPacked uLo uEnd vLo vHi
+  | .ok => TilePairChecks sepLByA sepRByA rowsPacked sepGByA uLo uEnd vLo vHi
   | .cont uIdx =>
       uLo ≤ uIdx ∧
-      TilePairChecks sepLByA sepRByA rowsPacked sepGPacked uLo (min uEnd uIdx) vLo vHi
+      TilePairChecks sepLByA sepRByA rowsPacked sepGByA uLo (min uEnd uIdx) vLo vHi
 
-private theorem verifyUStep_inv {tUnpack : BLoop} {sepLByA sepRByA zByBBST : BST (BST ℕ)}
-    {avBST sepRPacked rowsPacked sepGPacked powBBST : BST ℕ}
+private theorem verifyUStep_inv {sepLByA sepRByA sepGByA zByBBST : BST (BST ℕ)}
+    {avBST sepRPacked rowsPacked powBBST : BST ℕ}
     {allTriples : List (ℕ × ℕ × ℕ)}
-    {nL nR nG uLo uEnd vLo vHi vCnt B maxVRowLen : ℕ}
+    {nL nR nG uLo uEnd vLo vHi vCnt vBand vShift vMaskMod B maxVRowLen : ℕ}
     (hvCnt : vCnt = vHi - vLo)
+    (hvBand : vBand = vLo / 256)
+    (hvShift : vShift = 2 ^ (vLo % 256))
+    (hvMaskMod : vMaskMod = 2 ^ vCnt)
+    (hSameBand : vLo / 256 = (vHi - 1) / 256)
+    (huEndLeVHi : uEnd ≤ vHi)
     (huEndLe : uEnd ≤ nG)
     (hB : 0 < B)
     (hPowB : ∀ j < vCnt, powBBST.getD 0 j = B ^ j)
@@ -2856,15 +2873,17 @@ private theorem verifyUStep_inv {tUnpack : BLoop} {sepLByA sepRByA zByBBST : BST
       ZEntryValid sepLByA avBST powBBST sepRPacked allTriples a b
         ((zByBBST.getD .empty b).getD 0 a))
     (st : VerifyUState)
-    (hst : VerifyUInv sepLByA sepRByA rowsPacked sepGPacked uLo uEnd vLo vHi st) :
-    VerifyUInv sepLByA sepRByA rowsPacked sepGPacked uLo uEnd vLo vHi
-      (verifyUStep tUnpack nG uEnd vLo vHi B maxVRowLen rowsPacked sepGPacked powBBST zByBBST st) := by
+    (hst : VerifyUInv sepLByA sepRByA rowsPacked sepGByA uLo uEnd vLo vHi st) :
+    VerifyUInv sepLByA sepRByA rowsPacked sepGByA uLo uEnd vLo vHi
+      (verifyUStep uEnd vLo vHi vCnt vBand vShift vMaskMod B maxVRowLen
+        rowsPacked sepGByA powBBST zByBBST st) := by
   cases st with
   | ok => exact hst
   | fail => exact trivial
   | cont uIdx =>
       rcases hst with ⟨huLoLe, hPrev⟩
-      dsimp only [verifyUStep]
+      unfold verifyUStep
+      simp only [bcond_eq_ite, forceNat_eq]
       by_cases hDone : uEnd ≤ uIdx
       · rw [Nat.ble_eq.mpr hDone]
         simp only [↓reduceIte, VerifyUInv]
@@ -2875,241 +2894,238 @@ private theorem verifyUStep_inv {tUnpack : BLoop} {sepLByA sepRByA zByBBST : BST
         simp only [Bool.false_eq_true, ↓reduceIte]
         have huLtEnd : uIdx < uEnd := by omega
         have huLtNG : uIdx < nG := by omega
-        cases hUnp : unpackU16With tUnpack (sepGPacked.getD 0 uIdx) with
-        | none => exact trivial
-        | some allVs =>
-            dsimp only
-            have hAllVsEq : allVs = decodeU16 (sepGPacked.getD 0 uIdx) :=
-              unpackU16With_eq_some hUnp
-            cases hVsOk : Bool.and (isStrictAsc allVs (Nat.add uIdx 1)) (allLtBound nG allVs)
-            · simp only [Bool.not_false, ↓reduceIte]; exact trivial
-            · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-              simp only [Bool.and_eq_true, nat_add_eq] at hVsOk
-              have hAllVsPair : allVs.Pairwise (· < ·) := (isStrictAsc_spec hVsOk.1).2
-              set vs := filterSliceSep vLo vHi allVs []
-              set isDiag := Bool.and (Nat.ble vLo uIdx) (Nat.ble (Nat.add uIdx 1) vHi)
-              cases hSkip : Bool.and (Bool.not isDiag) vs.isEmpty
-              · simp only [Bool.false_eq_true, ↓reduceIte]
-                set row := unpackPairsFO (rowsPacked.getD 0 uIdx)
-                set rowLen := lenList row 0
-                cases hRowGuard : Bool.or (Bool.not (isStrictPairs row))
-                    (Bool.not (Nat.ble (Nat.add (Nat.mul rowLen maxVRowLen) 1) B))
-                · simp only [Bool.false_eq_true, ↓reduceIte]
-                  simp only [Bool.or_eq_false_iff, Bool.not_eq_false', nat_ble_eq_true,
-                    nat_add_eq, nat_mul_eq] at hRowGuard
-                  rcases hRowGuard with ⟨hRowStrict, hNoOverflow⟩
-                  have hRowLenEq : rowLen = row.length := by
-                    dsimp only [rowLen]; rw [lenList_eq, Nat.add_zero]
-                  cases hSum : sumRowZ zByBBST row 0 with
-                  | none => exact trivial
-                  | some Yu =>
-                      dsimp only
-                      rcases sumRowZ_spec zByBBST row 0 Yu hSum with ⟨hRowZNe, hYuSum⟩
-                      rw [Nat.zero_add] at hYuSum
-                      cases hFinal : Bool.and
-                          (if isDiag then
-                            Nat.beq (Nat.mod (Nat.div Yu (powBBST.getD 0 (Nat.sub uIdx vLo))) B) rowLen
-                           else true)
-                          (allLanesZero Yu vLo B powBBST vs)
-                      · simp only [Bool.false_eq_true, ↓reduceIte]; exact trivial
-                      · simp only [↓reduceIte, VerifyUInv, nat_add_eq]
-                        simp only [Bool.and_eq_true] at hFinal
-                        rcases hFinal with ⟨hDiagOk, hSepOk⟩
-                        have hLanes0 := allLanesZero_spec Yu vLo B powBBST vs hSepOk
-                        -- Construct weights for every p ∈ row
-                        classical
-                        have hPValid : ∀ p ∈ row,
-                            ZEntryValid sepLByA avBST powBBST sepRPacked allTriples p.1 p.2
-                              ((zByBBST.getD .empty p.2).getD 0 p.1) := by
-                          intro p hp
-                          have hbLt : p.2 < nR := (hRowsBound uIdx huLtNG p hp).2
-                          exact hZValid p.2 p.1 (hSepR p.2 hbLt).1 (hRowZNe p hp)
-                        let wtOf (p : ℕ × ℕ) : (ℕ × ℕ × ℕ) → ℕ :=
-                          if hp : p ∈ row then Classical.choose (hPValid p hp).2
-                          else fun _ => 0
-                        have hWtSpec : ∀ p (hp : p ∈ row),
-                            (∀ t ∈ allTriples, wtOf p t ≤ 1) ∧
-                            (∀ t ∈ allTriples, wtOf p t = 0 →
-                              sepBit sepLByA p.1 (avBST.getD 65537 t.2.1) = true ∨
-                              t.1 ∈ decodeU16 (sepRPacked.getD 0 p.2)) ∧
-                            (zByBBST.getD .empty p.2).getD 0 p.1 - 1 =
-                              (allTriples.map (fun t => wtOf p t * powBBST.getD 0 t.2.2)).sum := by
-                          intro p hp
-                          have hEqWt : wtOf p = Classical.choose (hPValid p hp).2 := by
-                            simp only [wtOf, hp, ↓reduceDIte]
-                          rw [hEqWt]
-                          exact Classical.choose_spec (hPValid p hp).2
-                        let F (p : ℕ × ℕ) (j : ℕ) : ℕ :=
-                          ((allTriples.filter (fun t => decide (t.2.2 = j))).map (wtOf p)).sum
-                        let C (j : ℕ) : ℕ := (row.map (fun p => F p j)).sum
-                        have hYuBase : Yu = evalBase B ((List.range vCnt).map C) := by
-                          rw [hYuSum, ← row_sum_evalBase B vCnt F row]
-                          congr 1
-                          apply List.map_congr_left
-                          intro p hp
-                          rw [(hWtSpec p hp).2.2]
-                          exact triple_sum_eq_evalBase B vCnt powBBST hPowB (wtOf p) allTriples hTriplesJ
-                        have hCLtB : ∀ x ∈ (List.range vCnt).map C, x < B := by
-                          intro x hx
-                          rcases List.mem_map.mp hx with ⟨j, hjMem, rfl⟩
-                          have hj : j < vCnt := List.mem_range.mp hjMem
-                          have hEachLe : ∀ p ∈ row, F p j ≤ maxVRowLen := by
-                            intro p hp
-                            calc F p j ≤ (allTriples.filter (fun t => decide (t.2.2 = j))).length :=
-                                  filter_wt_le_One_sum_le (wtOf p) _
-                                    (fun t ht => (hWtSpec p hp).1 t (List.mem_of_mem_filter ht))
-                              _ = (unpackPairsFO (rowsPacked.getD 0 (vLo + j))).length :=
-                                  (hSurjAndCard j hj).1
-                              _ ≤ maxVRowLen := hMaxV j hj
-                          have hSumLe : C j ≤ (row.map (fun _ => maxVRowLen)).sum :=
-                            list_sum_map_le (fun p => F p j) (fun _ => maxVRowLen) hEachLe
-                          have hConstSum : (row.map (fun _ => maxVRowLen)).sum = row.length * maxVRowLen := by
-                            simp
-                          rw [hRowLenEq] at hNoOverflow
-                          omega
-                        have hLaneExact : ∀ j < vCnt, (Yu / powBBST.getD 0 j) % B = C j := by
-                          intro j hj
-                          rw [hPowB j hj, hYuBase, evalBase_div_pow_mod hB _ j hCLtB]
-                          have hjL : j < ((List.range vCnt).map C).length := by simp [hj]
-                          rw [list_getD_eq_getElem _ 0 hjL]
-                          simp
-                        -- Prove TilePairChecks up to min uEnd (uIdx + 1)
-                        refine ⟨by omega, fun u hu1 hu2 => ?_⟩
-                        have huCases : u < min uEnd uIdx ∨ uIdx = u := by omega
-                        rcases huCases with huOld | huEq
-                        · exact hPrev u hu1 huOld
-                        · subst huEq
-                          refine ⟨?_, ?_⟩
-                          · -- Off-diagonal: v ∈ decodeU16 (sepGPacked.getD 0 uIdx) with vLo ≤ v < vHi
-                            intro v hvLo hvHi hvDec p hp q hq
-                            have hpRow : p ∈ row := hp
-                            have hvMemVs : v ∈ vs := by
-                              dsimp only [vs]
-                              rw [← hAllVsEq] at hvDec
-                              exact mem_filterSliceSep hvLo hvHi allVs [] hAllVsPair (Or.inr hvDec)
-                            have hj : v - vLo < vCnt := by omega
-                            have hvEq : vLo + (v - vLo) = v := by omega
-                            have hC0 : C (v - vLo) = 0 := by
-                              rw [← hLaneExact (v - vLo) hj]
-                              exact hLanes0 v hvMemVs
-                            rcases (hSurjAndCard (v - vLo) hj).2 q (by rwa [hvEq]) with
-                              ⟨t, htAll, htj, htA, htB⟩
-                            have hFp0 : F p (v - vLo) = 0 := by
-                              have hle := list_mem_le_sum (List.mem_map_of_mem hpRow (f := fun x => F x (v - vLo)))
-                              dsimp only [C] at hC0
-                              omega
-                            have htInFilt : t ∈ allTriples.filter (fun x => decide (x.2.2 = v - vLo)) :=
-                              List.mem_filter.mpr ⟨htAll, by simp [htj]⟩
-                            have hwt0 : wtOf p t = 0 := by
-                              have hle := list_mem_le_sum (List.mem_map_of_mem htInFilt (f := wtOf p))
-                              dsimp only [F] at hFp0
-                              omega
-                            rcases (hWtSpec p hpRow).2.1 t htAll hwt0 with hSepL | hInSepR
-                            · rw [htA] at hSepL; exact Or.inl hSepL
-                            · have hbLt : p.2 < nR := (hRowsBound uIdx huLtNG p hpRow).2
-                              have hSepRB := ((hSepR p.2 hbLt).2 t.1 hInSepR).2
-                              rw [htB] at hSepRB; exact Or.inr hSepRB
-                          · -- Diagonal: vLo ≤ uIdx < vHi
-                            intro huVLo huVHi p hp q hq hpqNe
-                            have hpRow : p ∈ row := hp
-                            have hqRow : q ∈ row := hq
-                            have hIsDiagT : isDiag = true := by
-                              dsimp only [isDiag]
-                              simp [Bool.and_eq_true]
-                              omega
-                            rw [hIsDiagT] at hDiagOk
-                            simp only [↓reduceIte, nat_beq_eq_true, nat_mod_eq, nat_div_eq,
-                              nat_sub_eq] at hDiagOk
-                            let j0 := uIdx - vLo
-                            have hj0 : j0 < vCnt := by omega
-                            have huEq : vLo + j0 = uIdx := by omega
-                            have hCj0 : C j0 = row.length := by
-                              rw [← hRowLenEq, ← hDiagOk, hLaneExact j0 hj0]
-                            -- For every r ∈ row, F r j0 ≥ 1 via self-triple t_r
-                            have hSelfTriple : ∀ r ∈ row,
-                                ∃ tr ∈ allTriples.filter (fun x => decide (x.2.2 = j0)),
-                                  avBST.getD 65537 tr.2.1 = r.1 ∧ tr.1 = r.2 ∧ wtOf r tr = 1 := by
-                              intro r hr
-                              have hrUnp : r ∈ unpackPairsFO (rowsPacked.getD 0 (vLo + j0)) := by
-                                rw [huEq]; exact hr
-                              rcases (hSurjAndCard j0 hj0).2 r hrUnp with
-                                ⟨tr, htrAll, htrj, htrA, htrB⟩
-                              have htrFilt : tr ∈ allTriples.filter (fun x => decide (x.2.2 = j0)) :=
-                                List.mem_filter.mpr ⟨htrAll, by simp [htrj]⟩
-                              have htrLe1 : wtOf r tr ≤ 1 := (hWtSpec r hr).1 tr htrAll
-                              have htrNe0 : wtOf r tr ≠ 0 := by
-                                intro h0
-                                rcases (hWtSpec r hr).2.1 tr htrAll h0 with hSL | hSR
-                                · rw [htrA, sepBit_irrefl] at hSL; simp at hSL
-                                · rw [htrB] at hSR
-                                  exact (hPValid r hr).1 hSR
-                              exact ⟨tr, htrFilt, htrA, htrB, by omega⟩
-                            have hFGe1 : ∀ r ∈ row, 1 ≤ F r j0 := by
-                              intro r hr
-                              rcases hSelfTriple r hr with ⟨tr, htrFilt, _, _, htr1⟩
-                              have hle := list_mem_le_sum (List.mem_map_of_mem htrFilt (f := wtOf r))
-                              dsimp only [F]
-                              omega
-                            have hFEq1 : ∀ r ∈ row, 1 = F r j0 := by
-                              refine list_forall_eq_of_le_of_sum_eq (fun _ => 1) (fun r => F r j0) hFGe1 ?_
-                              have hOnesSum : (row.map (fun _ => 1)).sum = row.length := by simp
-                              rw [hOnesSum]
-                              exact hCj0.symm
-                            rcases hSelfTriple p hpRow with ⟨tp, htpFilt, htpA, htpB, htp1⟩
-                            have hqUnp : q ∈ unpackPairsFO (rowsPacked.getD 0 (vLo + j0)) := by
-                              rw [huEq]; exact hqRow
-                            rcases (hSurjAndCard j0 hj0).2 q hqUnp with
-                              ⟨tq, htqAll, htqj, htqA, htqB⟩
-                            have htqFilt : tq ∈ allTriples.filter (fun x => decide (x.2.2 = j0)) :=
-                              List.mem_filter.mpr ⟨htqAll, by simp [htqj]⟩
-                            have htqNeTp : tq ≠ tp := by
-                              intro hEqT
-                              apply hpqNe
-                              apply Prod.ext
-                              · rw [← htpA, ← htqA, hEqT]
-                              · rw [← htpB, ← htqB, hEqT]
-                            have hwtq0 : wtOf p tq = 0 :=
-                              nodup_sum_eq_one_other_zero (hAllNodup.filter _) htpFilt htp1
-                                (hFEq1 p hpRow).symm tq htqFilt htqNeTp
-                            rcases (hWtSpec p hpRow).2.1 tq htqAll hwtq0 with hSepL | hInSepR
-                            · rw [htqA] at hSepL; exact Or.inl hSepL
-                            · have hbLt : p.2 < nR := (hRowsBound uIdx huLtNG p hpRow).2
-                              have hSepRB := ((hSepR p.2 hbLt).2 tq.1 hInSepR).2
-                              rw [htqB] at hSepRB; exact Or.inr hSepRB
-                · simp only [↓reduceIte]; exact trivial
-              · -- Skipped because ¬isDiag ∧ vs.isEmpty
-                simp only [↓reduceIte, VerifyUInv, nat_add_eq]
-                simp only [Bool.and_eq_true, Bool.not_eq_true'] at hSkip
-                rcases hSkip with ⟨hNotDiag, hVsEmp⟩
-                refine ⟨by omega, fun u hu1 hu2 => ?_⟩
-                have huCases : u < min uEnd uIdx ∨ uIdx = u := by omega
-                rcases huCases with huOld | huEq
-                · exact hPrev u hu1 huOld
-                · subst huEq
-                  refine ⟨?_, ?_⟩
-                  · intro v hvLo hvHi hvDec
-                    exfalso
-                    have hvMemVs : v ∈ vs := by
-                      dsimp only [vs]
-                      rw [← hAllVsEq] at hvDec
-                      exact mem_filterSliceSep hvLo hvHi allVs [] hAllVsPair (Or.inr hvDec)
-                    have hVsNil : vs = [] := List.isEmpty_iff.mp hVsEmp
-                    rw [hVsNil] at hvMemVs
-                    nomatch hvMemVs
-                  · intro huVLo huVHi
-                    exfalso
-                    have hDiagT : isDiag = true := by
-                      dsimp only [isDiag]
-                      simp [Bool.and_eq_true]
-                      omega
-                    rw [hDiagT] at hNotDiag
-                    simp at hNotDiag
+        set bandMask := (sepGByA.getD .empty uIdx).getD 0 vBand
+        set sliceMask := Nat.mod (Nat.div bandMask vShift) vMaskMod
+        have hSliceBit : ∀ v, vLo ≤ v → v < vHi → sepBit sepGByA uIdx v = true →
+            Nat.testBit sliceMask (v - vLo) = true := by
+          intro v hvLo hvHi hSepG
+          unfold sepBit at hSepG
+          simp only [Bool.and_eq_true, nat_div_eq, nat_mod_eq] at hSepG
+          have hvBandEq : v / 256 = vBand := by
+            have h1 : vLo / 256 ≤ v / 256 := Nat.div_le_div_right hvLo
+            have h2 : v / 256 ≤ (vHi - 1) / 256 := Nat.div_le_div_right (by omega)
+            omega
+          dsimp only [sliceMask, bandMask]
+          rw [nat_mod_eq, nat_div_eq, hvShift, hvMaskMod, hvCnt,
+              sliceMask_testBit_eq hSameBand hvLo hvHi, ← hvBandEq]
+          exact hSepG.2
+        set isDiag := Bool.and (Nat.ble vLo uIdx) (Nat.ble (Nat.add uIdx 1) vHi)
+        cases hSkip : Bool.and (Bool.not isDiag) (Nat.beq sliceMask 0)
+        · simp only [Bool.false_eq_true, ↓reduceIte]
+          set row := unpackPairsFO (rowsPacked.getD 0 uIdx)
+          set rowLen := lenList row 0
+          cases hRowGuard : Bool.or (Bool.not (isStrictPairs row))
+              (Bool.not (Nat.ble (Nat.add (Nat.mul rowLen maxVRowLen) 1) B))
+          · simp only [Bool.false_eq_true, ↓reduceIte]
+            simp only [Bool.or_eq_false_iff, Bool.not_eq_false', nat_ble_eq_true,
+              nat_add_eq, nat_mul_eq] at hRowGuard
+            rcases hRowGuard with ⟨hRowStrict, hNoOverflow⟩
+            have hRowLenEq : rowLen = row.length := by
+              dsimp only [rowLen]; rw [lenList_eq, Nat.add_zero]
+            cases hSum : sumRowZ zByBBST row 0 with
+            | none => exact trivial
+            | some Yu =>
+                dsimp only
+                rcases sumRowZ_spec zByBBST row 0 Yu hSum with ⟨hRowZNe, hYuSum⟩
+                rw [Nat.zero_add] at hYuSum
+                cases hFinal : Bool.and
+                    (if isDiag = true then
+                      Nat.beq (Nat.mod (Nat.div Yu (powBBST.getD 0 (Nat.sub uIdx vLo))) B) rowLen
+                     else true)
+                    (checkSliceMaskLanes vCnt Yu uIdx vLo B powBBST 0 sliceMask)
+                · simp only [Bool.false_eq_true, ↓reduceIte]; exact trivial
+                · simp only [↓reduceIte, VerifyUInv, nat_add_eq]
+                  simp only [Bool.and_eq_true] at hFinal
+                  rcases hFinal with ⟨hDiagOk, hSepOk⟩
+                  have hLanes0 := checkSliceMaskLanes_sound Yu uIdx vLo B powBBST vCnt 0 sliceMask hSepOk
+                  classical
+                  have hPValid : ∀ p ∈ row,
+                      ZEntryValid sepLByA avBST powBBST sepRPacked allTriples p.1 p.2
+                        ((zByBBST.getD .empty p.2).getD 0 p.1) := by
+                    intro p hp
+                    have hbLt : p.2 < nR := (hRowsBound uIdx huLtNG p hp).2
+                    exact hZValid p.2 p.1 (hSepR p.2 hbLt).1 (hRowZNe p hp)
+                  let wtOf (p : ℕ × ℕ) : (ℕ × ℕ × ℕ) → ℕ :=
+                    if hp : p ∈ row then Classical.choose (hPValid p hp).2
+                    else fun _ => 0
+                  have hWtSpec : ∀ p (hp : p ∈ row),
+                      (∀ t ∈ allTriples, wtOf p t ≤ 1) ∧
+                      (∀ t ∈ allTriples, wtOf p t = 0 →
+                        sepBit sepLByA p.1 (avBST.getD 65537 t.2.1) = true ∨
+                        t.1 ∈ decodeU16 (sepRPacked.getD 0 p.2)) ∧
+                      (zByBBST.getD .empty p.2).getD 0 p.1 - 1 =
+                        (allTriples.map (fun t => wtOf p t * powBBST.getD 0 t.2.2)).sum := by
+                    intro p hp
+                    have hEqWt : wtOf p = Classical.choose (hPValid p hp).2 := by
+                      simp only [wtOf, hp, ↓reduceDIte]
+                    rw [hEqWt]
+                    exact Classical.choose_spec (hPValid p hp).2
+                  let F (p : ℕ × ℕ) (j : ℕ) : ℕ :=
+                    ((allTriples.filter (fun t => decide (t.2.2 = j))).map (wtOf p)).sum
+                  let C (j : ℕ) : ℕ := (row.map (fun p => F p j)).sum
+                  have hYuBase : Yu = evalBase B ((List.range vCnt).map C) := by
+                    rw [hYuSum, ← row_sum_evalBase B vCnt F row]
+                    congr 1
+                    apply List.map_congr_left
+                    intro p hp
+                    rw [(hWtSpec p hp).2.2]
+                    exact triple_sum_eq_evalBase B vCnt powBBST hPowB (wtOf p) allTriples hTriplesJ
+                  have hCLtB : ∀ x ∈ (List.range vCnt).map C, x < B := by
+                    intro x hx
+                    rcases List.mem_map.mp hx with ⟨j, hjMem, rfl⟩
+                    have hj : j < vCnt := List.mem_range.mp hjMem
+                    have hEachLe : ∀ p ∈ row, F p j ≤ maxVRowLen := by
+                      intro p hp
+                      calc F p j ≤ (allTriples.filter (fun t => decide (t.2.2 = j))).length :=
+                            filter_wt_le_One_sum_le (wtOf p) _
+                              (fun t ht => (hWtSpec p hp).1 t (List.mem_of_mem_filter ht))
+                        _ = (unpackPairsFO (rowsPacked.getD 0 (vLo + j))).length :=
+                            (hSurjAndCard j hj).1
+                        _ ≤ maxVRowLen := hMaxV j hj
+                    have hSumLe : C j ≤ (row.map (fun _ => maxVRowLen)).sum :=
+                      list_sum_map_le (fun p => F p j) (fun _ => maxVRowLen) hEachLe
+                    have hConstSum : (row.map (fun _ => maxVRowLen)).sum = row.length * maxVRowLen := by
+                      simp
+                    rw [hRowLenEq] at hNoOverflow
+                    omega
+                  have hLaneExact : ∀ j < vCnt, (Yu / powBBST.getD 0 j) % B = C j := by
+                    intro j hj
+                    rw [hPowB j hj, hYuBase, evalBase_div_pow_mod hB _ j hCLtB]
+                    have hjL : j < ((List.range vCnt).map C).length := by simp [hj]
+                    rw [list_getD_eq_getElem _ 0 hjL]
+                    simp
+                  refine ⟨by omega, fun u hu1 hu2 => ?_⟩
+                  have huCases : u < min uEnd uIdx ∨ uIdx = u := by omega
+                  rcases huCases with huOld | huEq
+                  · exact hPrev u hu1 huOld
+                  · subst huEq
+                    refine ⟨?_, ?_⟩
+                    · intro v hvLo hvHi huv hSepG p hp q hq
+                      have hpRow : p ∈ row := hp
+                      have hj : v - vLo < vCnt := by omega
+                      have hvEq : vLo + (v - vLo) = v := by omega
+                      have hC0 : C (v - vLo) = 0 := by
+                        rw [← hLaneExact (v - vLo) hj]
+                        have hZeroAdd : 0 + (v - vLo) = v - vLo := Nat.zero_add _
+                        have hRes := hLanes0 (v - vLo) hj (by omega) (hSliceBit v hvLo hvHi hSepG)
+                        rwa [hZeroAdd] at hRes
+                      rcases (hSurjAndCard (v - vLo) hj).2 q (by rwa [hvEq]) with
+                        ⟨t, htAll, htj, htA, htB⟩
+                      have hFp0 : F p (v - vLo) = 0 := by
+                        have hle := list_mem_le_sum (List.mem_map_of_mem hpRow (f := fun x => F x (v - vLo)))
+                        dsimp only [C] at hC0
+                        omega
+                      have htInFilt : t ∈ allTriples.filter (fun x => decide (x.2.2 = v - vLo)) :=
+                        List.mem_filter.mpr ⟨htAll, by simp [htj]⟩
+                      have hwt0 : wtOf p t = 0 := by
+                        have hle := list_mem_le_sum (List.mem_map_of_mem htInFilt (f := wtOf p))
+                        dsimp only [F] at hFp0
+                        omega
+                      rcases (hWtSpec p hpRow).2.1 t htAll hwt0 with hSepL | hInSepR
+                      · rw [htA] at hSepL; exact Or.inl hSepL
+                      · have hbLt : p.2 < nR := (hRowsBound uIdx huLtNG p hpRow).2
+                        have hSepRB := ((hSepR p.2 hbLt).2 t.1 hInSepR).2
+                        rw [htB] at hSepRB; exact Or.inr hSepRB
+                    · intro huVLo huVHi p hp q hq hpqNe
+                      have hpRow : p ∈ row := hp
+                      have hqRow : q ∈ row := hq
+                      have hIsDiagT : isDiag = true := by
+                        dsimp only [isDiag]
+                        simp [Bool.and_eq_true]
+                        omega
+                      rw [hIsDiagT] at hDiagOk
+                      simp only [↓reduceIte, nat_beq_eq_true, nat_mod_eq, nat_div_eq,
+                        nat_sub_eq] at hDiagOk
+                      let j0 := uIdx - vLo
+                      have hj0 : j0 < vCnt := by omega
+                      have huEq : vLo + j0 = uIdx := by omega
+                      have hCj0 : C j0 = row.length := by
+                        rw [← hRowLenEq, ← hDiagOk, hLaneExact j0 hj0]
+                      have hSelfTriple : ∀ r ∈ row,
+                          ∃ tr ∈ allTriples.filter (fun x => decide (x.2.2 = j0)),
+                            avBST.getD 65537 tr.2.1 = r.1 ∧ tr.1 = r.2 ∧ wtOf r tr = 1 := by
+                        intro r hr
+                        have hrUnp : r ∈ unpackPairsFO (rowsPacked.getD 0 (vLo + j0)) := by
+                          rw [huEq]; exact hr
+                        rcases (hSurjAndCard j0 hj0).2 r hrUnp with
+                          ⟨tr, htrAll, htrj, htrA, htrB⟩
+                        have htrFilt : tr ∈ allTriples.filter (fun x => decide (x.2.2 = j0)) :=
+                          List.mem_filter.mpr ⟨htrAll, by simp [htrj]⟩
+                        have htrLe1 : wtOf r tr ≤ 1 := (hWtSpec r hr).1 tr htrAll
+                        have htrNe0 : wtOf r tr ≠ 0 := by
+                          intro h0
+                          rcases (hWtSpec r hr).2.1 tr htrAll h0 with hSL | hSR
+                          · rw [htrA, sepBit_irrefl] at hSL; simp at hSL
+                          · rw [htrB] at hSR
+                            exact (hPValid r hr).1 hSR
+                        exact ⟨tr, htrFilt, htrA, htrB, by omega⟩
+                      have hFGe1 : ∀ r ∈ row, 1 ≤ F r j0 := by
+                        intro r hr
+                        rcases hSelfTriple r hr with ⟨tr, htrFilt, _, _, htr1⟩
+                        have hle := list_mem_le_sum (List.mem_map_of_mem htrFilt (f := wtOf r))
+                        dsimp only [F]
+                        omega
+                      have hFEq1 : ∀ r ∈ row, 1 = F r j0 := by
+                        refine list_forall_eq_of_le_of_sum_eq (fun _ => 1) (fun r => F r j0) hFGe1 ?_
+                        have hOnesSum : (row.map (fun _ => 1)).sum = row.length := by simp
+                        rw [hOnesSum]
+                        exact hCj0.symm
+                      rcases hSelfTriple p hpRow with ⟨tp, htpFilt, htpA, htpB, htp1⟩
+                      have hqUnp : q ∈ unpackPairsFO (rowsPacked.getD 0 (vLo + j0)) := by
+                        rw [huEq]; exact hqRow
+                      rcases (hSurjAndCard j0 hj0).2 q hqUnp with
+                        ⟨tq, htqAll, htqj, htqA, htqB⟩
+                      have htqFilt : tq ∈ allTriples.filter (fun x => decide (x.2.2 = j0)) :=
+                        List.mem_filter.mpr ⟨htqAll, by simp [htqj]⟩
+                      have htqNeTp : tq ≠ tp := by
+                        intro hEqT
+                        apply hpqNe
+                        apply Prod.ext
+                        · rw [← htpA, ← htqA, hEqT]
+                        · rw [← htpB, ← htqB, hEqT]
+                      have hwtq0 : wtOf p tq = 0 :=
+                        nodup_sum_eq_one_other_zero (hAllNodup.filter _) htpFilt htp1
+                          (hFEq1 p hpRow).symm tq htqFilt htqNeTp
+                      rcases (hWtSpec p hpRow).2.1 tq htqAll hwtq0 with hSepL | hInSepR
+                      · rw [htqA] at hSepL; exact Or.inl hSepL
+                      · have hbLt : p.2 < nR := (hRowsBound uIdx huLtNG p hpRow).2
+                        have hSepRB := ((hSepR p.2 hbLt).2 tq.1 hInSepR).2
+                        rw [htqB] at hSepRB; exact Or.inr hSepRB
+          · simp only [↓reduceIte]; exact trivial
+        · -- Skipped because ¬isDiag ∧ sliceMask = 0
+          simp only [↓reduceIte, VerifyUInv, nat_add_eq]
+          simp only [Bool.and_eq_true, Bool.not_eq_true', nat_beq_eq_true] at hSkip
+          rcases hSkip with ⟨hNotDiag, hSlice0⟩
+          refine ⟨by omega, fun u hu1 hu2 => ?_⟩
+          have huCases : u < min uEnd uIdx ∨ uIdx = u := by omega
+          rcases huCases with huOld | huEq
+          · exact hPrev u hu1 huOld
+          · subst huEq
+            refine ⟨?_, ?_⟩
+            · intro v hvLo hvHi _ hSepG
+              exfalso
+              have hBit := hSliceBit v hvLo hvHi hSepG
+              rw [hSlice0] at hBit
+              simp at hBit
+            · intro huVLo huVHi
+              exfalso
+              have hDiagT : isDiag = true := by
+                dsimp only [isDiag]
+                simp [Bool.and_eq_true]
+                omega
+              rw [hDiagT] at hNotDiag
+              simp at hNotDiag
 
-theorem verifyUStep_sound {tUnpack tLoop : BLoop} {sepLByA sepRByA zByBBST : BST (BST ℕ)}
-    {avBST sepRPacked rowsPacked sepGPacked powBBST : BST ℕ}
+theorem verifyUStep_sound {tLoop : BLoop} {sepLByA sepRByA sepGByA zByBBST : BST (BST ℕ)}
+    {avBST sepRPacked rowsPacked powBBST : BST ℕ}
     {allTriples : List (ℕ × ℕ × ℕ)}
-    {nL nR nG uLo uEnd vLo vHi vCnt B maxVRowLen : ℕ}
+    {nL nR nG uLo uEnd vLo vHi vCnt vBand vShift vMaskMod B maxVRowLen : ℕ}
     (hvCnt : vCnt = vHi - vLo)
+    (hvBand : vBand = vLo / 256)
+    (hvShift : vShift = 2 ^ (vLo % 256))
+    (hvMaskMod : vMaskMod = 2 ^ vCnt)
+    (hSameBand : vLo / 256 = (vHi - 1) / 256)
+    (huEndLeVHi : uEnd ≤ vHi)
     (huEndLe : uEnd ≤ nG)
     (hB : 0 < B)
     (hPowB : ∀ j < vCnt, powBBST.getD 0 j = B ^ j)
@@ -3131,15 +3147,16 @@ theorem verifyUStep_sound {tUnpack tLoop : BLoop} {sepLByA sepRByA zByBBST : BST
         ((zByBBST.getD .empty b).getD 0 a))
     (hRun : VerifyUState.isOk
       (iterateBLoop
-        (verifyUStep tUnpack nG uEnd vLo vHi B maxVRowLen rowsPacked sepGPacked powBBST zByBBST)
+        (verifyUStep uEnd vLo vHi vCnt vBand vShift vMaskMod B maxVRowLen
+          rowsPacked sepGByA powBBST zByBBST)
         tLoop (.cont uLo)) = true) :
-    TilePairChecks sepLByA sepRByA rowsPacked sepGPacked uLo uEnd vLo vHi :=
+    TilePairChecks sepLByA sepRByA rowsPacked sepGByA uLo uEnd vLo vHi :=
   iterateBLoop_of_isOk VerifyUState.isOk
-    (VerifyUInv sepLByA sepRByA rowsPacked sepGPacked uLo uEnd vLo vHi)
+    (VerifyUInv sepLByA sepRByA rowsPacked sepGByA uLo uEnd vLo vHi)
     tLoop (.cont uLo) hRun
     ⟨le_refl uLo, fun u hu1 hu2 => by omega⟩
-    (verifyUStep_inv hvCnt huEndLe hB hPowB hAllNodup hTriplesJ hMaxV hSurjAndCard
-      hSepR hRowsBound hZValid)
+    (verifyUStep_inv hvCnt hvBand hvShift hvMaskMod hSameBand huEndLeVHi huEndLe hB hPowB
+      hAllNodup hTriplesJ hMaxV hSurjAndCard hSepR hRowsBound hZValid)
     (fun st hInv hOk => by
       cases st with
       | ok => exact hInv
@@ -3147,7 +3164,7 @@ theorem verifyUStep_sound {tUnpack tLoop : BLoop} {sepLByA sepRByA zByBBST : BST
       | cont _ => simp [VerifyUState.isOk] at hOk)
 
 theorem checkProductTileAux_sound {loop8 loop11 loop12 loop13 : BLoop} {p256 : BST ℕ}
-    {sepLByA sepRByA : BST (BST ℕ)} {sepRPacked rowsPacked sepGPacked : BST ℕ}
+    {sepLByA sepRByA sepGByA : BST (BST ℕ)} {sepRPacked rowsPacked : BST ℕ}
     {nL nR nG uLo uCnt vLo V wBits actAvPacked : ℕ}
     {bvGroups auHints buGroups : List (ℕ × ℕ)}
     (hp256 : ∀ off < 256, p256.getD 1 off = 2 ^ off)
@@ -3156,12 +3173,12 @@ theorem checkProductTileAux_sound {loop8 loop11 loop12 loop13 : BLoop} {p256 : B
       ∀ b1 ∈ decodeU16 (sepRPacked.getD 0 b), b1 < nR ∧ sepBit sepRByA b b1 = true)
     (hRowsBound : ∀ u < nG, ∀ p ∈ unpackPairsFO (rowsPacked.getD 0 u), p.1 < nL ∧ p.2 < nR)
     (hOk : checkProductTileAux loop8 loop11 loop12 loop13 p256
-      sepLByA sepRPacked rowsPacked sepGPacked nG uLo uCnt vLo V wBits actAvPacked
+      sepLByA sepRPacked rowsPacked sepGByA nG uLo uCnt vLo V wBits actAvPacked
       bvGroups auHints buGroups = true) :
-    TilePairChecks sepLByA sepRByA rowsPacked sepGPacked
+    TilePairChecks sepLByA sepRByA rowsPacked sepGByA
       uLo (min (min nG (vLo + V)) (uLo + uCnt)) vLo (min nG (vLo + V)) := by
   unfold checkProductTileAux at hOk
-  dsimp only at hOk
+  simp only [bcond_eq_ite] at hOk
   set vHi := capRangeEnd nG vLo V
   set uEnd := capRangeEnd vHi uLo uCnt
   have hvHiEq : vHi = min nG (vLo + V) := capRangeEnd_eq_min nG vLo V
@@ -3172,18 +3189,27 @@ theorem checkProductTileAux_sound {loop8 loop11 loop12 loop13 : BLoop} {p256 : B
     simp only [Bool.false_eq_true, ↓reduceIte] at hOk
     simp only [Bool.or_eq_false_iff, nat_ble_eq_false] at hEmptyTile
     rcases hEmptyTile with ⟨hvLoLt, huLoLt⟩
-    cases hBadParam : Bool.or (Bool.not (Nat.ble V 64)) (Nat.beq wBits 0)
+    cases hBadParam : Bool.or (Bool.not (Nat.ble V 64))
+        (Bool.or (Nat.beq wBits 0)
+          (Bool.not (Nat.beq (Nat.div vLo 256) (Nat.div (Nat.sub vHi 1) 256))))
     · rw [hBadParam] at hOk
       simp only [Bool.false_eq_true, ↓reduceIte] at hOk
       simp only [Bool.or_eq_false_iff, Bool.not_eq_false', nat_ble_eq_true,
-        nat_beq_eq_false] at hBadParam
-      rcases hBadParam with ⟨hV64, hwBitsNe0⟩
+        nat_beq_eq_false, nat_beq_eq_true, nat_div_eq, nat_sub_eq] at hBadParam
+      rcases hBadParam with ⟨hV64, hwBitsNe0, hSameBand⟩
+      simp only [forceNat_eq, seqBST_eq, seqList_eq] at hOk
       set vCnt := Nat.sub vHi vLo
+      set vBand := Nat.div vLo 256
+      set vShift := p256.getD 1 (Nat.mod vLo 256)
+      set vMaskMod := Nat.pow 2 vCnt
       set B := Nat.pow 2 wBits
       set bPowV := Nat.pow B V
       set X := Nat.pow 2 (Nat.add (Nat.mul V wBits) 18)
       set powBBST := buildSmallPowBST V B
       have hvCntDef : vCnt = vHi - vLo := rfl
+      have hvBandDef : vBand = vLo / 256 := rfl
+      have hvShiftDef : vShift = 2 ^ (vLo % 256) := hp256 (vLo % 256) (Nat.mod_lt vLo (by decide))
+      have hvMaskModDef : vMaskMod = 2 ^ vCnt := rfl
       have hBDef : B = 2 ^ wBits := rfl
       have hbPowVDef : bPowV = B ^ V := rfl
       have hXDef : X = 2 ^ (V * wBits + 18) := rfl
@@ -3355,8 +3381,10 @@ theorem checkProductTileAux_sound {loop8 loop11 loop12 loop13 : BLoop} {p256 : B
                                       have hSurjAndCard := allTriples_surj_and_card hTriplesPair
                                         hTriplesMem havInj hvRowsGet hvRowsStrict
                                         (by rw [← hVerEq, hVerExpEq, hExpEq])
+                                      have huEndLeVHi : uEnd ≤ vHi := by omega
                                       have huEndLeNG : uEnd ≤ nG := by omega
-                                      exact verifyUStep_sound rfl huEndLeNG hBPos hPowB hAllNodup
+                                      exact verifyUStep_sound rfl hvBandDef hvShiftDef hvMaskModDef
+                                        hSameBand huEndLeVHi huEndLeNG hBPos hPowB hAllNodup
                                         (fun t ht => (hTriplesMem t ht).2.1) hMaxV hSurjAndCard
                                         hSepR hRowsBound hZValid hOk
                                 · rw [hBuGuard] at hOk; simp at hOk
@@ -3379,7 +3407,7 @@ theorem checkProductTileAux_sound {loop8 loop11 loop12 loop13 : BLoop} {p256 : B
               rw [hvEq] at hLen0
               exact List.length_eq_zero_iff.mp hLen0
             intro u _ _
-            refine ⟨fun v hvLo hvHi _ _ _ q hq => ?_, fun huVLo huVHi p hp => ?_⟩
+            refine ⟨fun v hvLo hvHi _ _ _ _ q hq => ?_, fun huVLo huVHi p hp => ?_⟩
             · rw [hRowVNil v hvLo hvHi] at hq; nomatch hq
             · rw [hRowVNil u huVLo huVHi] at hp; nomatch hp
     · rw [hBadParam] at hOk; simp at hOk
@@ -3391,18 +3419,21 @@ theorem checkProductTileAux_sound {loop8 loop11 loop12 loop13 : BLoop} {p256 : B
     · omega
 
 theorem checkProductTile_sound
-    {sepLByA sepRByA : BST (BST ℕ)} {sepRPacked rowsPacked sepGPacked : BST ℕ}
+    {sepLByA sepRByA sepGByA : BST (BST ℕ)} {sepRPacked rowsPacked : BST ℕ}
     {nL nR nG uLo uCnt vLo V wBits actAvPacked : ℕ}
     {bvGroups auHints buGroups : List (ℕ × ℕ)}
     (hSepR : ∀ b < nR,
       (decodeU16 (sepRPacked.getD 0 b)).Nodup ∧
       ∀ b1 ∈ decodeU16 (sepRPacked.getD 0 b), b1 < nR ∧ sepBit sepRByA b b1 = true)
     (hRowsBound : ∀ u < nG, ∀ p ∈ unpackPairsFO (rowsPacked.getD 0 u), p.1 < nL ∧ p.2 < nR)
-    (hOk : checkProductTile sepLByA sepRPacked rowsPacked sepGPacked nG uLo uCnt vLo V wBits
+    (hOk : checkProductTile sepLByA sepRPacked rowsPacked sepGByA nG uLo uCnt vLo V wBits
       actAvPacked bvGroups auHints buGroups = true) :
-    TilePairChecks sepLByA sepRByA rowsPacked sepGPacked
+    TilePairChecks sepLByA sepRByA rowsPacked sepGByA
       uLo (min (min nG (vLo + V)) (uLo + uCnt)) vLo (min nG (vLo + V)) :=
-  checkProductTileAux_sound pow256BST_spec hSepR hRowsBound hOk
+by
+  unfold checkProductTile at hOk
+  rw [seqBST_eq] at hOk
+  exact checkProductTileAux_sound pow256BST_spec hSepR hRowsBound hOk
 
 /-- Membership of `(u, v)` in the `2D` rectangle covered by tile `(uLo, uCnt, vLo, V)` clipped to
 `nG` and `vHi`. -/
@@ -3517,5 +3548,7 @@ theorem checkTileListCovers_sound {nG : ℕ} {tiles : List (ℕ × ℕ × ℕ ×
           apply hTiles (0, uCnt, 0, V) List.mem_cons_self u v huv
           dsimp only [InTileRect]
           exact ⟨Nat.zero_le u, by simpa using huLt, hv1, hv2⟩
+
+end
 
 end TruthMines.ShannonCapacitySevenCycle

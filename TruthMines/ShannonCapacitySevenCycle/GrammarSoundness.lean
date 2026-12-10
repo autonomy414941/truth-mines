@@ -23,6 +23,8 @@ set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacitySevenCycle
 
+noncomputable section
+
 open SimpleGraph
 
 /-! ## 1. Coordinate Re-Indexing, Associativity of `concatWords`, and Finite Term Unions -/
@@ -188,13 +190,6 @@ theorem sepByA_sound_of_upper_and_symm {d nG : ℕ} {sepUpperPacked : BST ℕ}
     rcases (hSymm v hv).2.2 u hsepVU with ⟨_, _, hLtV, _⟩
     exact (hUpper v hv u (hLtV hvu) g hg f hf).symm
 
-/-- Computable verifier that `t.getD 0 (idx + k) = xs[k]` for every element of `xs`. -/
-def checkListMatchesBST : List ℕ → BST ℕ → ℕ → Bool
-  | [], _, _ => true
-  | x :: rxs, t, idx =>
-      if Nat.beq (t.getD 0 idx) x then
-        checkListMatchesBST rxs t (Nat.add idx 1)
-      else false
 
 theorem checkListMatchesBST_sound :
     ∀ (xs : List ℕ) (t : BST ℕ) (idx k : ℕ),
@@ -680,6 +675,7 @@ theorem validShape_of_mixed {d nG : ℕ} {srcCounts : List ℕ} {srcSizes : List
     ValidShape d nG sizesBST sepByA := by
   classical
   unfold checkMixedShape at hOk
+  simp only [seqBST_eq] at hOk
   cases hGuard : Bool.not (Bool.and (Nat.beq (lenList rows 0) nG)
       (Bool.and (Nat.beq (lenList srcCounts 0) (lenList srcSizes 0))
         (Nat.beq (lenList srcCounts 0) (lenList srcSeps 0))))
@@ -849,10 +845,9 @@ private theorem evalProdRowSize_eq (sizesL sizesR : BST ℕ) :
     ∀ (row : List (ℕ × ℕ)) (acc : ℕ),
       evalProdRowSize sizesL sizesR row acc =
         acc + (row.map (fun p => sizesL.getD 0 p.1 * sizesR.getD 0 p.2)).sum
-  | [], acc => by simp [evalProdRowSize]
+  | [], acc => by rw [evalProdRowSize_nil]; simp
   | (a, b) :: rest, acc => by
-      dsimp only [evalProdRowSize]
-      rw [forceNat_eq, evalProdRowSize_eq sizesL sizesR rest]
+      rw [evalProdRowSize_cons, forceNat_eq, evalProdRowSize_eq sizesL sizesR rest]
       simp only [nat_add_eq, nat_mul_eq, List.map_cons, List.sum_cons]
       omega
 
@@ -928,13 +923,6 @@ theorem checkProductSizesRange_sound {nL nR nG uLo uCnt : ℕ}
       | fail => simp [ProdSizeState.isOk] at hOk
       | cont _ => simp [ProdSizeState.isOk] at hOk)
 
-def checkProductSizesBatch (nL nR nG : ℕ) (sizesL sizesR sizesG rowsPacked : BST ℕ) :
-    List (ℕ × ℕ) → Bool
-  | [] => true
-  | (uLo, uCnt) :: rest =>
-      if checkProductSizesRange nL nR nG uLo uCnt sizesL sizesR sizesG rowsPacked then
-        checkProductSizesBatch nL nR nG sizesL sizesR sizesG rowsPacked rest
-      else false
 
 theorem checkProductSizesBatch_sound {nL nR nG : ℕ}
     {sizesL sizesR sizesG rowsPacked : BST ℕ} :
@@ -948,18 +936,11 @@ theorem checkProductSizesBatch_sound {nL nR nG : ℕ}
       cases h1 : checkProductSizesRange nL nR nG uLo uCnt sizesL sizesR sizesG rowsPacked
       · rw [h1] at h; simp at h
       · rw [h1] at h
-        simp only [↓reduceIte] at h
+        simp only [bcond_eq_ite, ↓reduceIte] at h
         rcases List.mem_cons.mp hc with rfl | htl
         · exact checkProductSizesRange_sound h1 u hu1 hu2
         · exact checkProductSizesBatch_sound h c htl u hu1 hu2
 
-def checkBandsMatchUpperBatch (nG : ℕ) (sepUpperPacked : BST ℕ)
-    (sepByA : BST (BST ℕ)) : List (ℕ × ℕ) → Bool
-  | [] => true
-  | (uLo, uCnt) :: rest =>
-      if checkBandsMatchUpperRange nG uLo uCnt sepUpperPacked sepByA then
-        checkBandsMatchUpperBatch nG sepUpperPacked sepByA rest
-      else false
 
 theorem checkBandsMatchUpperBatch_sound {nG : ℕ} {sepUpperPacked : BST ℕ}
     {sepByA : BST (BST ℕ)} :
@@ -973,10 +954,26 @@ theorem checkBandsMatchUpperBatch_sound {nG : ℕ} {sepUpperPacked : BST ℕ}
       cases h1 : checkBandsMatchUpperRange nG uLo uCnt sepUpperPacked sepByA
       · rw [h1] at h; simp at h
       · rw [h1] at h
-        simp only [↓reduceIte] at h
+        simp only [bcond_eq_ite, ↓reduceIte] at h
         rcases List.mem_cons.mp hc with rfl | htl
         · exact checkBandsMatchUpperRange_sound h1 u hu1 hu2
         · exact checkBandsMatchUpperBatch_sound h c htl u hu1 hu2
+
+theorem checkLowerSymmBatch_sound {nG : ℕ} {sepByA : BST (BST ℕ)} :
+    ∀ {chunks : List (ℕ × ℕ)},
+      checkLowerSymmBatch nG sepByA chunks = true →
+      ∀ c ∈ chunks, ∀ u, c.1 ≤ u → u < min nG (c.1 + c.2) →
+        LowerSymmRowOK sepByA u
+  | [], _, _, hc, _, _, _ => nomatch hc
+  | (uLo, uCnt) :: rest, h, c, hc, u, hu1, hu2 => by
+      dsimp only [checkLowerSymmBatch] at h
+      cases h1 : checkLowerSymmRange nG uLo uCnt sepByA
+      · rw [h1] at h; simp at h
+      · rw [h1] at h
+        simp only [bcond_eq_ite, ↓reduceIte] at h
+        rcases List.mem_cons.mp hc with rfl | htl
+        · exact checkLowerSymmRange_sound h1 u hu1 hu2
+        · exact checkLowerSymmBatch_sound h c htl u hu1 hu2
 
 /-! ### 5a. Direct Small-Product Soundness -/
 
@@ -1112,6 +1109,8 @@ theorem checkDirectProductRange_sound {nG uLo uCnt : ℕ}
     (h : checkDirectProductRange nG uLo uCnt sepLByA sepRByA rowsPacked sepUpperPacked = true) :
     ∀ u, uLo ≤ u → u < min nG (uLo + uCnt) →
       DirectProdRowOK nG sepLByA sepRByA rowsPacked sepUpperPacked u := by
+  unfold checkDirectProductRange at h
+  simp only [seqBST_eq] at h
   rw [← capRangeEnd_eq_min nG uLo uCnt]
   exact iterateBLoop_of_isOk DirectProdState.isOk
     (DirectProdInv nG uLo (capRangeEnd nG uLo uCnt) sepLByA sepRByA rowsPacked sepUpperPacked)
@@ -1123,14 +1122,6 @@ theorem checkDirectProductRange_sound {nG uLo uCnt : ℕ}
       | ok => exact hInv
       | fail => simp [DirectProdState.isOk] at hOk
       | cont _ => simp [DirectProdState.isOk] at hOk)
-
-/-- Single combined pure-kernel verifier for small `product` shapes (`nG ≤ 2048`). -/
-def checkDirectProductShape (nL nR nG : ℕ) (sizesL sizesR sizesG : BST ℕ)
-    (sepLByA sepRByA : BST (BST ℕ)) (rowsPacked sepUpperPacked : BST ℕ)
-    (sepGByA : BST (BST ℕ)) : Bool :=
-  Bool.and (checkProductSizesRange nL nR nG 0 nG sizesL sizesR sizesG rowsPacked)
-    (Bool.and (checkDirectProductRange nG 0 nG sepLByA sepRByA rowsPacked sepUpperPacked)
-      (checkBandsMatchUpperRange nG 0 nG sepUpperPacked sepGByA))
 
 /-- Core builder assembling `ValidShape d nG sizesG sepGByA` once per-row sizes/bounds,
 per-row pairwise separation, upper-triangular cross-row separation, and `SymmRowOK` hold. -/
@@ -1219,89 +1210,52 @@ theorem validShape_of_directProduct {dL dR d nL nR nG : ℕ}
 
 /-! ### 5b. Hinted `2D` Tiled Product Soundness (Single-Batch and Multi-Shard) -/
 
-/-- Specification of a single `2D` Horner-Kronecker tile certificate. -/
-structure TileSpec where
-  uLo : ℕ
-  uCnt : ℕ
-  vLo : ℕ
-  V : ℕ
-  wBits : ℕ
-  actAvPacked : ℕ
-  bvGroups : List (ℕ × ℕ)
-  auHints : List (ℕ × ℕ)
-  buGroups : List (ℕ × ℕ)
-
-def tileSpecRects : List TileSpec → List (ℕ × ℕ × ℕ × ℕ)
-  | [] => []
-  | t :: rest => (t.uLo, t.uCnt, t.vLo, t.V) :: tileSpecRects rest
-
-def checkProductTileBatch (sepLByA : BST (BST ℕ))
-    (sepRPacked rowsPacked sepGPacked : BST ℕ) (nG : ℕ) : List TileSpec → Bool
-  | [] => true
-  | t :: rest =>
-      if checkProductTile sepLByA sepRPacked rowsPacked sepGPacked nG
-          t.uLo t.uCnt t.vLo t.V t.wBits t.actAvPacked t.bvGroups t.auHints t.buGroups then
-        checkProductTileBatch sepLByA sepRPacked rowsPacked sepGPacked nG rest
-      else false
-
-/-- Semantic validity of one tile rectangle `(uLo, uCnt, vLo, V)`. -/
-def TileRectOK (sepLByA sepRByA : BST (BST ℕ)) (rowsPacked sepGPacked : BST ℕ)
-    (nG : ℕ) (rect : ℕ × ℕ × ℕ × ℕ) : Prop :=
-  TilePairChecks sepLByA sepRByA rowsPacked sepGPacked
+/-- Semantic validity of one tile rectangle `(uLo, uCnt, vLo, V)` directly against `sepGByA`. -/
+def TileRectOK (sepLByA sepRByA : BST (BST ℕ)) (rowsPacked : BST ℕ)
+    (sepGByA : BST (BST ℕ)) (nG : ℕ) (rect : ℕ × ℕ × ℕ × ℕ) : Prop :=
+  TilePairChecks sepLByA sepRByA rowsPacked sepGByA
     rect.1 (min (min nG (rect.2.2.1 + rect.2.2.2)) (rect.1 + rect.2.1))
     rect.2.2.1 (min nG (rect.2.2.1 + rect.2.2.2))
 
 theorem checkProductTileBatch_sound
-    {sepLByA sepRByA : BST (BST ℕ)} {sepRPacked rowsPacked sepGPacked : BST ℕ}
+    {sepLByA sepRByA sepGByA : BST (BST ℕ)} {sepRPacked rowsPacked : BST ℕ}
     {nL nR nG : ℕ}
     (hSepR : RPackedSoundProp nR sepRPacked sepRByA)
     (hRowsBound : ∀ u < nG, ∀ p ∈ unpackPairsFO (rowsPacked.getD 0 u), p.1 < nL ∧ p.2 < nR) :
     ∀ {specs : List TileSpec},
-      checkProductTileBatch sepLByA sepRPacked rowsPacked sepGPacked nG specs = true →
-      ∀ rect ∈ tileSpecRects specs, TileRectOK sepLByA sepRByA rowsPacked sepGPacked nG rect
-  | [], _, _, h => nomatch h
+      checkProductTileBatch sepLByA sepRPacked rowsPacked sepGByA nG specs = true →
+      ∀ rect ∈ tileSpecRects specs, TileRectOK sepLByA sepRByA rowsPacked sepGByA nG rect
+  | [], _, _, h => by rw [tileSpecRects_nil] at h; nomatch h
   | t :: rest, hOk, rect, hMem => by
-      dsimp only [checkProductTileBatch] at hOk
-      cases h1 : checkProductTile sepLByA sepRPacked rowsPacked sepGPacked nG
+      rw [checkProductTileBatch_cons] at hOk
+      rw [tileSpecRects_cons] at hMem
+      cases h1 : checkProductTile sepLByA sepRPacked rowsPacked sepGByA nG
           t.uLo t.uCnt t.vLo t.V t.wBits t.actAvPacked t.bvGroups t.auHints t.buGroups
       · rw [h1] at hOk; simp at hOk
       · rw [h1] at hOk
-        simp only [↓reduceIte] at hOk
+        simp only [bcond_eq_ite, ↓reduceIte] at hOk
         rcases List.mem_cons.mp hMem with rfl | htl
         · exact checkProductTile_sound hSepR hRowsBound h1
         · exact checkProductTileBatch_sound hSepR hRowsBound hOk rect htl
 
-theorem tileRectOK_append {sepLByA sepRByA : BST (BST ℕ)} {rowsPacked sepGPacked : BST ℕ}
+theorem tileRectOK_append {sepLByA sepRByA sepGByA : BST (BST ℕ)} {rowsPacked : BST ℕ}
     {nG : ℕ} {rs₁ rs₂ : List (ℕ × ℕ × ℕ × ℕ)}
-    (h₁ : ∀ r ∈ rs₁, TileRectOK sepLByA sepRByA rowsPacked sepGPacked nG r)
-    (h₂ : ∀ r ∈ rs₂, TileRectOK sepLByA sepRByA rowsPacked sepGPacked nG r) :
-    ∀ r ∈ rs₁ ++ rs₂, TileRectOK sepLByA sepRByA rowsPacked sepGPacked nG r := by
+    (h₁ : ∀ r ∈ rs₁, TileRectOK sepLByA sepRByA rowsPacked sepGByA nG r)
+    (h₂ : ∀ r ∈ rs₂, TileRectOK sepLByA sepRByA rowsPacked sepGByA nG r) :
+    ∀ r ∈ rs₁ ++ rs₂, TileRectOK sepLByA sepRByA rowsPacked sepGByA nG r := by
   intro r hr
   rcases List.mem_append.mp hr with h | h
   · exact h₁ r h
   · exact h₂ r h
 
-/-- Combined pure-kernel metadata verifier for a tiled `product` shape:
-checks chunked row cardinalities/bounds, chunked `sepGByA` symmetry against `sepUpperPacked`,
-and soundness of `sepRPacked` against `sepRByA`. -/
-def checkTiledProductMeta (nL nR nG : ℕ) (sizesL sizesR sizesG : BST ℕ)
-    (sepRPacked : BST ℕ) (sepRByA : BST (BST ℕ))
-    (rowsPacked sepUpperPacked : BST ℕ) (sepGByA : BST (BST ℕ))
-    (sizeChunks symmChunks : List (ℕ × ℕ)) : Bool :=
-  Bool.and (checkRangeCovers nG 0 sizeChunks)
-    (Bool.and (checkProductSizesBatch nL nR nG sizesL sizesR sizesG rowsPacked sizeChunks)
-      (Bool.and (checkRangeCovers nG 0 symmChunks)
-        (Bool.and (checkBandsMatchUpperBatch nG sepUpperPacked sepGByA symmChunks)
-          (checkRPackedSound nR sepRPacked sepRByA))))
-
 theorem checkTiledProductMeta_sound {nL nR nG : ℕ} {sizesL sizesR sizesG : BST ℕ}
     {sepRPacked : BST ℕ} {sepRByA : BST (BST ℕ)}
-    {rowsPacked sepUpperPacked : BST ℕ} {sepGByA : BST (BST ℕ)}
+    {rowsPacked : BST ℕ} {sepGByA : BST (BST ℕ)}
     {sizeChunks symmChunks : List (ℕ × ℕ)}
     (hMeta : checkTiledProductMeta nL nR nG sizesL sizesR sizesG sepRPacked sepRByA
-      rowsPacked sepUpperPacked sepGByA sizeChunks symmChunks = true) :
+      rowsPacked sepGByA sizeChunks symmChunks = true) :
     (∀ u < nG, ProdRowSizeOK nL nR sizesL sizesR sizesG rowsPacked u) ∧
-    (∀ u < nG, SymmRowOK nG sepUpperPacked sepGByA u) ∧
+    (∀ u < nG, LowerSymmRowOK sepGByA u) ∧
     RPackedSoundProp nR sepRPacked sepRByA ∧
     (∀ u < nG, ∀ p ∈ unpackPairsFO (rowsPacked.getD 0 u), p.1 < nL ∧ p.2 < nR) := by
   unfold checkTiledProductMeta at hMeta
@@ -1310,15 +1264,15 @@ theorem checkTiledProductMeta_sound {nL nR nG : ℕ} {sizesL sizesR sizesG : BST
   have hSizes : ∀ u < nG, ProdRowSizeOK nL nR sizesL sizesR sizesG rowsPacked u :=
     checkRangeCovers_sound 0 sizeChunks hSzCov (fun _ h => by simp at h)
       (checkProductSizesBatch_sound hSzBatch)
-  have hSymm : ∀ u < nG, SymmRowOK nG sepUpperPacked sepGByA u :=
+  have hLowerSymm : ∀ u < nG, LowerSymmRowOK sepGByA u :=
     checkRangeCovers_sound 0 symmChunks hSymmCov (fun _ h => by simp at h)
-      (checkBandsMatchUpperBatch_sound hSymmBatch)
-  exact ⟨hSizes, hSymm, checkRPackedSound_sound hROk, fun u hu => (hSizes u hu).2.1⟩
+      (checkLowerSymmBatch_sound hSymmBatch)
+  exact ⟨hSizes, hLowerSymm, checkRPackedSound_sound hROk, fun u hu => (hSizes u hu).2.1⟩
 
 /-- Multi-shard tiled `product` soundness theorem: combines `checkTiledProductMeta`,
 `checkTileListCovers`, and arbitrarily many `TileRectOK` shard batches into `ValidShape`. -/
 theorem validShape_of_tiledProduct {dL dR d nL nR nG : ℕ}
-    {sizesL sizesR sizesG sepRPacked rowsPacked sepUpperPacked : BST ℕ}
+    {sizesL sizesR sizesG sepRPacked rowsPacked : BST ℕ}
     {sepLByA sepRByA sepGByA : BST (BST ℕ)}
     {sizeChunks symmChunks : List (ℕ × ℕ)}
     {tileRects : List (ℕ × ℕ × ℕ × ℕ)}
@@ -1326,13 +1280,13 @@ theorem validShape_of_tiledProduct {dL dR d nL nR nG : ℕ}
     (hL : ValidShape dL nL sizesL sepLByA)
     (hR : ValidShape dR nR sizesR sepRByA)
     (hMeta : checkTiledProductMeta nL nR nG sizesL sizesR sizesG sepRPacked sepRByA
-      rowsPacked sepUpperPacked sepGByA sizeChunks symmChunks = true)
+      rowsPacked sepGByA sizeChunks symmChunks = true)
     (hCov : checkTileListCovers nG tileRects = true)
-    (hTiles : ∀ rect ∈ tileRects, TileRectOK sepLByA sepRByA rowsPacked sepUpperPacked nG rect) :
+    (hTiles : ∀ rect ∈ tileRects, TileRectOK sepLByA sepRByA rowsPacked sepGByA nG rect) :
     ValidShape d nG sizesG sepGByA := by
-  rcases checkTiledProductMeta_sound hMeta with ⟨hSizes, hSymm, _, _⟩
+  rcases checkTiledProductMeta_sound hMeta with ⟨hSizes, hLowerSymm, _, _⟩
   let PairOK (u v : ℕ) : Prop :=
-    (v ∈ decodeU16 (sepUpperPacked.getD 0 u) →
+    (u < v → sepBit sepGByA u v = true →
       ∀ p ∈ unpackPairsFO (rowsPacked.getD 0 u),
       ∀ q ∈ unpackPairsFO (rowsPacked.getD 0 v),
         sepBit sepLByA p.1 q.1 = true ∨ sepBit sepRByA p.2 q.2 = true) ∧
@@ -1346,25 +1300,76 @@ theorem validShape_of_tiledProduct {dL dR d nL nR nG : ℕ}
     dsimp only [InTileRect] at hIn
     rcases hIn with ⟨hu1, hu2, hv1, hv2⟩
     have hT := hTiles (uLo, uCnt, vLo, V) hMem u hu1 hu2
-    refine ⟨fun hvDec => hT.1 v hv1 hv2 hvDec, fun huvEq => ?_⟩
+    refine ⟨fun huv hSep => hT.1 v hv1 hv2 huv hSep, fun huvEq => ?_⟩
     subst huvEq
     exact hT.2 hv1 hv2
-  refine validShape_of_product_core hd hL hR hSizes hSymm ?_ ?_
-  · intro u hu
+  rcases hL with ⟨wordsL, hIntraL, hCardL, hSepL⟩
+  rcases hR with ⟨wordsR, hIntraR, hCardR, hSepR⟩
+  let F := prodPairWords hd wordsL wordsR
+  let words (u : ℕ) : Finset (Fin d → Fin 7) :=
+    unionTerms F (unpackPairsFO (rowsPacked.getD 0 u))
+  have hPairToWordSep : ∀ {p q : ℕ × ℕ},
+      p.1 < nL ∧ p.2 < nR → q.1 < nL ∧ q.2 < nR →
+      (sepBit sepLByA p.1 q.1 = true ∨ sepBit sepRByA p.2 q.2 = true) →
+      ∀ f ∈ F p, ∀ g ∈ F q, WordSeparated (SimpleGraph.cycleGraph 7) f g := by
+    intro p q hpB hqB hOr
+    apply prodPairWords_cross_sep hd
+    rcases hOr with hSL | hSR
+    · exact Or.inl (hSepL p.1 hpB.1 q.1 hqB.1 hSL)
+    · exact Or.inr (hSepR p.2 hpB.2 q.2 hqB.2 hSR)
+  have hIntraPair : ∀ u < nG,
+      (unpackPairsFO (rowsPacked.getD 0 u)).Pairwise
+        (fun p q => sepBit sepLByA p.1 q.1 = true ∨ sepBit sepRByA p.2 q.2 = true) := by
+    intro u hu
     have hNodup : (unpackPairsFO (rowsPacked.getD 0 u)).Nodup := (hSizes u hu).1
     have hNePair : (unpackPairsFO (rowsPacked.getD 0 u)).Pairwise (· ≠ ·) :=
       List.nodup_iff_pairwise_ne.mp hNodup
     have hDiag := (hAllUV u u (le_refl u) hu).2 rfl
     exact List.Pairwise.imp_of_mem (fun {p q} hp hq hne => hDiag p hp q hq hne) hNePair
-  · intro u hu v hvDec
-    have hvGt : u < v := ((hSymm u hu).1 v hvDec).1
-    have hvLt : v < nG := ((hSymm u hu).1 v hvDec).2
-    exact (hAllUV u v (Nat.le_of_lt hvGt) hvLt).1 hvDec
+  refine ⟨words, ?_, ?_, ?_⟩
+  · intro u hu
+    rcases hSizes u hu with ⟨_, hBnd, _⟩
+    refine unionTerms_intra_sep ?_ ?_
+    · intro p hp
+      rcases hBnd p hp with ⟨ha, hb⟩
+      exact prodPairWords_intra_sep hd (hIntraL p.1 ha) (hIntraR p.2 hb)
+    · exact List.Pairwise.imp_of_mem
+        (fun {p q} hp hq hpq => hPairToWordSep (hBnd p hp) (hBnd q hq) hpq)
+        (hIntraPair u hu)
+  · intro u hu
+    rcases hSizes u hu with ⟨_, hBnd, hSzEq⟩
+    have hPairSep := List.Pairwise.imp_of_mem
+      (fun {p q} hp hq hpq => hPairToWordSep (hBnd p hp) (hBnd q hq) hpq)
+      (hIntraPair u hu)
+    dsimp only [words]
+    rw [unionTerms_card (G := SimpleGraph.cycleGraph 7) hPairSep, hSzEq]
+    congr 1
+    apply List.map_congr_left
+    intro p hp
+    rcases hBnd p hp with ⟨ha, hb⟩
+    dsimp only [F]
+    rw [prodPairWords_card, hCardL p.1 ha, hCardR p.2 hb]
+  · intro u hu v hv hSep
+    rcases lt_trichotomy u v with huv | rfl | hvu
+    · have hBndU := (hSizes u hu).2.1
+      have hBndV := (hSizes v hv).2.1
+      have hUP := (hAllUV u v (Nat.le_of_lt huv) hv).1 huv hSep
+      exact unionTerms_cross_sep (fun p hp q hq =>
+        hPairToWordSep (hBndU p hp) (hBndV q hq) (hUP p hp q hq))
+    · unfold sepBit at hSep; simp at hSep
+    · have hRev : sepBit sepGByA v u = true := hLowerSymm u hu v hvu hSep
+      have hBndU := (hSizes u hu).2.1
+      have hBndV := (hSizes v hv).2.1
+      have hUP := (hAllUV v u (Nat.le_of_lt hvu) hu).1 hvu hRev
+      intro f hf g hg
+      exact (unionTerms_cross_sep
+        (fun p hp q hq => hPairToWordSep (hBndV p hp) (hBndU q hq) (hUP p hp q hq))
+        g hg f hf).symm
 
 /-- Single-batch convenience wrapper when all `TileSpec`s of a tiled `product` shape live in one
 module. -/
 theorem validShape_of_singleBatchProduct {dL dR d nL nR nG : ℕ}
-    {sizesL sizesR sizesG sepRPacked rowsPacked sepUpperPacked : BST ℕ}
+    {sizesL sizesR sizesG sepRPacked rowsPacked : BST ℕ}
     {sepLByA sepRByA sepGByA : BST (BST ℕ)}
     {sizeChunks symmChunks : List (ℕ × ℕ)}
     {specs : List TileSpec}
@@ -1372,12 +1377,14 @@ theorem validShape_of_singleBatchProduct {dL dR d nL nR nG : ℕ}
     (hL : ValidShape dL nL sizesL sepLByA)
     (hR : ValidShape dR nR sizesR sepRByA)
     (hMeta : checkTiledProductMeta nL nR nG sizesL sizesR sizesG sepRPacked sepRByA
-      rowsPacked sepUpperPacked sepGByA sizeChunks symmChunks = true)
+      rowsPacked sepGByA sizeChunks symmChunks = true)
     (hCov : checkTileListCovers nG (tileSpecRects specs) = true)
-    (hBatch : checkProductTileBatch sepLByA sepRPacked rowsPacked sepUpperPacked nG specs = true) :
+    (hBatch : checkProductTileBatch sepLByA sepRPacked rowsPacked sepGByA nG specs = true) :
     ValidShape d nG sizesG sepGByA := by
   rcases checkTiledProductMeta_sound hMeta with ⟨_, _, hSepR, hRowsBnd⟩
   exact validShape_of_tiledProduct hd hL hR hMeta hCov
     (checkProductTileBatch_sound hSepR hRowsBnd hBatch)
+
+end
 
 end TruthMines.ShannonCapacitySevenCycle
