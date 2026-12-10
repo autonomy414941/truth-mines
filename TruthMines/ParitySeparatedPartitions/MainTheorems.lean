@@ -1,17 +1,19 @@
 import TruthMines.ParitySeparatedPartitions.MasterBound
 import TruthMines.ParitySeparatedPartitions.RatioFive
 import TruthMines.ParitySeparatedPartitions.OddConventionA
+import TruthMines.ParitySeparatedPartitions.EvenConventionA
+import TruthMines.ParitySeparatedPartitions.OddRatioFive
 import TruthMines.ParitySeparatedPartitions.RatioTwoBW
 
 /-!
 # Parity-Separated Partitions: Main Theorems
 
 Public facade exporting the complete formal resolutions of all four conjectured inequalities
-in Conjectures 10.1 and 10.3 of A. M. Alanazi, G. Kalita, P. J. Mahanta, and M. P. Saikia,
+in Conjectures 10.1 and 10.3 and the follow-up threshold problems in Remarks 10.2 and 10.6 of
+A. M. Alanazi, G. Kalita, P. J. Mahanta, and M. P. Saikia,
 *"Inequalities and Parity Biases involving Partitions with Parts Separated by Parity"*
-(`arXiv:2611.38934v1`, November 2026), alongside the intermediate ratio-five bound and
-the boundary failure witnesses (while importing the unified half-weight upper bound
-`q_ed_ou_bw_le_partCount_half` from `MasterBound.lean`).
+(`arXiv:2611.38934v1`, November 2026), alongside the unified all-`n` thresholds,
+intermediate bounds, and sharp boundary witnesses.
 -/
 
 set_option autoImplicit false
@@ -42,6 +44,16 @@ theorem even_andrews_five_mul_q_od_eu_lt_q_eu_od {n : ℕ} (heven : Even n) (hn 
   have h2m : m + m = 2 * m := by omega
   rw [h2m]
   exact conjecture_ratio_five_even_andrews (by omega)
+
+/-- **Unified Ratio-Five Inequality in Convention (A)**
+(combining Conjecture 10.3 (first part) and Remark 10.6 of `arXiv:2611.38934v1`):
+in Convention (A), `5 * q_od_eu .andrews n < q_eu_od .andrews n` for every integer `n ≥ 61`
+of either parity (sharp at `n = 59`, since every odd `n ≤ 59` satisfies the reverse inequality). -/
+theorem andrews_five_mul_q_od_eu_lt_q_eu_od_of_ge_sixtyone {n : ℕ} (hn : 61 ≤ n) :
+    5 * q_od_eu .andrews n < q_eu_od .andrews n := by
+  by_cases hmod : n % 2 = 0
+  · exact even_andrews_five_mul_q_od_eu_lt_q_eu_od ⟨n / 2, by omega⟩ (by omega)
+  · exact odd_andrews_five_mul_q_od_eu_lt_q_eu_od ⟨n / 2, by omega⟩ hn
 
 /-- **Conjecture 10.3 (second part) of Alanazi–Kalita–Mahanta–Saikia** (`arXiv:2611.38934v1`):
 in the Ballantine–Welch convention, `2 * p_ed_ou .bw n < p_ou_ed .bw n` for `n = 23`
