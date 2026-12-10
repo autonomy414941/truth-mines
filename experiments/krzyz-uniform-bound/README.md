@@ -1,12 +1,12 @@
 # Krzyż conjecture verification scripts (`KrzyzUniformBound` and `KrzyzEighthExact`)
 
-This directory holds the prior-art record, the independent pure-Python verification scripts, plain-text certificate bundle, and unit test suites for `TruthMines/KrzyzUniformBound` and `TruthMines/KrzyzEighthExact`.
+This directory holds the prior-art record, the independent pure-Python verification scripts, plain-text JSON certificate bundle, and unit test suites for `TruthMines/KrzyzUniformBound` and `TruthMines/KrzyzEighthExact`.
 
 ## Files
 
 * `prior-work.md`: output of `tools/check_prior_art.py` (`--limit 15`, 12 venues) across `upstream_prs_issues`, `github_issues`, `github_repositories`, `github_code`, `palomar`, `lefttosolve`, `arxiv`, `openalex`, `crossref`, `zbmath`, `hexagon`, and `zenodo`.
 * `verify_krzyz_bound.py` and `test_verify_krzyz_bound.py`: pure-Python verification script and unit tests for the uniform all-`n` bound (`TruthMines/KrzyzUniformBound`).
-* `verify_krzyz_eighth_exact.py`, `test_verify_krzyz_eighth_exact.py`, and `krzyz-eighth-certificates.json`: pure-Python arbitrary-precision `int` certificate verifier (zero floating-point operations in any inequality, explicit `RuntimeError` checks active under `python3 -E -B -O`), unit tests with positive and negative controls, and plain-text UTF-8 JSON certificate bundle backing `TruthMines/KrzyzEighthExact`.
+* `verify_krzyz_eighth_exact.py`, `test_verify_krzyz_eighth_exact.py`, `krzyz-eighth-certificates.json`, and the four descriptive five-atom SOS shards (`krzyz-eighth-five-atom-inner-anchor.json`, `krzyz-eighth-five-atom-lower-mid.json`, `krzyz-eighth-five-atom-upper-mid.json`, `krzyz-eighth-five-atom-outer-collar.json`): pure-Python arbitrary-precision `int` certificate verifier (zero floating-point operations in any inequality, explicit `RuntimeError` checks active under `python3 -E -B -O`), unit tests with positive and negative controls, and plain-text UTF-8 JSON certificates backing `TruthMines/KrzyzEighthExact`.
 
 ## What `verify_krzyz_bound.py` checks
 
@@ -16,9 +16,9 @@ This directory holds the prior-art record, the independent pure-Python verificat
 ## What `verify_krzyz_eighth_exact.py` checks
 
 1. Elementary Taylor inequalities in pure integer arithmetic: `1069555701 / 2^30 < exp(-1/256) < 1069555712 / 2^30` (establishing soundness of `pow_lo30` / `pow_hi30`) and `735700000 / 10^9 < 2 / e`.
-2. All 496 rank-3 polynomial-completion cells on `[16/128, 4]` plus the `x >= 4` tail for the directional second-derivative envelope `B_2(x)`, checking contiguity, midpoint remainder, `B_3` Lipschitz padding, and monotone upper-bound chaining.
-3. All 46 rank-1 one-dimensional tail interval cells on `[7/2, 113/16)` plus the endpoint `B_0(113/16) < 735 / 1000` and all 1,089 dyadic point rank-1 polynomial-completion certificates.
-4. From `krzyz-eighth-certificates.json`: the complete `N = 3` dyadic subdivision tree (439 nodes, 341 SOS vertices, `max_ub9 = 618,781,311 < 735,700,000`) and near-extremal `.interp` leaf witnesses (with all `2^N` corner Laurent SOS Gram matrices `Qp Qp^T`, `Qm Qm^T` evaluated via exact 64-bit limb packing and full `T`-operator coordinate elimination) for `N >= 4`. Passing `--full-dir <dir> --n-min 3 --n-max 7` replays complete multi-atom `tree_N*.txt` and `sos_N*.bin` archives in pure integer arithmetic.
+2. All 496 rank-3 polynomial-completion cells on `[16/128, 4]` plus the `x >= 4` tail for the directional second-derivative envelope `B_2(x)`, enforcing exact `int` types, non-negative remainder radii `r1 >= 0, r2 >= 0`, contiguity, midpoint remainder, `B_3` Lipschitz padding, and monotone upper-bound chaining.
+3. All 46 rank-1 one-dimensional tail interval cells on `[7/2, 113/16)` plus the direct endpoint inequality `B_0(113/16) < tail_ub_nano / 10^9` (`tail_ub_nano = 735,000,000`) and all 1,089 dyadic point rank-1 polynomial-completion certificates (with non-negative remainder radii).
+4. From `krzyz-eighth-certificates.json` and the four five-atom SOS JSON shards: complete root-to-leaf dyadic subdivision trees covering `[0, (448 - 16*N)/128]^N` for every `N in [3, 4, 5]`, evaluating all Laurent SOS Gram matrices `Qp Qp^T`, `Qm Qm^T` via exact 64-bit limb packing and full `T`-operator coordinate elimination (`N = 3`: 237 nodes, `max_ub9 = 734,415,369`; `N = 4`: 1,051 nodes, `max_ub9 = 735,072,373`; `N = 5`: 5,213 nodes, `max_ub9 = 735,125,482 < 735,700,000`). Atom counts `N in {6, 7}` remain open.
 
 ## Reproduce
 

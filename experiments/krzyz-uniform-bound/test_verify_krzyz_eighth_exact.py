@@ -2,6 +2,7 @@ import copy
 import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -21,13 +22,71 @@ class TestVerifyKrzyzEighthExact(unittest.TestCase):
         self.assertEqual(report["b2_cells"], 496)
         self.assertEqual(report["tail_1d_cells"], 46)
         self.assertEqual(report["point_1d_certs"], 1089)
-        self.assertGreaterEqual(len(report["full_trees"]), 1)
-        n3_summary = report["full_trees"][0]
-        self.assertEqual(n3_summary["n_atoms"], 3)
-        self.assertEqual(n3_summary["nodes"], 439)
-        self.assertLess(n3_summary["max_ub9"], mod.TARGET_UB_NANO)
-        for _n_atoms, _nid, ub9 in report["leaf_spot_checks"]:
-            self.assertLess(ub9, mod.TARGET_UB_NANO)
+        self.assertEqual([s["n_atoms"] for s in report["full_trees"]], [3, 4, 5])
+        for summary in report["full_trees"]:
+            self.assertLess(summary["max_ub9"], mod.TARGET_UB_NANO)
+
+    def test_rejects_missing_required_full_trees_or_partial_leaves(self) -> None:
+        truncated = {
+            "b2_table": self.bundle_data["b2_table"],
+            "one_dim_table": self.bundle_data["one_dim_table"],
+            "full_trees": self.bundle_data["full_trees"][:2],
+        }
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_bundle = Path(tmpdir) / "truncated.json"
+            tmp_bundle.write_text(json.dumps(truncated), encoding="utf-8")
+            with self.assertRaises(RuntimeError):
+                mod.verify_json_bundle(tmp_bundle, quiet=True)
+
+            partial_claim = dict(self.bundle_data)
+            partial_claim["near_extremal_leaves"] = [{"n_atoms": 6}]
+            tmp_partial = Path(tmpdir) / "partial.json"
+            tmp_partial.write_text(json.dumps(partial_claim), encoding="utf-8")
+            with self.assertRaises(RuntimeError):
+                mod.verify_json_bundle(tmp_partial, quiet=True)
+
+    def test_rejects_forged_small_one_dim_tail_ub_nano(self) -> None:
+        # B_0(113/16) ~ 0.7336 > 0.500, so forged tail_ub_nano = 500_000_000 <= 735_000_000
+        # must fail the direct endpoint inequality against tail_ub_nano.
+        t1d_sec = self.bundle_data["one_dim_table"]
+        tab = mod.Verified1DTable()
+        with self.assertRaises(RuntimeError):
+            tab.verify_tail_cells(t1d_sec["tail_k"], 500_000_000, t1d_sec["tail_cells"])
+
+    def test_rejects_negative_remainder_radii_across_all_tables(self) -> None:
+        # Negating r1 or r2 leaves r1^2 and r2^2 unchanged, so explicit non-negativity checks are essential.
+        b2_sec = self.bundle_data["b2_table"]
+        for col_idx in (2, 3):
+            bad_b2 = copy.deepcopy(b2_sec["cells"])
+            bad_b2[0][col_idx] = -abs(bad_b2[0][col_idx]) - 1
+            with self.assertRaises(RuntimeError):
+                mod.VerifiedB2Table().verify_cells(b2_sec["tail_ub6"], bad_b2)
+
+        t1d_sec = self.bundle_data["one_dim_table"]
+        for col_idx in (2, 3):
+            bad_tail = copy.deepcopy(t1d_sec["tail_cells"])
+            bad_tail[0][col_idx] = -abs(bad_tail[0][col_idx]) - 1
+            with self.assertRaises(RuntimeError):
+                mod.Verified1DTable().verify_tail_cells(
+                    t1d_sec["tail_k"], t1d_sec["tail_ub_nano"], bad_tail
+                )
+
+        bad_pts = copy.deepcopy(t1d_sec["point_certs"][:4])
+        bad_pts[0][1] = -abs(bad_pts[0][1]) - 1
+        with self.assertRaises(RuntimeError):
+            mod.Verified1DTable().verify_point_certs(bad_pts)
+
+    def test_rejects_bool_or_float_spoofing(self) -> None:
+        t1d_sec = self.bundle_data["one_dim_table"]
+        bad_pts = copy.deepcopy(t1d_sec["point_certs"][:2])
+        bad_pts[0][1] = True  # bool is a subclass of int in Python; must be rejected
+        with self.assertRaises(RuntimeError):
+            mod.Verified1DTable().verify_point_certs(bad_pts)
+
+        bad_pts_float = copy.deepcopy(t1d_sec["point_certs"][:2])
+        bad_pts_float[0][2] = 735000000.5
+        with self.assertRaises(RuntimeError):
+            mod.Verified1DTable().verify_point_certs(bad_pts_float)
 
     def test_limb_packed_gram_matches_naive_dot_product(self) -> None:
         m, r = 7, 5
@@ -50,13 +109,11 @@ class TestVerifyKrzyzEighthExact(unittest.TestCase):
     def test_rejects_tampered_b2_remainder_and_monotonicity(self) -> None:
         b2_sec = self.bundle_data["b2_table"]
         bad_cells = copy.deepcopy(b2_sec["cells"])
-        # Zeroing midpoint remainder r1 on cell 0 violates the exact midpoint remainder inequality.
         bad_cells[0][2] = 0
         tab = mod.VerifiedB2Table()
         with self.assertRaises(RuntimeError):
             tab.verify_cells(b2_sec["tail_ub6"], bad_cells)
 
-        # Inflating cell 10 ub6 above cell 9 violates required non-increasing monotonicity.
         bad_mono = copy.deepcopy(b2_sec["cells"])
         bad_mono[10][4] = bad_mono[9][4] + 10_000
         with self.assertRaises(RuntimeError):
@@ -65,13 +122,13 @@ class TestVerifyKrzyzEighthExact(unittest.TestCase):
     def test_rejects_tampered_one_dim_contiguity_and_point_cert(self) -> None:
         t1d_sec = self.bundle_data["one_dim_table"]
         bad_tail = copy.deepcopy(t1d_sec["tail_cells"])
-        bad_tail[5][0] += 1  # Break [ka, kb) interval contiguity
+        bad_tail[5][0] += 1
         tab = mod.Verified1DTable()
         with self.assertRaises(RuntimeError):
             tab.verify_tail_cells(t1d_sec["tail_k"], t1d_sec["tail_ub_nano"], bad_tail)
 
         bad_pts = copy.deepcopy(t1d_sec["point_certs"][:4])
-        bad_pts[0][2] = 1  # Claim impossibly small ub_nano = 1e-9
+        bad_pts[0][2] = 1
         with self.assertRaises(RuntimeError):
             tab.verify_point_certs(bad_pts)
 
@@ -85,11 +142,9 @@ class TestVerifyKrzyzEighthExact(unittest.TestCase):
         t1d_sec = self.bundle_data["one_dim_table"]
         tab1d.verify_tail_cells(t1d_sec["tail_k"], t1d_sec["tail_ub_nano"], t1d_sec["tail_cells"])
 
-        # Single root `.empty` leaf on [0, 400]^3 has 3 * (48 + 1200) >= 1024 -> must fail.
         with self.assertRaises(RuntimeError):
             mod.verify_complete_tree(3, [(1, 0, -1, -1, 0)], [], b2_tab, tab1d)
 
-        # Two-node cycle 0 -> (0, 1) must fail cycle/DAG check.
         with self.assertRaises(RuntimeError):
             mod.verify_complete_tree(
                 3,
@@ -99,25 +154,11 @@ class TestVerifyKrzyzEighthExact(unittest.TestCase):
                 tab1d,
             )
 
-    def test_rejects_corrupted_sos_leaf_witness(self) -> None:
-        b2_tab = mod.VerifiedB2Table()
-        b2_tab.verify_cells(
-            self.bundle_data["b2_table"]["tail_ub6"],
-            self.bundle_data["b2_table"]["cells"],
-        )
-        tab1d = mod.Verified1DTable()
-        t1d_sec = self.bundle_data["one_dim_table"]
-        tab1d.verify_tail_cells(t1d_sec["tail_k"], t1d_sec["tail_ub_nano"], t1d_sec["tail_cells"])
-        tab1d.verify_point_certs(t1d_sec["point_certs"])
-
-        bad_leaf = copy.deepcopy(self.bundle_data["near_extremal_leaves"][0])
-        # Zero out all SOS matrices so corner polynomial cancellation breaks.
-        for rec in bad_leaf["sos_corners"]:
-            rec[1] = 0
-            rec[2] = 0
-            rec[3] = []
+    def test_rejects_corrupted_hex_sos_record(self) -> None:
         with self.assertRaises(RuntimeError):
-            mod.verify_leaf_spot_witness(bad_leaf, b2_tab, tab1d)
+            mod.decode_sos_record_entry(15, [[0, 0, 0], 1, 0, 10, "zz"])
+        with self.assertRaises(RuntimeError):
+            mod.decode_sos_record_entry(15, [[0, 0, 0], 1, 0, 10, "0000"])
 
 
 if __name__ == "__main__":

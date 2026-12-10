@@ -18,13 +18,11 @@ certificate inequality) and explicit `RuntimeError` checks that remain active un
 3. All 46 rank-1 one-dimensional tail interval cells on `[7/2, 113/16)` plus the endpoint check
    `B_0(113/16) < 735 / 1000` and all 1,089 rank-1 dyadic midpoint certificates.
 4. From the plain-text UTF-8 JSON certificate bundle `krzyz-eighth-certificates.json`:
-   * Complete dyadic branch-and-bound subdivision tree and all required Laurent SOS (`Qp Qp^T`,
-     `Qm Qm^T`) corner certificates for `N = 3` (439 nodes, 341 SOS vertices), plus any additional
-     complete trees included in `full_trees`.
-   * Tightest near-extremal `.interp` leaf witnesses (with all `2^N` corner Laurent SOS / 1D
-     certificates and exact `T`-operator coordinate elimination) for higher atom counts `N >= 4`.
+   * Complete root-to-leaf dyadic branch-and-bound subdivision trees and all required Laurent SOS
+     (`Qp Qp^T`, `Qm Qm^T`) corner certificates for `N = 3`, `N = 4`, and `N = 5`, strictly
+     verifying full root-box partition coverage `[0, (448 - 16*N)/128]^N` for every `N in [3, 4, 5]`.
 5. Optional `--full-dir <dir>` mode replaying complete `tree_N*.txt` and `sos_N*.bin` archives
-   across `--n-min .. --n-max` (e.g. `N = 3..7`) in pure integer arithmetic.
+   across `--n-min .. --n-max` in pure integer arithmetic.
 """
 from __future__ import annotations
 
@@ -37,8 +35,10 @@ import struct
 import sys
 import time
 from typing import Any, Sequence
+import zlib
 
 DEFAULT_JSON_NAME = "krzyz-eighth-certificates.json"
+REQUIRED_FULL_TREES: tuple[int, ...] = (3, 4, 5)
 
 FP30 = 1 << 30
 ELO_BASE = 1069555701
@@ -61,6 +61,11 @@ GRAM_MAX_RANK = 1024
 def _require(condition: bool, message: str) -> None:
     if not condition:
         raise RuntimeError(message)
+
+
+def _as_exact_int(val: Any, label: str = "value") -> int:
+    _require(type(val) is int, f"Expected exact int for {label}, got {type(val).__name__}")
+    return val
 
 
 def floor_div(num: int, den: int) -> int:
@@ -176,6 +181,7 @@ class VerifiedB2Table:
         raw_tail_ub6: int,
         cells: Sequence[Sequence[Any]],
     ) -> None:
+        raw_tail_ub6 = _as_exact_int(raw_tail_ub6, "b2.tail_ub6")
         _require(len(cells) == 496, f"Expected 496 B2 cells, got {len(cells)}")
         _require(0 < raw_tail_ub6 <= B2_TAIL_FLOOR_UB6, f"Invalid B2 raw tail bound: {raw_tail_ub6}")
         self.tail_ub6 = max(raw_tail_ub6, B2_TAIL_FLOOR_UB6)
@@ -192,12 +198,26 @@ class VerifiedB2Table:
 
         for row in cells:
             _require(len(row) == 7, "Malformed B2 cell record")
-            ka, kb, r1, r2, ub6_raw, flat_l, flat_m = row
+            ka_raw, kb_raw, r1_raw, r2_raw, ub6_raw_in, flat_l_in, flat_m_in = row
+            ka = _as_exact_int(ka_raw, "b2.ka")
+            kb = _as_exact_int(kb_raw, "b2.kb")
+            r1 = _as_exact_int(r1_raw, "b2.r1")
+            r2 = _as_exact_int(r2_raw, "b2.r2")
+            ub6_raw = _as_exact_int(ub6_raw_in, "b2.ub6")
+            _require(
+                r1 >= 0 and r2 >= 0 and ub6_raw >= 0,
+                f"B2 remainder radii and upper bound must be non-negative at ka={ka}",
+            )
             _require(
                 ka == expected_k and kb == ka + 1,
                 f"B2 cell contiguity failed at ka={ka}, kb={kb}, expected={expected_k}",
             )
-            _require(len(flat_l) == 27 and len(flat_m) == 27, "B2 rank-3 vectors must have 27 ints")
+            _require(
+                len(flat_l_in) == 27 and len(flat_m_in) == 27,
+                "B2 rank-3 vectors must have 27 ints",
+            )
+            flat_l = [_as_exact_int(v, "b2.L") for v in flat_l_in]
+            flat_m = [_as_exact_int(v, "b2.M") for v in flat_m_in]
             expected_k = kb
 
             m_mid = ka + kb
@@ -268,26 +288,45 @@ class Verified1DTable:
         tail_ub_nano: int,
         cells: Sequence[Sequence[Any]],
     ) -> None:
+        tail_k = _as_exact_int(tail_k, "1d.tail_k")
+        tail_ub_nano = _as_exact_int(tail_ub_nano, "1d.tail_ub_nano")
         _require(tail_k == 904, f"Expected 1D tail_k = 904, got {tail_k}")
         _require(0 < tail_ub_nano <= TAIL_1D_UB_NANO, f"Invalid 1D tail_ub_nano: {tail_ub_nano}")
         self.tail_k = tail_k
         self.tail_ub_nano = tail_ub_nano
 
         sum_sq = sum(p_int8(k, 2 * tail_k) ** 2 for k in range(1, 9))
-        lhs_end = 1_000_000 * pow_hi30(4 * tail_k) * sum_sq
-        rhs_end = (735 * 735) * FP30 * PDENOM8 * PDENOM8
-        _require(lhs_end < rhs_end, "1D tail endpoint B0(113/16) check failed")
+        lhs_end = 1_000_000_000_000_000_000 * pow_hi30(4 * tail_k) * sum_sq
+        rhs_end = tail_ub_nano * tail_ub_nano * FP30 * PDENOM8 * PDENOM8
+        _require(
+            lhs_end < rhs_end,
+            f"1D tail endpoint B0(113/16) check failed against tail_ub_nano={tail_ub_nano}",
+        )
 
         cur_k = 448
         verified_cells: list[tuple[int, int, int]] = []
         for row in cells:
             _require(len(row) == 7, "Malformed 1D tail cell record")
-            ka, kb, r1, r2, ub_nano, vec_l, vec_m = row
+            ka_raw, kb_raw, r1_raw, r2_raw, ub_nano_raw, vec_l_in, vec_m_in = row
+            ka = _as_exact_int(ka_raw, "1d.ka")
+            kb = _as_exact_int(kb_raw, "1d.kb")
+            r1 = _as_exact_int(r1_raw, "1d.r1")
+            r2 = _as_exact_int(r2_raw, "1d.r2")
+            ub_nano = _as_exact_int(ub_nano_raw, "1d.ub_nano")
+            _require(
+                r1 >= 0 and r2 >= 0 and ub_nano >= 0,
+                f"1D tail cell radii and upper bound must be non-negative at ka={ka}",
+            )
             _require(
                 ka == cur_k and kb > ka and ub_nano < TAIL_1D_UB_NANO,
                 f"1D tail cell contiguity/bound failed at ka={ka}, kb={kb}, ub={ub_nano}",
             )
-            _require(len(vec_l) == 9 and len(vec_m) == 9, "1D rank-1 vectors must have 9 ints")
+            _require(
+                len(vec_l_in) == 9 and len(vec_m_in) == 9,
+                "1D rank-1 vectors must have 9 ints",
+            )
+            vec_l = [_as_exact_int(v, "1d.L") for v in vec_l_in]
+            vec_m = [_as_exact_int(v, "1d.M") for v in vec_m_in]
             cur_k = kb
 
             m_mid = ka + kb
@@ -335,9 +374,21 @@ class Verified1DTable:
         pt_map: dict[int, int] = {}
         for row in points:
             _require(len(row) == 5, "Malformed 1D point certificate record")
-            t128, r1, ub_nano, vec_l, vec_m = row
+            t128_raw, r1_raw, ub_nano_raw, vec_l_in, vec_m_in = row
+            t128 = _as_exact_int(t128_raw, "1d_pt.t128")
+            r1 = _as_exact_int(r1_raw, "1d_pt.r1")
+            ub_nano = _as_exact_int(ub_nano_raw, "1d_pt.ub_nano")
             _require(0 < t128 < 2048, f"1D point t128 out of range: {t128}")
-            _require(len(vec_l) == 9 and len(vec_m) == 9, "1D point vectors must have 9 ints")
+            _require(
+                r1 >= 0 and ub_nano >= 0,
+                f"1D point remainder radius and upper bound must be non-negative at t128={t128}",
+            )
+            _require(
+                len(vec_l_in) == 9 and len(vec_m_in) == 9,
+                "1D point vectors must have 9 ints",
+            )
+            vec_l = [_as_exact_int(v, "1d_pt.L") for v in vec_l_in]
+            vec_m = [_as_exact_int(v, "1d_pt.M") for v in vec_m_in]
             m_mid = 2 * t128
             elo = pow_lo30(m_mid)
             ehi = pow_hi30(m_mid)
@@ -534,9 +585,14 @@ class ExactNIndex:
         rp: int,
         rm: int,
         qf: Sequence[int],
+        q_shift: int = 0,
     ) -> int:
         _require(len(u_grid) == self.n_atoms, "u_grid length mismatch")
+        rp = _as_exact_int(rp, "sos.rp")
+        rm = _as_exact_int(rm, "sos.rm")
+        q_shift = _as_exact_int(q_shift, "sos.q_shift")
         _require(rp >= 0 and rm >= 0, f"Negative SOS ranks rp={rp}, rm={rm}")
+        _require(0 <= q_shift <= 24, f"Invalid SOS quantization shift q_shift={q_shift}")
         m = self.m
         _require(len(qf) == m * (rp + rm), "SOS qf length mismatch")
 
@@ -559,14 +615,15 @@ class ExactNIndex:
         ls_vec = [0] * self.n_atoms
         cur_l = 16 * self.g_lcm
         for j in range(self.n_atoms):
-            _require(u_grid[j] >= 0, f"Negative grid coordinate U[{j}]={u_grid[j]}")
-            cur_l += (self.g_lcm // (self.n_atoms - j)) * u_grid[j]
+            uj = _as_exact_int(u_grid[j], f"sos.u[{j}]")
+            _require(uj >= 0, f"Negative grid coordinate U[{j}]={uj}")
+            cur_l += (self.g_lcm // (self.n_atoms - j)) * uj
             ls_vec[j] = cur_l
 
         ptab = [[self.p_atom_int(deg, ls_vec[j]) for deg in range(9)] for j in range(self.n_atoms)]
 
         rs_abs_sum = 0
-        q_to_f = self.q_to_f
+        q_to_f = self.q_to_f << (2 * q_shift)
         for s_idx in range(self.n_sum):
             alpha8 = self.idx8[s_idx]
             fval = self.multinom8[s_idx]
@@ -584,6 +641,133 @@ class ExactNIndex:
         ehi = pow_hi30(32 * self.n_atoms + 2 * sum_u)
         ub9 = ceil_div(1_000_000_000 * ehi * ex_u, FP30 * self.fden)
         return min(ub9, 2_000_000_000)
+
+
+def decode_sos_record_entry(
+    m: int,
+    rec: Sequence[Any],
+) -> tuple[tuple[int, ...], int, int, Sequence[int], int]:
+    """Decode either `[u, rp, rm, qf_list]` or hex-packed `[u, rp, rm, q_shift, hex_q]`."""
+    _require(
+        isinstance(rec, (list, tuple)) and len(rec) in (4, 5),
+        "Malformed SOS record entry",
+    )
+    u_raw, rp_raw, rm_raw = rec[0], rec[1], rec[2]
+    _require(isinstance(u_raw, (list, tuple)), "SOS u_grid must be a list or tuple")
+    u_tup = tuple(_as_exact_int(x, "sos.u") for x in u_raw)
+    rp = _as_exact_int(rp_raw, "sos.rp")
+    rm = _as_exact_int(rm_raw, "sos.rm")
+    _require(rp >= 0 and rm >= 0, f"Negative SOS ranks rp={rp}, rm={rm}")
+    qlen = m * (rp + rm)
+
+    if len(rec) == 4:
+        qf_raw = rec[3]
+        _require(isinstance(qf_raw, (list, tuple)) and len(qf_raw) == qlen, "SOS qf length mismatch")
+        qf = [_as_exact_int(x, "sos.qf") for x in qf_raw]
+        return u_tup, rp, rm, qf, 0
+
+    q_shift = _as_exact_int(rec[3], "sos.q_shift")
+    _require(0 <= q_shift <= 24, f"Invalid SOS q_shift={q_shift}")
+    hex_q = rec[4]
+    _require(isinstance(hex_q, str), "Hex-packed SOS matrix must be a string")
+    try:
+        raw_bytes = bytes.fromhex(hex_q)
+    except ValueError as exc:
+        raise RuntimeError(f"Invalid hex string in SOS record: {exc}") from exc
+    if qlen == 0:
+        _require(len(raw_bytes) == 0, "Non-empty hex payload for rank-0 SOS record")
+        return u_tup, rp, rm, (), q_shift
+    if len(raw_bytes) == 2 * qlen:
+        qf_unpacked = struct.unpack(f">{qlen}h", raw_bytes)
+        return u_tup, rp, rm, qf_unpacked, q_shift
+    if len(raw_bytes) == 4 * qlen:
+        qf_unpacked = struct.unpack(f">{qlen}i", raw_bytes)
+        return u_tup, rp, rm, qf_unpacked, q_shift
+    raise RuntimeError(
+        f"Hex SOS byte length {len(raw_bytes)} does not match 2*{qlen} (int16) or 4*{qlen} (int32)"
+    )
+
+
+def decode_packed_i16_sos_block(
+    m: int,
+    block: dict[str, Any],
+) -> list[tuple[tuple[int, ...], int, int, Sequence[int], int]]:
+    """Decode byte-plane-shuffled zlib-hex int16 SOS records `[u_list, rp, rm, q_shift]`."""
+    _require(isinstance(block, dict), "Packed SOS block must be a JSON object")
+    headers = block.get("i16_headers")
+    zhex = block.get("i16_shuffled_zlib_hex")
+    _require(isinstance(headers, list) and isinstance(zhex, str), "Malformed packed SOS block fields")
+    parsed_hdrs: list[tuple[tuple[int, ...], int, int, int, int]] = []
+    total_i16 = 0
+    for hdr in headers:
+        _require(isinstance(hdr, (list, tuple)) and len(hdr) == 4, "Malformed packed SOS header")
+        u_raw, rp_raw, rm_raw, qs_raw = hdr
+        _require(isinstance(u_raw, (list, tuple)), "Packed SOS u_grid must be list or tuple")
+        u_tup = tuple(_as_exact_int(x, "sos.u") for x in u_raw)
+        rp = _as_exact_int(rp_raw, "sos.rp")
+        rm = _as_exact_int(rm_raw, "sos.rm")
+        qs = _as_exact_int(qs_raw, "sos.q_shift")
+        _require(rp >= 0 and rm >= 0 and 0 <= qs <= 24, "Invalid packed SOS header parameters")
+        qlen = m * (rp + rm)
+        parsed_hdrs.append((u_tup, rp, rm, qs, qlen))
+        total_i16 += qlen
+
+    if total_i16 == 0:
+        _require(zhex == "", "Non-empty payload for empty packed SOS block")
+        return []
+    try:
+        comp_bytes = bytes.fromhex(zhex)
+        shuf_bytes = zlib.decompress(comp_bytes)
+    except (ValueError, zlib.error) as exc:
+        raise RuntimeError(f"Failed to decode packed SOS zlib-hex payload: {exc}") from exc
+
+    _require(
+        len(shuf_bytes) == 2 * total_i16,
+        f"Packed SOS byte count {len(shuf_bytes)} != expected {2 * total_i16}",
+    )
+    raw = bytearray(2 * total_i16)
+    raw[0::2] = shuf_bytes[:total_i16]
+    raw[1::2] = shuf_bytes[total_i16:]
+    all_vals = struct.unpack(f">{total_i16}h", raw)
+
+    out: list[tuple[tuple[int, ...], int, int, Sequence[int], int]] = []
+    pos = 0
+    for u_tup, rp, rm, qs, qlen in parsed_hdrs:
+        out.append((u_tup, rp, rm, all_vals[pos : pos + qlen], qs))
+        pos += qlen
+    return out
+
+
+def load_tree_sos_records(
+    base_dir: Path,
+    n_atoms: int,
+    idx_m: int,
+    t_entry: dict[str, Any],
+) -> list[tuple[tuple[int, ...], int, int, Sequence[int], int]]:
+    """Load SOS records from inline `sos_records`, `sos_packed_block`, and/or `sos_shard_files`."""
+    out: list[tuple[tuple[int, ...], int, int, Sequence[int], int]] = []
+    for rec in t_entry.get("sos_records", []):
+        out.append(decode_sos_record_entry(idx_m, rec))
+    if "sos_packed_block" in t_entry:
+        out.extend(decode_packed_i16_sos_block(idx_m, t_entry["sos_packed_block"]))
+    for shard_rel in t_entry.get("sos_shard_files", []):
+        _require(
+            isinstance(shard_rel, str) and "/" not in shard_rel and "\\" not in shard_rel,
+            f"Invalid SOS shard filename: {shard_rel!r}",
+        )
+        shard_path = base_dir / shard_rel
+        _require(shard_path.is_file(), f"Missing SOS shard file: {shard_path}")
+        sdata = json.loads(shard_path.read_text(encoding="utf-8"))
+        _require(isinstance(sdata, dict), f"Shard {shard_rel} must be a JSON object")
+        _require(
+            _as_exact_int(sdata.get("n_atoms"), "shard.n_atoms") == n_atoms,
+            f"Shard {shard_rel} n_atoms mismatch",
+        )
+        for rec in sdata.get("sos_records", []):
+            out.append(decode_sos_record_entry(idx_m, rec))
+        if "sos_packed_block" in sdata:
+            out.extend(decode_packed_i16_sos_block(idx_m, sdata["sos_packed_block"]))
+    return out
 
 
 def t_op_int9(a: int, b: int, c: int) -> int:
@@ -715,10 +899,17 @@ def verify_complete_tree(
     idx = ExactNIndex(n_atoms)
     cert_ub9: dict[tuple[int, ...], int] = {}
     verified_sos = 0
-    for u_tup, rp, rm, qf in sos_records:
+    for rec in sos_records:
+        if len(rec) == 4:
+            u_tup, rp, rm, qf = rec  # type: ignore[misc]
+            q_shift = 0
+        elif len(rec) == 5:
+            u_tup, rp, rm, qf, q_shift = rec  # type: ignore[misc]
+        else:
+            raise RuntimeError("Malformed SOS record tuple in verify_complete_tree")
         if u_tup not in req_corners:
             continue
-        ub9 = idx.verify_sos_record(u_tup, rp, rm, qf)
+        ub9 = idx.verify_sos_record(u_tup, rp, rm, qf, q_shift=q_shift)
         prev = cert_ub9.get(u_tup)
         if prev is None or ub9 < prev:
             cert_ub9[u_tup] = ub9
@@ -787,20 +978,17 @@ def verify_leaf_spot_witness(
     target_ub_nano: int = TARGET_UB_NANO,
 ) -> int:
     """Verify a self-contained `.interp` leaf box witness (`2^N` corners + `T`-elimination)."""
-    n_atoms = int(witness["n_atoms"])
-    box_a = [int(x) for x in witness["box_a"]]
-    box_w = [int(x) for x in witness["box_w"]]
-    rho_q = int(witness["rho_q"])
-    expected_max_ub9 = int(witness["expected_ub9"])
+    n_atoms = _as_exact_int(witness["n_atoms"], "leaf.n_atoms")
+    box_a = [_as_exact_int(x, "leaf.box_a") for x in witness["box_a"]]
+    box_w = [_as_exact_int(x, "leaf.box_w") for x in witness["box_w"]]
+    rho_q = _as_exact_int(witness["rho_q"], "leaf.rho_q")
+    expected_max_ub9 = _as_exact_int(witness["expected_ub9"], "leaf.expected_ub9")
 
     idx = ExactNIndex(n_atoms)
     corner_ub9: dict[tuple[int, ...], int] = {}
     for rec in witness["sos_corners"]:
-        u_tup = tuple(int(x) for x in rec[0])
-        rp = int(rec[1])
-        rm = int(rec[2])
-        qf = [int(x) for x in rec[3]]
-        ub9 = idx.verify_sos_record(u_tup, rp, rm, qf)
+        u_tup, rp, rm, qf, q_shift = decode_sos_record_entry(idx.m, rec)
+        ub9 = idx.verify_sos_record(u_tup, rp, rm, qf, q_shift=q_shift)
         prev = corner_ub9.get(u_tup)
         if prev is None or ub9 < prev:
             corner_ub9[u_tup] = ub9
@@ -824,6 +1012,7 @@ def verify_leaf_spot_witness(
 def verify_json_bundle(
     bundle_path: Path,
     *,
+    required_full_trees: Sequence[int] = REQUIRED_FULL_TREES,
     target_ub_nano: int = TARGET_UB_NANO,
     quiet: bool = False,
 ) -> dict[str, Any]:
@@ -837,37 +1026,49 @@ def verify_json_bundle(
 
     b2_sec = data["b2_table"]
     b2_tab = VerifiedB2Table()
-    b2_tab.verify_cells(int(b2_sec["tail_ub6"]), b2_sec["cells"])
+    b2_tab.verify_cells(b2_sec["tail_ub6"], b2_sec["cells"])
 
     t1d_sec = data["one_dim_table"]
     tab1d = Verified1DTable()
     tab1d.verify_tail_cells(
-        int(t1d_sec["tail_k"]),
-        int(t1d_sec["tail_ub_nano"]),
+        t1d_sec["tail_k"],
+        t1d_sec["tail_ub_nano"],
         t1d_sec["tail_cells"],
     )
     tab1d.verify_point_certs(t1d_sec["point_certs"])
 
+    _require(
+        not data.get("near_extremal_leaves"),
+        "Partial single-leaf claims are disallowed in certificate bundle; require full root-box trees",
+    )
+
     tree_summaries: list[dict[str, int]] = []
     for t_entry in data.get("full_trees", []):
-        n_atoms = int(t_entry["n_atoms"])
-        nodes = [
-            (int(r[0]), int(r[1]), int(r[2]), int(r[3]), int(r[4]))
-            for r in t_entry["nodes"]
-        ]
-        sos_recs = [
-            (tuple(int(x) for x in r[0]), int(r[1]), int(r[2]), [int(x) for x in r[3]])
-            for r in t_entry["sos_records"]
-        ]
+        n_atoms = _as_exact_int(t_entry["n_atoms"], "tree.n_atoms")
+        idx_m = math.comb(n_atoms + 3, 4)
+        nodes: list[tuple[int, int, int, int, int]] = []
+        for r in t_entry["nodes"]:
+            _require(isinstance(r, (list, tuple)) and len(r) == 5, "Malformed tree node tuple")
+            nodes.append(
+                (
+                    _as_exact_int(r[0], "node.tp"),
+                    _as_exact_int(r[1], "node.js"),
+                    _as_exact_int(r[2], "node.left"),
+                    _as_exact_int(r[3], "node.right"),
+                    _as_exact_int(r[4], "node.rho_q"),
+                )
+            )
+        sos_recs = load_tree_sos_records(bundle_path.parent, n_atoms, idx_m, t_entry)
         summary = verify_complete_tree(n_atoms, nodes, sos_recs, b2_tab, tab1d, target_ub_nano)
         tree_summaries.append(summary)
 
-    leaf_results: list[tuple[int, int, int]] = []
-    for witness in data.get("near_extremal_leaves", []):
-        ub9 = verify_leaf_spot_witness(witness, b2_tab, tab1d, target_ub_nano)
-        leaf_results.append((int(witness["n_atoms"]), int(witness["nid"]), ub9))
+    expected_ns = [_as_exact_int(n, "required_n") for n in required_full_trees]
+    actual_ns = [s["n_atoms"] for s in tree_summaries]
+    _require(
+        actual_ns == expected_ns,
+        f"Expected complete root-box trees for N={expected_ns}, got N={actual_ns}",
+    )
 
-    _require(len(tree_summaries) >= 1, "Expected at least one complete tree in certificate bundle")
     elapsed = time.monotonic() - t0
     if not quiet:
         print(
@@ -887,11 +1088,6 @@ def verify_json_bundle(
                 f"vertices={s['req_vertices']} (sos={s['sos_verified']}, 1d={s['scalar_only']}) "
                 f"max_ub9={s['max_ub9']} < {target_ub_nano}"
             )
-        for n_at, nid, ub9 in leaf_results:
-            print(
-                f"[PASS LEAF N={n_at}] nid={nid} exact 2^{n_at}-corner SOS + T-elimination "
-                f"ub9={ub9} < {target_ub_nano}"
-            )
         print(f"All exact-integer Krzyz eighth-coefficient checks passed in {elapsed:.2f}s.")
 
     return {
@@ -899,7 +1095,6 @@ def verify_json_bundle(
         "tail_1d_cells": len(t1d_sec["tail_cells"]),
         "point_1d_certs": len(t1d_sec["point_certs"]),
         "full_trees": tree_summaries,
-        "leaf_spot_checks": leaf_results,
     }
 
 

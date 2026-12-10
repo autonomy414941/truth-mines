@@ -13,11 +13,12 @@ Tan 1983, Brown 1987, Samaris 2003) and for $n = 6$ (Wikström 2026, `arXiv:2610
 $n = 7$ (Xie 2026, `arXiv:2611.00397`; Wikström `arXiv:2610.15206v2`), leaving $n = 8$ as the
 smallest open index.
 
-## Pure-Kernel Lean 4 Theorems vs. Exact-Integer Certificate Verification
+## Pure-Kernel Lean 4 Theorems vs. Bundled Exact-Integer Certificate Verification
 
-Following repository Claim-to-Lean parity rules, this package separates what is proved
-unconditionally inside Lean 4's kernel from the higher-dimensional ($4 \le N \le 7$) dyadic
-Laurent-SOS subdivision trees verified by standalone arbitrary-precision integer checkers:
+Following repository Claim-to-Lean and Claim-to-Artifact parity rules, this package separates what
+is proved unconditionally inside Lean 4's kernel from the multi-atom ($N = 4, 5$) root-to-leaf
+dyadic Laurent-SOS subdivision trees bundled in plain-text JSON and replayed in exact integer
+arithmetic, while leaving $N \in \{6, 7\}$ explicitly open:
 
 1. **Unconditional Pure-Kernel Reduction to $4 \le N \le 7$ Deficient Support
    (`krzyz_eighth_four_to_seven_dichotomy`, `krzyz_eighth_of_four_to_seven_trees`):**
@@ -49,19 +50,23 @@ Laurent-SOS subdivision trees verified by standalone arbitrary-precision integer
      $[0, 7/2 - N/8]^N$) for $4 \le N \le 7$ imply `KrzyzEighthBoundProp`
      ($\|f^{(8)}(0)/8!\| \le 2/e$ for all nonvanishing holomorphic $f : \mathbb{D} \to \mathbb{D}$).
 
-2. **Exact-Integer Verification of Multi-Atom Subdivision Certificates
+2. **Bundled Exact-Integer Verification of Complete $N = 3, 4, 5$ Subdivision Trees
    (`experiments/krzyz-uniform-bound/verify_krzyz_eighth_exact.py`):**
-   Using 100% arbitrary-precision integer arithmetic (`int` / GMP, zero floating-point inequalities)
-   with exact $2^{-30}$ outward-rounded binary exponentiation, verified 496-cell rank-3 $B_2$
-   directional curvature bounds, and 64-bit limb-packed Laurent Gram matrices
-   $Q_+ Q_+^\top, Q_- Q_-^\top$:
-   * $N = 3$: 439 tree nodes (159 `.interp` leaves, 341 SOS vertices), $\max \text{ub}_9 = 618{,}781{,}311 < 735{,}700{,}000 < 10^9 \cdot (2/e)$ (also verified inside Lean 4's kernel).
-   * $N = 4$: 2,133 tree nodes (881 `.interp` leaves, 2,457 SOS vertices), $\max \text{ub}_9 = 718{,}165{,}968 < 735{,}700{,}000$.
-   * $N = 5$: 8,211 tree nodes (3,439 `.interp` leaves, 14,148 SOS vertices), $\max \text{ub}_9 = 734{,}207{,}770 < 735{,}700{,}000$.
-   * $N = 6$: 79,145 tree nodes (36,913 `.interp` leaves, 147,496 SOS + 49,780 1D vertices), $\max \text{ub}_9 = 734{,}937{,}559 < 735{,}700{,}000$.
-   * Pure-kernel inlining of the $4 \le N \le 7$ `SubdivTreeValid` certificates under the single-file
-     elaboration budget is registered as the open frontier question
-     `FourToSevenSubdivTreesKernelInlining` in `Questions.lean`.
+   Using 100% arbitrary-precision Python `int` arithmetic (zero floating-point operations in any
+   certificate inequality, strict exact-`int` and non-negative remainder-radius checks, and direct
+   endpoint verification against `tail_ub_nano`) with exact $2^{-30}$ outward-rounded binary
+   exponentiation, verified 496-cell rank-3 $B_2$ directional curvature bounds, and 64-bit
+   limb-packed Laurent Gram matrices $Q_+ Q_+^\top, Q_- Q_-^\top$, the committed certificate bundle
+   `krzyz-eighth-certificates.json` (with four descriptive $N = 5$ SOS shards) replays complete
+   root-box partition coverage for $N \in \{3, 4, 5\}$:
+   * $N = 3$: 237 collapsed tree nodes (71 `.interp` leaves, 180 SOS + 55 1D vertices),
+     $\max \text{ub}_9 = 734{,}415{,}369 < 735{,}700{,}000 < 10^9 \cdot (2/e)$ (also verified inside Lean 4's kernel).
+   * $N = 4$: 1,051 collapsed tree nodes (349 `.interp` leaves, 1,025 SOS + 327 1D vertices),
+     $\max \text{ub}_9 = 735{,}072{,}373 < 735{,}700{,}000$.
+   * $N = 5$: 5,213 collapsed tree nodes (2,016 `.interp` leaves, 7,893 SOS + 1,937 1D vertices),
+     $\max \text{ub}_9 = 735{,}125{,}482 < 735{,}700{,}000$.
+   * Deficient-support atom counts $N \in \{6, 7\}$ (and pure-kernel inlining of $4 \le N \le 7$
+     under `FourToSevenSubdivTreesKernelInlining` in `Questions.lean`) remain open.
 
 ## Module Structure
 

@@ -36,9 +36,11 @@ This module registers the pure-kernel theorems proved across `TruthMines.KrzyzEi
 * `KrzyzEighthFromFourToSevenSubdivTrees`: pure-kernel soundness theorem showing that valid
   dyadic `SubdivTree N` certificates (`SubdivTreeValid` at threshold `7357 / 10000 < 2 / e`)
   for `4 ≤ N ≤ 7` imply `KrzyzEighthBoundProp` (`|a_8(f)| ≤ 2 / e` for every nonvanishing
-  holomorphic `f : 𝔻 → 𝔻`). Companion external exact-integer verifiers in
-  `experiments/krzyz-uniform-bound/` check these `N = 4..7` subdivision certificates in exact
-  arbitrary-precision integer arithmetic.
+  holomorphic `f : 𝔻 → 𝔻`). The companion bundled exact-integer certificate verifier
+  `experiments/krzyz-uniform-bound/verify_krzyz_eighth_exact.py` replays complete root-to-leaf
+  dyadic subdivision trees and Laurent SOS certificates for `N = 3, 4, 5` from
+  `krzyz-eighth-certificates.json` in exact arbitrary-precision integer arithmetic, leaving
+  `N ∈ {6, 7}` as the remaining open multi-atom cases.
 * `KrzyzEighthSimpleRootEntropyBound`: pure-kernel proof of the `n = 8` Agler–McCarthy
   simple-root polynomial entropy inequality ruling out `N = 8` KKT critical configurations
   exceeding `2 / e`.
@@ -47,8 +49,10 @@ This module registers the pure-kernel theorems proved across `TruthMines.KrzyzEi
 
 along with two open frontier targets:
 
-* `FourToSevenSubdivTreesKernelInlining`: inlining the externally integer-verified `4 ≤ N ≤ 7`
-  `SubdivTreeValid` certificates directly inside Lean 4's kernel so that
+* `FourToSevenSubdivTreesKernelInlining`: constructing and elaborating inside Lean 4's kernel
+  valid `SubdivTreeValid` certificates for `4 ≤ N ≤ 7` (where complete root-to-leaf trees for
+  `N = 4, 5` are externally verified in exact integer arithmetic from
+  `krzyz-eighth-certificates.json`, while `N ∈ {6, 7}` remain open) so that
   `krzyz_eighth_of_four_to_seven_trees` discharges `KrzyzEighthBoundProp` with zero external
   certificates.
 * `KrzyzNinthCoefficientConjecture`: Krzyż's conjecture for the ninth Taylor coefficient `n = 9`.
