@@ -21,7 +21,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (112)
+## All packages (113)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -36,6 +36,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [BlochAndLandauConstants](BlochAndLandauConstants/README.md) | Certified multi-radius lower bounds for Bloch's and Landau's constants ($\mathcal{B} \ge 44841271/100000000 > \sqrt{3}/4 + 77/5000$, $\mathcal{B} \le \mathcal{B}_\infty \le 1$) | |
 | [BondyLongestCycle](BondyLongestCycle/README.md) | Bondy's 1980 longest-cycle conjecture (minimum-degree version, $k = 4$, all $n$) | [`PALOMAR-2026-12-05-000066`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000066&version=1) |
 | [BorsukEightDimensionalCover](BorsukEightDimensionalCover/README.md) | 8-dimensional Borsuk partition into at most 86 parts with squared diameter $\le \frac{599{,}677}{600{,}000}D^2$ (improving Tolmachev's $b(8) \le 89$) | |
+| [BorsukLowDimension](BorsukLowDimension/README.md) | Four-dimensional Borsuk five-part coverings across the four-contact strip $R^2 \in [93/250, 3/8]$, minimal-circumball Jung–Gram contact stratification, Plane-2 Chebyshev–Jung staircase and polar acute cap, all-angle $SO(2)$-invariant adaptive-frame splitting, and continuous/finite-frame obstructions | |
 | [BoundedLatticeComplementGraphs](BoundedLatticeComplementGraphs/README.md) | Complement graphs of bounded lattices | |
 | [BucklingPlateRatio](BucklingPlateRatio/README.md) | Universal upper bounds on buckling and clamped-plate eigenvalue ratios in the plane ($\Lambda_2/\Lambda_1 < 991/500$, $\Gamma_2/\Gamma_1 < 2501/500$) and in all dimensions | |
 | [CaccettaHaggkvistGirth](CaccettaHaggkvistGirth/README.md) | Harmonic feedback arc bound $\beta(D) \le \frac{2063}{2500}\gamma(D) = 0.8252\gamma(D)$ and minimum out-degree / out-fork nonedge bounds for $3$-free digraphs | |
