@@ -1,3 +1,4 @@
+import TruthMines.FanSubfieldObstruction.GlynnSplit.HeightCheck
 import TruthMines.FanSubfieldObstruction.GlynnSplitWords
 
 namespace TruthMines.FanSubfieldObstruction.GlynnSplitInputs
@@ -346,5 +347,33 @@ def left10016x01787 (i : Nat) : Nat :=
 
 def right10016x01787 (i : Nat) : Nat :=
   (0x11111111111111111111111111111111111111111000000000000000000000000000000000000 >>> (4*i)) % 16
+
+
+open GlynnSplitWords GlynnFast
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem basisEncoding10016x01244 : ∀ j : Fin 77,
+    wide basis10016x01244 j.val = encode (cached basis10016x01244 j) := by check_rows
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem basisEncoding10016x01251 : ∀ j : Fin 77,
+    wide basis10016x01251 j.val = encode (cached basis10016x01251 j) := by check_rows
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem basisEncoding10016x01257 : ∀ j : Fin 77,
+    wide basis10016x01257 j.val = encode (cached basis10016x01257 j) := by check_rows
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem basisEncoding10016x01287 : ∀ j : Fin 77,
+    wide basis10016x01287 j.val = encode (cached basis10016x01287 j) := by check_rows
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem basisEncoding10016x01787 : ∀ j : Fin 77,
+    wide basis10016x01787 j.val = encode (cached basis10016x01787 j) := by check_rows
 
 end TruthMines.FanSubfieldObstruction.GlynnSplitInputs

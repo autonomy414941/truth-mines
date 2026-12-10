@@ -1,6 +1,5 @@
 import TruthMines.FanSubfieldObstruction.GlynnFastProduct
 import TruthMines.FanSubfieldObstruction.GlynnSplitRepresentative
-import TruthMines.FanSubfieldObstruction.GlynnSplit.BasisEncodings
 import TruthMines.FanSubfieldObstruction.GlynnSplit.Products10011
 import TruthMines.FanSubfieldObstruction.GlynnSplit.Products10012
 import TruthMines.FanSubfieldObstruction.GlynnSplit.Products10013

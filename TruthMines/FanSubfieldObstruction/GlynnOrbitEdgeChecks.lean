@@ -1,4 +1,4 @@
-import TruthMines.FanSubfieldObstruction.GlynnOrbitImages
+import TruthMines.FanSubfieldObstruction.GlynnOrbitImageEvaluation
 
 set_option autoImplicit false
 

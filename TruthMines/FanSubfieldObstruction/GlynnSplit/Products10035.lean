@@ -1,5 +1,6 @@
 import TruthMines.FanSubfieldObstruction.GlynnSplit.Checks
-import TruthMines.FanSubfieldObstruction.GlynnSplit.HeightWords
+import TruthMines.FanSubfieldObstruction.GlynnSplit.Height018
+import TruthMines.FanSubfieldObstruction.GlynnSplit.Height1003
 import TruthMines.FanSubfieldObstruction.GlynnSplit.Data10035
 
 namespace TruthMines.FanSubfieldObstruction.GlynnSplitInputs

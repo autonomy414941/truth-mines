@@ -250,14 +250,6 @@ theorem checked_product {n : Nat} [NeZero n] (hn : n ≤ 341) (c : Nat)
   rw [← Fin.sum_univ_eq_sum_range] at eq
   simpa [R, Fin.ofNat_eq_cast] using eq
 
-private theorem unit_encode : ∀ j, unitWord j = encode (packedUnit j) := by decide +kernel
-
-private theorem unit_read (j k : Fin 77) :
-    read (packedUnit j) k = (1 : Matrix (Fin 77) (Fin 77) F9) j k := by
-  rw [Matrix.one_apply]
-  revert j k
-  decide +kernel
-
 private def coefficientMatrix {n : Nat} (v : Nat → Nat) : Matrix (Fin 77) (Fin n) F9 :=
   Matrix.of (fun j s => coeff (entry (v j.val) s.val))
 
@@ -298,7 +290,7 @@ def split (a b : Fin 10 → F9) (A B : Fin 210 → Row 77) (Q : Fin 77 → Row 7
       apply Matrix.ext
       intro j k
       rw [Matrix.mul_apply]
-      simpa only [coefficientMatrix, rowMatrix, Matrix.of_apply, show coeff 1 = 1 by decide, one_mul, unit_read] using checked_product (by decide)
-        (undo j.val) wideQ Q wQ 1 (packedUnit j) (unit_encode j ▸ hI j) k)
+      simpa only [coefficientMatrix, rowMatrix, Matrix.of_apply, show coeff 1 = 1 by decide, one_mul, read_packedUnit] using checked_product (by decide)
+        (undo j.val) wideQ Q wQ 1 (packedUnit j) (unitWord_eq_encode j ▸ hI j) k)
 
 end TruthMines.FanSubfieldObstruction.GlynnFast

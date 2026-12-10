@@ -153,12 +153,16 @@ theorem refutation_of_fan_D32_rigidity_galoisField (m : ℕ) (hm : 0 < m) :
   glynn_refutes_fan_D32_rigidity_galoisField m hm
 
 /-- Headline entry point: complete parent height rigidity across all `1,554,192`
-projective `GF(81)` height classes on the ten-point `GF(9)` rational normal quartic. -/
+projective `GF(81)` height classes in the `GF(9)`-subfield projection family over the
+ten-point `GF(9)` rational normal quartic (one point above Fan's unconditional ten-point
+rank range at `p = 3, k = 6, e = 2`, `arXiv:2610.03740v2` §4.4). -/
 theorem full_normal_lift_height_rigidity : NrcSecant.FullNormalHeightRigidity.Statement :=
   NrcSecant.full_normal_height_rigidity
 
-/-- Headline entry point: unconditional `H4*(6)` across all `GF(81)` eleven-arc lifts
-of the ten-point `GF(9)` rational normal quartic. -/
+/-- Headline entry point: restricted `H4*(6)` across all `GF(81)` eleven-arc lifts in the
+`GF(9)`-subfield projection family over the ten-point `GF(9)` rational normal quartic
+(arbitrary eleven-arcs in `PG(5, 81)` and the dimension-30 MDS conjecture over `GF(81)`
+remain open). -/
 theorem full_normal_lift_h4_star_six : NrcSecant.FullNormalH4.Statement :=
   NrcSecant.full_normal_h4
 

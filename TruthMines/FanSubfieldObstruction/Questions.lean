@@ -44,11 +44,14 @@ theorem glynnTenArcLiftKernelExclusionGF81_proved : GlynnTenArcLiftKernelExclusi
   glynn_lift_exclusion
 
 /-- Complete classification and height rigidity across all `1,554,192` projective `GF(81)`
-eleven-arc lifts of the ten-point `GF(9)`-rational normal quartic in `PG(5, 81)`: a nontrivial
-left-kernel vector of `TruthMines.ArcMatrix.chowdhury` at lift `e = 2` exists if and only if
-the eleven-arc belongs to one of the `72` reciprocal classes, and if and only if all eleven
-points lie on a normal rational sextic curve in `PG(5, 81)`. -/
-@[open_question, search_keys "normal rational curve" "Chowdhury arc matrix" "GF(81)" "height rigidity" "MDS conjecture"]
+eleven-arc lifts in the `GF(9)`-subfield projection family over the ten-point `GF(9)`-rational
+normal quartic in `PG(5, 81)` (one point above Fan's unconditional ten-point rank range at
+`p = 3, k = 6, e = 2`, `arXiv:2610.03740v2` §4.4): a nontrivial left-kernel vector of
+`TruthMines.ArcMatrix.chowdhury` at lift `e = 2` exists if and only if the eleven-arc belongs to
+one of the `72` reciprocal classes, and if and only if all eleven points lie on a degree-five
+normal rational curve in `PG(5, 81)`. Arbitrary eleven-arcs in `PG(5, 81)` and the dimension-30
+MDS conjecture over `GF(81)` remain open below. -/
+@[open_question, search_keys "degree-five normal rational curve" "Chowdhury arc matrix" "GF(81)" "height rigidity" "subfield projection family"]
 def RationalNormalQuarticLiftRigidityGF81 : Prop :=
   NrcSecant.FullNormalHeightRigidity.Statement ∧
   NrcSecant.FullNormalH4.Statement ∧
@@ -86,9 +89,9 @@ theorem rationalNormalQuarticLiftRigidityGF81_proved :
       (inChowdhuryLeftKernel_iff_core_chowdhury (NrcSecant.normalLift φ h) y).mp hy⟩
 
 /-- Open degree-two Chowdhury left-kernel rigidity conjecture `H4*(6)` for arbitrary
-eleven-arcs in `PG(5, 81)` (settled above for both `GF(9)`-subfield ten-arc projection
-families `Glynn10` and `NRC10`). -/
-@[open_question, search_keys "Chowdhury arc matrix" "eleven-arc" "normal rational sextic" "GF(81)" "MDS conjecture"]
+eleven-arcs in `PG(5, 81)` toward a degree-five normal rational curve (settled above for both
+`GF(9)`-subfield ten-arc projection families `Glynn10` and `NRC10`). -/
+@[open_question, search_keys "Chowdhury arc matrix" "eleven-arc" "normal rational quintic" "GF(81)" "MDS conjecture"]
 def ElevenArcChowdhuryRigidityGF81 : Prop :=
   H4StarSix.Statement (GaloisField 3 4)
 

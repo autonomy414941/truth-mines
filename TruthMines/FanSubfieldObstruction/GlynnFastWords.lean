@@ -52,4 +52,11 @@ instance (n c : Nat) (M : Nat → Nat) (d y : Nat) : Decidable (checkRow n c M d
 
 def unitWord (j : Fin 77) : Nat := 1 <<< (12*j.val)
 
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem unitWord_eq_encode : ∀ j : Fin 77,
+    unitWord j = encode (GlynnBoundary.packedUnit j) := by
+  decide +kernel
+
 end TruthMines.FanSubfieldObstruction.GlynnFast

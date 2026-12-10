@@ -74,7 +74,7 @@ def repDirection (j : Fin 71) : Nat :=
     | _ => 0
   (block >>> (16 * (j.val % 8))) % 65536
 
-private theorem rep_reduced : ∀ j, Reduced (repOrigin j) (repDirection j) := by decide +kernel
+theorem rep_reduced : ∀ j, Reduced (repOrigin j) (repDirection j) := by decide +kernel
 
 def rep (j : Fin 71) : GlynnChartLine := chart _ _ (rep_reduced j)
 

@@ -1,5 +1,4 @@
 import TruthMines.FanSubfieldObstruction.NrcBlockRigidity
-import TruthMines.FanSubfieldObstruction.NrcSplit.HeightWords
 import TruthMines.FanSubfieldObstruction.NrcSplit.Data10018
 import TruthMines.FanSubfieldObstruction.NrcSplit.Height016
 import TruthMines.FanSubfieldObstruction.NrcSplit.Height100
@@ -15,7 +14,7 @@ set_option maxHeartbeats 0
 
 theorem cert10018x01644 : NrcFullRankCert row10018 row01644 basis10018x01644 combine10018x01644 inverse10018x01644 left10018x01644 right10018x01644 splitRank10018x01644 bezout10018x01644 bezoutProd10018x01644 poly10018x01644 := by
   refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, by decide, ?_, ?_⟩, ?_, ?_⟩
-  · check_rows
+  · exact basisEncoding10018x01644
   · check_rows
   · check_rows
   · check_rows

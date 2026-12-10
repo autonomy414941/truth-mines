@@ -1,10 +1,14 @@
 # `TruthMines.FanSubfieldObstruction`
 
 Formal Lean 4 proofs of universal subfield-arc left-kernel obstructions, characteristic-3 matching
-collapse, the 7-point characteristic-3 coboundary obstruction, and the unconditional refutation of
+collapse, the 7-point characteristic-3 coboundary obstruction, the unconditional refutation of
 Fan's reduced matching-system rigidity $D_3^{(2)}(9)$ over every characteristic-3 field containing
 $\sqrt{-1}$ (including $\mathbb{F}_{3^{2m}}$ for every $m \ge 1$, in particular $\mathbb{F}_9$ and
-$\mathbb{F}_{81}$).
+$\mathbb{F}_{81}$), and complete degree-two Chowdhury height rigidity across the eleven-point
+$\mathbb{F}_9$-subfield ten-arc projection families (`Glynn10` and `NRC10`) in $\mathrm{PG}(5, 81)$
+(one point above Fan's unconditional ten-point rank range at $p = 3, k = 6, e = 2$,
+`arXiv:2610.03740v2` §4.4; arbitrary eleven-arcs in $\mathrm{PG}(5, 81)$ and the dimension-30 MDS
+conjecture over $\mathbb{F}_{81}$ remain open).
 
 ## Structure
 
@@ -88,13 +92,20 @@ $\mathbb F_{81}$. The rigidity of the parent arc remains open.
 ## Lifts of the full rational normal quartic ten-arc
 
 `NrcFullHeightRigidity.lean` proves `full_normal_height_rigidity : FullNormalHeightRigidity.Statement`
-and `full_normal_h4 : FullNormalH4.Statement`: every eleven-arc in `PG(5, 81)` projecting onto the
-ten-point `GF(9)`-rational normal quartic has a nontrivial degree-two Chowdhury left kernel if and
-only if it lies on a normal rational sextic curve (`72` reciprocal classes out of `1,554,192`
-projective height classes). The proof combines `NrcGaloisQuadratic.lean`, `NrcChartReduction.lean`,
-`NrcLineCover.lean`, `NrcOrbitPaths.lean`, `NrcRationalApolar.lean`, and `[V₀ | W]` width-`≤ 4`
-block-Bezout + quadratic-syzygy `{1, 2, 3}` second-boundary certificates across all `42` nonsingular
-`PGL(2, 9)` orbits (`NrcBlockRigidity.lean`, `NrcRepresentativeRigidity.lean`).
+and `full_normal_h4 : FullNormalH4.Statement`: in the eleven-point `GF(9)`-subfield projection
+family in `PG(5, 81)` over the ten-point `GF(9)`-rational normal quartic (one point above Fan's
+unconditional ten-point rank range at `p = 3, k = 6, e = 2`, `arXiv:2610.03740v2` §4.4), an
+eleven-arc has a nontrivial degree-two Chowdhury left kernel if and only if it lies on a
+degree-five normal rational curve (`72` reciprocal pole classes out of `1,554,192` admissible
+projective height classes across `21,586` admissible `GF(9)`-lines). The proof combines
+`NrcGaloisQuadratic.lean`, `NrcChartReduction.lean`, `NrcLineCover.lean`, `NrcOrbitPaths.lean`,
+`NrcRationalApolar.lean`, and `[V₀ | W]` width-`≤ 4` block-Bezout + quadratic-syzygy `{1, 2, 3}`
+second-boundary certificates across all `42` nonsingular `PGL(2, 9)` orbits
+(`NrcBlockRigidity.lean`, `NrcRepresentativeRigidity.lean`).
+
+This classification settles `H4*(6)` for the `GF(9)`-subfield ten-arc projection families
+(`Glynn10` and `NRC10`). Arbitrary eleven-arcs in `PG(5, 81)` (`ElevenArcChowdhuryRigidityGF81`)
+and the dimension-30 MDS conjecture over `GF(81)` (`MdsConjectureGF81DimensionThirty`) remain open.
 
 `Questions.lean` registers the `@[open_question]` propositions and their settlement proofs
 (`fanSystemD32NineArcRigidity_refuted`, `glynnTenArcLiftKernelExclusionGF81_proved`,

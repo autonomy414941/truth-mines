@@ -6,10 +6,13 @@ import TruthMines.FanSubfieldObstruction.NrcRepresentativeRigidity
 # Complete classification of `GF(81)` rational normal quartic ten-arc lifts
 
 Every eleven-arc in `PG(5, 81)` projecting from a center onto the ten-point
-`GF(9)`-rational normal quartic in `PG(4, 9)` satisfies degree-two Chowdhury
-height rigidity (`FullNormalHeightRigidity.Statement`), and therefore has a
-nontrivial degree-two Chowdhury left kernel if and only if all eleven points
-lie on a normal rational sextic curve in `PG(5, 81)` (`FullNormalH4.Statement`).
+`GF(9)`-rational normal quartic in `PG(4, 9)` (one point above Fan's unconditional
+ten-point rank range at `p = 3, k = 6, e = 2`, `arXiv:2610.03740v2` §4.4) satisfies
+degree-two Chowdhury height rigidity (`FullNormalHeightRigidity.Statement`), and
+therefore has a nontrivial degree-two Chowdhury left kernel if and only if all eleven
+points lie on a degree-five normal rational curve in `PG(5, 81)` (`FullNormalH4.Statement`).
+This settles `H4*(6)` for this `GF(9)`-subfield projection family; arbitrary eleven-arcs
+in `PG(5, 81)` and the dimension-30 MDS conjecture over `GF(81)` remain open.
 -/
 
 set_option autoImplicit false

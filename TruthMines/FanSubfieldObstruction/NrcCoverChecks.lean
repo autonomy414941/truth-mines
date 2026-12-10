@@ -1,6 +1,5 @@
 import TruthMines.FanSubfieldObstruction.NrcOrbitNodes
 import TruthMines.FanSubfieldObstruction.NrcForbiddenMasks
-import TruthMines.FanSubfieldObstruction.NrcCoverData
 
 /-!
 # Exhaustion of the admissible three-pivot chart by the 21,585 orbit nodes

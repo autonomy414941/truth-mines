@@ -1,5 +1,5 @@
 import TruthMines.FanSubfieldObstruction.GlynnSplitWords
-import TruthMines.FanSubfieldObstruction.GlynnInterpolation
+import TruthMines.FanSubfieldObstruction.NrcBlockRigidity
 
 set_option autoImplicit false
 
@@ -94,5 +94,14 @@ def bezoutProd10024x01240 : Nat → Nat × Nat
 
 def poly10024x01240 : Fin 5 → F9 :=
   ![fin9ToF9 2, fin9ToF9 0, fin9ToF9 0, fin9ToF9 0, fin9ToF9 1]
+
+
+open GlynnSplitWords GlynnSplitInputs
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem basisEncoding10024x01240 : ∀ j : Fin 77,
+    wide basis10024x01240 j.val = GlynnFast.encode (cached basis10024x01240 j) := by
+  check_rows
 
 end TruthMines.FanSubfieldObstruction.NrcSplitInputs

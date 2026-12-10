@@ -182,16 +182,6 @@ def NrcRepRigid (u v : Nat) : Prop :=
   ∀ line : NormalChartLine, line.origin = decode u → line.direction = decode v →
     NormalRigidOnArcs line
 
-private theorem unit_encode_77 : ∀ j : Fin 77,
-    GlynnFast.unitWord j = GlynnFast.encode (packedUnit j) := by
-  decide +kernel
-
-private theorem unit_read_77 (j k : Fin 77) :
-    GlynnPacked.read (packedUnit j) k = (1 : Matrix (Fin 77) (Fin 77) F9) j k := by
-  rw [Matrix.one_apply]
-  revert j k
-  decide +kernel
-
 private theorem separate_scalar {K : Type*} [Field K] (φ : F9 →+* K) {t : K}
     (ht : ∀ s : F9, t ≠ φ s) {a b : F9} (h : a ≠ 0 ∨ b ≠ 0) :
     φ a + t * φ b ≠ 0 := by
@@ -244,9 +234,9 @@ private theorem base_tail_decomp {K : Type*} [Field K]
     apply Matrix.ext
     intro j col
     rw [Matrix.mul_apply]
-    simpa only [U, Q, invCol, show GlynnFast.coeff 1 = 1 by decide, one_mul, unit_read_77] using
+    simpa only [U, Q, invCol, show GlynnFast.coeff 1 = 1 by decide, one_mul, read_packedUnit] using
       GlynnFast.checked_product (by decide) (undo j.val) (wide q) (cached q)
-        hb.basis_enc 1 (packedUnit j) (unit_encode_77 j ▸ hb.inverse_eq j) col
+        hb.basis_enc 1 (packedUnit j) (GlynnFast.unitWord_eq_encode j ▸ hb.inverse_eq j) col
   let d : Fin 77 → K := (Q.map φ).mulVec c
   have hcd : (U.map φ).mulVec d = c := by
     dsimp [d]
