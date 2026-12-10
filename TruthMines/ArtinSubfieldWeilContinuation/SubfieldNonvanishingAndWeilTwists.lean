@@ -27,11 +27,13 @@ Dedekind-zeta zero multiplicity:
      non-vanishing, full subgroup monomial Hecke non-negativity on `A₅` forces `n₀ = n₃ = n₄ = 0`,
      `0 ≤ n_{3a}`, `0 ≤ n_{3b}`, and `3 ∣ ord_{s=s₀} ζ_L`: all five irreducible Artin `L`-functions
      of `A₅` are holomorphic at `s₀`, and `ord_{s=s₀} ζ_L` is a non-negative multiple of `3`.
-   - Minimality: dropping either `L^{A₄}` or `L^{D₁₀}` alone allows a Galois-conjugate pole–zero
-     dipole (`![0, -1, 1, 1, 0]` at `ord ζ_L = 4` when `L^{A₄}` vanishes simply, and
-     `![0, -1, 1, 0, 1]` at `ord ζ_L = 5` when `L^{D₁₀}` vanishes simply) satisfying all `17`
-     monomial Hecke inequalities and all `ℚ`-rational Galois-orbit bounds while carrying
-     `n(χ_{3a}) = -1 < 0`.
+   - **Sharpness within the `A₅` monomial cone inequalities** (cf. Booker 2006, Prop. 2.3):
+     dropping either `n₀ + n₃ = 0` or `n₀ + n₄ = 0` alone admits an integer order vector
+     (`![0, -1, 1, 1, 0]` at weighted sum `4` when `n₀ + n₃ = 1`, and `![0, -1, 1, 0, 1]` at
+     weighted sum `5` when `n₀ + n₄ = 1`) satisfying all `17` subgroup monomial inequalities and
+     all `ℚ`-rational Galois-orbit bounds while carrying `n₁ = -1 < 0` (establishing algebraic
+     minimality within the monomial cone, without claiming such order vectors occur for actual
+     `A₅` extensions).
 3. **Fixed-embedding Weil twisted-Frobenius trace projection**
    (`weil_twisted_frobenius_trace_projection`, `weil_hermitian_gram_diagonal_separation`):
    models Detective Note §12's function-field / fixed-embedding Weil mechanism: given an
