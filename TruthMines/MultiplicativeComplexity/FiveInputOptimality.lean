@@ -2120,4 +2120,1643 @@ theorem exists_getWedgeFiveAt_of_wedgeQMaskFive {u v : Nat} (hu : u < 32) (hv : 
     exact ⟨⟨j, by omega⟩, heq⟩
 
 
+
+/-! ### Section 4: Ten-bit quadratic masks, echelon bases, and wedge covering in `𝔽₂¹⁰` -/
+
+def vecTen (q : Nat) (p : Fin 10) : F :=
+  if q.testBit p.val then 1 else 0
+
+def maskTen (v : Fin 10 → F) : Nat :=
+  (if v 0 = 1 then 1 else 0) +
+  (if v 1 = 1 then 2 else 0) +
+  (if v 2 = 1 then 4 else 0) +
+  (if v 3 = 1 then 8 else 0) +
+  (if v 4 = 1 then 16 else 0) +
+  (if v 5 = 1 then 32 else 0) +
+  (if v 6 = 1 then 64 else 0) +
+  (if v 7 = 1 then 128 else 0) +
+  (if v 8 = 1 then 256 else 0) +
+  (if v 9 = 1 then 512 else 0)
+
+theorem maskTen_lt (v : Fin 10 → F) : maskTen v < 1024 := by
+  revert v; decide +kernel
+
+theorem vecTen_maskTen (v : Fin 10 → F) : vecTen (maskTen v) = v := by
+  ext p; revert v p; decide +kernel
+
+theorem maskTen_vecTen (q : Fin 1024) : maskTen (vecTen q.val) = q.val := by
+  revert q; decide +kernel
+
+theorem maskTen_vecTen_of_lt {q : Nat} (hq : q < 1024) : maskTen (vecTen q) = q :=
+  maskTen_vecTen ⟨q, hq⟩
+
+private theorem f_add_cancel_right (a b : F) : (a + b) + b = a := by
+  revert a b; decide
+
+theorem vecTen_zero : vecTen 0 = 0 := by
+  ext p; revert p; decide
+
+theorem maskTen_zero : maskTen 0 = 0 := by
+  decide
+
+theorem maskTen_eq_zero_iff (v : Fin 10 → F) : maskTen v = 0 ↔ v = 0 := by
+  constructor
+  · intro h
+    rw [← vecTen_maskTen v, h, vecTen_zero]
+  · rintro rfl
+    exact maskTen_zero
+
+theorem vecTen_xor (qA qB : Nat) : vecTen (qA ^^^ qB) = vecTen qA + vecTen qB := by
+  ext p
+  dsimp only [vecTen, Pi.add_apply]
+  rw [Nat.testBit_xor]
+  have hbool : ∀ bA bB : Bool,
+      (if xor bA bB then (1 : F) else 0) =
+        (if bA then 1 else 0) + (if bB then 1 else 0) := by decide
+  exact hbool _ _
+
+theorem maskTen_add (u v : Fin 10 → F) : maskTen (u + v) = (maskTen u ^^^ maskTen v) := by
+  have hu2 : maskTen u < 2 ^ 10 := maskTen_lt u
+  have hv2 : maskTen v < 2 ^ 10 := maskTen_lt v
+  have hlt : (maskTen u ^^^ maskTen v) < 1024 := Nat.xor_lt_two_pow hu2 hv2
+  have hv : vecTen (maskTen u ^^^ maskTen v) = u + v := by
+    rw [vecTen_xor, vecTen_maskTen, vecTen_maskTen]
+  rw [← hv]
+  exact maskTen_vecTen_of_lt hlt
+
+def dotTen (a b : Fin 10 → F) : F :=
+  ∑ p : Fin 10, a p * b p
+
+theorem dotTen_zero_left (b : Fin 10 → F) : dotTen 0 b = 0 := by
+  simp [dotTen]
+
+theorem dotTen_zero_right (a : Fin 10 → F) : dotTen a 0 = 0 := by
+  simp [dotTen]
+
+theorem dotTen_add_left (a b c : Fin 10 → F) :
+    dotTen (a + b) c = dotTen a c + dotTen b c := by
+  simp [dotTen, add_mul, Finset.sum_add_distrib]
+
+theorem dotTen_add_right (a b c : Fin 10 → F) :
+    dotTen a (b + c) = dotTen a b + dotTen a c := by
+  simp [dotTen, mul_add, Finset.sum_add_distrib]
+
+theorem dotTen_smul_left (c : F) (a b : Fin 10 → F) :
+    dotTen (c • a) b = c * dotTen a b := by
+  simp only [dotTen, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  ring
+
+theorem dotTen_sum_left {ι : Type} (s : Finset ι) (f : ι → Fin 10 → F) (b : Fin 10 → F) :
+    dotTen (∑ i ∈ s, f i) b = ∑ i ∈ s, dotTen (f i) b := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [dotTen_zero_left]
+  | @insert i s hi ih =>
+    rw [Finset.sum_insert hi, dotTen_add_left, ih, Finset.sum_insert hi]
+
+private theorem maskDotTenStrict_sum_fin (m : Fin 1024) :
+    (∑ p : Fin 10, vecTen m.val p) = (if maskDotTenStrict m.val 1023 then 1 else 0) := by
+  revert m; decide +kernel
+
+theorem dotTen_eq_maskDotTenStrict (a : Fin 10 → F) {q : Nat} (hq : q < 1024) :
+    dotTen a (vecTen q) = (if maskDotTenStrict (maskTen a) q then 1 else 0) := by
+  let m := maskTen a &&& q
+  have hq2 : q < 2 ^ 10 := hq
+  have hm_lt : m < 1024 := Nat.and_lt_two_pow (maskTen a) hq2
+  have hterm : ∀ p : Fin 10, a p * vecTen q p = vecTen m p := by
+    intro p
+    rw [← vecTen_maskTen a]
+    dsimp only [vecTen, m]
+    rw [Nat.testBit_and]
+    have hb : ∀ bA bB : Bool,
+        (if bA then (1 : F) else 0) * (if bB then 1 else 0) =
+          (if (bA && bB) then 1 else 0) := by decide
+    exact hb _ _
+  have hsum : dotTen a (vecTen q) = ∑ p : Fin 10, vecTen m p := by
+    unfold dotTen
+    exact Finset.sum_congr rfl fun p _ => hterm p
+  have hmask_eq : maskDotTenStrict m 1023 = maskDotTenStrict (maskTen a) q := by
+    unfold maskDotTenStrict
+    have hand_id : ∀ x : Fin 1024, (x.val &&& 1023) % 1024 = x.val % 1024 := by
+      intro x; revert x; decide +kernel
+    exact congrArg _ (hand_id ⟨m, hm_lt⟩)
+  rw [hsum, maskDotTenStrict_sum_fin ⟨m, hm_lt⟩, hmask_eq]
+
+theorem dotTen_eq_zero_iff_maskDotTenStrict (a : Fin 10 → F) {q : Nat} (hq : q < 1024) :
+    dotTen a (vecTen q) = 0 ↔ maskDotTenStrict (maskTen a) q = false := by
+  rw [dotTen_eq_maskDotTenStrict a hq]
+  cases maskDotTenStrict (maskTen a) q <;> decide
+
+theorem tableToQ_wedgeTable (u v : Fin 32) :
+    tableToQ (wedgeTable u.val v.val) = wedgeQMaskFive u.val v.val := by
+  revert u v; decide +kernel
+
+def IsWedgeTen (w : Fin 10 → F) : Prop :=
+  w = 0 ∨ IsNonzeroWedgeMaskFive (maskTen w)
+
+theorem isWedgeTen_zero : IsWedgeTen 0 :=
+  Or.inl rfl
+
+theorem isWedgeTen_getWedgeFiveAt_succ (j : Fin 155) :
+    IsWedgeTen (vecTen (getWedgeFiveAt (j.val + 1))) := by
+  right
+  obtain ⟨hlt, _, _⟩ := getWedgeFiveAt_succ_spec j
+  rw [maskTen_vecTen ⟨_, hlt⟩]
+  exact ⟨j, rfl⟩
+
+theorem tableToQ_zero : tableToQ 0 = 0 := by
+  decide
+
+theorem isWedgeTen_iff_exists_wedgeFn (w : Fin 10 → F) :
+    IsWedgeTen w ↔ ∃ u v : Fin 5 → F, maskTen w = tableToQ (tableOfFn (wedgeFn u v)) := by
+  constructor
+  · rintro (rfl | ⟨j, hj⟩)
+    · refine ⟨0, 0, ?_⟩
+      have hwz : wedgeFn (0 : Fin 5 → F) 0 = fnFromTable 0 := by
+        funext x
+        simp [wedgeFn, linForm, fnFromTable_zero]
+      rw [maskTen_zero, hwz,
+        (tableToQLC_eq_of_fnFromTable_eq (fnFromTable_tableOfFn (fnFromTable 0))).1,
+        tableToQ_zero]
+    · obtain ⟨_, _, u, hu, v, hv, huv⟩ := getWedgeFiveAt_succ_spec j
+      refine ⟨vecFive u, vecFive v, ?_⟩
+      rw [← fnFromTable_wedgeTable u v,
+        (tableToQLC_eq_of_fnFromTable_eq (fnFromTable_tableOfFn _)).1,
+        tableToQ_wedgeTable ⟨u, hu⟩ ⟨v, hv⟩, huv, hj]
+  · rintro ⟨u, v, hm⟩
+    let uM := idxFive u
+    let vM := idxFive v
+    have huM : uM < 32 := idxFive_lt u
+    have hvM : vM < 32 := idxFive_lt v
+    have hw_eq : wedgeFn u v = fnFromTable (wedgeTable uM vM) := by
+      rw [fnFromTable_wedgeTable, vecFive_idxFive, vecFive_idxFive]
+    rw [hw_eq, (tableToQLC_eq_of_fnFromTable_eq (fnFromTable_tableOfFn _)).1,
+      tableToQ_wedgeTable ⟨uM, huM⟩ ⟨vM, hvM⟩] at hm
+    rcases exists_getWedgeFiveAt_of_wedgeQMaskFive huM hvM with h0 | hnz
+    · exact Or.inl ((maskTen_eq_zero_iff w).mp (hm.trans h0))
+    · rw [← hm] at hnz
+      exact Or.inr hnz
+
+theorem pullQMaskFive_lt (m q : Nat) : pullQMaskFive m q < 1024 :=
+  (tableToQLC_bounds _).1
+
+theorem pullQMaskFive_zero (m : Nat) : pullQMaskFive m 0 = 0 := by
+  have hfn : fnFromTable (pullQuadTableFive m 0 0 0 0) = fnFromTable 0 := by
+    funext x
+    rw [← fnFromTable_quadTable_comp_affMap]
+    have hqz : quadTable 0 0 0 = 0 := rfl
+    rw [hqz, fnFromTable_zero, fnFromTable_zero]
+  unfold pullQMaskFive
+  rw [(tableToQLC_eq_of_fnFromTable_eq hfn).1, tableToQ_zero]
+
+private theorem quadTable_zero_xor (qA qB : Nat) :
+    quadTable (qA ^^^ qB) 0 0 = (quadTable qA 0 0 ^^^ quadTable qB 0 0) := by
+  have ha0 : affTable 0 0 = 0 := rfl
+  have hite_xor : ∀ (bA bB : Bool) (c k : Nat),
+      (if xor bA bB then c else 0).testBit k =
+        xor ((if bA then c else 0).testBit k) ((if bB then c else 0).testBit k) := by
+    intro bA bB c k; cases bA <;> cases bB <;> simp
+  apply Nat.eq_of_testBit_eq
+  intro k
+  unfold quadTable
+  simp only [ha0, Nat.zero_xor, Nat.testBit_xor, hite_xor]
+  generalize (if qA.testBit 0 then 0x88888888 else 0).testBit k = a0
+  generalize (if qB.testBit 0 then 0x88888888 else 0).testBit k = b0
+  generalize (if qA.testBit 1 then 0xA0A0A0A0 else 0).testBit k = a1
+  generalize (if qB.testBit 1 then 0xA0A0A0A0 else 0).testBit k = b1
+  generalize (if qA.testBit 2 then 0xAA00AA00 else 0).testBit k = a2
+  generalize (if qB.testBit 2 then 0xAA00AA00 else 0).testBit k = b2
+  generalize (if qA.testBit 3 then 0xAAAA0000 else 0).testBit k = a3
+  generalize (if qB.testBit 3 then 0xAAAA0000 else 0).testBit k = b3
+  generalize (if qA.testBit 4 then 0xC0C0C0C0 else 0).testBit k = a4
+  generalize (if qB.testBit 4 then 0xC0C0C0C0 else 0).testBit k = b4
+  generalize (if qA.testBit 5 then 0xCC00CC00 else 0).testBit k = a5
+  generalize (if qB.testBit 5 then 0xCC00CC00 else 0).testBit k = b5
+  generalize (if qA.testBit 6 then 0xCCCC0000 else 0).testBit k = a6
+  generalize (if qB.testBit 6 then 0xCCCC0000 else 0).testBit k = b6
+  generalize (if qA.testBit 7 then 0xF000F000 else 0).testBit k = a7
+  generalize (if qB.testBit 7 then 0xF000F000 else 0).testBit k = b7
+  generalize (if qA.testBit 8 then 0xF0F00000 else 0).testBit k = a8
+  generalize (if qB.testBit 8 then 0xF0F00000 else 0).testBit k = b8
+  generalize (if qA.testBit 9 then 0xFF000000 else 0).testBit k = a9
+  generalize (if qB.testBit 9 then 0xFF000000 else 0).testBit k = b9
+  have hsw : ∀ (uA uB xA xB : Bool),
+      xor (xor uA uB) (xor xA xB) = xor (xor uA xA) (xor uB xB) := by decide
+  rw [hsw a0 b0 a1 b1, hsw _ _ a2 b2, hsw _ _ a3 b3, hsw _ _ a4 b4, hsw _ _ a5 b5,
+    hsw _ _ a6 b6, hsw _ _ a7 b7, hsw _ _ a8 b8, hsw _ _ a9 b9]
+
+theorem pullQMaskFive_xor (m qA qB : Nat) :
+    pullQMaskFive m (qA ^^^ qB) = (pullQMaskFive m qA ^^^ pullQMaskFive m qB) := by
+  have hfn : fnFromTable (pullQuadTableFive m 0 (qA ^^^ qB) 0 0) =
+      fnFromTable (pullQuadTableFive m 0 qA 0 0 ^^^ pullQuadTableFive m 0 qB 0 0) := by
+    funext x
+    rw [← fnFromTable_quadTable_comp_affMap, quadTable_zero_xor, fnFromTable_xor,
+      fnFromTable_xor, fnFromTable_quadTable_comp_affMap, fnFromTable_quadTable_comp_affMap]
+  unfold pullQMaskFive
+  rw [(tableToQLC_eq_of_fnFromTable_eq hfn).1, tableToQ_xor]
+
+theorem pullQMaskFive_inv {m mi q : Nat} (hm : matMulFive m mi = idMatFive) (hq : q < 1024) :
+    pullQMaskFive mi (pullQMaskFive m q) = q := by
+  let U : Bfn 5 := fnFromTable (quadTable q 0 0)
+  have hU : IsQuadFn U := isQuadFn_fnFromTable_quadTable q 0 0
+  let Up : Bfn 5 := fun y => U (affMapFive m 0 y)
+  have hUp : IsQuadFn Up := isQuadFn_comp_affine hU (isAffineFn_affMapFive_coord m 0)
+  have hUp_ft : Up = fnFromTable (pullQuadTableFive m 0 q 0 0) :=
+    funext (fnFromTable_quadTable_comp_affMap m 0 q 0 0)
+  have hUp_q : tableToQ (tableOfFn Up) = pullQMaskFive m q := by
+    rw [hUp_ft]
+    exact (tableToQLC_eq_of_fnFromTable_eq (fnFromTable_tableOfFn _)).1
+  obtain ⟨_, _, _, hUp_eq, _⟩ := eq_quadTable_of_isQuadFn hUp
+  let lP := tableToL (tableOfFn Up)
+  let cP := tableToC (tableOfFn Up)
+  have hback : U = fun x =>
+      fnFromTable (affTable cP lP) (affMapFive mi 0 x) +
+      fnFromTable (pullQuadTableFive mi 0 (pullQMaskFive m q) 0 0) x := by
+    funext x
+    have hcomp : Up (affMapFive mi 0 x) = U x := by
+      dsimp only [Up]
+      rw [affMapFive_zero_comp hm]
+    rw [← hcomp, congrFun hUp_eq (affMapFive mi 0 x)]
+    change fnFromTable (quadTable (tableToQ (tableOfFn Up)) lP cP) (affMapFive mi 0 x) = _
+    rw [hUp_q, quadTable_split, fnFromTable_xor, fnFromTable_quadTable_comp_affMap]
+  have hU_q : tableToQ (tableOfFn U) = q := by
+    dsimp only [U]
+    rw [(tableToQLC_eq_of_fnFromTable_eq (fnFromTable_tableOfFn _)).1]
+    exact (tableToQLC_quadTable hq (by omega) (by omega)).1
+  have haff : IsAffineFn (fun x => fnFromTable (affTable cP lP) (affMapFive mi 0 x)) :=
+    isAffineFn_comp_affine (isAffineFn_fnFromTable_affTable cP lP)
+      (isAffineFn_affMapFive_coord mi 0)
+  have hqa : tableToQ (tableOfFn (fun x =>
+      fnFromTable (affTable cP lP) (affMapFive mi 0 x))) = 0 :=
+    (eq_quadTable_of_isQuadFn (isQuadFn_of_isAffineFn haff)).2.2.2.2.mpr haff
+  have hqp : tableToQ (tableOfFn (fnFromTable
+      (pullQuadTableFive mi 0 (pullQMaskFive m q) 0 0))) =
+      pullQMaskFive mi (pullQMaskFive m q) :=
+    (tableToQLC_eq_of_fnFromTable_eq (fnFromTable_tableOfFn _)).1
+  have htot := congrArg (fun f => tableToQ (tableOfFn f)) hback
+  rw [hU_q, tableToQ_add_fn, hqa, Nat.zero_xor, hqp] at htot
+  exact htot.symm
+
+theorem isWedgeTen_pullQMaskFive (m : Nat) {w : Fin 10 → F} (hw : IsWedgeTen w) :
+    IsWedgeTen (vecTen (pullQMaskFive m (maskTen w))) := by
+  obtain ⟨u, v, hm⟩ := (isWedgeTen_iff_exists_wedgeFn w).mp hw
+  let W : Bfn 5 := wedgeFn u v
+  have hW : IsQuadFn W := wedgeFn_isQuadFn u v
+  obtain ⟨_, _, _, hW_eq, _⟩ := eq_quadTable_of_isQuadFn hW
+  let lW := tableToL (tableOfFn W)
+  let cW := tableToC (tableOfFn W)
+  have hlin_aff : ∀ z : Fin 5 → F, IsAffineFn (fun y => linForm z y) := by
+    intro z
+    have h0 : (fun y => linForm z y) = fun y => (0 : F) + linForm z y := by
+      funext y; simp
+    rw [h0]
+    exact isAffineFn_const_add_linForm 0 z
+  have hlu : IsAffineFn (fun x => linForm u (affMapFive m 0 x)) :=
+    isAffineFn_comp_affine (hlin_aff u) (isAffineFn_affMapFive_coord m 0)
+  have hlv : IsAffineFn (fun x => linForm v (affMapFive m 0 x)) :=
+    isAffineFn_comp_affine (hlin_aff v) (isAffineFn_affMapFive_coord m 0)
+  obtain ⟨aW, u', v', haW, hmul⟩ := affine_mul_one_wedge hlu hlv
+  have hpull_eq : fnFromTable (pullQuadTableFive m 0 (maskTen w) 0 0) =
+      fun x => (fnFromTable (affTable cW lW) (affMapFive m 0 x) + aW x) +
+        wedgeFn u' v' x := by
+    funext x
+    rw [← fnFromTable_quadTable_comp_affMap]
+    have hsplit : W (affMapFive m 0 x) =
+        fnFromTable (affTable cW lW) (affMapFive m 0 x) +
+        fnFromTable (quadTable (maskTen w) 0 0) (affMapFive m 0 x) := by
+      have hx := congrFun hW_eq (affMapFive m 0 x)
+      change W (affMapFive m 0 x) =
+        fnFromTable (quadTable (tableToQ (tableOfFn W)) lW cW) (affMapFive m 0 x) at hx
+      rw [← hm, quadTable_split, fnFromTable_xor] at hx
+      exact hx
+    have hW_mul : W (affMapFive m 0 x) = aW x + wedgeFn u' v' x := hmul x
+    have h1 : fnFromTable (quadTable (maskTen w) 0 0) (affMapFive m 0 x) =
+        fnFromTable (affTable cW lW) (affMapFive m 0 x) + W (affMapFive m 0 x) := by
+      have hcancel_left : ∀ u0 v0 : F, u0 + (u0 + v0) = v0 := by decide
+      rw [hsplit, hcancel_left]
+    rw [h1, hW_mul, add_assoc]
+  have haff_sum : IsAffineFn
+      (fun x => fnFromTable (affTable cW lW) (affMapFive m 0 x) + aW x) := by
+    change ((fun x => fnFromTable (affTable cW lW) (affMapFive m 0 x)) + aW) ∈ affSub 5
+    exact (affSub 5).add_mem
+      (isAffineFn_comp_affine (isAffineFn_fnFromTable_affTable cW lW)
+        (isAffineFn_affMapFive_coord m 0))
+      haW
+  have hqa0 : tableToQ (tableOfFn
+      (fun x => fnFromTable (affTable cW lW) (affMapFive m 0 x) + aW x)) = 0 :=
+    (eq_quadTable_of_isQuadFn (isQuadFn_of_isAffineFn haff_sum)).2.2.2.2.mpr haff_sum
+  have hq_eq : pullQMaskFive m (maskTen w) = tableToQ (tableOfFn (wedgeFn u' v')) := by
+    have h1 : pullQMaskFive m (maskTen w) =
+        tableToQ (tableOfFn (fnFromTable (pullQuadTableFive m 0 (maskTen w) 0 0))) :=
+      (tableToQLC_eq_of_fnFromTable_eq (fnFromTable_tableOfFn _)).1.symm
+    rw [h1, hpull_eq, tableToQ_add_fn, hqa0, Nat.zero_xor]
+  refine (isWedgeTen_iff_exists_wedgeFn _).mpr ⟨u', v', ?_⟩
+  rw [maskTen_vecTen_of_lt (pullQMaskFive_lt m (maskTen w)), hq_eq]
+
+/-! ### Wedge covers in `𝔽₂¹⁰` and lifting to `HasWedgeBudget` -/
+
+def HasTenWedgeCover (V : Submodule F (Fin 10 → F)) (r : ℕ) : Prop :=
+  ∃ w : Fin r → Fin 10 → F,
+    (∀ j : Fin r, IsWedgeTen (w j)) ∧
+    V ≤ Submodule.span F (Set.range w)
+
+theorem hasTenWedgeCover_bot : HasTenWedgeCover ⊥ 0 :=
+  ⟨Fin.elim0, fun j => Fin.elim0 j, bot_le⟩
+
+theorem hasTenWedgeCover_mono {V W : Submodule F (Fin 10 → F)} {r t : ℕ}
+    (hV : HasTenWedgeCover V r) (hWV : W ≤ V) (hrt : r ≤ t) : HasTenWedgeCover W t := by
+  rcases hV with ⟨w, hw, hle⟩
+  let wPad : Fin t → Fin 10 → F := fun j => if hj : j.val < r then w ⟨j.val, hj⟩ else 0
+  refine ⟨wPad, fun j => ?_, le_trans hWV (le_trans hle (Submodule.span_mono ?_))⟩
+  · dsimp only [wPad]
+    split_ifs with hj
+    · exact hw ⟨j.val, hj⟩
+    · exact isWedgeTen_zero
+  · rintro x ⟨i, rfl⟩
+    refine ⟨⟨i.val, lt_of_lt_of_le i.isLt hrt⟩, ?_⟩
+    simp [wPad, i.isLt]
+
+theorem hasTenWedgeCover_sup {VA VB : Submodule F (Fin 10 → F)} {rA rB : ℕ}
+    (hA : HasTenWedgeCover VA rA) (hB : HasTenWedgeCover VB rB) :
+    HasTenWedgeCover (VA ⊔ VB) (rA + rB) := by
+  rcases hA with ⟨wA, hwA, hleA⟩
+  rcases hB with ⟨wB, hwB, hleB⟩
+  let w : Fin (rA + rB) → Fin 10 → F :=
+    fun j => if hj : j.val < rA then wA ⟨j.val, hj⟩ else wB ⟨j.val - rA, by omega⟩
+  refine ⟨w, fun j => ?_, sup_le (le_trans hleA (Submodule.span_mono ?_))
+    (le_trans hleB (Submodule.span_mono ?_))⟩
+  · dsimp only [w]
+    split_ifs with hj
+    · exact hwA _
+    · exact hwB _
+  · rintro x ⟨i, rfl⟩
+    refine ⟨⟨i.val, by omega⟩, ?_⟩
+    simp [w, i.isLt]
+  · rintro x ⟨i, rfl⟩
+    refine ⟨⟨rA + i.val, by omega⟩, ?_⟩
+    have hnot : ¬ (rA + i.val < rA) := by omega
+    simp [w, hnot]
+
+theorem hasTenWedgeCover_singleton {w : Fin 10 → F} (hw : IsWedgeTen w) :
+    HasTenWedgeCover (Submodule.span F ({w} : Set (Fin 10 → F))) 1 := by
+  refine ⟨fun _ => w, fun _ => hw, Submodule.span_mono ?_⟩
+  rintro x rfl
+  exact ⟨0, rfl⟩
+
+theorem mem_span_range_exists_sum_ten {m : ℕ} (w : Fin m → Fin 10 → F) {x : Fin 10 → F}
+    (hx : x ∈ Submodule.span F (Set.range w)) :
+    ∃ c : Fin m → F, x = ∑ j : Fin m, c j • w j := by
+  classical
+  refine Submodule.span_induction ?_ ?_ ?_ ?_ hx
+  · rintro _ ⟨j, rfl⟩
+    refine ⟨Pi.single j 1, ?_⟩
+    rw [Finset.sum_eq_single j]
+    · simp
+    · intro i _ hij; simp [Pi.single_eq_of_ne hij]
+    · intro hj; exact absurd (Finset.mem_univ j) hj
+  · exact ⟨0, by simp⟩
+  · rintro y z _ _ ⟨cy, rfl⟩ ⟨cz, rfl⟩
+    refine ⟨cy + cz, ?_⟩
+    simp [Pi.add_apply, add_smul, Finset.sum_add_distrib]
+  · rintro a y _ ⟨cy, rfl⟩
+    refine ⟨fun j => a * cy j, ?_⟩
+    rw [Finset.smul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [mul_smul]
+
+/-! ### Row-reduced echelon bases on `Fin 10 → F` -/
+
+structure EchelonBasis (k : ℕ) where
+  b : Fin k → Fin 10 → F
+  piv : Fin k → Fin 10
+  kronecker : ∀ i j : Fin k, b i (piv j) = if i = j then 1 else 0
+
+theorem echelonBasis_piv_injective {k : ℕ} (E : EchelonBasis k) :
+    Function.Injective E.piv := by
+  intro i j hij
+  have h1 : E.b i (E.piv i) = 1 := by simp [E.kronecker]
+  rw [hij, E.kronecker] at h1
+  by_contra hne
+  simp [hne] at h1
+
+theorem echelonBasis_le_ten {k : ℕ} (E : EchelonBasis k) : k ≤ 10 := by
+  classical
+  have himg : ((Finset.univ : Finset (Fin k)).image E.piv).card ≤
+      (Finset.univ : Finset (Fin 10)).card :=
+    Finset.card_le_card (Finset.subset_univ _)
+  rw [Finset.card_image_of_injective _ (echelonBasis_piv_injective E)] at himg
+  simpa using himg
+
+theorem echelonBasis_eval_sum_piv {k : ℕ} (E : EchelonBasis k) (c : Fin k → F) (j : Fin k) :
+    (∑ i : Fin k, c i • E.b i) (E.piv j) = c j := by
+  rw [Finset.sum_apply, Finset.sum_eq_single j]
+  · simp [E.kronecker]
+  · intro i _ hij
+    simp [E.kronecker, hij]
+  · intro hj
+    exact absurd (Finset.mem_univ j) hj
+
+theorem echelonBasis_mem_span_iff {k : ℕ} (E : EchelonBasis k) (x : Fin 10 → F) :
+    x ∈ Submodule.span F (Set.range E.b) ↔ x = ∑ i : Fin k, x (E.piv i) • E.b i := by
+  constructor
+  · intro hx
+    obtain ⟨c, rfl⟩ := mem_span_range_exists_sum_ten E.b hx
+    congr 1
+    funext j
+    rw [echelonBasis_eval_sum_piv E c j]
+  · intro hx
+    rw [hx]
+    exact Submodule.sum_mem _ fun i _ =>
+      Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
+
+theorem echelonBasis_card_span {k : ℕ} (E : EchelonBasis k) :
+    letI : DecidablePred (fun x : Fin 10 → F => x ∈ Submodule.span F (Set.range E.b)) :=
+      Classical.decPred _
+    ((Finset.univ : Finset (Fin 10 → F)).filter
+      (fun x => x ∈ Submodule.span F (Set.range E.b))).card = 2 ^ k := by
+  classical
+  let φ : (Fin k → F) → (Fin 10 → F) := fun c => ∑ i : Fin k, c i • E.b i
+  have hφ_inj : Function.Injective φ := by
+    intro cA cB hEq
+    funext j
+    have hj : φ cA (E.piv j) = φ cB (E.piv j) := congrFun hEq (E.piv j)
+    dsimp only [φ] at hj
+    rwa [echelonBasis_eval_sum_piv E cA j, echelonBasis_eval_sum_piv E cB j] at hj
+  have himg : (Finset.univ : Finset (Fin k → F)).image φ =
+      (Finset.univ : Finset (Fin 10 → F)).filter
+        (fun x => x ∈ Submodule.span F (Set.range E.b)) := by
+    ext x
+    simp only [Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_filter,
+      echelonBasis_mem_span_iff]
+    constructor
+    · rintro ⟨c, rfl⟩
+      funext p
+      have hc : ∀ i : Fin k, φ c (E.piv i) = c i := echelonBasis_eval_sum_piv E c
+      simp [φ, hc]
+    · intro hx
+      exact ⟨fun i => x (E.piv i), hx.symm⟩
+  rw [← himg, Finset.card_image_of_injective _ hφ_inj]
+  simp [Fintype.card_pi]
+
+def echelonBasisEmpty : EchelonBasis 0 where
+  b := Fin.elim0
+  piv := Fin.elim0
+  kronecker := fun i => Fin.elim0 i
+
+theorem span_echelonBasisEmpty :
+    Submodule.span F (Set.range echelonBasisEmpty.b) = ⊥ := by
+  have hempty : Set.range echelonBasisEmpty.b = ∅ := by ext x; simp
+  rw [hempty, Submodule.span_empty]
+
+theorem echelonBasis_adjoin_one {k : ℕ} (E : EchelonBasis k) {v : Fin 10 → F}
+    (hv : v ∉ Submodule.span F (Set.range E.b)) :
+    ∃ E' : EchelonBasis (k + 1),
+      Submodule.span F (Set.range E'.b) =
+        Submodule.span F ({v} : Set (Fin 10 → F)) ⊔ Submodule.span F (Set.range E.b) := by
+  let r : Fin 10 → F := v + ∑ i : Fin k, v (E.piv i) • E.b i
+  have hr_ne : r ≠ 0 := by
+    intro hr0
+    apply hv
+    rw [echelonBasis_mem_span_iff]
+    funext p
+    have hp : v p + (∑ i : Fin k, v (E.piv i) • E.b i) p = 0 := congrFun hr0 p
+    exact f_eq_of_add_zero _ _ hp
+  have hr_piv : ∀ j : Fin k, r (E.piv j) = 0 := by
+    intro j
+    dsimp only [r, Pi.add_apply]
+    rw [echelonBasis_eval_sum_piv]
+    exact f_add_self _
+  have hex_p : ∃ p : Fin 10, r p = 1 := by
+    by_contra hall
+    push Not at hall
+    apply hr_ne
+    funext p
+    rcases f_zero_or_one (r p) with h0 | h1
+    · exact h0
+    · exact absurd h1 (hall p)
+  obtain ⟨pNew, hpNew⟩ := hex_p
+  let E' : EchelonBasis (k + 1) :=
+    { b := Fin.cons r (fun i => E.b i + (E.b i pNew) • r)
+      piv := Fin.cons pNew E.piv
+      kronecker := fun i j => by
+        refine Fin.cases ?_ (fun i' => ?_) i
+        · refine Fin.cases ?_ (fun j' => ?_) j
+          · simp [hpNew]
+          · simp [hr_piv j', (Fin.succ_ne_zero j').symm]
+        · refine Fin.cases ?_ (fun j' => ?_) j
+          · simp only [Fin.cons_succ, Fin.cons_zero, Pi.add_apply, Pi.smul_apply,
+              smul_eq_mul, hpNew, mul_one, f_add_self, Fin.succ_ne_zero, ↓reduceIte]
+          · simp only [Fin.cons_succ, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+              hr_piv j', mul_zero, add_zero, E.kronecker i' j', Fin.succ_inj] }
+  refine ⟨E', le_antisymm ?_ ?_⟩
+  · rw [Submodule.span_le]
+    rintro x ⟨i, rfl⟩
+    have hr_mem : r ∈ Submodule.span F ({v} : Set (Fin 10 → F)) ⊔
+        Submodule.span F (Set.range E.b) := by
+      refine Submodule.add_mem _
+        (Submodule.mem_sup_left (Submodule.subset_span (Set.mem_singleton v)))
+        (Submodule.mem_sup_right (Submodule.sum_mem _ fun j _ =>
+          Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)))
+    refine Fin.cases ?_ (fun i' => ?_) i
+    · simpa [E'] using hr_mem
+    · simp only [E', Fin.cons_succ]
+      exact Submodule.add_mem _
+        (Submodule.mem_sup_right (Submodule.subset_span ⟨i', rfl⟩))
+        (Submodule.smul_mem _ _ hr_mem)
+  · have hr_in : r ∈ Submodule.span F (Set.range E'.b) :=
+      Submodule.subset_span ⟨0, rfl⟩
+    have hEb_in : ∀ i : Fin k, E.b i ∈ Submodule.span F (Set.range E'.b) := by
+      intro i
+      have hsucc : E.b i + (E.b i pNew) • r ∈ Submodule.span F (Set.range E'.b) :=
+        Submodule.subset_span ⟨i.succ, rfl⟩
+      have heq : E.b i = (E.b i + (E.b i pNew) • r) + (E.b i pNew) • r := by
+        funext p
+        exact (f_add_cancel_right (E.b i p) ((E.b i pNew * r p))).symm
+      rw [heq]
+      exact Submodule.add_mem _ hsucc (Submodule.smul_mem _ _ hr_in)
+    refine sup_le ?_ ?_
+    · rw [Submodule.span_singleton_le_iff_mem]
+      have hv_eq : v = r + ∑ i : Fin k, v (E.piv i) • E.b i := by
+        funext p
+        exact (f_add_cancel_right (v p) ((∑ i : Fin k, v (E.piv i) • E.b i) p)).symm
+      rw [hv_eq]
+      exact Submodule.add_mem _ hr_in
+        (Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (hEb_in i))
+    · rw [Submodule.span_le]
+      rintro x ⟨i, rfl⟩
+      exact hEb_in i
+
+theorem exists_echelonBasis :
+    ∀ (d : ℕ) (v : Fin d → Fin 10 → F),
+      ∃ (k : ℕ), k ≤ d ∧ ∃ E : EchelonBasis k,
+        Submodule.span F (Set.range E.b) = Submodule.span F (Set.range v)
+  | 0, v => by
+      refine ⟨0, le_rfl, echelonBasisEmpty, ?_⟩
+      rw [span_echelonBasisEmpty]
+      have hempty : Set.range v = ∅ := by ext x; simp
+      rw [hempty, Submodule.span_empty]
+  | d + 1, v => by
+      classical
+      obtain ⟨k, hk, E, hE⟩ := exists_echelonBasis d (fun i => v i.succ)
+      have hrng : Set.range v = {v 0} ∪ Set.range (fun i : Fin d => v i.succ) := by
+        ext x
+        simp only [Set.mem_range, Set.mem_union, Set.mem_singleton_iff]
+        constructor
+        · rintro ⟨i, rfl⟩
+          refine Fin.cases (Or.inl rfl) (fun j => Or.inr ⟨j, rfl⟩) i
+        · rintro (rfl | ⟨j, rfl⟩)
+          · exact ⟨0, rfl⟩
+          · exact ⟨j.succ, rfl⟩
+      rw [hrng, Submodule.span_union, ← hE]
+      by_cases hv0 : v 0 ∈ Submodule.span F (Set.range E.b)
+      · refine ⟨k, by omega, E, ?_⟩
+        have hle0 : Submodule.span F ({v 0} : Set (Fin 10 → F)) ≤
+            Submodule.span F (Set.range E.b) := by
+          rw [Submodule.span_singleton_le_iff_mem]
+          exact hv0
+        exact (sup_of_le_right hle0).symm
+      · obtain ⟨E', hE'⟩ := echelonBasis_adjoin_one E hv0
+        exact ⟨k + 1, by omega, E', hE'⟩
+
+theorem echelon_complement {m k : ℕ} (EU : EchelonBasis m) (EV : EchelonBasis k)
+    (hle : Submodule.span F (Set.range EU.b) ≤ Submodule.span F (Set.range EV.b)) :
+    ∃ (m' : ℕ), m + m' = k ∧ ∃ EW : EchelonBasis m',
+      Submodule.span F (Set.range EV.b) =
+        Submodule.span F (Set.range EU.b) ⊔ Submodule.span F (Set.range EW.b) := by
+  let g : Fin k → Fin 10 → F :=
+    fun i => EV.b i + ∑ j : Fin m, EV.b i (EU.piv j) • EU.b j
+  have hg_piv : ∀ (i : Fin k) (j : Fin m), g i (EU.piv j) = 0 := by
+    intro i j
+    dsimp only [g, Pi.add_apply]
+    rw [echelonBasis_eval_sum_piv]
+    exact f_add_self _
+  obtain ⟨m', _, EW, hEW⟩ := exists_echelonBasis k g
+  have hEW_piv : ∀ (r : Fin m') (j : Fin m), EW.b r (EU.piv j) = 0 := by
+    intro r j
+    have hmem : EW.b r ∈ Submodule.span F (Set.range g) := by
+      rw [← hEW]
+      exact Submodule.subset_span ⟨r, rfl⟩
+    obtain ⟨c, hc⟩ := mem_span_range_exists_sum_ten g hmem
+    rw [hc, Finset.sum_apply]
+    simp [hg_piv]
+  have hsup_eq : Submodule.span F (Set.range EV.b) =
+      Submodule.span F (Set.range EU.b) ⊔ Submodule.span F (Set.range EW.b) := by
+    apply le_antisymm
+    · rw [Submodule.span_le]
+      rintro x ⟨i, rfl⟩
+      have heq : EV.b i = g i + ∑ j : Fin m, EV.b i (EU.piv j) • EU.b j := by
+        funext p
+        exact (f_add_cancel_right (EV.b i p)
+          ((∑ j : Fin m, EV.b i (EU.piv j) • EU.b j) p)).symm
+      rw [heq]
+      refine Submodule.add_mem _ ?_ ?_
+      · refine Submodule.mem_sup_right ?_
+        rw [hEW]
+        exact Submodule.subset_span ⟨i, rfl⟩
+      · exact Submodule.mem_sup_left (Submodule.sum_mem _ fun j _ =>
+          Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩))
+    · refine sup_le hle ?_
+      rw [hEW, Submodule.span_le]
+      rintro x ⟨i, rfl⟩
+      exact Submodule.add_mem _ (Submodule.subset_span ⟨i, rfl⟩)
+        (Submodule.sum_mem _ fun j _ =>
+          Submodule.smul_mem _ _ (hle (Submodule.subset_span ⟨j, rfl⟩)))
+  let EComb : EchelonBasis (m + m') :=
+    { b := Fin.addCases
+        (fun j => EU.b j + ∑ r : Fin m', EU.b j (EW.piv r) • EW.b r)
+        EW.b
+      piv := Fin.addCases EU.piv EW.piv
+      kronecker := fun i i' => by
+        refine Fin.addCases (fun j => ?_) (fun r => ?_) i
+        · refine Fin.addCases (fun j' => ?_) (fun r' => ?_) i'
+          · simp only [Fin.addCases_left, Pi.add_apply, Finset.sum_apply, Pi.smul_apply,
+              smul_eq_mul, hEW_piv _ j', mul_zero, Finset.sum_const_zero, add_zero,
+              EU.kronecker j j', Fin.castAdd_inj]
+          · have hne : Fin.castAdd m' j ≠ Fin.natAdd m r' := by
+              intro hEq
+              have hval := congrArg Fin.val hEq
+              simp at hval
+              omega
+            simp only [Fin.addCases_left, Fin.addCases_right, Pi.add_apply,
+              echelonBasis_eval_sum_piv EW _ r', f_add_self, hne, ↓reduceIte]
+        · refine Fin.addCases (fun j' => ?_) (fun r' => ?_) i'
+          · have hne : Fin.natAdd m r ≠ Fin.castAdd m' j' := by
+              intro hEq
+              have hval := congrArg Fin.val hEq
+              simp at hval
+              omega
+            simp only [Fin.addCases_right, Fin.addCases_left, hEW_piv r j',
+              hne, ↓reduceIte]
+          · simp only [Fin.addCases_right, EW.kronecker r r', Fin.natAdd_inj] }
+  have hComb_span : Submodule.span F (Set.range EComb.b) =
+      Submodule.span F (Set.range EV.b) := by
+    rw [hsup_eq]
+    apply le_antisymm
+    · rw [Submodule.span_le]
+      rintro x ⟨i, rfl⟩
+      refine Fin.addCases (fun j => ?_) (fun r => ?_) i
+      · simp only [EComb, Fin.addCases_left]
+        exact Submodule.add_mem _
+          (Submodule.mem_sup_left (Submodule.subset_span ⟨j, rfl⟩))
+          (Submodule.mem_sup_right (Submodule.sum_mem _ fun r _ =>
+            Submodule.smul_mem _ _ (Submodule.subset_span ⟨r, rfl⟩)))
+      · simp only [EComb, Fin.addCases_right]
+        exact Submodule.mem_sup_right (Submodule.subset_span ⟨r, rfl⟩)
+    · have hEW_in : ∀ r : Fin m', EW.b r ∈ Submodule.span F (Set.range EComb.b) := by
+        intro r
+        have hEq : EComb.b (Fin.natAdd m r) = EW.b r := by
+          dsimp only [EComb]
+          exact Fin.addCases_right r
+        rw [← hEq]
+        exact Submodule.subset_span ⟨Fin.natAdd m r, rfl⟩
+      refine sup_le ?_ ?_
+      · rw [Submodule.span_le]
+        rintro x ⟨j, rfl⟩
+        have hleft : EU.b j + ∑ r : Fin m', EU.b j (EW.piv r) • EW.b r ∈
+            Submodule.span F (Set.range EComb.b) := by
+          have hEq : EComb.b (Fin.castAdd m' j) =
+              EU.b j + ∑ r : Fin m', EU.b j (EW.piv r) • EW.b r := by
+            dsimp only [EComb]
+            exact Fin.addCases_left j
+          rw [← hEq]
+          exact Submodule.subset_span ⟨Fin.castAdd m' j, rfl⟩
+        have heq : EU.b j =
+            (EU.b j + ∑ r : Fin m', EU.b j (EW.piv r) • EW.b r) +
+            ∑ r : Fin m', EU.b j (EW.piv r) • EW.b r := by
+          funext p
+          exact (f_add_cancel_right (EU.b j p)
+            ((∑ r : Fin m', EU.b j (EW.piv r) • EW.b r) p)).symm
+        rw [heq]
+        exact Submodule.add_mem _ hleft
+          (Submodule.sum_mem _ fun r _ => Submodule.smul_mem _ _ (hEW_in r))
+      · rw [Submodule.span_le]
+        rintro x ⟨r, rfl⟩
+        exact hEW_in r
+  have hcard : 2 ^ (m + m') = 2 ^ k := by
+    classical
+    have hc1 := echelonBasis_card_span EComb
+    have hc2 := echelonBasis_card_span EV
+    rw [← hc1, ← hc2]
+    congr 1
+    ext x
+    simp [hComb_span]
+  exact ⟨m', Nat.pow_right_injective (by omega : 2 ≤ 2) hcard, EW, hsup_eq⟩
+
+/-! ### Finite set enumeration without sorting imports -/
+
+theorem exists_fin_enum {α : Type} [DecidableEq α] (S : Finset α) :
+    ∃ f : Fin S.card → α, Function.Injective f ∧ ∀ x, x ∈ S ↔ ∃ i, f i = x := by
+  induction S using Finset.induction_on with
+  | empty =>
+    refine ⟨Fin.elim0, fun i => Fin.elim0 i, fun x => ?_⟩
+    simp
+  | @insert a S ha ih =>
+    obtain ⟨f, hf_inj, hf_mem⟩ := ih
+    have hcard : (insert a S).card = S.card + 1 := Finset.card_insert_of_notMem ha
+    let g : Fin (S.card + 1) → α := Fin.cons a f
+    have hg_inj : Function.Injective g := by
+      intro i j
+      refine Fin.cases ?_ (fun i' => ?_) i
+      · refine Fin.cases (fun _ => rfl) (fun j' hij => ?_) j
+        dsimp only [g, Fin.cons_zero, Fin.cons_succ] at hij
+        exact absurd ((hf_mem a).mpr ⟨j', hij.symm⟩) ha
+      · refine Fin.cases (fun hij => ?_) (fun j' hij => ?_) j
+        · dsimp only [g, Fin.cons_zero, Fin.cons_succ] at hij
+          exact absurd ((hf_mem a).mpr ⟨i', hij⟩) ha
+        · dsimp only [g, Fin.cons_succ] at hij
+          exact congrArg Fin.succ (hf_inj hij)
+    refine ⟨fun i => g (i.cast hcard), fun i j hij => Fin.ext (by
+      have := hg_inj hij
+      simpa [Fin.ext_iff] using this), fun x => ?_⟩
+    rw [Finset.mem_insert, hf_mem]
+    constructor
+    · rintro (rfl | ⟨i, rfl⟩)
+      · exact ⟨⟨0, by omega⟩, rfl⟩
+      · exact ⟨⟨i.val + 1, by omega⟩, rfl⟩
+    · rintro ⟨i, rfl⟩
+      dsimp only
+      rcases Fin.eq_zero_or_eq_succ (i.cast hcard) with h0 | ⟨j, hj⟩
+      · rw [h0]; exact Or.inl rfl
+      · rw [hj]; exact Or.inr ⟨j, rfl⟩
+
+/-! ### Annihilator functionals of an echelon basis -/
+
+def annVec {k : ℕ} (E : EchelonBasis k) (q : Fin 10) (r : Fin 10) : F :=
+  (if r = q then 1 else 0) + ∑ i : Fin k, E.b i q * (if r = E.piv i then 1 else 0)
+
+theorem dotTen_annVec {k : ℕ} (E : EchelonBasis k) (q : Fin 10) (x : Fin 10 → F) :
+    dotTen (annVec E q) x = x q + ∑ i : Fin k, E.b i q * x (E.piv i) := by
+  unfold dotTen annVec
+  simp only [add_mul, Finset.sum_add_distrib, Finset.sum_mul]
+  congr 1
+  · rw [Finset.sum_eq_single q]
+    · simp
+    · intro r _ hrq; simp [hrq]
+    · intro hq; exact absurd (Finset.mem_univ q) hq
+  · rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.sum_eq_single (E.piv i)]
+    · simp
+    · intro r _ hr; simp [hr]
+    · intro hp; exact absurd (Finset.mem_univ (E.piv i)) hp
+
+theorem exists_annihilators {k : ℕ} (E : EchelonBasis k) :
+    ∃ α : Fin (10 - k) → Fin 10 → F,
+      (∀ x : Fin 10 → F,
+        x ∈ Submodule.span F (Set.range E.b) ↔ ∀ t : Fin (10 - k), dotTen (α t) x = 0) ∧
+      (∀ c : Fin (10 - k) → F, c ≠ 0 → (∑ t : Fin (10 - k), c t • α t) ≠ 0) := by
+  classical
+  let pivSet : Finset (Fin 10) := Finset.univ.image E.piv
+  have hpiv_card : pivSet.card = k := by
+    rw [Finset.card_image_of_injective _ (echelonBasis_piv_injective E), Finset.card_fin]
+  let nonPivSet : Finset (Fin 10) := Finset.univ \ pivSet
+  have hnp_card : nonPivSet.card = 10 - k := by
+    rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin, hpiv_card]
+  obtain ⟨qEnum, hq_inj, hq_mem⟩ := exists_fin_enum nonPivSet
+  let qAt : Fin (10 - k) → Fin 10 := fun t => qEnum (t.cast hnp_card.symm)
+  have hqAt_mem : ∀ t : Fin (10 - k), qAt t ∈ nonPivSet := fun t =>
+    (hq_mem _).mpr ⟨t.cast hnp_card.symm, rfl⟩
+  have hqAt_inj : Function.Injective qAt := fun tA tB hEq => by
+    have := hq_inj hEq
+    exact Fin.ext (by simpa [Fin.ext_iff] using this)
+  let α : Fin (10 - k) → Fin 10 → F := fun t => annVec E (qAt t)
+  refine ⟨α, fun x => ?_, fun c hc hzero => ?_⟩
+  · rw [echelonBasis_mem_span_iff]
+    constructor
+    · intro hx t
+      dsimp only [α]
+      rw [dotTen_annVec]
+      have hxq := congrFun hx (qAt t)
+      rw [Finset.sum_apply] at hxq
+      have hsum : (∑ i : Fin k, (x (E.piv i) • E.b i) (qAt t)) =
+          ∑ i : Fin k, E.b i (qAt t) * x (E.piv i) := by
+        refine Finset.sum_congr rfl fun i _ => ?_
+        simp [mul_comm]
+      rw [hxq, hsum]
+      exact f_add_self _
+    · intro hα
+      funext r
+      by_cases hr : r ∈ pivSet
+      · simp only [pivSet, Finset.mem_image, Finset.mem_univ, true_and] at hr
+        obtain ⟨j, rfl⟩ := hr
+        exact (echelonBasis_eval_sum_piv E (fun i => x (E.piv i)) j).symm
+      · have hr_np : r ∈ nonPivSet := Finset.mem_sdiff.mpr ⟨Finset.mem_univ r, hr⟩
+        obtain ⟨idx, rfl⟩ := (hq_mem r).mp hr_np
+        let t : Fin (10 - k) := idx.cast hnp_card
+        have ht_eq : qAt t = qEnum idx := by simp [qAt, t]
+        have hzero_t := hα t
+        dsimp only [α] at hzero_t
+        rw [ht_eq, dotTen_annVec] at hzero_t
+        rw [Finset.sum_apply]
+        have hsum : (∑ i : Fin k, (x (E.piv i) • E.b i) (qEnum idx)) =
+            ∑ i : Fin k, E.b i (qEnum idx) * x (E.piv i) := by
+          refine Finset.sum_congr rfl fun i _ => ?_
+          simp [mul_comm]
+        rw [hsum]
+        exact f_eq_of_add_zero _ _ hzero_t
+  · have hex_t : ∃ t : Fin (10 - k), c t ≠ 0 := by
+      by_contra hall
+      push Not at hall
+      exact hc (funext hall)
+    obtain ⟨t₀, ht₀⟩ := hex_t
+    have heval := congrFun hzero (qAt t₀)
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at heval
+    have hann_np : ∀ t : Fin (10 - k), α t (qAt t₀) = if t₀ = t then 1 else 0 := by
+      intro t
+      dsimp only [α, annVec]
+      have hnot_piv : ∀ i : Fin k, qAt t₀ ≠ E.piv i := by
+        intro i hEq
+        have hmem := Finset.mem_sdiff.mp (hqAt_mem t₀)
+        exact hmem.2 (Finset.mem_image.mpr ⟨i, Finset.mem_univ i, hEq.symm⟩)
+      simp only [hnot_piv, ↓reduceIte, mul_zero, Finset.sum_const_zero, add_zero,
+        hqAt_inj.eq_iff]
+    simp only [hann_np, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ,
+      ↓reduceIte] at heval
+    exact ht₀ heval
+
+/-! ### Unconditional wedge covers for dimensions `1` and `2`, and wedge-free bounds for `5`, `6` -/
+
+theorem hasTenWedgeCover_dim_one (E : EchelonBasis 1) :
+    HasTenWedgeCover (Submodule.span F (Set.range E.b)) 2 := by
+  let v := E.b 0
+  have hrng : Set.range E.b = {v} := by
+    ext x
+    simp only [Set.mem_range, Set.mem_singleton_iff, v]
+    constructor
+    · rintro ⟨i, rfl⟩
+      rw [Fin.eq_zero i]
+    · rintro rfl
+      exact ⟨0, rfl⟩
+  rw [hrng]
+  by_cases hw : IsWedgeTen v
+  · exact hasTenWedgeCover_mono (hasTenWedgeCover_singleton hw) le_rfl (by omega)
+  · have hv_ne : v ≠ 0 := fun h0 => hw (Or.inl h0)
+    have hq_ne : maskTen v ≠ 0 := fun h0 => hv_ne ((maskTen_eq_zero_iff v).mp h0)
+    have hnw : ¬ IsNonzeroWedgeMaskFive (maskTen v) := fun hnz => hw (Or.inr hnz)
+    obtain ⟨m, mi, hm, _, hpull⟩ :=
+      glFive_rank_four_of_not_wedge (maskTen_lt v) hq_ne hnw
+    have h1_w : IsWedgeTen (vecTen 1) := by
+      refine (isWedgeTen_iff_exists_wedgeFn _).mpr ⟨vecFive 1, vecFive 2, ?_⟩
+      rw [maskTen_vecTen_of_lt (by omega : 1 < 1024), ← fnFromTable_wedgeTable 1 2,
+        (tableToQLC_eq_of_fnFromTable_eq (fnFromTable_tableOfFn _)).1]
+      decide
+    have h128_w : IsWedgeTen (vecTen 128) := by
+      refine (isWedgeTen_iff_exists_wedgeFn _).mpr ⟨vecFive 4, vecFive 8, ?_⟩
+      rw [maskTen_vecTen_of_lt (by omega : 128 < 1024), ← fnFromTable_wedgeTable 4 8,
+        (tableToQLC_eq_of_fnFromTable_eq (fnFromTable_tableOfFn _)).1]
+      decide
+    let wA : Fin 10 → F := vecTen (pullQMaskFive mi 1)
+    let wB : Fin 10 → F := vecTen (pullQMaskFive mi 128)
+    have hwA : IsWedgeTen wA := by
+      have := isWedgeTen_pullQMaskFive mi h1_w
+      rwa [maskTen_vecTen_of_lt (by omega : 1 < 1024)] at this
+    have hwB : IsWedgeTen wB := by
+      have := isWedgeTen_pullQMaskFive mi h128_w
+      rwa [maskTen_vecTen_of_lt (by omega : 128 < 1024)] at this
+    have hv_sum : v = wA + wB := by
+      have h129 : (1 : Nat) ^^^ 128 = 129 := by decide
+      have hq_rec : maskTen v = (pullQMaskFive mi 1 ^^^ pullQMaskFive mi 128) := by
+        rw [← pullQMaskFive_xor, h129, ← hpull, pullQMaskFive_inv hm (maskTen_lt v)]
+      rw [← vecTen_maskTen v, hq_rec, vecTen_xor]
+    refine ⟨![wA, wB], ?_, ?_⟩
+    · intro j
+      fin_cases j
+      · exact hwA
+      · exact hwB
+    · rw [Submodule.span_singleton_le_iff_mem, hv_sum]
+      exact Submodule.add_mem _
+        (Submodule.subset_span ⟨0, rfl⟩)
+        (Submodule.subset_span ⟨1, rfl⟩)
+
+theorem hasTenWedgeCover_dim_two (E : EchelonBasis 2) :
+    HasTenWedgeCover (Submodule.span F (Set.range E.b)) 3 := by
+  classical
+  by_cases hex : ∃ w ∈ Submodule.span F (Set.range E.b), w ≠ 0 ∧ IsWedgeTen w
+  · obtain ⟨w, hw_mem, hw_ne, hw_wedge⟩ := hex
+    have hw_not_bot : w ∉ Submodule.span F (Set.range echelonBasisEmpty.b) := by
+      rw [span_echelonBasisEmpty, Submodule.mem_bot]
+      exact hw_ne
+    obtain ⟨EU, hEU⟩ := echelonBasis_adjoin_one echelonBasisEmpty hw_not_bot
+    rw [span_echelonBasisEmpty, sup_bot_eq] at hEU
+    have hEU_le : Submodule.span F (Set.range EU.b) ≤ Submodule.span F (Set.range E.b) := by
+      rw [hEU, Submodule.span_singleton_le_iff_mem]
+      exact hw_mem
+    obtain ⟨m', hm'_eq, EW, hEW_sup⟩ := echelon_complement EU E hEU_le
+    have hm'1 : m' = 1 := by omega
+    subst hm'1
+    rw [hEW_sup, hEU]
+    exact hasTenWedgeCover_sup (hasTenWedgeCover_singleton hw_wedge)
+      (hasTenWedgeCover_dim_one EW)
+  · push Not at hex
+    let v0 := E.b 0
+    let v1 := E.b 1
+    have hv0_mem : v0 ∈ Submodule.span F (Set.range E.b) := Submodule.subset_span ⟨0, rfl⟩
+    have hv1_mem : v1 ∈ Submodule.span F (Set.range E.b) := Submodule.subset_span ⟨1, rfl⟩
+    have hv01_mem : v0 + v1 ∈ Submodule.span F (Set.range E.b) :=
+      Submodule.add_mem _ hv0_mem hv1_mem
+    have hv0_ne : v0 ≠ 0 := by
+      intro h0
+      have : v0 (E.piv 0) = 1 := by simp [v0, E.kronecker]
+      rw [h0] at this; exact zero_ne_one this
+    have hv1_ne : v1 ≠ 0 := by
+      intro h0
+      have : v1 (E.piv 1) = 1 := by simp [v1, E.kronecker]
+      rw [h0] at this; exact zero_ne_one this
+    have hv01_ne : v0 + v1 ≠ 0 := by
+      intro h0
+      have : (v0 + v1) (E.piv 0) = 1 := by
+        simp [v0, v1, E.kronecker]
+      rw [h0] at this; exact zero_ne_one this
+    have hnw0 : ¬ IsNonzeroWedgeMaskFive (maskTen v0) := fun h => hex v0 hv0_mem hv0_ne (Or.inr h)
+    have hq0_ne : maskTen v0 ≠ 0 := fun h => hv0_ne ((maskTen_eq_zero_iff v0).mp h)
+    obtain ⟨m, mi, hm, hmi, hpull0⟩ :=
+      glFive_rank_four_of_not_wedge (maskTen_lt v0) hq0_ne hnw0
+    let bOne := pullQMaskFive m (maskTen v1)
+    have hb_lt : bOne < 1024 := pullQMaskFive_lt m (maskTen v1)
+    have hb0 : bOne ≠ 0 := by
+      intro h0
+      have : maskTen v1 = 0 := by
+        rw [← pullQMaskFive_inv hm (maskTen_lt v1),
+          show pullQMaskFive m (maskTen v1) = 0 from h0, pullQMaskFive_zero]
+      exact hv1_ne ((maskTen_eq_zero_iff v1).mp this)
+    have hb129 : bOne ≠ 129 := by
+      intro h129
+      have hq_eq : maskTen v1 = maskTen v0 := by
+        rw [← pullQMaskFive_inv hm (maskTen_lt v1),
+          ← pullQMaskFive_inv hm (maskTen_lt v0),
+          show pullQMaskFive m (maskTen v1) = 129 from h129, hpull0]
+      have hv_eq : v1 = v0 := by rw [← vecTen_maskTen v1, ← vecTen_maskTen v0, hq_eq]
+      apply hv01_ne
+      rw [hv_eq]
+      funext p; exact f_add_self _
+    have hnw_b1 : ¬ IsNonzeroWedgeMaskFive bOne := by
+      intro hnz
+      have hw : IsWedgeTen (vecTen (pullQMaskFive mi (maskTen (vecTen bOne)))) :=
+        isWedgeTen_pullQMaskFive mi (Or.inr (by rwa [maskTen_vecTen_of_lt hb_lt]))
+      rw [maskTen_vecTen_of_lt hb_lt,
+        pullQMaskFive_inv hm (maskTen_lt v1), vecTen_maskTen] at hw
+      exact hex v1 hv1_mem hv1_ne hw
+    have hnw_b2 : ¬ IsNonzeroWedgeMaskFive (129 ^^^ bOne) := by
+      intro hnz
+      have h129_lt : (129 ^^^ bOne) < 1024 :=
+        Nat.xor_lt_two_pow (by omega : 129 < 2 ^ 10) (by simpa using hb_lt : bOne < 2 ^ 10)
+      have hw : IsWedgeTen (vecTen (pullQMaskFive mi (maskTen (vecTen (129 ^^^ bOne))))) :=
+        isWedgeTen_pullQMaskFive mi (Or.inr (by rwa [maskTen_vecTen_of_lt h129_lt]))
+      have hpull01 : pullQMaskFive m (maskTen (v0 + v1)) = (129 ^^^ bOne) := by
+        rw [maskTen_add, pullQMaskFive_xor, hpull0]
+      rw [maskTen_vecTen_of_lt h129_lt, ← hpull01,
+        pullQMaskFive_inv hm (maskTen_lt (v0 + v1)), vecTen_maskTen] at hw
+      exact hex (v0 + v1) hv01_mem hv01_ne hw
+    obtain ⟨jA, jB, jC, hAB, hC_cases⟩ :=
+      planeCover_three_wedges hb_lt hb0 hb129 hnw_b1 hnw_b2
+    let mA := getWedgeFiveAt (jA.val + 1)
+    let mB := getWedgeFiveAt (jB.val + 1)
+    let mC := getWedgeFiveAt (jC.val + 1)
+    let uA : Fin 10 → F := vecTen (pullQMaskFive mi mA)
+    let uB : Fin 10 → F := vecTen (pullQMaskFive mi mB)
+    let uC : Fin 10 → F := vecTen (pullQMaskFive mi mC)
+    have huA : IsWedgeTen uA := by
+      have hlt := (getWedgeFiveAt_succ_spec jA).1
+      have hw := isWedgeTen_pullQMaskFive mi (isWedgeTen_getWedgeFiveAt_succ jA)
+      rwa [maskTen_vecTen_of_lt hlt] at hw
+    have huB : IsWedgeTen uB := by
+      have hlt := (getWedgeFiveAt_succ_spec jB).1
+      have hw := isWedgeTen_pullQMaskFive mi (isWedgeTen_getWedgeFiveAt_succ jB)
+      rwa [maskTen_vecTen_of_lt hlt] at hw
+    have huC : IsWedgeTen uC := by
+      have hlt := (getWedgeFiveAt_succ_spec jC).1
+      have hw := isWedgeTen_pullQMaskFive mi (isWedgeTen_getWedgeFiveAt_succ jC)
+      rwa [maskTen_vecTen_of_lt hlt] at hw
+    have hv0_eq : v0 = uA + uB := by
+      have hq : maskTen v0 = (pullQMaskFive mi mA ^^^ pullQMaskFive mi mB) := by
+        rw [← pullQMaskFive_xor, hAB, ← hpull0, pullQMaskFive_inv hm (maskTen_lt v0)]
+      rw [← vecTen_maskTen v0, hq, vecTen_xor]
+    refine ⟨![uA, uB, uC], ?_, ?_⟩
+    · intro j
+      fin_cases j
+      · exact huA
+      · exact huB
+      · exact huC
+    · rw [Submodule.span_le]
+      rintro x ⟨i, rfl⟩
+      have hA_in : uA ∈ Submodule.span F (Set.range ![uA, uB, uC]) :=
+        Submodule.subset_span ⟨0, rfl⟩
+      have hB_in : uB ∈ Submodule.span F (Set.range ![uA, uB, uC]) :=
+        Submodule.subset_span ⟨1, rfl⟩
+      have hC_in : uC ∈ Submodule.span F (Set.range ![uA, uB, uC]) :=
+        Submodule.subset_span ⟨2, rfl⟩
+      fin_cases i
+      · change v0 ∈ _
+        rw [hv0_eq]
+        exact Submodule.add_mem _ hA_in hB_in
+      · change v1 ∈ _
+        have hq1_rec : maskTen v1 = pullQMaskFive mi bOne :=
+          (pullQMaskFive_inv hm (maskTen_lt v1)).symm
+        rcases hC_cases with h1 | h2 | h3 | h4
+        · have : v1 = uC := by
+            rw [← vecTen_maskTen v1, hq1_rec, h1]
+          rw [this]; exact hC_in
+        · have : v1 = uC + uA := by
+            rw [← vecTen_maskTen v1, hq1_rec, h2, pullQMaskFive_xor, vecTen_xor]
+          rw [this]; exact Submodule.add_mem _ hC_in hA_in
+        · have : v1 = uC + uB := by
+            rw [← vecTen_maskTen v1, hq1_rec, h3, pullQMaskFive_xor, vecTen_xor]
+          rw [this]; exact Submodule.add_mem _ hC_in hB_in
+        · have : v1 = uC + (uA + uB) := by
+            rw [← vecTen_maskTen v1, hq1_rec, h4, ← hAB,
+              pullQMaskFive_xor, pullQMaskFive_xor, vecTen_xor, vecTen_xor]
+          rw [this]
+          exact Submodule.add_mem _ hC_in (Submodule.add_mem _ hA_in hB_in)
+
+private theorem card_orth_fin_four (s : Fin 4 → F) (hs : s ≠ 0) :
+    ((Finset.univ : Finset (Fin 4 → F)).filter
+      (fun c : Fin 4 → F => (∑ t : Fin 4, c t * s t) = 0)).card = 8 := by
+  revert s hs; decide +kernel
+
+theorem not_wedge_free_dim_six (E : EchelonBasis 6)
+    (hwf : ∀ w ∈ Submodule.span F (Set.range E.b), w ≠ 0 → ¬ IsWedgeTen w) : False := by
+  classical
+  obtain ⟨α, hα_mem, hα_indep⟩ := exists_annihilators E
+  let w : Fin 155 → Fin 10 → F := fun j => vecTen (getWedgeFiveAt (j.val + 1))
+  let β : (Fin 4 → F) → Fin 10 → F := fun c => ∑ t : Fin 4, c t • α t
+  have hw_syn_ne : ∀ j : Fin 155, (fun t : Fin 4 => dotTen (α t) (w j)) ≠ 0 := by
+    intro j hzero
+    obtain ⟨hlt, hne0, _⟩ := getWedgeFiveAt_succ_spec j
+    have hw_ne : w j ≠ 0 := fun h0 =>
+      hne0 ((maskTen_vecTen ⟨_, hlt⟩).symm.trans ((maskTen_eq_zero_iff _).mpr h0))
+    have hmem : w j ∈ Submodule.span F (Set.range E.b) :=
+      (hα_mem (w j)).mpr fun t => congrFun hzero t
+    exact hwf (w j) hmem hw_ne (isWedgeTen_getWedgeFiveAt_succ j)
+  let P : (Fin 4 → F) → Fin 155 → Prop := fun c j => dotTen (β c) (w j) = 0
+  have hsum_col : (∑ j : Fin 155, ((Finset.univ : Finset (Fin 4 → F)).filter
+      (fun c => P c j)).card) = 1240 := by
+    have hcol : ∀ j : Fin 155, ((Finset.univ : Finset (Fin 4 → F)).filter
+        (fun c => P c j)).card = 8 := by
+      intro j
+      have hrew : ∀ c : Fin 4 → F, P c j ↔
+          (∑ t : Fin 4, c t * dotTen (α t) (w j)) = 0 := by
+        intro c
+        dsimp only [P, β]
+        rw [dotTen_sum_left]
+        simp only [dotTen_smul_left]
+      simp_rw [hrew]
+      exact card_orth_fin_four _ (hw_syn_ne j)
+    simp [hcol]
+  have hsum_row : 1280 ≤ ∑ c : Fin 4 → F,
+      ((Finset.univ : Finset (Fin 155)).filter (fun j => P c j)).card := by
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (0 : Fin 4 → F))]
+    have hrow0 : ((Finset.univ : Finset (Fin 155)).filter (fun j => P 0 j)).card = 155 := by
+      have : ∀ j : Fin 155, P 0 j := fun j => by
+        dsimp only [P, β]
+        simp [dotTen_zero_left]
+      simp [this]
+    have hrow_nz : ∀ c ∈ (Finset.univ : Finset (Fin 4 → F)).erase 0,
+        75 ≤ ((Finset.univ : Finset (Fin 155)).filter (fun j => P c j)).card := by
+      intro c hc
+      have hc_ne : c ≠ 0 := (Finset.mem_erase.mp hc).1
+      have hβ_ne : β c ≠ 0 := hα_indep c hc_ne
+      have hm_pos : 1 ≤ maskTen (β c) := by
+        have hne0 : maskTen (β c) ≠ 0 := fun h0 => hβ_ne ((maskTen_eq_zero_iff _).mp h0)
+        omega
+      have hbound := hyperplane_orth_wedges_ge_seventyFive hm_pos (maskTen_lt (β c))
+      convert hbound using 2
+      ext j
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, P]
+      exact dotTen_eq_zero_iff_maskDotTenStrict (β c) (getWedgeFiveAt_succ_spec j).1
+    have herase_card : ((Finset.univ : Finset (Fin 4 → F)).erase 0).card = 15 := by decide
+    have hle_sum := Finset.sum_le_sum hrow_nz
+    simp only [Finset.sum_const, herase_card, smul_eq_mul] at hle_sum
+    omega
+  have heq_double : (∑ c : Fin 4 → F,
+      ((Finset.univ : Finset (Fin 155)).filter (fun j => P c j)).card) =
+      ∑ j : Fin 155, ((Finset.univ : Finset (Fin 4 → F)).filter (fun c => P c j)).card := by
+    simp only [Finset.card_filter]
+    exact Finset.sum_comm
+  omega
+
+theorem hasTenWedgeCover_wedge_free_dim_five (E : EchelonBasis 5)
+    (hwf : ∀ w ∈ Submodule.span F (Set.range E.b), w ≠ 0 → ¬ IsWedgeTen w) :
+    HasTenWedgeCover (Submodule.span F (Set.range E.b)) 7 := by
+  classical
+  obtain ⟨α, hα_mem, _⟩ := exists_annihilators E
+  let w : Fin 155 → Fin 10 → F := fun j => vecTen (getWedgeFiveAt (j.val + 1))
+  have hw_inj : Function.Injective w := by
+    intro jA jB hEq
+    have hA := (getWedgeFiveAt_succ_spec jA).1
+    have hB := (getWedgeFiveAt_succ_spec jB).1
+    have hmEq : getWedgeFiveAt (jA.val + 1) = getWedgeFiveAt (jB.val + 1) := by
+      have hEqM : maskTen (w jA) = maskTen (w jB) := congrArg maskTen hEq
+      dsimp only [w] at hEqM
+      rwa [maskTen_vecTen_of_lt hA, maskTen_vecTen_of_lt hB] at hEqM
+    have hidx := getWedgeFiveAt_inj (by omega) (by omega) hmEq
+    exact Fin.ext (by omega)
+  let syn : Fin 155 → Fin 5 → F := fun j t => dotTen (α t) (w j)
+  let T : Finset (Fin 5 → F) := Finset.univ.erase 0
+  have hsyn_T : ∀ j : Fin 155, syn j ∈ T := by
+    intro j
+    refine Finset.mem_erase.mpr ⟨?_, Finset.mem_univ _⟩
+    intro hzero
+    obtain ⟨hlt, hne0, _⟩ := getWedgeFiveAt_succ_spec j
+    have hw_ne : w j ≠ 0 := fun h0 =>
+      hne0 ((maskTen_vecTen ⟨_, hlt⟩).symm.trans ((maskTen_eq_zero_iff _).mpr h0))
+    have hmem : w j ∈ Submodule.span F (Set.range E.b) :=
+      (hα_mem (w j)).mpr fun t => congrFun hzero t
+    exact hwf (w j) hmem hw_ne (isWedgeTen_getWedgeFiveAt_succ j)
+  have hex_fiber : ∃ y ∈ T,
+      5 ≤ ((Finset.univ : Finset (Fin 155)).filter (fun j => syn j = y)).card := by
+    by_contra hall
+    push Not at hall
+    have hle : ∀ y ∈ T,
+        ((Finset.univ : Finset (Fin 155)).filter (fun j => syn j = y)).card ≤ 4 :=
+      fun y hy => Nat.le_of_lt_succ (hall y hy)
+    have htot : (∑ y ∈ T,
+        ((Finset.univ : Finset (Fin 155)).filter (fun j => syn j = y)).card) = 155 := by
+      simp only [Finset.card_filter]
+      rw [Finset.sum_comm]
+      have hone : ∀ j : Fin 155, (∑ y ∈ T, if syn j = y then 1 else 0) = 1 := by
+        intro j
+        rw [Finset.sum_eq_single (syn j)]
+        · simp
+        · intro y _ hy; simp [hy.symm]
+        · intro hnot; exact absurd (hsyn_T j) hnot
+      simp [hone]
+    have hT_card : T.card = 31 := by decide
+    have hsum_le := Finset.sum_le_sum hle
+    simp only [Finset.sum_const, hT_card, smul_eq_mul] at hsum_le
+    omega
+  obtain ⟨y, _, hfib_card⟩ := hex_fiber
+  let Fib := (Finset.univ : Finset (Fin 155)).filter (fun j => syn j = y)
+  obtain ⟨fEnum, hf_inj, hf_mem⟩ := exists_fin_enum Fib
+  let idxFiveFib : Fin 5 → Fin 155 := fun r => fEnum ⟨r.val, lt_of_lt_of_le r.isLt hfib_card⟩
+  let u : Fin 5 → Fin 10 → F := fun r => w (idxFiveFib r)
+  have hu_wedge : ∀ r : Fin 5, IsWedgeTen (u r) :=
+    fun r => isWedgeTen_getWedgeFiveAt_succ (idxFiveFib r)
+  have hu_inj : Function.Injective u := by
+    intro rA rB hEq
+    have h1 := hf_inj (hw_inj hEq)
+    exact Fin.ext (by simpa [Fin.ext_iff] using h1)
+  have hu_syn : ∀ r : Fin 5, syn (idxFiveFib r) = y := by
+    intro r
+    have hmem : idxFiveFib r ∈ Fib := (hf_mem _).mpr ⟨_, rfl⟩
+    exact (Finset.mem_filter.mp hmem).2
+  let d : Fin 5 → Fin 10 → F := fun r => u r + u 0
+  have hd_mem : ∀ r : Fin 5, d r ∈ Submodule.span F (Set.range E.b) := by
+    intro r
+    rw [hα_mem]
+    intro t
+    dsimp only [d]
+    rw [dotTen_add_right]
+    have hr := congrFun (hu_syn r) t
+    have h0 := congrFun (hu_syn 0) t
+    dsimp only [syn] at hr h0
+    rw [hr, h0]
+    exact f_add_self _
+  have hd_inj : Function.Injective d := by
+    intro rA rB hEq
+    apply hu_inj
+    funext p
+    have hp := congrFun hEq p
+    dsimp only [d, Pi.add_apply] at hp
+    linear_combination hp + f_add_self (u 0 p) - f_add_self (u 0 p)
+  have hd0 : d 0 = 0 := by
+    funext p; dsimp only [d, Pi.add_apply]; exact f_add_self _
+  let rStar : Fin 5 := if d 3 = d 1 + d 2 then 4 else 3
+  have hrStar_ne0 : rStar ≠ 0 := by dsimp only [rStar]; split_ifs <;> decide
+  have hrStar_ne1 : rStar ≠ 1 := by dsimp only [rStar]; split_ifs <;> decide
+  have hrStar_ne2 : rStar ≠ 2 := by dsimp only [rStar]; split_ifs <;> decide
+  have hrStar_not_sum : d rStar ≠ d 1 + d 2 := by
+    dsimp only [rStar]
+    split_ifs with h3
+    · intro h4
+      have : (4 : Fin 5) = 3 := hd_inj (h4.trans h3.symm)
+      exact absurd this (by decide)
+    · exact h3
+  have hd1_not_bot : d 1 ∉ Submodule.span F (Set.range echelonBasisEmpty.b) := by
+    rw [span_echelonBasisEmpty, Submodule.mem_bot, ← hd0]
+    exact fun h => absurd (hd_inj h) (by decide)
+  obtain ⟨EOne, hEOne⟩ := echelonBasis_adjoin_one echelonBasisEmpty hd1_not_bot
+  rw [span_echelonBasisEmpty, sup_bot_eq] at hEOne
+  have hd2_not_one : d 2 ∉ Submodule.span F (Set.range EOne.b) := by
+    rw [hEOne]
+    intro hmem
+    have hrng1 : ({d 1} : Set (Fin 10 → F)) = Set.range (fun _ : Fin 1 => d 1) := by
+      ext x; simp
+    rw [hrng1] at hmem
+    obtain ⟨c, hc⟩ := mem_span_range_exists_sum_ten _ hmem
+    rw [Fin.sum_univ_one] at hc
+    rcases f_zero_or_one (c 0) with h0 | h1
+    · rw [h0, zero_smul, ← hd0] at hc
+      exact absurd (hd_inj hc) (by decide)
+    · rw [h1, one_smul] at hc
+      exact absurd (hd_inj hc) (by decide)
+  obtain ⟨ETwo, hETwo⟩ := echelonBasis_adjoin_one EOne hd2_not_one
+  rw [hEOne] at hETwo
+  have hdStar_not_two : d rStar ∉ Submodule.span F (Set.range ETwo.b) := by
+    rw [hETwo, ← Submodule.span_union]
+    intro hmem
+    have hrng2 : ({d 2} ∪ {d 1} : Set (Fin 10 → F)) = Set.range ![d 1, d 2] := by
+      ext x
+      simp only [Set.mem_union, Set.mem_singleton_iff, Set.mem_range]
+      constructor
+      · rintro (rfl | rfl)
+        · exact ⟨1, rfl⟩
+        · exact ⟨0, rfl⟩
+      · rintro ⟨i, rfl⟩
+        fin_cases i
+        · exact Or.inr rfl
+        · exact Or.inl rfl
+    rw [hrng2] at hmem
+    obtain ⟨c, hc⟩ := mem_span_range_exists_sum_ten _ hmem
+    rw [Fin.sum_univ_two] at hc
+    dsimp only [Matrix.cons_val_zero, Matrix.cons_val_one] at hc
+    rcases f_zero_or_one (c 0) with hc0 | hc0 <;>
+      rcases f_zero_or_one (c 1) with hc1 | hc1
+    · rw [hc0, hc1, zero_smul, zero_smul, add_zero, ← hd0] at hc
+      exact hrStar_ne0 (hd_inj hc)
+    · rw [hc0, hc1, zero_smul, one_smul, zero_add] at hc
+      exact hrStar_ne2 (hd_inj hc)
+    · rw [hc0, hc1, one_smul, zero_smul, add_zero] at hc
+      exact hrStar_ne1 (hd_inj hc)
+    · rw [hc0, hc1, one_smul, one_smul] at hc
+      exact hrStar_not_sum hc
+  obtain ⟨EThree, hEThree⟩ := echelonBasis_adjoin_one ETwo hdStar_not_two
+  have hEThree_le : Submodule.span F (Set.range EThree.b) ≤
+      Submodule.span F (Set.range E.b) := by
+    rw [hEThree, hETwo]
+    refine sup_le (by rw [Submodule.span_singleton_le_iff_mem]; exact hd_mem rStar)
+      (sup_le (by rw [Submodule.span_singleton_le_iff_mem]; exact hd_mem 2)
+        (by rw [Submodule.span_singleton_le_iff_mem]; exact hd_mem 1))
+  have hEThree_cover : HasTenWedgeCover (Submodule.span F (Set.range EThree.b)) 4 := by
+    refine ⟨![u 0, u 1, u 2, u rStar], ?_, ?_⟩
+    · intro j
+      fin_cases j <;> exact hu_wedge _
+    · rw [hEThree, hETwo]
+      have h0_in : u 0 ∈ Submodule.span F (Set.range ![u 0, u 1, u 2, u rStar]) :=
+        Submodule.subset_span ⟨0, rfl⟩
+      have h1_in : u 1 ∈ Submodule.span F (Set.range ![u 0, u 1, u 2, u rStar]) :=
+        Submodule.subset_span ⟨1, rfl⟩
+      have h2_in : u 2 ∈ Submodule.span F (Set.range ![u 0, u 1, u 2, u rStar]) :=
+        Submodule.subset_span ⟨2, rfl⟩
+      have hS_in : u rStar ∈ Submodule.span F (Set.range ![u 0, u 1, u 2, u rStar]) :=
+        Submodule.subset_span ⟨3, rfl⟩
+      refine sup_le
+        (by rw [Submodule.span_singleton_le_iff_mem]; exact Submodule.add_mem _ hS_in h0_in)
+        (sup_le
+          (by rw [Submodule.span_singleton_le_iff_mem]; exact Submodule.add_mem _ h2_in h0_in)
+          (by rw [Submodule.span_singleton_le_iff_mem]; exact Submodule.add_mem _ h1_in h0_in))
+  obtain ⟨m', hm'_eq, EW, hEW_sup⟩ := echelon_complement EThree E hEThree_le
+  have hm'2 : m' = 2 := by omega
+  subst hm'2
+  rw [hEW_sup]
+  exact hasTenWedgeCover_sup hEThree_cover (hasTenWedgeCover_dim_two EW)
+
+theorem echelonBasis_take {m k : ℕ} (E : EchelonBasis k) (hle : m ≤ k) :
+    ∃ Em : EchelonBasis m,
+      Submodule.span F (Set.range Em.b) ≤ Submodule.span F (Set.range E.b) := by
+  let Em : EchelonBasis m :=
+    { b := fun i => E.b (Fin.castLE hle i)
+      piv := fun i => E.piv (Fin.castLE hle i)
+      kronecker := fun i j => by
+        rw [E.kronecker]
+        simp [Fin.ext_iff] }
+  refine ⟨Em, Submodule.span_mono ?_⟩
+  rintro x ⟨i, rfl⟩
+  exact ⟨Fin.castLE hle i, rfl⟩
+
+theorem hasTenWedgeCover_echelon :
+    ∀ (k : ℕ) (E : EchelonBasis k),
+      HasTenWedgeCover (Submodule.span F (Set.range E.b)) (k + 2)
+  | 0, E => by
+      have hempty : Set.range E.b = ∅ := by ext x; simp
+      have hbot : Submodule.span F (Set.range E.b) = ⊥ := by
+        rw [hempty, Submodule.span_empty]
+      rw [hbot]
+      exact hasTenWedgeCover_mono hasTenWedgeCover_bot le_rfl (by omega)
+  | 1, E =>
+      hasTenWedgeCover_mono (hasTenWedgeCover_dim_one E) le_rfl (by omega)
+  | 2, E =>
+      hasTenWedgeCover_mono (hasTenWedgeCover_dim_two E) le_rfl (by omega)
+  | 3, E => by
+      obtain ⟨ETwo, hle⟩ := echelonBasis_take E (by omega : 2 ≤ 3)
+      obtain ⟨m', hm'_eq, EW, hsup⟩ := echelon_complement ETwo E hle
+      have hm'1 : m' = 1 := by omega
+      subst hm'1
+      rw [hsup]
+      exact hasTenWedgeCover_mono
+        (hasTenWedgeCover_sup (hasTenWedgeCover_dim_two ETwo) (hasTenWedgeCover_dim_one EW))
+        le_rfl (by omega)
+  | 4, E => by
+      obtain ⟨ETwo, hle⟩ := echelonBasis_take E (by omega : 2 ≤ 4)
+      obtain ⟨m', hm'_eq, EW, hsup⟩ := echelon_complement ETwo E hle
+      have hm'2 : m' = 2 := by omega
+      subst hm'2
+      rw [hsup]
+      exact hasTenWedgeCover_mono
+        (hasTenWedgeCover_sup (hasTenWedgeCover_dim_two ETwo) (hasTenWedgeCover_dim_two EW))
+        le_rfl (by omega)
+  | 5, E => by
+      classical
+      by_cases hex : ∃ w ∈ Submodule.span F (Set.range E.b), w ≠ 0 ∧ IsWedgeTen w
+      · obtain ⟨w, hw_mem, hw_ne, hw_wedge⟩ := hex
+        have hw_not_bot : w ∉ Submodule.span F (Set.range echelonBasisEmpty.b) := by
+          rw [span_echelonBasisEmpty, Submodule.mem_bot]; exact hw_ne
+        obtain ⟨EU, hEU⟩ := echelonBasis_adjoin_one echelonBasisEmpty hw_not_bot
+        rw [span_echelonBasisEmpty, sup_bot_eq] at hEU
+        have hle : Submodule.span F (Set.range EU.b) ≤ Submodule.span F (Set.range E.b) := by
+          rw [hEU, Submodule.span_singleton_le_iff_mem]; exact hw_mem
+        obtain ⟨m', hm'_eq, EW, hsup⟩ := echelon_complement EU E hle
+        have hm'4 : m' = 4 := by omega
+        subst hm'4
+        rw [hsup, hEU]
+        exact hasTenWedgeCover_mono
+          (hasTenWedgeCover_sup (hasTenWedgeCover_singleton hw_wedge)
+            (hasTenWedgeCover_echelon 4 EW))
+          le_rfl (by omega)
+      · push Not at hex
+        exact hasTenWedgeCover_wedge_free_dim_five E hex
+  | k + 6, E => by
+      classical
+      by_cases hex : ∃ w ∈ Submodule.span F (Set.range E.b), w ≠ 0 ∧ IsWedgeTen w
+      · obtain ⟨w, hw_mem, hw_ne, hw_wedge⟩ := hex
+        have hw_not_bot : w ∉ Submodule.span F (Set.range echelonBasisEmpty.b) := by
+          rw [span_echelonBasisEmpty, Submodule.mem_bot]; exact hw_ne
+        obtain ⟨EU, hEU⟩ := echelonBasis_adjoin_one echelonBasisEmpty hw_not_bot
+        rw [span_echelonBasisEmpty, sup_bot_eq] at hEU
+        have hle : Submodule.span F (Set.range EU.b) ≤ Submodule.span F (Set.range E.b) := by
+          rw [hEU, Submodule.span_singleton_le_iff_mem]; exact hw_mem
+        obtain ⟨m', hm'_eq, EW, hsup⟩ := echelon_complement EU E hle
+        have hm'_val : m' = k + 5 := by omega
+        subst hm'_val
+        rw [hsup, hEU]
+        have hcov := hasTenWedgeCover_sup (hasTenWedgeCover_singleton hw_wedge)
+          (hasTenWedgeCover_echelon (k + 5) EW)
+        exact hasTenWedgeCover_mono hcov le_rfl (by omega)
+      · push Not at hex
+        obtain ⟨ESix, hle⟩ := echelonBasis_take E (by omega : 6 ≤ k + 6)
+        exact False.elim (not_wedge_free_dim_six ESix fun w hw hne => hex w (hle hw) hne)
+
+private theorem vecTen_tableToQ_zero :
+    vecTen (tableToQ (tableOfFn (0 : Bfn 5))) = 0 := by
+  have hz : (0 : Bfn 5) = fnFromTable 0 := funext fun x => (fnFromTable_zero x).symm
+  rw [hz, (tableToQLC_eq_of_fnFromTable_eq (fnFromTable_tableOfFn _)).1,
+    tableToQ_zero, vecTen_zero]
+
+private theorem vecTen_tableToQ_add (f g : Bfn 5) :
+    vecTen (tableToQ (tableOfFn (f + g))) =
+      vecTen (tableToQ (tableOfFn f)) + vecTen (tableToQ (tableOfFn g)) := by
+  change vecTen (tableToQ (tableOfFn (fun x => f x + g x))) = _
+  rw [tableToQ_add_fn, vecTen_xor]
+
+private theorem vecTen_tableToQ_smul (c : F) (f : Bfn 5) :
+    vecTen (tableToQ (tableOfFn (c • f))) = c • vecTen (tableToQ (tableOfFn f)) := by
+  rcases f_zero_or_one c with rfl | rfl
+  · simp [vecTen_tableToQ_zero]
+  · simp
+
+private theorem vecTen_tableToQ_sum {m : ℕ} (g : Fin m → Bfn 5) :
+    vecTen (tableToQ (tableOfFn (∑ j : Fin m, g j))) =
+      ∑ j : Fin m, vecTen (tableToQ (tableOfFn (g j))) := by
+  induction m with
+  | zero => simp [vecTen_tableToQ_zero]
+  | succ m ih =>
+    rw [Fin.sum_univ_castSucc, vecTen_tableToQ_add, ih, Fin.sum_univ_castSucc]
+
+/-- **Theorem 2**: Any `d`-element family of five-input quadratic Boolean functions lies in a
+quadratic submodule of `Bfn 5` with wedge budget `d + 2`. -/
+theorem quad_family_wedge_cover_five {d : ℕ} (qFn : Fin d → Bfn 5)
+    (hq : ∀ i : Fin d, IsQuadFn (qFn i)) :
+    ∃ B : Submodule F (Bfn 5),
+      HasWedgeBudget B (d + 2) ∧ ∀ i : Fin d, qFn i ∈ B := by
+  classical
+  let v : Fin d → Fin 10 → F := fun i => vecTen (tableToQ (tableOfFn (qFn i)))
+  obtain ⟨k, hk_le, E, hE_span⟩ := exists_echelonBasis d v
+  have hcov_k : HasTenWedgeCover (Submodule.span F (Set.range v)) (k + 2) := by
+    rw [← hE_span]
+    exact hasTenWedgeCover_echelon k E
+  obtain ⟨w, hw_wedge, hw_span⟩ :=
+    hasTenWedgeCover_mono hcov_k le_rfl (by omega : k + 2 ≤ d + 2)
+  have hex_uv : ∀ j : Fin (d + 2),
+      ∃ p : (Fin 5 → F) × (Fin 5 → F),
+        maskTen (w j) = tableToQ (tableOfFn (wedgeFn p.1 p.2)) := by
+    intro j
+    obtain ⟨u0, v0, hm⟩ := (isWedgeTen_iff_exists_wedgeFn (w j)).mp (hw_wedge j)
+    exact ⟨(u0, v0), hm⟩
+  let uW : Fin (d + 2) → Fin 5 → F := fun j => (Classical.choose (hex_uv j)).1
+  let vW : Fin (d + 2) → Fin 5 → F := fun j => (Classical.choose (hex_uv j)).2
+  have hw_eq_uv : ∀ j : Fin (d + 2),
+      vecTen (tableToQ (tableOfFn (wedgeFn (uW j) (vW j)))) = w j := by
+    intro j
+    have hm : maskTen (w j) = tableToQ (tableOfFn (wedgeFn (uW j) (vW j))) :=
+      Classical.choose_spec (hex_uv j)
+    rw [← hm, vecTen_maskTen]
+  let B : Submodule F (Bfn 5) :=
+    affSub 5 ⊔ Submodule.span F (Set.range (fun j : Fin (d + 2) => wedgeFn (uW j) (vW j)))
+  have hB : HasWedgeBudget B (d + 2) := by
+    simpa [B] using hasWedgeBudget_adjoin_many (hasWedgeBudget_affSub 5) (d + 2) uW vW
+  refine ⟨B, hB, fun i => ?_⟩
+  have hvi : v i ∈ Submodule.span F (Set.range w) := hw_span (Submodule.subset_span ⟨i, rfl⟩)
+  obtain ⟨c, hc⟩ := mem_span_range_exists_sum_ten w hvi
+  let wSum : Bfn 5 := ∑ j : Fin (d + 2), c j • wedgeFn (uW j) (vW j)
+  have hwSum_quad : IsQuadFn wSum :=
+    Submodule.sum_mem (quadSub 5) fun j _ =>
+      Submodule.smul_mem (quadSub 5) _ (wedgeFn_isQuadFn (uW j) (vW j))
+  have hwSum_B : wSum ∈ B :=
+    Submodule.mem_sup_right (Submodule.sum_mem _ fun j _ =>
+      Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩))
+  let rem : Bfn 5 := qFn i + wSum
+  have hrem_quad : IsQuadFn rem := isQuadFn_add (hq i) hwSum_quad
+  have hrem_vec0 : vecTen (tableToQ (tableOfFn rem)) = 0 := by
+    dsimp only [rem, wSum]
+    rw [vecTen_tableToQ_add, vecTen_tableToQ_sum]
+    have hsum_eq : (∑ j : Fin (d + 2), vecTen (tableToQ (tableOfFn (c j • wedgeFn (uW j) (vW j))))) =
+        v i := by
+      rw [hc]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [vecTen_tableToQ_smul, hw_eq_uv]
+    rw [hsum_eq]
+    funext p
+    exact f_add_self _
+  have hrem_q0 : tableToQ (tableOfFn rem) = 0 := by
+    have hlt := (tableToQLC_bounds (tableOfFn rem)).1
+    rw [← maskTen_vecTen_of_lt hlt, hrem_vec0, maskTen_zero]
+  have hrem_aff : rem ∈ affSub 5 :=
+    (eq_quadTable_of_isQuadFn hrem_quad).2.2.2.2.mp hrem_q0
+  have hqFn_eq : qFn i = rem + wSum := by
+    funext x
+    exact (f_add_cancel_right (qFn i x) (wSum x)).symm
+  rw [hqFn_eq]
+  exact Submodule.add_mem B (Submodule.mem_sup_left hrem_aff) hwSum_B
+
+/-! ### Section 5: Prefix gate-tower budget on five inputs and `¬ SeparationOnFiveInputs` -/
+
+/-- For any `s`-gate multiplication tower on five inputs, the quadratic slice
+`prefSub G s ⊓ quadSub 5` lies in a quadratic submodule of wedge budget `s`. -/
+theorem prefSub_five_input_budget {s : ℕ} {G L R : Fin s → Bfn 5}
+    (hG : ∀ r : Fin s, G r = fun x => L r x * R r x)
+    (hLR : ∀ r : Fin s, L r ∈ prefSub G r.val ∧ R r ∈ prefSub G r.val) :
+    ∃ B : Submodule F (Bfn 5),
+      HasWedgeBudget B s ∧ prefSub G s ⊓ quadSub 5 ≤ B := by
+  classical
+  let SQuad : Finset (Fin s) := Finset.univ.filter (fun k : Fin s => HasQuadCancel G k)
+  let SBad : Finset (Fin s) := Finset.univ.filter (fun k : Fin s => ¬ HasQuadCancel G k)
+  let d := SQuad.card
+  have hpart : d + SBad.card = s := by
+    dsimp only [d, SQuad, SBad]
+    rw [Finset.card_filter, Finset.card_filter, ← Finset.sum_add_distrib]
+    have hsum_eq : (∑ k : Fin s, ((if HasQuadCancel G k then 1 else 0) +
+        (if ¬ HasQuadCancel G k then 1 else 0))) = ∑ _k : Fin s, 1 := by
+      refine Finset.sum_congr rfl fun k _ => ?_
+      by_cases hk : HasQuadCancel G k <;> simp [hk]
+    rw [hsum_eq]
+    simp
+  rcases (by omega : SBad.card = 0 ∨ SBad.card = 1 ∨ 2 ≤ SBad.card) with h0 | h1 | hge2
+  · have hall : ∀ k : Fin s, k.val < s → HasQuadCancel G k := by
+      intro k _
+      by_contra hnot
+      have hmem : k ∈ SBad := Finset.mem_filter.mpr ⟨Finset.mem_univ k, hnot⟩
+      have hempty : SBad = ∅ := Finset.card_eq_zero.mp h0
+      rw [hempty] at hmem
+      exact Finset.notMem_empty k hmem
+    obtain ⟨B, hB, hle⟩ := prefSub_all_quad_budget hG hLR s le_rfl hall
+    exact ⟨B, hB, le_trans inf_le_left hle⟩
+  · obtain ⟨kZ, hkZ_set⟩ := Finset.card_eq_one.mp h1
+    have hkZ_bad : ¬ HasQuadCancel G kZ := by
+      have hmem : kZ ∈ SBad := by rw [hkZ_set]; exact Finset.mem_singleton_self kZ
+      exact (Finset.mem_filter.mp hmem).2
+    have hother_good : ∀ k : Fin s, k ≠ kZ → HasQuadCancel G k := by
+      intro k hne
+      by_contra hnot
+      have hmem : k ∈ SBad := Finset.mem_filter.mpr ⟨Finset.mem_univ k, hnot⟩
+      rw [hkZ_set, Finset.mem_singleton] at hmem
+      exact hne hmem
+    obtain ⟨BZ, hBZ, hPrefZ⟩ := prefSub_all_quad_budget hG hLR kZ.val (le_of_lt kZ.isLt)
+      (fun k hk => hother_good k fun hEq => by subst hEq; omega)
+    let U : Bfn 5 := L kZ
+    let V : Bfn 5 := R kZ
+    have hU_BZ : U ∈ BZ := hPrefZ (hLR kZ).1
+    have hV_BZ : V ∈ BZ := hPrefZ (hLR kZ).2
+    have hU_quad : IsQuadFn U := hBZ.2.1 hU_BZ
+    have hV_quad : IsQuadFn V := hBZ.2.1 hV_BZ
+    have hnot_quad : ¬ IsQuadFn (fun x => U x * V x) := by
+      intro hq
+      apply hkZ_bad
+      refine ⟨0, (prefSub G kZ.val).zero_mem, ?_⟩
+      have heq : (fun x => G kZ x + (0 : Bfn 5) x) = fun x => U x * V x := by
+        funext x
+        rw [hG kZ]
+        simp [U, V]
+      rwa [heq]
+    obtain ⟨hA, a, cU, cV, u, v, ha_aff, hhA_wt, hanc⟩ :=
+      quad_mul_light_anchor_five hU_quad hV_quad hnot_quad
+    let BOne : Submodule F (Bfn 5) :=
+      BZ ⊔ Submodule.span F ({wedgeFn u v} : Set (Bfn 5))
+    have hBOne : HasWedgeBudget BOne (kZ.val + 1) :=
+      hasWedgeBudget_adjoin_one hBZ u v
+    have hGkZ_mem : G kZ ∈ BOne ⊔ Submodule.span F ({hA} : Set (Bfn 5)) := by
+      let bPart : Bfn 5 := cU • U + cV • V + a + wedgeFn u v
+      have hbPart_BOne : bPart ∈ BOne := by
+        dsimp only [bPart]
+        refine Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_) ?_
+        · exact Submodule.mem_sup_left (Submodule.smul_mem _ _ hU_BZ)
+        · exact Submodule.mem_sup_left (Submodule.smul_mem _ _ hV_BZ)
+        · exact Submodule.mem_sup_left (hBZ.1 ha_aff)
+        · exact Submodule.mem_sup_right (Submodule.subset_span (Set.mem_singleton _))
+      have hEq : G kZ = bPart + hA := by
+        funext x
+        rw [hG kZ]
+        dsimp only [U, V, bPart, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+        rw [hanc x]
+        ring
+      rw [hEq]
+      exact Submodule.add_mem _
+        (Submodule.mem_sup_left hbPart_BOne)
+        (Submodule.mem_sup_right (Submodule.subset_span (Set.mem_singleton _)))
+    have hPrefOne : prefSub G (kZ.val + 1) ≤
+        BOne ⊔ Submodule.span F ({hA} : Set (Bfn 5)) := by
+      rw [prefSub_succ G kZ]
+      refine sup_le ?_ ?_
+      · exact le_trans hPrefZ (le_trans le_sup_left le_sup_left)
+      · rw [Submodule.span_singleton_le_iff_mem]
+        exact hGkZ_mem
+    have hprop : ∀ t : ℕ, kZ.val + 1 + t ≤ s →
+        ∃ Bt : Submodule F (Bfn 5),
+          BOne ≤ Bt ∧
+          HasWedgeBudget Bt (kZ.val + 1 + t) ∧
+          (∀ (k : Fin s) (hk : HasQuadCancel G k),
+            kZ.val < k.val → k.val < kZ.val + 1 + t → quadWitness hk ∈ Bt) ∧
+          prefSub G (kZ.val + 1 + t) ≤ Bt ⊔ Submodule.span F ({hA} : Set (Bfn 5)) := by
+      intro t
+      induction t with
+      | zero =>
+        intro _
+        refine ⟨BOne, le_rfl, hBOne, fun k _ hgt hlt => by omega, hPrefOne⟩
+      | succ t ih =>
+        intro hle_succ
+        obtain ⟨Bt, hBOne_le, hBt, hwit_t, hPref_t⟩ := ih (by omega)
+        let kCur : Fin s := ⟨kZ.val + 1 + t, by omega⟩
+        have hkCur_ne : kCur ≠ kZ := fun hEq => by
+          have : kCur.val = kZ.val := congrArg Fin.val hEq
+          dsimp only [kCur] at this
+          omega
+        have hkCur_good : HasQuadCancel G kCur := hother_good kCur hkCur_ne
+        obtain ⟨BNext, hBt_le, hBNext, hwit_cur, hPref_next⟩ :=
+          extend_budget_one_high hG hLR hBt hhA_wt kCur hkCur_good hPref_t
+        refine ⟨BNext, le_trans hBOne_le hBt_le, hBNext, ?_, hPref_next⟩
+        intro k hk hgt hlt
+        by_cases hlt_prev : k.val < kZ.val + 1 + t
+        · exact hBt_le (hwit_t k hk hgt hlt_prev)
+        · have hk_eq : k = kCur := Fin.ext (by dsimp only [kCur]; omega)
+          subst hk_eq
+          have hproof_eq : hk = hkCur_good := Subsingleton.elim _ _
+          rwa [hproof_eq]
+    have hrem : kZ.val + 1 + (s - (kZ.val + 1)) = s := by omega
+    obtain ⟨BFinal, hBOne_le, hBFinal, hwit_after, _⟩ :=
+      hprop (s - (kZ.val + 1)) (by omega)
+    rw [hrem] at hBFinal hwit_after
+    refine ⟨BFinal, hBFinal, prefSub_inter_quadSub_le G BFinal hBFinal.1 ?_⟩
+    intro k hk
+    rcases lt_trichotomy k.val kZ.val with hlt | heq | hgt
+    · have hmem_pref : quadWitness hk ∈ prefSub G kZ.val :=
+        prefSub_mono G (by omega : k.val + 1 ≤ kZ.val) (quadWitness_mem_prefSub hk)
+      exact hBOne_le (Submodule.mem_sup_left (hPrefZ hmem_pref))
+    · exact absurd hk (by rw [Fin.ext heq]; exact hkZ_bad)
+    · exact hwit_after k hk hgt k.isLt
+  · obtain ⟨fEnum, _, hf_mem⟩ := exists_fin_enum SQuad
+    let qFn : Fin d → Bfn 5 := fun i =>
+      quadWitness (Finset.mem_filter.mp ((hf_mem (fEnum i)).mpr ⟨i, rfl⟩)).2
+    have hqFn : ∀ i : Fin d, IsQuadFn (qFn i) :=
+      fun i => quadWitness_isQuadFn _
+    obtain ⟨B, hB_d, hqFn_mem⟩ := quad_family_wedge_cover_five qFn hqFn
+    have hB_s : HasWedgeBudget B s := hasWedgeBudget_mono hB_d (by omega : d + 2 ≤ s)
+    refine ⟨B, hB_s, prefSub_inter_quadSub_le G B hB_s.1 ?_⟩
+    intro k hk
+    have hk_in : k ∈ SQuad := Finset.mem_filter.mpr ⟨Finset.mem_univ k, hk⟩
+    obtain ⟨i, hi⟩ := (hf_mem k).mp hk_in
+    have hmem_i := hqFn_mem i
+    dsimp only [qFn] at hmem_i
+    subst hi
+    exact hmem_i
+
+/-- **Headline Theorem**: Every Boolean map on five inputs that has a quadratic circuit and an
+XOR–AND circuit of size at most `t` also has a quadratic circuit of size at most `t`. -/
+theorem qmcLe_of_mcLe_five_inputs {O : Type} {f : (Fin 5 → F) → O → F}
+    (hq : ∃ t, QMCLe f t) {t : ℕ} (hmc : MCLe f t) : QMCLe f t := by
+  obtain ⟨tQ, htQ⟩ := hq
+  obtain ⟨C, hsize, hcomp⟩ := hmc
+  obtain ⟨B, hB, hle⟩ := prefSub_five_input_budget (circuitGates_eq_mul C)
+    (circuitLeftRight_mem_prefSub C)
+  refine qmcLe_of_hasWedgeBudget (hasWedgeBudget_mono hB hsize) fun o => hle ⟨?_, ?_⟩
+  · have hout := circuitOut_mem_prefSub C o
+    have heq : (fun x => C.outVal x o) = fun x => f x o := funext fun x => hcomp x o
+    rwa [heq] at hout
+  · exact isQuadFn_of_qmcLe htQ o
+
+/-- No map on five inputs separates multiplicative complexity from quadratic multiplicative
+complexity. This settles `@[open_question] SeparationOnFiveInputs` negatively. -/
+theorem not_separationOnFiveInputs : ¬ SeparationOnFiveInputs := by
+  rintro ⟨k, f, hq, t, hmc, hnot⟩
+  exact hnot (qmcLe_of_mcLe_five_inputs hq hmc)
+
+
 end TruthMines.MultiplicativeComplexity
