@@ -77,7 +77,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [OddNearMdsPglCodes](OddNearMdsPglCodes/README.md) | Odd-characteristic $\mathrm{PGL}(2, q)$-invariant near-MDS codes | |
 | [OnlineListEdgeColouring](OnlineListEdgeColouring/Main.lean) | Disproof of Schauz's online list edge colouring conjecture via $G_8$ separation | |
 | [OpaqueSets](OpaqueSets/README.md) | Planar opaque set lower bounds for the square, disk, and equilateral triangle | [`PALOMAR-2026-12-05-000065`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000065&version=1) |
-| [OpenlyDisjointCycles](OpenlyDisjointCycles/Main.lean) | Openly disjoint cycles in regular digraphs | |
+| [OpenlyDisjointCycles](OpenlyDisjointCycles/README.md) | Openly disjoint cycles in regular digraphs: uncapped transitive-chain family $D^*(b, l)$ and sub-$(3 - \sqrt{5})$ quartic asymptotic bound $C^* \approx 0.761819594$ | |
 | [ParitySeparatedPartitions](ParitySeparatedPartitions/README.md) | Parity-separated integer partitions | |
 | [PartialPetrial](PartialPetrial/PathExtension.lean) | Partial Petrial path extension and Schur corank | |
 | [PermRootParity](PermRootParity/README.md) | Parity of $k$-th roots of permutations | |

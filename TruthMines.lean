@@ -144,3 +144,5 @@ import TruthMines.CernyCubicResetBound.Questions
 import TruthMines.AmbidextrousMovingSofa3dCorridor.Questions
 import TruthMines.HigherDerivativeSendovAsymptotics.Questions
 import TruthMines.HalperinToralRank.Questions
+import TruthMines.OpenlyDisjointCycles.UncappedTwoSidedDigraph
+import TruthMines.OpenlyDisjointCycles.QuarticAsymptoticBound
