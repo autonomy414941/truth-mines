@@ -151,7 +151,71 @@ theorem threeColorQuadrilateralPartThresholds_proved : ThreeColorQuadrilateralPa
     · intro hp
       exact exact_six_three_three.1.mono_partCount hp
 
+/-- Odd-regular parity-codegree boundary Turán elimination `ex(4r^2 + 2r + 2, C_4) ≤ (2r + 1)(2r^2 + r + 1) - 1`
+for every `r ≥ 1` with `¬ (12 ∣ r) ∨ ¬ IsSquare (2 * r + 1)`. -/
+@[open_question, search_keys "quadrilateral Turan number" "ex(n,C_4)" "Clapham Flockhart Sheehan" "Furedi" "four-cycle" "spectral involution"]
+def OddRegularBoundaryQuadrilateralTuranElimination : Prop :=
+  ∀ {r : ℕ}, 1 ≤ r → (¬ (12 ∣ r) ∨ ¬ IsSquare (2 * r + 1)) →
+    TuranQuadrilateralBound (4 * r ^ 2 + 2 * r + 2) ((2 * r + 1) * (2 * r ^ 2 + r + 1) - 1)
+
+theorem oddRegularBoundaryQuadrilateralTuranElimination_proved :
+    OddRegularBoundaryQuadrilateralTuranElimination :=
+  @turanQuadrilateralBound_oddRegularBoundary
+
+/-- Improved even-color two-per-part threshold `M_2(C_4; 2r) ≤ 2r^2 + r + 1` (`r_p(C_4, 2r) ≤ 2`
+for `p ≥ 2r^2 + r + 1`), improving Theorem 15 of Monte Carmelo and Sanches (2016) whenever
+`¬ (12 ∣ r) ∨ ¬ IsSquare (2 * r + 1)`. -/
+@[open_question, search_keys "set multipartite Ramsey" "M_2(C_4;k)" "Monte Carmelo" "Sanches" "Theorem 15" "quadrilateral"]
+def EvenColorSetMultipartiteTwoPartThresholdImprovement : Prop :=
+  ∀ {p r : ℕ}, 1 ≤ r → (¬ (12 ∣ r) ∨ ¬ IsSquare (2 * r + 1)) →
+    2 * r ^ 2 + r + 1 ≤ p → MultipartiteQuadrilateralRamseyUpper p (2 * r) 2
+
+theorem evenColorSetMultipartiteTwoPartThresholdImprovement_proved :
+    EvenColorSetMultipartiteTwoPartThresholdImprovement :=
+  @upper_two_oddRegularBoundary
+
+/-- Extended infinite even-prime-power exact family `r_p(C_4, 2^m) = 2` throughout
+`(4^m + 2^m) / 2 + 1 ≤ p ≤ 4^m + 1` for all `m ≥ 2` (including `r_{11}(C_4, 4) = 2` and `r_{37}(C_4, 8) = 2`). -/
+@[open_question, search_keys "multipartite Ramsey" "r_11(C_4,4)" "r_37(C_4,8)" "Monte Carmelo Sanches" "Dybizbanski Rowshan" "even prime power"]
+def ExtendedEvenPrimePowerMultipartiteQuadrilateralExactTwo : Prop :=
+  ∀ {m p : ℕ}, 2 ≤ m →
+    ((2 ^ m) * (2 ^ m) + 2 ^ m) / 2 + 1 ≤ p →
+    p ≤ (2 ^ m) * (2 ^ m) + 1 →
+    MultipartiteQuadrilateralRamseyExact p (2 ^ m) 2
+
+theorem extendedEvenPrimePowerMultipartiteQuadrilateralExactTwo_proved :
+    ExtendedEvenPrimePowerMultipartiteQuadrilateralExactTwo :=
+  @exact_two_evenPrimePower_extended
+
+/-- Composite-color exact two-per-part blocks `r_p(C_4, 6) = 2` (`22 ≤ p ≤ 26`) and
+`r_p(C_4, 10) = 2` (`56 ≤ p ≤ 82`). -/
+@[open_question, search_keys "multipartite Ramsey" "r_22(C_4,6)" "r_56(C_4,10)" "six colors" "ten colors" "Dybizbanski Rowshan"]
+def SixAndTenColorMultipartiteQuadrilateralExactTwoBlocks : Prop :=
+  (∀ {p : ℕ}, 22 ≤ p → p ≤ 26 → MultipartiteQuadrilateralRamseyExact p 6 2) ∧
+    (∀ {p : ℕ}, 56 ≤ p → p ≤ 82 → MultipartiteQuadrilateralRamseyExact p 10 2)
+
+theorem sixAndTenColorMultipartiteQuadrilateralExactTwoBlocks_proved :
+    SixAndTenColorMultipartiteQuadrilateralExactTwoBlocks :=
+  ⟨@exact_six_two_range, @exact_ten_two_range⟩
+
+/-- Four-partite six-color upper bound `r_4(C_4, 6) ≤ 17` via the part-cut Zarankiewicz engine. -/
+@[open_question, search_keys "multipartite Ramsey" "r_4(C_4,6)" "Zarankiewicz" "four-partite" "Dybizbanski Rowshan"]
+def FourPartiteSixColorQuadrilateralUpperSeventeen : Prop :=
+  MultipartiteQuadrilateralRamseyUpper 4 6 17
+
+theorem fourPartiteSixColorQuadrilateralUpperSeventeen_proved :
+    FourPartiteSixColorQuadrilateralUpperSeventeen :=
+  upper_four_six_seventeen
+
 /-! ## Open thresholds -/
+
+/-- **Remaining Four-Color Two-Per-Part Threshold (`r_{10}(C_4, 4) = 2`)**:
+With `r_9(C_4, 4) = 3` (`exact_nine_four_three`) and `r_{11}(C_4, 4) = 2` (`exact_eleven_four_two`),
+`p = 10` is the unique remaining undetermined part count for the four-color two-per-part threshold
+`M_2(C_4; 4) ∈ {10, 11}` (`2 ≤ r_{10}(C_4, 4) ≤ 3`). Does `r_{10}(C_4, 4) = 2` hold? -/
+@[open_question, search_keys "set multipartite Ramsey" "M_2(C_4;4)" "r_10(C_4,4)" "Monte Carmelo Sanches" "Dybizbanski Rowshan"]
+def TenPartiteFourColorQuadrilateralExactTwo : Prop :=
+  MultipartiteQuadrilateralRamseyExact 10 4 2
 
 /-- **Remaining Three-Color Multipartite Case (`r_4(C_4, 3) = 4`)**:
 With `4 ≤ r_4(C_4, 3) ≤ 5` proved (`not_upper_four_three_three` and `upper_four_three_five`),

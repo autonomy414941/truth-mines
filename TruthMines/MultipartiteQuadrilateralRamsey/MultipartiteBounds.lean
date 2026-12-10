@@ -1,15 +1,14 @@
-module
-
-public import TruthMines.MultipartiteQuadrilateralRamsey.QuadrilateralTuranLadder
-public import TruthMines.MultipartiteQuadrilateralRamsey.WitnessConstructions
+import TruthMines.MultipartiteQuadrilateralRamsey.OddRegularBoundaryAndCutBounds
+import TruthMines.MultipartiteQuadrilateralRamsey.WitnessConstructions
 
 /-!
 # Exact Values and Improved Multipartite Quadrilateral Ramsey Bounds
 
-This module combines our four algebraic upper-bound engines (`ParityCodegreeEngine`), the
-finite-field parabolic polarity exact family (`FiniteFieldPolarity`), the quadrilateral
-Turán upper bounds (`QuadrilateralTuranLadder`), and our 14 kernel-verified witness matrices
-(`WitnessConstructions`) to establish:
+This module combines our parity-codegree and part-cut Zarankiewicz upper-bound engines
+(`ParityCodegreeEngine`, `OddRegularBoundaryAndCutBounds`), the finite-field parabolic polarity
+exact family (`FiniteFieldPolarity`), the quadrilateral Turán upper bounds
+(`QuadrilateralTuranLadder`, `OddRegularBoundaryAndCutBounds`), and our 14 kernel-verified witness
+matrices (`WitnessConstructions`) to establish:
 
 * **Complete two-color spectrum (`k = 2`)**: `r_2(C_4, 2) = 5`, `r_3(C_4, 2) = 3`,
   `r_4(C_4, 2) = r_5(C_4, 2) = 2`, and `r_p(C_4, 2) = 1` for all `p ≥ 6`.
@@ -18,15 +17,15 @@ Turán upper bounds (`QuadrilateralTuranLadder`), and our 14 kernel-verified wit
   Theorem 2.2), and exact values `r_5(C_4, 3) = 4`, `r_6(C_4, 3) = 3`,
   `r_7(C_4, 3) = r_8(C_4, 3) = r_9(C_4, 3) = r_{10}(C_4, 3) = 2`, and `r_p(C_4, 3) = 1` for
   all `p ≥ 11`.
-* **Four-color and five-color exact values**: `r_3(C_4, 4) = 11`,
-  `r_8(C_4, 4) = r_9(C_4, 4) = 3`, `r_p(C_4, 4) = 2` for `12 ≤ p ≤ 17`,
-  `r_{12}(C_4, 5) = 3`, and `r_p(C_4, 5) = 2` for `17 ≤ p ≤ 26`, plus prime-power blocks
-  `r_p(C_4, 7) = 2` (`30 ≤ p ≤ 50`), `r_p(C_4, 8) = 2` (`38 ≤ p ≤ 65`), and
-  `r_p(C_4, 9) = 2` (`47 ≤ p ≤ 82`).
-* **Upper bounds for three through ten colors**, including improvements to entries in Table 1 of Dybizbański and Rowshan (*Australas. J. Combin.* 94(2), 258–266, 2026).
+* **Extended even-prime-power and composite exact blocks**: `r_3(C_4, 4) = 11`,
+  `r_8(C_4, 4) = r_9(C_4, 4) = 3`, `r_p(C_4, 4) = 2` for `11 ≤ p ≤ 17` (extending `12..17`),
+  `r_{12}(C_4, 5) = 3`, `r_p(C_4, 5) = 2` for `17 ≤ p ≤ 26`, `r_p(C_4, 6) = 2` for `22 ≤ p ≤ 26`,
+  `r_p(C_4, 7) = 2` (`30 ≤ p ≤ 50`), `r_p(C_4, 8) = 2` (`37 ≤ p ≤ 65`, extending `38..65`),
+  `r_p(C_4, 9) = 2` (`47 ≤ p ≤ 82`), and `r_p(C_4, 10) = 2` (`56 ≤ p ≤ 82`).
+* **Upper bounds for three through thirteen colors**, including `r_4(C_4, 6) ≤ 17` via the
+  part-cut Zarankiewicz engine and improvements to entries in Table 1 of Dybizbański and Rowshan
+  (*Australas. J. Combin.* 94(2), 258–266, 2026).
 -/
-
-@[expose] public section
 
 set_option autoImplicit false
 
@@ -139,11 +138,15 @@ theorem exact_nine_four_three : MultipartiteQuadrilateralRamseyExact 9 4 3 :=
 theorem upper_ten_four_three : MultipartiteQuadrilateralRamseyUpper 10 4 3 :=
   upper_of_singleColorParityCodegree (by decide) (by decide) (by decide) (by decide)
 
-/-- **Exact block** `r_p(C_4, 4) = 2` for `12 ≤ p ≤ 17` over `GF(2^2)`. -/
-theorem exact_four_two_range {p : ℕ} (hp_low : 12 ≤ p) (hp_high : p ≤ 17) :
-    MultipartiteQuadrilateralRamseyExact p 4 2 := by
-  have : Fact (Nat.Prime 2) := ⟨(by decide : Nat.Prime 2)⟩
-  simpa using exact_two_primePower 2 2 p (by decide) (by decide) (by omega) (by omega)
+/-- **Extended Exact Block** `r_p(C_4, 4) = 2` for `11 ≤ p ≤ 17` over `GF(2^2)` (extending
+`12 ≤ p ≤ 17` down to `p = 11` via odd-regular boundary elimination at `N = 22`). -/
+theorem exact_four_two_range {p : ℕ} (hp_low : 11 ≤ p) (hp_high : p ≤ 17) :
+    MultipartiteQuadrilateralRamseyExact p 4 2 :=
+  exact_two_evenPrimePower_extended (m := 2) (by decide) (by omega) (by omega)
+
+/-- **New Exact Value** `r_{11}(C_4, 4) = 2`. -/
+theorem exact_eleven_four_two : MultipartiteQuadrilateralRamseyExact 11 4 2 :=
+  exact_four_two_range (by decide) (by decide)
 
 /-! ## Five-Color Exact Values and Improved Bounds (`k = 5`) -/
 
@@ -258,11 +261,15 @@ theorem upper_nine_eight_ten : MultipartiteQuadrilateralRamseyUpper 9 8 10 :=
 theorem upper_ten_eight_nine : MultipartiteQuadrilateralRamseyUpper 10 8 9 :=
   upper_of_singleColorParityCodegree (by decide) (by decide) (by decide) (by decide)
 
-/-- **Exact block** `r_p(C_4, 8) = 2` for `38 ≤ p ≤ 65` over `GF(2^3)`. -/
-theorem exact_eight_two_range {p : ℕ} (hp_low : 38 ≤ p) (hp_high : p ≤ 65) :
-    MultipartiteQuadrilateralRamseyExact p 8 2 := by
-  have : Fact (Nat.Prime 2) := ⟨(by decide : Nat.Prime 2)⟩
-  simpa using exact_two_primePower 2 3 p (by decide) (by decide) (by omega) (by omega)
+/-- **Extended Exact Block** `r_p(C_4, 8) = 2` for `37 ≤ p ≤ 65` over `GF(2^3)` (extending
+`38 ≤ p ≤ 65` down to `p = 37` via odd-regular boundary elimination at `N = 74`). -/
+theorem exact_eight_two_range {p : ℕ} (hp_low : 37 ≤ p) (hp_high : p ≤ 65) :
+    MultipartiteQuadrilateralRamseyExact p 8 2 :=
+  exact_two_evenPrimePower_extended (m := 3) (by decide) (by omega) (by omega)
+
+/-- **New Exact Value** `r_{37}(C_4, 8) = 2`. -/
+theorem exact_thirtySeven_eight_two : MultipartiteQuadrilateralRamseyExact 37 8 2 :=
+  exact_eight_two_range (by decide) (by decide)
 
 /-- Strict improvement over Dybizbański–Rowshan Table 1 (`r_5(C_4, 9) ≤ 28` vs. `29`). -/
 theorem upper_five_nine_twentyEight : MultipartiteQuadrilateralRamseyUpper 5 9 28 :=
