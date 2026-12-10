@@ -4,7 +4,7 @@ Clean-room Lean 4 formalization of the four-dimensional Hadwiger covering proble
 establishing an unconditional proof of `H_4 <= 92` together with a purely algebraic polar
 determinant reduction and unconditional solutions of major Case-2 Subcase-2b regimes for `H_4 <= 91`.
 
-## Module Overview (14,483 Lines, 12 Kernel-Verified Modules)
+## Module Overview (16,638 Lines, 13 Kernel-Verified Modules)
 
 1. `IlluminationAndHomothets.lean` — Boltyanski-Hadwiger equivalence between covering by smaller
    positive homothets and boundary illumination, affine invariance, and width-1 shared-illumination
@@ -84,3 +84,30 @@ determinant reduction and unconditional solutions of major Case-2 Subcase-2b reg
     `S_4`-hub-indexed `12`-dimensional open asymmetric corner hypercubes
     (`polar_pair_parallel_slab_bounds`, `polar_exists_outer_tilted_row_near_midpoint`,
     `coveredBySmallerHomothets_ninety_one_of_general_corner_cone`).
+
+13. `ThreeVsOneSubEighthAndGlobalTubes.lean` — Unpermuted tip-`3` upper-facet diagonal-face box
+    `[1 / 4, 3 / 4] x {0} x [1 / 4, 3 / 4] x {1}` (`diagFaceUpperThreeIndex`) with exact
+    `alpha`-independent contact direction `[-eps / 2, 1 / 2 - eps, -eps / 2, -(1 / 2 + eps)]`,
+    blocker positivity `0 < u 1` and `0 <= u 0 + u 2`, and universal active-positive lower bound
+    `68 / 67 <= max (u 0) 0 + u 1 + max (u 2) 0 + u 3` across `0 < eps <= 1 / 8, 0 <= alpha <= 1`
+    (`threeVsOne_diagFaceUpperThree_blocker_structure`,
+    `threeVsOne_diagFaceUpperThree_active_positive_ge`); forward hub monotonicity `0 <= w k - w i`,
+    zero-round hub-vs-inner-ring linear pinching `((1 - 2 * eps) / (1 + 2 * eps)) * (-w i) - w k <= 1`,
+    zero-round inner-ring sum bound `sum_{k != i, 3} v k <= (1 + 2 * epsMax) / (1 - 2 * epsMax)`,
+    and sign-aware two-branch `4 x 4` / `3 x 3` asymmetric active-positive determinant inequalities
+    (`threeVsOne_hub_coord_diff_nonneg`, `threeVsOne_hub_inner_ring_linear_pinch`,
+    `threeVsOne_hub_offDiag_sum_init_le`, `threeVsOne_asymmetric_active_positive_det_bounds`);
+    universal sub-eighth `3`-vs-`1` closure across `0 < eps <= 1 / 48` for all `0 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_le_forty_eighth`, `5.33x` wider than
+    `< 1 / 256`), plus sub-eighth staircase closures `0 < eps <= 1 / 40` on `2 / 3 <= alpha <= 1`,
+    `0 < eps <= 1 / 36` on `7 / 8 <= alpha <= 1`, `0 < eps <= 1 / 32` on `15 / 16 <= alpha <= 1`,
+    and unified `3`-vs-`1` master theorem
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_upper_third_fortieth`,
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_high_alpha_thirty_sixth`,
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_top_alpha_thirty_second`,
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_expanded_master`); and explicit
+    `12`-dimensional open `l_infty`-tubes around every diagonal parameter
+    `t in (0, 1) \ {1 / 4, 1 / 3}` together with four `S_4`-hub-indexed `12`-dimensional open
+    asymmetric `adjFace` hypercubes around `(3 / 10, 7 / 10)` (`diagonalOpenTubeRadius_pos`,
+    `coveredBySmallerHomothets_ninety_one_of_general_diagonal_open_tube`,
+    `coveredBySmallerHomothets_ninety_one_of_general_adjFace_cone`).
