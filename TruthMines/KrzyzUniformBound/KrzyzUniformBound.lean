@@ -1,29 +1,33 @@
 import TruthMines.KrzyzUniformBound.AtomicBoundaryIntegral
 import TruthMines.KrzyzUniformBound.CoupledMultiBandOscillation
 import TruthMines.KrzyzUniformBound.CoupledNumericBound
+import TruthMines.KrzyzUniformBound.EighthBidiskSubordination
 import TruthMines.KrzyzUniformBound.NumericBound
 import TruthMines.KrzyzUniformBound.OscillatoryBounds
 
 /-!
-# Uniform All-n Coefficient Upper Bound for Krzyż's Conjecture
+# Uniform All-n and Eighth-Coefficient Upper Bounds for Krzyż's Conjecture
 
-This module combines the complex-analytic reduction (`AtomicBoundaryIntegral`) with the
-coupled inner-crossing and multi-band slope-layer oscillation bounds
-(`CoupledMultiBandOscillation`, `CoupledNumericBound`) — as well as the earlier single-band
-bounds (`OscillatoryBounds`, `NumericBound`) — to establish uniform all-`n` coefficient upper
-bounds for bounded nonvanishing holomorphic functions on the open unit disk:
+This module combines the complex-analytic reduction (`AtomicBoundaryIntegral`) and coupled
+multi-band slope-layer oscillation bounds (`CoupledMultiBandOscillation`, `CoupledNumericBound`)
+with the 76-node Bidisk Harmonic Sum-of-Squares subordination proof (`EighthBidiskSubordination`)
+for the smallest open individual Taylor coefficient `n = 8`:
 
-* `krzyz_uniform_bound_multiband_exact`: for every `n ≥ 1` and every holomorphic `f : 𝔻 → ℂ`
-  with `f z ≠ 0` and `‖f z‖ ≤ 1` on `Metric.ball 0 1`,
-  `‖iteratedDeriv n f 0 / n!‖ ≤ krzyzMultiBandExact ≈ 0.8508332193`
-  (strictly smaller than `krzyzBoundExact` by `krzyzMultiBandExact_lt_krzyzBoundExact`).
-* `krzyz_uniform_bound_multiband_lt`, `krzyz_uniform_bound_multiband`, and
-  `krzyz_uniform_bound_lt_three_digit`: the explicit rational corollaries
-  `‖iteratedDeriv n f 0 / n!‖ < 85084 / 100000`, `≤ 85084 / 100000`, and `< 851 / 1000`.
-* `krzyz_eighth_coefficient_bound_lt`: specialization to the first open fixed coefficient `n = 8`.
-* `krzyz_uniform_bound_exact`, `krzyz_uniform_bound_lt`, and `krzyz_uniform_bound`: the original
-  single-cutoff (`γ = 100 / 9`) uniform bounds `< 86587 / 100000`, retained for backward
-  compatibility.
+* `krzyz_eighth_coefficient_lt_nineteen_twentyfifths` and
+  `krzyz_eighth_coefficient_le_nineteen_twentyfifths`: for every holomorphic `f : 𝔻 → ℂ`
+  satisfying `f z ≠ 0` and `‖f z‖ ≤ 1` on `Metric.ball 0 1`,
+  `‖iteratedDeriv 8 f 0 / 8!‖ < 19 / 25 = 0.76` (lowering `< 85084 / 100000` by `0.09084` and
+  closing `90.83%` of the gap from `1` to `2 / e`).
+* `krzyz_eighth_coefficient_lt_two_div_exp_one_outside_window` and
+  `krzyz_eighth_coefficient_lt_147_div_200_outside_window`: whenever
+  `‖f 0‖ ≤ exp(-27 / 8)` or `exp(-181 / 200) ≤ ‖f 0‖`,
+  `‖iteratedDeriv 8 f 0 / 8!‖ < 147 / 200 < 2 / Real.exp 1`.
+* `krzyz_uniform_bound_multiband_exact`, `krzyz_uniform_bound_multiband_lt`,
+  `krzyz_uniform_bound_multiband`, and `krzyz_uniform_bound_lt_three_digit`: uniform all-`n`
+  bounds `‖iteratedDeriv n f 0 / n!‖ ≤ krzyzMultiBandExact < 85084 / 100000 < 851 / 1000` for
+  every `n ≥ 1`.
+* `krzyz_eighth_coefficient_bound_lt`, `krzyz_uniform_bound_exact`, `krzyz_uniform_bound_lt`, and
+  `krzyz_uniform_bound`: retained for backward compatibility.
 -/
 
 set_option autoImplicit false
