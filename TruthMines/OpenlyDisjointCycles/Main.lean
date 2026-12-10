@@ -25,9 +25,12 @@ a separator of at most `8` vertices at every vertex) and `good_twentyseven_twent
 the certificates in `Witness10.lean` and `Witness27.lean`. `Good.mul` (blow-up) and `Good.mono`
 (deletion of perfect matchings) carry them to every degree.
 
-The two digraphs are the members `D(1, 4)` and `D(3, 12)` of the family in
-`experiments/openly-disjoint-cycles/README.md`. The general bound for that family, and the bound
-`3 - √5` for the limit of `c_r / r`, are proved there on paper and are not formalized.
+The two digraphs are the members `D(1, 4)` and `D(3, 12)` of the capped family `D(b, l)` in
+`experiments/openly-disjoint-cycles/README.md` (whose paper asymptotic bound is `3 - √5`).
+`UncappedTwoSidedDigraph.lean` and `QuarticAsymptoticBound.lean` symbolically formalize the
+strictly stronger uncapped transitive-chain family `D*(b, l)` (`2 b r = l(l + 1)`) for all
+admissible `(b, l)`, breaking the `3 - √5` barrier down to the sharp quartic constant
+`C* ≈ 0.7618195944 < 38091 / 50000 < 3 - √5`.
 -/
 
 namespace TruthMines.OpenlyDisjointCycles
