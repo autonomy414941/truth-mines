@@ -623,6 +623,11 @@ private theorem unpackU16_run_spec (t : BLoop) (n0 : ℕ) {res : List ℕ}
       rw [hrun] at h
       simp at h
 
+theorem unpackU16With_eq_some {t : BLoop} {n0 : ℕ} {res : List ℕ}
+    (h : unpackU16With t n0 = some res) :
+    res = decodeU16 n0 :=
+  unpackU16_run_spec t n0 h
+
 theorem unpackU16Opt_eq_some {n0 : ℕ} {res : List ℕ} (h : unpackU16Opt n0 = some res) :
     res = decodeU16 n0 :=
   unpackU16_run_spec bLoop13 n0 h

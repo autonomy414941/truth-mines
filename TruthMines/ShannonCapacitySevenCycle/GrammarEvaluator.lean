@@ -184,11 +184,14 @@ def runUnpackU : BLoop → UnpackUState → UnpackUState
       | .done res => .done res
       | .cont n acc => runUnpackU r (.cont n acc)
 
-/-- Unpacks a base-`2^16` encoded list of state indices; returns `none` if fuel is exhausted. -/
-def unpackU16Opt (n0 : Nat) : Option (List Nat) :=
-  match runUnpackU bLoop13 (.cont n0 []) with
+def unpackU16With (t : BLoop) (n0 : Nat) : Option (List Nat) :=
+  match runUnpackU t (.cont n0 []) with
   | .done res => some res
   | .cont _ _ => none
+
+/-- Unpacks a base-`2^16` encoded list of state indices; returns `none` if fuel is exhausted. -/
+def unpackU16Opt (n0 : Nat) : Option (List Nat) :=
+  unpackU16With bLoop13 n0
 
 def unpackU16FO (n0 : Nat) : List Nat :=
   match unpackU16Opt n0 with
@@ -689,7 +692,8 @@ def evalKJ64Step (b1 nCols nChunks vCnt : Nat) (avBST powBBST powX64BST : BST Na
                 forceNat (Nat.div n 16777216) fun n' =>
                 .cont n' (Nat.add code 1) curC w' (Nat.add cntAcc 1) revChunks
 
-def buildWPolyChunks64 (nCols nChunks vCnt : Nat) (avBST powBBST powX64BST : BST Nat)
+def buildWPolyChunks64 (tLoop : BLoop) (nCols nChunks vCnt : Nat)
+    (avBST powBBST powX64BST : BST Nat)
     (vRowsBST : BST (List (Nat × Nat))) :
     List (Nat × Nat) → Nat → List Nat → Nat → List (Nat × List Nat) →
     Option (BST (List Nat) × List Nat × Nat)
@@ -699,10 +703,10 @@ def buildWPolyChunks64 (nCols nChunks vCnt : Nat) (avBST powBBST powX64BST : BST
       else
         match EvalKJ64State.toOption
             (iterateBLoop (evalKJ64Step b1 nCols nChunks vCnt avBST powBBST powX64BST vRowsBST)
-              bLoop12 (.cont kjPacked 0 0 0 cnt [])) with
+              tLoop (.cont kjPacked 0 0 0 cnt [])) with
         | some (wChunks, cnt') =>
             let wTot' := zipAddList wTot wChunks
-            buildWPolyChunks64 nCols nChunks vCnt avBST powBBST powX64BST vRowsBST
+            buildWPolyChunks64 tLoop nCols nChunks vCnt avBST powBBST powX64BST vRowsBST
               rest (Nat.add b1 1) wTot' cnt' ((b1, wChunks) :: acc)
         | none => none
 
@@ -777,14 +781,15 @@ def subLMaskStep (selfA nCols : Nat) (avBST pow2_256BST powX64BST aBands : BST N
                   let curP' := Nat.sub curP xk
                   .cont (Nat.div ksN 65536) (Nat.add k 1) band bMask curC curP' remBase revChunks
 
-def buildPreL64 (nCols : Nat) (baseChunks : List Nat) (avBST pow2_256BST powX64BST : BST Nat)
+def buildPreL64 (tLoop : BLoop) (nCols : Nat) (baseChunks : List Nat)
+    (avBST pow2_256BST powX64BST : BST Nat)
     (sepLByA : BST (BST Nat)) :
     List (Nat × Nat) → Nat → List (Nat × List Nat) → Option (BST (List Nat))
   | [], _, acc => some (BST.ofSorted (revList acc []))
   | (a, ksPacked) :: rest, minA, acc =>
       if Bool.not (Nat.ble minA a) then none
       else if Nat.beq ksPacked 0 then
-        buildPreL64 nCols baseChunks avBST pow2_256BST powX64BST sepLByA rest
+        buildPreL64 tLoop nCols baseChunks avBST pow2_256BST powX64BST sepLByA rest
           (Nat.add a 1) ((a, baseChunks) :: acc)
       else
         match baseChunks with
@@ -793,9 +798,9 @@ def buildPreL64 (nCols : Nat) (baseChunks : List Nat) (avBST pow2_256BST powX64B
             let aBands := sepLByA.getD .empty a
             match SubLMaskState.toOption
                 (iterateBLoop (subLMaskStep a nCols avBST pow2_256BST powX64BST aBands)
-                  bLoop11 (.cont ksPacked 0 65536 0 0 b0 rBase [])) with
+                  tLoop (.cont ksPacked 0 65536 0 0 b0 rBase [])) with
             | some chunks =>
-                buildPreL64 nCols baseChunks avBST pow2_256BST powX64BST sepLByA rest
+                buildPreL64 tLoop nCols baseChunks avBST pow2_256BST powX64BST sepLByA rest
                   (Nat.add a 1) ((a, chunks) :: acc)
             | none => none
 
@@ -871,14 +876,14 @@ def mul4Step (Xprev X Z : Nat) (preB : List Nat) (preLBST : BST (List Nat)) : Mu
           if restAs.isEmpty then .done (revList revPairs' [])
           else .cont restAs revPairs'
 
-def evalAllBu64 (Xprev X Z : Nat) (wTot : List Nat) (wPolyBST : BST (List Nat))
-    (sepRPacked : BST Nat) (preLBST : BST (List Nat)) :
+def evalAllBu64 (tUnpack tLoop : BLoop) (Xprev X Z : Nat) (wTot : List Nat)
+    (wPolyBST : BST (List Nat)) (sepRPacked : BST Nat) (preLBST : BST (List Nat)) :
     List (Nat × Nat) → Nat → List (Nat × BST Nat) → Option (BST (BST Nat))
   | [], _, acc => some (BST.ofSorted (revList acc []))
   | (b, qAsPacked) :: rest, minB, acc =>
       if Bool.not (Nat.ble minB b) then none
       else
-        match unpackU16Opt qAsPacked with
+        match unpackU16With tUnpack qAsPacked with
         | none => none
         | some qAs =>
             if Bool.or qAs.isEmpty
@@ -886,14 +891,14 @@ def evalAllBu64 (Xprev X Z : Nat) (wTot : List Nat) (wPolyBST : BST (List Nat))
               none
             else
               match SubRState.toOption
-                  (iterateBLoop (subRStep b wPolyBST) bLoop11 (.cont (sepRPacked.getD 0 b) wTot)) with
+                  (iterateBLoop (subRStep b wPolyBST) tLoop (.cont (sepRPacked.getD 0 b) wTot)) with
               | some preB =>
                   match Mul4State.toOption
-                      (iterateBLoop (mul4Step Xprev X Z preB preLBST) bLoop11 (.cont qAs [])) with
+                      (iterateBLoop (mul4Step Xprev X Z preB preLBST) tLoop (.cont qAs [])) with
                   | some azPairs =>
                       let inner := BST.ofSorted azPairs
                       seqBST inner fun inF =>
-                      evalAllBu64 Xprev X Z wTot wPolyBST sepRPacked preLBST rest
+                      evalAllBu64 tUnpack tLoop Xprev X Z wTot wPolyBST sepRPacked preLBST rest
                         (Nat.add b 1) ((b, inF) :: acc)
                   | none => none
               | none => none
@@ -951,14 +956,15 @@ def VerifyUState.isOk : VerifyUState → Bool
   | .ok => true
   | _ => false
 
-def verifyUStep (nG uEnd vLo vHi B maxVRowLen : Nat) (rowsPacked sepGPacked powBBST : BST Nat)
+def verifyUStep (tUnpack : BLoop) (nG uEnd vLo vHi B maxVRowLen : Nat)
+    (rowsPacked sepGPacked powBBST : BST Nat)
     (zByBBST : BST (BST Nat)) : VerifyUState → VerifyUState
   | .ok => .ok
   | .fail => .fail
   | .cont uIdx =>
       if Nat.ble uEnd uIdx then .ok
       else
-        match unpackU16Opt (sepGPacked.getD 0 uIdx) with
+        match unpackU16With tUnpack (sepGPacked.getD 0 uIdx) with
         | none => .fail
         | some allVs =>
             if Bool.not (Bool.and (isStrictAsc allVs (Nat.add uIdx 1)) (allLtBound nG allVs)) then
@@ -987,10 +993,8 @@ def verifyUStep (nG uEnd vLo vHi B maxVRowLen : Nat) (rowsPacked sepGPacked powB
                       let sepOk := allLanesZero Yu vLo B powBBST vs
                       if Bool.and diagOk sepOk then .cont (Nat.add uIdx 1) else .fail
 
-/-- Hinted `2D` Horner-Kronecker tile verifier for `u ∈ [uLo, min(uLo + uCnt, vHi))` against
-`v ∈ [vLo, min(vLo + V, nG))`, guarded by runtime non-overflow checks `expectedVTerms * B^V < X`
-and `|row[u]| * max_{v ∈ slice} |row[v]| < B`. -/
-def checkProductTile (sepLByA : BST (BST Nat)) (sepRPacked rowsPacked sepGPacked : BST Nat)
+def checkProductTileAux (loop8 loop11 loop12 loop13 : BLoop) (p256 : BST Nat)
+    (sepLByA : BST (BST Nat)) (sepRPacked rowsPacked sepGPacked : BST Nat)
     (nG uLo uCnt vLo V wBits : Nat)
     (actAvPacked : Nat)
     (bvGroups : List (Nat × Nat))
@@ -1006,13 +1010,13 @@ def checkProductTile (sepLByA : BST (BST Nat)) (sepRPacked rowsPacked sepGPacked
     let bPowV := Nat.pow B V
     let X := Nat.pow 2 (Nat.add (Nat.mul V wBits) 18)
     let powBBST := buildSmallPowBST V B
-    match BuildVRState.toOption (iterateBLoop (buildVRStep vCnt vLo rowsPacked) bLoop8 (.cont 0 0 0 [])) with
+    match BuildVRState.toOption (iterateBLoop (buildVRStep vCnt vLo rowsPacked) loop8 (.cont 0 0 0 [])) with
     | some (vRowsPairs, expectedVTerms, maxVRowLen) =>
         if Nat.beq expectedVTerms 0 then true
         -- Runtime non-overflow guard: expectedVTerms * B^V < X!
         else if Bool.not (Nat.ble (Nat.add (Nat.mul expectedVTerms bPowV) 1) X) then false
         else
-          match unpackU16Opt actAvPacked with
+          match unpackU16With loop13 actAvPacked with
           | none => false
           | some activeAv =>
               let nCols := lenList activeAv 0
@@ -1027,7 +1031,7 @@ def checkProductTile (sepLByA : BST (BST Nat)) (sepRPacked rowsPacked sepGPacked
                 let initWTot := repVal nChunks 0
                 if Bool.not (Nat.ble (lenList bvGroups 0) 8191) then false
                 else
-                  match buildWPolyChunks64 nCols nChunks vCnt avBST powBBST powX64BST vRowsBST
+                  match buildWPolyChunks64 loop12 nCols nChunks vCnt avBST powBBST powX64BST vRowsBST
                       bvGroups 0 initWTot 0 [] with
                   | none => false
                   | some (wPolyBST, wTot, verifiedVTerms) =>
@@ -1038,7 +1042,7 @@ def checkProductTile (sepLByA : BST (BST Nat)) (sepRPacked rowsPacked sepGPacked
                         let x64 := powX64BST.getD 0 64
                         let allOnes64 := Nat.div (Nat.sub x64 1) (Nat.sub X 1)
                         let baseChunks := repVal nChunks allOnes64
-                        match buildPreL64 nCols baseChunks avBST pow256BST powX64BST sepLByA
+                        match buildPreL64 loop11 nCols baseChunks avBST p256 powX64BST sepLByA
                             auHints 0 [] with
                         | none => false
                         | some preLBST =>
@@ -1046,15 +1050,28 @@ def checkProductTile (sepLByA : BST (BST Nat)) (sepRPacked rowsPacked sepGPacked
                             else
                               let Xprev := powX64BST.getD 0 63
                               let Z := Nat.mul x64 x64
-                              match evalAllBu64 Xprev X Z wTot wPolyBST sepRPacked preLBST
+                              match evalAllBu64 loop13 loop11 Xprev X Z wTot wPolyBST sepRPacked preLBST
                                   buGroups 0 [] with
                               | none => false
                               | some zByBBST =>
                                   VerifyUState.isOk
                                     (iterateBLoop
-                                      (verifyUStep nG uEnd vLo vHi B maxVRowLen rowsPacked sepGPacked powBBST zByBBST)
-                                      bLoop13 (.cont uLo))
+                                      (verifyUStep loop13 nG uEnd vLo vHi B maxVRowLen rowsPacked sepGPacked powBBST zByBBST)
+                                      loop13 (.cont uLo))
     | none => false
+
+/-- Hinted `2D` Horner-Kronecker tile verifier for `u ∈ [uLo, min(uLo + uCnt, vHi))` against
+`v ∈ [vLo, min(vLo + V, nG))`, guarded by runtime non-overflow checks `expectedVTerms * B^V < X`
+and `|row[u]| * max_{v ∈ slice} |row[v]| < B`. -/
+def checkProductTile (sepLByA : BST (BST Nat)) (sepRPacked rowsPacked sepGPacked : BST Nat)
+    (nG uLo uCnt vLo V wBits : Nat)
+    (actAvPacked : Nat)
+    (bvGroups : List (Nat × Nat))
+    (auHints : List (Nat × Nat))
+    (buGroups : List (Nat × Nat)) : Bool :=
+  checkProductTileAux bLoop8 bLoop11 bLoop12 bLoop13 pow256BST
+    sepLByA sepRPacked rowsPacked sepGPacked nG uLo uCnt vLo V wBits actAvPacked
+    bvGroups auHints buGroups
 
 /-- Verifies that a list of `(uLo, uCnt, vLo, V)` tiles covers every upper-triangular pair
 `0 ≤ u ≤ v < nG`. -/
