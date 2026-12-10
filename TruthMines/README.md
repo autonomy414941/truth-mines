@@ -21,7 +21,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (106)
+## All packages (107)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -124,6 +124,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [TotalColoringIndependentBlowups](TotalColoringIndependentBlowups/README.md) | Block-list edge coloring, prescribed-base total coloring, and sharp one-factorization threshold of independent blowups | |
 | [TransferKrullPositiveSemirings](TransferKrullPositiveSemirings/README.md) | Transfer Krull positive semirings | |
 | [UnitDistanceDensity3D](UnitDistanceDensity3D/README.md) | Unconditional upper density bound $m_1(\mathbb{R}^3) \le \frac{185537}{1250000} = 0.1484296 < \frac{14843}{100000}$ for all Lebesgue-measurable unit-distance-avoiding sets in $\mathbb{R}^3$ | |
+| [UnitDistanceDensity4D](UnitDistanceDensity4D/README.md) | Unconditional upper density bound $m_1(\mathbb{R}^4) \le \frac{447209}{5000000} = 0.0894418 < \frac{44721}{500000}$ and measurable chromatic lower bound $\chi_m(\mathbb{R}^4) \ge 12$ | |
 | [VossCycles](VossCycles/README.md) | Disproof at $k = 5$ of Voss's 1991 cycle conjecture | |
 | [WeakTilingSmallIntegerSets](WeakTilingSmallIntegerSets/README.md) | Cyclic weak tiles of at most seven elements, anchored cyclotomic divisors, and prime-power cyclic groups | |
 | [WeaklyZeroDivisorConnectivity](WeaklyZeroDivisorConnectivity/README.md) | Vertex connectivity of weakly zero-divisor graphs of commutative rings | |
