@@ -21,7 +21,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (105)
+## All packages (106)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -86,6 +86,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [MoserWormProblem](MoserWormProblem/README.md) | Moser's worm problem: mirror-symmetric kite $SE(2)$ universal cover bound ($\mu_{\mathrm{conv}}^{SE(2)} \le \frac{6586486847528767067}{25548294529600000000} \approx 0.257805$) and chirality obstruction to $E(2) \to SE(2)$ transfer | |
 | [MulticolorRamsey](MulticolorRamsey/README.md) | Four-vertex certificates for multicolor Ramsey upper bounds, including $R(4,5,5) \le 1201$ and $R(3,6,6) \le 1330$ under explicit literature hypotheses | |
 | [MultiplicativeComplexity](MultiplicativeComplexity/Basic.lean) | Multiplicative complexity separations and output projections | |
+| [NumberFieldSubexponentialAbc](NumberFieldSubexponentialAbc/README.md) | Subexponential $abc$ inequality over every fixed number field $K$, with $h_K(x)\le C_{K,\varepsilon}\exp(\varepsilon r_K(x))$ for each $\varepsilon>0$ and normalized logarithmic radical $r_K(x)$ | |
 | [OddNearMdsPglCodes](OddNearMdsPglCodes/README.md) | Odd-characteristic $\mathrm{PGL}(2, q)$-invariant near-MDS codes | |
 | [OnlineListEdgeColouring](OnlineListEdgeColouring/Main.lean) | Disproof of Schauz's online list edge colouring conjecture via $G_8$ separation | |
 | [OpaqueSets](OpaqueSets/README.md) | Planar opaque set lower bounds for the square, disk, and equilateral triangle | [`PALOMAR-2026-12-05-000065`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000065&version=1) |
