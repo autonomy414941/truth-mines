@@ -170,6 +170,10 @@ import TruthMines.UnitDistanceDensity3D.MainBound
 import TruthMines.UnitDistanceDensity3D.Questions
 import TruthMines.UnitDistanceDensity4D.Questions
 import TruthMines.NumberFieldSubexponentialAbc.Questions
+import TruthMines.HadamardOpenOrders.Questions
+import TruthMines.HadwigerK7.Questions
+import TruthMines.UnitDistanceDensity7D.MainBound
+import TruthMines.UnitDistanceDensity7D.Questions
 import TruthMines.FanSystemConicRigidity.Questions
 import TruthMines.ArcMatrixKernelRigidity.Questions
 import TruthMines.FanSubfieldObstruction.Questions
