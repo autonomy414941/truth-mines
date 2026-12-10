@@ -171,3 +171,4 @@ import TruthMines.UnitDistanceDensity3D.Questions
 import TruthMines.UnitDistanceDensity4D.Questions
 import TruthMines.NumberFieldSubexponentialAbc.Questions
 import TruthMines.HadamardOpenOrders.Questions
+import TruthMines.HadwigerK7.Questions
