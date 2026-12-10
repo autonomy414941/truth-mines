@@ -61,24 +61,24 @@ lemma prod_inv_one_sub_eq_tsum_finsupp_supported {α : Type*} [DecidableEq α]
     (hsum : Summable (fun c : α →₀ ℕ => ‖c.prod (fun v e => f v ^ e)‖))
     (S : Finset α) :
     (∏ v ∈ S, (1 - f v)⁻¹) =
-      ∑' c : {c : α →₀ ℕ // (c.support : Set α) ⊆ (S : Set α)},
+      ∑' c : {c : α →₀ ℕ // c.support ⊆ S},
         c.1.prod (fun v e => f v ^ e) := by
   induction S using Finset.induction with
   | empty =>
     rw [Finset.prod_empty]
-    let zSub : {c : α →₀ ℕ // (c.support : Set α) ⊆ (↑(∅ : Finset α) : Set α)} := ⟨0, by simp⟩
+    let zSub : {c : α →₀ ℕ // c.support ⊆ (∅ : Finset α)} := ⟨0, by simp⟩
     have huniq :
-        ∀ c : {c : α →₀ ℕ // (c.support : Set α) ⊆ (↑(∅ : Finset α) : Set α)}, c = zSub := by
+        ∀ c : {c : α →₀ ℕ // c.support ⊆ (∅ : Finset α)}, c = zSub := by
       intro c
       ext v
       by_contra hv
-      have hmem : v ∈ (c.1.support : Set α) := Finsupp.mem_support_iff.mpr hv
-      have hemp : v ∈ (↑(∅ : Finset α) : Set α) := c.2 hmem
+      have hmem : v ∈ c.1.support := Finsupp.mem_support_iff.mpr hv
+      have hemp : v ∈ (∅ : Finset α) := c.2 hmem
       simp at hemp
-    let _ : Fintype {c : α →₀ ℕ // (c.support : Set α) ⊆ (↑(∅ : Finset α) : Set α)} :=
+    let _ : Fintype {c : α →₀ ℕ // c.support ⊆ (∅ : Finset α)} :=
       ⟨{zSub}, fun c => Finset.mem_singleton.mpr (huniq c)⟩
     have huniv :
-        (Finset.univ : Finset {c : α →₀ ℕ // (c.support : Set α) ⊆ (↑(∅ : Finset α) : Set α)}) =
+        (Finset.univ : Finset {c : α →₀ ℕ // c.support ⊆ (∅ : Finset α)}) =
           {zSub} :=
       Finset.eq_singleton_iff_unique_mem.mpr ⟨Finset.mem_univ _, fun c _ => huniq c⟩
     rw [tsum_fintype, huniv, Finset.sum_singleton]
@@ -90,32 +90,28 @@ lemma prod_inv_one_sub_eq_tsum_finsupp_supported {α : Type*} [DecidableEq α]
       simp_rw [norm_pow]
       exact summable_geometric_of_lt_one (norm_nonneg _) (hnorm a)
     have hsub_norm :
-        Summable (fun c : {c : α →₀ ℕ // (c.support : Set α) ⊆ (S' : Set α)} =>
+        Summable (fun c : {c : α →₀ ℕ // c.support ⊆ S'} =>
           ‖c.1.prod (fun v e => f v ^ e)‖) :=
       hsum.subtype _
     have hgeom_eq : (1 - f a)⁻¹ = ∑' k : ℕ, f a ^ k :=
       (tsum_geometric_of_norm_lt_one (hnorm a)).symm
-    rw [hgeom_eq,
-      ← tsum_mul_tsum_of_summable_norm hgeom_norm hsub_norm]
-    -- Bijection `(k, c') ↦ Finsupp.single a k + c'.1`!
+    rw [hgeom_eq, tsum_mul_tsum_of_summable_norm hgeom_norm hsub_norm]
     let eIns :
-        ℕ × {c : α →₀ ℕ // (c.support : Set α) ⊆ (S' : Set α)} ≃
-          {c : α →₀ ℕ // (c.support : Set α) ⊆ (insert a S' : Set α)} :=
+        ℕ × {c : α →₀ ℕ // c.support ⊆ S'} ≃
+          {c : α →₀ ℕ // c.support ⊆ insert a S'} :=
       { toFun := fun p =>
           ⟨Finsupp.single a p.1 + p.2.1, by
             intro v hv
-            have hsup := Finsupp.support_add (g₁ := Finsupp.single a p.1) (g₂ := p.2.1) hv
-            rcases Finset.mem_union.mp hsup with h1 | h2
-            · have hva : v = a := Finsupp.mem_support_single.mp h1 |>.1
-              subst hva; exact Finset.mem_coe.mpr (Finset.mem_insert_self a S')
-            · exact Finset.mem_coe.mpr (Finset.mem_insert_of_mem (p.2.2 h2))⟩
+            rcases Finset.mem_union.mp (Finsupp.support_add hv) with h1 | h2
+            · have hva : v = a := Finset.mem_singleton.mp (Finsupp.support_single_subset h1)
+              rw [hva]; exact Finset.mem_insert_self a S'
+            · exact Finset.mem_insert_of_mem (p.2.2 h2)⟩
         invFun := fun c =>
           (c.1 a,
            ⟨c.1.erase a, by
              intro v hv
-             rw [Finset.mem_coe, Finsupp.support_erase, Finset.mem_erase] at hv
-             have hmem : v ∈ insert a S' := c.2 hv.2
-             rcases Finset.mem_insert.mp hmem with rfl | hS'
+             rw [Finsupp.support_erase, Finset.mem_erase] at hv
+             rcases Finset.mem_insert.mp (c.2 hv.2) with rfl | hS'
              · exact absurd rfl hv.1
              · exact hS'⟩)
         left_inv := fun p => by
@@ -123,38 +119,39 @@ lemma prod_inv_one_sub_eq_tsum_finsupp_supported {α : Type*} [DecidableEq α]
           have hc'a : c' a = 0 := by
             by_contra hne
             exact ha (hc' (Finsupp.mem_support_iff.mpr hne))
-          ext
-          · dsimp
+          refine Prod.ext ?_ (Subtype.ext ?_)
+          · change (Finsupp.single a k + c') a = k
             rw [Finsupp.add_apply, Finsupp.single_eq_same, hc'a, add_zero]
-          · dsimp
-            ext v
+          · ext v
+            change (Finsupp.single a k + c').erase a v = c' v
             by_cases hva : v = a
-            · subst hva; simp [hc'a]
-            · simp [Finsupp.erase_ne hva, Finsupp.single_eq_of_ne (Ne.symm hva)]
+            · rw [hva, Finsupp.erase_same, hc'a]
+            · rw [Finsupp.erase_ne hva, Finsupp.add_apply, Finsupp.single_eq_of_ne hva, zero_add]
         right_inv := fun c => by
+          apply Subtype.ext
           ext v
-          dsimp
+          change (Finsupp.single a (c.1 a) + c.1.erase a) v = c.1 v
+          rw [Finsupp.add_apply]
           by_cases hva : v = a
-          · subst hva; simp
-          · simp [Finsupp.erase_ne hva, Finsupp.single_eq_of_ne (Ne.symm hva)] }
-    rw [← Equiv.tsum_eq eIns.symm]
-    refine tsum_congr fun c => ?_
-    -- Check `f a ^ (c.1 a) * (c.1.erase a).prod ... = c.1.prod ...`!
+          · rw [hva, Finsupp.single_eq_same, Finsupp.erase_same, add_zero]
+          · rw [Finsupp.single_eq_of_ne hva, Finsupp.erase_ne hva, zero_add] }
+    rw [← eIns.tsum_eq]
+    refine tsum_congr fun p => ?_
+    rcases p with ⟨k, ⟨c', hc'⟩⟩
+    have hc'a : c' a = 0 := by
+      by_contra hne
+      exact ha (hc' (Finsupp.mem_support_iff.mpr hne))
     dsimp [eIns]
-    by_cases hca : c.1 a = 0
-    · have herase : c.1.erase a = c.1 := by
-        ext v
-        by_cases hva : v = a
-        · subst hva; simp [hca]
-        · simp [Finsupp.erase_ne hva]
-      rw [hca, pow_zero, one_mul, herase]
-    · have ha_mem : a ∈ c.1.support := Finsupp.mem_support_iff.mpr hca
-      rw [Finsupp.prod, Finsupp.prod, Finsupp.support_erase,
-        ← Finset.mul_prod_erase c.1.support (fun v => f v ^ c.1 v) ha_mem]
-      congr 1
-      refine Finset.prod_congr rfl fun v hv => ?_
-      have hva : v ≠ a := (Finset.mem_erase.mp hv).1
-      rw [Finsupp.erase_ne hva]
+    have hdisj : Disjoint (Finsupp.single a k).support c'.support := by
+      rw [Finset.disjoint_left]
+      intro v hv1 hv2
+      have hva : v = a := Finset.mem_singleton.mp (Finsupp.support_single_subset hv1)
+      rw [hva] at hv2
+      exact ha (hc' hv2)
+    rw [Finsupp.prod_add_index_of_disjoint hdisj]
+    have hsingle : (Finsupp.single a k).prod (fun v e => f v ^ e) = f a ^ k :=
+      Finsupp.prod_single_index (pow_zero (f a))
+    rw [hsingle]
 
 /-- **General `Finsupp` Euler-product convergence theorem**:
 if `‖f v‖ < 1` for every `v : α` and `c ↦ ‖c.prod (fun v e => f v ^ e)‖` is summable over
@@ -170,13 +167,11 @@ theorem hasProd_finsupp_eulerProduct {α : Type*}
   have hg_sum : Summable g := hsum.of_norm
   rw [HasProd, SummationFilter.unconditional, Metric.tendsto_atTop]
   intro ε hε
-  -- From `summable_iff_vanishing_norm` on `hsum` (`c ↦ ‖g c‖`? Actually directly on `hg_sum`?
-  -- Wait: we need tail sum over an INFINITE complement `{c // ¬ c.support ⊆ S}`, so let's apply
-  -- `HasSum` on `hsum : Summable (fun c => ‖g c‖)`: for `ε / 2 > 0`, there exists `T₀ : Finset (α →₀ ℕ)`
-  -- such that `(∑' c, ‖g c‖) - (∑ c ∈ T₀, ‖g c‖) < ε`!)
-  have hhas_norm : HasSum (fun c : α →₀ ℕ => ‖g c‖) (∑' c : α →₀ ℕ, ‖g c‖) := hsum.hasSum
-  rw [HasSum, SummationFilter.unconditional, Metric.tendsto_atTop] at hhas_norm
-  obtain ⟨T₀, hT₀⟩ := hhas_norm (ε / 2) (half_pos hε)
+  have htend :
+      Tendsto (fun T : Finset (α →₀ ℕ) => ∑ c ∈ T, ‖g c‖)
+        atTop (𝓝 (∑' c : α →₀ ℕ, ‖g c‖)) := hsum.hasSum
+  rw [Metric.tendsto_atTop] at htend
+  obtain ⟨T₀, hT₀⟩ := htend (ε / 2) (half_pos hε)
   have htail_T₀ : (∑' c : α →₀ ℕ, ‖g c‖) - (∑ c ∈ T₀, ‖g c‖) < ε / 2 := by
     have hdist := hT₀ T₀ (le_refl T₀)
     rw [Real.dist_eq] at hdist
@@ -187,23 +182,22 @@ theorem hasProd_finsupp_eulerProduct {α : Type*}
   let S₀ : Finset α := T₀.biUnion Finsupp.support
   refine ⟨S₀, fun S hS => ?_⟩
   rw [dist_eq_norm, prod_inv_one_sub_eq_tsum_finsupp_supported f hnorm hsum S]
-  let P : Set (α →₀ ℕ) := {c : α →₀ ℕ | (c.support : Set α) ⊆ (S : Set α)}
+  let P : Set (α →₀ ℕ) := {c : α →₀ ℕ | c.support ⊆ S}
   have hsplit_g :
       (∑' c : α →₀ ℕ, g c) = (∑' c : P, g c.1) + (∑' c : ↥Pᶜ, g c.1) :=
     (hg_sum.tsum_subtype_add_tsum_subtype_compl P).symm
   have hdiff_eq :
       (∑' c : P, g c.1) - (∑' c : α →₀ ℕ, g c) = -(∑' c : ↥Pᶜ, g c.1) := by
     rw [hsplit_g]; ring
+  change ‖(∑' c : P, g c.1) - (∑' c : α →₀ ℕ, g c)‖ < ε
   rw [hdiff_eq, norm_neg]
   have hnorm_le_tsum : ‖∑' c : ↥Pᶜ, g c.1‖ ≤ ∑' c : ↥Pᶜ, ‖g c.1‖ :=
     norm_tsum_le_tsum_norm (hsum.subtype Pᶜ)
-  -- Every `c ∈ T₀` has `c.support ⊆ S₀ ⊆ S`, so `c ∈ P`!
   have hT₀_in_P : ∀ c ∈ T₀, c ∈ P := by
     intro c hc v hv
     exact hS (Finset.mem_biUnion.mpr ⟨c, hc, hv⟩)
-  -- Thus `∑ c ∈ T₀, ‖g c‖ ≤ ∑' c : P, ‖g c.1‖`!
   let T₀P : Finset P := T₀.attach.map
-    ⟨fun x => ⟨x.1, hT₀_in_P x.1 x.2⟩, fun x y hxy => Subtype.ext (congrArg Subtype.val hxy)⟩
+    ⟨fun x => ⟨x.1, hT₀_in_P x.1 x.2⟩, fun _ _ hxy => Subtype.ext (Subtype.mk.inj hxy)⟩
   have hsum_T₀_le_P : (∑ c ∈ T₀, ‖g c‖) ≤ ∑' c : P, ‖g c.1‖ := by
     have heq_T₀ : (∑ c ∈ T₀, ‖g c‖) = ∑ x ∈ T₀P, ‖g x.1‖ := by
       dsimp [T₀P]
@@ -297,7 +291,7 @@ lemma idealFactorizationFwd_bijective (F : Type*) [Field F] [NumberField F] :
     rw [finprod_eq_prod _ (Ideal.hasFiniteMulSupport I.2), Finsupp.prod]
     refine Finset.prod_congr ?_ (fun v _ => rfl)
     ext v
-    simp only [Set.Finite.mem_toFinset, Set.mem_setOf_eq, Function.mem_mulSupport,
+    simp only [Set.Finite.mem_toFinset, Set.mem_ofPred_eq, Function.mem_mulSupport,
       IsDedekindDomain.HeightOneSpectrum.maxPowDividing]
     constructor
     · intro hne hp1
@@ -359,16 +353,15 @@ lemma idealFactorizationFwd_bijective (F : Type*) [Field F] [NumberField F] :
   exact ⟨hleft.injective, hright.surjective⟩
 
 /-- Unique prime-ideal factorization equivalence `(HeightOneSpectrum (𝓞 F) →₀ ℕ) ≃ {I : Ideal (𝓞 F) // I ≠ ⊥}`
-for the ring of integers of a number field `F`, compatible with `Ideal.absNorm`. -/
-def idealFactorizationEquiv (F : Type*) [Field F] [NumberField F] :
-    (HeightOneSpectrum (𝓞 F) →₀ ℕ) ≃ {I : Ideal (𝓞 F) // I ≠ ⊥} :=
-  Equiv.ofBijective (idealFactorizationFwd F) (idealFactorizationFwd_bijective F)
-
-lemma idealFactorizationEquiv_absNorm (F : Type*) [Field F] [NumberField F]
-    (c : HeightOneSpectrum (𝓞 F) →₀ ℕ) :
-    Ideal.absNorm (idealFactorizationEquiv F c).1 =
-      c.prod (fun v e => (Ideal.absNorm v.asIdeal) ^ e) := by
-  change Ideal.absNorm (c.prod (fun v e => v.asIdeal ^ e)) = _
+for the ring of integers of a number field `F`, compatible with `Ideal.absNorm` (packaged
+existentially so downstream `tsum`/`Summable` rewrites never unfold `Equiv.ofBijective`). -/
+lemma exists_idealFactorizationEquiv (F : Type*) [Field F] [NumberField F] :
+    ∃ e : (HeightOneSpectrum (𝓞 F) →₀ ℕ) ≃ {I : Ideal (𝓞 F) // I ≠ ⊥},
+      ∀ c : HeightOneSpectrum (𝓞 F) →₀ ℕ,
+        Ideal.absNorm (e c).1 = c.prod (fun v m => (Ideal.absNorm v.asIdeal) ^ m) := by
+  refine ⟨Equiv.ofBijective (idealFactorizationFwd F) (idealFactorizationFwd_bijective F),
+    fun c => ?_⟩
+  change Ideal.absNorm (c.prod (fun v m => v.asIdeal ^ m)) = _
   rw [Finsupp.prod, Finsupp.prod, map_prod]
   refine Finset.prod_congr rfl fun v _ => map_pow Ideal.absNorm v.asIdeal (c v)
 
@@ -382,15 +375,10 @@ theorem hasProd_dedekindZeta_eulerProduct (F : Type*) [Field F] [NumberField F]
       (fun w : HeightOneSpectrum (𝓞 F) => (1 - (Ideal.absNorm w.asIdeal : ℂ) ^ (-s))⁻¹)
       (NumberField.dedekindZeta F s) := by
   classical
-  -- Step 1: Identify `NumberField.dedekindZeta F s` with `∑' I : {I : Ideal (𝓞 F) // I ≠ ⊥}, (absNorm I.1 : ℂ) ^ (-s)`
-  -- and establish absolute summability over `{I : Ideal (𝓞 F) // I ≠ ⊥}`!
   have hLsum : LSeriesSummable
       (fun n ↦ (Nat.card {I : Ideal (𝓞 F) // Ideal.absNorm I = n} : ℂ)) s :=
     dedekindZeta_lseriesSummable F hs
   let termI : {I : Ideal (𝓞 F) // I ≠ ⊥} → ℂ := fun I => (Ideal.absNorm I.1 : ℂ) ^ (-s)
-  have hnorm_pos_I : ∀ I : {I : Ideal (𝓞 F) // I ≠ ⊥}, 0 < Ideal.absNorm I.1 := fun I =>
-    Nat.pos_of_ne_zero (mt Ideal.absNorm_eq_zero_iff.mp I.2)
-  -- Fiberwise equivalence `{I : Ideal (𝓞 F) // I ≠ ⊥} ≃ Σ n : {n : ℕ // n ≠ 0}, {I : Ideal (𝓞 F) // Ideal.absNorm I = n.1}`
   let fibN : {I : Ideal (𝓞 F) // I ≠ ⊥} ≃
       Σ n : ℕ, {I : Ideal (𝓞 F) // I ≠ ⊥ ∧ Ideal.absNorm I = n} :=
     { toFun := fun I => ⟨Ideal.absNorm I.1, ⟨I.1, I.2, rfl⟩⟩
@@ -432,7 +420,10 @@ theorem hasProd_dedekindZeta_eulerProduct (F : Type*) [Field F] [NumberField F]
       rw [LSeries.term_of_ne_zero hn0, Complex.cpow_neg, div_eq_mul_inv, norm_mul,
         Complex.norm_natCast]
   have htermI_summable_norm : Summable (fun I : {I : Ideal (𝓞 F) // I ≠ ⊥} => ‖termI I‖) := by
-    rw [← fibN.symm.summable_iff, summable_sigma_of_nonneg (fun _ => norm_nonneg _)]
+    rw [← fibN.symm.summable_iff]
+    change Summable (fun p : Σ n : ℕ, {I : Ideal (𝓞 F) // I ≠ ⊥ ∧ Ideal.absNorm I = n} =>
+      ‖termI (fibN.symm p)‖)
+    rw [summable_sigma_of_nonneg (fun _ => norm_nonneg _)]
     refine ⟨fun n => ?_, ?_⟩
     · by_cases hn0 : n = 0
       · subst hn0
@@ -441,9 +432,10 @@ theorem hasProd_dedekindZeta_eulerProduct (F : Type*) [Field F] [NumberField F]
         exact summable_empty
       · have hfin_set : {I : Ideal (𝓞 F) | Ideal.absNorm I = n}.Finite :=
           Ideal.finite_setOfPred_absNorm_eq n
+        have : Finite {I : Ideal (𝓞 F) // Ideal.absNorm I = n} := hfin_set.to_subtype
         have : Finite {I : Ideal (𝓞 F) // I ≠ ⊥ ∧ Ideal.absNorm I = n} :=
           Finite.of_injective (fun x => (⟨x.1, x.2.2⟩ : {I : Ideal (𝓞 F) // Ideal.absNorm I = n}))
-            (fun _ _ h => Subtype.ext (congrArg Subtype.val h))
+            (fun _ _ h => Subtype.ext (Subtype.mk.inj h))
         exact Summable.of_finite
     · dsimp [fibN]
       simp_rw [hfib_sum_norm]
@@ -486,7 +478,7 @@ theorem hasProd_dedekindZeta_eulerProduct (F : Type*) [Field F] [NumberField F]
           LSeries.term_of_ne_zero hn0, Complex.cpow_neg, div_eq_mul_inv]
     · intro n
       exact (hsum_sigma.comp_injective sigma_mk_injective)
-  -- Step 2: Reindex along `idealFactorizationEquiv F` and apply `hasProd_finsupp_eulerProduct`!
+  obtain ⟨eFact, heFact_norm⟩ := exists_idealFactorizationEquiv F
   let fw : HeightOneSpectrum (𝓞 F) → ℂ := fun w => (Ideal.absNorm w.asIdeal : ℂ) ^ (-s)
   have hfw_norm : ∀ w : HeightOneSpectrum (𝓞 F), ‖fw w‖ < 1 := by
     intro w
@@ -500,11 +492,10 @@ theorem hasProd_dedekindZeta_eulerProduct (F : Type*) [Field F] [NumberField F]
       Complex.neg_re]
     exact Real.rpow_lt_one_of_one_lt_of_neg (Nat.one_lt_cast.mpr hw_gt_one) (by linarith)
   have hterm_eq_prod : ∀ c : HeightOneSpectrum (𝓞 F) →₀ ℕ,
-      termI (idealFactorizationEquiv F c) = c.prod (fun w e => fw w ^ e) := by
+      termI (eFact c) = c.prod (fun w e => fw w ^ e) := by
     intro c
     dsimp [termI]
-    rw [idealFactorizationEquiv_absNorm F c, Finsupp.prod, Finsupp.prod]
-    -- Prove `((∏ w ∈ c.support, (absNorm w)^c w) : ℂ) ^ (-s) = ∏ w ∈ c.support, fw w ^ c w`
+    rw [heFact_norm c, Finsupp.prod, Finsupp.prod]
     induction c.support using Finset.induction with
     | empty =>
       simp [Complex.one_cpow]
@@ -518,11 +509,135 @@ theorem hasProd_dedekindZeta_eulerProduct (F : Type*) [Field F] [NumberField F]
       exact natCast_pow_cpow_neg (Ideal.absNorm w.asIdeal) (c w) s
   have hc_summable :
       Summable (fun c : HeightOneSpectrum (𝓞 F) →₀ ℕ => ‖c.prod (fun w e => fw w ^ e)‖) := by
-    simp_rw [← hterm_eq_prod]
-    exact (idealFactorizationEquiv F).summable_iff.mpr htermI_summable_norm
-  rw [hzeta_eq_tsum_I, ← (idealFactorizationEquiv F).tsum_eq]
+    have hcomp :
+        (fun c : HeightOneSpectrum (𝓞 F) →₀ ℕ => ‖c.prod (fun w e => fw w ^ e)‖) =
+          (fun I : {I : Ideal (𝓞 F) // I ≠ ⊥} => ‖termI I‖) ∘ eFact := by
+      funext c
+      change ‖c.prod (fun w e => fw w ^ e)‖ = ‖termI (eFact c)‖
+      rw [hterm_eq_prod c]
+    rw [hcomp]
+    exact eFact.summable_iff.mpr htermI_summable_norm
+  rw [hzeta_eq_tsum_I, ← eFact.tsum_eq]
   simp_rw [hterm_eq_prod]
   exact hasProd_finsupp_eulerProduct fw hfw_norm hc_summable
+
+private lemma heightOne_comap_ne_bot {K M : Type}
+    [Field K] [NumberField K] [Field M] [NumberField M] [Algebra K M]
+    (w : HeightOneSpectrum (𝓞 M)) :
+    w.asIdeal.comap (algebraMap (𝓞 K) (𝓞 M)) ≠ ⊥ := by
+  intro hbot
+  apply w.ne_bot
+  have hmem : (Ideal.absNorm w.asIdeal : 𝓞 M) ∈ w.asIdeal := by
+    simpa using Ideal.absNorm_mem w.asIdeal
+  have hmemK : (Ideal.absNorm w.asIdeal : 𝓞 K) ∈
+      w.asIdeal.comap (algebraMap (𝓞 K) (𝓞 M)) := by
+    rw [Ideal.mem_comap, map_natCast]
+    exact hmem
+  rw [hbot, Ideal.mem_bot, Nat.cast_eq_zero, Ideal.absNorm_eq_zero_iff] at hmemK
+  exact hmemK
+
+private def heightOneComap (K M : Type)
+    [Field K] [NumberField K] [Field M] [NumberField M] [Algebra K M]
+    (w : HeightOneSpectrum (𝓞 M)) : HeightOneSpectrum (𝓞 K) :=
+  ⟨w.asIdeal.comap (algebraMap (𝓞 K) (𝓞 M)),
+   Ideal.IsPrime.comap (algebraMap (𝓞 K) (𝓞 M)),
+   heightOne_comap_ne_bot w⟩
+
+private lemma heightOneComap_fiber_finite {K M : Type}
+    [Field K] [NumberField K] [Field M] [NumberField M] [Algebra K M]
+    (v : HeightOneSpectrum (𝓞 K)) :
+    (heightOneComap K M ⁻¹' {v}).Finite := by
+  have hn0 : Ideal.absNorm v.asIdeal ≠ 0 :=
+    mt Ideal.absNorm_eq_zero_iff.mp v.ne_bot
+  have hmap_ne_bot : Ideal.map (algebraMap (𝓞 K) (𝓞 M)) v.asIdeal ≠ ⊥ := by
+    intro hbot
+    have hmemK : (Ideal.absNorm v.asIdeal : 𝓞 K) ∈ v.asIdeal := by
+      simpa using Ideal.absNorm_mem v.asIdeal
+    have hmemM : (Ideal.absNorm v.asIdeal : 𝓞 M) ∈
+        Ideal.map (algebraMap (𝓞 K) (𝓞 M)) v.asIdeal := by
+      rw [← map_natCast (algebraMap (𝓞 K) (𝓞 M))]
+      exact Ideal.mem_map_of_mem _ hmemK
+    rw [hbot, Ideal.mem_bot, Nat.cast_eq_zero] at hmemM
+    exact hn0 hmemM
+  refine (Ideal.finite_factors hmap_ne_bot).subset fun w hw => ?_
+  have hcomap : w.asIdeal.comap (algebraMap (𝓞 K) (𝓞 M)) = v.asIdeal :=
+    congrArg HeightOneSpectrum.asIdeal hw
+  change w.asIdeal ∣ Ideal.map (algebraMap (𝓞 K) (𝓞 M)) v.asIdeal
+  rw [Ideal.dvd_iff_le, Ideal.map_le_iff_le_comap, hcomap]
+
+/-- Finite-fiber `HasProd` grouping for any topological commutative monoid (requiring no
+`CommGroup` or `UniformSpace`, hence valid directly on `(ℂ, *)`): if `HasProd f a` and every fiber
+`g ⁻¹' {c}` of `g : β → γ` is finite, then `HasProd (fun c => ∏' b : g ⁻¹' {c}, f b) a`. -/
+lemma hasProd_fiberwise_of_finite_fibers {α β γ : Type*} [CommMonoid α] [TopologicalSpace α]
+    {f : β → α} {a : α} (hf : HasProd f a) (g : β → γ)
+    (hfin : ∀ c : γ, (g ⁻¹' {c}).Finite) :
+    HasProd (fun c : γ => ∏' b : g ⁻¹' {c}, f b) a := by
+  classical
+  rw [HasProd, SummationFilter.unconditional, Filter.tendsto_atTop'] at hf ⊢
+  intro U hU
+  obtain ⟨S₀, hS₀⟩ := hf U hU
+  refine ⟨S₀.image g, fun C hC => ?_⟩
+  let F : γ → Finset β := fun c => (hfin c).toFinset
+  have hS₀_sub : S₀ ⊆ C.biUnion F := by
+    intro b hb
+    refine Finset.mem_biUnion.mpr ⟨g b, hC (Finset.mem_image_of_mem g hb), ?_⟩
+    exact (hfin (g b)).mem_toFinset.mpr rfl
+  have hdisj : (C : Set γ).PairwiseDisjoint F := by
+    intro c₁ _ c₂ _ hne
+    change Disjoint (F c₁) (F c₂)
+    rw [Finset.disjoint_left]
+    intro b hb₁ hb₂
+    have h₁ : g b = c₁ := (hfin c₁).mem_toFinset.mp hb₁
+    have h₂ : g b = c₂ := (hfin c₂).mem_toFinset.mp hb₂
+    exact hne (h₁.symm.trans h₂)
+  have hprod_eq :
+      (∏ c ∈ C, ∏' b : g ⁻¹' {c}, f b.1) = ∏ b ∈ C.biUnion F, f b := by
+    rw [Finset.prod_biUnion hdisj]
+    refine Finset.prod_congr rfl fun c _ => ?_
+    let e : (g ⁻¹' {c}) ≃ {b // b ∈ F c} :=
+      { toFun := fun b => ⟨b.1, (hfin c).mem_toFinset.mpr b.2⟩
+        invFun := fun b => ⟨b.1, (hfin c).mem_toFinset.mp b.2⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl }
+    let _ : Fintype (g ⁻¹' {c}) := Fintype.ofEquiv _ e.symm
+    rw [tprod_fintype]
+    exact (Fintype.prod_equiv e (fun b => f b.1) (fun b : {b // b ∈ F c} => f b.1)
+      (fun _ => rfl)).trans (Finset.prod_coe_sort (F c) f)
+  rw [hprod_eq]
+  exact hS₀ (C.biUnion F) hS₀_sub
+
+private lemma heightOneComap_fiber_tprod_eq_finprod {K M : Type}
+    [Field K] [NumberField K] [Field M] [NumberField M] [Algebra K M]
+    (v : HeightOneSpectrum (𝓞 K)) (s : ℂ) :
+    (∏' w : heightOneComap K M ⁻¹' {v},
+        (1 - (Ideal.absNorm w.1.asIdeal : ℂ) ^ (-s))⁻¹) =
+      (∏ᶠ w : {w : HeightOneSpectrum (𝓞 M) //
+          w.asIdeal.comap (algebraMap (𝓞 K) (𝓞 M)) = v.asIdeal},
+        (1 - ((Ideal.absNorm v.asIdeal : ℂ) ^ (-s)) ^ (w.1.asIdeal.inertiaDeg (𝓞 K))))⁻¹ := by
+  classical
+  have : Finite (heightOneComap K M ⁻¹' {v}) := (heightOneComap_fiber_finite v).to_subtype
+  let Wv := {w : HeightOneSpectrum (𝓞 M) //
+    w.asIdeal.comap (algebraMap (𝓞 K) (𝓞 M)) = v.asIdeal}
+  let eFib : (heightOneComap K M ⁻¹' {v}) ≃ Wv :=
+    { toFun := fun w => ⟨w.1, congrArg HeightOneSpectrum.asIdeal w.2⟩
+      invFun := fun w => ⟨w.1, HeightOneSpectrum.ext w.2⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  let _ : Fintype (heightOneComap K M ⁻¹' {v}) := Fintype.ofFinite _
+  let _ : Fintype Wv := Fintype.ofEquiv _ eFib
+  rw [tprod_fintype, finprod_eq_prod_of_fintype, ← Finset.prod_inv_distrib]
+  refine Fintype.prod_equiv eFib _ _ fun w => ?_
+  congr 1
+  congr 1
+  have hcomap : w.1.asIdeal.comap (algebraMap (𝓞 K) (𝓞 M)) = v.asIdeal :=
+    congrArg HeightOneSpectrum.asIdeal w.2
+  have : w.1.asIdeal.LiesOver v.asIdeal := ⟨hcomap.symm⟩
+  have hnorm_pow :
+      Ideal.absNorm v.asIdeal ^ w.1.asIdeal.inertiaDeg (𝓞 K) = Ideal.absNorm w.1.asIdeal :=
+    Ideal.absNorm_pow_inertiaDeg (p := v.asIdeal) (q := w.1.asIdeal)
+  dsimp [eFib]
+  rw [← hnorm_pow]
+  exact natCast_pow_cpow_neg (Ideal.absNorm v.asIdeal) (w.1.asIdeal.inertiaDeg (𝓞 K)) s
 
 /-- **Tower Euler-product bridge between `cosetPermRep` and `NumberField.dedekindZeta`**:
 for any tower of number fields `K → M → L` (`K M L : Type`) with `[IsGalois K L]`, let
@@ -542,73 +657,16 @@ theorem hasProd_dedekindZeta_tower_cosetPermRep {K M L : Type}
     HasProd
       (fun v : HeightOneSpectrum (𝓞 K) => (P v ((Ideal.absNorm v.asIdeal : ℂ) ^ (-s)))⁻¹)
       (NumberField.dedekindZeta M s) := by
-  classical
-  have hinj_KM : Function.Injective (algebraMap (𝓞 K) (𝓞 M)) := by
-    intro a b hab
-    apply RingOfIntegers.ext
-    have hM : algebraMap K M (algebraMap (𝓞 K) K a) = algebraMap K M (algebraMap (𝓞 K) K b) := by
-      simpa only [← IsScalarTower.algebraMap_apply] using congrArg (algebraMap (𝓞 M) M) hab
-    exact (algebraMap K M).injective hM
-  let proj : HeightOneSpectrum (𝓞 M) → HeightOneSpectrum (𝓞 K) := fun w =>
-    ⟨w.asIdeal.comap (algebraMap (𝓞 K) (𝓞 M)),
-     Ideal.IsPrime.comap (algebraMap (𝓞 K) (𝓞 M)),
-     fun hbot => w.ne_bot (by
-       by_contra hw_ne
-       -- Wait: in an integral extension of Dedekind domains, if `w.comap = ⊥` then `w = ⊥`!
-       -- Indeed `Ideal.absNorm w.asIdeal ∈ w.asIdeal`, and `(Ideal.absNorm w.asIdeal : 𝓞 M) = algebraMap (𝓞 K) (𝓞 M) (Ideal.absNorm w.asIdeal)`!
-       have hmem : (Ideal.absNorm w.asIdeal : 𝓞 M) ∈ w.asIdeal := by
-         simpa using Ideal.absNorm_mem w.asIdeal
-       have hmemK : (Ideal.absNorm w.asIdeal : 𝓞 K) ∈
-           w.asIdeal.comap (algebraMap (𝓞 K) (𝓞 M)) := by
-         rw [Ideal.mem_comap, map_natCast]
-         exact hmem
-       rw [hbot, Ideal.mem_bot, Nat.cast_eq_zero, Ideal.absNorm_eq_zero_iff] at hmemK
-       exact hw_ne hmemK)⟩
-  have hM_prod := hasProd_dedekindZeta_eulerProduct M hs
-  have hfib := hM_prod.tprod_fiberwise proj
+  have hfib := hasProd_fiberwise_of_finite_fibers
+    (hasProd_dedekindZeta_eulerProduct M hs) (heightOneComap K M) heightOneComap_fiber_finite
   have hfun_eq :
       (fun v : HeightOneSpectrum (𝓞 K) => (P v ((Ideal.absNorm v.asIdeal : ℂ) ^ (-s)))⁻¹) =
         fun v : HeightOneSpectrum (𝓞 K) =>
-          ∏' w : proj ⁻¹' {v}, (1 - (Ideal.absNorm w.1.asIdeal : ℂ) ^ (-s))⁻¹ := by
+          ∏' w : heightOneComap K M ⁻¹' {v}, (1 - (Ideal.absNorm w.1.asIdeal : ℂ) ^ (-s))⁻¹ := by
     funext v
-    symm
-    have hmap_ne_bot : Ideal.map (algebraMap (𝓞 K) (𝓞 M)) v.asIdeal ≠ ⊥ := by
-      obtain ⟨a, ha_mem, ha_ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot v.ne_bot
-      intro hbot
-      have hmem_map : algebraMap (𝓞 K) (𝓞 M) a ∈ Ideal.map (algebraMap (𝓞 K) (𝓞 M)) v.asIdeal :=
-        Ideal.mem_map_of_mem _ ha_mem
-      rw [hbot, Ideal.mem_bot] at hmem_map
-      exact ha_ne (hinj_KM (hmem_map.trans (map_zero _).symm))
-    have hfib_finite : (proj ⁻¹' {v}).Finite := by
-      refine (Ideal.finite_factors hmap_ne_bot).subset fun w hw => ?_
-      have hcomap : w.asIdeal.comap (algebraMap (𝓞 K) (𝓞 M)) = v.asIdeal :=
-        congrArg HeightOneSpectrum.asIdeal hw
-      rw [Ideal.dvd_iff_le, Ideal.map_le_iff_le_comap, hcomap]
-    let Wv := {w : HeightOneSpectrum (𝓞 M) //
-      w.asIdeal.comap (algebraMap (𝓞 K) (𝓞 M)) = v.asIdeal}
-    let eFib : (proj ⁻¹' {v}) ≃ Wv :=
-      { toFun := fun w => ⟨w.1, congrArg HeightOneSpectrum.asIdeal w.2⟩
-        invFun := fun w => ⟨w.1, HeightOneSpectrum.ext w.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-    let _ : Fintype (proj ⁻¹' {v}) := @Fintype.ofFinite _ hfib_finite.to_subtype
-    let _ : Fintype Wv := Fintype.ofEquiv _ eFib
-    have hP_eq : P v = fun z =>
-        ∏ᶠ w : Wv, (1 - z ^ (w.1.asIdeal.inertiaDeg (𝓞 K))) :=
-      isEulerFactor_unique _ v (hP v) (isEulerFactor_cosetPermRep_tower (K := K) (M := M) (L := L) v)
-    rw [tprod_fintype, hP_eq, finprod_eq_prod_of_fintype, ← Finset.prod_inv_distrib]
-    refine Fintype.prod_equiv eFib _ _ fun w => ?_
-    congr 1
-    congr 1
-    have hcomap : w.1.asIdeal.comap (algebraMap (𝓞 K) (𝓞 M)) = v.asIdeal :=
-      congrArg HeightOneSpectrum.asIdeal w.2
-    have : w.1.asIdeal.LiesOver v.asIdeal := ⟨hcomap.symm⟩
-    have hnorm_pow :
-        Ideal.absNorm v.asIdeal ^ w.1.asIdeal.inertiaDeg (𝓞 K) = Ideal.absNorm w.1.asIdeal :=
-      Ideal.absNorm_pow_inertiaDeg (p := v.asIdeal) (q := w.1.asIdeal)
-    dsimp [eFib]
-    rw [← hnorm_pow]
-    exact natCast_pow_cpow_neg (Ideal.absNorm v.asIdeal) (w.1.asIdeal.inertiaDeg (𝓞 K)) s
+    have hP_eq := isEulerFactor_unique _ v (hP v)
+      (isEulerFactor_cosetPermRep_tower (K := K) (M := M) (L := L) v)
+    rw [heightOneComap_fiber_tprod_eq_finprod v s, hP_eq]
   rw [hfun_eq]
   exact hfib
 
@@ -852,49 +910,50 @@ under Alpöge's exact `ArtinConjecture`, for every finite extension `K / k` of n
 (`k K : Type`), `NumberField.dedekindZeta K s / NumberField.dedekindZeta k s` extends to an entire
 function `g : ℂ → ℂ` satisfying `g s * NumberField.dedekindZeta k s = NumberField.dedekindZeta K s`
 for all `1 < s.re`. -/
+private lemma exists_galois_closure_tower (k K : Type) [Field k] [NumberField k]
+    [Field K] [NumberField K] [Algebra k K] :
+    ∃ (L : Type) (_ : Field L) (_ : NumberField L) (_ : Algebra k L)
+      (_ : Algebra K L) (_ : IsScalarTower k K L), IsGalois k L := by
+  have : FiniteDimensional k K := Module.Finite.of_restrictScalars_finite ℚ k K
+  have : Algebra.IsAlgebraic k K := Algebra.IsAlgebraic.of_finite k K
+  let embK : K →ₐ[k] AlgebraicClosure k := IsAlgClosed.lift
+  let _ : Algebra K (AlgebraicClosure k) := embK.toRingHom.toAlgebra
+  have : IsScalarTower k K (AlgebraicClosure k) :=
+    IsScalarTower.of_algebraMap_eq fun x => (embK.commutes x).symm
+  have : NumberField ↥(IntermediateField.normalClosure k K (AlgebraicClosure k)) :=
+    NumberField.of_module_finite k ↥(IntermediateField.normalClosure k K (AlgebraicClosure k))
+  have hgal : IsGalois k ↥(IntermediateField.normalClosure k K (AlgebraicClosure k)) :=
+    { to_isSeparable := inferInstance, to_normal := inferInstance }
+  exact ⟨↥(IntermediateField.normalClosure k K (AlgebraicClosure k)),
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, hgal⟩
+
 theorem artinConjecture_implies_dedekindQuotient (hArtin : ArtinConjecture) :
     DedekindQuotient := by
   intro k K _ _ _ _ _
-  haveI : FiniteDimensional k K := Module.Finite.of_restrictScalars_finite ℚ k K
-  haveI : Algebra.IsAlgebraic k K := Algebra.IsAlgebraic.of_finite k K
-  let embK : K →ₐ[k] AlgebraicClosure k := IsAlgClosed.lift
-  letI : Algebra K (AlgebraicClosure k) := embK.toRingHom.toAlgebra
-  haveI : IsScalarTower k K (AlgebraicClosure k) :=
-    IsScalarTower.of_algebraMap_eq fun x => (embK.commutes x).symm
-  haveI : NumberField ↥(IntermediateField.normalClosure k K (AlgebraicClosure k)) :=
-    NumberField.of_module_finite k ↥(IntermediateField.normalClosure k K (AlgebraicClosure k))
-  haveI : IsGalois k ↥(IntermediateField.normalClosure k K (AlgebraicClosure k)) :=
-    { to_isSeparable := inferInstance, to_normal := inferInstance }
-  let H : Subgroup (↥(IntermediateField.normalClosure k K (AlgebraicClosure k)) ≃ₐ[k]
-      ↥(IntermediateField.normalClosure k K (AlgebraicClosure k))) :=
-    (AlgEquiv.restrictScalarsHom k :
-      (↥(IntermediateField.normalClosure k K (AlgebraicClosure k)) ≃ₐ[K]
-        ↥(IntermediateField.normalClosure k K (AlgebraicClosure k))) →*
-      (↥(IntermediateField.normalClosure k K (AlgebraicClosure k)) ≃ₐ[k]
-        ↥(IntermediateField.normalClosure k K (AlgebraicClosure k)))).range
+  obtain ⟨L, _, _, _, _, _, _⟩ := exists_galois_closure_tower k K
+  let H : Subgroup (L ≃ₐ[k] L) :=
+    (AlgEquiv.restrictScalarsHom k : (L ≃ₐ[K] L) →* (L ≃ₐ[k] L)).range
   obtain ⟨V₀, eSplit, hV₀_inv, heSplit_eq⟩ := cosetPermRep_augmentation_split H
   let P₀ := canonicalEulerFactor V₀.toRepresentation
   obtain ⟨g, hg_diff, hg_prod⟩ :=
     artinConjecture_entire_of_invariants_eq_bot hArtin
-      (Module.finrank ℂ V₀.toSubmodule) k
-      ↥(IntermediateField.normalClosure k K (AlgebraicClosure k)) V₀.toSubmodule rfl
+      (Module.finrank ℂ V₀.toSubmodule) k L V₀.toSubmodule rfl
       V₀.toRepresentation hV₀_inv P₀ (canonicalEulerFactor_spec _)
   let Pcoset : HeightOneSpectrum (𝓞 k) → ℂ → ℂ := fun v z => (1 - z) * P₀ v z
   have hPcoset_ef : ∀ v : HeightOneSpectrum (𝓞 k),
-      IsEulerFactor (cosetPermRep _ H) v (Pcoset v) := by
+      IsEulerFactor (cosetPermRep (L ≃ₐ[k] L) H) v (Pcoset v) := by
     intro v
     have hprod_ef :
-        IsEulerFactor ((1 : Representation ℂ _ ℂ).prod V₀.toRepresentation) v (Pcoset v) :=
-      isEulerFactor_prod (1 : Representation ℂ _ ℂ) V₀.toRepresentation v
-        (isEulerFactor_trivial_one (K := k)
-          (L := ↥(IntermediateField.normalClosure k K (AlgebraicClosure k))) v)
+        IsEulerFactor ((1 : Representation ℂ (L ≃ₐ[k] L) ℂ).prod V₀.toRepresentation) v
+          (Pcoset v) :=
+      isEulerFactor_prod (1 : Representation ℂ (L ≃ₐ[k] L) ℂ) V₀.toRepresentation v
+        (isEulerFactor_trivial_one (K := k) (L := L) v)
         (canonicalEulerFactor_spec _ v)
     exact isEulerFactor_congr_equiv _ _ eSplit heSplit_eq v hprod_ef
   refine ⟨g, hg_diff, fun s hs => ?_⟩
   have hzeta_k := hasProd_dedekindZeta_eulerProduct k hs
   have hzeta_K := hasProd_dedekindZeta_tower_cosetPermRep
-    (K := k) (M := K) (L := ↥(IntermediateField.normalClosure k K (AlgebraicClosure k)))
-    Pcoset hPcoset_ef hs
+    (K := k) (M := K) (L := L) Pcoset hPcoset_ef hs
   have hmul := (hg_prod s hs).mul hzeta_k
   have hmul_eq : HasProd
       (fun v : HeightOneSpectrum (𝓞 k) => (Pcoset v ((Ideal.absNorm v.asIdeal : ℂ) ^ (-s)))⁻¹)
@@ -1156,8 +1215,8 @@ lemma compositum_cosetPermRep_split {G : Type} [Group G] [Finite G] (H₁ H₂ :
 /-- Fixing subgroup of an intermediate field `E ≤ L_field` inside `Gal(↥L_field / ℚ)`. -/
 private def intermediateSubgroup (L_field E : IntermediateField ℚ (AlgebraicClosure ℚ))
     (hEL : E ≤ L_field) : Subgroup (↥L_field ≃ₐ[ℚ] ↥L_field) :=
-  letI : Algebra ↥E ↥L_field := (IntermediateField.inclusion hEL).toRingHom.toAlgebra
-  haveI : IsScalarTower ℚ ↥E ↥L_field :=
+  let _ : Algebra ↥E ↥L_field := (IntermediateField.inclusion hEL).toRingHom.toAlgebra
+  have : IsScalarTower ℚ ↥E ↥L_field :=
     IsScalarTower.of_algebraMap_eq fun q =>
       ((IntermediateField.inclusion hEL).commutes q).symm
   (AlgEquiv.restrictScalarsHom ℚ :
@@ -1169,8 +1228,8 @@ private lemma mem_intermediateSubgroup_iff_fixes
     (g : ↥L_field ≃ₐ[ℚ] ↥L_field) :
     g ∈ intermediateSubgroup L_field E hEL ↔
       ∀ x : ↥L_field, (x : AlgebraicClosure ℚ) ∈ E → g x = x := by
-  letI : Algebra ↥E ↥L_field := (IntermediateField.inclusion hEL).toRingHom.toAlgebra
-  haveI : IsScalarTower ℚ ↥E ↥L_field :=
+  let _ : Algebra ↥E ↥L_field := (IntermediateField.inclusion hEL).toRingHom.toAlgebra
+  have : IsScalarTower ℚ ↥E ↥L_field :=
     IsScalarTower.of_algebraMap_eq fun q =>
       ((IntermediateField.inclusion hEL).commutes q).symm
   change g ∈ (AlgEquiv.restrictScalarsHom ℚ :
@@ -1200,25 +1259,42 @@ private lemma hasProd_dedekindZeta_intermediateSubgroup
     HasProd
       (fun v : HeightOneSpectrum (𝓞 ℚ) => (P v ((Ideal.absNorm v.asIdeal : ℂ) ^ (-s)))⁻¹)
       (NumberField.dedekindZeta ↥E s) := by
-  letI : Algebra ↥E ↥L_field := (IntermediateField.inclusion hEL).toRingHom.toAlgebra
-  haveI : IsScalarTower ℚ ↥E ↥L_field :=
+  let _ : Algebra ↥E ↥L_field := (IntermediateField.inclusion hEL).toRingHom.toAlgebra
+  have : IsScalarTower ℚ ↥E ↥L_field :=
     IsScalarTower.of_algebraMap_eq fun q =>
       ((IntermediateField.inclusion hEL).commutes q).symm
   exact hasProd_dedekindZeta_tower_cosetPermRep (K := ℚ) (M := ↥E) (L := ↥L_field) P hP hs
 
-/-- **Unconditional `ArtinConjecture → DedekindCompositum` reduction**:
-under Alpöge's exact `ArtinConjecture`, for all number fields `K, M : IntermediateField ℚ (AlgebraicClosure ℚ)`,
-there exists an entire function `g : ℂ → ℂ` such that
-`g s * (dedekindZeta K s * dedekindZeta M s) = dedekindZeta ↥(K ⊔ M) s * dedekindZeta ↥(K ⊓ M) s`
-for all `1 < s.re`. -/
-theorem artinConjecture_implies_dedekindCompositum (hArtin : ArtinConjecture) :
-    DedekindCompositum := by
-  intro K M _ _ _ _
-  haveI : FiniteDimensional ℚ ↥(K ⊔ M) := inferInstance
-  haveI : NumberField ↥(IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ)) :=
+private lemma exists_compositum_galois_subgroups
+    (K M : IntermediateField ℚ (AlgebraicClosure ℚ))
+    [NumberField K] [NumberField M] [NumberField ↥(K ⊔ M)] [NumberField ↥(K ⊓ M)] :
+    ∃ (L : Type) (_ : Field L) (_ : NumberField L) (_ : Algebra ℚ L) (_ : IsGalois ℚ L)
+      (HK HM : Subgroup (L ≃ₐ[ℚ] L)),
+      (∀ (P : HeightOneSpectrum (𝓞 ℚ) → ℂ → ℂ),
+        (∀ v, IsEulerFactor (cosetPermRep (L ≃ₐ[ℚ] L) HK) v (P v)) →
+        ∀ {s : ℂ}, 1 < s.re →
+          HasProd (fun v => (P v ((Ideal.absNorm v.asIdeal : ℂ) ^ (-s)))⁻¹)
+            (NumberField.dedekindZeta ↥K s)) ∧
+      (∀ (P : HeightOneSpectrum (𝓞 ℚ) → ℂ → ℂ),
+        (∀ v, IsEulerFactor (cosetPermRep (L ≃ₐ[ℚ] L) HM) v (P v)) →
+        ∀ {s : ℂ}, 1 < s.re →
+          HasProd (fun v => (P v ((Ideal.absNorm v.asIdeal : ℂ) ^ (-s)))⁻¹)
+            (NumberField.dedekindZeta ↥M s)) ∧
+      (∀ (P : HeightOneSpectrum (𝓞 ℚ) → ℂ → ℂ),
+        (∀ v, IsEulerFactor (cosetPermRep (L ≃ₐ[ℚ] L) (HK ⊓ HM)) v (P v)) →
+        ∀ {s : ℂ}, 1 < s.re →
+          HasProd (fun v => (P v ((Ideal.absNorm v.asIdeal : ℂ) ^ (-s)))⁻¹)
+            (NumberField.dedekindZeta ↥(K ⊔ M) s)) ∧
+      (∀ (P : HeightOneSpectrum (𝓞 ℚ) → ℂ → ℂ),
+        (∀ v, IsEulerFactor (cosetPermRep (L ≃ₐ[ℚ] L) (HK ⊔ HM)) v (P v)) →
+        ∀ {s : ℂ}, 1 < s.re →
+          HasProd (fun v => (P v ((Ideal.absNorm v.asIdeal : ℂ) ^ (-s)))⁻¹)
+            (NumberField.dedekindZeta ↥(K ⊓ M) s)) := by
+  have : FiniteDimensional ℚ ↥(K ⊔ M) := inferInstance
+  have : NumberField ↥(IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ)) :=
     NumberField.of_module_finite ℚ
       ↥(IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ))
-  haveI : IsGalois ℚ ↥(IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ)) :=
+  have hgal : IsGalois ℚ ↥(IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ)) :=
     { to_isSeparable := inferInstance, to_normal := inferInstance }
   have hle_sup :
       K ⊔ M ≤ IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ) :=
@@ -1248,7 +1324,8 @@ theorem artinConjecture_implies_dedekindCompositum (hArtin : ArtinConjecture) :
       mem_intermediateSubgroup_iff_fixes _ M hle_M g]
     constructor
     · intro hsup
-      exact ⟨fun x hx => hsup x (le_sup_left hx), fun x hx => hsup x (le_sup_right hx)⟩
+      exact ⟨fun x hx => hsup x ((le_sup_left : K ≤ K ⊔ M) hx),
+        fun x hx => hsup x ((le_sup_right : M ≤ K ⊔ M) hx)⟩
     · rintro ⟨hK, hM⟩
       let Fg : IntermediateField ℚ (AlgebraicClosure ℚ) :=
         { carrier := {z : AlgebraicClosure ℚ |
@@ -1258,9 +1335,6 @@ theorem artinConjecture_implies_dedekindCompositum (hArtin : ArtinConjecture) :
             rintro _ _ ⟨x, rfl, hx⟩ ⟨y, rfl, hy⟩
             exact ⟨x + y, rfl, by rw [map_add, hx, hy]⟩
           zero_mem' := ⟨0, rfl, map_zero g⟩
-          neg_mem' := by
-            rintro _ ⟨x, rfl, hx⟩
-            exact ⟨-x, rfl, by rw [map_neg, hx]⟩
           mul_mem' := by
             rintro _ _ ⟨x, rfl, hx⟩ ⟨y, rfl, hy⟩
             exact ⟨x * y, rfl, by rw [map_mul, hx, hy]⟩
@@ -1280,13 +1354,12 @@ theorem artinConjecture_implies_dedekindCompositum (hArtin : ArtinConjecture) :
     apply le_antisymm
     · intro g hg
       rw [mem_intermediateSubgroup_iff_fixes _ (K ⊓ M) hle_inf g] at hg
-      let J := HK ⊔ HM
-      rw [← IntermediateField.fixingSubgroup_fixedField J]
+      rw [← IntermediateField.fixingSubgroup_fixedField (HK ⊔ HM)]
       rintro ⟨x, hxJ⟩
       have hxK : (x : AlgebraicClosure ℚ) ∈ K := by
-        letI : Algebra ↥K ↥(IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ)) :=
+        let _ : Algebra ↥K ↥(IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ)) :=
           (IntermediateField.inclusion hle_K).toRingHom.toAlgebra
-        haveI : IsScalarTower ℚ ↥K
+        have : IsScalarTower ℚ ↥K
             ↥(IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ)) :=
           IsScalarTower.of_algebraMap_eq fun q =>
             ((IntermediateField.inclusion hle_K).commutes q).symm
@@ -1312,9 +1385,9 @@ theorem artinConjecture_implies_dedekindCompositum (hArtin : ArtinConjecture) :
         rw [hval]
         exact y.2
       have hxM : (x : AlgebraicClosure ℚ) ∈ M := by
-        letI : Algebra ↥M ↥(IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ)) :=
+        let _ : Algebra ↥M ↥(IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ)) :=
           (IntermediateField.inclusion hle_M).toRingHom.toAlgebra
-        haveI : IsScalarTower ℚ ↥M
+        have : IsScalarTower ℚ ↥M
             ↥(IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ)) :=
           IsScalarTower.of_algebraMap_eq fun q =>
             ((IntermediateField.inclusion hle_M).commutes q).symm
@@ -1349,57 +1422,76 @@ theorem artinConjecture_implies_dedekindCompositum (hArtin : ArtinConjecture) :
         rw [mem_intermediateSubgroup_iff_fixes _ M hle_M g] at hg
         rw [mem_intermediateSubgroup_iff_fixes _ (K ⊓ M) hle_inf g]
         exact fun x hx => hg x hx.2
+  have hSup_bridge : ∀ (P : HeightOneSpectrum (𝓞 ℚ) → ℂ → ℂ),
+      (∀ v, IsEulerFactor (cosetPermRep _ (HK ⊓ HM)) v (P v)) →
+      ∀ {s : ℂ}, 1 < s.re →
+        HasProd (fun v => (P v ((Ideal.absNorm v.asIdeal : ℂ) ^ (-s)))⁻¹)
+          (NumberField.dedekindZeta ↥(K ⊔ M) s) := by
+    intro P hP s hs
+    have hPSup : ∀ v, IsEulerFactor (cosetPermRep _ HSup) v (P v) :=
+      hHSup_eq.symm ▸ hP
+    exact hasProd_dedekindZeta_intermediateSubgroup _ (K ⊔ M) hle_sup P hPSup hs
+  have hInf_bridge : ∀ (P : HeightOneSpectrum (𝓞 ℚ) → ℂ → ℂ),
+      (∀ v, IsEulerFactor (cosetPermRep _ (HK ⊔ HM)) v (P v)) →
+      ∀ {s : ℂ}, 1 < s.re →
+        HasProd (fun v => (P v ((Ideal.absNorm v.asIdeal : ℂ) ^ (-s)))⁻¹)
+          (NumberField.dedekindZeta ↥(K ⊓ M) s) := by
+    intro P hP s hs
+    have hPInf : ∀ v, IsEulerFactor (cosetPermRep _ HInf) v (P v) :=
+      hHInf_eq.symm ▸ hP
+    exact hasProd_dedekindZeta_intermediateSubgroup _ (K ⊓ M) hle_inf P hPInf hs
+  exact ⟨↥(IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ)),
+    inferInstance, inferInstance, inferInstance, hgal, HK, HM,
+    fun P hP _ hs => hasProd_dedekindZeta_intermediateSubgroup _ K hle_K P hP hs,
+    fun P hP _ hs => hasProd_dedekindZeta_intermediateSubgroup _ M hle_M P hP hs,
+    hSup_bridge, hInf_bridge⟩
+
+/-- **Unconditional `ArtinConjecture → DedekindCompositum` reduction**:
+under Alpöge's exact `ArtinConjecture`, for all number fields `K, M : IntermediateField ℚ (AlgebraicClosure ℚ)`,
+there exists an entire function `g : ℂ → ℂ` such that
+`g s * (dedekindZeta K s * dedekindZeta M s) = dedekindZeta ↥(K ⊔ M) s * dedekindZeta ↥(K ⊓ M) s`
+for all `1 < s.re`. -/
+theorem artinConjecture_implies_dedekindCompositum (hArtin : ArtinConjecture) :
+    DedekindCompositum := by
+  intro K M _ _ _ _
+  obtain ⟨L, _, _, _, _, HK, HM, hBridgeK, hBridgeM, hBridgeSup, hBridgeInf⟩ :=
+    exists_compositum_galois_subgroups K M
   obtain ⟨W, eComp, hW_inv, heComp_eq⟩ := compositum_cosetPermRep_split HK HM
   let PW := canonicalEulerFactor W.toRepresentation
   obtain ⟨g, hg_diff, hg_prod⟩ :=
     artinConjecture_entire_of_invariants_eq_bot hArtin
-      (Module.finrank ℂ W.toSubmodule) ℚ
-      ↥(IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ)) W.toSubmodule rfl
+      (Module.finrank ℂ W.toSubmodule) ℚ L W.toSubmodule rfl
       W.toRepresentation hW_inv PW (canonicalEulerFactor_spec _)
-  let PK := canonicalEulerFactor (cosetPermRep _ HK)
-  let PM := canonicalEulerFactor (cosetPermRep _ HM)
-  let PSup := canonicalEulerFactor (cosetPermRep _ (HK ⊓ HM))
-  let PInf := canonicalEulerFactor (cosetPermRep _ (HK ⊔ HM))
+  let PK := canonicalEulerFactor (cosetPermRep (L ≃ₐ[ℚ] L) HK)
+  let PM := canonicalEulerFactor (cosetPermRep (L ≃ₐ[ℚ] L) HM)
+  let PSup := canonicalEulerFactor (cosetPermRep (L ≃ₐ[ℚ] L) (HK ⊓ HM))
+  let PInf := canonicalEulerFactor (cosetPermRep (L ≃ₐ[ℚ] L) (HK ⊔ HM))
   have hP_balance : ∀ (v : HeightOneSpectrum (𝓞 ℚ)) (z : ℂ),
       (PK v z * PM v z) * PW v z = PSup v z * PInf v z := by
     intro v z
-    have hB_ef : IsEulerFactor ((cosetPermRep _ HK).prod (cosetPermRep _ HM)) v
-        (fun w => PK v w * PM v w) :=
+    have hB_ef :
+        IsEulerFactor ((cosetPermRep (L ≃ₐ[ℚ] L) HK).prod (cosetPermRep (L ≃ₐ[ℚ] L) HM)) v
+          (fun w => PK v w * PM v w) :=
       isEulerFactor_prod _ _ v (canonicalEulerFactor_spec _ v) (canonicalEulerFactor_spec _ v)
     have hBW_ef : IsEulerFactor
-        (((cosetPermRep _ HK).prod (cosetPermRep _ HM)).prod W.toRepresentation) v
+        (((cosetPermRep (L ≃ₐ[ℚ] L) HK).prod (cosetPermRep (L ≃ₐ[ℚ] L) HM)).prod
+          W.toRepresentation) v
         (fun w => (PK v w * PM v w) * PW v w) :=
       isEulerFactor_prod _ _ v hB_ef (canonicalEulerFactor_spec _ v)
     have hDC_from_e : IsEulerFactor
-        ((cosetPermRep _ (HK ⊓ HM)).prod (cosetPermRep _ (HK ⊔ HM))) v
+        ((cosetPermRep (L ≃ₐ[ℚ] L) (HK ⊓ HM)).prod (cosetPermRep (L ≃ₐ[ℚ] L) (HK ⊔ HM))) v
         (fun w => (PK v w * PM v w) * PW v w) :=
       isEulerFactor_congr_equiv _ _ eComp heComp_eq v hBW_ef
     have hDC_direct : IsEulerFactor
-        ((cosetPermRep _ (HK ⊓ HM)).prod (cosetPermRep _ (HK ⊔ HM))) v
+        ((cosetPermRep (L ≃ₐ[ℚ] L) (HK ⊓ HM)).prod (cosetPermRep (L ≃ₐ[ℚ] L) (HK ⊔ HM))) v
         (fun w => PSup v w * PInf v w) :=
       isEulerFactor_prod _ _ v (canonicalEulerFactor_spec _ v) (canonicalEulerFactor_spec _ v)
     exact congrFun (isEulerFactor_unique _ v hDC_from_e hDC_direct) z
   refine ⟨g, hg_diff, fun s hs => ?_⟩
-  have hzeta_K :=
-    hasProd_dedekindZeta_intermediateSubgroup
-      (IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ)) K hle_K
-      PK (canonicalEulerFactor_spec _) hs
-  have hzeta_M :=
-    hasProd_dedekindZeta_intermediateSubgroup
-      (IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ)) M hle_M
-      PM (canonicalEulerFactor_spec _) hs
-  have hPSup_ef : ∀ v, IsEulerFactor (cosetPermRep _ HSup) v (PSup v) := by
-    intro v; dsimp [HSup]; rw [hHSup_eq]; exact canonicalEulerFactor_spec _ v
-  have hPInf_ef : ∀ v, IsEulerFactor (cosetPermRep _ HInf) v (PInf v) := by
-    intro v; dsimp [HInf]; rw [hHInf_eq]; exact canonicalEulerFactor_spec _ v
-  have hzeta_Sup :=
-    hasProd_dedekindZeta_intermediateSubgroup
-      (IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ)) (K ⊔ M) hle_sup
-      PSup hPSup_ef hs
-  have hzeta_Inf :=
-    hasProd_dedekindZeta_intermediateSubgroup
-      (IntermediateField.normalClosure ℚ ↥(K ⊔ M) (AlgebraicClosure ℚ)) (K ⊓ M) hle_inf
-      PInf hPInf_ef hs
+  have hzeta_K := hBridgeK PK (canonicalEulerFactor_spec _) hs
+  have hzeta_M := hBridgeM PM (canonicalEulerFactor_spec _) hs
+  have hzeta_Sup := hBridgeSup PSup (canonicalEulerFactor_spec _) hs
+  have hzeta_Inf := hBridgeInf PInf (canonicalEulerFactor_spec _) hs
   have hLHS := (hg_prod s hs).mul (hzeta_K.mul hzeta_M)
   have hRHS := hzeta_Sup.mul hzeta_Inf
   have hLHS' : HasProd
@@ -1417,7 +1509,9 @@ theorem artinConjecture_implies_dedekindCompositum (hArtin : ArtinConjecture) :
               (PM v ((Ideal.absNorm v.asIdeal : ℂ) ^ (-s)))⁻¹)) := by
       funext v
       set z := (Ideal.absNorm v.asIdeal : ℂ) ^ (-s)
-      rw [← mul_inv (PK v z) (PM v z), mul_comm (PW v z)⁻¹, ← mul_inv, hP_balance v z, mul_inv]
+      rw [← mul_inv (PSup v z) (PInf v z), ← hP_balance v z,
+        mul_inv (PK v z * PM v z) (PW v z), mul_inv (PK v z) (PM v z),
+        mul_comm ((PK v z)⁻¹ * (PM v z)⁻¹) (PW v z)⁻¹]
     rwa [hfun]
   exact hLHS'.unique hRHS
 

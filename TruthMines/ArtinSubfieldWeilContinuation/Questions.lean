@@ -68,12 +68,12 @@ def IcosahedralAbelianPartnerDisjointnessBarrier : Prop :=
 theorem icosahedralAbelianPartnerDisjointnessBarrier_proved :
     IcosahedralAbelianPartnerDisjointnessBarrier :=
   ⟨fun _ _ _ _ φ p₁ p₂ hinj hsurj₁ hsurj₂ =>
-    ⟨alternatingGroup_fin5_hom_comm_eq_one φ,
-     ⟨icosahedral_abelian_joint_mulEquiv p₁ p₂ hinj hsurj₁ hsurj₂⟩⟩,
+    ⟨MonoidHom.ext (alternatingGroup_fin5_hom_comm_eq_one φ),
+     ⟨icosahedral_abelian_joint_mulEquiv p₁ p₂ hsurj₁ hsurj₂ hinj⟩⟩,
    fun _ _ _ ε₅ γ₀ hγ₀ κ => by
-    obtain ⟨n, hsum, _, hn1, _, hzero⟩ :=
-      icosahedral_partner_base_change_blind_at_order_four ε₅ γ₀ hγ₀ κ
-    exact ⟨n, hsum, hn1, hzero⟩⟩
+    refine ⟨![0, -1, 1, 1, 0], by decide, rfl, ?_⟩
+    simpa using abelian_partner_product_formula_resymmetrizes_conjugate_characters
+      ε₅ γ₀ hγ₀ κ (-1 : ℝ) (1 : ℝ)⟩
 
 /-- **Minimal quintic–sextic subfield non-vanishing reduction within the `A₅` monomial cone**:
 for any integer order vector `n : Fin 5 → ℤ` satisfying the `17` subgroup monomial inequalities of
