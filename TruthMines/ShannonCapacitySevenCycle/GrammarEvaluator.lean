@@ -1375,7 +1375,7 @@ def checkProductTile (sepLByA : BST (BST Nat)) (sepRPacked rowsPacked : BST Nat)
     (auHints : List (Nat × Nat))
     (buGroups : List (Nat × Nat)) : Bool :=
   seqBST pow256BST fun p256 =>
-  checkProductTileAux bLoop8 bLoop11 bLoop12 bLoop13 p256
+  checkProductTileAux bLoop8 bLoop14 bLoop14 bLoop13 p256
     sepLByA sepRPacked rowsPacked sepGByA nG uLo uCnt vLo V wBits actAvPacked
     bvGroups auHints buGroups
 
