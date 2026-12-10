@@ -2,13 +2,13 @@ import TruthMines.UnitEquilateralTriangleDensity.Defs
 import Mathlib.Analysis.Real.Sqrt
 
 /-!
-# Algebraic Coordinate Ring `ℤ[ω, η]` and the 20-Point Coupled Moser-Spindle Probe
+# Algebraic Coordinate Ring `ℤ[ω, η]` and the 23-Point Coupled Moser-Spindle Probe
 
 Represents points `a + b ω + c η + e ω η` (`ω = (1 + i √3) / 2`, `η = (5 + i √11) / 6`) by
 exact integer quadruples `⟨a, b, c, e⟩` and embeds them into `Plane = ℝ²`, proving the exact
-algebraic squared-distance formula `144 * dist² = A + B √33` and certifying all `18` unit
-equilateral triangles of the 20-point coupled Moser-spindle configuration used in the
-`110559 / 200000 = 0.552795` upper-bound certificate.
+algebraic squared-distance formula `144 * dist² = A + B √33` and certifying all `24` unit
+equilateral triangles of the 23-point coupled Moser-spindle configuration used in the
+`1726 / 3125 = 0.55232` upper-bound certificate.
 -/
 
 set_option autoImplicit false
@@ -83,54 +83,63 @@ theorem dist_toPlane_eq_one_of_sqDist144 {p q : ZOmegaEta}
   have hnn : 0 ≤ dist p.toPlane q.toPlane := dist_nonneg
   nlinarith
 
-/-- The 20-point coupled Moser-spindle configuration in `ℤ[ω, η]` (ordered with the 4-triangle
-6-vertex core at indices `0..5` for balanced depth-14 prefix slicing). -/
+/-- The 23-point coupled Moser-spindle configuration in `ℤ[ω, η]` (ordered with the 6-triangle
+9-vertex core at indices `0..8` for balanced depth-14 prefix slicing). -/
 def coupledSpindlePoints : Array ZOmegaEta := #[
+  ⟨0, 3, 4, 0⟩,
+  ⟨0, 4, 4, 0⟩,
   ⟨2, 2, 2, 1⟩,
   ⟨1, 3, 2, 1⟩,
   ⟨2, 3, 2, 1⟩,
+  ⟨1, 4, 3, -1⟩,
+  ⟨-1, 4, 4, 0⟩,
+  ⟨0, 5, 3, -1⟩,
+  ⟨1, 5, 3, -1⟩,
+  ⟨3, 3, 1, 0⟩,
+  ⟨2, 4, 1, 0⟩,
   ⟨3, 3, 2, 1⟩,
   ⟨1, 4, 2, 1⟩,
-  ⟨2, 4, 2, 1⟩,
-  ⟨0, 3, 4, 0⟩,
+  ⟨4, 1, 0, 2⟩,
   ⟨1, 1, 3, 2⟩,
   ⟨3, 0, 1, 3⟩,
   ⟨3, 1, 1, 3⟩,
+  ⟨2, 2, 1, 3⟩,
   ⟨2, 1, 1, 3⟩,
+  ⟨2, 4, 2, 1⟩,
   ⟨0, 2, 3, 2⟩,
   ⟨1, 2, 3, 2⟩,
-  ⟨3, 3, 1, 0⟩,
-  ⟨0, 4, 4, 0⟩,
-  ⟨4, 1, 0, 2⟩,
-  ⟨1, 4, 3, -1⟩,
-  ⟨-1, 4, 4, 0⟩,
-  ⟨2, 2, 1, 3⟩,
-  ⟨2, 4, 1, 0⟩
+  ⟨3, 2, 0, 2⟩
 ]
 
-/-- The 18 unit equilateral triangles `(i, j, k)` (`i < j < k`) inside `coupledSpindlePoints`. -/
+/-- The 24 unit equilateral triangles `(i, j, k)` (`i < j < k`) inside `coupledSpindlePoints`. -/
 def coupledSpindleTriangles : List (Nat × Nat × Nat) := [
-  (0, 1, 2),
-  (0, 6, 7),
-  (0, 6, 16),
-  (0, 7, 8),
-  (0, 8, 15),
-  (0, 13, 15),
-  (0, 13, 16),
-  (1, 2, 4),
-  (1, 10, 11),
-  (1, 11, 17),
-  (2, 3, 5),
-  (2, 4, 5),
-  (2, 9, 12),
-  (2, 12, 14),
-  (6, 14, 17),
-  (7, 11, 12),
-  (8, 9, 10),
-  (9, 10, 18)
+  (0, 1, 6),
+  (0, 2, 5),
+  (0, 2, 14),
+  (1, 4, 8),
+  (1, 4, 21),
+  (2, 3, 4),
+  (2, 5, 9),
+  (2, 9, 13),
+  (2, 13, 15),
+  (2, 14, 15),
+  (3, 4, 12),
+  (3, 6, 7),
+  (3, 6, 20),
+  (3, 7, 10),
+  (3, 10, 22),
+  (3, 18, 20),
+  (3, 18, 22),
+  (4, 11, 19),
+  (4, 12, 19),
+  (4, 16, 21),
+  (5, 7, 8),
+  (14, 20, 21),
+  (15, 16, 18),
+  (16, 17, 18)
 ]
 
-/-- Boolean check that all 20 points are pairwise distinct (`sqDist144 ≠ ⟨0, 0⟩`) and every
+/-- Boolean check that all 23 points are pairwise distinct (`sqDist144 ≠ ⟨0, 0⟩`) and every
 listed triple `(i, j, k)` in `coupledSpindleTriangles` has all three `sqDist144 = ⟨144, 0⟩`. -/
 def verifyProbeGeometry : Bool :=
   let pts := coupledSpindlePoints

@@ -1,4 +1,4 @@
-import TruthMines.UnitEquilateralTriangleDensity.SpectralFloorChecker
+import TruthMines.UnitEquilateralTriangleDensity.DiscreteSpectralChecker
 
 /-!
 # Contractive 2×2 ODE Taylor Half-Step March Certificates (`c ∈ [1, 1523]`)

@@ -1,6 +1,6 @@
 import TruthMines.UnitEquilateralTriangleDensity.BesselJZeroBounds
 import TruthMines.UnitEquilateralTriangleDensity.AlgebraicProbe
-import TruthMines.UnitEquilateralTriangleDensity.BesselCenterTreeData
+import TruthMines.UnitEquilateralTriangleDensity.DiscreteSpectralChecker
 
 /-!
 # Pure-Kernel Fixed-Point Spectral Floor Verifier (`H(t) = ∑ w_r J₀(r t) ≥ a`)
@@ -13,9 +13,9 @@ soundness against `besselJ0`:
   only C++ kernel `Nat` primitives and is unconditionally sound for all `Nat` inputs.
 - Contractive 2×2 ODE Taylor half-step marching certifies `besselCenterTree` enclosures of
   `(J₀(c), J₀'(c))` at all integer centers `c ∈ {0, …, 1523}`.
-- Dyadic interval trees certify `H(t) ≥ -15700286` on `(0, 512]` via
+- Dyadic interval trees certify `H(t) ≥ -46382200` on `(0, 512]` via
   `secant_lower_bound_of_abs_deriv2_le`, and exact algebraic `ℤ[√33]` degree-4 witnesses certify
-  `H(t) ≥ -15700286` on `[512, ∞)` via `abs_besselJ0_le_inv_sqrt`.
+  `H(t) ≥ -46382200` on `[512, ∞)` via `abs_besselJ0_le_inv_sqrt`.
 -/
 
 set_option autoImplicit false
@@ -29,47 +29,6 @@ noncomputable section
 def IvEncloses (b : Nat) (S : ℝ) (iv : Nat × Nat) (x : ℝ) : Prop :=
   -S * x ≤ ((iv.1 : ℤ) - (b : ℤ) : ℝ) ∧ S * x ≤ ((iv.2 : ℤ) - (b : ℤ) : ℝ)
 
-def ivZero (b : Nat) : Nat × Nat := (b, b)
-
-def ivNeg (iv : Nat × Nat) : Nat × Nat := (iv.2, iv.1)
-
-def ivAdd (b : Nat) (u v : Nat × Nat) : Nat × Nat :=
-  (Nat.sub (Nat.add u.1 v.1) b, Nat.sub (Nat.add u.2 v.2) b)
-
-def ivWiden (iv : Nat × Nat) (r : Nat) : Nat × Nat :=
-  (Nat.add iv.1 r, Nat.add iv.2 r)
-
-def bMulNatHi (b u c : Nat) : Nat :=
-  Nat.sub (Nat.add (Nat.mul u c) b) (Nat.mul b c)
-
-def ivMulNat (b : Nat) (iv : Nat × Nat) (c : Nat) : Nat × Nat :=
-  (bMulNatHi b iv.1 c, bMulNatHi b iv.2 c)
-
-def bCeilDivHi (b u d : Nat) : Nat :=
-  let dm1 := Nat.sub d 1
-  Nat.div (Nat.add (Nat.add u (Nat.mul b dm1)) dm1) d
-
-def ivDivNat (b : Nat) (iv : Nat × Nat) (d : Nat) : Nat × Nat :=
-  (bCeilDivHi b iv.1 d, bCeilDivHi b iv.2 d)
-
-def ivMulSignedStep (b : Nat) (iv : Nat × Nat) (stepNeg : Bool) (stepMag argDen : Nat) :
-    Nat × Nat :=
-  let prod := ivMulNat b iv stepMag
-  let signed := if stepNeg then ivNeg prod else prod
-  ivDivNat b signed argDen
-
-def ivAbsMax (b : Nat) (iv : Nat × Nat) : Nat :=
-  let a := Nat.sub iv.1 b
-  let c := Nat.sub iv.2 b
-  if Nat.ble a c then c else a
-
-def ivRadAt (b2 mid : Nat) (iv : Nat × Nat) : Nat :=
-  let r1 := Nat.sub (Nat.add iv.1 mid) b2
-  let r2 := Nat.sub iv.2 mid
-  if Nat.ble r1 r2 then r2 else r1
-
-def natAbsDiff (a b : Nat) : Nat :=
-  Nat.add (Nat.sub a b) (Nat.sub b a)
 
 /-! ### Unconditional Soundness of Symmetric Biased-`Nat` Interval Operations -/
 
@@ -345,45 +304,6 @@ theorem matrix2_contraction_of_gram {p00 p10 p01 p11 : ℝ}
 
 /-! ### Bessel ODE Taylor Recurrence and Horner Evaluators -/
 
-def nextBesselCoeff (b m n : Nat) (pp p cur : Nat × Nat) : Nat × Nat :=
-  let n1 := Nat.add n 1
-  let n2 := Nat.add n 2
-  let den := Nat.mul m (Nat.mul n2 n1)
-  let c1 := Nat.mul 2 (Nat.mul n1 n1)
-  let t1 := ivMulNat b cur c1
-  let t2 := ivMulNat b p m
-  let t3 := if Nat.beq n 0 then ivZero b else ivMulNat b pp 2
-  ivDivNat b (ivNeg (ivAdd b (ivAdd b t1 t2) t3)) den
-
-def buildCoeffsSymAux (b m n maxN : Nat) (pp p cur : Nat × Nat)
-    (acc : List (Nat × Nat)) : List (Nat × Nat) :=
-  match maxN with
-  | 0 => acc
-  | rem + 1 =>
-      let nxt := nextBesselCoeff b m n pp p cur
-      buildCoeffsSymAux b m (Nat.add n 1) rem p cur nxt (nxt :: acc)
-
-def coeffsRevSym (b m deg : Nat) (g0 g1 : Nat × Nat) : List (Nat × Nat) :=
-  buildCoeffsSymAux b m 0 (Nat.sub deg 1) (ivZero b) g0 g1 [g1, g0]
-
-def hornerHalf0 (b : Nat) : List (Nat × Nat) → Nat × Nat
-  | [] => (b, b)
-  | hd :: tl => tl.foldl (fun acc c => ivAdd b c (ivDivNat b acc 2)) hd
-
-def derivCoeffsRev (b : Nat) : Nat → List (Nat × Nat) → List (Nat × Nat)
-  | 0, _ => []
-  | _ + 1, [] => []
-  | k + 1, c :: tl => ivMulNat b c (Nat.add k 1) :: derivCoeffsRev b k tl
-
-def evalHalfLinearSym (b : Nat) (csRev : List (Nat × Nat)) (deg : Nat) :
-    (Nat × Nat) × (Nat × Nat) :=
-  (hornerHalf0 b csRev, hornerHalf0 b (derivCoeffsRev b deg csRev))
-
-def hornerSignedStep (b : Nat) (stepNeg : Bool) (stepMag argDen : Nat) :
-    List (Nat × Nat) → Nat × Nat
-  | [] => (b, b)
-  | hd :: tl =>
-      tl.foldl (fun acc c => ivAdd b c (ivMulSignedStep b acc stepNeg stepMag argDen)) hd
 
 /-- Exact real counterpart of the linear Taylor coefficient recurrence at `c = m / 2`. -/
 def realNextCoeff (m n : Nat) (pp p cur : ℝ) : ℝ :=
@@ -740,88 +660,6 @@ lemma realSeqCoeff_eq_bessel_taylor {m : Nat} (hm : 1 ≤ m) (k : Nat) :
 
 /-! ### Fixed-Point Constants and Contractive ODE Half-Step March -/
 
-def bMat : Nat := 274877906944
-def bMat2 : Nat := 549755813888
-def sMatNat : Nat := 67108864
-def sMatSq : Nat := 4503599627370496
-
-def bMarch : Nat := 72057594037927936
-def bMarch2 : Nat := 144115188075855872
-def sMarchNat : Nat := 17592186044416
-
-def bEv : Nat := 288230376151711744
-def sEvNat : Nat := 68719476736
-def sValNat : Nat := 16777216
-
-def toCenterEnclosures (ym zm er : Nat) : (Nat × Nat) × (Nat × Nat) :=
-  let yd := ivDivNat bMarch (Nat.add (Nat.sub bMarch2 ym) er, Nat.add ym er) 256
-  let zd := ivDivNat bMarch (Nat.add (Nat.sub bMarch2 zm) er, Nat.add zm er) 256
-  let sh := Nat.sub bEv bMarch
-  ((Nat.add yd.1 sh, Nat.add yd.2 sh), (Nat.add zd.1 sh, Nat.add zd.2 sh))
-
-def checkCenterAt (cIdx ym zm er : Nat) : Bool :=
-  Bool.and (Nat.ble ym bMarch2) (Bool.and (Nat.ble zm bMarch2)
-    (let (e0, e1) := toCenterEnclosures ym zm er
-     let (t0, t1) := lookupCenter 1024 besselCenterTree cIdx
-     Bool.and (Bool.and (Nat.ble e0.1 t0.1) (Nat.ble e0.2 t0.2))
-              (Bool.and (Nat.ble e1.1 t1.1) (Nat.ble e1.2 t1.2))))
-
-def checkMarchStepGram (m : Nat) : Bool :=
-  let oneIv : Nat × Nat := (Nat.sub bMat sMatNat, Nat.add bMat sMatNat)
-  let (c00, c10) := evalHalfLinearSym bMat (coeffsRevSym bMat m 12 oneIv (bMat, bMat)) 12
-  let (c01, c11) := evalHalfLinearSym bMat (coeffsRevSym bMat m 12 (bMat, bMat) oneIv) 12
-  let m00 := ivAbsMax bMat c00
-  let m10 := ivAbsMax bMat c10
-  let m01 := ivAbsMax bMat c01
-  let m11 := ivAbsMax bMat c11
-  let n0Hi := Nat.add (Nat.mul m00 m00) (Nat.mul m10 m10)
-  let n1Hi := Nat.add (Nat.mul m01 m01) (Nat.mul m11 m11)
-  let midMat (iv : Nat × Nat) : Nat := Nat.div (Nat.sub (Nat.add bMat2 iv.2) iv.1) 2
-  let u00 := midMat c00
-  let u10 := midMat c10
-  let u01 := midMat c01
-  let u11 := midMat c11
-  let r00 := ivRadAt bMat2 u00 c00
-  let r10 := ivRadAt bMat2 u10 c10
-  let r01 := ivRadAt bMat2 u01 c01
-  let r11 := ivRadAt bMat2 u11 c11
-  let A := Nat.add (Nat.add (Nat.mul u00 u01) (Nat.mul u10 u11))
-             (Nat.mul 2 (Nat.mul bMat bMat))
-  let B := Nat.mul bMat (Nat.add (Nat.add u00 u01) (Nat.add u10 u11))
-  let dotHi :=
-    Nat.add (natAbsDiff A B)
-      (Nat.add
-        (Nat.add (Nat.mul (natAbsDiff u00 bMat) r01)
-                 (Nat.mul r00 (Nat.add (natAbsDiff u01 bMat) r01)))
-        (Nat.add (Nat.mul (natAbsDiff u10 bMat) r11)
-                 (Nat.mul r10 (Nat.add (natAbsDiff u11 bMat) r11))))
-  Bool.and (Nat.ble n0Hi sMatSq)
-    (Bool.and (Nat.ble n1Hi sMatSq)
-      (Nat.ble (Nat.mul dotHi dotHi) (Nat.mul (Nat.sub sMatSq n0Hi) (Nat.sub sMatSq n1Hi))))
-
-def checkMarchChunk (m fuel yMid zMid errR expY expZ expE : Nat) : Bool :=
-  match fuel with
-  | 0 => Bool.and (Nat.beq yMid expY) (Bool.and (Nat.beq zMid expZ) (Nat.beq errR expE))
-  | rem + 1 =>
-      if !(Bool.and (Nat.ble yMid bMarch2)
-           (Bool.and (Nat.ble zMid bMarch2) (checkMarchStepGram m))) then
-        false
-      else
-        let ymIv : Nat × Nat := (Nat.sub bMarch2 yMid, yMid)
-        let zmIv : Nat × Nat := (Nat.sub bMarch2 zMid, zMid)
-        let (nyIv, nzIv) := evalHalfLinearSym bMarch (coeffsRevSym bMarch m 12 ymIv zmIv) 12
-        let nyMid := Nat.div (Nat.sub (Nat.add bMarch2 nyIv.2) nyIv.1) 2
-        let nzMid := Nat.div (Nat.sub (Nat.add bMarch2 nzIv.2) nzIv.1) 2
-        let dy := Nat.add (ivRadAt bMarch2 nyMid nyIv) 1
-        let dz := Nat.add (ivRadAt bMarch2 nzMid nzIv) 9
-        let errNext := Nat.add errR (Nat.add dy dz)
-        let mNext := Nat.add m 1
-        let treeOk :=
-          if Nat.beq (Nat.mod mNext 2) 0 then
-            checkCenterAt (Nat.div mNext 2) nyMid nzMid errNext
-          else true
-        if !treeOk then false
-        else checkMarchChunk mNext rem nyMid nzMid errNext expY expZ expE
 
 /-- Euclidean error-ball predicate at `c = m / 2` in `sMarchNat = 2^44` coordinates. -/
 def BallAt (m yMid zMid errR : Nat) : Prop :=
@@ -1311,9 +1149,6 @@ theorem checkMarchChunk_sound (m fuel yMid zMid errR expY expZ expE : Nat)
 
 /-! ### Initial Error Ball at `c = 1` (`m = 2`) -/
 
-def initY0 : Nat := 72071055537990620
-def initZ0 : Nat := 72049852586154557
-def initE0 : Nat := 1
 
 lemma ballAt_two_init : BallAt 2 initY0 initZ0 initE0 := by
   unfold BallAt
@@ -1347,64 +1182,10 @@ theorem validCenter_one : ValidCenter 1 :=
 
 /-! ### Dyadic Grid Taylor Evaluator on `[0, 512]` -/
 
-inductive TaylorTree where
-  | leaf (csRev : List (Nat × Nat))
-  | node (l r : TaylorTree)
-
-def lookupTaylor : Nat → TaylorTree → Nat → List (Nat × Nat)
-  | _, .leaf cs, _ => cs
-  | half, .node l r, idx =>
-      if Nat.ble half idx then lookupTaylor (Nat.div half 2) r (Nat.sub idx half)
-      else lookupTaylor (Nat.div half 2) l idx
-
-def cs0RevEv : List (Nat × Nat) := [
-  (288230376151711744, 288230376151711744),
-  (288230376181537906, 288230376121885583),
-  (288230376151711744, 288230376151711744),
-  (288230375077969920, 288230377225453568),
-  (288230376151711744, 288230376151711744),
-  (288230393331580928, 288230358971842560),
-  (288230376151711744, 288230376151711744),
-  (288230307432235008, 288230444871188480)
-]
-
-def CenterTree.hasDepth : Nat → CenterTree → Bool
-  | 0, .leaf _ _ _ _ => true
-  | 0, .node _ _ => false
-  | _ + 1, .leaf _ _ _ _ => false
-  | d + 1, .node l r => Bool.and (CenterTree.hasDepth d l) (CenterTree.hasDepth d r)
 
 theorem besselCenterTree_hasDepth : CenterTree.hasDepth 11 besselCenterTree = true := by
   decide +kernel
 
-def buildTaylorRange (cMin cMax : Nat) : Nat → Nat → CenterTree → TaylorTree
-  | _, base, .leaf yNeg yPos zNeg zPos =>
-      if Bool.and (Nat.ble cMin base) (Bool.and (Nat.ble base cMax) (Nat.ble base 1523)) then
-        if Nat.beq base 0 then .leaf cs0RevEv
-        else .leaf (coeffsRevSym bEv (Nat.mul 2 base) 7 (yNeg, yPos) (zNeg, zPos))
-      else .leaf []
-  | half, base, .node l r =>
-      let h2 := Nat.div half 2
-      .node (buildTaylorRange cMin cMax h2 base l)
-            (buildTaylorRange cMin cMax h2 (Nat.add base half) r)
-
-def evalJ0Tree (tree : TaylorTree) (arg : Nat) : Nat × Nat :=
-  if Nat.beq arg 0 then (Nat.sub bEv sValNat, Nat.add bEv sValNat)
-  else
-    let center := Nat.div (Nat.add arg 2097152) 4194304
-    if !(Nat.ble center 1523) then (Nat.add bEv sValNat, Nat.add bEv sValNat)
-    else
-      let csRev := lookupTaylor 1024 tree center
-      match csRev with
-      | [] => (Nat.add bEv sValNat, Nat.add bEv sValNat)
-      | _ :: _ =>
-          let cArg := Nat.mul center 4194304
-          let stepNeg := Nat.ble arg cArg
-          let stepMag := if stepNeg then Nat.sub cArg arg else Nat.sub arg cArg
-          if !(Nat.ble stepMag 2097152) then (Nat.add bEv sValNat, Nat.add bEv sValNat)
-          else
-            let raw := hornerSignedStep bEv stepNeg stepMag 4194304 csRev
-            ivDivNat bEv (ivWiden raw 6658) 4096
 
 private lemma cs0RevEv_encloses :
     List.Forall₂ (IvEncloses bEv (sEvNat : ℝ)) cs0RevEv
@@ -1634,13 +1415,26 @@ lemma evalJ0Tree_encloses (cMin cMax : Nat)
 /-! ### Exact 20-Pair Spectral Sum `coupledSpindleRwList`, Dyadic Bands, and `[512, ∞)` Tail -/
 
 def coupledSpindlePairSpec : List (Int × Int × Int) := [
-  (144, 0, 59310220), (216, -24, -5937424), (216, 24, -1628613),
-  (288, -48, 7089077), (288, 48, -33276406), (360, -24, -5453725),
-  (360, 24, -29374583), (432, 0, -15490082), (504, -72, 543480),
-  (504, 72, -12081697), (576, -48, 16519264), (576, 0, 21514863),
-  (576, 48, 4374297), (648, -72, 26513639), (648, 72, -20412987),
-  (720, -96, -31890592), (720, 0, 17504864), (720, 96, 8939671),
-  (864, -48, 7750731), (864, 48, -12150465)
+  (144, 0, 212584706),
+  (216, -24, 746832),
+  (216, 24, 21232343),
+  (288, -48, 21650789),
+  (288, 48, -55472598),
+  (360, -24, 11526405),
+  (360, 24, -45400690),
+  (432, 0, -10105919),
+  (504, -72, -8102546),
+  (504, 72, -15844435),
+  (576, -48, 52538573),
+  (576, 0, 65910163),
+  (576, 48, 21756559),
+  (648, -72, 65943233),
+  (648, 72, -31633982),
+  (720, -96, -82126071),
+  (720, 0, 64828633),
+  (720, 96, 36200120),
+  (864, -48, 34458814),
+  (864, 48, -23320070)
 ]
 
 def pairRadius (A B : Int) : ℝ :=
@@ -1649,72 +1443,6 @@ def pairRadius (A B : Int) : ℝ :=
 def coupledSpindleRwList : List (ℝ × ℝ) :=
   coupledSpindlePairSpec.map fun (A, B, w) => (pairRadius A B, (w : ℝ))
 
-def radiiDataNat : List (Bool × Nat × Nat × Nat) := [
-  (false, 59310220, 4294967296, 4294967297),
-  (true, 5937424, 3163653470, 3163653471),
-  (true, 1628613, 6732869294, 6732869295),
-  (false, 7089077, 1253260745, 1253260746),
-  (true, 33276406, 8498018227, 8498018228),
-  (true, 5453725, 5334364756, 5334364757),
-  (true, 29374583, 7986130039, 7986130040),
-  (true, 15490082, 7439101573, 7439101574),
-  (false, 543480, 3402846717, 3402846718),
-  (true, 12081697, 10841948290, 10841948291),
-  (false, 16519264, 6201947326, 6201947327),
-  (false, 21514863, 8589934592, 8589934593),
-  (false, 4374297, 10445563744, 10445563745),
-  (false, 26513639, 5479608549, 5479608550),
-  (true, 20412987, 11661671698, 11661671699),
-  (true, 31890592, 4646296273, 4646296274),
-  (false, 17504864, 9603838834, 9603838835),
-  (false, 8939671, 12762420290, 12762420291),
-  (false, 7750731, 8680877766, 8680877767),
-  (true, 12150465, 12083182117, 12083182118)
-]
-
-def tailWitnessNat : List Nat := [
-  2621169, 305740, 57489, 579984, 1045499, 216273, 952028, 520164, 26987, 336064,
-  607538, 672342, 123964, 1037386, 547486, 1355049, 517349, 229195, 240941, 320148
-]
-
-def upperNegHTree (tree : TaylorTree) (tNum : Nat) : Nat :=
-  (radiiDataNat.foldl (fun acc (wNeg, wMag, lo, hi) =>
-    let arg := Nat.div (Nat.mul tNum lo) 1048576
-    let diff := Nat.sub (Nat.mul tNum hi) (Nat.mul arg 1048576)
-    let errNat := Nat.div (Nat.add diff 262143) 262144
-    let jiv := ivWiden (evalJ0Tree tree arg) errNat
-    let signed := if wNeg then ivNeg jiv else jiv
-    ivAdd bEv acc (ivMulNat bEv signed wMag)) (bEv, bEv)).1
-
-def targetUpperNegH : Nat := 288493783241195520
-
-def checkNatTreeWith (evalFn : Nat → Nat) : NatTree → Nat → Nat → Option (Nat × Nat)
-  | .leaf nxtNat, prevNat, prevHi =>
-      if !(Nat.ble (Nat.add prevNat 1) nxtNat) then none
-      else
-        let nxtHi := evalFn nxtNat
-        let hi := if Nat.ble prevHi nxtHi then nxtHi else prevHi
-        let dt := Nat.sub nxtNat prevNat
-        let curvLoss :=
-          Nat.div (Nat.add 16777215 (Nat.mul 18502242848958402 (Nat.mul dt dt))) 16777216
-        if !(Nat.ble (Nat.add hi curvLoss) targetUpperNegH) then none
-        else some (nxtNat, nxtHi)
-  | .node l r, prevNat, prevHi =>
-      match checkNatTreeWith evalFn l prevNat prevHi with
-      | none => none
-      | some (midNat, midHi) => checkNatTreeWith evalFn r midNat midHi
-
-def checkNatTree (tree : TaylorTree) : NatTree → Nat → Nat → Option (Nat × Nat) :=
-  checkNatTreeWith (upperNegHTree tree)
-
-def checkFreqBandWith (ct : CenterTree) (cMin cMax startT endT : Nat) (grid : NatTree) : Bool :=
-  let tree := buildTaylorRange cMin cMax 1024 0 ct
-  match checkNatTreeWith (upperNegHTree tree) grid startT (upperNegHTree tree startT) with
-  | none => false
-  | some (finT, _) => Nat.beq finT endT
-
-def checkFreqBand (cMin cMax startT endT : Nat) (grid : NatTree) : Bool :=
-  checkFreqBandWith besselCenterTree cMin cMax startT endT grid
 
 private lemma sqrt33_enclosure :
     (5744562646538028 : ℝ) / 1000000000000000 ≤ Real.sqrt 33 ∧
@@ -1752,7 +1480,7 @@ def checkAllPairsAndTail : Bool :=
       Int → Nat → Bool
     | [], [], [], curvAcc, tailAcc =>
         decide (2 * curvAcc * Int.ofNat sValNat ≤
-          (18502242848958402 : Int) * 288 * sq33Den ∧ tailAcc ≤ 15700286)
+          (45348169566072785 : Int) * 288 * sq33Den ∧ tailAcc ≤ 46382200)
     | s :: ss, r :: rs, e :: es, curvAcc, tailAcc =>
         let (A, B, _) := s
         let (_, wMag, _, _) := r
@@ -1997,8 +1725,8 @@ private lemma continuous_HFun'' : Continuous HFun'' := by
   exact continuous_const.mul ((continuous_besselDeriv 2).comp (continuous_const.mul continuous_id))
 
 private lemma allPairs_global_props :
-    (∀ t : ℝ, |HFun'' t| ≤ (18502242848958402 : ℝ) / (2 * (sValNat : ℝ))) ∧
-    (∀ t : ℝ, 512 ≤ t → (-15700286 : ℝ) ≤ HFun t) ∧
+    (∀ t : ℝ, |HFun'' t| ≤ (45348169566072785 : ℝ) / (2 * (sValNat : ℝ))) ∧
+    (∀ t : ℝ, 512 ≤ t → (-46382200 : ℝ) ≤ HFun t) ∧
     (∀ (tree : TaylorTree),
       (∀ arg : Nat, IvEncloses bEv (sValNat : ℝ) (evalJ0Tree tree arg)
         (besselJ0 ((arg : ℝ) / 4194304))) →
@@ -2014,10 +1742,10 @@ private lemma allPairs_global_props :
         |(ss.map fun (A, B, w) =>
             (w : ℝ) * (pairRadius A B) ^ 2 * besselDeriv 2 (pairRadius A B * t)).sum| +
           (curvAcc : ℝ) / (288 * (sq33Den : ℝ)) ≤
-          (18502242848958402 : ℝ) / (2 * (sValNat : ℝ))) ∧
+          (45348169566072785 : ℝ) / (2 * (sValNat : ℝ))) ∧
       (∀ t : ℝ, 512 ≤ t →
         |(ss.map fun (A, B, w) => (w : ℝ) * besselJ0 (pairRadius A B * t)).sum| +
-          (tailAcc : ℝ) ≤ 15700286) ∧
+          (tailAcc : ℝ) ≤ 46382200) ∧
       (∀ (tree : TaylorTree),
         (∀ arg : Nat, IvEncloses bEv (sValNat : ℝ) (evalJ0Tree tree arg)
           (besselJ0 ((arg : ℝ) / 4194304))) →
@@ -2075,7 +1803,7 @@ private lemma allPairs_global_props :
               · intro t
                 simp only [List.map_nil, List.sum_nil, abs_zero, zero_add]
                 have hr : (2 : ℝ) * (curvAcc : ℝ) * (sValNat : ℝ) ≤
-                    (18502242848958402 : ℝ) * 288 * (sq33Den : ℝ) := by
+                    (45348169566072785 : ℝ) * 288 * (sq33Den : ℝ) := by
                   exact_mod_cast hloop_ok.1
                 have hden : (0 : ℝ) < 288 * (sq33Den : ℝ) := by dsimp [sq33Den]; norm_num
                 have hs : (0 : ℝ) < 2 * (sValNat : ℝ) := by dsimp [sValNat]; norm_num
@@ -2250,8 +1978,8 @@ private lemma checkNatTreeWith_sound (evalFn : Nat → Nat)
     prevNat ≤ finNat ∧
       finHi = evalFn finNat ∧
       ∀ t : ℝ, (prevNat : ℝ) / 1024 ≤ t → t ≤ (finNat : ℝ) / 1024 →
-        (-15700286 : ℝ) ≤ HFun t := by
-  have hcurv : ∀ t : ℝ, |HFun'' t| ≤ (18502242848958402 : ℝ) / (2 * (sValNat : ℝ)) :=
+        (-46382200 : ℝ) ≤ HFun t := by
+  have hcurv : ∀ t : ℝ, |HFun'' t| ≤ (45348169566072785 : ℝ) / (2 * (sValNat : ℝ)) :=
     allPairs_global_props.1
   induction grid generalizing prevNat prevHi finNat finHi with
   | leaf nxtNat =>
@@ -2260,7 +1988,7 @@ private lemma checkNatTreeWith_sound (evalFn : Nat → Nat)
       set hi := if Nat.ble prevHi nxtHi then nxtHi else prevHi
       set dt := Nat.sub nxtNat prevNat
       set curvLoss :=
-        Nat.div (Nat.add 16777215 (Nat.mul 18502242848958402 (Nat.mul dt dt))) 16777216
+        Nat.div (Nat.add 16777215 (Nat.mul 45348169566072785 (Nat.mul dt dt))) 16777216
       change (if !(Nat.ble (Nat.add prevNat 1) nxtNat) then none
         else if !(Nat.ble (Nat.add hi curvLoss) targetUpperNegH) then none
         else some (nxtNat, nxtHi)) = some (finNat, finHi) at hok
@@ -2285,7 +2013,7 @@ private lemma checkNatTreeWith_sound (evalFn : Nat → Nat)
       refine ⟨by omega, rfl, fun t ht_lo ht_hi => ?_⟩
       set a : ℝ := (prevNat : ℝ) / 1024
       set b : ℝ := (nxtNat : ℝ) / 1024
-      set M : ℝ := (18502242848958402 : ℝ) / (2 * (sValNat : ℝ))
+      set M : ℝ := (45348169566072785 : ℝ) / (2 * (sValNat : ℝ))
       set L : ℝ := -((((hi : ℤ) - (bEv : ℤ) : ℝ)) / (sValNat : ℝ))
       have hs_pos : (0 : ℝ) < (sValNat : ℝ) := by dsimp [sValNat]; norm_num
       have hprev_le_hi : (prevHi : ℝ) ≤ (hi : ℝ) := by
@@ -2325,23 +2053,23 @@ private lemma checkNatTreeWith_sound (evalFn : Nat → Nat)
         ring
       have hcurv_le : M * (b - a) ^ 2 / 8 ≤ (curvLoss : ℝ) / (sValNat : ℝ) := by
         rw [hdt_cast]
-        have hdiv_cl : (18502242848958402 : ℝ) * ((dt : ℝ) * (dt : ℝ)) ≤
+        have hdiv_cl : (45348169566072785 : ℝ) * ((dt : ℝ) * (dt : ℝ)) ≤
             (curvLoss : ℝ) * 16777216 := by
-          have hn := nat_le_ceil_div_mul_left 16777215 16777216 (18502242848958402 * (dt * dt)) rfl
-          have hcl_eq : curvLoss = (16777215 + 18502242848958402 * (dt * dt)) / 16777216 := rfl
+          have hn := nat_le_ceil_div_mul_left 16777215 16777216 (45348169566072785 * (dt * dt)) rfl
+          have hcl_eq : curvLoss = (16777215 + 45348169566072785 * (dt * dt)) / 16777216 := rfl
           rw [hcl_eq]
           exact_mod_cast hn
         dsimp [M, sValNat]
         linarith
-      have hfloor_le : (-15700286 : ℝ) ≤ L - (curvLoss : ℝ) / (sValNat : ℝ) := by
+      have hfloor_le : (-46382200 : ℝ) ≤ L - (curvLoss : ℝ) / (sValNat : ℝ) := by
         have hpass_r : (hi : ℝ) + (curvLoss : ℝ) ≤ (targetUpperNegH : ℝ) := by
           exact_mod_cast hpass_le
-        have htarg : (targetUpperNegH : ℝ) - (bEv : ℝ) = 15700286 * (sValNat : ℝ) := by
+        have htarg : (targetUpperNegH : ℝ) - (bEv : ℝ) = 46382200 * (sValNat : ℝ) := by
           dsimp [targetUpperNegH, bEv, sValNat]; norm_num
-        have hmul_s : (-15700286 : ℝ) * (sValNat : ℝ) ≤
+        have hmul_s : (-46382200 : ℝ) * (sValNat : ℝ) ≤
             -((((hi : ℤ) - (bEv : ℤ) : ℝ))) - (curvLoss : ℝ) := by
           push_cast; linarith
-        have hdiv_s : (-15700286 : ℝ) ≤
+        have hdiv_s : (-46382200 : ℝ) ≤
             (-((((hi : ℤ) - (bEv : ℤ) : ℝ))) - (curvLoss : ℝ)) / (sValNat : ℝ) := by
           rw [le_div_iff₀ hs_pos]; exact hmul_s
         have heq_rhs : (-((((hi : ℤ) - (bEv : ℤ) : ℝ))) - (curvLoss : ℝ)) / (sValNat : ℝ) =
@@ -2372,7 +2100,7 @@ private lemma checkFreqBandWith_sound (ct : CenterTree)
         IvEncloses bEv (sEvNat : ℝ) t1 (besselDeriv 1 (c : ℝ)))
     (hok : checkFreqBandWith ct cMin cMax startT endT grid = true) :
     ∀ t : ℝ, (startT : ℝ) / 1024 ≤ t → t ≤ (endT : ℝ) / 1024 →
-      (-15700286 : ℝ) ≤ HFun t := by
+      (-46382200 : ℝ) ≤ HFun t := by
   have htree_encl := evalJ0Tree_encloses_of_tree ct hdepth cMin cMax hcenters
   have hupper_tree := allPairs_global_props.2.2 (buildTaylorRange cMin cMax 1024 0 ct) htree_encl
   unfold checkFreqBandWith at hok
@@ -2391,12 +2119,12 @@ theorem checkFreqBand_sound (cMin cMax startT endT : Nat) (grid : NatTree)
     (hcenters : ∀ c : Nat, 1 ≤ c → c ≤ 1523 → ValidCenter c)
     (hok : checkFreqBand cMin cMax startT endT grid = true) :
     ∀ t : ℝ, (startT : ℝ) / 1024 ≤ t → t ≤ (endT : ℝ) / 1024 →
-      (-15700286 : ℝ) ≤ HFun t :=
+      (-46382200 : ℝ) ≤ HFun t :=
   checkFreqBandWith_sound besselCenterTree besselCenterTree_hasDepth
     cMin cMax startT endT grid hcenters hok
 
 /-- Master assembly theorem: the 3 ODE march chunk certificates and 4 dyadic frequency band
-certificates imply the global spectral floor `H(t) ≥ -15700286` for all `t > 0`. -/
+certificates imply the global spectral floor `H(t) ≥ -46382200` for all `t > 0`. -/
 theorem spectral_floor_of_march_and_bands
     (hm1 : checkMarchChunk 2 1016 initY0 initZ0 initE0
       72058060278088591 72058005527966175 13295 = true)
@@ -2406,12 +2134,12 @@ theorem spectral_floor_of_march_and_bands
     (hm3 : checkMarchChunk 2032 1014
       72057203446745367 72057797601843251 26543
       72057553524334052 72057236665495160 39794 = true)
-    (hb1 : checkFreqBand 0 237 0 81664 lowFreqLowerGrid = true)
-    (hb2 : checkFreqBand 23 676 81664 232960 lowFreqUpperGrid = true)
-    (hb3 : checkFreqBand 66 1102 232960 379904 highFreqLowerGrid = true)
-    (hb4 : checkFreqBand 108 1521 379904 524288 highFreqUpperGrid = true) :
+    (hb1 : checkFreqBand 0 124 0 42736 lowFreqLowerGrid = true)
+    (hb2 : checkFreqBand 12 551 42736 189952 lowFreqUpperGrid = true)
+    (hb3 : checkFreqBand 54 1031 189952 355328 highFreqLowerGrid = true)
+    (hb4 : checkFreqBand 101 1521 355328 524288 highFreqUpperGrid = true) :
     ∀ t : ℝ, 0 < t →
-      (-15700286 : ℝ) ≤
+      (-46382200 : ℝ) ≤
         (coupledSpindleRwList.map fun rw => rw.2 * besselJ0 (rw.1 * t)).sum := by
   obtain ⟨hball1018, hc1⟩ := checkMarchChunk_sound 2 1016 initY0 initZ0 initE0
     72058060278088591 72058005527966175 13295 (by decide) ballAt_two_init hm1
@@ -2430,18 +2158,18 @@ theorem spectral_floor_of_march_and_bands
       · by_cases h1016 : c ≤ 1016
         · exact hc2 c (by omega) (by omega)
         · exact hc3 c (by omega) (by omega)
-  have hf1 := checkFreqBand_sound 0 237 0 81664 lowFreqLowerGrid hcenters hb1
-  have hf2 := checkFreqBand_sound 23 676 81664 232960 lowFreqUpperGrid hcenters hb2
-  have hf3 := checkFreqBand_sound 66 1102 232960 379904 highFreqLowerGrid hcenters hb3
-  have hf4 := checkFreqBand_sound 108 1521 379904 524288 highFreqUpperGrid hcenters hb4
+  have hf1 := checkFreqBand_sound 0 124 0 42736 lowFreqLowerGrid hcenters hb1
+  have hf2 := checkFreqBand_sound 12 551 42736 189952 lowFreqUpperGrid hcenters hb2
+  have hf3 := checkFreqBand_sound 54 1031 189952 355328 highFreqLowerGrid hcenters hb3
+  have hf4 := checkFreqBand_sound 101 1521 355328 524288 highFreqUpperGrid hcenters hb4
   have htail := allPairs_global_props.2.1
   intro t ht_pos
-  change (-15700286 : ℝ) ≤ HFun t
-  by_cases ht1 : t ≤ (81664 : ℝ) / 1024
+  change (-46382200 : ℝ) ≤ HFun t
+  by_cases ht1 : t ≤ (42736 : ℝ) / 1024
   · exact hf1 t (by norm_num; linarith) ht1
-  · by_cases ht2 : t ≤ (232960 : ℝ) / 1024
+  · by_cases ht2 : t ≤ (189952 : ℝ) / 1024
     · exact hf2 t (le_of_lt (lt_of_not_ge ht1)) ht2
-    · by_cases ht3 : t ≤ (379904 : ℝ) / 1024
+    · by_cases ht3 : t ≤ (355328 : ℝ) / 1024
       · exact hf3 t (le_of_lt (lt_of_not_ge ht2)) ht3
       · by_cases ht4 : t ≤ 512
         · exact hf4 t (le_of_lt (lt_of_not_ge ht3)) (by push_cast; linarith)
