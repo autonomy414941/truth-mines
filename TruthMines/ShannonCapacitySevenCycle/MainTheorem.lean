@@ -64,7 +64,7 @@ theorem sevenHundredRoot_stateZero_size :
     sevenHundredRootSizes.getD 0 0 = crossDecompositionCodeCardinality := by
   decide +kernel
 
-/-- Explicit `700`-coordinate independent set in `C₇^{oxtimes 700}` of exact `360`-digit
+/-- Explicit `700`-coordinate independent set in `C₇^{\boxtimes 700}` of exact `360`-digit
 cardinality `crossDecompositionCodeCardinality`, denoted by state `0` of `SevenHundredRoot`. -/
 theorem exists_sevenCycle_sevenHundred_indepSet :
     ∃ S : Finset (Fin 700 → Fin 7),
