@@ -168,7 +168,7 @@ jobs:
               p = pathlib.Path(line)
               if p == pathlib.Path("TruthMines/Frontier.lean"):
                   group = "__frontier__"
-              elif p == pathlib.Path("TruthMines.lean") or (len(p.parts) == 2 and p.parts[0] == "TruthMines"):
+              elif len(p.parts) == 2 and p.parts[0] == "TruthMines":
                   group = "__root__"
               elif len(p.parts) >= 3 and p.parts[0] == "TruthMines":
                   group = p.parts[1]
@@ -255,7 +255,7 @@ jobs:
           for item in results:
               mode_counts[item["mode"]] = mode_counts.get(item["mode"], 0) + 1
               p = pathlib.Path(item["file"])
-              is_tm = p == pathlib.Path("TruthMines.lean") or (p.parts and p.parts[0] == "TruthMines")
+              is_tm = bool(p.parts and p.parts[0] == "TruthMines")
               if is_tm and item["mode"] != "lake-compiled":
                   non_compiled_truth_mines.append((item["file"], item["mode"]))
           mode_summary = ", ".join(f"{k}={v}" for k, v in sorted(mode_counts.items()))

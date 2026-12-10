@@ -17,3 +17,4 @@ subDir = "lean"
 
 [[lean_lib]]
 name = "TruthMines"
+globs = ["TruthMines.+"]

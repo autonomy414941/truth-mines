@@ -39,13 +39,13 @@ Truth Mines is the canonical living repository for machine-checked Lean 4 proofs
 | Spectral PDE | Planar Dirichlet Laplacian eigenvalue ratio bounds $\lambda_3/\lambda_1 < \frac{3{,}775{,}663}{1{,}024{,}000}$ and $(\lambda_2+\lambda_3)/\lambda_1 < \frac{5{,}400{,}747}{1{,}024{,}000}$ (improving Ashbaugh–Benguria 1996 and Chen–Zheng 2011), plus $< \frac{1{,}345{,}251}{256{,}000}$ under the reciprocal-gap inequality | Lean 4 | [TruthMines/DirichletEigenvalueRatioBounds](TruthMines/DirichletEigenvalueRatioBounds/README.md) |
 | Spectral PDE | Universal upper bounds in every dimension $n \ge 2$ on the first-two-eigenvalue ratios $\Lambda_2/\Lambda_1$ (buckling) and $\Gamma_2/\Gamma_1$ (clamped plate) | Proof + exact verifiers, [`hexagon:2612.00376v1`](https://hexagonmath.org/2612.00376v1) | [experiments/buckling-plate-ratio-all-dimensions](experiments/buckling-plate-ratio-all-dimensions/README.md) |
 
-Browse all 114 Lean 4 packages in [TruthMines/README.md](TruthMines/README.md) and all 19 LaTeX manuscripts in [papers/README.md](papers/README.md). Standalone Lean 4 packages prepared for independent kernel verification live under [github.com/truth-mines](https://github.com/truth-mines).
+Browse Lean 4 packages under [`TruthMines/`](TruthMines/) (shared foundations in [TruthMines/README.md](TruthMines/README.md)) and standalone LaTeX manuscripts in [papers/README.md](papers/README.md). Standalone Lean 4 packages prepared for independent kernel verification live under [github.com/truth-mines](https://github.com/truth-mines).
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| `TruthMines/` and `TruthMines.lean` | Lean 4 formalizations built on Mathlib (`lean-toolchain`), including shared foundations (`Core/`, `KroneckerSDP`), `@[open_question]` declarations, proofs, and refutations. See [TruthMines/README.md](TruthMines/README.md). |
+| `TruthMines/` | Lean 4 formalizations built on Mathlib (`lean-toolchain`), discovered automatically via `lakefile.toml` globs, including shared foundations (`Core/`, `KroneckerSDP`), `@[open_question]` declarations, proofs, and refutations. See [TruthMines/README.md](TruthMines/README.md). |
 | `experiments/` | Computational certificates, standalone verifiers, unit tests, and unedited `prior-work.md` search records. |
 | `papers/` | Standalone LaTeX manuscripts built from verified results in this repository. See [papers/README.md](papers/README.md). |
 | `frontier/` | Unified open-problem frontier: curated catalog across all 30 arXiv `math.*` subjects, structured evidence ledger, living research notes and testable hypotheses (`notes/`), pre-flight checks, and Lean `@[open_question]` inspection (`python3 -B -m frontier`). See [frontier/README.md](frontier/README.md). |
@@ -82,12 +82,12 @@ python3 -B tools/verify_lean.py --compiled --allow-no-theorems --json TruthMines
 
 - **Citation.** Cite this repository using [CITATION.cff](CITATION.cff) or the Zenodo metadata in [.zenodo.json](.zenodo.json).
 - **Releases.** Weekly dated GitHub releases (`.github/workflows/weekly-release.yml`, created when `main` advances with passing `Verify` CI) are archived on Zenodo with persistent DOIs.
-- **Automated timestamping.** After `Verify` succeeds on `main`, `.github/workflows/timestamp.yml` builds a deterministic `SHA256SUMS` manifest of tracked `TruthMines.lean`, `TruthMines/`, and `experiments/` files, signs a Sigstore-backed GitHub build provenance attestation for that manifest, and submits a best-effort Software Heritage Save-Code-Now archival request.
+- **Automated timestamping.** After `Verify` succeeds on `main`, `.github/workflows/timestamp.yml` builds a deterministic `SHA256SUMS` manifest of tracked `TruthMines/` and `experiments/` files, signs a Sigstore-backed GitHub build provenance attestation for that manifest, and submits a best-effort Software Heritage Save-Code-Now archival request.
 
 To verify a checkout against the Sigstore provenance attestation:
 
 ```sh
-git ls-files -z -- TruthMines.lean TruthMines experiments | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS
+git ls-files -z -- TruthMines experiments | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS
 gh attestation verify SHA256SUMS --repo tomato414941/truth-mines
 ```
 

@@ -50,7 +50,7 @@ jobs:
           from pathlib import Path
           import subprocess
 
-          scope = ["TruthMines.lean", "TruthMines", "experiments"]
+          scope = ["TruthMines", "experiments"]
           raw = subprocess.check_output(["git", "ls-files", "-z", "--", *scope])
           paths = sorted(
               (entry.decode("utf-8") for entry in raw.split(b"\0") if entry),
@@ -105,7 +105,7 @@ jobs:
               "trigger_event": os.environ.get("TRIGGER_EVENT", "unknown"),
               "verify_workflow_run_id": int(verify_run_id_raw) if verify_run_id_raw.isdigit() else None,
               "verify_workflow_run_url": verify_run_url,
-              "scope": ["TruthMines.lean", "TruthMines/", "experiments/"],
+              "scope": ["TruthMines/", "experiments/"],
               "file_count": len(paths),
               "sha256sums_sha256": sums_sha256,
           }

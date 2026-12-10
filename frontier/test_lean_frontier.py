@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from frontier.__main__ import main
-from frontier.lean_frontier import LeanFrontier, load_frontier
+from frontier.lean_frontier import LeanFrontier, _default_frontier_source, load_frontier
 from frontier.ranker import Evidence, Investigation, Literal
 from tools.check_prior_art import PriorArtHit, PriorArtReport, VenueResult
 
@@ -77,8 +77,32 @@ end Fixture
         self.assertEqual(tuple(item.investigation for item in frontier.candidates), methods[1:])
         self.assertEqual(frontier.candidates[0].would_complete, ("Fixture.Open",))
 
+    def test_default_frontier_source_imports_all_leaf_modules(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "TruthMines" / "PkgA").mkdir(parents=True)
+            (root / "TruthMines" / "PkgB").mkdir(parents=True)
+            (root / "TruthMines" / "Frontier.lean").write_text("", encoding="utf-8")
+            (root / "TruthMines" / "PkgA" / "Defs.lean").write_text("", encoding="utf-8")
+            (root / "TruthMines" / "PkgA" / "Questions.lean").write_text(
+                "/- header comment -/\nimport TruthMines.Frontier\npublic import TruthMines.PkgA.Defs\n"
+                "\n/-- Mention `import TruthMines.PkgB.Main` in a docstring. -/\n"
+                "theorem ok : True := trivial\n",
+                encoding="utf-8",
+            )
+            (root / "TruthMines" / "PkgB" / "Main.lean").write_text("", encoding="utf-8")
+            source = _default_frontier_source(root)
+            self.assertEqual(
+                source.splitlines(),
+                [
+                    "import TruthMines.Frontier",
+                    "import TruthMines.PkgA.Questions",
+                    "import TruthMines.PkgB.Main",
+                ],
+            )
+
     @unittest.skipUnless(
-        shutil.which("lake") and (LEAN_BUILD / "TruthMines.olean").is_file(),
+        shutil.which("lake") and (LEAN_BUILD / "TruthMines/AdjacentDivisors/Questions.olean").is_file(),
         "requires built TruthMines",
     )
     def test_loads_the_current_project_frontier(self):

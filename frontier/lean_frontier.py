@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -6,6 +7,34 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from frontier.ranker import Evidence, Frontier, Investigation, Literal, Question, rank_investigations
+
+_HEADER_IMPORT_RE = re.compile(r"^(?:(?:public|private|meta)\s+)*import(?:\s+all)?\s+([A-Za-z0-9_.]+)")
+
+
+def _parse_truthmines_imports(text: str) -> set[str]:
+    """Extract `TruthMines.*` imports from the Lean module header only."""
+    imports: set[str] = set()
+    block_depth = 0
+    for line in text.splitlines():
+        stripped = line.strip()
+        if block_depth:
+            block_depth = max(0, block_depth + stripped.count("/-") - stripped.count("-/"))
+            continue
+        if not stripped or stripped.startswith("--"):
+            continue
+        if stripped.startswith("/-"):
+            block_depth = max(0, stripped.count("/-") - stripped.count("-/"))
+            continue
+        if stripped in {"module", "prelude"}:
+            continue
+        match = _HEADER_IMPORT_RE.match(stripped)
+        if match:
+            mod = match.group(1)
+            if mod.startswith("TruthMines."):
+                imports.add(mod)
+            continue
+        break
+    return imports
 
 
 @dataclass(frozen=True)
@@ -76,12 +105,41 @@ def _decode_snapshot(stdout: str) -> LeanFrontier:
     return LeanFrontier(tuple(claims), evidence, search_keys)
 
 
-def load_frontier(source: str = "import TruthMines", *, timeout: float = 120) -> LeanFrontier:
+def _default_frontier_source(root: Path) -> str:
+    """Build import statements covering every Lean module under TruthMines/."""
+    tm_dir = root / "TruthMines"
+    if not tm_dir.is_dir():
+        return "import TruthMines.Frontier"
+    imp_map: dict[str, set[str]] = {}
+    for lean_file in sorted(tm_dir.rglob("*.lean")):
+        rel_parts = lean_file.relative_to(root).with_suffix("").parts
+        if any(not part or part.startswith(".") or " " in part for part in rel_parts):
+            continue
+        mod = ".".join(rel_parts)
+        text = lean_file.read_text(encoding="utf-8", errors="replace")
+        imp_map[mod] = _parse_truthmines_imports(text)
+    imported_by_other: set[str] = set()
+    for deps in imp_map.values():
+        imported_by_other.update(deps)
+    leaves = sorted(set(imp_map) - imported_by_other)
+    ordered: list[str] = []
+    if "TruthMines.Frontier" in imp_map:
+        ordered.append("TruthMines.Frontier")
+    for mod in leaves:
+        if mod != "TruthMines.Frontier":
+            ordered.append(mod)
+    if not ordered:
+        return "import TruthMines.Frontier"
+    return "\n".join(f"import {mod}" for mod in ordered)
+
+
+def load_frontier(source: str | None = None, *, timeout: float = 120) -> LeanFrontier:
     """Run the Lean frontier command against the current project build."""
     root = Path(__file__).resolve().parents[1]
+    effective_source = _default_frontier_source(root) if source is None else source
     with TemporaryDirectory() as directory:
         probe = Path(directory) / "FrontierSnapshot.lean"
-        probe.write_text(source + "\n#frontier_json\n", encoding="utf-8")
+        probe.write_text(effective_source + "\n#frontier_json\n", encoding="utf-8")
         try:
             result = subprocess.run(
                 ["lake", "env", "lean", "--json", str(probe)],
