@@ -3,31 +3,34 @@ import Mathlib.Data.Finset.Max
 import Mathlib.Tactic.NormNum
 
 /-!
-# General Positive Conditions for Open Problem 4 of Harrington–Klein–Lowrance–Trifonov
+# Non-Chordal Cluster Bonferroni Bounds and Chordal / Three-Modulus Formalizations
 
-The second half of Open Problem 4 (`arXiv:2605.18644`, Section 2) asks for less restrictive
-sufficient conditions under which Theorem 1.9's three-term coprime inclusion-exclusion bound
-`coveredDensity S ≤ coprimeBonferroniBound S` (and hence the non-covering criterion
-`coprimeBonferroniBound S < 1 → ¬ CoversAllInt S`) holds without restricting the LCM to
-`L = 2^a * 3^b * 5^c`, noting also that the condition can be dropped when `|S| = 3`.
+In `arXiv:2605.18644v1` (May 18, 2026, Section 2), Open Problem 4 of Harrington, Klein, Lowrance,
+and Trifonov asks for less restrictive sufficient conditions under which Theorem 1.9's three-term
+coprime inclusion-exclusion bound `coveredDensity S ≤ coprimeBonferroniBound S` holds without
+`L = 2^a * 3^b * 5^c`, noting directly after Open Problem 4 that `|S| = 3` suffices. Subsequently,
+Filip Majchrzak (`doi:10.5281/zenodo.24408596`, November 21, 2026, Section 4) proved that Theorem
+1.9 holds whenever the coprime graph of `S` is **chordal** (contains no induced cycle of length
+`≥ 4`), which includes the split-graph case of an internally non-coprime hub joined to a
+pairwise-coprime clique.
 
-Complementing the bipartite counterexamples in `BonferroniCounterexamples.lean` (where two
-cross-coprime non-coprime clusters both exceed reciprocal sum `1`), this module proves three
-general positive theorems valid for **arbitrarily many prime factors** `ω(L)`:
+This module establishes:
 
-1. **Unrestricted Three-Modulus Theorem (`coveredDensity_le_bonferroni_of_card_le_three`)**:
-   `coveredDensity S ≤ coprimeBonferroniBound S` holds unconditionally whenever `|S| ≤ 3`, with
-   zero restriction on the prime factors of `systemLcm S`.
-2. **Single-Heavy-Cluster Decomposition (`coveredDensity_le_bonferroni_of_cluster_list`)**:
+1. **Non-Chordal Complete-Multipartite Cluster Bounds (`coveredDensity_le_bonferroni_of_single_heavy_clusters`,
+   `coveredDensity_le_bonferroni_of_three_clusters`, `nonchordal_single_heavy_cluster_bonferroni`)**:
    for any partition `S = C₀ ⊔ C₁ ⊔ ⋯ ⊔ C_k` into arbitrarily many cross-coprime clusters where
-   each cluster `C_i` is internally pairwise non-coprime (`gcd(m, m') > 1`), if `S₁(C_i) ≤ 1` for
-   `1 ≤ i ≤ k` and `∑_{i=1}^k S₁(C_i)^2 ≤ 1` (with `S₁(C₀)` **completely unrestricted**, even
-   arbitrarily large), then `coveredDensity S ≤ coprimeBonferroniBound S`. We also prove the
-   unrestricted `L^2`-free three-cluster theorem (`k ≤ 2` with `S₁(C₁) ≤ 1` and `S₁(C₂) ≤ 1`).
-3. **Hub-Plus-Coprime-Tail Theorem (`coveredDensity_le_bonferroni_of_hub_plus_coprime_tail`)**:
-   for any internally non-coprime hub `H` (e.g. any family of even moduli, of arbitrary reciprocal
-   sum) and any finite set `T` of distinct pairwise-coprime moduli cross-coprime to `H` (allowing
-   `ω(L) → ∞`), `coveredDensity (H ∪ T) ≤ coprimeBonferroniBound (H ∪ T)` holds automatically.
+   each `C_i` is internally pairwise non-coprime (`gcd(m, m') > 1`), if `∑_{i=1}^k S₁(C_i)^2 ≤ 1`
+   (or `k ≤ 2` with `S₁(C₁) ≤ 1` and `S₁(C₂) ≤ 1`) while `S₁(C₀)` is **completely unrestricted**,
+   then `coveredDensity S ≤ coprimeBonferroniBound S`. Whenever `|C₀| ≥ 2` and `|C₁| ≥ 2` (for
+   instance, an even heavy cluster `C₀` joined to multi-element odd-prime-power clusters
+   `{p_i, p_i^2, ...}`), the coprime graph contains induced `4`-cycles (`HasInducedCoprimeFourCycle S`)
+   and is therefore **strictly non-chordal** (outside Majchrzak's §4 chordal theorem): failure on
+   complete multipartite coprime graphs requires **two** heavy clusters (`S₁ > 1`), not
+   non-chordality alone.
+2. **Independent Formalizations of Known Special Cases (`coveredDensity_le_bonferroni_of_card_le_three`,
+   `coveredDensity_le_bonferroni_of_hub_plus_coprime_tail`)**:
+   gives self-contained Lean 4 proofs of Harrington–Klein–Lowrance–Trifonov's `|S| ≤ 3` observation
+   and of the chordal split-graph hub-plus-coprime-tail corollary (deduced via `∑_{n ≥ 2} 1/n^2 ≤ 1`).
 -/
 
 set_option autoImplicit false
@@ -846,7 +849,7 @@ theorem sum_sq_reciprocals_le_one_of_distinct {T : Finset Congruence}
   refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => sq_nonneg _)) ?_
   exact sum_inv_sq_Ico_le_one M
 
-/-- **Hub-Plus-Coprime-Tail Theorem (Open Problem 4 Positive Resolution for Arbitrary `ω(L)`)**:
+/-- **Hub-Plus-Coprime-Tail Corollary (Split-Graph Special Case of Majchrzak §4, Independent Formalization)**:
 let `H` be any internally non-coprime valid congruence system (with completely unrestricted
 reciprocal sum, e.g., any finite collection of even moduli), and let `T` be any finite set of
 distinct valid congruences whose moduli are pairwise coprime and each coprime to every modulus
@@ -931,4 +934,69 @@ theorem coveredDensity_le_bonferroni_of_hub_plus_coprime_tail
   rw [← htail_union]
   exact coveredDensity_le_bonferroni_of_single_heavy_clusters hH htail_cl hpair hsq
 
+/-! ## Separation Beyond Chordal Coprime Graphs via Induced `4`-Cycles -/
+
+/-- `S` contains an induced `4`-cycle `a₁ - b₁ - a₂ - b₂ - a₁` in its coprime graph
+(four pairwise distinct congruences with `a₁, a₂` internally non-coprime, `b₁, b₂` internally
+non-coprime, and all four cross-pairs `(a_i, b_j)` coprime), witnessing that the coprime graph
+of `S` is **not chordal** (outside Majchrzak's §4 chordal coprime-graph hypothesis). -/
+def HasInducedCoprimeFourCycle (S : Finset Congruence) : Prop :=
+  ∃ a₁ ∈ S, ∃ a₂ ∈ S, ∃ b₁ ∈ S, ∃ b₂ ∈ S,
+    a₁ ≠ a₂ ∧ b₁ ≠ b₂ ∧ a₁ ≠ b₁ ∧ a₁ ≠ b₂ ∧ a₂ ≠ b₁ ∧ a₂ ≠ b₂ ∧
+      ¬ Nat.Coprime a₁.modulus a₂.modulus ∧
+      ¬ Nat.Coprime b₁.modulus b₂.modulus ∧
+      Nat.Coprime a₁.modulus b₁.modulus ∧
+      Nat.Coprime a₁.modulus b₂.modulus ∧
+      Nat.Coprime a₂.modulus b₁.modulus ∧
+      Nat.Coprime a₂.modulus b₂.modulus
+
+/-- Any two disjoint cross-coprime internally non-coprime clusters `C₀, C₁ ⊆ S` of cardinalities
+`|C₀| ≥ 2` and `|C₁| ≥ 2` produce an induced `4`-cycle in the coprime graph of `S`. -/
+theorem hasInducedCoprimeFourCycle_of_two_multi_clusters
+    {C₀ C₁ S : Finset Congruence}
+    (h₀ : IsNonCoprimeCluster C₀) (h₁ : IsNonCoprimeCluster C₁)
+    (h01 : DisjointCrossCoprime C₀ C₁)
+    (hcard₀ : 2 ≤ C₀.card) (hcard₁ : 2 ≤ C₁.card)
+    (hsub₀ : C₀ ⊆ S) (hsub₁ : C₁ ⊆ S) :
+    HasInducedCoprimeFourCycle S := by
+  rcases Finset.one_lt_card.mp (by omega : 1 < C₀.card) with ⟨a₁, ha₁, a₂, ha₂, hne_a⟩
+  rcases Finset.one_lt_card.mp (by omega : 1 < C₁.card) with ⟨b₁, hb₁, b₂, hb₂, hne_b⟩
+  have hne11 : a₁ ≠ b₁ := fun h => Finset.disjoint_left.mp h01.1 ha₁ (h ▸ hb₁)
+  have hne12 : a₁ ≠ b₂ := fun h => Finset.disjoint_left.mp h01.1 ha₁ (h ▸ hb₂)
+  have hne21 : a₂ ≠ b₁ := fun h => Finset.disjoint_left.mp h01.1 ha₂ (h ▸ hb₁)
+  have hne22 : a₂ ≠ b₂ := fun h => Finset.disjoint_left.mp h01.1 ha₂ (h ▸ hb₂)
+  exact ⟨a₁, hsub₀ ha₁, a₂, hsub₀ ha₂, b₁, hsub₁ hb₁, b₂, hsub₁ hb₂,
+    hne_a, hne_b, hne11, hne12, hne21, hne22,
+    h₀.2 a₁ ha₁ a₂ ha₂ hne_a, h₁.2 b₁ hb₁ b₂ hb₂ hne_b,
+    h01.2 a₁ ha₁ b₁ hb₁, h01.2 a₁ ha₁ b₂ hb₂,
+    h01.2 a₂ ha₂ b₁ hb₁, h01.2 a₂ ha₂ b₂ hb₂⟩
+
+/-- **Non-Chordal Single-Heavy-Cluster Bonferroni Theorem**:
+whenever `C₀` (`|C₀| ≥ 2`, unrestricted `reciprocalSum C₀`) and a non-empty tail `C₁ :: rest`
+with `|C₁| ≥ 2` form pairwise disjoint cross-coprime internally non-coprime clusters satisfying
+`∑_{C ∈ C₁ :: rest} (reciprocalSum C)^2 ≤ 1`, the union `S = C₀ ∪ clusterUnion (C₁ :: rest)` has a
+**non-chordal** coprime graph (`HasInducedCoprimeFourCycle S`) and nevertheless satisfies
+`coveredDensity S ≤ coprimeBonferroniBound S`. -/
+theorem nonchordal_single_heavy_cluster_bonferroni
+    {C₀ C₁ : Finset Congruence} {rest : List (Finset Congruence)}
+    (h₀ : IsNonCoprimeCluster C₀) (hcard₀ : 2 ≤ C₀.card)
+    (htail : ∀ C ∈ (C₁ :: rest), IsNonCoprimeCluster C)
+    (hcard₁ : 2 ≤ C₁.card)
+    (hpair : PairwiseCrossCoprime (C₀ :: C₁ :: rest))
+    (hsq : sumSq ((C₁ :: rest).map reciprocalSum) ≤ 1) :
+    HasInducedCoprimeFourCycle (C₀ ∪ clusterUnion (C₁ :: rest)) ∧
+      coveredDensity (C₀ ∪ clusterUnion (C₁ :: rest)) ≤
+        coprimeBonferroniBound (C₀ ∪ clusterUnion (C₁ :: rest)) := by
+  have h01 : DisjointCrossCoprime C₀ C₁ := by
+    rw [PairwiseCrossCoprime, List.pairwise_cons] at hpair
+    exact hpair.1 C₁ (by simp)
+  have hsub₁ : C₁ ⊆ C₀ ∪ clusterUnion (C₁ :: rest) := by
+    intro x hx
+    simp only [clusterUnion, Finset.mem_union]
+    exact Or.inr (Or.inl hx)
+  exact ⟨hasInducedCoprimeFourCycle_of_two_multi_clusters h₀ (htail C₁ (by simp)) h01
+      hcard₀ hcard₁ Finset.subset_union_left hsub₁,
+    coveredDensity_le_bonferroni_of_single_heavy_clusters h₀ htail hpair hsq⟩
+
 end TruthMines.SmoothCoveringSystems
+

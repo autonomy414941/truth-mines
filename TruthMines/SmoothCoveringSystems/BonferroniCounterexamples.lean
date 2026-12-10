@@ -2,26 +2,26 @@ import TruthMines.SmoothCoveringSystems.Basic
 import Mathlib.Tactic.NormNum
 
 /-!
-# Negative Resolution of Open Problem 4 of Harrington–Klein–Lowrance–Trifonov
+# Triangle-Free Covering Counterexamples to Unrestricted Theorem 1.9
 
-In `arXiv:2605.18644` (May 2026), Theorem 1.9 proves that if the least common multiple `L` of a
-finite distinct congruence system `S` has the form `L = 2^a * 3^b * 5^c` (or more generally is
-divisible by at most three distinct primes), then its covered density is bounded above by the
-three-term coprime inclusion-exclusion functional `coprimeBonferroniBound S`, and in particular
-`coprimeBonferroniBound S < 1` precludes `S` from covering `ℤ`.
+In `arXiv:2605.18644v1` (May 18, 2026), Theorem 1.9 of Harrington, Klein, Lowrance, and Trifonov
+proves that if the least common multiple `L` of a finite distinct congruence system `S` has the
+form `L = 2^a * 3^b * 5^c` (or is divisible by at most three distinct primes), then its covered
+density is bounded above by the three-term coprime inclusion-exclusion functional
+`coprimeBonferroniBound S`, and Open Problem 4 (Section 2) asks first whether Theorem 1.9 holds
+without the restriction `L = 2^a * 3^b * 5^c`.
 
-Open Problem 4 (`arXiv:2605.18644`, Section 2) asks first whether Theorem 1.9 remains true
-without the three-prime LCM restriction `L = 2^a * 3^b * 5^c`.
+Filip Majchrzak (`doi:10.5281/zenodo.24408596`, November 21, 2026, Sections 1–3) resolved that
+first question negatively by constructing complete distinct covering systems of `ℤ` with a
+triangle-free coprime graph whose three-term Bonferroni expression tends to `-∞`.
 
-This module resolves that question in the negative in the strongest possible sense:
-
-* Even for **global finite distinct covering systems of `ℤ`** (`CoversAllInt S`, hence
-  `coveredDensity S = 1`) whose coprime graph is **triangle-free** (`coprimeTripleSum S = 0`,
-  in fact complete bipartite), `coprimeBonferroniBound S` can be `< 1`, strictly negative (`< 0`),
-  and in fact strictly less than any prescribed rational threshold `K : ℚ`.
-* Consequently, neither dropping `L = 2^a * 3^b * 5^c` nor replacing it by `$K_4$-freeness` or
-  `$K_3$-freeness` of the coprime graph preserves either the density bound or the non-covering
-  criterion of Theorem 1.9.
+This module provides an independent pure-kernel Lean 4 formalization of that phenomenon:
+combining an explicit six-modulus even Davenport covering system on `{2, 4, 6, 8, 12, 24}`
+(`CoversAllInt`, reciprocal sum `7 / 6`) with a constructive dyadic family of `5`-divisible moduli
+`5 * (6 * k + 1)` coprime to `24`, we verify that for every rational threshold `K : ℚ`, there
+exists a finite distinct covering system `S` of `ℤ` (`coveredDensity S = 1`) with a complete
+bipartite (hence triangle-free, `coprimeTripleSum S = 0`) coprime graph satisfying
+`coprimeBonferroniBound S < K`.
 -/
 
 set_option autoImplicit false
@@ -289,7 +289,7 @@ theorem reciprocalSum_fiveCoprimeSixTail_ge (m : ℕ) :
     push_cast
     linarith
 
-/-- **Negative Resolution of Open Problem 4 (`arXiv:2605.18644`, Section 2)**:
+/-- **Independent Formalization of Majchrzak's Triangle-Free Divergence (`doi:10.5281/zenodo.24408596`, §§1–3)**:
 for every rational threshold `K : ℚ`, there exists a finite distinct covering system `S` of `ℤ`
 (`ValidModuli S`, `IsDistinctModuli S`, `CoversAllInt S`, hence `coveredDensity S = 1`) whose
 coprime graph is triangle-free (`coprimeTripleSum S = 0`) and yet satisfies
