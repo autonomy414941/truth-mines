@@ -142,3 +142,4 @@ import TruthMines.CaccettaHaggkvistGirth.DirectedTriangleThreshold
 import TruthMines.CaccettaHaggkvistGirth.Questions
 import TruthMines.CernyCubicResetBound.Questions
 import TruthMines.AmbidextrousMovingSofa3dCorridor.Questions
+import TruthMines.FiniteDimensionalRotationStability.Questions
