@@ -1,5 +1,5 @@
 import TruthMines.RealGrothendieckConstant.ConditionalHermiteTransforms
-import TruthMines.RealGrothendieckConstant.PeriodicWaveSobolevBounds
+import TruthMines.RealGrothendieckConstant.DoublyPeriodicKernel
 import TruthMines.RealGrothendieckConstant.MehlerKernelSeries
 
 /-!
@@ -610,7 +610,7 @@ private lemma poly_pow_coeff_eq_zero_of_lt {P : Polynomial ℝ} (hP0 : P.coeff 0
       · have ha : ab.1 < j := by omega
         rw [ih ab.1 ha, zero_mul]
 
-private lemma mehlerTerm_coeff_eq_zero_of_lt {P : Polynomial ℝ} (hP0 : P.coeff 0 = 0)
+lemma mehlerTerm_coeff_eq_zero_of_lt {P : Polynomial ℝ} (hP0 : P.coeff 0 = 0)
     (j s m : ℕ) (hm : m < j + s) :
     (P ^ j * (-Polynomial.X) ^ s).coeff m = 0 := by
   have hnegX : (-Polynomial.X : Polynomial ℝ) ^ s = Polynomial.C ((-1 : ℝ) ^ s) * Polynomial.X ^ s := by
@@ -647,7 +647,7 @@ private lemma sum_range_abs_mehlerTerm_coeff_le {P : Polynomial ℝ} (hP : polyL
     _ = polyL1Norm Q := tsum_abs_poly_coeff_eq_polyL1Norm Q
     _ ≤ 1 := hQ_l1
 
-private lemma sum_range_succ_abs_mehlerTerm_coeff_le {P : Polynomial ℝ} (hP : polyL1Norm P ≤ 1)
+lemma sum_range_succ_abs_mehlerTerm_coeff_le {P : Polynomial ℝ} (hP : polyL1Norm P ≤ 1)
     (N j s : ℕ) :
     (∑ k ∈ Finset.range (N + 1), |(P ^ j * (-Polynomial.X) ^ s).coeff (k + 1)|) ≤ 1 := by
   have hle : (∑ k ∈ Finset.range (N + 1), |(P ^ j * (-Polynomial.X) ^ s).coeff (k + 1)|) ≤
