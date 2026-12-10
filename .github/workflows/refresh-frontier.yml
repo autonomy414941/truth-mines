@@ -20,9 +20,9 @@ on:
         type: boolean
         default: false
       mentions_limit:
-        description: "Optional cap on search keys refreshed during full or mentions-only runs (leave blank for all)"
+        description: "Cap on search keys refreshed per full/mentions-only run (0 for all; default 60 rotates within 45m)"
         type: string
-        default: ""
+        default: "60"
 
 concurrency:
   group: refresh-frontier
@@ -41,7 +41,7 @@ jobs:
       OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
       MODE: ${{ inputs.mode || 'full' }}
       DRY_RUN: ${{ inputs.dry_run || false }}
-      MENTIONS_LIMIT: ${{ inputs.mentions_limit || '' }}
+      MENTIONS_LIMIT: ${{ inputs.mentions_limit || '60' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,10 +67,10 @@ jobs:
           if [ "$DRY_RUN" = "true" ]; then
             extra_args+=(--dry-run)
           fi
-          if [ -n "$MENTIONS_LIMIT" ]; then
+          if [ -n "$MENTIONS_LIMIT" ] && [ "$MENTIONS_LIMIT" != "0" ]; then
             extra_args+=(--mentions-limit "$MENTIONS_LIMIT")
           fi
-          python3 -B frontier/refresh.py --mode "$MODE" "${extra_args[@]}"
+          python3 -u -B frontier/refresh.py --mode "$MODE" "${extra_args[@]}"
 
       - name: Run frontier unit tests
         run: python3 -B -m unittest discover -s frontier -v
