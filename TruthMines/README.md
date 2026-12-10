@@ -21,7 +21,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (96)
+## All packages (100)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -35,6 +35,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [BivariateFModes](BivariateFModes/README.md) | Joint and conditional modes, conditional bimodality counterexample, and sharp $\mathrm{TP}_2$ boundary of the El-Bassiouny–Jones bivariate $F$ distribution | |
 | [BlochAndLandauConstants](BlochAndLandauConstants/README.md) | Certified multi-radius lower bounds for Bloch's and Landau's constants ($\mathcal{B} \ge 44841271/100000000 > \sqrt{3}/4 + 77/5000$, $\mathcal{B} \le \mathcal{B}_\infty \le 1$) | |
 | [BondyLongestCycle](BondyLongestCycle/README.md) | Bondy's 1980 longest-cycle conjecture (minimum-degree version, $k = 4$, all $n$) | [`PALOMAR-2026-12-05-000066`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000066&version=1) |
+| [BorsukEightDimensionalCover](BorsukEightDimensionalCover/README.md) | 8-dimensional Borsuk partition into at most 86 parts with squared diameter $\le \frac{599{,}677}{600{,}000}D^2$ (improving Tolmachev's $b(8) \le 89$) | |
 | [BoundedLatticeComplementGraphs](BoundedLatticeComplementGraphs/README.md) | Complement graphs of bounded lattices | |
 | [BucklingPlateRatio](BucklingPlateRatio/README.md) | Universal upper bounds on buckling and clamped-plate eigenvalue ratios in the plane ($\Lambda_2/\Lambda_1 < 991/500$, $\Gamma_2/\Gamma_1 < 2501/500$) and in all dimensions | |
 | [CaccettaHaggkvistGirth](CaccettaHaggkvistGirth/README.md) | Harmonic feedback arc bound $\beta(D) \le \frac{2063}{2500}\gamma(D) = 0.8252\gamma(D)$ and minimum out-degree / out-fork nonedge bounds for $3$-free digraphs | |
@@ -52,6 +53,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [EarIntersectingTriangulations](EarIntersectingTriangulations/README.md) | Exact ear-intersecting Kalai–Meagher conjecture for convex $n$-gon triangulations ($n \ge 4$) | [`PALOMAR-2026-12-06-000008`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000008&version=1) |
 | [ErdosMatchingNearPerfect](ErdosMatchingNearPerfect/README.md) | Explicit quadratic near-perfect clique range for the Erdős matching conjecture ($k \ge 5$ and $5$-uniform $s \ge 138$) | |
 | [EvasivenessTenVertices](EvasivenessTenVertices/EngstromOrbits.lean) | Engström orbits and fixed-point values for 10-vertex evasiveness | |
+| [FiniteDimensionalRotationStability](FiniteDimensionalRotationStability/README.md) | Quartic $\ell_4^3$ two-plane isometry-extension obstruction ($\|T\|^4 \ge 68608/66929$) and tensor-power exponential lower bound ($\|T\|^4 \ge (68608/66929)^h$ over $\mathbb{R}$ and $\mathbb{C}$) | |
 | [FirschingPolytopality](FirschingPolytopality/README.md) | 4-dimensional polytope realizability of Firsching's 12-vertex neighborly 3-sphere $F_{374225}$ | [`PALOMAR-2026-12-05-000095`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000095&version=1) |
 | [FlatCoEulerianGraphs](FlatCoEulerianGraphs/README.md) | Flat co-Eulerian graphs over $\mathbb{F}_2$ | |
 | [FusionSystemDadeCancellation](FusionSystemDadeCancellation/Main.lean) | Master alternating-sum cancellation for saturated fusion systems (abstract KLLS Conjectures 2.11 & 2.12 schemas) | |
@@ -59,12 +61,13 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [GaussGroupFunction](GaussGroupFunction/README.md) | Group-theoretical Gauss function below three | |
 | [GlobalAlignmentKernel](GlobalAlignmentKernel/README.md) | Global alignment kernel PSD characterization and Gaussian counterexample | |
 | [HalperinToralRank](HalperinToralRank/README.md) | Negative answer to the Ames–Cagliero–Cruz multigrading question at $(5, 15)$ ($\dim Z(\mathfrak{g}) = 1085$), infinite-family exponential Euler-polynomial deficit $\le \exp(-z/800) 2^z$, and minimal-Sullivan Poincaré CDGA multigrading transfer for Halperin's toral rank conjecture | |
-| [HeilbronnTriangle](HeilbronnTriangle/README.md) | Exact unit-disk values for three through six points, the all-orders convex-position formula, and the fourteen-point square construction | |
+| [HeilbronnTriangle](HeilbronnTriangle/README.md) | Exact unit-disk values for three through six points, the all-orders convex-position formula, and Beyleveld’s fourteen-point square construction ($h(14) > 0.024303979620992486$) | |
 | [HigherDerivativeSendovAsymptotics](HigherDerivativeSendovAsymptotics/README.md) | Fixed-order limit in Sendov's Conjecture 5 ($\lim_{n \to \infty} \rho_{n, s} = 1$ for all $s \ge 1$) and two-sided quantitative bounds for higher-derivative Sendov radii | |
 | [HigherDimErdosSzekeres](HigherDimErdosSzekeres/README.md) | Higher-dimensional Erdős–Szekeres and convex-hole lower bounds ($g^{(5)}(9), h^{(5)}(9), g^{(4)}(8), h^{(4)}(8) \ge 13$) | [`PALOMAR-2026-12-05-000096`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000096&version=1) |
 | [HypercubeC6Turan](HypercubeC6Turan/README.md) | Hypercube $C_6$ edge Turán density upper bound ($\pi_e(C_6) \le \frac{36{,}037{,}459}{100{,}663{,}296}$) | [`PALOMAR-2026-12-03-000065`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000065&version=1) |
 | [JacobianConjecture](JacobianConjecture/README.md) | Integral-exponent case of `[GGV1]` Theorem 2.6 (`central`) and Homogeneous Joseph Lemma 2.2, `esquina(3)` direction determination, polynomial-Laurent GGHV Proposition 4.3 reduction, and pre-inversion Cases (a)/(b) exclusion at degree pair $(72, 108)$ | |
 | [JacobiCubePartialSums](JacobiCubePartialSums/README.md) | Real zeros of the partial sums of Jacobi's cube identity (Vishnyakova's AimPL Conjecture 8.1) | |
+| [JensenRenyiConvexity](JensenRenyiConvexity/README.md) | Exact joint-convexity classification ($\alpha = 1$), Ben Hamza–Krim refutation, and $\frac{1}{2}\log d + O_\alpha(1)$ convexity-defect bounds for classical Jensen–Rényi divergence | |
 | [KaryLegendrePairs](KaryLegendrePairs/README.md) | Composite $k$-ary Legendre pairs | |
 | [KissingNumberObstructions](KissingNumberObstructions/README.md) | Quantitative near-antipodal stability ($5 \le d \le 8$), above-record antipodal pair caps in $\mathbb{R}^6$ and $\mathbb{R}^7$, and integration-free exact antipodal kissing numbers ($\tau_{\mathrm{ant}}(5..8) = 40, 72, 126, 240$) | |
 | [KriesellMinimallyTough](KriesellMinimallyTough/README.md) | Universal minimum-degree bound for minimally unit-tough graphs | [`PALOMAR-2026-12-06-000009`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000009&version=1) |
@@ -91,6 +94,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [PermanentalStars](PermanentalStars/README.md) | Permanental stars direct-sum disproof and edge classification | |
 | [PlanarUnitDistanceFractionalBound](PlanarUnitDistanceFractionalBound/README.md) | Two-fold seven-colorability and fractional chromatic bound $\chi_f(G) \le 7/2$ for all planar unit-distance graphs on $\|V\| \le 11$ vertices ($n^* \ge 12$) | |
 | [PolytopeInvariants](PolytopeInvariants/README.md) | Free-sum rank of centered convex polytopes | |
+| [PostHocOraclePowerLoss](PostHocOraclePowerLoss/README.md) | Exact minimax power loss $\frac{1 - a/b}{4}$ for post-hoc significance levels on a menu $A \subseteq (0, 1]$ with $a = \inf A$ and $b = \sup A$ | |
 | [PostnikovStanley](PostnikovStanley/README.md) | Single-chain Newton polytopes of Postnikov–Stanley polynomials | |
 | [PropertyD](PropertyD/README.md) | Property $\mathcal{D}$ in finite groups | |
 | [QuadraticKreissPowerBounds](QuadraticKreissPowerBounds/README.md) | Sharp fixed-$K$ quadratic Kreiss power bound $P_2(2, K) = 2(K + \sqrt{K^2 - 1})$, $C_2(2) = 4$, and $C(2) \le \frac{128599}{25920} < 5$ | |

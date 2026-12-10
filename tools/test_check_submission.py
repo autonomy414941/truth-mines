@@ -497,5 +497,56 @@ class OptionalVerifierDependencyTest(unittest.TestCase):
             self.assertEqual(payload_bad["error_count"], 1)
 
 
+class TruthMinesCatalogTest(unittest.TestCase):
+    def test_detects_missing_imports_catalog_rows_and_count_drift(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg_a = root / "TruthMines" / "AlphaPkg"
+            pkg_b = root / "TruthMines" / "BetaPkg"
+            core = root / "TruthMines" / "Core"
+            for d in (pkg_a, pkg_b, core):
+                d.mkdir(parents=True)
+            (pkg_a / "Main.lean").write_text("theorem a : True := trivial\n", encoding="utf-8")
+            (pkg_b / "Main.lean").write_text("theorem b : True := trivial\n", encoding="utf-8")
+            (core / "Helper.lean").write_text("theorem c : True := trivial\n", encoding="utf-8")
+
+            # Missing BetaPkg from TruthMines.lean and TruthMines/README.md, stale count in both READMEs.
+            (root / "TruthMines.lean").write_text("import TruthMines.AlphaPkg.Main\n", encoding="utf-8")
+            (root / "TruthMines" / "README.md").write_text(
+                "# TruthMines\n\n## All packages (1)\n\n| Package | Summary |\n| --- | --- |\n"
+                "| [AlphaPkg](AlphaPkg/Main.lean) | Alpha |\n",
+                encoding="utf-8",
+            )
+            (root / "README.md").write_text(
+                "Browse all 1 Lean 4 packages in [TruthMines/README.md](TruthMines/README.md).\n",
+                encoding="utf-8",
+            )
+
+            findings = cs.check_truthmines_catalog(root, [pkg_b / "Main.lean"])
+            paths_msgs = [(f.path, f.message) for f in findings]
+            self.assertEqual(len(findings), 4, paths_msgs)
+            self.assertTrue(any(p == "TruthMines.lean" and "BetaPkg" in m for p, m in paths_msgs))
+            self.assertTrue(any(p == "TruthMines/README.md" and "BetaPkg" in m for p, m in paths_msgs))
+            self.assertTrue(any(p == "TruthMines/README.md" and "All packages (2)" in m for p, m in paths_msgs))
+            self.assertTrue(any(p == "README.md" and "2 Lean 4 packages" in m for p, m in paths_msgs))
+
+            # Fixing imports, catalog row, and counts clears every finding.
+            (root / "TruthMines.lean").write_text(
+                "import TruthMines.AlphaPkg.Main\nimport TruthMines.BetaPkg.Main\n",
+                encoding="utf-8",
+            )
+            (root / "TruthMines" / "README.md").write_text(
+                "# TruthMines\n\n## All packages (2)\n\n| Package | Summary |\n| --- | --- |\n"
+                "| [AlphaPkg](AlphaPkg/Main.lean) | Alpha |\n"
+                "| [BetaPkg](BetaPkg/Main.lean) | Beta |\n",
+                encoding="utf-8",
+            )
+            (root / "README.md").write_text(
+                "Browse all 2 Lean 4 packages in [TruthMines/README.md](TruthMines/README.md).\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(cs.check_truthmines_catalog(root, [pkg_b / "Main.lean"]), [])
+
+
 if __name__ == "__main__":
     unittest.main()
