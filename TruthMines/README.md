@@ -21,7 +21,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 | [Core/HarmonicTensors.lean](Core/HarmonicTensors.lean) | Explicit symmetric traceless tensor feature maps and integration-free Gegenbauer spherical harmonic PSD kernels (degrees $1$ to $5$, all $d \ge 1$) | `KissingNumberObstructions` |
 
-## All packages (88)
+## All packages (89)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -41,6 +41,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [CholletBipartiteCorrelations](CholletBipartiteCorrelations/README.md) | Strong self-conjugate permanent inequality, quantitative logarithmic edge gap, and equality classification for bipartite PSD supports | |
 | [ChowdhuryArcMatrixRankSeparation](ChowdhuryArcMatrixRankSeparation/README.md) | Fixed-field separation over the field of order nine, classification for odd fields, and the converse to Fan’s rank interval | |
 | [CirculantEvenCycles](CirculantEvenCycles/README.md) | Circulant even cycle decompositions | |
+| [ConwayNinetyNineGraph](ConwayNinetyNineGraph/README.md) | Conway's 99-graph automatic regularity, second-neighborhood bijection, Schläfli pure-triangle embedding, and $p \ge 27$ partial-pair bound for $33$-triangle partitions | |
 | [CyclicPhaseMomentMatching](CyclicPhaseMomentMatching/README.md) | Exact acyclic order cost ($n$ or $n + 1$), sharp Bobbio–Horváth–Telek compact-strip cap, cyclic feedback witnesses ($n \ge 3$), and initial-atom removal crossover $x_* = (n + 5) / (n + 2)$ for three-moment phase-type matching | |
 | [CyclicShiftRearrangement](CyclicShiftRearrangement/README.md) | Weighted cyclic shift least numerical range rearrangements | |
 | [DirichletEigenvalueRatioBounds](DirichletEigenvalueRatioBounds/README.md) | Planar Dirichlet Laplacian eigenvalue ratio bounds ($\lambda_3/\lambda_1 < \frac{3775663}{1024000}$, $(\lambda_2+\lambda_3)/\lambda_1 < \frac{5400747}{1024000}$) | |
