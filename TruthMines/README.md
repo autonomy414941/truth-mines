@@ -21,7 +21,7 @@ Every package under `TruthMines/` is imported by [TruthMines.lean](../TruthMines
 
 New general domain theories extracted on demand belong in shared modules alongside `KroneckerSDP` rather than duplicated inside single-problem folders.
 
-## All packages (114)
+## All packages (115)
 
 | Package | Summary | Palomar Registry |
 | --- | --- | --- |
@@ -76,6 +76,7 @@ New general domain theories extracted on demand belong in shared modules alongsi
 | [KissingNumberObstructions](KissingNumberObstructions/README.md) | Quantitative near-antipodal stability ($5 \le d \le 8$), above-record antipodal pair caps in $\mathbb{R}^6$ and $\mathbb{R}^7$, and integration-free exact antipodal kissing numbers ($\tau_{\mathrm{ant}}(5..8) = 40, 72, 126, 240$) | |
 | [KriesellMinimallyTough](KriesellMinimallyTough/README.md) | Universal minimum-degree bound for minimally unit-tough graphs | [`PALOMAR-2026-12-06-000009`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000009&version=1) |
 | [KroneckerSDP](KroneckerSDP/README.md) | Reusable rational Kronecker-product PSD certificate engine | |
+| [KrzyzEighthExact](KrzyzEighthExact/README.md) | Pure-kernel reduction of Krzyż's eighth-coefficient conjecture ($|a_8| \le 2/e$) to $4 \le N \le 7$ deficient-support atoms (proving $N=8$ Agler–McCarthy simple-root entropy, KKT mass bounds, $t \ge 7/2$ Laguerre completion, and $N=3$ Laurent-SOS exclusion in Lean 4) plus exact-integer $N=3..7$ subdivision certificate verification | |
 | [KrzyzUniformBound](KrzyzUniformBound/README.md) | Eighth-coefficient bound $|a_8| < \frac{19}{25}$ globally ($< \frac{2}{e}$ outside $|f(0)| \in (e^{-27/8}, e^{-181/200})$) and uniform all-$n$ bound $|a_n| < \frac{85084}{100000}$ for Krzyż's conjecture | [`PALOMAR-2026-12-03-000074`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000074&version=1) (v1: $<\frac{86587}{100000}$) |
 | [KuperbergQuadrilateral](KuperbergQuadrilateral/README.md) | Kuperberg's quadrilateral conjecture bound $\mathrm{Area}(Q) \le \frac{141}{100}\mathrm{Area}(K)$ | [`PALOMAR-2026-12-05-000045`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000045&version=1) |
 | [LatinTableauConjecture](LatinTableauConjecture/README.md) | Latin Tableau Conjecture for Young diagrams with at most two part sizes | |
