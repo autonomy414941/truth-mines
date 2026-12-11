@@ -4,9 +4,11 @@ import TruthMines.ErdosGyarfasPowerTwoCycles.SubdivisionReductions
 /-!
 # Sub-Double Edge Density (`109 m + 290 ≤ 209 n`) for Minimal Erdős–Gyárfás Counterexamples
 
-Answers Open Problem 1 of Ducoffe and Dumitru (`arXiv:2609.28594`, Section 6) in the affirmative by
-breaking the slope-`2` edge-density barrier `m ≤ 2n - 2` (Theorem 3.3 of `arXiv:2609.28594`) for
-every minimal counterexample to the Erdős–Gyárfás Power-of-Two Cycle Conjecture:
+Improves the edge-density bound `m ≤ 2n - 2` (Theorem 3.3 of Ducoffe and Dumitru,
+`arXiv:2609.28594v1`) toward their Section 6 density question (`m ≤ 3n / 2 + o(n)`, §6, p. 12) for
+every minimal counterexample to the Erdős–Gyárfás Power-of-Two Cycle Conjecture (lowering the
+leading slope from `2` to `209 / 109 = 3 / 2 + 91 / 218`, so a linear gap of `(91 / 218) n` to
+`3 / 2` remains):
 
 1. `minimal_counterexample_edge_density_sub_double`: every minimal counterexample `G` on `Fin n`
    satisfies
@@ -1622,11 +1624,12 @@ private lemma single_high_vertex_lowOne_bound {n : ℕ} {G : SimpleGraph (Fin n)
       _ = R.card := by simp
   exact ⟨by omega, hl2_0⟩
 
-/-- **Sub-Double Edge-Density Theorem (`109 m + 290 ≤ 209 n`, answering Ducoffe–Dumitru Section 6
-Open Problem 1)**: every minimal counterexample `G` on `Fin n` to the Erdős–Gyárfás Conjecture
-satisfies `109 * G.edgeFinset.card + 290 ≤ 209 * n` (and `109 * G.edgeFinset.card + 483 ≤ 209 * n`
-whenever `6 ≤ (highDegVerts G).card`), strictly breaking the `m ≤ 2n - 2` barrier of Ducoffe and
-Dumitru (`arXiv:2609.28594`, Theorem 3.3). -/
+/-- **Sub-Double Edge-Density Theorem (`109 m + 290 ≤ 209 n`)**: every minimal counterexample `G`
+on `Fin n` to the Erdős–Gyárfás Conjecture satisfies `109 * G.edgeFinset.card + 290 ≤ 209 * n`
+(and `109 * G.edgeFinset.card + 483 ≤ 209 * n` whenever `6 ≤ (highDegVerts G).card`), strictly
+improving the `m ≤ 2n - 2` bound of Ducoffe and Dumitru (`arXiv:2609.28594v1`, Theorem 3.3) toward
+their Section 6 density question `m ≤ 3n / 2 + o(n)` (§6, p. 12; leading coefficient
+`209 / 109 = 3 / 2 + 91 / 218`). -/
 theorem minimal_counterexample_edge_density_sub_double {n : ℕ} {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] (hminG : IsMinimalErdosGyarfasCounterexample G) :
     109 * G.edgeFinset.card + 290 ≤ 209 * n ∧

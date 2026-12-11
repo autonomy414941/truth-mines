@@ -10,7 +10,7 @@ For a minimal counterexample $G = (V, E)$ of order $n = |V|$ and size $m = |E|$ 
 - **Guillaume Ducoffe and Bogdan Dumitru** (*Towards a more structured search for Erdős–Gyárfás counter-examples*, `arXiv:2609.28594v1`, September 2026) introduced the length-$2$ doubling graph $M$ on $H$ (whose edges correspond to $L_2$), proved that $G$ contains no $2^j$-subdivision ($j \ge 1$) of a multigraph of minimum degree $\ge 3$ (Theorem 3.9), and applied the generic $2$-degenerate bound $|E(M)| \le 2h - 3$ to deduce:
   1. **Edge-density bound (Theorem 3.3)**: $m \le 2n - 2$.
   2. **Doubling and degree-$3$ bounds (Lemma 3.6 & Theorem 3.7, SAT constraints `(C₂)` and `(C₃)`)**: $|L_2| \le \max(0, 2h - 3)$ and $\ell \ge \frac{2}{3} n + 1$ ($3h + 3 \le n$).
-  3. **Open Problems (Section 6, *Perspectives*)**: Ducoffe and Dumitru posed breaking the slope-$2$ edge-density barrier $m \le 2n - 2$ down to $(2 - \varepsilon)n$ via $2^j$-subdivision packing and sharpening the bounds on $h$ and $|L_2|$.
+  3. **Density Question (Section 6, *Perspectives*, p. 12)**: Ducoffe and Dumitru ask whether every minimal counterexample satisfies $m \le \frac{3}{2} n + o(n)$, and discuss sharpening the structural bounds on $h$, $|L_2|$, and $m \le 2n - 2$ via $2^j$-subdivision packing.
 
 ## Verified Main Theorems
 
@@ -24,8 +24,8 @@ All proofs are pure-kernel Lean 4 (`0 sorry`, `0 native_decide`, standard axioms
 | `SubdivisionReductions.lean` | `dyadic_subdivision_card_bounds` | Any $k$ pairwise internally disjoint $2^j$-subdivision blocks ($j \ge 1$) on $S \subsetneq V$ satisfy $k = 0$ ($\lvert S\rvert \le 1$), $k \le 2\lvert S\rvert - 3$ ($\lvert S\rvert \ge 2$), $k \le 2\lvert S\rvert - 4$ ($\lvert S\rvert \ge 4$), $k \le 2\lvert S\rvert - 5$ ($\lvert S\rvert \ge 6$) | Formalizes and sharpens Ducoffe–Dumitru Theorem 3.9 |
 | `SubdivisionReductions.lean` | `minimal_counterexample_lowDegTwo_le_sub_five` | $\lvert L_2\rvert \le 2h - 4$ ($h \ge 4$) and $\lvert L_2\rvert \le 2h - 5$ ($h \ge 6$) | Improves Ducoffe–Dumitru Lemma 3.6 / `(C₃)` ($\lvert L_2\rvert \le 2h - 3$) |
 | `SubdivisionReductions.lean` | `minimal_counterexample_highDeg_three_mul_add_five_le` | $3h + 5 \le n$ and $2n + 5 \le 3\lvert L\rvert$ whenever $h \ge 6$ or $n \ge 20$ | Improves Ducoffe–Dumitru Theorem 3.7 / `(C₂)` ($3h + 3 \le n$) |
-| `DyadicSubdivisionDensity.lean` | `minimal_counterexample_edge_density_sub_double` | $109\,m + 290 \le 209\,n$ ($m \le \frac{209}{109}n - \frac{290}{109} \approx 1.91743\,n$) for every minimal counterexample, and $109\,m + 483 \le 209\,n$ for $h \ge 6$ | Answers Ducoffe–Dumitru Section 6 Open Problem 1, breaking $m \le 2n - 2$ |
-| `DyadicSubdivisionDensity.lean` | `minimal_counterexample_bipartite_edge_density` | $10\,m + 29 \le 19\,n$ ($m \le 1.90\,n - 2.9$) for every bipartite minimal counterexample (`G.IsBipartite`), and $10\,m + 48 \le 19\,n$ for $h \ge 6$ | Sub-double $1.9n$ barrier for bipartite counterexamples |
+| `DyadicSubdivisionDensity.lean` | `minimal_counterexample_edge_density_sub_double` | $109\,m + 290 \le 209\,n$ ($m \le \frac{209}{109}n - \frac{290}{109} \approx 1.91743\,n$) for every minimal counterexample, and $109\,m + 483 \le 209\,n$ for $h \ge 6$ | Improves $m \le 2n - 2$ (Ducoffe–Dumitru Theorem 3.3) toward the §6 question $m \le \frac{3}{2}n + o(n)$ (leading slope $\frac{3}{2} + \frac{91}{218}$, so a linear gap remains) |
+| `DyadicSubdivisionDensity.lean` | `minimal_counterexample_bipartite_edge_density` | $10\,m + 29 \le 19\,n$ ($m \le 1.90\,n - 2.9$) for every bipartite minimal counterexample (`G.IsBipartite`), and $10\,m + 48 \le 19\,n$ for $h \ge 6$ | Improves $m \le 2n - 2$ to $1.90\,n - 2.9$ on bipartite counterexamples toward the §6 question |
 | `Questions.lean` | `erdosGyarfasConjecture_iff_no_sub_double_counterexample` | Exact logical equivalence (`↔`) reducing `ErdosGyarfasConjecture` to the sub-double regime | Assumption-free `#frontier` reduction |
 
 ## Proof Outline for `109 m + 290 ≤ 209 n`
