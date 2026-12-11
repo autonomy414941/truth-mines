@@ -54,8 +54,10 @@ def AbelianStableHeightScaleInvarianceAndSlopeSharpBarrierSuite : Prop :=
         (∀ (v : 𝒱) (S : Finset (HeightOneSpectrum (𝓞 K))),
           (∀ w ∉ S, GoodAt v w) →
             h v ≤ ((g : ℝ) / 2 + 1) * alpogeAbelianConductor K S + C₀) →
-        ∀ (M : ℝ), ∃ (v : 𝒱) (S : Finset (HeightOneSpectrum (𝓞 K))),
-          (∀ w ∉ S, GoodAt v w) ∧ M < alpogeAbelianConductor K S))
+        ∀ (M : ℝ), ∃ (v : 𝒱),
+          (∃ S : Finset (HeightOneSpectrum (𝓞 K)), ∀ w ∉ S, GoodAt v w) ∧
+          ∀ (T : Finset (HeightOneSpectrum (𝓞 K))),
+            (∀ w ∉ T, GoodAt v w) → M < alpogeAbelianConductor K T))
 
 theorem abelianStableHeightScaleInvarianceAndSlopeSharpBarrierSuite_holds :
     AbelianStableHeightScaleInvarianceAndSlopeSharpBarrierSuite := by

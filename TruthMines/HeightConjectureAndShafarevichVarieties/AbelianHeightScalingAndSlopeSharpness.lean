@@ -577,8 +577,10 @@ theorem not_subhalf_slope_bound_of_slopeSharp
 
 /-- **Unbounded Minimal Bad-Reduction Conductor Deduction**:
 combining the `n = 0` upper slope bound `h v ≤ (g / 2 + 1) * cond + C₀` (`StableHeightWith`) with
-`SlopeSharp` at dimension `g ≥ 1` forces varieties `v : 𝒱` over `K` whose bad-reduction locus `S`
-has `alpogeAbelianConductor K S > M` for **every** real threshold `M : ℝ`. -/
+`SlopeSharp` at dimension `g ≥ 1` exhibits, for **every** real threshold `M : ℝ`, a variety
+`v : 𝒱` admitting a finite exceptional set `S` (`∀ w ∉ S, GoodAt v w`) such that
+`M < alpogeAbelianConductor K T` for **every** finite place set `T` outside which `v` has good
+reduction (`∀ w ∉ T, GoodAt v w`). -/
 theorem upperSlope_and_slopeSharp_force_unbounded_conductor
     (K : Type) [Field K] [NumberField K] {𝒱 : Type*}
     (GoodAt : 𝒱 → HeightOneSpectrum (𝓞 K) → Prop) (h : 𝒱 → ℝ)
@@ -589,19 +591,21 @@ theorem upperSlope_and_slopeSharp_force_unbounded_conductor
       ∃ (v : 𝒱) (S : Finset (HeightOneSpectrum (𝓞 K))),
         (∀ w ∉ S, GoodAt v w) ∧ a * alpogeAbelianConductor K S + C < h v)
     (M : ℝ) :
-    ∃ (v : 𝒱) (S : Finset (HeightOneSpectrum (𝓞 K))),
-      (∀ w ∉ S, GoodAt v w) ∧ M < alpogeAbelianConductor K S := by
+    ∃ (v : 𝒱), (∃ S : Finset (HeightOneSpectrum (𝓞 K)), ∀ w ∉ S, GoodAt v w) ∧
+      ∀ (T : Finset (HeightOneSpectrum (𝓞 K))),
+        (∀ w ∉ T, GoodAt v w) → M < alpogeAbelianConductor K T := by
   have hg_pos : (0 : ℝ) < (g : ℝ) := Nat.cast_pos.mpr hg
   have ha_lt : (0 : ℝ) < (g : ℝ) / 2 := by linarith
   let slopeGap : ℝ := (g : ℝ) / 2 + 1
   have hgap_pos : 0 < slopeGap := by dsimp [slopeGap]; linarith
   obtain ⟨v, S, hgood, hgt⟩ := hsharp 0 (C₀ + slopeGap * max M 0) ha_lt
-  have hle := hupper v S hgood
   rw [zero_mul, zero_add] at hgt
-  have hlt_mul : slopeGap * max M 0 < slopeGap * alpogeAbelianConductor K S := by
+  refine ⟨v, ⟨S, hgood⟩, fun T hT => ?_⟩
+  have hle := hupper v T hT
+  have hlt_mul : slopeGap * max M 0 < slopeGap * alpogeAbelianConductor K T := by
     dsimp [slopeGap] at *; linarith
-  have hmax_lt : max M 0 < alpogeAbelianConductor K S :=
+  have hmax_lt : max M 0 < alpogeAbelianConductor K T :=
     lt_of_mul_lt_mul_left hlt_mul (le_of_lt hgap_pos)
-  exact ⟨v, S, hgood, lt_of_le_of_lt (le_max_left M 0) hmax_lt⟩
+  exact lt_of_le_of_lt (le_max_left M 0) hmax_lt
 
 end TruthMines.HeightConjectureAndShafarevichVarieties
