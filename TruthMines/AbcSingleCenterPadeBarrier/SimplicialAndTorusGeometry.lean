@@ -30,11 +30,13 @@ conjecture (Zhang, Nov 2026; Pasten, Dec 2026; and the number-field development 
    half-open unit cube `[-1 / 2, 1 / 2)^r` whose fibers have `w`-weighted `ℓ¹`-diameter at most
    `D_diam`, proves the sharp cross-polytope volume lower bound
    `(∏ i, w i) * (r.factorial : ℝ) ≤ (2 * D_diam) ^ r * (B : ℝ)`.
-   When `r` active generators carry weights `≥ w₀` at rounding budget `D_diam`, this forces
-   `Real.log B ≥ r * Real.log ((r : ℝ) * w₀ / (2 * Real.exp 1 * D_diam))`, proving that no
-   curved, unequal-resolution, or non-measurable torus partition can eliminate the
-   `(W * log (log W)) / log W` entropy term without arithmetic concentration of the exponent
-   vector.
+   When `r` active generators carry weights `≥ w₀ > 0` at weighted `ℓ¹` diameter budget `D_diam > 0`,
+   this yields `Real.log B ≥ r * Real.log ((r : ℝ) * w₀ / (2 * Real.exp 1 * D_diam))`. In
+   particular, whenever a bucketing regime simultaneously has `r ≍ W / log W` active coordinates
+   and per-coordinate resolution ratio `r * w₀ / D_diam ≥ (log W)^δ` (`δ > 0`, e.g. uniform weights
+   `w₀ = 1` with total `ℓ¹` budget `D_diam = O(r / log W)` when each coordinate residual is capped
+   at `O(1 / log W)`), this lower bound evaluates to `Ω(W * log (log W) / log W)` (whereas coarse
+   diameters such as `w_i = 1, D_diam = r` allow `B = 1`).
 -/
 
 set_option autoImplicit false

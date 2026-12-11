@@ -1,7 +1,8 @@
 # Single-Center Taylor–Padé Obstructions and Sparse-Valuation Reductions for Sub-Exponential `abc`
 
 This package (`TruthMines.AbcSingleCenterPadeBarrier`) establishes two machine-checked structural
-obstructions for the single-center Taylor–Padé / Baker-free pigeonhole method in the sub-exponential
+lower bounds for weighted torus partitions and cone-including, fixed-cost Pasten-type single-center
+Taylor–Padé determinants in the sub-exponential
 `abc` literature (R. Zhang, Nov 2026; H. Pasten, `arXiv:2612.02284`, Dec 2026; and its number-field
 lift `TruthMines.NumberFieldSubexponentialAbc`), together with a strict non-weakening reduction of
 `NumberFieldAbcLogDenominatorQuestion` over arbitrary algebraic number fields `K` (with zero
@@ -21,28 +22,37 @@ hypotheses on class number or unit rank).
      $$(2 D_{\mathrm{diam}})^r B \ge r! \prod_{i=1}^r w_i,$$
      and when $w_i \ge w_0 > 0$,
      $$\log B \ge r \log\frac{r w_0}{2 e D_{\mathrm{diam}}}.$$
-     This proves that unselective Baker-free fractional-part bucketing across $r \asymp W / \log W$
-     generators unavoidably incurs an $\Omega(W \log\log W / \log W)$ log-bucket overhead.
+     (In particular, an $\Omega(W \log\log W / \log W)$ log-bucket cost follows when a bucketing
+     regime combines $r \asymp W / \log W$ with per-coordinate resolution ratio
+     $r w_0 / D_{\mathrm{diam}} \ge (\log W)^\delta$ for some $\delta > 0$—for example, uniform
+     weights $w_0 = 1$ with total $\ell^1$-diameter $D_{\mathrm{diam}} = O(r / \mu)$ at
+     $\mu \asymp \log W$ when rounding all $r$ coordinates simultaneously to $O(1 / \mu)$—whereas
+     coarse diameters such as $w_i = 1, D_{\mathrm{diam}} = r$ permit $B = 1$ and $\log B = 0$.)
 
-2. **Universal Single-Center Taylor–Padé Simplicial & Saddle-Point $\Omega(W / \log W)$ Obstruction**
+2. **Cone Inclusion on `gridV` & Conditional Saddle-Point $\Omega(W / \log W)$ Bound for Pasten-Type Single-Center Families**
    (`SingleCenterPadeBarrier.lean`):
    - `multiprojectiveBox_factorial_inflation`: any $(\mathbb{P}^1)^{m+1}$ coordinate box containing
      Pasten's weighted simplex `AIndex m q` inflates the row count by at least $\Omega(m!)$.
-   - `minimalTaylorCone_subset_of_row_reduction`: over every characteristic-zero field $K$, if a
-     single-center ($(z, f) = (1, 1)$) Taylor-annihilated row family `pastenRowC` of some shifted
-     multi-index family `Bset` reduces to `Aset ⊆ AIndex m q` on `gridS m q v_vec`, then the
-     weighted binomial invertibility theorem (`weighted_binomial_eval_eq_zero`) forces
-     `minimalTaylorCone m q Bset ⊆ Aset`.
+   - `minimalTaylorCone_subset_of_row_reduction`: over every characteristic-zero field $K$
+     ($m \ge 2$, $q$ prime, $2 |v_i| \le m q$, $v_i \equiv i \pmod m$), if a base binomial row set
+     `Aset ⊆ AIndex m q` spans an exact cancellation of the $< \mathrm{paramD}(m, q)$ Taylor
+     truncation of `pastenRowC` across the full shift grid `gridV m q v` (at specialization
+     $(2, 2, 1, 1)$) for every $\beta \in \mathrm{Bset}$, then weighted binomial invertibility
+     (`weighted_binomial_eval_eq_zero`) implies `minimalTaylorCone m q Bset ⊆ Aset`.
    - `minimalTaylorCone_card_ratio_ge` and `single_center_saddle_point_barrier`:
-     by Markov filtering on the average valuation gain $\alpha = \mathrm{avgValuationGain}(m, q, \mathcal{B}) \in (0, 1]$
-     combined with `card_add_simplex_mul_pow_ge`, every nonempty `Bset` forces exponential row-ratio
-     growth $\#\mathcal{A} / \#\mathcal{B} \ge (\alpha / 4) e^{\alpha m / 3}$, and entering the
-     single-center determinantal contradiction balance forces
-     $$\min\!\left(\frac{1}{6}, \frac{c_0}{4}\right) \frac{W}{\log W} \le G_{\mathrm{net}}$$
-     uniformly across all $(m, q, \mathcal{A}, \mathcal{B}, t)$. In particular, no single-center
-     sub-row/column selection or level-set cut $|\beta| < \vartheta D$ can break $\Theta(W / \log W)$;
-     surpassing $\Theta(W / \log W)$ requires multi-center simultaneous approximations across the
-     $S_3$-orbit $\{0, 1, \infty\}$.
+     under the cone-inclusion hypothesis `minimalTaylorCone m q Bset ⊆ Aset`, Markov filtering on
+     $\alpha = \mathrm{avgValuationGain}(m, q, \mathcal{B}) \in (0, 1]$ combined with
+     `card_add_simplex_mul_pow_ge` yields
+     $\#\mathcal{A} / \#\mathcal{B} \ge (\alpha / 4) e^{\alpha m / 3}$; consequently, for any
+     configuration satisfying $W \le t + G_{\mathrm{net}}$ ($W \ge 16$) and the fixed-cost
+     ($c_0 > 0$) determinantal balance
+     $(t + G_{\mathrm{net}}) / (m + 1) + c_0 (\#\mathcal{A} / \#\mathcal{B}) \le \alpha G_{\mathrm{net}}$,
+     one has
+     $$\min\!\left(\frac{1}{6}, \frac{c_0}{4}\right) \frac{W}{\log W} \le G_{\mathrm{net}}.$$
+     This bound applies specifically to the cone-including, fixed-$c_0$ Pasten-type determinant
+     family above (it does not rule out single-center variants outside full-`gridV` cancellation or
+     outside that balance inequality; multi-center simultaneous approximation across $\{0, 1, \infty\}$
+     is one candidate route to explore beyond this family).
 
 3. **Strict Sub-Quadratic Log-Valuation Reduction for Pure $W / \log W$ Number-Field `abc`**
    (`TrackedGenerators.lean`, `SparseShellPigeonhole.lean`, `SparseScaleBudgets.lean`,

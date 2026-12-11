@@ -16,10 +16,12 @@ number-field lift `TruthMines.NumberFieldSubexponentialAbc`:
   Any Baker-free partition of `[-1/2, 1/2)^r` of `w`-weighted `ℓ¹` diameter `≤ D_diam` (`w_i ≥ w₀ > 0`)
   requires at least `r * log (r * w₀ / (2 * e * D_diam)) ≤ log B` logarithmic buckets.
 * `SingleCenterTaylorPadeSaddlePointBarrier`:
-  Across every dimension `m ≥ 1`, prime scale `q ≥ 2`, nonempty shifted row family `Bset`, and
-  single-center (`z = 1`, `f = 1`) Taylor-annihilating row family `Aset ⊇ minimalTaylorCone m q Bset`,
-  entering the determinantal contradiction regime forces `min (1/6) (c₀/4) * (W / log W) ≤ G_net`.
-  Hence no single-center row/column design or level-set cut can break `Θ(W / log W)`.
+  For any `m ≥ 1`, `q ≥ 2`, nonempty `Bset ⊆ {β | ∑ β_i < paramD m q}`, and `Aset` satisfying cone
+  inclusion `minimalTaylorCone m q Bset ⊆ Aset` (established by
+  `minimalTaylorCone_subset_of_row_reduction` for `Aset ⊆ AIndex m q` cancelling the `< paramD m q`
+  Taylor truncation of `pastenRowC` across the full shift grid `gridV m q v`), any fixed-`c₀ > 0`
+  determinantal balance `(t + G_net) / (m + 1) + c₀ * (#Aset / #Bset) ≤ avgValuationGain m q Bset * G_net`
+  with `W ≤ t + G_net` (`16 ≤ W`) implies `min (1/6) (c₀/4) * (W / log W) ≤ G_net`.
 * `NumberFieldAbcLogDenominatorSubquadraticReduction`:
   Over every algebraic number field `K` (`[Field K] [NumberField K]`, zero class-number or unit-rank
   assumptions), tightening the unconditional log-valuation baseline
@@ -33,9 +35,9 @@ number-field lift `TruthMines.NumberFieldSubexponentialAbc`:
   The strictly smaller open remainder isolated by `NumberFieldAbcLogDenominatorSubquadraticReduction`
   over general algebraic number fields `K`.
 * `MultiCenterOrbitSubLogDenominatorAbcQuestion`:
-  Breaking the `Θ(W / log W)` single-center saddle-point barrier over `ℚ` (`o(W / log W)` log-height
-  bound), which by `SingleCenterTaylorPadeSaddlePointBarrier` requires genuinely multi-center
-  simultaneous approximations across `{0, 1, ∞}` rather than single-center Taylor–Padé determinants.
+  Achieving an `o(W / log W)` double-logarithmic height bound over `ℚ` (for which simultaneous
+  multi-center approximations across `{0, 1, ∞}` are one candidate route beyond the cone-including,
+  fixed-`c₀` single-center determinant family bounded in `SingleCenterTaylorPadeSaddlePointBarrier`).
 -/
 
 set_option autoImplicit false
@@ -68,11 +70,11 @@ theorem weightedTorusL1EntropyBarrier_proved : WeightedTorusL1EntropyBarrier :=
   fun _ _ hr w _ _ hw₀ hw_ge hD Φ hdiam =>
     weighted_torus_l1_partition_log_card_ge hr w hw₀ hw_ge hD Φ hdiam
 
-/-- **Universal Single-Center Taylor–Padé Saddle-Point `Ω(W / log W)` Obstruction**:
-Across every `m ≥ 1`, `q ≥ 2`, nonempty shifted row set `Bset ⊆ {β : Fin m → ℕ | ∑ β_i < paramD m q}`,
-and single-center Taylor-annihilating row set `Aset ⊇ minimalTaylorCone m q Bset`, any single-center
-determinantal balance `(t + G_net) / (m + 1) + c₀ * (#Aset / #Bset) ≤ avgValuationGain m q Bset * G_net`
-with `W ≤ t + G_net` (`W ≥ 16`, `c₀ > 0`, `t ≥ 0`, `G_net > 0`) forces
+/-- **Saddle-Point `Ω(W / log W)` Obstruction Under Cone Inclusion and Fixed-Cost Determinant Balance**:
+For every `m ≥ 1`, `q ≥ 2`, nonempty `Bset ⊆ {β : Fin m → ℕ | ∑ β_i < paramD m q}`, and row set
+`Aset` satisfying `minimalTaylorCone m q Bset ⊆ Aset`, any fixed-`c₀ > 0` determinantal balance
+`(t + G_net) / (m + 1) + c₀ * (#Aset / #Bset) ≤ avgValuationGain m q Bset * G_net` with
+`W ≤ t + G_net` (`W ≥ 16`, `t ≥ 0`, `G_net > 0`) implies
 `min (1 / 6) (c₀ / 4) * (W / log W) ≤ G_net`. -/
 @[open_question, search_keys "abc conjecture" "Pasten 2026" "Zhang 2026" "Pade barrier" "saddle point obstruction"]
 def SingleCenterTaylorPadeSaddlePointBarrier : Prop :=
@@ -128,13 +130,13 @@ def NumberFieldSubquadraticLogValuationQuestion : Prop :=
         abcLogValuationSum hx0 hx1 ≤
           κ_K * (W ^ 2 / ((Real.log W) ^ 2 * Real.log (Real.log W)))
 
-/-- **Breaking the Single-Center `W / log W` Saddle-Point Barrier (`o(W / log W)` `abc` Bound)**:
+/-- **Sub-`W / log W` Double-Logarithmic `abc` Bound over `ℚ` (`o(W / log W)`)**:
 For every `η > 0`, does there exist `C > 0` such that for all `x ∈ ℚ \ {0, 1}` with
 `W = max (logarithmicRadical x) 16`,
 `Real.posLog (absoluteLogHeight x) ≤ η * (W / Real.log W) + C`?
-By `SingleCenterTaylorPadeSaddlePointBarrier`, proving this requires multi-center simultaneous
-approximations (such as Hermite–Padé or Stepanov constructions across `{0, 1, ∞}`) rather than
-single-center Taylor–Padé auxiliary determinants. -/
+Multi-center simultaneous approximations across `{0, 1, ∞}` represent one candidate route toward
+this bound outside the cone-including, fixed-`c₀` Pasten-type determinant family analyzed in
+`SingleCenterTaylorPadeSaddlePointBarrier`. -/
 @[open_question, search_keys "abc conjecture" "sub-log-denominator" "multi-center Pade" "Pasten 2026"]
 def MultiCenterOrbitSubLogDenominatorAbcQuestion : Prop :=
   ∀ η : ℝ, 0 < η →

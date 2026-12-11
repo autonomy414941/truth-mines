@@ -2,42 +2,41 @@ import TruthMines.AbcSingleCenterPadeBarrier.SimplicialAndTorusGeometry
 import TruthMines.NumberFieldSubexponentialAbc.AdelicDeterminantBound
 
 /-!
-# Algebraic Necessity, Level-Set Optimality, and Universal Saddle-Point Barrier for Single-Center Taylor–Padé Determinants
+# Cone Inclusion on `gridV` and Saddle-Point Lower Bound for Pasten-Type Single-Center Taylor–Padé Families
 
 This module connects the exact simplicial expansion theorem of `SimplicialAndTorusGeometry`
-directly to Pasten's multivariable binomial interpolation matrix (`pastenRowA`, `pastenRowC` in
-`TruthMines.NumberFieldSubexponentialAbc`) and proves that **no** single-center (`z = 1`,
-`f_i = 1`) Taylor–Padé determinant configuration `(m, q, Aset, Bset, t)` can push the
-Zhang–Pasten determinant bound below `Θ(W / log W)`:
+to Pasten's multivariable binomial interpolation matrix (`pastenRowA`, `pastenRowC` in
+`TruthMines.NumberFieldSubexponentialAbc`) and proves an `Ω(W / log W)` lower bound for the family
+of Pasten-type single-center (`z = 1`, `f_i = 1`) binomial row reductions satisfying full-`gridV`
+Taylor-remainder cancellation and a fixed-`c₀ > 0` determinantal balance:
 
 1. **Exact Closed-Form Simplex & Multiprojective Box Inflation
    (`card_multiIndicesLe_eq_choose`, `card_CIndex_eq_choose`,
    `multiprojectiveBox_factorial_inflation`)**:
    Evaluates `#(multiIndicesLe m B) = C(B + m, m)` and `#(CIndex m q) = C((D - 1) / 2 + m, m)`,
-   and proves that any multiprojective box `[0, R₀) × [0, R₁)^m` containing `AIndex m q` suffers
+   and proves that any multiprojective box `[0, R₀) × [0, R₁)^m` containing `AIndex m q` incurs
    at least a factorial `m!` row-count inflation
    `m! * D ^ m * #(AIndex m q) ≤ #Box * (D + m - 1) ^ m`.
 
-2. **Algebraic Necessity of the Minimal Taylor-Annihilating Cone
+2. **Cone Inclusion from Full-`gridV` Row Cancellation
    (`minimalTaylorCone_subset_of_row_reduction`)**:
    Using `pastenRowC_eq_binomial_sum` and `weighted_binomial_eval_eq_zero`, proves over every
-   characteristic-zero field `K` that **any** subset `Aset ⊆ AIndex m q` of base binomial rows
-   whose `K`-linear span eliminates the `< paramD m q` Taylor truncation of `pastenRowC` on
-   `gridV m q v` for all `β ∈ Bset` **must contain**
-   `minimalTaylorCone m q Bset = ⋃_{β ∈ Bset} {p ∈ AIndex m q | β ≤ p.2}` (which equals
-   `AIndex m q` whenever `0 ∈ Bset`).
+   characteristic-zero field `K` (`2 ≤ m`, `q` prime, `2 * |v i| ≤ m * q`, `v i ≡ i (mod m)`) that
+   any subset `Aset ⊆ AIndex m q` of base binomial rows whose `K`-linear span cancels the
+   `< paramD m q` Taylor truncation of `pastenRowC` across the full shift grid `gridV m q v`
+   (at `(2, 2, 1, 1)`) for all `β ∈ Bset` satisfies
+   `minimalTaylorCone m q Bset ⊆ Aset` (which equals `AIndex m q` whenever `0 ∈ Bset`).
 
-3. **Markov–Simplicial Universal Exponential Row-Ratio Bound (`minimalTaylorCone_card_ratio_ge`)
-   and Universal Saddle-Point `Ω(W / log W)` Barrier (`single_center_saddle_point_barrier`)**:
-   For **every** dimension `m ≥ 1`, prime scale `q ≥ 2`, **arbitrary** nonempty auxiliary
-   multi-index family `Bset ⊆ {β | ∑ β_i < (m + 1) q}` (arbitrary cuts `ϑ ∈ (0, 1)`, shifted
-   simplices, thin shells, or sparse subsets), and **any** `Aset` with
+3. **Markov–Simplicial Exponential Row-Ratio Bound (`minimalTaylorCone_card_ratio_ge`)
+   and Conditional Saddle-Point `Ω(W / log W)` Bound (`single_center_saddle_point_barrier`)**:
+   For every `m ≥ 1`, `q ≥ 2`, nonempty `Bset ⊆ {β | ∑ β_i < paramD m q}`, and `Aset` satisfying
    `minimalTaylorCone m q Bset ⊆ Aset`, proves
    `(avgValuationGain m q Bset / 4) * Real.exp (avgValuationGain m q Bset * (m : ℝ) / 3) ≤
      (Aset.card : ℝ) / (Bset.card : ℝ)`,
-   and deduces that every single-center determinant contradiction balance with `t + G_net ≥ W`
-   (`16 ≤ W`) forces
-   `min (1 / 6) (c₀ / 4) * (W / Real.log W) ≤ G_net`.
+   and deduces that any configuration satisfying `W ≤ t + G_net` (`16 ≤ W`, `t ≥ 0`, `G_net > 0`)
+   and the fixed-cost (`c₀ > 0`) determinantal balance
+   `(t + G_net) / (m + 1) + c₀ * (#Aset / #Bset) ≤ avgValuationGain m q Bset * G_net`
+   obeys `min (1 / 6) (c₀ / 4) * (W / Real.log W) ≤ G_net`.
 -/
 
 set_option autoImplicit false
@@ -589,15 +588,11 @@ theorem minimalTaylorCone_card_ratio_ge {m q : ℕ} (hm : 1 ≤ m) (hq : 2 ≤ q
         mul_le_mul hexp_half hmarkov (by positivity) (Real.exp_pos _).le
     _ ≤ (Aset.card : ℝ) := hexp_mu_le
 
-/-- **Universal Single-Center Saddle-Point `Ω(W / log W)` Barrier Theorem**:
-Let `c₀ > 0` and `W ≥ 16`. Across **every** dimension `m ≥ 1`, prime scale `q ≥ 2`, nonempty
-auxiliary row family `Bset ⊆ {β : Fin m → ℕ | ∑ β_i < paramD m q}`, Taylor-annihilating row set
-`Aset` (`minimalTaylorCone m q Bset ⊆ Aset`), shell budget `t ≥ 0`, and net pigeonhole exponent
-`G_net > 0` satisfying `W ≤ t + G_net`:
-Whenever the single-center determinant balance enters the contradiction regime
-`(t + G_net) / (m + 1) + c₀ * (#Aset / #Bset) ≤ avgValuationGain m q Bset * G_net`,
-the required net pigeonhole exponent `G_net` satisfies
-`min (1 / 6) (c₀ / 4) * (W / Real.log W) ≤ G_net`. -/
+/-- **Saddle-Point `Ω(W / log W)` Lower Bound Under Cone Inclusion and Fixed-Cost Determinant Balance**:
+Let `c₀ > 0` and `W ≥ 16`. For any `m ≥ 1`, `q ≥ 2`, nonempty `Bset ⊆ {β : Fin m → ℕ | ∑ β_i < paramD m q}`,
+row set `Aset` satisfying `minimalTaylorCone m q Bset ⊆ Aset`, `t ≥ 0`, and `G_net > 0` with
+`W ≤ t + G_net`, if `(t + G_net) / (m + 1) + c₀ * (#Aset / #Bset) ≤ avgValuationGain m q Bset * G_net`,
+then `min (1 / 6) (c₀ / 4) * (W / Real.log W) ≤ G_net`. -/
 theorem single_center_saddle_point_barrier
     {c₀ W t G_net : ℝ} (hc₀ : 0 < c₀) (hW : 16 ≤ W) (ht : 0 ≤ t) (hG_pos : 0 < G_net)
     (hW_tot : W ≤ t + G_net)
