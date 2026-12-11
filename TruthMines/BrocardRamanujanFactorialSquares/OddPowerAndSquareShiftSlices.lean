@@ -868,4 +868,206 @@ theorem not_dabrowski_two_pow_factorial_high_even_square_shift {k u : ℕ}
   apply not_dabrowski_square_shift_of_odd_two_adic_factorial hV_odd
   rwa [hhalf]
 
+
+private theorem two_pow_dvd_of_two_pow_mul_dvd_pow {p r m : ℕ}
+    (hp : 1 ≤ p) (hdvd : 2 ^ (p * r) ∣ m ^ p) :
+    2 ^ r ∣ m := by
+  by_cases hm0 : m = 0
+  · subst hm0; simp
+  · rcases Nat.exists_eq_pow_mul_and_not_dvd hm0 2 (by decide) with
+      ⟨a, m_zero, hnot2, hm_eq⟩
+    have hm0_odd : m_zero % 2 = 1 := by
+      rcases Nat.mod_two_eq_zero_or_one m_zero with h0 | h1
+      · exact False.elim (hnot2 (Nat.dvd_of_mod_eq_zero h0))
+      · exact h1
+    have hmp_odd : (m_zero ^ p) % 2 = 1 := nat_pow_mod_two_of_odd hm0_odd p
+    have hpow_eq : m ^ p = 2 ^ (p * a) * m_zero ^ p := by
+      conv_lhs => rw [hm_eq]
+      rw [mul_pow, ← pow_mul, Nat.mul_comm a p]
+    rw [hpow_eq] at hdvd
+    have hpa : p * r ≤ p * a := (two_pow_dvd_mul_odd_iff hmp_odd).mp hdvd
+    have hra : r ≤ a := Nat.le_of_mul_le_mul_left hpa hp
+    exact dvd_trans (Nat.pow_dvd_pow 2 hra) ⟨m_zero, hm_eq⟩
+
+/-- **Shift-Uniform `2`-Adic-Deflated Bound for General (Even or Odd) Shifts `u = 2^r * u_zero`
+in `n! + u^p = m^p`**:
+For every `n ≥ 2`, odd `p ≥ 3`, odd `u_zero ≥ 1`, and `2`-adic shift exponent `r : ℕ` with
+`p * r < n - binaryDigitSum n`, every solution to `n! + (2^r * u_zero)^p = m^p` satisfies
+`2^r ∣ m` with odd `m / 2^r`, `2 ^ (n - binaryDigitSum n - (p - 1) * r) ∣ (m - 2^r * u_zero)`,
+and the **`u_zero`-independent exponential inequality**
+`2 ^ (p * (n - binaryDigitSum n) - p * (p - 1) * r) < n!` (recovering
+`2 ^ (p * (n - binaryDigitSum n)) < n!` at `r = 0`). -/
+theorem odd_power_general_shift_two_adic_deflated_bound
+    {n p r u_zero m : ℕ} (_hn : 2 ≤ n) (hp : 3 ≤ p) (hp_odd : p % 2 = 1)
+    (hu : 1 ≤ u_zero) (hu_odd : u_zero % 2 = 1)
+    (hr_lt : p * r < n - binaryDigitSum n)
+    (heq : n.factorial + (2 ^ r * u_zero) ^ p = m ^ p) :
+    2 ^ r ∣ m ∧
+      2 ^ (n - binaryDigitSum n - (p - 1) * r) ∣ (m - 2 ^ r * u_zero) ∧
+      2 ^ (p * (n - binaryDigitSum n) - p * (p - 1) * r) < n.factorial := by
+  set V := n - binaryDigitSum n
+  have hp1 : 1 ≤ p := by omega
+  have h2V_dvd_fact : 2 ^ V ∣ n.factorial :=
+    (two_pow_dvd_factorial_iff_le_sub_binaryDigitSum n V).mpr le_rfl
+  have hpr_le_V : p * r ≤ V := le_of_lt hr_lt
+  have h2pr_dvd_fact : 2 ^ (p * r) ∣ n.factorial :=
+    dvd_trans (Nat.pow_dvd_pow 2 hpr_le_V) h2V_dvd_fact
+  have hu_pow : (2 ^ r * u_zero) ^ p = 2 ^ (p * r) * u_zero ^ p := by
+    rw [mul_pow, ← pow_mul, Nat.mul_comm r p]
+  have h2pr_dvd_mp : 2 ^ (p * r) ∣ m ^ p := by
+    rw [← heq, hu_pow]
+    exact dvd_add h2pr_dvd_fact (dvd_mul_right _ _)
+  have h2r_dvd_m : 2 ^ r ∣ m := two_pow_dvd_of_two_pow_mul_dvd_pow hp1 h2pr_dvd_mp
+  rcases h2r_dvd_m with ⟨m_zero, hm_eq⟩
+  have hmp_eq : m ^ p = 2 ^ (p * r) * m_zero ^ p := by
+    conv_lhs => rw [hm_eq]
+    rw [mul_pow, ← pow_mul, Nat.mul_comm r p]
+  rcases h2V_dvd_fact with ⟨O_fact, hfact_V⟩
+  have hV_split : V = p * r + (V - p * r) := (Nat.add_sub_of_le hpr_le_V).symm
+  set W := V - p * r
+  have hW_pos : 1 ≤ W := by dsimp [W]; omega
+  have hfact_pr : n.factorial = 2 ^ (p * r) * (2 ^ W * O_fact) := by
+    conv_lhs => rw [hfact_V, hV_split, pow_add]
+    ring
+  have h2pr_pos : 0 < 2 ^ (p * r) := Nat.pow_pos (by decide)
+  have hdefl_eq : 2 ^ W * O_fact + u_zero ^ p = m_zero ^ p := by
+    apply Nat.eq_of_mul_eq_mul_left h2pr_pos
+    calc
+      2 ^ (p * r) * (2 ^ W * O_fact + u_zero ^ p)
+        = 2 ^ (p * r) * (2 ^ W * O_fact) + 2 ^ (p * r) * u_zero ^ p := by ring
+      _ = n.factorial + (2 ^ r * u_zero) ^ p := by rw [← hfact_pr, ← hu_pow]
+      _ = m ^ p := heq
+      _ = 2 ^ (p * r) * m_zero ^ p := hmp_eq
+  have hO_pos : 1 ≤ O_fact := by
+    rcases Nat.eq_zero_or_pos O_fact with rfl | hpos
+    · have : n.factorial = 0 := by rw [hfact_V, mul_zero]
+      exact False.elim ((Nat.factorial_ne_zero n) this)
+    · exact hpos
+  have h2WO_even : (2 ^ W * O_fact) % 2 = 0 := by
+    rcases Nat.exists_eq_add_of_le hW_pos with ⟨d, hd⟩
+    rw [hd, Nat.add_comm 1 d, pow_succ', mul_assoc]
+    omega
+  have hup_odd : (u_zero ^ p) % 2 = 1 := nat_pow_mod_two_of_odd hu_odd p
+  have hmp0_odd : (m_zero ^ p) % 2 = 1 := by
+    rw [← hdefl_eq, Nat.add_mod, h2WO_even, hup_odd]
+  have hm0_odd : m_zero % 2 = 1 := by
+    rcases Nat.mod_two_eq_zero_or_one m_zero with hm0_ev | hm0_od
+    · exfalso
+      rcases Nat.dvd_of_mod_eq_zero hm0_ev with ⟨t, rfl⟩
+      rcases Nat.exists_eq_add_of_le hp1 with ⟨d, hd⟩
+      have : ((2 * t) ^ p) % 2 = 0 := by
+        rw [hd, Nat.add_comm 1 d, pow_succ']
+        have : (2 * t) * (2 * t) ^ d = 2 * (t * (2 * t) ^ d) := by ring
+        rw [this]; omega
+      omega
+    · exact hm0_od
+  have hu_lt_m0 : u_zero < m_zero := by
+    by_contra hnot
+    have hle : m_zero ≤ u_zero := not_lt.mp hnot
+    have : m_zero ^ p ≤ u_zero ^ p := Nat.pow_le_pow_left hle p
+    have : 1 ≤ 2 ^ W * O_fact := Nat.mul_pos (Nat.pow_pos (by decide)) hO_pos
+    omega
+  have hsub_pos : 1 ≤ m_zero - u_zero := by omega
+  set C : ℤ := homogGeomSumInt (m_zero : ℤ) (u_zero : ℤ) p
+  have hdefl_int : ((2 ^ W * O_fact : ℕ) : ℤ) = ((m_zero - u_zero : ℕ) : ℤ) * C := by
+    have hsub_c : ((m_zero - u_zero : ℕ) : ℤ) = (m_zero : ℤ) - (u_zero : ℤ) :=
+      Int.ofNat_sub (le_of_lt hu_lt_m0)
+    rw [hsub_c]; dsimp [C]; rw [sub_mul_homogGeomSumInt]
+    have h1 : ((2 ^ W * O_fact : ℕ) : ℤ) + (u_zero : ℤ) ^ p = (m_zero : ℤ) ^ p := by
+      exact_mod_cast hdefl_eq
+    linarith
+  have hC_odd : C % 2 = 1 := by
+    dsimp [C]
+    have hm_i : (m_zero : ℤ) % 2 = 1 := by exact_mod_cast hm0_odd
+    have hu_i : (u_zero : ℤ) % 2 = 1 := by exact_mod_cast hu_odd
+    rw [homogGeomSumInt_emod_two hm_i hu_i p]
+    exact_mod_cast hp_odd
+  have hdvd_W : 2 ^ W ∣ m_zero - u_zero := by
+    have hiff := two_pow_dvd_of_int_mul_odd
+      (Nat.mul_pos (Nat.pow_pos (by decide)) hO_pos) hsub_pos hdefl_int hC_odd
+    exact (hiff W).mp (dvd_mul_right (2 ^ W) O_fact)
+  have hexp_add : r + W = V - (p - 1) * r := by
+    dsimp [W]
+    have hpr_split : p * r = r + (p - 1) * r := by
+      rcases Nat.exists_eq_add_of_le hp1 with ⟨d, rfl⟩
+      simp [Nat.add_mul]
+    omega
+  have hdvd_diff : 2 ^ (V - (p - 1) * r) ∣ m - 2 ^ r * u_zero := by
+    rw [hm_eq, ← Nat.mul_sub_left_distrib, ← hexp_add, pow_add]
+    exact Nat.mul_dvd_mul_left (2 ^ r) hdvd_W
+  have h2W_le : 2 ^ W ≤ m_zero - u_zero := Nat.le_of_dvd hsub_pos hdvd_W
+  have hm0_ge : u_zero + 2 ^ W ≤ m_zero := by omega
+  have hstrict0 : u_zero ^ p + (2 ^ W) ^ p < m_zero ^ p :=
+    lt_of_lt_of_le (add_pow_gt_pow_add_pow hu (Nat.pow_pos (by decide)) (by omega))
+      (Nat.pow_le_pow_left hm0_ge p)
+  have h2pW_lt : (2 ^ W) ^ p < 2 ^ W * O_fact := by omega
+  have hexp_p : p * r + p * W = p * V - p * (p - 1) * r := by
+    have hp_le : p * (p * r) ≤ p * V := Nat.mul_le_mul_left p hpr_le_V
+    have h1 : p * W = p * V - p * (p * r) := by
+      dsimp [W]; exact Nat.mul_sub_left_distrib p V (p * r)
+    have hpr_split : p * (p * r) = p * r + p * (p - 1) * r := by
+      rcases Nat.exists_eq_add_of_le hp1 with ⟨d, rfl⟩
+      simp only [Nat.add_sub_cancel_left]
+      ring
+    omega
+  have hbound_fact : 2 ^ (p * V - p * (p - 1) * r) < n.factorial := by
+    rw [← hexp_p, pow_add, hfact_pr]
+    have hpw : 2 ^ (p * W) = (2 ^ W) ^ p := by rw [← pow_mul, Nat.mul_comm]
+    rw [hpw]
+    exact Nat.mul_lt_mul_of_pos_left h2pW_lt h2pr_pos
+  exact ⟨⟨m_zero, hm_eq⟩, hdvd_diff, hbound_fact⟩
+
+/-- Predicate recording the **settled fixed-shift odd-prime polynomial-factorial theorem** of
+D. Berend and J. E. Harmse (*Trans. Amer. Math. Soc.* 358 (2006), Theorem 4.1 & Example 4.3,
+`doi:10.1090/S0002-9947-05-03780-3`): for every odd prime `p` and fixed `v ≥ 1`, outside primes
+dividing `p v` the cyclotomic factor `Q(X) = (X^p - v^p)/(X - v)` has a root modulo `q` iff
+`q ≡ 1 (mod p)`, so its prime-divisor density is `1/(p - 1) < (p - 1)/p = deg Q / deg P` and
+`{n | ∃ m, n! + v^p = m^p}` is finite. -/
+def OddPrimeShiftedFactorialFinite : Prop :=
+  ∀ p v : ℕ, p.Prime → p % 2 = 1 → 1 ≤ v →
+    {n : ℕ | ∃ m : ℕ, n.factorial + v ^ p = m ^ p}.Finite
+
+/-- Base-power reduction: under `OddPrimeShiftedFactorialFinite` (settled by Berend–Harmse 2006),
+finiteness holds for every exponent `k` admitting an odd prime divisor `p ∣ k` and every fixed
+shift `u ≥ 1`. -/
+theorem odd_prime_finiteness_extends_to_odd_prime_divisors
+    (hBH : OddPrimeShiftedFactorialFinite) {k p u : ℕ}
+    (hp : p.Prime) (hp_odd : p % 2 = 1) (hdvd : p ∣ k) (hu : 1 ≤ u) :
+    {n : ℕ | ∃ m : ℕ, n.factorial + u ^ k = m ^ k}.Finite := by
+  rcases hdvd with ⟨d, rfl⟩
+  refine (hBH p (u ^ d) hp hp_odd (Nat.one_le_pow d u hu)).subset ?_
+  rintro n ⟨m, hm⟩
+  refine ⟨m ^ d, ?_⟩
+  simpa [Nat.mul_comm p d, pow_mul] using hm
+
+/-- **Exact Reduction of All-Exponent Shifted Factorial-Power Finiteness (`k ≥ 2`) to Dabrowski's
+Square-Shift Problem (`k = 2`) Given the Settled Odd-Prime Branch**:
+Given `OddPrimeShiftedFactorialFinite` (Berend–Harmse 2006 Theorem 4.1), finiteness of
+`n! + u^k = m^k` across all exponents `k ≥ 2` and shifts `u ≥ 1` is logically equivalent (`↔`) to
+Dabrowski's open `k = 2` square-shift problem `∀ u ≥ 1, {n | ∃ m, n! + u^2 = m^2}.Finite` (since
+every odd `k ≥ 3` has an odd prime factor `k.minFac`, while every even `k = 2 d` embeds into
+`n! + (u^d)^2 = (m^d)^2`). -/
+theorem all_exponents_shifted_power_finite_iff_square_shifts_of_odd_prime
+    (hBH : OddPrimeShiftedFactorialFinite) :
+    (∀ k u : ℕ, 2 ≤ k → 1 ≤ u → {n : ℕ | ∃ m : ℕ, n.factorial + u ^ k = m ^ k}.Finite) ↔
+      (∀ u : ℕ, 1 ≤ u → {n : ℕ | ∃ m : ℕ, n.factorial + u ^ 2 = m ^ 2}.Finite) := by
+  constructor
+  · intro hall u hu
+    exact hall 2 u (by decide) hu
+  · intro hsq k u hk hu
+    by_cases heven : 2 ∣ k
+    · rcases heven with ⟨d, rfl⟩
+      refine (hsq (u ^ d) (Nat.one_le_pow d u hu)).subset ?_
+      rintro n ⟨m, hm⟩
+      refine ⟨m ^ d, ?_⟩
+      simpa [Nat.mul_comm 2 d, pow_mul] using hm
+    · set p := k.minFac
+      have hp : p.Prime := Nat.minFac_prime (by omega)
+      have hp_dvd : p ∣ k := Nat.minFac_dvd k
+      have hp_odd : p % 2 = 1 := by
+        rcases hp.eq_two_or_odd with h2 | hodd
+        · exact False.elim (heven (h2 ▸ hp_dvd))
+        · exact hodd
+      exact odd_prime_finiteness_extends_to_odd_prime_divisors hBH hp hp_odd hp_dvd hu
+
 end TruthMines.BrocardRamanujanFactorialSquares

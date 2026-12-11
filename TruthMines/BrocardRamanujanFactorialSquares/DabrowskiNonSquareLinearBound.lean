@@ -9,60 +9,47 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Unconditional Linear and Square-Deflated Cutoffs for Non-Square Dabrowski Shifts `n! + A = m^2`
+# Self-Contained Non-Square Dabrowski Cutoffs and Pure Square-Shift Equivalence
 
-A. Dabrowski (*On the Diophantine equation `n! + A = y^2`*, Nieuw Arch. Wisk. (4) 14 (1996),
+A. Dabrowski (*On the Diophantine equation `x! + A = y^2`*, Nieuw Arch. Wisk. (4) 14 (1996),
 321–324; see also O. Kihel and F. Luca, *J. Théor. Nombres Bordeaux* 20 (2008), 353–363) observed
 that when the positive integer shift `A` is **not** a perfect square, the shifted Brocard–Ramanujan
 equation `n! + A = m^2` has only finitely many solutions `(n, m)`, while conjecturing finiteness
 unconditionally (and proving finiteness conditionally on the weak `abc` conjecture following
 M. Overholt, *Bull. London Math. Soc.* 25 (1993), 104) when `A = u^2` is a nonzero square.
 
-### Comparison with Existing Bounds and Direct `p`-Adic Valuation
+### Attribution of Prior Work on Non-Square Cutoffs
 
-- **Existing public linear prime-exclusion bound (`p < 8|A|`)**: While classical qualitative proofs
-  cite Dirichlet's theorem or Linnik/GRH bounds for the least prime quadratic nonresidue, a public
-  Lean-verified result (*Brocard-Ramanujan Rising Factorials: 2-Adic Trichotomy, Linear Cutoff, ABC
-  Barrier, and Sieve Regimes*, `https://mathdiscoveries.org/results/brocard-ramanujan-factorial`,
-  Zenodo `doi:10.5281/zenodo.24999794` / `10.5281/zenodo.24999795`) already proves an unconditional
-  linear bound by exhibiting an odd **prime** `p < 8|A|` that excludes all `n ≥ p`.
-- **Direct `p`-adic valuation argument for `n < 2 A`**: For positive non-square `A ∈ ℕ`, choosing a
-  prime `p` whose valuation `e = v_p(A)` is odd gives a direct ramified (`p ∣ A`) proof of
-  `n < 2 * A`: if `n ≥ 2 * A`, both `A` and `2 * A` occur as distinct factors of `n!`, so
-  `v_p(n!) ≥ 2 e > e` and `v_p(n! + A) = e` is odd, excluding a square. However, any ramified
-  `p`-adic valuation argument requires `v_p(n!) > e`, which forces `n > (p - 1) e → ∞` as `e → ∞`
-  on prime-power shifts `A = p^{2r + 1}`, and scales with `A = s^2 D` rather than deflating odd
-  square factors.
+The non-square cutoff bounds formalized in this module are **self-contained pure-kernel
+formalizations of established prior work** supplied to make the non-weakening square-shift
+reduction `dabrowski_all_shifts_iff_square_shifts` axiom-free inside `TruthMines`:
 
-### What the Odd CRT Jacobi-Reciprocity Witness Adds
+- **Maohua Le (1998), `n < 2 S(A) ≤ 2 A`**: Maohua Le (*On the Diophantine equation `n! + k = m^2`*,
+  *Smarandache Notions J.* 9 (1998), 125–126, `https://fs.unm.edu/SNJ9.pdf#page=126`) proved that
+  for every non-square positive integer `A`, every solution to `n! + A = m^2` satisfies
+  `n < 2 S(A) ≤ 2 A` (where `S(A)` is the least factorial index with `A ∣ S(A)!`; choosing a prime
+  `p` with odd `e = v_p(A)`, `n ≥ 2 S(A)` places two distinct multiples of `p^e` in `n!`, giving
+  `v_p(n!) > e` and odd `v_p(n! + A) = e`).
+- **Jacobi-reciprocity prime extraction below the radical (prior public Lean proof, Theorem 2.1)**:
+  Theorem 2.1 of *Brocard-Ramanujan Rising-Factorial Theory*
+  (`https://github.com/mathdiscoveries/brocard-ramanujan-factorial`,
+  `BrocardFactorial/RungeAndShifts.lean`, Zenodo `doi:10.5281/zenodo.24999794`) constructs via
+  Chinese Remainder gluing and Jacobi reciprocity (`D ≡ 1 (mod 4)`) an odd modulus `U` below the
+  radical `B = rad(s D)` with `(D / U) = -1` (folding `±w mod 2 B` below `B` using `(-1 / D) = 1`)
+  and extracts an **odd prime factor `q ∣ U < B`** with `(D / q) = -1` (while `D ≡ 3 (mod 4)` gives
+  `n ≤ 3` modulo `4`). Because every odd `U` with `(D / U) = -1` has a prime divisor `q ≤ U` with
+  `(D / q) = -1` (`exists_prime_dvd_of_jacobiSym_neg_one`,
+  `exists_odd_prime_nonresidue_lt_deflated`), composite witnesses give no gain over prime
+  witnesses, and both square-factor deflation and exponent-independent prime-power bounds already
+  follow from that prime-extraction construction.
 
-Because factorial divisibility `U ∣ n!` holds for **every** positive integer `1 ≤ U ≤ n` (whether
-`U` is prime or composite), relaxing primality of the unramified quadratic-nonresidue modulus yields
-strictly stronger structural and quantitative control in pure Lean 4 kernel arithmetic:
-
-1. **Odd CRT Jacobi-Reciprocity Modulus Theorem
-   (`exists_odd_jacobi_nonresidue_modulus_lt_two_mul`)**:
-   For every odd squarefree `D ≥ 5` with `D % 4 = 1` and odd `s ≥ 1`, Chinese Remainder gluing of a
-   quadratic nonresidue modulo `p = D.minFac` against `1` modulo `2 * (D / p) * s'` (where `s'`
-   strips the entire `p`-power from `s`) constructs an explicit **odd modulus `1 ≤ U < 2 * s * D`
-   (which may be prime or composite — e.g. the prime `U = 3` at `D = 5, s = 1`, where the only odd
-   composite `< 10` is `9` with `(5/9) = +1`, or composite `U = 27` at `D = 65, s = 1`)** coprime to
-   `s * D` with `jacobiSym (D : ℤ) U = -1`, satisfying the `p`-power-deflated bound
-   `U * D.minFac ^ r < 2 * s * D` whenever `D.minFac ^ r ∣ s`. Compared with the public prime bound
-   `p < 8|A|`, allowing prime-or-composite odd unramified moduli tightens the constant from `8` to
-   `2` and deflates square factors.
-2. **Square-Factor-Deflated & Uniform Prime-Power Cutoffs
-   (`dabrowski_odd_sq_mul_deflated_cutoff`, `dabrowski_odd_prime_pow_lt_two_mul`,
-   `dabrowski_lt_two_mul_of_not_isSquare`)**:
-   Proves `n * D.minFac ^ r < 2 * s * D` for every odd non-square shift `A = s^2 * D` (`D ≥ 3`
-   squarefree, `D.minFac ^ r ∣ s`) — saving a factor of `s * D.minFac ^ r` over `2 * A = 2 * s^2 * D`
-   and yielding the **`r`-independent uniform bound `n < 2 * p`** for `n! + p^{2r + 1} = m^2` across
-   all odd primes `p` and all `r ≥ 0` (where ramified `p`-adic valuation requires
-   `n > (p - 1)(2r + 1) → ∞`) — together with the universal cutoff `n < 2 * A` for all non-square
-   `A : ℕ` (tight in integer slope at `2! + 2 = 2^2` and `3! + 3 = 3^2`).
-3. **Non-Weakening Reduction of Dabrowski's Full Conjecture to Pure Square Shifts
-   (`dabrowski_all_shifts_iff_square_shifts`)**:
-   `(∀ A ≥ 1, {n : ℕ | ∃ m : ℕ, n! + A = m^2}.Finite) ↔ (∀ u ≥ 1, {n : ℕ | ∃ m : ℕ, n! + u^2 = m^2}.Finite)`.
+The independent mathematical contributions of `TruthMines.BrocardRamanujanFactorialSquares` reside
+in `GhostRootObstructionsAndWilsonSieve.lean` (non-trivial full-factorial CRT ghost roots
+`4 Y (Y + 1) ≡ 0 (mod n!)` for all `n ≥ 5`, Wilson-prime square lock `(n + 1)^2 ∣ (n! + 1)`, and
+`O(k)` moving-prime `n ≤ 1,000` sieve) and `OddPowerAndSquareShiftSlices.lean` (uniform-in-`u`
+odd-power `2`-adic cyclotomic concentration & exponential bounds, Berend–Harmse reduction of all
+exponents `k ≥ 2` to `k = 2` square shifts, and Dabrowski square-shift cofactor / odd-core /
+`(2^k)!` slices).
 -/
 
 set_option autoImplicit false
@@ -581,5 +568,172 @@ theorem dabrowski_all_shifts_iff_square_shifts :
         · exact hpos
       simpa [sq] using hsq u hu_pos
     · exact dabrowski_finite_of_not_isSquare hisq
+
+
+/-- Every odd modulus `U` with `jacobiSym a U = -1` admits an odd prime divisor `q ∣ U`
+satisfying `jacobiSym a q = -1` (confirming that composite Jacobi witnesses give no cutoff gain
+over prime witnesses). -/
+theorem exists_prime_dvd_of_jacobiSym_neg_one {a : ℤ} :
+    ∀ {U : ℕ}, U % 2 = 1 → jacobiSym a U = -1 →
+      ∃ q : ℕ, q.Prime ∧ q % 2 = 1 ∧ q ∣ U ∧ jacobiSym a q = -1 := by
+  intro U
+  induction U using Nat.strong_induction_on with
+  | h U ih =>
+    intro hU_odd hJ
+    by_cases hU1 : U ≤ 1
+    · have hU_eq1 : U = 1 := by omega
+      rw [hU_eq1, jacobiSym.one_right] at hJ
+      norm_num at hJ
+    · set q := U.minFac
+      have hq_prime : q.Prime := Nat.minFac_prime (by omega)
+      rcases Nat.minFac_dvd U with ⟨U', hU_eq⟩
+      change U = q * U' at hU_eq
+      have hq_odd : q % 2 = 1 := by
+        rcases hq_prime.eq_two_or_odd with h2 | hodd
+        · exfalso; rw [h2] at hU_eq; omega
+        · exact hodd
+      have hU'_odd : U' % 2 = 1 := by
+        have h1 : (q * U') % 2 = 1 := hU_eq ▸ hU_odd
+        rw [Nat.mul_mod, hq_odd] at h1; omega
+      have hU'_pos : 0 < U' := by
+        rcases Nat.eq_zero_or_pos U' with rfl | hp
+        · simp at hU_eq; omega
+        · exact hp
+      have hU'_lt : U' < U := by
+        calc
+          U' = 1 * U' := (one_mul U').symm
+          _ < q * U' := Nat.mul_lt_mul_of_pos_right hq_prime.one_lt hU'_pos
+          _ = U := hU_eq.symm
+      rw [hU_eq, jacobiSym.mul_right' a hq_prime.ne_zero (by omega)] at hJ
+      rcases jacobiSym.trichotomy a q with h0 | h1 | hneg1
+      · rw [h0, zero_mul] at hJ; norm_num at hJ
+      · rw [h1, one_mul] at hJ
+        rcases ih U' hU'_lt hU'_odd hJ with ⟨q', hq'p, hq'o, hq'd, hq'J⟩
+        exact ⟨q', hq'p, hq'o, dvd_trans hq'd ⟨q, by rw [hU_eq, mul_comm]⟩, hq'J⟩
+      · exact ⟨q, hq_prime, hq_odd, ⟨U', hU_eq⟩, hneg1⟩
+
+/-- Folding the odd CRT witness `±U₀ mod 2 (s / p^r_max) D` below `(s / p^r_max) D` when
+`D % 4 = 1` and extracting an odd prime factor yields an **odd prime** `q` coprime to `s * D` with
+`jacobiSym (D : ℤ) q = -1` and `q * D.minFac ^ r < s * D` whenever `D.minFac ^ r ∣ s` (formalizing
+the prime-extraction folding step noted from Theorem 2.1 of `BrocardFactorial/RungeAndShifts.lean`). -/
+theorem exists_odd_prime_nonresidue_lt_deflated
+    {D s : ℕ} (hD5 : 5 ≤ D) (hD_odd : D % 2 = 1) (hD_mod4 : D % 4 = 1)
+    (hD_sf : Squarefree D) (_hs_pos : 1 ≤ s) (hs_odd : s % 2 = 1) :
+    ∃ q : ℕ, q.Prime ∧ q % 2 = 1 ∧ Nat.Coprime (s * D) q ∧
+      jacobiSym (D : ℤ) q = -1 ∧
+      (∀ r : ℕ, D.minFac ^ r ∣ s → q * D.minFac ^ r < s * D) := by
+  set p := D.minFac
+  have hp : p.Prime := Nat.minFac_prime (by omega)
+  rcases Nat.exists_eq_pow_mul_and_not_dvd (by omega : s ≠ 0) p hp.ne_one with
+    ⟨rmax, s', hnp_s', hs_eq⟩
+  have hs'_pos : 1 ≤ s' := by
+    rcases Nat.eq_zero_or_pos s' with rfl | hpos
+    · simp at hs_eq; omega
+    · exact hpos
+  have hs'_odd : s' % 2 = 1 := by
+    by_contra hev
+    have h0 : s' % 2 = 0 := by omega
+    rcases Nat.dvd_of_mod_eq_zero h0 with ⟨w, hw⟩
+    have : s = 2 * (p ^ rmax * w) := by rw [hs_eq, hw]; ring
+    omega
+  rcases exists_odd_jacobi_nonresidue_modulus_lt_two_mul
+      hD5 hD_odd hD_mod4 hD_sf hs'_pos hs'_odd with
+    ⟨U₀, hU₀_pos, hU₀_lt, hU₀_odd, hcop_s'DU₀, hJ_DU₀, _⟩
+  set B := s' * D
+  have hU₀_lt_2B : U₀ < 2 * B := by dsimp [B]; linarith [hU₀_lt]
+  have hB_ge5 : 5 ≤ B := by
+    dsimp [B]; nlinarith
+  have hB_odd : B % 2 = 1 := by
+    dsimp [B]; rw [Nat.mul_mod, hs'_odd, hD_odd]
+  have hU₀_ne_B : U₀ ≠ B := by
+    rintro rfl
+    have h1 : Nat.gcd B B = 1 := hcop_s'DU₀.gcd_eq_one
+    rw [Nat.gcd_self] at h1; omega
+  set U := if U₀ < B then U₀ else 2 * B - U₀
+  have hU_lt_B : U < B := by
+    dsimp [U]
+    split_ifs with hlt
+    · exact hlt
+    · omega
+  have hU_pos : 1 ≤ U := by
+    dsimp [U]
+    split_ifs with hlt
+    · exact hU₀_pos
+    · omega
+  have hU_odd : U % 2 = 1 := by
+    dsimp [U]
+    split_ifs with hlt
+    · exact hU₀_odd
+    · omega
+  have hcop_BU : Nat.Coprime B U := by
+    dsimp [U]
+    split_ifs with hlt
+    · exact hcop_s'DU₀
+    · refine Nat.coprime_iff_gcd_eq_one.mpr ?_
+      have hdvd_g : Nat.gcd B (2 * B - U₀) ∣ U₀ := by
+        have h1 : Nat.gcd B (2 * B - U₀) ∣ 2 * B :=
+          dvd_trans (Nat.gcd_dvd_left _ _) ⟨2, by ring⟩
+        have h2 : Nat.gcd B (2 * B - U₀) ∣ 2 * B - U₀ := Nat.gcd_dvd_right _ _
+        have hsub : 2 * B - (2 * B - U₀) = U₀ := by omega
+        conv_rhs => rw [← hsub]
+        exact Nat.dvd_sub h1 h2
+      have hdvd_1 : Nat.gcd B (2 * B - U₀) ∣ Nat.gcd B U₀ :=
+        Nat.dvd_gcd (Nat.gcd_dvd_left _ _) hdvd_g
+      rw [hcop_s'DU₀.gcd_eq_one] at hdvd_1
+      exact Nat.eq_one_of_dvd_one hdvd_1
+  have hJ_DU : jacobiSym (D : ℤ) U = -1 := by
+    dsimp [U]
+    split_ifs with hlt
+    · exact hJ_DU₀
+    · have hqr1 := jacobiSym.quadratic_reciprocity_if hD_odd (by omega : (2 * B - U₀) % 2 = 1)
+      have hnot1 : ¬ (D % 4 = 3 ∧ (2 * B - U₀) % 4 = 3) := by omega
+      simp only [hnot1, ↓reduceIte] at hqr1
+      have hqr0 := jacobiSym.quadratic_reciprocity_if hD_odd hU₀_odd
+      have hnot0 : ¬ (D % 4 = 3 ∧ U₀ % 4 = 3) := by omega
+      simp only [hnot0, ↓reduceIte] at hqr0
+      rw [← hqr1]
+      have hcast_sub : ((2 * B - U₀ : ℕ) : ℤ) = 2 * (s' : ℤ) * (D : ℤ) - (U₀ : ℤ) := by
+        have hle : U₀ ≤ 2 * B := by omega
+        rw [Nat.cast_sub hle]; change ((2 * (s' * D) : ℕ) : ℤ) - (U₀ : ℤ) = _; push_cast; ring
+      have hmod_D : ((2 * B - U₀ : ℕ) : ℤ) % (D : ℤ) = (-(U₀ : ℤ)) % (D : ℤ) := by
+        rw [hcast_sub]
+        have : 2 * (s' : ℤ) * (D : ℤ) - (U₀ : ℤ) = -(U₀ : ℤ) + (D : ℤ) * (2 * (s' : ℤ)) := by
+          ring
+        rw [this, Int.add_mul_emod_self_left]
+      rw [jacobiSym.mod_left' hmod_D]
+      have hneg1_mul : (-(U₀ : ℤ)) = (-1 : ℤ) * (U₀ : ℤ) := by ring
+      rw [hneg1_mul, jacobiSym.mul_left]
+      have hD_odd_nat : Odd D := Nat.odd_iff.mpr hD_odd
+      rw [jacobiSym.at_neg_one hD_odd_nat, ZMod.χ₄_nat_mod_four, hD_mod4]
+      have hchi1 : ZMod.χ₄ (1 : ℕ) = 1 := by decide
+      rw [hchi1, one_mul, hqr0, hJ_DU₀]
+  rcases exists_prime_dvd_of_jacobiSym_neg_one hU_odd hJ_DU with
+    ⟨q, hq_prime, hq_odd, hq_dvd_U, hJ_Dq⟩
+  have hq_le_U : q ≤ U := Nat.le_of_dvd hU_pos hq_dvd_U
+  have hq_lt_B : q < B := lt_of_le_of_lt hq_le_U hU_lt_B
+  have hcop_Bq : Nat.Coprime B q := hcop_BU.coprime_dvd_right hq_dvd_U
+  have hcop_pq : Nat.Coprime p q := by
+    have hp_dvd_B : p ∣ B := dvd_trans (Nat.minFac_dvd D) ⟨s', by dsimp [B]; ring⟩
+    exact hcop_Bq.coprime_dvd_left hp_dvd_B
+  have hcop_sDq : Nat.Coprime (s * D) q := by
+    have hsD_eq : s * D = p ^ rmax * B := by dsimp [B]; rw [hs_eq]; ring
+    rw [hsD_eq]
+    exact (hcop_pq.pow_left rmax).mul_left hcop_Bq
+  refine ⟨q, hq_prime, hq_odd, hcop_sDq, hJ_Dq, ?_⟩
+  intro r hdvd_r
+  have hcop_ps' : Nat.Coprime p s' := (hp.coprime_iff_not_dvd).mpr hnp_s'
+  have hpr_dvd : p ^ r ∣ p ^ rmax :=
+    (hcop_ps'.pow_left r).dvd_of_dvd_mul_right (hs_eq ▸ hdvd_r)
+  rcases hpr_dvd with ⟨w, hw⟩
+  have hw_pos : 1 ≤ w := by
+    rcases Nat.eq_zero_or_pos w with rfl | hpos
+    · have hp_rmax : 0 < p ^ rmax := Nat.pow_pos hp.pos
+      rw [mul_zero] at hw
+      omega
+    · exact hpos
+  calc
+    q * p ^ r < B * p ^ r := Nat.mul_lt_mul_of_pos_right hq_lt_B (Nat.pow_pos hp.pos)
+    _ ≤ B * (p ^ r * w) := Nat.mul_le_mul_left B (Nat.le_mul_of_pos_right _ hw_pos)
+    _ = s * D := by dsimp [B]; rw [← hw, hs_eq]; ring
 
 end TruthMines.BrocardRamanujanFactorialSquares
