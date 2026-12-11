@@ -6,9 +6,9 @@ import TruthMines.WellCoveredProductPowers.QuestionOneOne
 
 This module registers for `#frontier` our settled advances and strict un-weakened reduction on
 **Question 1.1** of Haobo Ma, Thanh Vu, and Wenlin Zhang, *Well-Covered Powers: Cartesian Products
-and Cayley Graphs* (`arXiv:2611.03956v1`, November 2026), together with Topp–Volkmann /
-Hartnell–Rall factor inheritance, the penultimate-power exact spectrum theorem, triangle-free and
-diameter-five classifications, and Pham–Vu's unbounded-diameter `wcp` question:
+and Cayley Graphs* (`arXiv:2611.03956v1`, November 2026), together with formalizations of
+Hartnell–Rall factor inheritance (2013) and Ma–Vu–Zhang's arbitrary-diameter construction
+(Theorem 2.11 and Corollary 2.13, answering Pham–Vu `arXiv:2610.09300`):
 
 * `HartnellRallWellCoveredBoxProdFactor` (**settled**): if `G □ H` is well-covered, then `G` is
   well-covered or `H` is well-covered (Hartnell and Rall 2013, Theorem 2).
@@ -20,10 +20,10 @@ diameter-five classifications, and Pham–Vu's unbounded-diameter `wcp` question
 * `MaVuZhangQuestionOneOneTriangleFreeAndDiameterFive` (**settled**): Ma–Vu–Zhang Question 1.1
   holds unconditionally whenever both factors are triangle-free (of arbitrary diameter) or whenever
   `graphDiam (G □ H) ≤ 5`.
-* `UnboundedDiameterWellCoveredPowersGraphs` (**settled**): for every `D ≥ 1`, there exists a
-  connected finite graph of exact diameter `D` having the well-covered powers property (answering
-  Pham and Vu's `arXiv:2610.09300` diameter-three question) and `MaVuZhangQuestionOneOne` reduces
-  equivalently without weakening to `ReducedHeterogeneousWcpQuestion`.
+* `UnboundedDiameterWcpAndQuestionOneOneReduction` (**settled**): formalizes Ma–Vu–Zhang
+  Corollary 2.13 constructing connected finite graphs of every diameter `D ≥ 1` with the
+  well-covered powers property (answering Pham and Vu's `arXiv:2610.09300` diameter-three
+  question), and proves `MaVuZhangQuestionOneOne ↔ ReducedHeterogeneousWcpQuestion`.
 * `MaVuZhangQuestionOneOneGeneral` (**open**): the remaining general heterogeneous case
   (`graphDiam (G □ H) ≥ 6`, self-centered non-complete factors, not both triangle-free).
 -/
@@ -100,10 +100,12 @@ theorem maVuZhangQuestionOneOneTriangleFreeAndDiameterFive_proved :
   · exact hasWellCoveredPowers_or_of_triangleFree hG hH htfG htfH hwcp
   · exact hasWellCoveredPowers_or_of_diam_boxProd_le_five hG hH hd5 hwcp
 
-/-- **Arbitrarily Large Diameter `wcp` Graphs and Un-Weakened Reduction of Question 1.1**:
-For every `D ≥ 1`, there exists a connected finite graph of exact diameter `D` having the
-well-covered powers property (refuting Pham and Vu's `arXiv:2610.09300` diameter-three question),
-and `MaVuZhangQuestionOneOne` is logically equivalent (`↔`) to `ReducedHeterogeneousWcpQuestion`. -/
+/-- **Ma–Vu–Zhang Corollary 2.13 (Arbitrarily Large Diameter `wcp` Graphs) and Un-Weakened
+Reduction of Question 1.1**:
+Formalizes Ma, Vu, and Zhang (`arXiv:2611.03956v1`, Theorem 2.11 and Corollary 2.13) constructing
+for every `D ≥ 1` a connected finite graph of exact diameter `D` having the well-covered powers
+property (answering Pham and Vu's `arXiv:2610.09300` diameter-three question), and proves that
+`MaVuZhangQuestionOneOne` is logically equivalent (`↔`) to `ReducedHeterogeneousWcpQuestion`. -/
 @[open_question, search_keys "Pham Vu diameter three well-covered powers" "arXiv:2610.09300" "arXiv:2611.03956" "well-covered powers arbitrary diameter"]
 def UnboundedDiameterWcpAndQuestionOneOneReduction : Prop :=
   (∀ D : ℕ, 1 ≤ D →
