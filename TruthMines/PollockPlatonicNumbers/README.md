@@ -5,8 +5,9 @@ of Sir Frederick Pollock's 1850 additive-basis conjectures for the figurate numb
 solids, focusing on the two remaining open conjectures — **Pollock's Octahedral Numbers Conjecture**
 (`g(O) = 7` for `O_n = n(2n^2 + 1)/3`) and **Pollock's Tetrahedral Numbers Conjecture** (`g(T) = 5`
 for `T_n = n(n + 1)(n + 2)/6`) — together with pure-kernel refutations of Pollock's original
-icosahedral (`13`) and dodecahedral (`21`) bounds and Watson–Brady quadratic pair-descent
-reductions and `p`-adic single-fiber barriers.
+icosahedral (`13`) and dodecahedral (`21`) bounds, Watson–Brady quadratic pair-descent reductions,
+exact `3`-smooth single-shift classifications, sharp weight-`18` all-prime multi-fiber genus-pair
+classifications, and pure-kernel cutoff certifications across `0 ≤ N ≤ 600`.
 
 ## Main Machine-Checked Results
 
@@ -28,7 +29,7 @@ reductions and `p`-adic single-fiber barriers.
        `13` and `14`), and `79` requires `22` dodecahedral numbers (refuting Pollock's `21`).
 
 2. **Watson–Brady Quadratic Pair Descent, Cubic-Band Theorems, and Single-Fiber vs. Anisotropic
-   Multi-Fiber Barriers (`QuadraticDescentAndSingleFiberBarriers.lean`, `Questions.lean`)**:
+   Multi-Fiber Barriers (`QuadraticDescentAndSingleFiberBarriers.lean`)**:
    * **Centered and twisted cubic equivalences**: `IsSumOfTetrahedral s N` reduces equivalently to
      `6 N + ∑ m_i = ∑ m_i^3` (`m_i ≥ 1`), and `IsSumOfOctahedral s N` reduces equivalently to
      `3 N = 2 ∑ x_i^3 + ∑ x_i`.
@@ -43,8 +44,39 @@ reductions and `p`-adic single-fiber barriers.
      `b_1^2 + b_2^2`) or `M ≡ 5, 8 (mod 9)` (odd channel `Δ_{b_1} + Δ_{b_2}`), and any equal-fiber
      `7`-octahedral ansatz `O_c + 6 O_a + 4 a(b_1^2 + b_2^2 + b_3^2)` is obstructed at
      `M ≡ 7 (mod 8)`, whereas Brady's anisotropic `(a, a, 2a)` and `(a, a, 3a)` three-fiber
-     couplings surject modulo `8` and modulo `16` respectively (relocating anisotropy to
-     `14 mod 16` and `6 mod 9`).
+     couplings surject modulo `8` and modulo `16` respectively.
+
+3. **Exact `3`-Smooth Single-Shift Classification, Sharp Weight-`18` All-Prime Genus Pairs,
+   Boundary-Collapse Families, and `N ≤ 600` Pure-Kernel Certifications
+   (`MultiFiberTelescopesAndGenusReductions.lean`, `Questions.lean`)**:
+   * **Exact all-moduli `3`-smooth classification of single-shift surjectivity**: proves
+     `IsSeqSurjectiveMod tetrahedralNumber M ↔ (∀ p, p.Prime → p ∣ M → p = 2 ∨ p = 3)` and
+     `IsSeqSurjectiveMod octahedralNumber M ↔ (∀ p, p.Prime → p ∣ M → p = 2 ∨ p = 3)` for all
+     `M ≥ 1`, establishing universal non-surjectivity modulo every prime `p ≥ 5` (for `O_n` via
+     Cauchy–Davenport chord intersection and diagonal-to-off-diagonal `(2 y_0, -y_0)` flip in
+     `ZMod p`) alongside explicit `2`-adic and `3`-adic Hensel lifting and coprime-period CRT
+     gluing.
+   * **Sharp minimum weight `18` and complementary all-prime universality for `4a`-compatible
+     `7`-octahedral three-fiber ansätze**: proves that `4a ∣ 2(O(c_1 a) + O(c_2 a) + O(c_3 a))` for
+     all `a : ℕ` iff `6 ∣ (c_1 + c_2 + c_3)`, proves that **every** positive `4a`-compatible triple
+     with `c_1 + c_2 + c_3 < 18` fails to surject modulo `16`, and proves exact all-prime-power
+     universality at weight `18`:
+     * `(2, 7, 9)` (`2(O_{2a} + O_{7a} + O_{9a}) = 4a(360 a^2 + 3)`, `8×` automatic-nonnegativity
+       band `M ≤ 8 a^2`): `(∀ k, IsTernaryDiagSurjectiveMod 2 7 9 (p ^ k)) ↔ p ≠ 7` for all primes
+       `p` (missing `21, 35, 42 mod 49` at `p = 7`);
+     * `(1, 2, 15)` (`2(O_a + O_{2a} + O_{15a}) = 4a(1128 a^2 + 3)`):
+       `(∀ k, IsTernaryDiagSurjectiveMod 1 2 15 (p ^ k)) ↔ p ≠ 5` for all primes `p` (missing
+       `5, 20 mod 25` at `p = 5`).
+   * **Single-stage shift overflow, two-stage micro-scale congruence split, and `T_0 = 0` boundary
+     collapse**: proves `8 O_a + 4 a^3 + 7 ≤ O_{4a - 1}` (`a ≥ 1`), the micro-scale escape
+     `O_{N % 4} ≡ N (mod 4)` with `O_{N % 4} ≤ 19` and `4 ∣ O_{4k}`, and infinite `5`-tetrahedral
+     families `(2a + 1)(a(a + 1) + Δ_{b_1} + Δ_{b_2})` and `T_z + (2a + 1)(3 Δ_a + Δ_b)` via
+     single and double `T(comp(a, a)) = T_0 = 0` boundary collapse.
+   * **Pure-kernel `0 ≤ N ≤ 600` certification (zero `native_decide`)**: proves
+     `IsSumOfTetrahedral 5 N` and `IsSumOfOctahedral 7 N` for all `N ≤ 600`, and classifies all
+     six-octahedral representations on `0 ≤ N ≤ 600` as
+     `IsSumOfOctahedral 6 N ↔ N ∉ {17, 35, 55, 61, 73, 79, 80, 200, 206, 213, 225, 309}` (in
+     particular `∀ N ∈ [310, 600], IsSumOfOctahedral 6 N`).
 
 ## References
 

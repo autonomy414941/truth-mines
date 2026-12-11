@@ -1,5 +1,5 @@
 import TruthMines.Frontier
-import TruthMines.PollockPlatonicNumbers.QuadraticDescentAndSingleFiberBarriers
+import TruthMines.PollockPlatonicNumbers.MultiFiberTelescopesAndGenusReductions
 
 /-!
 # Named Questions and Frontier for Pollock's Platonic Polyhedral Numbers Conjectures (1850)
@@ -8,8 +8,12 @@ Registers the two remaining 176-year-old open Platonic figurate conjectures of S
 Pollock (*Abstracts of the Papers Communicated to the Royal Society of London* 5 (1850), 922–924)
 together with their sharp asymptotic cutoff conjectures, pure-kernel refutations of Pollock's
 original icosahedral (`13`) and dodecahedral (`21`) bounds, Platonic `h*`-vector geometric
-decompositions and sharp lower-bound thresholds, and Watson–Brady quadratic pair-descent theorems
-with single-fiber vs. anisotropic multi-fiber `p`-adic barriers.
+decompositions and sharp lower-bound thresholds, Watson–Brady quadratic pair-descent theorems,
+exact `3`-smooth single-shift surjectivity classifications for `T_n` and `O_n`, sharp minimum
+weight `18` and all-prime local universality classifications for `4a`-compatible `7`-octahedral
+three-fiber ansätze `(2, 7, 9)` and `(1, 2, 15)`, single-stage congruence-shift overflow vs.
+two-stage micro-scale escapes, `T_0 = 0` boundary-collapse `5`-tetrahedral families, and pure-kernel
+cutoff certifications across `0 ≤ N ≤ 600`.
 -/
 
 set_option autoImplicit false
@@ -111,11 +115,10 @@ theorem pollockPlatonicDecompositionAndSharpLowerBounds_proved :
 /-- **Watson–Brady Quadratic Pair Descent, Unconditional Eight-Summand Cubic Bands, and
 Single-Fiber vs. Anisotropic Multi-Fiber Barriers**:
 Combines the centered and twisted cubic equivalence reductions, unconditional `8`-tetrahedral and
-`8`-octahedral cubic-band representations via `Nat.sum_four_squares`, the `6`-tetrahedral odd-fiber
-`(2a + 1)` factorization, single-fiber `5`-tetrahedral obstructions at `3 (mod 4)` (even pairs) and
-`5, 8 (mod 9)` (odd triangular pairs), and the single-fiber `7`-octahedral Legendre `7 (mod 8)`
-obstruction together with Brady's anisotropic `(a, a, 2a)` mod-`8` escape and `(a, a, 3a)` mod-`16`
-escape. -/
+`8`-octahedral cubic-band representations via `Nat.sum_four_squares`, single-fiber `5`-tetrahedral
+obstructions at `3 (mod 4)` (even pairs) and `5, 8 (mod 9)` (odd triangular pairs), and the
+single-fiber `7`-octahedral Legendre `7 (mod 8)` obstruction together with Brady's anisotropic
+`(a, a, 2a)` mod-`8` escape and `(a, a, 3a)` mod-`16` escape. -/
 @[open_question, search_keys "Watson 1952 eight tetrahedral numbers" "Brady 2016 seven octahedral numbers" "single-fiber quadratic obstruction" "anisotropic three-fiber mod 8 escape"]
 def PollockQuadraticDescentAndSingleFiberBarriers : Prop :=
   (∀ s N : ℕ, IsSumOfTetrahedral s N ↔
@@ -151,5 +154,84 @@ theorem pollockQuadraticDescentAndSingleFiberBarriers_proved :
    anisotropic_one_one_two_mod_eight_surjective,
    fun _ hM => not_anisotropic_one_one_two_mod_sixteen_eq_fourteen hM,
    anisotropic_one_one_three_mod_sixteen_surjective⟩
+
+/-- **Exact `3`-Smooth Single-Shift Classification, Sharp Weight-`18` Lower Bound, and All-Prime
+Genus-Pair Universality for Seven Octahedral Numbers**:
+Proves that single-shift congruence maps `z ↦ T_z mod M` and `z ↦ O_z mod M` (`M ≥ 1`) are
+surjective if and only if `M` is `3`-smooth (failing at every prime `p ≥ 5` by explicit off-diagonal
+Cauchy–Davenport chord collisions), establishes `6 ∣ (c₁ + c₂ + c₃)` as the exact `4a`-divisibility
+criterion for three-fiber `7`-octahedral base offsets, proves the sharp weight-`18` lower bound
+(`c₁ + c₂ + c₃ < 18` fails modulo `16` across all positive `4a`-compatible triples), and classifies
+all-prime-power local universality at the sharp threshold `18`: `(2, 7, 9)` (with `8×` automatic
+nonnegativity `M ≤ 8 a^2`) surjects modulo `p^k` for all `k` iff `p ≠ 7`, while `(1, 2, 15)`
+surjects modulo `p^k` for all `k` iff `p ≠ 5`. -/
+@[open_question, search_keys "Pollock three-smooth single-shift surjectivity" "sharp weight 18 seven octahedral ternary quadratic" "genus pair 2 7 9 and 1 2 15 all-prime universality" "Cauchy-Davenport octahedral prime non-surjectivity"]
+def PollockThreeSmoothSingleShiftAndWeightEighteenGenusClassification : Prop :=
+  (∀ M : ℕ, 1 ≤ M →
+    (IsSeqSurjectiveMod tetrahedralNumber M ↔
+      ∀ p : ℕ, p.Prime → p ∣ M → p = 2 ∨ p = 3)) ∧
+  (∀ M : ℕ, 1 ≤ M →
+    (IsSeqSurjectiveMod octahedralNumber M ↔
+      ∀ p : ℕ, p.Prime → p ∣ M → p = 2 ∨ p = 3)) ∧
+  (∀ c₁ c₂ c₃ : ℕ,
+    (∀ a : ℕ, 4 * a ∣
+      2 * (octahedralNumber (c₁ * a) + octahedralNumber (c₂ * a) + octahedralNumber (c₃ * a))) ↔
+      6 ∣ (c₁ + c₂ + c₃)) ∧
+  (∀ c₁ c₂ c₃ : ℕ, 1 ≤ c₁ → 1 ≤ c₂ → 1 ≤ c₃ →
+    6 ∣ (c₁ + c₂ + c₃) → c₁ + c₂ + c₃ < 18 →
+    ¬ IsTernaryDiagSurjectiveMod c₁ c₂ c₃ 16) ∧
+  (∀ a c M b₁ b₂ b₃ : ℕ, M ≤ 8 * a ^ 2 →
+    2 * b₁ ^ 2 + 7 * b₂ ^ 2 + 9 * b₃ ^ 2 = M →
+    IsSumOfOctahedral 7 (octahedralNumber c + 4 * a * (360 * a ^ 2 + 3 + M))) ∧
+  (∀ p : ℕ, p.Prime →
+    ((∀ k : ℕ, IsTernaryDiagSurjectiveMod 2 7 9 (p ^ k)) ↔ p ≠ 7)) ∧
+  (∀ p : ℕ, p.Prime →
+    ((∀ k : ℕ, IsTernaryDiagSurjectiveMod 1 2 15 (p ^ k)) ↔ p ≠ 5))
+
+theorem pollockThreeSmoothSingleShiftAndWeightEighteenGenusClassification_proved :
+    PollockThreeSmoothSingleShiftAndWeightEighteenGenusClassification :=
+  ⟨fun _ hM => isSeqSurjectiveMod_tetrahedral_iff_three_smooth hM,
+   fun _ hM => isSeqSurjectiveMod_octahedral_iff_three_smooth hM,
+   four_mul_dvd_two_octahedral_triple_iff_six_dvd_sum,
+   fun _ _ _ hc₁ hc₂ hc₃ h6 hlt =>
+     no_four_a_compatible_mod_sixteen_universal_lt_eighteen hc₁ hc₂ hc₃ h6 hlt,
+   fun _ _ _ _ _ _ hM hb =>
+     isSumOfOctahedral_seven_of_weight_eighteen_two_seven_nine hM hb,
+   fun _ hp => isTernaryDiagSurjectiveMod_two_seven_nine_prime_pow_iff hp,
+   fun _ hp => isTernaryDiagSurjectiveMod_one_two_fifteen_prime_pow_iff hp⟩
+
+/-- **Single-Stage Congruence-Shift Overflow, Two-Stage Micro-Scale Escape, `T_0 = 0` Boundary
+Collapse, and Pure-Kernel `N ≤ 600` Cutoff Classifications**:
+Proves Archimedean overflow `8 O_a + 4 a^3 + 7 ≤ O_{4a - 1}` for single-stage modulo-`4a` shifts,
+establishes the two-stage `(r = N % 4, O_r ≤ 19; 4 ∣ O_{4k})` micro-scale congruence split, derives
+infinite `5`-tetrahedral families by collapsing one or two `T(comp(a, a)) = T_0 = 0` companions in
+the `6`-tetrahedral odd-fiber factorization, and certifies `IsSumOfTetrahedral 5 N`,
+`IsSumOfOctahedral 7 N`, and `IsSumOfOctahedral 6 N ↔ N ∉ sixOctahedralExceptions` across all
+`0 ≤ N ≤ 600` in pure kernel without `native_decide`. -/
+@[open_question, search_keys "Pollock octahedral six-summand exceptions 309" "Pollock 600 pure-kernel certification" "single-stage congruence shift overflow" "tetrahedral odd-fiber boundary collapse"]
+def PollockShiftOverflowBoundaryCollapseAndSixHundredCutoffs : Prop :=
+  (∀ a : ℕ, 1 ≤ a → 8 * octahedralNumber a + 4 * a ^ 3 + 7 ≤ octahedralNumber (4 * a - 1)) ∧
+  (∀ N k : ℕ,
+    octahedralNumber (N % 4) % 4 = N % 4 ∧
+      octahedralNumber (N % 4) ≤ 19 ∧
+      4 ∣ octahedralNumber (4 * k)) ∧
+  (∀ a b₁ b₂ : ℕ, b₁ ≤ a → b₂ ≤ a →
+    IsSumOfTetrahedral 5
+      ((2 * a + 1) * (a * (a + 1) + triangularNumber b₁ + triangularNumber b₂))) ∧
+  (∀ z a b : ℕ, b ≤ a →
+    IsSumOfTetrahedral 5
+      (tetrahedralNumber z + (2 * a + 1) * (3 * triangularNumber a + triangularNumber b))) ∧
+  (∀ N : ℕ, N ≤ 600 → IsSumOfTetrahedral 5 N ∧ IsSumOfOctahedral 7 N) ∧
+  (∀ N : ℕ, N ≤ 600 → (IsSumOfOctahedral 6 N ↔ N ∉ sixOctahedralExceptions))
+
+theorem pollockShiftOverflowBoundaryCollapseAndSixHundredCutoffs_proved :
+    PollockShiftOverflowBoundaryCollapseAndSixHundredCutoffs :=
+  ⟨fun _ ha => single_stage_octahedral_shift_overflow ha,
+   two_stage_octahedral_micro_escape,
+   fun _ _ _ hb₁ hb₂ => isSumOfTetrahedral_five_of_odd_fiber_collapse hb₁ hb₂,
+   fun z _ _ hb => isSumOfTetrahedral_five_of_shifted_double_collapse z hb,
+   fun _ hN => ⟨isSumOfTetrahedral_five_of_le_sixHundred hN,
+                isSumOfOctahedral_seven_of_le_sixHundred hN⟩,
+   fun _ hN => isSumOfOctahedral_six_iff_not_mem_exceptions_of_le_sixHundred hN⟩
 
 end TruthMines.PollockPlatonicNumbers
