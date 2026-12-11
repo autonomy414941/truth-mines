@@ -16,13 +16,14 @@ Kernel-checked main theorems and open frontier questions for
   `1 / (‖ρ‖ * ‖deriv riemannZeta ρ‖) ≤ A`, unboundedness of `|M(n)| / √n` under any multiple zero
   or small-derivative `hardyZ` zero sequence, and inverse-gap blowup
   `2 / (√(1/4 + γ₁²) * M₂ * (γ₂ - γ₁)) ≤ A` across close `hardyZ` zero pairs.
-* `LaguerreDeBruijnNewmanAndLehmerPairBreakdownBarriers` (settled): universal Laguerre concavity
-  inequality and nonreal-root criterion on `Polynomial.Splits`, exact de Bruijn–Newman
-  backward-heat PDE `d/dλ [(deBruijnNewmanPoly λ P)(t)] = -(deBruijnNewmanPoly λ P)''(t)`,
-  fourth-derivative neighbor-zero stabilization at `λ = -Δ² / 2` (`8 Δ² ≤ R²`) vs. explicit
-  breakdown at `λ = -Δ²` (`11 Δ² < R²`), arbitrary-degree Csordas–Smith–Varga Lehmer-pair
-  breakdown for every background `Q` (`Q.eval t_mid ≠ 0`) and `κ > 1 / 2`, and `0 ≤ Λ` from
-  negative breakdown parameters tending to `0`.
+* `LaguerreDeBruijnNewmanAndLehmerPairBreakdownBarriers` (settled): in the finite-degree polynomial
+  de Bruijn–Newman heat model `deBruijnNewmanPoly`, proves the universal Laguerre concavity
+  inequality, the backward-heat PDE `d/dλ [(deBruijnNewmanPoly λ P)(t)] = -(deBruijnNewmanPoly λ P)''(t)`,
+  fourth-derivative neighbor stabilization at `λ = -Δ² / 2` (`8 Δ² ≤ R²`) vs. explicit breakdown at
+  `λ = -Δ²` (`11 Δ² < R²`), fixed-background breakdown (`∀ Q, ∀ κ > 1 / 2, ∃ Δ₀`) paired with the
+  moving-background quantifier-order barrier (`R = 3 Δ`, `κ = 2 / 3` real square coalescence for all
+  `Δ`), and zero-data-derived `0 ≤ Λ` for moving quartic sequences with `11 (Δ k)² < (R k)²` and
+  `Δ k → 0`.
 * `LittlewoodMertensPowerSavingConjecture` (open): Littlewood's 1912 Möbius square-root-plus-`ε`
   cancellation conjecture `|M(n)| = O_ε(n ^ (1 / 2 + ε))`.
 * `UnboundedMertensSqrtRatioConjecture` (open): `limsup_{n → ∞} |M(n)| / √n = +∞` beyond
@@ -112,15 +113,16 @@ theorem boundedMertensRatioSimpleZeroAndClosePairBarriers_proved :
    fun _ _ _ _ hM hlt hM₂ hZ₁ hZ₂ hbd =>
     hardyZ_close_zeros_mertens_constant_lower_bound hM hlt hM₂ hZ₁ hZ₂ hbd⟩
 
-/-- **Theorem C (Laguerre Concavity Obstruction, de Bruijn–Newman Heat PDE, Neighbor Stabilization vs. Csordas–Smith–Varga Lehmer-Pair Breakdown)**:
-Every real-split polynomial `P : Polynomial ℝ` obeys `0 ≤ (P'(t))² - P(t) P''(t)`;
-`deBruijnNewmanPoly` obeys `d/dλ [(deBruijnNewmanPoly λ P)(t)] = -(deBruijnNewmanPoly λ P)''(t)`;
-flanking a close pair by an outer symmetric pair `8 Δ² ≤ R²` stabilizes real splitting at the
-isolated threshold `λ = -Δ² / 2`, whereas `11 Δ² < R²` forces nonreal complex roots at
-`λ = -Δ² < 0`; any background polynomial `Q` with `Q.eval t_mid ≠ 0` breaks real splitting at
-`λ = -κ Δ²` (`κ > 1 / 2`) for all `0 < Δ < Δ₀`; and negative breakdown sequences tending to `0`
-force `0 ≤ Λ`. -/
-@[open_question, search_keys "de Bruijn Newman constant" "Csordas Smith Varga"
+/-- **Theorem C (Polynomial de Bruijn–Newman Backward-Heat Phase Transitions, Quantifier-Order Barrier, and Zero-Data-Derived Thresholds)**:
+In the finite-degree polynomial heat model `deBruijnNewmanPoly`: every real-split `P : Polynomial ℝ`
+obeys `0 ≤ (P'(t))² - P(t) P''(t)`; `deBruijnNewmanPoly` obeys the backward-heat PDE; flanking a
+close pair by `8 Δ² ≤ R²` stabilizes real splitting at `λ = -Δ² / 2` whereas `11 Δ² < R²` forces
+nonreal complex roots at `λ = -Δ² < 0`; any **fixed** background `Q` (`Q.eval t_mid ≠ 0`) breaks
+real splitting at `λ = -κ Δ²` (`κ > 1 / 2`) for `0 < Δ < Δ₀`, whereas the moving background
+`R = 3 Δ` (`Q_Δ = (X - t_mid)² - 9 Δ²`) coalesces to `((X - t_mid)² - Δ²)²` and stays real-split at
+`λ = -(2 / 3) Δ²` for all `Δ`; and any moving quartic zero sequence with `0 < Δ k`,
+`11 * (Δ k)² < (R k)²`, and `Δ k → 0` forces `0 ≤ Λ` for its polynomial splitting threshold. -/
+@[open_question, search_keys "de Bruijn Newman polynomial heat flow" "Csordas Smith Varga"
   "Lehmer pairs" "Laguerre inequality" "backward heat equation"]
 def LaguerreDeBruijnNewmanAndLehmerPairBreakdownBarriers : Prop :=
   (∀ (P : Polynomial ℝ), P.Splits → ∀ t : ℝ,
@@ -139,10 +141,17 @@ def LaguerreDeBruijnNewmanAndLehmerPairBreakdownBarriers : Prop :=
     ∀ (κ : ℝ), 1 / 2 < κ →
       ∃ Δ₀ : ℝ, 0 < Δ₀ ∧ ∀ Δ : ℝ, 0 < Δ → Δ < Δ₀ →
         ¬ (deBruijnNewmanPoly (-κ * Δ ^ 2) (((X - C t_mid) ^ 2 - C (Δ ^ 2)) * Q)).Splits) ∧
-  (∀ (AllRealZeros : ℝ → Prop) (Λ : ℝ),
-    (∀ lam : ℝ, Λ < lam → AllRealZeros lam) →
-    ∀ (lamSeq : ℕ → ℝ), (∀ k : ℕ, ¬ AllRealZeros (lamSeq k)) →
-      Tendsto lamSeq atTop (𝓝 0) → 0 ≤ Λ)
+  (∀ (t_mid Δ : ℝ),
+    deBruijnNewmanPoly (-(2 / 3 : ℝ) * Δ ^ 2) (quarticLehmerPair t_mid Δ (3 * Δ)) =
+      ((X - C t_mid) ^ 2 - C (Δ ^ 2)) ^ 2 ∧
+    (deBruijnNewmanPoly (-(2 / 3 : ℝ) * Δ ^ 2) (quarticLehmerPair t_mid Δ (3 * Δ))).Splits) ∧
+  (∀ (t_mid Δ R : ℕ → ℝ) (Λ : ℝ),
+    (∀ k : ℕ, 0 < Δ k) →
+    (∀ k : ℕ, 11 * (Δ k) ^ 2 < (R k) ^ 2) →
+    Tendsto Δ atTop (𝓝 0) →
+    (∀ lam : ℝ, Λ < lam →
+      ∀ k : ℕ, (deBruijnNewmanPoly lam (quarticLehmerPair (t_mid k) (Δ k) (R k))).Splits) →
+    0 ≤ Λ)
 
 theorem laguerreDeBruijnNewmanAndLehmerPairBreakdownBarriers_proved :
     LaguerreDeBruijnNewmanAndLehmerPairBreakdownBarriers :=
@@ -153,8 +162,9 @@ theorem laguerreDeBruijnNewmanAndLehmerPairBreakdownBarriers_proved :
    fun Q t_mid hQ _ hκ =>
     let ⟨Δ₀, hΔ₀, hspec⟩ := arbitrary_background_lehmer_pair_breaks_real_splitting Q t_mid hQ hκ
     ⟨Δ₀, hΔ₀, fun Δ h1 h2 => (hspec Δ h1 h2).1⟩,
-   fun _ _ hthresh _ hfail htend =>
-    lehmer_pair_thresholds_imply_deBruijnNewman_nonneg hthresh hfail htend⟩
+   moving_background_quartic_coalesces_real_at_two_thirds,
+   fun _ _ _ _ hΔ hsep hzero hthresh =>
+    quartic_lehmer_sequence_nonneg_poly_threshold hΔ hsep hzero hthresh⟩
 
 /-! ### Open Frontier Questions -/
 

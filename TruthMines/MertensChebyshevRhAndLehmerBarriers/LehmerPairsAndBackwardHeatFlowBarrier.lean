@@ -5,13 +5,16 @@ import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
-# Laguerre Real-Rooted Concavity Obstruction, de Bruijn–Newman Backward-Heat PDE, and Csordas–Smith–Varga Lehmer-Pair Breakdown
+# Laguerre Real-Rooted Concavity Obstruction, Polynomial de Bruijn–Newman Backward-Heat PDE, Quantifier-Order Barrier, and `hardyZ` Mertens Blowup
 
 Proves unconditionally in pure-kernel Lean 4 — directly on Mathlib's `Polynomial.Splits`,
-`Polynomial.derivative`, `Complex.isAlgClosed`, `hardyZ`, and `mertensSum` — the algebraic and
-differential mechanisms governing **Lehmer pairs** under the **de Bruijn–Newman heat flow**
-`∂_λ H_λ = -∂_t² H_λ` (de Bruijn 1950; Newman 1976; Csordas–Smith–Varga *Constr. Approx.* 10
-(1994), 167–190; Rodgers–Tao 2020):
+`Polynomial.derivative`, `Complex.isAlgClosed`, `hardyZ`, and `mertensSum` — the exact algebraic
+phase transitions of **finite-degree polynomial Lehmer-pair models** under the polynomial
+de Bruijn–Newman heat operator `deBruijnNewmanPoly` (`∂_λ H_λ = -∂_t² H_λ`), alongside the purely
+analytic `hardyZ` close-pair blowup criterion for Ingham's open `UnboundedMertensSqrtRatioConjecture`
+(for the actual Riemann `ξ` heat flow, Csordas–Smith–Varga *Constr. Approx.* 10 (1994), Theorem 1 &
+Corollary 1 derive conditional `Λ` lower bounds from a close zero pair together with the remaining
+zeros, and Rodgers–Tao *Forum Math. Pi* 8 (2020), e6 prove `0 ≤ Λ` unconditionally):
 
 1. **Universal Laguerre Identity, Concavity Inequality, and Nonreal-Root Criterion
    (`laguerre_discriminant_eq_of_splits`, `laguerre_inequality_of_splits`,
@@ -45,17 +48,33 @@ differential mechanisms governing **Lehmer pairs** under the **de Bruijn–Newma
    - **Explicit Quartic Lehmer Breakdown**: Whenever `11 * Δ² < R²` (`Δ > 0`), at `λ = -Δ² < 0`,
      `deBruijnNewmanPoly (-Δ²) P₄` strictly violates Laguerre's inequality at `t_mid` and
      possesses nonreal complex roots (`z.im ≠ 0`).
-4. **General Arbitrary-Degree Csordas–Smith–Varga Breakdown, `0 ≤ Λ`, and Joint Mertens Blowup
+4. **Fixed-Background Polynomial Breakdown vs. Moving-Background Quantifier-Order Barrier,
+   Zero-Data-Derived Polynomial Thresholds, and `hardyZ` Mertens-Ratio Blowup
    (`arbitrary_background_lehmer_pair_breaks_real_splitting`,
-   `lehmer_pair_thresholds_imply_deBruijnNewman_nonneg`,
-   `hardyZ_lehmer_sequence_unbounded_mertens_and_nonneg_threshold`)**:
-   - For **any** background polynomial `Q : Polynomial ℝ` of arbitrary degree (symmetric or
-     asymmetric) with `Q.eval t_mid ≠ 0` and **any** `κ > 1 / 2`, there exists `Δ₀ > 0` such that
-     for every `0 < Δ < Δ₀`, `deBruijnNewmanPoly (-κ * Δ²) (((X - C t_mid)² - C (Δ²)) * Q)` fails
-     to split over `ℝ` and possesses a nonreal complex root.
-   - Any sequence of negative real-root breakdown parameters `λ_k < 0` with `λ_k → 0` forces every
-     de Bruijn–Newman real-rootedness threshold `Λ` to satisfy `0 ≤ Λ`, while any normalized
-     `hardyZ` Lehmer sequence simultaneously forces `sup_{n ≥ 1} |M(n)| / √n = +∞`.
+   `moving_background_quartic_coalesces_real_at_two_thirds`,
+   `quartic_lehmer_sequence_nonneg_poly_threshold`,
+   `fixed_background_lehmer_sequence_nonneg_poly_threshold`,
+   `hardyZ_lehmer_sequence_unbounded_mertens`)**:
+   - **Fixed-background polynomial breakdown**: For any **fixed** background polynomial
+     `Q : Polynomial ℝ` with `Q.eval t_mid ≠ 0` and any `κ > 1 / 2`, there exists `Δ₀ > 0`
+     (depending on `Q`, `t_mid`, and `κ`) such that for every `0 < Δ < Δ₀`,
+     `deBruijnNewmanPoly (-κ * Δ²) (((X - C t_mid)² - C (Δ²)) * Q)` violates Laguerre's inequality
+     and possesses a nonreal complex root.
+   - **Moving-background quantifier-order barrier**: The `(∀ Q, ∀ κ > 1 / 2, ∃ Δ₀)` quantifier
+     order cannot be reversed to an unconstrained moving background `Q_Δ`: for
+     `Q_Δ = (X - C t_mid)² - C (9 * Δ²)` (`R = 3 * Δ`) and `κ = 2 / 3 > 1 / 2`,
+     `deBruijnNewmanPoly (-(2 / 3) * Δ²) (((X - C t_mid)² - C (Δ²)) * Q_Δ) = ((X - C t_mid)² - C (Δ²))²`
+     splits completely into real linear factors for **every** `Δ : ℝ`, however small.
+   - **Zero-data-derived polynomial heat-flow thresholds (`0 ≤ Λ`)**: When moving quartic zero
+     configurations maintain scale-invariant outer separation `11 * (Δ k)² < (R k)²` with
+     `0 < Δ k` and `Δ k → 0` (or when `Q` is fixed with `Q.eval t_mid ≠ 0`), breakdown of
+     `deBruijnNewmanPoly` at negative parameters tending to `0` is **derived directly from the zero
+     data** (with no auxiliary `hfail` assumption), forcing `0 ≤ Λ` for any uniform polynomial
+     splitting threshold `Λ`.
+   - **Analytic `hardyZ` Mertens-ratio blowup**: Independently of any heat-flow hypothesis, any
+     sequence of `hardyZ` zero pairs `γ₁ k < γ₂ k` whose normalized second-derivative gaps
+     `√(1 / 4 + (γ₁ k)²) * M₂ k * (γ₂ k - γ₁ k)` tend to `0` unconditionally forces
+     `sup_{n ≥ 1} |M(n)| / √n = +∞` (`UnboundedMertensSqrtRatioConjecture`).
 -/
 
 set_option autoImplicit false
@@ -714,14 +733,16 @@ theorem deBruijnNewmanPoly_sub_C_mul (lam c : ℝ) (P Q : Polynomial ℝ) :
   rw [iterNegSecondDeriv_sub, iterNegSecondDeriv_C_mul]
   ring
 
-/-- **Arbitrary-Degree Csordas–Smith–Varga Lehmer-Pair Backward-Heat Breakdown Theorem**:
-Let `Q : Polynomial ℝ` be **any** background polynomial of arbitrary degree (symmetric or
+/-- **Fixed-Background Arbitrary-Degree Polynomial Lehmer-Pair Backward-Heat Breakdown Theorem**:
+Let `Q : Polynomial ℝ` be any **fixed** background polynomial of arbitrary degree (symmetric or
 asymmetric) with `Q.eval t_mid ≠ 0`, and let `1 / 2 < κ`. Then there exists a positive half-gap
-threshold `Δ₀ > 0` such that for **every** `0 < Δ < Δ₀`, evolving
-`((X - C t_mid)² - C (Δ²)) * Q` to negative parameter `lam = -κ * Δ² < 0` strictly violates
-Laguerre's inequality at `t_mid`, forcing
+cutoff `Δ₀ > 0` (depending on `Q`, `t_mid`, and `κ`) such that for every `0 < Δ < Δ₀`, evolving
+`((X - C t_mid)² - C (Δ²)) * Q` under `deBruijnNewmanPoly` to negative parameter
+`lam = -κ * Δ² < 0` strictly violates Laguerre's inequality at `t_mid`, forcing
 `¬ (deBruijnNewmanPoly (-κ * Δ²) (((X - C t_mid)² - C (Δ²)) * Q)).Splits` and producing a nonreal
-complex root `z ∈ ℂ` (`z.im ≠ 0`). -/
+complex root `z ∈ ℂ` (`z.im ≠ 0`).
+(As shown in `moving_background_quartic_coalesces_real_at_two_thirds` below, the quantifier order
+`∀ Q, ∃ Δ₀` cannot be reversed to an unconstrained moving background `Q_Δ`.) -/
 theorem arbitrary_background_lehmer_pair_breaks_real_splitting
     (Q : Polynomial ℝ) (t_mid : ℝ) (hQ : Q.eval t_mid ≠ 0)
     {κ : ℝ} (hκ : 1 / 2 < κ) :
@@ -887,19 +908,122 @@ theorem lehmer_pair_thresholds_imply_deBruijnNewman_nonneg
     not_lt.mp fun hlt => hfail k (hthresh (lamSeq k) hlt)
   exact le_of_tendsto' htend hle
 
-/-- **Joint Consequence of a Normalized `hardyZ` Lehmer-Pair Sequence**:
-Suppose `γ₁ γ₂ M₂ : ℕ → ℝ` is a sequence of `hardyZ` zero pairs (`γ₁ k < γ₂ k`,
+/-- **Moving-Background Quantifier-Order Barrier (`Q_Δ = (X - t_mid)² - 9 Δ²`, `κ = 2 / 3`)**:
+When the background polynomial `Q_Δ = (X - C t_mid)² - C (9 * Δ²)` (`R = 3 * Δ`) is allowed to
+scale with `Δ`, evolving `((X - C t_mid)² - C (Δ²)) * Q_Δ = quarticLehmerPair t_mid Δ (3 * Δ)`
+under `deBruijnNewmanPoly` to `lam = -(2 / 3) * Δ²` (`κ = 2 / 3 > 1 / 2`) yields the exact square
+`((X - C t_mid)² - C (Δ²))²`, which splits completely into real linear factors for **every** `Δ : ℝ`
+(in particular at `t_mid = 0`, `deBruijnNewmanPoly (-2 * Δ² / 3) ((X² - C (Δ²)) * (X² - C (9 * Δ²)))
+= (X² - C (Δ²))²`). Thus the fixed-background quantifier order `(∀ Q, ∀ κ > 1 / 2, ∃ Δ₀)` in
+`arbitrary_background_lehmer_pair_breaks_real_splitting` cannot be reversed without a scale-invariant
+separation condition on the moving background roots. -/
+theorem moving_background_quartic_coalesces_real_at_two_thirds (t_mid Δ : ℝ) :
+    deBruijnNewmanPoly (-(2 / 3 : ℝ) * Δ ^ 2) (quarticLehmerPair t_mid Δ (3 * Δ)) =
+      ((X - C t_mid) ^ 2 - C (Δ ^ 2)) ^ 2 ∧
+    (deBruijnNewmanPoly (-(2 / 3 : ℝ) * Δ ^ 2) (quarticLehmerPair t_mid Δ (3 * Δ))).Splits := by
+  have hid :
+      deBruijnNewmanPoly (-(2 / 3 : ℝ) * Δ ^ 2) (quarticLehmerPair t_mid Δ (3 * Δ)) =
+        ((X - C t_mid) ^ 2 - C (Δ ^ 2)) ^ 2 := by
+    rw [deBruijnNewmanPoly_quarticLehmerPair]
+    apply Polynomial.funext
+    intro x
+    simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_X, eval_C]
+    ring
+  refine ⟨hid, ?_⟩
+  rw [hid]
+  have hfac :
+      ((X - C t_mid) ^ 2 - C (Δ ^ 2)) ^ 2 =
+        (X - C (t_mid - Δ)) * (X - C (t_mid + Δ)) *
+          (X - C (t_mid - Δ)) * (X - C (t_mid + Δ)) := by
+    apply Polynomial.funext
+    intro x
+    simp only [eval_sub, eval_mul, eval_pow, eval_X, eval_C]
+    ring
+  rw [hfac]
+  exact (((Splits.X_sub_C _).mul (Splits.X_sub_C _)).mul (Splits.X_sub_C _)).mul
+    (Splits.X_sub_C _)
+
+/-- Specialization of `moving_background_quartic_coalesces_real_at_two_thirds` at midpoint `0`:
+`deBruijnNewmanPoly (-2 * Δ² / 3) ((X² - C (Δ²)) * (X² - C (9 * Δ²))) = (X² - C (Δ²))²`. -/
+theorem moving_background_centered_quartic_eq_sq (Δ : ℝ) :
+    deBruijnNewmanPoly (-2 * Δ ^ 2 / 3)
+        ((X ^ 2 - C (Δ ^ 2)) * (X ^ 2 - C (9 * Δ ^ 2))) =
+      (X ^ 2 - C (Δ ^ 2)) ^ 2 := by
+  have h1 := (moving_background_quartic_coalesces_real_at_two_thirds 0 Δ).1
+  have hq : quarticLehmerPair 0 Δ (3 * Δ) = (X ^ 2 - C (Δ ^ 2)) * (X ^ 2 - C (9 * Δ ^ 2)) := by
+    have hsq : (3 * Δ) ^ 2 = 9 * Δ ^ 2 := by ring
+    unfold quarticLehmerPair
+    rw [hsq]
+    simp only [map_zero, sub_zero]
+  have hlam : -(2 / 3 : ℝ) * Δ ^ 2 = -2 * Δ ^ 2 / 3 := by ring
+  have hrhs : ((X - C (0 : ℝ)) ^ 2 - C (Δ ^ 2)) ^ 2 = (X ^ 2 - C (Δ ^ 2)) ^ 2 := by
+    simp only [map_zero, sub_zero]
+  rwa [hq, hlam, hrhs] at h1
+
+/-- **Zero-Data-Derived Polynomial Heat-Flow Threshold for Moving Quartic Configurations**:
+If a sequence of quartic zero configurations `quarticLehmerPair (t_mid k) (Δ k) (R k)` satisfies
+the scale-invariant separation `0 < Δ k` and `11 * (Δ k) ^ 2 < (R k) ^ 2` with `Δ k → 0` (even when
+the outer scale `R k` moves with `k`, e.g. `R k = 4 * Δ k`), then breakdown of `deBruijnNewmanPoly`
+at `lam_k = -(Δ k) ^ 2 < 0` is derived directly from the zero-separation data via
+`quartic_lehmer_pair_breaks_at_neg_sq`, forcing `0 ≤ Λ` for any uniform polynomial splitting
+threshold `Λ`. -/
+theorem quartic_lehmer_sequence_nonneg_poly_threshold
+    {t_mid Δ R : ℕ → ℝ} {Λ : ℝ}
+    (hΔ_pos : ∀ k : ℕ, 0 < Δ k)
+    (hsep : ∀ k : ℕ, 11 * (Δ k) ^ 2 < (R k) ^ 2)
+    (hΔ_zero : Tendsto Δ atTop (𝓝 0))
+    (hthresh : ∀ lam : ℝ, Λ < lam →
+      ∀ k : ℕ, (deBruijnNewmanPoly lam (quarticLehmerPair (t_mid k) (Δ k) (R k))).Splits) :
+    0 ≤ Λ := by
+  have hfail :
+      ∀ k : ℕ, ¬ ∀ j : ℕ,
+        (deBruijnNewmanPoly (-(Δ k) ^ 2) (quarticLehmerPair (t_mid j) (Δ j) (R j))).Splits := by
+    intro k hall
+    exact (quartic_lehmer_pair_breaks_at_neg_sq (hΔ_pos k) (hsep k)).1 (hall k)
+  have htend : Tendsto (fun k : ℕ => -(Δ k) ^ 2) atTop (𝓝 0) := by
+    have hsq : Tendsto (fun k : ℕ => (Δ k) ^ 2) atTop (𝓝 ((0 : ℝ) ^ 2)) := hΔ_zero.pow 2
+    simpa using hsq.neg
+  exact lehmer_pair_thresholds_imply_deBruijnNewman_nonneg hthresh hfail htend
+
+/-- **Zero-Data-Derived Polynomial Heat-Flow Threshold for a Fixed Background `Q`**:
+For a fixed background polynomial `Q : Polynomial ℝ` with `Q.eval t_mid ≠ 0`, any `1 / 2 < κ`, and
+any sequence `0 < Δ k` with `Δ k → 0`, negative-time breakdown of `deBruijnNewmanPoly` along
+`P_k = ((X - C t_mid)² - C ((Δ k)²)) * Q` is derived directly via
+`arbitrary_background_lehmer_pair_breaks_real_splitting`, forcing `0 ≤ Λ` for any uniform
+polynomial splitting threshold `Λ` of the family. -/
+theorem fixed_background_lehmer_sequence_nonneg_poly_threshold
+    (Q : Polynomial ℝ) (t_mid : ℝ) (hQ : Q.eval t_mid ≠ 0)
+    {κ : ℝ} (hκ : 1 / 2 < κ)
+    {Δ : ℕ → ℝ} (hΔ_pos : ∀ k : ℕ, 0 < Δ k) (hΔ_zero : Tendsto Δ atTop (𝓝 0))
+    {Λ : ℝ}
+    (hthresh : ∀ lam : ℝ, Λ < lam →
+      ∀ k : ℕ, (deBruijnNewmanPoly lam (((X - C t_mid) ^ 2 - C ((Δ k) ^ 2)) * Q)).Splits) :
+    0 ≤ Λ := by
+  obtain ⟨Δ₀, hΔ₀_pos, hbreak⟩ :=
+    arbitrary_background_lehmer_pair_breaks_real_splitting Q t_mid hQ hκ
+  by_contra hlt_neg
+  have hΛ_neg : Λ < 0 := not_le.mp hlt_neg
+  have hev1 : ∀ᶠ k : ℕ in atTop, Δ k < Δ₀ :=
+    hΔ_zero.eventually (isOpen_Iio.mem_nhds hΔ₀_pos)
+  have hlam_zero : Tendsto (fun k : ℕ => -κ * (Δ k) ^ 2) atTop (𝓝 0) := by
+    have hsq : Tendsto (fun k : ℕ => (Δ k) ^ 2) atTop (𝓝 ((0 : ℝ) ^ 2)) := hΔ_zero.pow 2
+    have hmul := tendsto_const_nhds (x := -κ).mul hsq
+    simpa using hmul
+  have hev2 : ∀ᶠ k : ℕ in atTop, Λ < -κ * (Δ k) ^ 2 :=
+    hlam_zero.eventually (isOpen_Ioi.mem_nhds hΛ_neg)
+  obtain ⟨k, hk1, hk2⟩ := (hev1.and hev2).exists
+  exact (hbreak (Δ k) (hΔ_pos k) hk1).1 (hthresh (-κ * (Δ k) ^ 2) hk2 k)
+
+/-- **Analytic Mertens-Ratio Blowup from a Normalized `hardyZ` Close-Zero-Pair Sequence**:
+Suppose `γ₁ γ₂ M₂ : ℕ → ℝ` is a sequence of critical-line `hardyZ` zero pairs (`γ₁ k < γ₂ k`,
 `hardyZ (γ₁ k) = 0`, `hardyZ (γ₂ k) = 0`) with second-derivative bounds
-`‖deriv (deriv riemannZeta) (1 / 2 + t * I)‖ ≤ M₂ k` on `[γ₁ k, γ₂ k]` whose normalized Lehmer
-gaps tend to zero:
+`‖deriv (deriv riemannZeta) (1 / 2 + t * I)‖ ≤ M₂ k` on `[γ₁ k, γ₂ k]` whose normalized gaps tend
+to zero:
 `Tendsto (fun k => √(1 / 4 + (γ₁ k)²) * M₂ k * (γ₂ k - γ₁ k)) atTop (𝓝 0)`.
-And suppose simultaneously that negative heat-flow breakdown parameters `lamSeq : ℕ → ℝ`
-(`¬ AllRealZeros (lamSeq k)`) satisfy `-C_L * (γ₂ k - γ₁ k) ^ 2 ≤ lamSeq k < 0` with
-`γ₂ k - γ₁ k → 0`. Then **simultaneously**:
-1. The Mertens ratio is unconditionally unbounded:
-   `∀ A : ℝ, ∃ n ≥ 1, A * √n < |(mertensSum n : ℝ)|`, and
-2. Every real-rootedness upper threshold `Λ` (`∀ lam > Λ, AllRealZeros lam`) satisfies `0 ≤ Λ`. -/
-theorem hardyZ_lehmer_sequence_unbounded_mertens_and_nonneg_threshold
+Then the square-root Mertens ratio is unconditionally unbounded
+(`∀ A : ℝ, ∃ n ≥ 1, A * √n < |(mertensSum n : ℝ)|`, advancing the conditional bridge to Ingham's
+open `UnboundedMertensSqrtRatioConjecture`). -/
+theorem hardyZ_lehmer_sequence_unbounded_mertens
     {γ₁ γ₂ M₂ : ℕ → ℝ}
     (hlt : ∀ k : ℕ, γ₁ k < γ₂ k)
     (hZ₁ : ∀ k : ℕ, hardyZ (γ₁ k) = 0)
@@ -908,41 +1032,24 @@ theorem hardyZ_lehmer_sequence_unbounded_mertens_and_nonneg_threshold
       ‖deriv (deriv riemannZeta) ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ≤ M₂ k)
     (hnorm_gap_zero :
       Tendsto (fun k : ℕ => Real.sqrt (1 / 4 + (γ₁ k) ^ 2) * M₂ k * (γ₂ k - γ₁ k))
-        atTop (𝓝 0))
-    (hgap_zero : Tendsto (fun k : ℕ => γ₂ k - γ₁ k) atTop (𝓝 0))
-    {AllRealZeros : ℝ → Prop} {Λ C_L : ℝ}
-    (hthresh : ∀ lam : ℝ, Λ < lam → AllRealZeros lam)
-    {lamSeq : ℕ → ℝ}
-    (hfail : ∀ k : ℕ, ¬ AllRealZeros (lamSeq k))
-    (hlam_neg : ∀ k : ℕ, lamSeq k ≤ 0)
-    (hlam_lb : ∀ k : ℕ, -C_L * (γ₂ k - γ₁ k) ^ 2 ≤ lamSeq k) :
-    (∀ A : ℝ, ∃ n : ℕ, 1 ≤ n ∧ A * Real.sqrt (n : ℝ) < |(mertensSum n : ℝ)|) ∧
-    0 ≤ Λ := by
-  constructor
-  · refine unbounded_mertens_ratio_of_small_hardyZ_deriv fun ε hε => ?_
-    have hev :
-        ∀ᶠ k : ℕ in atTop,
-          Real.sqrt (1 / 4 + (γ₁ k) ^ 2) * M₂ k * (γ₂ k - γ₁ k) < 2 * ε :=
-      hnorm_gap_zero.eventually (isOpen_Iio.mem_nhds (show (0 : ℝ) < 2 * ε by linarith))
-    obtain ⟨k, hk⟩ := hev.exists
-    refine ⟨γ₁ k, hZ₁ k, ?_⟩
-    have hd_ub := hardyZ_close_zeros_bound_zeta_deriv (hlt k) (hZ₁ k) (hZ₂ k) (hM₂_bd k)
-    have hsqrt_pos : 0 < Real.sqrt (1 / 4 + (γ₁ k) ^ 2) :=
-      Real.sqrt_pos.mpr (by positivity)
-    calc Real.sqrt (1 / 4 + (γ₁ k) ^ 2) *
-          ‖deriv riemannZeta ((1 / 2 : ℂ) + ((γ₁ k) : ℂ) * Complex.I)‖
-        ≤ Real.sqrt (1 / 4 + (γ₁ k) ^ 2) * ((M₂ k / 2) * (γ₂ k - γ₁ k)) :=
-          mul_le_mul_of_nonneg_left hd_ub hsqrt_pos.le
-      _ = (Real.sqrt (1 / 4 + (γ₁ k) ^ 2) * M₂ k * (γ₂ k - γ₁ k)) / 2 := by ring
-      _ < (2 * ε) / 2 := div_lt_div_of_pos_right hk two_pos
-      _ = ε := by ring
-  · have hlow_zero : Tendsto (fun k : ℕ => -C_L * (γ₂ k - γ₁ k) ^ 2) atTop (𝓝 0) := by
-      have hsq : Tendsto (fun k : ℕ => (γ₂ k - γ₁ k) ^ 2) atTop (𝓝 ((0 : ℝ) ^ 2)) :=
-        hgap_zero.pow 2
-      have hmul := tendsto_const_nhds (x := -C_L).mul hsq
-      simpa using hmul
-    have hlam_zero : Tendsto lamSeq atTop (𝓝 0) :=
-      tendsto_of_tendsto_of_tendsto_of_le_of_le hlow_zero tendsto_const_nhds hlam_lb hlam_neg
-    exact lehmer_pair_thresholds_imply_deBruijnNewman_nonneg hthresh hfail hlam_zero
+        atTop (𝓝 0)) :
+    ∀ A : ℝ, ∃ n : ℕ, 1 ≤ n ∧ A * Real.sqrt (n : ℝ) < |(mertensSum n : ℝ)| := by
+  refine unbounded_mertens_ratio_of_small_hardyZ_deriv fun ε hε => ?_
+  have hev :
+      ∀ᶠ k : ℕ in atTop,
+        Real.sqrt (1 / 4 + (γ₁ k) ^ 2) * M₂ k * (γ₂ k - γ₁ k) < 2 * ε :=
+    hnorm_gap_zero.eventually (isOpen_Iio.mem_nhds (show (0 : ℝ) < 2 * ε by linarith))
+  obtain ⟨k, hk⟩ := hev.exists
+  refine ⟨γ₁ k, hZ₁ k, ?_⟩
+  have hd_ub := hardyZ_close_zeros_bound_zeta_deriv (hlt k) (hZ₁ k) (hZ₂ k) (hM₂_bd k)
+  have hsqrt_pos : 0 < Real.sqrt (1 / 4 + (γ₁ k) ^ 2) :=
+    Real.sqrt_pos.mpr (by positivity)
+  calc Real.sqrt (1 / 4 + (γ₁ k) ^ 2) *
+        ‖deriv riemannZeta ((1 / 2 : ℂ) + ((γ₁ k) : ℂ) * Complex.I)‖
+      ≤ Real.sqrt (1 / 4 + (γ₁ k) ^ 2) * ((M₂ k / 2) * (γ₂ k - γ₁ k)) :=
+        mul_le_mul_of_nonneg_left hd_ub hsqrt_pos.le
+    _ = (Real.sqrt (1 / 4 + (γ₁ k) ^ 2) * M₂ k * (γ₂ k - γ₁ k)) / 2 := by ring
+    _ < (2 * ε) / 2 := div_lt_div_of_pos_right hk two_pos
+    _ = ε := by ring
 
 end TruthMines.MertensChebyshevRhAndLehmerBarriers
