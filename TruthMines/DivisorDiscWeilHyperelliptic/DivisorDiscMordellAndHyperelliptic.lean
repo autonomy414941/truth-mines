@@ -19,13 +19,14 @@ layer (`MilnorWood.diffHeight`, `IsMarkedDisc`, `MarkedHeightLe`, `IsDivisorDisc
 `DivisorHeightLe`, and `SmoothCurve.Pair.DiscLe`, lines 27, 144–198, and 638–651) together with
 all-genus (`g ≥ 1`) odd-degree hyperelliptic formal-disc subalgebras:
 
-1. **Mordell-regime `diffHeight` collapse (`alpogeDiffHeight_eq_zero_of_le_one`)**:
-   In `SmoothCurve.Pair.DiscLe` (lines 638–642), the first clause bounds
-   `diffHeight α ≤ finrank ℚ E * h` where `diffHeight y = logHeight (fun p : Fin d × Fin d => y p.1 - y p.2)`.
-   Whenever `d ≤ 1` — which covers every Mordell-regime pair `(g ≥ 2, deg Δ = 0)` and
-   `(g ≥ 1, deg Δ = 1)` satisfying `2 < 2g + deg Δ` — `alpogeDiffHeight y = 0` identically.
-   Thus Clause 1 of `Pair.DiscLe` reduces to `0 ≤ h` with zero dependence on the point or divisor,
-   isolating `DivisorHeightLe` (Clause 2) as the sole carrier of arithmetic point height.
+1. **`diffHeight` collapse for `d ≤ 1` (`alpogeDiffHeight_eq_zero_of_le_one`)**:
+   In `SmoothCurve.Pair.DiscLe` (lines 638–642), the first clause is guarded by `P.IsPolynomial u f`
+   (which requires `F⟮u⟯ = ⊤`, i.e., genus `0`, and therefore holds vacuously on positive-genus
+   curves even for `h = -1`) and otherwise bounds `diffHeight α ≤ finrank ℚ E * h` where
+   `diffHeight y = logHeight (fun p : Fin d × Fin d => y p.1 - y p.2)`.
+   Whenever `d ≤ 1`, `alpogeDiffHeight y = 0` identically (`0 ≤ h` whenever `P.IsPolynomial u f` is
+   inhabited in genus `0`, while at positive genus the `P.IsPolynomial u f` guard is vacuous and
+   `DivisorHeightLe` in Clause 2 is the active carrier of arithmetic point height).
 2. **Non-weakening forgetting & `F`-rational character-ideal equivalence
    (`formalMarkedHeightLe_imp_formalHeightLe`, `formalDivisorHeightLe_imp_formalHeightLe`,
    `characterIdeal_ne_bot_isRadical_finrank_one`,
@@ -43,8 +44,10 @@ all-genus (`g ≥ 1`) odd-degree hyperelliptic formal-disc subalgebras:
    hyperelliptic Weierstrass gap set `{1, 3, 5, ..., 2g - 1}` (`encard = g`). At `a = 0`
    (`y^2 = x^(2g+1)`), even with a radical non-zero codimension-1 divisor ideal `I_0 = ker φ_{(0,0)}`
    supported at the singular origin `(0, 0)`, `FormalDivisorHeightLe g I_0 h` still holds for
-   **every** `h : ℝ` (`¬ BddBelow`), proving `Algebra.Smooth F A` remains indispensable even in
-   `MilnorWood.DivisorHeightAt` across hyperelliptic gap patterns `{1, 3, ..., 2g - 1}`.
+   **every** `h : ℝ` (`¬ BddBelow`), demonstrating the failure of any finite lower bound on
+   `FormalDivisorHeightLe g` at the singular origin across hyperelliptic gap patterns
+   `{1, 3, ..., 2g - 1}` (in contrast to the finite lower bound restored at smooth points `x₀ ≠ 0`
+   on the same cubic `y^2 = x^3`).
 -/
 
 set_option autoImplicit false
@@ -61,8 +64,7 @@ noncomputable def alpogeDiffHeight {F : Type*} [Field F] [Height.AdmissibleAbsVa
     {d : ℕ} (y : Fin d → F) : ℝ :=
   Height.logHeight fun p : Fin d × Fin d => y p.1 - y p.2
 
-/-- **Mordell-Regime `diffHeight` Collapse**: whenever `d ≤ 1` (covering both Mordell regimes
-`deg Δ = 0` for `g ≥ 2` and `deg Δ = 1` for `g ≥ 1`), `alpogeDiffHeight y = 0` identically. -/
+/-- **Tuple `diffHeight` Collapse (`d ≤ 1`)**: whenever `d ≤ 1`, `alpogeDiffHeight y = 0` identically. -/
 theorem alpogeDiffHeight_eq_zero_of_le_one {F : Type*} [Field F] [Height.AdmissibleAbsValues F]
     {d : ℕ} (hd : d ≤ 1) (y : Fin d → F) :
     alpogeDiffHeight y = 0 := by
@@ -1264,8 +1266,9 @@ hyperelliptic Weierstrass subalgebra `A_0 = hyperellipticSubalgebra g 0` (`y^2 =
 has the genuine hyperelliptic gap set `{1, 3, ..., 2g - 1}`), the radical non-zero codimension-1
 divisor ideal `I_0 = characterIdeal (hyperellipticPointAlgHom (0, 0))` satisfies
 `FormalDivisorHeightLe g I_0 h` (and hence `FormalHeightLe g A_0 h`) for **every** `h : ℝ`
-(`¬ BddBelow`). Thus `Algebra.Smooth F A` cannot be dropped even from `MilnorWood.DivisorHeightAt`
-or across hyperelliptic gap patterns `{1, 3, ..., 2g - 1}`. -/
+(`¬ BddBelow`). This establishes the failure of any finite lower bound on `FormalDivisorHeightLe g`
+at the singular origin across hyperelliptic gap patterns `{1, 3, ..., 2g - 1}` (contrasting with the
+finite lower bound restored at smooth points `x₀ ≠ 0` on `y^2 = x^3`). -/
 theorem hyperellipticZero_singularOrigin_formalDivisorHeightLe_all
     {F : Type} [Field F] [NumberField F] {g : ℕ} (hg : 1 ≤ g) (h : ℝ) :
     let φ₀ := hyperellipticPointAlgHom (hyperellipticZero_origin_isPoint (F := F) g)

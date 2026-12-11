@@ -28,11 +28,12 @@ open Height Module NumberField
 
 /-! ## Settled questions -/
 
-/-- **Mordell-Regime `diffHeight` Collapse and `F`-Rational Character-Ideal Equivalence
+/-- **Tuple `diffHeight` Collapse (`d ≤ 1`) and `F`-Rational Character-Ideal Equivalence
 (`SharpMordellConjecture.lean` lines 27, 144–193, 638–642)**:
-(1) whenever `d ≤ 1` — covering every Mordell-regime pair `(g ≥ 2, deg Δ = 0)` and
-`(g ≥ 1, deg Δ = 1)` in Clause 1 of `SmoothCurve.Pair.DiscLe` — `alpogeDiffHeight y = 0`
-identically, isolating `DivisorHeightLe` (Clause 2) as the sole carrier of arithmetic point height;
+(1) whenever `d ≤ 1`, `alpogeDiffHeight y = 0` identically (so in Clause 1 of
+`SmoothCurve.Pair.DiscLe`, which is guarded by `P.IsPolynomial u f` — requiring genus `0` and
+holding vacuously on positive-genus curves — the `diffHeight` bound reduces to `0 ≤ h` whenever
+`P.IsPolynomial u f` is inhabited);
 and
 (2) for every `F`-algebra character `φ : A →ₐ[F] F` on a non-constant Laurent subalgebra
 `A ⊂ F⸨X⸩`, `characterIdeal φ` is non-zero, radical, and of codimension `1` over `F`, and
@@ -70,7 +71,7 @@ iteration constructs `hyperellipticSubalgebra g a ⊂ F⸨X⸩` solving
 (3) on the **same** singular cuspidal cubic `y^2 = x^3` (`g = 1, a = 0`), at **every** non-singular
 affine point `(x₀, y₀)` (`x₀ ≠ 0`), `{h : ℝ | FormalDivisorHeightLe 1 (ellipticPointIdeal hpt) h}`
 is bounded below (`BddBelow`). -/
-@[open_question, search_keys "hyperelliptic Weierstrass gap set" "Picard formal disc" "cuspidal cubic smooth point dichotomy" "MilnorWood.DivisorHeightLe" "Algebra.Smooth necessity" "Alpoge"]
+@[open_question, search_keys "hyperelliptic Weierstrass gap set" "Picard formal disc" "cuspidal cubic smooth point dichotomy" "MilnorWood.DivisorHeightLe" "singular origin lower bound failure" "Alpoge"]
 def AllGenusHyperellipticPicardAndSingularDivisorDichotomy : Prop :=
   (∀ (F : Type) [Field F] (g : ℕ) (a : Fin (2 * g + 1) → F),
     (hyperellipticY g a) ^ 2 =
