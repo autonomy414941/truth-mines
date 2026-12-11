@@ -1,0 +1,104 @@
+import TruthMines.Frontier
+import TruthMines.ErdosMoserPowerSum.MoserHarmonicRabbitsAndObstruction
+
+/-!
+# Named Questions and Frontier for the Erdős–Moser Diophantine Power-Sum Conjecture (1953)
+
+This module registers the **Erdős–Moser Power-Sum Conjecture** (Paul Erdős ~1950; Leo Moser,
+*Scripta Math.* **19** (1953), 84–88) in the Truth Mines frontier together with:
+
+1. complete unconditional settlements of `k = 1`, `k = 2`, all odd exponents `r`, and all even
+   bases `m`, yielding the exact non-weakening reduction `ErdosMoserConjecture ↔
+   RestrictedErdosMoserConjecture` (`Even k`, `4 ≤ k`, `m % 8 = 3`, `11 ≤ m`);
+2. the Clausen–Moser prime power-sum dichotomy, `p`-adic base-prime exclusion
+   (`p ∣ m ⟹ ¬ (p - 1 ∣ k)`, `2 ∤ m`, `3 ∤ m`, `m % 24 ∈ {11, 19}`), and Moser's First & Second
+   Harmonic Rabbits on `m - 1` and `(m + 1) / 2`;
+3. the machine-checked single-rabbit obstruction at the primary pseudoperfect witness `m = 43`
+   (`m - 1 = 42 = 2 · 3 · 7`), demonstrating why Moser's First Rabbit + base-prime / mod-24 filters
+   alone cannot eliminate `(m, k) = (43, 12)` while Moser's Second Rabbit at `p = 11 ∣ 44`
+   eliminates `m = 43` for all `k`.
+-/
+
+set_option autoImplicit false
+
+namespace TruthMines.ErdosMoserPowerSum
+
+/-! ## Open Frontier Question -/
+
+/-- **The Erdős–Moser Diophantine Power-Sum Conjecture (Erdős ~1950; Moser 1953)**:
+In positive integers `(m, k)`, `∑_{j=1}^{m-1} j^k = m^k` holds if and only if `(m, k) = (3, 1)`. -/
+@[open_question, search_keys "Erdos-Moser conjecture" "Erdos Moser equation" "1^k + 2^k + ... + (m-1)^k = m^k" "Leo Moser 1953" "power sum Diophantine equation"]
+def ErdosMoserPowerSumConjecture : Prop :=
+  ErdosMoserConjecture
+
+/-! ## Settled Frontier Reductions, Harmonic Laws, and Single-Rabbit Obstruction -/
+
+/-- **Odd-Exponent Settlement, `2`-Adic Even-Base Exclusion, and Non-Weakening `m ≡ 3 (mod 8)` Reduction**:
+1. `ErdosMoserSolution m 1 ↔ m = 3` and `¬ ErdosMoserSolution m 2` for all `m`.
+2. For **every** odd exponent `r`, `ErdosMoserSolution m r ↔ (m = 3 ∧ r = 1)`.
+3. For every `s ≥ 1`, `a ≥ 1`, and odd `v`, `2^a ∤ S_{2 s}(2^a v)`, so every Erdős–Moser solution
+   has `Odd m`.
+4. `ErdosMoserPowerSumConjecture ↔ RestrictedErdosMoserConjecture` (`Even k`, `4 ≤ k`,
+   `m % 8 = 3`, `11 ≤ m`). -/
+@[open_question, search_keys "Erdos-Moser odd exponents" "Erdos-Moser 2-adic parity" "Erdos-Moser mod 8 = 3" "restricted Erdos-Moser equivalence"]
+def ErdosMoserOddExponentAndModEightReduction : Prop :=
+  (∀ m : ℕ, (ErdosMoserSolution m 1 ↔ m = 3) ∧ ¬ ErdosMoserSolution m 2) ∧
+  (∀ m r : ℕ, Odd r → (ErdosMoserSolution m r ↔ (m = 3 ∧ r = 1))) ∧
+  (∀ s v a : ℕ, 1 ≤ s → Odd v → 1 ≤ a → ¬ (2 ^ a ∣ powerSum (2 * s) (2 ^ a * v))) ∧
+  (ErdosMoserPowerSumConjecture ↔ RestrictedErdosMoserConjecture)
+
+theorem erdosMoserOddExponentAndModEightReduction_proved :
+    ErdosMoserOddExponentAndModEightReduction :=
+  ⟨fun m => ⟨erdosMoserSolution_k_eq_one_iff m, not_erdosMoserSolution_k_eq_two m⟩,
+   fun _ _ hr => erdosMoserSolution_odd_exp_iff hr,
+   fun _ _ a hs hv ha => two_pow_not_dvd_powerSum_even hs hv a ha,
+   erdosMoser_iff_restricted⟩
+
+/-- **Clausen–Moser Base-Prime Exclusion, Mod-24 Narrowing, and Moser's First & Second Harmonic Rabbits**:
+For every nontrivial solution `(m, k) ≠ (3, 1)` of `S_k(m) = m^k`:
+1. No prime `p ∣ m` satisfies `(p - 1) ∣ k`; in particular `¬ (2 ∣ m)`, `¬ (3 ∣ m)`, and
+   `m % 24 = 11 ∨ m % 24 = 19`.
+2. `m - 1` is squarefree, and every prime `p ∣ (m - 1)` satisfies `(p - 1) ∣ k` and
+   `p ∣ ((m - 1) / p + 1)`.
+3. `(m + 1) / 2` is squarefree, and every odd prime `p ∣ (m + 1)` satisfies `(p - 1) ∣ k` and
+   `p ∣ ((m + 1) / p + 2)`. -/
+@[open_question, search_keys "Moser mathemagical rabbits" "Clausen-Moser prime power sum" "Erdos-Moser squarefree m - 1" "Erdos-Moser mod 24"]
+def ErdosMoserBasePrimeExclusionAndHarmonicRabbits : Prop :=
+  ∀ m k : ℕ, ErdosMoserSolution m k → ¬ (m = 3 ∧ k = 1) →
+    (∀ p : ℕ, Nat.Prime p → p ∣ m → ¬ (p - 1 ∣ k)) ∧
+    ¬ (2 ∣ m) ∧
+    ¬ (3 ∣ m) ∧
+    (m % 24 = 11 ∨ m % 24 = 19) ∧
+    (∀ p : ℕ, Nat.Prime p → ¬ (p ^ 2 ∣ m - 1)) ∧
+    (∀ p : ℕ, Nat.Prime p → p ∣ m - 1 → p - 1 ∣ k ∧ p ∣ (m - 1) / p + 1) ∧
+    (∀ p : ℕ, Nat.Prime p → ¬ (p ^ 2 ∣ (m + 1) / 2)) ∧
+    (∀ p : ℕ, Nat.Prime p → p ≠ 2 → p ∣ m + 1 → p - 1 ∣ k ∧ p ∣ (m + 1) / p + 2)
+
+theorem erdosMoserBasePrimeExclusionAndHarmonicRabbits_proved :
+    ErdosMoserBasePrimeExclusionAndHarmonicRabbits := by
+  intro m k hsol hne
+  rcases not_pred_prime_dvd_exp_of_prime_dvd_base hsol hne with ⟨hbase, h2, h3, h24⟩
+  rcases moser_first_and_second_rabbits hsol hne with ⟨hsq1, hr1, hsq2, hr2⟩
+  exact ⟨hbase, h2, h3, h24, hsq1, hr1, hsq2, hr2⟩
+
+/-- **Single-Rabbit Primary Pseudoperfect Obstruction at `(m, k) = (43, 12)`**:
+`m = 43` (`m - 1 = 42 = 2 · 3 · 7`) is prime with `43 % 24 = 19`, `42` is squarefree and primary
+pseudoperfect (`1 + 42/2 + 42/3 + 42/7 = 42`) satisfying Moser's First Rabbit and base-prime
+exclusion at `k = 12`, yet Moser's Second Rabbit at `p = 11 ∣ 44` (`¬ (11 ∣ 44 / 11 + 2)`) rules
+out `ErdosMoserSolution 43 k` for all `k`. -/
+@[open_question, search_keys "Erdos-Moser primary pseudoperfect 42" "Moser single rabbit obstruction m = 43" "Butske Jaje Mayernik"]
+def ErdosMoserPrimaryPseudoperfectSingleRabbitObstruction : Prop :=
+  Nat.Prime 43 ∧
+  43 % 24 = 19 ∧
+  1 + 42 / 2 + 42 / 3 + 42 / 7 = 42 ∧
+  (∀ p : ℕ, Nat.Prime p → ¬ (p ^ 2 ∣ 42)) ∧
+  (∀ p : ℕ, Nat.Prime p → p ∣ 42 → p - 1 ∣ 12 ∧ p ∣ 42 / p + 1) ∧
+  (∀ q : ℕ, Nat.Prime q → q ∣ 43 → ¬ (q - 1 ∣ 12)) ∧
+  (Nat.Prime 11 ∧ 11 ∣ 43 + 1 ∧ ¬ (11 ∣ (43 + 1) / 11 + 2)) ∧
+  (∀ k : ℕ, ¬ ErdosMoserSolution 43 k)
+
+theorem erdosMoserPrimaryPseudoperfectSingleRabbitObstruction_proved :
+    ErdosMoserPrimaryPseudoperfectSingleRabbitObstruction :=
+  moser_first_rabbit_obstruction_at_43
+
+end TruthMines.ErdosMoserPowerSum
