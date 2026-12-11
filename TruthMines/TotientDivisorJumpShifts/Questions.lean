@@ -38,20 +38,24 @@ theorem unconditionalNonMultipleOfFourJumpPrimality_proved :
     UnconditionalNonMultipleOfFourJumpPrimality :=
   fun _ _ hn hh hnot4 => simultaneousJump_iff_prime_pair_of_not_four_dvd hn hh hnot4
 
-/-- **Prime-Square and Prime-Power Rigidity for Simultaneous Jumps**:
-No pure prime power `p^k` (`k ≥ 2`) can occur as either endpoint of a simultaneous totient and
-divisor-sum jump alongside another prime power, and no prime square `p^2` can ever appear as
-either endpoint `n` or `n + h` (`h ≥ 1`) of a simultaneous jump. -/
+/-- **Prime-Square Endpoint Exclusion and Composite Prime-Power Pair Exclusion**:
+For every positive shift `h ≥ 1`, no prime square `p^2` can appear as either endpoint `n` or
+`n + h` of a simultaneous totient and divisor-sum jump, and no pair of composite prime powers
+`(p^a, q^b)` (`a, b ≥ 2`) can satisfy the simultaneous jump equations. -/
 @[open_question, search_keys "2612.11267" "2606.10331" "simultaneous jumps prime square exclusion"]
 def PrimeSquareSimultaneousJumpExclusion : Prop :=
-  ∀ p n h : ℕ, Nat.Prime p → 1 ≤ n → 1 ≤ h →
-    ¬ SimultaneousJump (p ^ 2) h ∧ (n + h = p ^ 2 → ¬ SimultaneousJump n h)
+  (∀ p n h : ℕ, Nat.Prime p → 1 ≤ n → 1 ≤ h →
+    ¬ SimultaneousJump (p ^ 2) h ∧ (n + h = p ^ 2 → ¬ SimultaneousJump n h)) ∧
+  (∀ p q a b h : ℕ, Nat.Prime p → Nat.Prime q → 2 ≤ a → 2 ≤ b → 1 ≤ h →
+    p ^ a + h = q ^ b → ¬ SimultaneousJump (p ^ a) h)
 
 theorem primeSquareSimultaneousJumpExclusion_proved :
     PrimeSquareSimultaneousJumpExclusion :=
-  fun _ _ _ hp hn hh =>
+  ⟨fun _ _ _ hp hn hh =>
     ⟨not_prime_sq_left_of_simultaneousJump hp hh,
-     fun hnh => not_prime_sq_right_of_simultaneousJump hn hp hh hnh⟩
+     fun hnh => not_prime_sq_right_of_simultaneousJump hn hp hh hnh⟩,
+   fun _ _ _ _ _ hp hq ha hb hh hsum =>
+    not_composite_prime_pow_pair_of_simultaneousJump hp hq ha hb hh hsum⟩
 
 /-- **Sharp `Ω ≤ 3` Non-Squarefree Minimal Shift (`h = 852`) and Blume–Mayle Theorem 1 Counterexample**:
 Among composite simultaneous jumps with `Ω(n) ≤ 3` and `Ω(n + h) ≤ 3` where at least one endpoint

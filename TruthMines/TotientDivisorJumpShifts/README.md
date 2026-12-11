@@ -42,12 +42,16 @@ across **general shifts $h \ge 1$** for squarefree integers:
 ## Summary of Machine-Checked Results
 
 1. **`InvariantsAndPrimePowerRigidity.lean` (Verified)**:
-   - Cototient invariance $n - \varphi(n) = (n+h) - \varphi(n+h)$, aliquot invariance
-     $\sigma(n) - n = \sigma(n+h) - (n+h)$, and jump-defect invariance
-     $\operatorname{jumpDefect}(n) = \varphi(n) + \sigma(n) - 2n$.
+   - Cototient invariance $n - \varphi(n) = (n+h) - \varphi(n+h)$ (with $p^k - \varphi(p^k) = p^{k-1}$
+     for prime powers, `prime_pow_cototient`), aliquot invariance $\sigma(n) - n = \sigma(n+h) - (n+h)$,
+     and jump-defect invariance $\operatorname{jumpDefect}(n) = \varphi(n) + \sigma(n) - 2n$.
    - Exact characterization $\operatorname{jumpDefect}(m) = 2 \iff m = pq$ ($p < q$ primes),
-     unconditional exclusion of prime squares $p^2$ at either endpoint for all $h \ge 1$, and
-     exclusion of pure prime-power pairs $(p^a, q^b)$ for all $h \ge 1$.
+     unconditional exclusion of prime squares $p^2$ at either endpoint for all $h \ge 1$
+     (`not_prime_sq_left_of_simultaneousJump`, `not_prime_sq_right_of_simultaneousJump`), and
+     exclusion of arbitrary prime-power pairs $(p^a, q^b)$ with at least one composite exponent
+     $a \ge 2$ or $b \ge 2$—in particular all composite prime-power pairs $a, b \ge 2$—for every
+     shift $h \ge 1$ (`not_prime_pow_pair_of_simultaneousJump`,
+     `not_composite_prime_pow_pair_of_simultaneousJump`).
 2. **`UnconditionalNonMultipleOfFour.lean` (Verified — Main Theorem 1)**:
    - **Theorem (`simultaneousJump_iff_prime_pair_of_not_four_dvd`)**: For **all** $n \ge 2$ and
      $h \ge 1$ with $4 \nmid h$ (with **zero** squarefree hypothesis),
@@ -60,17 +64,20 @@ across **general shifts $h \ge 1$** for squarefree integers:
      (plus higher-multiplicity witness $(26411, 26999) = (7^4 \cdot 11,\ 7^2 \cdot 19 \cdot 29)$
      at $h = 588$, $8 \nmid 588$).
 4. **`FourPrimeDivisibilityAndEvenJumps.lean` (Verified — Main Theorem 3)**:
-   - Universal divisibility $32 \mid h$ (`four_prime_thirty_two_dvd_shift`) for all four-prime
-     jump pairs (odd or even); discovery and cubic shift characterization of **even** four-prime
-     jumps $(2 p_2 p_3 p_4,\ 2 q_2 q_3 q_4)$ (impossible for $k = 2, 3$), forcing $96 \mid h$,
-     strict interlacing $p_2 < q_2 < q_3 < p_3 < p_4 < q_4$, and certified witness
+   - Proves $32 \mid h$ for odd four-prime jump pairs (`odd_four_prime_thirty_two_dvd`) and
+     $96 \mid h$ for even four-prime jump pairs (`even_four_prime_cubic_shift_and_interlacing`),
+     establishing universal divisibility $32 \mid h$ (`four_prime_thirty_two_dvd_shift`) across
+     both parities; establishes the cubic shift characterization of **even** four-prime jumps
+     $(2 p_2 p_3 p_4,\ 2 q_2 q_3 q_4)$ (impossible for $k = 2, 3$), strict root interlacing
+     $p_2 < q_2 < q_3 < p_3 < p_4 < q_4$, and certified witness
      $(817594718,\ 817595486) = (2 \cdot 379 \cdot 1009 \cdot 1069,\ 2 \cdot 461 \cdot 571 \cdot 1553)$
      at $h = 768$.
 5. **`IdealPteFourPrimeThreshold.lean` (Verified — Main Theorem 4)**:
    - For four-prime jumps preserving $(e_1, e_2, e_3)$, proof of oddness, strict root
      interlacing, $576 \mid h$, sharp minimum $h \ge 5760$, and exact equivalence at $h = 5760$
      with OEIS `A022012` prime octuplets $(p, p+2, p+6, p+12, p+14, p+20, p+24, p+26)$
-     (attained at $p = 17$, $(657169, 662929)$).
+     (attained at $p = 17$, $(657169, 662929)$ with $256 \nmid 5760$,
+     `not_two_hundred_fifty_six_dvd_minimal_pte_shift`).
 6. **`Questions.lean` (Verified — Frontier Registry)**:
    - Registers all five settled theorems and the two remaining open problems
      (`LengthTwelveSimultaneousJumpSemiprimeConjecture` and `InfinitelyManyKPrimeSimultaneousJumps`).

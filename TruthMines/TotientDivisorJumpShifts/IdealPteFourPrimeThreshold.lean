@@ -75,6 +75,13 @@ theorem witness_657169_662929_jump :
   · rw [h1, h2, hphi1, hphi2]
   · rw [h1, h2, hsig1, hsig2]
 
+/-- The minimal odd four-prime ideal PTE simultaneous jump shift `h = 5760 = 22 * 256 + 128`
+is not divisible by `256`, showing that odd four-prime simultaneous jumps do not satisfy
+`256 ∣ h` in general (their proved general 2-adic/divisibility bound is `32 ∣ h` in general and
+`576 ∣ h` in the ideal degree-3 PTE regime). -/
+theorem not_two_hundred_fifty_six_dvd_minimal_pte_shift : ¬ (256 : ℕ) ∣ 5760 := by
+  decide
+
 /-! ## Cubic sign-alternation exclusion and strict quartic root interlacing -/
 
 private theorem cubic_no_alt_four {A B C x₁ x₂ x₃ x₄ : ℤ}

@@ -7,7 +7,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 
 /-!
-# Arithmetic Invariants and Prime-Square Exclusion for Simultaneous Jumps
+# Arithmetic Invariants and Prime-Power Rigidity for Simultaneous Jumps
 
 For positive integers `n` and `h`, the simultaneous totient and divisor-sum jump system
 (studied for `h = 12` by McCranie 2000 / OEIS A056777, Stephan 2004, and Roy Choudhury–Wei 2026,
@@ -24,10 +24,12 @@ assumption:
 * Complete characterization of the defect levels `φ(m) + σ(m) = 2m` (primes),
   `2m + 1` (prime squares `p^2`), and `2m + 2` (squarefree semiprimes `p * q`), via coprime
   prime-power induction.
-* Unconditional exclusion of prime squares `p^2` from any simultaneous jump `h ≥ 1`, parity
-  preservation (`Even h` for all composite solutions), square-divisor inheritance
-  `p^2 ∣ m → p ∣ (m - φ(m))`, and the odd divisor-sum square criterion
-  `Odd m → (Odd (σ(m)) ↔ IsSquare m)`.
+* Unconditional exclusion of prime squares `p^2` at either endpoint of any simultaneous jump
+  `h ≥ 1`, exclusion of arbitrary prime-power pairs `(p^a, q^b)` with at least one composite
+  exponent (`a ≥ 2` or `b ≥ 2`, in particular all composite prime-power pairs `a, b ≥ 2`) via
+  cototient invariance `p^k - φ(p^k) = p^(k - 1)`, parity preservation (`Even h` for all
+  composite solutions), square-divisor inheritance `p^2 ∣ m → p ∣ (m - φ(m))`, and the odd
+  divisor-sum square criterion `Odd m → (Odd (σ(m)) ↔ IsSquare m)`.
 -/
 
 set_option autoImplicit false
@@ -419,6 +421,66 @@ theorem not_prime_sq_right_of_simultaneousJump {n p h : ℕ} (hn : 1 ≤ n) (hp 
     rw [← jumpDefect_eq_of_simultaneousJump hn hj, hsum, jumpDefect_prime_sq hp]
   obtain ⟨q, hq, rfl⟩ := (jumpDefect_eq_one_iff_prime_sq hn).mp hd
   exact not_prime_sq_left_of_simultaneousJump hq hh hj
+
+theorem prime_pow_cototient {p k : ℕ} (hp : Nat.Prime p) (hk : 1 ≤ k) :
+    p ^ k - Nat.totient (p ^ k) = p ^ (k - 1) := by
+  have ht : Nat.totient (p ^ k) = p ^ (k - 1) * (p - 1) :=
+    Nat.totient_prime_pow hp (by omega)
+  have hadd : p ^ (k - 1) * (p - 1) + p ^ (k - 1) = p ^ k := by
+    have hk' : k - 1 + 1 = k := by omega
+    simpa [hk'] using prime_pow_totient_add_pow p (k - 1) hp.one_lt.le
+  omega
+
+theorem not_prime_pow_pair_of_simultaneousJump {p q a b h : ℕ}
+    (hp : Nat.Prime p) (hq : Nat.Prime q) (ha : 1 ≤ a) (hb : 1 ≤ b)
+    (hcomp : 2 ≤ a ∨ 2 ≤ b) (hh : 1 ≤ h) (hsum : p ^ a + h = q ^ b) :
+    ¬ SimultaneousJump (p ^ a) h := by
+  intro hj
+  have hcot := cototient_eq_of_simultaneousJump hj
+  rw [hsum, prime_pow_cototient hq hb, prime_pow_cototient hp ha] at hcot
+  by_cases ha2 : 2 ≤ a
+  · by_cases hb2 : 2 ≤ b
+    · have hdvd_pow : p ∣ q ^ (b - 1) := by
+        rw [hcot]
+        obtain ⟨t, ht⟩ : ∃ t, a - 1 = t + 1 := ⟨a - 2, by omega⟩
+        rw [ht, pow_succ]
+        exact dvd_mul_left p (p ^ t)
+      have hdvd_pq : p ∣ q := hp.dvd_of_dvd_pow hdvd_pow
+      have hpq : p = q := by
+        rcases (Nat.dvd_prime hq).mp hdvd_pq with h1 | heq
+        · exfalso; exact hp.ne_one h1
+        · exact heq
+      subst hpq
+      have hexp : b - 1 = a - 1 := Nat.pow_right_injective hp.one_lt hcot
+      have hab : a = b := by omega
+      subst hab
+      omega
+    · have hb1 : b = 1 := by omega
+      subst hb1
+      simp only [Nat.sub_self, pow_zero] at hcot
+      obtain ⟨t, ht⟩ : ∃ t, a - 1 = t + 1 := ⟨a - 2, by omega⟩
+      rw [ht, pow_succ] at hcot
+      have hpt : 1 ≤ p ^ t := Nat.one_le_pow t p hp.one_lt.le
+      have hp_two : 2 ≤ p := hp.two_le
+      nlinarith
+  · have ha1 : a = 1 := by omega
+    have hb2 : 2 ≤ b := by
+      rcases hcomp with h1 | h2
+      · omega
+      · exact h2
+    subst ha1
+    simp only [Nat.sub_self, pow_zero] at hcot
+    obtain ⟨t, ht⟩ : ∃ t, b - 1 = t + 1 := ⟨b - 2, by omega⟩
+    rw [ht, pow_succ] at hcot
+    have hqt : 1 ≤ q ^ t := Nat.one_le_pow t q hq.one_lt.le
+    have hq_two : 2 ≤ q := hq.two_le
+    nlinarith
+
+theorem not_composite_prime_pow_pair_of_simultaneousJump {p q a b h : ℕ}
+    (hp : Nat.Prime p) (hq : Nat.Prime q) (ha : 2 ≤ a) (hb : 2 ≤ b)
+    (hh : 1 ≤ h) (hsum : p ^ a + h = q ^ b) :
+    ¬ SimultaneousJump (p ^ a) h :=
+  not_prime_pow_pair_of_simultaneousJump hp hq (by omega) (by omega) (Or.inl ha) hh hsum
 
 /-! ## Square-divisor inheritance and odd divisor-sum parity -/
 

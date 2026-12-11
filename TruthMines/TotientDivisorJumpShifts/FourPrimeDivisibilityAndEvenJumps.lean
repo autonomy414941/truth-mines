@@ -13,7 +13,9 @@ In this module we push the theory to products of **`k = 4` distinct primes**:
 
 * **Universal `32 ∣ h` divisibility (`four_prime_thirty_two_dvd_shift`)**: Every simultaneous
   jump pair `(n, n + h)` where `n` and `n + h` are both products of four distinct primes
-  satisfies `32 ∣ h` (covering both the odd four-prime case and the even four-prime case).
+  satisfies `32 ∣ h`, combining `32 ∣ h` for odd four-prime endpoints
+  (`odd_four_prime_thirty_two_dvd`) with `96 ∣ h` for even four-prime endpoints
+  (`even_four_prime_cubic_shift_and_interlacing`).
 * **Discovery and exact characterization of even four-prime jumps**: Unlike `k = 2` and `k = 3`,
   even squarefree four-prime jumps `(n, n + h) = (2 p₂ p₃ p₄, 2 q₂ q₃ q₄)` (`3 ≤ p₂ < p₃ < p₄`,
   `3 ≤ q₂ < q₃ < q₄`) **do exist**. They satisfy the exact cubic shift identity
@@ -113,7 +115,7 @@ private theorem four_distinct_primes_phi_sigma {a b c d : ℕ}
 /-! ## Odd four-prime jumps: `32 ∣ h` -/
 
 set_option maxHeartbeats 800000 in
-private theorem odd_four_prime_thirty_two_dvd {n h p₁ p₂ p₃ p₄ q₁ q₂ q₃ q₄ : ℕ}
+theorem odd_four_prime_thirty_two_dvd {n h p₁ p₂ p₃ p₄ q₁ q₂ q₃ q₄ : ℕ}
     (hp : IsFourPrimeProd n p₁ p₂ p₃ p₄)
     (hq : IsFourPrimeProd (n + h) q₁ q₂ q₃ q₄)
     (hp1_odd : Odd p₁) (hq1_odd : Odd q₁)
