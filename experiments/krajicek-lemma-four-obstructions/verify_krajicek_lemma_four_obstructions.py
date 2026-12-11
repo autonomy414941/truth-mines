@@ -246,18 +246,42 @@ def run_lemma_four_binary_search(
     return (lo, 0)
 
 
-def verify_lemma_four_binary_search_tree() -> dict[str, object]:
-    """Verifies `lemmaFourHoleSumTree` correctness, Lemma 5.1 error >= (n-m)/n, and Eq. (3) collapse."""
-    n, m, k = 5, 4, 3  # n + 1 = 6 <= 2^3 = 8, depth = 2*3 + 1 = 7, Res(5, 2)
+def run_compressed_lemma_four_binary_search(
+    n: int,
+    b: int,
+    p: int,
+    eval_shifted_fn,
+) -> tuple[int, int]:
+    """Simulates `compressedLemmaFourHoleSumTree` (depth `b + 1`) querying `U * (S_1 - v_1)`."""
+    v1 = eval_shifted_fn(None, None, 0)
+    lo, hi = 0, n + 1
+    for _ in range(b):
+        mid = (lo + hi) // 2
+        a_diff = eval_shifted_fn(lo, mid, v1)
+        if a_diff % p != 0 and lo < mid:
+            hi = mid
+        else:
+            lo = mid
+    return (lo, 0)
+
+
+def verify_lemma_four_binary_search_tree(
+    adversarial_compressed_drop_v1_shift: bool = False,
+) -> dict[str, object]:
+    """Verifies both `lemmaFourHoleSumTree` (depth `2k + 1`) and `compressedLemmaFourHoleSumTree` (depth `k + 1`)."""
+    n, m, k = 5, 4, 3  # n + 1 = 6 <= 2^3 = 8, uncompressed depth = 7, compressed depth = 4
     j0, j1 = 0, 1
     restrictions = enumerate_php_restrictions(n, m)
     total_r = len(restrictions)
 
     for p in [2, 3]:
         conflict_trials = 0
+        leaf_equivalence_trials = 0
         dead_j0_errors = 0
         chi_total_pairs = 0
+        chi_compressed_pairs = 0
         depth = 2 * k + 1
+        comp_depth = k + 1
 
         for rho in restrictions:
             d_set = live_pigeons(n, rho)
@@ -269,53 +293,107 @@ def verify_lemma_four_binary_search_tree() -> dict[str, object]:
                 d_list = sorted(d_set)
                 for a_idx, i0 in enumerate(d_list):
                     for i1 in d_list[a_idx + 1 :]:
-                        def oracle(lo, hi, mul_g1, _d=d_set, _i0=i0, _i1=i1, _h2=h2, _h3=h3):
-                            if lo is None:
-                                return sum(
-                                    eval_selective_design_monomial(
-                                        _d, _i0, _i1, j0, j1, _h2, _h3, ((i, j1),), p
-                                    )
-                                    for i in _d
-                                ) % p
-                            live_in = [i for i in _d if lo <= i < hi]
-                            if not mul_g1:
-                                return sum(
-                                    eval_selective_design_monomial(
-                                        _d, _i0, _i1, j0, j1, _h2, _h3, ((i, j0),), p
-                                    )
-                                    for i in live_in
-                                ) % p
-                            return sum(
-                                eval_selective_design_monomial(
-                                    _d, _i0, _i1, j0, j1, _h2, _h3, ((a, j0), (b, j1)), p
+                        # Include both pure selective design (v1 = 0) and affine 3-design / 2-design
+                        # combinations in Des(5, 2)^rho with nonzero v1 = L(S_1) != 0 and L(U) != 0.
+                        design_modes = ["pure"]
+                        if p == 3:
+                            design_modes.append("affine_f3_nonzero_v1")
+                        elif p == 2:
+                            design_modes.append("affine_f2_nonzero_v1")
+                        for mode in design_modes:
+                            def eval_mode_mon(
+                                mon: tuple[tuple[int, int], ...],
+                                _d=d_set,
+                                _i0=i0,
+                                _i1=i1,
+                                _h2=h2,
+                                _h3=h3,
+                                _mode=mode,
+                            ) -> int:
+                                la = eval_selective_design_monomial(
+                                    _d, _i0, _i1, j0, j1, _h2, _h3, mon, p
                                 )
-                                for a in live_in
-                                for b in _d
-                            ) % p
+                                if _mode == "pure":
+                                    return la
+                                lb = eval_selective_design_monomial(
+                                    _d, _i0, _i1, j1, _h2, _h3, j0, mon, p
+                                )
+                                if _mode == "affine_f3_nonzero_v1":
+                                    # 2 * L_A + 2 * L_B in Des(5, 2)^rho over F_3 (2 + 2 = 1 mod 3)
+                                    return (2 * la + 2 * lb) % p
+                                lc = eval_selective_design_monomial(
+                                    _d, _i0, _i1, _h2, _h3, j0, j1, mon, p
+                                )
+                                # L_A + L_B + L_C in Des(5, 2)^rho over F_2 (1 + 1 + 1 = 1 mod 2)
+                                return (la + lb + lc) % p
 
-                        out_i, out_j = run_lemma_four_binary_search(n, k, p, oracle)
-                        if not (out_i in d_set and out_j in r_set):
-                            raise RuntimeError("lemmaFourHoleSumTree failed Lemma 4.4 live output")
-                        conflict_trials += 1
+                            def oracle(lo, hi, mul_g1, _d=d_set, _em=eval_mode_mon):
+                                if lo is None:
+                                    return sum(_em(((i, j1),)) for i in _d) % p
+                                live_in = [i for i in _d if lo <= i < hi]
+                                if not mul_g1:
+                                    return sum(_em(((i, j0),)) for i in live_in) % p
+                                return sum(
+                                    _em(((a, j0), (b, j1))) for a in live_in for b in _d
+                                ) % p
+
+                            def compressed_oracle(
+                                lo,
+                                hi,
+                                v1_shift,
+                                _oracle=oracle,
+                            ):
+                                if lo is None:
+                                    return _oracle(None, None, True)
+                                eff_shift = 0 if adversarial_compressed_drop_v1_shift else v1_shift
+                                return (_oracle(lo, hi, True) - eff_shift * _oracle(lo, hi, False)) % p
+
+                            out_i, out_j = run_lemma_four_binary_search(n, k, p, oracle)
+                            comp_i, comp_j = run_compressed_lemma_four_binary_search(
+                                n, k, p, compressed_oracle
+                            )
+                            if (comp_i, comp_j) != (out_i, out_j):
+                                raise RuntimeError(
+                                    f"compressedLemmaFourHoleSumTree leaf {(comp_i, comp_j)} != {(out_i, out_j)}"
+                                )
+                            if not (out_i in d_set and out_j in r_set):
+                                raise RuntimeError("lemmaFourHoleSumTree failed Lemma 4.4 live output")
+                            conflict_trials += 1
+                            leaf_equivalence_trials += 1
 
             if j0 not in r_set:
                 dead_j0_errors += 1
 
-            # Upper bound check on surviving erroneous paths
+            # Upper bound check on surviving erroneous paths (both uncompressed and compressed)
             if j0 not in r_set and j1 not in r_set:
-                # Every query collapses to a scalar constant -> at most 1 path survives!
+                # Every query (including U * (S_1 - v_1)) collapses to a scalar -> <= 1 surviving path!
                 chi_total_pairs += 1
+                chi_compressed_pairs += 1
             else:
                 chi_total_pairs += p**depth
+                chi_compressed_pairs += p**comp_depth
 
         if dead_j0_errors * n != total_r * (n - m):
             raise RuntimeError("dead_j0_errors identity mismatch")
         if chi_total_pairs * n > total_r * (n + 2 * m * (p**depth)):
             raise RuntimeError("Eq. (3) upper bound violated on lemmaFourHoleSumTree")
-        if conflict_trials == 0:
-            raise RuntimeError("expected positive conflict trials")
+        if chi_compressed_pairs * n > total_r * (n + 2 * m * (p**comp_depth)):
+            raise RuntimeError("Eq. (3) upper bound violated on compressedLemmaFourHoleSumTree")
+        comp_prob = Fraction(chi_compressed_pairs, total_r * (p**comp_depth))
+        comp_bound = Fraction(1, p**comp_depth) + Fraction(2 * m, n)
+        if comp_prob > comp_bound:
+            raise RuntimeError("rational Eq. (3) probability bound violated on compressed tree")
+        if conflict_trials == 0 or leaf_equivalence_trials == 0:
+            raise RuntimeError("expected positive conflict and leaf-equivalence trials")
 
-    return {"n": n, "m": m, "depth": 2 * k + 1, "verified_primes": [2, 3]}
+    return {
+        "n": n,
+        "m": m,
+        "depth": 2 * k + 1,
+        "compressed_depth": k + 1,
+        "verified_primes": [2, 3],
+        "compressed_leaf_equivalence": True,
+    }
 
 
 def run_all_verifications() -> dict[str, object]:

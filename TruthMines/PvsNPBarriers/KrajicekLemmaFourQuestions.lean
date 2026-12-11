@@ -4,7 +4,7 @@ import TruthMines.PvsNPBarriers.KrajicekLemmaFourObstructions
 /-!
 # Named Questions and Frontier for Krajíček's Lemma 4.4 Query Retention and Lemma 5.1 Error
 
-Registers two settled all-prime theorems (`arXiv:2609.35927`, §§4–6) in
+Registers three settled all-prime theorems (`arXiv:2609.35927`, §§4–6) in
 `TruthMines.PvsNPBarriers.LemmaFour`:
 
 1. `KrajicekLemmaFiveOneLabelingUniversalColumnSeparation`: directly in Krajíček's Lemma 5.1
@@ -22,6 +22,12 @@ Registers two settled all-prime theorems (`arXiv:2609.35927`, §§4–6) in
    Lemma 5.1 error `≥ (n - 4) / n` at `d = 2`, and satisfies
    `card {(ρ, P) // χ(P, ρ) = 1} * n ≤ card Res(n, d) * (n + 4d * |Fq|^{2k + 1})`—refuting
    Krajíček's §6 `Ω(1)` conjecture on an actual unpadded, unprunable Lemma 4.4 reduction tree.
+3. `KrajicekCompressedLemmaFourBisectionEquivalenceAndOptimalDepthCollapse`: combines each round's
+   two queries into the single shifted degree-`2` polynomial `U * (S₁ - v₁)`, compressing the tree
+   depth from `2b + 1` to `b + 1` (`compressedLemmaFourHoleSumTree`) while preserving the exact leaf
+   output across every restriction `ρ` and linear functional `L`, identical Lemma 5.1 expected
+   error, and scalar-collapse Equation (3) upper bound `Pr_{ρ, P}[χ(P, ρ) = 1] ≤ |Fq|^{-(b + 1)} + 4d / n`
+   (within an additive constant of the `n - 3 ≤ |Fq|^e` lower bound when `b = ⌈log_2(n + 1)⌉`).
 -/
 
 set_option autoImplicit false
@@ -113,5 +119,53 @@ theorem krajicekLemmaFourQueryRetentionAndOmegaOneObstruction_proved :
         simpa [Nat.mul_assoc, show 2 * (2 * d) = 4 * d by omega] using
           (lemmaFourHoleSumTree_krajicekEquationThree_upper_bound
             (Fq := Fq) (m := 2 * d) d j₀ j₁ k)⟩⟩
+
+/-- **Single-Query `U(S₁ - v₁)` Depth-`(b + 1)` Bisection Compression, Exact Leaf Equivalence, and
+Optimal-Depth Equation (3) Decay (`arXiv:2609.35927`, Lemma 4.4, Lemma 5.2, and §6)**:
+over every finite field `Fq`, combining each bisection round's two queries into the single
+degree-two polynomial `uLeft * (phpHoleSum Fq j₁ - C v₁)` yields the depth-`(b + 1)` tree
+`compressedLemmaFourHoleSumTree Fq j₀ j₁ b` such that:
+(i) every queried polynomial has syntactic total degree `≤ 2`,
+(ii) across every restriction `ρ` and every `Fq`-linear functional `L`, `evalPhpSearchTree` reaches
+the exact same leaf as the depth-`(2b + 1)` tree `lemmaFourHoleSumTree`, preserving both Lemma 4.4
+correctness (`n + 1 ≤ 2^b`) and identical Lemma 5.1 expected error (`≥ (n - 4) / n` at `d = 2`),
+and (iii) uniform-path Equation (3) satisfies `Pr_{ρ, P}[χ(P, ρ) = 1] ≤ |Fq|^{-(b + 1)} + 4d / n`
+(within an additive constant of the proved `n - 3 ≤ |Fq|^e` minimum depth when `b = ⌈log_2(n + 1)⌉`,
+isolating an optimal-depth obstruction to Krajíček's §6 constant lower-bound suggestion while
+leaving the inverse-polynomial hypothesis of Eq. (3) open). -/
+@[open_question, search_keys "AC0[p]-Frege" "Krajicek" "Lemma 4.4" "compressed bisection tree" "optimal depth" "arXiv:2609.35927"]
+def KrajicekCompressedLemmaFourBisectionEquivalenceAndOptimalDepthCollapse : Prop :=
+  ∀ (Fq : Type) [Field Fq] [Fintype Fq] (n : ℕ) (j₀ j₁ : Fin n) (b : ℕ),
+    (∀ (P : Fin (b + 1) → Fq) (t : Fin (b + 1)),
+      (phpPathQueries (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) P t).totalDegree ≤ 2) ∧
+    (∀ (m : ℕ) (ρ : PhpRestriction n m) (L : MvPolynomial (PhpVar n) Fq →ₗ[Fq] Fq),
+      evalPhpSearchTree ρ L (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) =
+        evalPhpSearchTree ρ L (lemmaFourHoleSumTree Fq j₀ j₁ b)) ∧
+    (∀ (m d : ℕ), n + 1 ≤ 2 ^ b →
+      SatisfiesKrajicekLemmaFour (m := m) d (phpHoleSum Fq j₀) (phpHoleSum Fq j₁)
+        (compressedLemmaFourHoleSumTree Fq j₀ j₁ b)) ∧
+    (∀ (m d : ℕ),
+      lemmaFiveOneExpectedError (m := m) d (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) =
+        lemmaFiveOneExpectedError (m := m) d (lemmaFourHoleSumTree Fq j₀ j₁ b)) ∧
+    (∀ (d : ℕ), 1 ≤ n → 2 * d ≤ n →
+      ∀ [DecidablePred (fun x : PhpRestriction n (2 * d) × (Fin (b + 1) → Fq) =>
+        krajicekChiEvent d (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) x.1 x.2)],
+      (Fintype.card { x : PhpRestriction n (2 * d) × (Fin (b + 1) → Fq) //
+          krajicekChiEvent d (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) x.1 x.2 } : ℚ) /
+        ((Fintype.card (PhpRestriction n (2 * d)) : ℚ) *
+          ((Fintype.card Fq : ℚ) ^ (b + 1))) ≤
+      (1 : ℚ) / ((Fintype.card Fq : ℚ) ^ (b + 1)) +
+        ((4 * d : ℕ) : ℚ) / (n : ℚ))
+
+/-- Unconditional formal proof of
+`KrajicekCompressedLemmaFourBisectionEquivalenceAndOptimalDepthCollapse`. -/
+theorem krajicekCompressedLemmaFourBisectionEquivalenceAndOptimalDepthCollapse_proved :
+    KrajicekCompressedLemmaFourBisectionEquivalenceAndOptimalDepthCollapse :=
+  fun _ _ _ _ j₀ j₁ b =>
+    ⟨compressedLemmaFourHoleSumTree_queries_totalDegree_le_two j₀ j₁ b,
+     fun _ ρ L => evalPhpSearchTree_compressedLemmaFourHoleSumTree_eq ρ L j₀ j₁ b,
+     fun _ d hb => compressedLemmaFourHoleSumTree_satisfies_lemmaFour d j₀ j₁ hb,
+     fun _ d => lemmaFiveOneExpectedError_compressedLemmaFourHoleSumTree_eq d j₀ j₁ b,
+     fun _ hn hd _ => compressedLemmaFourHoleSumTree_krajicekEquationThree_prob_le hn hd j₀ j₁ b⟩
 
 end TruthMines.PvsNPBarriers.LemmaFour
