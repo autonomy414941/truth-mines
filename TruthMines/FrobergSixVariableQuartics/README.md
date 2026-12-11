@@ -68,7 +68,7 @@ characteristic `2`).
 | Module | Contents |
 |---|---|
 | `GradedPolynomialHilbert.lean` | Six-variable graded subspaces, `PowerSeries ℤ` verification of `frobergUntruncatedCoeff`, Macaulay maps, injectivity/surjectivity propagation, and arbitrary-characteristic two-step Koszul lexicographic lower bound (`r ≥ 7`). |
-| `MinorCertChecker.lean` | Dependency-free `Mon6`, `BTree`, `RowBST`, `ColTree`, `verifyMinorCert`, and the universal 120-form sparse `{0, 1}` quartic sequence `sixQuarticWitnessForms`. |
+| `MinorCertChecker.lean` | Dependency-free `Mon6`, 24-bit base-16 packed monomial keys `packMon6`, `BTree`, `RowBST`, `ColTree`, `verifyMinorCert`, and the universal 120-form sparse `{0, 1}` quartic sequence `sixQuarticWitnessForms` (`sixQuarticWitnessForms_valid`). |
 | `SevenAndEightQuarticCertificates.lean` | 7 pure-kernel `decide`-verified `GF(2)` left-inverse certificates for `r ∈ {7, 8}` (`s ∈ {1, 2}`, degrees `8..11`, up to `546 × 546`). |
 | `NineToFourteenQuarticCertificates.lean` | 5 pure-kernel `decide`-verified `GF(2)` left-inverse certificates for `9 ≤ r ≤ 14` (`s ∈ [3..8]`, up to `580 × 580`, including `(8, 7, 448)` downward-propagated to `1 ≤ s ≤ 8, 4 ≤ j ≤ 7`). |
 | `HighCountQuarticCertificates.lean` | 7 pure-kernel `decide`-verified `GF(2)` left-inverse certificates covering `15 ≤ r ≤ 125` across the remaining Koszul-free endpoint blocks plus `(120, 4, 120)` completing the universal nested flag at `r ≥ 126`. |
