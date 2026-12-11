@@ -12,9 +12,14 @@ with `m ≥ 1` edges rooted at `r` of eccentricity `h = ecc_T(r)` and farthest-l
 
 `M_Oke(T, r) = 2m - h - t_h + 1 ≤ 2m - diam(T)`,
 
-and posed in Section 5 the open questions of improving the graceful supertree bound toward sub-`2m`
-constants and completing lobster range-relaxed bounds `(3m - diam(T)) / 2` (Barrientos and Krop,
-2017) to genuine graceful supertrees without enlarging their label span.
+and discussed in Section 5 (p. 9) improving the graceful supertree bound toward uniform sub-`2m`
+constants, noting that Barrientos and Krop's `(3m - diam(T)) / 2` range-relaxed lobster bound
+(`arXiv:1402.0196`, Theorem 2.4) does not by itself give a graceful supertree of the same size and
+asking separately whether Barrientos and Krop's prescribed range-relaxed lobster labelings admit
+in-span completion to graceful supertrees without enlarging their label interval. Height-ordered
+leading-leaf compression establishes the free-labeling supertree size bound `s(T) ≤ (3m - diam(T)) / 2`
+by relabeling `T`, whereas the prescribed-label completion question for Barrientos–Krop labelings
+has a negative answer (refuted in `PrescribedLabelLobsterCounterexample.lean`).
 
 When the children of every vertex are ordered in **nondecreasing order of subtree height** (so
 height-`0` leaf children precede all non-leaf children, and the last vertex `v_{i, t_i - 1}` of

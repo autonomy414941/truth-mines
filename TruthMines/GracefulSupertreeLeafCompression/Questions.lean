@@ -1,15 +1,16 @@
 import TruthMines.Frontier
-import TruthMines.GracefulSupertreeLeafCompression.BfsTreeBridgeAndLobsters
+import TruthMines.GracefulSupertreeLeafCompression.PrescribedLabelLobsterCounterexample
 
 /-!
 # Named Questions and Frontier for the Graceful Tree Conjecture and Graceful Supertrees
 
 This module registers settled reductions, height-ordered leading-leaf graceful supertree theorems,
-our affirmative solution of Okechukwu's (`arXiv:2611.01340v1`, Section 5) lobster graceful supertree
-question, and remaining open problems around the **Ringel–Kotzig Graceful Tree Conjecture** (1963;
-Rosa 1967; Golomb 1972) and the **Graceful Supertree Embedding Problem** (`s(T)`, Acharya 1982;
-Van Bussel 2002; Barrientos–Krop 2017; Sethuraman–Ragukumar–Slater 2017; Okechukwu
-`arXiv:2611.01340v1`, October 2026).
+the free-labeling `(3 * m - D) / 2` graceful supertree size bound for finite lobsters, the
+refutation of Okechukwu's (`arXiv:2611.01340v1`, Section 5, p. 9) prescribed-label completion
+question for Barrientos–Krop left-layered lobster labelings, and remaining open problems around the
+**Ringel–Kotzig Graceful Tree Conjecture** (1963; Rosa 1967; Golomb 1972) and the **Graceful
+Supertree Embedding Problem** (`s(T)`, Acharya 1982; Van Bussel 2002; Barrientos–Krop 2017;
+Sethuraman–Ragukumar–Slater 2017; Okechukwu `arXiv:2611.01340v1`, October 2026).
 -/
 
 set_option autoImplicit false
@@ -109,23 +110,57 @@ theorem heightOrderedLeadingLeafGracefulSupertreeTheorem_proved :
     ⟨caterpillar_hasGracefulSupertreeOfSize_edges hcat hcard,
      caterpillar_exists_isGracefulLabeling hcat hcard⟩⟩
 
-/-- **Affirmative Resolution of Okechukwu's Lobster Graceful Supertree Question
-(`s(T) ≤ ⌊(3m - diam(T)) / 2⌋`)**
-(`arXiv:2611.01340v1`, Section 5; upgrading Barrientos and Krop, *Graphs Combin.* 33, 2017,
-Theorem 2.4, from range-relaxed labelings to genuine graceful supertrees without enlarging the
-label interval):
+/-- **Free-Labeling Lobster Graceful Supertree Size Bound (`s(T) ≤ ⌊(3m - diam(T)) / 2⌋`)**:
 Every finite lobster `T` with `m ≥ 1` edges and diameter `D` embeds as a subtree of a graceful tree
-with at most `(3 * m - D) / 2` edges. -/
+with at most `(3 * m - D) / 2` edges when the construction is allowed to choose the vertex labels
+(`HasGracefulSupertreeOfSize`), matching the range-relaxed span bound of Barrientos and Krop
+(*Graphs Combin.* 33, 2017, Theorem 2.4). -/
 @[open_question, search_keys "2611.01340" "graceful supertree lobster" "Barrientos Krop 3m-D"]
-def LobsterGracefulSupertreeThreeHalvesQuestion : Prop :=
+def LobsterGracefulSupertreeThreeHalvesBound : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (T : SimpleGraph V) [DecidableRel T.Adj] (m D : ℕ),
     IsLobsterGraph T → 1 ≤ m → Fintype.card V = m + 1 → IsGraphDiameter T D →
     ∃ M : ℕ, M ≤ (3 * m - D) / 2 ∧ HasGracefulSupertreeOfSize T M
 
-theorem lobsterGracefulSupertreeThreeHalvesQuestion_proved :
-    LobsterGracefulSupertreeThreeHalvesQuestion :=
+theorem lobsterGracefulSupertreeThreeHalvesBound_proved :
+    LobsterGracefulSupertreeThreeHalvesBound :=
   fun _ _ _ _ _ _ _ hlob hm hcard hdiam =>
     lobster_hasGracefulSupertreeOfSize_three_halves hlob hm hcard hdiam
+
+/-- **Okechukwu's Prescribed-Label Barrientos–Krop Lobster Supertree Completion Question**
+(Okechukwu `arXiv:2611.01340v1`, Section 5, p. 9; Barrientos and Krop `arXiv:1402.0196`, Theorem
+2.2, p. 6):
+For every finite lobster `T` with `m ≥ 1` edges and diameter `D` and every valid Barrientos–Krop
+left-layered representation `L : LeftLayeredRepresentation T D` whose Theorem 2.2 labeling
+`L.bkLabel` is range-relaxed graceful on `{0, ..., m + L.totalExcess}`, does `T` admit an in-span
+graceful supertree completion of size `m + L.totalExcess` whose host labeling agrees with
+`L.bkLabel` on every original vertex of `T`? (Refuted on the subdivided three-leaf star `S(K_{1,3})`,
+where `m = 6`, `D = 4`, and `m + L.totalExcess = (3m - D) / 2 = 7`.) -/
+@[open_question, search_keys "2611.01340" "1402.0196" "range-relaxed lobster labelings admit completion to graceful supertrees"]
+def OkechukwuPrescribedLobsterSupertreeCompletionQuestion : Prop :=
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (T : SimpleGraph V) [DecidableRel T.Adj]
+      (m D : ℕ) (L : LeftLayeredRepresentation T D),
+    IsLobsterGraph T →
+    1 ≤ m →
+    Fintype.card V = m + 1 →
+    IsGraphDiameter T D →
+    IsRangeRelaxedGraceful T (m + L.totalExcess) L.bkLabel →
+    HasPrescribedGracefulSupertreeOfSize T (m + L.totalExcess) L.bkLabel
+
+theorem okechukwuPrescribedLobsterSupertreeCompletionQuestion_refuted :
+    ¬ OkechukwuPrescribedLobsterSupertreeCompletionQuestion := by
+  intro hall
+  have hspan : 6 + subdividedClawLayered.totalExcess = 7 := by
+    rw [subdividedClawLayered_totalExcess_eq]
+  have hrr : IsRangeRelaxedGraceful subdividedClawGraph
+      (6 + subdividedClawLayered.totalExcess) subdividedClawLayered.bkLabel := by
+    rw [hspan]
+    exact subdividedClawBkLabel_isRangeRelaxedGraceful
+  have hpresc :=
+    hall (Fin 7) subdividedClawGraph 6 4 subdividedClawLayered
+      subdividedClawGraph_isLobsterGraph (by omega) (Fintype.card_fin 7)
+      subdividedClawGraph_isGraphDiameter hrr
+  rw [hspan] at hpresc
+  exact not_hasPrescribedGracefulSupertreeOfSize_subdividedClaw hpresc
 
 /-! ## Open questions -/
 

@@ -64,7 +64,8 @@ def IsAlphaGracefulLabeling {V : Type*} (G : SimpleGraph V) (M a : ℕ)
     ∀ ⦃u v : V⦄, G.Adj u v →
       ((f u).val ≤ a ∧ a < (f v).val) ∨ ((f v).val ≤ a ∧ a < (f u).val)
 
-/-- `T` embeds as a subtree of a graceful tree of `M` edges (`s(T) ≤ M`). -/
+/-- `T` embeds as a subtree of a graceful tree of `M` edges (`s(T) ≤ M`), where the construction is
+free to choose the host vertex labels. -/
 def HasGracefulSupertreeOfSize {V : Type*} (T : SimpleGraph V) (M : ℕ) : Prop :=
   ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (H : SimpleGraph W)
     (_ : DecidableRel H.Adj),
@@ -72,6 +73,27 @@ def HasGracefulSupertreeOfSize {V : Type*} (T : SimpleGraph V) (M : ℕ) : Prop 
       Fintype.card W = M + 1 ∧
       (∃ ι : V → W, Function.Injective ι ∧ ∀ ⦃u v : V⦄, T.Adj u v → H.Adj (ι u) (ι v)) ∧
       ∃ F : W → Fin (M + 1), IsGracefulLabeling H M F
+
+/-- `T` equipped with a prescribed vertex labeling `f : V → ℕ` admits an in-span graceful supertree
+completion of `M` edges whose host labeling agrees with `f` on every original vertex of `T`
+(Okechukwu `arXiv:2611.01340v1`, §5, p. 9). -/
+def HasPrescribedGracefulSupertreeOfSize {V : Type*} (T : SimpleGraph V) (M : ℕ)
+    (f : V → ℕ) : Prop :=
+  ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (H : SimpleGraph W)
+    (_ : DecidableRel H.Adj),
+    H.IsTree ∧
+      Fintype.card W = M + 1 ∧
+      ∃ (ι : V → W) (F : W → Fin (M + 1)),
+        Function.Injective ι ∧
+        (∀ ⦃u v : V⦄, T.Adj u v → H.Adj (ι u) (ι v)) ∧
+        IsGracefulLabeling H M F ∧
+        ∀ v : V, (F (ι v)).val = f v
+
+theorem hasGracefulSupertreeOfSize_of_prescribed {V : Type*} {T : SimpleGraph V} {M : ℕ}
+    {f : V → ℕ} (h : HasPrescribedGracefulSupertreeOfSize T M f) :
+    HasGracefulSupertreeOfSize T M := by
+  rcases h with ⟨W, hFW, hDW, H, hDH, htree, hcard, ι, F, hι_inj, hι_adj, hF, _⟩
+  exact ⟨W, hFW, hDW, H, hDH, htree, hcard, ⟨ι, hι_inj, hι_adj⟩, F, hF⟩
 
 /-- `D` is the graph diameter of `G` (`max_{u, v} dist_G(u, v) = D`). -/
 def IsGraphDiameter {V : Type*} (G : SimpleGraph V) (D : ℕ) : Prop :=

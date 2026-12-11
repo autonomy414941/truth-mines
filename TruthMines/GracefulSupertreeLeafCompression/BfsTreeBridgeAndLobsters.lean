@@ -22,12 +22,16 @@ in nondecreasing order of rooted subtree height:
 * **Exact Caterpillar Gracefulness (`caterpillar_exists_isGracefulLabeling`)**:
   For `rad = 1`, every non-leaf vertex of a caterpillar rooted at a diameter endpoint lies on the
   diameter geodesic, collapsing `jf(i) = t_i - 1` and `compressedSpan = m` (Rosa 1967).
-* **Affirmative Solution of Okechukwu's Lobster Open Question
+* **Free-Labeling Lobster Graceful Supertree Size Bound
   (`lobster_hasGracefulSupertreeOfSize_three_halves`)**:
   For `rad = 2`, every vertex of subtree height `≥ 2` in a lobster rooted at a diameter endpoint
   lies on the diameter geodesic and occupies the final slot of its BFS level, placing all level-`i`
   leaves before all non-leaves (`L = 1 + leadingLeafSaving + t_D`, `m + 4 ≤ 2L + D`) and embedding
-  `T` into a graceful supertree of size `2m + 2 - L - D ≤ (3m - D) / 2`.
+  `T` into a graceful supertree of size `2m + 2 - L - D ≤ (3m - D) / 2` via height-ordered
+  leading-leaf relabeling (matching the range-relaxed span bound of Barrientos and Krop, 2017,
+  Theorem 2.4; see `PrescribedLabelLobsterCounterexample.lean` for the separate prescribed-label
+  Barrientos–Krop completion question of Okechukwu `arXiv:2611.01340v1`, §5, p. 9, which has a
+  counterexample on the subdivided three-leaf star).
 -/
 
 set_option autoImplicit false
@@ -1253,12 +1257,11 @@ theorem caterpillar_exists_isGracefulLabeling {V : Type*} [Fintype V] [Decidable
   (hasGracefulSupertreeOfSize_iff_graceful_of_isTree hcat.1 hcard).mp
     (caterpillar_hasGracefulSupertreeOfSize_edges hcat hcard)
 
-/-- **Affirmative Resolution of Okechukwu's Lobster Graceful Supertree Question
-(`s(T) ≤ ⌊(3m - diam(T)) / 2⌋`)**:
+/-- **Lobster Graceful Supertree Size Bound (`s(T) ≤ ⌊(3m - diam(T)) / 2⌋`)**:
 Every finite lobster `T` with `m ≥ 1` edges and diameter `D` embeds as a subtree of a graceful tree
-with at most `(3 * m - D) / 2` edges (`arXiv:2611.01340v1`, Section 5; upgrading Barrientos and
-Krop, *Graphs Combin.* 33, 2017, Theorem 2.4 from range-relaxed labelings to genuine graceful
-supertrees). -/
+with at most `(3 * m - D) / 2` edges via height-ordered leading-leaf relabeling, matching the
+range-relaxed span bound of Barrientos and Krop (*Graphs Combin.* 33, 2017, Theorem 2.4) when the
+construction is allowed to choose the vertex labels (`HasGracefulSupertreeOfSize`). -/
 theorem lobster_hasGracefulSupertreeOfSize_three_halves
     {V : Type*} [Fintype V] [DecidableEq V]
     {T : SimpleGraph V} [DecidableRel T.Adj]
