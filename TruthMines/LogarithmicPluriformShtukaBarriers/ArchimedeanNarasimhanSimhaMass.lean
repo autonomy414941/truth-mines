@@ -19,10 +19,12 @@ This module proves four unconditional theorems governing `p1Mass`:
 1. **Dyadic-annulus divergence engine and vacuity barriers**:
    - Any pole of order $\ge m$ at a finite point $c \in \mathbb{C}$ or decay slower than
      $\|z\|^{-m}$ at $\infty$ forces `p1Mass m f = ⊤`.
-   - **Two-point vacuity (`p1Mass_laurentMonomial_eq_top`)**: on
-     $\mathbb{P}^1(\mathbb{C}) \setminus \{0, \infty\}$, *every* nonzero Laurent monomial $c z^d$
-     ($d \in \mathbb{Z}$) has infinite $L^{2/m}$ mass for every $m \ge 1$ (`DivisorFormsAt 0 2`
-     admits no nonzero finite-mass sections).
+   - **Two-point fixed-coordinate vacuity (`p1Mass_laurentMonomial_eq_top`,
+     `p1Mass_two_punctures_reduced_eq_top`)**: on $\mathbb{P}^1(\mathbb{C}) \setminus \{0, \infty\}$
+     in the fixed affine coordinate $z$, *every* nonzero Laurent monomial $c z^d$ ($d \in \mathbb{Z}$)
+     and *every* nonzero reduced Laurent polynomial $P(z) / z^k$ ($P \ne 0$,
+     $k = 0 \lor P(0) \ne 0$) has infinite $L^{2/m}$ mass for every $m \ge 1$ (comparison with the
+     released arbitrary-parameter `DivisorFormsAt 0 2` is not claimed here).
    - **Three-point pole-order characterization and low-weight vacuity
      (`finite_p1Mass_three_punctures_constraints`, `p1Mass_three_punctures_eq_top_of_m_le_two`)**:
      for a nonzero presentation $P(z) / (z^{k_0}(z - 1)^{k_1})$ on
@@ -320,9 +322,9 @@ theorem p1Mass_eq_top_of_slow_decay {m : ℕ} (hm : 0 < m) (f : ℂ → ℂ)
     _ ≤ ∫⁻ z in S k, ‖f z‖ₑ ^ (2 / (m : ℝ)) :=
           setLIntegral_mono' (hmeas k) hpoint
 
-/-- **Two-point vacuity theorem (`DivisorFormsAt 0 2`)**: on $\mathbb{P}^1(\mathbb{C}) \setminus \{0, \infty\}$,
-*every* nonzero Laurent monomial `z ↦ c * z^d` (`c ≠ 0`, `d ∈ ℤ`) has infinite $L^{2/m}$ mass
-for every `m ≥ 1`. -/
+/-- **Two-point Laurent-monomial vacuity in the fixed coordinate `z`**: on
+$\mathbb{P}^1(\mathbb{C}) \setminus \{0, \infty\}$, *every* nonzero Laurent monomial
+`z ↦ c * z^d` (`c ≠ 0`, `d ∈ ℤ`) has infinite $L^{2/m}$ mass for every `m ≥ 1`. -/
 theorem p1Mass_laurentMonomial_eq_top {m : ℕ} (hm : 0 < m) {c : ℂ} (hc : c ≠ 0) (d : ℤ) :
     p1Mass m (fun z => c * z ^ d) = ⊤ := by
   have hc_pos : 0 < ‖c‖ := norm_pos_iff.mpr hc
@@ -601,6 +603,24 @@ theorem p1Mass_three_punctures_eq_top_of_m_le_two {m k₀ k₁ : ℕ}
     lt_top_iff_ne_top.mpr hne
   obtain ⟨hk₀, hk₁, hdeg⟩ :=
     finite_p1Mass_three_punctures_constraints hm_pos hP hP0 hP1 hfin
+  omega
+
+/-- **Two-point vacuity for general nonzero reduced Laurent polynomials in the fixed coordinate `z`**:
+on $\mathbb{P}^1(\mathbb{C}) \setminus \{0, \infty\}$, for *every* `m ≥ 1` and *every* nonzero
+reduced presentation `P(z) / z^k` (`P ≠ 0`, `k = 0 ∨ P.eval 0 ≠ 0`), `p1Mass m` equals `⊤`
+(applying `finite_p1Mass_three_punctures_constraints` with `k₁ = 0` gives the incompatible bounds
+`k ≤ m - 1` and `P.natDegree + m + 1 ≤ k`). -/
+theorem p1Mass_two_punctures_reduced_eq_top {m k : ℕ} (hm_pos : 0 < m)
+    {P : ℂ[X]} (hP : P ≠ 0) (hP0 : k = 0 ∨ P.eval 0 ≠ 0) :
+    p1Mass m (fun z => P.eval z / z ^ k) = ⊤ := by
+  by_contra hne
+  have heq : (fun z : ℂ => P.eval z / z ^ k) =
+      (fun z : ℂ => P.eval z / (z ^ k * (z - 1) ^ 0)) := by
+    ext z; simp
+  rw [heq] at hne
+  obtain ⟨hk, _, hdeg⟩ :=
+    finite_p1Mass_three_punctures_constraints hm_pos hP hP0 (Or.inl rfl)
+      (lt_top_iff_ne_top.mpr hne)
   omega
 
 /-- **Dimension-$1$ collapse at $m = 3$ for nonzero reduced presentations**: if `P ≠ 0` is in

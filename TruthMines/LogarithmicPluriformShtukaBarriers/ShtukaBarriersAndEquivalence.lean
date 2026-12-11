@@ -47,13 +47,19 @@ This module unites the nonarchimedean logarithmic pluriform theory
    lines 426–442, 582 quantify over every local parameter `t` at `x` with fiber-summed $L^{2/m}$
    mass; comparison across arbitrary non-affine local parameters is not claimed here.)
 4. **Four Structural Barriers Against Naive Shtuka / Formal-Disc Implementations**:
-   * **Barrier 1 (`p1TwoPuncturesCanonicalLe_vacuous`, `p1ThreePuncturesCanonicalLe_vacuous_of_m_le_two`)**:
-     Vacuity of `CanonicalLe` for two punctures (`Δ = {0, ∞}`, all `m ≥ 1`) and for three punctures
-     at low weight (`Δ = {0, 1, ∞}`, `1 ≤ m ≤ 2`).
+   * **Barrier 1 (`p1TwoPuncturesCanonicalLe_vacuous`, `p1TwoPuncturesReducedCanonicalLe_vacuous`,
+     `p1ThreePuncturesCanonicalLe_vacuous_of_m_le_two`)**:
+     Vacuity of the fixed-coordinate two-puncture predicates on `Δ = {0, ∞}` (`m ≥ 1`) for Laurent
+     monomials (`P1TwoPuncturesCanonicalLe`) and general reduced Laurent polynomials `P(X) / X^k`
+     (`P1TwoPuncturesReducedCanonicalLe`, without claiming arbitrary-parameter `DivisorFormsAt 0 2`),
+     and of `P1ThreePuncturesCanonicalLe` at low weight (`Δ = {0, 1, ∞}`, `1 ≤ m ≤ 2`).
    * **Barrier 2 (`p1SingleLineCanonicalLe_bounded_independent_of_x`, `logHeight₁_two_pow_ge`)**:
-     Product-formula collapse when all places share any single global rational $m$-form line
-     `F · s₀` (including the entire $1$-dimensional $L^{2/3}$-integrable space at `m = 3`),
-     bounding the height sum by an `x`-independent constant while `logHeight₁ ((2 : F)^N) → +∞`.
+     Product-formula collapse under the common-line hypothesis of `P1SingleLineCanonicalLe` — when
+     all places share a single global rational $m$-form line `F · s₀` (whereas at `m = 3` only the
+     archimedean $L^{2/3}$-integrable space collapses to `X⁻² (X - 1)⁻²` while
+     `P1ThreePuncturesCanonicalLe` permits independent logarithmic sections at finite places),
+     bounding `P1SingleLineCanonicalLe` by an `x`-independent constant while
+     `logHeight₁ ((2 : F)^N) → +∞`.
    * **Barrier 3 (`alpogeIsDisc_zero_of_ne_zero`, `alpogeHeightLe_zero_every_bound`)**:
      Unbounded-below degeneracy (`sInf = -∞`) of Alpöge's verbatim `IsDisc 0` and `HeightLe 0`
      (`SharpMordellConjecture.lean` lines 47–60) over `F⸨X⸩` via `laurentScaleAlgHom`.
@@ -1846,12 +1852,14 @@ theorem p1DivisorForms_allEps_iff_sharpAbc_allEps {d : ℕ} (hd : 1 ≤ d) :
 
 /-! ## 4. Barrier 1 & Barrier 2: Vacuity (`n = 2`, `m ≤ 2`) and Single-Line / `m = 3` Product-Formula Collapse -/
 
-/-- Two-puncture Laurent-monomial section predicate on `(P¹_F, {0, ∞}, x)` (`c * X^d`, `d ∈ ℤ`). -/
+/-- Fixed-coordinate Laurent-monomial section predicate on `(P¹_F, {0, ∞}, x)` (`c * X^d`, `d ∈ ℤ`). -/
 def IsP1TwoPuncturesSection {F : Type*} [Field F] (x : F) (s : RatFunc F) (a : F) : Prop :=
   a ≠ 0 ∧ ∃ (c : F) (d : ℤ),
     s = algebraMap F (RatFunc F) c * (RatFunc.X : RatFunc F) ^ d ∧ a = c * x ^ d
 
-/-- Two-puncture `CanonicalLe` on `(P¹_F, {0, ∞}, x)` using `ratFuncComplexEval`. -/
+/-- Fixed-coordinate Laurent-monomial `CanonicalLe` on `(P¹_F, {0, ∞}, x)` using `ratFuncComplexEval`
+(admitting single Laurent monomials `c * X^d`; see `P1TwoPuncturesLaurentCanonicalLe` below for
+arbitrary Laurent polynomials `P(X) / X^k` in the fixed coordinate `X`). -/
 def P1TwoPuncturesCanonicalLe {F : Type*} [Field F] [NumberField F]
     (x : F) (m : ℕ) (h : ℝ) : Prop :=
   ∀ (s : InfinitePlace F → RatFunc F) (a : InfinitePlace F → F)
@@ -1866,9 +1874,9 @@ def P1TwoPuncturesCanonicalLe {F : Type*} [Field F] [NumberField F]
       (∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (a v))) +
         (∑ᶠ w : FinitePlace F, Real.log (w (a' w))) ≤ h
 
-/-- **Barrier 1a (Two-Puncture Vacuity)**: on `(P¹_F, {0, ∞}, x)` (`x ≠ 0`, `m ≥ 1`), every
-nonzero Laurent monomial has `p1Mass m = ⊤`, so `P1TwoPuncturesCanonicalLe x m h` holds
-vacuously for **every** `h : ℝ` (including arbitrarily negative `h`). -/
+/-- **Barrier 1a (Fixed-Coordinate Two-Puncture Laurent-Monomial Vacuity)**:
+on `(P¹_F, {0, ∞}, x)` (`x ≠ 0`, `m ≥ 1`), every nonzero Laurent monomial in the fixed coordinate
+`X` has `p1Mass m = ⊤`, so `P1TwoPuncturesCanonicalLe x m h` holds vacuously for **every** `h : ℝ`. -/
 theorem p1TwoPuncturesCanonicalLe_vacuous {F : Type*} [Field F] [NumberField F]
     {x : F} (hx0 : x ≠ 0) {m : ℕ} (hm : 0 < m) (h : ℝ) :
     P1TwoPuncturesCanonicalLe x m h := by
@@ -1915,6 +1923,105 @@ theorem p1TwoPuncturesCanonicalLe_vacuous {F : Type*} [Field F] [NumberField F]
   rw [hmass_top] at hmass_le
   exact False.elim ((not_lt_of_ge hmass_le) ENNReal.one_lt_top)
 
+/-- General fixed-coordinate Laurent-polynomial section predicate on `(P¹_F, {0, ∞}, x)`
+(`P(X) / X^k` for arbitrary `P : F[X]` and `k : ℕ`, evaluating at `x ≠ 0` to `a = P(x) / x^k ≠ 0`). -/
+def IsP1TwoPuncturesLaurentSection {F : Type*} [Field F] (x : F) (s : RatFunc F) (a : F) : Prop :=
+  a ≠ 0 ∧ ∃ (P : F[X]) (k : ℕ),
+    s = algebraMap F[X] (RatFunc F) P / (RatFunc.X : RatFunc F) ^ k ∧ a = P.eval x / x ^ k
+
+private theorem IsP1TwoPuncturesLaurentSection.exists_reduced {F : Type*} [Field F]
+    {x : F} (hx0 : x ≠ 0) {s : RatFunc F} {a : F}
+    (h : IsP1TwoPuncturesLaurentSection x s a) :
+    ∃ (P : F[X]) (k : ℕ), P ≠ 0 ∧ (k = 0 ∨ P.eval 0 ≠ 0) ∧
+      s = algebraMap F[X] (RatFunc F) P / (RatFunc.X : RatFunc F) ^ k ∧
+      a = P.eval x / x ^ k := by
+  rcases h with ⟨ha, P₀, k₀, hs₀, ha₀⟩
+  suffices ∀ n : ℕ, ∀ (P : F[X]) (k : ℕ), k ≤ n →
+      s = algebraMap F[X] (RatFunc F) P / (RatFunc.X : RatFunc F) ^ k →
+      a = P.eval x / x ^ k →
+      ∃ (Q : F[X]) (j : ℕ), Q ≠ 0 ∧ (j = 0 ∨ Q.eval 0 ≠ 0) ∧
+        s = algebraMap F[X] (RatFunc F) Q / (RatFunc.X : RatFunc F) ^ j ∧
+        a = Q.eval x / x ^ j from
+    this k₀ P₀ k₀ le_rfl hs₀ ha₀
+  intro n
+  induction n with
+  | zero =>
+      intro P k hk hs ha_eq
+      have hk0 : k = 0 := Nat.eq_zero_of_le_zero hk
+      subst hk0
+      have hP : P ≠ 0 := by
+        intro h0; subst h0; simp only [Polynomial.eval_zero, zero_div] at ha_eq; exact ha ha_eq
+      exact ⟨P, 0, hP, Or.inl rfl, hs, ha_eq⟩
+  | succ n ih =>
+      intro P k hk hs ha_eq
+      by_cases hc : k ≠ 0 ∧ P.eval 0 = 0
+      · obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+        have hdvd : Polynomial.X ∣ P := by
+          simpa using (Polynomial.dvd_iff_isRoot (p := P) (a := (0 : F))).mpr hc.2
+        obtain ⟨P', rfl⟩ := hdvd
+        have hX_rf : (RatFunc.X : RatFunc F) ≠ 0 := ratFunc_X_ne_zero F
+        have hs' : s = algebraMap F[X] (RatFunc F) P' / (RatFunc.X : RatFunc F) ^ k' := by
+          rw [hs, map_mul, RatFunc.algebraMap_X, pow_succ']
+          exact mul_div_mul_left _ _ hX_rf
+        have ha' : a = P'.eval x / x ^ k' := by
+          rw [ha_eq, Polynomial.eval_mul, Polynomial.eval_X, pow_succ']
+          exact mul_div_mul_left _ _ hx0
+        exact ih P' k' (by omega) hs' ha'
+      · have hP : P ≠ 0 := by
+          intro h0; subst h0; simp only [Polynomial.eval_zero, zero_div] at ha_eq; exact ha ha_eq
+        have hr : k = 0 ∨ P.eval 0 ≠ 0 := by
+          by_cases hk0 : k = 0
+          · exact Or.inl hk0
+          · exact Or.inr fun h0 => hc ⟨hk0, h0⟩
+        exact ⟨P, k, hP, hr, hs, ha_eq⟩
+
+/-- General fixed-coordinate two-puncture `CanonicalLe` on `(P¹_F, {0, ∞}, x)` admitting arbitrary
+Laurent polynomials `P(X) / X^k` in the fixed coordinate `X` (unlike the released `DivisorFormsAt 0 2`,
+which quantifies over arbitrary local parameters `t` at `x` with fiber-summed `mass`). -/
+def P1TwoPuncturesLaurentCanonicalLe {F : Type*} [Field F] [NumberField F]
+    (x : F) (m : ℕ) (h : ℝ) : Prop :=
+  ∀ (s : InfinitePlace F → RatFunc F) (a : InfinitePlace F → F)
+    (s' : FinitePlace F → RatFunc F) (a' : FinitePlace F → F),
+    (∀ v : InfinitePlace F, IsP1TwoPuncturesLaurentSection x (s v) (a v) ∧
+      ∀ σ : F →+* ℂ, InfinitePlace.mk σ = v →
+        p1Mass m (ratFuncComplexEval σ (s v)) ≤ 1) →
+    (∀ w : FinitePlace F, IsP1TwoPuncturesLaurentSection x (s' w) (a' w) ∧
+      IsLogarithmicPluriform
+        ((s' w) • pluriformPower F m (KaehlerDifferential.D F (RatFunc F) RatFunc.X)) w.1) →
+    {w : FinitePlace F | w (a' w) ≠ 1}.Finite →
+      (∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (a v))) +
+        (∑ᶠ w : FinitePlace F, Real.log (w (a' w))) ≤ h
+
+/-- **Barrier 1a' (General Fixed-Coordinate Two-Puncture Laurent-Polynomial Vacuity)**:
+on `(P¹_F, {0, ∞}, x)` (`x ≠ 0`, `m ≥ 1`), every nonzero Laurent polynomial `P(X) / X^k` in the
+fixed coordinate `X` has `p1Mass m = ⊤`, so `P1TwoPuncturesLaurentCanonicalLe x m h` holds
+vacuously for **every** `h : ℝ`. -/
+theorem p1TwoPuncturesLaurentCanonicalLe_vacuous {F : Type*} [Field F] [NumberField F]
+    {x : F} (hx0 : x ≠ 0) {m : ℕ} (hm : 0 < m) (h : ℝ) :
+    P1TwoPuncturesLaurentCanonicalLe x m h := by
+  intro s a _ _ harch _ _
+  have : Inhabited (InfinitePlace F) := Classical.inhabited_of_nonempty'
+  let v₀ : InfinitePlace F := default
+  obtain ⟨P, k, hP_ne, hk_root, hs_eq, _⟩ := (harch v₀).1.exists_reduced hx0
+  let σ : F →+* ℂ := v₀.embedding
+  have hmass_le := (harch v₀).2 σ (InfinitePlace.mk_embedding v₀)
+  let D : F[X] := Polynomial.X ^ k
+  have hD_ne : D ≠ 0 := pow_ne_zero k Polynomial.X_ne_zero
+  have hs_div : s v₀ = algebraMap F[X] (RatFunc F) P / algebraMap F[X] (RatFunc F) D := by
+    rw [hs_eq]; dsimp [D]; simp [map_pow, RatFunc.algebraMap_X]
+  have hPσ_ne : P.map σ ≠ 0 := Polynomial.map_ne_zero hP_ne
+  have hPσ0 : k = 0 ∨ (P.map σ).eval 0 ≠ 0 :=
+    hk_root.imp id fun h0 h => h0 (σ.injective (by
+      rw [show (0 : ℂ) = σ 0 from (map_zero σ).symm, Polynomial.eval_map_apply] at h
+      simpa using h))
+  have hD_eval : ∀ z : ℂ, (D.map σ).eval z = z ^ k := by
+    intro z; dsimp [D]; simp [Polynomial.map_pow]
+  have heq := p1Mass_ratFuncComplexEval_eq σ m P D hD_ne
+  rw [← hs_div] at heq
+  simp_rw [hD_eval] at heq
+  rw [heq, p1Mass_two_punctures_reduced_eq_top hm hPσ_ne hPσ0] at hmass_le
+  exact False.elim ((not_lt_of_ge hmass_le) ENNReal.one_lt_top)
+
 /-- **Barrier 1b (Low-Weight Three-Puncture Vacuity, `1 ≤ m ≤ 2`)**:
 on `(P¹_F, {0, 1, ∞}, x)` (`x ∉ {0, 1}`), when `1 ≤ m ≤ 2`, every nonzero section has
 `p1Mass m = ⊤`, so `P1ThreePuncturesCanonicalLe x m h` holds vacuously for **every** `h : ℝ`. -/
@@ -1953,12 +2060,13 @@ theorem p1ThreePuncturesCanonicalLe_vacuous_of_m_le_two {F : Type*} [Field F] [N
   rw [heq, p1Mass_three_punctures_eq_top_of_m_le_two hm_pos hm_le hPσ_ne hPσ0 hPσ1] at hmass_le
   exact False.elim ((not_lt_of_ge hmass_le) ENNReal.one_lt_top)
 
-/-- Single-global-line specialization of `CanonicalLe`: all places scale a single fixed
-global rational $m$-form template `s₀ : RatFunc F` (`s_v = c_v • s₀`, `s'_w = c'_w • s₀`,
+/-- Common-line specialization of `CanonicalLe`: all archimedean and nonarchimedean places scale a
+single fixed global rational $m$-form template `s₀ : RatFunc F` (`s_v = c_v • s₀`, `s'_w = c'_w • s₀`,
 evaluating at `x` to `a_v = c_v * val_x`, `a'_w = c'_w * val_x` for `val_x ∈ F^\times`).
-At `m = 3` on `(P¹_F, {0, 1, ∞})`, `finite_p1Mass_m_eq_three_unique_exponents` forces every nonzero
-reduced presentation (`P ≠ 0`, `k₀ = 0 ∨ P(0) ≠ 0`, `k₁ = 0 ∨ P(1) ≠ 0`) with finite $L^{2/3}$ mass
-onto the single global line `s₀ = X⁻² (X - 1)⁻²`. -/
+(At `m = 3` on `(P¹_F, {0, 1, ∞})`, `finite_p1Mass_m_eq_three_unique_exponents` forces every nonzero
+reduced presentation with finite *archimedean* $L^{2/3}$ mass onto `s₀ = X⁻² (X - 1)⁻²`, whereas
+`P1ThreePuncturesCanonicalLe` still permits independent logarithmic sections at finite places;
+`P1SingleLineCanonicalLe` imposes the common-line restriction across all places.) -/
 def P1SingleLineCanonicalLe {F : Type*} [Field F] [NumberField F]
     (s₀ : RatFunc F) (val_x : F) (m : ℕ) (h : ℝ) : Prop :=
   ∀ (c : InfinitePlace F → F) (c' : FinitePlace F → F),
@@ -1973,11 +2081,11 @@ def P1SingleLineCanonicalLe {F : Type*} [Field F] [NumberField F]
       (∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (c v * val_x))) +
         (∑ᶠ w : FinitePlace F, Real.log (w (c' w * val_x))) ≤ h
 
-/-- **Barrier 2 (Single-Global-Line & `m = 3` Product-Formula Collapse)**:
+/-- **Barrier 2 (Common-Line `P1SingleLineCanonicalLe` Product-Formula Collapse)**:
 for any fixed nonzero template `s₀ : RatFunc F` whose complex evaluations have finite positive
-$L^{2/m}$ mass (`0 < p1Mass < ⊤`, such as `s₀ = X⁻² (X - 1)⁻²` at `m = 3`), there exists a
-constant `B₀ : ℝ` **completely independent of `x` and `val_x`** such that
-`P1SingleLineCanonicalLe s₀ val_x m B₀` holds for **every** `val_x ∈ F^\times`! -/
+$L^{2/m}$ mass (`0 < p1Mass < ⊤`), there exists a constant `B₀ : ℝ` **completely independent of
+`x` and `val_x`** such that `P1SingleLineCanonicalLe s₀ val_x m B₀` holds for **every**
+`val_x ∈ F^\times`! -/
 theorem p1SingleLineCanonicalLe_bounded_independent_of_x
     {F : Type*} [Field F] [NumberField F] {m : ℕ} (hm : 0 < m)
     {s₀ : RatFunc F} (hs₀ : s₀ ≠ 0)

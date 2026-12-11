@@ -98,19 +98,24 @@ theorem projectiveLineDivisorFormsAbcEquivalence_proved :
     ProjectiveLineDivisorFormsAbcEquivalence :=
   fun _ hd => p1DivisorForms_allEps_iff_sharpAbc_allEps hd
 
-/-- **Low-Weight Vacuity (`n = 2` and `m ≤ 2`) and Single-Global-Line / `m = 3`
-Product-Formula Collapse Barriers (`SharpMordellConjecture.lean`)**:
-(1) `P1TwoPuncturesCanonicalLe x m h` (`m ≥ 1`) and `P1ThreePuncturesCanonicalLe x m h`
-(`1 ≤ m ≤ 2`) hold vacuously for every `h : ℝ`;
+/-- **Fixed-Coordinate Two-Puncture / Low-Weight Vacuity (`n = 2` and `m ≤ 2`) and Common-Line
+`P1SingleLineCanonicalLe` Product-Formula Collapse Barriers (`SharpMordellConjecture.lean`)**:
+(1) the fixed-coordinate two-puncture predicates `P1TwoPuncturesCanonicalLe x m h` (Laurent
+monomials `c X^d`, `m ≥ 1`) and `P1TwoPuncturesLaurentCanonicalLe x m h` (general Laurent
+polynomials `P(X) / X^k`, `m ≥ 1`, without claiming arbitrary-parameter `DivisorFormsAt 0 2`), as
+well as `P1ThreePuncturesCanonicalLe x m h` (`1 ≤ m ≤ 2`), hold vacuously for every `h : ℝ`;
 (2) at `m = 3`, every nonzero three-puncture presentation `P(z) / (z^{k₀} (z - 1)^{k₁})` in reduced
-form (`P ≠ 0`, `k₀ = 0 ∨ P.eval 0 ≠ 0`, `k₁ = 0 ∨ P.eval 1 ≠ 0`) with finite `p1Mass` satisfies
-`P.natDegree = 0 ∧ k₀ = 2 ∧ k₁ = 2` (a single global line); and
-(3) restricting `CanonicalLe` at any `m ≥ 1` to any single global rational $m$-form line `F · s₀`
-is bounded above by an `x`-independent constant `B₀` while `logHeight₁ ((2 : F)^N) → +∞`. -/
+form (`P ≠ 0`, `k₀ = 0 ∨ P.eval 0 ≠ 0`, `k₁ = 0 ∨ P.eval 1 ≠ 0`) with finite archimedean `p1Mass`
+satisfies `P.natDegree = 0 ∧ k₀ = 2 ∧ k₁ = 2` (a single archimedean line); and
+(3) under the common-line hypothesis of `P1SingleLineCanonicalLe` — restricting all archimedean and
+nonarchimedean places at weight `m ≥ 1` to share a single global rational $m$-form line `F · s₀` —
+the height sum is bounded above by an `x`-independent constant `B₀` while
+`logHeight₁ ((2 : F)^N) → +∞`. -/
 @[open_question, search_keys "Narasimhan-Simha mass" "product formula collapse" "logarithmic pluriform barrier" "three punctures m = 3" "Alpoge"]
 def LogarithmicPluriformSingleLineAndLowWeightBarriers : Prop :=
   (∀ (F : Type) [Field F] [NumberField F] (x : F), x ≠ 0 →
-    ∀ m : ℕ, 0 < m → ∀ h : ℝ, P1TwoPuncturesCanonicalLe x m h) ∧
+    ∀ m : ℕ, 0 < m → ∀ h : ℝ,
+      P1TwoPuncturesCanonicalLe x m h ∧ P1TwoPuncturesLaurentCanonicalLe x m h) ∧
   (∀ (F : Type) [Field F] [NumberField F] (x : F), x ≠ 0 → x ≠ 1 →
     ∀ m : ℕ, 0 < m → m ≤ 2 → ∀ h : ℝ, P1ThreePuncturesCanonicalLe x m h) ∧
   (∀ {k₀ k₁ : ℕ} {P : ℂ[X]}, P ≠ 0 →
@@ -128,7 +133,9 @@ def LogarithmicPluriformSingleLineAndLowWeightBarriers : Prop :=
 /-- Unconditional formal proof of `LogarithmicPluriformSingleLineAndLowWeightBarriers`. -/
 theorem logarithmicPluriformSingleLineAndLowWeightBarriers_proved :
     LogarithmicPluriformSingleLineAndLowWeightBarriers :=
-  ⟨fun _ _ _ _ hx0 _ hm h => p1TwoPuncturesCanonicalLe_vacuous hx0 hm h,
+  ⟨fun _ _ _ _ hx0 _ hm h =>
+     ⟨p1TwoPuncturesCanonicalLe_vacuous hx0 hm h,
+      p1TwoPuncturesLaurentCanonicalLe_vacuous hx0 hm h⟩,
    fun _ _ _ _ hx0 hx1 _ hmp hml h => p1ThreePuncturesCanonicalLe_vacuous_of_m_le_two hx0 hx1 hmp hml h,
    fun {_ _ _} hP hP0 hP1 hfin => finite_p1Mass_m_eq_three_unique_exponents hP hP0 hP1 hfin,
    fun _ _ _ {_} hm {_} hs₀ hpos hfin =>
