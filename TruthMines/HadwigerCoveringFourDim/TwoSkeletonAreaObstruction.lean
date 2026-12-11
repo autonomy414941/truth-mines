@@ -10,9 +10,11 @@ import Mathlib.Tactic.FinCases
 
 Any finite family of `N` axis-parallel closed boxes `B_m ⊆ [0, 1]^4` with side-sums
 `∑_{k=0}^3 (r_{m,k} - l_{m,k}) ≤ 1` covering the 2-skeleton (all 24 closed unit squares) of
-`[0, 1]^4` satisfies `88 ≤ N`. Together with `symmetricQuarterBox_covers_unitTwoSkeleton`, this
-proves that `88` is the exact minimum number of side-sum-`≤ 1` axis-parallel boxes needed to
-cover the 2-skeleton of the 4-cube.
+`[0, 1]^4` in which each cube vertex belongs to at most one box of positive 2-skeleton area
+(`hvert`) satisfies `88 ≤ N` (`eighty_eight_boxes_area_lower_bound`). Together with
+`symmetricQuarterBox_covers_unitTwoSkeleton` and `symmetricQuarterBox_unique_vertex_cover`, this
+proves that `88` is the exact minimum number of side-sum-`≤ 1` axis-parallel boxes with distinct
+positive-area vertex owners needed to cover the 2-skeleton of the 4-cube.
 -/
 
 set_option autoImplicit false

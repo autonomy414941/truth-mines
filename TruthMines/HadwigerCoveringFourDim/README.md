@@ -4,7 +4,7 @@ Clean-room Lean 4 formalization of the four-dimensional Hadwiger covering proble
 establishing an unconditional proof of `H_4 <= 92` together with a purely algebraic polar
 determinant reduction and unconditional solutions of major Case-2 Subcase-2b regimes for `H_4 <= 91`.
 
-## Module Overview (25 Kernel-Verified Modules)
+## Module Overview (Pure-Kernel Verified Modules)
 
 1. `IlluminationAndHomothets.lean` — Boltyanski-Hadwiger equivalence between covering by smaller
    positive homothets and boundary illumination, affine invariance, and width-1 shared-illumination
@@ -325,3 +325,27 @@ determinant reduction and unconditional solutions of major Case-2 Subcase-2b reg
     direction (`threeVsOne_contactQuarterDir_edgeSourceZero`), curved window bilinear bounds
     (`threeVsOne_curved_window_bilinear_bounds`), and simultaneous `9`-vector `(W, DG3, ED)`
     polar subsystem extraction (`extract_symmetricGroup_six_blocker_subsystem`).
+
+32. `ThreeVsOneSymmetricSixBlockerDagWiring.lean` —Normalized Spatial Branch-and-Bound trie
+    splitting (`boxHolds_split_eq`), simultaneous `S_3` coordinate-and-blocker permutation
+    transport (`HubDgIndexed.perm`), exact `27 -> 7` off-axis sign-quadrant orbit reduction
+    (`extract_hubDgIndexed_seven_quadrants`), and depth-`10` (`cap = 1024`) `6`-blocker
+    (`(wZero, wOne, wTwo, uZero, uOne, uTwo)`) `BinTrie` / `IntTrie` DAG wiring
+    (`sixThreeVsOne_curved_wiring`, `658` linear base rows and `427` bilinear multiplication nodes).
+
+33. `ThreeVsOne*CurvedStage*.lean` & `ThreeVsOne*CurvedClosure.lean` — Star-imported pure-kernel
+    (`decide +kernel`) `7`-quadrant SBB-OBBT DAG certificate closures across all ten curved lower
+    `3`-vs-`1` boxes covering `[1 / 42, 1 / 11]` (`[1 / 42, 1 / 36] x [7 / 19, 1 / 2]`,
+    `[1 / 36, 1 / 30] x [3 / 8, 1 / 2]`, `[1 / 30, 3 / 80] x [5 / 13, 1 / 2]`,
+    `[3 / 80, 1 / 24] x [20 / 51, 1 / 2]`, `[1 / 24, 1 / 21] x [2 / 5, 1 / 2]`,
+    `[1 / 21, 1 / 18] x [7 / 17, 1 / 2]`, `[1 / 18, 1 / 16] x [3 / 7, 11 / 20]`,
+    `[1 / 16, 1 / 14] x [4 / 9, 11 / 20]`, `[1 / 14, 1 / 12] x [7 / 15, 29 / 50]`, and
+    `[1 / 12, 1 / 11] x [1 / 2, 2 / 3]`).
+
+34. `ThreeVsOneSubEleventhUnconditionalMaster.lean` — Unconditional `91`-homothet covering across
+    **100% of `0 < eps <= 1 / 12, 0 <= alpha <= 1`**
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_le_twelfth`) and **100% of
+    `0 < eps <= 1 / 11, 0 <= alpha <= 1`**
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_le_eleventh`), together with the collapsed
+    sub-eleventh master theorem
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_subEleventh_master`.

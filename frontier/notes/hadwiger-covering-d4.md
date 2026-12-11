@@ -11,7 +11,7 @@
 
 ## Verified Lean 4 Theorems on `hadwiger-covering-d4`
 
-All 25 modules in `TruthMines/HadwigerCoveringFourDim/` (`0 sorry`, pure-kernel verification,
+All modules in `TruthMines/HadwigerCoveringFourDim/` (`0 sorry`, pure-kernel verification,
 standard axioms `[propext, Classical.choice, Quot.sound]`) establish:
 
 1. **Unconditional `H_4 <= 92`** (`coveredBySmallerHomothets_ninety_two`) and unconditional
@@ -100,3 +100,8 @@ standard axioms `[propext, Classical.choice, Quot.sound]`) establish:
 16. **Pure-Kernel Spatial Branch-and-Bound `BoxHolds` Splitting & `S_3` Hub-Stabilizer Multi-Blocker Polar Transport** (`SymmetricMultiBlockerObbtWiring.lean`):
     - Proves `boxHolds_split` for arbitrary binary-trie depth `d`, enabling flat chunked `decide +kernel` verification of spatial branch-and-bound McCormick-OBBT trees without modifying `MaxDetMcCormickObbtEngine`.
     - Proves `permutedContactMatrix_eq_self_of_isThreeVsOne_fix_three`, `threeVsOne_contactQuarterDir_edgeSourceZero`, `transport_blocker_dir_of_isThreeVsOne_fix_three`, `polar_blocker_axis_nonneg_of_chord`, `threeVsOne_curved_window_bilinear_bounds`, and `extract_symmetricGroup_six_blocker_subsystem` (simultaneously coupling `(wZero, wOne, wTwo)`, `(uZero, uOne, uTwo)`, and `(eZero, eOne, eTwo)` inside `HasSymmetricGroupPolarCertificate`).
+
+17. **`S_3`-Reduced `27 -> 7` Sign-Quadrant `6`-Blocker Depth-`10` DAG Wiring & Unconditional `0 < eps <= 1 / 11` (`0 <= alpha <= 1`) Closure** (`ThreeVsOneSymmetricSixBlockerDagWiring.lean`, `ThreeVsOne*CurvedStage*.lean`, `ThreeVsOne*CurvedClosure.lean`, `ThreeVsOneSubEleventhUnconditionalMaster.lean`):
+    - Proves `boxHolds_split_eq`, `HubDgIndexed.perm`, `extract_hubDgIndexed_seven_quadrants`, and `sixThreeVsOne_curved_wiring` (`658` linear base rows and `427` bilinear multiplication nodes over depth-`10` `BinTrie` / `IntTrie`).
+    - Certifies `7`-quadrant SBB-OBBT DAG refutations in Lean's pure kernel (`decide +kernel`) across all ten curved lower `3`-vs-`1` boxes covering `[1 / 42, 1 / 11]` (`[1 / 42, 1 / 36] x [7 / 19, 1 / 2]` through `[1 / 14, 1 / 12] x [7 / 15, 29 / 50]` and `[1 / 12, 1 / 11] x [1 / 2, 2 / 3]`).
+    - Establishes **unconditional** `91`-homothet covering across **100% of `0 < eps <= 1 / 12, 0 <= alpha <= 1`** (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_le_twelfth`) and **100% of `0 < eps <= 1 / 11, 0 <= alpha <= 1`** (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_le_eleventh`), collapsing the sub-eleventh `3`-vs-`1` master theorem (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_subEleventh_master`) and confining the remaining open `3`-vs-`1` window strictly above `eps > 1 / 11`.

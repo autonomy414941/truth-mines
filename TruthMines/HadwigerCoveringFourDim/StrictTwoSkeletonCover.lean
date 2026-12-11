@@ -4,8 +4,9 @@ import TruthMines.HadwigerCoveringFourDim.SymmetricQuarterBoxCover
 # Explicit 89-Box Strict Side-Sum Cover of the 4D Cube 2-Skeleton
 
 By `TwoSkeletonAreaObstruction.eighty_eight_boxes_area_lower_bound`, any axis-box cover of the
-2-skeleton of `[0, 1]^4` with `sideSum ≤ 1` uses at least `88` boxes with zero 2D area slack, so
-strict inequality `sideSum < 1` directly on `[0, 1]^4` (without retreating any facet) requires at
+2-skeleton of `[0, 1]^4` with `sideSum ≤ 1` and distinct positive-area vertex owners (`hvert`)
+uses at least `88` boxes with zero 2D area slack, so achieving strict inequality `sideSum < 1`
+directly on `[0, 1]^4` (without retreating any facet) under unique vertex ownership requires at
 least `89` boxes.
 
 Splitting the origin corner box `[0, 1/4]^4` of `symmetricQuarterBox` into two halves and relaxing
