@@ -287,3 +287,33 @@ determinant reduction and unconditional solutions of major Case-2 Subcase-2b reg
     `coveredBySmallerHomothets_ninety_one_of_perm_ball_threeVsOne_twelfth_two_thirds`), and the
     upgraded unified master theorem
     `coveredBySmallerHomothets_ninety_one_of_threeVsOne_mcCormick_master`.
+
+26. `ThreeVsOneHalfToTwentyFourthClosure.lean` — Two pure-kernel (`decide +kernel`) dyadic
+    McCormick-OBBT certificate pairs closing `[1 / 42, 1 / 36] x [1 / 2, 7 / 12]` and
+    `[1 / 36, 1 / 24] x [1 / 2, 3 / 5]`, establishing uniform continuous `91`-homothet covering
+    across `0 < eps <= 1 / 24` for all `1 / 2 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_half_twenty_fourth`).
+
+27. `ThreeVsOneHalfToTwentyFirstClosure.lean` — Pure-kernel (`decide +kernel`) dyadic
+    McCormick-OBBT certificate pairs closing `[1 / 24, 1 / 21] x [1 / 2, 3 / 5]` and
+    `[1 / 11, 2 / 21] x [4 / 5, 1]`, establishing uniform `91`-homothet covering across
+    `(0, 1 / 21] x [1 / 2, 1]` and `(0, 2 / 21] x [4 / 5, 1]`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_half_twenty_first`,
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_four_fifths_two_twenty_firsts`).
+
+28. `ThreeVsOneTwentyFirstToEighteenthMidClosure.lean` — Pure-kernel (`decide +kernel`) dyadic
+    McCormick-OBBT certificate pair closing `[1 / 21, 1 / 18] x [1 / 2, 3 / 5]`, establishing
+    uniform `91`-homothet covering across `0 < eps <= 1 / 18` for all `1 / 2 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_half_eighteenth`).
+
+29. `ThreeVsOneEighteenthToFourteenthMidClosure.lean` — Pure-kernel (`decide +kernel`) dyadic
+    McCormick-OBBT certificate pair closing `[1 / 18, 1 / 14] x [11 / 20, 3 / 5]`, establishing
+    uniform `91`-homothet covering across `0 < eps <= 1 / 14` for all `11 / 20 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_eleven_twentieths_fourteenth`).
+
+30. `ThreeVsOneSubTwelfthAndTwoTwentyFirstsMaster.lean` — Pure-kernel (`decide +kernel`) dyadic
+    McCormick-OBBT certificate pair closing `[1 / 14, 1 / 12] x [29 / 50, 3 / 5]`, establishing
+    uniform `91`-homothet covering across `0 < eps <= 1 / 12` for all `29 / 50 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_twenty_nine_fiftieths_twelfth`) and the
+    expanded `3`-vs-`1` master theorem
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_expanded_mcCormick_master`.
