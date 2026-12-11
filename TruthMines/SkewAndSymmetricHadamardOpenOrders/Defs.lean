@@ -8,11 +8,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Skew-Hadamard, Symmetric Hadamard, Symmetric Conference, and Quaternary Matrices
 
-Core definitions and foundational algebraic identities for open orders of skew-Hadamard matrices
-(`n = 356 = 4 × 89`), symmetric Hadamard matrices (`n = 428 = 4 × 107` and the six open
-`q ≡ 5 (mod 8)` orders `4(q + 2) ∈ {6844, 7516, 8860, 9436, 9532, 9564}`), symmetric conference
-matrices (`n = 146`), and Turyn's symmetric real doubling of complex-symmetric quaternary Hadamard
-matrices `(X, Y)` over `ℤ`.
+Core definitions and foundational algebraic identities for skew-Hadamard matrices (smallest open
+order `n = 404 = 4 × 101` in the December 2026 census `arXiv:2612.12658`), symmetric Hadamard
+matrices (smallest open order `n = 428 = 4 × 107` and the five remaining open `q ≡ 5 (mod 8)`
+orders `4(q + 2) ∈ {7516, 8860, 9436, 9532, 9564}` below `10,000`), symmetric conference matrices
+(smallest open order `n = 146`), and Turyn's symmetric real doubling of complex-symmetric
+quaternary Hadamard matrices `(X, Y)` over `ℤ`.
 -/
 
 set_option autoImplicit false

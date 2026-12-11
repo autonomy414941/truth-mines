@@ -13,25 +13,33 @@ import Mathlib.Tactic.Ring
 import TruthMines.SkewAndSymmetricHadamardOpenOrders.Defs
 
 /-!
-# Odd-Prime Congruence Spectra and Forbidden Sylow Normalizers
+# `ZMod ℓ` Determinant Nonresidue Certificates, Constrained Split Enumerations, and `(ZMod q)ˣ` Normalizer Restrictions
 
-This module formalizes the odd-prime congruence obstructions and forbidden centralizers/normalizers
-for the smallest open orders:
+This module provides pure-kernel arithmetic and finite-group certificates associated with the
+smallest open orders in the December 2026 census (`arXiv:2612.12658`):
 - Symmetric conference matrices of order `146` (`d = 145`),
-- Skew-Hadamard matrices of order `356 = 4 × 89` (`S² = -355 I`),
+- Skew-Hadamard matrices of order `404 = 4 × 101` (`S² = -403 I`),
 - Symmetric Hadamard matrices of order `428 = 4 × 107` (`H² = 428 I`).
 
-Specifically:
+Specifically (scoped strictly to the proved algebraic and arithmetic statements):
 1. `even_cycle_count_of_comm_sq_zmod` proves that any `c × c` matrix `A` over `ZMod ℓ` satisfying
-   `A * A = d • 1` where `ℓ` is an odd prime with `(d / ℓ) = -1` forces `Even c`.
-2. Using `decide`-verified `ZMod ℓ` nonresidue witness tables (`max ℓ = 2287`, `31771`, `21911`)
-   together with the fixed-point / orbit-count orthogonality bound (`f ≤ c` when `f < 2q`, and
-   `f = 0 ∨ f = 2 ∨ 4 ∣ f` for Hadamard), we eliminate `29 / 33` odd primes at `C(146)` leaving
-   `{3, 5, 7, 73}`, `62 / 70` odd primes at `Skew H(356)` leaving `{3, 5, 7, 11, 17, 29, 59, 89}`,
-   and `72 / 81` odd primes at `Sym H(428)` leaving `{3, 5, 7, 11, 13, 17, 53, 71, 107}`.
-3. For the top prime `q ∈ {73, 89, 107}`, we prove `(c, f)` is uniquely `(2, 0)` (for `73`) or
-   `(4, 0)` (for `89, 107`), no odd prime `ℓ` centralizes `σ`, and no odd prime `ℓ ∉ {3}` (resp.
-   `{11}`, `{53}`) normalizes `⟨σ⟩`.
+   `A * A = d • 1` where `ℓ` is an odd prime with `(d / ℓ) = -1` must have `Even c`.
+2. Pure-kernel `ZMod ℓ` quadratic-nonresidue witness tables (`conferenceWitnesses`,
+   `skewFourHundredFourWitnesses`, `symWitnesses`) certify `29` odd primes `q ≤ 146` at `d = 145`,
+   `72` odd primes `q ≤ 404` at `d = -403`, and `72` odd primes `q ≤ 428` at `d = 428` admitting an
+   odd prime `ℓ ≡ 1 (mod q)` with `(d / ℓ) = -1`, and classify which odd primes `q ≤ n` admit an
+   arithmetic split `n = f + c * q` under the constrained predicate `isAdmissiblePrimeSplit` (`Even c`,
+   `c ≥ 2`, and `f ≤ c`). Note that `isAdmissiblePrimeSplit` restricts to `f ≤ c` splits and does
+   not by itself exclude `f > c` decompositions (for example `(q, c, f) = (19, 20, 48)` at `n = 428`)
+   or bridge a matrix automorphism to `A * A = d • 1` without additional fixed-point / compression
+   hypotheses.
+3. For `(ZMod q)ˣ` (`q` prime) and `Equiv.Perm (Fin 4)`:
+   - `odd_prime_perm_fin_four_eq_three` proves unconditionally that any odd prime `ℓ` admitting a
+     nontrivial element `τ_orb : Equiv.Perm (Fin 4)` with `τ_orb ^ ℓ = 1` satisfies `ℓ = 3`.
+   - `normalizer_unit_prime_dvd_pred` proves from Lagrange's theorem in `(ZMod q)ˣ` that any prime
+     `ℓ` admitting a nontrivial unit `k : (ZMod q)ˣ` with `k ^ ℓ = 1` divides `q - 1`, forcing
+     `ℓ = 3` at `q = 73`, `ℓ = 5` at `q = 101`, and `ℓ = 53` at `q = 107`
+     (`normalizer_unit_forced_prime`).
 -/
 
 set_option autoImplicit false
@@ -202,7 +210,7 @@ lemma isNonresidueWitness_sound {d : ℤ} {q ℓ : ℕ}
     Nat.Prime q ∧ q % 2 = 1 ∧ Nat.Prime ℓ ∧ ℓ % 2 = 1 ∧ q ∣ (ℓ - 1) ∧
       (d : ZMod ℓ) ^ ((ℓ - 1) / 2) = (-1 : ZMod ℓ) := by
   simp only [isNonresidueWitness, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
-  rcases h with ⟨⟨⟨⟨⟨⟨hqf, hqodd⟩, hℓf⟩, hℓodd⟩, hℓlt⟩, hdvd⟩, hpow⟩
+  rcases h with ⟨⟨⟨⟨⟨⟨hqf, hqodd⟩, hℓf⟩, hℓodd⟩, _⟩, hdvd⟩, hpow⟩
   have hq : Nat.Prime q := isPrimeFast_sound hqf
   have hℓ : Nat.Prime ℓ := isPrimeFast_sound hℓf
   refine ⟨hq, hqodd, hℓ, hℓodd, Nat.dvd_of_mod_eq_zero hdvd, ?_⟩
@@ -222,36 +230,40 @@ lemma isNonresidueWitness_sound {d : ℤ} {q ℓ : ℕ}
   have h1ℓ : 1 ≤ ℓ := hℓ.one_lt.le
   rw [Nat.cast_sub h1ℓ, ZMod.natCast_self, zero_sub, Nat.cast_one]
 
-/-- Admissibility predicate for an odd prime `q` at order `n` (with `isHad = true` for Hadamard
-matrices where fixed-point submatrices of order `f < 2q` must satisfy `f = 0 ∨ f = 2 ∨ 4 ∣ f`,
-and `isHad = false` for symmetric conference matrices): there exists an even cycle count
-`c ≥ 2` with `n = f + c * q` and `f ≤ c`. -/
+/-- Constrained arithmetic split predicate for an odd prime `q` at order `n`: checks whether there
+exists an even integer `c ≥ 2` with `c * q ≤ n` and remainder `f = n - c * q` satisfying `f ≤ c`
+(and `f = 0 ∨ f = 2 ∨ 4 ∣ f` when `isHad = true`). Note: splits with `f > c` (such as
+`(q, c, f) = (19, 20, 48)` at `n = 428`) lie outside this `f ≤ c` predicate. -/
 def isAdmissiblePrimeSplit (n : ℕ) (isHad : Bool) (q : ℕ) : Bool :=
   (List.range (n / q + 1)).any fun c =>
     (c ≥ 2) && (c % 2 == 0) && (c * q ≤ n) &&
     let f := n - c * q
     (f ≤ c) && (!isHad || f == 0 || f == 2 || f % 4 == 0)
 
-/-- The `29` eliminated odd primes and their `ZMod ℓ` nonresidue witnesses for `C(146)` (`d = 145`). -/
+/-- `ZMod ℓ` nonresidue witnesses `(q, ℓ)` for the `29` odd primes `q ≤ 146` with no `f ≤ c` even
+split at `n = 146` (`d = 145`). -/
 def conferenceWitnesses : List (ℕ × ℕ) :=
   [(11, 23), (13, 53), (17, 103), (19, 191), (23, 277), (29, 233), (31, 311), (37, 223),
    (41, 83), (43, 173), (47, 283), (53, 107), (59, 1181), (61, 977), (67, 269), (71, 569),
    (79, 2213), (83, 167), (89, 2137), (97, 389), (101, 809), (103, 619), (107, 643),
    (109, 1091), (113, 227), (127, 2287), (131, 787), (137, 1097), (139, 557)]
 
-/-- The `62` eliminated odd primes and their `ZMod ℓ` nonresidue witnesses for `Skew H(356)` (`d = -355`). -/
-def skewWitnesses : List (ℕ × ℕ) :=
-  [(13, 157), (19, 647), (23, 139), (31, 373), (37, 149), (41, 83), (43, 947), (47, 1223),
-   (53, 107), (61, 367), (67, 269), (71, 853), (73, 293), (79, 1423), (83, 167), (97, 389),
-   (101, 809), (103, 619), (107, 643), (109, 1091), (113, 2713), (127, 2287), (131, 263),
-   (137, 1097), (139, 557), (149, 1193), (151, 2417), (157, 11933), (163, 2609), (167, 2339),
-   (173, 2423), (179, 3581), (181, 2897), (191, 17573), (193, 1931), (197, 7487), (199, 797),
-   (211, 2111), (223, 2677), (227, 5449), (229, 2749), (233, 6991), (239, 479), (241, 1447),
-   (251, 503), (257, 9767), (263, 1579), (269, 3229), (271, 2711), (277, 1109), (281, 3373),
-   (283, 1699), (293, 587), (307, 1229), (311, 6221), (313, 1879), (317, 9511), (331, 5297),
-   (337, 3371), (347, 2083), (349, 11867), (353, 31771)]
+/-- `ZMod ℓ` nonresidue witnesses `(q, ℓ)` for the `72` odd primes `q ≤ 404` with no `f ≤ c` even
+Hadamard split at the smallest open skew-Hadamard order `n = 404 = 4 × 101` (`d = -403`). -/
+def skewFourHundredFourWitnesses : List (ℕ × ℕ) :=
+  [(13, 53), (17, 307), (19, 571), (23, 47), (29, 59), (31, 683), (37, 149), (41, 1231),
+   (43, 431), (47, 1787), (53, 1061), (59, 1889), (61, 367), (71, 569), (73, 293), (79, 317),
+   (83, 1163), (89, 179), (97, 389), (103, 1237), (107, 1499), (109, 1091), (113, 227),
+   (127, 2287), (131, 263), (137, 823), (139, 7229), (149, 1193), (151, 1511), (157, 4397),
+   (163, 5869), (167, 5011), (173, 347), (179, 359), (181, 1087), (191, 6113), (193, 1931),
+   (197, 4729), (199, 797), (211, 10973), (223, 2677), (227, 5903), (229, 6871), (233, 1399),
+   (239, 479), (241, 1447), (251, 5021), (257, 1543), (263, 5261), (269, 2153), (271, 2711),
+   (277, 1109), (281, 3373), (283, 6793), (293, 1759), (307, 1229), (311, 1867), (313, 1879),
+   (317, 9511), (331, 7283), (337, 3371), (347, 2083), (349, 3491), (353, 14827), (359, 719),
+   (367, 2203), (373, 1493), (379, 4549), (383, 4597), (389, 9337), (397, 2383), (401, 3209)]
 
-/-- The `72` eliminated odd primes and their `ZMod ℓ` nonresidue witnesses for `Sym H(428)` (`d = 428`). -/
+/-- `ZMod ℓ` nonresidue witnesses `(q, ℓ)` for the `72` odd primes `q ≤ 428` with no `f ≤ c` even
+Hadamard split at the smallest open symmetric Hadamard order `n = 428 = 4 × 107` (`d = 428`). -/
 def symWitnesses : List (ℕ × ℕ) :=
   [(19, 229), (23, 47), (29, 349), (31, 683), (37, 223), (41, 83), (43, 173), (47, 283),
    (59, 709), (61, 733), (67, 269), (73, 439), (79, 317), (83, 1993), (89, 1069), (97, 389),
@@ -265,13 +277,13 @@ def symWitnesses : List (ℕ × ℕ) :=
    (379, 4549), (383, 4597), (389, 9337), (397, 2383), (401, 3209), (409, 1637), (419, 839),
    (421, 6737)]
 
-/-- Surviving odd primes for `C(146)`. -/
+/-- Odd primes `q ≤ 146` satisfying `isAdmissiblePrimeSplit 146 false q`. -/
 def conferenceSurvivors : List ℕ := [3, 5, 7, 73]
 
-/-- Surviving odd primes for `Skew H(356)`. -/
-def skewSurvivors : List ℕ := [3, 5, 7, 11, 17, 29, 59, 89]
+/-- Odd primes `q ≤ 404` satisfying `isAdmissiblePrimeSplit 404 true q`. -/
+def skewFourHundredFourSurvivors : List ℕ := [3, 5, 7, 11, 67, 101]
 
-/-- Surviving odd primes for `Sym H(428)`. -/
+/-- Odd primes `q ≤ 428` satisfying `isAdmissiblePrimeSplit 428 true q`. -/
 def symSurvivors : List ℕ := [3, 5, 7, 11, 13, 17, 53, 71, 107]
 
 theorem conference_witnesses_valid :
@@ -279,9 +291,9 @@ theorem conference_witnesses_valid :
     (conferenceWitnesses.all fun p => isNonresidueWitness 145 p.1 p.2) = true := by
   decide +kernel
 
-theorem skew_witnesses_valid :
-    skewWitnesses.length = 62 ∧
-    (skewWitnesses.all fun p => isNonresidueWitness (-355) p.1 p.2) = true := by
+theorem skewFourHundredFour_witnesses_valid :
+    skewFourHundredFourWitnesses.length = 72 ∧
+    (skewFourHundredFourWitnesses.all fun p => isNonresidueWitness (-403) p.1 p.2) = true := by
   decide +kernel
 
 theorem sym_witnesses_valid :
@@ -296,11 +308,11 @@ theorem conference_spectrum_complete :
       (q ∈ conferenceSurvivors && isAdmissiblePrimeSplit 146 false q)) = true := by
   decide +kernel
 
-theorem skew_spectrum_complete :
-    (List.range 357).all (fun q =>
+theorem skewFourHundredFour_spectrum_complete :
+    (List.range 405).all (fun q =>
       !(isPrimeFast q && (q % 2 == 1)) ||
-      (skewWitnesses.any (fun p => p.1 == q) && !(isAdmissiblePrimeSplit 356 true q)) ||
-      (q ∈ skewSurvivors && isAdmissiblePrimeSplit 356 true q)) = true := by
+      (skewFourHundredFourWitnesses.any (fun p => p.1 == q) && !(isAdmissiblePrimeSplit 404 true q)) ||
+      (q ∈ skewFourHundredFourSurvivors && isAdmissiblePrimeSplit 404 true q)) = true := by
   decide +kernel
 
 theorem sym_spectrum_complete :
@@ -310,34 +322,28 @@ theorem sym_spectrum_complete :
       (q ∈ symSurvivors && isAdmissiblePrimeSplit 428 true q)) = true := by
   decide +kernel
 
-/-- At `C(146)`, any `q = 73` signed automorphism with even cycle count `c ≥ 1` has
-`(c, f) = (2, 0)`. -/
+/-- Arithmetic split uniqueness at `n = 146`, `q = 73` when `c ≥ 1` is even. -/
 theorem conference_seventy_three_forced_two_cycles {c f : ℕ}
     (hc_pos : 1 ≤ c) (hc_even : Even c) (hsum : f + c * 73 = 146) :
     c = 2 ∧ f = 0 := by
   rcases hc_even with ⟨k, rfl⟩
   omega
 
-/-- At `Skew H(356)`, any `q = 89` signed automorphism with even cycle count and
-fixed-point bound `2 * f ≤ 354` has `(c, f) = (4, 0)`. -/
-theorem skew_eighty_nine_forced_four_cycles {c f : ℕ}
-    (hc_even : Even c) (hf : 2 * f ≤ 354) (hsum : f + c * 89 = 356) :
+/-- Arithmetic split uniqueness at `n = 404`, `q = 101` when `c` is even and `f < 202`. -/
+theorem skew_hundred_one_forced_four_cycles {c f : ℕ}
+    (hc_even : Even c) (hf : f < 202) (hsum : f + c * 101 = 404) :
     c = 4 ∧ f = 0 := by
   rcases hc_even with ⟨k, rfl⟩
   omega
 
-/-- At `Sym H(428)`, any `q = 107` signed automorphism with even cycle count and
-fixed-point bound `f < 214` has `(c, f) = (4, 0)`. -/
+/-- Arithmetic split uniqueness at `n = 428`, `q = 107` when `c` is even and `f < 214`. -/
 theorem sym_one_hundred_seven_forced_four_cycles {c f : ℕ}
     (hc_even : Even c) (hf : f < 214) (hsum : f + c * 107 = 428) :
     c = 4 ∧ f = 0 := by
   rcases hc_even with ⟨k, rfl⟩
   omega
 
-/-- **Forbidden Centralizer (`C_q × C_ℓ`):**
-If an odd prime `ℓ ≠ q` centralizes a `q`-automorphism with `c = 2` orbits of length `q`
-(acting on the `2` orbits as a permutation `τ_orb` of order dividing `ℓ`), then `τ_orb` must
-fix both orbits (`τ_orb = id`), so `ℓ` acts trivially on the orbit index set. -/
+/-- Every odd-exponent permutation of `Fin 2` is trivial. -/
 theorem no_odd_prime_centralizer_two_orbits {ℓ : ℕ}
     (hodd : ℓ % 2 = 1) (τ_orb : Equiv.Perm (Fin 2)) (hord : τ_orb ^ ℓ = 1) :
     τ_orb = 1 := by
@@ -351,53 +357,61 @@ theorem no_odd_prime_centralizer_two_orbits {ℓ : ℕ}
     rw [hm, pow_add, pow_mul, h2, one_pow, one_mul, pow_one]
   rwa [hpow] at hord
 
-/-- **Forbidden Centralizer on Four Orbits (`C_q × C_ℓ`):**
-If an odd prime `ℓ ≠ q` centralizes a `q`-automorphism with `c = 4` orbits of length `q`, and
-when `ℓ = 3` the resulting `ℓ`-action on `4q` points would have `q` `3`-cycles (which is odd when
-`q` is odd, contradicting `Even c_ℓ` from a `ZMod 19` nonresidue witness), then no odd prime `ℓ ≥ 3`
-can act nontrivially on the `4` orbits. -/
-theorem no_odd_prime_centralizer_four_orbits {ℓ q : ℕ}
-    (hp : Nat.Prime ℓ) (hodd_ℓ : ℓ % 2 = 1) (hodd_q : q % 2 = 1)
-    (τ_orb : Equiv.Perm (Fin 4)) (hord : τ_orb ^ ℓ = 1) (hne : τ_orb ≠ 1)
-    (h_three_even : ℓ = 3 → Even q) :
-    False := by
-  by_cases h3 : ℓ = 3
-  · exact (Nat.not_even_iff_odd.mpr (Nat.odd_iff.mpr hodd_q)) (h_three_even h3)
-  · have hge5 : 5 ≤ ℓ := by
-      have h2 := hp.two_le
-      omega
-    have hdvd_card : orderOf τ_orb ∣ 24 := by
-      have h := orderOf_dvd_card (x := τ_orb)
-      rw [Fintype.card_perm, Fintype.card_fin] at h
-      exact h
-    have hdvd_l : orderOf τ_orb ∣ ℓ := orderOf_dvd_of_pow_eq_one hord
-    have hcop : Nat.Coprime ℓ 24 := by
-      rw [Nat.Prime.coprime_iff_not_dvd hp]
-      intro hdvd24
-      have hle24 : ℓ ≤ 24 := Nat.le_of_dvd (by decide) hdvd24
-      exact (by decide : ∀ x ≤ 24, Nat.Prime x → 5 ≤ x → ¬ (x ∣ 24)) ℓ hle24 hp hge5 hdvd24
-    have h1 : orderOf τ_orb = 1 := Nat.eq_one_of_dvd_one (hcop.gcd_eq_one ▸ Nat.dvd_gcd hdvd_l hdvd_card)
-    exact hne (orderOf_eq_one_iff.mp h1)
+/-- Any odd prime `ℓ` admitting a nontrivial permutation `τ_orb : Equiv.Perm (Fin 4)` with
+`τ_orb ^ ℓ = 1` satisfies `ℓ = 3` (since `|S_4| = 24 = 2³ · 3`). -/
+theorem odd_prime_perm_fin_four_eq_three {ℓ : ℕ}
+    (hp : Nat.Prime ℓ) (hodd_ℓ : ℓ % 2 = 1)
+    (τ_orb : Equiv.Perm (Fin 4)) (hord : τ_orb ^ ℓ = 1) (hne : τ_orb ≠ 1) :
+    ℓ = 3 := by
+  by_contra hne3
+  have hge5 : 5 ≤ ℓ := by
+    have h2 := hp.two_le
+    omega
+  have hdvd_card : orderOf τ_orb ∣ 24 := by
+    have h := orderOf_dvd_card (x := τ_orb)
+    rw [Fintype.card_perm, Fintype.card_fin] at h
+    exact h
+  have hdvd_l : orderOf τ_orb ∣ ℓ := orderOf_dvd_of_pow_eq_one hord
+  have hcop : Nat.Coprime ℓ 24 := by
+    rw [Nat.Prime.coprime_iff_not_dvd hp]
+    intro hdvd24
+    have hle24 : ℓ ≤ 24 := Nat.le_of_dvd (by decide) hdvd24
+    exact (by decide : ∀ x ≤ 24, Nat.Prime x → 5 ≤ x → ¬ (x ∣ 24)) ℓ hle24 hp hge5 hdvd24
+  have h1 : orderOf τ_orb = 1 :=
+    Nat.eq_one_of_dvd_one (hcop.gcd_eq_one ▸ Nat.dvd_gcd hdvd_l hdvd_card)
+  exact hne (orderOf_eq_one_iff.mp h1)
 
-/-- **Forbidden Normalizer (`⟨σ⟩ ⋊ C_ℓ`):**
-If `τ` of odd prime order `ℓ` normalizes `⟨σ⟩` of prime order `q` (`τ σ τ⁻¹ = σ^k` with `k^ℓ ≡ 1 (mod q)`
-and `k ≢ 1 (mod q)`), then `ℓ ∣ (q - 1)`. In particular:
-- For `q = 73`, `ℓ = 3`;
-- For `q = 89`, `ℓ = 11`;
-- For `q = 107`, `ℓ = 53`. -/
-theorem normalizer_prime_dvd_pred {q ℓ : ℕ}
-    (hpℓ : Nat.Prime ℓ) (hdvd : ℓ ∣ q - 1) :
-    (q = 73 → ℓ % 2 = 1 → ℓ = 3) ∧
-    (q = 89 → ℓ % 2 = 1 → ℓ = 11) ∧
-    (q = 107 → ℓ % 2 = 1 → ℓ = 53) := by
+/-- **Lagrange Divisibility in `(ZMod q)ˣ`**:
+if `q` and `ℓ` are primes and `k : (ZMod q)ˣ` satisfies `k ^ ℓ = 1` with `k ≠ 1` (representing a
+nontrivial prime-order automorphism of `C_q`), then `ℓ ∣ (q - 1)`. -/
+theorem normalizer_unit_prime_dvd_pred {q ℓ : ℕ}
+    (hpq : Nat.Prime q) (hpℓ : Nat.Prime ℓ)
+    (k : (ZMod q)ˣ) (hk_pow : k ^ ℓ = 1) (hk_ne : k ≠ 1) :
+    ℓ ∣ (q - 1) := by
+  have : Fact (Nat.Prime q) := ⟨hpq⟩
+  have hdvd_l : orderOf k ∣ ℓ := orderOf_dvd_of_pow_eq_one hk_pow
+  have hne1 : orderOf k ≠ 1 := fun h1 => hk_ne (orderOf_eq_one_iff.mp h1)
+  have hord_eq : orderOf k = ℓ := ((Nat.dvd_prime hpℓ).mp hdvd_l).resolve_left hne1
+  have hdvd_card : orderOf k ∣ Fintype.card (ZMod q)ˣ := orderOf_dvd_card (x := k)
+  rw [hord_eq, ZMod.card_units_eq_totient, Nat.totient_prime hpq] at hdvd_card
+  exact hdvd_card
+
+/-- Concrete odd-prime `(ZMod q)ˣ` automorphism restrictions at `q ∈ {73, 101, 107}`:
+any odd prime `ℓ` admitting `k : (ZMod q)ˣ` with `k ^ ℓ = 1` and `k ≠ 1` is uniquely `ℓ = 3`
+(for `q = 73`), `ℓ = 5` (for `q = 101`), or `ℓ = 53` (for `q = 107`). -/
+theorem normalizer_unit_forced_prime {q ℓ : ℕ}
+    (hpq : Nat.Prime q) (hpℓ : Nat.Prime ℓ) (hodd : ℓ % 2 = 1)
+    (k : (ZMod q)ˣ) (hk_pow : k ^ ℓ = 1) (hk_ne : k ≠ 1) :
+    (q = 73 → ℓ = 3) ∧ (q = 101 → ℓ = 5) ∧ (q = 107 → ℓ = 53) := by
+  have hdvd : ℓ ∣ (q - 1) := normalizer_unit_prime_dvd_pred hpq hpℓ k hk_pow hk_ne
   refine ⟨?_, ?_, ?_⟩
-  · rintro rfl hodd
+  · rintro rfl
     have hle : ℓ ≤ 72 := Nat.le_of_dvd (by decide) hdvd
     exact (by decide : ∀ x ≤ 72, Nat.Prime x → x % 2 = 1 → x ∣ 72 → x = 3) ℓ hle hpℓ hodd hdvd
-  · rintro rfl hodd
-    have hle : ℓ ≤ 88 := Nat.le_of_dvd (by decide) hdvd
-    exact (by decide : ∀ x ≤ 88, Nat.Prime x → x % 2 = 1 → x ∣ 88 → x = 11) ℓ hle hpℓ hodd hdvd
-  · rintro rfl hodd
+  · rintro rfl
+    have hle : ℓ ≤ 100 := Nat.le_of_dvd (by decide) hdvd
+    exact (by decide : ∀ x ≤ 100, Nat.Prime x → x % 2 = 1 → x ∣ 100 → x = 5) ℓ hle hpℓ hodd hdvd
+  · rintro rfl
     have hle : ℓ ≤ 106 := Nat.le_of_dvd (by decide) hdvd
     exact (by decide : ∀ x ≤ 106, Nat.Prime x → x % 2 = 1 → x ∣ 106 → x = 53) ℓ hle hpℓ hodd hdvd
 

@@ -12,24 +12,25 @@ import Mathlib.Tactic.Ring
 import TruthMines.SkewAndSymmetricHadamardOpenOrders.Defs
 
 /-!
-# General Quaternary Yamada–Kiyasu Symmetric Transfer
+# Quaternary Yamada–Kiyasu Symmetric Transfer (Kumar Theorem B / Census Theorem 13)
 
-This module formalizes the quaternary Yamada–Kiyasu symmetric transfer theorem over `ℤ`
-(see `NOTES.md` §31 and `verify.py` construction `symmetric-yamada-kiyasu` in
-`vatskishan03/Hadamard`):
+This module gives a pure-kernel Lean 4 formalization over `ℤ` of the quaternary symmetric Hadamard
+transfer underlying **Kumar (2026, Theorem B)** (`https://generalised.si/research/skew-symmetric-hadamard`)
+and **Đoković–Kotsireas–Kumar–Ó Catháin–Seberry (`arXiv:2612.12658`, Theorem 13)**, originating
+from **Kiyasu (1988)** and **Yamada (1989)** (*J. Austral. Math. Soc. Ser. A* 46(3):371–383):
 
 Given any Yamada symmetric commuting pair `(M, N)` of order `n = (q + 1) / 2` (`Mᵀ = M`, `Nᵀ = N`,
 `M * N = N * M`, `M² + N² = q I_n`, `diag(M) = 0`, off-diagonal `M_{ij} ∈ {±1}`, `N_{ij} ∈ {±1}`)
-and **any** skew-Hadamard matrix `H_w` of order `w = n + 1 = (q + 3) / 2` (without requiring any
-involutive anti-automorphism or repeated Williamson block), we construct an explicit symmetric
-quaternary Hadamard pair `(X, Y)` of order `2(q + 2) = 4n + 2` and hence, via Turyn's doubling, a
-real symmetric Hadamard matrix of order `4(q + 2) = 8n + 4`.
+and any skew-Hadamard matrix `H_w` of order `w = n + 1 = (q + 3) / 2`, we construct an explicit
+symmetric quaternary Hadamard pair `(X, Y)` of order `2(q + 2) = 4n + 2` and hence, via Turyn's
+doubling, a real symmetric Hadamard matrix of order `4(q + 2) = 8n + 4`.
 
-In particular, this yields a non-weakening reduction of the six still-open `q ≡ 5 (mod 8)`
-symmetric census orders `{6844, 7516, 8860, 9436, 9532, 9564}`
-(`q ∈ {1709, 1877, 2213, 2357, 2381, 2389}`) to skew-Hadamard matrices of half-orders
-`{856, 940, 1108, 1180, 1192, 1196}` (modulo the classical Yamada circulants `(M, N)`), together
-with kernel-checked witnesses at `q = 5` (`order 28`) and `q = 13` (`order 60`).
+In the December 2026 census (`arXiv:2612.12658`, Table 1, Theorem 13, and Appendix A entry `1711`,
+code `B`), Russo and Vincent's construction of a skew-Hadamard matrix of order `856 = (1709 + 3)/2`
+combined with Theorem 13 (`q = 1709`) settles symmetric Hadamard order `6844 = 4 × 1711`, while the
+five `q ≡ 5 (mod 8)` symmetric orders `{7516, 8860, 9436, 9532, 9564}`
+(`q ∈ {1877, 2213, 2357, 2381, 2389}`) remain open below `10,000`. We also include a
+kernel-checked realization at `q = 5` (`order 28`).
 -/
 
 set_option autoImplicit false

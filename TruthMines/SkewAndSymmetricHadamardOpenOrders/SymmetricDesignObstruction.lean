@@ -1,23 +1,27 @@
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Matrix.Basic
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Universal Nonexistence of Symmetric Orthogonal Designs `OD(4n; 1, 1, 4n - 2)` for `n > 1`
+# Exact Classification and Universal `m > 4` Nonexistence of Symmetric `OD(m; 1, 1, m - 2)`
 
-This module formalizes the combinatorial obstruction ruling out symmetric orthogonal designs
-`OD(4n; 1, 1, 4n - 2)` for every `n > 1` (see `search/NOTES.md` §33, `vatskishan03/Hadamard`).
-Such a design would combine with any symmetric Hadamard matrix of order `2n + 2` to yield a
-symmetric Hadamard matrix of order `4n(2n + 1)` (including open symmetric census orders such as
-`4 · 903` and `4 · 1953`), and its Balonin-form searches were empirically empty for `t > 1`.
+This module establishes the complete characterization of symmetric orthogonal designs
+`OD(m; 1, 1, m - 2)` over `{0, 1, -1}` (`IsSymmetricOneOneDesign m P₁ P₂ N`):
 
-The proof is completely elementary: the two symmetric weight-1 signed permutation matrices `P₁, P₂`
-induce commuting involutions `τ₁, τ₂` with `τ₁ i ≠ τ₂ i` for all `i`, while anticommutation
-with the complementary symmetric block `N` forces `N i (τ₁ (τ₂ i)) = 0` for all `i`, hence every
-point is fixed by one of `τ₁, τ₂`, and each fixed-point set has cardinality at most `2`, forcing
-`4 * n ≤ 4`.
+1. **Universal upper bound (`symmetric_one_one_design_order_le_four`)**: Every symmetric
+   `OD(m; 1, 1, m - 2)` satisfies `m ≤ 4`. In particular (`no_symmetric_one_one_design_of_one_lt`),
+   **no symmetric `OD(4n; 1, 1, 4n - 2)` exists for any `n > 1`**, contrasting sharply with
+   skew-type `OD(n; 1, 1, n - 2)` designs (known at `n = 28, 52, 76, 100, ...`, powering Theorem 14
+   of `arXiv:2612.12658`).
+2. **Exact classification across all positive orders (`symmetric_one_one_design_exists_iff`)**:
+   Combining `m ≤ 4` with parity/support impossibility at `m = 1` and `m = 3` and explicit
+   kernel-verified realizations at `m = 2` and `m = 4`, for every `m ≥ 1`:
+   `(∃ P₁ P₂ N, IsSymmetricOneOneDesign m P₁ P₂ N) ↔ m = 2 ∨ m = 4`.
 -/
 
 set_option autoImplicit false
@@ -381,5 +385,145 @@ theorem no_symmetric_one_one_design_of_one_lt {n : ℕ} (hn : 1 < n)
   intro hD
   have hle := symmetric_one_one_design_order_le_four hD
   omega
+
+/-- No symmetric orthogonal design `OD(1; 1, 1, -1)` exists (`P₁² = 1` and `P₂² = 1` violate
+support disjointness at `(0, 0)`). -/
+theorem not_isSymmetricOneOneDesign_one
+    {P₁ P₂ N : Matrix (Fin 1) (Fin 1) ℤ} :
+    ¬ IsSymmetricOneOneDesign 1 P₁ P₂ N := by
+  intro hD
+  have h1 : P₁ 0 0 * P₁ 0 0 = 1 := by
+    have h := congr_fun (congr_fun hD.first_sq 0) 0
+    simpa [Matrix.mul_apply] using h
+  have h2 : P₂ 0 0 * P₂ 0 0 = 1 := by
+    have h := congr_fun (congr_fun hD.second_sq 0) 0
+    simpa [Matrix.mul_apply] using h
+  have hp := hD.entries_partition 0 0
+  have hnn : 0 ≤ N 0 0 * N 0 0 := mul_self_nonneg (N 0 0)
+  linarith
+
+/-- No symmetric orthogonal design `OD(3; 1, 1, 1)` exists: anticommutation `P₁ P₂ + P₂ P₁ = 0`
+with `P₂² = I₃` forces `tr(P₁) = 0`, whose square is even, whereas `P₁² = I₃` and `P₁ᵀ = P₁`
+force `∑ᵢ (P₁ i i)² = 3 - 2((P₁ 0 1)² + (P₁ 0 2)² + (P₁ 1 2)²)` to be odd. -/
+theorem not_isSymmetricOneOneDesign_three
+    {P₁ P₂ N : Matrix (Fin 3) (Fin 3) ℤ} :
+    ¬ IsSymmetricOneOneDesign 3 P₁ P₂ N := by
+  intro hD
+  have hconj : P₁ + P₂ * P₁ * P₂ = 0 := by
+    calc
+      P₁ + P₂ * P₁ * P₂ = P₁ * (P₂ * P₂) + (P₂ * P₁) * P₂ := by
+        rw [hD.second_sq, Matrix.mul_one]
+      _ = (P₁ * P₂ + P₂ * P₁) * P₂ := by rw [add_mul, ← Matrix.mul_assoc]
+      _ = 0 := by rw [hD.first_second_anti, zero_mul]
+  have ha0 : (P₁ + P₂ * P₁ * P₂) 0 0 = 0 := congr_fun (congr_fun hconj 0) 0
+  have ha1 : (P₁ + P₂ * P₁ * P₂) 1 1 = 0 := congr_fun (congr_fun hconj 1) 1
+  have ha2 : (P₁ + P₂ * P₁ * P₂) 2 2 = 0 := congr_fun (congr_fun hconj 2) 2
+  simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_three] at ha0 ha1 ha2
+  have hb00 := congr_fun (congr_fun hD.second_sq 0) 0
+  have hb11 := congr_fun (congr_fun hD.second_sq 1) 1
+  have hb22 := congr_fun (congr_fun hD.second_sq 2) 2
+  have hb01 := congr_fun (congr_fun hD.second_sq 0) 1
+  have hb02 := congr_fun (congr_fun hD.second_sq 0) 2
+  have hb12 := congr_fun (congr_fun hD.second_sq 1) 2
+  simp only [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_three] at hb00 hb11 hb22 hb01 hb02 hb12
+  have hs2_10 : P₂ 1 0 = P₂ 0 1 := by
+    have := congr_fun (congr_fun hD.second_symm 0) 1; simpa using this
+  have hs2_20 : P₂ 2 0 = P₂ 0 2 := by
+    have := congr_fun (congr_fun hD.second_symm 0) 2; simpa using this
+  have hs2_21 : P₂ 2 1 = P₂ 1 2 := by
+    have := congr_fun (congr_fun hD.second_symm 1) 2; simpa using this
+  have hs1_10 : P₁ 1 0 = P₁ 0 1 := by
+    have := congr_fun (congr_fun hD.first_symm 0) 1; simpa using this
+  have hs1_20 : P₁ 2 0 = P₁ 0 2 := by
+    have := congr_fun (congr_fun hD.first_symm 0) 2; simpa using this
+  have hs1_21 : P₁ 2 1 = P₁ 1 2 := by
+    have := congr_fun (congr_fun hD.first_symm 1) 2; simpa using this
+  have h01_ne : (0 : Fin 3) ≠ 1 := by decide
+  have h02_ne : (0 : Fin 3) ≠ 2 := by decide
+  have h12_ne : (1 : Fin 3) ≠ 2 := by decide
+  simp only [hs2_10, hs2_20, hs2_21, hs1_10, hs1_20, hs1_21, h01_ne, h02_ne, h12_ne, ↓reduceIte]
+    at ha0 ha1 ha2 hb00 hb11 hb22 hb01 hb02 hb12
+  have htr_twice : 2 * (P₁ 0 0 + P₁ 1 1 + P₁ 2 2) = 0 := by
+    have hident :
+        2 * (P₁ 0 0 + P₁ 1 1 + P₁ 2 2) =
+          ((P₁ 0 0 +
+              ((P₂ 0 0 * P₁ 0 0 + P₂ 0 1 * P₁ 0 1 + P₂ 0 2 * P₁ 0 2) * P₂ 0 0 +
+               (P₂ 0 0 * P₁ 0 1 + P₂ 0 1 * P₁ 1 1 + P₂ 0 2 * P₁ 1 2) * P₂ 0 1 +
+               (P₂ 0 0 * P₁ 0 2 + P₂ 0 1 * P₁ 1 2 + P₂ 0 2 * P₁ 2 2) * P₂ 0 2)) +
+           (P₁ 1 1 +
+              ((P₂ 0 1 * P₁ 0 0 + P₂ 1 1 * P₁ 0 1 + P₂ 1 2 * P₁ 0 2) * P₂ 0 1 +
+               (P₂ 0 1 * P₁ 0 1 + P₂ 1 1 * P₁ 1 1 + P₂ 1 2 * P₁ 1 2) * P₂ 1 1 +
+               (P₂ 0 1 * P₁ 0 2 + P₂ 1 1 * P₁ 1 2 + P₂ 1 2 * P₁ 2 2) * P₂ 1 2)) +
+           (P₁ 2 2 +
+              ((P₂ 0 2 * P₁ 0 0 + P₂ 1 2 * P₁ 0 1 + P₂ 2 2 * P₁ 0 2) * P₂ 0 2 +
+               (P₂ 0 2 * P₁ 0 1 + P₂ 1 2 * P₁ 1 1 + P₂ 2 2 * P₁ 1 2) * P₂ 1 2 +
+               (P₂ 0 2 * P₁ 0 2 + P₂ 1 2 * P₁ 1 2 + P₂ 2 2 * P₁ 2 2) * P₂ 2 2))) -
+          (P₁ 0 0 * ((P₂ 0 0 * P₂ 0 0 + P₂ 0 1 * P₂ 0 1 + P₂ 0 2 * P₂ 0 2) - 1) +
+           P₁ 1 1 * ((P₂ 0 1 * P₂ 0 1 + P₂ 1 1 * P₂ 1 1 + P₂ 1 2 * P₂ 1 2) - 1) +
+           P₁ 2 2 * ((P₂ 0 2 * P₂ 0 2 + P₂ 1 2 * P₂ 1 2 + P₂ 2 2 * P₂ 2 2) - 1) +
+           2 * P₁ 0 1 * (P₂ 0 0 * P₂ 0 1 + P₂ 0 1 * P₂ 1 1 + P₂ 0 2 * P₂ 1 2) +
+           2 * P₁ 0 2 * (P₂ 0 0 * P₂ 0 2 + P₂ 0 1 * P₂ 1 2 + P₂ 0 2 * P₂ 2 2) +
+           2 * P₁ 1 2 * (P₂ 0 1 * P₂ 0 2 + P₂ 1 1 * P₂ 1 2 + P₂ 1 2 * P₂ 2 2)) := by
+      ring
+    rw [ha0, ha1, ha2, hb00, hb11, hb22, hb01, hb02, hb12] at hident
+    linarith
+  have htr : P₁ 0 0 + P₁ 1 1 + P₁ 2 2 = 0 := by omega
+  have hf00 := congr_fun (congr_fun hD.first_sq 0) 0
+  have hf11 := congr_fun (congr_fun hD.first_sq 1) 1
+  have hf22 := congr_fun (congr_fun hD.first_sq 2) 2
+  simp only [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_three,
+    hs1_10, hs1_20, hs1_21, ↓reduceIte] at hf00 hf11 hf22
+  have hparity :
+      2 * (P₁ 0 0 * P₁ 1 1 + P₁ 0 0 * P₁ 2 2 + P₁ 1 1 * P₁ 2 2 -
+        P₁ 0 1 * P₁ 0 1 - P₁ 0 2 * P₁ 0 2 - P₁ 1 2 * P₁ 1 2) = -3 := by
+    have hsq0 : (P₁ 0 0 + P₁ 1 1 + P₁ 2 2) * (P₁ 0 0 + P₁ 1 1 + P₁ 2 2) = 0 := by
+      rw [htr]; ring
+    linarith
+  omega
+
+/-- Explicit symmetric `OD(2; 1, 1, 0)` realization (`P₁ = [[0, 1], [1, 0]]`,
+`P₂ = [[1, 0], [0, -1]]`, `N = 0`). -/
+theorem symmetricOneOneDesign_two_exists :
+    ∃ P₁ P₂ N : Matrix (Fin 2) (Fin 2) ℤ, IsSymmetricOneOneDesign 2 P₁ P₂ N := by
+  let P₁ : Matrix (Fin 2) (Fin 2) ℤ := Matrix.of ![![0, 1], ![1, 0]]
+  let P₂ : Matrix (Fin 2) (Fin 2) ℤ := Matrix.of ![![1, 0], ![0, -1]]
+  let N : Matrix (Fin 2) (Fin 2) ℤ := 0
+  refine ⟨P₁, P₂, N, by decide, by decide, by decide, ?_, by decide, by decide, by decide,
+    by decide, by decide, by decide⟩
+  intro i j
+  fin_cases i <;> fin_cases j <;> decide
+
+/-- Explicit symmetric `OD(4; 1, 1, 2)` realization. -/
+theorem symmetricOneOneDesign_four_exists :
+    ∃ P₁ P₂ N : Matrix (Fin 4) (Fin 4) ℤ, IsSymmetricOneOneDesign 4 P₁ P₂ N := by
+  let P₁ : Matrix (Fin 4) (Fin 4) ℤ :=
+    Matrix.of ![![1, 0, 0, 0], ![0, -1, 0, 0], ![0, 0, 0, 1], ![0, 0, 1, 0]]
+  let P₂ : Matrix (Fin 4) (Fin 4) ℤ :=
+    Matrix.of ![![0, 1, 0, 0], ![1, 0, 0, 0], ![0, 0, -1, 0], ![0, 0, 0, 1]]
+  let N : Matrix (Fin 4) (Fin 4) ℤ :=
+    Matrix.of ![![0, 0, 1, -1], ![0, 0, 1, 1], ![1, 1, 0, 0], ![-1, 1, 0, 0]]
+  refine ⟨P₁, P₂, N, by decide, by decide, by decide, ?_, by decide, by decide, by decide,
+    by decide, by decide, by decide⟩
+  intro i j
+  fin_cases i <;> fin_cases j <;> decide
+
+/-- **Complete Classification of Symmetric Orthogonal Designs `OD(m; 1, 1, m - 2)`**:
+for every positive integer `m ≥ 1`, a symmetric orthogonal design `OD(m; 1, 1, m - 2)` over
+`{0, 1, -1}` exists if and only if `m = 2` or `m = 4`. -/
+theorem symmetric_one_one_design_exists_iff {m : ℕ} (hm : 1 ≤ m) :
+    (∃ P₁ P₂ N : Matrix (Fin m) (Fin m) ℤ, IsSymmetricOneOneDesign m P₁ P₂ N) ↔
+      (m = 2 ∨ m = 4) := by
+  constructor
+  · rintro ⟨P₁, P₂, N, hD⟩
+    have hle : m ≤ 4 := symmetric_one_one_design_order_le_four hD
+    have hcases : m = 1 ∨ m = 2 ∨ m = 3 ∨ m = 4 := by omega
+    rcases hcases with rfl | rfl | rfl | rfl
+    · exact False.elim (not_isSymmetricOneOneDesign_one hD)
+    · exact Or.inl rfl
+    · exact False.elim (not_isSymmetricOneOneDesign_three hD)
+    · exact Or.inr rfl
+  · rintro (rfl | rfl)
+    · exact symmetricOneOneDesign_two_exists
+    · exact symmetricOneOneDesign_four_exists
 
 end TruthMines.SkewAndSymmetricHadamardOpenOrders
