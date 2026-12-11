@@ -1,5 +1,5 @@
 import TruthMines.Frontier
-import TruthMines.JesmanowiczPythagorean.LuInfiniteFamilyAndTeraiObstruction
+import TruthMines.JesmanowiczPythagorean.GeneralParametrizationAndScaledClasses
 
 /-!
 # Named Questions and Frontier for Jeśmanowicz's Conjecture on Pythagorean Triples (1956)
@@ -16,7 +16,12 @@ This module registers **Jeśmanowicz's Conjecture** (Zenon Jeśmanowicz, *Wiadom
    theorem and Jeśmanowicz's `(15, 8, 17)` theorem;
 3. machine-checked counterexamples (`(7, 2, 3)` and the infinite family `(2^k - 1, 2, 2^k + 1)`)
    refuting Terai's 1994 pure-exponential generalization and proving why `(p, q, r) = (2, 2, 2)` is
-   essential.
+   essential;
+4. Stage 2 full Euclid parametrization bijection `(u^2 - v^2, 2 u v, u^2 + v^2)` with `mod 4` and
+   `ZMod p` congruence laws, general scaled (`n ≥ 1`) max-exponent dominance `x, y ≤ z ⟹ (2, 2, 2)`
+   and `p`-adic valuation forcing, unconditional scaled settlement of `(3 n)^x + (4 n)^y = (5 n)^z`
+   for every `n ≥ 1` possessing a prime divisor `p ∉ {2, 3, 5}`, and scaled Lu infinite-family
+   exponent restrictions.
 -/
 
 set_option autoImplicit false
@@ -107,5 +112,73 @@ def JesmanowiczTeraiGeneralizationObstructions : Prop :=
 theorem jesmanowiczTeraiGeneralizationObstructions_proved :
     JesmanowiczTeraiGeneralizationObstructions :=
   terai_1994_conjecture_obstructions
+
+/-- **Euclid Parametrization Bijection `(u^2 - v^2, 2 u v, u^2 + v^2)` and Prime/Mod-4 Residue Laws**:
+Every normalized primitive Pythagorean triple `(a, b, c)` (`Even b`) arises from `1 ≤ v < u` with
+`Nat.Coprime u v` and `¬ (2 ∣ u + v)` via `(u^2 - v^2, 2 u v, u^2 + v^2)` and vice versa; in any
+positive exponential solution `(u^2 - v^2)^x + (2 u v)^y = (u^2 + v^2)^z`, `2 ∣ u ∧ Odd v` forces
+`Even x`, and every prime `p ∣ u` satisfies `(-1)^x v^{2x} ≡ v^{2z} (mod p)`. -/
+@[open_question, search_keys "Euclid parametrization Pythagorean" "Jesmanowicz u^2 - v^2 2uv u^2 + v^2" "Jesmanowicz congruence mod p"]
+def JesmanowiczEuclidParametrizationAndCongruences : Prop :=
+  (∀ a b c : ℕ, PrimitivePythagoreanTripleNat a b c →
+    ∃ u v : ℕ, 1 ≤ v ∧ v < u ∧ Nat.Coprime u v ∧ ¬ (2 ∣ u + v) ∧
+      a = u ^ 2 - v ^ 2 ∧ b = 2 * u * v ∧ c = u ^ 2 + v ^ 2) ∧
+  (∀ u v : ℕ, 1 ≤ v → v < u → Nat.Coprime u v → ¬ (2 ∣ u + v) →
+    PrimitivePythagoreanTripleNat (u ^ 2 - v ^ 2) (2 * u * v) (u ^ 2 + v ^ 2)) ∧
+  (∀ u v x y z : ℕ, 1 ≤ v → v < u → Nat.Coprime u v → ¬ (2 ∣ u + v) → 1 ≤ y →
+    (u ^ 2 - v ^ 2) ^ x + (2 * u * v) ^ y = (u ^ 2 + v ^ 2) ^ z →
+      ((2 ∣ u ∧ Odd v) → (u ^ 2 - v ^ 2) % 4 = 3 ∧ Even x) ∧
+      (∀ p : ℕ, Nat.Prime p → p ∣ u →
+        (-1 : ZMod p) ^ x * (v : ZMod p) ^ (2 * x) = (v : ZMod p) ^ (2 * z)))
+
+theorem jesmanowiczEuclidParametrizationAndCongruences_proved :
+    JesmanowiczEuclidParametrizationAndCongruences := by
+  refine ⟨fun _ _ _ h => euclid_primitive_parametrization h,
+    fun _ _ hv1 hvu hcop hpar => primitive_of_euclid_params hv1 hvu hcop hpar, ?_⟩
+  intro u v x y z hv1 hvu hcop hpar hy1 hEq
+  rcases euclid_param_congruence_constraints hv1 hvu hcop hpar hy1 hEq with ⟨h1, _, h3⟩
+  exact ⟨h1, h3⟩
+
+/-- **Scaled Dominance (`x, y ≤ z`), `p`-Adic Exponent Matching, and Unconditional Scaled
+Sierpiński / Lu Classes (`n > 1`, Deng–Cohen Type)**:
+1. For every Pythagorean triple `(a, b, c)` and every `n ≥ 1`, `(a n)^x + (b n)^y = (c n)^z` with
+   `x ≤ z` and `y ≤ z` forces `(x, y, z) = (2, 2, 2)`.
+2. For every primitive `(a, b, c)` and even `n ≥ 1` (`2 ∣ n`), `x ≤ y` forces `x = z` (hence
+   `x = y ⟹ (2, 2, 2)`).
+3. For **every** scale `n ≥ 1` (even or odd) possessing a prime divisor `p ∉ {2, 3, 5}`,
+   `(3 n)^x + (4 n)^y = (5 n)^z` holds iff `(x, y, z) = (2, 2, 2)`.
+4. For Lu's infinite family `(4^k - 1, 2^{k+1}, 4^k + 1)` (`k ≥ 1`) and any `n ≥ 1` possessing a
+   prime divisor `p ∤ (4^k - 1) · 2^{k+1} · (4^k + 1)`, `x = z < y` is impossible and any
+   non-`(2, 2, 2)` solution satisfies `y = z`, `Even y`, and `4 ≤ y < x`. -/
+@[open_question, search_keys "Deng Cohen 1999 scaled Jesmanowicz" "(3n)^x + (4n)^y = (5n)^z" "scaled Lu family Jesmanowicz"]
+def JesmanowiczScaledDominanceAndSierpinskiLuClasses : Prop :=
+  (∀ a b c n x y z : ℕ, PythagoreanTripleNat a b c →
+    1 ≤ n → 1 ≤ x → 1 ≤ y → 1 ≤ z → x ≤ z → y ≤ z →
+    (a * n) ^ x + (b * n) ^ y = (c * n) ^ z → x = 2 ∧ y = 2 ∧ z = 2) ∧
+  (∀ a b c n x y z : ℕ, PrimitivePythagoreanTripleNat a b c →
+    1 ≤ n → 2 ∣ n → 1 ≤ x → 1 ≤ y → 1 ≤ z → x ≤ y →
+    (a * n) ^ x + (b * n) ^ y = (c * n) ^ z →
+    x = z ∧ (x = y → x = 2 ∧ y = 2 ∧ z = 2)) ∧
+  (∀ n x y z : ℕ, 1 ≤ n →
+    (∃ p : ℕ, Nat.Prime p ∧ p ∣ n ∧ p ≠ 2 ∧ p ≠ 3 ∧ p ≠ 5) →
+    1 ≤ x → 1 ≤ y → 1 ≤ z →
+    (3 * n) ^ x + (4 * n) ^ y = (5 * n) ^ z → x = 2 ∧ y = 2 ∧ z = 2) ∧
+  (∀ k n x y z : ℕ, 1 ≤ k → 1 ≤ n →
+    (∃ p : ℕ, Nat.Prime p ∧ p ∣ n ∧
+      ¬ (p ∣ 4 ^ k - 1) ∧ ¬ (p ∣ 2 ^ (k + 1)) ∧ ¬ (p ∣ 4 ^ k + 1)) →
+    1 ≤ x → 1 ≤ y → 1 ≤ z →
+    ((4 ^ k - 1) * n) ^ x + (2 ^ (k + 1) * n) ^ y = ((4 ^ k + 1) * n) ^ z →
+      (x = 2 ∧ y = 2 ∧ z = 2) ∨ (y = z ∧ Even y ∧ 4 ≤ y ∧ y < x))
+
+theorem jesmanowiczScaledDominanceAndSierpinskiLuClasses_proved :
+    JesmanowiczScaledDominanceAndSierpinskiLuClasses :=
+  ⟨fun _ _ _ _ _ _ _ hp hn1 hx1 hy1 hz1 hxz hyz hEq =>
+      scaled_max_le_z_iff hp hn1 hx1 hy1 hz1 hxz hyz hEq,
+   fun _ _ _ _ _ _ _ hp hn1 h2n hx1 hy1 hz1 hxy hEq =>
+      scaled_even_scale_x_le_y hp hn1 h2n hx1 hy1 hz1 hxy hEq,
+   fun _ _ _ _ hn1 hp hx1 hy1 hz1 hEq =>
+      jesmanowicz_sierpinski_scaled_coprime_prime hn1 hp hx1 hy1 hz1 hEq,
+   fun _ _ _ _ _ hk1 hn1 hp hx1 hy1 hz1 hEq =>
+      jesmanowicz_lu_family_scaled_constraints hk1 hn1 hp hx1 hy1 hz1 hEq⟩
 
 end TruthMines.JesmanowiczPythagorean
