@@ -1,0 +1,22 @@
+# Zeta Moments, the Lindelöf Hypothesis, Gonek–Hejhal Negative Derivative Moments, and Divisor Hyperbola / Cubic-Log Barriers
+
+Pure-kernel Lean 4 formalization (`0 sorry`, `0 native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]` only, targeted Mathlib imports) advancing the AIM Number Theory problem lists on **moments of zeta and correlations of divisor sums (`aimpl-zetamoments`)**, **moments of the derivative of $L$-functions (`aimpl-lprime`)**, and **`riemann-hypothesis-grh`** directly on Mathlib's `riemannZeta`, `deriv riemannZeta`, `hardyZ`, and `Nat.divisors`.
+
+## Module Structure
+
+1. **`DirichletEtaStripBoundsAndCauchyDerivatives.lean`**:
+   - **Parametric Bochner–Abel Continuation at $\beta = 0$ (`abelZeroContinuation_spec`)**: Proves holomorphy and sharp half-plane norm control $\|\mathcal{A}_f(s)\| \le C \|s\| / \operatorname{Re} s$ on $\{\operatorname{Re} s > 0\}$ for any arithmetic function with uniformly bounded partial sums.
+   - **Global Alternating Dirichlet Eta Identity (`one_sub_two_cpow_mul_riemannZeta_eq_dirichletEta`)**: Proves $(1 - 2^{1 - s})\,\zeta(s) = \eta(s)$ across $\{\operatorname{Re} s > 0, s \ne 1\}$ via Dirichlet convolution on $\{\operatorname{Re} s > 1\}$ and three overlapping convex half-planes/strips.
+   - **Unconditional Explicit Critical-Strip, `hardyZ`, and Cauchy Derivative Bounds (`riemannZeta_critical_strip_explicit_bound`, `riemannZeta_critical_line_explicit_bound`, `hardyZ_explicit_linear_bound`, `riemannZeta_quarter_strip_linear_bound`, `deriv_riemannZeta_critical_line_explicit_bound`, `iterated_deriv_two_riemannZeta_critical_line_bound`)**: Establishes explicit global bounds $|\mathtt{hardyZ}(t)| = \|\zeta(1/2 + it)\| \le 2(\sqrt{2} + 1)\sqrt{1/4 + t^2}$, $\|\zeta'(1/2 + it)\| \le 96(\sqrt{1/4 + t^2} + 1/4)$, and $\|\zeta''(1/2 + it)\| \le 1536(\sqrt{1/4 + t^2} + 1/4)$ for all $t \in \mathbb{R}$.
+
+2. **`LindelofMomentEquivalenceAndGonekHejhal.lean`**:
+   - **Full Unconditional Two-Way Hardy–Littlewood (1923) & Dyadic Moment Equivalences (`lindelofHypothesis_iff_hardyZ_growth`, `lindelofHypothesis_iff_all_even_moments`, `even_moment_halving_reduction`, `lindelofHypothesis_iff_dyadic_moments`)**: Discharges narrow-spike Lipschitz control unconditionally using Module 1's Cauchy derivative bound to prove `LindelofHypothesis ↔ ∀ k ≥ 1, ZetaEvenMomentBound k ↔ ∀ m : ℕ, ZetaEvenMomentBound (2 ^ m)` with zero auxiliary growth assumptions.
+   - **Unconditional Explicit Close-Pair `ζ'(ρ)` Bound & Gonek–Hejhal Negative-Moment Barriers (`hardyZ_close_zeros_unconditional_explicit_deriv_bound`, `gonek_hejhal_negative_moment_lower_bound`, `gonek_hejhal_negative_moment_close_pair_blowup`)**: Eliminates external second-derivative bounds between any two zeros $\gamma_1 < \gamma_2$ of `hardyZ`, proves the discrete power-mean lower bound $|Z|^{2k+1} \le (\sum_{\gamma \in Z} \|\zeta'(1/2 + i\gamma)\|)^{2k} J_{-k}(Z)$, and establishes the single-close-pair blowup barrier on $J_{-k}(Z)$.
+
+3. **`DivisorHyperbolaCubicMomentAndBarriers.lean`**:
+   - **Exact Asymmetric & Symmetric Dirichlet Hyperbola Identities (`asymmetric_hyperbola_exact_identity`, `dirichlet_hyperbola_exact_identity`, `divisor_summatory_explicit_asymptotic`)**: Proves $(\sum_{n \le N} d(n)) + A B = \sum_{a \le A} \lfloor N/a \rfloor + \sum_{b \le B} \lfloor N/b \rfloor$ for all $A B \le N < (A+1)(B+1)$ and $|\sum_{n \le N} d(n) - (2 N H_{\lfloor\sqrt{N}\rfloor} - N)| \le 2\sqrt{N} + 1$ for all $N \ge 1$.
+   - **Phase-Blind Asymmetric Hyperbola `√N` Barrier (`hyperbola_nonoscillatory_sqrt_barrier`)**: Proves $\sqrt{N} \le (A + B)/2$ (with equality iff $A = B = \sqrt{N}$) for all positive cuts $A B \ge N$, showing that asymmetric hyperbola splitting cannot improve on $O(\sqrt{N})$ without fractional-part phase cancellation.
+   - **Ramanujan's Unconditional Cubic-Log Second-Moment Divisor Theorem (`divisor_second_moment_harmonic_cube_lower_bound`, `divisor_second_moment_cubic_log_lower_bound`, `divisor_second_moment_dominates_cauchy_schwarz_by_log`)**: Proves $\frac{1}{108} N (\log N)^3 \le \sum_{n=1}^N d(n)^2$ for every $N \ge 1$ and an unbounded $(\log N)/432$ amplification ratio above the Cauchy–Schwarz floor $(\sum_{n=1}^N d(n))^2 / N$ for all $N \ge 4$.
+
+4. **`Questions.lean`**:
+   - Registers the three settled master theorems alongside three open frontier questions (`LindelofHypothesisConjecture`, `DirichletDivisorQuarterErrorConjecture`, `GonekHejhalFirstNegativeMomentConjecture`).
