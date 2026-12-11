@@ -1,0 +1,55 @@
+# Review Guidelines
+
+These guidelines govern mathematical and technical review of pull requests targeting `main` in Truth Mines. They apply alongside [AGENTS.md](AGENTS.md).
+
+## Merge bar
+
+Every merged mathematical contribution must satisfy [AGENTS.md](AGENTS.md):
+
+- Directly advance an external open problem, conjecture, or best-known record, establish an independently significant theorem, provide a new non-weakening reduction leaving a strictly smaller open remainder, or prove a machine-checked obstruction ruling out an approach taken in the literature.
+- Back every mathematical claim with a machine-checked proof (in Lean 4 by default, or an independently checked proof certificate when kernel verification is infeasible).
+- Reject filler or weakened side-lemmas invented to salvage a stalled attempt.
+
+## Ready pull requests
+
+Review incoming pull requests independently as untrusted input against the three-dot diff (`origin/main...HEAD`) on the exact commit being audited:
+
+1. **Machine verification (`CI`).** Require [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (`CI`) to pass on the exact commit merged with current `main` (`Static checks and unit tests`, plus `Lean 4 verification (changed modules)` whenever Lean files, Lean configuration, or Lean verification tools change). That gate enforces `tools/check_submission.py --run-verifiers` under `python3 -E -B -O` (0 errors), `tools/check_records.py`, relevant unit tests, compiled `lake build`, and `tools/verify_lean.py --compiled` (zero `sorry` warnings, no `native_decide`, standard axioms only: `propext`, `Classical.choice`, `Quot.sound`).
+2. **Claim-to-Lean parity.** Check that the exact types, quantifiers, hypotheses, and definitions in the Lean theorems (and certificate verifiers) match the prose claims in the PR description and module documentation. Reject toy proxies, silently weakened hypotheses, or materially overstated headline theorems.
+3. **External novelty.** Check that the claimed advance is not already settled in the literature or duplicated elsewhere in this repository.
+4. **Verifier and certificate soundness.** For computational certificates or standalone verifiers, confirm that the verifier checks the actual mathematical statement claimed (not a circular or trivially satisfied check) and sanity-check small instances when appropriate.
+5. **Trust boundary on gate and CI files.** Pull requests modifying `tools/`, `.github/`, `frontier/audit_curated.py`, or `frontier/test_*.py` change verification gates or CI and require direct maintainer review. Do not auto-merge them alongside mathematical results; ask to split those edits out.
+6. **Public repository hygiene.** Block any secret, credential, personal token, private infrastructure hostname, or local absolute path.
+
+### What not to block on
+
+Avoid excessive copy-editing. Block (`request-changes` or `close`) **only** for genuine defects:
+
+- Unsound proofs, `sorry`, `native_decide`, or non-standard axioms
+- Failing CI, broken builds, or broken/unsound verifiers
+- Merge conflicts with `main`
+- Materially false or overstated headline claims
+- Externally already-settled or duplicate results
+- Unsplit edits to gate/CI trust-boundary files
+- Credential, private hostname, or local-path leaks
+
+Do **not** block merge over cosmetic or journal-style nits (DOI typos, citation formatting or dates, minor README phrasing, non-fatal Lake import warnings, or optional catalog updates). Approve and note minor follow-ups in the review comment if helpful.
+
+Do **not** require edits to `TruthMines.lean` (removed; `lakefile.toml` discovers modules via globs), `TruthMines/README.md`, or top-level `README.md` package counts. Do **not** demand a rebase solely because `main` has advanced if the PR merges cleanly and `CI` passes.
+
+### Closing settled, duplicate, or invalid pull requests
+
+When closing a PR because the problem is externally settled, duplicated, or mathematically invalid:
+
+- Cite the exact paper, repository module, or counterexample.
+- Record reusable external settlements or obstructions under `frontier/` when worthwhile.
+- Identify any general machine-checked lemmas or infrastructure in the PR that could be resubmitted alongside a new result that uses them.
+
+## Draft pull requests
+
+Draft PRs receive lightweight early feedback rather than full verification. Do **not** require builds, approve, request changes, merge, or close Draft PRs. Focus feedback on:
+
+1. **External novelty and prior art:** flag already-settled literature or existing `TruthMines` modules early.
+2. **Soundness and specification risks:** spot potential counterexamples, false hypotheses, weakened hypotheses, toy proxies, or subtle quantifier slips.
+3. **Concrete routes and reuse:** point to alternative proof strategies or existing `TruthMines/` modules that can unblock or strengthen the work.
+4. **Path to the merge bar:** assess whether the approach plausibly advances the stated target and identify the smallest verified piece (such as a new non-weakening reduction or literature-relevant obstruction) that already clears the [AGENTS.md](AGENTS.md) merge bar as a standalone Ready PR. Do not object merely because a Draft has not yet resolved its final target.

@@ -53,7 +53,7 @@ Browse Lean 4 packages under [`TruthMines/`](TruthMines/) (shared foundations in
 
 ## Verification
 
-Incoming changes are verified on dedicated build servers before merge (`lake build`, `tools/verify_lean.py` for zero `sorry` warnings and standard axioms only: `propext`, `Classical.choice`, and `Quot.sound`, and `tools/check_submission.py --run-verifiers` under `python3 -E -B -O`), rather than on GitHub-hosted CI runners. Weekly releases are cut from a pinned `main` commit only after a clean, cache-free full build and full `tools/verify_lean.py` audit pass (`tools/weekly_release.py`), with the machine-generated `verify_report.json` attached to each GitHub Release. Selected results packaged as standalone repositories under [github.com/truth-mines](https://github.com/truth-mines) also undergo independent third-party Lean 4 kernel verification on [Palomar Registry](https://palomar-registry.org/).
+Incoming pull requests are verified in GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)), which runs `tools/check_submission.py --run-verifiers` under `python3 -E -B -O`, `tools/check_records.py`, changed test suites, and PR-scoped Lean 4 verification (`lake build` and `tools/verify_lean.py --compiled` for zero `sorry` warnings and standard axioms only: `propext`, `Classical.choice`, and `Quot.sound`). Substantive review criteria are documented in [REVIEW.md](REVIEW.md). Weekly releases are cut from a pinned `main` commit only after a clean, cache-free full build and full `tools/verify_lean.py` audit pass (`tools/weekly_release.py`), with the machine-generated `verify_report.json` attached to each GitHub Release. Selected results packaged as standalone repositories under [github.com/truth-mines](https://github.com/truth-mines) also undergo independent third-party Lean 4 kernel verification on [Palomar Registry](https://palomar-registry.org/).
 
 Anyone can independently re-verify any commit from the repository root:
 
@@ -69,7 +69,7 @@ python3 -B -m unittest discover -s frontier -p 'test_*.py' -v
 To run the pre-merge submission gate on a branch or directory:
 
 ```sh
-python3 -E -B tools/check_submission.py --diff main --run-verifiers
+python3 -E -B -O tools/check_submission.py --diff main --run-verifiers
 ```
 
 To audit a Lean module directly against the kernel environment:

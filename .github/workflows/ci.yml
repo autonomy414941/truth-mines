@@ -77,7 +77,12 @@ jobs:
             base_sha="$(git rev-parse --verify -q HEAD^2 >/dev/null && git rev-parse HEAD^1 || git rev-parse HEAD~1)"
           fi
           head_sha="$(git rev-parse HEAD)"
-          echo "Resolved checkout_ref=$checkout_ref base_sha=$base_sha head_sha=$head_sha"
+          if [ "$checkout_ref" = "pull_request/merge" ] || [[ "$checkout_ref" == */merge ]]; then
+            pr_head_sha="$(git rev-parse --verify -q HEAD^2 || echo "$head_sha")"
+          else
+            pr_head_sha="$head_sha"
+          fi
+          echo "Resolved checkout_ref=$checkout_ref base_sha=$base_sha head_sha=$head_sha pr_head_sha=$pr_head_sha"
           printf 'base_sha=%s\nhead_sha=%s\ncheckout_ref=%s\n' "$base_sha" "$head_sha" "$checkout_ref" >> "$GITHUB_OUTPUT"
 
       - name: Classify changed files and run static guards
@@ -206,7 +211,13 @@ jobs:
               base_sha="$([[ "$CHECKOUT_REF" == */merge ]] && git rev-parse --verify -q HEAD^2 >/dev/null && git rev-parse HEAD^1 || git merge-base "$default_base" HEAD)"
             fi
           fi
-          echo "Using base_sha=$base_sha head_sha=$(git rev-parse HEAD)"
+          head_sha="$(git rev-parse HEAD)"
+          if [ "$CHECKOUT_REF" = "pull_request/merge" ] || [[ "$CHECKOUT_REF" == */merge ]]; then
+            pr_head_sha="$(git rev-parse --verify -q HEAD^2 || echo "$head_sha")"
+          else
+            pr_head_sha="$head_sha"
+          fi
+          echo "Using base_sha=$base_sha head_sha=$head_sha pr_head_sha=$pr_head_sha"
           echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
 
       - name: Set up Python
