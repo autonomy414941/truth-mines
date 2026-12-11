@@ -317,3 +317,11 @@ determinant reduction and unconditional solutions of major Case-2 Subcase-2b reg
     (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_twenty_nine_fiftieths_twelfth`) and the
     expanded `3`-vs-`1` master theorem
     `coveredBySmallerHomothets_ninety_one_of_threeVsOne_expanded_mcCormick_master`.
+
+31. `SymmetricMultiBlockerObbtWiring.lean` — Pure-kernel arbitrary-depth Spatial Branch-and-Bound
+    domain-splitting soundness (`boxHolds_split`), `S_3` hub-fixing contact-matrix invariance and
+    blocker-direction transport (`permutedContactMatrix_eq_self_of_isThreeVsOne_fix_three`,
+    `transport_blocker_dir_of_isThreeVsOne_fix_three`), closed-form `.edge 3 true false false`
+    direction (`threeVsOne_contactQuarterDir_edgeSourceZero`), curved window bilinear bounds
+    (`threeVsOne_curved_window_bilinear_bounds`), and simultaneous `9`-vector `(W, DG3, ED)`
+    polar subsystem extraction (`extract_symmetricGroup_six_blocker_subsystem`).
