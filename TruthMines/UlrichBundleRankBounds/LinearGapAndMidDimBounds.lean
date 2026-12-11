@@ -1,14 +1,15 @@
 import TruthMines.UlrichBundleRankBounds.KroneckerChernEngine
 
 /-!
-# Closure of the `m ≤ 44` All-`D ≥ 2` Linear Gap and Intermediate All-`D ≥ 3` Superlinear Bounds
+# Closure of the `m ≤ 44` All-`D ≥ 2` Linear Gap and Intermediate Bounds for Ulrich Chern Data
 
 Defines strict bounded-depth evaluation wrappers for the radix-`2^768` Kronecker engine,
 verifies the universal power-sum polynomial tables `p2KTable` (`D = 2 + t`, `j ≤ 44`) and
 `p3KTable` (`D = 3 + t`, `j ≤ 46`), closes the `6 ≤ n ≤ 42` linear lower-bound gap of
-Lopez–Raychaudhury–Takahashi (`arXiv:2607.03944v2`, Theorem 1) across all degrees `D ≥ 2`
-and all characteristics `char(k) ≥ 0`, and certifies all-`D ≥ 3` superlinear certificates
-for ranks `1 ≤ r ≤ 65` (`m ≥ 31 ⟹ rk(E) ≥ 60`).
+Lopez–Raychaudhury–Takahashi (`arXiv:2607.03944v2`, Theorem 1) for the numerical Chern-data
+axioms `UlrichHypersurfaceChernData m D r` across all `D ≥ 2`, and certifies all-`D ≥ 3`
+superlinear certificates for ranks `1 ≤ r ≤ 65` (`m ≥ 31 ⟹ r ≥ 60`). The geometric passage
+from an arbitrary Ulrich bundle to `UlrichHypersurfaceChernData` lies outside the formal proof.
 -/
 
 set_option autoImplicit false

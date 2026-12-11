@@ -29,14 +29,15 @@ theorem:
    at `deg P_r + deg Q_r` vanishes on the left and equals `r · lc(P_r) · lc(Q_r) ≠ 0` on the right.
    Consequently, for **every** `r ≥ 1` there exists `j₀ > r` such that `C_{j₀}(r, D) ∈ ℚ[D]` has
    nonzero `D^{j₀}` coefficient (and hence is nonzero for all `D ≥ D₀(r)`).
-3. **Uniform All-Degree (`D ≥ 2`), All-Characteristic Divergence Without Positivity
+3. **Uniform All-Degree (`D ≥ 2`) Divergence Without Positivity on Numerical Chern Data
    (`whitney_rank_unbounded_uniform_all_deg_all_char`,
    `ulrich_rank_unbounded_uniform_all_deg_all_char`)**:
    Combining high-degree non-vanishing of `C_{j₀(r)}(r, D)` (`D ≥ D₀(r)`) with the bounded-degree
    rank-vanishing bound `m ≤ (D + 1) r` (`2 ≤ D < D₀(r)`) proves that for every target rank `R`,
-   there exists `M` such that for **all** `m ≥ M`, **all** `D ≥ 2`, and **all** fields `k` of
-   arbitrary characteristic `char(k) ≥ 0`, every nonzero Ulrich bundle satisfies `R ≤ rk(E)` —
-   even without assuming Chern-number nonnegativity `γ_j ≥ 0`.
+   there exists `M` such that for **all** `m ≥ M` and **all** `D ≥ 2`, any
+   `WhitneyRankVanishingData m D r` (without assuming `γ_j ≥ 0`) — and hence any
+   `UlrichHypersurfaceChernData m D r` — satisfies `R ≤ r`. Constructing such numerical Chern data
+   from an arbitrary Ulrich bundle lies outside the formal proof.
 -/
 
 set_option autoImplicit false

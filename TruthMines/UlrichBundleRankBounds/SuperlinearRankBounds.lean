@@ -2,12 +2,13 @@ import TruthMines.UlrichBundleRankBounds.LinearGapAndMidDimBounds
 import TruthMines.UlrichBundleRankBounds.FixedDegreePositiveCharBounds
 
 /-!
-# Uniform All-`D ≥ 3`, All-Characteristic Superlinear Rank Bounds up to `rk(E) ≥ 114`
+# Uniform All-`D ≥ 3` Superlinear Rank Bounds up to `r ≥ 114` for Ulrich Chern Data
 
 Completes the pure-kernel `decide` certification of high-rank certificates `66 ≤ r ≤ 113`
-for `D = 3 + t` (`t ≥ 0`), establishing uniform degree-independent and characteristic-free
-superlinear Ulrich bundle rank lower bounds up to `m ≥ 43 ⟹ rk(E) ≥ 102` and
-`m ≥ 47 ⟹ rk(E) ≥ 114`.
+for `D = 3 + t` (`t ≥ 0`), establishing uniform degree-independent rank lower bounds for the
+numerical Chern-data axioms `UlrichHypersurfaceChernData m D r` up to `m ≥ 43 ⟹ r ≥ 102` and
+`m ≥ 47 ⟹ r ≥ 114`. The geometric passage from an arbitrary Ulrich bundle to
+`UlrichHypersurfaceChernData` lies outside the formal proof.
 -/
 
 set_option autoImplicit false

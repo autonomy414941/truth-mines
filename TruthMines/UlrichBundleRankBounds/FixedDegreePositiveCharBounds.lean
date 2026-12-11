@@ -1,14 +1,16 @@
 import TruthMines.UlrichBundleRankBounds.KroneckerChernEngine
 
 /-!
-# Fixed-Degree Positive-Characteristic Integral Chow Bounds for Ulrich Bundles
+# Fixed-Degree Numerical Integral-Chow Bounds for Ulrich Chern Data
 
-Pure-kernel `decide` certification of characteristic-free rank lower bounds for Ulrich bundles
-on projective hypersurfaces of degrees `D ∈ {2, 3, 5, 6}` via strict `SInt` reduction and
-integral Chow `0`-cycle integrality `D · γ_j ∈ ℤ`, settling Buchweitz–Greuel–Schreyer
-Conjecture B in arbitrary characteristic `char(k) ≥ 0` on cubic fivefolds/sixfolds
-(`D = 3, m ∈ {5, 6} ⟹ r ≥ 6 > 4`), quintic fivefolds/sixfolds (`D = 5, m ∈ {5, 6} ⟹ r ≥ 4`),
-quadrics for `m ∈ {1..8, 10}`, and sextics for `m ∈ {1..8, 13, 14}` (`m ≥ 13 ⟹ r ≥ 72 > 64`).
+Pure-kernel `decide` certification of rank lower bounds for numerical integral-Chow Ulrich Chern
+data `IntegralUlrichHypersurfaceChernData m D r` at degrees `D ∈ {2, 3, 5, 6}` via strict `SInt`
+reduction and the integrality axiom `D · γ_j ∈ ℤ`. Scoped to the Ulrich numerical Chern-data
+case of Buchweitz–Greuel–Schreyer Conjecture B (`D = 3, m ∈ {5, 6} ⟹ r ≥ 6 > 4`;
+`D = 5, m ∈ {5, 6} ⟹ r ≥ 4`; `D = 2, m ∈ {1..8, 10}`; `D = 6, m ∈ {1..8, 13, 14}` with
+`m ≥ 13 ⟹ r ≥ 72 > 64`). Both the geometric construction of `IntegralUlrichHypersurfaceChernData`
+from an arbitrary Ulrich bundle and non-split ACM bundles without an Ulrich resolution lie
+outside the formal proof.
 -/
 
 set_option autoImplicit false

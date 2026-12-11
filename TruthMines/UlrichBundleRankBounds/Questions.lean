@@ -5,41 +5,56 @@ import TruthMines.UlrichBundleRankBounds.SuperlinearRankBounds
 import TruthMines.UlrichBundleRankBounds.AsymptoticRankDivergence
 
 /-!
-# Named Questions and Frontier for Ulrich Bundle Rank Bounds on Projective Hypersurfaces
+# Named Questions and Frontier for Numerical Ulrich Chern-Data Rank Bounds on Projective Hypersurfaces
 
-This module registers our machine-checked advances and method obstructions toward
-**Buchweitz–Greuel–Schreyer Conjecture B** (1987) and characteristic-free rank lower bounds for
-Ulrich vector bundles on projective hypersurfaces `X ⊂ ℙ^{m+1}_k` (`m ≥ 3, D ≥ 2`), together with
-the open Chern-positivity and positive-characteristic divisibility frontier:
+This module registers our machine-checked advances and method obstructions for numerical Chern-data
+models (`UlrichHypersurfaceChernData`, `IntegralUlrichHypersurfaceChernData`, and
+`WhitneyRankVanishingData`) motivated by the Ulrich case of **Buchweitz–Greuel–Schreyer
+Conjecture B** (1987) on projective hypersurfaces `X ⊂ ℙ^{m+1}_k` (`m ≥ 3, D ≥ 2`), together with
+the open Chern-positivity and rank-bound frontier:
 
-* **Characteristic-free four-term Whitney identification & Bernoulli power-sum formula**
-  (`CharacteristicFreeWhitneyUlrichChernIdentity`), removing the `char(k) = 0` and odd-dimension
-  Hirzebruch–Riemann–Roch / Weak-Lefschetz hypotheses of Dhillon, Ramanathan, and Visscher
-  (`arXiv:2612.10140v1`, Lemma 5.4, December 7, 2026) for all `0 ≤ j < m`.
-* **All-`D ≥ 2`, all-characteristic closure of the `m ≤ 44` linear lower-bound gap**
+**Scope & Geometric Step (outside the formal proof):**
+The full Buchweitz–Greuel–Schreyer Conjecture B concerns arbitrary non-split arithmetically
+Cohen–Macaulay (ACM) vector bundles, which need not admit an Ulrich resolution; every BGS-related
+conclusion in this module is scoped strictly to the **Ulrich numerical Chern-data case**.
+Geometrically, for an Ulrich bundle `E` of rank `r` on `X ⊂ ℙ^{m+1}_k`, restricting the
+Eisenbud–Schreyer linear resolution `0 → O_{ℙ^{m+1}}(-1)^{⊕ r D} → O_{ℙ^{m+1}}^{⊕ r D} → i_* E → 0`
+to `X` yields the four-term exact sequence `0 → E(-D) → O_X(-1)^{⊕ r D} → O_X^{⊕ r D} → E → 0`.
+Applying Whitney's Chern product formula `c_t(E(-D)) = (1 - h t)^{r D} c_t(E)` in `A^*(X)` and
+the line-bundle twist formula, intersecting with hyperplane powers `h^{m-k}` (`1 ≤ k ≤ m`),
+taking degrees, and setting `γ_j := (1 / D) deg_X(c_j(E) · h^{m-j})` yields `whitney_four_term`,
+while global generation of `E` yields `gamma_nonneg` and Fulton's integral Chow ring yields
+`deg_mul_gamma_int`. That geometric construction of `UlrichHypersurfaceChernData` /
+`IntegralUlrichHypersurfaceChernData` from an arbitrary Ulrich bundle lies **outside** the formal
+Lean proof; all verified theorems below take the numerical Chern-data structure as input.
+
+* **Numerical four-term Whitney identification & Bernoulli power-sum formula**
+  (`CharacteristicFreeWhitneyUlrichChernIdentity`), proving uniqueness `γ_j = C_j(r, D)`
+  (`0 ≤ j < m`) and `m ≤ (D + 1) r` directly from `UlrichHypersurfaceChernData` (matching the
+  characteristic-free / arbitrary-dimension setting without HRR or Weak Lefschetz).
+* **All-`D ≥ 2` closure of the `m ≤ 44` linear lower-bound gap for `UlrichHypersurfaceChernData`**
   (`AllDegreeLinearUlrichRankGapClosure`), closing the `6 ≤ n ≤ 42` gap of Lopez, Raychaudhury,
-  and Takahashi (`arXiv:2607.03944v2`, Theorem 1, July 20, 2026) across all degrees `D ≥ 2` and
-  all characteristics `char(k) ≥ 0`.
-* **Uniform all-`D ≥ 3`, all-characteristic superlinear lower bounds up to `rk(E) ≥ 114`**
-  (`SuperlinearAllDegreeThreeUlrichRankBounds`), reaching `rk(E) ≥ 102` at `m ≥ 43` (`2.43×` the
-  LRT linear threshold `42`) and `rk(E) ≥ 114` at `m ≥ 47`.
-* **Positive-characteristic integral Chow divisibility and BGS instances**
+  and Takahashi (`arXiv:2607.03944v2`, Theorem 1, July 20, 2026) on numerical Chern data across
+  all `D ≥ 2`.
+* **Uniform all-`D ≥ 3` superlinear lower bounds up to `r ≥ 114` for `UlrichHypersurfaceChernData`**
+  (`SuperlinearAllDegreeThreeUlrichRankBounds`), reaching `r ≥ 102` at `m ≥ 43` (`2.43×` the
+  LRT linear threshold `42`) and `r ≥ 114` at `m ≥ 47`.
+* **Integral Chow divisibility and Ulrich-scoped BGS instances on `IntegralUlrichHypersurfaceChernData`**
   (`PositiveCharacteristicUlrichChowDivisibilityAndBGSInstances`), proving `4 ∣ r` (`2 ∣ D, ¬ 8 ∣ D`),
-  `3 ∣ r` (`3 ∣ D, ¬ 9 ∣ D`), and `12 ∣ r` (`6 ∣ D, ¬ 8 ∣ D, ¬ 9 ∣ D`) for `m ≥ 5` in arbitrary
-  characteristic, settling BGS Conjecture B in all characteristics on cubic fivefolds/sixfolds
+  `3 ∣ r` (`3 ∣ D, ¬ 9 ∣ D`), and `12 ∣ r` (`6 ∣ D, ¬ 8 ∣ D, ¬ 9 ∣ D`) for `m ≥ 5`, and settling
+  the Ulrich numerical Chern-data case of BGS Conjecture B on cubic fivefolds/sixfolds
   (`D = 3, m ∈ {5, 6} ⟹ r ≥ 6 > 4`, up to `m ≥ 61 ⟹ r ≥ 297`), quintic fivefolds/sixfolds
   (`D = 5, m ∈ {5, 6} ⟹ r ≥ 4`, up to `m ≥ 61 ⟹ r ≥ 250`), quadrics up to `m = 10` (`r ≥ 16`),
   and sextics for `m ∈ {1..8, 13, 14}` (`m ≥ 13 ⟹ r ≥ 72 > 64 = 2^6`).
-* **Positivity-free uniform all-`D ≥ 2`, all-characteristic rank divergence**
+* **Positivity-free uniform all-`D ≥ 2` rank divergence for `WhitneyRankVanishingData`**
   (`UniformAllDegreeAllCharacteristicUlrichRankDivergence`), proved via a polynomial Wronskian
-  transcendence obstruction on the top-`D`-degree Whitney recurrence (`char(k) ≥ 0`, without
-  assuming `γ_j ≥ 0`), extending characteristic-zero divergence (`arXiv:2503.13396v2`,
-  `arXiv:2607.03944v2`) uniformly to all characteristics and all `D ≥ 2`.
+  transcendence obstruction on the top-`D`-degree Whitney recurrence without assuming `γ_j ≥ 0`.
 * **Sharp method-obstruction barrier at `(m, D, r) = (9, 5, 15)`**
-  (`QuinticNinefoldChernAndKTheoryBGSBarrier`), constructing an explicit ambient-integer model
-  satisfying the full four-term Whitney identity, Fulton–Lazarsfeld Chern positivity, integral Chow
-  integrality, and Dhillon–Ramanathan–Visscher's topological `KU^0` rank divisibility (`5 ∣ 15`)
-  at sub-BGS rank `15 < 16 = 2^4`.
+  (`QuinticNinefoldChernAndKTheoryBGSBarrier`), constructing an explicit ambient-integer
+  `IntegralUlrichHypersurfaceChernData 9 5 15` model satisfying the full four-term Whitney
+  identity, Fulton–Lazarsfeld Chern positivity, integral Chow integrality, and
+  Dhillon–Ramanathan–Visscher's topological `KU^0` rank divisibility (`5 ∣ 15`) at sub-BGS rank
+  `15 < 16 = 2^4`.
 -/
 
 set_option autoImplicit false
@@ -101,11 +116,12 @@ def quinticNinefoldRankFifteenModel : IntegralUlrichHypersurfaceChernData 9 5 15
 
 /-! ## Settled questions -/
 
-/-- **Characteristic-Free Whitney Identification and Linear Rank-Vanishing Bound**:
-for every projective hypersurface of dimension `m` and degree `D ≥ 1` in arbitrary characteristic
-`char(k) ≥ 0`, the four-term exact sequence and rank vanishing alone identify `γ_j = C_j(r, D)` for
-all `j < m` (`ulrichPowerSum D j = (D^{j+1} / (j + 1)) (B_{j+1}(1) - B_{j+1}(1 - D⁻¹))`), and for
-`D ≥ 2, r ≥ 1` force `m ≤ (D + 1) * r`. -/
+/-- **Numerical Whitney Identification and Linear Rank-Vanishing Bound**:
+for any `d : UlrichHypersurfaceChernData m D r` (`D ≥ 1`), the four-term Whitney identity and rank
+vanishing force `γ_j = C_j(r, D)` for all `j < m` (`ulrichPowerSum D j = (D^{j+1} / (j + 1)) *
+(B_{j+1}(1) - B_{j+1}(1 - D⁻¹))`), and for `D ≥ 2, r ≥ 1` force `m ≤ (D + 1) * r`. The geometric
+passage from an Ulrich bundle on `X` to `UlrichHypersurfaceChernData` lies outside the formal
+proof. -/
 @[open_question, search_keys "Ulrich bundle" "Chern classes" "Whitney formula" "hypersurface" "positive characteristic" "2612.10140"]
 def CharacteristicFreeWhitneyUlrichChernIdentity : Prop :=
   (∀ {D : ℚ}, D ≠ 0 → ∀ j : ℕ,
@@ -125,10 +141,10 @@ theorem characteristicFreeWhitneyUlrichChernIdentity_proved :
    fun d hD j hj => d.gamma_eq_ulrichChern hD j hj,
    fun ⟨d⟩ hr hD => d.linear_degree_rank_bound hr hD⟩
 
-/-- **All-`D ≥ 2`, All-Characteristic Closure of the `m ≤ 44` Linear Rank Lower-Bound Gap
-(closing the `6 ≤ n ≤ 42` gap of Lopez–Raychaudhury–Takahashi, `arXiv:2607.03944v2`, Theorem 1)**:
-for every `3 ≤ m ≤ 44`, every degree `D ≥ 2`, and every field of arbitrary characteristic
-`char(k) ≥ 0`, every nonzero Ulrich bundle rank satisfies `2 * ((m - 1) / 2) ≤ r`
+/-- **All-`D ≥ 2` Closure of the `m ≤ 44` Linear Rank Lower-Bound Gap for Numerical Chern Data**
+(closing the `6 ≤ n ≤ 42` numerical Chern-data gap corresponding to Lopez–Raychaudhury–Takahashi,
+`arXiv:2607.03944v2`, Theorem 1): for every `3 ≤ m ≤ 44`, `2 ≤ D`, and `1 ≤ r`, any
+`Nonempty (UlrichHypersurfaceChernData m D r)` forces `2 * ((m - 1) / 2) ≤ r`
 (`m - 1 ≤ r` for odd `m` and `m - 2 ≤ r` for even `m`). -/
 @[open_question, search_keys "Ulrich complexity" "hypersurface" "linear lower bound" "Lopez" "Raychaudhury" "Takahashi" "2607.03944"]
 def AllDegreeLinearUlrichRankGapClosure : Prop :=
@@ -140,10 +156,11 @@ theorem allDegreeLinearUlrichRankGapClosure_proved :
     AllDegreeLinearUlrichRankGapClosure :=
   fun hm3 hm44 hD hr ⟨d⟩ => ulrich_rank_linear_bound_all_deg_ge_two_dim_le_44 d hm3 hm44 hD hr
 
-/-- **Uniform All-`D ≥ 3`, All-Characteristic Superlinear Ulrich Rank Lower Bounds**:
-across all degrees `D ≥ 3` and all characteristics `char(k) ≥ 0`, nonzero Ulrich bundle ranks on
-`m`-dimensional hypersurfaces satisfy `m ≥ 13 ⟹ r ≥ 15`, `m ≥ 22 ⟹ r ≥ 34`, `m ≥ 31 ⟹ r ≥ 60`,
-`m ≥ 43 ⟹ r ≥ 102`, and `m ≥ 47 ⟹ r ≥ 114`. -/
+/-- **Uniform All-`D ≥ 3` Superlinear Lower Bounds for `UlrichHypersurfaceChernData`**:
+across all `D ≥ 3` and `r ≥ 1`, any `Nonempty (UlrichHypersurfaceChernData m D r)` forces
+`m ≥ 13 ⟹ r ≥ 15`, `m ≥ 22 ⟹ r ≥ 34`, `m ≥ 31 ⟹ r ≥ 60`, `m ≥ 43 ⟹ r ≥ 102`, and
+`m ≥ 47 ⟹ r ≥ 114`. Constructing `UlrichHypersurfaceChernData` from an arbitrary Ulrich bundle
+lies outside the formal proof. -/
 @[open_question, search_keys "Ulrich bundle" "superlinear lower bound" "Chern positivity" "hypersurface" "2607.03944" "2612.10140"]
 def SuperlinearAllDegreeThreeUlrichRankBounds : Prop :=
   (∀ {m D r : ℕ}, 13 ≤ m → 3 ≤ D → 1 ≤ r →
@@ -166,14 +183,17 @@ theorem superlinearAllDegreeThreeUlrichRankBounds_proved :
    fun hm hD hr ⟨d⟩ => ulrich_rank_ge_102_of_dim_ge_43 d hm hD hr,
    fun hm hD hr ⟨d⟩ => ulrich_rank_ge_114_of_dim_ge_47 d hm hD hr⟩
 
-/-- **Positive-Characteristic Integral Chow Divisibility and Settled BGS Instances**:
-in arbitrary characteristic `char(k) ≥ 0` (including `char(k) ∣ D`), integral Chow `0`-cycle
-integrality forces `4 ∣ r` (`m ≥ 5, 2 ∣ D, ¬ 8 ∣ D`), `3 ∣ r` (`m ≥ 5, 3 ∣ D, ¬ 9 ∣ D`), and
-`12 ∣ r` (`m ≥ 5, 6 ∣ D, ¬ 8 ∣ D, ¬ 9 ∣ D`), and combines with Chern positivity to settle
-Buchweitz–Greuel–Schreyer Conjecture B in all characteristics on cubic fivefolds/sixfolds
-(`D = 3, m ≥ 5 ⟹ r ≥ 6 > 4`, up to `m ≥ 61 ⟹ r ≥ 297`), quintic fivefolds/sixfolds
-(`D = 5, m ≥ 5 ⟹ r ≥ 4`, up to `m ≥ 61 ⟹ r ≥ 250`), quadrics up to `m = 10` (`r ≥ 16`), and
-sextics for `m ∈ {1..8, 13, 14}` (`D = 6, m ≥ 5 ⟹ r ≥ 12`, `m ≥ 13 ⟹ r ≥ 72 > 64 = 2^6`). -/
+/-- **Integral Chow Divisibility and Ulrich-Scoped BGS Instances on Numerical Chern Data**:
+assuming `Nonempty (IntegralUlrichHypersurfaceChernData m D r)` (which takes the integrality
+condition `D · γ_j ∈ ℤ` as input; constructing this structure from an arbitrary Ulrich bundle
+lies outside the formal proof), divisibility forces `4 ∣ r` (`m ≥ 5, 2 ∣ D, ¬ 8 ∣ D`), `3 ∣ r`
+(`m ≥ 5, 3 ∣ D, ¬ 9 ∣ D`), and `12 ∣ r` (`m ≥ 5, 6 ∣ D, ¬ 8 ∣ D, ¬ 9 ∣ D`), and combines with
+Chern nonnegativity to settle the Ulrich numerical Chern-data case of Buchweitz–Greuel–Schreyer
+Conjecture B (scoped to the Ulrich case, not general non-split ACM bundles) on cubic
+fivefolds/sixfolds (`D = 3, m ≥ 5 ⟹ r ≥ 6 > 4`, up to `m ≥ 61 ⟹ r ≥ 297`), quintic
+fivefolds/sixfolds (`D = 5, m ≥ 5 ⟹ r ≥ 4`, up to `m ≥ 61 ⟹ r ≥ 250`), quadrics up to `m = 10`
+(`r ≥ 16`), and sextics for `m ∈ {1..8, 13, 14}` (`D = 6, m ≥ 5 ⟹ r ≥ 12`,
+`m ≥ 13 ⟹ r ≥ 72 > 64 = 2^6`). -/
 @[open_question, search_keys "Buchweitz Greuel Schreyer" "Ulrich bundle" "positive characteristic" "cubic fivefold" "sextic hypersurface" "2612.10140"]
 def PositiveCharacteristicUlrichChowDivisibilityAndBGSInstances : Prop :=
   (∀ {m D r : ℕ}, Nonempty (IntegralUlrichHypersurfaceChernData m D r) →
@@ -208,11 +228,11 @@ theorem positiveCharacteristicUlrichChowDivisibilityAndBGSInstances_proved :
    fun ⟨d⟩ hm hr => ulrich_quadric_rank_ge_16_of_dim_ge_10 d hm hr,
    fun ⟨d⟩ hm hr => ulrich_sextic_rank_ge_72_of_dim_ge_13 d hm hr⟩
 
-/-- **Positivity-Free Uniform All-Degree (`D ≥ 2`), All-Characteristic Rank Divergence**:
+/-- **Positivity-Free Uniform All-Degree (`D ≥ 2`) Rank Divergence on Numerical Chern Data**:
 for every target rank `R`, there exists `M` such that for all `m ≥ M`, all `D ≥ 2`, and all
-`r ≥ 1`, any `WhitneyRankVanishingData m D r` (without assuming `γ_j ≥ 0`) — and hence every
-`UlrichHypersurfaceChernData m D r` in arbitrary characteristic `char(k) ≥ 0` — satisfies
-`R ≤ r`. -/
+`r ≥ 1`, any `WhitneyRankVanishingData m D r` (without assuming `γ_j ≥ 0`) — and hence any
+`UlrichHypersurfaceChernData m D r` — satisfies `R ≤ r`. Constructing these structures from an
+arbitrary Ulrich bundle lies outside the formal proof. -/
 @[open_question, search_keys "Ulrich bundle" "rank divergence" "positive characteristic" "Wronskian" "2503.13396" "2607.03944"]
 def UniformAllDegreeAllCharacteristicUlrichRankDivergence : Prop :=
   (∀ R : ℕ, ∃ M : ℕ, ∀ {m D r : ℕ}, M ≤ m → 2 ≤ D → 1 ≤ r →
@@ -226,8 +246,8 @@ theorem uniformAllDegreeAllCharacteristicUlrichRankDivergence_proved :
   ⟨whitney_rank_unbounded_uniform_all_deg_all_char,
    ulrich_rank_unbounded_uniform_all_deg_all_char⟩
 
-/-- **Quintic Ninefold Method-Obstruction Barrier Against Pure Chern + `KU^0` Proofs of BGS
-(`(m, D, r) = (9, 5, 15 < 16 = 2^4`)**:
+/-- **Quintic Ninefold Method-Obstruction Barrier Against Pure Chern + `KU^0` Proofs of the Ulrich
+Case of BGS (`(m, D, r) = (9, 5, 15 < 16 = 2^4`)**:
 there exists an explicit `d : IntegralUlrichHypersurfaceChernData 9 5 15` whose Chern numbers are
 all ambient integers (`∀ j ≤ 9, ∃ z : ℤ, d.gamma j = z`), strictly nonnegative, satisfy the full
 four-term Whitney resolution identity, rank vanishing, integral Chow integrality, and
@@ -250,20 +270,19 @@ theorem quinticNinefoldChernAndKTheoryBGSBarrier_proved :
 
 /-! ## Open questions -/
 
-/-- **All-Dimension, All-`D ≥ 2`, All-Characteristic Linear Ulrich Chern Lower Bound**
-(settled for `3 ≤ m ≤ 44` in `AllDegreeLinearUlrichRankGapClosure`; open in arbitrary
-characteristic for general `m ≥ 45` across `D ≥ 2`):
-does `UlrichHypersurfaceChernData m D r` force `2 * ((m - 1) / 2) ≤ r` for every `m ≥ 3`,
-every `D ≥ 2`, and every `r ≥ 1`? -/
+/-- **All-Dimension, All-`D ≥ 2` Linear Ulrich Chern-Data Lower Bound**
+(settled for `3 ≤ m ≤ 44` in `AllDegreeLinearUlrichRankGapClosure`; open for general `m ≥ 45`
+across `D ≥ 2`): does `UlrichHypersurfaceChernData m D r` force `2 * ((m - 1) / 2) ≤ r` for
+every `m ≥ 3`, every `D ≥ 2`, and every `r ≥ 1`? -/
 @[open_question, search_keys "Ulrich complexity" "linear lower bound" "positive characteristic" "all degrees" "2607.03944"]
 def AllDimensionCharacteristicFreeLinearUlrichBoundConjecture : Prop :=
   ∀ m D r : ℕ, 3 ≤ m → 2 ≤ D → 1 ≤ r →
     Nonempty (UlrichHypersurfaceChernData m D r) → 2 * ((m - 1) / 2) ≤ r
 
-/-- **Quadratic Asymptotic Threshold Conjecture for Ulrich Chern Positivity (`D ≥ 3`)**:
+/-- **Quadratic Asymptotic Threshold Conjecture for Ulrich Chern Data (`D ≥ 3`)**:
 does there exist an absolute rational constant `c > 0` such that for every dimension `m ≥ 3`,
-every degree `D ≥ 3`, and every `r ≥ 1`, the characteristic-free Whitney and Chern-positivity
-conditions (`UlrichHypersurfaceChernData m D r`) alone force `c * m^2 ≤ r`? -/
+every degree `D ≥ 3`, and every `r ≥ 1`, the numerical Chern-data axioms
+`UlrichHypersurfaceChernData m D r` alone force `c * m^2 ≤ r`? -/
 @[open_question, search_keys "Ulrich bundle" "Chern positivity" "quadratic lower bound" "hypersurface rank" "2612.10140" "2607.03944"]
 def QuadraticUlrichChernPositivityThresholdConjecture : Prop :=
   ∃ c : ℚ, 0 < c ∧

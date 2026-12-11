@@ -7,13 +7,15 @@ import Mathlib.Tactic.NormNum
 
 This module builds two layers atop `WhitneyChernIdentity.lean`:
 
-1. **Characteristic-Free Integral Chow Divisibility (`IntegralUlrichHypersurfaceChernData`)**:
-   On any smooth projective hypersurface `X ⊂ ℙ^{m+1}_k` of dimension `m ≥ 1` and degree `D ≥ 2`
-   over a field `k` of **arbitrary characteristic `char(k) ≥ 0`** (including `char(k) ∣ D`),
-   Fulton's integral Chow Chern classes `c_j(E) ∈ A^j(X)` satisfy
-   `deg(c_j(E) · h^{m-j}) = D · γ_j ∈ ℤ` for all `0 ≤ j ≤ m`. Combined with
-   `gamma_eq_ulrichChern` (`γ_j = C_j(r, D)` for `j < m`), this forces `D · C_j(r, D) ∈ ℤ` for
-   all `j < m`, yielding unconditional positive-characteristic rank divisibility theorems:
+1. **Integral Chow Divisibility on Numerical Chern Data (`IntegralUlrichHypersurfaceChernData`)**:
+   On a smooth projective hypersurface `X ⊂ ℙ^{m+1}_k` of dimension `m ≥ 1` and degree `D ≥ 2`
+   over a field `k` of arbitrary characteristic `char(k) ≥ 0` (including `char(k) ∣ D`), Fulton's
+   integral Chow Chern classes `c_j(E) ∈ A^j(X)` motivate the scalar integrality axiom
+   `deg_mul_gamma_int : ∀ j ≤ m, ∃ z : ℤ, (D : ℚ) * γ_j = z` (representing `deg_X(c_j(E) · h^{m-j}) ∈ ℤ`).
+   The geometric construction of `IntegralUlrichHypersurfaceChernData` from an actual Ulrich
+   bundle lies outside the formal proof; taking `deg_mul_gamma_int` and `whitney_four_term` as
+   numerical input, `gamma_eq_ulrichChern` (`γ_j = C_j(r, D)` for `j < m`) forces
+   `D · C_j(r, D) ∈ ℤ` for all `j < m`, yielding the numerical divisibility theorems:
    * `two_dvd_rank_of_even_not_eight_dvd`: `m ≥ 3, 2 ∣ D, ¬(8 ∣ D) ⟹ 2 ∣ r`.
    * `four_dvd_rank_of_even_not_eight_dvd`: `m ≥ 5, 2 ∣ D, ¬(8 ∣ D) ⟹ 4 ∣ r`.
    * `three_dvd_rank_of_three_not_nine_dvd`: `m ≥ 5, 3 ∣ D, ¬(9 ∣ D) ⟹ 3 ∣ r`.
@@ -37,10 +39,10 @@ namespace TruthMines.UlrichBundleRankBounds
 
 /-! ## Integral Chow Chern Data on Projective Hypersurfaces in Arbitrary Characteristic -/
 
-/-- Characteristic-free Chow Chern data of a rank-`r` Ulrich vector bundle `E` on a projective
-hypersurface `X ⊂ ℙ^{m+1}_k` of dimension `m` and degree `D` over an arbitrary field `k`,
-augmented with integrality of the `0`-cycle degrees `deg(c_j(E) · h^{m-j}) = D · γ_j ∈ ℤ` in
-Fulton's integral Chow ring `A^*(X)`. -/
+/-- Numerical Chern-data axioms `UlrichHypersurfaceChernData m D r` augmented with the scalar
+integrality hypothesis `D · γ_j ∈ ℤ` for `0 ≤ j ≤ m` (modeling Fulton's integral Chow `0`-cycle
+degrees `deg_X(c_j(E) · h^{m-j}) ∈ ℤ`). Constructing an instance from an arbitrary Ulrich bundle
+lies outside the formal proof. -/
 structure IntegralUlrichHypersurfaceChernData (m D r : ℕ)
     extends UlrichHypersurfaceChernData m D r where
   /-- Integrality of `deg(c_j(E) · h^{m-j}) = D · γ_j` for all `0 ≤ j ≤ m`. -/

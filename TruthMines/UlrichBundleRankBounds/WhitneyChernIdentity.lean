@@ -18,15 +18,26 @@ for smooth complex (`char k = 0`) hypersurfaces of odd dimension `m = 2a + 1` vi
 Weak Lefschetz and Hirzebruch–Riemann–Roch.
 
 In this module we prove that the **same universal rational Chern numbers** `C_j(r, D)` for all
-`0 ≤ j ≤ m - 1` arise unconditionally over **every algebraically closed field `k` of arbitrary
-characteristic `char(k) ≥ 0` and in every dimension `m ≥ 2` (both even and odd)** directly from
-Whitney's Chern product formula and the line-bundle twist formula applied to the four-term exact
-sequence of vector bundles on `X`:
+`0 ≤ j ≤ m - 1` follow unconditionally from the scalar numerical Chern-data axioms
+`UlrichHypersurfaceChernData m D r` (intended to model any algebraically closed field `k` of
+arbitrary characteristic `char(k) ≥ 0` and any dimension `m ≥ 2`, both even and odd).
 
-`0 → E(-D) → O_X(-1)^{⊕ r D} → O_X^{⊕ r D} → E → 0`
-
-obtained by restricting the Eisenbud–Schreyer linear resolution
-`0 → O_{ℙ^{m+1}}(-1)^{⊕ r D} → O_{ℙ^{m+1}}^{⊕ r D} → i_* E → 0` to `X`.
+**Geometric step (outside the formal proof):**
+On a smooth (or projective) hypersurface `X ⊂ ℙ^{m+1}_k` of dimension `m ≥ 2` and degree `D ≥ 2`,
+an Ulrich vector bundle `E` of rank `r` admits an Eisenbud–Schreyer linear resolution
+`0 → O_{ℙ^{m+1}}(-1)^{⊕ r D} → O_{ℙ^{m+1}}^{⊕ r D} → i_* E → 0`, whose restriction to `X` yields
+the four-term exact sequence of vector bundles
+`0 → E(-D) → O_X(-1)^{⊕ r D} → O_X^{⊕ r D} → E → 0`.
+By multiplicativity of the total Chern polynomial `c_t` in the Chow ring `A^*(X)` and the
+line-bundle twist formula `c_k(E(-D)) = ∑_{j=0}^k choose(r - j, k - j) (-D)^{k-j} h^{k-j} c_j(E)`
+(where `h = c_1(O_X(1))`), equating coefficients in `c_t(E(-D)) = (1 - h t)^{r D} c_t(E)`,
+intersecting with the hyperplane powers `h^{m-k}` (`1 ≤ k ≤ m`), taking degrees `deg_X`, and
+normalizing by `γ_j := (1 / D) deg_X(c_j(E) · h^{m-j})` (since `deg_X(h^m) = D`) produces the
+scalar relation `whitney_four_term`. Global generation of `E` gives `gamma_nonneg` (`0 ≤ γ_j`)
+via Fulton–Lazarsfeld positivity, and `rk(E) = r` gives `gamma_eq_zero_of_gt_rank`. Constructing
+an instance of `UlrichHypersurfaceChernData m D r` from the Chern classes of an arbitrary Ulrich
+bundle on `X` is **not** formalized in Lean; all theorems in this package are proved for the
+abstract numerical Chern data `UlrichHypersurfaceChernData` (and its extensions/weakenings).
 
 Main results established in this file:
 * `ulrichPowerSum_eq_bernoulli_diff`: exact closed-form Bernoulli-polynomial identity
@@ -1029,9 +1040,12 @@ theorem whitney_coeff_relation (r D k : ℕ) :
 
 /-! ## Characteristic-free Chow-ring intersection model on projective hypersurfaces -/
 
-/-- Characteristic-free Chow-ring intersection data `γ_j = (1/D) deg(c_j(E) · h^{m-j})`
-of a rank-`r` Ulrich vector bundle `E` on an `m`-dimensional degree-`D` projective hypersurface
-`X ⊂ ℙ^{m+1}_k` over any algebraically closed field `k` of arbitrary characteristic `char(k) ≥ 0`. -/
+/-- Numerical Chern-data axioms modeling the normalized Chow-ring intersection numbers
+`γ_j = (1/D) deg(c_j(E) · h^{m-j})` of a rank-`r` Ulrich vector bundle `E` on an `m`-dimensional
+degree-`D` projective hypersurface `X ⊂ ℙ^{m+1}_k` over an algebraically closed field `k` of
+arbitrary characteristic `char(k) ≥ 0`. The geometric passage from `E` (via its four-term
+resolution, hyperplane intersection, and degree map) to this structure lies outside the formal
+proof. -/
 structure UlrichHypersurfaceChernData (m D r : ℕ) where
   gamma : ℕ → ℚ
   gamma_zero : gamma 0 = 1
@@ -1044,9 +1058,9 @@ structure UlrichHypersurfaceChernData (m D r : ℕ) where
           (Nat.choose (r - j) (k - j) : ℚ) * (D : ℚ) ^ (k - j)) *
           (-1 : ℚ) ^ (k - j) * gamma j = 0
 
-/-- **Characteristic-Free Identification of Ulrich Chern Numbers**:
-For every `D ≥ 1` and every `j < m` (`0 ≤ j ≤ m - 1`), the four-term exact sequence on `X`
-uniquely forces `γ_j = C_j(r, D)` over every field of arbitrary characteristic `char(k) ≥ 0`. -/
+/-- **Numerical Chern-Data Identification of Ulrich Chern Numbers**:
+For every `D ≥ 1` and every `j < m` (`0 ≤ j ≤ m - 1`), any `d : UlrichHypersurfaceChernData m D r`
+uniquely forces `γ_j = C_j(r, D)`. -/
 theorem UlrichHypersurfaceChernData.gamma_eq_ulrichChern
     {m D r : ℕ} (d : UlrichHypersurfaceChernData m D r) (hD : 1 ≤ D) :
     ∀ j, j < m → d.gamma j = ulrichChern (r : ℚ) (D : ℚ) j := by
@@ -1108,8 +1122,8 @@ theorem UlrichHypersurfaceChernData.gamma_eq_ulrichChern
       apply mul_left_cancel₀ hne
       linarith
 
-/-- Every rank-`r` Ulrich bundle on an `m`-dimensional degree-`D` hypersurface (`D ≥ 1`) in
-arbitrary characteristic satisfies `0 ≤ C_j(r, D)` for all `j < m`. -/
+/-- Any `d : UlrichHypersurfaceChernData m D r` (`D ≥ 1`) satisfies `0 ≤ C_j(r, D)` for all
+`j < m`. -/
 theorem UlrichHypersurfaceChernData.ulrichChern_nonneg_of_lt
     {m D r : ℕ} (d : UlrichHypersurfaceChernData m D r) (hD : 1 ≤ D)
     {j : ℕ} (hjm : j < m) :
@@ -1117,10 +1131,9 @@ theorem UlrichHypersurfaceChernData.ulrichChern_nonneg_of_lt
   rw [← d.gamma_eq_ulrichChern hD j hjm]
   exact d.gamma_nonneg j (Nat.le_of_lt hjm)
 
-/-- **Characteristic-Free Linear Rank Lower Bound from Rank Vanishing Alone**:
-For every projective hypersurface `X ⊂ ℙ^{m+1}_k` of dimension `m ≥ 1` and degree `D ≥ 2` over
-any field `k` of arbitrary characteristic `char(k) ≥ 0`, every nonzero Ulrich vector bundle of
-rank `r ≥ 1` satisfies `m ≤ (D + 1) * r`. -/
+/-- **Linear Rank Lower Bound from Numerical Rank Vanishing Alone**:
+For every `m ≥ 1`, `D ≥ 2`, and `r ≥ 1`, any `d : UlrichHypersurfaceChernData m D r` satisfies
+`m ≤ (D + 1) * r`. -/
 theorem UlrichHypersurfaceChernData.linear_degree_rank_bound
     {m D r : ℕ} (d : UlrichHypersurfaceChernData m D r) (hr : 1 ≤ r) (hD : 2 ≤ D) :
     m ≤ (D + 1) * r := by
