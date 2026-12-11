@@ -551,4 +551,68 @@ theorem infinite_uncovered_squares_in_each_mordell_class
         exact absurd (Nat.le_of_dvd (by decide) hpg_u) (by linarith [hp.two_le])
     exact not_typeTwo_dvd_of_coprime_sq s hA hB hC (hcop_sM.coprime_dvd_right hA_dvd_M) hdvd
 
+/-- **Arbitrarily Large Coprime Squares in Every Mordell Mod-`840` Class**:
+For every `r ∈ {1, 121, 169, 289, 361, 529}`, every modulus `M ≥ 1`, and every bound `k : ℕ`,
+there exists `s : ℕ` with `2 ≤ s ^ 2`, `s ^ 2 > k`, `(s ^ 2) % 840 = r`, and `Nat.Coprime s M`. -/
+theorem exists_coprime_square_in_each_mordell_class
+    {r : ℕ} (hr : r ∈ mordellSixResidues) {M : ℕ} (hM : 1 ≤ M) (k : ℕ) :
+    ∃ s : ℕ, 2 ≤ s ^ 2 ∧ s ^ 2 > k ∧ (s ^ 2) % 840 = r ∧ Nat.Coprime s M := by
+  have hu_root : ∃ u : ℕ, u < 29 ∧ Nat.Coprime u 840 ∧ u ^ 2 = r := by
+    simp only [mordellSixResidues, Finset.mem_insert, Finset.mem_singleton] at hr
+    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl
+    · exact ⟨1, by decide, by decide, by decide⟩
+    · exact ⟨11, by decide, by decide, by decide⟩
+    · exact ⟨13, by decide, by decide, by decide⟩
+    · exact ⟨17, by decide, by decide, by decide⟩
+    · exact ⟨19, by decide, by decide, by decide⟩
+    · exact ⟨23, by decide, by decide, by decide⟩
+  rcases hu_root with ⟨u, hu_lt, hu_cop, rfl⟩
+  set M' := stripFactorsInEightHundredForty M M
+  rcases stripFactorsInEightHundredForty_spec M M hM with ⟨hM'_pos_raw, _, hM'_cop_fn⟩
+  have hM'_pos : 1 ≤ M' := hM'_pos_raw
+  have hM'_cop : Nat.Coprime 840 M' := hM'_cop_fn le_rfl
+  let crt := Nat.chineseRemainder hM'_cop u 1
+  set s := crt.val + 840 * M' * (k + 1)
+  have hs_def : s = crt.val + 840 * M' * (k + 1) := rfl
+  have hs_ge : 2 ≤ s := by nlinarith
+  have hs_gt : k + 1 ≤ s := by nlinarith
+  have hs_mod840 : s % 840 = u := by
+    have hc1 : crt.val % 840 = u % 840 := crt.property.1
+    have hu_mod : u % 840 = u := Nat.mod_eq_of_lt (by omega)
+    have hrew : s = crt.val + 840 * (M' * (k + 1)) := by dsimp [s]; ring
+    rw [hrew, Nat.add_mul_mod_self_left, hc1, hu_mod]
+  refine ⟨s, by nlinarith, by nlinarith, ?_, ?_⟩
+  · have hpow : (s ^ 2) % 840 = ((s % 840) ^ 2) % 840 := Nat.pow_mod s 2 840
+    rw [hpow, hs_mod840]
+    exact Nat.mod_eq_of_lt (by nlinarith)
+  · by_contra hnot_cop
+    set g := Nat.gcd s M
+    set p := g.minFac
+    have hp : p.Prime := Nat.minFac_prime hnot_cop
+    have hpg : p ∣ g := Nat.minFac_dvd g
+    have hps : p ∣ s := dvd_trans hpg (Nat.gcd_dvd_left s M)
+    have hpM : p ∣ M := dvd_trans hpg (Nat.gcd_dvd_right s M)
+    by_cases hpM' : p ∣ M'
+    · have hs_modM' : s % M' = 1 % M' := by
+        have hc2 : crt.val % M' = 1 % M' := crt.property.2
+        have hrew : s = crt.val + M' * (840 * (k + 1)) := by dsimp [s]; ring
+        rw [hrew, Nat.add_mul_mod_self_left, hc2]
+      have hp_s_mod : (s % M') % p = 0 := by
+        rcases hpM' with ⟨t, ht⟩
+        rw [ht, Nat.mod_mul_right_mod, Nat.mod_eq_zero_of_dvd hps]
+      rw [hs_modM'] at hp_s_mod
+      rcases hpM' with ⟨t, ht⟩
+      rw [ht, Nat.mod_mul_right_mod] at hp_s_mod
+      have hp1 : p ∣ 1 := Nat.dvd_of_mod_eq_zero hp_s_mod
+      exact absurd (Nat.le_of_dvd (by decide) hp1) (by linarith [hp.two_le])
+    · have hp840 : p ∣ 840 := prime_dvd_eightHundredForty_of_dvd_quot hp hM rfl hpM hpM'
+      have hpu : p ∣ u := by
+        have hd_div := (Nat.div_add_mod s 840).symm
+        rw [hs_mod840] at hd_div
+        have hp_prod : p ∣ 840 * (s / 840) := dvd_mul_of_dvd_left hp840 _
+        exact (Nat.dvd_add_iff_right hp_prod).mpr (hd_div ▸ hps)
+      have hpg_u : p ∣ Nat.gcd u 840 := Nat.dvd_gcd hpu hp840
+      rw [hu_cop] at hpg_u
+      exact absurd (Nat.le_of_dvd (by decide) hpg_u) (by linarith [hp.two_le])
+
 end TruthMines.ErdosStrausEgyptianFractions
