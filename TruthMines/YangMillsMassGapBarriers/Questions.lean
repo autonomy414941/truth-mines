@@ -67,10 +67,12 @@ theorem yangMillsAsymptoticFreedomScalingAndSubcriticalCollapse_proved :
      supercritical_lattice_gap_forces_zero_physical_mass DeltaLat hL hN hb0 hC ha hnn hup⟩
 
 /-- Two-dimensional vs. four-dimensional hypercubic spanning-tree plaquette surplus
-(`3 L⁴ + 4 L³` in 4D vs. `0` in 2D), exact non-abelian 3-cube lattice Bianchi hypersurface
-characterization (`|Im(∂₁)| = |G|⁵ < |G|⁶` for finite nontrivial groups), and failure of both
-infinite-distance clustering and `SO(4)` rotational invariance for factorized periodic 4D torus
-cosine two-point kernels (`10.5281/zenodo.24991058`). -/
+(`3 L⁴ + 4 L³` in 4D vs. `0` in 2D), exact non-abelian 3-cube single-constraint Bianchi locus
+characterization (`Set.range ∂₁ = {W ∈ G⁶ | W₆ W₅ W₄ W₃ W₂ W₁ = 1}`, parametrized by `G⁵`—one
+`G`-valued constraint in `G⁶`, of real codimension `dim G`, e.g. `3` for `SU(2)`—a proper subset of
+`G⁶` for every nontrivial group and of cardinality `|Im(∂₁)| = |G|⁵ < |G|⁶` for every finite
+nontrivial group), and failure of both infinite-distance clustering and `SO(4)` rotational
+invariance for factorized periodic 4D torus cosine two-point kernels (`10.5281/zenodo.24991058`). -/
 @[open_question, search_keys "Yang-Mills lattice Bianchi identity axial gauge" "4D torus two-point clustering SO4"]
 def YangMillsAxialGaugeBianchiHypersurfaceAndTorusKernelObstruction : Prop :=
   (∀ L : ℕ, hypercubicPlaquettesZ 2 L - hypercubicCycleRankZ 2 L = 0 ∧
@@ -127,9 +129,11 @@ theorem yangMillsMinimaxMayerActivityAndSUNUniformPlaquetteBarrier_proved :
      suN_uniform_single_plaquette_bound_fails_at_finite_coupling hN hM hZ hbeta⟩
 
 /-- Non-weakening equivalence between reflection-positive transfer-matrix contraction on `Ω⊥` and
-variance-normalized connected exponential clustering, scale-varying lattice-to-continuum
-persistence of non-triviality and physical mass gap `m₀ > 0`, 1D Ornstein–Uhlenbeck satisfaction
-of `UVUncoupledContinuumPredicate`, and exact equivalence
+variance-normalized connected exponential clustering, nonvanishing (`S2c t₀ ≠ 0`) and exponential
+decay (`|S2c t| ≤ vMax * exp(-m₀ * t)`) of a selected limiting continuum two-point correlator for a
+given observable sequence `A k` across scale-varying lattice transfer systems (bounding the selected
+correlator channel rather than unseen states of a full continuum Hamiltonian spectrum), 1D
+Ornstein–Uhlenbeck satisfaction of `UVUncoupledContinuumPredicate`, and exact equivalence
 `HasYangMillsUVScaling N Q ↔ IsNonTrivialSeparatedQFT Q` (`N ≥ 2`) for the cited 4D Wightman
 specification in `ClayStatement.lean` (`10.5281/zenodo.24907764`). -/
 @[open_question, search_keys "Osterwalder-Schrader transfer matrix mass gap" "Yang-Mills UV scaling correlation convergence"]

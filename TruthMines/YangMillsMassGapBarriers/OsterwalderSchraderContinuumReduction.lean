@@ -9,8 +9,8 @@ import Mathlib.LinearAlgebra.UnitaryGroup
 /-!
 # Osterwalder–Schrader Spectral Gap Reduction and UV-Clause Equivalence for `ClayStatement.lean`
 
-This module establishes the constructive reflection-positive transfer-matrix reduction for
-continuum Euclidean mass gaps across varying lattice Hilbert spaces `H_k`, a 1D two-time
+This module establishes the constructive reflection-positive transfer-matrix reduction and
+selected-correlator exponential decay bound across varying lattice Hilbert spaces `H_k`, a 1D two-time
 Ornstein–Uhlenbeck witness for `UVUncoupledContinuumPredicate`, and the exact `SU(N)` rank-
 independence equivalence for the 4D Wightman UV predicate `HasYangMillsUVScaling N Q` from the
 deposited `ClayStatement.lean` (`10.5281/zenodo.24907764`):
@@ -21,13 +21,16 @@ deposited `ClayStatement.lean` (`10.5281/zenodo.24907764`):
    weakening) to the multi-step connected clustering bound
    `|⟨x, Tⁿ y⟩ - ⟨x, Ω⟩⟨Ω, y⟩| ≤ rⁿ ‖x_⊥‖ ‖y_⊥‖` for all `x, y ∈ H` and `n ∈ ℕ`, and implies
    quadratic Dirichlet-form coercivity `(1 - r) ‖ψ‖² ≤ ⟨ψ, (I - T) ψ⟩` on `Ω⊥`.
-2. **Scale-Varying Lattice-to-Continuum Mass-Gap Persistence**: Given lattice transfer systems
-   `S_k` on scale-dependent Hilbert spaces `H_k` with lattice spacings `a_k → 0⁺`, dimensionless
-   gaps `Δ_k → 0⁺` obeying `Δ_k / a_k ≥ m₀ > 0`, bounded observable variances `‖(A_k)_⊥‖² ≤ v_max`,
-   and pointwise convergence of `⟨A_k, T_k^{⌊t / a_k⌋} A_k⟩_c → S₂ᶜ(t)` (`t > 0`) with a separated
-   short-distance lower bound `v_min ≤ |⟨A_k, T_k^{⌊t₀ / a_k⌋} A_k⟩_c|` (`v_min > 0`), the continuum
-   connected two-point function satisfies both `0 < v_min ≤ |S₂ᶜ(t₀)|` and `|S₂ᶜ(t)| ≤ v_max e^{-m₀ t}`
-   for all `t > 0`.
+2. **Nonvanishing and Exponential Decay of a Selected Limiting Continuum Correlator**: Given
+   lattice transfer systems `S_k` on scale-dependent Hilbert spaces `H_k` with lattice spacings
+   `a_k → 0⁺`, dimensionless gaps `Δ_k → 0⁺` obeying `Δ_k / a_k ≥ m₀ > 0`, and a selected observable
+   sequence `A_k ∈ H_k` with bounded fluctuation variances `‖(A_k)_⊥‖² ≤ v_max`, pointwise
+   convergence `⟨A_k, T_k^{⌊t / a_k⌋} A_k⟩_c → S₂ᶜ(t)` (`t > 0`), and a separated short-distance
+   lower bound `v_min ≤ |⟨A_k, T_k^{⌊t₀ / a_k⌋} A_k⟩_c|` (`v_min > 0`), the selected limiting
+   two-point correlator satisfies `0 < v_min ≤ |S₂ᶜ(t₀)|` (`S₂ᶜ(t₀) ≠ 0`) and
+   `|S₂ᶜ(t)| ≤ v_max e^{-m₀ t}` for all `t > 0` (controlling that chosen correlator channel; bounding
+   the full continuum Hamiltonian spectrum against unseen orthogonal states requires transfer control
+   over a dense observable family).
 3. **1D Ornstein–Uhlenbeck Kernel Witness for `UVUncoupledContinuumPredicate`**: The two-time scalar
    Ornstein–Uhlenbeck kernel `K_m(t, s) = (1 / (2 m)) exp(-m |t - s|)` (`m > 0`) satisfies
    1D translation invariance, strict positivity, exponential decay, and Osterwalder–Schrader
@@ -211,13 +214,15 @@ theorem ReflectionPositiveTransferSystem.dirichlet_coercivity_of_contraction
 
 end TransferSpectralEquivalence
 
-/-- **Scale-Varying Lattice-to-Continuum Mass-Gap Persistence**: if a sequence of reflection-
-positive lattice transfer systems `S k` across Hilbert spaces `H k` has spacings `a k → 0⁺`,
-dimensionless gaps `Delta k → 0⁺` obeying `m₀ ≤ Delta k / a k` (`m₀ > 0`), observable fluctuation
-variance bounded by `vMax`, pointwise connected Schwinger convergence at every physical separation
-`t > 0`, and a separated short-distance lower bound `vMin > 0` at `t₀ > 0`, then the continuum
-connected two-point function `S2c` is strictly non-trivial (`0 < vMin ≤ |S2c t₀|`) and satisfies the
-exact exponential mass-gap bound `|S2c t| ≤ vMax * exp(-m₀ * t)` for all `t > 0`. -/
+/-- **Nonvanishing and Exponential Decay of a Selected Limiting Continuum Correlator**: if a
+sequence of reflection-positive lattice transfer systems `S k` across Hilbert spaces `H k` has
+spacings `a k → 0⁺`, dimensionless gaps `Delta k → 0⁺` obeying `m₀ ≤ Delta k / a k` (`m₀ > 0`), and
+a selected observable sequence `A k` with fluctuation variance bounded by `vMax`, pointwise
+connected correlator convergence to `S2c t` at every physical separation `t > 0`, and a separated
+short-distance lower bound `vMin > 0` at `t₀ > 0`, then the selected limiting two-point correlator
+`S2c` is nonvanishing (`0 < vMin ≤ |S2c t₀|`, `S2c t₀ ≠ 0`) and satisfies the exponential decay
+bound `|S2c t| ≤ vMax * exp(-m₀ * t)` for all `t > 0` (this bounds the selected correlator channel
+rather than unseen states of a full continuum Hamiltonian spectrum). -/
 theorem continuum_mass_gap_of_lattice_transfer_convergence
     (H : ℕ → Type*) [∀ k, NormedAddCommGroup (H k)] [∀ k, InnerProductSpace ℝ (H k)]
     (S : ∀ k, ReflectionPositiveTransferSystem (H k))

@@ -47,12 +47,16 @@ physical mass gap $\Delta > 0$. Across recent machine-checked lattice and contin
   exponential clustering bound $|S_2^c(\beta)| \le M e^{-m_{\mathrm{phys}}(\beta) r}$ at fixed
   physical separation $r > 0$ with $M$ independent of $\beta$, forces $S_2^c(\beta) \to 0$), while
   super-critical decay $\alpha > 1/(4 N b_0)$ forces $m_{\mathrm{phys}}(\beta) \to 0$.
-- **Four-dimensional Bianchi hypersurface and periodic torus kernel failure**: in $d = 2$ plaquettes
-  match spanning-tree chords ($|P(\Lambda_L)| - \beta_1(\Lambda_L) = 0$), whereas in $d = 4$
-  $|P(\Lambda_L)| - \beta_1(\Lambda_L) = 3 L^4 + 4 L^3 > 0$, every elementary 3-cube obeys an exact
-  non-abelian lattice Bianchi identity cutting the 6-plaquette image down to a codimension-1
-  hypersurface of cardinality $|G|^5 < |G|^6$, and $\prod_{\mu=0}^3 e^{2\beta \cos(x_\mu - y_\mu)}$
-  ($\beta \ne 0$) fails both infinite-distance clustering and $SO(4)$ invariance.
+- **Four-dimensional Bianchi constraint locus and periodic torus kernel failure**: in $d = 2$
+  plaquettes match spanning-tree chords ($|P(\Lambda_L)| - \beta_1(\Lambda_L) = 0$), whereas in
+  $d = 4$ $|P(\Lambda_L)| - \beta_1(\Lambda_L) = 3 L^4 + 4 L^3 > 0$, every elementary 3-cube obeys
+  an exact non-abelian lattice Bianchi identity $W_6 W_5 W_4 W_3 W_2 W_1 = 1$ cutting the
+  6-plaquette image down to one $G$-valued constraint in $G^6$ (a proper subset parametrized by
+  $G^5$ for every nontrivial group $G$—of $G$-factor codimension $1$, hence real codimension
+  $\dim G$ for a Lie group $G$, such as real codimension $3$ for $G = SU(2)$—and of finite
+  cardinality $|\operatorname{Im}(\partial_1)| = |G|^5 < |G|^6$ for every **finite nontrivial**
+  group $G$), and $\prod_{\mu=0}^3 e^{2\beta \cos(x_\mu - y_\mu)}$ ($\beta \ne 0$) fails both
+  infinite-distance clustering and $SO(4)$ invariance.
 - **Minimax single-plaquette Mayer activity and uniform `SU(N)` plaquette-bound ceiling**: on any
   scalar interval $[c_0, 1]$ ($c_0 < 1$) for $\beta > 0$ and $M > 1$,
   $\min_{Z > 0} \sup_{x \in [c_0, 1]} |e^{\beta x}/Z - 1| = \frac{e^{(1-c_0)\beta}-1}{e^{(1-c_0)\beta}+1}$,
@@ -67,10 +71,14 @@ physical mass gap $\Delta > 0$. Across recent machine-checked lattice and contin
   bound over $SU(N)$ at strictly smaller $\beta$; this tests naive pointwise single-plaquette
   majorants prior to Haar link integration rather than integrated polymer weights, cf. Jansen and
   Kolesnikov, `10.1007/s10955-022-02992-6`).
-- **Reflection-positive transfer equivalence and `ClayStatement.lean` UV-clause equivalence**:
-  uniform contraction on $\Omega^\perp$ is equivalent to multi-step variance-normalized connected
-  exponential clustering and transfers $0 < v_{\min} \le |S_2^c(t_0)|$ and
-  $|S_2^c(t)| \le v_{\max} e^{-m_0 t}$ across scale-varying lattice Hilbert spaces; the two-time
+- **Reflection-positive transfer equivalence, selected limiting correlator decay, and
+  `ClayStatement.lean` UV-clause equivalence**: uniform contraction on $\Omega^\perp$ is equivalent
+  to multi-step variance-normalized connected exponential clustering and transfers nonvanishing
+  $0 < v_{\min} \le |S_2^c(t_0)|$ ($S_2^c(t_0) \ne 0$) and exponential decay
+  $|S_2^c(t)| \le v_{\max} e^{-m_0 t}$ to the limiting two-point correlator of a selected observable
+  sequence $A_k$ across scale-varying lattice Hilbert spaces (controlling that chosen correlator
+  channel rather than unseen states of a full continuum Hamiltonian spectrum, which would require
+  transfer bounds across a dense observable family); the two-time
   1D predicate `UVUncoupledContinuumPredicate` is witnessed for every `TargetGroup` by the
   Ornstein–Uhlenbeck kernel $K_m(t, s) = \frac{1}{2m} e^{-m|t-s|}$; and on the 4D `WightmanQFT4D`
   carrier of `ClayStatement.lean` (`10.5281/zenodo.24907764`), `HasYangMillsUVScaling N Q` is

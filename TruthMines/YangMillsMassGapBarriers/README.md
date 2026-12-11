@@ -19,11 +19,14 @@ Existence and Mass Gap** (`yang-mills-mass-gap`).
   decay (`α > 1 / (4 N b₀)`).
 - **`AxialGaugeBianchiObstruction.lean`**: Contrasts `d = 2` (`|P(Λ_L)| - β₁(Λ_L) = 0`, constructive
   `2 × 2` planar spanning-tree holonomy bijection) against `d = 4` (`|P(Λ_L)| - β₁(Λ_L) = 3 L⁴ + 4 L³`),
-  proves the exact non-abelian 3-cube lattice Bianchi identity and codimension-1 hypersurface
-  characterization `|Im(cubeFaceHolonomies)| = |G|⁵ < |G|⁶` (obstructing strictly positive
-  single-plaquette product pushforwards), and shows that factorized periodic 4D torus cosine kernels
-  `∏_{μ=0}^3 exp(2 β cos(x_μ - y_μ))` (`β ≠ 0`) violate both infinite-distance clustering and
-  `SO(4)` rotational invariance.
+  proves the exact non-abelian 3-cube lattice Bianchi identity characterizing `Im(cubeFaceHolonomies)`
+  as the single-group-constraint locus `{W ∈ G⁶ | W₆ W₅ W₄ W₃ W₂ W₁ = 1}` parametrized by `G⁵`
+  (one `G`-valued constraint in `G⁶`—of `G`-factor codimension `1`, hence real codimension `dim G`
+  for a Lie group `G`, such as real codimension `3` for `SU(2)`—forming a proper subset of `G⁶` for
+  every nontrivial group `G` that obstructs strictly positive single-plaquette product densities, and
+  satisfying `|Im(cubeFaceHolonomies)| = |G|⁵ < |G|⁶` for every **finite nontrivial** group `G`), and
+  shows that factorized periodic 4D torus cosine kernels `∏_{μ=0}^3 exp(2 β cos(x_μ - y_μ))` (`β ≠ 0`)
+  violate both infinite-distance clustering and `SO(4)` rotational invariance.
 - **`MayerPolymerPhaseBarrier.lean`**: Proves the scalar-interval minimax single-plaquette Mayer
   activity identity
   `min_{Z > 0} sup_{x ∈ [c₀, 1]} |exp(β x)/Z - 1| = (exp((1 - c₀) β) - 1) / (exp((1 - c₀) β) + 1)`,
@@ -34,9 +37,12 @@ Existence and Mass Gap** (`yang-mills-mass-gap`).
   `M |exp(β Re Tr(U)/N)/Z - 1| < 1`.
 - **`OsterwalderSchraderContinuumReduction.lean`**: Proves the non-weakening equivalence between
   reflection-positive transfer-matrix contraction on `Ω⊥` and variance-normalized connected
-  exponential clustering, scale-varying lattice-to-continuum persistence of separated non-triviality
-  and physical mass gap `m₀ > 0`, 1D Ornstein–Uhlenbeck satisfaction of the two-time predicate
-  `UVUncoupledContinuumPredicate`, and the exact equivalence
+  exponential clustering, nonvanishing (`S₂ᶜ(t₀) ≠ 0`) and exponential decay
+  (`|S₂ᶜ(t)| ≤ v_max exp(-m₀ t)`) of the selected limiting continuum two-point correlator for a given
+  observable sequence `A_k` across scale-varying lattice transfer systems (bounding the selected
+  correlator channel rather than the full continuum Hamiltonian spectrum, which requires transfer
+  control over a dense observable family), 1D Ornstein–Uhlenbeck satisfaction of the two-time
+  predicate `UVUncoupledContinuumPredicate`, and the exact equivalence
   `HasYangMillsUVScaling N Q ↔ IsNonTrivialSeparatedQFT Q` (`N ≥ 2`) for the cited 4D Wightman QFT
   specification in `ClayStatement.lean` (`10.5281/zenodo.24907764`).
 - **`Questions.lean`**: Registers the four settled `@[open_question, search_keys ...]` theorem

@@ -5,7 +5,7 @@ import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Tactic.Group
 
 /-!
-# Axial-Gauge Dimensional Collapse, Non-Abelian Bianchi Hypersurface, and Torus Kernel Obstructions
+# Axial-Gauge Dimensional Collapse, Non-Abelian Bianchi Constraint Locus, and Torus Kernel Obstructions
 
 Why does two-dimensional lattice Yang–Mills admit exact Migdal–Rusakov single-plaquette
 factorization while four-dimensional Yang–Mills does not?
@@ -19,14 +19,19 @@ This module establishes three pure-kernel obstructions:
      tree-gauge holonomy bijection `(G × G × G × G) ≃ (G × G × G × G)` on the `2 × 2` planar grid.
    - In `d = 3`, `|P(Λ_L)| - β₁(Λ_L) = L³ > 0` for all `L ≥ 1`.
    - In `d = 4`, `|P(Λ_L)| - β₁(Λ_L) = 3 L⁴ + 4 L³ > 0` for all `L ≥ 1`.
-2. **Exact Non-Abelian 3-Cube Bianchi Identity and Codimension-1 Hypersurface**: For *every*
+2. **Exact Non-Abelian 3-Cube Bianchi Identity and Single-Constraint Locus**: For *every*
    (not necessarily abelian) group `G` and every 12-edge link configuration `U` on `{0, 1}³`, the
    six origin-transported face holonomies `(W₁, W₂, W₃, W₄, W₅, W₆)` transform covariantly by
    simultaneous conjugation at `(0, 0, 0)` and satisfy `W₆ * W₅ * W₄ * W₃ * W₂ * W₁ = 1`. Using an
    explicit 7-edge spanning-tree section, the image of the 6-plaquette map is *characterized
-   exactly* as that codimension-1 hypersurface, which has cardinality `|G|⁵ < |G|⁶` whenever
-   `1 < |G|`. Consequently, no pushforward of any probability distribution on link configurations
-   can factorize into strictly positive single-plaquette densities.
+   exactly* as that single-group-constraint Bianchi locus `{W ∈ G⁶ | W₆ * W₅ * W₄ * W₃ * W₂ * W₁ = 1}`,
+   parametrized bijectively by `G⁵` (one `G`-valued constraint in `G⁶`, i.e., `G`-factor codimension `1`,
+   which has real codimension `dim G` for a Lie group `G`—such as real codimension `3` for `SU(2)`).
+   For every nontrivial group `G`, this image is a proper subset of `G⁶` (`cubeFaceHolonomies_not_surjective`),
+   so no function on `G⁶` supported on `Set.range cubeFaceHolonomies` can equal a strictly positive
+   single-plaquette product (`no_positive_single_plaquette_product_on_cube`); for every **finite
+   nontrivial** group `G`, its finite cardinality satisfies `|Im(cubeFaceHolonomies)| = |G|⁵ < |G|⁶`
+   (`card_range_cubeFaceHolonomies`).
 3. **Clustering and `SO(4)` Rotational Obstructions for Factorized Periodic Torus Kernels**:
    The factorized 4D torus two-point kernel `∏_{μ=0}^3 exp(2 β cos(x_μ - y_μ))` (`β ≠ 0`) both
    fails infinite-distance cluster convergence along coordinate rays and violates `SO(4)`
@@ -228,8 +233,9 @@ theorem cubeFaceHolonomies_spanningTreeSection {G : Type*} [Group G] (W1 W2 W3 W
     (Prod.ext (by group) (Prod.ext (by group) (by group)))))
 
 /-- **Exact Characterization of the 3-Cube Plaquette Image**: for every group `G`, the image of
-`cubeFaceHolonomies : CubeLinks G → G⁶` is *precisely* the codimension-1 non-abelian Bianchi
-hypersurface `{W ∈ G⁶ | W₆ * W₅ * W₄ * W₃ * W₂ * W₁ = 1}`. -/
+`cubeFaceHolonomies : CubeLinks G → G⁶` is *precisely* the single-constraint non-abelian Bianchi
+locus `{W ∈ G⁶ | W₆ * W₅ * W₄ * W₃ * W₂ * W₁ = 1}` (parametrized by `G⁵`, i.e., one `G`-valued
+constraint in `G⁶`, of real codimension `dim G` when `G` is a Lie group). -/
 theorem range_cubeFaceHolonomies_eq_bianchi_hypersurface (G : Type*) [Group G] :
     Set.range (cubeFaceHolonomies (G := G)) =
       {W : G × G × G × G × G × G |
@@ -287,14 +293,15 @@ def cubeLinksEquivFin12 (G : Type*) : CubeLinks G ≃ (Fin 12 → G) where
 instance instFintypeCubeLinks (G : Type*) [Fintype G] : Fintype (CubeLinks G) :=
   Fintype.ofEquiv (Fin 12 → G) (cubeLinksEquivFin12 G).symm
 
-/-- Explicit injective parameterization of the Bianchi hypersurface in `G⁶` by `G⁵`. -/
+/-- Explicit injective parameterization of the single-constraint Bianchi locus in `G⁶` by `G⁵`. -/
 def bianchiParam {G : Type*} [Group G] (V : G × G × G × G × G) :
     G × G × G × G × G × G :=
   (V.1, V.2.1, V.2.2.1, V.2.2.2.1, V.2.2.2.2,
     (V.2.2.2.2 * V.2.2.2.1 * V.2.2.1 * V.2.1 * V.1)⁻¹)
 
-/-- Exact finite-group cardinality of realizable 3-cube plaquette holonomies:
-`|Im(cubeFaceHolonomies)| = |G|⁵` (strictly smaller than `|G|⁶` whenever `1 < |G|`). -/
+/-- Exact finite-group cardinality of realizable 3-cube plaquette holonomies: for every finite
+group `G`, `|Im(cubeFaceHolonomies)| = |G|⁵` (strictly smaller than `|G|⁶` for every finite
+nontrivial group `G`, `1 < Fintype.card G`). -/
 theorem card_range_cubeFaceHolonomies (G : Type*) [Group G] [Fintype G] [DecidableEq G] :
     (Finset.univ.image (cubeFaceHolonomies (G := G))).card = Fintype.card G ^ 5 := by
   have himg_eq :
@@ -333,9 +340,9 @@ theorem card_range_cubeFaceHolonomies (G : Type*) [Group G] [Fintype G] [Decidab
   rw [himg_eq, Finset.card_image_of_injective _ hinj, Finset.card_univ]
   simp [pow_succ, mul_assoc]
 
-/-- Measure-factorization obstruction on `{0, 1}³`: for any nontrivial finite group `G`, no
-pushforward distribution `P_push` supported on `Set.range cubeFaceHolonomies` can equal a strictly
-positive single-plaquette product distribution `∏_{f=1}^6 ρ_f(W_f)` (`∀ f g, 0 < ρ_f g`). -/
+/-- Pointwise product-density obstruction on `{0, 1}³`: for any nontrivial group `G`, no
+function `P_push` on `G⁶` vanishing outside `Set.range cubeFaceHolonomies` can equal a strictly
+positive single-plaquette product `∏_{f=1}^6 ρ_f(W_f)` (`∀ f g, 0 < ρ_f g`). -/
 theorem no_positive_single_plaquette_product_on_cube
     {G : Type*} [Group G] [Nontrivial G]
     (P_push : (G × G × G × G × G × G) → ℝ)
