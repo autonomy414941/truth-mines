@@ -43,6 +43,12 @@ namespace TruthMines.PrimitiveWeirdPrimePowers
 
 /-! ## Deficiency Equivalence and Repeated-Odd-Prime Jump Obstruction -/
 
+private theorem prime_factorization_eq_zero_of_ne {p q : ℕ}
+    (hp : Nat.Prime p) (hq : Nat.Prime q) (hne : p ≠ q) :
+    p.factorization q = 0 :=
+  Nat.factorization_eq_zero_of_not_dvd fun hdvd =>
+    hne ((hp.eq_one_or_self_of_dvd q hdvd).resolve_left hq.ne_one).symm
+
 theorem two_le_of_isWeird {w : ℕ} (hw : IsWeird w) : 2 ≤ w := by
   rcases hw with ⟨⟨hw1, hgt⟩, _⟩
   by_cases hw_eq1 : w = 1
@@ -88,24 +94,23 @@ theorem two_pow_succ_pred_lt_odd_prime_of_isWeird
   have hdvd : 2 ^ a * q ∣ w := hcop.mul_dvd_of_dvd_of_dvd h2d hqd
   by_contra hle
   push Not at hle
-  -- Then `2^a * q` is semiperfect, contradicting `IsWeird w`.
-  have hab : 2 * (2 ^ a * q) ≤ divisorSum (2 ^ a * q) := by
-    rw [divisorSum_two_pow_mul_odd a hq_odd, divisorSum_prime hq]
-    have hpow : 2 ^ (a + 1) = 2 * 2 ^ a := by ring
-    have h1 : 1 ≤ 2 ^ (a + 1) := Nat.one_le_pow (a + 1) 2 (by decide)
-    nlinarith
-  have h1_prop : 1 ∈ q.properDivisors := Nat.mem_properDivisors.mpr ⟨one_dvd q, hq.one_lt⟩
-  have hsp : IsSemiperfect (2 ^ a * q) :=
-    isSemiperfect_two_pow_mul_of_linear_comb hq_odd hab {1}
-      (Finset.singleton_subset_iff.mpr h1_prop)
-      (fun _ => 2 ^ (a + 1) - 1 - q)
-      (fun _ _ => by omega)
-      (by
-        rw [Finset.sum_singleton, mul_one, divisorSum_two_pow_mul_odd a hq_odd, divisorSum_prime hq]
-        have hpow : 2 ^ (a + 1) = 2 * 2 ^ a := by ring
-        have h1 : 1 ≤ 2 ^ (a + 1) := Nat.one_le_pow (a + 1) 2 (by decide)
-        omega)
-  exact not_isSemiperfect_of_isWeird_of_dvd hw hdvd hsp
+  rcases isWeird_or_isDeficient_of_dvd_isWeird hw hdvd with hw_sub | hdef_sub
+  · have hw_sub' : IsWeird (2 ^ a * q ^ 1) := by simpa using hw_sub
+    exact not_isWeird_two_pow_mul_odd_prime_pow (a := a) (b := 1) hq hq_odd hw_sub'
+  · set S : ℕ := 2 ^ (a + 1) - 1
+    have hS_add : S + 1 = 2 * 2 ^ a := by
+      have h1 : 1 ≤ 2 ^ (a + 1) := Nat.one_le_pow (a + 1) 2 (by decide)
+      have h2 : 2 ^ (a + 1) = 2 * 2 ^ a := by ring
+      omega
+    have hlt := hdef_sub.2
+    rw [divisorSum_two_pow_mul_odd a hq_odd, divisorSum_prime hq] at hlt
+    change S * (q + 1) < 2 * (2 ^ a * q) at hlt
+    have h2q : 2 * (2 ^ a * q) = (S + 1) * q := by rw [hS_add]; ring
+    rw [h2q] at hlt
+    have _ha : 1 ≤ a := ha
+    have hexp1 : S * (q + 1) = S * q + S := by ring
+    have hexp2 : (S + 1) * q = S * q + q := by ring
+    omega
 
 /-- **Repeated-Odd-Prime Jump Obstruction for Open Question 6.4 (Hasler's Conjecture)**:
 If `w` is a non-primitive weird number such that `w / P⁺(w)` is not weird, then for
@@ -150,9 +155,9 @@ theorem hasler_counterexample_jump_obstruction {w : ℕ}
   let r : ℕ := m.minFac
   have hrp : Nat.Prime r := Nat.minFac_prime (by omega)
   have hrd_m : r ∣ m := Nat.minFac_dvd m
-  obtain ⟨m', rfl⟩ := hrd_m
+  rcases hrd_m with ⟨m', hm_eq⟩
   -- `w₀ * r` divides `w`, is weird, and strictly exceeds `w₀`; maximality forces `w₀ * r = w`.
-  have hdvd_wr : w₀ * r ∣ w := ⟨m', by rw [hwm]; ring⟩
+  have hdvd_wr : w₀ * r ∣ w := ⟨m', by rw [hwm, hm_eq]; ring⟩
   have hweird_wr : IsWeird (w₀ * r) :=
     ⟨hw₀_weird.1.mul_right hrp.pos, not_isSemiperfect_of_isWeird_of_dvd hw hdvd_wr⟩
   have hwr_eq_w : w₀ * r = w := by
@@ -181,24 +186,26 @@ theorem hasler_counterexample_jump_obstruction {w : ℕ}
   let W₁ : ℕ := ordCompl[r] w
   have hw_split1 : r ^ a * W₁ = w := Nat.ordProj_mul_ordCompl_eq_self w r
   have hcop_r_W₁ : Nat.Coprime r W₁ := Nat.coprime_ordCompl hrp hw0_ne
-  have hW₁_ne : W₁ ≠ 0 := fun h0 => by rw [h0, mul_zero] at hw_split1; omega
+  have hW₁_ne : W₁ ≠ 0 := (Nat.ordCompl_pos r hw0_ne).ne'
   have hcop_rq : Nat.Coprime r q :=
     hrp.coprime_iff_not_dvd.mpr fun h => by
-      have := hqp.eq_one_or_self_of_dvd r h
-      omega
+      rcases hqp.eq_one_or_self_of_dvd r h with h1 | h2
+      · exact hrp.ne_one h1
+      · omega
   have hc_W₁ : W₁.factorization q = c := by
     have h1 : w.factorization q = (r ^ a).factorization q + W₁.factorization q := by
       rw [← hw_split1, Nat.factorization_mul (pow_ne_zero a hrp.ne_zero) hW₁_ne]
       rfl
     have h2 : (r ^ a).factorization q = 0 := by
-      rw [Nat.factorization_pow, Finsupp.smul_apply, hrp.factorization_eq_zero_of_ne hr_ne_q,
-        smul_eq_mul, mul_zero]
-    dsimp [c]
-    omega
+      rw [Nat.factorization_pow, Finsupp.smul_apply,
+        prime_factorization_eq_zero_of_ne hrp hqp hr_ne_q, smul_eq_mul, mul_zero]
+    rw [h2, zero_add] at h1
+    exact h1.symm
   let M : ℕ := ordCompl[q] W₁
   have hW₁_split : q ^ c * M = W₁ := by
-    have := Nat.ordProj_mul_ordCompl_eq_self W₁ q
-    rwa [hc_W₁] at this
+    dsimp only [M]
+    rw [← hc_W₁]
+    exact Nat.ordProj_mul_ordCompl_eq_self W₁ q
   have hcop_q_M : Nat.Coprime q M := Nat.coprime_ordCompl hqp hW₁_ne
   have hM_ne : M ≠ 0 := fun h0 => by rw [h0, mul_zero] at hW₁_split; exact hW₁_ne hW₁_split.symm
   have hM_pos : 1 ≤ M := Nat.pos_of_ne_zero hM_ne
@@ -237,12 +244,14 @@ theorem hasler_counterexample_jump_obstruction {w : ℕ}
       Nat.mul_lt_mul_of_pos_left hdef_wq.2 hqp.pos
     have h2 : q * (2 * (w / q)) = 2 * w := by
       have hmul : q * (w / q) = w := Nat.mul_div_cancel' hqd
-      nlinarith
+      calc q * (2 * (w / q)) = 2 * (q * (w / q)) := by ring
+        _ = 2 * w := by rw [hmul]
     have h3 : r * (2 * (w / r)) < r * divisorSum (w / r) :=
       Nat.mul_lt_mul_of_pos_left hweird_w_div_r.1.2 hrp.pos
     have h4 : r * (2 * (w / r)) = 2 * w := by
       have hmul : r * (w / r) = w := Nat.mul_div_cancel' hrd_w
-      nlinarith
+      calc r * (2 * (w / r)) = 2 * (r * (w / r)) := by ring
+        _ = 2 * w := by rw [hmul]
     omega
   rw [hsig_wq, hsig_wr] at hchain
   have hsigM_pos : 0 < divisorSum M := divisorSum_pos hM_pos
@@ -262,29 +271,41 @@ theorem hasler_counterexample_jump_obstruction {w : ℕ}
     exact divisorSum_prime_pow_succ hqp
   rw [hra_succ, hqc_succ] at hcancelM
   have hjump : q * divisorSum (q ^ (c - 1)) < r * divisorSum (r ^ (a - 1)) := by
-    nlinarith
+    have hexpL :
+        q * (r * divisorSum (r ^ (a - 1)) + 1) * divisorSum (q ^ (c - 1)) =
+          q * r * divisorSum (r ^ (a - 1)) * divisorSum (q ^ (c - 1)) +
+            q * divisorSum (q ^ (c - 1)) := by ring
+    have hexpR :
+        r * divisorSum (r ^ (a - 1)) * (q * divisorSum (q ^ (c - 1)) + 1) =
+          q * r * divisorSum (r ^ (a - 1)) * divisorSum (q ^ (c - 1)) +
+            r * divisorSum (r ^ (a - 1)) := by ring
+    omega
   -- Deduce `a ≥ 2` (`r^2 ∣ w`) and `r ≥ 3`.
   have hsig_qc1_pos : 1 ≤ divisorSum (q ^ (c - 1)) :=
     divisorSum_pos (Nat.one_le_pow (c - 1) q hqp.pos)
   have ha2 : 2 ≤ a := by
     by_contra hlt2
     have ha_eq1 : a = 1 := by omega
-    rw [ha_eq1] at hjump
-    simp at hjump
-    nlinarith
+    have hq_le : q ≤ q * divisorSum (q ^ (c - 1)) := by
+      simpa using Nat.mul_le_mul_left q hsig_qc1_pos
+    have hr_eq : r * divisorSum (r ^ (a - 1)) = r := by
+      rw [ha_eq1]; simp
+    omega
   have hr2_dvd : r ^ 2 ∣ w := by
     rw [hw_fact]
     exact dvd_mul_of_dvd_left (pow_dvd_pow r ha2) _
   have hr3 : 3 ≤ r := by
     by_cases hr2 : r = 2
     · exfalso
-      subst hr2
       have hq3 : 3 ≤ q := by omega
       have h2a_dvd : 2 ^ a ∣ w := by
-        rw [hw_fact]
+        rw [hw_fact, hr2]
         exact dvd_mul_right (2 ^ a) _
       have hq_gt_S := two_pow_succ_pred_lt_odd_prime_of_isWeird hw ha1 h2a_dvd hqp hq3 hqd
-      rw [divisorSum_two_pow (a - 1)] at hjump
+      have hjump2 : q * divisorSum (q ^ (c - 1)) < 2 * (2 ^ (a - 1 + 1) - 1) := by
+        simpa [hr2, divisorSum_two_pow (a - 1)] using hjump
+      have hq_le : q ≤ q * divisorSum (q ^ (c - 1)) := by
+        simpa using Nat.mul_le_mul_left q hsig_qc1_pos
       have h2pow : 2 * (2 ^ (a - 1 + 1) - 1) < 2 ^ (a + 1) - 1 := by
         have h1 : a - 1 + 1 = a := by omega
         rw [h1]
@@ -293,7 +314,7 @@ theorem hasler_counterexample_jump_obstruction {w : ℕ}
             _ ≤ 2 ^ a := Nat.pow_le_pow_right (by decide) ha1
         have hmul2 : 2 ^ (a + 1) = 2 * 2 ^ a := by ring
         omega
-      nlinarith
+      omega
     · have := hrp.two_le
       omega
   exact ⟨r, hrp, hr3, hr_lt_q, hr2_dvd, hweird_w_div_r, hjump⟩
@@ -314,6 +335,94 @@ theorem hasler_primitivity_iff_of_no_odd_prime_sq_lt_max {w : ℕ} (hw : IsWeird
 
 /-! ## Closed-Form Polynomial Semiperfectness of `2^k * p^2 * q` -/
 
+private theorem two_branch_poly_decomp {S p q D₀ : ℕ}
+    (hp3 : 3 ≤ p) (hSp : S < p) (hpq : p < q) (hD₀_pos : 1 ≤ D₀)
+    (hD₀_add : (S + 1) * p * q + D₀ = S * (p + 1) * (q + 1)) :
+    (S + 1) * p ^ 2 * q + (p * D₀ + S * q + S) = S * (1 + p + p ^ 2) * (q + 1) ∧
+    ∃ c₁ c_p c_q c_p2 : ℕ,
+      c₁ ≤ S ∧ c_p ≤ S ∧ c_q ≤ S ∧ c_p2 ≤ S ∧
+      c₁ + c_p * p + c_q * q + c_p2 * p ^ 2 = p * D₀ + S * q + S := by
+  have hid_w : (S + 1) * p ^ 2 * q + (p * D₀ + S * q + S) = S * (1 + p + p ^ 2) * (q + 1) := by
+    have hmul : p * ((S + 1) * p * q + D₀) = p * (S * (p + 1) * (q + 1)) := by rw [hD₀_add]
+    linarith [
+      show p * ((S + 1) * p * q + D₀) = (S + 1) * p ^ 2 * q + p * D₀ by ring,
+      show p * (S * (p + 1) * (q + 1)) + S * q + S = S * (1 + p + p ^ 2) * (q + 1) by ring
+    ]
+  refine ⟨hid_w, ?_⟩
+  obtain ⟨d, hd_pos, rfl⟩ : ∃ d : ℕ, 1 ≤ d ∧ p = S + d := ⟨p - S, by omega, by omega⟩
+  have hD₀_rel : D₀ + d * q = S * (S + d) + S := by
+    have hid_poly :
+        (S + 1) * (S + d) * q + (S * (S + d) + S) =
+          S * (S + d + 1) * (q + 1) + d * q := by ring
+    linarith [hD₀_add, hid_poly]
+  have hd_le_S : d ≤ S := by
+    have h1 : d * (S + d + 1) ≤ d * q := Nat.mul_le_mul_left d (by omega)
+    have h2 : d * S + d * d + d < S * S + S * d + S := by
+      have : d * (S + d + 1) = d * S + d * d + d := by ring
+      have : S * (S + d) + S = S * S + S * d + S := by ring
+      omega
+    nlinarith
+  have hD₀_lt : D₀ < S * (S + d) := by
+    have h1 : S < d * q := by
+      calc S < 1 * (S + d + 1) := by omega
+        _ ≤ d * q := Nat.mul_le_mul hd_pos (by omega)
+    omega
+  generalize ha_def : D₀ / (S + d) = a
+  generalize hb_def : D₀ % (S + d) = b₀
+  have hdiv_p : (S + d) * a + b₀ = D₀ := by
+    rw [← ha_def, ← hb_def]; exact Nat.div_add_mod D₀ (S + d)
+  have hb₀_lt : b₀ < S + d := by
+    rw [← hb_def]; exact Nat.mod_lt D₀ (by omega)
+  have ha_lt_S : a < S := by
+    have h1 : (S + d) * a < (S + d) * S := by
+      calc (S + d) * a ≤ (S + d) * a + b₀ := Nat.le_add_right _ _
+        _ = D₀ := hdiv_p
+        _ < S * (S + d) := hD₀_lt
+        _ = (S + d) * S := mul_comm _ _
+    exact (Nat.mul_lt_mul_left (by omega : 0 < S + d)).mp h1
+  by_cases hb₀_le : b₀ ≤ S
+  · refine ⟨S, b₀, S, a, le_rfl, hb₀_le, le_rfl, by omega, ?_⟩
+    have : (S + d) * ((S + d) * a + b₀) = (S + d) * D₀ := by rw [hdiv_p]
+    linarith [
+      show S + b₀ * (S + d) + S * q + a * (S + d) ^ 2 =
+        (S + d) * ((S + d) * a + b₀) + S * q + S by ring
+    ]
+  · obtain ⟨r, hr_pos, hr_eq⟩ : ∃ r : ℕ, 1 ≤ r ∧ b₀ + r = S + d :=
+      ⟨S + d - b₀, by omega, by omega⟩
+    have hr_le : r ≤ d - 1 := by omega
+    have hD₀_r : D₀ + r = (S + d) * (a + 1) := by
+      calc D₀ + r = ((S + d) * a + b₀) + r := by rw [← hdiv_p]
+        _ = (S + d) * a + (b₀ + r) := by ring
+        _ = (S + d) * a + (S + d) := by rw [hr_eq]
+        _ = (S + d) * (a + 1) := by ring
+    have ha_r_le_S : a + r ≤ S := by
+      have h1 : d * (S + d + 1) ≤ d * q := Nat.mul_le_mul_left d (by omega)
+      have h2 : (S + d) * (a + 1) + d * (S + d + 1) ≤ S * (S + d) + S + r := by omega
+      have hSr_lt : S + r < S + d := by omega
+      have h3 : (S + d) * (a + 1 + d) < (S + d) * (S + 1) := by
+        have hd_lt_d1 : d * (S + d) < d * (S + d + 1) := by
+          have : d * (S + d + 1) = d * (S + d) + d := by ring
+          omega
+        calc (S + d) * (a + 1 + d) = (S + d) * (a + 1) + d * (S + d) := by ring
+          _ < (S + d) * (a + 1) + d * (S + d + 1) := Nat.add_lt_add_left hd_lt_d1 _
+          _ ≤ S * (S + d) + (S + r) := by linarith [h2]
+          _ < S * (S + d) + (S + d) := Nat.add_lt_add_left hSr_lt _
+          _ = (S + d) * (S + 1) := by ring
+      have h4 : a + 1 + d < S + 1 := (Nat.mul_lt_mul_left (by omega : 0 < S + d)).mp h3
+      omega
+    refine ⟨S - d + r, S - (a + r), S - d, a + 1,
+      by omega, by omega, by omega, by omega, ?_⟩
+    zify [hd_le_S, ha_r_le_S] at hD₀_rel hD₀_r ⊢
+    have hmul_r : ((S : ℤ) + d - 1) * (D₀ + r) =
+        ((S : ℤ) + d - 1) * (((S : ℤ) + d) * (a + 1)) := by
+      rw [hD₀_r]
+    have hpoly :
+        ((S : ℤ) - d + r) + (S - (a + r)) * (S + d) + (S - d) * q + (a + 1) * (S + d) ^ 2 =
+          ((S : ℤ) + d) * D₀ + S * q + S
+            + (((S : ℤ) + d - 1) * (((S : ℤ) + d) * (a + 1)) - ((S : ℤ) + d - 1) * (D₀ + r))
+            + ((S * (S + d) + S) - (D₀ + d * q)) := by ring
+    linarith [hpoly, hmul_r, hD₀_rel]
+
 /-- **Universal Semiperfectness of `2^k * p^2 * q` above an Abundant `2^k * p * q`**:
 For every `k ≥ 1` and odd primes `3 ≤ p < q`, whenever `2^k * p` is deficient
 (`2^(k+1) - 1 < p`) and `2^k * p * q` is abundant, `2^k * p^2 * q` is semiperfect. -/
@@ -323,13 +432,10 @@ theorem isSemiperfect_two_pow_prime_sq_prime_of_abundant
     (hp_gt : 2 ^ (k + 1) - 1 < p)
     (hab0 : IsAbundant (2 ^ k * p * q)) :
     IsSemiperfect (2 ^ k * p ^ 2 * q) := by
-  set S : ℕ := 2 ^ (k + 1) - 1
-  have hS_pos : 3 ≤ S := by
-    have : 4 ≤ 2 ^ (k + 1) := by
-      calc 4 = 2 ^ 2 := rfl
-        _ ≤ 2 ^ (k + 1) := Nat.pow_le_pow_right (by decide) (by omega)
-    omega
+  have _hk : 1 ≤ k := hk
+  generalize hS_def : 2 ^ (k + 1) - 1 = S at hp_gt
   have hS_add : S + 1 = 2 * 2 ^ k := by
+    rw [← hS_def]
     have h1 : 1 ≤ 2 ^ (k + 1) := Nat.one_le_pow (k + 1) 2 (by decide)
     have h2 : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
     omega
@@ -337,65 +443,48 @@ theorem isSemiperfect_two_pow_prime_sq_prime_of_abundant
   have hq_odd : Odd q := hq.odd_of_ne_two (by omega)
   have hcop : Nat.Coprime p q :=
     hp.coprime_iff_not_dvd.mpr fun h => by
-      have := hq.eq_one_or_self_of_dvd p h
-      omega
+      rcases hq.eq_one_or_self_of_dvd p h with rfl | rfl <;> omega
   have hsig0 : divisorSum (2 ^ k * p * q) = S * (p + 1) * (q + 1) := by
-    rw [mul_assoc, divisorSum_two_pow_mul_odd k (hp_odd.mul hq_odd),
+    rw [mul_assoc, divisorSum_two_pow_mul_odd k (hp_odd.mul hq_odd), hS_def,
       divisorSum_mul_of_coprime hcop, divisorSum_prime hp, divisorSum_prime hq, ← mul_assoc]
   have h2w0 : 2 * (2 ^ k * p * q) = (S + 1) * p * q := by rw [hS_add]; ring
   have hgt0 : (S + 1) * p * q < S * (p + 1) * (q + 1) := by
     have := hab0.2
     rwa [hsig0, h2w0] at this
-  set D₀ : ℕ := S * (p + 1) * (q + 1) - (S + 1) * p * q
-  have hD₀_pos : 1 ≤ D₀ := by omega
-  have hD₀_add : (S + 1) * p * q + D₀ = S * (p + 1) * (q + 1) := by omega
-  -- Key relation: `D₀ + (p - S) * q = S * p + S`.
-  set d : ℕ := p - S
-  have hd_pos : 1 ≤ d := by omega
-  have hp_eq : p = S + d := by omega
-  have hD₀_rel : D₀ + d * q = S * p + S := by
-    have h1 : (S + 1) * (S + d) * q + D₀ = S * (S + d + 1) * (q + 1) := by
-      simpa [← hp_eq] using hD₀_add
-    have h2 : S * p + S = S * (S + d) + S := by rw [hp_eq]
-    nlinarith
-  have hp_le_2S : p ≤ 2 * S := by
-    have h1 : d * (p + 1) ≤ d * q := Nat.mul_le_mul_left d (by omega)
-    nlinarith
-  have hD₀_lt_Sp : D₀ < S * p := by
-    have h1 : S < d * q := by
-      calc S < p + 1 := by omega
-        _ = 1 * (p + 1) := by ring
-        _ ≤ d * q := Nat.mul_le_mul hd_pos (by omega)
-    omega
-  set B : ℕ := p ^ 2 * q
+  obtain ⟨D₀, hD₀_pos, hD₀_add⟩ :
+      ∃ D₀ : ℕ, 1 ≤ D₀ ∧ (S + 1) * p * q + D₀ = S * (p + 1) * (q + 1) :=
+    ⟨S * (p + 1) * (q + 1) - (S + 1) * p * q, by omega, by omega⟩
+  obtain ⟨hid_w, c₁, c_p, c_q, c_p2, hc1, hcp, hcq, hcp2, hcomb⟩ :=
+    two_branch_poly_decomp hp3 hp_gt hpq hD₀_pos hD₀_add
+  let B : ℕ := p ^ 2 * q
   have hB_odd : Odd B := hp_odd.pow.mul hq_odd
   have hsig_w : divisorSum (2 ^ k * B) = S * (1 + p + p ^ 2) * (q + 1) := by
-    rw [divisorSum_two_pow_mul_odd k hB_odd,
+    rw [divisorSum_two_pow_mul_odd k hB_odd, hS_def,
       divisorSum_mul_of_coprime (hcop.pow_left 2), divisorSum_prime_sq hp,
       divisorSum_prime hq, ← mul_assoc]
   have h2w : 2 * (2 ^ k * B) = (S + 1) * p ^ 2 * q := by
-    dsimp [B]
-    rw [hS_add]; ring
+    dsimp [B]; rw [hS_add]; ring
   have hΔ_eq : divisorSum (2 ^ k * B) - 2 * (2 ^ k * B) = p * D₀ + S * q + S := by
-    rw [hsig_w, h2w]
-    have hid : (S + 1) * p ^ 2 * q + (p * D₀ + S * q + S) = S * (1 + p + p ^ 2) * (q + 1) := by
-      nlinarith [hD₀_add]
-    omega
+    rw [hsig_w, h2w]; omega
   have hab_w : 2 * (2 ^ k * B) ≤ divisorSum (2 ^ k * B) := by
-    rw [hsig_w, h2w]
-    nlinarith [hD₀_add]
-  -- Prepare the 4-element proper-divisor set `D = {1, p, q, p^2} ⊆ B.properDivisors`.
+    rw [hsig_w, h2w]; omega
+  have hp2_gt1 : 1 < p ^ 2 := one_lt_pow₀ hp.one_lt (by decide)
   have h1_mem : 1 ∈ B.properDivisors :=
-    Nat.mem_properDivisors.mpr ⟨one_dvd B, by dsimp [B]; nlinarith [hp.one_lt, hq.one_lt]⟩
+    Nat.mem_properDivisors.mpr ⟨one_dvd B, by
+      dsimp [B]; exact lt_mul_of_one_lt_left hq.pos hp2_gt1 |> lt_of_le_of_lt hq.pos⟩
   have hp_mem : p ∈ B.properDivisors :=
-    Nat.mem_properDivisors.mpr ⟨⟨p * q, by dsimp [B]; ring⟩, by dsimp [B]; nlinarith [hp.one_lt, hq.one_lt]⟩
+    Nat.mem_properDivisors.mpr ⟨⟨p * q, by dsimp [B]; ring⟩, by
+      dsimp [B]
+      calc p = p * 1 := (mul_one p).symm
+        _ < p * (p * q) := Nat.mul_lt_mul_of_pos_left
+            (lt_of_le_of_lt hq.pos (lt_mul_of_one_lt_left hq.pos hp.one_lt)) hp.pos
+        _ = p ^ 2 * q := by ring⟩
   have hq_mem : q ∈ B.properDivisors :=
     Nat.mem_properDivisors.mpr ⟨⟨p ^ 2, by dsimp [B]; ring⟩, by
-      dsimp [B]
-      have : 1 < p ^ 2 := one_lt_pow₀ hp.one_lt (by decide)
-      nlinarith⟩
+      dsimp [B]; exact lt_mul_of_one_lt_left hq.pos hp2_gt1⟩
   have hp2_mem : p ^ 2 ∈ B.properDivisors :=
-    Nat.mem_properDivisors.mpr ⟨⟨q, rfl⟩, by dsimp [B]; exact lt_mul_of_one_lt_right (by positivity) hq.one_lt⟩
+    Nat.mem_properDivisors.mpr ⟨⟨q, rfl⟩, by
+      dsimp [B]; exact lt_mul_of_one_lt_right (Nat.pos_of_ne_zero (pow_ne_zero 2 hp.ne_zero)) hq.one_lt⟩
   have hsubD : ({1, p, q, p ^ 2} : Finset ℕ) ⊆ B.properDivisors := by
     intro x hx
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx
@@ -403,71 +492,49 @@ theorem isSemiperfect_two_pow_prime_sq_prime_of_abundant
   have hp2_ne_q : p ^ 2 ≠ q := by
     intro heq
     have hdvd : p ∣ q := ⟨p, by rw [← heq]; ring⟩
-    rcases hq.eq_one_or_self_of_dvd p hdvd with h1 | h2 <;> omega
-  have hp2_ne_p : p ^ 2 ≠ p := by nlinarith
-  have hp2_ne_1 : p ^ 2 ≠ 1 := by nlinarith
-  -- Base-`p` split `D₀ = p * a + b₀`.
-  set a : ℕ := D₀ / p
-  set b₀ : ℕ := D₀ % p
-  have hdiv_p : p * a + b₀ = D₀ := Nat.div_add_mod D₀ p
-  have hb₀_lt_p : b₀ < p := Nat.mod_lt D₀ hp.pos
-  have ha_lt_S : a < S := by
-    have : p * a < p * S := by nlinarith
-    exact (Nat.mul_lt_mul_left hp.pos).mp this
-  suffices hex : ∃ c₁ c_p c_q c_p2 : ℕ,
-      c₁ ≤ S ∧ c_p ≤ S ∧ c_q ≤ S ∧ c_p2 ≤ S ∧
-      c₁ + c_p * p + c_q * q + c_p2 * p ^ 2 = p * D₀ + S * q + S by
-    rcases hex with ⟨c₁, c_p, c_q, c_p2, hc1, hcp, hcq, hcp2, hcomb⟩
-    let c : ℕ → ℕ := fun x =>
-      if x = 1 then c₁ else if x = p then c_p else if x = q then c_q else c_p2
-    have hsp := isSemiperfect_two_pow_mul_of_linear_comb hB_odd hab_w {1, p, q, p ^ 2} hsubD c
-      (fun x hx => by
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-        dsimp [c]
-        rcases hx with rfl | rfl | rfl | rfl
-        · simp [hc1]
-        · have hp1 : p ≠ 1 := by omega
-          simp [hp1, hcp]
-        · have hq1 : q ≠ 1 := by omega
-          have hqp : q ≠ p := by omega
-          simp [hq1, hqp, hcq]
-        · simp [hp2_ne_1, hp2_ne_p, hp2_ne_q, hcp2])
-      (by
-        have h1p : (1 : ℕ) ≠ p := by omega
-        have h1q : (1 : ℕ) ≠ q := by omega
-        have hpq_ne : p ≠ q := by omega
-        rw [Finset.sum_insert (by simp [h1p, h1q, hp2_ne_1.symm]),
-          Finset.sum_insert (by simp [hpq_ne, hp2_ne_p.symm]),
-          Finset.sum_insert (by simp [hp2_ne_q.symm]),
-          Finset.sum_singleton]
+    rcases hq.eq_one_or_self_of_dvd p hdvd with rfl | rfl <;> omega
+  have hp2_ne_p : p ^ 2 ≠ p := by
+    have : p * 1 < p * p := Nat.mul_lt_mul_of_pos_left hp.one_lt hp.pos
+    have hsq : p ^ 2 = p * p := sq p
+    omega
+  have hp2_ne_1 : p ^ 2 ≠ 1 := by omega
+  let c : ℕ → ℕ := fun x =>
+    if x = 1 then c₁ else if x = p then c_p else if x = q then c_q else c_p2
+  have hsp := isSemiperfect_two_pow_mul_of_linear_comb hB_odd hab_w {1, p, q, p ^ 2} hsubD c
+    (fun x hx => by
+      rw [hS_def]
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+      rcases hx with hx1 | hxp | hxq | hxp2
+      · rw [hx1]
+        simp only [c, ↓reduceIte]
+        exact hc1
+      · rw [hxp]
         have hp1 : p ≠ 1 := by omega
+        simp only [c, ↓reduceIte, hp1]
+        exact hcp
+      · rw [hxq]
         have hq1 : q ≠ 1 := by omega
         have hqp : q ≠ p := by omega
-        simp only [c, ↓reduceIte, hp1, hq1, hqp, hp2_ne_1, hp2_ne_p, hp2_ne_q, mul_one]
-        rw [hΔ_eq]
-        linarith)
-    simpa [B, mul_assoc] using hsp
-  by_cases hb₀_le : b₀ ≤ S
-  · refine ⟨S, b₀, S, a, le_rfl, hb₀_le, le_rfl, by omega, ?_⟩
-    nlinarith [hdiv_p]
-  · push Not at hb₀_le
-    set r : ℕ := p - b₀
-    have hr_pos : 1 ≤ r := by omega
-    have hr_le : r ≤ d - 1 := by omega
-    have hb₀_r : b₀ + r = p := by omega
-    have hD₀_r : D₀ + r = p * (a + 1) := by nlinarith [hdiv_p, hb₀_r]
-    -- Show `a + r ≤ S`:
-    have ha_r_le_S : a + r ≤ S := by
-      have h1 : d * (p + 1) ≤ d * q := Nat.mul_le_mul_left d (by omega)
-      have h2 : p * (a + 1) + d * (p + 1) ≤ S * p + S + r := by nlinarith [hD₀_rel, hD₀_r, h1]
-      have hSr_lt : S + r < p := by omega
-      have h3 : p * (a + 1 + d) < p * (S + 1) := by nlinarith
-      have h4 : a + 1 + d < S + 1 := (Nat.mul_lt_mul_left hp.pos).mp h3
-      omega
-    refine ⟨2 * S - p + r, S - (a + r), 2 * S - p, a + 1,
-      by omega, by omega, by omega, by omega, ?_⟩
-    zify [hp_le_2S, ha_r_le_S, show S ≤ p by omega] at hD₀_rel ⊢
-    nlinarith [hdiv_p, hb₀_r]
+        simp only [c, ↓reduceIte, hq1, hqp]
+        exact hcq
+      · rw [hxp2]
+        simp only [c, ↓reduceIte, hp2_ne_1, hp2_ne_p, hp2_ne_q]
+        exact hcp2)
+    (by
+      have h1p : (1 : ℕ) ≠ p := by omega
+      have h1q : (1 : ℕ) ≠ q := by omega
+      have hpq_ne : p ≠ q := by omega
+      rw [Finset.sum_insert (by simp [h1p, h1q, hp2_ne_1.symm]),
+        Finset.sum_insert (by simp [hpq_ne, hp2_ne_p.symm]),
+        Finset.sum_insert (by simp [hp2_ne_q.symm]),
+        Finset.sum_singleton]
+      have hp1 : p ≠ 1 := by omega
+      have hq1 : q ≠ 1 := by omega
+      have hqp : q ≠ p := by omega
+      simp only [c, ↓reduceIte, hp1, hq1, hqp, hp2_ne_1, hp2_ne_p, hp2_ne_q, mul_one]
+      rw [hΔ_eq]
+      linarith [hcomb])
+  simpa [B, mul_assoc] using hsp
 
 /-! ## Complete Three-Prime (`1 ≤ b ≤ 2`) Settlement of Hasler's Conjecture -/
 
@@ -528,9 +595,9 @@ theorem hasler_primitivity_iff_two_pow_prime_le_sq_prime_pow
             (pow_ne_zero c hq.ne_zero),
           Nat.factorization_mul (pow_ne_zero k (by decide)) (pow_ne_zero b hrp.ne_zero)]
       simp only [Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
-      rw [Nat.prime_two.factorization_eq_zero_of_ne (by omega),
-          hrp.factorization_self,
-          hq.factorization_eq_zero_of_ne (by omega)]
+      rw [prime_factorization_eq_zero_of_ne Nat.prime_two hrp (by omega),
+          Nat.Prime.factorization_self hrp,
+          prime_factorization_eq_zero_of_ne hq hrp (by omega)]
       omega
     have hfact_q : w.factorization q = c := by
       dsimp [w]
@@ -538,9 +605,9 @@ theorem hasler_primitivity_iff_two_pow_prime_le_sq_prime_pow
             (pow_ne_zero c hq.ne_zero),
           Nat.factorization_mul (pow_ne_zero k (by decide)) (pow_ne_zero b hrp.ne_zero)]
       simp only [Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
-      rw [Nat.prime_two.factorization_eq_zero_of_ne (by omega),
-          hrp.factorization_eq_zero_of_ne (by omega),
-          hq.factorization_self]
+      rw [prime_factorization_eq_zero_of_ne Nat.prime_two hq (by omega),
+          prime_factorization_eq_zero_of_ne hrp hq (by omega),
+          Nat.Prime.factorization_self hq]
       omega
     rw [hfact_r, hfact_q] at hjump
     -- Since `r^2 ∣ w`, `2 ≤ w.factorization r = b`, so `b = 2`.
@@ -566,7 +633,10 @@ theorem hasler_primitivity_iff_two_pow_prime_le_sq_prime_pow
         have hle := Finset.sum_le_sum_of_subset (f := fun j => q ^ j) hsub
         rw [Finset.sum_pair (by decide)] at hle
         simpa using hle
-      nlinarith
+      have hq_mul : q * (1 + q) ≤ q * divisorSum (q ^ (c - 1)) := Nat.mul_le_mul_left q hge
+      have hr_mul : r * (r + 1) < q * (1 + q) :=
+        Nat.mul_lt_mul_of_lt_of_le hr_lt (by omega) (by omega)
+      omega
     subst hc_eq1
     -- Finally `c = 1, b = 2`: `w = 2^k * r^2 * q` and `w / r = 2^k * r * q` is weird (hence abundant)!
     have hwr_eq : w / r = 2 ^ k * r * q := by

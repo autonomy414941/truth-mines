@@ -6,6 +6,8 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Zify
 
 /-!
 # Definitions, Complementation, Scaling, and Binary-Basis Semiperfectness
@@ -137,14 +139,21 @@ theorem divisorSum_prime_pow_succ {p e : ℕ} (hp : Nat.Prime p) :
     divisorSum (p ^ (e + 1)) = p * divisorSum (p ^ e) + 1 := by
   rw [divisorSum_prime_pow hp, divisorSum_prime_pow hp]
   induction e with
-  | zero => simp [Finset.sum_range_succ]
+  | zero =>
+    simp [Finset.sum_range_succ]
+    omega
   | succ m ih =>
+    change ∑ j ∈ Finset.range (m + 2), p ^ j = p * ∑ j ∈ Finset.range (m + 1), p ^ j + 1 at ih
     have h1 : ∑ j ∈ Finset.range (m + 3), p ^ j =
         (∑ j ∈ Finset.range (m + 2), p ^ j) + p ^ (m + 2) := Finset.sum_range_succ _ _
     have h2 : ∑ j ∈ Finset.range (m + 2), p ^ j =
         (∑ j ∈ Finset.range (m + 1), p ^ j) + p ^ (m + 1) := Finset.sum_range_succ _ _
-    rw [h1, ih, h2]
-    ring
+    calc
+      ∑ j ∈ Finset.range (m + 3), p ^ j
+          = (p * ∑ j ∈ Finset.range (m + 1), p ^ j + 1) + p ^ (m + 2) := by rw [h1, ih]
+      _ = (p * ∑ j ∈ Finset.range (m + 1), p ^ j + 1) + p * p ^ (m + 1) := by rw [pow_succ']
+      _ = p * ((∑ j ∈ Finset.range (m + 1), p ^ j) + p ^ (m + 1)) + 1 := by ring
+      _ = p * (∑ j ∈ Finset.range (m + 2), p ^ j) + 1 := by rw [← h2]
 
 theorem divisorSum_prime_pow_mul_pred {p e : ℕ} (hp : Nat.Prime p) :
     divisorSum (p ^ e) * (p - 1) = p ^ (e + 1) - 1 := by
@@ -155,7 +164,10 @@ theorem divisorSum_prime_pow_mul_pred {p e : ℕ} (hp : Nat.Prime p) :
   | succ m ih =>
     rw [divisorSum_prime_pow_succ hp, Nat.add_mul, Nat.mul_assoc, ih, one_mul]
     have hpow : 1 ≤ p ^ (m + 1) := Nat.one_le_pow _ _ hp1
-    have hmul : p * (p ^ (m + 1) - 1) = p ^ (m + 2) - p := by
+    have hp_le : p ≤ p ^ (m + 1 + 1) := by
+      rw [pow_succ']
+      exact Nat.le_mul_of_pos_right p hpow
+    have hmul : p * (p ^ (m + 1) - 1) = p ^ (m + 1 + 1) - p := by
       rw [Nat.mul_sub_left_distrib, mul_one, ← pow_succ']
     omega
 
@@ -170,12 +182,13 @@ theorem divisorSum_pos {n : ℕ} (hn : 1 ≤ n) : 1 ≤ divisorSum n := by
 
 theorem omegaCount_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
     omegaCount (a * b) = omegaCount a + omegaCount b := by
-  unfold omegaCount
+  change (a * b).factorization.sum (fun _ e => e) =
+    a.factorization.sum (fun _ e => e) + b.factorization.sum (fun _ e => e)
   rw [Nat.factorization_mul ha hb]
   exact Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl)
 
 theorem omegaCount_prime {p : ℕ} (hp : Nat.Prime p) : omegaCount p = 1 := by
-  unfold omegaCount
+  change p.factorization.sum (fun _ e => e) = 1
   rw [hp.factorization, Finsupp.sum_single_index rfl]
 
 theorem omegaCount_pow (a k : ℕ) : omegaCount (a ^ k) = k * omegaCount a := by
@@ -275,7 +288,7 @@ theorem mul_divisorSum_le {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k) :
         = ∑ d ∈ m.divisors, d * k := by
           rw [Finset.mul_sum]
           exact Finset.sum_congr rfl fun d _ => mul_comm k d
-    _ = ∑ x ∈ img, x := (Finset.sum_image hinj).symm
+    _ = ∑ x ∈ img, x := (Finset.sum_image (f := fun x => x) hinj).symm
     _ ≤ ∑ x ∈ (m * k).divisors, x :=
           Finset.sum_le_sum_of_subset hsub
 
@@ -421,7 +434,7 @@ theorem exists_pow_two_subset_sum :
 
 theorem odd_of_dvd_odd {B d : ℕ} (hB : Odd B) (hd : d ∣ B) : Odd d := by
   rcases hd with ⟨m, rfl⟩
-  exact Odd.of_mul_left hB
+  exact (Nat.odd_mul.mp hB).1
 
 /-- Unique `2`-adic factorization of `2^j * d`: if `2^j₁ * d₁ = 2^j₂ * d₂` with `d₁, d₂` odd, then
 `j₁ = j₂` and `d₁ = d₂`. -/
@@ -522,10 +535,16 @@ theorem isSemiperfect_two_pow_mul_of_linear_comb {k B : ℕ} (hB : Odd B)
             rw [Finset.sum_image hinj, ← Finset.sum_mul, hJ_sum d hd]
       _ = divisorSum (2 ^ k * B) - 2 * (2 ^ k * B) := hsum
 
+/-- Any divisor of a coprime product `A * B` factors as `u * v` with `u ∣ A` and `v ∣ B`. -/
+theorem exists_mul_dvd_of_coprime_dvd_mul {A B x : ℕ} (hcop : Nat.Coprime A B) (hx : x ∣ A * B) :
+    ∃ u v : ℕ, u ∣ A ∧ v ∣ B ∧ x = u * v := by
+  refine ⟨x.gcd A, x.gcd B, Nat.gcd_dvd_right x A, Nat.gcd_dvd_right x B, ?_⟩
+  rw [← hcop.gcd_mul x, Nat.gcd_eq_left hx]
+
 /-- Every divisor of `2^k * B` (`Odd B`) has the form `2^j * d` with `j ≤ k` and `d ∣ B`. -/
 theorem eq_two_pow_mul_odd_of_dvd {k B x : ℕ} (hB : Odd B) (hx : x ∣ 2 ^ k * B) :
     ∃ j d : ℕ, j ≤ k ∧ d ∣ B ∧ x = 2 ^ j * d := by
-  obtain ⟨u, d, hu, hd, rfl⟩ := (coprime_two_pow_of_odd k hB).dvd_mul.mp hx
+  obtain ⟨u, d, hu, hd, rfl⟩ := exists_mul_dvd_of_coprime_dvd_mul (coprime_two_pow_of_odd k hB) hx
   obtain ⟨j, hj_le, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hu
   exact ⟨j, d, hj_le, hd, rfl⟩
 
@@ -565,8 +584,9 @@ theorem exists_linear_comb_of_isSemiperfect_two_pow_mul {k B : ℕ} (hB : Odd B)
       constructor
       · intro hxT
         have hx_le : x ≤ Δ := by
+          dsimp only [Δ]
           rw [← hsumT]
-          exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) hxT
+          exact Finset.single_le_sum (f := fun d => d) (fun _ _ => Nat.zero_le _) hxT
         have hx_dvd : x ∣ 2 ^ k * B := (Nat.mem_properDivisors.mp (hT hxT)).1
         obtain ⟨j, d, hj_le, hd_dvd, rfl⟩ := eq_two_pow_mul_odd_of_dvd hB hx_dvd
         have hpow_pos : 1 ≤ 2 ^ j := Nat.one_le_pow j 2 (by decide)
@@ -588,6 +608,7 @@ theorem exists_linear_comb_of_isSemiperfect_two_pow_mul {k B : ℕ} (hB : Odd B)
       have hod₂ : Odd d₂ :=
         odd_of_dvd_odd hB (Nat.mem_properDivisors.mp (Finset.mem_filter.mp hd₂).1).1
       exact hne (two_pow_mul_odd_inj hod₁ hod₂ heq.symm).2
+    dsimp only [Δ]
     rw [← hsumT, hTeq, Finset.sum_biUnion hdisj]
     symm
     refine Finset.sum_congr rfl fun d hd => ?_
@@ -607,10 +628,18 @@ theorem isDeficient_prime_pow {p a : ℕ} (hp : Nat.Prime p) : IsDeficient (p ^ 
   refine ⟨hpow, ?_⟩
   have hid := divisorSum_prime_pow_mul_pred (e := a) hp
   have h1 : p ^ (a + 1) = p * p ^ a := by ring
-  -- `σ(p^a) * (p - 1) = p * p^a - 1 < 2 * (p - 1) * p^a` since `p ≤ 2 * (p - 1)`.
-  have h2 : p ≤ 2 * (p - 1) := by omega
-  have h3 : p * p ^ a ≤ 2 * (p - 1) * p ^ a := Nat.mul_le_mul_right (p ^ a) h2
-  nlinarith
+  set p1 : ℕ := p - 1
+  have hp_eq : p = p1 + 1 := by omega
+  have hp1_pos : 1 ≤ p1 := by omega
+  change divisorSum (p ^ a) * p1 = p ^ (a + 1) - 1 at hid
+  rw [h1] at hid
+  have hppa : 1 ≤ p * p ^ a := Nat.mul_pos hp.pos hpow
+  have hlt1 : divisorSum (p ^ a) * p1 < p * p ^ a := by omega
+  have h2p : p ≤ 2 * p1 := by omega
+  have hle2 : p * p ^ a ≤ (2 * p ^ a) * p1 := by
+    calc p * p ^ a ≤ (2 * p1) * p ^ a := Nat.mul_le_mul_right (p ^ a) h2p
+      _ = (2 * p ^ a) * p1 := by ring
+  exact (Nat.mul_lt_mul_right (by omega : 0 < p1)).mp (lt_of_lt_of_le hlt1 hle2)
 
 /-- Every product of two odd prime powers `p^a * q^b` (`3 ≤ p < q`) is strictly deficient. -/
 theorem isDeficient_mul_odd_prime_pows {p q a b : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q)
@@ -627,7 +656,7 @@ theorem isDeficient_mul_odd_prime_pows {p q a b : ℕ} (hp : Nat.Prime p) (hq : 
   have hid2 := divisorSum_prime_pow_mul_pred (e := b) hq
   have hq5 : 5 ≤ q := by
     by_cases hq4 : q = 4
-    · subst hq4; exact False.elim (by decide : ¬ Nat.Prime 4)
+    · subst hq4; exact False.elim ((by decide : ¬ Nat.Prime 4) hq)
     · omega
   have h1 : p ^ (a + 1) = p * p ^ a := by ring
   have h2 : q ^ (b + 1) = q * q ^ b := by ring
@@ -665,45 +694,55 @@ theorem not_isWeird_two_pow_mul_odd_prime_pow {a b q : ℕ} (hq : Nat.Prime q) (
   by_cases ha0 : a = 0
   · subst ha0
     intro hw
-    have hdef := isDeficient_prime_pow (a := b) hq
-    have := hw.1.2
-    simp at this
+    have hdef := (isDeficient_prime_pow (a := b) hq).2
+    have hgt := hw.1.2
+    rw [pow_zero, one_mul] at hgt
     omega
   by_cases hb0 : b = 0
   · subst hb0
     intro hw
-    have hdef := isDeficient_prime_pow (a := a) Nat.prime_two
-    have := hw.1.2
-    simp at this
+    have hdef := (isDeficient_prime_pow (a := a) Nat.prime_two).2
+    have hgt := hw.1.2
+    rw [pow_zero, mul_one] at hgt
     omega
   have ha1 : 1 ≤ a := Nat.pos_of_ne_zero ha0
   have hb1 : 1 ≤ b := Nat.pos_of_ne_zero hb0
-  by_cases hq_le : q ≤ 2 ^ (a + 1) - 1
-  · -- `2^a * q` is semiperfect (including when `q = 2^(a+1) - 1` is Mersenne perfect), and divides `2^a * q^b`!
-    intro hw
+  set S : ℕ := 2 ^ (a + 1) - 1
+  have hS_add : S + 1 = 2 * 2 ^ a := by
+    have h1 : 1 ≤ 2 ^ (a + 1) := Nat.one_le_pow (a + 1) 2 (by decide)
+    have h2 : 2 ^ (a + 1) = 2 * 2 ^ a := by ring
+    omega
+  by_cases hq_le : q ≤ S
+  · intro hw
     have hsp_base : IsSemiperfect (2 ^ a * q) := by
       have hab : 2 * (2 ^ a * q) ≤ divisorSum (2 ^ a * q) := by
         rw [divisorSum_two_pow_mul_odd a hq_odd, divisorSum_prime hq]
-        have hpow : 2 ^ (a + 1) = 2 * 2 ^ a := by ring
+        change 2 * (2 ^ a * q) ≤ S * (q + 1)
+        have h2q : 2 * (2 ^ a * q) = (S + 1) * q := by rw [hS_add]; ring
+        rw [h2q]
         nlinarith
       have h1_prop : 1 ∈ q.properDivisors :=
         Nat.mem_properDivisors.mpr ⟨one_dvd q, hq.one_lt⟩
       refine isSemiperfect_two_pow_mul_of_linear_comb hq_odd hab {1}
         (Finset.singleton_subset_iff.mpr h1_prop)
-        (fun _ => 2 ^ (a + 1) - 1 - q) ?_ ?_
+        (fun _ => S - q) ?_ ?_
       · intro d _
+        change S - q ≤ S
         omega
       · rw [Finset.sum_singleton, mul_one, divisorSum_two_pow_mul_odd a hq_odd, divisorSum_prime hq]
-        have hpow : 2 ^ (a + 1) = 2 * 2 ^ a := by ring
-        omega
+        change S - q = S * (q + 1) - 2 * (2 ^ a * q)
+        have h2q : 2 * (2 ^ a * q) = (S + 1) * q := by rw [hS_add]; ring
+        rw [h2q]
+        have hge : (S + 1) * q ≤ S * (q + 1) := by nlinarith
+        zify [hq_le, hge]
+        ring
     have hdvd : (2 ^ a * q) ∣ (2 ^ a * q ^ b) := by
       refine ⟨q ^ (b - 1), ?_⟩
       calc 2 ^ a * q ^ b = 2 ^ a * (q * q ^ (b - 1)) := by
             rw [← pow_succ', show b - 1 + 1 = b by omega]
         _ = (2 ^ a * q) * q ^ (b - 1) := by ring
     exact not_isSemiperfect_of_isWeird_of_dvd hw hdvd hsp_base
-  · -- `q > 2^(a+1) - 1`, and since `q` is odd and `2^(a+1) - 1` is odd, `q ≥ 2^(a+1) + 1`, making `2^a * q^b` strictly deficient!
-    intro hw
+  · intro hw
     have hq_ge : 2 ^ (a + 1) + 1 ≤ q := by
       rcases hq_odd with ⟨m, rfl⟩
       have hpow_even : Even (2 ^ (a + 1)) := by
@@ -712,34 +751,37 @@ theorem not_isWeird_two_pow_mul_odd_prime_pow {a b q : ℕ} (hq : Nat.Prime q) (
       rcases hpow_even with ⟨t, ht⟩
       omega
     have hsig : divisorSum (2 ^ a * q ^ b) < 2 * (2 ^ a * q ^ b) := by
-      rw [divisorSum_two_pow_mul_odd a (hq_odd.pow), divisorSum_two_pow] at *
-      -- Use `σ(q^b) * (q - 1) = q^(b+1) - 1 < q * q^b`
+      rw [divisorSum_two_pow_mul_odd a hq_odd.pow]
+      change S * divisorSum (q ^ b) < 2 * (2 ^ a * q ^ b)
       have hid := divisorSum_prime_pow_mul_pred (e := b) hq
-      have hq1 : 1 ≤ q - 1 := by have := hq.two_le; omega
-      have hpow2 : 2 ^ (a + 1) = 2 * 2 ^ a := by ring
+      set q1 : ℕ := q - 1
+      have hq_eq : q = q1 + 1 := by have := hq.two_le; omega
+      have hq1_pos : 1 ≤ q1 := by have := hq.two_le; omega
+      change divisorSum (q ^ b) * q1 = q ^ (b + 1) - 1 at hid
       have hqb_pos : 1 ≤ q ^ b := Nat.one_le_pow b q hq.pos
       have h1 : q ^ (b + 1) = q * q ^ b := by ring
-      -- `(2^(a+1) - 1) * (q * q^b - 1) < (2^(a+1) - 1) * q * q^b`
-      -- and `(2^(a+1) - 1) * q ≤ 2 * 2^a * (q - 1)` iff `2^(a+1)*q - q ≤ 2^(a+1)*q - 2^(a+1)` iff `2^(a+1) ≤ q`!
-      have key : (2 ^ (a + 1) - 1) * q ≤ 2 * 2 ^ a * (q - 1) := by
-        rw [← hpow2]
-        zify [show 1 ≤ 2 ^ (a + 1) by positivity, show 1 ≤ q by omega]
+      have key : S * q ≤ (S + 1) * q1 := by
+        have hSq : S + 2 ≤ q := by omega
+        rw [hq_eq] at hSq ⊢
         nlinarith
-      have hscaled : ((2 ^ (a + 1) - 1) * divisorSum (q ^ b)) * (q - 1) <
-          (2 * (2 ^ a * q ^ b)) * (q - 1) := by
-        calc ((2 ^ (a + 1) - 1) * divisorSum (q ^ b)) * (q - 1)
-            = (2 ^ (a + 1) - 1) * (divisorSum (q ^ b) * (q - 1)) := by ring
-          _ = (2 ^ (a + 1) - 1) * (q * q ^ b - 1) := by rw [hid, h1]
-          _ < (2 ^ (a + 1) - 1) * (q * q ^ b) := by
-              refine Nat.mul_lt_mul_of_pos_left ?_ (by have : 2 ≤ 2 ^ (a + 1) := by nlinarith [Nat.one_le_pow a 2 (by decide)]; omega)
+      have hS_pos : 1 ≤ S := by
+        have : 2 ≤ 2 ^ (a + 1) := by
+          rw [pow_succ']
+          exact Nat.mul_le_mul_left 2 (Nat.one_le_pow a 2 (by decide))
+        omega
+      have hscaled : (S * divisorSum (q ^ b)) * q1 < (2 * (2 ^ a * q ^ b)) * q1 := by
+        calc (S * divisorSum (q ^ b)) * q1
+            = S * (divisorSum (q ^ b) * q1) := by ring
+          _ = S * (q * q ^ b - 1) := by rw [hid, h1]
+          _ < S * (q * q ^ b) := by
+              refine Nat.mul_lt_mul_of_pos_left ?_ hS_pos
               have : 1 ≤ q * q ^ b := by nlinarith
               omega
-          _ = ((2 ^ (a + 1) - 1) * q) * q ^ b := by ring
-          _ ≤ (2 * 2 ^ a * (q - 1)) * q ^ b := Nat.mul_le_mul_right _ key
-          _ = (2 * (2 ^ a * q ^ b)) * (q - 1) := by ring
-      exact (Nat.mul_lt_mul_right (by omega : 0 < q - 1)).mp hscaled
+          _ = (S * q) * q ^ b := by ring
+          _ ≤ ((S + 1) * q1) * q ^ b := Nat.mul_le_mul_right _ key
+          _ = (2 * (2 ^ a * q ^ b)) * q1 := by rw [hS_add]; ring
+      exact (Nat.mul_lt_mul_right (by omega : 0 < q1)).mp hscaled
     have hgt := hw.1.2
-    rw [divisorSum_two_pow_mul_odd a (hq_odd.pow)] at hgt
     omega
 
 end TruthMines.PrimitiveWeirdPrimePowers

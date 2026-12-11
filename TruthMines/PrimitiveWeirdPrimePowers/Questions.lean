@@ -25,7 +25,7 @@ namespace TruthMines.PrimitiveWeirdPrimePowers
 Threshold**:
 There exist primitive weird numbers whose largest prime factor appears to an exponent `≥ 2`
 (specifically `70385835920384 = 2^10 * 4091 * 4099^2` at `Ω = 13`,
-`84590253781250048 = 2^11 * 4273 * 98327^2` at `Ω = 14`, and
+`84607414320367616 = 2^11 * 4273 * 98327^2` at `Ω = 14`, and
 `97283687501910016 = 2^12 * 9829 * 49157^2` at `Ω = 15`), while inside the two-odd-prime family
 `2^k * p * q^e` (`k ≥ 1`, `3 ≤ p < q` primes, `e ≥ 2`) every primitive weird member satisfies
 `e = 2`, `13 ≤ Ω`, and `70385835920384 ≤ 2^k * p * q^e`. -/
@@ -90,24 +90,6 @@ theorem haslerWeirdPrimitivityReductionAndThreePrimeSettlement_proved :
   rcases hasler_primitivity_iff_two_pow_prime_le_sq_prime_pow hk hb1 hb2 hc1 hp hq hp3 hpq hw with
     ⟨hmax, hiff⟩
   rwa [hmax]
-
-/-- **Unconditional Prime-Factor and Squarefree Bounds for Odd Weird Numbers**
-(Erdős Problem #470; Open Question 6.6 of `arXiv:1802.07178`; OEIS `A287728`):
-Every odd weird number satisfies `6 ≤ Ω(n)`, every odd squarefree weird number has at least `5`
-distinct prime factors, and every odd squarefree weird number not divisible by `3` has at least `8`
-distinct prime factors. -/
-@[open_question, search_keys "erdos 470" "1802.07178" "odd weird number prime factors"]
-def OddWeirdPrimeFactorBounds : Prop :=
-  (∀ n : ℕ, Odd n → IsWeird n → 6 ≤ omegaCount n) ∧
-  (∀ n : ℕ, Odd n → Squarefree n → IsWeird n → 5 ≤ n.primeFactors.card) ∧
-  (∀ n : ℕ, Odd n → Squarefree n → ¬ 3 ∣ n → IsWeird n → 8 ≤ n.primeFactors.card)
-
-theorem oddWeirdPrimeFactorBounds_proved :
-    OddWeirdPrimeFactorBounds :=
-  ⟨fun _ hodd hw => six_le_omegaCount_of_odd_isWeird hodd hw,
-   fun _ hodd hsf hw => five_le_card_primeFactors_of_odd_squarefree_isWeird hodd hsf hw,
-   fun _ hodd hsf hnot3 hw =>
-     eight_le_card_primeFactors_of_odd_squarefree_not_three_dvd hw.1.1 hodd hsf hnot3 (le_of_lt hw.1.2)⟩
 
 /-! ## Open next questions in the vein -/
 

@@ -25,7 +25,7 @@ This module proves three main results:
 2. **Affirmative Settlement of Open Question 6.3**:
    Explicit machine-checked primitive weird numbers whose largest prime factor is squared:
    * `70385835920384 = 2^10 * 4091 * 4099^2` (`Ω = 13`, `Δ = 47156`),
-   * `84590253781250048 = 2^11 * 4273 * 98327^2` (`Ω = 14`, `Δ = 196478`),
+   * `84607414320367616 = 2^11 * 4273 * 98327^2` (`Ω = 14`, `Δ = 196478`),
    * `97283687501910016 = 2^12 * 9829 * 49157^2` (`Ω = 15`, `Δ = 96678`).
 3. **Sharp Minimal-`Ω` (`Ω = 13`) and Numerical Minimality (`70385835920384`)**:
    Every primitive abundant `2^k * p * q^2` (`k ≥ 1`, `3 ≤ p < q` primes) satisfies
@@ -47,8 +47,9 @@ namespace TruthMines.PrimitiveWeirdPrimePowers
 private theorem coprime_primes_lt {p q : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q) (hpq : p < q) :
     Nat.Coprime p q :=
   hp.coprime_iff_not_dvd.mpr fun h => by
-    have := hq.eq_one_or_self_of_dvd p h
-    omega
+    rcases hq.eq_one_or_self_of_dvd p h with h1 | h2
+    · exact hp.ne_one h1
+    · omega
 
 theorem divisorSum_two_pow_prime_prime_pow (k : ℕ) {p q : ℕ} (e : ℕ)
     (hp : Nat.Prime p) (hq : Nat.Prime q) (hp3 : 3 ≤ p) (hpq : p < q) :
@@ -83,8 +84,12 @@ theorem not_isPrimitiveAbundant_two_pow_prime_prime_pow
           rw [← pow_add, show 2 + (e - 2) = e by omega]
         _ = (2 ^ k * p * q ^ 2) * q ^ (e - 2) := by ring
     · have hpow_gt : 1 < q ^ (e - 2) := one_lt_pow₀ hq.one_lt (by omega)
-      have hpos : 0 < 2 ^ k * p * q ^ 2 := by positivity
-      exact lt_mul_of_one_lt_right hpos hpow_gt
+      have hpos : 0 < 2 ^ k * p * q ^ 2 :=
+        Nat.mul_pos (Nat.mul_pos h2k_pos hp.pos) (pow_pos hq.pos 2)
+      calc 2 ^ k * p * q ^ 2
+          < (2 ^ k * p * q ^ 2) * q ^ (e - 2) := lt_mul_of_one_lt_right hpos hpow_gt
+        _ = 2 ^ k * p * (q ^ 2 * q ^ (e - 2)) := by ring
+        _ = 2 ^ k * p * q ^ e := by rw [← pow_add, show 2 + (e - 2) = e by omega]
   have hdef_q2 : IsDeficient (2 ^ k * p * q ^ 2) := hprop _ h2kpq2_prop
   set S : ℕ := 2 ^ (k + 1) - 1
   have hS_add : S + 1 = 2 * 2 ^ k := by
@@ -97,7 +102,13 @@ theorem not_isPrimitiveAbundant_two_pow_prime_prime_pow
   have hS_lt_p : S < p := by
     have hlt := hdef_2kp.2
     rw [hsig_2kp] at hlt
-    nlinarith
+    have h2 : 2 * (2 ^ k * p) = (S + 1) * p := by
+      calc 2 * (2 ^ k * p) = (2 * 2 ^ k) * p := by ring
+        _ = (S + 1) * p := by rw [← hS_add]
+    rw [h2] at hlt
+    have hexp1 : S * (p + 1) = S * p + S := by ring
+    have hexp2 : (S + 1) * p = S * p + p := by ring
+    omega
   set d : ℕ := p - S
   have hd_pos : 1 ≤ d := by omega
   have hd_lt_p : d < p := by
@@ -109,17 +120,25 @@ theorem not_isPrimitiveAbundant_two_pow_prime_prime_pow
     omega
   have hd_eq : S * (p + 1) + d = (S + 1) * p := by
     have hp_eq : p = S + d := by omega
-    nlinarith
+    calc S * (p + 1) + d = S * (S + d + 1) + d := by rw [← hp_eq]
+      _ = (S + 1) * (S + d) := by ring
+      _ = (S + 1) * p := by rw [← hp_eq]
   -- From `2^k * p * q^2` deficient: `S * (p + 1) * (1 + q) < d * q^2`.
   have h_low : S * (p + 1) * (1 + q) < d * q ^ 2 := by
     have hlt := hdef_q2.2
     rw [divisorSum_two_pow_prime_prime_pow k 2 hp hq hp3 hpq, divisorSum_prime_sq hq] at hlt
+    change S * (p + 1) * (1 + q + q ^ 2) < 2 * (2 ^ k * p * q ^ 2) at hlt
     have h2n : 2 * (2 ^ k * p * q ^ 2) = (S * (p + 1) + d) * q ^ 2 := by
       calc 2 * (2 ^ k * p * q ^ 2) = ((2 * 2 ^ k) * p) * q ^ 2 := by ring
         _ = ((S + 1) * p) * q ^ 2 := by rw [← hS_add]
         _ = (S * (p + 1) + d) * q ^ 2 := by rw [← hd_eq]
     rw [h2n] at hlt
-    nlinarith
+    have hexpL : S * (p + 1) * (1 + q + q ^ 2) =
+        S * (p + 1) * (1 + q) + S * (p + 1) * q ^ 2 := by ring
+    have hexpR : (S * (p + 1) + d) * q ^ 2 =
+        S * (p + 1) * q ^ 2 + d * q ^ 2 := by ring
+    rw [hexpL, hexpR] at hlt
+    omega
   -- From `2^k * p * q^e` abundant: `d * (q - 1) + 1 ≤ S * (p + 1)`.
   set q1 : ℕ := q - 1
   have hq_eq : q = q1 + 1 := by
@@ -164,7 +183,9 @@ theorem not_isPrimitiveAbundant_two_pow_prime_prime_pow
   rw [hq_eq] at h_low
   have hcomb : (d * q1 + 1) * (1 + (q1 + 1)) < d * (q1 + 1) ^ 2 :=
     lt_of_le_of_lt (Nat.mul_le_mul_right _ h_high) h_low
-  nlinarith
+  have hexp1 : (d * q1 + 1) * (1 + (q1 + 1)) = d * q1 * q1 + 2 * (d * q1) + q1 + 2 := by ring
+  have hexp2 : d * (q1 + 1) ^ 2 = d * q1 * q1 + 2 * (d * q1) + d := by ring
+  omega
 
 /-- No number of the form `2^k * p * q^e` (`k ≥ 1`, `3 ≤ p < q` primes, `e ≥ 3`) is primitive weird. -/
 theorem not_isPrimitiveWeird_two_pow_prime_prime_pow
@@ -182,7 +203,7 @@ theorem properDivisors_prime_mul_prime_sq {p q d : ℕ}
     d = 1 ∨ d = p ∨ d = q ∨ d = p * q ∨ d = q ^ 2 := by
   rcases Nat.mem_properDivisors.mp hd with ⟨hdvd, hlt⟩
   have hcop : Nat.Coprime p (q ^ 2) := (coprime_primes_lt hp hq hpq).pow_right 2
-  obtain ⟨u, v, hu, hv, rfl⟩ := hcop.dvd_mul.mp hdvd
+  obtain ⟨u, v, hu, hv, rfl⟩ := exists_mul_dvd_of_coprime_dvd_mul hcop hdvd
   rcases hp.eq_one_or_self_of_dvd u hu with rfl | rfl
   · obtain ⟨j, hj, rfl⟩ := (Nat.dvd_prime_pow hq).mp hv
     interval_cases j
@@ -209,10 +230,8 @@ theorem omegaCount_two_pow_prime_prime_sq (k : ℕ) {p q : ℕ}
 theorem maxPrimeFactor_two_pow_prime_prime_sq (k : ℕ) {p q : ℕ}
     (hp : Nat.Prime p) (hq : Nat.Prime q) (hp3 : 3 ≤ p) (hpq : p < q) :
     maxPrimeFactor (2 ^ k * p * q ^ 2) = q := by
-  have hn1 : 1 ≤ 2 ^ k * p * q ^ 2 := by
-    have : 1 ≤ 2 ^ k := Nat.one_le_pow k 2 (by decide)
-    have : 1 ≤ q ^ 2 := Nat.one_le_pow 2 q hq.pos
-    nlinarith
+  have hn1 : 1 ≤ 2 ^ k * p * q ^ 2 :=
+    Nat.mul_pos (Nat.mul_pos (Nat.one_le_pow k 2 (by decide)) hp.pos) (pow_pos hq.pos 2)
   refine maxPrimeFactor_eq_of_largest hn1 hq ⟨2 ^ k * p * q, by ring⟩ ?_
   intro r hr hrd
   rcases hr.dvd_mul.mp hrd with hr1 | hr2
@@ -257,10 +276,9 @@ theorem isPrimitiveWeird_two_pow_prime_prime_sq
     rw [divisorSum_two_pow_prime_prime_pow k 2 hp hq hp3 hpq, divisorSum_prime_sq hq]
   have h2n_eq : 2 * (2 ^ k * p * q ^ 2) = 2 ^ (k + 1) * p * q ^ 2 := by
     rw [h2k1]; ring
-  have hn_pos : 1 ≤ 2 ^ k * p * q ^ 2 := by
-    have : 1 ≤ 2 ^ k := Nat.one_le_pow k 2 (by decide)
-    have : 1 ≤ q ^ 2 := Nat.one_le_pow 2 q hq.pos
-    nlinarith
+  have h2k_pos : 1 ≤ 2 ^ k := Nat.one_le_pow k 2 (by decide)
+  have hn_pos : 1 ≤ 2 ^ k * p * q ^ 2 :=
+    Nat.mul_pos (Nat.mul_pos h2k_pos hp.pos) (pow_pos hq.pos 2)
   have hab : IsAbundant (2 ^ k * p * q ^ 2) := by
     refine ⟨hn_pos, ?_⟩
     rw [hsig_n, h2n_eq]
@@ -274,8 +292,9 @@ theorem isPrimitiveWeird_two_pow_prime_prime_sq
       simpa [B, mul_assoc] using this
     have hpq_lt_B : p * q < B := by
       dsimp [B]
-      have : 1 < q := hq.one_lt
-      nlinarith
+      calc p * q = (p * q) * 1 := (mul_one _).symm
+        _ < (p * q) * q := Nat.mul_lt_mul_of_pos_left hq.one_lt (Nat.mul_pos hp.pos hq.pos)
+        _ = p * q ^ 2 := by ring
     have hΔ_eq : divisorSum (2 ^ k * B) - 2 * (2 ^ k * B) =
         S * (p + 1) * (1 + q + q ^ 2) - 2 ^ (k + 1) * p * q ^ 2 := by
       have hs : divisorSum (2 ^ k * B) = divisorSum (2 ^ k * p * q ^ 2) := by simp [B, mul_assoc]
@@ -292,7 +311,9 @@ theorem isPrimitiveWeird_two_pow_prime_prime_sq
       intro d hd
       rcases Finset.mem_filter.mp hd with ⟨hdp, hd_le⟩
       have hd_lt_pq : d < p * q := lt_of_le_of_lt hd_le (by rw [hΔ_eq]; exact hΔ_lt_pq)
-      have hqp_lt_q2 : p * q < q ^ 2 := by nlinarith
+      have hqp_lt_q2 : p * q < q ^ 2 := by
+        calc p * q < q * q := Nat.mul_lt_mul_of_pos_right hpq hq.pos
+          _ = q ^ 2 := (sq q).symm
       rcases properDivisors_prime_mul_prime_sq hp hq hpq hdp with rfl | rfl | rfl | rfl | rfl
       · simp
       · simp
@@ -329,9 +350,7 @@ theorem isPrimitiveWeird_two_pow_prime_prime_sq
   have hw : IsWeird (2 ^ k * p * q ^ 2) := ⟨hab, hnot_sp⟩
   -- Prove `IsPrimitiveAbundant (2^k * p * q^2)` by covering proper divisors with 3 deficient maximal proper divisors.
   have hdef_max_pq : IsDeficient (2 ^ k * p * q) := by
-    have hpos : 1 ≤ 2 ^ k * p * q := by
-      have : 1 ≤ 2 ^ k := Nat.one_le_pow k 2 (by decide)
-      nlinarith
+    have hpos : 1 ≤ 2 ^ k * p * q := Nat.mul_pos (Nat.mul_pos h2k_pos hp.pos) hq.pos
     refine ⟨hpos, ?_⟩
     have hsig : divisorSum (2 ^ k * p * q) = S * (p + 1) * (q + 1) := by
       have := divisorSum_two_pow_prime_prime_pow k 1 hp hq hp3 hpq
@@ -345,26 +364,33 @@ theorem isPrimitiveWeird_two_pow_prime_prime_sq
     have hdef_2kp : IsDeficient (2 ^ k * p) := hdef_max_pq.of_dvd ⟨q, rfl⟩
     have hlt := hdef_2kp.2
     rw [divisorSum_two_pow_mul_odd k hp_odd, divisorSum_prime hp] at hlt
+    change S * (p + 1) < 2 * (2 ^ k * p) at hlt
     have h2 : 2 * (2 ^ k * p) = (S + 1) * p := by rw [hS_add, h2k1]; ring
     rw [h2] at hlt
-    nlinarith
+    have hexp1 : S * (p + 1) = S * p + S := by ring
+    have hexp2 : (S + 1) * p = S * p + p := by ring
+    rw [hexp1, hexp2] at hlt
+    omega
   have hdef_max_q2 : IsDeficient (2 ^ k * q ^ 2) := by
-    have hpos : 1 ≤ 2 ^ k * q ^ 2 := by
-      have : 1 ≤ 2 ^ k := Nat.one_le_pow k 2 (by decide)
-      have : 1 ≤ q ^ 2 := Nat.one_le_pow 2 q hq.pos
-      nlinarith
+    have hpos : 1 ≤ 2 ^ k * q ^ 2 := Nat.mul_pos h2k_pos (pow_pos hq.pos 2)
     refine ⟨hpos, ?_⟩
     rw [divisorSum_two_pow_mul_odd k hq_odd.pow, divisorSum_prime_sq hq]
     have h2 : 2 * (2 ^ k * q ^ 2) = (S + 1) * q ^ 2 := by rw [hS_add, h2k1]; ring
     rw [h2]
-    -- Since `S < p < q`, `q ≥ S + 2`, so `S * (1 + q + q^2) < (S + 1) * q^2` iff `S * (q + 1) < q^2`.
+    change S * (1 + q + q ^ 2) < (S + 1) * q ^ 2
     have hq_ge : S + 2 ≤ q := by omega
-    nlinarith
+    let m : ℕ := q - 2
+    have hqm : q = m + 2 := by omega
+    have hSm : S ≤ m := by omega
+    have hle_m : S * (m + 3) ≤ m * (m + 3) := Nat.mul_le_mul_right (m + 3) hSm
+    have hexpL : S * (1 + (m + 2) + (m + 2) ^ 2) = S * (m + 2) ^ 2 + S * (m + 3) := by ring
+    have hexpR : (S + 1) * (m + 2) ^ 2 = S * (m + 2) ^ 2 + (m * (m + 3) + m + 4) := by ring
+    rw [hqm, hexpL, hexpR]
+    omega
   have hdef_max_half : IsDeficient (2 ^ (k - 1) * p * q ^ 2) := by
-    have hpos : 1 ≤ 2 ^ (k - 1) * p * q ^ 2 := by
-      have : 1 ≤ 2 ^ (k - 1) := Nat.one_le_pow (k - 1) 2 (by decide)
-      have : 1 ≤ q ^ 2 := Nat.one_le_pow 2 q hq.pos
-      nlinarith
+    have h2km1_pos : 1 ≤ 2 ^ (k - 1) := Nat.one_le_pow (k - 1) 2 (by decide)
+    have hpos : 1 ≤ 2 ^ (k - 1) * p * q ^ 2 :=
+      Nat.mul_pos (Nat.mul_pos h2km1_pos hp.pos) (pow_pos hq.pos 2)
     refine ⟨hpos, ?_⟩
     rw [divisorSum_two_pow_prime_prime_pow (k - 1) 2 hp hq hp3 hpq, divisorSum_prime_sq hq]
     have hk_eq : k - 1 + 1 = k := by omega
@@ -372,16 +398,31 @@ theorem isPrimitiveWeird_two_pow_prime_prime_sq
     have h2k_split : 2 ^ k = 2 * 2 ^ (k - 1) := by
       conv_lhs => rw [← hk_eq, pow_succ']
     have hS_split : S = 2 * (2 ^ k - 1) + 1 := by
-      have h1 : 1 ≤ 2 ^ k := Nat.one_le_pow k 2 (by decide)
       dsimp [S]
       rw [h2k1]
       omega
-    -- `2 * ((2^k - 1) * (p+1) * (1+q+q^2)) = (S - 1) * σ(B) = S * σ(B) - σ(B) < 2^(k+1) * B` since `Δ < p * q < σ(B)`!
-    have hlt_sigB : S * (p + 1) * (1 + q + q ^ 2) - 2 ^ (k + 1) * p * q ^ 2 <
-        (p + 1) * (1 + q + q ^ 2) := by
-      refine lt_trans hΔ_lt_pq ?_
-      nlinarith
-    nlinarith
+    let X : ℕ := (p + 1) * (1 + q + q ^ 2)
+    have hpq_lt_X : p * q < X := by
+      have hX_exp : X = p * q + (1 + p + q + q ^ 2 + p * q ^ 2) := by dsimp [X]; ring
+      have hq2_pos : 1 ≤ q ^ 2 := pow_pos hq.pos 2
+      omega
+    have hSX_assoc : (2 ^ (k + 1) - 1) * (p + 1) * (1 + q + q ^ 2) = S * X := by
+      dsimp [S, X]; ring
+    have hΔ_lt_X : S * X - 2 ^ (k + 1) * p * q ^ 2 < X := by
+      rw [← hSX_assoc]
+      exact lt_trans hΔ_lt_pq hpq_lt_X
+    have hSX : 2 * ((2 ^ k - 1) * X) + X = S * X := by
+      calc 2 * ((2 ^ k - 1) * X) + X = (2 * (2 ^ k - 1) + 1) * X := by ring
+        _ = S * X := by rw [← hS_split]
+    have h2rhs : 2 * (2 * (2 ^ (k - 1) * p * q ^ 2)) = 2 ^ (k + 1) * p * q ^ 2 := by
+      calc 2 * (2 * (2 ^ (k - 1) * p * q ^ 2))
+          = 2 * ((2 * 2 ^ (k - 1)) * p * q ^ 2) := by ring
+        _ = (2 * 2 ^ k) * p * q ^ 2 := by rw [← h2k_split]; ring
+        _ = 2 ^ (k + 1) * p * q ^ 2 := by rw [← h2k1]
+    have hmul_assoc_X : (2 ^ k - 1) * (p + 1) * (1 + q + q ^ 2) = (2 ^ k - 1) * X := by
+      dsimp [X]; ring
+    rw [hmul_assoc_X]
+    omega
   have hpa : IsPrimitiveAbundant (2 ^ k * p * q ^ 2) := by
     refine ⟨hab, fun x hx => ?_⟩
     rcases Nat.mem_properDivisors.mp hx with ⟨hxdvd, hxlt⟩
@@ -428,27 +469,33 @@ theorem witness_70385835920384_primitiveWeird :
     (by norm_num) (by norm_num) (by norm_num) ?_
   · simpa using h
   · intro c₁ c_p c_q hc1 hcp hcq
-    -- `11 * 4099 + 2047 = 47136 < 47156 < 49092 = 12 * 4091`
     norm_num at hc1 hcp hcq ⊢
-    omega
+    rcases (by omega : c_p + c_q ≤ 11 ∨ 12 ≤ c_p + c_q) with hsum | hsum
+    · have : c_p * 4091 + c_q * 4099 ≤ 4099 * (c_p + c_q) := by omega
+      omega
+    · have : 4091 * (c_p + c_q) ≤ c_p * 4091 + c_q * 4099 := by omega
+      omega
 
 /-- **`Ω = 14` Witness Settling Open Question 6.3**:
-`84590253781250048 = 2^11 * 4273 * 98327^2` is primitive weird with largest prime factor `98327`
+`84607414320367616 = 2^11 * 4273 * 98327^2` is primitive weird with largest prime factor `98327`
 appearing squared (`Δ = 196478`). -/
-theorem witness_84590253781250048_primitiveWeird :
-    IsPrimitiveWeird 84590253781250048 ∧
-      maxPrimeFactor 84590253781250048 = 98327 ∧
-      98327 ^ 2 ∣ 84590253781250048 ∧
-      omegaCount 84590253781250048 = 14 := by
-  have heq : (84590253781250048 : ℕ) = 2 ^ 11 * 4273 * 98327 ^ 2 := by norm_num
+theorem witness_84607414320367616_primitiveWeird :
+    IsPrimitiveWeird 84607414320367616 ∧
+      maxPrimeFactor 84607414320367616 = 98327 ∧
+      98327 ^ 2 ∣ 84607414320367616 ∧
+      omegaCount 84607414320367616 = 14 := by
+  have heq : (84607414320367616 : ℕ) = 2 ^ 11 * 4273 * 98327 ^ 2 := by norm_num
   rw [heq]
   have h := isPrimitiveWeird_two_pow_prime_prime_sq (k := 11) (p := 4273) (q := 98327)
     (by decide) (by norm_num) (by norm_num) (by decide) (by decide)
     (by norm_num) (by norm_num) (by norm_num) ?_
   · simpa using h
-  · intro c₁ c_p c_q hc1 hcp hcq
-    norm_num at hc1 hcp hcq ⊢
-    omega
+  · intro c₁ c_p c_q hc1 hcp hcq heq
+    norm_num at hc1 hcp hcq heq
+    rcases (by omega : c_q = 0 ∨ c_q = 1 ∨ 2 ≤ c_q) with hq0 | hq1 | hcq2
+    · rw [hq0] at heq; omega
+    · rw [hq1] at heq; omega
+    · omega
 
 /-- **`Ω = 15` Witness Settling Open Question 6.3**:
 `97283687501910016 = 2^12 * 9829 * 49157^2` is primitive weird with largest prime factor `49157`
@@ -464,9 +511,12 @@ theorem witness_97283687501910016_primitiveWeird :
     (by decide) (by norm_num) (by norm_num) (by decide) (by decide)
     (by norm_num) (by norm_num) (by norm_num) ?_
   · simpa using h
-  · intro c₁ c_p c_q hc1 hcp hcq
-    norm_num at hc1 hcp hcq ⊢
-    omega
+  · intro c₁ c_p c_q hc1 hcp hcq heq
+    norm_num at hc1 hcp hcq heq
+    rcases (by omega : c_q = 0 ∨ c_q = 1 ∨ 2 ≤ c_q) with hq0 | hq1 | hcq2
+    · rw [hq0] at heq; omega
+    · rw [hq1] at heq; omega
+    · omega
 
 /-! ## Sharp Minimal-`Ω` (`Ω = 13`) and Numerical Minimality in `2^k * p * q^e` (`e ≥ 2`) -/
 
@@ -474,7 +524,7 @@ theorem witness_97283687501910016_primitiveWeird :
 `3 ≤ p < q` primes): `2^(k+1) + 1 ≤ p ≤ 2 * (2^(k+1) - 1)` and
 `q = ((2^(k+1) - 1) * (p + 1)) / (p - (2^(k+1) - 1)) + 1`. -/
 theorem primitiveAbundant_two_pow_prime_prime_sq_params
-    {k p q : ℕ} (hk : 1 ≤ k) (hp : Nat.Prime p) (hq : Nat.Prime q)
+    {k p q : ℕ} (_hk : 1 ≤ k) (hp : Nat.Prime p) (hq : Nat.Prime q)
     (hp3 : 3 ≤ p) (hpq : p < q)
     (hpa : IsPrimitiveAbundant (2 ^ k * p * q ^ 2)) :
     let S := 2 ^ (k + 1) - 1
@@ -493,15 +543,23 @@ theorem primitiveAbundant_two_pow_prime_prime_sq_params
     exact lt_mul_of_one_lt_right (Nat.mul_pos h2k_pos hp.pos) (one_lt_pow₀ hq.one_lt (by decide))
   have h2kpq_prop : 2 ^ k * p * q ∈ (2 ^ k * p * q ^ 2).properDivisors := by
     refine Nat.mem_properDivisors.mpr ⟨⟨q, by ring⟩, ?_⟩
-    have hpos : 0 < 2 ^ k * p * q := by positivity
+    have hpos : 0 < 2 ^ k * p * q := Nat.mul_pos (Nat.mul_pos h2k_pos hp.pos) hq.pos
     have hlt : 2 ^ k * p * q * 1 < 2 ^ k * p * q * q :=
       Nat.mul_lt_mul_of_pos_left hq.one_lt hpos
     have hr : 2 ^ k * p * q * q = 2 ^ k * p * q ^ 2 := by ring
     simpa [hr] using hlt
   have hdef_p := (hprop _ h2kp_prop).2
   rw [divisorSum_two_pow_mul_odd k hp_odd, divisorSum_prime hp] at hdef_p
-  have hS_lt_p : S < p := by nlinarith
-  -- Since `S` is odd (`2^(k+1) - 1` with `k ≥ 1`) and `p` is odd, `S < p` implies `S + 2 ≤ p`.
+  change S * (p + 1) < 2 * (2 ^ k * p) at hdef_p
+  have hS_lt_p : S < p := by
+    have h2 : 2 * (2 ^ k * p) = (S + 1) * p := by
+      calc 2 * (2 ^ k * p) = (2 * 2 ^ k) * p := by ring
+        _ = (S + 1) * p := by rw [← hS_add]
+    rw [h2] at hdef_p
+    have hexp1 : S * (p + 1) = S * p + S := by ring
+    have hexp2 : (S + 1) * p = S * p + p := by ring
+    rw [hexp1, hexp2] at hdef_p
+    omega
   have hS_odd : Odd S := by
     refine ⟨2 ^ k - 1, ?_⟩
     dsimp [S]
@@ -513,44 +571,67 @@ theorem primitiveAbundant_two_pow_prime_prime_sq_params
   set d : ℕ := p - S
   have hd_pos : 1 ≤ d := by omega
   have hd_eq : S * (p + 1) + d = (S + 1) * p := by
-    have : p = S + d := by omega
-    nlinarith
-  -- `2^k * p * q` deficient gives `S * (p + 1) < d * q`.
+    have hp_eq : p = S + d := by omega
+    calc S * (p + 1) + d = S * (S + d + 1) + d := by rw [← hp_eq]
+      _ = (S + 1) * (S + d) := by ring
+      _ = (S + 1) * p := by rw [← hp_eq]
   have hdef_pq := (hprop _ h2kpq_prop).2
   have hsig_pq := divisorSum_two_pow_prime_prime_pow k 1 hp hq hp3 hpq
   rw [pow_one, divisorSum_prime hq] at hsig_pq
   rw [hsig_pq] at hdef_pq
+  change S * (p + 1) * (q + 1) < 2 * (2 ^ k * p * q) at hdef_pq
   have h2pq : 2 * (2 ^ k * p * q) = (S * (p + 1) + d) * q := by
     calc 2 * (2 ^ k * p * q) = ((2 * 2 ^ k) * p) * q := by ring
       _ = ((S + 1) * p) * q := by rw [← hS_add]
       _ = (S * (p + 1) + d) * q := by rw [← hd_eq]
   rw [h2pq] at hdef_pq
-  have h_dq_gt : S * (p + 1) < d * q := by nlinarith
-  -- `2^k * p * q^2` abundant gives `d * q^2 < S * (p + 1) * (q + 1)`.
+  have h_dq_gt : S * (p + 1) < d * q := by
+    have hexpL : S * (p + 1) * (q + 1) = S * (p + 1) * q + S * (p + 1) := by ring
+    have hexpR : (S * (p + 1) + d) * q = S * (p + 1) * q + d * q := by ring
+    rw [hexpL, hexpR] at hdef_pq
+    omega
   have hab_q2 := hab.2
   rw [divisorSum_two_pow_prime_prime_pow k 2 hp hq hp3 hpq, divisorSum_prime_sq hq] at hab_q2
+  change 2 * (2 ^ k * p * q ^ 2) < S * (p + 1) * (1 + q + q ^ 2) at hab_q2
   have h2pq2 : 2 * (2 ^ k * p * q ^ 2) = (S * (p + 1) + d) * q ^ 2 := by
     calc 2 * (2 ^ k * p * q ^ 2) = ((2 * 2 ^ k) * p) * q ^ 2 := by ring
       _ = ((S + 1) * p) * q ^ 2 := by rw [← hS_add]
       _ = (S * (p + 1) + d) * q ^ 2 := by rw [← hd_eq]
   rw [h2pq2] at hab_q2
-  have h_dq2_lt : d * q ^ 2 < S * (p + 1) * q + S * (p + 1) := by nlinarith
-  have h_dq2_lt' : (d * q) * q < (S * (p + 1) + d) * q := by nlinarith
+  have h_dq2_lt : d * q ^ 2 < S * (p + 1) * q + S * (p + 1) := by
+    have hexpL : (S * (p + 1) + d) * q ^ 2 = S * (p + 1) * q ^ 2 + d * q ^ 2 := by ring
+    have hexpR : S * (p + 1) * (1 + q + q ^ 2) =
+        S * (p + 1) * q ^ 2 + S * (p + 1) * q + S * (p + 1) := by ring
+    rw [hexpL, hexpR] at hab_q2
+    omega
+  have h_dq2_lt' : (d * q) * q < (S * (p + 1) + d) * q := by
+    have hexp1 : (d * q) * q = d * q ^ 2 := by ring
+    have hexp2 : (S * (p + 1) + d) * q = S * (p + 1) * q + d * q := by ring
+    omega
   have h_dq_lt : d * q < S * (p + 1) + d :=
     (Nat.mul_lt_mul_right hq.pos).mp h_dq2_lt'
-  -- Deduce `p ≤ 2 * S`: since `p + 1 ≤ q`, `d * (p + 1) ≤ d * q < S * (p + 1) + d < (S + 1) * (p + 1)`.
   have hd_le_S : d ≤ S := by
     have h1 : d * (p + 1) ≤ d * q := Nat.mul_le_mul_left d (by omega)
     have h2 : d < p + 1 := by omega
-    have h3 : d * (p + 1) < (S + 1) * (p + 1) := by nlinarith
+    have hexp : (S + 1) * (p + 1) = S * (p + 1) + (p + 1) := by ring
+    have h3 : d * (p + 1) < (S + 1) * (p + 1) := by omega
     have h4 : d < S + 1 := (Nat.mul_lt_mul_right (by omega : 0 < p + 1)).mp h3
     omega
   have hp_le : p ≤ 2 * S := by omega
-  -- Deduce `q = (S * (p + 1)) / d + 1` from `S * (p + 1) < d * q < S * (p + 1) + d`.
-  have hdiv_mod := Nat.div_add_mod (S * (p + 1)) d
-  have hmod_lt : (S * (p + 1)) % d < d := Nat.mod_lt _ (by omega)
-  have hq_eq : q = (S * (p + 1)) / d + 1 := by nlinarith
-  exact ⟨hp_ge, hp_le, hq_eq⟩
+  set Q := (S * (p + 1)) / d
+  set R := (S * (p + 1)) % d
+  have hdiv_mod : d * Q + R = S * (p + 1) := Nat.div_add_mod (S * (p + 1)) d
+  have hmod_lt : R < d := Nat.mod_lt _ (by omega)
+  have hQ_lt_q : Q < q := by
+    by_contra hle
+    have hmul : d * q ≤ d * Q := Nat.mul_le_mul_left d (by omega)
+    omega
+  have hq_le_Q1 : q ≤ Q + 1 := by
+    by_contra hgt
+    have hmul : d * (Q + 2) ≤ d * q := Nat.mul_le_mul_left d (by omega)
+    have hexp : d * (Q + 2) = d * Q + d + d := by ring
+    omega
+  exact ⟨hp_ge, hp_le, by omega⟩
 
 /-! ### Zero-Table Pure-Kernel Candidate Eliminator for `1 ≤ k ≤ 10` -/
 
@@ -606,25 +687,40 @@ private def checkCandidatePair (k p : ℕ) : Bool :=
   else
     let S := 2 ^ (k + 1) - 1
     if !(S + 2 ≤ p && p ≤ 2 * S && p % 2 == 1) then true
+    else if hasSmallFactor29 p then true
     else
       let d := p - S
       let q := (S * (p + 1)) / d + 1
-      if !(p < q) then true
+      if !decide (p < q) || hasSmallFactor29 q then true
       else
         let sig := S * (p + 1) * (1 + q + q ^ 2)
         let twoN := (S + 1) * p * q ^ 2
         if !(twoN < sig && S * (p + 1) * (q + 1) < (S + 1) * p * q) then true
-        else if hasSmallFactor29 p || hasSmallFactor29 q then true
         else
           let delta := sig - twoN
-          greedyThreeStep S p q delta (min S (delta / q)) 80
+          greedyThreeStep S p q delta (min S (delta / q)) 60
+
+private def allPow2 (f : ℕ → Bool) : ℕ → ℕ → Bool
+  | 0, i => f i
+  | d + 1, lo => allPow2 f d lo && allPow2 f d (lo + 2 ^ d)
+
+private theorem allPow2_sound (f : ℕ → Bool) :
+    ∀ (d lo i : ℕ), allPow2 f d lo = true → lo ≤ i → i < lo + 2 ^ d → f i = true
+  | 0, lo, i, h, hlo, hhi => by
+    have hi : i = lo := by simp at hhi; omega
+    subst hi
+    exact h
+  | d + 1, lo, i, h, hlo, hhi => by
+    simp only [allPow2, Bool.and_eq_true] at h
+    have hpow : 2 ^ (d + 1) = 2 ^ d + 2 ^ d := by ring
+    by_cases hlt : i < lo + 2 ^ d
+    · exact allPow2_sound f d lo i h.1 hlo hlt
+    · exact allPow2_sound f d (lo + 2 ^ d) i h.2 (by omega) (by omega)
 
 private def checkAllKUpToTen : Bool :=
-  (List.range 10).all fun idx =>
-    let k := idx + 1
-    let S := 2 ^ (k + 1) - 1
-    (List.range (S - 1)).all fun j =>
-      checkCandidatePair k (S + 2 + j)
+  allPow2 (fun k =>
+    if !(1 ≤ k && k ≤ 10) then true
+    else allPow2 (fun j => checkCandidatePair k (2 ^ (k + 1) - 1 + 2 + 2 * j)) k 0) 4 1
 
 private theorem checkAllKUpToTen_true : checkAllKUpToTen = true := by decide
 
@@ -636,41 +732,51 @@ private theorem isSemiperfect_of_three_term_rep
     (hrep : c₁ + c_p * p + c_q * q =
       divisorSum (2 ^ k * p * q ^ 2) - 2 * (2 ^ k * p * q ^ 2)) :
     IsSemiperfect (2 ^ k * p * q ^ 2) := by
-  set B := p * q ^ 2
+  let B : ℕ := p * q ^ 2
   have hp_odd : Odd p := hp.odd_of_ne_two (by omega)
   have hq_odd : Odd q := hq.odd_of_ne_two (by omega)
   have hB_odd : Odd B := hp_odd.mul hq_odd.pow
+  have hq2_gt1 : 1 < q ^ 2 := one_lt_pow₀ hq.one_lt (by decide)
   have h1_mem : 1 ∈ B.properDivisors := by
     refine Nat.mem_properDivisors.mpr ⟨one_dvd B, ?_⟩
     dsimp [B]
-    have : 1 < q ^ 2 := one_lt_pow₀ hq.one_lt (by decide)
-    nlinarith
+    exact lt_of_le_of_lt hp.pos (lt_mul_of_one_lt_right hp.pos hq2_gt1)
   have hp_mem : p ∈ B.properDivisors := by
     refine Nat.mem_properDivisors.mpr ⟨⟨q ^ 2, rfl⟩, ?_⟩
     dsimp [B]
-    exact lt_mul_of_one_lt_right hp.pos (one_lt_pow₀ hq.one_lt (by decide))
+    exact lt_mul_of_one_lt_right hp.pos hq2_gt1
   have hq_mem : q ∈ B.properDivisors := by
     refine Nat.mem_properDivisors.mpr ⟨⟨p * q, by dsimp [B]; ring⟩, ?_⟩
     dsimp [B]
-    have : 1 < p * q := by nlinarith
-    nlinarith
+    calc q = 1 * q := (one_mul q).symm
+      _ < (p * q) * q := Nat.mul_lt_mul_of_pos_right
+          (lt_of_le_of_lt hq.pos (lt_mul_of_one_lt_left hq.pos hp.one_lt)) hq.pos
+      _ = p * q ^ 2 := by ring
   have hsub : ({1, p, q} : Finset ℕ) ⊆ B.properDivisors := by
     intro d hd
     simp only [Finset.mem_insert, Finset.mem_singleton] at hd
-    rcases hd with rfl | rfl | rfl <;> assumption
+    rcases hd with hd1 | hdp | hdq
+    · rw [hd1]; exact h1_mem
+    · rw [hdp]; exact hp_mem
+    · rw [hdq]; exact hq_mem
   let c : ℕ → ℕ := fun d => if d = 1 then c₁ else if d = p then c_p else c_q
   have hab' : 2 * (2 ^ k * B) ≤ divisorSum (2 ^ k * B) := by simpa [B, mul_assoc] using hab
   have hsp := isSemiperfect_two_pow_mul_of_linear_comb hB_odd hab' {1, p, q} hsub c
     (fun d hd => by
       simp only [Finset.mem_insert, Finset.mem_singleton] at hd
-      dsimp [c]
-      rcases hd with rfl | rfl | rfl
-      · simp [hc1]
-      · have : p ≠ 1 := by omega
-        simp [this, hcp]
-      · have hq1 : q ≠ 1 := by omega
+      rcases hd with hd1 | hdp | hdq
+      · rw [hd1]
+        simp only [c, ↓reduceIte]
+        exact hc1
+      · rw [hdp]
+        have hp1 : p ≠ 1 := by omega
+        simp only [c, ↓reduceIte, hp1]
+        exact hcp
+      · rw [hdq]
+        have hq1 : q ≠ 1 := by omega
         have hqp : q ≠ p := by omega
-        simp [hq1, hqp, hcq])
+        simp only [c, ↓reduceIte, hq1, hqp]
+        exact hcq)
     (by
       have h1p : (1 : ℕ) ≠ p := by omega
       have h1q : (1 : ℕ) ≠ q := by omega
@@ -698,27 +804,35 @@ theorem primitiveWeird_two_pow_prime_prime_sq_k_le_ten
   rcases (isPrimitiveWeird_iff_isWeird_and_isPrimitiveAbundant _).mp hpw with ⟨hw, hpa⟩
   obtain ⟨hp_ge, hp_le, hq_eq⟩ :=
     primitiveAbundant_two_pow_prime_prime_sq_params hk1 hp hq hp3 hpq hpa
-  set S := 2 ^ (k + 1) - 1
+  let S : ℕ := 2 ^ (k + 1) - 1
   have hS_pos : 3 ≤ S := by
+    dsimp [S]
     have : 4 ≤ 2 ^ (k + 1) := by
       calc 4 = 2 ^ 2 := rfl
         _ ≤ 2 ^ (k + 1) := Nat.pow_le_pow_right (by decide) (by omega)
     omega
-  -- Extract `checkCandidatePair k p = true` from `checkAllKUpToTen_true`.
-  have hall := List.all_eq_true.mp checkAllKUpToTen_true
-  have hidx_mem : k - 1 ∈ List.range 10 := List.mem_range.mpr (by omega)
-  have hk_row := List.all_eq_true.mp (hall (k - 1) hidx_mem)
-  have hk_id : k - 1 + 1 = k := by omega
-  rw [hk_id] at hk_row
-  have hj_mem : p - (S + 2) ∈ List.range (S - 1) := List.mem_range.mpr (by omega)
-  have hpair := hk_row (p - (S + 2)) hj_mem
-  have hp_id : S + 2 + (p - (S + 2)) = p := by omega
-  rw [hp_id] at hpair
+  have hk_row := allPow2_sound
+    (fun k' =>
+      if !(1 ≤ k' && k' ≤ 10) then true
+      else allPow2 (fun j => checkCandidatePair k' (2 ^ (k' + 1) - 1 + 2 + 2 * j)) k' 0)
+    4 1 k checkAllKUpToTen_true hk1 (by norm_num; omega)
+  have hk_guard : (!(decide (1 ≤ k) && decide (k ≤ 10))) = false := by simp [hk1, hk10]
+  simp only [hk_guard, Bool.false_eq_true, ↓reduceIte] at hk_row
+  have hp_mod : p % 2 = 1 := Nat.odd_iff.mp (hp.odd_of_ne_two (by omega))
+  have h2k_pos : 1 ≤ 2 ^ k := Nat.one_le_pow k 2 (by decide)
+  have h2k1_eq : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
+  let j : ℕ := (p - (2 ^ (k + 1) - 1 + 2)) / 2
+  have hj_lt : j < 0 + 2 ^ k := by dsimp [j]; omega
+  have hp_j : 2 ^ (k + 1) - 1 + 2 + 2 * j = p := by dsimp [j]; omega
+  have hpair := allPow2_sound
+    (fun j' => checkCandidatePair k (2 ^ (k + 1) - 1 + 2 + 2 * j'))
+    k 0 j hk_row (Nat.zero_le j) hj_lt
+  rw [hp_j] at hpair
   by_cases h10 : k = 10 ∧ p = 4091
   · rcases h10 with ⟨rfl, rfl⟩
     refine ⟨rfl, rfl, ?_⟩
     rw [hq_eq]
-    norm_num [S]
+    norm_num
   · exfalso
     unfold checkCandidatePair at hpair
     have hnot10 : (decide (k = 10) && decide (p = 4091)) = false := by
@@ -727,14 +841,20 @@ theorem primitiveWeird_two_pow_prime_prime_sq_k_le_ten
         simp [hk', hp']
       · simp [hk']
     simp only [hnot10, Bool.false_eq_true, ↓reduceIte] at hpair
-    have hp_mod : p % 2 = 1 := Nat.odd_iff.mp (hp.odd_of_ne_two (by omega))
-    have hcond1 : (!(decide (S + 2 ≤ p) && decide (p ≤ 2 * S) && (p % 2 == 1))) = false := by
+    have hcond1 : (!(decide (2 ^ (k + 1) - 1 + 2 ≤ p) &&
+        decide (p ≤ 2 * (2 ^ (k + 1) - 1)) && (p % 2 == 1))) = false := by
       simp [hp_ge, hp_le, hp_mod]
     simp only [hcond1, Bool.false_eq_true, ↓reduceIte] at hpair
+    have hfp : hasSmallFactor29 p = false :=
+      Bool.eq_false_iff.mpr fun h => not_prime_of_hasSmallFactor29 h hp
+    simp only [hfp, Bool.false_eq_true, ↓reduceIte] at hpair
     rw [← hq_eq] at hpair
-    have hcond2 : (!decide (p < q)) = false := by simp [hpq]
+    have hfq : hasSmallFactor29 q = false :=
+      Bool.eq_false_iff.mpr fun h => not_prime_of_hasSmallFactor29 h hq
+    have hcond2 : ((!decide (p < q)) || hasSmallFactor29 q) = false := by simp [hpq, hfq]
     simp only [hcond2, Bool.false_eq_true, ↓reduceIte] at hpair
     have hS_add : S + 1 = 2 * 2 ^ k := by
+      dsimp [S]
       have h1 : 1 ≤ 2 ^ (k + 1) := Nat.one_le_pow (k + 1) 2 (by decide)
       have h2 : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
       omega
@@ -747,7 +867,8 @@ theorem primitiveWeird_two_pow_prime_prime_sq_k_le_ten
       rwa [hsig_eq, h2n_eq] at this
     have h2kpq_prop : 2 ^ k * p * q ∈ (2 ^ k * p * q ^ 2).properDivisors := by
       refine Nat.mem_properDivisors.mpr ⟨⟨q, by ring⟩, ?_⟩
-      have hpos : 0 < 2 ^ k * p * q := by positivity
+      have hpos : 0 < 2 ^ k * p * q :=
+        Nat.mul_pos (Nat.mul_pos (Nat.one_le_pow k 2 (by decide)) hp.pos) hq.pos
       have hlt : 2 ^ k * p * q * 1 < 2 ^ k * p * q * q :=
         Nat.mul_lt_mul_of_pos_left hq.one_lt hpos
       have hr : 2 ^ k * p * q * q = 2 ^ k * p * q ^ 2 := by ring
@@ -761,13 +882,13 @@ theorem primitiveWeird_two_pow_prime_prime_sq_k_le_ten
       rwa [h2] at hlt
     have hcond3 : (!(decide ((S + 1) * p * q ^ 2 < S * (p + 1) * (1 + q + q ^ 2)) &&
         decide (S * (p + 1) * (q + 1) < (S + 1) * p * q))) = false := by
-      simp [hab_gt, hdef_pq]
+      rw [decide_eq_true hab_gt, decide_eq_true hdef_pq]; rfl
+    change (if !(decide ((S + 1) * p * q ^ 2 < S * (p + 1) * (1 + q + q ^ 2)) &&
+        decide (S * (p + 1) * (q + 1) < (S + 1) * p * q)) then true
+      else greedyThreeStep S p q
+        (S * (p + 1) * (1 + q + q ^ 2) - (S + 1) * p * q ^ 2)
+        (min S ((S * (p + 1) * (1 + q + q ^ 2) - (S + 1) * p * q ^ 2) / q)) 60) = true at hpair
     simp only [hcond3, Bool.false_eq_true, ↓reduceIte] at hpair
-    have hfp : hasSmallFactor29 p = false :=
-      Bool.eq_false_iff.mpr fun h => not_prime_of_hasSmallFactor29 h hp
-    have hfq : hasSmallFactor29 q = false :=
-      Bool.eq_false_iff.mpr fun h => not_prime_of_hasSmallFactor29 h hq
-    simp only [hfp, hfq, Bool.or_self, Bool.false_eq_true, ↓reduceIte] at hpair
     obtain ⟨c₁, c_p, c_q, hc1, hcp, hcq, hrep⟩ :=
       greedyThreeStep_sound hpair (Nat.min_le_left S _)
     have hsp := isSemiperfect_of_three_term_rep hp hq hp3 hpq (le_of_lt hw.1.2)

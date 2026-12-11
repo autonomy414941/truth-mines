@@ -13,7 +13,7 @@ and weird numbers with many prime factors"* (*Journal of Number Theory* 201 (201
    (`LargestPrimeSquareWitnesses.lean`):
    - **Explicit witnesses** whose largest prime factor appears squared:
      - `70385835920384 = 2^10 * 4091 * 4099^2` (`Ω = 13`, `Δ = 47156`),
-     - `84590253781250048 = 2^11 * 4273 * 98327^2` (`Ω = 14`, `Δ = 196478`),
+     - `84607414320367616 = 2^11 * 4273 * 98327^2` (`Ω = 14`, `Δ = 196478`),
      - `97283687501910016 = 2^12 * 9829 * 49157^2` (`Ω = 15`, `Δ = 96678`).
    - **Universal `e ≥ 3` obstruction (`not_isPrimitiveAbundant_two_pow_prime_prime_pow`)**:
      For every `k ≥ 1`, all odd primes `3 ≤ p < q`, and all `e ≥ 3`, `2^k * p * q^e` is never
@@ -34,7 +34,9 @@ and weird numbers with many prime factors"* (*Journal of Number Theory* 201 (201
      and `2^k * p * q` is abundant (`k ≥ 1`, `3 ≤ p < q` primes), `2^k * p^2 * q` is semiperfect via
      an explicit two-branch polynomial identity over `{1, p, q, p^2}`, proving Hasler's conjecture
      for all weird numbers `w = 2^k * p^b * q^c` with `1 ≤ b ≤ 2`.
-3. **Unconditional Odd Weird Prime-Factor Bounds (Erdős Problem #470)** (`OddWeirdFactorBounds.lean`):
+3. **Pure-Kernel Companion Baseline Bounds for Odd Weird Numbers (Erdős Problem #470)**
+   (`OddWeirdFactorBounds.lean`, self-contained machine-checked baseline alongside
+   `NoOddWeirdNumberConjecture`, cf. Liddy & Riedl 2018):
    - `odd_not_deficient_three_prime_support`: Any odd non-deficient integer with three distinct
      primes has prime support `{3, 5, 7}`, `{3, 5, 11}`, or `{3, 5, 13}`.
    - `six_le_omegaCount_of_odd_isWeird`: Every odd weird number satisfies `Ω(n) ≥ 6` (eliminating
