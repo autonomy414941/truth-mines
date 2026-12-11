@@ -29,6 +29,17 @@ First-pass arithmetic-derivative and low-order jet routes have already been audi
 - **Direct LLL Stepanov-carry auxiliary polynomials ($c_{0,2} = 0$).** Constructing low-norm integer auxiliary polynomials via LLL with vanishing $c_{0,2}$ reduces to the three-line triangle-inequality tautology $c \le \|P\|_1 \operatorname{rad}(abc)$ (while $xy(x+y)$ trivially vanishes on $abc$ at degree $D \ge 3$).
 - **Small-box Beal / generalized Fermat searches.** Box searches up to $10^{15}$ lie far below published $> 10^{21}$ searches, signature $(3,3,7)$ is already settled (Kraus 1998; Chen–Siksek 2009), and small-modulus congruence filters for $(3,5,5)$ or $(4,5,5)$ are elementary cyclotomic checks.
 
+## Conditional weak abc from the effective Subspace statement
+
+Alderliefste's binary $S$-unit bound already gives the weak $abc$ height bound over every number field $K$, conditional on Alpöge's effective Subspace statement. For $z\in K\setminus\{0,1\}$, take $S$ to consist of the finite places where $z$ or $1-z$ is a nonunit. The two elements $u=-z/(1-z)$ and $v=1/(1-z)$ are $S$-units with $u+v=1$. Since $[u:v]=[-z:1]$, the projective estimate in Lemma 3.4 yields
+
+$$
+h(z)\le Q_{2,d}\left(1+\log|D_K|+\sum_{\mathfrak p\in S}\log N\mathfrak p\right),
+\qquad d=[K:\mathbb Q].
+$$
+
+Equations (5) and (6) identify $Q_{2,d}$ with the Subspace threshold at dimension two, three forms, degree $d$, and parameter zero. The prime sum is $d$ times the normalized logarithmic radical. The projective substitution incurs zero additive height loss. [Alderliefste, §2.1 and Lemma 3.4](https://hexagonmath.org/pdf/2612.00881v1#page=11)
+
 ## Open hypotheses
 
 - **Candidate definitions of absolute shtuki and *Gestalten* / Berkovich-motive formalisms.** Study Scholze–Stefanich's *Gestalten* framework and Borger $\Lambda$-ring / $\mathbb{F}_1$ candidates to test whether a clean, finite-data or Lean-formalizable intermediate definition captures arithmetic Frobenius/derivation structure beyond prime-by-prime $p$-derivations.
