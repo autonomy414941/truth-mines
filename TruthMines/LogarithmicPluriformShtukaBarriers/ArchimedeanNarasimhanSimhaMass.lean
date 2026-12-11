@@ -25,11 +25,13 @@ This module proves four unconditional theorems governing `p1Mass`:
      admits no nonzero finite-mass sections).
    - **Three-point pole-order characterization and low-weight vacuity
      (`finite_p1Mass_three_punctures_constraints`, `p1Mass_three_punctures_eq_top_of_m_le_two`)**:
-     a nonzero reduced rational $m$-form $P(z) / (z^{k_0}(z - 1)^{k_1})$ on
-     $\mathbb{P}^1(\mathbb{C}) \setminus \{0, 1, \infty\}$ has finite $L^{2/m}$ mass only if
+     for a nonzero presentation $P(z) / (z^{k_0}(z - 1)^{k_1})$ on
+     $\mathbb{P}^1(\mathbb{C}) \setminus \{0, 1, \infty\}$ in reduced form
+     ($P \ne 0$, $k_0 = 0 \lor P(0) \ne 0$, $k_1 = 0 \lor P(1) \ne 0$), finite $L^{2/m}$ mass forces
      $k_0 \le m - 1$, $k_1 \le m - 1$, and $\deg P + m + 1 \le k_0 + k_1$. In particular, no
-     nonzero rational $m$-form has finite mass for $m \in \{1, 2\}$, and at $m = 3$ the finite-mass
-     space is $1$-dimensional ($\mathbb{C} \cdot z^{-2}(z - 1)^{-2}$).
+     nonzero reduced presentation has finite mass for $m \in \{1, 2\}$, and at $m = 3$ every
+     nonzero reduced finite-mass presentation has $\deg P = 0$, $k_0 = 2$, and $k_1 = 2$
+     ($\mathbb{C} \cdot z^{-2}(z - 1)^{-2}$).
 2. **Global-line archimedean cap (`norm_le_of_p1Mass_smul_le_one`)**: scaling a fixed section $f_0$
    with $0 < \mathrm{p1Mass}(m, f_0) < \top$ by $c \in \mathbb{C}$ under `p1Mass ≤ 1` caps
    $\|c\| \le (\mathrm{p1Mass}(m, f_0))^{-m/2}$.
@@ -407,10 +409,11 @@ private theorem exists_radius_poly_lower_bound {P : ℂ[X]} (hP : P ≠ 0) :
     rw [norm_mul, norm_pow] at htri
     linarith
 
-/-- **Three-point finite-mass characterization on $\mathbb{P}^1(\mathbb{C}) \setminus \{0, 1, \infty\}$**:
-if `P ≠ 0` is reduced against `z^k₀` and `(z - 1)^k₁`, and
-`p1Mass m (fun z => P.eval z / (z^k₀ * (z - 1)^k₁)) < ⊤` (`m ≥ 1`), then
-`k₀ ≤ m - 1`, `k₁ ≤ m - 1`, and `P.natDegree + m + 1 ≤ k₀ + k₁`. -/
+/-- **Three-point finite-mass characterization for nonzero reduced presentations on
+$\mathbb{P}^1(\mathbb{C}) \setminus \{0, 1, \infty\}$**:
+if `P ≠ 0` is in reduced form against `z^k₀` and `(z - 1)^k₁` (`k₀ = 0 ∨ P.eval 0 ≠ 0` and
+`k₁ = 0 ∨ P.eval 1 ≠ 0`), and `p1Mass m (fun z => P.eval z / (z^k₀ * (z - 1)^k₁)) < ⊤` (`m ≥ 1`),
+then `k₀ ≤ m - 1`, `k₁ ≤ m - 1`, and `P.natDegree + m + 1 ≤ k₀ + k₁`. -/
 theorem finite_p1Mass_three_punctures_constraints {m k₀ k₁ : ℕ} (hm : 0 < m)
     {P : ℂ[X]} (hP : P ≠ 0)
     (hP0 : k₀ = 0 ∨ P.eval 0 ≠ 0) (hP1 : k₁ = 0 ∨ P.eval 1 ≠ 0)
@@ -600,10 +603,10 @@ theorem p1Mass_three_punctures_eq_top_of_m_le_two {m k₀ k₁ : ℕ}
     finite_p1Mass_three_punctures_constraints hm_pos hP hP0 hP1 hfin
   omega
 
-/-- **Dimension-$1$ collapse at $m = 3$**: every nonzero reduced rational $3$-pluriform on
-$\mathbb{P}^1(\mathbb{C}) \setminus \{0, 1, \infty\}$ with finite $L^{2/3}$ mass satisfies
-`P.natDegree = 0`, `k₀ = 2`, and `k₁ = 2` (so it lies on the single global line
-$\mathbb{C} \cdot z^{-2}(z - 1)^{-2}$). -/
+/-- **Dimension-$1$ collapse at $m = 3$ for nonzero reduced presentations**: if `P ≠ 0` is in
+reduced form against `z^k₀` and `(z - 1)^k₁` (`k₀ = 0 ∨ P.eval 0 ≠ 0` and `k₁ = 0 ∨ P.eval 1 ≠ 0`)
+and has finite $L^{2/3}$ mass on $\mathbb{P}^1(\mathbb{C}) \setminus \{0, 1, \infty\}$, then
+`P.natDegree = 0`, `k₀ = 2`, and `k₁ = 2` (lying on $\mathbb{C} \cdot z^{-2}(z - 1)^{-2}$). -/
 theorem finite_p1Mass_m_eq_three_unique_exponents {k₀ k₁ : ℕ}
     {P : ℂ[X]} (hP : P ≠ 0)
     (hP0 : k₀ = 0 ∨ P.eval 0 ≠ 0) (hP1 : k₁ = 0 ∨ P.eval 1 ≠ 0)

@@ -19,13 +19,16 @@ This module establishes the unconditional structural theorems governing these ob
    infimum `slWedgeNorm a G` equals the classical Faltings–Parshin Gram factor
    $a^{n/2} \sqrt{\mathrm{re}(\det G)}$, and equality is attained by an explicit unitary-rescaled
    frame $\gamma \in \mathrm{SL}_n(\mathbb{C})$.
-2. **Weight-$1$ determinant scaling for arbitrary $m \ge 1$ and `detDegree` frame-invariance**:
+2. **Archimedean weight-$1$ $\mathrm{GL}_n(\mathbb{C})$ covariance, number-field norm-product cancellation, and fixed-index measure scaling**:
    for any $2/m$-homogeneous functional $I(z \cdot c) = \|z\|^{2/m} I(c)$, transforming the frame by
    $T \in \mathrm{GL}_n(\mathbb{C})$ scales the $m$-pluriform `generalWedgeNorm` by $\|\det T\|^1$
    (*independent of $m$*), while scaling the measure by $a > 0$ scales it by $a^{n m / 2}$. Over any
-   number field $E$, the product formula cancels the finite lattice-index factor against the
-   archimedean sum over $\sigma : E \to+* \mathbb{C}$, yielding exact $\mathrm{GL}_n(E)$
-   frame-invariance and Alpöge's `DegreeIdentities` scaling term $[E : \mathbb{Q}] \frac{n m}{2} \log a$.
+   number field $E$, `log_abs_norm_sub_sum_embeddings_log_eq_zero` cancels $\log |N_{E/\mathbb{Q}}(\delta)|$
+   against $\sum_{\sigma : E \to+* \mathbb{C}} \log \|\sigma \delta\|$ for $\delta \in E^\times$, and
+   `parshinDetDegree_measure_scaling` establishes the fixed-index measure-scaling shift
+   $[E : \mathbb{Q}] \frac{n m}{2} \log a$ holding a real index term `idx` fixed on both sides
+   (identifying $|N_{E/\mathbb{Q}}(\det T)|$ with the change in the finite lattice index `wedgeIndex`
+   between two frames is not formalized in this module).
 3. **Langer's variational orbifold BMY identity**: for $g \ge 1$ and $s > 0$,
    $\min_{\alpha \in [0, 1]} ((2g - 2)\alpha + 3(1 - \alpha)^2 s) = \mathrm{langerRho}(g, s)
    \le \min(2g - 2, 3s)$, and $s \mapsto \mathrm{langerRho}(g, s)$ is monotone nondecreasing on
@@ -403,7 +406,7 @@ theorem slWedgeNorm_eq {n : ℕ} (hn : 0 < n) {a : ℝ} (ha : 0 ≤ a)
     rintro _ ⟨γ, hdet, rfl⟩
     exact slWedgeProduct_ge ha hG hdet
 
-/-! ## 3. General-$m$ $L^{2/m}$ `wedgeNorm` transformation and `detDegree` frame-invariance -/
+/-! ## 3. General-$m$ $L^{2/m}$ `wedgeNorm` archimedean covariance, norm cancellation, and fixed-index scaling -/
 
 /-- General $m$-pluriform wedge factor `∏ k, I(γ k)^(m/2)` matching `BogomolovMiyaokaYau.wedgeNorm`. -/
 noncomputable def generalWedgeFactor {n : ℕ} (m : ℕ)
@@ -599,9 +602,9 @@ theorem prod_complex_embeddings_norm_eq_abs_norm
     (fun σ : E →+* ℂ => ‖σ x‖) (fun φ : E →ₐ[ℚ] ℂ => ‖φ x‖)
     (fun σ => by simp [RingHom.equivRatAlgHom_apply])
 
-/-- Logarithmic product-formula cancellation behind `BogomolovMiyaokaYau.detDegree`
-frame-invariance: for every nonzero `δ ∈ E`, the rational norm logarithm cancels the sum of
-archimedean embedding logarithms `∑ σ : E →+* ℂ, log ‖σ δ‖`. -/
+/-- Number-field norm-product cancellation over complex embeddings: for every nonzero `δ ∈ E`,
+`log |N_{E/ℚ}(δ)|` cancels the sum of archimedean embedding logarithms `∑ σ : E →+* ℂ, log ‖σ δ‖`
+(this module does not formalize the separate finite lattice-index comparison for `wedgeIndex`). -/
 theorem log_abs_norm_sub_sum_embeddings_log_eq_zero
     {E : Type*} [Field E] [NumberField E] {δ : E} (hδ : δ ≠ 0) :
     Real.log |(Algebra.norm ℚ δ : ℝ)| - ∑ σ : E →+* ℂ, Real.log ‖σ δ‖ = 0 := by
@@ -611,9 +614,9 @@ where
   map_ne_zero_of_ne_zero (σ : E →+* ℂ) {x : E} (hx : x ≠ 0) : σ x ≠ 0 :=
     fun h => hx ((RingHom.injective σ) (by simpa using h))
 
-/-- Exact `DegreeIdentities` measure-scaling formula (`BogomolovMiyaokaYau.lean` line 209):
-if `wedgeNorm(a, σ) = a^(n * m / 2) * wedgeNorm(1, σ) > 0` across all `σ : E →+* ℂ`, then
-`detDegree(1) = detDegree(a) + [E : ℚ] * (n * m / 2 * log a)`. -/
+/-- Fixed-index measure-scaling identity (`BogomolovMiyaokaYau.lean` line 209, with a fixed real
+index term `idx` on both sides): scaling positive archimedean factors `w₁ σ > 0` by `a^(n * m / 2)`
+across all `σ : E →+* ℂ` shifts `log idx - ∑ σ, log (w σ)` by `[E : ℚ] * (n * m / 2 * log a)`. -/
 theorem parshinDetDegree_measure_scaling
     {E : Type*} [Field E] [NumberField E] (n m : ℕ)
     (idx : ℝ) (w₁ : (E →+* ℂ) → ℝ) (hw₁ : ∀ σ, 0 < w₁ σ) {a : ℝ} (ha : 0 < a) :

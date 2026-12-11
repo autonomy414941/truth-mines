@@ -28,13 +28,12 @@ open scoped ComplexOrder LaurentSeries Matrix Polynomial
 
 /-! ## Settled questions -/
 
-/-- **Parshin Special-Linear Wedge-Norm Gram Determinant Identity, Weight-One Basis Invariance,
-and Langer Variational Orbifold BMY Identity (`BogomolovMiyaokaYau.lean`)**:
+/-- **Parshin Special-Linear Wedge-Norm Gram Determinant Identity, Weight-One Archimedean
+`GL_n(ℂ)` Covariance, and Langer Variational Orbifold BMY Identity (`BogomolovMiyaokaYau.lean`)**:
 (1) at `m = 1`, the special-linear infimum `slWedgeNorm a G` over `SL_n(ℂ)` equals
 `a^(n / 2) * sqrt (re (det G))` for every positive-definite Hermitian Gram matrix `G` (`n ≥ 1`);
-(2) for every `m ≥ 1`, `generalWedgeNorm m` transforms with weight `1` (`‖det T‖^1`, independent
-of `m`) under `GL_n(ℂ)` basis change so that `detDegree` is well-defined by the number-field
-norm-product cancellation; and
+(2) for every `m ≥ 1`, `generalWedgeNorm m` transforms with archimedean weight `1` (`‖det T‖^1`,
+independent of `m`) under `GL_n(ℂ)` frame transformations; and
 (3) Langer's variational orbifold Miyaoka–Yau functional on `[0, 1]` achieves exact infimum
 `langerRho g s ≤ min (2g - 2) (3s)`. -/
 @[open_question, search_keys "Bogomolov-Miyaoka-Yau" "Langer orbifold inequality" "Parshin determinant degree" "special-linear wedge norm" "Hadamard determinant inequality" "Alpoge"]
@@ -57,12 +56,12 @@ theorem parshinWedgeNormAndLangerOrbifoldIdentity_proved :
    fun {_ _} hn hm I hI_nn hI_hom T hT => generalWedgeNorm_comp_matrix hn hm I hI_nn hI_hom T hT,
    fun {_} hg {_} hs => ⟨sInf_langerQuadratic_eq_langerRho hg hs, langerRho_le_min hg hs⟩⟩
 
-/-- **Unconditional Two-Sided Pluricanonical Height Sandwich on `(P¹_F, {0, 1, ∞}, x)`
-(`SharpMordellConjecture.lean`, `IsLogarithmic` + Narasimhan–Simha $L^{2/m}$ Mass)**:
+/-- **Unconditional Fixed-Coordinate Two-Sided Pluricanonical Height Sandwich on
+`(P¹_F, {0, 1, ∞}, x)` (`t = X - x`, `IsLogarithmic` + Single-Coordinate `p1Mass`)**:
 for every number field `F`, every `x ∈ F \ {0, 1}`, and every pluricanonical weight `m ≥ 3`,
-`P1ThreePuncturesCanonicalLe x m` holds at `(m : ℝ) * logHeight₁ x + [F : ℚ] * m * log 32`
-and implies `((m : ℝ) - 3) * logHeight₁ x - [F : ℚ] * m * log (512 * m) ≤ h` for every valid
-bound `h`. -/
+the fixed-coordinate predicate `P1ThreePuncturesCanonicalLe x m` (in the affine parameter
+`t = X - x`) holds at `(m : ℝ) * logHeight₁ x + [F : ℚ] * m * log 32` and implies
+`((m : ℝ) - 3) * logHeight₁ x - [F : ℚ] * m * log (512 * m) ≤ h` for every valid bound `h`. -/
 @[open_question, search_keys "logarithmic pluriform" "Narasimhan-Simha L^(2/m) norm" "Weil height sandwich" "projective line three punctures" "SharpMordellConjecture" "Alpoge"]
 def ProjectiveLineLogarithmicPluriformHeightSandwich : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (x : F), x ≠ 0 → x ≠ 1 →
@@ -80,10 +79,14 @@ theorem projectiveLineLogarithmicPluriformHeightSandwich_proved :
     ⟨p1ThreePunctures_upper_bound hx0 hx1 (by omega),
      fun _ hcan => p1ThreePunctures_lower_bound hx0 hx1 hm hcan⟩
 
-/-- **Zero-Slope-Loss $(1 + \varepsilon)$ Equivalence Between `DivisorFormsAt 0 3` on
-`(P¹_F, {0, 1, ∞}, x)` and the Number-Field $abc$ Conjecture (`AbcInequalityFields.lean`)**:
-in every fixed degree `d ≥ 1`, `AlpogeP1DivisorFormsAt d` holds for all `ε > 0` if and only if
-`AlpogeSharpAbcInequalityAt d` holds for all `ε > 0`. -/
+/-- **Zero-Slope-Loss $(1 + \varepsilon)$ Equivalence Between Fixed-Coordinate
+`AlpogeP1DivisorFormsAt` (`t = X - x` on `(P¹_F, {0, 1, ∞}, x)`) and the Number-Field $abc$
+Conjecture (`AbcInequalityFields.lean`)**:
+in every fixed degree `d ≥ 1`, the fixed-coordinate split three-pointed line predicate
+`AlpogeP1DivisorFormsAt d` (using `P1ThreePuncturesCanonicalLe` in the fixed parameter `t = X - x`
+with single affine coordinate integral `p1Mass`, rather than the released all-parameter
+fiber-summed `CanonicalLe` of `SharpMordellConjecture.lean` lines 426–442) holds for all `ε > 0`
+if and only if `AlpogeSharpAbcInequalityAt d` holds for all `ε > 0`. -/
 @[open_question, search_keys "abc conjecture" "number field abc inequality" "DivisorFormsAt" "logarithmic pluriforms" "zero slope loss reduction" "Alpoge"]
 def ProjectiveLineDivisorFormsAbcEquivalence : Prop :=
   ∀ d : ℕ, 1 ≤ d →
@@ -99,8 +102,9 @@ theorem projectiveLineDivisorFormsAbcEquivalence_proved :
 Product-Formula Collapse Barriers (`SharpMordellConjecture.lean`)**:
 (1) `P1TwoPuncturesCanonicalLe x m h` (`m ≥ 1`) and `P1ThreePuncturesCanonicalLe x m h`
 (`1 ≤ m ≤ 2`) hold vacuously for every `h : ℝ`;
-(2) at `m = 3`, every finite-mass three-puncture section has `P.natDegree = 0 ∧ k₀ = 2 ∧ k₁ = 2`
-(a single global line); and
+(2) at `m = 3`, every nonzero three-puncture presentation `P(z) / (z^{k₀} (z - 1)^{k₁})` in reduced
+form (`P ≠ 0`, `k₀ = 0 ∨ P.eval 0 ≠ 0`, `k₁ = 0 ∨ P.eval 1 ≠ 0`) with finite `p1Mass` satisfies
+`P.natDegree = 0 ∧ k₀ = 2 ∧ k₁ = 2` (a single global line); and
 (3) restricting `CanonicalLe` at any `m ≥ 1` to any single global rational $m$-form line `F · s₀`
 is bounded above by an `x`-independent constant `B₀` while `logHeight₁ ((2 : F)^N) → +∞`. -/
 @[open_question, search_keys "Narasimhan-Simha mass" "product formula collapse" "logarithmic pluriform barrier" "three punctures m = 3" "Alpoge"]
@@ -204,12 +208,12 @@ theorem threePuncturedLineFinitePlaceCoefficientEquivalence_proved :
 
 /-! ## Open frontier questions -/
 
-/-- **Projective-Line Three-Puncture Logarithmic Pluriform Bound (`SharpMordellConjecture.lean`,
-`DivisorFormsAt 0 3` on `(P¹_F, {0, 1, ∞}, x)`, proved equivalent above to the $(1 + \varepsilon)$
-Number-Field $abc$ Conjecture)**:
+/-- **Fixed-Coordinate Projective-Line Three-Puncture Logarithmic Pluriform Bound
+(`AlpogeP1DivisorFormsAt` in `t = X - x` on `(P¹_F, {0, 1, ∞}, x)`, proved equivalent above to the
+$(1 + \varepsilon)$ Number-Field $abc$ Conjecture)**:
 for every degree `d ≥ 1` and every `ε > 0`, does there exist an additive constant `B : ℝ` such
-that `AlpogeP1DivisorFormsAt d ε B` holds across all number fields `F` of degree `d`, all
-`x ∈ F \ {0, 1}`, and all pluricanonical weights `m ≥ 1`? -/
+that the fixed-coordinate predicate `AlpogeP1DivisorFormsAt d ε B` holds across all number fields
+`F` of degree `d`, all `x ∈ F \ {0, 1}`, and all pluricanonical weights `m ≥ 1`? -/
 @[open_question, search_keys "DivisorFormsAt" "SharpMordellConjecture" "number field abc conjecture" "logarithmic pluriforms" "Alpoge"]
 def AlpogeProjectiveLineDivisorFormsConjecture : Prop :=
   ∀ d : ℕ, 1 ≤ d → ∀ ε : ℝ, 0 < ε → ∃ B : ℝ, AlpogeP1DivisorFormsAt d ε B

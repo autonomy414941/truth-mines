@@ -26,20 +26,26 @@ This module unites the nonarchimedean logarithmic pluriform theory
    `P, k₀, k₁`) satisfying Alpöge's verbatim `IsLogarithmicPluriform` (`SharpMordellConjecture.lean`
    line 413) obeys
    `v (s(x)) ≤ max(1, v x)^m * (v x)⁻¹^m * (v (x - 1))⁻¹^m` for every `x ∈ F \ {0, 1}`.
-2. **Unconditional Two-Sided Pluricanonical Height Sandwich on $(\mathbb{P}^1_F, \{0, 1, \infty\}, x)$
-   (`p1ThreePunctures_upper_bound`, `p1ThreePunctures_lower_bound`)**:
-   For every number field `F`, every `x ∈ F \ {0, 1}`, and every weight `m ≥ 3`,
-   Alpöge's `CanonicalLe` predicate on $(\mathbb{P}^1_F, \{0, 1, \infty\}, x)$ (`P1ThreePuncturesCanonicalLe`)
+2. **Unconditional Fixed-Coordinate Two-Sided Pluricanonical Height Sandwich on
+   $(\mathbb{P}^1_F, \{0, 1, \infty\}, x)$ (`p1ThreePunctures_upper_bound`,
+   `p1ThreePunctures_lower_bound`)**:
+   For every number field `F`, every `x ∈ F \ {0, 1}`, and every weight `m ≥ 3`, the fixed-coordinate
+   predicate `P1ThreePuncturesCanonicalLe` on the split three-pointed line $(\mathbb{P}^1_F, \{0, 1, \infty\}, x)$
+   in the fixed affine parameter `t = X - x` (using the single affine coordinate integral `p1Mass`)
    is unconditionally sandwiched between
    `((m : ℝ) - 3) * logHeight₁ x - [F : ℚ] * m * log (512 * m)` and
    `(m : ℝ) * logHeight₁ x + [F : ℚ] * m * log 32`.
-3. **Zero-Slope-Loss $(1 + \varepsilon)$ Quantitative Equivalence with the Number-Field $abc$
-   Conjecture (`sharpAbc_imp_p1DivisorForms`, `p1DivisorForms_imp_sharpAbc_at_m`,
+3. **Zero-Slope-Loss $(1 + \varepsilon)$ Equivalence Between the Fixed-Coordinate Three-Puncture
+   Predicate `AlpogeP1DivisorFormsAt` and the Number-Field $abc$ Conjecture
+   (`sharpAbc_imp_p1DivisorForms`, `p1DivisorForms_imp_sharpAbc_at_m`,
    `p1DivisorForms_allEps_iff_sharpAbc_allEps`)**:
    Via the exact prime-ideal radical identity `badPrimesLogSum_eq_finrank_mul_logarithmicRadical`,
-   Alpöge's `DivisorFormsAt 0 3` specialization on $(\mathbb{P}^1_F, \{0, 1, \infty\}, x)$ and
-   `AbcInequalityFields.SharpInequalityAt` are unconditionally equivalent across all $\varepsilon > 0$
-   with zero asymptotic slope loss.
+   the fixed-coordinate (`t = X - x`) predicate `AlpogeP1DivisorFormsAt` on the split three-pointed
+   line $(\mathbb{P}^1_F, \{0, 1, \infty\}, x)$ and `AbcInequalityFields.SharpInequalityAt` are
+   unconditionally equivalent across all $\varepsilon > 0$ with zero asymptotic slope loss.
+   (Note: the released `CanonicalLe` and `DivisorFormsAt 0 3` in `SharpMordellConjecture.lean`
+   lines 426–442, 582 quantify over every local parameter `t` at `x` with fiber-summed $L^{2/m}$
+   mass; comparison across arbitrary non-affine local parameters is not claimed here.)
 4. **Four Structural Barriers Against Naive Shtuka / Formal-Disc Implementations**:
    * **Barrier 1 (`p1TwoPuncturesCanonicalLe_vacuous`, `p1ThreePuncturesCanonicalLe_vacuous_of_m_le_two`)**:
      Vacuity of `CanonicalLe` for two punctures (`Δ = {0, ∞}`, all `m ≥ 1`) and for three punctures
@@ -1089,8 +1095,11 @@ theorem IsP1ThreePuncturesSection.exists_reduced {F : Type*} [Field F]
             · exact Or.inr fun h1 => hc₁ ⟨hj, h1⟩
           exact ⟨P, j₀, j₁, hP, hr₀, hr₁, hs, ha_eq⟩
 
-/-- Alpöge's `CanonicalLe` (`SharpMordellConjecture.lean` lines 436–442) specialized to
-`(P¹_F, {0, 1, ∞}, x)` in the canonical local parameter `t = X - x` (`dt = dX`). -/
+/-- Fixed-coordinate pluricanonical bound predicate on the split three-pointed line
+`(P¹_F, {0, 1, ∞}, x)` in the fixed affine local parameter `t = X - x` (`dt = dX`), using the
+single affine coordinate integral `p1Mass` (unlike the released `CanonicalLe` in
+`SharpMordellConjecture.lean` lines 426–442, which quantifies over every local parameter `t` at `x`
+and sums the $L^{2/m}$ mass over the fibers of `t`). -/
 def P1ThreePuncturesCanonicalLe {F : Type*} [Field F] [NumberField F]
     (x : F) (m : ℕ) (h : ℝ) : Prop :=
   ∀ (s : InfinitePlace F → RatFunc F) (a : InfinitePlace F → F)
@@ -1694,8 +1703,11 @@ theorem p1ThreePunctures_lower_bound {F : Type*} [Field F] [NumberField F]
   simp only [mul_add, mul_zero] at hm_pf0 hm_pf1 hm_ht
   linarith
 
-/-- Alpöge's `DivisorFormsAt 0 3` (`SharpMordellConjecture.lean` line 582) specialized to
-`(P¹_F, {0, 1, ∞}, x)` over number fields of exact degree `d`. -/
+/-- Fixed-coordinate (`t = X - x`) three-puncture pluricanonical bound predicate on the split
+three-pointed line `(P¹_F, {0, 1, ∞}, x)` over number fields of exact degree `d`, defined in terms
+of `P1ThreePuncturesCanonicalLe` (distinct from the released `DivisorFormsAt 0 3` in
+`SharpMordellConjecture.lean` line 582, whose `CanonicalLe` quantifies over all local parameters
+and fiber-summed masses). -/
 def AlpogeP1DivisorFormsAt (d : ℕ) (ε B : ℝ) : Prop :=
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
     ∀ (x : F) (hx0 : x ≠ 0) (hx1 : x ≠ 1), ∀ m : ℕ, 0 < m →
@@ -1710,9 +1722,9 @@ theorem P1ThreePuncturesCanonicalLe.mono {F : Type*} [Field F] [NumberField F]
     P1ThreePuncturesCanonicalLe x m h₂ :=
   fun s a s' a' ha hna hf => (h1 s a s' a' ha hna hf).trans hle
 
-/-- **Zero-slope-loss implication `(1 + ε)` $abc$ $\implies$ `(1 + ε)` `DivisorFormsAt 0 3` on `P¹`**:
-`AlpogeSharpAbcInequalityAt d ε C` implies `AlpogeP1DivisorFormsAt d ε (d * (C + log 32))`
-with the **exact same** $\varepsilon$. -/
+/-- **Zero-slope-loss implication `(1 + ε)` $abc$ $\implies$ fixed-coordinate `AlpogeP1DivisorFormsAt`**:
+`AlpogeSharpAbcInequalityAt d ε C` implies the fixed-coordinate (`t = X - x`) split three-pointed
+line bound `AlpogeP1DivisorFormsAt d ε (d * (C + log 32))` with the **exact same** $\varepsilon$. -/
 theorem sharpAbc_imp_p1DivisorForms (d : ℕ) (ε C : ℝ)
     (habc : AlpogeSharpAbcInequalityAt d ε C) :
     AlpogeP1DivisorFormsAt d ε ((d : ℝ) * (C + Real.log 32)) := by
@@ -1740,9 +1752,9 @@ theorem sharpAbc_imp_p1DivisorForms (d : ℕ) (ε C : ℝ)
   have hmul_m := mul_le_mul_of_nonneg_left hmul_d hm_nonneg
   linarith
 
-/-- **Quantitative reverse implication `DivisorFormsAt 0 3` on `P¹` $\implies$ $abc$ at weight `m ≥ 4`**:
-`AlpogeP1DivisorFormsAt d ε₀ B₀` evaluated at weight `m ≥ 4` yields `AlpogeSharpAbcInequalityAt`
-with slope `(m / (m - 3)) * (1 + ε₀)` (converging to `1 + ε₀` as `m → ∞`). -/
+/-- **Quantitative reverse implication fixed-coordinate `AlpogeP1DivisorFormsAt` $\implies$ $abc$ at weight `m ≥ 4`**:
+`AlpogeP1DivisorFormsAt d ε₀ B₀` (fixed parameter `t = X - x`) evaluated at weight `m ≥ 4` yields
+`AlpogeSharpAbcInequalityAt` with slope `(m / (m - 3)) * (1 + ε₀)` (converging to `1 + ε₀` as `m → ∞`). -/
 theorem p1DivisorForms_imp_sharpAbc_at_m {d m : ℕ} (hd : 1 ≤ d) (hm : 4 ≤ m)
     (ε₀ B₀ : ℝ) (hdiv : AlpogeP1DivisorFormsAt d ε₀ B₀) :
     AlpogeSharpAbcInequalityAt d
@@ -1774,9 +1786,10 @@ theorem p1DivisorForms_imp_sharpAbc_at_m {d m : ℕ} (hd : 1 ≤ d) (hm : 4 ≤ 
   field_simp [ne_of_gt hd_pos, ne_of_gt hm3_pos]
   ring
 
-/-- **Full $(1 + \varepsilon)$ Zero-Slope-Loss Equivalence (`DivisorFormsAt 0 3` on `P¹` $\iff$ Number-Field $abc$)**:
-for every degree `d ≥ 1`, `AlpogeP1DivisorFormsAt d` holds for all `ε > 0` if and only if
-`AlpogeSharpAbcInequalityAt d` holds for all `ε > 0`. -/
+/-- **Full $(1 + \varepsilon)$ Zero-Slope-Loss Equivalence (Fixed-Coordinate `AlpogeP1DivisorFormsAt` $\iff$ Number-Field $abc$)**:
+for every degree `d ≥ 1`, the fixed-coordinate (`t = X - x`) split three-pointed line predicate
+`AlpogeP1DivisorFormsAt d` holds for all `ε > 0` if and only if `AlpogeSharpAbcInequalityAt d`
+holds for all `ε > 0`. -/
 theorem p1DivisorForms_allEps_iff_sharpAbc_allEps {d : ℕ} (hd : 1 ≤ d) :
     (∀ ε : ℝ, 0 < ε → ∃ B : ℝ, AlpogeP1DivisorFormsAt d ε B) ↔
       (∀ ε : ℝ, 0 < ε → ∃ C : ℝ, AlpogeSharpAbcInequalityAt d ε C) := by
@@ -1943,8 +1956,9 @@ theorem p1ThreePuncturesCanonicalLe_vacuous_of_m_le_two {F : Type*} [Field F] [N
 /-- Single-global-line specialization of `CanonicalLe`: all places scale a single fixed
 global rational $m$-form template `s₀ : RatFunc F` (`s_v = c_v • s₀`, `s'_w = c'_w • s₀`,
 evaluating at `x` to `a_v = c_v * val_x`, `a'_w = c'_w * val_x` for `val_x ∈ F^\times`).
-At `m = 3` on `(P¹_F, {0, 1, ∞})`, `finite_p1Mass_m_eq_three_unique_exponents` forces **every**
-archimedean-integrable section onto the single global line `s₀ = X⁻² (X - 1)⁻²`. -/
+At `m = 3` on `(P¹_F, {0, 1, ∞})`, `finite_p1Mass_m_eq_three_unique_exponents` forces every nonzero
+reduced presentation (`P ≠ 0`, `k₀ = 0 ∨ P(0) ≠ 0`, `k₁ = 0 ∨ P(1) ≠ 0`) with finite $L^{2/3}$ mass
+onto the single global line `s₀ = X⁻² (X - 1)⁻²`. -/
 def P1SingleLineCanonicalLe {F : Type*} [Field F] [NumberField F]
     (s₀ : RatFunc F) (val_x : F) (m : ℕ) (h : ℝ) : Prop :=
   ∀ (c : InfinitePlace F → F) (c' : FinitePlace F → F),
