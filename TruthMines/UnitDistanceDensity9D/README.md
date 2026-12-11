@@ -58,6 +58,7 @@ Headline results are exported by `TruthMines/UnitDistanceDensity9D/MainBound.lea
 ## Verification
 
 ```bash
-LEAN_MAX_MEMORY_MB=8192 LEAN_CONCURRENCY_SLOTS=10 python3 tools/verify_lean.py --standalone --timeout 1800 --lean-bin /usr/local/bin/lean-mathlib --jobs 1 TruthMines/UnitDistanceDensity9D/*.lean
+lake build TruthMines.UnitDistanceDensity9D.MainBound TruthMines.UnitDistanceDensity9D.Questions
+python3 tools/verify_lean.py --standalone --timeout 1800 --jobs 1 TruthMines/UnitDistanceDensity9D/*.lean
 python3 -E -B tools/check_submission.py --diff main
 ```
