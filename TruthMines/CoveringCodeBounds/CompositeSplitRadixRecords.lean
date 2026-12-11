@@ -1,12 +1,20 @@
 import TruthMines.CoveringCodeBounds.SplitRadixQuotientEngine
 
 /-!
-# Composite Split-Radix Covering Code Records (`q ∈ {6, 14, 15}`)
+# Composite Split-Radix Covering Code Bounds and Formalized Prior Constructions (`q ∈ {6, 14, 15}`)
 
-Certifies seven explicit composite split-radix covering codes (`K_6(3, 1) ≤ 18`, `K_6(4, 1) ≤ 72`,
-`K_6(6, 2) ≤ 216`, `K_6(7, 3) ≤ 216`, `K_6(8, 3) ≤ 864`, `K_{14}(7, 2) ≤ 76,832`, and
-`K_{15}(6, 2) ≤ 10,125`) via `hasExactCoveringCode_of_splitRadixWitTree`, together with the two
-propagated direct-sum records `K_6(9, 3) ≤ 3,888` and `K_6(10, 3) ≤ 15,552`.
+Certifies two candidate new composite split-radix covering-code upper-bound improvements
+(`K_6(8, 3) ≤ 864`, improving Marosi's September 2026 bound `1,005`; and `K_{15}(6, 2) ≤ 10,125`,
+improving Kéri's table bound `10,625`, complementing `K_{15}(6, 3) ≤ 675` in
+`FifteenSixThreeRecord.lean`), alongside pure-kernel split-radix formalizations of five prior
+public bounds:
+- `K_6(6, 2) ≤ 216` and `K_6(7, 3) ≤ 216` (`AlexOnGidhup/improved-code-bounds`, 25 November 2026,
+  commit `687d880785a8b7afec9ada093bcad49578f84ba7`),
+- `K_6(9, 3) ≤ 3,888` and `K_6(10, 3) ≤ 15,552` (direct sums `216 * 18` and `216 * 72` with the
+  classical factors `K_6(3, 1) ≤ 18` and `K_6(4, 1) ≤ 72`, matching Arhan Canli / Quantavane,
+  15 November 2026, and `AlexOnGidhup/improved-code-bounds`, 25 November 2026), and
+- `K_{14}(7, 2) ≤ 76,832` (Arhan Canli / Quantavane, November 2026,
+  `https://quantavane.com/achievements/covering-codes/cov-14-7-2/`).
 -/
 
 set_option autoImplicit false
@@ -490,7 +498,9 @@ theorem hasCoveringBound_fifteen_six_two : HasCoveringBound 15 6 2 10125 :=
   hasExactCoveringCode_fifteen_six_two.hasCoveringBound
 
 
-/-- Propagated Direct-Sum Record `K_6(9, 3) ≤ 3,888` (`216 * 18`, improving `4,752`). -/
+/-- Propagated Direct-Sum Bound `K_6(9, 3) ≤ 3,888` (`216 * 18`, formalizing the bound reported
+by Quantavane, 15 November 2026, and `AlexOnGidhup/improved-code-bounds`, 25 November 2026, over
+Kéri's table bound `4,752`). -/
 theorem hasExactCoveringCode_senary_nine_three : HasExactCoveringCode 6 9 3 3888 := by
   simpa using hasExactCoveringCode_directSum
     hasExactCoveringCode_senary_six_two hasExactCoveringCode_senary_three_one
@@ -498,7 +508,9 @@ theorem hasExactCoveringCode_senary_nine_three : HasExactCoveringCode 6 9 3 3888
 theorem hasCoveringBound_senary_nine_three : HasCoveringBound 6 9 3 3888 :=
   hasExactCoveringCode_senary_nine_three.hasCoveringBound
 
-/-- Propagated Direct-Sum Record `K_6(10, 3) ≤ 15,552` (`216 * 72`, improving `19,347`). -/
+/-- Propagated Direct-Sum Bound `K_6(10, 3) ≤ 15,552` (`216 * 72`, formalizing the bound reported
+by Quantavane, 15 November 2026, and `AlexOnGidhup/improved-code-bounds`, 25 November 2026, over
+Kéri's table bound `19,347`). -/
 theorem hasExactCoveringCode_senary_ten_three : HasExactCoveringCode 6 10 3 15552 := by
   simpa using hasExactCoveringCode_directSum
     hasExactCoveringCode_senary_six_two hasExactCoveringCode_senary_four_one

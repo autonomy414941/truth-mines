@@ -10,8 +10,9 @@ import Mathlib.Data.ZMod.Basic
 
 Establishes the covering-code predicates `HasCoveringBound q n R M` and `HasExactCoveringCode q n R M`
 for $K_q(n, R) \le M$, exact direct-sum and radius-length propagation theorems, the right-invertible
-additive homomorphism fiber-cardinality theorem, and the primary-component projection obstruction
-for composite-alphabet quotient covering codes.
+additive homomorphism fiber-cardinality theorem, the general primary-component projection bound
+`primaryProjection_card_le_of_jointCover` (`|Q_L| ≤ |S| · |B_L|`), and its surjective
+center-annihilating corollary `primaryProjection_card_le_of_surjective_centerZero` (`|Q_L| ≤ |B_L|`).
 -/
 
 set_option autoImplicit false
@@ -293,5 +294,32 @@ theorem primaryProjection_card_le_of_jointCover
           Finset.sum_le_sum fun _ _ => Finset.card_image_le
     _ = (S.image Prod.fst).card * BL.card := by simp
     _ ≤ S.card * BL.card := Nat.mul_le_mul_right _ Finset.card_image_le
+
+/-- Surjective Center-Annihilating Primary-Component Projection Corollary:
+if `C ⊆ GL × GR` covers `GL × GR` (`Nonempty GR`) by product perturbations from `BL × BR` and a
+surjective additive homomorphism `πL : GL →+ QL` annihilates the left coordinates of `C`
+(`∀ c ∈ C, πL c.1 = 0`), then `|QL| ≤ |BL|`. -/
+theorem primaryProjection_card_le_of_surjective_centerZero
+    {GL GR QL : Type*} [AddCommMonoid GL] [Add GR] [AddCommMonoid QL]
+    [Fintype QL] [DecidableEq QL]
+    (πL : GL →+ QL) (hSurj : Function.Surjective πL)
+    (C : Finset (GL × GR)) (BL : Finset GL) (_BR : Finset GR)
+    (hZeroL : ∀ c ∈ C, πL c.1 = 0)
+    (hCov : ∀ x : GL × GR, ∃ c ∈ C, ∃ bL ∈ BL, ∃ bR ∈ _BR,
+      (c.1 + bL, c.2 + bR) = x)
+    (hGR : Nonempty GR) :
+    Fintype.card QL ≤ BL.card := by
+  obtain ⟨xR⟩ := hGR
+  have huniv : (Finset.univ : Finset QL) ⊆ BL.image πL := by
+    intro qL _
+    rcases hSurj qL with ⟨xL, rfl⟩
+    rcases hCov (xL, xR) with ⟨c, hc, bL, hbL, _bR, _, hpair⟩
+    have hxL : c.1 + bL = xL := congrArg Prod.fst hpair
+    refine Finset.mem_image.2 ⟨bL, hbL, ?_⟩
+    rw [← hxL, map_add, hZeroL c hc, zero_add]
+  calc
+    Fintype.card QL = (Finset.univ : Finset QL).card := (Finset.card_univ).symm
+    _ ≤ (BL.image πL).card := Finset.card_le_card huniv
+    _ ≤ BL.card := Finset.card_image_le
 
 end TruthMines.CoveringCodeBounds
