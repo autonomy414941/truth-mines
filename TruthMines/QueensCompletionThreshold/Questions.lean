@@ -21,11 +21,12 @@ W-wave / tent line weighting around Glock et al.'s central `2`-segment knight `m
 This module registers:
 * our settled asymptotic upper bound `qc(n) < (53 / 250) n = 0.212 n` (proved unconditionally for
   all `n ≥ 2500000` via Pólya blowups `T₁₃ ⊗ S_{6q+1}` achieving `κ = 320 / 507`),
-* our settled universal `5 / 8` `L∞`-moment barrier `5 m² ≤ 8 · queensLinfMoment m Q + 5` for all
+* our settled universal `5 / 8` `L∞`-moment lower bound `5 m² ≤ 8 · queensLinfMoment m Q + 5` for all
   full `m`-queens configurations `Q`,
 * our settled Pólya modular-knight product theorem for queens configurations, and
-* two open frontier questions: breaking the `qc(n) < (1 / 5) n = 0.20 n` barrier beyond central-box
-  line weightings, and establishing the existence of the asymptotic limit `lim_{n → ∞} qc(n) / n`.
+* two open frontier questions: breaking `qc(n) < (1 / 5) n = 0.20 n` (beyond the `(3 - √3) / 6`
+  floor of the central-box tent/W-wave weighting template), and establishing the existence of the
+  asymptotic limit `lim_{n → ∞} qc(n) / n`.
 -/
 
 set_option autoImplicit false
@@ -49,12 +50,13 @@ theorem queensCompletionThresholdSubPointTwoOneTwo_proved :
     QueensCompletionThresholdSubPointTwoOneTwo :=
   eventually_queensCompletionThreshold_lt_fiftyThree_over_twoHundredFifty
 
-/-- **Universal Five-Eighths `L∞`-Moment Barrier for Full `m`-Queens Configurations**:
+/-- **Universal Five-Eighths `L∞`-Moment Lower Bound for Full `m`-Queens Configurations**:
 Every full `m`-queens configuration `Q` on `{0, ..., m - 1}²` satisfies
 `5 * m² ≤ 8 * queensLinfMoment m Q + 5`, showing that the normalized `L∞` moment `κ(Q)` of any
-central `m`-queens block satisfies `liminf κ(Q) ≥ 5 / 8 = 0.625` (establishing the theoretical
-floor `(3 - √3) / 6 ≈ 0.211325` of the central-box tent/W-wave weighting method). -/
-@[open_question, search_keys "queens L-infinity moment" "central queens block moment" "n-queens line weighting barrier" "five eighths queens bound"]
+central `m`-queens block satisfies `liminf κ(Q) ≥ 5 / 8 = 0.625` (which sets the asymptotic floor
+`t_*(5 / 8) = (3 - √3) / 6 ≈ 0.211325` of the slope-`α` central-box tent/W-wave weight family,
+without bounding arbitrary non-tent line covers or fractional completions). -/
+@[open_question, search_keys "queens L-infinity moment" "central queens block moment" "n-queens tent wave moment bound" "five eighths queens bound"]
 def CentralQueensLinfMomentFiveEighthsBarrier : Prop :=
   ∀ (m : ℕ) (Q : Finset (ℕ × ℕ)), IsFullQueensConfig m Q →
     5 * (m : ℤ) ^ 2 ≤ 8 * queensLinfMoment m Q + 5
@@ -82,12 +84,12 @@ theorem polyaModularKnightQueensProduct_proved :
 
 /-- **Sub-`0.20 n` (`1 / 5`) Upper Bound on the `n`-Queens Completion Threshold**:
 Does `queensCompletionThreshold n < (1 / 5) * n` hold for all sufficiently large `n`?
-Because `CentralQueensLinfMomentFiveEighthsBarrier` proves `κ(Q) ≥ 5 / 8 - o(1)` (and by LP
-duality every central-box `m`-queens configuration of size `m ≤ 0.2113 n` admits a fractional
-`n`-queens completion), crossing below `(3 - √3) / 6 · n ≈ 0.211325 n`—and in particular reaching
-`0.20 n`—requires either non-central partial configurations without fractional completions or
-integrality obstructions beyond fractional line-covering duality. -/
-@[open_question, search_keys "n-queens completion threshold 0.20" "queens completion fractional barrier" "qc(n) upper bound" "Glock Munha Correia Sudakov"]
+Because `CentralQueensLinfMomentFiveEighthsBarrier` bounds `κ(Q) ≥ 5 / 8 - o(1)` for every full
+`m`-queens block `Q`, the slope-`α` central-box tent/W-wave line-weighting family has asymptotic
+floor `t_*(5 / 8) = (3 - √3) / 6 ≈ 0.211325`; crossing below `(3 - √3) / 6 · n`—and in particular
+reaching `0.20 n`—requires non-tent line covers, non-central partial configurations, or arguments
+beyond line-covering bounds. -/
+@[open_question, search_keys "n-queens completion threshold 0.20" "queens completion upper bound" "qc(n) upper bound" "Glock Munha Correia Sudakov"]
 def QueensCompletionThresholdSubOneFifth : Prop :=
   ∀ᶠ n : ℕ in Filter.atTop,
     (queensCompletionThreshold n : ℝ) < (1 / 5 : ℝ) * (n : ℝ)
