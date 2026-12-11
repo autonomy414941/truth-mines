@@ -1,21 +1,22 @@
 import TruthMines.Frontier
-import TruthMines.UnitDistanceDensity2D.SpectralDual
+import TruthMines.UnitDistanceDensity2D.MainBound
 
 /-!
 # Named Questions and Frontier for Planar Unit-Distance-Avoiding Density and Hadwiger–Nelson
 
 Registers:
-1. Settled non-weakening reductions for Erdős Problem #232 (`m₁(ℝ²)`):
+1. Settled results and non-weakening reductions for Erdős Problem #232 (`m₁(ℝ²)`):
    - Falconer's measurable Hadwiger–Nelson density-to-coloring lower bound
      (`1 ≤ k * m₁(ℝ²)` for every `k`-coloring of `ℝ²` by Lebesgue-measurable unit-distance-avoiding
-     sets), and
+     sets),
    - The full `O(2) ⋉ 𝕋²` Ambrus–Csiszárik–Matolcsi–Varga–Zsámboki congruence + external integer
      Boolean quadric cut spectral dual reduction (`unitDistanceSupremeDensity_le_of_ambrusBooleanCert`),
      including the planar finite isometry extension theorem (`exists_planar_isometry_of_sqDist_eq`)
-     and `O(2)` joint moment invariance (`o2TorusExpectation_congruent_eq`).
+     and `O(2)` joint moment invariance (`o2TorusExpectation_congruent_eq`), and
+   - The pure-kernel certified bound `m₁(ℝ²) ≤ 3044 / 12500 = 761 / 3125 = 0.24352`
+     (`unitDistanceDensity2DBound3044Div12500_proved`), strictly improving Sergi Galán's October
+     2026 published certificate `267758145789 / 1099511627776 ≈ 0.243524615`.
 2. Headline open conjectures and record-improvement targets in `#frontier`:
-   - Sub-`3044 / 12500 = 0.24352` pure-kernel upper bound on `m₁(ℝ²)` (improving Sergi Galán's
-     October 2026 certified bound `267758145789 / 1099511627776 ≈ 0.243524615`),
    - Matching or beating the Rényi group's uncertified December 2023 announcement
      (`m₁(ℝ²) ≤ 483 / 2000 = 0.2415`),
    - Erdős Problem #232 toward Croft's 1967 tortoise lower bound `0.229365…` (`m₁(ℝ²) ≤ 23 / 100`),
@@ -27,7 +28,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity2D
 
-/-! ## Settled reductions -/
+/-! ## Settled reductions and certified bounds -/
 
 /-- **Falconer's Measurable Hadwiger–Nelson Density-to-Coloring Lower Bound**:
 Every finite cover of `ℝ²` by `k` Lebesgue-measurable unit-distance-avoiding sets satisfies
@@ -59,15 +60,20 @@ theorem planarUnitDistanceAmbrusBooleanDualReduction_proved :
     PlanarUnitDistanceAmbrusBooleanDualReduction :=
   fun cert h_prof => unitDistanceSupremeDensity_le_of_ambrusBooleanCert cert h_prof
 
-/-! ## Open targets and landmark conjectures -/
-
-/-- **Certified Planar Unit-Distance-Avoiding Density Target `m₁(ℝ²) ≤ 3044 / 12500 = 0.24352`**:
-Does the supreme centered-square upper density of Lebesgue-measurable unit-distance-avoiding sets in
-`ℝ²` satisfy `m₁(ℝ²) ≤ 3044 / 12500 = 0.24352` (`< 267758145789 / 1099511627776 ≈ 0.243524615`),
-strictly improving Sergi Galán's October 2026 published certificate? -/
+/-- **Certified Planar Unit-Distance-Avoiding Density Bound `m₁(ℝ²) ≤ 3044 / 12500 = 0.24352`**:
+The supreme centered-square upper density of Lebesgue-measurable unit-distance-avoiding sets in
+`ℝ²` satisfies `m₁(ℝ²) ≤ 3044 / 12500 = 761 / 3125 = 0.24352`
+(`< 267758145789 / 1099511627776 ≈ 0.243524615`), strictly improving Sergi Galán's October 2026
+published certificate. -/
 @[open_question, search_keys "chromatic-number-of-the-plane" "Erdos Problem 232" "m_1(R^2) <= 3044/12500" "planar unit-distance-avoiding density"]
 def UnitDistanceDensity2DBound3044Div12500 : Prop :=
   unitDistanceSupremeDensity ≤ 3044 / 12500
+
+theorem unitDistanceDensity2DBound3044Div12500_proved :
+    UnitDistanceDensity2DBound3044Div12500 :=
+  unitDistanceSupremeDensity_le_3044_div_12500
+
+/-! ## Open targets and landmark conjectures -/
 
 /-- **Certifying the Announced `0.2415` Planar Density Threshold (`m₁(ℝ²) ≤ 483 / 2000`)**:
 Can a machine-checked certificate establish `m₁(ℝ²) ≤ 483 / 2000 = 0.2415`, matching the uncertified

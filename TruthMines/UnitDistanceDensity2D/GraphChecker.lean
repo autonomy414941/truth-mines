@@ -1190,16 +1190,16 @@ def swarZeta80_11 (w0 : Nat) : Nat :=
   Nat.add w10 (Nat.shiftLeft (Nat.land w10 SWAR80_10) 81920)
 
 def mkSignMask80 (fb : Nat) : Nat :=
-  let m0 := if Nat.beq (Nat.land fb 1) 0 then BOT_INDEP_SIGN80 else Nat.land BOT_INDEP_SIGN80 SWAR80_0
-  let m1 := if Nat.beq (Nat.land fb 2) 0 then m0 else Nat.land m0 SWAR80_1
-  let m2 := if Nat.beq (Nat.land fb 4) 0 then m1 else Nat.land m1 SWAR80_2
-  let m3 := if Nat.beq (Nat.land fb 8) 0 then m2 else Nat.land m2 SWAR80_3
-  let m4 := if Nat.beq (Nat.land fb 16) 0 then m3 else Nat.land m3 SWAR80_4
-  let m5 := if Nat.beq (Nat.land fb 32) 0 then m4 else Nat.land m4 SWAR80_5
-  let m6 := if Nat.beq (Nat.land fb 64) 0 then m5 else Nat.land m5 SWAR80_6
-  let m7 := if Nat.beq (Nat.land fb 128) 0 then m6 else Nat.land m6 SWAR80_7
-  let m8 := if Nat.beq (Nat.land fb 256) 0 then m7 else Nat.land m7 SWAR80_8
-  let m9 := if Nat.beq (Nat.land fb 512) 0 then m8 else Nat.land m8 SWAR80_9
+  strictNat (if Nat.beq (Nat.land fb 1) 0 then BOT_INDEP_SIGN80 else Nat.land BOT_INDEP_SIGN80 SWAR80_0) 0 fun m0 =>
+  strictNat (if Nat.beq (Nat.land fb 2) 0 then m0 else Nat.land m0 SWAR80_1) 0 fun m1 =>
+  strictNat (if Nat.beq (Nat.land fb 4) 0 then m1 else Nat.land m1 SWAR80_2) 0 fun m2 =>
+  strictNat (if Nat.beq (Nat.land fb 8) 0 then m2 else Nat.land m2 SWAR80_3) 0 fun m3 =>
+  strictNat (if Nat.beq (Nat.land fb 16) 0 then m3 else Nat.land m3 SWAR80_4) 0 fun m4 =>
+  strictNat (if Nat.beq (Nat.land fb 32) 0 then m4 else Nat.land m4 SWAR80_5) 0 fun m5 =>
+  strictNat (if Nat.beq (Nat.land fb 64) 0 then m5 else Nat.land m5 SWAR80_6) 0 fun m6 =>
+  strictNat (if Nat.beq (Nat.land fb 128) 0 then m6 else Nat.land m6 SWAR80_7) 0 fun m7 =>
+  strictNat (if Nat.beq (Nat.land fb 256) 0 then m7 else Nat.land m7 SWAR80_8) 0 fun m8 =>
+  strictNat (if Nat.beq (Nat.land fb 512) 0 then m8 else Nat.land m8 SWAR80_9) 0 fun m9 =>
   if Nat.beq (Nat.land fb 1024) 0 then m9 else Nat.land m9 SWAR80_10
 
 noncomputable def popcount20 : Fuel → Nat → Nat → Nat :=
