@@ -10,13 +10,17 @@ to Pasten's multivariable binomial interpolation matrix (`pastenRowA`, `pastenRo
 of Pasten-type single-center (`z = 1`, `f_i = 1`) binomial row reductions satisfying full-`gridV`
 Taylor-remainder cancellation and a fixed-`c₀ > 0` determinantal balance:
 
-1. **Exact Closed-Form Simplex & Multiprojective Box Inflation
+1. **Exact Closed-Form Simplex & Multiprojective Box Finite-Parameter Ratio Bound
    (`card_multiIndicesLe_eq_choose`, `card_CIndex_eq_choose`,
    `multiprojectiveBox_factorial_inflation`)**:
-   Evaluates `#(multiIndicesLe m B) = C(B + m, m)` and `#(CIndex m q) = C((D - 1) / 2 + m, m)`,
-   and proves that any multiprojective box `[0, R₀) × [0, R₁)^m` containing `AIndex m q` incurs
-   at least a factorial `m!` row-count inflation
-   `m! * D ^ m * #(AIndex m q) ≤ #Box * (D + m - 1) ^ m`.
+   Evaluates `#(multiIndicesLe m B) = C(B + m, m)` and `#(CIndex m q) = C((D - 1) / 2 + m, m)`
+   (`D = paramD m q = (m + 1) * q`), and proves that any multiprojective box
+   `[0, R₀) × [0, R₁)^m` containing `AIndex m q` (`1 ≤ m`, `1 ≤ q`) satisfies `m + 1 ≤ R₀`,
+   `D ≤ R₁`, and the finite-parameter lower bound
+   `m! * D ^ m * #(AIndex m q) ≤ #Box * (D + m - 1) ^ m`
+   (i.e. `#Box / #(AIndex m q) ≥ m! * (D / (D + m - 1)) ^ m`, yielding `Ω(m!)` inflation in
+   regimes such as `q ≥ m` where `(D / (D + m - 1)) ^ m ≥ e⁻¹`, while `(D / (D + m - 1)) ^ m`
+   decays exponentially in `m` for fixed small `q` such as `q = 2`).
 
 2. **Cone Inclusion from Full-`gridV` Row Cancellation
    (`minimalTaylorCone_subset_of_row_reduction`)**:
@@ -106,11 +110,13 @@ lemma card_multiprojectiveBox (m R₀ R₁ : ℕ) :
     (multiprojectiveBox m R₀ R₁).card = R₀ * R₁ ^ m := by
   simp [multiprojectiveBox, Fintype.card_piFinset]
 
-/-- **Multiprojective Box `(ℙ¹)^{m+1}` Factorial Inflation Theorem**:
+/-- **Multiprojective Box `(ℙ¹)^{m+1}` Finite-Parameter Row-Ratio Lower Bound**:
 Any axis-aligned multiprojective box `[0, R₀) × [0, R₁)^m` containing Pasten's weighted
-`L¹`-simplex `AIndex m q` (`1 ≤ m`, `1 ≤ q`) has `R₀ ≥ m + 1`, `R₁ ≥ paramD m q`, and suffers at
-least an `m!` factorial row-count inflation:
-`m! * (paramD m q) ^ m * #(AIndex m q) ≤ #(multiprojectiveBox m R₀ R₁) * (paramD m q + m - 1) ^ m`. -/
+`L¹`-simplex `AIndex m q` (`1 ≤ m`, `1 ≤ q`, `D = paramD m q = (m + 1) * q`) satisfies
+`R₀ ≥ m + 1`, `R₁ ≥ D`, and the finite-parameter bound
+`m! * D ^ m * #(AIndex m q) ≤ #(multiprojectiveBox m R₀ R₁) * (D + m - 1) ^ m`
+(i.e. `#Box / #(AIndex m q) ≥ m! * (D / (D + m - 1)) ^ m`; when `q ≥ m`,
+`(D / (D + m - 1)) ^ m ≥ e⁻¹`, giving an `Ω(m!)` inflation ratio). -/
 theorem multiprojectiveBox_factorial_inflation {m q R₀ R₁ : ℕ} (hm : 1 ≤ m) (hq : 1 ≤ q)
     (hsub : AIndex m q ⊆ multiprojectiveBox m R₀ R₁) :
     m + 1 ≤ R₀ ∧

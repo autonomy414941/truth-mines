@@ -31,8 +31,15 @@ hypotheses on class number or unit rank).
 
 2. **Cone Inclusion on `gridV` & Conditional Saddle-Point $\Omega(W / \log W)$ Bound for Pasten-Type Single-Center Families**
    (`SingleCenterPadeBarrier.lean`):
-   - `multiprojectiveBox_factorial_inflation`: any $(\mathbb{P}^1)^{m+1}$ coordinate box containing
-     Pasten's weighted simplex `AIndex m q` inflates the row count by at least $\Omega(m!)$.
+   - `multiprojectiveBox_factorial_inflation`: for $m, q \ge 1$ and $D = \mathrm{paramD}(m, q) = (m + 1) q$,
+     any $(\mathbb{P}^1)^{m+1}$ coordinate box $[0, R_0) \times [0, R_1)^m$ containing Pasten's
+     weighted simplex `AIndex m q` satisfies $R_0 \ge m + 1$, $R_1 \ge D$, and the finite-parameter
+     row-count bound
+     $$m!\, D^m\, \#(\mathrm{AIndex}\; m\; q) \le \#\mathrm{Box} \cdot (D + m - 1)^m, \qquad
+       \text{i.e.,} \quad \frac{\#\mathrm{Box}}{\#(\mathrm{AIndex}\; m\; q)} \ge m! \left(\frac{D}{D + m - 1}\right)^m.$$
+     In regimes such as $q \ge m$, one has $(D / (D + m - 1))^m \ge e^{-1}$ and hence an $\Omega(m!)$
+     row-count inflation, whereas for fixed small $q$ (e.g., $q = 2$, $D = 2(m + 1)$) the attenuation
+     factor $(D / (D + m - 1))^m$ decays exponentially in $m$.
    - `minimalTaylorCone_subset_of_row_reduction`: over every characteristic-zero field $K$
      ($m \ge 2$, $q$ prime, $2 |v_i| \le m q$, $v_i \equiv i \pmod m$), if a base binomial row set
      `Aset ⊆ AIndex m q` spans an exact cancellation of the $< \mathrm{paramD}(m, q)$ Taylor
