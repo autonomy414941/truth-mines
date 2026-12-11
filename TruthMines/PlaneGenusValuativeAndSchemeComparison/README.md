@@ -18,11 +18,11 @@ $$\operatorname{HasLargeHeight}(G) \iff \operatorname{HasModel}(G).$$
 Here the two sides define genus through completely different mathematical mechanisms:
 
 - **Valuative Riemann–Roch side (`PlaneModel.HasLargeHeight G`)**: `G` is irreducible and there
-  exists a function-field realization `K` (`Algebra AlgebraicNumbers K`, `x, y ∈ K`, `x`
+  exists a function-field realization `Ω` (`Algebra AlgebraicNumbers Ω`, `x, y ∈ Ω`, `x`
   transcendental, `AlgebraicNumbers⟮x, y⟯ = ⊤`, `G(x, y) = 0`) and `g ≥ 2` satisfying
-  `PlaneModel.Genus K g`: for every finitely supported divisor `D : Place K →₀ ℤ`,
-  `finrank AlgebraicNumbers {f : K | ∀ v, f = 0 ∨ v.1 f ≤ exp(D v)} ≤ D.sum (fun _ n => n) + 1 - g`,
-  with equality once `D.sum (fun _ n => n) > 2 g - 2`.
+  `PlaneModel.Genus Ω g`: there exists `N : ℤ` such that for every divisor `D : Place Ω →₀ ℤ` with
+  `N ≤ D.degree`,
+  `(finrank AlgebraicNumbers (Submodule.span AlgebraicNumbers {f : Ω | ∀ v, v.1 f ≤ WithZero.exp (D v)}) : ℤ) + g = D.degree + 1`.
 - **`Scheme.{0}` Kähler-differential side (`EffectiveMordell.HasModel G`)**: `G` is irreducible
   and there exists a proper smooth geometrically integral `Scheme.{0}` curve `C : SmoothCurve AlgebraicNumbers`
   whose function field `C.field = C.X.functionField` realizes `G(x, y) = 0` (`x` transcendental,
