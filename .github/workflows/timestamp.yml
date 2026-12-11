@@ -140,8 +140,36 @@ jobs:
           print(json.dumps(manifest, indent=2))
           PY
 
-      - name: Attest manifest provenance with Sigstore
-        id: attest
+      - name: Attest manifest provenance with Sigstore (attempt 1)
+        id: attest_1
+        continue-on-error: true
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            timestamp-out/SHA256SUMS
+            timestamp-out/manifest.json
+
+      - name: Wait before retrying Sigstore attestation (attempt 2)
+        if: steps.attest_1.outcome == 'failure'
+        run: sleep 15
+
+      - name: Attest manifest provenance with Sigstore (attempt 2)
+        id: attest_2
+        if: steps.attest_1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            timestamp-out/SHA256SUMS
+            timestamp-out/manifest.json
+
+      - name: Wait before retrying Sigstore attestation (attempt 3)
+        if: steps.attest_1.outcome == 'failure' && steps.attest_2.outcome == 'failure'
+        run: sleep 30
+
+      - name: Attest manifest provenance with Sigstore (attempt 3)
+        id: attest_3
+        if: steps.attest_1.outcome == 'failure' && steps.attest_2.outcome == 'failure'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
