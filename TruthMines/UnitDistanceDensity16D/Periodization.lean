@@ -1,0 +1,86 @@
+import TruthMines.UnitDistanceDensity16D.Defs
+
+/-!
+# Compact Distance-Gap Thickening and Periodic Torus Embedding in `ℝ¹⁶`
+
+This module instantiates the dimension-generic periodization layer from
+`TruthMines.Core.EuclideanPeriodization` at dimension `d = 16`.
+-/
+
+set_option autoImplicit false
+
+namespace TruthMines.UnitDistanceDensity16D
+
+noncomputable section
+
+open scoped TruthMines.Core.EuclideanPeriodization
+open MeasureTheory Set Topology
+
+/-- Quotient projection `ℝ¹⁶ → (ℝ / ℤ)¹⁶` from `Space16` to `UnitAddTorus (Fin 16)`. -/
+abbrev torusProj (x : Space16) : UnitAddTorus (Fin 16) :=
+  TruthMines.Core.EuclideanPeriodization.torusProj x
+
+@[simp]
+theorem torusProj_apply (x : Space16) (i : Fin 16) :
+    torusProj x i = ((x i : ℝ) : UnitAddCircle) := rfl
+
+@[simp]
+theorem torusProj_zero : torusProj 0 = 0 :=
+  TruthMines.Core.EuclideanPeriodization.torusProj_zero 16
+
+theorem torusProj_add (x y : Space16) : torusProj (x + y) = torusProj x + torusProj y :=
+  TruthMines.Core.EuclideanPeriodization.torusProj_add x y
+
+theorem torusProj_sub (x y : Space16) : torusProj (x - y) = torusProj x - torusProj y :=
+  TruthMines.Core.EuclideanPeriodization.torusProj_sub x y
+
+theorem continuous_torusProj : Continuous torusProj :=
+  TruthMines.Core.EuclideanPeriodization.continuous_torusProj 16
+
+theorem exists_thickened_unit_distance_gap {K : Set Space16}
+    (hK_comp : IsCompact K) (hK_avoid : IsUnitDistanceAvoiding K) :
+    ∃ η : ℝ, 0 < η ∧ η < 1 / 2 ∧
+      ∀ ⦃x : Space16⦄, x ∈ K → ∀ ⦃y : Space16⦄, y ∈ K →
+        dist x y ∉ Set.Ioo (1 - η) (1 + η) :=
+  TruthMines.Core.EuclideanPeriodization.exists_thickened_unit_distance_gap hK_comp hK_avoid
+
+abbrev scaledTorusSet (L : ℝ) (K : Set Space16) : Set (UnitAddTorus (Fin 16)) :=
+  TruthMines.Core.EuclideanPeriodization.scaledTorusSet L K
+
+theorem isCompact_scaledTorusSet (L : ℝ) {K : Set Space16} (hK : IsCompact K) :
+    IsCompact (scaledTorusSet L K) :=
+  TruthMines.Core.EuclideanPeriodization.isCompact_scaledTorusSet L hK
+
+theorem measurableSet_scaledTorusSet (L : ℝ) {K : Set Space16} (hK : IsCompact K) :
+    MeasurableSet (scaledTorusSet L K) :=
+  TruthMines.Core.EuclideanPeriodization.measurableSet_scaledTorusSet L hK
+
+theorem mem_scaledTorusSet_iff_on_Ioc {L : ℝ} (hL : 0 < L) {K : Set Space16}
+    (hK_cube : K ⊆ centeredCube L) {y : Fin 16 → ℝ}
+    (hy : ∀ i : Fin 16, y i ∈ Set.Ioc (-(1 / 2 : ℝ)) (-(1 / 2 : ℝ) + 1)) :
+    ((fun i : Fin 16 => (y i : UnitAddCircle)) ∈ scaledTorusSet L K) ↔
+      WithLp.toLp 2 ((L + 2) • y) ∈ K :=
+  TruthMines.Core.EuclideanPeriodization.mem_scaledTorusSet_iff_on_Ioc hL hK_cube hy
+
+theorem integral_indicator_scaledTorusSet {L : ℝ} (hL : 0 < L) {K : Set Space16}
+    (hK_comp : IsCompact K) (hK_cube : K ⊆ centeredCube L) :
+    (∫ u : UnitAddTorus (Fin 16), (scaledTorusSet L K).indicator (fun _ => (1 : ℝ)) u) =
+      (volume K).toReal / (L + 2) ^ 16 :=
+  TruthMines.Core.EuclideanPeriodization.integral_indicator_scaledTorusSet hL hK_comp hK_cube
+
+theorem abs_coord_le_norm (h : Space16) (i : Fin 16) : |h i| ≤ ‖h‖ :=
+  TruthMines.Core.EuclideanPeriodization.abs_coord_le_norm h i
+
+theorem scaledTorusSet_disjoint_shift {L η : ℝ} (hL : 0 < L) (hη : η < 1 / 2)
+    {K : Set Space16} (hK_cube : K ⊆ centeredCube L)
+    (hK_gap : ∀ ⦃x : Space16⦄, x ∈ K → ∀ ⦃y : Space16⦄, y ∈ K →
+      dist x y ∉ Set.Ioo (1 - η) (1 + η))
+    {h : Space16} (hh : ‖h‖ ∈ Set.Ioo (1 - η) (1 + η))
+    {u : UnitAddTorus (Fin 16)} (hu : u ∈ scaledTorusSet L K) :
+    u + torusProj ((L + 2)⁻¹ • h) ∉ scaledTorusSet L K :=
+  TruthMines.Core.EuclideanPeriodization.scaledTorusSet_disjoint_shift
+    hL hη hK_cube hK_gap hh hu
+
+end
+
+end TruthMines.UnitDistanceDensity16D
