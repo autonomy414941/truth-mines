@@ -839,14 +839,14 @@ private lemma isAlgebraic_exp_rat_mul_I_pi (b : ℚ) :
     change ζ ^ k - 1 = 0
     rw [hpow, sub_self]
 
-/-- **Method Barrier II (Rank-One Schanuel / Baker-Locus Exponential Homomorphism Barrier)**:
+/-- **Method Barrier II (Sheared Exponential Homomorphism Witness on `span_ℚ {1, i · ϖ}`)**:
 For every rational `q ∈ ℚ` with `Real.exp 1 < (q : ℝ)`, setting `ϖ := (q : ℝ) - Real.exp 1 > 0`
-and `E := shearedExponentialHom ϖ` yields a global exponential homomorphism `E : ℂ → ℂ`
-satisfying every rank-one structural axiom of `(Complex.exp, 1, π)` on `span_ℚ {1, i · ϖ}` —
-including Euler's identity `E(i · ϖ) = -1`, `E(1) = e`, `ℚ`-linear independence of `(1, i · ϖ)`,
-and the full rank-one Hermite–Lindemann / root-of-unity trichotomy across all nonzero lattice
-points `a + b · (i · ϖ)` — **yet `ϖ + e = q ∈ ℚ` is rational and
-`Algebra.trdeg ℚ ℚ[1, i · ϖ, E 1, E (i · ϖ)] = 1 < 2`**. -/
+and replacing `Complex.exp` by `E := shearedExponentialHom ϖ` yields a global homomorphism
+`E : ℂ → ℂ` satisfying `E 0 = 1`, `E (z + w) = E z * E w`, `E z ≠ 0`, `E 1 = e`, `E (i · ϖ) = -1`,
+`ℚ`-linear independence of `(1, i · ϖ)`, and the rank-one Hermite–Lindemann / root-of-unity
+trichotomy restricted to nonzero points `a + b · (i · ϖ)` (`a, b ∈ ℚ`), while `ϖ + e = q ∈ ℚ` is
+rational and `Algebra.trdeg ℚ ℚ[1, i · ϖ, E 1, E (i · ϖ)] = 1 < 2` (this modifies `Complex.exp`
+and `π`, checks the rank-one property only on that rational span, and addresses the sum only). -/
 theorem rank_one_schanuel_exponential_model_barrier
     (q : ℚ) (hq_gt : Real.exp 1 < (q : ℝ)) :
     let ϖ : ℝ := (q : ℝ) - Real.exp 1

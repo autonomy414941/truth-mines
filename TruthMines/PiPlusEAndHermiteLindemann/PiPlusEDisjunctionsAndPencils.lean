@@ -4,7 +4,7 @@ import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 import TruthMines.PiPlusEAndHermiteLindemann.HermiteLindemannAndTranscendence
 
 /-!
-# Unconditional Transcendence Disjunctions, Single-Exception Algebraic Pencils, and Multivariate Reductions for `π + e` and `π · e`
+# Unconditional Transcendence Disjunctions, At-Most-One-Exception Algebraic Pencils, and Multivariate Reductions for `π + e` and `π · e`
 
 Building unconditionally on the pure-kernel proofs of `hermite_lindemann_complex`,
 `hermite_lindemann_real`, `transcendental_eulerNumber`, and `transcendental_pi`, this module proves:
@@ -27,7 +27,7 @@ Building unconditionally on the pure-kernel proofs of `hermite_lindemann_complex
      at least one of `π + e` and `π / e` is transcendental (and irrational);
    - `transcendental_piPlusE_or_sq_sum`:
      at least one of `π + e` and `π² + e²` is transcendental.
-3. **Sharp Single-Exception Algebraic Pencil Theorems (Unconditional)**:
+3. **At-Most-One-Exception Algebraic Pencil Theorems (Unconditional)**:
    - `subsingleton_algebraic_linear_pencil`: across **all** real algebraic slopes
      `α ∈ ℝ` (`IsAlgebraic ℚ α`), **at most one** `α` fails to make `π + α · e` transcendental;
      consequently, either `π + e` is transcendental (and irrational) or `π + α · e` is
@@ -310,9 +310,9 @@ theorem transcendental_piPlusE_or_sq_sum :
     exact isAlgebraic_div (isAlgebraic_sub hsq hboth.2) (isAlgebraic_natCast 2)
   exact transcendental_pi (isAlgebraic_of_sum_and_prod hboth.1 hprod_alg).1
 
-/-! ## Sharp Single-Exception Algebraic Pencil Theorems -/
+/-! ## At-Most-One-Exception Algebraic Pencil Theorems -/
 
-/-- **Unconditional Single-Exception Linear Pencil Theorem (`π + α · e`)**:
+/-- **Unconditional At-Most-One-Exception Linear Pencil Theorem (`π + α · e`)**:
 Across the entire field of real algebraic numbers `α ∈ ℝ` (`IsAlgebraic ℚ α`), **at most one**
 slope `α` can make `π + α · e` algebraic over `ℚ`. -/
 theorem subsingleton_algebraic_linear_pencil :
@@ -364,7 +364,7 @@ theorem card_transcendental_linear_pencil_ge (S : Finset ℝ)
     exact subsingleton_algebraic_linear_pencil ⟨hS α₁ h₁.1, h₁.2⟩ ⟨hS α₂ h₂.1, h₂.2⟩
   omega
 
-/-- **Unconditional Single-Exception Exponentially-Scaled Pencil Theorem (`π · e^α`)**:
+/-- **Unconditional At-Most-One-Exception Exponentially-Scaled Pencil Theorem (`π · e^α`)**:
 By the full real Hermite–Lindemann theorem (`hermite_lindemann_real`), across **all** real
 algebraic exponents `α ∈ ℝ` (`IsAlgebraic ℚ α`), **at most one** exponent `α` can make
 `π · exp(α)` algebraic over `ℚ` (and `α = 0` is already excluded by `transcendental_pi`). -/

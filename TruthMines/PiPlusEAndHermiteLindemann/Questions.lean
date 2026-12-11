@@ -12,7 +12,7 @@ Registers in `#frontier`:
 3. **Unconditional Rank-One Schanuel's Conjecture** (`SchanuelRankClause 1`),
 4. **Unconditional Elementary Symmetric Disjunctions** (`Transcendental ℚ (π + e) ∨ Transcendental ℚ (π · e)`
    and `Irrational (π + e) ∨ Irrational (π · e)`),
-5. **Sharp Single-Exception Algebraic Pencils** (`subsingleton_algebraic_linear_pencil` for `π + α · e`
+5. **At-Most-One-Exception Algebraic Pencils** (`subsingleton_algebraic_linear_pencil` for `π + α · e`
    and `subsingleton_algebraic_exp_scaled_pi` for `π · exp(α)` across all real algebraic `α`),
 6. **Exact Non-Weakening Rank-Two Schanuel Equivalence**
    (`SchanuelEulerPiClause ↔ AlgebraicIndependentEulerPi`),
@@ -73,9 +73,10 @@ theorem piPlusEOrPiTimesETranscendentalAndIrrational_proved :
     PiPlusEOrPiTimesETranscendentalAndIrrational :=
   ⟨transcendental_piPlusE_or_piTimesE, irrational_piPlusE_or_piTimesE⟩
 
-/-- **Unconditional Single-Exception Linear & Exponential Pencil Bounds (`π + α · e` and `π · e^α`)**:
+/-- **Unconditional At-Most-One-Exception Linear & Exponential Pencil Bounds (`π + α · e` and `π · e^α`)**:
 Across all real algebraic numbers `α ∈ ℝ`, at most one slope makes `π + α · e` algebraic over `ℚ`,
-and at most one exponent makes `π · exp(α)` algebraic over `ℚ`. -/
+and at most one exponent makes `π · exp(α)` algebraic over `ℚ` (`Subsingleton` permits an empty
+exceptional set). -/
 @[open_question, search_keys "pi + alpha * e transcendental pencil" "pi * exp(alpha) transcendental" "at most one algebraic combination of pi and e"]
 def SingleExceptionAlgebraicPencilsForPiAndE : Prop :=
   {α : ℝ | IsAlgebraic ℚ α ∧ IsAlgebraic ℚ (Real.pi + α * eulerNumber)}.Subsingleton ∧
@@ -98,20 +99,25 @@ theorem schanuelEulerPiExactEquivalence_proved : SchanuelEulerPiExactEquivalence
 /-! ## Open next questions in the vein -/
 
 /-- **Irrationality of `π + e` (`Irrational (Real.pi + Real.exp 1)`)**:
-Is `π + e` irrational? By `additive_transcendence_degree_one_curve_barrier` and
-`rank_one_schanuel_exponential_model_barrier` in `MethodBarriers.lean`, settling `Irrational piPlusE`
-requires excluding the transcendence-degree-one line locus `X + Y = q` (`q ∈ ℚ`), which cannot be
-achieved by unary transcendence, homogeneous `ℚ`-linear independence, transcendence of `π · e`, or
-the rank-one Schanuel / root-of-unity trichotomy on `span_ℚ {1, i · π}` alone. -/
+Is `π + e` irrational? For arbitrary real pairs `(u, v)`, `additive_transcendence_degree_one_curve_barrier`
+(`(u, v) = (e, q - e)`) shows that the abstract hypotheses `Transcendental ℚ u`, `Transcendental ℚ v`,
+`LinearIndependent ℚ ![u, v]`, transcendence of `u * v`, `u - v`, and `u / v`, and
+`Algebra.trdeg ℚ ℚ[u, v] = 1` do not force `Irrational (u + v)`; likewise
+`rank_one_schanuel_exponential_model_barrier` replaces `π` by `ϖ = q - e` and `Complex.exp` by
+`shearedExponentialHom ϖ`, satisfying the rank-one condition on the rational span
+`{a + b · (i · ϖ) | a, b ∈ ℚ}` while `ϖ + e = q ∈ ℚ` (these witnesses do not exclude rank-one
+exponential/logarithm methods for the actual `Complex.exp` and `π`). -/
 @[open_question, search_keys "irrationality of pi + e" "pi + e irrational" "Irrational.irrational_e_plus_pi"]
 def PiPlusEIrrational : Prop :=
   Irrational piPlusE
 
 /-- **Irrationality of `π · e` (`Irrational (Real.pi * Real.exp 1)`)**:
-Is `π · e` irrational? By `multiplicative_transcendence_degree_one_curve_barrier` in
-`MethodBarriers.lean`, even full affine `ℚ`-linear independence of `{1, e, π}` together with
-`Transcendental ℚ (π + e)` does not imply `Irrational piTimesE` without excluding the
-transcendence-degree-one hyperbola `X · Y = q`. -/
+Is `π · e` irrational? For arbitrary real pairs `(u, v)`,
+`multiplicative_transcendence_degree_one_curve_barrier` (`(u, v) = (e, q / e)`, replacing `π` by
+`q / e`) shows that the abstract hypotheses `Transcendental ℚ u`, `Transcendental ℚ v`,
+`LinearIndependent ℚ ![(1 : ℝ), u, v]`, transcendence of `u + v`, `u - v`, and `u / v`, and
+`Algebra.trdeg ℚ ℚ[u, v] = 1` do not force `Irrational (u * v)` (without excluding methods
+specific to the actual constants `e` and `π`). -/
 @[open_question, search_keys "irrationality of pi * e" "pi * e irrational" "Irrational.irrational_e_times_pi"]
 def PiTimesEIrrational : Prop :=
   Irrational piTimesE
