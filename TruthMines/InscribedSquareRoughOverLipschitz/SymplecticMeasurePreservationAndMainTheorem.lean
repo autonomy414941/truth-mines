@@ -29,13 +29,15 @@ prove the Semigraphical (Rough-Over-Lipschitz) Rectangular and Square Peg Theore
    `Φ s = gExt (𝒯 (s, gExt s)).1 - (𝒯 (s, gExt s)).2` on `(a, b)` forces either `𝒯 '' Ω° ⊆ Ω°`
    missing a nonempty open subset of `Ω°`, or `Ω° ⊆ 𝒯 '' Ω°` with a nonempty open excess in
    `{p | gExt p.1 < p.2}`, contradicting `volume (𝒯 '' Ω°) = volume Ω° < ∞`.
-3. **Semigraphical Square & Rectangular Peg Theorems**: Every two-graph Jordan curve whose lower
-   branch `f ≥ 0` is `L`-Lipschitz with `L < √(1 + κ²) - κ` (`L < √2 - 1` for squares) and whose
-   upper branch `g > f` on `(a, b)` is merely continuous (`g a = g b = 0`, with zero Lipschitz,
-   rectifiability, finite-`p`-variation, or Liouville-regularity assumption on `g`) inscribes a
-   nondegenerate positively oriented `κ`-rectangle (and in particular a square). Setting `f = 0`
-   (`L = 0`) shows that every chord-closed continuous Jordan curve simultaneously inscribes
-   rectangles of all aspect ratios `κ ∈ (0, ∞)`.
+3. **Opposite-Arc Placement under One-Sided Lipschitz Slope Bounds**: While ordinary existence of
+   inscribed rectangles of every aspect ratio `κ > 0` on any continuous two-graph Jordan curve
+   already follows from Asano–Ike Theorem 1.6(ii) and Corollary 1.8 (`arXiv:2609.11598v3`, since
+   each graph arc has monotone horizontal coordinate and continuous vertical coordinate) without
+   specifying vertex locations, the one-sided lower-branch slope bound `L < √(1 + κ²) - κ`
+   (`L < √2 - 1` for squares) with arbitrary `C⁰` upper branch `g > f` guarantees separated
+   opposite-side open-arc placement: `pBase, pRight ∈ OpenGraphArc a b f` and
+   `pTop, pLeft ∈ OpenGraphArc a b g` (specializing at `f = 0` to chord-versus-open-arc placement
+   for all `κ > 0` on chord-closed continuous curves).
 -/
 
 noncomputable section
@@ -861,10 +863,11 @@ theorem exists_transport_match_on_Ioo
 /-- **Semigraphical (Rough-Over-Lipschitz) Rectangular Peg Theorem**: Let `a < b` and `κ > 0`.
 Suppose `f : ℝ → ℝ` satisfies `f a = f b = 0`, `0 ≤ f x` on `[a, b]`, and is `L`-Lipschitz on
 `[a, b]` with `L < √(1 + κ²) - κ`, while `g : ℝ → ℝ` is **any continuous function** on `[a, b]`
-with `g a = g b = 0` and `f x < g x` on `(a, b)` (with zero Lipschitz, rectifiability, or
-bounded-variation assumption on `g`). Then the two-graph Jordan curve inscribes a nondegenerate
-positively oriented Euclidean `κ`-rectangle with base vertices in `OpenGraphArc a b f` and top
-vertices in `OpenGraphArc a b g`. -/
+with `g a = g b = 0` and `f x < g x` on `(a, b)` (with zero Lipschitz or derivative
+assumption on `g`; whereas Asano–Ike Corollary 1.8 gives unrestricted `κ`-rectangle existence on
+continuous two-graph curves without vertex localization). Then the two-graph Jordan curve inscribes
+a nondegenerate positively oriented Euclidean `κ`-rectangle whose base side has both endpoints in
+`OpenGraphArc a b f` and whose opposite top side has both endpoints in `OpenGraphArc a b g`. -/
 theorem rough_over_lipschitz_inscribes_aspect_rectangle
     {a b κ : ℝ} {L : ℝ≥0} {f g : ℝ → ℝ}
     (hab : a < b) (hκ : 0 < κ)

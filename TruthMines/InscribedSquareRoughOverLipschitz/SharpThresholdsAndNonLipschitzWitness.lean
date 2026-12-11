@@ -3,15 +3,19 @@ import TruthMines.InscribedSquareRoughOverLipschitz.SymplecticMeasurePreservatio
 /-!
 # Sharp Lipschitz Thresholds and Non-Lipschitz Upper-Branch Witnesses
 
-This module establishes the sharpness of the lower-branch Lipschitz bound `L < √(1 + κ²) - κ`
-and constructs explicit non-Lipschitz upper-branch witnesses showing that the Semigraphical
-Rectangular and Square Peg Theorems strictly extend all Lipschitz-both-sides results:
+This module establishes the sharpness of the one-sided lower-branch Lipschitz bound
+`L < √(1 + κ²) - κ` for opposite-arc `(2, 2)` corner transport and constructs an explicit
+non-Lipschitz upper-branch witness separating one-sided rough-over-Lipschitz opposite-arc
+placement from two-sided Lipschitz hypotheses (note that ordinary square existence without
+opposite-arc placement on `cuspUpperBranch f` is already covered by Asano–Ike Corollary 1.8,
+`arXiv:2609.11598v3`):
 
-1. **Non-Lipschitz Upper-Branch Witness (`cuspUpperBranch`)**: For any `L`-Lipschitz lower branch
-   `f ≥ 0` on `[0, 1]` with `L < √2 - 1` and `f 0 = f 1 = 0`, the upper branch
+1. **Non-Lipschitz Upper-Branch Opposite-Arc Witness (`cuspUpperBranch`)**: For any `L`-Lipschitz
+   lower branch `f ≥ 0` on `[0, 1]` with `L < √2 - 1` and `f 0 = f 1 = 0`, the upper branch
    `g(x) = f(x) + √x (1 - x)` is continuous on `[0, 1]` with `g > f` on `(0, 1)`, fails to be
-   `M`-Lipschitz for every `M : ℝ≥0` due to its infinite vertical slope at `x = 0⁺`, and yet the
-   resulting two-graph Jordan curve inscribes a nondegenerate positively oriented Euclidean square.
+   `M`-Lipschitz for every `M : ℝ≥0` due to its infinite vertical slope at `x = 0⁺`, and yet
+   inscribes a nondegenerate positively oriented Euclidean square with base side on
+   `OpenGraphArc 0 1 f` and opposite top side on `OpenGraphArc 0 1 (cuspUpperBranch f)`.
 2. **Exact Critical-Slope Injectivity Breakdown (`criticalTwoPeakTent`)**: At the exact
    critical Lipschitz constant `L = √(1 + κ²) - κ`, the two-peak tent function
    `criticalTwoPeakTent κ` is globally `L`-Lipschitz, yet `sourceCornerMap κ (criticalTwoPeakTent κ)`

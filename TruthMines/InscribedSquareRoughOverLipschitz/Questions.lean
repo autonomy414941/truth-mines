@@ -2,25 +2,32 @@ import TruthMines.Frontier
 import TruthMines.InscribedSquareRoughOverLipschitz.SharpThresholdsAndNonLipschitzWitness
 
 /-!
-# Registered Open-Question Theorems: Semigraphical Inscribed Square & Rectangular Pegs
+# Registered Open-Question Theorems: Opposite-Arc Placement for Semigraphical Inscribed Squares & Rectangular Pegs
 
-This module registers the primary proved theorems of `TruthMines.InscribedSquareRoughOverLipschitz`
-with `@[open_question, search_keys ...]`:
+While ordinary existence of an inscribed rectangle of every prescribed aspect ratio `κ > 0`
+(including a square) on any two-graph Jordan curve with continuous branches `f < g` on `(a, b)`
+already follows from Asano–Ike, *Liouville regular Jordan curves* (`arXiv:2609.11598v3`,
+Theorem 1.6(ii) and Corollary 1.8, since each graph arc has monotone horizontal coordinate and
+continuous vertical coordinate) without specifying vertex locations, this module registers the
+separated opposite-side open-arc placement and sharp-threshold theorems of
+`TruthMines.InscribedSquareRoughOverLipschitz` with `@[open_question, search_keys ...]`:
 
-1. `semigraphical_rectangular_peg_rough_over_lipschitz`: Every two-graph Jordan curve with
-   `L`-Lipschitz lower branch `f ≥ 0` (`L < √(1 + κ²) - κ`) and merely `C⁰` continuous upper
-   branch `g > f` on `(a, b)` (`f a = f b = g a = g b = 0`) inscribes a nondegenerate positively
-   oriented `κ`-rectangle.
-2. `semigraphical_square_peg_rough_over_lipschitz`: The `κ = 1` Toeplitz square peg specialization
-   (`L < √2 - 1` on `f`, purely `C⁰` on `g`).
+1. `semigraphical_rectangular_peg_rough_over_lipschitz`: Under the one-sided lower-branch Lipschitz
+   bound `L < √(1 + κ²) - κ` (`f ≥ 0`) and merely `C⁰` continuous upper branch `g > f` on `(a, b)`
+   (`f a = f b = g a = g b = 0`), the curve inscribes a nondegenerate positively oriented
+   `κ`-rectangle with one side's endpoints `(pBase, pRight)` in `OpenGraphArc a b f` and the
+   opposite side's endpoints `(pTop, pLeft)` in `OpenGraphArc a b g`.
+2. `semigraphical_square_peg_rough_over_lipschitz`: The `κ = 1` square specialization (`L < √2 - 1`
+   on `f`, purely `C⁰` on `g`) with separated `(2, 2)` open-arc placement.
 3. `chord_closed_continuous_all_aspect_rectangles`: Over any nondegenerate planar chord `[A, B]`,
    every chord-closed continuous Jordan curve simultaneously inscribes nondegenerate positively
-   oriented rectangles of all aspect ratios `κ > 0`.
-4. `cusp_non_lipschitz_square_peg_witness`: Explicit separation from Lipschitz-both-sides theorems
-   via the non-Lipschitz cusp upper branch `cuspUpperBranch f`.
+   oriented rectangles of all aspect ratios `κ > 0` with one side on the open chord and the
+   opposite side on the open continuous arc.
+4. `cusp_non_lipschitz_square_peg_witness`: Explicit separation of opposite-arc `(2, 2)` placement
+   from two-sided Lipschitz hypotheses via the non-Lipschitz cusp upper branch `cuspUpperBranch f`.
 5. `critical_lipschitz_corner_transport_breakdown`: Exact sharpness of the lower-branch Lipschitz
    threshold `L = √(1 + κ²) - κ` for global injectivity of `sourceCornerMap`, paired with the
-   three-square-vertex witness on `y = (1 + √2) |x|`.
+   three-square-vertex single-graph witness on `y = (1 + √2) |x|`.
 -/
 
 noncomputable section
@@ -29,13 +36,16 @@ open scoped NNReal
 
 namespace TruthMines.InscribedSquareRoughOverLipschitz
 
-/-- **Semigraphical (Rough-Over-Lipschitz) Rectangular Peg Theorem**: A two-graph Jordan curve
-whose lower branch `f ≥ 0` is `L`-Lipschitz on `[a, b]` with `L < √(1 + κ²) - κ` and whose upper
-branch `g > f` on `(a, b)` is merely continuous (`f a = f b = g a = g b = 0`, zero regularity beyond
-`C⁰` on `g`) inscribes a nondegenerate positively oriented `κ`-rectangle. -/
+/-- **Opposite-Arc Semigraphical (Rough-Over-Lipschitz) Rectangular Peg Placement Theorem**: A
+two-graph Jordan curve whose lower branch `f ≥ 0` is `L`-Lipschitz on `[a, b]` with
+`L < √(1 + κ²) - κ` and whose upper branch `g > f` on `(a, b)` is merely continuous
+(`f a = f b = g a = g b = 0`) inscribes a nondegenerate positively oriented `κ`-rectangle with base
+endpoints `(pBase, pRight)` in `OpenGraphArc a b f` and opposite top endpoints `(pTop, pLeft)` in
+`OpenGraphArc a b g` (sharpening Asano–Ike Corollary 1.8's unlocalized rectangle existence on
+continuous two-graph curves by certifying separated opposite-side open-arc placement). -/
 @[open_question,
   search_keys "inscribed rectangle problem" "rectangular peg" "rough over Lipschitz"
-    "asymmetric regularity" "Jordan curve"]
+    "opposite arc placement" "Jordan curve"]
 theorem semigraphical_rectangular_peg_rough_over_lipschitz
     {a b κ : ℝ} {L : ℝ≥0} {f g : ℝ → ℝ}
     (hab : a < b) (hκ : 0 < κ)
@@ -55,13 +65,14 @@ theorem semigraphical_rectangular_peg_rough_over_lipschitz
   rough_over_lipschitz_inscribes_aspect_rectangle hab hκ hf_lip hL_lt hfa hfb hf_nonneg hg_cont
     hga hgb hfg
 
-/-- **Semigraphical (Rough-Over-Lipschitz) Toeplitz Square Peg Theorem**: A two-graph Jordan curve
-whose lower branch `f ≥ 0` is `L`-Lipschitz on `[a, b]` with `L < √2 - 1` and whose upper branch
-`g > f` on `(a, b)` is merely continuous (`f a = f b = g a = g b = 0`) inscribes a nondegenerate
-positively oriented Euclidean square. -/
+/-- **Opposite-Arc Semigraphical (Rough-Over-Lipschitz) Square Peg Placement Theorem**: A two-graph
+Jordan curve whose lower branch `f ≥ 0` is `L`-Lipschitz on `[a, b]` with `L < √2 - 1` and whose
+upper branch `g > f` on `(a, b)` is merely continuous (`f a = f b = g a = g b = 0`) inscribes a
+nondegenerate positively oriented Euclidean square with base endpoints `(pBase, pRight)` in
+`OpenGraphArc a b f` and opposite top endpoints `(pTop, pLeft)` in `OpenGraphArc a b g`. -/
 @[open_question,
   search_keys "inscribed square problem" "Toeplitz conjecture" "square peg"
-    "rough over Lipschitz" "continuous upper branch"]
+    "opposite arc placement" "continuous upper branch"]
 theorem semigraphical_square_peg_rough_over_lipschitz
     {a b : ℝ} {L : ℝ≥0} {f g : ℝ → ℝ}
     (hab : a < b)
@@ -84,13 +95,14 @@ theorem semigraphical_square_peg_rough_over_lipschitz
       IsNondegeneratePositiveSquare pBase pRight pTop pLeft :=
   rough_over_lipschitz_inscribes_square hab hf_lip hL_lt hfa hfb hf_nonneg hg_cont hga hgb hfg
 
-/-- **Arbitrary-Chord Continuous Rectangular Peg Theorem**: Over any nondegenerate planar chord
-`[A, B]` (`A ≠ B`), every continuous curve parameterized in the chord frame `(0, 1) → (0, ∞)` with
-vanishing endpoints simultaneously inscribes nondegenerate positively oriented Euclidean rectangles
-of every aspect ratio `κ > 0`. -/
+/-- **Arbitrary-Chord Continuous Opposite-Side Rectangular Peg Placement Theorem**: Over any
+nondegenerate planar chord `[A, B]` (`A ≠ B`), every continuous curve parameterized in the chord
+frame `(0, 1) → (0, ∞)` with vanishing endpoints simultaneously inscribes nondegenerate positively
+oriented Euclidean rectangles of every aspect ratio `κ > 0` with one side on the open chord and the
+opposite side on the open continuous graph arc. -/
 @[open_question,
   search_keys "inscribed rectangle problem" "chord closed curve" "all aspect ratios"
-    "continuous Jordan curve"]
+    "opposite arc placement"]
 theorem chord_closed_continuous_all_aspect_rectangles
     {A B : ℝ × ℝ} (hAB : A ≠ B) {g : ℝ → ℝ}
     (hg_cont : ContinuousOn g (Set.Icc 0 1))
@@ -105,13 +117,17 @@ theorem chord_closed_continuous_all_aspect_rectangles
       IsNondegeneratePositiveRectangle κ pBase pRight pTop pLeft :=
   arbitrary_chord_closed_curve_inscribes_all_rectangles hAB hg_cont hg0 hg1 hg_pos κ hκ
 
-/-- **Non-Lipschitz Cusp Witness for the Square Peg Theorem**: For any `L`-Lipschitz lower branch
-`f ≥ 0` on `[0, 1]` with `L < √2 - 1` and `f 0 = f 1 = 0`, the upper branch `cuspUpperBranch f`
-fails to be `M`-Lipschitz for every `M : ℝ≥0`, yet `TwoGraphJordanCurve 0 1 f (cuspUpperBranch f)`
-inscribes a nondegenerate positively oriented Euclidean square. -/
+/-- **Non-Lipschitz Cusp Witness for Opposite-Arc Square Placement**: For any `L`-Lipschitz lower
+branch `f ≥ 0` on `[0, 1]` with `L < √2 - 1` and `f 0 = f 1 = 0`, the upper branch
+`cuspUpperBranch f` fails to be `M`-Lipschitz for every `M : ℝ≥0`, yet
+`TwoGraphJordanCurve 0 1 f (cuspUpperBranch f)` inscribes a nondegenerate positively oriented
+Euclidean square with base side on `OpenGraphArc 0 1 f` and opposite top side on
+`OpenGraphArc 0 1 (cuspUpperBranch f)` (strengthening Asano–Ike Corollary 1.8's unlocalized
+existence on `cuspUpperBranch f` while separating the placement guarantee from two-sided Lipschitz
+theorems). -/
 @[open_question,
   search_keys "inscribed square problem" "non-Lipschitz witness" "cusp upper branch"
-    "beyond Lipschitz"]
+    "opposite arc placement"]
 theorem cusp_non_lipschitz_square_peg_witness
     {L : ℝ≥0} {f : ℝ → ℝ}
     (hf_lip : LipschitzOnWith L f (Set.Icc 0 1))
@@ -120,15 +136,17 @@ theorem cusp_non_lipschitz_square_peg_witness
     (hf_nonneg : ∀ x ∈ Set.Icc 0 1, 0 ≤ f x) :
     (∀ M : ℝ≥0, ¬ LipschitzOnWith M (cuspUpperBranch f) (Set.Icc 0 1)) ∧
     (∃ pBase pRight pTop pLeft : ℝ × ℝ,
+      pBase ∈ OpenGraphArc 0 1 f ∧
+      pRight ∈ OpenGraphArc 0 1 f ∧
+      pTop ∈ OpenGraphArc 0 1 (cuspUpperBranch f) ∧
+      pLeft ∈ OpenGraphArc 0 1 (cuspUpperBranch f) ∧
       pBase ∈ TwoGraphJordanCurve 0 1 f (cuspUpperBranch f) ∧
       pRight ∈ TwoGraphJordanCurve 0 1 f (cuspUpperBranch f) ∧
       pTop ∈ TwoGraphJordanCurve 0 1 f (cuspUpperBranch f) ∧
       pLeft ∈ TwoGraphJordanCurve 0 1 f (cuspUpperBranch f) ∧
-      IsNondegeneratePositiveSquare pBase pRight pTop pLeft) := by
-  refine ⟨fun M => not_lipschitzOnWith_cuspUpperBranch hf_lip M, ?_⟩
-  rcases cuspUpperBranch_inscribes_square hf_lip hL_lt hf0 hf1 hf_nonneg with
-    ⟨pB, pR, pT, pL, _, _, _, _, hB, hR, hT, hL, hsq⟩
-  exact ⟨pB, pR, pT, pL, hB, hR, hT, hL, hsq⟩
+      IsNondegeneratePositiveSquare pBase pRight pTop pLeft) :=
+  ⟨fun M => not_lipschitzOnWith_cuspUpperBranch hf_lip M,
+    cuspUpperBranch_inscribes_square hf_lip hL_lt hf0 hf1 hf_nonneg⟩
 
 /-- **Exact Critical-Slope Injectivity Breakdown and Three-Vertex Witness**: At the exact critical
 Lipschitz constant `L = √(1 + κ²) - κ`, `criticalTwoPeakTent κ` is globally `L`-Lipschitz, yet
