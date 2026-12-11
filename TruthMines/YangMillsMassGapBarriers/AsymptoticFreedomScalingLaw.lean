@@ -29,9 +29,10 @@ This module proves:
    `Δ_lat(β) ≥ C * β ^ (-k) * exp (-α * β)` with `C > 0` and `α < 1 / (4 * N * b₀)` (covering
    spacing-uniform gaps `α = k = 0`, single-plaquette character/Bessel heat-kernel gaps
    `1 - I₁(2β)/I₀(2β) asymp 1/(4β)` with `α = 0, k = 1`, coupling-free constants `1 / (2 * N)`, and
-   exponential rates slower than `1 / (4 * N * b₀)`), `m_phys(β) → +∞` and every separated
-   continuum connected two-point function bounded by `M * exp (-m_phys(β) * r)` (`r > 0`) vanishes
-   identically.
+   exponential rates slower than `1 / (4 * N * b₀)`), the rescaled physical mass diverges
+   (`m_phys(β) → +∞`), and any separated connected two-point function additionally satisfying a
+   `β`-uniform exponential clustering bound `|S2c(β)| ≤ M * exp (-m_phys(β) * r)` at fixed `r > 0`
+   (with `M` independent of `β`) vanishes as `β → +∞`.
 5. Super-critical gapless collapse: whenever `0 ≤ Δ_lat(β) ≤ C * β ^ k * exp (-α * β)` with
    `α > 1 / (4 * N * b₀)`, the continuum physical mass gap collapses to `0`.
 -/
@@ -309,10 +310,11 @@ theorem subcritical_lattice_gap_forces_infinite_physical_mass
     ring
   linarith
 
-/-- Separated continuum correlation collapse under sub-critical / single-plaquette lattice gaps:
-if `Δ_lat(β) ≥ C * β^(-k) * exp(-α * β)` with `C > 0` and `α < 1 / (4 * N * b₀)`, then for every
-physical separation `r > 0`, any family of connected two-point correlators `S2c(β)` bounded by
-`M * exp(-m_phys(β) * r)` converges to `0` as `β → +∞` (trivial ultralocal continuum limit). -/
+/-- Separated continuum correlation collapse under sub-critical / single-plaquette lattice gaps and
+a `β`-uniform exponential clustering prefactor: if `Δ_lat(β) ≥ C * β^(-k) * exp(-α * β)` with
+`C > 0` and `α < 1 / (4 * N * b₀)`, then for every fixed physical separation `r > 0` and every
+`β`-independent constant `M`, any family of connected two-point correlators `S2c(β)` satisfying
+`|S2c(β)| ≤ M * exp(-m_phys(β) * r)` converges to `0` as `β → +∞`. -/
 theorem subcritical_lattice_gap_collapses_separated_correlator
     (DeltaLat S2c : ℝ → ℝ) {LambdaL N b0 gamma C k alpha M r : ℝ}
     (hL : 0 < LambdaL) (hN : 0 < N) (hb0 : 0 < b0) (hC : 0 < C)
@@ -410,10 +412,11 @@ theorem supercritical_lattice_gap_forces_zero_physical_mass
       ring
     linarith
 
-/-- Obstruction to coupling-independent dimensionless dual-Coxeter mass formulas
-`Δ = 1 / (2 * N)`: treated as a coupling-independent lattice gap under 4D asymptotic freedom
-(`N > 0`), its physical mass `m_phys(β)` diverges to `+∞` and collapses all separated connected
-two-point correlators to `0`. -/
+/-- Divergence of rescaled physical mass for coupling-independent dimensionless dual-Coxeter gap
+formulas `Δ = 1 / (2 * N)`: treated as a coupling-independent lattice gap under 4D asymptotic
+freedom (`N > 0`), its rescaled physical mass `m_phys(β)` diverges to `+∞` as `β → +∞` (so any
+separated correlator additionally obeying `|S2c(β)| ≤ M * exp(-m_phys(β) * r)` at fixed `r > 0`
+with `β`-independent `M` converges to `0`). -/
 theorem dualCoxeter_constant_lattice_gap_diverges {N LambdaL : ℝ}
     (hN : 0 < N) (hL : 0 < LambdaL) :
     Filter.Tendsto

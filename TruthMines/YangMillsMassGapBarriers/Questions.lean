@@ -24,8 +24,9 @@ open scoped RealInnerProductSpace
 /-- Universal `51 / 121` two-loop pure Yang–Mills exponent identity, unit physical mass of the
 Wilson `β = 2 N / g₀²` two-loop lattice spacing `a(β) ∝ β^(+51/121) exp(-β / (4 N b₀))`
 (Berg and Clarke, Eq. (34)), non-weakening renormalization-group scaling equivalence, sub-critical /
-single-plaquette Bessel gap divergence (`α < 1 / (4 N b₀)`) with separated two-point correlation
-collapse, and super-critical exponential gapless collapse (`α > 1 / (4 N b₀)`). -/
+single-plaquette Bessel gap divergence (`α < 1 / (4 N b₀)`, with separated two-point correlation
+collapse under `|S2c(β)| ≤ M * exp(-m_phys(β) * r)` at fixed `r > 0` for `β`-independent `M`), and
+super-critical exponential gapless collapse (`α > 1 / (4 N b₀)`). -/
 @[open_question, search_keys "Yang-Mills mass gap asymptotic freedom scaling" "single-plaquette continuum triviality"]
 def YangMillsAsymptoticFreedomScalingAndSubcriticalCollapse : Prop :=
   (∀ N : ℝ, N ≠ 0 → ymTwoLoopExponent N = 51 / 121) ∧

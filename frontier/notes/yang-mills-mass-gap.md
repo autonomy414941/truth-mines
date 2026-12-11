@@ -14,8 +14,9 @@ physical mass gap $\Delta > 0$. Across recent machine-checked lattice and contin
   stability program for continuum existence only, explicitly excluding the infrared mass gap.
 - **Bhattacharjee, Bhattacharya, Lockwood, and Romanov** ([10.5281/zenodo.23834540](https://doi.org/10.5281/zenodo.23834540),
   2026-10-31) prove that lattice spectral gaps uniform in lattice units ($\Delta_{\mathrm{lat}} \ge c > 0$
-  independent of $\beta$) force trivial continuum two-point functions, and establish strong-coupling
-  forest-gauge lattice gaps up to $N|\beta| < 2 \kappa_G / 28.840002$.
+  independent of $\beta$) force trivial continuum two-point functions for uniformly bounded
+  observables, and establish strong-coupling forest-gauge lattice gaps up to
+  $N|\beta| < 2 \kappa_G / 28.840002$.
 - **Unconditional Lean 4 claim audits**:
   - **Mills / Imscribing** ([10.5281/zenodo.24907764](https://doi.org/10.5281/zenodo.24907764),
     2026-12-06) leaves `MagneticAnalyticInputs` (uniform clustering and variance witnesses) as
@@ -41,8 +42,10 @@ physical mass gap $\Delta > 0$. Across recent machine-checked lattice and contin
   $\beta^{-\gamma} e^{\beta/(4 N b_0)} \Delta_{\mathrm{lat}}(\beta) \to m_{\mathrm{phys}}/(\Lambda_L (2 N b_0)^\gamma)$.
   Every sub-critical lower bound $\Delta_{\mathrm{lat}}(\beta) \ge C \beta^{-k} e^{-\alpha \beta}$
   with $\alpha < 1/(4 N b_0)$ (including spacing-uniform bounds, single-plaquette Bessel heat-kernel
-  gaps $\asymp 1/(4\beta)$, and coupling-free constants $1/(2 N)$) forces
-  $m_{\mathrm{phys}}(\beta) \to +\infty$ and collapses separated connected correlators to $0$, while
+  gaps $\asymp 1/(4\beta)$, and coupling-free constants $1/(2 N)$) forces divergence of the rescaled
+  physical mass $m_{\mathrm{phys}}(\beta) \to +\infty$ (and, when paired with a $\beta$-uniform
+  exponential clustering bound $|S_2^c(\beta)| \le M e^{-m_{\mathrm{phys}}(\beta) r}$ at fixed
+  physical separation $r > 0$ with $M$ independent of $\beta$, forces $S_2^c(\beta) \to 0$), while
   super-critical decay $\alpha > 1/(4 N b_0)$ forces $m_{\mathrm{phys}}(\beta) \to 0$.
 - **Four-dimensional Bianchi hypersurface and periodic torus kernel failure**: in $d = 2$ plaquettes
   match spanning-tree chords ($|P(\Lambda_L)| - \beta_1(\Lambda_L) = 0$), whereas in $d = 4$
@@ -50,15 +53,20 @@ physical mass gap $\Delta > 0$. Across recent machine-checked lattice and contin
   non-abelian lattice Bianchi identity cutting the 6-plaquette image down to a codimension-1
   hypersurface of cardinality $|G|^5 < |G|^6$, and $\prod_{\mu=0}^3 e^{2\beta \cos(x_\mu - y_\mu)}$
   ($\beta \ne 0$) fails both infinite-distance clustering and $SO(4)$ invariance.
-- **Minimax single-plaquette Mayer activity and uniform `SU(N)` plaquette-bound ceiling**: for any
-  normalized plaquette functional attaining $c_0 < 1$ and $1$,
+- **Minimax single-plaquette Mayer activity and uniform `SU(N)` plaquette-bound ceiling**: on any
+  scalar interval $[c_0, 1]$ ($c_0 < 1$) for $\beta > 0$ and $M > 1$,
   $\min_{Z > 0} \sup_{x \in [c_0, 1]} |e^{\beta x}/Z - 1| = \frac{e^{(1-c_0)\beta}-1}{e^{(1-c_0)\beta}+1}$,
-  so the pointwise uniform ($L^\infty$) single-plaquette inequality
-  $M \sup_{U \in SU(N)} |e^{\beta \operatorname{Re}\operatorname{Tr}(U)/N}/Z - 1| < 1$ ($M > 1$,
-  $N \ge 2$) holds for some $Z > 0$ iff $\beta < \frac{\ln((M+1)/(M-1))}{1 - \cos(2\pi/N)}$ and is
-  violated on the center of $SU(N)$ for every $Z > 0$ at and above that threshold (testing naive
-  pointwise single-plaquette majorants prior to Haar link integration rather than integrated polymer
-  weights; cf. Jansen and Kolesnikov, `10.1007/s10955-022-02992-6`).
+  giving the exact scalar-interval equivalence
+  $\exists Z > 0,\ M \sup_{x \in [c_0, 1]} |e^{\beta x}/Z - 1| < 1 \iff \beta < \frac{\ln((M+1)/(M-1))}{1 - c_0}$.
+  Evaluating on the identity $I$ and the center generator
+  $\operatorname{diag}(e^{2\pi i/N}, \dots, e^{2\pi i/N}) \in Z(SU(N))$ ($N \ge 2$) yields a
+  one-way obstruction on $SU(N)$: whenever $\beta \ge \frac{\ln((M+1)/(M-1))}{1 - \cos(2\pi/N)}$,
+  for every $Z > 0$ there exists $U \in SU(N)$ violating the pointwise uniform ($L^\infty$)
+  single-plaquette inequality $M |e^{\beta \operatorname{Re}\operatorname{Tr}(U)/N}/Z - 1| < 1$
+  (for $N \ge 3$, matrices with smaller normalized real trace such as $-I \in SU(4)$ violate the
+  bound over $SU(N)$ at strictly smaller $\beta$; this tests naive pointwise single-plaquette
+  majorants prior to Haar link integration rather than integrated polymer weights, cf. Jansen and
+  Kolesnikov, `10.1007/s10955-022-02992-6`).
 - **Reflection-positive transfer equivalence and `ClayStatement.lean` UV-clause equivalence**:
   uniform contraction on $\Omega^\perp$ is equivalent to multi-step variance-normalized connected
   exponential clustering and transfers $0 < v_{\min} \le |S_2^c(t_0)|$ and

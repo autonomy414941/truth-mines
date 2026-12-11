@@ -11,11 +11,12 @@ Existence and Mass Gap** (`yang-mills-mass-gap`).
   (Berg and Clarke, Eq. (34)) consistently throughout. Proves universal cancellation
   `γ = b₁ / (2 b₀²) = 51 / 121`, unit physical mass `m_phys(β) = 1` when `Δ_lat = a`, the
   non-weakening equivalence `m_phys(β) = Δ_lat(β) / a(β) → m` iff
-  `β^(-γ) exp(β / (4 N b₀)) Δ_lat(β) → m / (Λ_L (2 N b₀)^γ)`, divergence `m_phys(β) → +∞` with
-  complete collapse of separated connected two-point correlators under any sub-critical /
-  polynomial / single-plaquette Bessel gap lower bound `Δ_lat(β) ≥ C β^(-k) exp(-α β)`
-  (`α < 1 / (4 N b₀)`), and gapless continuum collapse under super-critical exponential decay
-  (`α > 1 / (4 N b₀)`).
+  `β^(-γ) exp(β / (4 N b₀)) Δ_lat(β) → m / (Λ_L (2 N b₀)^γ)`, divergence of the rescaled physical
+  mass `m_phys(β) → +∞` under any sub-critical / polynomial / single-plaquette Bessel gap lower
+  bound `Δ_lat(β) ≥ C β^(-k) exp(-α β)` (`α < 1 / (4 N b₀)`) together with vanishing `S₂ᶜ(β) → 0`
+  whenever a separated correlator additionally obeys `|S₂ᶜ(β)| ≤ M exp(-m_phys(β) r)` at fixed
+  `r > 0` with `β`-independent `M`, and gapless continuum collapse under super-critical exponential
+  decay (`α > 1 / (4 N b₀)`).
 - **`AxialGaugeBianchiObstruction.lean`**: Contrasts `d = 2` (`|P(Λ_L)| - β₁(Λ_L) = 0`, constructive
   `2 × 2` planar spanning-tree holonomy bijection) against `d = 4` (`|P(Λ_L)| - β₁(Λ_L) = 3 L⁴ + 4 L³`),
   proves the exact non-abelian 3-cube lattice Bianchi identity and codimension-1 hypersurface
@@ -23,12 +24,14 @@ Existence and Mass Gap** (`yang-mills-mass-gap`).
   single-plaquette product pushforwards), and shows that factorized periodic 4D torus cosine kernels
   `∏_{μ=0}^3 exp(2 β cos(x_μ - y_μ))` (`β ≠ 0`) violate both infinite-distance clustering and
   `SO(4)` rotational invariance.
-- **`MayerPolymerPhaseBarrier.lean`**: Proves the minimax single-plaquette Mayer activity identity
+- **`MayerPolymerPhaseBarrier.lean`**: Proves the scalar-interval minimax single-plaquette Mayer
+  activity identity
   `min_{Z > 0} sup_{x ∈ [c₀, 1]} |exp(β x)/Z - 1| = (exp((1 - c₀) β) - 1) / (exp((1 - c₀) β) + 1)`,
-  the exact equivalence `∃ Z > 0, M * sup_{x ∈ [c₀, 1]} |exp(β x)/Z - 1| < 1 ↔
-  β < log((M + 1)/(M - 1)) / (1 - c₀)`, and explicit `SU(N)` center-element violation (`N ≥ 2`) of
-  the uniform (`L^∞`) single-plaquette majorant bound `M |exp(β Re Tr(U)/N)/Z - 1| < 1` above that
-  threshold.
+  the exact scalar-interval equivalence `∃ Z > 0, M * sup_{x ∈ [c₀, 1]} |exp(β x)/Z - 1| < 1 ↔
+  β < log((M + 1)/(M - 1)) / (1 - c₀)`, and the one-way `SU(N)` center-element obstruction (`N ≥ 2`)
+  showing that for every `β ≥ log((M + 1)/(M - 1)) / (1 - cos(2π / N))` and every `Z > 0` there is an
+  explicit `U ∈ SU(N)` violating the uniform (`L^∞`) single-plaquette bound
+  `M |exp(β Re Tr(U)/N)/Z - 1| < 1`.
 - **`OsterwalderSchraderContinuumReduction.lean`**: Proves the non-weakening equivalence between
   reflection-positive transfer-matrix contraction on `Ω⊥` and variance-normalized connected
   exponential clustering, scale-varying lattice-to-continuum persistence of separated non-triviality
