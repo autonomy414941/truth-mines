@@ -1,0 +1,30 @@
+# Wieferich Numbers, Quartic and Mersenne Exclusions, and Quantitative Alpöge-`abc` Prime Bounds
+
+Pure-kernel Lean 4 package (`0 sorry`, `0 native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]` only) advancing the open prime-distribution landmark `wieferich-and-non-wieferich-primes`, resolving open MathOverflow Question `mo-435208` and the OEIS A077816 finiteness claim, proving the dyadic-tower case and mod-`8` Wieferich reduction for open MathOverflow Problem `mo-470571`, and deriving explicit effective non-Wieferich prime counting bounds from Statement 4 (`AbcInequalityRationals.lean`) of Levent Alpöge's 7 December 2026 Lean 4 archive alongside Zsigmondy, Big-Witt, and CRT base-sieve obstructions.
+
+## Modules
+
+### 1. `WieferichNumberClassification.lean`
+- **Odd-Prime Lifting-the-Exponent (`padicValNat_pow_sub_one_odd`)**: proves from first principles in `ℕ` that for every odd prime `p`, `b ≥ 2` with `p ∣ (b - 1)`, and `m ≥ 1`,
+  `padicValNat p (b^m - 1) = padicValNat p (b - 1) + padicValNat p m`.
+- **Exact Local-Global Criterion for All Odd Wieferich Numbers (`isWieferichNumber_odd_iff`, `isWieferichNumber_even_base_iff`)**: for every base `a ≥ 2` and odd `n ≥ 1` coprime to `a` (and for **all** `n ≥ 1` when `Even a`, including `a = 2`), `n^2 ∣ (a^φ(n) - 1)` holds if and only if every prime factor `p ∣ n` satisfies
+  `padicValNat p n + 1 ≤ padicValNat p (a^(p - 1) - 1) + ∑_{q ∣ n, q ≠ p} padicValNat p (q - 1)`.
+- **Largest-Prime-Factor Rigidity and OEIS A077816 Finiteness Equivalence (`maxPrimeFactor_isWieferichPrime`, `finite_odd_wieferichNumbers_iff_finite_wieferichPrimes`, `finite_wieferichNumbers_base_two_iff`)**: the largest prime factor of every odd Wieferich number `n > 1` in base `a ≥ 2` is necessarily an odd Wieferich prime in base `a`, proving that the sequence of odd Wieferich numbers in base `a` (OEIS A077816 for `a = 2`) is finite **if and only if** there are finitely many odd Wieferich primes in base `a`.
+- **Complete Tripartite Resolution of MathOverflow Question `mo-435208`**:
+  - **Q3 Unconditional Disproof (`exists_odd_nonWieferichNumber_minFac_ge`)**: with zero hypothesis on Wieferich primes (even if every prime were Wieferich), for every `a ≥ 2` and `B`, `n = q ^ padicValNat q (a^(q - 1) - 1)` for any odd prime `q ≥ max B (a + 3)` is an odd non-Wieferich number with `n.minFac = q ≥ B`.
+  - **Q3 Sharp Squarefree Positive Theorem (`squarefree_odd_nonWieferichNumber_minFac_le`)**: restricted to squarefree odd non-Wieferich numbers, `n.minFac` is bounded above by any upper bound `M` on `IsNonWieferichPrime a`.
+  - **Q1 Elementary Primorial Infinitude (`infinite_squarefree_odd_nonWieferichNumbers_of_nonWieferichPrime`, `infinite_squarefree_nonWieferichNumbers_base_two`)**: whenever an odd non-Wieferich prime `p` exists in base `a ≥ 2` (unconditionally `p = 3` at `a = 2`), factoring `2 * p * a * k! - 1` modulo `p` yields infinitely many squarefree odd non-Wieferich numbers `n = p * q` with arbitrarily large prime factor `q`.
+
+### 2. `SuperFermatAndQuarticExclusions.lean`
+- **Universal Super-Fermat Prime-Factor Rigidity (`isWieferichPrime_of_dvd_superFermat`)**: for every `a ≥ 2` and `M ≥ 2` coprime to `a`, `M^2 ∣ (a^(M - 1) - 1)` forces every odd prime factor `p ∣ M` to be a Wieferich prime in base `a`.
+- **All-Mersenne Exclusion and Known Base-`2` Wieferich Primes (`mersenne_not_superFermat`, `mersennePrime_not_wieferichPrime`, `isWieferichPrime_two_1093`, `isWieferichPrime_two_3511`)**: no Mersenne number `2^r - 1` (`r ≥ 2`, prime or composite) satisfies `(2^r - 1)^2 ∣ (2^(2^r - 2) - 1)`, while `1093` and `3511` are certified as base-`2` Wieferich primes without `native_decide`.
+- **Quartic `n^4 + 1` Mod-`8` Reduction and Infinite Dyadic Tower (`mo-470571`) (`quartic_add_one_superFermat_imp_mod_eight_wieferich`, `fermatNumber_superFermatResidue_exact`, `dyadic_quartic_conjecture_one_and_scale`)**:
+  - Every odd prime factor `p ∣ (n^4 + 1)` obeys `p % 8 = 1`, so `(n^4 + 1)^2 ∣ (2^(n^4) - 1)` requires all prime factors of `n^4 + 1` to be base-`2` Wieferich primes `≡ 1 (mod 8)` (excluding `1093 % 8 = 5` and `3511 % 8 = 7`).
+  - Derives the closed form `J(2^(2^r) + 1) = (2^(2^r) + 1 - 2^(2^r - r)) * (2^(2^r) + 1)` for `r ≥ 2`, excluding all Fermat numbers `F_r` (`r ≥ 0`) from being super-Fermat or Wieferich and proving both `0 < J(n^2 + 1) < J(n^4 + 1)` (Conjecture 1 of `mo-470571`) and `7/8 (n^4 + 1)^2 < J(n^4 + 1) < (n^4 + 1)^2` unconditionally along `n = 2^(2^m)` (`m ≥ 1`).
+
+### 3. `AlpogeAbcAndWittSieveBarriers.lean`
+- **Explicit Effective Non-Wieferich Prime Bounds Across All Levels `n` of `AbcInequalityRationals.lean` (`alpogeAbc_linearCore_pow_lower_bound`, `alpogeAbc_injective_nonWieferich_prime_at_prime_exp`, `alpogeAbc_effective_nonWieferich_prime_count`)**: instantiates Alpöge's `AlpogeRationalAbcStatement` across every precision level `n : ℕ` (`ε = 1 / (n + 1)`, `K_n = alpogeTower 3 (12 * n + 90)`) to prove `(a^m)^n ≤ K_n^(2 * n + 2) * a^(2 * n + 4) * (linearCore (a^m - 1))^(n + 2)` (reaching exponent `n / (n + 2) → 1` as `n → ∞`, and `1/3` at `n = 1`), producing an injective prime-indexed family `q ↦ p_q < a^q` of odd non-Wieferich primes with `orderOf (a mod p_q) = q` (`q ∣ (p_q - 1)`) for all `n ≥ 1` and all primes `q > alpogeWieferichThreshold n`.
+- **Zsigmondy, Eisenstein–Witt, and CRT Sieve Barriers (`primitive_divisor_valuation_eq_wieferich_valuation`, `fermatQuotient_mul_identity`, `wittFermatDefect_symmetry_and_wieferich_iff`, `crt_local_base_sieve_indistinguishability`)**: proves that Zsigmondy primitive prime divisors of `a^d - 1` have valuation `≥ 2` iff `p` is Wieferich, establishes the exact Fermat-quotient law and Witt Fermat-defect symmetry/divisibility criterion (`2612.00921v1`), and proves via CRT that finite-modulus congruence sieves on `a` cannot rule out arbitrarily large finite sets of simultaneous Wieferich primes.
+
+### 4. `Questions.lean`
+- Registers the three settled `@[open_question]` classification, reduction, and barrier theorems alongside `InfiniteNonWieferichPrimesConjecture` and `InfiniteWieferichPrimesConjecture`.
