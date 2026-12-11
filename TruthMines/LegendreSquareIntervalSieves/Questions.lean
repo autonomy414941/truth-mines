@@ -28,9 +28,14 @@ pure-kernel reduction, amplification, phase-transition, and weighted-sieve barri
     Sorenson–Webster and maximal prime-gap inputs `(N_0 = 7.05 · 10^13, X_max = 6.8 · 10^19,
     G = 1724)`, nearly saturating the continuous scaling ceiling `n ≥ 78,886,310,904,872,390`.
   - `LevelHalfWeightedLinearSieveBarrier`: at distribution level `θ ≤ 1 / 2`, every `P_2`-admissible
-    non-negative additive weight profile `ψ` has Jurkat–Richert linear-sieve main term `≤ 0` across
-    `0 < k_1 * θ ≤ 4`, contrasting with strict positivity `(3 / 2) * log 3 - log (12288 / 3125) > 0`
-    at the cube distribution level `θ = 2 / 3`.
+    non-negative additive weight profile `ψ` that is continuous on `[1 / k_1, θ]` and
+    subinterval-integrable against the Jurkat–Richert upper sieve kernel—together with every
+    jump-permitting subinterval-integrable Kuhn step weight `kuhnWeight uCut c`
+    (`1 / 3 < uCut ≤ θ`, `c > 0`), and unconditionally every interior-cutoff Kuhn step weight
+    (`1 / 3 < uCut < θ`, where `uCut = θ` is excluded due to the `1 / (θ - u)` endpoint
+    divergence)—has Jurkat–Richert linear-sieve main term `≤ 0` across `0 < k_1 * θ ≤ 4`,
+    contrasting with strict positivity `(3 / 2) * log 3 - log (12288 / 3125) > 0` at the cube
+    distribution level `θ = 2 / 3`.
 * **Open frontier questions**:
   - `LegendreConjectureQuestion`: existence of a prime in `(n^2, (n + 1)^2)` for every `n ≥ 1`.
   - `AlmostPrimeTwoBetweenSquaresQuestion`: existence of a `P_2` integer (`1 ≤ Ω(a) ≤ 2`) in
@@ -57,7 +62,8 @@ def LegendreConjectureQuestion : Prop :=
 /-- **Two-Almost-Primes (`P_2`) Between Consecutive Squares**:
 For every integer `n ≥ 1`, `(n^2, (n + 1)^2)` contains an integer `a` with `Ω(a) ≤ 2`
 (strengthening Campbell's unconditional `P_3` theorem, `arXiv:2603.10356v2`, and bypassing the
-level-`1/2` additive weighted linear-sieve barrier `weightedSieveMainTerm_nonpos_le_half`). -/
+level-`1/2` continuous and interior-Kuhn weighted linear-sieve barriers
+`weightedSieveMainTerm_nonpos_le_half` and `kuhn_weightedSieveMainTerm_nonpos_le_half`). -/
 @[open_question, search_keys "almost primes between consecutive squares" "P_2 between consecutive squares" "2603.10356" "2501.18048"]
 def AlmostPrimeTwoBetweenSquaresQuestion : Prop :=
   ∀ n : ℕ, 1 ≤ n → AlmostPrimeInSquareInterval 2 n
@@ -124,11 +130,18 @@ theorem campbellDivisorScalingExtensionAndCeiling_proved :
   ⟨fun _ hsw hgap hn1 hnhi => almostPrimeTwo_of_campbell_inputs hsw hgap hn1 hnhi,
    fun _ _ hn hlen => campbell_window_no_continuous_scaling hn hlen⟩
 
-/-- **Universal Level-`1/2` Jurkat–Richert Weighted Linear-Sieve Barrier and Cube Dichotomy**:
-Every non-negative `P_2`-admissible additive weight profile `ψ` at distribution level `θ ≤ 1 / 2`
-has nonpositive Jurkat–Richert linear-sieve main term throughout `0 < k_1 * θ ≤ 4`, whereas at the
-cube distribution level `θ = 2 / 3` Richert's parameters `(k_1, k_2) = (6, 5 / 2)` achieve strict
-positivity across `3 / 2 ≤ e^γ ≤ 9 / 5`. -/
+/-- **Level-`1/2` Jurkat–Richert Weighted Linear-Sieve Barrier (Continuous & Interior-Kuhn Profiles)
+and Cube Dichotomy**:
+At distribution level `θ ≤ 1 / 2` across `0 < k_1 * θ ≤ 4`:
+1. Every non-negative `P_2`-admissible additive weight profile `ψ` that is continuous on
+   `[1 / k_1, θ]` and subinterval-integrable against `F (k_1 * (θ - u)) / u` has nonpositive
+   Jurkat–Richert linear-sieve main term `≤ 0`.
+2. Permitting the jump discontinuity at `uCut`, every subinterval-integrable Kuhn step weight
+   `kuhnWeight uCut c` (`1 / 3 < uCut ≤ θ`, `c > 0`)—and unconditionally every interior Kuhn cutoff
+   `1 / 3 < uCut < θ` whenever `F` is continuous on `(0, ∞)` (including `jrUpperExplicit eGamma`)—has
+   nonpositive main term `≤ 0`.
+3. By contrast, at the cube distribution level `θ = 2 / 3`, Richert's parameters `(k_1, k_2) = (6, 5 / 2)`
+   achieve strict positivity across `3 / 2 ≤ e^γ ≤ 9 / 5`. -/
 @[open_question, search_keys "Jurkat Richert weighted sieve" "Richert P_2 weighted sieve" "2501.18048" "2603.10356" "distribution level 1/2"]
 def LevelHalfWeightedLinearSieveBarrier : Prop :=
   (∀ (eGamma θ k₁ lam : ℝ) (F f ψ : ℝ → ℝ),
@@ -141,6 +154,22 @@ def LevelHalfWeightedLinearSieveBarrier : Prop :=
     IntervalIntegrable (fun u => ψ u * F (k₁ * (θ - u)) / u) volume
       (max (1 / k₁) (θ - 1 / k₁)) θ →
     weightedSieveMainTerm eGamma F f θ k₁ lam ψ ≤ 0) ∧
+  (∀ (eGamma θ k₁ uCut c : ℝ) (F f : ℝ → ℝ),
+    JurkatRichertEnvelope eGamma F f →
+    0 < k₁ → 0 < θ → θ ≤ 1 / 2 → 1 / k₁ ≤ θ → k₁ * θ ≤ 4 → 0 < c →
+    (1 : ℝ) / 3 < uCut → uCut ≤ θ →
+    IntervalIntegrable (fun u => kuhnWeight uCut c u * F (k₁ * (θ - u)) / u) volume
+      (1 / k₁) (max (1 / k₁) (θ - 1 / k₁)) →
+    IntervalIntegrable (fun u => kuhnWeight uCut c u * F (k₁ * (θ - u)) / u) volume
+      (max (1 / k₁) (θ - 1 / k₁)) θ →
+    weightedSieveMainTerm eGamma F f θ k₁ c (kuhnWeight uCut c) ≤ 0) ∧
+  (∀ (eGamma θ k₁ uCut c : ℝ) (F f : ℝ → ℝ),
+    JurkatRichertEnvelope eGamma F f →
+    ContinuousOn F (Set.Ioi 0) →
+    0 < k₁ → 0 < θ → θ ≤ 1 / 2 → 1 / k₁ ≤ θ → k₁ * θ ≤ 4 → 0 < c →
+    (1 : ℝ) / 3 < uCut → uCut < θ →
+    IntervalIntegrable (fun u => kuhnWeight uCut c u * F (k₁ * (θ - u)) / u) volume (1 / k₁) θ ∧
+    weightedSieveMainTerm eGamma F f θ k₁ c (kuhnWeight uCut c) ≤ 0) ∧
   (∀ eGamma : ℝ, (3 : ℝ) / 2 ≤ eGamma → eGamma ≤ 9 / 5 →
     0 < weightedSieveMainTerm eGamma (jrUpperExplicit eGamma) (jrLowerExplicit eGamma)
       (2 / 3) 6 (3 - 5 / 2) (richertWeight (5 / 2)))
@@ -149,6 +178,10 @@ theorem levelHalfWeightedLinearSieveBarrier_proved :
     LevelHalfWeightedLinearSieveBarrier :=
   ⟨fun _ _ _ _ _ _ _ hJR hAdm hk₁ hθ_pos hθ_half hlo hs4 hlam hcont hIm hIt =>
     weightedSieveMainTerm_nonpos_le_half hJR hAdm hk₁ hθ_pos hθ_half hlo hs4 hlam hcont hIm hIt,
+   fun _ _ _ _ _ _ _ hJR hk₁ hθ_pos hθ_half hlo hs4 hc hClo hChi hIm hIt =>
+    kuhn_weightedSieveMainTerm_nonpos_le_half hJR hk₁ hθ_pos hθ_half hlo hs4 hc hClo hChi hIm hIt,
+   fun _ _ _ _ _ _ _ hJR hFc hk₁ hθ_pos hθ_half hlo hs4 hc hClo hClt =>
+    kuhn_interior_weightedSieveMainTerm_nonpos_le_half hJR hFc hk₁ hθ_pos hθ_half hlo hs4 hc hClo hClt,
    fun _ hlo hhi => richert_cube_level_two_thirds_pos hlo hhi⟩
 
 end TruthMines.LegendreSquareIntervalSieves

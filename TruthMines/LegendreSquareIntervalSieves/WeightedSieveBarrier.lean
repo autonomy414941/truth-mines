@@ -10,7 +10,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!
-# Universal Level-`1/2` Jurkat–Richert Weighted-Sieve Obstruction for `P₂` Between Squares
+# Level-`1/2` Jurkat–Richert Weighted-Sieve Obstructions for `P₂` Between Squares
 
 Machine-verified obstruction theorems explaining why the explicit weighted linear-sieve framework of
 Dudek–Johnston (`arXiv:2501.18048`, Kuhn step weights, `Ω(a) ≤ 4`) and Campbell
@@ -18,13 +18,19 @@ Dudek–Johnston (`arXiv:2501.18048`, Kuhn step weights, `Ω(a) ≤ 4`) and Camp
 certify `2`-almost primes (`Ω(a) ≤ 2`, and a fortiori primes `Ω(a) = 1`) in Legendre intervals
 `(n^2, (n + 1)^2)`:
 
-1. **Universal Level-`1/2` Additive Weighted-Sieve Barrier (`weightedSieveMainTerm_nonpos_le_half`)**:
+1. **Level-`1/2` Continuous & Jump-Permitting Step-Weight Linear-Sieve Barriers
+   (`weightedSieveMainTerm_nonpos_le_half`, `kuhn_weightedSieveMainTerm_nonpos_le_half`,
+   `kuhn_interior_weightedSieveMainTerm_nonpos_le_half`)**:
    Because `|(n^2, (n + 1)^2) ∩ ℤ| = 2n ≍ 2 X^{1/2}`, any linear sieve controlling individual
    congruence remainders operates at logarithmic distribution level `θ = 1/2 - α ≤ 1/2`. Across
-   Campbell's entire explicit linear-sieve regime `0 < k₁ * θ ≤ 4` (`k₁ ≤ 8` at `θ = 1/2`), **every**
-   non-negative `P₂`-admissible additive prime-factor penalty profile `ψ` supported on `[1/k₁, θ)`
-   (encompassing Kuhn step weights, Richert logarithmic weights, and arbitrary continuous profiles)
-   has asymptotic weighted linear-sieve main term `≤ 0`.
+   Campbell's explicit linear-sieve regime `0 < k₁ * θ ≤ 4` (`k₁ ≤ 8` at `θ = 1/2`), every
+   non-negative `P₂`-admissible additive weight profile `ψ` that is continuous on `[1/k₁, θ]` and
+   subinterval-integrable against `F(k₁(θ - u)) / u` has asymptotic weighted linear-sieve main term
+   `≤ 0`. Moreover, permitting the jump discontinuity at `uCut`, every subinterval-integrable Kuhn
+   step weight `kuhnWeight uCut c` (`1/3 < uCut ≤ θ`, `c > 0`)—and unconditionally every
+   **interior** Kuhn cutoff `1/3 < uCut < θ` whenever `F` is continuous on `(0, ∞)` (such as
+   `jrUpperExplicit eGamma`)—has nonpositive main term `≤ 0` (whereas a non-integrable boundary
+   cutoff `uCut = θ` diverges like `1/(θ - u)` at `u = θ`).
 2. **Strict Negativity for Richert's Logarithmic Sieve (`richert_weightedSieveMainTerm_lt_zero`)**:
    For Richert's logarithmic weights `ψ(u) = max 0 (1 - k₂ * u)` (`λ = 3 - k₂`, `1/k₁ < 1/k₂ ≤ θ ≤ 1/2`,
    `k₂ < 3`), the asymptotic linear-sieve main term is **strictly negative (`< 0`)** throughout
@@ -204,14 +210,20 @@ private lemma integral_inv_mul_sub_theta {k₁ θ : ℝ}
       (2 / θ) * (Real.log (θ - 1 / k₁) - Real.log (1 / k₁)) := by ring
   rw [hlin, hlog_diff]
 
-/-- **Universal Level-`1/2` Additive Weighted Linear-Sieve Barrier (`0 < k₁ * θ ≤ 4`)**. -/
-theorem weightedSieveMainTerm_nonpos_le_half
+/-- **Level-`1/2` Additive Weighted Linear-Sieve Barrier Under Symmetric Kernel Integrability
+(`0 < k₁ * θ ≤ 4`)**. -/
+theorem weightedSieveMainTerm_nonpos_le_half_of_kernel_integrable
     {eGamma θ k₁ lam : ℝ} {F f ψ : ℝ → ℝ}
     (hJR : JurkatRichertEnvelope eGamma F f)
     (hAdm : IsPTwoAdmissibleWeight k₁ θ lam ψ)
     (hk₁ : 0 < k₁) (hθ_pos : 0 < θ) (hθ_half : θ ≤ 1 / 2)
     (hlo : 1 / k₁ ≤ θ) (hs4 : k₁ * θ ≤ 4) (hlam : 0 < lam)
-    (hcont_ψ : ContinuousOn ψ (Set.Icc (1 / k₁) θ))
+    (hInt_base_of_gt : 2 < k₁ * θ →
+      IntervalIntegrable (fun u => ψ u * (2 * eGamma / (k₁ * u * (θ - u))))
+        volume (1 / k₁) (θ - 1 / k₁))
+    (hInt_refl_of_gt : 2 < k₁ * θ →
+      IntervalIntegrable (fun u => ψ (θ - u) * (2 * eGamma / (k₁ * u * (θ - u))))
+        volume (1 / k₁) (θ - 1 / k₁))
     (hInt_mid : IntervalIntegrable (fun u => ψ u * F (k₁ * (θ - u)) / u) volume
       (1 / k₁) (max (1 / k₁) (θ - 1 / k₁)))
     (hInt_tail : IntervalIntegrable (fun u => ψ u * F (k₁ * (θ - u)) / u) volume
@@ -255,20 +267,8 @@ theorem weightedSieveMainTerm_nonpos_le_half
       · have hθu_pos : 0 < k₁ * (θ - u) := mul_pos hk₁ (by linarith [hu.2, Ne.lt_of_le huθ hu.2])
         have hF_nn : 0 ≤ F (k₁ * (θ - u)) := le_trans zero_le_one (hJR.F_ge_one _ hθu_pos)
         exact div_nonneg (mul_nonneg (hAdm.nonneg u) hF_nn) (le_of_lt hu_pos)
-    have hsub_Icc : Set.Icc (1 / k₁) (θ - 1 / k₁) ⊆ Set.Icc (1 / k₁) θ :=
-      Set.Icc_subset_Icc_right (by linarith [div_pos one_pos hk₁])
-    have hcont_ker : ContinuousOn (fun u : ℝ => 2 * eGamma / (k₁ * u * (θ - u)))
-        (Set.Icc (1 / k₁) (θ - 1 / k₁)) := by
-      refine ContinuousOn.div continuousOn_const
-        ((continuousOn_const.mul continuousOn_id).mul (continuousOn_const.sub continuousOn_id)) ?_
-      intro u hu
-      rw [Set.mem_Icc] at hu
-      have hu_pos : 0 < u := lt_of_lt_of_le (div_pos one_pos hk₁) hu.1
-      have hθu_pos : 0 < θ - u := by linarith [hu.2, div_pos one_pos hk₁]
-      exact mul_ne_zero (mul_ne_zero (ne_of_gt hk₁) (ne_of_gt hu_pos)) (ne_of_gt hθu_pos)
-    have hInt_base : IntervalIntegrable (fun u => ψ u * (2 * eGamma / (k₁ * u * (θ - u))))
-        volume (1 / k₁) (θ - 1 / k₁) :=
-      (ContinuousOn.mul (hcont_ψ.mono hsub_Icc) hcont_ker).intervalIntegrable_of_Icc (le_of_lt hab)
+    have hInt_base := hInt_base_of_gt hs_gt2
+    have hInt_refl := hInt_refl_of_gt hs_gt2
     have hmono1 : (∫ u in (1 / k₁)..(θ - 1 / k₁), ψ u * (2 * eGamma / (k₁ * u * (θ - u)))) ≤
         ∫ u in (1 / k₁)..(θ - 1 / k₁), ψ u * F (k₁ * (θ - u)) / u := by
       refine intervalIntegral.integral_mono_on (le_of_lt hab) hInt_base hInt_mid fun u hu => ?_
@@ -294,15 +294,6 @@ theorem weightedSieveMainTerm_nonpos_le_half
       have hden : θ - (θ - u) = u := by ring
       rw [hden]
       ring
-    have hInt_refl : IntervalIntegrable
-        (fun u => ψ (θ - u) * (2 * eGamma / (k₁ * u * (θ - u))))
-        volume (1 / k₁) (θ - 1 / k₁) := by
-      have hcont_sub : ContinuousOn (fun u : ℝ => ψ (θ - u)) (Set.Icc (1 / k₁) (θ - 1 / k₁)) := by
-        refine hcont_ψ.comp (continuousOn_const.sub continuousOn_id) ?_
-        intro u hu
-        rw [Set.mem_Icc] at hu ⊢
-        constructor <;> linarith [div_pos one_pos hk₁]
-      exact (hcont_sub.mul hcont_ker).intervalIntegrable_of_Icc (le_of_lt hab)
     have hcont_inv : ContinuousOn (fun u : ℝ => (1 : ℝ) / (u * (θ - u)))
         (Set.Icc (1 / k₁) (θ - 1 / k₁)) := by
       refine ContinuousOn.div continuousOn_const
@@ -371,6 +362,332 @@ theorem weightedSieveMainTerm_nonpos_le_half
       rw [h1]
       exact mul_le_mul_of_nonneg_left (by linarith) (le_of_lt hk_e_pos)
     linarith
+
+/-- **Level-`1/2` Continuous & Subinterval-Integrable Weighted Linear-Sieve Barrier
+(`0 < k₁ * θ ≤ 4`)**. -/
+theorem weightedSieveMainTerm_nonpos_le_half
+    {eGamma θ k₁ lam : ℝ} {F f ψ : ℝ → ℝ}
+    (hJR : JurkatRichertEnvelope eGamma F f)
+    (hAdm : IsPTwoAdmissibleWeight k₁ θ lam ψ)
+    (hk₁ : 0 < k₁) (hθ_pos : 0 < θ) (hθ_half : θ ≤ 1 / 2)
+    (hlo : 1 / k₁ ≤ θ) (hs4 : k₁ * θ ≤ 4) (hlam : 0 < lam)
+    (hcont_ψ : ContinuousOn ψ (Set.Icc (1 / k₁) θ))
+    (hInt_mid : IntervalIntegrable (fun u => ψ u * F (k₁ * (θ - u)) / u) volume
+      (1 / k₁) (max (1 / k₁) (θ - 1 / k₁)))
+    (hInt_tail : IntervalIntegrable (fun u => ψ u * F (k₁ * (θ - u)) / u) volume
+      (max (1 / k₁) (θ - 1 / k₁)) θ) :
+    weightedSieveMainTerm eGamma F f θ k₁ lam ψ ≤ 0 := by
+  have hker : 2 < k₁ * θ →
+      1 / k₁ < θ - 1 / k₁ ∧
+      ContinuousOn (fun u : ℝ => 2 * eGamma / (k₁ * u * (θ - u)))
+        (Set.Icc (1 / k₁) (θ - 1 / k₁)) := by
+    intro hs_gt2
+    have hab : 1 / k₁ < θ - 1 / k₁ := by
+      have h2lt : 2 / k₁ < θ := (div_lt_iff₀ hk₁).mpr (by linarith [show θ * k₁ = k₁ * θ by ring])
+      have h2eq : (2 : ℝ) / k₁ = 1 / k₁ + 1 / k₁ := by ring
+      linarith
+    refine ⟨hab, ?_⟩
+    refine ContinuousOn.div continuousOn_const
+      ((continuousOn_const.mul continuousOn_id).mul (continuousOn_const.sub continuousOn_id)) ?_
+    intro u hu
+    rw [Set.mem_Icc] at hu
+    have hu_pos : 0 < u := lt_of_lt_of_le (div_pos one_pos hk₁) hu.1
+    have hθu_pos : 0 < θ - u := by linarith [hu.2, div_pos one_pos hk₁]
+    exact mul_ne_zero (mul_ne_zero (ne_of_gt hk₁) (ne_of_gt hu_pos)) (ne_of_gt hθu_pos)
+  refine weightedSieveMainTerm_nonpos_le_half_of_kernel_integrable hJR hAdm hk₁ hθ_pos hθ_half
+    hlo hs4 hlam (fun hs => ?_) (fun hs => ?_) hInt_mid hInt_tail
+  · rcases hker hs with ⟨hab, hcont_ker⟩
+    have hsub_Icc : Set.Icc (1 / k₁) (θ - 1 / k₁) ⊆ Set.Icc (1 / k₁) θ :=
+      Set.Icc_subset_Icc_right (by linarith [div_pos one_pos hk₁])
+    exact ((hcont_ψ.mono hsub_Icc).mul hcont_ker).intervalIntegrable_of_Icc (le_of_lt hab)
+  · rcases hker hs with ⟨hab, hcont_ker⟩
+    have hcont_sub : ContinuousOn (fun u : ℝ => ψ (θ - u)) (Set.Icc (1 / k₁) (θ - 1 / k₁)) := by
+      refine hcont_ψ.comp (continuousOn_const.sub continuousOn_id) ?_
+      intro u hu
+      rw [Set.mem_Icc] at hu ⊢
+      constructor <;> linarith [div_pos one_pos hk₁]
+    exact (hcont_sub.mul hcont_ker).intervalIntegrable_of_Icc (le_of_lt hab)
+
+/-- Scaled Kuhn step weights `kuhnWeight uCut c` (`c ≥ 0`, `1/3 < uCut ≤ θ`) are `P₂`-admissible
+with threshold `λ = c`. -/
+theorem kuhnWeight_pos_isPTwoAdmissible {k₁ θ uCut c : ℝ}
+    (hc : 0 ≤ c) (hCut_hi : uCut ≤ θ) (hCut_lo : (1 : ℝ) / 3 < uCut) :
+    IsPTwoAdmissibleWeight k₁ θ c (kuhnWeight uCut c) where
+  nonneg u := by
+    unfold kuhnWeight
+    split_ifs
+    · exact hc
+    · norm_num
+  supp_lt_theta u hu := by
+    unfold kuhnWeight
+    have : ¬ u < uCut := not_lt.mpr (le_trans hCut_hi hu)
+    simp [this]
+  three_factor_cover u₁ u₂ u₃ _ _ _ hsum := by
+    unfold kuhnWeight
+    by_cases h1 : u₁ < uCut
+    · have h2 : 0 ≤ (if u₂ < uCut then c else 0) := by
+        split_ifs
+        · exact hc
+        · norm_num
+      have h3 : 0 ≤ (if u₃ < uCut then c else 0) := by
+        split_ifs
+        · exact hc
+        · norm_num
+      simp [h1]; linarith
+    · by_cases h2 : u₂ < uCut
+      · have h3 : 0 ≤ (if u₃ < uCut then c else 0) := by
+          split_ifs
+          · exact hc
+          · norm_num
+        simp [h1, h2]; linarith
+      · have h3 : u₃ < uCut := by linarith
+        simp [h1, h2, h3]
+
+/-- Multiplying a continuous kernel on `[a, b]` by `kuhnWeight uCut c` preserves interval
+integrability despite the jump discontinuity at `uCut`. -/
+theorem intervalIntegrable_kuhnWeight_mul_continuousOn
+    {a b uCut c : ℝ} {K : ℝ → ℝ} (hab : a ≤ b) (hK : ContinuousOn K (Set.Icc a b)) :
+    IntervalIntegrable (fun u => kuhnWeight uCut c u * K u) volume a b := by
+  set m : ℝ := min b (max a uCut)
+  have ham : a ≤ m := le_min hab (le_max_left a uCut)
+  have hmb : m ≤ b := min_le_left b (max a uCut)
+  have hleft : IntervalIntegrable (fun u => kuhnWeight uCut c u * K u) volume a m := by
+    have hcK : IntervalIntegrable (fun u => c * K u) volume a m :=
+      (continuousOn_const.mul (hK.mono (Set.Icc_subset_Icc_right hmb))).intervalIntegrable_of_Icc ham
+    rw [intervalIntegrable_iff_integrableOn_Ioo_of_le ham] at hcK ⊢
+    refine hcK.congr_fun ?_ measurableSet_Ioo
+    intro u hu
+    rw [Set.mem_Ioo] at hu
+    have ha_lt_max : a < max a uCut :=
+      lt_of_lt_of_le (lt_trans hu.1 hu.2) (min_le_right b (max a uCut))
+    have ha_lt_cut : a < uCut := by
+      by_contra hnot
+      rw [max_eq_left (not_lt.mp hnot)] at ha_lt_max
+      exact lt_irrefl a ha_lt_max
+    have hu_lt_cut : u < uCut := by
+      have hm_le_cut : m ≤ uCut :=
+        le_trans (min_le_right b (max a uCut)) (le_of_eq (max_eq_right (le_of_lt ha_lt_cut)))
+      exact lt_of_lt_of_le hu.2 hm_le_cut
+    simp [kuhnWeight, hu_lt_cut]
+  have hright : IntervalIntegrable (fun u => kuhnWeight uCut c u * K u) volume m b := by
+    have hz : IntervalIntegrable (fun _ : ℝ => (0 : ℝ)) volume m b := intervalIntegrable_const
+    rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hmb] at hz ⊢
+    refine hz.congr_fun ?_ measurableSet_Ioo
+    intro u hu
+    rw [Set.mem_Ioo] at hu
+    have hm_lt_b : min b (max a uCut) < b := lt_trans hu.1 hu.2
+    have hmax_lt_b : max a uCut < b := by
+      by_contra hnot
+      rw [min_eq_left (not_lt.mp hnot)] at hm_lt_b
+      exact lt_irrefl b hm_lt_b
+    have hnot_lt : ¬ u < uCut := by
+      have hcut_le_m : uCut ≤ m := by
+        dsimp only [m]
+        rw [min_eq_right (le_of_lt hmax_lt_b)]
+        exact le_max_right a uCut
+      exact not_lt.mpr (le_trans hcut_le_m (le_of_lt hu.1))
+    simp [kuhnWeight, hnot_lt]
+  exact hleft.trans hright
+
+/-- Multiplying a continuous kernel on `[a, b]` by the reflected step weight
+`u ↦ kuhnWeight uCut c (θ - u)` preserves interval integrability despite the jump at `θ - uCut`. -/
+theorem intervalIntegrable_kuhnWeight_sub_mul_continuousOn
+    {a b θ uCut c : ℝ} {K : ℝ → ℝ} (hab : a ≤ b) (hK : ContinuousOn K (Set.Icc a b)) :
+    IntervalIntegrable (fun u => kuhnWeight uCut c (θ - u) * K u) volume a b := by
+  set m : ℝ := min b (max a (θ - uCut))
+  have ham : a ≤ m := le_min hab (le_max_left a (θ - uCut))
+  have hmb : m ≤ b := min_le_left b (max a (θ - uCut))
+  have hleft : IntervalIntegrable (fun u => kuhnWeight uCut c (θ - u) * K u) volume a m := by
+    have hz : IntervalIntegrable (fun _ : ℝ => (0 : ℝ)) volume a m := intervalIntegrable_const
+    rw [intervalIntegrable_iff_integrableOn_Ioo_of_le ham] at hz ⊢
+    refine hz.congr_fun ?_ measurableSet_Ioo
+    intro u hu
+    rw [Set.mem_Ioo] at hu
+    have ha_lt_max : a < max a (θ - uCut) :=
+      lt_of_lt_of_le (lt_trans hu.1 hu.2) (min_le_right b (max a (θ - uCut)))
+    have ha_lt_sub : a < θ - uCut := by
+      by_contra hnot
+      rw [max_eq_left (not_lt.mp hnot)] at ha_lt_max
+      exact lt_irrefl a ha_lt_max
+    have hu_lt_sub : u < θ - uCut := by
+      have hm_le_sub : m ≤ θ - uCut :=
+        le_trans (min_le_right b (max a (θ - uCut)))
+          (le_of_eq (max_eq_right (le_of_lt ha_lt_sub)))
+      exact lt_of_lt_of_le hu.2 hm_le_sub
+    have hnot_lt : ¬ θ - u < uCut := by linarith
+    simp [kuhnWeight, hnot_lt]
+  have hright : IntervalIntegrable (fun u => kuhnWeight uCut c (θ - u) * K u) volume m b := by
+    have hcK : IntervalIntegrable (fun u => c * K u) volume m b :=
+      (continuousOn_const.mul (hK.mono (Set.Icc_subset_Icc_left ham))).intervalIntegrable_of_Icc hmb
+    rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hmb] at hcK ⊢
+    refine hcK.congr_fun ?_ measurableSet_Ioo
+    intro u hu
+    rw [Set.mem_Ioo] at hu
+    have hm_lt_b : min b (max a (θ - uCut)) < b := lt_trans hu.1 hu.2
+    have hmax_lt_b : max a (θ - uCut) < b := by
+      by_contra hnot
+      rw [min_eq_left (not_lt.mp hnot)] at hm_lt_b
+      exact lt_irrefl b hm_lt_b
+    have hlt_cut : θ - u < uCut := by
+      have hsub_le_m : θ - uCut ≤ m := by
+        dsimp only [m]
+        rw [min_eq_right (le_of_lt hmax_lt_b)]
+        exact le_max_right a (θ - uCut)
+      linarith [hu.1]
+    simp [kuhnWeight, hlt_cut]
+  exact hleft.trans hright
+
+/-- **Level-`1/2` Jump-Permitting Kuhn Step-Weight Linear-Sieve Barrier (`0 < k₁ * θ ≤ 4`)**:
+Permitting the jump discontinuity of `kuhnWeight uCut c` at `u = uCut`, every subinterval-integrable
+`P₂`-admissible Kuhn step weight (`0 < c`, `1 / 3 < uCut ≤ θ ≤ 1 / 2`) has nonpositive Jurkat–Richert
+linear-sieve main term across `0 < k₁ * θ ≤ 4`. -/
+theorem kuhn_weightedSieveMainTerm_nonpos_le_half
+    {eGamma θ k₁ uCut c : ℝ} {F f : ℝ → ℝ}
+    (hJR : JurkatRichertEnvelope eGamma F f)
+    (hk₁ : 0 < k₁) (hθ_pos : 0 < θ) (hθ_half : θ ≤ 1 / 2)
+    (hlo : 1 / k₁ ≤ θ) (hs4 : k₁ * θ ≤ 4) (hc : 0 < c)
+    (hCut_lo : (1 : ℝ) / 3 < uCut) (hCut_hi : uCut ≤ θ)
+    (hInt_mid : IntervalIntegrable
+      (fun u => kuhnWeight uCut c u * F (k₁ * (θ - u)) / u) volume
+      (1 / k₁) (max (1 / k₁) (θ - 1 / k₁)))
+    (hInt_tail : IntervalIntegrable
+      (fun u => kuhnWeight uCut c u * F (k₁ * (θ - u)) / u) volume
+      (max (1 / k₁) (θ - 1 / k₁)) θ) :
+    weightedSieveMainTerm eGamma F f θ k₁ c (kuhnWeight uCut c) ≤ 0 := by
+  have hAdm := kuhnWeight_pos_isPTwoAdmissible (k₁ := k₁) (le_of_lt hc) hCut_hi hCut_lo
+  have hker : 2 < k₁ * θ →
+      1 / k₁ < θ - 1 / k₁ ∧
+      ContinuousOn (fun u : ℝ => 2 * eGamma / (k₁ * u * (θ - u)))
+        (Set.Icc (1 / k₁) (θ - 1 / k₁)) := by
+    intro hs_gt2
+    have hab : 1 / k₁ < θ - 1 / k₁ := by
+      have h2lt : 2 / k₁ < θ := (div_lt_iff₀ hk₁).mpr (by linarith [show θ * k₁ = k₁ * θ by ring])
+      have h2eq : (2 : ℝ) / k₁ = 1 / k₁ + 1 / k₁ := by ring
+      linarith
+    refine ⟨hab, ?_⟩
+    refine ContinuousOn.div continuousOn_const
+      ((continuousOn_const.mul continuousOn_id).mul (continuousOn_const.sub continuousOn_id)) ?_
+    intro u hu
+    rw [Set.mem_Icc] at hu
+    have hu_pos : 0 < u := lt_of_lt_of_le (div_pos one_pos hk₁) hu.1
+    have hθu_pos : 0 < θ - u := by linarith [hu.2, div_pos one_pos hk₁]
+    exact mul_ne_zero (mul_ne_zero (ne_of_gt hk₁) (ne_of_gt hu_pos)) (ne_of_gt hθu_pos)
+  refine weightedSieveMainTerm_nonpos_le_half_of_kernel_integrable hJR hAdm hk₁ hθ_pos hθ_half
+    hlo hs4 hc (fun hs => ?_) (fun hs => ?_) hInt_mid hInt_tail
+  · rcases hker hs with ⟨hab, hcont_ker⟩
+    exact intervalIntegrable_kuhnWeight_mul_continuousOn (le_of_lt hab) hcont_ker
+  · rcases hker hs with ⟨hab, hcont_ker⟩
+    exact intervalIntegrable_kuhnWeight_sub_mul_continuousOn (le_of_lt hab) hcont_ker
+
+/-- Whenever the Kuhn cutoff `uCut` lies strictly below `θ` (`uCut < θ`) and `F` is continuous on
+`(0, ∞)`, `kuhnWeight uCut c u * F (k₁ * (θ - u)) / u` vanishes near `u = θ` and is automatically
+`IntervalIntegrable` on every subinterval `[a, b] ⊆ [1 / k₁, θ]`. -/
+theorem intervalIntegrable_kuhnWeight_sieve_of_lt_theta
+    {θ k₁ uCut c a b : ℝ} {F : ℝ → ℝ}
+    (hk₁ : 0 < k₁) (hCut_lt : uCut < θ) (hF : ContinuousOn F (Set.Ioi 0))
+    (ha : 1 / k₁ ≤ a) (hab : a ≤ b) :
+    IntervalIntegrable (fun u => kuhnWeight uCut c u * F (k₁ * (θ - u)) / u) volume a b := by
+  set m : ℝ := min b (max a uCut)
+  have ham : a ≤ m := le_min hab (le_max_left a uCut)
+  have hmb : m ≤ b := min_le_left b (max a uCut)
+  have hleft :
+      IntervalIntegrable (fun u => kuhnWeight uCut c u * F (k₁ * (θ - u)) / u) volume a m := by
+    by_cases ha_eq : a = m
+    · rw [ha_eq]
+    · have ham_lt : a < m := lt_of_le_of_ne ham ha_eq
+      have ha_lt_max : a < max a uCut := lt_of_lt_of_le ham_lt (min_le_right b (max a uCut))
+      have ha_lt_cut : a < uCut := by
+        by_contra hnot
+        rw [max_eq_left (not_lt.mp hnot)] at ha_lt_max
+        exact lt_irrefl a ha_lt_max
+      have hm_le_cut : m ≤ uCut :=
+        le_trans (min_le_right b (max a uCut)) (le_of_eq (max_eq_right (le_of_lt ha_lt_cut)))
+      have hcont_active : ContinuousOn (fun u : ℝ => c * F (k₁ * (θ - u)) / u) (Set.Icc a m) := by
+        have hF_comp : ContinuousOn (fun u : ℝ => F (k₁ * (θ - u))) (Set.Icc a m) := by
+          refine hF.comp (continuousOn_const.mul (continuousOn_const.sub continuousOn_id)) ?_
+          intro u hu
+          rw [Set.mem_Icc] at hu
+          rw [Set.mem_Ioi]
+          exact mul_pos hk₁ (by linarith [hu.2])
+        refine (continuousOn_const.mul hF_comp).div continuousOn_id ?_
+        intro u hu
+        rw [Set.mem_Icc] at hu
+        exact ne_of_gt (lt_of_lt_of_le (div_pos one_pos hk₁) (le_trans ha hu.1))
+      have hcInt : IntervalIntegrable (fun u => c * F (k₁ * (θ - u)) / u) volume a m :=
+        hcont_active.intervalIntegrable_of_Icc ham
+      rw [intervalIntegrable_iff_integrableOn_Ioo_of_le ham] at hcInt ⊢
+      refine hcInt.congr_fun ?_ measurableSet_Ioo
+      intro u hu
+      rw [Set.mem_Ioo] at hu
+      have hu_lt_cut : u < uCut := lt_of_lt_of_le hu.2 hm_le_cut
+      simp [kuhnWeight, hu_lt_cut]
+  have hright :
+      IntervalIntegrable (fun u => kuhnWeight uCut c u * F (k₁ * (θ - u)) / u) volume m b := by
+    have hz : IntervalIntegrable (fun _ : ℝ => (0 : ℝ)) volume m b := intervalIntegrable_const
+    rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hmb] at hz ⊢
+    refine hz.congr_fun ?_ measurableSet_Ioo
+    intro u hu
+    rw [Set.mem_Ioo] at hu
+    have hm_lt_b : min b (max a uCut) < b := lt_trans hu.1 hu.2
+    have hmax_lt_b : max a uCut < b := by
+      by_contra hnot
+      rw [min_eq_left (not_lt.mp hnot)] at hm_lt_b
+      exact lt_irrefl b hm_lt_b
+    have hnot_lt : ¬ u < uCut := by
+      have hcut_le_m : uCut ≤ m := by
+        dsimp only [m]
+        rw [min_eq_right (le_of_lt hmax_lt_b)]
+        exact le_max_right a uCut
+      exact not_lt.mpr (le_trans hcut_le_m (le_of_lt hu.1))
+    simp [kuhnWeight, hnot_lt]
+  exact hleft.trans hright
+
+/-- **Unconditional Level-`1/2` Barrier for Interior Kuhn Cutoffs (`1 / 3 < uCut < θ ≤ 1 / 2`)**:
+Whenever `F` is continuous on `(0, ∞)` and the Kuhn step cutoff lies strictly inside `[1 / k₁, θ)`
+(`1 / 3 < uCut < θ`), `kuhnWeight uCut c u * F (k₁ * (θ - u)) / u` is automatically integrable on
+`(1 / k₁)..θ` despite the jump at `uCut`, and the Jurkat–Richert linear-sieve main term is `≤ 0`
+throughout `0 < k₁ * θ ≤ 4` with zero external continuity or integrability assumptions on `ψ`. -/
+theorem kuhn_interior_weightedSieveMainTerm_nonpos_le_half
+    {eGamma θ k₁ uCut c : ℝ} {F f : ℝ → ℝ}
+    (hJR : JurkatRichertEnvelope eGamma F f)
+    (hF_cont : ContinuousOn F (Set.Ioi 0))
+    (hk₁ : 0 < k₁) (hθ_pos : 0 < θ) (hθ_half : θ ≤ 1 / 2)
+    (hlo : 1 / k₁ ≤ θ) (hs4 : k₁ * θ ≤ 4) (hc : 0 < c)
+    (hCut_lo : (1 : ℝ) / 3 < uCut) (hCut_lt : uCut < θ) :
+    IntervalIntegrable (fun u => kuhnWeight uCut c u * F (k₁ * (θ - u)) / u)
+      volume (1 / k₁) θ ∧
+    weightedSieveMainTerm eGamma F f θ k₁ c (kuhnWeight uCut c) ≤ 0 := by
+  have hmid_le_θ : max (1 / k₁) (θ - 1 / k₁) ≤ θ :=
+    max_le hlo (by linarith [div_pos one_pos hk₁])
+  have hInt_mid := intervalIntegrable_kuhnWeight_sieve_of_lt_theta (c := c) hk₁ hCut_lt hF_cont
+    (le_refl (1 / k₁)) (le_max_left (1 / k₁) (θ - 1 / k₁))
+  have hInt_tail := intervalIntegrable_kuhnWeight_sieve_of_lt_theta (c := c) hk₁ hCut_lt hF_cont
+    (le_max_left (1 / k₁) (θ - 1 / k₁)) hmid_le_θ
+  exact ⟨hInt_mid.trans hInt_tail,
+    kuhn_weightedSieveMainTerm_nonpos_le_half hJR hk₁ hθ_pos hθ_half hlo hs4 hc hCut_lo
+      (le_of_lt hCut_lt) hInt_mid hInt_tail⟩
+
+theorem continuousOn_jrUpperExplicit (eGamma : ℝ) :
+    ContinuousOn (jrUpperExplicit eGamma) (Set.Ioi 0) :=
+  ContinuousOn.sup continuousOn_const (continuousOn_const.div continuousOn_id (fun _ hx => ne_of_gt hx))
+
+/-- **Unconditional Explicit Jurkat–Richert Barrier for Interior Kuhn Cutoffs**:
+For `(jrUpperExplicit eGamma, jrLowerExplicit eGamma)` (`0 < eGamma`) and every interior Kuhn step
+weight `kuhnWeight uCut 1` with `1 / 3 < uCut < θ ≤ 1 / 2` (for instance `θ = 1 / 2`, `k₁ = 6`,
+`uCut = 2 / 5`), the sieve integrand is integrable on `(1 / k₁)..θ` and the linear-sieve main term
+is `≤ 0` across `0 < k₁ * θ ≤ 4`. -/
+theorem kuhn_interior_explicit_weightedSieveMainTerm_nonpos_le_half
+    {eGamma θ k₁ uCut : ℝ}
+    (he : 0 < eGamma) (hk₁ : 0 < k₁) (hθ_pos : 0 < θ) (hθ_half : θ ≤ 1 / 2)
+    (hlo : 1 / k₁ ≤ θ) (hs4 : k₁ * θ ≤ 4)
+    (hCut_lo : (1 : ℝ) / 3 < uCut) (hCut_lt : uCut < θ) :
+    IntervalIntegrable
+      (fun u => kuhnWeight uCut 1 u * jrUpperExplicit eGamma (k₁ * (θ - u)) / u)
+      volume (1 / k₁) θ ∧
+    weightedSieveMainTerm eGamma (jrUpperExplicit eGamma) (jrLowerExplicit eGamma)
+      θ k₁ 1 (kuhnWeight uCut 1) ≤ 0 :=
+  kuhn_interior_weightedSieveMainTerm_nonpos_le_half (jrExplicit_satisfies_envelope he)
+    (continuousOn_jrUpperExplicit eGamma) hk₁ hθ_pos hθ_half hlo hs4 one_pos hCut_lo hCut_lt
 
 /-- **Strict Negativity for Richert's Logarithmic Sieve (`0 < k₁ * θ ≤ 4`, `θ ≤ 1/2`)**. -/
 theorem richert_weightedSieveMainTerm_lt_zero

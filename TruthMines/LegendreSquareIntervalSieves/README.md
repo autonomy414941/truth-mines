@@ -32,12 +32,18 @@ barriers (Dudek--Johnston 2025/2026 `arXiv:2501.18048`; Campbell 2026 `arXiv:260
   Greatest-Prime-Factor Amplification** (`exists_prime_dvd_gt_mul_of_ge`: for every $K \in \mathbb{N}$
   and $n \ge \max(16, 2^{10 + 2K} + 1)$, $P^+((n^2, (n+1)^2)) > K n$).
 - `TruthMines/LegendreSquareIntervalSieves/WeightedSieveBarrier.lean`:
-  Proves the **Universal Level-$1/2$ Jurkat--Richert Weighted Linear-Sieve Barrier**
-  (`weightedSieveMainTerm_nonpos_le_half`: every non-negative $P_2$-admissible additive weight
-  profile $\psi$ supported on $[1/k_1, \theta)$ at distribution level $\theta \le 1/2$ has
-  asymptotic linear-sieve main term $\le 0$ throughout $0 < k_1 \theta \le 4$), strict negativity
-  for Richert's logarithmic weights (`richert_weightedSieveMainTerm_lt_zero`), the large-$k_1$
-  divergence barrier (`weightedSieveMainTerm_lt_zero_of_large_sifting` for
+  Proves the **Level-$1/2$ Jurkat--Richert Weighted Linear-Sieve Barriers** at distribution level
+  $\theta \le 1/2$ across $0 < k_1 \theta \le 4$:
+  `weightedSieveMainTerm_nonpos_le_half` (every non-negative $P_2$-admissible additive weight
+  profile $\psi$ that is continuous on $[1/k_1, \theta]$ and subinterval-integrable against
+  $F(k_1(\theta - u)) / u$ has asymptotic linear-sieve main term $\le 0$),
+  `kuhn_weightedSieveMainTerm_nonpos_le_half` and `kuhn_interior_weightedSieveMainTerm_nonpos_le_half`
+  (jump-permitting barriers for subinterval-integrable Kuhn step weights `kuhnWeight uCut c` with
+  $1/3 < u_{\mathrm{cut}} \le \theta$, $c > 0$, and unconditionally for every interior cutoff
+  $1/3 < u_{\mathrm{cut}} < \theta$ when $F$ is continuous on $(0, \infty)$, excluding the
+  non-integrable boundary cutoff $u_{\mathrm{cut}} = \theta$ where $1/(\theta - u)$ diverges),
+  strict negativity for Richert's logarithmic weights (`richert_weightedSieveMainTerm_lt_zero`),
+  the large-$k_1$ divergence barrier (`weightedSieveMainTerm_lt_zero_of_large_sifting` for
   $k_1 > 2 e^2 / (1 - \theta)$), and the **Square-vs.-Cube Distribution Dichotomy**
   (`richert_cube_level_two_thirds_pos`: strict positivity $(3/2)\log 3 - \log(12288/3125) > 0$ at
   cube level $\theta = 2/3$, $(k_1, k_2) = (6, 5/2)$).
