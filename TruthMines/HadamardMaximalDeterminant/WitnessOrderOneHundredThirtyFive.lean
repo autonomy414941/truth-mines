@@ -9,6 +9,8 @@ fixed-point Wiener–Khinchin cosine-interval evaluation (`checkBicirculantLower
 `|det X(a, b)| ≥ recordBoundOneHundredThirtyFive`, exceeding `0.526327 · Ehlich(135)` and strictly
 surpassing both the `(136)`-Hadamard minor bound `136 ^ 67` and the
 Brent–Osborn–Smith `(132)`-Hadamard augmentation envelope `(4 / √27) · 132 ^ (135 / 2)`.
+Also certifies the constant-`(-2)` length-`67` quadratic-character pair `a = b = χ_67` (with `+1`
+at zero) witnessing `EhlichAdmissible` at length `67`.
 -/
 
 set_option autoImplicit false
@@ -37,6 +39,26 @@ def bBoolsOneHundredThirtyFive : List Bool := [
   false, true, true, true, true, true, true, true, true, true,
   false, false, true, true, false, true, false
 ]
+
+/-- Quadratic-character sequence modulo `67` with `+1` (`true`) at `0`, satisfying
+`paf a s = -1` and hence `pafSum a a s = -2` for every nonzero lag `s : Fin 67`. -/
+def paleyBoolsSixtySeven : List Bool := [
+  true, true, false, false, true, false, true, false, false, true,
+  true, false, false, false, true, true, true, true, false, true,
+  false, true, true, true, true, true, true, false, false, true,
+  false, false, false, true, false, true, true, true, false, true,
+  true, false, false, false, false, false, false, true, false, true,
+  false, false, false, false, true, true, true, false, false, true,
+  true, false, true, false, true, true, false
+]
+
+/-- The quadratic-character pair `(χ_67, χ_67)` of length `67` is `EhlichAdmissible`
+(`pafSum a a s = -2` at all `66` nonzero lags). -/
+theorem ehlichAdmissible_paleySixtySeven :
+    EhlichAdmissible
+      (signVecOfBools 67 paleyBoolsSixtySeven)
+      (signVecOfBools 67 paleyBoolsSixtySeven) :=
+  ehlichAdmissible_of_check (m := 67) rfl
 
 /-- Certified lower bound `D_cert` on `max |det M|` over `135 × 135` `{±1}` matrices. -/
 def recordBoundOneHundredThirtyFive : ℕ :=

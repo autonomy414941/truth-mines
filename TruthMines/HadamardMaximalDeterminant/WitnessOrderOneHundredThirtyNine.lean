@@ -7,8 +7,11 @@ Constructs an explicit bordered bicirculant sign matrix `X(a, b)` of order `139 
 (exact integer `|det X(a, b)| = 32901314063925193529139371203866617015748886190890266753275177539481954077132735120799519267814003952764271250611387354768276112542661162653292953600`) and certifies in the pure Lean 4 kernel via
 fixed-point Wiener–Khinchin cosine-interval evaluation (`checkBicirculantLowerBound`) that
 `|det X(a, b)| ≥ recordBoundOneHundredThirtyNine`, exceeding `0.556077 · Ehlich(139)` and strictly
-surpassing both the `(140)`-Hadamard minor bound `140 ^ 69` and the
-Brent–Osborn–Smith `(136)`-Hadamard augmentation envelope `(4 / √27) · 136 ^ (139 / 2)`.
+surpassing the prior best `2344 · 136 ^ 68 ≈ 0.477008 · Ehlich(139)` obtained from
+Đoković and Kotsireas (`arXiv:1408.6116`) `(69, 31, 27, 24)` supplementary difference sets via
+Browne–Egan–Hegarty–Ó Catháin (`arXiv:2104.06756`, Proposition 30, `M_2` with `r = -15`), as well
+as the `(140)`-Hadamard minor bound `140 ^ 69` and the Brent–Osborn–Smith `(136)`-Hadamard
+augmentation envelope `(4 / √27) · 136 ^ (139 / 2)`.
 -/
 
 set_option autoImplicit false
@@ -54,6 +57,19 @@ theorem ehlichRatioLowerBound_oneHundredThirtyNine :
     556077 ^ 2 * ehlichSquaredNumerator 139 <
       1000000 ^ 2 * ehlichSquaredDenominator * recordBoundOneHundredThirtyNine ^ 2 :=
   ehlichRatio_of_check rfl rfl
+
+/-- Exact integer certification that `recordBoundOneHundredThirtyNine` strictly exceeds the
+Đoković–Kotsireas (`arXiv:1408.6116`) `(69, 31, 27, 24)` SDS + Browne–Egan–Hegarty–Ó Catháin
+(`arXiv:2104.06756`, Proposition 30, `M_2`, `r = -15`) lower bound `2344 * 136 ^ 68`
+(`≈ 0.477008 · Ehlich(139)`). -/
+theorem strictlyBeatsDjokovicKotsireasBound_oneHundredThirtyNine :
+    2344 * 136 ^ 68 < recordBoundOneHundredThirtyNine := by
+  have hok : Nat.ble (Nat.add (Nat.mul 2344 (fastPowNat 8 136 68)) 1)
+      recordBoundOneHundredThirtyNine = true := rfl
+  rw [Nat.ble_eq] at hok
+  change 2344 * fastPowNat 8 136 68 + 1 ≤ recordBoundOneHundredThirtyNine at hok
+  rw [fastPowNat_eq_pow 8 136 68 (by norm_num)] at hok
+  exact hok
 
 /-- Exact integer certification that `recordBoundOneHundredThirtyNine` strictly exceeds both the `(140)`-Hadamard
 minor bound `140 ^ 69` and the `(136)`-Hadamard three-row augmentation envelope

@@ -1,10 +1,10 @@
 # Hadamard Maximal Determinant Problem (`n ≡ 3 mod 4`)
 
-Pure-kernel Lean 4 formalization establishing new certified lower bounds on the Hadamard maximal
-determinant $D(n) = \max_{M \in \{\pm 1\}^{n \times n}} |\det M|$ at non-prime-power odd orders
-$n = 135, 139, 143$ ($n \equiv 3 \pmod 4$), together with an Ehlich-admissible ($\pm 2$-PAF)
-length-$61$ bordered bicirculant at $n = 123$, spectral Wiener–Khinchin determinant factorization,
-and Diophantine/parity obstructions.
+Pure-kernel Lean 4 formalization establishing new certified lower-bound records on the Hadamard
+maximal determinant $D(n) = \max_{M \in \{\pm 1\}^{n \times n}} |\det M|$ at odd orders
+$n = 135$ and $n = 139$ ($n \equiv 3 \pmod 4$), together with supporting bordered-bicirculant
+constructions at $n = 123$ (Ehlich-admissible $\pm 2$-PAF length $61$) and $n = 143$ (length $71$),
+spectral Wiener–Khinchin determinant factorization, and Diophantine/parity obstructions.
 
 ## Context & Prior Art
 
@@ -13,22 +13,29 @@ and Diophantine/parity obstructions.
 * **Catalog & recent record cutoffs**: Orrick's `maxdet` catalog (`indiana.edu/~maxdet`) tabulates
   explicit records up to $n \le 119$. Butbaia, Tan, and Vipulanandan (`arXiv:2608.22518v3`, Oct 2026)
   improved odd orders $n = 51$ and $103 \le n \le 119$.
-* **Infinite algebraic families (`arXiv:2104.06756`, `zenodo.24985499`, `zenodo.24686788`)**:
-  - Browne, Egan, Hegarty, and Ó Catháin (`arXiv:2104.06756`, Proposition 28) cover $n = 4q + 3$ when
-    $q$ is a prime power; for $n \in \{123, 135, 139, 143\}$, $q \in \{30, 33, 34, 35\}$ has no
-    prime powers.
-  - Proposition 30 (`4q^2 + 4q + 3` or `2q^2 + 2q + 3`) and Jung (`doi:10.5281/zenodo.24985499`,
-    Dec 2026) hit $n = 115$ ($2 \cdot 7^2 + 2 \cdot 7 + 3$), $n = 123$ ($4 \cdot 5^2 + 4 \cdot 5 + 3$),
-    $n = 147$ ($2 \cdot 8^2 + 2 \cdot 8 + 3$), and $n = 171$ ($4 \cdot 6^2 + 4 \cdot 6 + 3$),
-    skipping $n = 135, 139, 143$. At $n = 123$, Anottra (`doi:10.5281/zenodo.23453414`, Oct 2026)
-    also constructed an explicit length-$61$ circulant-block matrix reaching $0.694270 \cdot E(123)$;
-    accordingly, only $n = 135, 139, 143$ are registered as settled world-record `@[open_question]`s,
-    while our $n = 123$ (`0.691433 · E(123)`) Ehlich-admissible $\pm 2$-PAF witness is retained as
-    certified supporting infrastructure.
-  - Prior to this package, the strongest published general lower bounds covering $n \in \{135, 139, 143\}$
-    were Brent–Osborn–Smith (2016) perturbed-Hadamard bounds ($\le 0.264 \cdot E(n)$, three-row
-    augmentation envelope $(4/\sqrt{27})(n-3)^{n/2} \approx 0.248 \cdot E(n)$) and $(n+1)$-Hadamard
-    minors $(n+1)^{(n-1)/2} \approx 0.202\text{--}0.207 \cdot E(n)$.
+* **Skew-Hadamard & supplementary difference set families (`arXiv:1408.6116`, `arXiv:2104.06756`, `zenodo.24985499`, `zenodo.23453414`)**:
+  - Browne, Egan, Hegarty, and Ó Catháin (`arXiv:2104.06756`, Proposition 28 and the remark
+    immediately following it) construct matrices of order $n = 4q + 3$ from any skew-Hadamard matrix
+    of order $q + 1$. At $n = 143$ ($q = 35$), Goethals and Seidel (1970) constructed a skew-Hadamard
+    matrix of order $36$, giving $|\det| = 4 \cdot 140^{54} \cdot 156^{17} \approx 0.687840 \cdot E(143)$;
+    accordingly, $n = 143$ (`> 0.517802 · E(143)`) is retained only as supporting bordered-bicirculant
+    infrastructure rather than a record claim. By contrast, for $n = 135$ ($q + 1 = 34 \not\equiv 0 \pmod 4$)
+    and $n = 139$ ($q + 1 = 35$ odd), no Hadamard or skew-Hadamard matrix of order $q + 1$ exists.
+  - At $n = 139$ ($m = 69$), Đoković and Kotsireas (`arXiv:1408.6116`) give $(69, 31, 27, 24)$
+    supplementary difference sets; ordering the two circulants and choosing signs to take $r = -15$ in
+    Browne et al. (`arXiv:2104.06756`, Proposition 30, $M_2$) yields $2344 \cdot 136^{68} \approx
+    0.477008 \cdot E(139)$, which our certified order-$139$ construction (`> 0.556077 · E(139)`)
+    strictly improves (`strictlyBeatsDjokovicKotsireasBound_oneHundredThirtyNine`).
+  - At $n = 123$, Anottra (`doi:10.5281/zenodo.23453414`, Oct 2026) reaches $0.694270 \cdot E(123)$, so
+    our $n = 123$ (`> 0.691432 · E(123)`) Ehlich-admissible $\pm 2$-PAF witness is likewise retained as
+    supporting infrastructure.
+  - At $n = 135$ ($m = 67$), where neither Proposition 28 nor known Proposition 30 SDS parameters apply,
+    the strongest prior published lower bounds were Brent–Osborn–Smith (2016) perturbed-Hadamard bounds
+    ($\le 0.264 \cdot E(135)$, three-row augmentation envelope $(4/\sqrt{27}) \cdot 132^{135/2} \approx
+    0.248 \cdot E(135)$) and $136$-Hadamard minors ($136^{67} \approx 0.207 \cdot E(135)$). (Taking
+    $a = b = \chi_{67}$ with $\chi_{67}(0) = +1$ satisfies `EhlichAdmissible` with constant
+    $\mathrm{PAF}_a(s) + \mathrm{PAF}_b(s) = -2$ for all $s \ne 0$, certified in
+    `ehlichAdmissible_paleySixtySeven`, corresponding to the $136$-Hadamard minor regime.)
 
 ## Certified Results
 
@@ -36,8 +43,8 @@ and Diophantine/parity obstructions.
 | ---: | ---: | ---: | ---: | ---: | :--- |
 | $123$ (supporting $\pm 2$-PAF) | $61$ | $0.69143261$ | $> 0.691432$ | $0.694270$ (`zenodo.23453414`) | `WitnessOrderOneHundredTwentyThree.lean` |
 | **$135$ (new record)** | $67$ | **$0.52632781$** | **$> 0.526327$** | $\le 0.264$ (BOS 2016) | `WitnessOrderOneHundredThirtyFive.lean` |
-| **$139$ (new record)** | $69$ | **$0.55607801$** | **$> 0.556077$** | $\le 0.264$ (BOS 2016) | `WitnessOrderOneHundredThirtyNine.lean` |
-| **$143$ (new record)** | $71$ | **$0.51780268$** | **$> 0.517802$** | $\le 0.264$ (BOS 2016) | `WitnessOrderOneHundredFortyThree.lean` |
+| **$139$ (new record)** | $69$ | **$0.55607801$** | **$> 0.556077$** | $0.477008$ (`1408.6116` + `2104.06756` Prop. 30 $M_2$) | `WitnessOrderOneHundredThirtyNine.lean` |
+| $143$ (supporting bicirculant) | $71$ | $0.51780268$ | $> 0.517802$ | $0.687840$ (Goethals–Seidel 1970 + `2104.06756` Prop. 28) | `WitnessOrderOneHundredFortyThree.lean` |
 
 ## Module Map
 
