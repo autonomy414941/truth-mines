@@ -1,5 +1,6 @@
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.Ring
 import TruthMines.MolsSmallOrderBounds.RelativeDifferenceDevelopment
 
 /-!
@@ -7,19 +8,7 @@ import TruthMines.MolsSmallOrderBounds.RelativeDifferenceDevelopment
 
 Pure-kernel (`decide +kernel`) lower-bound certificates proving `7 ≤ maxMOLS n` at seven orders
 `n = 7 * q + 1 < 500` where both Miller–Abel–Valkov–Fraser (*Symmetry* 16(12), 1678, 2024) and
-Rosin (`arXiv:2611.16299`, November 2026) list `N(n) ≥ 6`:
-
-- `n = 134 = 7 * 19 + 1` (`7 ≤ maxMOLS 134`, over `ZMod 7 × ZMod 19`)
-- `n = 190 = 7 * 27 + 1` (`7 ≤ maxMOLS 190`, over `ZMod 7 × GF(27)`)
-- `n = 204 = 7 * 29 + 1` (`7 ≤ maxMOLS 204`, over `ZMod 7 × ZMod 29`)
-- `n = 218 = 7 * 31 + 1` (`7 ≤ maxMOLS 218`, over `ZMod 7 × ZMod 31`)
-- `n = 260 = 7 * 37 + 1` (`7 ≤ maxMOLS 260`, over `ZMod 7 × ZMod 37`)
-- `n = 330 = 7 * 47 + 1` (`7 ≤ maxMOLS 330`, over `ZMod 7 × ZMod 47`)
-- `n = 498 = 7 * 71 + 1` (`7 ≤ maxMOLS 498`, over `ZMod 7 × ZMod 71`)
-
-All seven constructions fill the `q` punctured holes `(ZMod 7 × {b}) ∪ {∞}` of size `8` using the
-projective plane array `holeGF8 : OrthogonalArray (GF8Vec × GF8Vec) 8 9` over
-`GF(8) = F_2[X]/(X^3 + X + 1)`.
+Rosin (`arXiv:2611.16299`, November 2026) list `N(n) ≥ 6`.
 -/
 
 set_option autoImplicit false
@@ -31,10 +20,7 @@ abbrev GF8Vec := ZMod 2 × ZMod 2 × ZMod 2
 
 def gf8ToFin (v : GF8Vec) : Fin 8 :=
   ⟨v.1.val + 2 * v.2.1.val + 4 * v.2.2.val, by
-    have h0 := v.1.val_lt
-    have h1 := v.2.1.val_lt
-    have h2 := v.2.2.val_lt
-    omega⟩
+    have h0 := v.1.val_lt; have h1 := v.2.1.val_lt; have h2 := v.2.2.val_lt; omega⟩
 
 def finToGF8 (i : Fin 8) : GF8Vec :=
   (((i.1 % 2 : ℕ) : ZMod 2), (((i.1 / 2) % 2 : ℕ) : ZMod 2), (((i.1 / 4) % 2 : ℕ) : ZMod 2))
@@ -53,12 +39,8 @@ def gf8Equiv : GF8Vec ≃ Fin 8 where
 
 /-- Multiplication in `GF(8) = F_2[X]/(X^3 + X + 1)`. -/
 def gf8Mul (x y : GF8Vec) : GF8Vec :=
-  let a0 := x.1
-  let a1 := x.2.1
-  let a2 := x.2.2
-  let b0 := y.1
-  let b1 := y.2.1
-  let b2 := y.2.2
+  let a0 := x.1; let a1 := x.2.1; let a2 := x.2.2
+  let b0 := y.1; let b1 := y.2.1; let b2 := y.2.2
   let p0 := a0 * b0
   let p1 := a0 * b1 + a1 * b0
   let p2 := a0 * b2 + a1 * b1 + a2 * b0
@@ -66,18 +48,31 @@ def gf8Mul (x y : GF8Vec) : GF8Vec :=
   let p4 := a2 * b2
   (p0 + p3, p1 + p3 + p4, p2 + p4)
 
+lemma gf8Mul_sub (x y₁ y₂ : GF8Vec) : gf8Mul x y₁ - gf8Mul x y₂ = gf8Mul x (y₁ - y₂) := by
+  rcases x with ⟨a0, a1, a2⟩; rcases y₁ with ⟨b0, b1, b2⟩; rcases y₂ with ⟨c0, c1, c2⟩
+  ext <;> dsimp [gf8Mul] <;> ring
+
 def gf8Slopes (s : Fin 7) (y : GF8Vec) : GF8Vec :=
   gf8Mul (finToGF8 s.succ) y
 
-lemma gf8Slopes_ok : checkLinearSlopes gf8Equiv gf8Slopes = true := by
+private lemma gf8Slopes_inj : ∀ s : Fin 7, ∀ y : GF8Vec, gf8Slopes s y = 0 → y = 0 := by
+  decide +kernel
+
+private lemma gf8Slopes_diff : ∀ a b : Fin 7, a ≠ b → ∀ y : GF8Vec, gf8Slopes a y = gf8Slopes b y → y = 0 := by
   decide +kernel
 
 /-- Shared `OA(64, 8, 9)` hole-filling orthogonal array over `GF(8)`. -/
 noncomputable def holeGF8 : OrthogonalArray (GF8Vec × GF8Vec) 8 9 :=
-  linearSlopeOAOfCheck gf8Equiv gf8Slopes gf8Slopes_ok
+  linearSlopeOA gf8Equiv gf8Slopes (fun s => gf8Mul_sub (finToGF8 s.succ)) gf8Slopes_inj gf8Slopes_diff
 
-lemma holeGF8_zero (c : Fin 9) : holeGF8.entry (0, 0) c = 0 :=
-  linearSlopeOAOfCheck_zero_row gf8Equiv gf8Slopes gf8Slopes_ok rfl c
+lemma holeGF8_zero (c : Fin 9) : holeGF8.entry (0, 0) c = 0 := by
+  dsimp [holeGF8, linearSlopeOA, linearSlopeEntry]
+  split_ifs
+  · rfl
+  · rfl
+  · have h0 : gf8Slopes ⟨c.1 - 2, by omega⟩ 0 + 0 = 0 := by
+      dsimp [gf8Slopes, gf8Mul]; ext <;> simp
+    rw [h0]; rfl
 
 def zmod7Equiv : ZMod 7 ≃ Fin 7 := Equiv.refl (Fin 7)
 
@@ -87,57 +82,179 @@ section OrderOneThirtyFour
 
 private instance primeFact19 : Fact (Nat.Prime 19) := ⟨by decide +kernel⟩
 
-private def sq134Arr : Array (ZMod 19) := #[1, 4, 5, 6, 7, 9, 11, 16, 17]
+private def sq134 (i : Fin 9) : ZMod 19 :=
+  let k := i.1
+  if k ≤ 4 then
+    if k ≤ 2 then
+      if k ≤ 1 then
+        if k ≤ 0 then
+          1
+        else
+          4
+      else
+        5
+    else
+      if k ≤ 3 then
+        6
+      else
+        7
+  else
+    if k ≤ 6 then
+      if k ≤ 5 then
+        9
+      else
+        11
+    else
+      if k ≤ 7 then
+        16
+      else
+        17
 
-private def chi134Arr : Array Int := #[0, 1, -1, -1, 1, 1, 1, 1, -1, 1, -1, 1, -1, -1, -1, -1, 1, 1, -1]
-
-private def sq134 (m : Fin 9) : ZMod 19 :=
-  sq134Arr.getD m.1 0
-
-private def chi134 (d : ZMod 19) : Int :=
-  chi134Arr.getD d.val 0
-
-private def coarseH134Arr : Array (Array (ZMod 7)) :=
-  #[
-    #[0, 0, 0, 0, 0, 0, 0, 0, 0],
-    #[0, 0, 1, 1, 2, 3, 3, 5, 6],
-    #[0, 1, 0, 2, 4, 5, 6, 5, 4],
-    #[0, 1, 5, 4, 0, 6, 5, 2, 6],
-    #[0, 2, 1, 2, 6, 1, 4, 3, 3],
-    #[0, 2, 4, 6, 5, 3, 2, 4, 0],
-    #[0, 3, 4, 0, 1, 5, 1, 6, 3],
-    #[0, 3, 6, 5, 2, 2, 4, 0, 5],
-    #[0, 4, 2, 6, 4, 6, 3, 3, 5],
-    #[0, 4, 6, 3, 5, 4, 1, 2, 1],
-    #[0, 5, 3, 1, 6, 2, 0, 1, 4],
-    #[0, 5, 5, 3, 3, 1, 6, 4, 2],
-    #[0, 6, 2, 5, 1, 4, 5, 1, 2],
-    #[0, 6, 3, 4, 3, 0, 2, 6, 1]
-  ]
-
-private def fineY134Arr : Array (Array (ZMod 19)) :=
-  #[
-    #[0, 6, 11, 18, 17, 16, 13, 7, 10],
-    #[0, 3, 2, 10, 12, 7, 15, 5, 13],
-    #[0, 3, 15, 16, 2, 7, 8, 13, 11],
-    #[0, 9, 3, 10, 15, 5, 7, 14, 16],
-    #[0, 14, 1, 12, 9, 4, 5, 7, 8],
-    #[0, 5, 16, 7, 6, 2, 18, 1, 4],
-    #[0, 10, 8, 11, 1, 12, 5, 16, 4],
-    #[0, 5, 11, 10, 4, 8, 12, 2, 3],
-    #[0, 14, 8, 10, 17, 18, 4, 15, 1],
-    #[0, 17, 12, 9, 3, 15, 10, 5, 1],
-    #[0, 15, 5, 11, 14, 4, 1, 18, 3],
-    #[0, 1, 4, 18, 10, 14, 9, 3, 5],
-    #[0, 16, 9, 7, 15, 17, 12, 6, 13],
-    #[0, 8, 12, 7, 5, 18, 17, 10, 3]
-  ]
+private def chi134 (i : ZMod 19) : Int :=
+  let k := i.val
+  if k ≤ 9 then
+    if k ≤ 4 then
+      if k ≤ 2 then
+        if k ≤ 1 then
+          if k ≤ 0 then
+            0
+          else
+            1
+        else
+          -1
+      else
+        if k ≤ 3 then
+          -1
+        else
+          1
+    else
+      if k ≤ 7 then
+        if k ≤ 6 then
+          if k ≤ 5 then
+            1
+          else
+            1
+        else
+          1
+      else
+        if k ≤ 8 then
+          -1
+        else
+          1
+  else
+    if k ≤ 14 then
+      if k ≤ 12 then
+        if k ≤ 11 then
+          if k ≤ 10 then
+            -1
+          else
+            1
+        else
+          -1
+      else
+        if k ≤ 13 then
+          -1
+        else
+          -1
+    else
+      if k ≤ 16 then
+        if k ≤ 15 then
+          -1
+        else
+          1
+      else
+        if k ≤ 17 then
+          1
+        else
+          -1
 
 private def coarseH134 (r : Fin 14) (c : Fin 9) : ZMod 7 :=
-  (coarseH134Arr.getD r.1 #[]).getD c.1 0
+  let rr := r.1
+  let cc := c.1
+  if rr ≤ 6 then
+    if rr ≤ 3 then
+      if rr ≤ 1 then
+        if rr ≤ 0 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 0) else 0) else (if cc ≤ 3 then 0 else 0)) else (if cc ≤ 6 then (if cc ≤ 5 then 0 else 0) else (if cc ≤ 7 then 0 else 0)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 0) else 1) else (if cc ≤ 3 then 1 else 2)) else (if cc ≤ 6 then (if cc ≤ 5 then 3 else 3) else (if cc ≤ 7 then 5 else 6)))
+      else
+        if rr ≤ 2 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 0) else (if cc ≤ 3 then 2 else 4)) else (if cc ≤ 6 then (if cc ≤ 5 then 5 else 6) else (if cc ≤ 7 then 5 else 4)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 5) else (if cc ≤ 3 then 4 else 0)) else (if cc ≤ 6 then (if cc ≤ 5 then 6 else 5) else (if cc ≤ 7 then 2 else 6)))
+    else
+      if rr ≤ 5 then
+        if rr ≤ 4 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 1) else (if cc ≤ 3 then 2 else 6)) else (if cc ≤ 6 then (if cc ≤ 5 then 1 else 4) else (if cc ≤ 7 then 3 else 3)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 4) else (if cc ≤ 3 then 6 else 5)) else (if cc ≤ 6 then (if cc ≤ 5 then 3 else 2) else (if cc ≤ 7 then 4 else 0)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 4) else (if cc ≤ 3 then 0 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 5 else 1) else (if cc ≤ 7 then 6 else 3)))
+  else
+    if rr ≤ 10 then
+      if rr ≤ 8 then
+        if rr ≤ 7 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 6) else (if cc ≤ 3 then 5 else 2)) else (if cc ≤ 6 then (if cc ≤ 5 then 2 else 4) else (if cc ≤ 7 then 0 else 5)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 4) else 2) else (if cc ≤ 3 then 6 else 4)) else (if cc ≤ 6 then (if cc ≤ 5 then 6 else 3) else (if cc ≤ 7 then 3 else 5)))
+      else
+        if rr ≤ 9 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 4) else 6) else (if cc ≤ 3 then 3 else 5)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 1) else (if cc ≤ 7 then 2 else 1)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 3) else (if cc ≤ 3 then 1 else 6)) else (if cc ≤ 6 then (if cc ≤ 5 then 2 else 0) else (if cc ≤ 7 then 1 else 4)))
+    else
+      if rr ≤ 12 then
+        if rr ≤ 11 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 5) else (if cc ≤ 3 then 3 else 3)) else (if cc ≤ 6 then (if cc ≤ 5 then 1 else 6) else (if cc ≤ 7 then 4 else 2)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 6) else 2) else (if cc ≤ 3 then 5 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 5) else (if cc ≤ 7 then 1 else 2)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 6) else 3) else (if cc ≤ 3 then 4 else 3)) else (if cc ≤ 6 then (if cc ≤ 5 then 0 else 2) else (if cc ≤ 7 then 6 else 1)))
 
 private def fineY134 (r : Fin 14) (c : Fin 9) : ZMod 19 :=
-  (fineY134Arr.getD r.1 #[]).getD c.1 0
+  let rr := r.1
+  let cc := c.1
+  if rr ≤ 6 then
+    if rr ≤ 3 then
+      if rr ≤ 1 then
+        if rr ≤ 0 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 6) else 11) else (if cc ≤ 3 then 18 else 17)) else (if cc ≤ 6 then (if cc ≤ 5 then 16 else 13) else (if cc ≤ 7 then 7 else 10)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 2) else (if cc ≤ 3 then 10 else 12)) else (if cc ≤ 6 then (if cc ≤ 5 then 7 else 15) else (if cc ≤ 7 then 5 else 13)))
+      else
+        if rr ≤ 2 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 15) else (if cc ≤ 3 then 16 else 2)) else (if cc ≤ 6 then (if cc ≤ 5 then 7 else 8) else (if cc ≤ 7 then 13 else 11)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 9) else 3) else (if cc ≤ 3 then 10 else 15)) else (if cc ≤ 6 then (if cc ≤ 5 then 5 else 7) else (if cc ≤ 7 then 14 else 16)))
+    else
+      if rr ≤ 5 then
+        if rr ≤ 4 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 14) else 1) else (if cc ≤ 3 then 12 else 9)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 5) else (if cc ≤ 7 then 7 else 8)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 16) else (if cc ≤ 3 then 7 else 6)) else (if cc ≤ 6 then (if cc ≤ 5 then 2 else 18) else (if cc ≤ 7 then 1 else 4)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 10) else 8) else (if cc ≤ 3 then 11 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 12 else 5) else (if cc ≤ 7 then 16 else 4)))
+  else
+    if rr ≤ 10 then
+      if rr ≤ 8 then
+        if rr ≤ 7 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 11) else (if cc ≤ 3 then 10 else 4)) else (if cc ≤ 6 then (if cc ≤ 5 then 8 else 12) else (if cc ≤ 7 then 2 else 3)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 14) else 8) else (if cc ≤ 3 then 10 else 17)) else (if cc ≤ 6 then (if cc ≤ 5 then 18 else 4) else (if cc ≤ 7 then 15 else 1)))
+      else
+        if rr ≤ 9 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 17) else 12) else (if cc ≤ 3 then 9 else 3)) else (if cc ≤ 6 then (if cc ≤ 5 then 15 else 10) else (if cc ≤ 7 then 5 else 1)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 15) else 5) else (if cc ≤ 3 then 11 else 14)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 1) else (if cc ≤ 7 then 18 else 3)))
+    else
+      if rr ≤ 12 then
+        if rr ≤ 11 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 4) else (if cc ≤ 3 then 18 else 10)) else (if cc ≤ 6 then (if cc ≤ 5 then 14 else 9) else (if cc ≤ 7 then 3 else 5)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 16) else 9) else (if cc ≤ 3 then 7 else 15)) else (if cc ≤ 6 then (if cc ≤ 5 then 17 else 12) else (if cc ≤ 7 then 6 else 13)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 8) else 12) else (if cc ≤ 3 then 7 else 5)) else (if cc ≤ 6 then (if cc ≤ 5 then 18 else 17) else (if cc ≤ 7 then 10 else 3)))
 
 private lemma sq134_nz : ∀ m : Fin 9, sq134 m ≠ 0 := by
   decide +kernel
@@ -168,10 +285,7 @@ abbrev GF27Vec := ZMod 3 × ZMod 3 × ZMod 3
 
 def gf27ToFin (v : GF27Vec) : Fin 27 :=
   ⟨v.1.val + 3 * v.2.1.val + 9 * v.2.2.val, by
-    have h0 := v.1.val_lt
-    have h1 := v.2.1.val_lt
-    have h2 := v.2.2.val_lt
-    omega⟩
+    have h0 := v.1.val_lt; have h1 := v.2.1.val_lt; have h2 := v.2.2.val_lt; omega⟩
 
 def finToGF27 (i : Fin 27) : GF27Vec :=
   (((i.1 % 3 : ℕ) : ZMod 3), (((i.1 / 3) % 3 : ℕ) : ZMod 3), (((i.1 / 9) % 3 : ℕ) : ZMod 3))
@@ -190,12 +304,8 @@ def gf27Equiv : GF27Vec ≃ Fin 27 where
 
 /-- Multiplication in `GF(27) = F_3[X]/(X^3 + 2X + 2)`. -/
 def gf27Mul (x y : GF27Vec) : GF27Vec :=
-  let a0 := x.1
-  let a1 := x.2.1
-  let a2 := x.2.2
-  let b0 := y.1
-  let b1 := y.2.1
-  let b2 := y.2.2
+  let a0 := x.1; let a1 := x.2.1; let a2 := x.2.2
+  let b0 := y.1; let b1 := y.2.1; let b2 := y.2.2
   let p0 := a0 * b0
   let p1 := a0 * b1 + a1 * b0
   let p2 := a0 * b2 + a1 * b1 + a2 * b0
@@ -203,69 +313,354 @@ def gf27Mul (x y : GF27Vec) : GF27Vec :=
   let p4 := a2 * b2
   (p0 + p3, p1 + p3 + p4, p2 + p4)
 
-private def sq27Arr : Array GF27Vec := #[(1, 0, 0), (0, 1, 0), (1, 1, 0), (2, 1, 0), (0, 0, 1), (2, 0, 1), (0, 1, 1), (1, 1, 1), (0, 2, 1), (1, 2, 1), (2, 0, 2), (1, 1, 2), (1, 2, 2)]
+private lemma gf27Mul_sub (x y₁ y₂ : GF27Vec) : gf27Mul x y₁ - gf27Mul x y₂ = gf27Mul x (y₁ - y₂) := by
+  rcases x with ⟨a0, a1, a2⟩; rcases y₁ with ⟨b0, b1, b2⟩; rcases y₂ with ⟨c0, c1, c2⟩
+  ext <;> dsimp [gf27Mul] <;> ring
 
-private def chi27Arr : Array Int := #[0, 1, -1, 1, 1, 1, -1, -1, -1, 1, -1, 1, 1, 1, -1, 1, 1, -1, -1, -1, 1, -1, 1, -1, -1, 1, -1]
+private lemma gf27Mul_assoc (x y z : GF27Vec) : gf27Mul (gf27Mul x y) z = gf27Mul x (gf27Mul y z) := by
+  rcases x with ⟨a0, a1, a2⟩; rcases y with ⟨b0, b1, b2⟩; rcases z with ⟨c0, c1, c2⟩
+  ext <;> dsimp [gf27Mul] <;> ring
 
-private def gf27Scale (m : Fin 13) (y : GF27Vec) : GF27Vec :=
-  gf27Mul (sq27Arr.getD m.1 (0, 0, 0)) y
+private lemma gf27Mul_one (x : GF27Vec) : gf27Mul x (1, 0, 0) = x := by
+  rcases x with ⟨a0, a1, a2⟩
+  ext <;> dsimp [gf27Mul] <;> ring
 
-private def gf27Chi (y : GF27Vec) : Int :=
-  chi27Arr.getD (gf27ToFin y).1 0
+private lemma gf27Mul_zero (x : GF27Vec) : gf27Mul 0 x = 0 := by
+  rcases x with ⟨a0, a1, a2⟩
+  ext <;> dsimp [gf27Mul] <;> ring
 
-private lemma gf27Scale_ok : checkScaleSystem gf27Equiv gf27Scale gf27Chi = true := by
-  decide +kernel
+private def sq27 (i : Fin 13) : GF27Vec :=
+  let k := i.1
+  if k ≤ 6 then
+    if k ≤ 3 then
+      if k ≤ 1 then
+        if k ≤ 0 then
+          (1, 0, 0)
+        else
+          (0, 1, 0)
+      else
+        if k ≤ 2 then
+          (1, 1, 0)
+        else
+          (2, 1, 0)
+    else
+      if k ≤ 5 then
+        if k ≤ 4 then
+          (0, 0, 1)
+        else
+          (2, 0, 1)
+      else
+        (0, 1, 1)
+  else
+    if k ≤ 9 then
+      if k ≤ 8 then
+        if k ≤ 7 then
+          (1, 1, 1)
+        else
+          (0, 2, 1)
+      else
+        (1, 2, 1)
+    else
+      if k ≤ 11 then
+        if k ≤ 10 then
+          (2, 0, 2)
+        else
+          (1, 1, 2)
+      else
+        (1, 2, 2)
 
-private def coarseH190Arr : Array (Array (ZMod 7)) :=
-  #[
-    #[0, 5, 0, 1, 4, 2, 2, 4, 1],
-    #[0, 6, 1, 4, 2, 2, 4, 1, 0],
-    #[0, 0, 4, 2, 2, 4, 1, 0, 1],
-    #[0, 1, 2, 2, 4, 1, 0, 1, 4],
-    #[0, 2, 2, 4, 1, 0, 1, 4, 2],
-    #[0, 3, 4, 1, 0, 1, 4, 2, 2],
-    #[0, 4, 1, 0, 1, 4, 2, 2, 4],
-    #[0, 4, 0, 3, 5, 6, 6, 5, 3],
-    #[0, 5, 3, 5, 6, 6, 5, 3, 0],
-    #[0, 6, 5, 6, 6, 5, 3, 0, 3],
-    #[0, 0, 6, 6, 5, 3, 0, 3, 5],
-    #[0, 1, 6, 5, 3, 0, 3, 5, 6],
-    #[0, 2, 5, 3, 0, 3, 5, 6, 6],
-    #[0, 3, 3, 0, 3, 5, 6, 6, 5]
-  ]
+private def inv27 (i : GF27Vec) : GF27Vec :=
+  let k := (gf27ToFin i).1
+  if k ≤ 13 then
+    if k ≤ 6 then
+      if k ≤ 3 then
+        if k ≤ 1 then
+          if k ≤ 0 then
+            (0, 0, 0)
+          else
+            (1, 0, 0)
+        else
+          if k ≤ 2 then
+            (2, 0, 0)
+          else
+            (2, 0, 1)
+      else
+        if k ≤ 5 then
+          if k ≤ 4 then
+            (0, 2, 1)
+          else
+            (0, 1, 1)
+        else
+          (1, 0, 2)
+    else
+      if k ≤ 10 then
+        if k ≤ 8 then
+          if k ≤ 7 then
+            (0, 2, 2)
+          else
+            (0, 1, 2)
+        else
+          if k ≤ 9 then
+            (1, 1, 2)
+          else
+            (2, 2, 2)
+      else
+        if k ≤ 12 then
+          if k ≤ 11 then
+            (0, 1, 0)
+          else
+            (2, 1, 0)
+        else
+          (2, 0, 2)
+  else
+    if k ≤ 20 then
+      if k ≤ 17 then
+        if k ≤ 15 then
+          if k ≤ 14 then
+            (2, 1, 2)
+          else
+            (1, 1, 0)
+        else
+          if k ≤ 16 then
+            (1, 2, 2)
+          else
+            (0, 0, 2)
+      else
+        if k ≤ 19 then
+          if k ≤ 18 then
+            (2, 2, 1)
+          else
+            (0, 2, 0)
+        else
+          (1, 1, 1)
+    else
+      if k ≤ 23 then
+        if k ≤ 22 then
+          if k ≤ 21 then
+            (2, 2, 0)
+          else
+            (0, 0, 1)
+        else
+          (2, 1, 1)
+      else
+        if k ≤ 25 then
+          if k ≤ 24 then
+            (1, 2, 0)
+          else
+            (1, 2, 1)
+        else
+          (1, 0, 1)
 
-private def fineY190Arr : Array (Array GF27Vec) :=
-  #[
-    #[(0, 0, 0), (2, 1, 0), (1, 2, 2), (2, 0, 2), (2, 1, 1), (1, 1, 1), (2, 1, 2), (0, 1, 2), (2, 2, 0)],
-    #[(0, 0, 0), (1, 2, 0), (2, 0, 1), (1, 1, 0), (0, 0, 2), (1, 0, 2), (2, 1, 2), (0, 2, 0), (0, 1, 1)],
-    #[(0, 0, 0), (0, 0, 1), (2, 0, 0), (2, 0, 1), (1, 2, 1), (1, 0, 0), (2, 1, 1), (2, 0, 2), (1, 1, 0)],
-    #[(0, 0, 0), (1, 1, 0), (2, 2, 1), (1, 0, 2), (2, 0, 1), (2, 1, 1), (0, 0, 2), (0, 1, 0), (0, 2, 1)],
-    #[(0, 0, 0), (2, 1, 0), (1, 2, 1), (0, 0, 2), (1, 2, 2), (1, 0, 2), (0, 1, 0), (1, 1, 1), (1, 1, 2)],
-    #[(0, 0, 0), (0, 1, 2), (2, 0, 2), (2, 2, 2), (1, 1, 1), (1, 1, 2), (0, 0, 1), (0, 2, 0), (2, 1, 1)],
-    #[(0, 0, 0), (0, 1, 0), (0, 0, 2), (2, 1, 1), (1, 0, 2), (2, 1, 2), (2, 1, 0), (1, 0, 0), (0, 1, 2)],
-    #[(0, 0, 0), (2, 2, 2), (2, 2, 1), (2, 1, 2), (0, 1, 2), (2, 0, 1), (2, 0, 2), (0, 2, 2), (1, 1, 2)],
-    #[(0, 0, 0), (0, 1, 2), (2, 0, 0), (0, 1, 0), (2, 1, 1), (1, 2, 0), (0, 1, 1), (1, 0, 0), (2, 1, 2)],
-    #[(0, 0, 0), (0, 0, 1), (2, 1, 1), (0, 1, 0), (0, 1, 1), (1, 1, 2), (1, 1, 1), (0, 2, 0), (2, 1, 2)],
-    #[(0, 0, 0), (2, 1, 1), (0, 1, 0), (2, 1, 2), (1, 1, 1), (2, 2, 1), (0, 1, 1), (1, 2, 0), (2, 0, 0)],
-    #[(0, 0, 0), (1, 2, 0), (2, 0, 0), (2, 1, 1), (2, 0, 2), (1, 2, 2), (0, 0, 2), (1, 0, 0), (1, 2, 1)],
-    #[(0, 0, 0), (2, 2, 2), (0, 1, 0), (2, 0, 2), (2, 0, 0), (1, 1, 2), (0, 2, 0), (1, 2, 2), (1, 0, 2)],
-    #[(0, 0, 0), (2, 1, 0), (0, 0, 1), (1, 2, 2), (1, 0, 2), (1, 2, 0), (2, 2, 0), (2, 1, 1), (0, 1, 0)]
-  ]
+private def gf27Chi (i : GF27Vec) : Int :=
+  let k := (gf27ToFin i).1
+  if k ≤ 13 then
+    if k ≤ 6 then
+      if k ≤ 3 then
+        if k ≤ 1 then
+          if k ≤ 0 then
+            0
+          else
+            1
+        else
+          if k ≤ 2 then
+            -1
+          else
+            1
+      else
+        if k ≤ 5 then
+          if k ≤ 4 then
+            1
+          else
+            1
+        else
+          -1
+    else
+      if k ≤ 10 then
+        if k ≤ 8 then
+          if k ≤ 7 then
+            -1
+          else
+            -1
+        else
+          if k ≤ 9 then
+            1
+          else
+            -1
+      else
+        if k ≤ 12 then
+          if k ≤ 11 then
+            1
+          else
+            1
+        else
+          1
+  else
+    if k ≤ 20 then
+      if k ≤ 17 then
+        if k ≤ 15 then
+          if k ≤ 14 then
+            -1
+          else
+            1
+        else
+          if k ≤ 16 then
+            1
+          else
+            -1
+      else
+        if k ≤ 19 then
+          if k ≤ 18 then
+            -1
+          else
+            -1
+        else
+          1
+    else
+      if k ≤ 23 then
+        if k ≤ 22 then
+          if k ≤ 21 then
+            -1
+          else
+            1
+        else
+          -1
+      else
+        if k ≤ 25 then
+          if k ≤ 24 then
+            -1
+          else
+            1
+        else
+          -1
 
 private def coarseH190 (r : Fin 14) (c : Fin 9) : ZMod 7 :=
-  (coarseH190Arr.getD r.1 #[]).getD c.1 0
+  let rr := r.1
+  let cc := c.1
+  if rr ≤ 6 then
+    if rr ≤ 3 then
+      if rr ≤ 1 then
+        if rr ≤ 0 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 0) else (if cc ≤ 3 then 1 else 4)) else (if cc ≤ 6 then (if cc ≤ 5 then 2 else 2) else (if cc ≤ 7 then 4 else 1)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 6) else 1) else (if cc ≤ 3 then 4 else 2)) else (if cc ≤ 6 then (if cc ≤ 5 then 2 else 4) else (if cc ≤ 7 then 1 else 0)))
+      else
+        if rr ≤ 2 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 0) else 4) else (if cc ≤ 3 then 2 else 2)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 1) else (if cc ≤ 7 then 0 else 1)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 2) else (if cc ≤ 3 then 2 else 4)) else (if cc ≤ 6 then (if cc ≤ 5 then 1 else 0) else (if cc ≤ 7 then 1 else 4)))
+    else
+      if rr ≤ 5 then
+        if rr ≤ 4 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 2) else (if cc ≤ 3 then 4 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 0 else 1) else (if cc ≤ 7 then 4 else 2)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 4) else (if cc ≤ 3 then 1 else 0)) else (if cc ≤ 6 then (if cc ≤ 5 then 1 else 4) else (if cc ≤ 7 then 2 else 2)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 4) else 1) else (if cc ≤ 3 then 0 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 2) else (if cc ≤ 7 then 2 else 4)))
+  else
+    if rr ≤ 10 then
+      if rr ≤ 8 then
+        if rr ≤ 7 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 4) else 0) else (if cc ≤ 3 then 3 else 5)) else (if cc ≤ 6 then (if cc ≤ 5 then 6 else 6) else (if cc ≤ 7 then 5 else 3)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 3) else (if cc ≤ 3 then 5 else 6)) else (if cc ≤ 6 then (if cc ≤ 5 then 6 else 5) else (if cc ≤ 7 then 3 else 0)))
+      else
+        if rr ≤ 9 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 6) else 5) else (if cc ≤ 3 then 6 else 6)) else (if cc ≤ 6 then (if cc ≤ 5 then 5 else 3) else (if cc ≤ 7 then 0 else 3)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 0) else 6) else (if cc ≤ 3 then 6 else 5)) else (if cc ≤ 6 then (if cc ≤ 5 then 3 else 0) else (if cc ≤ 7 then 3 else 5)))
+    else
+      if rr ≤ 12 then
+        if rr ≤ 11 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 6) else (if cc ≤ 3 then 5 else 3)) else (if cc ≤ 6 then (if cc ≤ 5 then 0 else 3) else (if cc ≤ 7 then 5 else 6)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 5) else (if cc ≤ 3 then 3 else 0)) else (if cc ≤ 6 then (if cc ≤ 5 then 3 else 5) else (if cc ≤ 7 then 6 else 6)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 3) else (if cc ≤ 3 then 0 else 3)) else (if cc ≤ 6 then (if cc ≤ 5 then 5 else 6) else (if cc ≤ 7 then 6 else 5)))
 
 private def fineY190 (r : Fin 14) (c : Fin 9) : GF27Vec :=
-  (fineY190Arr.getD r.1 #[]).getD c.1 (0, 0, 0)
+  let rr := r.1
+  let cc := c.1
+  if rr ≤ 6 then
+    if rr ≤ 3 then
+      if rr ≤ 1 then
+        if rr ≤ 0 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then (0, 0, 0) else (2, 1, 0)) else (1, 2, 2)) else (if cc ≤ 3 then (2, 0, 2) else (2, 1, 1))) else (if cc ≤ 6 then (if cc ≤ 5 then (1, 1, 1) else (2, 1, 2)) else (if cc ≤ 7 then (0, 1, 2) else (2, 2, 0))))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then (0, 0, 0) else (1, 2, 0)) else (2, 0, 1)) else (if cc ≤ 3 then (1, 1, 0) else (0, 0, 2))) else (if cc ≤ 6 then (if cc ≤ 5 then (1, 0, 2) else (2, 1, 2)) else (if cc ≤ 7 then (0, 2, 0) else (0, 1, 1))))
+      else
+        if rr ≤ 2 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then (0, 0, 0) else (0, 0, 1)) else (2, 0, 0)) else (if cc ≤ 3 then (2, 0, 1) else (1, 2, 1))) else (if cc ≤ 6 then (if cc ≤ 5 then (1, 0, 0) else (2, 1, 1)) else (if cc ≤ 7 then (2, 0, 2) else (1, 1, 0))))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then (0, 0, 0) else (1, 1, 0)) else (2, 2, 1)) else (if cc ≤ 3 then (1, 0, 2) else (2, 0, 1))) else (if cc ≤ 6 then (if cc ≤ 5 then (2, 1, 1) else (0, 0, 2)) else (if cc ≤ 7 then (0, 1, 0) else (0, 2, 1))))
+    else
+      if rr ≤ 5 then
+        if rr ≤ 4 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then (0, 0, 0) else (2, 1, 0)) else (1, 2, 1)) else (if cc ≤ 3 then (0, 0, 2) else (1, 2, 2))) else (if cc ≤ 6 then (if cc ≤ 5 then (1, 0, 2) else (0, 1, 0)) else (if cc ≤ 7 then (1, 1, 1) else (1, 1, 2))))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then (0, 0, 0) else (0, 1, 2)) else (2, 0, 2)) else (if cc ≤ 3 then (2, 2, 2) else (1, 1, 1))) else (if cc ≤ 6 then (if cc ≤ 5 then (1, 1, 2) else (0, 0, 1)) else (if cc ≤ 7 then (0, 2, 0) else (2, 1, 1))))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then (0, 0, 0) else (0, 1, 0)) else (0, 0, 2)) else (if cc ≤ 3 then (2, 1, 1) else (1, 0, 2))) else (if cc ≤ 6 then (if cc ≤ 5 then (2, 1, 2) else (2, 1, 0)) else (if cc ≤ 7 then (1, 0, 0) else (0, 1, 2))))
+  else
+    if rr ≤ 10 then
+      if rr ≤ 8 then
+        if rr ≤ 7 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then (0, 0, 0) else (2, 2, 2)) else (2, 2, 1)) else (if cc ≤ 3 then (2, 1, 2) else (0, 1, 2))) else (if cc ≤ 6 then (if cc ≤ 5 then (2, 0, 1) else (2, 0, 2)) else (if cc ≤ 7 then (0, 2, 2) else (1, 1, 2))))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then (0, 0, 0) else (0, 1, 2)) else (2, 0, 0)) else (if cc ≤ 3 then (0, 1, 0) else (2, 1, 1))) else (if cc ≤ 6 then (if cc ≤ 5 then (1, 2, 0) else (0, 1, 1)) else (if cc ≤ 7 then (1, 0, 0) else (2, 1, 2))))
+      else
+        if rr ≤ 9 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then (0, 0, 0) else (0, 0, 1)) else (2, 1, 1)) else (if cc ≤ 3 then (0, 1, 0) else (0, 1, 1))) else (if cc ≤ 6 then (if cc ≤ 5 then (1, 1, 2) else (1, 1, 1)) else (if cc ≤ 7 then (0, 2, 0) else (2, 1, 2))))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then (0, 0, 0) else (2, 1, 1)) else (0, 1, 0)) else (if cc ≤ 3 then (2, 1, 2) else (1, 1, 1))) else (if cc ≤ 6 then (if cc ≤ 5 then (2, 2, 1) else (0, 1, 1)) else (if cc ≤ 7 then (1, 2, 0) else (2, 0, 0))))
+    else
+      if rr ≤ 12 then
+        if rr ≤ 11 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then (0, 0, 0) else (1, 2, 0)) else (2, 0, 0)) else (if cc ≤ 3 then (2, 1, 1) else (2, 0, 2))) else (if cc ≤ 6 then (if cc ≤ 5 then (1, 2, 2) else (0, 0, 2)) else (if cc ≤ 7 then (1, 0, 0) else (1, 2, 1))))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then (0, 0, 0) else (2, 2, 2)) else (0, 1, 0)) else (if cc ≤ 3 then (2, 0, 2) else (2, 0, 0))) else (if cc ≤ 6 then (if cc ≤ 5 then (1, 1, 2) else (0, 2, 0)) else (if cc ≤ 7 then (1, 2, 2) else (1, 0, 2))))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then (0, 0, 0) else (2, 1, 0)) else (0, 0, 1)) else (if cc ≤ 3 then (1, 2, 2) else (1, 0, 2))) else (if cc ≤ 6 then (if cc ≤ 5 then (1, 2, 0) else (2, 2, 0)) else (if cc ≤ 7 then (2, 1, 1) else (0, 1, 0))))
+
+private def gf27Scale (m : Fin 13) (y : GF27Vec) : GF27Vec :=
+  gf27Mul (sq27 m) y
+
+private lemma inv27_mul : ∀ d : GF27Vec, d ≠ 0 → gf27Mul d (inv27 d) = (1, 0, 0) := by
+  decide +kernel
+
+private lemma sq27_nz : ∀ m : Fin 13, sq27 m ≠ 0 := by
+  decide +kernel
+
+private lemma sq27_inj : Function.Injective sq27 := by
+  intro m₁ m₂; revert m₁ m₂; decide +kernel
+
+private lemma gf27Scale_nz (m : Fin 13) (d : GF27Vec) (hd : d ≠ 0) : gf27Scale m d ≠ 0 := by
+  intro h0
+  have h1 : gf27Mul (gf27Mul (sq27 m) d) (inv27 d) = gf27Mul 0 (inv27 d) :=
+    congrArg (fun z => gf27Mul z (inv27 d)) h0
+  rw [gf27Mul_assoc, inv27_mul d hd, gf27Mul_one, gf27Mul_zero] at h1
+  exact sq27_nz m h1
+
+private lemma gf27Scale_inj (d : GF27Vec) (hd : d ≠ 0) :
+    Function.Injective (fun m : Fin 13 => gf27Scale m d) := by
+  intro m₁ m₂ hEq
+  have h1 : gf27Mul (gf27Mul (sq27 m₁) d) (inv27 d) = gf27Mul (gf27Mul (sq27 m₂) d) (inv27 d) :=
+    congrArg (fun z => gf27Mul z (inv27 d)) hEq
+  rw [gf27Mul_assoc, gf27Mul_assoc, inv27_mul d hd, gf27Mul_one, gf27Mul_one] at h1
+  exact sq27_inj h1
+
+private lemma gf27Scale_chi : ∀ m : Fin 13, ∀ d : GF27Vec, gf27Chi (gf27Scale m d) = gf27Chi d := by
+  decide +kernel
 
 private lemma seed190_ok : checkQuadSeed coarseH190 fineY190 gf27Chi = true := by
   decide +kernel
 
 /-- New world-record lower bound `7 ≤ maxMOLS 190` (improving `6` in Miller et al. 2024 and Rosin 2026). -/
 theorem seven_le_maxMOLS_190 : 7 ≤ maxMOLS 190 :=
-  le_maxMOLS_of_checkedScaleQuadSeed (h := 7) (q := 27) (s := 13) (k := 7)
+  le_maxMOLS_of_quadSeed (h := 7) (q := 27) (s := 13) (k := 7)
     (by decide) (by decide) (by decide)
-    zmod7Equiv gf27Equiv gf27Scale gf27Chi gf27Scale_ok
+    zmod7Equiv gf27Equiv gf27Scale gf27Chi rfl
+    (fun m y₁ y₂ => gf27Mul_sub (sq27 m) y₂ y₁)
+    gf27Scale_nz gf27Scale_chi gf27Scale_inj
     coarseH190 fineY190 seed190_ok holeGF8 (0, 0) holeGF8_zero
 
 end OrderOneNinety
@@ -276,57 +671,224 @@ section OrderTwoZeroFour
 
 private instance primeFact29 : Fact (Nat.Prime 29) := ⟨by decide +kernel⟩
 
-private def sq204Arr : Array (ZMod 29) := #[1, 4, 5, 6, 7, 9, 13, 16, 20, 22, 23, 24, 25, 28]
+private def sq204 (i : Fin 14) : ZMod 29 :=
+  let k := i.1
+  if k ≤ 6 then
+    if k ≤ 3 then
+      if k ≤ 1 then
+        if k ≤ 0 then
+          1
+        else
+          4
+      else
+        if k ≤ 2 then
+          5
+        else
+          6
+    else
+      if k ≤ 5 then
+        if k ≤ 4 then
+          7
+        else
+          9
+      else
+        13
+  else
+    if k ≤ 10 then
+      if k ≤ 8 then
+        if k ≤ 7 then
+          16
+        else
+          20
+      else
+        if k ≤ 9 then
+          22
+        else
+          23
+    else
+      if k ≤ 12 then
+        if k ≤ 11 then
+          24
+        else
+          25
+      else
+        28
 
-private def chi204Arr : Array Int := #[0, 1, -1, -1, 1, 1, 1, 1, -1, 1, -1, -1, -1, 1, -1, -1, 1, -1, -1, -1, 1, -1, 1, 1, 1, 1, -1, -1, 1]
-
-private def sq204 (m : Fin 14) : ZMod 29 :=
-  sq204Arr.getD m.1 0
-
-private def chi204 (d : ZMod 29) : Int :=
-  chi204Arr.getD d.val 0
-
-private def coarseH204Arr : Array (Array (ZMod 7)) :=
-  #[
-    #[0, 5, 0, 1, 4, 2, 2, 4, 1],
-    #[0, 6, 1, 4, 2, 2, 4, 1, 0],
-    #[0, 0, 4, 2, 2, 4, 1, 0, 1],
-    #[0, 1, 2, 2, 4, 1, 0, 1, 4],
-    #[0, 2, 2, 4, 1, 0, 1, 4, 2],
-    #[0, 3, 4, 1, 0, 1, 4, 2, 2],
-    #[0, 4, 1, 0, 1, 4, 2, 2, 4],
-    #[0, 4, 0, 3, 5, 6, 6, 5, 3],
-    #[0, 5, 3, 5, 6, 6, 5, 3, 0],
-    #[0, 6, 5, 6, 6, 5, 3, 0, 3],
-    #[0, 0, 6, 6, 5, 3, 0, 3, 5],
-    #[0, 1, 6, 5, 3, 0, 3, 5, 6],
-    #[0, 2, 5, 3, 0, 3, 5, 6, 6],
-    #[0, 3, 3, 0, 3, 5, 6, 6, 5]
-  ]
-
-private def fineY204Arr : Array (Array (ZMod 29)) :=
-  #[
-    #[0, 5, 24, 21, 12, 18, 6, 15, 3],
-    #[0, 10, 9, 4, 11, 20, 21, 3, 14],
-    #[0, 5, 2, 11, 9, 26, 1, 16, 7],
-    #[0, 10, 2, 22, 7, 12, 8, 16, 17],
-    #[0, 3, 1, 17, 22, 21, 8, 24, 4],
-    #[0, 9, 16, 24, 1, 4, 7, 18, 12],
-    #[0, 4, 8, 21, 10, 5, 11, 7, 6],
-    #[0, 26, 27, 10, 16, 7, 6, 11, 3],
-    #[0, 2, 6, 17, 1, 12, 10, 3, 25],
-    #[0, 13, 10, 26, 17, 2, 28, 8, 20],
-    #[0, 8, 24, 5, 17, 15, 4, 7, 22],
-    #[0, 5, 26, 24, 13, 1, 8, 6, 25],
-    #[0, 1, 4, 7, 15, 25, 23, 19, 11],
-    #[0, 21, 27, 5, 3, 16, 18, 7, 2]
-  ]
+private def chi204 (i : ZMod 29) : Int :=
+  let k := i.val
+  if k ≤ 14 then
+    if k ≤ 7 then
+      if k ≤ 3 then
+        if k ≤ 1 then
+          if k ≤ 0 then
+            0
+          else
+            1
+        else
+          if k ≤ 2 then
+            -1
+          else
+            -1
+      else
+        if k ≤ 5 then
+          if k ≤ 4 then
+            1
+          else
+            1
+        else
+          if k ≤ 6 then
+            1
+          else
+            1
+    else
+      if k ≤ 11 then
+        if k ≤ 9 then
+          if k ≤ 8 then
+            -1
+          else
+            1
+        else
+          if k ≤ 10 then
+            -1
+          else
+            -1
+      else
+        if k ≤ 13 then
+          if k ≤ 12 then
+            -1
+          else
+            1
+        else
+          -1
+  else
+    if k ≤ 21 then
+      if k ≤ 18 then
+        if k ≤ 16 then
+          if k ≤ 15 then
+            -1
+          else
+            1
+        else
+          if k ≤ 17 then
+            -1
+          else
+            -1
+      else
+        if k ≤ 20 then
+          if k ≤ 19 then
+            -1
+          else
+            1
+        else
+          -1
+    else
+      if k ≤ 25 then
+        if k ≤ 23 then
+          if k ≤ 22 then
+            1
+          else
+            1
+        else
+          if k ≤ 24 then
+            1
+          else
+            1
+      else
+        if k ≤ 27 then
+          if k ≤ 26 then
+            -1
+          else
+            -1
+        else
+          1
 
 private def coarseH204 (r : Fin 14) (c : Fin 9) : ZMod 7 :=
-  (coarseH204Arr.getD r.1 #[]).getD c.1 0
+  let rr := r.1
+  let cc := c.1
+  if rr ≤ 6 then
+    if rr ≤ 3 then
+      if rr ≤ 1 then
+        if rr ≤ 0 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 0) else (if cc ≤ 3 then 1 else 4)) else (if cc ≤ 6 then (if cc ≤ 5 then 2 else 2) else (if cc ≤ 7 then 4 else 1)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 6) else 1) else (if cc ≤ 3 then 4 else 2)) else (if cc ≤ 6 then (if cc ≤ 5 then 2 else 4) else (if cc ≤ 7 then 1 else 0)))
+      else
+        if rr ≤ 2 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 0) else 4) else (if cc ≤ 3 then 2 else 2)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 1) else (if cc ≤ 7 then 0 else 1)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 2) else (if cc ≤ 3 then 2 else 4)) else (if cc ≤ 6 then (if cc ≤ 5 then 1 else 0) else (if cc ≤ 7 then 1 else 4)))
+    else
+      if rr ≤ 5 then
+        if rr ≤ 4 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 2) else (if cc ≤ 3 then 4 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 0 else 1) else (if cc ≤ 7 then 4 else 2)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 4) else (if cc ≤ 3 then 1 else 0)) else (if cc ≤ 6 then (if cc ≤ 5 then 1 else 4) else (if cc ≤ 7 then 2 else 2)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 4) else 1) else (if cc ≤ 3 then 0 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 2) else (if cc ≤ 7 then 2 else 4)))
+  else
+    if rr ≤ 10 then
+      if rr ≤ 8 then
+        if rr ≤ 7 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 4) else 0) else (if cc ≤ 3 then 3 else 5)) else (if cc ≤ 6 then (if cc ≤ 5 then 6 else 6) else (if cc ≤ 7 then 5 else 3)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 3) else (if cc ≤ 3 then 5 else 6)) else (if cc ≤ 6 then (if cc ≤ 5 then 6 else 5) else (if cc ≤ 7 then 3 else 0)))
+      else
+        if rr ≤ 9 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 6) else 5) else (if cc ≤ 3 then 6 else 6)) else (if cc ≤ 6 then (if cc ≤ 5 then 5 else 3) else (if cc ≤ 7 then 0 else 3)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 0) else 6) else (if cc ≤ 3 then 6 else 5)) else (if cc ≤ 6 then (if cc ≤ 5 then 3 else 0) else (if cc ≤ 7 then 3 else 5)))
+    else
+      if rr ≤ 12 then
+        if rr ≤ 11 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 6) else (if cc ≤ 3 then 5 else 3)) else (if cc ≤ 6 then (if cc ≤ 5 then 0 else 3) else (if cc ≤ 7 then 5 else 6)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 5) else (if cc ≤ 3 then 3 else 0)) else (if cc ≤ 6 then (if cc ≤ 5 then 3 else 5) else (if cc ≤ 7 then 6 else 6)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 3) else (if cc ≤ 3 then 0 else 3)) else (if cc ≤ 6 then (if cc ≤ 5 then 5 else 6) else (if cc ≤ 7 then 6 else 5)))
 
 private def fineY204 (r : Fin 14) (c : Fin 9) : ZMod 29 :=
-  (fineY204Arr.getD r.1 #[]).getD c.1 0
+  let rr := r.1
+  let cc := c.1
+  if rr ≤ 6 then
+    if rr ≤ 3 then
+      if rr ≤ 1 then
+        if rr ≤ 0 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 24) else (if cc ≤ 3 then 21 else 12)) else (if cc ≤ 6 then (if cc ≤ 5 then 18 else 6) else (if cc ≤ 7 then 15 else 3)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 10) else 9) else (if cc ≤ 3 then 4 else 11)) else (if cc ≤ 6 then (if cc ≤ 5 then 20 else 21) else (if cc ≤ 7 then 3 else 14)))
+      else
+        if rr ≤ 2 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 2) else (if cc ≤ 3 then 11 else 9)) else (if cc ≤ 6 then (if cc ≤ 5 then 26 else 1) else (if cc ≤ 7 then 16 else 7)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 10) else 2) else (if cc ≤ 3 then 22 else 7)) else (if cc ≤ 6 then (if cc ≤ 5 then 12 else 8) else (if cc ≤ 7 then 16 else 17)))
+    else
+      if rr ≤ 5 then
+        if rr ≤ 4 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 1) else (if cc ≤ 3 then 17 else 22)) else (if cc ≤ 6 then (if cc ≤ 5 then 21 else 8) else (if cc ≤ 7 then 24 else 4)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 9) else 16) else (if cc ≤ 3 then 24 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 7) else (if cc ≤ 7 then 18 else 12)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 4) else 8) else (if cc ≤ 3 then 21 else 10)) else (if cc ≤ 6 then (if cc ≤ 5 then 5 else 11) else (if cc ≤ 7 then 7 else 6)))
+  else
+    if rr ≤ 10 then
+      if rr ≤ 8 then
+        if rr ≤ 7 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 26) else 27) else (if cc ≤ 3 then 10 else 16)) else (if cc ≤ 6 then (if cc ≤ 5 then 7 else 6) else (if cc ≤ 7 then 11 else 3)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 6) else (if cc ≤ 3 then 17 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 12 else 10) else (if cc ≤ 7 then 3 else 25)))
+      else
+        if rr ≤ 9 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 13) else 10) else (if cc ≤ 3 then 26 else 17)) else (if cc ≤ 6 then (if cc ≤ 5 then 2 else 28) else (if cc ≤ 7 then 8 else 20)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 8) else 24) else (if cc ≤ 3 then 5 else 17)) else (if cc ≤ 6 then (if cc ≤ 5 then 15 else 4) else (if cc ≤ 7 then 7 else 22)))
+    else
+      if rr ≤ 12 then
+        if rr ≤ 11 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 26) else (if cc ≤ 3 then 24 else 13)) else (if cc ≤ 6 then (if cc ≤ 5 then 1 else 8) else (if cc ≤ 7 then 6 else 25)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 4) else (if cc ≤ 3 then 7 else 15)) else (if cc ≤ 6 then (if cc ≤ 5 then 25 else 23) else (if cc ≤ 7 then 19 else 11)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 21) else 27) else (if cc ≤ 3 then 5 else 3)) else (if cc ≤ 6 then (if cc ≤ 5 then 16 else 18) else (if cc ≤ 7 then 7 else 2)))
 
 private lemma sq204_nz : ∀ m : Fin 14, sq204 m ≠ 0 := by
   decide +kernel
@@ -355,57 +917,233 @@ section OrderTwoEighteen
 
 private instance primeFact31 : Fact (Nat.Prime 31) := ⟨by decide +kernel⟩
 
-private def sq218Arr : Array (ZMod 31) := #[1, 2, 4, 5, 7, 8, 9, 10, 14, 16, 18, 19, 20, 25, 28]
+private def sq218 (i : Fin 15) : ZMod 31 :=
+  let k := i.1
+  if k ≤ 7 then
+    if k ≤ 3 then
+      if k ≤ 1 then
+        if k ≤ 0 then
+          1
+        else
+          2
+      else
+        if k ≤ 2 then
+          4
+        else
+          5
+    else
+      if k ≤ 5 then
+        if k ≤ 4 then
+          7
+        else
+          8
+      else
+        if k ≤ 6 then
+          9
+        else
+          10
+  else
+    if k ≤ 11 then
+      if k ≤ 9 then
+        if k ≤ 8 then
+          14
+        else
+          16
+      else
+        if k ≤ 10 then
+          18
+        else
+          19
+    else
+      if k ≤ 13 then
+        if k ≤ 12 then
+          20
+        else
+          25
+      else
+        28
 
-private def chi218Arr : Array Int := #[0, 1, 1, -1, 1, 1, -1, 1, 1, 1, 1, -1, -1, -1, 1, -1, 1, -1, 1, 1, 1, -1, -1, -1, -1, 1, -1, -1, 1, -1, -1]
-
-private def sq218 (m : Fin 15) : ZMod 31 :=
-  sq218Arr.getD m.1 0
-
-private def chi218 (d : ZMod 31) : Int :=
-  chi218Arr.getD d.val 0
-
-private def coarseH218Arr : Array (Array (ZMod 7)) :=
-  #[
-    #[0, 5, 0, 1, 4, 2, 2, 4, 1],
-    #[0, 6, 1, 4, 2, 2, 4, 1, 0],
-    #[0, 0, 4, 2, 2, 4, 1, 0, 1],
-    #[0, 1, 2, 2, 4, 1, 0, 1, 4],
-    #[0, 2, 2, 4, 1, 0, 1, 4, 2],
-    #[0, 3, 4, 1, 0, 1, 4, 2, 2],
-    #[0, 4, 1, 0, 1, 4, 2, 2, 4],
-    #[0, 4, 0, 3, 5, 6, 6, 5, 3],
-    #[0, 5, 3, 5, 6, 6, 5, 3, 0],
-    #[0, 6, 5, 6, 6, 5, 3, 0, 3],
-    #[0, 0, 6, 6, 5, 3, 0, 3, 5],
-    #[0, 1, 6, 5, 3, 0, 3, 5, 6],
-    #[0, 2, 5, 3, 0, 3, 5, 6, 6],
-    #[0, 3, 3, 0, 3, 5, 6, 6, 5]
-  ]
-
-private def fineY218Arr : Array (Array (ZMod 31)) :=
-  #[
-    #[0, 14, 11, 24, 10, 26, 22, 30, 19],
-    #[0, 2, 24, 29, 16, 8, 26, 22, 1],
-    #[0, 14, 15, 30, 22, 28, 17, 18, 3],
-    #[0, 28, 11, 25, 12, 22, 15, 19, 27],
-    #[0, 28, 2, 19, 11, 24, 18, 14, 9],
-    #[0, 1, 7, 8, 11, 10, 20, 13, 26],
-    #[0, 3, 1, 26, 25, 29, 4, 9, 28],
-    #[0, 1, 4, 2, 28, 13, 10, 8, 18],
-    #[0, 13, 17, 19, 20, 9, 14, 18, 30],
-    #[0, 17, 12, 6, 26, 9, 10, 30, 29],
-    #[0, 24, 13, 5, 12, 7, 10, 30, 28],
-    #[0, 17, 28, 27, 13, 4, 3, 24, 23],
-    #[0, 13, 2, 6, 25, 21, 27, 26, 14],
-    #[0, 26, 16, 8, 10, 30, 29, 4, 15]
-  ]
+private def chi218 (i : ZMod 31) : Int :=
+  let k := i.val
+  if k ≤ 15 then
+    if k ≤ 7 then
+      if k ≤ 3 then
+        if k ≤ 1 then
+          if k ≤ 0 then
+            0
+          else
+            1
+        else
+          if k ≤ 2 then
+            1
+          else
+            -1
+      else
+        if k ≤ 5 then
+          if k ≤ 4 then
+            1
+          else
+            1
+        else
+          if k ≤ 6 then
+            -1
+          else
+            1
+    else
+      if k ≤ 11 then
+        if k ≤ 9 then
+          if k ≤ 8 then
+            1
+          else
+            1
+        else
+          if k ≤ 10 then
+            1
+          else
+            -1
+      else
+        if k ≤ 13 then
+          if k ≤ 12 then
+            -1
+          else
+            -1
+        else
+          if k ≤ 14 then
+            1
+          else
+            -1
+  else
+    if k ≤ 23 then
+      if k ≤ 19 then
+        if k ≤ 17 then
+          if k ≤ 16 then
+            1
+          else
+            -1
+        else
+          if k ≤ 18 then
+            1
+          else
+            1
+      else
+        if k ≤ 21 then
+          if k ≤ 20 then
+            1
+          else
+            -1
+        else
+          if k ≤ 22 then
+            -1
+          else
+            -1
+    else
+      if k ≤ 27 then
+        if k ≤ 25 then
+          if k ≤ 24 then
+            -1
+          else
+            1
+        else
+          if k ≤ 26 then
+            -1
+          else
+            -1
+      else
+        if k ≤ 29 then
+          if k ≤ 28 then
+            1
+          else
+            -1
+        else
+          -1
 
 private def coarseH218 (r : Fin 14) (c : Fin 9) : ZMod 7 :=
-  (coarseH218Arr.getD r.1 #[]).getD c.1 0
+  let rr := r.1
+  let cc := c.1
+  if rr ≤ 6 then
+    if rr ≤ 3 then
+      if rr ≤ 1 then
+        if rr ≤ 0 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 0) else (if cc ≤ 3 then 1 else 4)) else (if cc ≤ 6 then (if cc ≤ 5 then 2 else 2) else (if cc ≤ 7 then 4 else 1)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 6) else 1) else (if cc ≤ 3 then 4 else 2)) else (if cc ≤ 6 then (if cc ≤ 5 then 2 else 4) else (if cc ≤ 7 then 1 else 0)))
+      else
+        if rr ≤ 2 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 0) else 4) else (if cc ≤ 3 then 2 else 2)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 1) else (if cc ≤ 7 then 0 else 1)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 2) else (if cc ≤ 3 then 2 else 4)) else (if cc ≤ 6 then (if cc ≤ 5 then 1 else 0) else (if cc ≤ 7 then 1 else 4)))
+    else
+      if rr ≤ 5 then
+        if rr ≤ 4 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 2) else (if cc ≤ 3 then 4 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 0 else 1) else (if cc ≤ 7 then 4 else 2)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 4) else (if cc ≤ 3 then 1 else 0)) else (if cc ≤ 6 then (if cc ≤ 5 then 1 else 4) else (if cc ≤ 7 then 2 else 2)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 4) else 1) else (if cc ≤ 3 then 0 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 2) else (if cc ≤ 7 then 2 else 4)))
+  else
+    if rr ≤ 10 then
+      if rr ≤ 8 then
+        if rr ≤ 7 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 4) else 0) else (if cc ≤ 3 then 3 else 5)) else (if cc ≤ 6 then (if cc ≤ 5 then 6 else 6) else (if cc ≤ 7 then 5 else 3)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 3) else (if cc ≤ 3 then 5 else 6)) else (if cc ≤ 6 then (if cc ≤ 5 then 6 else 5) else (if cc ≤ 7 then 3 else 0)))
+      else
+        if rr ≤ 9 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 6) else 5) else (if cc ≤ 3 then 6 else 6)) else (if cc ≤ 6 then (if cc ≤ 5 then 5 else 3) else (if cc ≤ 7 then 0 else 3)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 0) else 6) else (if cc ≤ 3 then 6 else 5)) else (if cc ≤ 6 then (if cc ≤ 5 then 3 else 0) else (if cc ≤ 7 then 3 else 5)))
+    else
+      if rr ≤ 12 then
+        if rr ≤ 11 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 6) else (if cc ≤ 3 then 5 else 3)) else (if cc ≤ 6 then (if cc ≤ 5 then 0 else 3) else (if cc ≤ 7 then 5 else 6)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 5) else (if cc ≤ 3 then 3 else 0)) else (if cc ≤ 6 then (if cc ≤ 5 then 3 else 5) else (if cc ≤ 7 then 6 else 6)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 3) else (if cc ≤ 3 then 0 else 3)) else (if cc ≤ 6 then (if cc ≤ 5 then 5 else 6) else (if cc ≤ 7 then 6 else 5)))
 
 private def fineY218 (r : Fin 14) (c : Fin 9) : ZMod 31 :=
-  (fineY218Arr.getD r.1 #[]).getD c.1 0
+  let rr := r.1
+  let cc := c.1
+  if rr ≤ 6 then
+    if rr ≤ 3 then
+      if rr ≤ 1 then
+        if rr ≤ 0 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 14) else 11) else (if cc ≤ 3 then 24 else 10)) else (if cc ≤ 6 then (if cc ≤ 5 then 26 else 22) else (if cc ≤ 7 then 30 else 19)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 24) else (if cc ≤ 3 then 29 else 16)) else (if cc ≤ 6 then (if cc ≤ 5 then 8 else 26) else (if cc ≤ 7 then 22 else 1)))
+      else
+        if rr ≤ 2 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 14) else 15) else (if cc ≤ 3 then 30 else 22)) else (if cc ≤ 6 then (if cc ≤ 5 then 28 else 17) else (if cc ≤ 7 then 18 else 3)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 28) else 11) else (if cc ≤ 3 then 25 else 12)) else (if cc ≤ 6 then (if cc ≤ 5 then 22 else 15) else (if cc ≤ 7 then 19 else 27)))
+    else
+      if rr ≤ 5 then
+        if rr ≤ 4 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 28) else 2) else (if cc ≤ 3 then 19 else 11)) else (if cc ≤ 6 then (if cc ≤ 5 then 24 else 18) else (if cc ≤ 7 then 14 else 9)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 7) else (if cc ≤ 3 then 8 else 11)) else (if cc ≤ 6 then (if cc ≤ 5 then 10 else 20) else (if cc ≤ 7 then 13 else 26)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 1) else (if cc ≤ 3 then 26 else 25)) else (if cc ≤ 6 then (if cc ≤ 5 then 29 else 4) else (if cc ≤ 7 then 9 else 28)))
+  else
+    if rr ≤ 10 then
+      if rr ≤ 8 then
+        if rr ≤ 7 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 4) else (if cc ≤ 3 then 2 else 28)) else (if cc ≤ 6 then (if cc ≤ 5 then 13 else 10) else (if cc ≤ 7 then 8 else 18)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 13) else 17) else (if cc ≤ 3 then 19 else 20)) else (if cc ≤ 6 then (if cc ≤ 5 then 9 else 14) else (if cc ≤ 7 then 18 else 30)))
+      else
+        if rr ≤ 9 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 17) else 12) else (if cc ≤ 3 then 6 else 26)) else (if cc ≤ 6 then (if cc ≤ 5 then 9 else 10) else (if cc ≤ 7 then 30 else 29)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 24) else 13) else (if cc ≤ 3 then 5 else 12)) else (if cc ≤ 6 then (if cc ≤ 5 then 7 else 10) else (if cc ≤ 7 then 30 else 28)))
+    else
+      if rr ≤ 12 then
+        if rr ≤ 11 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 17) else 28) else (if cc ≤ 3 then 27 else 13)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 3) else (if cc ≤ 7 then 24 else 23)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 13) else 2) else (if cc ≤ 3 then 6 else 25)) else (if cc ≤ 6 then (if cc ≤ 5 then 21 else 27) else (if cc ≤ 7 then 26 else 14)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 26) else 16) else (if cc ≤ 3 then 8 else 10)) else (if cc ≤ 6 then (if cc ≤ 5 then 30 else 29) else (if cc ≤ 7 then 4 else 15)))
 
 private lemma sq218_nz : ∀ m : Fin 15, sq218 m ≠ 0 := by
   decide +kernel
@@ -434,57 +1172,260 @@ section OrderTwoSixty
 
 private instance primeFact37 : Fact (Nat.Prime 37) := ⟨by decide +kernel⟩
 
-private def sq260Arr : Array (ZMod 37) := #[1, 3, 4, 7, 9, 10, 11, 12, 16, 21, 25, 26, 27, 28, 30, 33, 34, 36]
+private def sq260 (i : Fin 18) : ZMod 37 :=
+  let k := i.1
+  if k ≤ 8 then
+    if k ≤ 4 then
+      if k ≤ 2 then
+        if k ≤ 1 then
+          if k ≤ 0 then
+            1
+          else
+            3
+        else
+          4
+      else
+        if k ≤ 3 then
+          7
+        else
+          9
+    else
+      if k ≤ 6 then
+        if k ≤ 5 then
+          10
+        else
+          11
+      else
+        if k ≤ 7 then
+          12
+        else
+          16
+  else
+    if k ≤ 13 then
+      if k ≤ 11 then
+        if k ≤ 10 then
+          if k ≤ 9 then
+            21
+          else
+            25
+        else
+          26
+      else
+        if k ≤ 12 then
+          27
+        else
+          28
+    else
+      if k ≤ 15 then
+        if k ≤ 14 then
+          30
+        else
+          33
+      else
+        if k ≤ 16 then
+          34
+        else
+          36
 
-private def chi260Arr : Array Int := #[0, 1, -1, 1, 1, -1, -1, 1, -1, 1, 1, 1, 1, -1, -1, -1, 1, -1, -1, -1, -1, 1, -1, -1, -1, 1, 1, 1, 1, -1, 1, -1, -1, 1, 1, -1, 1]
-
-private def sq260 (m : Fin 18) : ZMod 37 :=
-  sq260Arr.getD m.1 0
-
-private def chi260 (d : ZMod 37) : Int :=
-  chi260Arr.getD d.val 0
-
-private def coarseH260Arr : Array (Array (ZMod 7)) :=
-  #[
-    #[0, 5, 0, 1, 4, 2, 2, 4, 1],
-    #[0, 6, 1, 4, 2, 2, 4, 1, 0],
-    #[0, 0, 4, 2, 2, 4, 1, 0, 1],
-    #[0, 1, 2, 2, 4, 1, 0, 1, 4],
-    #[0, 2, 2, 4, 1, 0, 1, 4, 2],
-    #[0, 3, 4, 1, 0, 1, 4, 2, 2],
-    #[0, 4, 1, 0, 1, 4, 2, 2, 4],
-    #[0, 4, 0, 3, 5, 6, 6, 5, 3],
-    #[0, 5, 3, 5, 6, 6, 5, 3, 0],
-    #[0, 6, 5, 6, 6, 5, 3, 0, 3],
-    #[0, 0, 6, 6, 5, 3, 0, 3, 5],
-    #[0, 1, 6, 5, 3, 0, 3, 5, 6],
-    #[0, 2, 5, 3, 0, 3, 5, 6, 6],
-    #[0, 3, 3, 0, 3, 5, 6, 6, 5]
-  ]
-
-private def fineY260Arr : Array (Array (ZMod 37)) :=
-  #[
-    #[0, 15, 11, 8, 16, 25, 14, 20, 34],
-    #[0, 33, 14, 19, 3, 22, 15, 18, 24],
-    #[0, 34, 35, 14, 24, 12, 33, 15, 19],
-    #[0, 10, 26, 34, 5, 28, 13, 11, 17],
-    #[0, 33, 5, 7, 25, 18, 14, 26, 10],
-    #[0, 31, 11, 34, 8, 24, 33, 30, 14],
-    #[0, 31, 25, 11, 22, 24, 27, 8, 34],
-    #[0, 3, 15, 16, 7, 22, 35, 24, 30],
-    #[0, 26, 19, 30, 32, 21, 17, 25, 4],
-    #[0, 2, 21, 7, 36, 14, 31, 26, 35],
-    #[0, 2, 28, 35, 29, 24, 7, 15, 34],
-    #[0, 18, 23, 32, 26, 16, 34, 33, 2],
-    #[0, 24, 6, 35, 26, 33, 27, 15, 10],
-    #[0, 26, 3, 14, 18, 36, 21, 10, 22]
-  ]
+private def chi260 (i : ZMod 37) : Int :=
+  let k := i.val
+  if k ≤ 18 then
+    if k ≤ 9 then
+      if k ≤ 4 then
+        if k ≤ 2 then
+          if k ≤ 1 then
+            if k ≤ 0 then
+              0
+            else
+              1
+          else
+            -1
+        else
+          if k ≤ 3 then
+            1
+          else
+            1
+      else
+        if k ≤ 7 then
+          if k ≤ 6 then
+            if k ≤ 5 then
+              -1
+            else
+              -1
+          else
+            1
+        else
+          if k ≤ 8 then
+            -1
+          else
+            1
+    else
+      if k ≤ 14 then
+        if k ≤ 12 then
+          if k ≤ 11 then
+            if k ≤ 10 then
+              1
+            else
+              1
+          else
+            1
+        else
+          if k ≤ 13 then
+            -1
+          else
+            -1
+      else
+        if k ≤ 16 then
+          if k ≤ 15 then
+            -1
+          else
+            1
+        else
+          if k ≤ 17 then
+            -1
+          else
+            -1
+  else
+    if k ≤ 27 then
+      if k ≤ 23 then
+        if k ≤ 21 then
+          if k ≤ 20 then
+            if k ≤ 19 then
+              -1
+            else
+              -1
+          else
+            1
+        else
+          if k ≤ 22 then
+            -1
+          else
+            -1
+      else
+        if k ≤ 25 then
+          if k ≤ 24 then
+            -1
+          else
+            1
+        else
+          if k ≤ 26 then
+            1
+          else
+            1
+    else
+      if k ≤ 32 then
+        if k ≤ 30 then
+          if k ≤ 29 then
+            if k ≤ 28 then
+              1
+            else
+              -1
+          else
+            1
+        else
+          if k ≤ 31 then
+            -1
+          else
+            -1
+      else
+        if k ≤ 34 then
+          if k ≤ 33 then
+            1
+          else
+            1
+        else
+          if k ≤ 35 then
+            -1
+          else
+            1
 
 private def coarseH260 (r : Fin 14) (c : Fin 9) : ZMod 7 :=
-  (coarseH260Arr.getD r.1 #[]).getD c.1 0
+  let rr := r.1
+  let cc := c.1
+  if rr ≤ 6 then
+    if rr ≤ 3 then
+      if rr ≤ 1 then
+        if rr ≤ 0 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 0) else (if cc ≤ 3 then 1 else 4)) else (if cc ≤ 6 then (if cc ≤ 5 then 2 else 2) else (if cc ≤ 7 then 4 else 1)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 6) else 1) else (if cc ≤ 3 then 4 else 2)) else (if cc ≤ 6 then (if cc ≤ 5 then 2 else 4) else (if cc ≤ 7 then 1 else 0)))
+      else
+        if rr ≤ 2 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 0) else 4) else (if cc ≤ 3 then 2 else 2)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 1) else (if cc ≤ 7 then 0 else 1)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 2) else (if cc ≤ 3 then 2 else 4)) else (if cc ≤ 6 then (if cc ≤ 5 then 1 else 0) else (if cc ≤ 7 then 1 else 4)))
+    else
+      if rr ≤ 5 then
+        if rr ≤ 4 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 2) else (if cc ≤ 3 then 4 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 0 else 1) else (if cc ≤ 7 then 4 else 2)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 4) else (if cc ≤ 3 then 1 else 0)) else (if cc ≤ 6 then (if cc ≤ 5 then 1 else 4) else (if cc ≤ 7 then 2 else 2)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 4) else 1) else (if cc ≤ 3 then 0 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 2) else (if cc ≤ 7 then 2 else 4)))
+  else
+    if rr ≤ 10 then
+      if rr ≤ 8 then
+        if rr ≤ 7 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 4) else 0) else (if cc ≤ 3 then 3 else 5)) else (if cc ≤ 6 then (if cc ≤ 5 then 6 else 6) else (if cc ≤ 7 then 5 else 3)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 3) else (if cc ≤ 3 then 5 else 6)) else (if cc ≤ 6 then (if cc ≤ 5 then 6 else 5) else (if cc ≤ 7 then 3 else 0)))
+      else
+        if rr ≤ 9 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 6) else 5) else (if cc ≤ 3 then 6 else 6)) else (if cc ≤ 6 then (if cc ≤ 5 then 5 else 3) else (if cc ≤ 7 then 0 else 3)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 0) else 6) else (if cc ≤ 3 then 6 else 5)) else (if cc ≤ 6 then (if cc ≤ 5 then 3 else 0) else (if cc ≤ 7 then 3 else 5)))
+    else
+      if rr ≤ 12 then
+        if rr ≤ 11 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 6) else (if cc ≤ 3 then 5 else 3)) else (if cc ≤ 6 then (if cc ≤ 5 then 0 else 3) else (if cc ≤ 7 then 5 else 6)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 5) else (if cc ≤ 3 then 3 else 0)) else (if cc ≤ 6 then (if cc ≤ 5 then 3 else 5) else (if cc ≤ 7 then 6 else 6)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 3) else (if cc ≤ 3 then 0 else 3)) else (if cc ≤ 6 then (if cc ≤ 5 then 5 else 6) else (if cc ≤ 7 then 6 else 5)))
 
 private def fineY260 (r : Fin 14) (c : Fin 9) : ZMod 37 :=
-  (fineY260Arr.getD r.1 #[]).getD c.1 0
+  let rr := r.1
+  let cc := c.1
+  if rr ≤ 6 then
+    if rr ≤ 3 then
+      if rr ≤ 1 then
+        if rr ≤ 0 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 15) else 11) else (if cc ≤ 3 then 8 else 16)) else (if cc ≤ 6 then (if cc ≤ 5 then 25 else 14) else (if cc ≤ 7 then 20 else 34)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 33) else 14) else (if cc ≤ 3 then 19 else 3)) else (if cc ≤ 6 then (if cc ≤ 5 then 22 else 15) else (if cc ≤ 7 then 18 else 24)))
+      else
+        if rr ≤ 2 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 34) else 35) else (if cc ≤ 3 then 14 else 24)) else (if cc ≤ 6 then (if cc ≤ 5 then 12 else 33) else (if cc ≤ 7 then 15 else 19)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 10) else 26) else (if cc ≤ 3 then 34 else 5)) else (if cc ≤ 6 then (if cc ≤ 5 then 28 else 13) else (if cc ≤ 7 then 11 else 17)))
+    else
+      if rr ≤ 5 then
+        if rr ≤ 4 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 33) else 5) else (if cc ≤ 3 then 7 else 25)) else (if cc ≤ 6 then (if cc ≤ 5 then 18 else 14) else (if cc ≤ 7 then 26 else 10)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 31) else 11) else (if cc ≤ 3 then 34 else 8)) else (if cc ≤ 6 then (if cc ≤ 5 then 24 else 33) else (if cc ≤ 7 then 30 else 14)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 31) else 25) else (if cc ≤ 3 then 11 else 22)) else (if cc ≤ 6 then (if cc ≤ 5 then 24 else 27) else (if cc ≤ 7 then 8 else 34)))
+  else
+    if rr ≤ 10 then
+      if rr ≤ 8 then
+        if rr ≤ 7 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 15) else (if cc ≤ 3 then 16 else 7)) else (if cc ≤ 6 then (if cc ≤ 5 then 22 else 35) else (if cc ≤ 7 then 24 else 30)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 26) else 19) else (if cc ≤ 3 then 30 else 32)) else (if cc ≤ 6 then (if cc ≤ 5 then 21 else 17) else (if cc ≤ 7 then 25 else 4)))
+      else
+        if rr ≤ 9 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 21) else (if cc ≤ 3 then 7 else 36)) else (if cc ≤ 6 then (if cc ≤ 5 then 14 else 31) else (if cc ≤ 7 then 26 else 35)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 28) else (if cc ≤ 3 then 35 else 29)) else (if cc ≤ 6 then (if cc ≤ 5 then 24 else 7) else (if cc ≤ 7 then 15 else 34)))
+    else
+      if rr ≤ 12 then
+        if rr ≤ 11 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 18) else 23) else (if cc ≤ 3 then 32 else 26)) else (if cc ≤ 6 then (if cc ≤ 5 then 16 else 34) else (if cc ≤ 7 then 33 else 2)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 24) else 6) else (if cc ≤ 3 then 35 else 26)) else (if cc ≤ 6 then (if cc ≤ 5 then 33 else 27) else (if cc ≤ 7 then 15 else 10)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 26) else 3) else (if cc ≤ 3 then 14 else 18)) else (if cc ≤ 6 then (if cc ≤ 5 then 36 else 21) else (if cc ≤ 7 then 10 else 22)))
 
 private lemma sq260_nz : ∀ m : Fin 18, sq260 m ≠ 0 := by
   decide +kernel
@@ -513,57 +1454,305 @@ section OrderThreeThirty
 
 private instance primeFact47 : Fact (Nat.Prime 47) := ⟨by decide +kernel⟩
 
-private def sq330Arr : Array (ZMod 47) := #[1, 2, 3, 4, 6, 7, 8, 9, 12, 14, 16, 17, 18, 21, 24, 25, 27, 28, 32, 34, 36, 37, 42]
+private def sq330 (i : Fin 23) : ZMod 47 :=
+  let k := i.1
+  if k ≤ 11 then
+    if k ≤ 5 then
+      if k ≤ 2 then
+        if k ≤ 1 then
+          if k ≤ 0 then
+            1
+          else
+            2
+        else
+          3
+      else
+        if k ≤ 4 then
+          if k ≤ 3 then
+            4
+          else
+            6
+        else
+          7
+    else
+      if k ≤ 8 then
+        if k ≤ 7 then
+          if k ≤ 6 then
+            8
+          else
+            9
+        else
+          12
+      else
+        if k ≤ 10 then
+          if k ≤ 9 then
+            14
+          else
+            16
+        else
+          17
+  else
+    if k ≤ 17 then
+      if k ≤ 14 then
+        if k ≤ 13 then
+          if k ≤ 12 then
+            18
+          else
+            21
+        else
+          24
+      else
+        if k ≤ 16 then
+          if k ≤ 15 then
+            25
+          else
+            27
+        else
+          28
+    else
+      if k ≤ 20 then
+        if k ≤ 19 then
+          if k ≤ 18 then
+            32
+          else
+            34
+        else
+          36
+      else
+        if k ≤ 21 then
+          37
+        else
+          42
 
-private def chi330Arr : Array Int := #[0, 1, 1, 1, 1, -1, 1, 1, 1, 1, -1, -1, 1, -1, 1, -1, 1, 1, 1, -1, -1, 1, -1, -1, 1, 1, -1, 1, 1, -1, -1, -1, 1, -1, 1, -1, 1, 1, -1, -1, -1, -1, 1, -1, -1, -1, -1]
-
-private def sq330 (m : Fin 23) : ZMod 47 :=
-  sq330Arr.getD m.1 0
-
-private def chi330 (d : ZMod 47) : Int :=
-  chi330Arr.getD d.val 0
-
-private def coarseH330Arr : Array (Array (ZMod 7)) :=
-  #[
-    #[0, 5, 0, 1, 4, 2, 2, 4, 1],
-    #[0, 6, 1, 4, 2, 2, 4, 1, 0],
-    #[0, 0, 4, 2, 2, 4, 1, 0, 1],
-    #[0, 1, 2, 2, 4, 1, 0, 1, 4],
-    #[0, 2, 2, 4, 1, 0, 1, 4, 2],
-    #[0, 3, 4, 1, 0, 1, 4, 2, 2],
-    #[0, 4, 1, 0, 1, 4, 2, 2, 4],
-    #[0, 4, 0, 3, 5, 6, 6, 5, 3],
-    #[0, 5, 3, 5, 6, 6, 5, 3, 0],
-    #[0, 6, 5, 6, 6, 5, 3, 0, 3],
-    #[0, 0, 6, 6, 5, 3, 0, 3, 5],
-    #[0, 1, 6, 5, 3, 0, 3, 5, 6],
-    #[0, 2, 5, 3, 0, 3, 5, 6, 6],
-    #[0, 3, 3, 0, 3, 5, 6, 6, 5]
-  ]
-
-private def fineY330Arr : Array (Array (ZMod 47)) :=
-  #[
-    #[0, 5, 28, 10, 4, 26, 25, 38, 41],
-    #[0, 17, 6, 14, 31, 21, 19, 26, 9],
-    #[0, 4, 40, 37, 32, 33, 6, 26, 36],
-    #[0, 36, 29, 45, 33, 41, 43, 37, 28],
-    #[0, 14, 27, 39, 16, 2, 40, 6, 8],
-    #[0, 18, 24, 42, 11, 3, 14, 27, 26],
-    #[0, 43, 39, 45, 46, 3, 11, 31, 10],
-    #[0, 42, 20, 17, 45, 4, 41, 18, 33],
-    #[0, 21, 11, 16, 7, 45, 18, 27, 19],
-    #[0, 31, 25, 10, 23, 27, 9, 2, 36],
-    #[0, 45, 22, 32, 37, 17, 2, 26, 13],
-    #[0, 41, 27, 20, 4, 44, 45, 19, 21],
-    #[0, 5, 10, 35, 8, 31, 39, 34, 19],
-    #[0, 46, 27, 2, 11, 22, 28, 44, 1]
-  ]
+private def chi330 (i : ZMod 47) : Int :=
+  let k := i.val
+  if k ≤ 23 then
+    if k ≤ 11 then
+      if k ≤ 5 then
+        if k ≤ 2 then
+          if k ≤ 1 then
+            if k ≤ 0 then
+              0
+            else
+              1
+          else
+            1
+        else
+          if k ≤ 4 then
+            if k ≤ 3 then
+              1
+            else
+              1
+          else
+            -1
+      else
+        if k ≤ 8 then
+          if k ≤ 7 then
+            if k ≤ 6 then
+              1
+            else
+              1
+          else
+            1
+        else
+          if k ≤ 10 then
+            if k ≤ 9 then
+              1
+            else
+              -1
+          else
+            -1
+    else
+      if k ≤ 17 then
+        if k ≤ 14 then
+          if k ≤ 13 then
+            if k ≤ 12 then
+              1
+            else
+              -1
+          else
+            1
+        else
+          if k ≤ 16 then
+            if k ≤ 15 then
+              -1
+            else
+              1
+          else
+            1
+      else
+        if k ≤ 20 then
+          if k ≤ 19 then
+            if k ≤ 18 then
+              1
+            else
+              -1
+          else
+            -1
+        else
+          if k ≤ 22 then
+            if k ≤ 21 then
+              1
+            else
+              -1
+          else
+            -1
+  else
+    if k ≤ 35 then
+      if k ≤ 29 then
+        if k ≤ 26 then
+          if k ≤ 25 then
+            if k ≤ 24 then
+              1
+            else
+              1
+          else
+            -1
+        else
+          if k ≤ 28 then
+            if k ≤ 27 then
+              1
+            else
+              1
+          else
+            -1
+      else
+        if k ≤ 32 then
+          if k ≤ 31 then
+            if k ≤ 30 then
+              -1
+            else
+              -1
+          else
+            1
+        else
+          if k ≤ 34 then
+            if k ≤ 33 then
+              -1
+            else
+              1
+          else
+            -1
+    else
+      if k ≤ 41 then
+        if k ≤ 38 then
+          if k ≤ 37 then
+            if k ≤ 36 then
+              1
+            else
+              1
+          else
+            -1
+        else
+          if k ≤ 40 then
+            if k ≤ 39 then
+              -1
+            else
+              -1
+          else
+            -1
+      else
+        if k ≤ 44 then
+          if k ≤ 43 then
+            if k ≤ 42 then
+              1
+            else
+              -1
+          else
+            -1
+        else
+          if k ≤ 45 then
+            -1
+          else
+            -1
 
 private def coarseH330 (r : Fin 14) (c : Fin 9) : ZMod 7 :=
-  (coarseH330Arr.getD r.1 #[]).getD c.1 0
+  let rr := r.1
+  let cc := c.1
+  if rr ≤ 6 then
+    if rr ≤ 3 then
+      if rr ≤ 1 then
+        if rr ≤ 0 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 0) else (if cc ≤ 3 then 1 else 4)) else (if cc ≤ 6 then (if cc ≤ 5 then 2 else 2) else (if cc ≤ 7 then 4 else 1)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 6) else 1) else (if cc ≤ 3 then 4 else 2)) else (if cc ≤ 6 then (if cc ≤ 5 then 2 else 4) else (if cc ≤ 7 then 1 else 0)))
+      else
+        if rr ≤ 2 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 0) else 4) else (if cc ≤ 3 then 2 else 2)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 1) else (if cc ≤ 7 then 0 else 1)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 2) else (if cc ≤ 3 then 2 else 4)) else (if cc ≤ 6 then (if cc ≤ 5 then 1 else 0) else (if cc ≤ 7 then 1 else 4)))
+    else
+      if rr ≤ 5 then
+        if rr ≤ 4 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 2) else (if cc ≤ 3 then 4 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 0 else 1) else (if cc ≤ 7 then 4 else 2)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 4) else (if cc ≤ 3 then 1 else 0)) else (if cc ≤ 6 then (if cc ≤ 5 then 1 else 4) else (if cc ≤ 7 then 2 else 2)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 4) else 1) else (if cc ≤ 3 then 0 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 2) else (if cc ≤ 7 then 2 else 4)))
+  else
+    if rr ≤ 10 then
+      if rr ≤ 8 then
+        if rr ≤ 7 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 4) else 0) else (if cc ≤ 3 then 3 else 5)) else (if cc ≤ 6 then (if cc ≤ 5 then 6 else 6) else (if cc ≤ 7 then 5 else 3)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 3) else (if cc ≤ 3 then 5 else 6)) else (if cc ≤ 6 then (if cc ≤ 5 then 6 else 5) else (if cc ≤ 7 then 3 else 0)))
+      else
+        if rr ≤ 9 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 6) else 5) else (if cc ≤ 3 then 6 else 6)) else (if cc ≤ 6 then (if cc ≤ 5 then 5 else 3) else (if cc ≤ 7 then 0 else 3)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 0) else 6) else (if cc ≤ 3 then 6 else 5)) else (if cc ≤ 6 then (if cc ≤ 5 then 3 else 0) else (if cc ≤ 7 then 3 else 5)))
+    else
+      if rr ≤ 12 then
+        if rr ≤ 11 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 6) else (if cc ≤ 3 then 5 else 3)) else (if cc ≤ 6 then (if cc ≤ 5 then 0 else 3) else (if cc ≤ 7 then 5 else 6)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 5) else (if cc ≤ 3 then 3 else 0)) else (if cc ≤ 6 then (if cc ≤ 5 then 3 else 5) else (if cc ≤ 7 then 6 else 6)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 3) else (if cc ≤ 3 then 0 else 3)) else (if cc ≤ 6 then (if cc ≤ 5 then 5 else 6) else (if cc ≤ 7 then 6 else 5)))
 
 private def fineY330 (r : Fin 14) (c : Fin 9) : ZMod 47 :=
-  (fineY330Arr.getD r.1 #[]).getD c.1 0
+  let rr := r.1
+  let cc := c.1
+  if rr ≤ 6 then
+    if rr ≤ 3 then
+      if rr ≤ 1 then
+        if rr ≤ 0 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 28) else (if cc ≤ 3 then 10 else 4)) else (if cc ≤ 6 then (if cc ≤ 5 then 26 else 25) else (if cc ≤ 7 then 38 else 41)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 17) else 6) else (if cc ≤ 3 then 14 else 31)) else (if cc ≤ 6 then (if cc ≤ 5 then 21 else 19) else (if cc ≤ 7 then 26 else 9)))
+      else
+        if rr ≤ 2 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 4) else 40) else (if cc ≤ 3 then 37 else 32)) else (if cc ≤ 6 then (if cc ≤ 5 then 33 else 6) else (if cc ≤ 7 then 26 else 36)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 36) else 29) else (if cc ≤ 3 then 45 else 33)) else (if cc ≤ 6 then (if cc ≤ 5 then 41 else 43) else (if cc ≤ 7 then 37 else 28)))
+    else
+      if rr ≤ 5 then
+        if rr ≤ 4 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 14) else 27) else (if cc ≤ 3 then 39 else 16)) else (if cc ≤ 6 then (if cc ≤ 5 then 2 else 40) else (if cc ≤ 7 then 6 else 8)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 18) else 24) else (if cc ≤ 3 then 42 else 11)) else (if cc ≤ 6 then (if cc ≤ 5 then 3 else 14) else (if cc ≤ 7 then 27 else 26)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 43) else 39) else (if cc ≤ 3 then 45 else 46)) else (if cc ≤ 6 then (if cc ≤ 5 then 3 else 11) else (if cc ≤ 7 then 31 else 10)))
+  else
+    if rr ≤ 10 then
+      if rr ≤ 8 then
+        if rr ≤ 7 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 42) else 20) else (if cc ≤ 3 then 17 else 45)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 41) else (if cc ≤ 7 then 18 else 33)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 21) else 11) else (if cc ≤ 3 then 16 else 7)) else (if cc ≤ 6 then (if cc ≤ 5 then 45 else 18) else (if cc ≤ 7 then 27 else 19)))
+      else
+        if rr ≤ 9 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 31) else 25) else (if cc ≤ 3 then 10 else 23)) else (if cc ≤ 6 then (if cc ≤ 5 then 27 else 9) else (if cc ≤ 7 then 2 else 36)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 45) else 22) else (if cc ≤ 3 then 32 else 37)) else (if cc ≤ 6 then (if cc ≤ 5 then 17 else 2) else (if cc ≤ 7 then 26 else 13)))
+    else
+      if rr ≤ 12 then
+        if rr ≤ 11 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 41) else 27) else (if cc ≤ 3 then 20 else 4)) else (if cc ≤ 6 then (if cc ≤ 5 then 44 else 45) else (if cc ≤ 7 then 19 else 21)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 10) else (if cc ≤ 3 then 35 else 8)) else (if cc ≤ 6 then (if cc ≤ 5 then 31 else 39) else (if cc ≤ 7 then 34 else 19)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 46) else 27) else (if cc ≤ 3 then 2 else 11)) else (if cc ≤ 6 then (if cc ≤ 5 then 22 else 28) else (if cc ≤ 7 then 44 else 1)))
 
 private lemma sq330_nz : ∀ m : Fin 23, sq330 m ≠ 0 := by
   decide +kernel
@@ -592,57 +1781,413 @@ section OrderFourNinetyEight
 
 private instance primeFact71 : Fact (Nat.Prime 71) := ⟨by decide +kernel⟩
 
-private def sq498Arr : Array (ZMod 71) := #[1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 18, 19, 20, 24, 25, 27, 29, 30, 32, 36, 37, 38, 40, 43, 45, 48, 49, 50, 54, 57, 58, 60, 64]
+private def sq498 (i : Fin 35) : ZMod 71 :=
+  let k := i.1
+  if k ≤ 17 then
+    if k ≤ 8 then
+      if k ≤ 4 then
+        if k ≤ 2 then
+          if k ≤ 1 then
+            if k ≤ 0 then
+              1
+            else
+              2
+          else
+            3
+        else
+          if k ≤ 3 then
+            4
+          else
+            5
+      else
+        if k ≤ 6 then
+          if k ≤ 5 then
+            6
+          else
+            8
+        else
+          if k ≤ 7 then
+            9
+          else
+            10
+    else
+      if k ≤ 13 then
+        if k ≤ 11 then
+          if k ≤ 10 then
+            if k ≤ 9 then
+              12
+            else
+              15
+          else
+            16
+        else
+          if k ≤ 12 then
+            18
+          else
+            19
+      else
+        if k ≤ 15 then
+          if k ≤ 14 then
+            20
+          else
+            24
+        else
+          if k ≤ 16 then
+            25
+          else
+            27
+  else
+    if k ≤ 26 then
+      if k ≤ 22 then
+        if k ≤ 20 then
+          if k ≤ 19 then
+            if k ≤ 18 then
+              29
+            else
+              30
+          else
+            32
+        else
+          if k ≤ 21 then
+            36
+          else
+            37
+      else
+        if k ≤ 24 then
+          if k ≤ 23 then
+            38
+          else
+            40
+        else
+          if k ≤ 25 then
+            43
+          else
+            45
+    else
+      if k ≤ 30 then
+        if k ≤ 28 then
+          if k ≤ 27 then
+            48
+          else
+            49
+        else
+          if k ≤ 29 then
+            50
+          else
+            54
+      else
+        if k ≤ 32 then
+          if k ≤ 31 then
+            57
+          else
+            58
+        else
+          if k ≤ 33 then
+            60
+          else
+            64
 
-private def chi498Arr : Array Int := #[0, 1, 1, 1, 1, 1, 1, -1, 1, 1, 1, -1, 1, -1, -1, 1, 1, -1, 1, 1, 1, -1, -1, -1, 1, 1, -1, 1, -1, 1, 1, -1, 1, -1, -1, -1, 1, 1, 1, -1, 1, -1, -1, 1, -1, 1, -1, -1, 1, 1, 1, -1, -1, -1, 1, -1, -1, 1, 1, -1, 1, -1, -1, -1, 1, -1, -1, -1, -1, -1, -1]
-
-private def sq498 (m : Fin 35) : ZMod 71 :=
-  sq498Arr.getD m.1 0
-
-private def chi498 (d : ZMod 71) : Int :=
-  chi498Arr.getD d.val 0
-
-private def coarseH498Arr : Array (Array (ZMod 7)) :=
-  #[
-    #[0, 5, 0, 1, 4, 2, 2, 4, 1],
-    #[0, 6, 1, 4, 2, 2, 4, 1, 0],
-    #[0, 0, 4, 2, 2, 4, 1, 0, 1],
-    #[0, 1, 2, 2, 4, 1, 0, 1, 4],
-    #[0, 2, 2, 4, 1, 0, 1, 4, 2],
-    #[0, 3, 4, 1, 0, 1, 4, 2, 2],
-    #[0, 4, 1, 0, 1, 4, 2, 2, 4],
-    #[0, 4, 0, 3, 5, 6, 6, 5, 3],
-    #[0, 5, 3, 5, 6, 6, 5, 3, 0],
-    #[0, 6, 5, 6, 6, 5, 3, 0, 3],
-    #[0, 0, 6, 6, 5, 3, 0, 3, 5],
-    #[0, 1, 6, 5, 3, 0, 3, 5, 6],
-    #[0, 2, 5, 3, 0, 3, 5, 6, 6],
-    #[0, 3, 3, 0, 3, 5, 6, 6, 5]
-  ]
-
-private def fineY498Arr : Array (Array (ZMod 71)) :=
-  #[
-    #[0, 20, 19, 36, 41, 49, 66, 14, 62],
-    #[0, 20, 24, 53, 13, 68, 69, 3, 14],
-    #[0, 45, 19, 26, 58, 42, 39, 8, 49],
-    #[0, 18, 41, 45, 40, 8, 28, 67, 21],
-    #[0, 31, 49, 20, 9, 63, 48, 54, 28],
-    #[0, 7, 34, 13, 59, 35, 25, 17, 38],
-    #[0, 47, 7, 70, 65, 19, 20, 50, 12],
-    #[0, 15, 7, 42, 31, 68, 17, 58, 1],
-    #[0, 53, 17, 18, 34, 50, 46, 24, 5],
-    #[0, 51, 32, 6, 29, 64, 63, 39, 31],
-    #[0, 47, 21, 28, 58, 18, 27, 7, 64],
-    #[0, 52, 8, 62, 1, 58, 25, 23, 60],
-    #[0, 48, 67, 36, 20, 41, 5, 35, 7],
-    #[0, 38, 18, 6, 13, 62, 15, 10, 47]
-  ]
+private def chi498 (i : ZMod 71) : Int :=
+  let k := i.val
+  if k ≤ 35 then
+    if k ≤ 17 then
+      if k ≤ 8 then
+        if k ≤ 4 then
+          if k ≤ 2 then
+            if k ≤ 1 then
+              if k ≤ 0 then
+                0
+              else
+                1
+            else
+              1
+          else
+            if k ≤ 3 then
+              1
+            else
+              1
+        else
+          if k ≤ 6 then
+            if k ≤ 5 then
+              1
+            else
+              1
+          else
+            if k ≤ 7 then
+              -1
+            else
+              1
+      else
+        if k ≤ 13 then
+          if k ≤ 11 then
+            if k ≤ 10 then
+              if k ≤ 9 then
+                1
+              else
+                1
+            else
+              -1
+          else
+            if k ≤ 12 then
+              1
+            else
+              -1
+        else
+          if k ≤ 15 then
+            if k ≤ 14 then
+              -1
+            else
+              1
+          else
+            if k ≤ 16 then
+              1
+            else
+              -1
+    else
+      if k ≤ 26 then
+        if k ≤ 22 then
+          if k ≤ 20 then
+            if k ≤ 19 then
+              if k ≤ 18 then
+                1
+              else
+                1
+            else
+              1
+          else
+            if k ≤ 21 then
+              -1
+            else
+              -1
+        else
+          if k ≤ 24 then
+            if k ≤ 23 then
+              -1
+            else
+              1
+          else
+            if k ≤ 25 then
+              1
+            else
+              -1
+      else
+        if k ≤ 31 then
+          if k ≤ 29 then
+            if k ≤ 28 then
+              if k ≤ 27 then
+                1
+              else
+                -1
+            else
+              1
+          else
+            if k ≤ 30 then
+              1
+            else
+              -1
+        else
+          if k ≤ 33 then
+            if k ≤ 32 then
+              1
+            else
+              -1
+          else
+            if k ≤ 34 then
+              -1
+            else
+              -1
+  else
+    if k ≤ 53 then
+      if k ≤ 44 then
+        if k ≤ 40 then
+          if k ≤ 38 then
+            if k ≤ 37 then
+              if k ≤ 36 then
+                1
+              else
+                1
+            else
+              1
+          else
+            if k ≤ 39 then
+              -1
+            else
+              1
+        else
+          if k ≤ 42 then
+            if k ≤ 41 then
+              -1
+            else
+              -1
+          else
+            if k ≤ 43 then
+              1
+            else
+              -1
+      else
+        if k ≤ 49 then
+          if k ≤ 47 then
+            if k ≤ 46 then
+              if k ≤ 45 then
+                1
+              else
+                -1
+            else
+              -1
+          else
+            if k ≤ 48 then
+              1
+            else
+              1
+        else
+          if k ≤ 51 then
+            if k ≤ 50 then
+              1
+            else
+              -1
+          else
+            if k ≤ 52 then
+              -1
+            else
+              -1
+    else
+      if k ≤ 62 then
+        if k ≤ 58 then
+          if k ≤ 56 then
+            if k ≤ 55 then
+              if k ≤ 54 then
+                1
+              else
+                -1
+            else
+              -1
+          else
+            if k ≤ 57 then
+              1
+            else
+              1
+        else
+          if k ≤ 60 then
+            if k ≤ 59 then
+              -1
+            else
+              1
+          else
+            if k ≤ 61 then
+              -1
+            else
+              -1
+      else
+        if k ≤ 66 then
+          if k ≤ 64 then
+            if k ≤ 63 then
+              -1
+            else
+              1
+          else
+            if k ≤ 65 then
+              -1
+            else
+              -1
+        else
+          if k ≤ 68 then
+            if k ≤ 67 then
+              -1
+            else
+              -1
+          else
+            if k ≤ 69 then
+              -1
+            else
+              -1
 
 private def coarseH498 (r : Fin 14) (c : Fin 9) : ZMod 7 :=
-  (coarseH498Arr.getD r.1 #[]).getD c.1 0
+  let rr := r.1
+  let cc := c.1
+  if rr ≤ 6 then
+    if rr ≤ 3 then
+      if rr ≤ 1 then
+        if rr ≤ 0 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 0) else (if cc ≤ 3 then 1 else 4)) else (if cc ≤ 6 then (if cc ≤ 5 then 2 else 2) else (if cc ≤ 7 then 4 else 1)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 6) else 1) else (if cc ≤ 3 then 4 else 2)) else (if cc ≤ 6 then (if cc ≤ 5 then 2 else 4) else (if cc ≤ 7 then 1 else 0)))
+      else
+        if rr ≤ 2 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 0) else 4) else (if cc ≤ 3 then 2 else 2)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 1) else (if cc ≤ 7 then 0 else 1)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 2) else (if cc ≤ 3 then 2 else 4)) else (if cc ≤ 6 then (if cc ≤ 5 then 1 else 0) else (if cc ≤ 7 then 1 else 4)))
+    else
+      if rr ≤ 5 then
+        if rr ≤ 4 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 2) else (if cc ≤ 3 then 4 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 0 else 1) else (if cc ≤ 7 then 4 else 2)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 4) else (if cc ≤ 3 then 1 else 0)) else (if cc ≤ 6 then (if cc ≤ 5 then 1 else 4) else (if cc ≤ 7 then 2 else 2)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 4) else 1) else (if cc ≤ 3 then 0 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 4 else 2) else (if cc ≤ 7 then 2 else 4)))
+  else
+    if rr ≤ 10 then
+      if rr ≤ 8 then
+        if rr ≤ 7 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 4) else 0) else (if cc ≤ 3 then 3 else 5)) else (if cc ≤ 6 then (if cc ≤ 5 then 6 else 6) else (if cc ≤ 7 then 5 else 3)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 5) else 3) else (if cc ≤ 3 then 5 else 6)) else (if cc ≤ 6 then (if cc ≤ 5 then 6 else 5) else (if cc ≤ 7 then 3 else 0)))
+      else
+        if rr ≤ 9 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 6) else 5) else (if cc ≤ 3 then 6 else 6)) else (if cc ≤ 6 then (if cc ≤ 5 then 5 else 3) else (if cc ≤ 7 then 0 else 3)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 0) else 6) else (if cc ≤ 3 then 6 else 5)) else (if cc ≤ 6 then (if cc ≤ 5 then 3 else 0) else (if cc ≤ 7 then 3 else 5)))
+    else
+      if rr ≤ 12 then
+        if rr ≤ 11 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 1) else 6) else (if cc ≤ 3 then 5 else 3)) else (if cc ≤ 6 then (if cc ≤ 5 then 0 else 3) else (if cc ≤ 7 then 5 else 6)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 2) else 5) else (if cc ≤ 3 then 3 else 0)) else (if cc ≤ 6 then (if cc ≤ 5 then 3 else 5) else (if cc ≤ 7 then 6 else 6)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 3) else 3) else (if cc ≤ 3 then 0 else 3)) else (if cc ≤ 6 then (if cc ≤ 5 then 5 else 6) else (if cc ≤ 7 then 6 else 5)))
 
 private def fineY498 (r : Fin 14) (c : Fin 9) : ZMod 71 :=
-  (fineY498Arr.getD r.1 #[]).getD c.1 0
+  let rr := r.1
+  let cc := c.1
+  if rr ≤ 6 then
+    if rr ≤ 3 then
+      if rr ≤ 1 then
+        if rr ≤ 0 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 20) else 19) else (if cc ≤ 3 then 36 else 41)) else (if cc ≤ 6 then (if cc ≤ 5 then 49 else 66) else (if cc ≤ 7 then 14 else 62)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 20) else 24) else (if cc ≤ 3 then 53 else 13)) else (if cc ≤ 6 then (if cc ≤ 5 then 68 else 69) else (if cc ≤ 7 then 3 else 14)))
+      else
+        if rr ≤ 2 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 45) else 19) else (if cc ≤ 3 then 26 else 58)) else (if cc ≤ 6 then (if cc ≤ 5 then 42 else 39) else (if cc ≤ 7 then 8 else 49)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 18) else 41) else (if cc ≤ 3 then 45 else 40)) else (if cc ≤ 6 then (if cc ≤ 5 then 8 else 28) else (if cc ≤ 7 then 67 else 21)))
+    else
+      if rr ≤ 5 then
+        if rr ≤ 4 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 31) else 49) else (if cc ≤ 3 then 20 else 9)) else (if cc ≤ 6 then (if cc ≤ 5 then 63 else 48) else (if cc ≤ 7 then 54 else 28)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 7) else 34) else (if cc ≤ 3 then 13 else 59)) else (if cc ≤ 6 then (if cc ≤ 5 then 35 else 25) else (if cc ≤ 7 then 17 else 38)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 47) else 7) else (if cc ≤ 3 then 70 else 65)) else (if cc ≤ 6 then (if cc ≤ 5 then 19 else 20) else (if cc ≤ 7 then 50 else 12)))
+  else
+    if rr ≤ 10 then
+      if rr ≤ 8 then
+        if rr ≤ 7 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 15) else 7) else (if cc ≤ 3 then 42 else 31)) else (if cc ≤ 6 then (if cc ≤ 5 then 68 else 17) else (if cc ≤ 7 then 58 else 1)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 53) else 17) else (if cc ≤ 3 then 18 else 34)) else (if cc ≤ 6 then (if cc ≤ 5 then 50 else 46) else (if cc ≤ 7 then 24 else 5)))
+      else
+        if rr ≤ 9 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 51) else 32) else (if cc ≤ 3 then 6 else 29)) else (if cc ≤ 6 then (if cc ≤ 5 then 64 else 63) else (if cc ≤ 7 then 39 else 31)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 47) else 21) else (if cc ≤ 3 then 28 else 58)) else (if cc ≤ 6 then (if cc ≤ 5 then 18 else 27) else (if cc ≤ 7 then 7 else 64)))
+    else
+      if rr ≤ 12 then
+        if rr ≤ 11 then
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 52) else 8) else (if cc ≤ 3 then 62 else 1)) else (if cc ≤ 6 then (if cc ≤ 5 then 58 else 25) else (if cc ≤ 7 then 23 else 60)))
+        else
+          (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 48) else 67) else (if cc ≤ 3 then 36 else 20)) else (if cc ≤ 6 then (if cc ≤ 5 then 41 else 5) else (if cc ≤ 7 then 35 else 7)))
+      else
+        (if cc ≤ 4 then (if cc ≤ 2 then (if cc ≤ 1 then (if cc ≤ 0 then 0 else 38) else 18) else (if cc ≤ 3 then 6 else 13)) else (if cc ≤ 6 then (if cc ≤ 5 then 62 else 15) else (if cc ≤ 7 then 10 else 47)))
 
 private lemma sq498_nz : ∀ m : Fin 35, sq498 m ≠ 0 := by
   decide +kernel
