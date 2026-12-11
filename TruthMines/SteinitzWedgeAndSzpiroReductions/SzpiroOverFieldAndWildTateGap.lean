@@ -8,11 +8,13 @@ import Mathlib.NumberTheory.NumberField.Discriminant.Defs
 import Mathlib.NumberTheory.Padics.PadicIntegers
 
 /-!
-# Non-Weakening 3-to-1 `SzpiroConjectureSharp.OverField` Reduction and Wild-vs-Tame Ogg–Tate Conductor Gap
+# Non-Weakening 3-to-1 `SzpiroConjectureSharp.OverField` Reduction and Wild Type-II `oggValues` Membership & Discriminant Minimality
 
 This module formalizes the local minimal-model height inequality, non-weakening 3-to-1 `OverField`
-reduction, and wild-vs-tame Ogg–Tate conductor gap for Levent Alpöge's December 7, 2026
-`SzpiroConjectureSharp.lean` release (lines 31–252):
+reduction (both for arbitrary `C : ℕ → ℕ → ℕ` and instantiated at Alpöge's prescribed function
+`szpiroOverFieldConst`), and wild $p \in \{2, 3\}$ Type-II `szpiroOggValues` membership and global
+$p$-adic discriminant minimality for Levent Alpöge's December 7, 2026 `SzpiroConjectureSharp.lean`
+release (lines 31–252):
 
 1. **Local minimal-model attainment, finite support of `minDiscOrd`, and exact `VariableChange`
    invariance of `jInv` (`szpiroJInv_variableChange`, `exists_isModelAt_attaining_minDiscOrd`,
@@ -23,24 +25,27 @@ reduction, and wild-vs-tame Ogg–Tate conductor gap for Levent Alpöge's Decemb
    proving non-emptiness of Alpöge's `sInf` set at every prime `v` and vanishing
    `szpiroMinDiscOrd v W = 0` outside a finite set of primes.
 2. **Place-by-place `j`-invariant height domination & non-weakening 3-to-1 `OverField` reduction
-   (`szpiro_logMinDisc_and_jHeight_le_naiveCurveHeight`, `szpiro_overField_iff_generalised`)**:
+   (`szpiro_logMinDisc_and_jHeight_le_naiveCurveHeight`, `szpiro_overField_iff_generalised`,
+   `szpiroOverField_iff_generalised_prescribed`)**:
    At every finite prime `v`, any minimal local model `W'` satisfies `v(W'.c₄) ≤ 1` and
    `WithZero.exp (-minDiscOrd v W) ≤ v(W'.Δ)`, bounding the finite-place positive log contribution
    `log⁺ (|j(W)|_v)` by `minDiscOrd v W * log N(v)`. Summing over all finite places and matching
    `InfinitePlace.mult` with complex embeddings `F →+* ℂ` proves
    `szpiroLogMinDisc W ≤ szpiroNaiveCurveHeight W` and
    `szpiroAbsoluteLogHeight (szpiroJInv W) ≤ szpiroNaiveCurveHeight W` over **every** number field
-   `F`. Consequently, Alpöge's 3-clause `SzpiroConjectureSharp.OverField` conjunction
+   `F`. Consequently, for every `C : ℕ → ℕ → ℕ`, the 3-clause conjunction
    `SzpiroFieldSharpWith C ∧ JInvariantHeightFieldSharpWith C ∧ GeneralisedSzpiroFieldSharpWith C`
-   reduces **without weakening (same constant `C d m`)** to `GeneralisedSzpiroFieldSharpWith C`.
-3. **Tame `condExp ≤ 2` cap vs. wild $p \in \{2, 3\}$ Ogg–Tate conductor exponents
-   (`szpiroCondExp_le_two`, `wildTwoCubic_oggValue_six_and_minimal`,
-   `wildThreeCubic_oggValue_five`)**:
-   Whereas `OverField`'s `szpiroCondExp v W` is capped at `2` at every prime `v`, `OverRationals`'
-   $p$-adic Tate-form Ogg set `szpiroOggValues` attains `f₂ = 6 > 2` on the $2$-adically minimal
-   curve $y^2 = x^3 + 2$ over `ℤ_[2]` (with `6 ≤ W'.Δ.valuation` across **all** `ℤ_[2]`-models
-   `W'`) and `f₃ = 5 > 2` on $y^2 = x^3 + 3$ over `ℤ_[3]`, isolating the exact wild-ramification
-   conductor gap between `OverField` and `OverRationals`.
+   is equivalent to `GeneralisedSzpiroFieldSharpWith C`, and Alpöge's exact `SzpiroOverField`
+   statement reduces directly to `GeneralisedSzpiroFieldSharpWith szpiroOverFieldConst`.
+3. **Tame `condExp ≤ 2` cap, wild $p \in \{2, 3\}$ Type-II `szpiroOggValues` membership, and
+   $p$-adic discriminant minimality (`szpiroCondExp_le_two`,
+   `wildTwoCubic_oggValue_six_and_minimal`, `wildThreeCubic_oggValue_five_and_minimal`)**:
+   Proves `szpiroCondExp v W ≤ 2` at every height-one prime `v`, proves Type-II membership
+   `6 ∈ szpiroOggValues (wildTwoCubic.baseChange ℚ_[2])` on $y^2 = x^3 + 2$ over `ℤ_[2]` together
+   with discriminant minimality `6 ≤ W'.Δ.valuation` across all `ℤ_[2]`-models `W'`, and proves
+   Type-II membership `5 ∈ szpiroOggValues (wildThreeCubic.baseChange ℚ_[3])` on $y^2 = x^3 + 3$
+   over `ℤ_[3]` together with discriminant minimality `5 ≤ W'.Δ.valuation` across all
+   `ℤ_[3]`-models `W'`.
 -/
 
 set_option autoImplicit false
@@ -521,7 +526,28 @@ theorem szpiro_overField_iff_generalised (C : ℕ → ℕ → ℕ) :
     exact le_trans (szpiro_logMinDisc_and_jHeight_le_naiveCurveHeight hΔ).2
       (hgen d m F hd W hΔ)
 
-/-! ## 3. Verbatim `SzpiroConjectureSharp.ConductorCount` and sharp wild-vs-tame Ogg–Tate gap at `p = 2, 3` -/
+/-- Verbatim prescribed constant function of `SzpiroConjectureSharp.OverField`
+(`SzpiroConjectureSharp.lean` line 237). -/
+def szpiroOverFieldConst (d m : ℕ) : ℕ :=
+  7 * 2 ^ 2 ^ ((d + 3).factorial ^ 160 * (36 * m + 42) ^ 2) + 72
+
+/-- Verbatim `SzpiroConjectureSharp.OverField` (`SzpiroConjectureSharp.lean` lines 236–239). -/
+def SzpiroOverField : Prop :=
+  ∀ C, (C = fun d m : ℕ => 7 * 2 ^ 2 ^ ((d + 3).factorial ^ 160 * (36 * m + 42) ^ 2) + 72) →
+    SzpiroFieldSharpWith C ∧ JInvariantHeightFieldSharpWith C ∧ GeneralisedSzpiroFieldSharpWith C
+
+/-- Exact 3-to-1 reduction of `SzpiroConjectureSharp.OverField` instantiated at Alpöge's prescribed
+function `szpiroOverFieldConst`. -/
+theorem szpiroOverField_iff_generalised_prescribed :
+    SzpiroOverField ↔ GeneralisedSzpiroFieldSharpWith szpiroOverFieldConst := by
+  constructor
+  · intro h
+    exact (h szpiroOverFieldConst rfl).2.2
+  · intro h C hC
+    subst hC
+    exact (szpiro_overField_iff_generalised szpiroOverFieldConst).mpr h
+
+/-! ## 3. Verbatim `SzpiroConjectureSharp.ConductorCount`, Type-II `oggValues` membership, and `p`-adic discriminant minimality at `p = 2, 3` -/
 
 /-- At **every** height-one prime `v` of **every** number field `F`, Alpöge's `OverField` conductor
 exponent `szpiroCondExp v W` is bounded above by `2`. -/
@@ -656,12 +682,12 @@ private theorem padicInt_not_pow_succ_dvd_p_pow_mul_unit {p : ℕ} [Fact p.Prime
 noncomputable def wildTwoCubic : WeierstrassCurve ℤ_[2] :=
   ⟨0, 0, 0, 0, 2⟩
 
-/-- **Wild Prime `p = 2` Type-II Ogg–Tate Gap & `2`-Adic Global Minimality**:
+/-- **Wild Prime `p = 2` Type-II `szpiroOggValues` Membership & `2`-Adic Discriminant Minimality**:
 on `wildTwoCubic` (`y² = x³ + 2` over `ℤ_[2]`):
 1. `SzpiroIsTateForm wildTwoCubic .typeII` holds over `ℤ_[2]`,
 2. `wildTwoCubic.Δ.valuation = 6`,
-3. `6 ∈ szpiroOggValues (wildTwoCubic.baseChange ℚ_[2])` (exceeding `szpiroCondExp ≤ 2` by `4`), and
-4. **Global `2`-adic minimality**: for **every** `W' : WeierstrassCurve ℤ_[2]` with
+3. `6 ∈ szpiroOggValues (wildTwoCubic.baseChange ℚ_[2])`, and
+4. **Global `2`-adic discriminant minimality**: for **every** `W' : WeierstrassCurve ℤ_[2]` with
    `SzpiroIsModelOf W' (wildTwoCubic.baseChange ℚ_[2])`, `6 ≤ W'.Δ.valuation`. -/
 theorem wildTwoCubic_oggValue_six_and_minimal :
     haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -804,12 +830,12 @@ theorem wildTwoCubic_oggValue_six_and_minimal :
 noncomputable def wildThreeCubic : WeierstrassCurve ℤ_[3] :=
   ⟨0, 0, 0, 0, 3⟩
 
-/-- **Wild Prime `p = 3` Type-II Ogg–Tate Gap & `3`-Adic Global Minimality**:
+/-- **Wild Prime `p = 3` Type-II `szpiroOggValues` Membership & `3`-Adic Discriminant Minimality**:
 on `wildThreeCubic` (`y² = x³ + 3` over `ℤ_[3]`):
 1. `SzpiroIsTateForm wildThreeCubic .typeII` holds over `ℤ_[3]`,
 2. `wildThreeCubic.Δ.valuation = 5`,
-3. `5 ∈ szpiroOggValues (wildThreeCubic.baseChange ℚ_[3])` (exceeding `szpiroCondExp ≤ 2` by `3`), and
-4. **Global `3`-adic minimality**: for **every** `W' : WeierstrassCurve ℤ_[3]` with
+3. `5 ∈ szpiroOggValues (wildThreeCubic.baseChange ℚ_[3])`, and
+4. **Global `3`-adic discriminant minimality**: for **every** `W' : WeierstrassCurve ℤ_[3]` with
    `SzpiroIsModelOf W' (wildThreeCubic.baseChange ℚ_[3])`, `5 ≤ W'.Δ.valuation`. -/
 theorem wildThreeCubic_oggValue_five_and_minimal :
     haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
