@@ -56,10 +56,11 @@ theorem singlePointGaloisJetExponentBarrier_proved : SinglePointGaloisJetExponen
   fun _ hf _ hα _ _ _ hM hdeg hmult _ _ hq hne =>
     single_point_galois_jet_exponent_barrier hf hα hM hdeg hmult hq hne
 
-/-- **Universal Multi-Center Simultaneous Hermite–Padé Saddle-Point `Ω(W / log W)` Obstruction**:
-Under placewise cusp disjointness (`∑ j, G j ≤ G_net`) and Chinese-Remainder additive row budgets
-(`∑ j, (α j / 4) * exp (α j * m / 3) ≤ rowRatio`), any `k`-center simultaneous Padé contradiction
-balance forces `min (1 / 6) (c₀ / 4) * (W / Real.log W) ≤ G_net`. -/
+/-- **Conditional Multi-Center Numerical Saddle-Point `Ω(W / log W)` Inequality**:
+Under the numerical hypotheses of partitioned valuation gains (`∑ j, G j ≤ G_net`), additive
+exponential row budgets (`∑ j, (α j / 4) * exp (α j * m / 3) ≤ rowRatio`), and balance inequality
+`(t + G_net) / (m + 1) + c₀ * rowRatio ≤ ∑ j, α j * G j`, one has
+`min (1 / 6) (c₀ / 4) * (W / Real.log W) ≤ G_net`. -/
 @[open_question, search_keys "multi-center Pade" "Hermite Pade" "abc conjecture" "cusp disjointness"]
 def MultiCenterHermitePadeSaddlePointBarrier : Prop :=
   ∀ (c₀ W t G_net rowRatio : ℝ), 0 < c₀ → 16 ≤ W → 0 ≤ t → 0 < G_net → W ≤ t + G_net →
@@ -78,7 +79,8 @@ theorem multiCenterHermitePadeSaddlePointBarrier_proved :
       hα_pos hα_le1 hG_nn hG_sum hrow hcontra
 
 /-- **Open Frontier — Alpöge's Single-Threshold Polynomial-Exponent `EffectiveRoth` (`2026-12-07`)**:
-Does `EffectiveRothStatement` hold unconditionally with single-exponential threshold
+Does `EffectiveRothStatement` (for `f : ℤ[X]` with `2 ≤ f.natDegree` and
+`Irreducible (f.map (Int.castRingHom ℚ))`) hold unconditionally with single-exponential threshold
 `rothExplicitThreshold f.natDegree n = 2 ^ (2^64 * (n+1)^6 * (log₂(deg(f)*(n+1)) + 2)^5)`? -/
 @[open_question, search_keys "EffectiveRoth" "Alpoge 2026" "Diophantine approximation" "effective Roth theorem"]
 def AlpogeEffectiveRothQuestion : Prop :=

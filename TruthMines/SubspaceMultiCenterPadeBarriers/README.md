@@ -18,12 +18,16 @@ determinantal mechanisms.
      that `EffectiveSubspaceStatement` unconditionally implies
      $$h_K(z) \le \mathrm{singleBound}(2, 3, [K : \mathbb{Q}], 0) \cdot \bigl(1 + \log |\mathrm{discr}(K)| + [K : \mathbb{Q}] \cdot \mathrm{logarithmicRadical}(z)\bigr)$$
      for **every** algebraic number field $K$ and **every** $z \in K \setminus \{0, 1\}$.
-   - `baseField_subspace_rational_exponent_collapse`: proves by Bézout's identity and archimedean
-     embedding invariance that embedding a coprime rational pair `x_K = ![(p : K), (q : K)]` into a
-     degree-$d$ extension $K$ preserves `affineHeight x_K = log max(|p|, q)` while inflating the
-     decay threshold of `EffectiveSubspaceStatement` to `max(|p|, q) ^ (-d * (2 + 1 / (n + 1)))`,
-     showing why `L : Fin R → Fin r → K` over the same base field `K` as `x` cannot directly recover
-     `EffectiveRoth` or `EffectiveRidout` for $d \ge 2$.
+   - `baseField_subspace_rational_exponent_collapse` and
+     `baseField_subspace_roth_form_leftHandSide_collapse`: proves by Bézout's identity and
+     archimedean embedding invariance that embedding a coprime rational pair
+     `x_K = ![(p : K), (q : K)]` into a degree-$d$ extension $K$ preserves
+     `affineHeight x_K = log max(|p|, q)` while evaluating `rothBaseForms α = (![1, 0], ![0, 1], ![1, -α])`
+     with `T = ∅` and frame `![1, 2]` at a target infinite place $w_0$ (and `![0, 1]` at $w \ne w_0$)
+     gives the exact normalized product
+     `leftHandSide = (min(|p|, q) / max(|p|, q)) ^ (d - w₀.mult) * ((q / max(|p|, q)) ^ 2 * w₀(p / q - α)) ^ w₀.mult`,
+     so at a real place `w₀.mult = 1` with `c₀ * max(|p|, q) ≤ min(|p|, q)` the Subspace decay
+     hypothesis requires `c₀ ^ (d + 1) * w₀(p / q - α) ≤ max(|p|, q) ^ (-d * (2 + 1 / (n + 1)))`.
 
 2. **Galois-Orbit Multiplicity Multiplication & Single-Point Jet Exponent Barrier for `EffectiveRoth`**
    (`SinglePointGaloisSiegelBarrier.lean`):
@@ -36,15 +40,16 @@ determinantal mechanisms.
      in $\mathbb{Q}[X]$, forcing $\deg(f) \cdot M_{\mathrm{rem}} \le D_{\mathrm{rem}}$ and
      trapping the single-point Liouville–Taylor exponent ratio at $D_{\mathrm{rem}} / M_{\mathrm{rem}} \ge \deg(f)$.
 
-3. **Placewise `{0, 1, ∞}` Cusp Disjointness & Multi-Center Simultaneous Hermite–Padé
-   `Ω(W / log W)` Saddle-Point Obstruction** (`MultiCenterPadeCuspBarrier.lean`):
+3. **Placewise `{0, 1, ∞}` Cusp Disjointness, Multi-Center Jet Additivity, and Conditional
+   Numerical Saddle-Point Inequality** (`MultiCenterPadeCuspBarrier.lean`):
    - `cusp_proximity_pairwise_disjoint_nonarch`, `cusp_proximity_pairwise_disjoint_arch`: proves that
      proximity neighborhoods to `{0, 1, ∞}` are pairwise disjoint at every finite and infinite place.
-   - `multicenter_coprime_jet_dvd` and `multicenter_hermite_pade_saddle_point_barrier`: proves by
-     pairwise coprimality across $k$ distinct centers that simultaneous jet vanishing adds row
-     codimensions (`∑ j, M j ≤ P.natDegree`), while cusp disjointness partitions valuation gains
-     (`∑ j, G j ≤ G_net`), forcing the same universal `min(1/6, c₀/4) * (W / log W) ≤ G_net`
-     saddle-point barrier as single-center Taylor–Padé determinants.
+   - `multicenter_coprime_jet_dvd`: proves by pairwise coprimality across $k$ distinct centers that
+     simultaneous jet vanishing adds polynomial degrees (`∑ j, M j ≤ P.natDegree` for `P ≠ 0`).
+   - `multicenter_hermite_pade_saddle_point_barrier`: proves the conditional real-variable
+     saddle-point inequality `min(1/6, c₀/4) * (W / log W) ≤ G_net` from the numerical hypotheses
+     `∑ j, G j ≤ G_net`, `∑ j, (α j / 4) * exp(α j * m / 3) ≤ rowRatio`, and
+     `(t + G_net) / (m + 1) + c₀ * rowRatio ≤ ∑ j, α j * G j`.
 
 4. **Exact Height-6 / Height-9 Tower, Grzegorczyk–Ackermann `jump`, and Pure-`Derivation`
    `LogForms` Cotangent-Spanning Engine** (`TowerAndStepanovCotangent.lean`):

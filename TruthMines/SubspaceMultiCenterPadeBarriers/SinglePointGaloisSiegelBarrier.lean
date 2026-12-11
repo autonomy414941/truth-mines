@@ -35,13 +35,13 @@ def rothExplicitThreshold (e n : ℕ) : ℕ :=
 
 /-- Verbatim proposition `EffectiveRoth.Statement` from Alpöge's `EffectiveRoth.lean` (2026-12-07). -/
 def EffectiveRothStatement : Prop :=
-  ∀ (n : ℕ) (f : ℤ[X]) (α : ℝ),
-    Irreducible f →
-    Polynomial.aeval α f = 0 →
-    ∀ (x : ℤ) (y : ℕ), 0 < y →
-      (rothExplicitThreshold f.natDegree n : ℝ) *
-        (1 + Real.log (∑ i ∈ f.support, |(f.coeff i : ℝ)|)) ≤ Real.log (y : ℝ) →
-      (y : ℝ) ^ (-(2 : ℝ) - 1 / ((n : ℝ) + 1)) < |α - (x : ℝ) / (y : ℝ)|
+  ∀ (n : ℕ) (f : ℤ[X]), 2 ≤ f.natDegree →
+    Irreducible (f.map (Int.castRingHom ℚ)) →
+    ∀ (α : ℝ), Polynomial.aeval α f = 0 →
+      ∀ (x y : ℤ), 0 < y →
+        (rothExplicitThreshold f.natDegree n : ℝ) *
+          (1 + Real.log (∑ i ∈ f.support, |(f.coeff i : ℝ)|)) ≤ Real.log (y : ℝ) →
+        (y : ℝ) ^ (-(2 : ℝ) - 1 / ((n : ℝ) + 1)) < |α - (x : ℝ) / (y : ℝ)|
 
 /-- **Galois-Orbit Multiplicity Multiplication**:
 Over `ℚ`, if `f ∈ ℚ[X]` is irreducible with root `α` in a characteristic-zero extension field `E`,

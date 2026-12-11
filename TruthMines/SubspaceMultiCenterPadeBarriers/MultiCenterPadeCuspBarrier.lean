@@ -4,11 +4,11 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 
 /-!
-# Placewise `{0, 1, ∞}` Cusp Disjointness and Multi-Center Hermite–Padé `Ω(W / log W)` Barrier
+# Placewise `{0, 1, ∞}` Cusp Disjointness, Multi-Center Jet Additivity, and Conditional Saddle-Point Inequality
 
-Establishes that extending single-center Taylor–Padé auxiliary polynomials to simultaneous
-multi-center Hermite–Padé determinants across distinct centers `z₁, ..., zₖ` (such as `{0, 1, ∞}`)
-remains subject to the universal `Ω(W / log W)` saddle-point barrier:
+Establishes placewise `{0, 1, ∞}` cusp disjointness, Chinese-Remainder jet-multiplicity degree
+additivity across distinct centers `z₁, ..., zₖ`, and a conditional numerical `Ω(W / log W)`
+saddle-point lower bound under partitioned gain and additive exponential row-budget hypotheses:
 
 1. **Placewise `{0, 1, ∞}` Cusp Disjointness (`cusp_proximity_pairwise_disjoint_nonarch`,
    `cusp_proximity_pairwise_disjoint_arch`)**:
@@ -19,7 +19,7 @@ remains subject to the universal `Ω(W / log W)` saddle-point barrier:
    Over any field `K`, if `z : Fin k → K` is injective and `(X - C (z j)) ^ (M j) ∣ P` for every
    `j : Fin k`, then `(∏ j : Fin k, (X - C (z j)) ^ (M j)) ∣ P`, forcing `∑ j, M j ≤ P.natDegree`
    whenever `P ≠ 0`.
-3. **Universal Multi-Center Saddle-Point `Ω(W / log W)` Obstruction
+3. **Conditional Multi-Center Numerical Saddle-Point Inequality
    (`multicenter_hermite_pade_saddle_point_barrier`)**:
    Combining partitioned valuation gains `∑ j, G j ≤ G_net` with additive row budgets
    `∑ j, (α j / 4) * exp (α j * m / 3) ≤ rowRatio` forces `min (1 / 6) (c₀ / 4) * (W / log W) ≤ G_net`
@@ -127,7 +127,7 @@ theorem multicenter_coprime_jet_dvd {K : Type*} [Field K] {k : ℕ}
   rw [← hdeg_prod]
   exact Polynomial.natDegree_le_of_dvd hprod_dvd hP
 
-/-- **Universal Multi-Center Simultaneous Hermite–Padé Saddle-Point `Ω(W / log W)` Obstruction**:
+/-- **Conditional Multi-Center Numerical Saddle-Point `Ω(W / log W)` Inequality**:
 Across any number of distinct centers `k ≥ 1` (`Fin k`), if placewise cusp disjointness partitions
 the valuation gain (`∀ j, 0 ≤ G j` and `∑ j, G j ≤ G_net`) while center `j` has average valuation
 gain `α j ∈ (0, 1]` and additive Taylor-cone row ratio

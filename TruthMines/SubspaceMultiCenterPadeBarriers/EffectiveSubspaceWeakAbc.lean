@@ -32,13 +32,17 @@ and prove unconditionally in pure-kernel Lean 4 that:
    Specializing to `K = ℚ` and coprime positive integers `a + b = c` (`z = (a : ℚ) / (c : ℚ)`),
    `EffectiveSubspaceStatement` unconditionally implies
    `Real.log (c : ℝ) ≤ singleBound 2 3 1 1 * (1 + Real.log (∏ p ∈ (a * b * c).primeFactors, p))`.
-4. **Base-Field Specialization Exponent-Collapse Obstruction (`baseField_subspace_rational_exponent_collapse`)**:
+4. **Base-Field Specialization `leftHandSide` & Threshold Exponent Collapse
+   (`baseField_subspace_rational_exponent_collapse`, `baseField_subspace_roth_form_leftHandSide_collapse`)**:
    Because `EffectiveSubspaceStatement` constrains the linear forms `L : Fin R → Fin r → K` to have
    coefficients in the **same** field `K` as `x : Fin r → K` (rather than `K̄`), embedding a reduced
-   rational pair `x = ![(p : K), (q : K)]` (`gcd(p, q) = 1`, `q > 0`) into a degree-`d` extension
-   `K = ℚ(α)` (`d = [K : ℚ] ≥ 2`) inflates the RHS threshold of `hle` to `max(|p|, q) ^ (-d * (2 + ε))`,
-   proving that direct `r = 2` base-field specialization cannot beat exponent `d * (2 + ε) - 1 > d`
-   (strictly weaker than Liouville's `d` and incapable of yielding `EffectiveRoth` or `EffectiveRidout`).
+   rational pair `x_K = ![(p : K), (q : K)]` (`gcd(|p|, q) = 1`, `q > 0`) into a degree-`d` extension
+   `K = ℚ(α)` (`d = [K : ℚ] ≥ 2`) preserves `affineHeight x_K = log max(|p|, q)` while evaluating
+   `rothBaseForms α = (![1, 0], ![0, 1], ![1, -α])` with `T = ∅` and frame `![1, 2]` at a target
+   infinite place `w₀` (and `![0, 1]` at `w ≠ w₀`) yields the exact closed-form `leftHandSide`
+   `(min(|p|, q) / max(|p|, q)) ^ (d - w₀.mult) * ((q / max(|p|, q)) ^ 2 * w₀(p / q - α)) ^ w₀.mult`,
+   so satisfying `hle` at a real place `w₀` (`w₀.mult = 1`) with `c₀ * max(|p|, q) ≤ min(|p|, q)`
+   requires `c₀ ^ (d + 1) * w₀(p / q - α) ≤ max(|p|, q) ^ (-d * (2 + 1 / (n + 1)))`.
 -/
 
 set_option autoImplicit false
@@ -588,5 +592,164 @@ theorem baseField_subspace_rational_exponent_collapse
   rw [haff, Real.rpow_def_of_pos hM_pos]
   congr 1
   ring
+
+/-- Linear forms `(X₀, X₁, X₀ - α X₁)` over `K` testing rational approximations `p / q` to `α ∈ K`. -/
+def rothBaseForms {K : Type} [Field K] (α : K) : Fin 3 → Fin 2 → K :=
+  ![![1, 0], ![0, 1], ![1, -α]]
+
+/-- Frame selector choosing `(X₁, X₀ - α X₁)` at the target infinite place `w₀` and `(X₀, X₁)` at all
+other infinite places `w ≠ w₀`. -/
+noncomputable def rothBaseFrame {K : Type} [Field K] [NumberField K]
+    (w₀ w : NumberField.InfinitePlace K) : Fin 2 → Fin 3 :=
+  if w = w₀ then ![1, 2] else ![0, 1]
+
+/-- **Exact `leftHandSide` Identity and `[K : ℚ]`-Scaled Approximation Requirement Under Base Change**:
+For any algebraic number field `K`, any `α ∈ K`, any target infinite place `w₀`, and any coprime pair
+`(p : ℤ, q : ℕ)` (`0 < q`), evaluating `EffectiveSubspace` at `L = rothBaseForms α`, `T = ∅`, and
+`fI = rothBaseFrame w₀` on `x_K = ![(p : K), (q : K)]` satisfies `Frames L ∅ fI (fun _ => ![0, 1])`
+and the exact normalized-form product identity
+`leftHandSide L ∅ fI (fun _ => ![0, 1]) x_K = (min |p| q / max |p| q) ^ ([K : ℚ] - w₀.mult) * ((q / max |p| q) ^ 2 * w₀(p / q - α)) ^ w₀.mult`.
+In particular, when `w₀.mult = 1` and `c₀ * max |p| q ≤ min |p| q` (`0 < c₀`), the `EffectiveSubspace`
+hypothesis `leftHandSide ≤ exp (-(2 + 1/(n+1)) * [K : ℚ] * affineHeight x_K)` forces
+`c₀ ^ ([K : ℚ] + 1) * w₀((p : K) / (q : K) - α) ≤ (max |p| q) ^ (-[K : ℚ] * (2 + 1 / (n + 1)))`. -/
+theorem baseField_subspace_roth_form_leftHandSide_collapse
+    (K : Type) [Field K] [NumberField K] (α : K) (w₀ : NumberField.InfinitePlace K)
+    (n : ℕ) {p : ℤ} {q : ℕ} (hq : 0 < q) (hcop : Nat.Coprime p.natAbs q) :
+    let x_K : Fin 2 → K := ![(p : K), (q : K)]
+    let M : ℝ := max (p.natAbs : ℝ) (q : ℝ)
+    let m : ℝ := min (p.natAbs : ℝ) (q : ℝ)
+    let fI := rothBaseFrame w₀
+    let fF : NumberField.FinitePlace K → Fin 2 → Fin 3 := fun _ => ![0, 1]
+    Frames (rothBaseForms α) ∅ fI fF ∧
+    leftHandSide (rothBaseForms α) ∅ fI fF x_K =
+      (m / M) ^ (Module.finrank ℚ K - w₀.mult) *
+        (((q : ℝ) / M) ^ 2 * w₀ ((p : K) / (q : K) - α)) ^ w₀.mult ∧
+    (w₀.mult = 1 → ∀ c₀ : ℝ, 0 < c₀ → c₀ * M ≤ m →
+      leftHandSide (rothBaseForms α) ∅ fI fF x_K ≤
+        Real.exp (-((2 : ℝ) + 1 / ((n : ℝ) + 1)) * (Module.finrank ℚ K : ℝ) * affineHeight x_K) →
+      c₀ ^ (Module.finrank ℚ K + 1) * w₀ ((p : K) / (q : K) - α) ≤
+        M ^ (-((Module.finrank ℚ K : ℝ) * ((2 : ℝ) + 1 / ((n : ℝ) + 1))))) := by
+  intro x_K M m fI fF
+  have hq_pos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq
+  have hM_pos : 0 < M := lt_of_lt_of_le hq_pos (le_max_right _ _)
+  have hqK_ne : (q : K) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne'
+  have hinf : ∀ w : NumberField.InfinitePlace K, infiniteNorm w x_K = M := by
+    intro w
+    unfold infiniteNorm
+    have hp : w (p : K) = (p.natAbs : ℝ) := by
+      rw [← NumberField.InfinitePlace.norm_embedding_eq w (p : K), map_intCast, Complex.norm_intCast]
+      rw [← Int.cast_abs, ← Int.natCast_natAbs, Int.cast_natCast]
+    have hq_val : w (q : K) = (q : ℝ) := by
+      rw [← NumberField.InfinitePlace.norm_embedding_eq w (q : K), map_natCast, Complex.norm_natCast]
+    apply le_antisymm
+    · refine ciSup_le fun i => ?_
+      fin_cases i
+      · simp [x_K, M, hp]
+      · simp [x_K, M, hq_val]
+    · refine max_le ?_ ?_
+      · exact Finite.le_ciSup_of_le (0 : Fin 2) (by simp [x_K, hp])
+      · exact Finite.le_ciSup_of_le (1 : Fin 2) (by simp [x_K, hq_val])
+  have hframes : Frames (rothBaseForms α) ∅ fI fF := by
+    refine ⟨fun w => ?_, fun _ hv => absurd hv (Finset.notMem_empty _)⟩
+    dsimp only [fI, rothBaseFrame]
+    split_ifs
+    · rw [Fintype.linearIndependent_iff]
+      intro g hg i
+      have h0 := congr_fun hg 0
+      have h1 := congr_fun hg 1
+      simp [Fin.sum_univ_two, rothBaseForms] at h0 h1
+      fin_cases i
+      · simpa [h0] using h1
+      · exact h0
+    · rw [Fintype.linearIndependent_iff]
+      intro g hg i
+      have h0 := congr_fun hg 0
+      have h1 := congr_fun hg 1
+      simp [Fin.sum_univ_two, rothBaseForms] at h0 h1
+      fin_cases i
+      · exact h0
+      · exact h1
+  have hlhs :
+      leftHandSide (rothBaseForms α) ∅ fI fF x_K =
+        (m / M) ^ (Module.finrank ℚ K - w₀.mult) *
+          (((q : ℝ) / M) ^ 2 * w₀ ((p : K) / (q : K) - α)) ^ w₀.mult := by
+    unfold leftHandSide
+    rw [Finset.prod_empty, mul_one]
+    have hdot0 : rothBaseForms α 0 ⬝ᵥ x_K = (p : K) := by
+      change ∑ i : Fin 2, rothBaseForms α 0 i * x_K i = (p : K)
+      simp [rothBaseForms, x_K, Fin.sum_univ_two]
+    have hdot1 : rothBaseForms α 1 ⬝ᵥ x_K = (q : K) := by
+      change ∑ i : Fin 2, rothBaseForms α 1 i * x_K i = (q : K)
+      simp [rothBaseForms, x_K, Fin.sum_univ_two]
+    have hdot2 : rothBaseForms α 2 ⬝ᵥ x_K = (q : K) * ((p : K) / (q : K) - α) := by
+      change ∑ i : Fin 2, rothBaseForms α 2 i * x_K i = (q : K) * ((p : K) / (q : K) - α)
+      simp [rothBaseForms, x_K, Fin.sum_univ_two]
+      field_simp [hqK_ne]
+      ring
+    rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ w₀), mul_comm]
+    congr 1
+    · have hterm : ∀ w ∈ Finset.univ.erase w₀,
+          (∏ i : Fin 2, (w (rothBaseForms α (fI w i) ⬝ᵥ x_K) / infiniteNorm w x_K) ^ w.mult) =
+            (m / M) ^ w.mult := by
+        intro w hw
+        have hne : w ≠ w₀ := (Finset.mem_erase.mp hw).1
+        have hp : w (p : K) = (p.natAbs : ℝ) := by
+          rw [← NumberField.InfinitePlace.norm_embedding_eq w (p : K), map_intCast, Complex.norm_intCast]
+          rw [← Int.cast_abs, ← Int.natCast_natAbs, Int.cast_natCast]
+        have hq_val : w (q : K) = (q : ℝ) := by
+          rw [← NumberField.InfinitePlace.norm_embedding_eq w (q : K), map_natCast, Complex.norm_natCast]
+        dsimp only [fI, rothBaseFrame]
+        simp only [hne, ↓reduceIte]
+        rw [Fin.prod_univ_two, hinf w, ← mul_pow]
+        congr 1
+        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, hdot0, hdot1, hp, hq_val]
+        have hmm : (p.natAbs : ℝ) * (q : ℝ) = m * M := (min_mul_max _ _).symm
+        calc
+          (p.natAbs : ℝ) / M * ((q : ℝ) / M) = ((p.natAbs : ℝ) * (q : ℝ)) / (M * M) :=
+            div_mul_div_comm _ _ _ _
+          _ = (m * M) / (M * M) := by rw [hmm]
+          _ = m / M := mul_div_mul_right m M hM_pos.ne'
+      rw [Finset.prod_congr rfl hterm, Finset.prod_pow_eq_pow_sum]
+      have hsum_all : (∑ w : NumberField.InfinitePlace K, w.mult) = Module.finrank ℚ K := by
+        rw [← NumberField.totalWeight_eq_sum_mult, NumberField.totalWeight_eq_finrank]
+      have hadd := Finset.add_sum_erase Finset.univ (fun w : NumberField.InfinitePlace K => w.mult)
+        (Finset.mem_univ w₀)
+      have hsub : (∑ w ∈ Finset.univ.erase w₀, w.mult) = Module.finrank ℚ K - w₀.mult := by omega
+      rw [hsub]
+    · have hq0 : w₀ (q : K) = (q : ℝ) := by
+        rw [← NumberField.InfinitePlace.norm_embedding_eq w₀ (q : K), map_natCast, Complex.norm_natCast]
+      dsimp only [fI, rothBaseFrame]
+      simp only [↓reduceIte]
+      rw [Fin.prod_univ_two, hinf w₀, ← mul_pow]
+      congr 1
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, hdot1, hdot2, map_mul, hq0]
+      ring
+  refine ⟨hframes, hlhs, fun hmult c₀ hc₀ hc_le hle => ?_⟩
+  have hrhs := (baseField_subspace_rational_exponent_collapse K n hq hcop).2
+  change Real.exp (-((2 : ℝ) + 1 / ((n : ℝ) + 1)) * (Module.finrank ℚ K : ℝ) * affineHeight x_K) =
+    M ^ (-((Module.finrank ℚ K : ℝ) * ((2 : ℝ) + 1 / ((n : ℝ) + 1)))) at hrhs
+  rw [hlhs, hmult, pow_one] at hle
+  rw [hrhs] at hle
+  have hc_div : c₀ ≤ m / M := (le_div_iff₀ hM_pos).mpr hc_le
+  have hmq : m ≤ (q : ℝ) := min_le_right _ _
+  have hc_q : c₀ ≤ (q : ℝ) / M := hc_div.trans (div_le_div_of_nonneg_right hmq hM_pos.le)
+  have hd_ge1 : 1 ≤ Module.finrank ℚ K := Nat.succ_le_of_lt (finrank_rat_pos K)
+  have hpow1 : c₀ ^ (Module.finrank ℚ K - 1) ≤ (m / M) ^ (Module.finrank ℚ K - 1) :=
+    pow_le_pow_left₀ hc₀.le hc_div _
+  have hpow2 : c₀ ^ 2 ≤ ((q : ℝ) / M) ^ 2 := pow_le_pow_left₀ hc₀.le hc_q 2
+  have hw_nn : 0 ≤ w₀ ((p : K) / (q : K) - α) := AbsoluteValue.nonneg w₀.val _
+  have hprod_le :
+      c₀ ^ (Module.finrank ℚ K - 1) * (c₀ ^ 2 * w₀ ((p : K) / (q : K) - α)) ≤
+        (m / M) ^ (Module.finrank ℚ K - 1) *
+          (((q : ℝ) / M) ^ 2 * w₀ ((p : K) / (q : K) - α)) := by
+    refine mul_le_mul hpow1 (mul_le_mul_of_nonneg_right hpow2 hw_nn)
+      (mul_nonneg (by positivity) hw_nn)
+      (pow_nonneg (div_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _)) hM_pos.le) _)
+  have hcexp :
+      c₀ ^ (Module.finrank ℚ K + 1) * w₀ ((p : K) / (q : K) - α) =
+        c₀ ^ (Module.finrank ℚ K - 1) * (c₀ ^ 2 * w₀ ((p : K) / (q : K) - α)) := by
+    rw [← mul_assoc, ← pow_add, show Module.finrank ℚ K - 1 + 2 = Module.finrank ℚ K + 1 by omega]
+  rw [hcexp]
+  exact hprod_le.trans hle
 
 end TruthMines.SubspaceMultiCenterPadeBarriers
