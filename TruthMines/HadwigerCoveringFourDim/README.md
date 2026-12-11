@@ -4,7 +4,7 @@ Clean-room Lean 4 formalization of the four-dimensional Hadwiger covering proble
 establishing an unconditional proof of `H_4 <= 92` together with a purely algebraic polar
 determinant reduction and unconditional solutions of major Case-2 Subcase-2b regimes for `H_4 <= 91`.
 
-## Module Overview (27,501 Lines, 20 Kernel-Verified Modules)
+## Module Overview (25 Kernel-Verified Modules)
 
 1. `IlluminationAndHomothets.lean` — Boltyanski-Hadwiger equivalence between covering by smaller
    positive homothets and boundary illumination, affine invariance, and width-1 shared-illumination
@@ -235,3 +235,55 @@ determinant reduction and unconditional solutions of major Case-2 Subcase-2b reg
     `eps = 27 / 200` radius `436041 / 939560000`, `eps = 83 / 500` radius `343 / 52000`); and the
     unified nine-tier master theorem
     `coveredBySmallerHomothets_ninety_one_of_threeVsOne_hubSupport_master`.
+
+21. `MaxDetMcCormickObbtEngine.lean` — Pure-kernel (`decide +kernel`) dyadic-integer
+    (`scale = 65536`) McCormick-envelope Optimization-Based Bound Tightening (OBBT) Farkas
+    certificate engine over binary tries (`BinTrie`, `IntTrie`), real-valued soundness theorems
+    (`execTighten_sound`, `runSteps_sound`), universal `2 x 2`, `3 x 3`, and `4 x 4` `PolarPool`
+    determinant minor bounds (`polar_two_minor_bounds`, `polar_three_minor_bounds`,
+    `polar_four_det_bound`), `0 <-> 2` coordinate-swap WLOG subsystem extraction
+    (`extract_wlog_hub_subsystem`), and complete DAG wiring for the `213`-variable parameterized
+    `3`-vs-`1` `(eps, alpha * eps)` cone (`coneThreeVsOne_wiring`).
+
+22. `CriticalTwelfthTwoThirdsBallWiring.lean` & `CriticalTwelfthTwoThirdsBallClosure.lean` —
+    `183`-variable `12`-dimensional perturbation-ball DAG wiring (`ballTwelve_wiring`) and chained
+    pure-kernel (`decide +kernel`) verification
+    of the `207`-step (`0 <= u 0`) and `77`-step (`u 0 <= 0`) dyadic McCormick-OBBT Farkas
+    certificates refuting `HasSubcaseTwoBPolarCertificate` and `HasSymmetricGroupPolarCertificate`
+    across the full `12`-dimensional `24`-permutation `S_4`-orbit open `l_infty`-balls of radius
+    `1 / 2048` around `coneRefMat (1 / 12) (2 / 3)` (`5 / 12` on the three non-hub rows, `5 / 9` on
+    the hub row), establishing unconditional `91`-homothet covering both on and off the `3`-vs-`1`
+    cone (`not_hasSubcaseTwoBPolarCertificate_of_ball_ref_twelfth_two_thirds`,
+    `not_hasSymmetricGroupPolarCertificate_of_perm_ball_ref_twelfth_two_thirds`,
+    `coveredBySmallerHomothets_ninety_one_of_orbit_ball_ref_twelfth_two_thirds`,
+    `coveredBySmallerHomothets_ninety_one_of_hub_ball_five_twelfths_five_ninths`).
+
+23. `ThreeVsOneUpperThirdToTwelfthClosure.lean` — Four pure-kernel (`decide +kernel`) dyadic
+    McCormick-OBBT certificate pairs closing `1 / 31 <= eps <= 1 / 12` across `2 / 3 <= alpha <= 1`
+    on `[1 / 31, 1 / 20] x [2 / 3, 1]`, `[1 / 20, 1 / 14] x [2 / 3, 1]`,
+    `[1 / 14, 1 / 12] x [2 / 3, 4 / 5]`, and `[1 / 14, 1 / 12] x [4 / 5, 1]`
+    (`not_hasSubcaseTwoBPolarCertificate_of_threeVsOne_thirty_first_to_twelfth_upper_third`,
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_thirty_first_to_twelfth_upper_third`).
+
+24. `ThreeVsOneTwelfthToEleventhClosure.lean` — Four pure-kernel (`decide +kernel`) dyadic
+    McCormick-OBBT certificate pairs extending `[2 / 3, 1]` closure past `eps = 1 / 12` up to
+    `eps = 1 / 11` on `[1 / 12, 2 / 23] x [2 / 3, 4 / 5]`, `[2 / 23, 1 / 11] x [2 / 3, 3 / 4]`,
+    `[2 / 23, 1 / 11] x [3 / 4, 4 / 5]`, and `[1 / 12, 1 / 11] x [4 / 5, 1]`, establishing
+    continuous closure across `[1 / 31, 1 / 11] x [2 / 3, 1]`
+    (`not_hasSubcaseTwoBPolarCertificate_of_threeVsOne_thirty_first_to_eleventh_upper_third`,
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_thirty_first_to_eleventh_upper_third`).
+
+25. `ThreeVsOneThreeFifthsTwelfthAndMaster.lean` — Four pure-kernel (`decide +kernel`) dyadic
+    McCormick-OBBT certificate pairs closing the subtier `[1 / 36, 1 / 12] x [3 / 5, 2 / 3]`
+    (`not_hasSubcaseTwoBPolarCertificate_of_threeVsOne_thirty_sixth_to_twelfth_subtier`), joining
+    with upstream small-`eps` tiers to establish uniform continuous `91`-homothet covering across
+    `0 < eps <= 1 / 11` for all `2 / 3 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_upper_third_eleventh`, subsuming all seven
+    prior high-`alpha` analytic tiers) and `0 < eps <= 1 / 12` for all `3 / 5 <= alpha <= 1`
+    (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_three_fifths_twelfth`), direct
+    specialization to `threeVsOneContactMatrix (1 / 12) (2 / 3)` and its `24`-ball `12`-dimensional
+    `S_4`-orbit open `l_infty`-neighborhood of radius `1 / 2048`
+    (`not_hasSymmetricGroupPolarCertificate_threeVsOneContactMatrix_twelfth_two_thirds`,
+    `coveredBySmallerHomothets_ninety_one_of_perm_ball_threeVsOne_twelfth_two_thirds`), and the
+    upgraded unified master theorem
+    `coveredBySmallerHomothets_ninety_one_of_threeVsOne_mcCormick_master`.

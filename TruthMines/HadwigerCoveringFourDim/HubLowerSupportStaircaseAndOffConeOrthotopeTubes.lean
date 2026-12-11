@@ -1,5 +1,4 @@
 import TruthMines.HadwigerCoveringFourDim.HighAlphaTotalSumStaircaseAndMaster
-import TruthMines.HadwigerCoveringFourDim.HighAlphaTotalSumStaircaseAndMaster
 import TruthMines.HadwigerCoveringFourDim.InnerRingThreeMinorAndGeneralOrthotopeBalls
 
 /-!
