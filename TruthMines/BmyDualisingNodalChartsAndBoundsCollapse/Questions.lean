@@ -17,7 +17,7 @@ open CategoryTheory AlgebraicGeometry Module NumberField KaehlerDifferential
 open scoped TensorProduct
 
 /-- **Settled Suite 1 — Complete-Intersection Dualising Jacobians, `NodeRing` Unramified Charts,
-and All-Characteristic Cusp Separation**:
+and Separate `IsDualising` / `IsNodal` Cusp Witnesses**:
 1. Every complete-intersection presentation `P : Algebra.Presentation A B (Fin (n + 1)) (Fin n)`
    induces a unique `A`-derivation satisfying `P`'s Jacobian formula
    (`existsUnique_derivation_of_presentation`), certifying `AlpogeIsDualising`;
@@ -26,8 +26,9 @@ and All-Characteristic Cusp Separation**:
    (`nodeRing_isDualising_and_isNodal`);
 3. Over every nontrivial commutative ring `k`, every `AlpogeCuspRing k`-multiple of the canonical
    planar dualising derivation on `AlpogeCuspRing k = k[X₀, X₁]/(X₀² - X₁³)` fails `AlpogeIsNodal`
-   (`not_alpogeIsNodal_smul_cuspDualisingDerivation`), whereas whenever `IsUnit (6 : k)` the
-   weighted `(3, 2)` Euler derivation **is** `AlpogeIsNodal` (`alpogeIsNodal_cuspEulerDerivation`). -/
+   (`not_alpogeIsNodal_smul_cuspDualisingDerivation`, refuting `AlpogeIsDualising → AlpogeIsNodal`),
+   whereas whenever `IsUnit (6 : k)` the weighted `(3, 2)` Euler derivation **is** `AlpogeIsNodal`
+   (`alpogeIsNodal_cuspEulerDerivation`), so `AlpogeCuspRing k` admits each predicate separately. -/
 @[open_question, search_keys "BogomolovMiyaokaYau" "IsDualising" "IsNodal" "NodeRing" "jacobianWith"]
 def DualisingJacobianNodeRingAndCuspSeparation : Prop :=
   (∀ {A B : Type} [CommRing A] [CommRing B] [Algebra A B] {n : ℕ}
@@ -52,7 +53,7 @@ theorem dualisingJacobianNodeRingAndCuspSeparation_holds :
     alpogeIsNodal_cuspEulerDerivation⟩
 
 /-- **Settled Suite 2 — Unconditional Settlement of `SectionIdentities` Clause 2, `NodeIdentities`
-Thickness Positivity, and Genus-`1` Elliptic Obstruction to `RankEq`**:
+Thickness Positivity, and Conditional Positive-Rank Persistence of `GlobalSections`**:
 1. Over every commutative ring `A`, `AlpogeBmyIsNode f y b` forces `b ∈ (f y).asIdeal` and refutes
    `IsUnit b`, so `AlpogeBmyIsThick f P y m → 0 < m` holds unconditionally (`alpogeBmyIsThick_pos`)
    and drops out of `AlpogeBmyNodeIdentities` (`alpogeBmyNodeIdentities_iff_without_pos`);
@@ -60,10 +61,11 @@ Thickness Positivity, and Genus-`1` Elliptic Obstruction to `RankEq`**:
    `AlpogeBmyIsModel C f i` and every weight `m : ℕ`
    (`alpogeBmyGlobalSections_mem_iff_forall_isGenerator`), collapsing `AlpogeBmySectionIdentities`
    from 5 clauses to 4 (`alpogeBmySectionIdentities_iff_four_clauses`);
-3. Whenever `Module.Finite (𝓞 E) (alpogeBmyGlobalSections C' f i m)` and
-   `finrank (𝓞 E) (alpogeBmyGlobalSections C' f i 1) = 1` (`g = 1`), tensor-power persistence forces
-   `1 ≤ finrank (𝓞 E) (alpogeBmyGlobalSections C' f i m)`, refuting `(2 * m - 1) * (1 - 1) = 0` for
-   all `m ≥ 2` (`genus_one_obstruction_to_bmyRankEq`). -/
+3. Under the hypotheses `AlpogeBmyIsModel C' f i`,
+   `finrank (𝓞 E) (alpogeBmyGlobalSections C' f i 1) = 1`, and
+   `Module.Finite (𝓞 E) (alpogeBmyGlobalSections C' f i m)`, tensor-power persistence forces
+   `1 ≤ finrank (𝓞 E) (alpogeBmyGlobalSections C' f i m)` (and hence
+   `finrank ≠ (2 * m - 1) * (1 - 1)` for `m ≥ 2`, `genus_one_obstruction_to_bmyRankEq`). -/
 @[open_question, search_keys "BogomolovMiyaokaYau" "SectionIdentities" "GlobalSections" "IsThick" "RankEq"]
 def SchemeSectionIdentitiesThicknessAndGenusOneBarrier : Prop :=
   (∀ {A : Type} [CommRing A] {𝒳 : Scheme.{0}} (f : 𝒳 ⟶ Spec (.of A)) (P : Ideal A)

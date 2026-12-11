@@ -28,7 +28,7 @@ import TruthMines.BmyDualisingNodalChartsAndBoundsCollapse.DualisingJacobianAndN
 set_option autoImplicit false
 
 /-!
-# Parshin–Zhang–BMY Scheme-Setting Reductions, Unconditional Sub-Clause Settlements, and `RankEq` Obstruction
+# Parshin–Zhang–BMY Scheme-Setting Reductions, Unconditional Sub-Clause Settlements, and Conditional Rank Persistence
 
 Formalizes the full scheme-theoretic `BogomolovMiyaokaYau` hierarchy (`SmoothCurve`, `IsChart`,
 `IsModel`, `IsGenerator`, `IsStable`, `GlobalSections`, `IsFrame`, `detDegree`, `IsNode`,
@@ -36,7 +36,7 @@ Formalizes the full scheme-theoretic `BogomolovMiyaokaYau` hierarchy (`SmoothCur
 `NodeIdentities`, `RankEq`, `FibreIdentities`, `BoundsWith`, `GlobalModel`, `ComputableBounds`,
 `Statement`) verbatim after Levent Alpöge's `BogomolovMiyaokaYau.lean` (December 7, 2026
 41-statement archive) and proves unconditional sub-clause settlements, non-weakening top-level
-clause collapses, and low-genus obstructions:
+clause collapses, and conditional positive-rank persistence of `GlobalSections`:
 
 ## Main Verified Theorems
 
@@ -54,13 +54,15 @@ clause collapses, and low-genus obstructions:
    - `alpogeBmyGlobalSections_local_witness_of_chart_uniqueness` &
      `alpogeBmySectionIdentities_iff_four_clauses`: deduces the forward (`→`) direction of
      Clause 3 from Clause 1 + `IsModel.nodes`, collapsing `SectionIdentities` from 5 clauses to 4.
-3. **Tensor-Power Persistence of `GlobalSections` & Genus-`1` Elliptic Obstruction to `RankEq`**:
+3. **Conditional Positive-Rank Persistence of `GlobalSections` at Unit Weight-One Rank**:
    - `alpogeBmyPower_ne_zero`, `alpogeBmyGlobalSections_power_mem`, and
      `genus_one_obstruction_to_bmyRankEq`: proves that any non-zero `1`-form in
      `GlobalSections C' f i 1` induces a non-zero `m`-th tensor power in `GlobalSections C' f i m`,
-     forcing `1 ≤ finrank (𝓞 E) (GlobalSections C' f i m)` whenever `Module.Finite (𝓞 E) (GlobalSections C' f i m)`
-     and `finrank (𝓞 E) (GlobalSections C' f i 1) = 1`, refuting the `(2m - 1)(g - 1) = 0` formula
-     at `g = 1` for all `m ≥ 2`.
+     conditionally forcing `1 ≤ finrank (𝓞 E) (GlobalSections C' f i m)` (and hence
+     `finrank ≠ (2 * m - 1) * (1 - 1)` for `m ≥ 2`) under the hypotheses
+     `AlpogeBmyIsModel C' f i`, `finrank (𝓞 E) (GlobalSections C' f i 1) = 1`, and
+     `Module.Finite (𝓞 E) (GlobalSections C' f i m)` (note that `C'.genus` in `SmoothCurve` is
+     defined separately from `GlobalSections`).
 4. **Unconditional 5-to-3 Collapse of `BoundsWith` & `ComputableBounds` and Master `Statement` Reduction**:
    - `zero_le_alpogeBmyTau`, `alpogeBmyTau_le_two_mul_genus_sub_two`,
      `alpogeBmyTau_le_min_toNat_of_nu_ne_zero`, `alpogeBmyBoundsWith_iff_three_clauses`,
@@ -675,7 +677,7 @@ theorem alpogeBmySectionIdentities_iff_four_clauses :
       fun ω => ⟨alpogeBmyGlobalSections_local_witness_of_chart_uniqueness C f i m hModel hc1,
         hc3_rev ω⟩, hc4, hc5⟩
 
-/-! ## 4. Tensor-power persistence & genus-`1` elliptic obstruction to `RankEq` -/
+/-! ## 4. Tensor-power persistence & conditional positive-rank persistence of `GlobalSections` -/
 
 /-- Over any field extension `K / E`, a non-zero `1`-form `ω ∈ Ω[K⁄E]` has non-zero `m`-th tensor
 power `alpogeBmyPower E m ω ≠ 0` in `⨂[K]^m Ω[K⁄E]` for every `m : ℕ`. -/
@@ -755,12 +757,14 @@ theorem alpogeBmyGlobalSections_power_mem
     (PiTensorProduct.tprod C'.field (s := fun _ : Fin m => Ω[C'.field⁄E])).map_smul_univ
       (fun _ => alpogeBmyRestrict C' i U h a) (fun _ => ϑ)
 
-/-- **Sharp Genus-`1` Elliptic Obstruction to `BogomolovMiyaokaYau.RankEq`**:
-whenever an integral nodal model `AlpogeBmyIsModel C' f i` has `Module.Finite (𝓞 E) (GlobalSections C' f i m)`
-(Clause 4 of `SectionIdentities`) and `finrank (𝓞 E) (GlobalSections C' f i 1) = 1` (`g = 1`),
-every weight `m : ℕ` satisfies `1 ≤ finrank (𝓞 E) (GlobalSections C' f i m)`, refuting the
-Riemann–Roch pluricanonical rank formula `(2 * m - 1) * (1 - 1) = 0` for all `m ≥ 2` and proving
-strict necessity of `2 ≤ C.genus` in `AlpogeBmyRankEq`. -/
+/-- **Conditional Positive-Rank Persistence of `GlobalSections` at Unit Weight-One Rank**:
+whenever an integral nodal model `AlpogeBmyIsModel C' f i` satisfies the hypotheses
+`finrank (𝓞 E) (GlobalSections C' f i 1) = 1` and `Module.Finite (𝓞 E) (GlobalSections C' f i m)`,
+every weight `m : ℕ` satisfies `1 ≤ finrank (𝓞 E) (GlobalSections C' f i m)` (and thus
+`finrank (𝓞 E) (GlobalSections C' f i m) ≠ (2 * m - 1) * (1 - 1)` for `m ≥ 2`). Because `C'.genus`
+in `AlpogeBmySmoothCurve` is defined separately from `GlobalSections`, this theorem establishes
+conditional positive-rank persistence under unit weight-one rank and module finiteness rather than
+an unconditional genus-one counterexample to `AlpogeBmyRankEq`. -/
 theorem genus_one_obstruction_to_bmyRankEq
     {E : Type} [Field E] [NumberField E] (C' : AlpogeBmySmoothCurve E)
     {𝒳 : Scheme.{0}} (f : 𝒳 ⟶ Spec (.of (𝓞 E))) (i : C'.X ⟶ 𝒳)

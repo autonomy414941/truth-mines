@@ -34,15 +34,17 @@ separation barriers for the local nodal chart architecture (`jacobianWith`, `IsD
      parameter `b : A`, `AlpogeNodeRing b = A[X₀, X₁] / (X₀ X₁ - b)` carries an explicit
      `A`-derivation `nodeRingDualisingDerivation b` satisfying both `AlpogeIsDualising` and
      `AlpogeIsNodal`.
-3. **All-Characteristic Semistable Cusp Separation Barrier (`AlpogeCuspRing k`)**:
+3. **All-Characteristic Cusp Barrier to `IsDualising → IsNodal` & Separate Cusp Witnesses (`AlpogeCuspRing k`)**:
    - `not_alpogeIsNodal_smul_cuspDualisingDerivation`: over **every** nontrivial commutative ring
      `k` and for **every** multiplier `c : AlpogeCuspRing k`, `¬ AlpogeIsNodal (c • cuspDualisingDerivation k)`
      on `AlpogeCuspRing k = k[X₀, X₁] / (X₀² - X₁³)` via an explicit `DualNumber k`-valued
-     Kähler differential obstruction.
+     Kähler differential obstruction (refuting `AlpogeIsDualising → AlpogeIsNodal`).
    - `alpogeIsNodal_cuspEulerDerivation` & `cuspRing_separates_isDualising_and_isNodal`: whenever
      `IsUnit (6 : k)` (in particular over every characteristic-zero field), the weighted Euler
-     derivation `3 X₀ ∂₀ + 2 X₁ ∂₁` on `AlpogeCuspRing k` **is** `AlpogeIsNodal`, demonstrating
-     that neither `AlpogeIsDualising` alone nor `AlpogeIsNodal` alone excludes cusps.
+     derivation `3 X₀ ∂₀ + 2 X₁ ∂₁` on `AlpogeCuspRing k` **is** `AlpogeIsNodal`, showing that
+     `AlpogeCuspRing k` admits each predicate `AlpogeIsDualising` and `AlpogeIsNodal` separately
+     (while leaving open whether another complete-intersection presentation realizes
+     `cuspEulerDerivation k` as `AlpogeIsDualising`).
 -/
 
 namespace TruthMines.BmyDualisingNodalChartsAndBoundsCollapse
@@ -788,10 +790,12 @@ theorem alpogeIsNodal_cuspEulerDerivation {k : Type} [CommRing k] (h6 : IsUnit (
         · exact hX1_mem
       rw [hz, mul_zero]
 
-/-- **Cusp Independence Theorem for `IsChart`**:
+/-- **Separate `IsDualising` and `IsNodal` Witnesses on `AlpogeCuspRing k`**:
 over every characteristic-zero field `k`, `AlpogeCuspRing k` admits both an `AlpogeIsDualising`
-derivation and an `AlpogeIsNodal` derivation, whereas every `AlpogeCuspRing k`-multiple of its
-canonical planar dualising derivation fails `AlpogeIsNodal`. -/
+derivation (`cuspDualisingDerivation k`) and an `AlpogeIsNodal` derivation (`cuspEulerDerivation k`),
+whereas every `AlpogeCuspRing k`-multiple of `cuspDualisingDerivation k` fails `AlpogeIsNodal`
+(witnessing `AlpogeIsDualising ∧ ¬ AlpogeIsNodal`, while leaving open whether another presentation
+witnesses `AlpogeIsDualising (cuspEulerDerivation k)`). -/
 theorem cuspRing_separates_isDualising_and_isNodal (k : Type) [Field k] [CharZero k] :
     AlpogeIsDualising (cuspDualisingDerivation k) ∧
     AlpogeIsNodal (cuspEulerDerivation k) ∧
