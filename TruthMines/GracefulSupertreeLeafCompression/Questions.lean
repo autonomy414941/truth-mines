@@ -1,13 +1,15 @@
 import TruthMines.Frontier
-import TruthMines.GracefulSupertreeLeafCompression.LeadingLeafCompression
+import TruthMines.GracefulSupertreeLeafCompression.BfsTreeBridgeAndLobsters
 
 /-!
 # Named Questions and Frontier for the Graceful Tree Conjecture and Graceful Supertrees
 
-This module registers settled reductions, height-ordered leading-leaf compression bounds, and open
-problems around the **Ringel–Kotzig Graceful Tree Conjecture** (1963; Rosa 1967; Golomb 1972) and
-the **Graceful Supertree Embedding Problem** (`s(T)`, Acharya 1982; Sethuraman–Ragukumar–Slater
-2017; Van Bussel 2002; Barrientos–Krop 2017; Okechukwu `arXiv:2611.01340v1`, October 2026).
+This module registers settled reductions, height-ordered leading-leaf graceful supertree theorems,
+our affirmative solution of Okechukwu's (`arXiv:2611.01340v1`, Section 5) lobster graceful supertree
+question, and remaining open problems around the **Ringel–Kotzig Graceful Tree Conjecture** (1963;
+Rosa 1967; Golomb 1972) and the **Graceful Supertree Embedding Problem** (`s(T)`, Acharya 1982;
+Van Bussel 2002; Barrientos–Krop 2017; Sethuraman–Ragukumar–Slater 2017; Okechukwu
+`arXiv:2611.01340v1`, October 2026).
 -/
 
 set_option autoImplicit false
@@ -74,7 +76,58 @@ theorem leadingLeafCompressedSpanAndAcyclicHostBounds_proved :
      fun _ hL hlob => S.compressedSpan_lobster_bound hL hlob,
      fun _ _ hi hj1 hj2 => S.host_raw_strict_acyclic_window hi hj1 hj2⟩
 
-/-! ## Open questions and active Stage-2 frontier -/
+/-- **In-Span Graceful Supertree Completion for Arbitrary Finite Trees and Exact Caterpillar
+Gracefulness**:
+1. Every finite tree `T` with `m ≥ 1` edges rooted at `r` embeds into a graceful supertree of exact
+   size `M = 2m + 1 - ecc(r) - t_{ecc(r)} - leadingLeafSaving` (and for diameter `D`, `s(T) ≤
+   2m - D`, strictly improving Okechukwu's `2m + 1 - ecc(r) - t_{ecc(r)}` bound whenever any
+   intermediate BFS level has a leading leaf).
+2. Every finite caterpillar `T` on `m + 1` vertices collapses to `s(T) = m` and admits a graceful
+   labeling `f : V → Fin (m + 1)` (Rosa 1967). -/
+@[open_question, search_keys "2611.01340" "graceful supertree completion" "Rosa caterpillar graceful"]
+def HeightOrderedLeadingLeafGracefulSupertreeTheorem : Prop :=
+  (∀ (V : Type) [Fintype V] [DecidableEq V] (T : SimpleGraph V) (r : V) (m : ℕ)
+      (hT : T.IsTree) (hm : 1 ≤ m) (hcard : Fintype.card V = m + 1),
+    let hh := rootEccentricity_pos_of_edge_pos hT r hm hcard
+    let S := bfsLevelSystem hT r hh
+    HasGracefulSupertreeOfSize T S.compressedSpan ∧
+      m ≤ S.compressedSpan ∧
+      S.compressedSpan = 2 * m + 1 - rootEccentricity T r - S.t (rootEccentricity T r) -
+        S.leadingLeafSaving) ∧
+  (∀ (V : Type) [Fintype V] [DecidableEq V] (T : SimpleGraph V) (m D : ℕ),
+    T.IsTree → 1 ≤ m → Fintype.card V = m + 1 → IsGraphDiameter T D →
+    ∃ M : ℕ, M ≤ 2 * m - D ∧ HasGracefulSupertreeOfSize T M) ∧
+  (∀ (V : Type) [Fintype V] [DecidableEq V] (T : SimpleGraph V) [DecidableRel T.Adj] (m : ℕ),
+    IsCaterpillarGraph T → Fintype.card V = m + 1 →
+    HasGracefulSupertreeOfSize T m ∧ ∃ f : V → Fin (m + 1), IsGracefulLabeling T m f)
+
+theorem heightOrderedLeadingLeafGracefulSupertreeTheorem_proved :
+    HeightOrderedLeadingLeafGracefulSupertreeTheorem :=
+  ⟨fun _ _ _ _ r _ hT hm hcard => hasGracefulSupertreeOfSize_bfs_leading_leaf hT r hm hcard,
+   fun _ _ _ _ _ _ hT hm hcard hdiam => hasGracefulSupertreeOfSize_two_edges_sub_diam hT hm hcard hdiam,
+   fun _ _ _ _ _ _ hcat hcard =>
+    ⟨caterpillar_hasGracefulSupertreeOfSize_edges hcat hcard,
+     caterpillar_exists_isGracefulLabeling hcat hcard⟩⟩
+
+/-- **Affirmative Resolution of Okechukwu's Lobster Graceful Supertree Question
+(`s(T) ≤ ⌊(3m - diam(T)) / 2⌋`)**
+(`arXiv:2611.01340v1`, Section 5; upgrading Barrientos and Krop, *Graphs Combin.* 33, 2017,
+Theorem 2.4, from range-relaxed labelings to genuine graceful supertrees without enlarging the
+label interval):
+Every finite lobster `T` with `m ≥ 1` edges and diameter `D` embeds as a subtree of a graceful tree
+with at most `(3 * m - D) / 2` edges. -/
+@[open_question, search_keys "2611.01340" "graceful supertree lobster" "Barrientos Krop 3m-D"]
+def LobsterGracefulSupertreeThreeHalvesQuestion : Prop :=
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (T : SimpleGraph V) [DecidableRel T.Adj] (m D : ℕ),
+    IsLobsterGraph T → 1 ≤ m → Fintype.card V = m + 1 → IsGraphDiameter T D →
+    ∃ M : ℕ, M ≤ (3 * m - D) / 2 ∧ HasGracefulSupertreeOfSize T M
+
+theorem lobsterGracefulSupertreeThreeHalvesQuestion_proved :
+    LobsterGracefulSupertreeThreeHalvesQuestion :=
+  fun _ _ _ _ _ _ _ hlob hm hcard hdiam =>
+    lobster_hasGracefulSupertreeOfSize_three_halves hlob hm hcard hdiam
+
+/-! ## Open questions -/
 
 /-- **Ringel–Kotzig Graceful Tree Conjecture** (Ringel 1963; Rosa 1967):
 Every finite tree `T` on `m + 1` vertices admits a graceful labeling `f : V → Fin (m + 1)`. -/
@@ -84,22 +137,10 @@ def RingelKotzigGracefulTreeConjecture : Prop :=
     T.IsTree → Fintype.card V = m + 1 →
     ∃ f : V → Fin (m + 1), IsGracefulLabeling T m f
 
-/-- **Okechukwu's Lobster Graceful Supertree Question (`s(T) ≤ ⌊(3m - diam(T)) / 2⌋`)**
-(`arXiv:2611.01340v1`, Section 5; upgrading Barrientos and Krop, *Graphs Combin.* 33, 2017,
-Theorem 2.4, from range-relaxed labelings to genuine graceful supertrees — our active Stage-2
-graph-completion target via `HeightOrderedLevelSystem`):
-Does every finite lobster `T` with `m ≥ 1` edges and diameter `D` embed as a subtree of a graceful
-tree with at most `(3 * m - D) / 2` edges? -/
-@[open_question, search_keys "2611.01340" "graceful supertree lobster" "Barrientos Krop 3m-D"]
-def LobsterGracefulSupertreeThreeHalvesQuestion : Prop :=
-  ∀ (V : Type) [Fintype V] [DecidableEq V] (T : SimpleGraph V) [DecidableRel T.Adj] (m D : ℕ),
-    IsLobsterGraph T → 1 ≤ m → Fintype.card V = m + 1 → IsGraphDiameter T D →
-    ∃ M : ℕ, M ≤ (3 * m - D) / 2 ∧ HasGracefulSupertreeOfSize T M
-
 /-- **Van Bussel–Okechukwu Uniform Sub-`2m` Graceful Supertree Question**
 (Van Bussel 2002; Okechukwu `arXiv:2611.01340v1`, Section 5, eq. (16)):
-Do there exist rational/integer constants `p < 2 * q` (`1 ≤ q`) and `K : ℕ` such that every finite
-tree `T` with `m ≥ 1` edges embeds into a graceful supertree with at most `(p * m) / q + K` edges? -/
+Do there exist integer constants `p < 2 * q` (`1 ≤ q`) and `K : ℕ` such that every finite tree `T`
+with `m ≥ 1` edges embeds into a graceful supertree with at most `(p * m) / q + K` edges? -/
 @[open_question, search_keys "2611.01340" "van Bussel relaxed graceful" "sub-2m graceful supertree"]
 def UniformSubDoubleGracefulSupertreeQuestion : Prop :=
   ∃ p q K : ℕ, 1 ≤ q ∧ p < 2 * q ∧
