@@ -10,49 +10,62 @@ import TruthMines.YangMillsMassGapBarriers.OsterwalderSchraderContinuumReduction
 Registers four settled pure-kernel theorem packages for `yang-mills-mass-gap`:
 1. `YangMillsAsymptoticFreedomScalingAndSubcriticalCollapse`
 2. `YangMillsAxialGaugeBianchiHypersurfaceAndTorusKernelObstruction`
-3. `YangMillsMinimaxMayerActivityAndSUNPolymerPhaseBarrier`
+3. `YangMillsMinimaxMayerActivityAndSUNUniformPlaquetteBarrier`
 4. `YangMillsOsterwalderSchraderTransferReductionAndUVDecouplingBarrier`
 -/
 
 namespace TruthMines.YangMillsMassGapBarriers
 
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
 open scoped RealInnerProductSpace
 
-/-- **Question 1**: Universal `51 / 121` two-loop pure Yang–Mills dual-Coxeter exponent identity,
-non-weakening renormalization-group scaling equivalence for a finite physical continuum mass gap,
-sub-critical / single-plaquette Bessel gap divergence with separated two-point correlation collapse,
-and super-critical exponential gapless collapse. -/
+/-- Universal `51 / 121` two-loop pure Yang–Mills exponent identity, unit physical mass of the
+Wilson `β = 2 N / g₀²` two-loop lattice spacing `a(β) ∝ β^(+51/121) exp(-β / (4 N b₀))`
+(Berg and Clarke, Eq. (34)), non-weakening renormalization-group scaling equivalence, sub-critical /
+single-plaquette Bessel gap divergence (`α < 1 / (4 N b₀)`) with separated two-point correlation
+collapse, and super-critical exponential gapless collapse (`α > 1 / (4 N b₀)`). -/
 @[open_question, search_keys "Yang-Mills mass gap asymptotic freedom scaling" "single-plaquette continuum triviality"]
 def YangMillsAsymptoticFreedomScalingAndSubcriticalCollapse : Prop :=
-  (∀ hDual : ℝ, hDual ≠ 0 → ymTwoLoopExponent hDual = 51 / 121) ∧
-  (∀ (DeltaLat : ℝ → ℝ) (LambdaL b0 gamma mPhys : ℝ), 0 < LambdaL →
-      (Filter.Tendsto (physicalMassAtCoupling DeltaLat LambdaL b0 gamma)
+  (∀ N : ℝ, N ≠ 0 → ymTwoLoopExponent N = 51 / 121) ∧
+  (∀ (LambdaL N b0 gamma beta : ℝ),
+      0 < LambdaL → 0 < N → 0 < b0 → 0 < beta →
+      physicalMassAtCoupling (asymptoticFreedomSpacing LambdaL N b0 gamma)
+        LambdaL N b0 gamma beta = 1) ∧
+  (∀ (DeltaLat : ℝ → ℝ) (LambdaL N b0 gamma mPhys : ℝ),
+      0 < LambdaL → 0 < N → 0 < b0 →
+      (Filter.Tendsto (physicalMassAtCoupling DeltaLat LambdaL N b0 gamma)
           Filter.atTop (nhds mPhys) ↔
-        Filter.Tendsto (fun beta => beta ^ gamma * Real.exp (beta / (2 * b0)) * DeltaLat beta)
-          Filter.atTop (nhds (mPhys / LambdaL)))) ∧
-  (∀ (DeltaLat S2c : ℝ → ℝ) (LambdaL b0 gamma C k alpha M r : ℝ),
-      0 < LambdaL → 0 < C → alpha < 1 / (2 * b0) → 0 < r →
+        Filter.Tendsto
+          (fun beta => beta ^ (-gamma) * Real.exp (beta / (4 * N * b0)) * DeltaLat beta)
+          Filter.atTop (nhds (mPhys / (LambdaL * (2 * N * b0) ^ gamma))))) ∧
+  (∀ (DeltaLat S2c : ℝ → ℝ) (LambdaL N b0 gamma C k alpha M r : ℝ),
+      0 < LambdaL → 0 < N → 0 < b0 → 0 < C → alpha < 1 / (4 * N * b0) → 0 < r →
       (∀ᶠ beta in Filter.atTop, C * beta ^ (-k) * Real.exp (-alpha * beta) ≤ DeltaLat beta) →
       (∀ᶠ beta in Filter.atTop,
-        |S2c beta| ≤ M * Real.exp (-physicalMassAtCoupling DeltaLat LambdaL b0 gamma beta * r)) →
+        |S2c beta| ≤ M * Real.exp (-physicalMassAtCoupling DeltaLat LambdaL N b0 gamma beta * r)) →
       Filter.Tendsto S2c Filter.atTop (nhds 0)) ∧
-  (∀ (DeltaLat : ℝ → ℝ) (LambdaL b0 gamma C k alpha : ℝ),
-      0 < LambdaL → 0 < C → 1 / (2 * b0) < alpha →
+  (∀ (DeltaLat : ℝ → ℝ) (LambdaL N b0 gamma C k alpha : ℝ),
+      0 < LambdaL → 0 < N → 0 < b0 → 0 < C → 1 / (4 * N * b0) < alpha →
       (∀ᶠ beta in Filter.atTop, 0 ≤ DeltaLat beta) →
       (∀ᶠ beta in Filter.atTop, DeltaLat beta ≤ C * beta ^ k * Real.exp (-alpha * beta)) →
-      Filter.Tendsto (physicalMassAtCoupling DeltaLat LambdaL b0 gamma)
+      Filter.Tendsto (physicalMassAtCoupling DeltaLat LambdaL N b0 gamma)
         Filter.atTop (nhds 0))
 
 theorem yangMillsAsymptoticFreedomScalingAndSubcriticalCollapse_proved :
     YangMillsAsymptoticFreedomScalingAndSubcriticalCollapse :=
   ⟨fun _ hne => ymTwoLoopExponent_eq_universal hne,
-   fun DeltaLat _ _ _ _ hL => continuum_mass_gap_iff_rg_envelope_limit DeltaLat hL,
-   fun DeltaLat S2c _ _ _ _ _ _ _ _ hL hC ha hr hgap hcorr =>
-     subcritical_lattice_gap_collapses_separated_correlator DeltaLat S2c hL hC ha hr hgap hcorr,
-   fun DeltaLat _ _ _ _ _ _ hL hC ha hnn hup =>
-     supercritical_lattice_gap_forces_zero_physical_mass DeltaLat hL hC ha hnn hup⟩
+   fun _ _ _ _ _ hL hN hb0 hb => physicalMassAtCoupling_self_eq_one hL hN hb0 hb,
+   fun DeltaLat _ _ _ _ _ hL hN hb0 =>
+     continuum_mass_gap_iff_rg_envelope_limit DeltaLat hL hN hb0,
+   fun DeltaLat S2c _ _ _ _ _ _ _ _ _ hL hN hb0 hC ha hr hgap hcorr =>
+     subcritical_lattice_gap_collapses_separated_correlator
+       DeltaLat S2c hL hN hb0 hC ha hr hgap hcorr,
+   fun DeltaLat _ _ _ _ _ _ _ hL hN hb0 hC ha hnn hup =>
+     supercritical_lattice_gap_forces_zero_physical_mass DeltaLat hL hN hb0 hC ha hnn hup⟩
 
-/-- **Question 2**: Two-dimensional vs. four-dimensional hypercubic spanning-tree plaquette surplus
+/-- Two-dimensional vs. four-dimensional hypercubic spanning-tree plaquette surplus
 (`3 L⁴ + 4 L³` in 4D vs. `0` in 2D), exact non-abelian 3-cube lattice Bianchi hypersurface
 characterization (`|Im(∂₁)| = |G|⁵ < |G|⁶` for finite nontrivial groups), and failure of both
 infinite-distance clustering and `SO(4)` rotational invariance for factorized periodic 4D torus
@@ -86,36 +99,38 @@ theorem yangMillsAxialGaugeBianchiHypersurfaceAndTorusKernelObstruction_proved :
       ⟨(factorizedCosineTwoPoint4_breaks_SO4_rotation_invariance hbeta).1,
        (factorizedCosineTwoPoint4_breaks_SO4_rotation_invariance hbeta).2.2.2⟩⟩⟩
 
-/-- **Question 3**: Universal minimax single-plaquette Mayer activity identity
+/-- Universal minimax single-plaquette Mayer activity identity
 `min_{Z > 0} max_{x ∈ [c₀, 1]} |exp(β x)/Z - 1| = (exp((1 - c₀) β) - 1) / (exp((1 - c₀) β) + 1)`,
-exact polymer contraction equivalence `β < log((M + 1)/(M - 1)) / (1 - c₀)`, and explicit `SU(N)`
-center-element finite-coupling breakdown of unblocked high-temperature polymer and lattice-animal
-expansions for all `N ≥ 2`. -/
-@[open_question, search_keys "Yang-Mills Dobrushin polymer cluster expansion ceiling" "SU(N) center Mayer activity"]
-def YangMillsMinimaxMayerActivityAndSUNPolymerPhaseBarrier : Prop :=
+exact uniform single-plaquette bound equivalence `β < log((M + 1)/(M - 1)) / (1 - c₀)`, and
+explicit `SU(N)` center-element violation of the uniform single-plaquette bound
+`M |exp(β Re Tr(U)/N)/Z - 1| < 1` above `β_max(N, M)` for all `N ≥ 2`. -/
+@[open_question, search_keys "Yang-Mills uniform single-plaquette Mayer activity bound" "SU(N) center Mayer activity"]
+def YangMillsMinimaxMayerActivityAndSUNUniformPlaquetteBarrier : Prop :=
   (∀ c0 beta Z : ℝ, c0 < 1 → 0 < beta → 0 < Z →
       minimaxMayerActivity c0 beta ≤ mayerEndpointActivity c0 beta Z) ∧
   (∀ c0 M beta : ℝ, c0 < 1 → 1 < M → 0 < beta →
       ((∃ Z : ℝ, 0 < Z ∧ M * mayerEndpointActivity c0 beta Z < 1) ↔
-        beta < polymerBreakdownBeta c0 M)) ∧
+        beta < uniformActivityThresholdBeta c0 M)) ∧
   (∀ (N : ℕ), 2 ≤ N → ∀ M beta Z : ℝ, 1 < M → 0 < Z →
-      polymerBreakdownBeta (Real.cos (2 * Real.pi / (N : ℝ))) M ≤ beta →
+      uniformActivityThresholdBeta (Real.cos (2 * Real.pi / (N : ℝ))) M ≤ beta →
       ∃ U : Matrix (Fin N) (Fin N) ℂ,
         U * U.conjTranspose = 1 ∧
           U.det = 1 ∧
           1 ≤ M * |Real.exp (beta * ((U.trace).re / (N : ℝ))) / Z - 1|)
 
-theorem yangMillsMinimaxMayerActivityAndSUNPolymerPhaseBarrier_proved :
-    YangMillsMinimaxMayerActivityAndSUNPolymerPhaseBarrier :=
+theorem yangMillsMinimaxMayerActivityAndSUNUniformPlaquetteBarrier_proved :
+    YangMillsMinimaxMayerActivityAndSUNUniformPlaquetteBarrier :=
   ⟨fun _ _ _ hc0 hb hZ => minimaxMayerActivity_le_mayerEndpointActivity hc0 hb hZ,
-   fun _ _ _ hc0 hM hb => polymer_contraction_iff_beta_lt_breakdown hc0 hM hb,
+   fun _ _ _ hc0 hM hb => uniform_single_plaquette_bound_iff_beta_lt_threshold hc0 hM hb,
    fun _ hN _ _ _ hM hZ hbeta =>
-     suN_unblocked_polymer_breakdown_at_finite_coupling hN hM hZ hbeta⟩
+     suN_uniform_single_plaquette_bound_fails_at_finite_coupling hN hM hZ hbeta⟩
 
-/-- **Question 4**: Non-weakening equivalence between reflection-positive transfer-matrix
-contraction on `Ω⊥` and variance-normalized connected exponential clustering, scale-varying
-lattice-to-continuum persistence of non-triviality and physical mass gap `m₀ > 0`, and gauge-group
-blindness of UV-uncoupled continuum existence predicates (`10.5281/zenodo.24907764`). -/
+/-- Non-weakening equivalence between reflection-positive transfer-matrix contraction on `Ω⊥` and
+variance-normalized connected exponential clustering, scale-varying lattice-to-continuum
+persistence of non-triviality and physical mass gap `m₀ > 0`, 1D Ornstein–Uhlenbeck satisfaction
+of `UVUncoupledContinuumPredicate`, and exact equivalence
+`HasYangMillsUVScaling N Q ↔ IsNonTrivialSeparatedQFT Q` (`N ≥ 2`) for the cited 4D Wightman
+specification in `ClayStatement.lean` (`10.5281/zenodo.24907764`). -/
 @[open_question, search_keys "Osterwalder-Schrader transfer matrix mass gap" "Yang-Mills UV scaling correlation convergence"]
 def YangMillsOsterwalderSchraderTransferReductionAndUVDecouplingBarrier : Prop :=
   (∀ (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -137,7 +152,9 @@ def YangMillsOsterwalderSchraderTransferReductionAndUVDecouplingBarrier : Prop :
         Filter.Tendsto (fun k => (S k).connectedCorrelator (A k) (A k) ⌊t / a k⌋₊)
           Filter.atTop (nhds (S2c t))) →
       S2c t0 ≠ 0 ∧ ∀ t : ℝ, 0 < t → |S2c t| ≤ vMax * Real.exp (-m0 * t)) ∧
-  (∀ TargetGroup : Type, UVUncoupledContinuumPredicate TargetGroup)
+  (∀ TargetGroup : Type, UVUncoupledContinuumPredicate TargetGroup) ∧
+  (∀ (N : ℕ) (Q : WightmanQFT4D),
+      2 ≤ N → (HasYangMillsUVScaling N Q ↔ IsNonTrivialSeparatedQFT Q))
 
 theorem yangMillsOsterwalderSchraderTransferReductionAndUVDecouplingBarrier_proved :
     YangMillsOsterwalderSchraderTransferReductionAndUVDecouplingBarrier :=
@@ -146,6 +163,7 @@ theorem yangMillsOsterwalderSchraderTransferReductionAndUVDecouplingBarrier_prov
      let h := continuum_mass_gap_of_lattice_transfer_convergence
        H S A a Delta S2c ha hDnn hDz hm0 hpg hcon hvar hvMin ht0 hsep hconv
      ⟨h.2.2.1, h.2.2.2⟩,
-   uvUncoupledContinuumPredicate_holds_for_every_group⟩
+   uvUncoupledContinuumPredicate_holds_for_every_group,
+   fun _ Q hN => hasYangMillsUVScaling_iff_isNonTrivialSeparatedQFT hN Q⟩
 
 end TruthMines.YangMillsMassGapBarriers

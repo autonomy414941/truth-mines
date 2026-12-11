@@ -1,12 +1,19 @@
+import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
-# Osterwalder–Schrader Reflection-Positivity Spectral Gap Reduction and UV-Decoupling Obstruction
+# Osterwalder–Schrader Spectral Gap Reduction and UV-Clause Equivalence for `ClayStatement.lean`
 
-This module establishes both the constructive positive transfer-matrix reduction for continuum
-Euclidean mass gaps across varying lattice Hilbert spaces `H_k` and the gauge-blindness obstruction
-for continuum axioms that omit lattice-to-continuum correlation convergence:
+This module establishes the constructive reflection-positive transfer-matrix reduction for
+continuum Euclidean mass gaps across varying lattice Hilbert spaces `H_k`, a 1D two-time
+Ornstein–Uhlenbeck witness for `UVUncoupledContinuumPredicate`, and the exact `SU(N)` rank-
+independence equivalence for the 4D Wightman UV predicate `HasYangMillsUVScaling N Q` from the
+deposited `ClayStatement.lean` (`10.5281/zenodo.24907764`):
 
 1. **Non-Weakening Reflection-Positivity Spectral Gap Equivalence**: On any real inner product space
    `H` equipped with a unit vacuum vector `Ω` and a symmetric vacuum-preserving transfer operator
@@ -21,17 +28,25 @@ for continuum axioms that omit lattice-to-continuum correlation convergence:
    short-distance lower bound `v_min ≤ |⟨A_k, T_k^{⌊t₀ / a_k⌋} A_k⟩_c|` (`v_min > 0`), the continuum
    connected two-point function satisfies both `0 < v_min ≤ |S₂ᶜ(t₀)|` and `|S₂ᶜ(t)| ≤ v_max e^{-m₀ t}`
    for all `t > 0`.
-3. **Gauge-Group Blindness of UV-Uncoupled Continuum Predicates**: The scalar Ornstein–Uhlenbeck
-   Euclidean two-point kernel `K_m(t, s) = (1 / (2 m)) exp(-m |t - s|)` (`m > 0`) satisfies
-   translation invariance, strict separated positivity, exact exponential mass decay, and exact
-   Osterwalder–Schrader reflection positivity `∑_{i,j} c_i c_j K_m(t_i, -t_j) = (1/(2m))(∑_i c_i e^{-m t_i})² ≥ 0`
-   on all finite positive-time test configurations. Consequently, any continuum predicate asserting
-   `(∃ G ≃ TargetGroup)` + UV scale/coupling sequences `(a_k → 0, β_k → ∞)` + separated massive OS
-   positivity *without* coupling `K` to the limit of `G`-Wilson lattice correlators holds
-   trivially for *every* `TargetGroup` (including `Unit`).
+3. **1D Ornstein–Uhlenbeck Kernel Witness for `UVUncoupledContinuumPredicate`**: The two-time scalar
+   Ornstein–Uhlenbeck kernel `K_m(t, s) = (1 / (2 m)) exp(-m |t - s|)` (`m > 0`) satisfies
+   1D translation invariance, strict positivity, exponential decay, and Osterwalder–Schrader
+   reflection positivity on finite non-negative time configurations, so the two-time predicate
+   `UVUncoupledContinuumPredicate TargetGroup` holds for every `TargetGroup : Type`.
+4. **Exact Equivalence `HasYangMillsUVScaling N Q ↔ IsNonTrivialSeparatedQFT Q` for Cited 4D
+   `ClayStatement.lean`**: On the exact `WightmanQFT4D` structure of `10.5281/zenodo.24907764`,
+   for every fixed `Q : WightmanQFT4D` and every `N ≥ 2`, `HasYangMillsUVScaling N Q` is equivalent
+   to `IsNonTrivialSeparatedQFT Q`. Consequently, `HasYangMillsUVScaling M Q ↔ HasYangMillsUVScaling N Q`
+   for all `M, N ≥ 2`, and `CitedClayYangMillsConjecture N` reduces to a gauge-group-free 4D
+   Wightman existence statement independent of `N`.
 -/
 
 namespace TruthMines.YangMillsMassGapBarriers
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+section EuclideanTransferAndTwoTimeKernel
 
 open scoped RealInnerProductSpace
 
@@ -303,14 +318,14 @@ theorem continuum_mass_gap_of_lattice_transfer_convergence
         mul_le_mul_of_nonneg_right hexp_le hvMax_nn
     _ = vMax * Real.exp (Delta k - m0 * t) := mul_comm _ _
 
-/-- Scalar Ornstein–Uhlenbeck / 1D massive Euclidean two-point kernel
+/-- Scalar Ornstein–Uhlenbeck / 1D massive Euclidean two-time kernel
 `K_m(t, s) = (1 / (2 m)) * exp(-m |t - s|)`. -/
 noncomputable def ornsteinUhlenbeckKernel (m t s : ℝ) : ℝ :=
   (1 / (2 * m)) * Real.exp (-m * |t - s|)
 
-/-- Predicate capturing a translation-invariant, strictly positive separated Euclidean two-point
-kernel with exact exponential mass gap `m > 0` and Osterwalder–Schrader reflection positivity on all
-finite non-negative time configurations. -/
+/-- Predicate capturing a 1D translation-invariant, strictly positive two-time Euclidean kernel with
+exact exponential mass decay `m > 0` and Osterwalder–Schrader reflection positivity on all finite
+non-negative time configurations. -/
 def IsReflectionPositiveSeparatedMassiveKernel (K : ℝ → ℝ → ℝ) (m : ℝ) : Prop :=
   0 < m ∧
     (∀ t s a : ℝ, K (t + a) (s + a) = K t s) ∧
@@ -319,10 +334,9 @@ def IsReflectionPositiveSeparatedMassiveKernel (K : ℝ → ℝ → ℝ) (m : �
     (∀ (n : ℕ) (t c : Fin n → ℝ), (∀ i, 0 ≤ t i) →
       0 ≤ ∑ i : Fin n, ∑ j : Fin n, c i * c j * K (t i) (-t j))
 
-/-- Complete verification that `ornsteinUhlenbeckKernel m` (`m > 0`) satisfies translation
-invariance, strict separated positivity, exact exponential decay at rate `m`, and exact
-Osterwalder–Schrader reflection positivity `∑_{i,j} c_i c_j K_m(t_i, -t_j) =
-(1/(2m)) (∑_i c_i e^{-m t_i})² ≥ 0`. -/
+/-- Complete verification that `ornsteinUhlenbeckKernel m` (`m > 0`) satisfies 1D translation
+invariance, strict positivity, exact exponential decay at rate `m`, and exact Osterwalder–Schrader
+reflection positivity `∑_{i,j} c_i c_j K_m(t_i, -t_j) = (1/(2m)) (∑_i c_i e^{-m t_i})² ≥ 0`. -/
 theorem ornsteinUhlenbeckKernel_is_reflection_positive_massive {m : ℝ} (hm : 0 < m) :
     IsReflectionPositiveSeparatedMassiveKernel (ornsteinUhlenbeckKernel m) m := by
   refine ⟨hm, ?_, ?_, ?_, ?_⟩
@@ -367,10 +381,9 @@ theorem ornsteinUhlenbeckKernel_is_reflection_positive_massive {m : ℝ} (hm : 0
     have h2 : 0 ≤ (∑ i : Fin n, c i * Real.exp (-m * t i)) ^ 2 := sq_nonneg _
     positivity
 
-/-- UV-uncoupled continuum-existence predicate pattern (modeling axioms such as
-`HasYangMillsUVScaling` in `10.5281/zenodo.24907764` where `(G ≃ TargetGroup)` and UV sequences
-`(a_k → 0, β_k → +∞)` are asserted without requiring `G`-Wilson lattice correlations at `(a_k, β_k)`
-to converge to the continuum kernel `K`). -/
+/-- Two-time 1D UV-uncoupled kernel predicate in which `(G ≃ TargetGroup)` and UV sequences
+`(a_k → 0, β_k → +∞)` are conjoined with `IsReflectionPositiveSeparatedMassiveKernel K Delta`
+without coupling `K` to `G`. -/
 def UVUncoupledContinuumPredicate (TargetGroup : Type) : Prop :=
   ∃ (G : Type) (K : ℝ → ℝ → ℝ) (Delta : ℝ) (a beta : ℕ → ℝ),
     Nonempty (G ≃ TargetGroup) ∧
@@ -380,11 +393,10 @@ def UVUncoupledContinuumPredicate (TargetGroup : Type) : Prop :=
       Filter.Tendsto beta Filter.atTop Filter.atTop ∧
       IsReflectionPositiveSeparatedMassiveKernel K Delta
 
-/-- **Gauge-Group Blindness Obstruction**: `UVUncoupledContinuumPredicate TargetGroup` holds
-unconditionally for *every* `TargetGroup : Type` (including the trivial one-element group `Unit`
-as well as `SU(N)`), demonstrating that any Clay Yang–Mills formalization omitting lattice-to-
-continuum correlation convergence cannot distinguish non-abelian gauge theory from a decoupled
-scalar massive kernel. -/
+/-- Witness showing that the two-time 1D predicate `UVUncoupledContinuumPredicate TargetGroup`
+holds unconditionally for every `TargetGroup : Type` via `ornsteinUhlenbeckKernel 1`. (For the
+4D Wightman `HasYangMillsUVScaling` predicate of `10.5281/zenodo.24907764`, see
+`hasYangMillsUVScaling_iff_isNonTrivialSeparatedQFT` below.) -/
 theorem uvUncoupledContinuumPredicate_holds_for_every_group (TargetGroup : Type) :
     UVUncoupledContinuumPredicate TargetGroup := by
   refine ⟨TargetGroup, ornsteinUhlenbeckKernel 1, 1,
@@ -397,5 +409,174 @@ theorem uvUncoupledContinuumPredicate_holds_for_every_group (TargetGroup : Type)
     positivity
   · exact tendsto_one_div_add_atTop_nhds_zero_nat
   · exact Filter.tendsto_atTop_add_const_right Filter.atTop 1 tendsto_natCast_atTop_atTop
+
+end EuclideanTransferAndTwoTimeKernel
+
+/-!
+## Exact Equivalence of `HasYangMillsUVScaling N Q` in the Deposited `ClayStatement.lean`
+
+We reproduce verbatim the four-dimensional Wightman carrier `WightmanQFT4D` and top-level predicates
+`IsNonTrivialSeparatedQFT`, `HasYangMillsUVScaling`, `HasStrictMassGap`, and
+`CitedClayYangMillsConjecture` from `Imscribing/YangMills/ClayStatement.lean`
+(`10.5281/zenodo.24907764`) and prove that for every fixed `Q : WightmanQFT4D` and every `N ≥ 2`,
+`HasYangMillsUVScaling N Q` is logically equivalent to `IsNonTrivialSeparatedQFT Q`.
+-/
+
+section CitedClayStatementEquivalence
+
+open scoped InnerProductSpace
+
+/-- 4D spacetime coordinates (`0` is time, `1..3` are space), matching `ClayStatement.lean`. -/
+abbrev Spacetime4 := EuclideanSpace ℝ (Fin 4)
+
+/-- Minkowski bilinear form `η(x, y) = x₀ y₀ - (x₁ y₁ + x₂ y₂ + x₃ y₃)`. -/
+def minkowskiInner (x y : Spacetime4) : ℝ :=
+  x 0 * y 0 - (x 1 * y 1 + x 2 * y 2 + x 3 * y 3)
+
+/-- Orthochronous proper Lorentz transformations preserving `minkowskiInner`. -/
+structure Lorentz4 where
+  mat : Matrix (Fin 4) (Fin 4) ℝ
+  preserves_metric : ∀ x y : Spacetime4,
+    minkowskiInner (WithLp.equiv 2 (Fin 4 → ℝ) |>.symm (mat.mulVec x))
+                   (WithLp.equiv 2 (Fin 4 → ℝ) |>.symm (mat.mulVec y)) =
+      minkowskiInner x y
+  det_one : mat.det = 1
+  orthochronous : 0 < mat 0 0
+
+/-- 4D Poincaré group `ℝ⁴ ⋊ L₊↑`. -/
+structure Poincare4 where
+  trans : Spacetime4
+  lorentz : Lorentz4
+
+/-- Pure time translation in `Poincare4`. -/
+def poincareTimeTrans (t : ℝ) : Poincare4 where
+  trans := WithLp.equiv 2 (Fin 4 → ℝ) |>.symm ![t, 0, 0, 0]
+  lorentz :=
+    { mat := 1
+      preserves_metric := fun x y => by simp [Matrix.one_mulVec]
+      det_one := Matrix.det_one
+      orthochronous := by norm_num }
+
+/-- Schwartz test functions on 4D spacetime. -/
+abbrev TestFn4 := SchwartzMap Spacetime4 ℂ
+
+/-- Spacelike separation of supports in Minkowski space. -/
+def SpacelikeDisjoint (f g : TestFn4) : Prop :=
+  ∀ x y : Spacetime4, f x ≠ 0 → g y ≠ 0 → minkowskiInner (x - y) (x - y) < 0
+
+/-- Four-dimensional Wightman QFT structure from `ClayStatement.lean` (`10.5281/zenodo.24907764`). -/
+structure WightmanQFT4D where
+  H : Type 1
+  [instNormedAddCommGroup : NormedAddCommGroup H]
+  [instInnerProductSpace : InnerProductSpace ℂ H]
+  [instCompleteSpace : CompleteSpace H]
+  Ω : H
+  Ω_norm : ‖Ω‖ = 1
+  U : Poincare4 → H →ₗᵢ[ℂ] H
+  U_vac : ∀ g : Poincare4, U g Ω = Ω
+  U_time_zero : U (poincareTimeTrans 0) = LinearIsometry.id
+  U_time_add : ∀ s t : ℝ,
+    (U (poincareTimeTrans (s + t)) : H → H) =
+      fun ψ => U (poincareTimeTrans s) (U (poincareTimeTrans t) ψ)
+  hamDomain : Submodule ℂ H
+  H_op : hamDomain →ₗ[ℂ] H
+  H_symm : ∀ ψ φ : hamDomain, ⟪(ψ : H), H_op φ⟫_ℂ = ⟪H_op ψ, (φ : H)⟫_ℂ
+  H_nonneg : ∀ ψ : hamDomain, 0 ≤ (⟪(ψ : H), H_op ψ⟫_ℂ).re
+  Ω_in_dom : Ω ∈ hamDomain
+  H_Ω : H_op ⟨Ω, Ω_in_dom⟩ = 0
+  fieldDomain : Submodule ℂ H
+  fieldDomain_dense : Dense (fieldDomain : Set H)
+  Ω_in_fieldDom : Ω ∈ fieldDomain
+  field : TestFn4 → fieldDomain →ₗ[ℂ] H
+  field_maps_into : ∀ f (ψ : fieldDomain), field f ψ ∈ fieldDomain
+  locality : ∀ f g : TestFn4, SpacelikeDisjoint f g →
+    ∀ ψ : fieldDomain,
+      field f ⟨field g ψ, field_maps_into g ψ⟩ =
+      field g ⟨field f ψ, field_maps_into f ψ⟩
+  wightman2 : TestFn4 → TestFn4 → ℂ
+  wightman2_def : ∀ f g : TestFn4,
+    wightman2 f g = ⟪Ω, field f ⟨field g ⟨Ω, Ω_in_fieldDom⟩, field_maps_into g _⟩⟫_ℂ
+
+attribute [instance] WightmanQFT4D.instNormedAddCommGroup
+attribute [instance] WightmanQFT4D.instInnerProductSpace
+attribute [instance] WightmanQFT4D.instCompleteSpace
+
+/-- Separated 2-point non-triviality clause from `ClayStatement.lean`. -/
+def IsNonTrivialSeparatedQFT (Q : WightmanQFT4D) : Prop :=
+  (∃ ψ : Q.H, ⟪Q.Ω, ψ⟫_ℂ = 0 ∧ ψ ≠ 0) ∧
+  (∃ f g : TestFn4, Disjoint (Function.support f) (Function.support g) ∧
+    Q.wightman2 f g ≠ 0)
+
+/-- UV scaling clause `HasYangMillsUVScaling N Q` verbatim from `ClayStatement.lean`
+(`10.5281/zenodo.24907764`). -/
+def HasYangMillsUVScaling (N : ℕ) (Q : WightmanQFT4D) : Prop :=
+  2 ≤ N ∧
+  ∃ (a β : ℕ → ℝ),
+    Filter.Tendsto a Filter.atTop (nhds 0) ∧
+    Filter.Tendsto β Filter.atTop Filter.atTop ∧
+    (∀ m, 0 < a m ∧ 0 < β m) ∧
+    (∃ (G : Type), Nonempty (G ≃ Matrix.specialUnitaryGroup (Fin N) ℂ)) ∧
+    IsNonTrivialSeparatedQFT Q
+
+/-- Strict Hamiltonian mass-gap clause `HasStrictMassGap Q Δ` from `ClayStatement.lean`. -/
+def HasStrictMassGap (Q : WightmanQFT4D) (Δ : ℝ) : Prop :=
+  0 < Δ ∧
+  (∀ ψ : Q.hamDomain, Q.H_op ψ = 0 → ∃ c : ℂ, (ψ : Q.H) = c • Q.Ω) ∧
+  (∀ ψ : Q.hamDomain, ⟪Q.Ω, (ψ : Q.H)⟫_ℂ = 0 →
+    Δ * ‖(ψ : Q.H)‖ ^ 2 ≤ (⟪(ψ : Q.H), Q.H_op ψ⟫_ℂ).re)
+
+/-- Top-level `ClayYangMillsConjecture N` from `ClayStatement.lean` (`10.5281/zenodo.24907764`). -/
+def CitedClayYangMillsConjecture (N : ℕ) : Prop :=
+  2 ≤ N →
+  ∃ (Q : WightmanQFT4D) (Δ : ℝ),
+    HasYangMillsUVScaling N Q ∧
+    HasStrictMassGap Q Δ
+
+/-- **Exact Group-Independence Equivalence for `ClayStatement.lean`**: for every fixed
+`Q : WightmanQFT4D` and every `N ≥ 2`, `HasYangMillsUVScaling N Q` is equivalent to
+`IsNonTrivialSeparatedQFT Q`, because the scale/coupling sequences `(a, β)` and the type witness
+`G ≃ SU(N)` do not reference `Q`. -/
+theorem hasYangMillsUVScaling_iff_isNonTrivialSeparatedQFT
+    {N : ℕ} (hN : 2 ≤ N) (Q : WightmanQFT4D) :
+    HasYangMillsUVScaling N Q ↔ IsNonTrivialSeparatedQFT Q := by
+  constructor
+  · rintro ⟨_, _, _, _, _, _, _, hnt⟩
+    exact hnt
+  · intro hnt
+    refine ⟨hN,
+      (fun m : ℕ => 1 / ((m : ℝ) + 1)),
+      (fun m : ℕ => (m : ℝ) + 1),
+      tendsto_one_div_add_atTop_nhds_zero_nat,
+      Filter.tendsto_atTop_add_const_right Filter.atTop 1 tendsto_natCast_atTop_atTop,
+      fun m => ⟨by positivity, by positivity⟩,
+      ⟨↥(Matrix.specialUnitaryGroup (Fin N) ℂ), ⟨Equiv.refl _⟩⟩,
+      hnt⟩
+
+/-- **Rank Invariance of `HasYangMillsUVScaling`**: for any fixed `Q : WightmanQFT4D` and any two
+ranks `M, N ≥ 2`, `HasYangMillsUVScaling M Q` holds if and only if `HasYangMillsUVScaling N Q`
+holds. -/
+theorem hasYangMillsUVScaling_rank_independent
+    {M N : ℕ} (hM : 2 ≤ M) (hN : 2 ≤ N) (Q : WightmanQFT4D) :
+    HasYangMillsUVScaling M Q ↔ HasYangMillsUVScaling N Q :=
+  (hasYangMillsUVScaling_iff_isNonTrivialSeparatedQFT hM Q).trans
+    (hasYangMillsUVScaling_iff_isNonTrivialSeparatedQFT hN Q).symm
+
+/-- For every `N ≥ 2`, `CitedClayYangMillsConjecture N` from `ClayStatement.lean` is logically
+equivalent to the existence of *any* non-trivial separated 4D Wightman QFT with a strict mass gap,
+independent of `SU(N)`. -/
+theorem citedClayYangMillsConjecture_iff_gaugeFreeWightmanGap
+    {N : ℕ} (hN : 2 ≤ N) :
+    CitedClayYangMillsConjecture N ↔
+      ∃ (Q : WightmanQFT4D) (Δ : ℝ),
+        IsNonTrivialSeparatedQFT Q ∧ HasStrictMassGap Q Δ := by
+  unfold CitedClayYangMillsConjecture
+  constructor
+  · intro h
+    obtain ⟨Q, Δ, huv, hgap⟩ := h hN
+    exact ⟨Q, Δ, (hasYangMillsUVScaling_iff_isNonTrivialSeparatedQFT hN Q).mp huv, hgap⟩
+  · rintro ⟨Q, Δ, hnt, hgap⟩ _
+    exact ⟨Q, Δ, (hasYangMillsUVScaling_iff_isNonTrivialSeparatedQFT hN Q).mpr hnt, hgap⟩
+
+end CitedClayStatementEquivalence
 
 end TruthMines.YangMillsMassGapBarriers

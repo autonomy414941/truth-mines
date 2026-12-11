@@ -20,7 +20,8 @@ physical mass gap $\Delta > 0$. Across recent machine-checked lattice and contin
   - **Mills / Imscribing** ([10.5281/zenodo.24907764](https://doi.org/10.5281/zenodo.24907764),
     2026-12-06) leaves `MagneticAnalyticInputs` (uniform clustering and variance witnesses) as
     undischarged hypotheses in `clayYangMills_canonical_unconditional` and defines
-    `HasYangMillsUVScaling` without coupling continuum correlators to Wilson lattice limits.
+    `HasYangMillsUVScaling N Q` in `ClayStatement.lean` without coupling continuum correlators of
+    `Q` to Wilson lattice limits.
   - **Mitchell / PACLAND** ([10.5281/zenodo.24991058](https://doi.org/10.5281/zenodo.24991058),
     2026-12-09) claims a coupling-free dimensionless formula $\Delta = 1/(2 h^\vee)$, an unblocked
     single-plaquette character/animal spectral gap, and a factorized 4D torus bridge
@@ -29,29 +30,40 @@ physical mass gap $\Delta > 0$. Across recent machine-checked lattice and contin
 
 ## Pure-kernel reductions and obstructions (`TruthMines.YangMillsMassGapBarriers`)
 
-- **Two-loop asymptotic-freedom scaling equivalence and sub-critical blow-up**: the pure Yang–Mills
-  two-loop exponent $\gamma = b_1 / (2 b_0^2) = 51/121$ is independent of $h^\vee \ne 0$; under
-  $a(\beta) = \Lambda_L^{-1} \beta^{-\gamma} e^{-\beta / (2 b_0)}$, a finite continuum mass
+- **Two-loop asymptotic-freedom scaling equivalence and sub-critical blow-up**: in Wilson's
+  `SU(N)` coupling convention $\beta = 2 N / g_0^2$ with $b_0 = 11 N / (48 \pi^2)$,
+  $b_1 = 34 N^2 / (3 (16 \pi^2)^2)$, and universal two-loop exponent
+  $\gamma = b_1 / (2 b_0^2) = 51/121$, the two-loop lattice spacing
+  $a(\beta) = \Lambda_L^{-1} (2 N b_0 / \beta)^{-\gamma} e^{-\beta / (4 N b_0)} \propto \beta^{+51/121} e^{-\beta / (4 N b_0)}$
+  (Berg and Clarke, `arXiv:1612.07347`, Eq. (34)) satisfies $m_{\mathrm{phys}}(\beta) = 1$ when
+  $\Delta_{\mathrm{lat}} = a$, and a finite continuum mass
   $m_{\mathrm{phys}} = \lim_{\beta \to \infty} \Delta_{\mathrm{lat}}(\beta)/a(\beta)$ exists iff
-  $\beta^\gamma e^{\beta/(2 b_0)} \Delta_{\mathrm{lat}}(\beta) \to m_{\mathrm{phys}}/\Lambda_L$,
-  whereas *every* sub-critical lower bound $\Delta_{\mathrm{lat}}(\beta) \ge C \beta^{-k} e^{-\alpha \beta}$
-  with $\alpha < 1/(2 b_0)$ (including spacing-uniform bounds, single-plaquette Bessel heat-kernel
-  gaps $\asymp 1/(4\beta)$, and coupling-free constants $1/(2 h^\vee)$) forces
-  $m_{\mathrm{phys}}(\beta) \to +\infty$ and collapses separated connected correlators to $0$.
+  $\beta^{-\gamma} e^{\beta/(4 N b_0)} \Delta_{\mathrm{lat}}(\beta) \to m_{\mathrm{phys}}/(\Lambda_L (2 N b_0)^\gamma)$.
+  Every sub-critical lower bound $\Delta_{\mathrm{lat}}(\beta) \ge C \beta^{-k} e^{-\alpha \beta}$
+  with $\alpha < 1/(4 N b_0)$ (including spacing-uniform bounds, single-plaquette Bessel heat-kernel
+  gaps $\asymp 1/(4\beta)$, and coupling-free constants $1/(2 N)$) forces
+  $m_{\mathrm{phys}}(\beta) \to +\infty$ and collapses separated connected correlators to $0$, while
+  super-critical decay $\alpha > 1/(4 N b_0)$ forces $m_{\mathrm{phys}}(\beta) \to 0$.
 - **Four-dimensional Bianchi hypersurface and periodic torus kernel failure**: in $d = 2$ plaquettes
   match spanning-tree chords ($|P(\Lambda_L)| - \beta_1(\Lambda_L) = 0$), whereas in $d = 4$
   $|P(\Lambda_L)| - \beta_1(\Lambda_L) = 3 L^4 + 4 L^3 > 0$, every elementary 3-cube obeys an exact
   non-abelian lattice Bianchi identity cutting the 6-plaquette image down to a codimension-1
   hypersurface of cardinality $|G|^5 < |G|^6$, and $\prod_{\mu=0}^3 e^{2\beta \cos(x_\mu - y_\mu)}$
   ($\beta \ne 0$) fails both infinite-distance clustering and $SO(4)$ invariance.
-- **Minimax Mayer activity and `SU(N)` polymer ceiling**: for any normalized plaquette functional
-  attaining $c_0 < 1$ and $1$, $\min_{Z > 0} \max_{x \in \{c_0, 1\}} |e^{\beta x}/Z - 1| =
-  \frac{e^{(1-c_0)\beta}-1}{e^{(1-c_0)\beta}+1}$, forcing unblocked animal/polymer contraction with
-  branching $M > 1$ on $SU(N)$ ($N \ge 2$, center trace $\cos(2\pi/N) < 1$) to break down at
-  $\beta_{\max}(N, M) = \frac{\ln((M+1)/(M-1))}{1 - \cos(2\pi/N)} < \infty$.
-- **Reflection-positive transfer equivalence and UV-decoupling blindness**: uniform contraction on
-  $\Omega^\perp$ is equivalent to multi-step variance-normalized connected exponential clustering and
-  transfers $0 < v_{\min} \le |S_2^c(t_0)|$ and $|S_2^c(t)| \le v_{\max} e^{-m_0 t}$ across
-  scale-varying lattice Hilbert spaces, whereas UV-uncoupled continuum predicates are satisfied
-  trivially for every group (including `Unit`) by the Ornstein–Uhlenbeck kernel
-  $K_m(t, s) = \frac{1}{2m} e^{-m|t-s|}$.
+- **Minimax single-plaquette Mayer activity and uniform `SU(N)` plaquette-bound ceiling**: for any
+  normalized plaquette functional attaining $c_0 < 1$ and $1$,
+  $\min_{Z > 0} \sup_{x \in [c_0, 1]} |e^{\beta x}/Z - 1| = \frac{e^{(1-c_0)\beta}-1}{e^{(1-c_0)\beta}+1}$,
+  so the pointwise uniform ($L^\infty$) single-plaquette inequality
+  $M \sup_{U \in SU(N)} |e^{\beta \operatorname{Re}\operatorname{Tr}(U)/N}/Z - 1| < 1$ ($M > 1$,
+  $N \ge 2$) holds for some $Z > 0$ iff $\beta < \frac{\ln((M+1)/(M-1))}{1 - \cos(2\pi/N)}$ and is
+  violated on the center of $SU(N)$ for every $Z > 0$ at and above that threshold (testing naive
+  pointwise single-plaquette majorants prior to Haar link integration rather than integrated polymer
+  weights; cf. Jansen and Kolesnikov, `10.1007/s10955-022-02992-6`).
+- **Reflection-positive transfer equivalence and `ClayStatement.lean` UV-clause equivalence**:
+  uniform contraction on $\Omega^\perp$ is equivalent to multi-step variance-normalized connected
+  exponential clustering and transfers $0 < v_{\min} \le |S_2^c(t_0)|$ and
+  $|S_2^c(t)| \le v_{\max} e^{-m_0 t}$ across scale-varying lattice Hilbert spaces; the two-time
+  1D predicate `UVUncoupledContinuumPredicate` is witnessed for every `TargetGroup` by the
+  Ornstein–Uhlenbeck kernel $K_m(t, s) = \frac{1}{2m} e^{-m|t-s|}$; and on the 4D `WightmanQFT4D`
+  carrier of `ClayStatement.lean` (`10.5281/zenodo.24907764`), `HasYangMillsUVScaling N Q` is
+  equivalent to `IsNonTrivialSeparatedQFT Q` for every fixed `Q` and every $N \ge 2$.
