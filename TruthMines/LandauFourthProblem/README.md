@@ -67,11 +67,14 @@ primes have the form $p = n^2 + 1$).
      overshoot at $\alpha = 1$, the pure Type I saturation wall $\varpi < \sqrt{3/2} \approx
      1.22474 < 5/4$, the PNT-constrained post-$5/4$ Harman–Buchstab ceiling
      $\varpi < \sqrt{31}/4 \approx 1.39194 < 7/5 < 2$, the zero-cost oracle ceiling
-     $\varpi < \sqrt{33}/4 \approx 1.43614 < 3/2$, and the $1.312 < 1.313$ five-region Buchstab
-     budget sandwich (`linearSieve_factor_four_and_hard_ceilings`).
-   - **Selberg parity and character-bias barriers**: Proves level-$D$ divisor-sieve blindness
-     between primes $r > D$ and $D$-rough Iwaniec $P_2$ semiprimes $p q$
-     (`roughSemiprime_divisor_sieve_blindness`), arbitrary-level Liouville-balanced congruence
+     $\varpi < \sqrt{33}/4 \approx 1.43614 < 3/2$, and the arithmetic comparison for Merikoski's
+     stated `[1, 5/4]` upper estimate `0.679914` (`1.312` below `1`, `1.313` above `1`; note
+     that `0.679914` is an upper bound rather than a lower bound, and Li `arXiv:2406.07575v2`
+     obtains total `< 0.9993` at `1.317` using the same decomposition)
+     (`linearSieve_factor_four_and_hard_ceilings`).
+   - **Selberg parity and character-bias barriers**: Proves conditional level-$D$ divisor-sieve
+     blindness equating the truncated weight of any prime $r > D$ and any $D$-rough semiprime
+     $p q$ ($p, q > D$) (`roughSemiprime_divisor_sieve_blindness`), arbitrary-level Liouville-balanced congruence
      indistinguishability (`liouvilleParity_congruence_indistinguishability`), small-prime split
      exhaustion of the Chebyshev–Hooley budget (`smallPrime_split_exhaustion_barrier`), and inert
      prime root annihilation (`inertPrime_root_annihilation`).
@@ -89,6 +92,7 @@ primes have the form $p = n^2 + 1$).
   (`arXiv:1908.08816v3`).
 - A. Pascadi, *Large sieve inequalities for exceptional Maass forms and the greatest prime factor
   of $n^2 + 1$*, Forum Math. Pi **14** (2026), e8 (`arXiv:2404.04239v3`).
+- J. Li, *Largest prime factor of $n^2 + 1$* (`arXiv:2406.07575v2`, Theorem 1.1 and Lemma 2.2).
 - L. Grimmelt and J. Merikoski, *On the greatest prime factor and uniform equidistribution of
   quadratic polynomials*, `arXiv:2505.00493v2` (May 2025).
 

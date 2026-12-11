@@ -19,9 +19,10 @@ In the literature, the two closest unconditional approximations are:
   with Kloosterman-sum dispersion and Harman's sieve pushed the infinitely-often lower bound
   `P⁺(n² + 1) ≥ n^ϖ` from Hooley's `1.1001` (1967), Deshouillers–Iwaniec's `1.2024` (1982),
   de la Bretèche–Drappeau's `1.2182` (2020), Merikoski's `1.279` (*J. Eur. Math. Soc.* 25, 2023,
-  `arXiv:1908.08816v3`), and Pascadi's `1.3` (*Forum Math. Pi* 14, 2026, `arXiv:2404.04239v3`) to
+  `arXiv:1908.08816v3`), Pascadi's `1.3` (*Forum Math. Pi* 14, 2026, `arXiv:2404.04239v3`),
   Grimmelt and Merikoski's `1.312` (`arXiv:2505.00493v2`, May 2025, matching Merikoski's 2023
-  Selberg-conjecture bound unconditionally).
+  Selberg-conjecture bound unconditionally), and Li's `1.317` (`arXiv:2406.07575v2`, Theorem 1.1
+  and Lemma 2.2, obtaining total `< 0.9993` with the same decomposition).
 
 This module registers the open landmark conjecture `LandauFourthProblemConjecture` alongside four
 settled structural, repair, phase-transition, and obstruction theorems under `#frontier`.

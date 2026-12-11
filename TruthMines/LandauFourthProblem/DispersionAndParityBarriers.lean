@@ -14,13 +14,14 @@ import TruthMines.LandauFourthProblem.ChebyshevHooleyAndExponentPhases
 
 Even after Grimmelt and Merikoski (`arXiv:2505.00493v2`, May 2025) completely eliminated the
 Selberg eigenvalue conjecture (`θ = 0`) from Merikoski's Harman-sieve framework to establish
-`P⁺(n² + h) ≥ n^{1.312}` infinitely often, a gap of width `2 - 1.312 = 0.688` separates the best
-unconditional greatest-prime-factor exponent `1.312` from Landau's fourth problem (`P⁺(n² + 1) =
-n² + 1 ∼ n²`, i.e., exponent `ϖ = 2`).
+`P⁺(n² + h) ≥ n^{1.312}` infinitely often—and Li (`arXiv:2406.07575v2`, Theorem 1.1 and
+Lemma 2.2) pushed the unconditional `n² + 1` exponent to `1.317` with total five-region upper
+estimate `< 0.9993`—a substantial gap still separates the current greatest-prime-factor exponents
+from Landau's fourth problem (`P⁺(n² + 1) = n² + 1 ∼ n²`, i.e., exponent `ϖ = 2`).
 
 This module establishes four machine-checked structural obstructions explaining why existing
-automorpic dispersion, Harman–Buchstab + linear-sieve, divisor-density sieve, and uniform-shift
-methods cannot bridge `[1.312, 2]`:
+automorphic dispersion, Harman–Buchstab + linear-sieve, divisor-density sieve, and uniform-shift
+methods cannot bridge `[1.317, 2]`:
 
 1. **Universal Bilinear Type II Extinction at `α = 5 / 4` and Diagonal-Dispersion `α = 3 / 2` Wall**
    (`bilinearTypeTwo_extinction_at_five_quarters`, `diagonal_dispersion_three_halves_barrier`):
@@ -41,13 +42,15 @@ methods cannot bridge `[1.312, 2]`:
    - Above the `α = 5/4` Type II extinction wall, any Harman–Buchstab scheme paying the linear-sieve
      density `4 α` on `[5/4, ϖ]` is hard-capped at `ϖ < √31 / 4 ≈ 1.39194 < 7 / 5` whenever `[1, 5/4]`
      contributes at least the true PNT prime density `1 / 4` (and `ϖ < √33 / 4 ≈ 1.43614 < 3 / 2`
-     even under a zero-cost oracle on `[1, 5/4]`), while Merikoski's actual `[1, 5/4]` five-region
-     cost `0.679914` certifies `1.312` (`< 1`) and fails at `1.313` (`> 1`).
+     even under a zero-cost oracle on `[1, 5/4]`), while substituting Merikoski's stated
+     `[1, 5/4]` upper estimate `0.679914` yields `< 1` at `1.312` and `> 1` at `1.313` (arithmetic
+     for that upper estimate only, without ruling out `ϖ > 1.312` such as Li's `1.317` total
+     `< 0.9993`).
 3. **Rough-Semiprime Level Blindness and Selberg–Bombieri Liouville Parity Obstruction**
    (`roughSemiprime_divisor_sieve_blindness`, `liouvilleParity_congruence_indistinguishability`):
-   - Any divisor-sum sieve functional `W(m) = ∑_{d ≤ D, d ∣ m} λ_d` supported on levels `D < X`
-     assigns the **exact same value** `λ₁` to every prime `n² + 1 > D` and every `D`-rough Iwaniec
-     `P₂` semiprime `n² + 1 = p q` (`p, q > D`).
+   - Any divisor-sum sieve functional `W(m) = ∑_{d ≤ D, d ∣ m} λ_d` supported on levels `D ≥ 1`
+     assigns the **exact same value** `λ₁` to every prime `r > D` and every `D`-rough semiprime
+     `p * q` formed by two primes `p, q > D`.
    - At *arbitrary* sieve level `D` (including `D > X`), whenever a non-negative weight `w` on a
      finite support is Liouville-balanced along every modulus `d ≤ D` (`∑_{d ∣ m} λ(m) w(m) = 0`),
      the pure even-`Ω` weight `w⁺(m) = (1 + λ(m)) w(m)` vanishes identically on all primes
@@ -145,9 +148,13 @@ noncomputable def fullLevelLinearSieveDensity (alpha : ℝ) : ℝ :=
    `ϖ < √31 / 4 < 7 / 5`.
 4. **Zero-Cost Oracle Ceiling (`√33 / 4 ≈ 1.43614 < 3/2 < 2`)**: Even if `[1, 5/4]` had cost `0`,
    paying `2 (ϖ² - (5/4)²)` above `5 / 4` forces `ϖ < √33 / 4 < 3 / 2`.
-5. **Exact `1.312` vs `1.313` Budget Sandwich**: With Merikoski's `[1, 5/4]` five-region Buchstab
-   budget `0.679914`, `ϖ = 1.312` stays strictly below `1` (`0.997602 < 1`), whereas `ϖ = 1.313`
-   exceeds `1` (`1.002852 > 1`). -/
+5. **Arithmetic for Merikoski's Stated `[1, 5/4]` Upper Estimate `0.679914`**: Substituting
+   Merikoski's stated upper estimate `0.679914` (`arXiv:1908.08816v3`, end of §2), the expression
+   `0.679914 + 2 * (ϖ² - (5/4)²)` evaluates to `< 1` at `ϖ = 1.312` (`0.997602 < 1`) and `> 1` at
+   `ϖ = 1.313` (`1.002852 > 1`). Because `0.679914` is an upper bound rather than a lower bound on
+   the actual five-region cost, `> 1` here does not yield a lower bound ruling out `ϖ > 1.312`;
+   indeed Li (`arXiv:2406.07575v2`, Theorem 1.1 and Lemma 2.2) obtains a total below `0.9993` at
+   `1.317` using the same decomposition. -/
 theorem linearSieve_factor_four_and_hard_ceilings :
     (∀ theta : ℝ, theta ≠ 1 / 2 → linearSieveUpperDensity 1 theta = 4) ∧
     (∀ alpha theta : ℝ, 1 ≤ alpha → 0 ≤ theta → 2 * theta * alpha < 1 →
@@ -236,12 +243,11 @@ theorem linearSieve_factor_four_and_hard_ceilings :
 def truncatedDivisorSieveWeight (levelD : ℕ) (lambdaWeight : ℕ → ℝ) (m : ℕ) : ℝ :=
   ∑ d ∈ (Finset.Icc 1 levelD).filter (· ∣ m), lambdaWeight d
 
-/-- **Rough-Semiprime Divisor-Sieve Blindness Below Level `D`**:
-For every sieve level `D ≥ 1`, every weight `λ : ℕ → ℝ`, every prime `r > D`, and every Iwaniec
-`P₂` semiprime `p * q` formed by two primes `p > D` and `q > D` (for example `n² + 1 = p q` with
-`D < p ≤ q`, nonempty whenever `D < n`), `truncatedDivisorSieveWeight D λ` evaluates identically
-to `λ(1)` on both `r` and `p * q`. Thus **reaching level `D ≥ X` is strictly necessary** merely to
-distinguish `D`-rough semiprimes `n² + 1 = p q` (`n ∼ X`) from primes `n² + 1`. -/
+/-- **Rough-Semiprime Divisor-Sieve Blindness Above Level `D`**:
+For every sieve level `D ≥ 1`, every weight `λ : ℕ → ℝ`, every prime `r > D`, and every `D`-rough
+semiprime `p * q` formed by two primes `p > D` and `q > D`, `truncatedDivisorSieveWeight D λ`
+evaluates identically to `λ(1)` on both `r` and `p * q`. Thus any truncated divisor-sum sieve at
+level `D` assigns the same weight to any prime `r > D` and any `D`-rough semiprime `p * q`. -/
 theorem roughSemiprime_divisor_sieve_blindness
     {levelD r p q : ℕ} (hD : 1 ≤ levelD)
     (hr : Nat.Prime r) (hp : Nat.Prime p) (hq : Nat.Prime q)
