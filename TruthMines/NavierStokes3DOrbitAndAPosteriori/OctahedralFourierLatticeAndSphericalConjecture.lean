@@ -26,10 +26,15 @@ retained nonzero Fourier lattice.
 
 * In `arXiv:2604.12188v1` (Proposition 4.9), the explicit face-height shell-counting proof yields
   only `max_α ∑_β √Γ(α, β) ≤ C_ε N^(4 + ε)`.
-* In `arXiv:2603.23293v1` (Section 1 & Conjecture 13.5), Kiriukhin notes that face-normalized
-  box splitting relies essentially on the flat faces of the cubic max-norm box `Λ_N^cube` and
-  leaves the spherical Fourier–Galerkin truncation `Λ_N^sph = {k ∈ ℤ³ \ {0} : |k|² ≤ N²}` open:
-  **Conjecture 13.5**: `S^sph(N) := max_α ∑_β √Γ^sph(α, β) = Θ(N³ (log N)^c)` for some `c ≥ 0`.
+* In `arXiv:2603.23293v1` (Section 1, Remark 11.1, Table 6, Remark 13.4, and Conjecture 13.5),
+  Kiriukhin notes that face-normalized box splitting relies essentially on the flat faces of the
+  cubic max-norm box `Λ_N^cube` and leaves the spherical Fourier–Galerkin truncation
+  `Λ_N^sph = {k ∈ ℤ³ \ {0} : |k|² ≤ N²}` open. Note that two statistics appear under `S^sph(N)`:
+  Remark 11.1 and Table 6 evaluate the maximum square-root row sum
+  `max_{α ∈ O(Λ_N^sph)} ∑_{β ∈ O(Λ_N^sph)} √Γ^sph(α, β)` (giving `25.21144...` at `N = 2`, matching
+  Table 6's `25.2`), whereas Remark 13.4 immediately preceding Conjecture 13.5 writes the diagonal
+  triad sum `∑_{α ∈ O(Λ_N^sph)} Γ^sph(α, α)` (which equals `126` at `N = 2`). We settle **both**
+  statistics affirmatively with cubic growth `Θ(N³)` and logarithmic exponent `c = 0`.
 
 This module establishes:
 
@@ -1229,11 +1234,13 @@ theorem spherical_maxOrbitTriadSqrtSum_lower {N : ℕ} (hN : 6 ≤ N) :
           Finset.sum_le_sum_of_subset_of_nonneg horb_sub (fun _ _ _ => Real.sqrt_nonneg _)
     _ ≤ maxOrbitTriadSqrtSum D := le_maxOrbitTriadSqrtSum hα₀_mem
 
-/-- **Affirmative Log-Free (`c = 0`) Settlement of Kiriukhin's Spherical-Truncation Conjecture 13.5**
-(`arXiv:2603.23293v1`, March 24, 2026):
+/-- **Affirmative Log-Free (`c = 0`) Settlement of Kiriukhin's Conjecture 13.5 (Remark 11.1 /
+Table 6 Maximum Square-Root Row-Sum Interpretation)** (`arXiv:2603.23293v1`, March 24, 2026):
 For the spherical 3D Navier–Stokes Fourier–Galerkin truncation `Λ_N^sph = {k ∈ ℤ³ \ {0} : |k|² ≤ N²}`,
-`S^sph(N) = Θ(N³)` with exact logarithmic exponent `c = 0` — specifically, for every `N ≥ 8`,
-`(1 / 250) N³ ≤ S^sph(N) ≤ 30 N³`. -/
+the maximum square-root row sum `maxOrbitTriadSqrtSum (sphericalLattice N)` satisfies
+`(1 / 250) N³ ≤ maxOrbitTriadSqrtSum (sphericalLattice N) ≤ 30 N³` for every `N ≥ 8` (`c = 0`).
+For the Remark 13.4 diagonal-sum interpretation `∑_α Γ^sph(α, α)`, see
+`kiriukhin_conjecture_diagonal_interpretation_settled`. -/
 theorem kiriukhin_conjecture_13_5_settled {N : ℕ} (hN : 8 ≤ N) :
     ((1 : ℝ) / 250) * (N : ℝ) ^ 3 ≤ maxOrbitTriadSqrtSum (sphericalLattice N) ∧
     maxOrbitTriadSqrtSum (sphericalLattice N) ≤ 30 * (N : ℝ) ^ 3 := by
@@ -1273,6 +1280,222 @@ theorem kiriukhin_conjecture_13_5_settled {N : ℕ} (hN : 8 ≤ N) :
     linarith
   · have hup := universal_octahedral_orbitTriadSqrtSum_le
       (isOctahedralTruncation_sphericalLattice N) (sphericalLattice_subset_cubicLattice N)
+    have hN_r : (8 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+    have h98 : (N : ℝ) + 1 ≤ (9 : ℝ) / 8 * (N : ℝ) := by linarith
+    have hpow : ((N : ℝ) + 1) ^ 3 ≤ ((9 : ℝ) / 8 * (N : ℝ)) ^ 3 :=
+      pow_le_pow_left₀ (by positivity) h98 3
+    nlinarith [hup, hpow, show (0 : ℝ) ≤ (N : ℝ) ^ 3 by positivity]
+
+/-! ### Remark 13.4 Diagonal Triad-Sum Interpretation of Conjecture 13.5 -/
+
+/-- Diagonal orbit-triad sum `D^D = ∑_{α ∈ O(D)} Γ^D(α, α)` (the statistic printed in Remark 13.4
+immediately preceding Conjecture 13.5 of `arXiv:2603.23293v1`, as distinct from Remark 11.1 and
+Table 6's maximum square-root row sum `maxOrbitTriadSqrtSum`). -/
+def diagonalOrbitTriadSum (D : Finset Wavevector) : ℕ :=
+  ∑ α ∈ orbitSet D, orbitTriadCount D α α
+
+theorem diagonalOrbitTriadSum_eq_canonicalTriple_sum {D : Finset Wavevector}
+    (hD : IsOctahedralTruncation D) :
+    diagonalOrbitTriadSum D =
+      ∑ k ∈ D, (D.filter (fun p => canonicalTriple p = canonicalTriple k ∧ k - p ∈ D)).card := by
+  have hreal :
+      (diagonalOrbitTriadSum D : ℝ) =
+        ∑ k ∈ D,
+          ((D.filter (fun p => canonicalTriple p = canonicalTriple k ∧ k - p ∈ D)).card : ℝ) := by
+    dsimp [diagonalOrbitTriadSum]
+    rw [Nat.cast_sum]
+    have horb : ∀ α ∈ orbitSet D,
+        (orbitTriadCount D α α : ℝ) =
+          ∑ k ∈ α,
+            ((D.filter (fun p => canonicalTriple p = canonicalTriple k ∧ k - p ∈ D)).card : ℝ) := by
+      intro α hα
+      rcases Finset.mem_image.mp hα with ⟨k₀, hk₀, rfl⟩
+      have hcnt : orbitTriadCount D (octOrbit k₀) (octOrbit k₀) =
+          ∑ k ∈ octOrbit k₀, ((octOrbit k₀).filter (fun p => k - p ∈ D)).card := by
+        dsimp [orbitTriadCount]
+        rw [Finset.card_filter, Finset.sum_product]
+        refine Finset.sum_congr rfl fun k _ => ?_
+        rw [Finset.card_filter]
+      rw [hcnt, Nat.cast_sum]
+      refine Finset.sum_congr rfl fun k hk => ?_
+      have hfilt : (octOrbit k₀).filter (fun p => k - p ∈ D) =
+          D.filter (fun p => canonicalTriple p = canonicalTriple k ∧ k - p ∈ D) := by
+        ext p
+        simp only [Finset.mem_filter]
+        have hk_orb : octOrbit k = octOrbit k₀ := octOrbit_eq_of_mem hk
+        constructor
+        · rintro ⟨hp_orb, hdiff⟩
+          refine ⟨octOrbit_subset_of_mem hD hk₀ hp_orb, ?_, hdiff⟩
+          exact octOrbit_eq_iff_canonicalTriple_eq.mp ((octOrbit_eq_of_mem hp_orb).trans hk_orb.symm)
+        · rintro ⟨_, hcan, hdiff⟩
+          refine ⟨?_, hdiff⟩
+          rw [← hk_orb, ← octOrbit_eq_iff_canonicalTriple_eq.mpr hcan]
+          exact self_mem_octOrbit p
+      rw [hfilt]
+    rw [Finset.sum_congr rfl horb]
+    exact sum_orbitSet_sum_eq hD
+      (fun k => ((D.filter (fun p => canonicalTriple p = canonicalTriple k ∧ k - p ∈ D)).card : ℝ))
+  exact_mod_cast hreal
+
+/-- Direct verification at radius `N = 2` distinguishing Remark 13.4's diagonal sum (`126`) from
+Remark 11.1 / Table 6's maximum square-root row sum (`25.21144... ≈ 25.2`). -/
+theorem diagonalOrbitTriadSum_sphericalLattice_radius_two :
+    diagonalOrbitTriadSum (sphericalLattice 2) = 126 := by
+  rw [diagonalOrbitTriadSum_eq_canonicalTriple_sum (isOctahedralTruncation_sphericalLattice 2)]
+  decide
+
+/-- Universal `O(N³)` upper bound on the Remark 13.4 diagonal orbit-triad sum across all
+`O_h`-invariant truncations `D ⊆ Λ_N^cube`. -/
+theorem universal_octahedral_diagonalOrbitTriadSum_le {N : ℕ} {D : Finset Wavevector}
+    (hD : IsOctahedralTruncation D) (hsub : D ⊆ cubicLattice N) :
+    diagonalOrbitTriadSum D ≤ 384 * (N + 1) ^ 3 := by
+  have hD_card : D.card ≤ (2 * N + 1) ^ 3 - 1 :=
+    (Finset.card_le_card hsub).trans (le_of_eq (card_cubicLattice N))
+  have hD_le : D.card ≤ 8 * (N + 1) ^ 3 := by
+    have : (2 * N + 1) ^ 3 - 1 ≤ (2 * (N + 1)) ^ 3 := by
+      have hle : 2 * N + 1 ≤ 2 * (N + 1) := by omega
+      exact (Nat.sub_le _ _).trans (Nat.pow_le_pow_left hle 3)
+    have h8 : (2 * (N + 1)) ^ 3 = 8 * (N + 1) ^ 3 := by ring
+    exact hD_card.trans (h8 ▸ this)
+  have hdiag_le : ∀ α ∈ orbitSet D, orbitTriadCount D α α ≤ 48 * α.card := by
+    intro α hα
+    rcases Finset.mem_image.mp hα with ⟨k₀, _, rfl⟩
+    calc
+      orbitTriadCount D (octOrbit k₀) (octOrbit k₀)
+          ≤ ((octOrbit k₀) ×ˢ (octOrbit k₀)).card := Finset.card_filter_le _ _
+      _ = (octOrbit k₀).card * (octOrbit k₀).card := Finset.card_product _ _
+      _ ≤ 48 * (octOrbit k₀).card := Nat.mul_le_mul_right _ (card_octOrbit_le_48 k₀)
+  have hsum_card_real : (∑ α ∈ orbitSet D, (α.card : ℝ)) = (D.card : ℝ) := by
+    have h1 : ∀ α : Finset Wavevector, (α.card : ℝ) = ∑ _k ∈ α, (1 : ℝ) := fun _ => by simp
+    simp_rw [h1]
+    simpa using sum_orbitSet_sum_eq hD (fun _ => (1 : ℝ))
+  have hsum_card : (∑ α ∈ orbitSet D, α.card) = D.card := by
+    exact_mod_cast hsum_card_real
+  calc
+    diagonalOrbitTriadSum D
+        ≤ ∑ α ∈ orbitSet D, 48 * α.card := Finset.sum_le_sum hdiag_le
+    _ = 48 * (∑ α ∈ orbitSet D, α.card) := (Finset.mul_sum _ _ _).symm
+    _ = 48 * D.card := by rw [hsum_card]
+    _ ≤ 48 * (8 * (N + 1) ^ 3) := Nat.mul_le_mul_left 48 hD_le
+    _ = 384 * (N + 1) ^ 3 := by ring
+
+/-- Matching cubic lower bound `(N / 4)³ ≤ D^sph(N)` on the spherical diagonal triad sum via
+antipodal pairs `(k, -k)` (`k - (-k) = 2 k ∈ Λ_N^sph`) on the positive octant box
+`{1, ..., ⌊N / 4⌋}³`. -/
+theorem spherical_diagonalOrbitTriadSum_lower (N : ℕ) :
+    (N / 4) ^ 3 ≤ diagonalOrbitTriadSum (sphericalLattice N) := by
+  let D := sphericalLattice N
+  have hD : IsOctahedralTruncation D := isOctahedralTruncation_sphericalLattice N
+  have hdiag_mode_real :
+      (diagonalOrbitTriadSum D : ℝ) =
+        ∑ k ∈ D, (((octOrbit k).filter (fun p => k - p ∈ D)).card : ℝ) := by
+    dsimp [diagonalOrbitTriadSum]
+    rw [Nat.cast_sum]
+    have horb : ∀ α ∈ orbitSet D,
+        (orbitTriadCount D α α : ℝ) =
+          ∑ k ∈ α, (((octOrbit k).filter (fun p => k - p ∈ D)).card : ℝ) := by
+      intro α hα
+      rcases Finset.mem_image.mp hα with ⟨k₀, _, rfl⟩
+      have hcnt : orbitTriadCount D (octOrbit k₀) (octOrbit k₀) =
+          ∑ k ∈ octOrbit k₀, ((octOrbit k₀).filter (fun p => k - p ∈ D)).card := by
+        dsimp [orbitTriadCount]
+        rw [Finset.card_filter, Finset.sum_product]
+        refine Finset.sum_congr rfl fun k _ => ?_
+        rw [Finset.card_filter]
+      rw [hcnt, Nat.cast_sum]
+      refine Finset.sum_congr rfl fun k hk => ?_
+      rw [octOrbit_eq_of_mem hk]
+    rw [Finset.sum_congr rfl horb]
+    exact sum_orbitSet_sum_eq hD (fun k => (((octOrbit k).filter (fun p => k - p ∈ D)).card : ℝ))
+  have hdiag_mode :
+      diagonalOrbitTriadSum D = ∑ k ∈ D, ((octOrbit k).filter (fun p => k - p ∈ D)).card := by
+    exact_mod_cast hdiag_mode_real
+  let M := N / 4
+  let B : Finset (ℕ × ℕ × ℕ) := Finset.Icc 1 M ×ˢ (Finset.Icc 1 M ×ˢ Finset.Icc 1 M)
+  let vecMap : (ℕ × ℕ × ℕ) → Wavevector := fun t => ![(t.1 : ℤ), (t.2.1 : ℤ), (t.2.2 : ℤ)]
+  have hinj : Set.InjOn vecMap B := by
+    rintro ⟨a₁, b₁, c₁⟩ _ ⟨a₂, b₂, c₂⟩ _ h
+    have h0 : (a₁ : ℤ) = (a₂ : ℤ) := congrFun h 0
+    have h1 : (b₁ : ℤ) = (b₂ : ℤ) := congrFun h 1
+    have h2 : (c₁ : ℤ) = (c₂ : ℤ) := congrFun h 2
+    ext <;> dsimp <;> omega
+  have h4M : 4 * M ≤ N := Nat.mul_div_le N 4
+  have hsub : B.image vecMap ⊆ D := by
+    intro k hk
+    rcases Finset.mem_image.mp hk with ⟨⟨a, b, c⟩, ht, rfl⟩
+    rcases Finset.mem_product.mp ht with ⟨ha, hbc⟩
+    rcases Finset.mem_product.mp hbc with ⟨hb, hc⟩
+    rw [Finset.mem_Icc] at ha hb hc
+    dsimp at ha hb hc
+    rw [mem_sphericalLattice_iff]
+    refine ⟨?_, ?_⟩
+    · intro h
+      have h0 : (a : ℤ) = 0 := congrFun h 0
+      omega
+    · dsimp [waveNormSq, vecMap]
+      nlinarith
+  have hpos : ∀ k ∈ B.image vecMap, 1 ≤ ((octOrbit k).filter (fun p => k - p ∈ D)).card := by
+    intro k hk
+    rcases Finset.mem_image.mp hk with ⟨⟨a, b, c⟩, ht, rfl⟩
+    rcases Finset.mem_product.mp ht with ⟨ha, hbc⟩
+    rcases Finset.mem_product.mp hbc with ⟨hb, hc⟩
+    rw [Finset.mem_Icc] at ha hb hc
+    dsimp at ha hb hc
+    refine Finset.card_pos.mpr ⟨-vecMap (a, b, c), Finset.mem_filter.mpr ⟨?_, ?_⟩⟩
+    · refine Finset.mem_image.mpr ⟨(Equiv.refl (Fin 3), fun _ => true), Finset.mem_univ _, ?_⟩
+      funext i
+      dsimp [octAct]
+    · rw [mem_sphericalLattice_iff]
+      refine ⟨?_, ?_⟩
+      · intro h
+        have h0 := congrFun h 0
+        dsimp [vecMap] at h0
+        omega
+      · dsimp [waveNormSq, vecMap]
+        have ha2 : ((a : ℤ) - -(a : ℤ)).natAbs = 2 * a := by omega
+        have hb2 : ((b : ℤ) - -(b : ℤ)).natAbs = 2 * b := by omega
+        have hc2 : ((c : ℤ) - -(c : ℤ)).natAbs = 2 * c := by omega
+        rw [ha2, hb2, hc2]
+        nlinarith
+  have hBcard : B.card = M ^ 3 := by
+    simp only [B, Finset.card_product, Nat.card_Icc]
+    have : M + 1 - 1 = M := by omega
+    rw [this]
+    ring
+  calc
+    M ^ 3 = B.card := hBcard.symm
+    _ = (B.image vecMap).card := (Finset.card_image_of_injOn hinj).symm
+    _ = ∑ _k ∈ B.image vecMap, 1 := by simp
+    _ ≤ ∑ k ∈ B.image vecMap, ((octOrbit k).filter (fun p => k - p ∈ D)).card :=
+          Finset.sum_le_sum hpos
+    _ ≤ ∑ k ∈ D, ((octOrbit k).filter (fun p => k - p ∈ D)).card :=
+          Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Nat.zero_le _)
+    _ = diagonalOrbitTriadSum D := hdiag_mode.symm
+
+/-- **Affirmative Log-Free (`c = 0`) Cubic Growth for the Remark 13.4 Diagonal Triad-Sum
+Interpretation of Conjecture 13.5** (`arXiv:2603.23293v1` Remark 13.4):
+For every `N ≥ 8`, `(1 / 170) N³ ≤ diagonalOrbitTriadSum (sphericalLattice N) ≤ 547 N³`. -/
+theorem kiriukhin_conjecture_diagonal_interpretation_settled {N : ℕ} (hN : 8 ≤ N) :
+    ((1 : ℝ) / 170) * (N : ℝ) ^ 3 ≤ (diagonalOrbitTriadSum (sphericalLattice N) : ℝ) ∧
+    (diagonalOrbitTriadSum (sphericalLattice N) : ℝ) ≤ 547 * (N : ℝ) ^ 3 := by
+  constructor
+  · have hlow : (((N / 4) ^ 3 : ℕ) : ℝ) ≤ (diagonalOrbitTriadSum (sphericalLattice N) : ℝ) := by
+      exact_mod_cast spherical_diagonalOrbitTriadSum_lower N
+    let m := N / 4
+    have hm2 : 2 ≤ m := by omega
+    have hN_le : N ≤ 4 * m + 3 := by omega
+    have hm_r : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm2
+    have hN_r : (N : ℝ) ≤ 4 * (m : ℝ) + 3 := by exact_mod_cast hN_le
+    have hm_ge : (2 : ℝ) / 11 * (N : ℝ) ≤ (m : ℝ) := by linarith
+    have hcube : ((2 : ℝ) / 11 * (N : ℝ)) ^ 3 ≤ (m : ℝ) ^ 3 :=
+      pow_le_pow_left₀ (by positivity) hm_ge 3
+    have hm_pow : (((m ^ 3 : ℕ) : ℝ)) = (m : ℝ) ^ 3 := by push_cast; rfl
+    rw [hm_pow] at hlow
+    nlinarith [hlow, hcube, show (0 : ℝ) ≤ (N : ℝ) ^ 3 by positivity]
+  · have hup : (diagonalOrbitTriadSum (sphericalLattice N) : ℝ) ≤
+        384 * ((N : ℝ) + 1) ^ 3 := by
+      exact_mod_cast universal_octahedral_diagonalOrbitTriadSum_le
+        (isOctahedralTruncation_sphericalLattice N) (sphericalLattice_subset_cubicLattice N)
     have hN_r : (8 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
     have h98 : (N : ℝ) + 1 ≤ (9 : ℝ) / 8 * (N : ℝ) := by linarith
     have hpow : ((N : ℝ) + 1) ^ 3 ≤ ((9 : ℝ) / 8 * (N : ℝ)) ^ 3 :=

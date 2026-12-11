@@ -28,26 +28,28 @@ Two central bottlenecks remain open in `arXiv:2509.25105v1` (highlighted in Sect
    In a single shot on `[0, T]`, `M = exp(∫_0^T α(s) ds)` grows exponentially in `T`, preventing
    direct long-time certification (`arXiv:2509.25105v1`, Remark 16).
 
-This module proves three main advances:
+This module proves three main results (with explicit regularity and PDE-abstraction scope):
 
-1. **Dissipation-Absorption Nonlinear Gronwall Theorem (`sharpened_bgt_envelope_gronwall` and
-   `sharpened_bgt_two_factor_criterion`)**:
+1. **Dissipation-Absorption Nonlinear Gronwall Estimate for Continuous `(g₁, α)` and Integrable `g₂`
+   (`sharpened_bgt_envelope_gronwall` and `sharpened_bgt_two_factor_criterion`)**:
    By absorbing `Φ(R) ∫_0^t g₂(s) ds` directly into the viscous dissipation term on the left-hand
    side and grouping `Φ(R) ∫_0^t g₁(s) ds` into the linear Gronwall exponent `α(s) + Φ(R)`, we
-   replace Condition (42) under identical hypotheses by
+   prove under `ContinuousOn g₁ [0, T']`, `IntegrableOn g₂ [0, T']`, and `ContinuousOn α [0, T']`
+   (note: BGT Lemma 14 works more generally for integrable `g₂` and essentially bounded
+   `α ∈ L^∞(0, T')`) that the `2`-factor algebraic threshold
    `2 (1 + T') (B₁ (2 A M)^(2/3) + B₂ (2 A M)^(1/3)) ≤ 1`
    (and more generally any envelope `R > 0` with `Φ(R) < 1` and `A M exp(T' Φ(R)) < R`), tightening
    the critical `L³` threshold by `2^(10/3) > 10` (over `32×` larger allowable residual `A M`),
    tightening the `W^(1,2)` coupling term by `2^(8/3) > 6.34` (`256×` larger `A M`), and recovering
    exact weak-strong uniqueness (`g₁ ≡ 0`, `∫ g₂ = 0`) at `A = 0` with zero condition on `B₁, B₂`.
-2. **Multi-Window Restarting + Leray Dissipation Globalisation Without Smallness
+2. **Conditional Multi-Window Restarting + Leray Dissipation Globalisation on Abstract Trajectories
    (`multiwindow_aposteriori_global_strong_solution`)**:
-   For any unforced 3D Navier–Stokes Leray–Hopf trajectory with arbitrary large initial kinetic
-   energy `E₀ ≥ 0`, partitioning `[0, T_hor]` for any `T_hor > E₀ / (ν · ε_crit)` into `K`
-   restarted short windows `[t_k, t_{k+1}]` collapses the single-shot exponential factor
-   `M_single = ∏_{k < K} M_k` to local window factors `M_k = M_single^(1/K)` (under equal `α`-mass
-   partitioning) and rigorously bridges finite-horizon critical-`L³` a posteriori verification to
-   **global `[0, ∞)` strong existence** without smallness assumptions on `u₀`.
+   Conditional on an abstract `UnforcedPeriodicNSTrajectory` record (which takes `IsStrongUpTo`,
+   critical-`L³` continuation `hcritical_l3_continuation`, and small-enstrophy globalization
+   `hsmall_enstrophy_global` as axiomatized trajectory fields rather than proving them from the PDE)
+   with arbitrary finite initial kinetic energy `E₀ ≥ 0`, covering `[0, T_hor]` for any
+   `T_hor > E₀ / (ν · ε_crit)` by `K` certified continuous-`(g₁, α)` / integrable-`g₂` windows
+   `[t_k, t_{k+1}]` implies `∀ T ≥ 0, traj.IsStrongUpTo T` without smallness assumptions on `E₀`.
 3. **Direct A Posteriori Enstrophy Handover Certificate (`aposteriori_enstrophy_handover_certificate`)**:
    Uses the sharpened dissipation error bound `∫_{t₀}^{t₁} g₂ ≤ 2 √e A M` (`g₂ = (ν/4) ‖∇e‖_{L²}²`)
    to certify `∃ t_* ∈ [t₀, t₁], ‖∇u(t_*)‖_{L²}² ≤ ε_crit` directly from a single verified window
@@ -254,7 +256,7 @@ theorem sharpened_bgt_envelope_gronwall
     {T' A B₁ B₂ β₁ β₂ R : ℝ} {g₁ g₂ α : ℝ → ℝ}
     (hT' : 0 ≤ T') (hA : 0 ≤ A) (hB₁ : 0 ≤ B₁) (hB₂ : 0 ≤ B₂) (hR : 0 < R)
     (hg₁ : ContinuousOn g₁ (Set.Icc 0 T'))
-    (hg₂ : ContinuousOn g₂ (Set.Icc 0 T'))
+    (hg₂ : MeasureTheory.IntegrableOn g₂ (Set.Icc 0 T') MeasureTheory.volume)
     (hα : ContinuousOn α (Set.Icc 0 T'))
     (hg₁_nn : ∀ s ∈ Set.Icc 0 T', 0 ≤ g₁ s)
     (hg₂_nn : ∀ s ∈ Set.Icc 0 T', 0 ≤ g₂ s)
@@ -292,7 +294,7 @@ theorem sharpened_bgt_envelope_gronwall
         exact (hg₁.mono hsub_t).integrableOn_Icc
       have hi_g₂ : IntervalIntegrable g₂ MeasureTheory.volume 0 t := by
         rw [intervalIntegrable_iff_integrableOn_Icc_of_le ht.1]
-        exact (hg₂.mono hsub_t).integrableOn_Icc
+        exact hg₂.mono_set hsub_t
       have hi_αg₁ : IntervalIntegrable (fun s => α s * g₁ s) MeasureTheory.volume 0 t := by
         rw [intervalIntegrable_iff_integrableOn_Icc_of_le ht.1]
         exact ((hα.mono hsub_t).mul (hg₁.mono hsub_t)).integrableOn_Icc
@@ -498,7 +500,7 @@ theorem weak_strong_uniqueness_at_zero_residual
     {T' B₁ B₂ β₁ β₂ : ℝ} {g₁ g₂ α : ℝ → ℝ}
     (hT' : 0 ≤ T') (hB₁ : 0 ≤ B₁) (hB₂ : 0 ≤ B₂) (hβ₁ : 0 < β₁) (hβ₂ : 0 < β₂)
     (hg₁ : ContinuousOn g₁ (Set.Icc 0 T'))
-    (hg₂ : ContinuousOn g₂ (Set.Icc 0 T'))
+    (hg₂ : MeasureTheory.IntegrableOn g₂ (Set.Icc 0 T') MeasureTheory.volume)
     (hα : ContinuousOn α (Set.Icc 0 T'))
     (hg₁_nn : ∀ s ∈ Set.Icc 0 T', 0 ≤ g₁ s)
     (hg₂_nn : ∀ s ∈ Set.Icc 0 T', 0 ≤ g₂ s)
@@ -566,18 +568,19 @@ private theorem exp_half_lt_two : Real.exp ((1 : ℝ) / 2) < 2 := by
   rw [hcancel] at hmul
   linarith
 
-/-- **Sharpened Critical-Space `2(1 + T')` Stability Criterion (`arXiv:2509.25105v1` Theorem 15
-Improvement)**:
-Replacing Brunk–Giesselmann–Tscherpel Condition (42)
-`8 (1 + T') (B₁ (8 A M)^(2/3) + B₂ (8 A M)^(1/3)) ≤ 1`
-by the `> 10×` weaker condition
+/-- **Sharpened Continuous-`(g₁, α)` / Integrable-`g₂` `2(1 + T')` Stability Estimate**
+(continuous-`α` counterpart to Lemma 14 / Condition (42) of `arXiv:2509.25105v1`, where Lemma 14
+allows integrable `g₂` and essentially bounded `α ∈ L^∞(0, T')`):
+For continuous `g₁, α ≥ 0` and integrable `g₂ ≥ 0` on `[0, T']` satisfying the prefix stability
+inequality `hprefix`, the `2`-factor condition
 `2 (1 + T') (B₁ (2 A M)^(2/3) + B₂ (2 A M)^(1/3)) ≤ 1`
-still guarantees `g₁(t) ≤ √e A M ≤ 2 A M` and `∫_0^t g₂(s) ds ≤ 2 √e A M` across `[0, T']`. -/
+(as opposed to Condition (42)'s `8`-factor expression) guarantees `g₁(t) ≤ √e A M ≤ 2 A M` and
+`∫_0^t g₂(s) ds ≤ 2 √e A M` across `[0, T']`. -/
 theorem sharpened_bgt_two_factor_criterion
     {T' A B₁ B₂ : ℝ} {g₁ g₂ α : ℝ → ℝ}
     (hT' : 0 ≤ T') (hA : 0 ≤ A) (hB₁ : 0 ≤ B₁) (hB₂ : 0 ≤ B₂)
     (hg₁ : ContinuousOn g₁ (Set.Icc 0 T'))
-    (hg₂ : ContinuousOn g₂ (Set.Icc 0 T'))
+    (hg₂ : MeasureTheory.IntegrableOn g₂ (Set.Icc 0 T') MeasureTheory.volume)
     (hα : ContinuousOn α (Set.Icc 0 T'))
     (hg₁_nn : ∀ s ∈ Set.Icc 0 T', 0 ≤ g₁ s)
     (hg₂_nn : ∀ s ∈ Set.Icc 0 T', 0 ≤ g₂ s)
@@ -817,7 +820,7 @@ structure SharpenedAPosterioriWindow (traj : UnforcedPeriodicNSTrajectory) where
   hB₂ : 0 ≤ B₂
   hU3 : 0 ≤ U3_hat
   hg₁_cont : ContinuousOn g₁ (Set.Icc 0 (t₁ - t₀))
-  hg₂_cont : ContinuousOn g₂ (Set.Icc 0 (t₁ - t₀))
+  hg₂_int : MeasureTheory.IntegrableOn g₂ (Set.Icc 0 (t₁ - t₀)) MeasureTheory.volume
   hα_cont : ContinuousOn α (Set.Icc 0 (t₁ - t₀))
   hg₁_nn : ∀ s ∈ Set.Icc 0 (t₁ - t₀), 0 ≤ g₁ s
   hg₂_nn : ∀ s ∈ Set.Icc 0 (t₁ - t₀), 0 ≤ g₂ s
@@ -841,18 +844,20 @@ theorem window_l3NormCube_bounded {traj : UnforcedPeriodicNSTrajectory}
         24 * W.A * Real.exp (∫ s in (0 : ℝ)..(W.t₁ - W.t₀), W.α s) + 4 * W.U3_hat := by
   have hΔ : 0 ≤ W.t₁ - W.t₀ := sub_nonneg.mpr W.ht₀₁
   have hsharp := sharpened_bgt_two_factor_criterion hΔ W.hA W.hB₁ W.hB₂
-    W.hg₁_cont W.hg₂_cont W.hα_cont W.hg₁_nn W.hg₂_nn W.hα_nn W.hprefix W.hcertified
+    W.hg₁_cont W.hg₂_int W.hα_cont W.hg₁_nn W.hg₂_nn W.hα_nn W.hprefix W.hcertified
   intro t ht
   have hs_mem : t - W.t₀ ∈ Set.Icc 0 (W.t₁ - W.t₀) := ⟨by linarith [ht.1], by linarith [ht.2]⟩
   have hg1_le := (hsharp (t - W.t₀) hs_mem).2.1
   have htri := W.hl3_triangle t ht
   linarith
 
-/-- **Multi-Window Restarting + Leray Dissipation Global Strong Existence Without Smallness**:
-If a finite chain of `K` restarted a posteriori windows `W 0, ..., W (K - 1)` covers `[0, T_hor]`
-for any `T_hor > E₀ / (ν · ε_crit)` and each window passes our sharpened `2(1 + Δt_k)` criterion,
-then `traj` is a **global strong solution on `[0, ∞)`** (`∀ T ≥ 0, traj.IsStrongUpTo T`) without
-any smallness assumption on the initial data `E₀`. -/
+/-- **Conditional Multi-Window Restarting + Leray Dissipation Globalisation on Abstract Trajectories**:
+Given an `UnforcedPeriodicNSTrajectory` `traj` (in which `IsStrongUpTo`, critical-`L³` continuation
+`hcritical_l3_continuation`, and small-enstrophy globalization `hsmall_enstrophy_global` are taken
+as abstract trajectory fields), if a finite chain of `K` continuous-`(g₁, α)` / integrable-`g₂`
+windows `W 0, ..., W (K - 1)` covers `[0, T_hor]` for some `T_hor > E₀ / (ν · ε_crit)` and each
+window satisfies `sharpenedBGTConditionLHS ≤ 1`, then `∀ T ≥ 0, traj.IsStrongUpTo T` holds without
+any smallness assumption on `E₀`. -/
 theorem multiwindow_aposteriori_global_strong_solution
     (traj : UnforcedPeriodicNSTrajectory)
     {K : ℕ} (hK : 1 ≤ K) (W : Fin K → SharpenedAPosterioriWindow traj)
@@ -948,7 +953,7 @@ theorem aposteriori_enstrophy_handover_certificate
   let Δ := W.t₁ - W.t₀
   have hΔ : 0 < Δ := sub_pos.mpr hΔ_pos
   have hsharp := sharpened_bgt_two_factor_criterion (le_of_lt hΔ) W.hA W.hB₁ W.hB₂
-    W.hg₁_cont W.hg₂_cont W.hα_cont W.hg₁_nn W.hg₂_nn W.hα_nn W.hprefix W.hcertified
+    W.hg₁_cont W.hg₂_int W.hα_cont W.hg₁_nn W.hg₂_nn W.hα_nn W.hprefix W.hcertified
   have hg2_bound := (hsharp Δ ⟨le_of_lt hΔ, le_refl Δ⟩).2.2
   have hshift_mem : ∀ s ∈ Set.Icc 0 Δ, W.t₀ + s ∈ Set.Icc W.t₀ W.t₁ :=
     fun s hs => ⟨by linarith [hs.1], by dsimp [Δ] at hs; linarith [hs.2]⟩
@@ -971,7 +976,7 @@ theorem aposteriori_enstrophy_handover_certificate
       exact hhat_shift_cont.integrableOn_Icc
     have hi_g2 : IntervalIntegrable W.g₂ MeasureTheory.volume 0 Δ := by
       rw [intervalIntegrable_iff_integrableOn_Icc_of_le (le_of_lt hΔ)]
-      exact W.hg₂_cont.integrableOn_Icc
+      exact W.hg₂_int
     have hi_rhs : IntervalIntegrable
         (fun s => 2 * gradHatSq (W.t₀ + s) + (8 / traj.ν) * W.g₂ s)
         MeasureTheory.volume 0 Δ :=

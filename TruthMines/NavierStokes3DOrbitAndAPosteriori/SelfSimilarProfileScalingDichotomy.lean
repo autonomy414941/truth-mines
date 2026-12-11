@@ -3,6 +3,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -30,10 +31,13 @@ the 2026 3D Navier–Stokes blowup claims (`navier-stokes-3d`):
    underlying `PeriodicSimilarityProfileExists` (`tristanbuckmaster/navier-stokes`, Nov 2026),
    evaluating `‖u(·, t_n)‖_{L²(ℝ³)}²` along `t_n = T* - exp(-2 (τ₀ + n Λ))` (`n ∈ ℤ`) proves:
    * `∫_{ℝ³} ‖u(x, t_n)‖² dx = exp(-(τ₀ + n Λ)) ∫_{ℝ³} ‖U(τ₀, y)‖² dy`;
-   * Any ancient (`t ∈ (-∞, T*)`) `Λ`-periodic discretely self-similar profile with uniformly
-     bounded kinetic energy `sup_{n : ℤ} ∫_{ℝ³} ‖u(x, t_n)‖² dx < ∞` has
-     `∫_{ℝ³} ‖U(τ₀, y)‖² dy = 0` (eliminating global finite-energy exact ancient profiles without
-     spatial cutoff);
+   * Any ancient (`t ∈ (-∞, T*)`) `Λ`-periodic discretely self-similar profile whose slice
+     `y ↦ ‖U(τ₀, y)‖²` is Lebesgue integrable on `ℝ³` (`U(τ₀, ·) ∈ L²(ℝ³)`) and whose epoch kinetic
+     energies satisfy `sup_{n : ℤ} ∫_{ℝ³} ‖u(x, t_n)‖² dx < ∞` vanishes almost everywhere:
+     `U(τ₀, ·) =ᵐ[volume] 0` (`ancient_bounded_energy_discrete_selfSimilar_ae_zero`; without the
+     `L²(ℝ³)` integrability hypothesis, `ancient_bounded_energy_discrete_selfSimilar_zero` gives
+     only the Bochner-integral identity `∫_{ℝ³} ‖U(τ₀, y)‖² dy = 0`, which also holds trivially for
+     non-integrable profiles under Mathlib's zero-totalization convention);
    * Any `L²`-integrable profile on `[0, T*)` forces total `L²(ℝ³)` kinetic energy along `t_n ↗ T*`
      to decay exponentially to `0`, ruling out any positive residual far-field kinetic energy
      unless `U(τ₀, ·) ∉ L²(ℝ³)` and a spatial cutoff + non-self-similar remainder is introduced.
@@ -226,11 +230,29 @@ theorem discrete_selfSimilar_epoch_l2Integral_eq
   simp_rw [hvel]
   rw [l2Integral_parabolicProfile_eq (Real.exp_pos α), Real.exp_neg]
 
-/-- **Ancient Bounded-Energy Vanishing Theorem for Discretely Self-Similar Profiles**:
-If a `Λ`-periodic (`Λ > 0`) discretely self-similar 3D profile has uniformly bounded `L²(ℝ³)`
-kinetic energy across all integer epochs `n ∈ ℤ` (`t_n < T*`), then the profile's `L²` integral
-`∫_{ℝ³} |U(τ₀, y)|² dy` must equal `0` (so `U(τ₀, ·)` either vanishes a.e. or fails to be in
-`L²(ℝ³)`). -/
+theorem euclidNormSq_eq_zero_iff {v : Space3D} :
+    euclidNormSq3D v = 0 ↔ v = 0 := by
+  constructor
+  · intro h
+    dsimp [euclidNormSq3D] at h
+    have h0 : v 0 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+    have h1 : v 1 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+    have h2 : v 2 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+    funext i
+    fin_cases i
+    · exact h0
+    · exact h1
+    · exact h2
+  · rintro rfl
+    simp [euclidNormSq3D]
+
+/-- **Bochner-Integral Epoch Vanishing Identity for Discretely Self-Similar Profiles**:
+If a `Λ`-periodic (`Λ > 0`) discretely self-similar 3D profile satisfies a uniform upper bound on
+the Bochner integrals `∫_{ℝ³} |u(t_n, x)|² dx ≤ E_max` across all integer epochs `n ∈ ℤ`, then the
+Bochner integral `∫_{ℝ³} |U(τ₀, y)|² dy` equals `0`. Because Mathlib returns `0` for non-integrable
+Bochner integrals, concluding almost-everywhere vanishing `U(τ₀, ·) =ᵐ[volume] 0` additionally
+requires square-integrability `Integrable (fun y => euclidNormSq3D (U τ₀ y))`; see
+`ancient_bounded_energy_discrete_selfSimilar_ae_zero`. -/
 theorem ancient_bounded_energy_discrete_selfSimilar_zero
     {TStar τ₀ Λ E_max : ℝ} {U : ℝ → Space3D → Space3D}
     (hΛ : 0 < Λ) (hper : ∀ τ : ℝ, U (τ + Λ) = U τ)
@@ -269,6 +291,28 @@ theorem ancient_bounded_energy_discrete_selfSimilar_zero
   rw [discrete_selfSimilar_epoch_l2Integral_eq TStar τ₀ Λ hper (-(k : ℤ))] at hepoch
   have habs_E : E_max ≤ |E_max| := le_abs_self E_max
   linarith
+
+/-- **Ancient Square-Integrable Bounded-Energy Almost-Everywhere Vanishing Theorem**:
+If `y ↦ |U(τ₀, y)|²` is Lebesgue integrable on `ℝ³` (`U(τ₀, ·) ∈ L²(ℝ³)`), `U` is `Λ`-periodic
+(`Λ > 0`), and the epoch kinetic energies `∫_{ℝ³} |u(t_n, x)|² dx` are uniformly bounded above by
+`E_max` across all `n ∈ ℤ`, then `U(τ₀, ·) = 0` almost everywhere on `ℝ³`. -/
+theorem ancient_bounded_energy_discrete_selfSimilar_ae_zero
+    {TStar τ₀ Λ E_max : ℝ} {U : ℝ → Space3D → Space3D}
+    (hΛ : 0 < Λ) (hper : ∀ τ : ℝ, U (τ + Λ) = U τ)
+    (hint : MeasureTheory.Integrable (fun y : Space3D => euclidNormSq3D (U τ₀ y))
+      MeasureTheory.volume)
+    (hbound : ∀ n : ℤ,
+      (∫ x : Space3D,
+        euclidNormSq3D (discreteSelfSimilarVelocity TStar U (selfSimilarEpoch TStar τ₀ Λ n) x)) ≤
+          E_max) :
+    U τ₀ =ᵐ[MeasureTheory.volume] 0 := by
+  have hzero : (∫ y : Space3D, euclidNormSq3D (U τ₀ y)) = 0 :=
+    ancient_bounded_energy_discrete_selfSimilar_zero hΛ hper hbound
+  have hsq_ae : (fun y : Space3D => euclidNormSq3D (U τ₀ y)) =ᵐ[MeasureTheory.volume] 0 :=
+    (MeasureTheory.integral_eq_zero_iff_of_nonneg
+      (fun y => euclidNormSq3D_nonneg (U τ₀ y)) hint).mp hzero
+  filter_upwards [hsq_ae] with y hy
+  exact euclidNormSq_eq_zero_iff.mp hy
 
 /-- **Forward Total Kinetic-Energy Extinction Near Blowup (`t_n ↗ T*`)**:
 For any `Λ`-periodic (`Λ > 0`) discretely self-similar profile on `[0, T*)`, for every `ε > 0`
