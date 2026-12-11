@@ -86,17 +86,17 @@ theorem pairBoundedToSiteJacobianTransferAndLangVojtaDeduction_holds :
     not_isDivisorialForm_zero_weight_indep_dim_one,
     levelWith_imp_langVojtaWith_dim_one⟩
 
-/-- **Settled Suite 3 — Unit-Boundary Collapse and Sharp `ℙ¹_ℚ` (`RatFunc ℚ`) Degenerate-Boundary
-Barrier for `IsLogGeneralType`**:
+/-- **Settled Suite 3 — Unit-Boundary Collapse and Vanishing-Boundary `IsLogGeneralType` on
+`RatFunc ℚ`**:
 1. At the constant unit boundary `B = ![1]` and degree `0`, `alpogeCount` and
    `alpogeBrodyBoundary` vanish identically and `AlpogeLogGeneral X (![1]) 0` implies
    `AlpogeIsGeneralType ℚ X.K X.n`;
 2. Whenever `∀ j, aeval x (g j) = 0` and `x 0 = 1`, `AlpogeOffBoundary g d x O` fails at every
    valuation subring `O`;
-3. Without the boundary properness guard `∃ j, aeval X.x (B j) ≠ 0`, `ℙ¹_ℚ` (`K = RatFunc ℚ`)
-   satisfies `AlpogeIsLogGeneralType B d (![1, RatFunc.X]) 1` for every degree `d : ℕ` via
-   `ω₀ = dX / X` and `ω₁ = d(X - 1) / (X - 1)`, proving strict necessity of the properness guard
-   in `LogGeneralWith` and `ProjectiveHeights.LevelWith`. -/
+3. Whenever `∀ j, aeval (![1, RatFunc.X]) (B j) = 0`, the logarithmic `1`-forms `ω₀ = dX / X`
+   and `ω₁ = d(X - 1) / (X - 1)` on the rational function field `RatFunc ℚ` have transcendental
+   ratio `X / (X - 1)` over `ℚ` and certify `AlpogeIsLogGeneralType B d (![1, RatFunc.X]) 1` for
+   every degree `d : ℕ`. -/
 @[open_question, search_keys "BombieriLangHeights" "LogarithmicHeights" "IsLogGeneralType" "OffBoundary" "RatFunc"]
 def LogarithmicBoundaryPropernessAndRatFuncCollapse : Prop :=
   (∀ {M : ℕ} (X : AlpogeSite M),

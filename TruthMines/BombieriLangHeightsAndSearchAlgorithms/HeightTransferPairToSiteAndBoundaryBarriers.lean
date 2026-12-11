@@ -54,15 +54,16 @@ unconditional structural and reduction theorems:
    making the `m = 0` hypothesis of `AlpogeLangVojtaWith G` incompatible with
    `AlgebraicIndependent ℚ (fun i : Fin 1 => f i.succ / f 0)` and establishing the full all-weight
    (`∀ m : ℕ`) curve deduction.
-4. **Unit-Boundary Vanishing, `LogGeneral → IsGeneralType`, & Sharp `ℙ¹_ℚ` Degenerate-Boundary
-   Barrier (`alpogeCount_const_one_eq_zero`, `alpogeBrodyBoundary_const_one_eq_zero`,
-   `logGeneral_const_one_imp_isGeneralType`, `ratFunc_isLogGeneralType_of_vanishing_boundary`)**:
+4. **Unit-Boundary Vanishing, `LogGeneral → IsGeneralType`, & Vanishing-Boundary
+   `IsLogGeneralType` on `RatFunc ℚ` (`alpogeCount_const_one_eq_zero`,
+   `alpogeBrodyBoundary_const_one_eq_zero`, `logGeneral_const_one_imp_isGeneralType`,
+   `ratFunc_isLogGeneralType_of_vanishing_boundary`)**:
    Proves that unit boundary `B = ![1]` at degree `e = 0` collapses `count` and `Brody.boundary` to
    `0` and forces `AlpogeLogGeneral X (![1]) 0 → AlpogeIsGeneralType ℚ X.K X.n`, whereas whenever
-   the boundary polynomials vanish on `X.x` (`∀ j, aeval X.x (B j) = 0`, omitting the properness
-   guard `∃ j, aeval X.x (B j) ≠ 0`), `AlpogeOffBoundary` collapses to `False` across all valuation
-   subrings and `ℙ¹_ℚ` (`RatFunc ℚ`) satisfies `AlpogeIsLogGeneralType` via the logarithmic 1-form
-   pair `(dX / X, d(X - 1) / (X - 1))`.
+   the boundary polynomials vanish on `![1, RatFunc.X]` (`∀ j, aeval ![1, RatFunc.X] (B j) = 0`),
+   `AlpogeOffBoundary` fails across all valuation subrings and the rational function field
+   `RatFunc ℚ` satisfies `AlpogeIsLogGeneralType B d ![1, RatFunc.X] 1` via the logarithmic 1-form
+   pair `(dX / X, d(X - 1) / (X - 1))` of transcendental ratio `X / (X - 1)`.
 -/
 
 set_option autoImplicit false
@@ -1435,12 +1436,12 @@ private theorem ratFuncDerivation_X : ratFuncDerivation RatFunc.X = 1 := by
   rw [hX, ratFuncDerivOp_div Polynomial.X 1 one_ne_zero]
   simp
 
-/-- **Sharp `ℙ¹_ℚ` (`RatFunc ℚ`) Degenerate-Boundary Collapse of `AlpogeIsLogGeneralType`**:
+/-- **Vanishing-Boundary `AlpogeIsLogGeneralType` on `RatFunc ℚ`**:
 whenever the boundary polynomials vanish on `x = ![1, RatFunc.X]`
-(`∀ j, aeval ![1, RatFunc.X] (B j) = 0`, i.e., omitting the properness guard
-`∃ j, aeval X.x (B j) ≠ 0` in `AlpogeLogGeneralWith` / `AlpogeProjectiveLevelWith`), the projective
-line `ℙ¹_ℚ` (`K = RatFunc ℚ`, `n = 1`) satisfies `AlpogeIsLogGeneralType B d ![1, RatFunc.X] 1` for
-**every** degree `d : ℕ` (witnessed by `ω₀ = dX / X` and `ω₁ = d(X - 1) / (X - 1)`). -/
+(`∀ j, aeval ![1, RatFunc.X] (B j) = 0`), the two logarithmic `1`-forms `ω₀ = dX / X` and
+`ω₁ = d(X - 1) / (X - 1)` on the rational function field `K = RatFunc ℚ` (`n = 1`) have
+transcendental ratio `X / (X - 1)` over `ℚ` and certify
+`AlpogeIsLogGeneralType B d ![1, RatFunc.X] 1` for **every** degree `d : ℕ`. -/
 theorem ratFunc_isLogGeneralType_of_vanishing_boundary {s : ℕ}
     (B : Fin s → MvPolynomial (Fin 2) ℚ) (d : ℕ)
     (hvan : ∀ j : Fin s, MvPolynomial.aeval (![(1 : RatFunc ℚ), RatFunc.X]) (B j) = 0) :
