@@ -1,11 +1,14 @@
 import TruthMines.TutteFiveFlowUnitVectors.LratChecker
 
 /-!
-# Pure-Integer Algebraic & Interval Data for the 238-Point Configuration `X_238 ⊂ S^2`
+# Pure-Integer Coefficient/Radicand & Interval Data for the 238-Point Configuration `X_238 ⊂ S^2`
 
-Zero-Mathlib exact `ℤ[√2, √3]` coordinates, `2^32`-scaled biased bounding boxes, and
-kernel-verified (`decide +kernel`) unit-norm, zero-sum triple, box-range, and pairwise
-disjointness certificates for the `119` antipodal pairs of `X_238`.
+Zero-Mathlib exact `ℤ[√2, √3]` coefficient and radicand encodings (defining real coordinates
+`v = (U + √(radicandZ23 rad) · W) / 4` in the real extension `K(√β_1, ..., √β_5) ⊂ ℝ` over
+`K = ℚ(√2, √3)` obtained by adjoining the square roots of the five positive radicands in
+`radicandZ23`), `2^32`-scaled biased bounding boxes, and kernel-verified (`decide +kernel`)
+unit-norm, zero-sum triple, box-range, and pairwise disjointness certificates for the `119`
+antipodal pairs of `X_238`.
 -/
 
 set_option autoImplicit false
@@ -39,7 +42,9 @@ def Z23.mul (x y : Z23) : Z23 :=
    x.a * y.d + x.b * y.c + x.c * y.b + x.d * y.a⟩
 
 
-/-- The `5` nonzero radicands in `ℤ[√2, √3]` (plus index `0` for `0`). -/
+/-- The `5` positive radicands `β_1, ..., β_5 ∈ ℤ[√2, √3] ⊂ K = ℚ(√2, √3)` (plus index `0` for `0`).
+Their real square roots `√β_r` generate the real coordinate extension `K(√β_1, ..., √β_5) ⊂ ℝ`
+(which strictly enlarges `K`; e.g. `β_2 = √3 - 1` has conjugate `-√3 - 1 < 0`, so `√(√3 - 1) ∉ K`). -/
 def radicandZ23 : Nat → Z23
   | 1 => ⟨0, 1, 0, 0⟩
   | 2 => ⟨-1, 0, 1, 0⟩
@@ -48,7 +53,8 @@ def radicandZ23 : Nat → Z23
   | 5 => ⟨-48, 38, 28, -22⟩
   | _ => Z23.zero
 
-/-- Scaled-by-`4` exact representation `4 v = U + √(radicandZ23 rad) W` of a point on `S^2`. -/
+/-- Scaled-by-`4` representation `4 v = U + √(radicandZ23 rad) W` of a point on `S^2(ℝ)`, with
+encoded coefficients `U, W ∈ ℤ[√2, √3]^3` and coordinates `v ∈ K(√β_1, ..., √β_5)^3 ⊂ ℝ^3`. -/
 structure ScaledPointCode where
   u0 : Z23
   u1 : Z23

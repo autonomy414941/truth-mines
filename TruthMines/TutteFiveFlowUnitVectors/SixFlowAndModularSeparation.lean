@@ -29,8 +29,9 @@ import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisUnitClosingCert
 /-!
 # Six-Flow Obstruction and Modular-vs-Integer Flow Separation on the Unit Sphere `S^2`
 
-Combines the exact `ℤ[√2, √3]` embedding and witness flows of the `238`-point configuration
-`X_238 ⊂ S^2` (`AlgebraicSphereConfig`), the pure-kernel sliced static-DAG LRAT soundness theorem
+Combines the real quadratic-radical embedding over `K = ℚ(√2, √3)` (adjoining the square roots of
+the five positive `ℤ[√2, √3]` radicands) and witness flows of the `238`-point configuration
+`X_238 ⊂ S^2(ℝ)` (`AlgebraicSphereConfig`), the pure-kernel sliced static-DAG LRAT soundness theorem
 (`LratSoundness`), and the five primary-axis LRAT refutation certificates (`q(e₁) ∈ {1, 2, 3, 4, 5}`)
 to resolve Open Questions #1 and #4 of Nikolay Ulyanov (`arXiv:2603.23328v1`, §4):
 

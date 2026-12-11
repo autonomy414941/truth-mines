@@ -13,7 +13,10 @@ K. Jain's `S^2` unit-vector flows programme, and Nikolay Ulyanov's `S^2` spheric
 * `UlyanovSphereSixFlowObstructionQuestion` (settled, proved): Open Question #1 of Ulyanov
   (`arXiv:2603.23328v1`, §4), asking whether there exists a subset of `S^2` admitting no
   nowhere-zero integer `6`-flow; settled affirmatively via the explicit `238`-point (`119`
-  antipodal pairs, `109` zero-sum triples) configuration `X_238 ⊂ S^2` over `ℚ(√2, √3)`.
+  antipodal pairs, `109` zero-sum triples) configuration `X_238 ⊂ S^2(ℝ)` whose encoded
+  coefficients and five positive radicands lie in `ℤ[√2, √3] ⊂ K = ℚ(√2, √3)` and whose point
+  coordinates lie in the real extension `K(√β_1, ..., √β_5) ⊂ ℝ` obtained by adjoining their
+  square roots.
 * `UlyanovSphereModularIntegerSixFlowEquivalenceQuestion` (settled, refuted): Open Question #4 of
   Ulyanov (`arXiv:2603.23328v1`, §4) at `k = 6`, asking whether nowhere-zero modular `ℤ/kℤ`-flows
   and nowhere-zero integer `k`-flows agree on finite antipodally symmetric subsets of `S^2` (as
