@@ -1,7 +1,9 @@
 import Mathlib.Data.Nat.Factorial.Basic
+import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Nat.Squarefree
 import Mathlib.Data.Set.Finite.Basic
+import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -1069,5 +1071,392 @@ theorem all_exponents_shifted_power_finite_iff_square_shifts_of_odd_prime
         · exact False.elim (heven (h2 ▸ hp_dvd))
         · exact hodd
       exact odd_prime_finiteness_extends_to_odd_prime_divisors hBH hp hp_odd hp_dvd hu
+
+/-! ## Section 5: Erdős–Obláth Quartic `1, 3 mod 4` Prime-Part Balance and All-`k ≥ 3` Fixed-Shift Reduction -/
+
+/-- The full `q ≡ 1 (mod 4)` prime-power part `∏_{q ∣ M, q ≡ 1 (4)} q^{v_q(M)}` of `M`. -/
+def oneModFourPart (M : ℕ) : ℕ :=
+  ∏ q ∈ M.primeFactors.filter (fun q => q % 4 = 1), q ^ (M.factorization q)
+
+/-- The full `q ≡ 3 (mod 4)` prime-power part `∏_{q ∣ M, q ≡ 3 (4)} q^{v_q(M)}` of `M`. -/
+def threeModFourPart (M : ℕ) : ℕ :=
+  ∏ q ∈ M.primeFactors.filter (fun q => q % 4 = 3), q ^ (M.factorization q)
+
+lemma oneModFourPart_ne_zero (M : ℕ) : oneModFourPart M ≠ 0 := by
+  unfold oneModFourPart
+  refine Finset.prod_ne_zero_iff.mpr fun q hq => ?_
+  exact pow_ne_zero _ (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_filter q hq)).ne_zero
+
+lemma threeModFourPart_ne_zero (M : ℕ) : threeModFourPart M ≠ 0 := by
+  unfold threeModFourPart
+  refine Finset.prod_ne_zero_iff.mpr fun q hq => ?_
+  exact pow_ne_zero _ (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_filter q hq)).ne_zero
+
+lemma factorization_oneModFourPart (M p : ℕ) :
+    (oneModFourPart M).factorization p = if p % 4 = 1 then M.factorization p else 0 := by
+  unfold oneModFourPart
+  rw [Nat.factorization_prod_apply (fun q hq =>
+    pow_ne_zero _ (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_filter q hq)).ne_zero)]
+  by_cases hp : p.Prime
+  · by_cases hmod : p % 4 = 1
+    · simp only [hmod, ↓reduceIte]
+      by_cases hmem : p ∈ M.primeFactors
+      · have hp_in : p ∈ M.primeFactors.filter (fun q => q % 4 = 1) :=
+          Finset.mem_filter.mpr ⟨hmem, hmod⟩
+        rw [Finset.sum_eq_single p]
+        · simp [Nat.factorization_pow, hp.factorization_self]
+        · intro q hq hqp
+          have hq_prime : q.Prime := Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_filter q hq)
+          simp [Nat.factorization_pow, hq_prime.factorization, Finsupp.single_eq_of_ne hqp.symm]
+        · intro hnot; exact (hnot hp_in).elim
+      · rw [Finset.sum_eq_zero]
+        · by_cases hM0 : M = 0
+          · simp [hM0]
+          · symm
+            exact (Nat.factorization_eq_zero_iff M p).mpr
+              (Or.inr (Or.inl fun hdvd => hmem (Nat.mem_primeFactors.mpr ⟨hp, hdvd, hM0⟩)))
+        · intro q hq
+          have hqp : q ≠ p := fun heq => hmem (heq ▸ (Finset.mem_filter.mp hq).1)
+          have hq_prime : q.Prime := Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_filter q hq)
+          simp [Nat.factorization_pow, hq_prime.factorization, Finsupp.single_eq_of_ne hqp.symm]
+    · simp only [hmod, ↓reduceIte]
+      rw [Finset.sum_eq_zero]
+      intro q hq
+      have hqp : q ≠ p := fun heq => hmod (heq ▸ (Finset.mem_filter.mp hq).2)
+      have hq_prime : q.Prime := Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_filter q hq)
+      simp [Nat.factorization_pow, hq_prime.factorization, Finsupp.single_eq_of_ne hqp.symm]
+  · rw [Nat.factorization_eq_zero_of_not_prime M hp, Finset.sum_eq_zero]
+    · split_ifs <;> rfl
+    · intro q _
+      exact Nat.factorization_eq_zero_of_not_prime _ hp
+
+lemma factorization_threeModFourPart (M p : ℕ) :
+    (threeModFourPart M).factorization p = if p % 4 = 3 then M.factorization p else 0 := by
+  unfold threeModFourPart
+  rw [Nat.factorization_prod_apply (fun q hq =>
+    pow_ne_zero _ (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_filter q hq)).ne_zero)]
+  by_cases hp : p.Prime
+  · by_cases hmod : p % 4 = 3
+    · simp only [hmod, ↓reduceIte]
+      by_cases hmem : p ∈ M.primeFactors
+      · have hp_in : p ∈ M.primeFactors.filter (fun q => q % 4 = 3) :=
+          Finset.mem_filter.mpr ⟨hmem, hmod⟩
+        rw [Finset.sum_eq_single p]
+        · simp [Nat.factorization_pow, hp.factorization_self]
+        · intro q hq hqp
+          have hq_prime : q.Prime := Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_filter q hq)
+          simp [Nat.factorization_pow, hq_prime.factorization, Finsupp.single_eq_of_ne hqp.symm]
+        · intro hnot; exact (hnot hp_in).elim
+      · rw [Finset.sum_eq_zero]
+        · by_cases hM0 : M = 0
+          · simp [hM0]
+          · symm
+            exact (Nat.factorization_eq_zero_iff M p).mpr
+              (Or.inr (Or.inl fun hdvd => hmem (Nat.mem_primeFactors.mpr ⟨hp, hdvd, hM0⟩)))
+        · intro q hq
+          have hqp : q ≠ p := fun heq => hmem (heq ▸ (Finset.mem_filter.mp hq).1)
+          have hq_prime : q.Prime := Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_filter q hq)
+          simp [Nat.factorization_pow, hq_prime.factorization, Finsupp.single_eq_of_ne hqp.symm]
+    · simp only [hmod, ↓reduceIte]
+      rw [Finset.sum_eq_zero]
+      intro q hq
+      have hqp : q ≠ p := fun heq => hmod (heq ▸ (Finset.mem_filter.mp hq).2)
+      have hq_prime : q.Prime := Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_filter q hq)
+      simp [Nat.factorization_pow, hq_prime.factorization, Finsupp.single_eq_of_ne hqp.symm]
+  · rw [Nat.factorization_eq_zero_of_not_prime M hp, Finset.sum_eq_zero]
+    · split_ifs <;> rfl
+    · intro q _
+      exact Nat.factorization_eq_zero_of_not_prime _ hp
+
+/-- Canonical decomposition of `n!` into its `2`-adic power `2 ^ (n - binaryDigitSum n)`, its
+`q ≡ 1 (mod 4)` part, and its `q ≡ 3 (mod 4)` part (as in Erdős–Obláth 1937, §§4–5). -/
+theorem factorial_eq_two_pow_mul_mod_four_parts (n : ℕ) :
+    n.factorial =
+      2 ^ (n - binaryDigitSum n) * oneModFourPart n.factorial * threeModFourPart n.factorial := by
+  have hn_ne : n.factorial ≠ 0 := Nat.factorial_ne_zero n
+  have hpow_ne : (2 : ℕ) ^ (n - binaryDigitSum n) ≠ 0 := pow_ne_zero _ (by norm_num)
+  have hrhs_ne :
+      2 ^ (n - binaryDigitSum n) * oneModFourPart n.factorial * threeModFourPart n.factorial ≠ 0 :=
+    mul_ne_zero (mul_ne_zero hpow_ne (oneModFourPart_ne_zero _)) (threeModFourPart_ne_zero _)
+  refine Nat.eq_of_factorization_eq hn_ne hrhs_ne fun p => ?_
+  rw [Nat.factorization_mul (mul_ne_zero hpow_ne (oneModFourPart_ne_zero _))
+      (threeModFourPart_ne_zero _),
+    Nat.factorization_mul hpow_ne (oneModFourPart_ne_zero _),
+    Finsupp.add_apply, Finsupp.add_apply,
+    factorization_oneModFourPart, factorization_threeModFourPart]
+  by_cases hp : p.Prime
+  · rcases hp.eq_two_or_odd with rfl | hp_odd
+    · have hv2 : n.factorial.factorization 2 = n - binaryDigitSum n := by
+        apply le_antisymm
+        · by_contra hgt
+          have hge : n - binaryDigitSum n + 1 ≤ n.factorial.factorization 2 := by omega
+          have hdvd : 2 ^ (n - binaryDigitSum n + 1) ∣ n.factorial :=
+            (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hn_ne).mpr hge
+          have hle := (two_pow_dvd_factorial_iff_le_sub_binaryDigitSum n
+            (n - binaryDigitSum n + 1)).mp hdvd
+          omega
+        · exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hn_ne).mp
+            ((two_pow_dvd_factorial_iff_le_sub_binaryDigitSum n (n - binaryDigitSum n)).mpr le_rfl)
+      simp [hv2, Nat.factorization_pow, Nat.prime_two.factorization_self]
+    · have hp_ne2 : p ≠ 2 := fun h => by subst h; norm_num at hp_odd
+      have hpow0 : ((2 : ℕ) ^ (n - binaryDigitSum n)).factorization p = 0 := by
+        rw [Nat.factorization_pow, Finsupp.smul_apply, Nat.prime_two.factorization,
+          Finsupp.single_eq_of_ne hp_ne2, smul_zero]
+      rw [hpow0, zero_add]
+      have hmod4 : p % 4 = 1 ∨ p % 4 = 3 := by omega
+      rcases hmod4 with h1 | h3
+      · simp [h1]
+      · simp [h3]
+  · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
+
+lemma not_four_dvd_coprime_sum_sq {a b : ℕ} (hcop : Nat.Coprime a b) :
+    ¬ 4 ∣ a ^ 2 + b ^ 2 := by
+  intro hdvd
+  have ha_even : 2 ∣ a := by
+    by_contra ha_odd
+    have ha_mod : a % 2 = 1 := by omega
+    have ha_sq : a ^ 2 % 4 = 1 := by
+      have : a = 2 * (a / 2) + 1 := by omega
+      rw [this]; ring_nf; omega
+    have hb_sq : b ^ 2 % 4 = 0 ∨ b ^ 2 % 4 = 1 := by
+      rcases Nat.even_or_odd' b with ⟨k, rfl | rfl⟩ <;> { ring_nf; omega }
+    omega
+  have hb_even : 2 ∣ b := by
+    rcases ha_even with ⟨k, rfl⟩
+    have h4b : 4 ∣ b ^ 2 := by
+      have : 4 ∣ 4 * k ^ 2 + b ^ 2 := by simpa [mul_pow] using hdvd
+      omega
+    by_contra hb_odd
+    have : b = 2 * (b / 2) + 1 := by omega
+    rw [this] at h4b; ring_nf at h4b; omega
+  have h2gcd : 2 ∣ Nat.gcd a b := Nat.dvd_gcd ha_even hb_even
+  rw [hcop.gcd_eq_one] at h2gcd
+  omega
+
+lemma not_prime_three_mod_four_dvd_coprime_sum_sq {a b q : ℕ}
+    (hcop : Nat.Coprime a b) (hq : q.Prime) (hq_mod : q % 4 = 3) :
+    ¬ q ∣ a ^ 2 + b ^ 2 := by
+  intro hdvd
+  have : Fact q.Prime := ⟨hq⟩
+  have hsum_zmod : ((a : ZMod q) ^ 2 + (b : ZMod q) ^ 2) = 0 := by
+    have h0 : ((a ^ 2 + b ^ 2 : ℕ) : ZMod q) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr hdvd
+    push_cast at h0
+    exact h0
+  by_cases hb0 : (b : ZMod q) = 0
+  · have hqb : q ∣ b := (ZMod.natCast_eq_zero_iff b q).mp hb0
+    rw [hb0, zero_pow (by decide), add_zero] at hsum_zmod
+    have ha0 : (a : ZMod q) = 0 := eq_zero_of_pow_eq_zero hsum_zmod
+    have hqa : q ∣ a := (ZMod.natCast_eq_zero_iff a q).mp ha0
+    have hq1 : q ∣ 1 := hcop.gcd_eq_one ▸ Nat.dvd_gcd hqa hqb
+    exact hq.not_dvd_one hq1
+  · let x : ZMod q := (a : ZMod q) * (b : ZMod q)⁻¹
+    have hx_sq : x ^ 2 = -1 := by
+      have hb2_ne : (b : ZMod q) ^ 2 ≠ 0 := pow_ne_zero 2 hb0
+      apply mul_right_cancel₀ hb2_ne
+      dsimp [x]
+      rw [mul_pow, inv_pow, mul_assoc, inv_mul_cancel₀ hb2_ne, mul_one, neg_one_mul]
+      linear_combination hsum_zmod
+    have hne_neg_one_zero : (-1 : ZMod q) ≠ 0 := by
+      intro h
+      exact one_ne_zero (neg_eq_zero.mp h)
+    have hx_ne : x ≠ 0 := by
+      intro hx0
+      rw [hx0, zero_pow (by decide)] at hx_sq
+      exact hne_neg_one_zero hx_sq.symm
+    have hflt : x ^ (q - 1) = 1 := ZMod.pow_card_sub_one_eq_one hx_ne
+    have hq_exp : q - 1 = 2 * ((q - 1) / 2) := by omega
+    have hpow_neg : (-1 : ZMod q) ^ ((q - 1) / 2) = -1 := by
+      have : (q - 1) / 2 = 2 * (((q - 1) / 2) / 2) + 1 := by omega
+      rw [this, pow_add, pow_mul]
+      simp
+    have h1_eq_neg1 : (1 : ZMod q) = -1 := by
+      calc (1 : ZMod q) = x ^ (q - 1) := hflt.symm
+        _ = x ^ (2 * ((q - 1) / 2)) := by rw [← hq_exp]
+        _ = (x ^ 2) ^ ((q - 1) / 2) := by rw [pow_mul]
+        _ = (-1 : ZMod q) ^ ((q - 1) / 2) := by rw [hx_sq]
+        _ = -1 := hpow_neg
+    have h2_zero : ((2 : ℕ) : ZMod q) = 0 := by
+      push_cast
+      linear_combination h1_eq_neg1
+    have hq_dvd_2 : q ∣ 2 := (ZMod.natCast_eq_zero_iff 2 q).mp h2_zero
+    have hq_le_2 : q ≤ 2 := Nat.le_of_dvd (by decide) hq_dvd_2
+    omega
+
+/-- **Erdős–Obláth Quartic `1, 3 mod 4` Prime-Part Balance (`n! + u^4 = m^4`)**:
+For any solution `(n, u, m)` to `n! + u^4 = m^4` with `1 ≤ u`, putting `g = Nat.gcd m u`, the
+primitive sum-of-squares factor `(m^2 + u^2) / g^2` divides `2 * oneModFourPart n!`, yielding
+`m^2 + u^2 ≤ 2 * g^2 * oneModFourPart n!` and
+`2 ^ (n - binaryDigitSum n) * threeModFourPart n! < 4 * g^4 * oneModFourPart n!`
+(the algebraic core of P. Erdős and R. Obláth, *Acta Litt. Sci. Szeged* 8 (1937), §§4–5,
+pp. 251–254, which together with their `log(T_1 / T_3) ≤ (1/2 + o(1)) n` prime-power floor estimate
+settles fixed-`u` finiteness of `n! + u^4 = m^4` unconditionally since `g ≤ u`). -/
+theorem quartic_shifted_erdos_oblath_mod_four_balance {n u m : ℕ}
+    (hu : 1 ≤ u) (heq : n.factorial + u ^ 4 = m ^ 4) :
+    m ^ 2 + u ^ 2 ≤ 2 * (Nat.gcd m u) ^ 2 * oneModFourPart n.factorial ∧
+      2 ^ (n - binaryDigitSum n) * threeModFourPart n.factorial <
+        4 * (Nat.gcd m u) ^ 4 * oneModFourPart n.factorial := by
+  set g := Nat.gcd m u
+  have hg_pos : 0 < g := Nat.gcd_pos_of_pos_right m (by omega)
+  set m₀ := m / g
+  set u₀ := u / g
+  have hm_eq : m = g * m₀ := (Nat.mul_div_cancel' (Nat.gcd_dvd_left m u)).symm
+  have hu_eq : u = g * u₀ := (Nat.mul_div_cancel' (Nat.gcd_dvd_right m u)).symm
+  have hcop : Nat.Coprime m₀ u₀ := Nat.coprime_div_gcd_div_gcd hg_pos
+  have hu₀_pos : 0 < u₀ := Nat.div_pos (Nat.le_of_dvd (by omega) (Nat.gcd_dvd_right m u)) hg_pos
+  set B₀ := m₀ ^ 2 + u₀ ^ 2
+  have hB₀_pos : 0 < B₀ := by dsimp [B₀]; positivity
+  have hB_eq : m ^ 2 + u ^ 2 = g ^ 2 * B₀ := by
+    dsimp [B₀]
+    rw [hm_eq, hu_eq]
+    ring
+  have hn_pos : 0 < n.factorial := Nat.factorial_pos n
+  have hm_gt_u : u < m := by
+    by_contra hnot
+    have hle : m ≤ u := by omega
+    have : m ^ 4 ≤ u ^ 4 := Nat.pow_le_pow_left hle 4
+    omega
+  have hm2_gt_u2 : u ^ 2 < m ^ 2 := Nat.pow_lt_pow_left hm_gt_u (by decide)
+  have hfact_split : n.factorial = (m ^ 2 - u ^ 2) * (m ^ 2 + u ^ 2) := by
+    have hdiff : (m ^ 2 - u ^ 2) * (m ^ 2 + u ^ 2) + u ^ 4 = m ^ 4 := by
+      zify [hm2_gt_u2.le]
+      ring
+    omega
+  have hB₀_dvd_fact : B₀ ∣ n.factorial := by
+    have h1 : B₀ ∣ m ^ 2 + u ^ 2 := ⟨g ^ 2, by rw [hB_eq, mul_comm]⟩
+    have h2 : m ^ 2 + u ^ 2 ∣ n.factorial := ⟨m ^ 2 - u ^ 2, by rw [hfact_split, mul_comm]⟩
+    exact dvd_trans h1 h2
+  have hB₀_dvd_2T1 : B₀ ∣ 2 * oneModFourPart n.factorial := by
+    have h2T1_ne : 2 * oneModFourPart n.factorial ≠ 0 :=
+      mul_ne_zero (by norm_num) (oneModFourPart_ne_zero _)
+    rw [← Nat.factorization_le_iff_dvd hB₀_pos.ne' h2T1_ne, Finsupp.le_def]
+    intro p
+    rw [Nat.factorization_mul (by norm_num) (oneModFourPart_ne_zero _),
+      Finsupp.add_apply, factorization_oneModFourPart]
+    by_cases hp : p.Prime
+    · rcases hp.eq_two_or_odd with rfl | hp_odd
+      · have hnot4 : ¬ 2 ^ 2 ∣ B₀ := not_four_dvd_coprime_sum_sq hcop
+        have hlt2 : B₀.factorization 2 < 2 := by
+          by_contra hnot_lt
+          have hge2 : 2 ≤ B₀.factorization 2 := by omega
+          exact hnot4 ((Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hB₀_pos.ne').mpr hge2)
+        have h2_self : (2 : ℕ).factorization 2 = 1 := Nat.prime_two.factorization_self
+        rw [h2_self]
+        omega
+      · have hmod4 : p % 4 = 1 ∨ p % 4 = 3 := by omega
+        rcases hmod4 with h1 | h3
+        · simp only [h1, ↓reduceIte]
+          have hle_fact : B₀.factorization p ≤ n.factorial.factorization p :=
+            ((Nat.factorization_le_iff_dvd hB₀_pos.ne' hn_pos.ne').mpr hB₀_dvd_fact) p
+          omega
+        · have hnotp : ¬ p ∣ B₀ := not_prime_three_mod_four_dvd_coprime_sum_sq hcop hp h3
+          have h0 : B₀.factorization p = 0 := by
+            by_contra hne0
+            have hge1 : 1 ≤ B₀.factorization p := by omega
+            exact hnotp (by
+              simpa using (Nat.Prime.pow_dvd_iff_le_factorization hp hB₀_pos.ne').mpr hge1)
+          rw [h0]
+          exact Nat.zero_le _
+    · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
+  have hB₀_le : B₀ ≤ 2 * oneModFourPart n.factorial :=
+    Nat.le_of_dvd (Nat.mul_pos (by decide) (Nat.pos_of_ne_zero (oneModFourPart_ne_zero _)))
+      hB₀_dvd_2T1
+  have hB_le : m ^ 2 + u ^ 2 ≤ 2 * g ^ 2 * oneModFourPart n.factorial := by
+    rw [hB_eq]
+    calc g ^ 2 * B₀ ≤ g ^ 2 * (2 * oneModFourPart n.factorial) := Nat.mul_le_mul_left _ hB₀_le
+      _ = 2 * g ^ 2 * oneModFourPart n.factorial := by ring
+  have hfact_lt_sq : n.factorial < (m ^ 2 + u ^ 2) ^ 2 := by
+    have hlt_sub : m ^ 2 - u ^ 2 < m ^ 2 + u ^ 2 := by
+      have : 0 < u ^ 2 := by positivity
+      omega
+    calc n.factorial = (m ^ 2 - u ^ 2) * (m ^ 2 + u ^ 2) := hfact_split
+      _ < (m ^ 2 + u ^ 2) * (m ^ 2 + u ^ 2) :=
+          Nat.mul_lt_mul_of_pos_right hlt_sub (by positivity)
+      _ = (m ^ 2 + u ^ 2) ^ 2 := (sq _).symm
+  have hfact_lt_T1_sq : n.factorial < 4 * g ^ 4 * (oneModFourPart n.factorial) ^ 2 := by
+    refine lt_of_lt_of_le hfact_lt_sq ?_
+    calc (m ^ 2 + u ^ 2) ^ 2
+        ≤ (2 * g ^ 2 * oneModFourPart n.factorial) ^ 2 := Nat.pow_le_pow_left hB_le 2
+      _ = 4 * g ^ 4 * (oneModFourPart n.factorial) ^ 2 := by ring
+  have hbalance :
+      2 ^ (n - binaryDigitSum n) * threeModFourPart n.factorial <
+        4 * g ^ 4 * oneModFourPart n.factorial := by
+    have hmul :
+        (2 ^ (n - binaryDigitSum n) * threeModFourPart n.factorial) *
+          oneModFourPart n.factorial <
+        (4 * g ^ 4 * oneModFourPart n.factorial) * oneModFourPart n.factorial := by
+      have heq_lhs :
+          (2 ^ (n - binaryDigitSum n) * threeModFourPart n.factorial) *
+            oneModFourPart n.factorial = n.factorial := by
+        conv_rhs => rw [factorial_eq_two_pow_mul_mod_four_parts n]
+        ring
+      have heq_rhs :
+          (4 * g ^ 4 * oneModFourPart n.factorial) * oneModFourPart n.factorial =
+            4 * g ^ 4 * (oneModFourPart n.factorial) ^ 2 := by ring
+      rw [heq_lhs, heq_rhs]
+      exact hfact_lt_T1_sq
+    exact Nat.lt_of_mul_lt_mul_right hmul
+  exact ⟨hB_le, hbalance⟩
+
+/-- Predicate recording the **settled fixed-shift quartic factorial theorem** following from
+P. Erdős and R. Obláth (*Acta Litt. Sci. Szeged* 8 (1937), §§4–5, pp. 251–254,
+`https://www.renyi.hu/~p_erdos/1937-09.pdf#page=11`): combining
+`quartic_shifted_erdos_oblath_mod_four_balance` (`2^V T_3 < 4 g^4 T_1` with `g = gcd(m, v) ≤ v`)
+with their §5 prime-power floor estimate `log(T_1 / T_3) ≤ (1/2 + o(1)) n` forces
+`4 log v ≥ 4 log g ≥ (log 2 - 1/2 - o(1)) n`, proving `{n | ∃ m, n! + v^4 = m^4}.Finite`
+unconditionally for every fixed `v ≥ 1` (even though `X^4 - v^4 = (X - v)(X + v)(X^2 + v^2)` lies
+on the `1/2 = 2/4` Chebotarev density boundary of Berend–Harmse Theorem 4.1). -/
+def QuarticFixedShiftFactorialFinite : Prop :=
+  ∀ v : ℕ, 1 ≤ v → {n : ℕ | ∃ m : ℕ, n.factorial + v ^ 4 = m ^ 4}.Finite
+
+/-- **Unconditional Fixed-Shift Finiteness Reduction Across All Exponents `k ≥ 3`**:
+Given `OddPrimeShiftedFactorialFinite` (Berend–Harmse 2006 Theorem 4.1) and
+`QuarticFixedShiftFactorialFinite` (Erdős–Obláth 1937 §§4–5), fixed-shift finiteness of
+`n! + u^k = m^k` holds across **every** exponent `k ≥ 3` and fixed `u ≥ 1` (leaving `k = 2`,
+Dabrowski's square-shift equation `n! + u^2 = m^2`, as the unique fixed-shift exponent `k ≥ 2`
+remaining open). -/
+theorem all_exponents_ge_three_fixed_shift_finite_of_odd_prime_and_quartic
+    (hBH : OddPrimeShiftedFactorialFinite) (hEO : QuarticFixedShiftFactorialFinite) :
+    ∀ k u : ℕ, 3 ≤ k → 1 ≤ u →
+      {n : ℕ | ∃ m : ℕ, n.factorial + u ^ k = m ^ k}.Finite := by
+  intro k u hk hu
+  have hk_ne : k ≠ 0 := by omega
+  let e := k.factorization 2
+  let k_odd := k / 2 ^ e
+  have h2e_dvd : 2 ^ e ∣ k := Nat.ordProj_dvd k 2
+  have hk_eq : k = 2 ^ e * k_odd := (Nat.mul_div_cancel' h2e_dvd).symm
+  by_cases hgt1 : 1 < k_odd
+  · set p := k_odd.minFac
+    have hp : p.Prime := Nat.minFac_prime (by omega)
+    have hp_dvd_odd : p ∣ k_odd := Nat.minFac_dvd k_odd
+    have hp_dvd_k : p ∣ k := dvd_trans hp_dvd_odd ⟨2 ^ e, by rw [hk_eq, mul_comm]⟩
+    have hp_ne2 : p ≠ 2 := by
+      intro hp2
+      have h2_dvd_odd : 2 ∣ k_odd := hp2 ▸ hp_dvd_odd
+      rcases h2_dvd_odd with ⟨t, ht⟩
+      have h2e1_dvd : 2 ^ (e + 1) ∣ k := ⟨t, by rw [hk_eq, ht, pow_succ]; ring⟩
+      have hle : e + 1 ≤ e :=
+        (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hk_ne).mp h2e1_dvd
+      omega
+    have hp_odd : p % 2 = 1 := hp.eq_two_or_odd.resolve_left hp_ne2
+    exact odd_prime_finiteness_extends_to_odd_prime_divisors hBH hp hp_odd hp_dvd_k hu
+  · have hk_odd_pos : 0 < k_odd := Nat.div_pos (Nat.le_of_dvd (by omega) h2e_dvd) (by positivity)
+    have hk_odd_eq1 : k_odd = 1 := by omega
+    rw [hk_odd_eq1, mul_one] at hk_eq
+    have he_ge2 : 2 ≤ e := by
+      by_contra hlt2
+      have hcases : e = 0 ∨ e = 1 := by omega
+      rcases hcases with he0 | he1
+      · rw [he0] at hk_eq; omega
+      · rw [he1] at hk_eq; omega
+    have h4_dvd : 4 ∣ k := by
+      refine ⟨2 ^ (e - 2), ?_⟩
+      rw [hk_eq]
+      calc 2 ^ e = 2 ^ (2 + (e - 2)) := by congr 1; omega
+        _ = 4 * 2 ^ (e - 2) := by rw [pow_add]; norm_num
+    rcases h4_dvd with ⟨d, rfl⟩
+    refine (hEO (u ^ d) (Nat.one_le_pow d u hu)).subset ?_
+    rintro n ⟨m, hm⟩
+    refine ⟨m ^ d, ?_⟩
+    simpa [Nat.mul_comm 4 d, pow_mul] using hm
 
 end TruthMines.BrocardRamanujanFactorialSquares

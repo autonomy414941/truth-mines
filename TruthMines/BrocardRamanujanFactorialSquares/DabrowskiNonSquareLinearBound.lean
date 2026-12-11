@@ -47,9 +47,10 @@ The independent mathematical contributions of `TruthMines.BrocardRamanujanFactor
 in `GhostRootObstructionsAndWilsonSieve.lean` (non-trivial full-factorial CRT ghost roots
 `4 Y (Y + 1) ≡ 0 (mod n!)` for all `n ≥ 5`, Wilson-prime square lock `(n + 1)^2 ∣ (n! + 1)`, and
 `O(k)` moving-prime `n ≤ 1,000` sieve) and `OddPowerAndSquareShiftSlices.lean` (uniform-in-`u`
-odd-power `2`-adic cyclotomic concentration & exponential bounds, Berend–Harmse reduction of all
-exponents `k ≥ 2` to `k = 2` square shifts, and Dabrowski square-shift cofactor / odd-core /
-`(2^k)!` slices).
+odd-power `2`-adic cyclotomic concentration & exponential bounds, Pure-Kernel Erdős–Obláth quartic
+`1, 3 mod 4` balance & Berend–Harmse / Erdős–Obláth fixed-shift reduction across all exponents
+`k ≥ 3` leaving `k = 2` square shifts as the unique open fixed-shift exponent, and Dabrowski
+square-shift cofactor / odd-core / `(2^k)!` slices).
 -/
 
 set_option autoImplicit false

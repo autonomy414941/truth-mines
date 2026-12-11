@@ -10,39 +10,54 @@ make the square-shift equivalence axiom-free.
 
 ## Independent Contributions vs. Prior Literature
 
-1. **Uniform-in-`u` Odd-Power `2`-Adic Cyclotomic Concentration, `2`-Adic-Deflated Exponent
-   Ceilings, and Berend–Harmse All-Exponent Reduction to `k = 2` Square Shifts
-   (`OddPowerAndSquareShiftSlices.lean`, `Questions.lean`)**:
-   * **Distinction from Berend–Harmse's settled fixed-shift theorem**: For any *fixed* shift
-     `u ≥ 1` and any exponent `k` with an **odd prime divisor `p ∣ k`** (by reducing to
-     `P(X) = X^p - v^p = (X - v) Q(X)`, where outside primes dividing `p v`, `Q` has a root mod `q`
-     iff `q ≡ 1 (mod p)` of density `1/(p - 1) < (p - 1)/p = deg Q / deg P`) — as well as any
-     multiple of `8` (`X^4 + v^4` of root density `1/4 < 4/8`) — qualitative finiteness in `n` is
-     **already settled unconditionally** by D. Berend and J. E. Harmse (*Trans. Amer. Math. Soc.*
-     358 (2006), Theorem 4.1 & Example 4.3, `doi:10.1090/S0002-9947-05-03780-3`). Only `k = 2`
-     square shifts `n! + u^2 = m^2` and the `k = 4` quartic boundary slice `n! + u^4 = m^4`
-     (`QuarticShiftedFactorialPowerConjecture`, containing Barfield's witness `10! + 36^4 = 48^4`
-     where `X^2 + u^2` hits exact boundary density `1/2 = 2/4`) remain open unconditionally.
-   * **All-exponent reduction to `k = 2` (`all_exponents_shifted_power_finite_iff_square_shifts_of_odd_prime`)**:
-     Proves in pure kernel that given `OddPrimeShiftedFactorialFinite` (Berend–Harmse's settled
-     odd-prime branch), finiteness of `n! + u^k = m^k` across **all** `k ≥ 2` and `u ≥ 1` is
-     logically equivalent (`↔`) to Dabrowski's `k = 2` square-shift conjecture
-     `∀ u ≥ 1, {n | ∃ m, n! + u^2 = m^2}.Finite`.
-   * **Uniform-in-`u` `2`-adic cyclotomic concentration and exponential bounds
+1. **Uniform-in-`u_zero` Odd-Power `2`-Adic Cyclotomic Concentration, Pure-Kernel Erdős–Obláth
+   Quartic `1, 3 mod 4` Balance (`2^V T_3 < 4 g^4 T_1`), and All-`k ≥ 3` Fixed-Shift Reduction to
+   `k = 2` Square Shifts (`OddPowerAndSquareShiftSlices.lean`, `Questions.lean`)**:
+   * **Distinction between the Chebotarev density boundary and the unconditional status of
+     fixed-shift `n! + u^k = m^k`**:
+     - For any *fixed* shift `u ≥ 1` and any exponent `k` with an **odd prime divisor `p ∣ k`**
+       (`P(X) = X^p - v^p = (X - v) Q(X)` of prime-divisor density
+       `1/(p - 1) < (p - 1)/p = deg Q / deg P` outside primes dividing `p v`) — as well as any
+       multiple of `8` (`X^4 + v^4` of root density `1/4 < 4/8`) — qualitative finiteness in `n` is
+       settled unconditionally by D. Berend and J. E. Harmse's general polynomial criterion
+       (*Trans. Amer. Math. Soc.* 358 (2006), Theorem 4.1 & Example 4.3,
+       `doi:10.1090/S0002-9947-05-03780-3`).
+     - At `k = 4`, `X^4 - u^4 = (X - u)(X + u)(X^2 + u^2)` hits the exact `1/2 = 2/4` boundary of
+       Berend–Harmse's general polynomial density criterion, **but** fixed-`u` finiteness of
+       `n! + u^4 = m^4` itself is **also settled unconditionally** by the `1, 3 mod 4` prime-part
+       estimates of P. Erdős and R. Obláth (*Acta Litt. Sci. Szeged* 8 (1937), §§4–5, pp. 251–254,
+       `https://www.renyi.hu/~p_erdos/1937-09.pdf#page=11`): putting `g = gcd(m, u) ≤ u` and
+       `B = m^2 + u^2`, the primitive sum-of-squares cofactor `B / g^2 ∣ n!` divides `2 T_1`
+       (`T_1, T_3` the `1, 3 mod 4` prime parts of `n!`), giving `√(n!) < B ≤ 2 g^2 T_1` and
+       `2^V T_3 < 4 g^4 T_1`, while Erdős–Obláth's §5 floor estimates give
+       `log(T_1 / T_3) ≤ (1/2 + o(1)) n`, forcing `4 log u ≥ 4 log g ≥ (log 2 - 1/2 - o(1)) n`.
+     - Thus fixed-shift finiteness of `n! + u^k = m^k` is settled unconditionally across **every**
+       `k ≥ 3`, leaving **`k = 2` (`DabrowskiShiftedFactorialSquareConjecture`: `n! + u^2 = m^2`)
+       as the unique fixed-shift exponent `k ≥ 2` remaining open unconditionally**.
+   * **Pure-kernel Erdős–Obláth quartic balance & all-`k ≥ 3` reduction
+     (`factorial_eq_two_pow_mul_mod_four_parts`, `quartic_shifted_erdos_oblath_mod_four_balance`,
+     `all_exponents_ge_three_fixed_shift_finite_of_odd_prime_and_quartic`,
+     `all_exponents_shifted_power_finite_iff_square_shifts_of_odd_prime`)**:
+     Proves in pure kernel for every solution to `n! + u^4 = m^4` (`u ≥ 1`) that
+     `m^2 + u^2 ≤ 2 * (Nat.gcd m u)^2 * oneModFourPart n!` and
+     `2 ^ (n - binaryDigitSum n) * threeModFourPart n! < 4 * (Nat.gcd m u)^4 * oneModFourPart n!`,
+     and proves that combining `OddPrimeShiftedFactorialFinite` with
+     `QuarticFixedShiftFactorialFinite` yields fixed-shift finiteness for all `k ≥ 3`.
+   * **Uniform-in-`u_zero` `2`-adic cyclotomic concentration and exponential bounds
      (`odd_power_sub_two_adic_concentration_and_shift_free_bound`,
      `odd_power_general_shift_two_adic_deflated_bound`,
      `odd_power_add_two_adic_concentration_and_convexity_bound`,
-     `barfield_ten_factorial_quartic_vs_odd_power_impossibility`)**: Whereas Berend–Harmse's
-     Chebotarev argument fixes `(p, u)` and excludes primes dividing `p u`, our `2`-adic cyclotomic
-     parity analysis proves for **all** `n ≥ 2`, odd `p ≥ 3`, odd `u_zero ≥ 1`, and `r : ℕ` with
-     `p * r < n - binaryDigitSum n` that `n! + (2^r * u_zero)^p = m^p` forces
+     `barfield_ten_factorial_quartic_vs_odd_power_impossibility`)**: Whereas fixed-shift finiteness
+     theorems fix `(k, u)` (allowing `g = gcd(m, u) ≤ u` or prime exclusions dividing `p u`), our
+     `2`-adic cyclotomic parity analysis proves for **all** `n ≥ 2`, odd `p ≥ 3`, odd `u_zero ≥ 1`,
+     and `r : ℕ` with `p * r < n - binaryDigitSum n` that `n! + (2^r * u_zero)^p = m^p` forces
      `2 ^ (n - binaryDigitSum n - (p - 1) * r) ∣ (m - 2^r * u_zero)` and the
      **`u_zero`-independent inequality** `2 ^ (p * (n - binaryDigitSum n) - p * (p - 1) * r) < n!`
      (recovering `2 ^ (p * (n - binaryDigitSum n)) < n!` at `r = 0`, and
      `2 ^ (p * (n - binaryDigitSum n - 1) + 1) ≤ n!` for `n! = m^p + u^p`). For any fixed `n ≥ 2`,
-     this rules out infinitely many `(u, p)` pairs simultaneously — in particular, at Barfield's
-     factorial `n = 10` (`10! + 36^4 = 48^4`), `10! ± u^p = m^p` has **no** solution across all odd
-     `u ≥ 1` and all odd `p ≥ 3`.
+     this rules out infinitely many varying `(u, p)` pairs simultaneously — in particular, at
+     Barfield's factorial `n = 10` (`10! + 36^4 = 48^4`, `gcd(48, 36) = 12`), `10! ± u^p = m^p` has
+     **no** solution across all odd `u ≥ 1` and all odd `p ≥ 3`.
 
 2. **Dabrowski Square-Shift Cofactor Slices, Exact Odd-Core Divisor Equivalence, and `(2^k)!`
    Infinite Exclusions (`OddPowerAndSquareShiftSlices.lean`, `Questions.lean`)**:
@@ -89,7 +104,8 @@ make the square-shift equivalence axiom-free.
   (3) 4 (1885), 391.
 * S. Ramanujan, *Question 469*, J. Indian Math. Soc. 5 (1913), 59.
 * P. Erdős and R. Obláth, *Über diophantische Gleichungen der Form `n! = x^p ± y^p` und
-  `n! ± m! = x^p`*, Acta Litt. Sci. Szeged 8 (1937), 241–255.
+  `n! ± m! = x^p`*, Acta Litt. Sci. Szeged 8 (1937), 241–255
+  (`https://www.renyi.hu/~p_erdos/1937-09.pdf#page=11`).
 * R. M. Pollack and H. N. Shapiro, *The next to last case of a factorial Diophantine equation*,
   Comm. Pure Appl. Math. 26 (1973), 313–325.
 * M. Overholt, *The Diophantine equation `n! + 1 = m^2`*, Bull. London Math. Soc. 25 (1993), 104.

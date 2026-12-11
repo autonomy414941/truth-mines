@@ -6,11 +6,11 @@ import TruthMines.BrocardRamanujanFactorialSquares.OddPowerAndSquareShiftSlices
 # Named Questions and Frontier for Brocard's Problem and Shifted Factorial-Power Equations
 
 Registers **Brocard's Problem / Ramanujan's Factorial-Square Conjecture** (`n! + 1 = m^2`,
-H. Brocard 1876 & 1885; S. Ramanujan 1913; Erdős Problem #398), **Dabrowski's Shifted
-Factorial-Square Conjecture** (`n! + A = m^2`, 1996), and the **Quartic Shifted Factorial-Power
-Conjecture** (`n! + u^4 = m^4`, the `k = 4` Erdős Problem #399 / Barfield `10! + 36^4 = 48^4`
-boundary slice not covered by Berend–Harmse's Chebotarev density theorem), together with four
-machine-checked packages in pure Lean 4 kernel arithmetic:
+H. Brocard 1876 & 1885; S. Ramanujan 1913; Erdős Problem #398) and **Dabrowski's Shifted
+Factorial-Square Conjecture** (`n! + A = m^2`, 1996, equivalent to the `k = 2` square-shift branch
+`n! + u^2 = m^2` — the unique exponent `k ≥ 2` where fixed-shift finiteness of `n! + u^k = m^k`
+remains open unconditionally), together with four machine-checked packages in pure Lean 4 kernel
+arithmetic:
 
 1. **Self-Contained Non-Square Dabrowski Cutoffs (Formalizing Prior Bounds of Maohua Le 1998 and
    Jacobi Prime Extraction Below the Radical) and Non-Weakening Square-Shift Equivalence
@@ -19,9 +19,9 @@ machine-checked packages in pure Lean 4 kernel arithmetic:
    Fixed-Moduli Square Solvability (`BrocardFullFactorialGhostRootAndAdelicObstruction`)**.
 3. **Wilson-Prime Square-Divisibility Lock, Moving-Prime Euler Exclusion Law, and Self-Contained
    Pure-Kernel `n ≤ 1,000` Verification (`BrocardWilsonEulerSieveAndThousandResolution`)**.
-4. **Uniform-in-`u` Odd-Power `2`-Adic Cyclotomic Concentration & `2`-Adic-Deflated Exponent
-   Ceilings, Berend–Harmse All-Exponent Reduction to `k = 2` Square Shifts, and Dabrowski
-   Square-Shift Cofactor / Odd-Core / `(2^k)!` Slices
+4. **Uniform-in-`u_zero` Odd-Power `2`-Adic Cyclotomic Concentration, Erdős–Obláth Quartic
+   `1, 3 mod 4` Prime-Part Balance (`2^V T_3 < 4 g^4 T_1`), All-`k ≥ 3` Fixed-Shift Reduction,
+   and Dabrowski Square-Shift Cofactor / Odd-Core / `(2^k)!` Slices
    (`OddPowerTwoAdicConcentrationAndSquareShiftSlices`)**.
 -/
 
@@ -41,30 +41,29 @@ def BrocardRamanujanConjecture : Prop :=
 /-- **Dabrowski's Shifted Factorial-Square Conjecture (1996)**:
 For every positive integer shift `A ≥ 1`, the Diophantine equation `n! + A = m^2` has only finitely
 many solutions `(n, m)` in natural numbers (proved below to be non-weakeningly equivalent to the
-nonzero square-shift case `n! + u^2 = m^2`, `u ≥ 1`, and via Berend–Harmse 2006 Theorem 4.1 to
-finiteness of `n! + u^k = m^k` across all `k ≥ 2, u ≥ 1`). -/
+nonzero square-shift case `n! + u^2 = m^2`, `u ≥ 1`).
+
+*Literature status across exponents `k ≥ 2` for fixed shifts `u ≥ 1`*:
+- Every exponent `k` with an **odd prime divisor `p ∣ k`** (as well as `8 ∣ k`) is settled
+  unconditionally for each fixed `u ≥ 1` by D. Berend and J. E. Harmse's general Chebotarev density
+  criterion (*Trans. Amer. Math. Soc.* 358 (2006), Theorem 4.1 & Example 4.3,
+  `doi:10.1090/S0002-9947-05-03780-3`).
+- At `k = 4`, `X^4 - u^4 = (X - u)(X + u)(X^2 + u^2)` lies on the exact `1/2 = 2/4` boundary of
+  Berend–Harmse's general polynomial density criterion, **but** fixed-`u` finiteness of
+  `n! + u^4 = m^4` itself is **already settled unconditionally** by P. Erdős and R. Obláth
+  (*Acta Litt. Sci. Szeged* 8 (1937), §§4–5, pp. 251–254,
+  `https://www.renyi.hu/~p_erdos/1937-09.pdf#page=11`): putting `g = gcd(m, u) ≤ u`, their
+  `1, 3 mod 4` prime-part factorization gives `2^V T_3 < 4 g^4 T_1`
+  (`quartic_shifted_erdos_oblath_mod_four_balance`) and `log(T_1 / T_3) ≤ (1/2 + o(1)) n`, forcing
+  `4 log u ≥ 4 log g ≥ (log 2 - 1/2 - o(1)) n`.
+- Consequently (`all_exponents_ge_three_fixed_shift_finite_of_odd_prime_and_quartic`), fixed-shift
+  finiteness of `n! + u^k = m^k` is settled unconditionally for **every** `k ≥ 3`, leaving `k = 2`
+  (`DabrowskiShiftedFactorialSquareConjecture`) as the unique fixed-shift exponent `k ≥ 2` that
+  remains open (settled conditionally on `abc` by M. Overholt 1993 / A. Dabrowski 1996 /
+  F. Luca 2002). -/
 @[open_question, search_keys "Dabrowski factorial square conjecture" "n! + A = m^2" "Overholt abc Brocard"]
 def DabrowskiShiftedFactorialSquareConjecture : Prop :=
   ∀ A : ℕ, 1 ≤ A → {n : ℕ | ∃ m : ℕ, n.factorial + A = m ^ 2}.Finite
-
-/-- **Quartic Shifted Factorial-Power Finiteness Conjecture (`k = 4` Erdős Problem #399 Slice)**:
-For every positive integer shift `u ≥ 1`, the quartic factorial equation `n! + u^4 = m^4` (which
-admits Barfield's Erdős Problem #399 witness `10! + 36^4 = 48^4`) has only finitely many solutions
-`(n, m)` in natural numbers.
-
-*Literature status across exponents `k ≥ 2`*: For any fixed shift `u ≥ 1` and any exponent `k`
-admitting an **odd prime divisor `p ∣ k`** (by reducing to `P(X) = X^p - v^p = (X - v) Q(X)`, where
-outside primes dividing `p v`, `Q` has a root mod `q` iff `q ≡ 1 (mod p)` of density
-`1/(p - 1) < (p - 1)/p = deg Q / deg P`), as well as any multiple of `8` (via `X^4 + v^4` of root
-density `1/4 < 4/8`), qualitative finiteness for each fixed `(k, u)` is **already settled
-unconditionally** by D. Berend and J. E. Harmse (*Trans. Amer. Math. Soc.* 358 (2006), Theorem 4.1
-& Example 4.3, `doi:10.1090/S0002-9947-05-03780-3`). Only `k = 2` (`DabrowskiShiftedFactorialSquareConjecture`)
-and `k = 4` (where `X^4 - u^4 = (X - u)(X + u)(X^2 + u^2)` hits exact Chebotarev boundary density
-`1/2 = 2/4` on `X^2 + u^2`) remain open unconditionally (settled conditionally on `abc` by
-F. Luca 2002). -/
-@[open_question, search_keys "quartic shifted factorial power" "n! + u^4 = m^4" "Erdos problem 399" "Berend Harmse boundary"]
-def QuarticShiftedFactorialPowerConjecture : Prop :=
-  ∀ u : ℕ, 1 ≤ u → {n : ℕ | ∃ m : ℕ, n.factorial + u ^ 4 = m ^ 4}.Finite
 
 /-! ## Settled Frontier Reductions, Uniform `2`-Adic Bounds, and Obstructions -/
 
@@ -166,26 +165,30 @@ theorem brocardWilsonEulerSieveAndThousandResolution_proved :
    fun _ hn => brocard_up_to_oneThousand_iff hn,
    brocard_all_iff_no_solution_gt_oneThousand⟩
 
-/-- **Uniform-in-`u` Odd-Power `2`-Adic Cyclotomic Concentration, Berend–Harmse All-Exponent
-Reduction to `k = 2` Square Shifts, and Dabrowski Square-Shift Cofactor & Odd-Core Slices**:
+/-- **Uniform-in-`u_zero` Odd-Power `2`-Adic Cyclotomic Concentration, Erdős–Obláth Quartic
+`1, 3 mod 4` Balance & All-`k ≥ 3` Fixed-Shift Reduction, and Dabrowski Square-Shift Slices**:
 1. **Exact Legendre binary-digit `2`-adic valuation**: `∀ n e, 2 ^ e ∣ n! ↔ e ≤ n - binaryDigitSum n`.
-2. **Uniform-in-`u` odd-power `2`-adic concentration & `2`-adic-deflated bounds (`n! ± u^p = m^p`)**:
-   Whereas Berend–Harmse (2006, Theorem 4.1) proves qualitative finiteness in `n` for each *fixed*
-   `(p, u)` (with prime exclusions depending on `p u`), for all `n ≥ 2`, odd `p ≥ 3`, odd
-   `u_zero ≥ 1`, and `r : ℕ` with `p * r < n - binaryDigitSum n`, any solution to
+2. **Uniform-in-`u_zero` odd-power `2`-adic concentration & `2`-adic-deflated bounds
+   (`n! ± u^p = m^p`)**: Whereas Berend–Harmse (2006, Theorem 4.1) settles qualitative finiteness
+   in `n` for each *fixed* `(p, u)` (with prime exclusions depending on `p u`), for all `n ≥ 2`,
+   odd `p ≥ 3`, odd `u_zero ≥ 1`, and `r : ℕ` with `p * r < n - binaryDigitSum n`, any solution to
    `n! + (2^r * u_zero)^p = m^p` satisfies `2 ^ (n - binaryDigitSum n - (p - 1) * r) ∣ (m - 2^r * u_zero)`
    and the **`u_zero`-independent bound** `2 ^ (p * (n - binaryDigitSum n) - p * (p - 1) * r) < n!`
-   (yielding `2 ^ (p * (n - binaryDigitSum n)) < n!` at `r = 0`, and excluding all odd `u ≥ 1` and
-   odd `p ≥ 3` simultaneously at Barfield's factorial `n = 10` where `10! + 36^4 = 48^4`).
-3. **Berend–Harmse reduction of all exponents `k ≥ 2` to `k = 2` square shifts**:
-   `OddPrimeShiftedFactorialFinite` (settled by Berend–Harmse 2006 Theorem 4.1) implies that
-   all-exponent finiteness `∀ k ≥ 2, ∀ u ≥ 1, {n | ∃ m, n! + u^k = m^k}.Finite` is logically
-   equivalent (`↔`) to Dabrowski's `k = 2` square-shift problem `∀ u ≥ 1, {n | ∃ m, n! + u^2 = m^2}.Finite`.
+   (excluding all odd `u ≥ 1` and odd `p ≥ 3` simultaneously at Barfield's `n = 10` where
+   `10! + 36^4 = 48^4`).
+3. **Erdős–Obláth quartic `1, 3 mod 4` prime-part balance & all-`k ≥ 3` fixed-shift reduction**:
+   proves `2 ^ (n - binaryDigitSum n) * threeModFourPart n! < 4 * (Nat.gcd m u)^4 * oneModFourPart n!`
+   for `n! + u^4 = m^4` (`quartic_shifted_erdos_oblath_mod_four_balance`, the algebraic core of
+   Erdős–Obláth 1937 §§4–5, pp. 251–254 settling fixed-`u` `k = 4` despite `X^4 - u^4` sitting on
+   the `1/2 = 2/4` boundary of Berend–Harmse's density criterion), and proves that combining
+   `OddPrimeShiftedFactorialFinite` with `QuarticFixedShiftFactorialFinite` yields fixed-shift
+   finiteness for **all** `k ≥ 3`, leaving `k = 2` square shifts as the unique open fixed-shift
+   exponent `k ≥ 2`.
 4. **Dabrowski square-shift cofactor slices, odd-core divisor equivalence, and `(2^k)!` exclusions**:
    proves explicit finiteness on bounded/imbalanced slices `m ≤ K * u`, exact odd-core divisor-split
    equivalence for `n! + (2^r * u_zero)^2 = m^2` (`2 * r + 3 ≤ n - s_2(n)`), and unconditional
    impossibility of `(2^k)! + u^2 = m^2` whenever `1 ≤ k` and `2 ^ (2 ^ (k - 1)) ∣ u`. -/
-@[open_question, search_keys "uniform in shift factorial power 2-adic bound" "Berend Harmse square shift reduction" "Dabrowski square shift odd core split"]
+@[open_question, search_keys "uniform in shift factorial power 2-adic bound" "Erdos Oblath quartic factorial balance" "Dabrowski square shift odd core split"]
 def OddPowerTwoAdicConcentrationAndSquareShiftSlices : Prop :=
   (∀ n e : ℕ, 2 ^ e ∣ n.factorial ↔ e ≤ n - binaryDigitSum n) ∧
   (∀ n p r u_zero m : ℕ, 2 ≤ n → 3 ≤ p → p % 2 = 1 → 1 ≤ u_zero → u_zero % 2 = 1 →
@@ -199,6 +202,12 @@ def OddPowerTwoAdicConcentrationAndSquareShiftSlices : Prop :=
       ¬ ((10 : ℕ).factorial + u ^ p = m ^ p)) ∧
     (∀ p u m : ℕ, 3 ≤ p → p % 2 = 1 → 1 ≤ u → u % 2 = 1 → 1 ≤ m →
       ¬ ((10 : ℕ).factorial = m ^ p + u ^ p))) ∧
+  (∀ n u m : ℕ, 1 ≤ u → n.factorial + u ^ 4 = m ^ 4 →
+    m ^ 2 + u ^ 2 ≤ 2 * (Nat.gcd m u) ^ 2 * oneModFourPart n.factorial ∧
+      2 ^ (n - binaryDigitSum n) * threeModFourPart n.factorial <
+        4 * (Nat.gcd m u) ^ 4 * oneModFourPart n.factorial) ∧
+  (OddPrimeShiftedFactorialFinite → QuarticFixedShiftFactorialFinite →
+    ∀ k u : ℕ, 3 ≤ k → 1 ≤ u → {n : ℕ | ∃ m : ℕ, n.factorial + u ^ k = m ^ k}.Finite) ∧
   (OddPrimeShiftedFactorialFinite →
     ((∀ k u : ℕ, 2 ≤ k → 1 ≤ u → {n : ℕ | ∃ m : ℕ, n.factorial + u ^ k = m ^ k}.Finite) ↔
       (∀ u : ℕ, 1 ≤ u → {n : ℕ | ∃ m : ℕ, n.factorial + u ^ 2 = m ^ 2}.Finite))) ∧
@@ -219,6 +228,8 @@ theorem oddPowerTwoAdicConcentrationAndSquareShiftSlices_proved :
    fun _ _ _ _ _ hn hp hpo hu huo hr heq =>
      odd_power_general_shift_two_adic_deflated_bound hn hp hpo hu huo hr heq,
    barfield_ten_factorial_quartic_vs_odd_power_impossibility,
+   fun _ _ _ hu heq => quartic_shifted_erdos_oblath_mod_four_balance hu heq,
+   all_exponents_ge_three_fixed_shift_finite_of_odd_prime_and_quartic,
    all_exponents_shifted_power_finite_iff_square_shifts_of_odd_prime,
    fun _ _ hu hK => dabrowski_square_shift_finite_iff_balanced_cofactors hu hK,
    fun _ _ _ hu1 huo hrV => dabrowski_square_shift_odd_core_split_iff hu1 huo hrV,
