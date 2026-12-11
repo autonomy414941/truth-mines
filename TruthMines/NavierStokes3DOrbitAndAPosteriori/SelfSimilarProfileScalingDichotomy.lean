@@ -41,12 +41,15 @@ the 2026 3D Navier–Stokes blowup claims (`navier-stokes-3d`):
    * Any `L²`-integrable profile on `[0, T*)` forces total `L²(ℝ³)` kinetic energy along `t_n ↗ T*`
      to decay exponentially to `0`, ruling out any positive residual far-field kinetic energy
      unless `U(τ₀, ·) ∉ L²(ℝ³)` and a spatial cutoff + non-self-similar remainder is introduced.
-3. **Forced vs. Unforced Enstrophy-Creation Barrier from Rest
-   (`forced_blowup_from_rest_minimum_forcing_norm`)**:
-   In smooth-forcing blowup constructions starting from rest (`u₀ = 0`, e.g. OpenAI Sept 2026 and
-   Lei–Ren `arXiv:2611.41379v1`, Nov 2026), external forcing must supply at least `2 ν² ε_crit` of
-   integrated squared `L²` forcing norm `∫_0^{T*} ‖f(s)‖_{L²}² ds` to drive the enstrophy past any
-   viscous small-data regularity threshold `ε_crit > 0`.
+3. **Conditional Scalar First-Hitting Forcing Estimate from Rest
+   (`forced_blowup_from_rest_minimum_forcing_norm`,
+   `forced_blowup_from_rest_minimum_forcing_norm_sharp`)**:
+   For continuous scalar profiles `Z, fNormSq : ℝ → ℝ` on `[0, T*]` (`T* ≥ 0`, `ν > 0`,
+   `ε_crit > 0`) starting at `Z(0) = 0` with `fNormSq ≥ 0`, conditional on the subthreshold scalar
+   integral balance `Z(τ) ≤ (1 / (2 ν)) ∫_0^τ fNormSq(s) ds` holding whenever `Z ≤ ε_crit` on
+   `[0, τ]`, reaching any time `t₁ ∈ [0, T*]` with `Z(t₁) ≥ ε_crit` requires
+   `∫_0^{T*} fNormSq(s) ds ≥ 2 ν ε_crit` (and this `2 ν ε_crit` bound is attained with equality by
+   `Z(t) = t`, `fNormSq(t) = 2 ν` on `[0, ε_crit]`).
 -/
 
 set_option autoImplicit false
@@ -356,15 +359,13 @@ theorem discrete_selfSimilar_total_energy_extinction
         mul_lt_mul_of_pos_right hexp_bound hI_pos
       _ = ε := div_mul_cancel₀ ε (ne_of_gt hI_pos)
 
-/-! ## Forced-from-Rest Blowup Minimum Forcing Norm Barrier -/
+/-! ## Conditional Scalar First-Hitting Minimum Forcing Estimate from Rest -/
 
-/-- **Minimum Integrated Forcing Barrier for Forced Blowup Starting from Rest (`u₀ = 0`)**:
-In forced 3D Navier–Stokes constructions starting from rest (`Z(0) = 0`, cf. OpenAI Sept 2026 and
-Lei–Ren `arXiv:2611.41379v1`, Nov 2026), if viscous dissipation dominates nonlinear stretching up
-to the small-enstrophy threshold `ε_crit > 0` so that the enstrophy balance along `[0, T]` obeys
-`Z(t) ≤ (1 / (2 ν)) ∫_0^t ‖f(s)‖_{L²}² ds` while `Z ≤ ε_crit`, then reaching any state with
-`Z(t_*) ≥ ε_crit` on `[0, T*]` requires total forcing energy
-`∫_0^{T*} ‖f(s)‖_{L²}² ds ≥ 2 ν ε_crit`. -/
+/-- **Conditional Scalar First-Hitting Minimum Forcing Estimate from Rest (`Z(0) = 0`)**:
+For continuous scalar profiles `Z, fNormSq : ℝ → ℝ` on `[0, TStar]` (`ν > 0`, `ε_crit > 0`,
+`TStar ≥ 0`) with `Z(0) = 0` and `fNormSq ≥ 0`, if `Z` satisfies the assumed subthreshold balance
+`Z(τ) ≤ (1 / (2 ν)) ∫_0^τ fNormSq(s) ds` whenever `Z ≤ ε_crit` on `[0, τ]`, then reaching any
+`t₁ ∈ [0, TStar]` with `Z(t₁) ≥ ε_crit` requires `∫_0^{TStar} fNormSq(s) ds ≥ 2 ν ε_crit`. -/
 theorem forced_blowup_from_rest_minimum_forcing_norm
     {ν ε_crit TStar : ℝ} {Z fNormSq : ℝ → ℝ}
     (hν : 0 < ν) (hε : 0 < ε_crit) (hT : 0 ≤ TStar)
@@ -468,5 +469,31 @@ theorem forced_blowup_from_rest_minimum_forcing_norm
   have hZt₁_lt : Z t₁ < ε_crit :=
     (hZ_le_B t₁ (hτStar_eq.symm ▸ ht₁)).trans_lt hB_lt
   linarith
+
+/-- Sharpness of the `2 ν ε_crit` bound in `forced_blowup_from_rest_minimum_forcing_norm`:
+for every `ν > 0` and `ε_crit > 0`, the linear profile `Z(t) = t` with constant forcing
+`fNormSq(t) = 2 ν` on `[0, ε_crit]` satisfies every hypothesis of
+`forced_blowup_from_rest_minimum_forcing_norm` with equality in `hsub_balance` and achieves
+`∫_0^{ε_crit} fNormSq(s) ds = 2 ν ε_crit` (strictly less than `2 ν² ε_crit` whenever `ν > 1`). -/
+theorem forced_blowup_from_rest_minimum_forcing_norm_sharp
+    {ν ε_crit : ℝ} (hν : 0 < ν) (hε : 0 < ε_crit) :
+    let Z : ℝ → ℝ := fun t => t
+    let fNormSq : ℝ → ℝ := fun _ => 2 * ν
+    Z 0 = 0 ∧
+    ContinuousOn Z (Set.Icc 0 ε_crit) ∧
+    ContinuousOn fNormSq (Set.Icc 0 ε_crit) ∧
+    (∀ s ∈ Set.Icc 0 ε_crit, 0 ≤ fNormSq s) ∧
+    (∀ τ ∈ Set.Icc 0 ε_crit, (∀ s ∈ Set.Icc 0 τ, Z s ≤ ε_crit) →
+      Z τ ≤ (1 / (2 * ν)) * ∫ s in (0 : ℝ)..τ, fNormSq s) ∧
+    (∃ t₁ ∈ Set.Icc 0 ε_crit, ε_crit ≤ Z t₁) ∧
+    (∫ s in (0 : ℝ)..ε_crit, fNormSq s) = 2 * ν * ε_crit := by
+  have hν_ne : ν ≠ 0 := ne_of_gt hν
+  refine ⟨rfl, continuousOn_id, continuousOn_const, fun _ _ => by positivity, ?_,
+    ⟨ε_crit, ⟨le_of_lt hε, le_refl _⟩, le_refl _⟩, ?_⟩
+  · intro τ _ _
+    rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul]
+    field_simp
+    exact le_refl τ
+  · rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_comm]
 
 end TruthMines.NavierStokes3DOrbitAndAPosteriori

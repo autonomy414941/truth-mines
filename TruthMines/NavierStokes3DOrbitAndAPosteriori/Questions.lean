@@ -100,11 +100,12 @@ theorem deterministicOrbitStretchingAndOnsagerThreshold_proved :
      onsager_one_third_orbit_subcriticality_dichotomy hN hs0 hs1 hM⟩
 
 /-- **Sharpened (`> 10×`) Algebraic Threshold Comparison & Continuous-`(g₁, α)` / Integrable-`g₂`
-A Posteriori Estimate, Conditional Abstract-Trajectory Multi-Window Restart Implication, and
-Square-Integrable Ancient Discretely Self-Similar Profile Almost-Everywhere Vanishing**
+A Posteriori Estimate, Conditional Abstract-Trajectory Multi-Window Restart Implication vs.
+Uncoupled-Record Counterexample, and Square-Integrable Ancient Discretely Self-Similar Profile
+Almost-Everywhere Vanishing**
 (`arXiv:2509.25105v1` Condition (42) scalar comparison and continuous-`α` Grönwall counterpart;
-conditional restart over `UnforcedPeriodicNSTrajectory`; `L²(ℝ³)` ancient self-similar profile
-barrier). -/
+conditional restart over `UnforcedPeriodicNSTrajectory` together with refutation of universal
+certifiability over uncoupled abstract records; `L²(ℝ³)` ancient self-similar profile barrier). -/
 @[open_question, search_keys "Navier-Stokes" "2509.25105" "Brunk Giesselmann Tscherpel" "a posteriori strong solutions" "discrete self-similar"]
 def SharpenedCriticalL3APosterioriAndSelfSimilarDichotomy : Prop :=
   (∀ (T' B₁ B₂ A M : ℝ), 0 ≤ T' → 0 ≤ B₁ → 0 ≤ B₂ → 0 < A → 0 < M →
@@ -118,6 +119,12 @@ def SharpenedCriticalL3APosterioriAndSelfSimilarDichotomy : Prop :=
       (W ⟨k + 1, hk⟩).t₀ ≤ (W ⟨k, Nat.lt_of_succ_lt hk⟩).t₁) →
     traj.E₀ / (traj.ν * traj.ε_crit) < (W ⟨K - 1, by omega⟩).t₁ →
     ∀ T : ℝ, 0 ≤ T → traj.IsStrongUpTo T) ∧
+  (¬ ∀ (traj : UnforcedPeriodicNSTrajectory),
+    ∃ (K : ℕ) (_ : 1 ≤ K) (W : Fin K → SharpenedAPosterioriWindow traj),
+      (W ⟨0, by omega⟩).t₀ = 0 ∧
+      (∀ (k : ℕ) (hk : k + 1 < K),
+        (W ⟨k + 1, hk⟩).t₀ ≤ (W ⟨k, Nat.lt_of_succ_lt hk⟩).t₁) ∧
+      traj.E₀ / (traj.ν * traj.ε_crit) < (W ⟨K - 1, by omega⟩).t₁) ∧
   (∀ (TStar τ₀ Λ E_max : ℝ) (U : ℝ → Space3D → Space3D),
     0 < Λ → (∀ τ : ℝ, U (τ + Λ) = U τ) →
     MeasureTheory.Integrable (fun y : Space3D => euclidNormSq3D (U τ₀ y)) MeasureTheory.volume →
@@ -132,6 +139,7 @@ theorem sharpenedCriticalL3APosterioriAndSelfSimilarDichotomy_proved :
   ⟨fun _ _ _ _ _ hT' hB₁ hB₂ hA hM => bgt_condition42_strict_subsumption hT' hB₁ hB₂ hA hM,
    fun traj _ hK W hstart hchain hhor =>
      multiwindow_aposteriori_global_strong_solution traj hK W hstart hchain hhor,
+   not_abstract_multiwindow_certifiability,
    fun _ _ _ _ _ hΛ hper hint hbound =>
      ancient_bounded_energy_discrete_selfSimilar_ae_zero hΛ hper hint hbound⟩
 
@@ -171,21 +179,5 @@ def NavierStokes3DUniformOrbitStretchingIntegrabilityQuestion : Prop :=
             totalEnstrophy (cubicLattice N) (u_N t) ≤ B ∧
             orbitMatrixInfNorm (cubicLattice N)
               (physicalSymOrbitStretching (cubicLattice N) (u_N t)) ≤ B
-
-/-- **Conditional Abstract-Trajectory Multi-Window A Posteriori Certifiability Question**
-(abstract-trajectory counterpart to `arXiv:2509.25105v1`, frontier ID
-`navier-stokes-3d-a-posteriori-strong-solutions`):
-Does every abstract trajectory instance `traj : UnforcedPeriodicNSTrajectory` with finite initial
-kinetic energy `E₀ ≥ 0` admit a finite chain of `K ≥ 1` continuous-`(g₁, α)` / integrable-`g₂`
-`SharpenedAPosterioriWindow` certificates reaching beyond the Leray dissipation horizon
-`E₀ / (ν · ε_crit)`? -/
-@[open_question, search_keys "Navier-Stokes" "a posteriori strong solutions" "2509.25105" "large initial data" "multi-window certificate"]
-def NavierStokes3DLargeDataMultiWindowCertifiabilityQuestion : Prop :=
-  ∀ (traj : UnforcedPeriodicNSTrajectory),
-    ∃ (K : ℕ) (hK : 1 ≤ K) (W : Fin K → SharpenedAPosterioriWindow traj),
-      (W ⟨0, by omega⟩).t₀ = 0 ∧
-      (∀ (k : ℕ) (hk : k + 1 < K),
-        (W ⟨k + 1, hk⟩).t₀ ≤ (W ⟨k, Nat.lt_of_succ_lt hk⟩).t₁) ∧
-      traj.E₀ / (traj.ν * traj.ε_crit) < (W ⟨K - 1, by omega⟩).t₁
 
 end TruthMines.NavierStokes3DOrbitAndAPosteriori

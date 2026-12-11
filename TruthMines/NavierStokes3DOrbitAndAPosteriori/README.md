@@ -53,8 +53,9 @@ discretely self-similar 3D blowup profile analysis.
      (`orthogonalCrossModeWitness`) that `galerkinNavierStokesRHS` evaluates to `-i e₃` at
      `k = e₁ + e₂` (`galerkinNavierStokesRHS_orthogonalCrossModeWitness`).
 
-4. **Continuous-`(g₁, α)` / Integrable-`g₂` Envelope-Grönwall Estimate & Conditional Abstract
-   Multi-Window Restarting** (`CriticalSpaceAPosterioriAndGlobalRestart.lean`):
+4. **Continuous-`(g₁, α)` / Integrable-`g₂` Envelope-Grönwall Estimate, Conditional Abstract
+   Multi-Window Restarting, and Refutation of Uncoupled-Record Universal Certifiability**
+   (`CriticalSpaceAPosterioriAndGlobalRestart.lean`):
    - Under continuous `g₁, α ≥ 0` and integrable `g₂ ≥ 0` on `[0, T']` (noting that BGT Lemma 14
      allows integrable `g₂` and essentially bounded `α ∈ L^∞(0, T')`), proves the `2`-factor
      envelope-Grönwall stability estimate `sharpened_bgt_two_factor_criterion`, whose scalar
@@ -63,13 +64,24 @@ discretely self-similar 3D blowup profile analysis.
    - Proves the conditional restart implications `multiwindow_aposteriori_global_strong_solution`
      and `aposteriori_enstrophy_handover_certificate` over the abstract trajectory record
      `UnforcedPeriodicNSTrajectory` (where `IsStrongUpTo`, critical-`L³` continuation, and
-     small-enstrophy globalization are assumed as trajectory fields).
+     small-enstrophy globalization are assumed as trajectory fields), and proves negatively
+     (`not_abstract_multiwindow_certifiability` via `uncoupledInverseL3Counterexample`,
+     `l3NormCube t = t⁻¹`, `E₀ = 0`) that universal multi-window certifiability fails when
+     quantified over arbitrary uncoupled `UnforcedPeriodicNSTrajectory` records whose norms are not
+     tied to a single velocity field.
 
-5. **Square-Integrable Discretely Self-Similar `L²(ℝ³)` Profile Vanishing & Minimum Forcing
-   Barrier** (`SelfSimilarProfileScalingDichotomy.lean`):
+5. **Square-Integrable Discretely Self-Similar `L²(ℝ³)` Profile Vanishing & Conditional Scalar
+   First-Hitting Forcing Estimate** (`SelfSimilarProfileScalingDichotomy.lean`):
    - Proves exact `λ^(p - 3)` Lebesgue scaling on `ℝ³` (`p = 3` unique scale-invariant norm),
      the epoch identity `∫_{ℝ³} |u(t_n, x)|² dx = exp(-(τ₀ + n Λ)) ∫_{ℝ³} |U(τ₀, y)|² dy`,
      **almost-everywhere profile vanishing `U(τ₀, ·) =ᵐ[volume] 0`** for square-integrable ancient
      profiles (`Integrable (fun y => euclidNormSq3D (U τ₀ y))`) with bounded epoch kinetic energy
-     (`ancient_bounded_energy_discrete_selfSimilar_ae_zero`), forward kinetic-energy extinction
-     (`n → +∞`), and `∫_0^{T*} ‖f(s)‖_{L²}² ds ≥ 2 ν ε_crit` from rest.
+     (`ancient_bounded_energy_discrete_selfSimilar_ae_zero`), and forward kinetic-energy extinction
+     (`n → +∞`).
+   - Proves the conditional scalar first-hitting estimate
+     `forced_blowup_from_rest_minimum_forcing_norm` (and its sharpness witness
+     `forced_blowup_from_rest_minimum_forcing_norm_sharp`): for continuous scalar profiles
+     `Z, fNormSq` on `[0, T*]` with `Z(0) = 0`, `fNormSq ≥ 0`, and the assumed subthreshold balance
+     `Z(τ) ≤ (1 / (2 ν)) ∫_0^τ fNormSq(s) ds` whenever `Z ≤ ε_crit` on `[0, τ]`, reaching
+     `Z(t₁) ≥ ε_crit` requires `∫_0^{T*} fNormSq(s) ds ≥ 2 ν ε_crit` (attained with equality by
+     `Z(t) = t`, `fNormSq(t) = 2 ν` on `[0, ε_crit]`).

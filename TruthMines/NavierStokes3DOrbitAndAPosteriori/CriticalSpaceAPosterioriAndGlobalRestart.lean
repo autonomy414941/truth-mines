@@ -43,13 +43,20 @@ This module proves three main results (with explicit regularity and PDE-abstract
    tightening the `W^(1,2)` coupling term by `2^(8/3) > 6.34` (`256×` larger `A M`), and recovering
    exact weak-strong uniqueness (`g₁ ≡ 0`, `∫ g₂ = 0`) at `A = 0` with zero condition on `B₁, B₂`.
 2. **Conditional Multi-Window Restarting + Leray Dissipation Globalisation on Abstract Trajectories
-   (`multiwindow_aposteriori_global_strong_solution`)**:
+   and Refutation of Uncoupled Universal Certifiability
+   (`multiwindow_aposteriori_global_strong_solution`, `not_abstract_multiwindow_certifiability`)**:
    Conditional on an abstract `UnforcedPeriodicNSTrajectory` record (which takes `IsStrongUpTo`,
    critical-`L³` continuation `hcritical_l3_continuation`, and small-enstrophy globalization
    `hsmall_enstrophy_global` as axiomatized trajectory fields rather than proving them from the PDE)
    with arbitrary finite initial kinetic energy `E₀ ≥ 0`, covering `[0, T_hor]` for any
    `T_hor > E₀ / (ν · ε_crit)` by `K` certified continuous-`(g₁, α)` / integrable-`g₂` windows
    `[t_k, t_{k+1}]` implies `∀ T ≥ 0, traj.IsStrongUpTo T` without smallness assumptions on `E₀`.
+   Conversely, universal multi-window certifiability over arbitrary `UnforcedPeriodicNSTrajectory`
+   records is false (`not_abstract_multiwindow_certifiability`): because the abstract record does
+   not couple `l3NormCube` to `l2NormSq` and `gradL2NormSq` through a common velocity field,
+   `uncoupledInverseL3Counterexample` (`E₀ = 0`, `l2NormSq ≡ 0`, `gradL2NormSq ≡ 0`,
+   `l3NormCube t = t⁻¹`) satisfies all record fields while forcing every certified window starting
+   at `0` to satisfy `t₁ = 0`.
 3. **Direct A Posteriori Enstrophy Handover Certificate (`aposteriori_enstrophy_handover_certificate`)**:
    Uses the sharpened dissipation error bound `∫_{t₀}^{t₁} g₂ ≤ 2 √e A M` (`g₂ = (ν/4) ‖∇e‖_{L²}²`)
    to certify `∃ t_* ∈ [t₀, t₁], ‖∇u(t_*)‖_{L²}² ≤ ε_crit` directly from a single verified window
@@ -1020,5 +1027,93 @@ theorem aposteriori_enstrophy_handover_certificate
           (fun s hs => hsMin_min hs)
   have hgt_mul : Δ * traj.ε_crit < Δ * m := mul_lt_mul_of_pos_left hm_gt hΔ
   linarith
+
+/-- Uncoupled abstract trajectory counterexample (`ν = 1`, `E₀ = 0`, `ε_crit = 1`,
+`l2NormSq ≡ 0`, `gradL2NormSq ≡ 0`, `IsStrongUpTo ≡ True`, `l3NormCube t = t⁻¹`) showing that
+because `UnforcedPeriodicNSTrajectory` does not couple `l3NormCube` to `l2NormSq` and
+`gradL2NormSq` through a common velocity field, `l3NormCube` can be unbounded near `t = 0` even
+when kinetic energy and enstrophy vanish identically. -/
+noncomputable def uncoupledInverseL3Counterexample : UnforcedPeriodicNSTrajectory where
+  ν := 1
+  E₀ := 0
+  ε_crit := 1
+  l2NormSq := fun _ => 0
+  l3NormCube := fun t => t⁻¹
+  gradL2NormSq := fun _ => 0
+  IsStrongUpTo := fun _ => True
+  hν := zero_lt_one
+  hE₀ := le_refl 0
+  hε_crit := zero_lt_one
+  hl2_nn := fun _ _ => le_refl 0
+  hl3_nn := fun _ ht => inv_nonneg.mpr ht
+  hgrad_nn := fun _ _ => le_refl 0
+  hgrad_cont := fun _ _ => continuousOn_const
+  hleray_energy := fun _ _ => by simp
+  hstrong_zero := trivial
+  hstrong_mono := fun _ _ _ => trivial
+  hcritical_l3_continuation := fun _ _ => trivial
+  hsmall_enstrophy_global := fun _ _ _ _ _ => trivial
+
+theorem uncoupledInverseL3_window_t1_eq_zero
+    (W : SharpenedAPosterioriWindow uncoupledInverseL3Counterexample)
+    (h0 : W.t₀ ≤ 0) : W.t₁ = 0 := by
+  have ht0_eq : W.t₀ = 0 := le_antisymm h0 W.ht₀
+  have ht1_nn : 0 ≤ W.t₁ := ht0_eq ▸ W.ht₀₁
+  by_contra hne
+  have ht1_pos : 0 < W.t₁ := lt_of_le_of_ne ht1_nn (Ne.symm hne)
+  let B : ℝ :=
+    24 * W.A * Real.exp (∫ s in (0 : ℝ)..(W.t₁ - W.t₀), W.α s) + 4 * W.U3_hat
+  have hB_nn : 0 ≤ B := by
+    have := W.hA
+    have := W.hU3
+    positivity
+  have hB1_pos : 0 < B + 1 := by linarith
+  let t : ℝ := min W.t₁ (1 / (B + 1))
+  have ht_pos : 0 < t := lt_min ht1_pos (div_pos zero_lt_one hB1_pos)
+  have ht_mem : t ∈ Set.Icc W.t₀ W.t₁ := ⟨ht0_eq ▸ le_of_lt ht_pos, min_le_left _ _⟩
+  have hbound : t⁻¹ ≤ B := window_l3NormCube_bounded W t ht_mem
+  have hmul1 : 1 ≤ B * t := by
+    have h := mul_le_mul_of_nonneg_right hbound (le_of_lt ht_pos)
+    rwa [inv_mul_cancel₀ (ne_of_gt ht_pos)] at h
+  have ht_le : t ≤ 1 / (B + 1) := min_le_right _ _
+  have hmul2 : B * t ≤ B * (1 / (B + 1)) := mul_le_mul_of_nonneg_left ht_le hB_nn
+  have hlt1 : B * (1 / (B + 1)) < 1 := by
+    rw [mul_one_div, div_lt_one hB1_pos]
+    linarith
+  linarith
+
+/-- **Refutation of Universal Multi-Window Certifiability Over Uncoupled Abstract Records**:
+Not every `traj : UnforcedPeriodicNSTrajectory` admits a finite chain of
+`SharpenedAPosterioriWindow` certificates reaching strictly beyond `E₀ / (ν · ε_crit)`. On
+`uncoupledInverseL3Counterexample`, every certified window starting at `0` has `t₁ = 0` because
+`window_l3NormCube_bounded` imposes a finite upper bound whereas `t⁻¹` is unbounded on `(0, b]`
+for every `b > 0`, so induction forces all chain endpoints to equal `0`. -/
+theorem not_abstract_multiwindow_certifiability :
+    ¬ ∀ (traj : UnforcedPeriodicNSTrajectory),
+      ∃ (K : ℕ) (_ : 1 ≤ K) (W : Fin K → SharpenedAPosterioriWindow traj),
+        (W ⟨0, by omega⟩).t₀ = 0 ∧
+        (∀ (k : ℕ) (hk : k + 1 < K),
+          (W ⟨k + 1, hk⟩).t₀ ≤ (W ⟨k, Nat.lt_of_succ_lt hk⟩).t₁) ∧
+        traj.E₀ / (traj.ν * traj.ε_crit) < (W ⟨K - 1, by omega⟩).t₁ := by
+  intro hall
+  obtain ⟨K, hK, W, hstart, hchain, hhor⟩ := hall uncoupledInverseL3Counterexample
+  have hend_zero : ∀ (m : ℕ) (hm : m < K), (W ⟨m, hm⟩).t₁ = 0 := by
+    intro m
+    induction m with
+    | zero =>
+      intro hm
+      exact uncoupledInverseL3_window_t1_eq_zero (W ⟨0, hm⟩) (le_of_eq hstart)
+    | succ k ih =>
+      intro hm
+      have hk : k < K := Nat.lt_of_succ_lt hm
+      have hlink : (W ⟨k + 1, hm⟩).t₀ ≤ 0 := by
+        calc
+          (W ⟨k + 1, hm⟩).t₀ ≤ (W ⟨k, hk⟩).t₁ := hchain k hm
+          _ = 0 := ih hk
+      exact uncoupledInverseL3_window_t1_eq_zero (W ⟨k + 1, hm⟩) hlink
+  have hlast : (W ⟨K - 1, by omega⟩).t₁ = 0 := hend_zero (K - 1) (by omega)
+  change (0 : ℝ) / (1 * 1) < (W ⟨K - 1, by omega⟩).t₁ at hhor
+  rw [hlast] at hhor
+  norm_num at hhor
 
 end TruthMines.NavierStokes3DOrbitAndAPosteriori
