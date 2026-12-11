@@ -1,14 +1,20 @@
 import Mathlib.Basic.Complex.Basic
+import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fin.VecNotation
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic
 
 /-!
-# Stepanov Baseline-Shift Pole Leakage and Entrywise Galois Correspondence Matrix Sign Collapse
+# Stepanov Baseline-Shift Pole Leakage and Entrywise Galois Correspondence Matrix Thresholds
 
-This module formalizes two quantitative obstructions to adapting Stepanov's polynomial-determinant
-point-counting upper bound to non-abelian Artin `L`-functions on the critical line (cf. Rubinstein
-et al., *Forty-one statements and a missing definition*, §12, pages 15–16):
+This module formalizes quantitative thresholds and regime-specific obstructions for adapting
+Stepanov's polynomial-determinant point-counting upper bound to non-abelian Artin `L`-functions on
+the critical line (cf. Rubinstein et al., *Forty-one statements and a missing definition*, §12,
+pages 15–16):
 
 1. **Universal Non-Trivial Character Negativity and Baseline-Shift Pole Leakage**
    (`nontrivial_character_min_re_le_neg_deg_div`,
@@ -21,27 +27,34 @@ et al., *Forty-one statements and a missing definition*, §12, pages 15–16):
      on `G \ {1}` forces `∃ g ≠ 1, Re χ(g) ≤ -d / (|G| - 1) < 0`.
    - Whenever a pointwise non-negative local weight `W(g) = c + Re χ(g) ≥ 0` is formed by adding
      `c · 1_G`, any negative value `Re χ(g₀) ≤ -m` (`m ≥ 1`) forces `c ≥ m`, and at every zero of
-     `ζ_K(s₀)` on `Re(s₀) = 1 / 2` of multiplicity `n₀ ≥ 1`, even an exact one-sided Stepanov
-     logarithmic-derivative bound `-(c · n₀ + n_χ) ≤ 0` permits critical-line poles of order up to
-     `m · n₀` (`n_χ = -m · n₀ ≤ -1`, attained sharply on `A₅` at `χ₄` with `m = c = 1`, `n₀ = 1`).
+     `ζ_K(s₀)` on `Re(s₀) = 1 / 2` of multiplicity `n₀ ≥ 1`, a one-sided Stepanov
+     logarithmic-derivative bound `-(c · n₀ + n_χ) ≤ 0` alone permits critical-line poles of order
+     up to `m · n₀` (`n_χ = -m · n₀ ≤ -1`, attained sharply on `A₅` at `χ₄` with `m = c = 1`,
+     `n₀ = 1`).
 
-2. **Fourier–Schur Projection and Entrywise Stepanov Sign Collapse on Weil's Correspondence Matrix**
+2. **Fourier–Schur Projection and Sharp `L^∞` Threshold on Weil's Correspondence Matrix**
    (`group_convolution_quadratic_form_eq_isotypic`,
+    `entrywise_stepanov_correspondence_pos_below_threshold`,
     `entrywise_stepanov_correspondence_sign_flip`,
+    `a5_correspondence_quartic_pos_below_one_eleventh`,
     `a5_correspondence_all_subgroups_pos_yet_quartic_neg`):
-   - Tests the §12 function-field proposal in which Weil's Hermitian correspondence matrix on the
-     graphs `Γ_{σ ∘ Frob^r}` (`σ ∈ G`) is bounded **one entry at a time** by Stepanov's method.
-   - Proves the general `|G| × |G|` group-convolution quadratic-form identity
+   - Examines the §12 function-field proposal in which Weil's Hermitian correspondence matrix on
+     the graphs `Γ_{σ ∘ Frob^r}` (`σ ∈ G`) is controlled via uniform `L^∞` off-identity bounds
+     `|f(u)| ≤ ε` (`u ≠ 1`, `f(1) = M₀ > 0`).
+   - Proves the `|G| × |G|` group-convolution quadratic-form identity
      `∑_{g, h ∈ G} χ(g) f(g⁻¹ h) χ(h) = (|G| / d) ∑_{u ∈ G} f(u) χ(u)` for any Schur character `χ`,
-     and shows that an entrywise off-identity error budget `|f(u)| ≤ ε` (`u ≠ 1`, `f(1) = M₀ > 0`)
-     flips the `χ`-isotypic quadratic form strictly negative as soon as
-     `d · M₀ < ε · ∑_{u ≠ 1} |χ(u)|`.
-   - On `A₅` (`|G| = 60`, `χ₄ = ![4, 0, 1, -1, -1]`), for **any** `ε ∈ (M₀ / 11, M₀ / 5)` (e.g.
-     `ε = M₀ / 8`, far below the critical-line `ε ≍ M₀` regime), the explicit class perturbation
-     `f = ![M₀, ε, -ε, ε, ε]` keeps **all 9 subgroup-sum / subfield Weil traces strictly positive**
-     (`∑_{h ∈ H} f(h) > 0` for every subgroup `H ≤ A₅`) while driving the `χ₄`-isotypic eigenvalue
-     strictly negative (`4 M₀ - 44 ε < 0`). Thus any Galois-Stepanov proof must construct a coupled
-     `G`-equivariant determinant prior to norm evaluation rather than bounding entries individually.
+     together with the sharp two-sided `L^∞` threshold `ε_crit = d · M₀ / ∑_{u ≠ 1} |χ(u)|`:
+     below `ε_crit`, **every** perturbation with `|f(u)| ≤ ε` keeps the `χ`-isotypic form strictly
+     positive (`≥ (|G| / d)(d M₀ - ε ∑_{u ≠ 1} |χ(u)|) > 0`), whereas above `ε_crit` there exists an
+     `L^∞`-admissible perturbation flipping the `χ`-isotypic form strictly negative.
+   - On `A₅` (`|G| = 60`, class sizes `(1, 15, 20, 12, 12)`, `χ₄ = ![4, 0, 1, -1, -1]`), **every**
+     class perturbation with `f(0) = M₀` and `|f(c)| ≤ ε` (`c ≠ 0`) has quartic sum at least
+     `4 M₀ - (20 + 12 + 12) ε = 4 M₀ - 44 ε`, hence **strictly positive for all `ε < M₀ / 11`**.
+     In the coarser error window `M₀ / 11 < ε < M₀ / 5`, the explicit perturbation
+     `f = ![M₀, ε, -ε, ε, ε]` keeps all 9 subgroup-sum / subfield Weil traces strictly positive
+     (`∑_{h ∈ H} f(h) > 0` for every `H ≤ A₅`) while making the `χ₄`-isotypic sum `4 M₀ - 44 ε < 0`.
+     When uniform entrywise estimates do not reach `< M₀ / 11`, preserving block-diagonal Schur
+     coupling in `ℂ[G]` is a possible alternative approach.
 -/
 
 set_option autoImplicit false
@@ -175,7 +188,45 @@ lemma realSign_mul_self (x : ℝ) : realSign x * x = |x| := by
   · have hx0 : x = 0 := by linarith
     simp [hx0]
 
-/-- **General Entrywise Stepanov Correspondence Sign-Flip Theorem**:
+/-- **General Entrywise Stepanov Correspondence Positivity Below Threshold**:
+for any finite group `G`, real Schur character `χ : G → ℝ` (`χ 1 = d > 0`), main term `M₀`, and
+off-identity uniform bound `ε`, **every** `f : G → ℝ` with `f 1 = M₀` and `∀ u ≠ 1, |f u| ≤ ε`
+satisfies `d * M₀ - ε * ∑_{u ≠ 1} |χ u| ≤ ∑ u : G, f u * χ u`; hence whenever
+`ε * ∑_{u ≠ 1} |χ u| < d * M₀`, the `|G| × |G|` correspondence quadratic form
+`∑_{g, h} χ g * f (g⁻¹ * h) * χ h` is strictly positive for all such perturbations. -/
+theorem entrywise_stepanov_correspondence_pos_below_threshold {G : Type*} [Group G] [Fintype G]
+    [DecidableEq G] (χ : G → ℝ) {d M₀ ε : ℝ}
+    (hd : 0 < d) (hχ1 : χ 1 = d)
+    (hschur : ∀ u : G, ∑ g : G, χ g * χ (g * u) = ((Fintype.card G : ℝ) / d) * χ u)
+    (f : G → ℝ) (hf1 : f 1 = M₀) (hf_off : ∀ u : G, u ≠ 1 → |f u| ≤ ε) :
+    d * M₀ - ε * (∑ u ∈ Finset.univ.erase (1 : G), |χ u|) ≤ ∑ u : G, f u * χ u ∧
+    (ε * (∑ u ∈ Finset.univ.erase (1 : G), |χ u|) < d * M₀ →
+      0 < ∑ g : G, ∑ h : G, χ g * f (g⁻¹ * h) * χ h) := by
+  have hsplit :
+      f 1 * χ 1 + ∑ u ∈ Finset.univ.erase (1 : G), f u * χ u =
+        ∑ u : G, f u * χ u :=
+    Finset.add_sum_erase Finset.univ (fun u => f u * χ u) (Finset.mem_univ (1 : G))
+  have hoff_ge :
+      -(ε * ∑ u ∈ Finset.univ.erase (1 : G), |χ u|) ≤
+        ∑ u ∈ Finset.univ.erase (1 : G), f u * χ u := by
+    rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
+    refine Finset.sum_le_sum fun u hu => ?_
+    have hne : u ≠ 1 := (Finset.mem_erase.mp hu).1
+    have habs : |f u * χ u| ≤ ε * |χ u| := by
+      rw [abs_mul]
+      exact mul_le_mul_of_nonneg_right (hf_off u hne) (abs_nonneg (χ u))
+    exact (abs_le.mp habs).1
+  have hlow :
+      d * M₀ - ε * (∑ u ∈ Finset.univ.erase (1 : G), |χ u|) ≤ ∑ u : G, f u * χ u := by
+    rw [hf1, hχ1, mul_comm M₀ d] at hsplit
+    linarith [hsplit, hoff_ge]
+  refine ⟨hlow, fun hlt => ?_⟩
+  rw [group_convolution_quadratic_form_eq_isotypic f χ hschur]
+  have hG_pos : (0 : ℝ) < (Fintype.card G : ℝ) / d :=
+    div_pos (Nat.cast_pos.mpr Fintype.card_pos) hd
+  exact mul_pos hG_pos (by linarith)
+
+/-- **General Entrywise Stepanov Correspondence Sign-Flip Above Threshold**:
 for any finite group `G`, real Schur character `χ : G → ℝ` (`χ 1 = d > 0`), main term `M₀ > 0`,
 and off-identity entrywise bound `ε > 0`, whenever `d * M₀ < ε * ∑_{u ≠ 1} |χ u|`, there exists
 `f : G → ℝ` satisfying `f 1 = M₀` and `∀ u ≠ 1, |f u| ≤ ε` whose `|G| × |G|` correspondence
@@ -238,13 +289,36 @@ def a5SubgroupClassInter : Fin 9 → Fin 5 → ℤ
   | ⟨7, _⟩ => ![1, 3, 8, 0, 0]
   | ⟨8, _⟩ => ![1, 15, 20, 12, 12]
 
-/-- **Icosahedral Simultaneous Subfield-Positivity vs. Quartic-Indefiniteness Theorem**:
-for any main term `M₀ > 0` and any entrywise off-identity error `ε` in the sub-main-term window
-`(1 / 11) * M₀ < ε < (1 / 5) * M₀` (for example `ε = M₀ / 8`, far below the critical-line
-`ε ≍ M₀` regime), the explicit `A₅` class perturbation `f = ![M₀, ε, -ε, ε, ε]` satisfies
-`|f c| ≤ ε` for all `c ≠ 0` and keeps **every** subgroup / subfield Weil sum strictly positive
-(`∀ t : Fin 9, 0 < ∑ c, |H_t ∩ C_c| * f c`), yet drives the `χ₄`-isotypic correspondence sum
-`∑ c, |C_c| * f c * χ₄(c) = 4 * M₀ - 44 * ε` **strictly negative**. -/
+/-- **Icosahedral Quartic Positivity Below `M₀ / 11`**:
+using the `A₅` class sizes `(1, 15, 20, 12, 12)` and rational quartic character
+`χ₄ = ![4, 0, 1, -1, -1]`, **every** class function `f : Fin 5 → ℝ` with `f 0 = M₀` and off-identity
+entries bounded by `|f c| ≤ ε` (`c ≠ 0`) satisfies
+`4 * M₀ - (20 + 12 + 12) * ε ≤ ∑ c : Fin 5, |C_c| * f c * χ₄(c)`, and therefore has **strictly
+positive** `χ₄`-isotypic sum whenever `ε < (1 / 11) * M₀`. -/
+theorem a5_correspondence_quartic_pos_below_one_eleventh {M₀ ε : ℝ}
+    (f : Fin 5 → ℝ) (hf0 : f 0 = M₀) (hf_off : ∀ c : Fin 5, c ≠ 0 → |f c| ≤ ε) :
+    4 * M₀ - (20 + 12 + 12) * ε ≤
+      (∑ c : Fin 5, (a5ConjClassCard c : ℝ) * f c * (a5QuarticCharVal c : ℝ)) ∧
+    (ε < (1 / 11 : ℝ) * M₀ →
+      0 < ∑ c : Fin 5, (a5ConjClassCard c : ℝ) * f c * (a5QuarticCharVal c : ℝ)) := by
+  have h2 := abs_le.mp (hf_off 2 (by decide))
+  have h3 := abs_le.mp (hf_off 3 (by decide))
+  have h4 := abs_le.mp (hf_off 4 (by decide))
+  have hlow :
+      4 * M₀ - (20 + 12 + 12) * ε ≤
+        ∑ c : Fin 5, (a5ConjClassCard c : ℝ) * f c * (a5QuarticCharVal c : ℝ) := by
+    simp [Fin.sum_univ_five, a5ConjClassCard, a5QuarticCharVal, hf0]
+    linarith
+  exact ⟨hlow, fun hlt => by linarith⟩
+
+/-- **Icosahedral Subfield-Positivity vs. Quartic-Indefiniteness in the Window `M₀ / 11 < ε < M₀ / 5`**:
+for any main term `M₀ > 0` and any uniform off-identity error budget `ε` in the tested range
+`(1 / 11) * M₀ < ε < (1 / 5) * M₀`, the explicit `A₅` class perturbation `f = ![M₀, ε, -ε, ε, ε]`
+satisfies `|f c| ≤ ε` for all `c ≠ 0` and keeps **every** subgroup / subfield Weil sum strictly
+positive (`∀ t : Fin 9, 0 < ∑ c, |H_t ∩ C_c| * f c`), while making the `χ₄`-isotypic correspondence
+sum `∑ c, |C_c| * f c * χ₄(c) = 4 * M₀ - 44 * ε` **strictly negative** (complementing
+`a5_correspondence_quartic_pos_below_one_eleventh`, which ensures strict positivity for all
+`|f c| ≤ ε < M₀ / 11`). -/
 theorem a5_correspondence_all_subgroups_pos_yet_quartic_neg {M₀ ε : ℝ}
     (_hM : 0 < M₀) (hlo : (1 / 11 : ℝ) * M₀ < ε) (hhi : ε < (1 / 5 : ℝ) * M₀) :
     let f : Fin 5 → ℝ := ![M₀, ε, -ε, ε, ε]

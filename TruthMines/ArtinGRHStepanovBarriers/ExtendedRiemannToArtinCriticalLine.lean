@@ -12,12 +12,13 @@ import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Analytic.Order
 
 /-!
-# Analytic Continuation from Extended Riemann Hypothesis and Artin Holomorphy to Critical-Line Artin GRH and Taylor-Order Decomposition
+# Conditional Analytic Continuation from Extended Riemann Hypothesis and Explicit Zeta Factorizations to Critical-Line Artin GRH and Taylor-Order Decomposition
 
-This module formalizes the analytic-continuation and Maschke matrix-coefficient bridge linking
-Levent Alpöge's `ExtendedRiemannHypothesis.lean` and `ArtinHolomorphy.lean` (7 December 2026
-41-statement release; cf. Rubinstein et al., *Alpöge's 41 Lean files described*, Abstract & §XI,
-and *Forty-one statements and a missing definition*, §12.1):
+This module formalizes the conditional complex-analytic continuation and Maschke matrix-coefficient
+regular-representation splitting relating Levent Alpöge's `ExtendedRiemannHypothesis.lean` and
+`ArtinHolomorphy.lean` (7 December 2026 41-statement release; cf. Rubinstein et al.,
+*Alpöge's 41 Lean files described*, Abstract & §XI, and *Forty-one statements and a missing
+definition*, §12.1):
 
 1. **Entire Half-Plane Identity Principle** (`entire_eq_of_eq_on_re_gt_one`,
    `entire_analyticOrderAt_ne_top_of_exists_ne_zero`):
@@ -30,22 +31,29 @@ and *Forty-one statements and a missing definition*, §12.1):
    the entire completion `Z_F` in `ExtendedRiemannHypothesisStatement` is unique on `ℂ`, satisfies
    `Z_F 1 ≠ 0` (non-vanishing residue at the `s = 1` pole of `dedekindZeta F`), forces
    `NumberField.dedekindZeta F s ≠ 0` on `1 < s.re`, and has finite Taylor order everywhere.
-3. **Critical-Line Confinement, `Re(s) ≥ 1` Non-Vanishing, and Machine-Checked Complex Taylor-Order
-   Burnside Identity** (`erh_and_entire_factorization_implies_artin_grh_and_taylor_orders`):
-   whenever entire functions `f i : ℂ → ℂ` with positive multiplicities `d i ≥ 1` factorize
-   `dedekindZeta L s = dedekindZeta K s * ∏ i, f i s ^ d i` on `1 < s.re`, `ExtendedRiemannHypothesisStatement`
-   propagates `Z_L s = Z_K s * ∏ i, f i s ^ d i` to all `s ∈ ℂ`, confines every zero of `f i` in
-   `0 < s.re` to `s.re = 1 / 2` (in particular `f i s ≠ 0` on the closed half-plane `1 ≤ s.re`,
-   including the Prime-Number-Theorem boundary line `s.re = 1`), and yields the exact `ℕ`-valued
-   complex Taylor-order identity
-   `analyticOrderNatAt Z_L s₀ = analyticOrderNatAt Z_K s₀ + ∑ i, d i * analyticOrderNatAt (f i) s₀`.
-4. **Matrix-Coefficient Embedding & Maschke Regular-Representation Split**
+3. **Conditional Critical-Line Confinement, `Re(s) ≥ 1` Non-Vanishing, and Complex Taylor-Order
+   Identity from an Explicit `Re(s) > 1` Factorization**
+   (`erh_and_entire_factorization_implies_artin_grh_and_taylor_orders`):
+   given an explicit `Re(s) > 1` factorization
+   `dedekindZeta L s = dedekindZeta K s * ∏ i, f i s ^ d i` into entire functions `f i : ℂ → ℂ`
+   with positive multiplicities `d i ≥ 1` as input, `ExtendedRiemannHypothesisStatement` propagates
+   `Z_L s = Z_K s * ∏ i, f i s ^ d i` to all `s ∈ ℂ`, confines every zero of `f i` in `0 < s.re`
+   to `s.re = 1 / 2` (in particular `f i s ≠ 0` on the closed half-plane `1 ≤ s.re`), and yields
+   the conditional `ℕ`-valued complex Taylor-order identity
+   `analyticOrderNatAt Z_L s₀ = analyticOrderNatAt Z_K s₀ + ∑ i, d i * analyticOrderNatAt (f i) s₀`
+   for that given factorization.
+4. **Algebraic Maschke Regular-Representation Split & Conditional Artin-Cofactor Reduction**
    (`maschke_equivariant_complement`, `nontrivial_irrep_splits_from_regularRep`,
-   `erh_and_artin_implies_artin_grh_of_entire_cofactor`):
-   every nontrivial finite-dimensional irreducible `ℂ`-representation `ρ` of a finite group `G`
-   embeds `G`-equivariantly into the left-regular representation `G → ℂ` disjointly from the
-   constant trivial line `ℂ · 1`, splitting `regularRep G ≅ 1 ⊕ ρ ⊕ U` (`U^G = ⊥`) and transferring
-   `ExtendedRiemannHypothesisStatement ∧ ArtinConjecture` directly to critical-line GRH for `L(s, ρ)`.
+   `ArtinRegularCofactorFactorization`, `erh_and_artin_implies_artin_grh_of_entire_cofactor`):
+   algebraically, every nontrivial finite-dimensional irreducible `ℂ`-representation `ρ` of a
+   finite group `G` embeds `G`-equivariantly into `regularRep G` disjointly from the constant
+   trivial line `ℂ · 1`, splitting `regularRep G ≅ 1 ⊕ ρ ⊕ U` with `U^G = ⊥`. Analytically,
+   deducing `ArtinGeneralizedRiemannHypothesisConjecture` from `ExtendedRiemannHypothesisStatement`
+   and `ArtinConjecture` requires an additional local-to-global factorization input
+   (`ArtinRegularCofactorFactorization`), which is not proved here: assembling an entire Artin
+   cofactor `g` for the invariant-free complement `U` and establishing the `Re(s) > 1` Euler-product
+   identity `NumberField.dedekindZeta L s = NumberField.dedekindZeta K s * (f s * g s)` for
+   Mathlib's `NumberField.dedekindZeta`.
 -/
 
 set_option autoImplicit false
@@ -237,13 +245,15 @@ private lemma analyticOrderNatAt_finset_prod_pow {ι : Type*} (S : Finset ι)
     rw [analyticOrderNatAt_mul hpow_an hrest_an hpow_top hrest_top,
       analyticOrderNatAt_pow hfa_an (d a), smul_eq_mul, hrest_nat, Finset.sum_insert ha]
 
-/-- **Main Analytic Continuation, Critical-Line GRH, and Complex Taylor-Order Decomposition**:
-under `ExtendedRiemannHypothesisStatement`, whenever entire functions `f i : ℂ → ℂ` with positive
-degree weights `d i ≥ 1` satisfy `dedekindZeta L s = dedekindZeta K s * ∏ i, f i s ^ d i` on the
-half-plane `1 < s.re`, the completed identity `Z_L s = Z_K s * ∏ i, f i s ^ d i` holds for **all**
-`s ∈ ℂ`, every zero of `f i` in `0 < s.re` lies on the critical line `s.re = 1 / 2` (in particular
-`f i s ≠ 0` throughout the closed half-plane `1 ≤ s.re`), and at **every** `s₀ ∈ ℂ` the `ℕ`-valued
-complex Taylor vanishing orders satisfy
+/-- **Conditional Analytic Continuation, Critical-Line GRH, and Complex Taylor-Order Identity
+from an Explicit `Re(s) > 1` Entire Factorization**:
+under `ExtendedRiemannHypothesisStatement`, given an explicit `1 < s.re` factorization
+`dedekindZeta L s = dedekindZeta K s * ∏ i, f i s ^ d i` into entire functions `f i : ℂ → ℂ` with
+positive degree weights `d i ≥ 1` as input, the completed identity
+`Z_L s = Z_K s * ∏ i, f i s ^ d i` holds for **all** `s ∈ ℂ`, every zero of `f i` in `0 < s.re`
+lies on the critical line `s.re = 1 / 2` (in particular `f i s ≠ 0` throughout the closed
+half-plane `1 ≤ s.re`), and at **every** `s₀ ∈ ℂ` the `ℕ`-valued complex Taylor vanishing orders
+of the given factors satisfy
 `analyticOrderNatAt Z_L s₀ = analyticOrderNatAt Z_K s₀ + ∑ i, d i * analyticOrderNatAt (f i) s₀`. -/
 theorem erh_and_entire_factorization_implies_artin_grh_and_taylor_orders
     (hERH : ExtendedRiemannHypothesisStatement)
@@ -592,14 +602,41 @@ theorem nontrivial_irrep_splits_from_regularRep {G V : Type*} [Group G] [Fintype
   rw [map_add, hT_equiv g v]
   rfl
 
-/-- **Direct Reduction from `ExtendedRiemannHypothesisStatement ∧ ArtinConjecture` to Artin GRH**:
+/-- **Explicit Regular-Representation Dedekind–Artin Cofactor Factorization Hypothesis**:
+isolates the analytic local-to-global factorization premise not discharged by the algebraic
+Maschke splitting `nontrivial_irrep_splits_from_regularRep` (`regularRep G ≅ 1 ⊕ ρ ⊕ U`,
+`U^G = ⊥`). Namely, for a finite Galois extension `L/K`, nontrivial finite-dimensional irreducible
+`ρ : Representation ℂ (L ≃ₐ[K] L) V`, local Euler-factor family `P` (`∀ v, IsEulerFactor ρ v (P v)`),
+and entire completion `f` of `∏_v P_v(N(v)^{-s})⁻¹` on `1 < s.re`, there exists an entire analytic
+cofactor `g : ℂ → ℂ` (corresponding to the invariant-free complement `U` via semisimple
+decomposition into nontrivial irreducibles) satisfying the `Re(s) > 1` Dedekind–Artin Euler-product
+identity `NumberField.dedekindZeta L s = NumberField.dedekindZeta K s * (f s * g s)`. -/
+def ArtinRegularCofactorFactorization : Prop :=
+  ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L]
+    [Algebra K L] [IsGalois K L]
+    (V : Type) [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
+    (ρ : Representation ℂ (L ≃ₐ[K] L) V), Nontrivial V →
+    (∀ W : Submodule ℂ V, (∀ g, ∀ x ∈ W, ρ g x ∈ W) → W = ⊥ ∨ W = ⊤) →
+    (∃ g, ρ g ≠ 1) →
+    ∀ (P : HeightOneSpectrum (𝓞 K) → ℂ → ℂ), (∀ v, IsEulerFactor ρ v (P v)) →
+    ∀ (f : ℂ → ℂ), Differentiable ℂ f →
+      (∀ s : ℂ, 1 < s.re →
+        HasProd (fun v => (P v ((Ideal.absNorm v.asIdeal : ℂ) ^ (-s)))⁻¹) (f s)) →
+      ∃ g : ℂ → ℂ, Differentiable ℂ g ∧
+        ∀ s : ℂ, 1 < s.re →
+          NumberField.dedekindZeta L s = NumberField.dedekindZeta K s * (f s * g s)
+
+/-- **Conditional Reduction from `ExtendedRiemannHypothesisStatement ∧ ArtinConjecture` plus an
+Entire Cofactor Factorization to Critical-Line Artin GRH**:
 for any nontrivial finite-dimensional irreducible Galois representation
 `ρ : Representation ℂ (L ≃ₐ[K] L) V`, `ArtinConjecture` supplies an entire completion `f_ρ` of
-its local Euler product, and whenever an entire regular-representation cofactor `g : ℂ → ℂ`
-satisfies `dedekindZeta L s = dedekindZeta K s * (f_ρ s * g s)` on `1 < s.re`,
+its local Euler product; **given** an entire cofactor `g : ℂ → ℂ` and the `1 < s.re` factorization
+`dedekindZeta L s = dedekindZeta K s * (f_ρ s * g s)` as explicit premises,
 `ExtendedRiemannHypothesisStatement` confines all zeros of `f_ρ` in `0 < s.re` to `s.re = 1 / 2`,
-forces `f_ρ s ≠ 0` on `1 ≤ s.re`, and bounds `analyticOrderNatAt f_ρ s₀` by
-`analyticOrderNatAt Z_L s₀ - analyticOrderNatAt Z_K s₀`. -/
+forces `f_ρ s ≠ 0` on `1 ≤ s.re`, and ensures finite complex Taylor order `analyticOrderAt f_ρ s₀ ≠ ⊤`
+at every `s₀ ∈ ℂ`. Constructing `g` and proving `dedekindZeta L = dedekindZeta K * (f_ρ * g)` from
+`nontrivial_irrep_splits_from_regularRep` is isolated separately in
+`ArtinRegularCofactorFactorization`. -/
 theorem erh_and_artin_implies_artin_grh_of_entire_cofactor
     (hERH : ExtendedRiemannHypothesisStatement)
     (hArtin : ArtinConjecture)

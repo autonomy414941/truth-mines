@@ -22,10 +22,10 @@ open scoped BigOperators
 
 /-! ## Settled questions -/
 
-/-- Analytic continuation, critical-line GRH confinement, closed half-plane `Re(s) ≥ 1`
-non-vanishing, exact `ℕ`-valued complex Taylor-order Burnside decomposition, and Maschke
-matrix-coefficient regular-representation splitting linking `ExtendedRiemannHypothesisStatement`
-and `ArtinConjecture`. -/
+/-- Conditional analytic continuation, critical-line GRH confinement, closed half-plane `Re(s) ≥ 1`
+non-vanishing, and `ℕ`-valued complex Taylor-order identity from `ExtendedRiemannHypothesisStatement`
+given an explicit `Re(s) > 1` entire zeta factorization as input, paired with the algebraic Maschke
+matrix-coefficient regular-representation splitting `regularRep G ≅ 1 ⊕ ρ ⊕ U` (`U^G = ⊥`). -/
 @[open_question, search_keys "ExtendedRiemannHypothesis" "ArtinHolomorphy"]
 def ExtendedRiemannToArtinCriticalLineAndTaylorOrder : Prop :=
   (ExtendedRiemannHypothesisStatement →
@@ -118,10 +118,13 @@ theorem icosahedralMaximalSubfieldCompositumMonomialDichotomy_proved :
     a5_sextic_sextic_compositum_not_in_real_monomial_cone.2.1,
     a5_sextic_sextic_compositum_not_in_real_monomial_cone.2.2.2.2.2.2⟩⟩
 
-/-- Quantitative obstructions to naive Stepanov adaptations for non-abelian Artin `L`-functions:
+/-- Quantitative thresholds and regime-specific obstructions for Stepanov adaptations to
+non-abelian Artin `L`-functions:
 universal non-trivial character negativity with baseline-shift pole leakage at base-field zeros,
-and entrywise Stepanov correspondence-matrix sign collapse (simultaneous positivity of all 9
-subgroup/subfield Weil traces alongside strict negativity of the `χ₄`-isotypic form on `A₅`). -/
+and the sharp `ε = M₀ / 11` uniform `L^∞` off-identity threshold on Weil's `A₅` correspondence
+matrix (strict `χ₄`-positivity `≥ 4 M₀ - 44 ε > 0` for all perturbations with `|f c| ≤ ε < M₀ / 11`,
+versus an explicit perturbation in `M₀ / 11 < ε < M₀ / 5` keeping all 9 subgroup/subfield Weil
+traces strictly positive while driving the `χ₄`-isotypic sum strictly negative). -/
 @[open_question, search_keys "ArtinHolomorphy" "StepanovMethod"]
 def StepanovBaselineShiftAndCorrespondenceSignCollapse : Prop :=
   (∀ {G : Type} [Group G] [Fintype G] [DecidableEq G],
@@ -134,6 +137,12 @@ def StepanovBaselineShiftAndCorrespondenceSignCollapse : Prop :=
     ∀ {n₀ : ℤ}, 1 ≤ n₀ →
       (m : ℝ) ≤ c ∧ ∃ n_χ : ℤ, n_χ = -(m : ℤ) * n₀ ∧ n_χ ≤ -1 ∧
         -(c * (n₀ : ℝ) + (n_χ : ℝ)) ≤ 0) ∧
+  (∀ {M₀ ε : ℝ} (f : Fin 5 → ℝ),
+    f 0 = M₀ → (∀ c : Fin 5, c ≠ 0 → |f c| ≤ ε) →
+    4 * M₀ - (20 + 12 + 12) * ε ≤
+      (∑ c : Fin 5, (a5ConjClassCard c : ℝ) * f c * (a5QuarticCharVal c : ℝ)) ∧
+    (ε < (1 / 11 : ℝ) * M₀ →
+      0 < ∑ c : Fin 5, (a5ConjClassCard c : ℝ) * f c * (a5QuarticCharVal c : ℝ))) ∧
   (∀ {M₀ ε : ℝ}, 0 < M₀ → (1 / 11 : ℝ) * M₀ < ε → ε < (1 / 5 : ℝ) * M₀ →
     let f : Fin 5 → ℝ := ![M₀, ε, -ε, ε, ε]
     f 0 = M₀ ∧
@@ -143,11 +152,13 @@ def StepanovBaselineShiftAndCorrespondenceSignCollapse : Prop :=
 
 theorem stepanovBaselineShiftAndCorrespondenceSignCollapse_proved :
     StepanovBaselineShiftAndCorrespondenceSignCollapse := by
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro G _ _ _ hcard χ d hd h1 hortho
     exact nontrivial_character_min_re_le_neg_deg_div hcard χ hd h1 hortho
   · intro G χ g₀ m hm c hW hmin n₀ hn₀
     exact shifted_stepanov_weight_permits_critical_line_pole χ g₀ hm hW hmin hn₀
+  · intro M₀ ε f hf0 hfoff
+    exact a5_correspondence_quartic_pos_below_one_eleventh f hf0 hfoff
   · intro M₀ ε hM hlo hhi
     exact a5_correspondence_all_subgroups_pos_yet_quartic_neg hM hlo hhi
 
@@ -177,5 +188,22 @@ def ArtinGeneralizedRiemannHypothesisConjecture : Prop :=
         (∀ s : ℂ, 1 < s.re →
           HasProd (fun v => (P v ((Ideal.absNorm v.asIdeal : ℂ) ^ (-s)))⁻¹) (f s)) ∧
         (∀ s : ℂ, 0 < s.re → f s = 0 → s.re = 1 / 2)
+
+/-- Conditional deduction of `ArtinGeneralizedRiemannHypothesisConjecture` from
+`ExtendedRiemannHypothesisStatement` and `ArtinConjecture` together with the explicit `Re(s) > 1`
+regular-representation Dedekind–Artin cofactor factorization `ArtinRegularCofactorFactorization`. -/
+theorem erh_artin_and_cofactor_factorization_implies_artin_grh_conjecture
+    (hERH : ExtendedRiemannHypothesisStatement)
+    (hArtin : ArtinConjecture)
+    (hFac : ArtinRegularCofactorFactorization) :
+    ArtinGeneralizedRiemannHypothesisConjecture := by
+  intro K L _ _ _ _ _ _ V _ _ _ ρ hV hirr hnontriv
+  have : Nontrivial V := hV
+  obtain ⟨hP_ex, hmain⟩ :=
+    erh_and_artin_implies_artin_grh_of_entire_cofactor hERH hArtin K L V ρ hirr hnontriv
+  refine ⟨hP_ex, fun P hP => ?_⟩
+  obtain ⟨f, hf_diff, hf_prod, hcond⟩ := hmain P hP
+  obtain ⟨g, hg_diff, hg_fac⟩ := hFac K L V ρ hV hirr hnontriv P hP f hf_diff hf_prod
+  exact ⟨f, hf_diff, hf_prod, (hcond g hg_diff hg_fac).1⟩
 
 end TruthMines.ArtinGRHStepanovBarriers
