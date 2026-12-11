@@ -11,8 +11,8 @@ Registers:
 - the settled unconditional existence, uniqueness, and canonical-product equivalence for local Artin
   Euler factors (`ArtinLocalEulerFactorWellDefinedAndCanonical`),
 - the settled Mackey compositum invariant-dimension inequality (`MackeyCompositumInvariantMultiplicity`)
-  and the Heilbronn–Stark character-order bounds together with the regular-character additive
-  order-functional bridge (`HeilbronnStarkCriticalLineAndSimpleZeroReduction`),
+  and the Heilbronn–Stark character-order bounds together with the non-vacuous virtual-character
+  lattice order-functional bridge (`HeilbronnStarkCriticalLineAndSimpleZeroReduction`),
 - the settled full subgroup and linear-character classification of the `A₅ = alternatingGroup (Fin 5)`
   monomial cone (Booker's 7-generator equivalence and exact 17-row induced-character classification
   over all `H : Subgroup (alternatingGroup (Fin 5))` and `φ : H →* ℂˣ`), the logarithmic `ℚ`-norm
@@ -83,23 +83,39 @@ theorem mackeyCompositumInvariantMultiplicity_proved : MackeyCompositumInvariant
   fun _ _ _ _ _ _ _ _ ρ H₁ H₂ =>
     ⟨compositum_invariants_finrank_le ρ H₁ H₂, compositum_invariants_finrank_eq_iff ρ H₁ H₂⟩
 
-/-- **Regular-character order bridge, Heilbronn `L²` inequality, and Stark simple-zero
-character-order rigidity**: for any finite group `G` and `sys : OrthonormalCharacterSystem G ι`,
-Burnside completeness `∑_i d_i^2 = |G|` identifies `ord (regularChar G)` with
-`heilbronnZetaOrder sys (fun i => ord (sys.χ i))` for every additive class-function order functional
-`ord : (G → ℂ) →+ ℤ`, and every integer vector `n : ι → ℤ` satisfying `IsCyclicHeckeNonneg sys n`
-obeys `∑_i n_i^2 ≤ (heilbronnZetaOrder sys n)^2`, vanishes identically when
-`heilbronnZetaOrder sys n = 0`, and satisfies `∀ i, 0 ≤ n i` with a unique 1-dimensional carrier
-when `heilbronnZetaOrder sys n = 1`. (External analytic applications to Artin `L`-functions at
-`s₀ ≠ 1` combine these character-order theorems with meromorphic continuation, Artin factorization
-of `ζ_L`, and Brauer–Hecke cyclic holomorphy.) -/
+/-- **Virtual-character lattice order-functional bridge, non-vacuous simple-zero realizability,
+Heilbronn `L²` inequality, and Stark simple-zero character-order rigidity**:
+1. On the integral virtual-character lattice `virtualCharacterLattice sys = Span_ℤ {χ_i : i ∈ ι}`
+   (unlike the divisible ambient space `G → ℂ`, on which every `(G → ℂ) →+ ℤ` vanishes), every
+   integer order assignment `n : ι → ℤ` extends uniquely to an additive functional
+   `ord : virtualCharacterLattice sys →+ ℤ`, Burnside completeness `∑_i d_i^2 = |G|` identifies
+   `ord (regularVirtualChar sys hburn)` with
+   `heilbronnZetaOrder sys (fun i => ord (irrepVirtualChar sys i))`, and any trivial character
+   `i₀ ∈ ι` (`∀ g, sys.χ i₀ g = 1`) yields an explicit cyclic-Hecke-nonnegative functional `ord`
+   with `ord (regularVirtualChar sys hburn) = 1`.
+2. Every integer vector `n : ι → ℤ` satisfying `IsCyclicHeckeNonneg sys n` obeys
+   `∑_i n_i^2 ≤ (heilbronnZetaOrder sys n)^2`, vanishes identically when
+   `heilbronnZetaOrder sys n = 0`, and satisfies `∀ i, 0 ≤ n i` with a unique 1-dimensional carrier
+   when `heilbronnZetaOrder sys n = 1`. (External analytic applications to Artin `L`-functions at
+   `s₀ ≠ 1` combine these character-order theorems with meromorphic continuation, Artin
+   factorization of `ζ_L`, and Brauer–Hecke cyclic holomorphy.) -/
 @[open_question, search_keys "Heilbronn virtual character" "Stark simple zero character order" "heilbronn_sq_sum_le_zetaOrder_sq"]
 def HeilbronnStarkCriticalLineAndSimpleZeroReduction : Prop :=
   (∀ (G ι : Type) [Group G] [Fintype G] [DecidableEq G] [Fintype ι] [DecidableEq ι]
     (sys : OrthonormalCharacterSystem G ι),
-    (∑ i : ι, (sys.d i) ^ 2) = Fintype.card G →
-    ∀ ord : (G → ℂ) →+ ℤ,
-      ord (regularChar G) = heilbronnZetaOrder sys (fun i => ord (sys.χ i))) ∧
+    (∀ n : ι → ℤ, ∃! ord : virtualCharacterLattice sys →+ ℤ,
+      ∀ i : ι, ord (irrepVirtualChar sys i) = n i) ∧
+    ∀ hburn : (∑ i : ι, (sys.d i) ^ 2) = Fintype.card G,
+      (∀ ord : virtualCharacterLattice sys →+ ℤ,
+        ord (regularVirtualChar sys hburn) =
+          heilbronnZetaOrder sys (fun i => ord (irrepVirtualChar sys i))) ∧
+      (∃ (ord : virtualCharacterLattice sys →+ ℤ) (i₀ : ι),
+        ord (irrepVirtualChar sys i₀) = 1 ∧ 0 < ord (regularVirtualChar sys hburn)) ∧
+      (∀ i₀ : ι, (∀ g : G, sys.χ i₀ g = 1) →
+        ∃ ord : virtualCharacterLattice sys →+ ℤ,
+          IsCyclicHeckeNonneg sys (fun i => ord (irrepVirtualChar sys i)) ∧
+          ord (regularVirtualChar sys hburn) = 1 ∧
+          ord (irrepVirtualChar sys i₀) = 1)) ∧
   (∀ (G ι : Type) [Group G] [Fintype G] [Fintype ι] [DecidableEq ι]
     (sys : OrthonormalCharacterSystem G ι) (n : ι → ℤ),
     IsCyclicHeckeNonneg sys n →
@@ -111,7 +127,12 @@ def HeilbronnStarkCriticalLineAndSimpleZeroReduction : Prop :=
 
 theorem heilbronnStarkCriticalLineAndSimpleZeroReduction_proved :
     HeilbronnStarkCriticalLineAndSimpleZeroReduction :=
-  ⟨fun _ _ _ _ _ _ _ sys hburn ord => ord_regularChar_eq_heilbronnZetaOrder sys hburn ord,
+  ⟨fun _ _ _ _ _ _ _ sys =>
+    ⟨existsUnique_virtualCharacterOrd sys,
+     fun hburn =>
+      ⟨ord_regularVirtualChar_eq_heilbronnZetaOrder sys hburn,
+       exists_virtualCharacterOrd_regular_pos sys hburn,
+       fun i₀ htriv => exists_virtualCharacterOrd_simple_zero sys hburn i₀ htriv⟩⟩,
    fun _ _ _ _ _ _ sys n hcyc =>
     ⟨heilbronn_sq_sum_le_zetaOrder_sq sys n hcyc,
      heilbronn_all_zero_of_zetaOrder_eq_zero sys n hcyc,
