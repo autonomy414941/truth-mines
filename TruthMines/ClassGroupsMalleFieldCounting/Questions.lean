@@ -106,8 +106,9 @@ theorem quadraticFieldCountingUnconditionalClassification_proved :
    quadratic_all_four_counts_fiveExponentials⟩
 
 /-- Abelian class-group torsion CRT/prime-power filtration, Ellenberg–Venkatesh coset-packing
-reflection inequality with its `1 / (2 * l)` single-prime exponent barrier, and Klüners'
-`C₃ ≀ C₂ ≤ S₆` index-`2` logarithmic slack dichotomy. -/
+reflection inequality with its `1 / (2 * l)` single-prime exponent barrier under
+`1 / (g + 1) < 1 / 2 - 1 / (2 * l)`, and Klüners' `C₃ ≀ C₂ ≤ S₆` minimum nonidentity cycle
+index `2` across the generated wreath subgroup with its logarithmic slack dichotomy. -/
 @[open_question, search_keys "ClassGroupTorsion" "EllenbergVenkatesh"]
 def ClassGroupTorsionReflectionAndKlunersSlackBarriers : Prop :=
   (∀ (K : Type) [Field K] [NumberField K],
@@ -123,8 +124,15 @@ def ClassGroupTorsionReflectionAndKlunersSlackBarriers : Prop :=
     (S : Finset (ClassGroup (𝓞 K))) (l r : ℕ),
     (∀ s₀ ∈ S, (S.filter (fun s => (s * s₀⁻¹) ^ l = 1)).card ≤ r) →
     S.card * Nat.card {c : ClassGroup (𝓞 K) // c ^ l = 1} ≤ r * NumberField.classNumber K) ∧
-  (klunersThreeCycle ≠ 1 ∧ permCycleIndex klunersThreeCycle = 2 ∧
-    klunersBlockSwap ≠ 1 ∧ permCycleIndex klunersBlockSwap = 3) ∧
+  (∀ {c₀ C : ℝ} {l g : ℕ}, 1 ≤ l → 0 < c₀ → 0 < C →
+    1 / ((g : ℝ) + 1) < (1 / 2 : ℝ) - 1 / (2 * (l : ℝ)) →
+    ∃ Δ₀ : ℝ, 1 ≤ Δ₀ ∧ ∀ ⦃Δ h M Y : ℝ⦄, Δ₀ ≤ Δ →
+      0 < h → 0 < M → M ≤ Y → Y ^ (2 * l) ≤ Δ → c₀ * Δ ^ (1 / 2 : ℝ) ≤ h →
+        C * Δ ^ (1 / ((g : ℝ) + 1)) < h / M) ∧
+  (klunersThreeCycle ∈ klunersWreathSubgroup ∧
+    klunersThreeCycle ≠ 1 ∧ permCycleIndex klunersThreeCycle = 2 ∧
+    klunersBlockSwap ≠ 1 ∧ permCycleIndex klunersBlockSwap = 3 ∧
+    (∀ π ∈ klunersWreathSubgroup, π ≠ 1 → 2 ≤ permCycleIndex π)) ∧
   (∀ {a : ℕ}, 0 < a → ∀ g : ℕ,
     (∀ C : ℝ, 0 < C →
       ∃ X : ℝ, 1 ≤ X ∧ C * X ^ (1 / (a : ℝ)) < X ^ (1 / (a : ℝ)) * Real.log X) ∧
@@ -134,12 +142,16 @@ def ClassGroupTorsionReflectionAndKlunersSlackBarriers : Prop :=
 
 theorem classGroupTorsionReflectionAndKlunersSlackBarriers_proved :
     ClassGroupTorsionReflectionAndKlunersSlackBarriers := by
-  refine ⟨?_, ?_, kluners_wreath_generators_cycle_indices, fun ha g => strong_vs_weak_malle_log_dichotomy ha g⟩
+  refine ⟨?_, ?_, fun hl hc₀ hC hexp => single_prime_reflection_asymptotic_obstruction hl hc₀ hC hexp,
+    ?_, fun ha g => strong_vs_weak_malle_log_dichotomy ha g⟩
   · intro K _ _
     obtain ⟨hdvd, _, hcrt, hpow⟩ := classGroup_torsion_structure K
     exact ⟨hdvd, hcrt, hpow⟩
   · intro K _ _ S l r hcoset
     exact classGroup_coset_reflection_bound S l r hcoset
+  · obtain ⟨h3, hmin, _⟩ := kluners_wreath_subgroup_min_cycle_index
+    obtain ⟨_, _, hbs_ne, hbs_idx⟩ := kluners_wreath_generators_cycle_indices
+    exact ⟨h3.1, h3.2.1, h3.2.2, hbs_ne, hbs_idx, hmin⟩
 
 /-! ## Open next questions in the vein -/
 

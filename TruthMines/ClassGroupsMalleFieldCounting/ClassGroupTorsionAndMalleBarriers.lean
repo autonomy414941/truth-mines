@@ -31,28 +31,33 @@ two open directions of `ClassGroupsAndFields.lean` (`(e) ClassGroupTorsionWith` 
    Exponent Barrier**
    (`ellenberg_venkatesh_coset_reflection_bound`,
     `classGroup_coset_reflection_bound`,
-    `single_prime_reflection_exponent_barrier`):
+    `single_prime_reflection_exponent_barrier`,
+    `single_prime_reflection_asymptotic_obstruction`):
    - Proves that for any finite subset `S ⊆ A` meeting every `A[l]`-coset in at most `r` elements
      (`∀ s₀ ∈ S, (S.filter (fun s => (s * s₀⁻¹) ^ l = 1)).card ≤ r`), double-counting `S × A[l]`
      under group multiplication yields `S.card * Nat.card {c : A // c ^ l = 1} ≤ r * Fintype.card A`
      (hence `S.card * #Cl(𝓞_K)[l] ≤ r * classNumber K`, [Ellenberg–Venkatesh 2007, Lemma 2.1]).
-   - Proves the sharp quantitative threshold barrier `single_prime_reflection_exponent_barrier`:
-     whenever collision-freeness (`r = 1`) constrains the norm cutoff `Y ≥ 1` by `Y ^ (2 * l) ≤ Δ`
-     and `M ≤ Y` prime classes are packed (`0 < M`), the resulting upper bound `h / M` cannot drop
+   - Proves the sharp quantitative threshold barrier `single_prime_reflection_exponent_barrier` and
+     its asymptotic corollary `single_prime_reflection_asymptotic_obstruction`: whenever
+     collision-freeness (`r = 1`) constrains the norm cutoff `Y ≥ 1` by `Y ^ (2 * l) ≤ Δ` and
+     `M ≤ Y` prime classes are packed (`0 < M`), the resulting upper bound `h / M` cannot drop
      below `h * Δ ^ (-1 / (2 * l))` — so at the Minkowski/Brauer–Siegel scale `h ≥ c₀ * Δ ^ (1 / 2)`
      it satisfies `h / M ≥ c₀ * Δ ^ (1 / 2 - 1 / (2 * l))` (for `l = 3`, exponent `1 / 3`),
-     strictly exceeding `Δ ^ (1 / (g + 1))` whenever `2 * l < g + 1` (e.g. `l = 3, g ≥ 6` or
-     `1 / (g + 1) < 1 / 2 - 1 / (2 * l)`), even under full `ExtendedRiemannHypothesis` split-prime
-     supply.
+     strictly exceeding `C * Δ ^ (1 / (g + 1))` for all sufficiently large `Δ` whenever
+     `1 / (g + 1) < 1 / 2 - 1 / (2 * l)` (e.g. `l = 3, g ≥ 3`), even under full
+     `ExtendedRiemannHypothesis` split-prime supply.
 
-3. **Klüners' `C₃ ≀ C₂ ≤ S₆` Index-`2` Wreath Generators and Strong-vs-Weak Malle Logarithmic
-   Slack Dichotomy**
-   (`kluners_wreath_generators_cycle_indices`,
+3. **Klüners' `C₃ ≀ C₂ ≤ S₆` Minimum Nonidentity Cycle Index `2` and Strong-vs-Weak Malle
+   Logarithmic Slack Dichotomy**
+   (`klunersWreathSubgroup`,
+    `kluners_wreath_generators_cycle_indices`,
+    `kluners_wreath_subgroup_min_cycle_index`,
     `strong_vs_weak_malle_log_dichotomy`):
-   - Exhibits the exact permutation generators `(0 1 2)` (`permCycleIndex = 2`) and
-     `(0 3)(1 4)(2 5)` (`permCycleIndex = 3`) of Klüners' counterexample group `C₃ ≀ C₂ ≤ S₆`
-     ([Klüners 2005]), where intermediate cyclotomic extensions `ℚ(ζ₃)` elevate the asymptotic count
-     from `X ^ (1 / 2)` to `X ^ (1 / 2) * log X`.
+   - Defines Klüners' counterexample subgroup `klunersWreathSubgroup = Subgroup.closure {klunersThreeCycle, klunersBlockSwap}`
+     (`C₃ ≀ C₂ ≤ S₆`, [Klüners 2005]), computes the exact permutation cycle indices `2` and `3` on
+     its generators `(0 1 2)` and `(0 3)(1 4)(2 5)`, and proves `2 ≤ permCycleIndex π` for every
+     nonidentity element `π ∈ klunersWreathSubgroup`, certifying minimum nonidentity index `a = 2`
+     across the entire generated subgroup.
    - Proves that no pure-power bound `C * X ^ (1 / a)` can dominate `X ^ (1 / a) * log X` on
      `X ≥ 1`, whereas Alpöge's weak-Malle `+ 1 / (g + 1)` exponent slack in `ClassGroupsAndFields`
      universally absorbs `X ^ (1 / a) * log X ≤ (g + 1) * X ^ (1 / a + 1 / (g + 1))` for all `X ≥ 1`.
@@ -398,6 +403,59 @@ theorem single_prime_reflection_exponent_barrier {Δ h M Y c₀ : ℝ} {l : ℕ}
     exact mul_le_mul_of_nonneg_right hBS (by positivity)
   exact le_trans hsecond hfirst
 
+/-- **Asymptotic Single-Prime Reflection Obstruction**:
+under the strict exponent inequality `1 / ((g : ℝ) + 1) < 1 / 2 - 1 / (2 * (l : ℝ))` (with
+`1 ≤ l`, `0 < c₀`, `0 < C`), there exists an explicit threshold `Δ₀ ≥ 1` such that for every
+`Δ ≥ Δ₀` and every `h, M, Y : ℝ` satisfying `0 < h`, `0 < M`, `M ≤ Y`, `Y ^ (2 * l) ≤ Δ`, and
+`c₀ * Δ ^ (1 / 2 : ℝ) ≤ h`, the single-prime coset-reflection bound strictly exceeds the target
+power bound: `C * Δ ^ (1 / ((g : ℝ) + 1)) < h / M`. -/
+theorem single_prime_reflection_asymptotic_obstruction {c₀ C : ℝ} {l g : ℕ}
+    (hl : 1 ≤ l) (hc₀ : 0 < c₀) (hC : 0 < C)
+    (hexp : 1 / ((g : ℝ) + 1) < (1 / 2 : ℝ) - 1 / (2 * (l : ℝ))) :
+    ∃ Δ₀ : ℝ, 1 ≤ Δ₀ ∧ ∀ ⦃Δ h M Y : ℝ⦄, Δ₀ ≤ Δ →
+      0 < h → 0 < M → M ≤ Y → Y ^ (2 * l) ≤ Δ → c₀ * Δ ^ (1 / 2 : ℝ) ≤ h →
+        C * Δ ^ (1 / ((g : ℝ) + 1)) < h / M := by
+  let δ : ℝ := ((1 / 2 : ℝ) - 1 / (2 * (l : ℝ))) - 1 / ((g : ℝ) + 1)
+  have hδ_pos : 0 < δ := sub_pos.mpr hexp
+  let A : ℝ := C / c₀ + 1
+  have hA_gt1 : 1 < A := by
+    dsimp [A]
+    have : 0 < C / c₀ := div_pos hC hc₀
+    linarith
+  have hA_pos : 0 < A := by linarith
+  let Δ₀ : ℝ := A ^ (1 / δ)
+  have hΔ₀_ge1 : 1 ≤ Δ₀ := Real.one_le_rpow (le_of_lt hA_gt1) (by positivity)
+  refine ⟨Δ₀, hΔ₀_ge1, ?_⟩
+  intro Δ h M Y hΔ₀ hh hM_pos hMY hY_collision hBS
+  have hΔ_ge1 : 1 ≤ Δ := le_trans hΔ₀_ge1 hΔ₀
+  have hΔ_pos : 0 < Δ := by linarith
+  have hbar :=
+    (single_prime_reflection_exponent_barrier hΔ_ge1 hl hh hM_pos hMY hY_collision hc₀ hBS).2
+  have hΔ_δ_ge : A ≤ Δ ^ δ := by
+    have hrpow := Real.rpow_le_rpow (by linarith) hΔ₀ (le_of_lt hδ_pos)
+    have hlhs : Δ₀ ^ δ = A := by
+      dsimp [Δ₀]
+      rw [← Real.rpow_mul (le_of_lt hA_pos), one_div_mul_cancel (ne_of_gt hδ_pos), Real.rpow_one]
+    rwa [hlhs] at hrpow
+  have hc₀_gt : C < c₀ * Δ ^ δ := by
+    have hmul : c₀ * A ≤ c₀ * Δ ^ δ := mul_le_mul_of_nonneg_left hΔ_δ_ge (le_of_lt hc₀)
+    have hc₀A : c₀ * A = C + c₀ := by
+      dsimp [A]
+      rw [mul_add, mul_one, mul_div_cancel₀ _ (ne_of_gt hc₀)]
+    linarith
+  have hrpow_pos : 0 < Δ ^ (1 / ((g : ℝ) + 1)) := Real.rpow_pos_of_pos hΔ_pos _
+  have hstrict : C * Δ ^ (1 / ((g : ℝ) + 1)) < c₀ * Δ ^ ((1 / 2 : ℝ) - 1 / (2 * (l : ℝ))) := by
+    calc C * Δ ^ (1 / ((g : ℝ) + 1))
+        < (c₀ * Δ ^ δ) * Δ ^ (1 / ((g : ℝ) + 1)) :=
+          mul_lt_mul_of_pos_right hc₀_gt hrpow_pos
+      _ = c₀ * (Δ ^ δ * Δ ^ (1 / ((g : ℝ) + 1))) := by ring
+      _ = c₀ * Δ ^ (δ + 1 / ((g : ℝ) + 1)) := by rw [← Real.rpow_add hΔ_pos]
+      _ = c₀ * Δ ^ ((1 / 2 : ℝ) - 1 / (2 * (l : ℝ))) := by
+          congr 2
+          dsimp [δ]
+          ring
+  exact lt_of_lt_of_le hstrict hbar
+
 end EllenbergVenkateshReflectionAndBarrier
 
 section KlunersWreathAndLogarithmicSlack
@@ -412,15 +470,159 @@ def klunersThreeCycle : Equiv.Perm (Fin 6) :=
 def klunersBlockSwap : Equiv.Perm (Fin 6) :=
   Equiv.swap 0 3 * Equiv.swap 1 4 * Equiv.swap 2 5
 
+/-- Klüners' counterexample subgroup `C₃ ≀ C₂ ≤ Equiv.Perm (Fin 6)` generated by `(0 1 2)` and
+`(0 3)(1 4)(2 5)`. -/
+def klunersWreathSubgroup : Subgroup (Equiv.Perm (Fin 6)) :=
+  Subgroup.closure ({klunersThreeCycle, klunersBlockSwap} : Set (Equiv.Perm (Fin 6)))
+
 /-- Exact Malle permutation indices on Klüners' `C₃ ≀ C₂ ≤ S₆` generators:
-the `3`-cycle `(0 1 2)` attains minimum non-identity index `a = 2`, whereas the block swap
-`(0 3)(1 4)(2 5)` has index `3`. -/
+`(0 1 2)` has index `2` and `(0 3)(1 4)(2 5)` has index `3`. -/
 theorem kluners_wreath_generators_cycle_indices :
     klunersThreeCycle ≠ 1 ∧
     permCycleIndex klunersThreeCycle = 2 ∧
     klunersBlockSwap ≠ 1 ∧
     permCycleIndex klunersBlockSwap = 3 := by
   refine ⟨by decide, by decide, by decide, by decide⟩
+
+private def klunersTriplesList : List (Fin 6 × Fin 6 × Fin 6) :=
+  [(0, 1, 2), (1, 2, 0), (2, 0, 1), (3, 4, 5), (4, 5, 3), (5, 3, 4)]
+
+private def preservesKlunersTriplesBool (π : Equiv.Perm (Fin 6)) : Bool :=
+  klunersTriplesList.all fun t => decide ((π t.1, π t.2.1, π t.2.2) ∈ klunersTriplesList)
+
+private lemma preservesKlunersTriples_of_bool {π : Equiv.Perm (Fin 6)}
+    (h : preservesKlunersTriplesBool π = true) :
+    ∀ t ∈ klunersTriplesList, (π t.1, π t.2.1, π t.2.2) ∈ klunersTriplesList := by
+  intro t ht
+  exact of_decide_eq_true (List.all_eq_true.mp h t ht)
+
+private def preservesKlunersTriples (π : Equiv.Perm (Fin 6)) : Prop :=
+  ∀ t ∈ klunersTriplesList, (π t.1, π t.2.1, π t.2.2) ∈ klunersTriplesList
+
+private def klunersInvariantSubgroup : Subgroup (Equiv.Perm (Fin 6)) where
+  carrier := {π | preservesKlunersTriples π ∧ preservesKlunersTriples π⁻¹}
+  one_mem' := ⟨fun _ ht => ht, fun _ ht => by simpa using ht⟩
+  mul_mem' {σ τ} hσ hτ :=
+    ⟨fun t ht => hσ.1 _ (hτ.1 t ht),
+     fun t ht => by
+       simp only [mul_inv_rev, Equiv.Perm.coe_mul, Function.comp_apply]
+       exact hτ.2 _ (hσ.2 t ht)⟩
+  inv_mem' {σ} hσ := ⟨hσ.2, by simpa using hσ.1⟩
+
+private lemma klunersWreathSubgroup_le_invariant :
+    klunersWreathSubgroup ≤ klunersInvariantSubgroup := by
+  rw [klunersWreathSubgroup, Subgroup.closure_le]
+  intro g hg
+  rcases Set.mem_insert_iff.mp hg with rfl | hg2
+  · exact ⟨preservesKlunersTriples_of_bool (by decide),
+      preservesKlunersTriples_of_bool (by decide)⟩
+  · rw [Set.mem_singleton_iff] at hg2
+    subst hg2
+    exact ⟨preservesKlunersTriples_of_bool (by decide),
+      preservesKlunersTriples_of_bool (by decide)⟩
+
+/-- **Minimum Nonidentity Cycle Index `2` Across Klüners' Whole Wreath Subgroup `C₃ ≀ C₂ ≤ S₆`**:
+`klunersThreeCycle` belongs to `klunersWreathSubgroup` with nonidentity cycle index `2`, and
+**every** nonidentity element `π ∈ klunersWreathSubgroup` satisfies `2 ≤ permCycleIndex π`
+(so `∀ π ∈ klunersWreathSubgroup, permCycleIndex π = 0 ∨ 2 ≤ permCycleIndex π`). -/
+theorem kluners_wreath_subgroup_min_cycle_index :
+    (klunersThreeCycle ∈ klunersWreathSubgroup ∧
+      klunersThreeCycle ≠ 1 ∧ permCycleIndex klunersThreeCycle = 2) ∧
+    (∀ π ∈ klunersWreathSubgroup, π ≠ 1 → 2 ≤ permCycleIndex π) ∧
+    (∀ π ∈ klunersWreathSubgroup, permCycleIndex π = 0 ∨ 2 ≤ permCycleIndex π) := by
+  have hmem3 : klunersThreeCycle ∈ klunersWreathSubgroup :=
+    Subgroup.subset_closure (by simp)
+  have hgen := kluners_wreath_generators_cycle_indices
+  have hmin : ∀ π ∈ klunersWreathSubgroup, π ≠ 1 → 2 ≤ permCycleIndex π := by
+    intro π hπ hne
+    have hinv := (klunersWreathSubgroup_le_invariant hπ).1
+    have h012 : (π 0, π 1, π 2) ∈ klunersTriplesList :=
+      hinv (0, 1, 2) (by decide)
+    have h345 : (π 3, π 4, π 5) ∈ klunersTriplesList :=
+      hinv (3, 4, 5) (by decide)
+    have hsupp3 : 3 ≤ π.support.card := by
+      by_cases hfix012 : (π 0, π 1, π 2) = (0, 1, 2)
+      · have hnot345 : (π 3, π 4, π 5) ≠ (3, 4, 5) := by
+          intro hfix345
+          apply hne
+          ext i
+          have h0 : π 0 = 0 := by simpa using congrArg Prod.fst hfix012
+          have h12 : (π 1, π 2) = (1, 2) := congrArg Prod.snd hfix012
+          have h1 : π 1 = 1 := congrArg Prod.fst h12
+          have h2 : π 2 = 2 := congrArg Prod.snd h12
+          have h3 : π 3 = 3 := by simpa using congrArg Prod.fst hfix345
+          have h45 : (π 4, π 5) = (4, 5) := congrArg Prod.snd hfix345
+          have h4 : π 4 = 4 := congrArg Prod.fst h45
+          have h5 : π 5 = 5 := congrArg Prod.snd h45
+          fin_cases i <;> simp [h0, h1, h2, h3, h4, h5]
+        have hmove345 : π 3 ≠ 3 ∧ π 4 ≠ 4 ∧ π 5 ≠ 5 := by
+          simp only [klunersTriplesList, List.mem_cons, List.not_mem_nil, or_false] at h345
+          rcases h345 with h | h | h | h | h | h
+          · rcases Prod.mk.inj h with ⟨h3, h⟩
+            rcases Prod.mk.inj h with ⟨h4, h5⟩
+            omega
+          · rcases Prod.mk.inj h with ⟨h3, h⟩
+            rcases Prod.mk.inj h with ⟨h4, h5⟩
+            omega
+          · rcases Prod.mk.inj h with ⟨h3, h⟩
+            rcases Prod.mk.inj h with ⟨h4, h5⟩
+            omega
+          · exact absurd h hnot345
+          · rcases Prod.mk.inj h with ⟨h3, h⟩
+            rcases Prod.mk.inj h with ⟨h4, h5⟩
+            omega
+          · rcases Prod.mk.inj h with ⟨h3, h⟩
+            rcases Prod.mk.inj h with ⟨h4, h5⟩
+            omega
+        have hsub : ({3, 4, 5} : Finset (Fin 6)) ⊆ π.support := by
+          intro x hx
+          simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+          rw [Equiv.Perm.mem_support]
+          rcases hx with rfl | rfl | rfl
+          · exact hmove345.1
+          · exact hmove345.2.1
+          · exact hmove345.2.2
+        exact le_trans (by decide : 3 ≤ ({3, 4, 5} : Finset (Fin 6)).card) (Finset.card_le_card hsub)
+      · have hmove012 : π 0 ≠ 0 ∧ π 1 ≠ 1 ∧ π 2 ≠ 2 := by
+          simp only [klunersTriplesList, List.mem_cons, List.not_mem_nil, or_false] at h012
+          rcases h012 with h | h | h | h | h | h
+          · exact absurd h hfix012
+          · rcases Prod.mk.inj h with ⟨h0, h⟩
+            rcases Prod.mk.inj h with ⟨h1, h2⟩
+            omega
+          · rcases Prod.mk.inj h with ⟨h0, h⟩
+            rcases Prod.mk.inj h with ⟨h1, h2⟩
+            omega
+          · rcases Prod.mk.inj h with ⟨h0, h⟩
+            rcases Prod.mk.inj h with ⟨h1, h2⟩
+            omega
+          · rcases Prod.mk.inj h with ⟨h0, h⟩
+            rcases Prod.mk.inj h with ⟨h1, h2⟩
+            omega
+          · rcases Prod.mk.inj h with ⟨h0, h⟩
+            rcases Prod.mk.inj h with ⟨h1, h2⟩
+            omega
+        have hsub : ({0, 1, 2} : Finset (Fin 6)) ⊆ π.support := by
+          intro x hx
+          simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+          rw [Equiv.Perm.mem_support]
+          rcases hx with rfl | rfl | rfl
+          · exact hmove012.1
+          · exact hmove012.2.1
+          · exact hmove012.2.2
+        exact le_trans (by decide : 3 ≤ ({0, 1, 2} : Finset (Fin 6)).card) (Finset.card_le_card hsub)
+    by_contra hlt
+    have h0_ne : permCycleIndex π ≠ 0 := mt (permCycleIndex_eq_zero_iff π).mp hne
+    have h1 : permCycleIndex π = 1 := by omega
+    have hct : π.cycleType = {2} := (permCycleIndex_eq_one_iff_cycleType_two π).mp h1
+    have hident := permCycleIndex_add_card_cycleType_eq_support π
+    rw [h1, hct, Multiset.card_singleton] at hident
+    omega
+  refine ⟨⟨hmem3, hgen.1, hgen.2.1⟩, hmin, ?_⟩
+  intro π hπ
+  by_cases h1 : π = 1
+  · exact Or.inl ((permCycleIndex_eq_zero_iff π).mpr h1)
+  · exact Or.inr (hmin π hπ h1)
 
 /-- **Strong-vs-Weak Malle Logarithmic Slack Dichotomy**:
 1. (**Pure-power failure without `+ 1 / (g + 1)`**): for every `a > 0` and every constant `C > 0`,
