@@ -14,11 +14,15 @@ import TruthMines.NumberFieldSubexponentialAbc.AdelicDeterminantBound
 /-!
 # Multi-Center CRT Hasse–Schmidt Jet Independence and Additive Taylor-Cone Row-Budget Theorem
 
-This module proves that any shared polynomial/binomial base row block `rowA : ιA → Grid → K`
-capable of row-reducing a multi-center Hermite–Padé interpolation matrix across `k` distinct
-evaluation centers `z : Fin k → K` (`Function.Injective z`) must have row count at least the
-**sum** of the `k` individual Taylor-cone cardinalities, yielding an unconditional proof of the
-additive exponential row-budget inequality from `multicenter_coprime_jet_dvd`:
+This module proves that on the full multi-center monomial grid
+`MCGrid k m q = Fin (k * (m + 1)) × (Fin m → Fin (paramD m q))`, any shared polynomial/binomial
+base row block `rowA : ιA → Grid → K` spanning the Hasse–Schmidt Taylor-cone jet rows across `k`
+distinct evaluation centers `z : Fin k → K` (`Function.Injective z`) along an embedding
+`emb : MCGrid k m q → Grid` must have row count at least the **sum** of the `k` individual
+Taylor-cone cardinalities, yielding an unconditional full-grid proof of the additive exponential
+row-budget inequality from `multicenter_coprime_jet_dvd` (together with the order-zero slice bound
+`zeroOrderTaylorCone_card_ge` used for direct `gridS` column-rank estimates in
+`MultiCenterPadeDeterminantObstruction.lean`):
 
 1. **Characteristic-Free Hasse–Schmidt Taylor Divisibility & Multi-Center CRT Jet Independence**:
    - `pow_X_sub_C_dvd_iff_hasseDeriv_eval_eq_zero`: over **any** commutative ring `R`,
@@ -784,13 +788,35 @@ theorem avgValuationGain_bounds {m q : ℕ} (hq : 1 ≤ q)
           linarith
       _ = (D : ℝ) * (Bset.card : ℝ) := by rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
 
-/-- Exponential lower bound on the cardinality of a single center's `minimalTaylorCone`. -/
-theorem minimalTaylorCone_card_ge {m q : ℕ} (hm : 1 ≤ m) (hq : 2 ≤ q)
+/-- Order-zero (`r = 0`) slice `{ν ∈ ℕ^m : (0, ν) ∈ minimalTaylorCone m q Bset}` of a center's
+Taylor cone. -/
+def zeroOrderTaylorCone (m q : ℕ) (Bset : Finset (Fin m → ℕ)) : Finset (Fin m → ℕ) :=
+  (multiIndicesLe m (paramD m q)).filter fun ν => ((0 : ℕ), ν) ∈ minimalTaylorCone m q Bset
+
+lemma mem_zeroOrderTaylorCone_iff {m q : ℕ} (hq : 1 ≤ q) {Bset : Finset (Fin m → ℕ)}
+    {ν : Fin m → ℕ} :
+    ν ∈ zeroOrderTaylorCone m q Bset ↔ ((0 : ℕ), ν) ∈ minimalTaylorCone m q Bset := by
+  simp only [zeroOrderTaylorCone, Finset.mem_filter, mem_multiIndicesLe]
+  refine ⟨fun h => h.2, fun h => ⟨?_, h⟩⟩
+  have hpA := (mem_minimalTaylorCone_iff.mp h).1
+  have hwt := (mem_AIndex_iff hq).mp hpA
+  omega
+
+lemma card_zeroOrderTaylorCone_le {m q : ℕ} (Bset : Finset (Fin m → ℕ)) :
+    (zeroOrderTaylorCone m q Bset).card ≤ (minimalTaylorCone m q Bset).card := by
+  refine Finset.card_le_card_of_injOn (fun ν => ((0 : ℕ), ν))
+    (fun ν hν => ?_) (fun _ _ _ _ heq => (Prod.mk.inj heq).2)
+  rw [Finset.mem_coe] at hν ⊢
+  exact (Finset.mem_filter.mp hν).2
+
+/-- Exponential lower bound on the cardinality of a single center's order-zero (`r = 0`)
+Taylor-cone slice `zeroOrderTaylorCone m q Bset`. -/
+theorem zeroOrderTaylorCone_card_ge {m q : ℕ} (hm : 1 ≤ m) (hq : 2 ≤ q)
     {Bset : Finset (Fin m → ℕ)} (hB_ne : Bset.Nonempty)
     (hB_lt : ∀ β ∈ Bset, ∑ i : Fin m, β i < paramD m q) :
     let α := avgValuationGain m q Bset
     (α / 4) * Real.exp (α * (m : ℝ) / 3) * (Bset.card : ℝ) ≤
-      ((minimalTaylorCone m q Bset).card : ℝ) := by
+      ((zeroOrderTaylorCone m q Bset).card : ℝ) := by
   intro α
   have hq1 : 1 ≤ q := by omega
   obtain ⟨hα_pos, hα_le1⟩ := avgValuationGain_bounds hq1 hB_ne hB_lt
@@ -862,11 +888,9 @@ theorem minimalTaylorCone_card_ge {m q : ℕ} (hm : 1 ≤ m) (hq : 2 ≤ q)
       Nat.ceil_le.mpr (hdiff_cast ▸ hfilt)
     rw [mem_simplexLe]; dsimp only [B_cap, L]; omega
   have hinj_cone :
-      (multiIndexAdd Bhigh (simplexLe m L)).card ≤ (minimalTaylorCone m q Bset).card := by
-    refine Finset.card_le_card_of_injOn (fun ν => ((0 : ℕ), ν))
-      (fun ν hν => ?_)
-      (fun _ _ _ _ heq => (Prod.mk.inj heq).2)
-    rw [Finset.mem_coe] at hν ⊢
+      (multiIndexAdd Bhigh (simplexLe m L)).card ≤ (zeroOrderTaylorCone m q Bset).card := by
+    refine Finset.card_le_card fun ν hν => ?_
+    rw [mem_zeroOrderTaylorCone_iff hq1]
     rcases mem_multiIndexAdd.mp hν with ⟨β, hβ_high, η, hη, rfl⟩
     rw [mem_minimalTaylorCone_iff]
     refine ⟨?_, β, (Finset.mem_filter.mp hβ_high).1, fun i => Nat.le_add_right (β i) (η i)⟩
@@ -879,7 +903,7 @@ theorem minimalTaylorCone_card_ge {m q : ℕ} (hm : 1 ≤ m) (hq : 2 ≤ q)
   rw [hBL_eq] at hexp_nat
   have hexp_real :
       (Bhigh.card : ℝ) * ((D - 1 + m : ℕ) : ℝ) ^ m ≤
-        ((minimalTaylorCone m q Bset).card : ℝ) * ((B_cap + m : ℕ) : ℝ) ^ m := by
+        ((zeroOrderTaylorCone m q Bset).card : ℝ) * ((B_cap + m : ℕ) : ℝ) ^ m := by
     have h1 : (Bhigh.card : ℝ) * ((D - 1 + m : ℕ) : ℝ) ^ m ≤
         ((multiIndexAdd Bhigh (simplexLe m L)).card : ℝ) * ((B_cap + m : ℕ) : ℝ) ^ m := by
       exact_mod_cast hexp_nat
@@ -906,10 +930,10 @@ theorem minimalTaylorCone_card_ge {m q : ℕ} (hm : 1 ≤ m) (hq : 2 ≤ q)
         ≤ (Real.exp (-u)) ^ m := pow_le_pow_left₀ (by positivity) hle m
       _ = Real.exp (-(m : ℝ) * u) := by rw [← Real.exp_nat_mul]; congr 1; ring
   have hexp_mu_le :
-      Real.exp ((m : ℝ) * u) * (Bhigh.card : ℝ) ≤ ((minimalTaylorCone m q Bset).card : ℝ) := by
+      Real.exp ((m : ℝ) * u) * (Bhigh.card : ℝ) ≤ ((zeroOrderTaylorCone m q Bset).card : ℝ) := by
     have hdiv :
         (Bhigh.card : ℝ) ≤
-          ((minimalTaylorCone m q Bset).card : ℝ) *
+          ((zeroOrderTaylorCone m q Bset).card : ℝ) *
             (((B_cap + m : ℕ) : ℝ) / ((D - 1 + m : ℕ) : ℝ)) ^ m := by
       rw [div_pow, mul_div_assoc', le_div_iff₀ (pow_pos hDm_pos m)]
       exact hexp_real
@@ -919,11 +943,11 @@ theorem minimalTaylorCone_card_ge {m q : ℕ} (hm : 1 ≤ m) (hq : 2 ≤ q)
       rw [← Real.exp_add]; norm_num
     have hcancel :
         Real.exp ((m : ℝ) * u) *
-            (((minimalTaylorCone m q Bset).card : ℝ) * Real.exp (-(m : ℝ) * u)) =
-          ((minimalTaylorCone m q Bset).card : ℝ) := by
+            (((zeroOrderTaylorCone m q Bset).card : ℝ) * Real.exp (-(m : ℝ) * u)) =
+          ((zeroOrderTaylorCone m q Bset).card : ℝ) := by
       rw [show Real.exp ((m : ℝ) * u) *
-          (((minimalTaylorCone m q Bset).card : ℝ) * Real.exp (-(m : ℝ) * u)) =
-        ((minimalTaylorCone m q Bset).card : ℝ) *
+          (((zeroOrderTaylorCone m q Bset).card : ℝ) * Real.exp (-(m : ℝ) * u)) =
+        ((zeroOrderTaylorCone m q Bset).card : ℝ) *
           (Real.exp ((m : ℝ) * u) * Real.exp (-(m : ℝ) * u)) by ring,
         hexp1, mul_one]
     rwa [hcancel] at hmul
@@ -972,7 +996,18 @@ theorem minimalTaylorCone_card_ge {m q : ℕ} (hm : 1 ≤ m) (hq : 2 ≤ q)
       = ((1 / 2 : ℝ) * Real.exp (α * (m : ℝ) / 3)) * ((α / 2) * (Bset.card : ℝ)) := by ring
     _ ≤ Real.exp ((m : ℝ) * u) * (Bhigh.card : ℝ) :=
         mul_le_mul hexp_half hmarkov (by positivity) (Real.exp_pos _).le
-    _ ≤ ((minimalTaylorCone m q Bset).card : ℝ) := hexp_mu_le
+    _ ≤ ((zeroOrderTaylorCone m q Bset).card : ℝ) := hexp_mu_le
+
+/-- Exponential lower bound on the cardinality of a single center's `minimalTaylorCone`. -/
+theorem minimalTaylorCone_card_ge {m q : ℕ} (hm : 1 ≤ m) (hq : 2 ≤ q)
+    {Bset : Finset (Fin m → ℕ)} (hB_ne : Bset.Nonempty)
+    (hB_lt : ∀ β ∈ Bset, ∑ i : Fin m, β i < paramD m q) :
+    let α := avgValuationGain m q Bset
+    (α / 4) * Real.exp (α * (m : ℝ) / 3) * (Bset.card : ℝ) ≤
+      ((minimalTaylorCone m q Bset).card : ℝ) := by
+  intro α
+  exact (zeroOrderTaylorCone_card_ge hm hq hB_ne hB_lt).trans
+    (by exact_mod_cast card_zeroOrderTaylorCone_le Bset)
 
 /-- **Unconditional Additive Multi-Center Exponential Row-Budget Theorem**:
 For `1 ≤ m`, `2 ≤ q`, injective centers `z : Fin k → K`, per-center shift families

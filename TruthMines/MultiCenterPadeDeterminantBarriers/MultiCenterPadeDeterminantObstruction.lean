@@ -1,15 +1,14 @@
 import TruthMines.MultiCenterPadeDeterminantBarriers.MultiCenterHasseRowBudget
 
 /-!
-# Explicit Multi-Center Hermite–Padé Determinant Family, Adelic Balance, Gain Partition, and Unconditional Saddle-Point Obstruction
+# Explicit Multi-Center Hermite–Padé Determinant Family, Adelic Gain Partition, Finite-Place Contractions, and Product-Formula Balance
 
-This module specifies a concrete `k`-center multivariable Hermite–Padé interpolation determinant
-family over an arbitrary algebraic number field `K` (`[Field K] [NumberField K]`), proves its
-placewise gain partition inequality, proves its global Product-Formula adelic determinant balance
-inequality, and pairs both with the CRT Hasse–Schmidt additive row-budget theorem
-(`multicenter_rowReduction_additive_row_budget`, derived from `multicenter_coprime_jet_dvd` in
-`MultiCenterHasseRowBudget.lean`) to establish an unconditional `Ω(W / log W)` saddle-point
-obstruction for the construction:
+This module specifies a `k`-center multivariable Hermite–Padé interpolation determinant family over
+an arbitrary algebraic number field `K` (`[Field K] [NumberField K]`), proves unconditional
+finite-place determinant bounds and the Product-Formula weighted-gain upper bound (under an explicit
+archimedean determinant hypothesis `hArchBound`), separates full-grid `MCGrid` Taylor-cone
+independence from actual `gridS` column-rank behavior, and derives both certified cost-envelope
+lower bounds and conditional fixed-cost saddle-point implications:
 
 1. **Möbius `{0, 1, ∞}` Three-Cusp Charts, Cusp Disjointness, and Adelic Gain Partition**:
    - `moebiusThreeCusps_injective`: every nonsingular Möbius transformation
@@ -24,32 +23,26 @@ obstruction for the construction:
      at active finite places `v ∈ S_fin` and infinite places `w`, the centerwise adelic proximity
      gains `G_j` satisfy `∀ j, 0 ≤ G_j` and `∑ j : Fin k, G_j ≤ G_tot`.
 
-2. **Explicit Multi-Center Hermite–Padé Matrix, Unimodular Row Reduction, and Global Adelic
-   Product-Formula Balance**:
+2. **Explicit Multi-Center Hermite–Padé Matrix, Unipotent Row Reduction, Unconditional Finite-Place
+   Contractions, and Global Product-Formula Upper Bound**:
    - `mcCenterAuxRow_eq_binomial_sum`: exact center-`z₀` multivariable binomial expansion of
      `pastenRowC` on `gridS m q v` into `mcCenterHasseGridRow m q z₀ p`.
-   - `multiCenterSubmatrix` & `reducedMultiCenterSubmatrix`: square `(N₀ + ∑_j #(Bset j))`
-     evaluation submatrix combining a shared base row block `rowA : ιA → _ → K` with `k`
-     center-specialized auxiliary blocks `(Bset j)_{j : Fin k}`, satisfying
+   - `multiCenterSubmatrix` & `reducedMultiCenterSubmatrix`: square `(#ιA + ∑_j #(Bset j))`
+     evaluation submatrix on columns in `PastenCol m q v_vec` (`gridS m q v_vec`), satisfying
      `det_reducedMultiCenterSubmatrix_eq` and exact `< paramD m q` cancellation
-     `reducedMultiCenterSubmatrix_inr` across all `k` centers simultaneously.
-   - `multiCenter_finitePlace_det_le`, `multiCenter_infinitePlace_det_le`, and
-     `multiCenter_adelic_determinant_balance`: proves local ultrametric/archimedean contractions
-     and applies the Number Field Product Formula (`NumberField.prod_abs_eq_one`) to every
-     nonsingular `multiCenterSubmatrix` (`Δ ≠ 0`) to prove the global adelic determinant balance
+     `reducedMultiCenterSubmatrix_inr` under `gridS`-spanning (`hSpanGrid`).
+   - `multiCenter_finitePlace_det_le_outside` & `multiCenter_finitePlace_det_le_active`:
+     unconditional ultrametric determinant bounds outside and inside `S_fin` on `gridS m q v_vec`.
+   - `multiCenter_adelic_determinant_balance`: taking the archimedean determinant estimate
+     `hArchBound` as an explicit hypothesis together with `hSpanGrid` and `Δ ≠ 0`, applies the
+     Number Field Product Formula (`NumberField.prod_abs_eq_one`) to establish the **upper** bound
      `∑ j : Fin k, avgValuationGain m q (Bset j) * G_j ≤
-       ([K : ℚ] * Real.log C_mc) / (paramD m q * N₁) +
-         (k * Height.logHeight (pastenPsi m q v z_tilde ϖ)) / paramD m q`.
+       ([K : ℚ] * Real.log C_arch) / (paramD m q * N₁) +
+         (k * Height.logHeight (pastenPsi m q v_vec z_tilde ϖ)) / paramD m q`.
 
-3. **Unconditional Saddle-Point Obstructions (`multiCenter_certifiedUpperBound_obstruction` and
-   `multiCenter_pade_family_saddle_point_obstruction`)**:
-   - Combines the proved additive row-budget bound (`multicenter_rowReduction_additive_row_budget`)
-     and the proved separated-center gain partition (`separated_centers_adelic_gain_partition`) to
-     prove unconditionally that for **every** `k ≥ 1` injective centers `z : Fin k → K`, `m ≥ 1`,
-     `q ≥ 2`, `N₁ ≥ 1`, and row-reducing base family `rowA : ιA → Grid → K`, both the certified
-     upper-bound envelope `(W / (m + 1) + c₀ * (#ιA / N₁)) / α_max` and any `G_tot` satisfying
-     the reverse balance `(t + G_tot) / (m + 1) + c₀ * (#ιA / N₁) ≤ ∑ j, α_j * G_j` (`W ≤ t + G_tot`)
-     are bounded below by `min (1 / 6) (c₀ / 4) * (W / Real.log W)`.
+(`gridS` vs. `MCGrid` rank analysis, certified cost envelopes, and conditional fixed-cost
+saddle-point implications are formalized in
+`MultiCenterGridSRankAndConditionalObstructions.lean`.)
 -/
 
 set_option autoImplicit false
@@ -1029,12 +1022,12 @@ theorem multiCenter_finitePlace_det_le_active
       ring
   exact hSumEq
 
-/-- **Global Product-Formula Adelic Determinant Balance for `multiCenterSubmatrix`**:
-Over any number field `K`, if `Δ = (multiCenterSubmatrix ...).det ≠ 0` and at each infinite place
-`w` we have `w Δ ≤ C_arch ^ w.mult * Ψ_w ^ (w.mult * (k * N₁)) * exp (- D * N₁ * w.mult * ∑_j α_j * g_arch_c j w)`
-(`0 < C_arch`), while active finite places `v ∈ S_fin` satisfy the hypotheses of
-`multiCenter_finitePlace_det_le_active` and inactive finite places `v ∉ S_fin` satisfy
-`multiCenter_finitePlace_det_le_outside`, then the Number Field Product Formula forces
+/-- **Global Product-Formula Weighted-Gain Upper Bound for `multiCenterSubmatrix` (Conditional on
+Archimedean Determinant Bound `hArchBound`)**:
+Over any number field `K`, assuming `Δ = (multiCenterSubmatrix ...).det ≠ 0`, `gridS`-spanning
+`hSpanGrid`, the finite-place hypotheses of `multiCenter_finitePlace_det_le_active` (on `S_fin`) and
+`multiCenter_finitePlace_det_le_outside` (outside `S_fin`), and the archimedean determinant
+hypothesis `hArchBound` (`0 < C_arch`), the Number Field Product Formula forces the **upper** bound
 `∑ j : Fin k, avgValuationGain m q (Bset j) * G j ≤
   ((Module.finrank ℚ K : ℝ) * Real.log C_arch) / ((paramD m q : ℝ) * (N₁ : ℝ)) +
     ((k : ℝ) * Height.logHeight (pastenPsi m q v_vec z_tilde ϖ)) / (paramD m q : ℝ)`. -/
@@ -1303,229 +1296,5 @@ theorem multiCenter_adelic_determinant_balance
   congr 1
   push_cast
   field_simp [hD_pos.ne', hN₁_pos.ne']
-
-/-! ## Section 3: Unconditional Multi-Center Hermite–Padé Saddle-Point Obstructions -/
-
-private lemma exp_one_le_four : Real.exp 1 ≤ 4 := by
-  have hhalf : (1 / 2 : ℝ) ≤ Real.exp (-1 / 2) := by
-    linarith [Real.add_one_le_exp (-1 / 2 : ℝ)]
-  have hquarter : (1 / 4 : ℝ) ≤ Real.exp (-1) := by
-    calc
-      (1 / 4 : ℝ) = (1 / 2) * (1 / 2) := by norm_num
-      _ ≤ Real.exp (-1 / 2) * Real.exp (-1 / 2) :=
-        mul_le_mul hhalf hhalf (by norm_num) (Real.exp_pos _).le
-      _ = Real.exp (-1) := by rw [← Real.exp_add]; norm_num
-  rw [Real.exp_neg] at hquarter
-  have he1_pos : 0 < Real.exp 1 := Real.exp_pos 1
-  have hmul := mul_le_mul_of_nonneg_right hquarter he1_pos.le
-  rw [inv_mul_cancel₀ he1_pos.ne'] at hmul
-  linarith
-
-private lemma saddle_point_core_bound
-    {c₀ W α_max : ℝ} {m : ℕ} (hc₀ : 0 < c₀) (hW : 16 ≤ W) (hm : 1 ≤ m)
-    (hα_pos : 0 < α_max) (_hα_le1 : α_max ≤ 1) :
-    min (1 / 6 : ℝ) (c₀ / 4) * (W / Real.log W) ≤
-      (W / ((m : ℝ) + 1) + c₀ * ((α_max / 4) * Real.exp (α_max * (m : ℝ) / 3))) / α_max := by
-  have hlogW_pos : 0 < Real.log W := Real.log_pos (by linarith)
-  rw [le_div_iff₀ hα_pos]
-  by_cases hcase : α_max * ((m : ℝ) + 1) ≤ 6 * Real.log W
-  · have hm1_pos : (0 : ℝ) < (m : ℝ) + 1 := by positivity
-    have hTermNn : 0 ≤ c₀ * ((α_max / 4) * Real.exp (α_max * (m : ℝ) / 3)) :=
-      mul_nonneg hc₀.le (mul_nonneg (by linarith) (Real.exp_pos _).le)
-    have h1 : (1 / 6 : ℝ) * (W / Real.log W) * α_max ≤ W / ((m : ℝ) + 1) := by
-      rw [le_div_iff₀ hm1_pos]
-      have hMul : ((1 / 6 : ℝ) * (W / Real.log W) * α_max) * ((m : ℝ) + 1) =
-          (W / Real.log W) * ((α_max * ((m : ℝ) + 1)) / 6) := by ring
-      rw [hMul]
-      have hFracLe : (α_max * ((m : ℝ) + 1)) / 6 ≤ Real.log W := by linarith
-      calc
-        (W / Real.log W) * ((α_max * ((m : ℝ) + 1)) / 6)
-          ≤ (W / Real.log W) * Real.log W :=
-            mul_le_mul_of_nonneg_left hFracLe (div_nonneg (by linarith) hlogW_pos.le)
-        _ = W := div_mul_cancel₀ W hlogW_pos.ne'
-    calc
-      min (1 / 6 : ℝ) (c₀ / 4) * (W / Real.log W) * α_max
-        ≤ (1 / 6 : ℝ) * (W / Real.log W) * α_max :=
-          mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_right (min_le_left _ _) (div_nonneg (by linarith) hlogW_pos.le))
-            hα_pos.le
-      _ ≤ W / ((m : ℝ) + 1) + c₀ * ((α_max / 4) * Real.exp (α_max * (m : ℝ) / 3)) := by
-          linarith
-  · have hgt : 6 * Real.log W < α_max * ((m : ℝ) + 1) := lt_of_not_ge hcase
-    have hm_ge1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    have hexp_gt : W ≤ Real.exp (α_max * (m : ℝ) / 3) := by
-      rw [← Real.exp_log (by linarith : (0 : ℝ) < W)]
-      exact Real.exp_le_exp.mpr (by nlinarith)
-    have hlogW_ge1 : (1 : ℝ) ≤ Real.log W :=
-      (Real.le_log_iff_exp_le (by linarith)).mpr (le_trans exp_one_le_four (by linarith))
-    have hDivLe : W / Real.log W ≤ W := div_le_self (by linarith) hlogW_ge1
-    have hPos1 : 0 ≤ W / ((m : ℝ) + 1) := div_nonneg (by linarith) (by positivity)
-    calc
-      min (1 / 6 : ℝ) (c₀ / 4) * (W / Real.log W) * α_max
-        ≤ (c₀ / 4) * (W / Real.log W) * α_max :=
-          mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_right (min_le_right _ _) (div_nonneg (by linarith) hlogW_pos.le))
-            hα_pos.le
-      _ ≤ (c₀ / 4) * W * α_max :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hDivLe (by positivity)) hα_pos.le
-      _ = c₀ * ((α_max / 4) * W) := by ring
-      _ ≤ c₀ * ((α_max / 4) * Real.exp (α_max * (m : ℝ) / 3)) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hexp_gt (by linarith)) hc₀.le
-      _ ≤ W / ((m : ℝ) + 1) + c₀ * ((α_max / 4) * Real.exp (α_max * (m : ℝ) / 3)) := by
-          linarith
-
-/-- **Unconditional Certified-Envelope Obstruction for the Multi-Center Hermite–Padé Family**:
-For **every** `k ≥ 1`, `m ≥ 1`, `q ≥ 2`, `N₁ ≥ 1`, injective centers `z : Fin k → K`, per-center
-shift families `Bset : Fin k → Finset (Fin m → ℕ)` (`#(Bset j) = N₁`, `∑ β_i < paramD m q`), and
-shared base row family `rowA : ιA → Grid → K` spanning all multi-center Hasse–Schmidt Taylor-cone
-jets along `emb : MCGrid k m q → Grid`, `multicenter_coprime_jet_dvd` forces the certified height
-envelope `(W / (m + 1) + c₀ * (#ιA / N₁)) / α_max` to be at least
-`min (1 / 6) (c₀ / 4) * (W / Real.log W)` for all `W ≥ 16` and `c₀ > 0`. -/
-theorem multiCenter_certifiedUpperBound_obstruction {K : Type*} [Field K]
-    {c₀ W : ℝ} (hc₀ : 0 < c₀) (hW : 16 ≤ W)
-    {k m q N₁ : ℕ} (hk : 1 ≤ k) (hm : 1 ≤ m) (hq : 2 ≤ q) (hN₁ : 1 ≤ N₁)
-    {z : Fin k → K} (hz : Function.Injective z)
-    (Bset : Fin k → Finset (Fin m → ℕ))
-    (hB_card : ∀ j : Fin k, (Bset j).card = N₁)
-    (hB_lt : ∀ (j : Fin k) (β : Fin m → ℕ), β ∈ Bset j → ∑ i : Fin m, β i < paramD m q)
-    {Grid ιA : Type*} [Fintype ιA]
-    (emb : MCGrid k m q → Grid) (rowA : ιA → Grid → K)
-    (hSpan : ∀ (j : Fin k) (p : ℕ × (Fin m → ℕ)),
-      p ∈ minimalTaylorCone m q (Bset j) →
-      ∃ c : ιA → K, ∀ s : MCGrid k m q,
-        ∑ a : ιA, c a * rowA a (emb s) = mcJetRow k m q (z j) p s) :
-    ∃ j_max : Fin k,
-      min (1 / 6 : ℝ) (c₀ / 4) * (W / Real.log W) ≤
-        (W / ((m : ℝ) + 1) + c₀ * ((Fintype.card ιA : ℝ) / (N₁ : ℝ))) /
-          avgValuationGain m q (Bset j_max) := by
-  have hne : (Finset.univ : Finset (Fin k)).Nonempty :=
-    Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hk)
-  obtain ⟨j_max, _, _⟩ := Finset.exists_max_image Finset.univ
-    (fun j => avgValuationGain m q (Bset j)) hne
-  refine ⟨j_max, ?_⟩
-  have hBne : (Bset j_max).Nonempty := Finset.card_pos.mp (by rw [hB_card j_max]; omega)
-  obtain ⟨hα_pos, hα_le1⟩ := avgValuationGain_bounds (by omega : 1 ≤ q) hBne (hB_lt j_max)
-  have hRowAdd :=
-    multicenter_rowReduction_additive_row_budget hm hq hN₁ hz Bset hB_card hB_lt emb rowA hSpan
-  have hSingleLe :
-      (avgValuationGain m q (Bset j_max) / 4) *
-          Real.exp (avgValuationGain m q (Bset j_max) * (m : ℝ) / 3) ≤
-        (Fintype.card ιA : ℝ) / (N₁ : ℝ) := by
-    refine le_trans ?_ hRowAdd
-    exact Finset.single_le_sum
-      (f := fun j : Fin k =>
-        (avgValuationGain m q (Bset j) / 4) *
-          Real.exp (avgValuationGain m q (Bset j) * (m : ℝ) / 3))
-      (fun j _ => by
-        have hNeJ : (Bset j).Nonempty := Finset.card_pos.mp (by rw [hB_card j]; omega)
-        have hPosJ := (avgValuationGain_bounds (by omega : 1 ≤ q) hNeJ (hB_lt j)).1
-        exact mul_nonneg (by linarith) (Real.exp_pos _).le)
-      (Finset.mem_univ j_max)
-  refine (saddle_point_core_bound hc₀ hW hm hα_pos hα_le1).trans ?_
-  exact div_le_div_of_nonneg_right
-    (add_le_add le_rfl (mul_le_mul_of_nonneg_left hSingleLe hc₀.le)) hα_pos.le
-
-/-- **Unconditional Saddle-Point Obstruction for the Specified Multi-Center Hermite–Padé Family**:
-Over any number field `K`, for injective `1`-separated centers `z : Fin k → K` (`1 ≤ k`) and any
-base row family `rowA : ιA → Grid → K` spanning all multi-center Hasse–Schmidt Taylor-cone jets
-along `emb : MCGrid k m q → Grid` (`1 ≤ m`, `2 ≤ q`, `#(Bset j) = N₁ ≥ 1`), **both** the adelic
-gain partition inequality and the additive exponential row-budget inequality hold unconditionally
-(via `separated_centers_adelic_gain_partition` and `multicenter_rowReduction_additive_row_budget`),
-forcing `min (1 / 6) (c₀ / 4) * (W / Real.log W) ≤ G_tot` whenever
-`(t + G_tot) / (m + 1) + c₀ * (#ιA / N₁) ≤ ∑ j, avgValuationGain m q (Bset j) * G j` and
-`W ≤ t + G_tot` (`16 ≤ W`, `0 < c₀`). -/
-theorem multiCenter_pade_family_saddle_point_obstruction
-    {K : Type*} [Field K] [NumberField K]
-    {c₀ W t : ℝ} (hc₀ : 0 < c₀) (hW : 16 ≤ W)
-    {k m q N₁ : ℕ} (hk : 1 ≤ k) (hm : 1 ≤ m) (hq : 2 ≤ q) (hN₁ : 1 ≤ N₁)
-    {z : Fin k → K} (hz : Function.Injective z) (z_tilde : K)
-    (Bset : Fin k → Finset (Fin m → ℕ))
-    (hB_card : ∀ j : Fin k, (Bset j).card = N₁)
-    (hB_lt : ∀ (j : Fin k) (β : Fin m → ℕ), β ∈ Bset j → ∑ i : Fin m, β i < paramD m q)
-    {Grid ιA : Type*} [Fintype ιA]
-    (emb : MCGrid k m q → Grid) (rowA : ιA → Grid → K)
-    (hSpan : ∀ (j : Fin k) (p : ℕ × (Fin m → ℕ)),
-      p ∈ minimalTaylorCone m q (Bset j) →
-      ∃ c : ιA → K, ∀ s : MCGrid k m q,
-        ∑ a : ιA, c a * rowA a (emb s) = mcJetRow k m q (z j) p s)
-    (S_fin : Finset (NumberField.FinitePlace K))
-    (g_fin : NumberField.FinitePlace K → ℝ)
-    (g_arch : NumberField.InfinitePlace K → ℝ)
-    (g_fin_c : Fin k → NumberField.FinitePlace K → ℝ)
-    (g_arch_c : Fin k → NumberField.InfinitePlace K → ℝ)
-    (hsep_fin : ∀ v ∈ S_fin, ∀ i j : Fin k, i ≠ j → 1 ≤ v (z i - z j))
-    (hsep_arch : ∀ (w : NumberField.InfinitePlace K) (i j : Fin k), i ≠ j → 1 ≤ w (z i - z j))
-    (hg_fin_nn : ∀ v ∈ S_fin, 0 ≤ g_fin v)
-    (hg_arch_nn : ∀ w : NumberField.InfinitePlace K, 0 ≤ g_arch w)
-    (hfc_nn : ∀ (j : Fin k) (v : NumberField.FinitePlace K), v ∈ S_fin → 0 ≤ g_fin_c j v)
-    (hfc_le : ∀ (j : Fin k) (v : NumberField.FinitePlace K), v ∈ S_fin → g_fin_c j v ≤ g_fin v)
-    (hfc_supp : ∀ (j : Fin k) (v : NumberField.FinitePlace K),
-      v ∈ S_fin → 0 < g_fin_c j v → v (z_tilde - z j) < 1)
-    (hac_nn : ∀ (j : Fin k) (w : NumberField.InfinitePlace K), 0 ≤ g_arch_c j w)
-    (hac_le : ∀ (j : Fin k) (w : NumberField.InfinitePlace K), g_arch_c j w ≤ g_arch w)
-    (hac_supp : ∀ (j : Fin k) (w : NumberField.InfinitePlace K),
-      0 < g_arch_c j w → w (z_tilde - z j) < 1 / 2)
-    (hW_tot : W ≤ t + ((∑ v ∈ S_fin, g_fin v) +
-      ∑ w : NumberField.InfinitePlace K, (w.mult : ℝ) * g_arch w))
-    (hContra :
-      (t + ((∑ v ∈ S_fin, g_fin v) +
-          ∑ w : NumberField.InfinitePlace K, (w.mult : ℝ) * g_arch w)) / ((m : ℝ) + 1) +
-        c₀ * ((Fintype.card ιA : ℝ) / (N₁ : ℝ)) ≤
-      ∑ j : Fin k,
-        avgValuationGain m q (Bset j) *
-          ((∑ v ∈ S_fin, g_fin_c j v) +
-            ∑ w : NumberField.InfinitePlace K, (w.mult : ℝ) * g_arch_c j w)) :
-    min (1 / 6 : ℝ) (c₀ / 4) * (W / Real.log W) ≤
-      (∑ v ∈ S_fin, g_fin v) +
-        ∑ w : NumberField.InfinitePlace K, (w.mult : ℝ) * g_arch w := by
-  set G : Fin k → ℝ := fun j =>
-    (∑ v ∈ S_fin, g_fin_c j v) +
-      ∑ w : NumberField.InfinitePlace K, (w.mult : ℝ) * g_arch_c j w
-  set G_tot : ℝ :=
-    (∑ v ∈ S_fin, g_fin v) +
-      ∑ w : NumberField.InfinitePlace K, (w.mult : ℝ) * g_arch w
-  -- 1. Proved gain partition inequality
-  obtain ⟨hG_nn, hG_sum⟩ :=
-    separated_centers_adelic_gain_partition z z_tilde S_fin g_fin g_arch g_fin_c g_arch_c
-      hsep_fin hsep_arch hg_fin_nn hg_arch_nn hfc_nn hfc_le hfc_supp hac_nn hac_le hac_supp
-  -- 2. Proved additive CRT Hasse-Schmidt row-budget inequality
-  have hRowAdd :=
-    multicenter_rowReduction_additive_row_budget hm hq hN₁ hz Bset hB_card hB_lt emb rowA hSpan
-  -- 3. Maximize α_j across Fin k and apply saddle_point_core_bound
-  have hne : (Finset.univ : Finset (Fin k)).Nonempty :=
-    Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hk)
-  obtain ⟨j_max, _, hj_max⟩ := Finset.exists_max_image Finset.univ
-    (fun j => avgValuationGain m q (Bset j)) hne
-  set α_max := avgValuationGain m q (Bset j_max)
-  have hBneMax : (Bset j_max).Nonempty := Finset.card_pos.mp (by rw [hB_card j_max]; omega)
-  obtain ⟨hαm_pos, hαm_le1⟩ := avgValuationGain_bounds (by omega : 1 ≤ q) hBneMax (hB_lt j_max)
-  have hGainLe : (∑ j : Fin k, avgValuationGain m q (Bset j) * G j) ≤ α_max * G_tot := by
-    calc
-      ∑ j : Fin k, avgValuationGain m q (Bset j) * G j
-        ≤ ∑ j : Fin k, α_max * G j :=
-          Finset.sum_le_sum fun j hj => mul_le_mul_of_nonneg_right (hj_max j hj) (hG_nn j)
-      _ = α_max * ∑ j : Fin k, G j := (Finset.mul_sum _ _ _).symm
-      _ ≤ α_max * G_tot := mul_le_mul_of_nonneg_left hG_sum hαm_pos.le
-  have hSingleRow :
-      (α_max / 4) * Real.exp (α_max * (m : ℝ) / 3) ≤ (Fintype.card ιA : ℝ) / (N₁ : ℝ) := by
-    refine le_trans ?_ hRowAdd
-    exact Finset.single_le_sum
-      (f := fun j : Fin k =>
-        (avgValuationGain m q (Bset j) / 4) *
-          Real.exp (avgValuationGain m q (Bset j) * (m : ℝ) / 3))
-      (fun j _ => by
-        have hNeJ : (Bset j).Nonempty := Finset.card_pos.mp (by rw [hB_card j]; omega)
-        have hPosJ := (avgValuationGain_bounds (by omega : 1 ≤ q) hNeJ (hB_lt j)).1
-        exact mul_nonneg (by linarith) (Real.exp_pos _).le)
-      (Finset.mem_univ j_max)
-  have hEnvLeGtot :
-      (W / ((m : ℝ) + 1) + c₀ * ((α_max / 4) * Real.exp (α_max * (m : ℝ) / 3))) / α_max ≤
-        G_tot := by
-    rw [div_le_iff₀ hαm_pos, mul_comm G_tot α_max]
-    have hWdiv : W / ((m : ℝ) + 1) ≤ (t + G_tot) / ((m : ℝ) + 1) :=
-      div_le_div_of_nonneg_right hW_tot (by positivity)
-    have hCostLe := mul_le_mul_of_nonneg_left hSingleRow hc₀.le
-    linarith [hContra, hGainLe]
-  exact (saddle_point_core_bound hc₀ hW hm hαm_pos hαm_le1).trans hEnvLeGtot
 
 end TruthMines.MultiCenterPadeDeterminantBarriers

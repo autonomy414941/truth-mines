@@ -1,40 +1,59 @@
 import TruthMines.Frontier
 import TruthMines.MultiCenterPadeDeterminantBarriers.MultiCenterHasseRowBudget
 import TruthMines.MultiCenterPadeDeterminantBarriers.MultiCenterPadeDeterminantObstruction
+import TruthMines.MultiCenterPadeDeterminantBarriers.MultiCenterGridSRankAndConditionalObstructions
 import TruthMines.MultiCenterPadeDeterminantBarriers.SubspaceLocalProductAndGaloisJetBarrier
 
 /-!
 # Named Questions and Frontier for Multi-Center Hermite–Padé Determinant Barriers
 
-This module registers the verified structural obstruction theorems for multi-center `{0, 1, ∞}` and
-`k`-center Hermite–Padé determinant families alongside Alpöge's open effective Diophantine
-approximation frontier statements (`EffectiveSubspace.lean` and `EffectiveRoth.lean`, 2026-12-07):
+This module registers the verified full-grid and `gridS` structural theorems, finite-place and
+Product-Formula determinant estimates, and conditional fixed-cost saddle-point implications for
+multi-center `{0, 1, ∞}` and `k`-center Hermite–Padé determinant families alongside Alpöge's open
+effective Diophantine approximation frontier statements (`EffectiveSubspace.lean` and
+`EffectiveRoth.lean`, 2026-12-07):
 
-## Settled Structural Obstructions & Exact Identities
+## Settled Structural Results, Grid-Restriction Analysis & Conditional Implications
 
 1. **`MultiCenterHasseJetIndependenceAndAdditiveRowBudget`**:
    Over any field `K` (`K : Type`, `[Field K]`), Chinese-Remainder jet divisibility
    (`multicenter_coprime_jet_dvd`) makes all multi-center Hasse–Schmidt Taylor-cone jet rows
-   `K`-linearly independent across injective centers `z : Fin k → K`, forcing any shared base row
-   family `rowA : ιA → Grid → K` spanning all `k` center Taylor cones along `emb : MCGrid k m q → Grid`
-   (`1 ≤ m`, `2 ≤ q`, `#(Bset j) = N₁ ≥ 1`, `∀ β ∈ Bset j, ∑ i, β i < paramD m q`) to obey the
-   additive exponential row-budget lower bound
+   `K`-linearly independent on the full monomial grid `MCGrid k m q` across injective centers
+   `z : Fin k → K`, forcing any shared base row family `rowA : ιA → Grid → K` spanning all `k`
+   center Taylor cones along an embedding `emb : MCGrid k m q → Grid` (`1 ≤ m`, `2 ≤ q`,
+   `#(Bset j) = N₁ ≥ 1`, `∀ β ∈ Bset j, ∑ i, β i < paramD m q`) to obey the additive exponential
+   row-budget lower bound
    `∑ j : Fin k, (avgValuationGain m q (Bset j) / 4) * exp (avgValuationGain m q (Bset j) * m / 3) ≤ #ιA / N₁`.
-2. **`MultiCenterPadeAdelicBalanceAndSaddlePointObstruction`**:
-   Over any algebraic number field `K` (`[Field K] [NumberField K]`), the global Product Formula
-   determinant balance (`multiCenter_adelic_determinant_balance`) holds for every non-singular
-   square multi-center Hermite–Padé submatrix `multiCenterSubmatrix`, and combining the proved
-   `1`-separated adelic gain partition (`separated_centers_adelic_gain_partition`) with the proved
-   additive exponential row-budget (`multicenter_rowReduction_additive_row_budget`) forces the
-   unconditional sub-linear saddle-point obstruction `min (1 / 6) (c₀ / 4) * (W / log W) ≤ G_tot`
-   across the specified `k`-center Hermite–Padé determinant family (`16 ≤ W`, `0 < c₀`).
-3. **`EffectiveSubspaceThreeCuspAndBaseFieldProductIdentities`**:
+2. **`MultiCenterGridSRankDropAndNonzeroColumnRankBound`**:
+   Restricting from `MCGrid k m q` to the actual determinant columns `PastenCol m q v_vec`
+   (`gridS m q v_vec`) can lower the rank of the full `r ≤ m` Taylor cones: over `ℚ` at
+   `k = m = q = 2`, `v_vec = ![0, 1]`, `z = ![1, -1]`, and `Bset _ = {0}`, the six full-cone rows
+   `(±1, (r, 0))` (`r = 0, 1, 2`) satisfy
+   `15 R(1,0) - 7 R(1,1) + 2 R(1,2) = 15 R(-1,0) + 7 R(-1,1) + 2 R(-1,2) = (n - 3)(n - 5)` on
+   `gridS 2 2 ![0, 1]` and are linearly dependent (`gridS_twoCenter_fullCone_rank_drop_witness`).
+   Conversely, for injective **nonzero** centers `z : Fin k → K` (`∀ j, z j ≠ 0`) under
+   `gridS`-only spanning `hSpanGrid` (`2 ≤ m`, `2 ≤ q`, `1 ≤ N₁`), the `r = 0` slices
+   `zeroOrderTaylorCone m q (Bset j)` remain unconditionally linearly independent on `gridS` for
+   every center and jointly across every distinct pair `j₁ ≠ j₂`
+   (`gridS_rowReduction_nonzero_row_budget`).
+3. **`MultiCenterPadeAdelicBalanceAndSaddlePointObstruction`**:
+   Over any algebraic number field `K` (`[Field K] [NumberField K]`), combining the unconditional
+   `1`-separated adelic gain partition (`separated_centers_adelic_gain_partition`) with the
+   full-grid additive exponential row budget (`multicenter_rowReduction_additive_row_budget`) yields
+   the **conditional** fixed-cost implication `min (1 / 6) (c₀ / 4) * (W / log W) ≤ G_tot` under
+   full-grid `MCGrid` spanning `hSpan`, `W ≤ t + G_tot` (`16 ≤ W`, `0 < c₀`), and the explicit
+   reverse-balance lower-bound hypothesis
+   `hContra : (t + G_tot) / (m + 1) + c₀ * (#ιA / N₁) ≤ ∑ j, avgValuationGain m q (Bset j) * G j`
+   (see also `multiCenter_adelic_determinant_balance` for the Product-Formula weighted-gain upper
+   bound under `hArchBound`, and `gridS_pade_family_saddle_point_obstruction` for the `gridS`
+   nonzero-center conditional counterpart).
+4. **`EffectiveSubspaceThreeCuspAndBaseFieldProductIdentities`**:
    Over any algebraic number field `K`, the adaptive `{0, 1, ∞}` non-archimedean Subspace frame
    `threeCuspFiniteFrame` decomposes `-log` of the local normalized Subspace factor identically into
    the sum of the `{0, 1, ∞}` cusp proximity gains (`threeCusp_subspace_nonarch_local_product_and_gain_eq`),
    while diagonally embedding coprime rationals `![(p : K), (q : K)]` under `rothBaseForms α` yields
    the exact `[K : ℚ]`-scaled closed-form `leftHandSide` product (`baseField_subspace_roth_form_leftHandSide_collapse`).
-4. **`SinglePointGaloisJetExponentBarrier`**:
+5. **`SinglePointGaloisJetExponentBarrier`**:
    For any irreducible `f ∈ ℚ[X]` with real root `α ∈ ℝ` and any integer polynomial jet `G ∈ ℤ[X]`
    of degree `≤ D_rem` vanishing at `α` to multiplicity `≥ M_rem ≥ 1` and non-vanishing at `p / q`
    (`1 ≤ q`), Galois divisibility `f ^ M_rem ∣ G.map (Int.castRingHom ℚ)` forces
@@ -55,12 +74,13 @@ open TruthMines.NumberFieldSubexponentialAbc
 
 /-! ## Settled questions -/
 
-/-- **Additive Multi-Center Hasse–Schmidt Taylor-Cone Row-Budget Theorem**:
+/-- **Full-Grid (`MCGrid`) Additive Multi-Center Hasse–Schmidt Taylor-Cone Row-Budget Theorem**:
 For every field `K` (`[Field K]`), `1 ≤ m`, `2 ≤ q`, `1 ≤ N₁`, injective centers `z : Fin k → K`,
 per-center shift families `Bset : Fin k → Finset (Fin m → ℕ)` with `(Bset j).card = N₁` and
 `∑ i, β i < paramD m q` for all `β ∈ Bset j`, and any finite row family `rowA : ιA → Grid → K`
-spanning all multi-center Taylor-cone jet rows `mcJetRow k m q (z j) p` (`p ∈ minimalTaylorCone m q (Bset j)`)
-along `emb : MCGrid k m q → Grid`, both `#ιA ≥ ∑ j, #(minimalTaylorCone m q (Bset j))` and
+spanning all multi-center Taylor-cone jet rows `mcJetRow k m q (z j) p`
+(`p ∈ minimalTaylorCone m q (Bset j)`) on the full monomial grid `MCGrid k m q` along
+`emb : MCGrid k m q → Grid`, both `#ιA ≥ ∑ j, #(minimalTaylorCone m q (Bset j))` and
 `∑ j : Fin k, (avgValuationGain m q (Bset j) / 4) * Real.exp (avgValuationGain m q (Bset j) * (m : ℝ) / 3) ≤ (#ιA : ℝ) / (N₁ : ℝ)`
 hold unconditionally. -/
 @[open_question, search_keys "Hermite Pade" "multicenter" "Hasse derivative" "Taylor cone" "row budget"]
@@ -88,15 +108,64 @@ theorem multiCenterHasseJetIndependenceAndAdditiveRowBudget_proved :
   exact ⟨multicenter_rowSpan_card_ge_sum_cones (by omega) hz Bset emb rowA hSpan,
     multicenter_rowReduction_additive_row_budget hm hq hN₁ hz Bset hB_card hB_lt emb rowA hSpan⟩
 
-/-- **Unconditional Gain-Partition, Adelic Determinant Balance, and `W / log W` Saddle-Point
-Obstruction for Specified Multi-Center Hermite–Padé Determinant Families**:
+/-- **`gridS` Full-Cone Rank-Drop Witness and Nonzero-Center `r = 0` Column-Rank Bounds**:
+On `PastenCol 2 2 ![0, 1]` (`gridS 2 2 ![0, 1]`) over `ℚ`, the full two-center Taylor-cone family
+for centers `![1, -1]` and `Bset _ = {0}` fails to be linearly independent because all shifted
+exponents satisfy `2 ≤ shiftedX 2 2 s ≤ 6` (`15 R(1,0) - 7 R(1,1) + 2 R(1,2) = 15 R(-1,0) +
+7 R(-1,1) + 2 R(-1,2)`). Conversely, over any field `K` (`2 ≤ m`, `2 ≤ q`, `1 ≤ N₁`,
+`∀ i, 2 * |v_vec i| ≤ m * q`), for injective **nonzero** centers `z : Fin k → K` (`∀ j, z j ≠ 0`),
+spanning the cones on `gridS m q v_vec` alone (`hSpanGrid`) forces both single-center and pairwise
+two-center exponential row-budget lower bounds via `zeroOrderTaylorCone` independence. -/
+@[open_question, search_keys "gridS rank drop" "PastenCol" "zeroOrderTaylorCone" "column rank" "multicenter Pade"]
+def MultiCenterGridSRankDropAndNonzeroColumnRankBound : Prop :=
+  (¬ LinearIndependent ℚ
+    (fun idx : Fin 2 × {p // p ∈ minimalTaylorCone 2 2 {(0 : Fin 2 → ℕ)}} =>
+      fun s : PastenCol 2 2 (![0, 1] : Fin 2 → ℤ) =>
+        mcCenterHasseGridRow 2 2 (![(1 : ℚ), -1] idx.1) idx.2.1 s.1)) ∧
+  (∀ (K ιA : Type) [Field K] [Fintype ιA]
+    (k m q N₁ : ℕ), 2 ≤ m → 2 ≤ q → 1 ≤ N₁ →
+    ∀ (v_vec : Fin m → ℤ), (∀ i : Fin m, 2 * |v_vec i| ≤ (m : ℤ) * (q : ℤ)) →
+      ∀ (z : Fin k → K), Function.Injective z → (∀ j : Fin k, z j ≠ 0) →
+        ∀ (Bset : Fin k → Finset (Fin m → ℕ)),
+          (∀ j : Fin k, (Bset j).card = N₁) →
+          (∀ (j : Fin k) (β : Fin m → ℕ), β ∈ Bset j → ∑ i : Fin m, β i < paramD m q) →
+          ∀ (rowA : ιA → (ℤ × (Fin m → ℕ)) → K)
+            (X_coeff : Fin k → (ℕ × (Fin m → ℕ)) → ιA → K),
+            (∀ (j : Fin k) (p : ℕ × (Fin m → ℕ)),
+              p ∈ minimalTaylorCone m q (Bset j) →
+              ∀ s ∈ gridS m q v_vec,
+                ∑ a : ιA, X_coeff j p a * rowA a s = mcCenterHasseGridRow m q (z j) p s) →
+            (∀ j : Fin k,
+              (avgValuationGain m q (Bset j) / 4) *
+                Real.exp (avgValuationGain m q (Bset j) * (m : ℝ) / 3) ≤
+                  (Fintype.card ιA : ℝ) / (N₁ : ℝ)) ∧
+            (∀ j₁ j₂ : Fin k, j₁ ≠ j₂ →
+              (avgValuationGain m q (Bset j₁) / 4) *
+                Real.exp (avgValuationGain m q (Bset j₁) * (m : ℝ) / 3) +
+              (avgValuationGain m q (Bset j₂) / 4) *
+                Real.exp (avgValuationGain m q (Bset j₂) * (m : ℝ) / 3) ≤
+                  (Fintype.card ιA : ℝ) / (N₁ : ℝ)))
+
+theorem multiCenterGridSRankDropAndNonzeroColumnRankBound_proved :
+    MultiCenterGridSRankDropAndNonzeroColumnRankBound := by
+  refine ⟨gridS_twoCenter_fullCone_rank_drop_witness.2.2, ?_⟩
+  intro K ιA _ _ k m q N₁ hm hq hN₁ v_vec hv z hz hz_nz Bset hB_card hB_lt rowA X_coeff hSpanGrid
+  obtain ⟨h1, h2⟩ :=
+    gridS_rowReduction_nonzero_row_budget hm hq hN₁ hv hz hz_nz Bset hB_card hB_lt
+      rowA X_coeff hSpanGrid
+  exact ⟨fun j => (h1 j).2, fun j₁ j₂ hj12 => (h2 j₁ j₂ hj12).2⟩
+
+/-- **Conditional Fixed-Cost Reverse-Balance Saddle-Point Implication under Full-Grid `MCGrid`
+Spanning and `1`-Separated Gain Partition**:
 Over every algebraic number field `K`, for injective `1`-separated centers `z : Fin k → K` (`1 ≤ k`),
 per-center shift sets `Bset : Fin k → Finset (Fin m → ℕ)` (`1 ≤ m`, `2 ≤ q`, `#(Bset j) = N₁ ≥ 1`,
 `∑ i, β i < paramD m q`), and any shared base row family `rowA : ιA → Grid → K` spanning all
-multi-center Taylor-cone jets along `emb : MCGrid k m q → Grid`, both the adelic gain partition
-`∑ j, G j ≤ G_tot` and the additive exponential row budget hold unconditionally, forcing
+multi-center Taylor-cone jets on the full monomial grid `MCGrid k m q` along
+`emb : MCGrid k m q → Grid`, combining the unconditional adelic gain partition `∑ j, G j ≤ G_tot`
+and full-grid additive exponential row budget conditionally implies
 `min (1 / 6) (c₀ / 4) * (W / Real.log W) ≤ G_tot` whenever `W ≤ t + G_tot` (`16 ≤ W`, `0 < c₀`) and
-`(t + G_tot) / (m + 1) + c₀ * (#ιA / N₁) ≤ ∑ j, avgValuationGain m q (Bset j) * G j`. -/
+the reverse-balance lower-bound hypothesis
+`(t + G_tot) / (m + 1) + c₀ * (#ιA / N₁) ≤ ∑ j, avgValuationGain m q (Bset j) * G j` holds. -/
 @[open_question, search_keys "multicenter Hermite Pade" "adelic determinant" "saddle point obstruction" "abc barrier" "Pasten 2026"]
 def MultiCenterPadeAdelicBalanceAndSaddlePointObstruction : Prop :=
   ∀ (K Grid ιA : Type) [Field K] [NumberField K] [Fintype ιA]
