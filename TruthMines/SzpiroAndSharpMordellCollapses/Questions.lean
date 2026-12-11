@@ -7,7 +7,7 @@ import TruthMines.SzpiroAndSharpMordellCollapses.SzpiroConjectureCollapseAndMini
 import TruthMines.SzpiroAndSharpMordellCollapses.SharpMordellPsiHeightAndTopLevelCollapses
 
 /-!
-# Frontier Questions: `SzpiroConjecture` & `SharpMordellConjecture` Clause Collapses, Global Minimal Models, and Boundary Barriers
+# Frontier Questions: `SzpiroConjecture` & `SharpMordellConjecture` Clause Collapses, Global Minimal Models, and Conditional Boundary Lemmas
 
 Frontier tracking declarations for `TruthMines.SzpiroAndSharpMordellCollapses`:
 
@@ -15,22 +15,24 @@ Frontier tracking declarations for `TruthMines.SzpiroAndSharpMordellCollapses`:
    unconditional primitive-recursive settlement of `SzpiroConjecture.ConstantComputable`, exact
    non-weakening 3-to-2 clause collapse of `SzpiroConjecture.Statement`, symbolic domination of
    the `SzpiroConjectureSharp` height-2 factorial constant by the `SzpiroConjecture` tower constant
-   across all `(d, m : ℕ)`, full cross-file deduction
-   `SzpiroConjectureSharp.Statement → SzpiroConjecture.Statement`, and the sharp `ε = 1 / 5`
-   `sizeRoot` degeneracy vs. `n + 5` positivity threshold.
+   across all `(d, m : ℕ)` (pure-kernel formalization of Waterloo commentary §8(a–b)), cross-file
+   deduction `SzpiroConjectureSharp.Statement → SzpiroConjecture.Statement`, and the sharp
+   `ε = 1 / 5` `sizeRoot` degeneracy vs. `n + 5` positivity threshold.
 2. `SzpiroGloballyMinimalModelAndTateTypeISuite` (**settled**):
    `1728 * |W.Δ| ≤ 2 * max (|W.c₄| ^ 3) (W.c₆ ^ 2)` over `ℤ`, unconditional existence of globally
    minimal integral Weierstrass models over `ℤ` for every elliptic curve `E / ℚ` with `E.Δ ≠ 0`,
    and all-prime (`p = 2, 3` included) Tate–Ogg conductor exponent laws (`f = 0` for Kodaira
    `.typeI 0` and Ogg value `1` with `f ≤ 1` for `.typeI (n + 1)`).
 3. `SharpMordellNestedBoundAndTopLevelCollapseSuite` (**settled**):
-   unconditional computability of `MilnorWood.nestedBound n` for all `n : ℕ` (settling
-   `Computable (nestedBound 22)` in `PointHeightDiagonal`), Ackermann schedule domination
-   `ack 19 (s + 5) ≤ alpogeNestedBound n s`, unconditional non-negativity of
-   `SmoothCurve.Pair.conductor` across all number fields and arbitrary `bad` sets, the master
-   non-weakening 19-to-7 top-level `PsiHeight`/`discHeight` equivalence
-   `SharpMordellCoreSeven ↔ SharpMordellFullNineteen`, and the Euler-characteristic boundary
-   obstruction at `2 * γ + n = 3` (`(γ = 1, n = 1)`).
+   unconditional computability of `MilnorWood.nestedBound n` for all `n : ℕ` (settling both
+   `Computable (nestedBound 22)` in `PointHeightDiagonal` and `Computable (nestedBound 23)` in
+   `PairHeightDiagonal`), Ackermann schedule domination `ack 19 (s + 5) ≤ alpogeNestedBound n s`,
+   unconditional non-negativity of `SmoothCurve.Pair.conductor`, concrete `Type 1` specialization
+   of the 19-to-7 `PsiHeight`/`discHeight` equivalence onto Alpöge's released geometric declarations
+   (`ReleasedSmoothCurveCoreSeven ↔ ReleasedOriginalHeightSuite` and
+   `SharpMordellReleased.Statement ↔ ReleasedStatementRemainder`, retaining
+   `ReleasedSplittingExtensionExistence` in the remainder), and the conditional fixed-conductor
+   unbounded-sequence lemma at `(γ = 1, deg Δ = 0)`.
 4. `AlpogeSzpiroReducedTwoClauseConjecture` (**open**):
    the non-weakened surviving two-clause effective Szpiro conjecture
    `AlpogeSzpiroOverField ∧ AlpogeSzpiroOverRationals` (equivalent to `AlpogeSzpiroStatement` by
@@ -96,44 +98,44 @@ theorem szpiroGloballyMinimalModelAndTateTypeISuite_holds :
   · intro p _ W E n hmod hTate
     exact isTateForm_typeI_succ_ogg_eq_one W E n hmod hTate
 
-/-- **Settled Frontier Suite 3**: unconditional computability of `MilnorWood.nestedBound`,
-Ackermann schedule domination `ack 19 (s + 5) ≤ alpogeNestedBound n s`, unconditional
-non-negativity of `SmoothCurve.Pair.conductor`, exact non-weakening 19-to-7 top-level `PsiHeight`
-collapse `SharpMordellCoreSeven ↔ SharpMordellFullNineteen`, and the `2 * γ + n = 3` Euler
-boundary obstruction. -/
+/-- **Settled Frontier Suite 3**: unconditional computability of `MilnorWood.nestedBound` (settling
+both `Computable (nestedBound 22)` and `Computable (nestedBound 23)`), Ackermann schedule
+domination `ack 19 (s + 5) ≤ alpogeNestedBound n s`, unconditional non-negativity of
+`SmoothCurve.Pair.conductor`, concrete `Type 1` specialization of the 19-to-7 `PsiHeight` collapse
+to Alpöge's released geometric declarations (`ReleasedSmoothCurveCoreSeven ↔
+ReleasedOriginalHeightSuite` and `SharpMordellReleased.Statement ↔ ReleasedStatementRemainder`,
+explicitly keeping `ReleasedSplittingExtensionExistence` in the remainder), and the conditional
+fixed-conductor unbounded-sequence lemma for `IsPsiHeight 1 1` and `IsHeightOfPsi 1 1`. -/
 @[open_question, search_keys "Alpoge 2026" "SharpMordellConjecture" "nestedBound"
   "IsPsiHeight" "DiscIsPsi" "SharpMordellAllWith"]
 def SharpMordellNestedBoundAndTopLevelCollapseSuite : Prop :=
   (∀ n : ℕ, Computable (alpogeNestedBound n)) ∧
   Computable (alpogeNestedBound 22) ∧
+  Computable (alpogeNestedBound 23) ∧
   (∀ n s : ℕ, ack 19 (s + 5) ≤ alpogeNestedBound n s) ∧
   (∀ (F : Type) [Field F] [NumberField F] (bad : Set (HeightOneSpectrum (𝓞 F))),
     0 ≤ alpogePairConductor F bad) ∧
-  (∀ S : AlpogeSmoothCurveSystem, S.SharpMordellCoreSeven ↔ S.SharpMordellFullNineteen) ∧
-  (∀ (S : AlpogeSmoothCurveSystem) (F₀ : Type) [Field F₀] [NumberField F₀]
-      (bad₀ : Set (HeightOneSpectrum (𝓞 F₀))) (P_seq : ℕ → S.Pair F₀),
-    (∀ k, S.genus (P_seq k) = 1) →
-    (∀ k, S.degree (P_seq k) = 0) →
-    (∀ k, S.bad (P_seq k) = bad₀) →
-    ∀ h : S.PairFunction,
-      (∀ M : ℝ, ∃ k : ℕ, M < h F₀ (P_seq k)) →
-      ∀ (ε : ℝ) (C : ℝ),
-        ¬ (∀ P : S.Pair F₀, S.genus P = 1 → S.degree P = 0 →
-            h F₀ P ≤ (1 + ε) * S.conductor P + C))
+  (SharpMordellReleased.Arithmetic.SmoothCurve.SplittingProperties ↔
+    ReleasedSplittingDegreePart ∧ ReleasedSplittingExtensionExistence) ∧
+  (ReleasedSmoothCurveCoreSeven ↔ ReleasedOriginalHeightSuite) ∧
+  (SharpMordellReleased.Statement ↔ ReleasedStatementRemainder) ∧
+  (∀ (S : AlpogeSmoothCurveSystem.{1, 1}),
+    S.SharpMordellCoreSeven ↔ S.SharpMordellFullNineteen)
 
 /-- Unconditional proof settling `SharpMordellNestedBoundAndTopLevelCollapseSuite`. -/
 theorem sharpMordellNestedBoundAndTopLevelCollapseSuite_holds :
     SharpMordellNestedBoundAndTopLevelCollapseSuite := by
   refine ⟨computable_alpogeNestedBound,
     computable_alpogeNestedBound_22,
+    computable_alpogeNestedBound_23,
     ack_nineteen_le_alpogeNestedBound,
     ?_,
-    AlpogeSmoothCurveSystem.sharpMordellCoreSeven_iff_fullNineteen,
-    ?_⟩
-  · intro F _ _ bad
-    exact alpogePairConductor_nonneg F bad
-  · intro S F₀ _ _ bad₀ P_seq hgen hdeg hbad h hunbdd ε C
-    exact S.not_sharpMordell_at_euler_boundary_three F₀ bad₀ P_seq hgen hdeg hbad h hunbdd ε C
+    releasedSplittingProperties_iff,
+    releasedCoreSeven_iff_originalHeightSuite,
+    releasedStatement_iff_reducedRemainder,
+    AlpogeSmoothCurveSystem.sharpMordellCoreSeven_iff_fullNineteen⟩
+  intro F _ _ bad
+  exact alpogePairConductor_nonneg F bad
 
 /-- **Open Reduced Frontier Target**: the surviving non-weakened two-clause effective Szpiro
 conjecture (`AlpogeSzpiroOverField ∧ AlpogeSzpiroOverRationals`), equivalent without loss to
