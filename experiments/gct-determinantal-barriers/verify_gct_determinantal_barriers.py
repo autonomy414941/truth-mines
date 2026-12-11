@@ -191,7 +191,108 @@ def verify_odd_skew_border_and_padded_rep() -> dict[str, object]:
     return {"q30_value": q30, "padded_ks_verified": [0, 1, 2]}
 
 
+def _poly_add(a: dict[tuple[int, ...], int], b: dict[tuple[int, ...], int]) -> dict[tuple[int, ...], int]:
+    out = dict(a)
+    for exp, coeff in b.items():
+        nv = out.get(exp, 0) + coeff
+        if nv == 0:
+            out.pop(exp, None)
+        else:
+            out[exp] = nv
+    return out
+
+
+def _poly_sub(a: dict[tuple[int, ...], int], b: dict[tuple[int, ...], int]) -> dict[tuple[int, ...], int]:
+    return _poly_add(a, {k: -v for k, v in b.items()})
+
+
+def _poly_mul(a: dict[tuple[int, ...], int], b: dict[tuple[int, ...], int]) -> dict[tuple[int, ...], int]:
+    out: dict[tuple[int, ...], int] = {}
+    for ea, ca in a.items():
+        for eb, cb in b.items():
+            exp = tuple(x + y for x, y in zip(ea, eb))
+            nv = out.get(exp, 0) + ca * cb
+            if nv == 0:
+                out.pop(exp, None)
+            else:
+                out[exp] = nv
+    return out
+
+
+def _det_three_poly(
+    mat: Sequence[Sequence[dict[tuple[int, ...], int]]],
+) -> dict[tuple[int, ...], int]:
+    t0 = _poly_mul(
+        mat[0][0],
+        _poly_sub(_poly_mul(mat[1][1], mat[2][2]), _poly_mul(mat[1][2], mat[2][1])),
+    )
+    t1 = _poly_mul(
+        mat[0][1],
+        _poly_sub(_poly_mul(mat[1][0], mat[2][2]), _poly_mul(mat[1][2], mat[2][0])),
+    )
+    t2 = _poly_mul(
+        mat[0][2],
+        _poly_sub(_poly_mul(mat[1][0], mat[2][1]), _poly_mul(mat[1][1], mat[2][0])),
+    )
+    return _poly_add(_poly_sub(t0, t1), t2)
+
+
+def is_linear_form_matrix_three(
+    mat: Sequence[Sequence[dict[tuple[int, ...], int]]], num_vars: int
+) -> bool:
+    for row in mat:
+        for entry in row:
+            for exp, coeff in entry.items():
+                if coeff != 0 and sum(exp[:num_vars]) != 1:
+                    return False
+    return True
+
+
 def verify_border_invariant_vanishing() -> dict[str, object]:
+    # Variables 0..8 are (x0, x1, x2, s00, s01, s02, s11, s12, s22); index 9 is degeneration T.
+    def var_mon(idx: int, t_pow: int = 0, scale: int = 1) -> dict[tuple[int, ...], int]:
+        e = [0] * 10
+        e[idx] = 1
+        e[9] = t_pow
+        return {tuple(e): scale}
+
+    x_vars = [var_mon(0), var_mon(1), var_mon(2)]
+    sym_idx = [[3, 4, 5], [4, 6, 7], [5, 7, 8]]
+    pencil: list[list[dict[tuple[int, ...], int]]] = [[{} for _ in range(3)] for _ in range(3)]
+    skew = [
+        [{}, var_mon(2, 0, -1), var_mon(1, 0, 1)],
+        [var_mon(2, 0, 1), {}, var_mon(0, 0, -1)],
+        [var_mon(1, 0, -1), var_mon(0, 0, 1), {}],
+    ]
+    for i in range(3):
+        for j in range(3):
+            pencil[i][j] = _poly_add(skew[i][j], var_mon(sym_idx[i][j], t_pow=1, scale=1))
+
+    if not is_linear_form_matrix_three(pencil, 9):
+        raise ValueError("Odd-skew border pencil must be a 3x3 matrix of linear forms")
+
+    det_pencil = _det_three_poly(pencil)
+    q30_poly: dict[tuple[int, ...], int] = {}
+    for i in range(3):
+        for j in range(3):
+            term = _poly_mul(_poly_mul(x_vars[i], var_mon(sym_idx[i][j])), x_vars[j])
+            q30_poly = _poly_add(q30_poly, term)
+
+    cubic_monomials_checked = 0
+    limit_from_single_det: dict[tuple[int, ...], int] = {}
+    for exp, coeff in det_pencil.items():
+        if sum(exp[:9]) != 3:
+            raise ValueError("Determinant of 3x3 linear-form matrix must be cubic in variables 0..8")
+        if exp[9] < 1:
+            raise ValueError("T^0 coefficient of odd-skew border determinant did not vanish")
+        if exp[9] == 1:
+            e0 = tuple(list(exp[:9]) + [0])
+            limit_from_single_det[e0] = coeff
+        cubic_monomials_checked += 1
+
+    if limit_from_single_det != q30_poly:
+        raise ValueError("T^1 cubic-monomial coefficient tuple of det(A(x) + T S) != Q_{3,0}(x, S)")
+
     k, delta = 2, 2
     for t in range(1, 5):
         u_t = 2 + t
@@ -203,7 +304,12 @@ def verify_border_invariant_vanishing() -> dict[str, object]:
     c_at_zero = (4, 6, 9)
     if c_at_zero[0] * c_at_zero[2] - c_at_zero[1] * c_at_zero[1] != 0:
         raise ValueError("Invariant failed to vanish on border limit")
-    return {"degree_tested": delta, "shift_order": k}
+    return {
+        "degree_tested": delta,
+        "shift_order": k,
+        "q30_nonzero_cubic_monomials": len(q30_poly),
+        "single_det_terms_checked": cubic_monomials_checked,
+    }
 
 
 def nonfree_cokernel_three_by_three_cubic(

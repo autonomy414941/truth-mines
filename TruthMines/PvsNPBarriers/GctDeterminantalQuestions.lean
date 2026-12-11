@@ -59,9 +59,15 @@ theorem allCharacteristicKernelDegreeDeterminantalGapAndSharpness_proved :
 Orbit-Closure Invariant Blindness (`arXiv:2611.03554v1`, §§2, 6.2; `arXiv:1604.06431`)**:
 over every commutative ring `R`:
 (1) `det(oddSkewMatrix x + t • S) = t * oddSkewCubicForm x S + t^3 * det(S)` (`3 × 3` border limit),
-(2) `det(paddedOddSkewMatrix x S U V Z) = paddedOddSkewForm x S U V Z` at size `k + 7`, and
-(3) every homogeneous polynomial invariant `I` vanishing on `3 × 3` determinants over `Polynomial R`
-vanishes on `Q_{3,0}` (`oddSkewCubicForm`). -/
+(2) `det(paddedOddSkewMatrix x S U V Z) = paddedOddSkewForm x S U V Z` at size `k + 7`,
+(3) for every variable set `σ`, linear-form vector `x : Fin 3 → MvPolynomial σ R`, and `3 × 3`
+linear-form matrix `S : Matrix (Fin 3) (Fin 3) (MvPolynomial σ R)`, every homogeneous polynomial
+invariant `I ∈ MvPolynomial (CubicMonomial σ) R` on `Sym³(V*)` vanishing on the cubic-monomial
+coefficient tuple `cubicCoeffVec M.det` of **one** determinant `M.det` for every `3 × 3` matrix of
+linear forms `M : Matrix (Fin 3) (Fin 3) (MvPolynomial σ (Polynomial R))` vanishes at
+`cubicCoeffVec (oddSkewCubicForm x S)`, and
+(4) the universal nine-variable cubic form `universalOddSkewCubicForm R` is `3`-homogeneous with
+symmetric `universalOddSkewSymmMatrix R` and nonzero `cubicCoeffVec (universalOddSkewCubicForm ℤ)`. -/
 @[open_question, search_keys "geometric complexity theory" "border determinantal complexity" "orbit closure" "VP vs VNP" "arXiv:2611.03554" "arXiv:1604.06431"]
 def GctOddSkewBorderLimitAndOrbitClosureInvariantBlindness : Prop :=
   (∀ (R : Type) [CommRing R] (x : Fin 3 → R) (S : Matrix (Fin 3) (Fin 3) R),
@@ -72,18 +78,27 @@ def GctOddSkewBorderLimitAndOrbitClosureInvariantBlindness : Prop :=
     (Z : Matrix (Fin k) (Fin k) R),
     Fintype.card (PaddedOddSkewIndex k) = k + 7 ∧
     (paddedOddSkewMatrix x S U V Z).det = paddedOddSkewForm x S U V Z) ∧
-  (∀ (R ι : Type) [CommRing R] (δ : ℕ) (I : MvPolynomial ι R),
+  (∀ (R σ : Type) [CommRing R] (δ : ℕ) (I : MvPolynomial (CubicMonomial σ) R),
     I.IsHomogeneous δ →
-    ∀ (x : ι → Fin 3 → R) (S : ι → Matrix (Fin 3) (Fin 3) R),
-      (∀ M : ι → Matrix (Fin 3) (Fin 3) (Polynomial R),
-        MvPolynomial.aeval (fun i => (M i).det) I = 0) →
-      MvPolynomial.eval (fun i => oddSkewCubicForm (x i) (S i)) I = 0)
+    ∀ (x : Fin 3 → MvPolynomial σ R), (∀ a : Fin 3, (x a).IsHomogeneous 1) →
+    ∀ (S : Matrix (Fin 3) (Fin 3) (MvPolynomial σ R)), IsLinearFormMatrix S →
+      (∀ M : Matrix (Fin 3) (Fin 3) (MvPolynomial σ (Polynomial R)),
+        IsLinearFormMatrix M →
+        MvPolynomial.aeval (cubicCoeffVec M.det) I = 0) →
+      MvPolynomial.eval (cubicCoeffVec (oddSkewCubicForm x S)) I = 0) ∧
+  ((universalOddSkewSymmMatrix ℤ).IsSymm ∧
+   (universalOddSkewCubicForm ℤ).IsHomogeneous 3 ∧
+   cubicCoeffVec (universalOddSkewCubicForm ℤ) ≠ 0)
 
 /-- Unconditional formal proof of `GctOddSkewBorderLimitAndOrbitClosureInvariantBlindness`. -/
 theorem gctOddSkewBorderLimitAndOrbitClosureInvariantBlindness_proved :
     GctOddSkewBorderLimitAndOrbitClosureInvariantBlindness :=
   ⟨fun _ _ x S hS t => det_oddSkewBorderPencil x S hS t,
    fun _ _ k x S U V Z => ⟨card_paddedOddSkewIndex k, det_paddedOddSkewMatrix x S U V Z⟩,
-   fun _ _ _ _ I hI x S hDet => gct_invariant_blind_to_oddSkewCubicForm I hI x S hDet⟩
+   fun _ _ _ _ I hI x hx S hS hDet =>
+     gct_invariant_blind_to_oddSkewCubicForm I hI x hx S hS hDet,
+   ⟨isSymm_universalOddSkewSymmMatrix ℤ,
+    isHomogeneous_universalOddSkewCubicForm ℤ,
+    cubicCoeffVec_universalOddSkewCubicForm_ne_zero ℤ⟩⟩
 
 end TruthMines.PvsNPBarriers

@@ -1535,55 +1535,226 @@ theorem homogeneous_invariant_vanishes_on_border_limit {R ι : Type*} [CommRing 
   rw [hlhs, hcomp] at hev0
   exact hev0
 
+/-- Exponents of degree-three monomials in variables `σ`, indexing the coordinate space
+`Sym³(V*)` of homogeneous cubic forms in `MvPolynomial σ A`. -/
+abbrev CubicMonomial (σ : Type*) : Type _ :=
+  { μ : σ →₀ ℕ // μ.degree = 3 }
+
+/-- Coordinate vector in `Sym³(V*)` of a polynomial `F : MvPolynomial σ A`, extracting the
+coefficient of every cubic monomial `μ : CubicMonomial σ`. -/
+def cubicCoeffVec {A σ : Type*} [CommSemiring A] (F : MvPolynomial σ A) :
+    CubicMonomial σ → A :=
+  fun μ => F.coeff μ.1
+
+/-- A matrix over `MvPolynomial σ A` is a matrix of linear forms if every entry is homogeneous
+of degree one in the variables `σ`. -/
+def IsLinearFormMatrix {A σ m n : Type*} [CommSemiring A]
+    (M : Matrix m n (MvPolynomial σ A)) : Prop :=
+  ∀ i : m, ∀ j : n, (M i j).IsHomogeneous 1
+
+/-- Mapping coefficients of a homogeneous multivariate polynomial along a ring homomorphism
+preserves homogeneity of the same total degree. -/
+lemma isHomogeneous_map_of_isHomogeneous {R A σ : Type*} [CommSemiring R] [CommSemiring A]
+    (φ : R →+* A) {n : ℕ} {p : MvPolynomial σ R} (hp : p.IsHomogeneous n) :
+    (MvPolynomial.map φ p).IsHomogeneous n := by
+  intro d hd
+  rw [MvPolynomial.coeff_map] at hd
+  have hne : p.coeff d ≠ 0 := by
+    intro h0
+    rw [h0, map_zero] at hd
+    exact hd rfl
+  exact hp hne
+
+/-- Multiplying a degree-`n` homogeneous multivariate polynomial by a scalar `C a` preserves
+homogeneity of degree `n`. -/
+lemma isHomogeneous_C_mul {A σ : Type*} [CommSemiring A]
+    (a : A) {n : ℕ} {p : MvPolynomial σ A} (hp : p.IsHomogeneous n) :
+    (MvPolynomial.C a * p).IsHomogeneous n := by
+  simpa [zero_add] using (MvPolynomial.isHomogeneous_C σ a).mul hp
+
+/-- Every entry of `oddSkewMatrix y` is a linear form whenever each `y a` is a linear form. -/
+lemma isLinearFormMatrix_oddSkewMatrix {A σ : Type*} [CommRing A]
+    {y : Fin 3 → MvPolynomial σ A} (hy : ∀ a : Fin 3, (y a).IsHomogeneous 1) :
+    IsLinearFormMatrix (oddSkewMatrix y) := by
+  intro i j
+  fin_cases i <;> fin_cases j <;> simp [oddSkewMatrix]
+  · exact MvPolynomial.isHomogeneous_zero σ A 1
+  · exact (hy 2).neg
+  · exact hy 1
+  · exact hy 2
+  · exact MvPolynomial.isHomogeneous_zero σ A 1
+  · exact (hy 0).neg
+  · exact (hy 1).neg
+  · exact hy 0
+  · exact MvPolynomial.isHomogeneous_zero σ A 1
+
 /-- **GCT `3 × 3` Determinant Orbit-Closure Invariant Blindness to `Q_{3,0}`**:
-over every commutative ring `R`, for any family of `3 × 3` matrix triples `(x_i, S_i)` (`i : ι`),
-every homogeneous polynomial invariant `I ∈ MvPolynomial ι R` that vanishes on all `3 × 3`
-determinants over `Polynomial R` must vanish on `(oddSkewCubicForm (x_i) (S_i))_{i : ι}` — proving
-that `3 × 3` homogeneous orbit-closure invariants cannot separate `Q_{3,0}` from `3 × 3`
-determinants even though exact determinantal complexity satisfies `dc_ℂ(Q_{3,0}) = 7 > 3`. -/
-theorem gct_invariant_blind_to_oddSkewCubicForm {R ι : Type*} [CommRing R]
-    {δ : ℕ} (I : MvPolynomial ι R) (hI : I.IsHomogeneous δ)
-    (x : ι → Fin 3 → R) (S : ι → Matrix (Fin 3) (Fin 3) R)
+over every commutative ring `R` and variable set `σ`, if `x : Fin 3 → MvPolynomial σ R` is a
+triple of linear forms and `S : Matrix (Fin 3) (Fin 3) (MvPolynomial σ R)` is a `3 × 3` matrix of
+linear forms, then every `δ`-homogeneous polynomial invariant
+`I ∈ MvPolynomial (CubicMonomial σ) R` on `Sym³(V*)` that vanishes on the cubic-monomial
+coefficient tuple `cubicCoeffVec M.det` of **one** determinant `M.det` for every `3 × 3` matrix of
+linear forms `M : Matrix (Fin 3) (Fin 3) (MvPolynomial σ (Polynomial R))` vanishes at the
+cubic-monomial coefficient tuple `cubicCoeffVec (oddSkewCubicForm x S)` — proving that `3 × 3`
+determinant orbit-closure invariants cannot separate `Q_{3,0}` from the `3 × 3` determinant orbit
+even though exact determinantal complexity satisfies `dc_ℂ(Q_{3,0}) = 7 > 3`. -/
+theorem gct_invariant_blind_to_oddSkewCubicForm {R σ : Type*} [CommRing R]
+    {δ : ℕ} (I : MvPolynomial (CubicMonomial σ) R) (hI : I.IsHomogeneous δ)
+    (x : Fin 3 → MvPolynomial σ R) (hx : ∀ a : Fin 3, (x a).IsHomogeneous 1)
+    (S : Matrix (Fin 3) (Fin 3) (MvPolynomial σ R)) (hS : IsLinearFormMatrix S)
     (hDetVanish :
-      ∀ M : ι → Matrix (Fin 3) (Fin 3) (Polynomial R),
-        MvPolynomial.aeval (fun i => (M i).det) I = 0) :
-    MvPolynomial.eval (fun i => oddSkewCubicForm (x i) (S i)) I = 0 := by
-  let CMap : R →+* Polynomial R := Polynomial.C
-  let SMat : ι → Matrix (Fin 3) (Fin 3) (Polynomial R) := fun i => CMap.mapMatrix (S i)
-  let M : ι → Matrix (Fin 3) (Fin 3) (Polynomial R) :=
-    fun i => oddSkewMatrix (fun j => CMap (x i j)) + (Polynomial.X : Polynomial R) • SMat i
-  let Q : ι → Polynomial R :=
-    fun i =>
-      CMap (oddSkewCubicForm (x i) (S i)) +
-      Polynomial.X * CMap (oddSkewSubleadingCoeff (x i) (S i)) +
-      Polynomial.X ^ 2 * CMap (S i).det
-  have hlim : ∀ i : ι, (Q i).eval 0 = oddSkewCubicForm (x i) (S i) := by
-    intro i
-    simp [Q, CMap]
-  have hM_det : ∀ i : ι, (M i).det = Polynomial.X ^ 1 * Q i := by
-    intro i
+      ∀ M : Matrix (Fin 3) (Fin 3) (MvPolynomial σ (Polynomial R)),
+        IsLinearFormMatrix M →
+        MvPolynomial.aeval (cubicCoeffVec M.det) I = 0) :
+    MvPolynomial.eval (cubicCoeffVec (oddSkewCubicForm x S)) I = 0 := by
+  let liftC : MvPolynomial σ R →+* MvPolynomial σ (Polynomial R) :=
+    MvPolynomial.map Polynomial.C
+  let xLift : Fin 3 → MvPolynomial σ (Polynomial R) := fun a => liftC (x a)
+  let SLift : Matrix (Fin 3) (Fin 3) (MvPolynomial σ (Polynomial R)) := liftC.mapMatrix S
+  let tPoly : MvPolynomial σ (Polynomial R) := MvPolynomial.C Polynomial.X
+  let M : Matrix (Fin 3) (Fin 3) (MvPolynomial σ (Polynomial R)) :=
+    oddSkewMatrix xLift + tPoly • SLift
+  have hxLift : ∀ a : Fin 3, (xLift a).IsHomogeneous 1 := fun a =>
+    isHomogeneous_map_of_isHomogeneous Polynomial.C (hx a)
+  have hM_lin : IsLinearFormMatrix M := by
+    intro i j
+    have hSkew : (oddSkewMatrix xLift i j).IsHomogeneous 1 :=
+      isLinearFormMatrix_oddSkewMatrix hxLift i j
+    have hSym : (tPoly * SLift i j).IsHomogeneous 1 :=
+      isHomogeneous_C_mul Polynomial.X
+        (isHomogeneous_map_of_isHomogeneous Polynomial.C (hS i j))
+    simpa [M, smul_eq_mul] using hSkew.add hSym
+  let Q : CubicMonomial σ → Polynomial R :=
+    fun μ =>
+      Polynomial.C ((oddSkewCubicForm x S).coeff μ.1) +
+      Polynomial.X * Polynomial.C ((oddSkewSubleadingCoeff x S).coeff μ.1) +
+      Polynomial.X ^ 2 * Polynomial.C (S.det.coeff μ.1)
+  have hlim : ∀ μ : CubicMonomial σ, (Q μ).eval 0 = cubicCoeffVec (oddSkewCubicForm x S) μ := by
+    intro μ
+    simp [Q, cubicCoeffVec]
+  have hM_det :
+      M.det =
+        MvPolynomial.C Polynomial.X * liftC (oddSkewCubicForm x S) +
+        MvPolynomial.C (Polynomial.X ^ 2) * liftC (oddSkewSubleadingCoeff x S) +
+        MvPolynomial.C (Polynomial.X ^ 3) * liftC S.det := by
     dsimp [M]
     rw [det_oddSkewBorderPencil_general]
     have hCubic :
-        oddSkewCubicForm (fun j => CMap (x i j)) (SMat i) =
-          CMap (oddSkewCubicForm (x i) (S i)) := by
-      simp [SMat, oddSkewCubicForm, map_sum, map_mul]
+        oddSkewCubicForm xLift SLift = liftC (oddSkewCubicForm x S) := by
+      simp [xLift, SLift, oddSkewCubicForm, map_sum, map_mul]
     have hSublead :
-        oddSkewSubleadingCoeff (fun j => CMap (x i j)) (SMat i) =
-          CMap (oddSkewSubleadingCoeff (x i) (S i)) := by
-      simp [SMat, oddSkewSubleadingCoeff]
-    have hSdet : (SMat i).det = CMap (S i).det :=
-      (RingHom.map_det CMap (S i)).symm
+        oddSkewSubleadingCoeff xLift SLift = liftC (oddSkewSubleadingCoeff x S) := by
+      simp [xLift, SLift, oddSkewSubleadingCoeff]
+    have hSdet : SLift.det = liftC S.det :=
+      (RingHom.map_det liftC S).symm
     rw [hCubic, hSublead, hSdet]
-    dsimp [Q]
+    simp [tPoly, map_pow]
+  have hM_coeff :
+      cubicCoeffVec M.det = fun μ : CubicMonomial σ => Polynomial.X ^ 1 * Q μ := by
+    funext μ
+    change MvPolynomial.lcoeff (Polynomial R) μ.1 M.det = Polynomial.X ^ 1 * Q μ
+    rw [hM_det, map_add, map_add]
+    change
+      (MvPolynomial.C Polynomial.X * liftC (oddSkewCubicForm x S)).coeff μ.1 +
+        (MvPolynomial.C (Polynomial.X ^ 2) * liftC (oddSkewSubleadingCoeff x S)).coeff μ.1 +
+        (MvPolynomial.C (Polynomial.X ^ 3) * liftC S.det).coeff μ.1 =
+      Polynomial.X ^ 1 * Q μ
+    simp only [MvPolynomial.coeff_C_mul, liftC, MvPolynomial.coeff_map, Q]
     ring
-  have hvanish : MvPolynomial.aeval (fun i => Polynomial.X ^ 1 * Q i) I = 0 := by
-    have hEq : (fun i => Polynomial.X ^ 1 * Q i) = (fun i => (M i).det) := by
-      funext i
-      exact (hM_det i).symm
-    rw [hEq]
-    exact hDetVanish M
+  have hvanish : MvPolynomial.aeval (fun μ => Polynomial.X ^ 1 * Q μ) I = 0 := by
+    rw [← hM_coeff]
+    exact hDetVanish M hM_lin
   exact homogeneous_invariant_vanishes_on_border_limit I hI
-    (fun i => oddSkewCubicForm (x i) (S i)) Q hlim 1 hvanish
+    (cubicCoeffVec (oddSkewCubicForm x S)) Q hlim 1 hvanish
+
+/-- Canonical nine-variable index type for Sheshadri's universal boundary cubic `Q_{3,0}(x, S)`:
+three Pfaffian variables `Sum.inl i` (`i : Fin 3`) and six upper-triangular symmetric matrix
+variables `Sum.inr p` (`p : { q : Fin 3 × Fin 3 // q.1 ≤ q.2 }`). -/
+abbrev OddSkewVar : Type :=
+  Fin 3 ⊕ { q : Fin 3 × Fin 3 // q.1 ≤ q.2 }
+
+/-- Universal Pfaffian linear-form vector `x = (X₀, X₁, X₂)` over `OddSkewVar`. -/
+noncomputable def universalOddSkewVec (R : Type*) [CommRing R] :
+    Fin 3 → MvPolynomial OddSkewVar R :=
+  fun i => MvPolynomial.X (Sum.inl i)
+
+/-- Universal symmetric `3 × 3` matrix of linear forms `S_{i, j} = S_{j, i}` over `OddSkewVar`. -/
+noncomputable def universalOddSkewSymmMatrix (R : Type*) [CommRing R] :
+    Matrix (Fin 3) (Fin 3) (MvPolynomial OddSkewVar R) :=
+  fun i j =>
+    if h : i ≤ j then
+      MvPolynomial.X (Sum.inr ⟨(i, j), h⟩)
+    else
+      MvPolynomial.X (Sum.inr ⟨(j, i), le_of_not_ge h⟩)
+
+/-- Universal nine-variable cubic form `Q_{3,0} = xᵀ S x ∈ MvPolynomial OddSkewVar R`. -/
+noncomputable def universalOddSkewCubicForm (R : Type*) [CommRing R] :
+    MvPolynomial OddSkewVar R :=
+  oddSkewCubicForm (universalOddSkewVec R) (universalOddSkewSymmMatrix R)
+
+/-- Symmetry of `universalOddSkewSymmMatrix R`. -/
+lemma isSymm_universalOddSkewSymmMatrix (R : Type*) [CommRing R] :
+    (universalOddSkewSymmMatrix R).IsSymm := by
+  ext i j
+  simp only [Matrix.transpose_apply, universalOddSkewSymmMatrix]
+  by_cases hij : j ≤ i
+  · by_cases hji : i ≤ j
+    · have hEq : i = j := le_antisymm hji hij
+      subst hEq
+      simp
+    · simp [hij, hji]
+  · have hji : i ≤ j := le_of_not_ge hij
+    simp [hij, hji]
+
+/-- Every entry of `universalOddSkewVec R` is homogeneous of degree one. -/
+lemma isHomogeneous_universalOddSkewVec (R : Type*) [CommRing R] (a : Fin 3) :
+    (universalOddSkewVec R a).IsHomogeneous 1 :=
+  MvPolynomial.isHomogeneous_X R (Sum.inl a)
+
+/-- `universalOddSkewSymmMatrix R` is a `3 × 3` matrix of linear forms. -/
+lemma isLinearFormMatrix_universalOddSkewSymmMatrix (R : Type*) [CommRing R] :
+    IsLinearFormMatrix (universalOddSkewSymmMatrix R) := by
+  intro i j
+  dsimp [universalOddSkewSymmMatrix]
+  split_ifs with h
+  · exact MvPolynomial.isHomogeneous_X R _
+  · exact MvPolynomial.isHomogeneous_X R _
+
+/-- `universalOddSkewCubicForm R` is homogeneous of degree three in `OddSkewVar`. -/
+lemma isHomogeneous_universalOddSkewCubicForm (R : Type*) [CommRing R] :
+    (universalOddSkewCubicForm R).IsHomogeneous 3 := by
+  unfold universalOddSkewCubicForm oddSkewCubicForm
+  refine Finset.sum_induction _ (fun p : MvPolynomial OddSkewVar R => p.IsHomogeneous 3)
+    (fun _ _ ha hb => ha.add hb) (MvPolynomial.isHomogeneous_zero _ _ 3) fun i _ => ?_
+  refine Finset.sum_induction _ (fun p : MvPolynomial OddSkewVar R => p.IsHomogeneous 3)
+    (fun _ _ ha hb => ha.add hb) (MvPolynomial.isHomogeneous_zero _ _ 3) fun j _ => ?_
+  have h1 : (universalOddSkewVec R i * universalOddSkewSymmMatrix R i j).IsHomogeneous 2 :=
+    (isHomogeneous_universalOddSkewVec R i).mul (isLinearFormMatrix_universalOddSkewSymmMatrix R i j)
+  simpa using h1.mul (isHomogeneous_universalOddSkewVec R j)
+
+/-- Non-triviality witness: `cubicCoeffVec (universalOddSkewCubicForm R)` is nonzero over every
+nontrivial commutative ring `R` (specializing `X₀ = 1, S₀₀ = 1` and all other variables to `0`
+yields `1 ≠ 0`). -/
+lemma cubicCoeffVec_universalOddSkewCubicForm_ne_zero (R : Type*) [CommRing R] [Nontrivial R] :
+    cubicCoeffVec (universalOddSkewCubicForm R) ≠ 0 := by
+  intro hZero
+  have hPolyZero : universalOddSkewCubicForm R = 0 := by
+    ext d
+    change (universalOddSkewCubicForm R).coeff d = 0
+    by_contra hne
+    have hw : (Finsupp.weight 1) d = 3 := isHomogeneous_universalOddSkewCubicForm R hne
+    have hdeg : d.degree = 3 := by
+      rw [Finsupp.degree_apply]
+      simpa [Finsupp.weight_apply, Finsupp.sum] using hw
+    exact hne (congr_fun hZero ⟨d, hdeg⟩)
+  let φ : OddSkewVar → R := fun v =>
+    match v with
+    | Sum.inl i => if i = 0 then 1 else 0
+    | Sum.inr p => if p.1 = (0, 0) then 1 else 0
+  have hev0 : MvPolynomial.eval φ (universalOddSkewCubicForm R) = 0 := by
+    rw [hPolyZero, map_zero]
+  unfold universalOddSkewCubicForm oddSkewCubicForm at hev0
+  simp only [Fin.sum_univ_three, universalOddSkewVec, universalOddSkewSymmMatrix] at hev0
+  simp [φ] at hev0
 
 end TruthMines.PvsNPBarriers
