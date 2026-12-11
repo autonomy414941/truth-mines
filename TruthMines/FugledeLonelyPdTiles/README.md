@@ -1,0 +1,46 @@
+# Lonely Positive-Definite Weak Tiles, Prime-Triple Phase Transitions, and `1D` Non-Spectrality
+
+Pure-kernel Lean 4 (`v4.35.0`, `-DwarningAsError=true`, `0 sorry`, `0 native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`) formalization settling the spectrality questions left open by Aditya Reddy Pullagurla (`https://doi.org/10.5281/zenodo.24881465`, Dec 6, 2026, §5.2), establishing an exact prime-triple phase transition on `ZMod (p² q² r²)`, constructing an infinite Bertrand family of cyclic lonely positive-definite tiles, improving the cyclic lonely pd-tile record of Shilei Fan and Gergely Kiss (`https://arxiv.org/abs/2612.15147`, Dec 9, 2026, Theorem 1.3) by `180×` in both set cardinality and ambient group order, and unconditionally refuting Problem 4.2 of Kolountzakis–Lev–Matolcsi (`https://arxiv.org/abs/2308.07427`) and Problem 1.2 of Kiss–Londner–Matolcsi–Somlai (`https://arxiv.org/abs/2506.04029`) for real `60`-interval positive-definite weak tiles in `L²(Ω)`.
+
+## Background and Prior State of the Art
+
+* **Kolountzakis, Lev, and Matolcsi** (*Weak tiling*, `https://arxiv.org/abs/2308.07427`, Problem 4.2) and **Kiss, Londner, Matolcsi, and Somlai** (*Positive-definite weak tiling*, `https://arxiv.org/abs/2506.04029`, Problems 1.1 and 1.2) asked whether every bounded measurable positive-definite weak tile $\Omega \subset \mathbb{R}$ is spectral in $L^2(\Omega)$ (or tiles $\mathbb{R}$ by translation).
+* **Pullagurla** (*A sixty-interval counterexample to Problem 4.2 of Kolountzakis–Lev–Matolcsi on weak tiling*, `https://doi.org/10.5281/zenodo.24881465`, Dec 6, 2026) constructed a $60$-interval positive-definite weak tile $\Omega_{\mathrm{pull}} = \bigcup_{a \in 2 A_1 \cup (2 A_2 + 1801)} (a, a+1) \subset \mathbb{R}$ (and cyclic witness $A_0 \subset \mathbb{Z}_{1800}$ of cardinality $60$) that does not tile by translation, explicitly leaving open in Section 5.2 whether $A_0 \subset \mathbb{Z}_{1800}$ or $\Omega_{\mathrm{pull}} \subset \mathbb{R}$ is spectral.
+* **Fan and Kiss** (*Positive-definite weak tilings in cyclic groups*, `https://arxiv.org/abs/2612.15147`, Dec 9, 2026) introduced **lonely pd-tiles** (positive-definite weak tiles that are neither tiles nor spectral), proved that every two-prime-power cyclic group $\mathbb{Z}_{p^K q^H}$ is pd-flat (Theorem 1.2), and constructed a lonely pd-tile of size $10{,}800$ in $\mathbb{Z}_{324{,}000}$ (Theorem 1.3).
+
+## Main Kernel-Verified Advances
+
+1. **Exact Prime-Triple Phase Transition (`primeTriple_commonPdComplement_iff` in `PrimeTriplePhaseTransition.lean`)**:
+   For any prime triple $2 \le p < q < r$, the complementary product tiles $A_1 = I_p \times I_q \times H_r$ and $A_2 = H_p \times H_q \times I_r$ in $\mathbb{Z}_{p^2 q^2 r^2}$ share a common positive-definite weak complement — or even a plain weak complement without positive-definiteness or $\gcd$-invariance (`not_exists_commonWeakComplement_of_gt_mul`) — **if and only if $r < p q$**:
+   * When $r < p q$, an explicit closed-form class-constant rational spectral density on the $27$ valuation strata of $\mathbb{Z}_{p^2} \times \mathbb{Z}_{q^2} \times \mathbb{Z}_{r^2}$ gives a strictly non-negative Fourier transform via Fourier inversion on all $27$ character-order classes (`primeTriple_commonPdComplement_of_lt_mul`).
+   * When $r > p q$, inclusion-exclusion over four exact subgroup coset sums yields an unconditional Farkas certificate forcing $(p q - r) < 0$ for every putative common weak complement (`not_exists_commonWeakComplement_of_gt_mul`).
+
+2. **Infinite Bertrand Family of Lonely PD-Tiles and `180×` Cyclic Record (`infinite_lonelyPdTiles`, `pullagurlaCyclicTile_isLonelyPdTile` in `BertrandInfiniteLonelyPdTiles.lean`)**:
+   * General even-odd interleaving (`interleavedWeight_isPositiveDefiniteComplement`) lifts any common positive-definite weak complement of $(A_1, A_2)$ on $\mathbb{Z}_M$ to a positive-definite weak complement of $2 A_1 \cup (2 A_2 + 1) \subset \mathbb{Z}_{2M}$.
+   * Setting $p = 2$ and taking any odd prime pair $3 \le q < r < 2q$ (guaranteed for every prime $q \ge 3$ by Mathlib's Bertrand postulate `Nat.exists_prime_lt_and_le_two_mul`), we prove universal non-spectrality via a single mod-$(q^2 r^2)$ CRT fiber realizing $\{0, 1, 2, 5\} \subset \mathbb{Z}_8$ (`{0, 1, 2, 5} - {0, 1, 2, 5} = \mathbb{Z}_8`, forcing $8 \mid 4 q r$, contradiction) and universal non-tiling via pure root-of-unity evaluation at order-$8$ frequencies (`1 + \zeta + \zeta^2 + \zeta^5 \ne 0` and $1 + (-1) = 0$).
+   * At the minimal Bertrand pair $(q, r) = (3, 5)$, `pullagurlaCyclicTile_isLonelyPdTile` proves that Pullagurla's $60$-element cyclic set $A_0 \subset \mathbb{Z}_{1800}$ is **not spectral** (hence a lonely pd-tile), settling Pullagurla's §5.2 cyclic question in the negative and improving Fan–Kiss's $(10{,}800, 324{,}000)$ record by an exact factor of $180$ in both set size and ambient group order.
+
+3. **Unconditional Real-Line $L^2(\Omega)$ Non-Spectrality over Arbitrary Real Frequencies $\Lambda \subseteq \mathbb{R}$ (`not_isRealUnitIntervalSpectral_pullagurlaShifted`, `not_isRealUnitIntervalSpectral_pullagurlaCanonical` in `RealUnitIntervalNonSpectrality.lean`)**:
+   * **Spatial-to-Discrete Reduction without Bessel/Parseval Machinery**: For any finite subset $A \subset \mathbb{Z}$ (`\Omega_A = \bigcup_{a \in A} (a, a+1)`) and any real spectrum $\Lambda \subseteq \mathbb{R}$ (complete orthogonal family $\{x \mapsto e^{2\pi i \lambda x} : \lambda \in \Lambda\}$ in $L^2(\Omega_A)$), explicit interval integration against $f_\xi(x) = \sum_{a \in A} \xi_a \mathbf{1}_{(a,a+1)}(x) e^{x-a}$ ($\xi \in \mathbb{C}^A \setminus \{0\}$) proves that every $\mathbb{Z}$-coset $\lambda_0 + \mathbb{Z}$ intersects $\Lambda$ in at most one point (via the strictly positive gap $\frac{1}{2}(e^2 - 1) - 2\pi^2 \frac{(e-1)^2}{4\pi^2 + 1} > 0$) and extracts $|A|$ frequencies $\{\lambda_1, \dots, \lambda_{|A|}\} \subseteq \Lambda$ with pairwise non-integer differences satisfying $P_A(e^{2\pi i (\lambda_j - \lambda_k)}) = 0$ for all $j \ne k$.
+   * **Cyclotomic Root-of-Unity Torsion over $\mathbb{Z}[X]$ and $\mathbb{F}_2[X]$**: Using binary base-$2^{40}$ Kronecker substitution (`NatPolyTree`), Gauss's lemma (`minpoly.isIntegrallyClosed_dvd`), and explicit Bézout / $\mathbb{F}_2[W]$-coprimality certificates (`canonical_binary_bezout`, `shifted_binary_coprime`), we prove $\gcd(P_A(X), X^{1800} - 1)$ in $\mathbb{Q}[X]$ shares no root on the complex unit circle with its cofactor, forcing $(e^{2\pi i (\lambda_j - \lambda_k)})^{1800} = 1$ for both $A_{\mathrm{pull}} = 2 A_1 \cup (2 A_2 + 1801)$ and $A_{\mathrm{can}} = 2 A_1 \cup (2 A_2 + 1)$, projecting $\Lambda$ onto a $60$-element cyclic spectrum of $A_0 \subset \mathbb{Z}_{1800}$, and yielding a contradiction.
+
+## Module Inventory (`TruthMines/FugledeLonelyPdTiles/`)
+
+| File | Role and Key Declarations |
+| :--- | :--- |
+| `Defs.lean` | Core cyclic and real-line definitions (`IsWeakComplement`, `IsPositiveDefiniteComplement`, `IsPdWeakTile`, `IsCyclicTile`, `IsCyclicSpectrum`, `IsCyclicSpectral`, `IsLonelyPdTile`, `unitIntervalUnion`, `realExpWave`, `IsRealUnitIntervalSpectrum`, `IsRealUnitIntervalSpectral`), discrete Fourier inversion, and spatial/spectral orthogonality. |
+| `PrimeTriplePhaseTransition.lean` | Three-prime-square Ramanujan class calculus on `ZMod (p² q² r²)`, closed-form PD spectral density for `r < p * q` (`primeTriple_commonPdComplement_of_lt_mul`), four-subgroup Farkas obstruction for `r > p * q` without PD or `gcd`-invariance (`not_exists_commonWeakComplement_of_gt_mul`), and exact equivalence `primeTriple_commonPdComplement_iff`. |
+| `BertrandInfiniteLonelyPdTiles.lean` | Even-odd interleaving (`interleavedWeight_isPositiveDefiniteComplement`), mod-`8` single-fiber `{0, 1, 2, 5}` difference cover (`bertrandLonelyTile_not_isCyclicSpectral`), root-of-unity non-tiling (`bertrandLonelyTile_not_isCyclicTile`), infinite Bertrand family (`infinite_lonelyPdTiles`), and `180×` `ZMod 1800` record (`pullagurlaCyclicTile_isLonelyPdTile`). |
+| `RealUnitIntervalNonSpectrality.lean` | Base-`2⁴⁰` Kronecker polynomial homomorphism (`NatPolyTree`), `ℤ[X]`/`𝔽₂[X]` coprimality and cyclotomic torsion (`unitCircle_root_torsion`), `L²(Ω_A)` exponential test-profile `ℤ`-coset uniqueness and dimension extraction (`exists_injective_anchorPhaseVec_of_realSpectrum`), and `not_isRealUnitIntervalSpectral_pullagurlaShifted` / `not_isRealUnitIntervalSpectral_pullagurlaCanonical`. |
+| `Questions.lean` | `@[open_question, search_keys ...]` frontier registry for the five settled theorems (`PullagurlaCyclicWitnessSpectralQuestion`, `PullagurlaRealSixtyIntervalSpectralQuestion`, `PullagurlaCanonicalSixtyIntervalSpectralQuestion`, `PrimeTripleCommonPdComplementPhaseTransition`, `InfiniteBertrandLonelyPdTilesAndRecord`) and two open frontier questions (`CyclicFugledeConjectureQuestion`, `SubEighteenHundredLonelyPdTileExistenceQuestion`). |
+
+## Verification
+
+```bash
+python3 tools/verify_lean.py \
+  TruthMines/FugledeLonelyPdTiles/Defs.lean \
+  TruthMines/FugledeLonelyPdTiles/PrimeTriplePhaseTransition.lean \
+  TruthMines/FugledeLonelyPdTiles/BertrandInfiniteLonelyPdTiles.lean \
+  TruthMines/FugledeLonelyPdTiles/RealUnitIntervalNonSpectrality.lean \
+  TruthMines/FugledeLonelyPdTiles/Questions.lean
+```
