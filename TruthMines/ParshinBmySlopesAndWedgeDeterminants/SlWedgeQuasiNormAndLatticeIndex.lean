@@ -17,37 +17,48 @@ import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 import Mathlib.RingTheory.Norm.Transitivity
 
 /-!
-# Exterior-Power `wedgeIndex` Lattice-Quotient Law, $\mathrm{SL}_n(\mathbb{C})$ $L^{2/m}$ `wedgeNorm` Covariance, Complex Hadamard Positivity, and `detDegree` Frame Invariance
+# Free-Lattice Exterior-Power `wedgeIndex` Quotient Law, Fixed-Measure $\mathrm{SL}_n(\mathbb{C})$ $L^{2/m}$ `wedgeNorm` Covariance, Complex Hadamard Lower Bounds, and Rational-Frame `detDegree` Invariance
 
-This module establishes the algebraic, measure-theoretic, and archimedean determinant pillars of
-`Arithmetic.Parshin.SchemeSetting.DegreeIdentities` in Levent Alpöge's December 2026 release
-(`BogomolovMiyaokaYau.lean`, lines 167–212):
+This module proves the free-`𝓞 E`-lattice and fixed-measure-space algebraic/archimedean identities
+motivated by `Arithmetic.Parshin.SchemeSetting` (`BogomolovMiyaokaYau.lean`, lines 167–212) in
+Levent Alpöge's December 2026 release, strictly scoped to free `𝓞 E`-modules with an explicit
+global basis `b : Module.Basis (Fin n) (𝓞 E) M` and a fixed measure space `(Ω, μ σ)` (corresponding
+to a fixed transcendental coordinate, without non-free Steinitz projective lattices or
+Riemann-surface coordinate changes `t → t'`):
 
-1. **Exterior-power `alpogeWedgeIndex` = lattice quotient cardinality over arbitrary number fields
-   (`alpogeWedgeIndex_eq_natCard_quotient_det`,
+1. **Free-lattice exterior-power `alpogeWedgeIndex` = lattice quotient cardinality over arbitrary
+   number fields (`alpogeWedgeIndex_eq_natCard_quotient_det`,
    `alpogeWedgeIndex_ringOfIntegers_eq_lattice_quotient_card`)**:
    For **every** commutative ring `R`, free `R`-module `M` with `n`-element basis `b`, and
-   `ξ : Fin n → M`, Alpöge's `wedgeIndex R ξ = Nat.card (⋀[R]^n M ⧸ R · (ξ_0 ∧ ⋯ ∧ ξ_{n-1}))` equals
-   `Nat.card (R ⧸ Ideal.span {b.det ξ})`. Over the ring of integers `𝓞 E` of **any** number field
-   `E`, whenever `ξ` is `𝓞 E`-linearly independent, scalar restriction to `ℤ`
+   `ξ : Fin n → M`, `alpogeWedgeIndex R ξ = Nat.card (⋀[R]^n M ⧸ R · (ξ_0 ∧ ⋯ ∧ ξ_{n-1}))` equals
+   `Nat.card (R ⧸ Ideal.span {b.det ξ})`. Over `𝓞 E` for **any** number field `E` and any free
+   `𝓞 E`-module `(M, b)`, whenever `ξ` is `𝓞 E`-linearly independent, scalar restriction to `ℤ`
    (`LinearMap.det_restrictScalars`) and Smith-normal-form quotient cardinality
    (`Submodule.natAbs_det_equiv`) prove `alpogeWedgeIndex (𝓞 E) ξ ≠ 0`,
    `alpogeWedgeIndex (𝓞 E) ξ = Nat.card (M ⧸ Submodule.span (𝓞 E) (Set.range ξ))`, and
-   `(alpogeWedgeIndex (𝓞 E) ξ : ℝ) = ∏ σ : E →+* ℂ, ‖σ ((b.det ξ : 𝓞 E) : E)‖`.
-2. **Complex Hadamard determinant inequality & $L^{2/m}$ quasi-norm positivity of `wedgeNorm`
-   (`complex_hadamard_det_sq_le`, `bmyAbstractWedgeNorm_ge_of_euclidean_lower_bound`)**:
+   `(alpogeWedgeIndex (𝓞 E) ξ : ℝ) = ∏ σ : E →+* ℂ, ‖σ ((b.det ξ : 𝓞 E) : E)‖`. (Removing the
+   global `𝓞 E`-basis hypothesis `b` for non-free projective `𝓞 E`-modules of rank `n` when
+   `h_E > 1` is registered as `ProjectiveDedekindWedgeIndexQuotientIdentity` in `Questions.lean`.)
+2. **Complex Hadamard determinant inequality & conditional $L^{2/m}$ quasi-norm positivity on a
+   fixed measure space (`complex_hadamard_det_sq_le`,
+   `bmyAbstractWedgeNorm_ge_of_euclidean_lower_bound`)**:
    Row-normalized positive-semidefinite eigenvalue AM-GM proves `‖A.det‖^2 ≤ ∏_i ∑_j ‖A_{i,j}‖^2`
-   for every `A ∈ M_n(ℂ)`, yielding `(δ₀ : ℝ≥0∞)^n ≤ wedgeNorm` (hence `0 < wedgeNorm`) across
-   **all** pluricanonical weights `m ≥ 1` — including the non-convex quasi-norm regime `m ≥ 3`
-   (`2 / m < 1`) where triangle inequality fails.
-3. **Exact `a^{nm/2}` measure-scaling law, $\mathrm{SL}_n(\mathbb{C})$ determinant covariance, and
-   number-field `detDegree` frame invariance (`bmyAbstractWedgeNorm_scale`,
-   `bmyAbstractWedgeNorm_matrix_transform`, `bmyAbstractDetDegree_frame_change`)**:
+   for every `A ∈ M_n(ℂ)`, yielding `(δ₀ : ℝ≥0∞)^n ≤ bmyAbstractWedgeNorm μ 1 m s` across **all**
+   weights `m ≥ 1` (including the non-convex quasi-norm regime `m ≥ 3`, `2 / m < 1`) whenever `s`
+   satisfies an explicit Euclidean lower bound `(bmyAbstractIntegral μ 1 m s c)^{m/2} ≥ δ₀ ‖c‖₂`.
+3. **Fixed-measure `a^{nm/2}` scaling, $\mathrm{SL}_n(\mathbb{C})$ determinant covariance, and
+   free-lattice rational-frame (`\mathrm{GL}_n(E)`) `detDegree` invariance
+   (`bmyAbstractWedgeNorm_scale`, `bmyAbstractWedgeNorm_matrix_transform`,
+   `bmyAbstractDetDegree_free_lattice_frames`, `bmyAbstractDetDegree_frame_change`)**:
    Factoring `M ∈ GL_n(ℂ)` as `λ · M₀` with `λ^n = det M` (`IsAlgClosed ℂ`) and `M₀ ∈ SL_n(ℂ)`
-   proves `wedgeNorm(a, M · s) = ‖det M‖ₑ · wedgeNorm(a, s)` for all `m ≥ 1`, which cancels
-   `alpogeWedgeIndex (𝓞 E)` via `Algebra.norm_eq_prod_embeddings` to establish Alpöge's exact
-   `DegreeIdentities` formula (line 211) over **every** number field `E`:
-   `detDegree 1 ξ' s' = detDegree a ξ s + [E : ℚ] * (n * m / 2 * Real.log a)`.
+   proves `bmyAbstractWedgeNorm μ a m (M · s) = ‖det M‖ₑ · bmyAbstractWedgeNorm μ a m s` for all
+   `m ≥ 1` on a fixed measure space `(Ω, μ)`. For **any** two `𝓞 E`-linearly independent tuples
+   `ξ, ξ' : Fin n → M` in a free `𝓞 E`-lattice `(M, b)` — with **no** integral transition matrix
+   required, as their unique transition matrix `freeLatticeTransitionMatrix E b ξ ξ'` lies in
+   `GL_n(E)` (e.g. `(3/2) ∈ GL_1(ℚ)` between `(2)` and `(3)` in `ℤ`) — assuming positive finite
+   `bmyAbstractWedgeNorm (μ σ) 1 m (s σ)` on a fixed measure space `(Ω, μ σ)` (fixed coordinate),
+   archimedean covariance cancels `alpogeWedgeIndex (𝓞 E)` across all `σ : E →+* ℂ` to yield
+   `bmyAbstractDetDegree E μ m 1 ξ' s' = bmyAbstractDetDegree E μ m a ξ s + [E : ℚ] * (n * m / 2 * Real.log a)`.
 -/
 
 set_option autoImplicit false
@@ -230,10 +241,10 @@ private theorem ringOfIntegers_det_eq_quotient_card_aux
   have hpos : 0 < Nat.card (M ⧸ N_Z) := @Nat.card_pos (M ⧸ N_Z) inferInstance hfinQ
   exact ⟨hcard_Z.trans hcard_eq, hcard_eq ▸ ne_of_gt hpos⟩
 
-/-- **Alpöge's `BogomolovMiyaokaYau.DegreeIdentities` Lattice-Index Theorem over Arbitrary Number
-Fields `E` (lines 184, 206)**:
-for every number field `E`, every free `𝓞 E`-module `M` with basis `b : Module.Basis (Fin n) (𝓞 E) M`,
-and every `𝓞 E`-linearly independent tuple `ξ : Fin n → M`:
+/-- **Free-Lattice Exterior-Power `alpogeWedgeIndex` Quotient Theorem over Arbitrary Number Fields
+`E` (cf. `BogomolovMiyaokaYau.lean` lines 184, 206, scoped to free `𝓞 E`-lattices `(M, b)`)**:
+for every number field `E`, every free `𝓞 E`-module `M` equipped with an explicit global basis
+`b : Module.Basis (Fin n) (𝓞 E) M`, and every `𝓞 E`-linearly independent tuple `ξ : Fin n → M`:
 1. `alpogeWedgeIndex (𝓞 E) ξ = (Algebra.norm ℤ (b.det ξ)).natAbs`,
 2. `alpogeWedgeIndex (𝓞 E) ξ ≠ 0`,
 3. `alpogeWedgeIndex (𝓞 E) ξ = Nat.card (M ⧸ Submodule.span (𝓞 E) (Set.range ξ))`, and
@@ -624,8 +635,8 @@ theorem bmyAbstractWedgeNorm_matrix_transform {Ω : Type*} [MeasurableSpace Ω]
       (Φ γ)
     exact le_trans h1 (iInf_le _ (hΦ_det hγ))
 
-/-- Alpöge's Arakelov determinant degree `detDegree` (`BogomolovMiyaokaYau.lean` line 188) over any
-number field `E`. -/
+/-- Abstract Arakelov determinant degree on a fixed family of measure spaces `(Ω, μ σ)` over a
+number field `E` (modeling `BogomolovMiyaokaYau.detDegree` at a fixed coordinate, line 188). -/
 noncomputable def bmyAbstractDetDegree (E : Type*) [Field E] [NumberField E]
     {M Ω : Type*} [AddCommGroup M] [Module (𝓞 E) M] [MeasurableSpace Ω]
     (μ : (E →+* ℂ) → Measure Ω) (m : ℕ) {n : ℕ}
@@ -633,79 +644,145 @@ noncomputable def bmyAbstractDetDegree (E : Type*) [Field E] [NumberField E]
   Real.log (alpogeWedgeIndex (𝓞 E) ξ) -
     ∑ σ : E →+* ℂ, Real.log (bmyAbstractWedgeNorm (μ σ) a m (s σ)).toReal
 
-/-- **Alpöge's Complete `BogomolovMiyaokaYau.DegreeIdentities` Measure-Scaling & Change-of-Frame
-Invariance Theorem over Arbitrary Number Fields `E` (line 211)**:
-for every number field `E`, free `𝓞 E`-module `M` with basis `b : Module.Basis (Fin n) (𝓞 E) M`
-(`n ≥ 1`), pluricanonical weight `m ≥ 1`, measure scaling `0 < a`, `𝓞 E`-linearly independent frames
-`ξ, ξ' : Fin n → M` related by `ξ'_i = ∑_j A_{i,j} • ξ_j` (`A : Matrix (Fin n) (Fin n) (𝓞 E)`), and
-positive finite `bmyAbstractWedgeNorm (μ σ) 1 m (s σ)` at every complex embedding `σ : E →+* ℂ`:
-`bmyAbstractDetDegree E μ m 1 ξ' s' = bmyAbstractDetDegree E μ m a ξ s + [E : ℚ] * (n * m / 2 * Real.log a)`. -/
-theorem bmyAbstractDetDegree_frame_change
+/-- Fraction-field coordinate matrix `(algebraMap (𝓞 E) E).mapMatrix (b.toMatrix ξ) ∈ M_n(E)` of a
+tuple `ξ : Fin n → M` in a free `𝓞 E`-lattice `(M, b)`. -/
+noncomputable def freeLatticeCoordMatrix (E : Type*) [Field E] [NumberField E]
+    {M : Type*} [AddCommGroup M] [Module (𝓞 E) M] {n : ℕ}
+    (b : Module.Basis (Fin n) (𝓞 E) M) (ξ : Fin n → M) :
+    Matrix (Fin n) (Fin n) E :=
+  (algebraMap (𝓞 E) E).mapMatrix (b.toMatrix ξ)
+
+/-- Unique rational change-of-frame matrix
+`((freeLatticeCoordMatrix E b ξ)⁻¹ * freeLatticeCoordMatrix E b ξ')ᵀ ∈ M_n(E)` expressing any tuple
+`ξ' : Fin n → M` in terms of an `𝓞 E`-linearly independent tuple `ξ : Fin n → M` over the fraction
+field `E` (for example `((3 / 2)) ∈ GL_1(ℚ)` between `(2)` and `(3)` in `ℤ`, where no integral
+change matrix exists). -/
+noncomputable def freeLatticeTransitionMatrix (E : Type*) [Field E] [NumberField E]
+    {M : Type*} [AddCommGroup M] [Module (𝓞 E) M] {n : ℕ}
+    (b : Module.Basis (Fin n) (𝓞 E) M) (ξ ξ' : Fin n → M) :
+    Matrix (Fin n) (Fin n) E :=
+  ((freeLatticeCoordMatrix E b ξ)⁻¹ * freeLatticeCoordMatrix E b ξ')ᵀ
+
+private theorem freeLatticeCoordMatrix_det_eq (E : Type*) [Field E] [NumberField E]
+    {M : Type*} [AddCommGroup M] [Module (𝓞 E) M] {n : ℕ}
+    (b : Module.Basis (Fin n) (𝓞 E) M) (ξ : Fin n → M) :
+    (freeLatticeCoordMatrix E b ξ).det = ((b.det ξ : 𝓞 E) : E) := by
+  unfold freeLatticeCoordMatrix
+  rw [← RingHom.map_det, Module.Basis.det_apply]
+
+private theorem freeLatticeCoordMatrix_det_ne_zero (E : Type*) [Field E] [NumberField E]
+    {M : Type*} [AddCommGroup M] [Module (𝓞 E) M] {n : ℕ}
+    (b : Module.Basis (Fin n) (𝓞 E) M) {ξ : Fin n → M}
+    (hξ : LinearIndependent (𝓞 E) ξ) :
+    (freeLatticeCoordMatrix E b ξ).det ≠ 0 := by
+  rw [freeLatticeCoordMatrix_det_eq]
+  obtain ⟨_, hidx_ne0, _, hidx_prod⟩ :=
+    alpogeWedgeIndex_ringOfIntegers_eq_lattice_quotient_card E b hξ
+  have hcard_pos : 0 < (Finset.univ : Finset (E →+* ℂ)).card := by
+    rw [Finset.card_univ, NumberField.Embeddings.card E ℂ]
+    exact Module.finrank_pos
+  obtain ⟨σ₀, hσ₀⟩ := Finset.card_pos.mp hcard_pos
+  intro h0
+  have hprod0 : (∏ σ : E →+* ℂ, ‖σ ((b.det ξ : 𝓞 E) : E)‖) = 0 :=
+    Finset.prod_eq_zero hσ₀ (by rw [h0, map_zero, norm_zero])
+  rw [hprod0] at hidx_prod
+  exact hidx_ne0 (by exact_mod_cast hidx_prod)
+
+/-- Every `𝓞 E`-linearly independent tuple `ξ : Fin n → M` in a free `𝓞 E`-lattice `(M, b)` spans
+`M` over the fraction field `E`: `freeLatticeTransitionMatrix E b ξ ξ'` expresses every
+`E`-coordinate of `ξ'` as an `E`-linear combination of the `E`-coordinates of `ξ`, with
+`((b.det ξ' : 𝓞 E) : E) = (freeLatticeTransitionMatrix E b ξ ξ').det * ((b.det ξ : 𝓞 E) : E)`. -/
+theorem freeLatticeTransitionMatrix_coord_and_det
+    (E : Type*) [Field E] [NumberField E]
+    {M : Type*} [AddCommGroup M] [Module (𝓞 E) M] {n : ℕ}
+    (b : Module.Basis (Fin n) (𝓞 E) M) {ξ : Fin n → M}
+    (hξ : LinearIndependent (𝓞 E) ξ) (ξ' : Fin n → M) :
+    freeLatticeCoordMatrix E b ξ' =
+        freeLatticeCoordMatrix E b ξ * (freeLatticeTransitionMatrix E b ξ ξ')ᵀ ∧
+      (∀ i k : Fin n,
+        (((b.repr (ξ' i)) k : 𝓞 E) : E) =
+          ∑ j : Fin n,
+            freeLatticeTransitionMatrix E b ξ ξ' i j * (((b.repr (ξ j)) k : 𝓞 E) : E)) ∧
+      ((b.det ξ' : 𝓞 E) : E) =
+        (freeLatticeTransitionMatrix E b ξ ξ').det * ((b.det ξ : 𝓞 E) : E) := by
+  have hunit : IsUnit (freeLatticeCoordMatrix E b ξ).det :=
+    isUnit_iff_ne_zero.mpr (freeLatticeCoordMatrix_det_ne_zero E b hξ)
+  have hmat :
+      freeLatticeCoordMatrix E b ξ' =
+        freeLatticeCoordMatrix E b ξ * (freeLatticeTransitionMatrix E b ξ ξ')ᵀ := by
+    unfold freeLatticeTransitionMatrix
+    rw [Matrix.transpose_transpose, ← Matrix.mul_assoc,
+      Matrix.mul_nonsing_inv _ hunit, Matrix.one_mul]
+  refine ⟨hmat, ?_, ?_⟩
+  · intro i k
+    have hentry := congrArg (fun X : Matrix (Fin n) (Fin n) E => X k i) hmat
+    change (((b.repr (ξ' i)) k : 𝓞 E) : E) =
+      (freeLatticeCoordMatrix E b ξ * (freeLatticeTransitionMatrix E b ξ ξ')ᵀ) k i at hentry
+    rw [hentry, Matrix.mul_apply]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    change (((b.repr (ξ j)) k : 𝓞 E) : E) * freeLatticeTransitionMatrix E b ξ ξ' i j = _
+    ring
+  · have hdet := congrArg Matrix.det hmat
+    rw [Matrix.det_mul, Matrix.det_transpose,
+      freeLatticeCoordMatrix_det_eq, freeLatticeCoordMatrix_det_eq, mul_comm] at hdet
+    exact hdet
+
+/-- **Free-Lattice Rational-Frame (`\mathrm{GL}_n(E)`) & Fixed-Measure Scaling Invariance of
+`bmyAbstractDetDegree` over Arbitrary Number Fields `E` (cf. `BogomolovMiyaokaYau.lean` line 211,
+scoped to free `𝓞 E`-lattices and a fixed measure space / fixed coordinate)**:
+for every number field `E`, free `𝓞 E`-module `M` equipped with a global basis
+`b : Module.Basis (Fin n) (𝓞 E) M` (`n ≥ 1`), weight `m ≥ 1`, measure scaling `0 < a`, **arbitrary**
+`𝓞 E`-linearly independent tuples `ξ, ξ' : Fin n → M` (requiring **no** integral transition matrix,
+since `A := freeLatticeTransitionMatrix E b ξ ξ' ∈ GL_n(E)` relates them over `E`), and section
+family `s` with positive finite `bmyAbstractWedgeNorm (μ σ) 1 m (s σ)` on a fixed family of measure
+spaces `(Ω, μ σ)` (fixed coordinate):
+`bmyAbstractDetDegree E μ m 1 ξ' s' = bmyAbstractDetDegree E μ m a ξ s + [E : ℚ] * (n * m / 2 * Real.log a)`
+where `s' σ = matrixTransformSections (A.map σ) (s σ)`. -/
+theorem bmyAbstractDetDegree_free_lattice_frames
     (E : Type*) [Field E] [NumberField E]
     {M Ω : Type*} [AddCommGroup M] [Module (𝓞 E) M] [MeasurableSpace Ω]
     {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
     (b : Module.Basis (Fin n) (𝓞 E) M)
     (μ : (E →+* ℂ) → Measure Ω) {a : ℝ≥0} (ha : 0 < a)
     {ξ ξ' : Fin n → M} (hξ : LinearIndependent (𝓞 E) ξ) (hξ' : LinearIndependent (𝓞 E) ξ')
-    (A : Matrix (Fin n) (Fin n) (𝓞 E))
-    (hA_rel : ∀ i : Fin n, ξ' i = ∑ j : Fin n, A i j • ξ j)
     (s : (E →+* ℂ) → Fin n → Ω → ℂ)
     (hw_ne0 : ∀ σ : E →+* ℂ, bmyAbstractWedgeNorm (μ σ) 1 m (s σ) ≠ 0)
     (hw_netop : ∀ σ : E →+* ℂ, bmyAbstractWedgeNorm (μ σ) 1 m (s σ) ≠ ⊤) :
     let s' : (E →+* ℂ) → Fin n → Ω → ℂ := fun σ =>
-      matrixTransformSections (A.map fun r : 𝓞 E => σ (r : E)) (s σ)
+      matrixTransformSections ((freeLatticeTransitionMatrix E b ξ ξ').map σ) (s σ)
     bmyAbstractDetDegree E μ m 1 ξ' s' =
       bmyAbstractDetDegree E μ m a ξ s +
         (Module.finrank ℚ E : ℝ) * (((n : ℝ) * (m : ℝ)) / 2 * Real.log (a : ℝ)) := by
   intro s'
+  let A : Matrix (Fin n) (Fin n) E := freeLatticeTransitionMatrix E b ξ ξ'
   obtain ⟨_, hidx_ne0, _, hidx_prod⟩ :=
     alpogeWedgeIndex_ringOfIntegers_eq_lattice_quotient_card E b hξ
   obtain ⟨_, hidx'_ne0, _, hidx'_prod⟩ :=
     alpogeWedgeIndex_ringOfIntegers_eq_lattice_quotient_card E b hξ'
-  have hmat_rel : b.toMatrix ξ' = b.toMatrix ξ * Aᵀ := by
-    have hrepr : ∀ k i : Fin n,
-        (b.repr (ξ' i)) k = ∑ j : Fin n, b.toMatrix ξ k j * A i j := by
-      intro k i
-      rw [hA_rel i, map_sum, Finsupp.finsetSum_apply]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul,
-        Module.Basis.toMatrix_apply, mul_comm]
-    apply Matrix.ext
-    intro k i
-    rw [Module.Basis.toMatrix_apply, hrepr k i, Matrix.mul_apply]
-    rfl
-  have hdet_rel : b.det ξ' = A.det * b.det ξ := by
-    rw [Module.Basis.det_apply, Module.Basis.det_apply, hmat_rel,
-      Matrix.det_mul, Matrix.det_transpose, mul_comm]
+  obtain ⟨_, _, hdet_rel⟩ := freeLatticeTransitionMatrix_coord_and_det E b hξ ξ'
+  change ((b.det ξ' : 𝓞 E) : E) = A.det * ((b.det ξ : 𝓞 E) : E) at hdet_rel
+  have hAdet_ne0 : A.det ≠ 0 := by
+    have hdet'_ne0 : ((b.det ξ' : 𝓞 E) : E) ≠ 0 := by
+      rw [← freeLatticeCoordMatrix_det_eq E b ξ']
+      exact freeLatticeCoordMatrix_det_ne_zero E b hξ'
+    intro h0
+    rw [h0, zero_mul] at hdet_rel
+    exact hdet'_ne0 hdet_rel
   have hprod_pos : 0 < ∏ σ : E →+* ℂ, ‖σ ((b.det ξ : 𝓞 E) : E)‖ := by
     rw [← hidx_prod]; exact_mod_cast Nat.pos_of_ne_zero hidx_ne0
-  have hAdet_norm_pos : ∀ σ : E →+* ℂ, 0 < ‖σ ((A.det : 𝓞 E) : E)‖ := by
-    intro σ
-    have hprod'_pos : 0 < ∏ τ : E →+* ℂ, ‖τ ((b.det ξ' : 𝓞 E) : E)‖ := by
-      rw [← hidx'_prod]; exact_mod_cast Nat.pos_of_ne_zero hidx'_ne0
-    by_contra hnot
-    push Not at hnot
-    have h0 : ‖σ ((A.det : 𝓞 E) : E)‖ = 0 := le_antisymm hnot (norm_nonneg _)
-    have hfac0 : ‖σ ((b.det ξ' : 𝓞 E) : E)‖ = 0 := by
-      rw [hdet_rel]
-      change ‖σ (((A.det : 𝓞 E) : E) * ((b.det ξ : 𝓞 E) : E))‖ = 0
-      rw [map_mul, norm_mul, h0, zero_mul]
-    have hp0 : (∏ τ : E →+* ℂ, ‖τ ((b.det ξ' : 𝓞 E) : E)‖) = 0 :=
-      Finset.prod_eq_zero (Finset.mem_univ σ) hfac0
-    linarith
+  have hAdet_norm_pos : ∀ σ : E →+* ℂ, 0 < ‖σ A.det‖ := fun σ =>
+    norm_pos_iff.mpr ((map_ne_zero_iff σ σ.injective).mpr hAdet_ne0)
   have hlog_index_diff :
       Real.log (alpogeWedgeIndex (𝓞 E) ξ') - Real.log (alpogeWedgeIndex (𝓞 E) ξ) =
-        ∑ σ : E →+* ℂ, Real.log ‖σ ((A.det : 𝓞 E) : E)‖ := by
+        ∑ σ : E →+* ℂ, Real.log ‖σ A.det‖ := by
     have hprod_split :
         (∏ σ : E →+* ℂ, ‖σ ((b.det ξ' : 𝓞 E) : E)‖) =
-          (∏ σ : E →+* ℂ, ‖σ ((A.det : 𝓞 E) : E)‖) *
+          (∏ σ : E →+* ℂ, ‖σ A.det‖) *
             (∏ σ : E →+* ℂ, ‖σ ((b.det ξ : 𝓞 E) : E)‖) := by
       rw [← Finset.prod_mul_distrib]
       refine Finset.prod_congr rfl fun σ _ => ?_
-      rw [hdet_rel]
-      change ‖σ (((A.det : 𝓞 E) : E) * ((b.det ξ : 𝓞 E) : E))‖ = _
-      rw [map_mul, norm_mul]
-    have hAdet_prod_pos : 0 < ∏ σ : E →+* ℂ, ‖σ ((A.det : 𝓞 E) : E)‖ :=
+      rw [hdet_rel, map_mul, norm_mul]
+    have hAdet_prod_pos : 0 < ∏ σ : E →+* ℂ, ‖σ A.det‖ :=
       Finset.prod_pos fun σ _ => hAdet_norm_pos σ
     rw [hidx'_prod, hidx_prod, hprod_split,
       Real.log_mul (ne_of_gt hAdet_prod_pos) (ne_of_gt hprod_pos),
@@ -715,20 +792,20 @@ theorem bmyAbstractDetDegree_frame_change
     fun σ => ENNReal.toReal_pos (hw_ne0 σ) (hw_netop σ)
   have harch_s' : ∀ σ : E →+* ℂ,
       Real.log (bmyAbstractWedgeNorm (μ σ) 1 m (s' σ)).toReal =
-        Real.log ‖σ ((A.det : 𝓞 E) : E)‖ +
+        Real.log ‖σ A.det‖ +
           Real.log (bmyAbstractWedgeNorm (μ σ) 1 m (s σ)).toReal := by
     intro σ
-    let fσ : 𝓞 E →+* ℂ := σ.comp (algebraMap (𝓞 E) E)
-    have hmap_eq : (A.map fun r : 𝓞 E => σ (r : E)) = fσ.mapMatrix A := by
+    have hmap_eq : A.map σ = σ.mapMatrix A := by
       apply Matrix.ext; intro i j; rfl
-    have hdet_σ : (A.map fun r : 𝓞 E => σ (r : E)).det = σ ((A.det : 𝓞 E) : E) := by
-      rw [hmap_eq, ← RingHom.map_det]; rfl
-    have hdet_σ_ne : (A.map fun r : 𝓞 E => σ (r : E)).det ≠ 0 := by
+    have hdet_σ : (A.map σ).det = σ A.det := by
+      rw [hmap_eq, ← RingHom.map_det]
+    have hdet_σ_ne : (A.map σ).det ≠ 0 := by
       rw [hdet_σ]; exact norm_ne_zero_iff.mp (ne_of_gt (hAdet_norm_pos σ))
-    have henorm_toReal : (‖σ ((A.det : 𝓞 E) : E)‖ₑ).toReal = ‖σ ((A.det : 𝓞 E) : E)‖ := by
-      change ((‖σ ((A.det : 𝓞 E) : E)‖₊ : ℝ≥0∞)).toReal = _
+    have henorm_toReal : (‖σ A.det‖ₑ).toReal = ‖σ A.det‖ := by
+      change ((‖σ A.det‖₊ : ℝ≥0∞)).toReal = _
       rw [ENNReal.coe_toReal, coe_nnnorm]
-    dsimp [s']
+    change Real.log (bmyAbstractWedgeNorm (μ σ) 1 m
+      (matrixTransformSections (A.map σ) (s σ))).toReal = _
     rw [bmyAbstractWedgeNorm_matrix_transform (μ σ) 1 hm hn hdet_σ_ne (s σ), hdet_σ,
       ENNReal.toReal_mul, henorm_toReal,
       Real.log_mul (ne_of_gt (hAdet_norm_pos σ)) (ne_of_gt (hw_pos σ))]
@@ -750,8 +827,66 @@ theorem bmyAbstractDetDegree_frame_change
   simp_rw [harch_s', harch_a, Finset.sum_add_distrib, Finset.sum_const, hcard_emb, nsmul_eq_mul]
   linarith
 
-/-- Specialization of `bmyAbstractDetDegree_frame_change` to `ξ' = ξ` (`A = 1`): pure measure-scaling
-identity for `detDegree`. -/
+/-- Specialization of `bmyAbstractDetDegree_free_lattice_frames` when `ξ'` happens to be an
+`𝓞 E`-integral linear transformation `ξ'_i = ∑_j A_{i,j} • ξ_j` (`A : Matrix (Fin n) (Fin n) (𝓞 E)`)
+of `ξ` on a free `𝓞 E`-lattice `(M, b)` and fixed measure space `(Ω, μ σ)`. -/
+theorem bmyAbstractDetDegree_frame_change
+    (E : Type*) [Field E] [NumberField E]
+    {M Ω : Type*} [AddCommGroup M] [Module (𝓞 E) M] [MeasurableSpace Ω]
+    {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
+    (b : Module.Basis (Fin n) (𝓞 E) M)
+    (μ : (E →+* ℂ) → Measure Ω) {a : ℝ≥0} (ha : 0 < a)
+    {ξ ξ' : Fin n → M} (hξ : LinearIndependent (𝓞 E) ξ) (hξ' : LinearIndependent (𝓞 E) ξ')
+    (A : Matrix (Fin n) (Fin n) (𝓞 E))
+    (hA_rel : ∀ i : Fin n, ξ' i = ∑ j : Fin n, A i j • ξ j)
+    (s : (E →+* ℂ) → Fin n → Ω → ℂ)
+    (hw_ne0 : ∀ σ : E →+* ℂ, bmyAbstractWedgeNorm (μ σ) 1 m (s σ) ≠ 0)
+    (hw_netop : ∀ σ : E →+* ℂ, bmyAbstractWedgeNorm (μ σ) 1 m (s σ) ≠ ⊤) :
+    let s' : (E →+* ℂ) → Fin n → Ω → ℂ := fun σ =>
+      matrixTransformSections (A.map fun r : 𝓞 E => σ (r : E)) (s σ)
+    bmyAbstractDetDegree E μ m 1 ξ' s' =
+      bmyAbstractDetDegree E μ m a ξ s +
+        (Module.finrank ℚ E : ℝ) * (((n : ℝ) * (m : ℝ)) / 2 * Real.log (a : ℝ)) := by
+  have hmat_rel : b.toMatrix ξ' = b.toMatrix ξ * Aᵀ := by
+    have hrepr : ∀ k i : Fin n,
+        (b.repr (ξ' i)) k = ∑ j : Fin n, b.toMatrix ξ k j * A i j := by
+      intro k i
+      rw [hA_rel i, map_sum, Finsupp.finsetSum_apply]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul,
+        Module.Basis.toMatrix_apply, mul_comm]
+    apply Matrix.ext
+    intro k i
+    rw [Module.Basis.toMatrix_apply, hrepr k i, Matrix.mul_apply]
+    rfl
+  have htrans_eq :
+      freeLatticeTransitionMatrix E b ξ ξ' = (algebraMap (𝓞 E) E).mapMatrix A := by
+    have hunit : IsUnit (freeLatticeCoordMatrix E b ξ).det :=
+      isUnit_iff_ne_zero.mpr (freeLatticeCoordMatrix_det_ne_zero E b hξ)
+    have hcoord :
+        freeLatticeCoordMatrix E b ξ' =
+          freeLatticeCoordMatrix E b ξ * ((algebraMap (𝓞 E) E).mapMatrix A)ᵀ := by
+      apply Matrix.ext
+      intro k i
+      unfold freeLatticeCoordMatrix
+      simp [hmat_rel, Matrix.mul_apply]
+    unfold freeLatticeTransitionMatrix
+    rw [hcoord, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hunit, Matrix.one_mul,
+      Matrix.transpose_transpose]
+  have hmain :=
+    bmyAbstractDetDegree_free_lattice_frames E hm hn b μ ha hξ hξ' s hw_ne0 hw_netop
+  dsimp only at hmain ⊢
+  have hmap : (fun σ : E →+* ℂ =>
+      matrixTransformSections ((freeLatticeTransitionMatrix E b ξ ξ').map σ) (s σ)) =
+      (fun σ : E →+* ℂ =>
+        matrixTransformSections (A.map fun r : 𝓞 E => σ (r : E)) (s σ)) := by
+    ext σ i x
+    rw [htrans_eq]
+    rfl
+  rwa [hmap] at hmain
+
+/-- Specialization of `bmyAbstractDetDegree_free_lattice_frames` to `ξ' = ξ`: pure measure-scaling
+identity for `bmyAbstractDetDegree` on a fixed measure space `(Ω, μ σ)`. -/
 theorem bmyAbstractDetDegree_scale
     (E : Type*) [Field E] [NumberField E]
     {M Ω : Type*} [AddCommGroup M] [Module (𝓞 E) M] [MeasurableSpace Ω]

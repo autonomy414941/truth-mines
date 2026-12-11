@@ -2,19 +2,22 @@
 Copyright (c) 2026 Truth Mines. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Mathlib.Algebra.BigOperators.Finprod
 import Mathlib.Analysis.Convex.Function
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Data.ENat.Basic
+import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Parshin–Zhang Nodal Slope Envelope `rho`, Hodge-Index Variational Law, `BoundsWith` Dominance Reduction, and Low-Genus Degeneracy
+# Parshin–Zhang Nodal Slope Envelope `rho`, Hodge-Index Variational Law, Local-Model Infima `nu`/`tau` Dominance in `BoundsWith`, and Low-Genus Degeneracy
 
-Continuing the pure-kernel Front-A analysis of Levent Alpöge's December 2026 41-file release, this
-module analyzes the local nodal Arakelov slope invariants (`Parshin.SchemeSetting.rho`, `nu`, `tau`,
-and the four global `(κ, δ)` inequalities in `BoundsWith`, `BogomolovMiyaokaYau.lean` lines 251–299):
+Continuing the pure-kernel analysis of Levent Alpöge's December 2026 41-file release, this module
+analyzes the local nodal Arakelov slope invariants (`Parshin.SchemeSetting.rho`, `nu`, `tau`, and
+the four `(κ, δ)` inequalities in `BoundsWith`, `BogomolovMiyaokaYau.lean` lines 242–288):
 
 1. **Hodge-index variational characterization (`bmyRho_isLeast_quadratic`, `bmyRho_concaveOn_Ici`)**:
    Alpöge's piecewise nodal slope function
@@ -22,16 +25,21 @@ and the four global `(κ, δ)` inequalities in `BoundsWith`, `BogomolovMiyaokaYa
    equals the exact pointwise minimum over `y ∈ [0, 1]` of the affine-in-`s` Hodge-index quadratic
    `L_{g, s}(y) = (2g - 2)(1 - y) + 3 s y^2`, attained at `y* = min(1, (g - 1) / (3 s))`. This
    immediately yields concavity on `[0, ∞)`, subadditivity, monotonicity, and `3`-Lipschitz
-   continuity without multi-branch case explosions.
-2. **Strict `(g ≥ 2)` ceiling and non-weakening `tau → nu` dominance in `BoundsWith`
-   (`bmyRho_lt_two_mul_genus_sub_two`, `bmyRho_nodeReciprocalSum_le_min`,
-   `bmy_tau_bounds_imply_nu_bounds`)**:
+   continuity.
+2. **Capped local-model infimum comparison and `tau → nu` coarse-from-refined derivation for
+   `BoundsWith` (`bmyLocalTau_nonneg_and_le_cap`, `bmyLocalNu_and_tau_of_isEmpty`,
+   `bmy_tau_infima_imply_nu_bounds`, `bmy_curried_tau_infima_imply_nu_bounds`)**:
    For `g ≥ 2`, `bmyRho g` is strictly increasing on `[0, ∞)` and strictly bounded above by
-   `2g - 2`. For any `ν` local nodes of positive integer thicknesses `m_i ≥ 1`, the reciprocal
-   thickness sum `s = ∑_{i=1}^ν 1 / m_i` satisfies
-   `bmyRho g s ≤ min(2g - 2, 3 ν)` (strict whenever `(∃ i, 2 ≤ m_i)` or `g - 1 < 3 ν`) and
-   `((2g + 1) / (g - 1)) * bmyRho g s < 4g + 2`, proving that Clauses 3 & 4 (`tau`) of
-   `BogomolovMiyaokaYau.BoundsWith` unconditionally imply Clauses 1 & 2 (`nu`) across all `g ≥ 2`.
+   `2g - 2`. Forming the `ℕ∞`-valued local-model node-count infimum `bmyLocalNu` and `ℝ`-valued
+   slope infimum `bmyLocalTau` (with `2g - 2` inserted into the `sInf` set exactly as in
+   `BogomolovMiyaokaYau.lean` lines 242–248, so an empty local-model family gives `nu = ⊤` and
+   `tau = 2g - 2`), proves unconditionally for every `g ≥ 1` and every local-model family (empty,
+   finite, or infinite) that
+   `0 ≤ tau ≤ ((min ((2g - 2 : ℕ) : ℕ∞) (3 * nu)).toNat : ℝ) ≤ 2g - 2`,
+   and uses this capped infimum inequality to derive the two coarse `nu` bounds (Clauses 1 & 2 of
+   `BoundsWith`, written with `∑ᶠ`) from the two refined `tau` bounds (Clauses 3 & 4) with the
+   **same** additive constant `A` whenever `g ≥ 2`, `ε ≥ 0`, `{l | nu l ≠ 0}.Finite`, and
+   `N l ≥ 0` on `{l | nu l ≠ 0}`.
 3. **Low-genus `(g ≤ 1)` degeneracy obstruction (`bmyRho_genus_one_eq_zero`,
    `bmyRho_genus_zero_eq_and_lt_neg_two`)**:
    At `g = 1`, `bmyRho 1 s = 0` identically for all `s ≥ 0` (losing all nodal bad-reduction
@@ -378,12 +386,11 @@ theorem bmy_delta_slope_le_four_genus_add_two {g : ℕ} (hg : 2 ≤ g) {τ : ℝ
           field_simp [ne_of_gt hg1_pos]
           ring
 
-/-- **Non-Weakening Global `tau → nu` Dominance Reduction in `BogomolovMiyaokaYau.BoundsWith`
-(lines 294–299)**:
-for any genus `g ≥ 2`, any `ε ≥ 0`, any finite set `S` of bad primes `l` (`1 ≤ ν l`), log-norms
-`N l ≥ 0`, and local `τ l` satisfying `0 ≤ τ l ≤ min (2g - 2) (3 * ν l)` (which holds for
-Alpöge's `tau C l` whenever `IsModel` exists at `l`), the refined `(tau)` bounds (Clauses 3 & 4)
-unconditionally imply the coarse `(nu)` bounds (Clauses 1 & 2) with the **same** additive constant `A`! -/
+/-- Finite-sum algebraic helper under an explicit pointwise cap `hτ_le`: on any `Finset L` where
+`1 ≤ ν l`, `0 ≤ N l`, and `τ l ≤ min (2g - 2) (3 * ν l)`, the `(τ)`-weighted sums are bounded by the
+`(ν)`-weighted sums with the same additive constant `A`. For the unconditional derivation on
+`ℕ∞`-valued local-model infima `bmyLocalNu` and `bmyLocalTau` (including empty model families and
+`∑ᶠ` prime sums), see `bmyLocalTau_nonneg_and_le_cap` and `bmy_tau_infima_imply_nu_bounds`. -/
 theorem bmy_tau_bounds_imply_nu_bounds {L : Type*} (S : Finset L)
     {g : ℕ} (hg : 2 ≤ g) {ε A κ δ Δ : ℝ} (hε : 0 ≤ ε) (hΔ : 0 ≤ Δ)
     (ν : L → ℕ) (τ N : L → ℝ)
@@ -427,6 +434,327 @@ theorem bmy_tau_bounds_imply_nu_bounds {L : Type*} (S : Finset L)
         (4 * (g : ℝ) + 2 + ε) * Δ + (4 * (g : ℝ) + 2 + ε) * ∑ l ∈ S, N l := by ring
     have _ := hΔ
     linarith
+
+/-! ### Capped comparison for `ℕ∞`/`sInf` local-model infima `nu` and `tau` & `BoundsWith` reduction -/
+
+/-- Extended-natural local-model node-count infimum `⨅ m, ENat.card (NodeOf m) : ℕ∞`, matching
+`BogomolovMiyaokaYau.Arithmetic.Parshin.SchemeSetting.nu` (lines 242–243). Takes value `⊤` when
+`M` is empty (no local model) or when every model has infinitely many nodes. -/
+noncomputable def bmyLocalNu {M : Sort*} (NodeOf : M → Type*) : ℕ∞ :=
+  ⨅ m : M, ENat.card (NodeOf m)
+
+/-- Real local-model nodal-slope infimum
+`sInf (insert (2g - 2) {r | ∃ m, r = bmyRho g (∑ᶠ q : NodeOf m, (1 / thick m q : ℝ))})`, matching
+`BogomolovMiyaokaYau.Arithmetic.Parshin.SchemeSetting.tau` (lines 247–248). Takes value `2g - 2`
+when `M` is empty (no local model). -/
+noncomputable def bmyLocalTau (g : ℕ) {M : Sort*} (NodeOf : M → Type*)
+    (thick : ∀ m : M, NodeOf m → ℕ) : ℝ :=
+  sInf (insert (2 * (g : ℝ) - 2)
+    {r : ℝ | ∃ m : M, r = bmyRho g (∑ᶠ q : NodeOf m, (1 / (thick m q : ℝ)))})
+
+/-- When a prime admits no local model (`IsEmpty M`), `bmyLocalNu = ⊤` and
+`bmyLocalTau = 2 * g - 2`. -/
+theorem bmyLocalNu_and_tau_of_isEmpty (g : ℕ) {M : Sort*} [IsEmpty M]
+    (NodeOf : M → Type*) (thick : ∀ m : M, NodeOf m → ℕ) :
+    bmyLocalNu NodeOf = ⊤ ∧ bmyLocalTau g NodeOf thick = 2 * (g : ℝ) - 2 := by
+  refine ⟨iInf_of_empty _, ?_⟩
+  unfold bmyLocalTau
+  have hempty : {r : ℝ | ∃ m : M, r = bmyRho g (∑ᶠ q : NodeOf m, (1 / (thick m q : ℝ)))} = ∅ := by
+    ext r
+    simp [IsEmpty.exists_iff]
+  have hsing : insert (2 * (g : ℝ) - 2) (∅ : Set ℝ) = {2 * (g : ℝ) - 2} := by
+    ext x
+    simp
+  rw [hempty, hsing, csInf_singleton]
+
+private theorem inv_nat_cast_bounds (n : ℕ) : 0 ≤ (1 / (n : ℝ)) ∧ (1 / (n : ℝ)) ≤ 1 := by
+  rcases n with _ | k
+  · simp
+  · refine ⟨by positivity, div_le_one_of_le₀ ?_ (by positivity)⟩
+    have : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos k
+    exact this
+
+private theorem bmyLocalTau_set_bddBelow {g : ℕ} (hg : 1 ≤ g) {M : Sort*}
+    (NodeOf : M → Type*) (thick : ∀ m : M, NodeOf m → ℕ) :
+    ∀ r ∈ insert (2 * (g : ℝ) - 2)
+      {r : ℝ | ∃ m : M, r = bmyRho g (∑ᶠ q : NodeOf m, (1 / (thick m q : ℝ)))},
+      0 ≤ r := by
+  intro r hr
+  rcases Set.mem_insert_iff.mp hr with rfl | ⟨m, rfl⟩
+  · have : (1 : ℝ) ≤ (g : ℝ) := by exact_mod_cast hg
+    linarith
+  · refine bmyRho_nonneg hg ?_
+    exact finsum_nonneg fun q => (inv_nat_cast_bounds (thick m q)).1
+
+private theorem nat_two_mul_sub_two_cast {g : ℕ} (hg : 1 ≤ g) :
+    (((2 * g - 2 : ℕ) : ℕ) : ℝ) = 2 * (g : ℝ) - 2 := by
+  rw [Nat.cast_sub (by omega : 2 ≤ 2 * g)]
+  push_cast
+  ring
+
+private theorem cap_enat_toNat_cast_top {g : ℕ} (hg : 1 ≤ g) :
+    (((min ((2 * g - 2 : ℕ) : ℕ∞) (3 * (⊤ : ℕ∞))).toNat : ℕ) : ℝ) = 2 * (g : ℝ) - 2 := by
+  have hmul : (3 : ℕ∞) * (⊤ : ℕ∞) = ⊤ := ENat.mul_top (by decide : (3 : ℕ∞) ≠ 0)
+  rw [hmul, min_top_right, ENat.toNat_natCast]
+  exact nat_two_mul_sub_two_cast hg
+
+private theorem cap_enat_toNat_cast_coe {g : ℕ} (hg : 1 ≤ g) (k : ℕ) :
+    (((min ((2 * g - 2 : ℕ) : ℕ∞) (3 * (k : ℕ∞))).toNat : ℕ) : ℝ) =
+      min (2 * (g : ℝ) - 2) (3 * (k : ℝ)) := by
+  have h3k : (3 : ℕ∞) * (k : ℕ∞) = ((3 * k : ℕ) : ℕ∞) := by norm_cast
+  have hmin_enat :
+      min ((2 * g - 2 : ℕ) : ℕ∞) ((3 * k : ℕ) : ℕ∞) =
+        ((min (2 * g - 2) (3 * k) : ℕ) : ℕ∞) := by
+    rcases le_total (2 * g - 2) (3 * k) with h | h
+    · rw [min_eq_left (Nat.cast_le.mpr h), min_eq_left h]
+    · rw [min_eq_right (Nat.cast_le.mpr h), min_eq_right h]
+  rw [h3k, hmin_enat, ENat.toNat_natCast, Nat.cast_min, nat_two_mul_sub_two_cast hg,
+    Nat.cast_mul, Nat.cast_ofNat]
+
+private theorem cap_enat_toNat_le_two_genus_sub_two {g : ℕ} (hg : 1 ≤ g) (ν : ℕ∞) :
+    (((min ((2 * g - 2 : ℕ) : ℕ∞) (3 * ν)).toNat : ℕ) : ℝ) ≤ 2 * (g : ℝ) - 2 := by
+  induction ν using ENat.recTopCoe with
+  | top =>
+    rw [cap_enat_toNat_cast_top hg]
+  | coe k =>
+    rw [cap_enat_toNat_cast_coe hg k]
+    exact min_le_left _ _
+
+private theorem one_le_cap_enat_toNat_of_ne_zero {g : ℕ} (hg : 2 ≤ g) {ν : ℕ∞} (hν : ν ≠ 0) :
+    (1 : ℝ) ≤ (((min ((2 * g - 2 : ℕ) : ℕ∞) (3 * ν)).toNat : ℕ) : ℝ) := by
+  have hg1 : 1 ≤ g := by omega
+  have hg_real : (2 : ℝ) ≤ 2 * (g : ℝ) - 2 := by
+    have : (2 : ℝ) ≤ (g : ℝ) := by exact_mod_cast hg
+    linarith
+  induction ν using ENat.recTopCoe with
+  | top =>
+    rw [cap_enat_toNat_cast_top hg1]
+    linarith
+  | coe k =>
+    rw [cap_enat_toNat_cast_coe hg1 k]
+    have hk_pos : 1 ≤ k := by
+      rcases Nat.eq_zero_or_pos k with rfl | hk
+      · exact False.elim (hν rfl)
+      · exact hk
+    have hk_real : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk_pos
+    exact le_min (by linarith) (by linarith)
+
+/-- **Capped Local-Model Infimum Comparison (`bmyLocalTau ≤ min(2g - 2, 3 * bmyLocalNu)`)**:
+For every genus `g ≥ 1` and **every** local-model family `(M, NodeOf, thick)` (including the empty
+model family where `bmyLocalNu = ⊤` and `bmyLocalTau = 2g - 2`, as well as models with infinitely
+many nodes, without any lower-bound assumption on integer node thicknesses):
+1. `0 ≤ bmyLocalTau g NodeOf thick`,
+2. `bmyLocalTau g NodeOf thick ≤ ((min ((2 * g - 2 : ℕ) : ℕ∞) (3 * bmyLocalNu NodeOf)).toNat : ℝ)`,
+3. `bmyLocalTau g NodeOf thick ≤ 2 * (g : ℝ) - 2`. -/
+theorem bmyLocalTau_nonneg_and_le_cap {g : ℕ} (hg : 1 ≤ g) {M : Sort*}
+    (NodeOf : M → Type*) (thick : ∀ m : M, NodeOf m → ℕ) :
+    0 ≤ bmyLocalTau g NodeOf thick ∧
+      bmyLocalTau g NodeOf thick ≤
+        (((min ((2 * g - 2 : ℕ) : ℕ∞) (3 * bmyLocalNu NodeOf)).toNat : ℕ) : ℝ) ∧
+      bmyLocalTau g NodeOf thick ≤ 2 * (g : ℝ) - 2 := by
+  let T : Set ℝ := insert (2 * (g : ℝ) - 2)
+    {r : ℝ | ∃ m : M, r = bmyRho g (∑ᶠ q : NodeOf m, (1 / (thick m q : ℝ)))}
+  have hne : T.Nonempty := ⟨2 * (g : ℝ) - 2, Set.mem_insert _ _⟩
+  have hlow : ∀ r ∈ T, 0 ≤ r := bmyLocalTau_set_bddBelow hg NodeOf thick
+  have hbdd : BddBelow T := ⟨0, hlow⟩
+  have hτ_nonneg : 0 ≤ bmyLocalTau g NodeOf thick := le_csInf hne hlow
+  have hτ_le_cap :
+      bmyLocalTau g NodeOf thick ≤
+        (((min ((2 * g - 2 : ℕ) : ℕ∞) (3 * bmyLocalNu NodeOf)).toNat : ℕ) : ℝ) := by
+    generalize hnu_eq : bmyLocalNu NodeOf = ν
+    induction ν using ENat.recTopCoe with
+    | top =>
+      rw [cap_enat_toNat_cast_top hg]
+      exact csInf_le hbdd (Set.mem_insert _ _)
+    | coe k =>
+      rw [cap_enat_toNat_cast_coe hg k]
+      have hex_model : ∃ m₀ : M, ENat.card (NodeOf m₀) ≤ (k : ℕ∞) := by
+        by_contra hnone
+        push Not at hnone
+        have hge_succ : ∀ m : M, ((k + 1 : ℕ) : ℕ∞) ≤ ENat.card (NodeOf m) := by
+          intro m
+          have hlt := hnone m
+          generalize hc : ENat.card (NodeOf m) = c at hlt ⊢
+          induction c using ENat.recTopCoe with
+          | top => exact le_top
+          | coe j =>
+            have hkj : k < j := Nat.cast_lt.mp hlt
+            exact Nat.cast_le.mpr hkj
+        have hle_inf : ((k + 1 : ℕ) : ℕ∞) ≤ bmyLocalNu NodeOf := le_iInf hge_succ
+        rw [hnu_eq] at hle_inf
+        have hbad : k + 1 ≤ k := Nat.cast_le.mp hle_inf
+        omega
+      rcases hex_model with ⟨m₀, hm₀⟩
+      have hlt_top : ENat.card (NodeOf m₀) < ⊤ := lt_of_le_of_lt hm₀ (ENat.natCast_lt_top k)
+      have hfin : Finite (NodeOf m₀) := ENat.card_lt_top.mp hlt_top
+      cases nonempty_fintype (NodeOf m₀)
+      have hcard_le : Fintype.card (NodeOf m₀) ≤ k := by
+        rw [ENat.card_eq_coe_fintype_card] at hm₀
+        exact Nat.cast_le.mp hm₀
+      set s₀ : ℝ := ∑ᶠ q : NodeOf m₀, (1 / (thick m₀ q : ℝ))
+      have hs₀_eq : s₀ = ∑ q : NodeOf m₀, (1 / (thick m₀ q : ℝ)) :=
+        finsum_eq_sum_of_fintype _
+      have hs₀_nonneg : 0 ≤ s₀ :=
+        finsum_nonneg fun q => (inv_nat_cast_bounds (thick m₀ q)).1
+      have hs₀_le_k : s₀ ≤ (k : ℝ) := by
+        rw [hs₀_eq]
+        calc
+          (∑ q : NodeOf m₀, (1 / (thick m₀ q : ℝ))) ≤ ∑ _q : NodeOf m₀, (1 : ℝ) :=
+            Finset.sum_le_sum fun q _ => (inv_nat_cast_bounds (thick m₀ q)).2
+          _ = (Fintype.card (NodeOf m₀) : ℝ) := by simp
+          _ ≤ (k : ℝ) := by exact_mod_cast hcard_le
+      have hmem : bmyRho g s₀ ∈ T := Set.mem_insert_of_mem _ ⟨m₀, rfl⟩
+      calc
+        bmyLocalTau g NodeOf thick ≤ bmyRho g s₀ := csInf_le hbdd hmem
+        _ ≤ bmyRho g (k : ℝ) := bmyRho_mono_nonneg hg hs₀_nonneg hs₀_le_k
+        _ ≤ min (2 * (g : ℝ) - 2) (3 * (k : ℝ)) := bmyRho_le_min hg (Nat.cast_nonneg k)
+  exact ⟨hτ_nonneg, hτ_le_cap,
+    hτ_le_cap.trans (cap_enat_toNat_le_two_genus_sub_two hg (bmyLocalNu NodeOf))⟩
+
+/-- **Unconditional Derivation of the Two Coarse `nu` Bounds from the Two Refined `tau` Bounds on
+Local-Model Infima (`BogomolovMiyaokaYau.lean` lines 242–248, 284–288)**:
+For any prime index type `L`, genus `2 ≤ g`, `0 ≤ ε`, `(κ δ Δ A : ℝ)`, `N : L → ℝ`, and local-model
+families `(M l, NodeOf l, thick l)` (including primes where `M l` is empty so `nu l = ⊤` and
+`tau l = 2g - 2`), whenever `{l | nu l ≠ 0}.Finite` and `∀ l, nu l ≠ 0 → 0 ≤ N l`, the two refined
+`tau` inequalities unconditionally imply the two coarse `nu` inequalities with the **same**
+additive constant `A`. -/
+theorem bmy_tau_infima_imply_nu_bounds {L : Type*}
+    {g : ℕ} (hg : 2 ≤ g) {ε A κ δ Δ : ℝ} (hε : 0 ≤ ε)
+    (M : L → Sort*) (NodeOf : ∀ l : L, M l → Type*)
+    (thick : ∀ (l : L) (m : M l), NodeOf l m → ℕ)
+    (N : L → ℝ)
+    (hFin : {l : L | bmyLocalNu (NodeOf l) ≠ 0}.Finite)
+    (hN : ∀ l : L, bmyLocalNu (NodeOf l) ≠ 0 → 0 ≤ N l)
+    (hκ_tau : κ ≤ (2 * (g : ℝ) - 2 + ε) * Δ +
+      (∑ᶠ (l : L) (_ : bmyLocalNu (NodeOf l) ≠ 0),
+        (bmyLocalTau g (NodeOf l) (thick l) + ε) * N l) + A)
+    (hδ_tau : δ ≤ (4 * (g : ℝ) + 2 + ε) * Δ +
+      (∑ᶠ (l : L) (_ : bmyLocalNu (NodeOf l) ≠ 0),
+        (((2 * (g : ℝ) + 1) / ((g : ℝ) - 1)) *
+          bmyLocalTau g (NodeOf l) (thick l) + ε) * N l) + A) :
+    κ ≤ (2 * (g : ℝ) - 2 + ε) * Δ +
+        (1 + ε) * (∑ᶠ l : L,
+          (((min ((2 * g - 2 : ℕ) : ℕ∞) (3 * bmyLocalNu (NodeOf l))).toNat : ℕ) : ℝ) * N l) + A ∧
+      δ ≤ (4 * (g : ℝ) + 2 + ε) *
+        (Δ + ∑ᶠ (l : L) (_ : bmyLocalNu (NodeOf l) ≠ 0), N l) + A := by
+  have hg1 : 1 ≤ g := by omega
+  let S : Finset L := hFin.toFinset
+  have hmem_S : ∀ l : L, l ∈ S ↔ bmyLocalNu (NodeOf l) ≠ 0 := fun l => hFin.mem_toFinset
+  have hsum_τ_κ :
+      (∑ᶠ (l : L) (_ : bmyLocalNu (NodeOf l) ≠ 0),
+        (bmyLocalTau g (NodeOf l) (thick l) + ε) * N l) =
+      ∑ l ∈ S, (bmyLocalTau g (NodeOf l) (thick l) + ε) * N l :=
+    finsum_mem_eq_finite_toFinset_sum _ hFin
+  have hsum_τ_δ :
+      (∑ᶠ (l : L) (_ : bmyLocalNu (NodeOf l) ≠ 0),
+        (((2 * (g : ℝ) + 1) / ((g : ℝ) - 1)) *
+          bmyLocalTau g (NodeOf l) (thick l) + ε) * N l) =
+      ∑ l ∈ S, (((2 * (g : ℝ) + 1) / ((g : ℝ) - 1)) *
+        bmyLocalTau g (NodeOf l) (thick l) + ε) * N l :=
+    finsum_mem_eq_finite_toFinset_sum _ hFin
+  have hsum_N :
+      (∑ᶠ (l : L) (_ : bmyLocalNu (NodeOf l) ≠ 0), N l) = ∑ l ∈ S, N l :=
+    finsum_mem_eq_finite_toFinset_sum _ hFin
+  let capTerm : L → ℝ := fun l =>
+    (((min ((2 * g - 2 : ℕ) : ℕ∞) (3 * bmyLocalNu (NodeOf l))).toNat : ℕ) : ℝ) * N l
+  have hsupp_cap : Function.support capTerm ⊆ {l : L | bmyLocalNu (NodeOf l) ≠ 0} := by
+    intro l hl
+    rw [Function.mem_support] at hl
+    intro hnu0
+    apply hl
+    dsimp [capTerm]
+    rw [hnu0]
+    simp
+  have hsum_cap : (∑ᶠ l : L, capTerm l) = ∑ l ∈ S, capTerm l :=
+    finsum_eq_sum_of_support_subset_of_finite capTerm hsupp_cap hFin
+  refine ⟨?_, ?_⟩
+  · rw [hsum_τ_κ] at hκ_tau
+    change κ ≤ (2 * (g : ℝ) - 2 + ε) * Δ + (1 + ε) * (∑ᶠ l : L, capTerm l) + A
+    rw [hsum_cap, Finset.mul_sum]
+    have hle_sum :
+        (∑ l ∈ S, (bmyLocalTau g (NodeOf l) (thick l) + ε) * N l) ≤
+          ∑ l ∈ S, (1 + ε) * capTerm l := by
+      refine Finset.sum_le_sum fun l hl => ?_
+      have hnu_ne : bmyLocalNu (NodeOf l) ≠ 0 := (hmem_S l).mp hl
+      have hcap_le := (bmyLocalTau_nonneg_and_le_cap hg1 (NodeOf l) (thick l)).2.1
+      have hcap_ge1 := one_le_cap_enat_toNat_of_ne_zero hg hnu_ne
+      have hcoeff :
+          bmyLocalTau g (NodeOf l) (thick l) + ε ≤
+            (1 + ε) * (((min ((2 * g - 2 : ℕ) : ℕ∞) (3 * bmyLocalNu (NodeOf l))).toNat : ℕ) : ℝ) := by
+        nlinarith
+      dsimp [capTerm]
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_right hcoeff (hN l hnu_ne)
+    linarith
+  · rw [hsum_τ_δ] at hδ_tau
+    rw [hsum_N]
+    have hle_sum :
+        (∑ l ∈ S, (((2 * (g : ℝ) + 1) / ((g : ℝ) - 1)) *
+          bmyLocalTau g (NodeOf l) (thick l) + ε) * N l) ≤
+        (4 * (g : ℝ) + 2 + ε) * ∑ l ∈ S, N l := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_le_sum fun l hl => ?_
+      have hnu_ne : bmyLocalNu (NodeOf l) ≠ 0 := (hmem_S l).mp hl
+      have hτ_le2 := (bmyLocalTau_nonneg_and_le_cap hg1 (NodeOf l) (thick l)).2.2
+      have hsl := bmy_delta_slope_le_four_genus_add_two hg hτ_le2
+      exact mul_le_mul_of_nonneg_right (by linarith) (hN l hnu_ne)
+    have hexpand :
+        (4 * (g : ℝ) + 2 + ε) * (Δ + ∑ l ∈ S, N l) =
+          (4 * (g : ℝ) + 2 + ε) * Δ + (4 * (g : ℝ) + 2 + ε) * ∑ l ∈ S, N l := by ring
+    linarith
+
+/-- Curried 4-quantifier wrapper matching the exact syntactic `⨅ (𝒳) (f) (i) (_ : IsModel ...)` and
+`sInf (insert (2 * g - 2) {r | ∃ (𝒳) (f) (i), IsModel ... ∧ r = ...})` indexing in
+`BogomolovMiyaokaYau.lean` lines 242–248 and 284–288. -/
+theorem bmy_curried_tau_infima_imply_nu_bounds {L : Type*}
+    {g : ℕ} (hg : 2 ≤ g) {ε A κ δ Δ : ℝ} (hε : 0 ≤ ε)
+    {α : L → Sort*} {β : ∀ l, α l → Sort*} {γ : ∀ l a, β l a → Sort*}
+    (IsMod : ∀ l (a : α l) (b : β l a), γ l a b → Prop)
+    (NodeOf : ∀ l (a : α l) (b : β l a), γ l a b → Type*)
+    (thick : ∀ l (a : α l) (b : β l a) (c : γ l a b), NodeOf l a b c → ℕ)
+    (N : L → ℝ) :
+    let nu : L → ℕ∞ := fun l =>
+      ⨅ (a : α l) (b : β l a) (c : γ l a b) (_ : IsMod l a b c), ENat.card (NodeOf l a b c)
+    let tau : L → ℝ := fun l =>
+      sInf (insert (2 * (g : ℝ) - 2)
+        {r : ℝ | ∃ (a : α l) (b : β l a) (c : γ l a b),
+          IsMod l a b c ∧ r = bmyRho g (∑ᶠ q : NodeOf l a b c, (1 / (thick l a b c q : ℝ)))})
+    {l : L | nu l ≠ 0}.Finite →
+    (∀ l : L, nu l ≠ 0 → 0 ≤ N l) →
+    κ ≤ (2 * (g : ℝ) - 2 + ε) * Δ + (∑ᶠ (l : L) (_ : nu l ≠ 0), (tau l + ε) * N l) + A →
+    δ ≤ (4 * (g : ℝ) + 2 + ε) * Δ +
+        (∑ᶠ (l : L) (_ : nu l ≠ 0),
+          (((2 * (g : ℝ) + 1) / ((g : ℝ) - 1)) * tau l + ε) * N l) + A →
+    κ ≤ (2 * (g : ℝ) - 2 + ε) * Δ +
+        (1 + ε) * (∑ᶠ l : L,
+          (((min ((2 * g - 2 : ℕ) : ℕ∞) (3 * nu l)).toNat : ℕ) : ℝ) * N l) + A ∧
+      δ ≤ (4 * (g : ℝ) + 2 + ε) * (Δ + ∑ᶠ (l : L) (_ : nu l ≠ 0), N l) + A := by
+  intro nu tau hFin hN hκ hδ
+  let M : L → Sort _ := fun l =>
+    Σ' (a : α l) (b : β l a) (c : γ l a b), IsMod l a b c
+  let NodeM : ∀ l : L, M l → Type _ := fun l m => NodeOf l m.1 m.2.1 m.2.2.1
+  let thickM : ∀ (l : L) (m : M l), NodeM l m → ℕ := fun l m => thick l m.1 m.2.1 m.2.2.1
+  have hnu_eq : nu = fun l => bmyLocalNu (NodeM l) := by
+    funext l
+    dsimp [nu, bmyLocalNu, M, NodeM]
+    apply le_antisymm
+    · refine le_iInf fun m => ?_
+      exact iInf_le_of_le m.1 (iInf_le_of_le m.2.1 (iInf_le_of_le m.2.2.1 (iInf_le _ m.2.2.2)))
+    · refine le_iInf fun a => le_iInf fun b => le_iInf fun c => le_iInf fun h => ?_
+      exact iInf_le (fun m : M l => ENat.card (NodeM l m)) ⟨a, b, c, h⟩
+  have htau_eq : tau = fun l => bmyLocalTau g (NodeM l) (thickM l) := by
+    funext l
+    dsimp [tau, bmyLocalTau, M, NodeM, thickM]
+    congr 2
+    ext r
+    constructor
+    · rintro ⟨a, b, c, h, hr⟩
+      exact ⟨⟨a, b, c, h⟩, hr⟩
+    · rintro ⟨⟨a, b, c, h⟩, hr⟩
+      exact ⟨a, b, c, h, hr⟩
+  rw [hnu_eq] at hFin hN hκ hδ ⊢
+  rw [htau_eq] at hκ hδ
+  exact bmy_tau_infima_imply_nu_bounds hg hε M NodeM thickM N hFin hN hκ hδ
 
 /-! ## 4. Low-genus (`g ≤ 1`) degeneracy obstruction on `BogomolovMiyaokaYau.rho` -/
 
