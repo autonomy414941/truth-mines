@@ -4,13 +4,14 @@ import TruthMines.BinaryCodeRateBounds.HornChannelSpectralCore
 /-!
 # Certified Rational Rank-Three Horn–Channel Rate Record at Relative Distance One-Fifth
 
-Machine-checked rational witness in `mathcal{K}_3` certifying that at relative distance `δ = 1 / 5`
-(`δ = 0.200` in Gay, Jeronimo, and Liu `arXiv:2608.20287`, Tables 3–5):
-`κ_ch^{[2]}(1 / 5) < 11469 / 25000 = 0.45876`,
+Machine-checked rational `SO(3, ℚ)` witness in the real orthogonal `O(3)` subfamily of `mathcal{K}_3`
+certifying that at relative distance `δ = 1 / 5` (`δ = 0.200` in Gay, Jeronimo, and Liu
+`arXiv:2608.20287`, Tables 3–5):
+`κ_{ch, ℂ}^{[2]}(1 / 5) ≤ κ_{ch, ℝ}^{[2]}(1 / 5) < 11469 / 25000 = 0.45876`,
 strictly improving MRRW-1 (`0.468995594`), MRRW-2 (`0.461359604`), Alrabiah–Guruswami 2MQC
 (`0.459676098`), and Gay–Jeronimo–Liu's first honeycomb bound `κ_HC(1 / 5)` (`0.458906624`),
-while providing the first pure-kernel proof-certified rational upper bound at rank three (replacing
-the uncertified floating-point heuristic table entry in `arXiv:2608.20287`, Table 5).
+while providing a pure-kernel proof-certified rational upper bound at rank three (complementing
+the numerical table entry in `arXiv:2608.20287`, Table 5).
 -/
 
 set_option autoImplicit false
@@ -725,10 +726,11 @@ theorem witnessPhi_lt_record :
   linarith
 
 /-- **Certified Rank-Three Rate Record at `δ = 1 / 5` (`CertifiedRankThreeRateRecord`)**.
-At relative distance `δ = 1 / 5`, the rank-three (`r = 2`, `3 × 3` matrices) Horn–channel rate
-exponent satisfies `κ_ch^{[2]}(1 / 5) < 11469 / 25000 = 0.45876`, strictly improving MRRW-1
-(`0.468995594`), MRRW-2 (`0.461359604`), Alrabiah–Guruswami 2MQC (`0.459676098`), and
-Gay–Jeronimo–Liu's first honeycomb bound `κ_HC(1 / 5) ≈ 0.458906624`. -/
+At relative distance `δ = 1 / 5`, the rank-three (`r = 2`, `3 × 3` matrices) real Horn–channel rate
+exponent satisfies `κ_{ch, ℝ}^{[2]}(1 / 5) < 11469 / 25000 = 0.45876` (and hence the full complex
+Hermitian bound satisfies `κ_{ch, ℂ}^{[2]}(1 / 5) ≤ κ_{ch, ℝ}^{[2]}(1 / 5) < 11469 / 25000`),
+strictly improving MRRW-1 (`0.468995594`), MRRW-2 (`0.461359604`), Alrabiah–Guruswami 2MQC
+(`0.459676098`), and Gay–Jeronimo–Liu's first honeycomb bound `κ_HC(1 / 5) ≈ 0.458906624`. -/
 theorem hornChannel_rank_three_one_fifth_lt_record :
     hornChannelExponent 2 ((1 : ℝ) / (5 : ℝ)) < (11469 : ℝ) / (25000 : ℝ) := by
   refine lt_of_le_of_lt

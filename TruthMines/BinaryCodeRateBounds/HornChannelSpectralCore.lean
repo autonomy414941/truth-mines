@@ -8,10 +8,11 @@ import Mathlib.Topology.Order.Compact
 import TruthMines.BinaryCodeRateBounds.ClassicalQuantumPrettyGoodBarriers
 
 /-!
-# Spectral Entropy Core, Weierstrass Continuity, and Klein–Bogoliubov Bounds for Horn Channels
+# Spectral Entropy Core, Weierstrass Continuity, and Klein–Bogoliubov Bounds for Real Horn Channels
 
-Finite-dimensional matrix-analytic foundation for Gay, Jeronimo, and Liu's infinite Horn–channel
-hierarchy (`arXiv:2608.20287`, Section 9).
+Finite-dimensional real symmetric / orthogonal (`O(r + 1)`) matrix-analytic foundation for the real
+subfamily of Gay, Jeronimo, and Liu's infinite Horn–channel hierarchy (`arXiv:2608.20287`,
+Section 8 after Eq. (103) and Section 9).
 -/
 
 set_option autoImplicit false
@@ -325,7 +326,8 @@ theorem continuousOn_vonNeumannEntropy_posSemidef_bounded
 
 /-! ## Horn–channel square-root pairs, PSD square-root existence, and Klein–Bogoliubov sandwich -/
 
-/-- A square-root pair `(A, B)` representing `(K, L) = (A², B²) ∈ mathcal{K}_m`. -/
+/-- A real positive-semidefinite square-root pair `(A, B)` representing a real symmetric pair
+`(K, L) = (A², B²)` in the orthogonal `O(m)` subfamily of `mathcal{K}_m`. -/
 def IsHornChannelSqrtPair {Idx : Type} [Fintype Idx] (A B : Matrix Idx Idx ℝ) : Prop :=
   A.PosSemidef ∧ B.PosSemidef ∧ Matrix.trace (A * A + B * B) = 1
 
@@ -338,8 +340,9 @@ noncomputable def hornChannelPhi {Idx : Type} [Fintype Idx] [DecidableEq Idx]
 def hornChannelGamma {Idx : Type} [Fintype Idx] (A B : Matrix Idx Idx ℝ) : ℝ :=
   (2 : ℝ) * Matrix.trace (A * B)
 
-/-- Level-`r` Horn–channel rate exponent `κ_ch^{[r]}(δ)` (Gay–Jeronimo–Liu `arXiv:2608.20287`,
-Definition 9.1), taking the infimum over `(r + 1) × (r + 1)` PSD pairs with `Γ_ch > 1 - 2 δ`. -/
+/-- Level-`r` real symmetric / orthogonal (`O(r + 1)`) Horn–channel rate exponent `κ_{ch, ℝ}^{[r]}(δ)`
+(the real subfamily of Gay–Jeronimo–Liu `arXiv:2608.20287`, §8 after Eq. (103) & Definition 9.1),
+taking the infimum over `(r + 1) × (r + 1)` real PSD pairs with `Γ_ch > 1 - 2 δ`. -/
 noncomputable def hornChannelExponent (r : ℕ) (δ : ℝ) : ℝ :=
   sInf {v : ℝ | ∃ A B : Matrix (Fin (r + 1)) (Fin (r + 1)) ℝ,
     IsHornChannelSqrtPair A B ∧ 1 - (2 : ℝ) * δ < hornChannelGamma A B ∧

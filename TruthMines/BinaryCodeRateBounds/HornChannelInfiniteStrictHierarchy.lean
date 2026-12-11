@@ -1,20 +1,25 @@
 import TruthMines.BinaryCodeRateBounds.CertifiedRankThreeRateRecord
 
 /-!
-# Unconditional Infinite Strict Hierarchy of Horn–Channel Rate Bounds
+# Unconditional Infinite Strict Hierarchy of Real Orthogonal Horn–Channel Rate Bounds
 
-Resolves Gay, Jeronimo, and Liu's rank-opening problem (`arXiv:2608.20287`, Proposition 9.5 and
-Section 9) unconditionally by removing the positive-definiteness assumption on minimizers and
-proving that for every relative distance `δ ∈ (0, 1 / 2)` and every hierarchy level `r ≥ 0`:
+Establishes unconditional positive-definiteness of global minimizers and strict level-by-level
+decrease for the **real symmetric / orthogonal `O(r + 1)` subfamily** `κ_{ch, ℝ}^{[r]}(δ)`
+(`hornChannelExponent r δ`, quantifying over real PSD pairs on `Fin (r + 1)`) of Gay, Jeronimo, and
+Liu's Horn–channel hierarchy (`arXiv:2608.20287`, §8 after Eq. (103) and §9). Specifically, for
+every relative distance `δ ∈ (0, 1 / 2)` and every hierarchy level `r ≥ 0`:
 
-1. Every global minimizer `(A*, B*) ∈ closedHornFeasible r δ` attaining `Φ_ch(A*, B*) = κ_ch^{[r]}(δ)`
-   is unconditionally strictly positive definite (`A*.PosDef ∧ B*.PosDef`).
-2. `κ_ch^{[r + 1]}(δ) < κ_ch^{[r]}(δ)` (`StrictAnti (fun r => hornChannelExponent r δ)`).
-3. In particular, `κ_ch^{[2]}(δ) < κ_ch^{[1]}(δ) < κ_ch^{[0]}(δ) = M₁(δ)`, strictly separating the
-   rank-three Horn–channel bound from Gay–Jeronimo–Liu's honeycomb bound `κ_HC(δ) = κ_ch^{[1]}(δ)`
-   across the entire open interval `(0, 1 / 2)`, complemented at `δ = 1 / 5` by the pure-kernel
-   rational certificate `κ_ch^{[2]}(1 / 5) < 11469 / 25000 = 0.45876` from
-   `CertifiedRankThreeRateRecord.lean`.
+1. Every real global minimizer `(A*, B*) ∈ closedHornFeasible r δ` attaining
+   `Φ_ch(A*, B*) = κ_{ch, ℝ}^{[r]}(δ)` is unconditionally strictly positive definite
+   (`A*.PosDef ∧ B*.PosDef`).
+2. `κ_{ch, ℝ}^{[r + 1]}(δ) < κ_{ch, ℝ}^{[r]}(δ)` (`StrictAnti (fun r => hornChannelExponent r δ)`).
+3. In particular, `κ_{ch, ℝ}^{[2]}(δ) < κ_{ch, ℝ}^{[1]}(δ) < κ_{ch, ℝ}^{[0]}(δ) = M₁(δ)` across the
+   entire open interval `(0, 1 / 2)`, complemented at `δ = 1 / 5` by the pure-kernel rational
+   witness upper bound `κ_{ch, ℂ}^{[2]}(1 / 5) ≤ κ_{ch, ℝ}^{[2]}(1 / 5) < 11469 / 25000 = 0.45876`
+   from `CertifiedRankThreeRateRecord.lean` and `Questions.lean`. Whether strict decrease and
+   minimizer positive-definiteness persist over the full complex Hermitian family
+   `𝓚_{r+1} ⊂ Herm_{r+1}(ℂ)²` (`arXiv:2608.20287`, Proposition 9.5) remains open and is registered
+   in `Questions.lean`.
 -/
 
 set_option autoImplicit false
@@ -3190,7 +3195,7 @@ theorem exists_rank_opening_strict_decrease {Idx : Type} [Fintype Idx] [Decidabl
     mul_lt_mul_of_pos_left hRtot_lt hτ2_pos
   linarith
 
-/-! ## Unconditional Infinite Strict Hierarchy Theorem & Resolution of Gay–Jeronimo–Liu's Problem -/
+/-! ## Unconditional Infinite Strict Real Orthogonal Horn–Channel Hierarchy -/
 
 /-- **Unconditional Positive-Definiteness and Strict Step Decrease (`hornChannel_step_and_posDef`)**.
 By strong induction on the hierarchy level `r ≥ 0`, for every `δ ∈ (0, 1 / 2)`:
@@ -3587,10 +3592,11 @@ theorem hornChannel_step_and_posDef {δ : ℝ}
     rw [← hphi_eq]
     exact lt_of_le_of_lt hle hphi_lt
 
-/-- **Unconditional Positive-Definiteness of Global Minimizers (`hornChannel_global_minimizer_posDef`)**.
-Every global minimizer `(A*, B*) ∈ closedHornFeasible r δ` attaining `Φ_ch(A*, B*) = κ_ch^{[r]}(δ)`
-is unconditionally strictly positive definite, discharging the structural hypothesis of
-Gay, Jeronimo, and Liu (`arXiv:2608.20287`, Proposition 9.5). -/
+/-- **Unconditional Positive-Definiteness of Real Global Minimizers (`hornChannel_global_minimizer_posDef`)**.
+Every real global minimizer `(A*, B*) ∈ closedHornFeasible r δ` attaining
+`Φ_ch(A*, B*) = κ_{ch, ℝ}^{[r]}(δ)` is unconditionally strictly positive definite, discharging the
+positive-definiteness hypothesis within the real symmetric / orthogonal `O(r + 1)` subfamily of
+Gay, Jeronimo, and Liu (`arXiv:2608.20287`, §8 & Proposition 9.5). -/
 theorem hornChannel_global_minimizer_posDef {r : ℕ} {δ : ℝ}
     (hδ_pos : 0 < δ) (hδ_lt : δ < (1 : ℝ) / (2 : ℝ))
     {A B : Matrix (Fin (r + 1)) (Fin (r + 1)) ℝ}
@@ -3599,23 +3605,24 @@ theorem hornChannel_global_minimizer_posDef {r : ℕ} {δ : ℝ}
     A.PosDef ∧ B.PosDef :=
   (hornChannel_step_and_posDef hδ_pos hδ_lt r).1 A B hmem hphi
 
-/-- **Unconditional Stepwise Strict Decrease (`hornChannelExponent_succ_lt`)**.
-For every `r ≥ 0` and every `δ ∈ (0, 1 / 2)`, `κ_ch^{[r + 1]}(δ) < κ_ch^{[r]}(δ)` unconditionally. -/
+/-- **Unconditional Stepwise Strict Decrease of the Real Hierarchy (`hornChannelExponent_succ_lt`)**.
+For every `r ≥ 0` and every `δ ∈ (0, 1 / 2)`, `κ_{ch, ℝ}^{[r + 1]}(δ) < κ_{ch, ℝ}^{[r]}(δ)`
+unconditionally. -/
 theorem hornChannelExponent_succ_lt (r : ℕ) {δ : ℝ}
     (hδ_pos : 0 < δ) (hδ_lt : δ < (1 : ℝ) / (2 : ℝ)) :
     hornChannelExponent (r + 1) δ < hornChannelExponent r δ :=
   (hornChannel_step_and_posDef hδ_pos hδ_lt r).2
 
-/-- **Unconditional Infinite Strict Hierarchy Theorem (`hornChannelExponent_strictAnti`)**.
-For every relative distance `δ ∈ (0, 1 / 2)`, the Horn–channel rate-bound sequence
-`r ↦ κ_ch^{[r]}(δ)` is unconditionally strictly decreasing (`StrictAnti`) across all `r ∈ ℕ`. -/
+/-- **Unconditional Infinite Strict Real Hierarchy Theorem (`hornChannelExponent_strictAnti`)**.
+For every relative distance `δ ∈ (0, 1 / 2)`, the real orthogonal Horn–channel rate-bound sequence
+`r ↦ κ_{ch, ℝ}^{[r]}(δ)` is unconditionally strictly decreasing (`StrictAnti`) across all `r ∈ ℕ`. -/
 theorem hornChannelExponent_strictAnti {δ : ℝ}
     (hδ_pos : 0 < δ) (hδ_lt : δ < (1 : ℝ) / (2 : ℝ)) :
     StrictAnti (fun r : ℕ => hornChannelExponent r δ) :=
   strictAnti_nat_of_succ_lt (fun r => hornChannelExponent_succ_lt r hδ_pos hδ_lt)
 
-/-- **Unconditional Strict Separation of Rank-Three Bound Below Honeycomb and First MRRW**.
-For every `δ ∈ (0, 1 / 2)`, `κ_ch^{[2]}(δ) < κ_ch^{[1]}(δ) < κ_ch^{[0]}(δ) = M₁(δ)`. -/
+/-- **Unconditional Strict Separation of the Real Rank-Three Bound Below Real Rank-Two and First MRRW**.
+For every `δ ∈ (0, 1 / 2)`, `κ_{ch, ℝ}^{[2]}(δ) < κ_{ch, ℝ}^{[1]}(δ) < κ_{ch, ℝ}^{[0]}(δ) = M₁(δ)`. -/
 theorem hornChannel_rank_three_lt_honeycomb {δ : ℝ}
     (hδ_pos : 0 < δ) (hδ_lt : δ < (1 : ℝ) / (2 : ℝ)) :
     hornChannelExponent 2 δ < hornChannelExponent 1 δ ∧
