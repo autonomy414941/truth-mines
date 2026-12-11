@@ -9,33 +9,57 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Unconditional Linear Cutoff `n < 2 A` for Non-Square Dabrowski Shifts `n! + A = m^2`
+# Unconditional Linear and Square-Deflated Cutoffs for Non-Square Dabrowski Shifts `n! + A = m^2`
 
 A. Dabrowski (*On the Diophantine equation `n! + A = y^2`*, Nieuw Arch. Wisk. (4) 14 (1996),
-321–324) observed that when the positive integer shift `A` is **not** a perfect square, the
-shifted Brocard–Ramanujan equation `n! + A = m^2` has only finitely many solutions `(n, m)`, while
-conjecturing finiteness unconditionally (and observing finiteness under the weak `abc` conjecture
-following M. Overholt, *Bull. London Math. Soc.* 25 (1993), 104) when `A = u^2` is a nonzero square.
+321–324; see also O. Kihel and F. Luca, *J. Théor. Nombres Bordeaux* 20 (2008), 353–363) observed
+that when the positive integer shift `A` is **not** a perfect square, the shifted Brocard–Ramanujan
+equation `n! + A = m^2` has only finitely many solutions `(n, m)`, while conjecturing finiteness
+unconditionally (and proving finiteness conditionally on the weak `abc` conjecture following
+M. Overholt, *Bull. London Math. Soc.* 25 (1993), 104) when `A = u^2` is a nonzero square.
 
-In the published literature, the non-square finiteness argument selects a **prime** `q` with
-Legendre symbol `(A / q) = -1` via Dirichlet's theorem / Chebotarev density, leaving the resulting
-bound on `n` dependent on the least quadratic nonresidue prime (`q ≪ A^L` unconditionally via
-Linnik's theorem, or `O((log A)^2)` conditionally on GRH).
+### Comparison with Existing Bounds and Direct `p`-Adic Valuation
 
-This module proves an **unconditional, Dirichlet-free, GRH-free, closed-form linear upper bound**
-`n < 2 * A` for **every** non-square natural number `A` (`¬ IsSquare A`) in pure Lean 4 kernel
-arithmetic:
+- **Existing public linear prime-exclusion bound (`p < 8|A|`)**: While classical qualitative proofs
+  cite Dirichlet's theorem or Linnik/GRH bounds for the least prime quadratic nonresidue, a public
+  Lean-verified result (*Brocard-Ramanujan Rising Factorials: 2-Adic Trichotomy, Linear Cutoff, ABC
+  Barrier, and Sieve Regimes*, `https://mathdiscoveries.org/results/brocard-ramanujan-factorial`,
+  Zenodo `doi:10.5281/zenodo.24999794` / `10.5281/zenodo.24999795`) already proves an unconditional
+  linear bound by exhibiting an odd **prime** `p < 8|A|` that excludes all `n ≥ p`.
+- **Direct `p`-adic valuation argument for `n < 2 A`**: For positive non-square `A ∈ ℕ`, choosing a
+  prime `p` whose valuation `e = v_p(A)` is odd gives a direct ramified (`p ∣ A`) proof of
+  `n < 2 * A`: if `n ≥ 2 * A`, both `A` and `2 * A` occur as distinct factors of `n!`, so
+  `v_p(n!) ≥ 2 e > e` and `v_p(n! + A) = e` is odd, excluding a square. However, any ramified
+  `p`-adic valuation argument requires `v_p(n!) > e`, which forces `n > (p - 1) e → ∞` as `e → ∞`
+  on prime-power shifts `A = p^{2r + 1}`, and scales with `A = s^2 D` rather than deflating odd
+  square factors.
 
-1. **Composite CRT Jacobi-Reciprocity Modulus Theorem
-   (`exists_composite_jacobi_nonresidue_modulus_lt_two_mul`)**:
-   Because factorial divisibility `U ∣ n!` holds for **every** positive integer `1 ≤ U ≤ n` (prime
-   or composite!), whenever `D ≥ 5` is odd and squarefree with `D % 4 = 1` and `s ≥ 1` is odd,
-   Chinese Remainder gluing of a quadratic nonresidue modulo `p = D.minFac` against `1` modulo
-   `2 * Q` constructs an explicit odd modulus `1 ≤ U < 2 * s * D` with `Nat.Coprime (s * D) U` and
-   `jacobiSym (D : ℤ) U = -1`.
-2. **Universal Linear Cutoff `n < 2 A` (`dabrowski_lt_two_mul_of_not_isSquare`)**:
-   For **every** `A, n, m : ℕ`, if `¬ IsSquare A` and `n! + A = m^2`, then `n < 2 * A` (tight up to
-   factor `2` at `A = 2, n = 2` and `A = 3, n = 3`).
+### What the Odd CRT Jacobi-Reciprocity Witness Adds
+
+Because factorial divisibility `U ∣ n!` holds for **every** positive integer `1 ≤ U ≤ n` (whether
+`U` is prime or composite), relaxing primality of the unramified quadratic-nonresidue modulus yields
+strictly stronger structural and quantitative control in pure Lean 4 kernel arithmetic:
+
+1. **Odd CRT Jacobi-Reciprocity Modulus Theorem
+   (`exists_odd_jacobi_nonresidue_modulus_lt_two_mul`)**:
+   For every odd squarefree `D ≥ 5` with `D % 4 = 1` and odd `s ≥ 1`, Chinese Remainder gluing of a
+   quadratic nonresidue modulo `p = D.minFac` against `1` modulo `2 * (D / p) * s'` (where `s'`
+   strips the entire `p`-power from `s`) constructs an explicit **odd modulus `1 ≤ U < 2 * s * D`
+   (which may be prime or composite — e.g. the prime `U = 3` at `D = 5, s = 1`, where the only odd
+   composite `< 10` is `9` with `(5/9) = +1`, or composite `U = 27` at `D = 65, s = 1`)** coprime to
+   `s * D` with `jacobiSym (D : ℤ) U = -1`, satisfying the `p`-power-deflated bound
+   `U * D.minFac ^ r < 2 * s * D` whenever `D.minFac ^ r ∣ s`. Compared with the public prime bound
+   `p < 8|A|`, allowing prime-or-composite odd unramified moduli tightens the constant from `8` to
+   `2` and deflates square factors.
+2. **Square-Factor-Deflated & Uniform Prime-Power Cutoffs
+   (`dabrowski_odd_sq_mul_deflated_cutoff`, `dabrowski_odd_prime_pow_lt_two_mul`,
+   `dabrowski_lt_two_mul_of_not_isSquare`)**:
+   Proves `n * D.minFac ^ r < 2 * s * D` for every odd non-square shift `A = s^2 * D` (`D ≥ 3`
+   squarefree, `D.minFac ^ r ∣ s`) — saving a factor of `s * D.minFac ^ r` over `2 * A = 2 * s^2 * D`
+   and yielding the **`r`-independent uniform bound `n < 2 * p`** for `n! + p^{2r + 1} = m^2` across
+   all odd primes `p` and all `r ≥ 0` (where ramified `p`-adic valuation requires
+   `n > (p - 1)(2r + 1) → ∞`) — together with the universal cutoff `n < 2 * A` for all non-square
+   `A : ℕ` (tight in integer slope at `2! + 2 = 2^2` and `3! + 3 = 3^2`).
 3. **Non-Weakening Reduction of Dabrowski's Full Conjecture to Pure Square Shifts
    (`dabrowski_all_shifts_iff_square_shifts`)**:
    `(∀ A ≥ 1, {n : ℕ | ∃ m : ℕ, n! + A = m^2}.Finite) ↔ (∀ u ≥ 1, {n : ℕ | ∃ m : ℕ, n! + u^2 = m^2}.Finite)`.
@@ -94,17 +118,20 @@ private theorem two_pow_dvd_of_two_pow_even_dvd_sq :
       rcases two_pow_dvd_of_two_pow_even_dvd_sq k m' hsub with ⟨w, rfl⟩
       exact ⟨w, by rw [pow_succ']; ring⟩
 
-/-! ## Section 2: Composite CRT Jacobi-Reciprocity Nonresidue Modulus `< 2 s D` -/
+/-! ## Section 2: Odd CRT Jacobi-Reciprocity Nonresidue Modulus `< 2 s D` -/
 
-/-- **Composite CRT Jacobi-Reciprocity Nonresidue Modulus Theorem**:
+/-- **Odd CRT Jacobi-Reciprocity Nonresidue Modulus Theorem (Prime or Composite)**:
 For every odd squarefree integer `D ≥ 5` with `D % 4 = 1` and every odd integer `s ≥ 1`, there
-exists an odd integer `U` with `1 ≤ U < 2 * s * D`, `Nat.Coprime (s * D) U`, and
-`jacobiSym (D : ℤ) U = -1`. -/
-theorem exists_composite_jacobi_nonresidue_modulus_lt_two_mul
+exists an odd integer `U` (which may be prime, such as `U = 3` for `D = 5, s = 1`, or composite,
+such as `U = 27` for `D = 65, s = 1`) with `1 ≤ U < 2 * s * D`, `Nat.Coprime (s * D) U`,
+`jacobiSym (D : ℤ) U = -1`, and the `D.minFac`-power-deflated inequality
+`∀ r : ℕ, D.minFac ^ r ∣ s → U * D.minFac ^ r < 2 * s * D`. -/
+theorem exists_odd_jacobi_nonresidue_modulus_lt_two_mul
     {D s : ℕ} (hD5 : 5 ≤ D) (hD_odd : D % 2 = 1) (hD_mod4 : D % 4 = 1)
     (hD_sf : Squarefree D) (_hs_pos : 1 ≤ s) (_hs_odd : s % 2 = 1) :
     ∃ U : ℕ, 1 ≤ U ∧ U < 2 * s * D ∧ U % 2 = 1 ∧
-      Nat.Coprime (s * D) U ∧ jacobiSym (D : ℤ) U = -1 := by
+      Nat.Coprime (s * D) U ∧ jacobiSym (D : ℤ) U = -1 ∧
+      (∀ r : ℕ, D.minFac ^ r ∣ s → U * D.minFac ^ r < 2 * s * D) := by
   set p := D.minFac
   have hp : p.Prime := Nat.minFac_prime (by omega)
   rcases Nat.minFac_dvd D with ⟨D', hD_eq⟩
@@ -219,7 +246,25 @@ theorem exists_composite_jacobi_nonresidue_modulus_lt_two_mul
       ring
     rw [hsD_eq]
     exact (hcop_Up.symm.pow_left (r + 1)).mul_left hcop_UQ.symm
-  refine ⟨U, hU_pos, hU_lt, hU_odd, hcop_sD_U, ?_⟩
+  have hU_deflated : ∀ r₀ : ℕ, p ^ r₀ ∣ s → U * p ^ r₀ < 2 * s * D := by
+    intro r₀ hdvd_r₀
+    have hpr_dvd_rmax : p ^ r₀ ∣ p ^ r :=
+      (hcop_ps'.pow_left r₀).dvd_of_dvd_mul_right (hs_eq ▸ hdvd_r₀)
+    rcases hpr_dvd_rmax with ⟨w, hw⟩
+    have hw_pos : 1 ≤ w := by
+      rcases Nat.eq_zero_or_pos w with rfl | hpos
+      · have hp_r_pos : 0 < p ^ r := Nat.pow_pos hp.pos
+        simp at hw; omega
+      · exact hpos
+    have hM_eq : M = 2 * s' * D := by
+      have h1 : M = 2 * s' * (p * D') := by dsimp [M, Q]; ring
+      rwa [← hD_eq] at h1
+    calc
+      U * p ^ r₀ < M * p ^ r₀ := Nat.mul_lt_mul_of_pos_right hU_lt_M (Nat.pow_pos hp.pos)
+      _ = 2 * s' * D * p ^ r₀ := by rw [hM_eq]
+      _ ≤ 2 * s' * D * (p ^ r₀ * w) := Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_right _ hw_pos)
+      _ = 2 * s * D := by rw [← hw, hs_eq]; ring
+  refine ⟨U, hU_pos, hU_lt, hU_odd, hcop_sD_U, ?_, hU_deflated⟩
   have hqr := jacobiSym.quadratic_reciprocity_if hD_odd hU_odd
   have hnot3 : ¬ (D % 4 = 3 ∧ U % 4 = 3) := by omega
   simp only [hnot3, ↓reduceIte] at hqr
@@ -303,9 +348,9 @@ theorem dabrowski_lt_two_mul_of_not_isSquare {A n m : ℕ}
     have hD_mod4 : D % 4 = 1 ∨ D % 4 = 3 := by omega
     rcases hD_mod4 with hD1 | hD3
     · have hD5 : 5 ≤ D := by omega
-      rcases exists_composite_jacobi_nonresidue_modulus_lt_two_mul
+      rcases exists_odd_jacobi_nonresidue_modulus_lt_two_mul
           hD5 hD_odd hD1 hD_sf hs_pos hs_odd with
-        ⟨U, hU_pos, hU_lt, hU_odd, hcop_sDU, hJ_DU⟩
+        ⟨U, hU_pos, hU_lt, hU_odd, hcop_sDU, hJ_DU, _⟩
       have hU_lt_2A : U < 2 * A := by
         have hsd_le : s * D ≤ A := by
           have h1 : 1 ≤ 2 ^ (2 * k) * s := Nat.mul_pos (Nat.pow_pos (by decide)) hs_pos
@@ -413,6 +458,101 @@ theorem dabrowski_lt_two_mul_of_not_isSquare {A n m : ℕ}
       have hcanc := Nat.eq_of_mul_eq_mul_left (Nat.pow_pos (by decide)) h_eq
       omega
     exact hB_not2 h2_dvd_B
+
+/-- **Square-Factor-Deflated Cutoff for Odd Non-Square Dabrowski Shifts `A = s^2 * D`**:
+For every odd squarefree integer `D ≥ 3`, every odd integer `s ≥ 1`, and every exponent `r : ℕ`
+with `D.minFac ^ r ∣ s`, every solution `(n, m)` to `n! + s^2 * D = m^2` satisfies
+`n * D.minFac ^ r < 2 * s * D` (in particular `n < 2 * s * D`, saving a factor of
+`s * D.minFac ^ r` over `2 * (s^2 * D)` via the unramified CRT Jacobi witness). -/
+theorem dabrowski_odd_sq_mul_deflated_cutoff
+    {D s r n m : ℕ} (hD3 : 3 ≤ D) (hD_odd : D % 2 = 1) (hD_sf : Squarefree D)
+    (hs_pos : 1 ≤ s) (hs_odd : s % 2 = 1) (hdvd_pr : D.minFac ^ r ∣ s)
+    (heq : n.factorial + s ^ 2 * D = m ^ 2) :
+    n * D.minFac ^ r < 2 * s * D := by
+  have hpr_pos : 1 ≤ D.minFac ^ r := Nat.pow_pos (Nat.minFac_pos D)
+  have hD_mod4 : D % 4 = 1 ∨ D % 4 = 3 := by omega
+  rcases hD_mod4 with hD1 | hD3_mod4
+  · have hD5 : 5 ≤ D := by omega
+    rcases exists_odd_jacobi_nonresidue_modulus_lt_two_mul
+        hD5 hD_odd hD1 hD_sf hs_pos hs_odd with
+      ⟨U, hU_pos, _, _, hcop_sDU, hJ_DU, hU_def⟩
+    have hn_lt_U : n < U := by
+      by_contra hge
+      have hU_dvd : U ∣ n.factorial := Nat.dvd_factorial hU_pos (by omega)
+      have hcop_sU : Nat.Coprime s U := hcop_sDU.coprime_dvd_left (dvd_mul_right s D)
+      have hJ_AU : jacobiSym ((s ^ 2 * D : ℕ) : ℤ) U = -1 := by
+        push_cast
+        rw [jacobiSym.mul_left]
+        have hgcd1 : Int.gcd (s : ℤ) U = 1 := by
+          rw [Int.gcd_natCast_natCast]
+          exact hcop_sU
+        rw [jacobiSym.sq_one' hgcd1, one_mul, hJ_DU]
+      have hnot_sq : ¬ IsSquare (((s ^ 2 * D : ℕ) : ℤ) : ZMod U) :=
+        ZMod.nonsquare_of_jacobiSym_eq_neg_one hJ_AU
+      apply hnot_sq
+      refine ⟨(m : ZMod U), ?_⟩
+      have hfact_zero : (n.factorial : ZMod U) = 0 :=
+        (ZMod.natCast_eq_zero_iff n.factorial U).mpr hU_dvd
+      have hcast_eq : ((n.factorial + s ^ 2 * D : ℕ) : ZMod U) = ((m ^ 2 : ℕ) : ZMod U) :=
+        congrArg (fun x : ℕ => (x : ZMod U)) heq
+      push_cast at hcast_eq ⊢
+      rw [hfact_zero, zero_add] at hcast_eq
+      simpa [sq] using hcast_eq
+    exact lt_trans (Nat.mul_lt_mul_of_pos_right hn_lt_U hpr_pos) (hU_def r hdvd_pr)
+  · have hn_lt4 : n < 4 := by
+      by_contra hge4
+      rcases Nat.dvd_factorial (by decide : 1 ≤ 4) (by omega : 4 ≤ n) with ⟨q, hfact_q⟩
+      have hs2_mod4 : (s ^ 2) % 4 = 1 := by
+        set rs := s % 4
+        have hrs_lt : rs < 4 := Nat.mod_lt _ (by decide)
+        have hrs_odd : rs % 2 = 1 := by omega
+        rw [Nat.pow_mod]
+        change (rs ^ 2) % 4 = 1
+        interval_cases rs <;> omega
+      have hlhs_mod4 : (n.factorial + s ^ 2 * D) % 4 = 3 := by
+        rw [hfact_q]
+        have h1 : (s ^ 2 * D) % 4 = 3 := by rw [Nat.mul_mod, hs2_mod4, hD3_mod4]
+        omega
+      rw [heq, Nat.pow_mod] at hlhs_mod4
+      set rm := m % 4
+      have hrm_lt : rm < 4 := Nat.mod_lt _ (by decide)
+      change (rm ^ 2) % 4 = 3 at hlhs_mod4
+      interval_cases rm <;> omega
+    rcases hdvd_pr with ⟨w, hw⟩
+    have hw_pos : 1 ≤ w := by
+      rcases Nat.eq_zero_or_pos w with rfl | hpos
+      · simp at hw; omega
+      · exact hpos
+    rw [hw]
+    nlinarith [hn_lt4, hpr_pos, hw_pos, hD3]
+
+/-- **Uniform `r`-Independent Cutoff `n < 2 p` for Odd-Prime Odd-Power Shifts `n! + p^{2r+1} = m^2`**:
+For every odd prime `p` and **every** `r : ℕ`, any solution `(n, m)` to `n! + p ^ (2 * r + 1) = m^2`
+satisfies `n < 2 * p`, independent of `r` (whereas ramified `p`-adic valuation requires
+`v_p(n!) > 2r + 1`, whose threshold `(p - 1)(2r + 1)` diverges as `r → ∞`). -/
+theorem dabrowski_odd_prime_pow_lt_two_mul
+    {p r n m : ℕ} (hp : p.Prime) (hp_odd : p % 2 = 1)
+    (heq : n.factorial + p ^ (2 * r + 1) = m ^ 2) :
+    n < 2 * p := by
+  have hp_ge3 : 3 ≤ p := by have := hp.two_le; omega
+  have hp_sf : Squarefree p := hp.squarefree
+  have hp_min : p.minFac = p := hp.minFac_eq
+  have hpow_eq : p ^ (2 * r + 1) = (p ^ r) ^ 2 * p := by
+    rw [← pow_mul, Nat.mul_comm r 2, pow_succ]
+  have hs_pos : 1 ≤ p ^ r := Nat.pow_pos hp.pos
+  have hs_odd_all : ∀ k : ℕ, (p ^ k) % 2 = 1 := by
+    intro k
+    induction k with
+    | zero => rfl
+    | succ k ih => rw [pow_succ, Nat.mul_mod, ih, hp_odd]
+  have hs_odd : (p ^ r) % 2 = 1 := hs_odd_all r
+  have hdvd : p.minFac ^ r ∣ p ^ r := by rw [hp_min]
+  have heq' : n.factorial + (p ^ r) ^ 2 * p = m ^ 2 := by rwa [← hpow_eq]
+  have hcut := dabrowski_odd_sq_mul_deflated_cutoff
+    hp_ge3 hp_odd hp_sf hs_pos hs_odd hdvd heq'
+  rw [hp_min] at hcut
+  have hpr_pos : 0 < p ^ r := Nat.pow_pos hp.pos
+  nlinarith [hcut, hpr_pos]
 
 /-- Unconditional finiteness of Dabrowski solutions `{n | ∃ m, n! + A = m^2}` for every non-square
 shift `A : ℕ`. -/

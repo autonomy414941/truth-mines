@@ -18,13 +18,25 @@ Wilson–Euler sieve in pure Lean 4 kernel arithmetic (zero `native_decide`):
    `n ≥ 4`, `∃ m, n! + 1 = m^2` holds if and only if `4 Y (Y + 1) = n!` (`2 ≤ Y`,
    `Nat.Coprime Y (Y + 1)`), forcing every odd prime power `p^e ∣ n!` and every `2`-adic power
    `2^e` (`2^{e+2} ∣ n!`) to divide `Y` alone or `Y + 1` alone without splitting.
-2. **Full-Factorial CRT Ghost-Root Obstruction Against Purely Divisor-Modular / Primorial Approaches
+2. **Full-Factorial CRT Ghost-Root Obstruction Against Congruences Modulo Divisors of `n!`
    (`exists_nontrivial_full_factorial_ghost_root`, `square_shift_local_solvable_all_moduli`)**:
-   Proves that for **every** `n ≥ 5`, the full factorial congruence `4 Y (Y + 1) ≡ 0 (mod n!)`
-   (far stronger than primorial-cycle congruences modulo `p_n#`, cf. `arXiv:2606.23485v1`) **always**
-   admits non-trivial CRT ghost roots `1 ≤ Y ≤ n! / 4 - 2` (equivalently non-trivial square roots
-   `3 ≤ g ≤ n! - 2` with `g^2 % n! = 1`), and for every square shift `u^2` and finite modulus list
-   `L`, `n! + u^2` is simultaneously a square modulo every `M ∈ L` once `n ≥ L.foldr max 0`.
+   Proves that for **every** `n ≥ 5`, the full factorial congruence `4 Y (Y + 1) ≡ 0 (mod n!)` —
+   and hence every congruence obtained by reducing `n! + 1 = m^2` modulo any divisor `d ∣ n!` (such
+   as the `n`-smooth radical `∏_{p ≤ n} p ∣ n!` or `n!` itself) — **always** admits non-trivial CRT
+   ghost roots `1 ≤ Y ≤ n! / 4 - 2` (equivalently `3 ≤ g ≤ n! - 2` with `g^2 % n! = 1`), and for
+   every square shift `u^2` and finite modulus list `L`, `n! + u^2` is simultaneously a square
+   modulo every `M ∈ L` once `n ≥ L.foldr max 0`.
+   *Scope distinction (cf. Peixoto `arXiv:2606.23485v1`, eq. (2) and §7.2.1)*: this obstruction
+   applies specifically to **pure modular reductions modulo divisors of `n!`**. By contrast:
+   (a) exact archimedean factor-pair tests on `4 Y (Y + 1) = n!` (such as `brocard_iff_coprime_split_gap_one`
+   and Peixoto's Algorithm 1, which tests complementary prime-power factors of `n! / 4` for
+   difference `1`) reject ghost roots whose product is a strict multiple `t · n!` with `t ≥ 2` (for
+   example, at `n = 6`, `Y = 35` satisfies `4 · 35 · 36 = 7 · 6! ≡ 0 (mod 6!)`, whereas `6! / 4 = 180`
+   has no consecutive factor pair since `12 · 13 < 180 < 13 · 14`); and
+   (b) congruences modulo primes `q > n` that do **not** divide `n!` — including primes `n < q ≤ p_n`
+   dividing the first-`n`-primes primorial `p_n# = ∏_{i=1}^n p_i` of Peixoto eq. (2) (e.g. `11 ∣ p_6#`,
+   where `6! + 1 = 721 ≡ 6 (mod 11)` is a quadratic nonresidue) as well as the moving primes
+   `q = n + k` in Section 3 — can exclude `n` precisely because `q ∤ n!`.
 3. **General Wilson–Euler Moving-Prime Exclusion Law, Wilson-Prime Lock, and Pure-Kernel
    `n ≤ 1,000` Brocard–Ramanujan Classification (`wilson_prime_lock_of_brocard`,
    `not_factorial_add_eq_sq_of_shifted_prime_euler`, `brocard_up_to_oneThousand_iff`)**:
@@ -170,12 +182,16 @@ theorem prime_pow_unsplittable_of_brocard {n Y : ℕ}
 
 /-! ## Section 2: Full-Factorial CRT Ghost-Root Obstruction and Fixed-Moduli Local Solvability -/
 
-/-- **Full-Factorial CRT Ghost-Root Obstruction (`n ≥ 5`)**:
+/-- **Full-Factorial CRT Ghost-Root Obstruction Modulo Divisors of `n!` (`n ≥ 5`)**:
 For **every** `n ≥ 5`, the full factorial congruence `4 * Y * (Y + 1) ≡ 0 (mod n!)` admits a
 genuinely non-trivial ghost root `Y` (`1 ≤ Y ∧ Y + 2 ≤ n! / 4`, i.e. `Y ≢ 0, -1 mod (n! / 4)`)
 whose odd lift `g = 2 Y + 1` satisfies `3 ≤ g`, `g + 2 ≤ n!`, and `(g ^ 2) % n! = 1`.
-Consequently, **no** purely modular congruence system modulo any divisor of `n!` (including
-primorial cycles `p_n#` or `n!` itself) can ever rule out `n ≥ 5`. -/
+Consequently, **no** congruence obtained solely by reducing `n! + 1 = m^2` modulo a divisor `d ∣ n!`
+(such as the `n`-smooth radical `∏_{p ≤ n} p ∣ n!` or `n!` itself) can rule out `n ≥ 5`; excluding
+`n ≥ 5` requires either an archimedean / exact-product condition (`4 Y (Y + 1) = n!`, as in
+Peixoto's Algorithm 1, `arXiv:2606.23485v1` §7.2.1) or external moduli `q ∤ n!` (such as primes
+`q > n`, including primes `n < q ≤ p_n` dividing the first-`n`-primes primorial `p_n#` of Peixoto
+eq. (2), or the moving primes `q = n + k` in Section 3). -/
 theorem exists_nontrivial_full_factorial_ghost_root {n : ℕ} (hn : 5 ≤ n) :
     ∃ Y : ℕ, 1 ≤ Y ∧ Y + 2 ≤ n.factorial / 4 ∧
       n.factorial ∣ 4 * Y * (Y + 1) ∧

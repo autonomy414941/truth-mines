@@ -11,16 +11,33 @@ Problem #399).
 
 ## Main Machine-Checked Results
 
-1. **Unconditional Optimal-Slope Linear Cutoff `n < 2 A` for All Non-Square Dabrowski Shifts and
-   Pure Square-Shift Equivalence (`DabrowskiNonSquareLinearBound.lean`,
+1. **Unconditional Linear, Square-Deflated, and Uniform Prime-Power Cutoffs for Non-Square Dabrowski
+   Shifts and Pure Square-Shift Equivalence (`DabrowskiNonSquareLinearBound.lean`,
    `OddPowerAndSquareShiftSlices.lean`, `Questions.lean`)**:
-   * **Composite CRT Jacobi-reciprocity modulus
-     (`exists_composite_jacobi_nonresidue_modulus_lt_two_mul`)**: exploits the fact that factorial
-     divisibility `U ∣ n!` (`1 ≤ U ≤ n`) holds for **composite** moduli `U` as well as primes to
-     bypass Dirichlet's theorem, Linnik's constant, and GRH completely (improving Dabrowski's 1996
-     and Kihel–Luca's 2008 prime-nonresidue bound `n < p_{min}(A)`)—constructing for every odd
-     squarefree `D ≥ 5` with `D % 4 = 1` and odd `s ≥ 1` an explicit odd modulus `1 ≤ U < 2 * s * D`
-     coprime to `s * D` with `jacobiSym (D : ℤ) U = -1`.
+   * **Comparison with existing `p < 8|A|` and direct `p`-adic valuation arguments**: an existing
+     public Lean-verified result (*Brocard-Ramanujan Rising Factorials: 2-Adic Trichotomy, Linear
+     Cutoff, ABC Barrier, and Sieve Regimes*,
+     `https://mathdiscoveries.org/results/brocard-ramanujan-factorial`, Zenodo
+     `doi:10.5281/zenodo.24999794` / `10.5281/zenodo.24999795`) already proves an unconditional
+     linear cutoff by exhibiting an odd **prime** `p < 8|A|` excluding `n ≥ p`; moreover, for
+     positive non-square `A ∈ ℕ`, the bound `n < 2 * A` itself admits a direct ramified `p`-adic
+     valuation proof (at a prime `p` with odd `e = v_p(A)`, `n ≥ 2 * A` places both `A` and `2 * A`
+     in `n!`, giving `v_p(n!) ≥ 2 e > e` and odd `v_p(n! + A) = e`). However, ramified valuation
+     arguments require `v_p(n!) > e` and thus diverge as `(p - 1) e → ∞` on prime-power shifts
+     `A = p^{2r + 1}`.
+   * **Odd CRT Jacobi-reciprocity modulus (prime or composite) and square-factor deflation
+     (`exists_odd_jacobi_nonresidue_modulus_lt_two_mul`, `dabrowski_odd_sq_mul_deflated_cutoff`,
+     `dabrowski_odd_prime_pow_lt_two_mul`)**: exploiting the fact that `U ∣ n!` (`1 ≤ U ≤ n`) holds
+     for **any** odd modulus `U` (prime or composite), we construct for every odd squarefree `D ≥ 5`
+     with `D % 4 = 1` and odd `s ≥ 1` an explicit **odd modulus `1 ≤ U < 2 * s * D` (which may be
+     prime, such as `U = 3` at `D = 5, s = 1` where the only odd composite `< 10` is `9` with
+     `(5/9) = +1`, or composite, such as `U = 27` at `D = 65, s = 1`)** coprime to `s * D` with
+     `jacobiSym (D : ℤ) U = -1` and `U * D.minFac ^ r < 2 * s * D` whenever `D.minFac ^ r ∣ s`.
+     Beyond `p < 8|A|` and ramified valuation, this unramified Jacobi witness tightens the
+     unramified modulus constant from `8` to `2`, proves the square-deflated cutoff
+     `n * D.minFac ^ r < 2 * s * D` for `n! + s^2 * D = m^2` (`D ≥ 3` odd squarefree), and yields
+     the **`r`-independent uniform cutoff `n < 2 * p`** for `n! + p^{2r + 1} = m^2` across all odd
+     primes `p` and all `r : ℕ`.
    * **Universal linear cutoff & integer-slope optimality (`dabrowski_lt_two_mul_of_not_isSquare`,
      `dabrowski_linear_slope_two_optimal`)**: proves unconditionally that for **every** non-square
      `A : ℕ` (`¬ IsSquare A`), every solution `(n, m)` to `n! + A = m^2` satisfies `n < 2 * A`, and
@@ -28,7 +45,7 @@ Problem #399).
    * **Non-weakening reduction (`dabrowski_all_shifts_iff_square_shifts`)**: reduces Dabrowski's
      full conjecture (`∀ A ≥ 1`) equivalently to nonzero square shifts `A = u^2` (`u ≥ 1`).
 
-2. **Full-Factorial CRT Ghost-Root Obstruction Against Divisor-Modular / Primorial Approaches
+2. **Full-Factorial CRT Ghost-Root Obstruction Modulo Divisors of `n!`
    (`GhostRootObstructionsAndWilsonSieve.lean`, `Questions.lean`)**:
    * **Companion `n! = m^2 + 1` resolution & coprime consecutive-factor split
      (`factorial_eq_sq_add_one_iff`, `brocard_iff_coprime_split_gap_one`,
@@ -38,10 +55,16 @@ Problem #399).
    * **Full-factorial CRT ghost-root barrier (`exists_nontrivial_full_factorial_ghost_root`,
      `square_shift_local_solvable_all_moduli`)**: proves that for **every** `n ≥ 5`,
      `4 Y (Y + 1) ≡ 0 (mod n!)` admits a genuinely non-trivial ghost root `1 ≤ Y ≤ n! / 4 - 2`
-     (`(2 Y + 1)^2 % n! = 1` with `3 ≤ 2 Y + 1 ≤ n! - 2`), ruling out purely divisor-modular or
-     primorial-cycle (`p_n#`, cf. `arXiv:2606.23485v1`) elimination of any `n ≥ 5`, and proves
-     simultaneous local solvability of `n! + u^2` modulo any finite list of moduli `L` once
-     `n ≥ L.foldr max 0`.
+     (`(2 Y + 1)^2 % n! = 1` with `3 ≤ 2 Y + 1 ≤ n! - 2`), ruling out elimination of any `n ≥ 5`
+     solely by congruences obtained from reducing `n! + 1 = m^2` modulo divisors `d ∣ n!` (such as
+     the `n`-smooth radical `∏_{p ≤ n} p` or `n!` itself), and proves simultaneous local solvability
+     of `n! + u^2` modulo any finite list of moduli `L` once `n ≥ L.foldr max 0`. By contrast,
+     archimedean exact-product tests on `4 Y (Y + 1) = n!` (such as Peixoto's Algorithm 1,
+     `arXiv:2606.23485v1` §7.2.1, which rejects `n = 6` since `6! / 4 = 180` lies between `12 · 13`
+     and `13 · 14` even though `Y = 35` satisfies `4 · 35 · 36 = 7 · 6!`) and congruences modulo
+     primes `q > n` not dividing `n!` (including `11 ∣ p_6#` in Peixoto's eq. (2) first-`n`-primes
+     primorial `p_n# = ∏_{i=1}^n p_i`, where `6! + 1 ≡ 6 (mod 11)` is a nonresidue, and the moving
+     primes `q = n + k` in item 3) are not divisor-of-`n!` congruences and can exclude `n`.
 
 3. **Wilson–Euler Moving-Prime Exclusion Law, Wilson-Prime Lock, and Pure-Kernel `n ≤ 1,000`
    Classification (`GhostRootObstructionsAndWilsonSieve.lean`, `Questions.lean`)**:
@@ -102,3 +125,6 @@ Problem #399).
   (2008), 353–363.
 * L. V. Peixoto, *The Brocard Problem: Structural Invariants, `p`-Adic Density, and the Generative
   Sieve*, `https://arxiv.org/abs/2606.23485` (June 2026).
+* *Brocard-Ramanujan Rising Factorials: 2-Adic Trichotomy, Linear Cutoff, ABC Barrier, and Sieve
+  Regimes*, `https://mathdiscoveries.org/results/brocard-ramanujan-factorial`, Zenodo
+  `doi:10.5281/zenodo.24999794` / `doi:10.5281/zenodo.24999795` (December 2026).

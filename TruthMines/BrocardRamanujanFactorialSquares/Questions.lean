@@ -12,10 +12,11 @@ Factorial-Power Finiteness Conjecture** (`n! + u^k = m^k`, Luca 2002; Berend–H
 Problem #399), together with four machine-checked frontier theorems in pure Lean 4 kernel
 arithmetic:
 
-1. **Unconditional Optimal-Slope Linear Cutoff `n < 2 A` for All Non-Square Dabrowski Shifts and
-   Non-Weakening Square-Shift Reduction (`DabrowskiNonSquareLinearBoundAndSquareShiftReduction`)**.
-2. **Full-Factorial CRT Ghost-Root Obstruction Against Divisor-Modular / Primorial Approaches and
-   Universal Fixed-Moduli Square Solvability (`BrocardFullFactorialGhostRootAndAdelicObstruction`)**.
+1. **Unconditional Linear, Square-Deflated, and Uniform Prime-Power Cutoffs for Non-Square Dabrowski
+   Shifts via Odd CRT Jacobi Reciprocity, and Non-Weakening Square-Shift Reduction
+   (`DabrowskiNonSquareLinearBoundAndSquareShiftReduction`)**.
+2. **Full-Factorial CRT Ghost-Root Obstruction Modulo Divisors of `n!` and Universal Fixed-Moduli
+   Square Solvability (`BrocardFullFactorialGhostRootAndAdelicObstruction`)**.
 3. **General Wilson–Euler Moving-Prime Exclusion Law, Wilson-Prime Lock, and Pure-Kernel `n ≤ 1,000`
    Brocard–Ramanujan Resolution (`BrocardWilsonEulerSieveAndThousandResolution`)**.
 4. **Exact Legendre `2`-Adic Valuation, Odd-Power Cyclotomic `2`-Adic Concentration & Shift-Free
@@ -55,15 +56,25 @@ def LucaShiftedPowerFactorialConjecture : Prop :=
 
 /-! ## Settled Frontier Reductions, Cutoff Bounds, and Obstructions -/
 
-/-- **Unconditional Optimal-Slope Linear Cutoff `n < 2 A` for All Non-Square Dabrowski Shifts via
-Composite CRT Jacobi Reciprocity, and Non-Weakening Square-Shift Equivalence**:
-1. Improves Dabrowski's (1996) and Kihel–Luca's (2008) prime-nonresidue bound `n < p_{min}(A)` to a
-   universal, GRH-free, Dirichlet-free closed-form linear bound: for every non-square `A : ℕ`
-   (`¬ IsSquare A`), every solution `(n, m)` to `n! + A = m^2` satisfies `n < 2 * A`, and integer
-   slope `2` is best possible (`¬ ∀ A n m, ¬ IsSquare A → n! + A = m^2 → n < A`, witnessed at
-   `A = 2` and `A = 3`).
-2. Constructs for every odd squarefree `D ≥ 5` with `D % 4 = 1` and odd `s ≥ 1` an explicit odd
-   composite CRT modulus `1 ≤ U < 2 * s * D` coprime to `s * D` with `jacobiSym (D : ℤ) U = -1`.
+/-- **Unconditional Linear, Square-Deflated, and Uniform Prime-Power Cutoffs for Non-Square
+Dabrowski Shifts via Odd CRT Jacobi Reciprocity, and Non-Weakening Square-Shift Equivalence**:
+1. Proves the universal linear bound `¬ IsSquare A → n! + A = m^2 → n < 2 * A` with best-possible
+   integer slope `2` (`2! + 2 = 2^2` and `3! + 3 = 3^2` achieve `n = A`). While an existing public
+   result (`https://mathdiscoveries.org/results/brocard-ramanujan-factorial`, Zenodo
+   `doi:10.5281/zenodo.24999794`) already gives an unconditional excluding prime `p < 8|A|`, and
+   the `n < 2 * A` cutoff itself also follows directly by `p`-adic valuation at a prime `p` with odd
+   `e = v_p(A)` (`A` and `2 * A` both divide `n!` for `n ≥ 2 * A`, so `v_p(n!) ≥ 2 e > e` and
+   `v_p(n! + A) = e` is odd), any ramified valuation argument requires `v_p(n!) > e` and therefore
+   diverges as `e → ∞` on prime-power shifts `A = p^{2r + 1}`.
+2. Constructs for every odd squarefree `D ≥ 5` with `D % 4 = 1` and odd `s ≥ 1` an explicit **odd
+   CRT modulus `1 ≤ U < 2 * s * D` (which may be prime or composite — e.g. prime `U = 3` at
+   `D = 5, s = 1`, where the only odd composite `< 10` is `9` with `(5/9) = +1`, or composite
+   `U = 27` at `D = 65, s = 1`)** coprime to `s * D` with `jacobiSym (D : ℤ) U = -1` and
+   `U * D.minFac ^ r < 2 * s * D` whenever `D.minFac ^ r ∣ s`. Beyond `p < 8|A|` and ramified
+   `p`-adic valuation, this unramified Jacobi witness yields the square-factor-deflated bound
+   `n * D.minFac ^ r < 2 * s * D` for `n! + s^2 * D = m^2` (`D ≥ 3` odd squarefree) and the
+   **`r`-independent uniform cutoff `n < 2 * p`** for `n! + p^{2r + 1} = m^2` across all odd primes
+   `p` and all `r : ℕ`.
 3. Reduces `DabrowskiShiftedFactorialSquareConjecture` non-weakeningly (`↔`) solely to nonzero
    perfect-square shifts `A = u^2` (`u ≥ 1`). -/
 @[open_question, search_keys "Dabrowski n! + A = m^2 explicit linear bound" "n < 2A factorial square bound" "Dabrowski square shift reduction"]
@@ -72,7 +83,11 @@ def DabrowskiNonSquareLinearBoundAndSquareShiftReduction : Prop :=
   ¬ (∀ A n m : ℕ, ¬ IsSquare A → n.factorial + A = m ^ 2 → n < A) ∧
   (∀ D s : ℕ, 5 ≤ D → D % 2 = 1 → D % 4 = 1 → Squarefree D → 1 ≤ s → s % 2 = 1 →
     ∃ U : ℕ, 1 ≤ U ∧ U < 2 * s * D ∧ U % 2 = 1 ∧
-      Nat.Coprime (s * D) U ∧ jacobiSym (D : ℤ) U = -1) ∧
+      Nat.Coprime (s * D) U ∧ jacobiSym (D : ℤ) U = -1 ∧
+      (∀ r : ℕ, D.minFac ^ r ∣ s → U * D.minFac ^ r < 2 * s * D)) ∧
+  (∀ D s r n m : ℕ, 3 ≤ D → D % 2 = 1 → Squarefree D → 1 ≤ s → s % 2 = 1 →
+    D.minFac ^ r ∣ s → n.factorial + s ^ 2 * D = m ^ 2 → n * D.minFac ^ r < 2 * s * D) ∧
+  (∀ p r n m : ℕ, p.Prime → p % 2 = 1 → n.factorial + p ^ (2 * r + 1) = m ^ 2 → n < 2 * p) ∧
   (DabrowskiShiftedFactorialSquareConjecture ↔
     ∀ u : ℕ, 1 ≤ u → {n : ℕ | ∃ m : ℕ, n.factorial + u ^ 2 = m ^ 2}.Finite)
 
@@ -81,21 +96,31 @@ theorem dabrowskiNonSquareLinearBoundAndSquareShiftReduction_proved :
   ⟨fun _ _ _ hnsq heq => dabrowski_lt_two_mul_of_not_isSquare hnsq heq,
    dabrowski_linear_slope_two_optimal.2.2,
    fun _ _ hD5 hD2 hD4 hDsf hs1 hs2 =>
-     exists_composite_jacobi_nonresidue_modulus_lt_two_mul hD5 hD2 hD4 hDsf hs1 hs2,
+     exists_odd_jacobi_nonresidue_modulus_lt_two_mul hD5 hD2 hD4 hDsf hs1 hs2,
+   fun _ _ _ _ _ hD3 hD2 hDsf hs1 hs2 hdvd heq =>
+     dabrowski_odd_sq_mul_deflated_cutoff hD3 hD2 hDsf hs1 hs2 hdvd heq,
+   fun _ _ _ _ hp hpo heq =>
+     dabrowski_odd_prime_pow_lt_two_mul hp hpo heq,
    dabrowski_all_shifts_iff_square_shifts⟩
 
-/-- **Full-Factorial CRT Ghost-Root Obstruction Against Purely Divisor-Modular / Primorial
-Approaches, Prime-Power Unsplittability, and Universal Fixed-Moduli Square Solvability**:
+/-- **Full-Factorial CRT Ghost-Root Obstruction Modulo Divisors of `n!`, Prime-Power
+Unsplittability, and Universal Fixed-Moduli Square Solvability**:
 1. Resolves the companion equation `n! = m^2 + 1` completely for `n ≥ 1` (`(1, 0)` and `(2, 1)`) and
    proves the exact coprime consecutive-factor equivalence `4 Y (Y + 1) = n!` (`n ≥ 4`) with strict
    prime-power unsplittability across `(Y, Y + 1)`.
 2. Proves that for **every** `n ≥ 5`, the full factorial congruence `4 Y (Y + 1) ≡ 0 (mod n!)`
-   (strictly stronger than any primorial-cycle congruence modulo `p_n#`, cf. `arXiv:2606.23485v1`)
    admits a genuinely non-trivial ghost root `1 ≤ Y ≤ n! / 4 - 2` (`(2 Y + 1)^2 % n! = 1` with
-   `3 ≤ 2 Y + 1 ≤ n! - 2`), ruling out purely divisor-modular elimination of any `n ≥ 5`.
+   `3 ≤ 2 Y + 1 ≤ n! - 2`), ruling out elimination of any `n ≥ 5` solely by reducing `n! + 1 = m^2`
+   modulo divisors `d ∣ n!` (such as the `n`-smooth radical `∏_{p ≤ n} p` or `n!` itself). By
+   contrast, exact factor-pair tests on `4 Y (Y + 1) = n!` (such as Peixoto's Algorithm 1,
+   `arXiv:2606.23485v1` §7.2.1, which rejects `n = 6` since `6! / 4 = 180` lies strictly between
+   `12 · 13` and `13 · 14` even though `Y = 35` satisfies `4 · 35 · 36 = 7 · 6!`) and congruences
+   modulo primes `q > n` not dividing `n!` (including `11 ∣ p_6#` in Peixoto's eq. (2) first-`n`-primes
+   primorial `p_n# = ∏_{i=1}^n p_i`, where `6! + 1 ≡ 6 (mod 11)` is a nonresidue, and the moving
+   primes `q = n + k` below) are not divisor-of-`n!` congruences and can exclude `n`.
 3. Proves that for every square shift `u^2` and finite modulus list `L`, `n! + u^2` is
    simultaneously a square modulo every `M ∈ L` (`1 ≤ M`) once `n ≥ L.foldr max 0`. -/
-@[open_question, search_keys "Brocard primorial cycle ghost root obstruction" "full factorial congruence barrier" "Brocard prime power unsplittability"]
+@[open_question, search_keys "Brocard factorial divisor congruence ghost root" "full factorial congruence barrier" "Brocard prime power unsplittability"]
 def BrocardFullFactorialGhostRootAndAdelicObstruction : Prop :=
   (∀ n m : ℕ, 1 ≤ n → (n.factorial = m ^ 2 + 1 ↔ (n = 1 ∧ m = 0) ∨ (n = 2 ∧ m = 1))) ∧
   (∀ n : ℕ, 4 ≤ n →
