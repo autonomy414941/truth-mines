@@ -2,7 +2,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import TruthMines.CollatzGhostCyclesAndAdicBarriers.PrefixCertificatesAndTailBlindness
 
 /-!
-# `(2, 3, ∞)` Exponent-Code Subsumption Law and Zero-One Residue-Rate Quantization (`arXiv:2607.10041v1`)
+# `(2, 3, ∞)` Exponent-Code Subsumption Law and Contracting-Block Periodic Rate Bounds (`arXiv:2607.10041v1`)
 
 Oliver Kramer (*Adaptive Search in Collatz Exponent-Code Space via 2-adic and 3-adic Constraints*,
 `arXiv:2607.10041v1`, July 10, 2026) introduced the `2-3-∞` diagnostic for finite accelerated
@@ -13,8 +13,8 @@ empirically that evolutionary search never achieves vanishing residue rates
 `ρ_r(k) = log(1 + r_k) / k` and `ρ_M(k) = log(1 + M_k / (3 / 2)^k) / k`, and posed the problem of
 establishing provable lower bounds at arbitrary lengths.
 
-This module proves two exact structural laws resolving the finite-length coupling and periodic
-asymptotics of the `2-3-∞` diagnostic:
+This module proves exact finite-length coupling and contracting-block periodic residue-rate bounds
+for the `2-3-∞` diagnostic:
 
 1. **Universal `(2, 3)`-Adic Coupling and No-Wraparound Subsumption Law
    (`kramer_two_three_subsumption_law`)**:
@@ -23,21 +23,30 @@ asymptotics of the `2-3-∞` diagnostic:
    `M_k` equals the exact integer affine endpoint `(3^k * r_k + B_k) / 2^{A_k}` identically,
    yielding the universal two-sided coupling
    `2^{k - A_k} * r_k < M_k / (3 / 2)^k < 2^{k - A_k} * r_k + 1`.
-   Thus `3`-adic endpoint compatibility is strictly subsumed once `r_k ≪ 2^{A_k - k}`, and
+   Thus `3`-adic endpoint compatibility is algebraically subsumed once `r_k ≪ 2^{A_k - k}`, and
    conversely any `3`-adic incompatibility `M_k / (3 / 2)^k ≥ Λ > 1` forces
    `r_k > (Λ - 1) * 2^{A_k - k}`.
-2. **Zero-One Quantization / Spectral Gap on Periodic Ghost-Cycle Codes
-   (`periodicCode_zero_one_phase_transition`, `periodicCode_nonIntegral_rate_lower_bounds`)**:
-   For the `m`-fold periodic repetition `w^m` (`k = m y`, `A_k = m x`) of any odd-anchored
-   cycle-admissible pattern `P : CyclePattern 3` (`3^y < 2^x`), either:
-   - `(2^x - 3^y) ∣ C_3(P)` (a genuine positive-integer Collatz cycle `n₀`), in which case
-     `r_{m y} = M_{m y} = n₀` stabilizes for all large `m` and `ρ_r(m y) → 0, ρ_M(m y) → 0`; or
-   - `¬ ((2^x - 3^y) ∣ C_3(P))` (a non-integral `2`-adic ghost cycle), in which case
-     `(2^x - 3^y) * r_{m y} ≥ 2^{m x} + C_3(P)` (for all `m ≥ 2`) and
-     `(2^x - 3^y) * M_{m y} ≥ 3^{m y} + C_3(P)` (whenever `C_3(P) < 3^{m y}`), forcing explicit
-     strictly positive lower bounds converging to `(x / y) log 2 > log 3` for `ρ_r(m y)` and to the
-     universal constant `log 2` for `ρ_M(m y)` — excluding the entire open intervals `(0, log 3]`
-     and `(0, log 2)`.
+2. **Periodic Dichotomy and Residue-Rate Lower Bounds for Contracting Blocks (`3^y < 2^x`) vs.
+   Expanding Blocks (`2^x < 3^y`) (`periodicCode_zero_one_phase_transition`,
+   `periodicCode_nonIntegral_rate_lower_bounds`, `periodicCode_rate_lower_bounds_positivity`,
+   `oneLetterExpandingCode_exact_startRate_log_two`)**:
+   - *Expanding contrast*: Without the contracting condition `3^y < 2^x`, periodic codes populate
+     `(0, log 3]`: repeating the one-letter expanding code `(1)` (`A_k = k`, `2^1 < 3^1`) gives
+     `B_k = 3^k - 2^k` and `r_k = 2^k - 1`, whose start rate equals `log 2 ∈ (0, log 3]` at every
+     length `k ≥ 1` (`oneLetterExpandingCode_exact_startRate_log_two`).
+   - *Contracting periodic blocks (`3^y < 2^x`)*: For the `m`-fold periodic repetition `w^m`
+     (`k = m y`, `A_k = m x`) of any odd-anchored contracting pattern `P : CyclePattern 3`
+     (`3^y < 2^x`), either `(2^x - 3^y) ∣ C_3(P)` (an integral cycle `n₀`, so `r_{m y} = M_{m y} = n₀`
+     stabilizes for `n₀ < 2^{m x}`, `n₀ ≤ 3^{m y}` and both rates tend to `0`), or
+     `¬ ((2^x - 3^y) ∣ C_3(P))` (a non-integral ghost cycle), in which case
+     `(2^x - 3^y) * r_{m y} ≥ 2^{m x} + C_3(P)` (for `m ≥ 2`) and
+     `(2^x - 3^y) * M_{m y} ≥ 3^{m y} + C_3(P)` (whenever `C_3(P) < 3^{m y}`). Consequently, for
+     `m ≥ 2` under `C_3(P) < 3^{m y}`,
+     `ρ_r(m y) > (x / y) log 2 - log(2^x - 3^y) / (m y)` (strictly positive for every `m ≥ 2` and
+     converging to `(x / y) log 2 > log 3`) and
+     `ρ_M(m y) > log 2 - log(2^x - 3^y) / (m y)` (converging to `log 2`, and *eventually* positive:
+     strictly positive iff `2^x - 3^y < 2^{m y}`, while negative for small `m` when
+     `2^x - 3^y > 2^{m y}`, e.g. `log 2 - (log 13) / 2 < 0` at `(x, y, m) = (4, 1, 2)`).
 -/
 
 namespace TruthMines.CollatzGhostCyclesAndAdicBarriers
@@ -779,7 +788,10 @@ theorem periodicCode_zero_one_phase_transition (P : CyclePattern 3) (hanc : P.Is
 
 /-- Explicit logarithmic lower bounds on Kramer's `2`-adic and `3`-adic residue rates
 `ρ_r(m y) = log(1 + r_{m y}) / (m y)` and `ρ_M(m y) = log(1 + M_{m y} / (3 / 2)^{m y}) / (m y)`
-for every non-integral ghost cycle (`arXiv:2607.10041v1` Open Problem on Provable Lower Bounds). -/
+for every non-integral odd-anchored *contracting* (`3^y < 2^x`) periodic block `w^m` under `m ≥ 2`
+and `cycleKernelNat 3 P < 3 ^ (m * P.y)` (`arXiv:2607.10041v1` §6). Note that the start-rate lower
+bound is strictly positive for all `m ≥ 2`, while the endpoint-rate lower bound is eventually
+positive (strictly positive iff `2^x - 3^y < 2^{m y}`; see `periodicCode_rate_lower_bounds_positivity`). -/
 theorem periodicCode_nonIntegral_rate_lower_bounds (P : CyclePattern 3) (hanc : P.IsOddAnchored)
     (hnot_dvd : ¬ (cycleDenomInt 3 P ∣ (cycleKernelNat 3 P : ℤ)))
     {m : ℕ} (hm2 : 2 ≤ m) {r M : ℕ}
@@ -848,6 +860,157 @@ theorem periodicCode_nonIntegral_rate_lower_bounds (P : CyclePattern 3) (hanc : 
     push_cast
     have hmyR_ne : (m : ℝ) * (P.y : ℝ) ≠ 0 := mul_ne_zero hm_posR.ne' hy_posR.ne'
     field_simp [hmyR_ne]
+
+/-- Positivity characterization for the displayed residue-rate lower bounds on contracting periodic
+blocks (`3^y < 2^x`):
+1. For every `m ≥ 2`, the start-rate lower bound `(x / y) log 2 - log(2^x - 3^y) / (m y)` is
+   strictly positive (`> 0`).
+2. For every `m ≥ 1`, the endpoint-rate lower bound `log 2 - log(2^x - 3^y) / (m y)` is strictly
+   positive if and only if `cycleDenomInt 3 P < 2 ^ (m * P.y)` (hence eventually positive as
+   `m → ∞`, and negative whenever `2^x - 3^y > 2^{m y}`). -/
+theorem periodicCode_rate_lower_bounds_positivity (P : CyclePattern 3) :
+    (∀ {m : ℕ}, 2 ≤ m →
+      0 < ((P.x : ℝ) / (P.y : ℝ)) * Real.log 2 -
+        Real.log (cycleDenomInt 3 P : ℝ) / ((m * P.y : ℕ) : ℝ)) ∧
+    (∀ {m : ℕ}, 1 ≤ m →
+      (0 < Real.log 2 - Real.log (cycleDenomInt 3 P : ℝ) / ((m * P.y : ℕ) : ℝ) ↔
+        cycleDenomInt 3 P < (2 : ℤ) ^ (m * P.y))) := by
+  have hD_posZ : 0 < cycleDenomInt 3 P := cycleDenomInt_pos P
+  have hD_pos : (0 : ℝ) < (cycleDenomInt 3 P : ℝ) := by exact_mod_cast hD_posZ
+  have hy_posR : (0 : ℝ) < (P.y : ℝ) := by exact_mod_cast P.y_pos
+  constructor
+  · intro m hm2
+    have hmy_pos : (0 : ℝ) < ((m * P.y : ℕ) : ℝ) := by
+      have : 0 < m * P.y := Nat.mul_pos (by omega) P.y_pos
+      exact_mod_cast this
+    have hm_posR : (0 : ℝ) < (m : ℝ) := by positivity
+    have hD_lt_2mx : (cycleDenomInt 3 P : ℝ) < (2 : ℝ) ^ (m * P.x) := by
+      have h3_pos : (0 : ℤ) < (3 : ℤ) ^ P.y := by positivity
+      have hD_lt_2x : cycleDenomInt 3 P < (2 : ℤ) ^ P.x := by
+        unfold cycleDenomInt; push_cast; linarith
+      have hx_lt_mx : P.x < m * P.x := by
+        have hx1 : 1 ≤ P.x := P.x_pos
+        nlinarith
+      have h2x_lt : (2 : ℤ) ^ P.x < (2 : ℤ) ^ (m * P.x) :=
+        pow_lt_pow_right₀ (by norm_num) hx_lt_mx
+      have hZ := lt_trans hD_lt_2x h2x_lt
+      exact_mod_cast hZ
+    have hlog_lt : Real.log (cycleDenomInt 3 P : ℝ) < ((m * P.x : ℕ) : ℝ) * Real.log 2 := by
+      have h := Real.log_lt_log hD_pos hD_lt_2mx
+      rwa [Real.log_pow] at h
+    have hdiv_lt :
+        Real.log (cycleDenomInt 3 P : ℝ) / ((m * P.y : ℕ) : ℝ) <
+          ((P.x : ℝ) / (P.y : ℝ)) * Real.log 2 := by
+      have h := (div_lt_div_iff_of_pos_right hmy_pos).mpr hlog_lt
+      refine lt_of_lt_of_eq h ?_
+      push_cast
+      field_simp [hm_posR.ne', hy_posR.ne']
+    linarith
+  · intro m hm1
+    have hmy_pos : (0 : ℝ) < ((m * P.y : ℕ) : ℝ) := by
+      have : 0 < m * P.y := Nat.mul_pos (by omega) P.y_pos
+      exact_mod_cast this
+    constructor
+    · intro hpos
+      have hdiv_lt : Real.log (cycleDenomInt 3 P : ℝ) / ((m * P.y : ℕ) : ℝ) < Real.log 2 := by
+        linarith
+      have hlog_lt : Real.log (cycleDenomInt 3 P : ℝ) < Real.log ((2 : ℝ) ^ (m * P.y)) := by
+        rw [Real.log_pow]
+        have := (div_lt_iff₀ hmy_pos).mp hdiv_lt
+        push_cast at this ⊢
+        linarith
+      have hR_lt : (cycleDenomInt 3 P : ℝ) < (2 : ℝ) ^ (m * P.y) :=
+        (Real.log_lt_log_iff hD_pos (by positivity)).mp hlog_lt
+      have hR_lt' : ((cycleDenomInt 3 P : ℤ) : ℝ) < (((2 : ℤ) ^ (m * P.y) : ℤ) : ℝ) := by
+        push_cast; exact hR_lt
+      exact_mod_cast hR_lt'
+    · intro hZ_lt
+      have hR_lt : (cycleDenomInt 3 P : ℝ) < (2 : ℝ) ^ (m * P.y) := by
+        have h : ((cycleDenomInt 3 P : ℤ) : ℝ) < (((2 : ℤ) ^ (m * P.y) : ℤ) : ℝ) := by
+          exact_mod_cast hZ_lt
+        push_cast at h; exact h
+      have hlog_lt : Real.log (cycleDenomInt 3 P : ℝ) < Real.log 2 * ((m * P.y : ℕ) : ℝ) := by
+        have h := Real.log_lt_log hD_pos hR_lt
+        rw [Real.log_pow] at h
+        linarith
+      have hdiv_lt : Real.log (cycleDenomInt 3 P : ℝ) / ((m * P.y : ℕ) : ℝ) < Real.log 2 :=
+        (div_lt_iff₀ hmy_pos).mpr hlog_lt
+      linarith
+
+/-- Contracting single-odd-step pattern `(x, y) = (4, 1)` (`σ 0 = 0`, `3^1 < 2^4`, `D = 13`,
+`C_3 = 1`). -/
+def contractingBlockFourOne : CyclePattern 3 where
+  y := 1
+  x := 4
+  σ := fun _ => 0
+  y_pos := by decide
+  strictMono_σ := fun a b hab => by exfalso; omega
+  σ_lt_x := fun _ => by decide
+  pow_lt := by decide
+
+/-- Concrete witness that at `(x, y, m) = (4, 1, 2)` (`σ 0 = 0`), all hypotheses of
+`periodicCode_nonIntegral_rate_lower_bounds` hold (`3^1 < 2^4`, `2 ≤ m`, `C_3 = 1 < 3^2`), yet the
+displayed endpoint-rate lower bound equals `log 2 - (log 13) / 2 < 0` (becoming strictly positive
+for `m ≥ 4`, where `13 < 2^m`). -/
+theorem endpoint_lower_bound_negative_at_four_one_two :
+    let P := contractingBlockFourOne
+    cycleKernelNat 3 P < 3 ^ (2 * P.y) ∧
+      Real.log 2 - Real.log (cycleDenomInt 3 P : ℝ) / ((2 * P.y : ℕ) : ℝ) =
+        Real.log 2 - Real.log 13 / 2 ∧
+      Real.log 2 - Real.log 13 / 2 < 0 := by
+  intro P
+  have hker : cycleKernelNat 3 P = 1 := by decide
+  have hden : cycleDenomInt 3 P = 13 := by decide
+  have hy : P.y = 1 := rfl
+  refine ⟨by rw [hker, hy]; norm_num, ?_, ?_⟩
+  · rw [hden, hy]; norm_num
+  · have hlog4 : 2 * Real.log 2 = Real.log 4 := by
+      have : (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) := by norm_num
+      rw [this, Real.log_pow]; norm_num
+    have hlt : Real.log 4 < Real.log 13 :=
+      Real.log_lt_log (by norm_num) (by norm_num)
+    linarith
+
+/-- The `k`-fold repetition `(1)^k` (`A_j = j`) of the expanding one-letter exponent code `(1)`
+(`x = 1, y = 1`, where `2^1 < 3^1`). -/
+def oneLetterExpandingCode (k : ℕ) (hk : 1 ≤ k) : FiniteExponentCode where
+  k := k
+  A := fun j => j
+  k_pos := hk
+  A_zero := rfl
+  strictMono_on := fun _ _ => by omega
+
+/-- **Expanding Periodic Contrast (`w = (1)`)**:
+repeating the one-letter expanding exponent code `(1)` (`2^1 < 3^1`, outside the contracting regime
+`3^y < 2^x`) yields `A_k = k`, `B_k = 3^k - 2^k`, least `2`-adic start representative
+`r_k = 2^k - 1`, and exact start residue rate `ρ_r(k) = log(1 + r_k) / k = log 2 ∈ (0, log 3]` at
+every length `k ≥ 1`. -/
+theorem oneLetterExpandingCode_exact_startRate_log_two (k : ℕ) (hk : 1 ≤ k) :
+    let C := oneLetterExpandingCode k hk
+    codeOffsetNat C = 3 ^ k - 2 ^ k ∧
+      IsTwoAdicStartRep C (2 ^ k - 1) ∧
+      Real.log (1 + ((2 ^ k - 1 : ℕ) : ℝ)) / (k : ℝ) = Real.log 2 := by
+  intro C
+  have hB : codeOffsetNat C = 3 ^ k - 2 ^ k := by
+    change (∑ j ∈ Finset.range k, 3 ^ (k - 1 - j) * 2 ^ j) = 3 ^ k - 2 ^ k
+    exact sum_three_two_geom k
+  have h2_pos : 1 ≤ 2 ^ k := Nat.one_le_pow k 2 (by decide)
+  have h2_le_3 : 2 ^ k ≤ 3 ^ k := Nat.pow_le_pow_left (by decide) k
+  refine ⟨hB, ?_, ?_⟩
+  · change 2 ^ k - 1 < 2 ^ k ∧ 2 ^ k ∣ (3 ^ k * (2 ^ k - 1) + codeOffsetNat C)
+    refine ⟨by omega, ?_⟩
+    rw [hB]
+    refine ⟨3 ^ k - 1, ?_⟩
+    have h3_pos : 1 ≤ 3 ^ k := Nat.one_le_pow k 3 (by decide)
+    zify [h2_pos, h2_le_3, h3_pos]
+    ring
+  · have h1r : (1 : ℝ) + ((2 ^ k - 1 : ℕ) : ℝ) = (2 : ℝ) ^ k := by
+      rw [Nat.cast_sub h2_pos]
+      push_cast
+      ring
+    rw [h1r, Real.log_pow]
+    have hk_ne : (k : ℝ) ≠ 0 := by positivity
+    field_simp [hk_ne]
 
 end PeriodicGhostCyclePhaseTransition
 

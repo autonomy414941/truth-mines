@@ -1,19 +1,23 @@
 import TruthMines.CollatzGhostCyclesAndAdicBarriers.GeneralizedCollatzAndGhostCycles
 
 /-!
-# Exact `2`-Adic Topological Closure Dichotomy of Collatz Ghost Cycles (`arXiv:2601.12772v1` Open Question A.1 & Appendix B)
+# Formalization of the Bernstein–Lagarias `2`-Adic Ghost-Cycle Closure Dichotomy (`Canad. J. Math.` 1996, §4; `arXiv:2601.12772v1` Appendix A.1 & B)
 
-Madhav Dhiman and Rohan Pandey (*2-Adic Obstructions to Presburger-Definable Characterizations of
-Collatz Cycles*, `arXiv:2601.12772v1`, Jan 19, 2026) posed two open questions on the `2`-adic
-topology of ghost cycles:
-- **Open Question A.1 (Topological Density of Ghost Cycles)**: Is the set of all ghost cycles (for
-  all valid parity patterns) topologically dense in `ℤ₂`?
-- **Appendix B (Extensions to `q n + d` and `5 n + 1` vs `3 n + 1`)**: Do ghost cycles for the
-  `5 n + 1` problem (which admits nontrivial positive-integer cycles, e.g. at `13` and `17`)
-  exhibit different structural properties in `ℤ₂` compared to the `3 n + 1` problem?
+By the generalized `q x + d` `2`-adic parity-vector conjugacy of Daniel J. Bernstein and Jeffrey C.
+Lagarias (*The `3x + 1` Conjugacy Map*, *Canad. J. Math.* **48** (1996), no. 1, 28–54, §4; see also
+Bernstein, *Proc. Amer. Math. Soc.* **121** (1994), 405–408), any finite binary parity prefix can be
+extended by a `1` and sufficiently many `0`s so that `q ^ y < 2 ^ x` and repeated periodically to
+produce a positive rational `2`-adic periodic point in the prescribed `2`-adic residue class, with
+prefixes starting in `1` (`σ 0 = 0`) yielding odd `2`-adic integers. In particular, this classical
+conjugacy consequence already settles the `2`-adic topological density and `5 n + 1` vs `3 n + 1`
+closure questions later posed in Madhav Dhiman and Rohan Pandey (*2-Adic Obstructions to
+Presburger-Definable Characterizations of Collatz Cycles*, `arXiv:2601.12772v1`, Jan 19, 2026,
+Appendix A.1 and Appendix B).
 
-This module resolves both questions completely in Mathlib's `2`-adic integer ring `ℤ_[2]` across all
-odd multipliers `q ≥ 1` and odd offsets `d ≥ 1`:
+This module formalizes this closure dichotomy directly in Mathlib's `2`-adic integer ring `ℤ_[2]`
+for all odd multipliers `q ≥ 1` and odd offsets `d ≥ 1` (serving as the `2`-adic foundation for our
+separate new advances in `PrefixCertificatesAndTailBlindness.lean` and
+`KramerTwoThreeInfinityPhaseTransition.lean`):
 
 1. **Odd-Anchored Ghost Cycles Are Not Dense in `ℤ_[2]`; Their Exact Closure Is `(ℤ_[2])ˣ`
    (`closure_oddAnchoredGhostCycleSet_eq_units`, `not_dense_oddAnchoredGhostCycleSet`)**:
@@ -307,8 +311,8 @@ theorem appr_add_two_pow_spec (z : ℤ_[2]) (N : ℕ) :
   rw [heq]
   exact dvd_sub happr (dvd_refl _)
 
-/-- **Exact Topological Closure of Odd-Anchored Ghost Cycles (`arXiv:2601.12772v1` Open Question A.1,
-Part I)**:
+/-- **Exact Topological Closure of Odd-Anchored Ghost Cycles (formalizing the Bernstein–Lagarias
+1996 §4 parity-conjugacy consequence; cf. `arXiv:2601.12772v1` Appendix A.1)**:
 for every odd multiplier `q` and odd offset `d`, the topological closure in `ℤ_[2]` of the set of
 odd-anchored (`σ 0 = 0`, `q ^ y < 2 ^ x`) ghost cycles equals the clopen unit sphere
 `padicTwoUnitSet = {z : ℤ_[2] | IsUnit z}`. -/
@@ -355,8 +359,8 @@ theorem closure_oddAnchoredGhostCycleSet_eq_units {q d : ℕ} (hq : Odd q) (hd :
     linarith
   exact lt_of_le_of_lt hdist_le hinv_lt
 
-/-- **Refutation of Full-Space `ℤ_[2]` Density Under Odd-Anchored Patterns (`arXiv:2601.12772v1`
-Open Question A.1, Part II)**:
+/-- **Non-Density of Odd-Anchored Ghost Cycles in `ℤ_[2]` (Bernstein–Lagarias 1996 §4 consequence;
+cf. `arXiv:2601.12772v1` Appendix A.1)**:
 `oddAnchoredGhostCycleSet hq d` is never dense in `ℤ_[2]` (`0 ∉ closure`). -/
 theorem not_dense_oddAnchoredGhostCycleSet {q d : ℕ} (hq : Odd q) (hd : Odd d) :
     ¬ Dense (oddAnchoredGhostCycleSet hq d) := by
@@ -367,8 +371,8 @@ theorem not_dense_oddAnchoredGhostCycleSet {q d : ℕ} (hq : Odd q) (hd : Odd d)
   rw [norm_zero] at hnorm0
   norm_num at hnorm0
 
-/-- **Full-Space `ℤ_[2]` Density of Orbit-Shifted Positive Rational Ghost Cycles
-(`arXiv:2601.12772v1` Open Question A.1, Part III)**:
+/-- **Full-Space `ℤ_[2]` Density of Orbit-Shifted Positive Rational Ghost Cycles (formalizing the
+Bernstein–Lagarias 1996 §4 parity-conjugacy consequence; cf. `arXiv:2601.12772v1` Appendix A.1)**:
 for every odd `q` and odd `d`, allowing cyclic halving shifts (`0 ≤ σ 0 < σ 1 < ... < x`,
 `q ^ y < 2 ^ x`), `unanchoredGhostCycleSet hq d` is topologically dense in all of `ℤ_[2]`. -/
 theorem dense_unanchoredGhostCycleSet {q d : ℕ} (hq : Odd q) (hd : Odd d) :
@@ -435,8 +439,8 @@ theorem dense_unanchoredGhostCycleSet {q d : ℕ} (hq : Odd q) (hd : Odd d) :
     linarith
   exact lt_of_le_of_lt hdist_le hinv_lt
 
-/-- **`2`-Adic Topological Indistinguishability of `3 n + 1` and `5 n + 1` Ghost Cycles
-(`arXiv:2601.12772v1` Appendix B)**:
+/-- **`2`-Adic Topological Closure Equivalence of `3 n + 1` and `5 n + 1` Ghost Cycles
+(Bernstein–Lagarias 1996 §4 consequence; cf. `arXiv:2601.12772v1` Appendix B)**:
 although `5 n + 1` admits nontrivial positive-integer cycles (at `13` and `17`) while `3 n + 1` is
 conjectured to have none, their odd-anchored and unanchored ghost-cycle sets have identical
 topological closures in `ℤ_[2]`. -/
