@@ -27,7 +27,8 @@ Registers three settled all-prime theorems (`arXiv:2609.35927`, §§4–6) in
    depth from `2b + 1` to `b + 1` (`compressedLemmaFourHoleSumTree`) while preserving the exact leaf
    output across every restriction `ρ` and linear functional `L`, identical Lemma 5.1 expected
    error, and scalar-collapse Equation (3) upper bound `Pr_{ρ, P}[χ(P, ρ) = 1] ≤ |Fq|^{-(b + 1)} + 4d / n`
-   (within an additive constant of the `n - 3 ≤ |Fq|^e` lower bound when `b = ⌈log_2(n + 1)⌉`).
+   over every finite field `Fq` (matching the `n - 3 ≤ |Fq|^e` lower bound up to an additive
+   constant at `q = 2` when `b = ⌈log_2(n + 1)⌉`).
 -/
 
 set_option autoImplicit false
@@ -121,7 +122,7 @@ theorem krajicekLemmaFourQueryRetentionAndOmegaOneObstruction_proved :
             (Fq := Fq) (m := 2 * d) d j₀ j₁ k)⟩⟩
 
 /-- **Single-Query `U(S₁ - v₁)` Depth-`(b + 1)` Bisection Compression, Exact Leaf Equivalence, and
-Optimal-Depth Equation (3) Decay (`arXiv:2609.35927`, Lemma 4.4, Lemma 5.2, and §6)**:
+Compressed-Depth Equation (3) Decay (`arXiv:2609.35927`, Lemma 4.4, Lemma 5.2, and §6)**:
 over every finite field `Fq`, combining each bisection round's two queries into the single
 degree-two polynomial `uLeft * (phpHoleSum Fq j₁ - C v₁)` yields the depth-`(b + 1)` tree
 `compressedLemmaFourHoleSumTree Fq j₀ j₁ b` such that:
@@ -130,10 +131,11 @@ degree-two polynomial `uLeft * (phpHoleSum Fq j₁ - C v₁)` yields the depth-`
 the exact same leaf as the depth-`(2b + 1)` tree `lemmaFourHoleSumTree`, preserving both Lemma 4.4
 correctness (`n + 1 ≤ 2^b`) and identical Lemma 5.1 expected error (`≥ (n - 4) / n` at `d = 2`),
 and (iii) uniform-path Equation (3) satisfies `Pr_{ρ, P}[χ(P, ρ) = 1] ≤ |Fq|^{-(b + 1)} + 4d / n`
-(within an additive constant of the proved `n - 3 ≤ |Fq|^e` minimum depth when `b = ⌈log_2(n + 1)⌉`,
-isolating an optimal-depth obstruction to Krajíček's §6 constant lower-bound suggestion while
-leaving the inverse-polynomial hypothesis of Eq. (3) open). -/
-@[open_question, search_keys "AC0[p]-Frege" "Krajicek" "Lemma 4.4" "compressed bisection tree" "optimal depth" "arXiv:2609.35927"]
+over every finite field `Fq` (at `q = 2` and `b = ⌈log_2(n + 1)⌉`, depth `b + 1` is within an
+additive constant of the proved `n - 3 ≤ |Fq|^e` minimum depth, isolating an optimal-depth
+obstruction at `q = 2` to Krajíček's §6 constant lower-bound suggestion while leaving the
+inverse-polynomial hypothesis of Eq. (3) open). -/
+@[open_question, search_keys "AC0[p]-Frege" "Krajicek" "Lemma 4.4" "compressed bisection tree" "compressed depth" "arXiv:2609.35927"]
 def KrajicekCompressedLemmaFourBisectionEquivalenceAndOptimalDepthCollapse : Prop :=
   ∀ (Fq : Type) [Field Fq] [Fintype Fq] (n : ℕ) (j₀ j₁ : Fin n) (b : ℕ),
     (∀ (P : Fin (b + 1) → Fq) (t : Fin (b + 1)),

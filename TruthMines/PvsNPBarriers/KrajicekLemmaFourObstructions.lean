@@ -3749,7 +3749,7 @@ theorem lemmaFourHoleSumTree_krajicekEquationThree_upper_bound
     _ = Fintype.card (PhpRestriction n m) *
           (n + 2 * m * (Fintype.card Fq) ^ (2 * k + 1)) := by ring
 
-/-! ### Optimal-Depth `(b + 1)` Single-Query Compressed Bisection Tree `U * (S₁ - v₁)` -/
+/-! ### Compressed Depth-`(b + 1)` Single-Query Bisection Tree `U * (S₁ - v₁)` -/
 
 lemma totalDegree_sub_C_le_one {Fq σ : Type*} [CommRing Fq]
     (p : MvPolynomial σ Fq) (hp : p.totalDegree ≤ 1) (c : Fq) :
@@ -3785,7 +3785,7 @@ noncomputable def compressedLemmaFourBisectTree (Fq : Type*) [CommRing Fq] {n : 
 (`PhpSearchTree Fq n (b + 1)`)**:
 queries `phpHoleSum Fq j₁` at the root (`v₁`), then performs `b` single-query degree-two bisection
 rounds querying `U * (S₁ - v₁)`, achieving depth `b + 1` (within an additive constant of the
-`n - 3 ≤ |Fq|^e` lower bound when `b = ⌈log_2(n + 1)⌉`). -/
+`n - 3 ≤ |Fq|^e` lower bound at `q = 2` when `b = ⌈log_2(n + 1)⌉`). -/
 noncomputable def compressedLemmaFourHoleSumTree (Fq : Type*) [CommRing Fq] {n : ℕ}
     (j₀ j₁ : Fin n) (b : ℕ) : PhpSearchTree Fq n (b + 1) :=
   .query (phpHoleSum Fq j₁) (fun v₁ =>
@@ -3995,7 +3995,7 @@ lemma compressedLemmaFourHoleSumTree_queries_scalar_of_not_liveHoles
     exact compressedLemmaFourBisectTree_queries_scalar_of_not_liveHoles ρ hj₀ hj₁ (P 0) b 0 (n + 1)
       (Nat.zero_lt_succ n) (le_refl (n + 1)) (tailPhpPath P) t₁
 
-/-- **Optimal-Depth Uniform-Path Equation (3) Collapse on `compressedLemmaFourHoleSumTree`**:
+/-- **Compressed-Depth Uniform-Path Equation (3) Collapse on `compressedLemmaFourHoleSumTree`**:
 for every finite field `Fq`, degree `d`, live-hole count `m`, holes `j₀, j₁`, and bisection rounds
 `b`,
 `card {(ρ, P) // χ(P, ρ) = 1} * n ≤ card (PhpRestriction n m) * (n + 2 * m * |Fq|^{b + 1})`. -/
@@ -4112,10 +4112,11 @@ theorem compressedLemmaFourHoleSumTree_krajicekEquationThree_upper_bound
 /-- **Explicit Rational Uniform-Path Equation (3) Probability Bound
 `Pr_{ρ, P}[χ(P, ρ) = 1] ≤ |Fq|^{-(b + 1)} + 4d / n` on `compressedLemmaFourHoleSumTree`**:
 at `m = 2d` (`2d ≤ n`, `1 ≤ n`), uniform-path Equation (3) on the compressed depth-`(b + 1)`
-degree-two tree is bounded above by `1 / |Fq|^{b + 1} + (4 * d) / n` (so at `q = 2, d = 2` and
-`b = ⌈log_2(n + 1)⌉`, depth `b + 1` is within an additive constant of the proved `n - 3 ≤ |Fq|^e`
-minimum while `Pr[χ = 1] ≤ 1 / (2(n + 1)) + 8 / n → 0`, isolating an optimal-depth obstruction to
-Krajíček's §6 constant bound suggestion while leaving inverse-polynomial Eq. (3) open). -/
+degree-two tree is bounded above over every finite field `Fq` by `1 / |Fq|^{b + 1} + (4 * d) / n`
+(so at `q = 2, d = 2` and `b = ⌈log_2(n + 1)⌉`, depth `b + 1` is within an additive constant of the
+proved `n - 3 ≤ |Fq|^e` minimum while `Pr[χ = 1] ≤ 1 / (2(n + 1)) + 8 / n → 0`, isolating an
+optimal-depth obstruction at `q = 2` to Krajíček's §6 constant bound suggestion while leaving
+inverse-polynomial Eq. (3) open). -/
 theorem compressedLemmaFourHoleSumTree_krajicekEquationThree_prob_le
     {Fq : Type*} [Field Fq] [Fintype Fq] {n d : ℕ}
     (hn : 1 ≤ n) (hd : 2 * d ≤ n) (j₀ j₁ : Fin n) (b : ℕ)
