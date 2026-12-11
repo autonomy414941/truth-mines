@@ -205,7 +205,7 @@ theorem two_mul_mul_dvd_pred_prime_of_feitThompson_dvd {p q ℓ : ℕ}
         omega
   exact hcop_2p_q.mul_dvd_of_dvd_of_dvd h2p_dvd hq_dvd
 
-private theorem dvd_pred_of_all_prime_divisors_dvd_pred {d : ℕ} :
+theorem dvd_pred_of_all_prime_divisors_dvd_pred {d : ℕ} :
     ∀ m : ℕ, 1 ≤ m → (∀ ℓ : ℕ, Nat.Prime ℓ → ℓ ∣ m → d ∣ ℓ - 1) → d ∣ m - 1 := by
   intro m
   refine Nat.strong_induction_on m ?_
