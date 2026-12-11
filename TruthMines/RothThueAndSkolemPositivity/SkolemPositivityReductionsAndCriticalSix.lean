@@ -5,30 +5,34 @@ import Mathlib.Computability.Primrec.List
 import Mathlib.Computability.Partrec
 
 /-!
-# `SkolemPositivity`: Exact 10-to-5 Structural Equivalence, Bounded-Window Computability Elimination, and the Order-6 Critical Unit-Circle Chord Window
+# `SkolemPositivity`: Exact Structural Equivalence, Dichotomy-Supplied Bounded-Window Decision Elimination, and the Order-6 Critical Unit-Circle Chord Window
 
 Formalizes `SkolemPositivity.lean` from Levent Alpöge's December 7, 2026 release verbatim
-(all 33 definitions and the 10-conjunct `SkolemPositivityStatement`) and proves three unconditional
-theorems in pure-kernel Lean 4:
+(all 33 definitions and the 10-conjunct `SkolemPositivityStatement`) and proves three pure-kernel
+Lean 4 results:
 
-1. **Bounded-Window Computability Elimination (`classDichotomyEffective_implies_decisions`)**:
+1. **Bounded-Window Decision Elimination for Dichotomy-Supplied Predicates
+   (`classDichotomyEffective_implies_decisions`)**:
    Establishes `Primrec` closure for `recurrenceStep`, `listRecurrence`, `skolemPeriod`, and bounded
    residue-class positivity / ultimate-positivity window checkers, proving that given
-   `ClassFormExists`, for **every** class predicate `P`, `ClassDichotomyEffective P` unconditionally
-   implies both `PositivityDecisionOn P` and `UltimatePositivityDecisionOn P` via explicit
+   `ClassFormExists`, for **every** class predicate `P` supplied with `ClassDichotomyEffective P`,
+   both `PositivityDecisionOn P` and `UltimatePositivityDecisionOn P` follow via explicit
    `Computable` decision procedures `f, g : List ℤ × List ℤ → Bool`.
 
-2. **Exact Non-Weakening 10-to-5 Structural Collapse of `SkolemPositivity.Statement`
+2. **Exact Non-Weakening Structural Equivalence of `SkolemPositivity.Statement`
    (`positivityTame_implies_positivityOrderFive`,
    `simpleListDominant_and_simpleDominant_imply_simple_decisions`,
    `skolemPositivityStatement_iff_five_core_clauses`)**:
    Proves with zero weakening of quantifiers or constants that the 10-conjunct
-   `SkolemPositivityStatement` is logically equivalent (`↔`) to 5 core clauses:
+   `SkolemPositivityStatement` is logically equivalent (`↔`) to 6 retained clauses (grouped as 5
+   top-level blocks):
    `ClassFormExists ∧ ClassFormCount ∧ SignThresholdEffective ∧ ClassDichotomyEffective (fun _ β Q => IsTameClass β Q) ∧ (PositivitySimpleDominant ∧ simpleListDominant)`.
-   In particular, `ClassDichotomyEffective IsTameClass` single-handedly settles `PositivityTame`,
-   all three conjuncts of `PositivityStableOrOscillating` (by contravariance of
-   `ClassDichotomyWith`), and `PositivityOrderFive` (since `ClassFormCount` forces
-   `dominantCount β Q ≤ a.length ≤ 5` whenever `a.length ≤ 5`).
+   Specifically, `ClassDichotomyEffective IsTameClass` (together with `ClassFormExists` and
+   `ClassFormCount`) eliminates the decision obligations for `IsTameClass` (`PositivityTame`),
+   all three conjuncts of `PositivityStableOrOscillating`, and `PositivityOrderFive`, while the
+   reduced statement still retains `PositivitySimpleDominant` (the positivity and
+   ultimate-positivity decision procedures for `dominantDegree β Q = 0` classes, which together with
+   `simpleListDominant` yield `positivitySimple` and `ultimatePositivitySimple`).
 
 3. **Exact Unit-Circle Diophantine Window for the Order-6 Critical Obstruction
    (`criticalClass_negative_iff_unitCircle_chord`,
@@ -925,9 +929,14 @@ theorem simpleListDominant_and_simpleDominant_imply_simple_decisions
   · obtain ⟨hrecL, hsat⟩ := hdom a init hsimp
     exact hg_spec a init hrecL hsat
 
-/-- **Exact Non-Weakening 10-to-5 Structural Equivalence for `SkolemPositivity.Statement`**:
-The 10-conjunct `SkolemPositivityStatement` is logically equivalent (`↔`) without weakening to:
-`ClassFormExists ∧ ClassFormCount ∧ SignThresholdEffective ∧ ClassDichotomyEffective (fun _ β Q => IsTameClass β Q) ∧ (PositivitySimpleDominant ∧ simpleListDominant)`. -/
+/-- **Exact Non-Weakening Structural Equivalence for `SkolemPositivity.Statement`**:
+The 10-conjunct `SkolemPositivityStatement` is logically equivalent (`↔`) without weakening to
+6 retained clauses (`ClassFormExists`, `ClassFormCount`, `SignThresholdEffective`,
+`ClassDichotomyEffective IsTameClass`, `PositivitySimpleDominant`, and `simpleListDominant`),
+eliminating the decision obligations for predicates supplied with an effective class dichotomy
+(`PositivityTame`, `PositivityStableOrOscillating`, and hence `PositivityOrderFive`) as well as
+`positivitySimple` and `ultimatePositivitySimple`, while retaining the dominant-degree-zero
+decisions in `PositivitySimpleDominant`. -/
 theorem skolemPositivityStatement_iff_five_core_clauses :
     SkolemPositivityStatement ↔
       ClassFormExists ∧

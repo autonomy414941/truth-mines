@@ -6,29 +6,32 @@ import Mathlib.Computability.Primrec.Basic
 import Mathlib.Computability.Partrec
 
 /-!
-# `EffectiveRoth`: Single-Exponential Effective Thue Equation Deduction, Computability, and Sharpness of All Three Hypotheses
+# `EffectiveRoth`: Conditional Thue Denominator Bound, Computability, and Sharpness of All Three Hypotheses
 
 Formalizes `EffectiveRoth.lean` from Levent Alpöge's December 7, 2026 release verbatim
 (`rothExplicitThreshold`, `rpow_lt_abs_sub_of_rothExplicitThreshold`, `EffectiveRothStatement`)
-and proves four unconditional theorems in pure-kernel Lean 4:
+and proves four pure-kernel Lean 4 results:
 
 1. **Primitive Recursiveness & Computability of `rothExplicitThreshold`
    (`primrec₂_rothExplicitThreshold`, `computable₂_rothExplicitThreshold`)**:
    Establishes `Primrec (Nat.log 2)` via `Primrec.nat_findGreatest` and proves
    `Primrec₂ rothExplicitThreshold` and `Computable₂ rothExplicitThreshold`.
 
-2. **Unconditional Single-Exponential Effective Thue Equation Height Bound From
-   `EffectiveRoth.Statement` (`real_roots_injective_of_irreducible_int`,
-   `quadratic_nonreal_factor_lower_bound`, `effectiveRoth_implies_effective_thue_bound`)**:
-   For any `f : Polynomial ℤ` of degree `d = f.natDegree ≥ 3` irreducible over `ℚ` whose real
-   factorization `f.map (Int.castRingHom ℝ) = g * ∏ j : Fin r, (X - C (α j))` separates its real
-   roots `α : Fin r → ℝ` (automatically distinct by `ℚ`-separability) from its residual real-root-free
-   factor `g` (`∀ t : ℝ, c_g * (max |t| 1) ^ g.natDegree ≤ |g.eval t|`, `0 < c_g`, verified
-   unconditionally for every irreducible real quadratic factor `(X - β)^2 + γ^2` with `γ ≠ 0`),
-   applying `EffectiveRothStatement` at `n = 1` (`ε = 1 / 2`, exponent `-5 / 2 < -d`) bounds the
-   homogenized binary Thue form `thueBinaryForm f x y = ∑_{i ≤ d} f_i x^i y^{d-i}` on every integer
-   solution `|thueBinaryForm f x y| ≤ m` (`y > 0`) by an explicit single-exponential height bound in
-   `1 + log ‖f‖₁` and `m`, and bounds `|x|` simultaneously.
+2. **Conditional Single-Exponential Thue Denominator (`y`) Bound From `EffectiveRothStatement`
+   (`real_roots_injective_of_irreducible_int`, `quadratic_nonreal_factor_lower_bound`,
+   `effectiveRoth_implies_effective_thue_bound`)**:
+   Assuming `EffectiveRothStatement`, for any `f : Polynomial ℤ` of degree `d = f.natDegree ≥ 3`
+   irreducible over `ℚ`, given a supplied real factorization
+   `f.map (Int.castRingHom ℝ) = g * ∏ j : Fin r, (X - C (α j))`, a supplied positive coercivity
+   constant `c_g > 0` for the residual factor `g`
+   (`∀ t : ℝ, c_g * (max |t| 1) ^ g.natDegree ≤ |g.eval t|`, proved unconditionally for individual
+   nonreal quadratic factors `(X - β)^2 + γ^2` with `γ ≠ 0` in `quadratic_nonreal_factor_lower_bound`),
+   and a supplied positive pairwise real-root separation `δ > 0` (`∀ i ≠ j, δ ≤ |α i - α j|`, where
+   distinctness of real roots is proved in `real_roots_injective_of_irreducible_int`), applying
+   `EffectiveRothStatement` at `n = 1` (exponent `-5 / 2 > -d`) bounds the positive denominator `y`
+   of every integer solution `(x, y)` (`0 < y`) to `|thueBinaryForm f x y| ≤ m` by an explicit
+   bound in `rothExplicitThreshold d 1`, `1 + log ‖f‖₁`, `m`, and the supplied constants `c_g`, `δ`
+   (bounding `y` only, without deriving `c_g`, `δ` effectively from `f` or bounding `|x|`).
 
 3. **Unconditional Refutation at Degree `d = 1` and Without Irreducibility at Every `d ≥ 2`
    (`not_effectiveRoth_at_degree_one`, `not_effectiveRoth_without_irreducible`)**:
@@ -224,15 +227,17 @@ lemma quadratic_nonreal_factor_lower_bound (β γ : ℝ) (hγ : γ ≠ 0) :
     have h4_le : 4 ≤ 4 * (|β| + 1) ^ 2 + 4 := by linarith [sq_nonneg (|β| + 1)]
     nlinarith [sq_nonneg |t|, sq_nonneg (t - β)]
 
-/-- **Unconditional Single-Exponential Effective Thue Equation Height Bound From `EffectiveRoth`**:
+/-- **Conditional Single-Exponential Thue Denominator (`y`) Bound From `EffectiveRothStatement`
+Given Supplied Real Factorization, Residual Coercivity `c_g`, and Root Separation `δ`**:
 Assume `EffectiveRothStatement`. Let `f : Polynomial ℤ` have degree `d = f.natDegree ≥ 3`, be
-irreducible over `ℚ`, and factor over `ℝ` as
-`f.map (Int.castRingHom ℝ) = g * ∏ j : Fin r, (X - C (α j))`
-where `g` satisfies `∀ t : ℝ, c_g * (max |t| 1) ^ g.natDegree ≤ |g.eval t|` (`0 < c_g`) and the
-distinct real roots `α` have pairwise separation `∀ i j, i ≠ j → δ ≤ |α i - α j|` (`0 < δ`).
-Then every integer solution `(x, y) ∈ ℤ²` with `0 < y` to the Thue inequality
-`|thueBinaryForm f x y| ≤ m` (`m : ℕ`) satisfies the explicit single-exponential height bound
-`(y : ℝ) ≤ max (Real.exp (rothExplicitThreshold d 1 * (1 + Real.log (∑ i ∈ f.support, |(f.coeff i : ℝ)|)))) ((2 ^ r * (m : ℝ) / (c_g * (min δ 1) ^ r)) ^ 2 + 1)`. -/
+irreducible over `ℚ`, and come with a supplied real factorization
+`f.map (Int.castRingHom ℝ) = g * ∏ j : Fin r, (X - C (α j))`,
+a supplied residual-factor lower bound `∀ t : ℝ, c_g * (max |t| 1) ^ g.natDegree ≤ |g.eval t|`
+(`0 < c_g`), and a supplied pairwise real-root separation `∀ i j, i ≠ j → δ ≤ |α i - α j|`
+(`0 < δ`). Then the positive coordinate `y` of every integer solution `(x, y) ∈ ℤ²` (`0 < y`) to
+`|thueBinaryForm f x y| ≤ m` (`m : ℕ`) satisfies the denominator bound
+`(y : ℝ) ≤ max (Real.exp (rothExplicitThreshold d 1 * (1 + Real.log (∑ i ∈ f.support, |(f.coeff i : ℝ)|)))) ((2 ^ r * (m : ℝ) / (c_g * (min δ 1) ^ r)) ^ 2 + 1)`
+depending on `rothExplicitThreshold d 1`, `‖f‖₁`, `m`, and the supplied constants `c_g` and `δ`. -/
 theorem effectiveRoth_implies_effective_thue_bound
     (hRoth : EffectiveRothStatement)
     {f : Polynomial ℤ} (hd3 : 3 ≤ f.natDegree)

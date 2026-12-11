@@ -1,4 +1,4 @@
-# Effective Roth–Thue Bounds, Skolem Positivity Reductions, and Polynomial Sector Packings
+# Conditional Effective Roth–Thue Denominator Bound, Skolem Positivity Reductions, and Polynomial Sector Packings
 
 Pure-kernel Lean 4 formalization, exact non-weakening reductions, sharpness boundaries, and
 constructive sector bijections for three Diophantine approximation, linear-recurrence positivity,
@@ -13,14 +13,20 @@ and binary polynomial value statements from Levent Alpöge's 2026 41-statement r
     and `rpow_lt_abs_sub_of_rothExplicitThreshold` (`EffectiveRothStatement`) verbatim, and proves
     `primrec₂_rothExplicitThreshold : Primrec₂ rothExplicitThreshold` and
     `computable₂_rothExplicitThreshold : Computable₂ rothExplicitThreshold`.
-- **Unconditional Single-Exponential Effective Thue Height Bound**:
-  - `effectiveRoth_implies_effective_thue_bound`: proves unconditionally that `EffectiveRothStatement`
-    at `n = 1` (exponent `-5/2`, strictly above `-d ≤ -3`) yields an explicit single-exponential
-    upper bound on `y > 0` for every integer solution `(x, y)` to every irreducible Thue inequality
-    `|F_f(x, y)| ≤ m` of degree `d = f.natDegree ≥ 3`, accompanied by the unconditional structural
-    helpers `real_roots_injective_of_irreducible_int` (separability of real roots over `ℚ`-irreducible
-    integer polynomials) and `quadratic_nonreal_factor_lower_bound` (explicit quadratic coercivity on
-    `ℝ` for nonreal conjugate factor pairs).
+- **Conditional Single-Exponential Thue Denominator (`y`) Bound Given Supplied Factorization & Separation Inputs**:
+  - `effectiveRoth_implies_effective_thue_bound`: assuming `EffectiveRothStatement` (instantiated at
+    `n = 1`, exponent `-5/2 > -d` for `d ≥ 3`), for any `ℚ`-irreducible `f : Polynomial ℤ` of
+    degree `d = f.natDegree ≥ 3`, given a supplied real factorization
+    `f.map (Int.castRingHom ℝ) = g * ∏ j : Fin r, (X - C (α j))`, a supplied positive residual-factor
+    coercivity constant `c_g > 0` (`∀ t : ℝ, c_g * (max |t| 1) ^ g.natDegree ≤ |g.eval t|`), and a
+    supplied positive pairwise real-root separation `δ > 0` (`∀ i ≠ j, δ ≤ |α i - α j|`), bounds the
+    positive denominator `y` (`0 < y`) of every integer solution `(x, y)` to
+    `|thueBinaryForm f x y| ≤ m` by an explicit function of `rothExplicitThreshold d 1`, `‖f‖₁`, `m`,
+    and the supplied constants `c_g`, `δ` (bounding `y` only, without deriving `c_g`, `δ`
+    effectively from `f` or bounding `|x|`). Accompanied by the standalone structural lemmas
+    `real_roots_injective_of_irreducible_int` (distinctness of real roots of `ℚ`-irreducible integer
+    polynomials) and `quadratic_nonreal_factor_lower_bound` (coercivity on `ℝ` for an individual
+    nonreal quadratic factor `(X - β)^2 + γ^2` with `γ ≠ 0`).
 - **Hypothesis Sharpness & Dirichlet Pigeonhole Boundary at Exponent `-2`**:
   - `not_effectiveRoth_at_degree_one` and `not_effectiveRoth_without_irreducible`: refute
     `EffectiveRoth` if `2 ≤ f.natDegree` is relaxed to `f.natDegree = 1` or if `ℚ`-irreducibility
@@ -41,19 +47,26 @@ and binary polynomial value statements from Levent Alpöge's 2026 41-statement r
     `UltimatePositivityDecisionOn`, `PositivityTame`, `PositivityOrderFive`,
     `simpleListDominant`, `positivitySimple`, `ultimatePositivitySimple`, and the 10-conjunct
     `SkolemPositivityStatement`).
-- **Primitive-Recursive Window Elimination & Exact 10-to-5 Equivalence**:
+- **Dichotomy-Supplied Bounded-Window Decision Elimination & Exact Structural Equivalence**:
   - Establishes `Primrec` for `skolemPeriod`, `listPairHeight`, and `listRecurrence` together with
     the exact state-vector shift bridge `isRecurrence_of_isRecList` (`IsRecList a init →
     IsRecurrence a.length (listPairHeight (a, init)) (fun i => a.get i) (listRecurrence a init)`).
-  - `classDichotomyEffective_implies_decisions`: proves unconditionally that `ClassFormExists` and
+  - `classDichotomyEffective_implies_decisions`: proves that `ClassFormExists` and
     `ClassDichotomyEffective P` imply `PositivityDecisionOn P ∧ UltimatePositivityDecisionOn P` via
     primitive-recursive bounded prefix and residue-class window checkers (`checkPosWindow`,
     `checkUltPosWindow`).
   - `positivityTame_implies_positivityOrderFive` and
-    `simpleListDominant_and_simpleDominant_imply_simple_decisions`: eliminate `PositivityOrderFive`,
-    `positivitySimple`, and `ultimatePositivitySimple`.
+    `simpleListDominant_and_simpleDominant_imply_simple_decisions`: derive `PositivityOrderFive`
+    from `ClassFormCount` + `PositivityTame`, and derive `positivitySimple` and
+    `ultimatePositivitySimple` from `simpleListDominant` + `PositivitySimpleDominant`.
   - `skolemPositivityStatement_iff_five_core_clauses`: exact non-weakening equivalence (`↔`)
-    collapsing the 10-conjunct `SkolemPositivityStatement` to its 5 non-computability clauses.
+    between the 10-conjunct `SkolemPositivityStatement` and 6 retained clauses (`ClassFormExists`,
+    `ClassFormCount`, `SignThresholdEffective`, `ClassDichotomyEffective IsTameClass`,
+    `PositivitySimpleDominant`, and `simpleListDominant`, grouped as 5 blocks). Bounded-window
+    elimination discharges the decision procedures for predicates supplied with an effective class
+    dichotomy (`PositivityTame`, `PositivityStableOrOscillating`, and hence `PositivityOrderFive`),
+    while the reduced statement still retains the dominant-degree-zero decision obligations in
+    `PositivitySimpleDominant`.
 - **Unit-Circle Chord Characterization of the Order-6 Critical Obstruction**:
   - `criticalClass_negative_iff_unitCircle_chord` and
     `criticalClass_negative_forces_inverse_linear_circle_approx`: prove the exact unit-circle chord

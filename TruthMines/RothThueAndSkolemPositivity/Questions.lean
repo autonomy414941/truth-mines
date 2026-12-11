@@ -6,10 +6,11 @@ import TruthMines.RothThueAndSkolemPositivity.PolynomialValuesSectorsAndLandau
 /-!
 # Named Questions and Frontier for Effective Roth–Thue, Skolem Positivity, and Polynomial Values
 
-Registers the unconditional reductions, Dirichlet / indefinite-form / critical-class boundaries,
-and constructive rational sector bijections proved in `TruthMines.RothThueAndSkolemPositivity`,
-alongside the three underlying open frontier statements from Levent Alpöge's 2026 41-statement
-release (`EffectiveRoth.lean`, `SkolemPositivity.lean`, and `PolynomialValues.lean`).
+Registers the conditional Thue denominator bound, dichotomy-supplied bounded-window Skolem
+reduction, Dirichlet / indefinite-form / critical-class boundaries, and constructive rational
+sector bijections proved in `TruthMines.RothThueAndSkolemPositivity`, alongside the three
+underlying open frontier statements from Levent Alpöge's 2026 41-statement release
+(`EffectiveRoth.lean`, `SkolemPositivity.lean`, and `PolynomialValues.lean`).
 -/
 
 set_option autoImplicit false
@@ -19,11 +20,18 @@ namespace TruthMines.RothThueAndSkolemPositivity
 
 /-! ## Settled reductions, sharpness obstructions, and constructive realizations -/
 
-/-- **Unconditional Single-Exponential Effective Thue Equation Height Bound from `EffectiveRoth`**:
-`EffectiveRothStatement` (`rothExplicitThreshold d n = 2 ^ (2 ^ 64 * (n + 1) ^ 6 * (⌊log₂(d(n+1))⌋ + 2) ^ 5)`)
-unconditionally implies an explicit single-exponential upper bound on `y > 0` for every integer
-solution `(x, y)` to every irreducible Thue inequality `|F_f(x, y)| ≤ m` of degree `d ≥ 3`. -/
-@[open_question, search_keys "EffectiveRoth" "rothExplicitThreshold" "Effective Thue equation height bound" "single-exponential Thue bound"]
+/-- **Conditional Single-Exponential Thue Denominator (`y`) Bound from `EffectiveRoth` Given
+Supplied Real Factorization, Residual Coercivity `c_g`, and Root Separation `δ`**:
+Assuming `EffectiveRothStatement`
+(`rothExplicitThreshold d n = 2 ^ (2 ^ 64 * (n + 1) ^ 6 * (⌊log₂(d(n+1))⌋ + 2) ^ 5)`), for any
+`ℚ`-irreducible `f : Polynomial ℤ` of degree `d ≥ 3` equipped with a supplied real factorization
+`f.map (Int.castRingHom ℝ) = g * ∏ j : Fin r, (X - C (α j))`, a supplied positive residual-factor
+lower bound `c_g > 0` (`∀ t : ℝ, c_g * (max |t| 1) ^ g.natDegree ≤ |g.eval t|`), and a supplied
+positive pairwise real-root separation `δ > 0` (`∀ i ≠ j, δ ≤ |α i - α j|`), the positive
+coordinate `y` of every integer solution `(x, y)` (`0 < y`) to `|thueBinaryForm f x y| ≤ m` is
+bounded above by an explicit expression in `rothExplicitThreshold d 1`, `‖f‖₁`, `m`, `c_g`, and `δ`
+(bounding `y` only). -/
+@[open_question, search_keys "EffectiveRoth" "rothExplicitThreshold" "conditional Thue denominator bound" "single-exponential Thue bound"]
 def EffectiveRothImpliesSingleExponentialThueBound : Prop :=
   ∀ (_ : EffectiveRothStatement)
     (f : Polynomial ℤ), 3 ≤ f.natDegree →
@@ -66,11 +74,17 @@ theorem effectiveRothFailsAtExponentTwo_proved :
     EffectiveRothFailsAtExponentTwo :=
   not_effectiveRoth_at_exponent_two_sqrt_two
 
-/-- **Exact Non-Weakening 10-to-5 Equivalence for `SkolemPositivityStatement`**:
+/-- **Exact Non-Weakening Equivalence for `SkolemPositivityStatement` Eliminating Dichotomy-Supplied
+Decisions**:
 Via primitive-recursive bounded-window elimination (`ClassFormExists → ClassDichotomyEffective P →
 PositivityDecisionOn P ∧ UltimatePositivityDecisionOn P`) and the `IsRecList → IsRecurrence` bridge,
-all five `ComputablePred` decidability conjuncts in `SkolemPositivityStatement` collapse without
-weakening to the five analytic/structural clauses. -/
+`SkolemPositivityStatement` is logically equivalent without weakening to 6 retained clauses
+(`ClassFormExists`, `ClassFormCount`, `SignThresholdEffective`,
+`ClassDichotomyEffective IsTameClass`, `PositivitySimpleDominant`, and `simpleListDominant`):
+decision obligations for predicates supplied with an effective class dichotomy (`PositivityTame`,
+`PositivityStableOrOscillating`, and hence `PositivityOrderFive`) as well as `positivitySimple` and
+`ultimatePositivitySimple` are derived, while the dominant-degree-zero decisions in
+`PositivitySimpleDominant` remain assumed in the reduced statement. -/
 @[open_question, search_keys "SkolemPositivity" "Positivity Problem linear recurrence" "Ultimate Positivity" "ClassDichotomyEffective" "PositivityOrderFive"]
 def SkolemPositivityExactTenToFiveEquivalence : Prop :=
   SkolemPositivityStatement ↔
@@ -155,9 +169,10 @@ def AlpogeEffectiveRothConjecture : Prop :=
   EffectiveRothStatement
 
 /-- **Alpöge's Skolem Positivity & Tame/Order-5 Decidability Conjecture (`SkolemPositivity.lean`)**:
-Does the full 10-conjunct `SkolemPositivityStatement` (equivalently its 5-clause analytic core
+Does the full 10-conjunct `SkolemPositivityStatement` (equivalently the 6 retained clauses
 `ClassFormExists ∧ ClassFormCount ∧ SignThresholdEffective ∧ ClassDichotomyEffective IsTameClass ∧
-PositivitySimpleDominant ∧ simpleListDominant`) hold unconditionally? -/
+PositivitySimpleDominant ∧ simpleListDominant`, where `PositivitySimpleDominant` carries the two
+dominant-degree-zero decision procedures) hold unconditionally? -/
 @[open_question, search_keys "SkolemPositivity" "PositivityOrderFive" "PositivityTame" "Alpoge 41 statements"]
 def AlpogeSkolemPositivityConjecture : Prop :=
   SkolemPositivityStatement
