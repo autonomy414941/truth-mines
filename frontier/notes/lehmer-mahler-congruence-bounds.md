@@ -1,0 +1,57 @@
+---
+status: active
+related: [lehmer-mahler-measure-problem]
+summary: Explicit pure-kernel sharpenings of Jha-Thangadurai (arXiv:2610.33631v1) Mahler measure bounds across r = 2, r = 3, r = m - 1, omitted modulus m = 6, constructive Bilu-free two-class families (improving c_{5,4,2} from (976/975)^(1/3) to (3/2)^(2/3) for d >= 6 and (3/2)^(2/5) for all even d >= 2), and single-lift torus barriers.
+---
+
+# Lehmer's Mahler Measure Problem under Single and Alternating Coefficient Congruences
+
+This dossier documents pure-kernel Lean 4 advances (`TruthMines/LehmerMahlerCongruenceBounds/`) on
+explicit Mahler measure lower bounds for monic, reciprocal, irreducible, non-cyclotomic integer
+polynomials under interior-coefficient congruences modulo $m$, directly sharpening multiple
+constants, resolving the omitted modulus $m = 6$, replacing qualitative Bilu-equidistribution
+arguments with constructive cyclotomic-cofactor bounds across four infinite two-class families, and
+proving exact single-auxiliary resultant barriers for Piyush Kumar Jha and R. Thangadurai,
+[*On Lehmer's Problem*](https://arxiv.org/abs/2610.33631) (`arXiv:2610.33631v1`, October 24, 2026).
+
+## Literature checked on 2026-12-12
+
+- [Jha and Thangadurai, October 2026 (`arXiv:2610.33631v1`)](https://arxiv.org/html/2610.33631v1)
+  combine effective equidistribution of small algebraic points with the resultant method of
+  [Borwein, Dobrowolski, and Mossinghoff, 2007](https://annals.math.princeton.edu/2007/166-2/p02)
+  (*Annals of Mathematics* **166**, 347–366) to bound $M(P)$ from below on the single-residue class
+  $\mathcal{P}_{m, r}$ ($a_j \equiv r \pmod m$ for $1 \le j \le d - 1$) and the two-class
+  alternating family $\mathcal{P}_{m, a, b}$ ($a_{2j+1} \equiv a$, $a_{2j} \equiv b \pmod m$,
+  $a \not\equiv b \pmod m$). Their `Theorem 1.2` gives $(m / 4)^{2/3}$ for $r = 2, m \ge 5$, omits
+  $m = 6$ for $r \in \{3, 5\}$, and gives $\min\{2, (m / 6)^{2/3}\}$ ($r = 3, m \ge 7$) and
+  $\min\{\rho, (m / 6)^{2/3}\}$ ($r = m - 1, m \ge 7$, $\rho \approx 1.722084$). Their
+  `Theorem 1.3` proves $\inf_{P \in \mathcal{P}_{m, a, b}} M(P) > 1$ qualitatively via Bilu's
+  equidistribution theorem and establishes a single explicit constant in `Theorem 7.1`:
+  $c_{5, 4, 2} \ge (976 / 975)^{1/3} \approx 1.0003417635$.
+
+## Pure-kernel advances in `TruthMines.LehmerMahlerCongruenceBounds`
+
+1. **Flagship two-class sharpening at $(m, a, b) = (5, 4, 2)$ and four Bilu-free infinite families (`AlternatingResidueClassesAndBarriers.lean`)**:
+   Proving $(1 - X^2) P(X) \equiv (1 + A X + E X^2) - X^d (E + A X + X^2) \pmod m$ for all even
+   $d \ge 2$ whenever $a \equiv A$ and $b \equiv 1 + E \pmod m$, and multiplying at $(5, 4, 2)$
+   ($A = -1, E = 1$) by $1 + X$ collapses the auxiliary lift to $(1 + X^3)(1 - X^d)$. Combining
+   this collapse with Bernoulli-weighted unit-circle AM-GM factors yields $(3 / 2)^d \le M(P)^{d + 3}$
+   for every even $d \ge 2$, proving $M(P) \ge (3 / 2)^{2/3} \approx 1.310371$ for $d \ge 6$ (over
+   $908\times$ larger gap above $1$ than $(976 / 975)^{1/3}$), $M(P) \ge (3 / 2)^{4/7} \approx 1.260727$
+   for $d \ge 4$, and $M(P) \ge (3 / 2)^{2/5} \approx 1.176079$ for all even $d \ge 2$. More
+   generally, constructive Bilu-free bounds $((m + 1) / 4)^d \le M(P)^{d + 3}$ hold for
+   $(m - 1, 2)$ and $(1, 2)$, and $((m + 1) / 4)^d \le M(P)^{d + 2}$ hold for $(0, 2)$ and
+   $(m - 1, 1)$ across all $m \ge 4$.
+2. **Resolution of omitted modulus $m = 6$ and paired-lift upgrades for odd $m \ge 7$ (`TorusPhaseFactorizationAndPairedSuprema.lean`, `MissingModulusSixAndOddPairedBounds.lean`)**:
+   Four-variable sum-of-squares identities on $\mathbb{T}^2$ certify exact paired-lift suprema
+   yielding $c_{5, 6} \ge 2^{2/5} \approx 1.319508$ at $(r, m) = (5, 6)$ and
+   $12(s - 1)$ for all odd $m = 2s + 1 \ge 7$ (upgrading $(7 / 6)^{2/3} \approx 1.108233$ at $m = 7$
+   to $(49 / 24)^{2/5} \approx 1.330363$ and $(3 / 2)^{2/3} \approx 1.310371$ at $m = 9$ to
+   $(9 / 4)^{2/5} \approx 1.383162$).
+3. **Improved $r = 2$ and even-modulus bounds (`WeightedCyclotomicCofactors.lean`, `SingleClassTwoAndEvenModuli.lean`)**:
+   Upgrades $r = 2$ to $((m + 1) / 4)^{4/5}$ for all $m \ge 4$ and $q^{4/9}$ for all even
+   $m = 2q \ge 4$ ($c_{2, 4} \ge 2^{4/9} \approx 1.360790$, $c_{2, 6} \ge 3^{4/9} \approx 1.629448$).
+4. **Single-auxiliary resultant method barriers (`AlternatingResidueClassesAndBarriers.lean`)**:
+   Proves that every coprime single linear auxiliary lift for $r \in \{3, m - 1\}$ has sign-torus
+   maximum $\ge m$ for all $m \in \{3, 4, 5, 6\}$, and every unmultiplied degree-$(d + 2)$
+   quadratic lift at $(5, 4, 2)$ has three-point unit-circle sum $\ge 5$.
