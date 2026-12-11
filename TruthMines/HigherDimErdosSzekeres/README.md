@@ -32,6 +32,12 @@ The main results establish:
 - **Concrete witnesses (`FiveDimNineGon.lean`, `FourDimEightGon.lean`)**: embed exact twelve-point integer witnesses together with compact greedy barycentric covers (41 certificates in `ℝ^5` covering all 220 nine-subsets; 64 certificates in `ℝ^4` covering all 495 eight-subsets), checked purely inside the Lean kernel via `decide`.
 - **Assembly and frontier (`Main.lean`, `Questions.lean`)**: re-exports the flagship bounds and registers the settled lower bounds alongside open follow-up questions (`SpatialSevenHoleLowerBound`, `FourDimNineGonLowerBound`).
 
+## Spatial three-dimensional extensions (`SpatialMain.lean`, `SpatialQuestions.lean`)
+
+- `SpatialSevenGon.lean`: 12 points in `[0, 1334]^3` and 84 barycentric certificates proving $g^{(3)}(7) \ge 13$ and $h^{(3)}(7) \ge 13$ (matching Scheucher's upper bound $g^{(3)}(7) = 13$).
+- `SpatialEightGon.lean`: 16 points in `[0, 7784]^3` and 263 barycentric certificates proving $g^{(3)}(8) \ge 17$ and $h^{(3)}(8) \ge 17$ (strictly improving $g^{(3)}(8) \ge 16$, `doi:10.5281/zenodo.23485633`).
+- `SpatialNineGon.lean`: 19 points in `[0, 118424]^3` and 385 barycentric certificates proving $g^{(3)}(9) \ge 20$ and $h^{(3)}(9) \ge 20$, plus a 20-point general-position extension adjoining `(0, 0, 1)` proving $g^{(3)}(10) \ge 21$ and $h^{(3)}(10) \ge 21$ (strictly improving $g^{(3)}(9) \ge 19$ and $g^{(3)}(10) \ge 20$).
+
 ## Verification commands
 
 Run these commands from the repository root:

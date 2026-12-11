@@ -115,6 +115,19 @@ theorem intPointFinset_card_of_distinctPoints {count dim : ℕ} {coords : ℕ �
 def detPair (aa ab ba bb : ℤ) : ℤ :=
   aa * bb - ab * ba
 
+/-- `3 × 3` integer determinant via top-row cofactor expansion into `detPair`. -/
+def detThreeScalars (aa ab ac ba bb bc ca cb cc : ℤ) : ℤ :=
+  aa * detPair bb bc cb cc - ab * detPair ba bc ca cc + ac * detPair ba bb ca cb
+
+theorem detThreeScalars_eq_matrix_det (mat : Matrix (Fin 3) (Fin 3) ℤ) :
+    detThreeScalars
+      (mat 0 0) (mat 0 1) (mat 0 2)
+      (mat 1 0) (mat 1 1) (mat 1 2)
+      (mat 2 0) (mat 2 1) (mat 2 2) = mat.det := by
+  rw [Matrix.det_fin_three]
+  simp only [detThreeScalars, detPair]
+  ring
+
 /-- `4 × 4` integer determinant via `2 × 2` Laplace block expansion. -/
 def detFourScalars
     (aa ab ac ad ba bb bc bd ca cb cc cd da db dc dd : ℤ) : ℤ :=
@@ -316,6 +329,49 @@ theorem inGeneralPosition_of_strictMono_tuples {count dim : ℕ} {coords : ℕ �
     exact (congrArg Subtype.val hApp).symm
   rw [hComp]
   exact hAffSel.comp_embedding equivSub.symm.toEmbedding
+
+/-- Checks that every strictly increasing 4-tuple of indices in `{0, ..., count - 1}` yields a
+nonzero `3 × 3` difference determinant. -/
+def allSimplicesThreeNondeg (count : ℕ) (coords : ℕ → ℕ → ℤ) : Bool :=
+  allBelow count fun iD =>
+    allBelow iD fun iC =>
+      allBelow iC fun iB =>
+        allBelow iB fun iA =>
+          let baseA := coords iA 0
+          let baseB := coords iA 1
+          let baseC := coords iA 2
+          detThreeScalars
+            (coords iB 0 - baseA) (coords iB 1 - baseB) (coords iB 2 - baseC)
+            (coords iC 0 - baseA) (coords iC 1 - baseB) (coords iC 2 - baseC)
+            (coords iD 0 - baseA) (coords iD 1 - baseB) (coords iD 2 - baseC) != 0
+
+theorem inGeneralPosition_three_of_cert {count : ℕ} {coords : ℕ → ℕ → ℤ}
+    (hDist : distinctPoints count 3 coords = true)
+    (hNondeg : allSimplicesThreeNondeg count coords = true) :
+    InGeneralPosition 3 (intPointFinset count 3 coords) := by
+  refine inGeneralPosition_of_strictMono_tuples hDist fun sel => ?_
+  have hAB : (sel 0).val < (sel 1).val := sel.strictMono (by decide)
+  have hBC : (sel 1).val < (sel 2).val := sel.strictMono (by decide)
+  have hCD : (sel 2).val < (sel 3).val := sel.strictMono (by decide)
+  have hCheck :
+      detThreeScalars
+        (coords (sel 1).val 0 - coords (sel 0).val 0)
+        (coords (sel 1).val 1 - coords (sel 0).val 1)
+        (coords (sel 1).val 2 - coords (sel 0).val 2)
+        (coords (sel 2).val 0 - coords (sel 0).val 0)
+        (coords (sel 2).val 1 - coords (sel 0).val 1)
+        (coords (sel 2).val 2 - coords (sel 0).val 2)
+        (coords (sel 3).val 0 - coords (sel 0).val 0)
+        (coords (sel 3).val 1 - coords (sel 0).val 1)
+        (coords (sel 3).val 2 - coords (sel 0).val 2) ≠ 0 := by
+    have hD := allBelow_true_iff.mp hNondeg (sel 3).val (sel 3).isLt
+    have hC := allBelow_true_iff.mp hD (sel 2).val hCD
+    have hB := allBelow_true_iff.mp hC (sel 1).val hBC
+    have hA := allBelow_true_iff.mp hB (sel 0).val hAB
+    simpa [bne_iff_ne] using hA
+  refine affineIndependent_of_diffMatrix_det_ne (fun idx axis => coords (sel idx).val axis.val) ?_
+  rw [← detThreeScalars_eq_matrix_det]
+  exact hCheck
 
 /-- Checks that every strictly increasing 5-tuple of indices in `{0, ..., count - 1}` yields a
 nonzero `4 × 4` difference determinant. -/
@@ -718,6 +774,418 @@ theorem not_hasConvexPolytope_of_cert {count dim size : ℕ} {coords : ℕ → �
     rw [Finset.card_image_of_injective idxFin Fin.val_injective, hIdxFinCard]
   rcases exists_certMask_of_allSubsetsCovered count size 0 (certs.map certMask) chosen
       hAllCovered hChosenBound hChosenCard with ⟨cm, hCmMem, hCmBits⟩
+  rcases List.mem_map.mp hCmMem with ⟨cert, hCertMem, rfl⟩
+  have hMemOfBit : ∀ {idx : ℕ} (hLt : idx < count),
+      (certMask cert).testBit idx = true →
+      intPointReal dim coords ⟨idx, hLt⟩ ∈ sub := by
+    intro idx hLt hBit
+    have hInChosen : idx ∈ chosen := by
+      rcases hCmBits idx hBit with hBaseBit | hIn
+      · simp at hBaseBit
+      · exact hIn
+    rcases Finset.mem_image.mp hInChosen with ⟨jFin, hJMem, hJEq⟩
+    have hFinEq : (⟨idx, hLt⟩ : Fin count) = jFin := Fin.ext hJEq.symm
+    rw [hFinEq]
+    exact (Finset.mem_filter.mp hJMem).right
+  refine not_inConvexPosition_of_cert hDist (hAllValid cert hCertMem) ?_ ?_ hConv
+  · intro hLt
+    refine hMemOfBit hLt ?_
+    simp [certMask, Nat.testBit_or]
+  · intro pair hPairMem hLt
+    refine hMemOfBit hLt ?_
+    simp [certMask, Nat.testBit_or, testBit_termsMask_of_mem hPairMem]
+
+/-- Early-pruning and skip-filtering subset coverage checker: prunes any subtree whose accumulated
+`mask` already contains a certificate mask, and drops certificates requiring a skipped bit. -/
+def allSubsetsCoveredPruned (remCount remSize mask : ℕ) (certMasks : List ℕ) : Bool :=
+  match remSize with
+  | 0 => certMasks.any fun cm => (mask &&& cm) == cm
+  | Nat.succ need =>
+    match remCount with
+    | 0 => true
+    | Nat.succ idx =>
+      if Nat.succ idx < Nat.succ need then true
+      else
+        let maskWith := mask ||| (1 <<< idx)
+        ((certMasks.any fun cm => (maskWith &&& cm) == cm) ||
+          allSubsetsCoveredPruned idx need maskWith certMasks) &&
+        allSubsetsCoveredPruned idx (Nat.succ need) mask
+          (certMasks.filter fun cm => !cm.testBit idx)
+
+/-- Pruned kernel-decidable certificate that `coords` has no convex `size`-polytope in `ℝ^dim`. -/
+def noConvexPolytopeCertPruned (count dim size : ℕ) (coords : ℕ → ℕ → ℤ)
+    (certs : List BaryCert) : Bool :=
+  certs.all (certValid count dim coords) &&
+  allSubsetsCoveredPruned count size 0 (certs.map certMask)
+
+theorem exists_certMask_of_allSubsetsCoveredPruned :
+    ∀ (remCount remSize mask : ℕ) (certMasks : List ℕ) (chosen : Finset ℕ),
+      allSubsetsCoveredPruned remCount remSize mask certMasks = true →
+      (∀ elem ∈ chosen, elem < remCount) →
+      chosen.card = remSize →
+      ∃ cm ∈ certMasks, ∀ bit, cm.testBit bit = true →
+        mask.testBit bit = true ∨ bit ∈ chosen := by
+  intro remCount
+  induction remCount with
+  | zero =>
+    intro remSize mask certMasks chosen hCov hBound hCard
+    cases remSize with
+    | zero =>
+      simp only [allSubsetsCoveredPruned, List.any_eq_true, beq_iff_eq] at hCov
+      rcases hCov with ⟨cm, hMem, hAnd⟩
+      refine ⟨cm, hMem, fun bit hBit => Or.inl ?_⟩
+      have hBoth : (mask &&& cm).testBit bit = true := by rw [hAnd]; exact hBit
+      rw [Nat.testBit_and, Bool.and_eq_true] at hBoth
+      exact hBoth.left
+    | succ need =>
+      have hEmpty : chosen = ∅ := by
+        ext elem
+        simp only [Finset.notMem_empty, iff_false]
+        intro hElem
+        exact Nat.not_lt_zero elem (hBound elem hElem)
+      rw [hEmpty, Finset.card_empty] at hCard
+      exact absurd hCard (Nat.zero_ne_add_one need)
+  | succ idx ih =>
+    intro remSize mask certMasks chosen hCov hBound hCard
+    cases remSize with
+    | zero =>
+      simp only [allSubsetsCoveredPruned, List.any_eq_true, beq_iff_eq] at hCov
+      rcases hCov with ⟨cm, hMem, hAnd⟩
+      refine ⟨cm, hMem, fun bit hBit => Or.inl ?_⟩
+      have hBoth : (mask &&& cm).testBit bit = true := by rw [hAnd]; exact hBit
+      rw [Nat.testBit_and, Bool.and_eq_true] at hBoth
+      exact hBoth.left
+    | succ need =>
+      have hSubRange : chosen ⊆ Finset.range (Nat.succ idx) := by
+        intro elem hElem
+        exact Finset.mem_range.mpr (hBound elem hElem)
+      have hCardLe : Nat.succ need ≤ Nat.succ idx := by
+        rw [Nat.succ_eq_add_one, ← hCard]
+        exact (Finset.card_le_card hSubRange).trans_eq (Finset.card_range (Nat.succ idx))
+      have hNotLt : ¬ (Nat.succ idx < Nat.succ need) := Nat.not_lt.mpr hCardLe
+      simp only [allSubsetsCoveredPruned, hNotLt, ↓reduceIte, Bool.and_eq_true,
+        Bool.or_eq_true] at hCov
+      by_cases hMem : idx ∈ chosen
+      · rcases hCov.left with hEarly | hRec
+        · simp only [List.any_eq_true, beq_iff_eq] at hEarly
+          rcases hEarly with ⟨cm, hCmMem, hAnd⟩
+          refine ⟨cm, hCmMem, fun bit hBit => ?_⟩
+          have hBoth : ((mask ||| (1 <<< idx)) &&& cm).testBit bit = true := by
+            rw [hAnd]; exact hBit
+          rw [Nat.testBit_and, Bool.and_eq_true, Nat.testBit_or, Bool.or_eq_true] at hBoth
+          rcases hBoth.left with hMaskBit | hShiftBit
+          · exact Or.inl hMaskBit
+          · rw [eq_of_testBit_shiftLeft hShiftBit]
+            exact Or.inr hMem
+        · have hEraseBound : ∀ elem ∈ chosen.erase idx, elem < idx := by
+            intro elem hElem
+            have hNe : elem ≠ idx := (Finset.mem_erase.mp hElem).left
+            have hLt : elem < Nat.succ idx := hBound elem (Finset.mem_erase.mp hElem).right
+            omega
+          have hEraseCard : (chosen.erase idx).card = need := by
+            have hSub := Finset.card_erase_of_mem hMem
+            omega
+          rcases ih need (mask ||| (1 <<< idx)) certMasks (chosen.erase idx)
+              hRec hEraseBound hEraseCard with ⟨cm, hCmMem, hCmBits⟩
+          refine ⟨cm, hCmMem, fun bit hBit => ?_⟩
+          rcases hCmBits bit hBit with hMaskOr | hInErase
+          · rw [Nat.testBit_or, Bool.or_eq_true] at hMaskOr
+            rcases hMaskOr with hMaskBit | hShiftBit
+            · exact Or.inl hMaskBit
+            · rw [eq_of_testBit_shiftLeft hShiftBit]
+              exact Or.inr hMem
+          · exact Or.inr (Finset.mem_erase.mp hInErase).right
+      · have hBoundIdx : ∀ elem ∈ chosen, elem < idx := by
+          intro elem hElem
+          have hLt : elem < Nat.succ idx := hBound elem hElem
+          have hNe : elem ≠ idx := fun hEq => hMem (hEq ▸ hElem)
+          omega
+        rcases ih (Nat.succ need) mask (certMasks.filter fun cm => !cm.testBit idx)
+            chosen hCov.right hBoundIdx hCard with ⟨cm, hCmFilter, hCmBits⟩
+        exact ⟨cm, (List.mem_filter.mp hCmFilter).left, hCmBits⟩
+
+/-- Soundness of the pruned cover checker: if `noConvexPolytopeCertPruned` evaluates to `true`,
+then `intPointFinset count dim coords` contains no `size`-element subset in convex position. -/
+theorem not_hasConvexPolytope_of_pruned_cert {count dim size : ℕ} {coords : ℕ → ℕ → ℤ}
+    {certs : List BaryCert}
+    (hDist : distinctPoints count dim coords = true)
+    (hCert : noConvexPolytopeCertPruned count dim size coords certs = true) :
+    ¬ HasConvexPolytope dim size (intPointFinset count dim coords) := by
+  simp only [noConvexPolytopeCertPruned, Bool.and_eq_true, List.all_eq_true] at hCert
+  rcases hCert with ⟨hAllValid, hAllCovered⟩
+  rintro ⟨sub, hSub, hCard, hConv⟩
+  have hInj := intPointReal_injective_of_distinctPoints hDist
+  let idxFin : Finset (Fin count) :=
+    Finset.univ.filter fun idx => intPointReal dim coords idx ∈ sub
+  have hImg : idxFin.image (intPointReal (count := count) dim coords) = sub := by
+    ext pt
+    simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and, idxFin]
+    constructor
+    · rintro ⟨idx, hMem, rfl⟩
+      exact hMem
+    · intro hMem
+      rcases Finset.mem_image.mp (hSub hMem) with ⟨idx, _, rfl⟩
+      exact ⟨idx, hMem, rfl⟩
+  have hIdxFinCard : idxFin.card = size := by
+    rw [← Finset.card_image_of_injective idxFin hInj, hImg, hCard]
+  let chosen : Finset ℕ := idxFin.image Fin.val
+  have hChosenBound : ∀ elem ∈ chosen, elem < count := by
+    intro elem hElem
+    rcases Finset.mem_image.mp hElem with ⟨idx, _, rfl⟩
+    exact idx.isLt
+  have hChosenCard : chosen.card = size := by
+    rw [Finset.card_image_of_injective idxFin Fin.val_injective, hIdxFinCard]
+  rcases exists_certMask_of_allSubsetsCoveredPruned count size 0 (certs.map certMask) chosen
+      hAllCovered hChosenBound hChosenCard with ⟨cm, hCmMem, hCmBits⟩
+  rcases List.mem_map.mp hCmMem with ⟨cert, hCertMem, rfl⟩
+  have hMemOfBit : ∀ {idx : ℕ} (hLt : idx < count),
+      (certMask cert).testBit idx = true →
+      intPointReal dim coords ⟨idx, hLt⟩ ∈ sub := by
+    intro idx hLt hBit
+    have hInChosen : idx ∈ chosen := by
+      rcases hCmBits idx hBit with hBaseBit | hIn
+      · simp at hBaseBit
+      · exact hIn
+    rcases Finset.mem_image.mp hInChosen with ⟨jFin, hJMem, hJEq⟩
+    have hFinEq : (⟨idx, hLt⟩ : Fin count) = jFin := Fin.ext hJEq.symm
+    rw [hFinEq]
+    exact (Finset.mem_filter.mp hJMem).right
+  refine not_inConvexPosition_of_cert hDist (hAllValid cert hCertMem) ?_ ?_ hConv
+  · intro hLt
+    refine hMemOfBit hLt ?_
+    simp [certMask, Nat.testBit_or]
+  · intro pair hPairMem hLt
+    refine hMemOfBit hLt ?_
+    simp [certMask, Nat.testBit_or, testBit_termsMask_of_mem hPairMem]
+
+/-- Splitting off the top index of `intPointFinset (count + 1) dim coords`. -/
+theorem intPointFinset_succ_eq_insert (count dim : ℕ) (coords : ℕ → ℕ → ℤ) :
+    intPointFinset (count + 1) dim coords =
+      insert (fun axis : Fin dim => (coords count axis.val : ℝ))
+        (intPointFinset count dim coords) := by
+  ext pt
+  simp only [intPointFinset, Finset.mem_insert, Finset.mem_image, Finset.mem_univ, true_and]
+  constructor
+  · rintro ⟨idx, rfl⟩
+    by_cases hEq : idx.val = count
+    · left
+      funext axis
+      simp [intPointReal, hEq]
+    · right
+      have hLt : idx.val < count := Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp idx.isLt) hEq
+      exact ⟨⟨idx.val, hLt⟩, rfl⟩
+  · rintro (rfl | ⟨idx, rfl⟩)
+    · exact ⟨⟨count, Nat.lt_succ_self count⟩, rfl⟩
+    · exact ⟨⟨idx.val, Nat.lt_succ_of_lt idx.isLt⟩, rfl⟩
+
+/-- Zero-proof-term bitwise containment check over a precomputed list of certificate masks. -/
+def hasHitMask (mask : ℕ) : List ℕ → Bool
+  | [] => false
+  | cm :: rest =>
+    match Nat.beq (Nat.land mask cm) cm with
+    | true => true
+    | false => hasHitMask mask rest
+
+theorem exists_of_hasHitMask {mask : ℕ} :
+    ∀ {cms : List ℕ}, hasHitMask mask cms = true →
+      ∃ cm ∈ cms, Nat.land mask cm = cm
+  | [], h => by simp [hasHitMask] at h
+  | cm :: rest, h => by
+    unfold hasHitMask at h
+    cases hEq : Nat.beq (Nat.land mask cm) cm
+    · rw [hEq] at h
+      rcases exists_of_hasHitMask h with ⟨cm', hMem, hLand⟩
+      exact ⟨cm', List.mem_cons_of_mem cm hMem, hLand⟩
+    · exact ⟨cm, List.mem_cons_self, Nat.eq_of_beq_eq_true hEq⟩
+
+/-- Zero-proof-term filter retaining masks disjoint from `bit`. -/
+def filterOutBit (bit : ℕ) : List ℕ → List ℕ
+  | [] => []
+  | cm :: rest =>
+    match Nat.beq (Nat.land cm bit) 0 with
+    | true => cm :: filterOutBit bit rest
+    | false => filterOutBit bit rest
+
+theorem mem_of_mem_filterOutBit {bit target : ℕ} :
+    ∀ {cms : List ℕ}, target ∈ filterOutBit bit cms → target ∈ cms
+  | [], h => by simp [filterOutBit] at h
+  | cm :: rest, h => by
+    unfold filterOutBit at h
+    cases hEq : Nat.beq (Nat.land cm bit) 0
+    · rw [hEq] at h
+      exact List.mem_cons_of_mem cm (mem_of_mem_filterOutBit h)
+    · rw [hEq] at h
+      rcases List.mem_cons.mp h with rfl | hRest
+      · exact List.mem_cons_self
+      · exact List.mem_cons_of_mem cm (mem_of_mem_filterOutBit hRest)
+
+/-- Zero-proof-term pruned subset coverage checker for precomputed certificate masks. -/
+def allSubsetsCoveredFast : ℕ → ℕ → ℕ → List ℕ → Bool
+  | _, 0, mask, cms => hasHitMask mask cms
+  | 0, _ + 1, _, _ => true
+  | idx + 1, need + 1, mask, cms =>
+    match Nat.ble need idx with
+    | false => true
+    | true =>
+      let bit := 1 <<< idx
+      let maskWith := Nat.lor mask bit
+      let leftOk :=
+        match hasHitMask maskWith cms with
+        | true => true
+        | false => allSubsetsCoveredFast idx need maskWith cms
+      match leftOk with
+      | false => false
+      | true => allSubsetsCoveredFast idx (need + 1) mask (filterOutBit bit cms)
+
+theorem allSubsetsCoveredFast_step {idx need mask : ℕ} {cms : List ℕ}
+    (hBle : Nat.ble need idx = true)
+    (hWith : (match hasHitMask (Nat.lor mask (1 <<< idx)) cms with
+      | true => true
+      | false => allSubsetsCoveredFast idx need (Nat.lor mask (1 <<< idx)) cms) = true)
+    (hWithout : allSubsetsCoveredFast idx (need + 1) mask (filterOutBit (1 <<< idx) cms) = true) :
+    allSubsetsCoveredFast (idx + 1) (need + 1) mask cms = true := by
+  unfold allSubsetsCoveredFast
+  rw [hBle]
+  dsimp only
+  rw [hWith]
+  exact hWithout
+
+theorem exists_certMask_of_allSubsetsCoveredFast :
+    ∀ (remCount remSize mask : ℕ) (certMasks : List ℕ) (chosen : Finset ℕ),
+      allSubsetsCoveredFast remCount remSize mask certMasks = true →
+      (∀ elem ∈ chosen, elem < remCount) →
+      chosen.card = remSize →
+      ∃ cm ∈ certMasks, ∀ bit, cm.testBit bit = true →
+        mask.testBit bit = true ∨ bit ∈ chosen := by
+  intro remCount
+  induction remCount with
+  | zero =>
+    intro remSize mask certMasks chosen hCov hBound hCard
+    cases remSize with
+    | zero =>
+      rcases exists_of_hasHitMask hCov with ⟨cm, hMem, hAnd⟩
+      refine ⟨cm, hMem, fun bit hBit => Or.inl ?_⟩
+      have hBoth : (mask &&& cm).testBit bit = true := by
+        change (Nat.land mask cm).testBit bit = true
+        rw [hAnd]; exact hBit
+      rw [Nat.testBit_and, Bool.and_eq_true] at hBoth
+      exact hBoth.left
+    | succ need =>
+      have hEmpty : chosen = ∅ := by
+        ext elem
+        simp only [Finset.notMem_empty, iff_false]
+        intro hElem
+        exact Nat.not_lt_zero elem (hBound elem hElem)
+      rw [hEmpty, Finset.card_empty] at hCard
+      exact absurd hCard (Nat.zero_ne_add_one need)
+  | succ idx ih =>
+    intro remSize mask certMasks chosen hCov hBound hCard
+    cases remSize with
+    | zero =>
+      rcases exists_of_hasHitMask hCov with ⟨cm, hMem, hAnd⟩
+      refine ⟨cm, hMem, fun bit hBit => Or.inl ?_⟩
+      have hBoth : (mask &&& cm).testBit bit = true := by
+        change (Nat.land mask cm).testBit bit = true
+        rw [hAnd]; exact hBit
+      rw [Nat.testBit_and, Bool.and_eq_true] at hBoth
+      exact hBoth.left
+    | succ need =>
+      have hSubRange : chosen ⊆ Finset.range (Nat.succ idx) := by
+        intro elem hElem
+        exact Finset.mem_range.mpr (hBound elem hElem)
+      have hCardLe : Nat.succ need ≤ Nat.succ idx := by
+        rw [Nat.succ_eq_add_one, ← hCard]
+        exact (Finset.card_le_card hSubRange).trans_eq (Finset.card_range (Nat.succ idx))
+      have hBle : Nat.ble need idx = true := Nat.ble_eq.mpr (Nat.succ_le_succ_iff.mp hCardLe)
+      unfold allSubsetsCoveredFast at hCov
+      rw [hBle] at hCov
+      dsimp only at hCov
+      set maskWith := Nat.lor mask (1 <<< idx)
+      set leftOk := match hasHitMask maskWith certMasks with
+        | true => true
+        | false => allSubsetsCoveredFast idx need maskWith certMasks
+      have hLeftOk : leftOk = true := by
+        cases hL : leftOk
+        · rw [hL] at hCov; simp at hCov
+        · rfl
+      rw [hLeftOk] at hCov
+      by_cases hMem : idx ∈ chosen
+      · dsimp only [leftOk] at hLeftOk
+        cases hHit : hasHitMask maskWith certMasks
+        · rw [hHit] at hLeftOk
+          have hEraseBound : ∀ elem ∈ chosen.erase idx, elem < idx := by
+            intro elem hElem
+            have hNe : elem ≠ idx := (Finset.mem_erase.mp hElem).left
+            have hLt : elem < Nat.succ idx := hBound elem (Finset.mem_erase.mp hElem).right
+            omega
+          have hEraseCard : (chosen.erase idx).card = need := by
+            have hSub := Finset.card_erase_of_mem hMem
+            omega
+          rcases ih need maskWith certMasks (chosen.erase idx)
+              hLeftOk hEraseBound hEraseCard with ⟨cm, hCmMem, hCmBits⟩
+          refine ⟨cm, hCmMem, fun bit hBit => ?_⟩
+          rcases hCmBits bit hBit with hMaskOr | hInErase
+          · change (mask ||| (1 <<< idx)).testBit bit = true at hMaskOr
+            rw [Nat.testBit_or, Bool.or_eq_true] at hMaskOr
+            rcases hMaskOr with hMaskBit | hShiftBit
+            · exact Or.inl hMaskBit
+            · rw [eq_of_testBit_shiftLeft hShiftBit]
+              exact Or.inr hMem
+          · exact Or.inr (Finset.mem_erase.mp hInErase).right
+        · rcases exists_of_hasHitMask hHit with ⟨cm, hCmMem, hAnd⟩
+          refine ⟨cm, hCmMem, fun bit hBit => ?_⟩
+          have hBoth : (maskWith &&& cm).testBit bit = true := by
+            change (Nat.land maskWith cm).testBit bit = true
+            rw [hAnd]; exact hBit
+          rw [Nat.testBit_and, Bool.and_eq_true] at hBoth
+          have hOr : (mask ||| (1 <<< idx)).testBit bit = true := hBoth.left
+          rw [Nat.testBit_or, Bool.or_eq_true] at hOr
+          rcases hOr with hMaskBit | hShiftBit
+          · exact Or.inl hMaskBit
+          · rw [eq_of_testBit_shiftLeft hShiftBit]
+            exact Or.inr hMem
+      · have hBoundIdx : ∀ elem ∈ chosen, elem < idx := by
+          intro elem hElem
+          have hLt : elem < Nat.succ idx := hBound elem hElem
+          have hNe : elem ≠ idx := fun hEq => hMem (hEq ▸ hElem)
+          omega
+        rcases ih (need + 1) mask (filterOutBit (1 <<< idx) certMasks)
+            chosen hCov hBoundIdx hCard with ⟨cm, hCmFilter, hCmBits⟩
+        exact ⟨cm, mem_of_mem_filterOutBit hCmFilter, hCmBits⟩
+
+theorem not_hasConvexPolytope_of_fast_masks {count dim size : ℕ} {coords : ℕ → ℕ → ℤ}
+    {certs : List BaryCert} {certMasks : List ℕ}
+    (hDist : distinctPoints count dim coords = true)
+    (hValid : certs.all (certValid count dim coords) = true)
+    (hMasks : certs.map certMask = certMasks)
+    (hCov : allSubsetsCoveredFast count size 0 certMasks = true) :
+    ¬ HasConvexPolytope dim size (intPointFinset count dim coords) := by
+  have hAllValid := List.all_eq_true.mp hValid
+  rintro ⟨sub, hSub, hCard, hConv⟩
+  have hInj := intPointReal_injective_of_distinctPoints hDist
+  let idxFin : Finset (Fin count) :=
+    Finset.univ.filter fun idx => intPointReal dim coords idx ∈ sub
+  have hImg : idxFin.image (intPointReal (count := count) dim coords) = sub := by
+    ext pt
+    simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and, idxFin]
+    constructor
+    · rintro ⟨idx, hMem, rfl⟩
+      exact hMem
+    · intro hMem
+      rcases Finset.mem_image.mp (hSub hMem) with ⟨idx, _, rfl⟩
+      exact ⟨idx, hMem, rfl⟩
+  have hIdxFinCard : idxFin.card = size := by
+    rw [← Finset.card_image_of_injective idxFin hInj, hImg, hCard]
+  let chosen : Finset ℕ := idxFin.image Fin.val
+  have hChosenBound : ∀ elem ∈ chosen, elem < count := by
+    intro elem hElem
+    rcases Finset.mem_image.mp hElem with ⟨idx, _, rfl⟩
+    exact idx.isLt
+  have hChosenCard : chosen.card = size := by
+    rw [Finset.card_image_of_injective idxFin Fin.val_injective, hIdxFinCard]
+  rw [← hMasks] at hCov
+  rcases exists_certMask_of_allSubsetsCoveredFast count size 0 (certs.map certMask) chosen
+      hCov hChosenBound hChosenCard with ⟨cm, hCmMem, hCmBits⟩
   rcases List.mem_map.mp hCmMem with ⟨cert, hCertMem, rfl⟩
   have hMemOfBit : ∀ {idx : ℕ} (hLt : idx < count),
       (certMask cert).testBit idx = true →
