@@ -16,12 +16,12 @@ Giuseppe Melfi, and Maurizio Parton posed:
 
 This module proves three main results:
 
-1. **Universal Higher-Power Obstruction (`not_isPrimitiveAbundant_two_pow_prime_prime_pow`)**:
+1. **Higher-Power Obstruction in `2^k * p * q^e` (`not_isPrimitiveAbundant_two_pow_prime_prime_pow`)**:
    For every `k ≥ 1`, every pair of odd primes `3 ≤ p < q`, and every exponent `e ≥ 3`,
    `2^k * p * q^e` is **never** primitive abundant (and hence never primitive weird). Thus within
-   the two-odd-prime family `2^k * p * q^e`, exponent `e = 2` is the unique non-squarefree level at
-   which the largest prime factor can appear, and Open Question 6.2 requires at least three
-   distinct odd prime factors whenever the cubic prime is largest.
+   the family `2^k * p * q^e` (`k ≥ 1`, odd primes `3 ≤ p < q`, with `p` to exponent `1`), exponent
+   `e = 2` is the unique exponent `e ≥ 2` at which `q` can appear in a primitive weird number,
+   ruling out `2^k * p * q^e` (`e ≥ 3`) for Open Questions 6.2 and 6.3.
 2. **Affirmative Settlement of Open Question 6.3**:
    Explicit machine-checked primitive weird numbers whose largest prime factor is squared:
    * `70385835920384 = 2^10 * 4091 * 4099^2` (`Ω = 13`, `Δ = 47156`),

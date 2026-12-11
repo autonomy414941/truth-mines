@@ -26,9 +26,9 @@ Threshold**:
 There exist primitive weird numbers whose largest prime factor appears to an exponent `≥ 2`
 (specifically `70385835920384 = 2^10 * 4091 * 4099^2` at `Ω = 13`,
 `84607414320367616 = 2^11 * 4273 * 98327^2` at `Ω = 14`, and
-`97283687501910016 = 2^12 * 9829 * 49157^2` at `Ω = 15`), while inside the two-odd-prime family
-`2^k * p * q^e` (`k ≥ 1`, `3 ≤ p < q` primes, `e ≥ 2`) every primitive weird member satisfies
-`e = 2`, `13 ≤ Ω`, and `70385835920384 ≤ 2^k * p * q^e`. -/
+`97283687501910016 = 2^12 * 9829 * 49157^2` at `Ω = 15`), while inside the family
+`2^k * p * q^e` (`k ≥ 1`, `3 ≤ p < q` primes, `p` to exponent `1`, `e ≥ 2`) every primitive weird
+member satisfies `e = 2`, `13 ≤ Ω`, and `70385835920384 ≤ 2^k * p * q^e`. -/
 @[open_question, search_keys "1802.07178" "A002975" "primitive weird number largest prime factor squared"]
 def PrimitiveWeirdLargestPrimeSquaredSettlement : Prop :=
   (∃ n : ℕ, IsPrimitiveWeird n ∧ (maxPrimeFactor n) ^ 2 ∣ n) ∧
@@ -47,11 +47,11 @@ theorem primitiveWeirdLargestPrimeSquaredSettlement_proved :
     ⟨he2, _, hom, hmin⟩
   exact ⟨he2, hom, hmin⟩
 
-/-- **Universal Higher-Power Obstruction in `2^k * p * q^e` (`e ≥ 3`)**
-(blocking `e ≥ 3` in Open Question 6.3 and ruling out the entire two-odd-prime family `2^k * p * q^e`
-for Open Question 6.2 / Melfi MathOverflow #506281):
-For all `k ≥ 1`, all odd primes `3 ≤ p < q`, and all `e ≥ 3`, `2^k * p * q^e` is never primitive
-abundant (and never primitive weird). -/
+/-- **Higher-Power Obstruction in `2^k * p * q^e` (`e ≥ 3`)**
+(blocking `e ≥ 3` within `2^k * p * q^e` for Open Questions 6.2 and 6.3 / Melfi MathOverflow
+#506281):
+For all `k ≥ 1`, all odd primes `3 ≤ p < q` (with `p` to exponent `1`), and all `e ≥ 3`,
+`2^k * p * q^e` is never primitive abundant (and never primitive weird). -/
 @[open_question, search_keys "1802.07178" "506281" "primitive abundant primitive weird cubic odd prime"]
 def TwoPowPrimePrimeCubeObstruction : Prop :=
   ∀ k p q e : ℕ, 1 ≤ k → Nat.Prime p → Nat.Prime q → 3 ≤ p → p < q → 3 ≤ e →
