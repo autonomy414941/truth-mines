@@ -41,7 +41,7 @@ summary: Optional one-line summary shown by `python3 -B -m frontier`.
 - **`obstructed`** — An explored frontier whose attempted routes hit verified obstructions or external overlap, kept so future workers do not repeat dead ends.
 - **`settled`** — A resolved frontier.
 
-Use `## Verified obstructions` for closed or refuted mechanisms and `## Open hypotheses` (or `## Surviving leads`) for live avenues; `frontier/preflight.py` extracts both and matches notes by filename, title, and `related` slugs. Companion evidence scripts for an obstruction note live beside it in `frontier/notes/<slug>-evidence/`.
+Use `## Verified obstructions` for closed or refuted mechanisms and `## Open hypotheses` (or `## Surviving leads`) for live avenues; `frontier/preflight.py` extracts both and matches notes by filename, title, related slugs, and note text. Companion evidence scripts for an obstruction note live beside it in `frontier/notes/<slug>-evidence/`.
 
 ## Layout
 
