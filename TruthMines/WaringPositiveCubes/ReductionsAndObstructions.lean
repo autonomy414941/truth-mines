@@ -21,11 +21,14 @@ six-cubes conjecture (`∀ N > 8042, IsSumOfCubes 6 N`) along two complementary 
      `M` of arbitrarily small positive density `1/M` (with explicit threshold `N₁ + (M - 1)^3`).
 
 2. **Four Machine-Checked Literature Obstructions**:
-   * **Siksek Paired-Cube Collapse Obstruction (`symmetric_paired_six_cube_prime_obstruction`)**:
-     collapsing Siksek's 2016 seven-cube decomposition `p^3 + ∑_{j=1}^3 ((xⱼ + yⱼ)^3 + (xⱼ - yⱼ)^3)`
-     to six cubes by dropping the shift cube `p^3` (or imposing any three-pair common divisor
-     `m ≥ 2` on `aⱼ + bⱼ`) forces `m ∣ N`, unconditionally excluding every prime `N > m` (and for
-     `m = 2`, every odd integer `N`).
+   * **Paired-Cube Common-Divisor Collapse Obstruction (`symmetric_paired_six_cube_prime_obstruction`)**:
+     any three-pair six-cube decomposition `N = ∑_{j=0}^2 (aⱼ^3 + bⱼ^3)` whose pair sums `aⱼ + bⱼ`
+     share a common divisor `m ≥ 2` forces `m ∣ N`, excluding every prime `N > m`. In Siksek's
+     Lemma 2.1 (`arXiv:1505.00647`, eq. (4)), `N = (2t)^3 + ∑ ((r + 1 + xⱼ)^3 + (r - xⱼ)^3)` has odd
+     pair sums `2r + 1` (and `N ≡ 8 t^3 (mod 6r + 3)`), so dropping `(2t)^3` forces `m = 2r + 1`
+     (indeed `6r + 3`) to divide `N`, excluding primes `N > 2r + 1` (and `N > 6r + 3`); the parity
+     specialization `m = 2` (excluding odd primes `N ≥ 3`) applies specifically to decompositions
+     that require even pair sums `aⱼ + bⱼ = 2 uⱼ` (such as `(uⱼ + vⱼ)^3 + (uⱼ - vⱼ)^3`).
    * **Bertault–Ramaré–Zimmermann / DHL Equal-Sum Two-Pair Quadratic Obstruction
      (`two_pair_common_sum_quadratic_obstruction`)**: in the equal-sum two-pair identity
      `4 (a₁^3 + b₁^3 + a₂^3 + b₂^3) = s (2 s^2 + 3 ((a₁ - b₁)^2 + (a₂ - b₂)^2))`, every prime
@@ -228,12 +231,17 @@ theorem symmetric_paired_six_cube_common_divisor_obstruction
   rw [hN]
   exact dvd_add (dvd_add hd₀ hd₁) hd₂
 
-/-- **Siksek Paired-Cube Collapse Obstruction (`arXiv:1505.00647`, §2–§3)**:
-In Siksek's 2016 proof that every `N > 454` is a sum of at most seven positive cubes, one writes
-`N = p^3 + ∑_{j=0}^2 ((xⱼ + yⱼ)^3 + (xⱼ - yⱼ)^3)` so all three pair sums carry a common factor
-`m ≥ 2` (in particular `m = 2` via equal parity `aⱼ ≡ bⱼ (mod 2)`). Dropping the shift cube `p^3`
-to obtain six cubes forces `m ∣ N`, unconditionally excluding every prime `N > m` (and for `m = 2`,
-every odd prime `N ≥ 3`). -/
+/-- **Paired-Cube Common-Divisor Collapse Obstruction (`arXiv:1505.00647`, Lemma 2.1)**:
+Whenever three cube pairs `∑_{j=0}^2 (aⱼ^3 + bⱼ^3)` have pair sums `aⱼ + bⱼ` sharing a common
+divisor `m ≥ 2`, `m` divides `N`, unconditionally excluding every prime `N > m`.
+* In Siksek's Lemma 2.1 (`arXiv:1505.00647`, eq. (4)), `N = (2t)^3 + ∑ ((r + 1 + xⱼ)^3 + (r - xⱼ)^3)`
+  has odd pair sums `aⱼ + bⱼ = 2r + 1` (`r ≥ 1`, with `N ≡ 8 t^3 (mod 6r + 3)`), so dropping the
+  shift `(2t)^3` (`t = 0`) forces `m = 2r + 1` (and `6r + 3`) to divide `N`, excluding primes
+  larger than that modulus (while odd integers such as `9315 = 13^3 + 10^3 + 2(12^3 + 11^3)` at
+  `r = 11, t = 0` remain representable).
+* The parity specialization `m = 2` (excluding every odd prime `N ≥ 3`) applies specifically to
+  three-pair decompositions that explicitly require even pair sums `2 ∣ (aⱼ + bⱼ)`, such as
+  integer-centered pairs `(uⱼ + vⱼ)^3 + (uⱼ - vⱼ)^3`. -/
 theorem symmetric_paired_six_cube_prime_obstruction {N m : ℕ}
     (hm : 2 ≤ m) (hprime : Nat.Prime N) (hgt : m < N) :
     ¬ ∃ a₀ b₀ a₁ b₁ a₂ b₂ : ℕ,

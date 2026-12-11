@@ -38,9 +38,13 @@ theory (see Maynard, *J. Lond. Math. Soc.* 113 (2026), §4.2).
       representability on multiples of `M = 6 ∏ᵢ pᵢ` (`pᵢ ≡ 2 (mod 3)`) of arbitrarily small
       positive density `1/M` with explicit threshold `N₁ + (M - 1)^3`.
   - **Four Machine-Checked Literature Obstructions**:
-    - `symmetric_paired_six_cube_prime_obstruction`: dropping Siksek's leading prime shift cube
-      `p^3` (`arXiv:1505.00647`) or imposing any common factor `m ≥ 2` on three pair sums `aⱼ + bⱼ`
-      forces `m ∣ N`, excluding every prime `N > m` (and for `m = 2`, every odd integer).
+    - `symmetric_paired_six_cube_prime_obstruction`: imposing any common factor `m ≥ 2` on three
+      pair sums `aⱼ + bⱼ` in `N = ∑_{j=0}^2 (aⱼ^3 + bⱼ^3)` forces `m ∣ N`, excluding every prime
+      `N > m`. In Siksek's Lemma 2.1 (`arXiv:1505.00647`, eq. (4)),
+      `N = (2t)^3 + ∑ ((r + 1 + xⱼ)^3 + (r - xⱼ)^3)` has odd pair sums `2r + 1` (and
+      `N ≡ 8 t^3 (mod 6r + 3)`), so dropping `(2t)^3` forces `2r + 1` (indeed `6r + 3`) to divide
+      `N` and excludes primes larger than that modulus; the parity case `m = 2` (excluding odd
+      integers) applies specifically to decompositions that require even pair sums `2 ∣ (aⱼ + bⱼ)`.
     - `two_pair_common_sum_quadratic_obstruction`: in the Bertault–Ramaré–Zimmermann / DHL
       equal-sum two-pair identity `4 (N - a₃^3 - b₃^3) = s (2 s^2 + 3 Q)`, every prime
       `q ≡ 3 (mod 4)` dividing `(a₁ - b₁)^2 + (a₂ - b₂)^2` enters to square `q^2`, blocking first

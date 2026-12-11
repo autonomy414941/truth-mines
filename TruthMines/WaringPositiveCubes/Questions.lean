@@ -31,9 +31,11 @@ Maynard, *J. Lond. Math. Soc.* 113 (2026), §4.2).
   every prime `p ≡ 2 (mod 3)`, and arbitrary coprime products, reducing `G(3) ≤ 6` to five-cube
   representability on multiples of `M` of arbitrarily small positive density `1/M`.
 * `SiksekAndEqualSumPairedSixCubeObstructions` (**proved**): machine-checked barriers blocking
-  (a) dropping Siksek's leading prime shift cube `p^3` or imposing any common factor `m ≥ 2` on
-  three pair sums `aⱼ + bⱼ` across primes `N > m`, and (b) Bertault–Ramaré–Zimmermann / DHL
-  equal-sum two-pair decompositions `a₁ + b₁ = a₂ + b₂ = s` whenever a prime `q ≡ 3 (mod 4)`
+  (a) any three-pair six-cube decomposition whose pair sums `aⱼ + bⱼ` share a common factor `m ≥ 2`
+  on primes `N > m` (applying at `m = 2r + 1` — and `6r + 3` via `N ≡ 8 t^3 (mod 6r + 3)` — when
+  dropping the `(2t)^3` shift in Siksek's Lemma 2.1 `(r + 1 + xⱼ)^3 + (r - xⱼ)^3`, and at `m = 2`
+  specifically for decompositions requiring even pair sums), and (b) Bertault–Ramaré–Zimmermann /
+  DHL equal-sum two-pair decompositions `a₁ + b₁ = a₂ + b₂ = s` whenever a prime `q ≡ 3 (mod 4)`
   divides the reduced quadratic cofactor `Q` to first power.
 * `DeshouillersSeeded24DigitSixCubeAscentAndCeilingObstruction` (**proved**): derives from the
   rounded sub-intervals `DeshouillersPublishedTables` six-cube coverage across
@@ -123,10 +125,13 @@ theorem waringSixCubesSparseFiveCubeMultiplesReduction_proved :
    fun _ _ h1 h2 hcop => isCubeSurjectiveMod_mul_of_coprime h1 h2 hcop,
    fun _ _ hM h5 => waring_six_cubes_of_five_cubes_on_multiples hM h5⟩
 
-/-- **Siksek Paired-Cube Collapse and Equal-Sum Two-Pair Quadratic Obstructions**:
+/-- **Paired-Cube Common-Divisor Collapse and Equal-Sum Two-Pair Quadratic Obstructions**:
 1. No prime `N > m` (`m ≥ 2`) admits a three-pair six-cube decomposition `N = ∑_{j=0}^2 (aⱼ^3 + bⱼ^3)`
-   whose pair sums `aⱼ + bⱼ` share common divisor `m` (blocking `p = 0` collapse of Siksek's 2016
-   seven-cube decomposition across all odd primes `N ≥ 3` at `m = 2`).
+   whose pair sums `aⱼ + bⱼ` share common divisor `m`. In Siksek's Lemma 2.1 (`arXiv:1505.00647`,
+   eq. (4)), `N = (2t)^3 + ∑ ((r + 1 + xⱼ)^3 + (r - xⱼ)^3)` has odd pair sums `2r + 1` (and
+   `N ≡ 8 t^3 (mod 6r + 3)`), so dropping the `(2t)^3` shift forces `2r + 1` (indeed `6r + 3`) to
+   divide `N`, excluding primes larger than that modulus; the parity case `m = 2` (excluding odd
+   primes `N ≥ 3`) applies specifically to decompositions requiring even pair sums `2 ∣ (aⱼ + bⱼ)`.
 2. No equal-sum two-pair decomposition `a₁ + b₁ = a₂ + b₂ = s` (`s ≠ 0`) of `N - a₃^3 - b₃^3` exists
    whenever `4 (N - a₃^3 - b₃^3) = s (2 s^2 + 3 Q)` carries a prime `q ≡ 3 (mod 4)` dividing `Q`
    to first power (`q ∣ Q` and `q^2 ∤ Q`). -/
