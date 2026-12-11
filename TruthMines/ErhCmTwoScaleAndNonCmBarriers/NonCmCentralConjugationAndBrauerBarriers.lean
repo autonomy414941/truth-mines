@@ -6,9 +6,13 @@ import TruthMines.ErhCmTwoScaleAndNonCmBarriers.TwoScaleRampAndSqrtOptimization
 /-!
 # Non-CM Central-Conjugation Dichotomy, `S₃` CM-Hecke Factorization vs `A₅`-Compositum Brauer Triviality, and Bargmann–Fock Stirling Deficits
 
-Answers Question 9 of Rubinstein et al.'s detective analysis (`forty-one-statements-detective.pdf`
-§12 p. 16 & §15 Q9) concerning whether the CM theta-derivative / Hecke mechanism for RH and
-Dirichlet GRH can reach `ExtendedRiemannHypothesis.lean` (Statement 1 of Alpöge's 41 files):
+Establishes a concrete virtual-character Brauer obstruction motivated by §§12 and 15 (Question 9) of
+Rubinstein et al.'s detective analysis (`forty-one-statements-detective.pdf` §12 p. 16 & §15 Q9)
+concerning `ExtendedRiemannHypothesis.lean` (Statement 1 of Alpöge's 41 files). While §15, Q9 asks
+more broadly whether the announced proof passes through CM fields, the `A₅` results below rule out a
+specific virtual-character identity from `1`-dimensional characters on CM/totally-real intermediate
+subgroups of compatible compositums with nontrivial complex conjugation, leaving other uses of CM
+fields open:
 
 1. **Central-Conjugation Criterion and Compositum Inheritance
    (`isUniformComplexConjugation_iff_mem_center`, `center_surjective_hom_inheritance`,
@@ -25,18 +29,22 @@ Dirichlet GRH can reach `ExtendedRiemannHypothesis.lean` (Statement 1 of Alpöge
    subgroup (`L^A₃ = ℚ(√(-3))`) whose cubic Hecke character `ω₃` induces the exact Dedekind quotient
    character `Ind_{⟨c₀⟩}^{S₃}(1) - 1` of `ζ_{ℚ(∛2)}(s) / ζ(s)`. Thus non-centrality of `c₀` alone
    does **not** yet obstruct Brauer/Hecke reduction to CM fields.
-3. **Universal `A₅`-Compositum CM/Totally-Real Brauer Triviality Barrier
+3. **Compatible `A₅`-Compositum CM/Totally-Real Virtual Brauer Character Obstruction
    (`a5_compositum_cm_brauer_triviality_barrier`,
    `a5_compositum_virtual_brauer_obstruction`)**:
-   Identifies `[N_{c₀}, N_{c₀}] ≠ 1` as the true obstruction and proves unconditionally that for
-   **every** non-identity involution `cL ∈ A₅`, **every** auxiliary group `Γ` with central
-   conjugation `cK ∈ Subgroup.center Γ`, and **every** compositum subgroup `G̃ ≤ A₅ × Γ` projecting
-   onto `A₅` (modeling `L · K` for any auxiliary CM/cyclotomic/totally-real extension `K/ℚ`), every
-   CM/totally-real intermediate subgroup `H̃ ≤ G̃` contains `A₅ × {1}`, every `1`-dimensional
-   character `ψ : H̃ →* A` vanishes on `A₅ × {1}`, and **every** virtual Brauer `ℤ`-linear
-   combination of characters induced from CM/totally-real Hecke characters is identically constant
-   on `A₅ × {1}`—incapable of representing `ζ_L(s) / ζ(s)` (`59` at `1` vs `-1` at `s₅`) or the
-   degree-`5` icosahedral quotient `ζ_{L^{A₄}}(s) / ζ(s)` (`4` at `1` vs `-1` at `s₅`).
+   Identifies `[N_{c₀}, N_{c₀}] ≠ 1` as the obstruction to this virtual-character decomposition and
+   proves unconditionally that for **every** non-identity involution `cL ∈ A₅`, **every** auxiliary
+   group `Γ` with central conjugation `cK ∈ Subgroup.center Γ`, and **every** compositum subgroup
+   `G̃ ≤ A₅ × Γ` projecting surjectively onto `A₅` and containing the compatible lift
+   `ctilde = (cL, cK) ∈ G̃` (modeling `L · K` with compatible complex conjugation for an icosahedral
+   extension `L/ℚ` with nontrivial complex conjugation `cL` and any auxiliary CM/cyclotomic/totally-real
+   extension `K/ℚ`), `G̃` contains `A₅ × {1}`, every CM/totally-real intermediate subgroup `H̃ ≤ G̃`
+   (with respect to `ctilde`) contains `A₅ × {1}`, every `1`-dimensional character `ψ : H̃ →* A`
+   vanishes on `A₅ × {1}`, and **every** virtual Brauer `ℤ`-linear combination of characters induced
+   from such `1`-dimensional characters is identically constant on `A₅ × {1}`—ruling out this
+   virtual-character identity for `ζ_L(s) / ζ(s)` (`59` at `1` vs `-1` at `s₅`) and for the
+   degree-`5` icosahedral quotient `ζ_{L^{A₄}}(s) / ζ(s)` (`4` at `1` vs `-1` at `s₅`), while
+   leaving other uses of CM fields open.
 4. **Centralizer-Size Bargmann–Fock Stirling Deficit Barrier
    (`bargmann_fock_centralizer_stirling_deficit`)**:
    Proves `|Conj(c)| * |C_G(c)| = |G|` for every finite group `G`, showing that the doubled
@@ -879,10 +887,11 @@ private lemma a5_compositum_character_trivial
   rw [heq_elem]
   exact hcomp_triv x
 
-/-- **Universal `A₅`-Compositum CM/Totally-Real Brauer Triviality Barrier**:
+/-- **Compatible `A₅`-Compositum CM/Totally-Real Brauer Triviality Barrier**:
 for **every** non-identity involution `cL ∈ A₅`, **every** auxiliary group `Γ` with central
 complex conjugation `cK ∈ Subgroup.center Γ`, and **every** compositum subgroup
-`Gtilde ≤ A₅ × Γ` projecting surjectively onto `A₅` with complex conjugation `ctilde = (cL, cK)`:
+`Gtilde ≤ A₅ × Γ` projecting surjectively onto `A₅` and containing the compatible lift
+`ctilde ∈ Gtilde` with `(ctilde : A₅ × Γ) = (cL, cK)`:
 1. `A₅ × {1}` is contained in `Gtilde`, and **every** CM-or-totally-real subgroup
    `Htilde ≤ Gtilde` (`IsCmOrTotallyRealSubgroup ctilde Htilde`) contains all of `A₅ × {1}`.
 2. **Every** `1`-dimensional character `ψ : Htilde →* A` into any commutative group `A` vanishes
@@ -1036,20 +1045,23 @@ private lemma a5FixFourSubgroup_card :
             subst hi0
             rfl
 
-/-- **Virtual Brauer `ℤ`-Linear Combination Obstruction for `A₅` Dedekind Quotients
-(`forty-one-statements-detective.pdf` §15 Q9)**:
+/-- **Virtual Brauer `ℤ`-Linear Combination Obstruction for Compatible `A₅` Compositums
+(cf. `forty-one-statements-detective.pdf` §§12, 15 Q9)**:
 1. The degree-`5` icosahedral Dedekind quotient character
    `χ₅(x) = frobeniusInducedChar a5FixFourSubgroup 1 x - 1` (representing `ζ_{L^{A₄}}(s) / ζ(s)`)
    takes value `4` at `1` and `-1` at `s5A5`.
 2. The regular Galois Dedekind quotient character
    `χ_reg(x) = frobeniusInducedChar (⊥ : Subgroup A5Group) 1 x - 1` (representing `ζ_L(s) / ζ(s)`)
    takes value `59` at `1` and `-1` at `s5A5`.
-3. In **any** finite compositum `Gtilde ≤ A₅ × Γ` with any auxiliary group `Γ` carrying central
-   complex conjugation `cK ∈ Subgroup.center Γ` (so `L · K` adds arbitrary CM, cyclotomic, or
-   totally real auxiliary extensions `K/ℚ`), **no** finite `ℤ`-linear virtual Brauer combination
+3. For any non-identity involution `cL ∈ A₅`, any finite auxiliary group `Γ` carrying central
+   complex conjugation `cK ∈ Subgroup.center Γ`, and any compositum `Gtilde ≤ A₅ × Γ` projecting
+   surjectively onto `A₅` and containing the compatible lift `ctilde ∈ Gtilde` with
+   `(ctilde : A₅ × Γ) = (cL, cK)`, **no** finite `ℤ`-linear virtual Brauer combination
    `∑ i ∈ S, w_i · Ind_{H_i}^{Gtilde}(ψ_i)` of `1`-dimensional characters `ψ_i` on
-   CM/totally-real intermediate subgroups `H_i ≤ Gtilde` can equal the pullback of any class
-   function `Φ : A5Group → ℂ` with `Φ s5A5 ≠ Φ 1` (in particular, neither `χ₅` nor `χ_reg`). -/
+   CM/totally-real intermediate subgroups `H_i ≤ Gtilde` (with respect to `ctilde`) can equal the
+   pullback of any class function `Φ : A5Group → ℂ` with `Φ s5A5 ≠ Φ 1` (in particular, neither
+   `χ₅` nor `χ_reg`). Other potential uses of CM fields outside this virtual-character identity
+   remain open. -/
 theorem a5_compositum_virtual_brauer_obstruction :
     (frobeniusInducedChar a5FixFourSubgroup 1 1 - 1 = 4 ∧
       frobeniusInducedChar a5FixFourSubgroup 1 s5A5 - 1 = -1) ∧

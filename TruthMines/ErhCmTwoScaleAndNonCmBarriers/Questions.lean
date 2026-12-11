@@ -6,10 +6,10 @@ import TruthMines.ErhCmTwoScaleAndNonCmBarriers.NonCmCentralConjugationAndBrauer
 /-!
 # Named Questions and Frontier for CM Theta-Derivative / Two-Scale Ramp Mechanisms and Non-CM ERH Barriers
 
-Registers the pure-kernel settled classification, two-scale ramp / `x^(-1/2)` optimization, and
-non-CM Galois / Brauer / Bargmann–Fock Stirling obstruction theorems analyzing how far the CM
-elliptic / theta-derivative mechanism (`rh-outline.tex`, `remark.pdf`, and
-`forty-one-statements-detective.pdf` §§12, 15 Q9) extends toward Statement 1
+Registers the pure-kernel settled classification, two-scale ramp / AM–GM budget optimum, and
+compatible `A₅`-compositum virtual Brauer character / Bargmann–Fock Stirling obstruction theorems
+motivated by the CM elliptic / theta-derivative mechanism (`rh-outline.tex`, `remark.pdf`, and
+`forty-one-statements-detective.pdf` §§12, 15 Q9) around Statement 1
 (`ExtendedRiemannHypothesis.lean`) of Levent Alpöge's December 2026 41-file Lean 4 release,
 together with the open Extended Riemann Hypothesis statement itself.
 -/
@@ -113,18 +113,22 @@ theorem alpogeTwoScaleRampSqrtBarrierAndCoherenceUniqueness_proved :
       progression_one_character_coherence_uniqueness.{0, 0, 0, 0}.2.1 evalChar r χ₀ hne,
      fun Q _ h4 => progression_one_character_coherence_uniqueness.{0, 0, 0, 0}.2.2 h4⟩⟩
 
-/-- **Non-CM `S₃` CM-Hecke Factorization vs Universal `A₅`-Compositum Virtual Brauer Triviality
-and Centralizer-Size Bargmann–Fock Stirling Deficit Barriers
-(`forty-one-statements-detective.pdf` §12 p. 16 & §15 Q9)**:
+/-- **Non-CM `S₃` CM-Hecke Factorization vs Compatible `A₅`-Compositum Virtual Brauer Character
+Obstruction and Centralizer-Size Bargmann–Fock Stirling Deficit Barriers
+(cf. `forty-one-statements-detective.pdf` §12 p. 16 & §15 Q9)**:
 (1) in `G = S₃` (`ℚ(∛2, e^(2πi/3))`), `Z(S₃) = ⊥` so complex conjugation `cS3 = swap 1 2` is
 non-central and collides across embeddings, **yet** `A₃` is a CM subgroup whose cubic character
 `s3CubicChar` induces `Ind_{⟨cS3⟩}^{S₃}(1) - 1` identically;
-(2) by contrast, in **any** finite compositum `Gtilde ≤ A₅ × Γ` with any auxiliary group `Γ : Type`
-carrying central complex conjugation `cK ∈ Subgroup.center Γ`, **no** finite `ℤ`-linear virtual
+(2) by contrast, for any non-identity involution `cL ∈ A₅`, any finite auxiliary group `Γ : Type`
+carrying central complex conjugation `cK ∈ Subgroup.center Γ`, and any compositum
+`Gtilde ≤ A₅ × Γ` projecting surjectively onto `A₅` and containing the compatible lift
+`ctilde ∈ Gtilde` with `(ctilde : A5Group × Γ) = (cL, cK)`, **no** finite `ℤ`-linear virtual
 Brauer combination of `1`-dimensional characters induced from CM/totally-real intermediate
-subgroups `H_i ≤ Gtilde` can equal the pullback of any class function `Φ : A5Group → ℂ` with
-`Φ s5A5 ≠ Φ 1` (blocking both the degree-`5` icosahedral Dedekind quotient `χ₅`, with `χ₅(1) = 4`
-vs `χ₅(s₅) = -1`, and the regular Galois quotient `χ_reg`, with `χ_reg(1) = 59` vs `χ_reg(s₅) = -1`);
+subgroups `H_i ≤ Gtilde` (with respect to `ctilde`) can equal the pullback of any class function
+`Φ : A5Group → ℂ` with `Φ s5A5 ≠ Φ 1` (ruling out this virtual-character identity for both the
+degree-`5` icosahedral Dedekind quotient `χ₅`, with `χ₅(1) = 4` vs `χ₅(s₅) = -1`, and the regular
+Galois quotient `χ_reg`, with `χ_reg(1) = 59` vs `χ_reg(s₅) = -1`, while leaving other potential
+uses of CM fields in §15 Q9 open);
 and
 (3) for any finite group `G : Type` and `c ∈ G`, `2 |Conj(c)| / |G| = 2 / |C_G(c)|` matches the
 leading Stirling rate `1` iff `|C_G(c)| = 2` (holding in `S₃`), and suffers a strict Bargmann–Fock

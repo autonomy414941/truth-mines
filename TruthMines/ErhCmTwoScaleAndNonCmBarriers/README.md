@@ -2,10 +2,14 @@
 
 Pure-kernel Lean 4 formalization reconstructing the verifiable algebraic-analytic core of the CM
 elliptic / theta-derivative / two-scale ramp mechanism (`rh-outline.tex`, `remark.pdf`) and
-resolving Question 9 of Rubinstein et al.'s detective analysis
-(`forty-one-statements-detective.pdf` §§12, 15 Q9) on whether CM / Hecke / Brauer-induction
-methods can reach Statement 1 (`ExtendedRiemannHypothesis.lean`) of Levent Alpöge's December 7,
-2026 41-file Lean 4 release.
+establishing a concrete virtual-character Brauer obstruction (`a5_compositum_virtual_brauer_obstruction`)
+motivated by §§12 and 15 (Question 9) of Rubinstein et al.'s detective analysis
+(`forty-one-statements-detective.pdf`) for Statement 1 (`ExtendedRiemannHypothesis.lean`) of Levent
+Alpöge's December 7, 2026 41-file Lean 4 release. (While §15, Q9 asks more broadly whether the
+announced proof passes through CM fields, the Brauer theorem here specifically rules out virtual
+`ℤ`-linear decompositions induced from `1`-dimensional characters on CM/totally-real intermediate
+subgroups of compatible `A₅`-compositums with nontrivial complex conjugation, leaving other uses of
+CM fields open.)
 
 ## Module Overview
 
@@ -34,10 +38,10 @@ methods can reach Statement 1 (`ExtendedRiemannHypothesis.lean`) of Levent Alpö
     ramp summation identity (`alpoge_two_scale_ramp_identity`, Proposition 10.2 of
     `rh-outline.tex`), and main-inequality remainder extraction
     (`remainder_bound_from_main_inequality`, Lemma 11.1).
-  - Single-determinant AM–GM `x^(-1/2)` ceiling & homogeneous determinant-power invariance
-    (`theta_lift_am_gm_sqrt_barrier`, formalizing the `x^(-1/2)` optimization barrier of
-    `remark.pdf`) and progression-`1` character coherence uniqueness vs intra-family zero
-    cancellation (`progression_one_character_coherence_uniqueness`).
+  - Exact AM–GM optimum `2 √(C₀ C₂ / x)` of the linear-gain / quadratic-cost budget `C₀ / m + C₂ m / x`
+    (attained at `m = √(C₀ x / C₂)`) and homogeneous determinant-power invariance `(m * E₁) / m = E₁`
+    (`theta_lift_am_gm_sqrt_barrier`), together with progression-`1` character coherence uniqueness
+    vs intra-family zero cancellation (`progression_one_character_coherence_uniqueness`).
 - `NonCmCentralConjugationAndBrauerBarriers.lean`:
   - Galois criterion for uniform embedding-independent complex conjugation (`c₀ ∈ Z(G)`) and
     CM/totally-real intermediate fields (`isUniformComplexConjugation_iff_mem_center`,
@@ -45,13 +49,16 @@ methods can reach Statement 1 (`ExtendedRiemannHypothesis.lean`) of Levent Alpö
   - Sharpening Detective Note §12's `G = S₃` benchmark (`ℚ(∛2, e^(2πi/3))`): proves non-centrality
     and partner-map collision across embeddings, **yet** proves exact CM-Hecke factorization
     `Ind_{A₃}^{S₃}(ω₃) = Ind_{⟨c₀⟩}^{S₃}(1) - 1` (`s3_partner_collision_and_cm_hecke_factorization`).
-  - Universal `A₅`-compositum virtual Brauer obstruction
+  - Compatible `A₅`-compositum virtual Brauer character obstruction
     (`a5_compositum_cm_brauer_triviality_barrier`, `a5_compositum_virtual_brauer_obstruction`):
     for every non-identity involution `cL ∈ A₅`, every auxiliary group `Γ` with `cK ∈ Z(Γ)`, and
-    every compositum `G̃ ≤ A₅ × Γ` projecting onto `A₅`, every CM/totally-real intermediate
-    subgroup contains `A₅ × {1}` and every finite `ℤ`-linear virtual Brauer combination of induced
-    CM/totally-real `1`-dimensional Hecke characters is constant along `A₅ × {1}`, obstructing both
-    `ζ_L(s) / ζ(s)` and `ζ_{L^{A₄}}(s) / ζ(s)`.
+    every compositum `G̃ ≤ A₅ × Γ` projecting surjectively onto `A₅` and containing the compatible
+    complex-conjugation lift `ctilde = (cL, cK) ∈ G̃`, `G̃` contains `A₅ × {1}`, every
+    CM/totally-real intermediate subgroup `H̃ ≤ G̃` (with respect to `ctilde`) contains `A₅ × {1}`,
+    and every finite `ℤ`-linear virtual Brauer combination of induced CM/totally-real
+    `1`-dimensional characters is constant along `A₅ × {1}`, ruling out this virtual-character
+    representation for both `ζ_L(s) / ζ(s)` and `ζ_{L^{A₄}}(s) / ζ(s)` (while leaving other uses of
+    CM fields open).
   - Centralizer-size Bargmann–Fock Stirling deficit barrier
     (`conjClassFinset_card_mul_centralizerFinset_card`,
     `bargmann_fock_centralizer_stirling_deficit`): proves `2 |Conj(c)| / |G| = 2 / |C_G(c)|`
