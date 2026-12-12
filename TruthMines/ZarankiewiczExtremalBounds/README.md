@@ -50,13 +50,39 @@ For $2\le k\le11$ finite certificates use the same three counts.
 
 ## Above the projective-plane order
 
-[AbovePlane.lean](AbovePlane.lean) takes $q\ge4$, $k=q+1$ and $n=q^2+q+1+s$ for
-an integer $s\ge0$. If $144s+153\le55q$, then $z(n;2)\le kn$ and equality requires
-every row and column to have degree $k$. This makes no assumption on plane existence.
-For comparison, the [Roman and Chen–Horsley–Mammoliti bounds](https://arxiv.org/pdf/2202.05507#page=2)
-at this threshold give $kn+ns/(2k)$ and $kn+ns(k-1)/(2(k^2-1-s))$ before rounding.
+For integers $q\ge3$ and $s\ge0$ put $k=q+1$ and $n=q^2+q+1+s$.
+[HalfOrderWindow.lean](HalfOrderWindow.lean) proves
 
-More generally, for $s<q$ put $g=\max(0,144s+153-55q)$. If a matrix reaches
+$$
+2s\le q\quad\Longrightarrow\quad z(n;2)\le kn.
+$$
+
+If $2s<q$, equality requires every row and column to have degree $k$.
+No plane existence assumption is needed. The earlier [AbovePlane.lean](AbovePlane.lean)
+guaranteed this for $q\ge4$ and $144s+153\le55q$.
+For comparison, the [Roman and Chen–Horsley–Mammoliti bounds](https://arxiv.org/pdf/2202.05507#page=2)
+for $0\le s<q$ with parameter $k$ give $kn+ns/(2k)$ and $kn+ns(k-1)/(2(k^2-1-s))$ before rounding.
+
+The [signed incidence argument](SignedIncidence.md) balances capped degree deficits
+against high columns. It keeps track of pairs having no common neighbour until
+they cancel against the transposed estimate. An integer shift gives a family of
+upper bounds beyond the window. Combining two shifts,
+[BeyondHalf.lean](BeyondHalf.lean) gives $z(n;2)\le kn+2r$ when
+$q\ge66$ and $2s=q+r$ for $0\le r\le4$.
+
+| $q$ | $s$ | $n$ | Earlier quadratic upper bound | Signed incidence upper bound |
+| ---: | ---: | ---: | ---: | ---: |
+| 6 | 3 | 46 | 326 | 322 |
+| 7 | 3 | 60 | 482 | 480 |
+| 16 | 8 | 281 | 4789 | 4777 |
+| 16 | 10 | 283 | 4842 | 4824 |
+
+The first three rows take shift zero and the last takes shift one.
+The earlier column uses `zarankiewicz_above_plane_quadratic`.
+
+### Earlier quadratic estimate
+
+For $q\ge4$ and $s<q$ put $g=\max(0,144s+153-55q)$. If a matrix reaches
 $kn+E$ ones for a positive integer $E$, then `above_plane_gain` gives
 
 $$
@@ -70,6 +96,14 @@ the mixed moment. Adding the transposed estimate produces a quadratic inequality
 in $h+j$. Completing the square eliminates this count.
 
 ## Finite bounds
+
+**The order-33 interval is now $195\le z(33;2)\le197$.**
+The table below gives the previous incidence bounds. At $q=5,s=2$,
+`regular_half_window` forces each rectangle-free matrix reaching 198 ones to be a
+symmetric configuration $33_6$. [Kaski and Östergård](https://ajc.maths.uq.edu.au/pdf/38/ajc_v38_p273.pdf#page=2)
+excluded this case. The [leave-cycle verifier](../../experiments/zarankiewicz-leave-cycles/)
+independently checks the finite premise of the Lean implication
+`zarankiewicz_thirtyThree_of_no_configuration`.
 
 | Order | Lower | Upper from [the earlier certificates](https://github.com/tomato414941/truth-mines/pull/157) | Upper from [IncidenceBounds.lean](IncidenceBounds.lean) | Leaps in Bounds upper |
 | ---: | ---: | ---: | ---: | ---: |
@@ -157,6 +191,7 @@ The proof checks each proposed list independently of how it was found.
 Run the following commands at the repository root to build and audit the incidence arguments.
 
 ```bash
-lake build TruthMines.ZarankiewiczExtremalBounds.AbovePlane TruthMines.ZarankiewiczExtremalBounds.PrimePowerEquality
-python3 -B tools/verify_lean.py --compiled TruthMines/ZarankiewiczExtremalBounds/{HighRows,AbovePlane,IncidenceCuts,IncidenceBounds,BelowPlane,PrimePowerEquality}.lean
+lake build TruthMines.ZarankiewiczExtremalBounds.BeyondHalf TruthMines.ZarankiewiczExtremalBounds.PrimePowerEquality
+python3 -B tools/verify_lean.py --compiled TruthMines/ZarankiewiczExtremalBounds/{HighRows,AbovePlane,SignedIncidence,BalancedWeights,HalfOrderWindow,BeyondHalf,IncidenceCuts,IncidenceBounds,BelowPlane,PrimePowerEquality}.lean
+python3 -E -B -O experiments/zarankiewicz-leave-cycles/verify_configuration.py
 ```

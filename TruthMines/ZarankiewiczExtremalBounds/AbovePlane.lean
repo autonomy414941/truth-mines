@@ -175,7 +175,7 @@ private theorem no_excess {s : ℕ} (hM : RectangleFree M)
   exact (not_lt_of_ge ((Nat.mul_le_mul_right H (Nat.mul_le_mul_left k hs)).trans
     (Nat.le_add_left _ _))) hb
 
-private theorem rows_constant_of_no_excess (hw : k*n ≤ totalOnes M)
+theorem rows_constant_of_no_excess (hw : k*n ≤ totalOnes M)
     (hp : excess M k = 0) : ∀ r, rowDeg M r = k := by
   have he := excess_balance M k
   have hz : deficit M k = 0 := by omega
