@@ -1,5 +1,5 @@
 import TruthMines.FanSubfieldObstruction.SubfieldArcKernel
-import TruthMines.FanSubfieldObstruction.CharThreeMatchingCollapse
+import TruthMines.FanSubfieldObstruction.Char3MatchingCollapse
 import TruthMines.FanSubfieldObstruction.GlynnFanRefutation
 import TruthMines.FanSubfieldObstruction.FiveSetDescent
 import TruthMines.FanSubfieldObstruction.PairCoordinates
@@ -25,8 +25,8 @@ Headline results:
   therefore equivalent to their bare classification, and
   `no_long_arc_of_oval_classification` derives the MDS case from that classification
   without using the kernel.
-- `NrcSecant.no_subfield_normalLift_arc` excludes all base-field eleven-arc lifts
-  of the `GF(9)` rational normal quartic ten-arc over every extension field,
+- `NrcSecant.no_subfield_normalLift_arc` excludes all base-field 11-arc lifts
+  of the `GF(9)` rational normal quartic 10-arc over every extension field,
   `NrcSecant.fullNormalHeightRigidity_iff_admissible_lines` reduces `GF(81)`
   height rigidity strictly to admissible `GF(9)`-rational chart lines,
   `NrcSecant.unique_admissible_infinity_pivot` and
@@ -42,9 +42,9 @@ Headline results:
   unifies it with `NrcSecant.conjugate_secants_classification` while excluding all
   45 split base-field apolar quadratics (`NrcSecant.two_rational_syndromes_excluded`).
 - `NrcSecant.normalLift_nrc_iff_hankel_rank_one` identifies all NRC lifts of the
-  full normal ten-arc. `NrcSecant.conjugate_secants_classification` proves the
+  full normal 10-arc. `NrcSecant.conjugate_secants_classification` proves the
   parent rank-drop criterion on every conjugate secant in every extension.
-- `glynn_lift_exclusion` proves that every arc lift of the full Glynn ten-arc to
+- `glynn_lift_exclusion` proves that every arc lift of the full Glynn 10-arc to
   `PG(5,81)` has trivial degree-two Chowdhury left kernel.
 - `universal_subfield_arc_chowdhury_kernel` (`subfield_arc_chowdhury_kernel` in
   `SubfieldArcKernel.lean`):
@@ -56,13 +56,13 @@ Headline results:
   for any field homomorphism `φ : F →+* K` and any `m`-arc `v` in `PG(k - 1, F)` (`k ≥ 2`,
   `m ≥ k + 2`), `φ ∘ v` lies on a normal rational curve over `K` if and only if `v` lies on a
   normal rational curve over `F`.
-- `universal_char_three_matching_collapse` (`char_three_matching_collapse` in
-  `CharThreeMatchingCollapse.lean`):
+- `universal_char_3_matching_collapse` (`char_3_matching_collapse` in
+  `Char3MatchingCollapse.lean`):
   over any field `K` of characteristic `3`, for any `n ≥ 1`, any `(2n + 1)`-set `Y`, and any
   boundary-kernel function `f` on `Y`, all `n`-matchings in `Y` have equal `matchingSum` up to
   sign (`±1`).
-- `char_three_seven_point_coboundary_obstruction` (`fiveSetWeight_coboundary2_eq_zero` and
-  `const_one_in_matching_kernel_and_not_coboundary` in `CharThreeMatchingCollapse.lean`):
+- `char_3_coboundary_obstruction_on_7_points` (`fiveSetWeight_coboundary2_eq_zero` and
+  `const_one_in_matching_kernel_and_not_coboundary` in `Char3MatchingCollapse.lean`):
   for every 5-subset `A` over a field of characteristic `3`, `fiveSetWeight A` vanishes on every
   2-coboundary `coboundary2 g`, while on the constant `1` function (which lies in the kernel of
   all 3-matchings) `fiveSetWeight A 1 = 1 ≠ 0`.
@@ -73,8 +73,8 @@ Headline results:
   `GF(81)`): the projected Glynn 9-arc is a non-NRC 9-arc in `PG(3)` carrying an all-nonzero vector
   simultaneously in `InChowdhuryLeftKernel v 2 y` and `InFanKernelD v 2 y` with nonzero
   `fiveSetWeight` (not a 2-coboundary).
-- `not_fiveSetDescent_of_eleven_nodes` refutes simultaneous projected five-set
-  vanishing over every characteristic-three field with eleven distinct elements.
+- `not_fiveSetDescent_of_11_nodes` refutes simultaneous projected five-set
+  vanishing over every characteristic-three field with 11 distinct elements.
 - `nonzero_kernel_iff_compatible_pair_data` characterizes the parent kernel by
   zero-degree graphs for the determinant pairs that recover the same row values.
 -/
@@ -102,16 +102,16 @@ theorem universal_nrc_field_extension_descent {F K : Type*} [Field F] [Field K]
   liesOnNRC_map_iff hk hkm φ hv
 
 /-- Headline entry point: universal characteristic-3 matching collapse on `(2n + 1)`-sets. -/
-theorem universal_char_three_matching_collapse {α K : Type*} [DecidableEq α] [Field K]
+theorem universal_char_3_matching_collapse {α K : Type*} [DecidableEq α] [Field K]
     [CharP K 3] {n : ℕ} {Y : Finset α}
     (hY : Y.card = 2 * n + 1) {f : Finset α → K}
     (hbdry : ∀ S ⊆ Y, S.card = n - 1 → ∑ i ∈ Y \ S, f (insert i S) = 0)
     {p p' : Fin n → α × α} (hp : IsMatchingIn Y p) (hp' : IsMatchingIn Y p') :
     ∃ s : ℤ, (s = 1 ∨ s = -1) ∧ matchingSum f p' = (s : K) * matchingSum f p :=
-  char_three_matching_collapse hY hbdry hp hp'
+  char_3_matching_collapse hY hbdry hp hp'
 
 /-- Headline entry point: exact 7-point characteristic-3 coboundary obstruction via `fiveSetWeight`. -/
-theorem char_three_seven_point_coboundary_obstruction {α K : Type*} [DecidableEq α] [Field K]
+theorem char_3_coboundary_obstruction_on_7_points {α K : Type*} [DecidableEq α] [Field K]
     [CharP K 3] {Y A : Finset α} (hA : A.card = 5) :
     (∀ g : Finset α → K, fiveSetWeight A (coboundary2 g) = 0) ∧
     (∀ p : Fin 3 → α × α, IsMatchingIn Y p → matchingSum (fun _ => (1 : K)) p = 0) ∧
@@ -154,16 +154,16 @@ theorem refutation_of_fan_D32_rigidity_galoisField (m : ℕ) (hm : 0 < m) :
 
 /-- Headline entry point: complete parent height rigidity across all `1,554,192`
 projective `GF(81)` height classes in the `GF(9)`-subfield projection family over the
-ten-point `GF(9)` rational normal quartic (one point above Fan's unconditional ten-point
+10-point `GF(9)` rational normal quartic (one point above Fan's unconditional 10-point
 rank range at `p = 3, k = 6, e = 2`, `arXiv:2610.03740v2` §4.4). -/
 theorem full_normal_lift_height_rigidity : NrcSecant.FullNormalHeightRigidity.Statement :=
   NrcSecant.full_normal_height_rigidity
 
-/-- Headline entry point: restricted `H4*(6)` across all `GF(81)` eleven-arc lifts in the
-`GF(9)`-subfield projection family over the ten-point `GF(9)` rational normal quartic
-(arbitrary eleven-arcs in `PG(5, 81)` and the dimension-30 MDS conjecture over `GF(81)`
+/-- Headline entry point: restricted `H4*(6)` across all `GF(81)` 11-arc lifts in the
+`GF(9)`-subfield projection family over the 10-point `GF(9)` rational normal quartic
+(arbitrary 11-arcs in `PG(5, 81)` and the dimension-30 MDS conjecture over `GF(81)`
 remain open). -/
-theorem full_normal_lift_h4_star_six : NrcSecant.FullNormalH4.Statement :=
+theorem full_normal_lift_h4_star_6 : NrcSecant.FullNormalH4.Statement :=
   NrcSecant.full_normal_h4
 
 end TruthMines.FanSubfieldObstruction

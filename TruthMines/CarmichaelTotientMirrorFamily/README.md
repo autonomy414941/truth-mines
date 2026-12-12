@@ -69,13 +69,13 @@ family $X_{q p^s}$ across all distinct primes $q \ne p$ and exponents $s \ge 1$:
    - Exact dyadic-tower decomposition (`mirror_family_dyadic_card_eq`):
      $$|X_{2^s q}| = 2 |O_{2^s q}| + \sum_{t=1}^{s-1} |O_{2^t q}|.$$
    - Fermat-binary odd totient uniqueness (`odd_totient_eq_two_pow_iff`), Euler's $d = 32$ phase
-     transition $O_{2^{32}} = \varnothing$ (`oddTotient_two_pow_thirtyTwo_empty`), and the exact
+     transition $O_{2^{32}} = \varnothing$ (`oddTotient_two_pow_32_empty`), and the exact
      closed-form master formulas (`odd_mirror_fiber_card_eq`, `mirror_family_master_card_eq`):
      $$|O_{2^t q}| = \bigl|\{a \in [1, t] : \text{Prime}(2^a q + 1) \land \text{fermatBitValid}(t - a)\}\bigr| + \mathbf{1}_{\text{fermatSquareActive}(t, q)}.$$
 
 2. **`DichotomyCollapseAndSierpinskiResolution.lean` (`897` lines)**:
-   - Certified Fermat horizon $d < 32$ (`fermatBitValid_of_lt_thirtyTwo`), One-Step Escape
-     (`mirror_family_next_step_card_ge_three`), and Complete Dichotomy Collapse
+   - Certified Fermat horizon $d < 32$ (`fermatBitValid_of_lt_32`), One-Step Escape
+     (`mirror_family_next_step_card_ge_3`), and Complete Dichotomy Collapse
      (`mirror_family_zero_or_two_iff_always_empty`).
    - Explicit coprime congruence $q \equiv 15511380746462593381 \pmod{2^{64} - 1}$ and infinitude of
      odd primes satisfying $|X_{2^s q}| \in \{0, 2\}$ (`mirror_family_empty_of_sierpinski_modEq`,
@@ -85,7 +85,7 @@ family $X_{q p^s}$ across all distinct primes $q \ne p$ and exponents $s \ge 1$:
      `distinct_primes_totient_fiber_card_ne_one`).
    - Pre-horizon linear growth (`mirror_family_linear_growth_below_fermat_horizon`), permanent
      post-horizon floor (`mirror_family_permanent_floor_above_fermat_horizon`), exact trajectory of
-     He's Table-2 prime $q = 31$ across $1 \le s \le 40$ (`thirtyOne_mirror_exact_trajectory`), and
+     He's Table-2 prime $q = 31$ across $1 \le s \le 40$ (`q31_mirror_exact_trajectory`), and
      Euler-horizon strict non-monotonicity (`mirror_family_euler_horizon_non_monotone`).
 
 3. **`Questions.lean` (`142` lines)**:

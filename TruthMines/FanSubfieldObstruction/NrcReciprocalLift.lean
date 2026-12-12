@@ -1,10 +1,10 @@
 import TruthMines.FanSubfieldObstruction.NrcSecantReciprocal
-import TruthMines.FanSubfieldObstruction.NrcElevenKernel
+import TruthMines.FanSubfieldObstruction.Nrc11Kernel
 
 /-!
 # Reciprocal lifts of the full quartic NRC
 
-A reciprocal word at any nonrational pole gives eleven affine NRC parameters
+A reciprocal word at any nonrational pole gives 11 affine NRC parameters
 in the coordinate `z = 1/(x-t-1)`. Scaling and coordinate shifts preserve
 the NRC and transport its boundary kernel to the original height.
 -/
@@ -189,7 +189,7 @@ private theorem shear_det (a : K) (ha : a ≠ 0) (c : Fin 5 → K) : (shear a c)
   | zero => exact ha
   | succ i => simp [Matrix.diag,shear]
 
-/-- Every reciprocal height class is an eleven-arc on an NRC with a nonzero parent kernel. -/
+/-- Every reciprocal height class is an 11-arc on an NRC with a nonzero parent kernel. -/
 theorem reciprocal_has_kernel (φ : F9 →+* K) [CharP K 3] (h : Fin 10 → K)
     (hr : ReciprocalClass φ h) :
     IsArc (normalLift φ h) ∧ LiesOnNRC (normalLift φ h) ∧

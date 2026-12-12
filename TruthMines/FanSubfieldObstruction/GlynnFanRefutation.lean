@@ -13,7 +13,7 @@ import Mathlib.Tactic.Ring
 import TruthMines.ArcMatrixKernelRigidity.ArcAndNrc
 import TruthMines.ArcMatrixKernelRigidity.ChowdhuryMatrix
 import TruthMines.FanSubfieldObstruction.SubfieldArcKernel
-import TruthMines.FanSubfieldObstruction.CharThreeMatchingCollapse
+import TruthMines.FanSubfieldObstruction.Char3MatchingCollapse
 
 /-!
 # Unconditional Refutation of `D_3^{(2)}(9)` Rigidity via the Projected Glynn 9-Arc
@@ -26,7 +26,7 @@ simultaneously satisfies:
 2. `¬ LiesOnNRC v` (it does NOT lie on any twisted cubic / normal rational curve),
 3. `InChowdhuryLeftKernel v 2 y` for the explicit all-nonzero vector
    `y C = ((∏ u ∉ C, detRow v u C)⁻¹)^2` (via `subfield_arc_chowdhury_kernel_sq`),
-4. `InFanKernelD v 2 y` (via `char_three_matching_zero_of_one` + one 3-matching per 2-subset `U`),
+4. `InFanKernelD v 2 y` (via `char_3_matching_zero_of_one` + one 3-matching per 2-subset `U`),
 5. `fiveSetWeight A f_U ≠ 0` for `U = {0, 1}`, `A = {2, 3, 4, 5, 6}`, proving that `f_U` is NOT
    a 2-coboundary on `A` (exhibiting the exact char-3 7-point coboundary obstruction).
 
@@ -195,7 +195,7 @@ end F9
 
 /-- Every even-degree finite field `GaloisField 3 (2 * m)` (`m ≥ 1`) contains an element `i`
 satisfying `i ^ 2 + 1 = 0`. -/
-theorem exists_sqrt_neg_one_galoisField_three_two_mul (m : ℕ) (hm : 0 < m) :
+theorem exists_sqrt_neg_one_galoisField_3_2_mul (m : ℕ) (hm : 0 < m) :
     ∃ i : GaloisField 3 (2 * m), i ^ 2 + 1 = 0 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let K := GaloisField 3 (2 * m)
@@ -568,7 +568,7 @@ private theorem glynnCanonMatchSum_eq_zero (u₀ : Fin 9) (k : Fin 8) (h : u₀.
   fin_cases u₀ <;> fin_cases k <;> simp at h <;> decide
 
 /-- `glynnY` lies in Fan's matching kernel `InFanKernelD glynnProjArcF9 2 glynnY`!
-Proved by combining the Universal Char-3 Matching Collapse Theorem (`char_three_matching_zero_of_one`)
+Proved by combining the Universal Char-3 Matching Collapse Theorem (`char_3_matching_zero_of_one`)
 with the single canonical 3-matching check `glynnCanonMatchSum_eq_zero`. -/
 theorem glynnProjArcF9_inFanKernelD :
     InFanKernelD glynnProjArcF9 2 glynnY := by
@@ -708,7 +708,7 @@ theorem glynnProjArcF9_inFanKernelD :
       simpa [e, hk] using glynnCanonMatchSum_eq_zero u₀ k hu0k
     unfold glynnCanonMatchSum at hcanon
     linear_combination hcanon
-  have hall := char_three_matching_zero_of_one hYcard hbdry hp₀ hmatch0 p hp
+  have hall := char_3_matching_zero_of_one hYcard hbdry hp₀ hmatch0 p hp
   simpa [matchingSum, fU, mul_assoc] using hall
 
 /-- Explicit 2-subset `U₀ = {0, 1}` and 5-subset `A₀ = {2, 3, 4, 5, 6}` witnessing that
@@ -829,7 +829,7 @@ theorem glynn_refutes_fan_D32_rigidity_galoisField (m : ℕ) (hm : 0 < m) :
         ¬ ∃ g : Finset (Fin 9) → GaloisField 3 (2 * m),
           ∀ T ∈ A.powersetCard 3, coboundary2 g T = y T * ∏ u ∈ U, detRow v u T := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact glynn_refutes_fan_D32_rigidity (exists_sqrt_neg_one_galoisField_three_two_mul m hm)
+  exact glynn_refutes_fan_D32_rigidity (exists_sqrt_neg_one_galoisField_3_2_mul m hm)
 
 /-- Explicit corollary over `GF(9) = GaloisField 3 2`. -/
 theorem glynn_refutes_fan_D32_rigidity_GF9 :

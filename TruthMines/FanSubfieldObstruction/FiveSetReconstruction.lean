@@ -1,4 +1,4 @@
-import TruthMines.FanSubfieldObstruction.CharThreeMatchingCollapse
+import TruthMines.FanSubfieldObstruction.Char3MatchingCollapse
 
 /-!
 # Reconstruction from double-projection weights

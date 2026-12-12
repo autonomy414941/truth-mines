@@ -6,7 +6,7 @@ import TruthMines.FanSubfieldObstruction.GlynnMonomialActions
 
 For each of the ten points `p` of the projective line over `GF(9)`, the
 rational-tangent pencil `rationalTangentHeight φ p t` fixes nine points on a
-ten-point normal rational quintic through the projection center and varies the
+10-point normal rational quintic through the projection center and varies the
 height `t` at `p`. Inversion-translation monomial symmetries in `PGL(2, 9)`
 transport each of the nine affine double-pole lines onto the infinity model
 line `tangentLift φ t`, establishing parent Chowdhury rigidity across the
@@ -49,7 +49,7 @@ variable {K : Type*} [Field K]
 def rationalTangentHeight (φ : F9 →+* K) (p : Fin 10) (t : K) (u : Fin 10) : K :=
   φ (rationalTangentDirection p false u) + t * φ (rationalTangentDirection p true u)
 
-/-- Full eleven-point lift along the rational-tangent line at `p : Fin 10`. -/
+/-- Full 11-point lift along the rational-tangent line at `p : Fin 10`. -/
 def rationalTangentLift (φ : F9 →+* K) (p : Fin 10) (t : K) : Fin 11 → Fin 6 → K :=
   normalLift φ (rationalTangentHeight φ p t)
 
@@ -250,7 +250,7 @@ theorem hankel_rank_of_sameHeightClass (φ : F9 →+* K) {h g : Fin 10 → K}
     exact Matrix.rank_mul_le_right _ _
 
 /-- Every nonrational parameter on any of the ten rational-tangent lines yields a
-rank-two non-NRC eleven-arc with trivial degree-two Chowdhury left kernel. -/
+rank-two non-NRC 11-arc with trivial degree-two Chowdhury left kernel. -/
 theorem rationalTangent_line_classification (φ : F9 →+* K) (p : Fin 10)
     (t : K) (ht : ∀ z : F9, t ≠ φ z) :
     IsArc (rationalTangentLift φ p t) ∧
@@ -317,7 +317,7 @@ def RationalTangents.Statement (K : Type*) [Field K] : Prop :=
       ¬ ∃ y, (∃ C, C.card = 5 ∧ y C ≠ 0) ∧ InChowdhuryLeftKernel (normalLift φ h) 2 y
 
 /-- Every projective height class on any of the ten rational-tangent lines over any
-extension of `GF(9)` gives a rank-two non-NRC eleven-arc with full row rank `462/462`. -/
+extension of `GF(9)` gives a rank-two non-NRC 11-arc with full row rank `462/462`. -/
 theorem rational_tangents_classification : RationalTangents.Statement K := by
   intro φ p t ht h hclass
   obtain ⟨ha, hr, hn, hd⟩ := height_class_invariants φ hclass

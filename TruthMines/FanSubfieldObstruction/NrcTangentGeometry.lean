@@ -7,8 +7,8 @@ import TruthMines.FanSubfieldObstruction.NrcHeightClassification
 
 Along `tangentLift φ t`, every six-point minor has a nonzero subfield
 coefficient, while every base-field specialization violates the arc condition.
-Thus `tangentLift φ t` is an eleven-arc if and only if `t` lies outside the
-nine-element subfield. Its `3 × 3` Hankel syndrome matrix has rank two at
+Thus `tangentLift φ t` is an 11-arc if and only if `t` lies outside the
+9-element subfield. Its `3 × 3` Hankel syndrome matrix has rank two at
 every parameter, so no lift on this line lies in a reciprocal class or on a
 normal rational curve.
 -/

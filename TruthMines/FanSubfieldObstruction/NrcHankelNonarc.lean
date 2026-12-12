@@ -40,7 +40,7 @@ private def V : Matrix (Fin 3) (Fin 3) F9 := fun a j => base (slot a) ⟨j.val,b
 private theorem vv : ∀ a j k : Fin 3,
     base (slot a) ⟨j.val+k.val,by omega⟩ = V a j * V a k := by decide +kernel
 
-private theorem hankel_three (φ : F9 →+* K) (w : Fin 3 → K) :
+private theorem hankel_3 (φ : F9 →+* K) (w : Fin 3 → K) :
     hankel φ (threeNodeHeight w) = (V.map φ)ᵀ * Matrix.diagonal w * V.map φ := by
   ext j k
   change (∑ i, φ (base i ⟨j.val+k.val,by omega⟩) * threeNodeHeight w i) = _
@@ -99,7 +99,7 @@ theorem three_node_obstruction (φ : F9 →+* K) (w : Fin 3 → K) (hw : ∀ j, 
   have hv : (V.map φ).det ≠ 0 := (RingHom.map_det φ V) ▸
     (map_ne_zero φ).mpr (show V.det ≠ 0 by decide +kernel)
   refine ⟨?_,?_,sevenWeight φ,belongs φ w,?_⟩
-  · rw [hankel_three,Matrix.det_mul,Matrix.det_mul,Matrix.det_transpose,Matrix.det_diagonal]
+  · rw [hankel_3,Matrix.det_mul,Matrix.det_mul,Matrix.det_transpose,Matrix.det_diagonal]
     exact mul_ne_zero (mul_ne_zero hv (prod_ne_zero_iff.mpr fun j _ => hw j)) hv
   · intro ha
     let idx (i : Fin 6) : Fin 10 := ⟨i.val+3,by omega⟩

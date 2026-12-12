@@ -2,10 +2,10 @@ import TruthMines.FanSubfieldObstruction.NrcSubfieldExclusion
 import TruthMines.FanSubfieldObstruction.NrcHeightClassification
 
 /-!
-# Base-field chart lines for full normal ten-arc lifts over `GF(81)`
+# Base-field chart lines for full normal 10-arc lifts over `GF(81)`
 
-Every admissible height on the ten-point rational normal quartic over `GF(9)`
-normalizes on its first six labels and cannot lie wholly in the nine-element
+Every admissible height on the 10-point rational normal quartic over `GF(9)`
+normalizes on its first six labels and cannot lie wholly in the 9-element
 subfield. Over `GF(81)`, its first nonrational coordinate parameterizes a
 unique reduced `GF(9)`-rational chart line. This reduces `FullNormalH4` and
 `FullNormalHeightRigidity` strictly to admissible base-field chart lines.
@@ -42,7 +42,7 @@ private theorem parameter_bijective (φ : F9 →+* GF81) (t : GF81) (ht : ∀ s,
     decide
 
 /-- Reduced row-echelon pair of base-field vectors in the five-dimensional
-quotient height chart of the full rational normal ten-arc. -/
+quotient height chart of the full rational normal 10-arc. -/
 structure NormalChartLine where
   origin : Fin 10 → F9
   direction : Fin 10 → F9

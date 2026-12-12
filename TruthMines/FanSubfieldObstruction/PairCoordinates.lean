@@ -2,7 +2,7 @@ import TruthMines.FanSubfieldObstruction.PairSynthesis
 import TruthMines.FanSubfieldObstruction.TripleMoment
 
 /-!
-# Pair coordinates for the eleven-point Chowdhury kernel
+# Pair coordinates for the 11-point Chowdhury kernel
 
 For each pair of determinant indices there are nine remaining labels. The
 boundary kernel on their five-subsets is identified with the space of edge

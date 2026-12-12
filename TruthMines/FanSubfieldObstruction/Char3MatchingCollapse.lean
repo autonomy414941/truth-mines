@@ -11,14 +11,14 @@ import TruthMines.ArcMatrixKernelRigidity.ChowdhuryMatrix
 
 This module establishes two exact combinatorial phenomena unique to characteristic `3`:
 
-1. **`char_three_matching_collapse`**: over any field `K` of characteristic `3`, for every
+1. **`char_3_matching_collapse`**: over any field `K` of characteristic `3`, for every
    `n ≥ 1`, any finite set `Y` of cardinality `2 * n + 1`, and any function `f : Finset α → K`
    in the boundary kernel `∀ S ⊆ Y, S.card = n - 1 → ∑ i ∈ Y \ S, f (insert i S) = 0`, the
    alternating `n`-matching sum `matchingSum f p` transforms by the exact permutation sign
    `Equiv.Perm.sign π` under every permutation `π` of `Y`. Consequently, **all** `n`-matchings
    in `Y` have the same alternating sum up to `±1`, so vanishing on a single matching forces
    vanishing on all `(2n + 1)! / (2^n n!)` matchings simultaneously.
-2. **`char_three_seven_point_coboundary_obstruction`**: on `7` points in characteristic `3`, the
+2. **`char_3_coboundary_obstruction_on_7_points`**: on `7` points in characteristic `3`, the
    5-set weight `fiveSetWeight A f = ∑ T ∈ A.powersetCard 3, f T` (`|A| = 5`) vanishes identically
    on the image of the 2-coboundary operator `coboundary2 g T = ∑ E ∈ T.powersetCard 2, g E`,
    while `fiveSetWeight A (fun _ => 1) = 1 ≠ 0` even though `fun _ => 1` lies in the 3-matching
@@ -623,7 +623,7 @@ over any field `K` of characteristic `3`, for every `n ≥ 1`, any finite set `Y
 `2 * n + 1`, and any `f : Finset α → K` in the boundary kernel on `Y`, ANY two `n`-matchings
 `p, p'` in `Y` satisfy `matchingSum f p' = ± matchingSum f p`. In particular, vanishing on a
 single matching implies vanishing on ALL `n`-matchings in `Y`. -/
-theorem char_three_matching_collapse [CharP K 3] {n : ℕ} {Y : Finset α}
+theorem char_3_matching_collapse [CharP K 3] {n : ℕ} {Y : Finset α}
     (hY : Y.card = 2 * n + 1) {f : Finset α → K}
     (hbdry : ∀ S ⊆ Y, S.card = n - 1 → ∑ i ∈ Y \ S, f (insert i S) = 0)
     {p p' : Fin n → α × α} (hp : IsMatchingIn Y p) (hp' : IsMatchingIn Y p') :
@@ -751,13 +751,13 @@ theorem char_three_matching_collapse [CharP K 3] {n : ℕ} {Y : Finset α}
 
 /-- Corollary: in characteristic `3`, if `f` lies in the boundary kernel on a `(2n + 1)`-set `Y`
 and vanishes on ONE `n`-matching `p₀`, then `f` vanishes on EVERY `n`-matching `p` in `Y`. -/
-theorem char_three_matching_zero_of_one [CharP K 3] {n : ℕ} {Y : Finset α}
+theorem char_3_matching_zero_of_one [CharP K 3] {n : ℕ} {Y : Finset α}
     (hY : Y.card = 2 * n + 1) {f : Finset α → K}
     (hbdry : ∀ S ⊆ Y, S.card = n - 1 → ∑ i ∈ Y \ S, f (insert i S) = 0)
     {p₀ : Fin n → α × α} (hp₀ : IsMatchingIn Y p₀) (hzero : matchingSum f p₀ = 0) :
     ∀ p : Fin n → α × α, IsMatchingIn Y p → matchingSum f p = 0 := by
   intro p hp
-  obtain ⟨s, _, hs⟩ := char_three_matching_collapse hY hbdry hp₀ hp
+  obtain ⟨s, _, hs⟩ := char_3_matching_collapse hY hbdry hp₀ hp
   rw [hs, hzero, mul_zero]
 
 end MatchingCollapse

@@ -4,10 +4,10 @@ Formal Lean 4 proofs of universal subfield-arc left-kernel obstructions, charact
 collapse, the 7-point characteristic-3 coboundary obstruction, the unconditional refutation of
 Fan's reduced matching-system rigidity $D_3^{(2)}(9)$ over every characteristic-3 field containing
 $\sqrt{-1}$ (including $\mathbb{F}_{3^{2m}}$ for every $m \ge 1$, in particular $\mathbb{F}_9$ and
-$\mathbb{F}_{81}$), and complete degree-two Chowdhury height rigidity across the eleven-point
-$\mathbb{F}_9$-subfield ten-arc projection families (`Glynn10` and `NRC10`) in $\mathrm{PG}(5, 81)$
-(one point above Fan's unconditional ten-point rank range at $p = 3, k = 6, e = 2$,
-`arXiv:2610.03740v2` §4.4; arbitrary eleven-arcs in $\mathrm{PG}(5, 81)$ and the dimension-30 MDS
+$\mathbb{F}_{81}$), and complete degree-two Chowdhury height rigidity across the 11-point
+$\mathbb{F}_9$-subfield 10-arc projection families (`Glynn10` and `NRC10`) in $\mathrm{PG}(5, 81)$
+(one point above Fan's unconditional 10-point rank range at $p = 3, k = 6, e = 2$,
+`arXiv:2610.03740v2` §4.4; arbitrary 11-arcs in $\mathrm{PG}(5, 81)$ and the dimension-30 MDS
 conjecture over $\mathbb{F}_{81}$ remain open).
 
 ## Structure
@@ -22,8 +22,8 @@ conjecture over $\mathbb{F}_{81}$ remain open).
     $e_{\mathrm{Fan}} = q - 2k + 5$.
   - `liesOnNRC_map_iff`: universal field-extension descent of `LiesOnNRC` along any ring
     homomorphism $\varphi : F \to K$ for all $m$-arcs ($k \ge 2, m \ge k + 2$).
-- `CharThreeMatchingCollapse.lean`:
-  - `char_three_matching_collapse` and `char_three_matching_zero_of_one`: over any field $K$ of
+- `Char3MatchingCollapse.lean`:
+  - `char_3_matching_collapse` and `char_3_matching_zero_of_one`: over any field $K$ of
     characteristic $3$, for every $n \ge 1$, any $(2n+1)$-set $Y$, and any boundary-kernel function
     $f$ on $Y$, every $n$-matching in $Y$ yields the same alternating sum up to $\pm 1$.
   - `fiveSetWeight_coboundary2_eq_zero` and `const_one_in_matching_kernel_and_not_coboundary`:
@@ -31,7 +31,7 @@ conjecture over $\mathbb{F}_{81}$ remain open).
     `fiveSetWeight`.
 - `GlynnFanRefutation.lean`:
   - Explicit computable field `F9` ($\mathbb{F}_9$) and embedding `F9.embedF9` into every
-    characteristic-3 field with $\sqrt{-1}$, plus `exists_sqrt_neg_one_galoisField_three_two_mul`
+    characteristic-3 field with $\sqrt{-1}$, plus `exists_sqrt_neg_one_galoisField_3_2_mul`
     for every `GaloisField 3 (2 * m)` ($m \ge 1$).
   - `glynn_refutes_fan_D32_rigidity` and `glynn_refutes_fan_D32_rigidity_galoisField`: the
     projected Glynn 9-arc $v(t) = (1, t, t^2 + \eta t^6, t^3)$ ($\eta = 1 + i$) in
@@ -67,15 +67,15 @@ kernel vector. On the projected arc, varying $U$ evaluates a single symmetric
 bilinear form for each fixed $P$.
 
 The reconstruction forces a nonzero projected five-set weight for every
-nonzero parent vector. An eleven-point affine NRC supplies one over every
-characteristic-three field with at least eleven elements, including
+nonzero parent vector. An 11-point affine NRC supplies one over every
+characteristic-three field with at least 11 elements, including
 $\mathbb F_{81}$. The rigidity of the parent arc remains open.
 
 - `FiveSetReconstruction.lean` and `TwoCenterWeights.lean` prove the reconstruction and transport formulas.
-- `NrcElevenKernel.lean` and `FiveSetDescent.lean` construct the witness and refute the vanishing proposal. `H4StarSix.Statement` and `MdsGF81DimensionThirty.Statement` record the open targets.
+- `Nrc11Kernel.lean` and `FiveSetDescent.lean` construct the witness and refute the vanishing proposal. `H4Star6.Statement` and `MdsGF81Dimension30.Statement` record the open targets.
 - `TripleMoment.lean`, `PairSynthesis.lean`, and `PairCoordinates.lean` identify the projected bilinear form and prove the two inverse edge formulas and `nonzero_kernel_iff_compatible_pair_data`.
 
-## Lifts of the full Glynn ten-arc
+## Lifts of the full Glynn 10-arc
 
 `GlynnLift.lean` proves that the degree-two Chowdhury kernel is exactly the vanishing of three determinant moments per face. Restriction away from a chosen center detects every nonzero kernel vector and gives a fixed unsigned boundary and a mixed equation linear in the height.
 
@@ -83,19 +83,19 @@ $\mathbb F_{81}$. The rigidity of the parent arc remains open.
 
 `GlynnPencilCertificate.lean` proves projective height normalization and `glynn_line_exclusion_of_certificate`. A basis spanning identity and two factorizations over the base field exclude the entire nonrational part of a certified line.
 
-`GlynnHeightExclusion.lean` proves `glynn_lift_exclusion : GlynnLiftExclusionStatement`. Every arc lift of the full Glynn ten-arc over the quadratic extension has full row rank in the degree-two Chowdhury matrix. More generally, `glynn_height_line_exclusion` excludes nonrational parameters on every admissible base-field height line in every extension. The proof combines the 210 forbidden forms (`GlynnLineCover`), the symmetry paths (`GlynnOrbitPaths`), and the split-row identities on the 71 representatives (`GlynnRepresentativeCertificates`). The rigidity conjecture for arbitrary eleven-arcs is still open.
+`GlynnHeightExclusion.lean` proves `glynn_lift_exclusion : GlynnLiftExclusionStatement`. Every arc lift of the full Glynn 10-arc over the quadratic extension has full row rank in the degree-two Chowdhury matrix. More generally, `glynn_height_line_exclusion` excludes nonrational parameters on every admissible base-field height line in every extension. The proof combines the 210 forbidden forms (`GlynnLineCover`), the symmetry paths (`GlynnOrbitPaths`), and the split-row identities on the 71 representatives (`GlynnRepresentativeCertificates`). The rigidity conjecture for arbitrary 11-arcs is still open.
 
 ## Projected kernels at the MDS-relevant lift
 
 `ProjectionVacuity.lean` shows that, at the lift used for MDS, projected levels carry no information for arcs defined over the base field. If `q = 3e + 3`, every arc of size `r + 2e + 3` in `PG(r+1, q)` has a nowhere-zero left kernel of `M^{↑e}` (`ladder_arc_chowdhury_kernel`). Every `(q+1)`-arc with `2r + 1 ≤ q` has one at `e = q - 2r - 1` (`oval_arc_chowdhury_kernel`). Kernel rigidity for `(q+1)`-arcs is therefore equivalent to classifying them as NRCs (`deficient_oval_rigidity_iff_classification`). That classification gives no `(q+2)`-arc in the next dimension, by gluing two projections (`no_long_arc_of_oval_classification`, `no_long_arc_of_deficient_oval_rigidity`). Any descent proof of `H4*(3^{h-1}+3)` through projections reduces to the classical `(q+1)`-arc classification, so a useful kernel argument has to work at the parent level.
 
-## Lifts of the full rational normal quartic ten-arc
+## Lifts of the full rational normal quartic 10-arc
 
 `NrcFullHeightRigidity.lean` proves `full_normal_height_rigidity : FullNormalHeightRigidity.Statement`
-and `full_normal_h4 : FullNormalH4.Statement`: in the eleven-point `GF(9)`-subfield projection
-family in `PG(5, 81)` over the ten-point `GF(9)`-rational normal quartic (one point above Fan's
-unconditional ten-point rank range at `p = 3, k = 6, e = 2`, `arXiv:2610.03740v2` §4.4), an
-eleven-arc has a nontrivial degree-two Chowdhury left kernel if and only if it lies on a
+and `full_normal_h4 : FullNormalH4.Statement`: in the 11-point `GF(9)`-subfield projection
+family in `PG(5, 81)` over the 10-point `GF(9)`-rational normal quartic (one point above Fan's
+unconditional 10-point rank range at `p = 3, k = 6, e = 2`, `arXiv:2610.03740v2` §4.4), an
+11-arc has a nontrivial degree-two Chowdhury left kernel if and only if it lies on a
 degree-five normal rational curve (`72` reciprocal pole classes out of `1,554,192` admissible
 projective height classes across `21,586` admissible `GF(9)`-lines). The proof combines
 `NrcGaloisQuadratic.lean`, `NrcChartReduction.lean`, `NrcLineCover.lean`, `NrcOrbitPaths.lean`,
@@ -103,8 +103,8 @@ projective height classes across `21,586` admissible `GF(9)`-lines). The proof c
 second-boundary certificates across all `42` nonsingular `PGL(2, 9)` orbits
 (`NrcBlockRigidity.lean`, `NrcRepresentativeRigidity.lean`).
 
-This classification settles `H4*(6)` for the `GF(9)`-subfield ten-arc projection families
-(`Glynn10` and `NRC10`). Arbitrary eleven-arcs in `PG(5, 81)` (`ElevenArcChowdhuryRigidityGF81`)
+This classification settles `H4*(6)` for the `GF(9)`-subfield 10-arc projection families
+(`Glynn10` and `NRC10`). Arbitrary 11-arcs in `PG(5, 81)` (`ElevenArcChowdhuryRigidityGF81`)
 and the dimension-30 MDS conjecture over `GF(81)` (`MdsConjectureGF81DimensionThirty`) remain open.
 
 `Questions.lean` registers the `@[open_question]` propositions and their settlement proofs

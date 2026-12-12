@@ -37,7 +37,7 @@ private theorem lift_map (φ : F9 →+* K) (a : Fin 10 → F9) :
 
 /-- The second coefficient of the minor pencil has a zero row at the center. -/
 def glynnDirection (b : Fin 10 → F9) : Fin 11 → Fin 6 → F9 :=
-  Fin.cons 0 (fun i => Fin.cons (b i) (glynnTen i))
+  Fin.cons 0 (fun i => Fin.cons (b i) (glynn10 i))
 
 /-- Two tests over the base field characterize the arc condition on the entire
 nonrational part of a line. For a six-set containing the center the second
@@ -258,7 +258,7 @@ def DeficientGlynnHeight (φ : F9 →+* K) (h : Fin 10 → K) : Prop :=
 /-- The search descends to projective heights modulo the five coordinate functions. -/
 theorem deficientGlynnHeight_normalize (φ : F9 →+* K) (h : Fin 10 → K)
     (scale : K) (hn : scale ≠ 0) (l : Fin 5 → K) :
-    DeficientGlynnHeight φ (fun i => scale * h i + ∑ j, l j * φ (glynnTen i j)) ↔
+    DeficientGlynnHeight φ (fun i => scale * h i + ∑ j, l j * φ (glynn10 i j)) ↔
       DeficientGlynnHeight φ h := by
   classical
   let P : Matrix (Fin 6) (Fin 6) K := Matrix.of (Fin.cons (Fin.cons scale l)
@@ -274,7 +274,7 @@ theorem deficientGlynnHeight_normalize (φ : F9 →+* K) (h : Fin 10 → K)
   have hs : ∀ i, s i ≠ 0 := by
     intro i
     cases i using Fin.cases <;> simp [s,hn]
-  have he : glynnLift φ (fun i => scale * h i + ∑ j, l j * φ (glynnTen i j)) =
+  have he : glynnLift φ (fun i => scale * h i + ∑ j, l j * φ (glynn10 i j)) =
       fun i => s i • P.mulVec (glynnLift φ h i) := by
     funext i j
     cases i using Fin.cases with
@@ -289,7 +289,7 @@ theorem deficientGlynnHeight_normalize (φ : F9 →+* K) (h : Fin 10 → K)
 /-- The first five finite labels form the coordinate frame for the height quotient. -/
 def glynnFrameLabel (j : Fin 5) : Fin 10 := ⟨j.val, by omega⟩
 
-private def frame : Matrix (Fin 5) (Fin 5) F9 := fun i => glynnTen (glynnFrameLabel i)
+private def frame : Matrix (Fin 5) (Fin 5) F9 := fun i => glynn10 (glynnFrameLabel i)
 
 private def frameInverse : Matrix (Fin 5) (Fin 5) F9 := fun i j =>
   fin9ToF9 (![![1,0,0,0,0], ![8,8,5,7,8], ![2,1,0,1,2],
@@ -304,7 +304,7 @@ theorem deficientGlynnHeight_chart (φ : F9 →+* K) {h : Fin 10 → K}
     (hd : DeficientGlynnHeight φ h) :
     ∃ g, (∀ j, g (glynnFrameLabel j) = 0) ∧ g 5 = 1 ∧ DeficientGlynnHeight φ g := by
   let l := (frameInverse.map φ).mulVec (h ∘ glynnFrameLabel)
-  let g := fun i => h i - ∑ j, l j * φ (glynnTen i j)
+  let g := fun i => h i - ∑ j, l j * φ (glynn10 i j)
   have hid : frame.map φ * frameInverse.map φ = 1 := by
     simpa [Matrix.map_mul, Matrix.map_one] using congrArg (fun M => Matrix.map M φ) frame_identity
   have hvec : (frame.map φ).mulVec l = h ∘ glynnFrameLabel := by

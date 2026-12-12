@@ -1,4 +1,4 @@
-import TruthMines.FanSubfieldObstruction.CharThreeMatchingCollapse
+import TruthMines.FanSubfieldObstruction.Char3MatchingCollapse
 
 /-!
 # Transport of five-set weights through two projections

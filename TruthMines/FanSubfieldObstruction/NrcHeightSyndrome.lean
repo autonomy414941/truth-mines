@@ -2,7 +2,7 @@ import Mathlib.LinearAlgebra.Matrix.Rank
 import TruthMines.FanSubfieldObstruction.NrcReciprocalLift
 
 /-!
-# The projective syndrome of full normal ten-arc lifts
+# The projective syndrome of full normal 10-arc lifts
 
 The extended quartic evaluation code on the projective line over the field
 of nine elements is self-dual. Its five syndromes therefore determine the

@@ -1,23 +1,18 @@
+import Mathlib.Data.Set.Finite.Basic
 import TruthMines.Frontier
-import TruthMines.CollatzBurstMixingAndParadoxicalCollapse.ParadoxicalCollapseAndEquivalences
+import TruthMines.CollatzBurstMixingAndParadoxicalCollapse.OneBitMixingRefutationAndTailRepair
 
 /-!
-# Named Questions and Frontier for Collatz Burst Mixing and Paradoxical Collapse
+# Collatz burst mixing and map balance
 
-This module registers the open frontier propositions for the Collatz conjecture and paradoxical
-accelerated trajectories alongside the pure-kernel refutation of Edward Y. Chang's March 2026
-One-Bit Orbit-Mixing Open Problem (`arXiv:2603.25753v1`, §5.9 Eq. 16), its exact Syracuse
-valuation-reserve repair, the all-depth Map Balance Theorem with parity alternation, Olivier Rozier
-and Claude Terracol's dyadic paradoxical cascade and equivalent bounded-horizon collapse
-(`arXiv:2502.00948v5`, *Discrete Mathematics* 2026), the five-way structural equivalence for the
-Collatz conjecture, and the global all-horizon small-parameter paradoxical thresholds.
+The one-bit orbit-mixing claim fails even for convergent odd starts. The exact
+valuation-reserve criterion remains equivalent to global convergence.
 
 ## Open frontier questions
 * `CollatzGlobalConvergenceQuestion`: every positive integer `n ≥ 1` reaches `1` under iterated
   application of `standardCollatz`.
 * `RozierTerracolParadoxicalFinitenessQuestion`: Rozier and Terracol's finiteness conjecture that
-  only finitely many pairs `(start, steps)` satisfy `IsParadoxicalAccelTrajectory start steps`
-  (proved below to be equivalent to `CollatzBoundedParadoxicalHorizonQuestion`).
+  only finitely many pairs `(start, steps)` satisfy `IsParadoxicalAccelTrajectory start steps`.
 
 ## Settled questions (refuted and proved)
 * `ChangDominantModThirtyTwoBurstEndBalanceQuestion` (**refuted** by
@@ -32,14 +27,6 @@ Collatz conjecture, and the global all-horizon small-parameter paradoxical thres
   and `1` across arbitrarily many dominant burst-ending steps (via two-sided `3`-adic period
   bracketing), together with the floor-sustained Syracuse Diophantine upper aperture and
   mean-halving collapse (`2 * steps ≤ V_steps(n) → n = 1`).
-* `RozierTerracolDyadicCascadeAndBoundedHorizonCollapseSettlement`: pure-arithmetic one-sided
-  multiplicative accumulation of `3^q / 2^E` at `1` from below, Rozier–Terracol Theorem 3.2,
-  exact equivalence between bounded paradoxical horizon and Rozier–Terracol finiteness
-  (`start ≤ 3 ^ steps`), and Rozier–Terracol Corollary 3.3.
-* `CollatzFiveWayStructuralEquivalenceAndParadoxicalThresholdsSettlement`: five-way exact
-  equivalence for `CollatzConjectureStatement`, sharp minimum paradoxical length `steps = 8`,
-  complete length-`8` census `{7, 9, 18, 19, 25}`, and global all-horizon exclusion of paradoxical
-  trajectories with `≤ 4` odd steps.
 -/
 
 set_option autoImplicit false
@@ -61,14 +48,6 @@ Are there only finitely many pairs `(start, steps)` with `start > 2` and `steps 
 @[open_question, search_keys "Paradoxical behavior in Collatz sequences" "Rozier Terracol" "paradoxical Collatz sequences" "arXiv:2502.00948"]
 def RozierTerracolParadoxicalFinitenessQuestion : Prop :=
   {p : ℕ × ℕ | IsParadoxicalAccelTrajectory p.1 p.2}.Finite
-
-/-- Equivalent bounded-horizon formulation of `RozierTerracolParadoxicalFinitenessQuestion`
-(proved equivalent via `paradoxical_start_le_pow_three` in
-`bounded_paradoxical_horizon_iff_finite_paradoxicalTrajectories`): uniform upper bound `maxSteps`
-on the length `steps` of every paradoxical accelerated Collatz trajectory `(start, steps)`. -/
-def CollatzBoundedParadoxicalHorizonQuestion : Prop :=
-  ∃ maxSteps : ℕ, ∀ start steps : ℕ,
-    IsParadoxicalAccelTrajectory start steps → steps ≤ maxSteps
 
 /-! ## Settled questions -/
 
@@ -138,19 +117,19 @@ def ChangDualPolarityConvergentExtremesAndApertureSettlement : Prop :=
     ∃ n stopStep : ℕ,
       minStart < n ∧ n % 2 = 1 ∧ syracuseOrbit n stopStep = 1 ∧
       (∀ t < stopStep, 1 < syracuseOrbit n t) ∧
-      minBurstEnds ≤ (dominantModThirtyTwoBurstEnds n stopStep).card ∧
-      1 ≤ (dominantModThirtyTwoBurstEnds n stopStep).card ∧
-      orbitBurstEndSteps n stopStep = dominantModThirtyTwoBurstEnds n stopStep ∧
-      longGapNineModThirtyTwoBurstEnds n stopStep = ∅) ∧
+      minBurstEnds ≤ (dominantMod32BurstEnds n stopStep).card ∧
+      1 ≤ (dominantMod32BurstEnds n stopStep).card ∧
+      orbitBurstEndSteps n stopStep = dominantMod32BurstEnds n stopStep ∧
+      longGap9Mod32BurstEnds n stopStep = ∅) ∧
   (∀ minStart minBurstEnds : ℕ,
     ∃ n stopStep : ℕ,
       minStart < n ∧ n % 2 = 1 ∧ syracuseOrbit n stopStep = 1 ∧
       (∀ t < stopStep, 1 < syracuseOrbit n t) ∧
-      minBurstEnds ≤ (dominantModThirtyTwoBurstEnds n stopStep).card ∧
-      1 ≤ (dominantModThirtyTwoBurstEnds n stopStep).card ∧
-      orbitBurstEndSteps n stopStep = dominantModThirtyTwoBurstEnds n stopStep ∧
-      longGapNineModThirtyTwoBurstEnds n stopStep =
-        dominantModThirtyTwoBurstEnds n stopStep) ∧
+      minBurstEnds ≤ (dominantMod32BurstEnds n stopStep).card ∧
+      1 ≤ (dominantMod32BurstEnds n stopStep).card ∧
+      orbitBurstEndSteps n stopStep = dominantMod32BurstEnds n stopStep ∧
+      longGap9Mod32BurstEnds n stopStep =
+        dominantMod32BurstEnds n stopStep) ∧
   (∀ {n steps : ℕ}, 1 ≤ n → (∀ t ≤ steps, n ≤ syracuseOrbit n t) →
     2 ^ cumulativeHalvings n steps * n ^ steps ≤ (3 * n + 1) ^ steps ∧
     (1 ≤ steps → 2 * steps ≤ cumulativeHalvings n steps → n = 1))
@@ -158,79 +137,12 @@ def ChangDualPolarityConvergentExtremesAndApertureSettlement : Prop :=
 /-- Unconditional proof of `ChangDualPolarityConvergentExtremesAndApertureSettlement`. -/
 theorem changDualPolarityConvergentExtremesAndApertureSettlement_proved :
     ChangDualPolarityConvergentExtremesAndApertureSettlement :=
-  ⟨fun ha hb => exists_twoSided_pow_two_linear_mod_three_pow ha hb,
-    exists_convergent_all_twentyFive_burstEnd_orbit,
-    exists_convergent_all_nine_burstEnd_orbit,
+  ⟨fun ha hb => exists_twoSided_pow_two_linear_mod_3_pow ha hb,
+    exists_convergent_all_25_burstEnd_orbit,
+    exists_convergent_all_9_burstEnd_orbit,
     fun hPos hFloor =>
       ⟨floorSustained_syracuse_upper_aperture hPos (fun t ht => hFloor t (le_of_lt ht))
         (hFloor _ (le_refl _)),
        fun hSteps hHalv => floorSustained_double_halving_collapses_to_one hPos hSteps hFloor hHalv⟩⟩
-
-/-- **Rozier–Terracol Dyadic Paradoxical Cascade and Equivalent Bounded-Horizon Collapse:**
-Powers `3^oddSteps / 2^totalSteps` accumulate arbitrarily close to `1` from below
-(`marginM / (marginM + 1) ≤ 3^oddSteps / 2^totalSteps < 1`), every `n ≥ 2` with infinite stopping
-time generates paradoxical trajectories `(2^dyadicExp * n, steps)` of arbitrarily large horizon
-`steps ≥ minSteps`, boundedness of paradoxical trajectory lengths is equivalent to finiteness of
-paradoxical pairs (`start ≤ 3 ^ steps`), and either equivalent hypothesis implies
-`CollatzConjectureStatement`. -/
-@[open_question, search_keys "Paradoxical behavior in Collatz sequences" "Rozier Terracol" "arXiv:2502.00948" "infinite stopping time" "one-sided accumulation powers of two and three"]
-def RozierTerracolDyadicCascadeAndBoundedHorizonCollapseSettlement : Prop :=
-  (∀ marginM minOddSteps : ℕ, 1 ≤ marginM →
-    ∃ oddSteps totalSteps : ℕ,
-      minOddSteps ≤ oddSteps ∧ 1 ≤ oddSteps ∧ 1 ≤ totalSteps ∧
-      3 ^ oddSteps < 2 ^ totalSteps ∧
-      marginM * 2 ^ totalSteps ≤ (marginM + 1) * 3 ^ oddSteps) ∧
-  (∀ {n : ℕ}, 2 ≤ n → HasInfiniteStoppingTime n →
-    ∀ minSteps : ℕ, ∃ dyadicExp steps : ℕ,
-      minSteps ≤ steps ∧ IsParadoxicalAccelTrajectory (2 ^ dyadicExp * n) steps) ∧
-  (CollatzBoundedParadoxicalHorizonQuestion ↔ RozierTerracolParadoxicalFinitenessQuestion) ∧
-  (CollatzBoundedParadoxicalHorizonQuestion → CollatzConjectureStatement) ∧
-  (RozierTerracolParadoxicalFinitenessQuestion → CollatzConjectureStatement)
-
-/-- Unconditional proof of `RozierTerracolDyadicCascadeAndBoundedHorizonCollapseSettlement`. -/
-theorem rozierTerracolDyadicCascadeAndBoundedHorizonCollapseSettlement_proved :
-    RozierTerracolDyadicCascadeAndBoundedHorizonCollapseSettlement :=
-  ⟨exists_arbitrarily_large_pow_three_just_below_pow_two,
-    fun hn hInf => infinite_paradoxicalTrajectories_of_infiniteStoppingTime hn hInf,
-    bounded_paradoxical_horizon_iff_finite_paradoxicalTrajectories,
-    collatzConjecture_of_bounded_paradoxical_length,
-    collatzConjecture_of_finite_paradoxicalTrajectories⟩
-
-/-- **Five-Way Collatz Structural Equivalence and Global Small-Parameter Paradoxical Thresholds:**
-Unifies `CollatzConjectureStatement`, Terras finite stopping times, absence of dyadic paradoxical
-cascades, Chang's repaired Syracuse valuation-reserve horizon, and absence of floor-sustained
-subcritical odd Syracuse orbits, while proving unconditionally that `steps = 8` is the minimum
-paradoxical trajectory length with exact starting set `{7, 9, 18, 19, 25}` and that no paradoxical
-trajectory of any length has `≤ 4` odd steps. -/
-@[open_question, search_keys "Collatz conjecture equivalences" "Terras stopping time" "paradoxical Collatz minimum length" "Rozier Terracol" "Syracuse affine remainder"]
-def CollatzFiveWayStructuralEquivalenceAndParadoxicalThresholdsSettlement : Prop :=
-  ((CollatzConjectureStatement ↔ ∀ n : ℕ, 2 ≤ n → HasFiniteStoppingTime n) ∧
-    ((∀ n : ℕ, 2 ≤ n → HasFiniteStoppingTime n) ↔
-      ¬ ∃ n : ℕ, 2 ≤ n ∧ HasInfiniteStoppingTime n ∧
-        ∀ minSteps : ℕ, ∃ dyadicExp steps : ℕ,
-          minSteps ≤ steps ∧ IsParadoxicalAccelTrajectory (2 ^ dyadicExp * n) steps) ∧
-    (CollatzConjectureStatement ↔
-      ∀ n : ℕ, 1 < n → n % 2 = 1 →
-        ∃ steps : ℕ, 1 ≤ steps ∧
-          3 ^ steps * n + syracuseAffineRemainder n steps <
-            2 ^ cumulativeHalvings n steps * n) ∧
-    (CollatzConjectureStatement ↔
-      ¬ ∃ n : ℕ, 1 < n ∧ n % 2 = 1 ∧
-        ∀ steps : ℕ,
-          n ≤ syracuseOrbit n steps ∧
-          2 ^ cumulativeHalvings n steps * n ^ steps ≤ (3 * n + 1) ^ steps)) ∧
-  (∀ start steps : ℕ, steps < 8 → ¬ IsParadoxicalAccelTrajectory start steps) ∧
-  (∀ start : ℕ,
-    IsParadoxicalAccelTrajectory start 8 ↔ start ∈ ({7, 9, 18, 19, 25} : Finset ℕ)) ∧
-  (∀ start steps : ℕ, accelOddCount start steps ≤ 4 →
-    ¬ IsParadoxicalAccelTrajectory start steps)
-
-/-- Unconditional proof of `CollatzFiveWayStructuralEquivalenceAndParadoxicalThresholdsSettlement`. -/
-theorem collatzFiveWayStructuralEquivalenceAndParadoxicalThresholdsSettlement_proved :
-    CollatzFiveWayStructuralEquivalenceAndParadoxicalThresholdsSettlement :=
-  ⟨collatzConjecture_fiveWay_equivalence,
-    not_isParadoxicalAccelTrajectory_lt_eight,
-    isParadoxicalAccelTrajectory_eight_iff,
-    not_isParadoxicalAccelTrajectory_of_oddCount_le_four⟩
 
 end CollatzBurstMixingAndParadoxicalCollapse

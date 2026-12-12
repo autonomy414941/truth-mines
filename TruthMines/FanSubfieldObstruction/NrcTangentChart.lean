@@ -97,7 +97,7 @@ end TruthMines.FanSubfieldObstruction.NrcSecant.TangentData
 On the model rational-tangent line, the nine affine labels carry height `x^5`
 and the point at infinity carries the parameter `t`. Quartic interpolation on
 each five-set expresses every six-point determinant ratio as an affine-linear
-function of `t` over the nine-element field.
+function of `t` over the 9-element field.
 -/
 
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
@@ -184,7 +184,7 @@ variable {K : Type*} [Field K]
 def tangentHeight (φ : F9 →+* K) (t : K) (u : Fin 10) : K :=
   φ (tangentDirection false u) + t * φ (tangentDirection true u)
 
-/-- Eleven-point lift along the model rational-tangent line at infinity. -/
+/-- 11-point lift along the model rational-tangent line at infinity. -/
 def tangentLift (φ : F9 →+* K) (t : K) : Fin 11 → Fin 6 → K :=
   normalLift φ (tangentHeight φ t)
 

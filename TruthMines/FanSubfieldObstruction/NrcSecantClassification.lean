@@ -36,7 +36,7 @@ theorem mixed_false_positive_gf81 :
       IsArc (lift φ t) ∧ ¬ ReciprocalClass φ (height φ t) ∧ ¬ LiesOnNRC (lift φ t) ∧
       (∃ x, InHeightPencil (lift φ t) 0 pivot x ∧ ∃ C, C.card = 5 ∧ 0 ∉ C ∧ x C ≠ 0) ∧
       ∀ y, InChowdhuryLeftKernel (lift φ t) 2 y → ∀ C, C.card = 5 → y C = 0 := by
-  obtain ⟨i,hi⟩ := exists_sqrt_neg_one_galoisField_three_two_mul 2 (by decide)
+  obtain ⟨i,hi⟩ := exists_sqrt_neg_one_galoisField_3_2_mul 2 (by decide)
   let φ : F9 →+* GaloisField 3 4 := F9.embedF9 i hi
   obtain ⟨t,ht,hp⟩ := exists_nonpole_gf81 φ
   obtain ⟨ha,hm,_,hn,hr⟩ := secant_classification φ t ht

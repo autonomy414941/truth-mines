@@ -203,7 +203,7 @@ private theorem totientFiber_card_eq_odd_add_even (k : ℕ) :
   exact (Finset.card_filter_add_card_filter_not (s := totientFiberFinset k)
     (p := fun n => n % 2 = 0)).symm
 
-private theorem odd_totient_empty_of_odd_ge_three {q : ℕ} (hq3 : 3 ≤ q) (hq_odd : q % 2 = 1) :
+private theorem odd_totient_empty_of_odd_ge_3 {q : ℕ} (hq3 : 3 ≤ q) (hq_odd : q % 2 = 1) :
     totientFiberFinset q = ∅ := by
   rw [Finset.eq_empty_iff_forall_notMem]
   intro n hn
@@ -273,7 +273,7 @@ private theorem evenTotientFiber_two_pow_mul_odd_card_eq {q : ℕ}
       simp only [Nat.add_zero, pow_one, Finset.Icc_self, Finset.sum_singleton]
       rw [evenTotientFiber_two_mul_card_eq (by omega)]
       have hemp : evenTotientFiberFinset q = ∅ := by
-        simp [evenTotientFiberFinset, odd_totient_empty_of_odd_ge_three hq3 hq_odd]
+        simp [evenTotientFiberFinset, odd_totient_empty_of_odd_ge_3 hq3 hq_odd]
       simp [hemp]
   | succ d ih =>
       have hs_prev : 1 ≤ 1 + d := by omega
@@ -752,7 +752,7 @@ theorem odd_totient_eq_two_pow_iff {F d : ℕ} :
 
 /-- **Euler's `F_5 = 2^32 + 1 = 641 * 6700417` Phase Transition**:
 At `d = 32`, `oddTotientFiberFinset (2 ^ 32) = ∅` because `641 ∣ fermatNumber 5`. -/
-theorem oddTotient_two_pow_thirtyTwo_empty :
+theorem oddTotient_two_pow_32_empty :
     ¬ (fermatNumber 5).Prime ∧ oddTotientFiberFinset (2 ^ 32) = ∅ := by
   have hnot_p : ¬ (fermatNumber 5).Prime := by
     intro hp
@@ -963,7 +963,7 @@ private theorem decompose_odd_totient_two_pow_mul_prime {q : ℕ}
           · simp at hm'_tot_eq
             have : m' ∈ totientFiberFinset q :=
               (mem_totientFiberFinset_iff (by omega)).mpr hm'_tot_eq
-            rw [odd_totient_empty_of_odd_ge_three hq_ge3 hq_odd] at this
+            rw [odd_totient_empty_of_odd_ge_3 hq_ge3 hq_odd] at this
             simp at this
           · omega
         have hpe_odd : (p ^ e) % 2 = 1 := by

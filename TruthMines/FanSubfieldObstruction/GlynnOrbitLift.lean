@@ -23,7 +23,7 @@ set_option maxHeartbeats 0
 private theorem unit_action : ∀ (g : Fin 4) j i,
     pad (entry g.castSucc j) i =
     (glynnMonomialGenerator g).act (.id F9) (unitHeight j) i +
-      ∑ k, shiftEntry g j k * glynnTen i k := by decide +kernel
+      ∑ k, shiftEntry g j k * glynn10 i k := by decide +kernel
 
 private theorem expand (n : Nat) (i : Fin 10) :
     decode n i = ∑ j : Fin 5, fieldDigit n j.val * unitHeight j i := by
@@ -31,7 +31,7 @@ private theorem expand (n : Nat) (i : Fin 10) :
 
 private theorem image_action (g : Fin 4) (n : Nat) (i : Fin 10) :
     pad (read (image g.castSucc n)) i =
-      (glynnMonomialGenerator g).act (.id F9) (decode n) i + ∑ k, shift g n k * glynnTen i k := by
+      (glynnMonomialGenerator g).act (.id F9) (decode n) i + ∑ k, shift g n k * glynn10 i k := by
   calc
     _ = ∑ j : Fin 5, fieldDigit n j.val * pad (entry g.castSucc j) i := by
       by_cases hi : i.val < 5 <;> simp [pad,hi,read_image]
@@ -57,7 +57,7 @@ private theorem lift_combination (g : Fin 4) (u v w : Nat) (a b : F9)
     (i : Fin 10) :
     decode w i = a * (glynnMonomialGenerator g).act (.id F9) (decode u) i +
       b * (glynnMonomialGenerator g).act (.id F9) (decode v) i +
-      ∑ k, (a * shift g u k + b * shift g v k) * glynnTen i k := by
+      ∑ k, (a * shift g u k + b * shift g v k) * glynn10 i k := by
   have hw : decode w i =
       a * pad (read (image g.castSucc u)) i + b * pad (read (image g.castSucc v)) i := by
     by_cases hi : i.val < 5

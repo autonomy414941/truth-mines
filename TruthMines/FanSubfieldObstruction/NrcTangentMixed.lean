@@ -4,7 +4,7 @@ import TruthMines.FanSubfieldObstruction.NrcTangentChart
 # Parameter-independent mixed kernel on the rational-tangent model line
 
 Because the nine affine points together with the projection center form a
-ten-point normal rational quintic over `GF(9)`, the mixed height pencil on
+10-point normal rational quintic over `GF(9)`, the mixed height pencil on
 the infinity tangent line admits a constant nonzero base-field null vector
 supported strictly on five-sets avoiding infinity.
 -/

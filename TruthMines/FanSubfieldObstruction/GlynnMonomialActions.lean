@@ -99,7 +99,7 @@ structure GlynnMonomial where
   nonzero : ∀ i, scale i ≠ 0
   change : Matrix (Fin 5) (Fin 5) F9
   invertible : change.det ≠ 0
-  preserves : ∀ i, scale i • change.mulVec (glynnTen (perm i)) = glynnTen i
+  preserves : ∀ i, scale i • change.mulVec (glynn10 (perm i)) = glynn10 i
 
 def GlynnMonomial.act (g : GlynnMonomial) (φ : F9 →+* K) (h : Fin 10 → K) (i : Fin 10) :=
   φ (g.scale i) * h (g.perm i)
@@ -191,7 +191,7 @@ private theorem nonzero_factors : ∀ g i, fin9ToF9 (pointFactors g i) ≠ 0 := 
 
 set_option maxRecDepth 100000 in
 private theorem fixed_points : ∀ g i, fin9ToF9 (pointFactors g i) •
-    (changeOf g).mulVec (glynnTen (permutationTable g i)) = glynnTen i := by decide +kernel
+    (changeOf g).mulVec (glynn10 (permutationTable g i)) = glynn10 i := by decide +kernel
 
 /-- Translation by one, translation by a square root of minus one,
 multiplication by that root, and inversion on the projective parameter line. -/

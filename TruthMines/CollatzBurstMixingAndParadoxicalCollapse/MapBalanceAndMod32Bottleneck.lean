@@ -8,7 +8,7 @@ Syracuse map `S(n) = (3 n + 1) / 2 ^ v₂(3 n + 1)`, proving and refining Edward
 Balance Theorem and mod-`32` single-bit bottleneck (`arXiv:2603.25753v1`, March 2026, §§4–5):
 
 1. **Mod-`32` Single-Bit Bottleneck in the Dominant `n ≡ 1 (mod 8)` Class
-   (`dominantClass_burstEnd_mod_thirtyTwo`, `dominantClass_gap_dichotomy`)**:
+   (`dominantClass_burstEnd_mod_32`, `dominantClass_gap_dichotomy`)**:
    - `syracuseHalving n = 2 ↔ n % 8 = 1`, with `S(n) = (3 n + 1) / 4`.
    - Within `n % 8 = 1`, `n` terminates a burst (`isBurstOdd n` and `isGapOdd (S n)`) if and only
      if `n % 32 = 9` (long gap `G ≥ 2`, `S(n) % 8 = 7`) or `n % 32 = 25` (short gap `G = 1`,
@@ -44,32 +44,32 @@ theorem odd_of_two_le_syracuseHalving {n : ℕ} (hGe : 2 ≤ syracuseHalving n) 
     n % 2 = 1 :=
   odd_of_one_le_syracuseHalving (by omega)
 
-theorem syracuseHalving_eq_one_iff_mod_four {n : ℕ} :
+theorem syracuseHalving_eq_1_iff_mod_4 {n : ℕ} :
     syracuseHalving n = 1 ↔ n % 4 = 3 := by
   constructor
   · intro hEq
     have hOdd : n % 2 = 1 := odd_of_one_le_syracuseHalving (by omega)
-    exact (isGapOdd_iff_mod_four hOdd).mp (by simp [isGapOdd, hEq])
+    exact (isGapOdd_iff_mod_4 hOdd).mp (by simp [isGapOdd, hEq])
   · intro hMod
     have hOdd : n % 2 = 1 := by omega
-    have hGap := (isGapOdd_iff_mod_four hOdd).mpr hMod
+    have hGap := (isGapOdd_iff_mod_4 hOdd).mpr hMod
     unfold isGapOdd at hGap
     exact decide_eq_true_eq.mp hGap
 
-theorem two_le_syracuseHalving_iff_mod_four {n : ℕ} :
+theorem two_le_syracuseHalving_iff_mod_4 {n : ℕ} :
     2 ≤ syracuseHalving n ↔ n % 4 = 1 := by
   constructor
   · intro hGe
     have hOdd : n % 2 = 1 := odd_of_two_le_syracuseHalving hGe
-    exact (isBurstOdd_iff_mod_four hOdd).mp (by simp [isBurstOdd, hGe])
+    exact (isBurstOdd_iff_mod_4 hOdd).mp (by simp [isBurstOdd, hGe])
   · intro hMod
     have hOdd : n % 2 = 1 := by omega
-    have hBurst := (isBurstOdd_iff_mod_four hOdd).mpr hMod
+    have hBurst := (isBurstOdd_iff_mod_4 hOdd).mpr hMod
     unfold isBurstOdd at hBurst
     exact decide_eq_true_eq.mp hBurst
 
 /-- `v₂(3 n + 1) = 2` holds if and only if `n ≡ 1 (mod 8)`. -/
-theorem syracuseHalving_eq_two_iff_mod_eight {n : ℕ} :
+theorem syracuseHalving_eq_2_iff_mod_8 {n : ℕ} :
     syracuseHalving n = 2 ↔ n % 8 = 1 := by
   constructor
   · intro hEq
@@ -82,13 +82,13 @@ theorem syracuseHalving_eq_two_iff_mod_eight {n : ℕ} :
     have hProd : 2 ^ 2 * ((3 * n + 1) / 4) = 3 * n + 1 := by omega
     exact (syracuseHalving_and_step_eq hProd hOddQuot).1
 
-theorem syracuseStep_of_mod_eight_eq_one {n : ℕ} (hMod : n % 8 = 1) :
+theorem syracuseStep_of_mod_8_eq_1 {n : ℕ} (hMod : n % 8 = 1) :
     syracuseStep n = (3 * n + 1) / 4 := by
   have hOddQuot : ((3 * n + 1) / 4) % 2 = 1 := by omega
   have hProd : 2 ^ 2 * ((3 * n + 1) / 4) = 3 * n + 1 := by omega
   exact (syracuseHalving_and_step_eq hProd hOddQuot).2
 
-theorem syracuseHalving_eq_three_iff_mod_sixteen {n : ℕ} :
+theorem syracuseHalving_eq_3_iff_mod_16 {n : ℕ} :
     syracuseHalving n = 3 ↔ (3 * n + 1) % 16 = 8 := by
   constructor
   · intro hEq
@@ -103,13 +103,13 @@ theorem syracuseHalving_eq_three_iff_mod_sixteen {n : ℕ} :
     have hProd : 2 ^ 3 * ((3 * n + 1) / 8) = 3 * n + 1 := by omega
     exact (syracuseHalving_and_step_eq hProd hOddQuot).1
 
-theorem syracuseStep_of_halving_eq_three {n : ℕ} (hMod : (3 * n + 1) % 16 = 8) :
+theorem syracuseStep_of_halving_eq_3 {n : ℕ} (hMod : (3 * n + 1) % 16 = 8) :
     syracuseStep n = (3 * n + 1) / 8 := by
   have hOddQuot : ((3 * n + 1) / 8) % 2 = 1 := by omega
   have hProd : 2 ^ 3 * ((3 * n + 1) / 8) = 3 * n + 1 := by omega
   exact (syracuseHalving_and_step_eq hProd hOddQuot).2
 
-theorem shortGap_of_mod_eight_three {m : ℕ} (hMod : m % 8 = 3) :
+theorem shortGap_of_mod_8_eq_3 {m : ℕ} (hMod : m % 8 = 3) :
     syracuseHalving m = 1 ∧ syracuseStep m % 4 = 1 := by
   have hOddQuot : ((3 * m + 1) / 2) % 2 = 1 := by omega
   have hProd : 2 ^ 1 * ((3 * m + 1) / 2) = 3 * m + 1 := by omega
@@ -118,7 +118,7 @@ theorem shortGap_of_mod_eight_three {m : ℕ} (hMod : m % 8 = 3) :
   rw [hs]
   omega
 
-theorem longGap_of_mod_eight_seven {m : ℕ} (hMod : m % 8 = 7) :
+theorem longGap_of_mod_8_eq_7 {m : ℕ} (hMod : m % 8 = 7) :
     syracuseHalving m = 1 ∧ syracuseStep m % 4 = 3 := by
   have hOddQuot : ((3 * m + 1) / 2) % 2 = 1 := by omega
   have hProd : 2 ^ 1 * ((3 * m + 1) / 2) = 3 * m + 1 := by omega
@@ -130,12 +130,12 @@ theorem longGap_of_mod_eight_seven {m : ℕ} (hMod : m % 8 = 7) :
 /-- **Mod-`32` Single-Bit Bottleneck (`arXiv:2603.25753v1`, Theorem 4.2(iii) & §5.1)**:
 For `n ≡ 1 (mod 8)`, `n` terminates a burst (`isBurstOdd n` and `isGapOdd (syracuseStep n)`) if and
 only if `n % 32 = 9` or `n % 32 = 25`. -/
-theorem dominantClass_burstEnd_mod_thirtyTwo {n : ℕ} (hDom : n % 8 = 1) :
+theorem dominantClass_burstEnd_mod_32 {n : ℕ} (hDom : n % 8 = 1) :
     (isBurstOdd n = true ∧ isGapOdd (syracuseStep n) = true) ↔
       (n % 32 = 9 ∨ n % 32 = 25) := by
   have hOdd : n % 2 = 1 := by omega
-  have hStep := syracuseStep_of_mod_eight_eq_one hDom
-  rw [isBurstOdd_iff_mod_four hOdd, isGapOdd_iff_mod_four (syracuseStep_mod_two n), hStep]
+  have hStep := syracuseStep_of_mod_8_eq_1 hDom
+  rw [isBurstOdd_iff_mod_4 hOdd, isGapOdd_iff_mod_4 (syracuseStep_mod_two n), hStep]
   omega
 
 /-- **Mod-`32` Bit-`4` Gap Dichotomy (`arXiv:2603.25753v1`, Eq. 8)**:
@@ -151,22 +151,22 @@ theorem dominantClass_gap_dichotomy (n : ℕ) :
         isGapOdd (syracuseStep n) = true ∧
         isBurstOdd (syracuseStep (syracuseStep n)) = true) := by
   constructor
-  · intro hNine
+  · intro h9Residue
     have hDom : n % 8 = 1 := by omega
-    have hStep := syracuseStep_of_mod_eight_eq_one hDom
+    have hStep := syracuseStep_of_mod_8_eq_1 hDom
     have hMod8 : syracuseStep n % 8 = 7 := by rw [hStep]; omega
-    rcases longGap_of_mod_eight_seven hMod8 with ⟨_, hNextMod4⟩
+    rcases longGap_of_mod_8_eq_7 hMod8 with ⟨_, hNextMod4⟩
     exact ⟨hMod8,
-      (isGapOdd_iff_mod_four (syracuseStep_mod_two n)).mpr (by omega),
-      (isGapOdd_iff_mod_four (syracuseStep_mod_two _)).mpr hNextMod4⟩
-  · intro hTwentyFive
+      (isGapOdd_iff_mod_4 (syracuseStep_mod_two n)).mpr (by omega),
+      (isGapOdd_iff_mod_4 (syracuseStep_mod_two _)).mpr hNextMod4⟩
+  · intro h25Residue
     have hDom : n % 8 = 1 := by omega
-    have hStep := syracuseStep_of_mod_eight_eq_one hDom
+    have hStep := syracuseStep_of_mod_8_eq_1 hDom
     have hMod8 : syracuseStep n % 8 = 3 := by rw [hStep]; omega
-    rcases shortGap_of_mod_eight_three hMod8 with ⟨_, hNextMod4⟩
+    rcases shortGap_of_mod_8_eq_3 hMod8 with ⟨_, hNextMod4⟩
     exact ⟨hMod8,
-      (isGapOdd_iff_mod_four (syracuseStep_mod_two n)).mpr (by omega),
-      (isBurstOdd_iff_mod_four (syracuseStep_mod_two _)).mpr hNextMod4⟩
+      (isGapOdd_iff_mod_4 (syracuseStep_mod_two n)).mpr (by omega),
+      (isBurstOdd_iff_mod_4 (syracuseStep_mod_two _)).mpr hNextMod4⟩
 
 /-! ## Section 2: Exact Lift-Shift Laws and Depth-Determined Burst–Gap Residues -/
 
@@ -287,7 +287,7 @@ def boundaryGapCoeff (depth : ℕ) : ℕ :=
 def boundaryGapResidue (depth : ℕ) : ℕ :=
   (boundaryGapCoeff depth * 2 ^ (depth - 2) - 1) / 3
 
-private lemma pow_two_mod_three (k : ℕ) :
+private lemma pow_two_mod_3 (k : ℕ) :
     (k % 2 = 0 → 2 ^ k % 3 = 1) ∧ (k % 2 = 1 → 2 ^ k % 3 = 2) := by
   induction k with
   | zero => simp
@@ -318,9 +318,9 @@ theorem unique_boundary_gapBurst {depth : ℕ} (hDepth : 4 ≤ depth) :
   have hModThree : (boundaryGapCoeff depth * 2 ^ (depth - 2)) % 3 = 1 := by
     unfold boundaryGapCoeff
     by_cases hOddD : depth % 2 = 1
-    · have hPow2 := (pow_two_mod_three (depth - 2)).2 (by omega)
+    · have hPow2 := (pow_two_mod_3 (depth - 2)).2 (by omega)
       simp only [hOddD, ↓reduceIte]; omega
-    · have hPow1 := (pow_two_mod_three (depth - 2)).1 (by omega)
+    · have hPow1 := (pow_two_mod_3 (depth - 2)).1 (by omega)
       simp only [hOddD, ↓reduceIte]; omega
   have hCoeffPos : 7 ≤ boundaryGapCoeff depth ∧ boundaryGapCoeff depth ≤ 11 := by
     unfold boundaryGapCoeff
@@ -357,13 +357,13 @@ theorem unique_boundary_gapBurst {depth : ℕ} (hDepth : 4 ≤ depth) :
     have hStepEqCoeff : syracuseStep r = boundaryGapCoeff depth := by
       unfold boundaryGapCoeff
       by_cases hOddD : depth % 2 = 1
-      · have hPow2 := (pow_two_mod_three (depth - 2)).2 (by omega)
+      · have hPow2 := (pow_two_mod_3 (depth - 2)).2 (by omega)
         simp only [hOddD, ↓reduceIte]
         rcases hCases with h3 | h7 | h11
         · rw [h3] at hModR; omega
         · rw [h7] at hModR; omega
         · exact h11
-      · have hPow1 := (pow_two_mod_three (depth - 2)).1 (by omega)
+      · have hPow1 := (pow_two_mod_3 (depth - 2)).1 (by omega)
         simp only [hOddD, ↓reduceIte]
         rcases hCases with h3 | h7 | h11
         · rw [h3] at hModR; omega
@@ -372,7 +372,7 @@ theorem unique_boundary_gapBurst {depth : ℕ} (hDepth : 4 ≤ depth) :
     rw [hStepEqCoeff, ← hThreeMul] at hEqR
     omega
 
-private lemma depthFive_short_and_long_eq :
+private lemma depth5_short_and_long_eq :
     depthShortGapResidues 5 = {25, 29} ∧ depthLongGapResidues 5 = {9} := by
   have hShortChar : ∀ r : ℕ,
       isDepthShortGapBurst 5 r = true ↔
@@ -384,19 +384,19 @@ private lemma depthFive_short_and_long_eq :
     · rintro ⟨⟨hv2, hv5, _⟩, hm8⟩
       have hvCases : syracuseHalving r = 2 ∨ syracuseHalving r = 3 := by omega
       rcases hvCases with h2 | h3
-      · have hr8 := syracuseHalving_eq_two_iff_mod_eight.mp h2
-        rw [syracuseStep_of_mod_eight_eq_one hr8] at hm8
+      · have hr8 := syracuseHalving_eq_2_iff_mod_8.mp h2
+        rw [syracuseStep_of_mod_8_eq_1 hr8] at hm8
         exact Or.inl ⟨hr8, hm8⟩
-      · have hr16 := syracuseHalving_eq_three_iff_mod_sixteen.mp h3
-        rw [syracuseStep_of_halving_eq_three hr16] at hm8
+      · have hr16 := syracuseHalving_eq_3_iff_mod_16.mp h3
+        rw [syracuseStep_of_halving_eq_3 hr16] at hm8
         exact Or.inr ⟨hr16, hm8⟩
     · rintro (⟨hr8, hm8⟩ | ⟨hr16, hm8⟩)
-      · have hv := syracuseHalving_eq_two_iff_mod_eight.mpr hr8
-        have hs := syracuseStep_of_mod_eight_eq_one hr8
+      · have hv := syracuseHalving_eq_2_iff_mod_8.mpr hr8
+        have hs := syracuseStep_of_mod_8_eq_1 hr8
         rw [hv, hs]
         exact ⟨⟨by omega, by omega, by omega⟩, hm8⟩
-      · have hv := syracuseHalving_eq_three_iff_mod_sixteen.mpr hr16
-        have hs := syracuseStep_of_halving_eq_three hr16
+      · have hv := syracuseHalving_eq_3_iff_mod_16.mpr hr16
+        have hs := syracuseStep_of_halving_eq_3 hr16
         rw [hv, hs]
         exact ⟨⟨by omega, by omega, by omega⟩, hm8⟩
   have hLongChar : ∀ r : ℕ,
@@ -409,19 +409,19 @@ private lemma depthFive_short_and_long_eq :
     · rintro ⟨⟨hv2, hv5, _⟩, hm8⟩
       have hvCases : syracuseHalving r = 2 ∨ syracuseHalving r = 3 := by omega
       rcases hvCases with h2 | h3
-      · have hr8 := syracuseHalving_eq_two_iff_mod_eight.mp h2
-        rw [syracuseStep_of_mod_eight_eq_one hr8] at hm8
+      · have hr8 := syracuseHalving_eq_2_iff_mod_8.mp h2
+        rw [syracuseStep_of_mod_8_eq_1 hr8] at hm8
         exact Or.inl ⟨hr8, hm8⟩
-      · have hr16 := syracuseHalving_eq_three_iff_mod_sixteen.mp h3
-        rw [syracuseStep_of_halving_eq_three hr16] at hm8
+      · have hr16 := syracuseHalving_eq_3_iff_mod_16.mp h3
+        rw [syracuseStep_of_halving_eq_3 hr16] at hm8
         exact Or.inr ⟨hr16, hm8⟩
     · rintro (⟨hr8, hm8⟩ | ⟨hr16, hm8⟩)
-      · have hv := syracuseHalving_eq_two_iff_mod_eight.mpr hr8
-        have hs := syracuseStep_of_mod_eight_eq_one hr8
+      · have hv := syracuseHalving_eq_2_iff_mod_8.mpr hr8
+        have hs := syracuseStep_of_mod_8_eq_1 hr8
         rw [hv, hs]
         exact ⟨⟨by omega, by omega, by omega⟩, hm8⟩
-      · have hv := syracuseHalving_eq_three_iff_mod_sixteen.mpr hr16
-        have hs := syracuseStep_of_halving_eq_three hr16
+      · have hv := syracuseHalving_eq_3_iff_mod_16.mpr hr16
+        have hs := syracuseStep_of_halving_eq_3 hr16
         rw [hv, hs]
         exact ⟨⟨by omega, by omega, by omega⟩, hm8⟩
   have hShortDec :
@@ -856,7 +856,7 @@ theorem card_depthShort_and_Long_gapResidues {depth : ℕ} (hDepth : 5 ≤ depth
   induction extra with
   | zero =>
       change (depthShortGapResidues 5).card = 2 ∧ (depthLongGapResidues 5).card = 1
-      rw [depthFive_short_and_long_eq.1, depthFive_short_and_long_eq.2]
+      rw [depth5_short_and_long_eq.1, depth5_short_and_long_eq.2]
       decide
   | succ k ih =>
       have hk5 : 5 ≤ 5 + k := by omega

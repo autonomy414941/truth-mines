@@ -10,7 +10,7 @@ open TruthMines.ArcMatrixKernelRigidity
 
 variable {K : Type*} [Field K]
 
-/-- For any monic irreducible quadratic over the nine-element field and any
+/-- For any monic irreducible quadratic over the 9-element field and any
 nonrational parameter in any extension, the lift is an arc. Its parent has
 a nonzero kernel precisely when the numerator cancels a root of the
 denominator, which is also precisely when the arc lies on a normal rational curve. -/

@@ -4,7 +4,7 @@ import TruthMines.FanSubfieldObstruction.NrcSecantChart
 # Arc condition along the full subfield NRC secant
 
 For each six-point minor, at least one of its two subfield coefficients
-is nonzero. Thus every nonrational parameter gives an eleven-arc.
+is nonzero. Thus every nonrational parameter gives an 11-arc.
 -/
 
 namespace TruthMines.FanSubfieldObstruction.NrcSecant

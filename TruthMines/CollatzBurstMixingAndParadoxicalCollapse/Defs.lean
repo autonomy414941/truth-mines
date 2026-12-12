@@ -562,7 +562,7 @@ def isGapOdd (n : ℕ) : Bool :=
 def isBurstEndingStep (n step : ℕ) : Bool :=
   isBurstOdd (syracuseOrbit n step) && isGapOdd (syracuseOrbit n (step + 1))
 
-theorem isBurstOdd_iff_mod_four {n : ℕ} (hOdd : n % 2 = 1) :
+theorem isBurstOdd_iff_mod_4 {n : ℕ} (hOdd : n % 2 = 1) :
     isBurstOdd n = true ↔ n % 4 = 1 := by
   unfold isBurstOdd syracuseHalving
   simp only [decide_eq_true_eq]
@@ -580,7 +580,7 @@ theorem isBurstOdd_iff_mod_four {n : ℕ} (hOdd : n % 2 = 1) :
     rw [twoValuation_even_pos (by omega) hNextEven]
     omega
 
-theorem isGapOdd_iff_mod_four {n : ℕ} (hOdd : n % 2 = 1) :
+theorem isGapOdd_iff_mod_4 {n : ℕ} (hOdd : n % 2 = 1) :
     isGapOdd n = true ↔ n % 4 = 3 := by
   unfold isGapOdd syracuseHalving
   simp only [decide_eq_true_eq]

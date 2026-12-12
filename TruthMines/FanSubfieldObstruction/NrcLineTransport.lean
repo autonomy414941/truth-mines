@@ -4,9 +4,9 @@ import TruthMines.FanSubfieldObstruction.GlynnMonomialActions
 /-!
 # `PGL(2, 9)` monomial symmetries and line transport on rational normal quartic lifts
 
-Projectivities of `PG(1, 9)` act by monomial matrices on the ten-point rational
+Projectivities of `PG(1, 9)` act by monomial matrices on the 10-point rational
 normal quartic `base` in `PG(4, 9)`, pulling back to a monomial action on
-ten-point height vectors over every extension field `K` of `GF(9)`. Combining a
+10-point height vectors over every extension field `K` of `GF(9)`. Combining a
 monomial symmetry with a nonsingular `2 × 2` base-field parameter change and
 quartic coordinate shifts transports height rigidity between reduced
 `NormalChartLine`s across every `PGL(2, 9)` orbit edge.
@@ -23,7 +23,7 @@ def NormalHeightRigid {K : Type*} [Field K] (φ : F9 →+* K) (h : Fin 10 → K)
   (∃ y, InChowdhuryLeftKernel (normalLift φ h) 2 y ∧ ∃ C, C.card = 5 ∧ y C ≠ 0) ↔
     ReciprocalClass φ h
 
-/-- A monomial projectivity fixing the ten-point rational normal quartic `base` over `GF(9)`. -/
+/-- A monomial projectivity fixing the 10-point rational normal quartic `base` over `GF(9)`. -/
 structure NrcMonomial where
   perm : Equiv.Perm (Fin 10)
   scale : Fin 10 → F9
@@ -32,7 +32,7 @@ structure NrcMonomial where
   invertible : change.det ≠ 0
   preserves : ∀ i, scale i • change.mulVec (base (perm i)) = base i
 
-/-- Pullback action of `NrcMonomial` on ten-point height vectors over an extension field. -/
+/-- Pullback action of `NrcMonomial` on 10-point height vectors over an extension field. -/
 def NrcMonomial.act {K : Type*} [Field K] (g : NrcMonomial) (φ : F9 →+* K)
     (h : Fin 10 → K) (i : Fin 10) : K :=
   φ (g.scale i) * h (g.perm i)

@@ -54,7 +54,7 @@ private theorem wt_first : ∀ s : Fin 29, wt s 0 = 1 := by decide
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 private theorem base_relation : ∀ (s : Fin 29) (j : Fin 5),
-    ∑ i : Fin 6, wt s i * glynnTen (pt s i).castSucc j = 0 := by decide
+    ∑ i : Fin 6, wt s i * glynn10 (pt s i).castSucc j = 0 := by decide
 
 private def chartCoeff (s : Fin 29) (j : Fin 4) : F9 :=
   ∑ i : Fin 6, if (pt s i).val = 5+j.val then wt s i else 0
@@ -103,10 +103,10 @@ private theorem residual_cover (v : Fin 4 → F9) :
 /-- In every extension, a lift fails a six-point minor if the first nine
 heights are defined over the base field up to scale and addition of any
 coordinate function. The tenth height is arbitrary. -/
-theorem glynn_affine_nine_forbid_rational_ratios {K : Type*} [Field K]
+theorem glynn_affine_9_forbid_rational_ratios {K : Type*} [Field K]
     (φ : F9 →+* K) (h : Fin 10 → K) (l : Fin 5 → K) (scale : K) (g : Fin 9 → F9)
     (hh : ∀ i : Fin 9, h i.castSucc =
-      (∑ j : Fin 5, l j * φ (glynnTen i.castSucc j)) + scale * φ (g i)) :
+      (∑ j : Fin 5, l j * φ (glynn10 i.castSucc j)) + scale * φ (g i)) :
     ¬ IsArc (glynnLift φ h) := by
   obtain ⟨s,hs⟩ := residual_cover (fun j => ∑ k, residual j k * g k)
   have hchart : (∑ i, wt s i * g (pt s i)) = 0 := by
@@ -126,7 +126,7 @@ theorem glynn_affine_nine_forbid_rational_ratios {K : Type*} [Field K]
     exact labels_inj s (Fin.castSucc_inj.mp (Fin.succ_inj.mp hij))
   let M : Matrix (Fin 6) (Fin 6) K := Matrix.of (fun i => glynnLift φ h (lab i))
   let w : Fin 6 → K := fun i => φ (wt s i)
-  have hbase (j : Fin 5) : (∑ i : Fin 6, w i * φ (glynnTen (pt s i).castSucc j)) = 0 := by
+  have hbase (j : Fin 5) : (∑ i : Fin 6, w i * φ (glynn10 (pt s i).castSucc j)) = 0 := by
     simpa [w] using congrArg φ (base_relation s j)
   have hz : Matrix.vecMul w M = 0 := by
     funext j
@@ -135,7 +135,7 @@ theorem glynn_affine_nine_forbid_rational_ratios {K : Type*} [Field K]
       change (∑ i, w i * h (pt s i).castSucc) = 0
       simp only [hh, mul_add, mul_sum]
       rw [sum_add_distrib, sum_comm]
-      have ht (j : Fin 5) : (∑ i : Fin 6, w i * (l j * φ (glynnTen (pt s i).castSucc j))) = 0 := by
+      have ht (j : Fin 5) : (∑ i : Fin 6, w i * (l j * φ (glynn10 (pt s i).castSucc j))) = 0 := by
         simp_rw [mul_left_comm (w _) (l j), ← mul_sum, hbase, mul_zero]
       simp_rw [ht]
       simp only [sum_const_zero, zero_add]

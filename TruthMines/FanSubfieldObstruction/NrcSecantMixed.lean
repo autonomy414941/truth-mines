@@ -33,7 +33,7 @@ end TruthMines.FanSubfieldObstruction.NrcSecant.MixedData
 
 Each of the 252 punctured row weights is a quadratic polynomial in the height
 parameter. The constant boundary and the height-linear equations vanish
-coefficient by coefficient over the nine-element field. Two rows have
+coefficient by coefficient over the 9-element field. Two rows have
 coprime polynomials, so specialization gives a nonzero vector over every
 extension, including at both reciprocal heights.
 -/

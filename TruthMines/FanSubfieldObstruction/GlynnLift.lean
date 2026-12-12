@@ -16,8 +16,8 @@ open Finset Matrix TruthMines.ArcMatrixKernelRigidity
 
 variable {K : Type*} [Field K]
 
-/-- The full ten-point Glynn configuration, including the point at infinity. -/
-def glynnTen (i : Fin 10) : Fin 5 → F9 :=
+/-- The full 10-point Glynn configuration, including the point at infinity. -/
+def glynn10 (i : Fin 10) : Fin 5 → F9 :=
   if h : i.val < 9 then
     let t := fin9ToF9 ⟨i.val, h⟩
     ![1, t, t^2 + glynnEta * t^6, t^3, t^4]
@@ -25,7 +25,7 @@ def glynnTen (i : Fin 10) : Fin 5 → F9 :=
 
 /-- Ten prescribed points in the quotient by the first coordinate point. -/
 def glynnLift (φ : F9 →+* K) (height : Fin 10 → K) : Fin 11 → Fin 6 → K :=
-  Fin.cons (Pi.single 0 1) (fun i => Fin.cons (height i) (fun j => φ (glynnTen i j)))
+  Fin.cons (Pi.single 0 1) (fun i => Fin.cons (height i) (fun j => φ (glynn10 i j)))
 
 /-- The finite exclusion tested by the height pencil, for every height and embedding. -/
 def GlynnLiftExclusionStatement : Prop :=

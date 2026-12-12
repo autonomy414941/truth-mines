@@ -26,10 +26,10 @@ structure GlynnLineTransport (source target : GlynnChartLine) where
   directionShift : Fin 5 → F9
   origin_eq : ∀ i, target.origin i =
     a * symmetry.act (.id F9) source.origin i + b * symmetry.act (.id F9) source.direction i +
-      ∑ j, originShift j * glynnTen i j
+      ∑ j, originShift j * glynn10 i j
   direction_eq : ∀ i, target.direction i =
     c * symmetry.act (.id F9) source.origin i + d * symmetry.act (.id F9) source.direction i +
-      ∑ j, directionShift j * glynnTen i j
+      ∑ j, directionShift j * glynn10 i j
 
 variable {K : Type*} [Field K] (φ : F9 →+* K)
 
@@ -68,7 +68,7 @@ theorem GlynnLineTransport.pullback {source target : GlynnChartLine}
     ring
   let l (j : Fin 5) := φ (e.originShift j) + t * φ (e.directionShift j)
   have height : target.eval φ t = fun i =>
-      A * e.symmetry.act φ (source.eval φ u) i + ∑ j, l j * φ (glynnTen i j) := by
+      A * e.symmetry.act φ (source.eval φ u) i + ∑ j, l j * φ (glynn10 i j) := by
     funext i
     simp only [GlynnChartLine.eval, e.origin_eq, e.direction_eq, GlynnMonomial.act,
       RingHom.id_apply, map_add, map_mul, map_sum]

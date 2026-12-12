@@ -7,7 +7,7 @@ When `e + 1 ≤ r + 2`, the Lagrange assignment sum on distinct affine nodes wit
 multiplicities `p - 1` produces a nonzero Chowdhury kernel at
 `m = (r + 1) + (p - 1) * (e + 1)`. The affine Vandermonde row removes
 one degree per lifted factor compared to the projected rational curve.
-At `(p,r,e) = (3,4,2)` this gives the eleven-point witness over GF(81).
+At `(p,r,e) = (3,4,2)` this gives the 11-point witness over GF(81).
 -/
 
 namespace TruthMines.FanSubfieldObstruction
@@ -166,9 +166,9 @@ theorem affineNrc_chowdhury_kernel_nonzero_boundary {p r e : ℕ} [Fact p.Prime]
       rw [← Finset.mul_sum, sum_assignSum_erase_mul_eq_zero (p := p) f D j, mul_zero]
     rw [hsum0, mul_zero]
 
-/-- Any eleven distinct field elements give an affine NRC with a nonzero
+/-- Any 11 distinct field elements give an affine NRC with a nonzero
 dimension-six Chowdhury kernel in characteristic three. -/
-theorem affineNrc_eleven_kernel [CharP K 3] (emb : Fin 11 ↪ K) :
+theorem affineNrc_11_kernel [CharP K 3] (emb : Fin 11 ↪ K) :
     ∃ v : Fin 11 → Fin 6 → K, IsArc v ∧ LiesOnNRC v ∧
       ∃ y : Finset (Fin 11) → K, InChowdhuryLeftKernel v 2 y ∧
         ∃ C : Finset (Fin 11), C.card = 5 ∧ y C ≠ 0 := by
@@ -187,8 +187,8 @@ theorem affineNrc_eleven_kernel [CharP K 3] (emb : Fin 11 ↪ K) :
       (p := 3) (r := 4) (e := 2) (by decide) emb.injective
     exact ⟨y, hker, hsupp⟩
 
-/-- The characteristic-three boundary kernel occurs on an actual eleven-point NRC over GF(81). -/
-theorem nrc_eleven_kernel_gf81 :
+/-- The characteristic-three boundary kernel occurs on an actual 11-point NRC over GF(81). -/
+theorem nrc_11_kernel_gf81 :
     ∃ v : Fin 11 → Fin 6 → GaloisField 3 4, IsArc v ∧ LiesOnNRC v ∧
       ∃ y : Finset (Fin 11) → GaloisField 3 4, InChowdhuryLeftKernel v 2 y ∧
         ∃ C : Finset (Fin 11), C.card = 5 ∧ y C ≠ 0 := by
@@ -201,6 +201,6 @@ theorem nrc_eleven_kernel_gf81 :
   let emb : Fin 11 ↪ K :=
     (Fin.castLEEmb (by rw [hcard]; decide : 11 ≤ Fintype.card K)).trans
       (Fintype.equivFin K).symm.toEmbedding
-  exact affineNrc_eleven_kernel emb
+  exact affineNrc_11_kernel emb
 
 end TruthMines.FanSubfieldObstruction

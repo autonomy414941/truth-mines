@@ -1,12 +1,12 @@
 import TruthMines.FanSubfieldObstruction.FiveSetReconstruction
-import TruthMines.FanSubfieldObstruction.NrcElevenKernel
+import TruthMines.FanSubfieldObstruction.Nrc11Kernel
 import TruthMines.FanSubfieldObstruction.TwoCenterWeights
 
 /-!
 # Failure of five-set vanishing under double projection
 
 Every nonzero parent kernel in characteristic three has a canonical double
-projection violating five-set vanishing. An eleven-point normal rational curve
+projection violating five-set vanishing. An 11-point normal rational curve
 over the field of order 81 realizes this obstruction.
 -/
 
@@ -26,14 +26,14 @@ def FiveSetDescent.Statement (K : Type*) [Field K] : Prop :=
           ∏ u ∈ U, detRow (projectFrom (projectFrom v x) z) u T) = 0
 
 /-- H4*(6) over a specified field. The campaign conjectures this in characteristic three. -/
-def H4StarSix.Statement (K : Type*) [Field K] : Prop :=
+def H4Star6.Statement (K : Type*) [Field K] : Prop :=
   ∀ (v : Fin 11 → Fin 6 → K), IsArc v →
     (∃ (y : Finset (Fin 11) → K), InChowdhuryLeftKernel v 2 y ∧
       ∃ C, C.card = 5 ∧ y C ≠ 0) → LiesOnNRC v
 
 /-- The first open dimension of the characteristic-three MDS campaign over GF(81):
 an 83-arc in projective dimension 29 does not exist. -/
-def MdsGF81DimensionThirty.Statement : Prop :=
+def MdsGF81Dimension30.Statement : Prop :=
   ¬ ∃ v : Fin 83 → Fin 30 → GaloisField 3 4, IsArc v
 
 /-- For any nonzero row, any disjoint determinant pair gives a nonzero
@@ -84,15 +84,15 @@ private theorem violates_fiveSetDescent_of_kernel [CharP K 3] {v : Fin 11 → Fi
   exact hn (hdes v hv y hy x z A V hA hV hd)
 
 /-- Universal five-set descent fails over every characteristic-three field
-with at least eleven elements. -/
-theorem not_fiveSetDescent_of_eleven_nodes [CharP K 3] (emb : Fin 11 ↪ K) :
+with at least 11 elements. -/
+theorem not_fiveSetDescent_of_11_nodes [CharP K 3] (emb : Fin 11 ↪ K) :
     ¬ FiveSetDescent.Statement K := by
-  obtain ⟨_, hv, _, _, hy, _, hC, hyC⟩ := affineNrc_eleven_kernel emb
+  obtain ⟨_, hv, _, _, hy, _, hC, hyC⟩ := affineNrc_11_kernel emb
   exact violates_fiveSetDescent_of_kernel hv hy hC hyC
 
 /-- A normal rational curve over GF(81) refutes universal five-set descent. -/
 theorem not_fiveSetDescent_gf81 : ¬ FiveSetDescent.Statement (GaloisField 3 4) := by
-  obtain ⟨_, hv, _, _, hy, _, hC, hyC⟩ := nrc_eleven_kernel_gf81
+  obtain ⟨_, hv, _, _, hy, _, hC, hyC⟩ := nrc_11_kernel_gf81
   exact violates_fiveSetDescent_of_kernel hv hy hC hyC
 
 end TruthMines.FanSubfieldObstruction

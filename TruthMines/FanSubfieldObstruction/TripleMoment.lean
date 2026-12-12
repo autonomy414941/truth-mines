@@ -5,7 +5,7 @@ import TruthMines.FanSubfieldObstruction.FiveSetReconstruction
 
 Over a field of characteristic different from two, deleting any two labels
 preserves the total weight of triples with zero unsigned boundary. For the
-nine-point Chowdhury system the resulting total is the evaluation of a
+9-point Chowdhury system the resulting total is the evaluation of a
 single symmetric bilinear form on the two determinant vectors.
 -/
 
@@ -108,7 +108,7 @@ theorem tripleMomentForm_symm (v : Fin 9 → Fin 4 → K) (y : Finset (Fin 9) �
   rw [tripleMomentForm_apply, tripleMomentForm_apply]
   exact sum_congr rfl fun T _ => by rw [mul_comm (tripleCovector v T a)]
 
-/-- Every five-set measurement of a nine-point Chowdhury kernel evaluates the same
+/-- Every five-set measurement of a 9-point Chowdhury kernel evaluates the same
 bilinear moment on its pair of determinant vectors. -/
 theorem fiveSetWeight_eq_tripleMoment (h2 : (2 : K) ≠ 0) {v : Fin 9 → Fin 4 → K}
     {y : Finset (Fin 9) → K} (hy : InChowdhuryLeftKernel v 2 y)

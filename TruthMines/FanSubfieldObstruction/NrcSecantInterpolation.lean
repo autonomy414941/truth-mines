@@ -224,7 +224,7 @@ end TruthMines.FanSubfieldObstruction.NrcSecant.Data
 
 
 /-!
-# Lifts of the full normal rational ten-arc on a conjugate secant
+# Lifts of the full normal rational 10-arc on a conjugate secant
 
 The denominator of the height has two conjugate poles. The parameter multiplies
 the constant numerator, so every normalized six-point minor is affine linear

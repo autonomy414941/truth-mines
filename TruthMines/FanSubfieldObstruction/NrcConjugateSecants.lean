@@ -2,7 +2,7 @@ import TruthMines.FanSubfieldObstruction.NrcSecantChart
 import TruthMines.FanSubfieldObstruction.GlynnMonomialActions
 
 /-!
-# All conjugate secants of the normal rational quartic over the nine-element field
+# All conjugate secants of the normal rational quartic over the 9-element field
 
 Every monic irreducible quadratic is $(x-v)^2-u^2\delta$ for some base-field
 $v$ and nonzero $u$. The affine substitution $x=uz+v$ relabels the finite

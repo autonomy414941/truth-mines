@@ -1,4 +1,4 @@
-import TruthMines.CollatzBurstMixingAndParadoxicalCollapse.MapBalanceAndModThirtyTwoBottleneck
+import TruthMines.CollatzBurstMixingAndParadoxicalCollapse.MapBalanceAndMod32Bottleneck
 
 /-!
 # Dual-Polarity Refutation of Chang's One-Bit Orbit-Mixing Open Problem and Valuation-Reserve Repair
@@ -11,8 +11,8 @@ of `n_{t_i} ≡ 9 (mod 32)` among `n_{t_i} ≡ 9 or 25 (mod 32)` lies within `δ
 
 This module proves three main structural results:
 1. **Unconditional Dual-Polarity Disproof on Genuinely Convergent Orbits
-   (`exists_convergent_all_twentyFive_burstEnd_orbit`,
-   `exists_convergent_all_nine_burstEnd_orbit`,
+   (`exists_convergent_all_25_burstEnd_orbit`,
+   `exists_convergent_all_9_burstEnd_orbit`,
    `not_changOneBitBurstEndBalanceStatement`)**:
    Using `3`-adic primitive-root Hensel lifting of `2^A` modulo `3^k` together with the modular
    resonance `16^k ≡ 27^k (mod 11)`, we construct two explicit infinite families of convergent odd
@@ -29,7 +29,7 @@ This module proves three main structural results:
    Finite-orbit bit-`4` balance fails because a single terminal `2`-adic valuation spike
    `3 n_K + 1 = 2^(expA + 2)` can supply an arbitrarily large terminal halving burst (explicitly
    bracketed in one `3`-adic period `[minExp, minExp + 2 * 3^(k - 1))` by
-   `exists_twoSided_pow_two_linear_mod_three_pow`) without creating any burst-ending transition.
+   `exists_twoSided_pow_two_linear_mod_3_pow`) without creating any burst-ending transition.
    Accounting for cumulative halvings `V_K(n)` and the affine remainder `R_K(n)` repairs
    the reduction into an exact equivalence: the full Collatz conjecture holds if and only if every
    odd `n > 1` admits a horizon `K ≥ 1` with `3^K n + R_K(n) < 2^{V_K(n)} n`.
@@ -45,7 +45,7 @@ namespace CollatzBurstMixingAndParadoxicalCollapse
 
 /-! ## Section 1: Pure-Arithmetic `3`-Adic Hensel Lifting of Powers of `2` -/
 
-private lemma mul_mod_three_ne_zero {x y : ℕ} (hx : x % 3 ≠ 0) (hy : y % 3 ≠ 0) :
+private lemma mul_mod_3_ne_zero {x y : ℕ} (hx : x % 3 ≠ 0) (hy : y % 3 ≠ 0) :
     (x * y) % 3 ≠ 0 := by
   have hxLt : x % 3 < 3 := Nat.mod_lt _ (by decide)
   have hyLt : y % 3 < 3 := Nat.mod_lt _ (by decide)
@@ -111,12 +111,12 @@ private lemma pow_two_not_dvd_three (exp : ℕ) : 2 ^ exp % 3 ≠ 0 := by
   | zero => decide
   | succ k ih =>
       rw [pow_succ']
-      exact mul_mod_three_ne_zero (by decide) ih
+      exact mul_mod_3_ne_zero (by decide) ih
 
 /-- **Arbitrarily Large `3`-Adic Linear Congruence Solver for `2^exp`**:
 Whenever `a % 3 ≠ 0` and `b % 3 ≠ 0`, for every `k ≥ 1` and every `minExp : ℕ` there exists
 `exp ≥ minExp` such that `3 ^ k ∣ a * 2 ^ exp + b`. -/
-theorem exists_large_pow_two_linear_mod_three_pow
+theorem exists_large_pow_two_linear_mod_3_pow
     {a b : ℕ} (ha : a % 3 ≠ 0) (hb : b % 3 ≠ 0) :
     ∀ (k minExp : ℕ), 1 ≤ k → ∃ exp : ℕ, minExp ≤ exp ∧ 3 ^ k ∣ a * 2 ^ exp + b := by
   have hBase : ∀ k : ℕ, 1 ≤ k → ∃ exp : ℕ, 3 ^ k ∣ a * 2 ^ exp + b := by
@@ -147,7 +147,7 @@ theorem exists_large_pow_two_linear_mod_three_pow
           simpa [stepPeriod] using huEq
         let stepRem : ℕ := a * 2 ^ e0 * u
         have hStepNonzero : stepRem % 3 ≠ 0 :=
-          mul_mod_three_ne_zero (mul_mod_three_ne_zero ha (pow_two_not_dvd_three e0)) huMod
+          mul_mod_3_ne_zero (mul_mod_3_ne_zero ha (pow_two_not_dvd_three e0)) huMod
         have hChoice : ∃ c : ℕ, c ≤ 2 ∧ (q0 + c * stepRem) % 3 = 0 := by
           have hqLt : q0 % 3 < 3 := Nat.mod_lt _ (by decide)
           have hsLt : stepRem % 3 < 3 := Nat.mod_lt _ (by decide)
@@ -232,12 +232,12 @@ theorem exists_large_pow_two_linear_mod_three_pow
 Whenever `a % 3 ≠ 0` and `b % 3 ≠ 0`, for every `k ≥ 1` and every `minExp : ℕ` there exists
 `exp : ℕ` satisfying both `minExp ≤ exp` and `exp < minExp + 2 * 3 ^ (k - 1)` such that
 `3 ^ k ∣ a * 2 ^ exp + b`. -/
-theorem exists_twoSided_pow_two_linear_mod_three_pow
+theorem exists_twoSided_pow_two_linear_mod_3_pow
     {a b : ℕ} (ha : a % 3 ≠ 0) (hb : b % 3 ≠ 0) :
     ∀ (k minExp : ℕ), 1 ≤ k →
       ∃ exp : ℕ, minExp ≤ exp ∧ exp < minExp + 2 * 3 ^ (k - 1) ∧ 3 ^ k ∣ a * 2 ^ exp + b := by
   intro k minExp hk
-  rcases exists_large_pow_two_linear_mod_three_pow ha hb k minExp hk with
+  rcases exists_large_pow_two_linear_mod_3_pow ha hb k minExp hk with
     ⟨rawExp, hRawGe, hRawDvd⟩
   rcases pow_two_totient_three_pow k hk with ⟨u, _, huEq⟩
   let period : ℕ := 2 * 3 ^ (k - 1)
@@ -279,18 +279,18 @@ def orbitBurstEndSteps (n stopStep : ℕ) : Finset ℕ :=
   (Finset.range stopStep).filter (fun t => isBurstEndingStep n t = true)
 
 /-- Dominant `n_t ≡ 1 (mod 8)` burst-ending times `t < stopStep` (`arXiv:2603.25753v1`, §5.9). -/
-def dominantModThirtyTwoBurstEnds (n stopStep : ℕ) : Finset ℕ :=
+def dominantMod32BurstEnds (n stopStep : ℕ) : Finset ℕ :=
   (orbitBurstEndSteps n stopStep).filter (fun t => syracuseOrbit n t % 8 = 1)
 
 /-- Subset of dominant burst-ending times landing in `n_t ≡ 9 (mod 32)` (bit `4` equal to `0`). -/
-def longGapNineModThirtyTwoBurstEnds (n stopStep : ℕ) : Finset ℕ :=
-  (dominantModThirtyTwoBurstEnds n stopStep).filter (fun t => syracuseOrbit n t % 32 = 9)
+def longGap9Mod32BurstEnds (n stopStep : ℕ) : Finset ℕ :=
+  (dominantMod32BurstEnds n stopStep).filter (fun t => syracuseOrbit n t % 32 = 9)
 
 /-- Exact cross-multiplied statement of Edward Y. Chang's March 2026 One-Bit Orbit-Mixing Open
 Problem (`arXiv:2603.25753v1`, §5.9 Open Problem Eq. 16): there exists a rational margin
 `δ = numDelta / denDelta < 1 / 2` (`2 * numDelta < denDelta`) such that every convergent odd
 starting integer `n > 2 ^ 68` with at least one dominant burst-ending step satisfies
-`|#longGapNine / #dominant - 1/2| ≤ numDelta / denDelta`. -/
+`|#longGap9 / #dominant - 1/2| ≤ numDelta / denDelta`. -/
 def ChangOneBitBurstEndBalanceStatement : Prop :=
   ∃ (numDelta denDelta : ℕ), 2 * numDelta < denDelta ∧
     ∀ (n stopStep : ℕ),
@@ -298,35 +298,35 @@ def ChangOneBitBurstEndBalanceStatement : Prop :=
       n % 2 = 1 →
       syracuseOrbit n stopStep = 1 →
       (∀ t < stopStep, 1 < syracuseOrbit n t) →
-      1 ≤ (dominantModThirtyTwoBurstEnds n stopStep).card →
-      denDelta * (dominantModThirtyTwoBurstEnds n stopStep).card ≤
-        2 * denDelta * (longGapNineModThirtyTwoBurstEnds n stopStep).card +
-          2 * numDelta * (dominantModThirtyTwoBurstEnds n stopStep).card ∧
-      2 * denDelta * (longGapNineModThirtyTwoBurstEnds n stopStep).card ≤
-        (denDelta + 2 * numDelta) * (dominantModThirtyTwoBurstEnds n stopStep).card
+      1 ≤ (dominantMod32BurstEnds n stopStep).card →
+      denDelta * (dominantMod32BurstEnds n stopStep).card ≤
+        2 * denDelta * (longGap9Mod32BurstEnds n stopStep).card +
+          2 * numDelta * (dominantMod32BurstEnds n stopStep).card ∧
+      2 * denDelta * (longGap9Mod32BurstEnds n stopStep).card ≤
+        (denDelta + 2 * numDelta) * (dominantMod32BurstEnds n stopStep).card
 
 /-- **Polarity-Zero Counterexample Family (`100%` in `25 mod 32`, Ratio `0 / m = 0`)**:
 For every lower bound `minStart` on `n₀` and every lower bound `minBurstEnds` on the number of
 burst-ending times, there exists an odd integer `n > minStart` whose Syracuse orbit reaches `1` at
 first hitting time `stopStep = 2 * m + 1`, has `m ≥ max 1 minBurstEnds` burst-ending times, all in
-the dominant `1 (mod 8)` class and **all congruent to `25 (mod 32)`** (`longGapNine = ∅`). -/
-theorem exists_convergent_all_twentyFive_burstEnd_orbit
+the dominant `1 (mod 8)` class and **all congruent to `25 (mod 32)`** (`longGap9 = ∅`). -/
+theorem exists_convergent_all_25_burstEnd_orbit
     (minStart minBurstEnds : ℕ) :
     ∃ (n stopStep : ℕ),
       minStart < n ∧
       n % 2 = 1 ∧
       syracuseOrbit n stopStep = 1 ∧
       (∀ t < stopStep, 1 < syracuseOrbit n t) ∧
-      minBurstEnds ≤ (dominantModThirtyTwoBurstEnds n stopStep).card ∧
-      1 ≤ (dominantModThirtyTwoBurstEnds n stopStep).card ∧
-      orbitBurstEndSteps n stopStep = dominantModThirtyTwoBurstEnds n stopStep ∧
-      longGapNineModThirtyTwoBurstEnds n stopStep = ∅ := by
+      minBurstEnds ≤ (dominantMod32BurstEnds n stopStep).card ∧
+      1 ≤ (dominantMod32BurstEnds n stopStep).card ∧
+      orbitBurstEndSteps n stopStep = dominantMod32BurstEnds n stopStep ∧
+      longGap9Mod32BurstEnds n stopStep = ∅ := by
   obtain ⟨m, hm1, hmBurst, hmStart⟩ :
       ∃ m : ℕ, 1 ≤ m ∧ minBurstEnds ≤ m ∧ minStart + 1 ≤ m :=
     ⟨max 1 (max minBurstEnds (minStart + 1)), le_max_left _ _,
       le_trans (le_max_left _ _) (le_max_right _ _),
       le_trans (le_max_right _ _) (le_max_right _ _)⟩
-  rcases exists_twoSided_pow_two_linear_mod_three_pow (a := 1) (b := 5) (by decide) (by decide)
+  rcases exists_twoSided_pow_two_linear_mod_3_pow (a := 1) (b := 5) (by decide) (by decide)
       (2 * m + 1) (max (4 * m + 4) (2 * 3 ^ (2 * m))) (by omega) with
     ⟨expA, hExpGeMax, _hExpLt, cPrime, hcPrime⟩
   have hExpGe : 4 * m + 4 ≤ expA := le_trans (le_max_left _ _) hExpGeMax
@@ -429,14 +429,14 @@ theorem exists_convergent_all_twentyFive_burstEnd_orbit
     · rw [hOrb1, hMidDef]; omega
     · unfold isBurstEndingStep
       rw [hOrb0, hOrb1, Bool.and_eq_true]
-      exact ⟨(isBurstOdd_iff_mod_four (by rw [hNodeI]; omega)).mpr (by rw [hNodeI]; omega),
-        (isGapOdd_iff_mod_four hMidOdd).mpr hMidMod4⟩
+      exact ⟨(isBurstOdd_iff_mod_4 (by rw [hNodeI]; omega)).mpr (by rw [hNodeI]; omega),
+        (isGapOdd_iff_mod_4 hMidOdd).mpr hMidMod4⟩
     · unfold isBurstEndingStep
       rw [hOrb1, Bool.and_eq_false_iff]
       left
       apply Bool.eq_false_iff.mpr
       intro hTrue
-      have h1 := (isBurstOdd_iff_mod_four hMidOdd).mp hTrue
+      have h1 := (isBurstOdd_iff_mod_4 hMidOdd).mp hTrue
       omega
     · rw [hOrb1]; exact hOrb2Step
   have hAt2M : syracuseOrbit (evenNode 0) (2 * m) = evenNode m := by
@@ -498,10 +498,10 @@ theorem exists_convergent_all_twentyFive_burstEnd_orbit
     · rintro ⟨i, hiLt, rfl⟩
       exact ⟨by omega, (hTwoBlock i hiLt).2.2.2.1⟩
   have hDomEqBurst :
-      dominantModThirtyTwoBurstEnds (evenNode 0) (2 * m + 1) =
+      dominantMod32BurstEnds (evenNode 0) (2 * m + 1) =
         orbitBurstEndSteps (evenNode 0) (2 * m + 1) := by
     ext t
-    simp only [dominantModThirtyTwoBurstEnds, Finset.mem_filter, and_iff_left_iff_imp]
+    simp only [dominantMod32BurstEnds, Finset.mem_filter, and_iff_left_iff_imp]
     intro htMem
     rw [hBurstSetEq] at htMem
     rcases Finset.mem_image.mp htMem with ⟨i, hiRange, rfl⟩
@@ -510,9 +510,9 @@ theorem exists_convergent_all_twentyFive_burstEnd_orbit
     have hMod32 := hBlk.1
     omega
   have hLongEmpty :
-      longGapNineModThirtyTwoBurstEnds (evenNode 0) (2 * m + 1) = ∅ := by
+      longGap9Mod32BurstEnds (evenNode 0) (2 * m + 1) = ∅ := by
     ext t
-    simp only [longGapNineModThirtyTwoBurstEnds, Finset.mem_filter, Finset.notMem_empty,
+    simp only [longGap9Mod32BurstEnds, Finset.mem_filter, Finset.notMem_empty,
       iff_false, not_and]
     intro htMem
     rw [hDomEqBurst, hBurstSetEq] at htMem
@@ -522,7 +522,7 @@ theorem exists_convergent_all_twentyFive_burstEnd_orbit
     have hMod32 := hBlk.1
     omega
   have hCardDom :
-      (dominantModThirtyTwoBurstEnds (evenNode 0) (2 * m + 1)).card = m := by
+      (dominantMod32BurstEnds (evenNode 0) (2 * m + 1)).card = m := by
     rw [hDomEqBurst, hBurstSetEq,
       Finset.card_image_of_injective _ (fun a b h => by omega), Finset.card_range]
   refine ⟨evenNode 0, 2 * m + 1, ?_, ?_, hReach1, ?_, ?_, ?_, hDomEqBurst.symm, hLongEmpty⟩
@@ -553,7 +553,7 @@ theorem exists_convergent_all_twentyFive_burstEnd_orbit
   · rw [hCardDom]; exact hmBurst
   · rw [hCardDom]; exact hm1
 
-private lemma sixteen_pow_mod_eleven_eq_twentySeven_pow (k : ℕ) :
+private lemma pow_16_mod_11_eq_27_pow (k : ℕ) :
     16 ^ k % 11 = 27 ^ k % 11 := by
   induction k with
   | zero => rfl
@@ -561,7 +561,7 @@ private lemma sixteen_pow_mod_eleven_eq_twentySeven_pow (k : ℕ) :
       rw [pow_succ, pow_succ, Nat.mul_mod, ih, ← Nat.mul_mod (27 ^ m)]
       rw [Nat.mul_mod (27 ^ m) 16, Nat.mul_mod (27 ^ m) 27]
 
-private lemma nine_threeStep_transition
+private lemma residue9_threeStep_transition
     {nodeCur nodeNext blockK : ℕ}
     (hBlockGe : 16 ≤ blockK)
     (hCurEq : 11 * nodeCur + 29 = 64 * blockK)
@@ -577,14 +577,14 @@ private lemma nine_threeStep_transition
       isBurstOdd (syracuseStep (syracuseStep nodeCur)) = false := by
   have hMod32 : nodeCur % 32 = 9 := by omega
   obtain ⟨midOne, hMidOneDef⟩ : ∃ m1 : ℕ, m1 = (3 * nodeCur + 1) / 4 := ⟨_, rfl⟩
-  have hElevenMidOne : 11 * midOne = 48 * blockK - 19 := by rw [hMidOneDef]; omega
+  have h11MidOne : 11 * midOne = 48 * blockK - 19 := by rw [hMidOneDef]; omega
   have hStep1Prod : 2 ^ 2 * midOne = 3 * nodeCur + 1 := by rw [hMidOneDef]; omega
   have hMidOneOdd : midOne % 2 = 1 := by omega
   have hMidOneMod4 : midOne % 4 = 3 := by omega
   have hStep1 : syracuseStep nodeCur = midOne :=
     (syracuseHalving_and_step_eq hStep1Prod hMidOneOdd).2
   obtain ⟨midTwo, hMidTwoDef⟩ : ∃ m2 : ℕ, m2 = (3 * midOne + 1) / 2 := ⟨_, rfl⟩
-  have hElevenMidTwo : 11 * midTwo = 72 * blockK - 23 := by rw [hMidTwoDef]; omega
+  have h11MidTwo : 11 * midTwo = 72 * blockK - 23 := by rw [hMidTwoDef]; omega
   have hStep2Prod : 2 ^ 1 * midTwo = 3 * midOne + 1 := by rw [hMidTwoDef]; omega
   have hMidTwoOdd : midTwo % 2 = 1 := by omega
   have hMidTwoMod4 : midTwo % 4 = 3 := by omega
@@ -598,17 +598,17 @@ private lemma nine_threeStep_transition
   · rw [hStep1]; omega
   · rw [hStep1, hStep2]; omega
   · rw [hStep1, hStep2, hStep3]
-  · exact (isBurstOdd_iff_mod_four (by omega)).mpr (by omega)
-  · rw [hStep1]; exact (isGapOdd_iff_mod_four hMidOneOdd).mpr hMidOneMod4
+  · exact (isBurstOdd_iff_mod_4 (by omega)).mpr (by omega)
+  · rw [hStep1]; exact (isGapOdd_iff_mod_4 hMidOneOdd).mpr hMidOneMod4
   · rw [hStep1]
     apply Bool.eq_false_iff.mpr
     intro hTrue
-    have h1 := (isBurstOdd_iff_mod_four hMidOneOdd).mp hTrue
+    have h1 := (isBurstOdd_iff_mod_4 hMidOneOdd).mp hTrue
     omega
   · rw [hStep1, hStep2]
     apply Bool.eq_false_iff.mpr
     intro hTrue
-    have h1 := (isBurstOdd_iff_mod_four hMidTwoOdd).mp hTrue
+    have h1 := (isBurstOdd_iff_mod_4 hMidTwoOdd).mp hTrue
     omega
 
 /-- **Polarity-One Counterexample Family (`100%` in `9 mod 32`, Ratio `m / m = 1`)**:
@@ -616,24 +616,24 @@ For every lower bound `minStart` on `n₀` and every lower bound `minBurstEnds` 
 burst-ending times, there exists an odd integer `n > minStart` whose Syracuse orbit reaches `1` at
 first hitting time `stopStep = 3 * m + 1`, has `m ≥ max 1 minBurstEnds` burst-ending times, all in
 the dominant `1 (mod 8)` class and **all congruent to `9 (mod 32)`**. -/
-theorem exists_convergent_all_nine_burstEnd_orbit
+theorem exists_convergent_all_9_burstEnd_orbit
     (minStart minBurstEnds : ℕ) :
     ∃ (n stopStep : ℕ),
       minStart < n ∧
       n % 2 = 1 ∧
       syracuseOrbit n stopStep = 1 ∧
       (∀ t < stopStep, 1 < syracuseOrbit n t) ∧
-      minBurstEnds ≤ (dominantModThirtyTwoBurstEnds n stopStep).card ∧
-      1 ≤ (dominantModThirtyTwoBurstEnds n stopStep).card ∧
-      orbitBurstEndSteps n stopStep = dominantModThirtyTwoBurstEnds n stopStep ∧
-      longGapNineModThirtyTwoBurstEnds n stopStep =
-        dominantModThirtyTwoBurstEnds n stopStep := by
+      minBurstEnds ≤ (dominantMod32BurstEnds n stopStep).card ∧
+      1 ≤ (dominantMod32BurstEnds n stopStep).card ∧
+      orbitBurstEndSteps n stopStep = dominantMod32BurstEnds n stopStep ∧
+      longGap9Mod32BurstEnds n stopStep =
+        dominantMod32BurstEnds n stopStep := by
   obtain ⟨m, hm1, hmBurst, hmStart⟩ :
       ∃ m : ℕ, 1 ≤ m ∧ minBurstEnds ≤ m ∧ minStart + 1 ≤ m :=
     ⟨max 1 (max minBurstEnds (minStart + 1)), le_max_left _ _,
       le_trans (le_max_left _ _) (le_max_right _ _),
       le_trans (le_max_right _ _) (le_max_right _ _)⟩
-  rcases exists_twoSided_pow_two_linear_mod_three_pow (a := 11) (b := 19) (by decide) (by decide)
+  rcases exists_twoSided_pow_two_linear_mod_3_pow (a := 11) (b := 19) (by decide) (by decide)
       (3 * m + 1) (max (6 * m + 8) (2 * 3 ^ (3 * m))) (by omega) with
     ⟨expA, hExpGeMax, _hExpLt, dPrime, hdPrime⟩
   have hExpGe : 6 * m + 8 ≤ expA := le_trans (le_max_left _ _) hExpGeMax
@@ -655,12 +655,12 @@ theorem exists_convergent_all_nine_burstEnd_orbit
     have hMulLe : 3 ^ (3 * m + 1) * dPrime ≤ 3 ^ (3 * m + 1) * 15 :=
       Nat.mul_le_mul_left _ hdLe15
     omega
-  have hTwentySevenPow : 27 ^ m = 3 ^ (3 * m) := by
+  have h27Pow : 27 ^ m = 3 ^ (3 * m) := by
     calc 27 ^ m = (3 ^ 3) ^ m := by norm_num
       _ = 3 ^ (3 * m) := (pow_mul 3 3 m).symm
   have hBaseMod11 : (4 * 27 ^ m * dPrime) % 11 = 7 := by
     have h3 : 3 * (4 * 27 ^ m * dPrime) = 4 * (3 ^ (3 * m + 1) * dPrime) := by
-      rw [hTwentySevenPow, pow_succ']; ring
+      rw [h27Pow, pow_succ']; ring
     have hRHS : (4 * (3 ^ (3 * m + 1) * dPrime)) % 11 = 10 := by
       rw [← hdPrime]
       have hF : 4 * (11 * 2 ^ expA + 19) = 11 * (4 * 2 ^ expA + 6) + 10 := by ring
@@ -675,7 +675,7 @@ theorem exists_convergent_all_nine_burstEnd_orbit
         have hAdd : m = (m - i) + i := by omega
         nth_rw 1 [hAdd]; exact pow_add 27 (m - i) i
       rw [hSplitM]
-      have h16 := sixteen_pow_mod_eleven_eq_twentySeven_pow (m - i)
+      have h16 := pow_16_mod_11_eq_27_pow (m - i)
       calc (4 * 16 ^ (m - i) * 27 ^ i * dPrime) % 11
           = ((16 ^ (m - i) % 11) * ((4 * 27 ^ i * dPrime) % 11)) % 11 := by
               have hR : 4 * 16 ^ (m - i) * 27 ^ i * dPrime =
@@ -727,7 +727,7 @@ theorem exists_convergent_all_nine_burstEnd_orbit
       rw [h16]; ring
     have hNext : 11 * nodeVal (i + 1) + 29 = 108 * (16 ^ (m - (i + 1)) * 27 ^ i * dPrime) := by
       rw [hNodeEq (i + 1) (by omega), pow_succ']; ring
-    exact nine_threeStep_transition hBlockGe hCur hNext
+    exact residue9_threeStep_transition hBlockGe hCur hNext
   have hTrack : ∀ i ≤ m, syracuseOrbit (nodeVal 0) (3 * i) = nodeVal i := by
     intro i hi
     induction i with
@@ -774,9 +774,9 @@ theorem exists_convergent_all_nine_burstEnd_orbit
   have hNmEq := hNodeEq m (le_refl m)
   simp only [Nat.sub_self, pow_zero, mul_one] at hNmEq
   have hTerminalProd : 2 ^ (expA + 2) * 1 = 3 * nodeVal m + 1 := by
-    have hElevenLhs : 11 * (2 ^ (expA + 2) * 1) = 11 * (3 * nodeVal m + 1) := by
+    have h11Lhs : 11 * (2 ^ (expA + 2) * 1) = 11 * (3 * nodeVal m + 1) := by
       have hR : 11 * (3 * nodeVal m + 1) = 3 * (11 * nodeVal m + 29) - 76 := by omega
-      rw [hR, hNmEq, hTwentySevenPow]
+      rw [hR, hNmEq, h27Pow]
       have h3 : 3 * (4 * 3 ^ (3 * m) * dPrime) = 4 * (3 ^ (3 * m + 1) * dPrime) := by
         rw [pow_succ']; ring
       rw [h3, ← hdPrime, pow_add 2 expA 2]
@@ -813,10 +813,10 @@ theorem exists_convergent_all_nine_burstEnd_orbit
     · rintro ⟨i, hiLt, rfl⟩
       exact ⟨by omega, (hThreeBlock i hiLt).2.2.2.2.1⟩
   have hDomEqBurst :
-      dominantModThirtyTwoBurstEnds (nodeVal 0) (3 * m + 1) =
+      dominantMod32BurstEnds (nodeVal 0) (3 * m + 1) =
         orbitBurstEndSteps (nodeVal 0) (3 * m + 1) := by
     ext t
-    simp only [dominantModThirtyTwoBurstEnds, Finset.mem_filter, and_iff_left_iff_imp]
+    simp only [dominantMod32BurstEnds, Finset.mem_filter, and_iff_left_iff_imp]
     intro htMem
     rw [hBurstSetEq] at htMem
     rcases Finset.mem_image.mp htMem with ⟨i, hiRange, rfl⟩
@@ -825,10 +825,10 @@ theorem exists_convergent_all_nine_burstEnd_orbit
     have hMod32 := hBlk.1
     omega
   have hLongEqDom :
-      longGapNineModThirtyTwoBurstEnds (nodeVal 0) (3 * m + 1) =
-        dominantModThirtyTwoBurstEnds (nodeVal 0) (3 * m + 1) := by
+      longGap9Mod32BurstEnds (nodeVal 0) (3 * m + 1) =
+        dominantMod32BurstEnds (nodeVal 0) (3 * m + 1) := by
     ext t
-    simp only [longGapNineModThirtyTwoBurstEnds, Finset.mem_filter, and_iff_left_iff_imp]
+    simp only [longGap9Mod32BurstEnds, Finset.mem_filter, and_iff_left_iff_imp]
     intro htMem
     rw [hDomEqBurst, hBurstSetEq] at htMem
     rcases Finset.mem_image.mp htMem with ⟨i, hiRange, rfl⟩
@@ -836,7 +836,7 @@ theorem exists_convergent_all_nine_burstEnd_orbit
     rw [hBlk.2.2.2.2.2.2.2.1]
     exact hBlk.1
   have hCardDom :
-      (dominantModThirtyTwoBurstEnds (nodeVal 0) (3 * m + 1)).card = m := by
+      (dominantMod32BurstEnds (nodeVal 0) (3 * m + 1)).card = m := by
     rw [hDomEqBurst, hBurstSetEq,
       Finset.card_image_of_injective _ (fun a b h => by omega), Finset.card_range]
   refine ⟨nodeVal 0, 3 * m + 1, ?_, ?_, hReach1, ?_, ?_, ?_, hDomEqBurst.symm, hLongEqDom⟩
@@ -879,7 +879,7 @@ arbitrarily large `n` and arbitrarily large dominant burst-end counts). -/
 theorem not_changOneBitBurstEndBalanceStatement :
     ¬ ChangOneBitBurstEndBalanceStatement := by
   rintro ⟨numDelta, denDelta, hMargin, hAll⟩
-  rcases exists_convergent_all_twentyFive_burstEnd_orbit (2 ^ 68) 1 with
+  rcases exists_convergent_all_25_burstEnd_orbit (2 ^ 68) 1 with
     ⟨n, stopStep, hnGt, hnOdd, hReach, hAboveOne, _, hCardPos, _, hEmptyLong⟩
   have hSpec := (hAll n stopStep hnGt hnOdd hReach hAboveOne hCardPos).1
   rw [hEmptyLong, Finset.card_empty, mul_zero, zero_add] at hSpec

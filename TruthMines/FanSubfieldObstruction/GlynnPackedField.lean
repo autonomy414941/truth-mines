@@ -1,7 +1,7 @@
 import TruthMines.FanSubfieldObstruction.GlynnFanRefutation
 
 /-!
-# Packed row arithmetic over the nine-element field
+# Packed row arithmetic over the 9-element field
 
 Two bit planes encode each ternary coordinate. A single row operation acts
 on all columns and evaluation at a column recovers ordinary field arithmetic.

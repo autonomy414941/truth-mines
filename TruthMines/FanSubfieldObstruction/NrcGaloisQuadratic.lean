@@ -24,7 +24,7 @@ local instance : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 private abbrev GF81 := GaloisField 3 4
 
-private theorem f9_pow_nine : ∀ s : F9, s ^ 9 = s := by decide +kernel
+private theorem f9_pow_9 : ∀ s : F9, s ^ 9 = s := by decide +kernel
 
 private theorem gf81_pow_81 (z : GF81) : z ^ 81 = z := by
   classical
@@ -34,7 +34,7 @@ private theorem gf81_pow_81 (z : GF81) : z ^ 81 = z := by
     decide
   simpa only [hcard] using FiniteField.pow_card z
 
-private theorem gf81_add_pow_nine (φ : F9 →+* GF81) (x y : GF81) :
+private theorem gf81_add_pow_9 (φ : F9 →+* GF81) (x y : GF81) :
     (x + y) ^ 9 = x ^ 9 + y ^ 9 := by
   have h3 : (3 : GF81) = 0 := by
     simpa only [map_ofNat, map_zero] using congrArg φ (show (3 : F9) = 0 by decide)
@@ -46,7 +46,7 @@ private theorem gf81_add_pow_nine (φ : F9 →+* GF81) (x y : GF81) :
     _ = (x ^ 3) ^ 3 + (y ^ 3) ^ 3 := by rw [cube]
     _ = x ^ 9 + y ^ 9 := by ring
 
-private theorem gf81_mem_f9_of_pow_nine (φ : F9 →+* GF81) {z : GF81}
+private theorem gf81_mem_f9_of_pow_9 (φ : F9 →+* GF81) {z : GF81}
     (hz : z ^ 9 = z) : ∃ s : F9, z = φ s := by
   classical
   let P : Polynomial GF81 := X ^ 9 - X
@@ -65,7 +65,7 @@ private theorem gf81_mem_f9_of_pow_nine (φ : F9 →+* GF81) {z : GF81}
     obtain ⟨s, _, rfl⟩ := mem_image.mp hw
     rw [Multiset.mem_toFinset, mem_roots hP0]
     simp only [IsRoot.def, P, eval_sub, eval_pow, eval_X]
-    rw [← map_pow, f9_pow_nine, sub_self]
+    rw [← map_pow, f9_pow_9, sub_self]
   have hRle : P.roots.toFinset.card ≤ 9 :=
     (Multiset.toFinset_card_le _).trans ((card_roots' P).trans hdeg)
   have hSeq : S = P.roots.toFinset :=
@@ -90,14 +90,14 @@ theorem gf81_minimal_quadratic (φ : F9 →+* GF81) (t : GF81)
     ∃ a b : F9, IrredQuad a b ∧ t ^ 2 + φ a * t + φ b = 0 := by
   have htr : (-(t + t ^ 9)) ^ 9 = -(t + t ^ 9) := by
     have hneg : (-(t + t ^ 9)) ^ 9 = -((t + t ^ 9) ^ 9) := by ring
-    rw [hneg, gf81_add_pow_nine φ, show (t ^ 9) ^ 9 = t ^ 81 by ring, gf81_pow_81, add_comm]
+    rw [hneg, gf81_add_pow_9 φ, show (t ^ 9) ^ 9 = t ^ 81 by ring, gf81_pow_81, add_comm]
   have hnm : (t ^ 10) ^ 9 = t ^ 10 := by
     calc
       (t ^ 10) ^ 9 = t ^ 81 * t ^ 9 := by ring
       _ = t * t ^ 9 := by rw [gf81_pow_81]
       _ = t ^ 10 := by ring
-  obtain ⟨a, ha⟩ := gf81_mem_f9_of_pow_nine φ htr
-  obtain ⟨b, hb⟩ := gf81_mem_f9_of_pow_nine φ hnm
+  obtain ⟨a, ha⟩ := gf81_mem_f9_of_pow_9 φ htr
+  obtain ⟨b, hb⟩ := gf81_mem_f9_of_pow_9 φ hnm
   have hroot : t ^ 2 + φ a * t + φ b = 0 := by
     rw [← ha, ← hb]
     ring

@@ -5,12 +5,12 @@ import TruthMines.FanSubfieldObstruction.NrcConjugateClassification
 /-!
 # Classification and parent rigidity of the base-field apolar Hankel locus
 
-Let `normalLift φ h` be an eleven-arc lift of the full rational normal quartic
-ten-arc over `GF(9)` to `PG(5, K)` over an arbitrary extension field `K`.
+Let `normalLift φ h` be an 11-arc lift of the full rational normal quartic
+10-arc over `GF(9)` to `PG(5, K)` over an arbitrary extension field `K`.
 Suppose its `3 × 3` Hankel syndrome matrix annihilates a nonzero base-field
 vector `q : Fin 3 → F9`:
 
-1. None of the 45 split `GF(9)`-rational binary quadratics can occur: no eleven-arc
+1. None of the 45 split `GF(9)`-rational binary quadratics can occur: no 11-arc
    lift has syndrome in the span of two base-field point evaluations.
 2. The 10 repeated-root `GF(9)`-rational quadratics place `h` in the projective
    height class of one of the ten rational-tangent lines `rationalTangentHeight φ p t`
@@ -122,7 +122,7 @@ theorem sameHeightClass_of_syndrome_smul (φ : F9 →+* K) {h g : Fin 10 → K}
   change h u = a * g u + ∑ j : Fin 5, c j * φ (base u j)
   linear_combination hu
 
-/-- No eleven-arc lift of the rational normal quartic has syndrome in the span of
+/-- No 11-arc lift of the rational normal quartic has syndrome in the span of
 two rational point evaluations; this excludes all 45 split `GF(9)`-rational apolar quadratics. -/
 theorem two_rational_syndromes_excluded (φ : F9 →+* K) (h : Fin 10 → K)
     (ha : IsArc (normalLift φ h)) (u₁ u₂ : Fin 10) (a₁ a₂ : K) :
@@ -314,7 +314,7 @@ private theorem monic_quadratic_trichotomy : ∀ l c : F9,
   intro l
   fin_cases l <;> decide +kernel
 
-/-- Structural dichotomy of every admissible full normal ten-arc lift whose Hankel
+/-- Structural dichotomy of every admissible full normal 10-arc lift whose Hankel
 matrix admits a nonzero base-field apolar vector: split rational apolar quadratics
 are impossible, and every admissible height belongs either to one of the 10
 rational-tangent lines or to one of the 36 conjugate secants. -/
@@ -456,7 +456,7 @@ def RationalApolarRigidity.Statement (K : Type*) [Field K] : Prop :=
         ((∃ y, InChowdhuryLeftKernel (normalLift φ h) 2 y ∧
           ∃ C, C.card = 5 ∧ y C ≠ 0) ↔ LiesOnNRC (normalLift φ h)))
 
-/-- Over every extension field `K` of `GF(9)`, any admissible full normal ten-arc
+/-- Over every extension field `K` of `GF(9)`, any admissible full normal 10-arc
 lift whose Hankel syndrome matrix annihilates a nonzero base-field vector has a
 nontrivial degree-two Chowdhury left kernel if and only if it belongs to a
 reciprocal class, and if and only if it lies on a normal rational curve. -/

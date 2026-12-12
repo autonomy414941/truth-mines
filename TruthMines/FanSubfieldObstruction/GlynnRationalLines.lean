@@ -54,7 +54,7 @@ def GlynnChartLine.eval {L : Type*} [Field L] (line : GlynnChartLine) (φ : F9 �
     (t : L) (i : Fin 10) : L := φ (line.origin i) + t * φ (line.direction i)
 
 /-- A line is admissible exactly when every six-set has a nonzero minor
-coefficient. This predicate is entirely over the nine-element field. -/
+coefficient. This predicate is entirely over the 9-element field. -/
 def GlynnChartLine.Admissible (line : GlynnChartLine) : Prop :=
   ∀ f : Fin 6 → Fin 11, Function.Injective f →
     (Matrix.of (fun i => glynnLift (.id F9) line.origin (f i))).det ≠ 0 ∨
@@ -74,7 +74,7 @@ theorem glynn_chart_line_of_arc (φ : F9 →+* K) (g : Fin 10 → K)
   have some_outside : ∃ i : Fin 9, ∀ s, g i.castSucc ≠ φ s := by
     by_contra! h
     choose v hv using h
-    exact glynn_affine_nine_forbid_rational_ratios φ g 0 1 v (by simpa using hv) ha
+    exact glynn_affine_9_forbid_rational_ratios φ g 0 1 v (by simpa using hv) ha
   let U := univ.filter fun i : Fin 9 => ∀ s, g i.castSucc ≠ φ s
   have hU : U.Nonempty := by
     obtain ⟨i,hi⟩ := some_outside

@@ -109,7 +109,7 @@ end TruthMines.FanSubfieldObstruction.GlynnMinorData
 
 The slope of a lifted minor is the difference between the pivot height and
 the value predicted by interpolation on the five row labels. The same
-interpolant works over every extension of the nine-element field.
+interpolant works over every extension of the 9-element field.
 -/
 
 namespace TruthMines.FanSubfieldObstruction.GlynnBoundary
@@ -127,9 +127,9 @@ def pivotLabel (s : Fin 210) : Fin 10 := Fin.ofNat 10 (GlynnMinorData.pivot s.va
 private def point (u : Fin 10) (j : Fin 5) : F9 :=
   fin9ToF9 (Fin.ofNat 9 (GlynnMinorData.point (5*u.val+j.val)))
 
-private theorem point_eq_at : ∀ u j, point u j = glynnTen u j := by decide +kernel
+private theorem point_eq_at : ∀ u j, point u j = glynn10 u j := by decide +kernel
 
-private theorem point_eq (u : Fin 10) : point u = glynnTen u :=
+private theorem point_eq (u : Fin 10) : point u = glynn10 u :=
   funext (point_eq_at u)
 
 private theorem inside : ∀ d j, (label d j).succ ∈ (row d).val := by decide +kernel
@@ -198,7 +198,7 @@ def interpolationWeights (d : Fin 252) (u : Fin 10) : Fin 5 → F9 :=
   vecMul (point u) (interpolationInverse d)
 
 theorem weights_evaluate (d : Fin 252) (u : Fin 10) (j : Fin 5) :
-    ∑ i, interpolationWeights d u i * glynnTen (label d i) j = glynnTen u j := by
+    ∑ i, interpolationWeights d u i * glynn10 (label d i) j = glynn10 u j := by
   have he : vecMul (interpolationWeights d u) (base d) = point u := by
     rw [interpolationWeights, vecMul_vecMul, inverse_base, vecMul_one]
   simpa [vecMul, dotProduct, base, point_eq] using congrFun he j

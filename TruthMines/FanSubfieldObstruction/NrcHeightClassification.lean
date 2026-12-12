@@ -5,9 +5,9 @@ import TruthMines.FanSubfieldObstruction.NrcHeightCremonaSyndrome
 import TruthMines.FanSubfieldObstruction.NrcHeightDiagonal
 
 /-!
-# Rank and geometry of full normal ten-arc lifts
+# Rank and geometry of full normal 10-arc lifts
 
-For every extension of the nine-element field the arbitrary-height NRC locus
+For every extension of the 9-element field the arbitrary-height NRC locus
 is the rank-one Hankel locus. Every such height yields a nonzero parent.
 The remaining direction of full normal height rigidity over GF(81) is exactly
 the restriction of H4*(6) to these lifts.
@@ -23,7 +23,7 @@ theorem normalLift_nrc_iff_hankel_rank_one (φ : F9 →+* K) (h : Fin 10 → K)
     LiesOnNRC (normalLift φ h) ↔ (hankel φ h).rank = 1 :=
   (normalLift_nrc_iff_reciprocal φ h ha).trans (reciprocalClass_iff_hankel_rank_one φ h ha)
 
-/-- H4*(6) on every GF(81) arc with the given full normal ten-arc projection. -/
+/-- H4*(6) on every GF(81) arc with the given full normal 10-arc projection. -/
 def FullNormalH4.Statement : Prop :=
   ∀ (φ : F9 →+* GaloisField 3 4) (h : Fin 10 → GaloisField 3 4),
     IsArc (normalLift φ h) →

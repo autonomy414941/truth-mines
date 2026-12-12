@@ -61,7 +61,7 @@ private theorem polynomial_eq (φ : F9 →+* K) (t : K) :
   dsimp only [lead]
   ring
 
-/-- On this rational secant, any eleven-arc on an NRC is at a root of the pole quadratic. -/
+/-- On this rational secant, any 11-arc on an NRC is at a root of the pole quadratic. -/
 theorem pole_of_liesOnNRC (φ : F9 →+* K) (t : K) (ht : ∀ s, t ≠ φ s)
     (hn : LiesOnNRC (lift φ t)) : t^2 = φ delta := by
   obtain ⟨a,b,hab⟩ := frame_ratio_relation (isArc φ t ht) hn (coeff φ t) (in_basis φ t)

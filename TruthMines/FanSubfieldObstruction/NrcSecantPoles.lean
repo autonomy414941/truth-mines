@@ -4,7 +4,7 @@ import TruthMines.FanSubfieldObstruction.NrcReciprocalLift
 /-!
 # The two reciprocal endpoints of the conjugate secant
 
-The roots of the pole quadratic give actual eleven-point NRC kernels. Over
+The roots of the pole quadratic give actual 11-point NRC kernels. Over
 GF(81) the two roots are distinct and lie outside the base field.
 -/
 

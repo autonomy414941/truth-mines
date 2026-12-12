@@ -7,7 +7,7 @@ import TruthMines.FanSubfieldObstruction.PuncturedColumnBoundary
 The triple of affine labels 0,1,2 and the determinant pair 3,4 measure an
 ordered second boundary of the punctured vector. On the quadratic mixed
 solution this quartic factors as δ t (t − δ)³. It detects that solution at
-every nonrational parameter in every extension of the nine-element field.
+every nonrational parameter in every extension of the 9-element field.
 -/
 
 namespace TruthMines.FanSubfieldObstruction.NrcSecant

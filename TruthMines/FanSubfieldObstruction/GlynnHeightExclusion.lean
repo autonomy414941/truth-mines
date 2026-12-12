@@ -21,7 +21,7 @@ theorem glynn_height_line_exclusion {K : Type*} [Field K] (φ : F9 →+* K)
   obtain ⟨j,path⟩ := glynn_cover line ha
   exact exclude_glynn_orbit path (representative_certificates j).some φ t ht
 
-/-- Every arc lift of the full Glynn ten-arc to GF(81) has trivial
+/-- Every arc lift of the full Glynn 10-arc to GF(81) has trivial
 degree-two Chowdhury left kernel. Heights range over the full extension. -/
 theorem glynn_lift_exclusion : GlynnLiftExclusionStatement :=
   glynn_exclusion_of_orbit_cover rep glynn_cover representative_certificates
