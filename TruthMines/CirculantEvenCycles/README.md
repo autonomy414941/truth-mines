@@ -1,6 +1,6 @@
 # Circulant even cycle decompositions
 
-This directory formalizes the complete resolution of the `r = 1` case of Conjecture 5 of Alex Diko and Ján Mazák, "Even cycle decompositions of small regular graphs" (`arXiv:2611.41240v1`, November 2026, Section 8), the universal exact single-square third-class support theorem (`B = 4`, optimal among all odd-order 4-regular graphs) across every connected 4-regular odd-order circulant `C_n(a, b)` with `n >= 7` (invertible and non-invertible alike), the resulting paired-connected `4r`-regular ecd-index theorem for all odd orders `n > 16(r - 1)` without generator coprimality, the sharpened `n > 16(r - 1)` invertible and prime-order `4r`-regular theorems, and the odd-order parity obstructions of Proposition 18.
+This directory studies [Conjecture 5 of Alex Diko and Ján Mazák](https://arxiv.org/pdf/2611.41240#page=13) on even cycle decompositions of odd-order circulants. It settles the degree-four case. For degree `4r` with `r >= 2`, it gives the conjectured index `2r + 1` whenever all steps have additive order above `16(r - 1)` or at least half have order above `32(r - 1)`. The results include connected graphs for which every pairing of the steps has a disconnected factor.
 
 ## Source problem
 
@@ -20,8 +20,28 @@ All theorems below are proved with standard Lean axioms only (`propext`, `Classi
 - `circulantFour_odd_complete_classification` (complete `r = 1` case of Conjecture 5): every connected simple 4-regular circulant `C_n(a, b)` of odd order is either `C_5(1, 2)` (isomorphic to `K_5`, with `ecdIndex = ⊤`) or has `7 <= n` and `ecdIndex (circulantFour n a b) = 3`.
 - `circulantFour_odd_connected_hasThreeEcd_support_le_four` and `circulantFour_odd_connected_hasThreeEcd_support_eq_four` (resolving `CirculantFourUniversalBoundedSupport` with the sharp constant `B = 4`): every connected simple 4-regular circulant `C_n(a, b)` of odd order `n >= 7` admits a local 3-ecd colouring whose third colour class has vertex support of cardinality `4`, matching the universal lower bound `odd_order_four_regular_threeEcd_support_ge_four`.
 - `circulant_four_r_paired_connected_ecdIndex` and `circulant_four_r_gen_list_connected_ecdIndex`: every simple `4r`-regular circulant of odd order `n >= 7` with `16 * (r - 1) < n` whose `2r` generators partition into `r` connected 4-regular circulant pairs has `ecdIndex = 2r + 1` (without requiring generators to be coprime to `n`).
-- `circulant_four_r_invertible_sixteen_ecdIndex` and `circulant_four_r_prime_sixteen_ecdIndex` (sharpening `64 * (r - 1) < n` and Corollary 24's same-parity `36 * (r - 1) < n` threshold): every simple `4r`-regular circulant of odd order `n >= 7` with `16 * (r - 1) < n` and invertible generators (in particular, every simple `4r`-regular circulant of prime order `p >= 7` with `16 * (r - 1) < p`) has `ecdIndex = 2r + 1`.
+- `circulant_four_r_invertible_sixteen_ecdIndex` and `circulant_four_r_prime_sixteen_ecdIndex` (sharpening `64 * (r - 1) < n` and Corollary 24's support-six `36 * (r - 1) < n` threshold): every simple `4r`-regular circulant of odd order `n >= 7` with `16 * (r - 1) < n` and invertible generators (in particular, every simple `4r`-regular circulant of prime order `p >= 7` with `16 * (r - 1) < p`) has `ecdIndex = 2r + 1`.
 - `circulant_odd_four_r_plus_two_not_hasEcd` and `circulant_odd_four_r_ecdIndex_ge` (Proposition 18): odd-order `(4r + 2)`-regular circulants have no ecd, and odd-order `4r`-regular circulants have `ecdIndex >= 2r + 1`.
+
+## Generators of large additive order
+
+Let `r >= 2`, let `n` be odd, and choose `2r` distinct steps `0 < x < n/2`. Write `ord(x) = n / gcd(n,x)` for the additive order of a step modulo `n`. The following results do not require connectivity.
+
+- `circulant_four_r_large_steps_ecdIndex` proves that the index is `2r + 1` if every `ord(x) > 16(r - 1)`, or if at least `r` of the steps have `ord(x) > 32(r - 1)`.
+- `circulant_four_r_minFac_ecdIndex` gives the same conclusion for **all** choices of steps when the least prime divisor of `n` exceeds `16(r - 1)`.
+- `circulant_four_r_paired_blocks_ecdIndex` gives a criterion for a specified pairing `(a_i,b_i)`. Put `d_i = gcd(n,a_i,b_i)`. It suffices to find `G` with `16G(r - 1) < n` such that either every `d_i` divides `G` and `G` divides `n`, or every `2d_i <= G`. Taking `G = 1` recovers the connected-pair criterion for these degrees.
+
+### Why the pairing works
+
+A factor with `d` components has coordinates `dx + j` with `0 <= j < d`. In each residue class `j`, copy the same colouring of the reduced connected factor of order `n/d`. Each of the four vertices in the third class then gives one block of `d` consecutive vertices. If all widths divide a common `G` dividing `n`, enlarge each block to its containing aligned block of width `G`. Pack the sets of at most four block indices modulo `n/G`, then lift the shifts. For unrelated widths `d,e`, two intervals forbid at most `d + e - 1` relative shifts. The two supports therefore forbid at most `16(d + e - 1)` shifts, enough for greedy packing under the second width condition.
+
+Sort the steps by increasing `gcd(n,x)` and pair entries `r` positions apart. If two matched gcds coincide, all entries between them have that same gcd. Every pair meets this interval, so all pair widths divide the common value. Otherwise each pair width properly divides the larger gcd in its pair and is at most half the largest gcd. These two cases prove the first order condition. For the second, each pair has a member in the first half, so twice the largest gcd in that half works as `G`.
+
+### Comparison with rotation merging
+
+For odd `n = tq`, `t > 1`, and `q > 16(r - 1)`, the steps `1,t,2t,...,(2r - 1)t` give a connected graph of index `2r + 1` (`progressionSteps_ecdIndex`). Pair consecutive entries and use `G = t`. Every pairing has a disconnected factor because only one pair can use step `1`.
+
+For `r >= 3` and `q <= 16t` in this family, even the support-size test in [Lemma 21](https://arxiv.org/pdf/2611.41240#page=16) fails for every ordering of paired factors and every choice of local 3-ecd colourings and designated classes (`progressionSteps_rotation_obstruction`). Two pairs avoid step `1`. Every class in either factor uses at least four vertices per residue modulo `t` (`circulantFour_multiple_support`). The product of those two support sizes is at least `16t² >= n`. The block construction still finds disjoint translates. The obstruction concerns the numerical test for this factorization scheme only.
 
 ## File inventory
 
@@ -31,13 +51,18 @@ All theorems below are proved with standard Lean axioms only (`propext`, `Classi
 - `TwistedTorus.lean`: proves `circulantFour_noninvertible_hasThreeEcd` across all twisted-torus regimes.
 - `TwistedTorusSingleSquare.lean`: constructs single-square (`support <= 4`, i.e. third colour class equal to one 4-cycle `{(0, 0), (1, 0), (0, 1), (1, 1)}`) 3-ecd colourings across all twisted-torus regimes (`d >= 3` odd, `L >= 3` odd, excluding `(d, L) = (1, 5)`) via an inductive `d -> d + 2` column-splicing lift and three base-`d = 3` constructions (untwisted `s = 0`, `s = L - 1` parity-switched column colouring, and `0 < s < L - 1` cycle-decomposition splicing), proving `circulantFour_noninvertible_hasThreeEcd_support_le_four`.
 - `SingleSquareSupport.lean`: resolves the invertible opposite-parity regime with support `4` by combining `rectOneColoring` when `S < n / 2` with a 4-segment parity-alternating FSM colouring when `n / 2 < S < n - 1` (`S = n - 2` covered by `C_n(1, 2)`), proves the general lower bound `odd_order_four_regular_threeEcd_support_ge_four`, assembles `circulantFour_odd_connected_hasThreeEcd_support_eq_four`, and derives the `n > 16(r - 1)` `4r`-regular theorems.
-- `PairPacking.lean`: proves `circulant_rotation_merging` and `circulant_four_r_paired_small_support_ecdIndex`.
+- `PairPacking.lean` separates merging with given disjoint translates from the support-size bounds in `circulant_rotation_merging` and `circulant_four_r_paired_small_support_ecdIndex`.
+- `ComponentBlocks.lean` constructs the component coordinates and copies a colouring.
+- `BlockPacking.lean` packs aligned supports via common block indices or bounds on differences.
+- `StepPairing.lean` proves the pairing criterion from the two additive order conditions.
+- `LargeStepOrders.lean` combines these results to prove the exact index theorems.
+- `DisconnectedPairs.lean` proves the progression family and the obstruction to the support-size test.
 - `MainTheorems.lean`: proves `circulantFour_connected_iff_gcd_eq_one` and exports the `r = 1` classification and Proposition 18 parity obstructions.
 - `Questions.lean`: registers eight settled theorems (including `CirculantFourUniversalBoundedSupport`) and the open `r >= 2` conjecture `CirculantFourROddConjecture` for `#frontier`.
 
 ## Open questions recorded in `Questions.lean`
 
-- `CirculantFourROddConjecture`: full Conjecture 5 of `arXiv:2611.41240v1` for all `r >= 2` and all connected simple `4r`-regular odd-order circulants (remaining open for small odd orders `n <= 16(r - 1)` and generator sets without a connected-pair partition avoiding `K_5` factors).
+`CirculantFourROddConjecture` is the full connected case for `r >= 2`. The equivalence `circulantFourROddConjecture_iff_short_steps` reduces it to sets with at least one step of order at most `16(r - 1)` and fewer than `r` steps of order above `32(r - 1)`. Some such sets are covered separately by the paired criterion.
 
 ## Verification commands
 
@@ -45,7 +70,7 @@ Run these commands from the repository root:
 
 ```bash
 lake build TruthMines.CirculantEvenCycles.Questions
-python3 tools/verify_lean.py --json TruthMines/CirculantEvenCycles/*.lean
+python3 -B tools/verify_lean.py --compiled --json TruthMines/CirculantEvenCycles/*.lean
 python3 -B -m frontier
 python3 tools/check_submission.py TruthMines/CirculantEvenCycles
 ```
