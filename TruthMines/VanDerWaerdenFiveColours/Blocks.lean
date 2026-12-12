@@ -6,8 +6,8 @@ public import TruthMines.VanDerWaerdenSeventeen.Blocks
 # Five-label cyclic blocks
 
 The checker verifies disjointness and coverage of all five classes directly.
-In particular it tests nonunit steps as well, even for the composite
-periods 65 and 121. Any unassigned residues get label zero by default.
+In particular it tests nonunit steps as well, including for the composite
+period 65. Any unassigned residues get label zero by default.
 -/
 
 @[expose] public section
@@ -61,19 +61,31 @@ def fifteen (c : ℕ) : ℕ :=
 theorem block_fifteen : Polychromatic 65 5 15 :=
   cyclicCheck_sound (w := fifteen) (by decide) (by decide) (by decide +kernel)
 
-/-- Mark the `c`-th dilate of the chosen representatives. -/
-def orbitRow (q g : ℕ) (reps : List ℕ) (c : ℕ) : ℕ :=
-  mask (reps.map fun x => (g^c*x)%q)
+/-- Five disjoint hitting sets modulo 79 for 16-term progressions, packed
+from three affine images of sampled hitting sets and backtracking on the
+remaining residues. -/
+def sixteen : ℕ → ℕ
+  | 0 => 0x4d10200080c28000843
+  | 1 => 0x2004008ac00112640210
+  | 2 => 0x5a000400122040898084
+  | 3 => 0x2a8841214081026008
+  | 4 => 0x1007134049204101520
+  | _ => 0
 
-theorem block_sixteen : Polychromatic 71 5 16 :=
-  cyclicCheck_sound (w := orbitRow 71 5
-    [5, 50, 15, 6, 33, 16, 11, 13, 66, 19, 34, 47, 27, 67])
-    (by decide) (by decide) (by decide +kernel)
+theorem block_sixteen : Polychromatic 79 5 16 :=
+  cyclicCheck_sound (w := sixteen) (by decide) (by decide) (by decide +kernel)
 
-theorem block_seventeen : Polychromatic 121 5 17 :=
-  cyclicCheck_sound (w := orbitRow 121 3
-    [3, 18, 82, 5, 21, 43, 30, 33, 109, 69, 46, 87,
-     56, 110, 70, 49, 37, 71, 73, 53, 94, 65, 80, 79])
-    (by decide) (by decide) (by decide +kernel)
+/-- Five disjoint hitting sets modulo 139 for 17-term progressions, packed
+from orbits of the multiplicative subgroup of order 3 on nonzero residues. -/
+def seventeen : ℕ → ℕ
+  | 0 => 0x300de50041080802204402241004800902
+  | 1 => 0x400901202aa0610010200300800085b00c4
+  | 2 => 0x2040008210020c0048888c413c50000d020
+  | 3 => 0xc0220058148125d0110000c00a51000200
+  | 4 => 0x10b400084005002284433090020a2242419
+  | _ => 0
+
+theorem block_seventeen : Polychromatic 139 5 17 :=
+  cyclicCheck_sound (w := seventeen) (by decide) (by decide) (by decide +kernel)
 
 end TruthMines.VanDerWaerdenFiveColours
