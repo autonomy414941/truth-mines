@@ -225,22 +225,22 @@ def oddAdjacentFirsts (n : ℕ) : Finset ℕ :=
   (Finset.Icc 3 (2 * n - 5)).filter Odd
 
 /-- Qazaqzeh–Rawashdeh `R_1` count on `I_{2n}`: `u, u + 2, 2n - u - 2 ∈ S` and `2n - u ∉ S`. -/
-def qrShiftROne (n : ℕ) (S : Finset ℕ) : ℕ :=
+def qrShiftR1 (n : ℕ) (S : Finset ℕ) : ℕ :=
   ((oddAdjacentFirsts n).filter
     (fun u => u ∈ S ∧ (u + 2) ∈ S ∧ (2 * n - u - 2) ∈ S ∧ (2 * n - u) ∉ S)).card
 
 /-- Qazaqzeh–Rawashdeh `R_2` count on `I_{2n}`: `u, 2n - u, 2n - u - 2 ∉ S` and `u + 2 ∈ S`. -/
-def qrShiftRTwo (n : ℕ) (S : Finset ℕ) : ℕ :=
+def qrShiftR2 (n : ℕ) (S : Finset ℕ) : ℕ :=
   ((oddAdjacentFirsts n).filter
     (fun u => u ∉ S ∧ (2 * n - u) ∉ S ∧ (2 * n - u - 2) ∉ S ∧ (u + 2) ∈ S)).card
 
 /-- Qazaqzeh–Rawashdeh `R_3` count on `I_{2n}`: `u, 2n - u, u + 2 ∈ S` and `2n - u - 2 ∉ S`. -/
-def qrShiftRThree (n : ℕ) (S : Finset ℕ) : ℕ :=
+def qrShiftR3 (n : ℕ) (S : Finset ℕ) : ℕ :=
   ((oddAdjacentFirsts n).filter
     (fun u => u ∈ S ∧ (2 * n - u) ∈ S ∧ (u + 2) ∈ S ∧ (2 * n - u - 2) ∉ S)).card
 
 /-- Qazaqzeh–Rawashdeh `R_4` count on `I_{2n}`: `2n - u, 2n - u - 2, u + 2 ∉ S` and `u ∈ S`. -/
-def qrShiftRFour (n : ℕ) (S : Finset ℕ) : ℕ :=
+def qrShiftR4 (n : ℕ) (S : Finset ℕ) : ℕ :=
   ((oddAdjacentFirsts n).filter
     (fun u => (2 * n - u) ∉ S ∧ (2 * n - u - 2) ∉ S ∧ (u + 2) ∉ S ∧ u ∈ S)).card
 

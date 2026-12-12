@@ -12,7 +12,7 @@ open scoped BigOperators
 
 Registers three settled structural reduction and obstruction suites together with three open
 frontier conjectures (`BinaryGoldbachConjecture`,
-`MultiplesOfSixCompositeReflectionCoreExtinction`, and
+`MultiplesOf6CompositeReflectionCoreExtinction`, and
 `EventualCompositeReflectionCoreExtinction`).
 -/
 
@@ -139,7 +139,7 @@ def ShiftUnderdeterminationHyperbolaAndParityBarriers : Prop :=
         qrPairCountG (2 * x) S + qrPairCountH (2 * x) S = oddPrimeMarginal (2 * x) ∧
         qrPairCountD (2 * x) S + qrPairCountK (2 * x) S = (x - 2) - oddPrimeMarginal (2 * x) ∧
         3 ∈ S ∧ (2 * x - 3) ∉ S ∧ qrPairCountG (2 * x) S = 0) ∧
-      qrShiftROne n S = 0 ∧ qrShiftRTwo n S = 0 ∧ qrShiftRThree n S = 0 ∧ qrShiftRFour n S = 1) ∧
+      qrShiftR1 n S = 0 ∧ qrShiftR2 n S = 0 ∧ qrShiftR3 n S = 0 ∧ qrShiftR4 n S = 1) ∧
   (∀ bound : ℚ, ∃ cutoff : ℕ,
       bound <
         truncatedSingularSeries cutoff (oddPrimorial cutoff) /
@@ -167,7 +167,7 @@ theorem shiftUnderdeterminationHyperbolaAndParityBarriers_holds :
    fun hp hq hpg hqg => titchmarshHyperbolaDefect_rough_semiprime_pos hp hq hpg hqg,
    fun hp hq hr hpq hqr hrle hpqgt hsq =>
      titchmarshHyperbolaDefect_balanced_triple_eq_zero hp hq hr hpq hqr hrle hpqgt hsq,
-   jointParitySpoofWeight_three_eightyOne_nonChen_witness,
+   jointParitySpoofWeight_3_81_nonChen_witness,
    twistedDivisor_convolution_eq_square_convolution,
    fun hnsq => twistedDivisor_convolution_eq_zero_of_not_isSquare hnsq⟩
 
@@ -177,20 +177,29 @@ Every even integer `m ≥ 6` is the sum of two odd primes (`p + q = m` with `p, 
 def BinaryGoldbachConjecture : Prop :=
   ∀ m : ℕ, 6 ≤ m → Even m → IsBinaryGoldbachSum m
 
+set_option maxRecDepth 20000 in
+/-- Concrete machine-checked odd prime-power collision witness `(p, q, a, b) = (3, 13, 7, 3)`
+satisfying the coupled exponential Pillai equations `3 + 13 ^ 3 = 2200 = 13 + 3 ^ 7`
+(`3 ^ 7 - 3 = 2184 = 13 ^ 3 - 13`), together with an explicit odd Goldbach decomposition
+`47 + 2153 = 2200` showing that `m = 2200` is itself a binary Goldbach sum. -/
+theorem pillai_odd_prime_power_collision_example :
+    Nat.Prime 3 ∧ Nat.Prime 13 ∧
+    3 + 13 ^ 3 = 2200 ∧ 13 + 3 ^ 7 = 2200 ∧
+    Nat.Prime 47 ∧ Nat.Prime 2153 ∧ 47 + 2153 = 2200 := by
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+
 /-- **Open Frontier Question — Multiples-of-Six Composite-Reflection Core Extinction**:
 For every integer `k ≥ 2` (`6 * k ≥ 12`), the monotone composite-reflection bootstrap percolation
-core `compositeReflectionCore (6 * k)` is empty (`= ∅`), verified computationally across all
-`8,332` multiples of `6` in `[12, 50000]` with zero exceptions; by
+core `compositeReflectionCore (6 * k)` is empty (`= ∅`); by
 `empty_compositeReflectionCore_implies_binaryGoldbach`, this sufficient hypothesis would imply
 `IsBinaryGoldbachSum (6 * k)` for every `k ≥ 2`. -/
 @[open_question, search_keys "Binary Goldbach conjecture" "compositeReflectionCore" "bootstrap percolation" "multiples of six"]
-def MultiplesOfSixCompositeReflectionCoreExtinction : Prop :=
+def MultiplesOf6CompositeReflectionCoreExtinction : Prop :=
   ∀ k : ℕ, 2 ≤ k → compositeReflectionCore (6 * k) = ∅
 
 /-- **Open Frontier Question — Eventual Composite-Reflection Core Extinction**:
 There exists a finite threshold `threshold : ℕ` such that for every even integer `m ≥ threshold`,
-`compositeReflectionCore m = ∅` (empirically `threshold = 6144` across all `24,997` even integers
-`8 ≤ m ≤ 50,000`, where only `{128, 1718, 1862, 1928, 2200, 6142}` have nonempty cores); by
+`compositeReflectionCore m = ∅`; by
 `empty_compositeReflectionCore_implies_binaryGoldbach`, this sufficient hypothesis would imply the
 Binary Goldbach Conjecture for all `m ≥ max 8 threshold`. -/
 @[open_question, search_keys "Binary Goldbach conjecture" "compositeReflectionCore" "factorReflectionMarkovEntry" "reflection-closed prime set"]

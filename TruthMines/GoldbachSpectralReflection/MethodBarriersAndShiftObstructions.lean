@@ -46,7 +46,7 @@ and divisor-twisted sieve attacks on the Binary Goldbach Conjecture:
   all prime pairs (`jointParitySpoofWeight_prime_prime_eq_zero`), equals `2` on all Chen `(1, 2)`
   prime-semiprime pairs (`jointParitySpoofWeight_prime_semiprime_eq_two`), is **not**
   Chen-supported (`jointParitySpoofWeight 3 81 = 2` despite `Ω(81) = 4`,
-  `jointParitySpoofWeight_three_eightyOne_nonChen_witness`), and satisfies the exact finite
+  `jointParitySpoofWeight_3_81_nonChen_witness`), and satisfies the exact finite
   Dirichlet convolution identity `((λ · τ) * τ)(n) = (1_□ * 1_□)(n)`
   (`twistedDivisor_convolution_eq_square_convolution`), vanishing on every non-square integer
   (`twistedDivisor_convolution_eq_zero_of_not_isSquare`).
@@ -406,10 +406,10 @@ theorem qr_primeMarginal_preserving_shift_obstruction {m : ℕ} (hm : 1 ≤ m) :
       qrPairCountG (2 * x) S + qrPairCountH (2 * x) S = oddPrimeMarginal (2 * x) ∧
       qrPairCountD (2 * x) S + qrPairCountK (2 * x) S = (x - 2) - oddPrimeMarginal (2 * x) ∧
       3 ∈ S ∧ (2 * x - 3) ∉ S ∧ qrPairCountG (2 * x) S = 0) ∧
-    qrShiftROne n S = 0 ∧
-    qrShiftRTwo n S = 0 ∧
-    qrShiftRThree n S = 0 ∧
-    qrShiftRFour n S = 1 := by
+    qrShiftR1 n S = 0 ∧
+    qrShiftR2 n S = 0 ∧
+    qrShiftR3 n S = 0 ∧
+    qrShiftR4 n S = 1 := by
   intro n S
   have hn_ge : 108 ≤ n := by omega
   let P := oddPrimeMarginal (2 * n)
@@ -458,8 +458,8 @@ theorem qr_primeMarginal_preserving_shift_obstruction {m : ℕ} (hm : 1 ≤ m) :
       have h2 := hS_step (2 * x - u) (hS_def ▸ hmuS)
       omega
     exact ⟨hmarg_card, heq2, heq3, hthree_in, hboundary_not, hG_zero⟩
-  · -- `qrShiftROne n S = 0`
-    unfold qrShiftROne
+  · -- `qrShiftR1 n S = 0`
+    unfold qrShiftR1
     rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     intro u huA
     rintro ⟨huS, _, hmu2S, _⟩
@@ -467,8 +467,8 @@ theorem qr_primeMarginal_preserving_shift_obstruction {m : ℕ} (hm : 1 ≤ m) :
     have h1 := hS_step u (hS_def ▸ huS)
     have h2 := hS_step (2 * n - u - 2) (hS_def ▸ hmu2S)
     omega
-  · -- `qrShiftRTwo n S = 0`
-    unfold qrShiftRTwo
+  · -- `qrShiftR2 n S = 0`
+    unfold qrShiftR2
     rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     intro u huA
     rintro ⟨hu_not, _, _, hu2_in⟩
@@ -480,8 +480,8 @@ theorem qr_primeMarginal_preserving_shift_obstruction {m : ℕ} (hm : 1 ≤ m) :
       rw [hS_def, mem_initialOddSubset_iff]
       exact ⟨huOdd, hu_lo, by omega⟩
     exact hu_not hu_in
-  · -- `qrShiftRThree n S = 0`
-    unfold qrShiftRThree
+  · -- `qrShiftR3 n S = 0`
+    unfold qrShiftR3
     rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     intro u huA
     rintro ⟨huS, hmuS, _, _⟩
@@ -489,8 +489,8 @@ theorem qr_primeMarginal_preserving_shift_obstruction {m : ℕ} (hm : 1 ≤ m) :
     have h1 := hS_step u (hS_def ▸ huS)
     have h2 := hS_step (2 * n - u) (hS_def ▸ hmuS)
     omega
-  · -- `qrShiftRFour n S = 1`
-    unfold qrShiftRFour
+  · -- `qrShiftR4 n S = 1`
+    unfold qrShiftR4
     have hsing :
         (oddAdjacentFirsts n).filter
           (fun u => (2 * n - u) ∉ S ∧ (2 * n - u - 2) ∉ S ∧ (u + 2) ∉ S ∧ u ∈ S) =
@@ -1180,7 +1180,7 @@ theorem jointParitySpoofWeight_prime_semiprime_eq_two {p q r : ℕ}
 
 /-- Non-Chen odd-multiplicity witness: `jointParitySpoofWeight 3 81 = 2` even though `3` is prime
 and `81 = 3^4` has `bigOmegaCount 81 = 4` prime factors counted with multiplicity. -/
-theorem jointParitySpoofWeight_three_eightyOne_nonChen_witness :
+theorem jointParitySpoofWeight_3_81_nonChen_witness :
     Nat.Prime 3 ∧ bigOmegaCount 81 = 4 ∧ jointParitySpoofWeight 3 81 = 2 := by
   have hthree : Nat.Prime 3 := by decide
   have hnine : (9 : ℕ) = 3 * 3 := by norm_num
