@@ -4,11 +4,8 @@ import TruthMines.UnitDistanceDensity11D.MainBound
 /-!
 # Named Questions and Frontier for 11D Unit-Distance-Avoiding Density and Chromatic Number
 
-Registers the settled unconditional upper bounds `m₁(ℝ¹¹) ≤ 3333 / 5000000` (`= 0.0006666 < 1 / 1500`)
-and `upperCubeDensity A ≤ 3333 / 5000000` together with the measurable chromatic lower bound
-`1501 ≤ measurableChromaticNumber` (`χ_m(ℝ¹¹) ≥ 1501`), alongside open follow-up questions in
-`#frontier` (`m₁(ℝ¹¹) < 1 / 1501` for `χ_m(ℝ¹¹) ≥ 1502`, and `m₁(ℝ¹¹) ≤ 1 / 5000` toward the
-11D sphere-packing lower bound `2⁻¹¹ Δ₁₁(P₁₁ₐ) = π⁵ / 9461760 ≈ 0.00003234`).
+The bound `2663 / 4000000 < 1 / 1502` settles the earlier `1 / 1501` question and
+implies `χ_m(ℝ¹¹) ≥ 1503`. The next strict reciprocal threshold is `1 / 1503`.
 -/
 
 set_option autoImplicit false
@@ -18,6 +15,16 @@ namespace TruthMines.UnitDistanceDensity11D
 open MeasureTheory
 
 /-! ## Settled questions -/
+
+/-- The supremum of centered-cube upper densities of Lebesgue-measurable
+unit-distance-avoiding sets in `ℝ¹¹` is at most `2663 / 4000000`. -/
+@[open_question, search_keys "unit-distance-avoiding sets R^11" "m_1(R^11)" "2663/4000000"]
+def UnitDistanceDensity11DBound2663Div4000000 : Prop :=
+  unitDistanceSupremeDensity ≤ 2663 / 4000000
+
+theorem unitDistanceDensity11DBound2663Div4000000_proved :
+    UnitDistanceDensity11DBound2663Div4000000 :=
+  unitDistanceSupremeDensity_le_2663_div_4000000
 
 /-- **Unconditional `3333 / 5000000 = 0.0006666` Upper Bound on `m₁(ℝ¹¹)`**:
 The supremum `unitDistanceSupremeDensity` of centered-cube upper densities over all
@@ -54,14 +61,31 @@ theorem measurableChromaticNumber11DAtLeast1501_proved :
     MeasurableChromaticNumber11DAtLeast1501 :=
   measurableChromaticNumber_ge_1501
 
-/-! ## Open next questions in the vein -/
-
-/-- **Crossing the 1502-Coloring Measurable Density Threshold `m₁(ℝ¹¹) < 1 / 1501`**:
-Does the supreme centered-cube upper density of Lebesgue-measurable unit-distance-avoiding sets in
-`ℝ¹¹` satisfy `m₁(ℝ¹¹) < 1 / 1501` (`≈ 0.0006662225`), which would establish `χ_m(ℝ¹¹) ≥ 1502`? -/
+/-- The density threshold for excluding measurable colorings with 1501 colors. -/
 @[open_question, search_keys "measurable chromatic number of R^11" "m_1(R^11) < 1/1501" "chi_m(R^11) >= 1502"]
 def UnitDistanceDensity11DStrictlyBelowOneDiv1501 : Prop :=
   unitDistanceSupremeDensity < 1 / 1501
+
+theorem unitDistanceDensity11DStrictlyBelowOneDiv1501_proved :
+    UnitDistanceDensity11DStrictlyBelowOneDiv1501 :=
+  unitDistanceSupremeDensity_lt_one_div_1501
+
+/-- Every measurable proper coloring of the unit-distance graph of `ℝ¹¹`
+uses at least 1503 colors. -/
+@[open_question, search_keys "measurable chromatic number of R^11" "chi_m(R^11) >= 1503" "Hadwiger-Nelson 11D"]
+def MeasurableChromaticNumber11DAtLeast1503 : Prop :=
+  1503 ≤ measurableChromaticNumber
+
+theorem measurableChromaticNumber11DAtLeast1503_proved :
+    MeasurableChromaticNumber11DAtLeast1503 :=
+  measurableChromaticNumber_ge_1503
+
+/-! ## Open questions -/
+
+/-- Is `m₁(ℝ¹¹) < 1 / 1503`? This would exclude measurable colorings with 1503 colors. -/
+@[open_question, search_keys "measurable chromatic number of R^11" "m_1(R^11) < 1/1503" "chi_m(R^11) >= 1504"]
+def UnitDistanceDensity11DStrictlyBelowOneDiv1503 : Prop :=
+  unitDistanceSupremeDensity < 1 / 1503
 
 /-- **Closing the Gap Toward the 11D Sphere-Packing Lower Bound (`m₁(ℝ¹¹) ≤ 1 / 5000`)**:
 Placing open balls of radius `1 / 2` at the centers of the 11D binary-code sphere packing `P₁₁ₐ`
