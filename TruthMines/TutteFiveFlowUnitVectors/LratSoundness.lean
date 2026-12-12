@@ -18,7 +18,7 @@ namespace TruthMines.TutteFiveFlowUnitVectors
 
 /-- Signed integer value in `{-5, -4, -3, -2, -1, 1, 2, 3, 4, 5}` at domain index `0..9`. -/
 def domValAt (idx : Nat) : Int :=
-  (domPlusTenAt idx : Int) - 10
+  (domPlus10At idx : Int) - 10
 
 /-- A `119`-tuple `q : Fin 119 → ℤ` is a valid nowhere-zero integer `6`-flow on the `109`-triple
 incidence system stored in `configTripleTrie`. -/
@@ -334,7 +334,7 @@ private lemma evalSymLit_sgeLitFast {q : Fin 119 → ℤ} {i : Nat} (hi : i < 11
         have hdiv : (i * 9 + (9 - (v10 - 5))) / 9 = i := by omega
         have hmod : (i * 9 + (9 - (v10 - 5))) % 9 + 1 = 15 - v10 := by omega
         have hdom : domValAt (15 - v10) = 11 - (v10 : Int) := by
-          unfold domValAt domPlusTenAt
+          unfold domValAt domPlus10At
           have : ¬ (15 - v10 < 5) := by omega
           simp only [this, ↓reduceIte]; omega
         simp only [Bool.false_eq_true, ↓reduceIte, evalSymLit, evalLit]
@@ -351,7 +351,7 @@ private lemma evalSymLit_sgeLitFast {q : Fin 119 → ℤ} {i : Nat} (hi : i < 11
         have hdiv : (i * 9 + (v10 - 5 - 1)) / 9 = i := by omega
         have hmod : (i * 9 + (v10 - 5 - 1)) % 9 + 1 = v10 - 5 := by omega
         have hdom : domValAt (v10 - 5) = (v10 : Int) - 10 := by
-          unfold domValAt domPlusTenAt
+          unfold domValAt domPlus10At
           have : v10 - 5 < 5 := by omega
           simp only [this, ↓reduceIte]; omega
         simp only [↓reduceIte, evalSymLit, evalLit]
@@ -404,7 +404,7 @@ private lemma evalSymLit_sgeLitFast {q : Fin 119 → ℤ} {i : Nat} (hi : i < 11
             have hdiv : (i * 9 + (9 - (v10 - 6))) / 9 = i := by omega
             have hmod : (i * 9 + (9 - (v10 - 6))) % 9 + 1 = 16 - v10 := by omega
             have hdom : domValAt (16 - v10) = 11 - (v10 : Int) := by
-              unfold domValAt domPlusTenAt
+              unfold domValAt domPlus10At
               have : 16 - v10 < 5 := by omega
               simp only [this, ↓reduceIte]; omega
             simp only [Bool.false_eq_true, ↓reduceIte, evalSymLit, evalLit]
@@ -422,7 +422,7 @@ private lemma evalSymLit_sgeLitFast {q : Fin 119 → ℤ} {i : Nat} (hi : i < 11
             have hdiv : (i * 9 + (v10 - 6 - 1)) / 9 = i := by omega
             have hmod : (i * 9 + (v10 - 6 - 1)) % 9 + 1 = v10 - 6 := by omega
             have hdom : domValAt (v10 - 6) = (v10 : Int) - 10 := by
-              unfold domValAt domPlusTenAt
+              unfold domValAt domPlus10At
               have : ¬ (v10 - 6 < 5) := by omega
               simp only [this, ↓reduceIte]; omega
             simp only [↓reduceIte, evalSymLit, evalLit]
@@ -482,7 +482,7 @@ private lemma lookupAllowedClause_sat {q : Fin 119 → ℤ} (hq : IsConfigIntSix
     simp only [evalClause, List.any_cons, List.any_nil, Bool.or_false, hl1, hl2,
       Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq]
     have hmono : domValAt (k - 1) ≤ domValAt k := by
-      unfold domValAt domPlusTenAt; split_ifs <;> omega
+      unfold domValAt domPlus10At; split_ifs <;> omega
     omega
   · simp only [hc952, ↓reduceIte] at hlook
     by_cases heq952 : code = 952
@@ -517,7 +517,7 @@ private lemma lookupAllowedClause_sat {q : Fin 119 → ℤ} (hq : IsConfigIntSix
             show (0 : Nat) < 119 by decide, dite_true, Bool.not_eq_true',
             decide_eq_false_iff_not]
           have hstrict : domValAt vIdx < domValAt (vIdx + 1) := by
-            unfold domValAt domPlusTenAt; split_ifs <;> omega
+            unfold domValAt domPlus10At; split_ifs <;> omega
           omega
         · simp [hv8] at hlook
       · have hne953 : (code == 953) = false := beq_false_of_ne heq953
@@ -541,15 +541,15 @@ private lemma lookupAllowedClause_sat {q : Fin 119 → ℤ} (hq : IsConfigIntSix
           let t1 := if sf == 0 then s1 else !s1
           let t2 := if sf == 0 then s2 else !s2
           let nt3 := if sf == 0 then !s3 else s3
-          let a10 := domPlusTenAt aIdx
-          let b10 := domPlusTenAt bIdx
+          let a10 := domPlus10At aIdx
+          let b10 := domPlus10At bIdx
           refine symClauseToList_sat ?_ hlook
           rw [evalSymLit_neg, evalSymLit_neg,
             evalSymLit_sgeLitFast hi1 (hq.1 ⟨i1, hi1⟩).1 (hq.1 ⟨i1, hi1⟩).2 t1 a10,
             evalSymLit_sgeLitFast hi2 (hq.1 ⟨i2, hi2⟩).1 (hq.1 ⟨i2, hi2⟩).2 t2 b10,
             evalSymLit_sgeLitFast hi3 (hq.1 ⟨i3, hi3⟩).1 (hq.1 ⟨i3, hi3⟩).2 nt3 ((a10 + b10) - 10)]
-          have ha10_ge : 5 ≤ a10 := by unfold a10 domPlusTenAt; split_ifs <;> omega
-          have hb10_ge : 5 ≤ b10 := by unfold b10 domPlusTenAt; split_ifs <;> omega
+          have ha10_ge : 5 ≤ a10 := by unfold a10 domPlus10At; split_ifs <;> omega
+          have hb10_ge : 5 ≤ b10 := by unfold b10 domPlus10At; split_ifs <;> omega
           have hab_eq : (((a10 + b10 - 10 : Nat) : Int) - 10) =
               ((a10 : Int) - 10) + ((b10 : Int) - 10) := by omega
           let X1 : Int := if t1 then q ⟨i1, hi1⟩ else -q ⟨i1, hi1⟩

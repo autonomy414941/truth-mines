@@ -1,20 +1,20 @@
 import TruthMines.TutteFiveFlowUnitVectors.SphereConfigData
 
 /-!
-# Witness Zero-Sum Flow Verification on `X_238` (`SphereConfigWitnessClosingCert`)
+# Witness Zero-Sum Flow Verification on `X_238` (`SphereConfigWitnessPart3Cert`)
 
 Pure-kernel (`decide +kernel`) verification of the nowhere-zero mod-`6` and integer `7`-flow
-witnesses on `X_238` for outer signed-entry indices `219 .. 237`.
+witnesses on `X_238` for outer signed-entry indices `162 .. 199`.
 -/
 
 set_option autoImplicit false
 
 namespace TruthMines.TutteFiveFlowUnitVectors
 
-theorem witnesses_outer_kappa : checkOuterSlice 219 10 = true := by
+theorem witnesses_outer_7 : checkOuterSlice 162 19 = true := by
   decide +kernel
 
-theorem witnesses_outer_lambda : checkOuterSlice 229 9 = true := by
+theorem witnesses_outer_8 : checkOuterSlice 181 19 = true := by
   decide +kernel
 
 end TruthMines.TutteFiveFlowUnitVectors

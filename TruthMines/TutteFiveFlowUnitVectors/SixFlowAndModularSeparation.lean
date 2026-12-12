@@ -5,26 +5,26 @@ import TruthMines.TutteFiveFlowUnitVectors.AnalyticSphericalIdentities
 import TruthMines.TutteFiveFlowUnitVectors.AlgebraicSphereConfig
 import TruthMines.TutteFiveFlowUnitVectors.LratSoundness
 import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisQuintupleFlowCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisQuadrupleOpeningCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisQuadrupleMidCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisQuadrupleClosingCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisTripleOpeningCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisTripleEarlyCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisTripleMidCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisTripleLateCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisTripleClosingCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisDoubleOpeningCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisDoubleEarlyCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisDoubleMidCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisDoubleLateCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisDoubleClosingCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisUnitOpeningCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisUnitForeEarlyCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisUnitAftEarlyCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisUnitMidCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisUnitForeLateCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisUnitAftLateCert
-import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisUnitClosingCert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisQuadruplePart1Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisQuadruplePart2Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisQuadruplePart3Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisTriplePart1Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisTriplePart2Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisTriplePart3Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisTriplePart4Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisTriplePart5Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisDoublePart1Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisDoublePart2Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisDoublePart3Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisDoublePart4Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisDoublePart5Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisUnitPart1Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisUnitPart2Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisUnitPart3Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisUnitPart4Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisUnitPart5Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisUnitPart6Cert
+import TruthMines.TutteFiveFlowUnitVectors.PrimaryAxisUnitPart7Cert
 
 /-!
 # Six-Flow Obstruction and Modular-vs-Integer Flow Separation on the Unit Sphere `S^2`
@@ -65,15 +65,15 @@ private lemma refute_primaryAxis_quintuple
     (hanch : q ⟨0, by decide⟩ = domValAt 9) : False := by
   have hv_lo : 5 ≤ 9 := by decide
   have hv_hi : 9 ≤ 9 := by decide
-  rcases primaryAxisQuintupleFlow_unsat_slices with ⟨h_α, h_β, h_γ, h_δ, h_ε, h_ζ, h_η⟩
+  rcases primaryAxisQuintupleFlow_unsat_slices with ⟨h1, h2, h3, h4, h5, h6, h7⟩
   have s := allLearnedUpToSat_zero q quintupleLearnedTrie
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s h_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s h_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s h_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s h_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s h_ε
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s h_ζ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s h_η
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s h1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s h2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s h3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s h4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s h5
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s h6
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s h7
   exact false_of_allLearnedUpToSat_empty s (by decide) primaryAxisQuintupleFlow_unsat_finalEmpty
 
 private lemma refute_primaryAxis_quadruple
@@ -82,27 +82,27 @@ private lemma refute_primaryAxis_quadruple
   have hv_lo : 5 ≤ 8 := by decide
   have hv_hi : 8 ≤ 9 := by decide
   have s := allLearnedUpToSat_zero q quadrupleLearnedTrie
-  rcases primaryAxisQuadrupleOpening_slices with ⟨h_α, h_β, h_γ, h_δ, h_ε⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s h_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s h_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s h_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s h_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s h_ε
-  rcases primaryAxisQuadrupleMid_slices with ⟨m_α, m_β, m_γ, m_δ, m_ε, m_ζ, m_η, m_θ⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_ε
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_ζ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_η
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_θ
-  rcases primaryAxisQuadrupleClosing_slices with ⟨c_α, c_β, c_γ, c_δ, c_ε⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_ε
+  rcases primaryAxisQuadruplePart1_slices with ⟨p1_1, p1_2, p1_3, p1_4, p1_5⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_5
+  rcases primaryAxisQuadruplePart2_slices with ⟨p2_1, p2_2, p2_3, p2_4, p2_5, p2_6, p2_7, p2_8⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_5
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_6
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_7
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_8
+  rcases primaryAxisQuadruplePart3_slices with ⟨p3_1, p3_2, p3_3, p3_4, p3_5⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_5
   exact false_of_allLearnedUpToSat_empty s (by decide) primaryAxisQuadrupleFlow_unsat_finalEmpty
 
 private lemma refute_primaryAxis_triple
@@ -111,45 +111,45 @@ private lemma refute_primaryAxis_triple
   have hv_lo : 5 ≤ 7 := by decide
   have hv_hi : 7 ≤ 9 := by decide
   have s := allLearnedUpToSat_zero q tripleLearnedTrie
-  rcases primaryAxisTripleOpening_slices with ⟨o_α, o_β, o_γ, o_δ, o_ε, o_ζ⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_ε
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_ζ
-  rcases primaryAxisTripleEarly_slices with ⟨e_α, e_β, e_γ, e_δ, e_ε, e_ζ, e_η, e_θ, e_ι⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_ε
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_ζ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_η
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_θ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_ι
-  rcases primaryAxisTripleMid_slices with ⟨m_α, m_β, m_γ, m_δ, m_ε⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_ε
-  rcases primaryAxisTripleLate_slices with ⟨l_α, l_β, l_γ, l_δ, l_ε, l_ζ, l_η⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s l_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s l_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s l_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s l_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s l_ε
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s l_ζ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s l_η
-  rcases primaryAxisTripleClosing_slices with ⟨c_α, c_β, c_γ, c_δ, c_ε, c_ζ, c_η⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_ε
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_ζ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_η
+  rcases primaryAxisTriplePart1_slices with ⟨p1_1, p1_2, p1_3, p1_4, p1_5, p1_6⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_5
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_6
+  rcases primaryAxisTriplePart2_slices with ⟨p2_1, p2_2, p2_3, p2_4, p2_5, p2_6, p2_7, p2_8, p2_9⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_5
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_6
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_7
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_8
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_9
+  rcases primaryAxisTriplePart3_slices with ⟨p3_1, p3_2, p3_3, p3_4, p3_5⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_5
+  rcases primaryAxisTriplePart4_slices with ⟨p4_1, p4_2, p4_3, p4_4, p4_5, p4_6, p4_7⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_5
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_6
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_7
+  rcases primaryAxisTriplePart5_slices with ⟨p5_1, p5_2, p5_3, p5_4, p5_5, p5_6, p5_7⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_5
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_6
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_7
   exact false_of_allLearnedUpToSat_empty s (by decide) primaryAxisTripleFlow_unsat_finalEmpty
 
 private lemma refute_primaryAxis_double
@@ -158,45 +158,45 @@ private lemma refute_primaryAxis_double
   have hv_lo : 5 ≤ 6 := by decide
   have hv_hi : 6 ≤ 9 := by decide
   have s := allLearnedUpToSat_zero q doubleLearnedTrie
-  rcases primaryAxisDoubleOpening_slices with ⟨o_α, o_β, o_γ, o_δ, o_ε, o_ζ⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_ε
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_ζ
-  rcases primaryAxisDoubleEarly_slices with ⟨e_α, e_β, e_γ, e_δ, e_ε, e_ζ, e_η, e_θ, e_ι⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_ε
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_ζ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_η
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_θ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s e_ι
-  rcases primaryAxisDoubleMid_slices with ⟨m_α, m_β, m_γ, m_δ, m_ε, m_ζ⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_ε
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_ζ
-  rcases primaryAxisDoubleLate_slices with ⟨l_α, l_β, l_γ, l_δ, l_ε, l_ζ⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s l_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s l_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s l_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s l_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s l_ε
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s l_ζ
-  rcases primaryAxisDoubleClosing_slices with ⟨c_α, c_β, c_γ, c_δ, c_ε, c_ζ, c_η⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_ε
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_ζ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_η
+  rcases primaryAxisDoublePart1_slices with ⟨p1_1, p1_2, p1_3, p1_4, p1_5, p1_6⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_5
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_6
+  rcases primaryAxisDoublePart2_slices with ⟨p2_1, p2_2, p2_3, p2_4, p2_5, p2_6, p2_7, p2_8, p2_9⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_5
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_6
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_7
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_8
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_9
+  rcases primaryAxisDoublePart3_slices with ⟨p3_1, p3_2, p3_3, p3_4, p3_5, p3_6⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_5
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_6
+  rcases primaryAxisDoublePart4_slices with ⟨p4_1, p4_2, p4_3, p4_4, p4_5, p4_6⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_5
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_6
+  rcases primaryAxisDoublePart5_slices with ⟨p5_1, p5_2, p5_3, p5_4, p5_5, p5_6, p5_7⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_5
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_6
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_7
   exact false_of_allLearnedUpToSat_empty s (by decide) primaryAxisDoubleFlow_unsat_finalEmpty
 
 private lemma refute_primaryAxis_unit
@@ -205,57 +205,57 @@ private lemma refute_primaryAxis_unit
   have hv_lo : 5 ≤ 5 := by decide
   have hv_hi : 5 ≤ 9 := by decide
   have s := allLearnedUpToSat_zero q unitLearnedTrie
-  rcases primaryAxisUnitOpening_slices with ⟨o_α, o_β, o_γ, o_δ, o_ε, o_ζ⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_ε
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s o_ζ
-  rcases primaryAxisUnitForeEarly_slices with ⟨fe_α, fe_β, fe_γ, fe_δ, fe_ε, fe_ζ, fe_η, fe_θ, fe_ι⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s fe_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s fe_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s fe_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s fe_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s fe_ε
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s fe_ζ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s fe_η
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s fe_θ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s fe_ι
-  rcases primaryAxisUnitAftEarly_slices with ⟨ae_α, ae_β, ae_γ, ae_δ, ae_ε⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s ae_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s ae_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s ae_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s ae_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s ae_ε
-  rcases primaryAxisUnitMid_slices with ⟨m_α, m_β, m_γ, m_δ, m_ε⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s m_ε
-  rcases primaryAxisUnitForeLate_slices with ⟨fl_α, fl_β, fl_γ, fl_δ, fl_ε, fl_ζ⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s fl_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s fl_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s fl_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s fl_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s fl_ε
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s fl_ζ
-  rcases primaryAxisUnitAftLate_slices with ⟨al_α, al_β, al_γ, al_δ, al_ε, al_ζ⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s al_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s al_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s al_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s al_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s al_ε
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s al_ζ
-  rcases primaryAxisUnitClosing_slices with ⟨c_α, c_β, c_γ, c_δ, c_ε, c_ζ, c_η⟩
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_α
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_β
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_γ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_δ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_ε
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_ζ
-  have s := extend_learned_sat hq hv_lo hv_hi hanch s c_η
+  rcases primaryAxisUnitPart1_slices with ⟨p1_1, p1_2, p1_3, p1_4, p1_5, p1_6⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_5
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p1_6
+  rcases primaryAxisUnitPart2_slices with ⟨p2_1, p2_2, p2_3, p2_4, p2_5, p2_6, p2_7, p2_8, p2_9⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_5
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_6
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_7
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_8
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p2_9
+  rcases primaryAxisUnitPart3_slices with ⟨p3_1, p3_2, p3_3, p3_4, p3_5⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p3_5
+  rcases primaryAxisUnitPart4_slices with ⟨p4_1, p4_2, p4_3, p4_4, p4_5⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p4_5
+  rcases primaryAxisUnitPart5_slices with ⟨p5_1, p5_2, p5_3, p5_4, p5_5, p5_6⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_5
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p5_6
+  rcases primaryAxisUnitPart6_slices with ⟨p6_1, p6_2, p6_3, p6_4, p6_5, p6_6⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p6_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p6_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p6_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p6_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p6_5
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p6_6
+  rcases primaryAxisUnitPart7_slices with ⟨p7_1, p7_2, p7_3, p7_4, p7_5, p7_6, p7_7⟩
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p7_1
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p7_2
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p7_3
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p7_4
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p7_5
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p7_6
+  have s := extend_learned_sat hq hv_lo hv_hi hanch s p7_7
   exact false_of_allLearnedUpToSat_empty s (by decide) primaryAxisUnitFlow_unsat_finalEmpty
 
 private lemma refute_positive_primaryAxis
@@ -264,12 +264,12 @@ private lemma refute_positive_primaryAxis
   have hcases :
       q ⟨0, by decide⟩ = 1 ∨ q ⟨0, by decide⟩ = 2 ∨ q ⟨0, by decide⟩ = 3 ∨
       q ⟨0, by decide⟩ = 4 ∨ q ⟨0, by decide⟩ = 5 := by omega
-  rcases hcases with h_α | h_β | h_γ | h_δ | h_ε
-  · exact refute_primaryAxis_unit hq (h_α.trans (by decide : (1 : ℤ) = domValAt 5))
-  · exact refute_primaryAxis_double hq (h_β.trans (by decide : (2 : ℤ) = domValAt 6))
-  · exact refute_primaryAxis_triple hq (h_γ.trans (by decide : (3 : ℤ) = domValAt 7))
-  · exact refute_primaryAxis_quadruple hq (h_δ.trans (by decide : (4 : ℤ) = domValAt 8))
-  · exact refute_primaryAxis_quintuple hq (h_ε.trans (by decide : (5 : ℤ) = domValAt 9))
+  rcases hcases with h1 | h2 | h3 | h4 | h5
+  · exact refute_primaryAxis_unit hq (h1.trans (by decide : (1 : ℤ) = domValAt 5))
+  · exact refute_primaryAxis_double hq (h2.trans (by decide : (2 : ℤ) = domValAt 6))
+  · exact refute_primaryAxis_triple hq (h3.trans (by decide : (3 : ℤ) = domValAt 7))
+  · exact refute_primaryAxis_quadruple hq (h4.trans (by decide : (4 : ℤ) = domValAt 8))
+  · exact refute_primaryAxis_quintuple hq (h5.trans (by decide : (5 : ℤ) = domValAt 9))
 
 private lemma isConfigIntSixFlowTuple_neg
     {q : Fin 119 → ℤ} (hq : IsConfigIntSixFlowTuple q) :

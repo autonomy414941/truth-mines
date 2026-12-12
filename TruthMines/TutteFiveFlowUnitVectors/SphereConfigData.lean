@@ -24,7 +24,7 @@ structure Z23 where
   deriving DecidableEq
 
 def Z23.zero : Z23 := ⟨0, 0, 0, 0⟩
-def Z23.sixteen : Z23 := ⟨16, 0, 0, 0⟩
+def Z23.const16 : Z23 := ⟨16, 0, 0, 0⟩
 
 def Z23.add (x y : Z23) : Z23 :=
   ⟨x.a + y.a, x.b + y.b, x.c + y.c, x.d + y.d⟩
@@ -452,7 +452,7 @@ def configPointCode (i : Nat) : ScaledPointCode :=
 def checkPointUnit (p : ScaledPointCode) : Bool :=
   (dotZ23Triple p.u0 p.u1 p.u2 p.w0 p.w1 p.w2 == Z23.zero) &&
   ((dotZ23Triple p.u0 p.u1 p.u2 p.u0 p.u1 p.u2).add
-    ((radicandZ23 p.rad).mul (dotZ23Triple p.w0 p.w1 p.w2 p.w0 p.w1 p.w2)) == Z23.sixteen)
+    ((radicandZ23 p.rad).mul (dotZ23Triple p.w0 p.w1 p.w2 p.w0 p.w1 p.w2)) == Z23.const16)
 
 
 theorem allConfigPoints_checkUnit :
