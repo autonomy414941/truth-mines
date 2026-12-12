@@ -1,0 +1,60 @@
+import TruthMines.UnitDistanceDensity15D.CertificateData
+
+/-! # Pure-Kernel Interval Certificate Band 7 for `ℝ¹⁵` (`[114376580, 141561146] / 65536`) -/
+
+set_option autoImplicit false
+
+namespace TruthMines.UnitDistanceDensity15D
+
+def band7Start : Nat := 114376580
+def band7End : Nat := 141561146
+
+private def band7Part1 : List Nat := [6691, 15414, 43072, 99590, 22577, 9241, 4664, 4660, 6720, 15488, 43374, 99187, 22565, 9239, 4670, 4667, 6750, 15567, 43684, 98772, 22550, 9236, 4677, 4673, 6781, 15644, 43992, 98371, 22531, 9230, 4683, 4681, 6816, 15733, 44362, 97883, 22514, 9227, 4690, 4688, 6851, 15822, 44725, 97403, 22496, 9223, 4698, 4696, 6889, 15920, 45122, 96890, 22470, 9217, 4706, 4704, 6932, 16029, 45574]
+private def band7Part2 : List Nat := [96297, 22448, 9210, 4715, 4714, 6975, 16140, 46051, 95680, 22422, 9205, 4725, 4723, 7022, 16263, 46567, 95011, 22394, 9198, 4736, 4733, 7074, 16395, 47134, 94290, 22357, 9188, 4747, 4744, 7132, 16544, 47796, 93448, 22317, 9178, 4759, 4756, 7191, 16697, 48473, 92588, 22276, 9168, 4772, 4769, 7256, 16868, 49238, 91635, 22221, 9153, 4785, 4784, 7330, 17059, 50116, 90539, 22165, 9136]
+private def band7Part3 : List Nat := [4801, 4799, 7409, 17266, 51104, 89325, 22096, 9118, 4817, 4815, 7496, 17496, 52208, 87988, 22010, 9093, 4835, 4833, 7595, 17756, 53502, 86431, 21913, 9063, 4854, 4853, 7703, 18042, 54996, 84668, 21792, 9028, 4875, 4874, 7825, 18368, 56750, 82637, 21636, 8980, 4898, 4897, 7964, 18743, 58873, 80224, 21441, 8919, 4924, 4924, 8129, 19189, 61605, 77209, 21171, 8832, 4954, 4954, 8332]
+private def band7Part4 : List Nat := [19744, 65302, 73274, 20765, 8699, 4990, 4990, 8599, 20488, 71004, 67504, 20073, 8467, 5049, 5050, 9034, 21716, 83823, 55759, 18226, 7830, 5322, 5327, 10471, 25933, 124650, 23167, 9553, 5190, 5188, 8412, 19867, 66070, 72494, 20695, 8712, 5214, 5216, 9366, 22606, 99596, 43163, 15524, 6937, 6915, 7430, 16966, 49441, 91450, 22261, 9272, 5322, 5323, 9194, 22039, 88143, 52152, 17553, 7664]
+private def band7Part5 : List Nat := [6704, 6724, 14776, 40230, 103582, 22789, 9476, 5455, 5455, 9458, 22746, 103235, 40521, 14876, 6801, 6782, 7886, 18110, 55021, 84721, 21855, 9185, 5645, 5647, 10391, 25457, 125493, 23221, 9661, 5682, 5683, 10072, 24460, 127097, 23237, 9681, 5769, 5772, 10356, 25275, 125821, 23234, 9694, 5867, 5869, 10677, 26209, 124364, 23228, 9709, 5974, 5978, 11029, 27256, 122746, 23218, 9724, 6094, 6098]
+private def band7Part6 : List Nat := [11418, 28426, 120961, 23199, 9735, 6229, 6235, 11857, 29778, 118901, 23183, 9749, 6381, 6388, 12345, 31320, 116593, 23151, 9759, 6554, 6563, 12899, 33119, 113917, 23119, 9769, 6756, 6768, 13543, 35282, 110754, 23070, 9774, 7001, 7015, 14315, 38009, 106869, 22983, 9770, 7317, 7335, 15314, 41763, 101666, 22839, 9747, 7770, 7796, 16746, 47732, 93810, 22519, 9669, 8910, 8961, 20337, 68434, 70272]
+private def band7Part7 : List Nat := [20595, 9078, 9027, 9838, 22961, 105756, 38878, 14637, 7382, 7371, 10910, 26229, 124625, 23344, 10022, 9948, 10133, 23704, 128668, 23405, 10070, 9998, 10312, 24171, 127948, 23413, 10106, 10032, 10495, 24658, 127201, 23421, 10142, 10069, 10687, 25167, 126435, 23421, 10176, 10105, 10884, 25697, 125623, 23431, 10215, 10144, 11086, 26245, 124787, 23439, 10257, 10185, 11295, 26822, 123926, 23439, 10296, 10226, 11512]
+private def band7Part8 : List Nat := [27422, 123015, 23449, 10340, 10271, 11735, 28047, 122070, 23457, 10387, 10317, 11964, 28701, 121088, 23465, 10434, 10366, 12201, 29381, 120083, 23464, 10482, 10414, 12446, 30095, 119017, 23472, 10533, 10466, 12697, 30836, 117917, 23478, 10587, 10520, 12957, 31619, 116775, 23475, 10640, 10575, 13226, 32435, 115577, 23480, 10697, 10634, 13504, 33296, 114320, 23482, 10758, 10693, 13788, 34196, 113031, 23475, 10817, 10755]
+
+def band7Widths : List Nat :=
+  band7Part1 ++ band7Part2 ++ band7Part3 ++ band7Part4 ++ band7Part5 ++ band7Part6 ++ band7Part7 ++ band7Part8
+
+private theorem band7_part1_ok :
+    checkBandChain15D cert15D 114376580 117396422 band7Part1 = true :=
+  checkBandChain15D_of_fast (by decide +kernel)
+
+private theorem band7_part2_ok :
+    checkBandChain15D cert15D 117396422 120535036 band7Part2 = true :=
+  checkBandChain15D_of_fast (by decide +kernel)
+
+private theorem band7_part3_ok :
+    checkBandChain15D cert15D 120535036 123454700 band7Part3 = true :=
+  checkBandChain15D_of_fast (by decide +kernel)
+
+private theorem band7_part4_ok :
+    checkBandChain15D cert15D 123454700 126715068 band7Part4 = true :=
+  checkBandChain15D_of_fast (by decide +kernel)
+
+private theorem band7_part5_ok :
+    checkBandChain15D cert15D 126715068 130030620 band7Part5 = true :=
+  checkBandChain15D_of_fast (by decide +kernel)
+
+private theorem band7_part6_ok :
+    checkBandChain15D cert15D 130030620 133655408 band7Part6 = true :=
+  checkBandChain15D_of_fast (by decide +kernel)
+
+private theorem band7_part7_ok :
+    checkBandChain15D cert15D 133655408 137463502 band7Part7 = true :=
+  checkBandChain15D_of_fast (by decide +kernel)
+
+private theorem band7_part8_ok :
+    checkBandChain15D cert15D 137463502 141561146 band7Part8 = true :=
+  checkBandChain15D_of_fast (by decide +kernel)
+
+theorem band7_ok :
+    checkBandChain15D cert15D band7Start band7End band7Widths = true :=
+  (checkBandChain15D_append cert15D 114376580 137463502 141561146 (band7Part1 ++ band7Part2 ++ band7Part3 ++ band7Part4 ++ band7Part5 ++ band7Part6 ++ band7Part7) band7Part8 (checkBandChain15D_append cert15D 114376580 133655408 137463502 (band7Part1 ++ band7Part2 ++ band7Part3 ++ band7Part4 ++ band7Part5 ++ band7Part6) band7Part7 (checkBandChain15D_append cert15D 114376580 130030620 133655408 (band7Part1 ++ band7Part2 ++ band7Part3 ++ band7Part4 ++ band7Part5) band7Part6 (checkBandChain15D_append cert15D 114376580 126715068 130030620 (band7Part1 ++ band7Part2 ++ band7Part3 ++ band7Part4) band7Part5 (checkBandChain15D_append cert15D 114376580 123454700 126715068 (band7Part1 ++ band7Part2 ++ band7Part3) band7Part4 (checkBandChain15D_append cert15D 114376580 120535036 123454700 (band7Part1 ++ band7Part2) band7Part3 (checkBandChain15D_append cert15D 114376580 117396422 120535036 (band7Part1) band7Part2 band7_part1_ok band7_part2_ok) band7_part3_ok) band7_part4_ok) band7_part5_ok) band7_part6_ok) band7_part7_ok) band7_part8_ok)
+
+end TruthMines.UnitDistanceDensity15D
