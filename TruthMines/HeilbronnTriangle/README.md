@@ -57,6 +57,20 @@ phase transition at $n = 8$:
     $h_{\mathbb{D}}^{\mathrm{conv}}(8) = \frac{\sqrt{2} - 1}{2} < \frac{1}{2}\sin\frac{\pi}{7} \le h_{\mathbb{D}}(8)$
     via the eight-point centered regular heptagon (`centeredRegularHeptagon`).
 
+## Seven points with a nonvertex in the closed unit disk
+
+Among seven points with at most six vertices on their convex hull, the largest possible
+minimum triangle area is $1/4$. Equality determines the configuration up to isometry.
+It consists of the center and two inscribed equilateral triangles offset by $30°$.
+Already at minimum area $25/101$, the hull must be a hexagon and the orientation of
+every triple is forced up to relabeling.
+
+The [proof and replay instructions](../../experiments/heilbronn-disk-interior/README.md)
+combine an independently checked integer certificate for the orientation reduction with
+`AlternatingTriangles.lean` and `DiskInteriorRigidity.lean`. Lean proves the product
+inequality, a stability estimate, the bound and rigidity for the remaining orientation,
+and attainment over all 35 triples.
+
 ## Fourteen points in the closed unit square
 
 Let $h(14)$ (`heilbronnNumber 14`) be the supremum, over sets of fourteen points in the closed unit
@@ -79,9 +93,10 @@ first two. On the third, rational interval arithmetic settles all $338$ strict c
 
 ## Verification
 
-Run both checks from the repository root:
+Run the checks from the repository root:
 
 ```sh
+python3 -E -B -O experiments/heilbronn-disk-interior/verify_orientations.py
 lake build TruthMines.Core.IntervalBnB TruthMines.HeilbronnTriangle
 python3 tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json \
   TruthMines/Core/IntervalBnB.lean TruthMines/HeilbronnTriangle/*.lean
