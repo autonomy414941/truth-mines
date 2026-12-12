@@ -67,8 +67,10 @@ physical mass gap $\Delta > 0$. Across recent machine-checked lattice and contin
   one-way obstruction on $SU(N)$: whenever $\beta \ge \frac{\ln((M+1)/(M-1))}{1 - \cos(2\pi/N)}$,
   for every $Z > 0$ there exists $U \in SU(N)$ violating the pointwise uniform ($L^\infty$)
   single-plaquette inequality $M |e^{\beta \operatorname{Re}\operatorname{Tr}(U)/N}/Z - 1| < 1$
-  (for $N \ge 3$, matrices with smaller normalized real trace such as $-I \in SU(4)$ violate the
-  bound over $SU(N)$ at strictly smaller $\beta$; this tests naive pointwise single-plaquette
+  (for $N = 3$ the center-generator threshold is sharp since $\operatorname{Re}\operatorname{Tr}(U)/3 \in [-1/2, 1]$,
+  whereas for $N \ge 4$ matrices with smaller normalized real trace such as the $\lfloor N/2 \rfloor$-th
+  power of the center generator—for instance $-I \in SU(4)$—violate the bound over $SU(N)$ at
+  strictly smaller $\beta$; this tests naive pointwise single-plaquette
   majorants prior to Haar link integration rather than integrated polymer weights, cf. Jansen and
   Kolesnikov, `10.1007/s10955-022-02992-6`).
 - **Reflection-positive transfer equivalence, selected limiting correlator decay, and
