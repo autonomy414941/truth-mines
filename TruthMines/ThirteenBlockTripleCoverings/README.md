@@ -1,22 +1,34 @@
 # Thirteen-Block Triple Coverings
 
-For $3\le k\le v$, a covering of all triples of $v$ points by at most
-thirteen blocks of size $k$ satisfies **$13v\le25k$**. With the affine
+For $3\le k\le v$, every covering of all triples of $v$ points by at most
+thirteen blocks of size $k$ satisfies **$12v\le23k$**. With the affine
 plane construction this gives
 
 $$
-C(2k-c,k,3)=14 \qquad (c\ge2,\ k>13c).
+C(2k-c,k,3)=14 \qquad (c\ge2,\ k>12c).
 $$
+
+[SupportPrices.lean](SupportPrices.lean) reduces a violation to five
+degree profiles and proves the inequalities for the certificates.
+The [finite verifier](../../experiments/thirteen-block-triple-coverings/verify_support_prices.py)
+excludes them by exact dual bounds and an exhaustive intersection search.
+See the [proof and replay instructions](../../experiments/thirteen-block-triple-coverings/support-prices.md).
+The new offset-three cases are **$C(71,37,3)=C(73,38,3)=C(75,39,3)=14$**.
+
+## The Lean-only bound of $25/13$
+
+[DensityBound.lean](DensityBound.lean) gives $13v\le25k$ and hence
+$C(2k-c,k,3)=14$ for $c\ge2$, $k>13c$.
 
 [Gardiner's Theorem 1](https://github.com/renidrag/covering/blob/26628d5f9a21b4262aa6b540163e37c87041d97f/coverings/2k-minus-c-k-3/proof.md)
 gives $k\ge25c$ in general and $k\ge59$ at offset three. The
 [previous proof here](../../experiments/thirteen-block-triple-coverings/README.md)
-gives $2k\ge27c$. For every $c\ge3$ the new range includes at least one
+gives $2k\ge27c$. For every $c\ge3$ the $25/13$ range includes at least one
 further block size, $k=13c+1$. In particular **$C(77,40,3)=14$**.
 [Separate results at offsets one and two](../../experiments/thirteen-block-triple-coverings/sources.md)
 already give stronger thresholds there.
 
-## Main theorems
+### Theorems in DensityBound
 
 [DensityBound.lean](DensityBound.lean) proves the following statements.
 
@@ -33,9 +45,9 @@ already give stronger thresholds there.
 
 The known fractional density $17/9$ is attained by
 `fractional_seventeen_ninths_attained` in [AffineAttainment.lean](AffineAttainment.lean).
-Whether it is optimal remains open here. The bound $25/13$ allows equality.
+Whether it is optimal remains open here. The $23/12$ certificate allows equality.
 
-## Proof by counting intersections
+### Proof by counting intersections
 
 Encode a point by the set of blocks containing it, called its support.
 Every three supports have a common label. Scale a putative counterexample
@@ -98,9 +110,10 @@ enumeration of support families.
 
 - `Defs.lean` — `IsTripleCovering`, `coveringNumber3`, `IsThreeWiseIntersecting`, `labelLoad`,
   `IsFeasibleWeighting`, and `tripleCovering_induces_feasibleWeighting`.
-- `SupportCompression.lean` — rescaling and rank-$13$ support compression for both density bounds.
+- `SupportCompression.lean` — rescaling and rank-$13$ support compression for the density bounds.
 - `WeightProfile.lean` — degree bounds, weight estimates, the forced light and heavy counts,
   and the additional constraints at density $52/27$ used by the earlier DAG proof.
+- `SupportPrices.lean` — the five profiles at capacity twelve, the light intersection budget and dual bounds.
 - `ColumnMoments.lean` and `DensityBound.lean` — the $25/13$ bound and exact covering numbers.
 - `DagChecker.lean` — Structural-recursion decidable DAG verifier (`checkDag`, `checkDagSlice`,
   `checkDag_of_slices`) with explicit bidirectional column-permutation witnesses.
@@ -122,7 +135,7 @@ enumeration of support families.
 Run these commands from the repository root.
 
 ```sh
-lake build TruthMines.ThirteenBlockTripleCoverings.Questions
+lake build TruthMines.ThirteenBlockTripleCoverings.Questions TruthMines.ThirteenBlockTripleCoverings.SupportPrices
 python3 tools/verify_lean.py --compiled --json TruthMines/ThirteenBlockTripleCoverings/*.lean
-python3 -E -B -O tools/check_submission.py --diff main --run-verifiers
+python3 -E -B -O experiments/thirteen-block-triple-coverings/verify_support_prices.py
 ```

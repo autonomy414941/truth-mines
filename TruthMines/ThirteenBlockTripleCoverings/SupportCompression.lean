@@ -25,7 +25,7 @@ structure WeightingAt (S : Finset (Finset (Fin 13))) (w : Finset (Fin 13) → �
   pos : ∀ s ∈ S, 0 < w s
   sum_eq : ∑ s ∈ S, w s = M
   load_le : ∀ i : Fin 13, labelLoad S w i ≤ k
-  lower : 13 ≤ k
+  lower : 12 ≤ k
   upper : k ≤ 27 / 2
   mass : 2 * k - 1 ≤ M
 
@@ -41,7 +41,7 @@ lemma subset_threeWise {S T : Finset (Finset (Fin 13))}
 variable {M k : ℝ}
 
 /-- Scale to mass `M` with loads bounded by `k` and discard zero weights. -/
-lemma rescale_weighting (hlo : 13 ≤ k) (hhi : k ≤ 27 / 2) (hm : 2 * k - 1 ≤ M)
+lemma rescale_weighting (hlo : 12 ≤ k) (hhi : k ≤ 27 / 2) (hm : 2 * k - 1 ≤ M)
     {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ} {K : ℝ}
     (h3 : IsThreeWiseIntersecting S) (hfeas : IsFeasibleWeighting S w K)
     (hK : 0 < K) (hsum : M * K ≤ k * ∑ s ∈ S, w s) :
