@@ -13,11 +13,14 @@ for the planar Happy Ending problem:
      `(p + 2)`-caps and `(q + 2)`-cups, and `esRangeConfig m iMin cnt` proving the classical
      Erdős–Szekeres lower bound `ES(k) ≥ 2^(k - 2) + 1` (`¬ ErdosSzekeresForcing 7 32`), the
      Erdős–Tuza–Valtr lower bound, and split-polygon / decomposable lower tightness.
-2. **Moshkovitz–Shapira Bounding-Box Down-Sets and Exact Split-Polygon Thresholds**:
-   - Exact recursion and closed-form count of down-sets in `[a - 2] × [u - 2]` with bounding-box
-     sum `≤ k - 1`, proving `ES_split(a, u, k) = C_split(a, u, k) = 1 + ∑_{i = k - a + 2}^u (k - 2).choose (i - 2)`
-     and `ES_split(k) = 2^(k - 2) + 1` (`ES_split(7) = 33`), with an explicit `2^(k - 2)`-point
-     ordered planar witness satisfying `¬ HasPlanarSplitKGon cfg k`.
+2. **Moshkovitz–Shapira Bounding-Box Down-Sets and Split-Polygon Thresholds**:
+   - One-sided down-set cardinality bound (`card_boundedDownSets_le`) in `[a - 2] × [u - 2]` with
+     bounding-box sum `≤ k - 1`, evaluated in closed form (`boundedDownSets_sum_eq_splitThresholdCount`),
+     giving the three-parameter upper bounds (`OrderedTripleColoring.split_threshold_upper_bound`,
+     `planar_split_upper_bound`) `N ≤ ∑_{i = k - a + 2}^u (k - 2).choose (i - 2)` and diagonal
+     exactness `ES_split(k) = 2^(k - 2) + 1` (`es_split_exact_all_k`, `ES_split(7) = 33`), with an
+     explicit `2^(k - 2)`-point ordered planar witness satisfying `¬ HasPlanarSplitKGon cfg k` and
+     `¬ HasConvexNGon k cfg.pointFinset`.
 3. **Complete Pure-Kernel Proof of the Decomposable Happy Ending Theorem**:
    - Every decomposable planar point set of more than `∑_{i = k - a + 2}^u (k - 2).choose (i - 2)`
      points contains an `a`-cap, a `u`-cup, or `k` points in convex position, and every

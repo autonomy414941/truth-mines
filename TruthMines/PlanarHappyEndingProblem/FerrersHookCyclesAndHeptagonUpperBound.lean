@@ -12,15 +12,18 @@ This module develops the pure-kernel upper-bound machinery for the planar Happy 
 2. **Common-Endpoint Cup-Cap Capacity & Monotonic Profile Bounds**:
    - Proves that any cup `U` and cap `A` sharing endpoints `x < y` in an `n`-gon-free configuration
      satisfy `U.length + A.length ≤ n + 1`, and formalizes cup-cap endpoint profiles.
-3. **Hook-Rim Cyclic Ferrers Families**:
-   - Formalizes Ferrers shapes, hook-rim capacities, and admissible cyclic labelings.
+3. **Ferrers Shapes and Hook-Length Bounds**:
+   - Formalizes finite Ferrers shapes (`FerrersShape`), box counts (`boxCount`), and cell hook
+     lengths (`hookLen`), together with `FerrersShape.hookLen_bounds` and
+     `FerrersShape.boxCount_le_mul`.
 4. **Pure-Kernel Heptagon (`n = 7`) and Octagon (`n = 8`) Upper Bounds**:
    - Unconditional pure-kernel proofs (`0 sorry`, `0 axiom`, `0 native_decide`) that
      `M_7(5, 6) ≤ 35`, `D_7 ≤ 40`, `C_7 ≤ 70`, and `ErdosSzekeresForcing 7 112`
-     (strictly beating Erdős–Szekeres `253` and Tóth–Valtr `127`).
-   - Conditional sharpness bridge recovering `D_7 ≤ 30` and `ErdosSzekeresForcing 7 81`
+     (strictly beating Erdős–Szekeres `253` and Tóth–Valtr `127`), together with
+     `ErdosSzekeresForcing 8 464`.
+   - Conditional sharpness bridges recovering `D_7 ≤ 30` and `ErdosSzekeresForcing 7 81`
      from `M_7(5, 6) ≤ 25` and `C_7 ≤ 49`, and `ErdosSzekeresForcing 8 319` from
-     `M_8(6, 7) ≤ 118` and `C_8 ≤ 193`.
+     `C_8 ≤ 193` and `D_8 ≤ 124`.
 -/
 
 namespace TruthMines.PlanarHappyEndingProblem
