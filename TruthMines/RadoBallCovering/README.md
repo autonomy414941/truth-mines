@@ -54,6 +54,28 @@ Section 6 of the paper reports work in preparation on three neighbors without st
    times the volume retained in that step. [DirectedSelection.lean](DirectedSelection.lean)
    proves the counting and selection steps for general measurable sets.
 
+### Limit of covering by dilated neighbors
+
+[Section 6(2) of Dall'Ara and Dumitrescu](https://arxiv.org/pdf/2609.25288v3) proposes using
+$m$ neighbors of a central unit ball. Each neighbor meets the central ball, and the neighbors
+have pairwise disjoint interiors. Let $\rho$ be any dilation that always covers the central
+ball by the union of the $m$ neighbors dilated about their own centers.
+
+[NeighborDilation.lean](NeighborDilation.lean) proves that for each $1\le b<(1+\sqrt3)/R$,
+for all sufficiently large $n$, **every** $m\le b^n$ in dimension $n+1$ requires
+$\rho\ge\sqrt7$ (`eventually_neighborDilation_ge_sqrt_seven`). In particular, even up to
+$(26/25)^n$ neighbors the required dilation strictly exceeds $R$
+(`eventually_neighborDilation_gt_reflected`). This obstruction concerns the proposed
+universal covering step. It leaves open refinements using more information about the configuration.
+
+Choose $bR<t<1+\sqrt3$. Unit balls centered on the sphere of radius $\sqrt3$ in
+$\mathbb R^n$ cover the compact annulus $1\le\|x\|\le t$, even with open balls.
+Take a finite subcover and apply the reflected bound to the corresponding closed balls.
+This selects at least $(t^n-1)/(2R^n)$ disjoint balls, enough for $b^n$ neighbors
+eventually. Lift their centers to height one in $\mathbb R^{n+1}$. Each lifted center
+has norm two, and each is at distance $\sqrt7$ from the opposite pole $(-1,0,\ldots,0)$
+of the central unit ball.
+
 ## Congruent balls in three dimensions
 
 For congruent Euclidean unit balls `B³ ⊂ ℝ³`, the classical lower bound obtained from Blichfeldt's
@@ -129,6 +151,7 @@ and radial discretization entirely:
 | `DirectedSelection.lean` | Measure-theoretic counting and weighted disjoint selection |
 | `ReflectedPairs.lean` | Euclidean identity, directed covering and product measure |
 | `ExponentialBound.lean` | Arbitrary-radius and unit-ball lower bounds and comparison with Theorem 1.1 |
+| `NeighborDilation.lean` | Obstruction to covering by dilates of exponentially many neighbors |
 | `QuaternionRotation.lean` | Quaternion algebra on `ℝ⁴`, left/right unit-quaternion isometries, `quatRotMap`, `ℝ⁴ ≃ᵐ ℝ² × ℝ²`, and exact `volume_b4_cap_eq` |
 | `FCCLattice.lean` | Shrunken FCC lattice `fccEquiv`, determinant `s³ / √2`, 12 kissing vectors, and exact 1D Voronoi-shell bound `sum_lintegral_voronoi_capPenalty_le` |
 | `MainBound.lean` | Parametric 3D bound `unitBallCoveringRatio_3_of_spacing`, symbolic bound at `s = 35 / 9`, explicit `9661 / 100000`, and `rado_3d_beats_fcc` |
@@ -168,9 +191,10 @@ arXiv:2604.17509v3` Section 6 & Section 7.2, `Xie–Ge arXiv:2608.09744v2` Theor
 ## Reproduce
 
 ```sh
-lake build TruthMines.RadoBallCovering.ExponentialBound
+lake build TruthMines.RadoBallCovering.NeighborDilation
 python3 -B tools/verify_lean.py --compiled TruthMines/RadoBallCovering/DirectedSelection.lean \
-  TruthMines/RadoBallCovering/ReflectedPairs.lean TruthMines/RadoBallCovering/ExponentialBound.lean
+  TruthMines/RadoBallCovering/ReflectedPairs.lean TruthMines/RadoBallCovering/ExponentialBound.lean \
+  TruthMines/RadoBallCovering/NeighborDilation.lean
 lake build TruthMines
 python3 tools/verify_lean.py --json TruthMines/RadoBallCovering/Defs.lean
 python3 tools/verify_lean.py --json TruthMines/RadoBallCovering/QuaternionRotation.lean
