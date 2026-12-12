@@ -31,7 +31,7 @@ Using a reflection-free primitive-`Nat` pure-kernel certificate checker (`checkS
 | $n = 33$ ($m = 16$) | $64$ (defect $2$) | Open (blank for strict `+`) | **$64$** | **$2$** | $15$ quadrant $4$-orbits $+ 4$ central-axis points (`full = false`) | `strictDoubleOrtho_orderThirtyThree_exact` |
 | $n = 35$ ($m = 17$) | $64$ (defect $6$) | Open (blank) | **$68$** | **$2$** | $16$ quadrant $4$-orbits $+ 4$ central-axis points | `strictDoubleOrtho_orderThirtyFive_exact` |
 
-Notably, at $n = 27$, pure off-axis quadrant `ort2` configurations ($13$ off-axis $4$-orbits) do not exist, so achieving the universal upper bound $4m = 52$ requires occupying both central symmetry axes $x = 13$ and $y = 13$ simultaneously.
+In the exhibited $52$-point witness at $n = 27$ (`witnessCoordsTwentySeven`), the universal upper bound $4m = 52$ is attained by combining $12$ off-axis quadrant $4$-orbits with two points on each central symmetry axis: $(11, 13), (15, 13)$ on $y = 13$ and $(13, 6), (13, 20)$ on $x = 13$.
 
 ## Module Layout
 
