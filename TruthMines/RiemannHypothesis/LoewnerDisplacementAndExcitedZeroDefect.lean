@@ -8,27 +8,36 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
-# Loewner Displacement Commutators, Excited-State Zero-Defect Pyramid, and Schur Stability
+# Loewner Displacement Commutators, Witness-Free Spectral Inertia Bounds, and Schur Stability
 
-Establishes two algebraic and spectral pillars for the Weil quadratic form on finite windows
-(`arXiv:2611.13129v1` Andrews–Connes–La Gatta; `arXiv:2511.23257` Connes–van Suijlekom):
+Establishes two algebraic and spectral results motivated by finite-window Weil quadratic forms
+(`arXiv:2611.13129v1` Andrews–Connes–La Gatta; `arXiv:2511.23257` Connes–van Suijlekom;
+Oltulu v2.2):
 
-1. **Rank-Two Loewner Displacement & All-Excited-States Pontryagin–Sylvester Zero-Defect Pyramid**:
-   For any real symmetric Loewner divided-difference matrix `M i j = (b i - b j) / (α i - α j)` (`i ≠ j`)
-   on distinct real nodes `α`, we prove `[diag(α), M] = b 1^T - 1 b^T`, prove that all upper-half-plane
-   roots of the Lagrange–Mellin polynomial `P_ξ(z)` of *any* real eigenstate `M ξ = λ ξ` generate a
-   totally isotropic subspace of `M - λ I`, and prove that for every simple eigenstate whose shifted
-   form has negative-inertia rank at most `r_neg` and positive-inertia rank at most `r_pos`, every
-   finite set `S` of distinct upper-half-plane roots satisfies `S.card ≤ min r_neg r_pos`. In
-   particular, every simple ground state (`r_neg = 0`) and simple top state (`r_pos = 0`) has **all
-   roots of `P_ξ` real without any evenness hypothesis `ξ_{-j} = ξ_j`**.
-2. **Schur-Complement Square Completion & Subpolynomial Weil Lower-Bound Equivalence**:
-   Formalizes the abstract Schur-complement infimum reduction (`arXiv:2611.13129v1` Lemma 8.16) and
-   proves that under off-critical-line power-law instability (`ε_λ ≤ -c * λ^{2β}`), exact positivity
-   `0 ≤ ε_λ`, uniform lower boundedness `-M ≤ ε_λ`, polylogarithmic lower bounds, and sub-power lower
-   bounds are all equivalent, eliminating the Fuchs transition-band sign barrier in Proposition 8.18.
+1. **Rank-Two Loewner Displacement & Witness-Free Spectral-Inertia Zero-Defect Bound on Arbitrary
+   Distinct Real Nodes**:
+   While Oltulu (v2.2, Theorem 1 & Remark 5.2) established parity-free extreme-state reality and
+   two-sided zero-defect counts for Connes–van Suijlekom matrices, we extend the rank-two
+   Loewner displacement and Pontryagin–Kreĭn isotropy mechanism to **arbitrary real symmetric
+   Loewner divided-difference matrices** `M i j = (b i - b j) / (α i - α j)` (`i ≠ j`) on
+   **arbitrary distinct real nodes `α : ι → ℝ`**, and derive the negative- and positive-inertia
+   kernel-witness families directly in pure-kernel Lean from `Matrix.IsHermitian.eigenvectorUnitary`
+   and 1D real eigenspace simplicity (`loewner_excited_state_uhp_roots_le_spectral_inertia`):
+   every finite set `S` of distinct upper-half-plane roots of `lagrangeMellinEval α ξ` satisfies
+   `S.card ≤ min (loewnerNegInertia hL lam) (loewnerPosInertia hL lam)`, with witness-free
+   all-real-root corollaries at simple minimum and maximum eigenvalues
+   (`loewner_simple_min_eigenvalue_all_zeros_real`,
+   `loewner_simple_max_eigenvalue_all_zeros_real`).
+2. **Schur-Complement Square Completion & Conditional Sub-Power Stability Equivalence**:
+   Formalizes the abstract Schur-complement square-completion identity (`arXiv:2611.13129v1`
+   Lemma 8.16) and proves an abstract real-analytic equivalence (`weil_subpower_lower_bound_iff_nonneg`):
+   for *any* function `eps : ℝ → ℝ` assumed to satisfy a conditional power-law instability
+   implication `(∃ lam₀ > 1, eps lam₀ < 0) → ∃ β c Λ₀ > 0, ∀ lam ≥ Λ₀, eps lam ≤ -c * lam^(2β)`,
+   nonnegativity `0 ≤ eps lam` on `(1, ∞)` is equivalent to sub-power lower bounds
+   `-C * lam^δ ≤ eps lam` for every `δ > 0`.
 -/
 
 set_option autoImplicit false
@@ -667,7 +676,364 @@ theorem loewner_simple_top_state_all_zeros_real {ι : Type*} [Fintype ι] [Decid
     rw [hsum, h]; ring
   exact loewner_simple_ground_state_all_zeros_real hL.neg hξ_ne heig_neg hnsd_ker hroot
 
-/-! ## Schur-Complement Square Completion and Five-Way Subpolynomial Weil Stability Equivalence -/
+/-! ## Witness-Free Spectral Inertia Derivation via Real Symmetric Unitary Diagonalization -/
+
+/-- Every real symmetric Loewner divided-difference matrix is Hermitian over `ℝ`. -/
+theorem IsLoewnerDifferenceMatrix.isHermitian {ι : Type*} {M : ι → ι → ℝ} {α b : ι → ℝ}
+    (hL : IsLoewnerDifferenceMatrix M α b) :
+    (Matrix.of M).IsHermitian := by
+  ext i j
+  simp [Matrix.conjTranspose_apply, hL.symm j i]
+
+/-- Exact negative spectral inertia count of `M` below `lam`: number of eigenvalues of `M`
+(counted with multiplicity via `Matrix.IsHermitian.eigenvalues`) strictly less than `lam`. -/
+noncomputable def loewnerNegInertia {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {M : ι → ι → ℝ} {α b : ι → ℝ} (hL : IsLoewnerDifferenceMatrix M α b) (lam : ℝ) : ℕ :=
+  (Finset.univ.filter (fun k : ι => hL.isHermitian.eigenvalues k < lam)).card
+
+/-- Exact positive spectral inertia count of `M` above `lam`: number of eigenvalues of `M`
+(counted with multiplicity via `Matrix.IsHermitian.eigenvalues`) strictly greater than `lam`. -/
+noncomputable def loewnerPosInertia {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {M : ι → ι → ℝ} {α b : ι → ℝ} (hL : IsLoewnerDifferenceMatrix M α b) (lam : ℝ) : ℕ :=
+  (Finset.univ.filter (fun k : ι => lam < hL.isHermitian.eigenvalues k)).card
+
+/-- Complexified eigenbasis expansion and Parseval identity for `shiftedHermitianForm`:
+given the real orthogonal eigenmatrix `U = hL.isHermitian.eigenvectorUnitary` with eigenvalues `μ`,
+any complex vector `u : ι → ℂ` with spectral coefficients `c_k = ∑ i, U_{i,k} u_i` satisfies:
+1. `∑ j, (M_{i,j} - lam δ_{i,j}) u_j = ∑ k, (μ_k - lam) U_{i,k} c_k`, and
+2. `(shiftedHermitianForm M lam u u).re = ∑ k, (μ_k - lam) * Complex.normSq c_k`. -/
+private theorem loewner_spectral_parseval_and_action {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {M : ι → ι → ℝ} {α b : ι → ℝ} (hL : IsLoewnerDifferenceMatrix M α b)
+    (lam : ℝ) (u : ι → ℂ) :
+    let hA := hL.isHermitian
+    let U : Matrix ι ι ℝ := hA.eigenvectorUnitary
+    let μ : ι → ℝ := hA.eigenvalues
+    let coeff : ι → ℂ := fun k => ∑ i : ι, (U i k : ℂ) * u i
+    (∀ i : ι, ∑ j : ι, ((M i j : ℂ) - if i = j then (lam : ℂ) else 0) * u j =
+        ∑ k : ι, ((μ k - lam : ℝ) : ℂ) * (U i k : ℂ) * coeff k) ∧
+      (shiftedHermitianForm M lam u u).re =
+        ∑ k : ι, (μ k - lam) * Complex.normSq (coeff k) := by
+  intro hA U μ coeff
+  have hU_row : ∀ j l : ι, ∑ k : ι, U j k * U l k = if j = l then 1 else 0 := by
+    intro j l
+    have hmul := congrFun (congrFun (Unitary.coe_mul_star_self hA.eigenvectorUnitary) j) l
+    simpa [U, Matrix.mul_apply, Matrix.one_apply] using hmul
+  have hU_eig : ∀ i k : ι, ∑ j : ι, M i j * U j k = μ k * U i k := by
+    intro i k
+    have hmv := congrFun (hA.mulVec_eigenvectorBasis k) i
+    have hcol : ∀ j : ι, (hA.eigenvectorBasis k).ofLp j = U j k := fun j =>
+      (hA.eigenvectorUnitary_apply j k).symm
+    simpa [Matrix.mulVec, dotProduct, Matrix.of_apply, Pi.smul_apply, smul_eq_mul, hcol, μ]
+      using hmv
+  have hu_expand : ∀ j : ι, u j = ∑ k : ι, (U j k : ℂ) * coeff k := by
+    intro j
+    calc
+      u j = ∑ l : ι, (if j = l then (1 : ℂ) else 0) * u l := by simp
+      _ = ∑ l : ι, (∑ k : ι, (U j k : ℂ) * (U l k : ℂ)) * u l := by
+        refine Finset.sum_congr rfl fun l _ => ?_
+        have hr := congrArg (algebraMap ℝ ℂ) (hU_row j l)
+        simpa using congrArg (· * u l) hr.symm
+      _ = ∑ k : ι, (U j k : ℂ) * coeff k := by
+        dsimp [coeff]
+        simp_rw [Finset.sum_mul]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun k _ => ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun l _ => by ring
+  have haction : ∀ i : ι, ∑ j : ι, ((M i j : ℂ) - if i = j then (lam : ℂ) else 0) * u j =
+      ∑ k : ι, ((μ k - lam : ℝ) : ℂ) * (U i k : ℂ) * coeff k := by
+    intro i
+    calc
+      ∑ j : ι, ((M i j : ℂ) - if i = j then (lam : ℂ) else 0) * u j
+        = ∑ j : ι, ∑ k : ι,
+            (((M i j : ℂ) - if i = j then (lam : ℂ) else 0) * (U j k : ℂ)) * coeff k := by
+          refine Finset.sum_congr rfl fun j _ => ?_
+          rw [hu_expand j, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun k _ => by ring
+      _ = ∑ k : ι, (∑ j : ι,
+            ((M i j : ℂ) - if i = j then (lam : ℂ) else 0) * (U j k : ℂ)) * coeff k := by
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun k _ => (Finset.sum_mul _ _ _).symm
+      _ = ∑ k : ι, ((μ k - lam : ℝ) : ℂ) * (U i k : ℂ) * coeff k := by
+          refine Finset.sum_congr rfl fun k _ => ?_
+          have hreal : ∑ j : ι, (M i j - if i = j then lam else 0) * U j k =
+              (μ k - lam) * U i k := by
+            simp_rw [sub_mul]
+            rw [Finset.sum_sub_distrib, hU_eig i k]
+            have hdiag : (∑ j : ι, (if i = j then lam else 0) * U j k) = lam * U i k := by
+              simp [ite_mul]
+            rw [hdiag]
+          have hcast : (∑ j : ι, ((M i j : ℂ) - if i = j then (lam : ℂ) else 0) * (U j k : ℂ)) =
+              ((μ k - lam : ℝ) : ℂ) * (U i k : ℂ) := by
+            have hc := congrArg Complex.ofReal hreal
+            rw [Complex.ofReal_sum] at hc
+            refine (Finset.sum_congr rfl fun j _ => ?_).trans (hc.trans (by push_cast; ring))
+            split_ifs <;> push_cast <;> ring
+          rw [hcast]
+  refine ⟨haction, ?_⟩
+  have hform : shiftedHermitianForm M lam u u =
+      ∑ k : ι, ((μ k - lam : ℝ) : ℂ) * (starRingEnd ℂ (coeff k) * coeff k) := by
+    unfold shiftedHermitianForm
+    calc
+      ∑ i : ι, ∑ j : ι, starRingEnd ℂ (u i) *
+          ((M i j : ℂ) - if i = j then (lam : ℂ) else 0) * u j
+        = ∑ i : ι, starRingEnd ℂ (u i) *
+            (∑ j : ι, ((M i j : ℂ) - if i = j then (lam : ℂ) else 0) * u j) := by
+          refine Finset.sum_congr rfl fun i _ => ?_
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun j _ => by ring
+      _ = ∑ i : ι, starRingEnd ℂ (u i) *
+            (∑ k : ι, ((μ k - lam : ℝ) : ℂ) * (U i k : ℂ) * coeff k) := by
+          refine Finset.sum_congr rfl fun i _ => by rw [haction i]
+      _ = ∑ k : ι, ((μ k - lam : ℝ) : ℂ) *
+            (∑ i : ι, (U i k : ℂ) * starRingEnd ℂ (u i)) * coeff k := by
+          calc
+            ∑ i : ι, starRingEnd ℂ (u i) *
+                (∑ k : ι, ((μ k - lam : ℝ) : ℂ) * (U i k : ℂ) * coeff k)
+              = ∑ i : ι, ∑ k : ι, starRingEnd ℂ (u i) *
+                  (((μ k - lam : ℝ) : ℂ) * (U i k : ℂ) * coeff k) := by
+                refine Finset.sum_congr rfl fun i _ => Finset.mul_sum _ _ _
+            _ = ∑ k : ι, ∑ i : ι, starRingEnd ℂ (u i) *
+                  (((μ k - lam : ℝ) : ℂ) * (U i k : ℂ) * coeff k) := Finset.sum_comm
+            _ = ∑ k : ι, ((μ k - lam : ℝ) : ℂ) *
+                  (∑ i : ι, (U i k : ℂ) * starRingEnd ℂ (u i)) * coeff k := by
+                refine Finset.sum_congr rfl fun k _ => ?_
+                rw [Finset.mul_sum Finset.univ
+                  (fun i : ι => (U i k : ℂ) * starRingEnd ℂ (u i))
+                  ((μ k - lam : ℝ) : ℂ), Finset.sum_mul]
+                refine Finset.sum_congr rfl fun i _ => by ring
+      _ = ∑ k : ι, ((μ k - lam : ℝ) : ℂ) * (starRingEnd ℂ (coeff k) * coeff k) := by
+          refine Finset.sum_congr rfl fun k _ => ?_
+          have hconj : (∑ i : ι, (U i k : ℂ) * starRingEnd ℂ (u i)) =
+              starRingEnd ℂ (coeff k) := by
+            change (∑ i : ι, (U i k : ℂ) * starRingEnd ℂ (u i)) =
+              starRingEnd ℂ (∑ i : ι, (U i k : ℂ) * u i)
+            rw [map_sum]
+            refine Finset.sum_congr rfl fun i _ => by
+              rw [map_mul, Complex.conj_ofReal]
+          rw [hconj, mul_assoc]
+  rw [hform, Complex.re_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  have hnorm : starRingEnd ℂ (coeff k) * coeff k = (Complex.normSq (coeff k) : ℂ) := by
+    rw [mul_comm, Complex.mul_conj]
+  rw [hnorm]
+  have hprod : ((μ k - lam : ℝ) : ℂ) * (Complex.normSq (coeff k) : ℂ) =
+      (((μ k - lam) * Complex.normSq (coeff k) : ℝ) : ℂ) := by
+    push_cast; ring
+  rw [hprod, Complex.ofReal_re]
+
+/-- Any complex vector `u : ι → ℂ` satisfying `(M - lam I) u = 0` for a real matrix `M` and a 1D
+real `lam`-eigenspace `ℝ · ξ` lies in the 1D complex eigenspace `ℂ · ξ`. -/
+private theorem complex_eigenvector_eq_smul_of_real_simple {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {M : ι → ι → ℝ} {ξ : ι → ℝ} {lam : ℝ}
+    (hsimple : ∀ η : ι → ℝ, (∀ i : ι, ∑ j : ι, M i j * η j = lam * η i) →
+      ∃ c : ℝ, ∀ i : ι, η i = c * ξ i)
+    {u : ι → ℂ}
+    (hu_zero : ∀ i : ι, ∑ j : ι, ((M i j : ℂ) - if i = j then (lam : ℂ) else 0) * u j = 0) :
+    ∃ c₀ : ℂ, ∀ i : ι, u i = c₀ * (ξ i : ℂ) := by
+  have heq : ∀ i : ι, ∑ j : ι, (M i j : ℂ) * u j = (lam : ℂ) * u i := by
+    intro i
+    have h0 := hu_zero i
+    simp_rw [sub_mul] at h0
+    rw [Finset.sum_sub_distrib] at h0
+    have hdiag : (∑ j : ι, (if i = j then (lam : ℂ) else 0) * u j) = (lam : ℂ) * u i := by
+      simp [ite_mul]
+    rw [hdiag, sub_eq_zero] at h0
+    exact h0
+  have hre : ∀ i : ι, ∑ j : ι, M i j * (u j).re = lam * (u i).re := by
+    intro i
+    have h := congrArg Complex.re (heq i)
+    simpa [Complex.re_sum] using h
+  have him : ∀ i : ι, ∑ j : ι, M i j * (u j).im = lam * (u i).im := by
+    intro i
+    have h := congrArg Complex.im (heq i)
+    simpa [Complex.im_sum] using h
+  obtain ⟨cRe, hcRe⟩ := hsimple (fun j => (u j).re) hre
+  obtain ⟨cIm, hcIm⟩ := hsimple (fun j => (u j).im) him
+  refine ⟨(cRe : ℂ) + I * (cIm : ℂ), fun i => ?_⟩
+  apply Complex.ext
+  · simp [hcRe i]
+  · simp [hcIm i]
+
+/-- **Witness-Free Spectral-Inertia Zero-Defect Bound on Arbitrary Distinct Real Nodes**:
+For *every* real symmetric Loewner divided-difference matrix `M` on arbitrary distinct real nodes
+`α : ι → ℝ` and *every* real eigenstate `M ξ = lam ξ` (`ξ ≠ 0`) whose real `lam`-eigenspace is
+1-dimensional (`hsimple`), every finite set `S` of distinct upper-half-plane roots of
+`lagrangeMellinEval α ξ` satisfies
+`S.card ≤ min (loewnerNegInertia hL lam) (loewnerPosInertia hL lam)` — with the two kernel-witness
+functional families derived directly from `Matrix.IsHermitian.eigenvectorUnitary`. -/
+theorem loewner_excited_state_uhp_roots_le_spectral_inertia
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {M : ι → ι → ℝ} {α b ξ : ι → ℝ} {lam : ℝ}
+    (hL : IsLoewnerDifferenceMatrix M α b)
+    (hξ_ne : ∃ i : ι, ξ i ≠ 0)
+    (heig : ∀ i : ι, ∑ j : ι, M i j * ξ j = lam * ξ i)
+    (hsimple : ∀ η : ι → ℝ, (∀ i : ι, ∑ j : ι, M i j * η j = lam * η i) →
+      ∃ c : ℝ, ∀ i : ι, η i = c * ξ i)
+    {S : Finset ℂ} (hS_uhp : ∀ z ∈ S, 0 < z.im ∧ lagrangeMellinEval α ξ z = 0) :
+    S.card ≤ min (loewnerNegInertia hL lam) (loewnerPosInertia hL lam) := by
+  let hA := hL.isHermitian
+  let U : Matrix ι ι ℝ := hA.eigenvectorUnitary
+  let μ : ι → ℝ := hA.eigenvalues
+  let coeffLin (k : ι) : (ι → ℂ) →ₗ[ℂ] ℂ :=
+    { toFun := fun u => ∑ i : ι, (U i k : ℂ) * u i
+      map_add' := fun u v => by simp [mul_add, Finset.sum_add_distrib]
+      map_smul' := fun c u => by simp [Finset.mul_sum, mul_left_comm] }
+  let negSet : Finset ι := Finset.univ.filter (fun k : ι => μ k < lam)
+  let posSet : Finset ι := Finset.univ.filter (fun k : ι => lam < μ k)
+  let eNeg : Fin (loewnerNegInertia hL lam) ≃ ↥negSet := negSet.equivFin.symm
+  let ePos : Fin (loewnerPosInertia hL lam) ≃ ↥posSet := posSet.equivFin.symm
+  let ℓNeg : Fin (loewnerNegInertia hL lam) → ((ι → ℂ) →ₗ[ℂ] ℂ) :=
+    fun a => coeffLin (eNeg a).1
+  let ℓPos : Fin (loewnerPosInertia hL lam) → ((ι → ℂ) →ₗ[ℂ] ℂ) :=
+    fun a => coeffLin (ePos a).1
+  have hker_neg : ∀ u : ι → ℂ, (∀ a, ℓNeg a u = 0) →
+      shiftedHermitianForm M lam u u = 0 → ∃ c₀ : ℂ, ∀ i : ι, u i = c₀ * (ξ i : ℂ) := by
+    intro u hvan hiso
+    have ⟨hact, hpars⟩ := loewner_spectral_parseval_and_action hL lam u
+    have hsum_zero : ∑ k : ι, (μ k - lam) * Complex.normSq (coeffLin k u) = 0 := by
+      have hre0 : (shiftedHermitianForm M lam u u).re = 0 := by rw [hiso, zero_re]
+      exact hpars.symm.trans hre0
+    have hterm_nonneg : ∀ k ∈ (Finset.univ : Finset ι),
+        0 ≤ (μ k - lam) * Complex.normSq (coeffLin k u) := by
+      intro k _
+      by_cases hlt : μ k < lam
+      · have hk_mem : k ∈ negSet := Finset.mem_filter.mpr ⟨Finset.mem_univ k, hlt⟩
+        let a := eNeg.symm ⟨k, hk_mem⟩
+        have ha : (eNeg a).1 = k := by simp [a]
+        have hck : coeffLin k u = 0 := by rw [← ha]; exact hvan a
+        simp [hck]
+      · exact mul_nonneg (by linarith) (Complex.normSq_nonneg _)
+    have hall_zero := (Finset.sum_eq_zero_iff_of_nonneg hterm_nonneg).mp hsum_zero
+    refine complex_eigenvector_eq_smul_of_real_simple hsimple fun i => ?_
+    rw [hact i]
+    refine Finset.sum_eq_zero fun k _ => ?_
+    have hk0 := hall_zero k (Finset.mem_univ k)
+    rcases mul_eq_zero.mp hk0 with hμ0 | hnorm0
+    · have hc0 : ((μ k - lam : ℝ) : ℂ) = 0 := by exact_mod_cast hμ0
+      change ((μ k - lam : ℝ) : ℂ) * (U i k : ℂ) * coeffLin k u = 0
+      rw [hc0, zero_mul, zero_mul]
+    · have hc0 : coeffLin k u = 0 := Complex.normSq_eq_zero.mp hnorm0
+      change ((μ k - lam : ℝ) : ℂ) * (U i k : ℂ) * coeffLin k u = 0
+      rw [hc0, mul_zero]
+  have hker_pos : ∀ u : ι → ℂ, (∀ a, ℓPos a u = 0) →
+      shiftedHermitianForm (fun i j => -M i j) (-lam) u u = 0 →
+        ∃ c₀ : ℂ, ∀ i : ι, u i = c₀ * (ξ i : ℂ) := by
+    intro u hvan hiso
+    have hneg_form : shiftedHermitianForm (fun i j => -M i j) (-lam) u u =
+        -shiftedHermitianForm M lam u u := by
+      unfold shiftedHermitianForm
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      split_ifs <;> push_cast <;> ring
+    have hiso_pos : shiftedHermitianForm M lam u u = 0 :=
+      neg_eq_zero.mp (hneg_form.symm.trans hiso)
+    have ⟨hact, hpars⟩ := loewner_spectral_parseval_and_action hL lam u
+    have hsum_zero : ∑ k : ι, (lam - μ k) * Complex.normSq (coeffLin k u) = 0 := by
+      have hre0 : (shiftedHermitianForm M lam u u).re = 0 := by rw [hiso_pos, zero_re]
+      have h1 : ∑ k : ι, (μ k - lam) * Complex.normSq (coeffLin k u) = 0 :=
+        hpars.symm.trans hre0
+      have hrew : (∑ k : ι, (lam - μ k) * Complex.normSq (coeffLin k u)) =
+          -(∑ k : ι, (μ k - lam) * Complex.normSq (coeffLin k u)) := by
+        rw [← Finset.sum_neg_distrib]
+        refine Finset.sum_congr rfl fun k _ => by ring
+      rw [hrew, h1, neg_zero]
+    have hterm_nonneg : ∀ k ∈ (Finset.univ : Finset ι),
+        0 ≤ (lam - μ k) * Complex.normSq (coeffLin k u) := by
+      intro k _
+      by_cases hgt : lam < μ k
+      · have hk_mem : k ∈ posSet := Finset.mem_filter.mpr ⟨Finset.mem_univ k, hgt⟩
+        let a := ePos.symm ⟨k, hk_mem⟩
+        have ha : (ePos a).1 = k := by simp [a]
+        have hck : coeffLin k u = 0 := by rw [← ha]; exact hvan a
+        simp [hck]
+      · exact mul_nonneg (by linarith) (Complex.normSq_nonneg _)
+    have hall_zero := (Finset.sum_eq_zero_iff_of_nonneg hterm_nonneg).mp hsum_zero
+    refine complex_eigenvector_eq_smul_of_real_simple hsimple fun i => ?_
+    rw [hact i]
+    refine Finset.sum_eq_zero fun k _ => ?_
+    have hk0 := hall_zero k (Finset.mem_univ k)
+    rcases mul_eq_zero.mp hk0 with hμ0 | hnorm0
+    · have hμ0' : μ k - lam = 0 := by linarith
+      have hc0 : ((μ k - lam : ℝ) : ℂ) = 0 := by exact_mod_cast hμ0'
+      change ((μ k - lam : ℝ) : ℂ) * (U i k : ℂ) * coeffLin k u = 0
+      rw [hc0, zero_mul, zero_mul]
+    · have hc0 : coeffLin k u = 0 := Complex.normSq_eq_zero.mp hnorm0
+      change ((μ k - lam : ℝ) : ℂ) * (U i k : ℂ) * coeffLin k u = 0
+      rw [hc0, mul_zero]
+  exact loewner_excited_state_uhp_roots_le_min_inertia hL hξ_ne heig ℓNeg hker_neg ℓPos hker_pos
+    hS_uhp
+
+/-- **Witness-Free Simple Minimum-Eigenvalue Real-Zero Corollary on Arbitrary Distinct Nodes**:
+If `lam` is a simple real minimum eigenvalue of `M` (`∀ k, lam ≤ hL.isHermitian.eigenvalues k`),
+every root of `lagrangeMellinEval α ξ` is real (`z.im = 0`), without parity assumptions on `ξ`
+or external kernel witnesses. -/
+theorem loewner_simple_min_eigenvalue_all_zeros_real
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {M : ι → ι → ℝ} {α b ξ : ι → ℝ} {lam : ℝ}
+    (hL : IsLoewnerDifferenceMatrix M α b)
+    (hξ_ne : ∃ i : ι, ξ i ≠ 0)
+    (heig : ∀ i : ι, ∑ j : ι, M i j * ξ j = lam * ξ i)
+    (hsimple : ∀ η : ι → ℝ, (∀ i : ι, ∑ j : ι, M i j * η j = lam * η i) →
+      ∃ c : ℝ, ∀ i : ι, η i = c * ξ i)
+    (hmin : ∀ k : ι, lam ≤ hL.isHermitian.eigenvalues k)
+    {z : ℂ} (hroot : lagrangeMellinEval α ξ z = 0) :
+    z.im = 0 := by
+  by_contra hzim
+  have hw_ex : ∃ w : ℂ, 0 < w.im ∧ lagrangeMellinEval α ξ w = 0 := by
+    rcases lt_trichotomy z.im 0 with hneg | hzero | hpos
+    · refine ⟨starRingEnd ℂ z, ?_, ?_⟩
+      · simp only [conj_im]; linarith
+      · rw [lagrangeMellinEval_conj, hroot, map_zero]
+    · exact False.elim (hzim hzero)
+    · exact ⟨z, hpos, hroot⟩
+  obtain ⟨w, hw_pos, hw_root⟩ := hw_ex
+  have hle := loewner_excited_state_uhp_roots_le_spectral_inertia hL hξ_ne heig hsimple
+    (S := {w}) (fun x hx => by rw [Finset.mem_singleton.mp hx]; exact ⟨hw_pos, hw_root⟩)
+  have hneg0 : loewnerNegInertia hL lam = 0 := by
+    unfold loewnerNegInertia
+    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro k _
+    exact not_lt_of_ge (hmin k)
+  rw [hneg0, Nat.zero_min] at hle
+  simp at hle
+
+/-- **Witness-Free Simple Maximum-Eigenvalue Real-Zero Corollary on Arbitrary Distinct Nodes**:
+If `lam` is a simple real maximum eigenvalue of `M` (`∀ k, hL.isHermitian.eigenvalues k ≤ lam`),
+every root of `lagrangeMellinEval α ξ` is real (`z.im = 0`). -/
+theorem loewner_simple_max_eigenvalue_all_zeros_real
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {M : ι → ι → ℝ} {α b ξ : ι → ℝ} {lam : ℝ}
+    (hL : IsLoewnerDifferenceMatrix M α b)
+    (hξ_ne : ∃ i : ι, ξ i ≠ 0)
+    (heig : ∀ i : ι, ∑ j : ι, M i j * ξ j = lam * ξ i)
+    (hsimple : ∀ η : ι → ℝ, (∀ i : ι, ∑ j : ι, M i j * η j = lam * η i) →
+      ∃ c : ℝ, ∀ i : ι, η i = c * ξ i)
+    (hmax : ∀ k : ι, hL.isHermitian.eigenvalues k ≤ lam)
+    {z : ℂ} (hroot : lagrangeMellinEval α ξ z = 0) :
+    z.im = 0 := by
+  by_contra hzim
+  have hw_ex : ∃ w : ℂ, 0 < w.im ∧ lagrangeMellinEval α ξ w = 0 := by
+    rcases lt_trichotomy z.im 0 with hneg | hzero | hpos
+    · refine ⟨starRingEnd ℂ z, ?_, ?_⟩
+      · simp only [conj_im]; linarith
+      · rw [lagrangeMellinEval_conj, hroot, map_zero]
+    · exact False.elim (hzim hzero)
+    · exact ⟨z, hpos, hroot⟩
+  obtain ⟨w, hw_pos, hw_root⟩ := hw_ex
+  have hle := loewner_excited_state_uhp_roots_le_spectral_inertia hL hξ_ne heig hsimple
+    (S := {w}) (fun x hx => by rw [Finset.mem_singleton.mp hx]; exact ⟨hw_pos, hw_root⟩)
+  have hpos0 : loewnerPosInertia hL lam = 0 := by
+    unfold loewnerPosInertia
+    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro k _
+    exact not_lt_of_ge (hmax k)
+  rw [hpos0, Nat.min_zero] at hle
+  simp at hle
+
+/-! ## Schur-Complement Square Completion and Conditional Sub-Power Stability Equivalence -/
 
 /-- Exact algebraic square-completion identity for a symmetric block quadratic form
 `Q(v, w) = A(v) + 2 B(v, w) + D(w)` (`arXiv:2611.13129v1` Lemma 8.16). -/
@@ -708,11 +1074,12 @@ theorem form_nonneg_iff_schur_nonneg {V W : Type*} [AddCommGroup W]
     rw [schur_complement_square_completion A B D T hD_symm hD_add_left hD_add_right hT v w]
     exact add_nonneg (hS v) (hD_nonneg (w + T v))
 
-/-- **Quantitative Sub-Power Lower-Bound Equivalence**
-(upgrading Andrews–Connes–La Gatta `arXiv:2611.13129v1` Proposition 8.17 & Proposition 8.18):
-Under the explicit-formula power-law instability dichotomy (`eps λ₀ < 0 ⟹ eps λ ≤ -c * λ^(2β)`),
-exact window positivity `0 ≤ eps λ` is equivalent to sub-power lower bounds `-C * λ^δ ≤ eps λ` for
-every `δ > 0` (eliminating the `η(λ) → 0` and transition-band sign requirements). -/
+/-- **Abstract Conditional Sub-Power Lower-Bound Equivalence**:
+For any function `eps : ℝ → ℝ` assumed to satisfy the conditional power-law instability dichotomy
+(`(∃ lam₀ > 1, eps lam₀ < 0) → ∃ β c Λ₀ > 0, ∀ lam ≥ Λ₀, eps lam ≤ -c * lam^(2β)`), nonnegativity
+`0 ≤ eps lam` on `(1, ∞)` is equivalent to sub-power lower bounds `-C * lam^δ ≤ eps lam` for every
+`δ > 0`. (Note: this theorem does not prove the instability hypothesis for the Weil minimum or
+bound the Fuchs transition modes of `arXiv:2611.13129v1` Proposition 8.18.) -/
 theorem weil_subpower_lower_bound_iff_nonneg
     (eps : ℝ → ℝ)
     (h_dichotomy :

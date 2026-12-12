@@ -6,24 +6,32 @@ import Mathlib.Analysis.Complex.Convex
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Pole-Trace Volterra Duality, Laplace Pole Kernel, and Suzuki Radical Resolvent Obstruction
+# Pole-Trace Volterra Duality, Laplace Pole Kernel, and Scalar Free-Model Exponential Obstruction
 
-Establishes two analytic bridges and one structural no-go theorem connecting Andrews–Connes–La Gatta
-(`arXiv:2611.13129v1`, Nov 2026) and Suzuki (`arXiv:2606.09096v4`, Nov 2026):
+Establishes two analytic identities and a fixed-exponential impossibility theorem motivated by
+Andrews–Connes–La Gatta (`arXiv:2611.13129v1`, Nov 2026) and Suzuki (`arXiv:2606.09096v4`, Nov 2026):
 
 1. **Pole-Sector Quadratic Cancellation & Bijective Volterra Hyperbolic Duality**:
    Summing the even and odd window pole vectors `ρ_ev, ρ_odd` cancels both `sinh^2 a` and `a^2`
    pole terms into `32 * a * sinh a` and reduces the combined autocorrelation to `8 * sinh(a - t/2)`
    with exact improper Laplace transform `8 / (p^2 - 1) * exp(-p * (t / 2))` for `1 < p`.
    Moreover, the Volterra hyperbolic operator
-   `𝒱[g](a) = -8 * g(2a) - 8 * ∫ u in 0..a, sinh(a - u) * g(2u)` and linear-kernel operator
-   `ℐ[T](a) = T(a) - ∫ v in 0..a, (a - v) * T(v)` form an exact two-sided bijection on `C^0(ℝ, ℝ)`.
-2. **Negative-Shift Radical Resolvent Collapse & Affine-Gauge No-Go Theorem for Suzuki Cor. 1.6**:
-   On any pure-regularization radical sector `T = μ^2 I` (`μ ≠ 0`), Suzuki's canonical `θ = π`
-   boundary resolvent collapses identically to `(-4 * I / μ^2) * sinh(a) * cos(z * a)`, whose zeros
-   form the free anti-periodic progression `cos(z * a) = 0`. Furthermore, no affine-gauge
-   exponential limit `C * exp(i * κ * z)` (`C ≠ 0`) on the upper half-plane `0 < z.im` can satisfy
-   Suzuki's limit identity `ξ(1/2 - iz) = C * exp(i * κ * z) * (ξ(1/2 - iz) + ξ'(1/2 - iz))`.
+   `volterraHyperbolicTransform g a = -8 * g(2a) - 8 * ∫ u in 0..a, sinh(a - u) * g(2u)` and its
+   normalized inverse
+   `volterraHyperbolicInverse T t = -(1 / 8) * volterraLinearInverse T (t / 2)` (where
+   `volterraLinearInverse T a = T(a) - ∫ v in 0..a, (a - v) * T(v)`) form an exact two-sided
+   bijection on `C^0(ℝ, ℝ)`.
+2. **Scalar Free-Model Boundary Determinant Collapse & Fixed-Exponential Xi Ratio Impossibility**:
+   The scalar free-exponential model expression
+   `suzukiRadicalResolventPi μ a z = (-2i * sinh((1 + iz)a) - 2i * sinh((1 - iz)a)) / μ^2`
+   (`μ ≠ 0`, `a > 0`) collapses identically to `(-4 * I / μ^2) * sinh(a) * cos(z * a)`, vanishing
+   if and only if `cos(z * a) = 0`, with normalized upper-half-plane limit `-I / μ^2`.
+   Furthermore, no `a`-independent fixed exponential `C * exp(i * κ * z)` (`C, κ ∈ ℂ`) on the upper
+   half-plane `0 < z.im` can satisfy the identity
+   `ξ(1/2 - iz) = C * exp(i * κ * z) * (ξ(1/2 - iz) + ξ'(1/2 - iz))`. (Note: Suzuki's
+   `arXiv:2606.09096v4`, `(1.11)–(1.12)` and Corollary 1.6 use the full deficiency vectors of the
+   shifted operator and allow an `a`-dependent analytic gauge before taking `a → +∞`, so excluding
+   a fixed exponential for the scalar free model does not obstruct Corollary 1.6.)
 -/
 
 set_option autoImplicit false
@@ -538,7 +546,28 @@ theorem volterraHyperbolicTransform_comp_linearInverse {T : ℝ → ℝ} (hT : C
     rw [hsub_fn, intervalIntegral.integral_sub hi1 hi3]
   linarith
 
-/-! ## Suzuki Boundary Resolvent Collapse and Affine-Gauge Exponential No-Go Theorem -/
+/-- The normalized two-sided inverse `T ↦ (t ↦ -(1 / 8) * volterraLinearInverse T (t / 2))` of
+`volterraHyperbolicTransform` on `C^0(ℝ, ℝ)`. -/
+noncomputable def volterraHyperbolicInverse (T : ℝ → ℝ) (t : ℝ) : ℝ :=
+  -(1 / 8 : ℝ) * volterraLinearInverse T (t / 2)
+
+/-- Exact left-inverse identity `volterraHyperbolicInverse (volterraHyperbolicTransform g) t = g t`
+for every continuous `g : ℝ → ℝ`. -/
+theorem volterraHyperbolicInverse_comp_hyperbolic {g : ℝ → ℝ} (hg : Continuous g) (t : ℝ) :
+    volterraHyperbolicInverse (volterraHyperbolicTransform g) t = g t := by
+  unfold volterraHyperbolicInverse
+  rw [volterraLinearInverse_comp_hyperbolic hg (t / 2)]
+  have htwo : 2 * (t / 2) = t := by ring
+  rw [htwo]
+  ring
+
+/-- Exact right-inverse identity `volterraHyperbolicTransform (volterraHyperbolicInverse T) a = T a`
+for every continuous `T : ℝ → ℝ`. -/
+theorem volterraHyperbolicTransform_comp_hyperbolicInverse {T : ℝ → ℝ} (hT : Continuous T) (a : ℝ) :
+    volterraHyperbolicTransform (volterraHyperbolicInverse T) a = T a :=
+  volterraHyperbolicTransform_comp_linearInverse hT a
+
+/-! ## Scalar Free-Model Boundary Determinant Collapse and Fixed-Exponential Impossibility -/
 
 /-- Closed-form evaluation of `(z - i) * ∫ x in -a..a, exp((1 + i z) x)` in Suzuki's resolvent. -/
 theorem suzuki_plus_mode_fourier_closed_form (a : ℝ) (z : ℂ) (hz : z ≠ I) :
@@ -586,15 +615,15 @@ theorem suzuki_minus_mode_fourier_closed_form (a : ℝ) (z : ℂ) (hz : z ≠ -I
   field_simp [hdenom]
   ring
 
-/-- Suzuki's canonical `θ = π` radical-sector boundary resolvent
-`W_{μ^2 I}(a, π; z) = (-2i * sinh((1 + iz)a) - 2i * sinh((1 - iz)a)) / μ^2`. -/
+/-- Scalar free-exponential model expression
+`suzukiRadicalResolventPi μ a z = (-2i * sinh((1 + iz)a) - 2i * sinh((1 - iz)a)) / μ^2`
+evaluating the two-mode `exp(±x)` boundary combination on `[-a, a]` with parameter `μ`. -/
 noncomputable def suzukiRadicalResolventPi (μ a : ℝ) (z : ℂ) : ℂ :=
   (-2 * I * Complex.sinh ((1 + I * z) * (a : ℂ)) -
     2 * I * Complex.sinh ((1 - I * z) * (a : ℂ))) / ((μ : ℂ) ^ 2)
 
-/-- Exact collapse identity: on any negative-shift pure-regularization radical sector (`μ ≠ 0`),
-Suzuki's `θ = π` boundary resolvent collapses identically to
-`(-4 * I / μ^2) * sinh(a) * cos(z * a)`. -/
+/-- Exact collapse identity for the scalar free-exponential model expression:
+`suzukiRadicalResolventPi μ a z = (-4 * I / μ^2) * sinh(a) * cos(z * a)`. -/
 theorem suzukiRadicalResolventPi_eq_sinh_mul_cos (μ a : ℝ) (z : ℂ) :
     suzukiRadicalResolventPi μ a z =
       (-4 * I / ((μ : ℂ) ^ 2)) * Complex.sinh (a : ℂ) * Complex.cos (z * (a : ℂ)) := by
@@ -631,10 +660,9 @@ theorem suzukiRadicalResolventPi_eq_zero_iff {μ a : ℝ} (hμ : μ ≠ 0) (ha :
   · intro hcos
     rw [hcos, mul_zero]
 
-/-- Upper-half-plane collapse limit of Suzuki's affine-gauge normalized radical resolvent:
-for every `μ ≠ 0` and every `z` in the open upper half-plane `0 < z.im`,
-`exp(-(1 - i z) a) * suzukiRadicalResolventPi μ a z → -I / μ^2` as `a → +∞` (a nonzero constant
-carrying zero zeta-zero information). -/
+/-- Upper-half-plane limit of the exponentially normalized scalar free-exponential model
+expression: for every `μ : ℝ` and every `z` in the open upper half-plane `0 < z.im`,
+`exp(-(1 - i z) a) * suzukiRadicalResolventPi μ a z → -I / μ^2` as `a → +∞`. -/
 theorem suzukiRadicalResolventPi_uhp_collapse_tendsto {μ : ℝ} {z : ℂ} (hz : 0 < z.im) :
     Tendsto (fun a : ℝ =>
         Complex.exp (-((1 - I * z) * (a : ℂ))) * suzukiRadicalResolventPi μ a z)
@@ -687,14 +715,13 @@ theorem suzukiRadicalResolventPi_uhp_collapse_tendsto {μ : ℝ} {z : ℂ} (hz :
     simpa using tendsto_const_nhds.add ht2
   simpa using (h1.mul h2).const_mul ((-I) / ((μ : ℂ) ^ 2))
 
-/-- **Affine-Gauge Exponential Obstruction to Suzuki's Conjectural Limit (1.12)**
-(`arXiv:2606.09096v4`, Corollary 1.6):
-Because any non-trivial affine-gauge normalization `exp(α(a) * z + β(a))` applied to the collapsed
-negative-shift radical resolvent can only produce an exponential limit `C * exp(i * κ * z)` on the
-upper half-plane `0 < z.im`, we prove unconditionally that **no** complex parameters `C, κ ∈ ℂ`
-can satisfy the limit identity
+/-- **Fixed-Exponential Impossibility for the Shifted Xi / Xi-Plus-Derivative Ratio**:
+Proves unconditionally via analytic continuation and functional-equation derivative antisymmetry
+that **no** `a`-independent complex parameters `C, κ ∈ ℂ` can satisfy the fixed exponential
+identity
 `riemannXi (1/2 - I * z) = C * exp(I * κ * z) * (riemannXi (1/2 - I * z) + deriv riemannXi (1/2 - I * z))`
-across the open upper half-plane `0 < z.im`. -/
+across the open upper half-plane `0 < z.im` (showing that any valid gauge normalization in
+`arXiv:2606.09096v4`, `(1.12)` cannot reduce to an `a`-independent exponential factor). -/
 theorem suzuki_affine_gauge_exponential_obstruction (C κ : ℂ) :
     ¬(∀ z : ℂ, 0 < z.im →
         riemannXi (1 / 2 - I * z) =
