@@ -385,7 +385,7 @@ dissipation `(ν / 2) N_j^(2 s + 2) X_j²` strictly absorbs the `j`-th Sobolev n
 `|(N_j^(2 s) - N_{j-1}^(2 s)) N_{j-1}^α X_{j-1} X_j²|`. -/
 theorem high_shell_asymptotic_viscous_dominance_of_b_gt_half_alpha
     {N₀ b ν α s A : ℝ} (hN₀ : 1 < N₀) (hb_one : 1 < b) (hν : 0 < ν)
-    (hα : 0 < α) (hb : α / 2 < b) (hs : 0 ≤ s) (hA : 0 ≤ A) :
+    (_hα : 0 < α) (hb : α / 2 < b) (hs : 0 ≤ s) (_hA : 0 ≤ A) :
     ∃ k_star : ℕ, 1 ≤ k_star ∧ ∀ j : ℕ, k_star ≤ j →
       ∀ X_prev X_cur : ℝ, |X_prev| ≤ A →
         |(((doubleExpScale N₀ b hN₀ hb_one).N j) ^ (2 * s) -
@@ -534,15 +534,18 @@ theorem superLacunaryGrowthCeiling_bound {ν α b A u X_prev : ℝ}
     unfold superLacunaryGrowthCeiling; dsimp [p, w₁, w₂, z₂, B, c]; rw [neg_div]
   linarith
 
-/-- **Unconditional Arbitrary-Sign Super-Lacunary Global `H^s` and `𝒞^s` Regularity (`b > α / 2`)**:
+/-- **Cutoff-Uniform Arbitrary-Sign Finite-Galerkin A Priori `H^s` and `𝒞^s` Bound (`b > α / 2`)**:
 for every `N₀ > 1, b > 1, ν > 0, α > 0` with `b > α / 2`, every `s ≥ 0`, every `T ≥ 0`, every
-cutoff `K ∈ ℕ`, and **every signed `C¹` Galerkin solution `X`** of
+Galerkin cutoff `K ∈ ℕ`, and **every signed `C¹` Galerkin solution `X`** of
 `X_k'(t) = obukhovPhysicalRHS_k(X(t), f(t))` on `[0, T]` with initial energy `e_K(X(0)) ≤ E₀`,
 `L²` forcing bound `e_K(f(t)) ≤ F_en`, and `H^s` forcing bound `ℰ_{s,K}(f(t)) ≤ F_s` (requiring
 **neither** `X_k(t) ≥ 0` **nor** an assumed trajectory energy bound):
 `ℰ_{s,K}(X(T)) ≤ exp(2 Λ_* T) (ℰ_{s,K}(X(0)) + (T / (ν N₀²)) F_s)`,
-where `Λ_* = superLacunaryGrowthCeiling (ν / 2) α b √(2 (E₀ + (T / (ν N₀²)) F_en))` is completely
-independent of `K` and `s`, and every Besov mode obeys `N_k^s |X_k(T)| ≤ √(2 ℰ_{s,K}(X(T)))`. -/
+where `Λ_* = superLacunaryGrowthCeiling (ν / 2) α b √(2 (E₀ + (T / (ν N₀²)) F_en))` is independent
+of `K` and `s`, and every Besov mode `k ≤ K` obeys `N_k^s |X_k(T)| ≤ √(2 ℰ_{s,K}(X(T)))`.
+Full `K = ∞` global existence, uniqueness, and `𝒞^∞` regularity across all `b ≥ α / 2` (including
+the critical boundary `b = α / 2`) is established in
+`CriticalAndUnforcedInfiniteShellRegularity.lean`. -/
 theorem unconditional_doubleExp_sobolev_global_regularity_of_b_gt_half_alpha
     {N₀ b ν α s E₀ F_en F_s T : ℝ} (hN₀ : 1 < N₀) (hb_one : 1 < b) (hν : 0 < ν)
     (hα : 0 < α) (hb : α / 2 < b) (hs : 0 ≤ s) (hE₀ : 0 ≤ E₀) (hFen : 0 ≤ F_en)

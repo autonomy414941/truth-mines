@@ -2654,23 +2654,26 @@ theorem obukhovBarrier_nagumo_upper_and_lower
           (hstretch_le.trans (le_of_eq (by rw [hη_val]))))
   exact ⟨hupper_bdy, hlower_bdy⟩
 
-/-- **SOLUTION-LEVEL INFINITE-SHELL (`K = ∞`) DYNAMICAL VISCOUS OBUKHOV BLOW-UP (`1 < b < α / 2`)**
-(formalizing and strengthening Stan Palasek, `arXiv:2605.13827v1`, May 2026, Theorems 1.3 & 1.8 and
-Propositions 3.3 & 3.4):
+/-- **SOLUTION-LEVEL INFINITE-SHELL (`K = ∞`) FORCED VISCOUS OBUKHOV BLOW-UP (`1 < b < α / 2`)**
+(pure-kernel `C¹_t` formalization of the forced viscous `ν > 0` blow-up construction of Stan
+Palasek, `arXiv:2605.13827v1`, May 2026, Theorem 1.3 & Proposition 3.4, using `C¹_t` cubic-spline
+cutoff ramps `ρ_k`; does not treat the inviscid `ν = 0` Theorem 1.8 or `C^∞_t` time-smoothness of
+`f`):
 whenever `N₀ > 1`, `1 < b < α / 2`, `ν > 0`, and `s > 0`, on the double-exponential frequency scale
 `S = doubleExpScale N₀ b hN₀ hb` (`N_k = N₀^(b^k)`), there exist a horizon `T₀ > 0`, a finite
-kinetic-energy ceiling `E_max > 0`, an infinite-shell velocity trajectory `X : ℝ → ℕ → ℝ`, and an
-infinite-shell smooth forcing trajectory `f : ℝ → ℕ → ℝ` such that:
-1. **Exact Infinite-Shell (`K = ∞`) Viscous Obukhov ODE**:
-   `X` and `f` are continuous in every shell and `X` satisfies the two-sided derivative identity
-   `HasDerivAt (fun τ => X τ k) (obukhovInfinitePhysicalRHS S ν α (X t) (f t) k) t` for every
-   `t ∈ [-T₀, 0]` and every `k ∈ ℕ`.
+kinetic-energy ceiling `E_max > 0`, a strictly positive infinite-shell velocity trajectory
+`X : ℝ → ℕ → ℝ`, and an infinite-shell continuous forcing trajectory `f : ℝ → ℕ → ℝ` such that:
+1. **Exact Infinite-Shell (`K = ∞`) Viscous Obukhov ODE & Strict Positivity**:
+   `X` and `f` are continuous in every shell, `X_k(t) > 0` for all `t ∈ [-T₀, 0]` and `k ∈ ℕ` (in
+   particular strictly positive initial data `X(-T₀) > 0`), and `X` satisfies the two-sided
+   derivative identity `HasDerivAt (fun τ => X τ k) (obukhovInfinitePhysicalRHS S ν α (X t) (f t) k) t`
+   for every `t ∈ [-T₀, 0]` and every `k ∈ ℕ`.
 2. **Smooth Initial Data & Pre-Blowup `𝒞^∞` Regularity**:
    `X(t) ∈ 𝒞^∞` (`InShellSmooth S (X t)`) for every `t ∈ [-T₀, 0)` (in particular `X(-T₀) ∈ 𝒞^∞`).
 3. **Uniform Finite Infinite-Shell Kinetic Energy**:
    `HasInfiniteShellEnergyBound E_max (X t)` (`(1 / 2) ∑_{k=0}^K X_k(t)² ≤ E_max` for all `K ∈ ℕ`)
    holds uniformly at every `t ∈ [-T₀, 0]`.
-4. **Smooth Vanishing Forcing & Per-Mode Unforced Window Before Blow-Up**:
+4. **Spatial-Shell `𝒞^∞` Vanishing Forcing & Per-Mode Unforced Window Before Blow-Up**:
    `f(t) ∈ 𝒞^∞` for every `t ∈ [-T₀, 0]`, every individual shell `k ∈ ℕ` is strictly unforced
    (`f_k(t) = 0`) on an explicit neighborhood `[-δ_mode, 0]` of blow-up, and `‖f(t)‖_{𝒞^σ} → 0` as
    `t → 0⁻` across every smoothness order `σ > 0`.
@@ -2682,6 +2685,7 @@ theorem doubleExp_infinite_shell_dynamical_blowup_of_b_lt_half_alpha
     let S := doubleExpScale N₀ b hN₀ hb
     ∃ T₀ > 0, ∃ E_max > 0, ∃ X f : ℝ → ℕ → ℝ,
       (∀ k : ℕ, Continuous (fun t => X t k) ∧ Continuous (fun t => f t k)) ∧
+      (∀ t ∈ Set.Icc (-T₀) 0, ∀ k : ℕ, 0 < X t k) ∧
       (∀ t ∈ Set.Icc (-T₀) 0, ∀ k : ℕ,
         HasDerivAt (fun τ => X τ k)
           (obukhovInfinitePhysicalRHS S ν α (X t) (f t) k) t) ∧
@@ -2743,9 +2747,22 @@ theorem doubleExp_infinite_shell_dynamical_blowup_of_b_lt_half_alpha
     exact div_pos (by norm_num) (by linarith)
   let E_max : ℝ := 9 * E_base
   have hE_max_pos : 0 < E_max := mul_pos (by norm_num) hE_base_pos
+  have hη_pos : ∀ t ∈ Set.Icc (-T₀) 0, ∀ k : ℕ, 0 < obukhovBarrierEta S β M_low k₀ t k := by
+    intro t ht k
+    unfold obukhovBarrierEta
+    by_cases hk : k ≤ k₀
+    · simp only [hk, ↓reduceIte]
+      have hMT := hM_low_T₀ k
+      have hposN : 0 < (S.N k) ^ β := Real.rpow_pos_of_pos (S.pos k) β
+      have h1 : -M_low * T₀ ≤ M_low * t := by nlinarith [ht.1, hM_low_pos]
+      linarith
+    · simp only [hk, ↓reduceIte]
+      exact mul_pos (mul_pos (by norm_num) (Real.rpow_pos_of_pos (S.pos k) β)) (Real.exp_pos _)
+  have hX_pos : ∀ t ∈ Set.Icc (-T₀) 0, ∀ k : ℕ, 0 < X t k := fun t ht k =>
+    mul_pos (Real.rpow_pos_of_pos (S.pos k) (-α))
+      (lt_of_lt_of_le (hη_pos t ht k) (hx_trap t ht k).1)
   have hX_nonneg : ∀ t ∈ Set.Icc (-T₀) 0, ∀ k : ℕ, 0 ≤ X t k := fun t ht k =>
-    mul_nonneg (Real.rpow_pos_of_pos (S.pos k) (-α)).le
-      (le_trans (hbox t ht k).1 (hx_trap t ht k).1)
+    (hX_pos t ht k).le
   have hX_high_env : ∀ t ∈ Set.Icc (-T₀) 0, ∀ k ≥ k₀ + 1,
       X t k ≤ 3 * (S.N k) ^ (β - α) *
         Real.exp (((1 : ℝ) / 16) * (S.N (k - 1)) ^ β *
@@ -2787,7 +2804,7 @@ theorem doubleExp_infinite_shell_dynamical_blowup_of_b_lt_half_alpha
       (by norm_num) (by norm_num) (by norm_num)
       (K_start := k₀ + 1) (by omega) ht.2 (X t)
       (hX_nonneg t ⟨ht.1, ht.2.le⟩) (hX_high_env t ⟨ht.1, ht.2.le⟩)
-  refine ⟨T₀, hT₀_pos, E_max, hE_max_pos, X, f, ?_, ?_, hX_smooth, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨T₀, hT₀_pos, E_max, hE_max_pos, X, f, ?_, hX_pos, ?_, hX_smooth, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · -- (1a) Continuity of X_k and f_k
     intro k
     have hXc : Continuous (fun t => X t k) := continuous_const.mul (hx_cont k)

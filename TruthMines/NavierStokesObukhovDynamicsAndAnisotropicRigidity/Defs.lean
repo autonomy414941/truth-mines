@@ -14,24 +14,16 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Foundational Structures for Infinite-Shell Obukhov Dynamics and Anisotropic Lebesgue Rigidity
+# Foundational Structures for Infinite-Shell and Galerkin Viscous Obukhov Dynamics
 
-Pure-kernel Lean 4 definitions and core algebraic/differential identities unifying solution-level
-phase transitions in lacunary Obukhov shell dynamics and three-dimensional spatial Lebesgue
-integrals of anisotropic concentrating Navier–Stokes swirl profiles (strictly disjoint from
-`TruthMines.NavierStokes3DOrbitAndAPosteriori`, which treats octahedral Fourier orbits, restarting,
-and isotropic/discretely self-similar parabolic `U_λ(x) = λ U(λ x)` scaling):
-
-1. **Infinite-Shell and Galerkin Lacunary Obukhov Systems** (Stan Palasek, *Finite-time blow-up in
-   an elementary model of the 3D Navier–Stokes equations*, `arXiv:2605.13827v1`, May 2026):
-   strictly increasing frequency scales `ScaleSequence`, double-exponential scales
-   `N_k = N₀^(b^k)`, Besov shell spaces `𝒞^s`, Sobolev shell energies `ℰ_{s,K}(X)`, infinite-shell
-   kinetic energy bounds, finite-cutoff Galerkin and full infinite-shell (`K = ∞`) physical/rescaled
-   Obukhov vector fields, exact rescaling `X_k = N_k^(-α) x_k`, and exact nonlinear energy-flux
-   telescoping cancellation.
-2. **Three-Dimensional Cartesian Incompressibility, Parabolic Rescaling, and Axisymmetric
-   Circulation** (Leray 1934; Palasek `arXiv:2610.29012v1`, October 2026;
-   Newton–Gibbon–Sreenivasan `arXiv:2612.09131v1`, December 2026).
+Pure-kernel Lean 4 definitions and core algebraic/differential identities for finite-cutoff
+Galerkin and full infinite-shell (`K = ∞`) viscous Obukhov shell systems on general and
+double-exponential frequency scales `N_k = N₀^(b^k)` (cf. Stan Palasek, *Finite-time blow-up in an
+elementary model of the 3D Navier–Stokes equations*, `arXiv:2605.13827v1`, May 2026):
+strictly increasing frequency scales `ScaleSequence`, double-exponential scales `doubleExpScale`,
+Besov shell spaces `𝒞^s`, Sobolev shell energies `ℰ_{s,K}(X)`, infinite-shell kinetic energy bounds,
+physical and rescaled Obukhov vector fields (`K < ∞` and `K = ∞`), and exact viscous-deactivation
+rescaling identities.
 -/
 
 set_option autoImplicit false
@@ -40,86 +32,7 @@ namespace TruthMines.NavierStokesObukhovDynamicsAndAnisotropicRigidity
 
 open scoped BigOperators
 
-/-! ## Section 1: Three-dimensional vector fields, parabolic scaling, and circulation -/
-
-/-- Three-dimensional Cartesian velocity or frequency vector `(v₀, v₁, v₂) ∈ ℝ³`. -/
-abbrev Vec3 := Fin 3 → ℝ
-
-/-- Euclidean squared magnitude `v₀² + v₁² + v₂²` of a vector in `ℝ³`. -/
-def vecNormSq (v : Vec3) : ℝ :=
-  (v 0) ^ 2 + (v 1) ^ 2 + (v 2) ^ 2
-
-theorem vecNormSq_nonneg (v : Vec3) : 0 ≤ vecNormSq v := by
-  unfold vecNormSq
-  positivity
-
-theorem vecNormSq_eq_zero_iff (v : Vec3) :
-    vecNormSq v = 0 ↔ v 0 = 0 ∧ v 1 = 0 ∧ v 2 = 0 := by
-  unfold vecNormSq
-  constructor
-  · intro h
-    have h0 : (v 0) ^ 2 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
-    have h1 : (v 1) ^ 2 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
-    have h2 : (v 2) ^ 2 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
-    exact ⟨sq_eq_zero_iff.mp h0, sq_eq_zero_iff.mp h1, sq_eq_zero_iff.mp h2⟩
-  · rintro ⟨h0, h1, h2⟩
-    simp [h0, h1, h2]
-
-/-- Pointwise Cartesian divergence-free predicate `∂_x u₀ + ∂_y u₁ + ∂_z u₂ = 0` at `(x, y, z)`,
-expressed directly via genuine `HasDerivAt` partial derivatives along the three coordinate axes. -/
-def IsCartesianDivergenceFreeAt (u : ℝ → ℝ → ℝ → Vec3) (x y z : ℝ) : Prop :=
-  ∃ dx dy dz : ℝ,
-    HasDerivAt (fun x' => u x' y z 0) dx x ∧
-    HasDerivAt (fun y' => u x y' z 1) dy y ∧
-    HasDerivAt (fun z' => u x y z' 2) dz z ∧
-    dx + dy + dz = 0
-
-/-- Global pointwise incompressibility `∇ · u = 0` across all `(x, y, z) ∈ ℝ³`. -/
-def IsCartesianDivergenceFree (u : ℝ → ℝ → ℝ → Vec3) : Prop :=
-  ∀ x y z : ℝ, IsCartesianDivergenceFreeAt u x y z
-
-/-- Parabolic Navier–Stokes velocity rescaling `u_λ(t, x, y, z) = λ u(λ² t, λ x, λ y, λ z)`. -/
-def navierStokesVelocityScale (lam : ℝ) (u : ℝ → ℝ → ℝ → ℝ → Vec3)
-    (t x y z : ℝ) : Vec3 :=
-  fun i => lam * u (lam ^ 2 * t) (lam * x) (lam * y) (lam * z) i
-
-/-- Parabolic rescaling preserves exact pointwise Cartesian incompressibility `∇ · u_λ = 0`. -/
-theorem navierStokesVelocityScale_divergenceFree (lam : ℝ)
-    (u : ℝ → ℝ → ℝ → ℝ → Vec3) (t : ℝ)
-    (hdiv : IsCartesianDivergenceFree (u (lam ^ 2 * t))) :
-    IsCartesianDivergenceFree (navierStokesVelocityScale lam u t) := by
-  intro x y z
-  rcases hdiv (lam * x) (lam * y) (lam * z) with ⟨dx, dy, dz, hdx, hdy, hdz, hsum⟩
-  refine ⟨lam ^ 2 * dx, lam ^ 2 * dy, lam ^ 2 * dz, ?_, ?_, ?_, ?_⟩
-  · have hc : HasDerivAt (fun x' : ℝ => lam * x') lam x := by
-      simpa using (hasDerivAt_id x).const_mul lam
-    convert (hdx.comp x hc).const_mul lam using 1 <;> [rfl; ring]
-  · have hc : HasDerivAt (fun y' : ℝ => lam * y') lam y := by
-      simpa using (hasDerivAt_id y).const_mul lam
-    convert (hdy.comp y hc).const_mul lam using 1 <;> [rfl; ring]
-  · have hc : HasDerivAt (fun z' : ℝ => lam * z') lam z := by
-      simpa using (hasDerivAt_id z).const_mul lam
-    convert (hdz.comp z hc).const_mul lam using 1 <;> [rfl; ring]
-  · calc lam ^ 2 * dx + lam ^ 2 * dy + lam ^ 2 * dz
-        = lam ^ 2 * (dx + dy + dz) := by ring
-      _ = 0 := by rw [hsum, mul_zero]
-
-/-- Axisymmetric swirl circulation `Γ(t, r, z) = r · u^θ(t, r, z)`. -/
-def axisymmetricCirculation (uTheta : ℝ → ℝ → ℝ → ℝ) (t r z : ℝ) : ℝ :=
-  r * uTheta t r z
-
-/-- Parabolic rescaling of azimuthal swirl `u^θ_λ(t, r, z) = λ u^θ(λ² t, λ r, λ z)`. -/
-def axisymmetricSwirlScale (lam : ℝ) (uTheta : ℝ → ℝ → ℝ → ℝ) (t r z : ℝ) : ℝ :=
-  lam * uTheta (lam ^ 2 * t) (lam * r) (lam * z)
-
-theorem axisymmetricCirculation_scale_invariant (lam : ℝ) (uTheta : ℝ → ℝ → ℝ → ℝ)
-    (t r z : ℝ) :
-    axisymmetricCirculation (axisymmetricSwirlScale lam uTheta) t r z =
-      axisymmetricCirculation uTheta (lam ^ 2 * t) (lam * r) (lam * z) := by
-  unfold axisymmetricCirculation axisymmetricSwirlScale
-  ring
-
-/-! ## Section 2: Lacunary Obukhov frequency scales, Besov/Sobolev norms, and ODE vector fields -/
+/-! ## Lacunary Obukhov frequency scales, Besov/Sobolev norms, and ODE vector fields -/
 
 /-- Strictly increasing frequency scale sequence `1 < N₀ < N₁ < N₂ < ⋯` (`arXiv:2605.13827v1`). -/
 structure ScaleSequence where
