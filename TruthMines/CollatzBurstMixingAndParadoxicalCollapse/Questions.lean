@@ -8,7 +8,7 @@ This module registers the open frontier propositions for the Collatz conjecture 
 accelerated trajectories alongside the pure-kernel refutation of Edward Y. Chang's March 2026
 One-Bit Orbit-Mixing Open Problem (`arXiv:2603.25753v1`, §5.9 Eq. 16), its exact Syracuse
 valuation-reserve repair, the all-depth Map Balance Theorem with parity alternation, Olivier Rozier
-and Claude Terracol's dyadic paradoxical cascade and strengthened bounded-horizon collapse
+and Claude Terracol's dyadic paradoxical cascade and equivalent bounded-horizon collapse
 (`arXiv:2502.00948v5`, *Discrete Mathematics* 2026), the five-way structural equivalence for the
 Collatz conjecture, and the global all-horizon small-parameter paradoxical thresholds.
 
@@ -16,10 +16,8 @@ Collatz conjecture, and the global all-horizon small-parameter paradoxical thres
 * `CollatzGlobalConvergenceQuestion`: every positive integer `n ≥ 1` reaches `1` under iterated
   application of `standardCollatz`.
 * `RozierTerracolParadoxicalFinitenessQuestion`: Rozier and Terracol's finiteness conjecture that
-  only finitely many pairs `(start, steps)` satisfy `IsParadoxicalAccelTrajectory start steps`.
-* `CollatzBoundedParadoxicalHorizonQuestion`: boundedness of the horizon `steps` across all
-  paradoxical accelerated Collatz trajectories (strictly weaker hypothesis than global finiteness,
-  yet proved here to imply `CollatzConjectureStatement`).
+  only finitely many pairs `(start, steps)` satisfy `IsParadoxicalAccelTrajectory start steps`
+  (proved below to be equivalent to `CollatzBoundedParadoxicalHorizonQuestion`).
 
 ## Settled questions (refuted and proved)
 * `ChangDominantModThirtyTwoBurstEndBalanceQuestion` (**refuted** by
@@ -31,11 +29,13 @@ Collatz conjecture, and the global all-horizon small-parameter paradoxical thres
   exact `±1` parity alternation.
 * `ChangDualPolarityConvergentExtremesAndApertureSettlement`: dual-polarity infinite families of
   convergent odd starting integers above any threshold realizing both extreme bit-`4` ratios `0`
-  and `1` across arbitrarily many dominant burst-ending steps, together with the floor-sustained
-  Syracuse Diophantine upper aperture and mean-halving collapse (`2 * steps ≤ V_steps(n) → n = 1`).
-* `RozierTerracolDyadicCascadeAndBoundedHorizonCollapseSettlement`: pure-arithmetic Kronecker
-  multiplicative density of `3^q / 2^E` below `1`, Rozier–Terracol Theorem 3.2, strengthened
-  bounded-horizon collapse, and Rozier–Terracol Corollary 3.3.
+  and `1` across arbitrarily many dominant burst-ending steps (via two-sided `3`-adic period
+  bracketing), together with the floor-sustained Syracuse Diophantine upper aperture and
+  mean-halving collapse (`2 * steps ≤ V_steps(n) → n = 1`).
+* `RozierTerracolDyadicCascadeAndBoundedHorizonCollapseSettlement`: pure-arithmetic one-sided
+  multiplicative accumulation of `3^q / 2^E` at `1` from below, Rozier–Terracol Theorem 3.2,
+  exact equivalence between bounded paradoxical horizon and Rozier–Terracol finiteness
+  (`start ≤ 3 ^ steps`), and Rozier–Terracol Corollary 3.3.
 * `CollatzFiveWayStructuralEquivalenceAndParadoxicalThresholdsSettlement`: five-way exact
   equivalence for `CollatzConjectureStatement`, sharp minimum paradoxical length `steps = 8`,
   complete length-`8` census `{7, 9, 18, 19, 25}`, and global all-horizon exclusion of paradoxical
@@ -62,10 +62,10 @@ Are there only finitely many pairs `(start, steps)` with `start > 2` and `steps 
 def RozierTerracolParadoxicalFinitenessQuestion : Prop :=
   {p : ℕ × ℕ | IsParadoxicalAccelTrajectory p.1 p.2}.Finite
 
-/-- **Bounded Paradoxical Horizon Question:**
-Does there exist a uniform upper bound `maxSteps` on the length `steps` of every paradoxical
-accelerated Collatz trajectory `(start, steps)`? -/
-@[open_question, search_keys "paradoxical Collatz trajectory" "bounded paradoxical horizon" "Rozier Terracol" "accelerated Collatz stopping time"]
+/-- Equivalent bounded-horizon formulation of `RozierTerracolParadoxicalFinitenessQuestion`
+(proved equivalent via `paradoxical_start_le_pow_three` in
+`bounded_paradoxical_horizon_iff_finite_paradoxicalTrajectories`): uniform upper bound `maxSteps`
+on the length `steps` of every paradoxical accelerated Collatz trajectory `(start, steps)`. -/
 def CollatzBoundedParadoxicalHorizonQuestion : Prop :=
   ∃ maxSteps : ℕ, ∀ start steps : ℕ,
     IsParadoxicalAccelTrajectory start steps → steps ≤ maxSteps
@@ -120,15 +120,20 @@ theorem changAllDepthMapBalanceAndParityAlternationSettlement_proved :
     fun hBound => burstEnd_lift_invariance hBound,
     fun _ hDepth => mapBalance_all_depths hDepth⟩
 
-/-- **Dual-Polarity Convergent Extremes and Floor-Sustained Diophantine Collapse Theorem:**
+/-- **Dual-Polarity Convergent Extremes, Two-Sided `3`-Adic Exponent Bracket, and Floor-Sustained
+Diophantine Collapse Theorem:**
 For every starting threshold `minStart` and burst-end count `minBurstEnds`, genuinely convergent
 odd Syracuse orbits reaching `1` realize both extreme bit-`4` empirical ratios `0` (all dominant
-burst ends `≡ 25 mod 32`) and `1` (all dominant burst ends `≡ 9 mod 32`); moreover, any odd orbit
-sustaining its initial floor `n ≤ S^t(n)` across `t ≤ steps` obeys
+burst ends `≡ 25 mod 32`) and `1` (all dominant burst ends `≡ 9 mod 32`) via two-sided `3`-adic
+exponent bracketing `minExp ≤ exp < minExp + 2 * 3^(k - 1)`; moreover, any odd orbit sustaining
+its initial floor `n ≤ S^t(n)` across `t ≤ steps` obeys
 `2 ^ V_steps(n) * n ^ steps ≤ (3 * n + 1) ^ steps` and collapses to `n = 1` whenever
 `2 * steps ≤ V_steps(n)`. -/
 @[open_question, search_keys "Edward Y. Chang" "arXiv:2603.25753" "Collatz counterexample one-bit mixing" "Syracuse halving aperture" "3-adic Hensel lifting Collatz"]
 def ChangDualPolarityConvergentExtremesAndApertureSettlement : Prop :=
+  (∀ {a b : ℕ}, a % 3 ≠ 0 → b % 3 ≠ 0 →
+    ∀ k minExp : ℕ, 1 ≤ k →
+      ∃ exp : ℕ, minExp ≤ exp ∧ exp < minExp + 2 * 3 ^ (k - 1) ∧ 3 ^ k ∣ a * 2 ^ exp + b) ∧
   (∀ minStart minBurstEnds : ℕ,
     ∃ n stopStep : ℕ,
       minStart < n ∧ n % 2 = 1 ∧ syracuseOrbit n stopStep = 1 ∧
@@ -153,19 +158,22 @@ def ChangDualPolarityConvergentExtremesAndApertureSettlement : Prop :=
 /-- Unconditional proof of `ChangDualPolarityConvergentExtremesAndApertureSettlement`. -/
 theorem changDualPolarityConvergentExtremesAndApertureSettlement_proved :
     ChangDualPolarityConvergentExtremesAndApertureSettlement :=
-  ⟨exists_convergent_all_twentyFive_burstEnd_orbit,
+  ⟨fun ha hb => exists_twoSided_pow_two_linear_mod_three_pow ha hb,
+    exists_convergent_all_twentyFive_burstEnd_orbit,
     exists_convergent_all_nine_burstEnd_orbit,
     fun hPos hFloor =>
       ⟨floorSustained_syracuse_upper_aperture hPos (fun t ht => hFloor t (le_of_lt ht))
         (hFloor _ (le_refl _)),
        fun hSteps hHalv => floorSustained_double_halving_collapses_to_one hPos hSteps hFloor hHalv⟩⟩
 
-/-- **Rozier–Terracol Dyadic Paradoxical Cascade and Strengthened Bounded-Horizon Collapse:**
-Powers `3^oddSteps / 2^totalSteps` accumulate arbitrarily close below `1`, every `n ≥ 2` with
-infinite stopping time generates paradoxical trajectories `(2^dyadicExp * n, steps)` of arbitrarily
-large horizon `steps ≥ minSteps`, and boundedness of paradoxical trajectory lengths (hence a
-fortiori finiteness of paradoxical trajectories) implies `CollatzConjectureStatement`. -/
-@[open_question, search_keys "Paradoxical behavior in Collatz sequences" "Rozier Terracol" "arXiv:2502.00948" "infinite stopping time" "Kronecker density powers of two and three"]
+/-- **Rozier–Terracol Dyadic Paradoxical Cascade and Equivalent Bounded-Horizon Collapse:**
+Powers `3^oddSteps / 2^totalSteps` accumulate arbitrarily close to `1` from below
+(`marginM / (marginM + 1) ≤ 3^oddSteps / 2^totalSteps < 1`), every `n ≥ 2` with infinite stopping
+time generates paradoxical trajectories `(2^dyadicExp * n, steps)` of arbitrarily large horizon
+`steps ≥ minSteps`, boundedness of paradoxical trajectory lengths is equivalent to finiteness of
+paradoxical pairs (`start ≤ 3 ^ steps`), and either equivalent hypothesis implies
+`CollatzConjectureStatement`. -/
+@[open_question, search_keys "Paradoxical behavior in Collatz sequences" "Rozier Terracol" "arXiv:2502.00948" "infinite stopping time" "one-sided accumulation powers of two and three"]
 def RozierTerracolDyadicCascadeAndBoundedHorizonCollapseSettlement : Prop :=
   (∀ marginM minOddSteps : ℕ, 1 ≤ marginM →
     ∃ oddSteps totalSteps : ℕ,
@@ -175,6 +183,7 @@ def RozierTerracolDyadicCascadeAndBoundedHorizonCollapseSettlement : Prop :=
   (∀ {n : ℕ}, 2 ≤ n → HasInfiniteStoppingTime n →
     ∀ minSteps : ℕ, ∃ dyadicExp steps : ℕ,
       minSteps ≤ steps ∧ IsParadoxicalAccelTrajectory (2 ^ dyadicExp * n) steps) ∧
+  (CollatzBoundedParadoxicalHorizonQuestion ↔ RozierTerracolParadoxicalFinitenessQuestion) ∧
   (CollatzBoundedParadoxicalHorizonQuestion → CollatzConjectureStatement) ∧
   (RozierTerracolParadoxicalFinitenessQuestion → CollatzConjectureStatement)
 
@@ -183,6 +192,7 @@ theorem rozierTerracolDyadicCascadeAndBoundedHorizonCollapseSettlement_proved :
     RozierTerracolDyadicCascadeAndBoundedHorizonCollapseSettlement :=
   ⟨exists_arbitrarily_large_pow_three_just_below_pow_two,
     fun hn hInf => infinite_paradoxicalTrajectories_of_infiniteStoppingTime hn hInf,
+    bounded_paradoxical_horizon_iff_finite_paradoxicalTrajectories,
     collatzConjecture_of_bounded_paradoxical_length,
     collatzConjecture_of_finite_paradoxicalTrajectories⟩
 

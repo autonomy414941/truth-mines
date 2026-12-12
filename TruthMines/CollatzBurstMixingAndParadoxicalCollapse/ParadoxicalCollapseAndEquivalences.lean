@@ -22,20 +22,26 @@ This module establishes four interconnected structural results in pure-kernel Le
      forcing every paradoxical pair `(start, steps)` to obey the explicit a priori bound
      `(2 ^ steps - 3 ^ q) * start ≤ 2 ^ (steps - q) * (3 ^ q - 2 ^ q)` (hence at most finitely many
      paradoxical starting integers exist at each fixed length `steps`).
-2. **Pure-Arithmetic Kronecker Multiplicative Density of `3^q / 2^E` Below `1`
+2. **Pure-Arithmetic One-Sided Multiplicative Accumulation of `3^q / 2^E` at `1` From Below
    (`exists_arbitrarily_large_pow_three_just_below_pow_two`)**:
    Using only elementary Peano `ℕ` arithmetic (dyadic binning, finite pigeonhole, parity
    separation of `3^d` vs `2^s`, and Bernoulli's inequality), for every `marginM ≥ 1` and
    `minOddSteps : ℕ` there exist `oddSteps ≥ minOddSteps` and `totalSteps ≥ 1` with
-   `3 ^ oddSteps < 2 ^ totalSteps` and `marginM * 2 ^ totalSteps ≤ (marginM + 1) * 3 ^ oddSteps`.
-3. **Rozier–Terracol Dyadic Paradoxical Cascade and Stronger Bounded-Horizon Collapse
+   `3 ^ oddSteps < 2 ^ totalSteps` and `marginM * 2 ^ totalSteps ≤ (marginM + 1) * 3 ^ oddSteps`
+   (i.e. `marginM / (marginM + 1) ≤ 3^oddSteps / 2^totalSteps < 1`).
+3. **Rozier–Terracol Dyadic Paradoxical Cascade and Equivalent Bounded-Horizon Formulation
    (`infinite_paradoxicalTrajectories_of_infiniteStoppingTime`,
+   `paradoxical_start_le_pow_three`,
+   `bounded_paradoxical_horizon_iff_finite_paradoxicalTrajectories`,
    `collatzConjecture_of_bounded_paradoxical_length`,
    `collatzConjecture_of_finite_paradoxicalTrajectories`)**:
    Every integer `n ≥ 2` with `HasInfiniteStoppingTime n` generates paradoxical trajectories
-   `(2 ^ dyadicExp * n, steps)` of arbitrarily large horizon `steps ≥ minSteps`. Consequently,
-   merely bounding the horizon `steps` of paradoxical trajectories—and a fortiori finiteness of
-   `{p : ℕ × ℕ | IsParadoxicalAccelTrajectory p.1 p.2}`—implies `CollatzConjectureStatement`.
+   `(2 ^ dyadicExp * n, steps)` of arbitrarily large horizon `steps ≥ minSteps`. Because
+   `paradoxical_start_upper_bound` implies `start ≤ 3 ^ steps` (`paradoxical_start_le_pow_three`),
+   uniform boundedness of paradoxical trajectory lengths `steps` is equivalent to finiteness of
+   `{p : ℕ × ℕ | IsParadoxicalAccelTrajectory p.1 p.2}`
+   (`bounded_paradoxical_horizon_iff_finite_paradoxicalTrajectories`), and either equivalent
+   hypothesis implies `CollatzConjectureStatement`.
 4. **Five-Way Exact Structural Equivalence and Global Small-Parameter Thresholds
    (`collatzConjecture_fiveWay_equivalence`, `not_isParadoxicalAccelTrajectory_lt_eight`,
    `isParadoxicalAccelTrajectory_eight_iff`,
@@ -230,7 +236,34 @@ theorem paradoxicalStartsAtLength_bddAbove (steps : ℕ) :
           (3 ^ accelOddCount start steps - 2 ^ accelOddCount start steps) := hBound
     _ ≤ 2 ^ steps * 3 ^ steps := Nat.mul_le_mul hPow2 hPow3
 
-/-! ## Section 2: Pure-Arithmetic Kronecker Multiplicative Density of `3^q / 2^E` Below `1` -/
+/-- Sharp exponential start ceiling: every paradoxical pair `(start, steps)` obeys
+`start ≤ 3 ^ steps`, since `2 ^ steps - 3 ^ q ≥ 1` and
+`2 ^ (steps - q) * (3 ^ q - 2 ^ q) ≤ 3 ^ (steps - q) * 3 ^ q = 3 ^ steps`. -/
+theorem paradoxical_start_le_pow_three {start steps : ℕ}
+    (hPar : IsParadoxicalAccelTrajectory start steps) :
+    start ≤ 3 ^ steps := by
+  have hBound := paradoxical_start_upper_bound hPar
+  have hDriftLt := hPar.2.2.1
+  have hGapPos : 1 ≤ 2 ^ steps - 3 ^ accelOddCount start steps := by omega
+  have hqLe : accelOddCount start steps ≤ steps := accelOddCount_le_steps start steps
+  have hPowTwoThree :
+      2 ^ (steps - accelOddCount start steps) ≤ 3 ^ (steps - accelOddCount start steps) :=
+    Nat.pow_le_pow_left (by decide) _
+  have hSubLe :
+      3 ^ accelOddCount start steps - 2 ^ accelOddCount start steps ≤
+        3 ^ accelOddCount start steps := Nat.sub_le _ _
+  calc start = 1 * start := (one_mul start).symm
+    _ ≤ (2 ^ steps - 3 ^ accelOddCount start steps) * start :=
+          Nat.mul_le_mul_right start hGapPos
+    _ ≤ 2 ^ (steps - accelOddCount start steps) *
+          (3 ^ accelOddCount start steps - 2 ^ accelOddCount start steps) := hBound
+    _ ≤ 3 ^ (steps - accelOddCount start steps) * 3 ^ accelOddCount start steps :=
+          Nat.mul_le_mul hPowTwoThree hSubLe
+    _ = 3 ^ (steps - accelOddCount start steps + accelOddCount start steps) :=
+          (pow_add 3 _ _).symm
+    _ = 3 ^ steps := by rw [Nat.sub_add_cancel hqLe]
+
+/-! ## Section 2: Pure-Arithmetic One-Sided Accumulation of `3^q / 2^E` at `1` From Below -/
 
 private lemma exists_dyadicExp :
     ∀ x : ℕ, 1 ≤ x → ∃ e : ℕ, 2 ^ e ≤ x ∧ x < 2 ^ (e + 1) := by
@@ -308,7 +341,8 @@ private lemma pow_three_odd (exp : ℕ) : 3 ^ exp % 2 = 1 := by
   | succ k ih =>
       rw [pow_succ', Nat.mul_mod, ih]
 
-/-- **Pure-Arithmetic Kronecker Multiplicative Density of `3^oddSteps / 2^totalSteps` Below `1`**:
+/-- **Pure-Arithmetic One-Sided Multiplicative Accumulation of `3^oddSteps / 2^totalSteps` at `1`
+From Below**:
 For every `marginM ≥ 1` and `minOddSteps : ℕ`, there exist `oddSteps ≥ minOddSteps` (`oddSteps ≥ 1`)
 and `totalSteps ≥ 1` such that `3 ^ oddSteps < 2 ^ totalSteps` and
 `marginM * 2 ^ totalSteps ≤ (marginM + 1) * 3 ^ oddSteps`. -/
@@ -694,7 +728,7 @@ theorem collatzConjecture_iff_all_finiteStoppingTime :
           rw [Function.iterate_add_apply]
           exact hRem
 
-/-- **Bounded-Horizon Paradoxical Collapse (Strengthened Rozier–Terracol Corollary 3.3)**:
+/-- **Bounded-Horizon Paradoxical Collapse (Equivalent Formulation of Rozier–Terracol Corollary 3.3)**:
 If the lengths `steps` of paradoxical Collatz trajectories are bounded above, then the full Collatz
 conjecture holds. -/
 theorem collatzConjecture_of_bounded_paradoxical_length
@@ -714,17 +748,41 @@ theorem collatzConjecture_of_bounded_paradoxical_length
   have hStepsLe := hMax (2 ^ k * n) steps hPar
   omega
 
+/-- **Equivalence of Bounded Paradoxical Horizon and Rozier–Terracol Finiteness**:
+Because `paradoxical_start_le_pow_three` bounds `start ≤ 3 ^ steps ≤ 3 ^ maxSteps` whenever
+`steps ≤ maxSteps`, every paradoxical pair under a bounded horizon lies in the finite box
+`[0, 3 ^ maxSteps] × [0, maxSteps]`, and conversely finitely many paradoxical pairs have bounded
+lengths. -/
+theorem bounded_paradoxical_horizon_iff_finite_paradoxicalTrajectories :
+    (∃ maxSteps : ℕ, ∀ start steps : ℕ,
+      IsParadoxicalAccelTrajectory start steps → steps ≤ maxSteps) ↔
+    {p : ℕ × ℕ | IsParadoxicalAccelTrajectory p.1 p.2}.Finite := by
+  constructor
+  · rintro ⟨maxSteps, hMax⟩
+    let box : Finset (ℕ × ℕ) :=
+      Finset.range (3 ^ maxSteps + 1) ×ˢ Finset.range (maxSteps + 1)
+    refine box.finite_toSet.subset ?_
+    rintro ⟨start, steps⟩ hPar
+    have hStepsLe : steps ≤ maxSteps := hMax start steps hPar
+    have hStartLe : start ≤ 3 ^ maxSteps :=
+      le_trans (paradoxical_start_le_pow_three hPar)
+        (Nat.pow_le_pow_right (by decide) hStepsLe)
+    exact Finset.mem_coe.mpr (Finset.mem_product.mpr
+      ⟨Finset.mem_range.mpr (by omega), Finset.mem_range.mpr (by omega)⟩)
+  · intro hFin
+    refine ⟨∑ p ∈ hFin.toFinset, p.2, ?_⟩
+    intro start steps hPar
+    have hMem : (start, steps) ∈ hFin.toFinset := hFin.mem_toFinset.mpr hPar
+    exact Finset.single_le_sum (f := fun p : ℕ × ℕ => p.2) (fun _ _ => Nat.zero_le _) hMem
+
 /-- **Rozier–Terracol Corollary 3.3 (`Discrete Mathematics` 349, 115167, 2026)**:
 If there are only finitely many paradoxical trajectories `(start, steps)`, then the Collatz
 conjecture is true. -/
 theorem collatzConjecture_of_finite_paradoxicalTrajectories
     (hFin : {p : ℕ × ℕ | IsParadoxicalAccelTrajectory p.1 p.2}.Finite) :
-    CollatzConjectureStatement := by
-  apply collatzConjecture_of_bounded_paradoxical_length
-  refine ⟨∑ p ∈ hFin.toFinset, p.2, ?_⟩
-  intro start steps hPar
-  have hMem : (start, steps) ∈ hFin.toFinset := hFin.mem_toFinset.mpr hPar
-  exact Finset.single_le_sum (f := fun p : ℕ × ℕ => p.2) (fun _ _ => Nat.zero_le _) hMem
+    CollatzConjectureStatement :=
+  collatzConjecture_of_bounded_paradoxical_length
+    (bounded_paradoxical_horizon_iff_finite_paradoxicalTrajectories.mpr hFin)
 
 /-! ## Section 4: Five-Way Exact Structural Equivalence and Global Small-Parameter Thresholds -/
 

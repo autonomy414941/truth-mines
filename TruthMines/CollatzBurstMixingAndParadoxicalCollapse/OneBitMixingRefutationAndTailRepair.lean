@@ -27,8 +27,10 @@ This module proves three main structural results:
    lower bounds on both `n₀` and the number `m` of dominant burst-ending times.
 2. **Exact Valuation-Reserve Repair (`collatzConjecture_iff_eventualSupercriticalHalvingWindow`)**:
    Finite-orbit bit-`4` balance fails because a single terminal `2`-adic valuation spike
-   `3 n_K + 1 = 2^(A + 2)` can supply `Θ(3^K)` halvings in one step without creating any burst-ending
-   transition. Accounting for cumulative halvings `V_K(n)` and the affine remainder `R_K(n)` repairs
+   `3 n_K + 1 = 2^(expA + 2)` can supply an arbitrarily large terminal halving burst (explicitly
+   bracketed in one `3`-adic period `[minExp, minExp + 2 * 3^(k - 1))` by
+   `exists_twoSided_pow_two_linear_mod_three_pow`) without creating any burst-ending transition.
+   Accounting for cumulative halvings `V_K(n)` and the affine remainder `R_K(n)` repairs
    the reduction into an exact equivalence: the full Collatz conjecture holds if and only if every
    odd `n > 1` admits a horizon `K ≥ 1` with `3^K n + R_K(n) < 2^{V_K(n)} n`.
 3. **Floor-Sustained Diophantine Aperture and Mean-Halving Collapse
@@ -226,6 +228,50 @@ theorem exists_large_pow_two_linear_mod_three_pow
     _ = (a * 2 ^ e0 + b) + 3 ^ k * (a * 2 ^ e0 * w) := by rw [hw]; ring
     _ = 3 ^ k * (q0 + a * 2 ^ e0 * w) := by rw [hq0]; ring
 
+/-- **Two-Sided `3`-Adic Linear Congruence Solver for `2^exp` Within One Period `2 * 3^(k - 1)`**:
+Whenever `a % 3 ≠ 0` and `b % 3 ≠ 0`, for every `k ≥ 1` and every `minExp : ℕ` there exists
+`exp : ℕ` satisfying both `minExp ≤ exp` and `exp < minExp + 2 * 3 ^ (k - 1)` such that
+`3 ^ k ∣ a * 2 ^ exp + b`. -/
+theorem exists_twoSided_pow_two_linear_mod_three_pow
+    {a b : ℕ} (ha : a % 3 ≠ 0) (hb : b % 3 ≠ 0) :
+    ∀ (k minExp : ℕ), 1 ≤ k →
+      ∃ exp : ℕ, minExp ≤ exp ∧ exp < minExp + 2 * 3 ^ (k - 1) ∧ 3 ^ k ∣ a * 2 ^ exp + b := by
+  intro k minExp hk
+  rcases exists_large_pow_two_linear_mod_three_pow ha hb k minExp hk with
+    ⟨rawExp, hRawGe, hRawDvd⟩
+  rcases pow_two_totient_three_pow k hk with ⟨u, _, huEq⟩
+  let period : ℕ := 2 * 3 ^ (k - 1)
+  have hPeriodPos : 0 < period := by
+    dsimp [period]
+    have hPowPos : 1 ≤ 3 ^ (k - 1) := Nat.one_le_pow _ _ (by decide)
+    omega
+  let exp : ℕ := minExp + (rawExp - minExp) % period
+  let quot : ℕ := (rawExp - minExp) / period
+  have hModLt : (rawExp - minExp) % period < period := Nat.mod_lt _ hPeriodPos
+  have hDivMod : period * quot + (rawExp - minExp) % period = rawExp - minExp :=
+    Nat.div_add_mod (rawExp - minExp) period
+  have hRawSplit : rawExp = exp + period * quot := by
+    dsimp [exp]; omega
+  have hPowPeriod : ∀ s : ℕ, ∃ w : ℕ, (2 ^ period) ^ s = 1 + 3 ^ k * w := by
+    intro s
+    induction s with
+    | zero => exact ⟨0, by simp⟩
+    | succ r ih =>
+        rcases ih with ⟨w, hw⟩
+        rw [pow_succ, hw, huEq]
+        exact ⟨w + u + 3 ^ k * w * u, by ring⟩
+  rcases hPowPeriod quot with ⟨w, hw⟩
+  have hLinearSplit :
+      a * 2 ^ rawExp + b = (a * 2 ^ exp + b) + 3 ^ k * (a * 2 ^ exp * w) := by
+    calc a * 2 ^ rawExp + b
+        = a * (2 ^ exp * (2 ^ period) ^ quot) + b := by
+            rw [hRawSplit, pow_add 2 exp (period * quot), pow_mul 2 period quot]
+      _ = (a * 2 ^ exp + b) + 3 ^ k * (a * 2 ^ exp * w) := by rw [hw]; ring
+  have hTailDvd : 3 ^ k ∣ 3 ^ k * (a * 2 ^ exp * w) := dvd_mul_right _ _
+  have hExpDvd : 3 ^ k ∣ a * 2 ^ exp + b :=
+    (Nat.dvd_add_left hTailDvd).mp (hLinearSplit ▸ hRawDvd)
+  exact ⟨exp, by dsimp [exp]; omega, by dsimp [exp, period] at *; omega, hExpDvd⟩
+
 /-! ## Section 2: Formalization and Dual-Polarity Disproof of Chang's Open Problem 5.9 Eq. (16) -/
 
 /-- Set of burst-ending times `t < stopStep` in the Syracuse orbit of `n`. -/
@@ -280,8 +326,10 @@ theorem exists_convergent_all_twentyFive_burstEnd_orbit
     ⟨max 1 (max minBurstEnds (minStart + 1)), le_max_left _ _,
       le_trans (le_max_left _ _) (le_max_right _ _),
       le_trans (le_max_right _ _) (le_max_right _ _)⟩
-  rcases exists_large_pow_two_linear_mod_three_pow (a := 1) (b := 5) (by decide) (by decide)
-      (2 * m + 1) (4 * m + 4) (by omega) with ⟨expA, hExpGe, cPrime, hcPrime⟩
+  rcases exists_twoSided_pow_two_linear_mod_three_pow (a := 1) (b := 5) (by decide) (by decide)
+      (2 * m + 1) (max (4 * m + 4) (2 * 3 ^ (2 * m))) (by omega) with
+    ⟨expA, hExpGeMax, _hExpLt, cPrime, hcPrime⟩
+  have hExpGe : 4 * m + 4 ≤ expA := le_trans (le_max_left _ _) hExpGeMax
   rw [one_mul] at hcPrime
   have hcPrimePos : 1 ≤ cPrime := by
     rcases Nat.eq_zero_or_pos cPrime with rfl | hPos
@@ -585,8 +633,10 @@ theorem exists_convergent_all_nine_burstEnd_orbit
     ⟨max 1 (max minBurstEnds (minStart + 1)), le_max_left _ _,
       le_trans (le_max_left _ _) (le_max_right _ _),
       le_trans (le_max_right _ _) (le_max_right _ _)⟩
-  rcases exists_large_pow_two_linear_mod_three_pow (a := 11) (b := 19) (by decide) (by decide)
-      (3 * m + 1) (6 * m + 8) (by omega) with ⟨expA, hExpGe, dPrime, hdPrime⟩
+  rcases exists_twoSided_pow_two_linear_mod_three_pow (a := 11) (b := 19) (by decide) (by decide)
+      (3 * m + 1) (max (6 * m + 8) (2 * 3 ^ (3 * m))) (by omega) with
+    ⟨expA, hExpGeMax, _hExpLt, dPrime, hdPrime⟩
+  have hExpGe : 6 * m + 8 ≤ expA := le_trans (le_max_left _ _) hExpGeMax
   have hdPrimeGe : 16 ≤ dPrime := by
     have hPowCmp : 16 * 3 ^ (3 * m + 1) < 11 * 2 ^ expA + 19 := by
       have hTwoLower : 2 ^ (6 * m + 8) ≤ 2 ^ expA := Nat.pow_le_pow_right (by decide) hExpGe
