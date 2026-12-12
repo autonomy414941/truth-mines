@@ -6,8 +6,8 @@ import Mathlib.Tactic.Linarith
 /-!
 # Partition Capacity Bounds, Exact Self-Power Thresholds, Staircase Uniqueness, and Middle-Degree Window
 
-Pure-kernel proofs of the de Cataldo–Migliorini partition-capacity obstruction to `SO(T)`-determinant
-Hodge classes on powers `X^m` of projective hyper-Kähler varieties of `K3^[n]`-type:
+Pure-kernel combinatorial and graded-algebraic proofs of the partition-capacity threshold governing
+block-symmetric `O(V, B)` determinant classes and Hard Lefschetz degree windows:
 
 1. **Triangular Partition Capacity and Staircase Uniqueness**:
    Every partition `mult` of `n` carrying `k` distinct active symmetric-power blocks satisfies
@@ -31,10 +31,10 @@ Hodge classes on powers `X^m` of projective hyper-Kähler varieties of `K3^[n]`-
 3. **Unbounded Strict Dominance over the Free-Polynomial Level Bound**:
    For `r = q * m + 1` (`m ≥ 2, q ≥ 2`), the partition-capacity threshold
    `n_max^part = triangularNum (q + 1) - 1` strictly exceeds the free-polynomial level threshold by
-   `q - q / m ≥ (q + 1) / 2`, growing arbitrarily large as `q → ∞` and yielding strict threshold
-   improvements over `FreePolynomialDeterminantFree` at `r = 22` (`m = 3` up to `n = 35` vs `30`,
-   `m = 4` up to `n = 20` vs `17`, `m = 5` up to `n = 14` vs `11`, `m = 7` up to `n = 9` vs `6`,
-   `m = 10` up to `n = 5` vs `3`), `r = 21` (Picard-one K3 Hilbert schemes), and `r = 5`.
+   `q - q / m ≥ (q + 1) / 2`, growing arbitrarily large as `q → ∞` and yielding strict parameter
+   threshold separations over `FreePolynomialDeterminantFree` at `r = 22` (`m = 3` up to `n = 35`
+   vs `30`, `m = 4` up to `n = 20` vs `17`, `m = 5` up to `n = 14` vs `11`, `m = 7` up to `n = 9`
+   vs `6`, `m = 10` up to `n = 5` vs `3`), `r = 21`, and `r = 5`.
 4. **Hard Lefschetz All-Intermediate-Degree Window**:
    In any `O(V, B)`-equivariant Hard Lefschetz graded cohomology algebra `H = ⨁_{p=0}^D Hdeg p`
    whose `det` eigenspace vanishes outside `[onset, D - onset]` and is nontrivial at
@@ -641,9 +641,8 @@ theorem unbounded_strict_improvement_family
   · rw [triangularNum_succ]
     omega
 
-/-- Concrete newly unlocked unconditional self-power dimension thresholds for very general
-polarized `K3^[n]`-type varieties (`ρ(X) = 1`, `r = 22`, `E(X) = ℚ`) and real-multiplication
-`K3^[n]`-type varieties (`d ∈ {5, 7, 11}`). -/
+/-- Arithmetic parameter separations where `PartitionCapacityDeterminantFree n m r` holds while
+`FreePolynomialDeterminantFree n m r` fails at `r = 22` (`m ∈ {3, 4, 5, 7, 10}`) and `(5, 2, 5)`. -/
 theorem concrete_veryGeneral_and_realMultiplication_improvements :
     (∀ n ∈ Finset.Icc 31 35,
       PartitionCapacityDeterminantFree n 3 22 ∧ ¬ FreePolynomialDeterminantFree n 3 22) ∧

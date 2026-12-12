@@ -4,28 +4,32 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Matrix.Block
 
 /-!
-# Göttsche–de Cataldo–Migliorini Direct-Sum Block Modules, Heterogeneous Products, and Ambient Witt Transfer
+# Göttsche Direct-Sum Block Modules, Sharp Heterogeneous Determinant Thresholds, and Ambient Witt Transfer
 
-Closes the representation-theoretic gap between surface-level partition-weighted cohomology
-decompositions (`H^*(S) = V ⊕ U`, where `O(V, B)` acts trivially on `U`) and the pure-`V`
-`PowerPartitionSummand` model, generalizes determinant-class vanishing to heterogeneous
-mixed-dimension products `∏_{f=1}^m X_{n_f}`, and formalizes constructive ambient Witt
-subspace-transitivity over algebraically closed fields:
+Establishes the pure-kernel multilinear and representation-theoretic bridge between direct-sum
+partition-weighted block-symmetric `O(V, B)`-modules `(V × U)^M` (where `O(V, B)` acts trivially on
+`U`) and the pure-`V` `PowerPartitionSummand` model, proves the sharp necessary-and-sufficient (`↔`)
+determinant-vanishing threshold across all heterogeneous weight tuples `(n_1, ..., n_m)`, and
+formalizes constructive ambient Witt subspace-transitivity over algebraically closed fields:
 
-1. **Concrete Göttsche Direct-Sum `(V × U)`-Block Modules and Unconditional `hSummandWitness`
-   Discharge**:
+1. **Concrete Göttsche Direct-Sum `(V × U)`-Block Modules, `hSummandWitness` Reduction, and
+   Necessity of `det = -1` `O(V, B)`-Equivariance**:
    Expands any multilinear form on `V × (∀ d : Fin D, Ufam d)` across pure-grade slot choices
    `γ : Fin M → Option (Fin D)`, proving that every nonzero block-symmetric `det`-eigenform
    (homogeneous of half-degree `p` when graded) restricts along its `V`-slots to an explicit
    nonzero block-symmetric `det`-eigenform in `PowerPartitionSummand n m N` (`S.halfDeg = p`).
-   Consequently, any `O(V, B)`-equivariant isomorphism or `SO(V, B)`-invariant surjection from a
-   finite direct sum of Göttsche block modules discharges `hSummandWitness` unconditionally.
-2. **Heterogeneous Mixed-Dimension Göttsche Products `(n_1, ..., n_m)`**:
-   Defines `maxStaircaseParts k = max {s ≤ k | triangularNum s ≤ k}` and proves that whenever
-   `∑_{f=1}^m maxStaircaseParts (weights f) < finrank K V`, every mixed-weight Göttsche
-   `(V × U)`-block module has trivial block-symmetric `det`-eigenspace (`= ⊥`), covering unequal-
-   dimension products (e.g. `(152, 14)` at `r = 21` and `(170, 14)` at `r = 22`) beyond equal-
-   dimension self-power bounds.
+   Consequently, `hSummandWitness` reduces to exhibiting a finite family of **`O(V, B)`-equivariant**
+   linear maps from homogeneous Göttsche block modules whose sum covers `soFixedSubmodule`
+   (`gottsche_graded_source_discharges_hSummandWitness`). Conversely, an `SO(V, B)`-equivariant
+   bijection alone does **not** preserve `det`-eigenspace vanishing
+   (`soEquivariant_iso_does_not_preserve_detEigen`), proving that full `O(V, B)`-equivariance across
+   determinant-`-1` reflections is indispensable.
+2. **Sharp Necessary-and-Sufficient (`↔`) Heterogeneous Göttsche Determinant Threshold**:
+   Defines `maxStaircaseParts k = max {s ≤ k | triangularNum s ≤ k}` and proves the exact
+   invariant-theoretic classification (`mixedGottscheBlock_detEigen_eq_bot_iff`): across all
+   `MixedGottscheBlockSummand m M` of weight profile `weights : Fin m → ℕ`, the block-symmetric
+   `O(V, B)` `det`-eigenspace on `(V × U)^M` vanishes identically (`= ⊥`) **if and only if**
+   `∑_{f=1}^m maxStaircaseParts (weights f) < finrank K V`.
 3. **Orthogonal Subspace Extension (`T ≤ V_surf` over `K`) and Constructive Ambient Witt
    Subspace-Transitivity (`W_1, W_2 ≤ E` over `IsAlgClosed K`)**:
    Constructs orthogonal bases over any characteristic-zero field, canonical `det`-preserving lifts
@@ -33,9 +37,10 @@ subspace-transitivity over algebraically closed fields:
    orthogonal transformations `g₀ ∈ O(E, B_E)` mapping any rank-`r` nondegenerate subspace
    `W_1 ≤ V_surf ≤ E` onto any rank-`r` nondegenerate subspace `T ≤ E`, transferring Göttsche
    `det`-vanishing from `W_1` to `T` for all `1 ≤ r ≤ finrank K V_surf`.
-4. **Concrete Picard-One K3 Hilbert Scheme (`r = 21`) and Mixed-Dimension Thresholds**:
-   Certifies strict improvements over `FreePolynomialDeterminantFree` at `r = 21` (`m = 2`:
-   `61 ≤ n ≤ 65`; `m = 4`: `17 ≤ n ≤ 20`; `m = 5`: `11 ≤ n ≤ 14`; `m = 10`: `4 ≤ n ≤ 5`).
+4. **Arithmetic Parameter Separation Certificates (`r = 21` and Mixed-Weight Tuples)**:
+   Records arithmetic parameter separations between `PartitionCapacityDeterminantFree` and
+   `FreePolynomialDeterminantFree` at `r = 21` (`m ∈ {2, 4, 5, 10}`) and heterogeneous mixed-weight
+   capacity sums (`(152, 14)` for `< 21`, `(170, 14)` and `(135, 14, 2)` for `< 22`).
 -/
 
 set_option autoImplicit false
@@ -802,6 +807,218 @@ theorem mixedGottscheBlock_detEigen_eq_bot
     Finset.sum_le_sum fun f _ => hFactorLe f
   omega
 
+private theorem exists_suballoc_eq_of_le_sum :
+    ∀ {m : ℕ} (cap : Fin m → ℕ) {r : ℕ},
+      r ≤ ∑ f : Fin m, cap f →
+      ∃ a : Fin m → ℕ, (∀ f : Fin m, a f ≤ cap f) ∧ (∑ f : Fin m, a f) = r
+  | 0, cap, r, hr => by
+    simp at hr
+    subst hr
+    exact ⟨Fin.elim0, fun f => Fin.elim0 f, by simp⟩
+  | m + 1, cap, r, hr => by
+    rw [Fin.sum_univ_succ] at hr
+    let r0 : ℕ := min r (cap 0)
+    have hrTail : r - r0 ≤ ∑ j : Fin m, cap j.succ := by
+      dsimp [r0]
+      omega
+    obtain ⟨aTail, haTailLe, haTailSum⟩ :=
+      exists_suballoc_eq_of_le_sum (fun j : Fin m => cap j.succ) hrTail
+    refine ⟨Fin.cases r0 aTail, ?_, ?_⟩
+    · intro f
+      refine Fin.cases ?_ ?_ f
+      · exact Nat.min_le_right r (cap 0)
+      · intro j; exact haTailLe j
+    · rw [Fin.sum_univ_succ]
+      simp only [Fin.cases_zero, Fin.cases_succ]
+      have hr0Le : r0 ≤ r := Nat.min_le_left r (cap 0)
+      omega
+
+/-- **Converse Staircase-Survival Theorem on Mixed-Weight Göttsche `(V × U)`-Block Modules**:
+Whenever `Module.finrank K V ≤ ∑ f : Fin m, maxStaircaseParts (weights f)`, for every `K`-module `U`
+there exists a `MixedGottscheBlockSummand m (Module.finrank K V)` of exact weight profile `weights`
+supporting a nonzero block-symmetric `O(V, B)` `det`-eigenform on `(V × U)^(Module.finrank K V)`. -/
+theorem exists_mixedGottscheBlock_detEigen_ne_bot_of_finrank_le_sum
+    [FiniteDimensional K V]
+    (B : LinearMap.BilinForm K V) (hNondegen : B.Nondegenerate)
+    (U : Type*) [AddCommGroup U] [Module K U]
+    {m : ℕ} (weights : Fin m → ℕ)
+    (hGe : Module.finrank K V ≤ ∑ f : Fin m, maxStaircaseParts (weights f)) :
+    ∃ (M : ℕ) (G : MixedGottscheBlockSummand m M),
+      G.weights = weights ∧
+      blockSymmetricSubmodule (K := K) (V := V × U) G.blockOf ⊓
+        oDetEigenSubmodule B (gottscheDirectSumOrthAction B U M) ≠ ⊥ := by
+  let r : ℕ := Module.finrank K V
+  obtain ⟨a, haLe, haSum⟩ :=
+    exists_suballoc_eq_of_le_sum (fun f => maxStaircaseParts (weights f)) hGe
+  have haTri : ∀ f : Fin m, triangularNum (a f) ≤ weights f :=
+    fun f => (triangularNum_le_iff_le_maxStaircaseParts (a f) (weights f)).mpr (haLe f)
+  have hCardSigma : Fintype.card (Σ f : Fin m, Fin (a f)) = r := by
+    simp [Fintype.card_sigma, haSum, r]
+  let eSlot : Fin r ≃ Σ f : Fin m, Fin (a f) := (Fintype.equivFinOfCardEq hCardSigma).symm
+  let multFn : Fin m → ℕ → ℕ := fun f i =>
+    (if 1 ≤ i ∧ i ≤ a f then 1 else 0) +
+      (if i = 1 then weights f - triangularNum (a f) else 0)
+  have hWeightEq : ∀ f : Fin m, (∑ i ∈ Finset.Icc 1 (weights f), i * multFn f i) = weights f := by
+    intro f
+    by_cases hw0 : weights f = 0
+    · simp [hw0]
+    · have hwPos : 1 ≤ weights f := Nat.pos_of_ne_zero hw0
+      have haLeW : a f ≤ weights f := by
+        have hTwo := two_mul_triangularNum (a f)
+        have hTriF := haTri f
+        nlinarith
+      have hSplit :
+          (∑ i ∈ Finset.Icc 1 (weights f), i * multFn f i) =
+            (∑ i ∈ Finset.Icc 1 (weights f), (if 1 ≤ i ∧ i ≤ a f then i else 0)) +
+              (∑ i ∈ Finset.Icc 1 (weights f),
+                (if i = 1 then weights f - triangularNum (a f) else 0)) := by
+        dsimp [multFn]
+        rw [← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        split_ifs with h1 h2 h2
+        · subst h2; ring
+        · ring
+        · subst h2; ring
+        · ring
+      rw [hSplit]
+      have hFirst :
+          (∑ i ∈ Finset.Icc 1 (weights f), (if 1 ≤ i ∧ i ≤ a f then i else 0)) =
+            triangularNum (a f) := by
+        rw [← Finset.sum_filter]
+        have hFilt :
+            (Finset.Icc 1 (weights f)).filter (fun i => 1 ≤ i ∧ i ≤ a f) =
+              Finset.Icc 1 (a f) := by
+          ext i
+          simp only [Finset.mem_filter, Finset.mem_Icc]
+          omega
+        rw [hFilt, sum_Icc_one_eq_triangularNum]
+      have hSecond :
+          (∑ i ∈ Finset.Icc 1 (weights f),
+            (if i = 1 then weights f - triangularNum (a f) else 0)) =
+              weights f - triangularNum (a f) := by
+        rw [← Finset.sum_filter]
+        have hFilt : (Finset.Icc 1 (weights f)).filter (fun i => i = 1) = {1} := by
+          ext i
+          simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_singleton]
+          omega
+        rw [hFilt, Finset.sum_singleton]
+      rw [hFirst, hSecond]
+      have hTriF := haTri f
+      omega
+  have hBlockInjRaw :
+      Function.Injective (fun j : Fin r => ((eSlot j).1, ((eSlot j).2 : ℕ) + 1)) := by
+    intro j₁ j₂ hEq
+    have hFst : (eSlot j₁).1 = (eSlot j₂).1 := (Prod.mk.inj hEq).1
+    have hSndVal : ((eSlot j₁).2 : ℕ) = ((eSlot j₂).2 : ℕ) :=
+      Nat.add_right_cancel (Prod.mk.inj hEq).2
+    apply eSlot.injective
+    rcases h1 : eSlot j₁ with ⟨f₁, k₁⟩
+    rcases h2 : eSlot j₂ with ⟨f₂, k₂⟩
+    rw [h1, h2] at hFst hSndVal
+    dsimp at hFst hSndVal
+    subst hFst
+    congr
+    exact Fin.ext hSndVal
+  let G : MixedGottscheBlockSummand m r :=
+    { weights := weights
+      mult := multFn
+      weight_eq := hWeightEq
+      factorOf := fun j => (eSlot j).1
+      levelOf := fun j => ((eSlot j).2 : ℕ) + 1
+      level_mem := fun j => by
+        rw [Finset.mem_Icc]
+        refine ⟨Nat.le_add_left 1 _, ?_⟩
+        have hkLt : ((eSlot j).2 : ℕ) < a (eSlot j).1 := (eSlot j).2.isLt
+        have haLeTri : a (eSlot j).1 ≤ triangularNum (a (eSlot j).1) := by
+          have hTwo := two_mul_triangularNum (a (eSlot j).1)
+          nlinarith
+        have hTriF := haTri (eSlot j).1
+        omega
+      slot_le_mult := fun f i => by
+        by_cases hNonempty :
+            (Finset.univ.filter
+              (fun j : Fin r => (eSlot j).1 = f ∧ ((eSlot j).2 : ℕ) + 1 = i)).Nonempty
+        · obtain ⟨j₀, hj₀⟩ := hNonempty
+          have hj₀Pair : (eSlot j₀).1 = f ∧ ((eSlot j₀).2 : ℕ) + 1 = i :=
+            (Finset.mem_filter.mp hj₀).2
+          have hCardLeOne :
+              (Finset.univ.filter
+                (fun j : Fin r => (eSlot j).1 = f ∧ ((eSlot j).2 : ℕ) + 1 = i)).card ≤ 1 := by
+            rw [Finset.card_le_one]
+            intro j₁ hj₁ j₂ hj₂
+            have h₁ := (Finset.mem_filter.mp hj₁).2
+            have h₂ := (Finset.mem_filter.mp hj₂).2
+            exact hBlockInjRaw (Prod.ext (h₁.1.trans h₂.1.symm) (h₁.2.trans h₂.2.symm))
+          have hiRange : 1 ≤ i ∧ i ≤ a f := by
+            rw [← hj₀Pair.1, ← hj₀Pair.2]
+            have hkLt : ((eSlot j₀).2 : ℕ) < a (eSlot j₀).1 := (eSlot j₀).2.isLt
+            omega
+          have hMultGeOne : 1 ≤ multFn f i := by
+            simp only [multFn, hiRange, and_self, ↓reduceIte]
+            omega
+          exact le_trans hCardLeOne hMultGeOne
+        · rw [Finset.not_nonempty_iff_eq_empty.mp hNonempty, Finset.card_empty]
+          exact Nat.zero_le _ }
+  refine ⟨r, G, rfl, ?_⟩
+  let b : Module.Basis (Fin r) K V := Module.finBasis K V
+  have hDetPure :=
+    basis_det_mem_blockSymmetric_and_detEigen_of_injective B hNondegen b G.blockOf hBlockInjRaw
+  let Ψ : MultilinearMap K (fun _ : Fin r => V × U) K :=
+    b.det.toMultilinearMap.compLinearMap (fun _ => LinearMap.fst K V U)
+  have hΨNe : Ψ ≠ 0 := by
+    intro hZero
+    have hVal : Ψ (fun i => (b i, (0 : U))) = 0 := by simp [hZero]
+    have hOne : Ψ (fun i => (b i, (0 : U))) = 1 := by
+      change b.det b = 1
+      exact b.det_self
+    exact one_ne_zero (hOne.symm.trans hVal)
+  have hΨSym : Ψ ∈ blockSymmetricSubmodule (K := K) (V := V × U) G.blockOf := by
+    intro σ hσ
+    have hσOne : σ = 1 := by
+      apply Equiv.ext
+      intro j
+      exact hBlockInjRaw (hσ j)
+    rw [hσOne, map_one]
+    rfl
+  have hΨDet : Ψ ∈ oDetEigenSubmodule B (gottscheDirectSumOrthAction B U r) := by
+    intro g
+    ext w
+    have hPureEq := MultilinearMap.congr_fun (hDetPure.2.2.1 g) (fun j => (w j).1)
+    exact hPureEq
+  intro hBot
+  have hMem : Ψ ∈ blockSymmetricSubmodule (K := K) (V := V × U) G.blockOf ⊓
+      oDetEigenSubmodule B (gottscheDirectSumOrthAction B U r) := ⟨hΨSym, hΨDet⟩
+  rw [hBot, Submodule.mem_bot] at hMem
+  exact hΨNe hMem
+
+/-- **Sharp Necessary-and-Sufficient (`↔`) Heterogeneous Göttsche Determinant-Free Classification**:
+Over any characteristic-zero field `K`, for any finite-dimensional nondegenerate symmetric bilinear
+space `(V, B)`, any `K`-module `U`, and any heterogeneous weight profile `weights : Fin m → ℕ`,
+every `MixedGottscheBlockSummand m M` of weight profile `weights` has trivial block-symmetric
+`O(V, B)` `det`-eigenspace on `(V × U)^M` **if and only if**
+`(∑ f : Fin m, maxStaircaseParts (weights f)) < Module.finrank K V`. -/
+theorem mixedGottscheBlock_detEigen_eq_bot_iff
+    [FiniteDimensional K V]
+    (B : LinearMap.BilinForm K V) (hSymm : B.IsSymm) (hNondegen : B.Nondegenerate)
+    (U : Type*) [AddCommGroup U] [Module K U]
+    {m : ℕ} (weights : Fin m → ℕ) :
+    (∀ (M : ℕ) (G : MixedGottscheBlockSummand m M),
+      G.weights = weights →
+      blockSymmetricSubmodule (K := K) (V := V × U) G.blockOf ⊓
+        oDetEigenSubmodule B (gottscheDirectSumOrthAction B U M) = ⊥) ↔
+      (∑ f : Fin m, maxStaircaseParts (weights f)) < Module.finrank K V := by
+  constructor
+  · intro hAllBot
+    by_contra hNotLt
+    have hGe : Module.finrank K V ≤ ∑ f : Fin m, maxStaircaseParts (weights f) :=
+      Nat.le_of_not_lt hNotLt
+    obtain ⟨M, G, hGW, hNeBot⟩ :=
+      exists_mixedGottscheBlock_detEigen_ne_bot_of_finrank_le_sum B hNondegen U weights hGe
+    exact hNeBot (hAllBot M G hGW)
+  · intro hLt M G hGW
+    rw [← hGW] at hLt
+    exact mixedGottscheBlock_detEigen_eq_bot (U := U) B hSymm hNondegen G hLt
+
 /-- Equal-weight corollary: in the infeasible regime `PartitionCapacityDeterminantFree n m r`,
 every `GottscheBlockSummand n m M` on `(V × U)^M` has trivial block-symmetric `det`-eigenspace. -/
 theorem gottscheBlock_detEigen_eq_bot_of_partitionCapacityDeterminantFree
@@ -884,6 +1101,84 @@ theorem equivariant_bijective_maps_soFixed_surjective
   have hProj : proj (e.symm y) = y := e.apply_symm_apply y
   rw [hEquiv, hProj, hy g hg]
 
+/-- Trivial one-dimensional `O(V, B)`-representation on `K`. -/
+def trivialOrthActionOnField (B : LinearMap.BilinForm K V) :
+    OrthogonalSubgroup B →* (K ≃ₗ[K] K) where
+  toFun _ := LinearEquiv.refl K K
+  map_one' := rfl
+  map_mul' _ _ := rfl
+
+/-- One-dimensional determinant `O(V, B)`-representation `g ↦ (x ↦ orthDet B g * x)` on `K`. -/
+noncomputable def detOrthActionOnField (B : LinearMap.BilinForm K V) :
+    OrthogonalSubgroup B →* (K ≃ₗ[K] K) where
+  toFun g :=
+    { toFun := fun x => orthDet B g * x
+      map_add' := fun x y => mul_add (orthDet B g) x y
+      map_smul' := fun c x => by
+        simp only [smul_eq_mul, RingHom.id_apply]
+        ring
+      invFun := fun x => orthDet B g⁻¹ * x
+      left_inv := fun x => by
+        dsimp
+        rw [← mul_assoc, orthDet_inv B g, one_mul]
+      right_inv := fun x => by
+        dsimp
+        rw [← mul_assoc, mul_comm (orthDet B g) (orthDet B g⁻¹), orthDet_inv B g, one_mul] }
+  map_one' := by
+    ext x
+    change orthDet B 1 * x = x
+    rw [orthDet_one, one_mul]
+  map_mul' g h := by
+    ext x
+    change orthDet B (g * h) * x = orthDet B g * (orthDet B h * x)
+    rw [orthDet_mul, mul_assoc]
+
+/-- **Necessity of Full `O(V, B)`-Equivariance Across Determinant-`-1` Reflections**:
+On any finite-dimensional nonzero nondegenerate symmetric bilinear space `(V, B)` over a
+characteristic-zero field `K`, the identity isomorphism `LinearEquiv.refl K K` from the
+one-dimensional trivial `O(V, B)`-module `(K, trivialOrthActionOnField B)` to the one-dimensional
+determinant `O(V, B)`-module `(K, detOrthActionOnField B)` is `SO(V, B)`-equivariant and maps
+`soFixedSubmodule` bijectively onto `soFixedSubmodule`, yet
+`oDetEigenSubmodule B (trivialOrthActionOnField B) = ⊥` whereas
+`oDetEigenSubmodule B (detOrthActionOnField B) = ⊤ ≠ ⊥`. Thus an `SO(V, B)`-equivariant surjection
+or isomorphism alone cannot transfer `det`-eigenspace vanishing. -/
+theorem soEquivariant_iso_does_not_preserve_detEigen
+    [FiniteDimensional K V] [Nontrivial V]
+    (B : LinearMap.BilinForm K V) (hSymm : B.IsSymm) (hNondegen : B.Nondegenerate) :
+    ∃ (ρTriv ρDet : OrthogonalSubgroup B →* (K ≃ₗ[K] K)) (φ : K ≃ₗ[K] K),
+      (∀ (g : OrthogonalSubgroup B),
+        (g : V ≃ₗ[K] V) ∈ SpecialOrthogonalSubgroup B →
+        ∀ x : K, φ (ρTriv g x) = ρDet g (φ x)) ∧
+      (∀ y ∈ soFixedSubmodule B ρDet, ∃ x ∈ soFixedSubmodule B ρTriv, φ x = y) ∧
+      oDetEigenSubmodule B ρTriv = ⊥ ∧
+      oDetEigenSubmodule B ρDet = ⊤ ∧
+      oDetEigenSubmodule B ρDet ≠ ⊥ := by
+  refine ⟨trivialOrthActionOnField B, detOrthActionOnField B, LinearEquiv.refl K K,
+    ?_, ?_, ?_, ?_, ?_⟩
+  · intro g hg x
+    change x = orthDet B g * x
+    have hgDet : orthDet B g = 1 := hg.2
+    rw [hgDet, one_mul]
+  · intro y _
+    refine ⟨y, ?_, rfl⟩
+    intro _ _
+    rfl
+  · rw [eq_bot_iff]
+    intro x hx
+    rw [Submodule.mem_bot]
+    obtain ⟨s, _, hsDet⟩ := exists_orthogonal_reflection_det_neg_one B hSymm hNondegen
+    have hEq : x = orthDet B s * x := hx s
+    rw [hsDet] at hEq
+    have hTwo : (2 : K) * x = 0 := by linear_combination hEq
+    exact (mul_eq_zero.mp hTwo).resolve_left two_ne_zero
+  · rw [eq_top_iff]
+    intro x _ g
+    rfl
+  · intro hTopEqBot
+    have hOneMem : (1 : K) ∈ oDetEigenSubmodule B (detOrthActionOnField B) := fun _ => rfl
+    rw [hTopEqBot, Submodule.mem_bot] at hOneMem
+    exact one_ne_zero hOneMem
+
 /-- Termwise reflection-odd projection on an indexed family of `O(V, B)`-modules without
 forming a `Pi`-module representation. -/
 theorem exists_detEigen_family_of_soFixed_sum
@@ -950,14 +1245,15 @@ theorem exists_detEigen_family_of_soFixed_sum
       exact hEq
     rw [hyNeg, sub_neg_eq_add, ← two_smul K y, smul_smul, inv_mul_cancel₀ hTwoNe, one_smul]
 
-/-- **Unconditional Vanishing and Motivic Galois Hodge Equality on Mixed-Weight Göttsche Sources**:
-Let `(H, ρ)` be any `O(V, B)`-representation covered on `SO(V, B)`-invariants by a finite family
-`{ι a}` (`a : α`, `[Fintype α]`) of `O(V, B)`-equivariant maps from mixed-weight Göttsche
-`(V × U a)`-block modules `G a` (in particular, any `O(V, B)`-equivariant linear isomorphism
-`⨁_a M_a ≃ H` via `equivariant_bijective_maps_soFixed_surjective`). Whenever every summand satisfies
-`(∑ f : Fin m, maxStaircaseParts ((G a).weights f)) < Module.finrank K V`:
+/-- **Reduction of `det`-Vanishing and Motivic Galois Equality to an `O(V, B)`-Equivariant
+Mixed-Weight Göttsche Cover**:
+Let `(H, ρ)` be an `O(V, B)`-representation equipped with a finite family `{ι a}` (`a : α`,
+`[Fintype α]`) of **`O(V, B)`-equivariant** linear maps from mixed-weight Göttsche `(V × U a)`-block
+modules `G a` whose sum covers `soFixedSubmodule B ρ` (for example, an `O(V, B)`-equivariant linear
+isomorphism `⨁_a M_a ≃ H` via `equivariant_bijective_maps_soFixed_surjective`). Whenever every
+summand satisfies `(∑ f : Fin m, maxStaircaseParts ((G a).weights f)) < Module.finrank K V`:
 1. `oDetEigenSubmodule B ρ = ⊥` (zero `det`-type classes exist in `H`), and
-2. for every motivic Galois subgroup `SO(V, B) ≤ Gmot ≤ O(V, B)`,
+2. for every subgroup `SO(V, B) ≤ Gmot ≤ O(V, B)`,
    `gmotFixedSubmodule B Gmot hUpper ρ = soFixedSubmodule B ρ`. -/
 theorem gottsche_mixed_source_detEigen_eq_bot_and_hodge_equality
     [FiniteDimensional K V] [Nontrivial V]
@@ -1091,14 +1387,14 @@ def gottscheHomogeneousBlockOrthAction
   map_one' := by ext x; rfl
   map_mul' _ _ := by ext x; rfl
 
-/-- **Unconditional Discharge of `hSummandWitness` on Graded Göttsche Cohomology Sources**:
-Whenever each graded piece `Hdeg p` (`p ≤ n * m`) is covered on `SO(V, B)`-invariants by a finite
-family `{ι p a}` of `O(V, B)`-equivariant maps from homogeneous half-degree-`p` Göttsche
-`V × (∀ d : Fin D, Ufam d)` block modules (in particular for any graded `O(V, B)`-equivariant
-isomorphism, such as de Cataldo–Migliorini on `(S^[n])^m`), **every** nonzero `det`-eigenclass in
-`Hdeg p` yields an explicit nonzero block-symmetric `det`-eigenform in a `PowerPartitionSummand n m N`
-with `S.halfDeg = p`, discharging `hSummandWitness` in
-`feasible_vs_infeasible_hardLefschetz_detWindow_dichotomy` unconditionally. -/
+/-- **Reduction of `hSummandWitness` to an `O(V, B)`-Equivariant Graded Göttsche Cover**:
+Given a graded `O(V, B)`-representation `(H, Hdeg)` equipped in each half-degree `p ≤ n * m` with a
+finite family `{ι p a}` of **`O(V, B)`-equivariant** linear maps (`hEquiv`) from homogeneous
+half-degree-`p` Göttsche `V × (∀ d : Fin D, Ufam d)` block modules whose sum covers
+`Hdeg p ⊓ soFixedSubmodule B ρ` (`hSurjSO`), every nonzero `det`-eigenclass in `Hdeg p` yields an
+explicit nonzero block-symmetric `det`-eigenform in a `PowerPartitionSummand n m N` with
+`S.halfDeg = p`, satisfying the `hSummandWitness` hypothesis of
+`feasible_vs_infeasible_hardLefschetz_detWindow_dichotomy`. -/
 theorem gottsche_graded_source_discharges_hSummandWitness
     [FiniteDimensional K V] [Nontrivial V]
     (B : LinearMap.BilinForm K V) (hSymm : B.IsSymm) (hNondegen : B.Nondegenerate)
@@ -1107,13 +1403,11 @@ theorem gottsche_graded_source_discharges_hSummandWitness
     {H : Type*} [AddCommGroup H] [Module K H]
     (ρ : OrthogonalSubgroup B →* (H ≃ₗ[K] H))
     (Hdeg : ℕ → Submodule K H)
-    (hDegStable : ∀ (p : ℕ) (g : OrthogonalSubgroup B) {y : H}, y ∈ Hdeg p → ρ g y ∈ Hdeg p)
     (α : ℕ → Type*) [∀ p, Fintype (α p)]
     (M : ∀ p : ℕ, α p → ℕ)
     (G : ∀ (p : ℕ) (a : α p), GottscheBlockSummand n m (M p a))
     (ι : ∀ (p : ℕ) (a : α p),
       gottscheHomogeneousBlockSubmodule (K := K) (V := V) (Ufam := Ufam) (G p a) p →ₗ[K] H)
-    (hMemDeg : ∀ (p : ℕ) (a : α p) x, ι p a x ∈ Hdeg p)
     (hEquiv : ∀ (p : ℕ) (a : α p) (g : OrthogonalSubgroup B) x,
       ι p a (gottscheHomogeneousBlockOrthAction B (G p a) p g x) = ρ g (ι p a x))
     (hSurjSO : ∀ {p : ℕ}, p ≤ n * m →
@@ -1132,10 +1426,6 @@ theorem gottsche_graded_source_discharges_hSummandWitness
           Φ ∈ oDetEigenSubmodule B (multilinearOrthAction B N) ∧
           Φ ≠ 0 := by
   intro p hpLe y ⟨hyDeg, hyDet⟩ hyNe
-  have _ : True := by
-    have _ := @hDegStable
-    have _ := @hMemDeg
-    trivial
   obtain ⟨x, hxSO, hxSum⟩ := hSurjSO hpLe y ⟨hyDeg, oDetEigen_le_soFixed B ρ hyDet⟩
   obtain ⟨xDet, hxDetFam, hxDetSum⟩ :=
     exists_detEigen_family_of_soFixed_sum B hSymm hNondegen
@@ -1155,14 +1445,14 @@ theorem gottsche_graded_source_discharges_hSummandWitness
   exact gottscheHomogeneous_detEigen_projects_to_powerPartitionSummand
     B (G p a) p (xDet a).2.2 (xDet a).2.1 hΨDet haNe
 
-/-- **Graded Göttsche Hard Lefschetz Window Dichotomy (with `hSummandWitness` Discharged)**:
+/-- **Graded Hard Lefschetz Window Dichotomy Under an `O(V, B)`-Equivariant Göttsche Cover**:
 Combines `gottsche_graded_source_discharges_hSummandWitness` with
 `feasible_vs_infeasible_hardLefschetz_detWindow_dichotomy`: for any graded `O(V, B)`-representation
-`(H, Hdeg, L)` covered on `SO(V, B)`-invariants in degrees `p ≤ n * m` by homogeneous Göttsche
-`V × (∀ d : Fin D, Ufam d)` block modules and satisfying Poincaré-dual reflection:
+`(H, Hdeg, L)` equipped with `O(V, B)`-equivariant maps `{ι p a}` from homogeneous Göttsche
+`V × (∀ d : Fin D, Ufam d)` block modules whose sum covers `Hdeg p ⊓ soFixedSubmodule B ρ` for
+`p ≤ n * m`, and satisfying Poincaré-dual vanishing:
 1. In the **infeasible regime** `partitionOnsetHalfDegree n m r = ⊤` (`n < triangularNum (ceilDiv r m)`),
-   `Hdeg p ⊓ oDetEigenSubmodule B ρ = ⊥` holds unconditionally for **all** `p ≤ 2 * n * m` with
-   zero `hSummandWitness` and zero `ιOnset` hypothesis;
+   `Hdeg p ⊓ oDetEigenSubmodule B ρ = ⊥` holds for all `p ≤ 2 * n * m` without requiring `ιOnset`;
 2. In the **feasible regime** `triangularNum (ceilDiv r m) ≤ n`, given an injective
    `O(V, B)`-equivariant onset embedding `ιOnset` and Hard Lefschetz iterate injectivity,
    `(Hdeg p ⊓ oDetEigenSubmodule B ρ ≠ ⊥) ↔
@@ -1176,7 +1466,6 @@ theorem gottsche_graded_hardLefschetz_detWindow_dichotomy
     {H : Type*} [AddCommGroup H] [Module K H]
     (ρ : OrthogonalSubgroup B →* (H ≃ₗ[K] H))
     (Hdeg : ℕ → Submodule K H)
-    (hDegStable : ∀ (p : ℕ) (g : OrthogonalSubgroup B) {y : H}, y ∈ Hdeg p → ρ g y ∈ Hdeg p)
     (L : H →ₗ[K] H)
     (hGrade : ∀ (p : ℕ) {x : H}, x ∈ Hdeg p → L x ∈ Hdeg (p + 1))
     (hLEquiv : ∀ (g : OrthogonalSubgroup B) (x : H), L (ρ g x) = ρ g (L x))
@@ -1185,7 +1474,6 @@ theorem gottsche_graded_hardLefschetz_detWindow_dichotomy
     (G : ∀ (p : ℕ) (a : α p), GottscheBlockSummand n m (M p a))
     (ι : ∀ (p : ℕ) (a : α p),
       gottscheHomogeneousBlockSubmodule (K := K) (V := V) (Ufam := Ufam) (G p a) p →ₗ[K] H)
-    (hMemDeg : ∀ (p : ℕ) (a : α p) x, ι p a x ∈ Hdeg p)
     (hEquiv : ∀ (p : ℕ) (a : α p) (g : OrthogonalSubgroup B) x,
       ι p a (gottscheHomogeneousBlockOrthAction B (G p a) p g x) = ρ g (ι p a x))
     (hSurjSO : ∀ {p : ℕ}, p ≤ n * m →
@@ -1218,7 +1506,7 @@ theorem gottsche_graded_hardLefschetz_detWindow_dichotomy
   feasible_vs_infeasible_hardLefschetz_detWindow_dichotomy
     B hSymm hNondegen hm hr hRank b ρ Hdeg L hGrade hLEquiv
     (gottsche_graded_source_discharges_hSummandWitness
-      B hSymm hNondegen ρ Hdeg hDegStable α M G ι hMemDeg hEquiv hSurjSO)
+      B hSymm hNondegen ρ Hdeg α M G ι hEquiv hSurjSO)
     hPoincareVanish
 
 end HeterogeneousMixedDimensionAndEquivariantSource
@@ -2471,19 +2759,15 @@ theorem ambient_witt_surface_gottsche_iso_detEigen_eq_bot [IsAlgClosed K]
 
 end OrthogonalSubspaceLiftAndAmbientWittTransitivity
 
-section ConcretePicard1AndMixedThresholds
+section ConcreteParameterSeparations
 
-/-- **Concrete Newly Unlocked Picard-One K3 Hilbert Scheme Self-Power Thresholds (`r = 21`)**:
-On actual Picard-one projective K3 Hilbert schemes `(S^[n])^m` (`r = 21`, where de Cataldo–
-Migliorini's `O(H^2(S, ℚ))`-equivariant decomposition holds directly over `ℚ` with zero
-deformation-transport hypothesis via `subspace_of_surface_gottsche_iso_detEigen_eq_bot`),
-`PartitionCapacityDeterminantFree n m 21` holds while the prior free-polynomial bound
-`FreePolynomialDeterminantFree n m 21` (`hodge_conjecture_226` Theorem C) fails across:
-- `m = 2`: `n ∈ [61, 65]` (`ceilDiv 21 2 = 11`, `triangularNum 11 = 66` vs prior `n ≤ 60`),
-- `m = 4`: `n ∈ [17, 20]` (`ceilDiv 21 4 = 6`, `triangularNum 6 = 21` vs prior `n ≤ 16`),
-- `m = 5`: `n ∈ [11, 14]` (`ceilDiv 21 5 = 5`, `triangularNum 5 = 15` vs prior `n ≤ 10`),
-- `m = 10`: `n ∈ [4, 5]` (`ceilDiv 21 10 = 3`, `triangularNum 3 = 6` vs prior `n ≤ 3`). -/
-theorem concrete_picard1_k3Hilbert_r21_improvements :
+/-- Arithmetic parameter ranges at `r = 21` where `PartitionCapacityDeterminantFree n m 21` holds
+while `FreePolynomialDeterminantFree n m 21` fails:
+- `m = 2`: `n ∈ [61, 65]` (`ceilDiv 21 2 = 11`, `triangularNum 11 = 66` vs `n ≤ 60`),
+- `m = 4`: `n ∈ [17, 20]` (`ceilDiv 21 4 = 6`, `triangularNum 6 = 21` vs `n ≤ 16`),
+- `m = 5`: `n ∈ [11, 14]` (`ceilDiv 21 5 = 5`, `triangularNum 5 = 15` vs `n ≤ 10`),
+- `m = 10`: `n ∈ [4, 5]` (`ceilDiv 21 10 = 3`, `triangularNum 3 = 6` vs `n ≤ 3`). -/
+theorem concrete_partitionCapacity_r21_improvements :
     (∀ n ∈ Finset.Icc 61 65,
       PartitionCapacityDeterminantFree n 2 21 ∧ ¬ FreePolynomialDeterminantFree n 2 21) ∧
     (∀ n ∈ Finset.Icc 17 20,
@@ -2514,16 +2798,10 @@ theorem concrete_picard1_k3Hilbert_r21_improvements :
       ceilDiv, balancedPartitionCost, triangularNum]
     omega
 
-/-- **Concrete Heterogeneous Mixed-Dimension Göttsche Product Certificates**:
-Certifies mixed-dimension product tuples `(n_1, ..., n_m)` where
-`∑_{f=1}^m maxStaircaseParts (weights f) < r` (so `mixedGottscheBlock_detEigen_eq_bot`,
-`subspace_of_surface_gottsche_iso_detEigen_eq_bot`, and
-`ambient_witt_surface_gottsche_iso_detEigen_eq_bot` eliminate all `det`-classes even though
-`max_f n_f` far exceeds the equal-dimension self-power threshold):
-- At `r = 21` (`S^[152] × S^[14]`): `maxStaircaseParts 152 + maxStaircaseParts 14 = 16 + 4 = 20 < 21`
-  (whereas equal-dimension `(152, 2, 21)` exceeds `n ≤ 65` by `+87`);
-- At `r = 22` (`(170, 14)`): `maxStaircaseParts 170 + maxStaircaseParts 14 = 17 + 4 = 21 < 22`;
-- At `r = 22` (`(135, 14, 2)`): `maxStaircaseParts 135 + maxStaircaseParts 14 + maxStaircaseParts 2 = 15 + 4 + 1 = 20 < 22`. -/
+/-- Arithmetic evaluations of `maxStaircaseParts` and heterogeneous capacity sums:
+- `maxStaircaseParts 152 + maxStaircaseParts 14 = 16 + 4 = 20 < 21`,
+- `maxStaircaseParts 170 + maxStaircaseParts 14 = 17 + 4 = 21 < 22`,
+- `maxStaircaseParts 135 + maxStaircaseParts 14 + maxStaircaseParts 2 = 15 + 4 + 1 = 20 < 22`. -/
 theorem concrete_mixedDimension_gottsche_improvements :
     maxStaircaseParts 152 = 16 ∧
     maxStaircaseParts 14 = 4 ∧
@@ -2550,6 +2828,6 @@ theorem concrete_mixedDimension_gottsche_improvements :
   have h2 : maxStaircaseParts 2 = 1 := hChar (by decide) (by decide)
   refine ⟨h152, h14, by omega, h170, by omega, h135, h2, by omega⟩
 
-end ConcretePicard1AndMixedThresholds
+end ConcreteParameterSeparations
 
 end TruthMines.HodgeConjecture
