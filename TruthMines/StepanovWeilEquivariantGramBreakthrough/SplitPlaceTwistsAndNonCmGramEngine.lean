@@ -58,10 +58,11 @@ v1.5.7, §§6, 8, 9, 13, 14, and Rubinstein et al., *Forty-one statements and a 
      product-formula inequality (`hpf`), and local baseline capture (`hbase_capture`) with strict
      sub-quantum error `δ + ∑ γ, err γ < α`, a non-covariant seed isolates `0 ≤ n(i₀)`.
    - Algebraically, Chinese Remainder Theorem interpolation across comaximal split prime powers
-     `I_plus^k` and `I_minus^k` produces one matrix `X` whose Gram determinant `det G(X) ∈ R` is
-     simultaneously congruent to `det G(M_plus) mod I_plus^k` and `det G(M_minus) mod I_minus^k`
-     (with comaximality certified in `ℤ[φ]` at `11 = (3 + φ)(4 - φ)`), while the analytic
-     archimedean and baseline-capture hypotheses on `X` remain separate unproved inputs.
+     `I_plus^k` and `I_minus^k` individually preserved by `conjMap` (`hstab_plus`, `hstab_minus`)
+     produces one matrix `X` whose Gram determinant `det G(X) ∈ R` is simultaneously congruent to
+     `det G(M_plus) mod I_plus^k` and `det G(M_minus) mod I_minus^k` (instantiated with
+     `conjMap = RingHom.id` and comaximality certified in `ℤ[φ]` at `11 = (3 + φ)(4 - φ)`), while
+     the analytic archimedean and baseline-capture hypotheses on `X` remain separate unproved inputs.
    - On `A₅`, assuming `IsA5RationalOrbitNonneg n` (which explicitly includes `0 ≤ n 3`),
      `IsA5MonomialNonneg n`, and asymmetric `(n 1, n 2)` twist inequalities refutes the conjugate
      dipole `Θ_blind = ![0, -1, 1, 1, 0]` and forces `0 ≤ n i` across `ord ζ_L ≤ 5` (or arbitrary
@@ -1007,10 +1008,11 @@ the base-field-zero rational quartic pole `a5RationalQuarticPole = ![1, 1, 1, -1
 `0 ≤ α_hi * n 1 + α_lo * n 2` and `0 ≤ α_lo * n 1 + α_hi * n 2` for every `0 ≤ α_lo, α_hi`, while
 violating `IsA5RationalOrbitNonneg` specifically at `n 3 = -1 < 0`. Consequently, `(n 1, n 2)`
 split-place twists resolve only the conjugate `(χ_{3a}, χ_{3b})` dipole `![0, -1, 1, 1, 0]`;
-excluding `a5RationalQuarticPole` requires an independent `0 ≤ n 3` certification (such as unshifted
-Weil–Schur positivity in `icosahedral_equivariant_gram_breaks_all_three_barriers` or quintic
-subfield Dedekind-zeta non-vanishing `n 0 + n 3 = 0` in
-`icosahedral_monomial_quintic_sextic_nonvanishing_eliminates_poles`). -/
+excluding `a5RationalQuarticPole` (which itself satisfies `n 0 + n 3 = 0`) requires an independent
+`0 ≤ n 3` certification (such as unshifted Weil–Schur positivity in
+`icosahedral_equivariant_gram_breaks_all_three_barriers`, `n 0 = 0` together with `n 0 + n 3 = 0`,
+or joint quintic and sextic subfield Dedekind-zeta non-vanishing `n 0 + n 3 = 0 ∧ n 0 + n 4 = 0`
+under `IsA5MonomialNonneg` in `icosahedral_monomial_quintic_sextic_nonvanishing_eliminates_poles`). -/
 theorem icosahedral_quartic_pole_passes_split_place_twists :
     IsA5MonomialNonneg a5RationalQuarticPole ∧
     (∀ (α_lo α_hi : ℝ), 0 ≤ α_lo → 0 ≤ α_hi →
