@@ -35,13 +35,13 @@ def ordered (z : Mesh) (Z : Zone) : ℕ → List Span → Bool
 
 variable {z : Mesh} {Z : Zone} {l : ℕ} {ps : List Span}
 
-theorem chain (hz : z.Valid) (hc : z.ordered Z l ps = true) :
+theorem chain (hz : z.Valid) (hs : z.gentle z.n = true) (hc : z.ordered Z l ps = true) :
     Window.Chain hz.wave Z (val l) (z.windows Z ps) := by
   induction ps generalizing l with
   | nil => trivial
   | cons p ps ih =>
     rw [ordered, Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hc
-    exact ⟨Span.good hz hc.1.1, val_mono hc.1.2.1, ih hc.2⟩
+    exact ⟨Span.good hz hs hc.1.1, val_mono hc.1.2.1, ih hc.2⟩
 
 theorem revenue_le (S : Finset ℝ) {L γ : ℝ} (hg : 0 ≤ γ)
     (ht : ∀ x : ℝ, 0 ≤ x → overlap S L + γ * (x - L) ≤ overlap S x)
@@ -81,16 +81,16 @@ def moment (p : Portfolio) (z : Mesh) :=
   z.moment .low 0 p.low + z.moment .high 0 p.high + z.moment .across 0 p.across
 
 def check (p : Portfolio) (z : Mesh) (L : ℕ) : Bool :=
-  z.ordered .low 0 p.low && z.ordered .high 0 p.high && z.ordered .across 0 p.across &&
+  z.gentle z.n && z.ordered .low 0 p.low && z.ordered .high 0 p.high && z.ordered .across 0 p.across &&
     decide (up (p.weight z) L ≤ p.moment z)
 
 theorem anchor_bound {p : Portfolio} {z : Mesh} {L : ℕ} (S : Finset ℝ)
     (hz : z.Valid) (hp : p.check z L = true) :
     hz.wave.anchor S ≤ 2 * (S.card * z.estimate - val (p.weight z) * overlap S (val L)) := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at hp
-  obtain ⟨⟨⟨ha, hb⟩, hc⟩, hm⟩ := hp
+  obtain ⟨⟨⟨⟨hg', ha⟩, hb⟩, hc⟩, hm⟩ := hp
   have h (Z : Zone) (ps : List Span) (hs : z.ordered Z 0 ps = true) :
-      Window.Chain hz.wave Z 0 (z.windows Z ps) := by simpa using Mesh.chain hz hs
+      Window.Chain hz.wave Z 0 (z.windows Z ps) := by simpa using Mesh.chain hz hg' hs
   have hh := hz.wave.anchor_le S (h _ _ ha) (h _ _ hb) (h _ _ hc)
   obtain ⟨γ, hg, _, ht⟩ := overlap_support S (val L)
   have he := (val_up (p.weight z) L).trans (val_mono hm)

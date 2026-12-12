@@ -1,4 +1,4 @@
-import TruthMines.HadwigerNelson.WaveMesh
+import TruthMines.HadwigerNelson.WaveSlope
 import TruthMines.HadwigerNelson.TriangleCredit
 
 /-!
@@ -26,16 +26,23 @@ def profile (z : Mesh) (j : ℕ) : Profile :=
 def clear (z : Mesh) (Z : Zone) (j : ℕ) : ℕ :=
   if Z = .across then (z.profile j).inward else (z.profile j).tail 0
 
-def least (z : Mesh) (Z : Zone) (a : ℕ) : ℕ → ℕ
+def least (f : ℕ → ℕ) (a : ℕ) : ℕ → ℕ
   | 0 => scale
-  | m+1 => min (least z Z a m) (z.clear Z (a + m))
+  | m+1 => min (least f a m) (f (a + m))
 
-def minimum (z : Mesh) (Z : Zone) (a b : ℕ) : ℕ := z.least Z a (b - a)
+def minimum (z : Mesh) (Z : Zone) (a b : ℕ) : ℕ := least (z.clear Z) a (b - a)
+
+/-- Vertical intercept allowed by the local slope of the circle. -/
+def altitude (z : Mesh) (Z : Zone) (j : ℕ) :=
+  let t := z.level (j+1)
+  quotient (down (z.clear Z j) (chord t)) t
+
+def rise (z : Mesh) (Z : Zone) (a b : ℕ) := least (z.altitude Z) a (b - a)
 
 variable {z : Mesh} {Z : Zone} {t : ℝ} {a b j : ℕ}
 
-theorem least_le {m : ℕ} (hj : a ≤ j) (hj' : j < a + m) :
-    z.least Z a m ≤ z.clear Z j := by
+theorem least_le {f : ℕ → ℕ} {m : ℕ} (hj : a ≤ j) (hj' : j < a + m) :
+    least f a m ≤ f j := by
   induction m with
   | zero => omega
   | succ m ih =>
@@ -137,7 +144,7 @@ theorem minimum_le (ha : z.n ≤ a) (hb : b ≤ 4 * z.n) (hab : a < b)
     (hc : 0 < z.minimum Z a b) (ht : t ∈ Icc (val (z.level a)) (val (z.level b))) :
     val (z.minimum Z a b) ≤ Z.deviation h.wave t := by
   obtain ⟨j, hj, hj', hjt⟩ := at_level hab ht
-  have hm : z.minimum Z a b ≤ z.clear Z j := least_le hj (by omega)
+  have hm : z.minimum Z a b ≤ z.clear Z j := least_le (f := z.clear Z) hj (by omega)
   obtain ⟨hp, u, hu, he, hr⟩ := h.profile_at (by omega) (by omega) hjt
   have hpos := hc.trans_le hm
   refine (val_mono hm).trans ?_
@@ -152,6 +159,55 @@ theorem minimum_le (ha : z.n ≤ a) (hb : b ≤ 4 * z.n) (hab : a < b)
     have hh := (Profile.tail_lo hp hu 0).resolve_left (val_pos hpos).ne'
     rw [he, hr, val_zero, mul_zero] at hh
     linarith
+
+/-- A triangle may use both intercepts, even when they are attained
+in different cells of the mesh. -/
+theorem rise_le (hZ : Z ≠ .across) (ha : z.n ≤ a) (hb : b ≤ 4 * z.n) (hab : a < b)
+    (hc : 0 < z.minimum Z a b) (ht : t ∈ Icc (val (z.level a)) (val (z.level b))) :
+    val (z.rise Z a b) * t ≤ (h.wave.r t - run t) * run t := by
+  obtain ⟨j, hj, hj', hjt⟩ := at_level hab ht
+  have hm : z.minimum Z a b ≤ z.clear Z j := least_le (f := z.clear Z) hj (by omega)
+  have hn : z.rise Z a b ≤ z.altitude Z j := least_le (f := z.altitude Z) hj (by omega)
+  obtain ⟨hp, u, hu, he, hr⟩ := h.profile_at (by omega) (by omega) hjt
+  have hpos := hc.trans_le hm
+  have hd : val (z.clear Z j) ≤ h.wave.r t - run t := by
+    rw [clear, ite_eq_right hZ] at hpos ⊢
+    have hh := (Profile.tail_lo hp hu 0).resolve_left (val_pos hpos).ne'
+    rw [he, hr, val_zero, mul_zero] at hh
+    linarith
+  have ht₀ := (val_nonneg _).trans ht.1
+  refine (mul_le_mul (val_mono hn) hjt.2 ht₀ (val_nonneg _)).trans ?_
+  unfold altitude
+  refine (val_quotient _ _).trans ((val_down _ _).trans ?_)
+  exact mul_le_mul hd ((chord_lo _).trans (run_antitone ht₀ hjt.2)) (val_nonneg _)
+    ((val_nonneg _).trans hd)
+
+theorem forward (hZ : Z ≠ .across) (ha : z.n ≤ a) (hb : b ≤ 4 * z.n) (hab : a < b)
+    (hc : 0 < z.minimum Z a b) (ht : t ∈ Icc (val (z.level a)) (val (z.level b)))
+    (hr : Z.range t) {s x v : ℝ} (hx : 0 ≤ x) (hv : v ∈ Icc (0 : ℝ) (1/40))
+    (hs : 0 < s) (htri : x + s * v ≤ val (z.minimum Z a b))
+    (hm : val (z.minimum Z a b) ≤ s * val (z.rise Z a b)) :
+    x + run (t - v) ≤ h.wave.r t := by
+  have hd := h.minimum_le ha hb hab hc ht
+  rw [Zone.deviation, ite_eq_right hZ] at hd
+  have hh := h.rise_le hZ ha hb hab hc ht
+  obtain ⟨ht₀, ht₁⟩ := Zone.range_bounds hr
+  let k := t / run t
+  have hp := run_pos (by linarith : 0 ≤ t) (by linarith)
+  have hk : k * run t = t := div_mul_cancel₀ _ hp.ne'
+  have hu := chord_diff (by linarith [hv.2] : 0 ≤ t - v) (by linarith [hv.1] : t - v ≤ t)
+    (by linarith) hk.ge
+  rw [sub_sub_cancel] at hu
+  rcases le_total k s with he | he
+  · linarith [mul_le_mul_of_nonneg_right he hv.1]
+  have hk' : val (z.rise Z a b) * k ≤ h.wave.r t - run t := by
+    apply le_of_mul_le_mul_right _ hp
+    rwa [mul_assoc, hk]
+  have hv' : v ≤ val (z.rise Z a b) := by
+    apply le_of_mul_le_mul_left _ hs
+    linarith
+  have hg := mul_le_mul_of_nonneg_left hv' (sub_nonneg.mpr he)
+  linarith
 
 end Valid
 end TruthMines.HadwigerNelson.Grid.Mesh

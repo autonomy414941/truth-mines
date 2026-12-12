@@ -34,17 +34,15 @@ def inside (p : Span) (z : Mesh) (Z : Zone) : Bool :=
   | .across => decide (280000000000 ≤ p.a z ∧ p.b z ≤ 475000000000)
 
 def base (p : Span) (z : Mesh) (Z : Zone) :=
-  if Z = .across then p.a z else p.a z - reach
+  (p.a z + p.b z) / 2 - if Z = .across then 0 else reach
 
-def top (p : Span) (z : Mesh) (Z : Zone) :=
-  if Z = .across then p.b z + reach else p.b z
+def margin (p : Span) (z : Mesh) (Z : Zone) := z.minimum Z p.left p.right
 
-def slope (p : Span) (z : Mesh) (Z : Zone) := ceiling (p.top z Z) (chord (p.top z Z))
+def slope (p : Span) (z : Mesh) (Z : Zone) :=
+  if Z = .across then Mesh.tilt else ceiling (p.margin z Z) (z.rise Z p.left p.right)
 
 def length (p : Span) (z : Mesh) (Z : Zone) :=
   quotient (p.b z - p.a z) (chordHi (p.base z Z))
-
-def margin (p : Span) (z : Mesh) (Z : Zone) := z.minimum Z p.left p.right
 
 def weight (p : Span) (z : Mesh) (Z : Zone) :=
   let m := p.margin z Z
@@ -55,7 +53,8 @@ def window (p : Span) (z : Mesh) (Z : Zone) : Window :=
 
 def check (p : Span) (z : Mesh) (Z : Zone) : Bool :=
   p.inside z Z && decide (z.n ≤ p.left ∧ p.left < p.right ∧ p.right ≤ 4 * z.n ∧
-    reach ≤ p.a z ∧ 0 < chord (p.top z Z) ∧ 0 < p.margin z Z ∧
+    reach ≤ (p.a z + p.b z) / 2 ∧ (Z = .across ∨ 0 < z.rise Z p.left p.right) ∧
+    0 < p.margin z Z ∧
     p.margin z Z ≤ reach ∧ 40 * p.margin z Z ≤ p.slope z Z)
 
 variable {z : Mesh} {Z : Zone} {p : Span}
@@ -73,30 +72,48 @@ theorem inside_range (h : p.inside z Z = true) {t : ℝ} (ht : t ∈ Icc (val (p
     exact ⟨le_trans (by norm_num [val, scale] : (7/25 : ℝ) ≤ val 280000000000)
       ((val_mono hl).trans ht.1), (ht.2.trans (val_mono hh)).trans (by norm_num [val, scale])⟩
 
-theorem top_eq (p : Span) (z : Mesh) (Z : Zone) :
-    (p.window z Z).top Z = val (p.top z Z) := by
-  unfold Window.top window top
-  split <;> simp only [val_add, val_reach]
+theorem base_le (h : reach ≤ (p.a z + p.b z) / 2) :
+    val (p.base z Z) ≤ (p.window z Z).base Z := by
+  have hh := val_mono (Nat.mul_div_le (p.a z + p.b z) 2)
+  rw [val_mul, val_add] at hh
+  push_cast at hh
+  unfold base Window.base window
+  split
+  · rw [Nat.sub_zero]; linarith
+  · rw [val_sub h, val_reach]; linarith
 
-theorem base_eq (h : reach ≤ p.a z) : (p.window z Z).base Z = val (p.base z Z) := by
-  unfold Window.base window base
-  split <;> simp only [val_sub h, val_reach]
+theorem slope_pos (p : Span) (z : Mesh) (Z : Zone) : 0 < p.slope z Z := by
+  unfold slope
+  split
+  · decide
+  · exact Nat.succ_pos _
 
-theorem slope_pos (p : Span) (z : Mesh) (Z : Zone) : 0 < p.slope z Z :=
-  Nat.succ_pos _
-
-theorem good (hz : z.Valid) (h : p.check z Z = true) : (p.window z Z).Good hz.wave Z := by
+theorem good (hz : z.Valid) (hs : z.gentle z.n = true) (h : p.check z Z = true) :
+    (p.window z Z).Good hz.wave Z := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨hi, ha, hab, hb, hr, hc, hm, hx, hv⟩ := h
   have ho : p.a z ≤ p.b z := Nat.mul_le_mul_right _ hab.le
-  refine ⟨⟨val_mono ho, val_nonneg _, val_pos (slope_pos ..), ?_, ?_,
-    fun _ ht => inside_range hi ht, fun _ ht => hz.minimum_le ha hb hab hm ht⟩,
-    val_nonneg _, (val_mono hx).trans_eq val_reach, ?_⟩
-  · rw [top_eq]
-    exact (val_ceiling _ hc).trans (mul_le_mul_of_nonneg_left (chord_lo _) (val_nonneg _))
-  · rw [base_eq hr]
-    exact (mul_le_mul_of_nonneg_left (chord_hi _) (val_nonneg (p.length z Z))).trans
+  refine ⟨⟨val_mono ho, val_nonneg _, val_pos (slope_pos ..), ?_,
+    fun _ ht => inside_range hi ht, ?_⟩, val_nonneg _, (val_mono hx).trans_eq val_reach, ?_⟩
+  · have hh := (run_antitone (val_nonneg _) (base_le (Z := Z) hr)).trans (chord_hi _)
+    exact (mul_le_mul_of_nonneg_left hh (val_nonneg (p.length z Z))).trans
       ((val_quotient _ _).trans_eq (val_sub ho))
+  · intro t ht x v hx₀ hv₀ htri
+    change x + val (p.slope z Z) * v ≤ val (p.margin z Z) at htri
+    have hh := inside_range hi ht
+    split
+    next h =>
+      subst Z
+      have hd := hz.minimum_le ha hb hab hm ht
+      change val (p.margin z .across) ≤ run t - hz.wave.r t at hd
+      rw [slope, ite_eq_left rfl] at htri
+      have htg := hz.shift hs (by linarith [hh.1, hv₀.2] : 1/4 ≤ t - v)
+        (by linarith [hv₀.1] : t - v ≤ t) (by linarith [hh.2])
+      linarith
+    next h =>
+      refine hz.forward h ha hb hab hm ht hh hx₀ hv₀ (val_pos (slope_pos ..)) htri ?_
+      rw [slope, ite_eq_right h]
+      exact val_ceiling _ (hc.resolve_left h)
   · have hh := val_mono hv
     rw [val_mul] at hh
     push_cast at hh

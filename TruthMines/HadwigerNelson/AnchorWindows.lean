@@ -75,7 +75,7 @@ theorem chord_diff {a b k : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b < 1) (hk
 
 namespace Wave
 
-variable (W : Wave) {x z v θ k m : ℝ}
+variable (W : Wave) {x z v θ : ℝ}
 
 theorem bearing_periodic (x v : ℝ) : Periodic (W.bearingHit x v) turn := by
   intro θ
@@ -92,14 +92,11 @@ theorem far_at {X Y dx dy : ℝ} {j : ℤ} (hX : 0 ≤ X - j * W.w)
 /-- At height `z`, move the line of sight to the anchor at `(x,v)`. -/
 theorem forward_hit {Z : Zone} (hZ : Z ≠ .across) (hz : Z.range z)
     (hx : x ∈ Icc (0 : ℝ) (1 / 40)) (hv : v ∈ Icc (0 : ℝ) (1 / 40))
-    (hk : z ≤ k * run z) (hxv : x + k * v ≤ m) (hm : m ≤ Z.deviation W z)
+    (hclear : x + run (z - v) ≤ W.r z)
     (hs : sin θ = z - v) (hc : cos θ = run (z - v)) :
     W.bearingHit x v θ ∧ W.bearingHit x (1/2 - v) (-θ) ∧ Z.angles θ := by
   obtain ⟨hz₁, hz₂⟩ := Zone.near hZ hz
-  have hh := chord_diff (by linarith [hv.2] : 0 ≤ z - v) (by linarith [hv.1] : z - v ≤ z)
-    (by linarith) hk
-  rw [Zone.deviation, ite_eq_right hZ] at hm
-  have hu : x + cos θ ≤ W.r z := by rw [hc]; linarith
+  have hu : x + cos θ ≤ W.r z := by rwa [hc]
   have hl : 866 / 1000 ≤ cos θ := by
     rw [hc]
     exact run_half (by linarith [hv.2]) (by linarith [hv.1])
@@ -126,19 +123,15 @@ theorem forward_hit {Z : Zone} (hZ : Z ≠ .across) (hz : Z.range z)
 
 theorem backward_hit (hz : Zone.across.range z)
     (hx : x ∈ Icc (0 : ℝ) (1 / 40)) (hv : v ∈ Icc (0 : ℝ) (1 / 40))
-    (hk : z + v ≤ k * run (z + v)) (hxv : x + k * v ≤ m)
-    (hm : m ≤ Zone.across.deviation W z)
-    (hs : sin θ = -(z + v)) (hc : cos θ = -run (z + v)) :
+    (hclear : x + W.r (z - v) ≤ run z)
+    (hs : sin θ = -z) (hc : cos θ = -run z) :
     W.bearingHit x v θ ∧ W.bearingHit x (1/2 - v) (-θ) ∧ Zone.across.angles θ := by
   obtain ⟨hl, hh⟩ := hz
-  have hd := chord_diff (by linarith : 0 ≤ z) (by linarith [hv.1] : z ≤ z + v)
-    (by linarith [hv.2]) hk
-  change m ≤ run z - W.r z at hm
-  let t := 3 / 4 - z
-  have ht : 0 < t := by unfold t; linarith
-  have ht' : t < 1 / 2 := by unfold t; linarith
+  let t := 3 / 4 - (z - v)
+  have ht : 0 < t := by unfold t; linarith [hv.1]
+  have ht' : t < 1 / 2 := by unfold t; linarith [hv.2]
   have hu : x + cos θ + W.w ≤ W.r t := by
-    rw [W.other (by linarith : 1 / 4 ≤ z) (by linarith)]
+    rw [W.other (by linarith [hv.2] : 1 / 4 ≤ z - v) (by linarith [hv.1])]
     linarith
   have hcos : cos θ ≤ -(866 / 1000) := by
     rw [hc]
@@ -173,53 +166,80 @@ structure Window where
 
 namespace Window
 
-def base (p : Window) (Z : Zone) := if Z = .across then p.a else p.a - 1/40
+/-- The angular length is controlled by the horizontal chord at the
+mean sine. For a backward arc the sines can be fixed as the anchor moves. -/
+def base (p : Window) (Z : Zone) := (p.a + p.b) / 2 - if Z = .across then 0 else 1/40
 
-def top (p : Window) (Z : Zone) := if Z = .across then p.b + 1/40 else p.b
+def Clear (p : Window) (W : Wave) (Z : Zone) :=
+  ∀ z ∈ Icc p.a p.b, ∀ x v : ℝ, 0 ≤ x → v ∈ Icc (0 : ℝ) (1/40) →
+    x + p.slope * v ≤ p.margin →
+    if Z = .across then x + W.r (z - v) ≤ run z else x + run (z - v) ≤ W.r z
 
 structure Valid (p : Window) (W : Wave) (Z : Zone) : Prop where
   ordered : p.a ≤ p.b
   nonneg : 0 ≤ p.length
   positive : 0 < p.slope
-  rise : p.top Z ≤ p.slope * run (p.top Z)
   span : p.length * run (p.base Z) ≤ p.b - p.a
   inside : ∀ z ∈ Icc p.a p.b, Z.range z
-  clear : ∀ z ∈ Icc p.a p.b, p.margin ≤ Z.deviation W z
+  clear : p.Clear W Z
 
 variable {p : Window} {W : Wave} {Z : Zone} {x v θ : ℝ}
 
 def start (p : Window) (Z : Zone) (v : ℝ) :=
-  if Z = .across then π + arcsin (p.a + v) else arcsin (p.a - v)
+  if Z = .across then π + arcsin p.a else arcsin (p.a - v)
 
 def stop (p : Window) (Z : Zone) (v : ℝ) :=
-  if Z = .across then π + arcsin (p.b + v) else arcsin (p.b - v)
+  if Z = .across then π + arcsin p.b else arcsin (p.b - v)
 
+theorem mean_chord {a b d : ℝ} (hd : 0 ≤ d) (ha : 0 ≤ a)
+    (hd' : d ≤ (a + b) / 2) (hab : a ≤ b) (hb : b ≤ 1) :
+    b - a ≤ (arcsin b - arcsin a) * run d := by
+  let u := (arcsin b + arcsin a) / 2
+  have ha' := arcsin_nonneg.mpr ha
+  have h := arcsin_le_arcsin hab
+  have hb' := arcsin_le_pi_div_two b
+  have hu : 0 ≤ u := by unfold u; linarith
+  have hu' : u ≤ π / 2 := by unfold u; linarith
+  have hc : 0 ≤ cos u := cos_nonneg_of_mem_Icc ⟨by linarith, hu'⟩
+  have hs := sin_add_sin (arcsin b) (arcsin a)
+  have ht := sin_sub_sin (arcsin b) (arcsin a)
+  rw [sin_arcsin (by linarith) hb, sin_arcsin (by linarith) (by linarith)] at hs ht
+  have hm : d ≤ sin u := by
+    have h₀ := sin_nonneg_of_nonneg_of_le_pi hu (by linarith)
+    have h₁ := mul_le_mul_of_nonneg_left (cos_le_one ((arcsin b - arcsin a) / 2)) h₀
+    unfold u at *
+    linarith
+  have he : run (sin u) = cos u := by
+    rw [run, ← cos_arcsin, arcsin_sin (by linarith) hu']
+  have hn := run_antitone hd hm
+  rw [he] at hn
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left hn (sub_nonneg.mpr h))
+  have hl := sin_le (show 0 ≤ (arcsin b - arcsin a) / 2 by linarith)
+  rw [ht]
+  exact mul_le_mul_of_nonneg_right (by linarith) hc
 
 theorem span_bounds (hp : p.Valid W Z) (hv : v ∈ Icc (0 : ℝ) (1 / 40)) :
     p.length ≤ p.stop Z v - p.start Z v ∧ p.stop Z v - p.start Z v ≤ turn := by
   obtain ⟨hl, _⟩ := Zone.range_bounds (hp.inside p.a ⟨le_rfl, hp.ordered⟩)
   obtain ⟨_, hh⟩ := Zone.range_bounds (hp.inside p.b ⟨hp.ordered, le_rfl⟩)
-  have hc {a b : ℝ} (ha : p.base Z ≤ a) (hab : a ≤ b) (hb : b < 1) (he : b - a = p.b - p.a) :
+  have hc {a b : ℝ} (ha : 0 ≤ a) (hm : p.base Z ≤ (a + b) / 2)
+      (hab : a ≤ b) (hb : b < 1) (he : b - a = p.b - p.a) :
       p.length ≤ arcsin b - arcsin a ∧ arcsin b - arcsin a ≤ turn := by
-    have h₀ : 0 ≤ p.base Z := by unfold base; split <;> linarith
-    have h₁ := run_pos (h₀.trans ha) (hab.trans_lt hb)
+    have h₀ : 0 ≤ p.base Z := by unfold base; split <;> linarith [hp.ordered]
     constructor
-    · apply le_of_mul_le_mul_right _ h₁
-      exact (mul_le_mul_of_nonneg_left (run_antitone h₀ ha) hp.nonneg).trans
-        (hp.span.trans (he.symm.trans_le (asin_step (h₀.trans ha) hab hb.le).2))
+    · apply le_of_mul_le_mul_right _ (run_pos h₀ (by linarith))
+      exact hp.span.trans (he.symm.trans_le (mean_chord h₀ ha hm hab hb.le))
     · unfold turn
-      linarith [arcsin_le_pi_div_two b, arcsin_nonneg.mpr (h₀.trans ha), pi_pos]
+      linarith [arcsin_le_pi_div_two b, arcsin_nonneg.mpr ha, pi_pos]
   unfold start stop
   split
   next h =>
     rw [add_sub_add_left_eq_sub]
-    apply hc
-    · rw [base, ite_eq_left h]; linarith [hv.1]
-    · linarith [hp.ordered]
-    · linarith [hv.2]
-    · ring
+    apply hc (by linarith) _ hp.ordered (by linarith) rfl
+    simp [base, h]
   next h =>
     apply hc
+    · linarith [hv.2]
     · rw [base, ite_eq_right h]; linarith [hv.2]
     · linarith [hp.ordered]
     · linarith [hv.1]
@@ -243,8 +263,6 @@ theorem hits (hp : p.Valid W Z) (hx : x ∈ Icc (0 : ℝ) (1 / 40))
     W.bearingHit x v θ ∧ W.bearingHit x (1/2 - v) (-θ) ∧ Z.angles θ := by
   obtain ⟨hl, _⟩ := Zone.range_bounds (hp.inside p.a ⟨le_rfl, hp.ordered⟩)
   obtain ⟨_, hh⟩ := Zone.range_bounds (hp.inside p.b ⟨hp.ordered, le_rfl⟩)
-  have hs {u : ℝ} (hu : 0 ≤ u) (hu' : u ≤ p.top Z) : u ≤ p.slope * run u :=
-    hu'.trans (hp.rise.trans (mul_le_mul_of_nonneg_left (run_antitone hu hu') hp.positive.le))
   obtain ⟨k, hk, hk'⟩ := hθ
   have hc := (Real.cos_periodic.int_mul k) θ
   have hn := (Real.sin_periodic.int_mul k) θ
@@ -253,26 +271,24 @@ theorem hits (hp : p.Valid W Z) (hx : x ∈ Icc (0 : ℝ) (1 / 40))
   by_cases h : Z = .across
   · subst Z
     simp only [start, stop, ite_true] at hk hk'
-    obtain ⟨ha, hb, he⟩ := trig (by linarith [hv.1] : 0 ≤ p.a + v)
-      (by linarith [hp.ordered]) (by linarith [hv.2] : p.b + v ≤ 1) (u := θ + k * turn - π) (by linarith) (by linarith)
+    obtain ⟨ha, hb, he⟩ := trig (by linarith : 0 ≤ p.a)
+      hp.ordered (by linarith : p.b ≤ 1) (u := θ + k * turn - π) (by linarith) (by linarith)
     rw [sin_sub_pi, hn] at ha hb
     rw [cos_sub_pi, sin_sub_pi, hc, hn] at he
-    have hz : -sin θ - v ∈ Icc p.a p.b := ⟨by linarith, by linarith⟩
+    have hz : -sin θ ∈ Icc p.a p.b := ⟨ha, hb⟩
     refine W.backward_hit (hp.inside _ hz) hx hv
-      (hs (by linarith [hv.1]) (by simp only [top, ite_true]; linarith [hv.2]))
-      htri (hp.clear _ hz) (by linarith) ?_
-    rw [sub_add_cancel, ← he, neg_neg]
+      (hp.clear _ hz x v hx.1 hv htri) (neg_neg _).symm ?_
+    rw [← he, neg_neg]
   · simp only [start, stop, ite_eq_right h] at hk hk'
     obtain ⟨ha, hb, he⟩ := trig (by linarith [hv.2] : 0 ≤ p.a - v)
       (by linarith [hp.ordered]) (by linarith [hv.1] : p.b - v ≤ 1) hk hk'
     rw [hn] at ha hb
     rw [hc, hn] at he
     have hz : sin θ + v ∈ Icc p.a p.b := ⟨by linarith, by linarith⟩
-    refine W.forward_hit h (hp.inside _ hz) hx hv
-      (hs (by linarith) (by rw [top, ite_eq_right h]; exact hz.2)) htri
-      (hp.clear _ hz) (by ring) ?_
+    have hg := hp.clear _ hz x v hx.1 hv htri
+    rw [ite_eq_right h] at hg
+    refine W.forward_hit h (hp.inside _ hz) hx hv hg (by ring) ?_
     rwa [add_sub_cancel_right]
-
 
 end Window
 
