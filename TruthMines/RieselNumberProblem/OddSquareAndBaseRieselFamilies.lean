@@ -425,11 +425,14 @@ theorem exists_entry_of_checkOddResiduesBlocks {tbl : List (ℕ × ℕ × ℕ)} 
           omega
         exact exists_entry_of_checkOddResiduesBlocks hge hlt2 hrest
 
-/-- Every term `(oddSqRieselBaseRoot + t * oddSqRieselRootStep)^2` is unconditionally a Riesel
-number, while avoiding both `3` and `5` across all exponents `n ≥ 1`. -/
+/-- Every root `m = oddSqRieselBaseRoot + t * oddSqRieselRootStep` is divisible by `15`, and its
+square `m^2` is unconditionally a Riesel number whose sequence terms `m^2 * 2^n - 1` are all
+coprime to `15` (never divisible by `3` or `5`). -/
 theorem isRieselNumber_odd_sq_progression (t : ℕ) :
     let m := oddSqRieselBaseRoot + t * oddSqRieselRootStep
-    IsRieselNumber (m ^ 2) ∧ ∀ n : ℕ, ¬ (3 ∣ m ^ 2 * 2 ^ n - 1) ∧ ¬ (5 ∣ m ^ 2 * 2 ^ n - 1) := by
+    15 ∣ m ∧ IsRieselNumber (m ^ 2) ∧
+      ∀ n : ℕ, Nat.Coprime (m ^ 2 * 2 ^ n - 1) 15 ∧
+        ¬ (3 ∣ m ^ 2 * 2 ^ n - 1) ∧ ¬ (5 ∣ m ^ 2 * 2 ^ n - 1) := by
   intro m
   have hm_ge2 : 2 ≤ m := by
     have : 2 ≤ oddSqRieselBaseRoot := by decide
@@ -445,8 +448,12 @@ theorem isRieselNumber_odd_sq_progression (t : ℕ) :
     have hb : 5 ∣ oddSqRieselBaseRoot := by decide
     have hs : 5 ∣ oddSqRieselRootStep := by decide
     exact dvd_add hb (dvd_mul_of_dvd_right hs t)
+  have hm15 : 15 ∣ m := by
+    have hb : 15 ∣ oddSqRieselBaseRoot := by decide
+    have hs : 15 ∣ oddSqRieselRootStep := by decide
+    exact dvd_add hb (dvd_mul_of_dvd_right hs t)
   have hm2_ge1 : 1 ≤ m ^ 2 := by nlinarith
-  refine ⟨⟨Odd.pow hm_odd, fun n hn => ?_⟩, fun n => ⟨?_, ?_⟩⟩
+  refine ⟨hm15, ⟨Odd.pow hm_odd, fun n hn => ?_⟩, fun n => ?_⟩
   · rcases Nat.even_or_odd' n with ⟨j, rfl | rfl⟩
     · exact isComposite_odd_sq_riesel_even_exp hm_ge2 (by omega)
     · have htbl : oddSqRieselTable.all (checkOddSqEntry oddSqRieselBaseRoot oddSqRieselRootStep 720) = true := by
@@ -505,8 +512,17 @@ theorem isRieselNumber_odd_sq_progression (t : ℕ) :
           rw [mul_comm 2 (m ^ 2)]; exact Nat.mul_le_mul_left _ hpow2
         omega
       exact isComposite_of_dvd_of_lt hp.one_lt hlt hdvd
-  · exact not_dvd_rieselTerm_of_dvd_multiplier (by decide) hm2_ge1 (dvd_pow hm3 (by decide)) n
-  · exact not_dvd_rieselTerm_of_dvd_multiplier (by decide) hm2_ge1 (dvd_pow hm5 (by decide)) n
+  · have hnot3 : ¬ (3 ∣ m ^ 2 * 2 ^ n - 1) :=
+      not_dvd_rieselTerm_of_dvd_multiplier (by decide) hm2_ge1 (dvd_pow hm3 (by decide)) n
+    have hnot5 : ¬ (5 ∣ m ^ 2 * 2 ^ n - 1) :=
+      not_dvd_rieselTerm_of_dvd_multiplier (by decide) hm2_ge1 (dvd_pow hm5 (by decide)) n
+    have hcop3 : Nat.Coprime (m ^ 2 * 2 ^ n - 1) 3 :=
+      ((Nat.Prime.coprime_iff_not_dvd (by decide : Nat.Prime 3)).mpr hnot3).symm
+    have hcop5 : Nat.Coprime (m ^ 2 * 2 ^ n - 1) 5 :=
+      ((Nat.Prime.coprime_iff_not_dvd (by decide : Nat.Prime 5)).mpr hnot5).symm
+    have hcop15 : Nat.Coprime (m ^ 2 * 2 ^ n - 1) 15 := by
+      simpa using Nat.Coprime.mul_right hcop3 hcop5
+    exact ⟨hcop15, hnot3, hnot5⟩
 
 /-! ## Complete Exact Solutions for Smallest Generalized Base-`b` Riesel Numbers -/
 

@@ -38,16 +38,18 @@ theorem rieselMinimumCoveringCardinalityBarrier_proved :
    fun _ _ h => six_le_card_of_isPrimeCoveringSet h,
    card_six_riesel_covering_landmark⟩
 
-/-- **Exact Odd-Square Progression Riesel Family Avoiding `3` and `5`**:
+/-- **Exact Odd-Square Progression Riesel Family with Roots Divisible by `15` and Sequence Terms Coprime to `15`**:
 Infinitely many odd squares `k = m^2` (specifically `m = oddSqRieselBaseRoot + t * oddSqRieselRootStep`,
-coprime to `15` and covered with exponent period `720`) are Riesel numbers whose sequence terms
-`m^2 * 2^n - 1` never admit `3` or `5` as prime factors. -/
+where `15` divides every root `m` and odd exponents are covered with period `720`) are Riesel
+numbers whose sequence terms `m^2 * 2^n - 1` are all coprime to `15` (never admitting `3` or `5`
+as prime factors). -/
 @[open_question, search_keys "Riesel number" "odd square" "covering set" "avoiding 3 and 5"]
 def OddSquareProgressionRieselFamily : Prop :=
   ∀ t : ℕ,
     let m := oddSqRieselBaseRoot + t * oddSqRieselRootStep
-    IsRieselNumber (m ^ 2) ∧
-      ∀ n : ℕ, ¬ 3 ∣ m ^ 2 * 2 ^ n - 1 ∧ ¬ 5 ∣ m ^ 2 * 2 ^ n - 1
+    15 ∣ m ∧ IsRieselNumber (m ^ 2) ∧
+      ∀ n : ℕ, Nat.Coprime (m ^ 2 * 2 ^ n - 1) 15 ∧
+        ¬ 3 ∣ m ^ 2 * 2 ^ n - 1 ∧ ¬ 5 ∣ m ^ 2 * 2 ^ n - 1
 
 /-- Proof of `OddSquareProgressionRieselFamily`. -/
 theorem oddSquareProgressionRieselFamily_proved : OddSquareProgressionRieselFamily :=
@@ -91,12 +93,14 @@ every positive odd integer `k < 509203` admits at least one `n ≥ 1` with `k * 
 def RieselSmallestNumberConjecture : Prop :=
   ∀ k : ℕ, Odd k → k < 509203 → ¬ IsRieselNumber k
 
-/-- **Brier's Problem (Smallest Brier Number)**: there exists an odd integer `k ≥ 1` that is
-simultaneously a Sierpiński number and a Riesel number (known to exist via Riesel–Sierpiński
-covering constructions, while the smallest Brier number remains open). -/
-@[open_question, search_keys "Brier number" "Riesel number" "Sierpinski number"]
-def BrierNumberExistenceConjecture : Prop :=
-  ∃ k : ℕ, Odd k ∧ IsRieselNumber k ∧
-    ∀ n : ℕ, 1 ≤ n → ¬ Nat.Prime (k * 2 ^ n + 1)
+/-- **Smallest Brier Number Problem (Clavier Record Minimality Question, OEIS A076335)**:
+Clavier's `22`-digit record `3316923598096294713661` is proved to be a Brier number
+(simultaneously Sierpiński and Riesel) by `isBrierNumber_clavier`; is `3316923598096294713661`
+the smallest Brier number, i.e., does every positive odd integer `k < 3316923598096294713661`
+fail `IsBrierNumber k`? -/
+@[open_question, search_keys "Brier number" "smallest Brier number" "Clavier Brier number" "3316923598096294713661" "OEIS A076335"]
+def ClavierSmallestBrierNumberConjecture : Prop :=
+  IsBrierNumber 3316923598096294713661 ∧
+    ∀ k : ℕ, Odd k → k < 3316923598096294713661 → ¬ IsBrierNumber k
 
 end TruthMines.RieselNumberProblem

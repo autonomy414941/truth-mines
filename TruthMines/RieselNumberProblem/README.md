@@ -7,7 +7,7 @@ Pure-kernel Lean 4 formalization of unconditional covering barriers, exact odd-s
 1. `TruthMines.RieselNumberProblem.OddSquareAndBaseRieselFamilies`
    - Core definitions (`IsRieselPrimeCoveringSet`, `IsBaseRieselNumber`, `IsBaseRieselPrimeCoveringSet`) and bridge `isRieselNumber_of_isRieselPrimeCoveringSet`.
    - Quadratic-reciprocity obstruction for odd squares (`mod_eight_eq_one_or_seven_of_dvd_odd_sq_riesel_odd_exp`: any odd prime dividing $m^2 \cdot 2^{2t+1} - 1$ satisfies $p \equiv \pm 1 \pmod 8$), forcing any covering set of an odd square to avoid $3$ and $5$ on odd exponents.
-   - Explicit 20-prime periodic covering set of exponent period $720$ proving `isRieselNumber_odd_sq_progression`: every odd square $k = (\mathrm{oddSqRieselBaseRoot} + t \cdot \mathrm{oddSqRieselRootStep})^2$ is a Riesel number whose terms $k \cdot 2^n - 1$ are never divisible by $3$ or $5$.
+   - Explicit 20-prime periodic covering set of exponent period $720$ proving `isRieselNumber_odd_sq_progression`: every root $m = \mathrm{oddSqRieselBaseRoot} + t \cdot \mathrm{oddSqRieselRootStep}$ satisfies $15 \mid m$, and every odd square $k = m^2$ is a Riesel number whose sequence terms $m^2 \cdot 2^n - 1$ are coprime to $15$ (never divisible by $3$ or $5$).
    - Exact smallest base-$b$ Riesel numbers and strict minimality (`not_isBaseRieselNumber_*`) for $b = 20$ ($k^* = 8$), $b = 32$ ($k^* = 10$), and $b = 8$ ($k^* = 14$).
 
 2. `TruthMines.RieselNumberProblem.MinimumCoveringCardinalityBarrier`
@@ -27,7 +27,7 @@ Pure-kernel Lean 4 formalization of unconditional covering barriers, exact odd-s
      - $k = 129007$ ($e = 7$, $P = 64439$): $\ge 1{,}823{,}817{,}017$ ($P^2 \mid \operatorname{ord}_r(2)$) and $\ge 42{,}269{,}329{,}822{,}029$ ($P^3 \mid \operatorname{ord}_r(2)$).
 
 5. `TruthMines.RieselNumberProblem.Questions`
-   - `@[open_question]` declarations for settled barriers (`RieselMinimumCoveringCardinalityBarrier`, `OddSquareProgressionRieselFamily`, `PrimeGridRieselCandidatesOrderBarrier`) and open conjectures (`RieselSmallestNumberConjecture`, `BrierNumberExistenceConjecture`).
+   - `@[open_question]` declarations for settled barriers (`RieselMinimumCoveringCardinalityBarrier`, `OddSquareProgressionRieselFamily`, `PrimeGridRieselCandidatesOrderBarrier`) and open minimality conjectures (`RieselSmallestNumberConjecture`, `ClavierSmallestBrierNumberConjecture` asking whether Clavier's `3316923598096294713661`, proved to be a Brier number in `isBrierNumber_clavier`, is the smallest Brier number).
 
 ## Axioms and Verification
 
