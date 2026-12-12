@@ -15,12 +15,12 @@ namespace TruthMines.VanDerWaerdenFiveColours
 
 open VanDerWaerdenSeventeen
 
-private meta def table (p h u : Nat) : Lean.Expr :=
+public meta def table (p h u : Nat) : Lean.Expr :=
   Lean.toExpr ((List.range h).map fun c => residueRow p h c u)
 
 @[expose] public section
 
-private def rows (l : List ℕ) (c : ℕ) : ℕ := l[c]?.getD 0
+def rows (l : List ℕ) (c : ℕ) : ℕ := l[c]?.getD 0
 
 private noncomputable def binaryFourteen := rows (by_elab return table 239873 2 3)
 private noncomputable def binaryFifteen := rows (by_elab return table 608789 2 2)
@@ -38,20 +38,22 @@ private theorem four_of_blocks {m p q k : ℕ} (base : Avoids 2 m k)
   four.inflate (three.inflate (r := 3) base 1 hp (by decide) (by decide) (by decide))
     1 hq (by decide) (by decide) (by decide)
 
+theorem cubic_block_fourteen : Polychromatic 2551 3 14 :=
+  plain (check_sound (g := 6) (n := 12) (w := cubicFourteen)
+    (by decide) (by decide +kernel))
+    (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
+
+theorem quartic_block_fourteen : Polychromatic 229 4 14 :=
+  plain (check_sound (g := 6) (n := 8) (w := quarticShort)
+    (by decide) (by decide +kernel))
+    (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
+
 theorem four_colours_fourteen : Avoids 4 1821674584650 14 := by
   have base : Avoids 2 3118350 14 :=
     binary_base (check_sound (p := 239873) (g := 3) (n := 18) (w := binaryFourteen)
       (by decide) (by decide +kernel))
       (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
-  have three : Polychromatic 2551 3 14 :=
-    plain (check_sound (g := 6) (n := 12) (w := cubicFourteen)
-      (by decide) (by decide +kernel))
-      (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
-  have four : Polychromatic 229 4 14 :=
-    plain (check_sound (g := 6) (n := 8) (w := quarticShort)
-      (by decide) (by decide +kernel))
-      (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
-  exact four_of_blocks base three four (by decide) (by decide)
+  exact four_of_blocks base cubic_block_fourteen quartic_block_fourteen (by decide) (by decide)
 
 theorem four_colours_fifteen : Avoids 4 8199418382363 15 := by
   have base : Avoids 2 8523047 15 :=
