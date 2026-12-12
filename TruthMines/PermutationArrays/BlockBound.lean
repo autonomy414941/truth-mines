@@ -46,7 +46,7 @@ private theorem rectangle (i : I) (j : Fin r) :
   obtain ⟨x, hx, rfl⟩ := mem_image.mp hz
   exact mem_product.mpr ⟨mem_image_of_mem _ hx, mem_image_of_mem _ hx⟩
 
-private theorem cost_bound (i : I) (j : Fin r) :
+theorem cost_bound (i : I) (j : Fin r) :
     4 * (P.rows i).card ≤ P.cost i j ^ 2 := by
   have le := card_le_card (P.rectangle i j)
   rw [card_image_of_injective _ (P.pair_injective (by simp)), card_product] at le
