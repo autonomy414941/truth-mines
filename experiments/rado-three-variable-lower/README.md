@@ -12,33 +12,42 @@ equation needs 4 colours. Chang, De Loera and Wesley ([arXiv:2210.03262][cdw],
 2022) write that no non-regular equation in three variables is known to be
 4-regular, and they show that none with $1\le a,b,c\le 5$ is.
 
-This folder gives two 4-regular equations, **$3x+6y=11z$** and
-**$x+14y=2z$**. The first needs exactly five colours, so the number
-of colours that suffices for every non-regular equation
-in three variables lies between 5 and 12. The folder also extends the range of
-equations known not to be 4-regular and lists the ones that are undecided.
+This folder gives a non-regular 4-regular equation, **$x+14y=2z$**, whose
+proof is checked in the Lean kernel, so the number of colours that suffices
+for every non-regular equation in three variables lies between 5 and 12. It
+also gives a computer proof that **$3x+6y=11z$** is 4-regular and so needs
+exactly five colours. The proof checker that accepted that proof is unsound,
+so this second claim is
+[unverified but not refuted](#provenance-flaw-in-the-leaf-certification).
+The folder also extends the range of equations known not to be 4-regular and
+lists the ones that are undecided.
 
 ## Result
 
-### One equation needs five colours
+### One equation that needs five colours, pending re-certification
 
 - Every 4-colouring of $\{1,\dots,2662\}$ has a monochromatic solution of
   $3x+6y=11z$. This is a computer proof: a cube-and-conquer run whose case
   split is checked by a separate program and whose 4,243 cases each have an
   LRAT proof accepted by a proof checker. The
   [section below](#cube-and-conquer-on-3x6y11z) says what was checked and by
-  what.
+  what. That checker, `lrat-check` from drat-trim, is unsound and the proofs
+  were not kept, so this claim is unverified
+  ([provenance flaw](#provenance-flaw-in-the-leaf-certification)).
 - $\{1,\dots,2661\}$ has a 4-colouring without one
   ([cnc/3-6-11-2662/colouring_2661.txt](cnc/3-6-11-2662/colouring_2661.txt);
   `cnc/check_colouring.py` tests all 643,721 solutions). So the 4-colour Rado
-  number of this equation is 2662.
+  number of this equation is at least 2662, and exactly 2662 if the first
+  claim holds.
 - The positive integers have a 5-colouring without one: colour $n$ by the last
   non-zero digit in base 11, up to sign. Lean proves this as
   `minColours ![3, 6, -11] ≤ 5` in
   [TruthMines/RadoBoundedness/FiveColours](../../TruthMines/RadoBoundedness/FiveColours/ThreeSixEleven.lean).
 
 The lower bound is not proved in Lean. It rests on the programs and checkers
-named in the section below.
+named in the section below, one of which, `lrat-check`, is unsound. The lower
+bound 5 for all non-regular equations does not depend on it: it follows from
+$x+14y=2z$, whose proof the Lean kernel checks.
 
 ### A second 4-regular equation
 
@@ -233,8 +242,9 @@ files in [cnc/3-6-11-2662/](cnc/3-6-11-2662/README.md).
    `TREE COVERS`.
 4. *The leaves.* For each leaf `certify.py` lets CaDiCaL 3.1.0 solve the
    formula with the leaf's assignments and stream an LRAT proof to
-   `lrat-check` from drat-trim. All 4,243 leaves are verified
-   (`cert_summary.py`). Summed over the workers, the solver and checker runs took
+   `lrat-check` from drat-trim. `lrat-check` accepted all 4,243 leaves
+   (`cert_summary.py`), but it is unsound; see the
+   [provenance flaw](#provenance-flaw-in-the-leaf-certification). Summed over the workers, the solver and checker runs took
    221 hours.
 
 **What this rests on.** The correctness of the two CNF writers, of
@@ -254,6 +264,27 @@ $3x+6y=11z$ and $N=2662$ between 200 and 15,000 processor hours.
 **Why 2662.** Colourings that are constant on the classes
 $(v_{11}(n),\ n/11^{v_{11}(n)} \bmod 11)$ exist up to $2661$ and stop at
 $2662=2\cdot 11^3$, where a fourth power of 11 would be needed.
+
+### Provenance flaw in the leaf certification
+
+Every leaf verdict in step 4 came from `lrat-check` in drat-trim. That checker
+can print `VERIFIED` for an LRAT proof whose hints never reach a conflict
+([drat-trim issue 42](https://github.com/marijnheule/drat-trim/issues/42), a
+regression of issue 31, open since 29 September 2026), and `certify.py`
+accepts a leaf on that line and a zero exit status. The proofs were streamed
+to the checker and not kept. The 4,243 verdicts therefore do not certify the
+claim, and `tools/check_submission.py` now rejects `lrat-check`.
+
+This is a flaw in the verification, not a counterexample. No 4-colouring of
+$\{1,\dots,2662\}$ without a monochromatic solution is known. The claim stays
+unverified until every leaf is proved again and checked by a sound checker,
+such as `cake_lpr` or a Lean kernel replay. Because no proof was kept, that
+needs a new solver run. The other parts of the evidence do not use
+`lrat-check`: the two CNF writers, the cover check by `treecheck.c`, the
+four-colouring of $\{1,\dots,2661\}$, and the Lean bound
+`minColours ![3, 6, -11] ≤ 5`. The frontier ledger
+(`frontier/evidence.jsonl`) records the flaw against the claim and against
+the uniform lower bound derived from it.
 
 ## Prior work
 

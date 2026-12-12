@@ -18,8 +18,10 @@ by 4 colours. The sharp homogeneous threshold is the largest value of
 The kernel-checked lower bound is **5**. For `x + 14y = 2z`, the 21,241 derived clauses
 in a finite LRAT refutation give a four-colour obstruction allowing zero in either input.
 Colour focusing turns it into a monochromatic solution with all three inputs positive.
-Thus the sharp uniform bound is in **[5, 12]**. The equation `3x + 6y = 11z`
-also gives 5 by a separate certified computation.
+Thus the sharp uniform bound is in **[5, 12]**. A separate computation would
+also give 5 from `3x + 6y = 11z`, but its leaf proofs were accepted by the
+unsound `lrat-check` and not kept, so it is unverified
+([provenance flaw](../../experiments/rado-three-variable-lower/README.md#provenance-flaw-in-the-leaf-certification)).
 [Lean lower bound](FourteenLower/Bound.lean) · [Finite certificates](../../experiments/rado-three-variable-lower/README.md)
 
 The equation `x + 14y = 2z` itself needs either five or six colours. For the
@@ -398,9 +400,11 @@ Write `n = 11 ^ v * u` with `11 ∤ u` and colour `n` by the class of `u` modulo
 solution the least of the 11-adic valuations of `3x`, `6y` and `11z` is attained at least twice, and
 the four congruences that can result have no solution within one class; Lean's kernel checks them
 for all residues (`decide +kernel`). This file proves only the upper bound. The matching lower
-bound, that four colours do not suffice, is a computation with checked certificates in
-[experiments/rado-three-variable-lower](../../experiments/rado-three-variable-lower/README.md); it
-is not proved in Lean.
+bound, that four colours do not suffice, is a computation in
+[experiments/rado-three-variable-lower](../../experiments/rado-three-variable-lower/README.md)
+whose leaf proofs were accepted by the unsound `lrat-check` and not kept. It is unverified, though
+not refuted, and is not proved in Lean
+([provenance flaw](../../experiments/rado-three-variable-lower/README.md#provenance-flaw-in-the-leaf-certification)).
 
 ## Scope and Prior-Art Check
 

@@ -1,8 +1,10 @@
 # 3x + 6y = 11z on {1, ..., 2662} with four colours
 
-These files record the run that shows that $\{1,\dots,2662\}$ has no 4-colouring without a
+These files record the run that was meant to show that $\{1,\dots,2662\}$ has no 4-colouring without a
 monochromatic solution of $3x+6y=11z$. The [parent README](../../README.md#cube-and-conquer-on-3x6y11z)
-says what the run proves and what it rests on.
+says what the run proves and what it rests on. The leaf verdicts in `cert.jsonl` come from
+`lrat-check`, which is unsound, so they do not certify the claim; see the
+[provenance flaw](../../README.md#provenance-flaw-in-the-leaf-certification).
 
 | File | Content |
 | :--- | :--- |

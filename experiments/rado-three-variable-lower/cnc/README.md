@@ -25,7 +25,11 @@ shared machine other jobs use the same solver, so never stop solvers by name the
 hand-written `pkill -x cadical` ended another job's twelve solvers.
 
 A run proves "no colouring" when `cnc.py` closes every cube, `treecheck` prints `TREE COVERS`, and
-`certify.py` reports no failed leaf. A run that finds a colouring stops and writes it to `model.txt`.
+every leaf has a proof accepted by a sound checker. A run that finds a colouring stops and writes it
+to `model.txt`. `certify.py` uses `lrat-check`, which can accept proofs that prove nothing
+([drat-trim issue 42](https://github.com/marijnheule/drat-trim/issues/42)), so its verdicts alone do
+not prove "no colouring"; see the
+[provenance flaw](../README.md#provenance-flaw-in-the-leaf-certification).
 
 ## Check on a known case
 
