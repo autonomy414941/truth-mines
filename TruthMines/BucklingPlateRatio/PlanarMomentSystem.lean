@@ -273,11 +273,11 @@ def forceIntCons (v : Int) (xs : List Int) : List Int :=
 
 /-- 5-slot tuple for exponents `0, 1, 2, 3, 4` with zero division/modulo indexing. -/
 structure DegVec (α : Type) where
-  eZero : α
-  eOne : α
-  eTwo : α
-  eThree : α
-  eFour : α
+  e0 : α
+  e1 : α
+  e2 : α
+  e3 : α
+  e4 : α
 
 namespace DegVec
 
@@ -285,16 +285,14 @@ def pureVal {α : Type} (z : α) : DegVec α :=
   ⟨z, z, z, z, z⟩
 
 def get {α : Type} (v : DegVec α) : Nat → α
-  | 0 => v.eZero
-  | 1 => v.eOne
-  | 2 => v.eTwo
-  | 3 => v.eThree
-  | _ => v.eFour
-
-
+  | 0 => v.e0
+  | 1 => v.e1
+  | 2 => v.e2
+  | 3 => v.e3
+  | _ => v.e4
 
 def allBool {α : Type} (p : α → Bool) (v : DegVec α) : Bool :=
-  p v.eZero && p v.eOne && p v.eTwo && p v.eThree && p v.eFour
+  p v.e0 && p v.e1 && p v.e2 && p v.e3 && p v.e4
 
 end DegVec
 

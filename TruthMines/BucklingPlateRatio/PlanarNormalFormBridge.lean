@@ -513,7 +513,7 @@ theorem exists_rotation_killing_quadrupole (quadCos quadSin : ℝ) :
       split_ifs <;> simp [hSinMagSq]
     have hNorm : rotCos ^ 2 + rotSin ^ 2 = 1 := by linarith
     have hDiff : rotCos ^ 2 - rotSin ^ 2 = alpha := by linarith
-    have hSqrtFour : Real.sqrt 4 = 2 := by
+    have hSqrt4 : Real.sqrt 4 = 2 := by
       rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
     have hProdMag : rotCos * rotSinMag = Real.sqrt (beta ^ 2) / 2 := by
       have hMul : ((1 + alpha) / 2) * ((1 - alpha) / 2) = beta ^ 2 / 4 := by linarith [hUnit]
@@ -522,7 +522,7 @@ theorem exists_rotation_killing_quadrupole (quadCos quadSin : ℝ) :
             (Real.sqrt_mul hPlusNonneg _).symm
         _ = Real.sqrt (beta ^ 2 / 4) := by rw [hMul]
         _ = Real.sqrt (beta ^ 2) / Real.sqrt 4 := Real.sqrt_div (sq_nonneg beta) 4
-        _ = Real.sqrt (beta ^ 2) / 2 := by rw [hSqrtFour]
+        _ = Real.sqrt (beta ^ 2) / 2 := by rw [hSqrt4]
     have hTwoProd : 2 * rotCos * rotSin = beta := by
       rw [Real.sqrt_sq_eq_abs] at hProdMag
       dsimp only [rotSin]
@@ -1453,8 +1453,8 @@ theorem evalJetSmooth_gradExpr (F : SimilarityFrame) (dir : Bool)
   suffices ∀ acc : JetExpr,
       evalJetSmooth F g
           (E.foldl (fun accCur (β, Q) =>
-            let accFirst := jetInsert β (polyDiff Q dir) 1 accCur
-            jetInsert (β.raiseDir dir) Q 1 accFirst) acc) z =
+            let acc1 := jetInsert β (polyDiff Q dir) 1 accCur
+            jetInsert (β.raiseDir dir) Q 1 acc1) acc) z =
         evalJetSmooth F g acc z + frameDirDeriv F dir (evalJetSmooth F g E) z by
     simpa [evalJetSmooth] using this []
   induction E with
@@ -1614,9 +1614,9 @@ theorem evalForm_innerForm_eq_inner {Ω : Set (ℝ × ℝ)} (hΩ : Bornology.IsB
   have hMid (β : DerivOrder) (Q : BivarPoly) :
       ∀ (G : JetExpr) (acc : MomentForm),
         evalForm (evalKey (jetMoment Ω hΩ F f))
-            (G.foldl (fun accSecond (δ, R) =>
-              (polyMul Q R).foldl (fun accThird (a, b, c) =>
-                formInsert (mkMomentKey a b β δ) c accThird) accSecond) acc) =
+            (G.foldl (fun acc2 (δ, R) =>
+              (polyMul Q R).foldl (fun acc3 (a, b, c) =>
+                formInsert (mkMomentKey a b β δ) c acc3) acc2) acc) =
           evalForm (evalKey (jetMoment Ω hΩ F f)) acc +
             ⟪mulContLp Ω hΩ (evalBivarPoly F Q) (contDiff_evalBivarPoly F Q).continuous
               (frameJet Ω F f β), evalJetLp Ω hΩ F f G⟫ := by
@@ -1649,10 +1649,10 @@ theorem evalForm_innerForm_eq_inner {Ω : Set (ℝ × ℝ)} (hΩ : Bornology.IsB
   unfold innerForm
   suffices ∀ (E : JetExpr) (acc : MomentForm),
       evalForm (evalKey (jetMoment Ω hΩ F f))
-          (E.foldl (fun accFirst (β, Q) =>
-            ERight.foldl (fun accSecond (δ, R) =>
-              (polyMul Q R).foldl (fun accThird (a, b, c) =>
-                formInsert (mkMomentKey a b β δ) c accThird) accSecond) accFirst) acc) =
+          (E.foldl (fun acc1 (β, Q) =>
+            ERight.foldl (fun acc2 (δ, R) =>
+              (polyMul Q R).foldl (fun acc3 (a, b, c) =>
+                formInsert (mkMomentKey a b β δ) c acc3) acc2) acc1) acc) =
         evalForm (evalKey (jetMoment Ω hΩ F f)) acc +
           ⟪evalJetLp Ω hΩ F f E, evalJetLp Ω hΩ F f ERight⟫ by
     simpa [evalForm] using this ELeft []
@@ -1957,8 +1957,8 @@ private theorem isLowOrder_grad_timesPoly_uExpr (P : BivarPoly) (dir : Bool) :
   have hStep : ∀ (E : JetExpr), (∀ q ∈ E, q.1 = DerivOrder.u) →
       ∀ acc : JetExpr, (∀ p ∈ acc, p.1.isLowOrder = true) →
         ∀ p ∈ E.foldl (fun accCur (β, Q) =>
-          let accFirst := jetInsert β (polyDiff Q dir) 1 accCur
-          jetInsert (β.raiseDir dir) Q 1 accFirst) acc, p.1.isLowOrder = true := by
+          let acc1 := jetInsert β (polyDiff Q dir) 1 accCur
+          jetInsert (β.raiseDir dir) Q 1 acc1) acc, p.1.isLowOrder = true := by
     intro E
     induction E with
     | nil => intro _ acc hAcc; exact hAcc

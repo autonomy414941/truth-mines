@@ -113,13 +113,13 @@ theorem evalForm_formScale (v : MomentKey → ℝ) (w : Int) (F : MomentForm) :
 
 /-- Real evaluation of a 1D `DegVec Int`. -/
 def evalDegInt (f : Nat → ℝ) (g : DegVec Int) : ℝ :=
-  (g.eZero : ℝ) * f 0 + (g.eOne : ℝ) * f 1 + (g.eTwo : ℝ) * f 2 +
-    (g.eThree : ℝ) * f 3 + (g.eFour : ℝ) * f 4
+  (g.e0 : ℝ) * f 0 + (g.e1 : ℝ) * f 1 + (g.e2 : ℝ) * f 2 +
+    (g.e3 : ℝ) * f 3 + (g.e4 : ℝ) * f 4
 
 /-- Real evaluation of a 2D `DegVec (DegVec Int)`. -/
 def evalDegGrid (f : Nat → Nat → ℝ) (g : DegVec (DegVec Int)) : ℝ :=
-  evalDegInt (f 0) g.eZero + evalDegInt (f 1) g.eOne + evalDegInt (f 2) g.eTwo +
-    evalDegInt (f 3) g.eThree + evalDegInt (f 4) g.eFour
+  evalDegInt (f 0) g.e0 + evalDegInt (f 1) g.e1 + evalDegInt (f 2) g.e2 +
+    evalDegInt (f 3) g.e3 + evalDegInt (f 4) g.e4
 
 /-- Real evaluation of an optional 2D degree grid. -/
 def evalOrderOpt (f : Nat → Nat → ℝ) : Option (DegVec (DegVec Int)) → ℝ
