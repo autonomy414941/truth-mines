@@ -187,33 +187,37 @@ theorem tally_sound (a : ℕ) (bs : List Block) (hc : (z.tally a bs).ok = true) 
     rw [stop, ← area_add z S a (a + z.advance b), Account.amount_add, mul_add]
     exact add_le_add (z.block_sound S a b hl) (ih _ hr)
 
-/-- Twice the unnormalised net cost, before multiplying by the step. -/
-def accepts (bs : List Block) (budget : ℕ) : Bool :=
+/-- The debt is expressed in units of overlap. -/
+def accepts (bs : List Block) (budget debt : ℕ) : Bool :=
   let a := z.tally quarter bs
-  a.ok && decide (z.stop quarter bs = threeEighths ∧ a.debt ≤ a.funding ∧
+  a.ok && decide (z.stop quarter bs = threeEighths ∧ a.debt ≤ a.funding + debt ∧
     a.baseline ≤ budget + 2 * a.gain)
 
-theorem sector_le {bs : List Block} {budget : ℕ} (h : z.accepts bs budget = true) :
-    sector S (val z.w) ≤ S.card * (val z.step * val budget / 2) := by
+theorem sector_le {bs : List Block} {budget debt : ℕ} (h : z.accepts bs budget debt = true) :
+    sector S (val z.w) ≤ S.card * (val z.step * val budget / 2) +
+      val z.step * val debt * overlap S (val z.length) := by
   let a := z.tally quarter bs
   simp only [accepts, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨hok, hstop, hfund, hbase⟩ := h
   have he := z.tally_sound S quarter bs hok
   rw [hstop, area, val_quarter, val_threeEighths] at he
   refine he.trans ?_
-  have h₁ : (val a.debt - val a.funding) * overlap S (val z.length) ≤ 0 :=
-    mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (val_mono hfund))
-      (overlap_nonneg _ (val_nonneg _))
+  have h₁ : val a.debt - val a.funding ≤ val debt := by
+    have hv := val_mono hfund
+    rw [val_add] at hv
+    unfold a
+    linarith
   have h₂ : val a.baseline ≤ val budget + 2 * val a.gain := by
     have hv := val_mono hbase
     rw [val_add, val_mul] at hv
     push_cast at hv
     exact hv
   calc
-    _ ≤ val z.step * (S.card * (val budget / 2)) := by
+    _ ≤ val z.step * (S.card * (val budget / 2) + val debt * overlap S (val z.length)) := by
       apply mul_le_mul_of_nonneg_left _ (val_nonneg _)
-      exact (add_le_of_nonpos_right h₁).trans
-        (mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg (α := ℝ) S.card))
+      exact add_le_add (mul_le_mul_of_nonneg_left (by change val a.baseline / 2 - val a.gain ≤ _; linarith)
+        (Nat.cast_nonneg (α := ℝ) S.card)) (mul_le_mul_of_nonneg_right h₁
+        (overlap_nonneg _ (val_nonneg _)))
     _ = _ := by ring
 
 end Plan
